@@ -68,13 +68,13 @@ jobs:
             --build-arg SECURAX_VERSION="${TAG#v}" \
             --build-arg GIT_COMMIT="$(git rev-parse --short=7 HEAD)" apps/llm-gateway
       - name: SBOM (CycloneDX)
-        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610  # v0
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
         with:
           image: securax/llm-gateway:${{ env.TAG }}
           format: cyclonedx-json
           output-file: sbom-${{ env.TAG }}.cdx.json
       - name: SBOM of the source (CycloneDX)
-        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610  # v0
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56  # v0.24.4
         with:
           path: "."
           format: cyclonedx-json
