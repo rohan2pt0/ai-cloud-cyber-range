@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Life OS Property: the tab is calm at a glance. One line says the whole position, then one short row per home (its name, its monthly result and one calm state word) carries only its worst problem inside the row, with one action; everything else - use, papers, numbers, the other problems and the fine measures - waits under a closed Details. Nothing opens by itself and no jargon shows (queue property-calm, slice 1).
 - Life OS Goals ("the ability to say no"): with more than three active goals, Goals says plainly that too many at once means some get dropped, names the two furthest from done and offers one tap to park them, with the usual undo and a folded Parked list where each can be brought back; three or fewer active goals show no line (queue goal-wip-limit, slice 1).
 - Life OS Life map: one tap "Something changed" lists, from the person's own profile, the few things a life event touches across the app, each with its one action, so nothing goes stale after a new job or a new baby (queue life-events, slice 1).
 - Life OS header: a search button beside the menu opens Find anything in one tap (and "/" or Ctrl+K anywhere outside a text field), so a goal, home, person, policy or date is found without hunting the tabs (queue find-anything, slice 2 of 3).
