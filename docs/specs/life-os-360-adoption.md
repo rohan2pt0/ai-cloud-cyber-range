@@ -1,5 +1,9 @@
 # Life OS 360: what we take, what we leave, and why
 
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🔴 Not built yet.** A decision, not a build (owner 2026-11-30): what we take from the Life OS 360 vision, what we leave and why, and the stage and trigger in governance/evolution.json for each part left; the taken items are queue items, and the promise card is its first slice. It turns amber as its slices ship. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
 Owner 2026-11-30. The owner shared a long "Life OS 360" vision (ten life domains, one shared engine, a home-to-global
 resource ecosystem) and asked us to adopt the best of it without disturbing the core, after research, with brutal 80/20.
 This page is the decision. The source material stays private; these are our own words.
