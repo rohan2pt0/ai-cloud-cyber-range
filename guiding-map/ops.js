@@ -3350,7 +3350,8 @@
   };
   // The Money tab shows it, after the numbers and the checks, before the waterfall's steps.
   if (typeof renderMoney === "function") { var _rmMh = renderMoney; renderMoney = function (E) {
-    var h = _rmMh(E), k = h.indexOf('<div class="pd-step'), card = gmMoneyHealthHTML();
+    var h = _rmMh(E), k = h.indexOf('<div class="gm-pd-list"'), card = gmMoneyHealthHTML();
+    if (k < 0) k = h.indexOf('<div class="pd-step');
     return k > -1 ? h.slice(0, k) + card + h.slice(k) : h + card;
   }; }
 
@@ -12365,7 +12366,7 @@
      (show)" line, one tap to bring them back. Show-everything mode folds nothing. */
   function gmFoldFine(root) {
     if (!root || G("gm_simple", true) === false) return;
-    [].slice.call(root.querySelectorAll(".road-col")).forEach(function (card) {
+    [].slice.call(root.querySelectorAll(".road-col, .gm-pd-list, .gm-csp, .okr-card")).forEach(function (card) {
       if (card.querySelector(".gm-fine-line")) return;
       var good = [].slice.call(card.querySelectorAll('[data-state="good"]'));
       if (!good.length) return;
@@ -12377,7 +12378,7 @@
     });
   }
   window.gmFineShow = function (btn) {
-    var card = btn && btn.closest ? btn.closest(".road-col") : null; if (!card) return;
+    var card = btn && btn.closest ? btn.closest(".road-col, .gm-pd-list, .gm-csp, .okr-card") : null; if (!card) return;
     [].slice.call(card.querySelectorAll(".gm-fine-hidden")).forEach(function (el) { el.classList.remove("gm-fine-hidden"); });
     var line = card.querySelector(".gm-fine-line"); if (line && line.parentNode) line.parentNode.removeChild(line);
   };

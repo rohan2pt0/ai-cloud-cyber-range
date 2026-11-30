@@ -2236,15 +2236,17 @@ function renderMoney(E){
    +(window.gmDataChecksHTML?gmDataChecksHTML():"")+(window.gmSpendCard?gmSpendCard():"")
    +gmTwoOfYouHTML();
   var foundCurrent=false;
+  html+='<div class="gm-pd-list">';
   steps.forEach(function(s,i){
     var cls=s.done?"done":(!foundCurrent?"current":"");
     if(!s.done&&!foundCurrent)foundCurrent=true;
-    html+='<div class="pd-step '+cls+'" id="pdStep'+i+'"'+(s.manual?' onclick="togglePdMatch()" style="cursor:pointer"':'')+'>'
+    html+='<div class="pd-step '+cls+'" id="pdStep'+i+'"'+(s.done?' data-state="good"':'')+(s.manual?' onclick="togglePdMatch()" style="cursor:pointer"':'')+'>'
      +'<div class="pd-ico">'+(s.done?"\u2713":i)+'</div>'
      +'<div style="flex:1"><div class="pd-t">'+s.t+'</div><div class="pd-b">'+s.d+'</div></div>'
      +(cls==="current"?'<div style="margin:-2px 0 6px">'+statusHTML("You are here","var(--gold)")+'</div>':'')
      +'</div>';
   });
+  html+='</div>';
   // Conscious Spending Plan
   html+='<div class="cat-t" style="margin-top:18px">\uD83E\uDDFE Conscious Spending Plan <span class="pill pill-t">a simple four-number budget</span></div>';
   var fixedP=E.fixedPct;
@@ -2253,11 +2255,11 @@ function renderMoney(E){
   // kaizen-1: fixed bills are a ceiling and saving a floor, so 21% fixed is room to spare, never a red bar
   function cspBar(label,actual,lo,hi,color,kind){
     var ok=kind==="ceil"?actual<=hi:kind==="floor"?actual>=lo:(actual>=lo&&actual<=hi);
-    return '<div class="csp-row"><div class="csp-l"><span>'+label+'</span><span style="color:'+(ok?"var(--green)":"var(--amber)")+'">'+actual+'% '+(ok?"\u2713":"(band "+lo+"-"+hi+"%)")+'</span></div>'
+    return '<div class="csp-row" data-state="'+(ok?"good":"watch")+'"><div class="csp-l"><span>'+label+'</span><span style="color:'+(ok?"var(--green)":"var(--amber)")+'">'+actual+'% '+(ok?"\u2713":"(band "+lo+"-"+hi+"%)")+'</span></div>'
      +'<div class="csp-track"><div class="csp-fill sx-state-'+(ok?"good":(Math.max(lo-actual,actual-hi)<=10?"watch":"low"))+'" style="width:'+Math.max(2,Math.min(100,actual))+'%"></div><i class="csp-zone" style="inset-inline-start:'+lo+'%;width:'+(hi-lo)+'%" title="Healthy band"></i></div>'
      +'<div class="csp-band">Healthy band: '+lo+'-'+hi+'% of what comes in (both pays + rent)</div></div>';
   }
-  html+='<div style="background:var(--card);border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)">'
+  html+='<div class="gm-csp" style="background:var(--card);border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)">'
    +cspBar("Fixed bills, EMIs included",fixedP,50,60,"var(--gold)","ceil")
    +cspBar("Investments + savings (your surplus)",investP,15,45,"var(--green)","floor")
    +'<div class="csp-band" style="margin-top:6px">Sethi bands: Fixed 50-60% \u00B7 Investments 10%+ \u00B7 Savings 5-10% \u00B7 Guilt-free 20-35%. One number to fix: '
@@ -2289,7 +2291,9 @@ function renderOKR(){
     if(S.strengths.length) html+='<div style="font-size:12px;color:var(--muted);margin:4px 0">Builds on: <select aria-label="Strength this objective builds on" onchange="setOKRStrength('+oi+',this.value)">'
       +S.strengths.map(function(x){ return '<option'+(x===o.s?' selected':'')+'>'+okEsc(x)+'</option>'; }).join('')+'</select></div>';
     o.krs.forEach(function(kr,ki){
-      html+='<div class="kr"><div class="kr-t">KR'+(ki+1)+': '+okEsc(kr.t)+'</div>';
+      // a key result done is fine even past its date; an unfinished one past its date is at risk
+      var kf=krFrac(kr), kState=kf>=1?"good":(kr.dueMs&&kr.dueMs<Date.now())?"low":(kf>=0.6?"good":"watch");
+      html+='<div class="kr" data-state="'+kState+'"><div class="kr-t">KR'+(ki+1)+': '+okEsc(kr.t)+'</div>';
       if(kr.b!==undefined){
         var f=krFrac(kr), left=kr.dueMs?Math.ceil((kr.dueMs-Date.now())/864e5):null;
         html+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px">from '+kr.b+' to '+kr.g
@@ -10604,7 +10608,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   };
   // The Money tab shows it, after the numbers and the checks, before the waterfall's steps.
   if (typeof renderMoney === "function") { var _rmMh = renderMoney; renderMoney = function (E) {
-    var h = _rmMh(E), k = h.indexOf('<div class="pd-step'), card = gmMoneyHealthHTML();
+    var h = _rmMh(E), k = h.indexOf('<div class="gm-pd-list"'), card = gmMoneyHealthHTML();
+    if (k < 0) k = h.indexOf('<div class="pd-step');
     return k > -1 ? h.slice(0, k) + card + h.slice(k) : h + card;
   }; }
 
@@ -19619,7 +19624,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
      (show)" line, one tap to bring them back. Show-everything mode folds nothing. */
   function gmFoldFine(root) {
     if (!root || G("gm_simple", true) === false) return;
-    [].slice.call(root.querySelectorAll(".road-col")).forEach(function (card) {
+    [].slice.call(root.querySelectorAll(".road-col, .gm-pd-list, .gm-csp, .okr-card")).forEach(function (card) {
       if (card.querySelector(".gm-fine-line")) return;
       var good = [].slice.call(card.querySelectorAll('[data-state="good"]'));
       if (!good.length) return;
@@ -19631,7 +19636,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     });
   }
   window.gmFineShow = function (btn) {
-    var card = btn && btn.closest ? btn.closest(".road-col") : null; if (!card) return;
+    var card = btn && btn.closest ? btn.closest(".road-col, .gm-pd-list, .gm-csp, .okr-card") : null; if (!card) return;
     [].slice.call(card.querySelectorAll(".gm-fine-hidden")).forEach(function (el) { el.classList.remove("gm-fine-hidden"); });
     var line = card.querySelector(".gm-fine-line"); if (line && line.parentNode) line.parentNode.removeChild(line);
   };
