@@ -61,6 +61,26 @@ Ranked by risk x reach / effort. All three are plain code, no AI, offline, and r
 `life-events` first (highest reach), then `goal-wip-limit` (smallest), then `decision-journal`. Each is one slice to
 the open models, one test, and the 44 px tap floor.
 
+## Second review, 2026-11-30: the market case and a reference architecture
+
+A second pasted analysis argued that demand for a private, proactive life assistant is real and that cloud-held memory
+is fragile. What held up when checked: Meta bought Limitless (the AI pendant) on 5 December 2025 and stopped selling it,
+and its desktop recorder was wound down; Wabi raised $55 million in October 2026 for a cloud "operating system for
+life". What did not: the "52% want a personal assistant" figure is a forecast of adoption by technology leaders, not a
+measure of demand; the "70%" comes from a survey a chip maker paid for; we found no source for "60% want wearable data
+private" or for the star counts quoted. We quote none of them.
+
+**What we take.** One thing: the Limitless lesson, made visible. The continuity test is already a principle
+(`trust-is-the-product`), but a person cannot see it. So the Life OS gets one folded card, "Our promise to you", with
+five lines a person can check, each with its proof and one action: it works with no internet and if our site goes away;
+everything exports in one tap, readable without us; every part can be replaced (the model, the cloud, the device); no
+company sees your data unless you send it; and the privacy model in one breath. Queue `trust-promise-card`.
+
+**What we leave.** Kubernetes, Cilium, SPIFFE, Temporal, Kafka, Neo4j and FHIR wearable ingestion: enterprise and
+multi-tenant tools with no measured need for one person on one device. Health from wearables is privacy-heavy and waits
+for its own threat model. Entity resolution across channels and a read-only connector for outside AI tools stay in
+`lifeos-blueprint`.
+
 ## Sources
 
 - Unsworth, Yeo and Beck (2014), multiple goals: a review and derivation of general principles, Journal of
