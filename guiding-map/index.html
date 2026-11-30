@@ -2286,7 +2286,8 @@ function renderOKR(){
     if(S.strengths.length) html+='<div style="font-size:12px;color:var(--muted);margin:4px 0">Builds on: <select aria-label="Strength this objective builds on" onchange="setOKRStrength('+oi+',this.value)">'
       +S.strengths.map(function(x){ return '<option'+(x===o.s?' selected':'')+'>'+okEsc(x)+'</option>'; }).join('')+'</select></div>';
     o.krs.forEach(function(kr,ki){
-      html+='<div class="kr"><div class="kr-t">KR'+(ki+1)+': '+okEsc(kr.t)+'</div>';
+      var kState=(kr.dueMs&&kr.dueMs<Date.now())?"low":(krFrac(kr)>=0.6?"good":"watch");
+      html+='<div class="kr" data-state="'+kState+'"><div class="kr-t">KR'+(ki+1)+': '+okEsc(kr.t)+'</div>';
       if(kr.b!==undefined){
         var f=krFrac(kr), left=kr.dueMs?Math.ceil((kr.dueMs-Date.now())/864e5):null;
         html+='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px">from '+kr.b+' to '+kr.g
@@ -19499,7 +19500,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
      (show)" line, one tap to bring them back. Show-everything mode folds nothing. */
   function gmFoldFine(root) {
     if (!root || G("gm_simple", true) === false) return;
-    [].slice.call(root.querySelectorAll(".road-col")).forEach(function (card) {
+    [].slice.call(root.querySelectorAll(".road-col, .okr-card")).forEach(function (card) {
       if (card.querySelector(".gm-fine-line")) return;
       var good = [].slice.call(card.querySelectorAll('[data-state="good"]'));
       if (!good.length) return;
@@ -19511,7 +19512,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     });
   }
   window.gmFineShow = function (btn) {
-    var card = btn && btn.closest ? btn.closest(".road-col") : null; if (!card) return;
+    var card = btn && btn.closest ? btn.closest(".road-col, .okr-card") : null; if (!card) return;
     [].slice.call(card.querySelectorAll(".gm-fine-hidden")).forEach(function (el) { el.classList.remove("gm-fine-hidden"); });
     var line = card.querySelector(".gm-fine-line"); if (line && line.parentNode) line.parentNode.removeChild(line);
   };
