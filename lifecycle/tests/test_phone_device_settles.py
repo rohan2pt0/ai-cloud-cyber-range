@@ -22,10 +22,10 @@ def _at(body: str, needle: str) -> int:
 
 def test_the_phone_device_waits_for_the_app_before_evaluating_the_page():
     body = _phone_device()
-    wait = _at(body, "settle.wait_for_app(page, errors)")
+    wait = _at(body, "settle.wait_for_app(page, errors, notes)")
     first_eval = _at(body, "page.evaluate")
     assert wait < first_eval, "the journey must wait for the Life OS to show before any page.evaluate"
-    assert "settle.watch_console(page, errors)" in body, "console errors are collected the same way as page errors"
+    assert "settle.watch_console(page, notes)" in body, "console errors are collected as notes for the failure's detail"
 
 
 def test_the_wait_is_bounded_and_waits_for_the_active_section():
@@ -37,12 +37,14 @@ def test_the_wait_is_bounded_and_waits_for_the_active_section():
 def test_a_phone_that_never_shows_its_section_fails_with_its_cause():
     assert "page.locator(ACTIVE_SECTION).count() >= 1 and not errors" in SETTLE
     assert "errors.append(str(e)[:200])" in SETTLE, "a timeout must be recorded so the check fails and names the cause"
-    assert 'return ok, f"{page.url} | {errors[:3]}"' in SETTLE, "the failure must name the page it was on and the first errors"
+    assert 'return ok, f"{page.url} | {errors[:3]} | {(notes or [])[:3]}"' in SETTLE, "the failure must name the page, the first errors and the console notes"
 
 
-def test_console_errors_are_collected_like_page_errors():
+def test_console_errors_are_noted_but_do_not_fail_the_check_alone():
+    # a missing favicon or an offline fetch logs a console error but is not a broken app: only page errors fail, as before
     assert 'page.on("console"' in SETTLE
-    assert 'm.type == "error" and errors.append("console: " + m.text)' in SETTLE
+    assert 'm.type == "error" and notes.append("console: " + m.text)' in SETTLE
+    assert "and not errors" in SETTLE and "not notes" not in SETTLE
 
 
 def test_every_existing_check_and_the_network_retry_stay():

@@ -11,12 +11,13 @@ SETTLE_TIMEOUT_MS = 20000
 ACTIVE_SECTION = ".section.active"
 
 
-def watch_console(page, errors):
-    """Collect the page's console errors the same way its page errors are collected."""
-    page.on("console", lambda m: m.type == "error" and errors.append("console: " + m.text))
+def watch_console(page, notes):
+    """Collect the page's console errors as notes: they name a failure's cause, but on their own they do not fail the
+    check (a missing favicon or an offline fetch is not a broken app); only real page errors do, as before."""
+    page.on("console", lambda m: m.type == "error" and notes.append("console: " + m.text))
 
 
-def wait_for_app(page, errors):
+def wait_for_app(page, errors, notes=None):
     """Wait for the app to load and show its active section; return (ok, detail) for the caller's check.
 
     A timeout is recorded in `errors` rather than raised, so a page that never shows its section fails
@@ -28,4 +29,4 @@ def wait_for_app(page, errors):
     except Exception as e:  # noqa: BLE001 - reported by the check below, not raised
         errors.append(str(e)[:200])
     ok = page.locator(ACTIVE_SECTION).count() >= 1 and not errors
-    return ok, f"{page.url} | {errors[:3]}"
+    return ok, f"{page.url} | {errors[:3]} | {(notes or [])[:3]}"

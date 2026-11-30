@@ -994,7 +994,8 @@ def j_phone_device(sb: H.Sandbox, c: Checks):
                 ctx = b.context(**H.device(b.playwright, name))
                 page, errors = ctx.new_page(), []
                 page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
-                settle.watch_console(page, errors)
+                notes: list[str] = []
+                settle.watch_console(page, notes)
                 page.on("dialog", lambda d: d.accept())                    # the one "store my data here?" question, answered yes
                 try:
                     # ERR_NETWORK_CHANGED is a transient Chromium network re-config on the first
@@ -1016,7 +1017,7 @@ def j_phone_device(sb: H.Sandbox, c: Checks):
                 # Let the Life OS really show before evaluating anything: a slow first paint, or a crash mid-load, must
                 # not read as a product failure. A page that never shows its section still fails the same check below,
                 # whose detail names the page it was on and the first errors seen (queue phone-device-settle).
-                shown, why = settle.wait_for_app(page, errors)
+                shown, why = settle.wait_for_app(page, errors, notes)
                 c.ok(shown, f"{name}: the Life OS opens over HTTPS by name, with no page error", why)
                 fits = page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
                 c.ok(fits, f"{name}: the page fits the screen (no sideways scrolling)",
