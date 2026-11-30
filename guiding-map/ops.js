@@ -3756,7 +3756,7 @@
       var status = inBand ? "Healthy" : (val < lo ? "Low" : "High");
       var col = inBand ? "var(--green)" : status === "High" ? "var(--red)" : "var(--amber)";
       var cl = function (p) { return Math.max(0, Math.min(100, p)); };
-      return '<div class="meter"><div class="meter-top"><span>' + label + '</span>'
+      return '<div class="meter" data-state="' + (inBand ? "good" : status === "High" ? "low" : "watch") + '"><div class="meter-top"><span>' + label + '</span>'
         + '<span class="meter-val">' + val + '% <b class="meter-status" style="color:' + col + '">' + status + '</b></span></div>'
         + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"><span class="meter-band-l">healthy ' + lo + '\u2013' + hi + '%</span></div>'
         + '<div class="meter-dot" style="left:' + cl(val) + '%"><span class="meter-you">You ' + val + '%</span></div></div>'
@@ -5121,7 +5121,7 @@
     var bytes = storageBytes(), kb = Math.round(bytes / 1024);
 
     function row(ok, label, detail, action) {
-      rows.push('<div style="display:flex;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)">'
+      rows.push('<div data-state="' + (ok === true ? "good" : ok === false ? "low" : "watch") + '" style="display:flex;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)">'
         + '<span style="color:' + (ok === true ? "var(--green)" : ok === false ? "var(--red)" : "var(--amber)")
         + ';font-weight:800;font-size:15px;line-height:1.3" title="' + (ok === true ? "healthy" : ok === false ? "needs attention" : "heads-up") + '">\u25cf</span>'
         + '<div style="flex:1"><div style="font-size:12.5px;font-weight:700;color:var(--text)">' + label + '</div>'
@@ -11008,7 +11008,9 @@
       + "html body details.gm-nums{padding:4px 14px}html body details.gm-nums>summary{display:flex;align-items:center;gap:4px;min-height:44px}"
       + "html body details.gm-nums>summary::after{content:'Update \\203A';margin-inline-start:auto;color:#7a5a14;font-weight:800;font-size:12.5px}"
       + "html[data-theme=dark] body details.gm-nums>summary::after{color:var(--gold)}html body details.gm-nums[open]>summary::after{content:'Done'}"
-      + ".csp-zone{position:absolute;top:0;bottom:0;border-inline:1.5px solid rgba(201,168,76,.9);background:rgba(201,168,76,.14);pointer-events:none}";
+      + ".csp-zone{position:absolute;top:0;bottom:0;border-inline:1.5px solid rgba(201,168,76,.9);background:rgba(201,168,76,.14);pointer-events:none}"
+      // Simple mode: a healthy verdict waits under the card's one "N things are fine" line (slice 2, 2026-11-26).
+      + "html body .gm-fine-hidden{display:none!important}html body .gm-fine-line{margin-top:6px}";
     document.head.appendChild(st);
   } catch (x) {}
   // Wrap the leading emoji of every section title in a medallion (after each render; idempotent).
@@ -12182,7 +12184,7 @@
      Until the person asks for everything: Today keeps the rings, the three for today and the one next step, and folds the
      rest under one line; a "Start here" card names the only three things to do; the More menu shows three doors. */
   var _raS = window.renderAll;
-  window.renderAll = function () { var r = _raS.apply(this, arguments); try { simpleToday(); } catch (e) {} try { if (!_draining && G("gm_sms_inbox", []).length && gmInboxDrain()) _raS.apply(this, arguments); } catch (e) {} return r; };
+  window.renderAll = function () { var r = _raS.apply(this, arguments); try { simpleToday(); } catch (e) {} try { if (typeof curTab !== "undefined" && curTab !== "today") gmFoldFine(document.getElementById("sections")); } catch (e) {} try { if (!_draining && G("gm_sms_inbox", []).length && gmInboxDrain()) _raS.apply(this, arguments); } catch (e) {} return r; };
   function simpleToday() {
     if (G("gm_simple", true) === false || (typeof curTab !== "undefined" && curTab !== "today")) return;
     var s = document.querySelector("#sections .section.active"); if (!s || s.querySelector(".gm-simple-more")) return;
@@ -12225,6 +12227,27 @@
     }
   }
   window.gmStartDone = function () { S_("gm_start_done", true); renderAll(); };
+  /* ── Only the verdicts that need attention (owner, 2026-11-26; queue simple-only-red-amber, slice 2) ──────────────────
+     In simple mode a card keeps its red and amber lines in view and folds the healthy ones under one "N things are fine
+     (show)" line, one tap to bring them back. Show-everything mode folds nothing. */
+  function gmFoldFine(root) {
+    if (!root || G("gm_simple", true) === false) return;
+    [].slice.call(root.querySelectorAll(".road-col")).forEach(function (card) {
+      if (card.querySelector(".gm-fine-line")) return;
+      var good = [].slice.call(card.querySelectorAll('[data-state="good"]'));
+      if (!good.length) return;
+      good.forEach(function (el) { el.classList.add("gm-fine-hidden"); });
+      var line = document.createElement("div"); line.className = "gm-fine-line";
+      line.innerHTML = '<button type="button" class="gm-quiet" style="min-height:44px" onclick="gmFineShow(this)">'
+        + good.length + (good.length === 1 ? " thing is fine (show)" : " things are fine (show)") + "</button>";
+      card.appendChild(line);
+    });
+  }
+  window.gmFineShow = function (btn) {
+    var card = btn && btn.closest ? btn.closest(".road-col") : null; if (!card) return;
+    [].slice.call(card.querySelectorAll(".gm-fine-hidden")).forEach(function (el) { el.classList.remove("gm-fine-hidden"); });
+    var line = card.querySelector(".gm-fine-line"); if (line && line.parentNode) line.parentNode.removeChild(line);
+  };
   /* ── The daily three in natural materials (owner, 2026-11-15: "an impeccable, elegant design with a realistic finish") ──
      A habit not yet done is MOONSTONE: pearly, calm, a faint blue adularescence that moves with the light. Done, it turns to
      JADE, polished, lit from above. A thin DAWN line across the top fills from night to gold as the three are ticked, so the
