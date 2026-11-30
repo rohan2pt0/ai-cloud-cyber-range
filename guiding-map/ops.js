@@ -2644,6 +2644,7 @@
   window.gmLifeEventPick = function (id) {
     var out = document.getElementById("gmLifeEvOut"); if (!out) return;
     out.innerHTML = window.gmLifeEventListHTML(id); out.hidden = false;
+    if (id && EVENTS[id] && typeof window.gmWhyAsk === "function") window.gmWhyAsk("Changed: " + EVENTS[id].label, "life");
   };
   window.gmLifeEventShow = function () {
     var out = document.getElementById("gmLifeEvOut"); if (!out) return;
@@ -3341,6 +3342,7 @@
     var s = mhState(), t = llIso(llDay(new Date())); s.alloc.reviews.push(t); if (acted) s.alloc.acts.push(t);
     s.alloc.reviews = s.alloc.reviews.slice(-12); s.alloc.acts = s.alloc.acts.slice(-12);
     mhSave(s, acted ? "Recorded. The next rebalance waits for the band and the cadence." : "Reviewed for this quarter. Nothing more until the next review.");
+    if (typeof window.gmWhyAsk === "function") window.gmWhyAsk(acted ? "Rebalanced the mix" : "Reviewed the mix", "mhealth");
   };
   window.gmMhAsk = function (k) {
     var box = document.querySelector(".gm-mh-bench"); if (k === "target" || k === "repo" || k === "cpi") box = document.querySelector(".gm-mh-alloc"); if (!box) return;
@@ -7680,6 +7682,13 @@
           var ow = new Date(od);
           if (!isNaN(ow.getTime())) add({ uid: "okr-" + oi + "-goal-" + ymd(ow), date: ymd(ow), name: "Goal: " + (o.o || ""), desc: "A quarterly goal in the Life OS (OKRs).", done: false, group: "deadlines", source: "Goal" });
         }
+      });
+    }
+    if (!group || group === "decisions") {
+      (window.gmDecisions ? window.gmDecisions() : []).forEach(function (x) {   // the decision journal's 90-day "did it work?" joins the same calendar
+        if (!x || !(x.at > 0)) return;
+        var d = new Date(x.at); if (isNaN(d.getTime())) return;
+        add({ uid: "dec-" + String(x.id || ""), date: ymd(new Date(x.at + 90 * 864e5)), name: "Did it work? " + (x.what || ""), desc: "A decision from your journal in the Life OS. Answer it there when it asks.", done: !!x.answer, group: "decisions" });
       });
     }
     return out;
