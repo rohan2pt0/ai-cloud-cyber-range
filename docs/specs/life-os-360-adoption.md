@@ -1,5 +1,9 @@
 # Life OS 360: what we take, what we leave, and why
 
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟡 Partly built.** Adopted 2026-11-30: slice 1 (Something changed, the life event engine) is built and proven by test188; goal-wip-limit and decision-journal are queued, and the trust-promise-card is queued. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
 Owner 2026-11-30. The owner shared a long "Life OS 360" vision (ten life domains, one shared engine, a home-to-global
 resource ecosystem) and asked us to adopt the best of it without disturbing the core, after research, with brutal 80/20.
 This page is the decision. The source material stays private; these are our own words.
