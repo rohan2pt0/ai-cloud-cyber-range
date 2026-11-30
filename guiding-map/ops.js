@@ -9288,6 +9288,22 @@
     var hdr = document.querySelector("#dash header");
     if (hdr && !hdr.querySelector(".gm-menu-btn")) {
       hdr.querySelectorAll(".hdr-btn").forEach(function (b) { if (!/All Apps/.test(b.textContent)) b.classList.add("gm-hide-hdr"); });
+      function findTap() {
+        if (typeof window.gmFindOpen === "function") window.gmFindOpen();
+        var i = document.getElementById("gmFindIn"); if (i) { try { i.focus(); } catch (e) {} }
+      }
+      var f = document.createElement("button");
+      f.className = "hdr-btn gm-find-btn"; f.type = "button"; f.setAttribute("aria-label", "Find anything");
+      f.style.minHeight = "44px"; f.style.minWidth = "44px";
+      f.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>';
+      f.onclick = findTap;
+      hdr.appendChild(f);
+      document.addEventListener("keydown", function (e) {
+        var t = e.target || {}, tag = String(t.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || tag === "select" || t.isContentEditable) return;
+        if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); findTap(); }
+        else if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); findTap(); }
+      });
       var m = document.createElement("button");
       m.className = "hdr-btn gm-menu-btn"; m.setAttribute("aria-label", "Menu"); m.textContent = "⋯"; m.onclick = function () { gmMenu(); };
       hdr.appendChild(m);
