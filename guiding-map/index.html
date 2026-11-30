@@ -12526,6 +12526,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     kill.forEach(function (k) { localStorage.removeItem(k); });
     Object.keys(u.data).forEach(function (k) { _set0(k, u.data[k]); });
     _set0("gm_undo", JSON.stringify({ at: Date.now(), label: "redo \u2014 " + u.label, data: redo }));
+    // The goals live in memory (S) as well as storage, so restore S too, or the view keeps the undone action and
+    // snapshot() writes it straight back. A remote pull reloads S the same way.
+    try { var s = window.load ? window.load("sovS") : null; if (s) window.S = s; } catch (e) {}
     bustDerived();
     renderAll();
   };
@@ -19718,6 +19721,53 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   if (typeof renderOKR === "function") { var _rmMission = renderOKR; renderOKR = function (E) {
     var h = _rmMission(E), m = /<div class="section[^"]*"[^>]*>/.exec(h), from = m ? m.index + m[0].length : 0, k = h.indexOf('<div class="cat-t"', from);
     return k > -1 ? h.slice(0, k) + gmMissionHTML() + h.slice(k) : h.replace(/<\/div>\s*$/, gmMissionHTML() + '</div>');
+  }; }
+
+  /* ── Say no to too many goals (queue goal-wip-limit; docs/specs/life-os-360-adoption.md): more than three active
+     objectives at once is how people quietly drop all of them, so Goals says so once, names the two furthest from done
+     and offers one tap to park them. A parked goal stays in S.okrs with a parked date and keeps its progress; only active
+     goals count. Parking is reversible: Bring back restores one, and the usual Undo puts the whole action back. */
+  window.gmGoalPark = function () {
+    var active = [];
+    (S.okrs || []).forEach(function (o, oi) { if (!o.parked) active.push({ oi: oi, g: okrGrade(oi) }); });
+    if (active.length <= 3) return;
+    active.sort(function (a, b) { return a.g - b.g || a.oi - b.oi; });
+    if (typeof gmSnap === "function") gmSnap("parked the goals furthest from done");
+    active.slice(0, 2).forEach(function (x) { S.okrs[x.oi].parked = Date.now(); });
+    store("sovS", S); renderAll();
+    if (typeof gmToast === "function") gmToast("Parked two goals. You can undo this from Today.");
+  };
+  window.gmGoalUnpark = function (oi) {
+    if (!S.okrs || !S.okrs[oi]) return;
+    if (typeof gmSnap === "function") gmSnap("brought a parked goal back");
+    delete S.okrs[oi].parked;
+    store("sovS", S); renderAll();
+  };
+  function gmGoalWipHTML() {
+    var active = [], parked = [];
+    (S.okrs || []).forEach(function (o, oi) { if (o.parked) parked.push(oi); else active.push({ oi: oi, g: okrGrade(oi) }); });
+    var h = "";
+    if (active.length > 3) {
+      active.sort(function (a, b) { return a.g - b.g || a.oi - b.oi; });
+      var two = active.slice(0, 2);
+      h += '<div class="info gm-goal-wip" style="margin:8px 0">You have <b>' + active.length + ' goals</b> active. More than three at once means some get dropped, so the two furthest from done wait: '
+        + '<b>' + esc(S.okrs[two[0].oi].o) + '</b> and <b>' + esc(S.okrs[two[1].oi].o) + '</b>.'
+        + '<div style="margin-top:8px"><button type="button" class="gm-quiet gm-goal-park" style="min-height:44px;padding:8px 14px" onclick="gmGoalPark()">Park these two</button></div></div>';
+    }
+    if (parked.length) {
+      h += '<details class="road-col gm-goal-parked" style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700">Parked (' + parked.length + ')</summary>'
+        + '<div style="margin-top:6px">' + parked.map(function (oi) {
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><span>' + esc(S.okrs[oi].o) + '</span>'
+            + '<button type="button" class="btn-sm gm-goal-back" data-goal-back="' + oi + '" style="min-height:44px;padding:8px 14px" onclick="gmGoalUnpark(' + oi + ')">Bring back</button></div>';
+        }).join("") + '</div></details>';
+    }
+    return h;
+  }
+  // The limit sits under the quarter's heading, below the mission line and above the first goal.
+  if (typeof renderOKR === "function") { var _rmWip = renderOKR; renderOKR = function (E) {
+    var h = _rmWip(E), k = h.indexOf('<div class="cat-t"');
+    if (k > -1) { var c = h.indexOf('</div>', k); if (c > -1) return h.slice(0, c + 6) + gmGoalWipHTML() + h.slice(c + 6); }
+    return h.replace(/<\/div>\s*$/, gmGoalWipHTML() + '</div>');
   }; }
 
   /* ── The renewals desk (queue renewals-desk): things that expire, so nothing lapses by surprise. The templates live in
