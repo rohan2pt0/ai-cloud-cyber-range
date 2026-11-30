@@ -2031,6 +2031,8 @@
       + 'Starting late is normal and is not disqualifying; the arithmetic simply gets less forgiving, so the response is a higher savings rate, not despair.');
     h += exampleWarn();
     h += gmDataChecksHTML() + gmMixHTML() + gmNumbersCard() + lifeInputs();
+    if (profOK()) h += '<div style="margin:12px 0"><button type="button" class="gm-quiet gm-lifeev-btn" style="min-height:44px" onclick="gmLifeEventShow()">Something changed</button>'
+      + '<div id="gmLifeEvOut" hidden style="margin-top:6px"></div></div>';
     if (!age || !inc) { h += '<div class="info" style="margin-top:12px">Enter at least your age and household income to generate the map.</div></div>'; return h; }
 
     var b = band(nw, nwTarget);
@@ -2574,6 +2576,75 @@
     return { issue: issueId, fixes: fixes, guards: guards, notes: notes, warns: warns };
   };
   window.GM_REMEDIES = REMEDIES;
+  /* ── Something changed (principle every-issue-has-a-path, owner 2026-11-30): one tap lists the few things a life event
+     touches across the app, worked out from the person's own profile, each with its one action. Pure: the same event and ctx
+     always give the same list, ctx is never changed, and no storage, network or AI is touched. Some events (marriage, a move,
+     a loss, retirement) wait for a later slice. */
+  var EVENTS = {
+    "new-job": { label: "A new job", items: function () {
+      return [
+        { title: "Compare the two tax regimes for the new salary", why: "A raise can move which regime is cheaper, so choose once before your first payslip.", tab: "money" },
+        { title: "Replace the cover your old employer gave you", why: "Group health and term cover usually stop on your last day, so arrange your own now.", tab: "money" },
+        { title: "Route the first raise before lifestyle absorbs it", why: "A higher salary is the easiest moment to lift your auto-split by 1%.", tab: "money" },
+        { title: "Check the new employer's EPF and gratuity", why: "A job change can leave a gap in service and in the retirement pot.", tab: "money" },
+        { title: "Re-size your goals on the new income", why: "Goals were planned on the old salary and now need less each month.", tab: "life" }
+      ];
+    } },
+    "baby": { label: "A new baby", items: function (c) {
+      var ef = typeof c.efMonths === "number" && c.efMonths > 0 ? c.efMonths : null;
+      return [
+        { title: "Check your life cover for the new responsibility", why: "Cover should last until the child is independent, so the sum you need goes up; Money health shows the gap.", tab: "money" },
+        { title: "Name the child's guardian and the nominees", why: "An unnamed nominee is how families lose assets, so nominate and update the will.", tab: "life" },
+        { title: "Top up the emergency fund for the higher expenses", why: ef !== null ? "Your buffer is " + ef + (ef === 1 ? " month" : " months") + "; a bigger household needs six months of the new spend." : "A bigger household spends more each month, so six months of cover costs more.", tab: "money" },
+        { title: "Start the child's education corpus", why: "Fees rise about 10% a year, so a small step-up SIP started now does the work.", tab: "life" },
+        { title: "Add the baby to the family health cover", why: "Most family floaters add a newborn mid-year if you tell the insurer within the time the policy allows.", tab: "money" },
+        { title: "Put the check-ups and vaccines in the calendar", why: "The estate reminds you once, kindly, so nothing is missed.", tab: "life" }
+      ];
+    } }
+  };
+  window.GM_EVENTS = EVENTS;
+  // The engine: pure. The same event and ctx always give the same list; ctx is never changed; no storage, network or AI.
+  window.gmLifeEvent = function (eventId, ctx) {
+    var c = Object.assign({}, ctx || {}), ev = EVENTS[eventId];
+    return (ev && ev.items ? ev.items(c) : []).map(function (it) { return { title: it.title, why: it.why, tab: it.tab }; });
+  };
+  // The Life map's one tap: the button is opened, and the list is built from the person's own profile.
+  function lifeEventCtx() {
+    var M = null; try { M = window.gmMoney ? gmMoney() : null; } catch (e) {}
+    return { kids: (P.kids || []).length,
+      income: M ? M.income : 0, spend: M ? M.spend : 0,
+      efMonths: M && M.buffer && M.buffer.gapM > 0 ? +M.buffer.months.toFixed(1) : null,
+      regime: (G("gm_facts", {}) || {}).regime || "" };
+  }
+  function lifeEventRow(it) {
+    return '<div style="display:flex;gap:8px;align-items:center;padding:5px 0">'
+      + '<div style="flex:1"><div style="font-size:13px">' + esc(it.title) + '</div>'
+      + '<div style="font-size:12px;color:var(--muted)">' + esc(it.why) + '</div></div>'
+      + '<button type="button" class="gm-quiet" style="min-height:44px;min-width:44px" onclick="goTab(\'' + esc(it.tab) + '\')">Open</button></div>';
+  }
+  // Ask what changed first, then show only that event's list: one list in view, never all of them at once.
+  window.gmLifeEventListHTML = function (id) {
+    if (!profOK()) return "";
+    if (!id || !EVENTS[id]) {
+      return '<div style="font-weight:700;font-size:12.5px;margin:4px 0">What changed?</div><div style="display:flex;flex-wrap:wrap;gap:6px">'
+        + Object.keys(EVENTS).map(function (k) {
+          return '<button type="button" class="gm-quiet gm-lifeev-pick" style="min-height:44px" onclick="gmLifeEventPick(\'' + k + '\')">' + esc(EVENTS[k].label) + '</button>';
+        }).join("") + '</div>';
+    }
+    var items = window.gmLifeEvent(id, lifeEventCtx());
+    return '<div style="margin:8px 0 4px"><div style="font-weight:800;font-size:12.5px">' + esc(EVENTS[id].label) + '</div>'
+      + items.map(lifeEventRow).join("")
+      + '<button type="button" class="gm-quiet" style="min-height:44px" onclick="gmLifeEventPick(\'\')">Something else changed</button></div>';
+  };
+  window.gmLifeEventPick = function (id) {
+    var out = document.getElementById("gmLifeEvOut"); if (!out) return;
+    out.innerHTML = window.gmLifeEventListHTML(id); out.hidden = false;
+  };
+  window.gmLifeEventShow = function () {
+    var out = document.getElementById("gmLifeEvOut"); if (!out) return;
+    if (out.hidden) { out.innerHTML = window.gmLifeEventListHTML(); out.hidden = false; }
+    else { out.hidden = true; }
+  };
   // The person's own numbers for one home, read once: from propCalc, the money model and the facts given once (ask-by-frequency).
   function remSet(v) { return v !== undefined && v !== null && String(v).trim() !== ""; }
   function remCtx(p, pi) {
@@ -3756,7 +3827,7 @@
       var status = inBand ? "Healthy" : (val < lo ? "Low" : "High");
       var col = inBand ? "var(--green)" : status === "High" ? "var(--red)" : "var(--amber)";
       var cl = function (p) { return Math.max(0, Math.min(100, p)); };
-      return '<div class="meter"><div class="meter-top"><span>' + label + '</span>'
+      return '<div class="meter" data-state="' + (inBand ? "good" : status === "High" ? "low" : "watch") + '"><div class="meter-top"><span>' + label + '</span>'
         + '<span class="meter-val">' + val + '% <b class="meter-status" style="color:' + col + '">' + status + '</b></span></div>'
         + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"><span class="meter-band-l">healthy ' + lo + '\u2013' + hi + '%</span></div>'
         + '<div class="meter-dot" style="left:' + cl(val) + '%"><span class="meter-you">You ' + val + '%</span></div></div>'
@@ -5121,7 +5192,7 @@
     var bytes = storageBytes(), kb = Math.round(bytes / 1024);
 
     function row(ok, label, detail, action) {
-      rows.push('<div style="display:flex;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)">'
+      rows.push('<div data-state="' + (ok === true ? "good" : ok === false ? "low" : "watch") + '" style="display:flex;gap:9px;padding:8px 0;border-bottom:1px solid var(--border)">'
         + '<span style="color:' + (ok === true ? "var(--green)" : ok === false ? "var(--red)" : "var(--amber)")
         + ';font-weight:800;font-size:15px;line-height:1.3" title="' + (ok === true ? "healthy" : ok === false ? "needs attention" : "heads-up") + '">\u25cf</span>'
         + '<div style="flex:1"><div style="font-size:12.5px;font-weight:700;color:var(--text)">' + label + '</div>'
@@ -5275,6 +5346,9 @@
     kill.forEach(function (k) { localStorage.removeItem(k); });
     Object.keys(u.data).forEach(function (k) { _set0(k, u.data[k]); });
     _set0("gm_undo", JSON.stringify({ at: Date.now(), label: "redo \u2014 " + u.label, data: redo }));
+    // The goals live in memory (S) as well as storage, so restore S too, or the view keeps the undone action and
+    // snapshot() writes it straight back. A remote pull reloads S the same way.
+    try { var s = window.load ? window.load("sovS") : null; if (s) window.S = s; } catch (e) {}
     bustDerived();
     renderAll();
   };
@@ -9222,6 +9296,22 @@
     var hdr = document.querySelector("#dash header");
     if (hdr && !hdr.querySelector(".gm-menu-btn")) {
       hdr.querySelectorAll(".hdr-btn").forEach(function (b) { if (!/All Apps/.test(b.textContent)) b.classList.add("gm-hide-hdr"); });
+      function findTap() {
+        if (typeof window.gmFindOpen === "function") window.gmFindOpen();
+        var i = document.getElementById("gmFindIn"); if (i) { try { i.focus(); } catch (e) {} }
+      }
+      var f = document.createElement("button");
+      f.className = "hdr-btn gm-find-btn"; f.type = "button"; f.setAttribute("aria-label", "Find anything");
+      f.style.minHeight = "44px"; f.style.minWidth = "44px";
+      f.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>';
+      f.onclick = findTap;
+      hdr.appendChild(f);
+      document.addEventListener("keydown", function (e) {
+        var t = e.target || {}, tag = String(t.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || tag === "select" || t.isContentEditable) return;
+        if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); findTap(); }
+        else if ((e.ctrlKey || e.metaKey) && (e.key === "k" || e.key === "K")) { e.preventDefault(); findTap(); }
+      });
       var m = document.createElement("button");
       m.className = "hdr-btn gm-menu-btn"; m.setAttribute("aria-label", "Menu"); m.textContent = "⋯"; m.onclick = function () { gmMenu(); };
       hdr.appendChild(m);
@@ -11016,7 +11106,9 @@
       + "html body details.gm-nums{padding:4px 14px}html body details.gm-nums>summary{display:flex;align-items:center;gap:4px;min-height:44px}"
       + "html body details.gm-nums>summary::after{content:'Update \\203A';margin-inline-start:auto;color:#7a5a14;font-weight:800;font-size:12.5px}"
       + "html[data-theme=dark] body details.gm-nums>summary::after{color:var(--gold)}html body details.gm-nums[open]>summary::after{content:'Done'}"
-      + ".csp-zone{position:absolute;top:0;bottom:0;border-inline:1.5px solid rgba(201,168,76,.9);background:rgba(201,168,76,.14);pointer-events:none}";
+      + ".csp-zone{position:absolute;top:0;bottom:0;border-inline:1.5px solid rgba(201,168,76,.9);background:rgba(201,168,76,.14);pointer-events:none}"
+      // Simple mode: a healthy verdict waits under the card's one "N things are fine" line (slice 2, 2026-11-26).
+      + "html body .gm-fine-hidden{display:none!important}html body .gm-fine-line{margin-top:6px}";
     document.head.appendChild(st);
   } catch (x) {}
   // Wrap the leading emoji of every section title in a medallion (after each render; idempotent).
@@ -12190,7 +12282,7 @@
      Until the person asks for everything: Today keeps the rings, the three for today and the one next step, and folds the
      rest under one line; a "Start here" card names the only three things to do; the More menu shows three doors. */
   var _raS = window.renderAll;
-  window.renderAll = function () { var r = _raS.apply(this, arguments); try { simpleToday(); } catch (e) {} try { if (!_draining && G("gm_sms_inbox", []).length && gmInboxDrain()) _raS.apply(this, arguments); } catch (e) {} return r; };
+  window.renderAll = function () { var r = _raS.apply(this, arguments); try { simpleToday(); } catch (e) {} try { if (typeof curTab !== "undefined" && curTab !== "today") gmFoldFine(document.getElementById("sections")); } catch (e) {} try { if (!_draining && G("gm_sms_inbox", []).length && gmInboxDrain()) _raS.apply(this, arguments); } catch (e) {} return r; };
   function simpleToday() {
     if (G("gm_simple", true) === false || (typeof curTab !== "undefined" && curTab !== "today")) return;
     var s = document.querySelector("#sections .section.active"); if (!s || s.querySelector(".gm-simple-more")) return;
@@ -12233,6 +12325,27 @@
     }
   }
   window.gmStartDone = function () { S_("gm_start_done", true); renderAll(); };
+  /* ── Only the verdicts that need attention (owner, 2026-11-26; queue simple-only-red-amber, slice 2) ──────────────────
+     In simple mode a card keeps its red and amber lines in view and folds the healthy ones under one "N things are fine
+     (show)" line, one tap to bring them back. Show-everything mode folds nothing. */
+  function gmFoldFine(root) {
+    if (!root || G("gm_simple", true) === false) return;
+    [].slice.call(root.querySelectorAll(".road-col")).forEach(function (card) {
+      if (card.querySelector(".gm-fine-line")) return;
+      var good = [].slice.call(card.querySelectorAll('[data-state="good"]'));
+      if (!good.length) return;
+      good.forEach(function (el) { el.classList.add("gm-fine-hidden"); });
+      var line = document.createElement("div"); line.className = "gm-fine-line";
+      line.innerHTML = '<button type="button" class="gm-quiet" style="min-height:44px" onclick="gmFineShow(this)">'
+        + good.length + (good.length === 1 ? " thing is fine (show)" : " things are fine (show)") + "</button>";
+      card.appendChild(line);
+    });
+  }
+  window.gmFineShow = function (btn) {
+    var card = btn && btn.closest ? btn.closest(".road-col") : null; if (!card) return;
+    [].slice.call(card.querySelectorAll(".gm-fine-hidden")).forEach(function (el) { el.classList.remove("gm-fine-hidden"); });
+    var line = card.querySelector(".gm-fine-line"); if (line && line.parentNode) line.parentNode.removeChild(line);
+  };
   /* ── The daily three in natural materials (owner, 2026-11-15: "an impeccable, elegant design with a realistic finish") ──
      A habit not yet done is MOONSTONE: pearly, calm, a faint blue adularescence that moves with the light. Done, it turns to
      JADE, polished, lit from above. A thin DAWN line across the top fills from night to gold as the three are ticked, so the
@@ -12475,6 +12588,53 @@
   if (typeof renderOKR === "function") { var _rmMission = renderOKR; renderOKR = function (E) {
     var h = _rmMission(E), m = /<div class="section[^"]*"[^>]*>/.exec(h), from = m ? m.index + m[0].length : 0, k = h.indexOf('<div class="cat-t"', from);
     return k > -1 ? h.slice(0, k) + gmMissionHTML() + h.slice(k) : h.replace(/<\/div>\s*$/, gmMissionHTML() + '</div>');
+  }; }
+
+  /* ── Say no to too many goals (queue goal-wip-limit; docs/specs/life-os-360-adoption.md): more than three active
+     objectives at once is how people quietly drop all of them, so Goals says so once, names the two furthest from done
+     and offers one tap to park them. A parked goal stays in S.okrs with a parked date and keeps its progress; only active
+     goals count. Parking is reversible: Bring back restores one, and the usual Undo puts the whole action back. */
+  window.gmGoalPark = function () {
+    var active = [];
+    (S.okrs || []).forEach(function (o, oi) { if (!o.parked) active.push({ oi: oi, g: okrGrade(oi) }); });
+    if (active.length <= 3) return;
+    active.sort(function (a, b) { return a.g - b.g || a.oi - b.oi; });
+    if (typeof gmSnap === "function") gmSnap("parked the goals furthest from done");
+    active.slice(0, 2).forEach(function (x) { S.okrs[x.oi].parked = Date.now(); });
+    store("sovS", S); renderAll();
+    if (typeof gmToast === "function") gmToast("Parked two goals. You can undo this from Today.");
+  };
+  window.gmGoalUnpark = function (oi) {
+    if (!S.okrs || !S.okrs[oi]) return;
+    if (typeof gmSnap === "function") gmSnap("brought a parked goal back");
+    delete S.okrs[oi].parked;
+    store("sovS", S); renderAll();
+  };
+  function gmGoalWipHTML() {
+    var active = [], parked = [];
+    (S.okrs || []).forEach(function (o, oi) { if (o.parked) parked.push(oi); else active.push({ oi: oi, g: okrGrade(oi) }); });
+    var h = "";
+    if (active.length > 3) {
+      active.sort(function (a, b) { return a.g - b.g || a.oi - b.oi; });
+      var two = active.slice(0, 2);
+      h += '<div class="info gm-goal-wip" style="margin:8px 0">You have <b>' + active.length + ' goals</b> active. More than three at once means some get dropped, so the two furthest from done wait: '
+        + '<b>' + esc(S.okrs[two[0].oi].o) + '</b> and <b>' + esc(S.okrs[two[1].oi].o) + '</b>.'
+        + '<div style="margin-top:8px"><button type="button" class="gm-quiet gm-goal-park" style="min-height:44px;padding:8px 14px" onclick="gmGoalPark()">Park these two</button></div></div>';
+    }
+    if (parked.length) {
+      h += '<details class="road-col gm-goal-parked" style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700">Parked (' + parked.length + ')</summary>'
+        + '<div style="margin-top:6px">' + parked.map(function (oi) {
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><span>' + esc(S.okrs[oi].o) + '</span>'
+            + '<button type="button" class="btn-sm gm-goal-back" data-goal-back="' + oi + '" style="min-height:44px;padding:8px 14px" onclick="gmGoalUnpark(' + oi + ')">Bring back</button></div>';
+        }).join("") + '</div></details>';
+    }
+    return h;
+  }
+  // The limit sits under the quarter's heading, below the mission line and above the first goal.
+  if (typeof renderOKR === "function") { var _rmWip = renderOKR; renderOKR = function (E) {
+    var h = _rmWip(E), k = h.indexOf('<div class="cat-t"');
+    if (k > -1) { var c = h.indexOf('</div>', k); if (c > -1) return h.slice(0, c + 6) + gmGoalWipHTML() + h.slice(c + 6); }
+    return h.replace(/<\/div>\s*$/, gmGoalWipHTML() + '</div>');
   }; }
 
   /* ── The renewals desk (queue renewals-desk): things that expire, so nothing lapses by surprise. The templates live in
