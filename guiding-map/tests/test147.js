@@ -67,7 +67,8 @@ setTimeout(() => {
   // example profile shows the two-column view, marked as an example
   X.goTab("money");
   const t = X.document.querySelector(".gm-two");
-  ok("example: Two of you shown with a fake partner, marked example", !!t && /example numbers/.test(t.previousSibling ? t.previousSibling.textContent : ""), t && t.previousSibling && t.previousSibling.textContent);
+  const tsum = X.document.querySelector(".gm-two-sum");
+  ok("example: Two of you shown with a fake partner, marked example", !!t && !!tsum && /example numbers/.test(tsum.previousElementSibling ? tsum.previousElementSibling.textContent : ""), tsum && tsum.previousElementSibling && tsum.previousElementSibling.textContent);
   // 5. no wife or husband in visible text
   const vis = [W, L, X].map(w => { const b = w.document.body.cloneNode(true); b.querySelectorAll("script,style").forEach(n => n.remove()); return b.textContent; }).join(" ");
   ok("no wife or husband in visible text", !/\b(wife|husband)\b/i.test(vis), (vis.match(/.{30}\b(wife|husband)\b.{30}/i)||[""])[0]);
