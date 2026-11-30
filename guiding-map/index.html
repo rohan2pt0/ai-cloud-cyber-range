@@ -10700,6 +10700,17 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var mat = new Date(st.getFullYear() + term, st.getMonth(), st.getDate());
       if (term > 0 && mat >= t0 && (MH_SAVINGS[p.type] || p.type === "ulip")) out.push({ d: mat, kind: "policy", t: "Matures", s: "The policy pays out. Decide where it goes." });
     });
+    (window.gmDecisions ? window.gmDecisions() : []).forEach(function (x) {   // the decision journal asks, once, 90 days on
+      if (!x || x.answer || !(x.at > 0)) return;
+      var at = new Date(x.at); if (isNaN(at)) return;
+      if (Math.floor((t0.getTime() - at.getTime()) / 864e5) < 90) return;
+      var id = String(x.id || "");
+      out.push({ d: new Date(x.at + 90 * 864e5), kind: "decision", t: "Did it work? " + esc(x.what), id: id,
+        s: '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'
+          + '<button type="button" class="gm-quiet gm-decide-yes" style="min-height:44px" onclick="gmDecideAnswer(\'' + esc(id) + '\',\'yes\')">Yes</button>'
+          + '<button type="button" class="gm-quiet gm-decide-no" style="min-height:44px" onclick="gmDecideAnswer(\'' + esc(id) + '\',\'no\')">Not really</button>'
+          + '<button type="button" class="gm-quiet gm-decide-early" style="min-height:44px" onclick="gmDecideAnswer(\'' + esc(id) + '\',\'early\')">Too early</button></div>' });
+    });
     out.push({ d: new Date(t0.getFullYear(), t0.getMonth() + 1, 1), kind: "checkin", t: "Month-end money check-in", s: "One balance each. Two minutes." });
     return out.map(function (x) { x.days = days(x.d); return x; }).filter(function (x) { return x.days <= 45; })
       .sort(function (a, b) { return a.days - b.days; });
@@ -18934,6 +18945,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (!Array.isArray(x.steps)) x.steps = levSteps(id).slice();
     x.state = state === "no" ? "no" : "done";
     m[id] = x; S_("gm_levers", m); renderAll();
+    if (state !== "no" && typeof window.gmWhyAsk === "function") window.gmWhyAsk("Done: " + levById(id).title, "levers");
   };
   window.gmLevFact = function (key, value) {
     if (key === "page") {                                             // the parent's age lives in the Life Map (one fact, one place)
@@ -19892,12 +19904,48 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     active.slice(0, 2).forEach(function (x) { S.okrs[x.oi].parked = Date.now(); });
     store("sovS", S); renderAll();
     if (typeof gmToast === "function") gmToast("Parked two goals. You can undo this from Today.");
+    if (typeof window.gmWhyAsk === "function") window.gmWhyAsk("Parked: " + active.slice(0, 2).map(function (x) { return S.okrs[x.oi].o; }).join(", "), "goals");
   };
   window.gmGoalUnpark = function (oi) {
     if (!S.okrs || !S.okrs[oi]) return;
     if (typeof gmSnap === "function") gmSnap("brought a parked goal back");
     delete S.okrs[oi].parked;
     store("sovS", S); renderAll();
+  };
+  /* ── The decision journal (queue decision-journal; docs/specs/life-os-360-adoption.md): a big decision is easy to
+     misremember once the outcome is known, so gmDecide keeps what was decided, why (optional) and when, and 90 days on
+     the person is asked once whether it worked. At most 200 entries; the oldest drop. A damaged store reads as empty. */
+  var DEC_MAX = 200, DEC_DAYS = 90;
+  window.gmDecisions = function () { var l = G("gm_decisions", []); return Array.isArray(l) ? l : []; };
+  window.gmDecide = function (what, source, why) {
+    var l = window.gmDecisions();
+    l.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(),
+      what: String(what == null ? "" : what).slice(0, 160), source: String(source == null ? "" : source), why: String(why == null ? "" : why).slice(0, 160) });
+    while (l.length > DEC_MAX) l.shift();
+    S_("gm_decisions", l);
+    return l[l.length - 1].id;
+  };
+  window.gmDecideAnswer = function (id, ans) {
+    var l = window.gmDecisions(), hit = false;
+    l.forEach(function (x) { if (x && x.id === id) { x.answer = String(ans || "yes"); hit = true; } });
+    if (hit) { S_("gm_decisions", l); if (typeof renderAll === "function") renderAll(); }
+  };
+  window.gmWhyAsk = function (what, source) {
+    var old = document.getElementById("gmWhy"); if (old) old.remove();
+    var o = document.createElement("div"); o.id = "gmWhy";
+    o.style.cssText = "position:fixed;inset:0;background:rgba(5,10,20,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px";
+    o.innerHTML = '<div class="gm-why-box" style="background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:16px;padding:18px;width:100%;max-width:430px;box-shadow:0 12px 40px rgba(0,0,0,.4)">'
+      + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Why? (one line)</div>'
+      + '<div style="font-size:12.5px;color:var(--muted);margin-bottom:10px">Optional, for future you. It stays on this device, and we ask if it worked in ' + DEC_DAYS + ' days.</div>'
+      + '<input id="gmWhyText" type="text" maxlength="160" aria-label="Why? (one line)" placeholder="One line, optional" style="width:100%;min-height:44px">'
+      + '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn-sm gm-why-save" style="min-height:44px">Save</button>'
+      + '<button type="button" class="gm-quiet gm-why-skip" style="min-height:44px">Skip</button></div></div>';
+    document.body.appendChild(o);
+    var inp = o.querySelector("#gmWhyText");
+    var finish = function (why) { window.gmDecide(what, source, why); o.remove(); if (typeof gmToast === "function") gmToast("Noted. We will ask if it worked in " + DEC_DAYS + " days."); };
+    o.querySelector(".gm-why-save").addEventListener("click", function () { finish(inp ? inp.value : ""); });
+    o.querySelector(".gm-why-skip").addEventListener("click", function () { finish(""); });
+    o.addEventListener("click", function (ev) { if (ev.target === o) finish(""); });
   };
   function gmGoalWipHTML() {
     var active = [], parked = [];
