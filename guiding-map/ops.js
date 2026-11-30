@@ -2031,6 +2031,8 @@
       + 'Starting late is normal and is not disqualifying; the arithmetic simply gets less forgiving, so the response is a higher savings rate, not despair.');
     h += exampleWarn();
     h += gmDataChecksHTML() + gmMixHTML() + gmNumbersCard() + lifeInputs();
+    if (profOK()) h += '<div style="margin:12px 0"><button type="button" class="gm-quiet gm-lifeev-btn" style="min-height:44px" onclick="gmLifeEventShow()">Something changed</button>'
+      + '<div id="gmLifeEvOut" hidden style="margin-top:6px"></div></div>';
     if (!age || !inc) { h += '<div class="info" style="margin-top:12px">Enter at least your age and household income to generate the map.</div></div>'; return h; }
 
     var b = band(nw, nwTarget);
@@ -2574,6 +2576,75 @@
     return { issue: issueId, fixes: fixes, guards: guards, notes: notes, warns: warns };
   };
   window.GM_REMEDIES = REMEDIES;
+  /* ── Something changed (principle every-issue-has-a-path, owner 2026-11-30): one tap lists the few things a life event
+     touches across the app, worked out from the person's own profile, each with its one action. Pure: the same event and ctx
+     always give the same list, ctx is never changed, and no storage, network or AI is touched. Some events (marriage, a move,
+     a loss, retirement) wait for a later slice. */
+  var EVENTS = {
+    "new-job": { label: "A new job", items: function () {
+      return [
+        { title: "Compare the two tax regimes for the new salary", why: "A raise can move which regime is cheaper, so choose once before your first payslip.", tab: "money" },
+        { title: "Replace the cover your old employer gave you", why: "Group health and term cover usually stop on your last day, so arrange your own now.", tab: "money" },
+        { title: "Route the first raise before lifestyle absorbs it", why: "A higher salary is the easiest moment to lift your auto-split by 1%.", tab: "money" },
+        { title: "Check the new employer's EPF and gratuity", why: "A job change can leave a gap in service and in the retirement pot.", tab: "money" },
+        { title: "Re-size your goals on the new income", why: "Goals were planned on the old salary and now need less each month.", tab: "life" }
+      ];
+    } },
+    "baby": { label: "A new baby", items: function (c) {
+      var ef = typeof c.efMonths === "number" && c.efMonths > 0 ? c.efMonths : null;
+      return [
+        { title: "Check your life cover for the new responsibility", why: "Cover should last until the child is independent, so the sum you need goes up; Money health shows the gap.", tab: "money" },
+        { title: "Name the child's guardian and the nominees", why: "An unnamed nominee is how families lose assets, so nominate and update the will.", tab: "life" },
+        { title: "Top up the emergency fund for the higher expenses", why: ef !== null ? "Your buffer is " + ef + (ef === 1 ? " month" : " months") + "; a bigger household needs six months of the new spend." : "A bigger household spends more each month, so six months of cover costs more.", tab: "money" },
+        { title: "Start the child's education corpus", why: "Fees rise about 10% a year, so a small step-up SIP started now does the work.", tab: "life" },
+        { title: "Add the baby to the family health cover", why: "Most family floaters add a newborn mid-year if you tell the insurer within the time the policy allows.", tab: "money" },
+        { title: "Put the check-ups and vaccines in the calendar", why: "The estate reminds you once, kindly, so nothing is missed.", tab: "life" }
+      ];
+    } }
+  };
+  window.GM_EVENTS = EVENTS;
+  // The engine: pure. The same event and ctx always give the same list; ctx is never changed; no storage, network or AI.
+  window.gmLifeEvent = function (eventId, ctx) {
+    var c = Object.assign({}, ctx || {}), ev = EVENTS[eventId];
+    return (ev && ev.items ? ev.items(c) : []).map(function (it) { return { title: it.title, why: it.why, tab: it.tab }; });
+  };
+  // The Life map's one tap: the button is opened, and the list is built from the person's own profile.
+  function lifeEventCtx() {
+    var M = null; try { M = window.gmMoney ? gmMoney() : null; } catch (e) {}
+    return { kids: (P.kids || []).length,
+      income: M ? M.income : 0, spend: M ? M.spend : 0,
+      efMonths: M && M.buffer && M.buffer.gapM > 0 ? +M.buffer.months.toFixed(1) : null,
+      regime: (G("gm_facts", {}) || {}).regime || "" };
+  }
+  function lifeEventRow(it) {
+    return '<div style="display:flex;gap:8px;align-items:center;padding:5px 0">'
+      + '<div style="flex:1"><div style="font-size:13px">' + esc(it.title) + '</div>'
+      + '<div style="font-size:12px;color:var(--muted)">' + esc(it.why) + '</div></div>'
+      + '<button type="button" class="gm-quiet" style="min-height:44px;min-width:44px" onclick="goTab(\'' + esc(it.tab) + '\')">Open</button></div>';
+  }
+  // Ask what changed first, then show only that event's list: one list in view, never all of them at once.
+  window.gmLifeEventListHTML = function (id) {
+    if (!profOK()) return "";
+    if (!id || !EVENTS[id]) {
+      return '<div style="font-weight:700;font-size:12.5px;margin:4px 0">What changed?</div><div style="display:flex;flex-wrap:wrap;gap:6px">'
+        + Object.keys(EVENTS).map(function (k) {
+          return '<button type="button" class="gm-quiet gm-lifeev-pick" style="min-height:44px" onclick="gmLifeEventPick(\'' + k + '\')">' + esc(EVENTS[k].label) + '</button>';
+        }).join("") + '</div>';
+    }
+    var items = window.gmLifeEvent(id, lifeEventCtx());
+    return '<div style="margin:8px 0 4px"><div style="font-weight:800;font-size:12.5px">' + esc(EVENTS[id].label) + '</div>'
+      + items.map(lifeEventRow).join("")
+      + '<button type="button" class="gm-quiet" style="min-height:44px" onclick="gmLifeEventPick(\'\')">Something else changed</button></div>';
+  };
+  window.gmLifeEventPick = function (id) {
+    var out = document.getElementById("gmLifeEvOut"); if (!out) return;
+    out.innerHTML = window.gmLifeEventListHTML(id); out.hidden = false;
+  };
+  window.gmLifeEventShow = function () {
+    var out = document.getElementById("gmLifeEvOut"); if (!out) return;
+    if (out.hidden) { out.innerHTML = window.gmLifeEventListHTML(); out.hidden = false; }
+    else { out.hidden = true; }
+  };
   // The person's own numbers for one home, read once: from propCalc, the money model and the facts given once (ask-by-frequency).
   function remSet(v) { return v !== undefined && v !== null && String(v).trim() !== ""; }
   function remCtx(p, pi) {

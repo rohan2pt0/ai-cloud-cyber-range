@@ -1,7 +1,7 @@
 # Life OS 360: what we take, what we leave, and why
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
-> **Status: 🟡 Partly built.** Decided 2026-11-30: the 20% taken from the Life OS 360 vision, ranked by risk x reach / effort. Slice 1 (the goal WIP limit, the ability to say no) shipped with test189; life-events and the decision journal are queued. [What the lights mean](../index.md#the-status-lights)
+> **Status: 🟡 Partly built.** Decided 2026-11-30: the 20% taken from the Life OS 360 vision. Built: Something changed (test188) and the goal WIP limit, the ability to say no (test189). Queued: the decision journal and the trust promise card; scale stages declared for the public apps. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
 Owner 2026-11-30. The owner shared a long "Life OS 360" vision (ten life domains, one shared engine, a home-to-global
