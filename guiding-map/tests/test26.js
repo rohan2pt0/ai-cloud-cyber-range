@@ -13,7 +13,8 @@ setTimeout(async () => {
   w.curTab = "today"; w.renderAll();
   const hdr = doc.querySelector("#dash header");
   ok(hdr && hdr.querySelector(".gm-menu-btn"), "the header has one menu button");
-  ok([...hdr.querySelectorAll(".hdr-btn")].filter((b) => !b.classList.contains("gm-hide-hdr")).length === 2, "only All Apps and the menu stay in the header");
+  const shown = [...hdr.querySelectorAll(".hdr-btn")].filter((b) => !b.classList.contains("gm-hide-hdr"));
+  ok(shown.length === 3 && shown.some((b) => b.getAttribute("aria-label") === "Find anything"), "only All Apps, Find anything and the menu stay in the header");
   const g = doc.querySelector("#sections .gm-greet");
   ok(g && /Good (morning|afternoon|evening)|Still up/.test(g.textContent) && /\d\/3/.test(g.textContent), "Today opens with a greeting and the n/3 ring");
   const tiles = doc.querySelectorAll("#sections .gm-d3 .tile");
