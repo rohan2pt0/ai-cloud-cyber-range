@@ -32,7 +32,8 @@ setTimeout(() => {
   // 4. the five promises, in plain words
   const ftxt = fold ? fold.textContent : "";
   ok("promise 1: works with no internet", /no internet/i.test(ftxt));
-  ok("promise 2: data stays in this browser and on this device", /stays in this browser/i.test(ftxt) && /this device/i.test(ftxt));
+  ok("promise 2: data stays on this device and names every way it can leave (save, sync, Ask, weather)", /stays on this device/i.test(ftxt) && /sync/i.test(ftxt) && /Ask/.test(ftxt) && /weather/i.test(ftxt));
+  ok("promise 1 says it works offline once it has opened", /once it has opened/i.test(ftxt));
   ok("promise 3: export everything in one tap, readable without us", /export everything in one tap/i.test(ftxt) && /readable without us/i.test(ftxt));
   ok("promise 4: OneDrive copy protected by a passphrase", /OneDrive/i.test(ftxt) && /passphrase/i.test(ftxt));
   ok("promise 5: every part can be replaced (model, cloud, device)", /replaced/i.test(ftxt) && /model/i.test(ftxt) && /cloud/i.test(ftxt) && /device/i.test(ftxt));
