@@ -3703,7 +3703,7 @@
       + '</div>';
     h += landlordSummary(P);
     // the two reading blocks, one tap away (plain-first): the question behind the tab, and the one correction worth knowing
-    h += '<details class="gm-prop-learn" style="margin:0 0 10px"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Learn (2)</summary>'
+    h += '<details class="gm-prop-learn" style="margin:0 0 10px"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Learn (3)</summary>'
       + '<details class="gm-why" style="margin:8px 0 0"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Why this question?</summary><div class="info" style="margin-top:6px">Seven numbers per flat. Everything else is calculated. '
       + 'The question a let-out property has to answer is not \u201chas the price gone up\u201d \u2014 it is whether the rent, after every cost and after tax, beats what the same money would do sitting in an index fund.</div></details>'
       + '<details class="gm-why" style="margin:8px 0 0"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">\u{1F4CC} The correction worth knowing <span style="font-weight:500">\u00b7 the salary set-off is capped at \u20b92 lakh</span></summary>'
@@ -3712,18 +3712,18 @@
       + 'with the excess carried forward eight years and usable only against future house-property income. Under the new regime that inter-head set-off is nil. '
       + 'So the effective-rate maths above holds only while your annual loss stays under \u20b92L and you remain in the old regime. '
       + 'The calculator now shows you the moment you cross that line. Worth putting to your CA alongside the clubbing question.</div></details>'
-      + '</details>';
-    h += homeHtml.join("");
-    if (!P.length) h += '<div class="info">Nothing added yet. Start from the worked example and overwrite the numbers \u2014 correcting something wrong is far quicker than filling something blank.</div>'
-      + tplBtn("gmTplProp()", "Start from a worked example");
-    h += '<button class="btn btn-p" onclick="gmPropAdd()">Add a property</button>';
-    h += '<div class="cat-t" style="margin-top:14px">Annual rent discipline</div><div class="road-col">'
+      + '<details class="gm-why" style="margin:8px 0 0"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Annual rent discipline</summary><div class="road-col" style="margin-top:6px">'
       + '<div class="road-i">Benchmark against three live listings for a comparable flat, every August. Rent that never rises is a slow, silent pay cut.</div>'
       + '<div class="road-i">A written 11-month agreement, registered, with a clear escalation clause. Verbal comfort is not a contract.</div>'
       + '<div class="road-i">Deposit held at two to three months, returned by bank transfer with a signed handover note.</div>'
       + '<div class="road-i">Two EMIs held in a dedicated buffer for this flat. Vacancy is the risk that actually shows up.</div>'
       + '<div class="road-i">Landlord PAN, rent receipts and the bank trail kept clean \u2014 this is the paperwork that decides an assessment.</div>'
-      + '</div>';
+      + '</div></details>'
+      + '</details>';
+    h += homeHtml.join("");
+    if (!P.length) h += '<div class="info">Nothing added yet. Start from the worked example and overwrite the numbers \u2014 correcting something wrong is far quicker than filling something blank.</div>'
+      + tplBtn("gmTplProp()", "Start from a worked example");
+    h += '<button class="btn btn-p" onclick="gmPropAdd()">Add a property</button>';
     return h + '</div>';
   }
 

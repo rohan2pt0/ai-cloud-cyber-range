@@ -2,7 +2,7 @@
 // shows one calm line on top (how many homes, the monthly result in rupees, how many need you) and one short row per home
 // (name, its monthly result, a status word). Each home's use choice, papers, tenant and dates, numbers and the rest fold
 // under its own closed "Details", so nothing is open and no input is shown until the person asks; the two reading blocks
-// fold under one closed "Learn (2)". Fake data only.
+// fold under one closed "Learn (3)". Fake data only.
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -61,11 +61,12 @@ setTimeout(() => {
     !!details[0] && (details[0].open = true, !!details[0].querySelector("button[aria-pressed]") && !!details[0].querySelector(".gm-papers") && !!details[0].querySelector(".gm-prop-nums") && !!details[0].querySelector('button[onclick^="gmPropDel"]')));
   if (details[0]) details[0].open = false;
 
-  // 4. the two reading blocks fold under one closed "Learn (2)"
+  // 4. every reading block (the question, the correction, the annual rent discipline) folds under one closed "Learn (3)"
   const learn = sec.querySelector("details.gm-prop-learn");
-  ok("the two reading blocks fold under one closed 'Learn (2)'",
-    !!learn && !learn.open && /Learn \(2\)/.test(learn.querySelector(":scope > summary").textContent) &&
-    learn.querySelectorAll("details.gm-why").length === 2 && sec.querySelectorAll("details.gm-why").length === 2,
+  ok("the three reading blocks fold under one closed 'Learn (3)', none outside it",
+    !!learn && !learn.open && /Learn \(3\)/.test(learn.querySelector(":scope > summary").textContent) &&
+    learn.querySelectorAll("details.gm-why").length === 3 && sec.querySelectorAll("details.gm-why").length === 3 &&
+    ![...sec.querySelectorAll(".cat-t")].some(x => /rent discipline/i.test(x.textContent)),
     learn && learn.querySelector(":scope > summary").textContent + " / whys " + sec.querySelectorAll("details.gm-why").length);
 
   // 5. the default view stays calm: few buttons in sight
