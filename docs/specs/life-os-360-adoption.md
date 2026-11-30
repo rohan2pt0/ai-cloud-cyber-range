@@ -76,10 +76,24 @@ five lines a person can check, each with its proof and one action: it works with
 everything exports in one tap, readable without us; every part can be replaced (the model, the cloud, the device); no
 company sees your data unless you send it; and the privacy model in one breath. Queue `trust-promise-card`.
 
-**What we leave.** Kubernetes, Cilium, SPIFFE, Temporal, Kafka, Neo4j and FHIR wearable ingestion: enterprise and
-multi-tenant tools with no measured need for one person on one device. Health from wearables is privacy-heavy and waits
-for its own threat model. Entity resolution across channels and a read-only connector for outside AI tools stay in
-`lifeos-blueprint`.
+**Corrected the same day, after the owner's plan was clear** (open source, public iOS and Android apps, possibly
+millions of people and UHNW families at once, a paid tier funding the free core). Nothing above is "left out"; each
+has a stage and a measured trigger in `governance/evolution.json` (Life OS: `population` and `sovereign`):
+
+| Component | Needed when | Rail already in the repository |
+|---|---|---|
+| Kubernetes, autoscaling, multi-region | the public apps pass about 100,000 active installs (`users>100000`) | `gitops/` (KEDA, cert-manager, Falco, Kyverno, metering, tenants), `infra/terraform` |
+| SPIFFE/SPIRE workload identity, Cilium segmentation | hosted services talk to each other, or a family takes a private node | doc 17 names both; `gitops/platform/policies.yaml` |
+| NATS or Kafka | two hosted services must hand work to each other asynchronously | doc 17 and doc 59 |
+| Temporal (durable workflows) | a hosted job must outlive a restart (long research, scheduled sync) | today it runs on the device or as a cron |
+| Neo4j or a graph database | probably never: each person's graph is small and lives on their own device | the device store and SQLite |
+| Health from wearables | after its own threat model (DPDP sensitive data; Apple HealthKit and Google Health Connect store rules), read on the device only | queue `wearables-health` |
+
+The reason the order matters: the Life OS is local-first, so a billion people means a billion devices each carrying
+its own data and its own load. What we host is thin (the encrypted sync relay, push, sign-in, payments, the optional AI
+gateway), and that is what scales on the rails above. Building the cluster before the users would cost money every
+month and protect nothing. The plan that turns this into numbers before the store launch is queue `public-scale-plan`.
+
 
 ## Sources
 
