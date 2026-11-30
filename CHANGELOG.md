@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Life OS Property: the tab is calm at a glance. One line says the whole position, then one short row per home (its name, its monthly result and one calm state word) carries only its worst problem inside the row, with one action; everything else - use, papers, numbers, the other problems and the fine measures - waits under a closed Details. Nothing opens by itself and no jargon shows (queue property-calm, slice 1).
 - Life OS Money: the repo rate and CPI inflation fill in by themselves from the latest published figures (with their date and source, e.g. "RBI, 7 Oct 2026"), stay editable with a "Use the published figure" undo, and the debt-duration line and the small tactical tilt are both worked out from them, so nobody types a public number (queue published-figures, slice 1).
 - Life OS simple mode ("Back to simple"): Today keeps only the numbers that need attention in view, red and amber first (worst first), and every green number waits under More for today; with nothing at risk, one calm line says all the numbers are fine (queue simple-only-red-amber, slice 1).
 - Delegation: a new builder rung on the laptop, `./securax autobuild "task" --codex`, builds through OpenAI's Codex CLI and the owner's existing ChatGPT plan (no extra cost, no shared account). It says plainly when Codex is not installed or signed in, or when the plan's usage limit is reached, so the next rung takes over.

@@ -3421,7 +3421,7 @@
         + (du.template ? '<div style="font-size:12px;font-weight:800;margin-top:6px">' + esc(du.template.title) + '</div><textarea readonly id="' + tid + '" rows="4" style="width:100%;font-size:12px">' + esc(du.template.text) + '</textarea>'
           + '<button type="button" class="btn-sm" style="margin-top:4px;background:var(--cardAlt);color:var(--text)" onclick="gmLlCopy(\'' + tid + '\')">Copy</button>' : "")
         + (du.checklist ? '<div style="font-size:12px;margin-top:6px"><b>Checklist:</b> ' + esc(du.checklist).split(" | ").join(" · ") + '</div>' : "")
-        + (du.portal ? '<div style="font-size:12px;margin-top:4px">Official site: ' + esc(du.portal) + '</div>' : "") + '</div></details>';
+        + (du.portal ? '<div style="font-size:12px;margin-top:4px">Official site: ' + esc(du.portal) + '</div>' : "") + '</details>';
     }
     return '<div class="road-i gm-ll-row" data-ll="' + esc(r.id) + '" style="padding:8px 0;border-bottom:1px solid var(--border)">'
       + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:150px">' + esc(r.t) + '</b>'
@@ -3541,17 +3541,13 @@
   }
   function propHTML() {
     var P = props();
-    var h = '<div class="section active"><div class="cat-t">\u{1F3E0} Property economics</div>'
-      // kaizen-1: the outcome in one line, the reasoning one tap away (no wall of text above the fold)
-      + '<div class="gm-prop-lede" style="font-size:13.5px;margin:0 0 8px">Does the rent beat an index fund? Seven numbers per flat answer it.</div>'
-      + '<details class="gm-why" style="margin:0 0 10px"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Why this question?</summary><div class="info" style="margin-top:6px">Seven numbers per flat. Everything else is calculated. '
-      + 'The question a let-out property has to answer is not \u201chas the price gone up\u201d \u2014 it is whether the rent, after every cost and after tax, beats what the same money would do sitting in an index fund.</div></details>';
-    h += landlordSummary(P);
-    if (!P.length) h += '<div class="info">Nothing added yet. Start from the worked example and overwrite the numbers \u2014 correcting something wrong is far quicker than filling something blank.</div>'
-      + tplBtn("gmTplProp()", "Start from a worked example");
+    var rupee = function (n) { return "\u20b9" + Number(n || 0).toLocaleString("en-IN"); };
+    // A calm tab at a glance (human-first, owner 2026-11-26): one line on top, one short row per home, and everything else
+    // folded under the home's own "Details" so the person sees what needs them and nothing to read first.
+    var homeHtml = [], need = 0, monthly = 0, monthlyKnown = true;
     P.forEach(function (p, i) {
       var r = propCalc(p), v = verdict(r, p);
-      h += '<label class="f-label">How is this property used?</label><div style="display:flex;gap:6px;margin-bottom:8px">'
+      var useHtml = '<label class="f-label">How is this property used?</label><div style="display:flex;gap:6px;margin-bottom:8px">'
         + [["letout", "Let out to a tenant"], ["empty", "Ours, empty"], ["self", "We own it and live in it"], ["rented", "We rent it (not ours)"]].map(function (o) {
           var on = (p.use || "letout") === o[0];
           return '<button class="btn-sm" aria-pressed="' + on + '" style="flex:1;background:' + (on ? "var(--gold);color:#0d1f35" : "var(--cardAlt);color:var(--text)")
@@ -3562,30 +3558,38 @@
       ["rate", "Interest rate (%)", "7.25"], ["emi", "Monthly EMI (\u20b9)", "26000"],
       ["out", "Annual outgo \u2014 society + property tax + repairs (\u20b9)", "48000"],
       ["vac", "Vacant months per year (realistic, not hoped-for)", "1"]];
-      h += '<details class="road-col" style="margin-bottom:12px" ' + (i === 0 ? "open" : "") + '>'
-        + '<summary style="cursor:pointer;font-weight:800;font-size:13.5px;overflow-wrap:anywhere">' + esc(gmTidyName(p.n) || "Property")
-        + (p.use === "rented" ? '<span style="float:right;color:var(--muted);font-weight:600">we rent it</span></summary>'
-        : '<span style="float:right;color:' + (r.cashflow >= 0 ? "var(--green)" : "var(--amber)") + '">'
-        + (r.cashflow >= 0 ? "+" : "") + Math.round(r.cashflow).toLocaleString("en-IN") + "/mo</span></summary>");
-      h += '<div style="margin-top:8px">';
+      var homeRow = function (name, res, status, problem) {
+        return '<div class="gm-prop-row" data-pi="' + i + '" style="min-height:44px;padding:8px 0">'
+          + '<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap">'
+          + '<span class="gm-pr-name" style="flex:1;min-width:0;font-weight:800;font-size:13.5px;overflow-wrap:anywhere">' + esc(name) + '</span>'
+          + '<span class="gm-pr-res" style="font-size:12.5px;font-weight:800;color:var(--text);white-space:nowrap">' + res + '</span>'
+          + (status ? '<span class="gm-pr-state" style="font-size:11.5px;font-weight:700;color:var(--text);white-space:nowrap">' + status + '</span>' : "")
+          + '</div>'
+          + (problem || "")
+          + '</div>';
+      };
+      var delBtn = '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:8px" onclick="gmPropDel(' + i + ')">Remove this property</button>';
+      var openH = '<div class="gm-prop-home" data-pi="' + i + '" style="margin-bottom:14px">';
+      var detH = '<details class="gm-prop-details" data-pi="' + i + '" style="margin-top:6px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Details</summary><div style="margin-top:8px">';
       if (p.use === "rented") {
-        h += '<div class="info" style="margin:4px 0 8px">Not yours, so it is left out of net worth, rent coming in and loans. The rent you pay for it belongs in your fixed bills (Money tab), once.</div>'
+        homeHtml.push(openH + homeRow(gmTidyName(p.n) || "Property", '<span style="color:var(--muted);font-weight:600">we rent it</span>', "")
+          + detH + useHtml
+          + '<div class="info" style="margin:4px 0 8px">Not yours, so it is left out of net worth, rent coming in and loans. The rent you pay for it belongs in your fixed bills (Money tab), once.</div>'
           + '<label class="f-label">Name</label><input value="' + esc(p.n || "") + '" onchange="gmPropSet(' + i + ',\'n\',this.value)">'
-          + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:8px" onclick="gmPropDel(' + i + ')">Remove this property</button></div></details>';
+          + delBtn + '</div></details></div>');
         return;
       }
-      // kaizen-1, number first: once the value and the rent are in, the verdict leads and the eight inputs fold under one line
-      var filledP = !!(num(p.val) && num(p.rent)), hTop = h, inputs = "";
-      h = "";
-      h += ownerHTML(p, i);
-      if ((p.use || "letout") === "letout") h += papersCardHTML(p) + landlordHTML(p, i);
-      var hMid = h; h = "";
+      // once the value and the rent are in, the verdict leads and the eight inputs fold under one line
+      var filledP = !!(num(p.val) && num(p.rent)), inputs = "";
+      var body = ownerHTML(p, i);
+      if ((p.use || "letout") === "letout") body += papersCardHTML(p) + landlordHTML(p, i);
       F.forEach(function (f) {
         inputs += '<label class="f-label">' + f[1] + '</label><input ' + (f[0] === "n" ? "" : 'inputmode="decimal"')
           + ' value="' + esc(keep0(p[f[0]])) + '" placeholder="e.g. ' + f[2] + '" onchange="gmPropSet(' + i + ',\'' + f[0] + '\',this.value)">';
       });
       if ((p.use || "letout") === "letout") inputs += remInputsHTML(p, i);
-      if (num(p.val) && num(p.rent)) {
+      var resStr = "\u2014", status = "", seeHtml = "", tail = inputs, firstCard = "";
+      if (filledP) {
         var noEmi = !num(p.emi) && !r.emiFrom, owes = noEmi && (num(p.loan) > 0 || (window.P && P.loans || []).some(function (x) { return x && /home/i.test(String(x.type || "")) && num(x.remaining) > 0; }));
         var rows = [
           ["Gross rental yield", r.grossYield.toFixed(2) + "%", "Annual rent \u00f7 market value. India typically 2\u20133%."],
@@ -3674,25 +3678,45 @@
         var sum = owes ? "Add this loan's EMI under Loans, to see what the flat really costs you."
           : cost > 0 ? "This flat costs you " + rsP(plRound(cost)) + " a month." + (lead ? " Best next step: " + lead.title.charAt(0).toLowerCase() + lead.title.slice(1) + (rpm ? " (" + (VERB[lead.id] || "is worth") + " about " + rsP(rpm) + " a month)" : "") + "." : "")
           : "This flat pays for itself" + (left > 0 ? ": about " + rsP(plRound(left)) + " a month is left after the loan and costs." : ".");
-        h += '<div class="gm-pf-sum" style="margin:12px 0 8px;font-size:13.5px;font-weight:700;line-height:1.5;color:var(--text);overflow-wrap:anywhere">' + esc(sum) + '</div>';
+        seeHtml = '<div class="gm-pf-sum" style="margin:4px 0 8px;font-size:13.5px;font-weight:700;line-height:1.5;color:var(--text);overflow-wrap:anywhere">' + esc(sum) + '</div>';
         var later = [];
-        if (probs.length) { h += cardHTML(probs[0]); probs.slice(1).forEach(function (pb) { later.push(cardHTML(pb)); }); fines.forEach(function (x) { later.push(cardHTML({ id: "", x: x })); }); }
-        else fines.forEach(function (x) { h += cardHTML({ id: "", x: x }); });
+        if (probs.length) { firstCard = cardHTML(probs[0]); probs.slice(1).forEach(function (pb) { later.push(cardHTML(pb)); }); fines.forEach(function (x) { later.push(cardHTML({ id: "", x: x })); }); }
+        else fines.forEach(function (x) { later.push(cardHTML({ id: "", x: x })); });
         rows.forEach(function (x) { if (!usedRow[x[0]]) later.push(metricRow(x)); });
-        if (later.length) h += '<details class="gm-later"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + later.length + ')</summary><div>' + later.join("") + '</div></details>';
+        var numH = '<details class="road-col gm-prop-nums" data-pi="' + i + '" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:13px">The numbers (' + F.length + ') <span style="font-weight:500;color:var(--muted)">\u00b7 tap to edit</span></summary>' + inputs + '</details>';
+        tail = numH + (later.length ? '<details class="gm-later"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + later.length + ')</summary><div>' + later.join("") + '</div></details>' : "");
+        resStr = owes ? "EMI not entered" : cost > 0 ? "\u2212" + rupee(plRound(cost)) + "/mo" : "+" + rupee(plRound(Math.max(0, left))) + "/mo";
+        status = probs.length ? "Needs attention" : "Fine";
+        need += probs.length ? 1 : 0;
+        monthly += owes ? 0 : (cost > 0 ? -cost : Math.max(0, left));
+        if (owes) monthlyKnown = false;
       }
-      h = filledP ? hTop + h + hMid + '<details class="road-col gm-prop-nums" data-pi="' + i + '" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:13px">The numbers (' + F.length + ') <span style="font-weight:500;color:var(--muted)">\u00b7 tap to edit</span></summary>' + inputs + '</details>'
-        : hTop + hMid + inputs + h;
-      h += '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:8px" onclick="gmPropDel(' + i + ')">Remove this property</button>';
-      h += '</div></details>';
+      homeHtml.push(openH + homeRow(gmTidyName(p.n) || "Property", resStr, status, firstCard) + seeHtml + detH + useHtml + body + tail + delBtn + '</div></details></div>');
     });
-    h += '<button class="btn btn-p" onclick="gmPropAdd()">Add a property</button>';
-    h += '<details class="gm-why" style="margin-top:18px"><summary class="cat-t" style="cursor:pointer">\u{1F4CC} The correction worth knowing <span style="font-size:12px;font-weight:500;color:var(--muted)">\u00b7 the salary set-off is capped at \u20b92 lakh</span></summary>'
+    var h = '<div class="section active"><div class="cat-t">\u{1F3E0} Property economics</div>'
+      + '<div class="gm-prop-lede" style="font-size:13.5px;margin:0 0 8px">Does the rent beat an index fund? Seven numbers per flat answer it.</div>'
+      + '<div class="gm-prop-top" style="margin:0 0 10px;font-size:13px;font-weight:800;color:var(--text)">'
+      + (P.length ? P.length + " home" + (P.length === 1 ? "" : "s")
+        + " \u00b7 " + (monthlyKnown ? (monthly < 0 ? "\u2212" : "+") + rupee(Math.abs(monthly)) + " a month" : "monthly result not ready")
+        + " \u00b7 " + (need === 0 ? "nothing needs you" : need + (need === 1 ? " needs" : " need") + " you")
+        : "No home added yet")
+      + '</div>';
+    h += landlordSummary(P);
+    // the two reading blocks, one tap away (plain-first): the question behind the tab, and the one correction worth knowing
+    h += '<details class="gm-prop-learn" style="margin:0 0 10px"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Learn (2)</summary>'
+      + '<details class="gm-why" style="margin:8px 0 0"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Why this question?</summary><div class="info" style="margin-top:6px">Seven numbers per flat. Everything else is calculated. '
+      + 'The question a let-out property has to answer is not \u201chas the price gone up\u201d \u2014 it is whether the rent, after every cost and after tax, beats what the same money would do sitting in an index fund.</div></details>'
+      + '<details class="gm-why" style="margin:8px 0 0"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">\u{1F4CC} The correction worth knowing <span style="font-weight:500">\u00b7 the salary set-off is capped at \u20b92 lakh</span></summary>'
       + '<div class="info">Your playbook records the let-out interest deduction as \u201cuncapped, therefore effective rate ~5%\u201d. Half of that is right. '
       + 'The <b>deduction</b> is uncapped for a let-out property \u2014 but the resulting <b>loss you can set off against salary</b> is capped at \u20b92 lakh a year under section 71(3A), '
       + 'with the excess carried forward eight years and usable only against future house-property income. Under the new regime that inter-head set-off is nil. '
       + 'So the effective-rate maths above holds only while your annual loss stays under \u20b92L and you remain in the old regime. '
-      + 'The calculator now shows you the moment you cross that line. Worth putting to your CA alongside the clubbing question.</div></details>';
+      + 'The calculator now shows you the moment you cross that line. Worth putting to your CA alongside the clubbing question.</div></details>'
+      + '</details>';
+    h += homeHtml.join("");
+    if (!P.length) h += '<div class="info">Nothing added yet. Start from the worked example and overwrite the numbers \u2014 correcting something wrong is far quicker than filling something blank.</div>'
+      + tplBtn("gmTplProp()", "Start from a worked example");
+    h += '<button class="btn btn-p" onclick="gmPropAdd()">Add a property</button>';
     h += '<div class="cat-t" style="margin-top:14px">Annual rent discipline</div><div class="road-col">'
       + '<div class="road-i">Benchmark against three live listings for a comparable flat, every August. Rent that never rises is a slow, silent pay cut.</div>'
       + '<div class="road-i">A written 11-month agreement, registered, with a clear escalation clause. Verbal comfort is not a contract.</div>'
