@@ -2644,7 +2644,7 @@
   window.gmLifeEventPick = function (id) {
     var out = document.getElementById("gmLifeEvOut"); if (!out) return;
     out.innerHTML = window.gmLifeEventListHTML(id); out.hidden = false;
-    if (id && EVENTS[id] && typeof window.gmWhyAsk === "function") window.gmWhyAsk("Changed: " + EVENTS[id].label, "life");
+    // looking at what an event touches is not a decision, so it asks nothing (the decision is the action taken from the list)
   };
   window.gmLifeEventShow = function () {
     var out = document.getElementById("gmLifeEvOut"); if (!out) return;
@@ -3342,7 +3342,7 @@
     var s = mhState(), t = llIso(llDay(new Date())); s.alloc.reviews.push(t); if (acted) s.alloc.acts.push(t);
     s.alloc.reviews = s.alloc.reviews.slice(-12); s.alloc.acts = s.alloc.acts.slice(-12);
     mhSave(s, acted ? "Recorded. The next rebalance waits for the band and the cadence." : "Reviewed for this quarter. Nothing more until the next review.");
-    if (typeof window.gmWhyAsk === "function") window.gmWhyAsk(acted ? "Rebalanced the mix" : "Reviewed the mix", "mhealth");
+    if (acted && typeof window.gmWhyAsk === "function") window.gmWhyAsk("Rebalanced the mix", "mhealth");   // a review alone is not a decision: no question
   };
   window.gmMhAsk = function (k) {
     var box = document.querySelector(".gm-mh-bench"); if (k === "target" || k === "repo" || k === "cpi") box = document.querySelector(".gm-mh-alloc"); if (!box) return;

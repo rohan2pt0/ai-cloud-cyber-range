@@ -35,29 +35,25 @@ setTimeout(() => {
   ok("an answered decision comes out done", !!done && done.done === true, JSON.stringify(done));
   ok("…and the calendar file sends it as CANCELLED", /STATUS:CANCELLED/.test(w.gmCalendarDatedICS("decisions")), "not cancelled");
 
-  // 3. Picking a life event in Something changed journals one decision, with its source.
+  // 3. Looking at a life event's list is not a decision: no pop-up, no journal entry (owner rule: no needless friction).
   w.localStorage.removeItem("gm_decisions");
   w.goTab("life"); w.renderAll();
   ok("the Something changed box is on the Life map", !!d.getElementById("gmLifeEvOut"));
   w.gmLifeEventPick("baby");
-  const why = d.getElementById("gmWhy");
-  ok("picking a life event asks Why? (one line)", !!why && /Why\? \(one line\)/.test(why.textContent), why ? why.textContent.slice(0, 90) : "none");
-  const whyIn = why ? why.querySelector("input") : null;
-  ok("the why box's line is finger-sized (min-height 44px)", !!whyIn && whyIn.style.minHeight === "44px", whyIn ? whyIn.style.cssText : "none");
-  const skip = why ? why.querySelector(".gm-why-skip") : null;
-  if (skip) skip.click();
-  const l3 = list();
-  ok("a life event is journaled once, with its source", l3.length === 1 && l3[0].source === "life" && /baby/i.test(l3[0].what), JSON.stringify(l3));
-
-  // 4. The box does not open for "Something else changed" (no event picked).
+  ok("picking a life event to see its list asks nothing", !d.getElementById("gmWhy"));
+  ok("…and journals nothing", list().length === 0, JSON.stringify(list()));
   w.gmLifeEventPick("");
-  ok("no journal entry for 'Something else changed'", !d.getElementById("gmWhy") && list().length === 1);
+  ok("no journal entry for 'Something else changed'", !d.getElementById("gmWhy") && list().length === 0);
 
   // 5. Acting on a Money health fix journals one decision, with its source.
   w.localStorage.removeItem("gm_decisions");
+  w.gmMhReview(0);
+  ok("a review with no action is not a decision: no pop-up", !d.getElementById("gmWhy") && list().length === 0);
   w.gmMhReview(1);
   const why2 = d.getElementById("gmWhy");
   ok("acting on a Money health fix asks Why? (one line)", !!why2 && /Why\? \(one line\)/.test(why2.textContent), why2 ? why2.textContent.slice(0, 90) : "none");
+  const whyIn = why2 ? why2.querySelector("input") : null;
+  ok("the why box's line is finger-sized (min-height 44px)", !!whyIn && whyIn.style.minHeight === "44px", whyIn ? whyIn.style.cssText : "none");
   const skip2 = why2 ? why2.querySelector(".gm-why-skip") : null;
   if (skip2) skip2.click();
   const l5 = list();
