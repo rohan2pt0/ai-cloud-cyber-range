@@ -1910,9 +1910,13 @@
     if (!window.P) return "";
     var r = gmRealSpend(), rw = gmRunway(), ft = fixedTotals(), all = scAll(), ks = Object.keys(all), now = ymd().slice(0, 7), nm = scNames(), two = scEarners() === 2;
     var h = '<div class="cat-t" style="margin-top:18px">What you really spend' + (P.example ? ' <span class="pill pill-t">example numbers</span>' : '') + '</div><div class="gm-rs">';
+    h += '<div class="gm-rs-h">' + (r
+      ? 'Your real monthly spend: ' + rs(r.total) + ' <span style="font-weight:500;color:var(--muted)">(fixed ' + rs(r.fixed) + ' + variable ' + rs(r.variable) + ')</span>'
+        + (r.est ? ' <span class="pill pill-t">estimate</span>' : '')
+      : 'List your fixed bills once and add your balance below. Your real spend shows itself.') + '</div>';
+    // money-calm (owner 2026-11-30): one plain line stays out; the rest folds shut so the Money tab stays short on a phone
+    h += '<details class="road-col gm-real-fold" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:13px;min-height:44px;display:flex;align-items:center;padding:0 4px">Open</summary>';
     if (r) {
-      h += '<div class="gm-rs-h">Your real monthly spend: ' + rs(r.total) + ' <span style="font-weight:500;color:var(--muted)">(fixed ' + rs(r.fixed) + ' + variable ' + rs(r.variable) + ')</span>'
-        + (r.est ? ' <span class="pill pill-t">estimate</span>' : '') + '</div>';
       var fp = r.total > 0 ? Math.round(r.fixed / r.total * 100) : 0;
       h += '<div class="gm-rs-bar" role="img" aria-label="Fixed ' + fp + ' percent, variable ' + (100 - fp) + ' percent"><i style="width:' + fp + '%;background:var(--gold)"></i><i style="width:' + (100 - fp) + '%;background:var(--green)"></i></div>'
         + '<div class="gm-rs-key"><span><b>' + fp + '%</b> fixed bills</span><span><b>' + (100 - fp) + '%</b> variable, the rest</span></div>';
@@ -1922,7 +1926,7 @@
       if (rb && rentIn().gross > 0 && !rq) h += '<div class="gm-rentq" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--cardAlt);font-size:13px">Is <b>' + esc(rb.name) + ' ' + rs(monthlyOf(rb)) + '</b> rent you pay, or the rent your tenants pay you? Rent coming in is already counted as income.'
         + '<div style="margin-top:6px"><button type="button" class="btn-sm" onclick="gmRentQ(\'pay\')">We pay it</button> <button type="button" class="btn-sm" onclick="gmRentQ(\'in\',\'' + rb.id + '\')">It comes in: remove the bill</button></div></div>';
       if (r.est) h += '<div style="font-size:12.5px;color:var(--muted);margin-top:6px">After next month’s check-in you see your real spend. Until then the variable part is your profile’s spending less the fixed bills.</div>';
-    } else h += '<div class="gm-rs-h">List your fixed bills once and add your balance below. Your real spend shows itself.</div>';
+    }
     if (rw) {
       h += gmVessel(rw.gapM > 0 ? rw.months : rw.target, rw.target, rw.state);
       h += gmTreeRings();
@@ -1960,6 +1964,7 @@
     if (ft.total > 0) h += '<div class="gm-rs-key" style="margin-top:8px"><span>' + esc(nm.me) + ' <b>' + rs(ft.me) + '</b></span>' + (two ? '<span>' + esc(nm.partner) + ' <b>' + rs(ft.partner) + '</b></span>' : '') + '<span>Joint <b>' + rs(ft.joint) + '</b></span></div>';
     h += '</details>';
     if (!gmRunway()) h += workHTML();   // no runway yet: the choice still has a home
+    h += '</details>';
     return h + '</div>';
   };
 
@@ -11744,6 +11749,9 @@
       + ' <details class="gm-why" style="display:inline"><summary style="display:inline;cursor:pointer;color:var(--muted)">Why?</summary> ' + esc(sv.slice(cut + 2)) + '</details>' : esc(sv)) + '</div>'
       + '<div style="font-size:12px;color:var(--muted);margin-top:4px">about ' + esc(lv.effortMin) + ' minutes</div>';
     if (lv.review && levPast(lv.review)) h += '<div class="info" style="color:var(--amber);margin:8px 0">Check before you act: last verified ' + esc(lv.verified || "") + '</div>';
+    // money-calm (owner 2026-11-30): the steps are one tap away, open by themselves once one is ticked, so the card stays short
+    var anyOn = (lv.steps || []).some(function (s, i) { return !!steps[i]; });
+    h += '<details class="gm-lev-how"' + (anyOn ? " open" : "") + ' style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;min-height:44px;display:flex;align-items:center">How (' + (lv.steps || []).length + ' steps)</summary>';
     h += '<ol style="margin:8px 0 0;padding-left:22px">';
     (lv.steps || []).forEach(function (s, i) {
       var on = !!steps[i];
@@ -11759,6 +11767,7 @@
     }
     h += levTaxHTML(lv);
     if (lv.portal) h += '<div style="font-size:12px;margin-top:8px">Official site: ' + esc(lv.portal) + '</div>';
+    h += '</details>';
     h += '<div style="font-size:11px;color:var(--muted);margin-top:6px">Verified ' + esc(lv.verified || "") + ' \u00b7 ' + esc(lv.confidence || "") + '</div>';
     return h;
   }
@@ -12177,13 +12186,15 @@
     if (!ins) return h + '<p>Paste or share last month’s bank and card messages, all at once. Your cards, where the money went and what to change appear by themselves: nothing to type.</p>'
       + '<textarea id="gmSpendIn" rows="3" placeholder="Paste many messages at once"></textarea><button type="button" class="btn-sm" onclick="gmSpendIn()">Read them</button> '
       + '<button type="button" class="gm-quiet" onclick="gmSpendSample()">See it with sample messages</button></div>';
+    h += '<p class="gm-spend-sum">' + inr(ins.total) + ' across ' + ins.count + ' spends. <b>' + ins.vital.length + ' of ' + ins.cats.length + ' categories</b> make 80% of it: '
+      + ins.vital.map(function (c) { return esc(c[0]) + ' ' + inr(c[1]); }).join(", ") + '.</p>';
+    // money-calm (owner 2026-11-30): the one line above stays; the detail folds shut
+    h += '<details class="road-col gm-spend-fold" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:13px;min-height:44px;display:flex;align-items:center;padding:0 4px">Open</summary>';
     if (sample) h += '<p class="gm-card-note">Sample messages for a case study: nothing here is saved.</p>';
     if (ins.actions.length) h += '<p class="gm-card-now"><b>The one change worth most:</b> ' + esc(ins.actions[0].t) + '</p>';
-    h += '<p>' + inr(ins.total) + ' across ' + ins.count + ' spends. <b>' + ins.vital.length + ' of ' + ins.cats.length + ' categories</b> make 80% of it: '
-      + ins.vital.map(function (c) { return esc(c[0]) + ' ' + inr(c[1]); }).join(", ") + '.</p>';
     if (ins.actions.length > 1) h += '<details class="gm-card-more"><summary>Later (' + (ins.actions.length - 1) + ')</summary><ol>' + ins.actions.slice(1).map(function (a) { return '<li>' + esc(a.t) + '</li>'; }).join("") + '</ol></details>';
     h += sample ? '<button type="button" class="btn-sm" onclick="renderAll()">Close the sample</button>' : '<details class="gm-card-more"><summary>Add more messages</summary><textarea id="gmSpendIn" rows="3" placeholder="Paste many messages at once"></textarea><button type="button" class="btn-sm" onclick="gmSpendIn()">Read them</button></details>';
-    return h + '</div>';
+    return h + '</details></div>';
   };
   window.gmSpendIn = function () {
     var el = document.getElementById("gmSpendIn"), r = gmSpendRead(el ? el.value : "");
