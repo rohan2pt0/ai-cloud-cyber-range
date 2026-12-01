@@ -20758,34 +20758,82 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   var P_KINDS = { term: "Term", endow: "Endowment", whole: "Whole life", pli: "PLI (post office)", ulip: "ULIP", health: "Health", topup: "Top-up" };
   var P_WHO = { me: "You", partner: "Partner", family: "Family", kids: "Children", parents: "Parents" };
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  // Screens (queue find-screens): every tab, and three everyday actions, with the plain words a newcomer might type. A
+  // newcomer with no data of their own still finds the way around: "budget" opens Money, "rent" opens Property, "protect"
+  // opens the Shield, "backup" saves a copy, "lock" locks the app, "theme" switches the light or dark look.
+  var SCREEN_WORDS = {
+    today: "habits tasks check-in daily", inbox: "notes note keep actions messages decisions to do todo list", deadlines: "due dates renewals coming up",
+    ask: "question assistant help", guide: "guides how to help", stack: "stack layers priorities focus", systems: "systems routines loops",
+    life: "life map profile purpose ikigai", breaks: "breaks rest travel holiday", career: "career work job business income",
+    prop: "home house rent property real estate", ops: "settings export backup lock theme", map: "map overview dashboard",
+    book: "playbook book", all: "pillars areas", score: "scorecard score", plan: "plan plans roadmap", growth: "growth net worth saving",
+    money: "budget spend income savings loan emi tax insurance", risk: "shield insurance protect emergency safety", okr: "goals objectives key results",
+    wheel: "wheel balance areas", commit: "commit commitments promise", cal: "health doctor check-up calendar", kids: "children school kids", arch: "archive old past"
+  };
+  var FALLBACK_SCREENS = ["today", "money", "prop", "okr"];   // the four a newcomer is likeliest to need, when there is no use to learn from yet
+  function screenLabel(id) {
+    var tabs = (typeof TABS !== "undefined" && Array.isArray(TABS)) ? TABS : [];
+    for (var i = 0; i < tabs.length; i++) if (tabs[i] && tabs[i][0] === id) return words(tabs[i][1]).replace(/^[^A-Za-z0-9]+/, "");
+    return id === "prop" ? "Property" : id;
+  }
+  function topScreens() {   // the four most-used screens, from the device's own use; a fresh device falls back to the sensible four
+    var use = {};
+    try { use = (typeof window.gmUsage === "function") ? window.gmUsage() : {}; } catch (e) {}
+    var tabs = (typeof TABS !== "undefined" && Array.isArray(TABS)) ? TABS : [];
+    var rank = [], seenId = {};
+    tabs.forEach(function (t, i) {
+      if (!t || !t[0] || seenId[t[0]]) return; seenId[t[0]] = 1;
+      var u = use["tab:" + t[0]];
+      rank.push({ id: t[0], n: (u && Array.isArray(u.d)) ? u.d.length : 0, order: i });
+    });
+    rank.sort(function (a, b) { return b.n - a.n || a.order - b.order; });
+    if (!rank.length || !rank[0].n) rank = [];   // nothing learned yet: use the sensible four
+    var ids = rank.slice(0, 4).map(function (x) { return x.id; });
+    FALLBACK_SCREENS.forEach(function (id) { if (ids.length < 4 && ids.indexOf(id) < 0) ids.push(id); });
+    return ids.slice(0, 4).map(function (id) { return { t: screenLabel(id), sub: "Open the screen", go: id }; });
+  }
+  // The Find dialog shows this when a query matches nothing, so a blank box never appears (queue find-screens).
+  window.gmFindFallback = function () { return { kind: "Nothing matched. Try:", items: topScreens() }; };
   window.gmFind = function (q) {
     var nq = norm(q).trim();
     if (nq.length < 2) return [];
-    var kinds = [["Goals", []], ["Homes", []], ["People", []], ["Policies", []], ["Coming up", []]];
+    var kinds = [["Screens", []], ["Goals", []], ["Homes", []], ["People", []], ["Policies", []], ["Coming up", []]];
     var seen = {};
-    var add = function (gi, t, sub, go) {
-      var sc = Math.max(scoreField(norm(t), nq), scoreField(norm(sub), nq));
+    var add = function (gi, t, sub, go, run, also) {   // also: hidden words that match but are never shown
+      var sc = Math.max(scoreField(norm(t), nq), scoreField(norm(sub), nq), also ? scoreField(norm(also), nq) : 0);
       if (!sc) return;
       var key = gi + "|" + t + "|" + sub; if (seen[key]) return; seen[key] = 1;
-      kinds[gi][1].push({ t: t, sub: sub, go: go, sc: sc });
+      kinds[gi][1].push({ t: t, sub: sub, go: go, sc: sc, run: run });
     };
+    try {   // screens: every tab by its plain name and the words a newcomer might type, plus three everyday actions
+      var tabs = (typeof TABS !== "undefined" && Array.isArray(TABS)) ? TABS : [];
+      var haveTab = {};
+      tabs.forEach(function (t) {
+        if (!t || !t[0] || haveTab[t[0]]) return; haveTab[t[0]] = 1;
+        add(0, words(t[1]).replace(/^[^A-Za-z0-9]+/, ""), "Open the screen", t[0], null, SCREEN_WORDS[t[0]] || "");
+      });
+      if (!haveTab["prop"]) add(0, "Property", "Open the screen", "prop", null, SCREEN_WORDS.prop);
+      add(0, "Save a copy (backup)", "Download an encrypted copy of everything", "ops", function () { if (typeof window.gmExportNow === "function") window.gmExportNow(); });
+      add(0, "Lock the app", "Keep the Life OS behind your fingerprint or face", "ops", function () { if (typeof window.gmIsLocked === "function" && window.gmIsLocked() && typeof window.gmLockNow === "function") window.gmLockNow(); else if (typeof window.gmLockStart === "function") window.gmLockStart(); });
+      add(0, "Theme dark or light", "Switch between the light and the dark look", "ops", function () { if (typeof window.toggleTheme === "function") window.toggleTheme(); });
+    } catch (e) {}
     try {   // goals: the quarter's objectives and their key results (sovS)
       var s = G("sovS", { okrs: [] });
       (Array.isArray(s.okrs) ? s.okrs : []).forEach(function (o) {
         if (!o || typeof o !== "object") return;
         var kr = (Array.isArray(o.krs) ? o.krs : []).map(function (k) { return k ? words(k.t) : ""; }).filter(Boolean).join(" \u00b7 ");
-        add(0, words(o.o), kr || "Your quarter's goal", "okr");
+        add(1, words(o.o), kr || "Your quarter's goal", "okr");
       });
     } catch (e) {}
     try {   // homes: gm_props, by name (value and rent stay out of the context line; a PIN or account field is never read)
       (G("gm_props", []) || []).forEach(function (p) {
         if (!p || typeof p !== "object") return;
         var nm = words(p.n).trim(); if (!nm) return;
-        add(1, nm, p.use === "rented" ? "A home you rent" : "Your home", "prop");
+        add(2, nm, p.use === "rented" ? "A home you rent" : "Your home", "prop");
       });
     } catch (e) {}
     try {   // people: the people who matter beyond home (a name and a birth day, kept on this device)
-      open().forEach(function (x) { if (x && words(x.n).trim()) add(2, words(x.n).trim(), "Their birthday: " + x.d + " " + MONTHS[(x.m - 1 + 12) % 12], "today"); });
+      open().forEach(function (x) { if (x && words(x.n).trim()) add(3, words(x.n).trim(), "Their birthday: " + x.d + " " + MONTHS[(x.m - 1 + 12) % 12], "today"); });
     } catch (e) {}
     try {   // policies: the money-health register, by what the policy is called and who it covers
       var mh = G("gm_mhealth", { policies: [] });
@@ -20794,15 +20842,15 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         var t = P_KINDS[p.type]; if (!t) return;
         var who = P_WHO[p.who] || "";
         var cover = lakh(+p.sa), prem = +p.prem > 0 ? "\u20b9" + Math.round(+p.prem).toLocaleString("en-IN") + " a year" : "";
-        add(3, t, (who ? who + " \u00b7 " : "") + [cover, prem].filter(Boolean).join(" \u00b7 "), "money");
+        add(4, t, (who ? who + " \u00b7 " : "") + [cover, prem].filter(Boolean).join(" \u00b7 "), "money");
       });
     } catch (e) {}
     try {   // coming up: birthdays, a loan's last EMI, rent, renewals and the month-end check-in
-      coming().forEach(function (x) { if (x && words(x.t)) add(4, words(x.t), words(x.s) || (x.days >= 0 ? "In " + x.days + " days" : "The date has passed; check it"), "today"); });
+      coming().forEach(function (x) { if (x && words(x.t)) add(5, words(x.t), words(x.s) || (x.days >= 0 ? "In " + x.days + " days" : "The date has passed; check it"), "today"); });
     } catch (e) {}
     return kinds.filter(function (k) { return k[1].length; }).map(function (k) {
       k[1].sort(function (a, b) { return b.sc - a.sc; });
-      return { kind: k[0], items: k[1].slice(0, 8).map(function (x) { return { t: x.t, sub: x.sub, go: x.go }; }) };
+      return { kind: k[0], items: k[1].slice(0, 8).map(function (x) { return { t: x.t, sub: x.sub, go: x.go, run: x.run }; }) };
     });
   };
   window.gmFindOpen = function () {
@@ -20810,31 +20858,36 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:8px">Find</div>'
       + '<input type="text" id="gmFindIn" placeholder="Goals, homes, people, policies, what is coming up" autocomplete="off">'
       + '<div id="gmFindOut" style="margin-top:8px;max-height:55vh;overflow:auto"></div>');
-    var inp = document.getElementById("gmFindIn"), out = document.getElementById("gmFindOut"), last = [];
+    var inp = document.getElementById("gmFindIn"), out = document.getElementById("gmFindOut"), last = [], shown = [];
     function row(it, gi, i) {
       return '<button data-g="' + gi + '" data-i="' + i + '" style="display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:8px 10px;margin-bottom:6px;background:var(--cardAlt);color:var(--text);border:1px solid var(--border);border-radius:10px;cursor:pointer">'
         + '<span style="font-weight:700;font-size:13px">' + esc(it.t) + '</span><span style="font-size:12px;color:var(--muted)">' + esc(it.sub) + '</span></button>';
     }
     function render() {
       last = window.gmFind ? gmFind(inp.value) : [];
-      out.innerHTML = last.length ? last.map(function (g) {
+      shown = last;
+      if (!shown.length && inp.value.trim().length >= 2 && typeof window.gmFindFallback === "function") {
+        try { var fb = window.gmFindFallback(); if (fb && fb.items && fb.items.length) shown = [fb]; } catch (e) {}
+      }
+      out.innerHTML = shown.length ? shown.map(function (g) {
         return '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:8px 0 5px">' + g.kind + '</div>'
-          + g.items.map(function (it, i) { return row(it, last.indexOf(g), i); }).join("");
+          + g.items.map(function (it, i) { return row(it, shown.indexOf(g), i); }).join("");
       }).join("") : '<div style="font-size:12.5px;color:var(--muted);padding:4px 2px">' + (inp.value.trim().length < 2 ? "Two letters or more." : "Nothing found.") + '</div>';
     }
     function openIt(it) {
       if (!it) return;
       gmClose();
+      if (typeof it.run === "function") { try { it.run(); } catch (e) {} return; }
       if (typeof goTab === "function" && it.go) { try { goTab(it.go); } catch (e) {} }
     }
     inp.addEventListener("input", render);
     inp.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { e.preventDefault(); gmClose(); }
-      else if (e.key === "Enter") { e.preventDefault(); openIt(last.length && last[0].items.length ? last[0].items[0] : null); if (!last.length) gmClose(); }
+      else if (e.key === "Enter") { e.preventDefault(); openIt(shown.length && shown[0].items.length ? shown[0].items[0] : null); if (!shown.length) gmClose(); }
     });
     out.addEventListener("click", function (e) {
       var b = e.target && e.target.closest ? e.target.closest("[data-g][data-i]") : null; if (!b) return;
-      var g = last[+b.getAttribute("data-g")]; if (g) openIt(g.items[+b.getAttribute("data-i")]);
+      var g = shown[+b.getAttribute("data-g")]; if (g) openIt(g.items[+b.getAttribute("data-i")]);
     });
     render();
   };
