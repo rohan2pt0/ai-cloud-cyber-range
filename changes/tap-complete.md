@@ -1,0 +1,1 @@
+Life OS: tap to complete in every text field. What you have typed is completed in one tap from what that field held before, then from words in your own goals, notes, people and shops, all on the device; a secret field (password, PIN, OTP, card, account, Aadhaar, PAN, CVV, a long run of digits) is never learned from or offered (queue tap-complete).
