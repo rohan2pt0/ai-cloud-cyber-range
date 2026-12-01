@@ -9614,6 +9614,102 @@
   }
   window.gmSpendOf = spendOf;
   function rupees(n) { try { return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 }); } catch (e) { return "₹" + n; } }
+  /* The next thing, learned from this device's own history (queue likely-next). No AI and nothing sent: each past spend
+     or note pulls with weight half-life 14 days, twice as strongly at this hour and 1.5 times on this weekday; entries with
+     the same words count together, and only the top three seen at least twice are offered. Pure: it reads, never writes. */
+  function likelyWhen(x) {
+    var v = x.created != null ? x.created : (x.at != null ? x.at : x.d);
+    if (v == null || v === "") return null;
+    if (typeof v === "number" || (typeof v === "string" && /^\d{10,}$/.test(v))) {
+      var n = Number(v); if (n < 1e12) n *= 1000;
+      var dn = new Date(n); return isNaN(dn.getTime()) ? null : dn;
+    }
+    var m = String(v).match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+    if (m) { var dl = new Date(+m[1], +m[2] - 1, +m[3], m[4] ? +m[4] : 0, m[5] ? +m[5] : 0); return isNaN(dl.getTime()) ? null : dl; }
+    var d = new Date(v); return isNaN(d.getTime()) ? null : d;
+  }
+  function likelyTitle(t) {
+    return String(t || "").replace(/\s+/g, " ").trim().split(" ").map(function (w) { return w === w.toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1) : w; }).join(" ");
+  }
+  function likelyGroups(now) {
+    now = now instanceof Date ? now : new Date(now == null ? Date.now() : now);
+    if (isNaN(now.getTime())) now = new Date();
+    var groups = {};
+    function add(kind, words, text, amount, at) {
+      words = String(words || "").replace(/\s+/g, " ").trim();
+      if (!words || !at) return;
+      var age = now.getTime() - at.getTime();
+      if (!(age >= 0)) return;                                      // only what already happened
+      var w = Math.pow(0.5, age / 864e5 / 14);
+      if (Math.abs(at.getHours() - now.getHours()) <= 2) w *= 2;
+      if (at.getDay() === now.getDay()) w *= 1.5;
+      var key = kind + "|" + words.toLowerCase(), g = groups[key];
+      if (!g) g = groups[key] = { kind: kind, words: words, text: text, amount: amount, count: 0, weight: 0, last: 0 };
+      g.count++; g.weight += w;
+      if (at.getTime() >= g.last) { g.last = at.getTime(); g.text = text; g.amount = amount; }
+    }
+    var sp = G("gm_spend", []); if (!Array.isArray(sp)) sp = [];
+    sp.forEach(function (x) {
+      if (!x || typeof x !== "object") return;
+      var a = Number(x.a), at = likelyWhen(x);
+      if (!(a > 0) || !at) return;
+      add("spend", x.m, String(a) + (x.m ? " " + String(x.m).trim() : ""), a, at);
+    });
+    var ib = G("gm_inbox", []); if (!Array.isArray(ib)) ib = [];
+    ib.forEach(function (x) {
+      if (!x || typeof x !== "object" || x.kind !== "note") return;
+      var text = String(x.t || "").trim(), at = likelyWhen(x);
+      if (text && at) add("note", text, text, 0, at);
+    });
+    return Object.keys(groups).map(function (k) { return groups[k]; }).sort(function (a, b) { return b.weight - a.weight || b.count - a.count; });
+  }
+  function likelyLabel(g) {
+    return g.kind === "spend" ? rupees(g.amount) + (g.words ? " " + likelyTitle(g.words) : "") : String(g.text || g.words).slice(0, 60);
+  }
+  window.gmLikely = function (now) {
+    return likelyGroups(now).filter(function (g) { return g.count >= 2; }).slice(0, 3).map(function (g) {
+      return { label: likelyLabel(g), kind: g.kind, text: g.text };
+    });
+  };
+  function likelyComplete(t, now) {
+    var typed = String(t || "").trim().toLowerCase();
+    if (!typed) return null;
+    var all = likelyGroups(now);
+    for (var i = 0; i < all.length; i++) {
+      var g = all[i], words = String(g.words || "").toLowerCase(), text = String(g.text || "").toLowerCase();
+      if ((words.indexOf(typed) === 0 || text.indexOf(typed) === 0) && text !== typed) return g;
+    }
+    return null;
+  }
+  var _noteChips = [];
+  function noteChipsHTML(t, now) {
+    var list = [], typed = String(t || "").trim();
+    if (typed) {
+      var c = likelyComplete(typed, now);
+      if (c) list.push({ kind: c.kind, label: "Complete: " + likelyLabel(c), text: c.text });
+    } else {
+      gmLikely(now).forEach(function (g) { list.push({ kind: g.kind, label: g.label, text: g.text }); });
+    }
+    _noteChips = list;
+    return list.map(function (c, i) {
+      return '<button type="button" class="sx-chip" id="gmNoteChip' + i + '" onclick="gmNoteLikely(' + i + ')">' + esc(c.label) + '</button>';
+    }).join("");
+  }
+  window.gmNoteLikely = function (i) {
+    var c = _noteChips[i], el = document.getElementById("gmNoteText");
+    if (!c) return;
+    if (String(c.label).indexOf("Complete: ") === 0) {
+      if (el) { el.value = c.text; try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {} try { el.focus(); } catch (e) {} }
+      return;
+    }
+    if (c.kind === "spend") {
+      if (el) el.value = c.text;
+      window.gmNoteSpend();
+    } else if (gmInboxAdd(c.text, "note")) {
+      gmClose();
+      if (typeof gmToast === "function") gmToast("Saved to Notes");
+    }
+  };
   function noteTiles(t) {
     var sp = spendOf(t);
     return '<button type="button" class="sx-tile" id="gmNoteAsNote" onclick="gmNoteSave()">' + SXI.note + 'Note</button>'
@@ -9623,11 +9719,15 @@
   }
   window.gmNoteSheet = function () {
     gmSheet('<input type="text" class="sx-pill" id="gmNoteText" placeholder="Note, spend or a list" aria-label="New note" autocomplete="off" enterkeyhint="done">'
+      + '<div class="sx-chips" id="gmNoteChips">' + noteChipsHTML("") + '</div>'
       + '<div class="sx-tiles" id="gmNoteTiles">' + noteTiles("") + '</div>', { label: "New note" });
     var inp = document.getElementById("gmNoteText");
     if (!inp) return;
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); window.gmNoteSave(); } });
-    inp.addEventListener("input", function () { var tl = document.getElementById("gmNoteTiles"); if (tl) tl.innerHTML = noteTiles(inp.value); });
+    inp.addEventListener("input", function () {
+      var tl = document.getElementById("gmNoteTiles"); if (tl) tl.innerHTML = noteTiles(inp.value);
+      var ch = document.getElementById("gmNoteChips"); if (ch) ch.innerHTML = noteChipsHTML(inp.value);
+    });
     try { inp.focus(); } catch (e) {}   // the keyboard is up at once: one tap, then type
   };
   function noteText() { var el = document.getElementById("gmNoteText"); return el ? String(el.value || "").trim() : ""; }
@@ -9639,7 +9739,7 @@
     var sp = spendOf(noteText());
     if (!sp) { var el = document.getElementById("gmNoteText"); if (el) try { el.focus(); } catch (e) {} return; }
     var a = G("gm_spend", []); if (!Array.isArray(a)) a = [];
-    a.unshift({ d: ymd(), a: sp.a, cat: sp.cat, m: sp.m, from: "tap" });
+    a.unshift({ d: ymd(), a: sp.a, cat: sp.cat, m: sp.m, from: "tap", created: Date.now() });
     S_("gm_spend", a.slice(0, 400));
     gmClose();
     if (typeof gmToast === "function") gmToast(rupees(sp.a) + " logged to Money · " + sp.cat);

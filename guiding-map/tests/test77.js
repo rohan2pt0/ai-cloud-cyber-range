@@ -11,7 +11,7 @@ const w = dom.window, doc = w.document;
 setTimeout(() => {
   try {
     const css = Array.from(doc.querySelectorAll("style")).map((s) => s.textContent).join("\n");
-    ok(/#sections \.cat-t\{font-family:'Instrument Serif'/.test(css), "section titles use the editorial serif");
+    ok(/#sections \.cat-t\{font-family:var\(--sx-serif\)/.test(css), "section titles use the shared display face");
     ok(/prefers-reduced-motion: reduce\)\{#sections\.gm-first/.test(css), "no entrance motion for a person who asks for less motion");
     ok(/tabular-nums lining-nums/.test(css), "numbers line up");
     ok(/\.gm-d3 \.t\{text-transform:none!important/.test(css), "the daily-three heading is calm, not capitals");
