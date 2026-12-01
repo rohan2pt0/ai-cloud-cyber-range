@@ -68,7 +68,7 @@ setTimeout(()=>{
    const rw=r.dom.window;
    const notes=JSON.parse(rw.localStorage.getItem("gm_notes")); const fakeId=["ABCPE","1234","F"].join("");   // built at runtime: no ID-shaped literal ships (the PII gate scans this file)
    notes[rw.dKey(new Date())]="great run, PAN "+fakeId+" renewed"; rw.localStorage.setItem("gm_notes",JSON.stringify(notes));
-   rw.gmWeekReview();
+   rw.gmWeekReviewAI();
    setTimeout(()=>{
     const call=r.calls.find(c=>c[0].endsWith("/v1/chat/completions"));
     ok("the review goes to the estate gateway", !!call && call[0].startsWith("https://api.securax.localhost"), call&&call[0]);
@@ -76,7 +76,7 @@ setTimeout(()=>{
     ok("the answer is shown on Today", rw.document.getElementById("sections").textContent.includes("smaller Read floor"));
     // unreachable gateway: honest message, the local summary stays
     const o=boot(null,()=>Promise.reject(new Error("offline")));
-    setTimeout(()=>{ o.dom.window.gmWeekReview(); setTimeout(()=>{
+    setTimeout(()=>{ o.dom.window.gmWeekReviewAI(); setTimeout(()=>{
       const s=o.dom.window.document.getElementById("sections").textContent;
       ok("unreachable estate AI is said plainly; the on-device summary remains", s.includes("not reachable") && s.includes("No check-ins yet"), s.slice(0,300));
       console.log("PASS",P,"  FAIL",F); if(F){console.log(e.join("\n"));process.exit(1);} process.exit(0);

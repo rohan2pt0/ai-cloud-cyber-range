@@ -14416,7 +14416,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
 
   /* -- 4. one insight, written for you; the estate AI can turn it into a review -- */
   function weekKey() { var d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); }
-  window.gmWeekReview = function () {
+  window.gmWeekReviewAI = function () {
     var ws = weekSummary(), notes = G("gm_notes", {}), said = [];
     for (var i = 0; i < 7; i++) { var t = notes[dayK(i)]; if (t && !ASK_RED.test(t)) said.push(t); }
     var top = document.querySelector("#insights .kl, #insights b");
@@ -14440,7 +14440,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     ws.lines.forEach(function (t) { h += '<div style="font-size:12.5px;color:var(--text);line-height:1.6">• ' + esc(t) + '</div>'; });
     if (rv) h += '<div style="font-size:12.5px;color:' + (rv.err ? "var(--muted)" : "var(--text)") + ';line-height:1.65;margin-top:9px;white-space:pre-wrap">' + esc(rv.text) + '</div>';
     h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
-      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmWeekReview()">' + (rv && !rv.err ? "Review again" : "Review my week with my estate AI") + '</button>'
+      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmWeekReviewAI()">' + (rv && !rv.err ? "Review again" : "Review my week with my estate AI") + '</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmCalmInsights()">' + (_calmAllInsights ? "Hide other insights" : "Other insights") + '</button></div>'
       + '<div style="font-size:10.5px;color:var(--muted);margin-top:7px">The review is written by YOUR estate gateway (rails on); notes containing ID numbers are never sent.</div>';
     return h + '</div>';
@@ -14488,7 +14488,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function calmTodayHTML() {
     var more = dueNowHTML() + (inRecovery() ? "" : driftHTML() + resHTML()) + msTodayHTML() + insightHTML() + estateHTML();
     var open = G("gm_more_today", false) === true;
-    return '<div class="section active">' + greetHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
+    return '<div class="section active">' + greetHTML() + weekReviewLine() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
       + (more.replace(/<[^>]*>/g, "").trim() ? '<details class="road-col gm-more-today"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)">'
         + '<summary style="cursor:pointer;font-weight:800;font-size:13px">More today <span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 what is due, your week, calendar, estate</span></summary>'
         + '<div style="margin-top:10px">' + more + '</div></details>' : "")
@@ -14746,6 +14746,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       desc: "Money Date numbers, then four questions: what did I plan, what happened, why, what will I change. Update goal progress (one tap per result)." },
     { id: "weekly", group: "rhythm", v: 1, name: "Sunday Pulse (20 min)", rule: "FREQ=WEEKLY;BYDAY=SU", months: null, nth: 0, dow: 0, hh: 19, mins: 20,
       desc: "Open Today: read 'This week, worked out for you' and pick the one change for next week." },
+    { id: "week-review", group: "rhythm", v: 1, name: "Weekly review (2 minutes)", rule: "FREQ=WEEKLY;BYDAY=SU", months: null, nth: 0, dow: 0, hh: 18, mins: 2,
+      desc: "On Sunday, open Today and tap the weekly review: what mattered (up to three taps), one line on what drained you, and one open thing to drop. Two minutes, every Sunday." },
     { id: "tax", group: "rhythm", v: 1, name: "April tax lock-in", rule: "FREQ=YEARLY;BYMONTH=4;BYDAY=1SA", months: [3], nth: 1, dow: 6, hh: 11, mins: 90,
       desc: "Choose the tax regime for the year, plan the year's tax-saving investments, collect Form 16 and AIS." },
     { id: "annual", group: "rhythm", v: 1, name: "Annual overhaul", rule: "FREQ=YEARLY;BYMONTH=8;BYDAY=1SA", months: [7], nth: 1, dow: 6, hh: 10, mins: 240,
@@ -16998,13 +17000,164 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var v = el && el.value.trim();
       if (v) { gmInboxAdd(v, "issue", { area: r.name, next: v, due: ibDays(7), from: "review:" + rid, step: step }); made++; }
     });
-    var log = G("gm_reviews", {}); log[rid + ":" + ymd()] = made; S_("gm_reviews", log);
+    var log = G("gm_ritual_reviews", {}); log[rid + ":" + ymd()] = made; S_("gm_ritual_reviews", log);
     S_("gm_review_open", "");
     if (typeof gmToast === "function") gmToast(made ? made + " finding(s) are now actions, due in a week." : "Review done: nothing to fix.");
     renderAll();
     return made;
   };
   window.gmReviewOpen = function (rid) { S_("gm_review_open", rid || ""); renderAll(); };
+  /* ── Weekly review, two minutes, every Sunday (queue week-review) ───────────────────────────────────────────────────
+     A small sheet with three one-tap steps: what mattered (up to three, from what was already done this week), one line
+     on what drained you, and one open thing to drop. Saved on this device in gm_reviews (the last 104 weeks). Pure reading
+     of what is already here; a damaged store reads as empty, never a crash. One tap that pays off, once a week. */
+  var WEEK_DRAIN_MAX = 200;
+  function isoWeek(d) {
+    d = d || new Date();
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+    var y = t.getUTCFullYear(), ys = new Date(Date.UTC(y, 0, 1));
+    return y + "-W" + ("0" + Math.ceil((((t - ys) / 86400000) + 1) / 7)).slice(-2);
+  }
+  function weekReviews() {
+    var a = G("gm_reviews", []);
+    if (!Array.isArray(a)) return [];
+    return a.filter(function (x) { return x && typeof x === "object" && typeof x.week === "string"; });
+  }
+  function weekReviewDone(wk) { return weekReviews().some(function (x) { return x.week === wk; }); }
+  function weekReviewLine() {
+    try {
+      if (new Date().getDay() !== 0) return "";
+      if (weekReviewDone(isoWeek(new Date()))) return "";
+    } catch (e) { return ""; }
+    return '<div id="gmWeekReviewLine" role="button" tabindex="0" onclick="gmWeekReview()" '
+      + 'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();gmWeekReview();}" '
+      + 'style="display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:12px;padding:10px 12px;margin-bottom:12px;cursor:pointer">'
+      + '<span style="font-size:13px;color:var(--text)">Weekly review \u00b7 2 minutes</span>'
+      + '<span style="margin-left:auto;color:var(--muted);font-size:13px">Start \u2192</span></div>';
+  }
+  function weekMatterCandidates() {
+    var out = [], seen = {};
+    try {
+      var wk = isoWeek(new Date());
+      ibAll().forEach(function (x) {
+        if (!x || !x.done || !/^\d{4}-\d{2}-\d{2}$/.test(x.done)) return;
+        var p = x.done.split("-");
+        if (isoWeek(new Date(+p[0], +p[1] - 1, +p[2])) === wk) out.push({ key: "ib:" + ibSafe(x.id), label: String(x.t || "").slice(0, 120) });
+      });
+      if (typeof DAILY3 !== "undefined" && typeof S !== "undefined" && S && S.daily) {
+        for (var i = 0; i < 7; i++) {
+          var dt = new Date(); dt.setDate(dt.getDate() - i);
+          var arr = S.daily[(typeof dKey === "function" ? dKey(dt) : ymd(dt))] || [];
+          DAILY3.forEach(function (h) { if (arr.indexOf(h.id) >= 0 && !seen[h.id]) { seen[h.id] = 1; out.push({ key: "hb:" + h.id, label: h.label }); } });
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
+  function weekDropCandidates() {
+    try { return ibAll().filter(function (x) { return x && !x.done && x.kind !== "note"; }).slice(0, 8); }
+    catch (e) { return []; }
+  }
+  var _wkDraft = null;
+  function weekReviewCss() {
+    if (document.getElementById("gmWkCss")) return;
+    var st = document.createElement("style"); st.id = "gmWkCss";
+    st.textContent = "#gmWeekReviewSheet{position:fixed;inset:0;z-index:9998;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,10,20,.58)}"
+      + "#gmWeekReviewSheet .wk-card{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:520px;max-height:calc(100vh - 16px);overflow:auto;box-shadow:0 -18px 50px rgba(0,0,0,.35)}"
+      + "@media (min-width:600px){#gmWeekReviewSheet{align-items:center;padding:18px}#gmWeekReviewSheet .wk-card{border-radius:20px}}"
+      + ".wk-k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}"
+      + ".wk-h{font-size:20px;font-weight:800;margin-top:3px;outline:none}"
+      + ".wk-step{font-weight:800;font-size:14px;margin:14px 0 6px}"
+      + ".wk-hint{font-size:12px;color:var(--muted);margin-bottom:7px}"
+      + ".wk-btns{display:flex;flex-wrap:wrap;gap:8px}"
+      + ".wk-btns button{flex:1 1 45%;min-height:48px;border-radius:13px;border:1.5px solid var(--border);background:var(--cardAlt);color:var(--text);font:inherit;font-size:13.5px;font-weight:700;padding:10px 12px;cursor:pointer}"
+      + ".wk-btns button.on{border-color:#c9a84c;background:var(--gold);color:#1b1406}"
+      + "#wkDrained{width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1.5px solid var(--border);background:var(--cardAlt);color:var(--text);font:inherit;font-size:14px;padding:10px 12px}"
+      + ".wk-foot{display:flex;flex-direction:column;gap:4px;margin-top:18px}"
+      + ".wk-save{min-height:52px;border:0;border-radius:14px;background:var(--gold);color:#0d1f35;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:12px}"
+      + ".wk-skip{min-height:44px;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}";
+    document.head.appendChild(st);
+  }
+  function weekReviewSheet() {
+    weekReviewCss();
+    var old = document.getElementById("gmWeekReviewSheet"), keep = 0;
+    if (old) {
+      var oc = old.querySelector(".wk-card"); keep = oc ? oc.scrollTop : 0;
+      var di = document.getElementById("wkDrained"); if (di && _wkDraft) _wkDraft.drained = di.value;
+      old.parentNode.removeChild(old);
+    }
+    if (!_wkDraft) return;
+    var matter = weekMatterCandidates(), drops = weekDropCandidates();
+    var h = '<div class="wk-card"><div class="wk-k">Sunday \u00b7 2 minutes</div><div class="wk-h" tabindex="-1">Weekly review</div>';
+    h += '<div class="wk-step">1 \u00b7 What mattered?</div><div class="wk-hint">Tick up to three. Nothing here? Just skip.</div><div class="wk-btns">';
+    if (matter.length) matter.forEach(function (m) {
+      var on = _wkDraft.mattered.some(function (x) { return x.key === m.key; });
+      h += '<button type="button" aria-pressed="' + (on ? "true" : "false") + '"' + (on ? ' class="on"' : "")
+        + ' onclick="gmWeekReviewToggle(\'' + esc(m.key) + '\')">' + esc(m.label) + "</button>";
+    });
+    else h += '<div class="wk-hint">Nothing ticked this week yet \u2014 that is fine.</div>';
+    h += "</div>";
+    h += '<div class="wk-step">2 \u00b7 What drained you?</div><div class="wk-hint">One line, optional. It stays on this device.</div>'
+      + '<input id="wkDrained" type="text" maxlength="' + WEEK_DRAIN_MAX + '" aria-label="What drained you (one line, optional)" placeholder="One line, optional" value="' + esc(_wkDraft.drained || "") + '">';
+    h += '<div class="wk-step">3 \u00b7 Drop one thing</div><div class="wk-hint">Let one open thing go. Or skip.</div><div class="wk-btns">';
+    drops.forEach(function (x) {
+      var on = _wkDraft.droppedKey === ibSafe(x.id);
+      h += '<button type="button" aria-pressed="' + (on ? "true" : "false") + '"' + (on ? ' class="on"' : "")
+        + ' onclick="gmWeekReviewDrop(\'' + ibSafe(x.id) + '\')">' + esc(String(x.t || "").slice(0, 80)) + "</button>";
+    });
+    h += '<button type="button" onclick="gmWeekReviewSkipDrop()">Skip</button></div>';
+    h += '<div class="wk-foot"><button type="button" class="wk-save" onclick="gmWeekReviewSave()">Save the review</button>'
+      + '<button type="button" class="wk-skip" onclick="gmWeekReviewClose()">Not now</button></div></div>';
+    var o = document.createElement("div");
+    o.id = "gmWeekReviewSheet"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Weekly review");
+    o.innerHTML = h;
+    document.body.appendChild(o);
+    var card = o.querySelector(".wk-card"); if (card && keep) card.scrollTop = keep;
+    var hd = o.querySelector(".wk-h"); if (hd && !old) { try { hd.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  window.gmWeekReview = function () { _wkDraft = { mattered: [], drained: "", droppedKey: "", droppedLabel: "" }; try { weekReviewSheet(); } catch (e) {} };
+  window.gmWeekReviewToggle = function (key) {
+    if (!_wkDraft) return;
+    key = String(key);
+    var i = -1; _wkDraft.mattered.forEach(function (x, k) { if (x.key === key) i = k; });
+    if (i >= 0) { _wkDraft.mattered.splice(i, 1); weekReviewSheet(); return; }
+    if (_wkDraft.mattered.length >= 3) { if (typeof gmToast === "function") gmToast("Three is the most \u2014 that is the point."); return; }
+    var hit = null; weekMatterCandidates().forEach(function (x) { if (x.key === key) hit = x; });
+    _wkDraft.mattered.push(hit || { key: key, label: key });
+    weekReviewSheet();
+  };
+  window.gmWeekReviewDrop = function (id) {
+    if (!_wkDraft) return;
+    var clean = ibSafe(id), hit = null;
+    ibAll().forEach(function (x) { if (ibSafe(x.id) === clean) hit = x; });
+    _wkDraft.droppedKey = clean; _wkDraft.droppedLabel = hit ? String(hit.t || "") : "";
+    weekReviewSheet();
+  };
+  window.gmWeekReviewSkipDrop = function () { if (_wkDraft) { _wkDraft.droppedKey = ""; _wkDraft.droppedLabel = ""; } weekReviewSheet(); };
+  window.gmWeekReviewClose = function () { _wkDraft = null; var o = document.getElementById("gmWeekReviewSheet"); if (o && o.parentNode) o.parentNode.removeChild(o); };
+  window.gmWeekReviewSave = function () {
+    if (!_wkDraft) return;
+    var di = document.getElementById("wkDrained");
+    var rec = {
+      week: isoWeek(new Date()),
+      mattered: _wkDraft.mattered.map(function (x) { return x.label; }).slice(0, 3),
+      drained: String((di ? di.value : _wkDraft.drained) || "").trim().slice(0, WEEK_DRAIN_MAX),
+      dropped: _wkDraft.droppedLabel || ""
+    };
+    var a = weekReviews().filter(function (x) { return x.week !== rec.week; });
+    a.push(rec);
+    S_("gm_reviews", a.slice(-104));
+    if (_wkDraft.droppedKey) {
+      var inbox = ibAll();
+      inbox.forEach(function (x) { if (ibSafe(x.id) === _wkDraft.droppedKey) { x.done = ymd(); x.dropped = true; } });
+      ibSave(inbox);
+    }
+    _wkDraft = null;
+    var o = document.getElementById("gmWeekReviewSheet"); if (o && o.parentNode) o.parentNode.removeChild(o);
+    if (typeof gmToast === "function") gmToast("Weekly review saved. That is the week.");
+    if (typeof renderAll === "function") renderAll();
+  };
   // Google Keep notes, your life workbooks and documents, as the estate imported them: portal/inbox-import.json, merged once by id
   // (only when served over http/https).
   function ibImport() {
@@ -17815,7 +17968,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       if (sec) { var inf = sec.querySelector(".info"); if (!P.kids.length && inf) inf.outerHTML = kidAddHTML(true); else if (P.kids.length) sec.insertAdjacentHTML("beforeend", kidAddHTML(false)); }
     }
     else if (curTab === "today") {
-      box.insertAdjacentHTML("afterbegin", greetHTML() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
+      box.insertAdjacentHTML("afterbegin", greetHTML() + weekReviewLine() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
         + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()));
     }
     if (curTab === "today") { var unsaved = gmUnsavedLine(); if (unsaved) box.insertAdjacentHTML("afterbegin", tdNote(4, unsaved)); }

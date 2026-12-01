@@ -119,7 +119,7 @@ def main():
         with pg.expect_download() as d:
             pg.evaluate("gmCalendar('rhythm')")
         ics = pathlib.Path(d.value.path()).read_bytes().decode()
-        chk("calendar file has 6 repeating events with reminders", ics.count("BEGIN:VEVENT") == 6 and ics.count("RRULE:") == 6 and ics.count("TRIGGER:-PT30M") == 6, ics[:120])
+        chk("calendar file has 7 repeating events with reminders", ics.count("BEGIN:VEVENT") == 7 and ics.count("RRULE:") == 7 and ics.count("TRIGGER:-PT30M") == 7, ics[:120])
         chk("calendar file lines are folded to 75 octets and CRLF", all(len(x.encode()) <= 75 for x in ics.split("\r\n")) and "\r\n" in ics)
         (OUT / "life-os-rhythm.ics").write_text(ics)
         # 4. kids quick add
