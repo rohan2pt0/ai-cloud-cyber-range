@@ -9,6 +9,8 @@ function boot(seed, files) {
   return new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
     beforeParse(w) {
       Object.defineProperty(w, "crypto", { value: webcrypto });
+      // the monthly backup prompt (days 1-7) is its own test (test199): mark this month seen so the date cannot add a file here
+      const d0 = new Date(); w.localStorage.setItem("gm_backup_seen", JSON.stringify(d0.getFullYear() + "-" + (d0.getMonth() + 1)));
       Object.entries(seed).forEach(([k, v]) => w.localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)));
       w.confirm = () => true; w.alert = (m) => { w.__alert = m; }; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline"));
       w.URL.createObjectURL = (b) => { files.push(b); return "blob:x"; }; w.HTMLAnchorElement.prototype.click = function () { files.names = (files.names || []).concat(this.download); };

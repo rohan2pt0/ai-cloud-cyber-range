@@ -10841,15 +10841,14 @@
     // A home-screen shortcut (?do=ex|mf|fm|note): act once, then drop it from the address so a reload does not repeat it
     var sc = new URLSearchParams(location.search).get("do");
     if (sc && gmShortcut(sc) && history.replaceState) history.replaceState(null, "", location.pathname);
-    // Monthly backup nudge, once per month, non-blocking
+    // Monthly backup nudge, once per month: a quiet line, never a pop-up and never a file without a tap (owner: no needless
+    // friction). Until 2026-12-01 it was a blocking yes/no question whose yes wrote an unencrypted copy of every key (test199).
     var last = G("gm_backup_seen", "");
     var mk = new Date().getFullYear() + "-" + (new Date().getMonth() + 1);
     if (new Date().getDate() <= 7 && last !== mk && !inRecovery()) {
       S_("gm_backup_seen", mk);
       setTimeout(function () {
-        if (confirm("Monthly ritual: save an encrypted backup now?")) {
-          if (window.gmExportBackup) gmExportBackup();
-        }
+        if (typeof gmToast === "function") gmToast("Monthly ritual: save an encrypted backup. Menu \u2192 Save a copy, one tap.");
       }, 1500);
     }
   });
