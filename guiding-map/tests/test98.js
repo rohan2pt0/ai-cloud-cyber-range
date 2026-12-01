@@ -1,5 +1,5 @@
-// v98: calm and real, slice 2b (owner, 2026-11-14: "too heavy"; queue calm-and-real part 3). The Menu keeps five items
-// in view (All apps, Edit profile, the theme, Install, Report) and folds the three switches under Settings (3); in start
+// v98: calm and real, slice 2b (owner, 2026-11-14: "too heavy"; queue calm-and-real part 3). The Menu keeps six items
+// in view (All apps, Edit profile, the theme, Install, Save a copy, Report) and folds the switches under Settings (5); in start
 // simple, Today shows one card and the check-in: only the red and amber numbers stay in view after the check-in, and the
 // numbers that are fine wait inside "More for today", on a phone and on a wider screen (no bar along the bottom). Show
 // everything brings both back as they were.
@@ -23,7 +23,7 @@ setTimeout(() => {
   const dlg = [...ps.document.querySelectorAll("button")].filter(b => /Edit profile/.test(b.textContent))[0];
   const box = dlg && dlg.closest("div[style*='grid']");
   const shown = box ? [...box.children].filter(x => x.tagName === "BUTTON").map(b => b.textContent) : [];
-  ok("the Menu shows five items", shown.length === 5 && /All apps/.test(shown[0]) && /Report/.test(shown[4]), shown.join(" | "));
+  ok("the Menu shows six items", shown.length === 6 && /All apps/.test(shown[0]) && /Report/.test(shown[5]), shown.join(" | "));
   const more = box && box.querySelector("details.gm-menu-more");
   ok("the four switches and Your life are folded under a closed Settings (5)", more && !more.open && /Settings \(5\)/.test(more.querySelector("summary").textContent) && /Your life/.test(more.textContent)
     && more.querySelectorAll("button[role=switch]").length === 4);
