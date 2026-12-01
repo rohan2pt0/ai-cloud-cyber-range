@@ -28,7 +28,7 @@ setTimeout(() => {
   w.gmToggleAmbient();
   ok("the switch turns it off (and remembers)", d.documentElement.classList.contains("gm-amb-off") && w.localStorage.getItem("gm_ambient") === "false");
   const menu = d.body.innerHTML;
-  ok("Settings shows the switch and counts five", /Ambient light in dark: off/.test(menu) && /Settings \(5\)/.test(menu));
+  ok("Settings shows the switch and counts six", /Ambient light in dark: off/.test(menu) && /Settings \(6\)/.test(menu));
   w.gmToggleAmbient();
   ok("and on again", !d.documentElement.classList.contains("gm-amb-off"));
   ok("the materials engine no longer paints the Map labels", mat.indexOf('".stk-k"') < 0);
