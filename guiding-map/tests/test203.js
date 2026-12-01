@@ -1,6 +1,7 @@
 // test203: one thought for the day (queue daily-thought). It is drawn from the person's lowest-scored wheel area, so it
 // meets them where they are; the same date gives the same line on every device (indexed by the day of the year); and the
-// Menu switch (gm_thought_off) can hide it. Fake data only.
+// Menu switch (gm_thought_off) can hide it. The career batch (career-4 upward) adds 44 more lines from named
+// public-domain passages. Fake data only.
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const prof = { name: "Fake", dob: "1990-05-15", country: "India", cur: "INR", gross: 300000, net: 200000, exp: 90000, sav: 400000,
@@ -13,13 +14,30 @@ const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 
   } });
 setTimeout(() => {
   const w = dom.window;
-  // 1. the seed thoughts ship inlined, 3 for each of the 8 wheel areas
+  // 1. the thoughts ship inlined: 3 seeds for each wheel area, plus 44 more career lines (career-4 upward)
   const all = (w.GM_THOUGHTS && Array.isArray(w.GM_THOUGHTS.thoughts)) ? w.GM_THOUGHTS.thoughts : [];
-  ok("the seed thoughts are inlined", all.length === 24, String(all.length));
+  ok("the thoughts are inlined", all.length === 68, String(all.length));
   const areas = {}; all.forEach(t => { areas[t.area] = (areas[t.area] || 0) + 1; });
-  ok("every wheel area has three thoughts", w.WHEEL_DIMS.every(d => areas[d[0]] === 3), JSON.stringify(areas));
+  ok("every wheel area has three thoughts, and career has 47", w.WHEEL_DIMS.every(d => areas[d[0]] === (d[0] === "career" ? 47 : 3)), JSON.stringify(areas));
   const sources = all.every(t => t.id && t.who && t.src && t.text && t.text.length < 140);
   ok("every thought has an id, who, src and a short text", sources);
+  // 1b. the 44 new career lines run career-4 to career-47, from named public-domain passages, with no repeated line
+  const career = all.filter(t => t.area === "career");
+  const ids = new Set(career.map(t => t.id));
+  const idsOk = Array.from({ length: 47 }, (_, i) => "career-" + (i + 1)).every(id => ids.has(id));
+  ok("career has ids career-1 up to career-47", idsOk && career.length === 47);
+  const allowed = ["Bhagavad Gita ", "Katha Upanishad ", "Isha Upanishad ", "Taittiriya Upanishad ", "Tirukkural ",
+    "Dhammapada ", "Meditations ", "Seneca, Letter ", "Enchiridion ", "Analects ", "Tao Te Ching ", "Mencius ",
+    "Tagore, Gitanjali ", "Tagore, Stray Birds ", "Thoreau, Walden", "Emerson, "];
+  const named = career.every(t => allowed.some(p => t.src.indexOf(p) === 0));
+  ok("every career source is a named public-domain passage", named,
+    career.filter(t => !allowed.some(p => t.src.indexOf(p) === 0)).map(t => t.src).join(", "));
+  const srcText = {}; let dup = "";
+  all.forEach(t => { const k = t.src + "||" + t.text; if (srcText[k]) dup = k; srcText[k] = 1; });
+  ok("no source-and-text pair repeats", !dup, dup);
+  const texts = {}; let tdup = "";
+  career.forEach(t => { if (texts[t.text]) tdup = t.text; texts[t.text] = 1; });
+  ok("no career line repeats", !tdup, tdup);
   // 2. the same date gives the same thought; the next day gives another
   w.S = w.S || {}; w.S.wheel = {};
   const a = w.gmThought("2026-06-01"), b = w.gmThought("2026-06-01"), c = w.gmThought("2026-06-02");
