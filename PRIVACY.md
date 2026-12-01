@@ -37,7 +37,8 @@ Every connection that could send something is off until you turn it on with one 
 
 ## What leaves your device
 
-Nothing leaves your device until you connect something, and then only to your own account or your own machine. Each flow
+Nothing leaves your device until you turn something on. Most flows then go only to your own account or your own
+machine; the one that reaches an outside service, the weather, sends only a rough place. Each flow
 below is declared in one list, and a test holds that list to the code.
 
 - **OneDrive backup (onedrive-backup).** A sealed copy of your data leaves only after you tap to connect. It goes to
@@ -52,6 +53,9 @@ below is declared in one list, and a test holds that list to the code.
   service sees only an address.
 - **Ask an AI (ask-ai).** The question you typed goes to the gateway on your own estate, only when you ask. Sensitive
   text stays on local models, and the gateway's rails, identity, allowance and audit chain guard the call.
+- **Weather for the sky (weather-sky).** A rough place, rounded to about 10 km, goes to Open-Meteo, a free weather
+  service, only after you tap once to allow your location. It receives no account, no cookie and no name. Five numbers
+  come back (wind, cloud, the kind of weather, day or night) and stay on your device. Without your tap nothing is sent.
 - **Site visit (site-visit).** On opening the site or the hosted app, the static host sees the address of your device and
   the page you asked for. If you write to us, our mailbox sees your own e-mail. No cookies, no analytics and no scripts
   from elsewhere run on these pages.

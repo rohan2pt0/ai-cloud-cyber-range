@@ -196,6 +196,8 @@ def test_an_outside_address_in_the_code_must_belong_to_a_declared_flow(rg, monke
     assert "no longer in the code" in rg.flows_declared({"flows": [flow]})[1]
     monkeypatch.setattr(rg, "code_hosts", lambda: {"drive.example.net"})
     assert "does not say when" in rg.flows_declared({"flows": [dict(flow, when="")]})[1]
+    page = 'fetch("https://api.example.net/v1/x?a=" + a); var DOC = "https://docs.example.org/";'
+    assert re.findall(rg.LITERAL_CALL, page) == ["api.example.net"]          # a literal network call counts; a plain link does not
 
 
 def test_a_legal_page_needs_every_part_and_its_links(rg, monkeypatch):

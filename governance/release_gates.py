@@ -239,10 +239,16 @@ def no_trackers(reg: dict) -> tuple[bool, str]:
     return not bad, "; ".join(bad[:3]) if bad else "no page loads anything from another site or names a tracker"
 
 
+# A literal address handed straight to a network call, e.g. fetch("https://api.example.net/..."); until 2026-12-01 only the
+# CONST = "https://..." form was seen, so the weather call to Open-Meteo was in the code but in no declared flow.
+LITERAL_CALL = r"""\b(?:fetch|sendBeacon|EventSource|WebSocket)\s*\(\s*["'](?:https|wss)://([A-Za-z0-9.-]+)"""
+
+
 def code_hosts() -> set[str]:
     hosts = set()
     for f in shipped_pages():
         hosts |= {h.lower() for h in re.findall(r"\b[A-Z][A-Z0-9_]{2,}\s*=\s*[\"']https://([A-Za-z0-9.-]+)", read(f))}
+        hosts |= {h.lower() for h in re.findall(LITERAL_CALL, read(f))}
     return hosts
 
 
