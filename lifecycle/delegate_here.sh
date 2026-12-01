@@ -13,6 +13,7 @@ TASK="${1:?usage: bash lifecycle/delegate_here.sh \"task\" [tries]}"
 TRIES="${2:-3}"
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
+RUNG_FILE=".autobuild-rung"    # written by agent(); the commit below names it in its Built-by trailer, then it is gitignored
 
 # A brief one model can finish alone is one step: short, its test named, no slow audit (.claude/skills/delegate/GOLDEN-BRIEF.md).
 # Stop here, in a second, rather than after an hour of a model reading and planning. DELEGATE_FORCE=1 sends it anyway.
@@ -62,6 +63,13 @@ if [ "$rc" != 0 ] || [ "$(git rev-parse HEAD)" = "$start" ]; then
   echo "RED after $TRIES tries (rc=$rc). The brief for a stronger model follows, if one was written."
   [ -f escalation-brief.md ] && tail -n 40 escalation-brief.md || true
   exit 1
+fi
+# Name which builder rung wrote this commit, from the file agent() left, so ./securax ai share counts it (owner 2026-11-23)
+if [ -f "$RUNG_FILE" ]; then
+  rung="$(head -n1 "$RUNG_FILE")"
+  if [ -n "$rung" ]; then
+    { git log -1 --format=%B; printf '\nBuilt-by: %s\n' "$rung"; } | git commit -q --amend -F -
+  fi
 fi
 br="autobuild/$(python3 lifecycle/autobuild_ci.py slug)-here-$(date -u +%Y%m%d%H%M)"
 git push -q origin "HEAD:refs/heads/$br"

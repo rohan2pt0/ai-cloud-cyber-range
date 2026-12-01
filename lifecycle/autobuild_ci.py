@@ -46,6 +46,7 @@ def on_openrouter(env: dict | None = None) -> bool:
 def provider_id(env: dict | None = None) -> str:
     return OR_PROVIDER if on_openrouter(env) else PROVIDER
 INSTRUCTIONS = ["AGENTS.md", "BUILD-CONTRACT.md", "LESSONS.md"]
+RUNG_FILE = ".autobuild-rung"    # the model that finished, for the hand-off to name in the commit's Built-by trailer; gitignored
 
 
 def chain(name: str, catalog: pathlib.Path = CATALOG) -> list[str]:
@@ -366,6 +367,7 @@ def agent(env: dict | None = None, run=subprocess.run) -> int:
             except subprocess.TimeoutExpired:
                 rc = 124
         if rc == 0:
+            (ROOT / RUNG_FILE).write_text(m + "\n", encoding="utf-8")   # which rung built it, for the commit trailer
             break
         print(f"autobuild_ci: {m} did not finish (exit {rc}); trying the next model in the chain", file=sys.stderr)
         if rc in (124, OUT_OF_TIME) and "ran out of time" not in text:
