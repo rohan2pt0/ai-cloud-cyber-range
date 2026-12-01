@@ -10847,8 +10847,10 @@
     if (new Date().getDate() <= 7 && last !== mk && !inRecovery()) {
       S_("gm_backup_seen", mk);
       setTimeout(function () {
+        // It promises an encrypted backup, so it makes the encrypted one (gmExportNow), never the plain copy of every key
+        // (gmExportBackup): until 2026-12-01 a yes here wrote an unencrypted file (test44, test199).
         if (confirm("Monthly ritual: save an encrypted backup now?")) {
-          if (window.gmExportBackup) gmExportBackup();
+          if (window.gmExportNow) gmExportNow();
         }
       }, 1500);
     }
