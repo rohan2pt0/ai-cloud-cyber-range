@@ -9413,7 +9413,7 @@
     }
     var hdr = document.querySelector("#dash header");
     if (hdr && !hdr.querySelector(".gm-menu-btn")) {
-      hdr.querySelectorAll(".hdr-btn").forEach(function (b) { if (!/All Apps/.test(b.textContent)) b.classList.add("gm-hide-hdr"); });
+      hdr.querySelectorAll(".hdr-btn").forEach(function (b) { b.classList.add("gm-hide-hdr"); });   // All apps lives once, in the Menu (owner 2026-12-01: it showed twice)
       function findTap() {
         if (typeof window.gmFindOpen === "function") window.gmFindOpen();
         var i = document.getElementById("gmFindIn"); if (i) { try { i.focus(); } catch (e) {} }
@@ -9574,6 +9574,39 @@
     };
   })();
   window.SXI = SXI;
+  /* Every pop-up can be closed the obvious ways (owner 2026-12-01: "no mechanism to close the pop-up"): a visible Close
+     button in its top corner, the phone's Back button, a tap outside and Escape. One watcher adds them to every dialog and
+     sheet as it opens, so no pop-up can ship without them. */
+  var _ovBack = false, _ovSelf = false;   // _ovSelf: a Back we made ourselves after a close, to be ignored when it lands
+  function ovClose() { if (typeof window.gmClose === "function") window.gmClose(); }
+  function ovDress(o) {
+    var box = o.firstElementChild; if (!box || box.querySelector(".gm-x")) return;
+    var x = document.createElement("button");
+    x.type = "button"; x.className = "gm-x"; x.setAttribute("aria-label", "Close"); x.title = "Close";
+    x.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    // close on the press itself: the touch ripple lays a layer over the button mid-press, so a release can land beside it
+    x.addEventListener("pointerdown", function (e) { if (e.button === 0 || e.pointerType !== "mouse") { e.preventDefault(); ovClose(); } });
+    x.addEventListener("click", ovClose);   // the keyboard (Enter, Space) and assistive tech
+    if (getComputedStyle(box).position === "static") box.style.position = "relative";
+    box.insertBefore(x, box.firstChild);
+    try { if (!(history.state && history.state.gmOv)) history.pushState({ gmOv: 1 }, ""); } catch (e) {}
+  }
+  if (typeof MutationObserver === "function") {
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        [].forEach.call(m.addedNodes, function (n) { if (n.id === "gmOverlay") ovDress(n); });
+        [].forEach.call(m.removedNodes, function (n) {
+          if (n.id === "gmOverlay" && !document.getElementById("gmOverlay") && !_ovBack) {
+            try { if (history.state && history.state.gmOv) { _ovSelf = true; history.back(); } } catch (e) {}
+          }
+        });
+      });
+      _ovBack = false;
+    }).observe(document.body, { childList: true });
+  }
+  window.addEventListener("popstate", function () { if (_ovSelf) { _ovSelf = false; return; } if (document.getElementById("gmOverlay")) { _ovBack = true; ovClose(); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.getElementById("gmOverlay")) ovClose(); });
+
   window.gmSheet = function (inner, opts) {
     opts = opts || {};
     if (typeof gmClose === "function") gmClose();
@@ -9582,6 +9615,10 @@
     if (opts.label) sh.setAttribute("aria-label", opts.label);
     sh.innerHTML = '<button type="button" class="sx-handle" aria-label="Close" onclick="gmClose()"></button>' + inner;
     o.appendChild(sh);
+    // the rise plays once; after it the sheet holds still, so a touch can never replay it (owner 2026-12-01: Menu items did
+    // nothing, because each tap replayed the rise from the bottom and the click landed on the scrim)
+    sh.addEventListener("animationend", function () { sh.style.animation = "none"; }, { once: true });
+    setTimeout(function () { sh.style.animation = "none"; }, 600);
     o.addEventListener("click", function (e) { if (e.target === o) gmClose(); });
     // Pull the sheet down to close it: it follows the finger, and past a quarter of its height (or a quick flick) it goes.
     var y0 = null, t0 = 0, dy = 0;
@@ -9624,7 +9661,15 @@
       return box.querySelector('[data-state="low"],[data-state="watch"]') ? "attention" : "calm";
     } catch (e) { return "calm"; }
   }
-  function auraPaint() { auraEl(); document.documentElement.setAttribute("data-aura", _auraAsk > 0 ? "working" : _auraBase); }
+  function auraHeader() {
+    var h = document.querySelector("#dash header") || document.querySelector("body > header");
+    if (!h || h.querySelector(".sx-aura-h")) return;
+    var a = document.createElement("div"); a.className = "sx-aura-h"; a.setAttribute("aria-hidden", "true");
+    a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i>';
+    if (getComputedStyle(h).position === "static") h.style.position = "relative";
+    h.insertBefore(a, h.firstChild);
+  }
+  function auraPaint() { auraEl(); auraHeader(); document.documentElement.setAttribute("data-aura", _auraAsk > 0 ? "working" : _auraBase); }
   window.gmAura = function () { _auraBase = auraBase(); auraPaint(); return document.documentElement.getAttribute("data-aura"); };
   if (typeof window.fetch === "function") {
     var _auraFetch = window.fetch;

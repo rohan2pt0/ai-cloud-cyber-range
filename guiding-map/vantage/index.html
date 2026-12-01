@@ -300,7 +300,7 @@ button,input,select,textarea{font-family:inherit}
 html[data-theme="dark"]{--sx-sheet-bg:#1b1e25;--sx-tile-bg:#262a33;--sx-tile-press:#30353f;--sx-scrim:rgba(0,0,0,.55)}
 .sx-scrim{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:var(--sx-scrim);-webkit-backdrop-filter:blur(8px) saturate(1.1);backdrop-filter:blur(8px) saturate(1.1);animation:sx-fade .24s ease-out}
 .sx-sheet{position:relative;width:100%;max-width:560px;max-height:88vh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:var(--sx-sheet-bg);color:var(--text);border-radius:28px 28px 0 0;padding:8px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.28);animation:sx-rise .36s cubic-bezier(.2,.9,.24,1.02);will-change:transform}
-.sx-sheet.sx-drag{transition:none;animation:none}
+.sx-sheet.sx-drag{transition:none}   /* never animation:none here: removing it replays the rise, and a tap then lands on the scrim */
 .sx-sheet.sx-back{transition:transform .26s cubic-bezier(.2,.9,.24,1)}
 .sx-handle{display:block;width:100%;height:28px;border:0;background:none;margin:0;padding:0;cursor:grab;touch-action:none}
 .sx-handle::before{content:"";display:block;width:40px;height:5px;border-radius:3px;margin:8px auto 0;background:var(--muted);opacity:.5}
@@ -351,14 +351,23 @@ details.sx-fold[open]>summary .sx-val svg{transform:rotate(90deg)}
    Calm (blue into teal) when nothing needs the person, attention (blue into warm amber) when something does, working
    (blue into green) while Ask answers. Light crossfades over two seconds; with reduced motion it simply holds still.
    It sits behind everything (no text sits on it at less than 4.5:1) and never moves on its own. */
-.sx-aura{position:fixed;left:0;right:0;top:0;height:min(46vh,380px);pointer-events:none;z-index:-1;overflow:hidden}
+.sx-aura{position:fixed;left:0;right:0;top:0;height:min(62vh,520px);pointer-events:none;z-index:-1;overflow:hidden}
+/* the header lets the aura through, frosted, like the best assistants' top bar (owner 2026-12-01) */
+html[data-aura] #dash > header,html[data-aura] body > header{background-color:rgba(8,13,26,.38)!important;background-image:none!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
+html[data-aura]:not([data-theme="dark"]) #dash > header,html[data-aura]:not([data-theme="dark"]) body > header{background-color:rgba(13,22,40,.86)!important}
+/* the same light inside the header (owner 2026-12-01: "like Gemini"): it sits under the header's content, over its sky */
+.sx-aura-h{position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none;overflow:hidden;border-radius:inherit}
+html[data-aura] header .sx-live-cv{opacity:.4}
+html[data-aura] header>:not(.sx-aura-h):not(.sx-live-cv):not([class=''])>*{position:relative}
+.sx-aura-h i{position:absolute;inset:0;opacity:0;transition:opacity 2s ease}
+html[data-aura="calm"] .sx-aura-h .a-calm,html[data-aura="attention"] .sx-aura-h .a-attention,html[data-aura="working"] .sx-aura-h .a-working{opacity:.9}
 .sx-aura i{position:absolute;inset:0;opacity:0;transition:opacity 2s ease}
-.sx-aura .a-calm{background:radial-gradient(120% 95% at 10% 0%,rgba(37,99,235,.34),transparent 62%),radial-gradient(95% 85% at 95% 8%,rgba(13,148,136,.30),transparent 64%)}
-.sx-aura .a-attention{background:radial-gradient(120% 95% at 10% 0%,rgba(37,99,235,.26),transparent 60%),radial-gradient(100% 90% at 92% 6%,rgba(217,119,6,.32),transparent 64%)}
-.sx-aura .a-working{background:radial-gradient(120% 95% at 12% 0%,rgba(37,99,235,.28),transparent 60%),radial-gradient(100% 90% at 88% 10%,rgba(22,163,74,.34),transparent 64%)}
+.sx-aura .a-calm,.sx-aura-h .a-calm{background:radial-gradient(130% 100% at 8% 0%,rgba(37,99,235,.55),transparent 64%),radial-gradient(100% 90% at 95% 10%,rgba(13,148,136,.5),transparent 66%)}
+.sx-aura .a-attention,.sx-aura-h .a-attention{background:radial-gradient(130% 100% at 8% 0%,rgba(37,99,235,.42),transparent 62%),radial-gradient(105% 95% at 92% 8%,rgba(217,119,6,.52),transparent 66%)}
+.sx-aura .a-working,.sx-aura-h .a-working{background:radial-gradient(130% 100% at 10% 0%,rgba(37,99,235,.45),transparent 62%),radial-gradient(105% 95% at 88% 10%,rgba(22,163,74,.55),transparent 66%)}
 html[data-aura="calm"] .sx-aura .a-calm,html[data-aura="attention"] .sx-aura .a-attention,html[data-aura="working"] .sx-aura .a-working{opacity:1}
 html:not([data-theme="dark"])[data-aura] .sx-aura{opacity:.6}
-@media (prefers-reduced-motion:reduce){.sx-aura i{transition:none}}
+@media (prefers-reduced-motion:reduce){.sx-aura i,.sx-aura-h i{transition:none}}
 /* ── Professional finish (owner 2026-12-01: "nothing cheap"): a fold opens with a quiet chevron, never the browser's
    blue triangle; labels are muted, not tinted; a card is outlined by a hairline; a toast is a dark pill. */
 details>summary{list-style:none}
@@ -377,6 +386,10 @@ details[open]:not(.sx-fold)>summary::after{transform:rotate(180deg)}
 .sx-ac-chip:active{background:var(--sx-tile-press)}
 .sx-ac-chip:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 @media (prefers-reduced-motion:reduce){.sx-ac{animation:none}}
+.gm-x{position:absolute;top:8px;inset-inline-end:8px;z-index:3;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:22px;background:var(--sx-tile-bg);color:var(--text);cursor:pointer;box-shadow:none!important}
+.gm-x:active{background:var(--sx-tile-press)}
+.gm-x:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sx-sheet .gm-x{top:10px}
 /* ── Adapters: map each app's own class names onto the shared look (no private copies of the rules above) ── */
 /* Kit editions (Vantage and others): header as the night sky with a gold crest, gold primary, midnight nav with a gold active key. */
 body > header.sx-sky h1, body > header.sx-sky h1 small{color:#eef3f8}
