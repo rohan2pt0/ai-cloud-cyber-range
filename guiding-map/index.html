@@ -16998,6 +16998,31 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   window.gmInboxDone = function (id) {
     var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) x.done = ymd(); }); ibSave(a); renderAll();
   };
+  // A checklist line in a kept note: "- milk" or "[ ] eggs". Its number is the line's place in the note (queue notes-keep).
+  function ibCheckLine(line) { var m = /^\s*(?:-\s+|\[\s*\]\s*)(.*)$/.exec(String(line || "")); return m ? m[1] : null; }
+  function ibNoteDone(x) {
+    var lines = String(x.t || "").split("\n"), ticks = Array.isArray(x.ticks) ? x.ticks : [], n = 0;
+    lines.forEach(function (line) { if (ibCheckLine(line) !== null) n++; });
+    if (!n) return false;
+    return lines.every(function (line, i) { return ibCheckLine(line) === null || ticks.indexOf(i) >= 0; });
+  }
+  // Ticking saves at once, on this device, with no Save button; the line numbers live on the item as "ticks".
+  window.gmInboxTick = function (id, line) {
+    var n = parseInt(line, 10); if (isNaN(n)) return;
+    var a = ibAll();
+    a.forEach(function (x) {
+      if (ibSafe(x.id) !== ibSafe(id)) return;
+      var ticks = Array.isArray(x.ticks) ? x.ticks.slice() : [], at = ticks.indexOf(n);
+      if (at >= 0) ticks.splice(at, 1); else ticks.push(n);
+      x.ticks = ticks.sort(function (p, q) { return p - q; });
+    });
+    ibSave(a); renderAll();
+  };
+  window.gmInboxPin = function (id) {
+    var a = ibAll();
+    a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) x.pinned = !x.pinned; });
+    ibSave(a); renderAll();
+  };
   // Guilt-free deferral: a procrastinator's one honest button. "Later" pushes a thing 3 days out instead of letting it
   // rot undecided or glare as "late". It gives an undecided item a date (so it leaves the decide pile) and a next step of
   // its own text, so deferring is itself a one-tap decision. Procrastination is handled by the system, not punished.
@@ -17058,6 +17083,20 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<div class="ibsub">' + esc(IB_KINDS[x.kind] || "Action") + (x.area ? " · " + esc(x.area) : "") + (x.due ? " · due " + esc(x.due) + (late ? " (late)" : "") : "") + '</div></div>'
       + '<button class="btn" onclick="gmInboxDone(\'' + ibSafe(x.id) + '\')">Done</button>'
       + '<button class="btn" onclick="gmInboxSnooze(\'' + ibSafe(x.id) + '\')">Later</button></div>';
+  }
+  // A kept note, read back (queue notes-keep): its "- " or "[ ]" lines are tick boxes that save at once; the rest is
+  // plain text. A pin toggle keeps the ones that matter at the top of the Notes list.
+  function ibNoteRow(x) {
+    var lines = String(x.t || "").split("\n"), ticks = Array.isArray(x.ticks) ? x.ticks : [];
+    var inner = lines.map(function (line, i) {
+      var label = ibCheckLine(line);
+      if (label === null) { var plain = String(line).trim(); return plain ? '<div class="ibsub">' + esc(plain) + '</div>' : ""; }
+      var on = ticks.indexOf(i) >= 0;
+      return '<label class="ibcheck"><input type="checkbox"' + (on ? " checked" : "") + ' aria-label="' + esc(label || "Done") + '" onclick="gmInboxTick(\'' + ibSafe(x.id) + '\',' + i + ')"><span>' + esc(label) + '</span></label>';
+    }).join("");
+    return '<div class="ibrow" id="ibnote_' + ibSafe(x.id) + '"><div class="ibt">' + inner + '</div>'
+      + '<button class="btn" type="button" aria-label="Pin" aria-pressed="' + (x.pinned ? "true" : "false") + '" onclick="gmInboxPin(\'' + ibSafe(x.id) + '\')">' + (x.pinned ? "Unpin" : "Pin") + '</button>'
+      + '<button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Make it an action</button></div>';
   }
   // Your papers (doc 104): the papers are the input, not a spreadsheet. The list says what to drop in and where to get it;
   // ./securax lifeos docs reads them on the laptop and the figures fill themselves. Before the first read, the starter list.
@@ -17133,9 +17172,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         return '<label class="ibstep"><span>' + (i + 1) + '. ' + esc(st) + '</span><textarea id="rv_' + r.id + '_' + i + '" rows="2" placeholder="What did you find? (empty if nothing)"></textarea></label>';
       }).join("") + '<button class="btn primary" onclick="gmReviewFindings(\'' + r.id + '\')">Turn my findings into actions</button> <button class="btn" onclick="gmReviewOpen(\'\')">Close</button></div>';
     }
-    if (notes.length) h += '<details class="ibnotes"><summary>Notes kept (' + notes.length + ')</summary>' + notes.map(function (x) {
-      return '<div class="ibrow"><div class="ibt">' + esc(x.t) + (x.area ? '<div class="ibsub">' + esc(x.area) + '</div>' : "") + '</div><button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Make it an action</button></div>';
-    }).join("") + '</details>';
+    // Notes (queue notes-keep): read back what you kept. A pinned note comes first; a note whose checklist is fully
+    // ticked folds under Done (n).
+    if (notes.length) {
+      notes.sort(function (p, q) { return (q.pinned ? 1 : 0) - (p.pinned ? 1 : 0) || (q.created || 0) - (p.created || 0); });
+      var openNotes = notes.filter(function (x) { return !ibNoteDone(x); }), doneNotes = notes.filter(ibNoteDone);
+      if (openNotes.length) h += '<h3>Notes (' + openNotes.length + ')</h3>' + openNotes.map(ibNoteRow).join("");
+      if (doneNotes.length) h += '<details class="ibnotes"><summary>Done (' + doneNotes.length + ')</summary>' + doneNotes.map(ibNoteRow).join("") + '</details>';
+    }
     return h + '</div>';
   }
   window.inboxHTML = inboxHTML;
@@ -17153,7 +17197,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ".ibread-risk{border-left:4px solid var(--red,#e5534b);background:rgba(229,83,75,.12);color:var(--text);border-radius:6px;padding:8px 10px;font-size:13.5px}"
       + ".ibread-risk.caution{border-left-color:var(--amber,#d79b00);background:rgba(215,155,0,.14)}.ibread-risk ul{margin:6px 0 0;padding-left:18px}.ibread-risk li{margin:2px 0}"
       + ".ibread-teach{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ibread-teach button{width:auto;flex:0 0 auto;margin:0;padding:6px 10px}"
-      + ".ibread-accept{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.ibread-accept button{width:auto;flex:0 0 auto;margin:0}";
+      + ".ibread-accept{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.ibread-accept button{width:auto;flex:0 0 auto;margin:0}"
+      + ".ibcheck{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.ibcheck input{flex:0 0 auto;width:auto;min-width:20px;min-height:20px;margin:0}.ibcheck span{font-size:13.5px}";
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   })();
 
