@@ -279,6 +279,7 @@ details[open]:not(.sx-fold)>summary::after{transform:rotate(180deg)}
    menu are flat 44 px circles with one hairline edge and no shadow, so nothing paints a light crescent beneath them. The
    `#dash` id outranks the keycap lift the app puts on every button and the dark-theme glow, so both give way here. */
 #dash header .logo, #dash header .logo > div:not(.logo-ring){min-width:0}
+#dash header .logo-ring{flex:none}
 #dash header .lt1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #dash header .hdr-btn.gm-find-btn, #dash header .hdr-btn.gm-menu-btn{box-shadow:none!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:50%!important;width:44px;height:44px;min-width:44px;min-height:44px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 /* Kit editions (Vantage and others): header as the night sky with a gold crest, gold primary, midnight nav with a gold active key. */
