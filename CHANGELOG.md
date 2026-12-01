@@ -8,7 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
-- Life OS security fix: the monthly "save an encrypted backup now?" prompt (days 1 to 7) wrote an unencrypted copy of every key; it now makes the encrypted backup, like Save a copy. test199 holds it, and test44 no longer depends on the date.
+- Life OS security fix: the monthly "save an encrypted backup now?" prompt (days 1 to 7) was a blocking pop-up whose yes wrote an unencrypted copy of every key; it is now a quiet one-line reminder (Menu → Save a copy makes the encrypted backup), with no pop-up and no file without a tap. test199 holds it, and test44 no longer depends on the date.
 - Life OS: a decision journal against outcome and hindsight bias. Parking goals or finishing a savings lever asks once for one optional line of why (a Skip stays), and 90 days on Coming up asks "Did it work?" with Yes, Not really or Too early; at most 200 dated decisions are kept, and a damaged store reads as empty (queue decision-journal, slice 1).
 - Life OS: the decision journal now reaches the calendar and every source. A decision made from Something changed or from a Money health fix asks the same one optional line of why, and each decision's 90-day "Did it work?" joins the same calendar file with its own permanent UID, so an answered decision is sent once as cancelled (queue decision-journal, slice 2).
 - Sandbox phone_device: each emulated phone now waits for the Life OS's active section (and the load state) before it measures anything, so a slow first paint is not read as a failure, and a page that never shows still fails the same check with its URL and first errors (queue phone-device-settle, slice 1).
