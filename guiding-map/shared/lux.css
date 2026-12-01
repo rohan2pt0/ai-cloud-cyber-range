@@ -82,8 +82,8 @@ html[data-theme=dark] .sx-state-good,html[data-theme=dark] .sx-state-watch,html[
 /* ── Type (owner 2026-11-14: "designers of Paris must approve"): one editorial serif for display, one geometric sans for
    everything else, both embedded so they work offline (guiding-map/fonts, SIL OFL). The sans is sized by its x-height, so a
    switch of face never changes how large text reads; scripts the faces lack (Gujarati, Devanagari) fall back per letter. */
-:root{--sx-serif:'Instrument Serif',Georgia,'Times New Roman',serif;--sx-sans:'Jost',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;--font-ui:var(--sx-sans)}
-html body{font-family:var(--sx-sans);font-size-adjust:.5;letter-spacing:.004em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:'kern' 1,'liga' 1}
+:root{--sx-serif:'Google Sans Flex',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;--sx-sans:'Google Sans Flex',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;--font-ui:var(--sx-sans)}
+html body{font-family:var(--sx-sans);font-size-adjust:none;letter-spacing:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:'kern' 1,'liga' 1}
 .sx-display{font-family:var(--sx-serif);font-weight:400;font-size-adjust:none;letter-spacing:-.005em;line-height:1.05}
 .sx-eyebrow{font-family:var(--sx-sans);font-size:11.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase}
 
@@ -190,6 +190,72 @@ nav#oskNav button{letter-spacing:.06em;text-transform:uppercase;font-size:11.5px
 .gm-term{position:relative}.gm-term::after{content:"";position:absolute;inset:-12px -3px}
 /* Every control speaks in the house type: a browser gives buttons and fields its own font unless told. */
 button,input,select,textarea{font-family:inherit}
+/* ── The bottom sheet (owner 2026-12-01, the pattern the best phone assistants use): it rises from the thumb's edge,
+   carries a handle you can pull down, three big tiles for the actions used most, then calm rows, each a title and one
+   line that says what it does, so nothing needs a manual. One sheet for every app (gmSheet in the Life OS). */
+:root{--sx-sheet-bg:#ffffff;--sx-tile-bg:#f0f2f6;--sx-tile-press:#e4e8ef;--sx-scrim:rgba(8,14,26,.42)}
+html[data-theme="dark"]{--sx-sheet-bg:#1b1e25;--sx-tile-bg:#262a33;--sx-tile-press:#30353f;--sx-scrim:rgba(0,0,0,.55)}
+.sx-scrim{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:var(--sx-scrim);-webkit-backdrop-filter:blur(8px) saturate(1.1);backdrop-filter:blur(8px) saturate(1.1);animation:sx-fade .24s ease-out}
+.sx-sheet{position:relative;width:100%;max-width:560px;max-height:88vh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:var(--sx-sheet-bg);color:var(--text);border-radius:28px 28px 0 0;padding:8px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.28);animation:sx-rise .36s cubic-bezier(.2,.9,.24,1.02);will-change:transform}
+.sx-sheet.sx-drag{transition:none;animation:none}
+.sx-sheet.sx-back{transition:transform .26s cubic-bezier(.2,.9,.24,1)}
+.sx-handle{display:block;width:100%;height:28px;border:0;background:none;margin:0;padding:0;cursor:grab;touch-action:none}
+.sx-handle::before{content:"";display:block;width:40px;height:5px;border-radius:3px;margin:8px auto 0;background:var(--muted);opacity:.5}
+.sx-sheet-t{font-family:var(--font-display,inherit);font-size:20px;font-weight:600;margin:2px 6px 14px;letter-spacing:-.01em}
+.sx-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 12px}
+.sx-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:100px;padding:14px 6px;border:0;border-radius:24px;background:var(--sx-tile-bg);color:var(--text);font:600 15px/1.2 var(--font-ui,inherit);text-align:center;cursor:pointer;transition:transform .14s cubic-bezier(.2,.8,.2,1.3),background .14s}
+.sx-tile:active{transform:scale(.95);background:var(--sx-tile-press)}
+.sx-tile:focus-visible,.sx-row:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sx-tile svg{width:28px;height:28px}
+.sx-tile small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:-4px}
+.sx-rows{display:grid;gap:2px}
+.sx-row{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:10px 10px;box-sizing:border-box;border:0;border-radius:18px;background:none;color:var(--text);font:inherit;text-align:start;cursor:pointer;transition:background .14s}
+.sx-row:hover{background:var(--sx-tile-bg)}
+.sx-row:active{background:var(--sx-tile-press)}
+.sx-row>svg{flex:0 0 24px;width:24px;height:24px}
+.sx-row b{display:block;font-weight:600;font-size:16px;line-height:1.3}
+.sx-row span{display:block;font-size:13.5px;line-height:1.35;color:var(--muted);margin-top:2px}
+.sx-row .sx-val{margin-inline-start:auto;font-size:13.5px;color:var(--muted);white-space:nowrap}
+details.sx-fold>summary{list-style:none}
+.sx-scrim details.sx-fold>summary.sx-row{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:16px!important;padding:10px!important;margin:0!important}
+.sx-row>div{flex:1 1 auto;min-width:0}
+.sx-row .sx-val{flex:0 0 auto}
+.sx-sheet:focus{outline:none}
+details.sx-fold>summary::-webkit-details-marker{display:none}
+.sx-sub{padding-inline-start:40px}
+.sx-pill{display:block;width:100%;min-height:56px;box-sizing:border-box;margin:0 0 12px;padding:0 22px;border:1px solid var(--border);border-radius:28px;background:var(--sx-tile-bg);color:var(--text);font:400 17px/1 var(--font-ui,inherit)}
+.sx-pill:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 28%,transparent)}
+.sx-scrim .sx-sheet .sx-handle,.sx-scrim .sx-sheet .sx-tile,.sx-scrim .sx-sheet .sx-row{box-shadow:none!important;border:0}
+.sx-sheet .sx-row:active{transform:none}
+details.sx-fold>summary::before,details.sx-fold>summary::after{content:none!important;display:none!important}
+details.sx-fold>summary .sx-val svg{width:18px;height:18px;transition:transform .2s}
+details.sx-fold[open]>summary .sx-val svg{transform:rotate(90deg)}
+:root{--sx-hair:rgba(16,24,40,.08)}html[data-theme="dark"]{--sx-hair:rgba(255,255,255,.07)}
+.sx-head{font-size:14px;font-weight:500;color:var(--muted);margin:18px 18px 8px;letter-spacing:.005em}
+.sx-group{background:var(--sx-tile-bg);border-radius:24px;overflow:hidden;margin:0 0 6px}
+.sx-group .sx-row,.sx-group details.sx-fold>summary.sx-row{border-radius:0}
+.sx-group>.sx-row+.sx-row,.sx-group>.sx-row+details,.sx-group>details+.sx-row,.sx-group .sx-sub>.sx-row+.sx-row{border-top:1px solid var(--sx-hair)!important}
+.sx-group .sx-row:hover{background:var(--sx-tile-press)}
+.sx-row .sx-go{margin-inline-start:auto;flex:0 0 18px;width:18px;height:18px;color:var(--muted)}
+.sx-group .sx-sub{padding-inline-start:0;border-top:1px solid var(--sx-hair)}
+.sx-group .sx-sub .sx-row{padding-inline-start:50px!important}
+.sx-foot{font-size:12px;color:var(--muted);text-align:center;margin:14px 0 2px}
+@keyframes sx-rise{from{transform:translateY(100%)}to{transform:none}}
+@keyframes sx-fade{from{opacity:0}}
+@media (min-width:720px){.sx-scrim{align-items:center}.sx-sheet{border-radius:28px;max-height:82vh;padding-bottom:18px}}
+@media (prefers-reduced-motion:reduce){.sx-scrim,.sx-sheet{animation:none}.sx-tile,.sx-row,.sx-sheet.sx-back{transition:none}}
+/* ── The aura (owner 2026-12-01): a soft light behind the top of the page that tells the state before a word is read.
+   Calm (blue into teal) when nothing needs the person, attention (blue into warm amber) when something does, working
+   (blue into green) while Ask answers. Light crossfades over two seconds; with reduced motion it simply holds still.
+   It sits behind everything (no text sits on it at less than 4.5:1) and never moves on its own. */
+.sx-aura{position:fixed;left:0;right:0;top:0;height:min(46vh,380px);pointer-events:none;z-index:-1;overflow:hidden}
+.sx-aura i{position:absolute;inset:0;opacity:0;transition:opacity 2s ease}
+.sx-aura .a-calm{background:radial-gradient(120% 95% at 10% 0%,rgba(37,99,235,.34),transparent 62%),radial-gradient(95% 85% at 95% 8%,rgba(13,148,136,.30),transparent 64%)}
+.sx-aura .a-attention{background:radial-gradient(120% 95% at 10% 0%,rgba(37,99,235,.26),transparent 60%),radial-gradient(100% 90% at 92% 6%,rgba(217,119,6,.32),transparent 64%)}
+.sx-aura .a-working{background:radial-gradient(120% 95% at 12% 0%,rgba(37,99,235,.28),transparent 60%),radial-gradient(100% 90% at 88% 10%,rgba(22,163,74,.34),transparent 64%)}
+html[data-aura="calm"] .sx-aura .a-calm,html[data-aura="attention"] .sx-aura .a-attention,html[data-aura="working"] .sx-aura .a-working{opacity:1}
+html:not([data-theme="dark"])[data-aura] .sx-aura{opacity:.6}
+@media (prefers-reduced-motion:reduce){.sx-aura i{transition:none}}
 /* ── Adapters: map each app's own class names onto the shared look (no private copies of the rules above) ── */
 /* Kit editions (Vantage and others): header as the night sky with a gold crest, gold primary, midnight nav with a gold active key. */
 body > header.sx-sky h1, body > header.sx-sky h1 small{color:#eef3f8}
