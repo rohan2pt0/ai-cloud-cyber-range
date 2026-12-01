@@ -7241,7 +7241,7 @@
   function calmTodayHTML() {
     var more = dueNowHTML() + (inRecovery() ? "" : driftHTML() + resHTML()) + msTodayHTML() + insightHTML() + estateHTML();
     var open = G("gm_more_today", false) === true;
-    return '<div class="section active">' + greetHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + stillWorthLine() + stillDroppedHTML() + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
+    return '<div class="section active">' + greetHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + (window.gmStillWorthLine ? gmStillWorthLine() : "") + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
       + (more.replace(/<[^>]*>/g, "").trim() ? '<details class="road-col gm-more-today"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)">'
         + '<summary style="cursor:pointer;font-weight:800;font-size:13px">More today <span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 what is due, your week, calendar, estate</span></summary>'
         + '<div style="margin-top:10px">' + more + '</div></details>' : "")
@@ -9820,7 +9820,7 @@
     var actions = a.filter(function (x) { return !x.done && x.due; }).sort(function (p, q) { return p.due < q.due ? -1 : 1; });
     var notes = a.filter(function (x) { return x.kind === "note" && !x.done; });
     var ropen = G("gm_review_open", "");
-    var h = '<div class="section active"><h2>Inbox</h2>'
+    var h = '<div class="section active"><h2>Inbox</h2>' + (window.gmStillWorthDroppedHTML ? gmStillWorthDroppedHTML() : "")
       + '<div class="ibcap"><input id="ibText" placeholder="What\u2019s on your mind? One line is enough." onkeydown="if(event.key===\'Enter\')gmInboxCapture()" aria-label="Capture">'
       + '<select id="ibKind" aria-label="Kind">' + Object.keys(IB_KINDS).map(function (k) { return '<option value="' + k + '">' + IB_KINDS[k] + '</option>'; }).join("") + '</select>'
       + '<button class="btn' + (decide.length ? "" : " primary") + '" onclick="gmInboxCapture()">Add</button>'
@@ -9920,10 +9920,12 @@
   window.gmStillWorthKeep = function (id) {
     var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) x.kept = Date.now(); });
     ibSave(a); if (typeof gmClose === "function") gmClose(); renderAll();
+    if (stillWaiting().length) window.gmStillWorthOpen();   // stay on the list until the last one is decided
   };
   window.gmStillWorthDrop = function (id) {
     var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) { x.done = "dropped"; x.dropped = ymd(); } });
     ibSave(a); if (typeof gmClose === "function") gmClose(); renderAll();
+    if (stillWaiting().length) window.gmStillWorthOpen();   // stay on the list until the last one is decided
   };
   window.gmStillWorthRestore = function (id) {
     var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) { x.done = ""; x.dropped = ""; } });
@@ -10640,7 +10642,7 @@
     }
     else if (curTab === "today") {
       box.insertAdjacentHTML("afterbegin", greetHTML() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
-        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine() + stillDroppedHTML());
+        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine());
     }
     if (curTab === "today") { var unsaved = gmUnsavedLine(); if (unsaved) box.insertAdjacentHTML("afterbegin", tdNote(4, unsaved)); }
     if (curTab === "today" && G("gm_ms_needs_signin", false) === true && G("gm_ms_cfg", null)) {

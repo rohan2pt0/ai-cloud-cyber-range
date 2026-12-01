@@ -1,6 +1,6 @@
 // test210: "Is this still worth doing?" so Notes never becomes a graveyard (queue still-worth-it, owner 2026-12-01).
 // An open Inbox item older than three weeks, not kept since, asks one quiet line on Today: keep it or let it go. Keep
-// resets the clock (asks again in three weeks); Let go drops it, restorable under "Let go (n)" for 30 days. No line when
+// resets the clock (asks again in three weeks); Let go drops it, restorable under "Let go (n)" on Notes for 30 days. No line when
 // none wait. jsdom; fake data only.
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
@@ -36,14 +36,17 @@ setTimeout(() => {
     ok("the buttons are at least 44 px tall", /min-height:\s*44px/.test(overlayBtn("gmStillWorthKeep", "fakeOldA").getAttribute("style") || ""));
     overlayBtn("gmStillWorthKeep", "fakeOldA").click();
     ok("Keep hides one; the line now says one note waiting", /1 note waiting over 3 weeks/.test(text()) && !/2 notes waiting/.test(text()), text().slice(0, 220));
-    lineBtn().click();
+    ok("the sheet stays open while one still waits", !!overlayBtn("gmStillWorthDrop", "fakeOldB"));
     overlayBtn("gmStillWorthDrop", "fakeOldB").click();
     ok("Let go hides the line when none wait", !/waiting over 3 weeks/.test(text()), text().slice(0, 220));
+    ok("Today has no Let go fold (it lives under Notes)", ![...sec().querySelectorAll("details summary")].some(x => /^Let go \(/.test(x.textContent || "")));
+    w.goTab("inbox");
     const fold = [...sec().querySelectorAll("details")].find(x => /^Let go \(\d+\)/.test((x.querySelector("summary") || {}).textContent || ""));
     ok("the let-go item is listed under Let go", !!fold && /Let go \(1\)/.test(fold.querySelector("summary").textContent) && /Fake old note B/.test(fold.textContent), fold && fold.textContent);
     const back = fold && [...fold.querySelectorAll("button")].find(b => /gmStillWorthRestore/.test(b.getAttribute("onclick") || ""));
     ok("it can be brought back", !!back);
     if (back) back.click();
+    w.goTab("today");
     ok("bringing it back makes it wait again", /1 note waiting over 3 weeks/.test(text()), text().slice(0, 220));
     console.log("test210 still worth it: " + P + " passed, " + F + " failed"); if (F) e.forEach(x => console.log("  " + x)); process.exit(F ? 1 : 0);
   } catch (err) { console.log("test210 threw " + err.message); e.forEach(x => console.log("  " + x)); process.exit(1); }
