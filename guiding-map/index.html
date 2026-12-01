@@ -2758,7 +2758,7 @@ function gmConfirm(msg,cb){
 function gmToast(msg){
   var t=document.getElementById('gmToast'); if(t)t.remove();
   t=document.createElement('div'); t.id='gmToast';
-  t.style.cssText='position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#2f3136;color:#e8eaed;border:0;padding:12px 18px;border-radius:14px;font-weight:500;font-size:12.5px;z-index:9999;max-width:88%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);';
+  t.style.cssText='position:fixed;pointer-events:none;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#2f3136;color:#e8eaed;border:0;padding:12px 18px;border-radius:14px;font-weight:500;font-size:12.5px;z-index:9999;max-width:88%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);';
   t.textContent=msg;
   document.body.appendChild(t);
   setTimeout(function(){ var x=document.getElementById('gmToast'); if(x)x.remove(); },3000);
@@ -14127,7 +14127,20 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + "}"
       + "#gmNoteFab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:52px;height:52px;min-width:52px;min-height:52px;border-radius:50%;border:0;background:var(--gold);color:#0d1f35;font-size:26px;line-height:1;font-weight:800;z-index:460;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}"
       + "#gmNoteFab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
-      + "html.gm-locked #gmNoteFab,body:has(#gmOverlay) #gmNoteFab,body:has(#gmMoreSheet.on) #gmNoteFab{display:none!important}";
+      + "html.gm-locked #gmNoteFab,body:has(#gmOverlay) #gmNoteFab,body:has(#gmMoreSheet.on) #gmNoteFab,body:has(#gmNoteEditor) #gmNoteFab{display:none!important}"
+      + "#gmNoteEditor{position:fixed;inset:0;z-index:470;display:flex;flex-direction:column;background:var(--bg);color:var(--text);overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 10px)}"
+      + ".gm-ne-bar{display:flex;align-items:center;flex:0 0 auto;min-height:44px}"
+      + ".gm-ne-back{display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:4px 12px 4px 0;border:0;background:none;color:var(--gold);font:inherit;font-weight:700;font-size:15px;cursor:pointer}"
+      + ".gm-ne-back svg{width:22px;height:22px}"
+      + ".gm-ne-back:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}"
+      + ".gm-ne-title{flex:0 0 auto;width:100%;border:0;background:none;color:var(--text);font:inherit;font-size:22px;font-weight:800;padding:8px 2px;outline:none}"
+      + ".gm-ne-body{flex:1 1 auto;width:100%;min-height:180px;border:0;background:none;color:var(--text);font:inherit;font-size:16px;line-height:1.6;padding:2px;resize:none;outline:none;overflow:hidden}"
+      + ".gm-ne-title::placeholder,.gm-ne-body::placeholder{color:var(--muted)}"
+      + ".gm-ne-tools{flex:0 0 auto;display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border)}"
+      + ".gm-ne-tool{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--cardAlt);color:var(--text);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer}"
+      + ".gm-ne-tool svg{width:18px;height:18px}"
+      + ".gm-ne-tool:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
+      + "#gmNoteEditor.gm-ne-pinned #gmNotePin{background:var(--gold);color:#0d1f35;border-color:var(--gold)}";
     document.head.appendChild(st);
   }
   function navRender() {
@@ -16808,6 +16821,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       gear: ic('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'),
       install: ic('<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5"/>'),
       report: ic('<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.5v3.2M12 14h.01"/>'),
+      pin: ic('<path d="M9 4h6l-1 6 3 2.5H7L10 10z"/><path d="M12 12.5V20"/>'),
       chev: ic('<path d="M9 6l6 6-6 6"/>')
     };
   })();
@@ -17053,14 +17067,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return out;
   };
 
-  // A round + on every tab: one tap, one box, one Save. It keeps the line as a note, with no kind menu and no second
-  // step (queue notes-keep). It hides itself while the app is locked or a dialog is up, so it never covers one.
+  // A round + on every tab: one tap opens the full-screen notes editor (queue notes-keep, slice 2). It hides itself while
+  // the app is locked or a dialog is up, so it never covers one.
   function noteFabHTML() {
-    return '<button id="gmNoteFab" type="button" aria-label="New note" title="New note" onclick="gmNoteSheet()">+</button>';
+    return '<button id="gmNoteFab" type="button" aria-label="New note" title="New note" onclick="gmNoteEditor()">+</button>';
   }
-  // The + sheet (owner 2026-12-01, on the shared bottom sheet): the box is up with the keyboard at once, then three big tiles,
-  // Note, Spend and Checklist. Enter saves a note. Typing an amount ("250 swiggy") turns the Spend tile into "Log ₹250 ·
-  // Food delivery", so a spend is one tap and lands in Money's own store (gm_spend), the one the bank-SMS reader fills.
+  // One place names an amount in a line ("250 swiggy") and its category, from the person's own words. It feeds the
+  // editor's Spend button and Money's own store (gm_spend), the one the bank-SMS reader fills.
   function spendOf(t) {
     t = String(t || "");
     var m = t.replace(/,(?=\d{3}\b)/g, "").match(/(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d{1,2})?)\s*(k)?\b/i);
@@ -17073,45 +17086,98 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   }
   window.gmSpendOf = spendOf;
   function rupees(n) { try { return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 }); } catch (e) { return "₹" + n; } }
-  function noteTiles(t) {
-    var sp = spendOf(t);
-    return '<button type="button" class="sx-tile" id="gmNoteAsNote" onclick="gmNoteSave()">' + SXI.note + 'Note</button>'
-      + '<button type="button" class="sx-tile" id="gmNoteAsSpend" onclick="gmNoteSpend()"' + (sp ? "" : ' aria-disabled="true"') + '>' + SXI.spend
-      + (sp ? 'Log ' + esc(rupees(sp.a)) + '<small>' + esc(sp.cat) + '</small>' : 'Spend<small>type an amount</small>') + '</button>'
-      + '<button type="button" class="sx-tile" id="gmNoteAsList" onclick="gmNoteList()">' + SXI.list + 'Checklist<small>split by commas</small></button>';
+  /* The full-screen notes editor (owner 2026-12-01, queue notes-keep). One note, one screen: a top bar with a Back arrow
+     (save and close), a large Title and a Note body that grows, and a bottom toolbar of Checklist, Spend and Pin. It opens
+     with the cursor in the body. Empty, it saves nothing. Tapping a note in the Notes tab reopens it here; Escape and the
+     phone Back save and close. Nothing is sent anywhere: a note lives in gm_inbox on this device. */
+  var _neId = null, _nePin = false, _nePushed = false;
+  function neEl() { return document.getElementById("gmNoteEditor"); }
+  function neTitle() { var el = document.getElementById("gmNoteTitle"); return el ? String(el.value || "").trim() : ""; }
+  function neBody() { var el = document.getElementById("gmNoteBody"); return el ? String(el.value || "").replace(/\s+$/, "") : ""; }
+  function neGrow() { var el = document.getElementById("gmNoteBody"); if (el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight, 100000) + "px"; } }
+  function neFind() {
+    var a = ibAll();
+    for (var i = 0; i < a.length; i++) if (ibSafe(a[i].id) === ibSafe(_neId)) return i;
+    return -1;
   }
-  window.gmNoteSheet = function () {
-    gmSheet('<input type="text" class="sx-pill" id="gmNoteText" placeholder="Note, spend or a list" aria-label="New note" autocomplete="off" enterkeyhint="done">'
-      + '<div class="sx-tiles" id="gmNoteTiles">' + noteTiles("") + '</div>', { label: "New note" });
-    var inp = document.getElementById("gmNoteText");
-    if (!inp) return;
-    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); window.gmNoteSave(); } });
-    inp.addEventListener("input", function () { var tl = document.getElementById("gmNoteTiles"); if (tl) tl.innerHTML = noteTiles(inp.value); });
-    try { inp.focus(); } catch (e) {}   // the keyboard is up at once: one tap, then type
+  function neSave() {
+    var title = neTitle(), body = neBody();
+    if (!title && !body) return false;
+    var t = title ? (body ? title + "\n" + body : title) : body;
+    var a = ibAll(), i = neFind();
+    if (i >= 0) { a[i].t = t.slice(0, 1000); a[i].pin = !!_nePin; a[i].updated = Date.now(); }
+    else { var it = { id: ibId(), t: t.slice(0, 1000), kind: "note", area: "", due: "", next: "", done: "", from: "editor", created: Date.now(), pin: !!_nePin }; a.unshift(it); _neId = it.id; }
+    ibSave(a);
+    return true;
+  }
+  window.gmNoteEditSave = function () {
+    if (!neEl()) return;
+    var saved = neSave();
+    var el = neEl(); if (el) el.parentNode.removeChild(el);
+    if (_nePushed) { _nePushed = false; try { history.back(); } catch (e) {} }
+    _neId = null; _nePin = false;
+    if (saved && typeof gmToast === "function") gmToast("Saved to Notes");
+    if (typeof renderAll === "function") renderAll();
   };
-  function noteText() { var el = document.getElementById("gmNoteText"); return el ? String(el.value || "").trim() : ""; }
-  window.gmNoteSave = function () {
-    if (gmInboxAdd(noteText(), "note")) { gmClose(); if (typeof gmToast === "function") gmToast("Saved to Notes"); }
-    else { var el = document.getElementById("gmNoteText"); if (el) try { el.focus(); } catch (e) {} }
+  window.gmNoteEditor = function (id) {
+    var open = neEl(); if (open) open.parentNode.removeChild(open);
+    var it = null, a = ibAll();
+    if (id) for (var i = 0; i < a.length; i++) if (ibSafe(a[i].id) === ibSafe(id)) { it = a[i]; break; }
+    _neId = it ? it.id : null;
+    _nePin = !!(it && it.pin);
+    var title = "", body = "";
+    if (it) { var lines = String(it.t || "").split("\n"); title = lines.shift() || ""; body = lines.join("\n"); }
+    var el = document.createElement("div");
+    el.id = "gmNoteEditor"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Note");
+    el.innerHTML = '<div class="gm-ne-bar"><button type="button" id="gmNoteBack" class="gm-ne-back" aria-label="Back" onclick="gmNoteEditSave()">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></div>'
+      + '<input id="gmNoteTitle" class="gm-ne-title" type="text" placeholder="Title" aria-label="Title" autocomplete="off">'
+      + '<textarea id="gmNoteBody" class="gm-ne-body" placeholder="Note" aria-label="Note body"></textarea>'
+      + '<div class="gm-ne-tools">'
+      + '<button type="button" class="gm-ne-tool" onclick="gmNoteChecklist()" aria-label="Checklist">' + SXI.list + 'Checklist</button>'
+      + '<button type="button" class="gm-ne-tool" onclick="gmNoteSpend()" aria-label="Spend">' + SXI.spend + 'Spend</button>'
+      + '<button type="button" class="gm-ne-tool" id="gmNotePin" aria-pressed="' + (_nePin ? "true" : "false") + '" onclick="gmNotePin()" aria-label="Pin">' + SXI.pin + 'Pin</button>'
+      + '</div>';
+    document.body.appendChild(el);
+    if (_nePin) el.classList.add("gm-ne-pinned");
+    document.getElementById("gmNoteTitle").value = title;
+    var bd = document.getElementById("gmNoteBody");
+    bd.value = body;
+    bd.addEventListener("input", neGrow);
+    try { _nePushed = true; history.pushState({ gmNoteEditor: 1 }, "", location.pathname); } catch (e) { _nePushed = false; }
+    neGrow();
+    try { bd.focus(); } catch (e) {}
+  };
+  window.gmNoteChecklist = function () {
+    var el = document.getElementById("gmNoteBody"); if (!el) return;
+    var lines = String(el.value || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+    if (!lines.length) return;
+    el.value = lines.map(function (l) { return /^-\s/.test(l) ? l : "- " + l; }).join("\n");
+    neGrow();
+    try { el.focus(); } catch (e) {}
   };
   window.gmNoteSpend = function () {
-    var sp = spendOf(noteText());
-    if (!sp) { var el = document.getElementById("gmNoteText"); if (el) try { el.focus(); } catch (e) {} return; }
+    var sp = spendOf(neTitle() + " " + neBody());
+    if (!sp) { var b = document.getElementById("gmNoteBody"); if (b) try { b.focus(); } catch (e) {} return; }
     var a = G("gm_spend", []); if (!Array.isArray(a)) a = [];
-    a.unshift({ d: ymd(), a: sp.a, cat: sp.cat, m: sp.m, from: "tap" });
+    a.unshift({ d: ymd(), a: sp.a, cat: sp.cat, m: sp.m, from: "editor" });
     S_("gm_spend", a.slice(0, 400));
-    gmClose();
     if (typeof gmToast === "function") gmToast(rupees(sp.a) + " logged to Money · " + sp.cat);
   };
-  window.gmNoteList = function () {
-    var t = noteText(); if (!t) return;
-    var head = "", body = t, c = t.indexOf(":");
-    if (c > 0 && c < 40) { head = t.slice(0, c).trim(); body = t.slice(c + 1); }
-    var items = body.split(/[,\n;]/).map(function (x) { return x.trim(); }).filter(Boolean);
-    if (!items.length) return;
-    var text = (head || "Checklist") + "\n" + items.map(function (x) { return "- " + x; }).join("\n");
-    if (gmInboxAdd(text, "note")) { gmClose(); if (typeof gmToast === "function") gmToast(items.length + " item" + (items.length === 1 ? "" : "s") + " saved to Notes"); }
+  window.gmNotePin = function () {
+    _nePin = !_nePin;
+    var el = neEl(); if (el) el.classList.toggle("gm-ne-pinned", _nePin);
+    var btn = document.getElementById("gmNotePin"); if (btn) btn.setAttribute("aria-pressed", _nePin ? "true" : "false");
+    var i = neFind();
+    if (i >= 0) { var a = ibAll(); a[i].pin = _nePin; ibSave(a); }
+    if (typeof gmToast === "function") gmToast(_nePin ? "Pinned to the top" : "Unpinned");
   };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && neEl()) { e.preventDefault(); window.gmNoteEditSave(); }
+  });
+  window.addEventListener("popstate", function () {
+    if (neEl()) { _nePushed = false; window.gmNoteEditSave(); }
+  });
 
   /* ── 8b. The lens: understand what you captured, on THIS device ──────────────
      Point the phone at the world (doc 104 §7). The text — from a scan or typed — is read HERE, with no
@@ -17446,7 +17512,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var a = ibAll(), today = ymd();
     var decide = a.filter(function (x) { return !x.done && !x.due && x.kind !== "note"; });
     var actions = a.filter(function (x) { return !x.done && x.due; }).sort(function (p, q) { return p.due < q.due ? -1 : 1; });
-    var notes = a.filter(function (x) { return x.kind === "note" && !x.done; });
+    var notes = a.filter(function (x) { return x.kind === "note" && !x.done; }).sort(function (p, q) { return (q.pin ? 1 : 0) - (p.pin ? 1 : 0); });
     var ropen = G("gm_review_open", "");
     var h = '<div class="section active"><h2>Notes</h2>' + (window.gmStillWorthDroppedHTML ? gmStillWorthDroppedHTML() : "")
       + '<div class="ibcap"><input id="ibText" placeholder="What\u2019s on your mind? One line is enough." onkeydown="if(event.key===\'Enter\')gmInboxCapture()" aria-label="Capture">'
@@ -17490,7 +17556,11 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       }).join("") + '<button class="btn primary" onclick="gmReviewFindings(\'' + r.id + '\')">Turn my findings into actions</button> <button class="btn" onclick="gmReviewOpen(\'\')">Close</button></div>';
     }
     if (notes.length) h += '<details class="ibnotes"><summary>Notes kept (' + notes.length + ')</summary>' + notes.map(function (x) {
-      return '<div class="ibrow"><div class="ibt">' + esc(x.t) + (x.area ? '<div class="ibsub">' + esc(x.area) + '</div>' : "") + '</div><button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Make it an action</button></div>';
+      var nlines = String(x.t || "").split("\n"), ntitle = nlines.shift() || "", nmore = nlines.join("\n").replace(/\s+/g, " ").trim();
+      return '<div class="ibrow" data-note-id="' + ibSafe(x.id) + '" style="cursor:pointer" onclick="gmNoteEditor(\'' + ibSafe(x.id) + '\')">'
+        + '<div class="ibt">' + (x.pin ? '<span title="Pinned" aria-label="Pinned">📌 </span>' : '') + '<b>' + esc(ntitle || "Note") + '</b>'
+        + (nmore ? '<div class="ibsub">' + esc(nmore.slice(0, 70)) + '</div>' : "") + (x.area ? '<div class="ibsub">' + esc(x.area) + '</div>' : "") + '</div>'
+        + '<button class="btn" onclick="event.stopPropagation();gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Make it an action</button></div>';
     }).join("") + '</details>';
     return h + '</div>';
   }
