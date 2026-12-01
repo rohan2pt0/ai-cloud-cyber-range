@@ -13444,7 +13444,7 @@
   // newcomer with no data of their own still finds the way around: "budget" opens Money, "rent" opens Property, "protect"
   // opens the Shield, "backup" saves a copy, "lock" locks the app, "theme" switches the light or dark look.
   var SCREEN_WORDS = {
-    today: "habits tasks check-in daily", inbox: "actions messages decisions to do", deadlines: "due dates renewals coming up",
+    today: "habits tasks check-in daily", inbox: "notes note keep actions messages decisions to do todo list", deadlines: "due dates renewals coming up",
     ask: "question assistant help", guide: "guides how to help", stack: "stack layers priorities focus", systems: "systems routines loops",
     life: "life map profile purpose ikigai", breaks: "breaks rest travel holiday", career: "career work job business income",
     prop: "home house rent property real estate", ops: "settings export backup lock theme", map: "map overview dashboard",
@@ -13472,7 +13472,7 @@
     if (!rank.length || !rank[0].n) rank = [];   // nothing learned yet: use the sensible four
     var ids = rank.slice(0, 4).map(function (x) { return x.id; });
     FALLBACK_SCREENS.forEach(function (id) { if (ids.length < 4 && ids.indexOf(id) < 0) ids.push(id); });
-    return ids.slice(0, 4).map(function (id) { return { t: screenLabel(id), sub: SCREEN_WORDS[id] || "", go: id }; });
+    return ids.slice(0, 4).map(function (id) { return { t: screenLabel(id), sub: "Open the screen", go: id }; });
   }
   // The Find dialog shows this when a query matches nothing, so a blank box never appears (queue find-screens).
   window.gmFindFallback = function () { return { kind: "Nothing matched. Try:", items: topScreens() }; };
@@ -13481,8 +13481,8 @@
     if (nq.length < 2) return [];
     var kinds = [["Screens", []], ["Goals", []], ["Homes", []], ["People", []], ["Policies", []], ["Coming up", []]];
     var seen = {};
-    var add = function (gi, t, sub, go, run) {
-      var sc = Math.max(scoreField(norm(t), nq), scoreField(norm(sub), nq));
+    var add = function (gi, t, sub, go, run, also) {   // also: hidden words that match but are never shown
+      var sc = Math.max(scoreField(norm(t), nq), scoreField(norm(sub), nq), also ? scoreField(norm(also), nq) : 0);
       if (!sc) return;
       var key = gi + "|" + t + "|" + sub; if (seen[key]) return; seen[key] = 1;
       kinds[gi][1].push({ t: t, sub: sub, go: go, sc: sc, run: run });
@@ -13492,9 +13492,9 @@
       var haveTab = {};
       tabs.forEach(function (t) {
         if (!t || !t[0] || haveTab[t[0]]) return; haveTab[t[0]] = 1;
-        add(0, words(t[1]).replace(/^[^A-Za-z0-9]+/, ""), SCREEN_WORDS[t[0]] || "", t[0]);
+        add(0, words(t[1]).replace(/^[^A-Za-z0-9]+/, ""), "Open the screen", t[0], null, SCREEN_WORDS[t[0]] || "");
       });
-      if (!haveTab["prop"]) add(0, "Property", SCREEN_WORDS.prop, "prop");
+      if (!haveTab["prop"]) add(0, "Property", "Open the screen", "prop", null, SCREEN_WORDS.prop);
       add(0, "Save a copy (backup)", "Download an encrypted copy of everything", "ops", function () { if (typeof window.gmExportNow === "function") window.gmExportNow(); });
       add(0, "Lock the app", "Keep the Life OS behind your fingerprint or face", "ops", function () { if (typeof window.gmIsLocked === "function" && window.gmIsLocked() && typeof window.gmLockNow === "function") window.gmLockNow(); else if (typeof window.gmLockStart === "function") window.gmLockStart(); });
       add(0, "Theme dark or light", "Switch between the light and the dark look", "ops", function () { if (typeof window.toggleTheme === "function") window.toggleTheme(); });
