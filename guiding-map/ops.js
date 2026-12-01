@@ -9601,6 +9601,10 @@
     if (opts.label) sh.setAttribute("aria-label", opts.label);
     sh.innerHTML = '<button type="button" class="sx-handle" aria-label="Close" onclick="gmClose()"></button>' + inner;
     o.appendChild(sh);
+    // the rise plays once; after it the sheet holds still, so a touch can never replay it (owner 2026-12-01: Menu items did
+    // nothing, because each tap replayed the rise from the bottom and the click landed on the scrim)
+    sh.addEventListener("animationend", function () { sh.style.animation = "none"; }, { once: true });
+    setTimeout(function () { sh.style.animation = "none"; }, 600);
     o.addEventListener("click", function (e) { if (e.target === o) gmClose(); });
     // Pull the sheet down to close it: it follows the finger, and past a quarter of its height (or a quick flick) it goes.
     var y0 = null, t0 = 0, dy = 0;
