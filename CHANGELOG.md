@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Life OS: the unused plain backup export is retired. `gmExportBackup` is deleted (nothing called it after the monthly reminder became encrypted-only); `gmImportBackup` stays, so an old plain backup file still restores (queue plain-backup-retire, slice 1 of 1).
 - Release readiness: a draft privacy notice, `PRIVACY.md`, for the owner and counsel to approve before it is published; it has the seven parts, names every declared data flow, says what is never collected and points to the contact on the site, and is held by `governance/tests/test_privacy_notice.py` (queue privacy-notice, slice 1 of 2).
 - Delegation: `./securax ai share` now shows which builder rung wrote each change (OpenCode Go, OpenRouter, Gemini, a Claude subagent, the laptop), not only Claude or open models. The hand-off writes the model that finished into the commit's `Built-by` trailer, a Claude subagent (path C) still counts as Claude, and an older open-model commit with no trailer reads rung unknown (queue builder-rung-share, slice 1).
 - Life OS Find anything: a typo or a word prefix still finds the thing ("insurnce" finds Insurance, "mumbia" finds Mumbai), an exact match ranks above a prefix and a prefix above a typo, a two-letter query still needs an exact match, at most eight per group, and three hundred items answer in well under a second - no new library (queue find-fuzzy, slice 1 of 1).

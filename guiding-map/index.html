@@ -2704,18 +2704,7 @@ function resetAll(){ gmEraseAsk(); }   // every erase path needs the typed word 
 </script>
 
 <script>
-/* ── Backup system: exports ALL app data (localStorage) as dated JSON; import restores it ── */
-function gmExportBackup(){
-  var data={};
-  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);data[k]=localStorage.getItem(k);}
-  var d=new Date();
-  var name='guiding-map-backup-'+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'.json';
-  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(blob); a.download=name;
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},500);
-}
+/* ── Backup restore: import a plain dated JSON snapshot back into localStorage (export retired: the encrypted backup is the only export) ── */
 function gmImportBackup(ev){
   var f=ev.target.files[0]; if(!f) return;
   var r=new FileReader();

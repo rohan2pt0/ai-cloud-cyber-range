@@ -285,7 +285,7 @@ def paid_terms(reg: dict) -> tuple[bool, str]:
 
 def export_and_erase(reg: dict) -> tuple[bool, str]:
     app, pkg = read("guiding-map/index.html"), read("guiding-map/package.json")
-    ok = "function gmExportBackup(" in app and "function resetAll(" in app and bool(re.search(r"\btest46\b", pkg))
+    ok = "window.gmExportNow" in app and "function resetAll(" in app and bool(re.search(r"\btest46\b", pkg))
     return ok, "export and a typed-confirmation erase, held by guiding-map/tests/test46.js" if ok else "export, erase or their test (test46) is missing"
 
 
