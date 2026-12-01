@@ -6817,7 +6817,7 @@
     return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   };
   var NAV_MAIN = [["today", navIco('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'), "Today"],
-    ["inbox", navIco('<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>'), "Inbox"],
+    ["inbox", navIco('<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>'), "Notes"],
     ["okr", navIco('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'), "Goals"],
     ["ask", navIco('<path d="M4 5h16v11H9l-5 4z"/>'), "Ask"]];
   var _navMore = false;
@@ -6872,13 +6872,17 @@
       + "body.gm-compact header .lt2,body.gm-compact .hero{display:none}"
       + "body.gm-compact header .logo-ring{width:26px;height:26px;font-size:12px}"
       + "body.gm-compact header .hdr-btn{padding:4px 8px;font-size:10.5px}"
-      + "}";
+      + "}"
+      + "#gmNoteFab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:52px;height:52px;min-width:52px;min-height:52px;border-radius:50%;border:0;background:var(--gold);color:#0d1f35;font-size:26px;line-height:1;font-weight:800;z-index:460;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}"
+      + "#gmNoteFab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
+      + "html.gm-locked #gmNoteFab,body:has(#gmOverlay) #gmNoteFab,body:has(#gmMoreSheet.on) #gmNoteFab{display:none!important}";
     document.head.appendChild(st);
   }
   function navRender() {
     navCSS();
     var old = document.getElementById("gmNav"); if (old) old.parentNode.removeChild(old);
     var oldS = document.getElementById("gmMoreSheet"); if (oldS) oldS.parentNode.removeChild(oldS);
+    var oldF = document.getElementById("gmNoteFab"); if (oldF) oldF.parentNode.removeChild(oldF);
     if (typeof TABS === "undefined") return;
     var main = NAV_MAIN.map(function (n) { return n[0]; }), inMore = main.indexOf(curTab) < 0;
     var h = '<nav id="gmNav" aria-label="Main">';
@@ -6986,6 +6990,7 @@
       }
       sh += '<button role="menuitem" onclick="location.href=\'hub.html\'">\u25C6 All apps</button><button role="menuitem" onclick="gmSimple(true)">Back to simple</button></div></details></div></div>';
     }
+    h += noteFabHTML();
     document.body.insertAdjacentHTML("beforeend", sh + h);
   }
   var _compactTick = false;
@@ -9484,6 +9489,29 @@
       renderAll();
     }
   };
+  // A round + on every tab: one tap, one box, one Save. It keeps the line as a note, with no kind menu and no second
+  // step (queue notes-keep). It hides itself while the app is locked or a dialog is up, so it never covers one.
+  function noteFabHTML() {
+    return '<button id="gmNoteFab" type="button" aria-label="New note" title="New note" onclick="gmNoteSheet()">+</button>';
+  }
+  window.gmNoteSheet = function () {
+    gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:10px">New note</div>'
+      + '<input type="text" id="gmNoteText" placeholder="One line is enough" aria-label="New note">'
+      + '<div style="display:flex;gap:8px"><button type="button" class="btn-sm" id="gmNoteSave" style="background:var(--gold);color:#0d1f35;font-weight:800;padding:9px 18px" onclick="gmNoteSave()">Save</button>'
+      + '<button type="button" class="btn-sm" onclick="gmClose()" style="background:var(--cardAlt);color:var(--muted);padding:9px 14px">Cancel</button></div>');
+    var inp = document.getElementById("gmNoteText");
+    if (inp) {
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") window.gmNoteSave(); });
+      try { inp.focus(); } catch (e) {}   // the keyboard is up at once: one tap, then type
+    }
+  };
+  window.gmNoteSave = function () {
+    var el = document.getElementById("gmNoteText");
+    if (gmInboxAdd(el ? el.value : "", "note")) {
+      gmClose();
+      if (typeof gmToast === "function") gmToast("Saved to Notes");
+    }
+  };
 
   /* ── 8b. The lens: understand what you captured, on THIS device ──────────────
      Point the phone at the world (doc 104 §7). The text — from a scan or typed — is read HERE, with no
@@ -9820,7 +9848,7 @@
     var actions = a.filter(function (x) { return !x.done && x.due; }).sort(function (p, q) { return p.due < q.due ? -1 : 1; });
     var notes = a.filter(function (x) { return x.kind === "note" && !x.done; });
     var ropen = G("gm_review_open", "");
-    var h = '<div class="section active"><h2>Inbox</h2>'
+    var h = '<div class="section active"><h2>Notes</h2>'
       + '<div class="ibcap"><input id="ibText" placeholder="What\u2019s on your mind? One line is enough." onkeydown="if(event.key===\'Enter\')gmInboxCapture()" aria-label="Capture">'
       + '<select id="ibKind" aria-label="Kind">' + Object.keys(IB_KINDS).map(function (k) { return '<option value="' + k + '">' + IB_KINDS[k] + '</option>'; }).join("") + '</select>'
       + '<button class="btn' + (decide.length ? "" : " primary") + '" onclick="gmInboxCapture()">Add</button>'
