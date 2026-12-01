@@ -1,0 +1,61 @@
+{
+  "about": "A thought for the day (queue daily-thought): one quiet line of old public-domain wisdom, chosen from the person's lowest-scored wheel area so it meets them where they are. Each thought is our own plain paraphrase (never a modern translation), under 140 characters, with a checkable source. Build.js inlines this as window.GM_THOUGHTS; gmThought(date) picks one by day of the year, so every device shows the same line on the same day.",
+  "version": 1,
+  "thoughts": [
+    {"id": "career-1", "area": "career", "who": "Krishna", "src": "Bhagavad Gita 2.47",
+     "text": "Do the work itself, not the reward. Act well, and let the result take care of itself."},
+    {"id": "career-2", "area": "career", "who": "Laozi", "src": "Tao Te Ching 64",
+     "text": "A long journey begins with one step, taken today."},
+    {"id": "career-3", "area": "career", "who": "Vivekananda", "src": "Vivekananda, Arise, awake",
+     "text": "Arise, awake, and keep going until the goal is reached."},
+
+    {"id": "money-1", "area": "money", "who": "Seneca", "src": "Seneca, Letter 1",
+     "text": "Guard the hours you cannot get back; they are worth more than money."},
+    {"id": "money-2", "area": "money", "who": "Epictetus", "src": "Enchiridion 1",
+     "text": "Some things are yours to choose; the rest is not. Spend your care on the first."},
+    {"id": "money-3", "area": "money", "who": "Marcus Aurelius", "src": "Meditations 4.3",
+     "text": "The one who needs little is rich; the one who always wants more is poor."},
+
+    {"id": "health-1", "area": "health", "who": "Buddha", "src": "Dhammapada 1",
+     "text": "The mind shapes everything. A calm mind brings health and ease with it."},
+    {"id": "health-2", "area": "health", "who": "Krishna", "src": "Bhagavad Gita 6.17",
+     "text": "Eat, rest and work in measure; the body treats you kindly when you do."},
+    {"id": "health-3", "area": "health", "who": "Marcus Aurelius", "src": "Meditations 4.3",
+     "text": "Look after your body; it is a good tool, and the work is yours to finish."},
+
+    {"id": "family-1", "area": "family", "who": "Kabir", "src": "Kabir, Where do you search",
+     "text": "Where do you search for me? I am here, with your own, in the breath you breathe."},
+    {"id": "family-2", "area": "family", "who": "Rabindranath Tagore", "src": "Tagore, I slept and dreamt",
+     "text": "Life is service; in serving the ones around you, joy is found."},
+    {"id": "family-3", "area": "family", "who": "Confucius", "src": "Analects 1.1",
+     "text": "To learn, and to have good friends near, is an old and lasting joy."},
+
+    {"id": "love-1", "area": "love", "who": "Kabir", "src": "Kabir, The river and the waves",
+     "text": "The river and the waves are one water; so are you and the one you love."},
+    {"id": "love-2", "area": "love", "who": "Rabindranath Tagore", "src": "Tagore, Gitanjali 69",
+     "text": "The same stream of life runs through you and through the world."},
+    {"id": "love-3", "area": "love", "who": "Krishna", "src": "Bhagavad Gita 12.13",
+     "text": "One who harms no one, who is friendly and kind, is the one most dear."},
+
+    {"id": "growth-1", "area": "growth", "who": "Tiruvalluvar", "src": "Tirukkural 391",
+     "text": "Learn and keep learning; clear knowledge is the one wealth that stays."},
+    {"id": "growth-2", "area": "growth", "who": "Laozi", "src": "Tao Te Ching 33",
+     "text": "Knowing others is wisdom; knowing yourself is clearer still."},
+    {"id": "growth-3", "area": "growth", "who": "Buddha", "src": "Dhammapada 1",
+     "text": "You are what you have often thought; build the mind and you build the life."},
+
+    {"id": "fun-1", "area": "fun", "who": "Laozi", "src": "Tao Te Ching 8",
+     "text": "The highest good is like water, gently flowing and never in a fight."},
+    {"id": "fun-2", "area": "fun", "who": "Laozi", "src": "Tao Te Ching 64",
+     "text": "A long road is a hundred thousand steps; take one and enjoy the way."},
+    {"id": "fun-3", "area": "fun", "who": "Buddha", "src": "Dhammapada 1",
+     "text": "What we are follows what we have thought; so choose light, cheerful thoughts."},
+
+    {"id": "env-1", "area": "env", "who": "Marcus Aurelius", "src": "Meditations 4.3",
+     "text": "The world is change, and life is what we make of it. Keep your house in peace."},
+    {"id": "env-2", "area": "env", "who": "Marcus Aurelius", "src": "Meditations 4.3",
+     "text": "You can always retreat into your own mind, a quiet room nothing can take."},
+    {"id": "env-3", "area": "env", "who": "Kabir", "src": "Kabir, Where do you search",
+     "text": "Wherever you are, look for the quiet within; the rest will settle."}
+  ]
+}

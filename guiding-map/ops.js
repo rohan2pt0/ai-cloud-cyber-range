@@ -7241,7 +7241,7 @@
   function calmTodayHTML() {
     var more = dueNowHTML() + (inRecovery() ? "" : driftHTML() + resHTML()) + msTodayHTML() + insightHTML() + estateHTML();
     var open = G("gm_more_today", false) === true;
-    return '<div class="section active">' + greetHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
+    return '<div class="section active">' + greetHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + gmThoughtHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
       + (more.replace(/<[^>]*>/g, "").trim() ? '<details class="road-col gm-more-today"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)">'
         + '<summary style="cursor:pointer;font-weight:800;font-size:13px">More today <span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 what is due, your week, calendar, estate</span></summary>'
         + '<div style="margin-top:10px">' + more + '</div></details>' : "")
@@ -9288,6 +9288,42 @@
     try { mineMaybe(); } catch (e) {}
     return out;
   };
+  /* ── A thought for the day (queue daily-thought): one quiet line of old, public-domain wisdom, chosen from the
+     person's lowest-scored wheel area so it meets them where they are. The seed lines live in
+     guiding-map/thoughts/thoughts.json (window.GM_THOUGHTS, inlined by build.js). The same day gives the same line
+     on every device, because it is indexed by the day of the year. The Menu switch (gm_thought_off) hides it. ── */
+  function thoughtOn() { return G("gm_thought_off", false) !== true; }
+  function gmThought(date) {
+    var all = (typeof window !== "undefined" && window.GM_THOUGHTS && Array.isArray(window.GM_THOUGHTS.thoughts)) ? window.GM_THOUGHTS.thoughts : [];
+    if (!all.length) return null;
+    var d = date ? new Date(date) : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    var start = new Date(d.getFullYear(), 0, 0);
+    var doy = Math.floor((d - start) / 864e5);                       // 1..365, so the same day keeps the same line
+    var pool = all;
+    var w = (typeof S !== "undefined" && S && S.wheel && typeof S.wheel === "object") ? S.wheel : null;
+    var dims = (typeof WHEEL_DIMS !== "undefined") ? WHEEL_DIMS : [];
+    if (w && dims.length) {
+      var low = null, lowV = null;
+      dims.forEach(function (dim) {
+        var v = w[dim[0]];
+        if (v === undefined || v === null || v === "") return;
+        v = +v; if (!isFinite(v)) return;
+        if (lowV === null || v < lowV) { lowV = v; low = dim[0]; }
+      });
+      if (low) { var sub = all.filter(function (t) { return t.area === low; }); if (sub.length) pool = sub; }
+    }
+    return pool[((doy - 1) % pool.length + pool.length) % pool.length];
+  }
+  window.gmThought = gmThought;
+  function gmThoughtHTML() {
+    if (!thoughtOn()) return "";
+    var t = gmThought(); if (!t) return "";
+    return '<div class="gm-thought" style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:-4px 0 14px">'
+      + esc(t.text) + '<div style="font-size:10.5px;margin-top:3px;opacity:.85">' + esc(t.who) + ' \u00b7 ' + esc(t.src) + '</div></div>';
+  }
+  window.gmThoughtHTML = gmThoughtHTML;
+  window.gmToggleThought = function () { S_("gm_thought_off", thoughtOn()); try { renderAll(); } catch (e) {} try { gmMenu(); } catch (e) {} };
   window.gmMenu = function () {
     var ver = (document.getElementById("app_ver") || {}).textContent || "";
     gmDlg('<div style="font-weight:800;font-size:16px;margin-bottom:12px">Menu</div>'
@@ -9296,12 +9332,13 @@
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();editProfile()">Edit profile</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();toggleTheme()">Switch to ' + (curTheme() === "dark" ? "light" : "dark") + ' theme</button>'
       + ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) ? "" : '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();gmInstall()">Install as an app (phone or computer)</button>')
-      + '<details class="gm-menu-more"><summary>Settings (5)</summary><div style="display:grid;gap:8px;margin-top:8px">'
+      + '<details class="gm-menu-more"><summary>Settings (6)</summary><div style="display:grid;gap:8px;margin-top:8px">'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();gmMineSheet()">Your life: what applies to you</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (!G("gm_still", false)) + '" onclick="gmToggleStill()">Motion and haptics: ' + (G("gm_still", false) ? "off" : "on") + '</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (!G("gm_smart_off", false)) + '" onclick="gmToggleSmart()">Smart suggestions: ' + (G("gm_smart_off", false) ? "off" : "on") + '</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + focusShow() + '" onclick="gmToggleFocusShow()">Show the focus timer: ' + (focusShow() ? "on" : "off") + '</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (G("gm_ambient", true) !== false) + '" onclick="gmToggleAmbient()">Ambient light in dark: ' + (G("gm_ambient", true) === false ? "off" : "on") + '</button></div></details>'
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (G("gm_ambient", true) !== false) + '" onclick="gmToggleAmbient()">Ambient light in dark: ' + (G("gm_ambient", true) === false ? "off" : "on") + '</button>'
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + thoughtOn() + '" onclick="gmToggleThought()">Daily thought: ' + (thoughtOn() ? "on" : "off") + '</button></div></details>'
       + '<details class="gm-menu-more"><summary>Our promise to you (5)</summary><div style="display:grid;gap:8px;margin-top:8px">'
       + '<div class="gm-promise"><b>Works with no internet.</b> <span style="color:var(--muted)">Check: once it has opened on this device, turn off Wi-Fi and mobile data and open it again — it still works.</span></div>'
       + '<div class="gm-promise"><b>Your data stays on this device.</b> <span style="color:var(--muted)">It leaves only when you choose: a copy you save, sync you turn on, a question you send to Ask (to your own SecuRAX gateway), or live weather (only your area, rounded to about 11 km, to Open-Meteo). Check: with all four off, nothing is sent.</span></div>'
@@ -10569,7 +10606,7 @@
     }
     else if (curTab === "today") {
       box.insertAdjacentHTML("afterbegin", greetHTML() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
-        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()));
+        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + gmThoughtHTML() + (inRecovery() ? "" : pinnedHTML()));
     }
     if (curTab === "today") { var unsaved = gmUnsavedLine(); if (unsaved) box.insertAdjacentHTML("afterbegin", tdNote(4, unsaved)); }
     if (curTab === "today" && G("gm_ms_needs_signin", false) === true && G("gm_ms_cfg", null)) {
@@ -12345,7 +12382,7 @@
     var d3 = s.querySelector(".gm-d3"); if (!d3) return;
     var anchor = d3; while (anchor.parentNode && anchor.parentNode !== s) anchor = anchor.parentNode;
     // A visible reward stays in view (test36: "your estate had your back" is never folded); everything else folds.
-    var rest = []; for (var n = anchor.nextElementSibling; n; n = n.nextElementSibling) { if (!/had your back/i.test(n.textContent || "") && !(n.matches(".gm-one") || n.querySelector(".gm-one"))) rest.push(n); }   // the one next step stays too
+    var rest = []; for (var n = anchor.nextElementSibling; n; n = n.nextElementSibling) { if (!/had your back/i.test(n.textContent || "") && !(n.matches(".gm-one") || n.querySelector(".gm-one")) && !n.classList.contains("gm-thought")) rest.push(n); }   // the one next step stays too
     // The numbers that need attention stay in view (owner 2026-11-26): red and amber first, worst first (low before watch);
     // every number that is fine waits in More for today. With none at risk, one calm line says so and no number shows.
     var vit = document.getElementById("gmVitals");
