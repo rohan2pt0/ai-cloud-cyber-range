@@ -9601,6 +9601,116 @@
     } catch (e) {}
   }
   window.gmCalmEmoji = calmEmoji;
+  /* ── Tap to complete (owner 2026-12-01): in every text field, what you have typed so far is completed in one tap, so
+     one-finger typing becomes a tap. Up to three chips sit just above the field. They come from what you typed in that
+     same field before, then from words already in your own data (goals, notes, people, shops), all on this device:
+     nothing is sent, and nothing is learned or offered in a secret field (a password, a PIN, an OTP, a card, an account,
+     Aadhaar, PAN, a CVV, or a long run of digits). gm_complete keeps at most 30 values for each of 60 fields. */
+  var AC_KEY = "gm_complete", AC_PER = 30, AC_FIELDS = 60;
+  var AC_SECRET = /pin|pass|otp|card|account|acct|aadhaar|\bpan\b|cvv|ifsc|secret|token|api.?key/i;
+  function acSecret(el) {
+    if (!el || el.type === "password") return true;
+    var hint = [el.id, el.name, el.getAttribute("autocomplete"), el.getAttribute("aria-label"), el.placeholder].join(" ");
+    return AC_SECRET.test(hint) || /\d{9,}/.test(String(el.value || "").replace(/[\s-]/g, ""));
+  }
+  function acField(el) {
+    if (!el || el.disabled || el.readOnly) return false;
+    if (el.tagName === "TEXTAREA") return !acSecret(el);
+    if (el.tagName !== "INPUT") return false;
+    var t = (el.type || "text").toLowerCase();
+    if (["text", ""].indexOf(t) < 0 && t !== "email") return false;          // dates, numbers, search and the like keep their own help
+    if (el.id === "gmFindIn") return false;                                   // Find answers with its own results
+    return !acSecret(el);
+  }
+  function acName(el) {
+    var sec = el.closest && el.closest(".section[id], [id]");
+    return String(el.id || el.name || ((sec && sec.id ? sec.id + ":" : "") + (el.placeholder || el.getAttribute("aria-label") || "field"))).slice(0, 80);
+  }
+  function acStore() {
+    var v = G(AC_KEY, {}); if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+    return v;
+  }
+  function acLearn(el) {
+    if (!acField(el)) return;
+    var val = String(el.value || "").trim();
+    if (val.length < 2 || val.length > 120 || /^[\d\s.,₹-]+$/.test(val)) return;
+    var all = acStore(), k = acName(el), list = Array.isArray(all[k]) ? all[k].filter(function (x) { return Array.isArray(x) && typeof x[0] === "string"; }) : [];
+    var hit = list.filter(function (x) { return x[0].toLowerCase() === val.toLowerCase(); })[0];
+    if (hit) { hit[0] = val; hit[1] = (+hit[1] || 0) + 1; hit[2] = Date.now(); } else list.push([val, 1, Date.now()]);
+    list.sort(function (a, b) { return (b[1] - a[1]) || (b[2] - a[2]); });
+    all[k] = list.slice(0, AC_PER);
+    var keys = Object.keys(all);
+    if (keys.length > AC_FIELDS) {
+      keys.sort(function (a, b) { return Math.max.apply(null, all[a].map(function (x) { return x[2] || 0; })) - Math.max.apply(null, all[b].map(function (x) { return x[2] || 0; })); });
+      keys.slice(0, keys.length - AC_FIELDS).forEach(function (x) { delete all[x]; });
+    }
+    S_(AC_KEY, all);
+  }
+  function acDataPhrases() {
+    var out = [];
+    function add(t) { t = String(t || "").split("\n")[0].trim(); if (t.length >= 2 && t.length <= 80) out.push(t); }
+    try { (G("sovS", {}).okrs || []).forEach(function (o) { if (o) { add(o.o); (o.krs || []).forEach(function (k) { if (k) add(k.t); }); } }); } catch (e) {}
+    try { (G("gm_inbox", []) || []).slice(0, 200).forEach(function (x) { if (x && !x.done) add(x.t); }); } catch (e) {}
+    try { (G("gm_people", []) || []).forEach(function (x) { if (x) add(x.n); }); } catch (e) {}
+    try { (G("gm_spend", []) || []).slice(0, 200).forEach(function (x) { if (x) add(x.m); }); } catch (e) {}
+    return out;
+  }
+  window.gmCompleteFor = function (el, typed) {
+    if (!acField(el)) return [];
+    typed = String(typed == null ? el.value : typed);
+    var low = typed.toLowerCase().replace(/^\s+/, "");
+    if (low.length < 2) return [];
+    var seen = {}, out = [];
+    function offer(full) {
+      var f = String(full || ""); if (!f) return;
+      var key = f.toLowerCase(); if (seen[key] || key === typed.toLowerCase()) return;
+      seen[key] = 1; out.push(f);
+    }
+    var mine = acStore()[acName(el)];
+    (Array.isArray(mine) ? mine : []).forEach(function (x) { if (Array.isArray(x) && typeof x[0] === "string" && x[0].toLowerCase().indexOf(low) === 0) offer(x[0]); });
+    var phrases = acDataPhrases();
+    phrases.forEach(function (t) { if (t.toLowerCase().indexOf(low) === 0) offer(t); });
+    // the last word alone: "pay the ele" completes to "pay the electricity" from a word already in the person's data
+    var m = typed.match(/(^|\s)(\S{2,})$/);
+    if (m && out.length < 3) {
+      var head = typed.slice(0, typed.length - m[2].length), part = m[2].toLowerCase(), words = {};
+      phrases.forEach(function (t) { t.split(/[\s,.;:()]+/).forEach(function (w) { if (w.length > part.length && w.toLowerCase().indexOf(part) === 0) words[w] = (words[w] || 0) + 1; }); });
+      Object.keys(words).sort(function (a, b) { return words[b] - words[a]; }).slice(0, 3).forEach(function (w) { offer(head + w); });
+    }
+    return out.slice(0, 3);
+  };
+  var _acEl = null, _acBar = null;
+  function acHide() { if (_acBar) { _acBar.remove(); _acBar = null; } }
+  function acShow(el) {
+    var list = window.gmCompleteFor(el);
+    if (!list.length) { acHide(); return; }
+    if (!_acBar) { _acBar = document.createElement("div"); _acBar.id = "gmComplete"; _acBar.className = "sx-ac"; _acBar.setAttribute("role", "listbox"); _acBar.setAttribute("aria-label", "Complete with one tap"); document.body.appendChild(_acBar); }
+    _acBar.innerHTML = list.map(function (t, i) { return '<button type="button" role="option" class="sx-ac-chip" data-i="' + i + '">' + esc(t) + '</button>'; }).join("");
+    _acBar._list = list;
+    var r = el.getBoundingClientRect(), h = 52, top = r.top - h - 6;
+    if (top < 8) top = r.bottom + 6;                                        // no room above: just below the field
+    _acBar.style.top = Math.round(top + (window.scrollY || 0)) + "px";
+    _acBar.style.left = "8px"; _acBar.style.maxWidth = (window.innerWidth - 16) + "px";   // the full width: two or three chips fit, more scroll sideways
+  }
+  function acPut(i) {
+    var el = _acEl; if (!el || !_acBar || !_acBar._list) return;
+    var v = _acBar._list[i]; if (v == null) return;
+    el.value = v;
+    try { el.setSelectionRange(v.length, v.length); } catch (e) {}
+    try { el.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {}
+    acLearn(el); acHide();
+    try { el.focus(); } catch (e) {}
+  }
+  document.addEventListener("focusin", function (e) { var el = e.target; if (acField(el)) { _acEl = el; acShow(el); } else { _acEl = null; acHide(); } });
+  document.addEventListener("input", function (e) { if (e.target === _acEl) acShow(_acEl); });
+  document.addEventListener("change", function (e) { acLearn(e.target); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target && e.target.tagName === "INPUT") acLearn(e.target); if (e.key === "Escape") acHide(); });
+  document.addEventListener("focusout", function (e) { if (e.target === _acEl) setTimeout(function () { if (document.activeElement !== _acEl) acHide(); }, 180); });
+  // a chip never takes the focus from the field (the keyboard stays up), and a tap completes it
+  document.addEventListener("pointerdown", function (e) { if (e.target && e.target.closest && e.target.closest("#gmComplete")) e.preventDefault(); }, true);
+  document.addEventListener("click", function (e) { var c = e.target && e.target.closest && e.target.closest(".sx-ac-chip"); if (c) acPut(+c.getAttribute("data-i")); });
+  window.gmCompleteLearn = acLearn;
+
   var _auraRender = window.renderAll;
   if (typeof _auraRender === "function") window.renderAll = function () {
     var out = _auraRender.apply(this, arguments);

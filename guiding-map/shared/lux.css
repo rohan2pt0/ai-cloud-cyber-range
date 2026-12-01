@@ -268,6 +268,12 @@ details[open]:not(.sx-fold)>summary::after{transform:rotate(180deg)}
 .ns-card{border:1px solid var(--sx-hair)!important}
 [class="info"]{border:1px solid var(--sx-hair)!important;border-radius:20px!important}
 #gmToast{background:#2f3136!important;color:#e8eaed!important;border:0!important;border-radius:14px!important;box-shadow:0 6px 20px rgba(0,0,0,.32)!important;font-weight:500}
+.sx-ac{position:absolute;z-index:10000;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px;border-radius:24px;background:var(--sx-sheet-bg);box-shadow:0 6px 22px rgba(0,0,0,.28);animation:sx-fade .14s ease-out}
+.sx-ac::-webkit-scrollbar{display:none}
+.sx-ac-chip{flex:0 0 auto;max-width:72vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:44px;padding:0 16px;border:0;border-radius:20px;background:var(--sx-tile-bg);color:var(--text);font:500 15px/44px var(--font-ui,inherit);cursor:pointer;box-shadow:none!important}
+.sx-ac-chip:active{background:var(--sx-tile-press)}
+.sx-ac-chip:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){.sx-ac{animation:none}}
 /* ── Adapters: map each app's own class names onto the shared look (no private copies of the rules above) ── */
 /* Kit editions (Vantage and others): header as the night sky with a gold crest, gold primary, midnight nav with a gold active key. */
 body > header.sx-sky h1, body > header.sx-sky h1 small{color:#eef3f8}
