@@ -259,6 +259,7 @@ local/compose/.models-checked
 evidence/
 autobuild-failed-*.md
 escalation-brief.md
+.autobuild-rung
 watch.log
 backups/
 
