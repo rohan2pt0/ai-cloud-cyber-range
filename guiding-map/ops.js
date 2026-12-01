@@ -1178,7 +1178,7 @@
   function oneActionHTML() {
     var a = theOneAction();
     if (!a) return '<div class="info">Every layer of the stack is complete. Maintenance mode: run the cadence, hold the line.</div>';
-    return '<div style="background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:15px;margin-bottom:14px">'
+    return '<div style="background:var(--card);border:1px solid rgba(138,180,248,.42);border-radius:14px;padding:15px;margin-bottom:14px">'
       + '<div style="font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step' + (a.vital ? ' \u00b7 \u2605 most important' : '') + '</div>'
       + '<div style="font-size:15px;font-weight:700;line-height:1.5;margin:8px 0 4px;color:var(--text)">' + esc(a.text) + '</div>'
       + '<div style="font-size:11.5px;color:var(--muted);line-height:1.6">One thing at a time: this matters most for you right now. The rest waits below until this is done.</div>'
@@ -1364,7 +1364,7 @@
   window.gmMixHTML = function () {
     var M = profOK() ? gmMoney() : null; if (!M || !M.mix.length) return "";
     var tot = M.mix.reduce(function (a, x) { return a + x[1]; }, 0); if (!(tot > 0)) return "";
-    var C = ["#8a6d1f", "#1f6f5c", "#2e5c8a", "#6b7280", "#c9a84c"], pct = function (v) { return Math.round(v / tot * 100); };
+    var C = ["#8a6d1f", "#1f6f5c", "#2e5c8a", "#6b7280", "#8ab4f8"], pct = function (v) { return Math.round(v / tot * 100); };
     var top = M.mix.slice().sort(function (a, b) { return b[1] - a[1]; })[0], tp = pct(top[1]);
     var gp = M.gold ? pct(M.gold) : 0, say = tp > 60 ? "<b>" + tp + "% sits in " + top[0].toLowerCase() + ".</b> " + (top[0] === "Homes you own" ? "A flat cannot be sold in a hurry, so let new money go to funds until no one kind is over 60%." : "Spread new money to the others until no one kind is over 60%.")
       : gp > 15 ? "Gold is " + gp + "%: planners keep it to 5 to 10%. Let new money go elsewhere." : "No one kind is over 60%. Keep new money flowing to funds.";
@@ -5735,7 +5735,7 @@
         + (tone || "var(--muted)") + '">' + lbl + '</span>'
         + '<div style="font-size:11.5px;line-height:1.6;color:var(--text)">' + body + '</div></div>';
     }
-    return '<div style="background:rgba(201,168,76,.12);border-radius:8px;padding:9px 11px;margin-top:8px">'
+    return '<div style="background:rgba(138,180,248,.12);border-radius:8px;padding:9px 11px;margin-top:8px">'
       + '<div style="font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:800">Auto-draft \u00b7 answer-first (Minto)</div>'
       + blk("Situation", x.s.map(esc).join(" "))
       + (x.c.length ? blk("Complication", x.c.map(esc).join(" "), "var(--amber)") : "")
@@ -7460,7 +7460,7 @@
   function quarterCardHTML(tab) {
     var due = quarterDue(), n = (S.okrs || []).length;
     // kaizen-1: a gold frame only while the check-in is due; once done it is a calm line. The calendar is a quiet link, not a third button.
-    return '<div class="gm-qcard" style="background:var(--card);border:' + (due ? "2px solid var(--gold)" : "1px solid var(--border)") + ';border-radius:14px;padding:13px;margin:12px 13px 0">'
+    return '<div class="gm-qcard" style="background:var(--card);border:' + (due ? "1px solid rgba(138,180,248,.42)" : "1px solid var(--border)") + ';border-radius:14px;padding:13px;margin:12px 13px 0">'
       + '<div style="font-weight:800;font-size:13.5px;color:var(--text)">' + (due ? "\u23f1 Quarterly check-in is due" : "\u2713 Quarterly check-in done for " + qKeyNow()) + '</div>'
       + (due ? '<div style="font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 9px">About 5 minutes, all taps: grade last quarter, rate the 8 areas of life, pick up to 3 goals from your lowest scores.</div>' : '<div style="height:8px"></div>')
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (due ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmQuarter()">Start</button>' : '')
@@ -8652,7 +8652,7 @@
       + "html[data-theme=dark] #sections .road-col,html[data-theme=dark] #sections .okr-card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--card);border-color:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}"
       // Luxury slice 1 (owner, 2026-11-12): an editorial serif for section titles, calm labels, numbers that line up,
       // and a gentle entrance on the first render of a screen only. Nothing moves for a person who asks for less motion.
-      + "#sections .cat-t{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:24px;letter-spacing:-.005em;line-height:1.15;color:var(--text);margin:20px 0 10px}"
+      + "#sections .cat-t{font-family:var(--sx-serif);font-weight:400;font-size:24px;letter-spacing:-.005em;line-height:1.15;color:var(--text);margin:20px 0 10px}"
       + ".gm-d3 .t{text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-size:13px!important}"
       + ".road-h{text-transform:none;letter-spacing:0}"
       + ".gm-hero-n,.hs .n,.gm-vv,.mval{font-variant-numeric:tabular-nums lining-nums}"
@@ -8687,7 +8687,7 @@
       + "html[data-theme=dark] .afp-bar,html[data-theme=dark] .ptrack,html[data-theme=dark] .ns-sbar{background:rgba(255,255,255,.08)!important}"
       + ".kc.behind .ab{background:linear-gradient(90deg,transparent,#7d1426 20%,#c2394f 50%,#7d1426 80%,transparent)!important;height:2px}"
       + ".kc.caution .ab{background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--goldL) 50%,var(--gold) 80%,transparent)!important;height:2px}"
-      + ".stk-k{background:none!important;color:#7a5a14!important;box-shadow:none!important}"
+      + ".stk-k{background:none!important;color:#0b57d0!important;box-shadow:none!important}"
       // Glass and enamel for the shared parts (owner, 2026-11-12): money bar, More sheet, chips and small buttons.
       + ".flowbar{gap:3px;border-radius:12px}"
       + ".flowseg{border-radius:9px;background-image:linear-gradient(180deg,rgba(255,255,255,.30) 0,rgba(255,255,255,.06) 48%,rgba(0,0,0,.14) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.18)}"
@@ -8695,11 +8695,11 @@
       + "#gmMoreSheet .sh{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(246,243,238,.88));-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:0 -10px 30px rgba(11,31,53,.18)}"
       + "#gmMoreSheet .sh button{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.6)),var(--cardAlt)!important;border:1px solid rgba(11,31,53,.07)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 12px rgba(11,31,53,.06)!important;border-radius:16px!important}"
       + "#gmMoreSheet .sh button .gi{color:#8c6b1f}"
-      + "#gmMoreSheet .sh button.on{border:1px solid #c9a84c!important;box-shadow:inset 0 0 0 1px rgba(232,201,106,.55),0 4px 16px rgba(201,168,76,.28)!important}"
+      + "#gmMoreSheet .sh button.on{border:1px solid #8ab4f8!important;box-shadow:inset 0 0 0 1px rgba(168,199,250,.55),0 4px 16px rgba(138,180,248,.28)!important}"
       + "html[data-theme=dark] #gmMoreSheet .sh{background:linear-gradient(180deg,rgba(28,30,36,.94),rgba(18,20,26,.92))}"
       + "html[data-theme=dark] #gmMoreSheet .sh button{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025)),var(--cardAlt)!important;border-color:rgba(255,255,255,.08)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important}"
-      + "html[data-theme=dark] #gmMoreSheet .sh button .gi{color:#e8c96a}"
-      + "html[data-theme=dark] #gmMoreSheet .sh button.on{border-color:#c9a84c!important;box-shadow:inset 0 0 0 1px rgba(232,201,106,.35),0 4px 16px rgba(201,168,76,.22)!important}"
+      + "html[data-theme=dark] #gmMoreSheet .sh button .gi{color:#a8c7fa}"
+      + "html[data-theme=dark] #gmMoreSheet .sh button.on{border-color:#8ab4f8!important;box-shadow:inset 0 0 0 1px rgba(168,199,250,.35),0 4px 16px rgba(138,180,248,.22)!important}"
       + ".chip{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55)),var(--cardAlt);border:1px solid rgba(11,31,53,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 6px rgba(11,31,53,.05)}"
       + ".chip.on{background:linear-gradient(135deg,#e2c46e 0%,#f3e2a6 42%,#ddb94c 70%,#ecd27e 100%)!important;color:#1b1406!important;border-color:transparent!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 10px rgba(122,90,20,.25)!important}"
       + "html[data-theme=dark] .chip{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),var(--cardAlt);border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}"
@@ -8711,20 +8711,20 @@
       + "html body svg.gm-rings{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important}.gm-greet svg.gm-rings{width:80px;height:80px;flex:none;cursor:pointer;border-radius:50%}svg.gm-rings.sx-rings-on circle{visibility:hidden}"
       + ".gm-rings-info{display:grid;gap:6px;margin:-4px 0 14px}.gm-ri-row{display:flex;align-items:center;gap:12px;width:100%;text-align:start;min-height:52px;padding:8px 12px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text)}"
       + ".gm-ri-row span{flex:1;display:grid}.gm-ri-row b{font-weight:600;font-size:14px}.gm-ri-row small{font-size:12.5px;color:var(--muted)}.gm-ri-row em{font-style:normal;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text)}"
-      + ".gm-ri-next{border-color:rgba(201,168,76,.7)}.gm-ri-dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(0,0,0,.06)}"
+      + ".gm-ri-next{border-color:rgba(138,180,248,.7)}.gm-ri-dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(0,0,0,.06)}"
       + ".gm-ri-sunrise{background:conic-gradient(from 180deg,#e2475a,#f59e3b,#fbc94a,#e2475a)}.gm-ri-emerald{background:conic-gradient(from 180deg,#056b4f,#15b47b,#c6f6dd,#056b4f)}.gm-ri-peacock{background:conic-gradient(from 180deg,#1d4ed8,#0f9f8a,#d4af37,#1d4ed8)}"
       + "@keyframes gmsweep2{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:var(--o)}}"
       + ".gm-arc{animation:gmsweep2 .9s cubic-bezier(.2,.8,.2,1) both}.gm-a2{animation-delay:.12s}.gm-a3{animation-delay:.24s}"
-      + ".gm-closed{filter:drop-shadow(0 0 3px rgba(232,201,106,.7))}.gm-a2.gm-closed{filter:drop-shadow(0 0 3px rgba(45,212,191,.7))}.gm-a3.gm-closed{filter:drop-shadow(0 0 3px rgba(224,90,112,.7))}"
+      + ".gm-closed{filter:drop-shadow(0 0 3px rgba(168,199,250,.7))}.gm-a2.gm-closed{filter:drop-shadow(0 0 3px rgba(45,212,191,.7))}.gm-a3.gm-closed{filter:drop-shadow(0 0 3px rgba(224,90,112,.7))}"
       + "@media (prefers-reduced-motion: reduce){.gm-arc{animation:none}}"
       + ".gm-kin{display:flex;justify-content:space-between;align-items:flex-start;margin:12px 4px 2px}"
       + ".gm-kin .kd{display:flex;flex-direction:column;align-items:center;gap:4px}.gm-kin i{font-style:normal;font-size:10px;color:var(--muted);font-weight:600}"
       + ".gm-kin .k{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}"
       + ".gm-kin .k-kept{background:var(--gold-metal);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 3px rgba(122,90,20,.3)}"
       + ".gm-kin .k-miss,.gm-kin .k-now{border:1.5px solid var(--ring-track,rgba(11,31,53,.12))}.gm-kin .k-now{border-style:dashed}"
-      + ".gm-kin .k-rep{border:1.5px solid rgba(201,168,76,.35)}.gm-kin .k-rep svg{width:14px;height:14px;filter:drop-shadow(0 0 2px rgba(232,201,106,.6))}"
+      + ".gm-kin .k-rep{border:1.5px solid rgba(138,180,248,.35)}.gm-kin .k-rep svg{width:14px;height:14px;filter:drop-shadow(0 0 2px rgba(168,199,250,.6))}"
       + ".gm-kin-note{font-style:italic}"
-      + "html[data-mat=cognac] header{background:#2a160a!important}html[data-mat=cognac] .gm-hero,html[data-mat=cognac] .ns-card{background-color:#2a160a!important;background-image:linear-gradient(155deg,#2a160a 0%,#4a2812 50%,#6b3a17 100%)!important;outline:1px dashed rgba(232,201,106,.38);outline-offset:-7px!important}"
+      + "html[data-mat=cognac] header{background:#2a160a!important}html[data-mat=cognac] .gm-hero,html[data-mat=cognac] .ns-card{background-color:#2a160a!important;background-image:linear-gradient(155deg,#2a160a 0%,#4a2812 50%,#6b3a17 100%)!important;outline:1px dashed rgba(168,199,250,.38);outline-offset:-7px!important}"
       + "html[data-mat=marble] header{background:#0c0c0e!important}html[data-mat=marble] .gm-hero,html[data-mat=marble] .ns-card{background-color:#0c0c0e!important;background-image:linear-gradient(118deg,transparent 44%,rgba(255,255,255,.10) 45%,transparent 46.5%),linear-gradient(32deg,transparent 62%,rgba(255,255,255,.07) 63%,transparent 64.5%),linear-gradient(78deg,transparent 20%,rgba(255,255,255,.05) 21%,transparent 22%),linear-gradient(155deg,#0b0b0d 0%,#18181c 60%,#222228 100%)!important;}"
       + "html[data-mat=sapphire] header{background:#071a3d!important}html[data-mat=sapphire] .gm-hero,html[data-mat=sapphire] .ns-card{background-color:#071a3d!important;background-image:radial-gradient(circle at 85% 0%,rgba(120,160,255,.30),transparent 55%),linear-gradient(155deg,#061535 0%,#0d2f6b 55%,#163f8f 100%)!important;}"
       + "html[data-mat=carbon] header{background:#141414!important}html[data-mat=carbon] .gm-hero,html[data-mat=carbon] .ns-card{background-color:#141414!important;background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%),repeating-linear-gradient(45deg,#181818 0 3px,#222 3px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 3px,transparent 3px 6px)!important;}"
@@ -8732,7 +8732,7 @@
       + ".gm-at-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}"
       + ".gm-at{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:82px;min-height:44px;padding:8px 6px;border-radius:14px;border:1px solid rgba(11,31,53,.08);background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.6)),var(--cardAlt);color:var(--text);font:600 11px var(--font-ui);cursor:pointer}"
       + "html[data-theme=dark] .gm-at{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),var(--cardAlt);border-color:rgba(255,255,255,.08)}"
-      + ".gm-at.on{border-color:#c9a84c;box-shadow:inset 0 0 0 1px rgba(232,201,106,.5),0 3px 12px rgba(201,168,76,.25)}"
+      + ".gm-at.on{border-color:#8ab4f8;box-shadow:inset 0 0 0 1px rgba(168,199,250,.5),0 3px 12px rgba(138,180,248,.25)}"
       + ".gm-at .sw{width:44px;height:28px;border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}"
       + ".sw-classic{background:linear-gradient(155deg,#0a1628,#0f2740,#114052)}"
       + ".sw-cognac{background:linear-gradient(155deg,#2a160a 0%,#4a2812 50%,#6b3a17 100%)}"
@@ -8741,14 +8741,14 @@
       + ".sw-carbon{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 45%),repeating-linear-gradient(45deg,#181818 0 3px,#222 3px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 3px,transparent 3px 6px)}"
       + "header{position:sticky;overflow:hidden}#gmSky,#gmTrail{position:absolute;inset:0;pointer-events:none;z-index:0}header>*:not(#gmSky):not(#gmTrail){position:relative;z-index:1}"
       + ".gm-star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.55;animation:gmtw 5s ease-in-out infinite}"
-      + ".gm-st-risk{width:3px;height:3px;background:#f3dc8f;opacity:.9;box-shadow:0 0 6px 1px rgba(243,220,143,.6)}"
+      + ".gm-st-risk{width:3px;height:3px;background:#a8c7fa;opacity:.9;box-shadow:0 0 6px 1px rgba(168,199,250,.6)}"
       + ".gm-st-layer{width:2.5px;height:2.5px;background:#bff7ec;opacity:.8;box-shadow:0 0 5px rgba(94,234,212,.5)}"
       + "@keyframes gmtw{0%,100%{opacity:.25}50%{opacity:.85}}"
 
       + "html[data-mat=classic] .gm-hero,html[data-mat=classic] .ns-card{background-color:#0d1f35!important;background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20.5%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27%2F%3E%3C%2Fsvg%3E),linear-gradient(155deg,#0a1628,#0f2740,#114052)!important}"
       + "html[data-mat=classic] header,html[data-mat=classic] #gmNav{background-color:#0d1f35!important;background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20.5%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27%2F%3E%3C%2Fsvg%3E),linear-gradient(155deg,#0a1628,#0f2740,#114052)!important}"
       + ".sw-classic{background-color:#0d1f35;background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20.5%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27%2F%3E%3C%2Fsvg%3E),linear-gradient(155deg,#0a1628,#0f2740,#114052)}"
-      + "html[data-mat=cognac] .gm-hero,html[data-mat=cognac] .ns-card{background-color:#2a160a!important;background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27p%27%3E%3CfeTurbulence%20type%3D%27turbulence%27%20baseFrequency%3D%27.32%27%20numOctaves%3D%272%27%20seed%3D%277%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%20.85%200%200%200%200%20.6%200%200%200%20.22%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23p%29%27%2F%3E%3C%2Fsvg%3E),url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20.5%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27%2F%3E%3C%2Fsvg%3E),linear-gradient(155deg,#2a160a 0%,#4a2812 50%,#6b3a17 100%)!important;outline:1px dashed rgba(232,201,106,.38);outline-offset:-7px}"
+      + "html[data-mat=cognac] .gm-hero,html[data-mat=cognac] .ns-card{background-color:#2a160a!important;background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27p%27%3E%3CfeTurbulence%20type%3D%27turbulence%27%20baseFrequency%3D%27.32%27%20numOctaves%3D%272%27%20seed%3D%277%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%20.85%200%200%200%200%20.6%200%200%200%20.22%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23p%29%27%2F%3E%3C%2Fsvg%3E),url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20.5%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27%2F%3E%3C%2Fsvg%3E),linear-gradient(155deg,#2a160a 0%,#4a2812 50%,#6b3a17 100%)!important;outline:1px dashed rgba(168,199,250,.38);outline-offset:-7px}"
       + "html[data-mat=cognac] header,html[data-mat=cognac] #gmNav{background-color:#2a160a!important;background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27p%27%3E%3CfeTurbulence%20type%3D%27turbulence%27%20baseFrequency%3D%27.32%27%20numOctaves%3D%272%27%20seed%3D%277%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%20.85%200%200%200%200%20.6%200%200%200%20.22%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23p%29%27%2F%3E%3C%2Fsvg%3E),url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20.5%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27%2F%3E%3C%2Fsvg%3E),linear-gradient(155deg,#2a160a 0%,#4a2812 50%,#6b3a17 100%)!important}"
       + ".sw-cognac{background-color:#2a160a;background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27p%27%3E%3CfeTurbulence%20type%3D%27turbulence%27%20baseFrequency%3D%27.32%27%20numOctaves%3D%272%27%20seed%3D%277%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%20.85%200%200%200%200%20.6%200%200%200%20.22%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23p%29%27%2F%3E%3C%2Fsvg%3E),url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20.5%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27%2F%3E%3C%2Fsvg%3E),linear-gradient(155deg,#2a160a 0%,#4a2812 50%,#6b3a17 100%)}"
       + "html[data-mat=marble] .gm-hero,html[data-mat=marble] .ns-card{background-color:#0c0c0e!important;background-image:url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27640%27%20height%3D%27320%27%3E%3Cfilter%20id%3D%27v%27%20x%3D%270%27%20y%3D%270%27%3E%3CfeTurbulence%20type%3D%27turbulence%27%20baseFrequency%3D%27.006%20.016%27%20numOctaves%3D%274%27%20seed%3D%2729%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%201%200%200%200%200%201%20-3.2%200%200%200%20.62%27%2F%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type%3D%27gamma%27%20amplitude%3D%271%27%20exponent%3D%272.2%27%20offset%3D%270%27%2F%3E%3C%2FfeComponentTransfer%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23v%29%27%2F%3E%3C%2Fsvg%3E),url(data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.9%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27%2F%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20.5%200%27%2F%3E%3C%2Ffilter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27%2F%3E%3C%2Fsvg%3E),linear-gradient(155deg,#0b0b0d 0%,#18181c 60%,#222228 100%)!important}"
@@ -8761,17 +8761,17 @@
       + "html[data-mat=carbon] header,html[data-mat=carbon] #gmNav{background-color:#141414!important;background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 45%),repeating-linear-gradient(45deg,#161616 0 3px,#232323 3px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.28) 0 3px,transparent 3px 6px)!important}"
       + ".sw-carbon{background-color:#141414;background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 45%),repeating-linear-gradient(45deg,#161616 0 3px,#232323 3px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.28) 0 3px,transparent 3px 6px)}"
       // The bottom bar is the most touched surface: a tray of the chosen material, ivory labels, gold icons, the current tab lit from within.
-      + "#gmNav{border-top:1px solid rgba(232,201,106,.28)!important;box-shadow:0 -10px 28px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"
+      + "#gmNav{border-top:1px solid rgba(168,199,250,.28)!important;box-shadow:0 -10px 28px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"
       + "html body #gmNav button{background:transparent!important;color:rgba(246,243,238,.78)!important;border:0!important;box-shadow:none!important}"
-      + "#gmNav button svg{color:#e8c96a;filter:drop-shadow(0 0 2px rgba(232,201,106,.35))}"
-      + "html body #gmNav button.on{color:#f6f3ee!important;background:radial-gradient(120% 90% at 50% 0%,rgba(232,201,106,.22),rgba(232,201,106,0) 70%)!important;box-shadow:inset 0 2px 0 #d4af37!important}"
-      + "#gmNav button.on svg{color:#f3dc8f;filter:drop-shadow(0 0 4px rgba(243,220,143,.85)) drop-shadow(0 0 12px rgba(232,201,106,.4))}"
+      + "#gmNav button svg{color:#a8c7fa;filter:drop-shadow(0 0 2px rgba(168,199,250,.35))}"
+      + "html body #gmNav button.on{color:#f6f3ee!important;background:radial-gradient(120% 90% at 50% 0%,rgba(168,199,250,.22),rgba(168,199,250,0) 70%)!important;box-shadow:inset 0 2px 0 #a8c7fa!important}"
+      + "#gmNav button.on svg{color:#a8c7fa;filter:drop-shadow(0 0 4px rgba(168,199,250,.85)) drop-shadow(0 0 12px rgba(168,199,250,.4))}"
       // Starlight: a dense field of faint fixed stars, each twinkling at its own pace; achievements are brighter and glow.
       + ".gm-star{background:#fff;border-radius:50%;animation:gmtw var(--tw,5s) ease-in-out infinite}"
       + "html.gm-rest .gm-star{animation-play-state:paused}"
       + ".gm-st-field{width:1.4px;height:1.4px;opacity:.55}.gm-st-field.b{width:2px;height:2px;opacity:.75}"
       + ".gm-st-day{width:2.6px;height:2.6px;opacity:.95;box-shadow:0 0 4px 1px rgba(255,255,255,.55)}"
-      + ".gm-st-risk{width:3.2px!important;height:3.2px!important;background:#fbe7a6!important;box-shadow:0 0 7px 2px rgba(243,220,143,.7)!important}"
+      + ".gm-st-risk{width:3.2px!important;height:3.2px!important;background:#fbe7a6!important;box-shadow:0 0 7px 2px rgba(168,199,250,.7)!important}"
       + ".gm-st-layer{width:3px!important;height:3px!important;background:#d6fbf4!important;box-shadow:0 0 6px 2px rgba(94,234,212,.55)!important}"
       + "@keyframes gmtw{0%,100%{opacity:var(--lo,.35);transform:scale(.75)}50%{opacity:1;transform:scale(1.2)}}"
       // A shooting star: a fine head with a glowing tail, streaking across the upper sky, then gone.
@@ -8793,34 +8793,34 @@
       // Inlaid fields: set into the surface like marquetry; a gold glow when in use.
       + "#sections input:not([type=checkbox]):not([type=radio]):not([type=range]),#sections select,#sections textarea,.modal input:not([type=checkbox]),.modal textarea{box-shadow:inset 0 2px 4px rgba(11,31,53,.07),inset 0 0 0 1px rgba(11,31,53,.06),0 1px 0 rgba(255,255,255,.8)}"
       + "html[data-theme=dark] #sections input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme=dark] #sections select,html[data-theme=dark] #sections textarea{box-shadow:inset 0 2px 5px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.06)}"
-      + "#sections input:focus,#sections select:focus,#sections textarea:focus,.modal input:focus,.modal textarea:focus{outline:none;border-color:#c9a84c!important;box-shadow:inset 0 2px 4px rgba(11,31,53,.06),0 0 0 3px rgba(201,168,76,.22)!important}"
+      + "#sections input:focus,#sections select:focus,#sections textarea:focus,.modal input:focus,.modal textarea:focus{outline:none;border-color:#8ab4f8!important;box-shadow:inset 0 2px 4px rgba(11,31,53,.06),0 0 0 3px rgba(138,180,248,.22)!important}"
       // Gold for focus and selection, so even the smallest signal matches the estate.
-      + ":focus-visible{outline:2px solid #c9a84c;outline-offset:2px}"
-      + "::selection{background:rgba(201,168,76,.35);color:inherit}"
-      + "*{scrollbar-width:thin;scrollbar-color:rgba(201,168,76,.45) transparent}"
+      + ":focus-visible{outline:2px solid #8ab4f8;outline-offset:2px}"
+      + "::selection{background:rgba(138,180,248,.35);color:inherit}"
+      + "*{scrollbar-width:thin;scrollbar-color:rgba(138,180,248,.45) transparent}"
       // The confirmation pill: frosted midnight glass with a gold hairline.
-      + "#gmToast{background:linear-gradient(180deg,rgba(18,30,52,.92),rgba(10,18,34,.94))!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);border:1px solid rgba(201,168,76,.55)!important;color:#f3e2a6!important;border-radius:999px!important;padding:12px 20px!important;box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10)!important;letter-spacing:.01em}"
+      + "#gmToast{background:rgba(47,49,54,.96)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:0!important;color:#e8eaed!important;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.32)!important;border-radius:999px!important;padding:12px 20px!important;box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10)!important;letter-spacing:.01em}"
       // The pop-up sheet: a jewellery-box lid, with a gold handle and a gold hairline along the top.
-      + ".modal{box-shadow:0 -18px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(201,168,76,.45)!important}"
+      + ".modal{box-shadow:0 -18px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(138,180,248,.45)!important}"
       + ".gm-guard{position:relative;display:inline-flex;flex-direction:column;gap:8px;perspective:600px}"
-      + ".gm-guard-cover{position:relative;min-height:44px;padding:10px 18px 10px 34px;border-radius:12px;border:1px solid rgba(201,168,76,.55);color:#f6e7ad;font:700 13px var(--font-ui);cursor:pointer;background-color:#6e1022;background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%),linear-gradient(90deg,#3d0812 0%,#6e1022 45%,#9e1f37 85%,#b42e45 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px rgba(61,8,18,.35);transform-origin:50% 0;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .32s ease}"
+      + ".gm-guard-cover{position:relative;min-height:44px;padding:10px 18px 10px 34px;border-radius:12px;border:1px solid rgba(138,180,248,.55);color:#d3e3fd;font:700 13px var(--font-ui);cursor:pointer;background-color:#6e1022;background-image:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 45%),linear-gradient(90deg,#3d0812 0%,#6e1022 45%,#9e1f37 85%,#b42e45 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 16px rgba(61,8,18,.35);transform-origin:50% 0;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .32s ease}"
       + ".gm-guard-hinge{position:absolute;left:12px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--gold-metal);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(0,0,0,.4)}"
       + ".gm-guard.up .gm-guard-cover{transform:rotateX(68deg) translateY(-6px);opacity:.55}"
       + "@media (prefers-reduced-motion: reduce){.gm-guard-cover{transition:none}}"
-      + ".mdrag{background:linear-gradient(90deg,#b8902f,#f3dc8f,#b8902f)!important;height:4px!important;border-radius:99px!important;opacity:.9}"
+      + ".mdrag{background:linear-gradient(90deg,#b8902f,#a8c7fa,#b8902f)!important;height:4px!important;border-radius:99px!important;opacity:.9}"
       + "@media (prefers-reduced-motion: reduce){.gm-star{animation:none}}"
       + ".gm-hero{position:relative;overflow:hidden;isolation:isolate}"
-      + ".gm-hero::after{content:'';position:absolute;top:-60%;bottom:-60%;left:-30%;width:60%;background:linear-gradient(105deg,transparent 0,rgba(255,255,255,.10) 45%,rgba(243,220,143,.10) 52%,transparent 100%);transform:translateX(calc(60% + var(--sx,0) * 60%)) rotate(8deg);transition:transform .25s ease-out;pointer-events:none;z-index:0}"
+      + ".gm-hero::after{content:'';position:absolute;top:-60%;bottom:-60%;left:-30%;width:60%;background:linear-gradient(105deg,transparent 0,rgba(255,255,255,.10) 45%,rgba(168,199,250,.10) 52%,transparent 100%);transform:translateX(calc(60% + var(--sx,0) * 60%)) rotate(8deg);transition:transform .25s ease-out;pointer-events:none;z-index:0}"
       + ".gm-hero>*{position:relative;z-index:1}"
       + "@media (prefers-reduced-motion: reduce){.gm-hero::after{transform:translateX(60%) rotate(8deg);transition:none}}"
       // Backlit at night (owner, 2026-11-12, after a backlit keyboard): in the dark theme the icons glow warm gold, a teal light
       // leaks from under each tile, and the More sheet sits on a soft aurora. Light theme stays clean, like a backlight in daylight.
-      + "html[data-theme=dark] #gmMoreSheet .sh{background:radial-gradient(120% 55% at 15% 0%,rgba(45,212,191,.13),transparent 60%),radial-gradient(90% 55% at 95% 8%,rgba(201,168,76,.12),transparent 58%),radial-gradient(80% 50% at 50% 100%,rgba(85,119,222,.08),transparent 60%),linear-gradient(180deg,rgba(24,26,32,.96),rgba(14,16,22,.95))}"
+      + "html[data-theme=dark] #gmMoreSheet .sh{background:radial-gradient(120% 55% at 15% 0%,rgba(45,212,191,.13),transparent 60%),radial-gradient(90% 55% at 95% 8%,rgba(138,180,248,.12),transparent 58%),radial-gradient(80% 50% at 50% 100%,rgba(85,119,222,.08),transparent 60%),linear-gradient(180deg,rgba(24,26,32,.96),rgba(14,16,22,.95))}"
       + "html[data-theme=dark] #gmMoreSheet .sh button{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -12px 18px -14px rgba(45,212,191,.55),0 0 0 1px rgba(45,212,191,.08),0 6px 18px rgba(0,0,0,.35)!important}"
-      + "html[data-theme=dark] #gmMoreSheet .sh button .gi svg{filter:drop-shadow(0 0 3px rgba(232,201,106,.75)) drop-shadow(0 0 10px rgba(232,201,106,.30))}"
-      + "html[data-theme=dark] #gmMoreSheet .sh button.on .gi svg{filter:drop-shadow(0 0 4px rgba(243,220,143,.95)) drop-shadow(0 0 14px rgba(232,201,106,.45))}"
-      + "html[data-theme=dark] #gmNav button svg{filter:drop-shadow(0 0 3px rgba(232,201,106,.35))}"
-      + "html[data-theme=dark] #gmNav button.on svg{filter:drop-shadow(0 0 4px rgba(243,220,143,.85)) drop-shadow(0 0 12px rgba(232,201,106,.35))}"
+      + "html[data-theme=dark] #gmMoreSheet .sh button .gi svg{filter:drop-shadow(0 0 3px rgba(168,199,250,.75)) drop-shadow(0 0 10px rgba(168,199,250,.30))}"
+      + "html[data-theme=dark] #gmMoreSheet .sh button.on .gi svg{filter:drop-shadow(0 0 4px rgba(168,199,250,.95)) drop-shadow(0 0 14px rgba(168,199,250,.45))}"
+      + "html[data-theme=dark] #gmNav button svg{filter:drop-shadow(0 0 3px rgba(168,199,250,.35))}"
+      + "html[data-theme=dark] #gmNav button.on svg{filter:drop-shadow(0 0 4px rgba(168,199,250,.85)) drop-shadow(0 0 12px rgba(168,199,250,.35))}"
       + ".gm-d3 .chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}"
       + ".gm-d3 .tile.on .chk{background:var(--green);border-color:var(--green);color:#fff}"
       + "html[data-theme=dark] .gm-d3 .tile.on .chk{color:#0b111c}"
@@ -8829,16 +8829,16 @@
       + ".gm-d3 .foot{font-size:12.5px;color:var(--muted);margin-top:10px}"
       + ".gm-link{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}"
       // Welcome-back hero: fixed navy→gold card (not token-driven) so its white/gold text passes AA in BOTH themes.
-      + ".gm-wb{position:relative;background:linear-gradient(135deg,#0d1f35 0%,#15314f 55%,#1e4d3a 100%);background-color:#0d1f35;border:1.5px solid #c9a84c;border-radius:18px;padding:18px 16px 16px;margin:4px 0 14px;color:#fff;box-shadow:0 6px 22px rgba(13,31,53,.28);overflow:hidden}"
-      + ".gm-wb:before{content:'';position:absolute;top:-40px;right:-28px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(201,168,76,.26),transparent 70%);pointer-events:none}"
+      + ".gm-wb{position:relative;background:linear-gradient(135deg,#0d1f35 0%,#15314f 55%,#1e4d3a 100%);background-color:#0d1f35;border:1.5px solid #8ab4f8;border-radius:18px;padding:18px 16px 16px;margin:4px 0 14px;color:#fff;box-shadow:0 6px 22px rgba(13,31,53,.28);overflow:hidden}"
+      + ".gm-wb:before{content:'';position:absolute;top:-40px;right:-28px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(138,180,248,.26),transparent 70%);pointer-events:none}"
       + ".gm-wb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}"
-      + ".gm-wb-eyebrow{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800;color:#e8c96a}"
+      + ".gm-wb-eyebrow{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800;color:#a8c7fa}"
       + ".gm-wb-x{background:rgba(255,255,255,.14);border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}"
       // One brand moment in an elegant bundled serif (Instrument Serif, embedded as a data-URI @font-face in the
       // static head, so it never falls back to Times offline). Georgia is a decent universal serif if even that fails.
-      + ".gm-wb-h{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:.002em;font-size:27px;line-height:1.08;margin:0 0 7px;color:#fff}"
+      + ".gm-wb-h{font-family:var(--sx-serif);font-weight:400;letter-spacing:.002em;font-size:27px;line-height:1.08;margin:0 0 7px;color:#fff}"
       + ".gm-wb-p{font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.92);margin:0 0 14px}"
-      + ".gm-wb-cta{display:inline-flex;align-items:center;gap:6px;background:#c9a84c;color:#0d1f35;border:0;border-radius:11px;min-height:44px;padding:0 18px;font-size:14px;font-weight:800;cursor:pointer;transition:transform .08s ease,filter .15s ease}"
+      + ".gm-wb-cta{display:inline-flex;align-items:center;gap:6px;background:#8ab4f8;color:#0d1f35;border:0;border-radius:11px;min-height:44px;padding:0 18px;font-size:14px;font-weight:800;cursor:pointer;transition:transform .08s ease,filter .15s ease}"
       + ".gm-wb-cta:active{transform:scale(.98)}.gm-wb-cta:hover{filter:brightness(1.06)}"
       // On a phone the three tiles were crammed side by side (each ~1/3 of the width) and the floor
       // line was clamped to two lines and clipped — "Shoes on, one set. That counts." became
@@ -8859,8 +8859,8 @@
         + "html[data-theme=dark]{--edge:#7d7972;--bg:#18181b;--card:#222226;--cardAlt:#2b2b30;--text:#f3efe7;--muted:#aba69d;--border:#38373d;--navy:#1b1a18;--shadow:none}"
         + "body{background:var(--bg)}"
         + "header{background:var(--navy);border-bottom:1px solid rgba(255,255,255,.06)}"
-        + ".hero{background:linear-gradient(180deg,#0d1a2e,#0b1628);border-bottom:1px solid rgba(201,168,76,.18)}.hero h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:24px;letter-spacing:-.005em}.hero p{color:rgba(246,243,238,.72)}"
-        + ".gm-greet h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;letter-spacing:-.01em}"
+        + ".hero{background:linear-gradient(180deg,#0d1a2e,#0b1628);border-bottom:1px solid rgba(138,180,248,.18)}.hero h1{font-family:var(--sx-serif);font-weight:400;font-size:24px;letter-spacing:-.005em}.hero p{color:rgba(246,243,238,.72)}"
+        + ".gm-greet h2{font-family:var(--sx-serif);font-weight:400;font-size:32px;line-height:1.1;letter-spacing:-.01em}"
         + ".gm-greet p{font-size:14px;margin-top:6px}"
         + ".gm-d3{border-radius:20px;padding:16px;margin-bottom:16px}"
         + ".gm-d3 .t{font-size:12px;letter-spacing:.08em;font-weight:600}"
@@ -8930,29 +8930,29 @@
         + "@media (max-width:600px){#sections .chips{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent);padding-inline-end:36px;scroll-snap-type:x proximity}#sections .chips>.chip{scroll-snap-align:start}"
         + "[dir=rtl] #sections .chips{-webkit-mask-image:linear-gradient(270deg,#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(270deg,#000 0,#000 calc(100% - 36px),transparent)}}"
         // Dark: the primary is an obsidian control with a champagne rim, never an ivory slab (also with ambient light off).
-        + "html[data-theme=dark] .btn-p,html[data-theme=dark] .btn.primary,html[data-theme=dark] .btn-sm[style*='background:var(--gold)']{background:linear-gradient(180deg,#2c2925,#1c1a18)!important;color:#f3e2b8!important;border:1px solid rgba(233,201,138,.55)!important;box-shadow:inset 0 1px 0 rgba(255,236,200,.28)!important}"
+        + "html[data-theme=dark] .btn-p,html[data-theme=dark] .btn.primary,html[data-theme=dark] .btn-sm[style*='background:var(--gold)']{background:linear-gradient(180deg,#2d3139,#1f2228)!important;color:#e8eaed!important;border:1px solid rgba(168,199,250,.55)!important;box-shadow:inset 0 1px 0 rgba(232,240,254,.28)!important}"
         // Ambient light: a light line along the top edge and a soft halo on the primary.
-        + "html[data-theme=dark]:not(.gm-amb-off) .btn-p,html[data-theme=dark]:not(.gm-amb-off) .btn.primary,html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--gold)']{box-shadow:inset 0 1px 0 rgba(255,236,200,.42),0 0 0 1px rgba(233,201,138,.14),0 0 22px rgba(233,201,138,.26),0 6px 18px rgba(0,0,0,.45)!important}"
+        + "html[data-theme=dark]:not(.gm-amb-off) .btn-p,html[data-theme=dark]:not(.gm-amb-off) .btn.primary,html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--gold)']{box-shadow:inset 0 1px 0 rgba(232,240,254,.42),0 0 0 1px rgba(168,199,250,.14),0 0 22px rgba(168,199,250,.26),0 6px 18px rgba(0,0,0,.45)!important}"
         // Quiet controls: a lit hairline.
-        + "html[data-theme=dark]:not(.gm-amb-off) .btn-s,html[data-theme=dark]:not(.gm-amb-off) .btn:not(.btn-p):not(.primary),html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--cardAlt)'],html[data-theme=dark]:not(.gm-amb-off) .btn-sm:not([style*=background]):not(.btn-p),html[data-theme=dark]:not(.gm-amb-off) .gm-secondary,html[data-theme=dark]:not(.gm-amb-off) .chip:not(.on),html[data-theme=dark]:not(.gm-amb-off) .hdr-btn,html[data-theme=dark]:not(.gm-amb-off) .gm-menu-btn{border-color:rgba(233,201,138,.34)!important;box-shadow:0 0 10px rgba(233,201,138,.07),inset 0 1px 0 rgba(255,255,255,.05)!important}"
+        + "html[data-theme=dark]:not(.gm-amb-off) .btn-s,html[data-theme=dark]:not(.gm-amb-off) .btn:not(.btn-p):not(.primary),html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--cardAlt)'],html[data-theme=dark]:not(.gm-amb-off) .btn-sm:not([style*=background]):not(.btn-p),html[data-theme=dark]:not(.gm-amb-off) .gm-secondary,html[data-theme=dark]:not(.gm-amb-off) .chip:not(.on),html[data-theme=dark]:not(.gm-amb-off) .hdr-btn,html[data-theme=dark]:not(.gm-amb-off) .gm-menu-btn{border-color:rgba(168,199,250,.34)!important;box-shadow:0 0 10px rgba(168,199,250,.07),inset 0 1px 0 rgba(255,255,255,.05)!important}"
         // A chosen chip in dark: champagne light, not the small gold surface (it read muddy in the dark studio).
-        + "html[data-theme=dark] .chip.on{background:rgba(233,201,138,.16)!important;background-image:none!important;color:#f3e2b8!important;border:1px solid rgba(233,201,138,.62)!important}"
-        + "html[data-theme=dark]:not(.gm-amb-off) .chip.on{box-shadow:0 0 12px rgba(233,201,138,.18),inset 0 1px 0 rgba(255,236,200,.18)!important}"
+        + "html[data-theme=dark] .chip.on{background:rgba(168,199,250,.16)!important;background-image:none!important;color:#e8eaed!important;border:1px solid rgba(168,199,250,.62)!important}"
+        + "html[data-theme=dark]:not(.gm-amb-off) .chip.on{box-shadow:0 0 12px rgba(168,199,250,.18),inset 0 1px 0 rgba(232,240,254,.18)!important}"
         // A press brightens the light and settles.
         + "html[data-theme=dark]:not(.gm-amb-off) .btn-p,html[data-theme=dark]:not(.gm-amb-off) .btn.primary,html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--gold)'],html[data-theme=dark]:not(.gm-amb-off) .btn-s,html[data-theme=dark]:not(.gm-amb-off) .btn:not(.btn-p):not(.primary),html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--cardAlt)'],html[data-theme=dark]:not(.gm-amb-off) .btn-sm:not([style*=background]):not(.btn-p),html[data-theme=dark]:not(.gm-amb-off) .gm-secondary,html[data-theme=dark]:not(.gm-amb-off) .chip,html[data-theme=dark]:not(.gm-amb-off) .hdr-btn,html[data-theme=dark]:not(.gm-amb-off) .gm-menu-btn{transition:box-shadow 180ms ease-out,filter 140ms ease-out,transform 120ms cubic-bezier(.2,.8,.2,1)}"
-        + "html[data-theme=dark]:not(.gm-amb-off) .btn-p:active,html[data-theme=dark]:not(.gm-amb-off) .btn.primary:active,html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--gold)']:active,html[data-theme=dark]:not(.gm-amb-off) .btn-s:active,html[data-theme=dark]:not(.gm-amb-off) .btn:not(.btn-p):not(.primary):active,html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--cardAlt)']:active,html[data-theme=dark]:not(.gm-amb-off) .btn-sm:not([style*=background]):not(.btn-p):active,html[data-theme=dark]:not(.gm-amb-off) .gm-secondary:active,html[data-theme=dark]:not(.gm-amb-off) .chip:active,html[data-theme=dark]:not(.gm-amb-off) .hdr-btn:active,html[data-theme=dark]:not(.gm-amb-off) .gm-menu-btn:active{filter:brightness(1.14) drop-shadow(0 0 8px rgba(233,201,138,.35))}"
+        + "html[data-theme=dark]:not(.gm-amb-off) .btn-p:active,html[data-theme=dark]:not(.gm-amb-off) .btn.primary:active,html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--gold)']:active,html[data-theme=dark]:not(.gm-amb-off) .btn-s:active,html[data-theme=dark]:not(.gm-amb-off) .btn:not(.btn-p):not(.primary):active,html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--cardAlt)']:active,html[data-theme=dark]:not(.gm-amb-off) .btn-sm:not([style*=background]):not(.btn-p):active,html[data-theme=dark]:not(.gm-amb-off) .gm-secondary:active,html[data-theme=dark]:not(.gm-amb-off) .chip:active,html[data-theme=dark]:not(.gm-amb-off) .hdr-btn:active,html[data-theme=dark]:not(.gm-amb-off) .gm-menu-btn:active{filter:brightness(1.14) drop-shadow(0 0 8px rgba(168,199,250,.35))}"
         // The keyboard's place is lit.
-        + "html[data-theme=dark] button:focus-visible,html[data-theme=dark] a:focus-visible,html[data-theme=dark] .chip:focus-visible,html[data-theme=dark] input:focus-visible,html[data-theme=dark] select:focus-visible,html[data-theme=dark] textarea:focus-visible,html[data-theme=dark] summary:focus-visible,html[data-theme=dark] [role=button]:focus-visible{outline:2px solid rgba(233,201,138,.85)!important;outline-offset:2px}"
+        + "html[data-theme=dark] button:focus-visible,html[data-theme=dark] a:focus-visible,html[data-theme=dark] .chip:focus-visible,html[data-theme=dark] input:focus-visible,html[data-theme=dark] select:focus-visible,html[data-theme=dark] textarea:focus-visible,html[data-theme=dark] summary:focus-visible,html[data-theme=dark] [role=button]:focus-visible{outline:2px solid rgba(168,199,250,.85)!important;outline-offset:2px}"
         // Fields: a faint lit edge that brightens while typing.
-        + "html[data-theme=dark]:not(.gm-amb-off) #sections input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme=dark]:not(.gm-amb-off) #sections select,html[data-theme=dark]:not(.gm-amb-off) #sections textarea,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay input:not([type=checkbox]):not([type=radio]),html[data-theme=dark]:not(.gm-amb-off) #gmOverlay select,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay textarea{border-color:rgba(233,201,138,.22)!important}"
-        + "html[data-theme=dark]:not(.gm-amb-off) #sections input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,html[data-theme=dark]:not(.gm-amb-off) #sections select:focus,html[data-theme=dark]:not(.gm-amb-off) #sections textarea:focus,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay input:not([type=checkbox]):not([type=radio]):focus,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay select:focus,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay textarea:focus{border-color:rgba(233,201,138,.68)!important;box-shadow:0 0 0 3px rgba(233,201,138,.15)!important;outline:none}"
+        + "html[data-theme=dark]:not(.gm-amb-off) #sections input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme=dark]:not(.gm-amb-off) #sections select,html[data-theme=dark]:not(.gm-amb-off) #sections textarea,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay input:not([type=checkbox]):not([type=radio]),html[data-theme=dark]:not(.gm-amb-off) #gmOverlay select,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay textarea{border-color:rgba(168,199,250,.22)!important}"
+        + "html[data-theme=dark]:not(.gm-amb-off) #sections input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,html[data-theme=dark]:not(.gm-amb-off) #sections select:focus,html[data-theme=dark]:not(.gm-amb-off) #sections textarea:focus,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay input:not([type=checkbox]):not([type=radio]):focus,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay select:focus,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay textarea:focus{border-color:rgba(168,199,250,.68)!important;box-shadow:0 0 0 3px rgba(168,199,250,.15)!important;outline:none}"
         // The bottom bar: a light strip along its top edge and a pool of light under the tab you are on.
-        + "html[data-theme=dark]:not(.gm-amb-off) #gmNav::before{content:'';position:absolute;left:6%;right:6%;top:0;height:1px;background:linear-gradient(90deg,rgba(233,201,138,0),rgba(233,201,138,.55),rgba(233,201,138,0));pointer-events:none}"
-        + "html[data-theme=dark]:not(.gm-amb-off) #gmNav button.on{background:radial-gradient(70% 60% at 50% 100%,rgba(233,201,138,.24),rgba(233,201,138,0) 72%)!important;box-shadow:inset 0 2px 0 rgba(233,201,138,.9)!important;color:#f6ead0!important}"
-        + "html[data-theme=dark]:not(.gm-amb-off) #gmNav button.on b{filter:drop-shadow(0 0 6px rgba(233,201,138,.55))}"
+        + "html[data-theme=dark]:not(.gm-amb-off) #gmNav::before{content:'';position:absolute;left:6%;right:6%;top:0;height:1px;background:linear-gradient(90deg,rgba(168,199,250,0),rgba(168,199,250,.55),rgba(168,199,250,0));pointer-events:none}"
+        + "html[data-theme=dark]:not(.gm-amb-off) #gmNav button.on{background:radial-gradient(70% 60% at 50% 100%,rgba(168,199,250,.24),rgba(168,199,250,0) 72%)!important;box-shadow:inset 0 2px 0 rgba(168,199,250,.9)!important;color:#e8eaed!important}"
+        + "html[data-theme=dark]:not(.gm-amb-off) #gmNav button.on b{filter:drop-shadow(0 0 6px rgba(168,199,250,.55))}"
         // A plain small button on a hero card (a fixed navy card) is the hero's own pill: ivory in light, lit obsidian in dark.
-        + ".gm-hero-b .btn-sm:not([style*=background]):not(.btn-p),.gm-hero-b .btn-p,.gm-hero-b .btn.primary,.gm-hero-b .btn-sm[style*='background:var(--gold)']{background:#f6f3ee!important;color:#1b1a18!important;border:1px solid #f6f3ee!important;box-shadow:inset 0 0 0 1px rgba(201,168,76,.75),0 6px 16px rgba(0,0,0,.28)!important}"
-        + "html[data-theme=dark] .gm-hero-b .btn-sm:not([style*=background]):not(.btn-p){background:linear-gradient(180deg,#2c2925,#1c1a18)!important;color:#f3e2b8!important;border-color:rgba(233,201,138,.55)!important}"
+        + ".gm-hero-b .btn-sm:not([style*=background]):not(.btn-p),.gm-hero-b .btn-p,.gm-hero-b .btn.primary,.gm-hero-b .btn-sm[style*='background:var(--gold)']{background:#f6f3ee!important;color:#1b1a18!important;border:1px solid #f6f3ee!important;box-shadow:inset 0 0 0 1px rgba(138,180,248,.75),0 6px 16px rgba(0,0,0,.28)!important}"
+        + "html[data-theme=dark] .gm-hero-b .btn-sm:not([style*=background]):not(.btn-p){background:linear-gradient(180deg,#2d3139,#1f2228)!important;color:#e8eaed!important;border-color:rgba(168,199,250,.55)!important}"
         // Today fits one screen on a phone (owner 2026-11-15, the screen opened every day): each of the daily three is one row,
         // the check on the left, the name and its floor beside it; about half the height, the same tap area.
         + "@media (max-width:600px){.gm-d3 .row{gap:8px!important}.gm-d3 .tile{display:grid!important;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:12px 14px!important;min-height:64px}.gm-d3 .tile .chk{grid-row:1/span 2;margin:0!important}.gm-d3 .tile .nm{font-size:16px;line-height:1.25}.gm-d3 .tile .fl{font-size:13.5px!important;line-height:1.4;margin-top:1px}}"
@@ -8961,7 +8961,7 @@
         + ".gm-mine-h:focus{outline:none}"
         + "@media (max-width:400px){.gm-greet h2{font-size:26px!important}.gm-greet p{font-size:13px}}"
         // A link inside a sentence reads as part of it (no button padding, no tall line; WCAG 2.5.8 exempts inline targets).
-        + ".gm-start li .gm-inl{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold);padding:11px 0;-webkit-tap-highlight-color:rgba(201,168,76,.18)}"
+        + ".gm-start li .gm-inl{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold);padding:13px 0;-webkit-tap-highlight-color:rgba(138,180,248,.18)}"
         // Still means still.
         + "html.gm-still .btn,html.gm-still .btn-sm,html.gm-still .btn-p,html.gm-still .btn-s,html.gm-still .chip,html.gm-still .hdr-btn,html.gm-still .gm-menu-btn{transition:none!important;filter:none!important}"
         + "@media (prefers-reduced-motion:reduce){html[data-theme=dark]:not(.gm-amb-off) .btn-p,html[data-theme=dark]:not(.gm-amb-off) .btn.primary,html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--gold)'],html[data-theme=dark]:not(.gm-amb-off) .btn-s,html[data-theme=dark]:not(.gm-amb-off) .btn:not(.btn-p):not(.primary),html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--cardAlt)'],html[data-theme=dark]:not(.gm-amb-off) .btn-sm:not([style*=background]):not(.btn-p),html[data-theme=dark]:not(.gm-amb-off) .gm-secondary,html[data-theme=dark]:not(.gm-amb-off) .chip,html[data-theme=dark]:not(.gm-amb-off) .hdr-btn,html[data-theme=dark]:not(.gm-amb-off) .gm-menu-btn{transition:none!important}html[data-theme=dark]:not(.gm-amb-off) .btn-p:active,html[data-theme=dark]:not(.gm-amb-off) .btn.primary:active,html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--gold)']:active,html[data-theme=dark]:not(.gm-amb-off) .btn-s:active,html[data-theme=dark]:not(.gm-amb-off) .btn:not(.btn-p):not(.primary):active,html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--cardAlt)']:active,html[data-theme=dark]:not(.gm-amb-off) .btn-sm:not([style*=background]):not(.btn-p):active,html[data-theme=dark]:not(.gm-amb-off) .gm-secondary:active,html[data-theme=dark]:not(.gm-amb-off) .chip:active,html[data-theme=dark]:not(.gm-amb-off) .hdr-btn:active,html[data-theme=dark]:not(.gm-amb-off) .gm-menu-btn:active{filter:none!important;transform:none!important}}";
@@ -9197,7 +9197,7 @@
       + ".gm-mine-btns{display:flex;flex-wrap:wrap;gap:8px}"
       + ".gm-mine-btns button{flex:1 1 45%;min-height:48px;border-radius:13px;border:1.5px solid var(--border);background:var(--cardAlt);color:var(--text);font:inherit;font-size:13.5px;font-weight:700;padding:10px 12px;cursor:pointer}"
       + ".gm-mine-btns.yn{display:grid;grid-template-columns:1fr 1fr}"
-      + ".gm-mine-btns button.on{border-color:#c9a84c;background:var(--gold-metal,var(--gold));color:#1b1406;box-shadow:0 0 0 3px rgba(232,201,106,.18),inset 0 1px 0 rgba(255,255,255,.5)}"
+      + ".gm-mine-btns button.on{border-color:#8ab4f8;background:var(--gold-metal,var(--gold));color:#1b1406;box-shadow:0 0 0 3px rgba(168,199,250,.18),inset 0 1px 0 rgba(255,255,255,.5)}"
       + ".gm-mine-btns button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + ".gm-mine-foot{display:flex;flex-direction:column;gap:4px;margin-top:18px}"
       + ".gm-mine-done{min-height:52px;border:0;border-radius:14px;background:var(--gold);color:#0d1f35;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:12px}"
@@ -9331,31 +9331,44 @@
   window.gmToggleThought = function () { S_("gm_thought_off", thoughtOn()); try { renderAll(); } catch (e) {} try { gmMenu(); } catch (e) {} };
   window.gmMenu = function () {
     var ver = (document.getElementById("app_ver") || {}).textContent || "";
-    gmDlg('<div style="font-weight:800;font-size:16px;margin-bottom:12px">Menu</div>'
-      + '<div style="display:grid;gap:8px">'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();location.href=\'hub.html\'">◆ All apps</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();editProfile()">Edit profile</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();toggleTheme()">Switch to ' + (curTheme() === "dark" ? "light" : "dark") + ' theme</button>'
-      + ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) ? "" : '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();gmInstall()">Install as an app (phone or computer)</button>')
-      + '<details class="gm-menu-more"><summary>Settings (6)</summary><div style="display:grid;gap:8px;margin-top:8px">'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();gmMineSheet()">Your life: what applies to you</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (!G("gm_still", false)) + '" onclick="gmToggleStill()">Motion and haptics: ' + (G("gm_still", false) ? "off" : "on") + '</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (!G("gm_smart_off", false)) + '" onclick="gmToggleSmart()">Smart suggestions: ' + (G("gm_smart_off", false) ? "off" : "on") + '</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + focusShow() + '" onclick="gmToggleFocusShow()">Show the focus timer: ' + (focusShow() ? "on" : "off") + '</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (G("gm_ambient", true) !== false) + '" onclick="gmToggleAmbient()">Ambient light in dark: ' + (G("gm_ambient", true) === false ? "off" : "on") + '</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + thoughtOn() + '" onclick="gmToggleThought()">Daily thought: ' + (thoughtOn() ? "on" : "off") + '</button></div></details>'
-      + '<details class="gm-menu-more"><summary>Our promise to you (5)</summary><div style="display:grid;gap:8px;margin-top:8px">'
-      + '<div class="gm-promise"><b>Works with no internet.</b> <span style="color:var(--muted)">Check: once it has opened on this device, turn off Wi-Fi and mobile data and open it again — it still works.</span></div>'
-      + '<div class="gm-promise"><b>Your data stays on this device.</b> <span style="color:var(--muted)">It leaves only when you choose: a copy you save, sync you turn on, a question you send to Ask (to your own SecuRAX gateway), or live weather (only your area, rounded to about 11 km, to Open-Meteo). Check: with all four off, nothing is sent.</span></div>'
-      + '<div class="gm-promise"><b>Export everything in one tap, readable without us.</b> <span style="color:var(--muted)">Check: tap Save a copy, or open the readable copy under Settings, Backup.</span>'
-      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800;min-height:44px;margin-top:6px" onclick="gmClose();gmExportNow()">Save a copy</button></div>'
-      + '<div class="gm-promise"><b>Sync goes only to your own OneDrive, locked with your passphrase.</b> <span style="color:var(--muted)">Check: the sync screen names your OneDrive and says Microsoft sees ciphertext only.</span></div>'
-      + '<div class="gm-promise"><b>Every part can be replaced — the model, the cloud, the device.</b> <span style="color:var(--muted)">Check: move your backup to another device and it still opens.</span></div>'
+    var dark = curTheme() === "dark", installed = !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+    var go = '<svg class="sx-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+    function row(icon, title, desc, act) {
+      return '<button type="button" class="sx-row" onclick="' + act + '">' + icon + '<div><b>' + title + '</b>' + (desc ? '<span>' + desc + '</span>' : "") + '</div>' + go + '</button>';
+    }
+    function sw(title, on, act) {
+      return '<button type="button" class="sx-row" role="switch" aria-checked="' + on + '" onclick="' + act + '"><div><b>' + title + '</b></div><span class="sx-val">' + (on ? "On" : "Off") + '</span></button>';
+    }
+    // Grouped like the best phone settings (owner 2026-12-01): three tiles for what is used most, then rounded groups,
+    // each under a quiet heading, rows split by a hairline, a chevron where a row leads somewhere.
+    gmSheet('<div class="sx-sheet-t">Menu</div>'
+      + '<div class="sx-tiles">'
+      + '<button type="button" class="sx-tile" onclick="gmClose();gmExportNow()">' + SXI.save + 'Save a copy<small>encrypted</small></button>'
+      + '<button type="button" class="sx-tile" onclick="gmClose();toggleTheme()">' + SXI.theme + (dark ? "Light" : "Dark") + '<small>theme</small></button>'
+      + '<button type="button" class="sx-tile" onclick="gmClose();location.href=\'hub.html\'">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
+      + '</div>'
+      + '<div class="sx-rows sx-group">'
+      + row(SXI.person, "Edit profile", "Name, family, income and retirement age", "gmClose();editProfile()")
+      + row(SXI.life, "Your life", "Choose what applies to you", "gmClose();gmMineSheet()")
+      + '</div>'
+      + '<div class="sx-head">Preferences</div><div class="sx-rows sx-group">'
+      + '<details class="gm-menu-more sx-fold"><summary class="sx-row">' + SXI.gear + '<div><b>Settings (6)</b><span>Your life, motion, suggestions, light, thought</span></div><span class="sx-val">' + SXI.chev + '</span></summary>'
+      + '<div class="sx-sub">'
+      + row(SXI.life, "Your life: what applies to you", "Change what the app shows you", "gmClose();gmMineSheet()")
+      + sw("Motion and haptics", !G("gm_still", false), "gmToggleStill()")
+      + sw("Smart suggestions", !G("gm_smart_off", false), "gmToggleSmart()")
+      + sw("Show the focus timer", !!focusShow(), "gmToggleFocusShow()")
+      + sw("Ambient light in dark", G("gm_ambient", true) !== false, "gmToggleAmbient()")
+      + sw("Daily thought", thoughtOn(), "gmToggleThought()")
       + '</div></details>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();gmReport()">Report a problem or idea</button>'
-      + '</div><div style="font-size:12px;color:var(--muted);margin-top:12px">Life OS ' + esc(ver) + ' · your data stays on your devices</div>'
-      + '<button class="btn-sm" style="margin-top:12px;background:none;color:var(--muted)" onclick="gmClose()">Close</button>');
+      + (installed ? "" : row(SXI.install, "Install as an app", "On your home screen, works offline", "gmClose();gmInstall()"))
+      + '</div>'
+      + '<div class="sx-head">Get support</div><div class="sx-rows sx-group">'
+      + row(SXI.report, "Report a problem", "Tell us what went wrong, or an idea", "gmClose();gmReport()")
+      + '</div><div class="sx-foot">Life OS ' + esc(ver) + ' · your data stays on your devices</div>', { label: "Menu" });
   };
+
+
   function tactileCSS() {
     var st = document.getElementById("gmTactileCss");
     if (!st) { st = document.createElement("style"); st.id = "gmTactileCss"; }
@@ -9526,28 +9539,171 @@
       renderAll();
     }
   };
+  /* ── The shared bottom sheet (owner 2026-12-01). gmSheet(inner, {label}) opens it as #gmOverlay, so everything that
+     already knows the dialog (gmClose, the + hiding itself, Escape) knows the sheet. It rises from the bottom, has a handle
+     you pull down to close (or tap), closes on the scrim, on Escape and on Back, and gives the first box or button focus. */
+  var SXI = (function () {
+    function ic(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+    return {
+      note: ic('<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12.5h7M8.5 16h5"/>'),
+      spend: ic('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>'),
+      list: ic('<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.4l1.2 1.2 2-2.3M3.8 11.9l1.2 1.2 2-2.3M3.8 17.4l1.2 1.2 2-2.3"/>'),
+      save: ic('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>'),
+      theme: ic('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>'),
+      apps: ic('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
+      person: ic('<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>'),
+      life: ic('<path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/>'),
+      gear: ic('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'),
+      install: ic('<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M12 8v6M9.5 11.5L12 14l2.5-2.5"/>'),
+      report: ic('<path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.5v3.2M12 14h.01"/>'),
+      chev: ic('<path d="M9 6l6 6-6 6"/>')
+    };
+  })();
+  window.SXI = SXI;
+  window.gmSheet = function (inner, opts) {
+    opts = opts || {};
+    if (typeof gmClose === "function") gmClose();
+    var o = document.createElement("div"); o.id = "gmOverlay"; o.className = "sx-scrim";
+    var sh = document.createElement("div"); sh.className = "sx-sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true");
+    if (opts.label) sh.setAttribute("aria-label", opts.label);
+    sh.innerHTML = '<button type="button" class="sx-handle" aria-label="Close" onclick="gmClose()"></button>' + inner;
+    o.appendChild(sh);
+    o.addEventListener("click", function (e) { if (e.target === o) gmClose(); });
+    // Pull the sheet down to close it: it follows the finger, and past a quarter of its height (or a quick flick) it goes.
+    var y0 = null, t0 = 0, dy = 0;
+    function start(e) { if (sh.scrollTop > 0) return; y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; sh.classList.add("sx-drag"); }
+    function move(e) { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); if (dy > 0) { sh.style.transform = "translateY(" + dy + "px)"; if (e.cancelable) e.preventDefault(); } }
+    function end() {
+      if (y0 === null) return; y0 = null; sh.classList.remove("sx-drag");
+      var fast = dy > 40 && Date.now() - t0 < 250;
+      if (dy > sh.offsetHeight / 4 || fast) { gmClose(); return; }
+      sh.classList.add("sx-back"); sh.style.transform = ""; setTimeout(function () { sh.classList.remove("sx-back"); }, 280);
+    }
+    sh.addEventListener("touchstart", start, { passive: true });
+    sh.addEventListener("touchmove", move, { passive: false });
+    sh.addEventListener("touchend", end); sh.addEventListener("touchcancel", end);
+    document.body.appendChild(o);
+    // A box takes focus (the keyboard comes up); otherwise the sheet itself does, so a screen reader starts at its top and no
+    // tile looks chosen before the person chose it.
+    var f = sh.querySelector("input,textarea,select");
+    if (!f) { sh.setAttribute("tabindex", "-1"); f = sh; }
+    try { f.focus({ preventScroll: true }); } catch (e) {}
+    return sh;
+  };
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && document.querySelector("#gmOverlay.sx-scrim") && typeof gmClose === "function") gmClose();
+  });
+
+  /* The aura (owner 2026-12-01): the light behind the top of the page says the state before a word is read. Attention when
+     Today holds a red or amber number, calm when it does not, working while Ask is answering. Read from the same tiles
+     Today shows (gmVitalsHTML), so the colour can never disagree with the numbers. */
+  var _auraAsk = 0, _auraBase = "calm";
+  function auraEl() {
+    var a = document.getElementById("sxAura");
+    if (!a && document.body) { a = document.createElement("div"); a.id = "sxAura"; a.className = "sx-aura"; a.setAttribute("aria-hidden", "true");
+      a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i>'; document.body.insertBefore(a, document.body.firstChild); }
+    return a;
+  }
+  function auraBase() {
+    try {
+      var box = document.createElement("div"); box.innerHTML = window.gmVitalsHTML ? gmVitalsHTML() : "";
+      return box.querySelector('[data-state="low"],[data-state="watch"]') ? "attention" : "calm";
+    } catch (e) { return "calm"; }
+  }
+  function auraPaint() { auraEl(); document.documentElement.setAttribute("data-aura", _auraAsk > 0 ? "working" : _auraBase); }
+  window.gmAura = function () { _auraBase = auraBase(); auraPaint(); return document.documentElement.getAttribute("data-aura"); };
+  if (typeof window.fetch === "function") {
+    var _auraFetch = window.fetch;
+    window.fetch = function (url) {
+      var asking = /\/v1\/chat\/completions/.test(String(url && url.url || url || ""));
+      if (!asking) return _auraFetch.apply(this, arguments);
+      _auraAsk++; auraPaint();
+      var done = function () { _auraAsk = Math.max(0, _auraAsk - 1); auraPaint(); };
+      var pr = _auraFetch.apply(this, arguments);
+      pr.then(done, done);
+      return pr;
+    };
+  }
+  // A professional finish (owner 2026-12-01): an emoji at the start of a heading, a fold or a button reads as a toy, so it is
+  // dropped from what shows (the words stay; a control that is only an emoji keeps it, so nothing goes blank).
+  var EMOJI_LEAD = /^\s*(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍(?:\p{Extended_Pictographic}))*\s*/u;
+  function calmEmoji(root) {
+    try {
+      (root || document).querySelectorAll(".section.active h2,.section.active h3,.section.active .cat-t,.section.active summary,.section.active button,.section.active .btn,.section.active .btn-sm,#tabBar button").forEach(function (el) {
+        var n = el.firstChild; while (n && n.nodeType === 1 && !n.textContent.trim()) n = n.nextSibling;
+        if (!n || n.nodeType !== 3) return;
+        var t = n.nodeValue, m = t.match(EMOJI_LEAD);
+        if (m && t.slice(m[0].length).trim()) n.nodeValue = t.slice(m[0].length);
+      });
+    } catch (e) {}
+  }
+  window.gmCalmEmoji = calmEmoji;
+  var _auraRender = window.renderAll;
+  if (typeof _auraRender === "function") window.renderAll = function () {
+    var out = _auraRender.apply(this, arguments);
+    try { window.gmAura(); } catch (e) {}
+    calmEmoji(); setTimeout(calmEmoji, 0);   // again after every later renderer has drawn its part
+    return out;
+  };
+
   // A round + on every tab: one tap, one box, one Save. It keeps the line as a note, with no kind menu and no second
   // step (queue notes-keep). It hides itself while the app is locked or a dialog is up, so it never covers one.
   function noteFabHTML() {
     return '<button id="gmNoteFab" type="button" aria-label="New note" title="New note" onclick="gmNoteSheet()">+</button>';
   }
+  // The + sheet (owner 2026-12-01, on the shared bottom sheet): the box is up with the keyboard at once, then three big tiles,
+  // Note, Spend and Checklist. Enter saves a note. Typing an amount ("250 swiggy") turns the Spend tile into "Log ₹250 ·
+  // Food delivery", so a spend is one tap and lands in Money's own store (gm_spend), the one the bank-SMS reader fills.
+  function spendOf(t) {
+    t = String(t || "");
+    var m = t.replace(/,(?=\d{3}\b)/g, "").match(/(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d{1,2})?)\s*(k)?\b/i);
+    if (!m) return null;
+    var a = parseFloat(m[1]) * (m[2] ? 1000 : 1);
+    if (!(a > 0) || a > 1e8) return null;
+    var words = t.replace(m[0], " ").replace(/\s+/g, " ").trim();
+    var cat = (window.gmSpendCategory ? gmSpendCategory(words) : "") || "Other";
+    return { a: Math.round(a * 100) / 100, cat: cat, m: words.slice(0, 40) };
+  }
+  window.gmSpendOf = spendOf;
+  function rupees(n) { try { return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 }); } catch (e) { return "₹" + n; } }
+  function noteTiles(t) {
+    var sp = spendOf(t);
+    return '<button type="button" class="sx-tile" id="gmNoteAsNote" onclick="gmNoteSave()">' + SXI.note + 'Note</button>'
+      + '<button type="button" class="sx-tile" id="gmNoteAsSpend" onclick="gmNoteSpend()"' + (sp ? "" : ' aria-disabled="true"') + '>' + SXI.spend
+      + (sp ? 'Log ' + esc(rupees(sp.a)) + '<small>' + esc(sp.cat) + '</small>' : 'Spend<small>type an amount</small>') + '</button>'
+      + '<button type="button" class="sx-tile" id="gmNoteAsList" onclick="gmNoteList()">' + SXI.list + 'Checklist<small>split by commas</small></button>';
+  }
   window.gmNoteSheet = function () {
-    gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:10px">New note</div>'
-      + '<input type="text" id="gmNoteText" placeholder="One line is enough" aria-label="New note">'
-      + '<div style="display:flex;gap:8px"><button type="button" class="btn-sm" id="gmNoteSave" style="background:var(--gold);color:#0d1f35;font-weight:800;padding:9px 18px" onclick="gmNoteSave()">Save</button>'
-      + '<button type="button" class="btn-sm" onclick="gmClose()" style="background:var(--cardAlt);color:var(--muted);padding:9px 14px">Cancel</button></div>');
+    gmSheet('<input type="text" class="sx-pill" id="gmNoteText" placeholder="Note, spend or a list" aria-label="New note" autocomplete="off" enterkeyhint="done">'
+      + '<div class="sx-tiles" id="gmNoteTiles">' + noteTiles("") + '</div>', { label: "New note" });
     var inp = document.getElementById("gmNoteText");
-    if (inp) {
-      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") window.gmNoteSave(); });
-      try { inp.focus(); } catch (e) {}   // the keyboard is up at once: one tap, then type
-    }
+    if (!inp) return;
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); window.gmNoteSave(); } });
+    inp.addEventListener("input", function () { var tl = document.getElementById("gmNoteTiles"); if (tl) tl.innerHTML = noteTiles(inp.value); });
+    try { inp.focus(); } catch (e) {}   // the keyboard is up at once: one tap, then type
   };
+  function noteText() { var el = document.getElementById("gmNoteText"); return el ? String(el.value || "").trim() : ""; }
   window.gmNoteSave = function () {
-    var el = document.getElementById("gmNoteText");
-    if (gmInboxAdd(el ? el.value : "", "note")) {
-      gmClose();
-      if (typeof gmToast === "function") gmToast("Saved to Notes");
-    }
+    if (gmInboxAdd(noteText(), "note")) { gmClose(); if (typeof gmToast === "function") gmToast("Saved to Notes"); }
+    else { var el = document.getElementById("gmNoteText"); if (el) try { el.focus(); } catch (e) {} }
+  };
+  window.gmNoteSpend = function () {
+    var sp = spendOf(noteText());
+    if (!sp) { var el = document.getElementById("gmNoteText"); if (el) try { el.focus(); } catch (e) {} return; }
+    var a = G("gm_spend", []); if (!Array.isArray(a)) a = [];
+    a.unshift({ d: ymd(), a: sp.a, cat: sp.cat, m: sp.m, from: "tap" });
+    S_("gm_spend", a.slice(0, 400));
+    gmClose();
+    if (typeof gmToast === "function") gmToast(rupees(sp.a) + " logged to Money · " + sp.cat);
+  };
+  window.gmNoteList = function () {
+    var t = noteText(); if (!t) return;
+    var head = "", body = t, c = t.indexOf(":");
+    if (c > 0 && c < 40) { head = t.slice(0, c).trim(); body = t.slice(c + 1); }
+    var items = body.split(/[,\n;]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!items.length) return;
+    var text = (head || "Checklist") + "\n" + items.map(function (x) { return "- " + x; }).join("\n");
+    if (gmInboxAdd(text, "note")) { gmClose(); if (typeof gmToast === "function") gmToast(items.length + " item" + (items.length === 1 ? "" : "s") + " saved to Notes"); }
   };
 
   /* ── 8b. The lens: understand what you captured, on THIS device ──────────────
@@ -10067,7 +10223,7 @@
     var c = focusCands(), one = c[0];
     if (!one) return oneActionHTML();
     var h = one.stack ? oneActionHTML()
-      : '<div class="gm-one" style="background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:15px;margin-bottom:14px">'
+      : '<div class="gm-one" style="background:var(--card);border:1px solid rgba(138,180,248,.42);border-radius:14px;padding:15px;margin-bottom:14px">'
         + '<div style="font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step · the biggest risk first</div>'
         + '<div style="font-size:15px;font-weight:700;line-height:1.5;margin:8px 0 4px;color:var(--text)">' + one.text + '</div>'
         + '<div style="font-size:11.5px;color:var(--muted);line-height:1.6">' + one.why + ' Everything else waits below, folded.</div>'
@@ -11195,7 +11351,7 @@
       + ".gm-glyph{display:inline-grid;place-items:center;width:1.3em;height:1.3em;border-radius:50%;flex:none;vertical-align:-.28em;margin-inline-end:.18em;"
       + "background:radial-gradient(120% 120% at 30% 25%,#fffaf0 0%,#f4e9cb 55%,#e3d09c 100%);box-shadow:inset 0 0 0 1px rgba(176,138,48,.6),inset 0 -2px 4px rgba(120,90,20,.16),0 1px 2px rgba(13,31,53,.14)}"
       + ".gm-glyph>i{font-style:normal;font-size:.7em;line-height:1;filter:grayscale(1) sepia(1) saturate(2) hue-rotate(-12deg) brightness(.6) contrast(1.3)}"
-      + "html[data-theme=dark] .gm-glyph{background:radial-gradient(120% 120% at 30% 25%,#2a3a5c 0%,#18233f 60%,#0f1830 100%);box-shadow:inset 0 0 0 1px rgba(201,168,76,.65),0 1px 3px rgba(0,0,0,.4)}"
+      + "html[data-theme=dark] .gm-glyph{background:radial-gradient(120% 120% at 30% 25%,#2a3a5c 0%,#18233f 60%,#0f1830 100%);box-shadow:inset 0 0 0 1px rgba(138,180,248,.65),0 1px 3px rgba(0,0,0,.4)}"
       + "html[data-theme=dark] .gm-glyph>i{filter:grayscale(1) sepia(1) saturate(2.2) hue-rotate(-12deg) brightness(1.05) contrast(1.1)}"
       + ".cat-t .gm-glyph{width:1.15em;height:1.15em}.cat-t .gm-glyph>i{font-size:.62em}"
       + "html body .cat-t .pill{font-family:var(--font-ui);font-weight:600;letter-spacing:.1px;font-size:11px;line-height:1.3}"
@@ -11204,28 +11360,28 @@
       + "html body .kc.riskc .kv{display:flex;align-items:center;gap:6px}html body .kc.riskc .kv .gm-glyph{width:1.25em;height:1.25em;margin:0}"
       + "html body .cb.cb-p{background:none;border:0;color:var(--gold);font-size:15px;padding:0;line-height:1;text-shadow:0 1px 0 rgba(255,255,255,.4)}"
       + "html body .kc.riskc .ptrack{height:3px;opacity:.9}html body .kc.riskc .pfill{background:linear-gradient(90deg,#9c7a26,#d4af37 45%,#f7e7a8 70%,#c9a24a)}"
-      + "html body .kc.riskc.gm-start-here{box-shadow:0 0 0 1.5px var(--gold),0 8px 22px rgba(201,168,76,.18)}"
-      + ".gm-start{font-size:12px;font-weight:800;letter-spacing:.3px;color:#7a5a14;margin-top:6px}html[data-theme=dark] .gm-start{color:var(--gold)}"
+      + "html body .kc.riskc.gm-start-here{box-shadow:0 0 0 1.5px var(--gold),0 8px 22px rgba(138,180,248,.18)}"
+      + ".gm-start{font-size:12px;font-weight:800;letter-spacing:.3px;color:#0b57d0;margin-top:6px}html[data-theme=dark] .gm-start{color:var(--gold)}"
       // The stage chooser: one quiet segmented control instead of five chunky pills.
-      + ".gm-qtaps{display:grid;grid-template-columns:1fr;gap:8px}.gm-qtap{min-height:48px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:15px;font-weight:700;text-align:start;padding:10px 14px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(201,168,76,.25)}.gm-qtap:active{transform:scale(.98)}"
+      + ".gm-qtaps{display:grid;grid-template-columns:1fr;gap:8px}.gm-qtap{min-height:48px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:15px;font-weight:700;text-align:start;padding:10px 14px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(138,180,248,.25)}.gm-qtap:active{transform:scale(.98)}"
       // The Wheel's 1-10 keys: the keycap tray and the jade choice live in the shared look (guiding-map/shared/lux.css);
       // here only the Life OS's dark-theme context sits on top.
       + "html[data-theme=dark] body .ws-taps{background:linear-gradient(180deg,#0b1222,#121b31);box-shadow:inset 0 2px 7px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.05)}"
-      + "html[data-theme=dark] body .ws-tap{color:#ece8dd;border-color:rgba(201,168,76,.28);background:linear-gradient(180deg,#2a3858 0%,#1c2742 60%,#151e35 100%);box-shadow:0 3px 0 #070c18,0 5px 9px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}"
+      + "html[data-theme=dark] body .ws-tap{color:#ece8dd;border-color:rgba(138,180,248,.28);background:linear-gradient(180deg,#2a3858 0%,#1c2742 60%,#151e35 100%);box-shadow:0 3px 0 #070c18,0 5px 9px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}"
       + "html[data-theme=dark] body .ws-tap.on{color:#f4fffa;background-color:#0b5e48;background-image:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.08) 46%,rgba(255,255,255,0) 50%),linear-gradient(160deg,#25a27c 0%,#0b5e48 58%,#053226 100%)}"
-      + "html body .ws-row a[onclick^='gmSysOpen']{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;text-decoration:none;color:var(--text);background:rgba(255,255,255,.55);border:1px solid rgba(201,168,76,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.06)}"
-      + "html body .ws-row a[onclick^='gmSysOpen']::before{content:'\\2192';color:#7a5a14}html[data-theme=dark] body .ws-row a[onclick^='gmSysOpen']{background:rgba(255,255,255,.06)}"
+      + "html body .ws-row a[onclick^='gmSysOpen']{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;text-decoration:none;color:var(--text);background:rgba(255,255,255,.55);border:1px solid rgba(138,180,248,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.06)}"
+      + "html body .ws-row a[onclick^='gmSysOpen']::before{content:'\\2192';color:#0b57d0}html[data-theme=dark] body .ws-row a[onclick^='gmSysOpen']{background:rgba(255,255,255,.06)}"
       // Tick boxes (owner, 2026-11-13: "cheap, untidy"): a small round check inside a full 44 px tap area, gold coin when done.
       + "html body .gm-tap.gm-chk{position:relative;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:-10px 0 -10px -10px;border:0;background:transparent;background-image:none;box-shadow:none;color:transparent;font-size:0}"
       + "html body .gm-tap.gm-chk::before{content:'';position:absolute;inset:10px;border-radius:50%;border:1.8px solid rgba(150,118,48,.65);background:linear-gradient(180deg,#fffdf8,#efe7d6);box-shadow:inset 0 1px 2px rgba(60,45,20,.18)}"
       + "html body .gm-tap.gm-chk.on::before{border-color:#b8902f;background:linear-gradient(135deg,#e2c46e 0%,#f6e7ad 40%,#d4af37 70%,#ecd27e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 6px rgba(184,144,47,.35)}"
       + "html body .gm-tap.gm-chk.on::after{content:'';position:absolute;left:19px;top:14px;width:6px;height:12px;border:solid #1b1406;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
-      + "html[data-theme=dark] body .gm-tap.gm-chk::before{background:linear-gradient(180deg,#1f2a45,#151e35);border-color:rgba(201,168,76,.55)}"
+      + "html[data-theme=dark] body .gm-tap.gm-chk::before{background:linear-gradient(180deg,#1f2a45,#151e35);border-color:rgba(138,180,248,.55)}"
       // Controls in a row size to their content (LESSONS 2026-11-11): a full-width button beside text crushed it to one word a line.
       + "html body [style*='display:flex'] > button.btn,html body [style*='display:flex'] > .btn-sm{width:auto;flex:0 0 auto;max-width:60%}"
       // The metric map's labels: a small engraved tag, not a slab of gold.
-      + "html body .stk-k{background:none!important;background-image:none!important;box-shadow:none!important;border:0!important;color:#7a5a14!important;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border-radius:0;padding:0;margin-bottom:4px;display:block;min-height:0}"
-      + "html[data-theme=dark] body .stk-k{color:#d9bf86!important}"
+      + "html body .stk-k{background:none!important;background-image:none!important;box-shadow:none!important;border:0!important;color:#0b57d0!important;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border-radius:0;padding:0;margin-bottom:4px;display:block;min-height:0}"
+      + "html[data-theme=dark] body .stk-k{color:var(--muted)!important}"
       + "html body .guide-card>summary{display:flex;align-items:center;gap:10px;min-height:48px}html body .guide-card>summary .gm-glyph{font-size:22px}"
       + ".gm-gt{display:flex;flex-direction:column;gap:2px;min-width:0}.gm-gt small{font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:.02em}"
       // On a laptop: one centred reading column, like a well-set book, instead of cards stretched across the whole screen.
@@ -11237,30 +11393,30 @@
       // at all); they now mean the app's own palette.
       + ":root{--accent:#b8902f;--ok:var(--green);--line:var(--border);--q1:#c2410c}"
       + ".gs-list{display:flex;flex-direction:column;margin:6px 0}.gs{padding:9px 0;border-top:1px solid var(--border)}.gs:first-child{border-top:0}"
-      + ".gs-k{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#7a5a14;margin-bottom:2px}html[data-theme=dark] .gs-k{color:var(--gold)}"
+      + ".gs-k{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#0b57d0;margin-bottom:2px}html[data-theme=dark] .gs-k{color:var(--gold)}"
       + ".gs-v{font-size:13.5px;line-height:1.55;color:var(--text)}.gs-h{margin-top:10px;font-weight:800;font-size:13px}"
       + ".gs.gs-with-fig{display:flex;align-items:flex-start;gap:12px}.gs-fig{flex:0 0 auto}.gs-body{flex:1;min-width:0}"
       + ".gs-check{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(30,122,82,.08);border:1px solid rgba(30,122,82,.25);font-size:13px;line-height:1.5}"
       // The strength guide as a one-page workout card: a glance line above, cards that stack on a phone and wrap in a
       // row from 900 px, a gold number badge and dose chip, then the order strip below.
-      + ".gs-meta{font-size:12px;font-weight:800;letter-spacing:.02em;color:#7a5a14;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.35);border-radius:10px;padding:7px 10px;margin:2px 0 8px}"
+      + ".gs-meta{font-size:12px;font-weight:800;letter-spacing:.02em;color:#0b57d0;background:rgba(138,180,248,.12);border:1px solid rgba(138,180,248,.35);border-radius:10px;padding:7px 10px;margin:2px 0 8px}"
       + "html[data-theme=dark] .gs-meta{color:var(--gold)}"
       + ".gs-cards{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0}"
       + ".gs-cards .gs{padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card)}"
       + ".gs-card .gs-fig{max-width:240px;margin-bottom:6px}"
       + ".gm-watch{display:block;margin:4px auto 0;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}"
-      + ".gm-watch:hover{color:var(--text)}.gm-watch[aria-pressed=true]{color:var(--text);border-color:rgba(201,168,76,.6)}.gm-watch:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
+      + ".gm-watch:hover{color:var(--text)}.gm-watch[aria-pressed=true]{color:var(--text);border-color:rgba(138,180,248,.6)}.gm-watch:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + "@media (prefers-reduced-motion:reduce){.gm-watch{display:none}}"
       + ".gs-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}"
       + ".gs-num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#1b1406;font-weight:900;font-size:13px;flex:none}"
       + ".gs-name{font-weight:800;font-size:14px;color:var(--text)}"
-      + ".gs-dose{margin-inline-start:auto;font-size:11.5px;font-weight:800;color:#7a5a14;background:rgba(201,168,76,.14);border:1px solid rgba(201,168,76,.4);border-radius:999px;padding:2px 8px;white-space:nowrap}"
+      + ".gs-dose{margin-inline-start:auto;font-size:11.5px;font-weight:800;color:#0b57d0;background:rgba(138,180,248,.14);border:1px solid rgba(138,180,248,.4);border-radius:999px;padding:2px 8px;white-space:nowrap}"
       + "html[data-theme=dark] .gs-dose{color:var(--gold)}"
       + ".gs-how{margin:2px 0 0;padding-inline-start:17px}.gs-how li{margin:2px 0;line-height:1.45;font-size:13px}.gs-how li::marker{color:#b8902f}"
       + ".gs-easier{margin-top:8px;font-size:12.5px;line-height:1.45;color:var(--muted)}.gs-easier b{color:var(--text)}"
       + ".gs-flow{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;font-weight:800;font-size:13px}"
-      + ".gs-fn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(201,168,76,.6);color:var(--text)}"
-      + ".gs-repeat{margin-inline-start:6px;color:#7a5a14}html[data-theme=dark] .gs-repeat{color:var(--gold)}"
+      + ".gs-fn{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid rgba(138,180,248,.6);color:var(--text)}"
+      + ".gs-repeat{margin-inline-start:6px;color:#0b57d0}html[data-theme=dark] .gs-repeat{color:var(--gold)}"
       + "@media (min-width:900px){.gs-cards{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}"
       // Money meters: the healthy zone and your value are labelled on the track, with a scale beneath.
       + "html body .meter-track{position:relative;height:10px;border-radius:99px;background:var(--cardAlt);margin:30px 0 4px;overflow:visible}"
@@ -11268,20 +11424,20 @@
       + ".meter-band-l{position:absolute;top:13px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:800;color:#0f4d33;background:var(--card);padding:0 5px;border-radius:5px;white-space:nowrap}"
       + "html body .meter-dot{position:absolute;top:50%;width:16px;height:16px;margin-left:-8px;transform:translateY(-50%);border-radius:50%;background:#fff;border:3px solid #b8902f;box-shadow:0 1px 4px rgba(0,0,0,.25)}"
       + "html[data-theme=dark] .meter-band-l{color:var(--green)}"
-      + ".meter-you{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;white-space:nowrap;color:var(--text);background:var(--card);border:1px solid rgba(201,168,76,.6);border-radius:999px;padding:1px 7px}"
+      + ".meter-you{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;white-space:nowrap;color:var(--text);background:var(--card);border:1px solid rgba(138,180,248,.6);border-radius:999px;padding:1px 7px}"
       + ".meter-scale{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin:16px 0 4px}"
       + "html body .gm-energy{margin-top:0;max-width:300px;flex:1 1 220px}"
-      + "html body .gm-tap.gm-also{gap:8px;padding:0 14px 0 8px;min-height:44px;border-radius:999px;background:var(--card);border:1px solid rgba(201,168,76,.45);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.06)}"
+      + "html body .gm-tap.gm-also{gap:8px;padding:0 14px 0 8px;min-height:44px;border-radius:999px;background:var(--card);border:1px solid rgba(138,180,248,.45);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.06)}"
       + ".gm-also-t{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.6px solid rgba(150,118,48,.6);font-size:13px;font-weight:900;color:#f4fffa;background:transparent}"
       + "html body .gm-tap.gm-also.on{background:var(--card);border-color:rgba(11,94,72,.6);color:var(--text)}html body .gm-tap.gm-also.on .gm-also-t{background:linear-gradient(160deg,#1f8f6d,#0b5e48);border-color:#0b5e48}"
       + ".pb-list{margin:4px 0 8px;padding-inline-start:18px}.pb-list li{margin:3px 0;line-height:1.5}.pb-list li::marker{color:#b8902f}"
       + ".pb-num{padding-inline-start:22px}.pb-num li::marker{font-weight:800}"
       + "html body .kr .chips{display:flex;flex-wrap:nowrap;gap:2px;padding:3px;border-radius:12px;background:var(--cardAlt);border:1px solid var(--border);width:100%;box-sizing:border-box;overflow-x:auto}"
       + "html body .kr .chips .chip{flex:1 1 auto;background:transparent;background-image:none;border:0;box-shadow:none;color:var(--muted);padding:8px 4px;border-radius:9px;font-weight:600;font-size:12px;white-space:nowrap;text-shadow:none}"
-      + "html body .kr .chips .chip.on{background:var(--card);background-image:none;color:var(--text);font-weight:800;box-shadow:0 1px 3px rgba(13,31,53,.14),inset 0 0 0 1px rgba(201,168,76,.6)}"
+      + "html body .kr .chips .chip.on{background:var(--card);background-image:none;color:var(--text);font-weight:800;box-shadow:0 1px 3px rgba(13,31,53,.14),inset 0 0 0 1px rgba(138,180,248,.6)}"
       + "html body .okr-grade{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1}"
       + ".gm-okr-acts{display:flex;align-items:center;gap:8px;margin-top:12px}"
-      + "html body .gm-btn-ghost{background:transparent;color:var(--text);border:1px solid rgba(201,168,76,.75);box-shadow:none;font-weight:700}"
+      + "html body .gm-btn-ghost{background:transparent;color:var(--text);border:1px solid rgba(138,180,248,.75);box-shadow:none;font-weight:700}"
       + "html body .gm-quiet,html body #sections .gm-quiet{background:none!important;box-shadow:none!important;border:0!important;min-height:44px}"
       + ".gm-quiet{margin-inline-start:auto;background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;padding:10px 4px;cursor:pointer}"
       // The spending plan: the healthy band is visible on the bar, so the verdict needs no reading.
@@ -11291,9 +11447,9 @@
       + "html body .kc.riskc .kv .gm-glyph{width:1.45em;height:1.45em}"
       // My numbers: a compact row with a gold cue, so a folded card never reads as an empty box.
       + "html body details.gm-nums{padding:4px 14px}html body details.gm-nums>summary{display:flex;align-items:center;gap:4px;min-height:44px}"
-      + "html body details.gm-nums>summary::after{content:'Update \\203A';margin-inline-start:auto;color:#7a5a14;font-weight:800;font-size:12.5px}"
+      + "html body details.gm-nums>summary::after{content:'Update \\203A';margin-inline-start:auto;color:#0b57d0;font-weight:800;font-size:12.5px}"
       + "html[data-theme=dark] body details.gm-nums>summary::after{color:var(--gold)}html body details.gm-nums[open]>summary::after{content:'Done'}"
-      + ".csp-zone{position:absolute;top:0;bottom:0;border-inline:1.5px solid rgba(201,168,76,.9);background:rgba(201,168,76,.14);pointer-events:none}"
+      + ".csp-zone{position:absolute;top:0;bottom:0;border-inline:1.5px solid rgba(138,180,248,.9);background:rgba(138,180,248,.14);pointer-events:none}"
       // Simple mode: a healthy verdict waits under the card's one "N things are fine" line (slice 2, 2026-11-26).
       + "html body .gm-fine-hidden{display:none!important}html body .gm-fine-line{margin-top:6px}";
     document.head.appendChild(st);
@@ -11664,7 +11820,7 @@
       + ".gm-lock-go{width:100%;min-height:52px;border-radius:16px;border:0;cursor:pointer;color:#2b1b03;border:1px solid #8a6418;background-color:#e0bb66;background-image:var(--sx-gold-face,linear-gradient(180deg,#fff4d2 0%,#f4dc98 16%,#e0bb66 36%,#bf9038 49%,#b3872f 53%,#c99c45 62%,#e3c06d 80%,#f3d991 92%,#c9a04a 100%));box-shadow:inset 0 1px 0 rgba(255,250,232,.95),inset 0 -1px 0 rgba(96,64,10,.55),inset 0 0 0 1px rgba(255,236,180,.18),0 1px 0 rgba(255,255,255,.06),0 2px 4px rgba(70,46,6,.35),0 10px 24px rgba(0,0,0,.32);text-shadow:0 1px 0 rgba(255,244,214,.6)}"
       + ".gm-lock-rec{margin-top:16px;text-align:start}.gm-lock-rec summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center}.gm-lock-rec input{width:100%;min-height:48px;font-size:16px;letter-spacing:.1em;text-align:center;margin:6px 0;border-radius:12px}"
       + ".gm-lock-rec button{width:100%;min-height:46px;border-radius:12px;border:1px solid rgba(217,183,90,.6);background:transparent;color:#eef3f8;font-weight:700}.gm-lock-msg{min-height:20px;margin-top:10px;color:#f0b8a8;font-size:13px}"
-      + ".gm-lock-code{font-family:ui-monospace,Menlo,monospace;font-size:18px;letter-spacing:.12em;text-align:center;padding:12px;border-radius:12px;border:1px dashed rgba(201,168,76,.7);background:var(--cardAlt)}";
+      + ".gm-lock-code{font-family:ui-monospace,Menlo,monospace;font-size:18px;letter-spacing:.12em;text-align:center;padding:12px;border-radius:12px;border:1px dashed rgba(138,180,248,.7);background:var(--cardAlt)}";
     document.head.appendChild(st);
   } catch (x) {}
   // always paint once: when the app is not locked (no record, or a damaged one) this clears the boot veil's gm-locked guess,
@@ -12266,6 +12422,7 @@
   // What a card built for the shop pays back (checked 14 Nov 2026; the card guide's RULES say the same in words).
   var BEST = [[/swiggy|instamart/i, /swiggy/i, .10, "HDFC Swiggy"], [/amazon|amzn/i, /amazon pay/i, .05, "Amazon Pay ICICI"], [/flipkart|myntra|cleartrip/i, /flipkart/i, .05, "a Flipkart card"]];
   function first(list, t) { var h = list.filter(function (x) { return x[1].test(t); })[0]; return h ? h[0] : ""; }
+  window.gmSpendCategory = function (t) { return first(CATS, String(t || "")); };   // the + sheet's Spend tile uses the same list
   function amountOf(t) { AMT.lastIndex = 0; var m = AMT.exec(t); return m ? parseFloat(m[1].replace(/,/g, "")) : null; }
   function dayOf(t) {
     var m = t.match(/\b(\d{1,2})[-\/ ](\d{1,2}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:[-\/ ](\d{2,4}))?/i);
@@ -12573,20 +12730,20 @@
       + "#sections .pd-step{border:1px solid var(--border);border-radius:16px;padding:15px}"
       + "#sections .pd-step.done{opacity:1;background:linear-gradient(90deg,rgba(31,138,99,.10),rgba(31,138,99,0) 45%),var(--card)}"
       + "#sections .pd-step.done::before{content:'';position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(#6ee0a8,#13704f)}"
-      + "#sections .pd-step.current{border:1.5px solid #c9a84c;box-shadow:0 0 0 4px rgba(232,201,106,.14),0 10px 26px rgba(120,90,20,.12);"
+      + "#sections .pd-step.current{border:1.5px solid #8ab4f8;box-shadow:0 0 0 4px rgba(168,199,250,.14),0 10px 26px rgba(120,90,20,.12);"
       + "background:linear-gradient(135deg,rgba(249,215,122,.12),rgba(249,215,122,0) 55%),var(--card)}"
       + "#sections .pd-ico{width:36px;height:36px;font-size:15px;color:#3a4052;border:1px solid rgba(150,160,190,.40);"
       + "background:radial-gradient(130% 110% at 25% 10%,#ffffff 0%,#f3f1ec 40%,#e3e6ef 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -4px 8px rgba(120,130,170,.15),0 2px 6px rgba(40,50,80,.10)}"
       + "html[data-theme=dark] #sections .pd-ico{color:#ece7dc;border-color:rgba(150,170,220,.25);background:radial-gradient(130% 110% at 25% 10%,#454b5e 0%,#30343f 55%,#24272f 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 8px rgba(0,0,0,.35)}"
       + "#sections .pd-step.done .pd-ico,html[data-theme=dark] #sections .pd-step.done .pd-ico{color:#fff;border:0;"
       + "background:radial-gradient(80% 60% at 30% 15%,rgba(255,255,255,.38),rgba(255,255,255,0) 60%),linear-gradient(150deg,#2a9d72 0%,#13704f 60%,#0a4434 100%);"
-      + "box-shadow:0 0 0 1.5px rgba(232,201,106,.9),inset 0 -4px 8px rgba(0,30,20,.35),0 3px 8px rgba(13,85,65,.30)}"
+      + "box-shadow:0 0 0 1.5px rgba(168,199,250,.9),inset 0 -4px 8px rgba(0,30,20,.35),0 3px 8px rgba(13,85,65,.30)}"
       + "#sections .pd-step.current .pd-ico,html[data-theme=dark] #sections .pd-step.current .pd-ico{color:#2a1703;border:0;"
       + "background:radial-gradient(80% 60% at 30% 15%,rgba(255,250,225,.6),rgba(255,255,255,0) 60%),linear-gradient(160deg,#f9d77a 0%,#e6a632 55%,#b8711a 100%);"
-      + "box-shadow:0 0 0 1.5px rgba(232,201,106,.9),0 0 14px rgba(240,181,74,.45)}"
+      + "box-shadow:0 0 0 1.5px rgba(168,199,250,.9),0 0 14px rgba(240,181,74,.45)}"
       + "#sections .csp-track{height:12px;overflow:visible;background:rgba(120,130,160,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}"
       + "#sections .csp-fill{border-radius:99px;border:0!important}"
-      + "#sections .csp-zone{position:absolute;top:-3px;bottom:-3px;border-radius:3px;background:rgba(232,201,106,.20);border-left:2px solid #c9a84c;border-right:2px solid #c9a84c;pointer-events:none}"
+      + "#sections .csp-zone{position:absolute;top:-3px;bottom:-3px;border-radius:3px;background:rgba(168,199,250,.20);border-left:2px solid #8ab4f8;border-right:2px solid #8ab4f8;pointer-events:none}"
       + "@media (prefers-reduced-motion:reduce){#sections .gm-d3::before{transition:none}}";
     document.head.appendChild(gemCss);
   } catch (e) {}

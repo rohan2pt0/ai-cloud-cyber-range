@@ -18,16 +18,18 @@ function boot(phone, simple) {
 const doms = [boot(true, true), boot(false, true), boot(true, false), boot(false, false)];
 setTimeout(() => {
   const [ps, ws, pf, wf] = doms.map(x => { x.window.goTab("today"); return x.window; });
-  // The Menu: five in view and Close; the switches folded.
+  // The Menu (owner 2026-12-01, the shared bottom sheet): three big tiles (Save a copy, the theme, All apps), then rows that
+  // each say what they do (Edit profile, Install, Settings, Report), the switches folded under a closed Settings (5).
   ps.gmMenu();
-  const dlg = [...ps.document.querySelectorAll("button")].filter(b => /Edit profile/.test(b.textContent))[0];
-  const box = dlg && dlg.closest("div[style*='grid']");
-  const shown = box ? [...box.children].filter(x => x.tagName === "BUTTON").map(b => b.textContent) : [];
-  ok("the Menu shows five items", shown.length === 5 && /All apps/.test(shown[0]) && /Report/.test(shown[4]), shown.join(" | "));
-  const more = box && box.querySelector("details.gm-menu-more");
+  const sheet = ps.document.querySelector("#gmOverlay .sx-sheet");
+  const tiles = sheet ? [...sheet.querySelectorAll(".sx-tiles .sx-tile")].map(b => b.textContent) : [];
+  ok("the Menu is the bottom sheet with three tiles first", tiles.length === 3 && /Save a copy/.test(tiles[0]) && /All apps/.test(tiles[2]), tiles.join(" | "));
+  const rows = sheet ? [...sheet.querySelectorAll(".sx-rows > .sx-row")] : [];
+  ok("each row in view says what it does", rows.length >= 3 && rows.every(r => r.querySelector("span")) && /Edit profile/.test(rows[0].textContent) && /Report/.test(rows[rows.length - 1].textContent), rows.map(r => r.textContent).join(" | "));
+  const more = sheet && sheet.querySelector("details.gm-menu-more");
   ok("the five switches and Your life are folded under a closed Settings (6)", more && !more.open && /Settings \(6\)/.test(more.querySelector("summary").textContent) && /Your life/.test(more.textContent)
-    && more.querySelectorAll("button[role=switch]").length === 5);
-  ok("…with their own handlers", more && /gmToggleStill/.test(more.innerHTML) && /gmToggleSmart/.test(more.innerHTML) && /gmToggleFocusShow/.test(more.innerHTML) && /gmToggleAmbient/.test(more.innerHTML) && /gmToggleThought/.test(more.innerHTML));
+    && more.querySelectorAll("button[role=switch]").length === 5 && /gmToggleThought/.test(more.innerHTML));
+  ok("…with their own handlers", more && /gmToggleStill/.test(more.innerHTML) && /gmToggleSmart/.test(more.innerHTML) && /gmToggleFocusShow/.test(more.innerHTML) && /gmToggleAmbient/.test(more.innerHTML));
   // Simple Today on a phone: only the red and amber numbers in view after the check-in; green ones inside More for today.
   function check(w, label) {
     const d = w.document, sec = d.querySelector("#sections .section.active"), v = d.getElementById("gmVitals");

@@ -68,13 +68,13 @@ def test_every_app_builds_the_same_night_sky_and_seal_in():
 
 
 def test_one_type_pair_and_the_touch_engine_ride_in_every_app():
-    """The type pair (the house serif for display, Jost for text; both SIL OFL, embedded so they work offline) and the touch
-    and light engine (shared/touch.js) are built into every app from the one copy (owner, 2026-11-14)."""
+    """One typeface (Google Sans Flex, SIL OFL, embedded so it works offline; owner 2026-12-01, replacing the 2026-11-14 pair)
+    and the touch and light engine (shared/touch.js) are built into every app from the one copy."""
     import base64
-    jost = (ROOT / "guiding-map" / "fonts" / "Jost-Variable.woff2").read_bytes()
-    assert jost[:4] == b"wOF2" and len(jost) < 40_000
-    assert (ROOT / "guiding-map" / "fonts" / "Jost-OFL.txt").exists(), "a bundled font ships its OFL licence"
-    b64 = base64.b64encode(jost).decode()
+    face = (ROOT / "guiding-map" / "fonts" / "GoogleSansFlex-Latin.woff2").read_bytes()
+    assert face[:4] == b"wOF2" and len(face) < 64_000
+    assert (ROOT / "guiding-map" / "fonts" / "GoogleSansFlex-OFL.txt").exists(), "a bundled font ships its OFL licence"
+    b64 = base64.b64encode(face).decode()
     touch = (ROOT / "guiding-map" / "shared" / "touch.js").read_text("utf-8")
     mark = "SecuRAX shared touch and light"
     assert mark in touch and "prefers-reduced-motion" in touch and "passive: true" in touch
@@ -83,10 +83,9 @@ def test_one_type_pair_and_the_touch_engine_ride_in_every_app():
     spec = importlib.util.spec_from_file_location("oskit_for_type", ROOT / "governance" / "oskit.py")
     ok = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ok)
-    serif = base64.b64encode((ROOT / "guiding-map" / "fonts" / "InstrumentSerif-Regular.woff2").read_bytes()).decode()
     for eid, e in ok.editions(include_templates=False).items():
         page = ok.render(e)["index.html"].decode("utf-8")
-        assert b64 in page and serif in page and mark in page, f"the {eid} edition carries both faces and the touch engine"
+        assert b64 in page and mark in page, f"the {eid} edition carries the typeface and the touch engine"
     css = SX.read_text("utf-8")
     for token in ("--sx-serif:", "--sx-sans:", "--sx-platinum-face:", ".sx-glass{", ".sx-velvet{", ".sx-seal-gem{"):
         assert token in css, token

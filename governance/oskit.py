@@ -245,16 +245,16 @@ def _script_json(e: dict) -> str:
 
 
 def _fonts() -> str:
-    """The estate's two faces (guiding-map/fonts, SIL OFL), embedded as data URIs so an edition works offline: the display
-    serif from the design standard and the shared sans."""
+    """The estate's one typeface (guiding-map/fonts, SIL OFL), embedded as a data URI so an edition works offline: Google
+    Sans Flex for text and headings alike (owner 2026-12-01: the typography of the best phone apps, every SecuRAX app)."""
     import base64
     out = []
-    for fam, f, w in (("Instrument Serif", "InstrumentSerif-Regular.woff2", "400"), ("Jost", "Jost-Variable.woff2", "100 900")):
+    for fam, f, w in (("Google Sans Flex", "GoogleSansFlex-Latin.woff2", "100 1000"),):
         p = GM / "fonts" / f
         if p.is_file():
             out.append(f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;"
                        f"src:url(data:font/woff2;base64,{base64.b64encode(p.read_bytes()).decode()}) format('woff2')}}")
-    return "/* Instrument Serif and Jost, SIL Open Font License 1.1: guiding-map/fonts */" + "".join(out) + "\n"
+    return "/* Google Sans Flex, SIL Open Font License 1.1: guiding-map/fonts */" + "".join(out) + "\n"
 
 
 def render(e: dict) -> dict[str, bytes]:

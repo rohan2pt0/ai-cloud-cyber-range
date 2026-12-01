@@ -61,8 +61,9 @@ const INTEL_JS = "window.GM_INTEL = " + JSON.stringify(INTEL).replace(/<\/(scrip
 // The SecuRAX shared look (guiding-map/shared/lux.css): ONE source every app builds in (reuse-first). It loads before the
 // app's own styles, so an app adds context on top and never keeps a private copy of a shared primitive.
 const SX_FILE = require("path").join(__dirname, "shared", "lux.css");
-// The shared sans (Jost, SIL OFL, guiding-map/fonts) rides with the shared look as a data URI, so it works offline.
-const SX_FONT = "/* Jost, SIL Open Font License 1.1: guiding-map/fonts/Jost-OFL.txt */@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64," + fs.readFileSync(require("path").join(__dirname, "fonts", "Jost-Variable.woff2")).toString("base64") + ") format('woff2')}\n";
+// The shared sans (Google Sans Flex, SIL OFL 1.1, guiding-map/fonts; owner 2026-12-01: "the professionalism of their
+// typography") rides with the shared look as a data URI, so it works offline. One variable file (Latin), weights 100-1000.
+const SX_FONT = "/* Google Sans Flex, SIL Open Font License 1.1: guiding-map/fonts/GoogleSansFlex-OFL.txt */@font-face{font-family:'Google Sans Flex';font-style:normal;font-weight:100 1000;font-display:swap;src:url(data:font/woff2;base64," + fs.readFileSync(require("path").join(__dirname, "fonts", "GoogleSansFlex-Latin.woff2")).toString("base64") + ") format('woff2')}\n";
 const SX_JS = fs.existsSync(SX_FILE) ? "(function(){try{var s=document.createElement('style');s.id='sxLux';s.textContent=" + JSON.stringify(SX_FONT + fs.readFileSync(SX_FILE, "utf8")).replace(/<\/(style|script)/gi, "<\\/$1") + ";document.head.appendChild(s);}catch(e){}})();\n" : "";
 // The SecuRAX shared scripts (shared/*.js: the night sky, touch and light): the same engines every app builds in (reuse-first).
 const SHARED_DIR = require("path").join(__dirname, "shared");

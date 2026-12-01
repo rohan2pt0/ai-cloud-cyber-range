@@ -1,5 +1,5 @@
 // v110: ambient light in dark (owner, 2026-11-15: "like a luxury car at night, calm light on every button"). In dark the
-// primary is an obsidian control with a champagne rim, never an ivory slab; ambient light adds a light line, a halo, lit
+// primary is a graphite control with an accent rim, never an ivory slab; ambient light adds a light line, a halo, lit
 // hairlines, a light strip on the bottom bar and lit fields, and has an off switch in Menu, Settings. A bare small button
 // never shows the browser's grey in either theme. The Map's label pills become a gold eyebrow (they clipped "QUARTERLY"
 // and were gold on gold), and the materials engine no longer paints them. jsdom sees the stylesheet text, not the
@@ -17,18 +17,18 @@ const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 
 const mat = fs.readFileSync(path.join(__dirname, '..', 'shared', 'materials.js'), 'utf8');
 setTimeout(() => {
   const w = dom.window, d = w.document, css = () => (d.getElementById("gmPremiumCss") || {}).textContent || "";
-  ok("the dark primary is obsidian with a champagne rim, not var(--text)",
-    /html\[data-theme=dark\] \.btn-p[^{]*\{background:linear-gradient\(180deg,#2c2925,#1c1a18\)!important;color:#f3e2b8/.test(css()));
-  ok("ambient light gives the primary a halo", /html\[data-theme=dark\]:not\(\.gm-amb-off\) \.btn-p[^{]*\{box-shadow:[^}]*0 0 22px rgba\(233,201,138,\.26\)/.test(css()));
+  ok("the dark primary is graphite with an accent rim, not var(--text) (owner 2026-12-01: no flat yellow)",
+    /html\[data-theme=dark\] \.btn-p[^{]*\{background:linear-gradient\(180deg,#2d3139,#1f2228\)!important;color:#e8eaed/.test(css()));
+  ok("ambient light gives the primary a halo", /html\[data-theme=dark\]:not\(\.gm-amb-off\) \.btn-p[^{]*\{box-shadow:[^}]*0 0 22px rgba\(168,199,250,\.26\)/.test(css()));
   ok("the bottom bar carries a light strip", /:not\(\.gm-amb-off\) #gmNav::before\{content:''/.test(css()));
-  ok("fields light up while typing", /:not\(\.gm-amb-off\) #sections input[^{]*:focus[^{]*\{border-color:rgba\(233,201,138,\.68\)/.test(css()));
+  ok("fields light up while typing", /:not\(\.gm-amb-off\) #sections input[^{]*:focus[^{]*\{border-color:rgba\(168,199,250,\.68\)/.test(css()));
   ok("a bare small button never shows the browser grey", /\.btn-sm:not\(\[style\*=background\]\):not\(\.btn-p\)\{background:transparent!important/.test(css()));
   ok("reduced motion removes the press glow", /prefers-reduced-motion:reduce\)\{[^}]*gm-amb-off[^}]*\{transition:none!important\}/.test(css()));
   ok("ambient light is on by default", !d.documentElement.classList.contains("gm-amb-off"));
   w.gmToggleAmbient();
   ok("the switch turns it off (and remembers)", d.documentElement.classList.contains("gm-amb-off") && w.localStorage.getItem("gm_ambient") === "false");
   const menu = d.body.innerHTML;
-  ok("Settings shows the switch and counts six", /Ambient light in dark: off/.test(menu) && /Settings \(6\)/.test(menu));
+  ok("Settings shows the switch and counts six", /Ambient light in dark[\s\S]{0,80}?>Off</.test(menu) && /Settings \(6\)/.test(menu));
   w.gmToggleAmbient();
   ok("and on again", !d.documentElement.classList.contains("gm-amb-off"));
   ok("the materials engine no longer paints the Map labels", mat.indexOf('".stk-k"') < 0);
