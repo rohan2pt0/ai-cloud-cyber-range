@@ -274,6 +274,10 @@ details[open]:not(.sx-fold)>summary::after{transform:rotate(180deg)}
 .sx-ac-chip:active{background:var(--sx-tile-press)}
 .sx-ac-chip:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 @media (prefers-reduced-motion:reduce){.sx-ac{animation:none}}
+.gm-x{position:absolute;top:8px;inset-inline-end:8px;z-index:3;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:22px;background:var(--sx-tile-bg);color:var(--text);cursor:pointer;box-shadow:none!important}
+.gm-x:active{background:var(--sx-tile-press)}
+.gm-x:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sx-sheet .gm-x{top:10px}
 /* ── Adapters: map each app's own class names onto the shared look (no private copies of the rules above) ── */
 /* Kit editions (Vantage and others): header as the night sky with a gold crest, gold primary, midnight nav with a gold active key. */
 body > header.sx-sky h1, body > header.sx-sky h1 small{color:#eef3f8}
