@@ -20649,6 +20649,47 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
 (function () {
   function G(k, d) { var v; try { var s = localStorage.getItem(k); if (!s) return d; v = JSON.parse(s); } catch (e) { return d; } return (v === null || typeof v !== typeof d || Array.isArray(v) !== Array.isArray(d)) ? d : v; }
   function norm(s) { return String(s === null || s === undefined ? "" : s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  // Fuzzy find (queue find-fuzzy, 2026-12-01): a typo or a word prefix still finds the thing, but an exact match ranks
+  // above a prefix, and a prefix above a typo. No library: a bounded edit distance that counts a swapped pair as one slip.
+  function osa(a, b) {
+    var la = a.length, lb = b.length, d = [], i, j;
+    for (i = 0; i <= la; i++) { d[i] = [i]; }
+    for (j = 0; j <= lb; j++) { d[0][j] = j; }
+    for (i = 1; i <= la; i++) {
+      for (j = 1; j <= lb; j++) {
+        var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+        if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[la][lb];
+  }
+  function atWordStart(field, nq) {
+    var i = -1;
+    while ((i = field.indexOf(nq, i + 1)) >= 0) if (i === 0 || !/[a-z0-9]/.test(field.charAt(i - 1))) return true;
+    return false;
+  }
+  function wholeWord(field, nq) {
+    var i = -1;
+    while ((i = field.indexOf(nq, i + 1)) >= 0) if ((i === 0 || !/[a-z0-9]/.test(field.charAt(i - 1))) && !/[a-z0-9]/.test(field.charAt(i + nq.length))) return true;
+    return false;
+  }
+  function scoreField(field, nq) {
+    if (!field) return 0;
+    if (field.indexOf(nq) >= 0) {   // an exact substring, best when it is a whole word
+      if (wholeWord(field, nq)) return 6;
+      if (atWordStart(field, nq)) return 5;
+      return 4;
+    }
+    if (nq.length < 4) return 0;    // a query this short must match exactly
+    var ws = field.split(/[^a-z0-9]+/);
+    for (var i = 0; i < ws.length; i++) {
+      var w = ws[i]; if (!w) continue;
+      var bound = w.length >= 8 ? 2 : w.length >= 4 ? 1 : 0;
+      if (bound && Math.abs(nq.length - w.length) <= bound && osa(nq, w) <= bound) return 3;
+    }
+    return 0;
+  }
   function words(v) { return typeof v === "string" ? v : typeof v === "number" && isFinite(v) ? String(v) : ""; }
   function esc(s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function lakh(n) { n = +n; return isFinite(n) && n > 0 ? "\u20b9" + (n >= 1e7 ? (n / 1e7).toFixed(1).replace(/\.0$/, "") + " crore" : (n / 1e5).toFixed(n >= 1e6 ? 1 : 0).replace(/\.0$/, "") + " lakh") : ""; }
@@ -20663,9 +20704,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var kinds = [["Goals", []], ["Homes", []], ["People", []], ["Policies", []], ["Coming up", []]];
     var seen = {};
     var add = function (gi, t, sub, go) {
-      if (norm(t).indexOf(nq) < 0 && norm(sub).indexOf(nq) < 0) return;
+      var sc = Math.max(scoreField(norm(t), nq), scoreField(norm(sub), nq));
+      if (!sc) return;
       var key = gi + "|" + t + "|" + sub; if (seen[key]) return; seen[key] = 1;
-      if (kinds[gi][1].length < 8) kinds[gi][1].push({ t: t, sub: sub, go: go });
+      kinds[gi][1].push({ t: t, sub: sub, go: go, sc: sc });
     };
     try {   // goals: the quarter's objectives and their key results (sovS)
       var s = G("sovS", { okrs: [] });
@@ -20698,7 +20740,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     try {   // coming up: birthdays, a loan's last EMI, rent, renewals and the month-end check-in
       coming().forEach(function (x) { if (x && words(x.t)) add(4, words(x.t), words(x.s) || (x.days >= 0 ? "In " + x.days + " days" : "The date has passed; check it"), "today"); });
     } catch (e) {}
-    return kinds.filter(function (k) { return k[1].length; }).map(function (k) { return { kind: k[0], items: k[1] }; });
+    return kinds.filter(function (k) { return k[1].length; }).map(function (k) {
+      k[1].sort(function (a, b) { return b.sc - a.sc; });
+      return { kind: k[0], items: k[1].slice(0, 8).map(function (x) { return { t: x.t, sub: x.sub, go: x.go }; }) };
+    });
   };
   window.gmFindOpen = function () {
     if (typeof gmDlg !== "function") return;
