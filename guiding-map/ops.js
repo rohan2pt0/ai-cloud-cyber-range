@@ -7241,7 +7241,7 @@
   function calmTodayHTML() {
     var more = dueNowHTML() + (inRecovery() ? "" : driftHTML() + resHTML()) + msTodayHTML() + insightHTML() + estateHTML();
     var open = G("gm_more_today", false) === true;
-    return '<div class="section active">' + greetHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
+    return '<div class="section active">' + greetHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + stillWorthLine() + stillDroppedHTML() + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
       + (more.replace(/<[^>]*>/g, "").trim() ? '<details class="road-col gm-more-today"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)">'
         + '<summary style="cursor:pointer;font-weight:800;font-size:13px">More today <span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 what is due, your week, calendar, estate</span></summary>'
         + '<div style="margin-top:10px">' + more + '</div></details>' : "")
@@ -9867,6 +9867,77 @@
     return h + '</div>';
   }
   window.inboxHTML = inboxHTML;
+  /* ── 9c. Is this still worth doing? (queue still-worth-it, owner 2026-12-01) ─────────
+     Notes are not a graveyard. An open item older than three weeks, not kept since, asks its one quiet question on Today:
+     keep it, or let it go. Keep resets the clock (asks again in three weeks); Let go drops it, and it stays restorable
+     under "Let go (n)" for 30 days. Nothing shows when nothing waits. */
+  var STILL_WAIT_DAYS = 21, STILL_DROP_DAYS = 30;
+  function ibMs(v) {
+    if (typeof v === "number" && isFinite(v)) return v;
+    if (typeof v !== "string" || !v) return null;
+    var t = Date.parse(v); return isNaN(t) ? null : t;
+  }
+  function stillAgeDays(v) { var t = ibMs(v); return t === null ? null : Math.floor((Date.now() - t) / 864e5); }
+  function stillRef(x) {                                       // the last time it was kept, else when it was made
+    if (!x || typeof x !== "object") return null;
+    var k = ibMs(x.kept); if (k !== null) return k;
+    return ibMs(x.created);
+  }
+  function stillWaiting() {
+    return ibAll().filter(function (x) {
+      if (!x || x.done) return false;
+      var d = stillAgeDays(stillRef(x));
+      return d !== null && d > STILL_WAIT_DAYS;
+    });
+  }
+  function stillDropped() {
+    return ibAll().filter(function (x) {
+      if (!x || !x.dropped) return false;
+      var d = stillAgeDays(x.dropped);
+      return d !== null && d <= STILL_DROP_DAYS;
+    });
+  }
+  function stillWorthLine() {
+    var w = stillWaiting(); if (!w.length) return "";
+    return '<button type="button" class="gm-quiet gm-still" style="min-height:44px" onclick="gmStillWorthOpen()">'
+      + w.length + ' note' + (w.length === 1 ? "" : "s") + ' waiting over 3 weeks \u00b7 Keep or let go</button>';
+  }
+  window.gmStillWorthLine = stillWorthLine;
+  window.gmStillWorthOpen = function () {
+    var w = stillWaiting();
+    if (!w.length) return;
+    var rows = w.map(function (x) {
+      return '<div class="ibrow"><div class="ibt"><b>' + esc(x.next || x.t) + '</b>'
+        + '<div class="ibsub">' + esc(IB_KINDS[x.kind] || "Note") + ' \u00b7 waited over 3 weeks</div></div>'
+        + '<button class="btn" style="min-height:44px" onclick="gmStillWorthKeep(\'' + ibSafe(x.id) + '\')">Keep</button>'
+        + '<button class="btn" style="min-height:44px" onclick="gmStillWorthDrop(\'' + ibSafe(x.id) + '\')">Let go</button></div>';
+    }).join("");
+    gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:6px">Keep or let go</div>'
+      + '<div style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:10px">These have waited over three weeks. Keeping one asks again in three weeks; letting it go keeps it restorable for 30 days.</div>'
+      + rows
+      + '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:9px 14px;min-height:44px" onclick="gmClose()">Close</button></div>');
+  };
+  window.gmStillWorthKeep = function (id) {
+    var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) x.kept = Date.now(); });
+    ibSave(a); if (typeof gmClose === "function") gmClose(); renderAll();
+  };
+  window.gmStillWorthDrop = function (id) {
+    var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) { x.done = "dropped"; x.dropped = ymd(); } });
+    ibSave(a); if (typeof gmClose === "function") gmClose(); renderAll();
+  };
+  window.gmStillWorthRestore = function (id) {
+    var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) { x.done = ""; x.dropped = ""; } });
+    ibSave(a); renderAll();
+  };
+  function stillDroppedHTML() {
+    var dd = stillDropped(); if (!dd.length) return "";
+    return '<details class="ibnotes"><summary>Let go (' + dd.length + ')</summary>'
+      + dd.map(function (x) {
+        return '<div class="ibrow"><div class="ibt"><b>' + esc(x.next || x.t) + '</b><div class="ibsub">Let go, restorable for 30 days</div></div>'
+          + '<button class="btn" style="min-height:44px" onclick="gmStillWorthRestore(\'' + ibSafe(x.id) + '\')">Bring back</button></div>';
+      }).join("") + '</details>';
+  }
+  window.gmStillWorthDroppedHTML = stillDroppedHTML;
   function inboxNudgeHTML() {
     var st = gmInboxStats();
     if (!st.decide && !st.due) return "";
@@ -10569,7 +10640,7 @@
     }
     else if (curTab === "today") {
       box.insertAdjacentHTML("afterbegin", greetHTML() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
-        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()));
+        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine() + stillDroppedHTML());
     }
     if (curTab === "today") { var unsaved = gmUnsavedLine(); if (unsaved) box.insertAdjacentHTML("afterbegin", tdNote(4, unsaved)); }
     if (curTab === "today" && G("gm_ms_needs_signin", false) === true && G("gm_ms_cfg", null)) {
