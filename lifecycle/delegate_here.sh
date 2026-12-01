@@ -14,6 +14,7 @@ TRIES="${2:-3}"
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 RUNG_FILE=".autobuild-rung"    # written by agent(); the commit below names it in its Built-by trailer, then it is gitignored
+rm -f "$RUNG_FILE"    # a rung left by an earlier run must never name this one
 
 # A brief one model can finish alone is one step: short, its test named, no slow audit (.claude/skills/delegate/GOLDEN-BRIEF.md).
 # Stop here, in a second, rather than after an hour of a model reading and planning. DELEGATE_FORCE=1 sends it anyway.
@@ -71,6 +72,7 @@ if [ -f "$RUNG_FILE" ]; then
     { git log -1 --format=%B; printf '\nBuilt-by: %s\n' "$rung"; } | git commit -q --amend -F -
   fi
 fi
+rm -f "$RUNG_FILE"    # one run's rung never names the next run's commit
 br="autobuild/$(python3 lifecycle/autobuild_ci.py slug)-here-$(date -u +%Y%m%d%H%M)"
 git push -q origin "HEAD:refs/heads/$br"
 echo "PUSHED $br"
