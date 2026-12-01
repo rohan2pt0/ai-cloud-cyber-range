@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<!-- No flash of the old design on refresh (owner 2026-12-01): the page stays in its own background colour until the current
+     design has drawn its first screen (the bottom nav exists), then shows in one step. A 5 s timer always lifts the veil, so a
+     fault can never leave a blank page (LESSONS 2026-11-15: whatever sets an early guess must always settle it). -->
+<style>html.gm-booting body{visibility:hidden}html.gm-booting{background:#0b111c}@media (prefers-color-scheme:light){html.gm-booting{background:#f6f3ee}}</style>
+<script>(function(){var d=document.documentElement;d.classList.add("gm-booting");var t0=Date.now();function lift(){d.classList.remove("gm-booting")}function ready(){return document.getElementById("gmNav")||document.querySelector("#gmLock,.gm-lock")}function tick(){if(ready()||Date.now()-t0>5000){requestAnimationFrame(lift);return}requestAnimationFrame(tick)}setTimeout(lift,5000);requestAnimationFrame(tick)})();</script>
 <!-- Boot veil (owner 2026-11-15: the app froze on the old legacy screen before the lock showed). Nothing of the page is shown
      until the Life OS has drawn its own first screen; a locked app is locked from the very first frame. A 4-second release
      means a script error can never leave a blank page. -->
