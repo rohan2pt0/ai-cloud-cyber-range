@@ -2758,7 +2758,7 @@ function gmConfirm(msg,cb){
 function gmToast(msg){
   var t=document.getElementById('gmToast'); if(t)t.remove();
   t=document.createElement('div'); t.id='gmToast';
-  t.style.cssText='position:fixed;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#2f3136;color:#e8eaed;border:0;padding:12px 18px;border-radius:14px;font-weight:500;font-size:12.5px;z-index:9999;max-width:88%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);';
+  t.style.cssText='position:fixed;pointer-events:none;bottom:calc(84px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#2f3136;color:#e8eaed;border:0;padding:12px 18px;border-radius:14px;font-weight:500;font-size:12.5px;z-index:9999;max-width:88%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.4);';
   t.textContent=msg;
   document.body.appendChild(t);
   setTimeout(function(){ var x=document.getElementById('gmToast'); if(x)x.remove(); },3000);
