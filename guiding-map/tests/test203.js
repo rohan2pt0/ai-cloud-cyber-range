@@ -1,7 +1,7 @@
 // test203: one thought for the day (queue daily-thought). It is drawn from the person's lowest-scored wheel area, so it
 // meets them where they are; the same date gives the same line on every device (indexed by the day of the year); and the
-// Menu switch (gm_thought_off) can hide it. The career batch (career-4 upward) adds 44 more lines from named
-// public-domain passages. Fake data only.
+// Menu switch (gm_thought_off) can hide it. The career batch (career-4 upward) adds 44 more lines and the money batch
+// (money-4 upward) adds 43 more, all from named public-domain passages. Fake data only.
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const prof = { name: "Fake", dob: "1990-05-15", country: "India", cur: "INR", gross: 300000, net: 200000, exp: 90000, sav: 400000,
@@ -14,11 +14,13 @@ const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 
   } });
 setTimeout(() => {
   const w = dom.window;
-  // 1. the thoughts ship inlined: 3 seeds for each wheel area, plus 44 more career lines (career-4 upward)
+  // 1. the thoughts ship inlined: 3 seeds for each wheel area, plus 44 career lines (career-4 upward) and 43 money
+  //    lines (money-4 upward)
   const all = (w.GM_THOUGHTS && Array.isArray(w.GM_THOUGHTS.thoughts)) ? w.GM_THOUGHTS.thoughts : [];
-  ok("the thoughts are inlined", all.length === 68, String(all.length));
+  ok("the thoughts are inlined", all.length === 111, String(all.length));
   const areas = {}; all.forEach(t => { areas[t.area] = (areas[t.area] || 0) + 1; });
-  ok("every wheel area has three thoughts, and career has 47", w.WHEEL_DIMS.every(d => areas[d[0]] === (d[0] === "career" ? 47 : 3)), JSON.stringify(areas));
+  ok("every wheel area has three thoughts, career has 47 and money has 46",
+    w.WHEEL_DIMS.every(d => areas[d[0]] === (d[0] === "career" ? 47 : (d[0] === "money" ? 46 : 3))), JSON.stringify(areas));
   const sources = all.every(t => t.id && t.who && t.src && t.text && t.text.length < 140);
   ok("every thought has an id, who, src and a short text", sources);
   // 1b. the 44 new career lines run career-4 to career-47, from named public-domain passages, with no repeated line
@@ -38,6 +40,18 @@ setTimeout(() => {
   const texts = {}; let tdup = "";
   career.forEach(t => { if (texts[t.text]) tdup = t.text; texts[t.text] = 1; });
   ok("no career line repeats", !tdup, tdup);
+  // 1d. the 43 new money lines run money-4 to money-46, from named public-domain passages, with no repeated line
+  const money = all.filter(t => t.area === "money");
+  const mids = new Set(money.map(t => t.id));
+  const midsOk = Array.from({ length: 46 }, (_, i) => "money-" + (i + 1)).every(id => mids.has(id));
+  ok("money has ids money-1 up to money-46", midsOk && money.length === 46);
+  const moneyAllowed = allowed.concat(["Discourses ", "Kabir, ", "Vivekananda, ", "Franklin, "]);
+  const mNamed = money.every(t => moneyAllowed.some(p => t.src.indexOf(p) === 0));
+  ok("every money source is a named public-domain passage", mNamed,
+    money.filter(t => !moneyAllowed.some(p => t.src.indexOf(p) === 0)).map(t => t.src).join(", "));
+  const mtexts = {}; let mtdup = "";
+  money.forEach(t => { if (mtexts[t.text]) mtdup = t.text; mtexts[t.text] = 1; });
+  ok("no money line repeats", !mtdup, mtdup);
   // 2. the same date gives the same thought; the next day gives another
   w.S = w.S || {}; w.S.wheel = {};
   const a = w.gmThought("2026-06-01"), b = w.gmThought("2026-06-01"), c = w.gmThought("2026-06-02");
