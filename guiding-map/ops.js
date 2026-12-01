@@ -9647,7 +9647,15 @@
       return box.querySelector('[data-state="low"],[data-state="watch"]') ? "attention" : "calm";
     } catch (e) { return "calm"; }
   }
-  function auraPaint() { auraEl(); document.documentElement.setAttribute("data-aura", _auraAsk > 0 ? "working" : _auraBase); }
+  function auraHeader() {
+    var h = document.querySelector("#dash header") || document.querySelector("body > header");
+    if (!h || h.querySelector(".sx-aura-h")) return;
+    var a = document.createElement("div"); a.className = "sx-aura-h"; a.setAttribute("aria-hidden", "true");
+    a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i>';
+    if (getComputedStyle(h).position === "static") h.style.position = "relative";
+    h.insertBefore(a, h.firstChild);
+  }
+  function auraPaint() { auraEl(); auraHeader(); document.documentElement.setAttribute("data-aura", _auraAsk > 0 ? "working" : _auraBase); }
   window.gmAura = function () { _auraBase = auraBase(); auraPaint(); return document.documentElement.getAttribute("data-aura"); };
   if (typeof window.fetch === "function") {
     var _auraFetch = window.fetch;
