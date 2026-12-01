@@ -29,7 +29,7 @@ setTimeout(async () => {
     release(); await pr; await new Promise(r => setTimeout(r, 0));
     ok("after the answer it goes back", aura() === "calm" || aura() === "attention", aura());
     const css = d.getElementById("sxLux") ? d.getElementById("sxLux").textContent : "";
-    ok("the aura sits behind the page and holds still with reduced motion", /\.sx-aura\{[^}]*z-index:-1/.test(css) && /prefers-reduced-motion:reduce\)\{\.sx-aura i\{transition:none\}/.test(css));
+    ok("the aura sits behind the page and holds still with reduced motion", /\.sx-aura\{[^}]*z-index:-1/.test(css) && /prefers-reduced-motion:reduce\)\{\.sx-aura i,\.sx-aura-h i\{transition:none\}/.test(css));
   } catch (err) { F++; e.push("threw " + err.message); }
   console.log("test215 aura: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x)); process.exit(F ? 1 : 0);
 }, 1500);
