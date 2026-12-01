@@ -9500,7 +9500,10 @@
       + '<div style="display:flex;gap:8px"><button type="button" class="btn-sm" id="gmNoteSave" style="background:var(--gold);color:#0d1f35;font-weight:800;padding:9px 18px" onclick="gmNoteSave()">Save</button>'
       + '<button type="button" class="btn-sm" onclick="gmClose()" style="background:var(--cardAlt);color:var(--muted);padding:9px 14px">Cancel</button></div>');
     var inp = document.getElementById("gmNoteText");
-    if (inp) inp.addEventListener("keydown", function (e) { if (e.key === "Enter") window.gmNoteSave(); });
+    if (inp) {
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") window.gmNoteSave(); });
+      try { inp.focus(); } catch (e) {}   // the keyboard is up at once: one tap, then type
+    }
   };
   window.gmNoteSave = function () {
     var el = document.getElementById("gmNoteText");
