@@ -6817,7 +6817,7 @@
     return '<svg viewBox="0 0 24 24" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
   };
   var NAV_MAIN = [["today", navIco('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'), "Today"],
-    ["inbox", navIco('<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>'), "Inbox"],
+    ["inbox", navIco('<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>'), "Notes"],
     ["okr", navIco('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'), "Goals"],
     ["ask", navIco('<path d="M4 5h16v11H9l-5 4z"/>'), "Ask"]];
   var _navMore = false;
@@ -6872,13 +6872,17 @@
       + "body.gm-compact header .lt2,body.gm-compact .hero{display:none}"
       + "body.gm-compact header .logo-ring{width:26px;height:26px;font-size:12px}"
       + "body.gm-compact header .hdr-btn{padding:4px 8px;font-size:10.5px}"
-      + "}";
+      + "}"
+      + "#gmNoteFab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:52px;height:52px;min-width:52px;min-height:52px;border-radius:50%;border:0;background:var(--gold);color:#0d1f35;font-size:26px;line-height:1;font-weight:800;z-index:460;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}"
+      + "#gmNoteFab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
+      + "html.gm-locked #gmNoteFab,body:has(#gmOverlay) #gmNoteFab,body:has(#gmMoreSheet.on) #gmNoteFab{display:none!important}";
     document.head.appendChild(st);
   }
   function navRender() {
     navCSS();
     var old = document.getElementById("gmNav"); if (old) old.parentNode.removeChild(old);
     var oldS = document.getElementById("gmMoreSheet"); if (oldS) oldS.parentNode.removeChild(oldS);
+    var oldF = document.getElementById("gmNoteFab"); if (oldF) oldF.parentNode.removeChild(oldF);
     if (typeof TABS === "undefined") return;
     var main = NAV_MAIN.map(function (n) { return n[0]; }), inMore = main.indexOf(curTab) < 0;
     var h = '<nav id="gmNav" aria-label="Main">';
@@ -6986,6 +6990,7 @@
       }
       sh += '<button role="menuitem" onclick="location.href=\'hub.html\'">\u25C6 All apps</button><button role="menuitem" onclick="gmSimple(true)">Back to simple</button></div></details></div></div>';
     }
+    h += noteFabHTML();
     document.body.insertAdjacentHTML("beforeend", sh + h);
   }
   var _compactTick = false;
@@ -7241,7 +7246,7 @@
   function calmTodayHTML() {
     var more = dueNowHTML() + (inRecovery() ? "" : driftHTML() + resHTML()) + msTodayHTML() + insightHTML() + estateHTML();
     var open = G("gm_more_today", false) === true;
-    return '<div class="section active">' + greetHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + (window.gmStillWorthLine ? gmStillWorthLine() : "") + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
+    return '<div class="section active">' + greetHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + (window.gmStillWorthLine ? gmStillWorthLine() : "") + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + gmThoughtHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
       + (more.replace(/<[^>]*>/g, "").trim() ? '<details class="road-col gm-more-today"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)">'
         + '<summary style="cursor:pointer;font-weight:800;font-size:13px">More today <span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 what is due, your week, calendar, estate</span></summary>'
         + '<div style="margin-top:10px">' + more + '</div></details>' : "")
@@ -9288,6 +9293,42 @@
     try { mineMaybe(); } catch (e) {}
     return out;
   };
+  /* ── A thought for the day (queue daily-thought): one quiet line of old, public-domain wisdom, chosen from the
+     person's lowest-scored wheel area so it meets them where they are. The seed lines live in
+     guiding-map/thoughts/thoughts.json (window.GM_THOUGHTS, inlined by build.js). The same day gives the same line
+     on every device, because it is indexed by the day of the year. The Menu switch (gm_thought_off) hides it. ── */
+  function thoughtOn() { return G("gm_thought_off", false) !== true; }
+  function gmThought(date) {
+    var all = (typeof window !== "undefined" && window.GM_THOUGHTS && Array.isArray(window.GM_THOUGHTS.thoughts)) ? window.GM_THOUGHTS.thoughts : [];
+    if (!all.length) return null;
+    var d = date ? new Date(date) : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    var start = new Date(d.getFullYear(), 0, 0);
+    var doy = Math.floor((d - start) / 864e5);                       // 1..365, so the same day keeps the same line
+    var pool = all;
+    var w = (typeof S !== "undefined" && S && S.wheel && typeof S.wheel === "object") ? S.wheel : null;
+    var dims = (typeof WHEEL_DIMS !== "undefined") ? WHEEL_DIMS : [];
+    if (w && dims.length) {
+      var low = null, lowV = null;
+      dims.forEach(function (dim) {
+        var v = w[dim[0]];
+        if (v === undefined || v === null || v === "") return;
+        v = +v; if (!isFinite(v)) return;
+        if (lowV === null || v < lowV) { lowV = v; low = dim[0]; }
+      });
+      if (low) { var sub = all.filter(function (t) { return t.area === low; }); if (sub.length) pool = sub; }
+    }
+    return pool[((doy - 1) % pool.length + pool.length) % pool.length];
+  }
+  window.gmThought = gmThought;
+  function gmThoughtHTML() {
+    if (!thoughtOn()) return "";
+    var t = gmThought(); if (!t) return "";
+    return '<div class="gm-thought" style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:-4px 0 14px">'
+      + esc(t.text) + '<div style="font-size:10.5px;margin-top:3px;opacity:.85">' + esc(t.who) + ' \u00b7 ' + esc(t.src) + '</div></div>';
+  }
+  window.gmThoughtHTML = gmThoughtHTML;
+  window.gmToggleThought = function () { S_("gm_thought_off", thoughtOn()); try { renderAll(); } catch (e) {} try { gmMenu(); } catch (e) {} };
   window.gmMenu = function () {
     var ver = (document.getElementById("app_ver") || {}).textContent || "";
     gmDlg('<div style="font-weight:800;font-size:16px;margin-bottom:12px">Menu</div>'
@@ -9296,12 +9337,13 @@
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();editProfile()">Edit profile</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();toggleTheme()">Switch to ' + (curTheme() === "dark" ? "light" : "dark") + ' theme</button>'
       + ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) ? "" : '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();gmInstall()">Install as an app (phone or computer)</button>')
-      + '<details class="gm-menu-more"><summary>Settings (5)</summary><div style="display:grid;gap:8px;margin-top:8px">'
+      + '<details class="gm-menu-more"><summary>Settings (6)</summary><div style="display:grid;gap:8px;margin-top:8px">'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" onclick="gmClose();gmMineSheet()">Your life: what applies to you</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (!G("gm_still", false)) + '" onclick="gmToggleStill()">Motion and haptics: ' + (G("gm_still", false) ? "off" : "on") + '</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (!G("gm_smart_off", false)) + '" onclick="gmToggleSmart()">Smart suggestions: ' + (G("gm_smart_off", false) ? "off" : "on") + '</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + focusShow() + '" onclick="gmToggleFocusShow()">Show the focus timer: ' + (focusShow() ? "on" : "off") + '</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (G("gm_ambient", true) !== false) + '" onclick="gmToggleAmbient()">Ambient light in dark: ' + (G("gm_ambient", true) === false ? "off" : "on") + '</button></div></details>'
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (G("gm_ambient", true) !== false) + '" onclick="gmToggleAmbient()">Ambient light in dark: ' + (G("gm_ambient", true) === false ? "off" : "on") + '</button>'
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + thoughtOn() + '" onclick="gmToggleThought()">Daily thought: ' + (thoughtOn() ? "on" : "off") + '</button></div></details>'
       + '<details class="gm-menu-more"><summary>Our promise to you (5)</summary><div style="display:grid;gap:8px;margin-top:8px">'
       + '<div class="gm-promise"><b>Works with no internet.</b> <span style="color:var(--muted)">Check: once it has opened on this device, turn off Wi-Fi and mobile data and open it again — it still works.</span></div>'
       + '<div class="gm-promise"><b>Your data stays on this device.</b> <span style="color:var(--muted)">It leaves only when you choose: a copy you save, sync you turn on, a question you send to Ask (to your own SecuRAX gateway), or live weather (only your area, rounded to about 11 km, to Open-Meteo). Check: with all four off, nothing is sent.</span></div>'
@@ -9482,6 +9524,29 @@
       el.value = ""; gmReadClear();
       if (typeof gmToast === "function") gmToast("Captured. Decide it below when you are ready.");
       renderAll();
+    }
+  };
+  // A round + on every tab: one tap, one box, one Save. It keeps the line as a note, with no kind menu and no second
+  // step (queue notes-keep). It hides itself while the app is locked or a dialog is up, so it never covers one.
+  function noteFabHTML() {
+    return '<button id="gmNoteFab" type="button" aria-label="New note" title="New note" onclick="gmNoteSheet()">+</button>';
+  }
+  window.gmNoteSheet = function () {
+    gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:10px">New note</div>'
+      + '<input type="text" id="gmNoteText" placeholder="One line is enough" aria-label="New note">'
+      + '<div style="display:flex;gap:8px"><button type="button" class="btn-sm" id="gmNoteSave" style="background:var(--gold);color:#0d1f35;font-weight:800;padding:9px 18px" onclick="gmNoteSave()">Save</button>'
+      + '<button type="button" class="btn-sm" onclick="gmClose()" style="background:var(--cardAlt);color:var(--muted);padding:9px 14px">Cancel</button></div>');
+    var inp = document.getElementById("gmNoteText");
+    if (inp) {
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") window.gmNoteSave(); });
+      try { inp.focus(); } catch (e) {}   // the keyboard is up at once: one tap, then type
+    }
+  };
+  window.gmNoteSave = function () {
+    var el = document.getElementById("gmNoteText");
+    if (gmInboxAdd(el ? el.value : "", "note")) {
+      gmClose();
+      if (typeof gmToast === "function") gmToast("Saved to Notes");
     }
   };
 
@@ -9820,7 +9885,7 @@
     var actions = a.filter(function (x) { return !x.done && x.due; }).sort(function (p, q) { return p.due < q.due ? -1 : 1; });
     var notes = a.filter(function (x) { return x.kind === "note" && !x.done; });
     var ropen = G("gm_review_open", "");
-    var h = '<div class="section active"><h2>Inbox</h2>' + (window.gmStillWorthDroppedHTML ? gmStillWorthDroppedHTML() : "")
+    var h = '<div class="section active"><h2>Notes</h2>' + (window.gmStillWorthDroppedHTML ? gmStillWorthDroppedHTML() : "")
       + '<div class="ibcap"><input id="ibText" placeholder="What\u2019s on your mind? One line is enough." onkeydown="if(event.key===\'Enter\')gmInboxCapture()" aria-label="Capture">'
       + '<select id="ibKind" aria-label="Kind">' + Object.keys(IB_KINDS).map(function (k) { return '<option value="' + k + '">' + IB_KINDS[k] + '</option>'; }).join("") + '</select>'
       + '<button class="btn' + (decide.length ? "" : " primary") + '" onclick="gmInboxCapture()">Add</button>'
@@ -10642,7 +10707,7 @@
     }
     else if (curTab === "today") {
       box.insertAdjacentHTML("afterbegin", greetHTML() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
-        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine());
+        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + gmThoughtHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine());
     }
     if (curTab === "today") { var unsaved = gmUnsavedLine(); if (unsaved) box.insertAdjacentHTML("afterbegin", tdNote(4, unsaved)); }
     if (curTab === "today" && G("gm_ms_needs_signin", false) === true && G("gm_ms_cfg", null)) {
@@ -12418,7 +12483,7 @@
     var d3 = s.querySelector(".gm-d3"); if (!d3) return;
     var anchor = d3; while (anchor.parentNode && anchor.parentNode !== s) anchor = anchor.parentNode;
     // A visible reward stays in view (test36: "your estate had your back" is never folded); everything else folds.
-    var rest = []; for (var n = anchor.nextElementSibling; n; n = n.nextElementSibling) { if (!/had your back/i.test(n.textContent || "") && !(n.matches(".gm-one") || n.querySelector(".gm-one"))) rest.push(n); }   // the one next step stays too
+    var rest = []; for (var n = anchor.nextElementSibling; n; n = n.nextElementSibling) { if (!/had your back/i.test(n.textContent || "") && !(n.matches(".gm-one") || n.querySelector(".gm-one")) && !n.classList.contains("gm-thought")) rest.push(n); }   // the one next step stays too
     // The numbers that need attention stay in view (owner 2026-11-26): red and amber first, worst first (low before watch);
     // every number that is fine waits in More for today. With none at risk, one calm line says so and no number shows.
     var vit = document.getElementById("gmVitals");
