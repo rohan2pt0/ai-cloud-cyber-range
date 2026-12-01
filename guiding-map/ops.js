@@ -8799,7 +8799,7 @@
       + "::selection{background:rgba(138,180,248,.35);color:inherit}"
       + "*{scrollbar-width:thin;scrollbar-color:rgba(138,180,248,.45) transparent}"
       // The confirmation pill: frosted midnight glass with a gold hairline.
-      + "#gmToast{background:linear-gradient(180deg,rgba(18,30,52,.92),rgba(10,18,34,.94))!important;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);border:1px solid rgba(138,180,248,.55)!important;color:#f3e2a6!important;border-radius:999px!important;padding:12px 20px!important;box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10)!important;letter-spacing:.01em}"
+      + "#gmToast{background:rgba(47,49,54,.96)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:0!important;color:#e8eaed!important;font-weight:500;box-shadow:0 6px 20px rgba(0,0,0,.32)!important;border-radius:999px!important;padding:12px 20px!important;box-shadow:0 12px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.10)!important;letter-spacing:.01em}"
       // The pop-up sheet: a jewellery-box lid, with a gold handle and a gold hairline along the top.
       + ".modal{box-shadow:0 -18px 48px rgba(0,0,0,.28),inset 0 1px 0 rgba(138,180,248,.45)!important}"
       + ".gm-guard{position:relative;display:inline-flex;flex-direction:column;gap:8px;perspective:600px}"
@@ -9587,10 +9587,25 @@
       return pr;
     };
   }
+  // A professional finish (owner 2026-12-01): an emoji at the start of a heading, a fold or a button reads as a toy, so it is
+  // dropped from what shows (the words stay; a control that is only an emoji keeps it, so nothing goes blank).
+  var EMOJI_LEAD = /^\s*(?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍(?:\p{Extended_Pictographic}))*\s*/u;
+  function calmEmoji(root) {
+    try {
+      (root || document).querySelectorAll(".section.active h2,.section.active h3,.section.active .cat-t,.section.active summary,.section.active button,.section.active .btn,.section.active .btn-sm,#tabBar button").forEach(function (el) {
+        var n = el.firstChild; while (n && n.nodeType === 1 && !n.textContent.trim()) n = n.nextSibling;
+        if (!n || n.nodeType !== 3) return;
+        var t = n.nodeValue, m = t.match(EMOJI_LEAD);
+        if (m && t.slice(m[0].length).trim()) n.nodeValue = t.slice(m[0].length);
+      });
+    } catch (e) {}
+  }
+  window.gmCalmEmoji = calmEmoji;
   var _auraRender = window.renderAll;
   if (typeof _auraRender === "function") window.renderAll = function () {
     var out = _auraRender.apply(this, arguments);
     try { window.gmAura(); } catch (e) {}
+    calmEmoji(); setTimeout(calmEmoji, 0);   // again after every later renderer has drawn its part
     return out;
   };
 
@@ -11256,7 +11271,7 @@
       + "html body [style*='display:flex'] > button.btn,html body [style*='display:flex'] > .btn-sm{width:auto;flex:0 0 auto;max-width:60%}"
       // The metric map's labels: a small engraved tag, not a slab of gold.
       + "html body .stk-k{background:none!important;background-image:none!important;box-shadow:none!important;border:0!important;color:#0b57d0!important;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border-radius:0;padding:0;margin-bottom:4px;display:block;min-height:0}"
-      + "html[data-theme=dark] body .stk-k{color:#d9bf86!important}"
+      + "html[data-theme=dark] body .stk-k{color:var(--muted)!important}"
       + "html body .guide-card>summary{display:flex;align-items:center;gap:10px;min-height:48px}html body .guide-card>summary .gm-glyph{font-size:22px}"
       + ".gm-gt{display:flex;flex-direction:column;gap:2px;min-width:0}.gm-gt small{font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:.02em}"
       // On a laptop: one centred reading column, like a well-set book, instead of cards stretched across the whole screen.
