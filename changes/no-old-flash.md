@@ -1,0 +1,1 @@
+Life OS: a refresh no longer flashes the old design for a second; the page stays in its background colour until the current design has drawn, then shows in one step, and a 5 s timer always lifts the veil.
