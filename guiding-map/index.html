@@ -58,7 +58,7 @@ html[data-theme="dark"] .road-h{color:var(--text);}
 body{font-family:var(--font-ui);background:var(--bg);color:var(--text);font-size:14px;letter-spacing:-.011em;font-feature-settings:'kern' 1,'liga' 1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;}
 .wizard{min-height:100vh;}
 .wiz-header{background:var(--navy);padding:16px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;}
-.wiz-logo{width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:800;font-size:14px;}
+.wiz-logo{width:36px;height:36px;border-radius:50%;border:1px solid rgba(138,180,248,.42);display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:800;font-size:14px;}
 .wiz-title{color:#fff;font-family:var(--font-display);font-weight:800;letter-spacing:-.022em;font-size:15px;}
 .wiz-sub{color:rgba(255,255,255,.45);font-size:10px;letter-spacing:1px;text-transform:uppercase;}
 .wiz-body{padding:22px 18px 40px;max-width:520px;margin:0 auto;}
@@ -82,7 +82,7 @@ input:focus,select:focus{border-color:var(--gold);}
 #dash{display:none;}
 header{background:var(--navy);padding:13px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:300;}
 .logo{display:flex;align-items:center;gap:10px;}
-.logo-ring{width:34px;height:34px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:800;font-size:13px;}
+.logo-ring{width:34px;height:34px;border-radius:50%;border:1px solid rgba(138,180,248,.42);display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:800;font-size:13px;}
 .lt1{font-family:var(--font-display);font-weight:800;letter-spacing:-.022em;font-size:14px;color:#fff;}
 .lt2{font-size:8px;color:rgba(255,255,255,.72);letter-spacing:1.4px;text-transform:uppercase;}
 .hdr-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.85);font-size:10px;padding:5px 11px;border-radius:99px;cursor:pointer;font-family:var(--font-ui);}
@@ -96,7 +96,7 @@ header{background:var(--navy);padding:13px 16px;display:flex;align-items:center;
 .gam-pts{font-size:10px;color:rgba(255,255,255,.6);white-space:nowrap;}
 .hstats{display:flex;margin-top:9px;background:rgba(255,255,255,.07);border-radius:10px;overflow:hidden;}
 /* ---- Life OS additions ---- */
-.ns-card{position:relative;isolation:isolate;overflow:hidden;background-color:#0d1f35;background-image:linear-gradient(155deg,#0a1628 0%,#0f2740 45%,#114052 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 28px rgba(10,22,40,.28);border:2px solid var(--gold);border-radius:16px;padding:18px;margin-bottom:14px;color:#fff;}
+.ns-card{position:relative;isolation:isolate;overflow:hidden;background-color:#0d1f35;background-image:linear-gradient(155deg,#0a1628 0%,#0f2740 45%,#114052 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 28px rgba(10,22,40,.28);border:1px solid rgba(138,180,248,.42);border-radius:16px;padding:18px;margin-bottom:14px;color:#fff;}
 .ns-card::before{content:"";position:absolute;z-index:-1;inset:-30% -30% auto auto;width:75%;height:90%;border-radius:50%;background:radial-gradient(circle,var(--ns-glow,rgba(138,180,248,.32)),rgba(0,0,0,0) 70%);pointer-events:none;}
 .ns-card::after{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,rgba(138,180,248,0),rgba(168,199,250,.75),rgba(138,180,248,0));pointer-events:none;}
 .ns-card.ns-fragile{--ns-glow:rgba(255,120,110,.40);}
@@ -215,7 +215,7 @@ header{background:var(--navy);padding:13px 16px;display:flex;align-items:center;
 /* MONEY MAP */
 .pd-step{background:var(--card);border-radius:12px;padding:13px;margin-bottom:9px;box-shadow:0 1px 3px rgba(0,0,0,.05);display:flex;gap:11px;align-items:flex-start;position:relative;overflow:hidden;}
 .pd-step.done{opacity:.75;}
-.pd-step.current{border:2px solid var(--gold);}
+.pd-step.current{border:1px solid rgba(138,180,248,.42);}
 .pd-ico{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;background:#e5e7eb;color:#666;}
 .pd-step.done .pd-ico{background:var(--green);color:#fff;}
 .pd-step.current .pd-ico{background:var(--gold);color:var(--navy);}
@@ -8424,7 +8424,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function oneActionHTML() {
     var a = theOneAction();
     if (!a) return '<div class="info">Every layer of the stack is complete. Maintenance mode: run the cadence, hold the line.</div>';
-    return '<div style="background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:15px;margin-bottom:14px">'
+    return '<div style="background:var(--card);border:1px solid rgba(138,180,248,.42);border-radius:14px;padding:15px;margin-bottom:14px">'
       + '<div style="font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step' + (a.vital ? ' \u00b7 \u2605 most important' : '') + '</div>'
       + '<div style="font-size:15px;font-weight:700;line-height:1.5;margin:8px 0 4px;color:var(--text)">' + esc(a.text) + '</div>'
       + '<div style="font-size:11.5px;color:var(--muted);line-height:1.6">One thing at a time: this matters most for you right now. The rest waits below until this is done.</div>'
@@ -14706,7 +14706,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function quarterCardHTML(tab) {
     var due = quarterDue(), n = (S.okrs || []).length;
     // kaizen-1: a gold frame only while the check-in is due; once done it is a calm line. The calendar is a quiet link, not a third button.
-    return '<div class="gm-qcard" style="background:var(--card);border:' + (due ? "2px solid var(--gold)" : "1px solid var(--border)") + ';border-radius:14px;padding:13px;margin:12px 13px 0">'
+    return '<div class="gm-qcard" style="background:var(--card);border:' + (due ? "1px solid rgba(138,180,248,.42)" : "1px solid var(--border)") + ';border-radius:14px;padding:13px;margin:12px 13px 0">'
       + '<div style="font-weight:800;font-size:13.5px;color:var(--text)">' + (due ? "\u23f1 Quarterly check-in is due" : "\u2713 Quarterly check-in done for " + qKeyNow()) + '</div>'
       + (due ? '<div style="font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 9px">About 5 minutes, all taps: grade last quarter, rate the 8 areas of life, pick up to 3 goals from your lowest scores.</div>' : '<div style="height:8px"></div>')
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (due ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmQuarter()">Start</button>' : '')
@@ -17359,7 +17359,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var c = focusCands(), one = c[0];
     if (!one) return oneActionHTML();
     var h = one.stack ? oneActionHTML()
-      : '<div class="gm-one" style="background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:15px;margin-bottom:14px">'
+      : '<div class="gm-one" style="background:var(--card);border:1px solid rgba(138,180,248,.42);border-radius:14px;padding:15px;margin-bottom:14px">'
         + '<div style="font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step · the biggest risk first</div>'
         + '<div style="font-size:15px;font-weight:700;line-height:1.5;margin:8px 0 4px;color:var(--text)">' + one.text + '</div>'
         + '<div style="font-size:11.5px;color:var(--muted);line-height:1.6">' + one.why + ' Everything else waits below, folded.</div>'

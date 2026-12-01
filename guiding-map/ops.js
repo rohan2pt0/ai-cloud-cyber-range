@@ -1178,7 +1178,7 @@
   function oneActionHTML() {
     var a = theOneAction();
     if (!a) return '<div class="info">Every layer of the stack is complete. Maintenance mode: run the cadence, hold the line.</div>';
-    return '<div style="background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:15px;margin-bottom:14px">'
+    return '<div style="background:var(--card);border:1px solid rgba(138,180,248,.42);border-radius:14px;padding:15px;margin-bottom:14px">'
       + '<div style="font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step' + (a.vital ? ' \u00b7 \u2605 most important' : '') + '</div>'
       + '<div style="font-size:15px;font-weight:700;line-height:1.5;margin:8px 0 4px;color:var(--text)">' + esc(a.text) + '</div>'
       + '<div style="font-size:11.5px;color:var(--muted);line-height:1.6">One thing at a time: this matters most for you right now. The rest waits below until this is done.</div>'
@@ -7460,7 +7460,7 @@
   function quarterCardHTML(tab) {
     var due = quarterDue(), n = (S.okrs || []).length;
     // kaizen-1: a gold frame only while the check-in is due; once done it is a calm line. The calendar is a quiet link, not a third button.
-    return '<div class="gm-qcard" style="background:var(--card);border:' + (due ? "2px solid var(--gold)" : "1px solid var(--border)") + ';border-radius:14px;padding:13px;margin:12px 13px 0">'
+    return '<div class="gm-qcard" style="background:var(--card);border:' + (due ? "1px solid rgba(138,180,248,.42)" : "1px solid var(--border)") + ';border-radius:14px;padding:13px;margin:12px 13px 0">'
       + '<div style="font-weight:800;font-size:13.5px;color:var(--text)">' + (due ? "\u23f1 Quarterly check-in is due" : "\u2713 Quarterly check-in done for " + qKeyNow()) + '</div>'
       + (due ? '<div style="font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 9px">About 5 minutes, all taps: grade last quarter, rate the 8 areas of life, pick up to 3 goals from your lowest scores.</div>' : '<div style="height:8px"></div>')
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (due ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmQuarter()">Start</button>' : '')
@@ -10113,7 +10113,7 @@
     var c = focusCands(), one = c[0];
     if (!one) return oneActionHTML();
     var h = one.stack ? oneActionHTML()
-      : '<div class="gm-one" style="background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:15px;margin-bottom:14px">'
+      : '<div class="gm-one" style="background:var(--card);border:1px solid rgba(138,180,248,.42);border-radius:14px;padding:15px;margin-bottom:14px">'
         + '<div style="font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step · the biggest risk first</div>'
         + '<div style="font-size:15px;font-weight:700;line-height:1.5;margin:8px 0 4px;color:var(--text)">' + one.text + '</div>'
         + '<div style="font-size:11.5px;color:var(--muted);line-height:1.6">' + one.why + ' Everything else waits below, folded.</div>'
