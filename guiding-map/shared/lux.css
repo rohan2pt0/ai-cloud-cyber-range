@@ -197,7 +197,7 @@ button,input,select,textarea{font-family:inherit}
 html[data-theme="dark"]{--sx-sheet-bg:#1b1e25;--sx-tile-bg:#262a33;--sx-tile-press:#30353f;--sx-scrim:rgba(0,0,0,.55)}
 .sx-scrim{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:var(--sx-scrim);-webkit-backdrop-filter:blur(8px) saturate(1.1);backdrop-filter:blur(8px) saturate(1.1);animation:sx-fade .24s ease-out}
 .sx-sheet{position:relative;width:100%;max-width:560px;max-height:88vh;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;background:var(--sx-sheet-bg);color:var(--text);border-radius:28px 28px 0 0;padding:8px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.28);animation:sx-rise .36s cubic-bezier(.2,.9,.24,1.02);will-change:transform}
-.sx-sheet.sx-drag{transition:none;animation:none}
+.sx-sheet.sx-drag{transition:none}   /* never animation:none here: removing it replays the rise, and a tap then lands on the scrim */
 .sx-sheet.sx-back{transition:transform .26s cubic-bezier(.2,.9,.24,1)}
 .sx-handle{display:block;width:100%;height:28px;border:0;background:none;margin:0;padding:0;cursor:grab;touch-action:none}
 .sx-handle::before{content:"";display:block;width:40px;height:5px;border-radius:3px;margin:8px auto 0;background:var(--muted);opacity:.5}
@@ -283,6 +283,10 @@ details[open]:not(.sx-fold)>summary::after{transform:rotate(180deg)}
 .sx-ac-chip:active{background:var(--sx-tile-press)}
 .sx-ac-chip:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 @media (prefers-reduced-motion:reduce){.sx-ac{animation:none}}
+.gm-x{position:absolute;top:8px;inset-inline-end:8px;z-index:3;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:22px;background:var(--sx-tile-bg);color:var(--text);cursor:pointer;box-shadow:none!important}
+.gm-x:active{background:var(--sx-tile-press)}
+.gm-x:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sx-sheet .gm-x{top:10px}
 /* ── Adapters: map each app's own class names onto the shared look (no private copies of the rules above) ── */
 /* Kit editions (Vantage and others): header as the night sky with a gold crest, gold primary, midnight nav with a gold active key. */
 body > header.sx-sky h1, body > header.sx-sky h1 small{color:#eef3f8}
