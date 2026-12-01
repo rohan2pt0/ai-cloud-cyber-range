@@ -27,8 +27,8 @@ setTimeout(() => {
   const rows = sheet ? [...sheet.querySelectorAll(".sx-rows > .sx-row")] : [];
   ok("each row in view says what it does", rows.length >= 3 && rows.every(r => r.querySelector("span")) && /Edit profile/.test(rows[0].textContent) && /Report/.test(rows[rows.length - 1].textContent), rows.map(r => r.textContent).join(" | "));
   const more = sheet && sheet.querySelector("details.gm-menu-more");
-  ok("the four switches and Your life are folded under a closed Settings (5)", more && !more.open && /Settings \(5\)/.test(more.querySelector("summary").textContent) && /Your life/.test(more.textContent)
-    && more.querySelectorAll("button[role=switch]").length === 4);
+  ok("the five switches and Your life are folded under a closed Settings (6)", more && !more.open && /Settings \(6\)/.test(more.querySelector("summary").textContent) && /Your life/.test(more.textContent)
+    && more.querySelectorAll("button[role=switch]").length === 5 && /gmToggleThought/.test(more.innerHTML));
   ok("…with their own handlers", more && /gmToggleStill/.test(more.innerHTML) && /gmToggleSmart/.test(more.innerHTML) && /gmToggleFocusShow/.test(more.innerHTML) && /gmToggleAmbient/.test(more.innerHTML));
   // Simple Today on a phone: only the red and amber numbers in view after the check-in; green ones inside More for today.
   function check(w, label) {

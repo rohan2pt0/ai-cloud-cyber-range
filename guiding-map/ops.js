@@ -1178,7 +1178,7 @@
   function oneActionHTML() {
     var a = theOneAction();
     if (!a) return '<div class="info">Every layer of the stack is complete. Maintenance mode: run the cadence, hold the line.</div>';
-    return '<div style="background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:15px;margin-bottom:14px">'
+    return '<div style="background:var(--card);border:1px solid rgba(138,180,248,.42);border-radius:14px;padding:15px;margin-bottom:14px">'
       + '<div style="font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step' + (a.vital ? ' \u00b7 \u2605 most important' : '') + '</div>'
       + '<div style="font-size:15px;font-weight:700;line-height:1.5;margin:8px 0 4px;color:var(--text)">' + esc(a.text) + '</div>'
       + '<div style="font-size:11.5px;color:var(--muted);line-height:1.6">One thing at a time: this matters most for you right now. The rest waits below until this is done.</div>'
@@ -7246,7 +7246,7 @@
   function calmTodayHTML() {
     var more = dueNowHTML() + (inRecovery() ? "" : driftHTML() + resHTML()) + msTodayHTML() + insightHTML() + estateHTML();
     var open = G("gm_more_today", false) === true;
-    return '<div class="section active">' + greetHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
+    return '<div class="section active">' + greetHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + (window.gmStillWorthLine ? gmStillWorthLine() : "") + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + gmThoughtHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
       + (more.replace(/<[^>]*>/g, "").trim() ? '<details class="road-col gm-more-today"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)">'
         + '<summary style="cursor:pointer;font-weight:800;font-size:13px">More today <span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 what is due, your week, calendar, estate</span></summary>'
         + '<div style="margin-top:10px">' + more + '</div></details>' : "")
@@ -7460,7 +7460,7 @@
   function quarterCardHTML(tab) {
     var due = quarterDue(), n = (S.okrs || []).length;
     // kaizen-1: a gold frame only while the check-in is due; once done it is a calm line. The calendar is a quiet link, not a third button.
-    return '<div class="gm-qcard" style="background:var(--card);border:' + (due ? "2px solid var(--gold)" : "1px solid var(--border)") + ';border-radius:14px;padding:13px;margin:12px 13px 0">'
+    return '<div class="gm-qcard" style="background:var(--card);border:' + (due ? "1px solid rgba(138,180,248,.42)" : "1px solid var(--border)") + ';border-radius:14px;padding:13px;margin:12px 13px 0">'
       + '<div style="font-weight:800;font-size:13.5px;color:var(--text)">' + (due ? "\u23f1 Quarterly check-in is due" : "\u2713 Quarterly check-in done for " + qKeyNow()) + '</div>'
       + (due ? '<div style="font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 9px">About 5 minutes, all taps: grade last quarter, rate the 8 areas of life, pick up to 3 goals from your lowest scores.</div>' : '<div style="height:8px"></div>')
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (due ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmQuarter()">Start</button>' : '')
@@ -8961,7 +8961,7 @@
         + ".gm-mine-h:focus{outline:none}"
         + "@media (max-width:400px){.gm-greet h2{font-size:26px!important}.gm-greet p{font-size:13px}}"
         // A link inside a sentence reads as part of it (no button padding, no tall line; WCAG 2.5.8 exempts inline targets).
-        + ".gm-start li .gm-inl{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold);padding:11px 0;-webkit-tap-highlight-color:rgba(138,180,248,.18)}"
+        + ".gm-start li .gm-inl{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold);padding:13px 0;-webkit-tap-highlight-color:rgba(138,180,248,.18)}"
         // Still means still.
         + "html.gm-still .btn,html.gm-still .btn-sm,html.gm-still .btn-p,html.gm-still .btn-s,html.gm-still .chip,html.gm-still .hdr-btn,html.gm-still .gm-menu-btn{transition:none!important;filter:none!important}"
         + "@media (prefers-reduced-motion:reduce){html[data-theme=dark]:not(.gm-amb-off) .btn-p,html[data-theme=dark]:not(.gm-amb-off) .btn.primary,html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--gold)'],html[data-theme=dark]:not(.gm-amb-off) .btn-s,html[data-theme=dark]:not(.gm-amb-off) .btn:not(.btn-p):not(.primary),html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--cardAlt)'],html[data-theme=dark]:not(.gm-amb-off) .btn-sm:not([style*=background]):not(.btn-p),html[data-theme=dark]:not(.gm-amb-off) .gm-secondary,html[data-theme=dark]:not(.gm-amb-off) .chip,html[data-theme=dark]:not(.gm-amb-off) .hdr-btn,html[data-theme=dark]:not(.gm-amb-off) .gm-menu-btn{transition:none!important}html[data-theme=dark]:not(.gm-amb-off) .btn-p:active,html[data-theme=dark]:not(.gm-amb-off) .btn.primary:active,html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--gold)']:active,html[data-theme=dark]:not(.gm-amb-off) .btn-s:active,html[data-theme=dark]:not(.gm-amb-off) .btn:not(.btn-p):not(.primary):active,html[data-theme=dark]:not(.gm-amb-off) .btn-sm[style*='background:var(--cardAlt)']:active,html[data-theme=dark]:not(.gm-amb-off) .btn-sm:not([style*=background]):not(.btn-p):active,html[data-theme=dark]:not(.gm-amb-off) .gm-secondary:active,html[data-theme=dark]:not(.gm-amb-off) .chip:active,html[data-theme=dark]:not(.gm-amb-off) .hdr-btn:active,html[data-theme=dark]:not(.gm-amb-off) .gm-menu-btn:active{filter:none!important;transform:none!important}}";
@@ -9293,6 +9293,42 @@
     try { mineMaybe(); } catch (e) {}
     return out;
   };
+  /* ── A thought for the day (queue daily-thought): one quiet line of old, public-domain wisdom, chosen from the
+     person's lowest-scored wheel area so it meets them where they are. The seed lines live in
+     guiding-map/thoughts/thoughts.json (window.GM_THOUGHTS, inlined by build.js). The same day gives the same line
+     on every device, because it is indexed by the day of the year. The Menu switch (gm_thought_off) hides it. ── */
+  function thoughtOn() { return G("gm_thought_off", false) !== true; }
+  function gmThought(date) {
+    var all = (typeof window !== "undefined" && window.GM_THOUGHTS && Array.isArray(window.GM_THOUGHTS.thoughts)) ? window.GM_THOUGHTS.thoughts : [];
+    if (!all.length) return null;
+    var d = date ? new Date(date) : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    var start = new Date(d.getFullYear(), 0, 0);
+    var doy = Math.floor((d - start) / 864e5);                       // 1..365, so the same day keeps the same line
+    var pool = all;
+    var w = (typeof S !== "undefined" && S && S.wheel && typeof S.wheel === "object") ? S.wheel : null;
+    var dims = (typeof WHEEL_DIMS !== "undefined") ? WHEEL_DIMS : [];
+    if (w && dims.length) {
+      var low = null, lowV = null;
+      dims.forEach(function (dim) {
+        var v = w[dim[0]];
+        if (v === undefined || v === null || v === "") return;
+        v = +v; if (!isFinite(v)) return;
+        if (lowV === null || v < lowV) { lowV = v; low = dim[0]; }
+      });
+      if (low) { var sub = all.filter(function (t) { return t.area === low; }); if (sub.length) pool = sub; }
+    }
+    return pool[((doy - 1) % pool.length + pool.length) % pool.length];
+  }
+  window.gmThought = gmThought;
+  function gmThoughtHTML() {
+    if (!thoughtOn()) return "";
+    var t = gmThought(); if (!t) return "";
+    return '<div class="gm-thought" style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:-4px 0 14px">'
+      + esc(t.text) + '<div style="font-size:10.5px;margin-top:3px;opacity:.85">' + esc(t.who) + ' \u00b7 ' + esc(t.src) + '</div></div>';
+  }
+  window.gmThoughtHTML = gmThoughtHTML;
+  window.gmToggleThought = function () { S_("gm_thought_off", thoughtOn()); try { renderAll(); } catch (e) {} try { gmMenu(); } catch (e) {} };
   window.gmMenu = function () {
     var ver = (document.getElementById("app_ver") || {}).textContent || "";
     var dark = curTheme() === "dark", installed = !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
@@ -9316,13 +9352,14 @@
       + row(SXI.life, "Your life", "Choose what applies to you", "gmClose();gmMineSheet()")
       + '</div>'
       + '<div class="sx-head">Preferences</div><div class="sx-rows sx-group">'
-      + '<details class="gm-menu-more sx-fold"><summary class="sx-row">' + SXI.gear + '<div><b>Settings (5)</b><span>Your life, motion, suggestions, light</span></div><span class="sx-val">' + SXI.chev + '</span></summary>'
+      + '<details class="gm-menu-more sx-fold"><summary class="sx-row">' + SXI.gear + '<div><b>Settings (6)</b><span>Your life, motion, suggestions, light, thought</span></div><span class="sx-val">' + SXI.chev + '</span></summary>'
       + '<div class="sx-sub">'
       + row(SXI.life, "Your life: what applies to you", "Change what the app shows you", "gmClose();gmMineSheet()")
       + sw("Motion and haptics", !G("gm_still", false), "gmToggleStill()")
       + sw("Smart suggestions", !G("gm_smart_off", false), "gmToggleSmart()")
       + sw("Show the focus timer", !!focusShow(), "gmToggleFocusShow()")
       + sw("Ambient light in dark", G("gm_ambient", true) !== false, "gmToggleAmbient()")
+      + sw("Daily thought", thoughtOn(), "gmToggleThought()")
       + '</div></details>'
       + (installed ? "" : row(SXI.install, "Install as an app", "On your home screen, works offline", "gmClose();gmInstall()"))
       + '</div>'
@@ -10114,7 +10151,7 @@
     var actions = a.filter(function (x) { return !x.done && x.due; }).sort(function (p, q) { return p.due < q.due ? -1 : 1; });
     var notes = a.filter(function (x) { return x.kind === "note" && !x.done; });
     var ropen = G("gm_review_open", "");
-    var h = '<div class="section active"><h2>Notes</h2>'
+    var h = '<div class="section active"><h2>Notes</h2>' + (window.gmStillWorthDroppedHTML ? gmStillWorthDroppedHTML() : "")
       + '<div class="ibcap"><input id="ibText" placeholder="What\u2019s on your mind? One line is enough." onkeydown="if(event.key===\'Enter\')gmInboxCapture()" aria-label="Capture">'
       + '<select id="ibKind" aria-label="Kind">' + Object.keys(IB_KINDS).map(function (k) { return '<option value="' + k + '">' + IB_KINDS[k] + '</option>'; }).join("") + '</select>'
       + '<button class="btn' + (decide.length ? "" : " primary") + '" onclick="gmInboxCapture()">Add</button>'
@@ -10161,6 +10198,79 @@
     return h + '</div>';
   }
   window.inboxHTML = inboxHTML;
+  /* ── 9c. Is this still worth doing? (queue still-worth-it, owner 2026-12-01) ─────────
+     Notes are not a graveyard. An open item older than three weeks, not kept since, asks its one quiet question on Today:
+     keep it, or let it go. Keep resets the clock (asks again in three weeks); Let go drops it, and it stays restorable
+     under "Let go (n)" for 30 days. Nothing shows when nothing waits. */
+  var STILL_WAIT_DAYS = 21, STILL_DROP_DAYS = 30;
+  function ibMs(v) {
+    if (typeof v === "number" && isFinite(v)) return v;
+    if (typeof v !== "string" || !v) return null;
+    var t = Date.parse(v); return isNaN(t) ? null : t;
+  }
+  function stillAgeDays(v) { var t = ibMs(v); return t === null ? null : Math.floor((Date.now() - t) / 864e5); }
+  function stillRef(x) {                                       // the last time it was kept, else when it was made
+    if (!x || typeof x !== "object") return null;
+    var k = ibMs(x.kept); if (k !== null) return k;
+    return ibMs(x.created);
+  }
+  function stillWaiting() {
+    return ibAll().filter(function (x) {
+      if (!x || x.done) return false;
+      var d = stillAgeDays(stillRef(x));
+      return d !== null && d > STILL_WAIT_DAYS;
+    });
+  }
+  function stillDropped() {
+    return ibAll().filter(function (x) {
+      if (!x || !x.dropped) return false;
+      var d = stillAgeDays(x.dropped);
+      return d !== null && d <= STILL_DROP_DAYS;
+    });
+  }
+  function stillWorthLine() {
+    var w = stillWaiting(); if (!w.length) return "";
+    return '<button type="button" class="gm-quiet gm-still" style="min-height:44px" onclick="gmStillWorthOpen()">'
+      + w.length + ' note' + (w.length === 1 ? "" : "s") + ' waiting over 3 weeks \u00b7 Keep or let go</button>';
+  }
+  window.gmStillWorthLine = stillWorthLine;
+  window.gmStillWorthOpen = function () {
+    var w = stillWaiting();
+    if (!w.length) return;
+    var rows = w.map(function (x) {
+      return '<div class="ibrow"><div class="ibt"><b>' + esc(x.next || x.t) + '</b>'
+        + '<div class="ibsub">' + esc(IB_KINDS[x.kind] || "Note") + ' \u00b7 waited over 3 weeks</div></div>'
+        + '<button class="btn" style="min-height:44px" onclick="gmStillWorthKeep(\'' + ibSafe(x.id) + '\')">Keep</button>'
+        + '<button class="btn" style="min-height:44px" onclick="gmStillWorthDrop(\'' + ibSafe(x.id) + '\')">Let go</button></div>';
+    }).join("");
+    gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:6px">Keep or let go</div>'
+      + '<div style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:10px">These have waited over three weeks. Keeping one asks again in three weeks; letting it go keeps it restorable for 30 days.</div>'
+      + rows
+      + '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:9px 14px;min-height:44px" onclick="gmClose()">Close</button></div>');
+  };
+  window.gmStillWorthKeep = function (id) {
+    var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) x.kept = Date.now(); });
+    ibSave(a); if (typeof gmClose === "function") gmClose(); renderAll();
+    if (stillWaiting().length) window.gmStillWorthOpen();   // stay on the list until the last one is decided
+  };
+  window.gmStillWorthDrop = function (id) {
+    var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) { x.done = "dropped"; x.dropped = ymd(); } });
+    ibSave(a); if (typeof gmClose === "function") gmClose(); renderAll();
+    if (stillWaiting().length) window.gmStillWorthOpen();   // stay on the list until the last one is decided
+  };
+  window.gmStillWorthRestore = function (id) {
+    var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ibSafe(id)) { x.done = ""; x.dropped = ""; } });
+    ibSave(a); renderAll();
+  };
+  function stillDroppedHTML() {
+    var dd = stillDropped(); if (!dd.length) return "";
+    return '<details class="ibnotes"><summary>Let go (' + dd.length + ')</summary>'
+      + dd.map(function (x) {
+        return '<div class="ibrow"><div class="ibt"><b>' + esc(x.next || x.t) + '</b><div class="ibsub">Let go, restorable for 30 days</div></div>'
+          + '<button class="btn" style="min-height:44px" onclick="gmStillWorthRestore(\'' + ibSafe(x.id) + '\')">Bring back</button></div>';
+      }).join("") + '</details>';
+  }
+  window.gmStillWorthDroppedHTML = stillDroppedHTML;
   function inboxNudgeHTML() {
     var st = gmInboxStats();
     if (!st.decide && !st.due) return "";
@@ -10223,7 +10333,7 @@
     var c = focusCands(), one = c[0];
     if (!one) return oneActionHTML();
     var h = one.stack ? oneActionHTML()
-      : '<div class="gm-one" style="background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:15px;margin-bottom:14px">'
+      : '<div class="gm-one" style="background:var(--card);border:1px solid rgba(138,180,248,.42);border-radius:14px;padding:15px;margin-bottom:14px">'
         + '<div style="font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step · the biggest risk first</div>'
         + '<div style="font-size:15px;font-weight:700;line-height:1.5;margin:8px 0 4px;color:var(--text)">' + one.text + '</div>'
         + '<div style="font-size:11.5px;color:var(--muted);line-height:1.6">' + one.why + ' Everything else waits below, folded.</div>'
@@ -10863,7 +10973,7 @@
     }
     else if (curTab === "today") {
       box.insertAdjacentHTML("afterbegin", greetHTML() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
-        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()));
+        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + gmThoughtHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine());
     }
     if (curTab === "today") { var unsaved = gmUnsavedLine(); if (unsaved) box.insertAdjacentHTML("afterbegin", tdNote(4, unsaved)); }
     if (curTab === "today" && G("gm_ms_needs_signin", false) === true && G("gm_ms_cfg", null)) {
@@ -12640,7 +12750,7 @@
     var d3 = s.querySelector(".gm-d3"); if (!d3) return;
     var anchor = d3; while (anchor.parentNode && anchor.parentNode !== s) anchor = anchor.parentNode;
     // A visible reward stays in view (test36: "your estate had your back" is never folded); everything else folds.
-    var rest = []; for (var n = anchor.nextElementSibling; n; n = n.nextElementSibling) { if (!/had your back/i.test(n.textContent || "") && !(n.matches(".gm-one") || n.querySelector(".gm-one"))) rest.push(n); }   // the one next step stays too
+    var rest = []; for (var n = anchor.nextElementSibling; n; n = n.nextElementSibling) { if (!/had your back/i.test(n.textContent || "") && !(n.matches(".gm-one") || n.querySelector(".gm-one")) && !n.classList.contains("gm-thought")) rest.push(n); }   // the one next step stays too
     // The numbers that need attention stay in view (owner 2026-11-26): red and amber first, worst first (low before watch);
     // every number that is fine waits in More for today. With none at risk, one calm line says so and no number shows.
     var vit = document.getElementById("gmVitals");
@@ -13735,34 +13845,82 @@
   var P_KINDS = { term: "Term", endow: "Endowment", whole: "Whole life", pli: "PLI (post office)", ulip: "ULIP", health: "Health", topup: "Top-up" };
   var P_WHO = { me: "You", partner: "Partner", family: "Family", kids: "Children", parents: "Parents" };
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  // Screens (queue find-screens): every tab, and three everyday actions, with the plain words a newcomer might type. A
+  // newcomer with no data of their own still finds the way around: "budget" opens Money, "rent" opens Property, "protect"
+  // opens the Shield, "backup" saves a copy, "lock" locks the app, "theme" switches the light or dark look.
+  var SCREEN_WORDS = {
+    today: "habits tasks check-in daily", inbox: "notes note keep actions messages decisions to do todo list", deadlines: "due dates renewals coming up",
+    ask: "question assistant help", guide: "guides how to help", stack: "stack layers priorities focus", systems: "systems routines loops",
+    life: "life map profile purpose ikigai", breaks: "breaks rest travel holiday", career: "career work job business income",
+    prop: "home house rent property real estate", ops: "settings export backup lock theme", map: "map overview dashboard",
+    book: "playbook book", all: "pillars areas", score: "scorecard score", plan: "plan plans roadmap", growth: "growth net worth saving",
+    money: "budget spend income savings loan emi tax insurance", risk: "shield insurance protect emergency safety", okr: "goals objectives key results",
+    wheel: "wheel balance areas", commit: "commit commitments promise", cal: "health doctor check-up calendar", kids: "children school kids", arch: "archive old past"
+  };
+  var FALLBACK_SCREENS = ["today", "money", "prop", "okr"];   // the four a newcomer is likeliest to need, when there is no use to learn from yet
+  function screenLabel(id) {
+    var tabs = (typeof TABS !== "undefined" && Array.isArray(TABS)) ? TABS : [];
+    for (var i = 0; i < tabs.length; i++) if (tabs[i] && tabs[i][0] === id) return words(tabs[i][1]).replace(/^[^A-Za-z0-9]+/, "");
+    return id === "prop" ? "Property" : id;
+  }
+  function topScreens() {   // the four most-used screens, from the device's own use; a fresh device falls back to the sensible four
+    var use = {};
+    try { use = (typeof window.gmUsage === "function") ? window.gmUsage() : {}; } catch (e) {}
+    var tabs = (typeof TABS !== "undefined" && Array.isArray(TABS)) ? TABS : [];
+    var rank = [], seenId = {};
+    tabs.forEach(function (t, i) {
+      if (!t || !t[0] || seenId[t[0]]) return; seenId[t[0]] = 1;
+      var u = use["tab:" + t[0]];
+      rank.push({ id: t[0], n: (u && Array.isArray(u.d)) ? u.d.length : 0, order: i });
+    });
+    rank.sort(function (a, b) { return b.n - a.n || a.order - b.order; });
+    if (!rank.length || !rank[0].n) rank = [];   // nothing learned yet: use the sensible four
+    var ids = rank.slice(0, 4).map(function (x) { return x.id; });
+    FALLBACK_SCREENS.forEach(function (id) { if (ids.length < 4 && ids.indexOf(id) < 0) ids.push(id); });
+    return ids.slice(0, 4).map(function (id) { return { t: screenLabel(id), sub: "Open the screen", go: id }; });
+  }
+  // The Find dialog shows this when a query matches nothing, so a blank box never appears (queue find-screens).
+  window.gmFindFallback = function () { return { kind: "Nothing matched. Try:", items: topScreens() }; };
   window.gmFind = function (q) {
     var nq = norm(q).trim();
     if (nq.length < 2) return [];
-    var kinds = [["Goals", []], ["Homes", []], ["People", []], ["Policies", []], ["Coming up", []]];
+    var kinds = [["Screens", []], ["Goals", []], ["Homes", []], ["People", []], ["Policies", []], ["Coming up", []]];
     var seen = {};
-    var add = function (gi, t, sub, go) {
-      var sc = Math.max(scoreField(norm(t), nq), scoreField(norm(sub), nq));
+    var add = function (gi, t, sub, go, run, also) {   // also: hidden words that match but are never shown
+      var sc = Math.max(scoreField(norm(t), nq), scoreField(norm(sub), nq), also ? scoreField(norm(also), nq) : 0);
       if (!sc) return;
       var key = gi + "|" + t + "|" + sub; if (seen[key]) return; seen[key] = 1;
-      kinds[gi][1].push({ t: t, sub: sub, go: go, sc: sc });
+      kinds[gi][1].push({ t: t, sub: sub, go: go, sc: sc, run: run });
     };
+    try {   // screens: every tab by its plain name and the words a newcomer might type, plus three everyday actions
+      var tabs = (typeof TABS !== "undefined" && Array.isArray(TABS)) ? TABS : [];
+      var haveTab = {};
+      tabs.forEach(function (t) {
+        if (!t || !t[0] || haveTab[t[0]]) return; haveTab[t[0]] = 1;
+        add(0, words(t[1]).replace(/^[^A-Za-z0-9]+/, ""), "Open the screen", t[0], null, SCREEN_WORDS[t[0]] || "");
+      });
+      if (!haveTab["prop"]) add(0, "Property", "Open the screen", "prop", null, SCREEN_WORDS.prop);
+      add(0, "Save a copy (backup)", "Download an encrypted copy of everything", "ops", function () { if (typeof window.gmExportNow === "function") window.gmExportNow(); });
+      add(0, "Lock the app", "Keep the Life OS behind your fingerprint or face", "ops", function () { if (typeof window.gmIsLocked === "function" && window.gmIsLocked() && typeof window.gmLockNow === "function") window.gmLockNow(); else if (typeof window.gmLockStart === "function") window.gmLockStart(); });
+      add(0, "Theme dark or light", "Switch between the light and the dark look", "ops", function () { if (typeof window.toggleTheme === "function") window.toggleTheme(); });
+    } catch (e) {}
     try {   // goals: the quarter's objectives and their key results (sovS)
       var s = G("sovS", { okrs: [] });
       (Array.isArray(s.okrs) ? s.okrs : []).forEach(function (o) {
         if (!o || typeof o !== "object") return;
         var kr = (Array.isArray(o.krs) ? o.krs : []).map(function (k) { return k ? words(k.t) : ""; }).filter(Boolean).join(" \u00b7 ");
-        add(0, words(o.o), kr || "Your quarter's goal", "okr");
+        add(1, words(o.o), kr || "Your quarter's goal", "okr");
       });
     } catch (e) {}
     try {   // homes: gm_props, by name (value and rent stay out of the context line; a PIN or account field is never read)
       (G("gm_props", []) || []).forEach(function (p) {
         if (!p || typeof p !== "object") return;
         var nm = words(p.n).trim(); if (!nm) return;
-        add(1, nm, p.use === "rented" ? "A home you rent" : "Your home", "prop");
+        add(2, nm, p.use === "rented" ? "A home you rent" : "Your home", "prop");
       });
     } catch (e) {}
     try {   // people: the people who matter beyond home (a name and a birth day, kept on this device)
-      open().forEach(function (x) { if (x && words(x.n).trim()) add(2, words(x.n).trim(), "Their birthday: " + x.d + " " + MONTHS[(x.m - 1 + 12) % 12], "today"); });
+      open().forEach(function (x) { if (x && words(x.n).trim()) add(3, words(x.n).trim(), "Their birthday: " + x.d + " " + MONTHS[(x.m - 1 + 12) % 12], "today"); });
     } catch (e) {}
     try {   // policies: the money-health register, by what the policy is called and who it covers
       var mh = G("gm_mhealth", { policies: [] });
@@ -13771,15 +13929,15 @@
         var t = P_KINDS[p.type]; if (!t) return;
         var who = P_WHO[p.who] || "";
         var cover = lakh(+p.sa), prem = +p.prem > 0 ? "\u20b9" + Math.round(+p.prem).toLocaleString("en-IN") + " a year" : "";
-        add(3, t, (who ? who + " \u00b7 " : "") + [cover, prem].filter(Boolean).join(" \u00b7 "), "money");
+        add(4, t, (who ? who + " \u00b7 " : "") + [cover, prem].filter(Boolean).join(" \u00b7 "), "money");
       });
     } catch (e) {}
     try {   // coming up: birthdays, a loan's last EMI, rent, renewals and the month-end check-in
-      coming().forEach(function (x) { if (x && words(x.t)) add(4, words(x.t), words(x.s) || (x.days >= 0 ? "In " + x.days + " days" : "The date has passed; check it"), "today"); });
+      coming().forEach(function (x) { if (x && words(x.t)) add(5, words(x.t), words(x.s) || (x.days >= 0 ? "In " + x.days + " days" : "The date has passed; check it"), "today"); });
     } catch (e) {}
     return kinds.filter(function (k) { return k[1].length; }).map(function (k) {
       k[1].sort(function (a, b) { return b.sc - a.sc; });
-      return { kind: k[0], items: k[1].slice(0, 8).map(function (x) { return { t: x.t, sub: x.sub, go: x.go }; }) };
+      return { kind: k[0], items: k[1].slice(0, 8).map(function (x) { return { t: x.t, sub: x.sub, go: x.go, run: x.run }; }) };
     });
   };
   window.gmFindOpen = function () {
@@ -13787,31 +13945,36 @@
     gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:8px">Find</div>'
       + '<input type="text" id="gmFindIn" placeholder="Goals, homes, people, policies, what is coming up" autocomplete="off">'
       + '<div id="gmFindOut" style="margin-top:8px;max-height:55vh;overflow:auto"></div>');
-    var inp = document.getElementById("gmFindIn"), out = document.getElementById("gmFindOut"), last = [];
+    var inp = document.getElementById("gmFindIn"), out = document.getElementById("gmFindOut"), last = [], shown = [];
     function row(it, gi, i) {
       return '<button data-g="' + gi + '" data-i="' + i + '" style="display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;text-align:left;padding:8px 10px;margin-bottom:6px;background:var(--cardAlt);color:var(--text);border:1px solid var(--border);border-radius:10px;cursor:pointer">'
         + '<span style="font-weight:700;font-size:13px">' + esc(it.t) + '</span><span style="font-size:12px;color:var(--muted)">' + esc(it.sub) + '</span></button>';
     }
     function render() {
       last = window.gmFind ? gmFind(inp.value) : [];
-      out.innerHTML = last.length ? last.map(function (g) {
+      shown = last;
+      if (!shown.length && inp.value.trim().length >= 2 && typeof window.gmFindFallback === "function") {
+        try { var fb = window.gmFindFallback(); if (fb && fb.items && fb.items.length) shown = [fb]; } catch (e) {}
+      }
+      out.innerHTML = shown.length ? shown.map(function (g) {
         return '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:8px 0 5px">' + g.kind + '</div>'
-          + g.items.map(function (it, i) { return row(it, last.indexOf(g), i); }).join("");
+          + g.items.map(function (it, i) { return row(it, shown.indexOf(g), i); }).join("");
       }).join("") : '<div style="font-size:12.5px;color:var(--muted);padding:4px 2px">' + (inp.value.trim().length < 2 ? "Two letters or more." : "Nothing found.") + '</div>';
     }
     function openIt(it) {
       if (!it) return;
       gmClose();
+      if (typeof it.run === "function") { try { it.run(); } catch (e) {} return; }
       if (typeof goTab === "function" && it.go) { try { goTab(it.go); } catch (e) {} }
     }
     inp.addEventListener("input", render);
     inp.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { e.preventDefault(); gmClose(); }
-      else if (e.key === "Enter") { e.preventDefault(); openIt(last.length && last[0].items.length ? last[0].items[0] : null); if (!last.length) gmClose(); }
+      else if (e.key === "Enter") { e.preventDefault(); openIt(shown.length && shown[0].items.length ? shown[0].items[0] : null); if (!shown.length) gmClose(); }
     });
     out.addEventListener("click", function (e) {
       var b = e.target && e.target.closest ? e.target.closest("[data-g][data-i]") : null; if (!b) return;
-      var g = last[+b.getAttribute("data-g")]; if (g) openIt(g.items[+b.getAttribute("data-i")]);
+      var g = shown[+b.getAttribute("data-g")]; if (g) openIt(g.items[+b.getAttribute("data-i")]);
     });
     render();
   };
