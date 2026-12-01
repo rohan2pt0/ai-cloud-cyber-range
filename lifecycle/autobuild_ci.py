@@ -180,7 +180,7 @@ def usable(models: list[str], run=subprocess.run, cache: pathlib.Path = PROBE_CA
         if not hit or now - hit.get("at", 0) > ttl:
             try:
                 r = run(["opencode", "run", "--model", m if "/" in m and m.split("/", 1)[0] in (PROVIDER, OR_PROVIDER, GEMINI_PROVIDER) else f"{PROVIDER}/{m}", "Reply with the single word OK."], cwd=str(ROOT),
-                        timeout=60, capture_output=True, text=True)
+                        timeout=60, capture_output=True, text=True, stdin=subprocess.DEVNULL)
                 said = (getattr(r, "stdout", "") or "") + (getattr(r, "stderr", "") or "")
                 # opencode exits 0 even on a provider error ("Error: UnknownError ... Unexpected server error", 2026-11-10),
                 # so a model is usable only if it really answered OK and printed no error
@@ -227,7 +227,10 @@ def watched(cmd: list[str], budget: int, stall: int = STALL_S, cwd: str = str(RO
     import signal
     # its own process group, so that stopping the model also stops the command it started (an orphaned test run would
     # keep writing into the checkout while the next model works in it)
-    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+    # stdin closed: `opencode run` waits for an open stdin to end before it starts, so from a background job (an open pipe)
+    # every model sat silent from the first second and the watchdog blamed the model (2026-12-01, every rung "hung")
+    p = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         start_new_session=True)
     sel = selectors.DefaultSelector()
     sel.register(p.stdout, selectors.EVENT_READ)
     start = last = time.time()
