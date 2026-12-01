@@ -414,3 +414,25 @@ def test_gemini_is_the_third_builder_account_and_its_quota_is_read_with_a_real_s
     state["gem"] = '{"error":{"code":503,"message":"high demand"}}'
     c = ci.allowance({}, http=fake)
     assert not c["gemini"]["ok"] and c["gocode"]["ok"]
+
+
+def test_a_model_never_waits_on_an_open_stdin():
+    # 2026-12-01: `opencode run` waits for stdin to end; from a background job stdin is an open pipe, so every model sat
+    # silent and the watchdog stopped each one as hung. watched() must close stdin, so a command reading it ends at once.
+    import subprocess
+    import sys
+    import time
+    code = ("import importlib.util, sys; s = importlib.util.spec_from_file_location('ci', sys.argv[1]); "
+            "m = importlib.util.module_from_spec(s); s.loader.exec_module(m); "
+            "sys.exit(m.watched(['sh', '-c', 'cat; echo stdin-closed'], budget=30, stall=20, tool=20))")
+    path = str(pathlib.Path(__file__).resolve().parent.parent / "autobuild_ci.py")
+    p = subprocess.Popen([sys.executable, "-c", code, path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    start = time.time()
+    try:                                                   # our end of its stdin stays open: never written, never closed
+        rc = p.wait(timeout=15)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        rc = None
+    out = p.stdout.read()
+    p.stdin.close()
+    assert rc == 0 and "stdin-closed" in out and time.time() - start < 15, (rc, out)
