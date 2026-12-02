@@ -441,3 +441,36 @@ html:not([data-theme="dark"])[data-aura] .sx-aura{opacity:.95}
 html.gm-hidden .gm-greet::before{animation-play-state:paused}
 .gm-greet{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.gm-greet::before{animation:none}}
+/* ── The big tiles are frosted, tinted glass (owner 2026-12-02: the More sheet tiles and every bigger tile should look
+   stunning, like Gemini). Each tile is a translucent pane over a backdrop blur with a hairline edge and no lift; a soft
+   hue of its own sits behind the icon and drifts slowly on the shared keyframes. Pressing scales it; a hidden app or
+   reduced motion stills the hue. The More sheet's own buttons live in ops.js, so these rules carry !important to stay
+   the look; the due-backup tile keeps its own glow. */
+#gmMoreSheet .sh>button,#gmMoreSheet .gm-more-g button,.sx-tile{position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid rgba(255,255,255,.18)!important;border-radius:20px!important;box-shadow:none!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
+  transition:transform .14s cubic-bezier(.2,.8,.2,1.3),background .14s}
+#gmMoreSheet .sh>button,#gmMoreSheet .gm-more-g button,.sx-tile:not(.sx-tile-due){background:rgba(255,255,255,.55)!important}
+html[data-theme="dark"] #gmMoreSheet .sh>button,html[data-theme="dark"] #gmMoreSheet .gm-more-g button,html[data-theme="dark"] .sx-tile:not(.sx-tile-due){background:rgba(40,44,56,.55)!important}
+#gmMoreSheet .sh>button::before,#gmMoreSheet .gm-more-g button::before,.sx-tile::before{content:"";position:absolute;inset:-30%;z-index:-1;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(60% 60% at 50% 26%,rgba(66,133,244,.30),transparent 70%);
+  animation:sx-drift 14s ease-in-out infinite alternate,sx-hue 22s ease-in-out infinite alternate}
+#gmMoreSheet .sh>button:nth-child(4n+2)::before,#gmMoreSheet .gm-more-g button:nth-child(4n+2)::before,.sx-tile:nth-child(4n+2)::before{background:radial-gradient(60% 60% at 50% 26%,rgba(155,114,203,.30),transparent 70%)}
+#gmMoreSheet .sh>button:nth-child(4n+3)::before,#gmMoreSheet .gm-more-g button:nth-child(4n+3)::before,.sx-tile:nth-child(4n+3)::before{background:radial-gradient(60% 60% at 50% 26%,rgba(217,101,112,.28),transparent 70%)}
+#gmMoreSheet .sh>button:nth-child(4n)::before,#gmMoreSheet .gm-more-g button:nth-child(4n)::before,.sx-tile:nth-child(4n)::before{background:radial-gradient(60% 60% at 50% 26%,rgba(13,148,136,.28),transparent 70%)}
+#gmMoreSheet .sh>button:active,#gmMoreSheet .gm-more-g button:active,.sx-tile:active{transform:scale(.96)}
+html.gm-hidden #gmMoreSheet .sh>button::before,html.gm-hidden #gmMoreSheet .gm-more-g button::before,html.gm-hidden .sx-tile::before{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){#gmMoreSheet .sh>button::before,#gmMoreSheet .gm-more-g button::before,.sx-tile::before{animation:none}}
+/* Smooth tiles (owner 2026-12-02: the glass tiles blinked and some showed blank): 22 tiles each with a live backdrop blur
+   and an animated hue filter, inside a blurred, scrolling sheet, ran Android out of GPU layers. A tile keeps its soft
+   still tint and its glass edge; the sheet's own aura carries the motion. */
+#gmMoreSheet .sh>button,#gmMoreSheet .gm-more-g button,.sx-tile{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto}
+#gmMoreSheet .sh>button::before,#gmMoreSheet .gm-more-g button::before,.sx-tile::before{animation:none!important;inset:-10%}
+/* Card icons are fine single-colour line art in a soft tonal circle (owner 2026-12-02: "fix these and all such icons"). */
+.gm-glyph{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sx-sel-bg,rgba(138,180,248,.18))!important;color:var(--sx-sel-solid,#8ab4f8)!important;box-shadow:none!important;border:0!important}
+.gm-glyph i,.gm-glyph svg{font-style:normal;display:grid;place-items:center;color:var(--sx-sel-solid,#8ab4f8)!important;-webkit-text-fill-color:currentColor;background:none!important;filter:none!important}
+.gm-glyph svg{width:24px;height:24px}
+/* A text button reads on light surfaces: Google's darker blue there (contrast 2.1 to 7+); the light blue stays for dark. */
+html:not([data-theme="dark"]) .sx-b-text{color:#0b57d0!important}
+/* The greeting's line is body text: never under 14px on a phone (device audit, iPhone SE and Galaxy S9+). */
+.gm-greet p{font-size:max(14px,1em)!important}
