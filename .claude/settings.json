@@ -26,6 +26,7 @@
   "model": "opusplan",
   "effortLevel": "medium",
   "env": {
-    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "60"
   }
 }

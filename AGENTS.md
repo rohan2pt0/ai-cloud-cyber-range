@@ -318,7 +318,9 @@ session is the largest cost by far; next come images and whole-file reads. The v
 3. **Look only at what decides.** Crop a screenshot to the part in question and check numbers in code first; one picture costs more than a page of text.
 4. **Wait without watching.** Long jobs run in the background and wake the session when done; never poll, never subscribe to PR events.
 5. **Read slices.** `grep -n`, `sed -n A,Bp`, `tail -3` of a test run; never a whole file, diff or log.
-6. **Do it once.** A helper used twice (the merge queue, an audit script) is committed to `tools/`, not rewritten in each session's scratch space.
+6. **Keep the always-on part small.** CLAUDE.md and what it imports go out with every message: lessons are not imported (run
+   `./securax brief "the task"` for the ones that apply), and the session compacts by itself at 60% (`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`).
+7. **Do it once.** A helper used twice (the merge queue, an audit script) is committed to `tools/`, not rewritten in each session's scratch space.
 
 **The reference bar (the vital few, from the AWS, Azure and Google Well-Architected frameworks, Google SRE, Netflix resilience, Cloudflare
 Zero Trust and the open-core model).** Judge every change against these; each is held by a check or dated in the queue, never just stated:
