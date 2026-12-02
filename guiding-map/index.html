@@ -265,6 +265,14 @@ header{background:var(--navy);padding:13px 16px;display:flex;align-items:center;
 .ws-tap.on{background:var(--teal);color:var(--tealBg);border-color:var(--teal);}
 .ws-gap{font-size:10.5px;color:var(--muted);margin-top:3px;}
 .ws-chip{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--tealBg);color:var(--teal);margin-left:3px;}
+.ws-lead{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.ws-lead-t{font-size:15px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.ws-lead-src{font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 8px;}
+.ws-lead-b{font-size:13px;color:var(--text);margin:8px 0 12px;}
+.ws-fold{margin-bottom:12px;}
+.ws-fold>summary{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:48px;cursor:pointer;list-style:none;font-weight:700;padding:0 14px;background:var(--card);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.ws-fold>summary::-webkit-details-marker{display:none;}
+.ws-fold[open]>summary{border-radius:12px 12px 0 0;}
 /* COMMIT */
 .cmt-card{background:var(--card);border-radius:12px;padding:13px;margin-bottom:9px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
 .cmt-t{font-size:13px;font-weight:700;}
@@ -907,6 +915,29 @@ function tgHabit(i){
   if(p>=0){arr.splice(p,1);S.pts=Math.max(0,S.pts-5);} else {arr.push(id);S.pts+=5;}
   store("sovS",S); stamp(); renderAll();
 }
+// Habits a person added themselves (the Wheel's "Add to my three"). They live with the other data, tick the same way,
+// and show on Today beside the built-in habits, so a step the app suggests is one tap from being part of the day.
+function myThree(){ if(typeof S==="undefined")return []; if(!S.myThree)S.myThree=[]; return S.myThree; }
+function myHabitIndex(id){ var a=myThree(); for(var i=0;i<a.length;i++){ if(a[i].id===id)return i; } return -1; }
+function tgMyHabit(id){
+  var k=dKey(new Date()); var arr=S.daily[k]||(S.daily[k]=[]);
+  var p=arr.indexOf(id);
+  if(p>=0){arr.splice(p,1);S.pts=Math.max(0,S.pts-5);} else {arr.push(id);S.pts+=5;}
+  store("sovS",S); stamp(); renderAll();
+}
+function gmAddToMyThree(key){
+  var step=WHEEL_STEP[key]||"Give this area 15 focused minutes this week.";
+  var nm=""; WHEEL_DIMS.forEach(function(w){ if(w[0]===key)nm=w[1]; });
+  var id="mt_"+key, a=myThree();
+  if(myHabitIndex(id)<0)a.push({id:id,name:step,icon:"\uD83C\uDFAF",anchor:"You chose this from your wheel"+(nm?" ("+nm+")":"")+".",min:"Counts like any habit: one real attempt."});
+  var k=dKey(new Date()); var arr=S.daily[k]||(S.daily[k]=[]);
+  if(arr.indexOf(id)<0){ arr.push(id); S.pts+=5; }
+  store("sovS",S); stamp();
+  if(window.gmToast)gmToast("Added to your three. It is on Today.");
+  if(window.gmAnnounce)gmAnnounce("Added to your three: "+step);
+  renderAll();
+}
+window.gmAddToMyThree=gmAddToMyThree;
 function habitStreak(id){
   var n=0; var d=new Date();
   if((S.daily[dKey(d)]||[]).indexOf(id)<0) d.setDate(d.getDate()-1); // streak may end yesterday
@@ -1869,6 +1900,32 @@ function wheelMeasured(k){
   var avg=ks.reduce(function(s,x){return s+combinedPct(x);},0)/ks.length;
   return Math.max(1,Math.min(10,Math.round(avg/10)));   // whole numbers, like the taps
 }
+// The one small step for each area, shown on the Wheel as the thing to do this week. Plain, two-minute-sized, no theory.
+var WHEEL_STEP={
+ career:"Spend 25 focused minutes on the one skill your next role needs.",
+ money:"Move a small amount to savings the day you are paid.",
+ health:"Book the check-up you have been putting off.",
+ family:"Call one person you have not spoken to this week.",
+ love:"Plan one unhurried hour together this week.",
+ growth:"Read or learn for 15 minutes, same time each day.",
+ fun:"Put one thing you enjoy in the calendar this week.",
+ env:"Reset one corner of your home; the rest can wait."
+};
+function wheelScore(i){
+  var v=wheelVal(i); if(v!=null)return {v:v,measured:false};
+  var m=wheelMeasured(WHEEL_DIMS[i][0]); if(m!=null)return {v:m,measured:true};
+  return null;
+}
+function wheelLowest(){
+  var best=null;
+  WHEEL_DIMS.forEach(function(w,i){
+    var s=wheelScore(i); if(!s)return;
+    if(!best||s.v<best.v)best={key:w[0],name:w[1],v:s.v,measured:s.measured,st:s.v<=4?"low":s.v<=6?"watch":"good"};
+  });
+  if(!best)return null;
+  best.step=WHEEL_STEP[best.key]||"Give this area 15 focused minutes this week.";
+  return best;
+}
 function whlMeasured(){
   if(!S.wheel)S.wheel={};
   var n=0;
@@ -2221,6 +2278,18 @@ function renderToday(){
      +(stk>0?'<div class="hab-streak"><div class="streak-n">'+stk+(stk===1?' day':' days')+'</div></div>':'')
      +'</div>';
   });
+  // Habits a person added themselves (from the Wheel's Add to my three): they sit with the built-in habits and tick the same way.
+  myThree().forEach(function(h){
+    var done=tc.indexOf(h.id)>=0, stk=habitStreak(h.id);
+    html+='<div class="hab hab-mine'+(done?" done":"")+'">'
+     +'<button type="button" class="hab-chk" aria-pressed="'+(done?"true":"false")+'" aria-label="'+okEsc(h.name)+'" onclick="tgMyHabit(\''+h.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();tgMyHabit(\''+h.id+'\')}">'+(done?"\u2713":"")+'</button>'
+     +'<div style="flex:1"><div class="hab-t">'+h.icon+' '+okEsc(h.name)+'</div>'
+     +'<details class="hab-how"><summary>How</summary><div class="hab-anchor">\u26A1 '+okEsc(h.anchor)+'</div></details>'
+     +'<div class="hab-min">'+okEsc(h.min)+'</div>'
+     +'<div class="week-dots">'+weekDots(h.id)+'</div></div>'
+     +(stk>0?'<div class="hab-streak"><div class="streak-n">'+stk+(stk===1?' day':' days')+'</div></div>':'')
+     +'</div>';
+  });
   html+='<details class="info" style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">Why this works</summary><div style="margin-top:8px">Habits take a median 66 days to automate (range 18-254). One miss never hurts formation — two does. If-then anchors raise success by about two-thirds. The floor version keeps the chain alive on your worst day.</div></details>';
   html+='</div>';
   return html;
@@ -2329,14 +2398,23 @@ function renderOKR(){
 function renderWheel(){
   var html='<div class="section active"><div class="cat-t">\u2638 Wheel of Life <span class="pill pill-t">Paul J. Meyer — coaching standard since 1960</span></div>';
   var last=S.wheelAt?Math.floor((Date.now()-new Date(S.wheelAt).getTime())/864e5):null;
+  // Lead with the one area that needs the person: the lowest score (their own tap, or measured from their numbers), its
+  // one small step this week, and one button to put that step on Today. The picture and the 1-10 taps follow, folded.
+  var low=wheelLowest();
+  if(low){
+    html+='<div class="ws-lead"><div class="ws-lead-t">Needs you most: '+okEsc(low.name)+' <span class="ws-gem sx-state-'+low.st+'">'+low.v+'/10</span>'
+     +(low.measured?' <span class="ws-lead-src">from your numbers</span>':'')+'</div>'
+     +'<div class="ws-lead-b">This week, the smallest step: '+okEsc(low.step)+'</div>'
+     +'<button type="button" class="btn btn-p" onclick="gmAddToMyThree(\''+low.key+'\')">Add to my three</button></div>';
+  }
+  html+='<div class="wheel-wrap"><svg id="wheelSvg" viewBox="0 0 200 200" width="240" height="240"></svg></div>';
   html+='<div class="info">'+(last==null?"Not scored yet":"Last scored "+last+" days ago")
    +'<br>Rate how each area feels, 1 to 10. Score it once a quarter; the quarterly check-in reminds you.</div>';
-  html+='<div class="wheel-wrap"><svg id="wheelSvg" viewBox="0 0 200 200" width="240" height="240"></svg></div>';
-  html+='<div class="wheel-sliders">';
   var chips="",meas={};
   WHEEL_DIMS.forEach(function(w){ var m=wheelMeasured(w[0]); if(m!=null){ meas[w[0]]=m; chips+='<span class="ws-chip">'+w[1].split(" ")[0]+' '+m+'/10</span>'; } });
-  html+='<div class="ws-row"><div class="ws-l"><span>Measured from your numbers</span><span>'+chips+'</span></div>'
-   +(chips?'<button class="btn-sm btn-p" onclick="whlMeasured()">Use the measured scores</button>':'<span class="ws-hint">no data yet</span>')+'</div>';
+  html+='<div class="wheel-sliders" style="margin-bottom:12px"><div class="ws-row"><div class="ws-l"><span>Measured from your numbers</span><span>'+chips+'</span></div>'
+   +(chips?'<button class="btn-sm" onclick="whlMeasured()">Use the measured scores</button>':'<span class="ws-hint">no data yet</span>')+'</div></div>';
+  html+='<details class="ws-fold"><summary><span>Rescore an area</span><span class="ws-hint">tap a number, 1 to 10</span></summary><div class="wheel-sliders">';
   WHEEL_DIMS.forEach(function(w,i){
     var v=wheelVal(i), m=meas[w[0]];
     var taps='<div class="ws-hint">How it feels</div><div class="ws-taps" id="wrow'+i+'">';
@@ -2351,7 +2429,7 @@ function renderWheel(){
        +'<div class="ws-l"><span>Your score</span><span id="wsv'+i+'">'+v+'</span></div>'+taps+gap+'</details>';
     }
   });
-  html+='</div></div>';
+  html+='</div></details></div>';
   return html;
 }
 
