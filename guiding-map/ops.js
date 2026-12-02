@@ -5493,6 +5493,207 @@
       + 'Overwrite each one marked EXAMPLE with your own, and the badge clears itself.</div>';
   }
 
+  /* ── 36b. One fact at a time (owner 2026-12-02: "he cannot see what to fill or recheck, and filling is too much
+     friction"). One registry lists every profile fact the screens read, so filling them is never a form: the one that
+     matters most is asked alone on Today, with one input and two quiet buttons. Missing or still-example facts come first,
+     by weight; then a fact that changes and has not been refreshed in its rhythm. Pure code, no AI. ── */
+  var FACTS = [
+    { key: "net", label: "Your monthly take-home pay", kind: "money", unlocks: "your runway and budget", weight: 100, changes: 30 },
+    { key: "exp", label: "What your home spends each month", kind: "money", unlocks: "what you must earn", weight: 95, changes: 30 },
+    { key: "sav", label: "Your savings and emergency fund", kind: "money", unlocks: "how long you could last", weight: 90, changes: 30 },
+    { key: "nw", label: "Your investments, not counting your home", kind: "money", unlocks: "your net worth and goals", weight: 85, changes: 90 },
+    { key: "loans", label: "What you still owe on loans, all together", kind: "money", unlocks: "your debt-free date", weight: 80, changes: 30 },
+    { key: "dob", label: "Your date of birth", kind: "date", unlocks: "your age and retirement countdown", weight: 70, changes: 0 },
+    { key: "ret", label: "The age you want to retire", kind: "number", unlocks: "your retirement plan", weight: 65, changes: 0 },
+    { key: "pname", label: "Who you share your home with", kind: "text", unlocks: "the household view", weight: 50, changes: 0 }
+  ];
+  function factAt() { return G("gm_fact_at", {}); }
+  function gmFactMissing(f) {
+    if (!window.P) return true;
+    var v = P[f.key];
+    if (f.key === "loans") return !(Array.isArray(v) && v.some(function (x) { return x && num(x.remaining) > 0; }));
+    if (f.kind === "money" || f.kind === "number") return !(num(v) > 0);
+    return !String(v == null ? "" : v).trim();
+  }
+  function gmFactDone(f) {
+    if (factAt()[f.key]) return true;                 // you saved it here, so it is yours
+    if (!window.P || P.example) return false;          // the whole profile is still the worked example
+    if (isExample(f.key)) return false;                // this one field is still an example
+    return !gmFactMissing(f);
+  }
+  function gmDaysSince(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || "")); if (!m) return null;
+    var t = new Date(+m[1], +m[2] - 1, +m[3]).getTime(); if (isNaN(t)) return null;
+    var n = new Date(); n = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+    return Math.max(0, Math.round((n - t) / 86400000));
+  }
+  function gmNextFact() {
+    if (!window.P) return null;
+    var need = FACTS.filter(function (f) { return !gmFactDone(f); })
+      .sort(function (a, b) { return b.weight - a.weight; });
+    if (need.length) return need[0];
+    var at = factAt(), best = null, bestAge = -1;
+    FACTS.forEach(function (f) {
+      if (!f.changes) return;
+      var age = gmDaysSince(at[f.key] || P.numsAt);
+      if (age !== null && age > f.changes && age > bestAge) { bestAge = age; best = f; }
+    });
+    return best;
+  }
+  window.gmNextFact = gmNextFact;
+  function gmFactSnoozed() { var s = G("gm_fact_snooze", ""); return !!s && s > ymd(); }
+  window.gmFactSnoozed = gmFactSnoozed;
+  function gmFactSet(f, raw) {
+    if (!window.P) return;
+    if (f.key === "loans") {
+      var total = num(raw) || 0;
+      if (total <= 0) P.loans = [];
+      else {
+        var home = (P.loans || []).filter(function (x) { return x && /home/i.test(String(x.type || "")); })[0] || {};
+        P.loans = [{ type: home.type || "Loans", remaining: total, rate: num(home.rate) || 0, emi: num(home.emi) || 0, tenure: num(home.tenure) || 0 }];
+      }
+    } else if (f.kind === "money" || f.kind === "number") { P[f.key] = num(raw) || 0; }
+    else { P[f.key] = String(raw).trim(); }
+    var at = factAt(); at[f.key] = ymd(); S_("gm_fact_at", at);   // stamps when, so the rhythm can ask again later
+    gmClearExample(f.key);
+    P.numsAt = ymd();
+    S_("gm_fact_snooze", "");
+    try { store("sovP", P); } catch (e) {}
+    bustDerived();
+  }
+  window.gmFactSave = function () {
+    var card = document.getElementById("gmFactCard");
+    var key = card ? card.getAttribute("data-fact") : "";
+    var f = FACTS.filter(function (x) { return x.key === key; })[0] || gmNextFact();
+    if (!f) return;
+    var el = document.getElementById("gmFactIn"), raw = el ? el.value : "";
+    if (String(raw).trim() === "") { if (el && el.focus) el.focus(); return; }
+    gmFactSet(f, raw);
+    if (el && el.blur) el.blur();                     // leave the input, so the next fact can render
+    renderAll();
+  };
+  window.gmFactLater = function () {
+    var d = new Date(); d.setDate(d.getDate() + 3);
+    S_("gm_fact_snooze", ymd(d));
+    renderAll();
+  };
+  function gmFactValue(f) {                            // the value in the shape the fact promises, money as the app formats it
+    if (!window.P) return "";
+    if (f.key === "loans") return rs((P.loans || []).reduce(function (a, x) { return a + num(x && x.remaining); }, 0));
+    if (f.kind === "money") return rs(num(P[f.key]));
+    if (f.kind === "number") return String(num(P[f.key]));
+    return String(P[f.key] == null ? "" : P[f.key]);
+  }
+  window.gmFactYes = function () {                     // still right: stamp it fresh, change nothing else
+    var card = document.getElementById("gmFactCard");
+    var key = card ? card.getAttribute("data-fact") : "";
+    var f = FACTS.filter(function (x) { return x.key === key; })[0] || gmNextFact();
+    if (!f) return;
+    var at = factAt(); at[f.key] = ymd(); S_("gm_fact_at", at);
+    bustDerived(); renderAll();
+  };
+  window.gmFactUpdate = function () {                  // the value changed: show the one input
+    var still = document.getElementById("gmFactStill"); if (still) still.style.display = "none";
+    var edit = document.getElementById("gmFactEdit"); if (edit) edit.style.display = "block";
+    var el = document.getElementById("gmFactIn"); if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e) {} }
+  };
+  /* Fill the rest now (owner 2026-12-02): the facts still missing or example, one per step in the shared sheet, so a
+     newcomer can finish the profile without ever meeting a form. Pure code, no AI. */
+  var _gmWalk = null;
+  function gmFactInner() {
+    if (!_gmWalk) return "";
+    if (_gmWalk.i >= _gmWalk.list.length) {
+      return '<div class="sx-sheet-t">All done</div>'
+        + '<div style="font-size:12.5px;color:var(--muted);line-height:1.55;margin:6px 0 14px">Every fact has a value now. Your screens use them straight away.</div>'
+        + '<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmClose()">Done</button>';
+    }
+    var f = _gmWalk.list[_gmWalk.i], n = _gmWalk.i + 1, total = _gmWalk.list.length;
+    var type = f.kind === "date" ? "date" : f.kind === "text" ? "text" : "number";
+    return '<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">Fill the rest \u00b7 ' + n + ' of ' + total + '</div>'
+      + '<div style="font-weight:800;font-size:16px;line-height:1.35;margin-bottom:4px;color:var(--text)">' + esc(f.label) + '</div>'
+      + '<div style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:10px">Unlocks ' + esc(f.unlocks) + '.</div>'
+      + '<input id="gmWalkIn" type="' + type + '"' + (type === "number" ? ' inputmode="decimal" step="any"' : "") + ' autocomplete="off" style="font-size:16px">'
+      + '<div style="display:flex;gap:8px;margin-top:12px">'
+      + '<button type="button" id="gmWalkNext" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmFactWalkNext()">Next</button>'
+      + '<button type="button" id="gmWalkSkip" class="sx-b-tone" onclick="gmFactWalkSkip()">Skip</button>'
+      + '</div>';
+  }
+  function gmFactPaint() {
+    var box = document.getElementById("gmWalkBox"); if (!box) return;
+    box.innerHTML = gmFactInner();
+    var el = document.getElementById("gmWalkIn");
+    if (el) {
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); window.gmFactWalkNext(); } });
+      try { el.focus({ preventScroll: true }); } catch (e2) {}
+    }
+  }
+  window.gmFactWalk = function () {
+    var list = FACTS.filter(function (f) { return !gmFactDone(f); });
+    if (!list.length) return;
+    _gmWalk = { list: list, i: 0 };
+    gmSheet('<div id="gmWalkBox">' + gmFactInner() + '</div>', { label: "Fill the rest" });
+    gmFactPaint();
+  };
+  window.gmFactWalkNext = function () {
+    if (!_gmWalk || _gmWalk.i >= _gmWalk.list.length) return;
+    var el = document.getElementById("gmWalkIn"), raw = el ? el.value : "";
+    if (String(raw).trim() !== "") { gmFactSet(_gmWalk.list[_gmWalk.i], raw); renderAll(); }
+    _gmWalk.i++; gmFactPaint();
+  };
+  window.gmFactWalkSkip = function () {
+    if (!_gmWalk || _gmWalk.i >= _gmWalk.list.length) return;
+    _gmWalk.i++; gmFactPaint();
+  };
+  window.gmFactAgeText = function (key) {              // "updated N days ago", next to the field in Edit profile
+    var n = gmDaysSince(factAt()[key]);
+    if (n === null) return "";
+    return n === 0 ? "updated today" : "updated " + n + (n === 1 ? " day ago" : " days ago");
+  };
+  window.gmFactStampAll = function () {                // the profile form confirms the facts it holds...
+    var at = factAt(), t = ymd();
+    FACTS.forEach(function (f) { if (!isExample(f.key) && !gmFactMissing(f)) at[f.key] = t; });   // ...but an example or still-blank one is left to be asked
+    S_("gm_fact_at", at);
+  };
+  function gmNextFactHTML() {
+    if (!window.P || gmFactSnoozed()) return "";
+    var f = gmNextFact(); if (!f) return "";
+    var done = FACTS.filter(gmFactDone).length;
+    var type = f.kind === "date" ? "date" : f.kind === "text" ? "text" : "number";
+    var input = '<input id="gmFactIn" type="' + type + '"' + (type === "number" ? ' inputmode="decimal" step="any"' : "") + ' autocomplete="off" style="font-size:16px">';
+    var remaining = FACTS.filter(function (x) { return !gmFactDone(x); }).length;
+    var fill = remaining ? '<button type="button" class="sx-b-text" style="padding:0 6px" onclick="gmFactWalk()">Fill the rest now</button>' : "";
+    var settled = gmFactDone(f) && !gmFactMissing(f);   // a real value, confirmed: ask "still right?" rather than for it again
+    var body;
+    if (!settled) {
+      body = '<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">One thing to make this yours</div>'
+        + '<div style="font-weight:800;font-size:16px;line-height:1.35;margin-bottom:4px;color:var(--text)">' + esc(f.label) + '</div>'
+        + '<div style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:10px">Unlocks ' + esc(f.unlocks) + '.</div>'
+        + input
+        + '<div style="display:flex;gap:8px;margin-top:10px">'
+        + '<button type="button" id="gmFactSave" class="sx-b-fill" onclick="gmFactSave()">Save</button>'
+        + '<button type="button" id="gmFactLater" class="sx-b-tone" onclick="gmFactLater()">Not now</button>'
+        + '</div>';
+    } else {
+      body = '<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">Still right?</div>'
+        + '<div style="font-weight:800;font-size:16px;line-height:1.35;margin-bottom:4px;color:var(--text)">' + esc(f.label) + '</div>'
+        + '<div id="gmFactStill"><div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:10px">Still ' + esc(gmFactValue(f)) + '?</div>'
+        + '<div style="display:flex;gap:8px">'
+        + '<button type="button" id="gmFactYes" class="sx-b-fill" onclick="gmFactYes()">Yes, still right</button>'
+        + '<button type="button" id="gmFactUpdate" class="sx-b-tone" onclick="gmFactUpdate()">Update</button>'
+        + '</div></div>'
+        + '<div id="gmFactEdit" style="display:none;margin-top:10px">' + input
+        + '<div style="display:flex;gap:8px;margin-top:10px">'
+        + '<button type="button" id="gmFactSave" class="sx-b-fill" onclick="gmFactSave()">Save</button>'
+        + '<button type="button" id="gmFactLater" class="sx-b-tone" onclick="gmFactLater()">Not now</button>'
+        + '</div></div>';
+    }
+    return '<div id="gmFactCard" class="gm-fact" data-fact="' + esc(f.key) + '" style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:16px">'
+      + body
+      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><div style="font-size:14px;color:var(--muted)">Your data: ' + done + ' of ' + FACTS.length + ' done</div>' + fill + '</div>'
+      + '</div>';
+  }
+  window.gmNextFactHTML = gmNextFactHTML;
+
 
   /* ═══════════════════════════════════════════════════════════════
      v11 — EVIDENCE LAYER (research-spec build)
@@ -7339,7 +7540,7 @@
   function calmTodayHTML() {
     var more = dueNowHTML() + (inRecovery() ? "" : driftHTML() + resHTML()) + msTodayHTML() + insightHTML() + estateHTML();
     var open = G("gm_more_today", false) === true;
-    return '<div class="section active">' + greetHTML() + gmThoughtHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + (window.gmStillWorthLine ? gmStillWorthLine() : "") + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
+    return '<div class="section active">' + greetHTML() + gmThoughtHTML() + gmNextFactHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + (window.gmStillWorthLine ? gmStillWorthLine() : "") + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
       + (more.replace(/<[^>]*>/g, "").trim() ? '<details class="road-col gm-more-today"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)">'
         + '<summary style="cursor:pointer;font-weight:800;font-size:13px">More today <span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 what is due, your week, calendar, estate</span></summary>'
         + '<div style="margin-top:10px">' + more + '</div></details>' : "")
@@ -9839,6 +10040,15 @@
     setTimeout(function () { if (!auraField(document.activeElement)) auraRest(); }, 0);
   });
   document.addEventListener("visibilitychange", function () { document.documentElement.classList.toggle("gm-hidden", document.hidden); });
+  // Smooth while scrolling (owner 2026-12-02: "the app became heavy"): every aura animation holds still while the page
+  // scrolls and moves again 160 ms after it stops; the frame budget goes to the scroll, and a paused glow is not noticed.
+  (function () {
+    var t = 0, root = document.documentElement;
+    window.addEventListener("scroll", function () {
+      if (!root.classList.contains("gm-scrolling")) root.classList.add("gm-scrolling");
+      clearTimeout(t); t = setTimeout(function () { root.classList.remove("gm-scrolling"); }, 160);
+    }, { passive: true });
+  })();
   function auraReleased() {
     _auraAnswered = true; auraPaint();
     clearTimeout(_auraRel); _auraRel = setTimeout(function () { _auraAnswered = false; auraPaint(); }, 1400);
@@ -11366,7 +11576,7 @@
       if (sec) { var inf = sec.querySelector(".info"); if (!P.kids.length && inf) inf.outerHTML = kidAddHTML(true); else if (P.kids.length) sec.insertAdjacentHTML("beforeend", kidAddHTML(false)); }
     }
     else if (curTab === "today") {
-      box.insertAdjacentHTML("afterbegin", greetHTML() + gmThoughtHTML() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
+      box.insertAdjacentHTML("afterbegin", greetHTML() + gmThoughtHTML() + gmNextFactHTML() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
         + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine());
     }
     if (curTab === "today") { var unsaved = gmUnsavedLine(); if (unsaved) box.insertAdjacentHTML("afterbegin", tdNote(4, unsaved)); }
