@@ -461,6 +461,18 @@ html[data-theme="dark"] #gmMoreSheet .sh>button,html[data-theme="dark"] #gmMoreS
 #gmMoreSheet .sh>button:active,#gmMoreSheet .gm-more-g button:active,.sx-tile:active{transform:scale(.96)}
 html.gm-hidden #gmMoreSheet .sh>button::before,html.gm-hidden #gmMoreSheet .gm-more-g button::before,html.gm-hidden .sx-tile::before{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){#gmMoreSheet .sh>button::before,#gmMoreSheet .gm-more-g button::before,.sx-tile::before{animation:none}}
+/* Light on the phone (owner 2026-12-02: "the app became heavy, not smooth"). The big glow layers moved by repainting a
+   colour filter every frame; they now move by transform only (done on the GPU), and only the small greeting card keeps
+   its colour drift. Every aura animation holds still while the page scrolls (html.gm-scrolling), and the header blur
+   behind scrolling content is lighter. Measured in the sandbox, held by test240. */
+.sx-aura i,.sx-aura-h i{animation:sx-drift 14s ease-in-out infinite alternate!important}
+html[data-aura="listen"] .sx-aura i,html[data-aura="listen"] .sx-aura-h i{animation-duration:6s!important}
+html[data-aura="working"] .sx-aura i,html[data-aura="working"] .sx-aura-h i{animation:sx-drift 5s ease-in-out infinite alternate!important}
+html[data-aura="answered"] .sx-aura .a-answered,html[data-aura="answered"] .sx-aura-h .a-answered{animation:sx-release 1.2s cubic-bezier(.2,.8,.2,1) both!important}
+.sx-sheet::before,#gmOverlay>div::before,.gm-mine-card::before{animation:sx-drift 14s ease-in-out infinite alternate}
+html.gm-scrolling .sx-aura i,html.gm-scrolling .sx-aura-h i,html.gm-scrolling .gm-greet::before,html.gm-scrolling #gmNoteFab,html.gm-scrolling .sx-sheet::before{animation-play-state:paused!important}
+html[data-aura] #dash > header,html[data-aura] body > header{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+@media (prefers-reduced-motion:reduce){.sx-aura i,.sx-aura-h i{animation:none!important}}
 /* Smooth tiles (owner 2026-12-02: the glass tiles blinked and some showed blank): 22 tiles each with a live backdrop blur
    and an animated hue filter, inside a blurred, scrolling sheet, ran Android out of GPU layers. A tile keeps its soft
    still tint and its glass edge; the sheet's own aura carries the motion. */
@@ -470,3 +482,7 @@ html.gm-hidden #gmMoreSheet .sh>button::before,html.gm-hidden #gmMoreSheet .gm-m
 .gm-glyph{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sx-sel-bg,rgba(138,180,248,.18))!important;color:var(--sx-sel-solid,#8ab4f8)!important;box-shadow:none!important;border:0!important}
 .gm-glyph i,.gm-glyph svg{font-style:normal;display:grid;place-items:center;color:var(--sx-sel-solid,#8ab4f8)!important;-webkit-text-fill-color:currentColor;background:none!important;filter:none!important}
 .gm-glyph svg{width:24px;height:24px}
+/* A text button reads on light surfaces: Google's darker blue there (contrast 2.1 to 7+); the light blue stays for dark. */
+html:not([data-theme="dark"]) .sx-b-text{color:#0b57d0!important}
+/* The greeting's line is body text: never under 14px on a phone (device audit, iPhone SE and Galaxy S9+). */
+.gm-greet p{font-size:max(14px,1em)!important}
