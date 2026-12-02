@@ -8991,7 +8991,7 @@
         + "#gmNav,#gmMoreSheet .sh{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}#gmOverlay,#gmMoreSheet.on{backdrop-filter:none;-webkit-backdrop-filter:none}}"
          + "@media (prefers-reduced-motion:reduce){.gm-d3 .tile{transition:none!important}.gm-d3 .tile:active{transform:none}}"
         // A bare small button never shows the browser's grey: it is the quiet outlined action (both themes).
-        + ".btn-sm:not([style*=background]):not(.btn-p){background:transparent!important;color:var(--text)!important;border:1px solid var(--edge)!important;border-radius:999px!important;font-weight:600!important}"
+        + ".btn-sm:not([style*=background]):not(.btn-p){background:var(--sx-tone-bg,rgba(138,180,248,.14))!important;color:var(--text)!important;border:0!important;border-radius:999px!important;font-weight:600!important}"
         // A row of chips that scrolls sideways says so: its far edge fades, and the last chip can scroll clear of the fade.
         + "@media (max-width:600px){#sections .chips{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent);padding-inline-end:36px;scroll-snap-type:x proximity}#sections .chips>.chip{scroll-snap-align:start}"
         + "[dir=rtl] #sections .chips{-webkit-mask-image:linear-gradient(270deg,#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(270deg,#000 0,#000 calc(100% - 36px),transparent)}}"
