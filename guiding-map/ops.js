@@ -6716,7 +6716,7 @@
     h += '<div class="cat-t">\u2699 Ops</div>';
     h += atelierHTML();
     h += (window.gmLockCardHTML ? gmLockCardHTML() : "");
-    h += '<div class="info">' + (due.length ? due.length + " ritual(s) due now (they also show on Today). " : "Nothing due today. ")
+    h += '<div class="info gm-ops-status">' + (due.length ? due.length + " ritual(s) due now (they also show on Today). " : "Nothing due today. ")
       + (broken ? broken + " habit(s) need a recovery rep." : "") + '</div>';
     h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text);font-weight:700" onclick="gmQuarter()">Quarterly check-in</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmCalendar(\'rhythm\')">Add the rhythm to my calendar</button>'
@@ -8915,6 +8915,8 @@
         + ".gm-alert,.warn,.info,.ibread-risk{background:var(--al-note-bg)!important;border:1px solid var(--border)!important;border-left:3px solid var(--al-note-rim)!important;border-radius:12px!important;padding:16px!important;color:var(--text)!important;font-size:14px!important;line-height:1.5!important;font-weight:400!important}"
         + ".gm-alert.note{background:var(--al-note-bg)!important;border-left-color:var(--al-note-rim)!important}.gm-alert.attention{background:var(--al-attention-bg)!important;border-left-color:var(--al-attention-rim)!important}.gm-alert.danger{background:var(--al-danger-bg)!important;border-left-color:var(--al-danger-rim)!important}.gm-alert.success{background:var(--al-success-bg)!important;border-left-color:var(--al-success-rim)!important}"
         + ".warn,.ibread-risk{background:var(--al-danger-bg)!important;border-left-color:var(--al-danger-rim)!important}.ibread-risk.caution{background:var(--al-attention-bg)!important;border-left-color:var(--al-attention-rim)!important}"
+        // The Ops status card reads as a plain card: a thin edge all round, no heavy side bar (owner 2026-12-01).
+        + ".info.gm-ops-status{border-left:1px solid var(--border)!important;border-radius:16px!important}"
         + ".info strong,.info b{color:var(--text)}.gm-alert .t{display:flex;gap:8px;align-items:baseline;font-weight:600;font-size:15px;margin:0 0 6px;color:var(--text)}.gm-alert .ic{font-size:18px;line-height:1}.gm-alert.attention .ic{font-size:0;width:10px;height:10px;border-radius:50%;background:var(--al-attention-rim);display:inline-block;flex:0 0 auto;transform:translateY(-1px)}.gm-alert .ic{color:var(--al-attention-rim)}.gm-alert.danger .ic{color:var(--al-danger-rim)}.gm-alert.success .ic{color:var(--al-success-rim)}.gm-alert.note .ic{color:var(--muted)}"
         + ".gm-alert ul{margin:4px 0 0;padding-left:20px}.gm-alert li{margin:4px 0}.gm-alert .f{font-size:13px;color:var(--muted);margin-top:8px}"
         // The stats band on the obsidian title (full Today view): 40% white labels were 3.6:1 and dark-mode --goldL text 1.1:1.
@@ -11475,7 +11477,9 @@
   window.gmLangHTML = function () {
     var L = gmLangs(), h = '<div class="road-col gm-lang" style="margin-bottom:12px"><div style="font-weight:800;font-size:13px;margin-bottom:6px">Language</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
     Object.keys(L).forEach(function (k) {
-      h += '<button class="btn-sm" lang="' + k + '" aria-pressed="' + (k === lang) + '" style="background:' + (k === lang ? "var(--navy);color:#fff" : "var(--cardAlt);color:var(--text)") + '" onclick="gmSetLang(\'' + k + '\')">' + L[k].name + '</button>';
+      // The chosen language is a soft blue tint, not a dark fill; every chip is a thin 1px edge, 44px tall (owner 2026-12-01).
+      var chipBg = k === lang ? "rgba(138,180,248,.18)" : "transparent";
+      h += '<button class="btn-sm" lang="' + k + '" aria-pressed="' + (k === lang) + '" style="background:' + chipBg + ';color:var(--text);border:1px solid var(--border);min-height:44px" onclick="gmSetLang(\'' + k + '\')">' + L[k].name + '</button>';
     });
     return h + '</div>' + (lang !== "en" ? '<div class="muted" style="font-size:11.5px;margin-top:6px">Beta: a machine draft, checked by a person before the global launch. Anything not translated yet stays in English.</div>' : '') + '</div>';
   };
