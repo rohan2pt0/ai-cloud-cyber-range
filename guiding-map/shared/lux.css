@@ -506,3 +506,7 @@ html[data-aura] #dash > header,html[data-aura] body > header{-webkit-backdrop-fi
 .gm-glyph{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sx-sel-bg,rgba(138,180,248,.18))!important;color:var(--sx-sel-solid,#8ab4f8)!important;box-shadow:none!important;border:0!important}
 .gm-glyph i,.gm-glyph svg{font-style:normal;display:grid;place-items:center;color:var(--sx-sel-solid,#8ab4f8)!important;-webkit-text-fill-color:currentColor;background:none!important;filter:none!important}
 .gm-glyph svg{width:24px;height:24px}
+/* A text button reads on light surfaces: Google's darker blue there (contrast 2.1 to 7+); the light blue stays for dark. */
+html:not([data-theme="dark"]) .sx-b-text{color:#0b57d0!important}
+/* The greeting's line is body text: never under 14px on a phone (device audit, iPhone SE and Galaxy S9+). */
+.gm-greet p{font-size:max(14px,1em)!important}
