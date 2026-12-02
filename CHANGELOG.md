@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Life OS living aura: the change of hour no longer snaps. Each time palette is now its own layer on the aura and the header's aura, so dawn, day, dusk and night crossfade by opacity over a second — a gradient cannot be interpolated; the layers hold still, carry no filter, and reduced motion still holds them (queue aura-crossfade). test239 holds it.
 - Life OS Today: the "Start here" card no longer repeats the three small things listed right below it; it now names only the two one-time steps (share your bank messages once, open Goals on Sunday) (owner 2026-12-02; queue today-start-here-twice). test246 holds it.
 - Life OS Ask: on a phone with no SecuRAX laptop the tab now leads with what works there — the on-device "Check before you share" scan and "Decide the community-proven way" open, and the laptop set-up shrinks to one quiet "Have a SecuRAX laptop? Set up once" line; with a gateway the tab is unchanged, the question box first (owner 2026-12-02; queue ask-phone-only). test245 holds it.
 - Life OS living aura: when an answer lands the aura gives a clear, joyful release — a bright bloom that expands from the header and settles over 1.2 s, lighting the answer layer on the page and inside the header in both themes; the living aura is now a listed signature feature (queue living-aura, slice 3 of 3). test239 holds it.
