@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Life OS living aura: when an answer lands the aura gives a clear, joyful release — a bright bloom that expands from the header and settles over 1.2 s, lighting the answer layer on the page and inside the header in both themes; the living aura is now a listed signature feature (queue living-aura, slice 3 of 3). test239 holds it.
 - Life OS living aura: the light now follows the person's local time — dawn rose-gold (5-7), day blue (8-16), dusk violet (17-19), night teal into indigo — crossfaded by background and opacity over a second, and in the dark theme it glows instead of muddying: screen blend on the header's light and a soft glow along the bottom bar's top edge (queue living-aura, slice 2 of 3). test239 holds it.
 - Life OS living aura: a finger touching a card, tile, sheet or the header lights a soft radial bloom from that exact point, expanding and fading in about 600 ms; one node is reused, it moves by transform and opacity only, holds still while the page scrolls and hides with the app, and reduced motion leaves it off (queue living-aura, slice 1 of 3). test239 holds it.
 - Life OS header: the round search and menu are now flat 44 px circles with one hairline edge and no shadow, so the light crescent (the keycap lift) no longer sits beneath them, and the app name stays on one line and trims with an ellipsis instead of wrapping to two (owner 2026-12-01). test221 holds it.

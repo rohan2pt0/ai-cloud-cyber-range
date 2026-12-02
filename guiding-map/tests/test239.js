@@ -19,6 +19,28 @@ ok("the time palette crossfades by background and opacity", /html\[data-aura-tim
 ok("the time palette never animates a filter", !/\[data-aura-time[^{]*\{[^}]*animation:/.test(css));
 ok("in the dark theme the header glows in screen blend", /html\[data-theme=["']?dark["']?\][^{]*\.sx-aura-h[^{]*\{[^}]*mix-blend-mode:screen/.test(css));
 ok("in the dark theme the bottom bar catches a top-edge glow", /html\[data-theme=["']?dark["']?\][^{]*#gmNav[^{]*\{[^}]*box-shadow/.test(css));
+// When an answer lands the aura gives a clear, joyful release (owner 2026-12-02, slice 3 of 3): a bright bloom from the
+// header that expands and settles in about 1.2 s. The sx-release keyframes move transform and opacity only, starting
+// brighter than they settle, and the answered state lights the answer layer on the page and inside the header in both
+// themes.
+const release = (css.match(/@keyframes sx-release\{(?:[^{}]|\{[^{}]*\})*\}/) || [""])[0];
+const relStops = [...release.matchAll(/([\d.]+)%\{([^}]*)\}/g)].map((m) => ({ p: parseFloat(m[1]), b: m[2] }));
+const relOpacity = (s) => { const m = s.b.match(/opacity:\s*([\d.]+)/); return m ? parseFloat(m[1]) : null; };
+ok("sx-release scales and fades, transform and opacity only",
+  relStops.length >= 2 && relStops.every((s) => /transform[^;{}]*scale/.test(s.b) && relOpacity(s) !== null) && !/filter\s*:/.test(release));
+ok("sx-release starts brighter than it settles",
+  relStops.length >= 2 && relStops[0].p === 0 && relStops[relStops.length - 1].p === 100
+  && relOpacity(relStops[0]) > relOpacity(relStops[relStops.length - 1]));
+const answered = (css.match(/[^{}]*\{[^{}]*\}/g) || []).filter((r) => /data-aura\s*=\s*["']?answered/.test(r) && /\.a-answered/.test(r));
+ok("the answered state lights the answer layer on the page and in the header",
+  /\.sx-aura(?![-.\w])/.test(answered.join(" ")) && /\.sx-aura-h/.test(answered.join(" ")));
+ok("the answered light lands in both themes",
+  answered.some((r) => /:not\(\[data-theme=["']?dark["']?\]\)/.test(r) && /background/.test(r))
+  && answered.some((r) => /\[data-theme=["']?dark["']?\]/.test(r) && /background/.test(r)));
+const sig = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "governance", "signatures.json"), "utf8"));
+const aura = (sig.features || []).find((f) => f.id === "living-aura");
+ok("the living aura is a listed signature feature, proved by this test",
+  !!aura && Array.isArray(aura.proof) && aura.proof.includes("guiding-map/tests/test239.js"));
 
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",

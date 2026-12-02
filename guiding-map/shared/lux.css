@@ -281,7 +281,7 @@ html:not([data-theme="dark"])[data-aura] .sx-aura{opacity:.6}
 @keyframes sx-drift{0%{transform:translate3d(-4%,-2%,0) scale(1)}50%{transform:translate3d(3%,2%,0) scale(1.05)}100%{transform:translate3d(5%,-1%,0) scale(1.08)}}
 @keyframes sx-hue{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(28deg)}}
 @keyframes sx-think{0%{filter:hue-rotate(0deg) saturate(1.1)}100%{filter:hue-rotate(300deg) saturate(1.25)}}
-@keyframes sx-release{0%{transform:scale(1.16);opacity:1}100%{transform:scale(1);opacity:.78}}
+@keyframes sx-release{0%{transform:scale(1.22);opacity:1}100%{transform:scale(1);opacity:.75}}
 .sx-aura .a-listen,.sx-aura-h .a-listen{background:radial-gradient(70% 90% at 50% 0%,rgba(66,133,244,.75),transparent 70%),radial-gradient(60% 80% at 22% 10%,rgba(155,114,203,.55),transparent 70%),radial-gradient(60% 80% at 80% 8%,rgba(13,148,136,.5),transparent 70%)}
 .sx-aura .a-answered,.sx-aura-h .a-answered{background:radial-gradient(120% 100% at 50% 0%,rgba(66,133,244,.7),transparent 68%)}
 .sx-aura .a-working,.sx-aura-h .a-working{background:radial-gradient(90% 100% at 15% 0%,rgba(66,133,244,.6),transparent 64%),radial-gradient(80% 90% at 50% 0%,rgba(155,114,203,.5),transparent 66%),radial-gradient(85% 95% at 88% 6%,rgba(217,101,112,.45),transparent 66%)}
@@ -290,6 +290,9 @@ html[data-aura="listen"] .sx-aura .a-listen,html[data-aura="answered"] .sx-aura 
 html[data-aura="listen"] .sx-aura i,html[data-aura="listen"] .sx-aura-h i{animation-duration:6s,10s}
 html[data-aura="working"] .sx-aura i,html[data-aura="working"] .sx-aura-h i{animation:sx-drift 5s ease-in-out infinite alternate,sx-think 6s linear infinite alternate}
 html[data-aura="answered"] .sx-aura .a-answered,html[data-aura="answered"] .sx-aura-h .a-answered{animation:sx-release 1.2s cubic-bezier(.2,.8,.2,1) both;transition:none}
+/* The release lands in both themes (owner 2026-12-02, slice 3 of 3): the answer layer blooms brighter, on the page light
+   and inside the header, whether the page is light or dark. It stays lit when reduced motion has no bloom to animate. */
+html:not([data-theme="dark"])[data-aura="answered"] .sx-aura .a-answered,html:not([data-theme="dark"])[data-aura="answered"] .sx-aura-h .a-answered,html[data-theme="dark"][data-aura="answered"] .sx-aura .a-answered,html[data-theme="dark"][data-aura="answered"] .sx-aura-h .a-answered{background:radial-gradient(120% 100% at 50% 0%,rgba(66,133,244,.88),transparent 68%)}
 html.gm-hidden .sx-aura i,html.gm-hidden .sx-aura-h i{animation-play-state:paused}
 /* The light follows the person's local time (owner 2026-12-02): dawn rose-gold, day blue, dusk violet, and at night teal
    into indigo. Each is one tint plane on the aura and on the header's aura, so the change of hour crossfades by background
