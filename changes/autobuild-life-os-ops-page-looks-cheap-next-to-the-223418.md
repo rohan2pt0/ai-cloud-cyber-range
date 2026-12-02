@@ -1,0 +1,1 @@
+Life OS Ops page matches the calm Google-style look: section titles use the text face (weight 500, 22px, no editorial serif), the Privacy lock's Sky/Sea choice is a quiet card-alt segmented control with a soft blue chosen half, and the page's outlined pills keep a hairline `--border` edge and wrap their label (owner 2026-12-01; test222).
