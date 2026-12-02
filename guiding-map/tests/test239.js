@@ -58,6 +58,11 @@ setTimeout(() => {
     ok("it sits at the touch point through --bx/--by", !!b && b.style.getPropertyValue("--bx") === "120px" && b.style.getPropertyValue("--by") === "80px");
     tile.dispatchEvent(new w.PointerEvent("pointerdown", { bubbles: true, clientX: 30, clientY: 40 }));
     ok("a second press reuses the same node", d.querySelectorAll(".sx-bloom").length === 1 && d.querySelector(".sx-bloom").style.getPropertyValue("--bx") === "30px");
+    // the tabs' own cards (gm-greet, road-col, gm-hero...) bloom too: a real-browser run found the five main tabs had none
+    w.goTab("today");
+    const sec = d.querySelector("#sections .section"), card = sec && sec.firstElementChild;
+    if (card) card.dispatchEvent(new w.PointerEvent("pointerdown", { bubbles: true, clientX: 200, clientY: 300 }));
+    ok("a press on a Today card lights the bloom there", !!card && d.querySelector(".sx-bloom").style.getPropertyValue("--bx") === "200px");
     const H = w.gmAuraTime || (() => "?");
     ok("gmAuraTime names dawn, day, dusk and night", H(6) === "dawn" && H(9) === "day" && H(18) === "dusk" && H(2) === "night");
     ok("gmAuraTime holds at its edges", H(5) === "dawn" && H(7) === "dawn" && H(8) === "day" && H(16) === "day" && H(17) === "dusk" && H(19) === "dusk" && H(20) === "night" && H(4) === "night" && H(0) === "night");

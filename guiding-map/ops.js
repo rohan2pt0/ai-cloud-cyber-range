@@ -10066,7 +10066,7 @@
      that exact point, expanding and fading in about 600 ms. ONE node is reused and the point travels in --bx/--by (no rAF
      loop), so only transform and opacity move; a finger in a field leaves it alone. */
   var _bloom = null, _bloomOff = 0;
-  var BLOOM_SEL = ".sx-tile,.sx-sheet,#gmOverlay>div,.card,.gm-mine-card,.gm-qcard,header";
+  var BLOOM_SEL = ".sx-tile,.sx-sheet,#gmOverlay>div,.card,.gm-mine-card,.gm-qcard,header,#sections .section>*";   // every card of the open tab (each tab has its own card classes)
   document.addEventListener("pointerdown", function (e) {
     var t = e.target;
     if (!t || !t.closest || t.closest("input,textarea,select")) return;

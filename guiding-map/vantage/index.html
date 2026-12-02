@@ -418,6 +418,8 @@ html[data-theme="dark"][data-aura-time] #gmNav::after{content:"";position:absolu
 @keyframes sx-bloom{0%{opacity:.5;transform:translate3d(var(--bx,0),var(--by,0),0) scale(.2)}100%{opacity:0;transform:translate3d(var(--bx,0),var(--by,0),0) scale(1.5)}}
 html.gm-scrolling .sx-bloom{animation-play-state:paused}
 html.gm-hidden .sx-bloom{display:none}
+/* In the dark theme the bloom adds light (screen blend, a brighter core) so a touch reads as a glow, not a grey smudge. */
+html[data-theme="dark"] .sx-bloom{mix-blend-mode:screen;background:radial-gradient(circle,rgba(160,196,255,.95) 0%,rgba(138,180,248,.4) 36%,rgba(138,180,248,0) 70%)}
 @media (prefers-reduced-motion:reduce){.sx-bloom,.sx-bloom.sx-bloom-on{animation:none}}
 /* ── Professional finish (owner 2026-12-01: "nothing cheap"): a fold opens with a quiet chevron, never the browser's
    blue triangle; labels are muted, not tinted; a card is outlined by a hairline; a toast is a dark pill. */
