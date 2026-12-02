@@ -6888,7 +6888,42 @@
       + ".gm-ne-tool{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--cardAlt);color:var(--text);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer}"
       + ".gm-ne-tool svg{width:18px;height:18px}"
       + ".gm-ne-tool:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
-      + "#gmNoteEditor.gm-ne-pinned #gmNotePin{background:var(--gold);color:#0d1f35;border-color:var(--gold)}";
+      + "#gmNoteEditor.gm-ne-pinned #gmNotePin{background:var(--gold);color:#0d1f35;border-color:var(--gold)}"
+      + "#gmNoteEditor .gm-ne-tool[aria-pressed=true]{background:rgba(138,180,248,.18);border-color:transparent;color:var(--text)}"
+      + "#gmNoteEditor.gm-ne-cl .gm-ne-body{display:none}"
+      + ".gm-cl{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;padding:2px 0 12px}"
+      + ".gm-cl-row{display:flex;align-items:center;gap:6px;min-height:44px}"
+      + ".gm-cl-box{flex:none;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}"
+      + ".gm-cl-box::before{content:'';width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);box-sizing:border-box}"
+      + ".gm-cl-box[aria-checked=true]::before{border-color:var(--gold);background:var(--gold) var(--sx-tick,none) center/14px no-repeat}"
+      + ".gm-cl-t{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;font-size:16px;line-height:1.5;padding:8px 2px;outline:none}"
+      + ".gm-cl-done .gm-cl-t{color:var(--muted);text-decoration:line-through}"
+      + ".gm-cl-del{flex:none;width:44px;height:44px;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;opacity:.7}"
+      + ".gm-cl-del svg{width:18px;height:18px}"
+      + ".gm-cl-add{align-self:flex-start;min-height:44px;border:0;background:none;color:var(--muted);font:inherit;font-size:16px;padding:0 12px 0 14px;cursor:pointer;display:inline-flex;gap:14px;align-items:center}"
+      + ".gm-cl-add span{font-size:22px;line-height:1}"
+      + ".gm-cl-h{font-size:13px;font-weight:600;color:var(--muted);padding:14px 2px 4px;border-top:1px solid var(--border);margin-top:8px}"
+      + ".gm-sp{flex:0 0 auto;margin:8px 0 10px;padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--cardAlt);display:flex;flex-direction:column;gap:10px}"
+      + ".gm-sp-h{font-weight:700;font-size:15px}"
+      + ".gm-sp-amt{display:flex;align-items:center;gap:6px;font-size:28px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:4px}"
+      + ".gm-sp-amt input{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;outline:none;padding:4px 0}"
+      + ".gm-sp-cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}"
+      + ".gm-sp-cat{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}"
+      + ".gm-sp-cat[aria-checked=true]{background:rgba(138,180,248,.22);border-color:transparent;font-weight:600}"
+      + ".gm-sp-what{min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-size:16px;padding:0 12px;outline:none}"
+      + ".gm-sp-act{display:flex;justify-content:flex-end;gap:8px}"
+      + ".gm-sp-cancel,.gm-sp-go{min-height:44px;padding:0 18px;border-radius:999px;font:inherit;font-weight:600;font-size:15px;cursor:pointer}"
+      + ".gm-sp-cancel{border:0;background:none;color:var(--gold)}"
+      + ".gm-sp-go{border:0;background:var(--gold);color:#0d1f35}"
+      + ".gm-sp-go:disabled{opacity:.45;cursor:default}"
+      // the app's general field box and keycap lift stay out of the editor: a note reads as plain text, like Keep
+      + "#gmNoteEditor .gm-ne-title,#gmNoteEditor .gm-ne-body,#gmNoteEditor .gm-cl-t,#gmNoteEditor .gm-sp-amt input{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}"
+      + "#gmNoteEditor .gm-cl-box,#gmNoteEditor .gm-cl-del,#gmNoteEditor .gm-cl-add,#gmNoteEditor .gm-sp-cancel,#gmNoteEditor .gm-ne-back{box-shadow:none!important;border:0!important;background:none!important}"
+      + "#gmNoteEditor .gm-sp-cat,#gmNoteEditor .gm-sp-go,#gmNoteEditor .gm-ne-tool{box-shadow:none!important}"
+      + "#gmNoteEditor .gm-ne-title:focus-visible,#gmNoteEditor .gm-cl-t:focus-visible{outline:none}"
+      + "html:not([data-theme=dark]) #gmNoteEditor .gm-ne-back,html:not([data-theme=dark]) #gmNoteEditor .gm-sp-cancel{color:#1a56c4!important}"
+      + "html:not([data-theme=dark]) #gmNoteEditor .gm-sp-go{background:#1a56c4;color:#fff}"
+      + "html:not([data-theme=dark]) #gmNoteEditor .gm-cl-box[aria-checked=true]::before{border-color:#1a56c4;background-color:#1a56c4}";
     document.head.appendChild(st);
   }
   function navRender() {
@@ -9904,6 +9939,7 @@
   };
   window.gmNoteEditor = function (id) {
     var open = neEl(); if (open) open.parentNode.removeChild(open);
+    _cl = null;
     var it = null, a = ibAll();
     if (id) for (var i = 0; i < a.length; i++) if (ibSafe(a[i].id) === ibSafe(id)) { it = a[i]; break; }
     _neId = it ? it.id : null;
@@ -9929,23 +9965,115 @@
     bd.addEventListener("input", neGrow);
     try { _nePushed = true; history.pushState({ gmNoteEditor: 1 }, "", location.pathname); } catch (e) { _nePushed = false; }
     neGrow();
+    if (clIs(body)) { clOpen(); return; }
     try { bd.focus(); } catch (e) {}
   };
-  window.gmNoteChecklist = function () {
-    var el = document.getElementById("gmNoteBody"); if (!el) return;
-    var lines = String(el.value || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
-    if (!lines.length) return;
-    el.value = lines.map(function (l) { return /^-\s/.test(l) ? l : "- " + l; }).join("\n");
-    neGrow();
-    try { el.focus(); } catch (e) {}
-  };
+  /* Checklist and Spend open real tools, like Keep (owner 2026-12-02: they "don't open anything yet"). A checklist is
+     rows with a round tick; Enter adds the next, Backspace on an empty row removes it, ticked rows sink, struck through.
+     It is kept in the note as plain "- [ ] item" / "- [x] item" lines, so the text stays readable anywhere and the
+     search finds it. Spend opens a small form in the note: the amount (number keypad), a category and what it was for,
+     prefilled from what the note already says; one tap logs it to Money. */
+  var _cl = null;
+  function clIs(t) { var l = String(t || "").split("\n").filter(function (x) { return x.trim(); }); return l.length > 0 && l.every(function (x) { return /^\s*-\s\[( |x)\]\s/i.test(x); }); }
+  function clParse(t) {
+    return String(t || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+      var m = l.match(/^-\s\[( |x)\]\s?(.*)$/i); if (m) return { t: m[2], d: m[1].toLowerCase() === "x" };
+      return { t: l.replace(/^[-*•]\s+/, ""), d: false };
+    });
+  }
+  function clSync() {
+    var bd = document.getElementById("gmNoteBody"); if (!bd || !_cl) return;
+    bd.value = _cl.filter(function (i) { return i.t.trim(); }).map(function (i) { return "- [" + (i.d ? "x" : " ") + "] " + i.t.trim(); }).join("\n");
+  }
+  function clRow(i, k) {
+    return '<div class="gm-cl-row' + (i.d ? " gm-cl-done" : "") + '" data-k="' + k + '">'
+      + '<button type="button" class="gm-cl-box" role="checkbox" aria-checked="' + (i.d ? "true" : "false") + '" aria-label="Done" onclick="gmClTick(' + k + ')"></button>'
+      + '<input class="gm-cl-t" type="text" aria-label="List item" placeholder="List item" autocomplete="off" data-k="' + k + '">'
+      + '<button type="button" class="gm-cl-del" aria-label="Remove item" onclick="gmClDel(' + k + ')">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>';
+  }
+  function clRender(focusK, atEnd) {
+    var box = document.getElementById("gmNoteCl"); if (!box || !_cl) return;
+    var open = [], done = [];
+    _cl.forEach(function (i, k) { (i.d ? done : open).push(k); });
+    var h = open.map(function (k) { return clRow(_cl[k], k); }).join("")
+      + '<button type="button" class="gm-cl-add" onclick="gmClAdd()"><span aria-hidden="true">+</span> List item</button>';
+    if (done.length) h += '<div class="gm-cl-h">Ticked (' + done.length + ')</div>' + done.map(function (k) { return clRow(_cl[k], k); }).join("");
+    box.innerHTML = h;
+    [].forEach.call(box.querySelectorAll(".gm-cl-t"), function (inp) {
+      var k = +inp.getAttribute("data-k"); inp.value = _cl[k].t;
+      inp.addEventListener("input", function () { _cl[k].t = inp.value; clSync(); });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); _cl.splice(k + 1, 0, { t: "", d: false }); clSync(); clRender(k + 1); }
+        else if (e.key === "Backspace" && !inp.value && _cl.length > 1) { e.preventDefault(); _cl.splice(k, 1); clSync(); clRender(Math.max(0, k - 1), true); }
+      });
+    });
+    if (focusK != null) { var f = box.querySelector('.gm-cl-t[data-k="' + focusK + '"]'); if (f) try { f.focus(); if (atEnd) f.setSelectionRange(f.value.length, f.value.length); } catch (e) {} }
+  }
+  function clOpen() {
+    var el = neEl(), bd = document.getElementById("gmNoteBody"); if (!el || !bd) return;
+    _cl = clParse(bd.value); if (!_cl.length) _cl = [{ t: "", d: false }];
+    var box = document.getElementById("gmNoteCl");
+    if (!box) { box = document.createElement("div"); box.id = "gmNoteCl"; box.className = "gm-cl"; bd.parentNode.insertBefore(box, bd.nextSibling); }
+    el.classList.add("gm-ne-cl");
+    var b = el.querySelector('[aria-label="Checklist"]'); if (b) b.setAttribute("aria-pressed", "true");
+    clSync();
+    var first = -1; _cl.forEach(function (i, k) { if (first < 0 && !i.d && !i.t) first = k; });
+    clRender(first >= 0 ? first : null);
+  }
+  function clClose() {
+    var el = neEl(), bd = document.getElementById("gmNoteBody"), box = document.getElementById("gmNoteCl");
+    if (bd && _cl) bd.value = _cl.filter(function (i) { return i.t.trim(); }).map(function (i) { return i.t.trim(); }).join("\n");
+    if (box) box.parentNode.removeChild(box);
+    if (el) { el.classList.remove("gm-ne-cl"); var b = el.querySelector('[aria-label="Checklist"]'); if (b) b.setAttribute("aria-pressed", "false"); }
+    _cl = null; neGrow(); if (bd) try { bd.focus(); } catch (e) {}
+  }
+  window.gmClTick = function (k) { if (!_cl || !_cl[k]) return; _cl[k].d = !_cl[k].d; clSync(); clRender(); };
+  window.gmClDel = function (k) { if (!_cl || !_cl[k]) return; _cl.splice(k, 1); if (!_cl.length) _cl = [{ t: "", d: false }]; clSync(); clRender(); };
+  window.gmClAdd = function () { if (!_cl) return; var n = 0; _cl.forEach(function (i, k) { if (!i.d) n = k + 1; }); _cl.splice(n, 0, { t: "", d: false }); clSync(); clRender(n); };
+  window.gmNoteChecklist = function () { if (!neEl()) return; if (_cl) clClose(); else clOpen(); };
+  var _spCat = "";
+  function spClose() { var p = document.getElementById("gmNoteSpendP"); if (p) p.parentNode.removeChild(p); var b = neEl() && neEl().querySelector('[aria-label="Spend"]'); if (b) b.setAttribute("aria-pressed", "false"); }
   window.gmNoteSpend = function () {
-    var sp = spendOf(neTitle() + " " + neBody());
-    if (!sp) { var b = document.getElementById("gmNoteBody"); if (b) try { b.focus(); } catch (e) {} return; }
-    var a = G("gm_spend", []); if (!Array.isArray(a)) a = [];
-    a.unshift({ d: ymd(), a: sp.a, cat: sp.cat, m: sp.m, from: "editor" });
-    S_("gm_spend", a.slice(0, 400));
-    if (typeof gmToast === "function") gmToast(rupees(sp.a) + " logged to Money · " + sp.cat);
+    var el = neEl(); if (!el) return;
+    if (document.getElementById("gmNoteSpendP")) { spClose(); return; }
+    var sp = spendOf(neTitle() + " " + (_cl ? _cl.map(function (i) { return i.t; }).join(" ") : neBody()));
+    var cats = window.gmSpendCats ? gmSpendCats() : ["Other"];
+    _spCat = sp ? sp.cat : (window.gmSpendCategory && gmSpendCategory(neTitle() + " " + neBody())) || "Other";
+    var what = sp ? sp.m : neTitle();
+    var p = document.createElement("div"); p.id = "gmNoteSpendP"; p.className = "gm-sp"; p.setAttribute("role", "group"); p.setAttribute("aria-label", "Log a spend");
+    p.innerHTML = '<div class="gm-sp-h">Log a spend</div>'
+      + '<label class="gm-sp-amt"><span aria-hidden="true">₹</span><input id="gmSpAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in rupees"></label>'
+      + '<div class="gm-sp-cats" role="radiogroup" aria-label="Category">' + cats.map(function (c) {
+          var h = String(c).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+          return '<button type="button" role="radio" class="gm-sp-cat" aria-checked="' + (c === _spCat) + '" data-c="' + h + '">' + h + '</button>'; }).join("") + '</div>'
+      + '<input id="gmSpWhat" class="gm-sp-what" type="text" autocomplete="off" placeholder="What for (optional)" aria-label="What for">'
+      + '<div class="gm-sp-act"><button type="button" class="gm-sp-cancel" onclick="gmNoteSpend()">Cancel</button>'
+      + '<button type="button" id="gmSpGo" class="gm-sp-go" onclick="gmNoteSpendLog()">Log</button></div>';
+    var tools = el.querySelector(".gm-ne-tools"); el.insertBefore(p, tools);
+    var b = el.querySelector('[aria-label="Spend"]'); if (b) b.setAttribute("aria-pressed", "true");
+    var amt = document.getElementById("gmSpAmt"); if (sp) amt.value = String(sp.a);
+    document.getElementById("gmSpWhat").value = what || "";
+    function label() { var a = parseFloat(String(amt.value).replace(/[^\d.]/g, "")); var go = document.getElementById("gmSpGo"); if (go) { go.textContent = a > 0 ? "Log " + rupees(a) : "Log"; go.disabled = !(a > 0); } }
+    amt.addEventListener("input", label);
+    amt.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); window.gmNoteSpendLog(); } });
+    [].forEach.call(p.querySelectorAll(".gm-sp-cat"), function (c) {
+      c.addEventListener("click", function () { _spCat = c.getAttribute("data-c"); [].forEach.call(p.querySelectorAll(".gm-sp-cat"), function (x) { x.setAttribute("aria-checked", x === c ? "true" : "false"); }); });
+    });
+    label();
+    try { amt.focus(); amt.scrollIntoView({ block: "nearest" }); } catch (e) {}
+  };
+  window.gmNoteSpendLog = function () {
+    var amt = document.getElementById("gmSpAmt"); if (!amt) return false;
+    var a = parseFloat(String(amt.value).replace(/[^\d.]/g, ""));
+    if (!(a > 0) || a > 1e8) { try { amt.focus(); } catch (e) {} return false; }
+    var w = document.getElementById("gmSpWhat"), m = w ? String(w.value || "").trim().slice(0, 40) : "";
+    var list = G("gm_spend", []); if (!Array.isArray(list)) list = [];
+    list.unshift({ d: ymd(), a: Math.round(a * 100) / 100, cat: _spCat || "Other", m: m, from: "editor" });
+    S_("gm_spend", list.slice(0, 400));
+    spClose();
+    if (typeof gmToast === "function") gmToast(rupees(a) + " logged to Money · " + (_spCat || "Other"));
+    return true;
   };
   window.gmNotePin = function () {
     _nePin = !_nePin;
@@ -12684,7 +12812,8 @@
   // What a card built for the shop pays back (checked 14 Nov 2026; the card guide's RULES say the same in words).
   var BEST = [[/swiggy|instamart/i, /swiggy/i, .10, "HDFC Swiggy"], [/amazon|amzn/i, /amazon pay/i, .05, "Amazon Pay ICICI"], [/flipkart|myntra|cleartrip/i, /flipkart/i, .05, "a Flipkart card"]];
   function first(list, t) { var h = list.filter(function (x) { return x[1].test(t); })[0]; return h ? h[0] : ""; }
-  window.gmSpendCategory = function (t) { return first(CATS, String(t || "")); };   // the + sheet's Spend tile uses the same list
+  window.gmSpendCategory = function (t) { return first(CATS, String(t || "")); };
+  window.gmSpendCats = function () { return CATS.map(function (c) { return c[0]; }).concat(["Other"]); };   // the + sheet's Spend tile uses the same list
   function amountOf(t) { AMT.lastIndex = 0; var m = AMT.exec(t); return m ? parseFloat(m[1].replace(/,/g, "")) : null; }
   function dayOf(t) {
     var m = t.match(/\b(\d{1,2})[-\/ ](\d{1,2}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:[-\/ ](\d{2,4}))?/i);
