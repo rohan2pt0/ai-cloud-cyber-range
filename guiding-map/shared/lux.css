@@ -323,7 +323,7 @@ body > header.sx-sky button{background:rgba(255,255,255,.08);color:#eef3f8;borde
 #oskMain button.primary{color:#2b1b03;border:1px solid #8a6418;background-color:#e0bb66;background-image:var(--sx-gold-face);box-shadow:inset 0 1px 0 rgba(255,250,232,.95),inset 0 -1px 0 rgba(96,64,10,.55),inset 0 0 0 1px rgba(255,236,180,.18),0 1px 0 rgba(255,255,255,.06),0 2px 4px rgba(70,46,6,.35),0 10px 24px rgba(0,0,0,.32);text-shadow:0 1px 0 rgba(255,244,214,.6);font-weight:800}
 nav#oskNav{background-color:#0b1628;background-image:linear-gradient(180deg,#0f1d36,#07101f);border-top:1px solid rgba(201,168,76,.35)}
 nav#oskNav button{color:#c9d3e3;background:transparent}
-nav#oskNav button.on{color:#f4e7c1;background:rgba(201,168,76,.14);box-shadow:inset 0 2px 0 #c9a24a}
+nav#oskNav button.on{color:var(--text,#e8eaed);background:var(--sx-sel-bg);box-shadow:none}
 /* The More sheet: a gold-edged keyboard rising on glass. Dark: midnight with twinkling stars and a slow gold glint; light: ivory and pearl. */
 #oskMore{background:rgba(3,8,18,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #oskMore.on .sheet{animation:sxRise .28s cubic-bezier(.2,.8,.2,1)}
@@ -384,3 +384,10 @@ nav#oskNav button.on{color:#f4e7c1;background:rgba(201,168,76,.14);box-shadow:in
 .in-i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(138,180,248,.14);color:var(--gold)}
 .in-i svg{display:block;width:20px;height:20px}
 :root[data-theme="light"] .in-i{background:rgba(26,115,232,.10);color:#1a73e8}
+
+/* Chosen, never gold (owner 2026-12-02: a profile sheet still showed gold chips after the accent change, because those
+   rules hard-coded gold instead of using the token). Every selected, pressed or ticked state reads from these three:
+   a soft blue tint behind a choice, a solid blue for a tick, and the ink on it. Real gold stays only on the lit
+   materials (the crest, the seal, the done coin, the jade keycaps); test230 fails a new gold chosen state. */
+:root{--sx-sel-bg:rgba(138,180,248,.22);--sx-sel-solid:#8ab4f8;--sx-sel-ink:#0d1f35}
+html:not([data-theme="dark"]){--sx-sel-bg:#d3e3fd;--sx-sel-solid:#0b57d0;--sx-sel-ink:#ffffff}

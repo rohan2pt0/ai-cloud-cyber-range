@@ -8721,7 +8721,7 @@
       + "html[data-theme=dark] #gmMoreSheet .sh button .gi{color:#a8c7fa}"
       + "html[data-theme=dark] #gmMoreSheet .sh button.on{border-color:#8ab4f8!important;box-shadow:inset 0 0 0 1px rgba(168,199,250,.35),0 4px 16px rgba(138,180,248,.22)!important}"
       + ".chip{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55)),var(--cardAlt);border:1px solid rgba(11,31,53,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 6px rgba(11,31,53,.05)}"
-      + ".chip.on{background:linear-gradient(135deg,#e2c46e 0%,#f3e2a6 42%,#ddb94c 70%,#ecd27e 100%)!important;color:#1b1406!important;border-color:transparent!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 10px rgba(122,90,20,.25)!important}"
+      + ".chip.on{background:var(--sx-sel-bg)!important;color:var(--text)!important;border-color:transparent!important;box-shadow:none!important;font-weight:600}"
       + "html[data-theme=dark] .chip{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),var(--cardAlt);border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}"
       + ".btn-sm,.btn-s{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 8px rgba(11,31,53,.07)}"
       + "html[data-theme=dark] .btn-sm,html[data-theme=dark] .btn-s{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}"
@@ -8808,8 +8808,8 @@
       // Jewel checkboxes: a glass setting, a polished-gold fill and a dark tick when set.
       + "input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:7px;flex:0 0 22px;margin:0;cursor:pointer;position:relative;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55)),var(--cardAlt);border:1px solid rgba(11,31,53,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(11,31,53,.10);transition:background .2s ease,box-shadow .2s ease}"
       + "html[data-theme=dark] input[type=checkbox]{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),var(--cardAlt);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}"
-      + "input[type=checkbox]:checked{background:linear-gradient(135deg,#e2c46e 0%,#f6e7ad 40%,#d4af37 70%,#ecd27e 100%)!important;border-color:#b8902f!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 8px rgba(184,144,47,.35)!important}"
-      + "input[type=checkbox]:checked::after{content:'';position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #1b1406;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
+      + "input[type=checkbox]:checked{background:var(--sx-sel-solid)!important;border-color:var(--sx-sel-solid)!important;box-shadow:none!important}"
+      + "input[type=checkbox]:checked::after{content:'';position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid var(--sx-sel-ink);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
       // Inlaid fields: set into the surface like marquetry; a gold glow when in use.
       + "#sections input:not([type=checkbox]):not([type=radio]):not([type=range]),#sections select,#sections textarea,.modal input:not([type=checkbox]),.modal textarea{box-shadow:inset 0 2px 4px rgba(11,31,53,.07),inset 0 0 0 1px rgba(11,31,53,.06),0 1px 0 rgba(255,255,255,.8)}"
       + "html[data-theme=dark] #sections input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme=dark] #sections select,html[data-theme=dark] #sections textarea{box-shadow:inset 0 2px 5px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.06)}"
@@ -9217,9 +9217,9 @@
       + ".gm-mine-l{font-weight:800;font-size:14px;margin-bottom:7px}"
       + ".gm-mine-hint{font-size:12px;line-height:1.45;color:var(--muted);margin-top:6px}"
       + ".gm-mine-btns{display:flex;flex-wrap:wrap;gap:8px}"
-      + ".gm-mine-btns button{flex:1 1 45%;min-height:48px;border-radius:13px;border:1.5px solid var(--border);background:var(--cardAlt);color:var(--text);font:inherit;font-size:13.5px;font-weight:700;padding:10px 12px;cursor:pointer}"
+      + ".gm-mine-btns button{flex:1 1 45%;min-height:48px;border-radius:14px;border:1px solid var(--border)!important;box-shadow:none!important;background:transparent;color:var(--text);font:inherit;font-size:13.5px;font-weight:700;padding:10px 12px;cursor:pointer}"
       + ".gm-mine-btns.yn{display:grid;grid-template-columns:1fr 1fr}"
-      + ".gm-mine-btns button.on{border-color:#8ab4f8;background:var(--gold-metal,var(--gold));color:#1b1406;box-shadow:0 0 0 3px rgba(168,199,250,.18),inset 0 1px 0 rgba(255,255,255,.5)}"
+      + ".gm-mine-btns button.on{border-color:transparent;background:var(--sx-sel-bg);color:var(--text);box-shadow:none}"
       + ".gm-mine-btns button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + ".gm-mine-foot{display:flex;flex-direction:column;gap:4px;margin-top:18px}"
       + ".gm-mine-done{min-height:52px;border:0;border-radius:14px;background:var(--gold);color:#0d1f35;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:12px}"
@@ -11669,8 +11669,8 @@
       // Tick boxes (owner, 2026-11-13: "cheap, untidy"): a small round check inside a full 44 px tap area, gold coin when done.
       + "html body .gm-tap.gm-chk{position:relative;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:-10px 0 -10px -10px;border:0;background:transparent;background-image:none;box-shadow:none;color:transparent;font-size:0}"
       + "html body .gm-tap.gm-chk::before{content:'';position:absolute;inset:10px;border-radius:50%;border:1.8px solid rgba(150,118,48,.65);background:linear-gradient(180deg,#fffdf8,#efe7d6);box-shadow:inset 0 1px 2px rgba(60,45,20,.18)}"
-      + "html body .gm-tap.gm-chk.on::before{border-color:#b8902f;background:linear-gradient(135deg,#e2c46e 0%,#f6e7ad 40%,#d4af37 70%,#ecd27e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 6px rgba(184,144,47,.35)}"
-      + "html body .gm-tap.gm-chk.on::after{content:'';position:absolute;left:19px;top:14px;width:6px;height:12px;border:solid #1b1406;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
+      + "html body .gm-tap.gm-chk.on::before{border-color:var(--sx-sel-solid);background:var(--sx-sel-solid);box-shadow:none}"
+      + "html body .gm-tap.gm-chk.on::after{content:'';position:absolute;left:19px;top:14px;width:6px;height:12px;border:solid var(--sx-sel-ink);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
       + "html[data-theme=dark] body .gm-tap.gm-chk::before{background:linear-gradient(180deg,#1f2a45,#151e35);border-color:rgba(138,180,248,.55)}"
       // Controls in a row size to their content (LESSONS 2026-11-11): a full-width button beside text crushed it to one word a line.
       + "html body [style*='display:flex'] > button.btn,html body [style*='display:flex'] > .btn-sm{width:auto;flex:0 0 auto;max-width:60%}"
