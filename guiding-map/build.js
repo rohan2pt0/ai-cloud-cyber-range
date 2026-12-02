@@ -82,3 +82,17 @@ const out = built.replace(BADGE, (_m, open, close) => open + "v" + VERSION + clo
 
 fs.writeFileSync("index.html", out);
 console.log("index.html rebuilt with current ops.js (" + ops.length + " chars).");
+
+// The Command Center (hub.html) wears the same shared look: write the one SX_JS block between its
+// <!-- sx-lux:start --> and <!-- sx-lux:end --> markers, by plain string slicing (never a replace
+// with SX_JS as the replacement, which would interpret its $-sequences). Re-running build.js
+// replaces the block, so it is never duplicated.
+if (SX_JS) {
+  const HUB_START = "<!-- sx-lux:start -->", HUB_END = "<!-- sx-lux:end -->";
+  const hub = fs.readFileSync("hub.html", "utf8");
+  const hs = hub.indexOf(HUB_START), he = hub.indexOf(HUB_END);
+  if (hs < 0 || he < 0 || he < hs) { console.error("hub.html sx-lux markers not found — aborting, nothing changed."); process.exit(1); }
+  const hubOut = hub.slice(0, hs + HUB_START.length) + "\n" + SX_JS + hub.slice(he);
+  fs.writeFileSync("hub.html", hubOut);
+  console.log("hub.html shared look rebuilt (" + SX_JS.length + " chars).");
+}
