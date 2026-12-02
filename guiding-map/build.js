@@ -92,7 +92,7 @@ if (SX_JS) {
   const hub = fs.readFileSync("hub.html", "utf8");
   const hs = hub.indexOf(HUB_START), he = hub.indexOf(HUB_END);
   if (hs < 0 || he < 0 || he < hs) { console.error("hub.html sx-lux markers not found — aborting, nothing changed."); process.exit(1); }
-  const hubOut = hub.slice(0, hs + HUB_START.length) + "\n" + SX_JS + hub.slice(he);
+  const hubOut = hub.slice(0, hs + HUB_START.length) + "\n<script>\n" + SX_JS + "</script>\n" + hub.slice(he);   // a script, never bare text in the page
   fs.writeFileSync("hub.html", hubOut);
   console.log("hub.html shared look rebuilt (" + SX_JS.length + " chars).");
 }

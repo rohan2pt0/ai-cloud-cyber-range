@@ -15,6 +15,8 @@ ok("hub keeps exactly one sx-lux marker pair", hub.split(START).length === 2 && 
 const between = hub.slice(hub.indexOf(START) + START.length, hub.indexOf(END));
 ok("the sxLux style block sits between the markers", /sxLux/.test(between) && /textContent/.test(between));
 ok("re-running build.js does not duplicate the shared look", hub.split("sxLux").length === 2, "sxLux x" + (hub.split("sxLux").length - 1));
+ok("the shared look runs as a script, never as bare text in the page", /^\s*<script>\s*\(function\(\)\{try\{var s=document\.createElement\('style'\);s\.id='sxLux'/.test(between) && /<\/script>\s*$/.test(between));
+ok("the hub's aura is lit (data-aura on <html>)", /<html[^>]*\sdata-aura="calm"/.test(hub));
 const head = hub.slice(hub.indexOf("<head>"), hub.indexOf("</head>"));
 ok("the sx-lux block lives in <head>", head.includes(START) && head.includes(END));
 const header = hub.slice(hub.indexOf("<header"), hub.indexOf("</header>"));
