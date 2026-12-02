@@ -9361,17 +9361,25 @@
     function sw(title, on, act) {
       return '<button type="button" class="sx-row" role="switch" aria-checked="' + on + '" onclick="' + act + '"><div><b>' + title + '</b></div><span class="sx-val">' + (on ? "On" : "Off") + '</span></button>';
     }
+    // Placed by how often it is needed (owner 2026-12-02: "we don't save a copy every day"): the backup takes a tile only
+    // when one is due (never saved, or the last one is 30 days old), and otherwise sits in a quiet row that says when.
+    var lastBk = G("gm_last_export", null), bkDays = lastBk ? Math.floor((Date.now() - new Date(lastBk + "T00:00:00").getTime()) / 864e5) : null;
+    if (bkDays !== null && !isFinite(bkDays)) bkDays = null;
+    var bkDue = bkDays === null || bkDays >= 30;
+    var bkAge = bkDays === null ? "never saved" : bkDays === 0 ? "saved today" : bkDays === 1 ? "last 1 day ago" : "last " + bkDays + " days ago";
     // Grouped like the best phone settings (owner 2026-12-01): three tiles for what is used most, then rounded groups,
     // each under a quiet heading, rows split by a hairline, a chevron where a row leads somewhere.
     gmSheet('<div class="sx-sheet-t">Menu</div>'
       + '<div class="sx-tiles">'
-      + '<button type="button" class="sx-tile" onclick="gmClose();gmExportNow()">' + SXI.save + 'Save a copy<small>encrypted</small></button>'
+      + (bkDue ? '<button type="button" class="sx-tile sx-tile-due" onclick="gmClose();gmExportNow()">' + SXI.save + 'Back up<small>' + bkAge + '</small></button>'
+               : '<button type="button" class="sx-tile" onclick="gmClose();gmFindOpen()">' + SXI.find + 'Find<small>anything</small></button>')
       + '<button type="button" class="sx-tile" onclick="gmClose();toggleTheme()">' + SXI.theme + (dark ? "Light" : "Dark") + '<small>theme</small></button>'
-      + '<button type="button" class="sx-tile" onclick="gmClose();location.href=\'hub.html\'">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
+      + '<button type="button" class="sx-tile" onclick="gmGo(\'hub.html\')">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
       + '</div>'
       + '<div class="sx-rows sx-group">'
       + row(SXI.person, "Edit profile", "Name, family, income and retirement age", "gmClose();editProfile()")
       + row(SXI.life, "Your life", "Choose what applies to you", "gmClose();gmMineSheet()")
+      + (bkDue ? "" : row(SXI.save, "Save a copy", "Encrypted \u00b7 " + bkAge, "gmClose();gmExportNow()"))
       + '</div>'
       + '<div class="sx-head">Preferences</div><div class="sx-rows sx-group">'
       + '<details class="gm-menu-more sx-fold"><summary class="sx-row">' + SXI.gear + '<div><b>Settings (6)</b><span>Your life, motion, suggestions, light, thought</span></div><span class="sx-val">' + SXI.chev + '</span></summary>'
@@ -9572,6 +9580,7 @@
       list: ic('<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.4l1.2 1.2 2-2.3M3.8 11.9l1.2 1.2 2-2.3M3.8 17.4l1.2 1.2 2-2.3"/>'),
       save: ic('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>'),
       theme: ic('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>'),
+      find: ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
       apps: ic('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
       person: ic('<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>'),
       life: ic('<path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/>'),
@@ -9614,6 +9623,9 @@
      sheet as it opens, so no pop-up can ship without them. */
   var _ovBack = false, _ovSelf = false;   // _ovSelf: a Back we made ourselves after a close, to be ignored when it lands
   function ovClose() { if (typeof window.gmClose === "function") window.gmClose(); }
+  // Leave for another page from a pop-up (owner 2026-12-02: "All apps doesn't yield anything"): closing a pop-up steps
+  // Back to undo its own history entry, and that Back cancelled the page we were going to. gmGo closes without it.
+  window.gmGo = function (url) { _ovBack = true; ovClose(); location.href = url; };   // the watcher clears _ovBack once it has seen the close
   function ovDress(o) {
     var box = o.firstElementChild; if (!box || box.querySelector(".gm-x")) return;
     var x = document.createElement("button");
@@ -11432,7 +11444,8 @@
     // friction). Until 2026-12-01 it was a blocking yes/no question whose yes wrote an unencrypted copy of every key (test199).
     var last = G("gm_backup_seen", "");
     var mk = new Date().getFullYear() + "-" + (new Date().getMonth() + 1);
-    if (new Date().getDate() <= 7 && last !== mk && !inRecovery()) {
+    var bkRecent = (function () { var e = G("gm_last_export", null); if (!e) return false; var d = (Date.now() - new Date(e + "T00:00:00").getTime()) / 864e5; return isFinite(d) && d < 25; })();
+    if (new Date().getDate() <= 7 && last !== mk && !bkRecent && !inRecovery()) {
       S_("gm_backup_seen", mk);
       setTimeout(function () {
         if (typeof gmToast === "function") gmToast("Monthly ritual: save an encrypted backup. Menu \u2192 Save a copy, one tap.");
