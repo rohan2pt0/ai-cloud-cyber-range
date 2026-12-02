@@ -397,18 +397,21 @@ html[data-aura="answered"] .sx-aura .a-answered,html[data-aura="answered"] .sx-a
    and inside the header, whether the page is light or dark. It stays lit when reduced motion has no bloom to animate. */
 html:not([data-theme="dark"])[data-aura="answered"] .sx-aura .a-answered,html:not([data-theme="dark"])[data-aura="answered"] .sx-aura-h .a-answered,html[data-theme="dark"][data-aura="answered"] .sx-aura .a-answered,html[data-theme="dark"][data-aura="answered"] .sx-aura-h .a-answered{background:radial-gradient(120% 100% at 50% 0%,rgba(66,133,244,.88),transparent 68%)}
 html.gm-hidden .sx-aura i,html.gm-hidden .sx-aura-h i{animation-play-state:paused}
-/* The light follows the person's local time (owner 2026-12-02): dawn rose-gold, day blue, dusk violet, and at night teal
-   into indigo. Each is one tint plane on the aura and on the header's aura, so the change of hour crossfades by background
-   and opacity over a second, never by animating a colour filter. In the dark theme the header's light blends in screen, so
-   it glows instead of muddying, and the bottom bar catches a soft glow along its top edge. */
-html[data-aura-time] .sx-aura,html[data-aura-time] .sx-aura-h{transition:filter .18s ease,background 1.4s ease,opacity 1.4s ease}
-html[data-aura-time="dawn"] .sx-aura,html[data-aura-time="dawn"] .sx-aura-h{background:radial-gradient(120% 100% at 18% 0%,rgba(238,176,168,.5),transparent 62%),radial-gradient(100% 90% at 84% 10%,rgba(231,192,112,.42),transparent 66%)}
-html[data-aura-time="day"] .sx-aura,html[data-aura-time="day"] .sx-aura-h{background:radial-gradient(120% 100% at 14% 0%,rgba(66,133,244,.5),transparent 64%),radial-gradient(100% 90% at 86% 8%,rgba(130,190,255,.4),transparent 66%)}
-html[data-aura-time="dusk"] .sx-aura,html[data-aura-time="dusk"] .sx-aura-h{background:radial-gradient(120% 100% at 12% 0%,rgba(155,114,203,.52),transparent 64%),radial-gradient(100% 90% at 88% 8%,rgba(217,101,112,.4),transparent 66%)}
-html[data-aura-time="night"] .sx-aura,html[data-aura-time="night"] .sx-aura-h{background:radial-gradient(120% 100% at 12% 0%,rgba(48,63,159,.52),transparent 64%),radial-gradient(100% 90% at 88% 8%,rgba(13,148,136,.42),transparent 66%)}
+/* The light follows the person's local time (owner 2026-12-02; crossfade queue aura-crossfade): dawn rose-gold, day blue,
+   dusk violet, and at night teal into indigo. A gradient cannot be interpolated, so each palette is its own layer on the
+   aura and on the header's aura, and only the layer matching html[data-aura-time] is lit; the change of hour crossfades by
+   opacity over a second, never by an animated colour filter. The layers hold still and carry no filter. In the dark theme
+   the header's light blends in screen, so it glows instead of muddying, and the bottom bar catches a soft glow along its
+   top edge. */
+.sx-aura .t-dawn,.sx-aura-h .t-dawn{background:radial-gradient(120% 100% at 18% 0%,rgba(238,176,168,.5),transparent 62%),radial-gradient(100% 90% at 84% 10%,rgba(231,192,112,.42),transparent 66%)}
+.sx-aura .t-day,.sx-aura-h .t-day{background:radial-gradient(120% 100% at 14% 0%,rgba(66,133,244,.5),transparent 64%),radial-gradient(100% 90% at 86% 8%,rgba(130,190,255,.4),transparent 66%)}
+.sx-aura .t-dusk,.sx-aura-h .t-dusk{background:radial-gradient(120% 100% at 12% 0%,rgba(155,114,203,.52),transparent 64%),radial-gradient(100% 90% at 88% 8%,rgba(217,101,112,.4),transparent 66%)}
+.sx-aura .t-night,.sx-aura-h .t-night{background:radial-gradient(120% 100% at 12% 0%,rgba(48,63,159,.52),transparent 64%),radial-gradient(100% 90% at 88% 8%,rgba(13,148,136,.42),transparent 66%)}
+.sx-aura .t-dawn,.sx-aura-h .t-dawn,.sx-aura .t-day,.sx-aura-h .t-day,.sx-aura .t-dusk,.sx-aura-h .t-dusk,.sx-aura .t-night,.sx-aura-h .t-night{inset:0;opacity:0;transition:opacity 1.4s ease;animation:none!important;filter:none!important;will-change:auto}
+html[data-aura-time="dawn"] .sx-aura .t-dawn,html[data-aura-time="dawn"] .sx-aura-h .t-dawn,html[data-aura-time="day"] .sx-aura .t-day,html[data-aura-time="day"] .sx-aura-h .t-day,html[data-aura-time="dusk"] .sx-aura .t-dusk,html[data-aura-time="dusk"] .sx-aura-h .t-dusk,html[data-aura-time="night"] .sx-aura .t-night,html[data-aura-time="night"] .sx-aura-h .t-night{opacity:1}
 html[data-theme="dark"] .sx-aura-h{mix-blend-mode:screen}
 html[data-theme="dark"][data-aura-time] #gmNav::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;pointer-events:none;box-shadow:0 0 14px 2px rgba(138,180,248,.6)}
-@media (prefers-reduced-motion:reduce){.sx-aura i,.sx-aura-h i,html[data-aura] .sx-aura i,html[data-aura] .sx-aura-h i{transition:none;animation:none!important}.sx-aura,.sx-aura-h{transition:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.sx-aura i,.sx-aura-h i,.sx-aura .t-dawn,.sx-aura-h .t-dawn,.sx-aura .t-day,.sx-aura-h .t-day,.sx-aura .t-dusk,.sx-aura-h .t-dusk,.sx-aura .t-night,.sx-aura-h .t-night,html[data-aura] .sx-aura i,html[data-aura] .sx-aura-h i{transition:none;animation:none!important}.sx-aura,.sx-aura-h{transition:none;filter:none}}
 /* A living bloom from the finger (owner 2026-12-02): a finger touching a card, tile, sheet or the header lights a soft
    radial glow from that exact point, expanding and fading in about 600 ms. ONE node is reused; the point travels in
    --bx/--by (no rAF loop), so only transform and opacity move and it stays on the GPU. It holds still while the page

@@ -10017,7 +10017,7 @@
   function auraEl() {
     var a = document.getElementById("sxAura");
     if (!a && document.body) { a = document.createElement("div"); a.id = "sxAura"; a.className = "sx-aura"; a.setAttribute("aria-hidden", "true");
-      a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i>'; document.body.insertBefore(a, document.body.firstChild); }
+      a.innerHTML = '<i class="t-dawn"></i><i class="t-day"></i><i class="t-dusk"></i><i class="t-night"></i><i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i>'; document.body.insertBefore(a, document.body.firstChild); }
     return a;
   }
   function auraBase() {
@@ -10030,7 +10030,7 @@
     var h = document.querySelector("#dash header") || document.querySelector("body > header");
     if (!h || h.querySelector(".sx-aura-h")) return;
     var a = document.createElement("div"); a.className = "sx-aura-h"; a.setAttribute("aria-hidden", "true");
-    a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i>';
+    a.innerHTML = '<i class="t-dawn"></i><i class="t-day"></i><i class="t-dusk"></i><i class="t-night"></i><i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i>';
     if (getComputedStyle(h).position === "static") h.style.position = "relative";
     h.insertBefore(a, h.firstChild);
   }
