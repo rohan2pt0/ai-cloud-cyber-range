@@ -11854,9 +11854,11 @@
     var last = G("gm_backup_seen", "");
     var mk = new Date().getFullYear() + "-" + (new Date().getMonth() + 1);
     var bkRecent = (function () { var e = G("gm_last_export", null); if (!e) return false; var d = (Date.now() - new Date(e + "T00:00:00").getTime()) / 864e5; return isFinite(d) && d < 25; })();
-    if (new Date().getDate() <= 7 && last !== mk && !bkRecent && !inRecovery()) {
+    // A new person (set-up not done yet) has nothing to back up, and the toast would cover the set-up button: wait until it is done.
+    if (G("gm_mine_done", false) && new Date().getDate() <= 7 && last !== mk && !bkRecent && !inRecovery()) {
       S_("gm_backup_seen", mk);
       setTimeout(function () {
+        if (document.getElementById("gmMineSheet")) return;
         if (typeof gmToast === "function") gmToast("Monthly ritual: save an encrypted backup. Menu \u2192 Save a copy, one tap.");
       }, 1500);
     }
