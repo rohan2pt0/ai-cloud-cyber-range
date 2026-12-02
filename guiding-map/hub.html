@@ -311,7 +311,7 @@
     var fresh = F.features.filter(function(f){ return isNew(f.added); }).sort(function(a,b){ return a.added < b.added ? 1 : a.added > b.added ? -1 : 0; });
     if(fresh.length){
       var wn = document.getElementById("whatsnew");
-      wn.innerHTML = "<b>New in the estate:</b> " + fresh.slice(0, 8).map(function(f){ return '<a class="wn-chip" href="#f-'+esc(f.id)+'">'+esc(f.name)+'</a>'; }).join(" · ");
+      wn.innerHTML = "<b>New in the estate:</b> " + fresh.slice(0, 8).map(function(f){ return '<a class="wn-chip" href="#f-'+esc(f.id)+'">'+esc(f.name)+'</a>'; }).join("");   // chips sit apart by the gap, no stray dots
       wn.hidden = false;
     }
     var fbox = document.getElementById("features");
