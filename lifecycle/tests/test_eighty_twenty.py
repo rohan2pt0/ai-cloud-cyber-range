@@ -53,7 +53,8 @@ def test_lessons_are_one_clean_line_deduplicated_and_capped(tmp_path):
 def test_the_shipped_lessons_and_agent_manual_are_there_for_every_builder():
     assert len(lessons.read()) >= 5
     claude = (REPO / "CLAUDE.md").read_text()
-    assert "@AGENTS.md" in claude and "@LESSONS.md" in claude
+    # AGENTS.md rides on every turn; lessons come per task through ./securax brief (owner 2026-12-02: tokens)
+    assert "@AGENTS.md" in claude and "@LESSONS.md" not in claude and "./securax brief" in claude
     agents = (REPO / "AGENTS.md").read_text()
     assert "./securax route" in agents and "git add -A" in agents and "LESSONS.md" in agents
     cli = (REPO / "securax").read_text()
