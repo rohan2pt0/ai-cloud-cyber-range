@@ -11,6 +11,14 @@ ok("the bloom animates transform and opacity only", /animation:sx-bloom\b/.test(
 ok("its keyframes carry transform and opacity", /@keyframes sx-bloom\{[^}]*transform[^}]*\}/.test(css) && /@keyframes sx-bloom\{[^}]*opacity[^}]*\}/.test(css));
 ok("a scroll or a hidden app holds the bloom still", /html\.gm-scrolling[^{]*\.sx-bloom/.test(css) && /html\.gm-hidden[^{]*\.sx-bloom/.test(css));
 ok("reduced motion leaves the bloom off", /prefers-reduced-motion:reduce\)\{[^@]*\.sx-bloom[^}]*animation:none/.test(css));
+// The light also follows the person's local time (owner 2026-12-02): a palette for each time of day on both aura layers,
+// crossfaded by background/opacity (never an animated filter), and in the dark theme a screen-blend header and a glow
+// along the bottom bar's top edge, so the aura glows instead of muddying.
+ok("a palette for each time of day, on both aura layers", ["dawn", "day", "dusk", "night"].every((t) => new RegExp('data-aura-time=["\']?' + t + '["\']?[^{]*\\.sx-aura(?![-.\\w])').test(css) && new RegExp('data-aura-time=["\']?' + t + '["\']?[^{]*\\.sx-aura-h').test(css)));
+ok("the time palette crossfades by background and opacity", /html\[data-aura-time\] \.sx-aura,[^{]*\.sx-aura-h\{[^}]*transition:[^;}]*background/.test(css));
+ok("the time palette never animates a filter", !/\[data-aura-time[^{]*\{[^}]*animation:/.test(css));
+ok("in the dark theme the header glows in screen blend", /html\[data-theme=["']?dark["']?\][^{]*\.sx-aura-h[^{]*\{[^}]*mix-blend-mode:screen/.test(css));
+ok("in the dark theme the bottom bar catches a top-edge glow", /html\[data-theme=["']?dark["']?\][^{]*#gmNav[^{]*\{[^}]*box-shadow/.test(css));
 
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
@@ -28,6 +36,14 @@ setTimeout(() => {
     ok("it sits at the touch point through --bx/--by", !!b && b.style.getPropertyValue("--bx") === "120px" && b.style.getPropertyValue("--by") === "80px");
     tile.dispatchEvent(new w.PointerEvent("pointerdown", { bubbles: true, clientX: 30, clientY: 40 }));
     ok("a second press reuses the same node", d.querySelectorAll(".sx-bloom").length === 1 && d.querySelector(".sx-bloom").style.getPropertyValue("--bx") === "30px");
+    const H = w.gmAuraTime || (() => "?");
+    ok("gmAuraTime names dawn, day, dusk and night", H(6) === "dawn" && H(9) === "day" && H(18) === "dusk" && H(2) === "night");
+    ok("gmAuraTime holds at its edges", H(5) === "dawn" && H(7) === "dawn" && H(8) === "day" && H(16) === "day" && H(17) === "dusk" && H(19) === "dusk" && H(20) === "night" && H(4) === "night" && H(0) === "night");
+    w.gmAura();
+    ok("the page carries the time of day", d.documentElement.getAttribute("data-aura-time") === H(new Date().getHours()), d.documentElement.getAttribute("data-aura-time"));
+    d.documentElement.setAttribute("data-aura-time", "stale");
+    d.dispatchEvent(new w.Event("visibilitychange"));
+    ok("coming back re-reads the time", d.documentElement.getAttribute("data-aura-time") === H(new Date().getHours()));
   } catch (err) { F++; e.push("threw " + err.message); }
   console.log("test239 living aura: " + P + " passed, " + F + " failed"); e.forEach((x) => console.log("  " + x));
   process.exit(F ? 1 : 0);

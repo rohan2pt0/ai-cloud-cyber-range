@@ -9814,7 +9814,14 @@
      (answered) and settles. Nothing typed is read or kept, and a private field (a PIN, a card) never wakes it. */
   var _auraListen = false, _auraAnswered = false, _auraIdle = 0, _auraPulse = 0, _auraRel = 0;
   function auraState() { return _auraAsk > 0 ? "working" : _auraAnswered ? "answered" : _auraListen ? "listen" : _auraBase; }
-  function auraPaint() { auraEl(); auraHeader(); document.documentElement.setAttribute("data-aura", auraState()); }
+  /* The light follows the person's local time (owner 2026-12-02): dawn rose-gold 5-7, day blue 8-16, dusk violet 17-19,
+     and at night teal into indigo. The hour is read from the clock on the device, never sent anywhere. */
+  function gmAuraTime(hour) {
+    var h = Number(hour); if (!isFinite(h)) h = new Date().getHours();
+    h = ((h % 24) + 24) % 24;
+    return h >= 5 && h <= 7 ? "dawn" : h >= 8 && h <= 16 ? "day" : h >= 17 && h <= 19 ? "dusk" : "night";
+  }
+  function auraPaint() { auraEl(); auraHeader(); var r = document.documentElement; r.setAttribute("data-aura", auraState()); r.setAttribute("data-aura-time", gmAuraTime(new Date().getHours())); }
   function auraField(el) {
     if (!el || el.disabled || el.readOnly) return false;
     var tag = el.tagName, t = String(el.type || "text").toLowerCase();
@@ -9838,7 +9845,10 @@
     if (!auraField(e.target)) return;
     setTimeout(function () { if (!auraField(document.activeElement)) auraRest(); }, 0);
   });
-  document.addEventListener("visibilitychange", function () { document.documentElement.classList.toggle("gm-hidden", document.hidden); });
+  document.addEventListener("visibilitychange", function () {
+    document.documentElement.classList.toggle("gm-hidden", document.hidden);
+    if (!document.hidden) auraPaint();
+  });
   // Smooth while scrolling (owner 2026-12-02: "the app became heavy"): every aura animation holds still while the page
   // scrolls and moves again 160 ms after it stops; the frame budget goes to the scroll, and a paused glow is not noticed.
   (function () {
@@ -9873,6 +9883,7 @@
     _auraAnswered = true; auraPaint();
     clearTimeout(_auraRel); _auraRel = setTimeout(function () { _auraAnswered = false; auraPaint(); }, 1400);
   }
+  window.gmAuraTime = gmAuraTime;
   window.gmAura = function () { _auraBase = auraBase(); auraPaint(); return document.documentElement.getAttribute("data-aura"); };
   if (typeof window.fetch === "function") {
     var _auraFetch = window.fetch;
