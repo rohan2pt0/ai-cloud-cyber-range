@@ -44,6 +44,14 @@
   :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   .calm{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;color:var(--mut)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--gap)}
+  /* Four live tiles under the top card (hub-revamp slice 5): the estate at a glance. Two across on a phone,
+     four when there is room; each is a finger-tall tap to its place, using the shared tokens only. */
+  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 24px}
+  @media (min-width:720px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .tile{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit;transition:border-color 200ms var(--ease),transform 150ms var(--ease)}
+  .tile:active{transform:scale(.985)} .tile:hover{border-color:var(--leaf)} @media (prefers-reduced-motion:reduce){.tile{transition:none}}
+  .tile .tt{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+  .tile .tv{font-size:16px;font-weight:600;color:var(--ink)}
   /* On a laptop the page uses the width instead of a 720px strip: the top card (posture and the one
      action) sits beside the doors and More. Phones stay one column, exactly as above. Logical
      properties only, so right-to-left works. */
@@ -100,10 +108,12 @@
 
   <div class="cols">
   <div class="col">
-  <section class="posture" aria-live="polite">
+  <section class="posture" id="top" aria-live="polite">
     <h1><span class="lamp" id="lamp" aria-hidden="true"></span><span id="postureText">Checking…</span></h1>
     <p id="postureSub">Reading the latest health check.</p>
   </section>
+
+  <nav class="tiles" id="tiles" aria-label="The estate at a glance"></nav>
 
   <section aria-labelledby="needsH">
     <h2 id="needsH" class="vh">What needs you</h2>
@@ -394,6 +404,37 @@
     setText("healthSum", COCK ? cnt.green+" fine · "+cnt.amber+" to watch · "+cnt.red+" need you"+(cnt.unknown ? " · "+cnt.unknown+" no data" : "") : "no health check yet");
     var hl = document.getElementById("healthList");
     if(hl) hl.innerHTML = ms.map(function(m){ return '<li><span class="k">'+esc(m.label)+'</span><span class="v">'+esc(m.value)+' · '+esc(m.status === "green" ? "fine" : m.status === "unknown" ? "no data" : m.status === "red" ? "needs you" : "watch")+'</span></li>'; }).join("");
+    paintTiles();
+  }
+  // Four live tiles under the top card (owner 2026-12-02, hub-revamp slice 5 of 6): the estate at a glance, from the
+  // data this page already loads. Each is one tap to its place, and an empty tile says what to do, never a bare 0.
+  function tile(label, value, href){
+    var el = document.createElement("a");
+    el.className = "tile"; el.href = href;
+    el.innerHTML = '<span class="tt">'+esc(label)+'</span><span class="tv">'+esc(value)+'</span>';
+    return el;
+  }
+  function paintTiles(){
+    var box = document.getElementById("tiles"); if(!box) return;
+    box.textContent = "";
+    var t = [], ms = (COCK && COCK.metrics) || [];
+    if(!ms.length){ t.push(tile("Health", "No check yet", "#top")); }
+    else{
+      var c = {green:0, amber:0, red:0, unknown:0};
+      ms.forEach(function(m){ c[m.status in c ? m.status : "unknown"]++; });
+      var parts = [c.green+" fine"];
+      if(c.amber) parts.push(c.amber+" to watch");
+      if(c.red) parts.push(c.red+" need you");
+      if(c.unknown) parts.push(c.unknown+" no data");
+      t.push(tile("Health", parts.join(" · "), "portal/cockpit.html#systems"));
+    }
+    var up = Object.keys(APPST).filter(function(k){ return APPST[k] === "up"; }).length;
+    t.push(up ? tile("Apps", up+" of "+CORE.length, "#apps") : tile("Apps", "Start the estate", "#apps"));
+    if(SET && SET.total) t.push(tile("Setup", SET.done >= SET.total ? "Done" : SET.done+" of "+SET.total, "#needs"));
+    else t.push(tile("Setup", "Check your setup", "#needs"));
+    var nf = F ? F.features.filter(function(f){ return isNew(f.added); }).length : 0;
+    t.push(nf ? tile("New", nf+" new", "#everything") : tile("New", "See the library", "#everything"));
+    t.forEach(function(x){ box.appendChild(x); });
   }
   function getJson(u){ return fetch(u, {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
   Promise.all([getJson("/portal/cockpit.json"), getJson("/portal/repairs.json"), getJson("/portal/setup.json")]).then(function(r){
