@@ -10040,6 +10040,15 @@
     setTimeout(function () { if (!auraField(document.activeElement)) auraRest(); }, 0);
   });
   document.addEventListener("visibilitychange", function () { document.documentElement.classList.toggle("gm-hidden", document.hidden); });
+  // Smooth while scrolling (owner 2026-12-02: "the app became heavy"): every aura animation holds still while the page
+  // scrolls and moves again 160 ms after it stops; the frame budget goes to the scroll, and a paused glow is not noticed.
+  (function () {
+    var t = 0, root = document.documentElement;
+    window.addEventListener("scroll", function () {
+      if (!root.classList.contains("gm-scrolling")) root.classList.add("gm-scrolling");
+      clearTimeout(t); t = setTimeout(function () { root.classList.remove("gm-scrolling"); }, 160);
+    }, { passive: true });
+  })();
   function auraReleased() {
     _auraAnswered = true; auraPaint();
     clearTimeout(_auraRel); _auraRel = setTimeout(function () { _auraAnswered = false; auraPaint(); }, 1400);
