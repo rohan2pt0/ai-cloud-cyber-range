@@ -20868,7 +20868,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   window.gmMailLineHTML = mailLineHTML;
   /* ── Start simple (owner, 2026-11-14): "literally confused where to start", "too heavy" ───────────────────────────────
      Until the person asks for everything: Today keeps the rings, the three for today and the one next step, and folds the
-     rest under one line; a "Start here" card names the only three things to do; the More menu shows three doors. */
+     rest under one line; a "Start here" card names the only two one-time things to do; the More menu shows three doors. */
   var _raS = window.renderAll;
   window.renderAll = function () { var r = _raS.apply(this, arguments); try { simpleToday(); } catch (e) {} try { if (typeof curTab !== "undefined" && curTab !== "today") gmFoldFine(document.getElementById("sections")); } catch (e) {} try { if (!_draining && G("gm_sms_inbox", []).length && gmInboxDrain()) _raS.apply(this, arguments); } catch (e) {} return r; };
   function simpleToday() {
@@ -20905,8 +20905,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       rest.forEach(function (x) { det.appendChild(x); }); s.appendChild(det);
     } else if (vit) { s.appendChild(vit); }
     if (!G("gm_start_done", false)) {
-      anchor.insertAdjacentHTML("beforebegin", '<div class="kc gm-start" role="region" aria-label="Start here"><b>Start here: three things, that is all</b><ol>'
-        + '<li>Each day, tick your three below. Tiny counts.</li>'
+      anchor.insertAdjacentHTML("beforebegin", '<div class="kc gm-start" role="region" aria-label="Start here"><b>Start here: two things, once</b><ol>'
         + '<li><a href="#" class="gm-inl" onclick="goTab(\'money\');return false">Once, share your bank messages</a>: cards and spending fill in by themselves.</li>'
         + '<li><a href="#" class="gm-inl" onclick="goTab(\'okr\');return false">On Sunday, open Goals</a> for five minutes.</li></ol>'
         + '<button type="button" class="gm-quiet" onclick="gmStartDone()">Got it, hide this</button></div>');
