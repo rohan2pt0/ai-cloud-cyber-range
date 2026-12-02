@@ -384,7 +384,7 @@ html:not([data-theme="dark"])[data-aura] .sx-aura{opacity:.6}
 @keyframes sx-drift{0%{transform:translate3d(-4%,-2%,0) scale(1)}50%{transform:translate3d(3%,2%,0) scale(1.05)}100%{transform:translate3d(5%,-1%,0) scale(1.08)}}
 @keyframes sx-hue{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(28deg)}}
 @keyframes sx-think{0%{filter:hue-rotate(0deg) saturate(1.1)}100%{filter:hue-rotate(300deg) saturate(1.25)}}
-@keyframes sx-release{0%{transform:scale(1.16);opacity:1}100%{transform:scale(1);opacity:.78}}
+@keyframes sx-release{0%{transform:scale(1.22);opacity:1}100%{transform:scale(1);opacity:.75}}
 .sx-aura .a-listen,.sx-aura-h .a-listen{background:radial-gradient(70% 90% at 50% 0%,rgba(66,133,244,.75),transparent 70%),radial-gradient(60% 80% at 22% 10%,rgba(155,114,203,.55),transparent 70%),radial-gradient(60% 80% at 80% 8%,rgba(13,148,136,.5),transparent 70%)}
 .sx-aura .a-answered,.sx-aura-h .a-answered{background:radial-gradient(120% 100% at 50% 0%,rgba(66,133,244,.7),transparent 68%)}
 .sx-aura .a-working,.sx-aura-h .a-working{background:radial-gradient(90% 100% at 15% 0%,rgba(66,133,244,.6),transparent 64%),radial-gradient(80% 90% at 50% 0%,rgba(155,114,203,.5),transparent 66%),radial-gradient(85% 95% at 88% 6%,rgba(217,101,112,.45),transparent 66%)}
@@ -393,8 +393,34 @@ html[data-aura="listen"] .sx-aura .a-listen,html[data-aura="answered"] .sx-aura 
 html[data-aura="listen"] .sx-aura i,html[data-aura="listen"] .sx-aura-h i{animation-duration:6s,10s}
 html[data-aura="working"] .sx-aura i,html[data-aura="working"] .sx-aura-h i{animation:sx-drift 5s ease-in-out infinite alternate,sx-think 6s linear infinite alternate}
 html[data-aura="answered"] .sx-aura .a-answered,html[data-aura="answered"] .sx-aura-h .a-answered{animation:sx-release 1.2s cubic-bezier(.2,.8,.2,1) both;transition:none}
+/* The release lands in both themes (owner 2026-12-02, slice 3 of 3): the answer layer blooms brighter, on the page light
+   and inside the header, whether the page is light or dark. It stays lit when reduced motion has no bloom to animate. */
+html:not([data-theme="dark"])[data-aura="answered"] .sx-aura .a-answered,html:not([data-theme="dark"])[data-aura="answered"] .sx-aura-h .a-answered,html[data-theme="dark"][data-aura="answered"] .sx-aura .a-answered,html[data-theme="dark"][data-aura="answered"] .sx-aura-h .a-answered{background:radial-gradient(120% 100% at 50% 0%,rgba(66,133,244,.88),transparent 68%)}
 html.gm-hidden .sx-aura i,html.gm-hidden .sx-aura-h i{animation-play-state:paused}
+/* The light follows the person's local time (owner 2026-12-02): dawn rose-gold, day blue, dusk violet, and at night teal
+   into indigo. Each is one tint plane on the aura and on the header's aura, so the change of hour crossfades by background
+   and opacity over a second, never by animating a colour filter. In the dark theme the header's light blends in screen, so
+   it glows instead of muddying, and the bottom bar catches a soft glow along its top edge. */
+html[data-aura-time] .sx-aura,html[data-aura-time] .sx-aura-h{transition:filter .18s ease,background 1.4s ease,opacity 1.4s ease}
+html[data-aura-time="dawn"] .sx-aura,html[data-aura-time="dawn"] .sx-aura-h{background:radial-gradient(120% 100% at 18% 0%,rgba(238,176,168,.5),transparent 62%),radial-gradient(100% 90% at 84% 10%,rgba(231,192,112,.42),transparent 66%)}
+html[data-aura-time="day"] .sx-aura,html[data-aura-time="day"] .sx-aura-h{background:radial-gradient(120% 100% at 14% 0%,rgba(66,133,244,.5),transparent 64%),radial-gradient(100% 90% at 86% 8%,rgba(130,190,255,.4),transparent 66%)}
+html[data-aura-time="dusk"] .sx-aura,html[data-aura-time="dusk"] .sx-aura-h{background:radial-gradient(120% 100% at 12% 0%,rgba(155,114,203,.52),transparent 64%),radial-gradient(100% 90% at 88% 8%,rgba(217,101,112,.4),transparent 66%)}
+html[data-aura-time="night"] .sx-aura,html[data-aura-time="night"] .sx-aura-h{background:radial-gradient(120% 100% at 12% 0%,rgba(48,63,159,.52),transparent 64%),radial-gradient(100% 90% at 88% 8%,rgba(13,148,136,.42),transparent 66%)}
+html[data-theme="dark"] .sx-aura-h{mix-blend-mode:screen}
+html[data-theme="dark"][data-aura-time] #gmNav::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;pointer-events:none;box-shadow:0 0 14px 2px rgba(138,180,248,.6)}
 @media (prefers-reduced-motion:reduce){.sx-aura i,.sx-aura-h i,html[data-aura] .sx-aura i,html[data-aura] .sx-aura-h i{transition:none;animation:none!important}.sx-aura,.sx-aura-h{transition:none;filter:none}}
+/* A living bloom from the finger (owner 2026-12-02): a finger touching a card, tile, sheet or the header lights a soft
+   radial glow from that exact point, expanding and fading in about 600 ms. ONE node is reused; the point travels in
+   --bx/--by (no rAF loop), so only transform and opacity move and it stays on the GPU. It holds still while the page
+   scrolls, hides with the app, and reduced motion leaves it off. */
+.sx-bloom{position:fixed;left:0;top:0;z-index:60;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(138,180,248,.5) 0%,rgba(138,180,248,.22) 38%,rgba(138,180,248,0) 70%);transform:translate3d(var(--bx,0),var(--by,0),0) scale(.2);will-change:transform,opacity}
+.sx-bloom.sx-bloom-on{animation:sx-bloom .6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes sx-bloom{0%{opacity:.5;transform:translate3d(var(--bx,0),var(--by,0),0) scale(.2)}100%{opacity:0;transform:translate3d(var(--bx,0),var(--by,0),0) scale(1.5)}}
+html.gm-scrolling .sx-bloom{animation-play-state:paused}
+html.gm-hidden .sx-bloom{display:none}
+/* In the dark theme the bloom adds light (screen blend, a brighter core) so a touch reads as a glow, not a grey smudge. */
+html[data-theme="dark"] .sx-bloom{mix-blend-mode:screen;background:radial-gradient(circle,rgba(160,196,255,.95) 0%,rgba(138,180,248,.4) 36%,rgba(138,180,248,0) 70%)}
+@media (prefers-reduced-motion:reduce){.sx-bloom,.sx-bloom.sx-bloom-on{animation:none}}
 /* ── Professional finish (owner 2026-12-01: "nothing cheap"): a fold opens with a quiet chevron, never the browser's
    blue triangle; labels are muted, not tinted; a card is outlined by a hairline; a toast is a dark pill. */
 details>summary{list-style:none}
