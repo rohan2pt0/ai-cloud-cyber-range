@@ -873,6 +873,7 @@ function buildDash(){
     dream: gv("w_dream")||"UAE", goal: gv("w_goal")||"Financial independence"
   };
   P.example=false;
+  if(window.gmFactStampAll) window.gmFactStampAll();   // the form confirms every profile fact at once (test233)
   // facts asked elsewhere (work from 1 Jan, gold, when numbers were updated) are not on this form: saving it must keep them (owner 2026-11-20)
   if(prevP&&!prevP.example) ["work","pwork","gold","numsAt","expFrom"].forEach(function(k){ if(prevP[k]!==undefined&&P[k]===undefined) P[k]=prevP[k]; });
   // Balances fill net worth only when the person left it blank: a figure they typed (it may hold gold, property or more) is never lost.
@@ -2661,9 +2662,24 @@ function editProfile(){
     // the lists come back as saved: one row per child and per loan, never an empty row (owner, 2026-11-11)
     loans.length=0; kidsTmp.length=0; document.getElementById("loanList").innerHTML=""; document.getElementById("kidList").innerHTML="";
     (P.loans||[]).forEach(function(l){ addLoan(l); }); (P.kids||[]).forEach(function(k){ addKid(k); });
+    gmFactAgeFill();
   }
   wizFold(!!P);
   window.scrollTo(0,0);
+}
+// one-fact-at-a-time (owner 2026-12-02): show "updated N days ago" next to each fact's field (test233)
+function gmFactAgeFill(){
+  var map={net:"w_net",exp:"w_exp",sav:"w_sav",nw:"w_nw",loans:"loanList",dob:"w_dob",ret:"w_ret",pname:"w_pname"};
+  Object.keys(map).forEach(function(k){
+    var el=document.getElementById(map[k]); if(!el) return;
+    var old=document.getElementById("gmAge_"+k); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    var t=window.gmFactAgeText?window.gmFactAgeText(k):"";
+    if(!t) return;
+    var s=document.createElement("div"); s.id="gmAge_"+k;
+    s.style.cssText="font-size:10.5px;color:var(--muted);margin-top:2px";
+    s.textContent=t;
+    if(el.parentNode) el.parentNode.insertBefore(s, el.nextSibling);
+  });
 }
 // ask-by-frequency (owner, 2026-11-11): after the first set-up, the facts that do not change fold under one line that
 // shows them, so updating a number that does change (investments, savings, spending, loans) is not a scroll past them.
@@ -12828,22 +12844,119 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     S_("gm_fact_snooze", ymd(d));
     renderAll();
   };
+  function gmFactValue(f) {                            // the value in the shape the fact promises, money as the app formats it
+    if (!window.P) return "";
+    if (f.key === "loans") return rs((P.loans || []).reduce(function (a, x) { return a + num(x && x.remaining); }, 0));
+    if (f.kind === "money") return rs(num(P[f.key]));
+    if (f.kind === "number") return String(num(P[f.key]));
+    return String(P[f.key] == null ? "" : P[f.key]);
+  }
+  window.gmFactYes = function () {                     // still right: stamp it fresh, change nothing else
+    var card = document.getElementById("gmFactCard");
+    var key = card ? card.getAttribute("data-fact") : "";
+    var f = FACTS.filter(function (x) { return x.key === key; })[0] || gmNextFact();
+    if (!f) return;
+    var at = factAt(); at[f.key] = ymd(); S_("gm_fact_at", at);
+    bustDerived(); renderAll();
+  };
+  window.gmFactUpdate = function () {                  // the value changed: show the one input
+    var still = document.getElementById("gmFactStill"); if (still) still.style.display = "none";
+    var edit = document.getElementById("gmFactEdit"); if (edit) edit.style.display = "block";
+    var el = document.getElementById("gmFactIn"); if (el && el.focus) { try { el.focus({ preventScroll: true }); } catch (e) {} }
+  };
+  /* Fill the rest now (owner 2026-12-02): the facts still missing or example, one per step in the shared sheet, so a
+     newcomer can finish the profile without ever meeting a form. Pure code, no AI. */
+  var _gmWalk = null;
+  function gmFactInner() {
+    if (!_gmWalk) return "";
+    if (_gmWalk.i >= _gmWalk.list.length) {
+      return '<div class="sx-sheet-t">All done</div>'
+        + '<div style="font-size:12.5px;color:var(--muted);line-height:1.55;margin:6px 0 14px">Every fact has a value now. Your screens use them straight away.</div>'
+        + '<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmClose()">Done</button>';
+    }
+    var f = _gmWalk.list[_gmWalk.i], n = _gmWalk.i + 1, total = _gmWalk.list.length;
+    var type = f.kind === "date" ? "date" : f.kind === "text" ? "text" : "number";
+    return '<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">Fill the rest \u00b7 ' + n + ' of ' + total + '</div>'
+      + '<div style="font-weight:800;font-size:16px;line-height:1.35;margin-bottom:4px;color:var(--text)">' + esc(f.label) + '</div>'
+      + '<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">Unlocks ' + esc(f.unlocks) + '.</div>'
+      + '<input id="gmWalkIn" type="' + type + '"' + (type === "number" ? ' inputmode="decimal" step="any"' : "") + ' autocomplete="off" style="font-size:16px">'
+      + '<div style="display:flex;gap:8px;margin-top:12px">'
+      + '<button type="button" id="gmWalkNext" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmFactWalkNext()">Next</button>'
+      + '<button type="button" id="gmWalkSkip" class="btn-sm" style="background:var(--cardAlt);color:var(--muted)" onclick="gmFactWalkSkip()">Skip</button>'
+      + '</div>';
+  }
+  function gmFactPaint() {
+    var box = document.getElementById("gmWalkBox"); if (!box) return;
+    box.innerHTML = gmFactInner();
+    var el = document.getElementById("gmWalkIn");
+    if (el) {
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); window.gmFactWalkNext(); } });
+      try { el.focus({ preventScroll: true }); } catch (e2) {}
+    }
+  }
+  window.gmFactWalk = function () {
+    var list = FACTS.filter(function (f) { return !gmFactDone(f); });
+    if (!list.length) return;
+    _gmWalk = { list: list, i: 0 };
+    gmSheet('<div id="gmWalkBox">' + gmFactInner() + '</div>', { label: "Fill the rest" });
+    gmFactPaint();
+  };
+  window.gmFactWalkNext = function () {
+    if (!_gmWalk || _gmWalk.i >= _gmWalk.list.length) return;
+    var el = document.getElementById("gmWalkIn"), raw = el ? el.value : "";
+    if (String(raw).trim() !== "") { gmFactSet(_gmWalk.list[_gmWalk.i], raw); renderAll(); }
+    _gmWalk.i++; gmFactPaint();
+  };
+  window.gmFactWalkSkip = function () {
+    if (!_gmWalk || _gmWalk.i >= _gmWalk.list.length) return;
+    _gmWalk.i++; gmFactPaint();
+  };
+  window.gmFactAgeText = function (key) {              // "updated N days ago", next to the field in Edit profile
+    var n = gmDaysSince(factAt()[key]);
+    if (n === null) return "";
+    return n === 0 ? "updated today" : "updated " + n + (n === 1 ? " day ago" : " days ago");
+  };
+  window.gmFactStampAll = function () {                // the profile form confirms the facts it holds...
+    var at = factAt(), t = ymd();
+    FACTS.forEach(function (f) { if (!isExample(f.key) && !gmFactMissing(f)) at[f.key] = t; });   // ...but an example or still-blank one is left to be asked
+    S_("gm_fact_at", at);
+  };
   function gmNextFactHTML() {
     if (!window.P || gmFactSnoozed()) return "";
     var f = gmNextFact(); if (!f) return "";
     var done = FACTS.filter(gmFactDone).length;
     var type = f.kind === "date" ? "date" : f.kind === "text" ? "text" : "number";
     var input = '<input id="gmFactIn" type="' + type + '"' + (type === "number" ? ' inputmode="decimal" step="any"' : "") + ' autocomplete="off" style="font-size:16px">';
+    var remaining = FACTS.filter(function (x) { return !gmFactDone(x); }).length;
+    var fill = remaining ? '<a href="#" class="gm-inl" style="font-size:11px;white-space:nowrap" onclick="gmFactWalk();return false">Fill the rest now</a>' : "";
+    var settled = gmFactDone(f) && !gmFactMissing(f);   // a real value, confirmed: ask "still right?" rather than for it again
+    var body;
+    if (!settled) {
+      body = '<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">One thing to make this yours</div>'
+        + '<div style="font-weight:800;font-size:16px;line-height:1.35;margin-bottom:4px;color:var(--text)">' + esc(f.label) + '</div>'
+        + '<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">Unlocks ' + esc(f.unlocks) + '.</div>'
+        + input
+        + '<div style="display:flex;gap:8px;margin-top:10px">'
+        + '<button type="button" id="gmFactSave" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmFactSave()">Save</button>'
+        + '<button type="button" id="gmFactLater" class="btn-sm" style="background:var(--cardAlt);color:var(--muted)" onclick="gmFactLater()">Not now</button>'
+        + '</div>';
+    } else {
+      body = '<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">Still right?</div>'
+        + '<div style="font-weight:800;font-size:16px;line-height:1.35;margin-bottom:4px;color:var(--text)">' + esc(f.label) + '</div>'
+        + '<div id="gmFactStill"><div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:10px">Still ' + esc(gmFactValue(f)) + '?</div>'
+        + '<div style="display:flex;gap:8px">'
+        + '<button type="button" id="gmFactYes" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmFactYes()">Yes, still right</button>'
+        + '<button type="button" id="gmFactUpdate" class="btn-sm" style="background:var(--cardAlt);color:var(--muted)" onclick="gmFactUpdate()">Update</button>'
+        + '</div></div>'
+        + '<div id="gmFactEdit" style="display:none;margin-top:10px">' + input
+        + '<div style="display:flex;gap:8px;margin-top:10px">'
+        + '<button type="button" id="gmFactSave" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmFactSave()">Save</button>'
+        + '<button type="button" id="gmFactLater" class="btn-sm" style="background:var(--cardAlt);color:var(--muted)" onclick="gmFactLater()">Not now</button>'
+        + '</div></div>';
+    }
     return '<div id="gmFactCard" class="gm-fact" data-fact="' + esc(f.key) + '" style="background:var(--card);border:1px solid var(--border);border-inline-start:3px solid var(--gold);border-radius:16px;padding:14px 16px;margin-bottom:16px">'
-      + '<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">One thing to make this yours</div>'
-      + '<div style="font-weight:800;font-size:16px;line-height:1.35;margin-bottom:4px;color:var(--text)">' + esc(f.label) + '</div>'
-      + '<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">Unlocks ' + esc(f.unlocks) + '.</div>'
-      + input
-      + '<div style="display:flex;gap:8px;margin-top:10px">'
-      + '<button type="button" id="gmFactSave" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmFactSave()">Save</button>'
-      + '<button type="button" id="gmFactLater" class="btn-sm" style="background:var(--cardAlt);color:var(--muted)" onclick="gmFactLater()">Not now</button>'
-      + '</div>'
-      + '<div style="font-size:11px;color:var(--muted);margin-top:8px">Your data: ' + done + ' of ' + FACTS.length + ' done</div>'
+      + body
+      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><div style="font-size:11px;color:var(--muted)">Your data: ' + done + ' of ' + FACTS.length + ' done</div>' + fill + '</div>'
       + '</div>';
   }
   window.gmNextFactHTML = gmNextFactHTML;
