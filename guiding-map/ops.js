@@ -8761,11 +8761,9 @@
       + ".flowseg{border-radius:9px;background-image:linear-gradient(180deg,rgba(255,255,255,.30) 0,rgba(255,255,255,.06) 48%,rgba(0,0,0,.14) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.18)}"
       + ".flowseg span{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:999px;padding:1px 8px;color:#0d1f35;box-shadow:0 1px 3px rgba(0,0,0,.12)}"
       + "#gmMoreSheet .sh{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(246,243,238,.88));-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:0 -10px 30px rgba(11,31,53,.18)}"
-      + "#gmMoreSheet .sh button{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.6)),var(--cardAlt)!important;border:1px solid rgba(11,31,53,.07)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 12px rgba(11,31,53,.06)!important;border-radius:16px!important}"
       + "#gmMoreSheet .sh button .gi{color:#8c6b1f}"
       + "#gmMoreSheet .sh button.on{border:1px solid #8ab4f8!important;box-shadow:inset 0 0 0 1px rgba(168,199,250,.55),0 4px 16px rgba(138,180,248,.28)!important}"
       + "html[data-theme=dark] #gmMoreSheet .sh{background:linear-gradient(180deg,rgba(28,30,36,.94),rgba(18,20,26,.92))}"
-      + "html[data-theme=dark] #gmMoreSheet .sh button{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025)),var(--cardAlt)!important;border-color:rgba(255,255,255,.08)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important}"
       + "html[data-theme=dark] #gmMoreSheet .sh button .gi{color:#a8c7fa}"
       + "html[data-theme=dark] #gmMoreSheet .sh button.on{border-color:#8ab4f8!important;box-shadow:inset 0 0 0 1px rgba(168,199,250,.35),0 4px 16px rgba(138,180,248,.22)!important}"
       + ".chip{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55)),var(--cardAlt);border:1px solid rgba(11,31,53,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 6px rgba(11,31,53,.05)}"
@@ -8885,7 +8883,6 @@
       // Backlit at night (owner, 2026-11-12, after a backlit keyboard): in the dark theme the icons glow warm gold, a teal light
       // leaks from under each tile, and the More sheet sits on a soft aurora. Light theme stays clean, like a backlight in daylight.
       + "html[data-theme=dark] #gmMoreSheet .sh{background:radial-gradient(120% 55% at 15% 0%,rgba(45,212,191,.13),transparent 60%),radial-gradient(90% 55% at 95% 8%,rgba(138,180,248,.12),transparent 58%),radial-gradient(80% 50% at 50% 100%,rgba(85,119,222,.08),transparent 60%),linear-gradient(180deg,rgba(24,26,32,.96),rgba(14,16,22,.95))}"
-      + "html[data-theme=dark] #gmMoreSheet .sh button{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -12px 18px -14px rgba(45,212,191,.55),0 0 0 1px rgba(45,212,191,.08),0 6px 18px rgba(0,0,0,.35)!important}"
       + "html[data-theme=dark] #gmMoreSheet .sh button .gi svg{filter:drop-shadow(0 0 3px rgba(168,199,250,.75)) drop-shadow(0 0 10px rgba(168,199,250,.30))}"
       + "html[data-theme=dark] #gmMoreSheet .sh button.on .gi svg{filter:drop-shadow(0 0 4px rgba(168,199,250,.95)) drop-shadow(0 0 14px rgba(168,199,250,.45))}"
       + "html[data-theme=dark] #gmNav button svg{filter:none}"
