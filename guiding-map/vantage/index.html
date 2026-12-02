@@ -350,7 +350,7 @@ details.sx-fold[open]>summary .sx-val svg{transform:rotate(90deg)}
 /* ── The aura (owner 2026-12-01): a soft light behind the top of the page that tells the state before a word is read.
    Calm (blue into teal) when nothing needs the person, attention (blue into warm amber) when something does, working
    (blue into green) while Ask answers. Light crossfades over two seconds; with reduced motion it simply holds still.
-   It sits behind everything (no text sits on it at less than 4.5:1) and never moves on its own. */
+   It sits behind everything (no text sits on it at less than 4.5:1). */
 .sx-aura{position:fixed;left:0;right:0;top:0;height:min(62vh,520px);pointer-events:none;z-index:-1;overflow:hidden}
 /* the header lets the aura through, frosted, like the best assistants' top bar (owner 2026-12-01) */
 html[data-aura] #dash > header,html[data-aura] body > header{background-color:rgba(8,13,26,.38)!important;background-image:none!important;-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
@@ -367,7 +367,26 @@ html[data-aura="calm"] .sx-aura-h .a-calm,html[data-aura="attention"] .sx-aura-h
 .sx-aura .a-working,.sx-aura-h .a-working{background:radial-gradient(130% 100% at 10% 0%,rgba(37,99,235,.45),transparent 62%),radial-gradient(105% 95% at 88% 10%,rgba(22,163,74,.55),transparent 66%)}
 html[data-aura="calm"] .sx-aura .a-calm,html[data-aura="attention"] .sx-aura .a-attention,html[data-aura="working"] .sx-aura .a-working{opacity:1}
 html:not([data-theme="dark"])[data-aura] .sx-aura{opacity:.6}
-@media (prefers-reduced-motion:reduce){.sx-aura i,.sx-aura-h i{transition:none}}
+/* Alive (owner 2026-12-02, after Gemini's glow): every layer drifts and shifts hue slowly while it waits; it gathers when
+   the person starts to type (listen) and brightens a touch on each key (--sx-pulse); it cycles faster while the AI works;
+   and it releases once when an answer lands (answered), settling to blue. Only transform, opacity and filter move, so it
+   stays on the GPU; it pauses while the app is hidden, and with reduced motion it only cross-fades. */
+.sx-aura i,.sx-aura-h i{inset:-14%;animation:sx-drift 14s ease-in-out infinite alternate,sx-hue 22s ease-in-out infinite alternate;will-change:transform,filter}
+.sx-aura,.sx-aura-h{filter:brightness(calc(1 + var(--sx-pulse,0) * 6));transition:filter .18s ease}
+@keyframes sx-drift{0%{transform:translate3d(-4%,-2%,0) scale(1)}50%{transform:translate3d(3%,2%,0) scale(1.05)}100%{transform:translate3d(5%,-1%,0) scale(1.08)}}
+@keyframes sx-hue{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(28deg)}}
+@keyframes sx-think{0%{filter:hue-rotate(0deg) saturate(1.1)}100%{filter:hue-rotate(300deg) saturate(1.25)}}
+@keyframes sx-release{0%{transform:scale(1.16);opacity:1}100%{transform:scale(1);opacity:.78}}
+.sx-aura .a-listen,.sx-aura-h .a-listen{background:radial-gradient(70% 90% at 50% 0%,rgba(66,133,244,.75),transparent 70%),radial-gradient(60% 80% at 22% 10%,rgba(155,114,203,.55),transparent 70%),radial-gradient(60% 80% at 80% 8%,rgba(13,148,136,.5),transparent 70%)}
+.sx-aura .a-answered,.sx-aura-h .a-answered{background:radial-gradient(120% 100% at 50% 0%,rgba(66,133,244,.7),transparent 68%)}
+.sx-aura .a-working,.sx-aura-h .a-working{background:radial-gradient(90% 100% at 15% 0%,rgba(66,133,244,.6),transparent 64%),radial-gradient(80% 90% at 50% 0%,rgba(155,114,203,.5),transparent 66%),radial-gradient(85% 95% at 88% 6%,rgba(217,101,112,.45),transparent 66%)}
+html[data-aura="listen"] .sx-aura-h .a-listen,html[data-aura="answered"] .sx-aura-h .a-answered{opacity:.95}
+html[data-aura="listen"] .sx-aura .a-listen,html[data-aura="answered"] .sx-aura .a-answered{opacity:1}
+html[data-aura="listen"] .sx-aura i,html[data-aura="listen"] .sx-aura-h i{animation-duration:6s,10s}
+html[data-aura="working"] .sx-aura i,html[data-aura="working"] .sx-aura-h i{animation:sx-drift 5s ease-in-out infinite alternate,sx-think 6s linear infinite alternate}
+html[data-aura="answered"] .sx-aura .a-answered,html[data-aura="answered"] .sx-aura-h .a-answered{animation:sx-release 1.2s cubic-bezier(.2,.8,.2,1) both;transition:none}
+html.gm-hidden .sx-aura i,html.gm-hidden .sx-aura-h i{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.sx-aura i,.sx-aura-h i,html[data-aura] .sx-aura i,html[data-aura] .sx-aura-h i{transition:none;animation:none!important}.sx-aura,.sx-aura-h{transition:none;filter:none}}
 /* ── Professional finish (owner 2026-12-01: "nothing cheap"): a fold opens with a quiet chevron, never the browser's
    blue triangle; labels are muted, not tinted; a card is outlined by a hairline; a toast is a dark pill. */
 details>summary{list-style:none}

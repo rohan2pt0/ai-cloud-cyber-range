@@ -9687,7 +9687,7 @@
   function auraEl() {
     var a = document.getElementById("sxAura");
     if (!a && document.body) { a = document.createElement("div"); a.id = "sxAura"; a.className = "sx-aura"; a.setAttribute("aria-hidden", "true");
-      a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i>'; document.body.insertBefore(a, document.body.firstChild); }
+      a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i>'; document.body.insertBefore(a, document.body.firstChild); }
     return a;
   }
   function auraBase() {
@@ -9700,11 +9700,44 @@
     var h = document.querySelector("#dash header") || document.querySelector("body > header");
     if (!h || h.querySelector(".sx-aura-h")) return;
     var a = document.createElement("div"); a.className = "sx-aura-h"; a.setAttribute("aria-hidden", "true");
-    a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i>';
+    a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i>';
     if (getComputedStyle(h).position === "static") h.style.position = "relative";
     h.insertBefore(a, h.firstChild);
   }
-  function auraPaint() { auraEl(); auraHeader(); document.documentElement.setAttribute("data-aura", _auraAsk > 0 ? "working" : _auraBase); }
+  /* Alive, like Gemini's light (owner 2026-12-02): it waits, drifting slowly; the moment the person starts to answer it
+     gathers (listen) and quickens with each key; while the AI works it cycles; when the answer lands it releases once
+     (answered) and settles. Nothing typed is read or kept, and a private field (a PIN, a card) never wakes it. */
+  var _auraListen = false, _auraAnswered = false, _auraIdle = 0, _auraPulse = 0, _auraRel = 0;
+  function auraState() { return _auraAsk > 0 ? "working" : _auraAnswered ? "answered" : _auraListen ? "listen" : _auraBase; }
+  function auraPaint() { auraEl(); auraHeader(); document.documentElement.setAttribute("data-aura", auraState()); }
+  function auraField(el) {
+    if (!el || el.disabled || el.readOnly) return false;
+    var tag = el.tagName, t = String(el.type || "text").toLowerCase();
+    if (!(tag === "TEXTAREA" || el.isContentEditable || (tag === "INPUT" && /^(text|search|email|url|tel|number)$/.test(t)))) return false;
+    if (t === "password") return false;
+    return !(typeof acSecret === "function" && acSecret(el));
+  }
+  function auraRest() { clearTimeout(_auraIdle); if (_auraListen) { _auraListen = false; auraPaint(); } }
+  function auraWake() {
+    clearTimeout(_auraIdle); _auraIdle = setTimeout(auraRest, 6000);
+    if (!_auraListen) { _auraListen = true; auraPaint(); }
+  }
+  document.addEventListener("focusin", function (e) { if (auraField(e.target)) auraWake(); });
+  document.addEventListener("input", function (e) {
+    if (!auraField(e.target)) return;
+    auraWake();
+    var r = document.documentElement; r.style.setProperty("--sx-pulse", ".04");
+    clearTimeout(_auraPulse); _auraPulse = setTimeout(function () { r.style.setProperty("--sx-pulse", "0"); }, 160);
+  });
+  document.addEventListener("focusout", function (e) {
+    if (!auraField(e.target)) return;
+    setTimeout(function () { if (!auraField(document.activeElement)) auraRest(); }, 0);
+  });
+  document.addEventListener("visibilitychange", function () { document.documentElement.classList.toggle("gm-hidden", document.hidden); });
+  function auraReleased() {
+    _auraAnswered = true; auraPaint();
+    clearTimeout(_auraRel); _auraRel = setTimeout(function () { _auraAnswered = false; auraPaint(); }, 1400);
+  }
   window.gmAura = function () { _auraBase = auraBase(); auraPaint(); return document.documentElement.getAttribute("data-aura"); };
   if (typeof window.fetch === "function") {
     var _auraFetch = window.fetch;
@@ -9712,7 +9745,7 @@
       var asking = /\/v1\/chat\/completions/.test(String(url && url.url || url || ""));
       if (!asking) return _auraFetch.apply(this, arguments);
       _auraAsk++; auraPaint();
-      var done = function () { _auraAsk = Math.max(0, _auraAsk - 1); auraPaint(); };
+      var done = function () { _auraAsk = Math.max(0, _auraAsk - 1); if (_auraAsk === 0) auraReleased(); else auraPaint(); };
       var pr = _auraFetch.apply(this, arguments);
       pr.then(done, done);
       return pr;
