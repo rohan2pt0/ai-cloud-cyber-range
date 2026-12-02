@@ -26,6 +26,7 @@ def test_pages_on_the_standard_carry_the_shared_tokens_and_basics():
         assert '<html lang="' in page and "viewport-fit=cover" in page and "safe-area-inset" in page, rel
         assert ":focus-visible" in page and "prefers-reduced-motion" in page, rel
         assert f"min-height:{STD['rules']['min_target_px']}px" in page, rel
+        assert "#000000" not in page and not re.search(r"background:#000[;}\s]", page), f"{rel}: no pure black"
 
 
 def test_the_command_center_shows_one_open_action_and_folds_the_rest():
