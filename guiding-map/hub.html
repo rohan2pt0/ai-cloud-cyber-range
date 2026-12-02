@@ -44,14 +44,6 @@
   :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   .calm{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;color:var(--mut)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--gap)}
-  /* Four live tiles under the top card (hub-revamp slice 5): the estate at a glance. Two across on a phone,
-     four when there is room; each is a finger-tall tap to its place, using the shared tokens only. */
-  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 24px}
-  @media (min-width:720px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
-  .tile{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit;transition:border-color 200ms var(--ease),transform 150ms var(--ease)}
-  .tile:active{transform:scale(.985)} .tile:hover{border-color:var(--leaf)} @media (prefers-reduced-motion:reduce){.tile{transition:none}}
-  .tile .tt{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-  .tile .tv{font-size:16px;font-weight:600;color:var(--ink)}
   /* On a laptop the page uses the width instead of a 720px strip: the top card (posture and the one
      action) sits beside the doors and More. Phones stay one column, exactly as above. Logical
      properties only, so right-to-left works. */
@@ -89,6 +81,14 @@
   .pill{font-size:13px;color:var(--mut)}
   /* the "Show the command" fold is a finger-sized target (felt-first; ui_audit tap-target) */
   details.cmd>summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
+  /* Four live tiles under the top card (hub-revamp slice 5): the estate at a glance. Two across on a phone,
+     four when there is room; each is a finger-tall tap to its place, using the shared tokens only. */
+  .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 24px}
+  @media (min-width:720px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .tile{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit;transition:border-color 200ms var(--ease),transform 150ms var(--ease)}
+  .tile:active{transform:scale(.985)} .tile:hover{border-color:var(--leaf)} @media (prefers-reduced-motion:reduce){.tile{transition:none}}
+  .tile .tt{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+  .tile .tv{font-size:16px;font-weight:600;color:var(--ink)}
 </style>
 <!-- sx-lux:start -->
 <script>
@@ -108,7 +108,7 @@
 
   <div class="cols">
   <div class="col">
-  <section class="posture" id="top" aria-live="polite">
+  <section class="posture" aria-live="polite">
     <h1><span class="lamp" id="lamp" aria-hidden="true"></span><span id="postureText">Checking…</span></h1>
     <p id="postureSub">Reading the latest health check.</p>
   </section>
