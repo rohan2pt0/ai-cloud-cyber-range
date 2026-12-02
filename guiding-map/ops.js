@@ -8765,7 +8765,7 @@
       + "html[data-theme=dark] #gmMoreSheet .sh button .gi{color:#a8c7fa}"
       + "html[data-theme=dark] #gmMoreSheet .sh button.on{border-color:#8ab4f8!important;box-shadow:inset 0 0 0 1px rgba(168,199,250,.35),0 4px 16px rgba(138,180,248,.22)!important}"
       + ".chip{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55)),var(--cardAlt);border:1px solid rgba(11,31,53,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 6px rgba(11,31,53,.05)}"
-      + ".chip.on{background:linear-gradient(135deg,#e2c46e 0%,#f3e2a6 42%,#ddb94c 70%,#ecd27e 100%)!important;color:#1b1406!important;border-color:transparent!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 10px rgba(122,90,20,.25)!important}"
+      + ".chip.on{background:var(--sx-sel-bg)!important;color:var(--text)!important;border-color:transparent!important;box-shadow:none!important;font-weight:600}"
       + "html[data-theme=dark] .chip{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),var(--cardAlt);border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}"
       + ".btn-sm,.btn-s{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 8px rgba(11,31,53,.07)}"
       + "html[data-theme=dark] .btn-sm,html[data-theme=dark] .btn-s{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}"
@@ -8852,8 +8852,8 @@
       // Jewel checkboxes: a glass setting, a polished-gold fill and a dark tick when set.
       + "input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:7px;flex:0 0 22px;margin:0;cursor:pointer;position:relative;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55)),var(--cardAlt);border:1px solid rgba(11,31,53,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(11,31,53,.10);transition:background .2s ease,box-shadow .2s ease}"
       + "html[data-theme=dark] input[type=checkbox]{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),var(--cardAlt);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}"
-      + "input[type=checkbox]:checked{background:linear-gradient(135deg,#e2c46e 0%,#f6e7ad 40%,#d4af37 70%,#ecd27e 100%)!important;border-color:#b8902f!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 8px rgba(184,144,47,.35)!important}"
-      + "input[type=checkbox]:checked::after{content:'';position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #1b1406;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
+      + "input[type=checkbox]:checked{background:var(--sx-sel-solid)!important;border-color:var(--sx-sel-solid)!important;box-shadow:none!important}"
+      + "input[type=checkbox]:checked::after{content:'';position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid var(--sx-sel-ink);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
       // Inlaid fields: set into the surface like marquetry; a gold glow when in use.
       + "#sections input:not([type=checkbox]):not([type=radio]):not([type=range]),#sections select,#sections textarea,.modal input:not([type=checkbox]),.modal textarea{box-shadow:inset 0 2px 4px rgba(11,31,53,.07),inset 0 0 0 1px rgba(11,31,53,.06),0 1px 0 rgba(255,255,255,.8)}"
       + "html[data-theme=dark] #sections input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme=dark] #sections select,html[data-theme=dark] #sections textarea{box-shadow:inset 0 2px 5px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.06)}"
@@ -8991,7 +8991,7 @@
         + "#gmNav,#gmMoreSheet .sh{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}#gmOverlay,#gmMoreSheet.on{backdrop-filter:none;-webkit-backdrop-filter:none}}"
          + "@media (prefers-reduced-motion:reduce){.gm-d3 .tile{transition:none!important}.gm-d3 .tile:active{transform:none}}"
         // A bare small button never shows the browser's grey: it is the quiet outlined action (both themes).
-        + ".btn-sm:not([style*=background]):not(.btn-p){background:transparent!important;color:var(--text)!important;border:1px solid var(--edge)!important;border-radius:999px!important;font-weight:600!important}"
+        + ".btn-sm:not([style*=background]):not(.btn-p){background:var(--sx-tone-bg,rgba(138,180,248,.14))!important;color:var(--text)!important;border:0!important;border-radius:999px!important;font-weight:600!important}"
         // A row of chips that scrolls sideways says so: its far edge fades, and the last chip can scroll clear of the fade.
         + "@media (max-width:600px){#sections .chips{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent);padding-inline-end:36px;scroll-snap-type:x proximity}#sections .chips>.chip{scroll-snap-align:start}"
         + "[dir=rtl] #sections .chips{-webkit-mask-image:linear-gradient(270deg,#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(270deg,#000 0,#000 calc(100% - 36px),transparent)}}"
@@ -9261,9 +9261,9 @@
       + ".gm-mine-l{font-weight:800;font-size:14px;margin-bottom:7px}"
       + ".gm-mine-hint{font-size:12px;line-height:1.45;color:var(--muted);margin-top:6px}"
       + ".gm-mine-btns{display:flex;flex-wrap:wrap;gap:8px}"
-      + ".gm-mine-btns button{flex:1 1 45%;min-height:48px;border-radius:13px;border:1.5px solid var(--border);background:var(--cardAlt);color:var(--text);font:inherit;font-size:13.5px;font-weight:700;padding:10px 12px;cursor:pointer}"
+      + ".gm-mine-btns button{flex:1 1 45%;min-height:48px;border-radius:14px;border:1px solid var(--border)!important;box-shadow:none!important;background:transparent;color:var(--text);font:inherit;font-size:13.5px;font-weight:700;padding:10px 12px;cursor:pointer}"
       + ".gm-mine-btns.yn{display:grid;grid-template-columns:1fr 1fr}"
-      + ".gm-mine-btns button.on{border-color:#8ab4f8;background:var(--gold-metal,var(--gold));color:#1b1406;box-shadow:0 0 0 3px rgba(168,199,250,.18),inset 0 1px 0 rgba(255,255,255,.5)}"
+      + ".gm-mine-btns button.on{border-color:transparent;background:var(--sx-sel-bg);color:var(--text);box-shadow:none}"
       + ".gm-mine-btns button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + ".gm-mine-foot{display:flex;flex-direction:column;gap:4px;margin-top:18px}"
       + ".gm-mine-done{min-height:52px;border:0;border-radius:14px;background:var(--gold);color:#0d1f35;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:12px}"
@@ -9409,17 +9409,25 @@
     function sw(title, on, act) {
       return '<button type="button" class="sx-row" role="switch" aria-checked="' + on + '" onclick="' + act + '"><div><b>' + title + '</b></div><span class="sx-val">' + (on ? "On" : "Off") + '</span></button>';
     }
+    // Placed by how often it is needed (owner 2026-12-02: "we don't save a copy every day"): the backup takes a tile only
+    // when one is due (never saved, or the last one is 30 days old), and otherwise sits in a quiet row that says when.
+    var lastBk = G("gm_last_export", null), bkDays = lastBk ? Math.floor((Date.now() - new Date(lastBk + "T00:00:00").getTime()) / 864e5) : null;
+    if (bkDays !== null && !isFinite(bkDays)) bkDays = null;
+    var bkDue = bkDays === null || bkDays >= 30;
+    var bkAge = bkDays === null ? "never saved" : bkDays === 0 ? "saved today" : bkDays === 1 ? "last 1 day ago" : "last " + bkDays + " days ago";
     // Grouped like the best phone settings (owner 2026-12-01): three tiles for what is used most, then rounded groups,
     // each under a quiet heading, rows split by a hairline, a chevron where a row leads somewhere.
     gmSheet('<div class="sx-sheet-t">Menu</div>'
       + '<div class="sx-tiles">'
-      + '<button type="button" class="sx-tile" onclick="gmClose();gmExportNow()">' + SXI.save + 'Save a copy<small>encrypted</small></button>'
+      + (bkDue ? '<button type="button" class="sx-tile sx-tile-due" onclick="gmClose();gmExportNow()">' + SXI.save + 'Back up<small>' + bkAge + '</small></button>'
+               : '<button type="button" class="sx-tile" onclick="gmClose();gmFindOpen()">' + SXI.find + 'Find<small>anything</small></button>')
       + '<button type="button" class="sx-tile" onclick="gmClose();toggleTheme()">' + SXI.theme + (dark ? "Light" : "Dark") + '<small>theme</small></button>'
-      + '<button type="button" class="sx-tile" onclick="gmClose();location.href=\'hub.html\'">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
+      + '<button type="button" class="sx-tile" onclick="gmGo(\'hub.html\')">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
       + '</div>'
       + '<div class="sx-rows sx-group">'
       + row(SXI.person, "Edit profile", "Name, family, income and retirement age", "gmClose();editProfile()")
       + row(SXI.life, "Your life", "Choose what applies to you", "gmClose();gmMineSheet()")
+      + (bkDue ? "" : row(SXI.save, "Save a copy", "Encrypted \u00b7 " + bkAge, "gmClose();gmExportNow()"))
       + '</div>'
       + '<div class="sx-head">Preferences</div><div class="sx-rows sx-group">'
       + '<details class="gm-menu-more sx-fold"><summary class="sx-row">' + SXI.gear + '<div><b>Settings (6)</b><span>Your life, motion, suggestions, light, thought</span></div><span class="sx-val">' + SXI.chev + '</span></summary>'
@@ -9620,6 +9628,7 @@
       list: ic('<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.4l1.2 1.2 2-2.3M3.8 11.9l1.2 1.2 2-2.3M3.8 17.4l1.2 1.2 2-2.3"/>'),
       save: ic('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>'),
       theme: ic('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>'),
+      find: ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
       apps: ic('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
       person: ic('<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>'),
       life: ic('<path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/>'),
@@ -9662,6 +9671,9 @@
      sheet as it opens, so no pop-up can ship without them. */
   var _ovBack = false, _ovSelf = false;   // _ovSelf: a Back we made ourselves after a close, to be ignored when it lands
   function ovClose() { if (typeof window.gmClose === "function") window.gmClose(); }
+  // Leave for another page from a pop-up (owner 2026-12-02: "All apps doesn't yield anything"): closing a pop-up steps
+  // Back to undo its own history entry, and that Back cancelled the page we were going to. gmGo closes without it.
+  window.gmGo = function (url) { _ovBack = true; ovClose(); location.href = url; };   // the watcher clears _ovBack once it has seen the close
   function ovDress(o) {
     var box = o.firstElementChild; if (!box || box.querySelector(".gm-x")) return;
     var x = document.createElement("button");
@@ -11586,7 +11598,8 @@
     // friction). Until 2026-12-01 it was a blocking yes/no question whose yes wrote an unencrypted copy of every key (test199).
     var last = G("gm_backup_seen", "");
     var mk = new Date().getFullYear() + "-" + (new Date().getMonth() + 1);
-    if (new Date().getDate() <= 7 && last !== mk && !inRecovery()) {
+    var bkRecent = (function () { var e = G("gm_last_export", null); if (!e) return false; var d = (Date.now() - new Date(e + "T00:00:00").getTime()) / 864e5; return isFinite(d) && d < 25; })();
+    if (new Date().getDate() <= 7 && last !== mk && !bkRecent && !inRecovery()) {
       S_("gm_backup_seen", mk);
       setTimeout(function () {
         if (typeof gmToast === "function") gmToast("Monthly ritual: save an encrypted backup. Menu \u2192 Save a copy, one tap.");
@@ -11823,8 +11836,8 @@
       // Tick boxes (owner, 2026-11-13: "cheap, untidy"): a small round check inside a full 44 px tap area, gold coin when done.
       + "html body .gm-tap.gm-chk{position:relative;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:-10px 0 -10px -10px;border:0;background:transparent;background-image:none;box-shadow:none;color:transparent;font-size:0}"
       + "html body .gm-tap.gm-chk::before{content:'';position:absolute;inset:10px;border-radius:50%;border:1.8px solid rgba(150,118,48,.65);background:linear-gradient(180deg,#fffdf8,#efe7d6);box-shadow:inset 0 1px 2px rgba(60,45,20,.18)}"
-      + "html body .gm-tap.gm-chk.on::before{border-color:#b8902f;background:linear-gradient(135deg,#e2c46e 0%,#f6e7ad 40%,#d4af37 70%,#ecd27e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 6px rgba(184,144,47,.35)}"
-      + "html body .gm-tap.gm-chk.on::after{content:'';position:absolute;left:19px;top:14px;width:6px;height:12px;border:solid #1b1406;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
+      + "html body .gm-tap.gm-chk.on::before{border-color:var(--sx-sel-solid);background:var(--sx-sel-solid);box-shadow:none}"
+      + "html body .gm-tap.gm-chk.on::after{content:'';position:absolute;left:19px;top:14px;width:6px;height:12px;border:solid var(--sx-sel-ink);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
       + "html[data-theme=dark] body .gm-tap.gm-chk::before{background:linear-gradient(180deg,#1f2a45,#151e35);border-color:rgba(138,180,248,.55)}"
       // Controls in a row size to their content (LESSONS 2026-11-11): a full-width button beside text crushed it to one word a line.
       + "html body [style*='display:flex'] > button.btn,html body [style*='display:flex'] > .btn-sm{width:auto;flex:0 0 auto;max-width:60%}"
