@@ -273,6 +273,31 @@ header{background:var(--navy);padding:13px 16px;display:flex;align-items:center;
 .ws-fold>summary{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:48px;cursor:pointer;list-style:none;font-weight:700;padding:0 14px;background:var(--card);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
 .ws-fold>summary::-webkit-details-marker{display:none;}
 .ws-fold[open]>summary{border-radius:12px 12px 0 0;}
+/* LIFE BALANCE: score in 30 seconds, a short trend, one soft weekly question (owner 2026-12-02) */
+.ws-quick{width:100%;min-height:44px;margin-bottom:12px;}
+.ws-trend{display:inline-flex;align-items:center;gap:4px;color:var(--muted);}
+.ws-spark{display:block;overflow:visible;}
+.ws-delta{font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;}
+.ws-delta.up{color:var(--green);}
+.ws-delta.down{color:var(--amber);}
+.wp-line{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.wp-t{font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:8px;}
+.wp-taps{display:flex;gap:8px;flex-wrap:wrap;}
+.wp-tap{flex:1 1 0;min-width:64px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;}
+.wp-tap:active{transform:scale(.98);}
+.wr-head{font-size:16px;font-weight:800;color:var(--text);display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px;}
+.wr-count{font-size:11px;font-weight:700;color:var(--muted);}
+.wr-q{font-size:13px;color:var(--muted);margin-bottom:12px;}
+.wr-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.wr-tap{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:64px;border-radius:14px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);font-size:15px;font-weight:800;cursor:pointer;}
+.wr-tap small{font-size:10.5px;font-weight:600;color:var(--muted);}
+.wr-tap:active{transform:scale(.97);}
+.wr-fine>summary{list-style:none;cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted);min-height:44px;display:flex;align-items:center;}
+.wr-fine>summary::-webkit-details-marker{display:none;}
+.wr-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;}
+.wr-saved{font-size:11.5px;color:var(--muted);font-weight:600;}
+.wr-back,.wr-next{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;}
+.wr-next{background:var(--sx-sel-bg);color:var(--sx-sel-ink);border-color:transparent;}
 /* COMMIT */
 .cmt-card{background:var(--card);border-radius:12px;padding:13px;margin-bottom:9px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
 .cmt-t{font-size:13px;font-weight:700;}
@@ -706,7 +731,7 @@ function wipe(){ try{ localStorage.removeItem("sovP"); localStorage.removeItem("
 
 var P = null;
 var S = { checked:{}, vals:{}, valsAt:{}, archived:[], pts:0, daily:{}, wheel:null, okrs:[], commits:[], pdMatch:false, wheelBase:null };
-function migrate(){ if(typeof P==="object"&&P&&!Array.isArray(P)){ if(!Array.isArray(P.loans))P.loans=[]; if(!Array.isArray(P.kids))P.kids=[]; } S.daily=(S.daily&&typeof S.daily==="object"&&!Array.isArray(S.daily))?S.daily:{}; S.okrs=S.okrs||[]; S.strengths=S.strengths||[]; S.okrDropped=S.okrDropped||[]; S.okrs.forEach(function(o){ if(!o.at)o.at=Date.now(); }); S.commits=S.commits||[]; S.checked=S.checked||{}; S.vals=S.vals||{}; S.valsAt=S.valsAt||{}; S.archived=S.archived||[]; S.pts=S.pts||0; if(S.pdMatch===undefined)S.pdMatch=false; S.snaps=S.snaps||[]; S.integrations=S.integrations||{}; S.intData=S.intData||{}; S.intOverride=S.intOverride||{}; if(!S.themeChosen)S.theme=undefined; /* follow the phone until the person picks a theme */ }
+function migrate(){ if(typeof P==="object"&&P&&!Array.isArray(P)){ if(!Array.isArray(P.loans))P.loans=[]; if(!Array.isArray(P.kids))P.kids=[]; } S.daily=(S.daily&&typeof S.daily==="object"&&!Array.isArray(S.daily))?S.daily:{}; S.okrs=S.okrs||[]; S.strengths=S.strengths||[]; S.okrDropped=S.okrDropped||[]; S.okrs.forEach(function(o){ if(!o.at)o.at=Date.now(); }); S.commits=S.commits||[]; S.checked=S.checked||{}; S.vals=S.vals||{}; S.valsAt=S.valsAt||{}; S.archived=S.archived||[]; S.pts=S.pts||0; if(S.pdMatch===undefined)S.pdMatch=false; S.snaps=S.snaps||[]; S.integrations=S.integrations||{}; S.intData=S.intData||{}; S.intOverride=S.intOverride||{}; S.wheelHist=S.wheelHist||[]; if(S.wheelPulseCount==null)S.wheelPulseCount=0; if(!S.themeChosen)S.theme=undefined; /* follow the phone until the person picks a theme */ }
 // ============== 10 LIFE-CHANGING PRINCIPLES ==============
 var PRINCIPLES = {
   pareto:    "Pareto 80/20 — one of your high-leverage moves: 20% of actions driving 80% of the result.",
@@ -1885,6 +1910,7 @@ function whl(i,v){
   S.wheel[WHEEL_DIMS[i][0]]=+v;
   S.wheelAt=new Date().toISOString().slice(0,10);
   if(!S.wheelBase){S.wheelBase=JSON.parse(JSON.stringify(S.wheel));}
+  wheelHistPush();
   store("sovS",S);
   var el=document.getElementById("wsv"+i); if(el)el.textContent=v;
   var row=document.getElementById("wrow"+i);
@@ -1936,6 +1962,92 @@ function whlMeasured(){
     store("sovS",S);
   }
   renderAll();
+}
+// Life balance (owner 2026-12-02): a short history of each rescore so an area can show its trend, and one soft
+// question a week. The history is capped at 12 so it stays light; it lives on the device with the rest of S.
+function wheelHistPush(){
+  if(!S.wheel)return;
+  S.wheelHist=S.wheelHist||[];
+  S.wheelHist.push({at:Date.now(),v:JSON.parse(JSON.stringify(S.wheel))});
+  if(S.wheelHist.length>12)S.wheelHist=S.wheelHist.slice(-12);
+}
+function wheelHistFor(k){
+  var out=[];
+  (S.wheelHist||[]).forEach(function(h){ var v=h&&h.v?h.v[k]:null; if(v!=null)out.push(v); });
+  return out;
+}
+function wheelChange(k){
+  var s=wheelHistFor(k); if(s.length<2)return null;
+  return s[s.length-1]-s[s.length-2];
+}
+// A sparkline of the last four scores on an honest 0-10 scale, so the line never lies; nothing until there are two points.
+function wheelTrendSVG(k){
+  var s=wheelHistFor(k).slice(-4); if(s.length<2)return "";
+  var W=66,H=18,step=W/(s.length-1),pts=[];
+  for(var i=0;i<s.length;i++){ var x=Math.round(i*step),y=Math.round(H-(Math.max(0,Math.min(10,s[i]))/10)*H); pts.push(x+","+y); }
+  return '<svg class="ws-spark" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true"><polyline points="'+pts.join(" ")+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function wheelDeltaHTML(k){
+  var c=wheelChange(k); if(c==null||c===0)return "";
+  return '<span class="ws-delta '+(c>0?"up":"down")+'">'+(c>0?"+":"")+c+'</span>';
+}
+// One week is one soft question, answered with one tap, about the area that needs it most; it returns next week.
+function isoWeekKey(){
+  var d=new Date(),t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  var day=(t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-day+3);
+  var f=new Date(Date.UTC(t.getUTCFullYear(),0,4));
+  var fday=(f.getUTCDay()+6)%7; f.setUTCDate(f.getUTCDate()-fday+3);
+  return t.getUTCFullYear()+"-W"+(1+Math.round((t-f)/(7*864e5)));
+}
+function wheelPulseArea(){
+  var order=WHEEL_DIMS.map(function(w,i){ return {key:w[0],name:w[1],v:wheelVal(i)}; });
+  order.sort(function(a,b){ return (a.v==null?99:a.v)-(b.v==null?99:b.v); });
+  return order[(S.wheelPulseCount||0)%order.length];
+}
+function wheelPulseLine(){
+  if(!S.wheel||!Object.keys(S.wheel).length)return "";
+  if(S.wheelPulseWeek===isoWeekKey())return "";
+  var a=wheelPulseArea();
+  return '<div class="wp-line"><div class="wp-t">How does '+okEsc(a.name)+' feel this week?</div>'
+   +'<div class="wp-taps">'
+   +'<button type="button" class="wp-tap" onclick="wheelPulse(\''+a.key+'\',3)">Low</button>'
+   +'<button type="button" class="wp-tap" onclick="wheelPulse(\''+a.key+'\',6)">OK</button>'
+   +'<button type="button" class="wp-tap" onclick="wheelPulse(\''+a.key+'\',8)">Good</button>'
+   +'</div></div>';
+}
+function wheelPulse(key,v){
+  if(!S.wheel)S.wheel={};
+  S.wheel[key]=+v; S.wheelAt=new Date().toISOString().slice(0,10);
+  if(!S.wheelBase){S.wheelBase=JSON.parse(JSON.stringify(S.wheel));}
+  wheelHistPush();
+  S.wheelPulseWeek=isoWeekKey(); S.wheelPulseCount=(S.wheelPulseCount||0)+1;
+  store("sovS",S);
+  gmToast("Noted.");
+  renderAll();
+}
+// The guided rescore: one area a screen, three quick taps (3/6/8), a 1-10 fine-tune folded away, and a Next.
+function gmWheelRescore(i){
+  var n=WHEEL_DIMS.length;
+  if(i>=n){ gmClose(); renderAll(); return; }
+  var w=WHEEL_DIMS[i], cur=S.wheel&&S.wheel[w[0]], keys="";
+  for(var t=1;t<=10;t++) keys+='<button type="button" class="ws-tap'+(cur===t?" on":"")+'" onclick="gmWheelScore('+i+','+t+')" aria-label="'+okEsc(w[1])+': feels '+t+' of 10">'+t+'</button>';
+  var h='<div class="wr-head">'+okEsc(w[1])+' <span class="wr-count">'+(i+1)+' of '+n+'</span></div>'
+   +'<div class="wr-q">How does '+okEsc(w[1])+' feel right now?</div>'
+   +'<div class="wr-quick">'
+   +'<button type="button" class="wr-tap" onclick="gmWheelScore('+i+',3)">Low<small>needs care</small></button>'
+   +'<button type="button" class="wr-tap" onclick="gmWheelScore('+i+',6)">OK<small>holding</small></button>'
+   +'<button type="button" class="wr-tap" onclick="gmWheelScore('+i+',8)">Good<small>strong</small></button>'
+   +'</div>'
+   +'<details class="wr-fine"><summary>Fine-tune 1 to 10</summary><div class="ws-taps">'+keys+'</div></details>'
+   +'<div class="wr-foot">'+(i>0?'<button type="button" class="wr-back" onclick="gmWheelRescore('+(i-1)+')">Back</button>':'<span></span>')
+   +(cur!=null?'<span class="wr-saved">You had '+cur+'/10</span>':'')
+   +'<button type="button" class="wr-next" onclick="gmWheelRescore('+(i+1)+')">'+(i+1<n?'Next':'Done')+'</button></div>';
+  gmSheet(h,{label:'Score '+w[1]});
+}
+function gmWheelScore(i,v){
+  whl(i,v);
+  if(i+1>=WHEEL_DIMS.length){ gmClose(); gmToast("Scored. The wheel is up to date."); renderAll(); }
+  else gmWheelRescore(i+1);
 }
 function drawWheel(){
   var c=document.getElementById("wheelSvg"); if(!c)return;
@@ -2262,6 +2374,7 @@ function renderToday(){
   var html='<div class="section active">';
   var d=new Date();
   html+='<div class="today-date">'+d.toLocaleDateString("en-US",{weekday:"long",day:"numeric",month:"long"})+' — daily check-in</div>';
+  html+=wheelPulseLine();
   // One compact row per habit: the floor is the whole ask, shown once and quietly. The IF-THEN anchor is there
   // when wanted, folded under How, so the screen stays calm.
   var tc=todayChecks();
@@ -2414,7 +2527,8 @@ function renderWheel(){
   WHEEL_DIMS.forEach(function(w){ var m=wheelMeasured(w[0]); if(m!=null){ meas[w[0]]=m; chips+='<span class="ws-chip">'+w[1].split(" ")[0]+' '+m+'/10</span>'; } });
   html+='<div class="wheel-sliders" style="margin-bottom:12px"><div class="ws-row"><div class="ws-l"><span>Measured from your numbers</span><span>'+chips+'</span></div>'
    +(chips?'<button class="btn-sm" onclick="whlMeasured()">Use the measured scores</button>':'<span class="ws-hint">no data yet</span>')+'</div></div>';
-  html+='<details class="ws-fold"><summary><span>Rescore an area</span><span class="ws-hint">tap a number, 1 to 10</span></summary><div class="wheel-sliders">';
+  html+='<details class="ws-fold"><summary><span>Rescore an area</span><span class="ws-hint">or score in 30 seconds</span></summary><div class="wheel-sliders">'
+   +'<button type="button" class="btn-sm ws-quick" onclick="gmWheelRescore(0)">Score in 30 seconds</button>';
   WHEEL_DIMS.forEach(function(w,i){
     var v=wheelVal(i), m=meas[w[0]];
     var taps='<div class="ws-hint">How it feels</div><div class="ws-taps" id="wrow'+i+'">';
@@ -2422,10 +2536,10 @@ function renderWheel(){
     taps+='</div>';
     var gap=(v!=null&&m!=null&&Math.abs(v-m)>=3)?'<div class="ws-gap">'+(v<m?"Feels lower than your numbers":"Feels higher than your numbers")+'</div>':'';
     if(v==null){
-      html+='<div class="ws-row"><div class="ws-l"><span>'+w[1]+'</span><span id="wsv'+i+'">\u2014</span></div>'+taps+'</div>';
+      html+='<div class="ws-row"><div class="ws-l"><span>'+w[1]+'</span><span class="ws-trend">'+wheelTrendSVG(w[0])+wheelDeltaHTML(w[0])+'<span id="wsv'+i+'">\u2014</span></span></div>'+taps+'</div>';
     }else{
       var st=v<=4?"low":v<=6?"watch":"good";
-      html+='<details class="ws-row ws-done"><summary><span>'+w[1]+'</span><span class="ws-gem sx-state-'+st+'">'+v+'/10</span></summary>'
+      html+='<details class="ws-row ws-done"><summary><span>'+w[1]+'</span><span class="ws-trend">'+wheelTrendSVG(w[0])+wheelDeltaHTML(w[0])+'</span><span class="ws-gem sx-state-'+st+'">'+v+'/10</span></summary>'
        +'<div class="ws-l"><span>Your score</span><span id="wsv'+i+'">'+v+'</span></div>'+taps+gap+'</details>';
     }
   });
