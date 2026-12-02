@@ -6703,16 +6703,12 @@
     h += '<textarea id="askQ" oninput="gmAskPick(this.value)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===\'Enter\'){event.preventDefault();gmAsk();}" placeholder="e.g. Right-size my emergency fund and term cover (Ctrl+Enter to ask)" style="width:100%;min-height:70px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>';
     h += '<div id="askWhoLine" style="margin-top:6px;font-size:12.5px;color:var(--muted)">Answering as <b id="askWho">' + esc(askName(askAgent)) + '</b> · <button class="gm-link" style="min-height:44px;padding:0 4px" onclick="gmAskChange()">change</button></div>';
     h += '<div class="row" style="margin-top:8px;display:flex;gap:8px;align-items:center"><button id="askBtn" class="sx-b-fill" onclick="gmAsk()">Ask</button></div>';
-    h += '<div id="askOff" class="info" style="display:none">'
-      + '<div style="font-weight:800;font-size:13.5px;margin-bottom:4px">Ask works when your SecuRAX laptop is on</div>'
-      + '<div>Turn it on once and the box comes back.</div>'
-      + '<button class="sx-b-fill" style="margin-top:10px" onclick="gmAskShowConn()">Set up once</button></div>';
     h += '<div id="askOut" class="info ask-md" style="display:none;margin-top:10px"></div>';
     h += '<div id="askFb" class="row" style="display:none;gap:8px;align-items:center;margin-top:8px"><span class="info" style="margin:0;padding:0">Useful?</span><button class="btn btn-s" onclick="gmAskFb(\'up\')">👍</button><button class="btn btn-s" onclick="gmAskFb(\'down\')">👎</button><button class="btn btn-s" onclick="gmAskCopy()">Copy answer</button><span class="info" style="margin:0;padding:0" id="askFbMsg"></span></div>';
     h += '<div id="askStatus" class="info" style="margin-top:10px;display:flex;align-items:center;gap:7px"><span style="color:var(--muted)">●</span> Checking if your local AI is ready…</div>';
 
-    h += '<details class="road-col" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">More tools (2)</summary>';
-    h += '<details class="road-col" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">🛡 Check before you share (on-device footprint scan)</summary><div style="margin-top:8px">'
+    h += '<details id="askMoreTools" class="road-col" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">More tools (2)</summary>';
+    h += '<details id="askGuardCard" class="road-col" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">🛡 Check before you share (on-device footprint scan)</summary><div style="margin-top:8px">'
       + '<div class="info">Paste a bio/profile/message about yourself — scanned on this device for over-shared identifiers. Nothing is sent.</div>'
       + '<textarea id="guardQ" placeholder="Paste text about yourself…" style="width:100%;min-height:60px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>'
       + '<button class="btn btn-s" onclick="gmGuardScan()" style="margin-top:8px">Scan locally</button><div id="guardOut" style="margin-top:8px"></div></div></details>';
@@ -6728,6 +6724,10 @@
       + '<input id="intelVocab" placeholder="Names you saw repeating (comma-separated) — optional" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit">'
       + '<button class="btn btn-s" onclick="gmIntelGo()" style="margin-top:8px">Find the consensus</button><div id="intelOut" style="margin-top:8px"></div></div></details>'
       + '</div></details></details>';
+
+    // On a phone with no laptop the set-up shrinks to one quiet line; the on-device tools above lead (owner 2026-12-02).
+    h += '<div id="askOff" style="display:none;margin-top:12px">'
+      + '<button type="button" class="gm-quiet" onclick="gmAskShowConn()">Have a SecuRAX laptop? Set up once</button></div>';
 
     h += '<details class="road-col" id="askConn" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">Connection (set once)</summary>';
     h += '<details class="road-col" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
@@ -6780,6 +6780,8 @@
   window.gmAskReach = function (on) {
     ["askQ", "askWhoLine", "askBtn", "askStatus"].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = on ? "" : "none"; });
     var off = document.getElementById("askOff"); if (off) off.style.display = on ? "none" : "";
+    // No laptop: the on-device tools open and lead; a laptop: they fold away as before (owner 2026-12-02).
+    ["askMoreTools", "askGuardCard", "askIntelCard"].forEach(function (id) { var e = document.getElementById(id); if (e) e.open = !on; });
   };
   // Readable answers: a small Markdown subset (headings, bold, italics, code, lists, paragraphs).
   // Everything is HTML-escaped FIRST, so model output can never inject markup or script.
@@ -10017,7 +10019,7 @@
   function auraEl() {
     var a = document.getElementById("sxAura");
     if (!a && document.body) { a = document.createElement("div"); a.id = "sxAura"; a.className = "sx-aura"; a.setAttribute("aria-hidden", "true");
-      a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i>'; document.body.insertBefore(a, document.body.firstChild); }
+      a.innerHTML = '<i class="t-dawn"></i><i class="t-day"></i><i class="t-dusk"></i><i class="t-night"></i><i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i>'; document.body.insertBefore(a, document.body.firstChild); }
     return a;
   }
   function auraBase() {
@@ -10030,7 +10032,7 @@
     var h = document.querySelector("#dash header") || document.querySelector("body > header");
     if (!h || h.querySelector(".sx-aura-h")) return;
     var a = document.createElement("div"); a.className = "sx-aura-h"; a.setAttribute("aria-hidden", "true");
-    a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i>';
+    a.innerHTML = '<i class="t-dawn"></i><i class="t-day"></i><i class="t-dusk"></i><i class="t-night"></i><i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i>';
     if (getComputedStyle(h).position === "static") h.style.position = "relative";
     h.insertBefore(a, h.firstChild);
   }
@@ -13407,7 +13409,7 @@
   window.gmMailLineHTML = mailLineHTML;
   /* ── Start simple (owner, 2026-11-14): "literally confused where to start", "too heavy" ───────────────────────────────
      Until the person asks for everything: Today keeps the rings, the three for today and the one next step, and folds the
-     rest under one line; a "Start here" card names the only three things to do; the More menu shows three doors. */
+     rest under one line; a "Start here" card names the only two one-time things to do; the More menu shows three doors. */
   var _raS = window.renderAll;
   window.renderAll = function () { var r = _raS.apply(this, arguments); try { simpleToday(); } catch (e) {} try { if (typeof curTab !== "undefined" && curTab !== "today") gmFoldFine(document.getElementById("sections")); } catch (e) {} try { if (!_draining && G("gm_sms_inbox", []).length && gmInboxDrain()) _raS.apply(this, arguments); } catch (e) {} return r; };
   function simpleToday() {
@@ -13444,8 +13446,7 @@
       rest.forEach(function (x) { det.appendChild(x); }); s.appendChild(det);
     } else if (vit) { s.appendChild(vit); }
     if (!G("gm_start_done", false)) {
-      anchor.insertAdjacentHTML("beforebegin", '<div class="kc gm-start" role="region" aria-label="Start here"><b>Start here: three things, that is all</b><ol>'
-        + '<li>Each day, tick your three below. Tiny counts.</li>'
+      anchor.insertAdjacentHTML("beforebegin", '<div class="kc gm-start" role="region" aria-label="Start here"><b>Start here: two things, once</b><ol>'
         + '<li><a href="#" class="gm-inl" onclick="goTab(\'money\');return false">Once, share your bank messages</a>: cards and spending fill in by themselves.</li>'
         + '<li><a href="#" class="gm-inl" onclick="goTab(\'okr\');return false">On Sunday, open Goals</a> for five minutes.</li></ol>'
         + '<button type="button" class="gm-quiet" onclick="gmStartDone()">Got it, hide this</button></div>');
