@@ -531,6 +531,19 @@ html:not([data-theme="dark"]) .sx-sheet::before,html:not([data-theme="dark"]) #g
 .sx-tile.sx-tile-due{background:radial-gradient(90% 90% at 20% 0%,rgba(66,133,244,.28),transparent 70%),radial-gradient(80% 80% at 90% 10%,rgba(155,114,203,.24),transparent 70%),var(--sx-tile-bg,rgba(128,128,128,.12))}
 html.gm-hidden .sx-sheet::before,html.gm-hidden #gmOverlay>div::before,html.gm-hidden .gm-mine-card::before{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.sx-sheet::before,#gmOverlay>div::before,.gm-mine-card::before{animation:none}}
+/* The aura you can see (owner 2026-12-02: "when will I see the dynamic colourful aura like Gemini?"; it was there but faint:
+   the light theme's header cover and a 60% page glow hid it, and the greeting card had none). The greeting card is now
+   a living Gemini gradient (blue, violet, rose, teal) drifting over its sky in screen blend, so white words stay white; the header lets its colours through and
+   saturates them; the page glow is at full strength. Still under reduced motion, paused while hidden. */
+.gm-greet::before{content:"";position:absolute;inset:-25%;z-index:1;pointer-events:none;opacity:1;mix-blend-mode:screen;
+  background:radial-gradient(42% 58% at 10% 30%,rgba(66,133,244,.95),transparent 70%),radial-gradient(40% 55% at 50% 4%,rgba(155,114,203,.9),transparent 70%),radial-gradient(42% 58% at 94% 34%,rgba(217,101,112,.8),transparent 70%),radial-gradient(50% 60% at 60% 102%,rgba(13,148,136,.75),transparent 72%);
+  animation:sx-drift 11s ease-in-out infinite alternate,sx-hue 15s ease-in-out infinite alternate}
+.sx-aura-h{filter:saturate(1.6) brightness(calc(1.12 + var(--sx-pulse,0) * 6))}
+html[data-aura]:not([data-theme="dark"]) #dash > header,html[data-aura]:not([data-theme="dark"]) body > header{background-color:rgba(13,22,40,.62)!important}
+html:not([data-theme="dark"])[data-aura] .sx-aura{opacity:.95}
+html.gm-hidden .gm-greet::before{animation-play-state:paused}
+.gm-greet{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.gm-greet::before{animation:none}}
 
 </style>
 </head>
