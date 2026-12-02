@@ -6877,15 +6877,17 @@
       + "}"
       + "#gmNoteFab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:52px;height:52px;min-width:52px;min-height:52px;border-radius:50%;border:0;background:var(--gold);color:#0d1f35;font-size:26px;line-height:1;font-weight:800;z-index:460;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}"
       + "#gmNoteFab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
-      // Lighter + (owner 2026-12-02: "too bulky"). Material 3's FAB shape, not a big bright disc: a 48 px rounded square
-      // on a tonal surface, a fine drawn plus in the accent, one soft shadow. It slips away while the page scrolls down
-      // and comes back on the way up, as Keep's does, so it never sits on what is being read.
-      + "#gmNoteFab{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));border-radius:16px!important;background:#2b3245!important;color:#a8c7fa!important;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.22)!important;font-size:0!important;transition:transform .25s cubic-bezier(.2,0,0,1),opacity .2s ease}"
+      // Lighter + (owner 2026-12-02: "too bulky, make it lighter, like Gemini's"). A 48 px rounded square, see-through:
+      // a soft Gemini gradient at low strength over a backdrop blur, a hairline edge, a white plus in the dark theme and
+      // Google blue in the light. The light drifts slowly (sx-hue), rests under reduced motion and while hidden. It slips
+      // away while the page scrolls down and comes back on the way up, as Keep's does, so it never sits on what is being read.
+      + "#gmNoteFab{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));border-radius:16px!important;box-sizing:border-box;border:1px solid rgba(255,255,255,.22)!important;background:linear-gradient(135deg,rgba(66,133,244,.30),rgba(155,114,203,.26),rgba(217,101,112,.22))!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);color:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.22)!important;font-size:0!important;transition:transform .25s cubic-bezier(.2,0,0,1),opacity .2s ease;animation:sx-hue 22s ease-in-out infinite alternate}"
       + "#gmNoteFab svg{width:24px;height:24px}"
       + "#gmNoteFab:active{transform:scale(.94)}"
       + "#gmNoteFab.gm-fab-away{transform:translateY(calc(100% + 96px));opacity:0;pointer-events:none}"
-      + "html:not([data-theme=dark]) #gmNoteFab{background:#d3e3fd!important;color:#0b57d0!important;box-shadow:0 1px 3px rgba(60,64,67,.25),0 4px 10px rgba(60,64,67,.14)!important}"
-      + "@media (prefers-reduced-motion:reduce){#gmNoteFab{transition:none}}"
+      + "html:not([data-theme=dark]) #gmNoteFab{background:linear-gradient(135deg,rgba(66,133,244,.22),rgba(155,114,203,.19),rgba(217,101,112,.16))!important;color:#0b57d0!important;box-shadow:0 1px 3px rgba(60,64,67,.25),0 4px 10px rgba(60,64,67,.14)!important}"
+      + "html.gm-hidden #gmNoteFab{animation-play-state:paused}"
+      + "@media (prefers-reduced-motion:reduce){#gmNoteFab{transition:none;animation:none}}"
       + "html.gm-locked #gmNoteFab,body:has(#gmOverlay) #gmNoteFab,body:has(#gmMoreSheet.on) #gmNoteFab,body:has(#gmNoteEditor) #gmNoteFab{display:none!important}"
       + "#gmNoteEditor{position:fixed;inset:0;z-index:470;display:flex;flex-direction:column;background:var(--bg);color:var(--text);overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 10px)}"
       + ".gm-ne-bar{display:flex;align-items:center;flex:0 0 auto;min-height:44px}"
