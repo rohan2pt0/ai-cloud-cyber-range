@@ -1,5 +1,6 @@
 // test238: the Ask tab reads as one quiet question, not a wall of advisor chips (owner 2026-12-02). The advisor is picked
-// from the question's own words and shown on one line; when the laptop is off, the box goes and one calm card explains why.
+// from the question's own words and shown on one line; when the laptop is off, the box goes, the on-device tools lead, and
+// the set-up is one quiet line (owner 2026-12-02; queue ask-phone-only).
 const { JSDOM } = require("jsdom");
 const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
@@ -25,12 +26,12 @@ setTimeout(async () => {
     ok(who && /Finance|CFO/.test(who.textContent), "the line names the chosen advisor, got " + (who && who.textContent));
     ok(w.gmAskPick("Is this contract notice legally binding?") === "legal", "a contract/law question picks Legal");
 
-    // Unreachable: the box goes and one calm card explains why.
+    // Unreachable: the box goes, the on-device tools open, and the set-up is one quiet line.
     w.fetch = () => Promise.reject(new Error("offline"));
     w.gmAskPing(); await tick();
     const off = doc.getElementById("askOff");
-    ok(off && off.style.display !== "none" && /Ask works when your SecuRAX laptop is on/.test(off.textContent), "an unreachable AI shows the calm card");
-    ok(/Turn it on once/.test(off.textContent) && /Set up once/.test(off.textContent), "the card says the one step and offers one button");
+    ok(off && off.style.display !== "none" && /Have a SecuRAX laptop\?/.test(off.textContent), "an unreachable AI shows the quiet set-up line");
+    ok(/Set up once/.test(off.textContent) && !!off.querySelector(".gm-quiet, .gm-link"), "the line says the one step in the shared quiet style");
     ok(doc.getElementById("askQ").style.display === "none", "the textarea is hidden when Ask cannot answer");
     ok(doc.getElementById("askWhoLine").style.display === "none", "the advisor line is hidden too");
     ok(doc.getElementById("askBtn").style.display === "none", "the Ask button is hidden too");
