@@ -44,6 +44,11 @@
   :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   .calm{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;color:var(--mut)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--gap)}
+  /* On a laptop the page uses the width instead of a 720px strip: the top card (posture and the one
+     action) sits beside the doors and More. Phones stay one column, exactly as above. Logical
+     properties only, so right-to-left works. */
+  .cols{display:grid;gap:var(--gap)}
+  @media (min-width:1024px){.wrap{max-width:1160px}.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
   a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 24px 24px;text-decoration:none;color:inherit;box-shadow:var(--shadow);transition:border-color 200ms var(--ease),transform 150ms var(--ease)}
   a.card:active{transform:scale(.985)}
   a.card:hover{border-color:var(--leaf)} @media (prefers-reduced-motion:reduce){a.card{transition:none}}
@@ -93,6 +98,8 @@
     <span class="ver" id="ver">v…</span>
   </header>
 
+  <div class="cols">
+  <div class="col">
   <section class="posture" aria-live="polite">
     <h1><span class="lamp" id="lamp" aria-hidden="true"></span><span id="postureText">Checking…</span></h1>
     <p id="postureSub">Reading the latest health check.</p>
@@ -102,7 +109,9 @@
     <h2 id="needsH" class="vh">What needs you</h2>
     <ol class="needs" id="needs"></ol>
   </section>
+  </div>
 
+  <div class="col">
   <h2>Open</h2>
   <div class="grid" id="apps"></div>
 
@@ -159,6 +168,8 @@
     </div>
   </details>
   </details>
+  </div>
+  </div>
 </div>
 
 <script src="features.js"></script>
