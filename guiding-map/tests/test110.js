@@ -22,7 +22,7 @@ setTimeout(() => {
   ok("ambient light gives the primary a halo", /html\[data-theme=dark\]:not\(\.gm-amb-off\) \.btn-p[^{]*\{box-shadow:[^}]*0 0 22px rgba\(168,199,250,\.26\)/.test(css()));
   ok("the bottom bar carries a light strip", /:not\(\.gm-amb-off\) #gmNav::before\{content:''/.test(css()));
   ok("fields light up while typing", /:not\(\.gm-amb-off\) #sections input[^{]*:focus[^{]*\{border-color:rgba\(168,199,250,\.68\)/.test(css()));
-  ok("a bare small button never shows the browser grey", /\.btn-sm:not\(\[style\*=background\]\):not\(\.btn-p\)\{background:transparent!important/.test(css()));
+  ok("a bare small button never shows the browser grey", /\.btn-sm:not\(\[style\*=background\]\):not\(\.btn-p\)\{background:(transparent|var\(--sx-tone-bg)[^;]*!important/.test(css()));
   ok("reduced motion removes the press glow", /prefers-reduced-motion:reduce\)\{[^}]*gm-amb-off[^}]*\{transition:none!important\}/.test(css()));
   ok("ambient light is on by default", !d.documentElement.classList.contains("gm-amb-off"));
   w.gmToggleAmbient();

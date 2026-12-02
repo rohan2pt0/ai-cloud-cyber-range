@@ -43,6 +43,7 @@ The principles behind it:
   4. **Never against them:** invite, never command (pressure makes people resist: "Mandatory" loses, "the floor is enough" wins);
      give them the choice and the off switch; no guilt, no fake urgency, no hidden costs, no dark patterns.
 - **Plain words first, depth on request (`plain-first`, owner 2026-11-25):** what a person sees by default is everyday language, one number in rupees, time or a count they feel, and one fix; ratios, formulas, sources and theory sit one tap away under How we worked this out (or the glossary); never jargon or a bare ratio on the default view. `guiding-map/tests/test176.js` holds the count of jargon terms per tab and it only goes down.
+- **Felt in use, calm by default (`felt-first`, owner 2026-12-02):** done means it works for one finger on a real phone and looks calm. Every control acts in every state (empty too); every pop-up closes by Close, Back, Escape and a tap outside, and a trip from it arrives; what matters sits near the top in body text; place by frequency (rare things appear only when due); ask one fact at a time, never a form; one look from tokens only (tonal surfaces, line icons, one filled action, soft blue for chosen, gold only on lit materials, the aura on headers and cards); light beats bulky; prove it with real touches, both themes, on the hosted build. Held by test218 (close), test230 (no hard-coded chosen colour), test231 (trips and placement) and the real-browser audits; the full text is in `governance/principles.json`.
 - **Every issue has a path (`every-issue-has-a-path`, owner 2026-11-25):** every issue, KPI or KRI the estate flags shows its 2-3 most
   effective fixes, computed by code from the person's own numbers, ranked by impact ÷ effort, with conditions, sources and one action;
   never a red number alone. One engine: `REMEDIES` and `gmRemedies(issueId, ctx)` in `guiding-map/ops.js` (pure; no AI). `test172.js` holds it.
@@ -307,6 +308,20 @@ written down, are then lost. So:
 fast gates first and the full tests in the background, reading only the last lines. Do not subscribe to pull-request events (each is thousands of tokens):
 open the PR, set ONE check-in, merge when green. One PR per round, pushed once. Replies: the result, what was not tested, the next step. At about 60% of
 the room, push, update the queue and stop; the next session starts from the repository, not from this conversation.
+
+**Spend tokens like money, automatically (owner, 2026-12-02).** A single session's history is re-sent on every turn, so a long
+session is the largest cost by far; next come images and whole-file reads. The vital few, in order of what they save:
+1. **The right model for the work, chosen without the person knowing.** `./securax route` decides: local and opencode tier go to the open
+   models (no Claude tokens at all); strong tier (security, crypto, auth, sync, regulator mapping, many areas) stays with Claude. In a Claude
+   session, `.claude/settings.json` sets `opusplan` (Opus while planning, Sonnet while editing), `effortLevel` medium, and sub-agents on Sonnet.
+   Raise effort, or switch to Opus for the whole turn, only for strong-tier design, a security review, or a failure that has resisted two tries.
+2. **One topic per session; hand off at 60%.** Push, write the next step in `governance/queue.json`, and start a fresh session from the queue.
+3. **Look only at what decides.** Crop a screenshot to the part in question and check numbers in code first; one picture costs more than a page of text.
+4. **Wait without watching.** Long jobs run in the background and wake the session when done; never poll, never subscribe to PR events.
+5. **Read slices.** `grep -n`, `sed -n A,Bp`, `tail -3` of a test run; never a whole file, diff or log.
+6. **Keep the always-on part small.** CLAUDE.md and what it imports go out with every message: lessons are not imported (run
+   `./securax brief "the task"` for the ones that apply), and the session compacts by itself at 60% (`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`).
+7. **Do it once.** A helper used twice (the merge queue, an audit script) is committed to `tools/`, not rewritten in each session's scratch space.
 
 **The reference bar (the vital few, from the AWS, Azure and Google Well-Architected frameworks, Google SRE, Netflix resilience, Cloudflare
 Zero Trust and the open-core model).** Judge every change against these; each is held by a check or dated in the queue, never just stated:
