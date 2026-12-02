@@ -1,0 +1,1 @@
+Life OS: the + is now frosted and see-through like Gemini's, a soft blue-violet-rose gradient at low strength over a backdrop blur with a hairline edge and a slowly drifting hue, white in the dark theme and Google blue in the light.

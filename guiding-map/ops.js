@@ -5615,7 +5615,7 @@
       + '<input id="gmWalkIn" type="' + type + '"' + (type === "number" ? ' inputmode="decimal" step="any"' : "") + ' autocomplete="off" style="font-size:16px">'
       + '<div style="display:flex;gap:8px;margin-top:12px">'
       + '<button type="button" id="gmWalkNext" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmFactWalkNext()">Next</button>'
-      + '<button type="button" id="gmWalkSkip" class="btn-sm" style="background:var(--cardAlt);color:var(--muted)" onclick="gmFactWalkSkip()">Skip</button>'
+      + '<button type="button" id="gmWalkSkip" class="sx-b-tone" onclick="gmFactWalkSkip()">Skip</button>'
       + '</div>';
   }
   function gmFactPaint() {
@@ -5661,7 +5661,7 @@
     var type = f.kind === "date" ? "date" : f.kind === "text" ? "text" : "number";
     var input = '<input id="gmFactIn" type="' + type + '"' + (type === "number" ? ' inputmode="decimal" step="any"' : "") + ' autocomplete="off" style="font-size:16px">';
     var remaining = FACTS.filter(function (x) { return !gmFactDone(x); }).length;
-    var fill = remaining ? '<a href="#" class="gm-inl" style="font-size:11px;white-space:nowrap" onclick="gmFactWalk();return false">Fill the rest now</a>' : "";
+    var fill = remaining ? '<button type="button" class="sx-b-text" style="padding:0 6px" onclick="gmFactWalk()">Fill the rest now</button>' : "";
     var settled = gmFactDone(f) && !gmFactMissing(f);   // a real value, confirmed: ask "still right?" rather than for it again
     var body;
     if (!settled) {
@@ -5670,24 +5670,24 @@
         + '<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">Unlocks ' + esc(f.unlocks) + '.</div>'
         + input
         + '<div style="display:flex;gap:8px;margin-top:10px">'
-        + '<button type="button" id="gmFactSave" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmFactSave()">Save</button>'
-        + '<button type="button" id="gmFactLater" class="btn-sm" style="background:var(--cardAlt);color:var(--muted)" onclick="gmFactLater()">Not now</button>'
+        + '<button type="button" id="gmFactSave" class="sx-b-fill" onclick="gmFactSave()">Save</button>'
+        + '<button type="button" id="gmFactLater" class="sx-b-tone" onclick="gmFactLater()">Not now</button>'
         + '</div>';
     } else {
       body = '<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">Still right?</div>'
         + '<div style="font-weight:800;font-size:16px;line-height:1.35;margin-bottom:4px;color:var(--text)">' + esc(f.label) + '</div>'
         + '<div id="gmFactStill"><div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:10px">Still ' + esc(gmFactValue(f)) + '?</div>'
         + '<div style="display:flex;gap:8px">'
-        + '<button type="button" id="gmFactYes" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmFactYes()">Yes, still right</button>'
-        + '<button type="button" id="gmFactUpdate" class="btn-sm" style="background:var(--cardAlt);color:var(--muted)" onclick="gmFactUpdate()">Update</button>'
+        + '<button type="button" id="gmFactYes" class="sx-b-fill" onclick="gmFactYes()">Yes, still right</button>'
+        + '<button type="button" id="gmFactUpdate" class="sx-b-tone" onclick="gmFactUpdate()">Update</button>'
         + '</div></div>'
         + '<div id="gmFactEdit" style="display:none;margin-top:10px">' + input
         + '<div style="display:flex;gap:8px;margin-top:10px">'
-        + '<button type="button" id="gmFactSave" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmFactSave()">Save</button>'
-        + '<button type="button" id="gmFactLater" class="btn-sm" style="background:var(--cardAlt);color:var(--muted)" onclick="gmFactLater()">Not now</button>'
+        + '<button type="button" id="gmFactSave" class="sx-b-fill" onclick="gmFactSave()">Save</button>'
+        + '<button type="button" id="gmFactLater" class="sx-b-tone" onclick="gmFactLater()">Not now</button>'
         + '</div></div>';
     }
-    return '<div id="gmFactCard" class="gm-fact" data-fact="' + esc(f.key) + '" style="background:var(--card);border:1px solid var(--border);border-inline-start:3px solid var(--gold);border-radius:16px;padding:14px 16px;margin-bottom:16px">'
+    return '<div id="gmFactCard" class="gm-fact" data-fact="' + esc(f.key) + '" style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:16px">'
       + body
       + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><div style="font-size:11px;color:var(--muted)">Your data: ' + done + ' of ' + FACTS.length + ' done</div>' + fill + '</div>'
       + '</div>';
@@ -7046,11 +7046,13 @@
     st.textContent = "#gmNav,#gmMoreSheet{display:none}"
       + "@media (max-width:700px){"
       + "#tabBar{display:none!important}"
-      + "#gmNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:450;background:var(--card);border-top:1px solid var(--border);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 14px rgba(0,0,0,.18)}"
-      + "#gmNav button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:10.5px;font-weight:700;padding:6px 2px;border-radius:10px;cursor:pointer;min-height:48px}"
-      + "#gmNav button b{display:block;font-size:19px;line-height:1.1;margin-bottom:2px}"
-      + "#gmNav button.on{color:var(--text);background:var(--cardAlt);box-shadow:inset 0 3px 0 var(--gold)}"
-      + "html[data-theme=dark] #gmNav button.on{color:var(--gold)}"
+      + "#gmNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:450;background:#f0f4f9;border-top:1px solid rgba(128,128,128,.18);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:none}"
+      + "html[data-theme=dark] #gmNav{background:#1e1f22}"
+      + "#gmNav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:0;color:var(--muted);font:inherit;font-size:12px;font-weight:500;padding:6px 2px;border-radius:16px;cursor:pointer;min-height:48px}"
+      + "#gmNav button b{display:flex;align-items:center;justify-content:center;width:64px;height:32px;border-radius:16px;font-size:19px;line-height:1;margin-bottom:2px}"
+      + "#gmNav button.on{color:var(--text);font-weight:600;background:none;box-shadow:none}"
+      + "#gmNav button.on b{background:#d3e3fd}"
+      + "html[data-theme=dark] #gmNav button.on b{background:rgba(168,199,250,.22)}"
       + "#gmNav button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}"
       + "#gmMoreSheet.on{display:block;position:fixed;left:0;right:0;bottom:0;top:0;z-index:440;background:rgba(5,10,20,.5)}"
       + "#gmMoreSheet .sh{position:absolute;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));background:var(--card);border-radius:16px 16px 0 0;padding:14px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:70vh;overflow:auto}"
@@ -7076,15 +7078,17 @@
       + "}"
       + "#gmNoteFab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:52px;height:52px;min-width:52px;min-height:52px;border-radius:50%;border:0;background:var(--gold);color:#0d1f35;font-size:26px;line-height:1;font-weight:800;z-index:460;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}"
       + "#gmNoteFab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
-      // Lighter + (owner 2026-12-02: "too bulky"). Material 3's FAB shape, not a big bright disc: a 48 px rounded square
-      // on a tonal surface, a fine drawn plus in the accent, one soft shadow. It slips away while the page scrolls down
-      // and comes back on the way up, as Keep's does, so it never sits on what is being read.
-      + "#gmNoteFab{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));border-radius:16px!important;background:#2b3245!important;color:#a8c7fa!important;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.22)!important;font-size:0!important;transition:transform .25s cubic-bezier(.2,0,0,1),opacity .2s ease}"
+      // Lighter + (owner 2026-12-02: "too bulky, make it lighter, like Gemini's"). A 48 px rounded square, see-through:
+      // a soft Gemini gradient at low strength over a backdrop blur, a hairline edge, a white plus in the dark theme and
+      // Google blue in the light. The light drifts slowly (sx-hue), rests under reduced motion and while hidden. It slips
+      // away while the page scrolls down and comes back on the way up, as Keep's does, so it never sits on what is being read.
+      + "#gmNoteFab{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));border-radius:16px!important;box-sizing:border-box;border:1px solid rgba(255,255,255,.22)!important;background:linear-gradient(135deg,rgba(66,133,244,.30),rgba(155,114,203,.26),rgba(217,101,112,.22))!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);color:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.22)!important;font-size:0!important;transition:transform .25s cubic-bezier(.2,0,0,1),opacity .2s ease;animation:sx-hue 22s ease-in-out infinite alternate}"
       + "#gmNoteFab svg{width:24px;height:24px}"
       + "#gmNoteFab:active{transform:scale(.94)}"
       + "#gmNoteFab.gm-fab-away{transform:translateY(calc(100% + 96px));opacity:0;pointer-events:none}"
-      + "html:not([data-theme=dark]) #gmNoteFab{background:#d3e3fd!important;color:#0b57d0!important;box-shadow:0 1px 3px rgba(60,64,67,.25),0 4px 10px rgba(60,64,67,.14)!important}"
-      + "@media (prefers-reduced-motion:reduce){#gmNoteFab{transition:none}}"
+      + "html:not([data-theme=dark]) #gmNoteFab{background:linear-gradient(135deg,rgba(66,133,244,.22),rgba(155,114,203,.19),rgba(217,101,112,.16))!important;color:#0b57d0!important;box-shadow:0 1px 3px rgba(60,64,67,.25),0 4px 10px rgba(60,64,67,.14)!important}"
+      + "html.gm-hidden #gmNoteFab{animation-play-state:paused}"
+      + "@media (prefers-reduced-motion:reduce){#gmNoteFab{transition:none;animation:none}}"
       + "html.gm-locked #gmNoteFab,body:has(#gmOverlay) #gmNoteFab,body:has(#gmMoreSheet.on) #gmNoteFab,body:has(#gmNoteEditor) #gmNoteFab{display:none!important}"
       + "#gmNoteEditor{position:fixed;inset:0;z-index:470;display:flex;flex-direction:column;background:var(--bg);color:var(--text);overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 10px)}"
       + ".gm-ne-bar{display:flex;align-items:center;flex:0 0 auto;min-height:44px}"
@@ -7504,7 +7508,7 @@
   function calmTodayHTML() {
     var more = dueNowHTML() + (inRecovery() ? "" : driftHTML() + resHTML()) + msTodayHTML() + insightHTML() + estateHTML();
     var open = G("gm_more_today", false) === true;
-    return '<div class="section active">' + greetHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + (window.gmStillWorthLine ? gmStillWorthLine() : "") + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + gmThoughtHTML() + gmNextFactHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
+    return '<div class="section active">' + greetHTML() + gmThoughtHTML() + gmNextFactHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + (window.gmStillWorthLine ? gmStillWorthLine() : "") + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
       + (more.replace(/<[^>]*>/g, "").trim() ? '<details class="road-col gm-more-today"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)">'
         + '<summary style="cursor:pointer;font-weight:800;font-size:13px">More today <span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 what is due, your week, calendar, estate</span></summary>'
         + '<div style="margin-top:10px">' + more + '</div></details>' : "")
@@ -8966,7 +8970,7 @@
       + "html[data-theme=dark] #gmMoreSheet .sh button .gi{color:#a8c7fa}"
       + "html[data-theme=dark] #gmMoreSheet .sh button.on{border-color:#8ab4f8!important;box-shadow:inset 0 0 0 1px rgba(168,199,250,.35),0 4px 16px rgba(138,180,248,.22)!important}"
       + ".chip{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55)),var(--cardAlt);border:1px solid rgba(11,31,53,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 6px rgba(11,31,53,.05)}"
-      + ".chip.on{background:linear-gradient(135deg,#e2c46e 0%,#f3e2a6 42%,#ddb94c 70%,#ecd27e 100%)!important;color:#1b1406!important;border-color:transparent!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 10px rgba(122,90,20,.25)!important}"
+      + ".chip.on{background:var(--sx-sel-bg)!important;color:var(--text)!important;border-color:transparent!important;box-shadow:none!important;font-weight:600}"
       + "html[data-theme=dark] .chip{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),var(--cardAlt);border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}"
       + ".btn-sm,.btn-s{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 8px rgba(11,31,53,.07)}"
       + "html[data-theme=dark] .btn-sm,html[data-theme=dark] .btn-s{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}"
@@ -9025,12 +9029,13 @@
       + "html[data-mat=carbon] .gm-hero,html[data-mat=carbon] .ns-card{background-color:#141414!important;background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 45%),repeating-linear-gradient(45deg,#161616 0 3px,#232323 3px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.28) 0 3px,transparent 3px 6px)!important}"
       + "html[data-mat=carbon] header,html[data-mat=carbon] #gmNav{background-color:#141414!important;background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 45%),repeating-linear-gradient(45deg,#161616 0 3px,#232323 3px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.28) 0 3px,transparent 3px 6px)!important}"
       + ".sw-carbon{background-color:#141414;background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 45%),repeating-linear-gradient(45deg,#161616 0 3px,#232323 3px 6px),repeating-linear-gradient(-45deg,rgba(0,0,0,.28) 0 3px,transparent 3px 6px)}"
-      // The bottom bar is the most touched surface: a tray of the chosen material, ivory labels, gold icons, the current tab lit from within.
-      + "#gmNav{border-top:1px solid rgba(168,199,250,.28)!important;box-shadow:0 -10px 28px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"
-      + "html body #gmNav button{background:transparent!important;color:rgba(246,243,238,.78)!important;border:0!important;box-shadow:none!important}"
-      + "#gmNav button svg{color:#a8c7fa;filter:drop-shadow(0 0 2px rgba(168,199,250,.35))}"
-      + "html body #gmNav button.on{color:#f6f3ee!important;background:radial-gradient(120% 90% at 50% 0%,rgba(168,199,250,.22),rgba(168,199,250,0) 70%)!important;box-shadow:inset 0 2px 0 #a8c7fa!important}"
-      + "#gmNav button.on svg{color:#a8c7fa;filter:drop-shadow(0 0 4px rgba(168,199,250,.85)) drop-shadow(0 0 12px rgba(168,199,250,.4))}"
+      // The bottom bar is Material 3 (owner 2026-12-02): a flat surface with one hairline top edge and a pill behind the chosen icon.
+      + "html[data-mat] #gmNav{background:#f0f4f9!important;background-image:none!important;border-top:1px solid rgba(128,128,128,.18)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"
+      + "html[data-mat][data-theme=dark] #gmNav{background:#1e1f22!important}"
+      + "html body #gmNav button{background:transparent!important;color:var(--muted)!important;border:0!important;box-shadow:none!important;font-weight:500!important}"
+      + "#gmNav button svg{color:currentColor;filter:none}"
+      + "html body #gmNav button.on{color:var(--text)!important;background:transparent!important;box-shadow:none!important;font-weight:600!important}"
+      + "#gmNav button.on svg{color:currentColor;filter:none}"
       // Starlight: a dense field of faint fixed stars, each twinkling at its own pace; achievements are brighter and glow.
       + ".gm-star{background:#fff;border-radius:50%;animation:gmtw var(--tw,5s) ease-in-out infinite}"
       + "html.gm-rest .gm-star{animation-play-state:paused}"
@@ -9053,8 +9058,8 @@
       // Jewel checkboxes: a glass setting, a polished-gold fill and a dark tick when set.
       + "input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:7px;flex:0 0 22px;margin:0;cursor:pointer;position:relative;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55)),var(--cardAlt);border:1px solid rgba(11,31,53,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(11,31,53,.10);transition:background .2s ease,box-shadow .2s ease}"
       + "html[data-theme=dark] input[type=checkbox]{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),var(--cardAlt);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}"
-      + "input[type=checkbox]:checked{background:linear-gradient(135deg,#e2c46e 0%,#f6e7ad 40%,#d4af37 70%,#ecd27e 100%)!important;border-color:#b8902f!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 8px rgba(184,144,47,.35)!important}"
-      + "input[type=checkbox]:checked::after{content:'';position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #1b1406;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
+      + "input[type=checkbox]:checked{background:var(--sx-sel-solid)!important;border-color:var(--sx-sel-solid)!important;box-shadow:none!important}"
+      + "input[type=checkbox]:checked::after{content:'';position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid var(--sx-sel-ink);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
       // Inlaid fields: set into the surface like marquetry; a gold glow when in use.
       + "#sections input:not([type=checkbox]):not([type=radio]):not([type=range]),#sections select,#sections textarea,.modal input:not([type=checkbox]),.modal textarea{box-shadow:inset 0 2px 4px rgba(11,31,53,.07),inset 0 0 0 1px rgba(11,31,53,.06),0 1px 0 rgba(255,255,255,.8)}"
       + "html[data-theme=dark] #sections input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme=dark] #sections select,html[data-theme=dark] #sections textarea{box-shadow:inset 0 2px 5px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.06)}"
@@ -9084,8 +9089,8 @@
       + "html[data-theme=dark] #gmMoreSheet .sh button{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -12px 18px -14px rgba(45,212,191,.55),0 0 0 1px rgba(45,212,191,.08),0 6px 18px rgba(0,0,0,.35)!important}"
       + "html[data-theme=dark] #gmMoreSheet .sh button .gi svg{filter:drop-shadow(0 0 3px rgba(168,199,250,.75)) drop-shadow(0 0 10px rgba(168,199,250,.30))}"
       + "html[data-theme=dark] #gmMoreSheet .sh button.on .gi svg{filter:drop-shadow(0 0 4px rgba(168,199,250,.95)) drop-shadow(0 0 14px rgba(168,199,250,.45))}"
-      + "html[data-theme=dark] #gmNav button svg{filter:drop-shadow(0 0 3px rgba(168,199,250,.35))}"
-      + "html[data-theme=dark] #gmNav button.on svg{filter:drop-shadow(0 0 4px rgba(168,199,250,.85)) drop-shadow(0 0 12px rgba(168,199,250,.35))}"
+      + "html[data-theme=dark] #gmNav button svg{filter:none}"
+      + "html[data-theme=dark] #gmNav button.on svg{filter:none}"
       + ".gm-d3 .chk{width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}"
       + ".gm-d3 .tile.on .chk{background:var(--green);border-color:var(--green);color:#fff}"
       + "html[data-theme=dark] .gm-d3 .tile.on .chk{color:#0b111c}"
@@ -9135,7 +9140,7 @@
         + ".gm-d3 .nm{font-size:16px;font-weight:600}.gm-d3 .fl{font-size:14px;line-height:1.5}.gm-d3 .foot{font-size:14px;margin-top:16px}"
         + "#gmVitals.gm-inline{gap:8px}#gmVitals.gm-inline > div{border-radius:12px!important;box-shadow:none!important}#gmVitals.gm-inline > div:not([data-state]){background:var(--card)!important;border:1px solid var(--border)!important}"
         + ".gm-action{min-height:44px;border-radius:999px;padding:0 20px}"
-        + "#gmNav{box-shadow:none}#gmNav button{font-weight:600}"
+        + "#gmNav{box-shadow:none}#gmNav button{font-weight:500}"
         // Buttons (premium.buttons): primary = solid ink with a leaf rim, one per screen; secondary = outlined with --edge
         // (3:1 on every surface); tertiary = an underlined link. Pressed, busy, done and disabled states for all.
         + ".btn-p,.btn.primary,.btn-sm[style*='background:var(--gold)']{background:var(--text)!important;color:var(--bg)!important;border:1px solid var(--text)!important;box-shadow:inset 0 0 0 1px var(--gold)!important;border-radius:999px!important;font-weight:600!important}"
@@ -9181,7 +9186,7 @@
         + "@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){"
         + "header{background:rgba(27,26,24,.92);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4)}"
         + "#gmNav{background:rgba(255,253,249,.92);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}"
-        + "html[data-theme=dark] #gmNav{background:rgba(34,34,38,.92);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}"
+        + "html[data-theme=dark] #gmNav{background:#1e1f22;box-shadow:none}"
         + "#gmMoreSheet.on{background:rgba(24,24,27,.32);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}"
         + "#gmMoreSheet .sh{background:rgba(255,253,249,.92);-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}"
         + "html[data-theme=dark] #gmMoreSheet .sh{background:rgba(34,34,38,.92);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}"
@@ -9192,7 +9197,7 @@
         + "#gmNav,#gmMoreSheet .sh{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}#gmOverlay,#gmMoreSheet.on{backdrop-filter:none;-webkit-backdrop-filter:none}}"
          + "@media (prefers-reduced-motion:reduce){.gm-d3 .tile{transition:none!important}.gm-d3 .tile:active{transform:none}}"
         // A bare small button never shows the browser's grey: it is the quiet outlined action (both themes).
-        + ".btn-sm:not([style*=background]):not(.btn-p){background:transparent!important;color:var(--text)!important;border:1px solid var(--edge)!important;border-radius:999px!important;font-weight:600!important}"
+        + ".btn-sm:not([style*=background]):not(.btn-p){background:var(--sx-tone-bg,rgba(138,180,248,.14))!important;color:var(--text)!important;border:0!important;border-radius:999px!important;font-weight:600!important}"
         // A row of chips that scrolls sideways says so: its far edge fades, and the last chip can scroll clear of the fade.
         + "@media (max-width:600px){#sections .chips{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent);padding-inline-end:36px;scroll-snap-type:x proximity}#sections .chips>.chip{scroll-snap-align:start}"
         + "[dir=rtl] #sections .chips{-webkit-mask-image:linear-gradient(270deg,#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(270deg,#000 0,#000 calc(100% - 36px),transparent)}}"
@@ -9214,9 +9219,9 @@
         + "html[data-theme=dark]:not(.gm-amb-off) #sections input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme=dark]:not(.gm-amb-off) #sections select,html[data-theme=dark]:not(.gm-amb-off) #sections textarea,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay input:not([type=checkbox]):not([type=radio]),html[data-theme=dark]:not(.gm-amb-off) #gmOverlay select,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay textarea{border-color:rgba(168,199,250,.22)!important}"
         + "html[data-theme=dark]:not(.gm-amb-off) #sections input:not([type=checkbox]):not([type=radio]):not([type=range]):focus,html[data-theme=dark]:not(.gm-amb-off) #sections select:focus,html[data-theme=dark]:not(.gm-amb-off) #sections textarea:focus,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay input:not([type=checkbox]):not([type=radio]):focus,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay select:focus,html[data-theme=dark]:not(.gm-amb-off) #gmOverlay textarea:focus{border-color:rgba(168,199,250,.68)!important;box-shadow:0 0 0 3px rgba(168,199,250,.15)!important;outline:none}"
         // The bottom bar: a light strip along its top edge and a pool of light under the tab you are on.
-        + "html[data-theme=dark]:not(.gm-amb-off) #gmNav::before{content:'';position:absolute;left:6%;right:6%;top:0;height:1px;background:linear-gradient(90deg,rgba(168,199,250,0),rgba(168,199,250,.55),rgba(168,199,250,0));pointer-events:none}"
-        + "html[data-theme=dark]:not(.gm-amb-off) #gmNav button.on{background:radial-gradient(70% 60% at 50% 100%,rgba(168,199,250,.24),rgba(168,199,250,0) 72%)!important;box-shadow:inset 0 2px 0 rgba(168,199,250,.9)!important;color:#e8eaed!important}"
-        + "html[data-theme=dark]:not(.gm-amb-off) #gmNav button.on b{filter:drop-shadow(0 0 6px rgba(168,199,250,.55))}"
+        + "html[data-theme=dark]:not(.gm-amb-off) #gmNav::before{content:'';display:none}"
+        + "html[data-theme=dark]:not(.gm-amb-off) #gmNav button.on{background:transparent!important;box-shadow:none!important;color:var(--text)!important}"
+        + "html[data-theme=dark]:not(.gm-amb-off) #gmNav button.on b{filter:none}"
         // A plain small button on a hero card (a fixed navy card) is the hero's own pill: ivory in light, lit obsidian in dark.
         + ".gm-hero-b .btn-sm:not([style*=background]):not(.btn-p),.gm-hero-b .btn-p,.gm-hero-b .btn.primary,.gm-hero-b .btn-sm[style*='background:var(--gold)']{background:#f6f3ee!important;color:#1b1a18!important;border:1px solid #f6f3ee!important;box-shadow:inset 0 0 0 1px rgba(138,180,248,.75),0 6px 16px rgba(0,0,0,.28)!important}"
         + "html[data-theme=dark] .gm-hero-b .btn-sm:not([style*=background]):not(.btn-p){background:linear-gradient(180deg,#2d3139,#1f2228)!important;color:#e8eaed!important;border-color:rgba(168,199,250,.55)!important}"
@@ -9462,9 +9467,9 @@
       + ".gm-mine-l{font-weight:800;font-size:14px;margin-bottom:7px}"
       + ".gm-mine-hint{font-size:12px;line-height:1.45;color:var(--muted);margin-top:6px}"
       + ".gm-mine-btns{display:flex;flex-wrap:wrap;gap:8px}"
-      + ".gm-mine-btns button{flex:1 1 45%;min-height:48px;border-radius:13px;border:1.5px solid var(--border);background:var(--cardAlt);color:var(--text);font:inherit;font-size:13.5px;font-weight:700;padding:10px 12px;cursor:pointer}"
+      + ".gm-mine-btns button{flex:1 1 45%;min-height:48px;border-radius:14px;border:1px solid var(--border)!important;box-shadow:none!important;background:transparent;color:var(--text);font:inherit;font-size:13.5px;font-weight:700;padding:10px 12px;cursor:pointer}"
       + ".gm-mine-btns.yn{display:grid;grid-template-columns:1fr 1fr}"
-      + ".gm-mine-btns button.on{border-color:#8ab4f8;background:var(--gold-metal,var(--gold));color:#1b1406;box-shadow:0 0 0 3px rgba(168,199,250,.18),inset 0 1px 0 rgba(255,255,255,.5)}"
+      + ".gm-mine-btns button.on{border-color:transparent;background:var(--sx-sel-bg);color:var(--text);box-shadow:none}"
       + ".gm-mine-btns button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + ".gm-mine-foot{display:flex;flex-direction:column;gap:4px;margin-top:18px}"
       + ".gm-mine-done{min-height:52px;border:0;border-radius:14px;background:var(--gold);color:#0d1f35;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:12px}"
@@ -9591,8 +9596,12 @@
   function gmThoughtHTML() {
     if (!thoughtOn()) return "";
     var t = gmThought(); if (!t) return "";
-    return '<div class="gm-thought" style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:-4px 0 14px">'
-      + esc(t.text) + '<div style="font-size:10.5px;margin-top:3px;opacity:.85">' + esc(t.who) + ' \u00b7 ' + esc(t.src) + '</div></div>';
+    // Seen first (owner 2026-12-02: "I could not see daily thought"; it sat below the fold in small grey text): right under
+    // the greeting, in a quiet card, the line in body text and the source beneath it.
+    return '<figure class="gm-thought" style="margin:4px 0 16px;padding:16px 18px;border-radius:20px;background:var(--card)">'
+      + '<div style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em;margin-bottom:6px">Thought for today</div>'
+      + '<blockquote style="margin:0;font-size:16.5px;line-height:1.55;color:var(--text)">' + esc(t.text) + '</blockquote>'
+      + '<figcaption style="font-size:12.5px;color:var(--muted);margin-top:8px">' + esc(t.who) + ' \u00b7 ' + esc(t.src) + '</figcaption></figure>';
   }
   window.gmThoughtHTML = gmThoughtHTML;
   window.gmToggleThought = function () { S_("gm_thought_off", thoughtOn()); try { renderAll(); } catch (e) {} try { gmMenu(); } catch (e) {} };
@@ -9606,17 +9615,25 @@
     function sw(title, on, act) {
       return '<button type="button" class="sx-row" role="switch" aria-checked="' + on + '" onclick="' + act + '"><div><b>' + title + '</b></div><span class="sx-val">' + (on ? "On" : "Off") + '</span></button>';
     }
+    // Placed by how often it is needed (owner 2026-12-02: "we don't save a copy every day"): the backup takes a tile only
+    // when one is due (never saved, or the last one is 30 days old), and otherwise sits in a quiet row that says when.
+    var lastBk = G("gm_last_export", null), bkDays = lastBk ? Math.floor((Date.now() - new Date(lastBk + "T00:00:00").getTime()) / 864e5) : null;
+    if (bkDays !== null && !isFinite(bkDays)) bkDays = null;
+    var bkDue = bkDays === null || bkDays >= 30;
+    var bkAge = bkDays === null ? "never saved" : bkDays === 0 ? "saved today" : bkDays === 1 ? "last 1 day ago" : "last " + bkDays + " days ago";
     // Grouped like the best phone settings (owner 2026-12-01): three tiles for what is used most, then rounded groups,
     // each under a quiet heading, rows split by a hairline, a chevron where a row leads somewhere.
     gmSheet('<div class="sx-sheet-t">Menu</div>'
       + '<div class="sx-tiles">'
-      + '<button type="button" class="sx-tile" onclick="gmClose();gmExportNow()">' + SXI.save + 'Save a copy<small>encrypted</small></button>'
+      + (bkDue ? '<button type="button" class="sx-tile sx-tile-due" onclick="gmClose();gmExportNow()">' + SXI.save + 'Back up<small>' + bkAge + '</small></button>'
+               : '<button type="button" class="sx-tile" onclick="gmClose();gmFindOpen()">' + SXI.find + 'Find<small>anything</small></button>')
       + '<button type="button" class="sx-tile" onclick="gmClose();toggleTheme()">' + SXI.theme + (dark ? "Light" : "Dark") + '<small>theme</small></button>'
-      + '<button type="button" class="sx-tile" onclick="gmClose();location.href=\'hub.html\'">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
+      + '<button type="button" class="sx-tile" onclick="gmGo(\'hub.html\')">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
       + '</div>'
       + '<div class="sx-rows sx-group">'
       + row(SXI.person, "Edit profile", "Name, family, income and retirement age", "gmClose();editProfile()")
       + row(SXI.life, "Your life", "Choose what applies to you", "gmClose();gmMineSheet()")
+      + (bkDue ? "" : row(SXI.save, "Save a copy", "Encrypted \u00b7 " + bkAge, "gmClose();gmExportNow()"))
       + '</div>'
       + '<div class="sx-head">Preferences</div><div class="sx-rows sx-group">'
       + '<details class="gm-menu-more sx-fold"><summary class="sx-row">' + SXI.gear + '<div><b>Settings (6)</b><span>Your life, motion, suggestions, light, thought</span></div><span class="sx-val">' + SXI.chev + '</span></summary>'
@@ -9817,6 +9834,7 @@
       list: ic('<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.4l1.2 1.2 2-2.3M3.8 11.9l1.2 1.2 2-2.3M3.8 17.4l1.2 1.2 2-2.3"/>'),
       save: ic('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>'),
       theme: ic('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>'),
+      find: ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
       apps: ic('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
       person: ic('<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>'),
       life: ic('<path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/>'),
@@ -9859,6 +9877,9 @@
      sheet as it opens, so no pop-up can ship without them. */
   var _ovBack = false, _ovSelf = false;   // _ovSelf: a Back we made ourselves after a close, to be ignored when it lands
   function ovClose() { if (typeof window.gmClose === "function") window.gmClose(); }
+  // Leave for another page from a pop-up (owner 2026-12-02: "All apps doesn't yield anything"): closing a pop-up steps
+  // Back to undo its own history entry, and that Back cancelled the page we were going to. gmGo closes without it.
+  window.gmGo = function (url) { _ovBack = true; ovClose(); location.href = url; };   // the watcher clears _ovBack once it has seen the close
   function ovDress(o) {
     var box = o.firstElementChild; if (!box || box.querySelector(".gm-x")) return;
     var x = document.createElement("button");
@@ -11506,8 +11527,8 @@
       if (sec) { var inf = sec.querySelector(".info"); if (!P.kids.length && inf) inf.outerHTML = kidAddHTML(true); else if (P.kids.length) sec.insertAdjacentHTML("beforeend", kidAddHTML(false)); }
     }
     else if (curTab === "today") {
-      box.insertAdjacentHTML("afterbegin", greetHTML() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
-        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + gmThoughtHTML() + gmNextFactHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine());
+      box.insertAdjacentHTML("afterbegin", greetHTML() + gmThoughtHTML() + gmNextFactHTML() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
+        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine());
     }
     if (curTab === "today") { var unsaved = gmUnsavedLine(); if (unsaved) box.insertAdjacentHTML("afterbegin", tdNote(4, unsaved)); }
     if (curTab === "today" && G("gm_ms_needs_signin", false) === true && G("gm_ms_cfg", null)) {
@@ -11783,7 +11804,8 @@
     // friction). Until 2026-12-01 it was a blocking yes/no question whose yes wrote an unencrypted copy of every key (test199).
     var last = G("gm_backup_seen", "");
     var mk = new Date().getFullYear() + "-" + (new Date().getMonth() + 1);
-    if (new Date().getDate() <= 7 && last !== mk && !inRecovery()) {
+    var bkRecent = (function () { var e = G("gm_last_export", null); if (!e) return false; var d = (Date.now() - new Date(e + "T00:00:00").getTime()) / 864e5; return isFinite(d) && d < 25; })();
+    if (new Date().getDate() <= 7 && last !== mk && !bkRecent && !inRecovery()) {
       S_("gm_backup_seen", mk);
       setTimeout(function () {
         if (typeof gmToast === "function") gmToast("Monthly ritual: save an encrypted backup. Menu \u2192 Save a copy, one tap.");
@@ -12020,8 +12042,8 @@
       // Tick boxes (owner, 2026-11-13: "cheap, untidy"): a small round check inside a full 44 px tap area, gold coin when done.
       + "html body .gm-tap.gm-chk{position:relative;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:-10px 0 -10px -10px;border:0;background:transparent;background-image:none;box-shadow:none;color:transparent;font-size:0}"
       + "html body .gm-tap.gm-chk::before{content:'';position:absolute;inset:10px;border-radius:50%;border:1.8px solid rgba(150,118,48,.65);background:linear-gradient(180deg,#fffdf8,#efe7d6);box-shadow:inset 0 1px 2px rgba(60,45,20,.18)}"
-      + "html body .gm-tap.gm-chk.on::before{border-color:#b8902f;background:linear-gradient(135deg,#e2c46e 0%,#f6e7ad 40%,#d4af37 70%,#ecd27e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 6px rgba(184,144,47,.35)}"
-      + "html body .gm-tap.gm-chk.on::after{content:'';position:absolute;left:19px;top:14px;width:6px;height:12px;border:solid #1b1406;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
+      + "html body .gm-tap.gm-chk.on::before{border-color:var(--sx-sel-solid);background:var(--sx-sel-solid);box-shadow:none}"
+      + "html body .gm-tap.gm-chk.on::after{content:'';position:absolute;left:19px;top:14px;width:6px;height:12px;border:solid var(--sx-sel-ink);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
       + "html[data-theme=dark] body .gm-tap.gm-chk::before{background:linear-gradient(180deg,#1f2a45,#151e35);border-color:rgba(138,180,248,.55)}"
       // Controls in a row size to their content (LESSONS 2026-11-11): a full-width button beside text crushed it to one word a line.
       + "html body [style*='display:flex'] > button.btn,html body [style*='display:flex'] > .btn-sm{width:auto;flex:0 0 auto;max-width:60%}"

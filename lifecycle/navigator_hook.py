@@ -30,6 +30,10 @@ RULE = ("NAVIGATOR MODE (owner rule, AGENTS.md section 1): for any build, fix, a
         "Claude writes code by hand only for strong-tier work, review fixes, merge conflicts and paperwork, and says in one "
         "line why when it does.")
 
+# Owner 2026-12-02 (tokens): the vital few habits that keep a session cheap; AGENTS.md section 7 has the reasons.
+THRIFT = ("Tokens: one topic per session and hand off at 60% (the whole history is re-sent every turn); crop screenshots to "
+          "what decides; long jobs in the background, never polled; read line ranges, never whole files or diffs.")
+
 
 def share_line() -> str:
     spec = importlib.util.spec_from_file_location("securax_share", ROOT / "lifecycle" / "share.py")
@@ -49,9 +53,9 @@ def message(prompt: str = "") -> str:
         extra = share_line()
     except Exception:          # git missing, shallow clone, anything: the rule still goes out
         extra = ""
-    text = RULE + (" " + extra if extra else "")
+    text = RULE + " " + THRIFT + (" " + extra if extra else "")
     if prompt and not any(w in prompt.lower() for w in BUILD_WORDS):
-        text = "Navigator mode is on (delegate build work; see AGENTS.md section 1). " + extra
+        text = "Navigator mode is on (delegate build work; see AGENTS.md section 1). " + THRIFT + " " + extra
     return text.strip()
 
 

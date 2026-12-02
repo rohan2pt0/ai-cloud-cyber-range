@@ -36,7 +36,7 @@ setTimeout(() => {
     w.curTab = "today"; w.renderAll();
     const c3 = d.getElementById("gmFactCard");
     ok("the card offers Fill the rest now", c3 && /Fill the rest now/.test(c3.textContent), c3 && c3.textContent.slice(0, 200));
-    c3.querySelector("a.gm-inl").click();
+    [...c3.querySelectorAll("button")].find(b => /Fill the rest now/.test(b.textContent)).click();
     const sheet = d.getElementById("gmOverlay");
     ok("Fill the rest opens a sheet with a step count", sheet && /1 of 8/.test(sheet.textContent), sheet && sheet.textContent.slice(0, 120));
     let steps = 0;
