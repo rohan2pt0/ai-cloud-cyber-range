@@ -6475,13 +6475,15 @@
     var h = '<div class="section active">';
     h += '<div class="cat-t">Ask</div>';
     h += '<div class="info">Your own AI answers; nothing leaves your machines.</div>';
-    h += '<div class="chips" style="margin:8px 0"><button class="chip' + (askAgent === "general" ? " on" : "") + '" data-k="general" aria-pressed="' + (askAgent === "general") + '" onclick="gmAskSet(\'general\')">General</button>';
-    ADVISORS.forEach(function (a) { h += '<button class="chip' + (askAgent === a.k ? " on" : "") + '" data-k="' + a.k + '" aria-pressed="' + (askAgent === a.k) + '" onclick="gmAskSet(\'' + a.k + '\')">' + esc(a.n) + '</button>'; });
-    h += '</div>';
-    h += '<textarea id="askQ" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===\'Enter\'){event.preventDefault();gmAsk();}" placeholder="e.g. Right-size my emergency fund and term cover (Ctrl+Enter to ask)" style="width:100%;min-height:70px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>';
-    h += '<div class="row" style="margin-top:8px;display:flex;gap:8px;align-items:center"><button class="btn btn-p" onclick="gmAsk()">Ask</button></div>';
+    h += '<textarea id="askQ" oninput="gmAskPick(this.value)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===\'Enter\'){event.preventDefault();gmAsk();}" placeholder="e.g. Right-size my emergency fund and term cover (Ctrl+Enter to ask)" style="width:100%;min-height:70px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>';
+    h += '<div id="askWhoLine" style="margin-top:6px;font-size:12.5px;color:var(--muted)">Answering as <b id="askWho">' + esc(askName(askAgent)) + '</b> · <button class="gm-link" style="min-height:44px;padding:0 4px" onclick="gmAskChange()">change</button></div>';
+    h += '<div class="row" style="margin-top:8px;display:flex;gap:8px;align-items:center"><button id="askBtn" class="sx-b-fill" onclick="gmAsk()">Ask</button></div>';
+    h += '<div id="askOff" class="info" style="display:none">'
+      + '<div style="font-weight:800;font-size:13.5px;margin-bottom:4px">Ask works when your SecuRAX laptop is on</div>'
+      + '<div>Your own AI answers here, so nothing leaves your machines. Turn it on once and the box comes back.</div>'
+      + '<button class="sx-b-fill" style="margin-top:10px" onclick="gmAskShowConn()">Set up once</button></div>';
     h += '<div id="askOut" class="info ask-md" style="display:none;margin-top:10px"></div>';
-    h += '<div id="askFb" class="row" style="display:none;gap:8px;align-items:center;margin-top:8px"><span class="info" style="margin:0;padding:0">Useful?</span><button class="chip" onclick="gmAskFb(\'up\')">👍</button><button class="chip" onclick="gmAskFb(\'down\')">👎</button><button class="chip" onclick="gmAskCopy()">Copy answer</button><span class="info" style="margin:0;padding:0" id="askFbMsg"></span></div>';
+    h += '<div id="askFb" class="row" style="display:none;gap:8px;align-items:center;margin-top:8px"><span class="info" style="margin:0;padding:0">Useful?</span><button class="btn btn-s" onclick="gmAskFb(\'up\')">👍</button><button class="btn btn-s" onclick="gmAskFb(\'down\')">👎</button><button class="btn btn-s" onclick="gmAskCopy()">Copy answer</button><span class="info" style="margin:0;padding:0" id="askFbMsg"></span></div>';
     h += '<div id="askStatus" class="info" style="margin-top:10px;display:flex;align-items:center;gap:7px"><span style="color:var(--muted)">●</span> Checking if your local AI is ready…</div>';
 
     h += '<details class="road-col" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">More tools (2)</summary>';
@@ -6524,8 +6526,36 @@
     askAgent = k;
     var bs = document.querySelectorAll(".chips .chip[data-k]");
     for (var i = 0; i < bs.length; i++) { var on = bs[i].getAttribute("data-k") === k; bs[i].classList.toggle("on", on); bs[i].setAttribute("aria-pressed", on); }
+    var who = document.getElementById("askWho"); if (who) who.textContent = askName(k);
+    var ps = document.querySelectorAll("#gmOverlay .gm-ask-pick[data-k]");
+    for (var j = 0; j < ps.length; j++) { var on2 = ps[j].getAttribute("data-k") === k; ps[j].classList.toggle("on", on2); ps[j].setAttribute("aria-pressed", on2); }
   };
   function askName(k) { var n = "General"; ADVISORS.forEach(function (a) { if (a.k === k) n = a.n; }); return n; }
+  // The advisor follows the question's own words, so the person never picks a label by hand (owner 2026-12-02).
+  window.gmAskPick = function (text) {
+    var t = String(text || "").toLowerCase(), k = "general";
+    if (/\b(tax|gst|tds)\b|income tax/.test(t)) k = "cfo";
+    else if (/\bmoney\b|\binvest|\bsavings?\b|mutual fund|\bsip\b|\bretire|\bloan\b|\bemi\b|\bbudget\b/.test(t)) k = "finance";
+    else if (/\bcontract\b|\blaw\b|\blegal\b|\bnotice\b|\bagreement\b|\bcourt\b/.test(t)) k = "legal";
+    else if (/\btech\b|\bcloud\b|\bcyber\b|\bsecurity\b|\bsoftware\b|\bhack|network/.test(t)) k = "cto";
+    window.gmAskSet(k);
+    return k;
+  };
+  // One quiet line names the advisor; "change" opens the whole list in the shared sheet for the rare override.
+  window.gmAskChange = function () {
+    var h = '<div class="sx-sheet-t">Answer as</div>';
+    var all = [{ k: "general", n: "General" }].concat(ADVISORS);
+    all.forEach(function (a) {
+      var cl = askAgent === a.k ? "gm-ask-pick on" : "gm-ask-pick";
+      h += '<button type="button" class="' + cl + '" data-k="' + a.k + '" aria-pressed="' + (askAgent === a.k) + '" style="display:block;width:100%;text-align:left;min-height:44px;margin:2px 0;padding:0 12px;border:0;border-radius:12px;background:' + (askAgent === a.k ? 'var(--sx-sel-bg)' : 'transparent') + ';color:' + (askAgent === a.k ? 'var(--sx-sel-ink)' : 'inherit') + ';font:inherit;font-size:14px;cursor:pointer" onclick="gmAskSet(\'' + a.k + '\');gmClose()">' + esc(a.n) + '</button>';
+    });
+    if (window.gmSheet) window.gmSheet(h, { label: "Choose who answers" });
+  };
+  // Whether the estate's AI can be reached: reachable shows the box as usual; unreachable replaces it with one calm card.
+  window.gmAskReach = function (on) {
+    ["askQ", "askWhoLine", "askBtn", "askStatus"].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = on ? "" : "none"; });
+    var off = document.getElementById("askOff"); if (off) off.style.display = on ? "none" : "";
+  };
   // Readable answers: a small Markdown subset (headings, bold, italics, code, lists, paragraphs).
   // Everything is HTML-escaped FIRST, so model output can never inject markup or script.
   function mdLite(src) {
@@ -6572,12 +6602,14 @@
     fetch(askGw().replace(/\/$/, "") + "/healthz", ctl ? { signal: ctl.signal } : {})
       .then(function (r) {
         done = true;
+        window.gmAskReach(true);
         el.innerHTML = r && r.ok
           ? askStatusHTML("green", "Ready: your own AI is on")
           : askStatusHTML("amber", "Your own AI is starting (first run downloads ~1 GB, about 2–5 min). Try your question in a minute.");
       })
       .catch(function () {
         done = true;
+        window.gmAskReach(false);
         el.innerHTML = askStatusHTML("muted", "Needs your SecuRAX laptop running. <button class=\"gm-link\" style=\"min-height:44px;padding:0 6px\" onclick=\"gmAskShowConn()\">Set up once</button>");
       });
   };
@@ -8761,11 +8793,9 @@
       + ".flowseg{border-radius:9px;background-image:linear-gradient(180deg,rgba(255,255,255,.30) 0,rgba(255,255,255,.06) 48%,rgba(0,0,0,.14) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.18)}"
       + ".flowseg span{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:999px;padding:1px 8px;color:#0d1f35;box-shadow:0 1px 3px rgba(0,0,0,.12)}"
       + "#gmMoreSheet .sh{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(246,243,238,.88));-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:0 -10px 30px rgba(11,31,53,.18)}"
-      + "#gmMoreSheet .sh button{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.6)),var(--cardAlt)!important;border:1px solid rgba(11,31,53,.07)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 12px rgba(11,31,53,.06)!important;border-radius:16px!important}"
       + "#gmMoreSheet .sh button .gi{color:#8c6b1f}"
       + "#gmMoreSheet .sh button.on{border:1px solid #8ab4f8!important;box-shadow:inset 0 0 0 1px rgba(168,199,250,.55),0 4px 16px rgba(138,180,248,.28)!important}"
       + "html[data-theme=dark] #gmMoreSheet .sh{background:linear-gradient(180deg,rgba(28,30,36,.94),rgba(18,20,26,.92))}"
-      + "html[data-theme=dark] #gmMoreSheet .sh button{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025)),var(--cardAlt)!important;border-color:rgba(255,255,255,.08)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important}"
       + "html[data-theme=dark] #gmMoreSheet .sh button .gi{color:#a8c7fa}"
       + "html[data-theme=dark] #gmMoreSheet .sh button.on{border-color:#8ab4f8!important;box-shadow:inset 0 0 0 1px rgba(168,199,250,.35),0 4px 16px rgba(138,180,248,.22)!important}"
       + ".chip{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55)),var(--cardAlt);border:1px solid rgba(11,31,53,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 6px rgba(11,31,53,.05)}"
@@ -8885,7 +8915,6 @@
       // Backlit at night (owner, 2026-11-12, after a backlit keyboard): in the dark theme the icons glow warm gold, a teal light
       // leaks from under each tile, and the More sheet sits on a soft aurora. Light theme stays clean, like a backlight in daylight.
       + "html[data-theme=dark] #gmMoreSheet .sh{background:radial-gradient(120% 55% at 15% 0%,rgba(45,212,191,.13),transparent 60%),radial-gradient(90% 55% at 95% 8%,rgba(138,180,248,.12),transparent 58%),radial-gradient(80% 50% at 50% 100%,rgba(85,119,222,.08),transparent 60%),linear-gradient(180deg,rgba(24,26,32,.96),rgba(14,16,22,.95))}"
-      + "html[data-theme=dark] #gmMoreSheet .sh button{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -12px 18px -14px rgba(45,212,191,.55),0 0 0 1px rgba(45,212,191,.08),0 6px 18px rgba(0,0,0,.35)!important}"
       + "html[data-theme=dark] #gmMoreSheet .sh button .gi svg{filter:drop-shadow(0 0 3px rgba(168,199,250,.75)) drop-shadow(0 0 10px rgba(168,199,250,.30))}"
       + "html[data-theme=dark] #gmMoreSheet .sh button.on .gi svg{filter:drop-shadow(0 0 4px rgba(168,199,250,.95)) drop-shadow(0 0 14px rgba(168,199,250,.45))}"
       + "html[data-theme=dark] #gmNav button svg{filter:none}"
