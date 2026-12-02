@@ -11,12 +11,23 @@ ok("the bloom animates transform and opacity only", /animation:sx-bloom\b/.test(
 ok("its keyframes carry transform and opacity", /@keyframes sx-bloom\{[^}]*transform[^}]*\}/.test(css) && /@keyframes sx-bloom\{[^}]*opacity[^}]*\}/.test(css));
 ok("a scroll or a hidden app holds the bloom still", /html\.gm-scrolling[^{]*\.sx-bloom/.test(css) && /html\.gm-hidden[^{]*\.sx-bloom/.test(css));
 ok("reduced motion leaves the bloom off", /prefers-reduced-motion:reduce\)\{[^@]*\.sx-bloom[^}]*animation:none/.test(css));
-// The light also follows the person's local time (owner 2026-12-02): a palette for each time of day on both aura layers,
-// crossfaded by background/opacity (never an animated filter), and in the dark theme a screen-blend header and a glow
-// along the bottom bar's top edge, so the aura glows instead of muddying.
-ok("a palette for each time of day, on both aura layers", ["dawn", "day", "dusk", "night"].every((t) => new RegExp('data-aura-time=["\']?' + t + '["\']?[^{]*\\.sx-aura(?![-.\\w])').test(css) && new RegExp('data-aura-time=["\']?' + t + '["\']?[^{]*\\.sx-aura-h').test(css)));
-ok("the time palette crossfades by background and opacity", /html\[data-aura-time\] \.sx-aura,[^{]*\.sx-aura-h\{[^}]*transition:[^;}]*background/.test(css));
-ok("the time palette never animates a filter", !/\[data-aura-time[^{]*\{[^}]*animation:/.test(css));
+// The light follows the person's local time (owner 2026-12-02; crossfade queue aura-crossfade): a gradient cannot be
+// interpolated, so each time palette is its own <i> layer on the aura and on the header's aura. Only the layer matching
+// the current html[data-aura-time] is lit, so the change of hour crossfades by opacity alone. The layers hold still and
+// carry no filter, and no time-of-day rule paints the aura itself. In the dark theme the header blends in screen and the
+// bottom bar catches a soft glow along its top edge, so the aura glows instead of muddying.
+const timeRules = (css.match(/[^{}]*\{[^{}]*\}/g) || []).filter((r) => /\.t-(dawn|day|dusk|night)/.test(r));
+const timeStyle = timeRules.join("\n");
+ok("a layer for each time of day on both auras", ["dawn", "day", "dusk", "night"].every((t) =>
+  new RegExp('html\\[data-aura-time=["\']?' + t + '["\']?\\] \\.sx-aura \\.t-' + t).test(css)
+  && new RegExp('html\\[data-aura-time=["\']?' + t + '["\']?\\] \\.sx-aura-h \\.t-' + t).test(css)));
+ok("only the matching time layer is lit, by an opacity transition",
+  /\.t-(dawn|day|dusk|night)[^{]*\{[^}]*transition:opacity/.test(css) && /html\[data-aura-time[^{]*\{opacity:1\}/.test(css));
+ok("the time layers carry no animation and no filter",
+  !/animation:sx-/.test(timeStyle) && !/filter:(?!none)/.test(timeStyle)
+  && /animation:none/.test(timeStyle) && /filter:none/.test(timeStyle));
+const timeBg = (css.match(/[^{}]*\{[^{}]*\}/g) || []).filter((r) => /data-aura-time/.test(r) && /background\s*:/.test(r));
+ok("no time-of-day rule paints the aura itself", timeBg.every((r) => !/\.sx-aura(?:-h)?\s*[,{]/.test(r)));
 ok("in the dark theme the header glows in screen blend", /html\[data-theme=["']?dark["']?\][^{]*\.sx-aura-h[^{]*\{[^}]*mix-blend-mode:screen/.test(css));
 ok("in the dark theme the bottom bar catches a top-edge glow", /html\[data-theme=["']?dark["']?\][^{]*#gmNav[^{]*\{[^}]*box-shadow/.test(css));
 // When an answer lands the aura gives a clear, joyful release (owner 2026-12-02, slice 3 of 3): a bright bloom from the
@@ -68,6 +79,7 @@ setTimeout(() => {
     ok("gmAuraTime holds at its edges", H(5) === "dawn" && H(7) === "dawn" && H(8) === "day" && H(16) === "day" && H(17) === "dusk" && H(19) === "dusk" && H(20) === "night" && H(4) === "night" && H(0) === "night");
     w.gmAura();
     ok("the page carries the time of day", d.documentElement.getAttribute("data-aura-time") === H(new Date().getHours()), d.documentElement.getAttribute("data-aura-time"));
+    ok("each aura holds the four time layers", !!d.querySelector(".sx-aura") && ["t-dawn", "t-day", "t-dusk", "t-night"].every((c) => !!d.querySelector(".sx-aura ." + c) && !!d.querySelector(".sx-aura-h ." + c)));
     d.documentElement.setAttribute("data-aura-time", "stale");
     d.dispatchEvent(new w.Event("visibilitychange"));
     ok("coming back re-reads the time", d.documentElement.getAttribute("data-aura-time") === H(new Date().getHours()));

@@ -13,7 +13,7 @@ setTimeout(async () => {
   try {
     w.goTab("today");
     const el = d.getElementById("sxAura");
-    ok("the aura is on the page, hidden from screen readers", !!el && el.getAttribute("aria-hidden") === "true" && el.querySelectorAll("i").length === 5);
+    ok("the aura is on the page, hidden from screen readers", !!el && el.getAttribute("aria-hidden") === "true" && el.querySelectorAll("i").length === 9);
     const real = w.gmVitalsHTML;
     w.gmVitalsHTML = () => '<div id="gmVitals"><div data-state="good"></div><div data-state="low"></div></div>';
     ok("a red number makes it attention", w.gmAura() === "attention", aura());
