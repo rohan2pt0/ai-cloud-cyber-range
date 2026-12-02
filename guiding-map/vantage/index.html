@@ -576,6 +576,15 @@ html[data-aura="answered"] .sx-aura .a-answered,html[data-aura="answered"] .sx-a
 html.gm-scrolling .sx-aura i,html.gm-scrolling .sx-aura-h i,html.gm-scrolling .gm-greet::before,html.gm-scrolling #gmNoteFab,html.gm-scrolling .sx-sheet::before{animation-play-state:paused!important}
 html[data-aura] #dash > header,html[data-aura] body > header{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
 @media (prefers-reduced-motion:reduce){.sx-aura i,.sx-aura-h i{animation:none!important}}
+/* Smooth tiles (owner 2026-12-02: the glass tiles blinked and some showed blank): 22 tiles each with a live backdrop blur
+   and an animated hue filter, inside a blurred, scrolling sheet, ran Android out of GPU layers. A tile keeps its soft
+   still tint and its glass edge; the sheet's own aura carries the motion. */
+#gmMoreSheet .sh>button,#gmMoreSheet .gm-more-g button,.sx-tile{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto}
+#gmMoreSheet .sh>button::before,#gmMoreSheet .gm-more-g button::before,.sx-tile::before{animation:none!important;inset:-10%}
+/* Card icons are fine single-colour line art in a soft tonal circle (owner 2026-12-02: "fix these and all such icons"). */
+.gm-glyph{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sx-sel-bg,rgba(138,180,248,.18))!important;color:var(--sx-sel-solid,#8ab4f8)!important;box-shadow:none!important;border:0!important}
+.gm-glyph i,.gm-glyph svg{font-style:normal;display:grid;place-items:center;color:var(--sx-sel-solid,#8ab4f8)!important;-webkit-text-fill-color:currentColor;background:none!important;filter:none!important}
+.gm-glyph svg{width:24px;height:24px}
 
 </style>
 </head>

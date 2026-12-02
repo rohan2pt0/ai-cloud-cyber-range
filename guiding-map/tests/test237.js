@@ -26,9 +26,10 @@ function mediaBlocks(q) {
 }
 const more = rulesFor(".gm-more-g"), tile = rulesFor(".sx-tile");
 const moreBefore = rulesFor(".gm-more-g", true), tileBefore = rulesFor(".sx-tile", true);
-ok(/backdrop-filter:blur\(16px\) saturate\(1\.4\)/.test(more), "the More tiles frost what is behind them");
-ok(/-webkit-backdrop-filter:blur\(16px\)/.test(more), "the More tiles carry the -webkit- prefix for Safari");
-ok(/backdrop-filter:blur\(16px\) saturate\(1\.4\)/.test(tile), "the Menu tiles frost what is behind them");
+const css = require("fs").readFileSync(require("path").join(__dirname, "..", "shared", "lux.css"), "utf8");
+ok(/backdrop-filter:none!important/.test(css) && /::before\{animation:none!important/.test(css), "tiles stay smooth: no per-tile blur and a still tint (they blinked and went blank on Android, owner 2026-12-02)");
+
+
 ok(/rgba\(255,255,255,\.55\)/.test(more) && /rgba\(40,44,56,\.55\)/.test(more), "the More tiles have a translucent fill in both themes");
 ok(/border:1px solid rgba\(255,255,255,\.18\)/.test(more), "a 1 px hairline edges the More tiles");
 ok(/border-radius:20px/.test(more), "the More tiles are a 20 px radius");
