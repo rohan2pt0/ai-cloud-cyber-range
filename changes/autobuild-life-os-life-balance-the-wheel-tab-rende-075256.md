@@ -1,0 +1,1 @@
+Life OS: the Life balance tab now leads with the one area that needs you (the lowest score, taken from your numbers when you have not tapped) and one small step, with a single Add to my three that puts that step on Today; the 1-10 rows fold under Rescore an area.
