@@ -6877,6 +6877,15 @@
       + "}"
       + "#gmNoteFab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:52px;height:52px;min-width:52px;min-height:52px;border-radius:50%;border:0;background:var(--gold);color:#0d1f35;font-size:26px;line-height:1;font-weight:800;z-index:460;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}"
       + "#gmNoteFab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
+      // Lighter + (owner 2026-12-02: "too bulky"). Material 3's FAB shape, not a big bright disc: a 48 px rounded square
+      // on a tonal surface, a fine drawn plus in the accent, one soft shadow. It slips away while the page scrolls down
+      // and comes back on the way up, as Keep's does, so it never sits on what is being read.
+      + "#gmNoteFab{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));border-radius:16px!important;background:#2b3245!important;color:#a8c7fa!important;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.22)!important;font-size:0!important;transition:transform .25s cubic-bezier(.2,0,0,1),opacity .2s ease}"
+      + "#gmNoteFab svg{width:24px;height:24px}"
+      + "#gmNoteFab:active{transform:scale(.94)}"
+      + "#gmNoteFab.gm-fab-away{transform:translateY(calc(100% + 96px));opacity:0;pointer-events:none}"
+      + "html:not([data-theme=dark]) #gmNoteFab{background:#d3e3fd!important;color:#0b57d0!important;box-shadow:0 1px 3px rgba(60,64,67,.25),0 4px 10px rgba(60,64,67,.14)!important}"
+      + "@media (prefers-reduced-motion:reduce){#gmNoteFab{transition:none}}"
       + "html.gm-locked #gmNoteFab,body:has(#gmOverlay) #gmNoteFab,body:has(#gmMoreSheet.on) #gmNoteFab,body:has(#gmNoteEditor) #gmNoteFab{display:none!important}"
       + "#gmNoteEditor{position:fixed;inset:0;z-index:470;display:flex;flex-direction:column;background:var(--bg);color:var(--text);overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 10px)}"
       + ".gm-ne-bar{display:flex;align-items:center;flex:0 0 auto;min-height:44px}"
@@ -6890,7 +6899,42 @@
       + ".gm-ne-tool{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--cardAlt);color:var(--text);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer}"
       + ".gm-ne-tool svg{width:18px;height:18px}"
       + ".gm-ne-tool:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
-      + "#gmNoteEditor.gm-ne-pinned #gmNotePin{background:var(--gold);color:#0d1f35;border-color:var(--gold)}";
+      + "#gmNoteEditor.gm-ne-pinned #gmNotePin{background:var(--gold);color:#0d1f35;border-color:var(--gold)}"
+      + "#gmNoteEditor .gm-ne-tool[aria-pressed=true]{background:rgba(138,180,248,.18);border-color:transparent;color:var(--text)}"
+      + "#gmNoteEditor.gm-ne-cl .gm-ne-body{display:none}"
+      + ".gm-cl{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;padding:2px 0 12px}"
+      + ".gm-cl-row{display:flex;align-items:center;gap:6px;min-height:44px}"
+      + ".gm-cl-box{flex:none;width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}"
+      + ".gm-cl-box::before{content:'';width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);box-sizing:border-box}"
+      + ".gm-cl-box[aria-checked=true]::before{border-color:var(--gold);background:var(--gold) var(--sx-tick,none) center/14px no-repeat}"
+      + ".gm-cl-t{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;font-size:16px;line-height:1.5;padding:8px 2px;outline:none}"
+      + ".gm-cl-done .gm-cl-t{color:var(--muted);text-decoration:line-through}"
+      + ".gm-cl-del{flex:none;width:44px;height:44px;border:0;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;opacity:.7}"
+      + ".gm-cl-del svg{width:18px;height:18px}"
+      + ".gm-cl-add{align-self:flex-start;min-height:44px;border:0;background:none;color:var(--muted);font:inherit;font-size:16px;padding:0 12px 0 14px;cursor:pointer;display:inline-flex;gap:14px;align-items:center}"
+      + ".gm-cl-add span{font-size:22px;line-height:1}"
+      + ".gm-cl-h{font-size:13px;font-weight:600;color:var(--muted);padding:14px 2px 4px;border-top:1px solid var(--border);margin-top:8px}"
+      + ".gm-sp{flex:0 0 auto;margin:8px 0 10px;padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--cardAlt);display:flex;flex-direction:column;gap:10px}"
+      + ".gm-sp-h{font-weight:700;font-size:15px}"
+      + ".gm-sp-amt{display:flex;align-items:center;gap:6px;font-size:28px;font-weight:700;border-bottom:1px solid var(--border);padding-bottom:4px}"
+      + ".gm-sp-amt input{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;outline:none;padding:4px 0}"
+      + ".gm-sp-cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}"
+      + ".gm-sp-cat{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}"
+      + ".gm-sp-cat[aria-checked=true]{background:rgba(138,180,248,.22);border-color:transparent;font-weight:600}"
+      + ".gm-sp-what{min-height:44px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);font:inherit;font-size:16px;padding:0 12px;outline:none}"
+      + ".gm-sp-act{display:flex;justify-content:flex-end;gap:8px}"
+      + ".gm-sp-cancel,.gm-sp-go{min-height:44px;padding:0 18px;border-radius:999px;font:inherit;font-weight:600;font-size:15px;cursor:pointer}"
+      + ".gm-sp-cancel{border:0;background:none;color:var(--gold)}"
+      + ".gm-sp-go{border:0;background:var(--gold);color:#0d1f35}"
+      + ".gm-sp-go:disabled{opacity:.45;cursor:default}"
+      // the app's general field box and keycap lift stay out of the editor: a note reads as plain text, like Keep
+      + "#gmNoteEditor .gm-ne-title,#gmNoteEditor .gm-ne-body,#gmNoteEditor .gm-cl-t,#gmNoteEditor .gm-sp-amt input{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}"
+      + "#gmNoteEditor .gm-cl-box,#gmNoteEditor .gm-cl-del,#gmNoteEditor .gm-cl-add,#gmNoteEditor .gm-sp-cancel,#gmNoteEditor .gm-ne-back{box-shadow:none!important;border:0!important;background:none!important}"
+      + "#gmNoteEditor .gm-sp-cat,#gmNoteEditor .gm-sp-go,#gmNoteEditor .gm-ne-tool{box-shadow:none!important}"
+      + "#gmNoteEditor .gm-ne-title:focus-visible,#gmNoteEditor .gm-cl-t:focus-visible{outline:none}"
+      + "html:not([data-theme=dark]) #gmNoteEditor .gm-ne-back,html:not([data-theme=dark]) #gmNoteEditor .gm-sp-cancel{color:#1a56c4!important}"
+      + "html:not([data-theme=dark]) #gmNoteEditor .gm-sp-go{background:#1a56c4;color:#fff}"
+      + "html:not([data-theme=dark]) #gmNoteEditor .gm-cl-box[aria-checked=true]::before{border-color:#1a56c4;background-color:#1a56c4}";
     document.head.appendChild(st);
   }
   function navRender() {
@@ -7261,7 +7305,7 @@
   function calmTodayHTML() {
     var more = dueNowHTML() + (inRecovery() ? "" : driftHTML() + resHTML()) + msTodayHTML() + insightHTML() + estateHTML();
     var open = G("gm_more_today", false) === true;
-    return '<div class="section active">' + greetHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + (window.gmStillWorthLine ? gmStillWorthLine() : "") + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + gmThoughtHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
+    return '<div class="section active">' + greetHTML() + gmThoughtHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + (window.gmStillWorthLine ? gmStillWorthLine() : "") + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
       + (more.replace(/<[^>]*>/g, "").trim() ? '<details class="road-col gm-more-today"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)">'
         + '<summary style="cursor:pointer;font-weight:800;font-size:13px">More today <span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 what is due, your week, calendar, estate</span></summary>'
         + '<div style="margin-top:10px">' + more + '</div></details>' : "")
@@ -8723,7 +8767,7 @@
       + "html[data-theme=dark] #gmMoreSheet .sh button .gi{color:#a8c7fa}"
       + "html[data-theme=dark] #gmMoreSheet .sh button.on{border-color:#8ab4f8!important;box-shadow:inset 0 0 0 1px rgba(168,199,250,.35),0 4px 16px rgba(138,180,248,.22)!important}"
       + ".chip{background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55)),var(--cardAlt);border:1px solid rgba(11,31,53,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 6px rgba(11,31,53,.05)}"
-      + ".chip.on{background:linear-gradient(135deg,#e2c46e 0%,#f3e2a6 42%,#ddb94c 70%,#ecd27e 100%)!important;color:#1b1406!important;border-color:transparent!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 3px 10px rgba(122,90,20,.25)!important}"
+      + ".chip.on{background:var(--sx-sel-bg)!important;color:var(--text)!important;border-color:transparent!important;box-shadow:none!important;font-weight:600}"
       + "html[data-theme=dark] .chip{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),var(--cardAlt);border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}"
       + ".btn-sm,.btn-s{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 8px rgba(11,31,53,.07)}"
       + "html[data-theme=dark] .btn-sm,html[data-theme=dark] .btn-s{box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}"
@@ -8811,8 +8855,8 @@
       // Jewel checkboxes: a glass setting, a polished-gold fill and a dark tick when set.
       + "input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:7px;flex:0 0 22px;margin:0;cursor:pointer;position:relative;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.55)),var(--cardAlt);border:1px solid rgba(11,31,53,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 3px rgba(11,31,53,.10);transition:background .2s ease,box-shadow .2s ease}"
       + "html[data-theme=dark] input[type=checkbox]{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),var(--cardAlt);border-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}"
-      + "input[type=checkbox]:checked{background:linear-gradient(135deg,#e2c46e 0%,#f6e7ad 40%,#d4af37 70%,#ecd27e 100%)!important;border-color:#b8902f!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 8px rgba(184,144,47,.35)!important}"
-      + "input[type=checkbox]:checked::after{content:'';position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid #1b1406;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
+      + "input[type=checkbox]:checked{background:var(--sx-sel-solid)!important;border-color:var(--sx-sel-solid)!important;box-shadow:none!important}"
+      + "input[type=checkbox]:checked::after{content:'';position:absolute;left:7px;top:3px;width:6px;height:11px;border:solid var(--sx-sel-ink);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
       // Inlaid fields: set into the surface like marquetry; a gold glow when in use.
       + "#sections input:not([type=checkbox]):not([type=radio]):not([type=range]),#sections select,#sections textarea,.modal input:not([type=checkbox]),.modal textarea{box-shadow:inset 0 2px 4px rgba(11,31,53,.07),inset 0 0 0 1px rgba(11,31,53,.06),0 1px 0 rgba(255,255,255,.8)}"
       + "html[data-theme=dark] #sections input:not([type=checkbox]):not([type=radio]):not([type=range]),html[data-theme=dark] #sections select,html[data-theme=dark] #sections textarea{box-shadow:inset 0 2px 5px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.06)}"
@@ -8950,7 +8994,7 @@
         + "#gmNav,#gmMoreSheet .sh{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}#gmOverlay,#gmMoreSheet.on{backdrop-filter:none;-webkit-backdrop-filter:none}}"
          + "@media (prefers-reduced-motion:reduce){.gm-d3 .tile{transition:none!important}.gm-d3 .tile:active{transform:none}}"
         // A bare small button never shows the browser's grey: it is the quiet outlined action (both themes).
-        + ".btn-sm:not([style*=background]):not(.btn-p){background:transparent!important;color:var(--text)!important;border:1px solid var(--edge)!important;border-radius:999px!important;font-weight:600!important}"
+        + ".btn-sm:not([style*=background]):not(.btn-p){background:var(--sx-tone-bg,rgba(138,180,248,.14))!important;color:var(--text)!important;border:0!important;border-radius:999px!important;font-weight:600!important}"
         // A row of chips that scrolls sideways says so: its far edge fades, and the last chip can scroll clear of the fade.
         + "@media (max-width:600px){#sections .chips{-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 36px),transparent);padding-inline-end:36px;scroll-snap-type:x proximity}#sections .chips>.chip{scroll-snap-align:start}"
         + "[dir=rtl] #sections .chips{-webkit-mask-image:linear-gradient(270deg,#000 0,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(270deg,#000 0,#000 calc(100% - 36px),transparent)}}"
@@ -9220,9 +9264,9 @@
       + ".gm-mine-l{font-weight:800;font-size:14px;margin-bottom:7px}"
       + ".gm-mine-hint{font-size:12px;line-height:1.45;color:var(--muted);margin-top:6px}"
       + ".gm-mine-btns{display:flex;flex-wrap:wrap;gap:8px}"
-      + ".gm-mine-btns button{flex:1 1 45%;min-height:48px;border-radius:13px;border:1.5px solid var(--border);background:var(--cardAlt);color:var(--text);font:inherit;font-size:13.5px;font-weight:700;padding:10px 12px;cursor:pointer}"
+      + ".gm-mine-btns button{flex:1 1 45%;min-height:48px;border-radius:14px;border:1px solid var(--border)!important;box-shadow:none!important;background:transparent;color:var(--text);font:inherit;font-size:13.5px;font-weight:700;padding:10px 12px;cursor:pointer}"
       + ".gm-mine-btns.yn{display:grid;grid-template-columns:1fr 1fr}"
-      + ".gm-mine-btns button.on{border-color:#8ab4f8;background:var(--gold-metal,var(--gold));color:#1b1406;box-shadow:0 0 0 3px rgba(168,199,250,.18),inset 0 1px 0 rgba(255,255,255,.5)}"
+      + ".gm-mine-btns button.on{border-color:transparent;background:var(--sx-sel-bg);color:var(--text);box-shadow:none}"
       + ".gm-mine-btns button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + ".gm-mine-foot{display:flex;flex-direction:column;gap:4px;margin-top:18px}"
       + ".gm-mine-done{min-height:52px;border:0;border-radius:14px;background:var(--gold);color:#0d1f35;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:12px}"
@@ -9349,8 +9393,12 @@
   function gmThoughtHTML() {
     if (!thoughtOn()) return "";
     var t = gmThought(); if (!t) return "";
-    return '<div class="gm-thought" style="font-size:12.5px;color:var(--muted);line-height:1.6;margin:-4px 0 14px">'
-      + esc(t.text) + '<div style="font-size:10.5px;margin-top:3px;opacity:.85">' + esc(t.who) + ' \u00b7 ' + esc(t.src) + '</div></div>';
+    // Seen first (owner 2026-12-02: "I could not see daily thought"; it sat below the fold in small grey text): right under
+    // the greeting, in a quiet card, the line in body text and the source beneath it.
+    return '<figure class="gm-thought" style="margin:4px 0 16px;padding:16px 18px;border-radius:20px;background:var(--card)">'
+      + '<div style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em;margin-bottom:6px">Thought for today</div>'
+      + '<blockquote style="margin:0;font-size:16.5px;line-height:1.55;color:var(--text)">' + esc(t.text) + '</blockquote>'
+      + '<figcaption style="font-size:12.5px;color:var(--muted);margin-top:8px">' + esc(t.who) + ' \u00b7 ' + esc(t.src) + '</figcaption></figure>';
   }
   window.gmThoughtHTML = gmThoughtHTML;
   window.gmToggleThought = function () { S_("gm_thought_off", thoughtOn()); try { renderAll(); } catch (e) {} try { gmMenu(); } catch (e) {} };
@@ -9364,17 +9412,25 @@
     function sw(title, on, act) {
       return '<button type="button" class="sx-row" role="switch" aria-checked="' + on + '" onclick="' + act + '"><div><b>' + title + '</b></div><span class="sx-val">' + (on ? "On" : "Off") + '</span></button>';
     }
+    // Placed by how often it is needed (owner 2026-12-02: "we don't save a copy every day"): the backup takes a tile only
+    // when one is due (never saved, or the last one is 30 days old), and otherwise sits in a quiet row that says when.
+    var lastBk = G("gm_last_export", null), bkDays = lastBk ? Math.floor((Date.now() - new Date(lastBk + "T00:00:00").getTime()) / 864e5) : null;
+    if (bkDays !== null && !isFinite(bkDays)) bkDays = null;
+    var bkDue = bkDays === null || bkDays >= 30;
+    var bkAge = bkDays === null ? "never saved" : bkDays === 0 ? "saved today" : bkDays === 1 ? "last 1 day ago" : "last " + bkDays + " days ago";
     // Grouped like the best phone settings (owner 2026-12-01): three tiles for what is used most, then rounded groups,
     // each under a quiet heading, rows split by a hairline, a chevron where a row leads somewhere.
     gmSheet('<div class="sx-sheet-t">Menu</div>'
       + '<div class="sx-tiles">'
-      + '<button type="button" class="sx-tile" onclick="gmClose();gmExportNow()">' + SXI.save + 'Save a copy<small>encrypted</small></button>'
+      + (bkDue ? '<button type="button" class="sx-tile sx-tile-due" onclick="gmClose();gmExportNow()">' + SXI.save + 'Back up<small>' + bkAge + '</small></button>'
+               : '<button type="button" class="sx-tile" onclick="gmClose();gmFindOpen()">' + SXI.find + 'Find<small>anything</small></button>')
       + '<button type="button" class="sx-tile" onclick="gmClose();toggleTheme()">' + SXI.theme + (dark ? "Light" : "Dark") + '<small>theme</small></button>'
-      + '<button type="button" class="sx-tile" onclick="gmClose();location.href=\'hub.html\'">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
+      + '<button type="button" class="sx-tile" onclick="gmGo(\'hub.html\')">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
       + '</div>'
       + '<div class="sx-rows sx-group">'
       + row(SXI.person, "Edit profile", "Name, family, income and retirement age", "gmClose();editProfile()")
       + row(SXI.life, "Your life", "Choose what applies to you", "gmClose();gmMineSheet()")
+      + (bkDue ? "" : row(SXI.save, "Save a copy", "Encrypted \u00b7 " + bkAge, "gmClose();gmExportNow()"))
       + '</div>'
       + '<div class="sx-head">Preferences</div><div class="sx-rows sx-group">'
       + '<details class="gm-menu-more sx-fold"><summary class="sx-row">' + SXI.gear + '<div><b>Settings (6)</b><span>Your life, motion, suggestions, light, thought</span></div><span class="sx-val">' + SXI.chev + '</span></summary>'
@@ -9575,6 +9631,7 @@
       list: ic('<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.4l1.2 1.2 2-2.3M3.8 11.9l1.2 1.2 2-2.3M3.8 17.4l1.2 1.2 2-2.3"/>'),
       save: ic('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>'),
       theme: ic('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>'),
+      find: ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
       apps: ic('<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>'),
       person: ic('<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>'),
       life: ic('<path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/>'),
@@ -9617,6 +9674,9 @@
      sheet as it opens, so no pop-up can ship without them. */
   var _ovBack = false, _ovSelf = false;   // _ovSelf: a Back we made ourselves after a close, to be ignored when it lands
   function ovClose() { if (typeof window.gmClose === "function") window.gmClose(); }
+  // Leave for another page from a pop-up (owner 2026-12-02: "All apps doesn't yield anything"): closing a pop-up steps
+  // Back to undo its own history entry, and that Back cancelled the page we were going to. gmGo closes without it.
+  window.gmGo = function (url) { _ovBack = true; ovClose(); location.href = url; };   // the watcher clears _ovBack once it has seen the close
   function ovDress(o) {
     var box = o.firstElementChild; if (!box || box.querySelector(".gm-x")) return;
     var x = document.createElement("button");
@@ -9690,7 +9750,7 @@
   function auraEl() {
     var a = document.getElementById("sxAura");
     if (!a && document.body) { a = document.createElement("div"); a.id = "sxAura"; a.className = "sx-aura"; a.setAttribute("aria-hidden", "true");
-      a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i>'; document.body.insertBefore(a, document.body.firstChild); }
+      a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i>'; document.body.insertBefore(a, document.body.firstChild); }
     return a;
   }
   function auraBase() {
@@ -9703,11 +9763,44 @@
     var h = document.querySelector("#dash header") || document.querySelector("body > header");
     if (!h || h.querySelector(".sx-aura-h")) return;
     var a = document.createElement("div"); a.className = "sx-aura-h"; a.setAttribute("aria-hidden", "true");
-    a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i>';
+    a.innerHTML = '<i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i>';
     if (getComputedStyle(h).position === "static") h.style.position = "relative";
     h.insertBefore(a, h.firstChild);
   }
-  function auraPaint() { auraEl(); auraHeader(); document.documentElement.setAttribute("data-aura", _auraAsk > 0 ? "working" : _auraBase); }
+  /* Alive, like Gemini's light (owner 2026-12-02): it waits, drifting slowly; the moment the person starts to answer it
+     gathers (listen) and quickens with each key; while the AI works it cycles; when the answer lands it releases once
+     (answered) and settles. Nothing typed is read or kept, and a private field (a PIN, a card) never wakes it. */
+  var _auraListen = false, _auraAnswered = false, _auraIdle = 0, _auraPulse = 0, _auraRel = 0;
+  function auraState() { return _auraAsk > 0 ? "working" : _auraAnswered ? "answered" : _auraListen ? "listen" : _auraBase; }
+  function auraPaint() { auraEl(); auraHeader(); document.documentElement.setAttribute("data-aura", auraState()); }
+  function auraField(el) {
+    if (!el || el.disabled || el.readOnly) return false;
+    var tag = el.tagName, t = String(el.type || "text").toLowerCase();
+    if (!(tag === "TEXTAREA" || el.isContentEditable || (tag === "INPUT" && /^(text|search|email|url|tel|number)$/.test(t)))) return false;
+    if (t === "password") return false;
+    return !(typeof acSecret === "function" && acSecret(el));
+  }
+  function auraRest() { clearTimeout(_auraIdle); if (_auraListen) { _auraListen = false; auraPaint(); } }
+  function auraWake() {
+    clearTimeout(_auraIdle); _auraIdle = setTimeout(auraRest, 6000);
+    if (!_auraListen) { _auraListen = true; auraPaint(); }
+  }
+  document.addEventListener("focusin", function (e) { if (auraField(e.target)) auraWake(); });
+  document.addEventListener("input", function (e) {
+    if (!auraField(e.target)) return;
+    auraWake();
+    var r = document.documentElement; r.style.setProperty("--sx-pulse", ".04");
+    clearTimeout(_auraPulse); _auraPulse = setTimeout(function () { r.style.setProperty("--sx-pulse", "0"); }, 160);
+  });
+  document.addEventListener("focusout", function (e) {
+    if (!auraField(e.target)) return;
+    setTimeout(function () { if (!auraField(document.activeElement)) auraRest(); }, 0);
+  });
+  document.addEventListener("visibilitychange", function () { document.documentElement.classList.toggle("gm-hidden", document.hidden); });
+  function auraReleased() {
+    _auraAnswered = true; auraPaint();
+    clearTimeout(_auraRel); _auraRel = setTimeout(function () { _auraAnswered = false; auraPaint(); }, 1400);
+  }
   window.gmAura = function () { _auraBase = auraBase(); auraPaint(); return document.documentElement.getAttribute("data-aura"); };
   if (typeof window.fetch === "function") {
     var _auraFetch = window.fetch;
@@ -9715,7 +9808,7 @@
       var asking = /\/v1\/chat\/completions/.test(String(url && url.url || url || ""));
       if (!asking) return _auraFetch.apply(this, arguments);
       _auraAsk++; auraPaint();
-      var done = function () { _auraAsk = Math.max(0, _auraAsk - 1); auraPaint(); };
+      var done = function () { _auraAsk = Math.max(0, _auraAsk - 1); if (_auraAsk === 0) auraReleased(); else auraPaint(); };
       var pr = _auraFetch.apply(this, arguments);
       pr.then(done, done);
       return pr;
@@ -9856,7 +9949,8 @@
   // A round + on every tab: one tap opens the full-screen notes editor (queue notes-keep, slice 2). It hides itself while
   // the app is locked or a dialog is up, so it never covers one.
   function noteFabHTML() {
-    return '<button id="gmNoteFab" type="button" aria-label="New note" title="New note" onclick="gmNoteEditor()">+</button>';
+    return '<button id="gmNoteFab" type="button" aria-label="New note" title="New note" onclick="gmNoteEditor()">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
   }
   // One place names an amount in a line ("250 swiggy") and its category, from the person's own words. It feeds the
   // editor's Spend button and Money's own store (gm_spend), the one the bank-SMS reader fills.
@@ -9905,8 +9999,21 @@
     if (saved && typeof gmToast === "function") gmToast("Saved to Notes");
     if (typeof renderAll === "function") renderAll();
   };
+  (function () {
+    var lastY = 0, ticking = false;
+    window.addEventListener("scroll", function () {
+      if (ticking) return; ticking = true;
+      (window.requestAnimationFrame || setTimeout)(function () {
+        ticking = false;
+        var y = window.scrollY || 0, f = document.getElementById("gmNoteFab"); if (!f) { lastY = y; return; }
+        if (y > lastY + 6 && y > 120) f.classList.add("gm-fab-away"); else if (y < lastY - 6 || y < 120) f.classList.remove("gm-fab-away");
+        lastY = y;
+      });
+    }, { passive: true });
+  })();
   window.gmNoteEditor = function (id) {
     var open = neEl(); if (open) open.parentNode.removeChild(open);
+    _cl = null;
     var it = null, a = ibAll();
     if (id) for (var i = 0; i < a.length; i++) if (ibSafe(a[i].id) === ibSafe(id)) { it = a[i]; break; }
     _neId = it ? it.id : null;
@@ -9932,23 +10039,115 @@
     bd.addEventListener("input", neGrow);
     try { _nePushed = true; history.pushState({ gmNoteEditor: 1 }, "", location.pathname); } catch (e) { _nePushed = false; }
     neGrow();
+    if (clIs(body)) { clOpen(); return; }
     try { bd.focus(); } catch (e) {}
   };
-  window.gmNoteChecklist = function () {
-    var el = document.getElementById("gmNoteBody"); if (!el) return;
-    var lines = String(el.value || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
-    if (!lines.length) return;
-    el.value = lines.map(function (l) { return /^-\s/.test(l) ? l : "- " + l; }).join("\n");
-    neGrow();
-    try { el.focus(); } catch (e) {}
-  };
+  /* Checklist and Spend open real tools, like Keep (owner 2026-12-02: they "don't open anything yet"). A checklist is
+     rows with a round tick; Enter adds the next, Backspace on an empty row removes it, ticked rows sink, struck through.
+     It is kept in the note as plain "- [ ] item" / "- [x] item" lines, so the text stays readable anywhere and the
+     search finds it. Spend opens a small form in the note: the amount (number keypad), a category and what it was for,
+     prefilled from what the note already says; one tap logs it to Money. */
+  var _cl = null;
+  function clIs(t) { var l = String(t || "").split("\n").filter(function (x) { return x.trim(); }); return l.length > 0 && l.every(function (x) { return /^\s*-\s\[( |x)\]\s/i.test(x); }); }
+  function clParse(t) {
+    return String(t || "").split("\n").map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) {
+      var m = l.match(/^-\s\[( |x)\]\s?(.*)$/i); if (m) return { t: m[2], d: m[1].toLowerCase() === "x" };
+      return { t: l.replace(/^[-*•]\s+/, ""), d: false };
+    });
+  }
+  function clSync() {
+    var bd = document.getElementById("gmNoteBody"); if (!bd || !_cl) return;
+    bd.value = _cl.filter(function (i) { return i.t.trim(); }).map(function (i) { return "- [" + (i.d ? "x" : " ") + "] " + i.t.trim(); }).join("\n");
+  }
+  function clRow(i, k) {
+    return '<div class="gm-cl-row' + (i.d ? " gm-cl-done" : "") + '" data-k="' + k + '">'
+      + '<button type="button" class="gm-cl-box" role="checkbox" aria-checked="' + (i.d ? "true" : "false") + '" aria-label="Done" onclick="gmClTick(' + k + ')"></button>'
+      + '<input class="gm-cl-t" type="text" aria-label="List item" placeholder="List item" autocomplete="off" data-k="' + k + '">'
+      + '<button type="button" class="gm-cl-del" aria-label="Remove item" onclick="gmClDel(' + k + ')">'
+      + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>';
+  }
+  function clRender(focusK, atEnd) {
+    var box = document.getElementById("gmNoteCl"); if (!box || !_cl) return;
+    var open = [], done = [];
+    _cl.forEach(function (i, k) { (i.d ? done : open).push(k); });
+    var h = open.map(function (k) { return clRow(_cl[k], k); }).join("")
+      + '<button type="button" class="gm-cl-add" onclick="gmClAdd()"><span aria-hidden="true">+</span> List item</button>';
+    if (done.length) h += '<div class="gm-cl-h">Ticked (' + done.length + ')</div>' + done.map(function (k) { return clRow(_cl[k], k); }).join("");
+    box.innerHTML = h;
+    [].forEach.call(box.querySelectorAll(".gm-cl-t"), function (inp) {
+      var k = +inp.getAttribute("data-k"); inp.value = _cl[k].t;
+      inp.addEventListener("input", function () { _cl[k].t = inp.value; clSync(); });
+      inp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); _cl.splice(k + 1, 0, { t: "", d: false }); clSync(); clRender(k + 1); }
+        else if (e.key === "Backspace" && !inp.value && _cl.length > 1) { e.preventDefault(); _cl.splice(k, 1); clSync(); clRender(Math.max(0, k - 1), true); }
+      });
+    });
+    if (focusK != null) { var f = box.querySelector('.gm-cl-t[data-k="' + focusK + '"]'); if (f) try { f.focus(); if (atEnd) f.setSelectionRange(f.value.length, f.value.length); } catch (e) {} }
+  }
+  function clOpen() {
+    var el = neEl(), bd = document.getElementById("gmNoteBody"); if (!el || !bd) return;
+    _cl = clParse(bd.value); if (!_cl.length) _cl = [{ t: "", d: false }];
+    var box = document.getElementById("gmNoteCl");
+    if (!box) { box = document.createElement("div"); box.id = "gmNoteCl"; box.className = "gm-cl"; bd.parentNode.insertBefore(box, bd.nextSibling); }
+    el.classList.add("gm-ne-cl");
+    var b = el.querySelector('[aria-label="Checklist"]'); if (b) b.setAttribute("aria-pressed", "true");
+    clSync();
+    var first = -1; _cl.forEach(function (i, k) { if (first < 0 && !i.d && !i.t) first = k; });
+    clRender(first >= 0 ? first : null);
+  }
+  function clClose() {
+    var el = neEl(), bd = document.getElementById("gmNoteBody"), box = document.getElementById("gmNoteCl");
+    if (bd && _cl) bd.value = _cl.filter(function (i) { return i.t.trim(); }).map(function (i) { return i.t.trim(); }).join("\n");
+    if (box) box.parentNode.removeChild(box);
+    if (el) { el.classList.remove("gm-ne-cl"); var b = el.querySelector('[aria-label="Checklist"]'); if (b) b.setAttribute("aria-pressed", "false"); }
+    _cl = null; neGrow(); if (bd) try { bd.focus(); } catch (e) {}
+  }
+  window.gmClTick = function (k) { if (!_cl || !_cl[k]) return; _cl[k].d = !_cl[k].d; clSync(); clRender(); };
+  window.gmClDel = function (k) { if (!_cl || !_cl[k]) return; _cl.splice(k, 1); if (!_cl.length) _cl = [{ t: "", d: false }]; clSync(); clRender(); };
+  window.gmClAdd = function () { if (!_cl) return; var n = 0; _cl.forEach(function (i, k) { if (!i.d) n = k + 1; }); _cl.splice(n, 0, { t: "", d: false }); clSync(); clRender(n); };
+  window.gmNoteChecklist = function () { if (!neEl()) return; if (_cl) clClose(); else clOpen(); };
+  var _spCat = "";
+  function spClose() { var p = document.getElementById("gmNoteSpendP"); if (p) p.parentNode.removeChild(p); var b = neEl() && neEl().querySelector('[aria-label="Spend"]'); if (b) b.setAttribute("aria-pressed", "false"); }
   window.gmNoteSpend = function () {
-    var sp = spendOf(neTitle() + " " + neBody());
-    if (!sp) { var b = document.getElementById("gmNoteBody"); if (b) try { b.focus(); } catch (e) {} return; }
-    var a = G("gm_spend", []); if (!Array.isArray(a)) a = [];
-    a.unshift({ d: ymd(), a: sp.a, cat: sp.cat, m: sp.m, from: "editor" });
-    S_("gm_spend", a.slice(0, 400));
-    if (typeof gmToast === "function") gmToast(rupees(sp.a) + " logged to Money · " + sp.cat);
+    var el = neEl(); if (!el) return;
+    if (document.getElementById("gmNoteSpendP")) { spClose(); return; }
+    var sp = spendOf(neTitle() + " " + (_cl ? _cl.map(function (i) { return i.t; }).join(" ") : neBody()));
+    var cats = window.gmSpendCats ? gmSpendCats() : ["Other"];
+    _spCat = sp ? sp.cat : (window.gmSpendCategory && gmSpendCategory(neTitle() + " " + neBody())) || "Other";
+    var what = sp ? sp.m : neTitle();
+    var p = document.createElement("div"); p.id = "gmNoteSpendP"; p.className = "gm-sp"; p.setAttribute("role", "group"); p.setAttribute("aria-label", "Log a spend");
+    p.innerHTML = '<div class="gm-sp-h">Log a spend</div>'
+      + '<label class="gm-sp-amt"><span aria-hidden="true">₹</span><input id="gmSpAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Amount in rupees"></label>'
+      + '<div class="gm-sp-cats" role="radiogroup" aria-label="Category">' + cats.map(function (c) {
+          var h = String(c).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+          return '<button type="button" role="radio" class="gm-sp-cat" aria-checked="' + (c === _spCat) + '" data-c="' + h + '">' + h + '</button>'; }).join("") + '</div>'
+      + '<input id="gmSpWhat" class="gm-sp-what" type="text" autocomplete="off" placeholder="What for (optional)" aria-label="What for">'
+      + '<div class="gm-sp-act"><button type="button" class="gm-sp-cancel" onclick="gmNoteSpend()">Cancel</button>'
+      + '<button type="button" id="gmSpGo" class="gm-sp-go" onclick="gmNoteSpendLog()">Log</button></div>';
+    var tools = el.querySelector(".gm-ne-tools"); el.insertBefore(p, tools);
+    var b = el.querySelector('[aria-label="Spend"]'); if (b) b.setAttribute("aria-pressed", "true");
+    var amt = document.getElementById("gmSpAmt"); if (sp) amt.value = String(sp.a);
+    document.getElementById("gmSpWhat").value = what || "";
+    function label() { var a = parseFloat(String(amt.value).replace(/[^\d.]/g, "")); var go = document.getElementById("gmSpGo"); if (go) { go.textContent = a > 0 ? "Log " + rupees(a) : "Log"; go.disabled = !(a > 0); } }
+    amt.addEventListener("input", label);
+    amt.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); window.gmNoteSpendLog(); } });
+    [].forEach.call(p.querySelectorAll(".gm-sp-cat"), function (c) {
+      c.addEventListener("click", function () { _spCat = c.getAttribute("data-c"); [].forEach.call(p.querySelectorAll(".gm-sp-cat"), function (x) { x.setAttribute("aria-checked", x === c ? "true" : "false"); }); });
+    });
+    label();
+    try { amt.focus(); amt.scrollIntoView({ block: "nearest" }); } catch (e) {}
+  };
+  window.gmNoteSpendLog = function () {
+    var amt = document.getElementById("gmSpAmt"); if (!amt) return false;
+    var a = parseFloat(String(amt.value).replace(/[^\d.]/g, ""));
+    if (!(a > 0) || a > 1e8) { try { amt.focus(); } catch (e) {} return false; }
+    var w = document.getElementById("gmSpWhat"), m = w ? String(w.value || "").trim().slice(0, 40) : "";
+    var list = G("gm_spend", []); if (!Array.isArray(list)) list = [];
+    list.unshift({ d: ymd(), a: Math.round(a * 100) / 100, cat: _spCat || "Other", m: m, from: "editor" });
+    S_("gm_spend", list.slice(0, 400));
+    spClose();
+    if (typeof gmToast === "function") gmToast(rupees(a) + " logged to Money · " + (_spCat || "Other"));
+    return true;
   };
   window.gmNotePin = function () {
     _nePin = !_nePin;
@@ -11125,8 +11324,8 @@
       if (sec) { var inf = sec.querySelector(".info"); if (!P.kids.length && inf) inf.outerHTML = kidAddHTML(true); else if (P.kids.length) sec.insertAdjacentHTML("beforeend", kidAddHTML(false)); }
     }
     else if (curTab === "today") {
-      box.insertAdjacentHTML("afterbegin", greetHTML() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
-        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + gmThoughtHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine());
+      box.insertAdjacentHTML("afterbegin", greetHTML() + gmThoughtHTML() + tdNote(2, P && P.example ? tdExampleLine() : exampleWarn()) + tdNote(1, interruptHTML()) + tdNote(3, undoBar()) + tdNote(6, inboxNudgeHTML()) + daily3HTML() + msTodayHTML()
+        + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine());
     }
     if (curTab === "today") { var unsaved = gmUnsavedLine(); if (unsaved) box.insertAdjacentHTML("afterbegin", tdNote(4, unsaved)); }
     if (curTab === "today" && G("gm_ms_needs_signin", false) === true && G("gm_ms_cfg", null)) {
@@ -11402,7 +11601,8 @@
     // friction). Until 2026-12-01 it was a blocking yes/no question whose yes wrote an unencrypted copy of every key (test199).
     var last = G("gm_backup_seen", "");
     var mk = new Date().getFullYear() + "-" + (new Date().getMonth() + 1);
-    if (new Date().getDate() <= 7 && last !== mk && !inRecovery()) {
+    var bkRecent = (function () { var e = G("gm_last_export", null); if (!e) return false; var d = (Date.now() - new Date(e + "T00:00:00").getTime()) / 864e5; return isFinite(d) && d < 25; })();
+    if (new Date().getDate() <= 7 && last !== mk && !bkRecent && !inRecovery()) {
       S_("gm_backup_seen", mk);
       setTimeout(function () {
         if (typeof gmToast === "function") gmToast("Monthly ritual: save an encrypted backup. Menu \u2192 Save a copy, one tap.");
@@ -11639,8 +11839,8 @@
       // Tick boxes (owner, 2026-11-13: "cheap, untidy"): a small round check inside a full 44 px tap area, gold coin when done.
       + "html body .gm-tap.gm-chk{position:relative;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:-10px 0 -10px -10px;border:0;background:transparent;background-image:none;box-shadow:none;color:transparent;font-size:0}"
       + "html body .gm-tap.gm-chk::before{content:'';position:absolute;inset:10px;border-radius:50%;border:1.8px solid rgba(150,118,48,.65);background:linear-gradient(180deg,#fffdf8,#efe7d6);box-shadow:inset 0 1px 2px rgba(60,45,20,.18)}"
-      + "html body .gm-tap.gm-chk.on::before{border-color:#b8902f;background:linear-gradient(135deg,#e2c46e 0%,#f6e7ad 40%,#d4af37 70%,#ecd27e 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 6px rgba(184,144,47,.35)}"
-      + "html body .gm-tap.gm-chk.on::after{content:'';position:absolute;left:19px;top:14px;width:6px;height:12px;border:solid #1b1406;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
+      + "html body .gm-tap.gm-chk.on::before{border-color:var(--sx-sel-solid);background:var(--sx-sel-solid);box-shadow:none}"
+      + "html body .gm-tap.gm-chk.on::after{content:'';position:absolute;left:19px;top:14px;width:6px;height:12px;border:solid var(--sx-sel-ink);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}"
       + "html[data-theme=dark] body .gm-tap.gm-chk::before{background:linear-gradient(180deg,#1f2a45,#151e35);border-color:rgba(138,180,248,.55)}"
       // Controls in a row size to their content (LESSONS 2026-11-11): a full-width button beside text crushed it to one word a line.
       + "html body [style*='display:flex'] > button.btn,html body [style*='display:flex'] > .btn-sm{width:auto;flex:0 0 auto;max-width:60%}"
@@ -12687,7 +12887,8 @@
   // What a card built for the shop pays back (checked 14 Nov 2026; the card guide's RULES say the same in words).
   var BEST = [[/swiggy|instamart/i, /swiggy/i, .10, "HDFC Swiggy"], [/amazon|amzn/i, /amazon pay/i, .05, "Amazon Pay ICICI"], [/flipkart|myntra|cleartrip/i, /flipkart/i, .05, "a Flipkart card"]];
   function first(list, t) { var h = list.filter(function (x) { return x[1].test(t); })[0]; return h ? h[0] : ""; }
-  window.gmSpendCategory = function (t) { return first(CATS, String(t || "")); };   // the + sheet's Spend tile uses the same list
+  window.gmSpendCategory = function (t) { return first(CATS, String(t || "")); };
+  window.gmSpendCats = function () { return CATS.map(function (c) { return c[0]; }).concat(["Other"]); };   // the + sheet's Spend tile uses the same list
   function amountOf(t) { AMT.lastIndex = 0; var m = AMT.exec(t); return m ? parseFloat(m[1].replace(/,/g, "")) : null; }
   function dayOf(t) {
     var m = t.match(/\b(\d{1,2})[-\/ ](\d{1,2}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?:[-\/ ](\d{2,4}))?/i);

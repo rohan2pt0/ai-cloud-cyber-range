@@ -28,7 +28,7 @@ setTimeout(() => {
   ok("the Menu has no 'Our promise' text", !/Our promise/i.test(txt));
 
   // 4. the actions a person needs are still one tap away
-  ok("Save a copy is still in the Menu", /Save a copy/.test(txt));
+  ok("a backup is still one tap away in the Menu (a tile when due, else a row)", /Back up|Save a copy/.test(txt));
   ok("Settings is still in the Menu", /Settings/.test(txt));
   ok("Report a problem is still in the Menu", /Report a problem/.test(txt));
 

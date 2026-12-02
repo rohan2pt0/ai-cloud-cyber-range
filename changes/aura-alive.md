@@ -1,0 +1,1 @@
+Life OS: the aura is alive like Gemini's light: it drifts while it waits, gathers as you type, cycles while the AI thinks and releases once when the answer lands; private fields never wake it, and it rests when the app is hidden or motion is reduced.
