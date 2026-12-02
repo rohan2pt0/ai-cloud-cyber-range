@@ -30,7 +30,7 @@ setTimeout(async () => {
     w.gmAskPing(); await tick();
     const off = doc.getElementById("askOff");
     ok(off && off.style.display !== "none" && /Ask works when your SecuRAX laptop is on/.test(off.textContent), "an unreachable AI shows the calm card");
-    ok(/nothing leaves your machines/.test(off.textContent) && /Set up once/.test(off.textContent), "the card says why and offers one button");
+    ok(/Turn it on once/.test(off.textContent) && /Set up once/.test(off.textContent), "the card says the one step and offers one button");
     ok(doc.getElementById("askQ").style.display === "none", "the textarea is hidden when Ask cannot answer");
     ok(doc.getElementById("askWhoLine").style.display === "none", "the advisor line is hidden too");
     ok(doc.getElementById("askBtn").style.display === "none", "the Ask button is hidden too");
