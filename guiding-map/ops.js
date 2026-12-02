@@ -9581,6 +9581,32 @@
     };
   })();
   window.SXI = SXI;
+  /* ── The Today insight icons: fine single-colour line art, never colour emoji (owner 2026-12-01: the cards "look
+     cheap"). gmLineIcon(emoji) returns one inline SVG for the meanings the cards use, and a plain dot for anything else,
+     so an unrecognised icon can never fall back to colour emoji. ── */
+  var GM_LINE = {
+    "\uD83D\uDCCD": '<path d="M12 21c4-4.2 6-7.4 6-10a6 6 0 1 0-12 0c0 2.6 2 5.8 6 10z"/><circle cx="12" cy="11" r="2.2"/>',
+    "\uD83D\uDD25": '<path d="M12 2.8c.9 3.4 5.6 5.3 5.6 10.4a5.6 5.6 0 0 1-11.2 0c0-2.2 1-3.9 2.3-5.2.3 1.6 1.2 2.6 2.4 2.9-.6-3 .1-5.6.9-8.1z"/><path d="M12 20.6a2.4 2.4 0 0 1-2.4-2.4c0-1.6 1.3-2.4 2.4-3.9 1.1 1.5 2.4 2.3 2.4 3.9a2.4 2.4 0 0 1-2.4 2.4z"/>',
+    "\uD83C\uDFAF": '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
+    "\u2638": '<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7"/>',
+    "\u2B50": '<path d="M12 3.8l2.5 5.1 5.6.8-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6L3.9 9.7l5.6-.8z"/>',
+    "\uD83E\uDD1D": '<circle cx="9" cy="8" r="3"/><path d="M3.5 19.5c.4-3.2 2.6-5.2 5.5-5.2s5.1 2 5.5 5.2"/><circle cx="16.5" cy="9" r="2.4"/><path d="M15.6 14.4c2.6-.3 4.5 1.4 4.9 4.6"/>',
+    "\uD83C\uDFE6": '<path d="M3.5 9.5L12 4l8.5 5.5z"/><path d="M5.5 10v7.5M9.8 10v7.5M14.2 10v7.5M18.5 10v7.5M3.5 20h17"/>',
+    "\u2600": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/>',
+    "\u26A0": '<path d="M12 4l8.5 15h-17z"/><path d="M12 10v4M12 16.6h.01"/>',
+    "\uD83D\uDCC5": '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8 3.5v3M16 3.5v3"/>',
+    "\uD83D\uDCB0": '<rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 12h.01M17.5 12h.01"/>',
+    "\u2764": '<path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/>',
+    "\uD83D\uDCD6": '<path d="M12 6.5C10.5 5 8.5 4.5 5 4.5v13c3.5 0 5.5.5 7 2 1.5-1.5 3.5-2 7-2v-13c-3.5 0-5.5.5-7 2z"/><path d="M12 6.5v13"/>',
+    "\uD83D\uDEE1": '<path d="M12 3l7 3v5.5c0 4.3-3 7.6-7 9.5-4-1.9-7-5.2-7-9.5V6z"/>',
+    "\uD83D\uDCCA": '<path d="M3.5 20.5h17M6.5 17v-5M11 17V6M15.5 17v-8"/>',
+    "\uD83D\uDCA1": '<path d="M9.5 20.5h5M10 17.8h4"/><path d="M12 3a6 6 0 0 1 3.4 10.9c-.6.4-.9.9-.9 1.5H9.5c0-.6-.3-1.1-.9-1.5A6 6 0 0 1 12 3z"/>'
+  };
+  window.gmLineIcon = function (emoji) {
+    var key = String(emoji == null ? "" : emoji).replace(/[\uFE0F\u200D]/g, "");
+    var d = GM_LINE[key] || '<circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  };
   /* Every pop-up can be closed the obvious ways (owner 2026-12-01: "no mechanism to close the pop-up"): a visible Close
      button in its top corner, the phone's Back button, a tap outside and Escape. One watcher adds them to every dialog and
      sheet as it opens, so no pop-up can ship without them. */
