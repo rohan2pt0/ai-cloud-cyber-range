@@ -9848,6 +9848,27 @@
       clearTimeout(t); t = setTimeout(function () { root.classList.remove("gm-scrolling"); }, 160);
     }, { passive: true });
   })();
+  /* Living aura (owner 2026-12-02): a finger touching a card, tile, sheet or the header lights a soft radial bloom from
+     that exact point, expanding and fading in about 600 ms. ONE node is reused and the point travels in --bx/--by (no rAF
+     loop), so only transform and opacity move; a finger in a field leaves it alone. */
+  var _bloom = null, _bloomOff = 0;
+  var BLOOM_SEL = ".sx-tile,.sx-sheet,#gmOverlay>div,.card,.gm-mine-card,.gm-qcard,header";
+  document.addEventListener("pointerdown", function (e) {
+    var t = e.target;
+    if (!t || !t.closest || t.closest("input,textarea,select")) return;
+    if (!t.closest(BLOOM_SEL)) return;
+    if (!_bloom) {
+      _bloom = document.createElement("span"); _bloom.className = "sx-bloom"; _bloom.setAttribute("aria-hidden", "true");
+      document.body.appendChild(_bloom);
+    }
+    _bloom.style.setProperty("--bx", e.clientX + "px");
+    _bloom.style.setProperty("--by", e.clientY + "px");
+    _bloom.classList.remove("sx-bloom-on");
+    void _bloom.offsetWidth;
+    _bloom.classList.add("sx-bloom-on");
+    clearTimeout(_bloomOff);
+    _bloomOff = setTimeout(function () { _bloom.classList.remove("sx-bloom-on"); }, 640);
+  }, { passive: true });
   function auraReleased() {
     _auraAnswered = true; auraPaint();
     clearTimeout(_auraRel); _auraRel = setTimeout(function () { _auraAnswered = false; auraPaint(); }, 1400);

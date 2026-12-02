@@ -292,6 +292,16 @@ html[data-aura="working"] .sx-aura i,html[data-aura="working"] .sx-aura-h i{anim
 html[data-aura="answered"] .sx-aura .a-answered,html[data-aura="answered"] .sx-aura-h .a-answered{animation:sx-release 1.2s cubic-bezier(.2,.8,.2,1) both;transition:none}
 html.gm-hidden .sx-aura i,html.gm-hidden .sx-aura-h i{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.sx-aura i,.sx-aura-h i,html[data-aura] .sx-aura i,html[data-aura] .sx-aura-h i{transition:none;animation:none!important}.sx-aura,.sx-aura-h{transition:none;filter:none}}
+/* A living bloom from the finger (owner 2026-12-02): a finger touching a card, tile, sheet or the header lights a soft
+   radial glow from that exact point, expanding and fading in about 600 ms. ONE node is reused; the point travels in
+   --bx/--by (no rAF loop), so only transform and opacity move and it stays on the GPU. It holds still while the page
+   scrolls, hides with the app, and reduced motion leaves it off. */
+.sx-bloom{position:fixed;left:0;top:0;z-index:60;width:240px;height:240px;margin:-120px 0 0 -120px;border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(138,180,248,.5) 0%,rgba(138,180,248,.22) 38%,rgba(138,180,248,0) 70%);transform:translate3d(var(--bx,0),var(--by,0),0) scale(.2);will-change:transform,opacity}
+.sx-bloom.sx-bloom-on{animation:sx-bloom .6s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes sx-bloom{0%{opacity:.5;transform:translate3d(var(--bx,0),var(--by,0),0) scale(.2)}100%{opacity:0;transform:translate3d(var(--bx,0),var(--by,0),0) scale(1.5)}}
+html.gm-scrolling .sx-bloom{animation-play-state:paused}
+html.gm-hidden .sx-bloom{display:none}
+@media (prefers-reduced-motion:reduce){.sx-bloom,.sx-bloom.sx-bloom-on{animation:none}}
 /* ── Professional finish (owner 2026-12-01: "nothing cheap"): a fold opens with a quiet chevron, never the browser's
    blue triangle; labels are muted, not tinted; a card is outlined by a hairline; a toast is a dark pill. */
 details>summary{list-style:none}
