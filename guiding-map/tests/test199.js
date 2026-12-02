@@ -20,6 +20,7 @@ const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true
     const fixed = new RealDate(2031, 4, 2, 10, 0, 0).getTime();
     class FakeDate extends RealDate { constructor(...a) { super(...(a.length ? a : [fixed])); } static now() { return fixed; } }
     w.Date = FakeDate;
+    w.localStorage.setItem("gm_mine_done", "true");   // a person who finished the five-tap set-up: the backup nudge waits for it (test242)
     w.localStorage.setItem("gm_goals", JSON.stringify([{ t: "FAKE-GOAL-HERON" }]));
     w.confirm = () => true; w.alert = () => {}; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline"));
     w.URL.createObjectURL = (b) => { files.push(b); return "blob:x"; }; w.URL.revokeObjectURL = () => {};
