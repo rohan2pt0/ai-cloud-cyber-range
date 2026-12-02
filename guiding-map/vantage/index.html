@@ -564,6 +564,15 @@ html[data-theme="dark"] #gmMoreSheet .sh>button,html[data-theme="dark"] #gmMoreS
 #gmMoreSheet .sh>button:active,#gmMoreSheet .gm-more-g button:active,.sx-tile:active{transform:scale(.96)}
 html.gm-hidden #gmMoreSheet .sh>button::before,html.gm-hidden #gmMoreSheet .gm-more-g button::before,html.gm-hidden .sx-tile::before{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){#gmMoreSheet .sh>button::before,#gmMoreSheet .gm-more-g button::before,.sx-tile::before{animation:none}}
+/* Smooth tiles (owner 2026-12-02: the glass tiles blinked and some showed blank): 22 tiles each with a live backdrop blur
+   and an animated hue filter, inside a blurred, scrolling sheet, ran Android out of GPU layers. A tile keeps its soft
+   still tint and its glass edge; the sheet's own aura carries the motion. */
+#gmMoreSheet .sh>button,#gmMoreSheet .gm-more-g button,.sx-tile{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto}
+#gmMoreSheet .sh>button::before,#gmMoreSheet .gm-more-g button::before,.sx-tile::before{animation:none!important;inset:-10%}
+/* Card icons are fine single-colour line art in a soft tonal circle (owner 2026-12-02: "fix these and all such icons"). */
+.gm-glyph{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sx-sel-bg,rgba(138,180,248,.18))!important;color:var(--sx-sel-solid,#8ab4f8)!important;box-shadow:none!important;border:0!important}
+.gm-glyph i,.gm-glyph svg{font-style:normal;display:grid;place-items:center;color:var(--sx-sel-solid,#8ab4f8)!important;-webkit-text-fill-color:currentColor;background:none!important;filter:none!important}
+.gm-glyph svg{width:24px;height:24px}
 
 </style>
 </head>
