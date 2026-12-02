@@ -1844,6 +1844,7 @@
 
   // Today: one question a week, three big choices, one tap; answered, it folds to the stars and one line (owner 2026-11-23: visible, no friction)
   window.gmUsTodayHTML = function () {
+    if (G("gm_facts", {}).partner === false) return "";
     if (!window.P || P.example || !(P.pname || (typeof gmEarners === "function" && gmEarners(P) === 2))) return "";
     var u = G(US_K, {}) || {}; if (u.on === false) return "";
     var weeks = u.weeks && typeof u.weeks === "object" ? u.weeks : {}, cur = weeks[usWeek()] || {}, nm = esc(String(P.pname || "your partner").split(" ")[0]);
@@ -1855,6 +1856,7 @@
       + '<div style="display:flex;gap:8px;margin-top:10px">' + b(2, "Distant") + b(3, "Okay") + b(5, "Close") + '</div></div>';
   };
   window.gmUsHTML = function () {
+    if (G("gm_facts", {}).partner === false) return "";
     var u = G(US_K, {}) || {};
     if (u.on === false) return '<div class="road-col gm-us" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">'
       + '<div><b>Us</b> <span style="color:var(--muted);font-size:12.5px">· a private weekly check-in for the two of you. Turned off.</span></div>'
@@ -2024,6 +2026,7 @@
 
   function lifeMapHTML() {
     var l = life(), age = saneNum("age", l.age), inc = num(l.inc), nw = num(l.nw), sage = saneNum("sage", l.sage), k1 = l.k1 === "" || l.k1 === undefined ? null : num(l.k1), page = saneNum("page", l.page);
+    var partnerOK = G("gm_facts", {}).partner !== false, kidsOK = G("gm_facts", {}).kids !== false;
     /* Net worth multiple — the widely used age benchmark, shifted later
        for Indian earning curves where income peaks in the 40s. */
     var mult = typeof gmRetMult === "function" ? gmRetMult(age) : 2;   // one ladder, smooth by age (Fidelity)
@@ -2053,7 +2056,7 @@
       + '</div>';
 
     /* Spouse */
-    if (sage) {
+    if (sage && partnerOK) {
       h += '<div class="cat-t" style="margin-top:14px">Spouse \u00b7 age ' + sage + '</div><div class="road-col">'
         + '<div class="road-i">Independent term cover in her own name if she earns \u2014 household cover is not a substitute.</div>'
         + '<div class="road-i">Her own credit history: one card in her name, used and cleared monthly. This matters enormously and only takes months to build, never on the day it is needed.</div>'
@@ -2064,7 +2067,7 @@
     }
 
     /* Children */
-    if (k1 !== null) {
+    if (k1 !== null && kidsOK) {
       var eduYears = Math.max(1, 18 - k1);
       var eduToday = num(l.edu) || 25; // \u20b9L, a professional degree at today's prices
       var eduFuture = Math.round(eduToday * Math.pow(1.10, eduYears));
@@ -11854,9 +11857,11 @@
     var last = G("gm_backup_seen", "");
     var mk = new Date().getFullYear() + "-" + (new Date().getMonth() + 1);
     var bkRecent = (function () { var e = G("gm_last_export", null); if (!e) return false; var d = (Date.now() - new Date(e + "T00:00:00").getTime()) / 864e5; return isFinite(d) && d < 25; })();
-    if (new Date().getDate() <= 7 && last !== mk && !bkRecent && !inRecovery()) {
+    // A new person (set-up not done yet) has nothing to back up, and the toast would cover the set-up button: wait until it is done.
+    if (G("gm_mine_done", false) && new Date().getDate() <= 7 && last !== mk && !bkRecent && !inRecovery()) {
       S_("gm_backup_seen", mk);
       setTimeout(function () {
+        if (document.getElementById("gmMineSheet")) return;
         if (typeof gmToast === "function") gmToast("Monthly ritual: save an encrypted backup. Menu \u2192 Save a copy, one tap.");
       }, 1500);
     }
