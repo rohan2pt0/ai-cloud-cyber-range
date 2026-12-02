@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Life OS: the monthly backup toast no longer appears on a new person's first visit, where it covered the set-up button and there was nothing yet to back up; it waits until set-up is done and never shows over the set-up sheet (test242).
 - Life OS Life map: the map now respects the five-tap answers, so answering No to a partner or to children hides the Spouse section, the Us weekly check-in and the Children section that cannot help that person; with a partner or no answer they still show (queue clutter-audit, slice 1 of 3). test241 holds it.
 - Life OS Life balance: a whole rescore is now three taps per area (Low/OK/Good store 3/6/8, one area a screen, the 1-10 fine-tune folded away); each rescore is kept in a short history (capped at 12) so an area shows a sparkline of its recent scores and the change since last time; and once a week Today asks one soft question about the area that needs you most, one tap and it returns next week (queue life-balance-2, slice 2). test236 holds it.
 - Life OS header: the round search and menu are now flat 44 px circles with one hairline edge and no shadow, so the light crescent (the keycap lift) no longer sits beneath them, and the app name stays on one line and trims with an ellipsis instead of wrapping to two (owner 2026-12-01). test221 holds it.
