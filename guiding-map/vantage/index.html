@@ -164,6 +164,14 @@ html[data-daypart] :is(.sx-sky,header).sx-live::after,.sx-live.sx-sky::before{co
 /* A quiet text action for something rare or risky, away from the safe one. */
 .sx-quiet{background:none;border:0;box-shadow:none;color:inherit;opacity:.75;text-decoration:underline;text-underline-offset:3px;min-height:44px;cursor:pointer}
 
+/* The button order (owner 2026-12-02: one Material 3 order, so the main step reads at a glance). Three kinds, no keycap
+   line and no shadow: filled is the one main action, tonal is the common action, text is a rare or quiet one. Every kind
+   is a finger-tall pill in the house type; the small button is tonal by default. */
+.sx-b-fill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:0;border-radius:20px;font-family:var(--font-ui,inherit);font-size:14px;font-weight:600;box-shadow:none;background:var(--gold);color:#0d1f35;cursor:pointer}
+.sx-b-tone{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:0;border-radius:20px;font-family:var(--font-ui,inherit);font-size:14px;font-weight:600;box-shadow:none;background:rgba(138,180,248,.16);color:var(--text);cursor:pointer}
+.sx-b-text{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:0;border-radius:20px;font-family:var(--font-ui,inherit);font-size:14px;font-weight:600;box-shadow:none;background:transparent;color:var(--gold);cursor:pointer}
+.btn-sm{min-height:44px;padding:0 18px;border:0;border-bottom:0;border-radius:20px;font-family:var(--font-ui,inherit);font-size:14px;font-weight:600;box-shadow:none;background:rgba(138,180,248,.16);color:var(--text)}
+
 /* A live region a screen reader hears but the eye does not see: no layout, no scroll, still in the accessibility tree. */
 .gm-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
