@@ -5138,9 +5138,9 @@
       mvText = r.text; mvName = "life-os-move-" + ymd() + ".json";
       var c = r.code, groups = c.replace(/(.{4})(?!$)/g, "$1-");
       gmTouch("Sealed a move to another phone", "a file you share");
-      gmDlg('<div class="gm-mv" role="group" aria-label="Move to another phone">'
-        + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Move to another phone</div>'
-        + '<div style="font-size:13px;line-height:1.5;margin-bottom:10px">Your life is sealed in one file. Send it to yourself, then on the new phone open the Life OS, tap <b>Bring my life here</b> and scan this code.</div>'
+      gmDlg('<div class="gm-mv" role="group" aria-label="Move to another phone or laptop">'
+        + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Move to another phone or laptop</div>'
+        + '<div style="font-size:13px;line-height:1.5;margin-bottom:10px">Your life is sealed in one file. Send it to yourself, then on the new phone or laptop open the Life OS, tap <b>Bring my life here</b> and scan or type this code.</div>'
         + '<button class="btn btn-p" id="gmMvShare" style="width:100%;margin-bottom:10px" onclick="gmMoveShare()">Share the file</button>'
         + '<div class="gm-mv-qr" style="max-width:180px;margin:0 auto 6px">' + (window.SXQR ? SXQR.svg(MV_QR + c, "The one-time code for this move, as a QR code") : "") + '</div>'
         + '<div style="font-size:12px;color:var(--muted);text-align:center">No camera there? Type this instead:</div>'
@@ -5157,31 +5157,52 @@
     });
   };
   window.gmMoveDone = function () { mvText = null; gmClose(); };
-  // New phone: step 3 (Open the file), then step 4 (Scan the code, or type it)
-  window.gmMoveIn = function () {
-    var inp = document.createElement("input");
-    inp.type = "file"; inp.accept = ".json,application/json";
-    inp.onchange = function () {
-      var f = inp.files && inp.files[0]; if (!f) return;
-      if (f.size > 30e6) { gmToast("That file is too large to be a move file. Nothing was changed."); return; }
-      var rd = new FileReader();
-      rd.onload = function () { gmMoveAsk(String(rd.result)); };
-      rd.readAsText(f);
-    };
-    inp.click();
-  };
-  window.gmMoveAsk = function (text) {
-    var env = null; try { env = JSON.parse(text); } catch (e) {}
-    if (!env || env.kind !== MV_KIND) { gmToast("This is not a move file from the Life OS. Nothing was changed."); return false; }
-    mvText = text;
+  // New device: the file and the code in ONE dialog (owner 2026-12-02: moving a phone's life to a laptop showed a bare file
+  // chooser, and a device with no camera never saw the code box): choose or drop the move file, then type the four groups (or scan it).
+  function mvIsMove(text) { var env = null; try { env = JSON.parse(text); } catch (e) {} return !!(env && typeof env === "object" && !Array.isArray(env) && env.kind === MV_KIND); }
+  function mvInDlg() {
     var cam = typeof window.BarcodeDetector === "function";
     gmDlg('<div class="gm-mv-in"><div style="font-weight:800;font-size:15px;margin-bottom:6px">Bring my life here</div>'
-      + '<div style="font-size:13px;line-height:1.5;margin-bottom:10px">' + (cam ? 'Scan the code your old phone shows.' : 'Type the code your old phone shows.') + '</div>'
-      + (cam ? '<button class="btn btn-p" style="width:100%;margin-bottom:10px" onclick="gmMoveScan()">Scan the code</button>' : '')
+      + '<div style="font-size:13px;line-height:1.5;margin-bottom:10px">Moving from your old phone or laptop? Choose the move file it sent you, then type its code' + (cam ? ', or scan it.' : '.') + '</div>'
+      + '<button class="btn btn-s" id="gmMvPick" style="width:100%;margin-bottom:8px">Choose the file</button>'
+      + '<div id="gmMvDrop" style="border:1.5px dashed var(--border);border-radius:12px;padding:14px;text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:10px">or drop the move file here</div>'
+      + '<div id="gmMvReady" style="font-size:12.5px;margin-bottom:8px"></div>'
+      + (cam ? '<button class="btn btn-s" style="width:100%;margin-bottom:10px" onclick="gmMoveScan()">Scan the code</button>' : '')
       + '<label class="f-label" for="gmMvCode">' + (cam ? 'Or type the four groups' : 'The four groups') + '</label>'
       + '<input id="gmMvCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" style="font-family:monospace">'
       + '<div style="display:flex;gap:8px"><button class="btn ' + (cam ? 'btn-s' : 'btn-p') + '" onclick="gmMoveCode(document.getElementById(\'gmMvCode\').value)">Bring it here</button>'
-      + '<button class="btn btn-s" onclick="gmMoveDone()">Cancel</button></div></div>');
+      + '<button class="btn btn-s" onclick="gmMoveDone()">Cancel</button></div>'
+      + '<input type="file" id="gmMvFile" accept=".json,application/json" style="display:none"></div>');
+    var pick = document.getElementById("gmMvPick"), finp = document.getElementById("gmMvFile"), drop = document.getElementById("gmMvDrop");
+    if (pick && finp) pick.addEventListener("click", function () { finp.click(); });
+    if (finp) finp.addEventListener("change", function () { gmMoveFile(finp.files && finp.files[0]); });
+    if (drop) { drop.addEventListener("dragover", function (e) { e.preventDefault(); }); drop.addEventListener("drop", function (e) { e.preventDefault(); gmMoveDrop(e); }); }
+  }
+  window.gmMoveIn = function () { mvText = null; mvInDlg(); };
+  // the chosen or dropped file: read it, keep the text only if it is a move file (the code opens it on Bring it here)
+  window.gmMoveFile = function (f) {
+    if (!f) return;
+    mvText = null;                                                       // a new choice replaces the last one, even if it fails
+    var ready = document.getElementById("gmMvReady"); if (ready) ready.textContent = "";
+    if (f.size > 30e6) { gmToast("That file is too large to be a move file. Nothing was changed."); return; }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var text = String(rd.result);
+      if (!mvIsMove(text)) { gmToast("This is not a move file from the Life OS. Nothing was changed."); return; }
+      mvText = text;
+      if (ready) ready.textContent = "File ready: " + (f.name || "the move file") + ". Now type its code.";
+    };
+    rd.readAsText(f);
+  };
+  window.gmMoveDrop = function (ev) {
+    var f = ev && ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+    if (f) gmMoveFile(f); else gmToast("Drop the move file here, or choose it above.");
+  };
+  // kept from the four-step move (test168): a move file opens the same dialog; a file that is not one opens nothing
+  window.gmMoveAsk = function (text) {
+    if (!mvIsMove(text)) { gmToast("This is not a move file from the Life OS. Nothing was changed."); return false; }
+    mvText = text;
+    mvInDlg();
     return true;
   };
   // the camera is the phone's own (one photo of the code, read here by the browser's barcode reader): no video stream, no extra permission
@@ -5200,7 +5221,7 @@
     inp.click();
   };
   window.gmMoveCode = function (code) {
-    if (!mvText) return Promise.resolve(false);
+    if (!mvText) { gmToast("Choose the file first, then its code brings your life here."); return false; }
     return gmMoveOpen(mvText, code).then(function (mv) {
       var r = gmMoveApply(mv);
       mvText = null; gmClose();
@@ -5212,8 +5233,8 @@
   };
   function moveHTML() {
     var fresh = !window.P || !!window.P.example;
-    return '<div class="gm-move" style="margin-bottom:12px"><div class="info">Moving to a new phone? Nothing to set up and nothing to type: '
-      + 'the old phone seals your life into one file and shows a code; the new phone opens the file and scans the code. No server sees it.</div>'
+    return '<div class="gm-move" style="margin-bottom:12px"><div class="info">Moving to a new phone or laptop? Nothing to set up and nothing to type: '
+      + 'the old device seals your life into one file and shows a code; the new one opens the file and scans or types the code. No server sees it.</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
       + '<button class="btn ' + (fresh ? 'btn-s' : 'btn-p') + '" data-move-out onclick="gmMoveOut()">Move to another phone</button>'
       + '<button class="btn ' + (fresh ? 'btn-p' : 'btn-s') + '" data-move-in onclick="gmMoveIn()">Bring my life here</button></div></div>';
