@@ -61,7 +61,8 @@ setTimeout(()=>{
 
  // Ask tab: local AI + advisor army + guard/intel/launch, in the cockpit
  const ah=go('ask');
- ok("Ask tab renders with advisor chips", ah.length>1500 && (ah.match(/gmAskSet/g)||[]).length>=10);
+ // the advisor is picked from the question's words and shown on one quiet line; the wall of chips is gone (owner 2026-12-02)
+ ok("Ask tab renders with one quiet advisor line, no chips", ah.length>1500 && /Answering as/.test(ah) && !/class="chip/.test(ah));
  ok("Ask tab bundles Guard + Intel + Launch", /footprint/i.test(ah)&&/consensus/i.test(ah)&&/Launch the estate/.test(ah));
  // build a PAN-format string at runtime so no identifier literal sits in the repo (the PII gate scans test files too)
  const fakePan='ABCPE'+'12'+'34'+'F';
