@@ -60,7 +60,7 @@
   "contrast": "WCAG 2.2 AA, both themes, measured by guiding-map/tests/ui_audit.py",
   "phone_width_px": 390,
   "pages_on_the_standard": ["guiding-map/hub.html"],
-  "pages_on_the_premium_language": ["guiding-map/hub.html"],
+   "pages_on_the_premium_language": [],
   "generators_on_the_standard": {"governance/cockpit.py": "portal/cockpit.html", "governance/reckoner.py": "portal/reckoner/*", "governance/controls.py": "portal/navigator*", "tools/site_css.py": "website/site.css"},
   "brand_apps_with_the_basics": {"guiding-map/index.html": "the Life OS: premium values in its own token names (ops.js premiumCSS)", "guiding-map/kit/kit.css": "Vantage and every kit app: premium neutrals; an edition may still set its accent"},
   "also_on_the_language": {"exercise/web/app.css": "the exercise portal: premium neutrals, its chart colours unchanged", "docs/stylesheets/premium.css": "the docs: obsidian and ivory, serif headings, no Google Fonts"}

@@ -17,7 +17,7 @@ const a=boot({}), b=boot({"cockpit.json":{ts:now,metrics:[M("disk","amber",3,tru
       c=boot({"cockpit.json":{ts:now,metrics:[M("ok","green",3),M("ok2","green",2)]}}), s=boot({"cockpit.json":{ts:now-5*86400,metrics:[M("ok","green",3)]}}),
       w=boot({"cockpit.json":{ts:now,metrics:[M("disk","amber",3,true),M("ok","green",3)]}});
 setTimeout(()=>{
-  ok("no health check means 'Status unknown', never all clear", T(a)==="Status unknown", T(a));
+  ok("no health check means a plain set-up prompt, never all clear", T(a)==="Let's check your setup" && T(a).indexOf("clear")<0, T(a));
   ok("red items lead: '4 things need you'", T(b)==="4 things need you", T(b));
   const ib=items(b);
   ok("one open action: exactly one card is shown", ib.length===1, ib.length);

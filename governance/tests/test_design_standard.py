@@ -32,11 +32,11 @@ def test_the_command_center_shows_one_open_action_and_folds_the_rest():
     # one-open-action: one card open, the rest under "Later (n)" (design.json rules)
     hub = (ROOT / "guiding-map" / "hub.html").read_text("utf-8")
     assert STD["rules"]["max_actions_shown"] == 1 and STD["rules"]["rest_folded_as"] == "Later (n)"
-    assert "var one = all[0], later = all.slice(1);" in hub and "<summary>Later ('+later.length" in hub
+    assert "var one = all[0] || next, later = all[0] ? all.slice(1) : [];" in hub and "<summary>Later ('+later.length" in hub
     for fold in ('id="everything"', 'id="addons"', 'id="healthBox"'):
         tag = hub[hub.index(fold) - 40: hub.index(fold) + 40]
         assert "<details" in tag and " open" not in tag, fold
-    assert "Status unknown" in hub and "Status may be out of date" in hub    # no 'all clear' without a fresh check
+    assert "Let's check your setup" in hub and "Status may be out of date" in hub    # no 'all clear' without a fresh check
 
 
 def test_every_generated_page_takes_its_tokens_from_one_place(tmp_path):
@@ -208,6 +208,9 @@ def test_the_display_serif_is_self_hosted_and_matches_the_life_os():
     for rel in STD["rules"]["pages_on_the_premium_language"]:
         page = (ROOT / rel).read_text("utf-8")
         assert base64.b64encode(font).decode() in page, f"{rel}: the serif is embedded, so it works offline"
+    # every page on the design standard (the hub included, now on the shared sans): no pure black
+    for rel in STD["rules"]["pages_on_the_standard"]:
+        page = (ROOT / rel).read_text("utf-8")
         assert "#000000" not in page and not re.search(r"background:#000[;}\s]", page), f"{rel}: no pure black"
 
 
