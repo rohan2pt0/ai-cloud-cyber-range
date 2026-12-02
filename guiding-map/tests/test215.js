@@ -13,7 +13,7 @@ setTimeout(async () => {
   try {
     w.goTab("today");
     const el = d.getElementById("sxAura");
-    ok("the aura is on the page, hidden from screen readers", !!el && el.getAttribute("aria-hidden") === "true" && el.querySelectorAll("i").length === 3);
+    ok("the aura is on the page, hidden from screen readers", !!el && el.getAttribute("aria-hidden") === "true" && el.querySelectorAll("i").length === 5);
     const real = w.gmVitalsHTML;
     w.gmVitalsHTML = () => '<div id="gmVitals"><div data-state="good"></div><div data-state="low"></div></div>';
     ok("a red number makes it attention", w.gmAura() === "attention", aura());
@@ -27,9 +27,11 @@ setTimeout(async () => {
     const pr = w.fetch("https://gw.example.invalid/v1/chat/completions", { method: "POST" });
     ok("while Ask answers it is working", aura() === "working", aura());
     release(); await pr; await new Promise(r => setTimeout(r, 0));
-    ok("after the answer it goes back", aura() === "calm" || aura() === "attention", aura());
+    ok("when the answer lands it releases once", aura() === "answered", aura());
+    await new Promise(r => setTimeout(r, 1500));
+    ok("after the release it goes back", aura() === "calm" || aura() === "attention", aura());
     const css = d.getElementById("sxLux") ? d.getElementById("sxLux").textContent : "";
-    ok("the aura sits behind the page and holds still with reduced motion", /\.sx-aura\{[^}]*z-index:-1/.test(css) && /prefers-reduced-motion:reduce\)\{\.sx-aura i,\.sx-aura-h i\{transition:none\}/.test(css));
+    ok("the aura sits behind the page and holds still with reduced motion", /\.sx-aura\{[^}]*z-index:-1/.test(css) && /prefers-reduced-motion:reduce\)\{\.sx-aura i,\.sx-aura-h i[^{]*\{transition:none;animation:none!important\}/.test(css));
   } catch (err) { F++; e.push("threw " + err.message); }
   console.log("test215 aura: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x)); process.exit(F ? 1 : 0);
 }, 1500);

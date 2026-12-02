@@ -36,10 +36,12 @@ setTimeout(() => {
   doc.getElementById("gmNoteBody").value = "   ";
   doc.getElementById("gmNoteBack").click();
   ok(inbox().length === 1, "an empty note adds nothing");
-  // 5. an amount turns Spend into a one-tap log, kept in Money's own store
+  // 5. Spend opens a small form prefilled from the note; one tap logs it, kept in Money's own store
   doc.getElementById("gmNoteFab").click();
   doc.getElementById("gmNoteBody").value = "250 swiggy";
   tool("Spend").click();
+  ok(doc.getElementById("gmSpAmt") && doc.getElementById("gmSpAmt").value === "250", "Spend opens a form, prefilled from the note");
+  doc.getElementById("gmSpGo").click();
   const spend = JSON.parse(w.localStorage.getItem("gm_spend") || "[]");
   ok(spend.length === 1 && spend[0].a === 250 && spend[0].cat === "Food delivery" && spend[0].from === "editor", "Spend logs it to gm_spend", JSON.stringify(spend));
   doc.getElementById("gmNoteBody").value = "";
@@ -49,9 +51,11 @@ setTimeout(() => {
   doc.getElementById("gmNoteFab").click();
   doc.getElementById("gmNoteBody").value = "milk\neggs\nbread";
   tool("Checklist").click();
-  ok(doc.getElementById("gmNoteBody").value === "- milk\n- eggs\n- bread", "Checklist turns the lines into tick lines", doc.getElementById("gmNoteBody").value);
+  ok(doc.querySelectorAll("#gmNoteCl .gm-cl-row").length === 3, "Checklist turns the lines into tick rows", doc.querySelectorAll("#gmNoteCl .gm-cl-row").length);
+  doc.querySelector("#gmNoteCl .gm-cl-box").click();
+  ok(doc.querySelectorAll("#gmNoteCl .gm-cl-done").length === 1, "a tick moves the row down, struck through");
   doc.getElementById("gmNoteBack").click();
-  ok(inbox()[0].t === "- milk\n- eggs\n- bread", "the tick list is saved", inbox()[0].t);
+  ok(inbox()[0].t === "- [x] milk\n- [ ] eggs\n- [ ] bread", "the tick list is saved as plain tick lines", inbox()[0].t);
   // 7. Pin marks the note so it stays at the top of the Notes tab
   doc.getElementById("gmNoteFab").click();
   doc.getElementById("gmNoteBody").value = "Renew the passport";
