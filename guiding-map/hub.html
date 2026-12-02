@@ -321,9 +321,19 @@
   var APPST = {}, COCK = null, REP = null, SET = null, LOADED = 0;
   var STALE = 36 * 3600 * 1000;
   function setText(id, t){ var e = document.getElementById(id); if(e) e.textContent = t; }
+  // Plain words first (principle plain-first): the button says what it does, and the raw command is one tap away under
+  // "Show the command", so a terminal command is never the first thing a person meets on the page.
   function copyBtn(cmd, primary){
-    return '<button type="button" class="'+(primary?'primary':'')+'" data-cmd="'+esc(cmd)+'">Copy: '+esc(cmd)+'</button>';
+    if(!cmd) return "";
+    return '<button type="button" class="'+(primary?'primary':'')+'" data-cmd="'+esc(cmd)+'">Copy the command</button>'
+      + '<details class="cmd"><summary>Show the command</summary><code>'+esc(cmd)+'</code></details>';
   }
+  // How many apps the page has confirmed are answering (never a guess): shown in plain words on the top card.
+  function appsAnswer(){
+    var n = Object.keys(APPST).filter(function(t){ return APPST[t] === "up"; }).length;
+    return n === 1 ? "1 app is answering." : n + " apps are answering.";
+  }
+  var RUN_CHECK = {t:"Run a health check", w:"It tells you what needs you and what to do next.", cmd:"./securax cockpit"};
   function needsList(){
     var out = [], seen = {};
     Object.keys(APPST).forEach(function(t){
@@ -345,14 +355,16 @@
     var box = document.getElementById("needs"); if(!box || !LOADED) return;
     var all = needsList(), fresh = COCK && COCK.ts && (Date.now() - COCK.ts * 1000) < STALE;
     var lamp = document.getElementById("lamp"), red = all.filter(function(n){ return n.lvl === "red"; }).length;
-    if(!COCK){ setText("postureText", "Status unknown"); setText("postureSub", "No health check has run on this machine yet. Run  ./securax cockpit  to make one."); lamp.className = "lamp"; }
-    else if(red){ setText("postureText", red === 1 ? "1 thing needs you" : red+" things need you"); setText("postureSub", "Start with the first one when you can; the rest can wait."); lamp.className = "lamp red"; }
+    var next = null;
+    if(red){ setText("postureText", red === 1 ? "1 thing needs you" : red+" things need you"); setText("postureSub", "Start with the first one when you can; the rest can wait."); lamp.className = "lamp red"; }
     else if(all.length){ setText("postureText", "Nothing urgent"); setText("postureSub", all.length === 1 ? "One thing to look at when you have a moment." : all.length+" things to look at when you have a moment."); lamp.className = "lamp amber"; }
-    else if(!fresh){ setText("postureText", "Status may be out of date"); setText("postureSub", "The last health check is more than a day old. Run  ./securax cockpit  to refresh it."); lamp.className = "lamp"; }
+    else if(!COCK){ setText("postureText", "Let's check your setup"); setText("postureSub", appsAnswer()); lamp.className = "lamp"; next = RUN_CHECK; }
+    else if(!fresh){ setText("postureText", "Status may be out of date"); setText("postureSub", "Last check over a day ago. Run a health check to refresh it."); lamp.className = "lamp"; next = RUN_CHECK; }
     else { setText("postureText", "All clear"); setText("postureSub", "Checked "+new Date(COCK.ts * 1000).toLocaleString()+". Nothing measured needs you."); lamp.className = "lamp green"; }
     // One open action (principle one-open-action): the highest-risk item is the only card and the only primary button;
-    // everything else is folded under "Later (n)", in the same order, until the first is done.
-    var one = all[0], later = all.slice(1);
+    // everything else is folded under "Later (n)", in the same order, until the first is done. With no check yet the one
+    // step is to make one, so the card is never a dead end.
+    var one = all[0] || next, later = all[0] ? all.slice(1) : [];
     box.innerHTML = (one ? '<li class="need '+(one.lvl === "red" ? "red" : "")+'"><div class="nt">'+esc(one.t)+'</div><div class="nw">'+esc(one.w)+'</div><div class="na">'
         +(one.cmd ? copyBtn(one.cmd, true) : '')+'<a class="btn" href="portal/cockpit.html#systems">Why and how</a></div></li>' : '')
       + (later.length ? '<li class="calm later"><details><summary>Later ('+later.length+')</summary><ul class="laterlist">'
@@ -361,7 +373,7 @@
         + '<p>Finish the first one; the next moves up by itself.</p></details></li>' : '');
     [].forEach.call(box.querySelectorAll("button[data-cmd]"), function(b){
       b.addEventListener("click", function(){ var t = b.getAttribute("data-cmd");
-        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ b.textContent = "Copied. Paste it in your terminal."; }, function(){ b.textContent = t; }); });
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ b.textContent = "Copied. Paste it in your terminal."; }, function(){ b.textContent = "Copy didn't work — open the command below."; }); });
     });
     var ms = (COCK && COCK.metrics) || [], cnt = {green:0, amber:0, red:0, unknown:0};
     ms.forEach(function(m){ cnt[m.status in cnt ? m.status : "unknown"]++; });
