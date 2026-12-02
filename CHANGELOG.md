@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Life OS move: on a laptop or a new phone, "Bring my life here" is now one dialog with both steps in view — choose (or drop) the move file the old device sent, then type the four groups, or scan where the browser can; before, a laptop with no camera got a bare file chooser and never saw a code box (owner 2026-12-02; queue move-to-laptop). test244 holds it.
 - Life OS Ask: the tab says its promise once. "Your own AI answers; nothing leaves your machines." stays as the one quiet line, and the calm card when the laptop is off now just says "Turn it on once and the box comes back." with its one Set up once button, so the privacy promise is not repeated (queue clutter-audit, slice 3 of 3). test243 holds it.
 - Life OS: the monthly backup toast no longer appears on a new person's first visit, where it covered the set-up button and there was nothing yet to back up; it waits until set-up is done and never shows over the set-up sheet (test242).
 - Life OS Life map: the map now respects the five-tap answers, so answering No to a partner or to children hides the Spouse section, the Us weekly check-in and the Children section that cannot help that person; with a partner or no answer they still show (queue clutter-audit, slice 1 of 3). test241 holds it.
