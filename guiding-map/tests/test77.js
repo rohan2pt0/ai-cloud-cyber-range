@@ -11,7 +11,8 @@ const w = dom.window, doc = w.document;
 setTimeout(() => {
   try {
     const css = Array.from(doc.querySelectorAll("style")).map((s) => s.textContent).join("\n");
-    ok(/#sections \.cat-t\{font-family:var\(--sx-serif\)/.test(css), "section titles use the house display face (Google Sans Flex since 2026-12-01)");
+    const catT = (css.match(/#sections \.cat-t\{[^}]*\}/) || [""])[0];
+    ok(/font-family:var\(--font\)/.test(catT) && !/--sx-serif/.test(catT), "section titles use the text face, not the editorial serif (owner 2026-12-01)");
     ok(/prefers-reduced-motion: reduce\)\{#sections\.gm-first/.test(css), "no entrance motion for a person who asks for less motion");
     ok(/tabular-nums lining-nums/.test(css), "numbers line up");
     ok(/\.gm-d3 \.t\{text-transform:none!important/.test(css), "the daily-three heading is calm, not capitals");

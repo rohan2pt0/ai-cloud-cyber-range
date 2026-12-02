@@ -6718,9 +6718,9 @@
     h += (window.gmLockCardHTML ? gmLockCardHTML() : "");
     h += '<div class="info gm-ops-status">' + (due.length ? due.length + " ritual(s) due now (they also show on Today). " : "Nothing due today. ")
       + (broken ? broken + " habit(s) need a recovery rep." : "") + '</div>';
-    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text);font-weight:700" onclick="gmQuarter()">Quarterly check-in</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmCalendar(\'rhythm\')">Add the rhythm to my calendar</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + gmHapticsOn() + '" onclick="gmToggleHaptics()">Haptics (a light tap feel): ' + (gmHapticsOn() ? "on" : "off") + '</button></div>';
+    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);font-weight:700" onclick="gmQuarter()">Quarterly check-in</button>'
+      + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" onclick="gmCalendar(\'rhythm\')">Add the rhythm to my calendar</button>'
+      + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + gmHapticsOn() + '" onclick="gmToggleHaptics()">Haptics (a light tap feel): ' + (gmHapticsOn() ? "on" : "off") + '</button></div>';
     var cad = "";
     RITUALS.forEach(function (r) {
       var log = cadenceLog(), done = log[r.id] === r.key(new Date());
@@ -8602,7 +8602,7 @@
     if (document.getElementById("gmDesignCss")) return;
     var st = document.createElement("style"); st.id = "gmDesignCss";
     st.textContent = ""
-      + ":root{--bg:#f4f5f7;--card:#ffffff;--cardAlt:#eef1f5;--text:#101828;--muted:#475467;--border:#e4e7ec;--shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.06)}"
+      + ":root{--font:var(--font-ui);--bg:#f4f5f7;--card:#ffffff;--cardAlt:#eef1f5;--text:#101828;--muted:#475467;--border:#e4e7ec;--shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.06)}"
       + "html[data-theme=dark]{--bg:#0b111c;--card:#131b2a;--cardAlt:#1a2436;--text:#eef2f7;--muted:#a7b3c6;--border:#243049;--shadow:0 1px 2px rgba(0,0,0,.4)}"
       + "body{font-family:var(--font-ui);font-size:15px;line-height:1.5;letter-spacing:-.011em;font-feature-settings:'kern' 1,'liga' 1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}"
       + "header{padding:10px 14px}header .lt2,#app_ver{display:none}header .lt1{font-family:inherit;font-weight:700;font-size:16px;letter-spacing:-.01em}"
@@ -8665,7 +8665,14 @@
       + "html[data-theme=dark] #sections .road-col,html[data-theme=dark] #sections .okr-card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--card);border-color:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}"
       // Luxury slice 1 (owner, 2026-11-12): an editorial serif for section titles, calm labels, numbers that line up,
       // and a gentle entrance on the first render of a screen only. Nothing moves for a person who asks for less motion.
-      + "#sections .cat-t{font-family:var(--sx-serif);font-weight:400;font-size:24px;letter-spacing:-.005em;line-height:1.15;color:var(--text);margin:20px 0 10px}"
+      + "#sections .cat-t{font-family:var(--font);font-weight:500;font-size:22px;letter-spacing:0;line-height:1.15;color:var(--text);margin:20px 0 10px}"
+      // Ops page, calmer next to the Google-style look (owner 2026-12-01): the Privacy lock's Sky/Sea choice is a quiet
+      // card-alt track with a soft blue chosen half, and the page's outlined pills keep a hairline edge and wrap their label.
+      + ".gm-lock-set .sx-seg{border:1px solid var(--border);border-radius:12px;background:var(--cardAlt);-webkit-backdrop-filter:none;backdrop-filter:none}"
+      + ".gm-lock-set .sx-seg button{border:0;border-inline-start:1px solid var(--border);background:transparent;color:var(--muted);min-height:44px;font:600 14px var(--font)}"
+      + ".gm-lock-set .sx-seg button:first-child{border-inline-start:0}"
+      + ".gm-lock-set .sx-seg button[aria-checked=\"true\"]{background:rgba(138,180,248,.18);color:var(--text);font-weight:600}"
+      + "#sections .gm-ops-pill{background:transparent!important;color:var(--text)!important;border:1px solid var(--border)!important;border-radius:999px!important;font-weight:600!important;white-space:normal!important;overflow-wrap:anywhere;max-width:100%;text-align:center}"
       + ".gm-d3 .t{text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-size:13px!important}"
       + ".road-h{text-transform:none;letter-spacing:0}"
       + ".gm-hero-n,.hs .n,.gm-vv,.mval{font-variant-numeric:tabular-nums lining-nums}"
