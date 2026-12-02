@@ -495,6 +495,18 @@ nav#oskNav button.on{color:#e8eaed;background:rgba(168,199,250,.22);box-shadow:n
 .in-i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:rgba(138,180,248,.14);color:var(--gold)}
 .in-i svg{display:block;width:20px;height:20px}
 :root[data-theme="light"] .in-i{background:rgba(26,115,232,.10);color:#1a73e8}
+/* ── Life OS Material 3 tonal surfaces (owner 2026-12-02) ─────────────────────────────────────────────────────────
+   One surface for every plain card on the home estate: the card tone, a 20 px radius, no border and no gradient, and
+   the one tonal shadow in light / none in dark. Scoped to `#dash` so the shared premium pages (hub, the kit editions)
+   keep their own ivory palette and their measured contrast. */
+body:has(#dash){background:#f8fafd!important}
+html[data-theme="dark"] body:has(#dash){background:#131314!important}
+#dash{--card:#ffffff}
+html[data-theme="dark"] #dash{--card:#1e1f22}
+#dash :is(.card,.insight,.info,.road-col,.okr-card,.kc){
+  background:var(--card)!important;background-image:none!important;border:0!important;
+  border-radius:20px!important;box-shadow:0 1px 2px rgba(60,64,67,.08)!important}
+html[data-theme="dark"] #dash :is(.card,.insight,.info,.road-col,.okr-card,.kc){box-shadow:none!important}
 /* The order above must win over the app's older keycap lift (:is(button, .gm-d3 .tile) carries a class's weight, and an
    older .btn-sm rule draws an inset line): small buttons and the three kinds are flat, with no line and no lift. */
 html body .btn-sm,html body .sx-b-fill,html body .sx-b-tone,html body .sx-b-text{box-shadow:none!important;border:0!important}
