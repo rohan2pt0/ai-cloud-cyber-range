@@ -49,7 +49,7 @@ setTimeout(() => {
   H.OSK.go("wheel");
   ok("the Wheel screen is translated (Hindi)", /हर क्षेत्र को 1-10 में स्कोर करें/.test(main(H)), main(H).slice(0, 200));
   H.OSK.go("feeds");
-  ok("the Feeds screen is translated (Hindi)", /एस्टेट से अभी कुछ नहीं आया/.test(main(H)), main(H).slice(0, 200));
+  ok("the Feeds screen is translated (Hindi)", /इस डिवाइस पर अपनी सुरक्षा परिपक्वता दर्ज करें/.test(main(H)) && /हम कहाँ खड़े हैं/.test(main(H)), main(H).slice(0, 200));
   H.OSK.go("settings");
   ok("the Settings screen is translated (Hindi)", /बैकअप/.test(main(H)) && /हल्का या गहरा/.test(main(H)), main(H).slice(0, 400));
   H.OSK.go("today");
