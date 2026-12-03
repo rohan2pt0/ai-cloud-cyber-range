@@ -18,12 +18,25 @@
    "name": "Data exfiltration / breach",
    "scenario": "Sensitive or personal data copied out / leaked.",
    "steps": [
-    {"id": "triage-case", "phase": "triage", "title": "Open the case and start the regulator clock (DPDP / CERT-In / sector)", "how": "./securax respond open \"<codename>\" --kind data-breach  &&  ./securax incident open \"Data breach\" --kind ai-data-leak", "critical": true},
-    {"id": "triage-scope", "phase": "triage", "title": "Establish what data, whose, how much, and the exfiltration path", "how": "./securax respond triage <case>   (and the data inventory: what classes live where)", "critical": true},
-    {"id": "contain-cut", "phase": "contain", "title": "Cut the exfiltration path and revoke the access that was used", "how": "Block the destination; revoke the token/account; ./securax ai stop if a model egress was involved.", "critical": true},
+    {"id": "triage-case", "phase": "triage", "title": "Open the case and start the regulator clock (DPDP / CERT-In / sector)", "how": "./securax respond open \"<codename>\" --kind data-breach  &&  ./securax incident open \"Data breach\" --regulators dpdp,cert-in   (add --kind ai-data-leak when an AI model leaked it)", "critical": true},
+    {"id": "triage-scope", "phase": "triage", "title": "Establish what data, whose, how much, and the exfiltration path", "how": "Collect from each affected machine: ./securax respond kit <case> /media/usb, then ./securax respond intake <case> /media/usb/SECURAX; and the data inventory (what classes live where)", "critical": true},
+    {"id": "contain-cut", "phase": "contain", "title": "Cut the exfiltration path and revoke the access that was used", "how": "Block the destination; revoke the token/account; ./securax ai stop all --reason \"breach\" if a model egress was involved.", "critical": true},
     {"id": "eradicate-finding", "phase": "eradicate", "title": "Record the root-cause weakness with a fix-by date", "how": "./securax findings add \"<root cause>\" --severity high", "critical": false},
     {"id": "report-file", "phase": "report", "title": "File each notification before its deadline (and the affected-person notice if required)", "how": "./securax incident due  →  draft  →  file", "critical": true},
     {"id": "learn-retro", "phase": "learn", "title": "Blameless postmortem + permanent probe for the leak path", "how": "./securax playbook retro <run>  →  ./securax adversary", "critical": true}
+   ]
+  },
+  "lost-device": {
+   "name": "Lost or stolen phone or laptop",
+   "scenario": "A device that holds the Life OS, a kit app or the estate's pairing is lost, stolen or handed over unlocked.",
+   "steps": [
+    {"id": "triage-what", "phase": "triage", "title": "Write down what the device held and whether its lock was on", "how": "Life OS lock on (biometrics or the recovery phrase)? Vantage? Bank-mail access? Paired to the estate? The answers decide every step below.", "critical": true},
+    {"id": "contain-wipe", "phase": "contain", "title": "Lock or erase the device remotely", "how": "Android: Find My Device. iPhone: Find My. Laptop: the vendor's find-and-erase. Erase if it will not come back today.", "critical": true},
+    {"id": "contain-sessions", "phase": "contain", "title": "Sign the device out of the one door and revoke its access", "how": "Microsoft account, Security, sign out everywhere; remove the Life OS app's consent (it holds only its own OneDrive app folder and, if granted, Mail.Read). Tailscale: remove the device.", "critical": true},
+    {"id": "contain-estate", "phase": "contain", "title": "Rotate the estate tokens the device could use", "how": "./securax setup   (regenerates SYNC_TOKENS); rotate any AI provider key that was on it (runbook 27, section A).", "critical": true},
+    {"id": "recover-restore", "phase": "recover", "title": "Restore onto a new device from the encrypted backup or the move file", "how": "Life OS: Bring my life here (a code and a sealed file), or restore the encrypted backup with its phrase.", "critical": false},
+    {"id": "report-assess", "phase": "report", "title": "Decide if it is a notifiable breach", "how": "Personal use only: DPDP's household exemption applies, nothing to file. Holding others' personal data for an organisation: ./securax incident open \"Lost device\" --regulators dpdp,cert-in and follow docs/securax/139-BREACH-RUNBOOK.md.", "critical": true},
+    {"id": "learn-retro", "phase": "learn", "title": "Blameless postmortem: what would have made the loss harmless", "how": "./securax playbook retro <run>", "critical": true}
    ]
   },
   "zero-day": {
