@@ -55,6 +55,9 @@ setTimeout(() => {
   ok("a partner loan becomes an inflow node when partner pay is not added (40000)", !!inflow && Math.abs(inflow.value - 40000) < 1, JSON.stringify(np.nodes.map(n => [n.label, n.value])));
   ok("nothing reads Short because of it", !np.nodes.some(n => /Short/.test(n.label)), labels(np).join(", "));
   ok("the no-pay household balances", balanced(np), JSON.stringify(np.nodes.map(n => [n.label, n.in, n.out])));
+  // review fix: a shared split is drawn in whole rupees, never paise
+  const odd = w.gmFlowModel({ gross: 300000, net: 200000, exp: 90001, earners: 2, partner: { gross: 150000, net: 110000 }, loans: [{ name: "Home Loan", emi: 40001, who: "joint" }] }, {}, "me");
+  ok("split amounts are whole rupees", odd.outflows.every(o => Number.isInteger(o.amt)), JSON.stringify(odd.outflows));
   console.log("test258 money flow by who pays: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));
   w.close(); process.exit(F ? 1 : 0);
 }, 900);
