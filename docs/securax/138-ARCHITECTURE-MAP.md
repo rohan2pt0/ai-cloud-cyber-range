@@ -10,7 +10,7 @@ The diagrams are Mermaid, so GitHub and the docs site draw them; they are text, 
 | Tier | Runs on | Works when every machine is off? | What lives here |
 |---|---|---|---|
 | **1. Static** | GitHub Pages (and a second static host), cached on each device | **Yes** | Life OS, Vantage, the Command Center door, the product site and docs |
-| **2. Light estate** | Any small machine (laptop, a mini PC, a small VPS) | No | Command Center hub, AI gateway, model router, estate sync, Postgres, logs |
+| **2. Light estate** | Any small machine (laptop, a mini PC, a small VPS) | No | Command Center hub, AI gateway, model router, estate sync, logs |
 | **3. Heavy estate** | A machine with real RAM and CPU (8 GB+), or cloud model keys | No | Local models (Ollama), Chat (Open WebUI), private documents (AnythingLLM), automation (n8n), Studio |
 
 The rule (`amoeba`, no single point of failure): everything a person needs every day sits in tier 1 and keeps working with
@@ -42,7 +42,7 @@ flowchart LR
     GW["AI gateway<br/>(FastAPI :8080, guardrails)"]
     LLM["LiteLLM model router"]
     SYNC["Estate sync :8089"]
-    PG[("Postgres")]
+    PG[("Postgres<br/>(isolated, unused today)")]
     OBS["Loki + Grafana + Trivy"]
   end
 
@@ -70,8 +70,7 @@ flowchart LR
   HUB --> SYNC --> LOS
   HUB --> OWUI & ALLM & N8N
   OWUI & ALLM & N8N --> GW
-  GW --> PG
-  GW --> OBS
+  GW -->|"hash-chained audit log"| OBS
   CF --> HUB
   TS --> HUB
   GHA --> GH
@@ -104,7 +103,7 @@ flowchart TB
     ST["studio (code-server)<br/>host :8300 → 8080"]
   end
   subgraph data["network: data (internal: true, no internet)"]
-    PG[("postgres:18")]
+    PG[("postgres:18<br/>no service joins this network today")]
   end
 
   HUB -->|"/v1/"| GW
@@ -113,7 +112,6 @@ flowchart TB
   HUB -->|"/_up/chat · docs · flows · studio (health probes)"| OWUI & ALLM & N8N & ST
   GW --> LLM --> OLL
   OWUI & ALLM & N8N & ST --> LLM
-  GW --> PG
   GW -. logs .-> LOKI --> GRAF
   CFD --> HUB
 ```
@@ -159,7 +157,7 @@ sequenceDiagram
   participant G as AI gateway (:8080)
   participant R as LiteLLM router
   participant M as Model (Ollama local, or a free cloud provider)
-  participant A as Audit (Postgres + Loki)
+  participant A as Audit (hash-chained log file + Loki)
   P->>H: question
   H->>G: /v1/chat/completions
   G->>G: identity, allowance, kill switch, input rails (PII, injection, secrets)
@@ -212,7 +210,7 @@ flowchart LR
 | AI gateway | Python, FastAPI; guardrails for India-BFSI PII, injection, exfiltration, secrets; kill switch; audit chain |
 | Model routing | LiteLLM; local models on Ollama; free cloud providers (Gemini, Groq, OpenRouter, NVIDIA) |
 | Apps on a machine (tier 3) | Open WebUI, AnythingLLM, n8n, code-server |
-| Data | Device storage per key; Postgres 18 on the estate; OneDrive app folder; Vaultwarden for passwords |
+| Data | Device storage per key; estate sync (SQLite on the machine); OneDrive app folder; the gateway's hash-chained audit log; Vaultwarden for passwords; Postgres 18 (isolated on its own network, no service uses it today) |
 | Observability | Loki, Grafana; the cockpit snapshot (`governance/cockpit.py`) |
 | Security and supply chain | Trivy, gitleaks, SAST, SBOM, pinned image digests, OPA policies, Kyverno and Falco on the Kubernetes range |
 | Operations | One CLI (`./securax`, bash), standard-library Python governance modules, Docker Compose profiles, Terraform for AWS / GCP / Azure |
@@ -233,3 +231,133 @@ flowchart LR
 Where this is held: the threat models (`governance/threat-models.json`), the identity register
 (`governance/identity.json`), the growth paths (`governance/evolution.json`), and the single-point-of-failure register
 (doc 131).
+
+## 7. Data flow with trust boundaries (the threat-model view)
+
+Each dashed box is a **trust boundary**: data crossing it is checked or sealed. The number on each boundary is how many threats
+the threat models in `governance/threat-models.json` record against it (all six STRIDE ways), and how they stand today.
+
+```mermaid
+flowchart LR
+  subgraph B1["Boundary 1 · the person's device (browser storage)"]
+    APP["Life OS / Vantage"]
+    LS[("Device storage")]
+    APP <--> LS
+  end
+  subgraph B2["Boundary 2 · the share path<br/>(share sheet, chat, e-mail, drive)"]
+    FILE["Sealed file<br/>AES-256-GCM"]
+  end
+  subgraph B3["Boundary 3 · the person's cloud account"]
+    OD[("OneDrive app folder")]
+    GD[("Drive appdata, planned")]
+  end
+  subgraph B4["Boundary 4 · the air between two screens"]
+    CODE["One-time code<br/>(80 bits, QR or typed)"]
+  end
+  subgraph B5["Boundary 5 · the private network (Tailscale)"]
+    SYNC["Estate sync"]
+    PUSH["Web push"]
+  end
+  subgraph B6["Boundary 6 · the model's output (untrusted text)"]
+    GW["AI gateway<br/>rails + rejection pipeline"]
+    MOD["Models (local or cloud)"]
+  end
+  subgraph B7["Boundary 7 · the static host and the public internet"]
+    HOST["GitHub Pages + second host"]
+    NEWS["Feeds, weather, public sites"]
+  end
+  APP -->|"backup / move"| FILE --> APP
+  APP <-->|"sealed per-key changes"| OD
+  APP -.->|"planned"| GD
+  APP <-->|"pairing"| CODE
+  APP <-->|"per-key sync"| SYNC
+  SYNC --> PUSH --> APP
+  APP -->|"Ask"| GW <--> MOD
+  HOST -->|"the app itself"| APP
+  NEWS -->|"checked, no script"| APP
+```
+
+| Boundary | Threat models (each counted once, on its main boundary) | Threats | Mitigated with proof | Accepted with a date | Ruled out |
+|---|---|---|---|---|---|
+| 1 · device storage | lifeos-lock, kit-lock, lifeos-share-in, hosted-apps | 40 | 30 | 9 | 1 |
+| 2 · share path | lifeos-backup, move-phone | 18 | 16 | 2 | 0 |
+| 3 · cloud account | life-os-bank-mail, sync-mailbox | 13 | 5 | 8 | 0 |
+| 4 · between screens | (the pairing code: move-phone, sync-mailbox, counted in rows 2 and 3) | | | | |
+| 5 · private network | estate-sms-inbox, estate-web-push | 15 | 14 | 1 | 0 |
+| 6 · model output | deterministic-backbone | 9 | 9 | 0 | 0 |
+| 7 · static host, public internet | command-door, threat-news, scheme-watch, wind-flag, ci-mirror-and-second-host | 37 | 29 | 6 | 2 |
+
+Totals: **16 threat models, 132 threats**: 103 mitigated with proof, 26 accepted with a review date, 3 ruled out with a reason.
+The six `sync-mailbox` threats are accepted for the design stage only, with the mitigation each build must ship, review 2026-12-20.
+
+## 8. Deployment by scenario: what is on in each
+
+```mermaid
+flowchart TB
+  subgraph S0["Scenario A · no machine at all (today's worst case)"]
+    A1["✅ Life OS, Vantage, backup, move, OneDrive sync"]
+    A2["✅ Command Center door, site, docs"]
+    A3["✅ Command Center hub and health snapshot (queue phone-first)"]
+    A4["❌ AI answers, Chat, private docs, automation"]
+  end
+  subgraph S1["Scenario B · a small VPS (2 vCPU, 4 GB) or any always-on mini PC"]
+    B1["✅ everything in A"]
+    B2["✅ hub live, estate sync, web push, live health"]
+    B3["✅ AI gateway with free cloud models (rails redact PII first)"]
+    B4["⚠️ Chat and automation: light use only; no local models"]
+  end
+  subgraph S2["Scenario C · the laptop or a large VPS (8 GB+ RAM)"]
+    C1["✅ everything in B"]
+    C2["✅ local models (Ollama): sensitive data never leaves"]
+    C3["✅ Chat, private docs, automation, Studio"]
+  end
+  S0 --> S1 --> S2
+```
+
+The order to grow (`amoeba`): A is alive today; B removes the laptop as a single point of failure for sync, push and AI at
+low cost; C adds local models, which is the only part that truly needs RAM and CPU. Running B and C together (a VPS plus the
+laptop) is active-passive for the estate: the door already sends the person to whichever machine is up.
+
+## 9. Where personal data lives (DPDP view)
+
+```mermaid
+flowchart LR
+  subgraph DEV["On the person's devices"]
+    LS[("Device storage<br/>plain on the device, behind the app lock")]
+    BK[("Backup and move files<br/>AES-256-GCM, PBKDF2 310k")]
+  end
+  subgraph ACC["In the person's own accounts"]
+    OD[("OneDrive app folder<br/>sealed, key only on devices")]
+    GD[("Drive appdata, planned<br/>sealed, key only on devices")]
+  end
+  subgraph EST["On the person's machine (laptop or VPS)"]
+    SY[("Estate sync, SQLite<br/>not app-encrypted: host disk encryption")]
+    AU[("Gateway audit log<br/>hash-chained, tamper-evident")]
+    LG[("Loki logs<br/>after the rails")]
+    VW[("Vaultwarden<br/>its own end-to-end encryption")]
+  end
+  subgraph OUT["Leaves the person's control"]
+    CL["Free cloud models<br/>(prompts, after PII redaction)"]
+  end
+  LS --> BK
+  LS <--> OD
+  LS -.-> GD
+  LS <--> SY
+  SY --> AU
+  AU --> LG
+  LS -->|"Ask, via the gateway"| CL
+```
+
+| Store | What is in it | Encrypted how | Who holds the key | Can leave India? |
+|---|---|---|---|---|
+| Device storage | the whole Life OS | not by the app; the device lock and the app's own lock guard it | the device | no |
+| Backup and move files | everything except device-only keys | AES-256-GCM, key from PBKDF2-SHA256 × 310,000 | the person (passphrase or one-time code) | only where the person sends the file |
+| OneDrive app folder | sealed per-key changes | AES-256-GCM | the person's devices only | the person's Microsoft data region |
+| Drive mailbox (planned) | sealed per-key changes | AES-256-GCM | the person's devices only | the person's Google data region |
+| Estate sync | per-key values | **not by the app**; relies on the host's disk encryption | the machine's owner | wherever the machine is (a VPS: its region) |
+| Gateway audit log | events, hash-chained | tamper-evident, not secret | the machine's owner | wherever the machine is |
+| Cloud model calls | prompt text | TLS in transit; India PII (Aadhaar, PAN, cards…) redacted first | the provider sees the redacted text | **yes**, unless residency is set to `enforce` |
+
+Two settings matter most for DPDP: the gateway's residency mode is **off by default** (`RESIDENCY_MODE=monitor` logs, and
+`enforce` reroutes or blocks a class of data that may not leave the country), and estate sync is not app-encrypted (choose
+an Indian VPS region with disk encryption, or keep sync on the laptop). Both are queued (`residency-default-monitor`, `estate-sync-at-rest`) rather than changed silently.
