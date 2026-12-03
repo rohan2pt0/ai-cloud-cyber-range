@@ -21,10 +21,10 @@ setTimeout(()=>{
   // 1. The top card tells the truth: what opens without a laptop is here.
   const top=d.getElementById("postureText").textContent+" "+d.getElementById("postureSub").textContent;
   ok("the top card says what opens without a laptop", /without a laptop/i.test(top), top.trim());
-  // 2. Four doors open, shipped as relative links so they follow the site to any host.
-  ok("four doors open with no machine", cards.length===4, doors.join(" "));
-  ok("the doors are Life OS, Vantage, Docs and your machines",
-    doors.join(",")==="index.html,../vantage/index.html,../docs/,../command/", doors.join(" "));
+  // 2. Five doors open, shipped as relative links so they follow the site to any host.
+  ok("five doors open with no machine", cards.length===5, doors.join(" "));
+  ok("the doors are Life OS, Govern, Vantage, Docs and your machines",
+    doors.join(",")==="index.html,govern.html,../vantage/index.html,../docs/,../command/", doors.join(" "));
   ok("every door link is relative, never root-absolute", doors.every(h=>h && !h.startsWith("/")), doors.join(" "));
   // 3. Chat and the full health check stay named, are told what they need, and are never a dead link.
   const names=needs.map(cardTxt).join(" | ");
