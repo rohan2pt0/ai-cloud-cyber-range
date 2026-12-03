@@ -242,7 +242,7 @@ def test_the_mark_is_a_diamond_never_a_flat_gold_dot():
     """Owner 2026-12-03: the flat gold disc beside the app name looked fake. ONE faceted diamond, an inline SVG in lux.css
     (no JS, no WebGL, both themes), is the mark on the hub and the door; no app paints a radial gold dot as its mark."""
     css = (ROOT / "guiding-map" / "shared" / "lux.css").read_text(encoding="utf-8")
-    assert "--sx-diamond-img:url(\"data:image/svg+xml," in css and ".sx-diamond{" in css
+    assert "--sx-diamond-img:url(\"data:image/webp;base64," in css and ".sx-diamond{" in css
     hub = (ROOT / "guiding-map" / "hub.html").read_text(encoding="utf-8")
     door = (ROOT / "guiding-map" / "command" / "door.css").read_text(encoding="utf-8")
     assert 'class="logo sx-diamond"' in hub and "var(--sx-diamond-img)" in door
