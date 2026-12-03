@@ -1,0 +1,189 @@
+{
+ "about": "Each web-facing part of SecuRAX and the form a person reaches it in from a phone with every machine off (principle degrade-not-disappear). phone: full, degraded, snapshot, on-demand or none-by-design (with the reason in form). state: done, building, queued, partial or n/a. Hosts: GitHub Pages today, GitLab Pages as the second host (queue pages-second-host); every page cached on the device by its service worker.",
+ "parts": [
+  {
+   "id": "lifeos",
+   "name": "Life OS",
+   "phone": "full",
+   "form": "in-browser",
+   "state": "done",
+   "where": "app/"
+  },
+  {
+   "id": "vantage",
+   "name": "Vantage",
+   "phone": "full",
+   "form": "in-browser",
+   "state": "done",
+   "where": "vantage/"
+  },
+  {
+   "id": "door",
+   "name": "Command Center door",
+   "phone": "full",
+   "form": "static",
+   "state": "done",
+   "where": "command/"
+  },
+  {
+   "id": "hub",
+   "name": "Command Center hub",
+   "phone": "degraded",
+   "form": "static (phone mode: doors that need a machine say so)",
+   "state": "done",
+   "where": "app/hub.html"
+  },
+  {
+   "id": "site",
+   "name": "Product site and docs",
+   "phone": "full",
+   "form": "static",
+   "state": "done",
+   "where": "/ and docs/"
+  },
+  {
+   "id": "map",
+   "name": "Architecture map",
+   "phone": "full",
+   "form": "generated each build",
+   "state": "done",
+   "where": "app/map.html"
+  },
+  {
+   "id": "cockpit",
+   "name": "Cockpit (health)",
+   "phone": "degraded",
+   "form": "snapshot each build (live metrics say no data from a machine)",
+   "state": "done",
+   "where": "portal/cockpit.html"
+  },
+  {
+   "id": "govern",
+   "name": "Govern",
+   "phone": "full",
+   "form": "in-browser (catalog baked in, marks on the device)",
+   "state": "building",
+   "where": "Vantage Govern card"
+  },
+  {
+   "id": "assurance",
+   "name": "Range results (red team, purple, AI-SPM, board brief)",
+   "phone": "snapshot",
+   "form": "generated each build",
+   "state": "building",
+   "where": "app/assurance.html"
+  },
+  {
+   "id": "incident",
+   "name": "Incident clock",
+   "phone": "full",
+   "form": "in-browser (rules baked in, case on the device)",
+   "state": "queued",
+   "where": "queue incident-clock-on-phone"
+  },
+  {
+   "id": "range-lite",
+   "name": "Cyber range, lite",
+   "phone": "on-demand",
+   "form": "GitHub Codespaces from the phone browser",
+   "state": "queued",
+   "where": "queue range-in-codespaces"
+  },
+  {
+   "id": "range-tabletop",
+   "name": "Cyber range, tabletop",
+   "phone": "full",
+   "form": "in-browser",
+   "state": "queued",
+   "where": "queue tabletop-in-browser"
+  },
+  {
+   "id": "kev",
+   "name": "Known-exploited check (KEV)",
+   "phone": "full",
+   "form": "in-browser (snapshot baked in)",
+   "state": "queued",
+   "where": "queue kev-on-phone"
+  },
+  {
+   "id": "controls",
+   "name": "BFSI control library and navigator",
+   "phone": "degraded",
+   "form": "static (public starter library; the private workbook stays on a machine)",
+   "state": "queued",
+   "where": "queue controls-on-phone"
+  },
+  {
+   "id": "findings",
+   "name": "Findings register",
+   "phone": "full",
+   "form": "in-browser (Vantage registers)",
+   "state": "done",
+   "where": "Vantage registers"
+  },
+  {
+   "id": "playbooks",
+   "name": "Incident playbooks",
+   "phone": "full",
+   "form": "in-browser (Vantage playbooks)",
+   "state": "done",
+   "where": "Vantage playbooks"
+  },
+  {
+   "id": "chat",
+   "name": "Chat with AI",
+   "phone": "degraded",
+   "form": "the Life OS Ask (no model: rules and search); a model needs a machine",
+   "state": "partial",
+   "where": "queue in-browser-model-research"
+  },
+  {
+   "id": "gateway",
+   "name": "AI gateway",
+   "phone": "none-by-design",
+   "form": "its defences show on the range results page; the gateway itself needs a machine",
+   "state": "n/a",
+   "where": "app/assurance.html"
+  },
+  {
+   "id": "automation",
+   "name": "Automation (n8n)",
+   "phone": "degraded",
+   "form": "GitHub Actions schedules run the always-on jobs (scheme watch, backlog, threat news)",
+   "state": "done",
+   "where": ".github/workflows"
+  },
+  {
+   "id": "obs",
+   "name": "Logs and dashboards",
+   "phone": "snapshot",
+   "form": "the cockpit snapshot; live logs need a machine",
+   "state": "done",
+   "where": "portal/cockpit.html"
+  },
+  {
+   "id": "vault-pw",
+   "name": "Password vault",
+   "phone": "none-by-design",
+   "form": "never published: secrets stay in the device's own passkeys and password manager",
+   "state": "n/a",
+   "where": ""
+  },
+  {
+   "id": "docs-private",
+   "name": "Private documents",
+   "phone": "full",
+   "form": "in-browser reader on the device (nothing uploaded)",
+   "state": "done",
+   "where": "app/ocr"
+  },
+  {
+   "id": "models-local",
+   "name": "Local models",
+   "phone": "none-by-design",
+   "form": "needs 8 GB+ RAM; an in-browser small model is under research",
+   "state": "n/a",
+   "where": "queue in-browser-model-research"
+  }
+ ]
+}
