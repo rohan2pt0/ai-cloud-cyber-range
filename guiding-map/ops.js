@@ -3837,28 +3837,52 @@
     var base = (x && (x.name || x.type)) || ("Loan " + (i + 1));
     return /emi/i.test(base) ? String(base) : String(base) + " EMI";
   }
-  function gmFlowModel(pr, l) {
+  function gmFlowModel(pr, l, view) {
     pr = pr || {}; l = l || {};
-    var net = num(l.minc) || num(pr.net), gross = num(pr.gross);   // the typed take-home first, as the card reads it
+    var two = typeof gmEarners === "function" && gmEarners(pr) === 2;
+    var mine = typeof gmMine === "function" ? gmMine(pr) : { gross: num(pr.gross), net: num(pr.net) };
+    var part = (two && typeof gmPartner === "function") ? gmPartner(pr) : { gross: 0, net: 0 };
+    var mg = num(mine.gross) || num(mine.net), mn = num(mine.net);
+    var pg = num(part.gross) || num(part.net), pn = num(part.net);
+    var loans = pr.loans || [];
+    var anyPartnerLoan = loans.some(function (x) { return x && x.who === "partner"; });
+    if (view !== "me" && view !== "partner" && view !== "household") view = (two || anyPartnerLoan) ? "household" : "me";
+    // The household is both pays; a shared cost splits by each earner's share of the household take-home.
+    var houseNet = mn + pn, shareMe = houseNet > 0 ? mn / houseNet : 1, sharePn = houseNet > 0 ? pn / houseNet : 0;
+    var net, gross;
+    if (view === "partner") { net = pn; gross = pg || pn; }
+    else if (view === "me") { net = mn; gross = mg || mn; }
+    else { net = num(l.minc) || houseNet; gross = (mg + pg) || net; }   // the typed take-home wins, as the card reads it
     if (!gross) gross = net;                                   // only the take-home is known: treat it as the gross
     var tax = Math.max(0, gross - net);
-    var outflows = [], emis = 0;
-    (pr.loans || []).forEach(function (x, i) {
-      var e = num(x && x.emi);
-      if (e > 0) { emis += e; outflows.push({ label: loanFlowName(x, i), amt: e }); }
+    var emisAll = loans.reduce(function (a, x) { return a + num(x && x.emi); }, 0);
+    // Which loans this view carries: mine or the partner's in full; a shared loan splits by take-home share.
+    var outflows = [], pin = 0;
+    loans.forEach(function (x, i) {
+      var e = num(x && x.emi); if (e <= 0) return;
+      var who = x.who === "partner" || x.who === "joint" ? x.who : "me";
+      var amt = view === "partner" ? (who === "partner" ? e : who === "joint" ? e * sharePn : 0)
+        : view === "me" ? (who === "me" ? e : who === "joint" ? e * shareMe : 0) : e;
+      if (amt <= 0) return;
+      // In the household, a partner-paid loan whose pay is not typed is drawn as the partner's own inflow.
+      var fromPin = (view === "household" && !pn && who === "partner") ? amt : 0;
+      pin += fromPin;
+      outflows.push({ label: loanFlowName(x, i), amt: amt, pin: fromPin });
     });
     // The typed fixed-cost field holds rent, bills and EMIs together; each EMI is its own band, so take them out once.
-    var living = num(l.fFixed) ? Math.max(0, num(l.fFixed) - emis) : num(pr.exp);
-    if (living > 0) outflows.push({ label: "Living costs", amt: living });
-    var fam = num(l.fLoan); if (fam > 0) outflows.push({ label: "Family loan", amt: fam });
-    var ef = num(l.fEF); if (ef > 0) outflows.push({ label: "Emergency fund", amt: ef });
-    var sip = num(l.fSip); if (sip > 0) outflows.push({ label: "SIP", amt: sip });
-    var total = outflows.reduce(function (a, x) { return a + x.amt; }, 0);
+    var scale = view === "me" ? shareMe : view === "partner" ? sharePn : 1;
+    var living = num(l.fFixed) ? Math.max(0, num(l.fFixed) - emisAll) : num(pr.exp);
+    if (living > 0) outflows.push({ label: "Living costs", amt: living * scale, pin: 0 });
+    var fam = num(l.fLoan); if (fam > 0) outflows.push({ label: "Family loan", amt: fam * scale, pin: 0 });
+    var ef = num(l.fEF); if (ef > 0) outflows.push({ label: "Emergency fund", amt: ef * scale, pin: 0 });
+    var sip = num(l.fSip); if (sip > 0) outflows.push({ label: "SIP", amt: sip * scale, pin: 0 });
+    var total = outflows.reduce(function (a, x) { return a + x.amt - (x.pin || 0); }, 0);
     var left = Math.max(0, net - total), short = Math.max(0, total - net);
-    if (left > 0) outflows.push({ label: "Left over", amt: left });
+    if (left > 0) outflows.push({ label: "Left over", amt: left, pin: 0 });
     var nodes = [], links = [];
     var add = function (id, col, label, value) { nodes.push({ id: id, col: col, label: label, value: value, in: value, out: value }); };
     add("gross", 0, "Gross pay", gross);
+    if (pin > 0) add("pin", 0, "Partner (pay not added)", pin);
     if (tax > 0) add("tax", 1, "Tax & deductions", tax);
     add("net", 1, "Take-home", net);
     if (short > 0) add("short", 1, "Short", short);
@@ -3867,12 +3891,15 @@
     var netLeft = net;
     outflows.forEach(function (o, i) {
       var id = "o" + i; add(id, 2, o.label, o.amt);
-      var fromNet = Math.min(netLeft, o.amt), fromShort = o.amt - fromNet;
+      var fromPin = o.pin || 0;
+      if (fromPin > 0) links.push({ from: "pin", to: id, value: fromPin });
+      var rest = o.amt - fromPin;
+      var fromNet = Math.min(netLeft, rest), fromShort = rest - fromNet;
       if (fromNet > 0) links.push({ from: "net", to: id, value: fromNet });
       if (fromShort > 0) links.push({ from: "short", to: id, value: fromShort });
       netLeft -= fromNet;
     });
-    return { nodes: nodes, links: links, gross: gross, net: net, tax: tax, outflows: outflows, left: left, short: short };
+    return { nodes: nodes, links: links, gross: gross, net: net, tax: tax, outflows: outflows, left: left, short: short, view: view };
   }
   function gmRupee(v) { return "\u20b9" + Number(v || 0).toLocaleString("en-IN"); }
   // Colours only from the flow tokens, so both themes stay calm and never clash.
@@ -3951,7 +3978,7 @@
     }
     var pc = function (v) { return Math.round(v / inc * 100); };
     var fromP = function (on) { return on ? ' <span class="flowfrom">from your profile</span>' : ""; };
-    var model = gmFlowModel(pr || {}, raw);
+    var model = gmFlowModel(pr || {}, raw, "household");   // the card keeps one picture: the whole household
 
     // Ask once: when the plan is empty, the profile already knows the spending, the loan EMIs and the take-home.
     // The fixed-cost field holds rent, bills and EMIs together; each EMI is drawn as its own band, so take them out.
