@@ -46,6 +46,7 @@
     : Promise.resolve(null)).catch(function () { return null; });
   gmBuild.then(function (b) {
     var el = document.getElementById("app_ver");
+    window.gmSecondHost = (b && typeof b.second_host === "string") ? b.second_host : "";   // the same apps on a second host (Menu)
     if (!b || !b.label || !el) return;
     el.textContent = b.label;
     el.title = "Release " + b.version + (b.changes ? ", plus " + b.changes + " change(s) since it" : "") + "; build " + b.commit + (b.date ? " of " + b.date : "");
@@ -9749,6 +9750,7 @@
       + sw("Daily thought", thoughtOn(), "gmToggleThought()")
       + '</div></details>'
       + (installed ? "" : row(SXI.install, "Install as an app", "On your home screen, works offline", "gmClose();gmInstall()"))
+      + (gmSecondOk() ? row(SXI.apps, "Second address", "If GitHub is down, the same apps here", "location.href=window.gmSecondHost.replace(/\\/?$/,'/')+'app/'") : "")
       + '</div>'
       + '<div class="sx-head">Get support</div><div class="sx-rows sx-group">'
       + row(SXI.list, "How SecuRAX is built", "The map of its parts, data and security, updated with every build", "gmClose();location.href='map.html'")
@@ -9756,6 +9758,10 @@
       + '</div><div class="sx-foot">Life OS ' + esc(ver) + ' · your data stays on your devices</div>', { label: "Menu" });
   };
 
+
+  function gmSecondOk() {
+    try { return !!window.gmSecondHost && new URL(window.gmSecondHost).origin !== location.origin; } catch (e) { return false; }
+  }
 
   function tactileCSS() {
     var st = document.getElementById("gmTactileCss");
