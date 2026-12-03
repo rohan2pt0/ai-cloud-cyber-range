@@ -1,5 +1,9 @@
 # The household lens: every number for the whole family and for each earner
 
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟡 Partly built.** Spec and six queued slices; who pays each loan is merged, rupee meters and the members list are building. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
 Owner, 2026-12-03. Status: spec; built in slices (queue items `lens-*`).
 
 ## The problem
