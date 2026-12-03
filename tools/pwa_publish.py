@@ -87,6 +87,13 @@ def publish(out: pathlib.Path) -> dict:
         result["command"].append("serif.woff2")
     for sub in ("app", "vantage", "command"):
         (out / sub / "build.json").write_text(json.dumps(info, indent=1) + "\n", "utf-8")
+    try:   # the architecture map, rebuilt from the repository with this build's stamp (tools/architecture_map.py)
+        spec = importlib.util.spec_from_file_location("securax_archmap", ROOT / "tools" / "architecture_map.py")
+        amap = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(amap)
+        amap.build(out / "app" / "map.html", info)
+    except Exception as e:  # noqa: BLE001 - the apps still publish; the missing page is reported, never silent
+        result["app"].append(f"map.html ({e})")
     return result
 
 
