@@ -1,0 +1,1 @@
+Architecture map (doc 138): every diagram now shows its risks in colour (critical, high, medium), a ranked overlay names ten single points of failure, threats and vulnerabilities with evidence and the fix, the build pipeline is drawn as trust boundary 8, and a test holds the threat totals to the register.
