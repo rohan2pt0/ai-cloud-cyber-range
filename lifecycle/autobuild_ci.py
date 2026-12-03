@@ -37,14 +37,24 @@ OR_MODELS = ["deepseek/deepseek-v4.1-flash", "google/gemma-4-31b-it:free"]
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
 GEMINI_PROVIDER = "gemini"
 GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"]
+# A fourth provider on its own account and budget (owner 2026-12-03: "I have DeepSeek api key now"): DeepSeek's own API,
+# OpenAI-compatible, pay as you go and among the cheapest. The key is DEEPSEEK_API_KEY, or in a cloud session the network
+# secret the proxy adds. Flash builds; Pro is the stronger fall-back. DEEPSEEK_MODELS (comma list) overrides.
+DS_BASE = "https://api.deepseek.com"
+DS_PROVIDER = "deepseek"
+DS_MODELS = ["deepseek-flash", "deepseek-v4-pro"]
 
 
 def on_openrouter(env: dict | None = None) -> bool:
     return (os.environ if env is None else env).get("AUTOBUILD_PROVIDER", "").lower() == "openrouter"
 
 
+def on_deepseek(env: dict | None = None) -> bool:
+    return (os.environ if env is None else env).get("AUTOBUILD_PROVIDER", "").lower() == DS_PROVIDER
+
+
 def provider_id(env: dict | None = None) -> str:
-    return OR_PROVIDER if on_openrouter(env) else PROVIDER
+    return OR_PROVIDER if on_openrouter(env) else DS_PROVIDER if on_deepseek(env) else PROVIDER
 INSTRUCTIONS = ["AGENTS.md", "BUILD-CONTRACT.md", "LESSONS.md"]
 RUNG_FILE = ".autobuild-rung"    # the model that finished, for the hand-off to name in the commit's Built-by trailer; gitignored
 
@@ -74,6 +84,12 @@ def gemini_chain(env: dict | None = None) -> list[str]:
     return extra or list(GEMINI_MODELS)
 
 
+def ds_chain(env: dict | None = None) -> list[str]:
+    """DeepSeek's coding models, cheapest capable first (DEEPSEEK_MODELS overrides)."""
+    extra = [m.strip() for m in (os.environ if env is None else env).get("DEEPSEEK_MODELS", "").split(",") if m.strip()]
+    return extra or list(DS_MODELS)
+
+
 def ladder(name: str, env: dict | None = None, catalog: pathlib.Path = CATALOG) -> list[str]:
     """Every model the builder may use, as provider/model, in order. No single point of failure (owner 2026-11-20): OpenCode Go
     first, then OpenRouter (paid), then Gemini, then OpenRouter's free model, automatically, when Go fails, hangs or is out of allowance; AUTOBUILD_PROVIDER=openrouter puts
@@ -81,13 +97,16 @@ def ladder(name: str, env: dict | None = None, catalog: pathlib.Path = CATALOG) 
     go = [f"{PROVIDER}/{m}" for m in chain(name, catalog)]
     orr = [f"{OR_PROVIDER}/{m}" for m in or_chain(env)]
     gem = [f"{GEMINI_PROVIDER}/{m}" for m in gemini_chain(env)]
+    ds = [f"{DS_PROVIDER}/{m}" for m in ds_chain(env)]
     if on_openrouter(env):
-        return orr + gem + go
+        return orr + ds + gem + go
+    if on_deepseek(env):
+        return ds + orr + gem + go           # the dispatcher chose DeepSeek: its own account, its own budget
     if (os.environ if env is None else env).get("AUTOBUILD_PROVIDER", "").lower() == GEMINI_PROVIDER:
-        return gem + go + orr                # the dispatcher chose Gemini: the others are out of allowance or at their cap
+        return gem + go + orr + ds           # the dispatcher chose Gemini: the others are out of allowance or at their cap
     paid = [m for m in orr if not m.endswith(":free")]
     free = [m for m in orr if m.endswith(":free")]
-    return go + paid + gem + free         # a free model last: it is the slowest to answer and the first to be rate limited
+    return go + paid + ds + gem + free    # a free model last: it is the slowest to answer and the first to be rate limited
 
 
 def config(catalog: pathlib.Path = CATALOG) -> dict:
@@ -95,12 +114,13 @@ def config(catalog: pathlib.Path = CATALOG) -> dict:
     pid = provider_id()
     or_models = {m: {"name": m, "limit": {"context": 128000, "output": 16384}} for m in or_chain()}
     gem_models = {m: {"name": m, "limit": {"context": 128000, "output": 16384}} for m in gemini_chain()}
-    first = (or_chain() if pid == OR_PROVIDER else chain("builder", catalog))[0]
+    ds_models = {m: {"name": m, "limit": {"context": 128000, "output": 16384}} for m in ds_chain()}
+    first = (or_chain() if pid == OR_PROVIDER else ds_chain() if pid == DS_PROVIDER else chain("builder", catalog))[0]
     return {
         "$schema": "https://opencode.ai/config.json",
         "autoupdate": False,
         "share": "disabled",
-        "enabled_providers": [PROVIDER, OR_PROVIDER, GEMINI_PROVIDER],   # all, always: the next takes over when one fails
+        "enabled_providers": [PROVIDER, OR_PROVIDER, GEMINI_PROVIDER, DS_PROVIDER],   # all, always: the next takes over when one fails
         "model": f"{pid}/{first}",
         "small_model": f"{pid}/{first}",
         # the runner is thrown away after the job and holds no write token, so the agent may edit and run commands without asking;
@@ -113,7 +133,9 @@ def config(catalog: pathlib.Path = CATALOG) -> dict:
             OR_PROVIDER: {"npm": "@ai-sdk/openai-compatible", "name": "OpenRouter",
                           "options": {"baseURL": OR_BASE, "apiKey": "{env:OPENROUTER_API_KEY}"}, "models": or_models},
             GEMINI_PROVIDER: {"npm": "@ai-sdk/openai-compatible", "name": "Google AI Studio (Gemini)",
-                              "options": {"baseURL": GEMINI_BASE, "apiKey": "{env:GEMINI_API_KEY}"}, "models": gem_models}},
+                              "options": {"baseURL": GEMINI_BASE, "apiKey": "{env:GEMINI_API_KEY}"}, "models": gem_models},
+            DS_PROVIDER: {"npm": "@ai-sdk/openai-compatible", "name": "DeepSeek",
+                          "options": {"baseURL": DS_BASE, "apiKey": "{env:DEEPSEEK_API_KEY}"}, "models": ds_models}},
     }
 
 
@@ -327,7 +349,20 @@ def allowance(env: dict | None = None, http=_http) -> dict:
     except (ValueError, KeyError, TypeError):
         out[OR_PROVIDER] = {"ok": False, "why": "no answer about credit: " + cr[:120]}
     out[GEMINI_PROVIDER] = _gemini_allowance(env, http)
+    out[DS_PROVIDER] = _deepseek_allowance(env, http)
     return out
+
+
+def _deepseek_allowance(env: dict, http) -> dict:
+    """DeepSeek says its balance directly; a build needs a little credit, so under $0.20 counts as out."""
+    ans = http(DS_BASE + "/user/balance", env, None, {"Authorization": "Bearer " + env.get("DEEPSEEK_API_KEY", "placeholder")})
+    try:
+        d = json.loads(ans)
+        left = sum(float(b.get("total_balance") or 0) for b in d.get("balance_infos") or [])
+        ok = bool(d.get("is_available")) and left >= 0.2
+        return {"ok": ok, "why": f"balance: ${left:.2f}" + ("" if ok else " (top up at platform.deepseek.com)")}
+    except (ValueError, TypeError, AttributeError):
+        return {"ok": False, "why": "no answer about balance: " + ans[:120]}
 
 
 def _gemini_allowance(env: dict, http) -> dict:

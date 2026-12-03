@@ -30,6 +30,8 @@ export OPENCODE_GO_API_KEY="${OPENCODE_GO_API_KEY:-placeholder-the-proxy-adds-th
 export OPENROUTER_API_KEY="${OPENROUTER_API_KEY:-placeholder-the-proxy-adds-the-real-key}"
 # the third provider, Google AI Studio (Gemini, free, its own account): GEMINI_API_KEY, or the proxy adds it
 export GEMINI_API_KEY="${GEMINI_API_KEY:-placeholder-the-proxy-adds-the-real-key}"
+# the fourth provider, DeepSeek (its own account, pay as you go): DEEPSEEK_API_KEY, or the proxy adds it
+export DEEPSEEK_API_KEY="${DEEPSEEK_API_KEY:-placeholder-the-proxy-adds-the-real-key}"
 # No single point of failure, for money too (owner 2026-11-23): ask each provider once whether it can pay for a real build. When
 # none can, stop in seconds with exit 3 (ALL-OUT) so the caller hands the same brief to path C (a cheaper Claude model), instead
 # of four builds retrying a capped plan for 20 minutes each.

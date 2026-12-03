@@ -18,7 +18,7 @@ WF = ROOT / ".github" / "workflows" / "autobuild.yml"
 def test_the_config_reaches_only_opencode_go_and_cannot_fetch_the_web():
     cfg = ci.config()
     # two providers, never one (no single point of failure, owner 2026-11-20); still no web for the model
-    assert cfg["enabled_providers"] == ["gocode", "openrouter", "gemini"] and cfg["permission"]["webfetch"] == "deny"
+    assert cfg["enabled_providers"] == ["gocode", "openrouter", "gemini", "deepseek"] and cfg["permission"]["webfetch"] == "deny"
     assert cfg["provider"]["gocode"]["options"]["baseURL"] == ci.GO_BASE
     assert "{env:OPENCODE_GO_API_KEY}" == cfg["provider"]["gocode"]["options"]["apiKey"]
     assert ci.chain("strong")[0] == "deepseek-v4-pro" and ci.chain("builder")[0] == "deepseek-v4.1-flash"
@@ -203,7 +203,7 @@ def test_autobuild_uses_only_the_flat_opencode_go_plan():
     cfg = ci.config()
     # 2026-11-20: OpenRouter is the second provider, used only after Go fails; its spend is capped by the key's own credit
     # limit (a prepaid key, about $10, inside the owner's cap). Nothing else, and never a pay-per-use Go route (Zen).
-    assert list(cfg["provider"]) == ["gocode", "openrouter", "gemini"] and "zen" not in json.dumps(cfg).lower()
+    assert list(cfg["provider"]) == ["gocode", "openrouter", "gemini", "deepseek"] and "zen" not in json.dumps(cfg).lower()
     assert cfg["provider"]["openrouter"]["options"]["baseURL"] == "https://openrouter.ai/api/v1"
     lad = ci.ladder("builder", {})
     assert lad[0].startswith("gocode/") and lad[-1].startswith("openrouter/")   # the flat plan is always spent first
@@ -330,7 +330,7 @@ def test_openrouter_takes_over_when_opencode_go_fails(monkeypatch):
     lad = m.ladder("builder", {})
     go = [x for x in lad if x.startswith("gocode/")]
     orr = [x for x in lad if x.startswith("openrouter/")]
-    assert go and orr and sorted(lad) == sorted(go + orr + [x for x in lad if x.startswith("gemini/")]) and orr == ["openrouter/" + x for x in m.OR_MODELS]
+    assert go and orr and sorted(lad) == sorted(go + orr + [x for x in lad if x.startswith(("gemini/", "deepseek/"))]) and orr == ["openrouter/" + x for x in m.OR_MODELS]
     lad2 = m.ladder("builder", {"AUTOBUILD_PROVIDER": "openrouter"})
     assert lad2[0].startswith("openrouter/") and lad2[-1].startswith("gocode/")
     assert m.or_chain({"OPENROUTER_MODELS": "a/one, b/two"}) == ["a/one", "b/two"]
@@ -358,7 +358,7 @@ def test_a_provider_that_cannot_pay_is_seen_before_any_work():
     assert ci.out_of_allowance(capped)
     assert ci.out_of_allowance("This request requires more credits, or fewer max_tokens. You requested up to 16384 tokens, but can only afford 285.")
     assert not ci.out_of_allowance('{"choices":[{"message":{"content":"OK"}}]}')
-    answers = {"/chat/completions": capped, "/credits": '{"data":{"total_credits":0,"total_usage":0.2}}'}
+    answers = {"/chat/completions": capped, "/credits": '{"data":{"total_credits":0,"total_usage":0.2}}', "/user/balance": '{"is_available":false,"balance_infos":[]}'}
     fake = lambda url, env, body=None, headers=None: next(v for k, v in answers.items() if url.endswith(k))  # noqa: E731
     a = ci.allowance({}, http=fake)
     assert not a[ci.PROVIDER]["ok"] and "usage limit" in a[ci.PROVIDER]["why"]
@@ -436,3 +436,23 @@ def test_a_model_never_waits_on_an_open_stdin():
     out = p.stdout.read()
     p.stdin.close()
     assert rc == 0 and "stdin-closed" in out and time.time() - start < 15, (rc, out)
+
+
+def test_deepseek_is_the_fourth_builder_account_and_reads_its_own_balance():
+    """Owner 2026-12-03: DeepSeek's own API, its own account and budget. It sits after OpenRouter's paid model and before
+    Gemini by default, goes first when chosen, and its balance is read in one call: no credit means out, never a bad model."""
+    lad = ci.ladder("builder", {})
+    ds = [x for x in lad if x.startswith("deepseek/")]
+    assert ds == ["deepseek/" + m for m in ci.DS_MODELS]
+    assert lad.index(ds[0]) < min(lad.index(x) for x in lad if x.startswith("gemini/"))
+    assert ci.ladder("builder", {"AUTOBUILD_PROVIDER": "deepseek"})[0] == "deepseek/" + ci.DS_MODELS[0]
+    assert ci.ds_chain({"DEEPSEEK_MODELS": "a, b"}) == ["a", "b"]
+    cfg = ci.config()
+    d = cfg["provider"]["deepseek"]
+    assert d["options"]["baseURL"] == "https://api.deepseek.com" and d["options"]["apiKey"] == "{env:DEEPSEEK_API_KEY}"
+    ok = lambda url, env, body=None, headers=None: '{"is_available":true,"balance_infos":[{"currency":"USD","total_balance":"2.00"}]}'  # noqa: E731
+    low = lambda url, env, body=None, headers=None: '{"is_available":true,"balance_infos":[{"currency":"USD","total_balance":"0.05"}]}'  # noqa: E731
+    assert ci._deepseek_allowance({}, ok)["ok"] and "$2.00" in ci._deepseek_allowance({}, ok)["why"]
+    assert not ci._deepseek_allowance({}, low)["ok"] and "top up" in ci._deepseek_allowance({}, low)["why"]
+    assert not ci._deepseek_allowance({}, lambda *a, **k: "not json")["ok"]
+    assert "DEEPSEEK_API_KEY" in (ROOT / "lifecycle" / "delegate_here.sh").read_text("utf-8")
