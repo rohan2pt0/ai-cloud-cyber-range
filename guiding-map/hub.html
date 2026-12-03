@@ -257,6 +257,8 @@
     {t:"Life OS", i:"compass", d:"Your goals, money, health and risks", url:"index.html"},
     {t:"Govern", i:"shield", d:"Your security maturity, marked on this device", url:"govern.html"},
     {t:"Security cockpit", i:"gauge", d:"Posture by NIST CSF area (the spider web), what to do first, 80/20 and AI risk: a daily snapshot", url:"../portal/cockpit.html"},
+    {t:"Rules as code", i:"book", d:"How SecuRAX fits together: its principles, the data-classification law, capabilities and standards coverage", url:"../portal/index.html"},
+    {t:"Estate map", i:"compass", d:"Every component, the platform service it uses and how they connect", url:"../portal/estate-map.html"},
     {t:"Vantage", i:"target", d:"The leader's view: see far, decide well", url:"../vantage/index.html"},
     {t:"Docs", i:"book", d:"Guides, runbooks and every doc", url:"../docs/"},
     {t:"Your machines", i:"devices", d:"Open the Command Center on a machine of yours that is up", url:"../command/"}
@@ -282,7 +284,7 @@
     var needs = document.getElementById("needs"); if(needs) needs.textContent = "";
     var tiles = document.getElementById("tiles"); if(tiles) tiles.textContent = "";
     setText("postureText", "What opens without a laptop is here");
-    setText("postureSub", "Your Life OS, Govern, the security cockpit (a daily snapshot), Vantage and the docs open now. Chat and the live health check need your laptop or a VPS.");
+    setText("postureSub", "Your Life OS, Govern, the security cockpit, the rules as code, the estate map, Vantage and the docs open now. Chat and the live health check need your laptop or a VPS.");
     setText("ver", "hosted");
     var lamp = document.getElementById("lamp"); if(lamp) lamp.className = "lamp green";
     var more = document.getElementById("more"); if(more && more.parentNode) more.parentNode.removeChild(more);   // no terminal command can run from a static host

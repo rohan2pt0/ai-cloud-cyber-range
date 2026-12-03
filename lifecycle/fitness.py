@@ -567,7 +567,7 @@ def check_signin_declared(baseline: int) -> dict:
     return {"name": "signin-declared", "value": len(problems), "budget": 0, "unit": "problems", "ok": not problems, "note": note}
 
 
-_REACH_GENERATED = {"portal/cockpit.html": "governance/cockpit.py", "app/map.html": "tools/architecture_map.py"}
+_REACH_GENERATED = {"portal/cockpit.html": "governance/cockpit.py", "app/map.html": "tools/architecture_map.py", "portal/estate-map.html": "tools/estate_map.py"}
 
 
 def reach_declared_problems(parts: list, components: set, exists, baseline: int) -> list[str]:
