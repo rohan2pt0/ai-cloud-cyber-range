@@ -29,7 +29,7 @@ GM = ROOT / "guiding-map"
 LIFE_OS_FILES = ["index.html", "hub.html", "hub.webmanifest", "manifest.json", "sw.js", "features.js", "icon-192.png", "icon-512.png"]
 LIFE_OS_DIRS = ["fonts", "ocr"]                  # the font licence travels with the embedded font; ocr/ is the on-device document reader
 VANTAGE_FILES = ["index.html", "manifest.json", "sw.js", "icon-192.png", "icon-512.png"]
-COMMAND_FILES = ["index.html", "door.css", "door-logic.js", "door.js", "manifest.json", "sw.js"]   # its icons are the Life OS's: one copy in the repo
+COMMAND_FILES = ["index.html", "lux.css", "sans.woff2", "door.css", "door-logic.js", "door.js", "manifest.json", "sw.js"]   # its icons are the Life OS's: one copy in the repo
 COMMAND_ICONS = ["icon-192.png", "icon-512.png"]
 
 
