@@ -164,6 +164,11 @@ def rag(value, spec: dict, higher_is_better: bool = False) -> str:
     return "red" if value >= spec["red"] else ("amber" if value >= spec["amber"] else "green")
 
 
+def coverage_target(target_maturity: float) -> float:
+    """The radar's maturity target on the same scale as a coverage % (0-5 → 0-100), so a bare % never sits alone."""
+    return round(target_maturity / 5 * 100, 1)
+
+
 # ------------------------------------------------------------------------------------------------------------- collectors
 def sh(args: list[str], timeout: int = 20) -> str | None:
     try:
@@ -181,9 +186,12 @@ class Collector:
         self.facts: dict = {}
 
     def add(self, id: str, label: str, kind: str, area: str, value: str, status: str, why: str, action: str = "", cmd: str = "",
-            urgent: bool = False, importance: int = 2, trend: str = "") -> None:
-        self.metrics.append({"id": id, "label": label, "kind": kind, "area": area, "value": value, "status": status, "why": why, "action": action,
-                             "cmd": cmd, "urgent": urgent, "importance": importance, "trend": trend})
+            urgent: bool = False, importance: int = 2, trend: str = "", target: float | None = None) -> None:
+        m = {"id": id, "label": label, "kind": kind, "area": area, "value": value, "status": status, "why": why, "action": action,
+             "cmd": cmd, "urgent": urgent, "importance": importance, "trend": trend}
+        if target is not None:
+            m["target"] = target
+        self.metrics.append(m)
 
     def safe(self, fn) -> None:
         try:
@@ -541,10 +549,11 @@ class Collector:
             probs = rm.problems(m)
             cov[k] = {"pct": rm.coverage(m)["software_scope_coverage_pct"], "problems": len(probs), "map": m}
         self.facts["coverage"] = cov
+        tgt = coverage_target(cfg()["target_maturity"])
         for k, label in (("rbi", "RBI NBFC Directions"), ("cscrf", "SEBI CSCRF")):
             self.add(f"cov-{k}", f"{label}: what software covers", "KPI", "Govern", f"{cov[k]['pct']}%", rag(cov[k]["pct"], self.th["coverage_pct"], True),
                      "Share of the requirements software can address that are demonstrated or partly met. The rest is the organisation's own work or still to build.",
-                     "See the gaps" if cov[k]["pct"] < self.th["coverage_pct"]["amber"] else "", f"./securax comply {k}", importance=2, trend=f"cov_{k}")
+                     "See the gaps" if cov[k]["pct"] < self.th["coverage_pct"]["amber"] else "", f"./securax comply {k}", importance=2, trend=f"cov_{k}", target=tgt)
         broken = sum(c["problems"] for c in cov.values())
         if broken:
             self.add("covmaps", "Compliance maps consistent", "KRI", "Govern", f"{broken} problem(s)", "red", "A claim in a map points at something that no longer exists.", "Fix the maps", "./securax comply --verify", urgent=True, importance=3)
@@ -858,8 +867,25 @@ ol.do{margin:.6rem 0 0;padding-left:1.4rem}ol.do li{margin:.2rem 0}
 .ann.warn{border-color:var(--r)}.ann.warn b{color:var(--r)}.ann.caut{border-color:var(--a)}.ann.caut b{color:var(--a)}
 @media (max-width:700px){table.areas{display:block;overflow-x:auto;max-width:100%}}details.panel>summary{font-size:1.02rem}details.panel[open]>summary{margin-bottom:.6rem}
 """
-# The shared tokens and basics (doc 100) first; the cockpit keeps only its own lamp colours.
-CSS = _load("securax_design", "governance/design.py").css({"--u": "#5f6b78", "--ring": "#d0d6dd", "--on": "#fff"}, {"--u": "#8794a3", "--ring": "#33414f", "--on": "#0f141a"}) + CSS
+# The shared tokens and basics (doc 100) first, recoloured to the calm Google-style look the Life OS wears (estate-follows-look:
+# soft blue for chosen, tonal surfaces, one filled action), then the one shared look file (reuse-first) carries the craft.
+# The cockpit keeps only its own lamp colours (--u/--ring/--on) and maps the Life OS names the shared file reads (--gold/--text/--muted/--border).
+_SX_LIGHT = {"--u": "#5f6b78", "--ring": "#d0d6dd", "--on": "#fff",
+             "--bg": "#f0f2f5", "--card": "#ffffff", "--raise": "#f7f9fc", "--ink": "#111827", "--mut": "#4b5563",
+             "--line": "#e5e7eb", "--edge": "#d0d5dd", "--accent": "#1a56c4", "--action": "#8ab4f8",
+             "--on-action": "#0d1f35", "--leaf": "#8ab4f8", "--red": "#991b1b", "--amber": "#92400e", "--green": "#1e7a52",
+             "--gold": "#8ab4f8", "--goldL": "#d3e3fd", "--navy": "#0d1f35", "--text": "var(--ink)", "--muted": "var(--mut)",
+             "--border": "var(--line)", "--cardAlt": "#eef1f5", "--font-ui": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
+             "--font-display": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"}
+_SX_DARK = {"--u": "#8794a3", "--ring": "#33414f", "--on": "#0f141a",
+            "--bg": "#0a0f1c", "--card": "#16203a", "--raise": "#1d2a44", "--ink": "#ece8dd", "--mut": "#93a1bd",
+            "--line": "rgba(138,180,248,.20)", "--edge": "#33414f", "--accent": "#8ab4f8", "--action": "#8ab4f8",
+            "--on-action": "#0d1f35", "--leaf": "#8ab4f8", "--red": "#f87171", "--amber": "#fbbf24", "--green": "#4ade80",
+            "--gold": "#8ab4f8", "--goldL": "#1d2a44", "--navy": "#0d1f35", "--text": "var(--ink)", "--muted": "var(--mut)",
+            "--border": "var(--line)", "--cardAlt": "#111a30", "--font-ui": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
+            "--font-display": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"}
+CSS = _load("securax_design", "governance/design.py").css(_SX_LIGHT, _SX_DARK) \
+    + (ROOT / "guiding-map" / "shared" / "lux.css").read_text("utf-8") + CSS
 
 
 PRIMARY = ["backup", "disk", "backup_enc", "tls", "gateway", "cov-cscrf"]   # the six instruments in the pilot's line of sight
@@ -904,11 +930,25 @@ def instrument(m: dict) -> str:
             + (f"<span class='note'>{E(note)}</span>" if note else "") + f"<span class='muted'>{WORD[m['status']]}</span></a>")
 
 
+def target_line(m: dict) -> str:
+    """A score with a target (a compliance map) says how many points it is from it, so a bare % never sits alone."""
+    val, tgt = str(m.get("value", "")), m.get("target")
+    if tgt is None or not val.endswith("%"):
+        return ""
+    try:
+        cur, want = float(val.rstrip("%")), float(tgt)
+    except (TypeError, ValueError):
+        return ""
+    diff = want - cur
+    tail = f"{diff:.1f} points to go" if diff > 0 else ("on target" if diff == 0 else f"{-diff:.1f} points ahead")
+    return f"<div class='muted'>target {want:g}% · {E(tail)}</div>"
+
+
 def tile(m: dict) -> str:
     cmd = f"<div class='muted'>Do this: <code>{E(m['cmd'])}</code></div>" if m["cmd"] and m["action"] else ""
     act = f"<div><b>{E(m['action'])}</b></div>" if m["action"] else ""
     return (f"<div class='tile {m['status']}'><div class='muted'>{E(m['kind'])} · {E(m['area'])}</div><div><span class='dot {m['status']}'>{WORD[m['status']]}</span> "
-            f"<b>{E(m['label'])}</b></div><div class='v'>{E(m['value'])}</div><div class='muted'>{E(m['why'])}</div>{act}{cmd}</div>")
+            f"<b>{E(m['label'])}</b></div><div class='v'>{E(m['value'])}</div>{target_line(m)}<div class='muted'>{E(m['why'])}</div>{act}{cmd}</div>")
 
 
 def quad(key: str, title: str, sub: str, items: list[dict], limit: int = 5) -> str:
