@@ -790,7 +790,8 @@ var GM_BAL=["epf","nps","ppf","mf","fd"], GM_BALALL=["epf","nps","ppf","mf","fd"
 function gmEarners(p){ p=p||{}; return p.earners===2?2:p.earners===1?1:(+p.psal>0?2:1); }
 function gmMine(p){ p=p||{}; var q=(p.mine&&typeof p.mine==="object")?p.mine:{}, o={gross:+p.gross||0,net:+p.net||0}; GM_BALALL.forEach(function(k){o[k]=+q[k]||0;}); return o; }
 function gmPartner(p){ p=p||{}; var q=(p.partner&&typeof p.partner==="object")?p.partner:{}, o={gross:+q.gross||0,net:+q.net||+p.psal||0}; GM_BALALL.forEach(function(k){o[k]=+q[k]||0;}); return o; }
-function gmHouseholdIncome(p){ p=p||{}; return (+p.net||0)+(gmEarners(p)===2?gmPartner(p).net:0); }
+function gmMembers(p){ p=p||{}; if(Array.isArray(p.members)&&p.members.length){ return p.members.map(function(m){ m=m||{}; return {id:m.id,name:m.name,earner:m.earner,gross:+m.gross||0,net:+m.net||0}; }); } var mine=gmMine(p), out=[{id:"me",name:"You",earner:true,gross:mine.gross,net:mine.net}]; if(gmEarners(p)===2){ var pt=gmPartner(p); out.push({id:"partner",name:"Partner",earner:true,gross:pt.gross,net:pt.net}); } return out; }
+function gmHouseholdIncome(p){ return gmMembers(p).reduce(function(a,m){return a+(+m.net||0);},0); }
 function gmBalSum(o){ return GM_BAL.reduce(function(a,k){return a+(+o[k]||0);},0); }
 function gmHouseholdInvest(p){ p=p||{}; var t=gmBalSum(gmMine(p))+(gmEarners(p)===2?gmBalSum(gmPartner(p)):0); return Math.max(t,(+p.nw||0)); }   // the larger: a typed net worth may hold more than these balances
 function gmEarnersSwitch(){
