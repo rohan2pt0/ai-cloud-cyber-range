@@ -96,3 +96,11 @@ if (SX_JS) {
   fs.writeFileSync("hub.html", hubOut);
   console.log("hub.html shared look rebuilt (" + SX_JS.length + " chars).");
 }
+
+// The Command Center door (command/index.html) wears the same shared look: write command/lux.css (the shared font-face
+// plus shared/lux.css) as one file the door links before its own door.css, under its strict CSP (no inline styles).
+if (fs.existsSync(SX_FILE)) {
+  const CMD_LUX = require("path").join(__dirname, "command", "lux.css");
+  fs.writeFileSync(CMD_LUX, SX_FONT + fs.readFileSync(SX_FILE, "utf8"));
+  console.log("command/lux.css shared look rebuilt.");
+}
