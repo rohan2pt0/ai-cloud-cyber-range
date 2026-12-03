@@ -3914,7 +3914,7 @@
     var inBand = kind === "ceiling" ? value <= hiAmt : kind === "floor" ? value >= loAmt : (value >= loAmt && value <= hiAmt);
     var status = inBand ? "Healthy" : (value < loAmt ? "Low" : "High");
     var gap = "";
-    if (!inBand) gap = value > hiAmt ? "bring down by " + gmRupee(value - hiAmt) : "add " + gmRupee(loAmt - value) + " a month";
+    if (!inBand) gap = value > hiAmt ? "bring down by " + gmRupee(value - hiAmt) + " a month" : "add " + gmRupee(loAmt - value) + " a month";
     var amt = gmRupee(value), band = gmRupee(loAmt) + " to " + gmRupee(hiAmt);
     var sentence = amt + " a month (" + pct + "% of your " + baseName + "); healthy " + band + " (" + lo + " to " + hi + "%)"
       + (gap ? ", " + gap : " \u2014 healthy") + ".";
@@ -4025,8 +4025,9 @@
       return '<div class="meter" data-state="' + (inBand ? "good" : status === "High" ? "low" : "watch") + '"><div class="meter-top"><span>' + label + '</span>'
         + '<span class="meter-val">' + L.amt + ' a month <b class="meter-status" style="color:' + col + '">' + status + '</b></span></div>'
         + '<div class="meter-sub">' + L.pct + '% of your take-home</div>'
-        + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"><span class="meter-band-l">Healthy ' + L.band + ' (' + lo + '\u2013' + hi + '%)</span></div>'
-        + '<div class="meter-dot" style="left:' + cl(L.pct) + '%"><span class="meter-you">You ' + L.pct + '%</span></div></div>'
+        + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"></div>'
+        + '<div class="meter-dot" style="left:' + cl(L.pct) + '%"><span class="meter-you"' + (cl(L.pct) < 15 ? ' data-edge="start"' : cl(L.pct) > 85 ? ' data-edge="end"' : '') + '>You ' + L.pct + '%</span></div></div>'
+        + '<div class="meter-healthy">Healthy ' + L.band + ' (' + lo + '\u2013' + hi + '%)</div>'
         + '<div class="meter-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>'
         + (L.gap ? '<div class="meter-gap">' + esc(L.gap) + '</div>' : "")
         + '<div class="meter-note">' + esc(note) + '</div></div>';
@@ -9134,7 +9135,7 @@
       + ".meter-track{position:relative;height:11px;border-radius:7px;background:var(--bg);overflow:hidden}"
       + ".meter-band{position:absolute;top:0;bottom:0;background:var(--muted);opacity:.2}"
       + ".meter-dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--text);transform:translate(-50%,-50%)}"
-      + ".meter-sub{font-size:11px;color:var(--muted);margin-top:1px}.meter-gap{font-size:11.5px;font-weight:700;margin-top:3px}"
+      + ".meter-sub{font-size:11px;color:var(--muted);margin-top:1px}.meter-healthy{font-size:11.5px;font-weight:700;color:#0f4d33;margin-top:2px}html[data-theme=dark] .meter-healthy{color:var(--green)}.meter-you[data-edge=start]{transform:none;left:-6px}.meter-you[data-edge=end]{transform:translateX(-100%);left:6px}.meter-gap{font-size:11.5px;font-weight:700;margin-top:3px}"
       + ".meter-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}"
       + ".reveal{animation:gmrise .5s cubic-bezier(.2,.8,.2,1) both}"
       + "@keyframes gmfade{to{opacity:1}}@keyframes gmgrowx{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes gmrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
