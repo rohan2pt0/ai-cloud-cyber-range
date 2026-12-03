@@ -291,6 +291,7 @@ website/shared/
 portal/navigator.html
 portal/navigator/
 guiding-map/build.json
+guiding-map/map.html
 # Life OS UI-audit outputs (ui_audit.py writes these into the built dir; never commit)
 guiding-map/summary.json
 guiding-map/contrast.json
