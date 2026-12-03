@@ -68,7 +68,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       DISPATCH_HEALTH: ${{ needs.health.outputs.health }}
-      DISPATCH_OUT: ${{ runner.temp }}/dispatch.json
       FREED: ${{ inputs.freed || github.event.workflow_run.id }}
       DRY: ${{ inputs.dry && '--dry' || '' }}
     steps:
@@ -78,10 +77,12 @@ jobs:
         with: { python-version: "3.12" }
       - name: "Plan, merge what is green, start the next build"
         run: |
+          export DISPATCH_OUT="$RUNNER_TEMP/dispatch.json"     # the runner context is not allowed in a job-level env
           python3 tools/dispatcher.py run --freed "${FREED:-none}" $DRY | tee -a "$GITHUB_STEP_SUMMARY"
       - name: "Write the one Claude-round issue"
         if: inputs.dry != true
         run: |
+          DISPATCH_OUT="$RUNNER_TEMP/dispatch.json"
           [ -f "${DISPATCH_OUT%.json}.md" ] || exit 0
           gh api -X POST "repos/$GITHUB_REPOSITORY/labels" -f name=claude-round -f color=5319E7 -f description="work only Claude does (doc 140)" >/dev/null 2>&1 || true
           n="$(gh api "repos/$GITHUB_REPOSITORY/issues?labels=claude-round&state=open&per_page=1" -q '.[0].number')"

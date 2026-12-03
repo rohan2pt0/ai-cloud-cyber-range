@@ -180,3 +180,17 @@ def test_workflows_are_wired():
     ab = (ROOT / ".github" / "workflows" / "autobuild.yml").read_text()
     assert "run-name: \"autobuild · ${{ inputs.item || 'manual' }}" in ab and "dispatch.yml" in ab
     assert d.RUN_NAME.match(d.run_name("a-b.c", 2, "gemini")).groupdict() == {"item": "a-b.c", "rung": "2", "provider": "gemini"}
+
+
+def test_workflow_contexts_are_allowed_where_used():
+    """GitHub refuses a workflow that reads the runner context in a job-level env (it parsed fine as YAML; 2026-12-03)."""
+    import re
+    for wf in ("dispatch.yml", "autobuild.yml"):
+        lines = (ROOT / ".github" / "workflows" / wf).read_text().splitlines()
+        for i, line in enumerate(lines):
+            if re.match(r"^    env:\s*$", line):                      # a job-level env block
+                for body in lines[i + 1:]:
+                    if not body.startswith("      "):
+                        break
+                    assert "runner." not in body, f"{wf}: {body.strip()}"
+
