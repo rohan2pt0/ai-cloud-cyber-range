@@ -11352,6 +11352,24 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return { nodes: nodes, links: links, gross: gross, net: net, tax: tax, outflows: outflows, left: left, short: short, view: view };
   }
   function gmRupee(v) { return "\u20b9" + Number(v || 0).toLocaleString("en-IN"); }
+  // A money number is never a bare %: it says the rupees, the % of a named base, the healthy band in rupees and %
+  // and the gap in rupees to reach it. Pure, so the same lens serves every meter.
+  function gmLens(o) {
+    o = o || {};
+    var base = num(o.base), value = num(o.value), lo = num(o.lo), hi = num(o.hi);
+    var kind = o.kind || "range", baseName = o.baseName || "take-home";
+    var pct = base > 0 ? Math.round(value / base * 100) : 0;
+    var loAmt = Math.round(base * lo / 100), hiAmt = Math.round(base * hi / 100);
+    var inBand = kind === "ceiling" ? value <= hiAmt : kind === "floor" ? value >= loAmt : (value >= loAmt && value <= hiAmt);
+    var status = inBand ? "Healthy" : (value < loAmt ? "Low" : "High");
+    var gap = "";
+    if (!inBand) gap = value > hiAmt ? "bring down by " + gmRupee(value - hiAmt) : "add " + gmRupee(loAmt - value) + " a month";
+    var amt = gmRupee(value), band = gmRupee(loAmt) + " to " + gmRupee(hiAmt);
+    var sentence = amt + " a month (" + pct + "% of your " + baseName + "); healthy " + band + " (" + lo + " to " + hi + "%)"
+      + (gap ? ", " + gap : " \u2014 healthy") + ".";
+    return { pct: pct, amt: amt, band: band, status: status, inBand: inBand, gap: gap, sentence: sentence };
+  }
+  window.gmLens = gmLens;
   // Colours only from the flow tokens, so both themes stay calm and never clash.
   function gmFlowColors(m) {
     var flow = ["var(--flow1)", "var(--flow2)", "var(--flow3)", "var(--flow4)"], c = {}, oi = 0;
@@ -11449,22 +11467,24 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var fixPct = pc(fixedMeter), savRate = pc(save), freePct = pc(free);
     // A band meter: the healthy range is a soft grey band; your value is a dot; only the status word carries colour.
     function meter(label, val, lo, hi, kind, note) {
-      var inBand = kind === "ceiling" ? val <= hi : kind === "floor" ? val >= lo : (val >= lo && val <= hi);
-      var status = inBand ? "Healthy" : (val < lo ? "Low" : "High");
+      var L = gmLens({ value: val, base: inc, baseName: "take-home", lo: lo, hi: hi, kind: kind });
+      var inBand = L.inBand, status = L.status;
       var col = inBand ? "var(--green)" : status === "High" ? "var(--red)" : "var(--amber)";
       var cl = function (p) { return Math.max(0, Math.min(100, p)); };
       return '<div class="meter" data-state="' + (inBand ? "good" : status === "High" ? "low" : "watch") + '"><div class="meter-top"><span>' + label + '</span>'
-        + '<span class="meter-val">' + val + '% <b class="meter-status" style="color:' + col + '">' + status + '</b></span></div>'
-        + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"><span class="meter-band-l">healthy ' + lo + '\u2013' + hi + '%</span></div>'
-        + '<div class="meter-dot" style="left:' + cl(val) + '%"><span class="meter-you">You ' + val + '%</span></div></div>'
+        + '<span class="meter-val">' + L.amt + ' a month <b class="meter-status" style="color:' + col + '">' + status + '</b></span></div>'
+        + '<div class="meter-sub">' + L.pct + '% of your take-home</div>'
+        + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"><span class="meter-band-l">Healthy ' + L.band + ' (' + lo + '\u2013' + hi + '%)</span></div>'
+        + '<div class="meter-dot" style="left:' + cl(L.pct) + '%"><span class="meter-you">You ' + L.pct + '%</span></div></div>'
         + '<div class="meter-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>'
+        + (L.gap ? '<div class="meter-gap">' + esc(L.gap) + '</div>' : "")
         + '<div class="meter-note">' + esc(note) + '</div></div>';
     }
-    var meters = meter("Fixed costs", fixPct, 50, 60, "ceiling",
+    var meters = meter("Fixed costs", fixedMeter, 50, 60, "ceiling",
         fixPct > 60 ? "Above 60% — this quietly caps everything else. The one number to bring down." : fixPct < 50 ? "Below 50% — well under the ceiling; plenty of room." : "Within 50–60% — healthy, with room to move.")
-      + meter("Saving & investing", savRate, 15, 20, "floor",
+      + meter("Saving & investing", save, 15, 20, "floor",
         savRate >= 15 ? "At or above 15% — the number that decides when you can stop needing a salary." : "Below 15% — lift the SIP first; it compounds for decades.")
-      + meter("Guilt-free", freePct, 20, 35, "range",
+      + meter("Guilt-free", free, 20, 35, "range",
         freePct < 20 ? "Under 20% — a plan with no pleasure in it rarely survives a year." : freePct > 35 ? "Over 35% — room to move more into saving." : "Healthy (band 20–35%) — sustainable.");
 
     var F = [["fFixed", "Fixed costs — rent, EMIs, bills, groceries (₹)"], ["fLoan", "Family loan repayment (₹)"],
@@ -16563,6 +16583,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ".meter-track{position:relative;height:11px;border-radius:7px;background:var(--bg);overflow:hidden}"
       + ".meter-band{position:absolute;top:0;bottom:0;background:var(--muted);opacity:.2}"
       + ".meter-dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--text);transform:translate(-50%,-50%)}"
+      + ".meter-sub{font-size:11px;color:var(--muted);margin-top:1px}.meter-gap{font-size:11.5px;font-weight:700;margin-top:3px}"
       + ".meter-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}"
       + ".reveal{animation:gmrise .5s cubic-bezier(.2,.8,.2,1) both}"
       + "@keyframes gmfade{to{opacity:1}}@keyframes gmgrowx{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes gmrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
