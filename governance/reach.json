@@ -106,12 +106,10 @@
    "id": "govern",
    "name": "Govern",
    "phone": "full",
-   "form": "in-browser (catalog baked in, marks on the device)",
-   "state": "building",
-   "where": "app/govern.html (hosted) and the Vantage Govern card",
-   "covers": [
-    "hub:Govern"
-   ]
+   "form": "the on-device maturity page, published inside Vantage; the Govern card opens it and adds the machine numbers when they exist",
+   "state": "done",
+   "where": "vantage/govern.html",
+   "covers": []
   },
   {
    "id": "assurance",

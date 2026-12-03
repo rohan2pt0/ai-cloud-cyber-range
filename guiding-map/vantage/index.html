@@ -38,7 +38,8 @@ h3 { font-size:15px; margin:0 0 8px; }
 .muted { color:var(--muted); font-size:14px; }
 p { margin:6px 0; }
 button { font:inherit; cursor:pointer; background:var(--btn); color:var(--btn-ink); border:1px solid var(--line); border-radius:10px; padding:8px 12px; min-height:44px; }
-button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
+button.primary, a.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
+a.primary { display:inline-flex; align-items:center; min-height:44px; padding:8px 14px; border:1px solid var(--accent); border-radius:10px; text-decoration:none; }   /* a link that looks like the one filled action (works under a strict CSP: no inline handler) */
 button.ghost { background:transparent; color:var(--muted); border-color:transparent; }
 a { color:var(--ink); }
 label { display:block; font-size:14px; margin:8px 0 4px; color:var(--muted); }
@@ -6194,8 +6195,11 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
   };
   function view(f) {
     var j = cache[f.id] || K.get("~feed." + f.id, null), v = VIEWS[f.kind];
-    if (!j || !v) return "";
-    try { return K.card(K.esc(f.title || f.id), v(j, f)); } catch (e) { return ""; }
+    // Govern works on this device with no machine (owner 2026-12-03): the page that marks your maturity is published
+    // next to Vantage, so the card always opens it; the machine's numbers join it when its feed exists.
+    var mark = f.kind === "govern" ? '<p><a class="primary" href="govern.html">' + K.esc(K.t("feeds.govern_mark", "Mark your security maturity on this device")) + "</a></p>" : "";
+    if (!j || !v) return mark ? K.card(K.esc(f.title || f.id), '<p class="muted">' + K.esc(K.t("feeds.govern_none", "No numbers from a machine yet; mark where you stand here, and it stays on this device.")) + "</p>" + mark) : "";
+    try { return K.card(K.esc(f.title || f.id), v(j, f) + mark); } catch (e) { return ""; }
   }
   K.module({
     id: "feeds", label: function () { return K.term("feeds", "From the estate"); },
