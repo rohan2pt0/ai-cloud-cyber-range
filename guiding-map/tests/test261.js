@@ -6,8 +6,10 @@
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-// A ratchet: BASELINE is today's count (55, hidden axis marks excluded; was 62 before the meters and the mix card). Lower it when a screen is fixed; never raise it.
-const BASELINE = 55;
+// A ratchet: BASELINE is today's count (11, hidden axis marks excluded; was 55 before the insurance cover, the savings rate and
+// the plan-steps wording each named their rupee base, and money in the nearest ancestors counted — queue lens-no-bare-percent).
+// Lower it when a screen is fixed; never raise it.
+const BASELINE = 11;
 const prof = { name: "Fake Person", dob: "1990-05-15", country: "India", cur: "INR", gross: 300000, net: 200000, exp: 90000,
   sav: 400000, kids: [], ret: 60, loans: [{ type: "Home Loan", remaining: 1000000, rate: 8.5, emi: 20000, tenure: 120 }] };
 const mm = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
@@ -43,19 +45,31 @@ setTimeout(() => {
     if (id && tabs.indexOf(id) < 0) tabs.push(id);
   });
   const offenders = [];
+  let allText = "";
   tabs.forEach((tab) => {
     try { w.goTab(tab); w.renderAll(); } catch (er) { ok("tab " + tab + " renders", false, er.message); return; }
     const box = d.getElementById("sections") || d.body;
+    allText += " " + box.textContent;
     box.querySelectorAll("*").forEach((el) => {
       if (el.children.length) return;                  // a block: an element with no element children
       if (el.closest("[aria-hidden=true]")) return;     // a hidden scale mark (0% 50% 100%) is an axis, not a claim about money
       const text = (el.textContent || "").trim();
       if (!text || !PCT.test(text) || !shown(el)) return;
-      const parent = el.parentElement, inRow = parent && MONEY.test(parent.textContent || "");
-      if (MONEY.test(text) || inRow) return;            // the money sits beside it, in the block or its parent row
+      if (MONEY.test(text)) return;                      // the money sits in the block itself
+      let near = "";                                    // or in one of its three nearest ancestors (the row, the card)
+      for (let a = el.parentElement, hop = 0; a && hop < 3; a = a.parentElement, hop++) near += a.textContent || "";
+      if (MONEY.test(near)) return;
       offenders.push({ tab: tab, text: text.replace(/\s+/g, " ").slice(0, 160) });
     });
   });
+  // The three worst screens must say what each percentage is of, in rupees (queue lens-no-bare-percent).
+  const flat = allText.replace(/\s+/g, " ");
+  ok("insurance line shows the cover in rupees against the cover needed", /₹[\d.,]+[A-Za-z]* covered of ₹[\d.,]+[A-Za-z]* needed/.test(flat),
+    (flat.match(/[^.]*covered of[^.]*needed[^.]*/) || [""])[0].trim());
+  ok("savings-rate line shows the rupees a month", /₹[\d.,]+[A-Za-z]* a month[^.]*?gate 20%/.test(flat),
+    (flat.match(/[^.]*a month[^.]*gate 20%[^.]*/) || [""])[0].trim());
+  ok("plan steps read as N of M", /Plan steps: \d+ of \d+ ticked/.test(flat));
+  ok("plan steps have no bare percent", !/% ticked/.test(flat));
   const n = offenders.length;
   console.log("percentages with no money beside them: " + n + " (baseline " + BASELINE + ")");
   offenders.slice(0, 15).forEach((o, i) => console.log("  " + String(i + 1).padStart(2) + " [" + o.tab + "] " + o.text));

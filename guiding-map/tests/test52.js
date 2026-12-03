@@ -30,7 +30,7 @@ setTimeout(() => {
   ok("units are plain words, not codes", !units.includes("ppl") && !units.includes("str"), units.join(","));
   ok("the two networks have their own names", /Contacts abroad/.test(sec().textContent) && /Professional network/.test(sec().textContent));
   ok("no card is still called Global Network", !/Global Network/.test(sec().textContent));
-  ok("the plan line replaces the old System line", !/System:/.test(sec().textContent) && /Plan steps: \d+% ticked/.test(sec().textContent));
+  ok("the plan line replaces the old System line", !/System:/.test(sec().textContent) && /Plan steps: \d+ of \d+ ticked/.test(sec().textContent));
   ok("the legend speaks plainly", /the vital few/.test(sec().textContent));
   console.log("test52 honest pillars: " + P + " passed, " + F + " failed"); if (F) { e.forEach(x => console.log("  " + x)); process.exit(1); } process.exit(0);
 }, 1500);

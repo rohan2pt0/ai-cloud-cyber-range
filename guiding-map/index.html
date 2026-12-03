@@ -2174,6 +2174,7 @@ function statusHTML(word, colour){
 
 function cardK(i){
   var k=KPIs[i]; var cp=combinedPct(k); var st=statusOf(cp); var mt=metricType(k);
+  var kdone=checkedArr("k",k.id).length, ktot=k.steps?k.steps.length:0;   // say "N of M steps", never a bare percent
   var units={ppl:"people",str:"streams",mo:"months",x:"\u00D7 today's income",bks:"books",lang:"languages",hrs:"hours",min:"minutes",done:"done"};
   var unit=units[k.unit]||k.unit;
   var badges='<div class="badges">'+(k.pareto?'<span class="cb cb-p">\u2B50</span>':'')+'<span class="cb" style="background:var(--navy);color:#fff">'+({KGI:"Goal",KAI:"Activity",KPI:"Measure"}[mt]||mt)+'</span></div>';
@@ -2182,14 +2183,14 @@ function cardK(i){
     return '<div class="kc" onclick="openK('+i+')"><div class="ab"></div>'+badges
      +'<div class="kv">\u2014<span class="ku">'+unit+'</span></div>'
      +'<div class="kl">'+k.label+'</div>'
-     +'<div class="sys-prog">Plan steps: '+sysPct(k,"k")+'% ticked</div>'
+     +'<div class="sys-prog">Plan steps: '+kdone+' of '+ktot+' ticked</div>'
      +'<div class="sys-prog" style="color:var(--muted);font-weight:500">Tap to add yours</div>'
      +'<div class="ptrack"><div class="pfill" style="width:0%"></div></div></div>';
   }
   return '<div class="kc '+(st==="on"?"":st)+'" onclick="openK('+i+')"><div class="ab"></div>'+badges
    +'<div class="kv">'+kVal(k)+'<span class="ku">'+unit+'</span></div>'
    +'<div class="kl">'+k.label+'</div>'
-   +'<div class="sys-prog">Plan steps: '+sysPct(k,"k")+'% ticked</div>'
+   +'<div class="sys-prog">Plan steps: '+kdone+' of '+ktot+' ticked</div>'
    +statusHTML(st==="on"?"On track":st==="caution"?"Building":"Not started", st==="on"?"var(--green)":st==="caution"?"var(--amber)":"var(--muted)")
    +'<div class="ptrack"><div class="pfill" style="width:'+cp+'%"></div></div></div>';
 }
@@ -2274,7 +2275,12 @@ function renderMap(E){
   h+='<div class="cat-t">\u2696 Life Score — seven pillars in balance (finance is just one)</div><div class="afp-wrap">'+pill+'</div>';
   // next moves
   h+='<div class="cat-t">\u26A1 Your two highest-leverage moves right now</div><div class="grid">';
-  if(topKRI) h+='<div class="kc behind" onclick="curTab=\'risk\';renderAll();window.scrollTo(0,0)"><div class="ab"></div><div class="kl">\uD83D\uDEE1 Close your biggest gap (risk signal)</div><div class="sys-prog" style="margin-top:6px">'+topKRI.label+' — only '+sysPct(topKRI,"r")+'% covered. Tap to open the Shield.</div></div>';
+  if(topKRI){
+    var insHeld=gmMine(P).term+(gmEarners(P)===2?gmPartner(P).term:0);   // what the person holds today, in rupees
+    var insNeed=topKRI.id==="r_life"?(window.gmTermNeed?gmTermNeed(P.gross||P.net,true):(P.gross||P.net||0)*120):0;   // the cover the benchmark asks for
+    var coverTxt=topKRI.id==="r_life"?money(insHeld)+' covered of '+money(insNeed)+' needed ('+sysPct(topKRI,"r")+'%)':'only '+sysPct(topKRI,"r")+'% covered';
+    h+='<div class="kc behind" onclick="curTab=\'risk\';renderAll();window.scrollTo(0,0)"><div class="ab"></div><div class="kl">\uD83D\uDEE1 Close your biggest gap (risk signal)</div><div class="sys-prog" style="margin-top:6px">'+topKRI.label+' — '+coverTxt+'. Tap to open the Shield.</div></div>';
+  }
   if(pend.length) h+='<div class="kc caution" onclick="curTab=\'today\';renderAll();window.scrollTo(0,0)"><div class="ab"></div><div class="kl">\u2600 Do today (activity)</div><div class="sys-prog" style="margin-top:6px">'+pend.length+' leading action(s) pending: '+pend.map(function(h){return h.name;}).slice(0,3).join(", ")+'. Tap for Today.</div></div>';
   h+='</div></div>';
   return h;
@@ -3126,7 +3132,7 @@ function renderPlaybook(){
   +'<div class="road-col"><div class="road-h">Emergency fund target</div><div class="road-i">'+M(efTarget)+' (6\u00d7 monthly essentials'+(fin(efL)?' \u00B7 you hold '+M(efL):'')+')</div></div>'
   +'<div class="road-col"><div class="road-h">Financial independence</div><div class="road-i">'+M(fire)+' (25\u00d7 annual expenses \u2014 the 4% rule; use 30\u00d7 for extra margin in India)</div></div>'
   +'<div class="road-col"><div class="road-h">Term life cover band</div><div class="road-i">'+M(coverLo)+' \u2013 '+M(coverHi)+' (10\u201315\u00d7 annual income, pure term only)</div></div>'
-  +'<div class="road-col"><div class="road-h">Savings rate</div><div class="road-i">'+(srate!==null?srate+"%":"\u2014")+' now \u00B7 gate 20% \u00B7 every +10% pulls independence years closer</div></div>'
+  +'<div class="road-col"><div class="road-h">Savings rate</div><div class="road-i">'+(srate!==null?srate+"% ("+M(net-exp)+" a month)":"\u2014")+' now \u00B7 gate 20% \u00B7 every +10% pulls independence years closer</div></div>'
  +'</div>';
 
  x+=sec('S1','Protect \u2014 close ruin risk first',
