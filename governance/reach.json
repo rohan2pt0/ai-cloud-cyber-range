@@ -1,5 +1,5 @@
 {
- "about": "Each web-facing part of SecuRAX and the form a person reaches it in from a phone with every machine off (principle degrade-not-disappear). phone: full, degraded, snapshot, on-demand or none-by-design (with the reason in form). state: done, building, queued, partial or n/a. Hosts: GitHub Pages today, GitLab Pages as the second host (queue pages-second-host); every page cached on the device by its service worker.",
+ "about": "Each web-facing part of SecuRAX and the form a person reaches it in from a phone with every machine off (principle degrade-not-disappear). phone: full, degraded, snapshot, on-demand or none-by-design (with the reason in form). state: done, building, queued, partial or n/a. Hosts: GitHub Pages today, GitLab Pages as the second host (queue pages-second-host); every page cached on the device by its service worker. covers: the web-facing components (compose:<service> with ports, page:<dir> the PWA publish writes, hub:<tile>) each entry answers for; fitness reach-declared fails a component no entry covers, a done entry whose path is missing, and more queued entries than the baseline.",
  "parts": [
   {
    "id": "lifeos",
@@ -7,7 +7,11 @@
    "phone": "full",
    "form": "in-browser",
    "state": "done",
-   "where": "app/"
+   "where": "app/",
+   "covers": [
+    "page:app",
+    "hub:Life OS"
+   ]
   },
   {
    "id": "vantage",
@@ -15,7 +19,11 @@
    "phone": "full",
    "form": "in-browser",
    "state": "done",
-   "where": "vantage/"
+   "where": "vantage/",
+   "covers": [
+    "page:vantage",
+    "hub:Vantage"
+   ]
   },
   {
    "id": "door",
@@ -23,7 +31,11 @@
    "phone": "full",
    "form": "static",
    "state": "done",
-   "where": "command/"
+   "where": "command/",
+   "covers": [
+    "page:command",
+    "hub:Your machines"
+   ]
   },
   {
    "id": "hub",
@@ -31,7 +43,11 @@
    "phone": "degraded",
    "form": "static (phone mode: doors that need a machine say so)",
    "state": "done",
-   "where": "app/hub.html"
+   "where": "app/hub.html",
+   "covers": [
+    "compose:guiding-map",
+    "hub:Guiding Map"
+   ]
   },
   {
    "id": "site",
@@ -39,7 +55,10 @@
    "phone": "full",
    "form": "static",
    "state": "done",
-   "where": "/ and docs/"
+   "where": "/ and docs/",
+   "covers": [
+    "hub:Docs"
+   ]
   },
   {
    "id": "map",
@@ -55,7 +74,10 @@
    "phone": "degraded",
    "form": "snapshot each build (live metrics say no data from a machine)",
    "state": "done",
-   "where": "portal/cockpit.html"
+   "where": "portal/cockpit.html",
+   "covers": [
+    "hub:Health at a glance"
+   ]
   },
   {
    "id": "govern",
@@ -135,7 +157,11 @@
    "phone": "degraded",
    "form": "the Life OS Ask (no model: rules and search); a model needs a machine",
    "state": "partial",
-   "where": "queue in-browser-model-research"
+   "where": "queue in-browser-model-research",
+   "covers": [
+    "compose:open-webui",
+    "hub:Chat"
+   ]
   },
   {
    "id": "gateway",
@@ -143,7 +169,11 @@
    "phone": "none-by-design",
    "form": "its defences show on the range results page; the gateway itself needs a machine",
    "state": "n/a",
-   "where": "app/assurance.html"
+   "where": "app/assurance.html",
+   "covers": [
+    "compose:gateway"
+   ],
+   "reason": "an API with no screen of its own; what it defends shows on the range results page"
   },
   {
    "id": "automation",
@@ -151,7 +181,11 @@
    "phone": "degraded",
    "form": "GitHub Actions schedules run the always-on jobs (scheme watch, backlog, threat news)",
    "state": "done",
-   "where": ".github/workflows"
+   "where": ".github/workflows",
+   "covers": [
+    "compose:n8n",
+    "hub:Automation"
+   ]
   },
   {
    "id": "obs",
@@ -159,7 +193,10 @@
    "phone": "snapshot",
    "form": "the cockpit snapshot; live logs need a machine",
    "state": "done",
-   "where": "portal/cockpit.html"
+   "where": "portal/cockpit.html",
+   "covers": [
+    "compose:grafana"
+   ]
   },
   {
    "id": "vault-pw",
@@ -167,7 +204,11 @@
    "phone": "none-by-design",
    "form": "never published: secrets stay in the device's own passkeys and password manager",
    "state": "n/a",
-   "where": ""
+   "where": "",
+   "covers": [
+    "compose:vaultwarden"
+   ],
+   "reason": "a secret store is never published to the web by design; on a phone the device's own passkeys and password manager hold secrets"
   },
   {
    "id": "docs-private",
@@ -175,7 +216,11 @@
    "phone": "full",
    "form": "in-browser reader on the device (nothing uploaded)",
    "state": "done",
-   "where": "app/ocr"
+   "where": "app/ocr",
+   "covers": [
+    "compose:anythingllm",
+    "hub:Private Docs"
+   ]
   },
   {
    "id": "models-local",
@@ -183,7 +228,32 @@
    "phone": "none-by-design",
    "form": "needs 8 GB+ RAM; an in-browser small model is under research",
    "state": "n/a",
-   "where": "queue in-browser-model-research"
+   "where": "queue in-browser-model-research",
+   "reason": "local models need a machine with 8 GB+ RAM; an in-browser small model is under research"
+  },
+  {
+   "id": "studio",
+   "name": "Studio (browser IDE)",
+   "phone": "none-by-design",
+   "form": "a browser IDE on the machine that runs it; not published",
+   "state": "n/a",
+   "where": "",
+   "covers": [
+    "compose:studio"
+   ],
+   "reason": "VS Code in the browser edits a running machine's own files and needs a keyboard; on a phone, GitHub's web editor covers small edits"
+  },
+  {
+   "id": "estate-sync",
+   "name": "Estate sync service",
+   "phone": "none-by-design",
+   "form": "an API the apps call to sync between devices; it has no page of its own",
+   "state": "n/a",
+   "where": "",
+   "covers": [
+    "compose:estate-sync"
+   ],
+   "reason": "an API with no screen; the apps that use it carry the phone view"
   }
  ]
 }
