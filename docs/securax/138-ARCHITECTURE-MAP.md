@@ -1,5 +1,9 @@
 # 138 · Architecture map: what SecuRAX is made of, where it runs, how data moves
 
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟢 Built.** The architecture map (2026-12-03): high and low level design, data flows, network, tech stack, trust boundaries computed from the threat models, deployment by scenario and where personal data lives. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
 One page to see the whole estate: the high-level picture, the parts inside each layer, how data flows, the network,
 and the tech stack. Drawn from the code as it is on 2026-12-03 (`local/compose/docker-compose.yml`,
 `local/compose/guiding-map.conf`, `tools/pwa_publish.py`, `governance/identity.json`, `governance/threat-models.json`).

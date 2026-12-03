@@ -157,6 +157,7 @@ securax/134-USE-IT-NOW.md: [green, "In force from 11 November 2026: a feature fr
 securax/135-SYSTEMS-THAT-DELIVER.md: [amber, "Decided 11 November 2026: PARA as one shelf in every app and one loop; the build follows the freeze, in small slices."]
 securax/136-NATURE-ATLAS.md: [amber, "Started 14 November 2026: the atlas and its evidence are in place; the rings and the lock's aurora use it; the other wonders follow in slices (queue nature-atlas)."]
 securax/137-AUTOMATION.md: [amber, "Bank alerts arrive by themselves from the Outlook inbox with one tap (slice 1b) and from an SMS forwarder (owner fallback); Gmail, web push, the monthly CAS and Kite are next."]
+securax/138-ARCHITECTURE-MAP.md: [green, "The architecture map (2026-12-03): high and low level design, data flows, network, tech stack, trust boundaries computed from the threat models, deployment by scenario and where personal data lives."]
 specs/queue-plan-2026-11.md: [green, "The re-planned queue (2026-11-24): its Now list, gates and Later counts come from governance/queue.json, which tests and fitness hold."]
 specs/superapp-plan-2026-11.md: [red, "A plan, not a build (2026-11-25): the evidence, what exists, and the six small additions that make the Life OS one app without bloat. Each turns the light as its slice ships."]
 specs/horizon-watch-plan.md: [red, "A plan, not a build (2026-11-25): six global waves checked against the person's own numbers, each with its fixes; a feed from reputable forums; forecast practice. Each slice turns the light."]
