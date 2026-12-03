@@ -7,6 +7,7 @@ const SHELL = [
   "./",
   "./index.html",
   "./hub.html",
+  "./map.html",
   "./features.js",
   "./manifest.json",
   "./hub.webmanifest",

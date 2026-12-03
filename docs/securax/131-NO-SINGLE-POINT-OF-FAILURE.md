@@ -100,6 +100,8 @@ Then the checks:
 Both are built and sleep until you add their secrets; without them each run logs one line and succeeds.
 
 - **The site** also goes to **Cloudflare Pages** (project `securax`, made by the workflow on its first run) from the same built folder as GitHub Pages (`.github/workflows/docs.yml`).
+- **The site, a second time, with no secret:** the GitLab mirror builds it again on **GitLab Pages** (`.gitlab-ci.yml`, job `pages`: the same `bash website/build.sh`, the same files as GitHub Pages). Its address is `https://<namespace>.gitlab.io/<project>/`; put it in `brand.env` as `SECOND_HOST_URL`, and the Command Center door and the Life OS Menu offer it. **One owner step:** the GitLab project is private, so set Settings > General > Visibility > Pages to **Everyone**, or the second address asks for a GitLab login.
+- **Drill, GitHub unreachable:** open the second address; the installed apps keep working from their cache.
 - **The code** goes to a private **GitLab** project, all branches and tags, on every push to main and once a day (`.github/workflows/mirror.yml`). This is the always-on path. The laptop mirror (`./securax continuity mirror setup`, doc 84) is the fallback.
 
 Your four steps, about ten minutes:

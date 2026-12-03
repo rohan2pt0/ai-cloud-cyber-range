@@ -2,11 +2,13 @@
 hide: [navigation, toc]
 ---
 
-# SecuRAX documentation
+<div class="sx-docs-hero" markdown>
+# Your own AI estate, on your own machine
 
-**Your own AI estate, on your own machine.** It brings chat, a digital twin, a life cockpit, private documents and
-automation behind one guarded gateway. Private data stays local, cloud models are optional, and every claim is backed
-by a test.
+It brings chat, a digital twin, a life cockpit, private documents and automation behind one guarded gateway, keeping your data local.
+
+[Get started](get-started/quickstart.md){ .md-button .md-button--primary }
+</div>
 
 <!-- features:start -->
 ## Everything SecuRAX can do

@@ -22,6 +22,9 @@ import pathlib
 import shutil
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import pages_csp  # noqa: E402  (a sibling module: tools/ is not a package)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GM = ROOT / "guiding-map"
 
@@ -38,6 +41,15 @@ def _buildinfo() -> dict:
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.info(ROOT)
+
+
+def _second_host() -> str:
+    """The second static host's address (brand.env SECOND_HOST_URL, or the environment): https only, else empty."""
+    spec = importlib.util.spec_from_file_location("securax_config", ROOT / "governance" / "config.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    val = mod.values().get("SECOND_HOST_URL", "").strip()
+    return val if val.startswith("https://") else ""
 
 
 def _copy(src_dir: pathlib.Path, dst: pathlib.Path, files: list[str], dirs: list[str]) -> list[str]:
@@ -62,7 +74,7 @@ def _copy(src_dir: pathlib.Path, dst: pathlib.Path, files: list[str], dirs: list
 
 def publish(out: pathlib.Path) -> dict:
     """Copy both apps under `out` and return {"app": [...missing], "vantage": [...missing], "build": {...}}."""
-    info = _buildinfo()
+    info = dict(_buildinfo(), second_host=_second_host())
     result = {"app": _copy(GM, out / "app", LIFE_OS_FILES, LIFE_OS_DIRS),
               "vantage": _copy(GM / "vantage", out / "vantage", VANTAGE_FILES, []),
               "command": _copy(GM / "command", out / "command", COMMAND_FILES, []), "build": info}
@@ -78,6 +90,14 @@ def publish(out: pathlib.Path) -> dict:
         result["command"].append("serif.woff2")
     for sub in ("app", "vantage", "command"):
         (out / sub / "build.json").write_text(json.dumps(info, indent=1) + "\n", "utf-8")
+    try:   # the architecture map, rebuilt from the repository with this build's stamp (tools/architecture_map.py)
+        spec = importlib.util.spec_from_file_location("securax_archmap", ROOT / "tools" / "architecture_map.py")
+        amap = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(amap)
+        amap.build(out / "app" / "map.html", info)
+    except Exception as e:  # noqa: BLE001 - the apps still publish; the missing page is reported, never silent
+        result["app"].append(f"map.html ({e})")
+    result["csp"] = pages_csp.stamp_tree(out)   # Pages sends no headers: each page carries its own policy (tools/pages_csp.py)
     return result
 
 

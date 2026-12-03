@@ -18,6 +18,11 @@
 .sx-check.on::after, .done > .sx-check::after, .sx-check[aria-pressed="true"]::after{content:"";position:absolute;left:19px;top:14px;width:6px;height:12px;border:solid #1b1406;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
 
 /* The crest: a monogram in a polished gold ring. */
+/* The diamond (owner 2026-12-03: "the fake gold dot looks so odd, add a diamond"): ONE faceted brilliant, side view, as an
+   inline SVG so it needs no JS, no WebGL and no file; cool white to ice blue with a calm hint of fire; reads in both themes
+   from 28 to 64 px. Use class sx-diamond (size with --sx-diamond) or var(--sx-diamond-img) where a class cannot go. */
+:root{--sx-diamond-img:url("data:image/svg+xml,%3Csvg xmlns='http:%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='t' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.55' stop-color='%23eef6ff'/%3E%3Cstop offset='1' stop-color='%23cfe2f6'/%3E%3C/linearGradient%3E%3ClinearGradient id='p' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23d9e9fa'/%3E%3Cstop offset='1' stop-color='%2388a9cf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg stroke='%2333496b' stroke-opacity='.7' stroke-width='1.1' stroke-linejoin='round'%3E%3Cpath d='M20 12h24l16 12H4z' fill='url(%23t)'/%3E%3Cpath d='M20 12 4 24h14z' fill='%23e3f0fd'/%3E%3Cpath d='M20 12h12L18 24z' fill='%23fff'/%3E%3Cpath d='M32 12 18 24h28z' fill='%23c4dcf3'/%3E%3Cpath d='M32 12h12L46 24z' fill='%23f2f8ff'/%3E%3Cpath d='M44 12l16 12H46z' fill='%23bad3ec'/%3E%3Cpath d='M4 24h14l14 32z' fill='%23cfe3f7'/%3E%3Cpath d='M18 24h14v32z' fill='%23f4f9ff'/%3E%3Cpath d='M32 24h14L32 56z' fill='%23b3cce6'/%3E%3Cpath d='M46 24h14L32 56z' fill='%238eadd2'/%3E%3C/g%3E%3Cpath d='M22 13.2h9' stroke='%23fff' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M27 33.5l2 2.2-.8-4z' fill='%23e9dcff' opacity='.8'/%3E%3Cpath d='M38.6 30l1.6 3.4.9-3z' fill='%23ffeccf' opacity='.75'/%3E%3Cpath d='M53 6v8M49 10h8' stroke='%23fff' stroke-width='1.3' stroke-linecap='round' opacity='.95'/%3E%3C/svg%3E")}
+.sx-diamond{display:inline-block;flex:none;width:var(--sx-diamond,28px);height:var(--sx-diamond,28px);background:var(--sx-diamond-img) center/contain no-repeat;filter:drop-shadow(0 1px 1.5px rgba(16,32,60,.28))}
 .sx-crest{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;font-weight:800;color:#f4e7c1;background:radial-gradient(circle at 35% 30%,#24324f,#0d1a30);box-shadow:inset 0 0 0 2px #c9a24a,inset 0 0 0 3px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.35)}
 
 /* The night-sky header: midnight with a few faint stars (static: no timer, no motion to respect). */
@@ -471,26 +476,25 @@ html:not([data-theme="dark"])[data-aura] .sx-aura{opacity:.95}
 html.gm-hidden .gm-greet::before{animation-play-state:paused}
 .gm-greet{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.gm-greet::before{animation:none}}
-/* ── The big tiles are frosted, tinted glass (owner 2026-12-02: the More sheet tiles and every bigger tile should look
-   stunning, like Gemini). Each tile is a translucent pane over a backdrop blur with a hairline edge and no lift; a soft
-   hue of its own sits behind the icon and drifts slowly on the shared keyframes. Pressing scales it; a hidden app or
-   reduced motion stills the hue. The More sheet's own buttons live in ops.js, so these rules carry !important to stay
-   the look; the due-backup tile keeps its own glow. */
+/* ── The big tiles are frosted glass (owner 2026-12-02: the More sheet tiles and every bigger tile should look
+   stunning, like Gemini; owner 2026-12-03: the aura goes BEHIND the tiles, not inside each one — a coloured blob at the
+   top of every tile looked unprofessional). Each tile is a translucent pane with a hairline edge and no lift; ONE soft
+   aura sits behind the whole grid and drifts slowly on the shared keyframes. Pressing scales a tile; a hidden or
+   scrolling app and reduced motion still the aura. The More sheet's own buttons live in ops.js, so these rules carry
+   !important to stay the look; the due-backup tile keeps its own glow. */
 #gmMoreSheet .sh>button,#gmMoreSheet .gm-more-g button,.sx-tile{position:relative;isolation:isolate;overflow:hidden;
   border:1px solid rgba(255,255,255,.18)!important;border-radius:20px!important;box-shadow:none!important;
   -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
   transition:transform .14s cubic-bezier(.2,.8,.2,1.3),background .14s}
 #gmMoreSheet .sh>button,#gmMoreSheet .gm-more-g button,.sx-tile:not(.sx-tile-due){background:rgba(255,255,255,.55)!important}
 html[data-theme="dark"] #gmMoreSheet .sh>button,html[data-theme="dark"] #gmMoreSheet .gm-more-g button,html[data-theme="dark"] .sx-tile:not(.sx-tile-due){background:rgba(40,44,56,.55)!important}
-#gmMoreSheet .sh>button::before,#gmMoreSheet .gm-more-g button::before,.sx-tile::before{content:"";position:absolute;inset:-30%;z-index:-1;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(60% 60% at 50% 26%,rgba(66,133,244,.30),transparent 70%);
-  animation:sx-drift 14s ease-in-out infinite alternate,sx-hue 22s ease-in-out infinite alternate}
-#gmMoreSheet .sh>button:nth-child(4n+2)::before,#gmMoreSheet .gm-more-g button:nth-child(4n+2)::before,.sx-tile:nth-child(4n+2)::before{background:radial-gradient(60% 60% at 50% 26%,rgba(155,114,203,.30),transparent 70%)}
-#gmMoreSheet .sh>button:nth-child(4n+3)::before,#gmMoreSheet .gm-more-g button:nth-child(4n+3)::before,.sx-tile:nth-child(4n+3)::before{background:radial-gradient(60% 60% at 50% 26%,rgba(217,101,112,.28),transparent 70%)}
-#gmMoreSheet .sh>button:nth-child(4n)::before,#gmMoreSheet .gm-more-g button:nth-child(4n)::before,.sx-tile:nth-child(4n)::before{background:radial-gradient(60% 60% at 50% 26%,rgba(13,148,136,.28),transparent 70%)}
+#gmMoreSheet .sh,#gmMoreSheet .gm-more-g,.sx-tiles{position:relative;isolation:isolate}
+#gmMoreSheet .sh::before,#gmMoreSheet .gm-more-g::before,.sx-tiles::before{content:"";position:absolute;inset:-12px;z-index:-1;pointer-events:none;border-radius:24px;
+  background:radial-gradient(50% 60% at 16% 20%,rgba(66,133,244,.22),transparent 72%),radial-gradient(46% 58% at 56% 8%,rgba(155,114,203,.20),transparent 72%),radial-gradient(44% 56% at 92% 28%,rgba(217,101,112,.18),transparent 72%),radial-gradient(52% 62% at 52% 98%,rgba(13,148,136,.16),transparent 74%);
+  animation:sx-drift 16s ease-in-out infinite alternate}
 #gmMoreSheet .sh>button:active,#gmMoreSheet .gm-more-g button:active,.sx-tile:active{transform:scale(.96)}
-html.gm-hidden #gmMoreSheet .sh>button::before,html.gm-hidden #gmMoreSheet .gm-more-g button::before,html.gm-hidden .sx-tile::before{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){#gmMoreSheet .sh>button::before,#gmMoreSheet .gm-more-g button::before,.sx-tile::before{animation:none}}
+html.gm-scrolling #gmMoreSheet .sh::before,html.gm-scrolling #gmMoreSheet .gm-more-g::before,html.gm-scrolling .sx-tiles::before,html.gm-hidden #gmMoreSheet .sh::before,html.gm-hidden #gmMoreSheet .gm-more-g::before,html.gm-hidden .sx-tiles::before{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){#gmMoreSheet .sh::before,#gmMoreSheet .gm-more-g::before,.sx-tiles::before{animation:none}}
 /* Light on the phone (owner 2026-12-02: "the app became heavy, not smooth"). The big glow layers moved by repainting a
    colour filter every frame; they now move by transform only (done on the GPU), and only the small greeting card keeps
    its colour drift. Every aura animation holds still while the page scrolls (html.gm-scrolling), and the header blur
@@ -505,9 +509,8 @@ html[data-aura] #dash > header,html[data-aura] body > header{-webkit-backdrop-fi
 @media (prefers-reduced-motion:reduce){.sx-aura i,.sx-aura-h i{animation:none!important}}
 /* Smooth tiles (owner 2026-12-02: the glass tiles blinked and some showed blank): 22 tiles each with a live backdrop blur
    and an animated hue filter, inside a blurred, scrolling sheet, ran Android out of GPU layers. A tile keeps its soft
-   still tint and its glass edge; the sheet's own aura carries the motion. */
+   glass edge and no blur; the grid's own aura behind it carries the motion. */
 #gmMoreSheet .sh>button,#gmMoreSheet .gm-more-g button,.sx-tile{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto}
-#gmMoreSheet .sh>button::before,#gmMoreSheet .gm-more-g button::before,.sx-tile::before{animation:none!important;inset:-10%}
 /* Card icons are fine single-colour line art in a soft tonal circle (owner 2026-12-02: "fix these and all such icons"). */
 .gm-glyph{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--sx-sel-bg,rgba(138,180,248,.18))!important;color:var(--sx-sel-solid,#8ab4f8)!important;box-shadow:none!important;border:0!important}
 .gm-glyph i,.gm-glyph svg{font-style:normal;display:grid;place-items:center;color:var(--sx-sel-solid,#8ab4f8)!important;-webkit-text-fill-color:currentColor;background:none!important;filter:none!important}
