@@ -76,7 +76,8 @@
    "state": "done",
    "where": "portal/cockpit.html",
    "covers": [
-    "hub:Health at a glance"
+    "hub:Health at a glance",
+    "hub:Security cockpit"
    ]
   },
   {
