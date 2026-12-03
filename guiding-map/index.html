@@ -11506,6 +11506,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   }
   // One inline SVG (viewBox, width 100%): three columns, cubic bands. Small items keep a minimum height and a
   // gap, so no two labels overlap. No animation, so reduced motion is respected by default.
+  var gmSankeySeq = 0;
   function gmSankey(m) {
     // Phone-first: drawn at 360 units wide, so on a phone 1 unit is about 1 pixel and the text stays at its real size.
     // Bars are true to scale; every node also gets a label slot of at least SLOT units, and the picture grows taller
@@ -11536,11 +11537,20 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       m.links.forEach(function (l, i) { if (l.from === n.id) o.push(i); if (l.to === n.id) ii.push(i); });
       ob[n.id] = stack(n, o); ib[n.id] = stack(n, ii);
     });
+    // Each band fades from its source to its target colour, from the flow tokens only, so money reads as moving.
+    var gid = "gmflow" + (++gmSankeySeq);
+    out.push('<defs>');
+    m.links.forEach(function (l, i) {
+      out.push('<linearGradient id="' + gid + '-' + i + '" x1="0" y1="0" x2="1" y2="0">'
+        + '<stop offset="0" stop-color="' + color[l.from] + '"></stop>'
+        + '<stop offset="1" stop-color="' + color[l.to] + '"></stop></linearGradient>');
+    });
+    out.push('</defs>');
     m.links.forEach(function (l, i) {
       var a = ob[l.from][i], t = ib[l.to][i], x0 = colX[byId[l.from].col] + nodeW, x1 = colX[byId[l.to].col], mid = (x0 + x1) / 2;
       out.push('<path d="M' + x0 + ',' + f(a[0]) + ' C' + mid + ',' + f(a[0]) + ' ' + mid + ',' + f(t[0]) + ' ' + x1 + ',' + f(t[0])
         + ' L' + x1 + ',' + f(Math.max(t[1], t[0] + 1)) + ' C' + mid + ',' + f(Math.max(t[1], t[0] + 1)) + ' ' + mid + ',' + f(Math.max(a[1], a[0] + 1)) + ' ' + x0 + ',' + f(Math.max(a[1], a[0] + 1))
-        + ' Z" fill="' + color[l.to] + '" opacity="0.30"></path>');
+        + ' Z" fill="url(#' + gid + '-' + i + ')" opacity="0.30"></path>');
     });
     m.nodes.forEach(function (n) {
       var p = pos[n.id], whole = n.col === 2 ? (m.net || m.gross) : m.gross, pct = whole > 0 ? Math.round(n.value / whole * 100) : 0;
@@ -11554,6 +11564,44 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return '<svg class="gmsankey" role="img" aria-label="' + esc(aria) + '" viewBox="0 0 ' + W + ' ' + f(H) + '" width="100%" preserveAspectRatio="xMidYMin meet">' + out.join("") + '</svg>';
   }
   window.gmFlowModel = gmFlowModel; window.gmSankey = gmSankey;
+  // The money picture, one panel per earner: swipe sideways and the last view is remembered on this device.
+  function gmFlowPanels(track) { return Array.prototype.slice.call(track.querySelectorAll(".gm-swipe-panel")); }
+  window.gmFlowSet = function (view) {
+    var track = document.getElementById("gmFlowTrack"); if (!track) return;
+    var panels = gmFlowPanels(track), target = null, at = -1;
+    panels.forEach(function (p, i) { if (p.getAttribute("data-view") === view) { target = p; at = i; } });
+    if (!target) return;
+    panels.forEach(function (p) {
+      var on = p === target;
+      p.classList.toggle("is-shown", on);
+      p.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".gm-swipe-dot"), function (b) {
+      var on = b.getAttribute("data-view") === view;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    track.setAttribute("data-view", view);
+    S_("gm_flowview", view);
+    var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    try {
+      if (typeof track.scrollTo === "function") track.scrollTo({ left: at * track.clientWidth, behavior: reduce ? "auto" : "smooth" });
+      else track.scrollLeft = at * track.clientWidth;
+    } catch (e) { track.scrollLeft = at * track.clientWidth; }
+  };
+  window.gmFlowKey = function (ev) {
+    var track = document.getElementById("gmFlowTrack"); if (!track) return;
+    var panels = gmFlowPanels(track), cur = track.getAttribute("data-view"), at = 0;
+    panels.forEach(function (p, i) { if (p.getAttribute("data-view") === cur) at = i; });
+    var next = at;
+    if (ev.key === "ArrowRight" || ev.key === "ArrowDown") next = Math.min(panels.length - 1, at + 1);
+    else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") next = Math.max(0, at - 1);
+    else if (ev.key === "Home") next = 0;
+    else if (ev.key === "End") next = panels.length - 1;
+    else return;
+    if (ev.preventDefault) ev.preventDefault();
+    if (next !== at) window.gmFlowSet(panels[next].getAttribute("data-view"));
+  };
   function flowHTML() {
     var l = life(), pr = profOK() ? P : null, raw = G("gm_life", {});
     var emis = pr ? (pr.loans || []).reduce(function (a, x) { return a + num(x && x.emi); }, 0) : 0;
@@ -11620,9 +11668,26 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       return '<div class="flowrow"><span class="flowdot" style="background:' + color[n.id] + '"></span><span class="flowname">' + esc(n.label) + fromP(!!profLabels[n.label])
         + '</span><span class="flowamt">' + gmRupee(n.value) + '</span><span class="flowpc">' + pc(n.value) + '%</span></div>';
     }).join("");
+    // One panel per earner, in the same order every time; the last view remembered on this device is the one shown.
+    var two = typeof gmEarners === "function" && gmEarners(pr) === 2;
+    var views = [["household", "Household"], ["me", "You"]].concat(two ? [["partner", "Partner"]] : []);
+    var cur = G("gm_flowview", "household");
+    if (!views.some(function (v) { return v[0] === cur; })) cur = "household";
+    var viewName = function (id) { return id === "me" ? "You" : id === "partner" ? "Partner" : "Household"; };
+    var panel = function (v) {
+      var on = v[0] === cur;
+      return '<section class="gm-swipe-panel' + (on ? " is-shown" : "") + '" data-view="' + v[0] + '" aria-label="' + v[1] + '" aria-hidden="' + (on ? "false" : "true") + '">'
+        + '<div class="flowhead">' + viewName(v[0]) + "</div>" + gmSankey(gmFlowModel(pr || {}, raw, v[0])) + '</section>';
+    };
+    var dots = views.map(function (v) {
+      var on = v[0] === cur;
+      return '<button type="button" class="gm-swipe-dot' + (on ? " is-on" : "") + '" data-view="' + v[0] + '" aria-label="' + v[1] + '" aria-pressed="' + (on ? "true" : "false") + '" onclick="gmFlowSet(\'' + v[0] + '\')">' + v[1] + '</button>';
+    }).join("");
     var h = '<div class="cat-t">\u{1F4B8} Where the money goes</div>'
       + '<div class="road-col reveal" style="margin-top:8px"><div class="flowhead">Where every rupee of your take-home goes' + fromP(incFromP) + '</div>'
-      + gmSankey(model)
+      + '<div class="gm-swipe" id="gmFlowTrack" data-view="' + cur + '" tabindex="0" aria-label="Swipe sideways to see each earner" onkeydown="gmFlowKey(event)">'
+      + views.map(panel).join("") + '</div>'
+      + '<div class="gm-swipe-dots" role="group" aria-label="Choose whose money to show">' + dots + '</div>'
       + (fixedFromP || saveFromP ? '<div class="flowfrom" style="margin-top:6px">Living costs and left over start from your profile</div>' : "")
       + '</div>'
       + '<div class="road-col reveal" style="margin-top:10px">' + meters + '</div>';
@@ -11641,6 +11706,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       h += '<label class="f-label">' + f[1] + exampleBadge(f[0]) + '</label><input inputmode="decimal" aria-label="' + f[1] + '" value="' + esc(l[f[0]] || "")
         + '" onchange="gmLifeSet(\'' + f[0] + '\',this.value)">' + saneWarn(f[0], l[f[0]]);
     });
+    // Bring the remembered panel into view once the card is on the page (the order itself never changes).
+    if (cur !== "household" && window.setTimeout) window.setTimeout(function () { if (window.gmFlowSet) window.gmFlowSet(cur); }, 0);
     return h + '</div></details>';
   }
 
@@ -16699,6 +16766,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + "html[data-theme=dark]{--flow1:#2f8f98;--flow2:#d4af37;--flow3:#1f9f78;--flow4:#c47a4e}"
       + ".flowhead{font-size:12px;color:var(--muted);margin-bottom:6px}"
       + ".gmsankey{display:block;width:100%;height:auto;margin-top:6px}"
+      + ".gm-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:10px}"
+      + ".gm-swipe-panel{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start}"
+      // A labelled segmented switch, not bare dots: the view's name says whose money it is (owner 2026-12-03)
+      + ".gm-swipe-dots{display:flex;width:max-content;max-width:100%;margin:6px auto 0;padding:3px;gap:2px;border-radius:999px;background:var(--cardAlt)}"
+      + ".gm-swipe-dot{min-height:44px;min-width:44px;padding:0 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;font:inherit;font-size:13px;font-weight:600;cursor:pointer}"
+      + ".gm-swipe-dot.is-on{background:var(--card)!important;color:var(--text)!important;box-shadow:0 1px 2px rgba(0,0,0,.14)!important}"
+      + "@media (prefers-reduced-motion:reduce){.gm-swipe{scroll-behavior:auto}}"
       + ".flowfrom{font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}"
       + ".flowlegend{margin-top:10px}.flowrow{display:flex;align-items:center;gap:9px;font-size:13px;padding:4px 0;border-top:1px solid var(--border)}"
       + ".flowrow:first-child{border-top:0}.flowdot{width:11px;height:11px;border-radius:3px;flex:0 0 auto}.flowname{flex:1}.flowamt{color:var(--muted)}.flowpc{font-weight:800;width:42px;text-align:right}"
