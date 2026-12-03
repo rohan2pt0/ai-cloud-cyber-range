@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-aura="calm">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -12,12 +12,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:* http://*.localhost:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="lux.css">
 <link rel="stylesheet" href="door.css">
 </head>
 <body>
 <a class="skip" href="#status">Skip to your machines' status</a>
 <main>
   <header>
+    <div class="sx-aura-h" aria-hidden="true"><i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i></div>
     <h1>Command Center</h1>
     <p class="sub">Your front door. It finds a machine of yours that is up.</p>
   </header>
