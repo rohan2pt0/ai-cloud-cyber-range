@@ -44,7 +44,7 @@ def pages(site):
 def test_one_policy_at_the_top_of_head(pages):
     for rel, html in pages.items():
         assert len(CSP.findall(html)) == 1, rel
-        head = re.search(r"<head(?:\s[^>]*)?>", html, re.I)
+        head = re.search(r"<head(?:\s[^>]*)?>", html, re.I) or re.search(r"<html(?:\s[^>]*)?>", html, re.I)
         # only <meta charset> (which must stay in the first 1024 bytes) may come before the policy
         between = html[head.end():CSP.search(html).start()]
         assert re.fullmatch(r"\s*(<meta\s+charset=[\"']?[\w-]+[\"']?\s*/?>)?\s*", between, re.I), (rel, between[:120])

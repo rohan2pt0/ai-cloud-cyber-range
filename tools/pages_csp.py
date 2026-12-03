@@ -54,6 +54,7 @@ INTERIM = {
 
 _BLOCKS = re.compile(r"<!--.*?-->|<(script|style)\b((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>(.*?)</\1\s*>", re.S | re.I)   # a quoted ">" stays in the tag
 _HEAD = re.compile(r"<head(?:\s[^>]*)?>", re.I)
+_HTML = re.compile(r"<html(?:\s[^>]*)?>", re.I)
 _CHARSET = re.compile(r"\s*<meta\s+charset=[\"']?[\w-]+[\"']?\s*/?>", re.I)
 _OLD_CSP = re.compile(r"\n?[ \t]*<meta\b[^>]*http-equiv=[\"']Content-Security-Policy[\"'][^>]*>", re.I)   # attributes in any order
 _CONTENT = re.compile(r"\bcontent=\"([^\"]*)\"", re.I)
@@ -119,9 +120,9 @@ def stamp(html: str, rel: str) -> str:
     pol = pol or policy(rel, html)   # hashes are taken after old tags are gone: removing a meta never changes a script body
     tags = (f'\n<meta http-equiv="Content-Security-Policy" content="{pol}">'
             '\n<meta name="referrer" content="strict-origin-when-cross-origin">')
-    head = _HEAD.search(html)
+    head = _HEAD.search(html) or _HTML.search(html)   # HTML5 lets a page leave out <head>: then right after <html>
     if not head:
-        raise ValueError(f"{rel}: no <head>")
+        raise ValueError(f"{rel}: no <head> and no <html>")
     at = head.end()
     cs = _CHARSET.match(html, at)
     if cs:

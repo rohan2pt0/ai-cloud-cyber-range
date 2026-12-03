@@ -24,7 +24,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pages_csp  # noqa: E402
 import pwa_publish  # noqa: E402
 
-PAGES = ("app/index.html", "app/hub.html", "vantage/index.html", "command/index.html")
+PAGES = ("app/index.html", "app/hub.html", "app/map.html", "vantage/index.html", "command/index.html")
 NOISE = ("404", "ERR_CONNECTION_REFUSED")   # a static server has no estate behind it; those calls failing is expected
 
 

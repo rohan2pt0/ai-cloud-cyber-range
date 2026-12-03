@@ -43,3 +43,10 @@ def test_todays_tree_is_declared():
     assert {"compose:gateway", "compose:guiding-map", "page:app", "page:vantage", "page:command", "hub:Life OS"} <= comps
     assert "compose:postgres" not in comps   # publishes no port
     assert check_reach_declared(5)["ok"], check_reach_declared(5)["note"]
+
+
+def test_generated_page_checks_its_generator():
+    parts = [{"id": "m", "phone": "full", "state": "done", "where": "app/map.html", "covers": []}]
+    seen = []
+    assert reach_declared_problems(parts, set(), lambda p: seen.append(p) or True, 5) == []
+    assert seen == ["tools/architecture_map.py"]

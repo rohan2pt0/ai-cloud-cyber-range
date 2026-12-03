@@ -567,6 +567,9 @@ def check_signin_declared(baseline: int) -> dict:
     return {"name": "signin-declared", "value": len(problems), "budget": 0, "unit": "problems", "ok": not problems, "note": note}
 
 
+_REACH_GENERATED = {"portal/cockpit.html": "governance/cockpit.py", "app/map.html": "tools/architecture_map.py"}
+
+
 def reach_declared_problems(parts: list, components: set, exists, baseline: int) -> list[str]:
     """Pure core of the reach check (principle degrade-not-disappear): every web-facing component is in some entry's `covers`, a `done`
     entry's `where` paths exist, and the number of `queued` entries only goes down."""
@@ -585,12 +588,12 @@ def reach_declared_problems(parts: list, components: set, exists, baseline: int)
                 tok = tok.lstrip("/")   # never an absolute path: every 'where' is inside the repository or the published build
             if tok == "/":
                 path = "website/"
+            elif tok in _REACH_GENERATED:
+                path = _REACH_GENERATED[tok]   # a page built at publish time: its generator must exist
             elif tok.startswith("app/"):
                 path = "guiding-map/" + tok[4:]
             elif tok.startswith(("vantage/", "command/")):
                 path = "guiding-map/" + tok
-            elif tok == "portal/cockpit.html":
-                path = "governance/cockpit.py"
             else:
                 path = tok
             if not exists(path):

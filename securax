@@ -207,6 +207,7 @@ case "$cmd" in
     # The BUILD (release + changes since it + commit) changes with every push by itself; the app badge, Command Center
     # and /version show it, and the app's offline cache follows it. Nobody bumps a number by hand.
     export SECURAX_BUILD="$(python3 "$ROOT/governance/buildinfo.py" write 2>/dev/null || echo "v$SECURAX_VERSION")"
+    python3 "$ROOT/tools/architecture_map.py" >/dev/null 2>&1 || true   # the architecture map (guiding-map/map.html) follows the same build
     ENVF="$ROOT/local/compose/.env"
     [ -f "$ENVF" ] || cp "$ROOT/local/compose/.env.example" "$ENVF"
     chmod 600 "$ENVF" 2>/dev/null || true          # your API keys: readable by you only (no-op on Windows drives)

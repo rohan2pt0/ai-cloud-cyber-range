@@ -1,10 +1,11 @@
-// test237: the big tiles are frosted, tinted glass with a living aura (owner 2026-12-02: the More sheet tiles and every
-// bigger tile should look stunning, like Gemini). The built CSS gives the More sheet grid (#gmMoreSheet .gm-more-g
-// button) and the Menu tiles (.sx-tile) a translucent fill over a backdrop blur, a soft hue of their own behind the
-// icon that drifts slowly on the shared keyframes, a hairline edge, a .96 press, and it stills under reduced motion
-// and while the app is hidden.
+// test237: the big tiles are frosted glass with ONE aura behind the whole grid (owner 2026-12-02: the More sheet tiles
+// and every bigger tile should look stunning, like Gemini; owner 2026-12-03: the aura goes BEHIND the tiles, not inside
+// each one, because a coloured blob at the top of every tile looked unprofessional). The More sheet grids
+// (#gmMoreSheet .sh, #gmMoreSheet .gm-more-g) and the Menu tile grid (.sx-tiles) get a translucent fill, a hairline edge,
+// a .96 press and one drifting aura behind them; it stills under reduced motion and while the app is hidden or scrolling.
 const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const css = fs.readFileSync(path.join(__dirname, "..", "shared", "lux.css"), "utf8");
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL", m); } };
 function rulesFor(needle, before) {
@@ -24,22 +25,22 @@ function mediaBlocks(q) {
   }
   return out;
 }
-const more = rulesFor(".gm-more-g"), tile = rulesFor(".sx-tile");
-const moreBefore = rulesFor(".gm-more-g", true), tileBefore = rulesFor(".sx-tile", true);
-const css = require("fs").readFileSync(require("path").join(__dirname, "..", "shared", "lux.css"), "utf8");
-ok(/backdrop-filter:none!important/.test(css) && /::before\{animation:none!important/.test(css), "tiles stay smooth: no per-tile blur and a still tint (they blinked and went blank on Android, owner 2026-12-02)");
-
-
+const more = rulesFor(".gm-more-g"), tile = rulesFor(".sx-tile"), tiles = rulesFor(".sx-tiles");
+const gridBefore = rulesFor(".sx-tiles", true);
+ok(/backdrop-filter:none!important/.test(css), "tiles stay smooth: no per-tile blur");
+ok(!/\.sx-tile::before\{/.test(css) && !/\.gm-more-g button::before\{/.test(css) && !/\.sh>button::before\{/.test(css), "no coloured blob behind an individual tile any more");
 ok(/rgba\(255,255,255,\.55\)/.test(more) && /rgba\(40,44,56,\.55\)/.test(more), "the More tiles have a translucent fill in both themes");
 ok(/border:1px solid rgba\(255,255,255,\.18\)/.test(more), "a 1 px hairline edges the More tiles");
 ok(/border-radius:20px/.test(more), "the More tiles are a 20 px radius");
-ok(/radial-gradient\(/.test(moreBefore) && /radial-gradient\(/.test(tileBefore), "a soft radial hue sits behind each icon");
-ok(/rgba\(66,133,244/.test(moreBefore) && /rgba\(155,114,203/.test(moreBefore) && /rgba\(217,101,112/.test(moreBefore) && /rgba\(13,148,136/.test(moreBefore), "the hues cycle blue, violet, rose and teal");
-ok(/animation:sx-drift 14s/.test(moreBefore) && /sx-hue 22s/.test(moreBefore), "the hue drifts slowly on the shared keyframes");
-ok(/isolation:isolate/.test(more) && /isolation:isolate/.test(tile), "the hue stays under the icon and label");
+ok(/isolation:isolate/.test(more) && /isolation:isolate/.test(tile), "the tile content stays above the grid aura");
+ok(/position:relative/.test(tiles) && /isolation:isolate/.test(tiles), "the tile grid anchors its own aura");
+ok(/radial-gradient\(/.test(gridBefore) && /rgba\(66,133,244/.test(gridBefore) && /rgba\(155,114,203/.test(gridBefore) && /rgba\(217,101,112/.test(gridBefore) && /rgba\(13,148,136/.test(gridBefore), "one aura behind the whole grid carries blue, violet, rose and teal");
+ok(/inset:-12px/.test(gridBefore) && /z-index:-1/.test(gridBefore) && /pointer-events:none/.test(gridBefore) && /border-radius:24px/.test(gridBefore), "the grid aura sits 12 px behind the tiles, out of the way");
+ok(/animation:sx-drift/.test(gridBefore) && !/sx-hue/.test(gridBefore), "the grid aura drifts by transform only, on the shared keyframes");
 ok(/:active\{[^}]*transform:scale\(\.96\)/.test(more) && /\.sx-tile:active\{[^}]*transform:scale\(\.96\)/.test(tile), "a press scales the tile to .96");
-ok(/html\.gm-hidden[^{}]*::before\{animation-play-state:paused\}/.test(html), "a hidden app pauses the drift");
+ok(/html\.gm-scrolling[^{}]*\.sx-tiles::before\{[^}]*animation-play-state:paused/.test(css), "scrolling pauses the drift");
+ok(/html\.gm-hidden[^{}]*\.sx-tiles::before\{[^}]*animation-play-state:paused/.test(css), "a hidden app pauses the drift");
 const rm = mediaBlocks("@media (prefers-reduced-motion:reduce)");
-ok(rm.some(b => /\.gm-more-g/.test(b) && /\.sx-tile::before/.test(b) && /animation:none/.test(b)), "reduced motion stills the hue");
-console.log("test237 frosted tinted glass tiles: " + pass + " passed, " + fail + " failed");
+ok(rm.some(b => /\.sx-tiles::before/.test(b) && /animation:none/.test(b)), "reduced motion stills the aura");
+console.log("test237 frosted glass tiles: " + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
