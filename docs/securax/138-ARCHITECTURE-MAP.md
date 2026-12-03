@@ -22,6 +22,10 @@ no machine at all; tiers 2 and 3 add power when a machine is up, and say plainly
 
 ## 1. High-level diagram
 
+**Risk colours in every diagram (section 10 has the detail):** red, thick edge = **critical** (a single point of failure, or a
+gap that puts every person's data at risk); amber = **high**; blue, dashed = **medium**. A tag such as `⚠ R1` names the row in
+section 10. Unmarked parts have no open finding above medium.
+
 ```mermaid
 flowchart LR
   subgraph Person["The person's devices"]
@@ -29,7 +33,7 @@ flowchart LR
   end
 
   subgraph T1["Tier 1 · static, works with every machine off"]
-    GH["GitHub Pages + second static host"]
+    GH["GitHub Pages + second static host<br/>⚠ R1 code integrity · R2 shared origin · R8 one host live"]
     LOS["Life OS PWA<br/>(guiding-map, offline-first)"]
     VAN["Vantage PWA<br/>(CISO edition of the kit)"]
     DOOR["Command Center door<br/>(finds a machine that is up)"]
@@ -37,13 +41,13 @@ flowchart LR
   end
 
   subgraph CLOUD["The person's own accounts"]
-    OD["OneDrive (encrypted sync, Microsoft sign-in)"]
+    OD["OneDrive (encrypted sync, Microsoft sign-in)<br/>⚠ R6 weakest boundary"]
     GD["Google Drive app folder<br/>(planned sync mailbox)"]
   end
 
   subgraph T2["Tier 2 · light estate (a laptop, mini PC or VPS)"]
-    HUB["Command Center hub<br/>(nginx :8088)"]
-    GW["AI gateway<br/>(FastAPI :8080, guardrails)"]
+    HUB["Command Center hub<br/>(nginx :8088)<br/>⚠ R5 one machine"]
+    GW["AI gateway<br/>(FastAPI :8080, guardrails)<br/>⚠ R3 dependencies"]
     LLM["LiteLLM model router"]
     SYNC["Estate sync :8089"]
     PG[("Postgres<br/>(isolated, unused today)")]
@@ -61,7 +65,7 @@ flowchart LR
     FREE["Free model providers<br/>(Gemini, Groq, OpenRouter, NVIDIA)"]
     CF["Cloudflare tunnel + Access"]
     TS["Tailscale private network"]
-    GHA["GitHub Actions (CI, builds, snapshots)"]
+    GHA["GitHub Actions (CI, builds, snapshots)<br/>⚠ R1 no required check · R4 no builder"]
   end
 
   P1 --> GH --> LOS & VAN & DOOR & SITE
@@ -78,6 +82,12 @@ flowchart LR
   CF --> HUB
   TS --> HUB
   GHA --> GH
+  classDef crit fill:#fde2e1,stroke:#c62828,stroke-width:3px,color:#000
+  classDef high fill:#fff3cd,stroke:#b26a00,stroke-width:2px,color:#000
+  classDef med fill:#e8f0fe,stroke:#1a5fb4,stroke-width:1px,stroke-dasharray:4 3,color:#000
+  class GH,GHA crit
+  class HUB,GW,OD high
+  class SYNC,OBS med
 ```
 
 ## 2. Low-level diagram: the estate (tiers 2 and 3)
@@ -181,12 +191,27 @@ rejection pipeline (schema, types, policy, idempotency, audit).
 
 ```mermaid
 flowchart LR
-  DEV["Commit / PR"] --> CI["GitHub Actions<br/>tests, SAST, secrets, SBOM, Trivy,<br/>Life OS suite, sandbox journeys"]
-  CI -->|"green"| MAIN["main"]
+  DEV["Commit / PR<br/>(owner, Claude)"] --> CI["GitHub Actions<br/>tests, SAST, secrets, SBOM, Trivy,<br/>Life OS suite, sandbox journeys"]
+  DISP["Dispatcher, hourly (doc 140)<br/>code decides"] -->|"one build"| AB["autobuild: open models<br/>no write token, gates decide<br/>⚠ R4 no provider · R7 AI-written code"]
+  AB -->|"patch, gates passed"| BPR["Build PR"] --> CI
+  CI -->|"green: advice only,<br/>GitHub does not enforce it ⚠ R1"| MAIN["main<br/>⚠ R1 direct push allowed,<br/>no required check"]
+  DEV -.->|"direct push is possible ⚠ R1"| MAIN
+  DISP -.->|"merges green build PRs by rules in code"| MAIN
   MAIN --> BUILD["website/build.sh<br/>(MkDocs + pwa_publish)"]
-  BUILD --> PAGES["GitHub Pages + second static host"]
+  BUILD --> PAGES["GitHub Pages + second static host<br/>⚠ R2 shared origin · R8"]
   PAGES --> DEV2["Every device: Life OS, Vantage,<br/>door, site, docs (service worker caches them)"]
+  MAIN --> MIR["GitLab mirror (copy of the code)"]
+  classDef crit fill:#fde2e1,stroke:#c62828,stroke-width:3px,color:#000
+  classDef high fill:#fff3cd,stroke:#b26a00,stroke-width:2px,color:#000
+  classDef med fill:#e8f0fe,stroke:#1a5fb4,stroke-width:1px,stroke-dasharray:4 3,color:#000
+  class MAIN,PAGES crit
+  class AB,DISP high
+  class MIR med
 ```
+
+What this picture shows: **whoever can write to `main` decides the code that runs on every person's device**, because the
+service worker installs what Pages serves. Today GitHub enforces only two rules on `main` (no deletion, no force push), so
+the green CI arrow is advice, not a gate (R1).
 
 ## 4. Network and access
 
@@ -245,14 +270,14 @@ the threat models in `governance/threat-models.json` record against it (all six 
 flowchart LR
   subgraph B1["Boundary 1 · the person's device (browser storage)"]
     APP["Life OS / Vantage"]
-    LS[("Device storage")]
+    LS[("Device storage<br/>⚠ R2 R10")]
     APP <--> LS
   end
   subgraph B2["Boundary 2 · the share path<br/>(share sheet, chat, e-mail, drive)"]
     FILE["Sealed file<br/>AES-256-GCM"]
   end
   subgraph B3["Boundary 3 · the person's cloud account"]
-    OD[("OneDrive app folder")]
+    OD[("OneDrive app folder<br/>⚠ R6")]
     GD[("Drive appdata, planned")]
   end
   subgraph B4["Boundary 4 · the air between two screens"]
@@ -266,8 +291,12 @@ flowchart LR
     GW["AI gateway<br/>rails + rejection pipeline"]
     MOD["Models (local or cloud)"]
   end
+  subgraph B8["Boundary 8 · the build pipeline (CI token, AI-written code)"]
+    REPO["main branch<br/>⚠ R1"]
+    BUILDER["Open-model builds<br/>⚠ R7"]
+  end
   subgraph B7["Boundary 7 · the static host and the public internet"]
-    HOST["GitHub Pages + second host"]
+    HOST["GitHub Pages + second host<br/>⚠ R1 R2"]
     NEWS["Feeds, weather, public sites"]
   end
   APP -->|"backup / move"| FILE --> APP
@@ -279,19 +308,26 @@ flowchart LR
   APP -->|"Ask"| GW <--> MOD
   HOST -->|"the app itself"| APP
   NEWS -->|"checked, no script"| APP
+  BUILDER -->|"PR, merged by rules"| REPO -->|"publish"| HOST
+  classDef crit fill:#fde2e1,stroke:#c62828,stroke-width:3px,color:#000
+  classDef high fill:#fff3cd,stroke:#b26a00,stroke-width:2px,color:#000
+  classDef med fill:#e8f0fe,stroke:#1a5fb4,stroke-width:1px,stroke-dasharray:4 3,color:#000
+  class HOST,REPO crit
+  class OD,BUILDER,LS high
 ```
 
 | Boundary | Threat models (each counted once, on its main boundary) | Threats | Mitigated with proof | Accepted with a date | Ruled out |
 |---|---|---|---|---|---|
-| 1 · device storage | lifeos-lock, kit-lock, lifeos-share-in, hosted-apps | 40 | 30 | 9 | 1 |
-| 2 · share path | lifeos-backup, move-phone | 18 | 16 | 2 | 0 |
+| 1 · device storage | lifeos-lock, kit-lock, lifeos-share-in, hosted-apps | 42 | 32 | 9 | 1 |
+| 2 · share path | lifeos-backup, move-phone | 20 | 17 | 3 | 0 |
 | 3 · cloud account | life-os-bank-mail, sync-mailbox | 13 | 5 | 8 | 0 |
 | 4 · between screens | (the pairing code: move-phone, sync-mailbox, counted in rows 2 and 3) | | | | |
 | 5 · private network | estate-sms-inbox, estate-web-push | 15 | 14 | 1 | 0 |
 | 6 · model output | deterministic-backbone | 9 | 9 | 0 | 0 |
 | 7 · static host, public internet | command-door, threat-news, scheme-watch, wind-flag, ci-mirror-and-second-host | 37 | 29 | 6 | 2 |
+| 8 · the build pipeline (CI token, AI-written code) | dispatcher | 8 | 7 | 1 | 0 |
 
-Totals: **16 threat models, 132 threats**: 103 mitigated with proof, 26 accepted with a review date, 3 ruled out with a reason.
+Totals: **17 threat models, 144 threats**: 113 mitigated with proof, 28 accepted with a review date, 3 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
 The six `sync-mailbox` threats are accepted for the design stage only, with the mitigation each build must ship, review 2026-12-20.
 
 ## 8. Deployment by scenario: what is on in each
@@ -365,3 +401,27 @@ flowchart LR
 Two settings matter most for DPDP: the gateway's residency mode is **off by default** (`RESIDENCY_MODE=monitor` logs, and
 `enforce` reroutes or blocks a class of data that may not leave the country), and estate sync is not app-encrypted (choose
 an Indian VPS region with disk encryption, or keep sync on the laptop). Both are queued (`residency-default-monitor`, `estate-sync-at-rest`) rather than changed silently.
+
+## 10. Risk overlay: single points of failure, threats and vulnerabilities, worst first
+
+Reviewed 2026-12-03 against the diagrams above, the threat register (`governance/threat-models.json`), the single-point-of-failure
+register (doc 131, `./securax resilience`) and what GitHub reported that day. Each row is tagged on the diagrams. **Critical**: one
+failure or one stolen credential reaches every person's data or stops a critical function. **High**: real exposure with a partial
+control. **Medium**: contained, or already dated with a fix.
+
+| ID | Level | Where (diagram) | What could go wrong | Evidence today | The fix, and where it is tracked |
+|---|---|---|---|---|---|
+| R1 | **Critical** · security SPOF | 1 (GitHub Actions, Pages), 3c (main), 7 (boundary 8) | One GitHub account and one branch are the only anchor of code integrity. `main` takes a direct push and has no required check, so a stolen owner token or any workflow token with write access puts code on Pages, and the service worker installs it on every device that holds a person's data | Repository rules on `main` read 2026-12-03: deletion and non-fast-forward only; status-check enforcement off. Threats `cd-t2` and `dp-e2` accepted | Ruleset: require a pull request and one all-green check on `main`; passkey on the owner account; signed release of the published site. Queue `dispatch-required-check` (owner) |
+| R2 | **Critical** · confidentiality | 1 (Pages), 7 (boundaries 1 and 7) | Every Pages site on the account shares one browser origin and gets no security headers, so another page on that origin can read the apps' stored data and sign-in tokens | Doc 131 register row "Where the apps live in the browser"; threats `ha-i2`, `cd-i2` accepted to 2026-12-20; page CSP now stamped (PR #522) reduces script injection (`ha-e1`) but not the shared storage | An origin of its own on a host that sends the headers. Queue `own-origin-hosting` (overdue since 2026-11-29) |
+| R3 | **High** · known vulnerabilities | 1 (tier 2 and 3 containers, CI) | Known-vulnerable dependencies on `main` | GitHub reported 13 open alerts on push, 2026-12-03 (1 critical, 3 high, 7 moderate, 2 low); their detail was not readable from the session that wrote this | Triage the critical and high ones first, then patch or record a dated exception. Queue `dependabot-round` (due 2026-12-03) |
+| R4 | **High** · delivery SPOF | 1 (GitHub Actions), 3c (autobuild) | No open-model builder works from GitHub, so the build loop stops and work falls back to paid sessions | First dispatcher run 2026-12-03 (run 47105194484): OpenCode Go out of balance, Gemini overloaded, the OpenRouter secret most likely not set | The owner adds `OPENROUTER_API_KEY` and `GEMINI_API_KEY` as repository secrets, or tops up OpenCode Go. Queue `builder-actions-secrets` (overdue), `dispatch-live-watch` |
+| R5 | **High** · availability SPOF | 1 (tier 2 hub) | In the reference estate (A), one machine carries the hub, the AI gateway, sync, push, the audit log and the password vault: if it is lost, so are they, and so is any backup kept only on it | `./securax resilience` flags backup, ransomware recovery and online access as critical when no second node or off-site backup is set; run it on your own machines for your real picture | A second node (a small VPS) and `./securax backup offsite`; doc 131, scenario B in section 8 |
+| R6 | **High** · weakest trust boundary | 1 (OneDrive), 7 (boundary 3) | The person's cloud account holds the most accepted threats: a stolen device token reads the whole mailbox (`bm-i2`); the planned Drive mailbox has six design-stage threats | Boundary 3: 8 of 13 threats accepted (table in section 7) | Narrowest scopes and short-lived tokens; build the six `sync-mailbox` mitigations before that path ships (review 2026-12-20) |
+| R7 | **High** · AI-written code | 3c (autobuild), 7 (boundary 8) | A model's patch reaches `main` through the dispatcher's automatic merge | Mitigated in code: the build job holds no write token; a PR touching workflows, gates, the queue or a strong-tier path never merges itself; four checks or more, all green (threat model `dispatcher`). Its last line of defence is the GitHub rule that R1 lacks | R1's ruleset fix closes the remaining gap |
+| R8 | Medium · availability | 1 (Pages) | One static host is live; if GitHub Pages is down, a person who never opened the apps cannot get them (people who did keep a cached copy) | Queue `pages-second-host` open | A second host built from the GitLab mirror (due 2026-12-17) |
+| R9 | Medium · people SPOF | all | One operator holds the secrets, the ruleset, billing and the recovery escrow (`bk-i3` accepted) | Doc 131 register: "the operator" | A named second person with sealed break-glass steps (doc 84) |
+| R10 | Medium · device | 7 (boundary 1) | On a browser without PRF, the app lock is only a screen gate, and developer tools on an unlocked device can skip it (`kl-i3`, `lk-t1`) | Accepted with review dates 2027-01-31 and 2027-02-15 | Encrypt at rest wherever PRF exists; say plainly in the app when it does not |
+
+**Correction made by this review:** section 7's totals were written by hand and had fallen behind (16 models and 132 threats,
+against 17 and 144 in the register), and the build pipeline was missing as a trust boundary. Boundary 8 is now drawn and
+counted, and a test holds the totals to the register.
