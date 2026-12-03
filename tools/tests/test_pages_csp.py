@@ -54,7 +54,8 @@ def test_one_policy_at_the_top_of_head(pages):
 def test_every_page_closes_plugins_base_and_forms(pages):
     for rel, html in pages.items():
         d = _directives(CSP.search(html).group(1))
-        assert d.get("object-src") == ["'none'"], rel
+        # object-src 'none', or default-src 'none' with no object-src (the door's hand-written policy, held by test253)
+        assert d.get("object-src", d.get("default-src")) == ["'none'"], rel
         assert d.get("base-uri") in (["'self'"], ["'none'"]), rel
         assert d.get("form-action") in (["'self'"], ["'none'"]), rel
         assert "frame-ancestors" not in d, rel   # ignored in a meta policy: claiming it would be false comfort
@@ -94,3 +95,18 @@ def test_stamping_twice_gives_one_policy():
 def test_script_text_inside_a_string_is_not_a_second_script():
     html = "<html><head><script>var w='<head><style>x{}</style>';</script></head></html>"
     assert pages_csp.inline_scripts(html) == ["var w='<head><style>x{}</style>';"]
+
+
+def test_a_quoted_angle_bracket_and_data_blocks_are_handled():
+    html = '<script data-x="a>b">var x=1</script><script type="application/json">{"a":1}</script>'
+    assert pages_csp.inline_scripts(html) == ["var x=1"]
+
+
+def test_a_head_inside_a_comment_is_refused_not_stamped_into_the_comment():
+    with pytest.raises(ValueError):
+        pages_csp.stamp("<!-- <head> --><html><head><title>t</title></head></html>", "vantage/x.html")
+
+
+def test_an_unquoted_handler_is_counted():
+    assert pages_csp.HANDLER.search("<img src=x onerror=alert(1)>")
+    assert not pages_csp.HANDLER.search("var one = 1, online = true;")

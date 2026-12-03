@@ -52,12 +52,16 @@ INTERIM = {
     },
 }
 
-_BLOCKS = re.compile(r"<!--.*?-->|<(script|style)\b([^>]*)>(.*?)</\1\s*>", re.S | re.I)
+_BLOCKS = re.compile(r"<!--.*?-->|<(script|style)\b((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>(.*?)</\1\s*>", re.S | re.I)   # a quoted ">" stays in the tag
 _HEAD = re.compile(r"<head(?:\s[^>]*)?>", re.I)
 _CHARSET = re.compile(r"\s*<meta\s+charset=[\"']?[\w-]+[\"']?\s*/?>", re.I)
-_OLD_CSP = re.compile(r"\n?[ \t]*<meta\s+http-equiv=[\"']Content-Security-Policy[\"']\s+content=\"([^\"]*)\"\s*/?>", re.I)
+_OLD_CSP = re.compile(r"\n?[ \t]*<meta\b[^>]*http-equiv=[\"']Content-Security-Policy[\"'][^>]*>", re.I)   # attributes in any order
+_CONTENT = re.compile(r"\bcontent=\"([^\"]*)\"", re.I)
 _OLD_REF = re.compile(r"\n?[ \t]*<meta\s+name=[\"']referrer[\"'][^>]*>", re.I)
-HANDLER = re.compile(r"\son[a-z]+=\\?[\"']", re.I)
+# An inline handler attribute, quoted or not, after a space, a slash or a quote; named events only, so `var one =` is not one.
+HANDLER = re.compile(r"[\s/\"'\\]on(?:click|dblclick|change|input|beforeinput|submit|reset|load|error|toggle|focus|blur|focusin|focusout"
+                     r"|key(?:down|up|press)|mouse\w+|pointer\w+|touch\w+|scroll|resize|drag\w*|drop|wheel|contextmenu|select"
+                     r"|animation\w+|transition\w+|play|pause|ended|copy|cut|paste|invalid|search|hashchange|popstate|message)\s*=")
 
 
 def _sha(body: str) -> str:
@@ -68,14 +72,17 @@ def inline_scripts(html: str) -> list[str]:
     """The bodies of inline <script> elements, in order (external scripts and comments skipped)."""
     out = []
     for m in _BLOCKS.finditer(html):
-        if m.group(1) and m.group(1).lower() == "script" and not re.search(r"\bsrc\s*=", m.group(2), re.I):
+        attrs = m.group(2) or ""
+        typ = re.search(r"\btype\s*=\s*[\"']?([^\"'\s>]+)", attrs, re.I)
+        data = typ and not re.search(r"javascript|ecmascript|module", typ.group(1), re.I)   # a JSON or data block never runs
+        if m.group(1) and m.group(1).lower() == "script" and not re.search(r"\bsrc\s*=", attrs, re.I) and not data:
             out.append(m.group(3))
     return out
 
 
 def script_hashes(html: str) -> list[str]:
     """The script-src hash source of every inline script, as the browser computes it (line endings normalised)."""
-    return sorted({_sha(b.replace("\r\n", "\n")) for b in inline_scripts(html)})
+    return sorted({_sha(b.replace("\r\n", "\n").replace("\r", "\n")) for b in inline_scripts(html)})
 
 
 def policy(rel: str, html: str) -> str:
@@ -106,6 +113,7 @@ def policy(rel: str, html: str) -> str:
 def stamp(html: str, rel: str) -> str:
     """Return `html` with exactly one policy tag (and a referrer policy) at the top of <head>."""
     kept = _OLD_CSP.search(html)
+    kept = kept and _CONTENT.search(kept.group(0))
     pol = kept.group(1) if kept and rel not in INTERIM and rel.startswith("command/") else None
     html = _OLD_REF.sub("", _OLD_CSP.sub("", html))
     pol = pol or policy(rel, html)   # hashes are taken after old tags are gone: removing a meta never changes a script body
@@ -118,7 +126,11 @@ def stamp(html: str, rel: str) -> str:
     cs = _CHARSET.match(html, at)
     if cs:
         at = cs.end()
-    return html[:at] + tags + html[at:]
+    before = html[:at]
+    # The policy must land in the real <head>: never inside a comment, and before any script or style can run.
+    if before.count("<!--") != before.count("-->") or re.search(r"<(script|style)\b", before, re.I):
+        raise ValueError(f"{rel}: the first <head> is inside a comment or after code; the policy would not apply")
+    return before + tags + html[at:]
 
 
 def stamp_tree(out: pathlib.Path) -> list[str]:
