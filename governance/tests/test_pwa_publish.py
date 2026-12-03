@@ -24,6 +24,8 @@ def test_both_apps_are_published_with_everything_they_need(tmp_path):
         assert (tmp_path / "app" / name).is_file(), f"app/{name}"
         assert (tmp_path / "vantage" / name).is_file(), f"vantage/{name}"
     assert (tmp_path / "app" / "features.js").is_file()
+    # the real Command Center and its manifest travel with the app (2026-12-03), so All Apps works from the static site
+    assert (tmp_path / "app" / "hub.html").is_file() and (tmp_path / "app" / "hub.webmanifest").is_file()
     assert (tmp_path / "app" / "fonts").is_dir() and (tmp_path / "app" / "ocr").is_dir()
     # the Command Center door (doc 131): its own files, the Life OS's icons, and a build.json
     for name in ("index.html", "door.css", "door-logic.js", "door.js", "manifest.json", "sw.js", "icon-192.png", "icon-512.png", "build.json"):
@@ -65,13 +67,13 @@ def test_the_published_apps_work_from_a_subpath(tmp_path):
 
 
 def test_the_offline_shell_is_all_there(tmp_path):
-    """Every file the service worker precaches must be published, except the Command Center's own manifest (a node-only file;
-    the worker tolerates a miss by design)."""
+    """Every file the service worker precaches must be published -- the Command Center and its manifest included, now that the
+    site serves the real hub (2026-12-03)."""
     _publish(tmp_path)
     sw = (tmp_path / "app" / "sw.js").read_text("utf-8")
     shell = re.findall(r'"\./([^"]*)"', sw.split("const SHELL = [")[1].split("];")[0])
     missing = [f for f in shell if f and not (tmp_path / "app" / f).exists()]
-    assert set(missing) <= {"hub.webmanifest"}, f"the offline shell names files that are not published: {missing}"
+    assert not missing, f"the offline shell names files that are not published: {missing}"
 
 
 def test_the_door_offline_shell_is_all_there(tmp_path):
@@ -82,13 +84,39 @@ def test_the_door_offline_shell_is_all_there(tmp_path):
     assert not missing, f"the door's offline shell names files that are not published: {missing}"
 
 
-def test_all_apps_has_an_honest_landing_page_not_a_dead_link(tmp_path):
-    """The app's All Apps button opens hub.html (the Command Center), which only a SecuRAX node has: a static host serves a
-    landing page that says so and links back."""
+def test_all_apps_is_the_real_command_center_served_statically(tmp_path):
+    """Owner, 2026-12-03: the app's All Apps button must open the REAL Command Center, published as-is -- not a stub.
+    Where no SecuRAX machine is behind the address a plain host 404s its /_up/ probes, and the page then tells the truth in
+    phone mode (runtime proof: tests/test255.js and test_hub_on_phone.py); here we hold the publish itself."""
     _publish(tmp_path)
-    stub = (tmp_path / "app" / "hub.html").read_text("utf-8")
-    assert "your own SecuRAX node" in stub and 'href="index.html"' in stub
-    assert 'href="../command/index.html"' in stub, "and it points at the door, which finds the node"
+    published = (tmp_path / "app" / "hub.html").read_text("utf-8")
+    assert published == (ROOT / "guiding-map" / "hub.html").read_text("utf-8"), "the site publishes the real Command Center verbatim"
+    assert 'href="hub.webmanifest"' in published, "the page links the manifest it ships"
+    assert (tmp_path / "app" / "hub.webmanifest").is_file(), "the hub's manifest travels with it"
+
+
+def test_all_apps_is_subpath_safe_and_has_no_dead_node_only_link(tmp_path):
+    """GitHub Pages serves a project at /<repo>/app/, so nothing static may point at the site root, and the node-only cockpit
+    must be set from script -- a static href would be a dead link the site's own linkcheck fails."""
+    _publish(tmp_path)
+    published = (tmp_path / "app" / "hub.html").read_text("utf-8")
+    markup = re.sub(r"<script\b.*?</script>", "", published, flags=re.S | re.I)   # script strings are not links
+    assert not re.findall(r'(?:src|href)="(/[^"]*)"', markup), "no root-absolute reference may break a subpath host"
+    assert 'href="portal/cockpit.html"' not in markup, "the node-only cockpit is set from script, never a static dead href"
+    m = json.loads((tmp_path / "app" / "hub.webmanifest").read_text("utf-8"))
+    assert not m["id"].startswith("/") and not m["start_url"].startswith("/") and not m.get("scope", "./").startswith("/"), m
+
+
+def test_all_apps_names_what_opens_and_what_needs_a_machine(tmp_path):
+    """Phone mode (owner 2026-12-03): the page carries the four static doors and marks Chat and the full health check as
+    needing your laptop or a VPS, keyed only on a 404 from /_up/ -- never a healthy node. test255.js holds the behaviour."""
+    _publish(tmp_path)
+    published = (tmp_path / "app" / "hub.html").read_text("utf-8")
+    assert "function enterPhone()" in published, "the page can enter phone mode"
+    assert "status === 404" in published, "phone mode keys only on a 404 from /_up/, never a healthy node"
+    for door in ('"index.html"', '"../vantage/index.html"', '"../docs/"', '"../command/"'):
+        assert door in published, f"the door {door} is not in the page"
+    assert "Needs your laptop or a VPS" in published, "what needs a machine is named, not left as a dead link"
 
 
 def test_an_incomplete_app_build_is_refused(tmp_path, monkeypatch):
@@ -108,29 +136,10 @@ def test_the_build_script_publishes_the_apps_and_git_ignores_the_output():
     assert docs.count('"guiding-map/**"') == 2, "a PWA change must republish the site (pull_request and push)"
 
 
-def test_all_apps_is_a_rich_page_with_one_door_and_nothing_from_elsewhere(tmp_path):
-    """Owner, 2026-11-13: the landing page should feel like the rest of the estate: one gold primary action (the door),
-    the apps ready here, the four things on the node, a privacy line, and a way back. Static: no script, no external URL."""
-    _publish(tmp_path)
-    stub = (tmp_path / "app" / "hub.html").read_text("utf-8")
-    assert stub.count('class="cta"') == 1, "exactly one primary action"
-    assert 'href="../vantage/index.html"' in stub and stub.count('class="card node"') == 4
-    assert "<script" not in stub and "http://" not in stub, "no script, nothing loaded from elsewhere"
-    assert re.findall(r'https://[^"\s<]+', stub) == ["https://github.com/rohan2pt0/ai-cloud-cyber-range"], "the only address out is the source link"
-    assert "prefers-reduced-motion" in stub and "inset-inline-end" in stub, "calm motion and right-to-left ready"
-    assert (tmp_path / "command" / "serif.woff2").is_file() and (tmp_path / "app" / "icon-192.png").is_file(), "its font and crest are published"
-
-
-def test_all_apps_lists_the_public_pages_so_nobody_hunts_for_a_url(tmp_path):
-    """Owner, 2026-11-25: the documentation, the visual tour and the other public pages sit on the landing page, as relative links
-    (so they follow the site to any host), and the site carries the visual tour from its one source."""
-    _publish(tmp_path)
-    stub = (tmp_path / "app" / "hub.html").read_text("utf-8")
-    for href in ("../docs/", "../explainer/", "../", "../personal/", "../nbfc/", "../assess/", "../install.txt"):
-        assert f'<a class="lk" href="{href}">' in stub, href
-    assert "@@REPO@@" not in stub
+def test_the_visual_tour_has_one_source():
+    """Owner, 2026-11-25: the site carries the visual tour from its one source, website/explainer/index.html; nothing copies an
+    old one over it. (The other public pages are reached from the tour and the docs, not from the Command Center's stub, gone 2026-12-03.)"""
     build = (ROOT / "website" / "build.sh").read_text("utf-8")
-    # one source for the tour: website/explainer/index.html is tracked and rendered like every page; nothing copies an old one over it
     assert (ROOT / "website" / "explainer" / "index.html").is_file() and "explainer" not in build
     assert not (ROOT / "portal" / "explainer.html").exists(), "the tour has one source, website/explainer/index.html"
     assert "/explainer/" in (ROOT / "website" / "_headers").read_text("utf-8") and "}}explainer/" in (ROOT / "website" / "sitemap.xml").read_text("utf-8")
