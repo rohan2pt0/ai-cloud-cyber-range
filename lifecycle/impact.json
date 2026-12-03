@@ -104,6 +104,7 @@
   "hub-and-pwa": {
    "paths": [
     "guiding-map/**",
+    "tools/bake_diamond.js",
     "portal/**"
    ],
    "guarded_by": [
