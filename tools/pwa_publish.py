@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import os
 import pathlib
 import shutil
 import sys
@@ -46,7 +45,7 @@ def _second_host() -> str:
     spec = importlib.util.spec_from_file_location("securax_config", ROOT / "governance" / "config.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    val = (os.environ.get("SECOND_HOST_URL") or mod.values().get("SECOND_HOST_URL", "")).strip()
+    val = mod.values().get("SECOND_HOST_URL", "").strip()
     return val if val.startswith("https://") else ""
 
 
