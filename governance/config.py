@@ -25,7 +25,7 @@ BRAND_FILE = ROOT / "brand.env"
 INTEGRATIONS_FILE = ROOT / "integrations.txt"
 KNOWN = {"tailscale", "ntfy", "webhook", "cron", "regwatch", "backup", "cloudflare-pages", "github", "tls"}
 NEUTRAL = {"BRAND_NAME": "", "PRODUCT_NAME": "SecuRAX", "SITE_DOMAIN": "", "SITE_LIVE": "", "CONTACT_EMAIL": "", "REPO_SLUG": "",
-           "IMAGE_REGISTRY": ""}
+           "IMAGE_REGISTRY": "", "SECOND_HOST_URL": ""}
 # Values that must never be written into code: the brand-specific ones (PRODUCT_NAME is the product, so it may appear).
 GUARDED = ("BRAND_NAME", "SITE_DOMAIN", "CONTACT_EMAIL")
 # Vendor names that must stay "good to have": they may be named in docs and in brand/integration files, not in code paths.
