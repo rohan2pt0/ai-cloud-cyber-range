@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Publish the Command Center's public pages to the static site, so they open from a phone with every machine off.
+
+    python3 tools/portal_publish.py [OUTDIR]      default: website  ->  OUTDIR/portal/index.html (how SecuRAX fits together:
+                                                  principles, the data-classification law, capabilities, standards coverage),
+                                                  OUTDIR/portal/securax.data.js and OUTDIR/portal/estate-map.html
+
+Only pages built from files already public in the repository are published. Nothing here reads vault/: the controls
+navigator and the Govern cards are built from private data and stay on the owner's machines (queue controls-on-phone).
+Links are rewritten for the site: a doc's .md link becomes its rendered page under ../docs/, a root file becomes its
+GitHub page, and the node-only /hub.html becomes the hosted Command Center (../app/hub.html). Standard library only.
+"""
+from __future__ import annotations
+
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+def _repo_slug() -> str:
+    for line in (ROOT / "brand.env").read_text("utf-8").splitlines():
+        if line.startswith("REPO_SLUG="):
+            return line.split("=", 1)[1].strip().strip('"')
+    return ""
+
+
+def rewrite(html: str, slug: str) -> str:
+    """Make the portal's repository links work on the static site."""
+    html = re.sub(r'href="\.\./docs/([^"#]+?)\.md(#[^"]*)?"', lambda m: f'href="../docs/{m.group(1)}/{m.group(2) or ""}"', html)
+    html = re.sub(r'href="\.\./([A-Za-z0-9_.-]+\.md)"', lambda m: f'href="https://github.com/{slug}/blob/main/{m.group(1)}"', html)
+    return html.replace('href="/hub.html"', 'href="../app/hub.html"')
+
+
+def publish(out: pathlib.Path) -> list[str]:
+    dst = out / "portal"
+    dst.mkdir(parents=True, exist_ok=True)
+    (dst / "index.html").write_text(rewrite((ROOT / "portal" / "index.html").read_text("utf-8"), _repo_slug()), "utf-8")
+    shutil.copy2(ROOT / "portal" / "securax.data.js", dst / "securax.data.js")
+    made = ["portal/index.html", "portal/securax.data.js"]
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "estate_map.py"), str(dst / "estate-map.html")], capture_output=True, text=True)
+    if r.returncode == 0:
+        made.append("portal/estate-map.html")
+    else:                                   # the other pages still publish; the missing map is said, never silent
+        print("estate map not built: " + (r.stderr or r.stdout)[-300:], file=sys.stderr)
+    return made
+
+
+def main(argv: list[str]) -> int:
+    out = pathlib.Path(argv[0]) if argv else ROOT / "website"
+    made = publish(out)
+    print("published " + ", ".join(made) + f" under {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

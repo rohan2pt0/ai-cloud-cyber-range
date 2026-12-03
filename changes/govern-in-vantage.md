@@ -1,0 +1,1 @@
+Govern lives in Vantage: the on-device maturity page is published next to Vantage and its Govern tab always opens it (the machine's numbers join when they exist); the Command Center no longer has a Govern door.
