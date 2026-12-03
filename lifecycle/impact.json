@@ -200,6 +200,8 @@
     "tools/mutate.json",
     "tools/mutate-baseline.json",
     "tools/changelog_fold.py",
+    "tools/dispatcher.py",
+    "governance/budget.json",
     "infra/**",
     "gitops/**",
     "policies/**",

@@ -1,0 +1,121 @@
+# The dispatcher (doc 140): GitHub, not a Claude session, decides what runs next, every hour and the moment a build ends.
+# Code decides (tools/dispatcher.py, governance/budget.json); no model takes part in choosing, budgeting or merging.
+#
+# Jobs:
+#   health  probes the open-model providers with the API keys, and holds NO write token
+#   act     merges green dispatcher PRs, starts at most one build on the cheapest rung that can do it, and writes the one
+#           "Claude round" issue (strong tier, briefs to write, PRs held for review); it holds the write token, never an API key
+#   rung0   runs the no-model sync scripts; a change becomes one PR on a dispatch/r0- branch
+#
+# Facts this relies on (GitHub's docs, checked 2026-12-03): standard hosted runners are free in public repositories; an event
+# made with GITHUB_TOKEN starts no new workflow run except workflow_dispatch and repository_dispatch, so a PR opened here has its
+# checks started by workflow_dispatch on its branch, a merge here starts the main-branch workflows by dispatch, and a finished
+# build calls this workflow by dispatch (workflow_run below is a second path, not relied on).
+name: dispatch
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_run:
+    workflows: [autobuild]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      freed:
+        description: "The autobuild run that just ended (set by autobuild itself)"
+        required: false
+        default: ""
+      dry:
+        description: "Plan and report only: merge nothing, start nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dispatch
+  cancel-in-progress: false        # never two dispatchers at once, and never cancel one mid-dispatch
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      health: ${{ steps.probe.outputs.health }}
+    env:
+      OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with: { persist-credentials: false }
+      - id: probe
+        run: |
+          h="$(timeout 120 python3 -c 'import json,sys; sys.path.insert(0,"lifecycle"); import autobuild_ci as c; print(json.dumps({k: {"ok": v["ok"]} for k, v in c.allowance().items()}))' 2>/dev/null || true)"
+          echo "health=${h}" >> "$GITHUB_OUTPUT"
+          echo "Provider health: ${h:-not known (the plan assumes every provider is up)}" >> "$GITHUB_STEP_SUMMARY"
+
+  act:
+    needs: health
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DISPATCH_HEALTH: ${{ needs.health.outputs.health }}
+      DISPATCH_OUT: ${{ runner.temp }}/dispatch.json
+      FREED: ${{ inputs.freed || github.event.workflow_run.id }}
+      DRY: ${{ inputs.dry && '--dry' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with: { python-version: "3.12" }
+      - name: "Plan, merge what is green, start the next build"
+        run: |
+          python3 tools/dispatcher.py run --freed "${FREED:-none}" $DRY | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: "Write the one Claude-round issue"
+        if: inputs.dry != true
+        run: |
+          [ -f "${DISPATCH_OUT%.json}.md" ] || exit 0
+          gh api -X POST "repos/$GITHUB_REPOSITORY/labels" -f name=claude-round -f color=5319E7 -f description="work only Claude does (doc 140)" >/dev/null 2>&1 || true
+          n="$(gh api "repos/$GITHUB_REPOSITORY/issues?labels=claude-round&state=open&per_page=1" -q '.[0].number')"
+          if [ -n "$n" ]; then gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/$n" -F body=@"${DISPATCH_OUT%.json}.md" >/dev/null
+          else gh api -X POST "repos/$GITHUB_REPOSITORY/issues" -f title="Claude round: strong tier, briefs and reviews" -f "labels[]=claude-round" -F body=@"${DISPATCH_OUT%.json}.md" >/dev/null; fi
+
+  rung0:
+    if: github.event_name != 'workflow_run'      # the hourly run is enough for the sync scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with: { python-version: "3.12" }
+      - name: "Run the no-model jobs; open one PR if anything changed"
+        run: |
+          pip install -q pyyaml
+          open="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" -q '[.[] | select(.head.ref | startswith("dispatch/r0-"))] | length')"
+          if [ "${open:-0}" != 0 ]; then echo "A rung-0 PR is still open: nothing new until it merges." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          changed="$(python3 tools/dispatcher.py rung0)"
+          if [ -z "$changed" ]; then echo "Rung 0: nothing to change." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          [ "${{ inputs.dry }}" = true ] && { echo "Rung 0 would change: $changed" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          br="dispatch/r0-sync-$GITHUB_RUN_ID"
+          git config user.name "SecuRAX dispatcher"; git config user.email "dispatcher@securax.local"
+          git checkout -q -b "$br" && git add -A && git commit -q -m "rung 0: $changed (no model)"
+          git push -q "https://x-access-token:${GH_TOKEN}@github.com/$GITHUB_REPOSITORY.git" "$br"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" -f title="rung 0: $changed" -f head="$br" -f base=main \
+            -f body="The sync scripts changed these files (no model took part; tools/dispatcher.py rung0, doc 140). It merges itself when every check is green." >/dev/null
+          for wf in devsecops.yml e2e.yml lifecycle.yml; do gh workflow run "$wf" --ref "$br" || true; done
+          echo "Rung 0: $changed, PR on $br" >> "$GITHUB_STEP_SUMMARY"

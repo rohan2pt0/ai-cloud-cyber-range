@@ -13,7 +13,10 @@
 # - A green result becomes a branch and a PR titled "autobuild: ...", so `./securax ai share` counts it for the open models.
 #   The PR's own checks are started by dispatch, because a PR opened by this workflow's token starts no workflow by itself.
 # - Needs the repository secret OPENCODE_GO_API_KEY (doc 83, section 4).
+# The dispatcher (tools/dispatcher.py, .github/workflows/dispatch.yml, doc 140) starts it with item, rung and provider: the run's
+# name carries them, so the dispatcher reads its own history (red tries per rung, builds per provider today) from the runs list.
 name: autobuild
+run-name: "autobuild · ${{ inputs.item || 'manual' }} · r${{ inputs.rung || '1' }}${{ inputs.provider && format(' · {0}', inputs.provider) || '' }}"
 on:
   workflow_dispatch:
     inputs:
@@ -24,6 +27,18 @@ on:
         description: "Attempts before it gives up and writes a brief"
         required: false
         default: "3"
+      item:
+        description: "The queue item id (the dispatcher sets it)"
+        required: false
+        default: ""
+      rung:
+        description: "1 = cheap open models, 2 = strong open models (the dispatcher sets it)"
+        required: false
+        default: "1"
+      provider:
+        description: "The provider to try first: gocode, openrouter or gemini (the dispatcher sets it)"
+        required: false
+        default: ""
   issues:
     types: [labeled]
 
@@ -47,6 +62,8 @@ jobs:
     env:
       TASK: ${{ github.event_name == 'workflow_dispatch' && inputs.task || format('{0}\n\n{1}', github.event.issue.title, github.event.issue.body) }}
       TRIES: ${{ inputs.tries || '3' }}
+      AUTOBUILD_RUNG: ${{ inputs.rung || '1' }}
+      AUTOBUILD_PROVIDER: ${{ inputs.provider }}
       OPENCODE_GO_API_KEY: ${{ secrets.OPENCODE_GO_API_KEY }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}     # the next rungs (doc 131); empty until the owner adds them
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -85,6 +102,11 @@ jobs:
       - if: steps.run.outputs.green != '1'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with: { name: escalation-brief, path: "escalation-brief.md", if-no-files-found: ignore }
+      - name: "Not green: count it as a red try"
+        if: steps.run.outputs.green != '1'
+        run: |
+          echo "::error::The gates did not pass, so nothing was kept. The dispatcher counts this as one red try at rung $AUTOBUILD_RUNG; two move the item up a rung."
+          exit 1
 
   publish:
     needs: build
@@ -100,6 +122,8 @@ jobs:
       TASK: ${{ github.event_name == 'workflow_dispatch' && inputs.task || github.event.issue.title }}
       ISSUE: ${{ github.event.issue.number }}
       SLUG: ${{ needs.build.outputs.slug }}
+      ITEM: ${{ inputs.item }}
+      RUNG: ${{ inputs.rung || '1' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with: { fetch-depth: 0 }
@@ -109,6 +133,7 @@ jobs:
         run: |
           git config user.name "SecuRAX autobuild"; git config user.email "autobuild@securax.local"
           br="autobuild/$SLUG-$GITHUB_RUN_ID"
+          if printf '%s' "$ITEM" | grep -Eq '^[A-Za-z0-9._-]+$'; then br="autobuild/r$RUNG-$ITEM-$GITHUB_RUN_ID"; fi   # the dispatcher reads the rung and item back from it
           git checkout -q -b "$br" && git am -q "$RUNNER_TEMP/change.patch" && git push -q -u origin "$br"
           title="autobuild: $(printf '%s' "$TASK" | head -1 | cut -c1-80)"
           body="$(printf 'Built by the open models through ./securax autobuild; the gates (verify, diffcheck, forge) passed in run %s.\n\n%s\n\nAssisted-by: SecuRAX open models' "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "${ISSUE:+Closes #$ISSUE}")"
@@ -119,3 +144,16 @@ jobs:
           gh workflow run e2e.yml --ref "$br" || true
           echo "PR: $url" >> "$GITHUB_STEP_SUMMARY"
           [ -z "$ISSUE" ] || gh issue comment "$ISSUE" --body "Green, PR: $url (its checks are running)." || true
+
+  refill:
+    # The slot is free the moment this run ends: start the dispatcher at once (full use of the day). A run started by this
+    # token may not raise workflow_run, but workflow_dispatch always starts a run (GitHub's documented exception).
+    needs: [build, publish]
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.item != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: gh workflow run dispatch.yml --repo "$GITHUB_REPOSITORY" --ref main -f freed="$GITHUB_RUN_ID" || echo "::warning::could not start the dispatcher; its hourly run will"
