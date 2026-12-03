@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Life OS money card: "Where the money goes" now swipes sideways between Household, You and Partner, one flow picture per earner, with dots below and arrow keys to move; the last view is remembered on the device, and each band fades from its source to its target flow colour (owner 2026-12-03; queue lens-swipe). test264 holds it.
 - Life OS money card: no meter is a bare % any more — each of the three meters now says the amount in rupees, the % of your take-home, the healthy band in rupees and %, and the rupees to add or bring down to reach it (owner 2026-12-03; queue lens-sentence). test259 holds it.
 - Life OS household: every screen now reads one members list — gmMembers returns the profile's own earners (any number, not only two) and falls back to you and your partner, so take-home income sums a family of one, two or three earners from the same list without changing the profile (owner 2026-12-03; queue lens-members). test260 holds it.
 - Life OS "What you own, by kind": each kind now shows its share with its healthy band in percent and rupees and the rupee gap, over a donut of the whole — homes over 60% names the new money into funds that fixes it (never selling a home), gold reads healthy at 5 to 10%, cash short of 6 months names the rupees missing, the funds band is (100 − age)% of everything except homes, and retirement has no fixed band (owner 2026-12-03; queue lens-mix). test262 holds it.
