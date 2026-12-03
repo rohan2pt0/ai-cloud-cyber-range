@@ -164,6 +164,11 @@ def rag(value, spec: dict, higher_is_better: bool = False) -> str:
     return "red" if value >= spec["red"] else ("amber" if value >= spec["amber"] else "green")
 
 
+def coverage_target(target_maturity: float) -> float:
+    """The radar's maturity target on the same scale as a coverage % (0-5 → 0-100), so a bare % never sits alone."""
+    return round(target_maturity / 5 * 100, 1)
+
+
 # ------------------------------------------------------------------------------------------------------------- collectors
 def sh(args: list[str], timeout: int = 20) -> str | None:
     try:
@@ -181,9 +186,12 @@ class Collector:
         self.facts: dict = {}
 
     def add(self, id: str, label: str, kind: str, area: str, value: str, status: str, why: str, action: str = "", cmd: str = "",
-            urgent: bool = False, importance: int = 2, trend: str = "") -> None:
-        self.metrics.append({"id": id, "label": label, "kind": kind, "area": area, "value": value, "status": status, "why": why, "action": action,
-                             "cmd": cmd, "urgent": urgent, "importance": importance, "trend": trend})
+            urgent: bool = False, importance: int = 2, trend: str = "", target: float | None = None) -> None:
+        m = {"id": id, "label": label, "kind": kind, "area": area, "value": value, "status": status, "why": why, "action": action,
+             "cmd": cmd, "urgent": urgent, "importance": importance, "trend": trend}
+        if target is not None:
+            m["target"] = target
+        self.metrics.append(m)
 
     def safe(self, fn) -> None:
         try:
@@ -541,10 +549,11 @@ class Collector:
             probs = rm.problems(m)
             cov[k] = {"pct": rm.coverage(m)["software_scope_coverage_pct"], "problems": len(probs), "map": m}
         self.facts["coverage"] = cov
+        tgt = coverage_target(cfg()["target_maturity"])
         for k, label in (("rbi", "RBI NBFC Directions"), ("cscrf", "SEBI CSCRF")):
             self.add(f"cov-{k}", f"{label}: what software covers", "KPI", "Govern", f"{cov[k]['pct']}%", rag(cov[k]["pct"], self.th["coverage_pct"], True),
                      "Share of the requirements software can address that are demonstrated or partly met. The rest is the organisation's own work or still to build.",
-                     "See the gaps" if cov[k]["pct"] < self.th["coverage_pct"]["amber"] else "", f"./securax comply {k}", importance=2, trend=f"cov_{k}")
+                     "See the gaps" if cov[k]["pct"] < self.th["coverage_pct"]["amber"] else "", f"./securax comply {k}", importance=2, trend=f"cov_{k}", target=tgt)
         broken = sum(c["problems"] for c in cov.values())
         if broken:
             self.add("covmaps", "Compliance maps consistent", "KRI", "Govern", f"{broken} problem(s)", "red", "A claim in a map points at something that no longer exists.", "Fix the maps", "./securax comply --verify", urgent=True, importance=3)
@@ -824,19 +833,19 @@ def spark(vals: list[float], w: int = 120, h: int = 28) -> str:
 
 
 CSS = """
-.annun{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.lamp{display:block;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);text-decoration:none}
+.annun{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px}.lamp{display:block;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);text-decoration:none}
 .lamp b{display:block;font-size:1.5rem}.lamp.warn{border-color:var(--r)}.lamp.warn b{color:var(--r)}.lamp.caut{border-color:var(--a)}.lamp.caut b{color:var(--a)}
 .lamp.ok b{color:var(--g)}.lamp.nav{border-color:var(--acc)}.lamp.nav b{color:var(--acc)}details.plan>summary{cursor:pointer;font-size:1.05rem}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:1180px;margin:0 auto;padding:16px}h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.1rem;margin:0 0 .5rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
 .head{border-left:8px solid var(--u)}.head.green{border-color:var(--g)}.head.amber{border-color:var(--a)}.head.red{border-color:var(--r)}
-.big{font-size:1.25rem;font-weight:650}.muted{color:var(--mut);font-size:.9rem}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.big{font-size:1.25rem;font-weight:650}.muted{color:var(--mut);font-size:.9rem}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
 .tile{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}.tile .v{font-size:1.15rem;font-weight:650}
 .dot{display:inline-block;min-width:4.2em;text-align:center;border-radius:99px;padding:1px 8px;font-size:.78rem;font-weight:700;color:var(--on)}
 .green .dot,.dot.green{background:var(--g)}.amber .dot,.dot.amber{background:var(--a)}.red .dot,.dot.red{background:var(--r)}.unknown .dot,.dot.unknown{background:var(--u)}
 .tile.red{border-color:var(--r)}.tile.amber{border-color:var(--a)}code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.85rem}
-.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.q{border:1px solid var(--line);border-radius:12px;padding:10px;min-height:110px}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}.q{box-sizing:border-box;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:110px}
 .q h3{margin:.1rem 0 .4rem;font-size:.95rem}.q.do{border-color:var(--r)}.q.schedule{border-color:var(--acc)}ul{margin:.2rem 0;padding-left:1.1rem}li{margin:.25rem 0}
 svg{max-width:100%;height:auto}.ring{fill:none;stroke:var(--ring);stroke-width:1}.spoke{stroke:var(--ring);stroke-width:1}.tick{font-size:9px;fill:var(--mut)}.axis{font-size:13px;fill:var(--ink);font-weight:600}.axis .code{font-size:10px;fill:var(--mut);font-weight:400}
 .s-target{fill:none;stroke:var(--mut);stroke-width:2;stroke-dasharray:5 4}.s-design{fill:rgba(37,84,199,.12);stroke:var(--acc);stroke-width:2}.s-demo{fill:rgba(27,138,75,.28);stroke:var(--g);stroke-width:2.5}
@@ -847,7 +856,7 @@ details summary{cursor:pointer;font-weight:600}a{color:var(--acc)}
 table.areas{width:100%;border-collapse:collapse;font-size:.88rem}table.areas th{text-align:left;border-bottom:2px solid var(--line);padding:6px}table.areas td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
 .meter{position:relative;height:10px;background:var(--ring);border-radius:5px;min-width:90px}.meter .fill{height:100%;border-radius:5px}.meter .tgt{position:absolute;top:-3px;width:0;height:16px;border-left:2px dashed var(--mut)}
 .guide li{margin:.35rem 0}
-.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.topbar h1{flex:1;min-width:220px;margin:0}.meta{white-space:nowrap}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.topbar h1{flex:1;min-width:220px;margin:0}.meta{white-space:normal;overflow-wrap:anywhere;min-width:0}
 .master{font-weight:800;letter-spacing:.06em;border-radius:8px;padding:6px 12px;color:var(--on);background:var(--u)}.master.red{background:var(--r)}.master.amber{background:var(--a)}.master.green{background:var(--g)}
 ol.do{margin:.6rem 0 0;padding-left:1.4rem}ol.do li{margin:.2rem 0}
 .inst{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
@@ -858,8 +867,25 @@ ol.do{margin:.6rem 0 0;padding-left:1.4rem}ol.do li{margin:.2rem 0}
 .ann.warn{border-color:var(--r)}.ann.warn b{color:var(--r)}.ann.caut{border-color:var(--a)}.ann.caut b{color:var(--a)}
 @media (max-width:700px){table.areas{display:block;overflow-x:auto;max-width:100%}}details.panel>summary{font-size:1.02rem}details.panel[open]>summary{margin-bottom:.6rem}
 """
-# The shared tokens and basics (doc 100) first; the cockpit keeps only its own lamp colours.
-CSS = _load("securax_design", "governance/design.py").css({"--u": "#5f6b78", "--ring": "#d0d6dd", "--on": "#fff"}, {"--u": "#8794a3", "--ring": "#33414f", "--on": "#0f141a"}) + CSS
+# The shared tokens and basics (doc 100) first, recoloured to the calm Google-style look the Life OS wears (estate-follows-look:
+# soft blue for chosen, tonal surfaces, one filled action), then the one shared look file (reuse-first) carries the craft.
+# The cockpit keeps only its own lamp colours (--u/--ring/--on) and maps the Life OS names the shared file reads (--gold/--text/--muted/--border).
+_SX_LIGHT = {"--u": "#5f6b78", "--ring": "#d0d6dd", "--on": "#fff",
+             "--bg": "#f0f2f5", "--card": "#ffffff", "--raise": "#f7f9fc", "--ink": "#111827", "--mut": "#4b5563",
+             "--line": "#e5e7eb", "--edge": "#d0d5dd", "--accent": "#1a56c4", "--action": "#8ab4f8",
+             "--on-action": "#0d1f35", "--leaf": "#8ab4f8", "--red": "#991b1b", "--amber": "#92400e", "--green": "#1e7a52",
+             "--gold": "#8ab4f8", "--goldL": "#d3e3fd", "--navy": "#0d1f35", "--text": "var(--ink)", "--muted": "var(--mut)",
+             "--border": "var(--line)", "--cardAlt": "#eef1f5", "--font-ui": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
+             "--font-display": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"}
+_SX_DARK = {"--u": "#8794a3", "--ring": "#33414f", "--on": "#0f141a",
+            "--bg": "#0a0f1c", "--card": "#16203a", "--raise": "#1d2a44", "--ink": "#ece8dd", "--mut": "#93a1bd",
+            "--line": "rgba(138,180,248,.20)", "--edge": "#33414f", "--accent": "#8ab4f8", "--action": "#8ab4f8",
+            "--on-action": "#0d1f35", "--leaf": "#8ab4f8", "--red": "#f87171", "--amber": "#fbbf24", "--green": "#4ade80",
+            "--gold": "#8ab4f8", "--goldL": "#1d2a44", "--navy": "#0d1f35", "--text": "var(--ink)", "--muted": "var(--mut)",
+            "--border": "var(--line)", "--cardAlt": "#111a30", "--font-ui": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
+            "--font-display": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"}
+CSS = _load("securax_design", "governance/design.py").css(_SX_LIGHT, _SX_DARK) \
+    + (ROOT / "guiding-map" / "shared" / "lux.css").read_text("utf-8") + CSS
 
 
 PRIMARY = ["backup", "disk", "backup_enc", "tls", "gateway", "cov-cscrf"]   # the six instruments in the pilot's line of sight
@@ -904,11 +930,25 @@ def instrument(m: dict) -> str:
             + (f"<span class='note'>{E(note)}</span>" if note else "") + f"<span class='muted'>{WORD[m['status']]}</span></a>")
 
 
+def target_line(m: dict) -> str:
+    """A score with a target (a compliance map) says how many points it is from it, so a bare % never sits alone."""
+    val, tgt = str(m.get("value", "")), m.get("target")
+    if tgt is None or not val.endswith("%"):
+        return ""
+    try:
+        cur, want = float(val.rstrip("%")), float(tgt)
+    except (TypeError, ValueError):
+        return ""
+    diff = want - cur
+    tail = f"{diff:.1f} points to go" if diff > 0 else ("on target" if diff == 0 else f"{-diff:.1f} points ahead")
+    return f"<div class='muted'>target {want:g}% · {E(tail)}</div>"
+
+
 def tile(m: dict) -> str:
     cmd = f"<div class='muted'>Do this: <code>{E(m['cmd'])}</code></div>" if m["cmd"] and m["action"] else ""
     act = f"<div><b>{E(m['action'])}</b></div>" if m["action"] else ""
     return (f"<div class='tile {m['status']}'><div class='muted'>{E(m['kind'])} · {E(m['area'])}</div><div><span class='dot {m['status']}'>{WORD[m['status']]}</span> "
-            f"<b>{E(m['label'])}</b></div><div class='v'>{E(m['value'])}</div><div class='muted'>{E(m['why'])}</div>{act}{cmd}</div>")
+            f"<b>{E(m['label'])}</b></div><div class='v'>{E(m['value'])}</div>{target_line(m)}<div class='muted'>{E(m['why'])}</div>{act}{cmd}</div>")
 
 
 def quad(key: str, title: str, sub: str, items: list[dict], limit: int = 5) -> str:

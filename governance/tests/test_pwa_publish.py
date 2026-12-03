@@ -118,7 +118,7 @@ def test_all_apps_names_what_opens_and_what_needs_a_machine(tmp_path):
     published = (tmp_path / "app" / "hub.html").read_text("utf-8")
     assert "function enterPhone()" in published, "the page can enter phone mode"
     assert "status === 404" in published, "phone mode keys only on a 404 from /_up/, never a healthy node"
-    for door in ('"index.html"', '"govern.html"', '"../vantage/index.html"', '"../docs/"', '"../command/"'):
+    for door in ('"index.html"', '"../portal/cockpit.html"', '"../portal/index.html"', '"../vantage/index.html"', '"../docs/"', '"../command/"'):
         assert door in published, f"the door {door} is not in the page"
     assert "Needs your laptop or a VPS" in published, "what needs a machine is named, not left as a dead link"
 
@@ -147,3 +147,16 @@ def test_the_visual_tour_has_one_source():
     assert (ROOT / "website" / "explainer" / "index.html").is_file() and "explainer" not in build
     assert not (ROOT / "portal" / "explainer.html").exists(), "the tour has one source, website/explainer/index.html"
     assert "/explainer/" in (ROOT / "website" / "_headers").read_text("utf-8") and "}}explainer/" in (ROOT / "website" / "sitemap.xml").read_text("utf-8")
+
+
+def test_govern_lives_in_vantage_not_the_command_center(tmp_path):
+    """Owner 2026-12-03: the on-device Govern page belongs to Vantage. It is published next to Vantage with its back link to
+    Vantage, never as a Life OS file or a Command Center door, and Vantage's Govern card opens it even with no machine feed."""
+    pp.publish(tmp_path)
+    g = tmp_path / "vantage" / "govern.html"
+    assert g.is_file() and 'href="hub.html"' not in g.read_text("utf-8")
+    assert not (tmp_path / "app" / "govern.html").exists()
+    hub = (ROOT / "guiding-map" / "hub.html").read_text("utf-8")
+    assert 'url:"govern.html"' not in hub
+    v = (ROOT / "guiding-map" / "vantage" / "index.html").read_text("utf-8")
+    assert '<a class="primary" href="govern.html">' in v and "Mark your security maturity on this device" in v

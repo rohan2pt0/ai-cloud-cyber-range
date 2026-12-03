@@ -23,5 +23,8 @@ cp guiding-map/shared/touch.js guiding-map/shared/materials.js guiding-map/share
 # A daily cockpit snapshot built on GitHub's machines (phone-first slice 2): the Command Center's health tile works with every
 # laptop off. It reads no machine and no vault, so live lines read "no data from a machine", never a stale green.
 python3 governance/cockpit.py --fast --static --quiet --out website/portal/cockpit.html
+# How SecuRAX fits together (the rules as code: principles, the data law, capabilities, standards) and the estate map,
+# both built from public repository files only, so the hosted Command Center opens them with every machine off.
+python3 tools/portal_publish.py website
 python3 tools/linkcheck.py website        # every internal link and image on the built site must exist (doc 99)
 echo "built: website/ (site) + website/docs/ (documentation) for ${SITE_URL:-<no address: set REPO_SLUG or SITE_DOMAIN>}"

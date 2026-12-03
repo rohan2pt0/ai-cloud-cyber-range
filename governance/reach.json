@@ -76,19 +76,40 @@
    "state": "done",
    "where": "portal/cockpit.html",
    "covers": [
-    "hub:Health at a glance"
+    "hub:Health at a glance",
+    "hub:Security cockpit"
+   ]
+  },
+  {
+   "id": "rules",
+   "name": "Rules as code (how SecuRAX fits together)",
+   "phone": "full",
+   "form": "a static page published by the site build from portal/index.html and its data file",
+   "state": "done",
+   "where": "portal/index.html",
+   "covers": [
+    "hub:Rules as code"
+   ]
+  },
+  {
+   "id": "estate-map",
+   "name": "Estate map",
+   "phone": "full",
+   "form": "built by the site build from the repository's declarations (tools/estate_map.py)",
+   "state": "done",
+   "where": "portal/estate-map.html",
+   "covers": [
+    "hub:Estate map"
    ]
   },
   {
    "id": "govern",
    "name": "Govern",
    "phone": "full",
-   "form": "in-browser (catalog baked in, marks on the device)",
-   "state": "building",
-   "where": "app/govern.html (hosted) and the Vantage Govern card",
-   "covers": [
-    "hub:Govern"
-   ]
+   "form": "the on-device maturity page, published inside Vantage; the Govern card opens it and adds the machine numbers when they exist",
+   "state": "done",
+   "where": "vantage/govern.html",
+   "covers": []
   },
   {
    "id": "assurance",
