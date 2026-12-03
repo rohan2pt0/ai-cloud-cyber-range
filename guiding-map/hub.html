@@ -77,7 +77,9 @@
   .fcard a.btn{font-size:14px;color:var(--accent);font-weight:600;border:0;padding:4px 2px;min-height:44px}
   .lt{font-size:11px;border-radius:999px;padding:0 7px;border:1px solid currentColor;white-space:nowrap}
   .lt.green{color:var(--green)} .lt.amber{color:var(--amber)} .lt.red{color:var(--red)} .lt.new{color:var(--accent);font-weight:700}
-  #whatsnew{margin:0 0 10px;font-size:14px} a{color:var(--accent)} ol.steps{margin:6px 0 0;padding-left:20px} ol.steps li{margin:6px 0}
+  #whatsnew{margin:0 0 10px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px} a{color:var(--accent)} ol.steps{margin:6px 0 0;padding-left:20px} ol.steps li{margin:6px 0}
+  /* "New in the estate" fresh-feature links are finger-sized chips (hub-revamp slice 6): the tile radius and --line token. */
+  .wn-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--accent)}
   .pill{font-size:13px;color:var(--mut)}
   /* the "Show the command" fold is a finger-sized target (felt-first; ui_audit tap-target) */
   details.cmd>summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
@@ -309,7 +311,7 @@
     var fresh = F.features.filter(function(f){ return isNew(f.added); }).sort(function(a,b){ return a.added < b.added ? 1 : a.added > b.added ? -1 : 0; });
     if(fresh.length){
       var wn = document.getElementById("whatsnew");
-      wn.innerHTML = "<b>New in the estate:</b> " + fresh.slice(0, 8).map(function(f){ return '<a href="#f-'+esc(f.id)+'">'+esc(f.name)+'</a>'; }).join(" · ");
+      wn.innerHTML = "<b>New in the estate:</b> " + fresh.slice(0, 8).map(function(f){ return '<a class="wn-chip" href="#f-'+esc(f.id)+'">'+esc(f.name)+'</a>'; }).join("");   // chips sit apart by the gap, no stray dots
       wn.hidden = false;
     }
     var fbox = document.getElementById("features");
