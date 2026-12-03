@@ -6,8 +6,8 @@
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-// A ratchet: BASELINE is today's count (62, hidden axis marks excluded). Lower it when a screen is fixed; never raise it.
-const BASELINE = 62;
+// A ratchet: BASELINE is today's count (55, hidden axis marks excluded; was 62 before the meters and the mix card). Lower it when a screen is fixed; never raise it.
+const BASELINE = 55;
 const prof = { name: "Fake Person", dob: "1990-05-15", country: "India", cur: "INR", gross: 300000, net: 200000, exp: 90000,
   sav: 400000, kids: [], ret: 60, loans: [{ type: "Home Loan", remaining: 1000000, rate: 8.5, emi: 20000, tenure: 120 }] };
 const mm = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });

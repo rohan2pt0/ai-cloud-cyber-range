@@ -142,11 +142,8 @@ autobuild adds one by itself when a red attempt turns green. Keep lines short: e
 - 2026-12-02 autobuild: Command Center: a row of four live tiles under the top card shows the : first attempt failed on Failure type: unknown. Fix ONLY these, from the current code (earlier attempts are discarded):; fixed on attempt 2
 - 2026-12-03 Dispatching autobuild.yml twice cancelled the first: its concurrency group keeps only ONE pending run → dispatch one at a time; check for queued, pending or in-progress runs first, or build the second via path B (lifecyc…
 - 2026-12-03 dispatch.yml parsed as YAML but GitHub refused it: the runner context is not allowed in a job-level env → set paths from RUNNER_TEMP inside the step; test_dispatcher holds it
-<<<<<<< HEAD
 - 2026-12-03 2026-12-03 Four delegate_here.sh runs died with 'syntax error near line 63': bash reads a running script from disk, and a git pull/checkout in the same tree changed the file mid-run → run each build from a frozen copy (c…
-=======
 - 2026-12-03 autobuild: Outcome (queue lens-no-bare-percent): find every percentage the Life O: first attempt failed on Failure type: config. Fix ONLY these, from the current code (earlier attempts are discarded):; fixed on attempt 2
->>>>>>> origin/lens-ratchet
 <!-- lessons:end -->
 - 2026-11-10 delegation: on 11-08/09 sessions delegated via delegate_here.sh and the open models wrote the work; a fresh session on 11-10 skipped the delegate skill (a skill fires only if the model picks it) and Claude wrote every commit (Claude 87% for the month) → delegation is enforced by a repo hook (.claude/settings.json runs lifecycle/navigator_hook.py on every message), not left to a skill description; Claude navigates, routes and reviews
 - 2026-11-10 delegation speed: every brief names tools/readme_sync.py, and the router's word match read 'sync' in the file name, so every delegated task went strong (4 sub-agent sessions, 25-min timeouts, 46-80+ min per task); the agent was also never told to run diffcheck, so attempt 1 always failed → route on the prose only (file names and identifiers are not topics) and name the exact gates in the agent's prompt; check the tier a brief really gets with python3 lifecycle/route.py "$(cat brief)" before dispatch
