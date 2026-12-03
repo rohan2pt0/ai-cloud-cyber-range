@@ -833,19 +833,19 @@ def spark(vals: list[float], w: int = 120, h: int = 28) -> str:
 
 
 CSS = """
-.annun{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.lamp{display:block;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);text-decoration:none}
+.annun{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px}.lamp{display:block;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);text-decoration:none}
 .lamp b{display:block;font-size:1.5rem}.lamp.warn{border-color:var(--r)}.lamp.warn b{color:var(--r)}.lamp.caut{border-color:var(--a)}.lamp.caut b{color:var(--a)}
 .lamp.ok b{color:var(--g)}.lamp.nav{border-color:var(--acc)}.lamp.nav b{color:var(--acc)}details.plan>summary{cursor:pointer;font-size:1.05rem}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 main{max-width:1180px;margin:0 auto;padding:16px}h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.1rem;margin:0 0 .5rem}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
 .head{border-left:8px solid var(--u)}.head.green{border-color:var(--g)}.head.amber{border-color:var(--a)}.head.red{border-color:var(--r)}
-.big{font-size:1.25rem;font-weight:650}.muted{color:var(--mut);font-size:.9rem}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.big{font-size:1.25rem;font-weight:650}.muted{color:var(--mut);font-size:.9rem}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
 .tile{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}.tile .v{font-size:1.15rem;font-weight:650}
 .dot{display:inline-block;min-width:4.2em;text-align:center;border-radius:99px;padding:1px 8px;font-size:.78rem;font-weight:700;color:var(--on)}
 .green .dot,.dot.green{background:var(--g)}.amber .dot,.dot.amber{background:var(--a)}.red .dot,.dot.red{background:var(--r)}.unknown .dot,.dot.unknown{background:var(--u)}
 .tile.red{border-color:var(--r)}.tile.amber{border-color:var(--a)}code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.85rem}
-.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.q{border:1px solid var(--line);border-radius:12px;padding:10px;min-height:110px}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}.q{box-sizing:border-box;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;min-height:110px}
 .q h3{margin:.1rem 0 .4rem;font-size:.95rem}.q.do{border-color:var(--r)}.q.schedule{border-color:var(--acc)}ul{margin:.2rem 0;padding-left:1.1rem}li{margin:.25rem 0}
 svg{max-width:100%;height:auto}.ring{fill:none;stroke:var(--ring);stroke-width:1}.spoke{stroke:var(--ring);stroke-width:1}.tick{font-size:9px;fill:var(--mut)}.axis{font-size:13px;fill:var(--ink);font-weight:600}.axis .code{font-size:10px;fill:var(--mut);font-weight:400}
 .s-target{fill:none;stroke:var(--mut);stroke-width:2;stroke-dasharray:5 4}.s-design{fill:rgba(37,84,199,.12);stroke:var(--acc);stroke-width:2}.s-demo{fill:rgba(27,138,75,.28);stroke:var(--g);stroke-width:2.5}
@@ -856,7 +856,7 @@ details summary{cursor:pointer;font-weight:600}a{color:var(--acc)}
 table.areas{width:100%;border-collapse:collapse;font-size:.88rem}table.areas th{text-align:left;border-bottom:2px solid var(--line);padding:6px}table.areas td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:top}
 .meter{position:relative;height:10px;background:var(--ring);border-radius:5px;min-width:90px}.meter .fill{height:100%;border-radius:5px}.meter .tgt{position:absolute;top:-3px;width:0;height:16px;border-left:2px dashed var(--mut)}
 .guide li{margin:.35rem 0}
-.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.topbar h1{flex:1;min-width:220px;margin:0}.meta{white-space:nowrap}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.topbar h1{flex:1;min-width:220px;margin:0}.meta{white-space:normal;overflow-wrap:anywhere;min-width:0}
 .master{font-weight:800;letter-spacing:.06em;border-radius:8px;padding:6px 12px;color:var(--on);background:var(--u)}.master.red{background:var(--r)}.master.amber{background:var(--a)}.master.green{background:var(--g)}
 ol.do{margin:.6rem 0 0;padding-left:1.4rem}ol.do li{margin:.2rem 0}
 .inst{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
