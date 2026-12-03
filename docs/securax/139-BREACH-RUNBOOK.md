@@ -57,7 +57,7 @@ Start the run first, so every step is recorded with who and when:
 | 0 | Open the case and start the clocks | the two commands above | the case log, hash-chained (`./securax incident verify`) |
 | 0-15 | Stop the bleeding | cut the path, revoke the token or account; `./securax ai stop all --reason "breach"` if a model sent data out; `./securax down` for the estate | the gateway audit chain records the kill switch |
 | 15-45 | Preserve evidence before changing more | `./securax backup`; copy `watch.log` and the gateway audit log; the crisis kit for a machine (doc 78) | sealed evidence hashes in the case |
-| 30-90 | Scope it | what data, whose, how many people, which path, since when; collected from a machine with `./securax respond kit CASE /media/usb`, then `respond intake` | the case's facts |
+| 30-90 | Scope it | what data, whose, how many people, which path, since when; collected with `./securax respond kit CASE /media/usb` and `respond intake`, then `./securax respond triage CASE` looks for the IOCs and signs of compromise | the case's facts |
 | by hour 6 | File the 6-hour notices | `./securax incident due`, then `draft`, then file through the named channel and record it | the filing is marked on time or late |
 | same day | Tell each affected person | the notice below, through a channel they already use | a dated copy in the case |
 | by hour 72 | Detailed report to the Board | `incident draft` with the cause, the fix and the notices sent | the filing recorded |

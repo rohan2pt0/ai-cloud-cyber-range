@@ -14,7 +14,10 @@ CLI = (ROOT / "securax").read_text("utf-8")
 
 def _subcommands(module: str) -> set[str]:
     src = (ROOT / "governance" / f"{module}.py").read_text("utf-8")
-    return set(re.findall(r'add_parser\("([a-z-]+)"', src))
+    names = set(re.findall(r'add_parser\("([a-z-]+)"', src))
+    for group in re.findall(r"for \w+ in \(([^)]*)\):\s*\n\s*sub\.add_parser\(\w+\)", src):   # registered in a loop
+        names |= set(re.findall(r'"([a-z-]+)"', group))
+    return names
 
 
 SUBS = {"incident": _subcommands("incident"), "respond": _subcommands("respond"), "playbook": _subcommands("playbook")}

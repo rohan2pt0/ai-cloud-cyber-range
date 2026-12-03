@@ -19,7 +19,7 @@
    "scenario": "Sensitive or personal data copied out / leaked.",
    "steps": [
     {"id": "triage-case", "phase": "triage", "title": "Open the case and start the regulator clock (DPDP / CERT-In / sector)", "how": "./securax respond open \"<codename>\" --kind data-breach  &&  ./securax incident open \"Data breach\" --regulators dpdp,cert-in   (add --kind ai-data-leak when an AI model leaked it)", "critical": true},
-    {"id": "triage-scope", "phase": "triage", "title": "Establish what data, whose, how much, and the exfiltration path", "how": "Collect from each affected machine: ./securax respond kit <case> /media/usb, then ./securax respond intake <case> /media/usb/SECURAX; and the data inventory (what classes live where)", "critical": true},
+    {"id": "triage-scope", "phase": "triage", "title": "Establish what data, whose, how much, and the exfiltration path", "how": "./securax respond triage <case>   (collect first from each affected machine: respond kit <case> /media/usb, then respond intake; and the data inventory: what classes live where)", "critical": true},
     {"id": "contain-cut", "phase": "contain", "title": "Cut the exfiltration path and revoke the access that was used", "how": "Block the destination; revoke the token/account; ./securax ai stop all --reason \"breach\" if a model egress was involved.", "critical": true},
     {"id": "eradicate-finding", "phase": "eradicate", "title": "Record the root-cause weakness with a fix-by date", "how": "./securax findings add \"<root cause>\" --severity high", "critical": false},
     {"id": "report-file", "phase": "report", "title": "File each notification before its deadline (and the affected-person notice if required)", "how": "./securax incident due  →  draft  →  file", "critical": true},
