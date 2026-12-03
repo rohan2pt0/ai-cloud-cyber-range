@@ -43,6 +43,15 @@ def _buildinfo() -> dict:
     return mod.info(ROOT)
 
 
+def _second_host() -> str:
+    """The second static host's address (brand.env SECOND_HOST_URL, or the environment): https only, else empty."""
+    spec = importlib.util.spec_from_file_location("securax_config", ROOT / "governance" / "config.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    val = mod.values().get("SECOND_HOST_URL", "").strip()
+    return val if val.startswith("https://") else ""
+
+
 def _copy(src_dir: pathlib.Path, dst: pathlib.Path, files: list[str], dirs: list[str]) -> list[str]:
     dst.mkdir(parents=True, exist_ok=True)
     missing = []
@@ -65,7 +74,7 @@ def _copy(src_dir: pathlib.Path, dst: pathlib.Path, files: list[str], dirs: list
 
 def publish(out: pathlib.Path) -> dict:
     """Copy both apps under `out` and return {"app": [...missing], "vantage": [...missing], "build": {...}}."""
-    info = _buildinfo()
+    info = dict(_buildinfo(), second_host=_second_host())
     result = {"app": _copy(GM, out / "app", LIFE_OS_FILES, LIFE_OS_DIRS),
               "vantage": _copy(GM / "vantage", out / "vantage", VANTAGE_FILES, []),
               "command": _copy(GM / "command", out / "command", COMMAND_FILES, []), "build": info}

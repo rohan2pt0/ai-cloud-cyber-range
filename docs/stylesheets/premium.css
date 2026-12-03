@@ -1,6 +1,12 @@
 /* The docs on the premium language (governance/design.json "premium"): obsidian and ivory, gold used like leaf, the serif
    for headings. The serif is the one font file website/build.sh copies next to the site (same origin; no font service). */
 @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url(../../serif.woff2) format("woff2"); }
+:root {
+  /* The shared type tokens (governance/design.json "premium".type), copied by value: the one serif for the few words that
+     matter, a quiet sans for everything else. Instrument Serif is the same face the apps embed. */
+  --sx-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --sx-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", Roboto, system-ui, sans-serif;
+}
 [data-md-color-scheme="default"] {
   --md-primary-fg-color: #1b1a18; --md-primary-fg-color--light: #2a2825; --md-primary-fg-color--dark: #141416;
   --md-primary-bg-color: #f6f3ee; --md-primary-bg-color--light: rgba(246, 243, 238, .7);
@@ -14,7 +20,32 @@
   --md-accent-fg-color: #e2c172; --md-accent-fg-color--transparent: rgba(226, 193, 114, .1);
   --md-default-bg-color: #18181b; --md-default-fg-color: rgba(243, 239, 231, .87); --md-default-fg-color--light: rgba(243, 239, 231, .68); --md-typeset-a-color: #e2c172; --md-code-bg-color: #2b2b30;
 }
-.md-typeset h1, .md-typeset h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -.01em; }
+.md-typeset { font-family: var(--sx-sans); }
+.md-typeset h1, .md-typeset h2 { font-family: var(--sx-serif); font-weight: 400; letter-spacing: -.01em; }
 .md-typeset h1 { color: var(--md-default-fg-color); }
 .md-typeset a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* The docs hero (docs-premium-look, slice 1): one promise, one sentence, one action. Calm in both themes: a soft card,
+   a hairline, the serif for the promise and the one filled action from Material. */
+.sx-docs-hero { padding: clamp(20px, 5vw, 40px); margin: 0 0 28px; border-radius: 20px; }
+.sx-docs-hero h1 { font-family: var(--sx-serif); font-weight: 400; letter-spacing: -.01em; line-height: 1.05; margin: 0 0 10px; }
+.sx-docs-hero p { font-family: var(--sx-sans); font-size: 17px; line-height: 1.5; max-width: 54ch; margin: 0 0 18px; }
+[data-md-color-scheme="default"] .sx-docs-hero { background: #fffdf9; border: 1px solid #e3ddd2; box-shadow: 0 1px 1px rgba(27, 26, 24, .04), 0 8px 24px rgba(27, 26, 24, .06); }
+[data-md-color-scheme="default"] .sx-docs-hero h1 { color: #1b1a18; }
+[data-md-color-scheme="default"] .sx-docs-hero p { color: #5f5b54; }
+[data-md-color-scheme="slate"] .sx-docs-hero { background: #222226; border: 1px solid #38373d; }
+[data-md-color-scheme="slate"] .sx-docs-hero h1 { color: #f3efe7; }
+[data-md-color-scheme="slate"] .sx-docs-hero p { color: #aba69d; }
+
+/* Calm cards: the start-here grid takes the design's card radius and a hairline, never a heavy box. */
+.md-typeset .grid.cards > ul > li { border-radius: 20px; box-shadow: none; }
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ul > li { border-color: #e3ddd2; }
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li { border-color: #38373d; }
+
+/* The phone type scale: the promise and every h1 stay at or under 2rem on a small screen. */
+@media (max-width: 600px) {
+  .md-typeset .sx-docs-hero h1 { font-size: 1.75rem; }
+  .md-typeset h1 { font-size: 2rem; }
+}
+
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

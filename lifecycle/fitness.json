@@ -12,7 +12,8 @@
     "spof_accepted_baseline": 1,
     "evolution_declared_baseline": 7,
     "separate_logins_baseline": 4,
-    "threat_models_baseline": 15
+    "threat_models_baseline": 15,
+    "reach_queued_baseline": 5
   },
   "wake_budgets_s": {
     "burrow_twin_first_dig": 120,
