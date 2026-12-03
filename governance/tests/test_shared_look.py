@@ -2,9 +2,9 @@
 look lives in ONE file, guiding-map/shared/lux.css, and every app builds it in. An app adds context on top; it never keeps a
 private copy of a shared primitive."""
 import importlib.util
+import json
 import pathlib
 import re
-import json
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SX = ROOT / "guiding-map" / "shared" / "lux.css"
