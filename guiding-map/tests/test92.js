@@ -53,7 +53,7 @@ setTimeout(() => {
       // readable money, guides and stages (owner screenshots, 2026-11-13)
       none.goTab("life");
       const met = none.document.querySelector(".meter");
-      ok(met && met.querySelector(".meter-you") && /You \d+%/.test(met.querySelector(".meter-you").textContent) && met.querySelector(".meter-band-l") && met.querySelector(".meter-scale"), "a money meter labels your value, the healthy zone and the scale");
+      ok(met && met.querySelector(".meter-you") && /You \d+%/.test(met.querySelector(".meter-you").textContent) && met.querySelector(".meter-healthy") && met.querySelector(".meter-scale"), "a money meter labels your value, the healthy zone and the scale");
       ok(/Healthy|Low|High/.test(met.querySelector(".meter-status").textContent), "the status word matches the band");
       none.goTab("guide");
       ok(none.document.querySelectorAll(".guide-card .gs-k").length >= 4 && !/• BITWARDEN/.test(vis(none.document, none.document.querySelector(".section.active"))), "guide steps read as a small label and its text, not a shouted line");

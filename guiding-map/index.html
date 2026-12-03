@@ -790,7 +790,8 @@ var GM_BAL=["epf","nps","ppf","mf","fd"], GM_BALALL=["epf","nps","ppf","mf","fd"
 function gmEarners(p){ p=p||{}; return p.earners===2?2:p.earners===1?1:(+p.psal>0?2:1); }
 function gmMine(p){ p=p||{}; var q=(p.mine&&typeof p.mine==="object")?p.mine:{}, o={gross:+p.gross||0,net:+p.net||0}; GM_BALALL.forEach(function(k){o[k]=+q[k]||0;}); return o; }
 function gmPartner(p){ p=p||{}; var q=(p.partner&&typeof p.partner==="object")?p.partner:{}, o={gross:+q.gross||0,net:+q.net||+p.psal||0}; GM_BALALL.forEach(function(k){o[k]=+q[k]||0;}); return o; }
-function gmHouseholdIncome(p){ p=p||{}; return (+p.net||0)+(gmEarners(p)===2?gmPartner(p).net:0); }
+function gmMembers(p){ p=p||{}; if(Array.isArray(p.members)&&p.members.length){ return p.members.map(function(m){ m=m||{}; return {id:m.id,name:m.name,earner:m.earner,gross:+m.gross||0,net:+m.net||0}; }); } var mine=gmMine(p), out=[{id:"me",name:"You",earner:true,gross:mine.gross,net:mine.net}]; if(gmEarners(p)===2){ var pt=gmPartner(p); out.push({id:"partner",name:"Partner",earner:true,gross:pt.gross,net:pt.net}); } return out; }
+function gmHouseholdIncome(p){ return gmMembers(p).reduce(function(a,m){return a+(+m.net||0);},0); }
 function gmBalSum(o){ return GM_BAL.reduce(function(a,k){return a+(+o[k]||0);},0); }
 function gmHouseholdInvest(p){ p=p||{}; var t=gmBalSum(gmMine(p))+(gmEarners(p)===2?gmBalSum(gmPartner(p)):0); return Math.max(t,(+p.nw||0)); }   // the larger: a typed net worth may hold more than these balances
 function gmEarnersSwitch(){
@@ -8817,23 +8818,97 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + SXWorld.goldBars(have, want, lab)
       + '<div style="font-size:12.5px;color:var(--muted);min-width:120px">Each bar is ' + lab + '.<br><b style="color:var(--text)">' + have + ' in the vault</b>' + (want > have ? ', ' + (want - have) + ' outlined to the benchmark for your age.' : '. You are at or past the benchmark for your age.') + '</div></div>';
   };
-  // What you own, by kind: one bar, each share in words, and the one thing that matters (owner 2026-11-20)
+  /* What you own, by kind (owner lens-mix): each kind's share, its healthy band in percent and rupees, and the rupee gap,
+     from plain planner rules. Bands: homes at most 60% of everything (reached by new money, never by selling a home);
+     gold 5-10%; cash 6-12 months of spending; funds (100 - age)%, clamped 30-70%, of everything except homes; retirement
+     has no set band, because its rupee goal decides it. Pure, so the test can check it without a page. */
+  window.gmMixBands = function (mix, opts) {
+    opts = opts || {};
+    var list = (mix || []).filter(function (x) { return x && num(x[1]) > 0; });
+    var tot = list.reduce(function (a, x) { return a + num(x[1]); }, 0);
+    var age = Math.max(0, Math.min(120, Math.round(num(opts.age) || 0))), exp = Math.max(0, num(opts.monthlyExp) || 0);
+    var val = function (n) { var s = 0; list.forEach(function (x) { if (x[0] === n) s += num(x[1]); }); return s; };
+    var homes = val("Homes you own"), funds = val("Funds and stocks"), cash = val("Cash and FDs"),
+      gold = val("Gold"), ret = val("Retirement (EPF, NPS, PPF)"), nonHome = Math.max(0, tot - homes);
+    var pctOf = function (v, b) { return b > 0 ? Math.round(v / b * 100) : 0; }, rawOf = function (v, b) { return b > 0 ? v / b * 100 : 0; };
+    var r1 = function (n) { return Math.round(n * 10) / 10; }, arr = [];
+    var put = function (kind, v, o) { o.kind = kind; o.name = kind; o.pct = pctOf(v, tot); o.at = rawOf(v, o.base || tot); arr.push(o); return o; };
+    if (homes > 0) {
+      var extra = homes / 0.60 - tot, homeGap = Math.max(0, extra);
+      put("Homes you own", homes, { lo: 0, hi: 60, loRupees: 0, hiRupees: Math.round(tot * 0.60), base: tot, gapRupees: homeGap,
+        say: extra > 0 ? rs(homeGap) + " of new money into funds brings homes to 60%. Keep the homes and let new money go there."
+          : "Homes are under 60% of what you own. That is healthy; let new money keep flowing to funds." });
+    }
+    if (ret > 0) put("Retirement (EPF, NPS, PPF)", ret, { lo: null, hi: null, loRupees: null, hiRupees: null, gapRupees: 0,
+      say: "No set healthy band: your retirement goal decides the rupee amount, not a share of what you own." });
+    if (funds > 0 || nonHome > 0) {
+      var target = Math.max(30, Math.min(70, 100 - age)), targetRs = nonHome * target / 100, fundGap = Math.max(0, targetRs - funds);
+      put("Funds and stocks", funds, { lo: target, hi: target, loRupees: Math.round(targetRs), hiRupees: Math.round(targetRs), base: nonHome, gapRupees: fundGap,
+        say: fundGap > 0 ? "Funds are " + r1(rawOf(funds, nonHome)) + "% of everything except homes. " + rs(fundGap) + " more reaches the " + target + "% target for age " + age + "."
+          : "Funds are " + r1(rawOf(funds, nonHome)) + "% of everything except homes, at or above the " + target + "% target for age " + age + "." });
+    }
+    if (cash > 0) {
+      var cLo = exp * 6, cHi = exp * 12, cGap = Math.max(0, cLo - cash), months = exp > 0 ? cash / exp : 0;
+      put("Cash and FDs", cash, { lo: r1(rawOf(cLo, tot)), hi: r1(rawOf(cHi, tot)), loRupees: Math.round(cLo), hiRupees: Math.round(cHi), base: tot, gapRupees: cGap,
+        say: exp <= 0 ? "Add your monthly spending to see how many months this cash covers."
+          : cGap > 0 ? "Cash is " + rs(cash) + ", about " + r1(months) + " months of spending. " + rs(cGap) + " more brings it to 6 months."
+            : cash > cHi ? "Cash is " + rs(cash) + ", over 12 months of spending; move the excess to funds."
+              : "Cash is " + rs(cash) + ", about " + r1(months) + " months of spending: healthy (6 to 12 months)." });
+    }
+    if (gold > 0) {
+      var gLo = tot * 0.05, gHi = tot * 0.10, gGap = gold < gLo ? gLo - gold : gold > gHi ? gold - gHi : 0;
+      put("Gold", gold, { lo: 5, hi: 10, loRupees: Math.round(gLo), hiRupees: Math.round(gHi), base: tot, gapRupees: gGap,
+        say: gold < gLo ? "Gold is " + pctOf(gold, tot) + "%: " + rs(gGap) + " more reaches the healthy 5 to 10%."
+          : gold > gHi ? "Gold is " + pctOf(gold, tot) + "%: " + rs(gGap) + " above the healthy 5 to 10%."
+            : "Gold is " + pctOf(gold, tot) + "%, within the healthy 5 to 10%." });
+    }
+    var out = {}, short = { "Homes you own": "homes", "Retirement (EPF, NPS, PPF)": "retirement", "Funds and stocks": "funds", "Cash and FDs": "cash", "Gold": "gold" };
+    arr.forEach(function (o) { out[o.kind] = o; });
+    try {
+      arr.forEach(function (o) { if (short[o.kind]) Object.defineProperty(out, short[o.kind], { value: o, enumerable: false }); });
+      Object.defineProperty(out, "length", { value: arr.length, enumerable: false });
+      Object.defineProperty(out, "find", { value: function (fn, t) { return arr.find(fn, t); }, enumerable: false });
+      Object.defineProperty(out, "map", { value: function (fn, t) { return arr.map(fn, t); }, enumerable: false });
+      Object.defineProperty(out, "forEach", { value: function (fn, t) { return arr.forEach(fn, t); }, enumerable: false });
+      Object.defineProperty(out, Symbol.iterator, { value: function () { return arr[Symbol.iterator](); }, enumerable: false });
+      arr.forEach(function (o, i) { Object.defineProperty(out, i, { value: o, enumerable: false }); });
+    } catch (e) {}
+    return out;
+  };
+  // What you own, by kind: a donut of the whole, then each share with its healthy band, the rupee band and the gap.
   window.gmMixHTML = function () {
     var M = profOK() ? gmMoney() : null; if (!M || !M.mix.length) return "";
     var tot = M.mix.reduce(function (a, x) { return a + x[1]; }, 0); if (!(tot > 0)) return "";
-    var C = ["#8a6d1f", "#1f6f5c", "#2e5c8a", "#6b7280", "#8ab4f8"], pct = function (v) { return Math.round(v / tot * 100); };
-    var top = M.mix.slice().sort(function (a, b) { return b[1] - a[1]; })[0], tp = pct(top[1]);
-    var gp = M.gold ? pct(M.gold) : 0, say = tp > 60 ? "<b>" + tp + "% sits in " + top[0].toLowerCase() + ".</b> " + (top[0] === "Homes you own" ? "A flat cannot be sold in a hurry, so let new money go to funds until no one kind is over 60%." : "Spread new money to the others until no one kind is over 60%.")
-      : gp > 15 ? "Gold is " + gp + "%: planners keep it to 5 to 10%. Let new money go elsewhere." : "No one kind is over 60%. Keep new money flowing to funds.";
+    var C = ["#8a6d1f", "#1f6f5c", "#2e5c8a", "#6b7280", "#8ab4f8"], NAMES = ["Homes you own", "Retirement (EPF, NPS, PPF)", "Funds and stocks", "Cash and FDs", "Gold"];
+    var col = function (n) { var i = NAMES.indexOf(n); return C[i < 0 ? 3 : i]; }, pct = function (v) { return Math.round(v / tot * 100); };
     var ageNow = window.P && P.dob ? Math.floor((Date.now() - new Date(P.dob)) / 31557600000) : 0;
+    var cashExp = M.spend > 0 ? M.spend : (window.P ? num(P.exp) : 0);
+    var B = gmMixBands(M.mix, { age: ageNow, monthlyExp: cashExp });
     var bench = ageNow && typeof gmRetMult === "function" ? gmRetMult(ageNow) * M.grossPay * 12 : 0;
+    var cl = function (p) { return Math.max(0, Math.min(100, p)); }, pcTxt = function (n) { return String(Math.round(n * 10) / 10); };
+    var donut = '<svg role="img" aria-label="' + esc(M.mix.map(function (x) { return x[0] + " " + pct(x[1]) + " percent"; }).join(", ")) + '" viewBox="0 0 42 42" style="width:132px;height:132px;display:block;margin:6px auto">'
+      + '<circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--cardAlt)" stroke-width="6"></circle>'
+      + (function () { var acc = 0; return M.mix.map(function (x) { var p = x[1] / tot * 100, off = 25 - acc; acc += p;
+        return '<circle cx="21" cy="21" r="15.9155" fill="none" stroke="' + col(x[0]) + '" stroke-width="6" stroke-dasharray="' + p.toFixed(3) + ' ' + (100 - p).toFixed(3) + '" stroke-dashoffset="' + off.toFixed(3) + '"></circle>'; }).join(""); })()
+      + '<text x="21" y="20" text-anchor="middle" font-size="4.2" fill="var(--muted)">by kind</text>'
+      + '<text x="21" y="25.5" text-anchor="middle" font-size="4.6" font-weight="800" fill="var(--text)">' + (function () { try { return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", notation: "compact", maximumFractionDigits: 2 }).format(tot); } catch (e) { return rs(tot); } })() + '</text></svg>';   // compact in the ring, the full rupees in the heading
+    var rows = M.mix.map(function (x) {
+      var b = B[x[0]] || {}, band = b.lo == null ? ""
+        : '<div class="meter-track" style="margin:8px 0 4px"><div class="meter-band" style="left:' + cl(b.lo) + '%;width:' + Math.max(1, cl(b.hi) - cl(b.lo)) + '%"></div><div class="meter-dot" style="left:' + cl(b.at) + '%"></div></div>';
+      var bandTxt = b.lo == null ? 'Healthy band: none — your retirement goal decides the <b>' + rs(x[1]) + '</b> you need.'
+        : x[0] === "Cash and FDs" ? 'Healthy <b>' + rs(b.loRupees) + ' to ' + rs(b.hiRupees) + '</b> (6 to 12 months of spending)'
+        : b.lo === b.hi ? 'Target <b>' + rs(b.loRupees) + '</b> (' + pcTxt(b.lo) + '%' + (b.base && b.base !== tot ? ' of everything except homes' : '') + ')'
+        : 'Healthy <b>' + rs(b.loRupees) + ' to ' + rs(b.hiRupees) + '</b> (' + pcTxt(b.lo) + ' to ' + pcTxt(b.hi) + '%' + (b.base && b.base !== tot ? ' of everything except homes' : '') + ')';
+      return '<div class="gm-mix-row" style="padding:7px 0;border-top:1px solid var(--border)">'
+        + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:6px;background:' + col(x[0]) + '"></i>' + x[0] + '</span><span><b>' + pct(x[1]) + '%</b> · ' + rs(x[1]) + '</span></div>'
+        + band
+        + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + bandTxt + '</div>'
+        + '<div style="font-size:11.5px;line-height:1.45;margin-top:2px' + (b.gapRupees > 0 ? ';color:var(--text);border-inline-start:3px solid var(--amber);padding-inline-start:8px' : '') + '">' + b.say + '</div></div>';
+    }).join("");
     return '<div class="road-col gm-mix" style="margin:10px 0"><div style="font-weight:800;font-size:13.5px">Net worth · ' + rs(M.netWorth) + '</div>' + gmGoldBars(M.netWorth, bench)
       + '<div style="font-weight:800;font-size:13.5px;margin-top:10px">What you own, by kind · ' + rs(tot) + '</div>'
-      + '<div role="img" aria-label="' + M.mix.map(function (x) { return x[0] + " " + pct(x[1]) + " percent"; }).join(", ") + '" style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0">'
-      + M.mix.map(function (x, i) { return '<i style="width:' + Math.max(1, x[1] / tot * 100) + '%;background:' + C[["Homes you own", "Retirement (EPF, NPS, PPF)", "Funds and stocks", "Cash and FDs", "Gold"].indexOf(x[0])] + '"></i>'; }).join("") + '</div>'
-      + M.mix.map(function (x) { return '<div style="display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:6px;background:' + C[["Homes you own", "Retirement (EPF, NPS, PPF)", "Funds and stocks", "Cash and FDs", "Gold"].indexOf(x[0])] + '"></i>' + x[0] + '</span><span><b>' + pct(x[1]) + '%</b> · ' + rs(x[1]) + '</span></div>'; }).join("")
-      + '<div style="font-size:12.5px;margin-top:6px;' + (tp > 60 || gp > 15 ? "border-inline-start:3px solid var(--amber);padding-inline-start:8px" : "") + '">' + say + '</div>'
-      + '<div style="font-size:11.5px;color:var(--muted);margin-top:4px">What you own before loans. Net worth (after loans): ' + rs(M.netWorth) + '.</div></div>';
+      + donut + rows
+      + '<div style="font-size:11.5px;color:var(--muted);margin-top:6px">What you own before loans. Net worth (after loans): ' + rs(M.netWorth) + '.</div></div>';
   };
   window.gmNumSet = function (k, v) {
     if (!profOK() || !NUMS.some(function (f) { return f[0] === k; })) return;
@@ -11352,6 +11427,24 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return { nodes: nodes, links: links, gross: gross, net: net, tax: tax, outflows: outflows, left: left, short: short, view: view };
   }
   function gmRupee(v) { return "\u20b9" + Number(v || 0).toLocaleString("en-IN"); }
+  // A money number is never a bare %: it says the rupees, the % of a named base, the healthy band in rupees and %
+  // and the gap in rupees to reach it. Pure, so the same lens serves every meter.
+  function gmLens(o) {
+    o = o || {};
+    var base = num(o.base), value = num(o.value), lo = num(o.lo), hi = num(o.hi);
+    var kind = o.kind || "range", baseName = o.baseName || "take-home";
+    var pct = base > 0 ? Math.round(value / base * 100) : 0;
+    var loAmt = Math.round(base * lo / 100), hiAmt = Math.round(base * hi / 100);
+    var inBand = kind === "ceiling" ? value <= hiAmt : kind === "floor" ? value >= loAmt : (value >= loAmt && value <= hiAmt);
+    var status = inBand ? "Healthy" : (value < loAmt ? "Low" : "High");
+    var gap = "";
+    if (!inBand) gap = value > hiAmt ? "bring down by " + gmRupee(value - hiAmt) + " a month" : "add " + gmRupee(loAmt - value) + " a month";
+    var amt = gmRupee(value), band = gmRupee(loAmt) + " to " + gmRupee(hiAmt);
+    var sentence = amt + " a month (" + pct + "% of your " + baseName + "); healthy " + band + " (" + lo + " to " + hi + "%)"
+      + (gap ? ", " + gap : " \u2014 healthy") + ".";
+    return { pct: pct, amt: amt, band: band, status: status, inBand: inBand, gap: gap, sentence: sentence };
+  }
+  window.gmLens = gmLens;
   // Colours only from the flow tokens, so both themes stay calm and never clash.
   function gmFlowColors(m) {
     var flow = ["var(--flow1)", "var(--flow2)", "var(--flow3)", "var(--flow4)"], c = {}, oi = 0;
@@ -11449,22 +11542,25 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var fixPct = pc(fixedMeter), savRate = pc(save), freePct = pc(free);
     // A band meter: the healthy range is a soft grey band; your value is a dot; only the status word carries colour.
     function meter(label, val, lo, hi, kind, note) {
-      var inBand = kind === "ceiling" ? val <= hi : kind === "floor" ? val >= lo : (val >= lo && val <= hi);
-      var status = inBand ? "Healthy" : (val < lo ? "Low" : "High");
+      var L = gmLens({ value: val, base: inc, baseName: "take-home", lo: lo, hi: hi, kind: kind });
+      var inBand = L.inBand, status = L.status;
       var col = inBand ? "var(--green)" : status === "High" ? "var(--red)" : "var(--amber)";
       var cl = function (p) { return Math.max(0, Math.min(100, p)); };
       return '<div class="meter" data-state="' + (inBand ? "good" : status === "High" ? "low" : "watch") + '"><div class="meter-top"><span>' + label + '</span>'
-        + '<span class="meter-val">' + val + '% <b class="meter-status" style="color:' + col + '">' + status + '</b></span></div>'
-        + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"><span class="meter-band-l">healthy ' + lo + '\u2013' + hi + '%</span></div>'
-        + '<div class="meter-dot" style="left:' + cl(val) + '%"><span class="meter-you">You ' + val + '%</span></div></div>'
+        + '<span class="meter-val">' + L.amt + ' a month <b class="meter-status" style="color:' + col + '">' + status + '</b></span></div>'
+        + '<div class="meter-sub">' + L.pct + '% of your take-home</div>'
+        + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"></div>'
+        + '<div class="meter-dot" style="left:' + cl(L.pct) + '%"><span class="meter-you"' + (cl(L.pct) < 15 ? ' data-edge="start"' : cl(L.pct) > 85 ? ' data-edge="end"' : '') + '>You ' + L.pct + '%</span></div></div>'
+        + '<div class="meter-healthy">Healthy ' + L.band + ' (' + lo + '\u2013' + hi + '%)</div>'
         + '<div class="meter-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>'
+        + (L.gap ? '<div class="meter-gap">' + esc(L.gap) + '</div>' : "")
         + '<div class="meter-note">' + esc(note) + '</div></div>';
     }
-    var meters = meter("Fixed costs", fixPct, 50, 60, "ceiling",
+    var meters = meter("Fixed costs", fixedMeter, 50, 60, "ceiling",
         fixPct > 60 ? "Above 60% — this quietly caps everything else. The one number to bring down." : fixPct < 50 ? "Below 50% — well under the ceiling; plenty of room." : "Within 50–60% — healthy, with room to move.")
-      + meter("Saving & investing", savRate, 15, 20, "floor",
+      + meter("Saving & investing", save, 15, 20, "floor",
         savRate >= 15 ? "At or above 15% — the number that decides when you can stop needing a salary." : "Below 15% — lift the SIP first; it compounds for decades.")
-      + meter("Guilt-free", freePct, 20, 35, "range",
+      + meter("Guilt-free", free, 20, 35, "range",
         freePct < 20 ? "Under 20% — a plan with no pleasure in it rarely survives a year." : freePct > 35 ? "Over 35% — room to move more into saving." : "Healthy (band 20–35%) — sustainable.");
 
     var F = [["fFixed", "Fixed costs — rent, EMIs, bills, groceries (₹)"], ["fLoan", "Family loan repayment (₹)"],
@@ -16563,6 +16659,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ".meter-track{position:relative;height:11px;border-radius:7px;background:var(--bg);overflow:hidden}"
       + ".meter-band{position:absolute;top:0;bottom:0;background:var(--muted);opacity:.2}"
       + ".meter-dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--text);transform:translate(-50%,-50%)}"
+      + ".meter-sub{font-size:11px;color:var(--muted);margin-top:1px}.meter-healthy{font-size:11.5px;font-weight:700;color:#0f4d33;margin-top:2px}html[data-theme=dark] .meter-healthy{color:var(--green)}.meter-you[data-edge=start]{transform:none;left:-6px}.meter-you[data-edge=end]{transform:translateX(-100%);left:6px}.meter-gap{font-size:11.5px;font-weight:700;margin-top:3px}"
       + ".meter-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}"
       + ".reveal{animation:gmrise .5s cubic-bezier(.2,.8,.2,1) both}"
       + "@keyframes gmfade{to{opacity:1}}@keyframes gmgrowx{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes gmrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"

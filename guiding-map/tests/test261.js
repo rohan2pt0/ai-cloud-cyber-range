@@ -1,0 +1,66 @@
+// test261: the bare-percent ratchet (queue lens-no-bare-percent). A percentage a person sees should sit beside the money it
+// describes, so a number is never left without its rupee amount. This test opens every main tab (the bottom bar and the More
+// sheet), collects the text visible by default (each element with no element children), and counts blocks holding a number
+// followed by % that have no ₹ in the same block or its parent row. The count may only go down: lower BASELINE when a screen
+// is fixed, never raise it. Fake data only.
+const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
+let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+// A ratchet: BASELINE is today's count (55, hidden axis marks excluded; was 62 before the meters and the mix card). Lower it when a screen is fixed; never raise it.
+const BASELINE = 55;
+const prof = { name: "Fake Person", dob: "1990-05-15", country: "India", cur: "INR", gross: 300000, net: 200000, exp: 90000,
+  sav: 400000, kids: [], ret: 60, loans: [{ type: "Home Loan", remaining: 1000000, rate: 8.5, emi: 20000, tenure: 120 }] };
+const mm = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
+const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://pages.example/app/",
+  beforeParse(w) { w.localStorage.setItem("sovP", JSON.stringify(prof)); w.localStorage.setItem("gm_simple", "false");
+    w.localStorage.setItem("gm_mine_done", "true"); w.localStorage.setItem("gm_quick_done", "true"); w.localStorage.setItem("gm_more_all", "true");
+    w.matchMedia = mm; w.confirm = () => false; w.alert = () => {}; w.scrollTo = () => {};
+    w.fetch = () => Promise.reject(new Error("offline")); } });
+// text visible by default: skip a hidden element, a closed <details> (keep its summary), scripts and styles
+function shown(el) {
+  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+    const tag = n.tagName;
+    if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT" || n.hidden) return false;
+    if (/display\s*:\s*none/.test(n.getAttribute("style") || "")) return false;
+    if (tag === "DETAILS" && !n.open) {
+      const s = n.querySelector(":scope > summary");
+      if (!(s && s.contains(el))) return false;
+    }
+    if (n.id === "sections") break;
+  }
+  return true;
+}
+const PCT = /\d[\d,.]*\s*%/, MONEY = /₹/;
+setTimeout(() => {
+  const w = dom.window, d = w.document;
+  let tabs = [];
+  try { tabs = w.eval("TABS.map(function (x) { return x[0]; })"); } catch (er) {}
+  // The bottom bar and the More sheet name the same top-level tabs; add any they list that TABS did not.
+  try { w.gmNavMore(true); } catch (er) {}
+  d.querySelectorAll("#gmMoreSheet [data-tab], #tabBar [onclick]").forEach((el) => {
+    const m = /goTab\(['"]([^'"]+)['"]\)/.exec(el.getAttribute("onclick") || "");
+    const id = el.getAttribute("data-tab") || (m && m[1]);
+    if (id && tabs.indexOf(id) < 0) tabs.push(id);
+  });
+  const offenders = [];
+  tabs.forEach((tab) => {
+    try { w.goTab(tab); w.renderAll(); } catch (er) { ok("tab " + tab + " renders", false, er.message); return; }
+    const box = d.getElementById("sections") || d.body;
+    box.querySelectorAll("*").forEach((el) => {
+      if (el.children.length) return;                  // a block: an element with no element children
+      if (el.closest("[aria-hidden=true]")) return;     // a hidden scale mark (0% 50% 100%) is an axis, not a claim about money
+      const text = (el.textContent || "").trim();
+      if (!text || !PCT.test(text) || !shown(el)) return;
+      const parent = el.parentElement, inRow = parent && MONEY.test(parent.textContent || "");
+      if (MONEY.test(text) || inRow) return;            // the money sits beside it, in the block or its parent row
+      offenders.push({ tab: tab, text: text.replace(/\s+/g, " ").slice(0, 160) });
+    });
+  });
+  const n = offenders.length;
+  console.log("percentages with no money beside them: " + n + " (baseline " + BASELINE + ")");
+  offenders.slice(0, 15).forEach((o, i) => console.log("  " + String(i + 1).padStart(2) + " [" + o.tab + "] " + o.text));
+  ok("no more bare percentages than the baseline", n <= BASELINE, n + " > " + BASELINE);
+  if (n < BASELINE) console.log("  note: " + n + " now sit under the baseline: lower BASELINE to lock the gain in");
+  console.log("test261 bare-percent ratchet: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));
+  w.close(); process.exit(F ? 1 : 0);
+}, 500);
