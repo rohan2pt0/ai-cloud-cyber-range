@@ -751,18 +751,19 @@ var actIdx=-1, actType="";
 
 // ============== WIZARD ==============
 function addLoan(pre){
-  var i = loans.length; loans.push({type:"Personal Loan",remaining:0,rate:0,emi:0,tenure:0});
+  var i = loans.length; loans.push({type:"Personal Loan",remaining:0,rate:0,emi:0,tenure:0,who:"me"});
   var d=document.createElement("div"); d.className="loan-row"; d.id="L"+i;
   d.innerHTML='<button class="x-btn" onclick="rmLoan('+i+')">&#10005;</button>'
    +'<label class="f-label">Type</label><select onchange="loans['+i+'].type=this.value"><option>Home Loan</option><option>Car Loan</option><option selected>Personal Loan</option><option>Credit Card</option><option>Education Loan</option><option>Other</option></select>'
+   +'<label class="f-label">Paid by</label><select onchange="loans['+i+'].who=this.value"><option value="me" selected>You</option><option value="partner">Partner</option><option value="joint">Shared</option></select>'
    +'<div class="f-row"><div><label class="f-label">Remaining amount</label><input type="number" placeholder="500000" oninput="loans['+i+'].remaining=+this.value||0"></div>'
    +'<div><label class="f-label">Interest rate %/yr</label><input type="number" step="0.1" placeholder="10.5" oninput="loans['+i+'].rate=+this.value||0"></div></div>'
    +'<div class="f-row"><div><label class="f-label">EMI /month</label><input type="number" placeholder="12000" oninput="loans['+i+'].emi=+this.value||0"></div>'
    +'<div><label class="f-label">Months left</label><input type="number" placeholder="48" oninput="loans['+i+'].tenure=+this.value||0"></div></div>';
   document.getElementById("loanList").appendChild(d);
   // editing the profile shows the loans already saved (without this, saving the profile again erased them)
-  if(pre&&typeof pre==="object"){ loans[i]={type:pre.type||"Personal Loan",remaining:+pre.remaining||0,rate:+pre.rate||0,emi:+pre.emi||0,tenure:+pre.tenure||0};
-    var f=d.querySelectorAll("select,input"); f[0].value=loans[i].type; f[1].value=loans[i].remaining||""; f[2].value=loans[i].rate||""; f[3].value=loans[i].emi||""; f[4].value=loans[i].tenure||""; }
+  if(pre&&typeof pre==="object"){ loans[i]={type:pre.type||"Personal Loan",remaining:+pre.remaining||0,rate:+pre.rate||0,emi:+pre.emi||0,tenure:+pre.tenure||0,who:pre.who==="partner"||pre.who==="joint"?pre.who:"me"};
+    var f=d.querySelectorAll("select,input"); f[0].value=loans[i].type; f[1].value=loans[i].who; f[2].value=loans[i].remaining||""; f[3].value=loans[i].rate||""; f[4].value=loans[i].emi||""; f[5].value=loans[i].tenure||""; }
 }
 function rmLoan(i){ var e=document.getElementById("L"+i); if(e)e.remove(); loans[i]=null; }
 function addKid(pre){
@@ -11285,28 +11286,53 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var base = (x && (x.name || x.type)) || ("Loan " + (i + 1));
     return /emi/i.test(base) ? String(base) : String(base) + " EMI";
   }
-  function gmFlowModel(pr, l) {
+  function gmFlowModel(pr, l, view) {
     pr = pr || {}; l = l || {};
-    var net = num(l.minc) || num(pr.net), gross = num(pr.gross);   // the typed take-home first, as the card reads it
+    var two = typeof gmEarners === "function" && gmEarners(pr) === 2;
+    var mine = typeof gmMine === "function" ? gmMine(pr) : { gross: num(pr.gross), net: num(pr.net) };
+    var part = (two && typeof gmPartner === "function") ? gmPartner(pr) : { gross: 0, net: 0 };
+    var mg = num(mine.gross) || num(mine.net), mn = num(mine.net);
+    var pg = num(part.gross) || num(part.net), pn = num(part.net);
+    var loans = pr.loans || [];
+    var anyPartnerLoan = loans.some(function (x) { return x && x.who === "partner"; });
+    if (view !== "me" && view !== "partner" && view !== "household") view = (two || anyPartnerLoan) ? "household" : "me";
+    // The household is both pays; a shared cost splits by each earner's share of the household take-home.
+    var houseNet = mn + pn, shareMe = houseNet > 0 ? mn / houseNet : 1, sharePn = houseNet > 0 ? pn / houseNet : 0;
+    var net, gross;
+    if (view === "partner") { net = pn; gross = pg || pn; }
+    else if (view === "me") { net = mn; gross = mg || mn; }
+    else { net = two ? houseNet : (num(l.minc) || houseNet); gross = (mg + pg) || net; }   // two earners: both pays; one: the typed take-home wins
     if (!gross) gross = net;                                   // only the take-home is known: treat it as the gross
     var tax = Math.max(0, gross - net);
-    var outflows = [], emis = 0;
-    (pr.loans || []).forEach(function (x, i) {
-      var e = num(x && x.emi);
-      if (e > 0) { emis += e; outflows.push({ label: loanFlowName(x, i), amt: e }); }
+    var emisAll = loans.reduce(function (a, x) { return a + num(x && x.emi); }, 0);
+    // Which loans this view carries: mine or the partner's in full; a shared loan splits by take-home share.
+    var outflows = [], pin = 0;
+    loans.forEach(function (x, i) {
+      var e = num(x && x.emi); if (e <= 0) return;
+      var who = x.who === "partner" || x.who === "joint" ? x.who : "me";
+      var amt = view === "partner" ? (who === "partner" ? e : who === "joint" ? e * sharePn : 0)
+        : view === "me" ? (who === "me" ? e : who === "joint" ? e * shareMe : 0) : e;
+      amt = Math.round(amt);   // whole rupees: a split never shows paise
+      if (amt <= 0) return;
+      // In the household, a partner-paid loan whose pay is not typed is drawn as the partner's own inflow.
+      var fromPin = (view === "household" && !pn && who === "partner") ? amt : 0;
+      pin += fromPin;
+      outflows.push({ label: loanFlowName(x, i), amt: amt, pin: fromPin });
     });
     // The typed fixed-cost field holds rent, bills and EMIs together; each EMI is its own band, so take them out once.
-    var living = num(l.fFixed) ? Math.max(0, num(l.fFixed) - emis) : num(pr.exp);
-    if (living > 0) outflows.push({ label: "Living costs", amt: living });
-    var fam = num(l.fLoan); if (fam > 0) outflows.push({ label: "Family loan", amt: fam });
-    var ef = num(l.fEF); if (ef > 0) outflows.push({ label: "Emergency fund", amt: ef });
-    var sip = num(l.fSip); if (sip > 0) outflows.push({ label: "SIP", amt: sip });
-    var total = outflows.reduce(function (a, x) { return a + x.amt; }, 0);
+    var scale = view === "me" ? shareMe : view === "partner" ? sharePn : 1;
+    var living = num(l.fFixed) ? Math.max(0, num(l.fFixed) - emisAll) : num(pr.exp);
+    if (living > 0) outflows.push({ label: "Living costs", amt: Math.round(living * scale), pin: 0 });
+    var fam = num(l.fLoan); if (fam > 0) outflows.push({ label: "Family loan", amt: Math.round(fam * scale), pin: 0 });
+    var ef = num(l.fEF); if (ef > 0) outflows.push({ label: "Emergency fund", amt: Math.round(ef * scale), pin: 0 });
+    var sip = num(l.fSip); if (sip > 0) outflows.push({ label: "SIP", amt: Math.round(sip * scale), pin: 0 });
+    var total = outflows.reduce(function (a, x) { return a + x.amt - (x.pin || 0); }, 0);
     var left = Math.max(0, net - total), short = Math.max(0, total - net);
-    if (left > 0) outflows.push({ label: "Left over", amt: left });
+    if (left > 0) outflows.push({ label: "Left over", amt: left, pin: 0 });
     var nodes = [], links = [];
     var add = function (id, col, label, value) { nodes.push({ id: id, col: col, label: label, value: value, in: value, out: value }); };
     add("gross", 0, "Gross pay", gross);
+    if (pin > 0) add("pin", 0, "Partner (pay not added)", pin);
     if (tax > 0) add("tax", 1, "Tax & deductions", tax);
     add("net", 1, "Take-home", net);
     if (short > 0) add("short", 1, "Short", short);
@@ -11315,12 +11341,15 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var netLeft = net;
     outflows.forEach(function (o, i) {
       var id = "o" + i; add(id, 2, o.label, o.amt);
-      var fromNet = Math.min(netLeft, o.amt), fromShort = o.amt - fromNet;
+      var fromPin = o.pin || 0;
+      if (fromPin > 0) links.push({ from: "pin", to: id, value: fromPin });
+      var rest = o.amt - fromPin;
+      var fromNet = Math.min(netLeft, rest), fromShort = rest - fromNet;
       if (fromNet > 0) links.push({ from: "net", to: id, value: fromNet });
       if (fromShort > 0) links.push({ from: "short", to: id, value: fromShort });
       netLeft -= fromNet;
     });
-    return { nodes: nodes, links: links, gross: gross, net: net, tax: tax, outflows: outflows, left: left, short: short };
+    return { nodes: nodes, links: links, gross: gross, net: net, tax: tax, outflows: outflows, left: left, short: short, view: view };
   }
   function gmRupee(v) { return "\u20b9" + Number(v || 0).toLocaleString("en-IN"); }
   // Colours only from the flow tokens, so both themes stay calm and never clash.
@@ -11399,7 +11428,12 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     }
     var pc = function (v) { return Math.round(v / inc * 100); };
     var fromP = function (on) { return on ? ' <span class="flowfrom">from your profile</span>' : ""; };
-    var model = gmFlowModel(pr || {}, raw);
+    var model = gmFlowModel(pr || {}, raw, "household");   // the card keeps one picture: the whole household
+    // The meters read the same household as the picture: money in is every earner's take-home plus what a partner
+    // pays whose pay is not typed yet, and the EMIs are the household's. A wife-paid loan is no longer charged to
+    // one salary (owner 2026-12-03).
+    var pinIn = model.nodes.reduce(function (a, n) { return a + (n.id === "pin" ? n.value : 0); }, 0);
+    inc = model.net + pinIn;
 
     // Ask once: when the plan is empty, the profile already knows the spending, the loan EMIs and the take-home.
     // The fixed-cost field holds rent, bills and EMIs together; each EMI is drawn as its own band, so take them out.
