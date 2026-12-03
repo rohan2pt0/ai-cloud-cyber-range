@@ -22,6 +22,9 @@ import pathlib
 import shutil
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import pages_csp  # noqa: E402  (a sibling module: tools/ is not a package)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GM = ROOT / "guiding-map"
 
@@ -94,6 +97,7 @@ def publish(out: pathlib.Path) -> dict:
         amap.build(out / "app" / "map.html", info)
     except Exception as e:  # noqa: BLE001 - the apps still publish; the missing page is reported, never silent
         result["app"].append(f"map.html ({e})")
+    result["csp"] = pages_csp.stamp_tree(out)   # Pages sends no headers: each page carries its own policy (tools/pages_csp.py)
     return result
 
 
