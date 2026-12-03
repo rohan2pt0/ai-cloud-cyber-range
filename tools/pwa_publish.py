@@ -22,6 +22,9 @@ import pathlib
 import shutil
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import pages_csp  # noqa: E402  (a sibling module: tools/ is not a package)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GM = ROOT / "guiding-map"
 
@@ -78,6 +81,7 @@ def publish(out: pathlib.Path) -> dict:
         result["command"].append("serif.woff2")
     for sub in ("app", "vantage", "command"):
         (out / sub / "build.json").write_text(json.dumps(info, indent=1) + "\n", "utf-8")
+    result["csp"] = pages_csp.stamp_tree(out)   # Pages sends no headers: each page carries its own policy (tools/pages_csp.py)
     return result
 
 

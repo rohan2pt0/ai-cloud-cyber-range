@@ -1,4 +1,5 @@
 [
+ { "date": "2026-12-03", "text": "The hosted apps now carry their own content security policy: Vantage and the Command Center run only the code they shipped, and every app refuses plugins and scripts from other sites, even where the web host sends no security headers." },
  { "date": "2026-11-14", "text": "The More menu now starts with three doors and adds one more each week you use the app, so it never feels heavy on your first day." },
  { "date": "2026-11-14", "text": "Design note: SecuRAX now follows two more principles, signature features perfected and design taken from nature; the Life OS rings were first, and Vantage's signature pieces follow." },
  { "date": "2026-11-14", "text": "The lock's galaxy now turns slowly as real ones do: its core outpaces its rim, blue star clusters glow along its arms, and it always finds open sky on your screen." },

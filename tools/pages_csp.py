@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Write a Content-Security-Policy into every published page (GitHub Pages sends no security headers).
+
+  python3 tools/pages_csp.py DIR       stamp every .html under DIR/app, DIR/vantage and DIR/command
+
+GitHub Pages cannot send HTTP headers, so the policy goes in a <meta http-equiv> tag, the only place a static host lets
+us put one. For each page this module:
+  - hashes (sha256) every inline <script> body, so script-src lists exactly the code we shipped and nothing injected later;
+  - writes ONE policy tag right after <meta charset> (the charset must stay in the first 1024 bytes; the policy then comes
+    before any script, style or link, which is what matters), plus a referrer policy;
+  - keeps a page's own hand-written policy (the Command Center door) if it has one, since it is already stricter.
+
+What a meta policy cannot do: frame-ancestors, report-uri and sandbox are ignored in meta, so clickjacking protection
+waits for own-origin hosting with real headers (queue own-origin-hosting).
+
+The Life OS (app/index.html) is the one page on an interim policy: it still has hundreds of inline event handlers built
+at run time with values filled in, and one `new Function`, so no list of hashes can cover them. Its script-src keeps
+'unsafe-inline' until the handlers move to listeners (queue csp-lifeos-handlers); everything else in its policy is the
+same as the strict pages, and the test holds the handler count so it only goes down. Standard library only.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import pathlib
+import re
+import sys
+
+APPS = ("app", "vantage", "command")
+
+# connect-src: who a page may talk to. Each named host is the feature that calls it.
+CONNECT_HOSTS = {
+    "https://graph.microsoft.com": "OneDrive backup and restore (Microsoft Graph)",
+    "https://login.microsoftonline.com": "OneDrive sign-in, the token exchange",
+    "https://*.sharepoint.com": "OneDrive file downloads (Graph hands back a download URL here)",
+    "https://*.1drv.com": "OneDrive personal file downloads",
+    "https://api.open-meteo.com": "the summit flag's weather",
+}
+# The person's OWN servers: the sync server, the push relay, the AI gateway and the estate's services. Their addresses
+# are typed in by the person (a Tailscale name, a Cloudflare worker, a machine at home), so they cannot be listed ahead
+# of time: TLS anywhere, plain only to this machine. Narrowing this needs a server that writes the person's own hosts
+# into a header (own-origin-hosting).
+CONNECT_OWN = ["https:", "wss:", "http://localhost:*", "http://127.0.0.1:*", "http://*.localhost:*",
+               "ws://localhost:*", "ws://127.0.0.1:*", "ws://*.localhost:*"]
+
+# Pages that may not yet use a strict script-src, why, and the inline-handler ceiling the test holds (only goes down).
+INTERIM = {
+    "app/index.html": {
+        "why": "hundreds of inline handlers built at run time, and one new Function in the focus search",
+        "queue": "csp-lifeos-handlers",
+        "max_handlers": 473,
+    },
+}
+
+_BLOCKS = re.compile(r"<!--.*?-->|<(script|style)\b([^>]*)>(.*?)</\1\s*>", re.S | re.I)
+_HEAD = re.compile(r"<head(?:\s[^>]*)?>", re.I)
+_CHARSET = re.compile(r"\s*<meta\s+charset=[\"']?[\w-]+[\"']?\s*/?>", re.I)
+_OLD_CSP = re.compile(r"\n?[ \t]*<meta\s+http-equiv=[\"']Content-Security-Policy[\"']\s+content=\"([^\"]*)\"\s*/?>", re.I)
+_OLD_REF = re.compile(r"\n?[ \t]*<meta\s+name=[\"']referrer[\"'][^>]*>", re.I)
+HANDLER = re.compile(r"\son[a-z]+=\\?[\"']", re.I)
+
+
+def _sha(body: str) -> str:
+    return "'sha256-" + base64.b64encode(hashlib.sha256(body.encode("utf-8")).digest()).decode() + "'"
+
+
+def inline_scripts(html: str) -> list[str]:
+    """The bodies of inline <script> elements, in order (external scripts and comments skipped)."""
+    out = []
+    for m in _BLOCKS.finditer(html):
+        if m.group(1) and m.group(1).lower() == "script" and not re.search(r"\bsrc\s*=", m.group(2), re.I):
+            out.append(m.group(3))
+    return out
+
+
+def script_hashes(html: str) -> list[str]:
+    """The script-src hash source of every inline script, as the browser computes it (line endings normalised)."""
+    return sorted({_sha(b.replace("\r\n", "\n")) for b in inline_scripts(html)})
+
+
+def policy(rel: str, html: str) -> str:
+    """The policy for one page. `rel` is its path under the published folder, like "vantage/index.html"."""
+    if rel in INTERIM:
+        # Interim: 'unsafe-inline' is ignored once any hash is listed, so the Life OS gets no hashes until it is strict.
+        script = "'self' 'unsafe-inline' 'unsafe-eval'"
+    else:
+        script = " ".join(["'self'", *script_hashes(html)])
+    return "; ".join([
+        "default-src 'self'",
+        f"script-src {script}",
+        # Styles: every app builds <style> elements and style attributes at run time, so hashes cannot cover them, and a
+        # hash would switch 'unsafe-inline' off. CSS cannot run code; its way to leak data (url() to a foreign host) is
+        # closed by img-src and font-src below.
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "font-src 'self' data:",
+        "connect-src " + " ".join(["'self'", *CONNECT_HOSTS, *CONNECT_OWN]),
+        "worker-src 'self' blob:",   # the on-device document reader (ocr/) starts its worker from a blob that loads our own file
+        "manifest-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+    ])
+
+
+def stamp(html: str, rel: str) -> str:
+    """Return `html` with exactly one policy tag (and a referrer policy) at the top of <head>."""
+    kept = _OLD_CSP.search(html)
+    pol = kept.group(1) if kept and rel not in INTERIM and rel.startswith("command/") else None
+    html = _OLD_REF.sub("", _OLD_CSP.sub("", html))
+    pol = pol or policy(rel, html)   # hashes are taken after old tags are gone: removing a meta never changes a script body
+    tags = (f'\n<meta http-equiv="Content-Security-Policy" content="{pol}">'
+            '\n<meta name="referrer" content="strict-origin-when-cross-origin">')
+    head = _HEAD.search(html)
+    if not head:
+        raise ValueError(f"{rel}: no <head>")
+    at = head.end()
+    cs = _CHARSET.match(html, at)
+    if cs:
+        at = cs.end()
+    return html[:at] + tags + html[at:]
+
+
+def stamp_tree(out: pathlib.Path) -> list[str]:
+    """Stamp every published page under `out`; return the relative paths stamped."""
+    done = []
+    for app in APPS:
+        for page in sorted((out / app).rglob("*.html")):
+            rel = page.relative_to(out).as_posix()
+            page.write_text(stamp(page.read_text("utf-8"), rel), "utf-8", newline="\n")
+            done.append(rel)
+    return done
+
+
+def main(argv: list[str]) -> int:
+    if not argv:
+        print(__doc__)
+        return 2
+    for rel in stamp_tree(pathlib.Path(argv[0])):
+        print(f"policy written: {rel}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

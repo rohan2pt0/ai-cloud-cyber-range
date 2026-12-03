@@ -5,6 +5,7 @@ import importlib.util
 import json
 import pathlib
 import re
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("pwa_publish", ROOT / "tools" / "pwa_publish.py")
@@ -90,7 +91,10 @@ def test_all_apps_is_the_real_command_center_served_statically(tmp_path):
     phone mode (runtime proof: tests/test255.js and test_hub_on_phone.py); here we hold the publish itself."""
     _publish(tmp_path)
     published = (tmp_path / "app" / "hub.html").read_text("utf-8")
-    assert published == (ROOT / "guiding-map" / "hub.html").read_text("utf-8"), "the site publishes the real Command Center verbatim"
+    sys.path.insert(0, str(ROOT / "tools"))
+    import pages_csp  # the only change on the way out is its own policy and referrer tags (tools/pages_csp.py)
+    unstamped = pages_csp._OLD_REF.sub("", pages_csp._OLD_CSP.sub("", published))
+    assert unstamped == (ROOT / "guiding-map" / "hub.html").read_text("utf-8"), "the site publishes the real Command Center verbatim"
     assert 'href="hub.webmanifest"' in published, "the page links the manifest it ships"
     assert (tmp_path / "app" / "hub.webmanifest").is_file(), "the hub's manifest travels with it"
 
