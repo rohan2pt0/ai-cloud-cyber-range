@@ -12534,9 +12534,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     });
   }
   // -> Promise<{ text, code }>: the sealed file and its one-time code (the caller shows the code; nothing stores it)
-  window.gmMoveMake = function () {
+  window.gmMoveMake = function (codeIn) {
     if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error("this browser has no encryption here (open the app over https)"));
-    var all = bkBlob(), m = meta(), data = {}, mt = {}, code = bkNewPhrase(16).replace(/-/g, "");
+    // codeIn: the one-time code the NEW device made and showed (laptop to phone, owner 2026-12-03); else a fresh one here
+    var all = bkBlob(), m = meta(), data = {}, mt = {}, code = mvCode(codeIn) || bkNewPhrase(16).replace(/-/g, "");
     Object.keys(all).forEach(function (k) { if (!MV_SKIP.test(k) && mvKeyOk(k)) { data[k] = all[k]; if (typeof m[k] === "number") mt[k] = m[k]; } });
     var id = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
     var inner = { kind: MV_KIND, v: 1, id: id, made: Date.now(), from: devName(), data: data, meta: mt };
@@ -12591,12 +12592,23 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return { ok: true, changed: changed, kept: kept, n: keys.length, fresh: fresh };
   };
   // Old phone: step 1 (Move) seals and shows the code; step 2 is Share.
-  window.gmMoveOut = function () {
+  window.gmMoveOut = function (fromLink) {
     gmToast("Sealing your life for the move…");
-    return gmMoveMake().then(function (r) {
+    var linked = !!mvCode(fromLink);
+    return gmMoveMake(linked ? fromLink : null).then(function (r) {
       mvText = r.text; mvName = "life-os-move-" + ymd() + ".json";
       var c = r.code, groups = c.replace(/(.{4})(?!$)/g, "$1-");
       gmTouch("Sealed a move to another phone", "a file you share");
+      if (linked) {
+        // the laptop (or new phone) made this code and already holds it: the person only sends the file there
+        gmDlg('<div class="gm-mv" role="group" aria-label="Move to your laptop or new phone">'
+          + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Send your life to your laptop</div>'
+          + '<div style="font-size:13px;line-height:1.5;margin-bottom:10px">Sealed with the code your laptop showed. Send the file to yourself (e-mail, a chat to yourself, Drive), then choose it on the laptop: it opens there by itself.</div>'
+          + '<button class="btn btn-p" id="gmMvShare" style="width:100%;margin-bottom:10px" onclick="gmMoveShare()">Share the file</button>'
+          + '<div style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:10px">Only do this with a code your own laptop showed you just now. The file opens only with that code and stops working after two days. Code: ' + esc(groups) + '</div>'
+          + '<button class="btn btn-s" style="width:100%" onclick="gmMoveDone()">Done</button></div>');
+        return;
+      }
       gmDlg('<div class="gm-mv" role="group" aria-label="Move to another phone or laptop">'
         + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Move to another phone or laptop</div>'
         + '<div style="font-size:13px;line-height:1.5;margin-bottom:10px">Your life is sealed in one file. Send it to yourself, then on the new phone or laptop open the Life OS, tap <b>Bring my life here</b> and scan or type this code.</div>'
@@ -12615,7 +12627,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       return how;
     });
   };
-  window.gmMoveDone = function () { mvText = null; gmClose(); };
+  window.gmMoveDone = function () { mvText = null; mvInvite = ""; gmClose(); };
   // New device: the file and the code in ONE dialog (owner 2026-12-02: moving a phone's life to a laptop showed a bare file
   // chooser, and a device with no camera never saw the code box): choose or drop the move file, then type the four groups (or scan it).
   function mvIsMove(text) { var env = null; try { env = JSON.parse(text); } catch (e) {} return !!(env && typeof env === "object" && !Array.isArray(env) && env.kind === MV_KIND); }
@@ -12627,6 +12639,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<div id="gmMvDrop" style="border:1.5px dashed var(--border);border-radius:12px;padding:14px;text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:10px">or drop the move file here</div>'
       + '<div id="gmMvReady" style="font-size:12.5px;margin-bottom:8px"></div>'
       + (cam ? '<button class="btn btn-s" style="width:100%;margin-bottom:10px" onclick="gmMoveScan()">Scan the code</button>' : '')
+      + (mvLinkable() ? '<button class="gm-quiet" id="gmMvInvite" style="margin-bottom:10px" onclick="gmMoveInvite()">No code yet? Let your phone\u2019s camera do it</button>' : '')
       + '<label class="f-label" for="gmMvCode">' + (cam ? 'Or type the four groups' : 'The four groups') + '</label>'
       + '<input id="gmMvCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" style="font-family:monospace">'
       + '<div style="display:flex;gap:8px"><button class="btn ' + (cam ? 'btn-s' : 'btn-p') + '" onclick="gmMoveCode(document.getElementById(\'gmMvCode\').value)">Bring it here</button>'
@@ -12637,7 +12650,23 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (finp) finp.addEventListener("change", function () { gmMoveFile(finp.files && finp.files[0]); });
     if (drop) { drop.addEventListener("dragover", function (e) { e.preventDefault(); }); drop.addEventListener("drop", function (e) { e.preventDefault(); gmMoveDrop(e); }); }
   }
-  window.gmMoveIn = function () { mvText = null; mvInDlg(); };
+  window.gmMoveIn = function () { mvText = null; mvInvite = ""; mvInDlg(); };
+  /* The other way round (owner 2026-12-03: "use the QR code with the camera in my laptop"): a laptop camera cannot read a code
+     in most browsers, so the laptop makes the one-time code and shows it as a link (QR) to this same app with the code after #.
+     The phone's own camera app opens it; the phone seals its life with that code; the file comes back by the share sheet and
+     opens here by itself. The part after # never reaches any server; the phone drops it from the address bar at once; the code
+     lives only in this open dialog, never in storage (threat model move-phone, mv-i5 and mv-s3). */
+  var mvInvite = "";
+  function mvLinkable() { return location.protocol === "https:" && !!(window.SXQR); }
+  window.gmMoveInvite = function () {
+    if (!mvLinkable()) return false;
+    mvInvite = bkNewPhrase(16).replace(/-/g, "");
+    var link = location.origin + location.pathname + "#sxmove=" + mvInvite, box = document.getElementById("gmMvInvite");
+    var html = '<div class="gm-mv-inv" style="margin-bottom:10px"><div style="font-size:13px;line-height:1.5;margin-bottom:6px"><b>On your phone</b>, point the camera at this code and open the link. Your phone seals your life with it; then send the file here and choose it above. It opens by itself.</div>'
+      + '<div style="max-width:200px;margin:0 auto">' + SXQR.svg(link, "A link for your phone that carries this move's one-time code") + '</div></div>';
+    if (box) box.outerHTML = html;
+    return link;
+  };
   // the chosen or dropped file: read it, keep the text only if it is a move file (the code opens it on Bring it here)
   window.gmMoveFile = function (f) {
     if (!f) return;
@@ -12649,6 +12678,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var text = String(rd.result);
       if (!mvIsMove(text)) { gmToast("This is not a move file from the Life OS. Nothing was changed."); return; }
       mvText = text;
+      if (mvInvite) { if (ready) ready.textContent = "File ready. Opening it with the code this device made…"; gmMoveCode(mvInvite); return; }
       if (ready) ready.textContent = "File ready: " + (f.name || "the move file") + ". Now type its code.";
     };
     rd.readAsText(f);
@@ -19364,6 +19394,12 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (msTok() && G("gm_ms_backup", null) !== ymd()) setTimeout(function () { gmMsBackup(true); }, 8000);
     if (window.renderAll) renderAll();
     // A home-screen shortcut (?do=ex|mf|fm|note): act once, then drop it from the address so a reload does not repeat it
+    // A move link from the person's laptop (gmMoveInvite): take the code, drop it from the address bar at once, then seal.
+    var mvLink = /^#sxmove=([A-Za-z0-9-]{16,24})$/.exec(location.hash || "");
+    if (mvLink) {
+      if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+      if (mvCode(mvLink[1]) && window.gmMoveOut) setTimeout(function () { gmMoveOut(mvLink[1]); }, 600);
+    }
     var sc = new URLSearchParams(location.search).get("do");
     if (sc && gmShortcut(sc) && history.replaceState) history.replaceState(null, "", location.pathname);
     // Monthly backup nudge, once per month: a quiet line, never a pop-up and never a file without a tap (owner: no needless
