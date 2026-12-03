@@ -52,8 +52,13 @@ setTimeout(async () => {
     await new Promise(r => setTimeout(r, 2600));
     const wp = PH.window, dp = wp.document;
     ok("the phone drops the code from the address bar", wp.location.hash === "", wp.location.href);
+    const atxt = (dp.getElementById("gmOverlay") || {}).textContent || "";
+    ok("the phone asks first, naming the code's last four", /Send your life to your laptop\?/.test(atxt) && atxt.indexOf(code.slice(-4)) >= 0, atxt.slice(0, 90));
+    ok("nothing is sealed before Yes (no Share button yet)", !dp.getElementById("gmMvShare"));
+    dp.getElementById("gmMvLinkYes").click();
+    await new Promise(r => setTimeout(r, 2500));
     const ptxt = (dp.getElementById("gmOverlay") || {}).textContent || "";
-    ok("the phone opens the send step for the laptop", /Send your life to your laptop/.test(ptxt), ptxt.slice(0, 90));
+    ok("after Yes the phone seals and opens the send step", /Send your life to your laptop/.test(ptxt) && !!dp.getElementById("gmMvShare"), ptxt.slice(0, 90));
     ok("the phone never stores the code", allValues(wp).indexOf(code) < 0);
 
     // 3. a file sealed with the laptop's code opens on the laptop by itself, with no typing
@@ -67,6 +72,9 @@ setTimeout(async () => {
     ok("the chosen file opens on the laptop by itself", pl.name === "Fake Origin" && wl.localStorage.getItem("gm_fake_moved") === "carried", JSON.stringify(pl).slice(0, 80));
     ok("the code is dropped after the move", allValues(wl).indexOf(code) < 0);
 
+    const BAD = boot({ name: "Fake Bad", example: true, country: "India", cur: "INR" }, null, { url: "https://pages.example/app/#sxmove=<b>x</b>" });
+    await new Promise(r => setTimeout(r, 1500));
+    ok("a malformed move link is dropped from the address bar and opens nothing", BAD.window.location.hash === "" && !BAD.window.document.getElementById("gmMvLinkYes"));
     // 4. a bad or short code in a link does nothing; a page not on https offers no camera route
     ok("a malformed code is refused by the sealing step", (await O.window.gmMoveMake("NOT-A-CODE")).code !== "NOT-A-CODE");
     H.window.gmMoveIn();

@@ -7,6 +7,13 @@
    ═══════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
+  // A move link from the person's laptop (#sxmove=CODE): take the code and drop it from the address bar first, before sync or
+  // any network code runs; any #sxmove= is dropped, well-formed or not (threat model move-phone, mv-i5).
+  var MV_LINK = (function () {
+    var h = String(location.hash || ""), m = /^#sxmove=([A-Za-z0-9-]{16,24})$/.exec(h);
+    if (h.indexOf("#sxmove=") === 0 && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+    return m ? m[1] : "";
+  })();
 
   /* ── tiny store helpers ─────────────────────────────────────────── */
   // Read a stored value of the shape its default promises (robustness audit, 2026-11-14): a value of another type (a
@@ -5161,6 +5168,17 @@
         + '<button class="btn btn-s" style="width:100%" onclick="gmMoveDone()">Done</button></div>');
     }).catch(function (e) { gmToast("Nothing was sealed: " + (e && e.message || e)); });
   };
+  // The phone opened a move link: nothing is sealed until the person says this is their own laptop, showing this code now.
+  window.gmMoveLinkAsk = function (code) {
+    var c = mvCode(code); if (!c) return false;
+    gmDlg('<div class="gm-mv-ask" role="group" aria-label="Send your life to your laptop?">'
+      + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Send your life to your laptop?</div>'
+      + '<div style="font-size:13.5px;line-height:1.5;margin-bottom:10px">Only say yes if <b>your own laptop</b> is showing a code ending <b style="font-family:monospace">' + esc(c.slice(-4)) + '</b> right now. Anyone who made this code could open what you send.</div>'
+      + '<div style="display:flex;gap:8px"><button class="btn btn-p" id="gmMvLinkYes">Yes, it is my laptop</button><button class="btn btn-s" onclick="gmMoveDone()">No</button></div></div>');
+    var y = document.getElementById("gmMvLinkYes");
+    if (y) y.addEventListener("click", function () { gmMoveOut(c); });
+    return true;
+  };
   window.gmMoveShare = function () {
     if (!mvText) return Promise.resolve(false);
     return shareFile(mvText, mvName, "My Life OS, for my new phone").then(function (how) {
@@ -5254,7 +5272,7 @@
     if (!mvText) { gmToast("Choose the file first, then its code brings your life here."); return false; }
     return gmMoveOpen(mvText, code).then(function (mv) {
       var r = gmMoveApply(mv);
-      mvText = null; gmClose();
+      mvText = null; mvInvite = ""; gmClose();
       if (!r.ok) { gmToast(r.why); return r; }
       gmToast("Your life is here: " + r.n + " items from " + mv.from + (r.kept ? ". " + r.kept + " newer item(s) on this phone were kept" : "") + ". Undo is in Settings for 30 minutes.");
       if (window.renderAll) renderAll();
@@ -11935,12 +11953,8 @@
     if (msTok() && G("gm_ms_backup", null) !== ymd()) setTimeout(function () { gmMsBackup(true); }, 8000);
     if (window.renderAll) renderAll();
     // A home-screen shortcut (?do=ex|mf|fm|note): act once, then drop it from the address so a reload does not repeat it
-    // A move link from the person's laptop (gmMoveInvite): take the code, drop it from the address bar at once, then seal.
-    var mvLink = /^#sxmove=([A-Za-z0-9-]{16,24})$/.exec(location.hash || "");
-    if (mvLink) {
-      if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
-      if (mvCode(mvLink[1]) && window.gmMoveOut) setTimeout(function () { gmMoveOut(mvLink[1]); }, 600);
-    }
+    // A move link from the person's laptop (gmMoveInvite): ask first, seal only on Yes (mv-s3; review 2026-12-03).
+    if (MV_LINK && mvCode(MV_LINK) && window.gmMoveLinkAsk) setTimeout(function () { gmMoveLinkAsk(MV_LINK); }, 600);
     var sc = new URLSearchParams(location.search).get("do");
     if (sc && gmShortcut(sc) && history.replaceState) history.replaceState(null, "", location.pathname);
     // Monthly backup nudge, once per month: a quiet line, never a pop-up and never a file without a tap (owner: no needless
