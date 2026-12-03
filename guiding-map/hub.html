@@ -255,6 +255,7 @@
   var PHONE = false;
   var PHONE_DOORS = [
     {t:"Life OS", i:"compass", d:"Your goals, money, health and risks", url:"index.html"},
+    {t:"Govern", i:"shield", d:"Your security maturity, marked on this device", url:"govern.html"},
     {t:"Vantage", i:"target", d:"The leader's view: see far, decide well", url:"../vantage/index.html"},
     {t:"Docs", i:"book", d:"Guides, runbooks and every doc", url:"../docs/"},
     {t:"Your machines", i:"devices", d:"Open the Command Center on a machine of yours that is up", url:"../command/"}
@@ -266,7 +267,7 @@
   function phoneCard(tag, a, note){
     var el = document.createElement(tag);
     el.className = "card";
-    if(tag === "a"){ el.href = a.url; el.rel = "noopener"; }         // the four doors open; what needs a machine is not a link
+    if(tag === "a"){ el.href = a.url; el.rel = "noopener"; }         // the five doors open; what needs a machine is not a link
     el.innerHTML = '<div class="t">'+icon(a.i)+' '+esc(a.t)+'</div><div class="d">'+esc(a.d)+(note ? ' <b>'+esc(note)+'</b>' : '')+'</div>';
     return el;
   }
@@ -280,7 +281,7 @@
     var needs = document.getElementById("needs"); if(needs) needs.textContent = "";
     var tiles = document.getElementById("tiles"); if(tiles) tiles.textContent = "";
     setText("postureText", "What opens without a laptop is here");
-    setText("postureSub", "Your Life OS, Vantage and the docs open now. Chat and the full health check need your laptop or a VPS.");
+    setText("postureSub", "Your Life OS, Govern, Vantage and the docs open now. Chat and the full health check need your laptop or a VPS.");
     setText("ver", "hosted");
     var lamp = document.getElementById("lamp"); if(lamp) lamp.className = "lamp green";
     var more = document.getElementById("more"); if(more && more.parentNode) more.parentNode.removeChild(more);   // no terminal command can run from a static host

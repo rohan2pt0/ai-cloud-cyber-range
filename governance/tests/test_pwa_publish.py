@@ -112,13 +112,13 @@ def test_all_apps_is_subpath_safe_and_has_no_dead_node_only_link(tmp_path):
 
 
 def test_all_apps_names_what_opens_and_what_needs_a_machine(tmp_path):
-    """Phone mode (owner 2026-12-03): the page carries the four static doors and marks Chat and the full health check as
+    """Phone mode (owner 2026-12-03): the page carries the five static doors and marks Chat and the full health check as
     needing your laptop or a VPS, keyed only on a 404 from /_up/ -- never a healthy node. test255.js holds the behaviour."""
     _publish(tmp_path)
     published = (tmp_path / "app" / "hub.html").read_text("utf-8")
     assert "function enterPhone()" in published, "the page can enter phone mode"
     assert "status === 404" in published, "phone mode keys only on a 404 from /_up/, never a healthy node"
-    for door in ('"index.html"', '"../vantage/index.html"', '"../docs/"', '"../command/"'):
+    for door in ('"index.html"', '"govern.html"', '"../vantage/index.html"', '"../docs/"', '"../command/"'):
         assert door in published, f"the door {door} is not in the page"
     assert "Needs your laptop or a VPS" in published, "what needs a machine is named, not left as a dead link"
 
