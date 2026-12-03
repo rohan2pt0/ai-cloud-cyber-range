@@ -44,6 +44,16 @@ setTimeout(() => {
   ok("the SVG shows rupee amounts in en-IN format", /₹2,00,000|₹90,000/.test(txt), txt.slice(0, 300));
   ok("even the smallest amount is shown", /₹40,000/.test(txt), txt.slice(0, 300));
   ok("the SVG has a viewBox and fills its container", !!svg && !!svg.getAttribute("viewBox") && /100%/.test(svg.getAttribute("width") || ""), svg && (svg.getAttribute("viewBox") + " / " + svg.getAttribute("width")));
+  // 4. a tiny item next to a big one still gets its own label row (review fix: the minimum was rupees, not pixels)
+  const tiny = w.gmSankey(w.gmFlowModel({ gross: 300000, net: 200000, exp: 150000, loans: [{ name: "Gold loan", emi: 500 }] }, {}));
+  const ys = [...tiny.matchAll(/<text x="([\d.]+)" y="([\d.]+)" font-size="11"/g)].filter(t => +t[1] > 200).map(t => +t[2]).sort((a, b) => a - b);
+  ok("right-hand labels sit at least 28 units apart", ys.length >= 3 && ys.every((y, i) => !i || y - ys[i - 1] >= 28), JSON.stringify(ys));
+  ok("the ₹500 EMI is labelled", /₹500/.test(tiny), tiny.slice(0, 120));
+  ok("drawn phone-first, 360 units wide", /viewBox="0 0 360 /.test(tiny));
+  // 5. a typed fixed-cost figure already holds the EMIs: the picture must not count them twice
+  const typed = w.gmFlowModel({ gross: 300000, net: 200000, loans: [{ name: "Home Loan", emi: 40000 }] }, { fFixed: 100000 });
+  const lv = typed.outflows.find(o => o.label === "Living costs");
+  ok("typed fixed costs minus EMIs = living costs (60000)", !!lv && lv.amt === 60000, JSON.stringify(typed.outflows));
   console.log("test257 money flow picture: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));
   w.close(); process.exit(F ? 1 : 0);
 }, 900);

@@ -11298,7 +11298,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   }
   function gmFlowModel(pr, l) {
     pr = pr || {}; l = l || {};
-    var gross = num(pr.gross), net = num(pr.net) || num(l.minc);
+    var net = num(l.minc) || num(pr.net), gross = num(pr.gross);   // the typed take-home first, as the card reads it
     if (!gross) gross = net;                                   // only the take-home is known: treat it as the gross
     var tax = Math.max(0, gross - net);
     var outflows = [], emis = 0;
@@ -11306,7 +11306,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var e = num(x && x.emi);
       if (e > 0) { emis += e; outflows.push({ label: loanFlowName(x, i), amt: e }); }
     });
-    var living = num(l.fFixed); if (!living) living = num(pr.exp);   // the profile's spending; each EMI is its own band
+    // The typed fixed-cost field holds rent, bills and EMIs together; each EMI is its own band, so take them out once.
+    var living = num(l.fFixed) ? Math.max(0, num(l.fFixed) - emis) : num(pr.exp);
     if (living > 0) outflows.push({ label: "Living costs", amt: living });
     var fam = num(l.fLoan); if (fam > 0) outflows.push({ label: "Family loan", amt: fam });
     var ef = num(l.fEF); if (ef > 0) outflows.push({ label: "Emergency fund", amt: ef });
@@ -11347,43 +11348,51 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // One inline SVG (viewBox, width 100%): three columns, cubic bands. Small items keep a minimum height and a
   // gap, so no two labels overlap. No animation, so reduced motion is respected by default.
   function gmSankey(m) {
-    var W = 640, H = 300, padT = 14, padB = 14, nodeW = 9, gap = 9, minH = 20;
-    var colX = [4, 208, 424], labelX = [colX[0] + nodeW + 6, colX[1] + nodeW + 6, colX[2] + nodeW + 6];
-    var byId = {}; m.nodes.forEach(function (n) { byId[n.id] = n; });
-    var cols = [[], [], []]; m.nodes.forEach(function (n) { (cols[n.col] || cols[2]).push(n); });
-    var innerH = H - padT - padB, pos = {};
+    // Phone-first: drawn at 360 units wide, so on a phone 1 unit is about 1 pixel and the text stays at its real size.
+    // Bars are true to scale; every node also gets a label slot of at least SLOT units, and the picture grows taller
+    // rather than squeezing labels together, so the smallest rupee still has its own readable line.
+    var W = 360, padT = 8, padB = 8, nodeW = 8, gap = 8, SLOT = 30, base = 240;
+    var colX = [0, 118, 238], byId = {}, cols = [[], [], []], pos = {};
+    m.nodes.forEach(function (n) { byId[n.id] = n; (cols[n.col] || cols[2]).push(n); });
+    var biggest = Math.max.apply(null, cols.map(function (l) { return l.reduce(function (a, n) { return a + n.value; }, 0); }).concat([1]));
+    var s = base / biggest, H = 0;
     cols.forEach(function (list) {
-      var raw = list.reduce(function (a, n) { return a + Math.max(minH, n.value); }, 0) + Math.max(0, list.length - 1) * gap;
-      var s = raw > innerH ? innerH / raw : 1, y = padT;
-      list.forEach(function (n) { var h = Math.max(minH, n.value) * s; pos[n.id] = { y: y, h: h }; y += h + gap * s; });
+      var y = padT;
+      list.forEach(function (n) {
+        var h = Math.max(2, n.value * s), slot = Math.max(h, SLOT);
+        pos[n.id] = { y: y + (slot - h) / 2, h: h, mid: y + slot / 2 };
+        y += slot + gap;
+      });
+      H = Math.max(H, y - gap + padB);
     });
-    var color = gmFlowColors(m), out = [];
-    var cum = function (n, idxs) {
-      var tot = idxs.reduce(function (a, i) { return a + m.links[i].value; }, 0);
-      var y = pos[n.id].y, h = pos[n.id].h, cur = y, map = {};
-      idxs.forEach(function (i) { var bh = tot > 0 ? h * m.links[i].value / tot : 0; map[i] = [cur, cur + bh]; cur += bh; });
+    var color = gmFlowColors(m), out = [], f = function (v) { return v.toFixed(1); };
+    var stack = function (n, idxs) {   // where each link leaves (or enters) the node, in link order
+      var tot = idxs.reduce(function (a, i) { return a + m.links[i].value; }, 0), cur = pos[n.id].y, map = {};
+      idxs.forEach(function (i) { var bh = tot > 0 ? pos[n.id].h * m.links[i].value / tot : 0; map[i] = [cur, cur + bh]; cur += bh; });
       return map;
     };
     var ob = {}, ib = {};
     m.nodes.forEach(function (n) {
       var o = [], ii = [];
       m.links.forEach(function (l, i) { if (l.from === n.id) o.push(i); if (l.to === n.id) ii.push(i); });
-      ob[n.id] = cum(n, o); ib[n.id] = cum(n, ii);
+      ob[n.id] = stack(n, o); ib[n.id] = stack(n, ii);
     });
-    var f = function (v) { return v.toFixed(1); };
     m.links.forEach(function (l, i) {
-      var s = ob[l.from][i], t = ib[l.to][i], x0 = colX[byId[l.from].col] + nodeW, x1 = colX[byId[l.to].col], mid = (x0 + x1) / 2;
-      out.push('<path d="M' + x0 + ',' + f(s[0]) + ' C' + mid + ',' + f(s[0]) + ' ' + mid + ',' + f(t[0]) + ' ' + x1 + ',' + f(t[0])
-        + ' L' + x1 + ',' + f(t[1]) + ' C' + mid + ',' + f(t[1]) + ' ' + mid + ',' + f(s[1]) + ' ' + x0 + ',' + f(s[1]) + ' Z" fill="' + color[l.to] + '" opacity="0.30"></path>');
+      var a = ob[l.from][i], t = ib[l.to][i], x0 = colX[byId[l.from].col] + nodeW, x1 = colX[byId[l.to].col], mid = (x0 + x1) / 2;
+      out.push('<path d="M' + x0 + ',' + f(a[0]) + ' C' + mid + ',' + f(a[0]) + ' ' + mid + ',' + f(t[0]) + ' ' + x1 + ',' + f(t[0])
+        + ' L' + x1 + ',' + f(Math.max(t[1], t[0] + 1)) + ' C' + mid + ',' + f(Math.max(t[1], t[0] + 1)) + ' ' + mid + ',' + f(Math.max(a[1], a[0] + 1)) + ' ' + x0 + ',' + f(Math.max(a[1], a[0] + 1))
+        + ' Z" fill="' + color[l.to] + '" opacity="0.30"></path>');
     });
     m.nodes.forEach(function (n) {
-      var p = pos[n.id], base = n.col === 2 ? (m.net || m.gross) : m.gross, pct = base > 0 ? Math.round(n.value / base * 100) : 0;
-      out.push('<rect x="' + colX[n.col] + '" y="' + f(p.y) + '" width="' + nodeW + '" height="' + f(Math.max(2, p.h)) + '" rx="2" fill="' + color[n.id] + '"></rect>');
-      out.push('<text x="' + labelX[n.col] + '" y="' + f(p.y + p.h / 2 + 4) + '" font-size="12" fill="var(--text)">' + esc(n.label)
-        + '<tspan fill="var(--muted)"> ' + gmRupee(n.value) + ' \u00b7 ' + pct + '%</tspan></text>');
+      var p = pos[n.id], whole = n.col === 2 ? (m.net || m.gross) : m.gross, pct = whole > 0 ? Math.round(n.value / whole * 100) : 0;
+      var x = colX[n.col] + nodeW + 5, halo = ' paint-order="stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round"';
+      out.push('<rect x="' + colX[n.col] + '" y="' + f(p.y) + '" width="' + nodeW + '" height="' + f(p.h) + '" rx="2" fill="' + color[n.id] + '"></rect>');
+      out.push('<text x="' + x + '" y="' + f(p.mid - 2) + '" font-size="11" fill="var(--muted)"' + halo + '>' + esc(n.label) + '</text>');
+      out.push('<text x="' + x + '" y="' + f(p.mid + 11) + '" font-size="12" font-weight="700" fill="var(--text)"' + halo + '>' + gmRupee(n.value)
+        + '<tspan font-size="10" font-weight="400" fill="var(--muted)"> ' + (n.value > 0 && pct < 1 ? '&lt;1' : pct) + '%</tspan></text>');
     });
     var aria = "Where the money goes: " + m.nodes.map(function (n) { return n.label + " " + gmRupee(n.value); }).join("; ");
-    return '<svg class="gmsankey" role="img" aria-label="' + esc(aria) + '" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="auto" preserveAspectRatio="xMidYMid meet">' + out.join("") + '</svg>';
+    return '<svg class="gmsankey" role="img" aria-label="' + esc(aria) + '" viewBox="0 0 ' + W + ' ' + f(H) + '" width="100%" preserveAspectRatio="xMidYMin meet">' + out.join("") + '</svg>';
   }
   window.gmFlowModel = gmFlowModel; window.gmSankey = gmSankey;
   function flowHTML() {
