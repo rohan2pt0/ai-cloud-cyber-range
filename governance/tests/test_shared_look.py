@@ -2,6 +2,7 @@
 look lives in ONE file, guiding-map/shared/lux.css, and every app builds it in. An app adds context on top; it never keeps a
 private copy of a shared primitive."""
 import importlib.util
+import json
 import pathlib
 import re
 
@@ -235,3 +236,17 @@ def test_the_daily_stones_and_the_north_star_dial_hold():
     css = (ROOT / "guiding-map" / "shared" / "lux.css").read_text("utf-8")
     assert ".sx-state-good *,.sx-state-low *{color:#fff!important}" in css and ".sx-state-watch *{color:#2a1703!important}" in css
     assert "function clamp01(x){ return (typeof x===\"number\"&&isFinite(x))" in html      # a sparse profile never reads NaN/100
+
+
+def test_the_mark_is_a_diamond_never_a_flat_gold_dot():
+    """Owner 2026-12-03: the flat gold disc beside the app name looked fake. ONE faceted diamond, an inline SVG in lux.css
+    (no JS, no WebGL, both themes), is the mark on the hub and the door; no app paints a radial gold dot as its mark."""
+    css = (ROOT / "guiding-map" / "shared" / "lux.css").read_text(encoding="utf-8")
+    assert "--sx-diamond-img:url(\"data:image/svg+xml," in css and ".sx-diamond{" in css
+    hub = (ROOT / "guiding-map" / "hub.html").read_text(encoding="utf-8")
+    door = (ROOT / "guiding-map" / "command" / "door.css").read_text(encoding="utf-8")
+    assert 'class="logo sx-diamond"' in hub and "var(--sx-diamond-img)" in door
+    flat_dot = "radial-gradient(circle at 32% 26%,"
+    assert flat_dot not in hub.split("sx-lux:start")[0] and flat_dot not in door, "a flat gold dot is back as a mark"
+    sig = json.loads((ROOT / "governance" / "signatures.json").read_text(encoding="utf-8"))
+    assert "the-diamond" in {f["id"] for f in sig["features"]}

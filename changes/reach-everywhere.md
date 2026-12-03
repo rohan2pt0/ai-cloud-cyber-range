@@ -1,0 +1,1 @@
+Principle degrade-not-disappear, governance/reach.json (every web-facing part and its phone form), and six queue items: CSP on Pages, GitLab Pages as the second host, the reach-declared check, KEV and controls on the phone, in-browser model research.
