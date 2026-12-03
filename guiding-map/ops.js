@@ -4183,7 +4183,7 @@
     };
     var dots = views.map(function (v) {
       var on = v[0] === cur;
-      return '<button type="button" class="gm-swipe-dot' + (on ? " is-on" : "") + '" data-view="' + v[0] + '" aria-label="' + v[1] + '" aria-pressed="' + (on ? "true" : "false") + '" onclick="gmFlowSet(\'' + v[0] + '\')"></button>';
+      return '<button type="button" class="gm-swipe-dot' + (on ? " is-on" : "") + '" data-view="' + v[0] + '" aria-label="' + v[1] + '" aria-pressed="' + (on ? "true" : "false") + '" onclick="gmFlowSet(\'' + v[0] + '\')">' + v[1] + '</button>';
     }).join("");
     var h = '<div class="cat-t">\u{1F4B8} Where the money goes</div>'
       + '<div class="road-col reveal" style="margin-top:8px"><div class="flowhead">Where every rupee of your take-home goes' + fromP(incFromP) + '</div>'
@@ -9270,10 +9270,10 @@
       + ".gmsankey{display:block;width:100%;height:auto;margin-top:6px}"
       + ".gm-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:10px}"
       + ".gm-swipe-panel{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start}"
-      + ".gm-swipe-dots{display:flex;gap:4px;justify-content:center;margin-top:2px}"
-      + ".gm-swipe-dot{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;cursor:pointer}"
-      + ".gm-swipe-dot::after{content:'';width:10px;height:10px;border-radius:50%;border:1px solid var(--border);background:var(--card)}"
-      + ".gm-swipe-dot.is-on::after{background:var(--text);border-color:var(--text)}"
+      // A labelled segmented switch, not bare dots: the view's name says whose money it is (owner 2026-12-03)
+      + ".gm-swipe-dots{display:flex;width:max-content;max-width:100%;margin:6px auto 0;padding:3px;gap:2px;border-radius:999px;background:var(--cardAlt)}"
+      + ".gm-swipe-dot{min-height:40px;min-width:0;padding:0 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;font:inherit;font-size:13px;font-weight:600;cursor:pointer}"
+      + ".gm-swipe-dot.is-on{background:var(--card)!important;color:var(--text)!important;box-shadow:0 1px 2px rgba(0,0,0,.14)!important}"
       + "@media (prefers-reduced-motion:reduce){.gm-swipe{scroll-behavior:auto}}"
       + ".flowfrom{font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}"
       + ".flowlegend{margin-top:10px}.flowrow{display:flex;align-items:center;gap:9px;font-size:13px;padding:4px 0;border-top:1px solid var(--border)}"
