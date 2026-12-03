@@ -3828,7 +3828,105 @@
     return h + '</div>';
   }
 
-  /* ── 22. MONEY FLOW — one bar you read in a second, with healthy-band meters ────── */
+  /* ── 22. MONEY FLOW — one picture you read in a second, with healthy-band meters ────── */
+  // The flow as a pure model (no DOM, no AI): gross pay splits into tax and take-home; the take-home pays every
+  // outflow. Every node's height is both its in and its out, so a node always balances. A "Short" node (money you
+  // do not have) appears only when the outflows exceed the take-home. gmSankey draws it; the card keeps the meters
+  // and the one place to edit the numbers.
+  function loanFlowName(x, i) {
+    var base = (x && (x.name || x.type)) || ("Loan " + (i + 1));
+    return /emi/i.test(base) ? String(base) : String(base) + " EMI";
+  }
+  function gmFlowModel(pr, l) {
+    pr = pr || {}; l = l || {};
+    var gross = num(pr.gross), net = num(pr.net) || num(l.minc);
+    if (!gross) gross = net;                                   // only the take-home is known: treat it as the gross
+    var tax = Math.max(0, gross - net);
+    var outflows = [], emis = 0;
+    (pr.loans || []).forEach(function (x, i) {
+      var e = num(x && x.emi);
+      if (e > 0) { emis += e; outflows.push({ label: loanFlowName(x, i), amt: e }); }
+    });
+    var living = num(l.fFixed); if (!living) living = num(pr.exp);   // the profile's spending; each EMI is its own band
+    if (living > 0) outflows.push({ label: "Living costs", amt: living });
+    var fam = num(l.fLoan); if (fam > 0) outflows.push({ label: "Family loan", amt: fam });
+    var ef = num(l.fEF); if (ef > 0) outflows.push({ label: "Emergency fund", amt: ef });
+    var sip = num(l.fSip); if (sip > 0) outflows.push({ label: "SIP", amt: sip });
+    var total = outflows.reduce(function (a, x) { return a + x.amt; }, 0);
+    var left = Math.max(0, net - total), short = Math.max(0, total - net);
+    if (left > 0) outflows.push({ label: "Left over", amt: left });
+    var nodes = [], links = [];
+    var add = function (id, col, label, value) { nodes.push({ id: id, col: col, label: label, value: value, in: value, out: value }); };
+    add("gross", 0, "Gross pay", gross);
+    if (tax > 0) add("tax", 1, "Tax & deductions", tax);
+    add("net", 1, "Take-home", net);
+    if (short > 0) add("short", 1, "Short", short);
+    if (tax > 0) links.push({ from: "gross", to: "tax", value: tax });
+    links.push({ from: "gross", to: "net", value: net });
+    var netLeft = net;
+    outflows.forEach(function (o, i) {
+      var id = "o" + i; add(id, 2, o.label, o.amt);
+      var fromNet = Math.min(netLeft, o.amt), fromShort = o.amt - fromNet;
+      if (fromNet > 0) links.push({ from: "net", to: id, value: fromNet });
+      if (fromShort > 0) links.push({ from: "short", to: id, value: fromShort });
+      netLeft -= fromNet;
+    });
+    return { nodes: nodes, links: links, gross: gross, net: net, tax: tax, outflows: outflows, left: left, short: short };
+  }
+  function gmRupee(v) { return "\u20b9" + Number(v || 0).toLocaleString("en-IN"); }
+  // Colours only from the flow tokens, so both themes stay calm and never clash.
+  function gmFlowColors(m) {
+    var flow = ["var(--flow1)", "var(--flow2)", "var(--flow3)", "var(--flow4)"], c = {}, oi = 0;
+    m.nodes.forEach(function (n) {
+      if (n.col === 2) c[n.id] = flow[oi++ % 4];
+      else if (n.id === "tax") c[n.id] = "var(--flow2)";
+      else if (n.id === "short") c[n.id] = "var(--red)";
+      else c[n.id] = "var(--flow1)";
+    });
+    return c;
+  }
+  // One inline SVG (viewBox, width 100%): three columns, cubic bands. Small items keep a minimum height and a
+  // gap, so no two labels overlap. No animation, so reduced motion is respected by default.
+  function gmSankey(m) {
+    var W = 640, H = 300, padT = 14, padB = 14, nodeW = 9, gap = 9, minH = 20;
+    var colX = [4, 208, 424], labelX = [colX[0] + nodeW + 6, colX[1] + nodeW + 6, colX[2] + nodeW + 6];
+    var byId = {}; m.nodes.forEach(function (n) { byId[n.id] = n; });
+    var cols = [[], [], []]; m.nodes.forEach(function (n) { (cols[n.col] || cols[2]).push(n); });
+    var innerH = H - padT - padB, pos = {};
+    cols.forEach(function (list) {
+      var raw = list.reduce(function (a, n) { return a + Math.max(minH, n.value); }, 0) + Math.max(0, list.length - 1) * gap;
+      var s = raw > innerH ? innerH / raw : 1, y = padT;
+      list.forEach(function (n) { var h = Math.max(minH, n.value) * s; pos[n.id] = { y: y, h: h }; y += h + gap * s; });
+    });
+    var color = gmFlowColors(m), out = [];
+    var cum = function (n, idxs) {
+      var tot = idxs.reduce(function (a, i) { return a + m.links[i].value; }, 0);
+      var y = pos[n.id].y, h = pos[n.id].h, cur = y, map = {};
+      idxs.forEach(function (i) { var bh = tot > 0 ? h * m.links[i].value / tot : 0; map[i] = [cur, cur + bh]; cur += bh; });
+      return map;
+    };
+    var ob = {}, ib = {};
+    m.nodes.forEach(function (n) {
+      var o = [], ii = [];
+      m.links.forEach(function (l, i) { if (l.from === n.id) o.push(i); if (l.to === n.id) ii.push(i); });
+      ob[n.id] = cum(n, o); ib[n.id] = cum(n, ii);
+    });
+    var f = function (v) { return v.toFixed(1); };
+    m.links.forEach(function (l, i) {
+      var s = ob[l.from][i], t = ib[l.to][i], x0 = colX[byId[l.from].col] + nodeW, x1 = colX[byId[l.to].col], mid = (x0 + x1) / 2;
+      out.push('<path d="M' + x0 + ',' + f(s[0]) + ' C' + mid + ',' + f(s[0]) + ' ' + mid + ',' + f(t[0]) + ' ' + x1 + ',' + f(t[0])
+        + ' L' + x1 + ',' + f(t[1]) + ' C' + mid + ',' + f(t[1]) + ' ' + mid + ',' + f(s[1]) + ' ' + x0 + ',' + f(s[1]) + ' Z" fill="' + color[l.to] + '" opacity="0.30"></path>');
+    });
+    m.nodes.forEach(function (n) {
+      var p = pos[n.id], base = n.col === 2 ? (m.net || m.gross) : m.gross, pct = base > 0 ? Math.round(n.value / base * 100) : 0;
+      out.push('<rect x="' + colX[n.col] + '" y="' + f(p.y) + '" width="' + nodeW + '" height="' + f(Math.max(2, p.h)) + '" rx="2" fill="' + color[n.id] + '"></rect>');
+      out.push('<text x="' + labelX[n.col] + '" y="' + f(p.y + p.h / 2 + 4) + '" font-size="12" fill="var(--text)">' + esc(n.label)
+        + '<tspan fill="var(--muted)"> ' + gmRupee(n.value) + ' \u00b7 ' + pct + '%</tspan></text>');
+    });
+    var aria = "Where the money goes: " + m.nodes.map(function (n) { return n.label + " " + gmRupee(n.value); }).join("; ");
+    return '<svg class="gmsankey" role="img" aria-label="' + esc(aria) + '" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="auto" preserveAspectRatio="xMidYMid meet">' + out.join("") + '</svg>';
+  }
+  window.gmFlowModel = gmFlowModel; window.gmSankey = gmSankey;
   function flowHTML() {
     var l = life(), pr = profOK() ? P : null, raw = G("gm_life", {});
     var emis = pr ? (pr.loans || []).reduce(function (a, x) { return a + num(x && x.emi); }, 0) : 0;
@@ -3842,39 +3940,22 @@
         + '<label class="f-label">Monthly take-home (₹)</label><input inputmode="decimal" aria-label="Monthly take-home (₹)" value="" onchange="gmLifeSet(\'minc\',this.value)">'
         + '</div>';
     }
-    var rupee = function (v) { return "₹" + Number(v || 0).toLocaleString("en-IN"); };
     var pc = function (v) { return Math.round(v / inc * 100); };
+    var fromP = function (on) { return on ? ' <span class="flowfrom">from your profile</span>' : ""; };
+    var model = gmFlowModel(pr || {}, raw);
 
     // Ask once: when the plan is empty, the profile already knows the spending, the loan EMIs and the take-home.
-    var fixed = num(l.fFixed), loan = num(l.fLoan), ef = num(l.fEF), sip = num(l.fSip), fixedFromP = false, saveFromP = false;
-    if (pr && (num(pr.exp) || !fixed)) { fixed = num(pr.exp) + emis; fixedFromP = true; }   // asked once: the profile's spending + EMIs
-    if (pr && num(pr.exp) && (raw.fFixed === undefined || raw.fFixed === "")) fixedFromP = true;
-    var save = ef + sip;
-    if (!ef && !sip && pr) { save = Math.max(0, num(pr.net) - num(pr.exp) - emis); saveFromP = true; }
-    var fromP = function (on) { return on ? ' <span class="flowfrom">from your profile</span>' : ""; };
+    // The fixed-cost field holds rent, bills and EMIs together; each EMI is drawn as its own band, so take them out.
+    var typedFixed = num(raw.fFixed);
+    var living = typedFixed ? Math.max(0, typedFixed - emis) : (pr ? num(pr.exp) : 0);
+    var fixedFromP = !typedFixed && !!(pr && num(pr.exp));
+    var loan = num(raw.fLoan), ef = num(raw.fEF), sip = num(raw.fSip);
+    var save = ef + sip, saveFromP = false;
+    if (!ef && !sip && pr) { save = Math.max(0, inc - living - emis); saveFromP = true; }
+    var fixedMeter = living + emis;
+    var free = Math.max(0, inc - fixedMeter - loan - save);
 
-    var parts = [
-      ["Fixed costs", fixed, "var(--flow1)", fixedFromP],
-      ["Family loan", loan, "var(--flow2)", false],
-      ["Saving & investing", save, "var(--flow3)", saveFromP]
-    ];
-    var used = fixed + loan + save;
-    var free = Math.max(0, inc - used);
-    parts.push(["Guilt-free", free, "var(--flow4)", false]);
-    var barParts = parts.filter(function (p) { return p[1] > 0; });
-    var legendParts = parts.filter(function (p) { return p[1] > 0 || p[0] === "Guilt-free"; });
-
-    // The whole take-home as ONE bar, split by share; it wipes in left-to-right.
-    var bar = '<div class="flowbar">' + barParts.map(function (p, i) {
-      return '<div class="flowseg" style="flex:' + p[1] + ';background:' + p[2] + ';animation-delay:' + (0.1 + i * 0.08).toFixed(2) + 's" title="' + esc(p[0]) + ' ' + pc(p[1]) + '%">'
-        + (pc(p[1]) >= 12 ? '<span>' + pc(p[1]) + '%</span>' : '') + '</div>';
-    }).join("") + '</div>';
-    var legend = legendParts.map(function (p) {
-      return '<div class="flowrow"><span class="flowdot" style="background:' + p[2] + '"></span><span class="flowname">' + esc(p[0]) + fromP(p[3])
-        + '</span><span class="flowamt">' + rupee(p[1]) + '</span><span class="flowpc">' + pc(p[1]) + '%</span></div>';
-    }).join("");
-
-    var fixPct = pc(fixed), savRate = pc(save), freePct = pc(free);
+    var fixPct = pc(fixedMeter), savRate = pc(save), freePct = pc(free);
     // A band meter: the healthy range is a soft grey band; your value is a dot; only the status word carries colour.
     function meter(label, val, lo, hi, kind, note) {
       var inBand = kind === "ceiling" ? val <= hi : kind === "floor" ? val >= lo : (val >= lo && val <= hi);
@@ -3897,10 +3978,20 @@
 
     var F = [["fFixed", "Fixed costs — rent, EMIs, bills, groceries (₹)"], ["fLoan", "Family loan repayment (₹)"],
     ["fEF", "To emergency fund (₹)"], ["fSip", "To SIP / investments (₹)"], ["minc", "Monthly take-home (₹)"]];
+    var color = gmFlowColors(model), profLabels = {};
+    if (fixedFromP) profLabels["Living costs"] = true;
+    (pr && pr.loans || []).forEach(function (x, i) { if (num(x && x.emi) > 0) profLabels[loanFlowName(x, i)] = true; });
+    var list = model.nodes.filter(function (n) { return n.col === 2; }).map(function (n) {
+      return '<div class="flowrow"><span class="flowdot" style="background:' + color[n.id] + '"></span><span class="flowname">' + esc(n.label) + fromP(!!profLabels[n.label])
+        + '</span><span class="flowamt">' + gmRupee(n.value) + '</span><span class="flowpc">' + pc(n.value) + '%</span></div>';
+    }).join("");
     var h = '<div class="cat-t">\u{1F4B8} Where the money goes</div>'
-      + '<div class="road-col reveal" style="margin-top:8px"><div class="flowhead">Every ₹100 of your take-home' + fromP(incFromP) + '</div>' + bar
-      + '<div class="flowlegend">' + legend + '</div></div>'
+      + '<div class="road-col reveal" style="margin-top:8px"><div class="flowhead">Where every rupee of your take-home goes' + fromP(incFromP) + '</div>'
+      + gmSankey(model)
+      + (fixedFromP || saveFromP ? '<div class="flowfrom" style="margin-top:6px">Living costs and left over start from your profile</div>' : "")
+      + '</div>'
       + '<div class="road-col reveal" style="margin-top:10px">' + meters + '</div>';
+    h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12px">Numbers as a list</summary><div style="margin-top:6px">' + list + '</div></details>';
     h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12px">Edit the numbers</summary><div style="margin-top:6px">';
     var fromPLine = {
       minc: function () { return profOK() && num(P.net) > 0 ? rs(P.net) : ""; },
@@ -8972,9 +9063,7 @@
       + ":root{--flow1:#1f5f6b;--flow2:#b8902f;--flow3:#0b6e52;--flow4:#a8603a}"
       + "html[data-theme=dark]{--flow1:#2f8f98;--flow2:#d4af37;--flow3:#1f9f78;--flow4:#c47a4e}"
       + ".flowhead{font-size:12px;color:var(--muted);margin-bottom:6px}"
-      + ".flowbar{display:flex;gap:2px;height:36px;border-radius:8px;overflow:hidden;clip-path:inset(0 100% 0 0);animation:gmwipe .8s cubic-bezier(.2,.85,.25,1) .05s forwards}"
-      + ".flowseg{display:flex;align-items:center;justify-content:center;min-width:2px;border-radius:4px;opacity:0;animation:gmfade .45s ease forwards}"
-      + ".flowseg span{font-size:11px;font-weight:800;color:var(--text);background:var(--card);border-radius:4px;padding:0 4px}"
+      + ".gmsankey{display:block;width:100%;height:auto;margin-top:6px}"
       + ".flowfrom{font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}"
       + ".flowlegend{margin-top:10px}.flowrow{display:flex;align-items:center;gap:9px;font-size:13px;padding:4px 0;border-top:1px solid var(--border)}"
       + ".flowrow:first-child{border-top:0}.flowdot{width:11px;height:11px;border-radius:3px;flex:0 0 auto}.flowname{flex:1}.flowamt{color:var(--muted)}.flowpc{font-weight:800;width:42px;text-align:right}"
@@ -8985,8 +9074,8 @@
       + ".meter-dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--text);transform:translate(-50%,-50%)}"
       + ".meter-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}"
       + ".reveal{animation:gmrise .5s cubic-bezier(.2,.8,.2,1) both}"
-      + "@keyframes gmwipe{to{clip-path:inset(0 0 0 0)}}@keyframes gmfade{to{opacity:1}}@keyframes gmgrowx{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes gmrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
-      + "@media (prefers-reduced-motion:reduce){.flowbar,.flowseg,.reveal{animation:none!important;clip-path:none!important;opacity:1!important;transform:none!important}}"
+      + "@keyframes gmfade{to{opacity:1}}@keyframes gmgrowx{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes gmrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
+      + "@media (prefers-reduced-motion:reduce){.reveal{animation:none!important;clip-path:none!important;opacity:1!important;transform:none!important}}"
       + ".btn-sm{border-radius:10px;min-height:40px;font-size:13px;font-weight:700;transition:transform .08s ease,filter .15s ease}"
       + ".btn-sm:active{transform:scale(.98)}.btn-sm:hover{filter:brightness(1.05)}"
       + "#gmToast{bottom:calc(84px + env(safe-area-inset-bottom))!important}"
@@ -9064,10 +9153,7 @@
       + ".kc.behind .ab{background:linear-gradient(90deg,transparent,#7d1426 20%,#c2394f 50%,#7d1426 80%,transparent)!important;height:2px}"
       + ".kc.caution .ab{background:linear-gradient(90deg,transparent,var(--gold) 20%,var(--goldL) 50%,var(--gold) 80%,transparent)!important;height:2px}"
       + ".stk-k{background:none!important;color:#0b57d0!important;box-shadow:none!important}"
-      // Glass and enamel for the shared parts (owner, 2026-11-12): money bar, More sheet, chips and small buttons.
-      + ".flowbar{gap:3px;border-radius:12px}"
-      + ".flowseg{border-radius:9px;background-image:linear-gradient(180deg,rgba(255,255,255,.30) 0,rgba(255,255,255,.06) 48%,rgba(0,0,0,.14) 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.18)}"
-      + ".flowseg span{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:999px;padding:1px 8px;color:#0d1f35;box-shadow:0 1px 3px rgba(0,0,0,.12)}"
+      // Glass and enamel for the shared parts (owner, 2026-11-12): More sheet, chips and small buttons.
       + "#gmMoreSheet .sh{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(246,243,238,.88));-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:0 -10px 30px rgba(11,31,53,.18)}"
       + "#gmMoreSheet .sh button .gi{color:#8c6b1f}"
       + "#gmMoreSheet .sh button.on{border:1px solid #8ab4f8!important;box-shadow:inset 0 0 0 1px rgba(168,199,250,.55),0 4px 16px rgba(138,180,248,.28)!important}"
