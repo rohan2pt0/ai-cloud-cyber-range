@@ -199,6 +199,18 @@ def builders_line() -> str | None:
         return b.last_line()
     except Exception:  # noqa: BLE001 (never break the report)
         return None
+def dispatch_line() -> str | None:
+    """Items finished this week per rung of the dispatcher's ladder, and Claude's share (tools/dispatcher.py); None when quiet."""
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("dispatcher", ROOT / "tools" / "dispatcher.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m.progress_line()
+    except Exception:  # noqa: BLE001 (never break the report)
+        return None
+
+
 def actions_line(fetch=None) -> str | None:
     """The deterministic backbone (apps/llm-gateway/app/actions.py): of the writes proposed since the gateway started, how many
     the code rejected, and what share a model proposed (the owner's target: under 5% of operations call a model). None when
@@ -264,6 +276,9 @@ def report(p: dict, say=print) -> None:
     b = builders_line()
     if b:
         say(b)
+    w = dispatch_line()
+    if w:
+        say(w)
     a = actions_line()
     if a:
         say(a if d else "\n" + a)

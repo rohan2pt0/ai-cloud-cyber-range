@@ -1,0 +1,35 @@
+{
+  "about": "The dispatcher's budgets and ladder (tools/dispatcher.py, doc 140). Code decides, AI only builds: this file and the queue decide what runs next, never a model. Edit the numbers here, not the code. Rung 0 is no model at all; rung 1 the free or cheap open models; rung 2 the strong open models; rung 3 a Claude session, for strong-tier work, briefs and review only.",
+  "in_flight_builds": 1,
+  "open_pr_cap": 4,
+  "escalate_after": 2,
+  "near_due_days": 7,
+  "claude_share_max": 0.2,
+  "claude_items_when_over": 2,
+  "claude_items": 6,
+  "hard_gates": ["security", "spof"],
+  "rung_providers": {
+    "1": ["gocode", "openrouter", "gemini"],
+    "2": ["gocode", "openrouter", "gemini"]
+  },
+  "provider_daily_runs": {"gocode": 16, "openrouter": 8, "gemini": 8},
+  "rung0_jobs": [
+    {"id": "features-sync", "run": ["python3", "tools/features_sync.py"]},
+    {"id": "status-sync", "run": ["python3", "docs/sync_status.py"]},
+    {"id": "readme-sync", "run": ["python3", "tools/readme_sync.py"]},
+    {"id": "changelog-fold", "run": ["python3", "tools/changelog_fold.py"]}
+  ],
+  "automerge": {
+    "branch_prefixes": ["autobuild/r1-", "autobuild/r2-", "dispatch/r0-"],
+    "authors": ["github-actions[bot]"],
+    "never_gates": ["security", "legal"],
+    "ignore_checks": ["Trivy"],
+    "ok_conclusions": ["success", "skipped", "neutral"],
+    "min_checks": 4,
+    "review_paths": [".github/**", "tools/dispatcher.py", "governance/budget.json", "governance/queue.json",
+                     "governance/threat-models.json", "governance/identity.json", "lifecycle/route.py", "lifecycle/route.json",
+                     "lifecycle/autobuild_ci.py", "lifecycle/fitness.py", "lifecycle/diffcheck.py", "lifecycle/forge.py",
+                     "brand.env"],
+    "after_merge_dispatch": ["devsecops.yml", "docs.yml", "lifecycle.yml"]
+  }
+}

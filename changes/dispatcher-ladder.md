@@ -1,0 +1,1 @@
+The dispatcher (doc 140): GitHub picks the next queue item every hour and when a build ends, sends it to the cheapest rung that can do it (scripts, cheap open models, strong open models, then Claude), holds the budgets and merges green PRs by rules in code; ./securax dispatch shows the plan and progress shows work done per rung.

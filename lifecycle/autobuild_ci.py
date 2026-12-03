@@ -83,6 +83,8 @@ def ladder(name: str, env: dict | None = None, catalog: pathlib.Path = CATALOG) 
     gem = [f"{GEMINI_PROVIDER}/{m}" for m in gemini_chain(env)]
     if on_openrouter(env):
         return orr + gem + go
+    if (os.environ if env is None else env).get("AUTOBUILD_PROVIDER", "").lower() == GEMINI_PROVIDER:
+        return gem + go + orr                # the dispatcher chose Gemini: the others are out of allowance or at their cap
     paid = [m for m in orr if not m.endswith(":free")]
     free = [m for m in orr if m.endswith(":free")]
     return go + paid + gem + free         # a free model last: it is the slowest to answer and the first to be rate limited
@@ -346,7 +348,8 @@ def _gemini_allowance(env: dict, http) -> dict:
 
 def agent(env: dict | None = None, run=subprocess.run) -> int:
     env = dict(os.environ if env is None else env)
-    strong = tier(env.get("AUTOBUILD_TASK", "")) == "strong"
+    # the dispatcher (tools/dispatcher.py) sends rung 2 after two red tries at rung 1: the strong chain, whatever the words say
+    strong = env.get("AUTOBUILD_RUNG") == "2" or tier(env.get("AUTOBUILD_TASK", "")) == "strong"
     models = ladder("strong" if strong else "builder", env)
     if env.get("AUTOBUILD_PROBE", "1") != "0":
         if run is subprocess.run:                               # skip a provider that cannot pay, in seconds, not attempts
