@@ -792,6 +792,53 @@ function gmMine(p){ p=p||{}; var q=(p.mine&&typeof p.mine==="object")?p.mine:{},
 function gmPartner(p){ p=p||{}; var q=(p.partner&&typeof p.partner==="object")?p.partner:{}, o={gross:+q.gross||0,net:+q.net||+p.psal||0}; GM_BALALL.forEach(function(k){o[k]=+q[k]||0;}); return o; }
 function gmMembers(p){ p=p||{}; if(Array.isArray(p.members)&&p.members.length){ return p.members.map(function(m){ m=m||{}; return {id:m.id,name:m.name,earner:m.earner,gross:+m.gross||0,net:+m.net||0}; }); } var mine=gmMine(p), out=[{id:"me",name:"You",earner:true,gross:mine.gross,net:mine.net}]; if(gmEarners(p)===2){ var pt=gmPartner(p); out.push({id:"partner",name:"Partner",earner:true,gross:pt.gross,net:pt.net}); } return out; }
 function gmHouseholdIncome(p){ return gmMembers(p).reduce(function(a,m){return a+(+m.net||0);},0); }
+// One household, any number of earners (owner 2026-12-03): a family adds a third earner in one tap and every total reads
+// the same members list. Adding migrates the two-earner profile (you and your partner) into P.members once and appends the
+// new earner; P.partner is left untouched, so nothing else breaks. Removing takes back one member, never "you".
+function gmMemberAdd(m){
+  if(!window.P||typeof P!=="object") return null;
+  m=m||{}; var name=String(m.name||"").trim(); if(!name) return null;
+  var list=gmMembers(P).map(function(x){ return {id:x.id,name:x.name,earner:x.earner!==false,gross:+x.gross||0,net:+x.net||0}; });
+  var n=1, id="m1"; while(list.some(function(x){return x.id===id;})){ id="m"+(++n); }
+  list.push({id:id,name:name,earner:true,gross:+m.gross||0,net:+m.net||0});
+  P.members=list; store("sovP",P);
+  if(typeof window.gmToast==="function") gmToast(name+" added \u2014 household totals now include them.");
+  if(typeof window.renderAll==="function"){ try{ renderAll(); }catch(e){} }
+  return id;
+}
+function gmMemberRemove(id){
+  if(!window.P||typeof P!=="object"||id==="me") return;
+  P.members=gmMembers(P).filter(function(x){ return x.id!==id; }); store("sovP",P);
+  if(typeof window.renderAll==="function"){ try{ renderAll(); }catch(e){} }
+}
+function gmMemberAddFromForm(){
+  var g=function(id){ var e=document.getElementById(id); return e?e.value:""; };
+  if(gmMemberAdd({name:g("gmMemName"),net:+g("gmMemNet")||0,gross:+g("gmMemGross")||0})){
+    ["gmMemName","gmMemNet","gmMemGross"].forEach(function(k){ var e=document.getElementById(k); if(e) e.value=""; });
+  }
+}
+// The profile's own earners: one row each (a remove button on everyone but "you") and a short inline add form.
+function gmMembersHTML(){
+  if(!window.P||typeof P!=="object") return "";
+  var esc=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,""); };
+  var list=gmMembers(P), h='<div class="cat-t" style="margin-top:18px">Who earns in this home</div>'
+   +'<div class="gm-members" style="background:var(--card);border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.05)">';
+  list.forEach(function(m){
+    h+='<div class="gm-member-row" style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">'
+     +'<span style="flex:1;font-weight:600">'+esc(m.name||"You")+'</span>'
+     +'<span style="color:var(--muted)">'+money(+m.net||0)+'</span>'
+     +(m.id==="me"?"":'<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text);min-height:44px" onclick="gmMemberRemove(\''+esc(m.id)+'\')" aria-label="Remove '+esc(m.name)+'">Remove</button>')
+     +'</div>';
+  });
+  h+='<div class="gm-member-add" style="margin-top:12px">'
+   +'<div style="font-weight:700;margin-bottom:8px">Add a member</div>'
+   +'<input type="text" id="gmMemName" placeholder="Name" style="margin-bottom:8px">'
+   +'<input type="number" inputmode="decimal" id="gmMemNet" placeholder="Take-home per month" style="margin-bottom:8px">'
+   +'<input type="number" inputmode="decimal" id="gmMemGross" placeholder="Gross per month" style="margin-bottom:8px">'
+   +'<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;min-height:44px" onclick="gmMemberAddFromForm()">Add a member</button>'
+   +'</div></div>';
+  return h;
+}
 function gmBalSum(o){ return GM_BAL.reduce(function(a,k){return a+(+o[k]||0);},0); }
 function gmHouseholdInvest(p){ p=p||{}; var t=gmBalSum(gmMine(p))+(gmEarners(p)===2?gmBalSum(gmPartner(p)):0); return Math.max(t,(+p.nw||0)); }   // the larger: a typed net worth may hold more than these balances
 function gmEarnersSwitch(){
@@ -888,7 +935,8 @@ function gmTwoOfYouHTML(){
    +'<div class="gm-rag-key" style="margin-top:8px;font-size:11.5px;color:var(--muted)">'+gmRag("good","strong")+' '+gmRag("watch","building")+' '+gmRag("low","needs care")+'</div>'
    +'<div style="margin-top:10px;font-size:13px">'+gmTwoInsight(P)+'</div>'
    +'<button class="btn-sm" style="margin-top:8px" onclick="editProfile()">Update balances</button></div>'
-   +'</details>';
+   +'</details>'
+   +gmMembersHTML();
   return h;
 }
 
