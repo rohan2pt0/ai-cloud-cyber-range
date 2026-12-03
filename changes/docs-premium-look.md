@@ -1,0 +1,1 @@
+Docs: the MkDocs home wears the premium look — the shared serif and sans copied by value into premium.css, a calm hero of one promise, one sentence and one "Get started" action in both themes, and a phone type scale that keeps h1 at or under 2rem (owner 2026-12-03; queue docs-premium-look, slice 1 of 2). test_docs_look holds it.
