@@ -1,19 +1,19 @@
 /* The Command Center door on the premium language (governance/design.json "premium"): obsidian and ivory, gold like leaf.
    Calm by default: one card says what is true and the one thing to do; the rest folds away. */
-@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(serif.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:#f6f3ee;--card:#fffdf9;--raise:#fffefb;--ink:#1b1a18;--mut:#5f5b54;--line:#e3ddd2;--accent:#7a5a12;--on-accent:#fffdf9;--action:#1b1a18;--on-action:#f6f3ee;--leaf:#b8901f;--edge:#857e72;--red:#a8261b;--amber:#7d5300;--green:#1f6b3a;--text:var(--ink);--btn:var(--action);--btn-t:var(--on-action);--warn:var(--red);
   --ease:cubic-bezier(.2,.8,.2,1);--shadow:0 1px 1px rgba(27,26,24,.04),0 8px 24px rgba(27,26,24,.06)}
 @media (prefers-color-scheme:dark){:root{--bg:#18181b;--card:#222226;--raise:#2b2b30;--ink:#f3efe7;--mut:#aba69d;--line:#38373d;--accent:#e2c172;--on-accent:#18181b;--action:#f3efe7;--on-action:#18181b;--leaf:#e2c172;--edge:#7d7972;--red:#f2958b;--amber:#e6b85c;--green:#7fcf98;--shadow:none}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",Roboto,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+body{margin:0;background:var(--bg);color:var(--text);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 main{max-width:40rem;margin:0 auto;padding:32px 16px 48px;display:grid;gap:16px}
-header{margin-bottom:8px}
-h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:44px;line-height:1.08;margin:8px 0 8px;letter-spacing:-.01em}
+header{position:relative;overflow:hidden;isolation:isolate;padding:16px 18px;border-radius:20px;margin-bottom:8px}
+header>*:not(.sx-aura-h){position:relative;z-index:1}
+h1{font-family:var(--sx-sans);font-weight:600;font-size:40px;line-height:1.1;margin:8px 0 8px;letter-spacing:-.01em}
 h1::before{content:"";display:block;width:28px;height:28px;border-radius:50%;margin-bottom:24px;
   background:radial-gradient(circle at 32% 26%,#f0cd6a 0,#b8901f 62%);box-shadow:inset 0 0 0 1px #ffe9a8,inset 0 -3px 6px rgba(0,0,0,.25)}
 h2{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
-#status h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:28px;line-height:1.15;letter-spacing:-.005em;text-transform:none;color:var(--ink);margin-bottom:8px}
+#status h2{font-family:var(--sx-sans);font-weight:600;font-size:26px;line-height:1.15;letter-spacing:-.005em;text-transform:none;color:var(--ink);margin-bottom:8px}
 p{margin:4px 0 16px}
 .sub,.mut{color:var(--mut)}
 .sub{font-size:17px;max-width:60ch}

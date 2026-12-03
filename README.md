@@ -213,6 +213,29 @@ python3 redteam/run_attacks.py --fail-under 0.9   # adversarial-ML scorecard
 ./local/scripts/teardown.sh                   # stop everything (costs nothing overnight)
 ```
 
+## Architecture at a glance
+Three tiers, by what each needs to run. Everything a person uses daily works with **every machine off**; the rest adds power
+when a machine is up. Full map (low-level diagram, data flows, network, tech stack): [doc 138](docs/securax/138-ARCHITECTURE-MAP.md).
+
+```mermaid
+flowchart LR
+  P["Phone / iPad / laptop"] --> T1
+  subgraph T1["Tier 1 · static, works with every machine off"]
+    LOS["Life OS"] & VAN["Vantage"] & DOOR["Command Center door"] & DOCS["Site + docs"]
+  end
+  LOS <-->|"sealed sync"| OD[("Your OneDrive")]
+  DOOR -->|"finds a machine that is up"| T2
+  subgraph T2["Tier 2 · light machine (laptop, mini PC, small VPS)"]
+    HUB["Command Center hub"] --> GW["AI gateway (guardrails)"] --> LLM["Model router"]
+    HUB --> SYNC["Estate sync"]
+  end
+  LLM --> T3
+  LLM --> FREE["Free cloud models"]
+  subgraph T3["Tier 3 · heavy (RAM/CPU)"]
+    OLL["Local models"] & CHAT["Chat"] & PDOCS["Private docs"] & AUTO["Automation"]
+  end
+```
+
 ## What's inside
 | Path | What it is | Why it matters |
 |---|---|---|
