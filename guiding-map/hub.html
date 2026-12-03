@@ -134,7 +134,7 @@
     <div class="fbody">
       <ul class="health" id="healthList"></ul>
       <p><span id="secstatus"></span></p>
-      <p><a href="portal/cockpit.html">Open the cockpit</a> for the full picture.</p>
+      <p><a id="cockpitLink">Open the cockpit</a> for the full picture.</p>
     </div>
   </details>
 
@@ -235,6 +235,8 @@
   ];
   var ALL = CORE.concat(EXTRAS);
   render(CORE, "apps"); render(EXTRAS, "extras");
+  // The health fold's cockpit link points at a node-only page: set it here so a static host never ships a dead href (linkcheck).
+  var cockpitLink = document.getElementById("cockpitLink"); if(cockpitLink) cockpitLink.href = "portal/cockpit.html";
   function render(list, id){
     var box = document.getElementById(id);
     list.forEach(function(a){
@@ -245,6 +247,45 @@
       box.appendChild(el);
     });
   }
+  // ── Phone mode (owner 2026-12-03): the static site can publish this exact page, but a plain host (GitHub Pages) has no
+  // SecuRAX machine behind it, and its /_up/ probes 404. Rather than three dead doors and a terminal command nobody can
+  // run, the page tells the truth: what opens without a laptop is here, Chat and the full health check are named and told
+  // what they need, and no command is shown. Any node, even a partial one, answers /_up/, so this only turns on when the
+  // estate is truly absent. setText/esc/icon are hoisted functions, so this block may sit here.
+  var PHONE = false;
+  var PHONE_DOORS = [
+    {t:"Life OS", i:"compass", d:"Your goals, money, health and risks", url:"index.html"},
+    {t:"Vantage", i:"target", d:"The leader's view: see far, decide well", url:"../vantage/index.html"},
+    {t:"Docs", i:"book", d:"Guides, runbooks and every doc", url:"../docs/"},
+    {t:"Your machines", i:"devices", d:"Open the Command Center on a machine of yours that is up", url:"../command/"}
+  ];
+  var PHONE_NEEDS = [
+    {t:"Chat", i:"chat", d:"Your own AI assistant, behind its rails"},
+    {t:"Health at a glance", i:"gauge", d:"One-page health: what is at risk, what to do next"}
+  ];
+  function phoneCard(tag, a, note){
+    var el = document.createElement(tag);
+    el.className = "card";
+    if(tag === "a"){ el.href = a.url; el.rel = "noopener"; }         // the four doors open; what needs a machine is not a link
+    el.innerHTML = '<div class="t">'+icon(a.i)+' '+esc(a.t)+'</div><div class="d">'+esc(a.d)+(note ? ' <b>'+esc(note)+'</b>' : '')+'</div>';
+    return el;
+  }
+  function renderPhone(){
+    var box = document.getElementById("apps");
+    if(box){ box.textContent = "";
+      PHONE_DOORS.forEach(function(a){ box.appendChild(phoneCard("a", a, "")); });
+      PHONE_NEEDS.forEach(function(a){ box.appendChild(phoneCard("div", a, "Needs your laptop or a VPS")); });
+    }
+    var ex = document.getElementById("extras"); if(ex) ex.textContent = "";
+    var needs = document.getElementById("needs"); if(needs) needs.textContent = "";
+    var tiles = document.getElementById("tiles"); if(tiles) tiles.textContent = "";
+    setText("postureText", "What opens without a laptop is here");
+    setText("postureSub", "Your Life OS, Vantage and the docs open now. Chat and the full health check need your laptop or a VPS.");
+    setText("ver", "hosted");
+    var lamp = document.getElementById("lamp"); if(lamp) lamp.className = "lamp green";
+    var more = document.getElementById("more"); if(more && more.parentNode) more.parentNode.removeChild(more);   // no terminal command can run from a static host
+  }
+  function enterPhone(){ if(PHONE) return; PHONE = true; try{ renderPhone(); }catch(e){} }
   // green = running (confirmed) · amber = a core app still starting (first 3 min) · red = a core app not responding ·
   // grey filled = an optional add-on that isn't running (normal — e.g. lite mode) · grey ring = reachable but status
   // can't be verified from this address (open the https:// names for a live check). Re-checked every 5 s, so the page
@@ -266,11 +307,16 @@
   var PROBE = {"Chat":"chat","Private Docs":"docs","Automation":"flows"};
   function sameOrigin(u){ try{ return new URL(u, location.href).origin === location.origin; }catch(e){ return false; } }
   function checkApps(){
+    if(PHONE) return;
     ALL.forEach(function(a){
       if(a.skip) return;
       if(PROBE[a.t]){
-        // the real status of each service, same-origin through /_up/ (served by the edge AND the plain server).
-        fetch("/_up/"+PROBE[a.t],{cache:"no-store"}).then(function(r){paint(a, r.status<500);}).catch(function(){paint(a,false);});
+        // the real status of each service, same-origin through /_up/ (served by the edge AND the plain server). A 404
+        // means this address has no estate at all -- a static host -- so tell the truth instead of showing dead doors.
+        fetch("/_up/"+PROBE[a.t],{cache:"no-store"}).then(function(r){
+          if(r.status === 404){ enterPhone(); return; }
+          paint(a, r.status<500);
+        }).catch(function(){paint(a,false);});
       } else if(sameOrigin(a.url)){
         // the hub / Command Center itself: a same-origin response IS readable, so a <500 is a real "running".
         fetch(a.url,{cache:"no-store"}).then(function(r){paint(a, r.status<500);}).catch(function(){paint(a,false);});
@@ -281,6 +327,7 @@
     });
   }
   function checkInfo(){
+    if(PHONE) return;
     // Security status — a friendly pill, not raw JSON. The gateway guards every AI call.
     fetch(gw("/healthz")).then(function(r){return r.json();}).then(function(j){
       var on = j && j.status==="ok", s = document.getElementById("secstatus");
@@ -300,7 +347,7 @@
     }).catch(function(){var el=document.getElementById("models"); if(el) el.textContent="gateway starting…";});
     fetch(gw("/version")).then(function(r){return r.json();})
       .then(function(j){document.getElementById("ver").textContent=j.build||("v"+(j.version||"?"));})
-      .catch(function(){document.getElementById("ver").textContent="offline";});
+      .catch(function(){var e=document.getElementById("ver"); if(e) e.textContent = PHONE ? "hosted" : "offline";});
   }
   // "Everything SecuRAX can do": generated from features.json (tools/features_sync.py), so a new feature appears here by itself.
   var F = (typeof window !== "undefined" && window.SECURAX_FEATURES) || null, LT = {green:"built and proven", amber:"partly built", red:"not built yet"};
@@ -378,6 +425,7 @@
     return out.sort(function(a,b){ return b.rank - a.rank; });
   }
   function drawNeeds(){
+    if(PHONE) return;
     var box = document.getElementById("needs"); if(!box || !LOADED) return;
     var all = needsList(), fresh = COCK && COCK.ts && (Date.now() - COCK.ts * 1000) < STALE;
     var lamp = document.getElementById("lamp"), red = all.filter(function(n){ return n.lvl === "red"; }).length;
