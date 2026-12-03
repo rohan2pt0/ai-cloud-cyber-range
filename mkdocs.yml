@@ -157,6 +157,8 @@ nav:
       - "Systems that deliver: one shelf, one loop": securax/135-SYSTEMS-THAT-DELIVER.md
       - "The nature atlas: design taken from the wonders people revere": securax/136-NATURE-ATLAS.md
       - "Numbers that arrive by themselves: the automation plan": securax/137-AUTOMATION.md
+      - "Architecture map: what SecuRAX is made of, where it runs, how data moves": securax/138-ARCHITECTURE-MAP.md
+      - "Breach runbook: who to tell, by when, and how to prove it": securax/139-BREACH-RUNBOOK.md
       - "Experience v3: priceless to look at, effortless to use": specs/experience-v3.md
       - "Experience v3: the 20 fixes to the Life OS": specs/experience-fixes.md
       - "Seamless sync: sign in once, every device": specs/seamless-sync.md

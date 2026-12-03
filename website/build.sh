@@ -20,5 +20,8 @@ mkdir -p website/shared && cp guiding-map/shared/lux.css guiding-map/shared/sky.
 cp guiding-map/fonts/Jost-Variable.woff2 website/sans.woff2   # the text face (SIL OFL 1.1, guiding-map/fonts/Jost-OFL.txt), the one the Life OS embeds
 # the lit materials and the world's objects the pages draw (seal and gold call, gold bars, water in glass, the sea), loaded by site.js only when seen
 cp guiding-map/shared/touch.js guiding-map/shared/materials.js guiding-map/shared/world.js guiding-map/shared/gold.js guiding-map/shared/water.js guiding-map/shared/sea.js website/shared/
+# A daily cockpit snapshot built on GitHub's machines (phone-first slice 2): the Command Center's health tile works with every
+# laptop off. It reads no machine and no vault, so live lines read "no data from a machine", never a stale green.
+python3 governance/cockpit.py --fast --static --quiet --out website/portal/cockpit.html
 python3 tools/linkcheck.py website        # every internal link and image on the built site must exist (doc 99)
 echo "built: website/ (site) + website/docs/ (documentation) for ${SITE_URL:-<no address: set REPO_SLUG or SITE_DOMAIN>}"

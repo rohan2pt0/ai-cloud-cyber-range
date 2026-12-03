@@ -174,8 +174,9 @@ def sh(args: list[str], timeout: int = 20) -> str | None:
 
 
 class Collector:
-    def __init__(self, env: dict, now: float, profile: str, th: dict, fast: bool = False):
+    def __init__(self, env: dict, now: float, profile: str, th: dict, fast: bool = False, static: bool = False):
         self.env, self.now, self.profile, self.th, self.fast = env, now, profile, th, fast
+        self.static = static
         self.metrics: list[dict] = []
         self.facts: dict = {}
 
@@ -612,6 +613,11 @@ class Collector:
                  "" if st == "green" else "Add a free key or download the local coder", "./securax providers chain builder show", importance=1)
 
     def run(self) -> None:
+        if self.static:
+            self.safe(self.c_coverage)                       # the compliance maps travel with the code, so they are real on any host
+            for mid, label, kind, area in MACHINE_METRICS:
+                self.add(mid, label, kind, area, "no data from a machine", "unknown", STATIC_WHY)
+            return
         for fn in (self.c_services, self.c_gateway, self.c_served, self.c_anomalies, self.c_auth_residency, self.c_tls, self.c_crypto, self.c_keys, self.c_storage, self.c_images, self.c_threat_data, self.c_incidents, self.c_findings, self.c_soc,
                    self.c_honesty, self.c_fitness, self.c_coverage, self.c_coding):
             self.safe(fn)
@@ -860,6 +866,33 @@ PRIMARY = ["backup", "disk", "backup_enc", "tls", "gateway", "cov-cscrf"]   # th
 INST_LABEL = {"backup": "Last backup", "disk": "Disk free", "backup_enc": "Backups locked", "tls": "In transit", "gateway": "AI gateway",
               "cov-cscrf": "SEBI CSCRF", "cov-rbi": "RBI", "coding": "Build models"}
 MASTER = {"red": "ACT", "amber": "WATCH", "green": "ALL CLEAR", "unknown": "NO DATA"}
+# What only a running estate can measure (id, label, kind, area). The static snapshot on the hosted site carries
+# each of these as unknown, so a health tile works with every laptop off and never shows a green it did not measure.
+MACHINE_METRICS = [
+    ("services", "Services running", "KPI", "Run"),
+    ("gateway", "AI safety gateway", "KPI", "Protect"),
+    ("served", "Which model answered", "KPI", "Run"),
+    ("anomalies", "Unusual AI key use", "KRI", "Detect"),
+    ("auth", "Who may call the AI gateway", "KRI", "Protect"),
+    ("residency", "Where sensitive data may be processed", "KRI", "Protect"),
+    ("keys", "Service keys", "KRI", "Protect"),
+    ("tls", "Encryption in transit", "KRI", "Protect"),
+    ("backup_enc", "Backups locked (encrypted)", "KRI", "Protect"),
+    ("pq_kex", "Quantum-resistant connections", "KRI", "Protect"),
+    ("backup", "Latest backup", "KRI", "Recover"),
+    ("disk", "Free disk space", "KRI", "Run"),
+    ("forecast", "Disk full in…", "KRI", "Run"),
+    ("patch", "Oldest running software", "KRI", "Protect"),
+    ("threatdata", "Threat-intelligence data", "KRI", "Detect"),
+    ("traffic", "AI requests, last 24 h", "KPI", "Run"),
+    ("authdenied", "Refused logins, last 24 h", "KRI", "Detect"),
+    ("honesty", "AI honesty", "KPI", "Govern"),
+    ("fitness", "Engineering promises kept", "KPI", "Govern"),
+    ("coding", "Coding providers", "KPI", "Run"),
+]
+STATIC_WHY = ("No machine is running here. This snapshot is built on GitHub's machines only, so it carries no live services, "
+              "disk or backups; open the Command Center on your own machine for the real readings.")
+
 
 
 def instrument(m: dict) -> str:
@@ -920,10 +953,14 @@ def spend_lamps() -> list[tuple[str, int, str]]:
 
 def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, target: float,
            spend_lamp: list[tuple[str, int, str]] | tuple = ()) -> tuple[str, dict]:
+    static = getattr(c, "static", False)
     ms = sorted(c.metrics, key=lambda m: (RAG_ORDER[m["status"]], m["id"]))
     reds = [m for m in ms if m["status"] == "red"]
     ambs = [m for m in ms if m["status"] == "amber"]
+    # On the hosted snapshot there is no machine to see, so nothing measured may read "all clear": unknown, never green.
     overall = "red" if reds else ("amber" if ambs else ("green" if any(m["status"] == "green" for m in ms) else "unknown"))
+    if static:
+        overall = "unknown"
     rows = radar_scores(maps["cscrf"], target)
     bl = backlog(maps)
     par = pareto(bl)
@@ -931,59 +968,15 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     # Only what the person can act on today: a vital sign with its action. Gap-backlog items are work for the builders and stay in Mission planning.
     nxt = [i for i in eis["do"] + eis["schedule"] if i["src"] == "vital sign"]
     headline = {"red": f"{len(reds)} thing{'s' if len(reds) != 1 else ''} need attention today.", "amber": f"Healthy, with {len(ambs)} thing{'s' if len(ambs) != 1 else ''} to schedule.",
-                "green": "All clear: nothing measured is wrong.", "unknown": "Not enough data yet: start the estate and refresh."}[overall]
+                "green": "All clear: nothing measured is wrong.",
+                "unknown": "No machine is running here: open your Command Center for live readings." if static else "Not enough data yet: start the estate and refresh."}[overall]
     stamp = time.strftime("%d %b %Y %H:%M %Z", time.localtime(now))
     h = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'><title>SecuRAX Cockpit</title><style>{CSS}</style></head><body><main>"]
     # Dark-cockpit rule (Airbus, mission control): when everything is normal nothing is lit. Only what is abnormal is shown;
     # the nominal readings and the planning views stay one click away, so the eye goes straight to what needs a decision.
     nav = (ROOT / "portal" / "navigator.html").exists()
-    try:                                                          # overdue risk treatments light a lamp only when there are any
-        _rs = importlib.util.spec_from_file_location("risks", ROOT / "governance" / "risks.py")
-        _rm = importlib.util.module_from_spec(_rs)
-        _rs.loader.exec_module(_rm)
-        late = len(_rm.overdue(_rm.load()))
-    except Exception:  # noqa: BLE001 - the register is optional
-        late = 0
-    try:                                                          # a person stopped AI (./securax ai stop): always lit while it lasts
-        _ctl = json.loads((ROOT / "local" / "compose" / "controls" / "ai-control.json").read_text("utf-8"))
-        stopped_ai = (["all AI"] if _ctl.get("all") else []) + sorted(_ctl.get("models") or {})
-    except (OSError, ValueError):
-        stopped_ai = []
-    near = []
-    try:                                                          # AI allowance: lit only when a caller is at the 80% line or over
-        import urllib.request
-        with urllib.request.urlopen("http://127.0.0.1:8080/v1/budget", timeout=3) as r:
-            rep = json.loads(r.read())
-        for row in rep.get("callers", []):                       # not `c`: that name is the cockpit's config in this function
-            pct = max((row["day_used"] / row["day_limit"]) if row["day_limit"] else 0,
-                      (row["month_used"] / row["month_limit"]) if row["month_limit"] else 0)
-            if pct >= rep.get("warn_at", 0.8):
-                near.append(pct)
-    except Exception:  # noqa: BLE001 - the gateway may be off; then there is nothing to show
-        pass
-    share = None
-    try:                                                          # Claude's share of this month's commits: lit only above the goal (doc 23)
-        _sh = _load("securax_share", "lifecycle/share.py")
-        _m = _sh.report(_sh.commits(time.strftime("%Y-%m-01", time.localtime(now))))
-        share = _m[0] if _m and _m[0]["over_goal"] else None
-    except Exception:  # noqa: BLE001 - not a git checkout (a release tarball): nothing to show
-        pass
-    prune_items = []
-    try:                                                          # routines that do not earn their place (./securax routines prune)
-        if str(ROOT) not in sys.path:
-            sys.path.insert(0, str(ROOT))
-        from routines import prune as _prune
-        prune_items = _prune.report()[0]
-    except Exception:  # noqa: BLE001 - no history yet, or no routines: nothing to show
-        pass
-    jewels_now, cont_over = [], []
-    try:                                                          # crown jewels exposed now, and crises over their RTO/RPO target (doc 84)
-        _jw = _load("securax_jewels", "governance/jewels.py")
-        jewels_now = [r for r in _jw.assess() if r["priority"] == "DO NOW"]
-        _ct = _load("securax_continuity", "governance/continuity.py")
-        cont_over = [r for r in _ct.status() if not r["ok"]]
-    except Exception:  # noqa: BLE001 - a report input that cannot be read must never fail the cockpit
-        pass
+    late, stopped_ai, near, share, prune_items = _estate_lamps(c, now, static)
+    jewels_now, cont_over = _crown_state(static)
     lamps = [("warn" if reds else "ok", len(reds), "Warnings: act today"), ("caut" if ambs else "ok", len(ambs), "Cautions: schedule"),
              ("ok", sum(1 for m in ms if m["status"] == "green"), "Nominal")] + ([("warn", late, "Risk treatments overdue")] if late else []) \
         + ([("warn", len(stopped_ai), "AI stopped by a person: " + ", ".join(stopped_ai))] if stopped_ai else []) \
@@ -998,20 +991,23 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     # to do; a row of primary instruments that stay grey while nominal and light up only when not; the other lit lamps as
     # small annunciators; every detail folded into a panel with its status on its one line.
     extra = lamps[3:]
+    origin = " · Built on GitHub's machines" if static else ""
+    apps = "../app/hub.html" if static else "/hub.html"     # on the static site the Command Center lives under /app/, not the root
     h.append(f"<div class='card head {overall}'><div class='topbar'><span class='master {overall}'>{MASTER[overall]}</span>"
-             f"<h1>{E(headline)}</h1><span class='muted meta'>{E(stamp)} · <a href='/hub.html'>All apps</a>"
+             f"<h1>{E(headline)}</h1><span class='muted meta'>{E(stamp)}{origin} · <a href='{apps}'>All apps</a>"
              + (" · <a href='/portal/navigator.html'>Controls</a>" if nav else "") + "</span></div>")
     h.append(do_next(nxt))
     h.append("</div>")
     byid = {m["id"]: m for m in ms}
     inst = [byid[i] for i in PRIMARY if i in byid]
     gov = None
-    try:                                                          # the Govern panel, and its maturity as one instrument
-        _gv = _load("securax_govern", "governance/govern.py")
-        _ga = _gv.analyse()
-        gov = (_gv.html_card(_ga), _ga["maturity"][0])
-    except Exception:  # noqa: BLE001 - a convenience panel must never fail the cockpit
-        pass
+    if not static:                                                # Govern reads vault/govern.json: private, so never the hosted snapshot
+        try:                                                          # the Govern panel, and its maturity as one instrument
+            _gv = _load("securax_govern", "governance/govern.py")
+            _ga = _gv.analyse()
+            gov = (_gv.html_card(_ga), _ga["maturity"][0])
+        except Exception:  # noqa: BLE001 - a convenience panel must never fail the cockpit
+            pass
     h.append("<div class='inst'>" + "".join(instrument(m) for m in inst)
              + (f"<a class='gauge {'red' if gov[1] == 1 else 'amber' if gov[1] < 3 else 'quiet'}' href='#govern'><span class='lbl'>Govern</span><b>{gov[1]}/5</b><span class='muted'>maturity</span></a>" if gov else "")
              + "</div>")
@@ -1031,10 +1027,11 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
         h.append(_load("securax_mission", "governance/mission.py").html_card(ms))
     except Exception:  # noqa: BLE001 - a convenience panel must never fail the cockpit
         pass
-    try:                                                          # what is left to set up (./securax finish), folded
-        h.append(_load("securax_finish", "governance/finish.py").html_card(panel=True))
-    except Exception:  # noqa: BLE001 - the checklist is a convenience; it must never fail the cockpit
-        pass
+    if not static:                                                # the checklist keeps its marks in vault/finish.json: private
+        try:                                                          # what is left to set up (./securax finish), folded
+            h.append(_load("securax_finish", "governance/finish.py").html_card(panel=True))
+        except Exception:  # noqa: BLE001 - the checklist is a convenience; it must never fail the cockpit
+            pass
     try:                                                          # names, certificate and site, diagnosed (doc 99), folded
         h.append(_load("securax_diagnose", "governance/diagnose.py").html_card())
     except Exception:  # noqa: BLE001 - a diagnosis panel must never fail the cockpit
@@ -1086,6 +1083,71 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     return "".join(h), data
 
 
+def _estate_lamps(_c: "Collector", now: float, static: bool) -> tuple[int, list, list, dict | None, list]:
+    """Lamps only a running estate can light: overdue risk treatments, a stopped AI, an allowance near its cap, Claude's
+    commit share, routines to prune. On the hosted snapshot (`static`) there is no machine, so every one is empty."""
+    late, stopped_ai, near, share, prune_items = 0, [], [], None, []
+    if static:
+        return late, stopped_ai, near, share, prune_items
+    try:                                                          # overdue risk treatments light a lamp only when there are any
+        _rs = importlib.util.spec_from_file_location("risks", ROOT / "governance" / "risks.py")
+        _rm = importlib.util.module_from_spec(_rs)
+        _rs.loader.exec_module(_rm)
+        late = len(_rm.overdue(_rm.load()))
+    except Exception:  # noqa: BLE001 - the register is optional
+        late = 0
+    stopped_ai = _stopped_ai()
+    try:                                                          # AI allowance: lit only when a caller is at the 80% line or over
+        import urllib.request
+        with urllib.request.urlopen("http://127.0.0.1:8080/v1/budget", timeout=3) as r:
+            rep = json.loads(r.read())
+        for row in rep.get("callers", []):
+            pct = max((row["day_used"] / row["day_limit"]) if row["day_limit"] else 0,
+                      (row["month_used"] / row["month_limit"]) if row["month_limit"] else 0)
+            if pct >= rep.get("warn_at", 0.8):
+                near.append(pct)
+    except Exception:  # noqa: BLE001 - the gateway may be off; then there is nothing to show
+        pass
+    try:                                                          # Claude's share of this month's commits: lit only above the goal (doc 23)
+        _sh = _load("securax_share", "lifecycle/share.py")
+        _m = _sh.report(_sh.commits(time.strftime("%Y-%m-01", time.localtime(now))))
+        share = _m[0] if _m and _m[0]["over_goal"] else None
+    except Exception:  # noqa: BLE001 - not a git checkout (a release tarball): nothing to show
+        pass
+    try:                                                          # routines that do not earn their place (./securax routines prune)
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from routines import prune as _prune
+        prune_items = _prune.report()[0]
+    except Exception:  # noqa: BLE001 - no history yet, or no routines: nothing to show
+        pass
+    return late, stopped_ai, near, share, prune_items
+
+
+def _stopped_ai() -> list:
+    """Models a person has stopped (./securax ai stop): always lit while it lasts."""
+    try:
+        _ctl = json.loads((ROOT / "local" / "compose" / "controls" / "ai-control.json").read_text("utf-8"))
+        return (["all AI"] if _ctl.get("all") else []) + sorted(_ctl.get("models") or {})
+    except (OSError, ValueError):
+        return []
+
+
+def _crown_state(static: bool) -> tuple[list, list]:
+    """Crown jewels exposed now, and crises over their RTO/RPO target (doc 84). Empty on the hosted snapshot."""
+    jewels_now, cont_over = [], []
+    if static:
+        return jewels_now, cont_over
+    try:
+        _jw = _load("securax_jewels", "governance/jewels.py")
+        jewels_now = [r for r in _jw.assess() if r["priority"] == "DO NOW"]
+        _ct = _load("securax_continuity", "governance/continuity.py")
+        cont_over = [r for r in _ct.status() if not r["ok"]]
+    except Exception:  # noqa: BLE001 - a report input that cannot be read must never fail the cockpit
+        pass
+    return jewels_now, cont_over
+
+
 # ----------------------------------------------------------------------------------------------------------------- history/AI
 def hist_path() -> pathlib.Path:
     return HOME / "cockpit-history.jsonl"
@@ -1131,22 +1193,41 @@ def ai_brief(data: dict, env: dict) -> str:
         return ""
 
 
-def build(now: float | None = None, ai: bool = False, root_env: dict | None = None, fast: bool = False) -> tuple[str, dict, Collector]:
+def build(now: float | None = None, ai: bool = False, root_env: dict | None = None, fast: bool = False,
+          static: bool = False) -> tuple[str, dict, Collector]:
     now = now or time.time()
-    env = read_env() if root_env is None else root_env
+    if static:                                              # the hosted snapshot is built in the open: no machine, no slow check, no local/compose/.env
+        fast = True
+        env = dict(root_env or {})
+    else:
+        env = read_env() if root_env is None else root_env
     conf = cfg()
     profile = env.get("SECURAX_PROFILE") or conf["profile"]
-    c = Collector(env, now, profile, conf["thresholds"], fast)
+    c = Collector(env, now, profile, conf["thresholds"], fast, static)
     c.run()
     maps = {k: v["map"] for k, v in c.facts.get("coverage", {}).items()}
     if len(maps) < 4:
         rm = _load("securax_regmap2", "governance/regmap.py")
         maps = {k: rm.load(k) for k in rm.MAPS}
     brief = ""
-    if ai:
+    if ai and not static:
         brief = ai_brief({"metrics": c.metrics}, env)
-    page, data = render(c, maps, load_hist(), brief, now, conf["target_maturity"], spend_lamps())
+    page, data = render(c, maps, [] if static else load_hist(), brief, now, conf["target_maturity"], [] if static else spend_lamps())
     return page, data, c
+
+
+def _report(out: pathlib.Path, data: dict, quiet: bool, as_json: bool, do_open: bool) -> None:
+    """The one closing message the cockpit prints (or the JSON, or the browser), shared by the live and the static build."""
+    if as_json:
+        print(json.dumps(data, indent=1))
+    elif not quiet:
+        reds = sum(m["status"] == "red" for m in data["metrics"])
+        ambs = sum(m["status"] == "amber" for m in data["metrics"])
+        print(f"Cockpit written: {out}  ({data['overall'].upper()}: {reds} to act on, {ambs} to watch)")
+        print(f"View it at  {_addr().web_url('hub', 8088, '/portal/cockpit.html')}   (the same Command Center web address, once the estate is up)  or open the file directly.")
+    if do_open:
+        import webbrowser
+        webbrowser.open(out.resolve().as_uri())
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1157,12 +1238,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--open", action="store_true")
     ap.add_argument("--quiet", action="store_true")
     ap.add_argument("--fast", action="store_true", help="skip the slow engineering check unless a recent result is cached")
+    ap.add_argument("--static", action="store_true", help="the hosted snapshot: read no machine, mark every live metric 'no data from a machine'")
     a = ap.parse_args(argv)
-    page, data, c = build(ai=a.ai, fast=a.fast)
-    save_hist(data, c)
+    page, data, c = build(ai=a.ai, fast=a.fast, static=a.static)
     out = pathlib.Path(a.out)
     atomic_write(out, page)
     atomic_write(out.with_suffix(".json"), json.dumps(data, indent=1))
+    if a.static:                 # the hosted snapshot is only the page and its JSON; everything below reads this machine
+        _report(out, data, a.quiet, a.json, a.open)
+        return 0
+    save_hist(data, c)
     try:                                   # the ready-reckoner pages the Govern boxes open (doc 94 §8), next to the cockpit
         _load("securax_reckoner", "governance/reckoner.py").build(out.parent / "reckoner")
     except Exception as e:  # noqa: BLE001 - the cockpit must render even if a page cannot
@@ -1182,16 +1267,7 @@ def main(argv: list[str] | None = None) -> int:
         atomic_write(out.parent / "repairs.json", json.dumps(rp.summary(rp.collect(out.with_suffix(".json")))))
     except Exception:  # noqa: BLE001 - a convenience; it must never fail the cockpit
         pass
-    if a.json:
-        print(json.dumps(data, indent=1))
-    elif not a.quiet:
-        reds = sum(m["status"] == "red" for m in data["metrics"])
-        ambs = sum(m["status"] == "amber" for m in data["metrics"])
-        print(f"Cockpit written: {out}  ({data['overall'].upper()}: {reds} to act on, {ambs} to watch)")
-        print(f"View it at  {_addr().web_url('hub', 8088, '/portal/cockpit.html')}   (the same Command Center web address, once the estate is up)  or open the file directly.")
-    if a.open:
-        import webbrowser
-        webbrowser.open(out.resolve().as_uri())
+    _report(out, data, a.quiet, a.json, a.open)
     return 0
 
 
