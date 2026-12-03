@@ -5,7 +5,8 @@
 const fs=require('fs'),path=require('path'),{JSDOM}=require('jsdom');
 let P=0,F=0,e=[];const ok=(n,c,d)=>{c?P++:(F++,e.push(n+(d!==undefined?" :: "+d:"")));};
 const DIR=path.join(__dirname,'..','command');
-const expected="/* Google Sans Flex, SIL Open Font License 1.1: guiding-map/fonts/GoogleSansFlex-OFL.txt */@font-face{font-family:'Google Sans Flex';font-style:normal;font-weight:100 1000;font-display:swap;src:url(data:font/woff2;base64,"+fs.readFileSync(path.join(__dirname,'..','fonts','GoogleSansFlex-Latin.woff2')).toString('base64')+") format('woff2')}\n"+fs.readFileSync(path.join(__dirname,'..','shared','lux.css'),'utf8');
+const expectedRaw="/* Google Sans Flex, SIL Open Font License 1.1: guiding-map/fonts/GoogleSansFlex-OFL.txt */@font-face{font-family:'Google Sans Flex';font-style:normal;font-weight:100 1000;font-display:swap;src:url(data:font/woff2;base64,"+fs.readFileSync(path.join(__dirname,'..','fonts','GoogleSansFlex-Latin.woff2')).toString('base64')+") format('woff2')}\n"+fs.readFileSync(path.join(__dirname,'..','shared','lux.css'),'utf8');
+const expected=expectedRaw.replace(/url\(data:font\/woff2;base64,[A-Za-z0-9+\/=]+\)/,'url("sans.woff2")');   // the door's CSP refuses data: fonts
 let lux=null;try{lux=fs.readFileSync(path.join(DIR,'lux.css'),'utf8');}catch(err){}
 ok("command/lux.css exists",lux!==null);
 ok("command/lux.css is the shared font-face plus the shared look",lux===expected);
@@ -44,6 +45,10 @@ setTimeout(()=>{
   ok("the machines fold starts closed",!!machines&&!machines.open);
   if(go)go.dispatchEvent(new w.MouseEvent("click",{bubbles:true}));
   ok("the button opens the machines fold",!!machines&&machines.open===true);
+  // the door's CSP allows fonts only from itself: the face points at the shipped file, never a data: URI (review fix)
+  const woff=fs.readFileSync(path.join(DIR,'sans.woff2'));
+  ok("the door's font face points at sans.woff2, not a data: URI",/url\("sans\.woff2"\)/.test(lux)&&!/url\(data:font/.test(lux));
+  ok("sans.woff2 is a real WOFF2 file",woff.slice(0,4).toString()==="wOF2"&&woff.length>10000);
   dom.window.close();
   console.log(`test253 Command Center door shared look: ${P} passed, ${F} failed`);
   if(F){console.log(e.join("\n"));process.exit(1);}

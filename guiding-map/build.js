@@ -101,6 +101,11 @@ if (SX_JS) {
 // plus shared/lux.css) as one file the door links before its own door.css, under its strict CSP (no inline styles).
 if (fs.existsSync(SX_FILE)) {
   const CMD_LUX = require("path").join(__dirname, "command", "lux.css");
-  fs.writeFileSync(CMD_LUX, SX_FONT + fs.readFileSync(SX_FILE, "utf8"));
+  // The door's CSP allows fonts only from itself (font-src 'self'), never a data: URI: so the font goes out as its own file,
+  // sans.woff2, and the face points at it (review fix: a data: font there would be silently refused).
+  const fontB64 = (SX_FONT.match(/base64,([A-Za-z0-9+\/=]+)\)/) || [])[1];
+  if (!fontB64) { console.error("the shared font face has no base64 woff2 in it — aborting the door build."); process.exit(1); }
+  fs.writeFileSync(require("path").join(__dirname, "command", "sans.woff2"), Buffer.from(fontB64, "base64"));
+  fs.writeFileSync(CMD_LUX, SX_FONT.replace(/url\(data:font\/woff2;base64,[A-Za-z0-9+\/=]+\)/, 'url("sans.woff2")') + fs.readFileSync(SX_FILE, "utf8"));
   console.log("command/lux.css shared look rebuilt.");
 }
