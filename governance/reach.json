@@ -172,7 +172,8 @@
    "where": "app/assurance.html",
    "covers": [
     "compose:gateway"
-   ]
+   ],
+   "reason": "an API with no screen of its own; what it defends shows on the range results page"
   },
   {
    "id": "automation",
@@ -206,7 +207,8 @@
    "where": "",
    "covers": [
     "compose:vaultwarden"
-   ]
+   ],
+   "reason": "a secret store is never published to the web by design; on a phone the device's own passkeys and password manager hold secrets"
   },
   {
    "id": "docs-private",
@@ -226,19 +228,20 @@
    "phone": "none-by-design",
    "form": "needs 8 GB+ RAM; an in-browser small model is under research",
    "state": "n/a",
-   "where": "queue in-browser-model-research"
+   "where": "queue in-browser-model-research",
+   "reason": "local models need a machine with 8 GB+ RAM; an in-browser small model is under research"
   },
   {
    "id": "studio",
    "name": "Studio (browser IDE)",
    "phone": "none-by-design",
-   "form": "a code editor for a machine's own files; nothing to reach from a phone",
+   "form": "a browser IDE on the machine that runs it; not published",
    "state": "n/a",
    "where": "",
    "covers": [
     "compose:studio"
    ],
-   "reason": "a developer tool on the local machine with no person-facing page to publish"
+   "reason": "VS Code in the browser edits a running machine's own files and needs a keyboard; on a phone, GitHub's web editor covers small edits"
   },
   {
    "id": "estate-sync",

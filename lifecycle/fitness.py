@@ -581,6 +581,8 @@ def reach_declared_problems(parts: list, components: set, exists, baseline: int)
             if "/" not in tok:
                 continue
             tok = tok.rstrip(".,;:)")
+            if tok != "/":
+                tok = tok.lstrip("/")   # never an absolute path: every 'where' is inside the repository or the published build
             if tok == "/":
                 path = "website/"
             elif tok.startswith("app/"):
@@ -593,6 +595,9 @@ def reach_declared_problems(parts: list, components: set, exists, baseline: int)
                 path = tok
             if not exists(path):
                 problems.append(f"'{p.get('id')}' is done but its path '{path}' does not exist")
+    for p in parts:
+        if p.get("phone") == "none-by-design" and not str(p.get("reason", "")).strip():
+            problems.append(f"'{p.get('id')}' has no phone form by design but gives no 'reason'")
     queued = sum(1 for p in parts if p.get("state") == "queued")
     if queued > baseline:
         problems.append(f"{queued} queued entries > baseline {baseline}: finish one before queuing another (the ratchet only goes down)")
@@ -600,12 +605,16 @@ def reach_declared_problems(parts: list, components: set, exists, baseline: int)
 
 
 def _reach_components() -> set:
-    import yaml
-    comps = set()
-    dc = yaml.safe_load((ROOT / "local" / "compose" / "docker-compose.yml").read_text("utf-8"))
-    for name, svc in (dc.get("services") or {}).items():
-        if svc.get("ports"):
-            comps.add(f"compose:{name}")
+    comps, svc, in_services = set(), None, False   # standard library only: a line scan of the compose file, no YAML parser
+    for line in (ROOT / "local" / "compose" / "docker-compose.yml").read_text("utf-8").splitlines():
+        if re.match(r"^\S", line):
+            in_services = line.startswith("services:")
+            continue
+        m = re.match(r"^  ([A-Za-z0-9_.-]+):\s*(#.*)?$", line)
+        if in_services and m:
+            svc = m.group(1)
+        elif in_services and svc and re.match(r"^    ports:", line):
+            comps.add(f"compose:{svc}")
     pub = (ROOT / "tools" / "pwa_publish.py").read_text("utf-8")
     comps |= {f"page:{m}" for m in re.findall(r'out / "(\w+)"', pub)}
     hub = (ROOT / "guiding-map" / "hub.html").read_text("utf-8")
