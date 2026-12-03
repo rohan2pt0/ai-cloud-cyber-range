@@ -30,7 +30,7 @@
     var j = cache[f.id] || K.get("~feed." + f.id, null), v = VIEWS[f.kind];
     // Govern works on this device with no machine (owner 2026-12-03): the page that marks your maturity is published
     // next to Vantage, so the card always opens it; the machine's numbers join it when its feed exists.
-    var mark = f.kind === "govern" ? '<p><a class="primary" href="govern.html">' + K.esc(K.t("feeds.govern_mark", "Mark your security maturity on this device")) + "</a></p>" : "";
+    var mark = f.kind === "govern" ? '<div class="osk-action"><a class="primary" href="govern.html">' + K.esc(K.t("feeds.govern_mark", "Mark your security maturity on this device")) + "</a></div>" : "";   // a button, not a link in running text: so no <p> around it
     if (!j || !v) return mark ? K.card(K.esc(f.title || f.id), '<p class="muted">' + K.esc(K.t("feeds.govern_none", "No numbers from a machine yet; mark where you stand here, and it stays on this device.")) + "</p>" + mark) : "";
     try { return K.card(K.esc(f.title || f.id), v(j, f) + mark); } catch (e) { return ""; }
   }
