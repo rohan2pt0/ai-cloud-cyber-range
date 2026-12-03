@@ -8890,11 +8890,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + (function () { var acc = 0; return M.mix.map(function (x) { var p = x[1] / tot * 100, off = 25 - acc; acc += p;
         return '<circle cx="21" cy="21" r="15.9155" fill="none" stroke="' + col(x[0]) + '" stroke-width="6" stroke-dasharray="' + p.toFixed(3) + ' ' + (100 - p).toFixed(3) + '" stroke-dashoffset="' + off.toFixed(3) + '"></circle>'; }).join(""); })()
       + '<text x="21" y="20" text-anchor="middle" font-size="4.2" fill="var(--muted)">by kind</text>'
-      + '<text x="21" y="25.5" text-anchor="middle" font-size="4.6" font-weight="800" fill="var(--text)">' + rs(tot) + '</text></svg>';
+      + '<text x="21" y="25.5" text-anchor="middle" font-size="4.6" font-weight="800" fill="var(--text)">' + (function () { try { return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", notation: "compact", maximumFractionDigits: 2 }).format(tot); } catch (e) { return rs(tot); } })() + '</text></svg>';   // compact in the ring, the full rupees in the heading
     var rows = M.mix.map(function (x) {
       var b = B[x[0]] || {}, band = b.lo == null ? ""
         : '<div class="meter-track" style="margin:8px 0 4px"><div class="meter-band" style="left:' + cl(b.lo) + '%;width:' + Math.max(1, cl(b.hi) - cl(b.lo)) + '%"></div><div class="meter-dot" style="left:' + cl(b.at) + '%"></div></div>';
       var bandTxt = b.lo == null ? 'Healthy band: none — your retirement goal decides the <b>' + rs(x[1]) + '</b> you need.'
+        : x[0] === "Cash and FDs" ? 'Healthy <b>' + rs(b.loRupees) + ' to ' + rs(b.hiRupees) + '</b> (6 to 12 months of spending)'
+        : b.lo === b.hi ? 'Target <b>' + rs(b.loRupees) + '</b> (' + pcTxt(b.lo) + '%' + (b.base && b.base !== tot ? ' of everything except homes' : '') + ')'
         : 'Healthy <b>' + rs(b.loRupees) + ' to ' + rs(b.hiRupees) + '</b> (' + pcTxt(b.lo) + ' to ' + pcTxt(b.hi) + '%' + (b.base && b.base !== tot ? ' of everything except homes' : '') + ')';
       return '<div class="gm-mix-row" style="padding:7px 0;border-top:1px solid var(--border)">'
         + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:6px;background:' + col(x[0]) + '"></i>' + x[0] + '</span><span><b>' + pct(x[1]) + '%</b> · ' + rs(x[1]) + '</span></div>'
