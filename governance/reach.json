@@ -85,7 +85,10 @@
    "phone": "full",
    "form": "in-browser (catalog baked in, marks on the device)",
    "state": "building",
-   "where": "Vantage Govern card"
+   "where": "app/govern.html (hosted) and the Vantage Govern card",
+   "covers": [
+    "hub:Govern"
+   ]
   },
   {
    "id": "assurance",

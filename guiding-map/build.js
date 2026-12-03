@@ -97,6 +97,25 @@ if (SX_JS) {
   console.log("hub.html shared look rebuilt (" + SX_JS.length + " chars).");
 }
 
+// The Govern page (govern.html) wears the same shared look and carries the Govern catalogue inline, so it works
+// hosted and offline. Both blocks are written by plain string slicing (never a replace with the payload, which
+// would interpret its $-sequences), and re-running build.js replaces each block, so neither is ever duplicated.
+if (SX_JS) {
+  const GOV_CAT_FILE = require("path").join(__dirname, "..", "governance", "govern.json");
+  const GOV_CAT = fs.existsSync(GOV_CAT_FILE) ? JSON.parse(fs.readFileSync(GOV_CAT_FILE, "utf8")) : { capabilities: [] };
+  const GOV_JS = "window.GM_GOVERN = " + JSON.stringify(GOV_CAT).replace(/<\/(script)/gi, "<\\/$1") + ";\n";
+  const fillBlock = (text, start, end, payload, label) => {
+    const s = text.indexOf(start), e = text.indexOf(end);
+    if (s < 0 || e < 0 || e < s) { console.error(label + " markers not found — aborting, nothing changed."); process.exit(1); }
+    return text.slice(0, s + start.length) + "\n<script>\n" + payload + "</script>\n" + text.slice(e);
+  };
+  let gov = fs.readFileSync("govern.html", "utf8");
+  gov = fillBlock(gov, "<!-- sx-govern:start -->", "<!-- sx-govern:end -->", GOV_JS, "govern.html sx-govern");
+  gov = fillBlock(gov, "<!-- sx-lux:start -->", "<!-- sx-lux:end -->", SX_JS, "govern.html sx-lux");
+  fs.writeFileSync("govern.html", gov);
+  console.log("govern.html catalogue and shared look rebuilt.");
+}
+
 // The Command Center door (command/index.html) wears the same shared look: write command/lux.css (the shared font-face
 // plus shared/lux.css) as one file the door links before its own door.css, under its strict CSP (no inline styles).
 if (fs.existsSync(SX_FILE)) {
