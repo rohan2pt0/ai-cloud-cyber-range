@@ -567,6 +567,68 @@ def check_signin_declared(baseline: int) -> dict:
     return {"name": "signin-declared", "value": len(problems), "budget": 0, "unit": "problems", "ok": not problems, "note": note}
 
 
+def reach_declared_problems(parts: list, components: set, exists, baseline: int) -> list[str]:
+    """Pure core of the reach check (principle degrade-not-disappear): every web-facing component is in some entry's `covers`, a `done`
+    entry's `where` paths exist, and the number of `queued` entries only goes down."""
+    problems: list[str] = []
+    covered = {c for p in parts for c in p.get("covers", [])}
+    for c in sorted(components - covered):
+        problems.append(f"'{c}' is web-facing but no entry in governance/reach.json covers it")
+    for p in parts:
+        if p.get("state") != "done":
+            continue
+        for tok in str(p.get("where", "")).split():
+            if "/" not in tok:
+                continue
+            tok = tok.rstrip(".,;:)")
+            if tok == "/":
+                path = "website/"
+            elif tok.startswith("app/"):
+                path = "guiding-map/" + tok[4:]
+            elif tok.startswith(("vantage/", "command/")):
+                path = "guiding-map/" + tok
+            elif tok == "portal/cockpit.html":
+                path = "governance/cockpit.py"
+            else:
+                path = tok
+            if not exists(path):
+                problems.append(f"'{p.get('id')}' is done but its path '{path}' does not exist")
+    queued = sum(1 for p in parts if p.get("state") == "queued")
+    if queued > baseline:
+        problems.append(f"{queued} queued entries > baseline {baseline}: finish one before queuing another (the ratchet only goes down)")
+    return problems
+
+
+def _reach_components() -> set:
+    import yaml
+    comps = set()
+    dc = yaml.safe_load((ROOT / "local" / "compose" / "docker-compose.yml").read_text("utf-8"))
+    for name, svc in (dc.get("services") or {}).items():
+        if svc.get("ports"):
+            comps.add(f"compose:{name}")
+    pub = (ROOT / "tools" / "pwa_publish.py").read_text("utf-8")
+    comps |= {f"page:{m}" for m in re.findall(r'out / "(\w+)"', pub)}
+    hub = (ROOT / "guiding-map" / "hub.html").read_text("utf-8")
+    for line in hub.splitlines():
+        m = re.search(r'\{t:"([^"]+)"', line)
+        if m and re.search(r'\b(url|i):', line):
+            comps.add(f"hub:{m.group(1)}")
+    return comps
+
+
+def check_reach_declared(baseline: int) -> dict:
+    """Nothing on the web is silently unreachable from a phone: every web-facing part is declared in governance/reach.json."""
+    parts = json.loads((ROOT / "governance" / "reach.json").read_text("utf-8"))["parts"]
+    comps = _reach_components()
+    problems = reach_declared_problems(parts, comps, lambda p: (ROOT / p).exists(), baseline)
+    q = sum(1 for p in parts if p.get("state") == "queued")
+    covered = len(comps & {c for p in parts for c in p.get("covers", [])})
+    note = ("; ".join(problems)[:200] if problems else
+            f"{len(parts)} part(s) declared, {covered}/{len(comps)} components covered; {q} queued, baseline {baseline}"
+            + (f" (lower it to {q} to lock the ratchet)" if q < baseline else ""))
+    return {"name": "reach-declared", "value": len(problems), "budget": 0, "unit": "problems", "ok": not problems, "note": note}
+
+
 def threat_model_problems(reg: dict, root, baseline: int, today=None) -> list[str]:
     """Pure core of the threat-model check (principle `threat-model`, doc 133). Each model names its parts, its flows and where trust
     changes, and considers ALL SIX STRIDE categories; each threat is mitigated (with evidence that exists), accepted (a real reason and a
@@ -679,7 +741,7 @@ def run_all(only_fast: bool = False) -> list[dict]:
     if not only_fast:
         res += check_gateway(c["gateway_cold_start_s"], c["gateway_rss_mb"])
         res += check_first_block(c["first_block_s"], c["block_latency_p95_ms"])
-    res += [check_supply_chain(base), check_commands_documented(base), check_ccsp_map(), check_regulatory_maps(), check_impact_map(), check_claims(), check_config_clean(), check_readme_current(), check_private_names(), check_commands_in_help(), check_features_current(), check_continuity_declared(), check_spof_ratchet(c.get("spof_accepted_baseline", 1)), check_resilience_grounded(), check_outcomes_declared(), check_enterprise_declared(), check_evolution_declared(c.get("evolution_declared_baseline", 4)), check_signin_declared(c.get("separate_logins_baseline", 4)), check_threat_modelled(c.get("threat_models_baseline", 2)), check_release_gates(), check_no_raw_addresses()]
+    res += [check_supply_chain(base), check_commands_documented(base), check_ccsp_map(), check_regulatory_maps(), check_impact_map(), check_claims(), check_config_clean(), check_readme_current(), check_private_names(), check_commands_in_help(), check_features_current(), check_continuity_declared(), check_spof_ratchet(c.get("spof_accepted_baseline", 1)), check_resilience_grounded(), check_outcomes_declared(), check_enterprise_declared(), check_evolution_declared(c.get("evolution_declared_baseline", 4)), check_signin_declared(c.get("separate_logins_baseline", 4)), check_reach_declared(c.get("reach_queued_baseline", 5)), check_threat_modelled(c.get("threat_models_baseline", 2)), check_release_gates(), check_no_raw_addresses()]
     return res
 
 
