@@ -2478,6 +2478,7 @@ function renderMoney(E){
   var stepNo=curIdx>=0?curIdx:steps.length-1;
   var stepBtn=curIdx>=0?'<button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="var e=document.getElementById(\'pdStep'+curIdx+'\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'center\'})">Go to step '+curIdx+'</button>':'';
   var html='<div class="section active">'+heroHTML(stepNo,"of "+steps.length,"Your step in the money sequence",stepBtn)
+    +(typeof window.gmMoneyTopHTML==="function"?window.gmMoneyTopHTML():"")
    +'<div class="cat-t">\uD83D\uDCB0 Prime Directive Waterfall</div>'
    +howHTML('The Prime Directive is a sequence: the earliest unfinished step is the one to work on. Later steps pay off only after it is done.')
    +(window.gmNumbersCard?gmNumbersCard():"")
@@ -11710,6 +11711,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return '<svg class="gmsankey" role="img" aria-label="' + esc(aria) + '" viewBox="0 0 ' + W + ' ' + f(H) + '" width="100%" preserveAspectRatio="xMidYMin meet">' + out.join("") + '</svg>';
   }
   window.gmFlowModel = gmFlowModel; window.gmSankey = gmSankey;
+  // The Money tab opens on the vital few and where the money goes (spec household-lens: "opened first on the money tab").
+  window.gmMoneyTopHTML = function () { try { return '<div class="gm-money-top" style="margin:12px 0">' + flowHTML() + '</div>'; } catch (e) { return ""; } };
   // The money picture, one panel per earner: swipe sideways and the last view is remembered on this device.
   function gmFlowPanels(track) { return Array.prototype.slice.call(track.querySelectorAll(".gm-swipe-panel")); }
   window.gmFlowSet = function (view) {
