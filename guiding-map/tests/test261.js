@@ -1,15 +1,15 @@
-// test261: the bare-percent ratchet (queue lens-no-bare-percent). A percentage a person sees should sit beside the money it
-// describes, so a number is never left without its rupee amount. This test opens every main tab (the bottom bar and the More
-// sheet), collects the text visible by default (each element with no element children), and counts blocks holding a number
-// followed by % that have no ₹ in the same block or its parent row. The count may only go down: lower BASELINE when a screen
-// is fixed, never raise it. Fake data only.
+// test261: the bare-percent ratchet (queue lens-no-bare-percent). A percentage a person sees should say what it is of: either
+// the rupee amount beside it, or a base in words ("40% of the score", "60% sure"). This test opens every main tab (the bottom
+// bar and the More sheet), collects the text visible by default (each element with no element children), and counts blocks
+// holding a number followed by % that name neither the money (₹ in the block or its parent row) nor the base (in the block
+// itself). The count may only go down: lower BASELINE when a screen is fixed, never raise it. Fake data only.
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-// A ratchet: BASELINE is today's count (11, hidden axis marks excluded; was 55 before the insurance cover, the savings rate and
-// the plan-steps wording each named their rupee base, and money in the nearest ancestors counted — queue lens-no-bare-percent).
-// Lower it when a screen is fixed; never raise it.
-const BASELINE = 11;
+// A ratchet: BASELINE is today's count (0, hidden axis marks excluded; was 55 before the insurance cover, the savings rate and
+// the plan-steps wording each named their rupee base, then 11 before the map weights, the confidence chips and the saving-rate
+// sign named their base in words — queue lens-no-bare-percent). Lower it when a screen is fixed; never raise it.
+const BASELINE = 0;
 const prof = { name: "Fake Person", dob: "1990-05-15", country: "India", cur: "INR", gross: 300000, net: 200000, exp: 90000,
   sav: 400000, kids: [], ret: 60, loans: [{ type: "Home Loan", remaining: 1000000, rate: 8.5, emi: 20000, tenure: 120 }] };
 const mm = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
@@ -32,7 +32,7 @@ function shown(el) {
   }
   return true;
 }
-const PCT = /\d[\d,.]*\s*%/, MONEY = /₹/;
+const PCT = /\d[\d,.]*\s*%/, MONEY = /₹/, BASE = /%\s*(?:of|sure)\b/;
 setTimeout(() => {
   const w = dom.window, d = w.document;
   let tabs = [];
@@ -55,7 +55,7 @@ setTimeout(() => {
       if (el.closest("[aria-hidden=true]")) return;     // a hidden scale mark (0% 50% 100%) is an axis, not a claim about money
       const text = (el.textContent || "").trim();
       if (!text || !PCT.test(text) || !shown(el)) return;
-      if (MONEY.test(text)) return;                      // the money sits in the block itself
+      if (MONEY.test(text) || BASE.test(text)) return;   // the block itself says what the percent is of
       let near = "";                                    // or in one of its three nearest ancestors (the row, the card)
       for (let a = el.parentElement, hop = 0; a && hop < 3; a = a.parentElement, hop++) near += a.textContent || "";
       if (MONEY.test(near)) return;
@@ -70,8 +70,9 @@ setTimeout(() => {
     (flat.match(/[^.]*a month[^.]*gate 20%[^.]*/) || [""])[0].trim());
   ok("plan steps read as N of M", /Plan steps: \d+ of \d+ ticked/.test(flat));
   ok("plan steps have no bare percent", !/% ticked/.test(flat));
+  ok("no '% weight' label survives", !/%\s*weight/.test(flat));
   const n = offenders.length;
-  console.log("percentages with no money beside them: " + n + " (baseline " + BASELINE + ")");
+  console.log("bare percentages (no money or base words): " + n + " (baseline " + BASELINE + ")");
   offenders.slice(0, 15).forEach((o, i) => console.log("  " + String(i + 1).padStart(2) + " [" + o.tab + "] " + o.text));
   ok("no more bare percentages than the baseline", n <= BASELINE, n + " > " + BASELINE);
   if (n < BASELINE) console.log("  note: " + n + " now sit under the baseline: lower BASELINE to lock the gain in");
