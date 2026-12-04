@@ -38,6 +38,11 @@ setTimeout(() => {
     ok("the Wheel tab opens on Where your week goes", !!card && /Where your week goes/.test(card.textContent));
     ok("the week is drawn as a flow picture", !!(card && card.querySelector("svg.gmsankey")));
     ok("the floor line names the area that is short", /Give Family & Friends 2 more hours a week/.test(card ? card.textContent : ""));
+    // review fix: sleep is not exercise, so a week of sleep and no exercise still asks for Health hours
+    w.localStorage.setItem("gm_week", JSON.stringify({ health: 0, family: 20, partner: 8, growth: 5, fun: 10 }));
+    const tmp = d.createElement("div"); tmp.innerHTML = w.gmWeekCardHTML();
+    ok("sleep never counts toward the Health floor", /Give Health 5 more hours a week/.test(tmp.textContent), tmp.textContent.slice(0, 200));
+    w.localStorage.removeItem("gm_week");
     const inputs = card ? Array.from(card.querySelectorAll('input[type="number"]')) : [];
     ok("every band has a one-tap number input", inputs.length === 9);
     ok("the inputs are finger-sized", inputs.every(i => /min-height:\s*44px/.test(i.getAttribute("style") || "")));

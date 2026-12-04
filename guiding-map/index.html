@@ -11760,14 +11760,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   };
   function gmWeekFloorLine(hours) {
     var h = gmWeekHours(hours), have = {};
-    GM_WEEK_BANDS.forEach(function (b) { have[b.wheel] = (have[b.wheel] || 0) + h[b.key]; });
+    GM_WEEK_BANDS.forEach(function (b) { if (b.key !== "sleep") have[b.wheel] = (have[b.wheel] || 0) + h[b.key]; });   // sleep is not exercise
     var worst = null;
     GM_WEEK_FLOORS.forEach(function (a) {
       var gap = a.floor - (have[a.wheel] || 0);
       if (!worst || gap > worst.gap) worst = { name: a.name, gap: gap, floor: a.floor };
     });
     if (worst && worst.gap > 0) return "Give " + worst.name + " " + worst.gap + " more hour" + (worst.gap === 1 ? "" : "s") + " a week";
-    return worst ? worst.name + " meets its healthy floor of " + worst.floor + " h a week" : "";
+    return "Every area gets at least its healthy hours this week";   // a small win, said plainly
   }
   window.gmWeekCardHTML = function () {
     var hours = G("gm_week", {}), shown = gmWeekHours(hours);
