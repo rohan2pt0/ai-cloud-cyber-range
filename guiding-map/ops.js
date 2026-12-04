@@ -3987,14 +3987,96 @@
     var loAmt = Math.round(base * lo / 100), hiAmt = Math.round(base * hi / 100);
     var inBand = kind === "ceiling" ? value <= hiAmt : kind === "floor" ? value >= loAmt : (value >= loAmt && value <= hiAmt);
     var status = inBand ? "Healthy" : (value < loAmt ? "Low" : "High");
-    var gap = "";
-    if (!inBand) gap = value > hiAmt ? "bring down by " + gmRupee(value - hiAmt) + " a month" : "add " + gmRupee(loAmt - value) + " a month";
+    var gap = "", gapValue = 0;
+    if (!inBand) { gapValue = value > hiAmt ? value - hiAmt : loAmt - value;
+      gap = value > hiAmt ? "bring down by " + gmRupee(gapValue) + " a month" : "add " + gmRupee(gapValue) + " a month"; }
     var amt = gmRupee(value), band = gmRupee(loAmt) + " to " + gmRupee(hiAmt);
     var sentence = amt + " a month (" + pct + "% of your " + baseName + "); healthy " + band + " (" + lo + " to " + hi + "%)"
       + (gap ? ", " + gap : " \u2014 healthy") + ".";
-    return { pct: pct, amt: amt, band: band, status: status, inBand: inBand, gap: gap, sentence: sentence };
+    return { pct: pct, amt: amt, band: band, status: status, inBand: inBand, gap: gap, gapValue: gapValue, sentence: sentence };
   }
   window.gmLens = gmLens;
+  /* The vital few at 40,000 feet (owner lens-cockpit): five numbers for the household or one earner, each with its
+     rupee amount, healthy band and gap from the same gmLens the meters use, ranked by rupees at stake. Pure: it reads
+     gmFlowModel so Household, You and Partner never disagree with the picture below. Bands: saving 15-20% floor,
+     fixed costs 50-60% ceiling, EMI load 40% ceiling, emergency fund 6-12 months of spending, retirement from the
+     age ladder. */
+  function gmVitals(pr, l, view) {
+    pr = pr || {}; l = l || {};
+    var model = gmFlowModel(pr, l, view);
+    var members = typeof gmMembers === "function" ? gmMembers(pr) : [{ net: num(pr.net), gross: num(pr.gross) }];
+    var houseNet = members.reduce(function (a, m) { return a + (num(m && m.net) || 0); }, 0) || model.net;
+    view = model.view === "me" || model.view === "partner" ? model.view : "household";
+    var share = view === "household" ? 1 : (houseNet > 0 ? Math.min(1, model.net / houseNet) : 1);
+    var outflow = function (test) { return (model.outflows || []).reduce(function (a, x) { return a + (test(x) ? num(x.amt) : 0); }, 0); };
+    var emi = outflow(function (x) { return /EMI$/.test(x.label); });
+    var living = outflow(function (x) { return x.label === "Living costs"; });
+    var family = outflow(function (x) { return x.label === "Family loan"; });
+    var typedSave = outflow(function (x) { return x.label === "Emergency fund" || x.label === "SIP"; });
+    var net = Math.max(0, num(model.net));
+    var save = typedSave > 0 ? typedSave : Math.max(0, net - living - emi - family);
+    var spendM = Math.max(0, living + emi + family);
+    var liquid = Math.round(Math.max(0, num(pr.sav)) * share);
+    var age = typeof gmAgeOf === "function" ? gmAgeOf(view === "partner" ? (pr.pdob || pr.dob) : pr.dob) : 0;
+    var mult = typeof gmRetMult === "function" ? gmRetMult(age) : 2;
+    var mine = typeof gmMine === "function" ? gmMine(pr) : {};
+    var part = typeof gmPartner === "function" ? gmPartner(pr) : {};
+    var pot = view === "partner" ? (num(part.epf) + num(part.nps) + num(part.ppf))
+      : view === "me" ? (num(mine.epf) + num(mine.nps) + num(mine.ppf))
+      : (num(mine.epf) + num(mine.nps) + num(mine.ppf) + num(part.epf) + num(part.nps) + num(part.ppf));
+    var annual = num(model.gross) > 0 ? num(model.gross) * 12 : net * 12;
+    var rows = [], add = function (key, label, o) {
+      var L = gmLens(o);
+      rows.push({ key: key, label: label, value: o.value, amount: L.amt, band: L.band, gap: L.gap, gapValue: L.gapValue,
+        inBand: L.inBand, status: L.status, sentence: L.sentence, fix: "" });
+    };
+    add("saving rate", "Saving rate", { value: save, base: net, baseName: "take-home", lo: 15, hi: 20, kind: "floor" });
+    add("fixed costs", "Fixed costs", { value: living, base: net, baseName: "take-home", lo: 50, hi: 60, kind: "ceiling" });
+    add("emi load", "EMI load", { value: emi, base: net, baseName: "take-home", lo: 0, hi: 40, kind: "ceiling" });
+    add("emergency months", "Emergency fund", { value: liquid, base: spendM, baseName: "monthly spending", lo: 600, hi: 1200, kind: "range" });
+    add("retire", "On track to retire", { value: pot, base: annual, baseName: "a year's pay", lo: mult * 100, hi: mult * 100, kind: "floor" });
+    // The emergency row speaks in months, not in a percentage of one month's spending.
+    rows.forEach(function (r) {
+      if (r.key !== "emergency months") return;
+      var low = Math.round(spendM * 6), high = Math.round(spendM * 12);
+      r.band = gmRupee(low) + " to " + gmRupee(high);
+      r.gap = r.gapValue > 0 ? (liquid < low ? gmRupee(low - liquid) + " short of six months" : gmRupee(liquid - high) + " above twelve months") : "";
+    });
+    var fixOf = {
+      "saving rate": function (r) { return "Move " + gmRupee(r.gapValue) + " more a month into saving and investing."; },
+      "fixed costs": function (r) { return "Bring fixed bills down by " + gmRupee(r.gapValue) + " a month."; },
+      "emi load": function (r) { return "Bring EMIs down by " + gmRupee(r.gapValue) + " a month."; },
+      "emergency months": function (r) { return liquid > Math.round(spendM * 12)
+        ? "Move " + gmRupee(liquid - Math.round(spendM * 12)) + " from the emergency fund into long-term saving."
+        : "Add " + gmRupee(r.gapValue) + " to the emergency fund to reach six months of spending."; },
+      "retire": function (r) { return "Move " + gmRupee(Math.round(r.gapValue / 12)) + " more a month toward retirement."; }
+    };
+    rows.forEach(function (r) { r.fix = r.inBand ? "" : (fixOf[r.key] ? fixOf[r.key](r) : ""); });
+    rows.sort(function (a, b) { return b.gapValue - a.gapValue; });
+    return rows;
+  }
+  window.gmVitals = gmVitals;
+  // The card: the biggest gap leads with one action, the rest fold under Later (n). It reads the selected view.
+  window.gmVitalsCardHTML = function (view) {
+    var pr = window.P; if (!pr) return "";
+    var two = typeof gmEarners === "function" && gmEarners(pr) === 2;
+    view = view || G("gm_flowview", "household");
+    if (view !== "me" && view !== "partner" && view !== "household") view = "household";
+    if (view === "partner" && !two) view = "household";
+    var rows = gmVitals(pr, life(), view); if (!rows.length) return "";
+    var top = rows[0], rest = rows.slice(1), head = view === "me" ? "You" : view === "partner" ? "Partner" : "Household";
+    var rowHTML = function (r) {
+      return '<div class="gm-vital-row" style="padding:7px 0;border-top:1px solid var(--border)">'
+        + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span>' + esc(r.label) + '</span><span><b>' + esc(r.amount) + '</b></span></div>'
+        + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">Healthy ' + esc(r.band) + (r.gap ? ' \u00b7 ' + esc(r.gap) : ' \u00b7 within the band') + '</div></div>';
+    };
+    return '<div class="road-col gm-vitals" id="gmVitCard" data-view="' + view + '" style="margin:10px 0">'
+      + '<div style="font-weight:800;font-size:13.5px">The vital few \u00b7 ' + head + '</div>'
+      + rowHTML(top)
+      + (top.fix ? '<div class="gm-vitals-primary" style="font-size:12px;line-height:1.5;margin-top:4px;border-inline-start:3px solid var(--gold);padding-inline-start:8px">' + esc(top.fix) + '</div>' : "")
+      + (rest.length ? '<details class="gm-later" style="margin-top:6px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px;min-height:44px;display:flex;align-items:center">Later (' + rest.length + ')</summary>' + rest.map(rowHTML).join("") + '</details>' : "")
+      + '</div>';
+  };
   // Colours only from the flow tokens, so both themes stay calm and never clash.
   function gmFlowColors(m) {
     var flow = ["var(--flow1)", "var(--flow2)", "var(--flow3)", "var(--flow4)"], c = {}, oi = 0;
@@ -4085,6 +4167,14 @@
     });
     track.setAttribute("data-view", view);
     S_("gm_flowview", view);
+    // The vital few above the picture follows the same view (owner lens-cockpit).
+    try {
+      var card = document.getElementById("gmVitCard");
+      if (card && typeof window.gmVitalsCardHTML === "function") {
+        var tmp = document.createElement("div"); tmp.innerHTML = window.gmVitalsCardHTML(view);
+        if (tmp.firstChild) card.parentNode.replaceChild(tmp.firstChild, card);
+      }
+    } catch (e) {}
     var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     try {
       if (typeof track.scrollTo === "function") track.scrollTo({ left: at * track.clientWidth, behavior: reduce ? "auto" : "smooth" });
@@ -4185,7 +4275,8 @@
       var on = v[0] === cur;
       return '<button type="button" class="gm-swipe-dot' + (on ? " is-on" : "") + '" data-view="' + v[0] + '" aria-label="' + v[1] + '" aria-pressed="' + (on ? "true" : "false") + '" onclick="gmFlowSet(\'' + v[0] + '\')">' + v[1] + '</button>';
     }).join("");
-    var h = '<div class="cat-t">\u{1F4B8} Where the money goes</div>'
+    var h = gmVitalsCardHTML(cur)
+      + '<div class="cat-t">\u{1F4B8} Where the money goes</div>'
       + '<div class="road-col reveal" style="margin-top:8px"><div class="flowhead">Where every rupee of your take-home goes' + fromP(incFromP) + '</div>'
       + '<div class="gm-swipe" id="gmFlowTrack" data-view="' + cur + '" tabindex="0" aria-label="Swipe sideways to see each earner" onkeydown="gmFlowKey(event)">'
       + views.map(panel).join("") + '</div>'
