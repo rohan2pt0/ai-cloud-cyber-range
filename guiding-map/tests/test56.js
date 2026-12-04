@@ -21,7 +21,7 @@ setTimeout(() => {
   const text = () => sec().textContent;
   ok("living costs come from the profile (spending = 90000)", rows().some(r => /Living costs/.test(r.name) && /90,000/.test(r.amt)), JSON.stringify(rows()));
   ok("the loan EMI is its own named band (20000)", rows().some(r => /Home Loan/.test(r.name) && /20,000/.test(r.amt)), JSON.stringify(rows()));
-  ok("left over is the rest of the take-home (net - living - EMI = 90000)", rows().some(r => /Left over/.test(r.name) && /90,000/.test(r.amt)), JSON.stringify(rows()));
+  ok("untracked money is the rest of the take-home (net - living - EMI = 90000)", rows().some(r => /Not tracked/.test(r.name) && /90,000/.test(r.amt)), JSON.stringify(rows()));
   ok("the flow marks what came from the profile", /start from your profile/.test(text()), text().slice(0, 400));
   const svg = sec().querySelector("svg.gmsankey");
   ok("the flow is one inline SVG", !!svg, svg && svg.outerHTML.slice(0, 80));

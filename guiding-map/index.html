@@ -2269,9 +2269,9 @@ function renderMap(E){
     +'<div class="ns-row">'+dial
     +'<div class="ns-band" style="color:'+col+'">'+AF.band.charAt(0).toUpperCase()+AF.band.slice(1)+'<div class="ns-bd">'+bandTxt[AF.band]+'</div></div></div>'
     +'<div class="ns-subs">'
-    +subRow("Redundancy · survive",AF.redundancy,"40% weight")
-    +subRow("Optionality · gain from chaos",AF.optionality,"35% weight")
-    +subRow("Recovery · bounce back",AF.recovery,"25% weight")
+    +subRow("Redundancy · survive",AF.redundancy,"40% of the score")
+    +subRow("Optionality · gain from chaos",AF.optionality,"35% of the score")
+    +subRow("Recovery · bounce back",AF.recovery,"25% of the score")
     +'</div></div>';
   // the metric stack
   h+='<div class="cat-t">\uD83D\uDCD0 The instrument panel — how every metric connects</div><div class="stack">';
@@ -2503,7 +2503,7 @@ function renderMoney(E){
   // kaizen-1: fixed bills are a ceiling and saving a floor, so 21% fixed is room to spare, never a red bar
   function cspBar(label,actual,lo,hi,color,kind){
     var ok=kind==="ceil"?actual<=hi:kind==="floor"?actual>=lo:(actual>=lo&&actual<=hi);
-    return '<div class="csp-row" data-state="'+(ok?"good":"watch")+'"><div class="csp-l"><span>'+label+'</span><span style="color:'+(ok?"var(--green)":"var(--amber)")+'">'+actual+'% '+(ok?"\u2713":"(band "+lo+"-"+hi+"%)")+'</span></div>'
+    return '<div class="csp-row" data-state="'+(ok?"good":"watch")+'"><div class="csp-l"><span>'+label+'</span><span style="color:'+(ok?"var(--green)":"var(--amber)")+'">'+actual+'% of what comes in '+(ok?"\u2713":"(band "+lo+"-"+hi+"%)")+'</span></div>'
      +'<div class="csp-track"><div class="csp-fill sx-state-'+(ok?"good":(Math.max(lo-actual,actual-hi)<=10?"watch":"low"))+'" style="width:'+Math.max(2,Math.min(100,actual))+'%"></div><i class="csp-zone" style="inset-inline-start:'+lo+'%;width:'+(hi-lo)+'%" title="Healthy band"></i></div>'
      +'<div class="csp-band">Healthy band: '+lo+'-'+hi+'% of what comes in (both pays + rent)</div></div>';
   }
@@ -9876,7 +9876,19 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     share: { min: 1, max: 99, int: true }, deposit: { min: 0, max: 100000000 }, maint: { min: 0, max: 10000000 }, start: { date: true }, taxDue: { date: true }
   };
   window.gmPropCalc = function (p) { return propCalc(p); };
-  window.gmPropSet = function (i, k, v) { if (PROP_RULES[k]) v = window.gmFieldGuard(PROP_RULES[k], v).v; var rb = window.gmRippleSnap ? gmRippleSnap() : null; var p = props(); p[i][k] = v; S_("gm_props", p); bustDerived(); renderAll(); if (window.gmRippleSay) gmRippleSay(rb, "Saved."); };
+  window.gmPropSet = function (i, k, v) {
+    if (PROP_RULES[k]) v = window.gmFieldGuard(PROP_RULES[k], v).v;
+    var rb = window.gmRippleSnap ? gmRippleSnap() : null; var p = props(); p[i][k] = v; S_("gm_props", p);
+    // The home loan follows the flat: the "Who pays the home loan?" answer is written into the matching loan in the profile,
+    // so Loans, the money picture and the tax set-off all read the one answer (owner 2026-12-03, queue money-truth).
+    if (k === "borrower" && window.P && Array.isArray(P.loans)) {
+      var b = v === "partner" || v === "joint" ? v : "me", emi = num(p[i].emi), rem = num(p[i].loan) * 1e5, hit = null;
+      P.loans.forEach(function (x) { if (hit || !x || !/home/i.test(String(x.type || ""))) return; if ((emi && num(x.emi) === emi) || (rem && num(x.remaining) === rem)) hit = x; });
+      if (!hit) P.loans.some(function (x) { if (x && /home/i.test(String(x.type || ""))) { hit = x; return true; } return false; });
+      if (hit) { hit.who = b; store("sovP", P); }
+    }
+    bustDerived(); renderAll(); if (window.gmRippleSay) gmRippleSay(rb, "Saved.");
+  };
 
   function propCalc(p) {
     var val = num(p.val) * 100000,           // \u20b9 lakh -> \u20b9
@@ -11421,6 +11433,15 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var base = (x && (x.name || x.type)) || ("Loan " + (i + 1));
     return /emi/i.test(base) ? String(base) : String(base) + " EMI";
   }
+  // A home loan follows the flat's own answer: when one owned flat carries a loan, its "Who pays the home loan?" wins over
+  // the loan's stray who (owner 2026-12-03, queue money-truth).
+  function propBorrowerFor(x) {
+    if (!/home/i.test(String((x && (x.type || x.name)) || ""))) return null;
+    var ps = props().filter(function (p) { return p && num(p.loan) > 0; });
+    if (ps.length !== 1) return null;
+    var b = ps[0].borrower;
+    return b === "partner" || b === "joint" ? b : "me";
+  }
   function gmFlowModel(pr, l, view) {
     pr = pr || {}; l = l || {};
     var two = typeof gmEarners === "function" && gmEarners(pr) === 2;
@@ -11438,13 +11459,25 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     else if (view === "me") { net = mn; gross = mg || mn; }
     else { net = two ? houseNet : (num(l.minc) || houseNet); gross = (mg + pg) || net; }   // two earners: both pays; one: the typed take-home wins
     if (!gross) gross = net;                                   // only the take-home is known: treat it as the gross
-    var tax = Math.max(0, gross - net);
+    var payNet = net;                                          // salary take-home, before any rent
+    var tax = Math.max(0, gross - payNet);
+    // Rent from a let-out home is income to the owner's view, and once to the household (owner 2026-12-03, queue money-truth).
+    var rentView = 0, rentNodes = [];
+    props().forEach(function (p, i) {
+      if (!p) return; var u = p.use || "letout"; if (u !== "letout" && u !== "let") return;
+      var r = num(p.rent); if (r <= 0) return;
+      var s = ownMyShare(p), mineR = r * s / 100;
+      var amt = Math.round(view === "partner" ? (r - mineR) : view === "me" ? mineR : r);   // whole rupees
+      if (amt > 0) { rentView += amt; rentNodes.push({ name: (p.n || p.name || p.tenant || ("Property " + (i + 1))), amt: amt }); }
+    });
+    net += rentView;
     var emisAll = loans.reduce(function (a, x) { return a + num(x && x.emi); }, 0);
     // Which loans this view carries: mine or the partner's in full; a shared loan splits by take-home share.
     var outflows = [], pin = 0;
     loans.forEach(function (x, i) {
       var e = num(x && x.emi); if (e <= 0) return;
       var who = x.who === "partner" || x.who === "joint" ? x.who : "me";
+      var pb = propBorrowerFor(x); if (pb) who = pb;   // the flat's borrower answer wins over the loan's own who
       var amt = view === "partner" ? (who === "partner" ? e : who === "joint" ? e * sharePn : 0)
         : view === "me" ? (who === "me" ? e : who === "joint" ? e * shareMe : 0) : e;
       amt = Math.round(amt);   // whole rupees: a split never shows paise
@@ -11463,16 +11496,21 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var sip = num(l.fSip); if (sip > 0) outflows.push({ label: "SIP", amt: Math.round(sip * scale), pin: 0 });
     var total = outflows.reduce(function (a, x) { return a + x.amt - (x.pin || 0); }, 0);
     var left = Math.max(0, net - total), short = Math.max(0, total - net);
-    if (left > 0) outflows.push({ label: "Left over", amt: left, pin: 0 });
+    // Money the plan does not name is not "left over" by design: with no SIP and no emergency fund typed it is
+    // untracked, and the card says so in rupees (queue lens-leakage).
+    var tracked = num(l.fSip) > 0 || num(l.fEF) > 0;
+    if (left > 0) outflows.push({ label: tracked ? "Left over" : "Not tracked", amt: left, pin: 0 });
     var nodes = [], links = [];
     var add = function (id, col, label, value) { nodes.push({ id: id, col: col, label: label, value: value, in: value, out: value }); };
     add("gross", 0, "Gross pay", gross);
     if (pin > 0) add("pin", 0, "Partner (pay not added)", pin);
+    rentNodes.forEach(function (rn, i) { add("rent" + i, 0, "Rent: " + rn.name, rn.amt); });
     if (tax > 0) add("tax", 1, "Tax & deductions", tax);
     add("net", 1, "Take-home", net);
     if (short > 0) add("short", 1, "Short", short);
     if (tax > 0) links.push({ from: "gross", to: "tax", value: tax });
-    links.push({ from: "gross", to: "net", value: net });
+    links.push({ from: "gross", to: "net", value: payNet });
+    rentNodes.forEach(function (rn, i) { links.push({ from: "rent" + i, to: "net", value: rn.amt }); });
     var netLeft = net;
     outflows.forEach(function (o, i) {
       var id = "o" + i; add(id, 2, o.label, o.amt);
@@ -11484,7 +11522,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       if (fromShort > 0) links.push({ from: "short", to: id, value: fromShort });
       netLeft -= fromNet;
     });
-    return { nodes: nodes, links: links, gross: gross, net: net, tax: tax, outflows: outflows, left: left, short: short, view: view };
+    return { nodes: nodes, links: links, gross: gross, net: net, payNet: payNet, rent: rentView, tax: tax, outflows: outflows, left: left, short: short, view: view };
   }
   function gmRupee(v) { return "\u20b9" + Number(v || 0).toLocaleString("en-IN"); }
   // A money number is never a bare %: it says the rupees, the % of a named base, the healthy band in rupees and %
@@ -11497,14 +11535,110 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var loAmt = Math.round(base * lo / 100), hiAmt = Math.round(base * hi / 100);
     var inBand = kind === "ceiling" ? value <= hiAmt : kind === "floor" ? value >= loAmt : (value >= loAmt && value <= hiAmt);
     var status = inBand ? "Healthy" : (value < loAmt ? "Low" : "High");
-    var gap = "";
-    if (!inBand) gap = value > hiAmt ? "bring down by " + gmRupee(value - hiAmt) + " a month" : "add " + gmRupee(loAmt - value) + " a month";
+    var gap = "", gapValue = 0;
+    if (!inBand) { gapValue = value > hiAmt ? value - hiAmt : loAmt - value;
+      gap = value > hiAmt ? "bring down by " + gmRupee(gapValue) + " a month" : "add " + gmRupee(gapValue) + " a month"; }
     var amt = gmRupee(value), band = gmRupee(loAmt) + " to " + gmRupee(hiAmt);
     var sentence = amt + " a month (" + pct + "% of your " + baseName + "); healthy " + band + " (" + lo + " to " + hi + "%)"
       + (gap ? ", " + gap : " \u2014 healthy") + ".";
-    return { pct: pct, amt: amt, band: band, status: status, inBand: inBand, gap: gap, sentence: sentence };
+    return { pct: pct, amt: amt, band: band, status: status, inBand: inBand, gap: gap, gapValue: gapValue, sentence: sentence };
   }
   window.gmLens = gmLens;
+  /* The vital few at 40,000 feet (owner lens-cockpit): five numbers for the household or one earner, each with its
+     rupee amount, healthy band and gap from the same gmLens the meters use, ranked by rupees at stake. Pure: it reads
+     gmFlowModel so Household, You and Partner never disagree with the picture below. Bands: saving 15-20% floor,
+     fixed costs 50-60% ceiling, EMI load 40% ceiling, emergency fund 6-12 months of spending, retirement from the
+     age ladder. */
+  function gmVitals(pr, l, view) {
+    pr = pr || {}; l = l || {};
+    var model = gmFlowModel(pr, l, view);
+    var members = typeof gmMembers === "function" ? gmMembers(pr) : [{ net: num(pr.net), gross: num(pr.gross) }];
+    var houseNet = members.reduce(function (a, m) { return a + (num(m && m.net) || 0); }, 0) || model.net;
+    view = model.view === "me" || model.view === "partner" ? model.view : "household";
+    var share = view === "household" ? 1 : (houseNet > 0 ? Math.min(1, model.net / houseNet) : 1);
+    var outflow = function (test) { return (model.outflows || []).reduce(function (a, x) { return a + (test(x) ? num(x.amt) : 0); }, 0); };
+    var emi = outflow(function (x) { return /EMI$/.test(x.label); });
+    var living = outflow(function (x) { return x.label === "Living costs"; });
+    var family = outflow(function (x) { return x.label === "Family loan"; });
+    var typedSave = outflow(function (x) { return x.label === "Emergency fund" || x.label === "SIP"; });
+    var net = Math.max(0, num(model.net));
+    var save = typedSave > 0 ? typedSave : Math.max(0, net - living - emi - family);
+    var spendM = Math.max(0, living + emi + family);
+    var liquid = Math.round(Math.max(0, num(pr.sav)) * share);
+    var age = typeof gmAgeOf === "function" ? gmAgeOf(view === "partner" ? (pr.pdob || pr.dob) : pr.dob) : 0;
+    var mult = typeof gmRetMult === "function" ? gmRetMult(age) : 2;
+    var mine = typeof gmMine === "function" ? gmMine(pr) : {};
+    var part = typeof gmPartner === "function" ? gmPartner(pr) : {};
+    var pot = view === "partner" ? (num(part.epf) + num(part.nps) + num(part.ppf))
+      : view === "me" ? (num(mine.epf) + num(mine.nps) + num(mine.ppf))
+      : (num(mine.epf) + num(mine.nps) + num(mine.ppf) + num(part.epf) + num(part.nps) + num(part.ppf));
+    var annual = num(model.gross) > 0 ? num(model.gross) * 12 : net * 12;
+    var rows = [], add = function (key, label, o) {
+      var L = gmLens(o);
+      rows.push({ key: key, label: label, value: o.value, amount: L.amt, band: L.band, gap: L.gap, gapValue: L.gapValue,
+        inBand: L.inBand, status: L.status, sentence: L.sentence, fix: "" });
+    };
+    add("saving rate", "Saving rate", { value: save, base: net, baseName: "take-home", lo: 15, hi: 20, kind: "floor" });
+    add("fixed costs", "Fixed costs", { value: living, base: net, baseName: "take-home", lo: 50, hi: 60, kind: "ceiling" });
+    add("emi load", "EMI load", { value: emi, base: net, baseName: "take-home", lo: 0, hi: 40, kind: "ceiling" });
+    add("emergency months", "Emergency fund", { value: liquid, base: spendM, baseName: "monthly spending", lo: 600, hi: 1200, kind: "range" });
+    add("retire", "On track to retire", { value: pot, base: annual, baseName: "a year's pay", lo: mult * 100, hi: mult * 100, kind: "floor" });
+    // The emergency row speaks in months, not in a percentage of one month's spending.
+    rows.forEach(function (r) {
+      if (r.key !== "emergency months") return;
+      var low = Math.round(spendM * 6), high = Math.round(spendM * 12);
+      r.band = gmRupee(low) + " to " + gmRupee(high);
+      r.gap = r.gapValue > 0 ? (liquid < low ? gmRupee(low - liquid) + " short of six months" : gmRupee(liquid - high) + " above twelve months") : "";
+    });
+    var fixOf = {
+      "saving rate": function (r) { return "Move " + gmRupee(r.gapValue) + " more a month into saving and investing."; },
+      "fixed costs": function (r) { return "Bring fixed bills down by " + gmRupee(r.gapValue) + " a month."; },
+      "emi load": function (r) { return "Bring EMIs down by " + gmRupee(r.gapValue) + " a month."; },
+      "emergency months": function (r) { return liquid > Math.round(spendM * 12)
+        ? "Move " + gmRupee(liquid - Math.round(spendM * 12)) + " from the emergency fund into long-term saving."
+        : "Add " + gmRupee(r.gapValue) + " to the emergency fund to reach six months of spending."; },
+      "retire": function (r) { return "Put " + gmRupee(r.monthly) + " a month toward retirement to reach the target by " + retAge + "."; }
+    };
+    // Lump sums and monthly amounts never compete raw (review fix): the retirement target is a pot, so its gap is spread over
+    // the months left to retirement; an emergency shortfall over twelve months. Rows rank by rupees a month.
+    var retAge = num(pr.ret) || 60, monthsLeft = Math.max(12, (retAge - (age || retAge - 25)) * 12);
+    rows.forEach(function (r) {
+      r.monthly = num(r.gapValue);
+      if (r.key === "retire") {
+        var target = Math.round(annual * mult);
+        r.monthly = r.gapValue > 0 ? Math.round(r.gapValue / monthsLeft) : 0;
+        r.amount = gmRupee(pot) + " saved";
+        r.band = "Target " + gmRupee(target) + " by now (" + mult + "\u00d7 a year's pay)";
+        r.gap = r.gapValue > 0 ? gmRupee(r.gapValue) + " to go: " + gmRupee(r.monthly) + " a month until " + retAge : "";
+      }
+      if (r.key === "emergency months") r.monthly = r.gapValue > 0 ? Math.round(r.gapValue / 12) : 0;
+    });
+    rows.forEach(function (r) { r.fix = r.inBand ? "" : (fixOf[r.key] ? fixOf[r.key](r) : ""); });
+    rows.sort(function (a, b) { return b.monthly - a.monthly; });
+    return rows;
+  }
+  window.gmVitals = gmVitals;
+  // The card: the biggest gap leads with one action, the rest fold under Later (n). It reads the selected view.
+  window.gmVitalsCardHTML = function (view) {
+    var pr = window.P; if (!pr) return "";
+    var two = typeof gmEarners === "function" && gmEarners(pr) === 2;
+    view = view || G("gm_flowview", "household");
+    if (view !== "me" && view !== "partner" && view !== "household") view = "household";
+    if (view === "partner" && !two) view = "household";
+    var rows = gmVitals(pr, life(), view); if (!rows.length) return "";
+    var top = rows[0], rest = rows.slice(1), head = view === "me" ? "You" : view === "partner" ? "Partner" : "Household";
+    var rowHTML = function (r) {
+      return '<div class="gm-vital-row" style="padding:7px 0;border-top:1px solid var(--border)">'
+        + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span>' + esc(r.label) + '</span><span><b>' + esc(r.amount) + '</b></span></div>'
+        + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (/^Target /.test(r.band) ? "" : "Healthy ") + esc(r.band) + (r.gap ? ' \u00b7 ' + esc(r.gap) : ' \u00b7 within the band') + '</div></div>';
+    };
+    return '<div class="road-col gm-vitals" id="gmVitCard" data-view="' + view + '" style="margin:10px 0">'
+      + '<div style="font-weight:800;font-size:13.5px">The vital few \u00b7 ' + head + '</div>'
+      + rowHTML(top)
+      + (top.fix ? '<div class="gm-vitals-primary" style="font-size:12px;line-height:1.5;margin-top:4px;border-inline-start:3px solid var(--gold);padding-inline-start:8px">' + esc(top.fix) + '</div>' : "")
+      + (rest.length ? '<details class="gm-later" style="margin-top:6px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px;min-height:44px;display:flex;align-items:center">Later (' + rest.length + ')</summary>' + rest.map(rowHTML).join("") + '</details>' : "")
+      + '</div>';
+  };
   // Colours only from the flow tokens, so both themes stay calm and never clash.
   function gmFlowColors(m) {
     var flow = ["var(--flow1)", "var(--flow2)", "var(--flow3)", "var(--flow4)"], c = {}, oi = 0;
@@ -11595,6 +11729,16 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     });
     track.setAttribute("data-view", view);
     S_("gm_flowview", view);
+    // Keep the three meters in step with the chosen view (owner 2026-12-03, queue money-truth).
+    var mc = document.getElementById("gmFlowMeters"); if (mc) mc.innerHTML = flowMetersHTML(view);
+    // The vital few above the picture follows the same view (owner lens-cockpit).
+    try {
+      var card = document.getElementById("gmVitCard");
+      if (card && typeof window.gmVitalsCardHTML === "function") {
+        var tmp = document.createElement("div"); tmp.innerHTML = window.gmVitalsCardHTML(view);
+        if (tmp.firstChild) card.parentNode.replaceChild(tmp.firstChild, card);
+      }
+    } catch (e) {}
     var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     try {
       if (typeof track.scrollTo === "function") track.scrollTo({ left: at * track.clientWidth, behavior: reduce ? "auto" : "smooth" });
@@ -11614,6 +11758,51 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (ev.preventDefault) ev.preventDefault();
     if (next !== at) window.gmFlowSet(panels[next].getAttribute("data-view"));
   };
+  // The three meters follow the chosen view, so a partner reads her own take-home, not the household's. Reads the same
+  // model the panels draw; keeps exactly three meters whatever the view (owner 2026-12-03, queue money-truth).
+  function flowMetersHTML(view) {
+    var l = life(), pr = profOK() ? P : null, raw = G("gm_life", {});
+    var emis = pr ? (pr.loans || []).reduce(function (a, x) { return a + num(x && x.emi); }, 0) : 0;
+    var model = gmFlowModel(pr || {}, raw, view);
+    var pinIn = model.nodes.reduce(function (a, n) { return a + (n.id === "pin" ? n.value : 0); }, 0);
+    var base = model.net + pinIn;
+    var pc = function (v) { return base > 0 ? Math.round(v / base * 100) : 0; };
+    var typedFixed = num(raw.fFixed);
+    var living = typedFixed ? Math.max(0, typedFixed - emis) : (pr ? num(pr.exp) : 0);
+    var loan = num(raw.fLoan), ef = num(raw.fEF), sip = num(raw.fSip);
+    var save = ef + sip;
+    if (!ef && !sip && pr) save = Math.max(0, base - living - emis);
+    var fixedMeter = living + emis;
+    var free = Math.max(0, base - fixedMeter - loan - save);
+    var fixPct = pc(fixedMeter), savRate = pc(save), freePct = pc(free);
+    var nm = ownNames();
+    var basePhrase = view === "partner" ? ("of " + esc(nm.partner) + "'s take-home") : "of your take-home";
+    // A band meter: the healthy range is a soft grey band; your value is a dot; only the status word carries colour.
+    function meter(label, val, lo, hi, kind, note) {
+      var L = gmLens({ value: val, base: base, baseName: "take-home", lo: lo, hi: hi, kind: kind });
+      var col = L.inBand ? "var(--green)" : L.status === "High" ? "var(--red)" : "var(--amber)";
+      var cl = function (p) { return Math.max(0, Math.min(100, p)); };
+      var loAmt = Math.round(base * lo / 100), hiAmt = Math.round(base * hi / 100);
+      var health = kind === "ceiling" ? "up to " + gmRupee(hiAmt) + " (" + hi + "%)"
+        : kind === "floor" ? "at least " + gmRupee(loAmt) + " (" + lo + "%)"
+        : gmRupee(loAmt) + " to " + gmRupee(hiAmt) + " (" + lo + "\u2013" + hi + "%)";
+      return '<div class="meter" data-state="' + (L.inBand ? "good" : L.status === "High" ? "low" : "watch") + '"><div class="meter-top"><span>' + label + '</span>'
+        + '<span class="meter-val">' + L.amt + ' a month <b class="meter-status" style="color:' + col + '">' + L.status + '</b></span></div>'
+        + '<div class="meter-sub">' + L.pct + '% ' + basePhrase + '</div>'
+        + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"></div>'
+        + '<div class="meter-dot" style="left:' + cl(L.pct) + '%"><span class="meter-you"' + (cl(L.pct) < 15 ? ' data-edge="start"' : cl(L.pct) > 85 ? ' data-edge="end"' : '') + '>You ' + L.pct + '%</span></div></div>'
+        + '<div class="meter-healthy">' + L.status + ': ' + health + ' \u00b7 ' + L.band + ' (' + lo + '\u2013' + hi + '%)</div>'
+        + '<div class="meter-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>'
+        + (L.gap ? '<div class="meter-gap">' + esc(L.gap) + '</div>' : "")
+        + '<div class="meter-note">' + esc(note) + '</div></div>';
+    }
+    return meter("Fixed costs", fixedMeter, 50, 60, "ceiling",
+        fixPct > 60 ? "Above 60% \u2014 this quietly caps everything else. The one number to bring down." : fixPct < 50 ? "Below 50% \u2014 well under the ceiling; plenty of room." : "Within 50\u201360% \u2014 healthy, with room to move.")
+      + meter("Saving & investing", save, 15, 20, "floor",
+        savRate >= 15 ? "At or above 15% \u2014 the number that decides when you can stop needing a salary." : "Below 15% \u2014 lift the SIP first; it compounds for decades.")
+      + meter("Guilt-free", free, 20, 35, "range",
+        freePct < 20 ? "Under 20% \u2014 a plan with no pleasure in it rarely survives a year." : freePct > 35 ? "Over 35% \u2014 room to move more into saving." : "Healthy (band 20\u201335%) \u2014 sustainable.");
+  }
   function flowHTML() {
     var l = life(), pr = profOK() ? P : null, raw = G("gm_life", {});
     var emis = pr ? (pr.loans || []).reduce(function (a, x) { return a + num(x && x.emi); }, 0) : 0;
@@ -11630,9 +11819,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var pc = function (v) { return Math.round(v / inc * 100); };
     var fromP = function (on) { return on ? ' <span class="flowfrom">from your profile</span>' : ""; };
     var model = gmFlowModel(pr || {}, raw, "household");   // the card keeps one picture: the whole household
-    // The meters read the same household as the picture: money in is every earner's take-home plus what a partner
-    // pays whose pay is not typed yet, and the EMIs are the household's. A wife-paid loan is no longer charged to
-    // one salary (owner 2026-12-03).
+    var leak = 0;
+    model.nodes.forEach(function (n) { if (n.label === "Not tracked") leak = n.value; });   // rupees the plan never names
+    // The picture and the list read the household; the three meters follow the chosen view (flowMetersHTML).
     var pinIn = model.nodes.reduce(function (a, n) { return a + (n.id === "pin" ? n.value : 0); }, 0);
     inc = model.net + pinIn;
 
@@ -11641,35 +11830,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var typedFixed = num(raw.fFixed);
     var living = typedFixed ? Math.max(0, typedFixed - emis) : (pr ? num(pr.exp) : 0);
     var fixedFromP = !typedFixed && !!(pr && num(pr.exp));
-    var loan = num(raw.fLoan), ef = num(raw.fEF), sip = num(raw.fSip);
-    var save = ef + sip, saveFromP = false;
-    if (!ef && !sip && pr) { save = Math.max(0, inc - living - emis); saveFromP = true; }
-    var fixedMeter = living + emis;
-    var free = Math.max(0, inc - fixedMeter - loan - save);
-
-    var fixPct = pc(fixedMeter), savRate = pc(save), freePct = pc(free);
-    // A band meter: the healthy range is a soft grey band; your value is a dot; only the status word carries colour.
-    function meter(label, val, lo, hi, kind, note) {
-      var L = gmLens({ value: val, base: inc, baseName: "take-home", lo: lo, hi: hi, kind: kind });
-      var inBand = L.inBand, status = L.status;
-      var col = inBand ? "var(--green)" : status === "High" ? "var(--red)" : "var(--amber)";
-      var cl = function (p) { return Math.max(0, Math.min(100, p)); };
-      return '<div class="meter" data-state="' + (inBand ? "good" : status === "High" ? "low" : "watch") + '"><div class="meter-top"><span>' + label + '</span>'
-        + '<span class="meter-val">' + L.amt + ' a month <b class="meter-status" style="color:' + col + '">' + status + '</b></span></div>'
-        + '<div class="meter-sub">' + L.pct + '% of your take-home</div>'
-        + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"></div>'
-        + '<div class="meter-dot" style="left:' + cl(L.pct) + '%"><span class="meter-you"' + (cl(L.pct) < 15 ? ' data-edge="start"' : cl(L.pct) > 85 ? ' data-edge="end"' : '') + '>You ' + L.pct + '%</span></div></div>'
-        + '<div class="meter-healthy">Healthy ' + L.band + ' (' + lo + '\u2013' + hi + '%)</div>'
-        + '<div class="meter-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>'
-        + (L.gap ? '<div class="meter-gap">' + esc(L.gap) + '</div>' : "")
-        + '<div class="meter-note">' + esc(note) + '</div></div>';
-    }
-    var meters = meter("Fixed costs", fixedMeter, 50, 60, "ceiling",
-        fixPct > 60 ? "Above 60% — this quietly caps everything else. The one number to bring down." : fixPct < 50 ? "Below 50% — well under the ceiling; plenty of room." : "Within 50–60% — healthy, with room to move.")
-      + meter("Saving & investing", save, 15, 20, "floor",
-        savRate >= 15 ? "At or above 15% — the number that decides when you can stop needing a salary." : "Below 15% — lift the SIP first; it compounds for decades.")
-      + meter("Guilt-free", free, 20, 35, "range",
-        freePct < 20 ? "Under 20% — a plan with no pleasure in it rarely survives a year." : freePct > 35 ? "Over 35% — room to move more into saving." : "Healthy (band 20–35%) — sustainable.");
+    var saveFromP = !num(raw.fEF) && !num(raw.fSip) && !!pr;
+    // One panel per earner, in the same order every time; the last view remembered on this device is the one shown.
+    var two = typeof gmEarners === "function" && gmEarners(pr) === 2;
+    var views = [["household", "Household"], ["me", "You"]].concat(two ? [["partner", "Partner"]] : []);
+    var cur = G("gm_flowview", "household");
+    if (!views.some(function (v) { return v[0] === cur; })) cur = "household";
+    var viewName = function (id) { return id === "me" ? "You" : id === "partner" ? "Partner" : "Household"; };
 
     var F = [["fFixed", "Fixed costs — rent, EMIs, bills, groceries (₹)"], ["fLoan", "Family loan repayment (₹)"],
     ["fEF", "To emergency fund (₹)"], ["fSip", "To SIP / investments (₹)"], ["minc", "Monthly take-home (₹)"]];
@@ -11680,12 +11847,6 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       return '<div class="flowrow"><span class="flowdot" style="background:' + color[n.id] + '"></span><span class="flowname">' + esc(n.label) + fromP(!!profLabels[n.label])
         + '</span><span class="flowamt">' + gmRupee(n.value) + '</span><span class="flowpc">' + pc(n.value) + '%</span></div>';
     }).join("");
-    // One panel per earner, in the same order every time; the last view remembered on this device is the one shown.
-    var two = typeof gmEarners === "function" && gmEarners(pr) === 2;
-    var views = [["household", "Household"], ["me", "You"]].concat(two ? [["partner", "Partner"]] : []);
-    var cur = G("gm_flowview", "household");
-    if (!views.some(function (v) { return v[0] === cur; })) cur = "household";
-    var viewName = function (id) { return id === "me" ? "You" : id === "partner" ? "Partner" : "Household"; };
     var panel = function (v) {
       var on = v[0] === cur;
       return '<section class="gm-swipe-panel' + (on ? " is-shown" : "") + '" data-view="' + v[0] + '" aria-label="' + v[1] + '" aria-hidden="' + (on ? "false" : "true") + '">'
@@ -11695,14 +11856,22 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var on = v[0] === cur;
       return '<button type="button" class="gm-swipe-dot' + (on ? " is-on" : "") + '" data-view="' + v[0] + '" aria-label="' + v[1] + '" aria-pressed="' + (on ? "true" : "false") + '" onclick="gmFlowSet(\'' + v[0] + '\')">' + v[1] + '</button>';
     }).join("");
-    var h = '<div class="cat-t">\u{1F4B8} Where the money goes</div>'
+    var h = gmVitalsCardHTML(cur)
+      + '<div class="cat-t">\u{1F4B8} Where the money goes</div>'
       + '<div class="road-col reveal" style="margin-top:8px"><div class="flowhead">Where every rupee of your take-home goes' + fromP(incFromP) + '</div>'
       + '<div class="gm-swipe" id="gmFlowTrack" data-view="' + cur + '" tabindex="0" aria-label="Swipe sideways to see each earner" onkeydown="gmFlowKey(event)">'
       + views.map(panel).join("") + '</div>'
       + '<div class="gm-swipe-dots" role="group" aria-label="Choose whose money to show">' + dots + '</div>'
       + (fixedFromP || saveFromP ? '<div class="flowfrom" style="margin-top:6px">Living costs and left over start from your profile</div>' : "")
       + '</div>'
-      + '<div class="road-col reveal" style="margin-top:10px">' + meters + '</div>';
+      + (leak > 0 ? '<div class="road-col reveal flowleak" style="margin-top:8px">'
+        + '<div class="flowhead">' + gmRupee(leak) + ' a month not tracked</div>'
+        + '<div class="flowfix">' + (function () {   // emergency cover first (6 months of spending), then a SIP
+          var exp = pr ? num(pr.exp) : 0, need = exp * 6, have = pr ? num(pr.sav) : 0;
+          return need > have ? 'Put ' + gmRupee(leak) + ' a month into the emergency fund until it holds 6 months of spending (' + gmRupee(need) + ', ' + gmRupee(need - have) + ' to go), then into a SIP'
+            : 'Put ' + gmRupee(leak) + ' a month into a SIP so it works for you';
+        })() + '</div></div>' : "")
+      + '<div class="road-col reveal" style="margin-top:10px"><div id="gmFlowMeters">' + flowMetersHTML(cur) + '</div></div>';
     h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12px">Numbers as a list</summary><div style="margin-top:6px">' + list + '</div></details>';
     h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12px">Edit the numbers</summary><div style="margin-top:6px">';
     var fromPLine = {
@@ -20875,8 +21044,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       if (mb !== null || (ess > 0 && swNum(p.sav) >= 0)) { var rw = mb !== null ? mb : swNum(p.sav) / ess; out.push({ id: "runway", t: "Buffer", v: rw.toFixed(1) + " months", st: rw < 3 ? "low" : rw < 6 ? "watch" : "good",
         why: "Months the emergency fund covers essentials and EMIs. A doctor would call it your reserve: below 3 months, one shock becomes a crisis.", fix: "Move a fixed amount into the emergency fund on salary day until it reaches 6 months." }); }
       var net = swNum(gmHouseholdIncome(p));
-      if (ms !== null || (net > 0 && swNum(p.exp) > 0)) { var sr = ms !== null ? ms : Math.round((net - swNum(p.exp) - emis) / net * 100); out.push({ id: "saving", t: "Saving rate", v: sr + "%", st: sr < 10 ? "low" : sr < 20 ? "watch" : "good",
-        why: "The share of take-home kept. An economist's rule of thumb: under 10% the future is borrowed from.", fix: "Raise the SIP by a small amount each salary day; see What we must earn on Money." }); }
+      if (ms !== null || (net > 0 && swNum(p.exp) > 0)) { var sr = ms !== null ? ms : Math.round((net - swNum(p.exp) - emis) / net * 100); out.push({ id: "saving", t: "Saving rate", v: sr + "% of take-home", st: sr < 10 ? "low" : sr < 20 ? "watch" : "good",
+        why: "The share of take-home kept. An economist's rule of thumb: under 10% of take-home the future is borrowed from.", fix: "Raise the SIP by a small amount each salary day; see What we must earn on Money." }); }
       var since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), sp = (G("gm_spend", []) || []).filter(function (x) { return x && x.d >= since; });
       if (sp.length >= 5 && swNum(p.exp) > 0) { var tot = sp.reduce(function (a, x) { return a + swNum(x.a); }, 0), r = Math.round(tot / swNum(p.exp) * 100);
         out.push({ id: "spend", t: "Spending this month", v: r + "% of plan", st: r > 110 ? "low" : r > 100 ? "watch" : "good",
@@ -21504,7 +21673,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var form = '<label class="f-label" for="gmCallText">I expect\u2026</label>'
       + '<input id="gmCallText" maxlength="200" placeholder="a new client" aria-label="What you expect">'
       + '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap" role="group" aria-label="How confident">'
-      + CALL_CONFS.map(function (v) { return '<button type="button" class="btn-sm gm-call-chip' + (v === 70 ? " on" : "") + '" data-call-conf="' + v + '" aria-pressed="' + (v === 70 ? "true" : "false") + '" onclick="gmCallConf(this)">' + v + '%</button>'; }).join("")
+      + CALL_CONFS.map(function (v) { return '<button type="button" class="btn-sm gm-call-chip' + (v === 70 ? " on" : "") + '" data-call-conf="' + v + '" aria-pressed="' + (v === 70 ? "true" : "false") + '" onclick="gmCallConf(this)">' + v + '% sure</button>'; }).join("")
       + '</div><input type="hidden" id="gmCallConf" value="70">'
       + '<label class="f-label" style="margin-top:8px" for="gmCallDate">Judge it by</label>'
       + '<input type="date" id="gmCallDate" value="' + callYmd(def) + '" aria-label="Judge it by">'
