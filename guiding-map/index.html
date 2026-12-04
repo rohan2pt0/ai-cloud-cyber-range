@@ -11461,7 +11461,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       if (!p) return; var u = p.use || "letout"; if (u !== "letout" && u !== "let") return;
       var r = num(p.rent); if (r <= 0) return;
       var s = ownMyShare(p), mineR = r * s / 100;
-      var amt = view === "partner" ? (r - mineR) : view === "me" ? mineR : r;
+      var amt = Math.round(view === "partner" ? (r - mineR) : view === "me" ? mineR : r);   // whole rupees
       if (amt > 0) { rentView += amt; rentNodes.push({ name: (p.n || p.name || p.tenant || ("Property " + (i + 1))), amt: amt }); }
     });
     net += rentView;
