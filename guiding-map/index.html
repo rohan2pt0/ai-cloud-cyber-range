@@ -11553,10 +11553,24 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       "emergency months": function (r) { return liquid > Math.round(spendM * 12)
         ? "Move " + gmRupee(liquid - Math.round(spendM * 12)) + " from the emergency fund into long-term saving."
         : "Add " + gmRupee(r.gapValue) + " to the emergency fund to reach six months of spending."; },
-      "retire": function (r) { return "Move " + gmRupee(Math.round(r.gapValue / 12)) + " more a month toward retirement."; }
+      "retire": function (r) { return "Put " + gmRupee(r.monthly) + " a month toward retirement to reach the target by " + retAge + "."; }
     };
+    // Lump sums and monthly amounts never compete raw (review fix): the retirement target is a pot, so its gap is spread over
+    // the months left to retirement; an emergency shortfall over twelve months. Rows rank by rupees a month.
+    var retAge = num(pr.ret) || 60, monthsLeft = Math.max(12, (retAge - (age || retAge - 25)) * 12);
+    rows.forEach(function (r) {
+      r.monthly = num(r.gapValue);
+      if (r.key === "retire") {
+        var target = Math.round(annual * mult);
+        r.monthly = r.gapValue > 0 ? Math.round(r.gapValue / monthsLeft) : 0;
+        r.amount = gmRupee(pot) + " saved";
+        r.band = "Target " + gmRupee(target) + " by now (" + mult + "\u00d7 a year's pay)";
+        r.gap = r.gapValue > 0 ? gmRupee(r.gapValue) + " to go: " + gmRupee(r.monthly) + " a month until " + retAge : "";
+      }
+      if (r.key === "emergency months") r.monthly = r.gapValue > 0 ? Math.round(r.gapValue / 12) : 0;
+    });
     rows.forEach(function (r) { r.fix = r.inBand ? "" : (fixOf[r.key] ? fixOf[r.key](r) : ""); });
-    rows.sort(function (a, b) { return b.gapValue - a.gapValue; });
+    rows.sort(function (a, b) { return b.monthly - a.monthly; });
     return rows;
   }
   window.gmVitals = gmVitals;
@@ -11572,7 +11586,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var rowHTML = function (r) {
       return '<div class="gm-vital-row" style="padding:7px 0;border-top:1px solid var(--border)">'
         + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span>' + esc(r.label) + '</span><span><b>' + esc(r.amount) + '</b></span></div>'
-        + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">Healthy ' + esc(r.band) + (r.gap ? ' \u00b7 ' + esc(r.gap) : ' \u00b7 within the band') + '</div></div>';
+        + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (/^Target /.test(r.band) ? "" : "Healthy ") + esc(r.band) + (r.gap ? ' \u00b7 ' + esc(r.gap) : ' \u00b7 within the band') + '</div></div>';
     };
     return '<div class="road-col gm-vitals" id="gmVitCard" data-view="' + view + '" style="margin:10px 0">'
       + '<div style="font-weight:800;font-size:13.5px">The vital few \u00b7 ' + head + '</div>'

@@ -30,10 +30,14 @@ setTimeout(() => {
   ok("the five vital keys are saving rate, fixed costs, EMI load, emergency months and retirement",
     KEYS.every(k => keys.indexOf(k) >= 0), keys.join(" | "));
   ok("each row carries its rupee amount, healthy band in rupees and a rupee gap from gmLens",
-    house.every(r => /^₹/.test(r.amount) && /^₹/.test(r.band) && typeof r.gapValue === "number"
+    house.every(r => /^₹/.test(r.amount) && /^(Target )?₹/.test(r.band) && typeof r.gapValue === "number"
       && (r.gap === "" || /₹/.test(r.gap))), JSON.stringify(house.map(r => [r.key, r.amount, r.band, r.gap])));
-  ok("rows are ranked by rupee gap, biggest first",
-    house.every((r, i) => i === 0 || house[i - 1].gapValue >= r.gapValue), house.map(r => r.gapValue).join(", "));
+  // review fix: a lump sum (the retirement pot, an emergency shortfall) never outranks a monthly gap raw; rows rank by rupees a month
+  ok("rows are ranked by rupees a month at stake, biggest first",
+    house.every((r, i) => i === 0 || house[i - 1].monthly >= r.monthly), house.map(r => r.monthly).join(", "));
+  const ret = house.find(r => r.key === "retire");
+  ok("retirement speaks of a pot and a monthly amount, never a crore a month",
+    !!ret && /^Target ₹/.test(ret.band) && /a month until/.test(ret.gap) && ret.monthly < 200000, ret && JSON.stringify(ret));
   ok("at least one row names the rupees at stake", house.some(r => r.gapValue > 0 && /₹/.test(r.gap)), house.map(r => r.gap).join(" | "));
   // the partner-paid Home Loan is in the household EMI load and leaves Your view
   const emiHouse = house.find(r => r.key === "emi load"), emiMe = w.gmVitals(w.P, L, "me").find(r => r.key === "emi load");
