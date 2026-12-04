@@ -3,10 +3,11 @@
 
     python3 tools/portal_publish.py [OUTDIR]      default: website  ->  OUTDIR/portal/index.html (how SecuRAX fits together:
                                                   principles, the data-classification law, capabilities, standards coverage),
-                                                  OUTDIR/portal/securax.data.js and OUTDIR/portal/estate-map.html
+                                                  OUTDIR/portal/securax.data.js, OUTDIR/portal/estate-map.html and
+                                                  OUTDIR/portal/navigator.html (+ navigator/), the controls from the starter library
 
 Only pages built from files already public in the repository are published. Nothing here reads vault/: the controls
-navigator and the Govern cards are built from private data and stay on the owner's machines (queue controls-on-phone).
+navigator is built with the private library and risk register switched off, so only the starter library and packs show.
 Links are rewritten for the site: a doc's .md link becomes its rendered page under ../docs/, a root file becomes its
 GitHub page, and the node-only /hub.html becomes the hosted Command Center (../app/hub.html). Standard library only.
 """
@@ -35,12 +36,39 @@ def rewrite(html: str, slug: str) -> str:
     return html.replace('href="/hub.html"', 'href="../app/hub.html"')
 
 
+NOTE = ('<div style="margin:12px auto;max-width:960px;padding:10px 14px;border-radius:10px;background:#eef3ff;color:#1b2a4a;'
+        'font:14px/1.4 system-ui,sans-serif">Built from the public starter library and the regulation packs. '
+        'Your own gap-assessment library stays on your machine and is never published.</div>')
+
+
+def controls_navigator(dst: pathlib.Path) -> list[str]:
+    """The controls navigator (grid, radar, heat map) from the PUBLIC starter library and packs only. The private library
+    (vault/controls/library.json) and the private risk register are switched off for this build, so nothing private can
+    reach the public site even when this runs on the owner's machine."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("securax_controls_pub", ROOT / "governance" / "controls.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.LIB = ROOT / "nonexistent-private-library.json"     # never the vault library: load() falls back to the starter
+    mod._risks = lambda: ([], None)                          # never the private risk register
+    data = mod.load()
+    if not data:
+        print("controls navigator not built: the starter library did not load", file=sys.stderr)
+        return []
+    pages = mod.write_navigator(data, dst / "navigator.html")
+    for p in pages:
+        t = p.read_text("utf-8")
+        p.write_text(t.replace("<body>", "<body>" + NOTE, 1) if "<body>" in t else NOTE + t, "utf-8")
+    return [str(p.relative_to(dst.parent)) for p in pages]
+
+
 def publish(out: pathlib.Path) -> list[str]:
     dst = out / "portal"
     dst.mkdir(parents=True, exist_ok=True)
     (dst / "index.html").write_text(rewrite((ROOT / "portal" / "index.html").read_text("utf-8"), _repo_slug()), "utf-8")
     shutil.copy2(ROOT / "portal" / "securax.data.js", dst / "securax.data.js")
     made = ["portal/index.html", "portal/securax.data.js"]
+    made += controls_navigator(dst)
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "estate_map.py"), str(dst / "estate-map.html")], capture_output=True, text=True)
     if r.returncode == 0:
         made.append("portal/estate-map.html")

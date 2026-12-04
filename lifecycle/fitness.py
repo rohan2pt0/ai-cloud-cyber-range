@@ -567,7 +567,7 @@ def check_signin_declared(baseline: int) -> dict:
     return {"name": "signin-declared", "value": len(problems), "budget": 0, "unit": "problems", "ok": not problems, "note": note}
 
 
-_REACH_GENERATED = {"portal/cockpit.html": "governance/cockpit.py", "app/map.html": "tools/architecture_map.py", "portal/estate-map.html": "tools/estate_map.py", "vantage/govern.html": "guiding-map/govern.html"}
+_REACH_GENERATED = {"portal/cockpit.html": "governance/cockpit.py", "app/map.html": "tools/architecture_map.py", "portal/estate-map.html": "tools/estate_map.py", "portal/navigator.html": "tools/portal_publish.py", "vantage/govern.html": "guiding-map/govern.html"}
 
 
 def reach_declared_problems(parts: list, components: set, exists, baseline: int) -> list[str]:
@@ -753,7 +753,7 @@ def run_all(only_fast: bool = False) -> list[dict]:
     if not only_fast:
         res += check_gateway(c["gateway_cold_start_s"], c["gateway_rss_mb"])
         res += check_first_block(c["first_block_s"], c["block_latency_p95_ms"])
-    res += [check_supply_chain(base), check_commands_documented(base), check_ccsp_map(), check_regulatory_maps(), check_impact_map(), check_claims(), check_config_clean(), check_readme_current(), check_private_names(), check_commands_in_help(), check_features_current(), check_continuity_declared(), check_spof_ratchet(c.get("spof_accepted_baseline", 1)), check_resilience_grounded(), check_outcomes_declared(), check_enterprise_declared(), check_evolution_declared(c.get("evolution_declared_baseline", 4)), check_signin_declared(c.get("separate_logins_baseline", 4)), check_reach_declared(c.get("reach_queued_baseline", 5)), check_threat_modelled(c.get("threat_models_baseline", 2)), check_release_gates(), check_no_raw_addresses()]
+    res += [check_supply_chain(base), check_commands_documented(base), check_ccsp_map(), check_regulatory_maps(), check_impact_map(), check_claims(), check_config_clean(), check_readme_current(), check_private_names(), check_commands_in_help(), check_features_current(), check_continuity_declared(), check_spof_ratchet(c.get("spof_accepted_baseline", 1)), check_resilience_grounded(), check_outcomes_declared(), check_enterprise_declared(), check_evolution_declared(c.get("evolution_declared_baseline", 4)), check_signin_declared(c.get("separate_logins_baseline", 4)), check_reach_declared(c.get("reach_queued_baseline", 4)), check_threat_modelled(c.get("threat_models_baseline", 2)), check_release_gates(), check_no_raw_addresses()]
     return res
 
 

@@ -13,7 +13,7 @@
     "evolution_declared_baseline": 7,
     "separate_logins_baseline": 4,
     "threat_models_baseline": 17,
-    "reach_queued_baseline": 5
+    "reach_queued_baseline": 4
   },
   "wake_budgets_s": {
     "burrow_twin_first_dig": 120,
