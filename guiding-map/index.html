@@ -2574,6 +2574,7 @@ function renderOKR(){
 
 function renderWheel(){
   var html='<div class="section active"><div class="cat-t">\u2638 Wheel of Life <span class="pill pill-t">Paul J. Meyer — coaching standard since 1960</span></div>';
+  if(window.gmLifeVitalsHTML){ try { html+=window.gmLifeVitalsHTML(); } catch(e){} }
   if(window.gmWeekCardHTML){ try { html+=window.gmWeekCardHTML(); } catch(e){} }
   var last=S.wheelAt?Math.floor((Date.now()-new Date(S.wheelAt).getTime())/864e5):null;
   // Lead with the one area that needs the person: the lowest score (their own tap, or measured from their numbers), its
@@ -11577,7 +11578,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var annual = num(model.gross) > 0 ? num(model.gross) * 12 : net * 12;
     var rows = [], add = function (key, label, o) {
       var L = gmLens(o);
-      rows.push({ key: key, label: label, value: o.value, amount: L.amt, band: L.band, gap: L.gap, gapValue: L.gapValue,
+      rows.push({ key: key, label: label, value: o.value, base: o.base, amount: L.amt, band: L.band, gap: L.gap, gapValue: L.gapValue,
         inBand: L.inBand, status: L.status, sentence: L.sentence, fix: "" });
     };
     add("saving rate", "Saving rate", { value: save, base: net, baseName: "take-home", lo: 15, hi: 20, kind: "floor" });
@@ -11640,6 +11641,83 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + (top.fix ? '<div class="gm-vitals-primary" style="font-size:12px;line-height:1.5;margin-top:4px;border-inline-start:3px solid var(--gold);padding-inline-start:8px">' + esc(top.fix) + '</div>' : "")
       + (rest.length ? '<details class="gm-later" style="margin-top:6px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px;min-height:44px;display:flex;align-items:center">Later (' + rest.length + ')</summary>' + rest.map(rowHTML).join("") + '</details>' : "")
       + '</div>';
+  };
+  /* Life vitals (queue picture-vitals): one flower of seven petals for the vital few of a good life. Pure: no DOM write
+     and no network. The week's hours come from gm_week (the same facts the week picture corrects); money reads the
+     emergency-fund row from the vital-few engine, so the two never disagree (ask-by-frequency). The shortest petal names
+     one system to fix it, in plain words (plain-first). */
+  var GM_VIT_DEFAULTS = { sleep: 56, work: 45, commute: 7, family: 14, partner: 5, health: 5, growth: 3, fun: 10, home: 7 };
+  var GM_VIT_KEYS = ["sleep", "work", "commute", "family", "partner", "health", "growth", "fun", "home"];
+  function gmVitRound(v) { return Math.round((Number(v) || 0) * 10) / 10; }
+  function gmVitSay(have, floor, unit) {
+    var h = gmVitRound(have), f = gmVitRound(floor);
+    if (unit === "months") return h + " of " + f + " months";
+    if (unit === "h") return h + " h of " + f + " h a week";
+    return h + " of " + f;
+  }
+  window.gmLifeVitals = function (week, money) {
+    week = week && typeof week === "object" ? week : {};
+    money = money || [];
+    var hours = {}, free = 168;
+    GM_VIT_KEYS.forEach(function (k) {
+      var raw = week[k];
+      hours[k] = typeof gmWeekHours === "function" ? gmWeekHours(week)[k]           // the week picture's own hours, one source
+        : (raw === undefined || raw === null || raw === "") ? GM_VIT_DEFAULTS[k] : Math.max(0, num(raw));
+      free -= hours[k];
+    });
+    if (free < 0) free = 0;
+    var mrow = null; money.forEach(function (r) { if (r && r.key === "emergency months") mrow = r; });
+    var months = mrow && num(mrow.base) > 0 ? gmVitRound(num(mrow.value) / num(mrow.base)) : 0;
+    var checkup = 0, cAt = G("gm_checkup_at", "");
+    if (cAt) { var t = new Date(cAt).getTime(); if (!isNaN(t) && (Date.now() - t) / 864e5 <= 365) checkup = 1; }
+    return [
+      { key: "sleep", label: "Sleep", have: hours.sleep, floor: 49, unit: "h", system: "Protect seven hours a night: lights out by 10.30" },
+      { key: "movement", label: "Movement", have: hours.health, floor: 2.5, unit: "h", system: "Put three 50-minute walks in your calendar" },
+      { key: "people", label: "People", have: hours.family + hours.partner, floor: 14, unit: "h", system: "Book one unhurried evening a week with the people you love" },
+      { key: "money", label: "Money", have: months, floor: 6, unit: "months", system: "Add a little to the emergency fund each month until it holds six months of spending" },
+      { key: "growth", label: "Growth", have: hours.growth, floor: 3, unit: "h", system: "Block one hour to learn something that compounds" },
+      { key: "rest", label: "Rest", have: free, floor: 10, unit: "h", system: "Keep ten free hours a week that belong to no one else" },
+      { key: "checkup", label: "Checkup", have: checkup, floor: 1, unit: "", system: "Book your yearly health check-up and put it in the calendar" }
+    ].map(function (s) {
+      return { key: s.key, label: s.label, have: s.have, floor: s.floor, score: Math.max(0, Math.min(1, s.floor > 0 ? s.have / s.floor : 0)),
+        unit: s.unit, system: s.system, detail: s.label + " " + gmVitSay(s.have, s.floor, s.unit) };
+    });
+  };
+  window.gmLifeVitalsHTML = function () {
+    var rows = window.gmLifeVitals(G("gm_week", {}), (typeof gmVitals === "function" && window.P) ? gmVitals(window.P, life(), "household") : []);
+    var flow = ["var(--flow1)", "var(--flow2)", "var(--flow3)", "var(--flow4)"];
+    var cx = 150, cy = 150, maxLen = 92, PHI = Math.PI / 180, out = [];
+    var r1 = function (n) { return Math.round(n * 10) / 10; };
+    var petal = function (ang, len, w) {
+      var a = ang * PHI, tx = cx + Math.cos(a) * len, ty = cy + Math.sin(a) * len;
+      var p1x = cx + Math.cos(a + Math.PI / 2) * w, p1y = cy + Math.sin(a + Math.PI / 2) * w;
+      var p2x = cx + Math.cos(a - Math.PI / 2) * w, p2y = cy + Math.sin(a - Math.PI / 2) * w;
+      return "M" + cx + " " + cy + " Q" + r1(p1x) + " " + r1(p1y) + " " + r1(tx) + " " + r1(ty) + " Q" + r1(p2x) + " " + r1(p2y) + " " + cx + " " + cy + " Z";
+    };
+    rows.forEach(function (r, i) {
+      var ang = -90 + i * (360 / rows.length), len = Math.max(0.08, r.score) * maxLen, healthy = r.score >= 1;
+      // the healthy mark: a faint full-size petal behind, so the gap to healthy shows at a glance, even when a petal is empty
+      out.push('<path class="gm-petal-ghost" d="' + petal(ang, maxLen, 22) + '" fill="' + flow[i % 4] + '" fill-opacity="0.16" stroke="' + flow[i % 4]
+        + '" stroke-opacity="0.55" stroke-dasharray="3 3" stroke-width="1"></path>');
+      out.push('<path class="gm-petal' + (healthy ? " gm-healthy" : "") + '" data-key="' + r.key + '" d="' + petal(ang, len, 22)
+        + '" fill="' + flow[i % 4] + '" stroke="var(--card)" stroke-width="1.5"><title>' + esc(r.detail) + '</title></path>');
+      var la = ang * PHI, lx = cx + Math.cos(la) * (maxLen + 16), ly = cy + Math.sin(la) * (maxLen + 16) + 4;
+      out.push('<text class="gm-petal-label" x="' + r1(lx) + '" y="' + r1(ly) + '" font-size="11" fill="var(--muted)" text-anchor="middle">' + esc(r.label) + '</text>');
+    });
+    var svg = '<svg id="gmVitalsFlowerSvg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Life vitals: seven petals; a full petal is healthy, the dotted outline marks healthy">'
+      + out.join("") + '<circle cx="150" cy="150" r="7" fill="var(--flow1)"></circle></svg>';
+    var short = rows[0];
+    rows.forEach(function (r) { if (r.score < short.score) short = r; });
+    return '<div class="road-col gm-vitals-flower" id="gmVitalsFlower" style="margin:10px 0">'
+      + '<div style="font-weight:800;font-size:13.5px">Life vitals</div>'
+      + '<div style="display:flex;justify-content:center;margin:6px 0">' + svg + '</div>'
+      + '<div style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:-4px">A petal that fills its dotted outline is healthy</div>'
+      + '<div class="gm-vitals-line" style="font-size:12.5px;line-height:1.5">' + (short.score >= 1 ? "All seven are healthy this week. Keep the systems running." : esc(short.label) + ': ' + esc(short.system)) + '</div>'
+      + (rows.some(function (r) { return r.key === "checkup" && r.score < 1; })
+        ? '<button type="button" class="btn-sm" style="min-height:44px;margin-top:6px" onclick="gmCheckupDone()">I had my check-up this year</button>' : "")
+      + '<details class="gm-later" style="margin-top:6px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px;min-height:44px;display:flex;align-items:center">How we worked this out</summary>'
+      + rows.map(function (r) { return '<div style="font-size:12px;color:var(--muted);padding:3px 0">' + esc(r.detail) + '</div>'; }).join("")
+      + '</details></div>';
   };
   // Colours only from the flow tokens, so both themes stay calm and never clash.
   function gmFlowColors(m) {
@@ -11785,6 +11863,11 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<details class="gm-week-edit" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:13px;min-height:44px;display:flex;align-items:center">Change my hours</summary>'
       + inputs + '</details></div>';
   };
+  function gmVitalsRefresh() {
+    var f = document.getElementById("gmVitalsFlower");
+    if (f && typeof window.gmLifeVitalsHTML === "function") f.outerHTML = window.gmLifeVitalsHTML();
+  }
+  window.gmCheckupDone = function () { S_("gm_checkup_at", new Date().toISOString().slice(0, 10)); gmVitalsRefresh(); };
   window.gmWeekSet = function (key, value) {
     var hours = G("gm_week", {});
     var v = Number(value); if (!isFinite(v) || v < 0) v = 0;
@@ -11792,6 +11875,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     S_("gm_week", hours);
     var el = document.getElementById("gmWeekCard");
     if (el) {
+      gmVitalsRefresh();                                                            // the flower follows the hours
       el.outerHTML = window.gmWeekCardHTML();
       var d = document.querySelector("#gmWeekCard details.gm-week-edit");
       if (d) d.open = true;
