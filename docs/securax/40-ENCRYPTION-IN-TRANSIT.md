@@ -31,9 +31,9 @@ Cloud providers give every service a stable name and keep the address behind it 
 ## What it builds
 | Piece | Detail |
 |---|---|
-| Private authority | ECDSA P-256, 10 years, key in `~/.securax/tls` (mode 600), **never inside a container** |
+| Private authority | ECDSA P-384 with SHA-384 (CNSA 1.0), 10 years, key in `~/.securax/tls` (mode 600), **never inside a container** |
 | **Name constraints** | The authority can only vouch for `localhost`, loopback, Tailscale (`100.64/10`), private LAN ranges, `*.ts.net`, `*.local`, `*.securax.internal`, this machine's own name and the one domain you chose. Even a leaked authority key cannot forge a real website (a test proves OpenSSL rejects such a certificate) — which is what makes trusting it low-risk |
-| Server certificate | ECDSA P-256, 397 days, wildcard for the domain plus `localhost`, `127.0.0.1`, `::1`, your machine name and the Tailscale IP; renews with `./securax tls renew`; the cockpit warns at 30 days |
+| Server certificate | ECDSA P-384, 397 days, wildcard for the domain plus `localhost`, `127.0.0.1`, `::1`, your machine name and the Tailscale IP; renews with `./securax tls renew`; the cockpit warns at 30 days |
 | Edge | the nginx image the estate already uses (no new software), configuration **generated** from one table in `governance/tls.py`: TLS 1.2/1.3 only, forward-secret AEAD ciphers, no session tickets, HTTP/2, WebSockets and streaming answers pass through, 100 MB uploads for Private Docs; port 80 only redirects (when another program holds 80, `tls on` moves the redirect to 8880 by itself; HTTPS stays on 443) |
 | Published ports | with the edge on: **443 and 80 (redirect)** plus the gateway's own plain port on **127.0.0.1** (the CLI's health checks use it). Everything binds to this machine unless you set `BIND_HOST` |
 | Browser access to the API | the gateway allows exactly the estate's own HTTPS names (CORS) and `localhost`, nothing wider |
@@ -57,7 +57,10 @@ Proven by real-stack journey `tls_internal` (19 checks): the estate restarts wit
 3. **n8n** reads the gateway address from an environment variable; this assumes env access is not blocked in workflow expressions (true for the pinned 1.74; re-test on upgrade).
 4. A compromised container sharing a service's network namespace (the sidecar) can still see that service's plaintext on loopback — that is inherent to the sidecar pattern.
 5. TLS to cloud AI providers is theirs; backups can be encrypted (doc 41; plain unless you set a key file); there is **no client-certificate (mTLS)** between services yet. Postgres is not used by this estate, so there is no database hop.
-6. Quantum readiness: certificates are classical ECDSA P-256 (separate piece of work).
+6. Quantum readiness: certificates are classical ECDSA P-384 (post-quantum certificates, Merkle Tree Certificates, are a
+   separate piece of work). Chrome stops trusting CA keys on ECDSA P-256 from 15 March 2027 (Chrome security blog,
+   3 December 2026), so an authority made before this change shows a warning in `./securax tls status`: replace it with
+   `./securax tls on --new-ca`, then `./securax tls trust` on each device.
 
 `./securax tls status` lists what applies to your current setup every time.
 

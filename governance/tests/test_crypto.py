@@ -56,7 +56,7 @@ def test_certificates_are_parsed_from_the_actual_files_and_a_ca_that_outlives_20
     tls.ensure()
     items = by_id(cr.inventory(probe_docker=False))
     ca, srv = items["estate-ca"], items["edge-cert"]
-    assert "ecPublicKey" in ca["facts"]["public_key"] and ca["facts"]["bits"] == 256 and ca["quantum"] == cr.VULNERABLE
+    assert "ecPublicKey" in ca["facts"]["public_key"] and ca["facts"]["bits"] == 384 and ca["quantum"] == cr.VULNERABLE
     assert srv["quantum"] == cr.VULNERABLE
     late = ca["facts"]["not_after_year"] > cr.NIST_DISALLOW_YEAR
     assert late == ("PAST the 2035" in ca["note"])

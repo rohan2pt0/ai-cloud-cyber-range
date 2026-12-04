@@ -375,3 +375,23 @@ def test_a_windows_program_on_port_80_moves_only_the_redirect(store, monkeypatch
     out = capsys.readouterr().out
     assert "not this Ubuntu window" in out and "findstr :443" in out
     assert '${TLS_HTTP_PORT:-80}:80' in (ROOT / "local" / "compose" / "tls.yml").read_text()
+
+
+def test_new_keys_are_p384_and_a_p256_authority_is_flagged(tmp_path):
+    """Chrome distrusts CA keys on ECDSA P-256 from 2027-03-15: new keys are P-384/SHA-384 and an old CA is named."""
+    import shutil as _sh
+    import subprocess as _sp
+    assert tls.CURVE == "secp384r1" and tls.DIGEST == "-sha384"
+    src = (ROOT / "governance" / "tls.py").read_text("utf-8")
+    assert "prime256v1\"," not in src.replace("ssl_ecdh_curve", "")      # no key is generated on P-256
+    if not _sh.which("openssl"):
+        return
+    _sp.run(["openssl", "req", "-x509", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes",
+             "-keyout", str(tmp_path / "ca.key"), "-out", str(tmp_path / "ca.crt"), "-subj", "/CN=fake-old-ca", "-days", "2"],
+            check=True, capture_output=True)
+    assert tls.ca_curve(tmp_path) == "prime256v1" and "2027-03-15" in tls.ca_warning(tmp_path)
+    (tmp_path / "ca.crt").unlink()
+    _sp.run(["openssl", "req", "-x509", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:secp384r1", "-nodes",
+             "-keyout", str(tmp_path / "ca.key"), "-out", str(tmp_path / "ca.crt"), "-subj", "/CN=fake-new-ca", "-days", "2"],
+            check=True, capture_output=True)
+    assert tls.ca_warning(tmp_path) == ""
