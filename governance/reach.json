@@ -155,9 +155,12 @@
    "id": "controls",
    "name": "BFSI control library and navigator",
    "phone": "degraded",
-   "form": "static (public starter library; the private workbook stays on a machine)",
-   "state": "queued",
-   "where": "queue controls-on-phone"
+   "form": "static, built by the site build from the public starter library and packs only (tools/portal_publish.py); the private library and risk register stay on a machine",
+   "state": "done",
+   "where": "portal/navigator.html",
+   "covers": [
+    "hub:Controls"
+   ]
   },
   {
    "id": "findings",
