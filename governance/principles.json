@@ -75,6 +75,12 @@
    "text": "What a person sees by default is everyday language: one number in rupees, time or a count they feel, and one fix. Ratios, formulas, sources and theory sit one tap away under How we worked this out (or the glossary), so a curious person can still see the research and be pleasantly surprised by it. Never jargon or a bare ratio on the default view. The aim is not the research; it is a system built on 80/20 across the wheel of life, with the least friction, that anyone wants to use."
   },
   {
+   "id": "picture-first",
+   "core": true,
+   "name": "Picture first, numbers on tap",
+   "text": "Owner 2026-12-04: every area of life opens on one picture of the person's own situation (a flow, a ring, a ladder), true to scale and readable by anyone, then one plain line with the single most useful change, then the numbers one tap away. Pictures read each fact once and show the consequence of a change across areas. Spec: docs/specs/picture-first.md."
+  },
+  {
    "id": "every-issue-has-a-path",
    "core": true,
    "name": "Every issue has a path",
