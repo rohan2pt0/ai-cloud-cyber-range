@@ -87,7 +87,16 @@ def test_budget_exhausted_falls_to_next_provider_then_rung_0():
     assert not p["builds"] and p["held"] and p["rung0"]       # every provider out: hold the build, rung 0 still runs
 
 
-def test_never_two_builds_in_flight():
+def test_more_builds_than_the_cap_never_run_at_once(monkeypatch):
+    monkeypatch.setitem(BUDGET, "in_flight_builds", 3)                   # full mode (owner 2026-12-04): three at once
+    p = plan([item("a"), item("b"), item("c"), item("d")])
+    assert len(p["builds"]) == 3
+    p = plan([item("a"), item("b"), item("c")], runs=[run("other", 1, status="in_progress")])
+    assert len(p["builds"]) == 2
+
+
+def test_never_two_builds_in_flight(monkeypatch):
+    monkeypatch.setitem(BUDGET, "in_flight_builds", 1)                   # the cap of one, as the logic is written for any cap
     p = plan([item("a"), item("b")])
     assert len(p["builds"]) == 1
     p = plan([item("a"), item("b")], runs=[run("other", 1, status="in_progress")])
@@ -166,7 +175,8 @@ class FakeGH:
         return {}
 
 
-def test_act_dispatches_once_and_waits_until_the_run_is_listed():
+def test_act_dispatches_once_and_waits_until_the_run_is_listed(monkeypatch):
+    monkeypatch.setitem(BUDGET, "in_flight_builds", 1)
     gh = FakeGH([])
     p = plan([item("a"), item("b")])
     done = d.act(gh, p, {"items": []}, BUDGET, say=lambda *_: None, wait=lambda *_: None)
