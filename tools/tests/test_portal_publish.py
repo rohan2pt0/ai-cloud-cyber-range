@@ -39,3 +39,6 @@ def test_controls_navigator_uses_only_the_public_starter_library(tmp_path, monke
     assert "portal/navigator.html" in made and any(m.startswith("portal/navigator/") for m in made)
     page = (tmp_path / "portal" / "navigator.html").read_text("utf-8")
     assert "public starter library" in page and secret not in page
+    assert "/hub.html'" not in page.replace("app/hub.html'", "") and "href='../app/hub.html'" in page
+    sub = next((tmp_path / "portal" / "navigator").glob("*.html")).read_text("utf-8")
+    assert "href='/hub.html'" not in sub and "href='../../app/hub.html'" in sub

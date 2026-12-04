@@ -58,6 +58,9 @@ def controls_navigator(dst: pathlib.Path) -> list[str]:
     pages = mod.write_navigator(data, dst / "navigator.html")
     for p in pages:
         t = p.read_text("utf-8")
+        up = "../" * (len(p.relative_to(dst).parts) - 1)          # navigator/x.html sits one folder deeper
+        for q in "\"'":                                           # the node-only hub becomes the hosted one
+            t = t.replace(f"href={q}/hub.html{q}", f"href={q}{up}../app/hub.html{q}")
         p.write_text(t.replace("<body>", "<body>" + NOTE, 1) if "<body>" in t else NOTE + t, "utf-8")
     return [str(p.relative_to(dst.parent)) for p in pages]
 
