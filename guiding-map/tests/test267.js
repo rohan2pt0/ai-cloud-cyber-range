@@ -29,8 +29,9 @@ setTimeout(() => {
   const text = () => d.getElementById("sections").textContent;
   ok("the money card says the rupees a month are not tracked", text().indexOf("\u20b990,000 a month not tracked") >= 0, text().slice(0, 400));
   const fix = d.querySelectorAll(".flowleak .flowfix");
-  ok("one fix line offers to put the untracked rupees into a SIP",
-    fix.length === 1 && /Put \u20b990,000 a month into a SIP/.test(fix[0].textContent) && /so it works for you/.test(fix[0].textContent),
+  // savings 4,00,000 < 6 months of spending (5,40,000): emergency cover comes first, then a SIP
+  ok("one fix line puts the untracked rupees into the emergency fund first, then a SIP",
+    fix.length === 1 && /Put \u20b990,000 a month into the emergency fund/.test(fix[0].textContent) && /\u20b91,40,000 to go/.test(fix[0].textContent) && /then into a SIP/.test(fix[0].textContent),
     fix.length + " :: " + (fix[0] ? fix[0].textContent : ""));
   // 3. when the plan leaves nothing over, there is no leakage line
   w.localStorage.setItem("gm_life", JSON.stringify({ fSip: 90000 }));

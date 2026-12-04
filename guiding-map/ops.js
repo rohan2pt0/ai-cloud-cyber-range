@@ -4199,7 +4199,11 @@
       + '</div>'
       + (leak > 0 ? '<div class="road-col reveal flowleak" style="margin-top:8px">'
         + '<div class="flowhead">' + gmRupee(leak) + ' a month not tracked</div>'
-        + '<div class="flowfix">Put ' + gmRupee(leak) + ' a month into a SIP so it works for you</div></div>' : "")
+        + '<div class="flowfix">' + (function () {   // emergency cover first (6 months of spending), then a SIP
+          var exp = pr ? num(pr.exp) : 0, need = exp * 6, have = pr ? num(pr.sav) : 0;
+          return need > have ? 'Put ' + gmRupee(leak) + ' a month into the emergency fund until it holds 6 months of spending (' + gmRupee(need) + ', ' + gmRupee(need - have) + ' to go), then into a SIP'
+            : 'Put ' + gmRupee(leak) + ' a month into a SIP so it works for you';
+        })() + '</div></div>' : "")
       + '<div class="road-col reveal" style="margin-top:10px">' + meters + '</div>';
     h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12px">Numbers as a list</summary><div style="margin-top:6px">' + list + '</div></details>';
     h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12px">Edit the numbers</summary><div style="margin-top:6px">';
