@@ -25,7 +25,7 @@ setTimeout(() => {
   ok("the picture names take-home", labels.some(l => /Take-home/.test(l)), labels.join(", "));
   ok("the loan EMI is named", labels.some(l => /Home Loan/.test(l)), labels.join(", "));
   ok("living costs are named", labels.some(l => /Living costs/.test(l)), labels.join(", "));
-  ok("left over is named", labels.some(l => /Left over/.test(l)), labels.join(", "));
+  ok("untracked money is named", labels.some(l => /Not tracked/.test(l)), labels.join(", "));
   ok("no Short node when the outflows fit the take-home", !labels.some(l => /Short/.test(l)), labels.join(", "));
   // 2. a shortfall is shown, and only then
   const tight = { gross: 300000, net: 200000, exp: 90000, loans: [{ name: "Home Loan", emi: 160000 }] };
@@ -39,7 +39,7 @@ setTimeout(() => {
   const aria = svg ? svg.getAttribute("aria-label") || "" : "";
   ok("the SVG carries an aria-label", aria.length > 20, aria);
   const txt = svg ? svg.textContent : "";
-  ["Gross pay", "Tax & deductions", "Take-home", "Living costs", "Home Loan", "Left over"].forEach(L =>
+  ["Gross pay", "Tax & deductions", "Take-home", "Living costs", "Home Loan", "Not tracked"].forEach(L =>
     ok("the SVG shows the label " + L, txt.indexOf(L) >= 0, txt.slice(0, 200)));
   ok("the SVG shows rupee amounts in en-IN format", /₹2,00,000|₹90,000/.test(txt), txt.slice(0, 300));
   ok("even the smallest amount is shown", /₹40,000/.test(txt), txt.slice(0, 300));
