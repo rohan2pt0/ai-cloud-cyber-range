@@ -1,7 +1,7 @@
 {
   "about": "The dispatcher's budgets and ladder (tools/dispatcher.py, doc 140). Code decides, AI only builds: this file and the queue decide what runs next, never a model. Edit the numbers here, not the code. Rung 0 is no model at all; rung 1 the free or cheap open models; rung 2 the strong open models; rung 3 a Claude session, for strong-tier work, briefs and review only.",
-  "in_flight_builds": 1,
-  "open_pr_cap": 4,
+  "in_flight_builds": 3,
+  "open_pr_cap": 6,
   "escalate_after": 2,
   "near_due_days": 7,
   "claude_share_max": 0.2,
@@ -12,7 +12,7 @@
     "1": ["gocode", "openrouter", "gemini"],
     "2": ["gocode", "openrouter", "gemini"]
   },
-  "provider_daily_runs": {"gocode": 16, "openrouter": 8, "gemini": 8},
+  "provider_daily_runs": {"gocode": 16, "openrouter": 6, "gemini": 8},
   "rung0_jobs": [
     {"id": "features-sync", "run": ["python3", "tools/features_sync.py"]},
     {"id": "status-sync", "run": ["python3", "docs/sync_status.py"]},
