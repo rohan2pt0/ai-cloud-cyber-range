@@ -3953,7 +3953,10 @@
     var sip = num(l.fSip); if (sip > 0) outflows.push({ label: "SIP", amt: Math.round(sip * scale), pin: 0 });
     var total = outflows.reduce(function (a, x) { return a + x.amt - (x.pin || 0); }, 0);
     var left = Math.max(0, net - total), short = Math.max(0, total - net);
-    if (left > 0) outflows.push({ label: "Left over", amt: left, pin: 0 });
+    // Money the plan does not name is not "left over" by design: with no SIP and no emergency fund typed it is
+    // untracked, and the card says so in rupees (queue lens-leakage).
+    var tracked = num(l.fSip) > 0 || num(l.fEF) > 0;
+    if (left > 0) outflows.push({ label: tracked ? "Left over" : "Not tracked", amt: left, pin: 0 });
     var nodes = [], links = [];
     var add = function (id, col, label, value) { nodes.push({ id: id, col: col, label: label, value: value, in: value, out: value }); };
     add("gross", 0, "Gross pay", gross);
@@ -4120,6 +4123,8 @@
     var pc = function (v) { return Math.round(v / inc * 100); };
     var fromP = function (on) { return on ? ' <span class="flowfrom">from your profile</span>' : ""; };
     var model = gmFlowModel(pr || {}, raw, "household");   // the card keeps one picture: the whole household
+    var leak = 0;
+    model.nodes.forEach(function (n) { if (n.label === "Not tracked") leak = n.value; });   // rupees the plan never names
     // The meters read the same household as the picture: money in is every earner's take-home plus what a partner
     // pays whose pay is not typed yet, and the EMIs are the household's. A wife-paid loan is no longer charged to
     // one salary (owner 2026-12-03).
@@ -4192,6 +4197,9 @@
       + '<div class="gm-swipe-dots" role="group" aria-label="Choose whose money to show">' + dots + '</div>'
       + (fixedFromP || saveFromP ? '<div class="flowfrom" style="margin-top:6px">Living costs and left over start from your profile</div>' : "")
       + '</div>'
+      + (leak > 0 ? '<div class="road-col reveal flowleak" style="margin-top:8px">'
+        + '<div class="flowhead">' + gmRupee(leak) + ' a month not tracked</div>'
+        + '<div class="flowfix">Put ' + gmRupee(leak) + ' a month into a SIP so it works for you</div></div>' : "")
       + '<div class="road-col reveal" style="margin-top:10px">' + meters + '</div>';
     h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12px">Numbers as a list</summary><div style="margin-top:6px">' + list + '</div></details>';
     h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12px">Edit the numbers</summary><div style="margin-top:6px">';
