@@ -4164,7 +4164,7 @@
       { key: "money", label: "Money", have: months, floor: 6, unit: "months", system: "Add a little to the emergency fund each month until it holds six months of spending" },
       { key: "growth", label: "Growth", have: hours.growth, floor: 3, unit: "h", system: "Block one hour to learn something that compounds" },
       { key: "rest", label: "Rest", have: free, floor: 10, unit: "h", system: "Keep ten free hours a week that belong to no one else" },
-      { key: "checkup", label: "Checkup", have: checkup, floor: 1, unit: "", system: "Book your yearly health check-up and put it in the calendar" }
+      { key: "checkup", label: "Check-up", have: checkup, floor: 1, unit: "", system: "Book your yearly health check-up and put it in the calendar" }
     ].map(function (s) {
       return { key: s.key, label: s.label, have: s.have, floor: s.floor, score: Math.max(0, Math.min(1, s.floor > 0 ? s.have / s.floor : 0)),
         unit: s.unit, system: s.system, detail: s.label + " " + gmVitSay(s.have, s.floor, s.unit) };
@@ -4172,33 +4172,29 @@
   };
   window.gmLifeVitalsHTML = function () {
     var rows = window.gmLifeVitals(G("gm_week", {}), (typeof gmVitals === "function" && window.P) ? gmVitals(window.P, life(), "household") : []);
-    var flow = ["var(--flow1)", "var(--flow2)", "var(--flow3)", "var(--flow4)"];
-    var cx = 150, cy = 150, maxLen = 92, PHI = Math.PI / 180, out = [];
-    var r1 = function (n) { return Math.round(n * 10) / 10; };
-    var petal = function (ang, len, w) {
-      var a = ang * PHI, tx = cx + Math.cos(a) * len, ty = cy + Math.sin(a) * len;
-      var p1x = cx + Math.cos(a + Math.PI / 2) * w, p1y = cy + Math.sin(a + Math.PI / 2) * w;
-      var p2x = cx + Math.cos(a - Math.PI / 2) * w, p2y = cy + Math.sin(a - Math.PI / 2) * w;
-      return "M" + cx + " " + cy + " Q" + r1(p1x) + " " + r1(p1y) + " " + r1(tx) + " " + r1(ty) + " Q" + r1(p2x) + " " + r1(p2y) + " " + cx + " " + cy + " Z";
+    // Seven plain bars, weakest first: each fills to where the person is, a line marks healthy (owner 2026-12-04: a
+    // decorative flower read as fake; a bar against a mark is the most honest picture of "how far from healthy").
+    var SCALE = 1.25;                                                   // the bar runs to 125% so "above healthy" shows
+    var sorted = rows.slice().sort(function (a, b) { return a.score - b.score; });
+    var bar = function (r) {
+      var raw = r.floor > 0 ? r.have / r.floor : 0, w = Math.max(2, Math.min(1, raw / SCALE) * 100), ok = raw >= 1;
+      var val = r.detail.slice(r.label.length + 1);
+      if (r.key === "checkup") val = ok ? "Done this year" : "Not in the last 12 months";
+      return '<div class="gm-vital-bar" data-key="' + r.key + '" title="' + esc(r.detail) + '" style="padding:6px 0">'
+        + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span>' + esc(r.label) + '</span>'
+        + '<span style="color:var(--muted)">' + esc(val) + '</span></div>'
+        + '<div style="position:relative;height:8px;border-radius:4px;background:var(--border);margin-top:4px" role="img" aria-label="' + esc(r.detail) + '">'
+        + '<div style="height:100%;width:' + w.toFixed(1) + '%;border-radius:4px;background:' + (ok ? "var(--flow3)" : "var(--flow1)") + '"></div>'
+        + '<div style="position:absolute;inset-block:-3px;inset-inline-start:' + (100 / SCALE).toFixed(1) + '%;width:2px;background:var(--text);opacity:.55"></div>'
+        + '</div></div>';
     };
-    rows.forEach(function (r, i) {
-      var ang = -90 + i * (360 / rows.length), len = Math.max(0.08, r.score) * maxLen, healthy = r.score >= 1;
-      // the healthy mark: a faint full-size petal behind, so the gap to healthy shows at a glance, even when a petal is empty
-      out.push('<path class="gm-petal-ghost" d="' + petal(ang, maxLen, 22) + '" fill="' + flow[i % 4] + '" fill-opacity="0.16" stroke="' + flow[i % 4]
-        + '" stroke-opacity="0.55" stroke-dasharray="3 3" stroke-width="1"></path>');
-      out.push('<path class="gm-petal' + (healthy ? " gm-healthy" : "") + '" data-key="' + r.key + '" d="' + petal(ang, len, 22)
-        + '" fill="' + flow[i % 4] + '" stroke="var(--card)" stroke-width="1.5"><title>' + esc(r.detail) + '</title></path>');
-      var la = ang * PHI, lx = cx + Math.cos(la) * (maxLen + 16), ly = cy + Math.sin(la) * (maxLen + 16) + 4;
-      out.push('<text class="gm-petal-label" x="' + r1(lx) + '" y="' + r1(ly) + '" font-size="11" fill="var(--muted)" text-anchor="middle">' + esc(r.label) + '</text>');
-    });
-    var svg = '<svg id="gmVitalsFlowerSvg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Life vitals: seven petals; a full petal is healthy, the dotted outline marks healthy">'
-      + out.join("") + '<circle cx="150" cy="150" r="7" fill="var(--flow1)"></circle></svg>';
+    var svg = '<div class="gm-vital-bars" style="width:100%">' + sorted.map(bar).join("") + '</div>';
     var short = rows[0];
     rows.forEach(function (r) { if (r.score < short.score) short = r; });
     return '<div class="road-col gm-vitals-flower" id="gmVitalsFlower" style="margin:10px 0">'
       + '<div style="font-weight:800;font-size:13.5px">Life vitals</div>'
-      + '<div style="display:flex;justify-content:center;margin:6px 0">' + svg + '</div>'
-      + '<div style="font-size:11.5px;color:var(--muted);text-align:center;margin-top:-4px">A petal that fills its dotted outline is healthy</div>'
+      + '<div style="margin:6px 0">' + svg + '</div>'
+      + '<div style="font-size:11.5px;color:var(--muted);margin-top:-2px">The thin line marks healthy. Weakest first.</div>'
       + '<div class="gm-vitals-line" style="font-size:12.5px;line-height:1.5">' + (short.score >= 1 ? "All seven are healthy this week. Keep the systems running." : esc(short.label) + ': ' + esc(short.system)) + '</div>'
       + (rows.some(function (r) { return r.key === "checkup" && r.score < 1; })
         ? '<button type="button" class="btn-sm" style="min-height:44px;margin-top:6px" onclick="gmCheckupDone()">I had my check-up this year</button>' : "")
