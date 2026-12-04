@@ -13377,8 +13377,8 @@
       if (mb !== null || (ess > 0 && swNum(p.sav) >= 0)) { var rw = mb !== null ? mb : swNum(p.sav) / ess; out.push({ id: "runway", t: "Buffer", v: rw.toFixed(1) + " months", st: rw < 3 ? "low" : rw < 6 ? "watch" : "good",
         why: "Months the emergency fund covers essentials and EMIs. A doctor would call it your reserve: below 3 months, one shock becomes a crisis.", fix: "Move a fixed amount into the emergency fund on salary day until it reaches 6 months." }); }
       var net = swNum(gmHouseholdIncome(p));
-      if (ms !== null || (net > 0 && swNum(p.exp) > 0)) { var sr = ms !== null ? ms : Math.round((net - swNum(p.exp) - emis) / net * 100); out.push({ id: "saving", t: "Saving rate", v: sr + "%", st: sr < 10 ? "low" : sr < 20 ? "watch" : "good",
-        why: "The share of take-home kept. An economist's rule of thumb: under 10% the future is borrowed from.", fix: "Raise the SIP by a small amount each salary day; see What we must earn on Money." }); }
+      if (ms !== null || (net > 0 && swNum(p.exp) > 0)) { var sr = ms !== null ? ms : Math.round((net - swNum(p.exp) - emis) / net * 100); out.push({ id: "saving", t: "Saving rate", v: sr + "% of take-home", st: sr < 10 ? "low" : sr < 20 ? "watch" : "good",
+        why: "The share of take-home kept. An economist's rule of thumb: under 10% of take-home the future is borrowed from.", fix: "Raise the SIP by a small amount each salary day; see What we must earn on Money." }); }
       var since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), sp = (G("gm_spend", []) || []).filter(function (x) { return x && x.d >= since; });
       if (sp.length >= 5 && swNum(p.exp) > 0) { var tot = sp.reduce(function (a, x) { return a + swNum(x.a); }, 0), r = Math.round(tot / swNum(p.exp) * 100);
         out.push({ id: "spend", t: "Spending this month", v: r + "% of plan", st: r > 110 ? "low" : r > 100 ? "watch" : "good",
@@ -14006,7 +14006,7 @@
     var form = '<label class="f-label" for="gmCallText">I expect\u2026</label>'
       + '<input id="gmCallText" maxlength="200" placeholder="a new client" aria-label="What you expect">'
       + '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap" role="group" aria-label="How confident">'
-      + CALL_CONFS.map(function (v) { return '<button type="button" class="btn-sm gm-call-chip' + (v === 70 ? " on" : "") + '" data-call-conf="' + v + '" aria-pressed="' + (v === 70 ? "true" : "false") + '" onclick="gmCallConf(this)">' + v + '%</button>'; }).join("")
+      + CALL_CONFS.map(function (v) { return '<button type="button" class="btn-sm gm-call-chip' + (v === 70 ? " on" : "") + '" data-call-conf="' + v + '" aria-pressed="' + (v === 70 ? "true" : "false") + '" onclick="gmCallConf(this)">' + v + '% sure</button>'; }).join("")
       + '</div><input type="hidden" id="gmCallConf" value="70">'
       + '<label class="f-label" style="margin-top:8px" for="gmCallDate">Judge it by</label>'
       + '<input type="date" id="gmCallDate" value="' + callYmd(def) + '" aria-label="Judge it by">'
