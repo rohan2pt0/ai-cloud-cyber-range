@@ -1,5 +1,5 @@
-// test272: the Wheel tab opens on "Life vitals", one flower of 7 petals for the vital few of a good life; the shortest
-// petal names one system to fix it. Owner 2026-12-04 (queue picture-vitals). Fake data only.
+// test272: the Wheel tab opens on "Life vitals", seven bars, weakest first for the vital few of a good life; the weakest
+// bar names one system to fix it. Owner 2026-12-04 (queue picture-vitals). Fake data only.
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -37,11 +37,12 @@ setTimeout(() => {
   const flower = w.gmLifeVitalsHTML ? w.gmLifeVitalsHTML() : "";
   const tmp = d.createElement("div"); tmp.innerHTML = flower;
   ok("the card is a road-col named Life vitals", /Life vitals/.test(tmp.textContent));
-  const petals = tmp.querySelectorAll(".gm-petal");
-  ok("the flower has seven petals", petals.length === 7, petals.length);
-  ok("each petal carries its label and have of floor", petals.length === 7 && Array.prototype.every.call(petals, p => {
-    const t = p.querySelector("title"); return !!t && /(Sleep|Movement|People|Money|Growth|Rest|Checkup)/.test(t.textContent) && / of /.test(t.textContent);
-  }));
+  const bars = tmp.querySelectorAll(".gm-vital-bar");
+  ok("seven bars, one per vital", bars.length === 7, bars.length);
+  ok("each bar says its label and have of healthy", bars.length === 7 && Array.prototype.every.call(bars, b =>
+    /(Sleep|Movement|People|Money|Growth|Rest|Check-up)/.test(b.getAttribute("title") || "") && / of /.test(b.getAttribute("title") || "")));
+  ok("weakest first: the first bar is the shortest", bars.length && bars[0].getAttribute("data-key") === "movement", bars.length && bars[0].getAttribute("data-key"));
+  ok("no decorative flower is left", !tmp.querySelector(".gm-petal, .gm-petal-ghost"));
   ok("the shortest petal names its system", /Movement/.test(tmp.textContent) && /walk/i.test(tmp.textContent));
   ok("the numbers are one tap away", /How we worked this out/.test(tmp.textContent));
   ok("a row reads as have of floor", /Sleep 56 h of 49 h a week/.test(tmp.textContent), (tmp.textContent.match(/Sleep[^A-Z]*/) || [""])[0]);
@@ -50,7 +51,7 @@ setTimeout(() => {
   setTimeout(() => {
     const card = d.getElementById("gmVitalsFlower");
     ok("the Wheel tab opens on Life vitals", !!card && /Life vitals/.test(card.textContent));
-    ok("the flower is drawn as an inline svg", !!(card && card.querySelector("svg")));
+    ok("the vitals are drawn as bars against a healthy mark", !!(card && card.querySelectorAll(".gm-vital-bar").length === 7));
     const wk = d.getElementById("gmWeekCard") || d.querySelector(".ws-lead");
     ok("it sits above the week card", !!(card && wk && (card.compareDocumentPosition(wk) & 4)));
     // review fix: the check-up petal can be filled with one tap, and the flower follows the week's hours
