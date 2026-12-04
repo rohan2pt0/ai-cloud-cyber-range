@@ -53,6 +53,15 @@ setTimeout(() => {
     ok("the flower is drawn as an inline svg", !!(card && card.querySelector("svg")));
     const wk = d.getElementById("gmWeekCard") || d.querySelector(".ws-lead");
     ok("it sits above the week card", !!(card && wk && (card.compareDocumentPosition(wk) & 4)));
+    // review fix: the check-up petal can be filled with one tap, and the flower follows the week's hours
+    w.localStorage.removeItem("gm_checkup_at"); w.goTab("wheel");
+    const btn = Array.from(d.querySelectorAll("#gmVitalsFlower button")).find(b => /check-up this year/.test(b.textContent));
+    ok("an empty check-up petal offers one tap to fill it", !!btn);
+    if (btn) btn.click();
+    ok("the tap records today's check-up", /^\d{4}-\d{2}-\d{2}$/.test(JSON.parse(w.localStorage.getItem("gm_checkup_at") || '""') || w.localStorage.getItem("gm_checkup_at") || ""), w.localStorage.getItem("gm_checkup_at"));
+    ok("after the tap the button is gone", !Array.from(d.querySelectorAll("#gmVitalsFlower button")).some(b => /check-up this year/.test(b.textContent)));
+    w.gmWeekSet("health", 0);
+    ok("changing the week's hours redraws the flower", /Movement: /.test((d.querySelector("#gmVitalsFlower .gm-vitals-line") || {}).textContent || ""));
     console.log("test272 Life vitals: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));
     w.close(); process.exit(F ? 1 : 0);
   }, 300);
