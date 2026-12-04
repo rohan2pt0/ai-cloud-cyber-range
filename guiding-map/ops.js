@@ -4200,6 +4200,8 @@
     return '<svg class="gmsankey" role="img" aria-label="' + esc(aria) + '" viewBox="0 0 ' + W + ' ' + f(H) + '" width="100%" preserveAspectRatio="xMidYMin meet">' + out.join("") + '</svg>';
   }
   window.gmFlowModel = gmFlowModel; window.gmSankey = gmSankey;
+  // The Money tab opens on the vital few and where the money goes (spec household-lens: "opened first on the money tab").
+  window.gmMoneyTopHTML = function () { try { return '<div class="gm-money-top" style="margin:12px 0">' + flowHTML() + '</div>'; } catch (e) { return ""; } };
   // The money picture, one panel per earner: swipe sideways and the last view is remembered on this device.
   function gmFlowPanels(track) { return Array.prototype.slice.call(track.querySelectorAll(".gm-swipe-panel")); }
   window.gmFlowSet = function (view) {
