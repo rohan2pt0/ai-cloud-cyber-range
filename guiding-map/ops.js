@@ -4162,6 +4162,7 @@
       H = Math.max(H, y - gap + padB);
     });
     var color = gmFlowColors(m), out = [], f = function (v) { return v.toFixed(1); };
+    var fmt = typeof m.fmt === "function" ? m.fmt : gmRupee;
     var stack = function (n, idxs) {   // where each link leaves (or enters) the node, in link order
       var tot = idxs.reduce(function (a, i) { return a + m.links[i].value; }, 0), cur = pos[n.id].y, map = {};
       idxs.forEach(function (i) { var bh = tot > 0 ? pos[n.id].h * m.links[i].value / tot : 0; map[i] = [cur, cur + bh]; cur += bh; });
@@ -4193,13 +4194,97 @@
       var x = colX[n.col] + nodeW + 5, halo = ' paint-order="stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round"';
       out.push('<rect x="' + colX[n.col] + '" y="' + f(p.y) + '" width="' + nodeW + '" height="' + f(p.h) + '" rx="2" fill="' + color[n.id] + '"></rect>');
       out.push('<text x="' + x + '" y="' + f(p.mid - 2) + '" font-size="11" fill="var(--muted)"' + halo + '>' + esc(n.label) + '</text>');
-      out.push('<text x="' + x + '" y="' + f(p.mid + 11) + '" font-size="12" font-weight="700" fill="var(--text)"' + halo + '>' + gmRupee(n.value)
+      if (!n.hideValue) out.push('<text x="' + x + '" y="' + f(p.mid + 11) + '" font-size="12" font-weight="700" fill="var(--text)"' + halo + '>' + fmt(n.value)
         + '<tspan font-size="10" font-weight="400" fill="var(--muted)"> ' + (n.value > 0 && pct < 1 ? '&lt;1' : pct) + '%</tspan></text>');
     });
-    var aria = "Where the money goes: " + m.nodes.map(function (n) { return n.label + " " + gmRupee(n.value); }).join("; ");
+    var aria = (m.title || "Where the money goes") + ": " + m.nodes.map(function (n) { return n.hideValue ? n.label : n.label + " " + fmt(n.value); }).join("; ");
     return '<svg class="gmsankey" role="img" aria-label="' + esc(aria) + '" viewBox="0 0 ' + W + ' ' + f(H) + '" width="100%" preserveAspectRatio="xMidYMin meet">' + out.join("") + '</svg>';
   }
   window.gmFlowModel = gmFlowModel; window.gmSankey = gmSankey;
+  // "Where your week goes" (queue picture-week): 168 hours as a flow picture, each band tied to a wheel area.
+  var GM_WEEK_BANDS = [
+    { key: "sleep", name: "Sleep", wheel: "health", def: 56 },
+    { key: "work", name: "Work", wheel: "career", def: 45 },
+    { key: "commute", name: "Commute", wheel: "career", def: 7 },
+    { key: "family", name: "Family & Friends", wheel: "family", def: 14 },
+    { key: "partner", name: "Partner", wheel: "love", def: 5 },
+    { key: "health", name: "Health", wheel: "health", def: 5 },
+    { key: "growth", name: "Personal Growth", wheel: "growth", def: 3 },
+    { key: "fun", name: "Fun & Recreation", wheel: "fun", def: 10 },
+    { key: "home", name: "Home & Chores", wheel: "env", def: 7 }
+  ];
+  var GM_WEEK_FLOORS = [
+    { wheel: "health", name: "Health", floor: 5 },
+    { wheel: "family", name: "Family & Friends", floor: 10 },
+    { wheel: "love", name: "Partner / Romance", floor: 4 },
+    { wheel: "growth", name: "Personal Growth", floor: 3 },
+    { wheel: "fun", name: "Fun & Recreation", floor: 5 }
+  ];
+  function gmWeekHours(hours) {
+    hours = hours && typeof hours === "object" ? hours : {};
+    var out = {};
+    GM_WEEK_BANDS.forEach(function (b) {
+      var v = hours[b.key];
+      if (v === undefined || v === null || v === "") v = b.def;
+      else { v = Number(v); if (!isFinite(v) || v < 0) v = 0; }
+      out[b.key] = v;
+    });
+    return out;
+  }
+  function gmWeekFormat(v) { return Math.round(Number(v) || 0) + " h"; }
+  window.gmWeekModel = function (hours) {
+    var h = gmWeekHours(hours), used = 0;
+    GM_WEEK_BANDS.forEach(function (b) { used += h[b.key]; });
+    var free = Math.max(0, 168 - used);
+    var nodes = [{ id: "week", col: 0, label: "Your week 168 h", value: 168, hideValue: true }], links = [];
+    GM_WEEK_BANDS.forEach(function (b) {
+      var id = "wk_" + b.key;
+      nodes.push({ id: id, col: 2, label: b.name + " " + gmWeekFormat(h[b.key]), value: h[b.key], wheel: b.wheel, hideValue: true });
+      links.push({ from: "week", to: id, value: h[b.key] });
+    });
+    nodes.push({ id: "wk_free", col: 2, label: "Free / unplanned " + gmWeekFormat(free), value: free, wheel: "fun", hideValue: true });
+    links.push({ from: "week", to: "wk_free", value: free });
+    return { nodes: nodes, links: links, fmt: gmWeekFormat, title: "Where your week goes", gross: 168, net: 168 };
+  };
+  function gmWeekFloorLine(hours) {
+    var h = gmWeekHours(hours), have = {};
+    GM_WEEK_BANDS.forEach(function (b) { have[b.wheel] = (have[b.wheel] || 0) + h[b.key]; });
+    var worst = null;
+    GM_WEEK_FLOORS.forEach(function (a) {
+      var gap = a.floor - (have[a.wheel] || 0);
+      if (!worst || gap > worst.gap) worst = { name: a.name, gap: gap, floor: a.floor };
+    });
+    if (worst && worst.gap > 0) return "Give " + worst.name + " " + worst.gap + " more hour" + (worst.gap === 1 ? "" : "s") + " a week";
+    return worst ? worst.name + " meets its healthy floor of " + worst.floor + " h a week" : "";
+  }
+  window.gmWeekCardHTML = function () {
+    var hours = G("gm_week", {}), shown = gmWeekHours(hours);
+    var inputs = GM_WEEK_BANDS.map(function (b) {
+      return '<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;font-size:13px">'
+        + '<span>' + esc(b.name) + '</span>'
+        + '<input type="number" inputmode="numeric" min="0" max="168" step="1" value="' + shown[b.key] + '"'
+        + ' aria-label="' + esc(b.name) + ' hours a week" style="width:88px;min-height:44px;border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--card);color:var(--text)"'
+        + ' onchange="gmWeekSet(\'' + b.key + '\',this.value)"></label>';
+    }).join("");
+    return '<div class="road-col gm-week" id="gmWeekCard" style="margin:6px 0 12px">'
+      + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Where your week goes</div>'
+      + gmSankey(window.gmWeekModel(hours))
+      + '<div style="font-size:13px;margin-top:8px">' + esc(gmWeekFloorLine(hours)) + '</div>'
+      + '<details class="gm-week-edit" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:13px;min-height:44px;display:flex;align-items:center">Change my hours</summary>'
+      + inputs + '</details></div>';
+  };
+  window.gmWeekSet = function (key, value) {
+    var hours = G("gm_week", {});
+    var v = Number(value); if (!isFinite(v) || v < 0) v = 0;
+    hours[key] = Math.min(168, Math.round(v));
+    S_("gm_week", hours);
+    var el = document.getElementById("gmWeekCard");
+    if (el) {
+      el.outerHTML = window.gmWeekCardHTML();
+      var d = document.querySelector("#gmWeekCard details.gm-week-edit");
+      if (d) d.open = true;
+    }
+  };
   // The Money tab opens on the vital few and where the money goes (spec household-lens: "opened first on the money tab").
   window.gmMoneyTopHTML = function () { try { return '<div class="gm-money-top" style="margin:12px 0">' + flowHTML() + '</div>'; } catch (e) { return ""; } };
   // The money picture, one panel per earner: swipe sideways and the last view is remembered on this device.
