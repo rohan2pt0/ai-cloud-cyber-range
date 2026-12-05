@@ -384,7 +384,10 @@
     rec.S = 30 * rec.sc / FW;                                                     // SVG units per metre
     rec.sim = copy(make(1 + recs.length * 7919), settled(rec.kmh)); rec.sim.seed = 1 + recs.length * 7919;
     seen.set(el, rec);
-    if (glInit()) {
+    // WebKit (Safari, and every browser on an iPhone or iPad) paints a canvas inside a scaled SVG's foreignObject at the wrong
+    // offset, so the cloth flew off the summit and drifted (owner 2026-12-05, iPad). There the shaded SVG flag, already settled
+    // by the same physics and placed exactly, is the one shown.
+    if (!webkitFo() && glInit()) {
       if (!styled) { styled = true; var st = doc.createElement("style"); st.textContent = ".sx-flag-gl>:not(foreignObject){visibility:hidden}.sx-flag-gl>foreignObject{overflow:visible}"; doc.head.appendChild(st); }
       var yTop = 0.6 / rec.S, yBot = -(rec.h - 0.6) / rec.S;
       rec.reg = rec.sign > 0 ? [-0.16, 1.0] : [-1.0, 0.16]; rec.reg.push(yBot - 0.03, yTop + 0.12); rec.yTop = yTop; rec.yBot = yBot;
@@ -400,6 +403,10 @@
     recs.push(rec);
     if (io) io.observe(el);
     return rec;
+  }
+  function webkitFo() {
+    var ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+    return /AppleWebKit/.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua);
   }
   function fallBack() { recs.forEach(function (r) { r.el.classList.remove("sx-flag-gl"); }); }
   function layout(rec) {
@@ -514,7 +521,7 @@
   window.SXCloth = {
     PHYS: PHYS, make: make, step: step, node: node, strain: strain, settled: settled, svgFaces: svgFaces,
     cols: NX, rows: NY, svgCols: SCI.length, svgRows: SRJ.length, unit: UNIT,
-    scan: function () { setTimeout(scan, 0); }, start: start, ready: function () { return glInit(); }, stats: stats,
+    webkitFo: webkitFo, scan: function () { setTimeout(scan, 0); }, start: start, ready: function () { return glInit(); }, stats: stats,
     setWind: function (f) { windFn = f; },
     // advance(dt): move every flag on the page dt seconds and draw it once (an audit's or a test's frame-by-frame look)
     advance: function (dt) { var w = windFn ? windFn() : null; scan(); recs.forEach(function (r) { step(r.sim, w ? w.speed : 8, dt); if (!(r.el.classList.contains("sx-flag-gl") && draw(r))) svgUpdate(r); }); }

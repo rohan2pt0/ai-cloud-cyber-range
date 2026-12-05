@@ -1,0 +1,1 @@
+iPad: the goal flag stays on the summit (Safari draws the real cloth at the wrong place, so the exact SVG flag shows there); a young age no longer reads Infinity% net worth; the goal mountain fills a tablet card.
