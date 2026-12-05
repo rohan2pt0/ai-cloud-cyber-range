@@ -277,7 +277,7 @@
   "tools/readme_sync.py",
   "tools/site_css.py",
   "tools/linkcheck.py",
-  "tools/pwa_publish.py", "tools/clutter_audit.js", "tools/portal_publish.py", "tools/tests/test_portal_publish.py", "tools/pages_csp.py", "tools/pages_csp_browser.py", "tools/tests/test_pages_csp.py",
+  "tools/pwa_publish.py", "tools/clutter_audit.js", "tools/line_length_check.js", "tools/portal_publish.py", "tools/tests/test_portal_publish.py", "tools/pages_csp.py", "tools/pages_csp_browser.py", "tools/tests/test_pages_csp.py",
   "tools/features_sync.py",
   "tools/release.py",
   "tools/estate_map.py",

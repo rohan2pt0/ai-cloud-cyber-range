@@ -933,7 +933,7 @@ function gmTwoOfYouHTML(){
   // health cover for the home, sized to the people in it: ₹5L a person, never under ₹10L (a planner's rule of thumb for a metro)
   var heads=2+((P.kids||[]).filter(function(k){return k&&k.name;}).length), hAim=Math.max(1000000,heads*500000);
   var hh=(a.health||0)+(b.health||0), hc=(hh>0?gmRag(hh>=hAim?"good":hh>=hAim*0.5?"watch":"low",money(hh)):gmRag("low","none"))+tgt("have "+money(hh)+"<br>need "+money(hAim)+" for "+heads+" people");
-  var why=function(t){ return '<div style="font-size:10.5px;line-height:1.35;margin-top:3px;opacity:.85;max-width:34em">'+t+'</div>'; };
+  var why=function(t){ return '<div style="font-size:10.5px;line-height:1.35;margin-top:3px;opacity:.85;max-width:28em">'+t+'</div>'; };
   h+='<tr><td style="'+td+'color:var(--muted)">Term cover, years of that person’s income'+why("If this person dies, the payout should replace 10 years of their pay before tax (planners say 10 to 15) and repay the loans they hold.")+'</td><td style="'+td+'text-align:end">'+yr(a)+'</td><td style="'+td+'text-align:end">'+yr(b)+'</td><td style="'+td+'text-align:end">—</td></tr>'
    +'<tr><td style="'+td+'color:var(--muted)">Retirement (EPF + NPS + PPF), years of income'+why("Savings locked for retirement, in years of pay before tax. The aim rises with age (Fidelity’s ladder): 1 year by 30, 3 by 40, 6 by 50, 8 by 60, 10 by 67.")+'</td><td style="'+td+'text-align:end">'+ry(a,P.dob)+'</td><td style="'+td+'text-align:end">'+ry(b,P.pdob)+'</td><td style="'+td+'text-align:end">—</td></tr>'
    +'<tr><td style="'+td+'color:var(--muted)">Health cover for the home'+why("Hospital cover for everyone at home: about ₹5L a person, never under ₹10L.")+'</td><td style="'+td+'"></td><td style="'+td+'"></td><td style="'+td+'text-align:end">'+hc+'</td></tr>'
@@ -20386,6 +20386,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       // clears the fixed vitals strip so the last card is never hidden under it.
       + "@media (min-width:900px) and (max-width:1023px){html body #sections{max-width:820px;margin-inline:auto}}"
       + "@media (min-width:1024px){html body #sections{max-width:1180px;margin-inline:auto;padding-bottom:84px}}"
+      + "@media (min-width:1024px){html body #sections p,html body #sections .info{max-width:34em}}"
       // Offer scores reuse the Wheel's keycaps (one visual language); must-have status is a small round mark, not a box.
       + "html body .gm-scale{margin-top:6px;max-width:360px}html body .gm-key{display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}"
       + ".gm-gate{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;border:1.8px solid currentColor;font-weight:800;font-size:13px;background:var(--card)}"

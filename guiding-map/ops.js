@@ -12873,6 +12873,7 @@
       // clears the fixed vitals strip so the last card is never hidden under it.
       + "@media (min-width:900px) and (max-width:1023px){html body #sections{max-width:820px;margin-inline:auto}}"
       + "@media (min-width:1024px){html body #sections{max-width:1180px;margin-inline:auto;padding-bottom:84px}}"
+      + "@media (min-width:1024px){html body #sections p,html body #sections .info{max-width:34em}}"
       // Offer scores reuse the Wheel's keycaps (one visual language); must-have status is a small round mark, not a box.
       + "html body .gm-scale{margin-top:6px;max-width:360px}html body .gm-key{display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}"
       + ".gm-gate{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;border:1.8px solid currentColor;font-weight:800;font-size:13px;background:var(--card)}"
