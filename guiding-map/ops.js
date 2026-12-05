@@ -3958,7 +3958,7 @@
       var r = num(p.rent); if (r <= 0) return;
       var s = ownMyShare(p), mineR = r * s / 100;
       var amt = Math.round(view === "partner" ? (r - mineR) : view === "me" ? mineR : r);   // whole rupees
-      if (amt > 0) { rentView += amt; rentNodes.push({ name: (p.n || p.name || p.tenant || ("Property " + (i + 1))), amt: amt }); }
+      if (amt > 0) { rentView += amt; rentNodes.push({ name: gmShortName(p.n || p.name || p.tenant || ("Property " + (i + 1))), amt: amt }); }
     });
     net += rentView;
     var emisAll = loans.reduce(function (a, x) { return a + num(x && x.emi); }, 0);
@@ -3994,9 +3994,9 @@
     var add = function (id, col, label, value) { nodes.push({ id: id, col: col, label: label, value: value, in: value, out: value }); };
     add("gross", 0, "Gross pay", gross);
     if (pin > 0) add("pin", 0, "Partner (pay not added)", pin);
-    rentNodes.forEach(function (rn, i) { add("rent" + i, 0, "Rent: " + rn.name, rn.amt); });
+    rentNodes.forEach(function (rn, i) { var nm = rn.name.length > 14 ? rn.name.slice(0, 13).trim() + "\u2026" : rn.name; add("rent" + i, 0, "Rent \u00b7 " + nm, rn.amt); });   // fits before the middle bar
     if (tax > 0) add("tax", 1, "Tax & deductions", tax);
-    add("net", 1, "Take-home", net);
+    add("net", 1, rentView > 0 ? "After tax, with rent" : "Take-home", net);
     if (short > 0) add("short", 1, "Short", short);
     if (tax > 0) links.push({ from: "gross", to: "tax", value: tax });
     links.push({ from: "gross", to: "net", value: payNet });
@@ -4012,7 +4012,7 @@
       if (fromShort > 0) links.push({ from: "short", to: id, value: fromShort });
       netLeft -= fromNet;
     });
-    return { nodes: nodes, links: links, gross: gross, net: net, payNet: payNet, rent: rentView, tax: tax, outflows: outflows, left: left, short: short, view: view };
+    return { nodes: nodes, links: links, gross: gross, net: net, payNet: payNet, rent: rentView, tax: tax, outflows: outflows, left: left, short: short, view: view, moneyIn: gross + rentView + pin };
   }
   function gmRupee(v) { return "\u20b9" + Number(v || 0).toLocaleString("en-IN"); }
   // A money number is never a bare %: it says the rupees, the % of a named base, the healthy band in rupees and %
@@ -4216,6 +4216,21 @@
   // One inline SVG (viewBox, width 100%): three columns, cubic bands. Small items keep a minimum height and a
   // gap, so no two labels overlap. No animation, so reduced motion is respected by default.
   var gmSankeySeq = 0;
+  // A name fit for a label: underscores become spaces, one space between words, at most 22 characters.
+  // The total that comes in, said once above the picture; every % in the picture is of this number.
+  function gmMoneyInLine(m) {
+    if (!m || !(m.moneyIn > 0)) return "";
+    var parts = [];
+    if (m.gross > 0) parts.push("pay " + gmRupee(m.gross));
+    if (m.rent > 0) parts.push("rent " + gmRupee(m.rent));
+    if (m.moneyIn - m.gross - m.rent > 0) parts.push("partner " + gmRupee(m.moneyIn - m.gross - m.rent));
+    return '<div class="gm-money-in" style="margin:4px 0 8px"><div style="font-size:20px;font-weight:800;color:var(--text)">'
+      + gmRupee(m.moneyIn) + ' <span style="font-size:13px;font-weight:600;color:var(--muted)">comes in each month</span></div>'
+      + (parts.length > 1 ? '<div style="font-size:12px;color:var(--muted)">' + esc(parts.join(" + ")) + ' \u00b7 every % below is of this total</div>' : '') + '</div>';
+  }
+  window.gmMoneyInLine = gmMoneyInLine;
+  function gmShortName(t) { t = String(t || "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim(); return t.length > 22 ? t.slice(0, 21).trim() + "\u2026" : t; }
+  window.gmShortName = gmShortName;
   function gmSankey(m) {
     // Phone-first: drawn at 360 units wide, so on a phone 1 unit is about 1 pixel and the text stays at its real size.
     // Bars are true to scale; every node also gets a label slot of at least SLOT units, and the picture grows taller
@@ -4263,7 +4278,8 @@
         + ' Z" fill="url(#' + gid + '-' + i + ')" opacity="0.30"></path>');
     });
     m.nodes.forEach(function (n) {
-      var p = pos[n.id], whole = n.col === 2 ? (m.net || m.gross) : m.gross, pct = whole > 0 ? Math.round(n.value / whole * 100) : 0;
+      var p = pos[n.id], whole = m.moneyIn || (n.col === 2 ? (m.net || m.gross) : m.gross),   // one base: all money in (owner 2026-12-05)
+         pct = whole > 0 ? Math.round(n.value / whole * 100) : 0;
       var x = colX[n.col] + nodeW + 5, halo = ' paint-order="stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round"';
       out.push('<rect x="' + colX[n.col] + '" y="' + f(p.y) + '" width="' + nodeW + '" height="' + f(p.h) + '" rx="2" fill="' + color[n.id] + '"></rect>');
       out.push('<text x="' + x + '" y="' + f(p.mid - 2) + '" font-size="11" fill="var(--muted)"' + halo + '>' + esc(n.label) + '</text>');
@@ -4506,7 +4522,7 @@
     var panel = function (v) {
       var on = v[0] === cur;
       return '<section class="gm-swipe-panel' + (on ? " is-shown" : "") + '" data-view="' + v[0] + '" aria-label="' + v[1] + '" aria-hidden="' + (on ? "false" : "true") + '">'
-        + '<div class="flowhead">' + viewName(v[0]) + "</div>" + gmSankey(gmFlowModel(pr || {}, raw, v[0])) + '</section>';
+        + '<div class="flowhead">' + viewName(v[0]) + "</div>" + gmMoneyInLine(gmFlowModel(pr || {}, raw, v[0])) + gmSankey(gmFlowModel(pr || {}, raw, v[0])) + '</section>';
     };
     var dots = views.map(function (v) {
       var on = v[0] === cur;
@@ -4514,7 +4530,7 @@
     }).join("");
     var h = gmVitalsCardHTML(cur)
       + '<div class="cat-t">\u{1F4B8} Where the money goes</div>'
-      + '<div class="road-col reveal" style="margin-top:8px"><div class="flowhead">Where every rupee of your take-home goes' + fromP(incFromP) + '</div>'
+      + '<div class="road-col reveal" style="margin-top:8px"><div class="flowhead">Where every rupee that comes in goes' + fromP(incFromP) + '</div>'
       + '<div class="gm-swipe" id="gmFlowTrack" data-view="' + cur + '" tabindex="0" aria-label="Swipe sideways to see each earner" onkeydown="gmFlowKey(event)">'
       + views.map(panel).join("") + '</div>'
       + '<div class="gm-swipe-dots" role="group" aria-label="Choose whose money to show">' + dots + '</div>'
