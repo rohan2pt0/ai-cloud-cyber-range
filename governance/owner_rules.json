@@ -1,9 +1,9 @@
 {
  "about": "The owner's repeated asks, each turned into a check that runs on every change, so he never has to ask twice (owner 2026-12-05; the 'fix the code, not the prompt' lesson). state held = a test or audit enforces it; queued = the test is dated in the queue; judgment = cannot be a test, kept short. Fitness owner-rules-held fails a held rule whose check file is missing, a queued rule without a queue id and due date, and more queued rules than queued_baseline. The navigator hook names the matching rule when the owner asks again.",
- "queued_baseline": 5,
+ "queued_baseline": 4,
  "rules": [
   {"id": "no-bare-percent", "ask": "Never a bare %: say the base, the rupees, the healthy band and the gap", "asked": 4, "state": "held", "check": "guiding-map/tests/test261.js", "match": ["bare %", "percent", "ambiguous", "%"]},
-  {"id": "one-base-and-total", "ask": "Show the total (pay plus rent) and use one base for every %", "asked": 1, "state": "queued", "queue": "flow-total", "due": "2026-12-06", "check": "guiding-map/tests/test276.js", "match": ["total", "clubbing", "base"]},
+  {"id": "one-base-and-total", "ask": "Show the total (pay plus rent) and use one base for every %", "asked": 1, "state": "held", "check": "guiding-map/tests/test276.js", "match": ["total", "clubbing", "base"]},
   {"id": "facts-true", "ask": "Every money fact must be true: who pays each loan, rent counted once", "asked": 2, "state": "held", "check": "guiding-map/tests/test268.js", "match": ["factually", "anomal", "incorrect", "wrong"]},
   {"id": "where-i-look", "ask": "Put the vital cards where I look first (the Money tab)", "asked": 1, "state": "held", "check": "guiding-map/tests/test270.js", "match": ["can't see", "cannot see", "not visible", "where is"]},
   {"id": "picture-first", "ask": "Pictures first, numbers one tap away", "asked": 3, "state": "held", "check": "guiding-map/tests/test272.js", "match": ["visual", "diagram", "picture", "image"]},
