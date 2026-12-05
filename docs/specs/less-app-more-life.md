@@ -1,0 +1,59 @@
+# Less app, more life: the strategy for an autonomous system people barely notice
+
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟡 Partly built.** Strategy set: ambient, glance, depth; evidence first. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
+Owner, 2026-12-05. Status: strategy; it orders `visual-calm`, `picture-first`, `agentic-life-os` and the friction budget.
+
+## The reframe (first principles)
+
+The Life OS exists to take work off a person's mind. So **success is less time inside the app, with life measurably
+better**, not more engagement. Decluttering screens is necessary but not enough: the biggest cut in friction is the
+screen the person never has to open.
+
+## Three layers, by how often a person meets them
+
+| Layer | Share of contact (goal) | What it is | Built from |
+|---|---|---|---|
+| **Ambient** | about 80% | the estate comes to the person: one weekly message with the one action, entries in their own calendar, sharing a bill or SMS from any app | `in-the-calendar`, web push, the share sheet, `agent-capture` |
+| **Glance** | about 15% | Today is the only home: one picture, one sentence, one action, then done | `picture-first`, `one-open-action`, `visual-calm` |
+| **Depth** | about 5% | every number, source and setting, one tap away under plain headings, nothing deleted | progressive disclosure, How we worked this out |
+
+## What research and the field agree on (by reference, December 2026)
+
+- **Progressive disclosure** cuts mental effort without removing features, if hidden detail keeps a clear cue to find it
+  (Nielsen; Interaction Design Foundation; Monzo's transfer flow is a known finance example).
+- **AI fatigue is real.** Proactive suggestions that interrupt instead of help are the main complaint; people want
+  control. The answer is **graduated autonomy**: per area, the person picks suggest only, act with undo, or act alone,
+  and the estate tracks how often they correct it (correction rate).
+- **Lessons from failed assistants:** never overconfident, always easy to dismiss, always says what it did and how to
+  undo it, and acts only inside permissions the person set.
+- **Interfaces that adapt:** what a person uses rises, what they never use folds away, on their device only.
+
+## Two budgets, one design
+
+| | Worst resources (no Claude, no money, offline phone) | Best resources |
+|---|---|---|
+| Capture | paste or share a message; rules read it (exists today) | a private on-device model reads bills, photos and voice |
+| Nudges | calendar entries the person imported once | a weekly message plus a home-screen widget and voice |
+| Adapting | on-device counts fold what is not used | the same, plus a monthly 5-person usability round |
+| Building | rules and templates; the hourly open-model builder | Claude for design and review, a designer's pass, native apps |
+
+The worst-resource column must always work: it is the floor (`amoeba`, `trust-is-the-product`, the continuity test).
+Everything in the best column is an upgrade on top, never a dependency.
+
+## How we know it worked (the north star)
+
+1. **Minutes a week** the person spends in the app to keep life on track: goes down.
+2. **Life vitals**: the seven bars move towards healthy.
+3. **Correction rate** of the agent's proposals: goes down.
+4. **Taps** for the top ten journeys (`friction-budget`) and the **clutter** per tab (`visual_budget.json`): go down.
+
+## Order (80/20)
+
+1. Evidence first: on-device usage counts and three real people (owner, partner, a parent) doing one task each.
+2. Today as the only home, and the weekly message: the ambient layer.
+3. The Money and Life declutter (`calm-money`, `calm-life`).
+4. The autonomy dial per area, with the correction rate.
+5. Speed on a mid-range Android, larger text, Hindi and Marathi.
