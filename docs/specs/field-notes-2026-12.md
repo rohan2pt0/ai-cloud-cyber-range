@@ -1,5 +1,9 @@
 # Field notes, December 2026: what the best builders do, and where it applies here
 
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟡 Partly built.** Notes taken; seven items queued with dates. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
 Owner, 2026-12-05. Cues from public posts and articles the owner shared, paraphrased, each with the place in SecuRAX it
 improves and its queue item. Claims from posts are leads, not facts: each is checked before it changes anything.
 
