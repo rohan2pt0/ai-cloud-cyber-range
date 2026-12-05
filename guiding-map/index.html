@@ -9873,7 +9873,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   var PROP_RULES = {
     val: { min: 0, max: 100000, lakh: true }, loan: { min: 0, max: 100000, lakh: true },
     rent: { min: 0, max: 10000000 }, emi: { min: 0, max: 10000000 }, out: { min: 0, max: 100000000 },
-    rate: { min: 0, max: 30 }, trend: { min: 0, max: 30 }, vac: { min: 0, max: 12, int: true },
+    rate: { min: 0, max: 30 }, trend: { min: -30, max: 30 }, vac: { min: 0, max: 12, int: true },
     rentDay: { min: 1, max: 28, int: true }, maintDay: { min: 1, max: 28, int: true }, months: { min: 1, max: 60, int: true },
     fee: { min: 0, max: 1000000 }, escal: { min: 0, max: 30 }, prepay: { min: 0, max: 1000000000 }, altYield: { min: 0, max: 20 },
     share: { min: 1, max: 99, int: true }, deposit: { min: 0, max: 100000000 }, maint: { min: 0, max: 10000000 }, start: { date: true }, taxDue: { date: true }
@@ -11310,7 +11310,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
           + (b.trend === null ? 'Add the price trend to finish.' : 'Add the ' + gmPaPct(b.trend) + '% a year price trend and take off 0.5% for costs: total ' + gmPaPct(b.total) + '% a year, against the safe ' + A.safe + '%.') + '</div>';
       });
       A.order.forEach(function (s) { h += '<div>' + esc(s.line) + '</div>'; });
-      h += '<div>Tax: about 12.5% of the gain; check with a CA.</div>';
+      h += '<div>Tax (India): about 12.5% of the long-term gain; reinvesting in a home or 54EC bonds can save it; check with a CA.</div>';
       h += '</div></details></div>';
       return h;
     } catch (e) { return ""; }
@@ -11333,7 +11333,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       ["rent", "Monthly rent received (\u20b9)", "18000"], ["loan", "Outstanding loan (\u20b9 lakh)", "32"],
       ["rate", "Interest rate (%)", "7.25"], ["emi", "Monthly EMI (\u20b9)", "26000"],
       ["out", "Annual outgo \u2014 society + property tax + repairs (\u20b9)", "48000"],
-      ["trend", "Price trend (% a year, asked once)", "5"],
+      ["trend", "Price trend (% a year, minus if falling)", "5"],
       ["vac", "Vacant months per year (realistic, not hoped-for)", "1"]];
       var homeRow = function (name, res, status, problem) {
         return '<div class="gm-prop-row" data-pi="' + i + '" style="min-height:44px;padding:8px 0">'

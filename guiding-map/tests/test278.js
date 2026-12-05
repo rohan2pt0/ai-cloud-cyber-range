@@ -36,7 +36,7 @@ setTimeout(() => {
   ok("the card names the best action in one sentence", /Sell Flat B/.test(card));
   ok("the card draws one bar per home, against a line at 5%", (card.match(/gm-pa-bar\b/g) || []).length === 2 && /gm-pa-safe/.test(card) && /5%/.test(card));
   ok("the card lists the money-first order", (card.match(/gm-pa-step\b/g) || []).length === 3);
-  ok("the working shows each number and the tax note", /How we worked this out/.test(card) && /12\.5% of the gain; check with a CA/i.test(card));
+  ok("the working shows each number and the tax note", /How we worked this out/.test(card) && /Tax \(India\): about 12\.5% of the long-term gain.*check with a CA/i.test(card));
   ok("no NaN, Infinity or undefined in the card", !/NaN|Infinity|undefined/.test(card));
   const selfOnly = w.gmPropAdviceHTML([{ n: "Our home", use: "self", val: "120" }], w.P, vitals);
   ok("no card when a property is self-used", selfOnly === "", selfOnly.slice(0, 80));
@@ -46,6 +46,9 @@ setTimeout(() => {
   w.localStorage.setItem("gm_props", JSON.stringify([{ n: "Our home", use: "self", val: "120" }]));
   w.goTab("prop"); w.renderAll();
   ok("the Property tab shows no card when a home is lived in", !d.getElementById("gmPropAdvice"));
+  // review fix: a falling market is a negative trend and must lead to "sell"
+  const fall = w.gmPropAdvice([{ n: "Down", use: "letout", val: "50", rent: "10000", trend: "-2" }, { n: "Up", use: "letout", val: "80", rent: "20000", trend: "7" }], w.P, []);
+  ok("a falling price trend leads to sell", fall.best.kind === "sell" && fall.best.name === "Down", JSON.stringify(fall.best));
   console.log("test278 property keep/sell advice: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));
   w.close(); process.exit(F ? 1 : 0);
 }, 900);
