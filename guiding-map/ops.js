@@ -4213,8 +4213,38 @@
     });
     return c;
   }
-  // One inline SVG (viewBox, width 100%): three columns, cubic bands. Small items keep a minimum height and a
-  // gap, so no two labels overlap. No animation, so reduced motion is respected by default.
+  // One inline SVG (viewBox, width 100%): three columns, cubic bands that grow once and settle. Small items keep a
+  // minimum height and a gap, so no two labels overlap. A band or a bar can be lit to read it in words (owner 2026-12-05).
+  function gmFlowRoot(el) { while (el && !(el.classList && el.classList.contains("gmsankey"))) el = el.parentNode; return el; }
+  function gmFlowReset(root) {
+    if (!root || !root.querySelectorAll) return;
+    Array.prototype.forEach.call(root.querySelectorAll(".gmflow-band,.gmflow-bar"), function (b) { b.style.opacity = ""; if (b.classList) b.classList.remove("is-chosen"); });
+    var cap = root.querySelector(".gmsankey-cap"); if (cap) cap.textContent = "";
+  }
+  function gmFlowLight(el, root) {
+    if (el.classList) el.classList.add("is-chosen");
+    Array.prototype.forEach.call(root.querySelectorAll(".gmflow-band,.gmflow-bar"), function (b) { b.style.opacity = b === el ? "0.85" : "0.15"; });
+    var cap = root.querySelector(".gmsankey-cap"); if (cap) cap.textContent = el.getAttribute("data-cap") || "";
+  }
+  window.gmFlowPick = function (ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    var el = ev && (ev.currentTarget || ev.target); if (!el) return;
+    var root = gmFlowRoot(el); if (!root) return;
+    var chosen = el.classList && el.classList.contains("is-chosen");
+    if (chosen && Date.now() - (el.__gmFocusAt || 0) < 600) return;   // the tap's own focus already lit it
+    gmFlowReset(root);
+    if (!chosen) gmFlowLight(el, root);                              // tap the lit one again to clear
+  };
+  window.gmFlowFocus = function (ev) {
+    var el = ev && (ev.currentTarget || ev.target); if (!el || (el.classList && el.classList.contains("is-chosen"))) return;
+    var root = gmFlowRoot(el); if (!root) return;
+    gmFlowReset(root); el.__gmFocusAt = Date.now(); gmFlowLight(el, root);
+  };
+  window.gmFlowPickKey = function (ev) {
+    if (!ev || ev.key !== "Escape") return;
+    if (ev.preventDefault) ev.preventDefault();
+    gmFlowReset(gmFlowRoot(ev.currentTarget || ev.target));
+  };
   var gmSankeySeq = 0;
   // A name fit for a label: underscores become spaces, one space between words, at most 22 characters.
   // The total that comes in, said once above the picture; every % in the picture is of this number.
@@ -4235,7 +4265,7 @@
     // Phone-first: drawn at 360 units wide, so on a phone 1 unit is about 1 pixel and the text stays at its real size.
     // Bars are true to scale; every node also gets a label slot of at least SLOT units, and the picture grows taller
     // rather than squeezing labels together, so the smallest rupee still has its own readable line.
-    var W = 360, padT = 8, padB = 8, nodeW = 8, gap = 8, SLOT = 30, base = 240;
+    var W = 360, padT = 8, padB = 8, nodeW = 10, gap = 8, SLOT = 30, base = 240;
     var colX = [0, 118, 238], byId = {}, cols = [[], [], []], pos = {};
     m.nodes.forEach(function (n) { byId[n.id] = n; (cols[n.col] || cols[2]).push(n); });
     var biggest = Math.max.apply(null, cols.map(function (l) { return l.reduce(function (a, n) { return a + n.value; }, 0); }).concat([1]));
@@ -4249,8 +4279,13 @@
       });
       H = Math.max(H, y - gap + padB);
     });
+    H += 24;                                                         // room for the caption line under the picture
     var color = gmFlowColors(m), out = [], f = function (v) { return v.toFixed(1); };
     var fmt = typeof m.fmt === "function" ? m.fmt : gmRupee;
+    var unit = m.capUnit || "all money in";
+    var pctOf = function (n) { var whole = m.moneyIn || (n.col === 2 ? (m.net || m.gross) : m.gross), pct = whole > 0 ? Math.round(n.value / whole * 100) : 0; return n.value > 0 && pct < 1 ? "<1" : String(pct); };
+    var bandCap = function (l) { return byId[l.from].label + " to " + byId[l.to].label + ": " + fmt(l.value); };
+    var barCap = function (n) { return n.hideValue ? n.label : (n.label + ": " + fmt(n.value) + ", " + pctOf(n) + "% of " + unit); };
     var stack = function (n, idxs) {   // where each link leaves (or enters) the node, in link order
       var tot = idxs.reduce(function (a, i) { return a + m.links[i].value; }, 0), cur = pos[n.id].y, map = {};
       idxs.forEach(function (i) { var bh = tot > 0 ? pos[n.id].h * m.links[i].value / tot : 0; map[i] = [cur, cur + bh]; cur += bh; });
@@ -4273,19 +4308,26 @@
     out.push('</defs>');
     m.links.forEach(function (l, i) {
       var a = ob[l.from][i], t = ib[l.to][i], x0 = colX[byId[l.from].col] + nodeW, x1 = colX[byId[l.to].col], mid = (x0 + x1) / 2;
-      out.push('<path d="M' + x0 + ',' + f(a[0]) + ' C' + mid + ',' + f(a[0]) + ' ' + mid + ',' + f(t[0]) + ' ' + x1 + ',' + f(t[0])
+      var cap = bandCap(l);
+      out.push('<path class="gmflow-band" style="animation-delay:' + (i * 40) + 'ms" tabindex="0" role="button" aria-label="' + esc(cap) + '" data-cap="' + esc(cap) + '"'
+        + ' onclick="gmFlowPick(event)" onfocus="gmFlowFocus(event)" onkeydown="gmFlowPickKey(event)"'
+        + ' d="M' + x0 + ',' + f(a[0]) + ' C' + mid + ',' + f(a[0]) + ' ' + mid + ',' + f(t[0]) + ' ' + x1 + ',' + f(t[0])
         + ' L' + x1 + ',' + f(Math.max(t[1], t[0] + 1)) + ' C' + mid + ',' + f(Math.max(t[1], t[0] + 1)) + ' ' + mid + ',' + f(Math.max(a[1], a[0] + 1)) + ' ' + x0 + ',' + f(Math.max(a[1], a[0] + 1))
-        + ' Z" fill="url(#' + gid + '-' + i + ')" opacity="0.30"></path>');
+        + ' Z" fill="url(#' + gid + '-' + i + ')" opacity="0.45"></path>');
     });
     m.nodes.forEach(function (n) {
       var p = pos[n.id], whole = m.moneyIn || (n.col === 2 ? (m.net || m.gross) : m.gross),   // one base: all money in (owner 2026-12-05)
          pct = whole > 0 ? Math.round(n.value / whole * 100) : 0;
-      var x = colX[n.col] + nodeW + 5, halo = ' paint-order="stroke" stroke="var(--card)" stroke-width="3" stroke-linejoin="round"';
-      out.push('<rect x="' + colX[n.col] + '" y="' + f(p.y) + '" width="' + nodeW + '" height="' + f(p.h) + '" rx="2" fill="' + color[n.id] + '"></rect>');
-      out.push('<text x="' + x + '" y="' + f(p.mid - 2) + '" font-size="11" fill="var(--muted)"' + halo + '>' + esc(n.label) + '</text>');
-      if (!n.hideValue) out.push('<text x="' + x + '" y="' + f(p.mid + 11) + '" font-size="12" font-weight="700" fill="var(--text)"' + halo + '>' + fmt(n.value)
+      var x = colX[n.col] + nodeW + 5, halo = ' paint-order="stroke" stroke="var(--card)" stroke-width="2" stroke-linejoin="round"';
+      var cap = barCap(n);
+      out.push('<rect class="gmflow-bar" tabindex="0" role="button" aria-label="' + esc(cap) + '" data-cap="' + esc(cap) + '"'
+        + ' onclick="gmFlowPick(event)" onfocus="gmFlowFocus(event)" onkeydown="gmFlowPickKey(event)"'
+        + ' x="' + colX[n.col] + '" y="' + f(p.y) + '" width="' + nodeW + '" height="' + f(p.h) + '" rx="5" fill="' + color[n.id] + '"></rect>');
+      out.push('<text x="' + x + '" y="' + f(p.mid - 2) + '" font-size="11" fill="var(--muted)" style="animation-delay:350ms"' + halo + '>' + esc(n.label) + '</text>');
+      if (!n.hideValue) out.push('<text x="' + x + '" y="' + f(p.mid + 11) + '" font-size="13" font-weight="700" fill="var(--text)" style="animation-delay:700ms"' + halo + '>' + fmt(n.value)
         + '<tspan font-size="10" font-weight="400" fill="var(--muted)"> ' + (n.value > 0 && pct < 1 ? '&lt;1' : pct) + '%</tspan></text>');
     });
+    out.push('<text class="gmsankey-cap" x="0" y="' + f(H - 6) + '" font-size="11" fill="var(--muted)"></text>');
     var aria = (m.title || "Where the money goes") + ": " + m.nodes.map(function (n) { return n.hideValue ? n.label : n.label + " " + fmt(n.value); }).join("; ");
     return '<svg class="gmsankey" role="img" aria-label="' + esc(aria) + '" viewBox="0 0 ' + W + ' ' + f(H) + '" width="100%" preserveAspectRatio="xMidYMin meet">' + out.join("") + '</svg>';
   }
@@ -9619,6 +9661,13 @@
       + "html[data-theme=dark]{--flow1:#2f8f98;--flow2:#d4af37;--flow3:#1f9f78;--flow4:#c47a4e}"
       + ".flowhead{font-size:12px;color:var(--muted);margin-bottom:6px}"
       + ".gmsankey{display:block;width:100%;max-width:560px;margin-inline:auto;height:auto;margin-top:6px}"
+      + ".gmsankey .gmflow-band{clip-path:inset(0 0 0 0);animation:gmflowgrow .7s cubic-bezier(.22,.61,.36,1) both}"
+      + ".gmsankey text{animation:gmflowpaint .4s ease-out both}"
+      + ".gmsankey .gmflow-band:focus,.gmsankey .gmflow-bar:focus{outline:none}"
+      + ".gmsankey .gmflow-band:focus-visible,.gmsankey .gmflow-bar:focus-visible{outline:none;stroke:var(--gold);stroke-width:1.5}"
+      + "@keyframes gmflowgrow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}"
+      + "@keyframes gmflowpaint{from{opacity:0}to{opacity:1}}"
+      + "@media (prefers-reduced-motion:reduce){.gmsankey .gmflow-band,.gmsankey .gmflow-bar,.gmsankey text{animation:none!important}}"
       + ".gm-vital-bars{display:block;width:100%;max-width:560px;margin-inline:auto}"
       + ".gm-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:10px}"
       + ".gm-swipe-panel{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start}"
