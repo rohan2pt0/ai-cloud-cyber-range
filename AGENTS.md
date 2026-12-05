@@ -297,6 +297,10 @@ written down, are then lost. So:
 1. **Single points of failure.** What stops if one machine, host, account, key or person is gone? (`./securax resilience`; the register in doc 131.)
    Add a second node, active-active where it can be, active-passive where it cannot.
 2. **Friction.** Any login, step or screen a person repeats or needs a manual for? (`one-door`; `governance/identity.json`; fitness `signin-declared`.) Guest first.
+   Walk the change as a first-time person on a phone, then as a tired one at night: count the taps, the words read and the
+   facts typed to the result. Each must be the fewest possible: the estate fills what it can, asks one fact at a time,
+   and never asks twice. The friction budget (`least-friction`, owner 2026-12-05) holds the taps of the top journeys and
+   only goes down.
 3. **UI and UX.** Both themes, every device (`every-device`: phones, iPhone SE to Pro Max, iPad both ways, laptop, desktop), keyboard,
    offline, no page errors, no contrast failures, in a real browser, not only jsdom (`python3 guiding-map/tests/ui_audit.py OUTDIR`,
    `python3 guiding-map/tests/device_audit.py OUTDIR`).
