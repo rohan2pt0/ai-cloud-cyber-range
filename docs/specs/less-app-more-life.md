@@ -71,3 +71,15 @@ Everything in the best column is an upgrade on top, never a dependency.
 Still to read (the searches did not reach them): McKinsey, BCG and Bain on agentic AI for consumers; Google's People + AI
 Guidebook; Apple's guidelines for machine learning; Indian institutes' work on design for first-time digital users. Queue
 `research-round-2`.
+
+## The Life OS as a whole: what wellbeing research says to change (added 2026-12-05)
+
+| Source (by reference) | Finding | What changes in the Life OS |
+|---|---|---|
+| Gallup, five elements of wellbeing (study across 150+ countries) | five universal areas: career, social, financial, physical, community; 66% do well in at least one, only 7% thrive in all five | The wheel moves from **8 areas to 5**, grouped by Gallup's elements (data kept, areas merged): Career & purpose, Money, Health, People (family, partner, friends), Community & home. Fewer choices, a research-backed shape, and "thriving in all five" becomes the long goal |
+| McKinsey Health Institute, holistic health (19 countries; 30,000 employees in 30 countries) | health has four dimensions: physical, mental, social, spiritual. Enablers predict holistic health about 14 times more than demands do. Sleep and time in nature matter, outside any health system | The Life OS **adds enablers instead of policing demands**: every fix names a resource to add (sleep, a walk outside, an evening with people, a free hour), never only something to cut. "Time outdoors" joins Rest. Purpose (the spiritual dimension) sits in Career & purpose |
+| McKinsey Health Institute | burnout and wellbeing are separate: about 9% "stretch", doing well while burning out | A separate, kind **burnout signal** (short sleep, long work and little rest in the same week), never folded into one score |
+| Bain, Elements of Value (45,000 consumers) | saving time, reducing effort and avoiding hassles drive loyalty; emotional elements are worth about 50% more than functional ones | Every screen also says **what is fine** ("You're covered for 4 months"), so the app reduces anxiety, not only lists problems; the weekly message leads with one reassurance and one action |
+
+Still to read: BCG on financial wellbeing, MIT AgeLab, IIT Bombay's design school on first-time digital users, Google, Apple
+and Samsung design research. Queue `research-round-2`.
