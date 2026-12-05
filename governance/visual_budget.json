@@ -1,0 +1,12 @@
+{
+ "about": "The visual budget (queue visual-calm, owner 2026-12-05): what each Life OS tab shows by default on a phone (390 x 844, fake profile) before the person opens anything. Measured by tools/clutter_audit.js. 'now' is the ceiling and only goes down; 'target' is the goal. Nothing is deleted to meet it: detail moves one tap away, every function stays reachable.",
+ "measured": "2026-12-05",
+ "target": {"screens": 2, "words": 150, "numbers": 12, "buttons_first_screen": 4},
+ "now": {
+  "today": {"screens": 2.7, "words": 271, "numbers": 24, "buttons": 15, "buttons_first_screen": 3},
+  "money": {"screens": 8.6, "words": 1243, "numbers": 178, "buttons": 26, "buttons_first_screen": 4},
+  "wheel": {"screens": 2.4, "words": 232, "numbers": 34, "buttons": 3, "buttons_first_screen": 1},
+  "life": {"screens": 5.1, "words": 847, "numbers": 140, "buttons": 20, "buttons_first_screen": 1},
+  "ops": {"screens": 2.6, "words": 295, "numbers": 4, "buttons": 18, "buttons_first_screen": 14}
+ }
+}
