@@ -59,6 +59,26 @@ def message(prompt: str = "") -> str:
     return text.strip()
 
 
+def owner_rule_hint(prompt: str, rules_path=None) -> str:
+    """When the owner asks for something already in governance/owner_rules.json, name the rule and what holds it, so the
+    session applies it at once and the owner never has to ask twice. Matching is plain keywords: code decides."""
+    import pathlib
+    path = rules_path or pathlib.Path(__file__).resolve().parent.parent / "governance" / "owner_rules.json"
+    try:
+        rules = json.loads(path.read_text("utf-8")).get("rules", [])
+    except (OSError, ValueError):
+        return ""
+    low, hits = prompt.lower(), []
+    for r in rules:
+        if any(k.lower() in low for k in r.get("match", [])):
+            held = r.get("check") if r.get("state") == "held" else f"queued {r.get('queue')} due {r.get('due')}"
+            hits.append(f"{r['id']} ({held})")
+    if not hits:
+        return ""
+    return (" OWNER RULES already standing for this ask, apply them without being asked: " + "; ".join(hits[:4])
+            + ". If the owner is repeating one, raise its 'asked' count and, if it is queued, build its test first.")
+
+
 def main() -> int:
     raw = "" if sys.stdin.isatty() else sys.stdin.read()
     try:
@@ -66,7 +86,7 @@ def main() -> int:
     except ValueError:
         data = {}
     event = data.get("hook_event_name", "")
-    text = message(str(data.get("prompt", "")))
+    text = message(str(data.get("prompt", ""))) + owner_rule_hint(str(data.get("prompt", "")))
     if event in ("UserPromptSubmit", "SessionStart"):
         print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}))
     else:

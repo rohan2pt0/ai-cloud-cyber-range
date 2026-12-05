@@ -1,0 +1,21 @@
+{
+ "about": "The owner's repeated asks, each turned into a check that runs on every change, so he never has to ask twice (owner 2026-12-05; the 'fix the code, not the prompt' lesson). state held = a test or audit enforces it; queued = the test is dated in the queue; judgment = cannot be a test, kept short. Fitness owner-rules-held fails a held rule whose check file is missing, a queued rule without a queue id and due date, and more queued rules than queued_baseline. The navigator hook names the matching rule when the owner asks again.",
+ "queued_baseline": 5,
+ "rules": [
+  {"id": "no-bare-percent", "ask": "Never a bare %: say the base, the rupees, the healthy band and the gap", "asked": 4, "state": "held", "check": "guiding-map/tests/test261.js", "match": ["bare %", "percent", "ambiguous", "%"]},
+  {"id": "one-base-and-total", "ask": "Show the total (pay plus rent) and use one base for every %", "asked": 1, "state": "queued", "queue": "flow-total", "due": "2026-12-06", "check": "guiding-map/tests/test276.js", "match": ["total", "clubbing", "base"]},
+  {"id": "facts-true", "ask": "Every money fact must be true: who pays each loan, rent counted once", "asked": 2, "state": "held", "check": "guiding-map/tests/test268.js", "match": ["factually", "anomal", "incorrect", "wrong"]},
+  {"id": "where-i-look", "ask": "Put the vital cards where I look first (the Money tab)", "asked": 1, "state": "held", "check": "guiding-map/tests/test270.js", "match": ["can't see", "cannot see", "not visible", "where is"]},
+  {"id": "picture-first", "ask": "Pictures first, numbers one tap away", "asked": 3, "state": "held", "check": "guiding-map/tests/test272.js", "match": ["visual", "diagram", "picture", "image"]},
+  {"id": "plain-words", "ask": "Plain words, no jargon on the default view", "asked": 2, "state": "held", "check": "guiding-map/tests/test176.js", "match": ["jargon", "plain", "understand"]},
+  {"id": "ask-once", "ask": "Ask a fact once, never a second form", "asked": 2, "state": "held", "check": "guiding-map/tests/test42.js", "match": ["again and again", "repeat", "twice"]},
+  {"id": "one-action", "ask": "One clear next action on every screen", "asked": 2, "state": "held", "check": "guiding-map/tests/test39.js", "match": ["what to do", "next step", "action"]},
+  {"id": "every-screen", "ask": "Adjust to every screen: phone, tablet, laptop", "asked": 2, "state": "held", "check": "guiding-map/tests/device_audit.py", "match": ["laptop", "screen", "form factor", "adjust", "mobile"]},
+  {"id": "merge-when-green", "ask": "Merge when every check is green; never with a check still running", "asked": 5, "state": "held", "check": "lifecycle/tests/test_dispatcher.py", "match": ["merge"]},
+  {"id": "declutter", "ask": "Less clutter: at most two screens, about 150 words and 12 numbers per tab by default", "asked": 3, "state": "queued", "queue": "calm-budget-test", "due": "2026-12-12", "match": ["clutter", "cluttered", "cognitive load"]},
+  {"id": "least-friction", "ask": "The fewest taps, words and typed facts for the top journeys", "asked": 3, "state": "queued", "queue": "friction-budget", "due": "2026-12-16", "match": ["friction"]},
+  {"id": "premium-look", "ask": "Polished like Google or Apple, with calm motion", "asked": 4, "state": "queued", "queue": "flow-polish", "due": "2026-12-12", "match": ["google", "apple", "polish", "beautiful", "aesthetic"]},
+  {"id": "laptop-fit", "ask": "On a laptop, pictures keep their size and the layout uses the width", "asked": 1, "state": "queued", "queue": "laptop-fit", "due": "2026-12-10", "match": ["laptop", "desktop"]},
+  {"id": "research-first", "ask": "Research before product or price advice; cite sources; 80/20", "asked": 4, "state": "judgment", "why": "a judgment no test can hold; kept as one short rule in CLAUDE.md preferences", "match": ["research", "80/20"]}
+ ]
+}
