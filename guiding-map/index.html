@@ -9862,7 +9862,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // person sees where it went, and every figure (net worth, rent, loans, property costs) reads only the homes they own.
   function ownedProps() { return props().filter(function (p) { return p && p.use !== "rented"; }); }
   window.gmPropAdd = function () {
-    var p = props(); p.push({ n: "Property " + (p.length + 1), use: "letout", val: "", rent: "", loan: "", rate: "", emi: "", out: "", vac: "1", owner: "me" });
+    var p = props(); p.push({ n: "Property " + (p.length + 1), use: "letout", val: "", rent: "", trend: "", loan: "", rate: "", emi: "", out: "", vac: "1", owner: "me" });
     S_("gm_props", p); renderAll();
   };
   window.gmPropDel = function (i) {
@@ -9873,7 +9873,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   var PROP_RULES = {
     val: { min: 0, max: 100000, lakh: true }, loan: { min: 0, max: 100000, lakh: true },
     rent: { min: 0, max: 10000000 }, emi: { min: 0, max: 10000000 }, out: { min: 0, max: 100000000 },
-    rate: { min: 0, max: 30 }, vac: { min: 0, max: 12, int: true },
+    rate: { min: 0, max: 30 }, trend: { min: 0, max: 30 }, vac: { min: 0, max: 12, int: true },
     rentDay: { min: 1, max: 28, int: true }, maintDay: { min: 1, max: 28, int: true }, months: { min: 1, max: 60, int: true },
     fee: { min: 0, max: 1000000 }, escal: { min: 0, max: 30 }, prepay: { min: 0, max: 1000000000 }, altYield: { min: 0, max: 20 },
     share: { min: 1, max: 99, int: true }, deposit: { min: 0, max: 100000000 }, maint: { min: 0, max: 10000000 }, start: { date: true }, taxDue: { date: true }
@@ -11239,6 +11239,82 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return '<div class="road-col gm-ll-sum" style="margin-bottom:10px;font-size:13px">' + let_.length + " home" + (let_.length > 1 ? "s" : "") + " let"
       + (first ? " · next: <b>" + esc(first.t) + '</b> <span style="white-space:nowrap">' + esc(llShow(first.d)) + "</span>" + (first.days < 0 ? " " + llBadge("sx-state-low", "overdue") : first.days <= 7 ? " " + llBadge("sx-state-watch", "due soon") : "") : " · nothing due") + '</div>';
   }
+  /* When no owned home is lived in, which one to keep, sell or rent out, and what the sale money should do first
+     (owner 2026-12-05, queue property-decision). Pure code, no AI: the rents, values and the one price trend the person
+     typed, set against the 5% a year a safe deposit pays after tax; the money-first order reads the person's own vitals. */
+  var PROP_SAFE = 5;   // % a year a safe FD pays after tax
+  function gmPaPct(x) { return (Math.round(num(x) * 10) / 10).toFixed(1); }
+  window.gmPropAdvice = function (props, P, vitals) {
+    props = Array.isArray(props) ? props : G("gm_props", []);
+    vitals = Array.isArray(vitals) ? vitals : [];
+    var owned = props.filter(function (p) { return p && p.use !== "rented"; });
+    if (!owned.length || owned.some(function (p) { return p.use === "self"; })) return { show: false, safe: PROP_SAFE, bars: [], order: [] };
+    var bars = [], sell = null, keep = [], ask = null;
+    owned.forEach(function (p, i) {
+      var val = num(p.val), rent = num(p.rent);
+      var yieldPct = val > 0 ? rent * 12 / (val * 1e5) * 100 : 0;
+      var known = p.trend !== undefined && p.trend !== null && String(p.trend).trim() !== "" && isFinite(num(p.trend));
+      var trend = known ? num(p.trend) : null;
+      var total = known ? yieldPct + trend - 0.5 : null;   // 0.5% off for upkeep and vacancy
+      var b = { name: gmTidyName(p.n) || ("Property " + (i + 1)), yieldPct: yieldPct, trend: trend, total: total };
+      bars.push(b);
+      if (!known) { if (!ask) ask = b; }
+      else if (total < PROP_SAFE) { if (!sell || total < sell.total) sell = b; }
+      else keep.push(b);
+    });
+    var best;
+    if (ask) best = { kind: "ask", name: ask.name, text: "One number is missing for " + ask.name + ": how much its price rises each year. Add it to see whether to keep it or sell it." };
+    else if (sell) best = { kind: "sell", name: sell.name, text: "Sell " + sell.name + " first: its " + gmPaPct(sell.total) + "% a year is the lowest, below the " + PROP_SAFE + "% a safe deposit earns after tax." };
+    else best = { kind: "keep", name: (keep[0] || bars[0]).name, text: "Keep " + (keep.length === bars.length ? "every home" : keep.map(function (b) { return b.name; }).join(" and ")) + ": each earns more than the " + PROP_SAFE + "% a safe deposit pays after tax." };
+    // what the sale money should do first, from the person's own numbers, most pressing first
+    var row = function (k) { return vitals.filter(function (r) { return r && r.key === k; })[0]; };
+    var em = row("emergency months"), emMonths = em && num(em.base) > 0 ? num(em.value) / num(em.base) : null;
+    var emi = row("emi load"), emiPct = emi && num(emi.base) > 0 ? num(emi.value) / num(emi.base) * 100 : 0;
+    var order = [];
+    if (emMonths !== null && emMonths < 6) {
+      var shortRs = Math.round((6 - emMonths) * num(em.base));
+      order.push({ key: "emergency", line: "Top up the emergency fund first: add " + gmRupee(shortRs) + " to reach six months of spending." });
+    }
+    if (emiPct > 40) order.push({ key: "emi", line: "Then prepay the costliest loan: EMIs are " + Math.round(emiPct) + "% of take-home, above the 40% line." });
+    order.push({ key: "home", where: "IN", line: "Then a home near work: reinvesting the sale in a residential home can save the tax (India)." });
+    return { show: true, safe: PROP_SAFE, bars: bars, sell: sell, best: best, order: order };
+  };
+  window.gmPropAdviceHTML = function (props, P, vitals) {
+    try {
+      props = Array.isArray(props) ? props : G("gm_props", []);
+      P = P || window.P || {};
+      if (!Array.isArray(vitals)) { try { vitals = gmVitals(P, life(), "household"); } catch (e2) { vitals = []; } }
+      var A = window.gmPropAdvice(props, P, vitals);
+      if (!A || !A.show) return "";
+      var h = '<div class="road-col" id="gmPropAdvice" style="margin:0 0 10px">'
+        + '<div style="font-weight:800;font-size:13.5px;margin-bottom:4px">Keep, sell or rent out</div>'
+        + '<div class="gm-pa-say" style="font-size:13px;line-height:1.5;font-weight:700;color:var(--text);overflow-wrap:anywhere">' + esc(A.best.text) + '</div>';
+      A.bars.forEach(function (b) {
+        var pct = b.total === null ? 0 : Math.max(0, Math.min(100, b.total / 10 * 100));
+        h += '<div class="gm-pa-bar" style="margin-top:8px">'
+          + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span style="overflow-wrap:anywhere">' + esc(b.name) + '</span>'
+          + '<span style="white-space:nowrap"><b>' + (b.total === null ? "trend not set" : gmPaPct(b.total) + "% a year") + '</b></span></div>'
+          + '<div class="gm-pa-track" style="position:relative;height:10px;border-radius:3px;background:var(--cardAlt);overflow:hidden;margin-top:4px">'
+          + '<div class="gm-pa-fill" style="height:100%;width:' + pct + '%;background:var(--sx-sel-solid)"></div>'
+          + '<div class="gm-pa-safe" style="position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--text);opacity:.6"></div>'
+          + '</div>'
+          + '<div style="font-size:11px;color:var(--muted);margin-top:2px">the line is the safe 5% a deposit pays</div>'
+          + '</div>';
+      });
+      h += '<div class="gm-pa-steps" style="margin-top:10px;font-size:12.5px;line-height:1.6">';
+      A.order.forEach(function (s, i) { h += '<div class="gm-pa-step">' + (i + 1) + ". " + esc(s.line) + '</div>'; });
+      h += '</div>';
+      h += '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12px;color:var(--muted)">How we worked this out</summary><div style="margin-top:4px;font-size:12px;line-height:1.6;color:var(--text)">';
+      A.bars.forEach(function (b) {
+        h += '<div><b>' + esc(b.name) + '</b>: rent \u00d7 12 \u00f7 (value \u00d7 1,00,000) gives a rent yield of ' + gmPaPct(b.yieldPct) + '%. '
+          + (b.trend === null ? 'Add the price trend to finish.' : 'Add the ' + gmPaPct(b.trend) + '% a year price trend and take off 0.5% for costs: total ' + gmPaPct(b.total) + '% a year, against the safe ' + A.safe + '%.') + '</div>';
+      });
+      A.order.forEach(function (s) { h += '<div>' + esc(s.line) + '</div>'; });
+      h += '<div>Tax: about 12.5% of the gain; check with a CA.</div>';
+      h += '</div></details></div>';
+      return h;
+    } catch (e) { return ""; }
+  };
   function propHTML() {
     var P = props();
     var rupee = function (n) { return "\u20b9" + Number(n || 0).toLocaleString("en-IN"); };
@@ -11257,6 +11333,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       ["rent", "Monthly rent received (\u20b9)", "18000"], ["loan", "Outstanding loan (\u20b9 lakh)", "32"],
       ["rate", "Interest rate (%)", "7.25"], ["emi", "Monthly EMI (\u20b9)", "26000"],
       ["out", "Annual outgo \u2014 society + property tax + repairs (\u20b9)", "48000"],
+      ["trend", "Price trend (% a year, asked once)", "5"],
       ["vac", "Vacant months per year (realistic, not hoped-for)", "1"]];
       var homeRow = function (name, res, status, problem) {
         return '<div class="gm-prop-row" data-pi="' + i + '" style="min-height:44px;padding:8px 0">'
@@ -11402,6 +11479,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         : "No home added yet")
       + '</div>';
     h += landlordSummary(P);
+    h += window.gmPropAdviceHTML(P);
     // the two reading blocks, one tap away (plain-first): the question behind the tab, and the one correction worth knowing
     h += '<details class="gm-prop-learn" style="margin:0 0 10px"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Learn (3)</summary>'
       + '<details class="gm-why" style="margin:8px 0 0"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Why this question?</summary><div class="info" style="margin-top:6px">Seven numbers per flat. Everything else is calculated. '
