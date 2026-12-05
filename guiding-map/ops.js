@@ -9602,7 +9602,8 @@
       + ":root{--flow1:#1f5f6b;--flow2:#b8902f;--flow3:#0b6e52;--flow4:#a8603a}"
       + "html[data-theme=dark]{--flow1:#2f8f98;--flow2:#d4af37;--flow3:#1f9f78;--flow4:#c47a4e}"
       + ".flowhead{font-size:12px;color:var(--muted);margin-bottom:6px}"
-      + ".gmsankey{display:block;width:100%;height:auto;margin-top:6px}"
+      + ".gmsankey{display:block;width:100%;max-width:560px;margin-inline:auto;height:auto;margin-top:6px}"
+      + ".gm-vital-bars{display:block;width:100%;max-width:560px;margin-inline:auto}"
       + ".gm-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:10px}"
       + ".gm-swipe-panel{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start}"
       // A labelled segmented switch, not bare dots: the view's name says whose money it is (owner 2026-12-03)
@@ -12852,7 +12853,10 @@
       + "html body .guide-card>summary{display:flex;align-items:center;gap:10px;min-height:48px}html body .guide-card>summary .gm-glyph{font-size:22px}"
       + ".gm-gt{display:flex;flex-direction:column;gap:2px;min-width:0}.gm-gt small{font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:.02em}"
       // On a laptop: one centred reading column, like a well-set book, instead of cards stretched across the whole screen.
-      + "@media (min-width:900px){html body #sections{max-width:820px;margin-inline:auto}}"
+      // 900-1023px keeps the book measure; from 1024px the column uses more of the screen, and its own bottom padding
+      // clears the fixed vitals strip so the last card is never hidden under it.
+      + "@media (min-width:900px) and (max-width:1023px){html body #sections{max-width:820px;margin-inline:auto}}"
+      + "@media (min-width:1024px){html body #sections{max-width:1180px;margin-inline:auto;padding-bottom:84px}}"
       // Offer scores reuse the Wheel's keycaps (one visual language); must-have status is a small round mark, not a box.
       + "html body .gm-scale{margin-top:6px;max-width:360px}html body .gm-key{display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}"
       + ".gm-gate{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;border:1.8px solid currentColor;font-weight:800;font-size:13px;background:var(--card)}"

@@ -41,7 +41,7 @@ setTimeout(() => {
       ok(/\.stk-k\{background:(transparent|none)!important/.test(lux), "metric labels are engraved eyebrows, not gold slabs");
       none.goTab("guide");
       const gt = vis(none.document, none.document.querySelector(".section.active"));
-      ok(/max-width:440px/.test(lux) && !/\.ws-tap\.on\{[^}]*radial-gradient/.test(lux) && /min-width:900px\)\{html body #sections\{max-width:820px/.test(lux), "on a laptop: keys stay key-sized, jade has a stone's gloss (no painted blob), one centred column");
+      ok(/max-width:440px/.test(lux) && !/\.ws-tap\.on\{[^}]*radial-gradient/.test(lux) && /min-width:900px\)[^{]*\{html body #sections\{max-width:820px/.test(lux), "on a laptop: keys stay key-sized, jade has a stone's gloss (no painted blob), one centred column");
       ok(!/OPSEC:/.test(gt) && /Pick a password manager/.test(gt) && none.document.querySelector(".guide-card .gm-gt small"), "guides read plainly, with the tag on its own small line");
       // offer scores use the same keycaps as the Wheel; must-have status is a small round mark
       none.localStorage.setItem("gm_career", JSON.stringify({ offers: [{ name: "Fake option", mode: "salary", ctc: 0, gates: {}, scores: {} }], cfg: {}, cur: {}, house: {}, done: {}, gaps: {} }));
