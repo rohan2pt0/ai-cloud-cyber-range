@@ -13518,8 +13518,26 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     }
 
     // Sync
-    if (!c) row(null, "Cross-device sync is off",
-      "This device keeps its own copy. Moving to a new phone: Connections \u2192 Move to another phone (one file and one scan, no server).");
+    // Two ways to sync (owner 2026-12-05: "sync shows off even when I activated it on a laptop and iPad"): the OneDrive way is
+    // per device and is read here too; before, only the estate way counted, so every OneDrive device read "off".
+    var od = G("gm_sync_od", null);
+    if (od) {
+      var odLast = G("gm_sync_od_last", null), odFails = G("gm_sync_od_fails", 0);
+      var odBtn = function (t, f) { return '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:6px" onclick="' + f + '">' + t + '</button>'; };
+      if (!msTok()) row(null, "OneDrive sync is paused on this device",
+        "The Microsoft sign-in on this device has ended. Sign in again under Connections \u2192 Microsoft 365; your data here is safe and catches up by itself.");
+      else if (odFails >= 3) row(null, "OneDrive sync is retrying",
+        "The last " + odFails + " tries did not reach OneDrive (" + esc(G("gm_sync_od_err", "no connection")) + "). Changes stay on this device and go up on the next try.",
+        odBtn("Sync now", "gmOdSync().then(renderAll)"));
+      else if (odLast) row(true, "Synced through OneDrive",
+        "Last sync " + esc(odLast) + ". Encrypted on this device; your other devices stay in step.",
+        odBtn("Add another device", "gmSyncShare()"));
+      else row(null, "OneDrive sync is on, first sync pending", "It runs by itself in a moment.", odBtn("Sync now", "gmOdSync().then(renderAll)"));
+    }
+    if (!c) {
+      if (!od) row(null, "Sync is off on this device",
+        "Each device joins once. If your laptop or tablet already syncs, open the app there: Connections \u2192 Add another device, and send the link to this device. Nothing to type.");
+    }
     else if (!last) row(false, "Sync configured but nothing has been pushed yet",
       "Change any value to trigger the first push. If this stays empty, check the estate gateway is up and reachable (Tailscale) and the browser console for a 4xx from the sync endpoint.");
     else {
