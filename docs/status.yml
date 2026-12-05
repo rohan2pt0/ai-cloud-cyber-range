@@ -177,6 +177,7 @@ specs/picture-first.md: [amber, "Spec and five slices; the week picture is build
 specs/agentic-life-os.md: [amber, "Spec and five slices; capture without typing comes first."]
 specs/visual-calm.md: [amber, "Measured: Money and Life hold most of the clutter; five slices, Money first."]
 specs/less-app-more-life.md: [amber, "Strategy set: ambient, glance, depth; evidence first."]
+specs/field-notes-2026-12.md: [amber, "Notes taken; seven items queued with dates."]
 specs/recognition-pipeline.md: [red, "Spec and queue item; the content file and the Career card are next."]
 specs/ip-and-papers.md: [amber, "The rule, the template and the queue item; ./securax ip and its fitness check are next."]
 specs/model-factory.md: [red, "Spec only: judges, routers, monitors and open weights, with the published settings, mapped to SecuRAX and ordered 80/20."]
