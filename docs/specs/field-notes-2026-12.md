@@ -47,3 +47,27 @@ value per hour of the owner's time, and put real users in front of it early (`fi
 A post says GPUs can now be rented from inside an AI chat, with quotes up front and automatic shutdown. This may lower the
 effort of the `sovereign-ai-ladder` step 2 (rent before buying). Unverified: check who runs it, where the data goes, the
 price against Indian GPU clouds, and the off switch, before using it with any private data. Queue `gpu-in-chat-check`.
+
+## 5. Running a model locally on a laptop (for `sovereign-ai-ladder`)
+
+A public post (December 2026) reports a mixture-of-experts open model (35B total, about 3B active, 4-bit) on a 32 GB
+Apple-silicon laptop slowing from about 70 to 12 tokens a second past roughly 1,000 prompt tokens. The cause was not
+the model: the runtime asked the operating system to keep all GPU memory "wired", and a 23 GB model does not fit that
+way on 32 GB, so every GPU call paid to re-wire memory. Two measured fixes: turn the wired limit off (12 to 69 tokens a
+second), or memory-map the weights (same speed, RAM from 23 GB to 14 GB); speculative decoding then helps too. One
+machine and one run per cell, so a pointer, not a benchmark.
+
+Where it applies: step 3 of `sovereign-ai-ladder` (a box for private AI). A 32 GB laptop can run a strong local model
+for private data if the runtime is tuned; prefer memory-mapped weights; measure tokens a second at long prompts, not
+short ones; size RAM for the model plus its context. Queue `local-model-tuning`.
+
+## 6. "Buy every dip" (for the Life OS money tab)
+
+A public post argues that since 2008 recessions have been rare and recoveries fast, so investors should buy every 20%
+market fall, aggressively. The useful core is a pre-committed rule that removes panic; the risks are real and the post
+leaves them out: some markets stayed down for a decade or more (Japan after 1990), recoveries are not guaranteed,
+and buying with borrowed money or emergency money can turn a fall into a crisis.
+
+Where it applies: a calm, rules-based "when markets fall" plan in the Life OS, decided in advance: only money above a
+full emergency fund and a manageable EMI load; a fixed extra amount at falls of 10%, 20% and 30%; never borrowed money;
+the person's own goals and timeline decide. Education, not advice (`regulatory-check`). Queue `market-fall-plan`.

@@ -71,7 +71,8 @@ def owner_rule_hint(prompt: str, rules_path=None) -> str:
     low, hits = prompt.lower(), []
     for r in rules:
         if any(k.lower() in low for k in r.get("match", [])):
-            held = r.get("check") if r.get("state") == "held" else f"queued {r.get('queue')} due {r.get('due')}"
+            st = r.get("state")
+            held = r.get("check") if st == "held" else f"queued {r.get('queue')} due {r.get('due')}" if st == "queued" else "judgment: " + r.get("ask", "")
             hits.append(f"{r['id']} ({held})")
     if not hits:
         return ""
