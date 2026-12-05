@@ -628,6 +628,38 @@ def _reach_components() -> set:
     return comps
 
 
+def owner_rules_problems(doc: dict, exists, queue_ids: set) -> list[str]:
+    """Problems in governance/owner_rules.json: a held rule without its check file, a queued rule without its queue
+    item or due date, a judgment rule without a reason, and more queued rules than the baseline (it only goes down)."""
+    out, queued = [], 0
+    for r in doc.get("rules", []):
+        st, rid = r.get("state"), r.get("id", "?")
+        if st == "held" and not (r.get("check") and exists(r["check"])):
+            out.append(f"{rid}: held but its check {r.get('check')!r} does not exist")
+        elif st == "queued":
+            queued += 1
+            if not (r.get("queue") in queue_ids and r.get("due")):
+                out.append(f"{rid}: queued without a queue item and a due date")
+        elif st == "judgment" and not r.get("why"):
+            out.append(f"{rid}: judgment needs a reason")
+        elif st not in ("held", "queued", "judgment"):
+            out.append(f"{rid}: unknown state {st!r}")
+    if queued > doc.get("queued_baseline", 0):
+        out.append(f"{queued} queued owner rules > baseline {doc.get('queued_baseline')}: turn one into a test first")
+    return out
+
+
+def check_owner_rules() -> dict:
+    """The owner never asks twice: each repeated ask in governance/owner_rules.json is held by a test, or dated in the queue."""
+    doc = json.loads((ROOT / "governance" / "owner_rules.json").read_text("utf-8"))
+    q = json.loads((ROOT / "governance" / "queue.json").read_text("utf-8"))
+    items = q if isinstance(q, list) else (q.get("items") or q.get("queue") or [])
+    problems = owner_rules_problems(doc, lambda p: (ROOT / p).exists(), {i.get("id") for i in items})
+    held = sum(1 for r in doc["rules"] if r.get("state") == "held")
+    return {"name": "owner-rules-held", "value": len(problems), "budget": 0, "unit": "problems", "ok": not problems,
+            "note": "; ".join(problems)[:200] if problems else f"{held}/{len(doc['rules'])} owner rules held by a test"}
+
+
 def check_reach_declared(baseline: int) -> dict:
     """Nothing on the web is silently unreachable from a phone: every web-facing part is declared in governance/reach.json."""
     parts = json.loads((ROOT / "governance" / "reach.json").read_text("utf-8"))["parts"]
@@ -753,7 +785,7 @@ def run_all(only_fast: bool = False) -> list[dict]:
     if not only_fast:
         res += check_gateway(c["gateway_cold_start_s"], c["gateway_rss_mb"])
         res += check_first_block(c["first_block_s"], c["block_latency_p95_ms"])
-    res += [check_supply_chain(base), check_commands_documented(base), check_ccsp_map(), check_regulatory_maps(), check_impact_map(), check_claims(), check_config_clean(), check_readme_current(), check_private_names(), check_commands_in_help(), check_features_current(), check_continuity_declared(), check_spof_ratchet(c.get("spof_accepted_baseline", 1)), check_resilience_grounded(), check_outcomes_declared(), check_enterprise_declared(), check_evolution_declared(c.get("evolution_declared_baseline", 4)), check_signin_declared(c.get("separate_logins_baseline", 4)), check_reach_declared(c.get("reach_queued_baseline", 4)), check_threat_modelled(c.get("threat_models_baseline", 2)), check_release_gates(), check_no_raw_addresses()]
+    res += [check_supply_chain(base), check_commands_documented(base), check_ccsp_map(), check_regulatory_maps(), check_impact_map(), check_claims(), check_config_clean(), check_readme_current(), check_private_names(), check_commands_in_help(), check_features_current(), check_continuity_declared(), check_spof_ratchet(c.get("spof_accepted_baseline", 1)), check_resilience_grounded(), check_outcomes_declared(), check_enterprise_declared(), check_evolution_declared(c.get("evolution_declared_baseline", 4)), check_signin_declared(c.get("separate_logins_baseline", 4)), check_reach_declared(c.get("reach_queued_baseline", 4)), check_owner_rules(), check_threat_modelled(c.get("threat_models_baseline", 2)), check_release_gates(), check_no_raw_addresses()]
     return res
 
 

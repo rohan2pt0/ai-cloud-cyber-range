@@ -35,10 +35,10 @@ setTimeout(() => {
   ok("...and back again", w.P.loans[0].who === "partner", w.P.loans[0].who);
   // 3. rent from the let-out flat is the owner's income, and the household's, never the other earner's
   ok("the Partner view adds the flat's rent to take-home (52000 + 25000)",
-    partner.net === 52000 + 25000 && partner.nodes.some(n => /^Rent: Flat A/.test(n.label) && n.value === 25000),
+    partner.net === 52000 + 25000 && partner.nodes.some(n => /^Rent \u00b7 Flat A/.test(n.label) && n.value === 25000),
     JSON.stringify({ net: partner.net, labels: labels(partner) }));
   ok("the household adds the rent once (120000 + 52000 + 25000)",
-    hh.net === 120000 + 52000 + 25000 && hh.nodes.some(n => /^Rent: Flat A/.test(n.label)),
+    hh.net === 120000 + 52000 + 25000 && hh.nodes.some(n => /^Rent \u00b7 Flat A/.test(n.label)),
     JSON.stringify({ net: hh.net, labels: labels(hh) }));
   ok("the You view never adds the partner's rent", me.net === 120000 && !me.nodes.some(n => /Rent:/.test(n.label)),
     JSON.stringify({ net: me.net, labels: labels(me) }));
