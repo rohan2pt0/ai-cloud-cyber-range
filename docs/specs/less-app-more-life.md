@@ -57,3 +57,17 @@ Everything in the best column is an upgrade on top, never a dependency.
 3. The Money and Life declutter (`calm-money`, `calm-life`).
 4. The autonomy dial per area, with the correction rate.
 5. Speed on a mid-range Android, larger text, Hindi and Marathi.
+
+## What the credible research says, and the rule each one sets (added 2026-12-05)
+
+| Source (by reference) | Finding | Our rule |
+|---|---|---|
+| Accenture Consumer Pulse 2026 (25,590 people, 16 countries) | 85% want to decide together with their agent; only 9% want it to act alone, even within their own limits | The autonomy dial starts at **suggest** for every area; "act alone" is opt-in, area by area |
+| Adobe, agentic AI acceptance curve | people's top worries are privacy (53%) and accuracy (52%); users report about 56 hours a year saved on tasks such as money management | Every proposal shows **where it was worked out** (on this device or not) and **how sure** it is, with its source one tap away; our north star counts hours saved a year |
+| Microsoft HAX: 18 Guidelines for Human-AI Interaction (tested against 20 products with 49 designers) | group the rules by moment: at first use, during use, when the AI is wrong, over time | A checklist test for every agent feature: says what it can do and how well; fits the moment; easy to dismiss and correct; explains why; learns cautiously; one switch for everything; tells you when it changes |
+| MIT doctoral research on habit formation | prompts tied to the exact moment of the behaviour built habits faster than prompts on a timer or at random | Cues fire on the **moment** (payday, a bill arriving, opening the money tab), not on a fixed clock |
+| Brookings summary of a 2,000-person experiment (2026) | self-control problems drive about 31% of social media use | No engagement tricks anywhere: no streak pressure, no infinite feeds, no red badges; less time in the app is the goal |
+
+Still to read (the searches did not reach them): McKinsey, BCG and Bain on agentic AI for consumers; Google's People + AI
+Guidebook; Apple's guidelines for machine learning; Indian institutes' work on design for first-time digital users. Queue
+`research-round-2`.
