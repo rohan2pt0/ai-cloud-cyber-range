@@ -4780,7 +4780,7 @@
 
     var age = saneNum("age", l.age), ainc = Math.min(500, Math.max(0, lakhs(l.inc))), nw = Math.max(-500, Math.min(5000, lakhs(l.nw)));
     var mult = typeof gmRetMult === "function" ? gmRetMult(age) : 2;   // one ladder, smooth by age (Fidelity)
-    var nwPct = (ainc && age) ? Math.round(nw / (mult * ainc) * 100) : 0;
+    var nwPct = (ainc && age && mult > 0) ? Math.round(nw / (mult * ainc) * 100) : 0;
 
     return [
       { l: "Today", v: d3 + "/3", c: d3 === 3 ? "var(--green)" : d3 ? "var(--amber)" : "var(--red)", t: "today" },
@@ -6083,8 +6083,26 @@
     }
 
     // Sync
-    if (!c) row(null, "Cross-device sync is off",
-      "This device keeps its own copy. Moving to a new phone: Connections \u2192 Move to another phone (one file and one scan, no server).");
+    // Two ways to sync (owner 2026-12-05: "sync shows off even when I activated it on a laptop and iPad"): the OneDrive way is
+    // per device and is read here too; before, only the estate way counted, so every OneDrive device read "off".
+    var od = G("gm_sync_od", null);
+    if (od) {
+      var odLast = G("gm_sync_od_last", null), odFails = G("gm_sync_od_fails", 0);
+      var odBtn = function (t, f) { return '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:6px" onclick="' + f + '">' + t + '</button>'; };
+      if (!msTok()) row(null, "OneDrive sync is paused on this device",
+        "The Microsoft sign-in on this device has ended. Sign in again under Connections \u2192 Microsoft 365; your data here is safe and catches up by itself.");
+      else if (odFails >= 3) row(null, "OneDrive sync is retrying",
+        "The last " + odFails + " tries did not reach OneDrive (" + esc(G("gm_sync_od_err", "no connection")) + "). Changes stay on this device and go up on the next try.",
+        odBtn("Sync now", "gmOdSync().then(renderAll)"));
+      else if (odLast) row(true, "Synced through OneDrive",
+        "Last sync " + esc(odLast) + ". Encrypted on this device; your other devices stay in step.",
+        odBtn("Add another device", "gmSyncShare()"));
+      else row(null, "OneDrive sync is on, first sync pending", "It runs by itself in a moment.", odBtn("Sync now", "gmOdSync().then(renderAll)"));
+    }
+    if (!c) {
+      if (!od) row(null, "Sync is off on this device",
+        "Each device joins once. If your laptop or tablet already syncs, open the app there: Connections \u2192 Add another device, and send the link to this device. Nothing to type.");
+    }
     else if (!last) row(false, "Sync configured but nothing has been pushed yet",
       "Change any value to trigger the first push. If this stays empty, check the estate gateway is up and reachable (Tailscale) and the browser console for a 4xx from the sync endpoint.");
     else {
@@ -14140,21 +14158,26 @@
     var el = document.getElementById("gmSpendIn"), r = gmSpendRead(el ? el.value : "");
     renderAll(); gmToast(r.spends + " spends and " + r.cards + " new card" + (r.cards === 1 ? "" : "s") + " read from " + r.messages + " messages.");
   };
-  // The case study's sample: generic cards (names and statement days only, fake last digits), invented spends. Dates are
-  // relative to today, so the sample always reads as last month and never ages out of the 35-day insights window.
-  function _sampDay(n) { var d = new Date(Date.now() + n * 864e5), p = function (x) { return (x < 10 ? "0" : "") + x; }; return p(d.getDate()) + "-" + p(d.getMonth() + 1) + "-" + d.getFullYear(); }
-  var SAMPLE = ["ICICI Bank Credit Card XX0101 statement generated on " + _sampDay(-20) + ". Total amt due Rs 18,240, due " + _sampDay(-3),
-    "Rs 1,299 spent on Amazon Pay ICICI Bank Credit Card XX0101 at AMAZON on " + _sampDay(-19), "HDFC Bank Swiggy Credit Card XX0202 statement generated on " + _sampDay(-8) + ". Total amount due Rs 9,860",
-    "SBI Card Flipkart XX0303 bill generated on " + _sampDay(-11) + ", total amount due Rs 6,400", "IDFC FIRST LIC Select Credit Card XX0404 statement generated on " + _sampDay(-33) + ". Total due Rs 22,000",
-    "Rs 3,249 spent on HDFC Bank Swiggy Credit Card XX0202 at AMAZON on " + _sampDay(-18), "Rs 2,120 spent on HDFC Bank Swiggy Credit Card XX0202 at AMAZON on " + _sampDay(-14),
-    "Rs 640 spent on ICICI Bank Credit Card XX0101 at SWIGGY on " + _sampDay(-20), "Rs 520 spent on ICICI Bank Credit Card XX0101 at SWIGGY on " + _sampDay(-19),
-    "Rs 710 spent on ICICI Bank Credit Card XX0101 at ZOMATO on " + _sampDay(-17), "Rs 455 spent on ICICI Bank Credit Card XX0101 at SWIGGY on " + _sampDay(-15),
-    "Rs 830 spent on ICICI Bank Credit Card XX0101 at ZOMATO on " + _sampDay(-13), "Rs 590 spent on ICICI Bank Credit Card XX0101 at SWIGGY on " + _sampDay(-12),
-    "Rs 649 spent on SBI Card XX0303 at NETFLIX on " + _sampDay(-16), "Rs 299 spent on SBI Card XX0303 at SPOTIFY on " + _sampDay(-16), "Rs 1,499 spent on SBI Card XX0303 at HOTSTAR on " + _sampDay(-15),
-    "Rs 4,800 spent on SBI Card XX0303 at FLIPKART on " + _sampDay(-13), "Rs 2,900 spent on IDFC FIRST LIC Select Credit Card XX0404 at HPCL on " + _sampDay(-12),
-    "Rs 12,000 spent on IDFC FIRST LIC Select Credit Card XX0404 at LIC on " + _sampDay(-11), "Late payment fee of Rs 750 charged on HDFC Bank Credit Card XX0202"];
+  // The case study's sample: generic cards (names and statement days only, fake last digits), invented spends.
+  var SAMPLE = ["ICICI Bank Credit Card XX0101 statement generated on 28-10-2026. Total amt due Rs 18,240, due 15-11-2026",
+    "Rs 1,299 spent on Amazon Pay ICICI Bank Credit Card XX0101 at AMAZON on 02-11-2026", "HDFC Bank Swiggy Credit Card XX0202 statement generated on 13-11-2026. Total amount due Rs 9,860",
+    "SBI Card Flipkart XX0303 bill generated on 10-11-2026, total amount due Rs 6,400", "IDFC FIRST LIC Select Credit Card XX0404 statement generated on 19-10-2026. Total due Rs 22,000",
+    "Rs 3,249 spent on HDFC Bank Swiggy Credit Card XX0202 at AMAZON on 03-11-2026", "Rs 2,120 spent on HDFC Bank Swiggy Credit Card XX0202 at AMAZON on 07-11-2026",
+    "Rs 640 spent on ICICI Bank Credit Card XX0101 at SWIGGY on 01-11-2026", "Rs 520 spent on ICICI Bank Credit Card XX0101 at SWIGGY on 02-11-2026",
+    "Rs 710 spent on ICICI Bank Credit Card XX0101 at ZOMATO on 04-11-2026", "Rs 455 spent on ICICI Bank Credit Card XX0101 at SWIGGY on 06-11-2026",
+    "Rs 830 spent on ICICI Bank Credit Card XX0101 at ZOMATO on 08-11-2026", "Rs 590 spent on ICICI Bank Credit Card XX0101 at SWIGGY on 09-11-2026",
+    "Rs 649 spent on SBI Card XX0303 at NETFLIX on 05-11-2026", "Rs 299 spent on SBI Card XX0303 at SPOTIFY on 05-11-2026", "Rs 1,499 spent on SBI Card XX0303 at HOTSTAR on 06-11-2026",
+    "Rs 4,800 spent on SBI Card XX0303 at FLIPKART on 08-11-2026", "Rs 2,900 spent on IDFC FIRST LIC Select Credit Card XX0404 at HPCL on 09-11-2026",
+    "Rs 12,000 spent on IDFC FIRST LIC Select Credit Card XX0404 at LIC on 10-11-2026", "Late payment fee of Rs 750 charged on HDFC Bank Credit Card XX0202"];
   window.gmSpendSample = function () {
-    var r = gmSpendRead(SAMPLE.join("\n\n"), true), host = document.querySelector(".gm-spend");
+    // The sample's dates slide so its newest message is three days old: fixed dates aged out of the 35-day window on
+    // 2026-12-07 and the case study lost half its advice (and test95 went red on every pull request).
+    var re = /(\d{2})-(\d{2})-(\d{4})/g, day = function (m) { return Date.UTC(+m[3], +m[2] - 1, +m[1]); }, newest = 0;
+    SAMPLE.forEach(function (t) { var x; re.lastIndex = 0; while ((x = re.exec(t))) newest = Math.max(newest, day(x)); });
+    var now = new Date(), shift = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - 3 * 864e5 - newest;
+    var two = function (n) { return (n < 10 ? "0" : "") + n; };
+    var text = SAMPLE.join("\n\n").replace(re, function (_, d, m, y) { var t = new Date(Date.UTC(+y, +m - 1, +d) + shift); return two(t.getUTCDate()) + "-" + two(t.getUTCMonth() + 1) + "-" + t.getUTCFullYear(); });
+    var r = gmSpendRead(text, true), host = document.querySelector(".gm-spend");
     if (host) host.outerHTML = gmSpendHTML(gmSpendInsights(r.list, r.cardList, r.fees), true).replace(/^<div class="cat-t">[^<]*<\/div>/, "");
     return r;
   };

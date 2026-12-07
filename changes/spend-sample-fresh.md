@@ -1,1 +1,0 @@
-Life OS "See it with sample messages": the case-study spends and statements now carry dates relative to today instead of fixed November 2026 dates, so the sample always reads as last month and never ages out of the 35-day insights window (test95 was failing on the real date once the fixed spends fell outside it).
