@@ -15360,7 +15360,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) ? '<div class="muted" style="font-size:12px">Installed on this device.</div>'
         : '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmInstall()">Add to home screen</button>');
     // The look is a rare choice (owner 2026-12-07, friction kz1-ops-atelier-first): last, folded under one line.
-    h += foldHTML("Appearance", "the material your estate is finished in \u00b7 " + MATERIALS.filter(function (m) { return m[0] === gmMat(); })[0][1], atelierHTML(), false);
+    h += foldHTML("Appearance", "the material your estate is finished in \u00b7 " + ((MATERIALS.filter(function (m) { return m[0] === gmMat(); })[0] || MATERIALS[0])[1]), atelierHTML(), false);
     h += foldHTML("Danger zone", "erase this device", '<div class="info">Erases every value of this app on this device. Synced copies and backup files are not touched. This cannot be undone.</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmExportNow()">Save an encrypted backup first</button>'
       // A guarded switch (owner, 2026-11-13, after fighter-jet switch guards and Lamborghini's red flip cover): the cover lifts
