@@ -148,7 +148,9 @@ def merge_phone(m: dict, phone: dict) -> tuple[dict, list[str]]:
 
 def _life_state():
     """This machine's copy of what the devices synced, through the one reader progress.py already uses (its own sync token)."""
-    sys.path.insert(0, str(ROOT / "governance"))
+    here = str(ROOT / "governance")
+    if here not in sys.path:
+        sys.path.insert(0, here)
     import progress
     return progress.life_state()
 
