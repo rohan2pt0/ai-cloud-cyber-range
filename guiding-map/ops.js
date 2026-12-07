@@ -4780,7 +4780,7 @@
 
     var age = saneNum("age", l.age), ainc = Math.min(500, Math.max(0, lakhs(l.inc))), nw = Math.max(-500, Math.min(5000, lakhs(l.nw)));
     var mult = typeof gmRetMult === "function" ? gmRetMult(age) : 2;   // one ladder, smooth by age (Fidelity)
-    var nwPct = (ainc && age) ? Math.round(nw / (mult * ainc) * 100) : 0;
+    var nwPct = (ainc && age && mult > 0) ? Math.round(nw / (mult * ainc) * 100) : 0;
 
     return [
       { l: "Today", v: d3 + "/3", c: d3 === 3 ? "var(--green)" : d3 ? "var(--amber)" : "var(--red)", t: "today" },
