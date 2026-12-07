@@ -6,7 +6,7 @@
   {"id": "one-base-and-total", "ask": "Show the total (pay plus rent) and use one base for every %", "asked": 1, "state": "held", "check": "guiding-map/tests/test276.js", "match": ["total", "clubbing", "base"]},
   {"id": "facts-true", "ask": "Every money fact must be true: who pays each loan, rent counted once", "asked": 2, "state": "held", "check": "guiding-map/tests/test268.js", "match": ["factually", "anomal", "incorrect", "wrong"]},
   {"id": "where-i-look", "ask": "Put the vital cards where I look first (the Money tab)", "asked": 1, "state": "held", "check": "guiding-map/tests/test270.js", "match": ["can't see", "cannot see", "not visible", "where is"]},
-  {"id": "picture-first", "ask": "Pictures first, numbers one tap away", "asked": 4, "state": "held", "check": "guiding-map/tests/test272.js", "match": ["visual", "diagram", "picture", "image"]},
+  {"id": "picture-first", "ask": "Pictures first, numbers one tap away", "asked": 5, "state": "held", "check": "guiding-map/tests/test272.js", "match": ["visual", "diagram", "picture", "image"]},
   {"id": "plain-words", "ask": "Plain words, no jargon on the default view", "asked": 2, "state": "held", "check": "guiding-map/tests/test176.js", "match": ["jargon", "plain", "understand"]},
   {"id": "ask-once", "ask": "Ask a fact once, never a second form", "asked": 2, "state": "held", "check": "guiding-map/tests/test42.js", "match": ["again and again", "repeat", "twice"]},
   {"id": "one-action", "ask": "One clear next action on every screen", "asked": 2, "state": "held", "check": "guiding-map/tests/test39.js", "match": ["what to do", "next step", "action"]},
