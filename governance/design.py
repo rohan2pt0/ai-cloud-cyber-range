@@ -56,13 +56,10 @@ def font_face(src: str | None = None) -> str:
 
 
 def finish_css() -> str:
-    """One CSS layer per finish: a lit pebble from a radial highlight on the base and a thin bright rim. No images."""
+    """One CSS layer per finish: a lit material from a highlight on the base and a thin bright rim. No images."""
     out = []
     for name, f in PREMIUM["finishes"].items():
         out.append(f".finish-{name}{{--f-base:{f['base']};--f-hi:{f['highlight']};--f-rim:{f['rim']}}}")
-    out.append(".pebble{display:inline-block;width:var(--pebble,28px);height:var(--pebble,28px);border-radius:50%;"
-               "background:radial-gradient(circle at 32% 26%,var(--f-hi) 0,var(--f-base) 62%);"
-               "box-shadow:inset 0 0 0 1px var(--f-rim),inset 0 -3px 6px rgba(0,0,0,.25)}")
     return "".join(out) + "\n"
 
 
@@ -139,7 +136,7 @@ def buttons_css() -> str:
             f"@media (prefers-contrast:more){{:root{{{_block(cm['light'])}}}}}"
             f"@media (prefers-contrast:more) and (prefers-color-scheme:dark){{:root{{{_block(cm['dark'])}}}}}"
             "@media (forced-colors:active){.btn-primary,.btn-secondary,button,.card{border:1px solid ButtonText}"
-            ":focus-visible{outline:2px solid Highlight}.pebble{forced-color-adjust:none}}"
+            ":focus-visible{outline:2px solid Highlight}}"
             "@supports (corner-shape:squircle){.card,.btn-primary,.btn-secondary,button{corner-shape:squircle}}\n")
 
 
