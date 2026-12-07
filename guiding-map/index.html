@@ -15120,14 +15120,22 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     window.gmAskSet(k);
     return k;
   };
-  // One quiet line names the advisor; "change" opens the whole list in the shared sheet for the rare override.
+  // One quiet line names the advisor; "change" opens the list in the shared sheet for the rare override.
+  // The four most used lead; the rest fold under one "More (n)", the Later (n) pattern (owner 2026-12-07, kz1-ask-advisor-chips).
+  var ASK_TOP = ["general", "finance", "cfo", "legal"];
   window.gmAskChange = function () {
     var h = '<div class="sx-sheet-t">Answer as</div>';
     var all = [{ k: "general", n: "General" }].concat(ADVISORS);
-    all.forEach(function (a) {
+    var top = all.filter(function (a) { return ASK_TOP.indexOf(a.k) >= 0; });
+    var rest = all.filter(function (a) { return ASK_TOP.indexOf(a.k) < 0; });
+    var pick = function (a) {
       var cl = askAgent === a.k ? "gm-ask-pick on" : "gm-ask-pick";
-      h += '<button type="button" class="' + cl + '" data-k="' + a.k + '" aria-pressed="' + (askAgent === a.k) + '" style="display:block;width:100%;text-align:left;min-height:44px;margin:2px 0;padding:0 12px;border:0;border-radius:12px;background:' + (askAgent === a.k ? 'var(--sx-sel-bg)' : 'transparent') + ';color:' + (askAgent === a.k ? 'var(--sx-sel-ink)' : 'inherit') + ';font:inherit;font-size:14px;cursor:pointer" onclick="gmAskSet(\'' + a.k + '\');gmClose()">' + esc(a.n) + '</button>';
-    });
+      return '<button type="button" class="' + cl + '" data-k="' + a.k + '" aria-pressed="' + (askAgent === a.k) + '" style="display:block;width:100%;text-align:left;min-height:44px;margin:2px 0;padding:0 12px;border:0;border-radius:12px;background:' + (askAgent === a.k ? 'var(--sx-sel-bg)' : 'transparent') + ';color:' + (askAgent === a.k ? 'var(--sx-sel-ink)' : 'inherit') + ';font:inherit;font-size:14px;cursor:pointer" onclick="gmAskSet(\'' + a.k + '\');gmClose()">' + esc(a.n) + '</button>';
+    };
+    h += top.map(pick).join("");
+    // A folded advisor that is already chosen opens the fold, so the choice is always in sight.
+    var restOn = rest.some(function (a) { return a.k === askAgent; });
+    if (rest.length) h += '<details style="margin-top:4px"' + (restOn ? " open" : "") + '><summary style="cursor:pointer;font-weight:800;font-size:12.5px;min-height:44px;display:flex;align-items:center">More (' + rest.length + ')</summary>' + rest.map(pick).join("") + '</details>';
     if (window.gmSheet) window.gmSheet(h, { label: "Choose who answers" });
   };
   // Whether the estate's AI can be reached: reachable shows the box as usual; unreachable replaces it with one calm card.
