@@ -17,5 +17,16 @@ ok("the 820px reading column still holds for 900-1023px",
 ok("no bare 900px rule is left to widen the column too early",
   !/@media\s*\(min-width:900px\)\s*\{[^}]*#sections[^}]*max-width:820px/.test(html));
 
+// slice 2: from 1024px the picture sits beside the reading column, so it stays in view while the person reads.
+// The active tab becomes a two-column grid; the picture holds the first column and the reading text the second.
+ok("from 1024px the active tab is a two-column grid",
+  /@media\s*\(min-width:1024px\)\s*\{[^}]*#sections[^}]*\.section\.active[^}]*display:grid[^}]*grid-template-columns:1fr 1fr[^}]*gap:32px/.test(html));
+ok("the picture takes the first column",
+  /\.section\.active>\s*\.gm-money-top[^{]*\{[^}]*grid-column:1/.test(html));
+ok("the reading text takes the second column",
+  /\.section\.active>:not\(\.gm-money-top\)[^{]*\{[^}]*grid-column:2/.test(html));
+ok("only a tab that holds a picture is split into two columns",
+  /\.section\.active:has\(\.gm-money-top/.test(html));
+
 console.log("test275 laptop fit: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));
 process.exit(F ? 1 : 0);
