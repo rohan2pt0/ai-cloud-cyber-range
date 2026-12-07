@@ -65,6 +65,8 @@
   .cap{border-top:1px solid var(--line);padding:12px 0} .cap:first-child{border-top:0}
   .cn{font-weight:600} .cm{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
   .mark{font:inherit;font-size:14px;min-height:44px;padding:6px 14px;border:1px solid var(--edge);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+  .estate{margin:18px 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  .est-msg{margin:0;color:var(--mut);font-size:15px;flex:1 1 220px;max-width:60ch} .est-msg a{color:inherit}
   .mark.on{background:var(--action);border-color:var(--action);color:var(--on-action);font-weight:600;box-shadow:inset 0 0 0 1px var(--leaf)}
 </style>
 <!-- sx-govern:start -->
@@ -99,6 +101,11 @@ window.GM_GOVERN = {"about":"The Govern catalog (doc 94): what an organisation n
   </div>
 
   <div id="areas" aria-label="Security areas"></div>
+
+  <div class="estate" id="estate">
+    <p class="est-msg" id="estMsg" role="status" aria-live="polite"></p>
+    <button type="button" class="mark est-send" id="estSend" hidden>Send to my estate</button>
+  </div>
 </div>
 
 <div id="sheet" class="gscrim" hidden>
@@ -136,6 +143,9 @@ window.GM_GOVERN = {"about":"The Govern catalog (doc 94): what an organisation n
   function icon(a){ return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICON[a] || ICON.governance) + '</svg>'; }
   function load(){ try { var v = JSON.parse(localStorage.getItem(KEY) || "{}"); return (v && typeof v === "object") ? v : {}; } catch(e){ return {}; } }
   function save(m){ try { localStorage.setItem(KEY, JSON.stringify(m)); } catch(e){} }
+  // When each mark was made (ms), so the machine can let the later mark win. Marks made before this have no time (0).
+  var KEY_AT = "securax-govern-at-v1", SYNC_KEY = "securax-govern-sync-v1";
+  function loadAt(){ try { var v = JSON.parse(localStorage.getItem(KEY_AT) || "{}"); return (v && typeof v === "object") ? v : {}; } catch(e){ return {}; } }
   function weight(s){ return s === "done" ? 1 : s === "partial" ? 0.5 : 0; }
   function areaCaps(a){ return CAPS.filter(function(c){ return c.area === a; }); }
   function areaMaturity(a){ var cs = areaCaps(a); if(!cs.length) return 0; var t = 0; cs.forEach(function(c){ t += weight(marks[c.id] || "none"); }); return Math.round(5 * t / cs.length); }
@@ -191,7 +201,58 @@ window.GM_GOVERN = {"about":"The Govern catalog (doc 94): what an organisation n
   }
   function openSheet(a){ currentArea = a; document.getElementById("sheetTitle").textContent = (AREA_LABEL[a] || a); renderCaps(); document.getElementById("sheet").hidden = false; }
   function closeSheet(){ document.getElementById("sheet").hidden = true; }
-  function setMark(id, state){ marks[id] = state; save(marks); renderAreas(); renderOverall(); if(currentArea) renderCaps(); }
+  function setMark(id, state){
+    marks[id] = state; save(marks);
+    var at = loadAt(); at[id] = Date.now(); try { localStorage.setItem(KEY_AT, JSON.stringify(at)); } catch(e){}
+    renderAreas(); renderOverall(); if(currentArea) renderCaps();
+    if (syncCfg()) { clearTimeout(sendT); sendT = setTimeout(function(){ send(true); }, 3000); }
+  }
+
+  /* ── To the machine (threat model govern-on-device) ────────────────────────────────────────────────────────────
+     Uses the pairing the Life OS already holds on this address (gm_sync_cfg: the sign-in cookie or the device token):
+     no new login, no token to copy. Sends one key with ids, states and times only. Without a pairing nothing is sent. */
+  var sendT = null;
+  function syncCfg(){
+    try { var g = JSON.parse(localStorage.getItem("gm_sync_cfg") || "null"); if (g && g.url && (g.key || g.access)) return g; } catch(e){}
+    return null;
+  }
+  function body(){
+    var at = loadAt(), out = {};
+    Object.keys(marks).forEach(function(id){ var s = marks[id]; if (s === "done" || s === "partial" || s === "none") out[id] = { state: s, at: +at[id] || 0 }; });
+    var payload = {}, meta = {}; payload[SYNC_KEY] = JSON.stringify({ v: 1, marks: out }); meta[SYNC_KEY] = Date.now();
+    return { n: Object.keys(out).length, json: JSON.stringify({ payload: payload, meta: meta, updated_at: new Date().toISOString(), device: "govern" }) };
+  }
+  function say(html){ document.getElementById("estMsg").innerHTML = html; }
+  function renderEstate(){
+    var c = syncCfg(), b = document.getElementById("estSend");
+    b.hidden = !c;
+    say(c ? "Your machine shows the same Govern once these marks reach it."
+          : 'These marks stay on this phone. To see them on your machine too, pair this phone with your estate once in the <a href="index.html">Life OS</a>.');
+  }
+  function send(quiet){
+    var c = syncCfg(), b = document.getElementById("estSend");
+    if (!c) { renderEstate(); return Promise.resolve(false); }
+    if (!window.fetch) { say("This browser cannot send. Your marks are safe on this phone."); return Promise.resolve(false); }
+    var x = body();
+    if (!x.n) { say("Nothing is marked yet. Mark a step in any area and it goes to your estate by itself."); return Promise.resolve(false); }
+    var url = String(c.url).replace(/\/+$/, "") + "/state?user=" + encodeURIComponent(c.user || "me");
+    var h = { "Content-Type": "application/json" }; if (!c.access) h.Authorization = "Bearer " + c.key;
+    if (!quiet) { b.disabled = true; say("Sending…"); }
+    return fetch(url, { method: "PUT", headers: h, credentials: "same-origin", body: x.json })
+      .then(function(r){
+        b.disabled = false;
+        if (!r.ok) {
+          say(r.status === 401 || r.status === 403
+            ? 'Your estate did not accept this phone. Pair it again in the <a href="index.html">Life OS</a>. Your marks are safe here.'
+            : "Your estate did not take the marks just now. They are safe on this phone; try again shortly.");
+          return false;
+        }
+        say("Sent " + x.n + (x.n === 1 ? " mark" : " marks") + " to your estate. Your machine takes " + (x.n === 1 ? "it" : "them") + " the next time its Command Center opens. Where both changed, the later mark wins.");
+        return true;
+      })
+      .catch(function(){ b.disabled = false; say("Your estate did not answer. Your marks are safe on this phone; send again when you are home or online."); return false; });
+  }
+  document.getElementById("estSend").addEventListener("click", function(){ send(false); });
 
   document.getElementById("areas").addEventListener("click", function(e){
     var t = e.target.closest ? e.target.closest(".tile") : null;
@@ -207,6 +268,7 @@ window.GM_GOVERN = {"about":"The Govern catalog (doc 94): what an organisation n
 
   renderOverall();
   renderAreas();
+  renderEstate();
 })();
 </script>
 </body>
