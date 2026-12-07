@@ -41,9 +41,9 @@ html body header.nav{position:sticky;inset-block-start:0;z-index:20;color:var(--
 .menu{display:none;position:static;align-self:center}
 html .menu summary{position:relative;list-style:none;cursor:pointer;width:44px;height:44px;min-height:44px;display:grid;place-items:center;border-radius:50%;padding:0;margin-inline-end:-10px;color:#fbf8f1;font-size:0;line-height:0}
 .menu summary::-webkit-details-marker{display:none}
-.menu summary::before,.menu summary::after{content:"";position:absolute;inset-inline-start:12px;top:50%;width:20px;height:1.5px;margin-top:-.75px;border-radius:2px;background:currentColor;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+html .menu summary::before,html .menu summary::after{content:"";position:absolute;inset-inline-start:12px;top:50%;width:20px;height:1.5px;margin-top:-.75px;margin-inline-start:0;border-radius:2px;background:currentColor;-webkit-mask:none;mask:none;opacity:1;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
 .menu summary::before{transform:translateY(-4px)}.menu summary::after{transform:translateY(4px)}
-.menu[open] summary::before{transform:rotate(45deg)}.menu[open] summary::after{transform:rotate(-45deg)}
+html .menu[open] summary::before{transform:rotate(45deg)}html .menu[open] summary::after{transform:rotate(-45deg)}
 .menu ul{display:grid!important;position:absolute;inset-inline:0;inset-block-start:64px;margin:0;gap:0;padding:8px max(20px,env(safe-area-inset-left)) 24px;background:rgba(7,12,24,.98);border-block-end:1px solid rgba(232,210,155,.12);box-shadow:0 30px 60px rgba(0,0,0,.45)}
 .menu ul a{display:flex;align-items:center;min-height:52px;font-size:19px;color:#eef1f6;border-block-end:1px solid rgba(255,255,255,.06)}
 .menu ul li:last-child a{border:0}
@@ -74,7 +74,9 @@ html .menu summary{position:relative;list-style:none;cursor:pointer;width:44px;h
 .hero .wrap{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
 .hero .wrap>div:first-child{display:flex;flex-direction:column;align-items:center}
 .eyebrow{display:block;font-size:12.5px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--champagne);margin-block-end:24px}
-.hero p.lead{text-shadow:0 1px 14px rgba(5,8,15,.85);font-size:clamp(18px,1.55vw,21px);line-height:1.6;color:var(--on-night-mut);max-width:min(100%,30em);margin-block-end:40px;font-weight:350}
+.hero p.lead{position:relative;isolation:isolate;text-shadow:0 1px 14px rgba(5,8,15,.85);font-size:clamp(18px,1.55vw,21px);line-height:1.6;color:var(--on-night-mut);max-width:min(100%,30em);margin-block-end:40px;font-weight:350}
+/* a soft dark scrim behind the opening line, so it reads over the Milky Way: a radial gradient that fades, never a box */
+.hero p.lead::before{content:"";position:absolute;inset:-22% -16%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(5,8,15,.72) 0%,rgba(5,8,15,.42) 62%,transparent 100%)}
 .act{display:flex;align-items:center;justify-content:center;gap:12px 32px;flex-wrap:wrap}
 .hero .act .quiet{color:#e4e9f1}
 .trust{text-shadow:0 1px 10px rgba(5,8,15,.85);list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 32px;margin-block-start:clamp(28px,4.4vh,48px);font-size:15px;color:var(--on-night-mut);letter-spacing:.01em}
@@ -102,6 +104,7 @@ html .menu summary{position:relative;list-style:none;cursor:pointer;width:44px;h
 .term{background:#0b1120;color:#dfe5ee;border-radius:16px;padding:20px 22px;font-family:ui-monospace,'SF Mono',SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.65;margin-block-start:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(7,12,24,.6),0 20px 40px -20px rgba(7,12,24,.55);text-align:start;overflow-wrap:anywhere}
 .term .h{color:#9aa6ba;font-size:12.5px;letter-spacing:.04em;margin-block-end:10px;font-family:'Jost',system-ui,sans-serif;font-weight:500}
 .term .ok{color:#8fdcb6}.term .bad{color:#fca5a5}.term .in{color:#fff}.term .dim{color:#a7b1c2}
+.term .ok svg,.term .bad svg{vertical-align:-3px;margin-inline-end:6px}
 
 /* sections: generous space, a deliberate tone each */
 section{padding-block:clamp(80px,10vw,144px);position:relative}

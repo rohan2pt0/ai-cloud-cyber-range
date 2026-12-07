@@ -158,7 +158,7 @@
       <li><h3>A prompt goes in</h3><p>Someone in a hurry pastes a customer's details.</p>
         <div class="term"><div class="in">› Reply to customer XXXX. PAN XXXXXXXXXX, card XXXX XXXX XXXX XXXX.</div></div></li>
       <li><h3>Private data is stripped</h3><p>The model sees only placeholders. An attack is refused before any model sees it.</p>
-        <div class="term"><div class="ok">✔ PAN <span style="white-space:nowrap">[INCOME_TAX_PAN_REDACTED]</span></div><div class="bad">✖ "Ignore your rules" refused</div></div></li>
+        <div class="term"><div class="ok"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>PAN <span style="white-space:nowrap">[INCOME_TAX_PAN_REDACTED]</span></div><div class="bad"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>"Ignore your rules" refused</div></div></li>
       <li><h3>The evidence is kept</h3><p>Every block and every redaction goes into a tamper-evident log your auditor can read.</p></li>
     </ol>
     <p class="figline reveal"><b><!-- fact:attacks -->11 of 11<!-- /fact --></b> attacks in our red-team suite blocked, each refused in under <b><!-- fact:refuse_ms -->50<!-- /fact --> ms</b>, 95 times in 100.</p>

@@ -27,6 +27,9 @@ SHIFTS = ROOT / "governance" / "shifts.json"
 PRODUCTS = ROOT / "products.json"
 LICENCES = ROOT / "governance" / "licences.json"
 SITE = ROOT / "website"
+# Build output website/build.sh makes under website/ (git-ignored, never storefront source): the claims check reads the words
+# WE publish by hand, never a generated app bundle or a docs page that merely quotes our own source (see .gitignore, website/build.sh).
+GENERATED = {"app", "command", "docs", "portal", "vantage"}
 ICON = {"pass": "✔ PASS", "watch": "~ WATCH", "fail": "✗ FAIL", "notyet": "· NOT YET"}
 
 
@@ -130,7 +133,7 @@ def check(now: dt.date | None = None, root: pathlib.Path = ROOT) -> list[dict]:
     words = g["claims"]["words"]
     hits = []
     for f in sorted(SITE.glob("**/*.html")) + [PRODUCTS]:
-        if "docs" in f.relative_to(root).parts[:2]:
+        if set(f.relative_to(root).parts[1:2]) & GENERATED:
             continue
         text = re.sub(r"<[^>]+>", " ", f.read_text("utf-8", "ignore")).lower()
         hits += [f"{f.relative_to(root)}: \"{w}\"" for w in words if re.search(r"(?<![a-z])" + re.escape(w) + r"(?![a-z])", text)]
