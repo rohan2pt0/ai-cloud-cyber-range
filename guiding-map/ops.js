@@ -14140,17 +14140,19 @@
     var el = document.getElementById("gmSpendIn"), r = gmSpendRead(el ? el.value : "");
     renderAll(); gmToast(r.spends + " spends and " + r.cards + " new card" + (r.cards === 1 ? "" : "s") + " read from " + r.messages + " messages.");
   };
-  // The case study's sample: generic cards (names and statement days only, fake last digits), invented spends.
-  var SAMPLE = ["ICICI Bank Credit Card XX0101 statement generated on 28-10-2026. Total amt due Rs 18,240, due 15-11-2026",
-    "Rs 1,299 spent on Amazon Pay ICICI Bank Credit Card XX0101 at AMAZON on 02-11-2026", "HDFC Bank Swiggy Credit Card XX0202 statement generated on 13-11-2026. Total amount due Rs 9,860",
-    "SBI Card Flipkart XX0303 bill generated on 10-11-2026, total amount due Rs 6,400", "IDFC FIRST LIC Select Credit Card XX0404 statement generated on 19-10-2026. Total due Rs 22,000",
-    "Rs 3,249 spent on HDFC Bank Swiggy Credit Card XX0202 at AMAZON on 03-11-2026", "Rs 2,120 spent on HDFC Bank Swiggy Credit Card XX0202 at AMAZON on 07-11-2026",
-    "Rs 640 spent on ICICI Bank Credit Card XX0101 at SWIGGY on 01-11-2026", "Rs 520 spent on ICICI Bank Credit Card XX0101 at SWIGGY on 02-11-2026",
-    "Rs 710 spent on ICICI Bank Credit Card XX0101 at ZOMATO on 04-11-2026", "Rs 455 spent on ICICI Bank Credit Card XX0101 at SWIGGY on 06-11-2026",
-    "Rs 830 spent on ICICI Bank Credit Card XX0101 at ZOMATO on 08-11-2026", "Rs 590 spent on ICICI Bank Credit Card XX0101 at SWIGGY on 09-11-2026",
-    "Rs 649 spent on SBI Card XX0303 at NETFLIX on 05-11-2026", "Rs 299 spent on SBI Card XX0303 at SPOTIFY on 05-11-2026", "Rs 1,499 spent on SBI Card XX0303 at HOTSTAR on 06-11-2026",
-    "Rs 4,800 spent on SBI Card XX0303 at FLIPKART on 08-11-2026", "Rs 2,900 spent on IDFC FIRST LIC Select Credit Card XX0404 at HPCL on 09-11-2026",
-    "Rs 12,000 spent on IDFC FIRST LIC Select Credit Card XX0404 at LIC on 10-11-2026", "Late payment fee of Rs 750 charged on HDFC Bank Credit Card XX0202"];
+  // The case study's sample: generic cards (names and statement days only, fake last digits), invented spends. Dates are
+  // relative to today, so the sample always reads as last month and never ages out of the 35-day insights window.
+  function _sampDay(n) { var d = new Date(Date.now() + n * 864e5), p = function (x) { return (x < 10 ? "0" : "") + x; }; return p(d.getDate()) + "-" + p(d.getMonth() + 1) + "-" + d.getFullYear(); }
+  var SAMPLE = ["ICICI Bank Credit Card XX0101 statement generated on " + _sampDay(-20) + ". Total amt due Rs 18,240, due " + _sampDay(-3),
+    "Rs 1,299 spent on Amazon Pay ICICI Bank Credit Card XX0101 at AMAZON on " + _sampDay(-19), "HDFC Bank Swiggy Credit Card XX0202 statement generated on " + _sampDay(-8) + ". Total amount due Rs 9,860",
+    "SBI Card Flipkart XX0303 bill generated on " + _sampDay(-11) + ", total amount due Rs 6,400", "IDFC FIRST LIC Select Credit Card XX0404 statement generated on " + _sampDay(-33) + ". Total due Rs 22,000",
+    "Rs 3,249 spent on HDFC Bank Swiggy Credit Card XX0202 at AMAZON on " + _sampDay(-18), "Rs 2,120 spent on HDFC Bank Swiggy Credit Card XX0202 at AMAZON on " + _sampDay(-14),
+    "Rs 640 spent on ICICI Bank Credit Card XX0101 at SWIGGY on " + _sampDay(-20), "Rs 520 spent on ICICI Bank Credit Card XX0101 at SWIGGY on " + _sampDay(-19),
+    "Rs 710 spent on ICICI Bank Credit Card XX0101 at ZOMATO on " + _sampDay(-17), "Rs 455 spent on ICICI Bank Credit Card XX0101 at SWIGGY on " + _sampDay(-15),
+    "Rs 830 spent on ICICI Bank Credit Card XX0101 at ZOMATO on " + _sampDay(-13), "Rs 590 spent on ICICI Bank Credit Card XX0101 at SWIGGY on " + _sampDay(-12),
+    "Rs 649 spent on SBI Card XX0303 at NETFLIX on " + _sampDay(-16), "Rs 299 spent on SBI Card XX0303 at SPOTIFY on " + _sampDay(-16), "Rs 1,499 spent on SBI Card XX0303 at HOTSTAR on " + _sampDay(-15),
+    "Rs 4,800 spent on SBI Card XX0303 at FLIPKART on " + _sampDay(-13), "Rs 2,900 spent on IDFC FIRST LIC Select Credit Card XX0404 at HPCL on " + _sampDay(-12),
+    "Rs 12,000 spent on IDFC FIRST LIC Select Credit Card XX0404 at LIC on " + _sampDay(-11), "Late payment fee of Rs 750 charged on HDFC Bank Credit Card XX0202"];
   window.gmSpendSample = function () {
     var r = gmSpendRead(SAMPLE.join("\n\n"), true), host = document.querySelector(".gm-spend");
     if (host) host.outerHTML = gmSpendHTML(gmSpendInsights(r.list, r.cardList, r.fees), true).replace(/^<div class="cat-t">[^<]*<\/div>/, "");

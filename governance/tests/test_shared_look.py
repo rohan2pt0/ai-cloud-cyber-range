@@ -250,3 +250,33 @@ def test_the_mark_is_a_diamond_never_a_flat_gold_dot():
     assert flat_dot not in hub.split("sx-lux:start")[0] and flat_dot not in door, "a flat gold dot is back as a mark"
     sig = json.loads((ROOT / "governance" / "signatures.json").read_text(encoding="utf-8"))
     assert "the-diamond" in {f["id"] for f in sig["features"]}
+
+
+def test_the_crest_is_a_lit_platinum_bezel_and_the_pebble_finish_is_retired():
+    """Owner 2026-12-03 (queue mark-diamond-everywhere, slice 2): the edition letter crest sat in a flat painted gold ring
+    that read cheap beside the diamond. The crest now wears the same lit platinum as the seal - a bevelled edge from
+    --sx-platinum-edge and a soft top highlight on the dark midnight face, in both themes; the unused flat .pebble finish
+    is retired, so no page inherits the fake dot."""
+    css = (ROOT / "guiding-map" / "shared" / "lux.css").read_text(encoding="utf-8")
+    m = re.search(r"\.sx-crest\{([^}]*)\}", css)
+    assert m, "the .sx-crest rule is present"
+    crest = m.group(1)
+    assert "#c9a24a" not in crest, "the flat painted gold ring is gone"
+    assert "var(--sx-platinum-edge)" in crest, "the bezel is the shared lit platinum"
+    assert "inset 0 1px 0" in crest, "a soft top highlight sits on the bezel"
+    assert "#24324f" in crest and "#0d1a30" in crest, "the crest keeps its dark midnight face in both themes"
+    assert "--sx-platinum-edge:linear-gradient(" in css, "the one platinum token every app shares"
+    assert "header .mark.sx-crest{background:" not in css, "the kit adapter no longer flattens the crest to a painted ring"
+    spec = importlib.util.spec_from_file_location("design_for_crest", ROOT / "governance" / "design.py")
+    design = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(design)
+    assert ".pebble" not in design.finish_css(), "the flat pebble finish is retired"
+    assert ".pebble" not in design.buttons_css(), "the pebble forced-colors line is retired"
+    spec = importlib.util.spec_from_file_location("oskit_for_crest", ROOT / "governance" / "oskit.py")
+    ok = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ok)
+    eds = ok.editions(include_templates=False)
+    assert eds, "at least one kit edition"
+    for eid, e in eds.items():
+        page = ok.render(e)["index.html"].decode("utf-8")
+        assert "var(--sx-platinum-edge) border-box" in page, f"the {eid} edition builds the platinum crest in"
