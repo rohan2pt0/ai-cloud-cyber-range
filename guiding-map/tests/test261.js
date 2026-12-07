@@ -44,6 +44,8 @@ setTimeout(() => {
     const id = el.getAttribute("data-tab") || (m && m[1]);
     if (id && tabs.indexOf(id) < 0) tabs.push(id);
   });
+  // A plan line shows only once a step is ticked (test281, owner 2026-12-07), so tick one to see how it reads.
+  try { w.eval("(function(){ var k=KPIs.filter(function(k){return k.steps&&k.steps.length;})[0]; S.checked['k:'+k.id]=[0]; })()"); } catch (er) {}
   const offenders = [];
   let allText = "";
   tabs.forEach((tab) => {

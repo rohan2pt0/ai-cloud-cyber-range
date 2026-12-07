@@ -2183,20 +2183,21 @@ function cardK(i){
   var kdone=checkedArr("k",k.id).length, ktot=k.steps?k.steps.length:0;   // say "N of M steps", never a bare percent
   var units={ppl:"people",str:"streams",mo:"months",x:"\u00D7 today's income",bks:"books",lang:"languages",hrs:"hours",min:"minutes",done:"done"};
   var unit=units[k.unit]||k.unit;
+  // Calm by default: an untouched card invites once; the progress line appears only once a step is ticked (kz1-pillars-badges).
+  var stepsLine=kdone?'<div class="sys-prog">Plan steps: '+kdone+' of '+ktot+' ticked</div>':'<div class="sys-prog" style="color:var(--muted);font-weight:500">Start with one step</div>';
   var badges='<div class="badges">'+(k.pareto?'<span class="cb cb-p">\u2B50</span>':'')+'<span class="cb" style="background:var(--navy);color:#fff">'+({KGI:"Goal",KAI:"Activity",KPI:"Measure"}[mt]||mt)+'</span></div>';
   // A card the person never filled shows a dash, never an invented number (human-first).
   if(!k.auto && S.vals[k.id]===undefined){
     return '<div class="kc" onclick="openK('+i+')"><div class="ab"></div>'+badges
      +'<div class="kv">\u2014<span class="ku">'+unit+'</span></div>'
      +'<div class="kl">'+k.label+'</div>'
-     +'<div class="sys-prog">Plan steps: '+kdone+' of '+ktot+' ticked</div>'
-     +'<div class="sys-prog" style="color:var(--muted);font-weight:500">Tap to add yours</div>'
+     +stepsLine
      +'<div class="ptrack"><div class="pfill" style="width:0%"></div></div></div>';
   }
   return '<div class="kc '+(st==="on"?"":st)+'" onclick="openK('+i+')"><div class="ab"></div>'+badges
    +'<div class="kv">'+kVal(k)+'<span class="ku">'+unit+'</span></div>'
    +'<div class="kl">'+k.label+'</div>'
-   +'<div class="sys-prog">Plan steps: '+kdone+' of '+ktot+' ticked</div>'
+   +stepsLine
    +statusHTML(st==="on"?"On track":st==="caution"?"Building":"Not started", st==="on"?"var(--green)":st==="caution"?"var(--amber)":"var(--muted)")
    +'<div class="ptrack"><div class="pfill" style="width:'+cp+'%"></div></div></div>';
 }

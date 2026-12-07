@@ -1,5 +1,5 @@
 // v52: the Pillars cards tell the truth (calm, human-first). A card the person never filled shows a dash and
-// "Tap to add yours", never an invented number; units are plain words; labels no longer collide; the legend says
+// one calm invite ("Start with one step"), never an invented number; units are plain words; labels no longer collide; the legend says
 // "the vital few". The seed is fake and S.vals is empty.
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d ? " :: " + d : ""))); };
@@ -19,7 +19,7 @@ setTimeout(() => {
   const sleep = card("Sleep Quality");
   ok("the sleep card exists", !!sleep);
   ok("an unfilled card shows a dash, not an invented number", sleep && sleep.querySelector(".kv").textContent.indexOf("\u2014") >= 0 && !/\b6\b/.test(sleep.querySelector(".kv").textContent), sleep && sleep.querySelector(".kv").textContent);
-  ok("an unfilled card invites the person to add their own", sleep && /Tap to add yours/.test(sleep.textContent));
+  ok("an unfilled card invites the person to start, in one line", sleep && /Start with one step/.test(sleep.textContent) && !/Plan steps/.test(sleep.textContent));
   ok("an unfilled card carries no red status class", sleep && !/\bbehind\b/.test(sleep.className), sleep && sleep.className);
   const pill = sleep && sleep.querySelector(".ptrack .pfill");
   ok("an unfilled card has an empty progress bar", pill && /width:\s*0%/.test(pill.getAttribute("style")), pill && pill.getAttribute("style"));
@@ -30,6 +30,7 @@ setTimeout(() => {
   ok("units are plain words, not codes", !units.includes("ppl") && !units.includes("str"), units.join(","));
   ok("the two networks have their own names", /Contacts abroad/.test(sec().textContent) && /Professional network/.test(sec().textContent));
   ok("no card is still called Global Network", !/Global Network/.test(sec().textContent));
+  w.eval("S.checked['k:sleep']=[0]; renderAll();");   // the plan line shows once a step is ticked (test281)
   ok("the plan line replaces the old System line", !/System:/.test(sec().textContent) && /Plan steps: \d+ of \d+ ticked/.test(sec().textContent));
   ok("the legend speaks plainly", /the vital few/.test(sec().textContent));
   console.log("test52 honest pillars: " + P + " passed, " + F + " failed"); if (F) { e.forEach(x => console.log("  " + x)); process.exit(1); } process.exit(0);
