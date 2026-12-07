@@ -2183,20 +2183,21 @@ function cardK(i){
   var kdone=checkedArr("k",k.id).length, ktot=k.steps?k.steps.length:0;   // say "N of M steps", never a bare percent
   var units={ppl:"people",str:"streams",mo:"months",x:"\u00D7 today's income",bks:"books",lang:"languages",hrs:"hours",min:"minutes",done:"done"};
   var unit=units[k.unit]||k.unit;
+  // Calm by default: an untouched card invites once; the progress line appears only once a step is ticked (kz1-pillars-badges).
+  var stepsLine=kdone?'<div class="sys-prog">Plan steps: '+kdone+' of '+ktot+' ticked</div>':'<div class="sys-prog" style="color:var(--muted);font-weight:500">Start with one step</div>';
   var badges='<div class="badges">'+(k.pareto?'<span class="cb cb-p">\u2B50</span>':'')+'<span class="cb" style="background:var(--navy);color:#fff">'+({KGI:"Goal",KAI:"Activity",KPI:"Measure"}[mt]||mt)+'</span></div>';
   // A card the person never filled shows a dash, never an invented number (human-first).
   if(!k.auto && S.vals[k.id]===undefined){
     return '<div class="kc" onclick="openK('+i+')"><div class="ab"></div>'+badges
      +'<div class="kv">\u2014<span class="ku">'+unit+'</span></div>'
      +'<div class="kl">'+k.label+'</div>'
-     +'<div class="sys-prog">Plan steps: '+kdone+' of '+ktot+' ticked</div>'
-     +'<div class="sys-prog" style="color:var(--muted);font-weight:500">Tap to add yours</div>'
+     +stepsLine
      +'<div class="ptrack"><div class="pfill" style="width:0%"></div></div></div>';
   }
   return '<div class="kc '+(st==="on"?"":st)+'" onclick="openK('+i+')"><div class="ab"></div>'+badges
    +'<div class="kv">'+kVal(k)+'<span class="ku">'+unit+'</span></div>'
    +'<div class="kl">'+k.label+'</div>'
-   +'<div class="sys-prog">Plan steps: '+kdone+' of '+ktot+' ticked</div>'
+   +stepsLine
    +statusHTML(st==="on"?"On track":st==="caution"?"Building":"Not started", st==="on"?"var(--green)":st==="caution"?"var(--amber)":"var(--muted)")
    +'<div class="ptrack"><div class="pfill" style="width:'+cp+'%"></div></div></div>';
 }
@@ -15334,7 +15335,6 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var due = dueRituals(), broken = brokenHabits().length;
     var h = '<div class="section active">';
     h += '<div class="cat-t">\u2699 Ops</div>';
-    h += atelierHTML();
     h += (window.gmLockCardHTML ? gmLockCardHTML() : "");
     h += '<div class="info gm-ops-status">' + (due.length ? due.length + " ritual(s) due now (they also show on Today). " : "Nothing due today. ")
       + (broken ? broken + " habit(s) need a recovery rep." : "") + '</div>';
@@ -15368,6 +15368,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<div class="info">Installed as an app, this opens offline in one tap and keeps its own copy of your data.</div>'
       + ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) ? '<div class="muted" style="font-size:12px">Installed on this device.</div>'
         : '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmInstall()">Add to home screen</button>');
+    // The look is a rare choice (owner 2026-12-07, friction kz1-ops-atelier-first): last, folded under one line.
+    h += foldHTML("Appearance", "the material your estate is finished in \u00b7 " + ((MATERIALS.filter(function (m) { return m[0] === gmMat(); })[0] || MATERIALS[0])[1]), atelierHTML(), false);
     h += foldHTML("Danger zone", "erase this device", '<div class="info">Erases every value of this app on this device. Synced copies and backup files are not touched. This cannot be undone.</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmExportNow()">Save an encrypted backup first</button>'
       // A guarded switch (owner, 2026-11-13, after fighter-jet switch guards and Lamborghini's red flip cover): the cover lifts

@@ -7814,7 +7814,6 @@
     var due = dueRituals(), broken = brokenHabits().length;
     var h = '<div class="section active">';
     h += '<div class="cat-t">\u2699 Ops</div>';
-    h += atelierHTML();
     h += (window.gmLockCardHTML ? gmLockCardHTML() : "");
     h += '<div class="info gm-ops-status">' + (due.length ? due.length + " ritual(s) due now (they also show on Today). " : "Nothing due today. ")
       + (broken ? broken + " habit(s) need a recovery rep." : "") + '</div>';
@@ -7848,6 +7847,8 @@
       + '<div class="info">Installed as an app, this opens offline in one tap and keeps its own copy of your data.</div>'
       + ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) ? '<div class="muted" style="font-size:12px">Installed on this device.</div>'
         : '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmInstall()">Add to home screen</button>');
+    // The look is a rare choice (owner 2026-12-07, friction kz1-ops-atelier-first): last, folded under one line.
+    h += foldHTML("Appearance", "the material your estate is finished in \u00b7 " + ((MATERIALS.filter(function (m) { return m[0] === gmMat(); })[0] || MATERIALS[0])[1]), atelierHTML(), false);
     h += foldHTML("Danger zone", "erase this device", '<div class="info">Erases every value of this app on this device. Synced copies and backup files are not touched. This cannot be undone.</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmExportNow()">Save an encrypted backup first</button>'
       // A guarded switch (owner, 2026-11-13, after fighter-jet switch guards and Lamborghini's red flip cover): the cover lifts
