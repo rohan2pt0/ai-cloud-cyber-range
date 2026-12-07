@@ -44,8 +44,12 @@ def test_the_page_body_reads_calm_and_premium():
     body = re.search(r'\.md-typeset\s*\{([^}]*)\}', CSS)
     assert body, "the page body is styled"
     rule = body.group(1)
-    measure = re.search(r'max-width\s*:\s*(\d+(?:\.\d+)?)ch', rule)
-    assert measure and float(measure.group(1)) <= 72, "the body measure stays at or under 72ch"
+    # The reading measure applies only above phone width: on a phone Material's side margins must stay, or its
+    # full-width code blocks push the page sideways (review 2026-12-07).
+    assert not re.search(r'max-width\s*:\s*\d', rule) and "margin-inline" not in rule, "no measure or margin override on phones"
+    wide = re.search(r'@media\s*\(\s*min-width\s*:\s*600px\s*\)\s*\{\s*\.md-typeset\s*\{([^}]*)\}', CSS)
+    measure = wide and re.search(r'max-width\s*:\s*(\d+(?:\.\d+)?)ch', wide.group(1))
+    assert measure and float(measure.group(1)) <= 72, "the body measure stays at or under 72ch above phone width"
     assert re.search(r'font-size\s*:\s*17px', rule), "17px body text"
     assert re.search(r'line-height\s*:\s*1\.6', rule), "1.6 line height"
 

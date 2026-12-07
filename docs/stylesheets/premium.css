@@ -20,7 +20,10 @@
   --md-accent-fg-color: #e2c172; --md-accent-fg-color--transparent: rgba(226, 193, 114, .1);
   --md-default-bg-color: #18181b; --md-default-fg-color: rgba(243, 239, 231, .87); --md-default-fg-color--light: rgba(243, 239, 231, .68); --md-typeset-a-color: #e2c172; --md-code-bg-color: #2b2b30;
 }
-.md-typeset { font-family: var(--sx-sans); max-width: 72ch; margin-inline: auto; font-size: 17px; line-height: 1.6; }
+.md-typeset { font-family: var(--sx-sans); font-size: 17px; line-height: 1.6; }
+/* The reading measure only where the screen is wider than it: on a phone Material's own side margins must stay, or its
+   full-width code blocks (which pull out by those margins) push the page sideways. */
+@media (min-width: 600px) { .md-typeset { max-width: 72ch; margin-inline: auto; } }
 .md-typeset h1, .md-typeset h2, .md-typeset h3 { font-family: var(--sx-serif); font-weight: 400; letter-spacing: -.01em; }
 .md-typeset h1 { color: var(--md-default-fg-color); }
 .md-typeset a { text-decoration: underline; text-underline-offset: 3px; }
