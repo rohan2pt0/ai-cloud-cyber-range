@@ -106,11 +106,11 @@ _TEMPLATE = """<!doctype html>
 /* Tokens: the premium language (governance/design.json) and the chosen soft blue (guiding-map/shared/lux.css). Dark first. */
 :root{color-scheme:dark;--ink:#f3efe7;--mut:#aba69d;--accent:#e2c172;--line:rgba(255,255,255,.12);--sel:#8ab4f8;--on-sel:#0d1f35;
  --solid:#1b1e25;--glass:rgba(22,26,40,.56);--glass-hi:rgba(255,255,255,.07);--halo:rgba(9,13,26,.86);--edge:#9fb3d9;--shadow:0 18px 48px rgba(0,0,0,.45);
- --sky:#0a0f1e;
+ --bg:#0a0f1e;
  --aurora:radial-gradient(60% 42% at 16% 6%,rgba(90,169,230,.26),transparent 70%),radial-gradient(48% 38% at 88% 16%,rgba(199,146,234,.20),transparent 70%),radial-gradient(70% 46% at 50% 108%,rgba(103,201,139,.18),transparent 72%),radial-gradient(40% 30% at 70% 60%,rgba(226,193,114,.08),transparent 70%),linear-gradient(180deg,#0a0f1e 0%,#0f1830 55%,#0b1222 100%);
  --stars:radial-gradient(1px 1px at 22px 34px,rgba(255,255,255,.55),transparent 60%),radial-gradient(1px 1px at 88px 120px,rgba(255,255,255,.35),transparent 60%),radial-gradient(1.4px 1.4px at 150px 60px,rgba(255,255,255,.45),transparent 60%)}
 *{box-sizing:border-box}
-html{height:100%;background:var(--stars),var(--sky);background-size:190px 170px}
+html{height:100%;background:var(--stars),var(--bg);background-size:190px 170px}
 body{margin:0;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;background:transparent;position:relative;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:-12%;z-index:-1;background:var(--aurora);animation:drift 48s ease-in-out infinite alternate;pointer-events:none}
 @keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-3%,2%,0) scale(1.06)}}
@@ -175,7 +175,7 @@ h1 small{display:block;font-size:13px;font-weight:450;color:var(--mut);letter-sp
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--solid)}}
 @media (prefers-color-scheme: light){:root:not([data-theme=dark]){color-scheme:light;--ink:#1b1a18;--mut:#5f5b54;--accent:#7a5a12;--line:rgba(27,26,24,.10);--sel:#0b57d0;--on-sel:#ffffff;
  --solid:#fffdf9;--glass:rgba(255,253,249,.62);--glass-hi:rgba(255,255,255,.9);--halo:rgba(250,248,244,.9);--edge:#5b6b8c;--shadow:0 16px 40px rgba(40,44,60,.14);
- --sky:#f6f3ee;--stars:linear-gradient(transparent,transparent);
+ --bg:#f6f3ee;--stars:linear-gradient(transparent,transparent);
  --aurora:radial-gradient(60% 42% at 14% 4%,rgba(90,169,230,.22),transparent 70%),radial-gradient(48% 38% at 90% 14%,rgba(199,146,234,.18),transparent 70%),radial-gradient(70% 46% at 50% 108%,rgba(103,201,139,.16),transparent 72%),radial-gradient(44% 34% at 66% 58%,rgba(226,193,114,.14),transparent 70%),linear-gradient(180deg,#f8f6f1 0%,#f3f0ea 100%)}
  :root:not([data-theme=dark]) .node .core{stroke:rgba(27,26,24,.28)}:root:not([data-theme=dark]) .node .halo{opacity:.38}:root:not([data-theme=dark]) .edge{stroke-opacity:.3}}
 @media (prefers-reduced-transparency: reduce){.glass{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
