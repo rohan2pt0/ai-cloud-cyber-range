@@ -58,6 +58,56 @@ words; the sources are linked, not copied.
 - **Before any build:** `./securax brief` names the principle and its checks for any UI task, and so does the delegate
   skill's golden brief.
 
+## What the design community learned (owner, 2026-12-08: "global community intelligence")
+
+**What makes glass beautiful.**
+- Something real to frost: glass over a flat colour is just grey. It needs depth behind it, such as the night sky, the aura or a photo.
+- A thin bright rim on the top edge, like light catching real glass.
+- A slight tint from the surface below, and a little extra saturation in what shows through.
+- Restraint: one or two floating layers, never a page made of glass.
+
+**What makes it unreadable.**
+- Low opacity, so text sits on whatever scrolls past.
+- Thin type on glass.
+- Light-on-light: reviewers found Apple's "clear light" look the hardest to read.
+- Text straight on a busy picture.
+- Contrast tools that skip blurred layers. A Firefox bug notes its checker does not see them, so we measure in Chromium.
+
+**What makes it slow.**
+- Many live blurs at once, large blurred areas, animating the blur, and blur over content that scrolls.
+- One blurred bar has been reported to use most of a phone's GPU, and desktop GPUs hide the cost.
+- Our own lesson: 22 glass tiles blanked an Android phone (LESSONS 2026-12-02).
+- WebGL "liquid glass" libraries (refraction, chromatic aberration) look striking, but they add code, a dependency and battery drain. That breaks offline-first and light-on-the-device, so we take the look, not the library.
+
+Sources:
+- [web.dev: backdrop-filter](https://web.dev/articles/backdrop-filter)
+- [Chrome: animating a blur](https://developer.chrome.com/blog/animated-blur)
+- [Mozilla bug 1912395](https://bugzilla.mozilla.org/show_bug.cgi?id=1912395)
+- [Figma: glassmorphism](https://www.figma.com/resource-library/glassmorphism/)
+- [Axess Lab: can glass be inclusive?](https://axesslab.com/?p=5111)
+- [Infinum: Liquid Glass and accessibility](https://infinum.com/blog/apples-ios-26-liquid-glass-sleek-shiny-and-questionably-accessible/)
+- [MacRumors: user critiques](https://www.macrumors.com/2025/09/17/ios-26-liquid-glass-critiques/)
+- [UX Collective: fragile UX](https://uxdesign.cc/liquid-glass-fragile-ux-and-why-i-wanted-2-weeks-before-writing-about-it-5dccafb5c28f)
+- [MacStories: early reactions](https://www.macstories.net/links/opinionated-design-early-reactions-to-apples-liquid-glass-design-language/)
+- open-source kits we studied, not adopted: [GlassKit](https://www.jsdelivr.com/package/npm/@jungherz-de/glasskit), [liquidGL](https://github.com/naughtyduk/liquidGL)
+
+## The rollout, ranked 80/20 (human layer first)
+
+Each move uses the shared tokens in `guiding-map/shared/lux.css`. Each has a solid fallback, keeps the contrast floor and works in both themes, phone first. Cost is for a mid-range Android phone.
+
+| # | Surface | The move that gives most of the feel | Cost | Readability guard |
+|---|---|---|---|---|
+| 1 | All apps (shared) | **The solid way back.** One `prefers-reduced-transparency` block plus an opaque floor of 0.9 or more for every glass layer in `lux.css`. It makes moves 2 to 6 safe. | none (it removes work) | the source ratchet falls from 67 to about 7 |
+| 2 | Life OS: header and tab bar | **True frosted bars with a rim of light.** One blur per bar, at most two on screen, a top-edge highlight, the aura showing through. | 2 live blurs; fixed, not animated | opaque floor; the clarity audit at 390 px |
+| 3 | Life OS: sheets and pop-ups (Ask, More, Ops) | **Glass sheet over a dimmed scrim**, so the page behind recedes and the sheet is the one thing in focus. Body text sits on the opaque floor. | 1 blur while open; none when closed | scrim plus floor; close by Back, Escape or a tap outside (test218) |
+| 4 | Life OS: Today, Wheel, Pillars | **Glow for the one chosen or lit thing** (the ring, the chosen pillar), from the aura tokens. No glass on cards. | paint only, no blur | still under reduced motion; never colour alone |
+| 5 | Vantage and the kit | The same three shared moves arrive by rebuild (reuse-first). | as above | kit_audit |
+| 6 | Command Center, website, docs | Frosted top bar only. Content stays solid. | 1 blur | site ui_audit |
+
+Never: glass on cards or long text, animated blur, more than three glass layers, a WebGL glass library.
+
+The moves are built as Claude slices in that order, one PR each, test first, once the open Life OS pull requests that rebuild `index.html` have merged (queue `glass-and-clarity`).
+
 ## What waits
 
 - Lux fallback, slice 2: one `prefers-reduced-transparency` block in `shared/lux.css` removes about 60 of the 67 misses.
