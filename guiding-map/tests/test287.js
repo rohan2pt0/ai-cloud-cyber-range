@@ -1,4 +1,4 @@
-// test285: the Career tab leads with one promise and one action, the offers come right after, and the long
+// test287: the Career tab leads with one promise and one action, the offers come right after, and the long
 // explanation is folded (owner 2026-12-08; friction kz1-career-wall). Fake data only.
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d ? " :: " + d : ""))); };
@@ -30,6 +30,6 @@ setTimeout(() => {
   ok("the fold holds the floor/target explanation", !!det && /Never accept less than the floor/.test(det.textContent));
   const rows = [...sec.querySelectorAll("div")].filter(x => /Financial independence at|Add household expenses/.test(x.textContent) && x.children.length <= 3 && x.textContent.length < 260);
   ok("financial-independence rows sit inside the fold", rows.length > 0 && rows.every(r => det && det.contains(r)), rows.length);
-  console.log("test285 career wall: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));
+  console.log("test287 career wall: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));
   process.exit(F ? 1 : 0);
 }, 800);
