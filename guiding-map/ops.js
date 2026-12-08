@@ -10104,7 +10104,8 @@
         + "#gmOverlay>div{border-radius:20px!important}"
         + "}"
         + "@media (prefers-reduced-transparency:reduce){header{background:#1b1a18;backdrop-filter:none;-webkit-backdrop-filter:none}"
-        + "#gmNav,#gmMoreSheet .sh{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}#gmOverlay,#gmMoreSheet.on{backdrop-filter:none;-webkit-backdrop-filter:none}}"
+        + "#gmNav,#gmMoreSheet .sh{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}#gmOverlay,#gmMoreSheet.on{backdrop-filter:none;-webkit-backdrop-filter:none}"
+        + "#gmNoteFab,html:root body #gmNoteFab{background:#3b5bb5!important;animation:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}.gm-d3 .tile.on{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}#gmToast{background:#2f3136!important;backdrop-filter:none;-webkit-backdrop-filter:none}}"
          + "@media (prefers-reduced-motion:reduce){.gm-d3 .tile{transition:none!important}.gm-d3 .tile:active{transform:none}}"
         // A bare small button never shows the browser's grey: it is the quiet outlined action (both themes).
         + ".btn-sm:not([style*=background]):not(.btn-p){background:var(--sx-tone-bg,rgba(138,180,248,.14))!important;color:var(--text)!important;border:0!important;border-radius:999px!important;font-weight:600!important}"
