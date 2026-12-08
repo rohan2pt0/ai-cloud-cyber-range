@@ -2198,7 +2198,8 @@ function cardK(i){
    +'<div class="kv">'+kVal(k)+'<span class="ku">'+unit+'</span></div>'
    +'<div class="kl">'+k.label+'</div>'
    +stepsLine
-   +statusHTML(st==="on"?"On track":st==="caution"?"Building":"Not started", st==="on"?"var(--green)":st==="caution"?"var(--amber)":"var(--muted)")
+   // "Start with one step" already says it: a card not yet moving shows no second "Not started" line (visual-feel-sweep).
+   +(st==="on"||st==="caution"?statusHTML(st==="on"?"On track":"Building", st==="on"?"var(--green)":"var(--amber)"):"")
    +'<div class="ptrack"><div class="pfill" style="width:'+cp+'%"></div></div></div>';
 }
 // The one risk to start with: the insurance ladder's order (health, then life, then income), then the rest as listed.
@@ -2699,7 +2700,9 @@ function renderAll(){
   else if(curTab==="today"){ html=renderToday(); }
   else if(curTab==="all"){
     var liveK=KPIs.filter(function(k){return !isArchived("k",k.id);});
-    var filledK=liveK.filter(function(k){return k.auto||S.vals[k.id]!==undefined;}).length;
+    // A measure is started once it is computed for the person, its value is entered, or a plan step is ticked (visual-feel-sweep slice 1).
+    function kStarted(k){ return k.auto||S.vals[k.id]!==undefined||checkedArr("k",k.id).length; }
+    var filledK=liveK.filter(kStarted).length;
     var filledPct=liveK.length?Math.round(filledK/liveK.length*100):0;
     html='<div class="section active">'
      +heroHTML(filledPct,"%","Measures filled in","")
@@ -2707,10 +2710,20 @@ function renderAll(){
      ;
     if(pillarFilter) html+='<div class="info" style="display:flex;justify-content:space-between;align-items:center">Showing <b>'+(catNames[pillarFilter]||pillarFilter)+'</b> only.<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="pillarFilter=null;renderAll()">Show all pillars</button></div>';
     var catList=pillarFilter?[pillarFilter]:["fin","hlt","car","soc","mind","glo","pur"];
+    var notStarted=[];
     catList.forEach(function(c){
-      var g=""; KPIs.forEach(function(k,i){ if(k.cat===c&&!isArchived("k",k.id)) g+=cardK(i); });
+      var g=""; KPIs.forEach(function(k,i){ if(k.cat===c&&!isArchived("k",k.id)){ if(kStarted(k)) g+=cardK(i); else notStarted.push(i); } });
       if(g) html+='<div class="cat-t">'+catNames[c]+'<span class="pill pill-g">\u2B50 = the vital few</span></div><div class="grid">'+g+'</div>';
     });
+    // Calm by default: the measures you never started wait, folded, at the page end, under one invite to the first vital-few one (kz1-pillars-fold).
+    if(notStarted.length){
+      var firstVital=notStarted.filter(function(i){return KPIs[i].pareto;})[0];
+      var firstIdx=(firstVital!==undefined?firstVital:notStarted[0]);
+      html+='<div class="info" style="display:flex;justify-content:space-between;align-items:center;gap:10px">Start with one:'
+       +'<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="openK('+firstIdx+')">'+KPIs[firstIdx].label+'</button></div>'
+       +'<details class="gm-later" style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;font-weight:800;min-height:44px;display:flex;align-items:center">Not started yet ('+notStarted.length+')</summary>'
+       +'<div class="grid">'+notStarted.map(function(i){return cardK(i);}).join("")+'</div></details>';
+    }
     html+='</div>';
   }
   else if(curTab==="money"){ html=renderMoney(E); }

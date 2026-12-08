@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Life OS Pillars tab: it now opens calm — only the measures you have started stay open in their pillar and the rest wait folded under one "Start with one:" invite at the page end, so the tab reads at a glance instead of a wall of cards (owner 2026-12-08; queue visual-feel-sweep). test284 holds it.
 - Life OS on a laptop: the reading column now uses more of the screen (1180px from 1024px wide, 820px below), the week and vitals pictures keep their real size (560px, centred) instead of stretching, and the fixed vitals strip no longer hides the last card (owner 2026-12-05; queue laptop-fit). test275 holds it.
 - Life OS Wheel tab: it now opens on "Life vitals", one flower of seven petals — sleep, movement, people, money, growth, rest and a yearly check-up — each petal's length its score against a healthy floor from the person's own week and money, the shortest petal naming one system to fix it, and the numbers one tap away under "How we worked this out" (owner 2026-12-04; queue picture-vitals). test272 holds it.
 - Life OS Wheel tab: it now opens on "Where your week goes", a flow picture of 168 hours with each band tied to a wheel area, the one wheel area furthest below its healthy floor named with the hours to give it, and one finger-sized number input per band under "Change my hours" — saved on the device and redrawn at once (owner 2026-12-04; queue picture-week). test271 holds it.
