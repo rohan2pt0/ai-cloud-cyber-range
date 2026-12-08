@@ -1,0 +1,1 @@
+Glass and clarity: a permanent design principle (glass, glow, zoom, clear and calm reading), researched from Apple, Google, Microsoft, Samsung, WCAG 2.2 and NN/g, held by a fitness ratchet (lifecycle/clarity.py), a phone-size browser audit (clarity_audit.py) and named in every UI brief.

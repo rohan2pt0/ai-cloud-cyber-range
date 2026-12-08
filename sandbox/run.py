@@ -1368,6 +1368,8 @@ def j_gm_full_use(sb: H.Sandbox, c: Checks):
     c.ok(rc == 0 and "ROBUSTNESS AUDIT: PASS" in log, "robustness: attack text in every stored value runs nowhere and hangs nothing; a damaged or wrong-typed key never crashes a screen; a damaged lock record never locks the person out; while locked, the keyboard stays on the lock and starts on Unlock", tail(log, 600))
     rc, log = H.sh(["python3", "guiding-map/tests/persona_audit.py", str(out / "personas")], cwd=sb.clone, timeout=900)
     c.ok(rc == 0 and "PERSONA AUDIT: PASS" in log, "personas (a student founder, a salaried parent, a retired owner, a century typo, an investor, a skipper) make real mistakes and no screen shows NaN, undefined, an impossible age or a negative salary; what cannot apply is not offered; a first win in three taps", tail(log, 600))
+    rc, log = H.sh(["python3", "guiding-map/tests/clarity_audit.py", str(out / "clarity")], cwd=sb.clone, timeout=600)
+    c.ok(rc == 0 and "CLARITY AUDIT: PASS" in log, "glass-and-clarity: on a 390 px phone, in both themes, the pages on the design standard keep body and reading text at 16 px or more, every text at WCAG AA contrast and nothing scrolling sideways; the Life OS and the product site never gain small reading text", tail(log, 600))
     rc, log = H.sh(["python3", "guiding-map/tests/device_audit.py", str(out / "devices")], cwd=sb.clone, timeout=900)
     c.ok(rc == 0 and "DEVICE AUDIT: PASS" in log, "every-device: the Life OS and Vantage, open and locked, keep their form on Android and iPhone (SE to Pro Max), iPad both ways, a phone held sideways, a laptop and a large desktop: no sideways scroll, no cut-off word, finger-sized targets, the way in always on screen", tail(log, 600))
 

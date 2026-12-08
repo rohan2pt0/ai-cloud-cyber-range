@@ -1,0 +1,67 @@
+# Glass and clarity: beautiful, and easy to read
+
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟡 Partly built.** Principle, research and checks in; the shared glass fallback (slice 2) waits for the open Life OS rebuilds. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
+**Principle:** `glass-and-clarity` (owner, 2026-12-08). **Held by:** `lifecycle/clarity.py` (fitness `glass-and-clarity`),
+`guiding-map/tests/clarity_audit.py` (a real browser), `governance/tests/test_glass_and_clarity.py`.
+
+The owner asked for glow, frosted glass, zoom where it helps, clear reading and rich, calm colour, done the way the best
+platform designers do it, and always serving its purpose. This note is the research behind the rule. It is in our own
+words; the sources are linked, not copied.
+
+## What the best platforms agree on
+
+| Source | What it says, in short | What it means for us |
+|---|---|---|
+| [Apple HIG: Materials](https://developer.apple.com/design/human-interface-guidelines/materials) and [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass) | Glass blurs and dims what is behind it so the text on top stays readable. Use the dimmer, "regular" glass where there is a lot of text. Use glass sparingly, on controls and navigation that float. Reduce Transparency and Increase Contrast change it. | Glass only on layers that float (bars, sheets, the tab bar). Text on glass gets a dimming layer under it. |
+| Liquid Glass reception ([overview](https://en.wikipedia.org/wiki/Liquid_Glass), [how to reduce it](https://www.macrumors.com/how-to/ios-reduce-transparency-liquid-glass-effect/)) | The first release drew complaints that text over clear glass was hard to read. Apple made bars more opaque and added a setting to tone the effect down. | Even the best designers had to pull back. Legibility comes first and the effect comes second. |
+| [Material 3](https://m3.material.io/styles/color/roles) and [Material 3 Expressive research](https://design.google/library/expressive-material-design-google-research) | Colour comes from roles: tonal surfaces in a few neutral steps and a small set of accents. The expressive designs looked better to people, but usability fell wherever a basic pattern broke (for example, icons without their labels). | Tonal surfaces and one restrained accent. Expression never replaces a label or a familiar pattern. |
+| [Fluent 2: Material](https://fluent2.microsoft.design/material), [Acrylic](https://learn.microsoft.com/windows/apps/design/style/acrylic), [Mica](https://learn.microsoft.com/windows/apps/design/style/mica) | Frosted glass (Acrylic) is for short-lived surfaces such as menus and pop-ups. The long-lived base uses an opaque tinted material (Mica). Never stack glass on glass. Glass turns solid in Battery Saver and high contrast. | At most three glass layers on screen, never glass on glass, and a solid surface whenever the device or the person asks for one. |
+| [Samsung One UI: basic layout](https://developer.samsung.com/one-ui/layout/basic.html) | The top of the screen is for looking: titles and content. The lower part is for touching: actions within a thumb's reach. | The main action sits low, where a thumb reaches it. The top shows the answer, not buttons. |
+| [WCAG 2.2](https://www.w3.org/TR/WCAG22/): 1.4.3, 1.4.11, 1.4.4, 1.4.10, 2.5.8, 2.3.3 | Text contrast at least 4.5:1 (3:1 for large text and for the edges of controls). Text works at 200% zoom. No sideways scroll at 320 px. Targets at least 24 px (AA). Motion triggered by an interaction can be turned off. | We keep a stricter bar: 44 px targets (Apple's 44 pt; Material asks 48 dp). Zoom is never blocked. Reduced motion is honoured everywhere. |
+| [MDN: prefers-reduced-transparency](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-transparency), [Chrome](https://developer.chrome.com/blog/css-prefers-reduced-transparency) | Chromium browsers support it. Safari does not, so an iPhone's Reduce Transparency setting never reaches a web page. | **The fallback cannot be the only defence.** Glass must be readable with no blur at all: an opaque floor of 0.9 or more under text. The media query is a second layer on top. |
+| [NN/g: Glassmorphism](https://www.nngroup.com/articles/glassmorphism/) | The main failure of glass is text that sits over busy or many-coloured backgrounds. | Test contrast against the busiest part of what lies behind. Never put text straight on a photo or a moving scene without a scrim. |
+| [NN/g: 10 usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) | Show the system's status, match the real world, recognition over recall, minimalist design. | Beauty serves these: every effect must make status, grouping or focus clearer, or it goes. |
+| Colour and calm ([NN/g: colour in UX](https://www.nngroup.com/articles/color-enhance-design/)) | Colour draws the eye and carries meaning, but colour alone excludes people who see colour differently. Saturated, high-energy palettes tire the eye. | Calm: low-chroma surfaces, one accent, status in colour **and** words, never pure black or pure white in large areas. |
+
+## The vital few (the 20% that gives 80%)
+
+1. **Purpose first.** Every look choice must make reading or the task easier. An effect that does neither is removed.
+2. **Readable with no effect at all.** Glass sits on an opaque floor (0.9 or more, the `glass` token in `governance/design.json`).
+   Blur adds depth, never legibility. This holds on Safari, old phones and Battery Saver, where blur is missing.
+3. **A solid way back.** Every `backdrop-filter` has a `prefers-reduced-transparency: reduce` fallback in the same file
+   (`lifecycle/clarity.py` counts the misses; the count only goes down).
+4. **Glass only where it floats.** Bars, the tab bar, sheets and dialogs. Never cards or page sections, never glass on glass,
+   and at most three layers on screen (`max_layers`). Too many live blurs also run phones out of GPU memory (LESSONS 2026-12-02).
+5. **Glow means something.** A soft glow marks the one thing that is chosen, lit or live (the aura, the bloom, the seal).
+   One per surface, from the shared primitives in `guiding-map/shared/lux.css`, and still under reduced motion.
+6. **Zoom is never blocked.** No `user-scalable=no` and no `maximum-scale` under 5. Dense pictures (maps, charts) get pinch,
+   pan and "fit".
+7. **Clear reading.** Body text 16 px or more on a 390 px phone. Contrast 4.5:1 or more in both themes. Lines of 45 to 75
+   characters. No text over a busy background without a scrim.
+8. **Calm colour.** Tonal surfaces and one restrained accent. Status in colour and words. Dark is dark grey, not black.
+9. **Reach and touch.** Targets 44 px or more. The main action sits within a thumb's reach, and the top of the screen shows
+   the answer.
+10. **Motion that settles.** Springs and fades that come to rest. Nothing loops for attention. Everything stops under
+    reduced motion.
+
+## How it is held
+
+- **Every change, in seconds:** fitness `glass-and-clarity` runs `lifecycle/clarity.py`. A zoom blocker fails at once.
+  Glass with no fallback fails if it pushes the count over `glass_unfenced_baseline` in `lifecycle/fitness.json`.
+- **In a real browser:** `guiding-map/tests/clarity_audit.py` opens the pages on the design standard at 390 px in both themes.
+  It fails on body text under 16 px, reading text under 16 px, any contrast miss and any sideways scroll. It runs in the
+  sandbox journey `guiding_map_full_use`. The Life OS and the product site are measured too; their small-text counts only
+  go down.
+- **Before any build:** `./securax brief` names the principle and its checks for any UI task, and so does the delegate
+  skill's golden brief.
+
+## What waits
+
+- Lux fallback, slice 2: one `prefers-reduced-transparency` block in `shared/lux.css` removes about 60 of the 67 misses.
+  It waits until the open Life OS pull requests that rebuild `index.html` have merged.
+- Life OS body text is 15 px on a phone. Raising it to 16 px belongs to the visual sweep, and the audit's ratchet holds it
+  until then.
+- `prefers-contrast: more`: a higher-contrast token set. It is queued.

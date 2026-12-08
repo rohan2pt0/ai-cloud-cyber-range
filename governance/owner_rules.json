@@ -15,6 +15,7 @@
   {"id": "declutter", "ask": "Less clutter: at most two screens, about 150 words and 12 numbers per tab by default", "asked": 3, "state": "queued", "queue": "calm-budget-test", "due": "2026-12-12", "match": ["clutter", "cluttered", "cognitive load"]},
   {"id": "least-friction", "ask": "The fewest taps, words and typed facts for the top journeys", "asked": 3, "state": "queued", "queue": "friction-budget", "due": "2026-12-16", "match": ["friction"]},
   {"id": "premium-look", "ask": "Polished like Google or Apple, with calm motion", "asked": 4, "state": "held", "check": "guiding-map/tests/test277.js", "match": ["google", "apple", "polish", "beautiful", "aesthetic"]},
+  {"id": "glass-and-clarity", "ask": "Glass, glow, zoom and clear, calm reading like the best platform designers, always serving the purpose; 80/20", "asked": 1, "state": "held", "check": "governance/tests/test_glass_and_clarity.py", "match": ["glass", "frosted", "glow", "zoom", "clear reading", "soothing", "readable"]},
   {"id": "laptop-fit", "ask": "On a laptop, pictures keep their size and the layout uses the width", "asked": 1, "state": "held", "check": "guiding-map/tests/test275.js", "match": ["laptop", "desktop"]},
   {"id": "research-first", "ask": "Research before product or price advice; cite sources; 80/20", "asked": 4, "state": "judgment", "why": "a judgment no test can hold; kept as one short rule in CLAUDE.md preferences", "match": ["research", "80/20"]}
  ]
