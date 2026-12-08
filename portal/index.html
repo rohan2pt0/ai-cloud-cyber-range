@@ -42,6 +42,7 @@
   /* ---- Header / nav ---- */
   header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);
          backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  @media (prefers-reduced-transparency: reduce){header{background:var(--bg);backdrop-filter:none}}
   .bar{display:flex;align-items:center;gap:14px;padding:12px var(--gutter);max-width:var(--maxw);margin:0 auto;flex-wrap:wrap}
   .brand{font-weight:800;letter-spacing:.3px;font-size:1.15rem;display:flex;align-items:center;gap:8px}
   .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-weak)}

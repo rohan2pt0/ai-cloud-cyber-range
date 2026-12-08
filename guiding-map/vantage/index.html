@@ -622,6 +622,18 @@ html[data-aura] #dash > header,html[data-aura] body > header{-webkit-backdrop-fi
 html:not([data-theme="dark"]) .sx-b-text{color:#0b57d0!important}
 /* The greeting's line is body text: never under 14px on a phone (device audit, iPhone SE and Galaxy S9+). */
 .gm-greet p{font-size:max(14px,1em)!important}
+/* solid-way-back:start (principle glass-and-clarity, owner 2026-12-08). A person who asks their device for less
+   transparency gets every frosted surface solid: no blur, no sheen, text on an opaque colour. A scrim that only dims
+   behind a sheet stays a scrim, deeper. !important so it wins over the later, lighter-blur rules. Held by
+   governance/tests/test_solid_way_back.py and fitness glass-and-clarity. */
+@media (prefers-reduced-transparency: reduce){
+.sx-glass,body.osk-locked #oskMain .card.hero,#oskToast{background-color:#0c162a!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-aura] #dash > header,html[data-aura] body > header{background-color:#080d1a!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.sx-sea.sx-sea-on .sx-sea-snd:not([hidden]),.sx-seg{background-color:#08101e!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#gmMoreSheet .sh>button,#gmMoreSheet .gm-more-g button,.sx-tile{background-color:var(--sx-tile-bg)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.sx-scrim,#oskMore{background:rgba(3,8,18,.72)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+/* solid-way-back:end */
 /* lens-glass:start (owner 2026-12-08: every design material as glass with fluidity, texture, light, feel and
    transparency; Apple's principles, not their name). ONE floating material for every app: a frosted body tinted enough to read with no
    blur at all; a faint grain, as real glass has; a sheen and a rim of light that follow the hand (--sx-tx/--sx-ty from
