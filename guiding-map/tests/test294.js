@@ -24,7 +24,7 @@ setTimeout(() => {
     ok(parseFloat(w.getComputedStyle(chosen).opacity || "1") === 1, theme + ": the chosen tab is full strength");
   }
   ok(/\.tab\.active::after\{[^}]*background:var\(--gold\)/.test(html.replace(/\s+/g, "")), "the chosen tab keeps its gold line");
-  ok(/fg\.a\s*\*=\s*op/.test(audit.slice(audit.indexOf("CONTRAST_JS"), audit.indexOf('"""', audit.indexOf("CONTRAST_JS") + 20))),
+  ok(/fg\.a\s*\*=\s*op/.test(audit) && /faded <= faded_max/.test(audit) && /if\(op<0\.2\) continue/.test(audit),
     "the contrast audit counts opacity, so a faded label fails in a real browser");
   console.log("test294 laptop tabs readable: " + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);

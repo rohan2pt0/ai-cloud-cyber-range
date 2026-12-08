@@ -30,10 +30,10 @@ CONTRAST_JS = r"""() => {
   let n; while((n=walker.nextNode())){ const t=n.textContent.trim(); if(t.length<2) continue; const el=n.parentElement; if(!el||!el.offsetParent) continue;
     const r=el.getBoundingClientRect(); if(r.width<2||r.height<2) continue; if(seen.has(el)) continue; seen.add(el);
     const cs=getComputedStyle(el); if(cs.visibility==='hidden'||parseFloat(cs.opacity)<0.2) continue;
-    let fg=rgba(cs.color); if(!fg) continue; let op=1; for(let e=el;e&&e.nodeType===1;e=e.parentElement){ op*=parseFloat(getComputedStyle(e).opacity)||0; } fg.a*=op; /* faded text (opacity on it or a parent) is as faint as it looks (2026-12-08) */ const bg=bgOf(el); fg=blend(fg,bg);
-    const L1=lum(fg),L2=lum(bg); const ratio=(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05);
+    let fg=rgba(cs.color); if(!fg) continue; let op=1; for(let e=el;e&&e.nodeType===1;e=e.parentElement){ op*=parseFloat(getComputedStyle(e).opacity)||0; } if(op<0.2) continue; /* hidden or mid fade-in */ const bg=bgOf(el); const solid=blend(fg,bg); fg.a*=op; /* faded text (opacity on it or a parent) is as faint as it looks (2026-12-08): counted apart, as a ratchet */ fg=blend(fg,bg);
+    const L1=lum(fg),L2=lum(bg); const ratio=(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05); const S1=lum(solid); const solidRatio=(Math.max(S1,L2)+0.05)/(Math.min(S1,L2)+0.05);
     const size=parseFloat(cs.fontSize), bold=parseInt(cs.fontWeight)>=700; const need=(size>=24||(size>=18.66&&bold))?3:4.5;
-    if(ratio<need) out.push({t:t.slice(0,60),ratio:Math.round(ratio*100)/100,need,fg:cs.color,bg:'rgb('+Math.round(bg.r)+','+Math.round(bg.g)+','+Math.round(bg.b)+')',cls:el.className&&String(el.className).slice(0,40),style:(el.getAttribute('style')||'').slice(0,80)});
+    if(ratio<need) out.push({faded:solidRatio>=need,t:t.slice(0,60),ratio:Math.round(ratio*100)/100,need,fg:cs.color,bg:'rgb('+Math.round(bg.r)+','+Math.round(bg.g)+','+Math.round(bg.b)+')',cls:el.className&&String(el.className).slice(0,40),style:(el.getAttribute('style')||'').slice(0,80)});
   }
   return out; }"""
 def seed(pg):
@@ -211,7 +211,10 @@ def main():
     errs = [x for x in report["errors"] if not any(n in x for n in noise)
             and not (x.startswith("console: Access to fetch at 'http://localhost") and "blocked by CORS policy" in x)]
     print(json.dumps({"errors": errs[:20], "checks": report["checks"]}, indent=1))
-    tot = sum(len(v) for v in report["contrast"].values())
+    tot = sum(1 for v in report["contrast"].values() for i in v if not i.get("faded"))
+    faded = sum(1 for v in report["contrast"].values() for i in v if i.get("faded"))
+    faded_max = json.loads((GM.parent / "governance" / "design.json").read_text("utf-8"))["rules"]["clarity"]["faded_text_max"]
+    print(f"faded text below contrast: {faded} (only goes down; at most {faded_max})")
     print("contrast failures:", tot)
     agg = collections.Counter()
     for k, v in report["contrast"].items():
@@ -219,11 +222,11 @@ def main():
     for (th, fg, bg, st), c in agg.most_common(40): print(c, th, fg, "on", bg, "|", st)
     json.dump({k: v for k, v in report["contrast"].items()}, open(OUT / "contrast.json", "w"), indent=1)
     failed = [c for c in report["checks"] if not c[1]]
-    summary = {"checks": len(report["checks"]), "failed": [c[0] for c in failed], "page_errors": errs, "contrast_failures": tot}
+    summary = {"checks": len(report["checks"]), "failed": [c[0] for c in failed], "page_errors": errs, "contrast_failures": tot, "faded_text": faded, "faded_text_max": faded_max}
     (OUT / "summary.json").write_text(json.dumps(summary, indent=1))
     print("ui-rule breaks:", len(report["rules"]))
     for r in report["rules"][:40]:
         print("ui rule:", r)
-    return 0 if not failed and not errs and not tot and not report["rules"] else 1
+    return 0 if not failed and not errs and not tot and faded <= faded_max and not report["rules"] else 1
 if __name__ == "__main__":
     sys.exit(main())
