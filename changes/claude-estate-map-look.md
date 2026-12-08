@@ -1,0 +1,1 @@
+Estate map looks premium: a calm aurora sky in both themes, glass panels with a solid fallback, soft glows on the six group colours, curved low-opacity edges, and a press on a dot answers at once (test287).
