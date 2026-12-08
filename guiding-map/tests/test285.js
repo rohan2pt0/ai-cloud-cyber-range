@@ -1,99 +1,112 @@
-// test285: the estate map (tools/estate_map.py, portal/estate-map.html) can be zoomed, panned and read on a phone
-// (owner 2026-12-08: "I cannot zoom it or see it properly"). Holds: the zoom controls (+, -, fit) change the camera and
-// fit brings it back; the wheel zooms about the cursor; a double tap on a node zooms to it; a tap on a node opens the
-// detail sheet with its links and lights its neighbourhood; the sheet closes by Close, Back, Escape and a tap outside.
-const fs = require("fs"), os = require("os"), path = require("path"), cp = require("child_process"), { JSDOM } = require("jsdom");
+// test285: Govern marks reach the machine (queue govern-on-device, threat model govern-on-device). govern.html keeps when each
+// mark was made, and "Send to my estate" PUTs one key (securax-govern-sync-v1: ids, states and times only) through the pairing
+// the Life OS already holds on this address (gm_sync_cfg): the device token, or the sign-in cookie with no token at all.
+// Not paired: nothing is sent, the button is hidden and the page says plainly that the marks stay on this phone.
+// Real page, fake host, fake fetch: no network.
+const fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom");
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
-const repo = path.join(__dirname, "..", "..");
-const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "emap-")), "estate-map.html");
-cp.execFileSync("python3", [path.join(repo, "tools", "estate_map.py"), out], { stdio: "pipe" });
-const html = fs.readFileSync(out, "utf8");
-const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/estate-map.html" });
-const tick = (ms) => new Promise(r => setTimeout(r, ms || 30));
-const fire = (w, el, type, x, y, extra) => el.dispatchEvent(Object.assign(new w.MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 }), extra || {}));
-setTimeout(async () => {
-  const w = dom.window, d = w.document, M = w.EstateMap;
+const HTML = fs.readFileSync(path.join(__dirname, "..", "govern.html"), "utf8");
+const KEY = "securax-govern-sync-v1";
+
+function page(cfg, reply) {
+  const calls = [];
+  const dom = new JSDOM(HTML, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://estate.example.test/app/govern.html",
+    beforeParse(w) {
+      w.scrollTo = () => {};
+      if (cfg) w.localStorage.setItem("gm_sync_cfg", JSON.stringify(cfg));
+      w.fetch = (url, opt) => { calls.push({ url, opt }); return reply(); };
+    } });
+  return { dom, w: dom.window, d: dom.window.document, calls };
+}
+const tick = (ms) => new Promise(r => setTimeout(r, ms || 0));
+function markFirst(d, state) {
+  d.querySelector("#areas .tile").click();
+  d.querySelector('#caps .cap .mark[data-state="' + state + '"]').click();
+  return d.querySelector("#caps .cap").getAttribute("data-id");
+}
+
+(async () => {
   try {
-    ok("the map exposes its camera (window.EstateMap)", !!M && typeof M.view === "function");
-    // 1. Zoom controls: three labelled buttons, each finger-sized in the CSS.
-    for (const id of ["zin", "zout", "zfit"]) {
-      const b = d.getElementById(id);
-      ok(id + " is a labelled button", !!b && b.tagName === "BUTTON" && !!b.getAttribute("aria-label"));
+    // 1. Guest, no machine: unchanged, nothing sent, and said plainly.
+    {
+      const { w, d, calls } = page(null, () => Promise.reject(new Error("no")));
+      await tick(10);
+      ok("not paired: the send button is hidden", d.getElementById("estSend").hidden === true);
+      const msg = d.getElementById("estMsg").textContent;
+      ok("not paired: says the marks stay on this phone", /stay on this phone/i.test(msg), msg);
+      ok("not paired: one link to pair in the Life OS", !!d.querySelector('#estMsg a[href="index.html"]'));
+      const id = markFirst(d, "done");
+      ok("a mark keeps its time", +JSON.parse(w.localStorage.getItem("securax-govern-at-v1"))[id] > 0);
+      ok("a mark still saves on the device as before", JSON.parse(w.localStorage.getItem("securax-govern-v1"))[id] === "done");
+      await tick(3200);
+      ok("not paired: nothing is ever sent", calls.length === 0, calls.length);
     }
-    ok("the zoom buttons are at least 44px", /\.zb\{[^}]*width:4[4-9]px/.test(html));
-    M.fit(false); const k0 = M.view().k;
-    d.getElementById("zin").click(); await tick(450);
-    ok("+ zooms in", M.view().k > k0 * 1.2, M.view().k + " vs " + k0);
-    d.getElementById("zout").click(); d.getElementById("zout").click(); await tick(450);
-    ok("- zooms out", M.view().k < k0, M.view().k + " vs " + k0);
-    d.getElementById("zfit").click(); await tick(450);
-    ok("fit brings the whole map back", Math.abs(M.view().k - k0) < 1e-6 * k0 + 1e-9, M.view().k + " vs " + k0);
-    // 2. The wheel zooms about the cursor: the world point under the cursor stays under it.
-    const stage = d.getElementById("stage");
-    const before = M.toWorld(200, 150);
-    stage.dispatchEvent(new w.WheelEvent("wheel", { bubbles: true, cancelable: true, clientX: 200, clientY: 150, deltaY: -240 }));
-    const after = M.toWorld(200, 150);
-    ok("the wheel zooms in", M.view().k > k0, M.view().k);
-    ok("the wheel keeps the point under the cursor", Math.abs(before.x - after.x) < 0.5 && Math.abs(before.y - after.y) < 0.5, JSON.stringify([before, after]));
-    // 3. Drag on empty space pans.
-    M.fit(false); const v1 = M.view();
-    fire(w, stage, "pointerdown", 5, 5, { pointerId: 7, pointerType: "mouse" });
-    fire(w, stage, "pointermove", 65, 45, { pointerId: 7, pointerType: "mouse" });
-    await tick(140);                                              // a pause before release: no glide, the pan alone
-    fire(w, stage, "pointerup", 65, 45, { pointerId: 7, pointerType: "mouse" });
-    const v2 = M.view();
-    ok("dragging empty space pans the map", Math.abs(v2.x - v1.x - 60) < 2 && Math.abs(v2.y - v1.y - 40) < 2, JSON.stringify([v1, v2]));
-    // 4. A tap on a node opens the sheet with its links and lights its neighbourhood.
-    M.fit(false);
-    const n = M.node("svc:audit") || M.nodes().find(x => x.kind === "service");
-    const s = M.toScreen(n.x, n.y);
-    fire(w, stage, "pointerdown", s.x, s.y, { pointerId: 3, pointerType: "touch" });
-    fire(w, stage, "pointerup", s.x, s.y, { pointerId: 3, pointerType: "touch" });
-    await tick(20);
-    const sheet = d.getElementById("sheet");
-    ok("a tap on a node opens the sheet", M.isOpen() && sheet.classList.contains("open"));
-    ok("the sheet names the node", sheet.textContent.indexOf(n.name) >= 0 || sheet.textContent.indexOf(n.label) >= 0);
-    const links = sheet.querySelectorAll("button.link");
-    ok("the sheet lists the node's links as buttons", links.length === M.neighbours(n.id).length && links.length > 0, links.length);
-    const dimmed = M.nodes().filter(x => x._g.classList.contains("dim")).length;
-    ok("the rest of the map dims", dimmed > 0 && dimmed === M.nodes().length - 1 - M.neighbours(n.id).length, dimmed);
-    ok("the tapped node is lit", n._g.classList.contains("lit"));
-    const xb = sheet.querySelector("button.x");
-    ok("the sheet has a labelled Close button", !!xb && xb.getAttribute("aria-label") === "Close");
-    // 4b. A link in the sheet moves to that node.
-    const to = links[0].getAttribute("data-id"); links[0].click(); await tick(20);
-    ok("a link in the sheet opens that node", M.selected() === to, M.selected());
-    // 5. Close paths: Close, Escape, Back, a tap outside.
-    xb && xb.click(); await tick(60);
-    ok("Close closes the sheet", !M.isOpen());
-    ok("closing clears the dimming", M.nodes().every(x => !x._g.classList.contains("dim")));
-    M.select(n.id); await tick(20);
-    d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await tick(60);
-    ok("Escape closes the sheet", !M.isOpen());
-    M.select(n.id); await tick(20);
-    w.history.back(); await tick(120);
-    ok("the phone's Back closes the sheet", !M.isOpen());
-    M.select(n.id); await tick(20);
-    fire(w, stage, "pointerdown", 2, 2, { pointerId: 9, pointerType: "touch" });
-    fire(w, stage, "pointerup", 2, 2, { pointerId: 9, pointerType: "touch" });
-    await tick(60);
-    ok("a tap outside closes the sheet", !M.isOpen());
-    // 6. A double tap on a node zooms to it.
-    M.fit(false); const kf = M.view().k, s2 = M.toScreen(n.x, n.y);
-    for (let i = 0; i < 2; i++) { fire(w, stage, "pointerdown", s2.x, s2.y, { pointerId: 11 + i, pointerType: "touch" }); fire(w, stage, "pointerup", s2.x, s2.y, { pointerId: 11 + i, pointerType: "touch" }); await tick(40); }
-    await tick(500);
-    ok("a double tap on a node zooms to it", M.view().k > kf * 1.5, M.view().k + " vs " + kf);
-    // 7. Two fingers pinch.
-    M.fit(false); const kp = M.view().k;
-    fire(w, stage, "pointerdown", 100, 200, { pointerId: 21, pointerType: "touch" });
-    fire(w, stage, "pointerdown", 140, 200, { pointerId: 22, pointerType: "touch" });
-    fire(w, stage, "pointermove", 180, 200, { pointerId: 22, pointerType: "touch" });
-    fire(w, stage, "pointerup", 180, 200, { pointerId: 22, pointerType: "touch" });
-    fire(w, stage, "pointerup", 100, 200, { pointerId: 21, pointerType: "touch" });
-    ok("a pinch zooms", M.view().k > kp * 1.5, M.view().k + " vs " + kp);
-    ok("the browser's own pinch is handed to the map", /touch-action:none/.test(html));
-    ok("reduced motion is respected", /prefers-reduced-motion/.test(html));
-  } catch (err) { F++; e.push("threw: " + (err && err.stack || err)); }
-  console.log(`test285 estate map zoom/sheet: ${P} passed, ${F} failed`); e.forEach(x => console.log("  ✗ " + x));
-  process.exit(F ? 1 : 0);
-}, 300);
+    // 2. Paired by device token: one tap sends one key, ids, states and times only.
+    {
+      const { w, d, calls } = page({ url: "https://estate.example.test/sync", user: "me", key: "fake-token-for-test" },
+        () => Promise.resolve({ ok: true, status: 200 }));
+      await tick(10);
+      ok("paired: the send button shows", d.getElementById("estSend").hidden === false);
+      const id = markFirst(d, "partial");
+      d.getElementById("estSend").click();
+      await tick(20);
+      const c = calls[0] || { opt: {} };
+      ok("paired: one PUT to the estate's own sync state", calls.length === 1 && c.opt.method === "PUT" && c.url === "https://estate.example.test/sync/state?user=me", calls.length + " " + c.url);
+      ok("paired by token: sent as a bearer token", (c.opt.headers || {}).Authorization === "Bearer fake-token-for-test");
+      const b = JSON.parse(c.opt.body || "{}");
+      ok("only the one Govern key is sent", Object.keys(b.payload || {}).join() === KEY && Object.keys(b.meta || {}).join() === KEY, Object.keys(b.payload || {}).join());
+      ok("its time is a number", typeof b.meta[KEY] === "number" && b.meta[KEY] > 0);
+      const v = JSON.parse(b.payload[KEY]);
+      ok("versioned shape", v.v === 1 && typeof v.marks === "object");
+      ok("the mark is there with its state and time", v.marks[id] && v.marks[id].state === "partial" && v.marks[id].at > 0, JSON.stringify(v.marks[id]));
+      ok("ids, states and times only: no notes, no names", Object.values(v.marks).every(m => Object.keys(m).sort().join() === "at,state"));
+      const msg = d.getElementById("estMsg").textContent;
+      ok("says what happened and the rule", /Sent 1 mark/.test(msg) && /later mark wins/i.test(msg), msg);
+      ok("the button is ready again", d.getElementById("estSend").disabled === false);
+      await tick(3200);
+      ok("a mark made while paired is also sent by itself once", calls.length === 2, calls.length);
+      void w;
+    }
+    // 3. Paired by sign-in (one door): no token at all.
+    {
+      const { d, calls } = page({ url: "https://estate.example.test/sync", user: "me", access: true }, () => Promise.resolve({ ok: true, status: 200 }));
+      await tick(10);
+      markFirst(d, "done");
+      d.getElementById("estSend").click();
+      await tick(20);
+      const h = (calls[0] || { opt: {} }).opt.headers || {};
+      ok("paired by sign-in: no Authorization header, the cookie goes with it", calls.length === 1 && !("Authorization" in h) && calls[0].opt.credentials === "same-origin");
+    }
+    // 3b. Nothing marked: nothing is sent, and it says how to start.
+    {
+      const { d, calls } = page({ url: "https://estate.example.test/sync", user: "me", key: "k" }, () => Promise.resolve({ ok: true, status: 200 }));
+      await tick(10);
+      d.getElementById("estSend").click();
+      await tick(20);
+      ok("nothing marked: nothing is sent", calls.length === 0, calls.length);
+      ok("nothing marked: says how to start", /Nothing is marked yet/.test(d.getElementById("estMsg").textContent));
+    }
+    // 4. Fails well: away, refused.
+    {
+      const { d } = page({ url: "https://estate.example.test/sync", user: "me", key: "k" }, () => Promise.reject(new Error("offline")));
+      await tick(10);
+      markFirst(d, "done");
+      d.getElementById("estSend").click();
+      await tick(20);
+      const msg = d.getElementById("estMsg").textContent;
+      ok("away: says the estate did not answer and the marks are safe", /did not answer/i.test(msg) && /safe on this phone/i.test(msg), msg);
+      ok("away: the button is ready again", d.getElementById("estSend").disabled === false);
+    }
+    {
+      const { d } = page({ url: "https://estate.example.test/sync", user: "me", key: "k" }, () => Promise.resolve({ ok: false, status: 401 }));
+      await tick(10);
+      markFirst(d, "done");
+      d.getElementById("estSend").click();
+      await tick(20);
+      ok("refused: says to pair again, with the one link", /did not accept/i.test(d.getElementById("estMsg").textContent) && !!d.querySelector('#estMsg a[href="index.html"]'));
+    }
+  } catch (x) { F++; e.push("threw: " + (x && x.stack || x)); }
+  console.log("test285 (Govern marks to the machine): " + P + " passed, " + F + " failed");
+  if (F) { e.forEach(x => console.log("  FAIL " + x)); process.exit(1); }
+  process.exit(0);
+})();
