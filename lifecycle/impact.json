@@ -105,6 +105,7 @@
    "paths": [
     "guiding-map/**",
     "tools/bake_diamond.js",
+    "tools/tab_shots.js",
     "portal/**"
    ],
    "guarded_by": [
