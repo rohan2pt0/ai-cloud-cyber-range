@@ -91,6 +91,32 @@ Sources:
 - [MacStories: early reactions](https://www.macstories.net/links/opinionated-design-early-reactions-to-apples-liquid-glass-design-language/)
 - open-source kits we studied, not adopted: [GlassKit](https://www.jsdelivr.com/package/npm/@jungherz-de/glasskit), [liquidGL](https://github.com/naughtyduk/liquidGL)
 
+## Lens glass: Apple's Liquid Glass as the lead reference (owner, 2026-12-08)
+
+Our material is called **lens glass**. We adopt the principles of Apple's guidance
+([HIG: Materials](https://developer.apple.com/design/human-interface-guidelines/materials),
+[Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass),
+[WWDC25 "Meet Liquid Glass"](https://developer.apple.com/videos/play/wwdc2025/219/)). We never use Apple's names, icons, images or code.
+
+**Adopted.**
+- Glass is the floating navigation and control layer: the bottom bar, the header, sheets and the + button. It is never the content.
+- It bends what is behind it, and a highlight at its edge catches the light.
+- It adapts its tint to what lies underneath, so text stays readable.
+- Its shapes nest inside the screen's rounded corners.
+- Controls flow into one another (the + button opens into its sheet), with springs that settle.
+- Reduced transparency, more contrast and reduced motion are always honoured.
+
+**How it reaches the web, in layers.**
+1. Everywhere: blur, saturation and a bright top edge from the `lux.css` tokens.
+2. Where the browser can (Chromium): real refraction through the one renderer we already have, `SXMat.glass` in
+   `guiding-map/shared/materials.js`. We do not write a second one.
+3. Everywhere else, and under reduced transparency: a solid, readable surface.
+
+**Left out, and why.**
+- Live refraction on every element, and refraction that follows the device's tilt: too heavy for a mid-range Android phone (we measure it), and no web standard.
+- The "clear" variant over light content: reviewers found it the hardest to read.
+- Apple's names and icons: they are theirs.
+
 ## The rollout, ranked 80/20 (human layer first)
 
 Each move uses the shared tokens in `guiding-map/shared/lux.css`. Each has a solid fallback, keeps the contrast floor and works in both themes, phone first. Cost is for a mid-range Android phone.
