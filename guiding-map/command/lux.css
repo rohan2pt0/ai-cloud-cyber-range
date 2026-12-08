@@ -519,3 +519,20 @@ html[data-aura] #dash > header,html[data-aura] body > header{-webkit-backdrop-fi
 html:not([data-theme="dark"]) .sx-b-text{color:#0b57d0!important}
 /* The greeting's line is body text: never under 14px on a phone (device audit, iPhone SE and Galaxy S9+). */
 .gm-greet p{font-size:max(14px,1em)!important}
+/* liquid-glass:start (owner 2026-12-08: "all design materials ... like a liquid glass with great fluidity and texture and
+   lights and feel and transparency"). ONE floating material for every app: a frosted body tinted enough to read with no
+   blur at all; a faint grain, as real glass has; a sheen and a rim of light that follow the hand (--sx-tx/--sx-ty from
+   shared/touch.js); a press that springs. Inside glass-and-clarity: only on what floats (a sheet, a bar, a pill, a
+   button, a pop-up), never glass on glass, never on list tiles (each blur is a GPU layer: Android ran out at 22). It sets
+   position:relative for its rim; an element's own position rule, later in the cascade, wins. Tokens: design.json
+   premium.liquid_glass. Light by default, dark under html[data-theme="dark"], as the rest of this file. */
+:root{--sx-lg-tint:rgba(255,253,249,.58);--sx-lg-solid:#fbf9f5;--sx-lg-line:rgba(27,26,24,.10);--sx-lg-rim:rgba(255,255,255,.95);--sx-lg-sheen:rgba(255,255,255,.55);--sx-lg-shadow:0 16px 40px rgba(40,44,60,.16);--sx-lg-grain:url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+html[data-theme="dark"]{--sx-lg-tint:rgba(14,20,36,.64);--sx-lg-solid:#161b28;--sx-lg-line:rgba(255,255,255,.14);--sx-lg-rim:rgba(255,255,255,.55);--sx-lg-sheen:rgba(255,255,255,.16);--sx-lg-shadow:0 18px 50px rgba(0,0,0,.42)}
+.sx-liquid{position:relative;isolation:isolate;background-color:var(--sx-lg-tint);background-image:radial-gradient(120% 85% at calc(30% + var(--sx-tx,0) * 40%) calc(-12% + var(--sx-ty,0) * 30%),var(--sx-lg-sheen),rgba(255,255,255,0) 62%),var(--sx-lg-grain);background-size:100% 100%,160px 160px;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--sx-lg-line);box-shadow:inset 0 1px 0 var(--sx-lg-rim),inset 0 -1px 1px rgba(0,0,0,.16),inset 0 0 20px rgba(255,255,255,.05),var(--sx-lg-shadow);transition:transform .55s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease,background-color .3s ease}
+.sx-liquid::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(calc(135deg + var(--sx-tx,0) * 40deg),var(--sx-lg-rim),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,var(--sx-lg-rim));opacity:.7;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+button.sx-liquid:active,summary.sx-liquid:active,a.sx-liquid:active,[role=button].sx-liquid:active{transform:scale(.95);box-shadow:inset 0 1px 0 var(--sx-lg-rim),inset 0 0 24px var(--sx-lg-sheen),var(--sx-lg-shadow);transition-duration:.08s}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sx-liquid{background-color:var(--sx-lg-solid)}}
+@media (prefers-reduced-transparency: reduce){.sx-liquid{background-color:var(--sx-lg-solid);background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media (prefers-contrast: more){.sx-liquid{background-color:var(--sx-lg-solid);background-image:none;border-color:currentColor}.sx-liquid::before{display:none}}
+@media (prefers-reduced-motion: reduce){.sx-liquid,.sx-liquid::before{transition:none}}
+/* liquid-glass:end */
