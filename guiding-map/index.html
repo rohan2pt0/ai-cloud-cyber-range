@@ -17158,32 +17158,33 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + window.gmPackHTML()
       + heroHTML(hc ? rs(hc / 12) : "\u2014", hc ? "/mo" : "", "Your honest monthly package", "")
       + '<div class="sec-t">\u{1F4BC} Career compass</div>'
-      + howHTML('Pick the next job on the 20% that decides 80% of the outcome: never go backwards, a rung up, survive the worst case. Everything is computed here, on this device.')
-      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmCarLoad()">Load my career file</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmCarAdd()">+ Add an offer</button></div>';
-
-    // 1. the numbers that matter
-    var walk = cw + cost, tgtCtc = hc * (1 + cfgv(c, "stepPct", 30) / 100);
-    var nums = hd("1 · Your numbers", "Never accept less than the floor. Aim for the target. Financial independence tells you whether the target is enough.");
-    if (!cw) nums += '<div style="font-size:12.5px;color:var(--amber)">Fill in today\'s job below (or load your career file) to see your floor.</div>';
-    else nums += carRow("Today's real value / month", rs(cw))
-      + carRow("Floor: minimum in-hand at a job with no PF, NPS or health cover", rs(walk), "var(--red)")
-      + carRow("Honest current CTC (cash, rent, perks; no loan subsidies, no unvested gratuity)", rl(hc))
-      + carRow("Target CTC (+" + cfgv(c, "stepPct", 30) + "% on the honest number)", rl(tgtCtc), "var(--green)");
-    if (n.exp) nums += carRow("Financial independence at " + n.fiAge + ": corpus needed (" + cfgv(c, "swr", 3.5) + "% withdrawal, " + cfgv(c, "infl", 6) + "% inflation)", rl(n.corpus))
-      + carRow("SIP needed every month from now (" + cfgv(c, "ret", 10) + "% return)", rs(n.sip))
-      + carRow("So your in-hand must be at least (expenses + EMIs + SIP − spouse income)", rs(n.fiInhand), cw && n.fiInhand > walk ? "var(--amber)" : "var(--green)")
-      + (cw && n.fiInhand > walk ? '<div style="font-size:11.5px;color:var(--amber)">Financial independence needs more than the floor, so the floor alone is not enough: use the higher number as your real walk-away.</div>' : '');
-    else nums += '<div style="font-size:12px;color:var(--amber);margin-top:6px">Add household expenses in step 4 to see what financial independence needs.</div>';
-    h += box(nums);
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmCarAdd()">+ Add an offer</button></div>';
 
     // 2. offers
-    h += '<div style="font-weight:800;font-size:14px;margin:14px 0 2px;color:var(--text)">2 · Your options</div>';
+    h += '<div style="font-weight:800;font-size:14px;margin:14px 0 2px;color:var(--text)">1 · Your options</div>';
     if (!c.offers.length) h += box('<div style="font-size:12.5px;color:var(--text)">No offers yet. Tap <b>+ Add an offer</b>.</div>');
     var best = null;
     c.offers.forEach(function (o, i) { h += offerHTML(o, i, c); var v = carVerdict(o, c); if (v.st === "go" && (!best || v.score > best.v.score)) best = { o: o, v: v }; });
     if (c.offers.length > 1) h += box(hd("The call", "") + '<div style="font-size:12.5px;color:var(--text);line-height:1.6">' + (best ? "<b>" + esc(best.o.name) + "</b> passes every must-have and scores highest (" + best.v.score + "/100)."
       : "No option passes every must-have yet. Settle the <b style=\"color:var(--amber)\">?</b> items first; never decide on a ?.") + '</div>');
+
+    // 1. the numbers that matter
+    var walk = cw + cost, tgtCtc = hc * (1 + cfgv(c, "stepPct", 30) / 100);
+    var nums = hd("2 · Your numbers", "");
+    if (!cw) nums += '<div style="font-size:12.5px;color:var(--amber)">Fill in today\'s job below (or load your career file) to see your floor.</div>';
+    else nums += carRow("Today's real value / month", rs(cw))
+      + carRow("Floor: minimum in-hand at a job with no PF, NPS or health cover", rs(walk), "var(--red)")
+      + carRow("Honest current CTC (cash, rent, perks; no loan subsidies, no unvested gratuity)", rl(hc))
+      + carRow("Target CTC (+" + cfgv(c, "stepPct", 30) + "% on the honest number)", rl(tgtCtc), "var(--green)");
+    var why = '<div style="font-size:11.5px;color:var(--muted);margin:6px 0">Never accept less than the floor. Aim for the target. Financial independence tells you whether the target is enough.</div>'
+      + howHTML('Pick the next job on the 20% that decides 80% of the outcome: never go backwards, a rung up, survive the worst case. Everything is computed here, on this device.');
+    if (n.exp) why += carRow("Financial independence at " + n.fiAge + ": corpus needed (" + cfgv(c, "swr", 3.5) + "% withdrawal, " + cfgv(c, "infl", 6) + "% inflation)", rl(n.corpus))
+      + carRow("SIP needed every month from now (" + cfgv(c, "ret", 10) + "% return)", rs(n.sip))
+      + carRow("So your in-hand must be at least (expenses + EMIs + SIP − spouse income)", rs(n.fiInhand), cw && n.fiInhand > walk ? "var(--amber)" : "var(--green)")
+      + (cw && n.fiInhand > walk ? '<div style="font-size:11.5px;color:var(--amber)">Financial independence needs more than the floor, so the floor alone is not enough: use the higher number as your real walk-away.</div>' : '');
+    else why += '<div style="font-size:12px;color:var(--amber);margin-top:6px">Add household expenses in step 4 to see what financial independence needs.</div>';
+    nums += '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text)">Why these numbers?</summary>' + why + '</details>';
+    h += box(nums);
 
     // 3. worst cases
     var lw = lastDay(c);
@@ -17222,7 +17223,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var frow = function (f) { var pt = carProfileText(f[1], f[3]); return pt ? fromProfileLine(f[0], pt) : fld(f[0], f[1], f[2], f[3]); };
     var fldP = function (label, path, val, unit) { var pt = carProfileText(path, unit); return pt ? fromProfileLine(label, pt) : fld(label, path, val, unit); };
     var detStyle = ' style="margin-top:6px"', sumStyle = ' style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text)"';
-    var inp = hd("4 · Today's job and household", "From your payslip and bank app. Monthly ₹ unless marked.");
+    var inp = hd("4 · Today's job and household", "From your payslip and bank app. Monthly ₹ unless marked.")
+      + '<div style="margin:4px 0 8px"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmCarLoad()">Load my career file</button></div>';
     if (filledF.length) inp += '<details class="car-filled"' + detStyle + (_carTyped ? ' open' : '') + '><summary' + sumStyle + '>Your figures (' + filledF.length + ' filled) · tap to change</summary>' + filledF.map(frow).join("") + '</details>';
     inp += emptyF.slice(0, 3).map(frow).join("");
     if (emptyF.length > 3) inp += '<details class="car-more"' + detStyle + '><summary' + sumStyle + '>Add more (' + (emptyF.length - 3) + ')</summary>' + emptyF.slice(3).map(frow).join("") + '</details>';
