@@ -30,7 +30,7 @@ CONTRAST_JS = r"""() => {
   let n; while((n=walker.nextNode())){ const t=n.textContent.trim(); if(t.length<2) continue; const el=n.parentElement; if(!el||!el.offsetParent) continue;
     const r=el.getBoundingClientRect(); if(r.width<2||r.height<2) continue; if(seen.has(el)) continue; seen.add(el);
     const cs=getComputedStyle(el); if(cs.visibility==='hidden'||parseFloat(cs.opacity)<0.2) continue;
-    let fg=rgba(cs.color); if(!fg) continue; const bg=bgOf(el); fg=blend(fg,bg);
+    let fg=rgba(cs.color); if(!fg) continue; let op=1; for(let e=el;e&&e.nodeType===1;e=e.parentElement){ op*=parseFloat(getComputedStyle(e).opacity)||0; } fg.a*=op; /* faded text (opacity on it or a parent) is as faint as it looks (2026-12-08) */ const bg=bgOf(el); fg=blend(fg,bg);
     const L1=lum(fg),L2=lum(bg); const ratio=(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05);
     const size=parseFloat(cs.fontSize), bold=parseInt(cs.fontWeight)>=700; const need=(size>=24||(size>=18.66&&bold))?3:4.5;
     if(ratio<need) out.push({t:t.slice(0,60),ratio:Math.round(ratio*100)/100,need,fg:cs.color,bg:'rgb('+Math.round(bg.r)+','+Math.round(bg.g)+','+Math.round(bg.b)+')',cls:el.className&&String(el.className).slice(0,40),style:(el.getAttribute('style')||'').slice(0,80)});

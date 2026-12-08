@@ -415,10 +415,10 @@ details>summary::-webkit-details-marker{ display:none; }
 
 
 
-/* ═══ v9 navigation: lit / dimmed, after CRED's on-off-the-lights treatment ═══ */
+/* ═══ v9 navigation: the chosen tab lit (colour, weight, gold line); the others in readable muted text, never faded ═══ */
 .tabs{ scroll-snap-type:x proximity; -webkit-overflow-scrolling:touch; }
 .tab{
-  scroll-snap-align:start; position:relative; opacity:.42;
+  scroll-snap-align:start; position:relative; /* owner 2026-12-08: never faded; the chosen tab is lit by colour, weight and the gold line (test294) */
   font-weight:700; letter-spacing:.2px; transition:opacity .18s ease, color .18s ease;
   border-radius:0;
 }
@@ -427,7 +427,6 @@ details>summary::-webkit-details-marker{ display:none; }
   content:""; position:absolute; left:12px; right:12px; bottom:0; height:2.5px;
   background:var(--gold); border-radius:2px 2px 0 0;
 }
-html[data-theme="dark"] .tab{ opacity:.38; }
 html[data-theme="dark"] .tab.active{ opacity:1; color:var(--gold); }
 .tab:focus-visible{ outline:2px solid var(--gold); outline-offset:-2px; }
 
