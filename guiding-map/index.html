@@ -19904,7 +19904,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     h += heroHTML(running.length, "systems running", "Each one does the remembering for you", '<button class="btn-sm" onclick="gmSysNext()">See the next step</button>');
     if (unanswered.length) {
       h += '<details class="road-col" open style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800;font-size:13.5px">A few questions, once (' + unanswered.length + ')</summary>'
-        + '<div style="margin-top:8px">' + unanswered.map(sysFactToggle).join("") + sysRegionHTML() + '</div></details>';
+        + '<div style="margin-top:8px">' + sysFactToggle(unanswered[0])
+        + (unanswered.length > 1 ? '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + (unanswered.length - 1) + ')</summary>'
+          + '<div style="margin-top:8px">' + unanswered.slice(1).map(sysFactToggle).join("") + '</div></details>' : "")
+        + sysRegionHTML() + '</div></details>';
       // An answer is never lost from sight (owner, 2026-11-13: a mistaken tap made a question vanish): what is answered
       // stays one tap away, with the current answer shown, so a slip is undone in a second.
       var done = facts.filter(function (f) { return sysExplicit(f.id); });
