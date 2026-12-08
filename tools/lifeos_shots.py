@@ -1,7 +1,8 @@
 """Life OS before/after shots for a look change: a 390x844 phone, light and dark, at device scale 2.
 
 Prints, per shot, the page errors, sideways scroll and text under WCAG AA contrast (the ui_audit.py measure), so the picture
-and the numbers come from the same page. Used by every glass-and-clarity slice.
+and the numbers come from the same page. Used by every glass-and-clarity slice;
+for plain tab shots on a fake profile, use tools/tab_shots.js.
 
     python3 tools/lifeos_shots.py OUTDIR LABEL [--html guiding-map/index.html] [--reduce-transparency] [--open more]
 
