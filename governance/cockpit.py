@@ -1044,6 +1044,7 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     if not static:                                                # Govern reads vault/govern.json: private, so never the hosted snapshot
         try:                                                          # the Govern panel, and its maturity as one instrument
             _gv = _load("securax_govern", "governance/govern.py")
+            _gv.pull()                                                # marks the phone sent (later wins); never raises
             _ga = _gv.analyse()
             gov = (_gv.html_card(_ga), _ga["maturity"][0])
         except Exception:  # noqa: BLE001 - a convenience panel must never fail the cockpit
