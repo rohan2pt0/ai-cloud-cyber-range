@@ -36,6 +36,14 @@ CHECKS = [
     (r"^local/compose/", "Compose: `docker compose -f local/compose/docker-compose.yml config -q`; pin every image to a version"),
     (r"^\.github/workflows/", "Workflows: `python3 -m pytest -q lifecycle/tests/test_workflows_parse.py` (an invalid workflow runs nothing and looks green)"),
 ]
+# any task a person will see (principle glass-and-clarity, owner 2026-12-08): named in the brief before the build, never after
+LOOK = ("Look (principle `glass-and-clarity`, docs/specs/glass-and-clarity.md): glass and glow only from the shared tokens "
+        "(governance/design.json, guiding-map/shared/lux.css), readable with no blur, each blur with a prefers-reduced-transparency "
+        "fallback; never block pinch-zoom; body text 16 px or more on a phone, contrast 4.5:1 or more in both themes; targets 44 px; "
+        "`python3 -m lifecycle.clarity` (seconds)")
+UI_FILES = r"^(guiding-map|website|portal|exercise/web|docs/stylesheets)/.*\.(html|css|js)$|\.css$"
+UI_WORDS = set("screen screens page pages look looks design visual css style colour color colours colors theme dark light glass "
+               "glow blur card cards button buttons tab tabs sheet layout font text readable reading zoom map chart icon".split())
 ALWAYS = ["`ruff check .` now; `./securax verify` once, last, into a file (it holds the full pytest; about 10 minutes, silent)",
           "`git add -A`, then `python3 -m lifecycle.fitness` (untracked files are invisible to it)",
           "a line in CHANGELOG.md under [Unreleased]; `python3 tools/readme_sync.py`",
@@ -115,17 +123,19 @@ def lessons(task: str, top: int = 5) -> list[str]:
     return [x for s, _, x in scored if s][:top]
 
 
-def checks(files: list[str]) -> list[str]:
+def checks(files: list[str], task: str = "") -> list[str]:
     seen = []
     for rx, what in CHECKS:
         if any(re.search(rx, f) for f in files) and what not in seen:
             seen.append(what)
+    if any(re.search(UI_FILES, f) for f in files) or words(task) & UI_WORDS:
+        seen.append(LOOK)
     return seen + ALWAYS
 
 
 def build(task: str) -> dict:
     files = rank(task)
-    return {"task": task, "files": [{"path": f, "what": d} for f, d, _ in files], "lessons": lessons(task), "checks": checks([f for f, _, _ in files])}
+    return {"task": task, "files": [{"path": f, "what": d} for f, d, _ in files], "lessons": lessons(task), "checks": checks([f for f, _, _ in files], task)}
 
 
 def markdown(b: dict) -> str:
