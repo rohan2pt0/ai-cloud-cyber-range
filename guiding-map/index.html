@@ -2192,7 +2192,7 @@ function cardK(i){
      +'<div class="kv">\u2014<span class="ku">'+unit+'</span></div>'
      +'<div class="kl">'+k.label+'</div>'
      +stepsLine
-     +'<div class="ptrack"><div class="pfill" style="width:0%"></div></div></div>';
+     +(kdone?'<div class="ptrack"><div class="pfill" style="width:'+cp+'%"></div></div>':'')+'</div>';
   }
   return '<div class="kc '+(st==="on"?"":st)+'" onclick="openK('+i+')"><div class="ab"></div>'+badges
    +'<div class="kv">'+kVal(k)+'<span class="ku">'+unit+'</span></div>'
@@ -2710,20 +2710,21 @@ function renderAll(){
      ;
     if(pillarFilter) html+='<div class="info" style="display:flex;justify-content:space-between;align-items:center">Showing <b>'+(catNames[pillarFilter]||pillarFilter)+'</b> only.<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="pillarFilter=null;renderAll()">Show all pillars</button></div>';
     var catList=pillarFilter?[pillarFilter]:["fin","hlt","car","soc","mind","glo","pur"];
-    var notStarted=[];
-    catList.forEach(function(c){
-      var g=""; KPIs.forEach(function(k,i){ if(k.cat===c&&!isArchived("k",k.id)){ if(kStarted(k)) g+=cardK(i); else notStarted.push(i); } });
-      if(g) html+='<div class="cat-t">'+catNames[c]+'<span class="pill pill-g">\u2B50 = the vital few</span></div><div class="grid">'+g+'</div>';
-    });
-    // Calm by default: the measures you never started wait, folded, at the page end, under one invite to the first vital-few one (kz1-pillars-fold).
-    if(notStarted.length){
-      var firstVital=notStarted.filter(function(i){return KPIs[i].pareto;})[0];
-      var firstIdx=(firstVital!==undefined?firstVital:notStarted[0]);
+    // Calm by default: one invite near the top, then each area shows what you started and folds the rest under "N more to start".
+    var firstUn=[]; catList.forEach(function(c){ KPIs.forEach(function(k,i){ if(k.cat===c&&!isArchived("k",k.id)&&!kStarted(k)) firstUn.push(i); }); });
+    if(firstUn.length){
+      var firstVital=firstUn.filter(function(i){return KPIs[i].pareto;})[0];
+      var firstIdx=(firstVital!==undefined?firstVital:firstUn[0]);
       html+='<div class="info" style="display:flex;justify-content:space-between;align-items:center;gap:10px">Start with one:'
-       +'<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="openK('+firstIdx+')">'+KPIs[firstIdx].label+'</button></div>'
-       +'<details class="gm-later" style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;font-weight:800;min-height:44px;display:flex;align-items:center">Not started yet ('+notStarted.length+')</summary>'
-       +'<div class="grid">'+notStarted.map(function(i){return cardK(i);}).join("")+'</div></details>';
+       +'<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="openK('+firstIdx+')">'+KPIs[firstIdx].label+'</button></div>';
     }
+    catList.forEach(function(c){
+      var g="", un=[]; KPIs.forEach(function(k,i){ if(k.cat===c&&!isArchived("k",k.id)){ if(kStarted(k)) g+=cardK(i); else un.push(i); } });
+      if(!g&&!un.length) return;
+      html+='<div class="cat-t">'+catNames[c]+'<span class="pill pill-g">\u2B50 = the vital few</span></div>'+(g?'<div class="grid">'+g+'</div>':'');
+      if(un.length) html+='<details class="gm-later" style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;font-weight:800;min-height:44px;display:flex;align-items:center">'+un.length+' more to start</summary>'
+       +'<div class="grid">'+un.map(function(i){return cardK(i);}).join("")+'</div></details>';
+    });
     html+='</div>';
   }
   else if(curTab==="money"){ html=renderMoney(E); }

@@ -21,8 +21,8 @@ setTimeout(() => {
   ok("an unfilled card shows a dash, not an invented number", sleep && sleep.querySelector(".kv").textContent.indexOf("\u2014") >= 0 && !/\b6\b/.test(sleep.querySelector(".kv").textContent), sleep && sleep.querySelector(".kv").textContent);
   ok("an unfilled card invites the person to start, in one line", sleep && /Start with one step/.test(sleep.textContent) && !/Plan steps/.test(sleep.textContent));
   ok("an unfilled card carries no red status class", sleep && !/\bbehind\b/.test(sleep.className), sleep && sleep.className);
-  const pill = sleep && sleep.querySelector(".ptrack .pfill");
-  ok("an unfilled card has an empty progress bar", pill && /width:\s*0%/.test(pill.getAttribute("style")), pill && pill.getAttribute("style"));
+  // Owner 2026-12-08 (visual-feel-sweep round 2): an untouched card carries no progress bar at all.
+  ok("an unfilled card has no progress bar", sleep && !sleep.querySelector(".ptrack"));
   w.eval("S.vals.sleep=7; store('sovS',S); renderAll();");
   const sleep2 = card("Sleep Quality");
   ok("once the person adds 7, the card shows 7", sleep2 && /(^|\D)7(\D|$)/.test(sleep2.querySelector(".kv").textContent), sleep2 && sleep2.querySelector(".kv").textContent);
