@@ -1,6 +1,6 @@
-// test284: the Pillars page shows only the measures you started. Every untouched measure folds into ONE closed
-// "Not started yet (n)" at the page end, under one calm invite to the first untouched vital-few measure. Owner
-// 2026-12-08 (queue visual-feel-sweep, round 2 slice 1 of 3). Fake data only.
+// test284: the Pillars page shows the measures you started. Each area folds its untouched ones into ONE closed
+// "N more to start"; one calm invite to the first untouched vital-few measure sits near the top. Untouched cards
+// carry no progress bar. Owner 2026-12-08 (visual-feel-sweep, round 2 slice 4). Fake data only.
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -22,7 +22,11 @@ setTimeout(() => {
   const inClosedFold = c => { const det = c && c.closest("details"); return !!det && !det.open; };
   const visibleText = () => { const c = d.body.cloneNode(true); c.querySelectorAll("script,style").forEach(x => x.remove()); return c.textContent; };
   const inviteLines = () => (visibleText().match(/Start with one:/g) || []).length;
-  const foldCount = () => { const m = visibleText().match(/Not started yet \((\d+)\)/); return m ? +m[1] : -1; };
+  const folds = () => Array.from(d.querySelectorAll("details.gm-later")).map(x => {
+    const m = (x.querySelector("summary") || {}).textContent.match(/(\d+) more to start/);
+    return { el: x, n: m ? +m[1] : -1 };
+  });
+  const areaOf = det => { let n = det.previousElementSibling; while (n && !n.classList.contains("cat-t")) n = n.previousElementSibling; return n; };
   S.checked = {};
   try { w.goTab("all"); } catch (x) { ok("goTab all runs", false, x.message); }
   setTimeout(() => {
@@ -33,18 +37,28 @@ setTimeout(() => {
     ok("a started measure stays open in its pillar grid",
       KPIs.every((k, i) => isArchived("k", k.id) || !started(k) || (cardFor(i) && !cardFor(i).closest("details"))));
     ok("exactly one invite line", inviteLines() === 1, inviteLines());
+    const inv = Array.from(d.querySelectorAll(".info")).filter(x => /Start with one:/.test(x.textContent))[0], h1 = d.querySelector(".cat-t");
+    ok("the invite comes before the first area heading", !!inv && !!h1 && !!(inv.compareDocumentPosition(h1) & 4));
     const both = Array.from(d.querySelectorAll(".kc")).filter(c => /Start with one step/.test(c.textContent) && /Not started/.test(c.textContent));
     ok("no card says both Start with one step and Not started", both.length === 0, both.length);
-    const n0 = foldCount();
-    ok("the fold counts every untouched measure", n0 === ut.length, n0 + " vs " + ut.length);
-
+    ok("no untouched card has a progress bar", ut.every(([, i]) => { const c = cardFor(i); return c && !c.querySelector(".ptrack"); }));
+    ok("no Not started yet page-end fold", !/Not started yet/.test(visibleText()));
+    const cats = {}; ut.forEach(([k]) => { cats[k.cat] = (cats[k.cat] || 0) + 1; });
+    const fs0 = folds(), perArea = {};
+    fs0.forEach(f => { const h = areaOf(f.el); perArea[h ? h.textContent : "?"] = f.n; });
+    ok("one fold per area with untouched measures", fs0.length === Object.keys(cats).length, fs0.length + " vs " + Object.keys(cats).length);
+    ok("each fold's N equals its area's untouched count", fs0.every(f => f.el.querySelectorAll(".kc").length === f.n && !f.el.open && f.el.querySelector(".grid")));
+    ok("the folds' N sum to all untouched", fs0.reduce((a, f) => a + f.n, 0) === ut.length);
+    const n0 = fs0.reduce((a, f) => a + f.n, 0);
     const [k, ki] = ut[0];
     S.vals[k.id] = 1;
     w.goTab("all");
     setTimeout(() => {
       const c = cardFor(ki);
       ok("the started measure shows open, not in the fold", !!c && !c.closest("details"), k.label);
-      ok("the fold count drops by one", foldCount() === n0 - 1, foldCount());
+      const f1 = folds(), det = c && c.closest(".grid") && c.closest(".grid").nextElementSibling;
+      ok("that area's N drops by one", f1.reduce((a, f) => a + f.n, 0) === n0 - 1, f1.reduce((a, f) => a + f.n, 0));
+      ok("the started card sits in its area grid", !!c && !!c.closest(".grid") && !c.closest("details"));
       console.log("test284: " + P + " passed, " + F + " failed" + (F ? "\n  " + e.join("\n  ") : ""));
       process.exit(F ? 1 : 0);
     }, 50);
