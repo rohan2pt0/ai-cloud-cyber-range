@@ -22,6 +22,8 @@ Open the cockpit and unfold **Govern**. Its one-line summary gives the maturity 
 - **The next 10 to do:** open one to read its What, Why, Who, When, Where, How and How much.
 - **What it costs, a year:** by tier, people and tools apart.
 
+**Marked on your phone?** The Life OS has the same Govern as a page of tiles (`guiding-map/govern.html`). On a phone paired with your estate, **Send to my estate** sends its marks through the pairing you already have, with no new sign-in and no token to copy. The Command Center takes them the next time it opens, or straight away with `./securax govern pull`. Where the phone and the machine both marked a capability, the later mark wins; on an exact tie the machine's mark stays. Only the capability, its state and when it was marked travel; notes stay where they were written. With no machine paired, nothing is sent and the page says so. The threat model is `govern-on-device` in `governance/threat-models.json`.
+
 To put the two pictures into a Board deck:
 
 ```bash

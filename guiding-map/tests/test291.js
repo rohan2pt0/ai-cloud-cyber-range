@@ -1,4 +1,4 @@
-// test286: the estate map reads on a phone (owner 2026-12-08). Labels appear by zoom: only the hubs (platform services)
+// test291: the estate map reads on a phone (owner 2026-12-08). Labels appear by zoom: only the hubs (platform services)
 // at fit, every component once zoomed in; no two shown labels overlap; every shown label is at least 12px on screen.
 // The graph fills the first screen under a one-line promise; the intro, search and filter pills fold under one line.
 const fs = require("fs"), os = require("os"), path = require("path"), cp = require("child_process"), { JSDOM } = require("jsdom");
@@ -42,6 +42,6 @@ setTimeout(async () => {
     ok("nothing but the promise and the fold sits above the graph", !d.querySelector("header p.sub") && !d.querySelector("body > .bar") && !d.querySelector("body > .legend"));
     ok("the graph fills the rest of the screen", /body\{[^}]*height:100dvh/.test(html) && /#stage\{[^}]*flex:1/.test(html));
   } catch (err) { F++; e.push("threw: " + (err && err.stack || err)); }
-  console.log(`test286 estate map readable: ${P} passed, ${F} failed`); e.forEach(x => console.log("  ✗ " + x));
+  console.log(`test291 estate map readable: ${P} passed, ${F} failed`); e.forEach(x => console.log("  ✗ " + x));
   process.exit(F ? 1 : 0);
 }, 300);

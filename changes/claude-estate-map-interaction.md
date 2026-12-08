@@ -1,1 +1,1 @@
-Estate map: pinch, scroll and drag to zoom and move, a fit button, double-tap to zoom to a node, and a detail sheet with the node's links that closes by Close, Back, Escape or a tap outside (test285).
+Estate map: pinch, scroll and drag to zoom and move, a fit button, double-tap to zoom to a node, and a detail sheet with the node's links that closes by Close, Back, Escape or a tap outside (test290).

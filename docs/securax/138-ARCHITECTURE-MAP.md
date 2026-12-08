@@ -322,12 +322,12 @@ flowchart LR
 | 2 · share path | lifeos-backup, move-phone | 20 | 17 | 3 | 0 |
 | 3 · cloud account | life-os-bank-mail, sync-mailbox | 13 | 5 | 8 | 0 |
 | 4 · between screens | (the pairing code: move-phone, sync-mailbox, counted in rows 2 and 3) | | | | |
-| 5 · private network | estate-sms-inbox, estate-web-push | 15 | 14 | 1 | 0 |
+| 5 · private network | estate-sms-inbox, estate-web-push, govern-on-device | 24 | 21 | 3 | 0 |
 | 6 · model output | deterministic-backbone | 9 | 9 | 0 | 0 |
 | 7 · static host, public internet | command-door, threat-news, scheme-watch, wind-flag, ci-mirror-and-second-host | 37 | 29 | 6 | 2 |
 | 8 · the build pipeline (CI token, AI-written code) | dispatcher | 8 | 7 | 1 | 0 |
 
-Totals: **17 threat models, 144 threats**: 113 mitigated with proof, 28 accepted with a review date, 3 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
+Totals: **18 threat models, 153 threats**: 120 mitigated with proof, 30 accepted with a review date, 3 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
 The six `sync-mailbox` threats are accepted for the design stage only, with the mitigation each build must ship, review 2026-12-20.
 
 ## 8. Deployment by scenario: what is on in each

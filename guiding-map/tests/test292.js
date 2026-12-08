@@ -1,4 +1,4 @@
-// test287: the estate map looks premium and calm (owner 2026-12-08: "gradients or transparent glass colours would make it
+// test292: the estate map looks premium and calm (owner 2026-12-08: "gradients or transparent glass colours would make it
 // beautiful"). Holds: an aurora gradient behind the graph in both themes; glass panels (backdrop-filter) with a solid
 // fallback under prefers-reduced-transparency; a soft glow per group colour; curved, low-opacity edges; the premium tokens
 // from governance/design.json; reduced motion stops the drift; a press on a dot answers at once.
@@ -51,6 +51,6 @@ setTimeout(() => {
     d.getElementById("stage").dispatchEvent(Object.assign(new w.MouseEvent("pointerup", { bubbles: true, cancelable: true, clientX: s.x, clientY: s.y }), { pointerId: 5, pointerType: "touch" }));
     ok("and lets go when released", !n._g.classList.contains("press"));
   } catch (err) { F++; e.push("threw: " + (err && err.stack || err)); }
-  console.log(`test287 estate map look: ${P} passed, ${F} failed`); e.forEach(x => console.log("  ✗ " + x));
+  console.log(`test292 estate map look: ${P} passed, ${F} failed`); e.forEach(x => console.log("  ✗ " + x));
   process.exit(F ? 1 : 0);
 }, 300);
