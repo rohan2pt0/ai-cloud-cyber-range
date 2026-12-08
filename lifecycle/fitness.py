@@ -436,6 +436,33 @@ def raw_addresses() -> list[str]:
     return out
 
 
+def clarity_ratchet_problems(zoom: int, glass: int, baseline: int) -> list[str]:
+    """Pure core of the glass-and-clarity ratchet: a zoom blocker always fails; glass with no reduced-transparency fallback
+    may not grow past the baseline (it only goes down)."""
+    out = []
+    if zoom:
+        out.append(f"{zoom} page(s) block pinch-zoom: remove user-scalable=no / a maximum-scale under 5 (WCAG 1.4.4)")
+    if glass > baseline:
+        out.append(f"{glass} glass rule(s) with no prefers-reduced-transparency fallback > baseline {baseline}: "
+                   "add the fallback in the same file (python3 -m lifecycle.clarity lists them)")
+    return out
+
+
+def check_glass_and_clarity(baseline: int) -> dict:
+    """Principle glass-and-clarity (docs/specs/glass-and-clarity.md): pinch-zoom is never blocked, and every frosted-glass
+    rule has a solid way back; the count of unfenced glass rules only goes down."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("securax_clarity", ROOT / "lifecycle" / "clarity.py")   # by path: run as a script, lifecycle/lifecycle.py shadows the package
+    clarity = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(clarity)
+    zoom, glass = clarity.totals(clarity.scan())
+    problems = clarity_ratchet_problems(zoom, glass, baseline)
+    note = ("; ".join(problems)[:200] if problems else
+            f"0 zoom blockers; {glass} glass rule(s) without a fallback, baseline {baseline}"
+            + (f" (lower it to {glass} to lock the ratchet)" if glass < baseline else ""))
+    return {"name": "glass-and-clarity", "value": len(problems), "budget": 0, "unit": "problems", "ok": not problems, "note": note}
+
+
 def check_no_raw_addresses() -> dict:
     bad = raw_addresses()
     return {"name": "no-raw-addresses", "value": len(bad), "budget": 0, "unit": "lines", "ok": not bad,
@@ -785,7 +812,7 @@ def run_all(only_fast: bool = False) -> list[dict]:
     if not only_fast:
         res += check_gateway(c["gateway_cold_start_s"], c["gateway_rss_mb"])
         res += check_first_block(c["first_block_s"], c["block_latency_p95_ms"])
-    res += [check_supply_chain(base), check_commands_documented(base), check_ccsp_map(), check_regulatory_maps(), check_impact_map(), check_claims(), check_config_clean(), check_readme_current(), check_private_names(), check_commands_in_help(), check_features_current(), check_continuity_declared(), check_spof_ratchet(c.get("spof_accepted_baseline", 1)), check_resilience_grounded(), check_outcomes_declared(), check_enterprise_declared(), check_evolution_declared(c.get("evolution_declared_baseline", 4)), check_signin_declared(c.get("separate_logins_baseline", 4)), check_reach_declared(c.get("reach_queued_baseline", 4)), check_owner_rules(), check_threat_modelled(c.get("threat_models_baseline", 2)), check_release_gates(), check_no_raw_addresses()]
+    res += [check_supply_chain(base), check_commands_documented(base), check_ccsp_map(), check_regulatory_maps(), check_impact_map(), check_claims(), check_config_clean(), check_readme_current(), check_private_names(), check_commands_in_help(), check_features_current(), check_continuity_declared(), check_spof_ratchet(c.get("spof_accepted_baseline", 1)), check_resilience_grounded(), check_outcomes_declared(), check_enterprise_declared(), check_evolution_declared(c.get("evolution_declared_baseline", 4)), check_signin_declared(c.get("separate_logins_baseline", 4)), check_reach_declared(c.get("reach_queued_baseline", 4)), check_owner_rules(), check_threat_modelled(c.get("threat_models_baseline", 2)), check_release_gates(), check_no_raw_addresses(), check_glass_and_clarity(c.get("glass_unfenced_baseline", 0))]
     return res
 
 
