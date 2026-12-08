@@ -59,7 +59,7 @@
   "rest_folded_as": "Later (n)",
   "min_target_px": 44,
   "contrast": "WCAG 2.2 AA, both themes, measured by guiding-map/tests/ui_audit.py",
-  "clarity": {"about": "Principle glass-and-clarity (docs/specs/glass-and-clarity.md): the numbers the source scan (lifecycle/clarity.py) and the browser audit (guiding-map/tests/clarity_audit.py) hold. measured_pages: the most reading lines under 16 px each page may still show on a phone; they only go down.", "body_min_px_phone": 16, "reading_min_px_phone": 16, "contrast_min": 4.5, "measure_max_ch": 75, "zoom_min_max_scale": 5, "glass_opaque_floor": 0.9, "faded_text_max": 999, "audited_pages": ["guiding-map/hub.html"], "measured_pages": {"guiding-map/index.html": 1, "website/index.html": 2}},
+  "clarity": {"about": "Principle glass-and-clarity (docs/specs/glass-and-clarity.md): the numbers the source scan (lifecycle/clarity.py) and the browser audit (guiding-map/tests/clarity_audit.py) hold. measured_pages: the most reading lines under 16 px each page may still show on a phone; they only go down.", "body_min_px_phone": 16, "reading_min_px_phone": 16, "contrast_min": 4.5, "measure_max_ch": 75, "zoom_min_max_scale": 5, "glass_opaque_floor": 0.9, "faded_text_max": 264, "audited_pages": ["guiding-map/hub.html"], "measured_pages": {"guiding-map/index.html": 1, "website/index.html": 2}},
   "phone_width_px": 390,
   "pages_on_the_standard": ["guiding-map/hub.html"],
    "pages_on_the_premium_language": [],
