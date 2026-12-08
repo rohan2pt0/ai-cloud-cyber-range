@@ -18,12 +18,12 @@ setTimeout(() => {
     ok("an aurora gradient in the dark theme", (dark.match(/radial-gradient/g) || []).length >= 3);
     ok("an aurora gradient in the light theme", /--aurora:[^;]*radial-gradient/.test(light));
     // 2. Glass with a solid fallback.
-    ok("the panels are glass", (css.match(/backdrop-filter:blur/g) || []).length >= 1 && /\.sx-liquid\{/.test(css));
-    for (const id of ["sheet", "zin", "zout", "zfit"]) ok(id + " is glass", d.getElementById(id).closest(".sx-liquid") !== null);
-    ok("the Find fold is glass", !!d.querySelector("#more .fold.sx-liquid") && !!d.querySelector("#more > summary.sx-liquid"));
+    ok("the panels are glass", (css.match(/backdrop-filter:blur/g) || []).length >= 1 && /\.sx-lens\{/.test(css));
+    for (const id of ["sheet", "zin", "zout", "zfit"]) ok(id + " is glass", d.getElementById(id).closest(".sx-lens") !== null);
+    ok("the Find fold is glass", !!d.querySelector("#more .fold.sx-lens") && !!d.querySelector("#more > summary.sx-lens"));
     const rt = css.split("prefers-reduced-transparency: reduce")[1] || "";
-    ok("a solid fallback under reduced transparency", /backdrop-filter:none/.test(rt.slice(0, 400)) && /\.sx-liquid\{[^}]*background-color:var\(--sx-lg-solid\)/.test(rt.slice(0, 400)));
-    ok("the glass is the shared liquid material (lux.css), with no glass on glass", /liquid-glass:start/.test(css) && [...d.querySelectorAll(".sx-liquid")].every(x => !x.parentElement.closest(".sx-liquid")));
+    ok("a solid fallback under reduced transparency", /backdrop-filter:none/.test(rt.slice(0, 400)) && /\.sx-lens\{[^}]*background-color:var\(--sx-lens-solid\)/.test(rt.slice(0, 400)));
+    ok("the glass is the shared lens material (lux.css), with no glass on glass", /lens-glass:start/.test(css) && [...d.querySelectorAll(".sx-lens")].every(x => !x.parentElement.closest(".sx-lens")));
     const more = d.getElementById("more"), anyHub = M.nodes().find(x => x.kind === "service").id;
     more.open = true; M.select(anyHub);
     ok("opening the sheet folds Find away (never glass on glass)", !more.open && M.isOpen());

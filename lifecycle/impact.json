@@ -280,7 +280,7 @@
   "tools/pwa_publish.py", "tools/clutter_audit.js", "tools/line_length_check.js", "tools/portal_publish.py", "tools/tests/test_portal_publish.py", "tools/pages_csp.py", "tools/pages_csp_browser.py", "tools/tests/test_pages_csp.py",
   "tools/features_sync.py",
   "tools/release.py",
-  "tools/estate_map.py", "tools/estate_map_shots.js",
+  "tools/estate_map.py", "tools/estate_map_shots.js", "tools/estate_map_contrast.py",
   "tools/architecture_map.py",
   "tools/architecture_map/**",
   "tools/tests/**",
