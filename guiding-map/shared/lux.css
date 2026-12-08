@@ -547,3 +547,14 @@ button.sx-lens:active,summary.sx-lens:active,a.sx-lens:active,[role=button].sx-l
 @media (prefers-contrast: more){.sx-lens{background-color:var(--sx-lens-solid);background-image:none;border-color:currentColor}.sx-lens::before{display:none}}
 @media (prefers-reduced-motion: reduce){.sx-lens,.sx-lens::before{transition:none}}
 /* lens-glass:end */
+/* lens-life-os:start (owner 2026-12-08, glass-and-clarity slice 3): the Life OS bottom bar wears the one lens material as a
+   pill floating above the content, where the browser can blur. Elsewhere, and under less transparency, it stays the solid
+   Material bar (#gmNav's own rules, test227): that IS the fallback. Tokens only; test293 holds it. The !important answers #gmNav's own flat-bar rule (html[data-mat] #gmNav, !important);
+   its fallbacks below carry !important too, so less transparency and more contrast still win. */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+html:root body #gmNav.sx-lens{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));padding:4px;border-radius:28px;background-color:var(--sx-lens-tint)!important;background-image:radial-gradient(120% 85% at calc(30% + var(--sx-tx,0) * 40%) calc(-12% + var(--sx-ty,0) * 30%),var(--sx-lens-sheen),rgba(255,255,255,0) 62%),var(--sx-lens-grain)!important;background-size:100% 100%,160px 160px;-webkit-backdrop-filter:blur(22px) saturate(180%)!important;backdrop-filter:blur(22px) saturate(180%)!important;border:1px solid var(--sx-lens-line)!important;box-shadow:inset 0 1px 0 var(--sx-lens-rim),var(--sx-lens-shadow)!important}
+html:root body #gmNav.sx-lens button{min-height:48px}
+}
+@media (prefers-reduced-transparency:reduce){html:root body #gmNav.sx-lens{background-color:var(--sx-lens-solid)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-contrast:more){html:root body #gmNav.sx-lens{background-color:var(--sx-lens-solid)!important;background-image:none!important;border-color:currentColor!important}}
+/* lens-life-os:end */

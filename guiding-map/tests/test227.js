@@ -25,7 +25,10 @@ setTimeout(() => {
   ok(/env\(safe-area-inset-bottom\)/.test(css), "the bar keeps the safe-area inset");
   ok(/border-top:1px solid rgba\(128,128,128,\.18\)/.test(css), "the bar has one hairline top edge");
   ok(/#gmNav\{[^}]*box-shadow:none/.test(css), "the bar declares no box-shadow");
-  // 2. the bar itself is flat in both themes (base rules jsdom can compute)
+  // 2. the solid bar is flat in both themes (base rules jsdom can compute). Since 2026-12-08 the bar wears lens glass where the
+  //    browser can blur (test293); this flat Material bar is its fallback (no blur, less transparency), so hold it with the
+  //    glass class taken off.
+  nav.classList.remove("sx-lens");
   const light = w.getComputedStyle(nav);
   ok((light.boxShadow || "none") === "none", "the bar has no box-shadow in light (was " + light.boxShadow + ")");
   ok(light.backgroundColor === "rgb(240, 244, 249)", "the light bar is #f0f4f9 (was " + light.backgroundColor + ")");

@@ -8047,7 +8047,7 @@
     var oldF = document.getElementById("gmNoteFab"); if (oldF) oldF.parentNode.removeChild(oldF);
     if (typeof TABS === "undefined") return;
     var main = NAV_MAIN.map(function (n) { return n[0]; }), inMore = main.indexOf(curTab) < 0;
-    var h = '<nav id="gmNav" aria-label="Main">';
+    var h = '<nav id="gmNav" class="sx-lens" aria-label="Main">';
     NAV_MAIN.forEach(function (n) {
       h += '<button class="' + (curTab === n[0] && !_navMore ? "on" : "") + '" onclick="gmNavGo(\'' + n[0] + '\')"' + (curTab === n[0] ? ' aria-current="page"' : "") + '><b aria-hidden="true">' + n[1] + '</b>' + n[2] + '</button>';
     });
