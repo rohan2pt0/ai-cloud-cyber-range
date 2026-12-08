@@ -1,6 +1,7 @@
-"""The docs home looks as calm and premium as the apps (docs-premium-look, slice 1): the stylesheet carries the shared
-display serif and text sans by value and styles the hero in both themes, the home opens with one hero of one promise, one
-sentence and exactly one primary action, and the hero type stays calm on a phone."""
+"""The docs look as calm and premium as the apps (docs-premium-look): slice 1 gives the home one hero of one promise, one
+sentence and exactly one primary action on the shared serif and sans; slice 2 gives every page body a quiet measure and
+type, the serif on h2 and h3, and the shared card radius and hairline border on admonitions, tables and code in both
+themes."""
 import pathlib
 import re
 
@@ -37,3 +38,39 @@ def test_the_hero_type_stays_calm_on_a_phone():
     rule = re.search(r'[^{}]*h1[^{}]*\{[^}]*font-size\s*:\s*([\d.]+)rem', m.group(1), re.S)
     assert rule, "the phone block sizes h1"
     assert float(rule.group(1)) <= 2.0, "h1 stays at or under 2rem on a phone"
+
+
+def test_the_page_body_reads_calm_and_premium():
+    body = re.search(r'\.md-typeset\s*\{([^}]*)\}', CSS)
+    assert body, "the page body is styled"
+    rule = body.group(1)
+    # The reading measure applies only above phone width: on a phone Material's side margins must stay, or its
+    # full-width code blocks push the page sideways (review 2026-12-07).
+    assert not re.search(r'max-width\s*:\s*\d', rule) and "margin-inline" not in rule, "no measure or margin override on phones"
+    wide = re.search(r'@media\s*\(\s*min-width\s*:\s*600px\s*\)\s*\{\s*\.md-typeset\s*\{([^}]*)\}', CSS)
+    measure = wide and re.search(r'max-width\s*:\s*(\d+(?:\.\d+)?)ch', wide.group(1))
+    assert measure and float(measure.group(1)) <= 72, "the body measure stays at or under 72ch above phone width"
+    assert re.search(r'font-size\s*:\s*17px', rule), "17px body text"
+    assert re.search(r'line-height\s*:\s*1\.6', rule), "1.6 line height"
+
+    for tag in ("h2", "h3"):
+        assert re.search(r'\.md-typeset\s+%s\b[^{]*\{[^}]*var\(--sx-serif\)' % tag, CSS), \
+            f"{tag} uses the serif token"
+
+    for scheme in ("default", "slate"):
+        for surface in ("admonition", "table"):
+            scoped = re.search(r'\[data-md-color-scheme="%s"\][^{]*%s[^{]*\{([^}]*)\}' % (scheme, surface), CSS)
+            assert scoped, f"{scheme} styles {surface}s"
+            decl = scoped.group(1)
+            assert re.search(r'border-radius\s*:\s*20px', decl), \
+                f"{surface}s take the 20px card radius in {scheme}"
+            assert re.search(r'border\s*:\s*1px solid', decl), \
+                f"{surface}s take a hairline border in {scheme}"
+
+    assert re.search(r'\.md-typeset\s+pre[^{]*\{[^}]*border-radius\s*:\s*20px', CSS), \
+        "code blocks carry the shared radius"
+
+    phone = re.search(r'@media\s*\(\s*max-width\s*:\s*600px\s*\)\s*\{(.*?)\n\}', CSS, re.S)
+    assert phone, "a max-width:600px phone block"
+    h2 = re.search(r'[^{}]*h2[^{}]*\{[^}]*font-size\s*:\s*([\d.]+)rem', phone.group(1), re.S)
+    assert h2 and float(h2.group(1)) <= 1.5, "h2 stays at or under 1.5rem on a phone"

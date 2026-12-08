@@ -7599,14 +7599,22 @@
     window.gmAskSet(k);
     return k;
   };
-  // One quiet line names the advisor; "change" opens the whole list in the shared sheet for the rare override.
+  // One quiet line names the advisor; "change" opens the list in the shared sheet for the rare override.
+  // The four most used lead; the rest fold under one "More (n)", the Later (n) pattern (owner 2026-12-07, kz1-ask-advisor-chips).
+  var ASK_TOP = ["general", "finance", "cfo", "legal"];
   window.gmAskChange = function () {
     var h = '<div class="sx-sheet-t">Answer as</div>';
     var all = [{ k: "general", n: "General" }].concat(ADVISORS);
-    all.forEach(function (a) {
+    var top = all.filter(function (a) { return ASK_TOP.indexOf(a.k) >= 0; });
+    var rest = all.filter(function (a) { return ASK_TOP.indexOf(a.k) < 0; });
+    var pick = function (a) {
       var cl = askAgent === a.k ? "gm-ask-pick on" : "gm-ask-pick";
-      h += '<button type="button" class="' + cl + '" data-k="' + a.k + '" aria-pressed="' + (askAgent === a.k) + '" style="display:block;width:100%;text-align:left;min-height:44px;margin:2px 0;padding:0 12px;border:0;border-radius:12px;background:' + (askAgent === a.k ? 'var(--sx-sel-bg)' : 'transparent') + ';color:' + (askAgent === a.k ? 'var(--sx-sel-ink)' : 'inherit') + ';font:inherit;font-size:14px;cursor:pointer" onclick="gmAskSet(\'' + a.k + '\');gmClose()">' + esc(a.n) + '</button>';
-    });
+      return '<button type="button" class="' + cl + '" data-k="' + a.k + '" aria-pressed="' + (askAgent === a.k) + '" style="display:block;width:100%;text-align:left;min-height:44px;margin:2px 0;padding:0 12px;border:0;border-radius:12px;background:' + (askAgent === a.k ? 'var(--sx-sel-bg)' : 'transparent') + ';color:' + (askAgent === a.k ? 'var(--sx-sel-ink)' : 'inherit') + ';font:inherit;font-size:14px;cursor:pointer" onclick="gmAskSet(\'' + a.k + '\');gmClose()">' + esc(a.n) + '</button>';
+    };
+    h += top.map(pick).join("");
+    // A folded advisor that is already chosen opens the fold, so the choice is always in sight.
+    var restOn = rest.some(function (a) { return a.k === askAgent; });
+    if (rest.length) h += '<details style="margin-top:4px"' + (restOn ? " open" : "") + '><summary style="cursor:pointer;font-weight:800;font-size:12.5px;min-height:44px;display:flex;align-items:center">More (' + rest.length + ')</summary>' + rest.map(pick).join("") + '</details>';
     if (window.gmSheet) window.gmSheet(h, { label: "Choose who answers" });
   };
   // Whether the estate's AI can be reached: reachable shows the box as usual; unreachable replaces it with one calm card.
@@ -7806,7 +7814,6 @@
     var due = dueRituals(), broken = brokenHabits().length;
     var h = '<div class="section active">';
     h += '<div class="cat-t">\u2699 Ops</div>';
-    h += atelierHTML();
     h += (window.gmLockCardHTML ? gmLockCardHTML() : "");
     h += '<div class="info gm-ops-status">' + (due.length ? due.length + " ritual(s) due now (they also show on Today). " : "Nothing due today. ")
       + (broken ? broken + " habit(s) need a recovery rep." : "") + '</div>';
@@ -7840,6 +7847,8 @@
       + '<div class="info">Installed as an app, this opens offline in one tap and keeps its own copy of your data.</div>'
       + ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) ? '<div class="muted" style="font-size:12px">Installed on this device.</div>'
         : '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmInstall()">Add to home screen</button>');
+    // The look is a rare choice (owner 2026-12-07, friction kz1-ops-atelier-first): last, folded under one line.
+    h += foldHTML("Appearance", "the material your estate is finished in \u00b7 " + ((MATERIALS.filter(function (m) { return m[0] === gmMat(); })[0] || MATERIALS[0])[1]), atelierHTML(), false);
     h += foldHTML("Danger zone", "erase this device", '<div class="info">Erases every value of this app on this device. Synced copies and backup files are not touched. This cannot be undone.</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmExportNow()">Save an encrypted backup first</button>'
       // A guarded switch (owner, 2026-11-13, after fighter-jet switch guards and Lamborghini's red flip cover): the cover lifts
@@ -13019,6 +13028,12 @@
       + "@media (min-width:900px) and (max-width:1023px){html body #sections{max-width:820px;margin-inline:auto}}"
       + "@media (min-width:1024px){html body #sections{max-width:1180px;margin-inline:auto;padding-bottom:84px}}"
       + "@media (min-width:1024px){html body #sections p,html body #sections .info{max-width:34em}}"
+      // slice 2: from 1024px the picture sits beside the reading column, so it stays in view while the person reads.
+      // Only a tab that holds a picture becomes the two-column grid: the picture takes the first column and the
+      // reading text the second. Tabs with no picture, phones and 900-1023px keep the single centred column.
+      + "@media (min-width:1024px){html body #sections .section.active:has(.gm-money-top,.gm-vitals-flower,.gm-week,.wheel-wrap){display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}}"
+      + "@media (min-width:1024px){html body #sections .section.active>.gm-money-top,html body #sections .section.active>.gm-vitals-flower,html body #sections .section.active>.gm-week,html body #sections .section.active>.wheel-wrap{grid-column:1}}"
+      + "@media (min-width:1024px){html body #sections .section.active>:not(.gm-money-top):not(.gm-vitals-flower):not(.gm-week):not(.wheel-wrap){grid-column:2}}"
       // Offer scores reuse the Wheel's keycaps (one visual language); must-have status is a small round mark, not a box.
       + "html body .gm-scale{margin-top:6px;max-width:360px}html body .gm-key{display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}"
       + ".gm-gate{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;border:1.8px solid currentColor;font-weight:800;font-size:13px;background:var(--card)}"

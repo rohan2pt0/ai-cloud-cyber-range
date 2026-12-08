@@ -17,7 +17,13 @@ from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SITE = ROOT / "website"
-PAGES = sorted([SITE / "index.html", *SITE.glob("*/index.html")])
+# The storefront pages we write by hand. website/build.sh writes generated copies under website/ too
+# (app/, command/, docs/, portal/, vantage/); they are git-ignored build output, not storefront source, so they are
+# skipped here exactly as governance/guards.py skips them (one list, GENERATED).
+_g = importlib.util.spec_from_file_location("guards_generated", ROOT / "governance" / "guards.py")
+guards = importlib.util.module_from_spec(_g)
+_g.loader.exec_module(guards)
+PAGES = sorted(p for p in [SITE / "index.html", *SITE.glob("*/index.html")] if p.parent == SITE or p.parent.name not in guards.GENERATED)
 _s = importlib.util.spec_from_file_location("features_sync", ROOT / "tools" / "features_sync.py")
 fs = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(fs)
