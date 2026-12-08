@@ -74,8 +74,11 @@ setTimeout(async () => {
     w.history.back(); await tick(120);
     ok("the phone's Back closes the sheet", !M.isOpen());
     M.select(n.id); await tick(20);
-    fire(w, stage, "pointerdown", 2, 2, { pointerId: 9, pointerType: "touch" });
-    fire(w, stage, "pointerup", 2, 2, { pointerId: 9, pointerType: "touch" });
+    let ex = 2, ey = 2;                                           // an empty spot: no dot within 60px
+    for (let gy = 10; gy < 640 && ex === 2; gy += 20) for (let gx = 10; gx < 380; gx += 20) {
+      if (M.nodes().every(m => { const q = M.toScreen(m.x, m.y); return Math.hypot(q.x - gx, q.y - gy) > 60; })) { ex = gx; ey = gy; break; } }
+    fire(w, stage, "pointerdown", ex, ey, { pointerId: 9, pointerType: "touch" });
+    fire(w, stage, "pointerup", ex, ey, { pointerId: 9, pointerType: "touch" });
     await tick(60);
     ok("a tap outside closes the sheet", !M.isOpen());
     // 6. A double tap on a node zooms to it.
