@@ -18,11 +18,18 @@ setTimeout(() => {
     ok("an aurora gradient in the dark theme", (dark.match(/radial-gradient/g) || []).length >= 3);
     ok("an aurora gradient in the light theme", /--aurora:[^;]*radial-gradient/.test(light));
     // 2. Glass with a solid fallback.
-    ok("the panels are glass", (css.match(/backdrop-filter:blur/g) || []).length >= 1 && /\.glass\{/.test(css));
-    for (const id of ["sheet", "zin", "zout", "zfit"]) ok(id + " is glass", d.getElementById(id).closest(".glass") !== null);
-    ok("the Find fold is glass", !!d.querySelector("#more .fold.glass") && !!d.querySelector("#more > summary.glass"));
+    ok("the panels are glass", (css.match(/backdrop-filter:blur/g) || []).length >= 1 && /\.sx-lens\{/.test(css));
+    for (const id of ["sheet", "zin", "zout", "zfit"]) ok(id + " is glass", d.getElementById(id).closest(".sx-lens") !== null);
+    ok("the Find fold is glass", !!d.querySelector("#more .fold.sx-lens") && !!d.querySelector("#more > summary.sx-lens"));
     const rt = css.split("prefers-reduced-transparency: reduce")[1] || "";
-    ok("a solid fallback under reduced transparency", /backdrop-filter:none/.test(rt.slice(0, 400)) && /\.glass\{[^}]*background:var\(--solid\)/.test(rt.slice(0, 400)));
+    ok("a solid fallback under reduced transparency", /backdrop-filter:none/.test(rt.slice(0, 400)) && /\.sx-lens\{[^}]*background-color:var\(--sx-lens-solid\)/.test(rt.slice(0, 400)));
+    ok("the glass is the shared lens material (lux.css), with no glass on glass", /lens-glass:start/.test(css) && [...d.querySelectorAll(".sx-lens")].every(x => !x.parentElement.closest(".sx-lens")));
+    const more = d.getElementById("more"), anyHub = M.nodes().find(x => x.kind === "service").id;
+    more.open = true; M.select(anyHub);
+    ok("opening the sheet folds Find away (never glass on glass)", !more.open && M.isOpen());
+    more.open = true; more.dispatchEvent(new w.Event("toggle"));
+    ok("opening Find closes the sheet", !M.isOpen());
+    more.open = false;
     ok("a solid fallback where glass is not supported", /@supports not \(\(backdrop-filter:blur\(1px\)\) or \(-webkit-backdrop-filter:blur\(1px\)\)\)/.test(css));
     // 3. Soft glows: one radial gradient per group colour, a halo behind each dot.
     const grads = d.querySelectorAll("#svg defs radialGradient[id^=glow]");
@@ -43,7 +50,7 @@ setTimeout(() => {
     // 6. Calm: reduced motion stops the drift and the pulse.
     const rm = css.split("prefers-reduced-motion: reduce")[1] || "";
     ok("the aurora drifts", /@keyframes drift/.test(css));
-    ok("reduced motion stops it", /animation:none/.test(rm.slice(0, 300)));
+    ok("reduced motion stops it", css.split("prefers-reduced-motion: reduce").slice(1).some(c => /animation:none/.test(c.slice(0, 300))));
     // 7. Reactive touch: a press on a dot answers at once.
     const n = M.nodes()[0], s = M.toScreen(n.x, n.y);
     d.getElementById("stage").dispatchEvent(Object.assign(new w.MouseEvent("pointerdown", { bubbles: true, cancelable: true, clientX: s.x, clientY: s.y }), { pointerId: 5, pointerType: "touch" }));

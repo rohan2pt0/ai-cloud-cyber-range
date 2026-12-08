@@ -101,12 +101,14 @@ def graph(data: dict) -> dict:
 _TEMPLATE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>(function(){var r=document.documentElement,m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");function s(){r.setAttribute("data-theme",m&&m.matches?"dark":"light");}s();if(m&&m.addEventListener)m.addEventListener("change",s);})();</script>
 <title>SecuRAX estate map</title>
 <style>
+__LENS__
 /* Tokens: the premium language (governance/design.json) and the chosen soft blue (guiding-map/shared/lux.css). Dark first. */
 :root{color-scheme:dark;--ink:#f3efe7;--mut:#aba69d;--accent:#e2c172;--line:rgba(255,255,255,.12);--sel:#8ab4f8;--on-sel:#0d1f35;
- --solid:#1b1e25;--glass:rgba(22,26,40,.56);--glass-hi:rgba(255,255,255,.07);--halo:rgba(9,13,26,.86);--edge:#9fb3d9;--shadow:0 18px 48px rgba(0,0,0,.45);
- --bg:#0a0f1e;
+ --halo:rgba(9,13,26,.86);--edge:#9fb3d9;
+ --bg:#0a0f1e;--scrim:rgba(10,15,30,.86);--mut-glass:#d6d1c8;
  --aurora:radial-gradient(60% 42% at 16% 6%,rgba(90,169,230,.26),transparent 70%),radial-gradient(48% 38% at 88% 16%,rgba(199,146,234,.20),transparent 70%),radial-gradient(70% 46% at 50% 108%,rgba(103,201,139,.18),transparent 72%),radial-gradient(40% 30% at 70% 60%,rgba(226,193,114,.08),transparent 70%),linear-gradient(180deg,#0a0f1e 0%,#0f1830 55%,#0b1222 100%);
  --stars:radial-gradient(1px 1px at 22px 34px,rgba(255,255,255,.55),transparent 60%),radial-gradient(1px 1px at 88px 120px,rgba(255,255,255,.35),transparent 60%),radial-gradient(1.4px 1.4px at 150px 60px,rgba(255,255,255,.45),transparent 60%)}
 *{box-sizing:border-box}
@@ -114,11 +116,10 @@ html{height:100%;background:var(--stars),var(--bg);background-size:190px 170px}
 body{margin:0;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none;background:transparent;position:relative;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:-12%;z-index:-1;background:var(--aurora);animation:drift 48s ease-in-out infinite alternate;pointer-events:none}
 @keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-3%,2%,0) scale(1.06)}}
-.glass{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--glass-hi),var(--shadow)}
-header{flex:none;position:relative;z-index:4;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left))}
+header{flex:none;position:relative;z-index:4;background-color:var(--scrim);display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 6px max(14px,env(safe-area-inset-left))}
 h1{margin:0;font-size:18px;line-height:1.25;letter-spacing:-.01em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650}
 h1 small{display:block;font-size:13px;font-weight:450;color:var(--mut);letter-spacing:0}
-#more>summary{list-style:none;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:7px;padding:0 16px;border-radius:999px;font-size:14.5px;font-weight:550;white-space:nowrap;color:var(--ink);box-shadow:inset 0 1px 0 var(--glass-hi)}
+#more>summary{list-style:none;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:7px;padding:0 16px;border-radius:999px;font-size:14.5px;font-weight:550;white-space:nowrap;color:var(--ink)}
 #more>summary::-webkit-details-marker{display:none}
 #more>summary svg{width:16px;height:16px}
 #more[open]>summary{background:var(--sel);border-color:var(--sel);color:var(--on-sel)}
@@ -161,8 +162,8 @@ h1 small{display:block;font-size:13px;font-weight:450;color:var(--mut);letter-sp
 #sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
 #sheet h2{margin:0 0 2px;font-size:20px;letter-spacing:-.01em;padding-inline-end:48px}
 #sheet p{margin:8px 0;font-size:16px;line-height:1.5;max-width:75ch}
-#sheet .k{color:var(--mut);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;margin-top:14px}
-#sheet .grp{display:inline-flex;align-items:center;gap:7px;color:var(--mut);font-size:13.5px}
+#sheet .k{color:var(--mut-glass);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;margin-top:14px}
+#sheet .grp{display:inline-flex;align-items:center;gap:7px;color:var(--mut-glass);font-size:13.5px}
 #sheet .grp i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 10px currentColor}
 #sheet code{background:rgba(127,127,127,.14);border:1px solid var(--line);border-radius:7px;padding:2px 7px}
 #sheet .x{position:absolute;top:8px;inset-inline-end:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(127,127,127,.14);color:var(--ink);font-size:22px;cursor:pointer}
@@ -172,20 +173,18 @@ h1 small{display:block;font-size:13px;font-weight:450;color:var(--mut);letter-sp
 #sheet .link i{width:8px;height:8px;border-radius:50%;display:inline-block}
 @media (min-width:900px){#sheet{left:auto;right:16px;bottom:16px;width:400px;max-height:calc(100vh - 32px);border-bottom:1px solid var(--line);border-radius:24px;transform:translateX(110%)}#sheet .grab{display:none}}
 :focus-visible{outline:2px solid var(--sel);outline-offset:2px}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--solid)}}
 @media (prefers-color-scheme: light){:root:not([data-theme=dark]){color-scheme:light;--ink:#1b1a18;--mut:#5f5b54;--accent:#7a5a12;--line:rgba(27,26,24,.10);--sel:#0b57d0;--on-sel:#ffffff;
- --solid:#fffdf9;--glass:rgba(255,253,249,.62);--glass-hi:rgba(255,255,255,.9);--halo:rgba(250,248,244,.9);--edge:#5b6b8c;--shadow:0 16px 40px rgba(40,44,60,.14);
- --bg:#f6f3ee;--stars:linear-gradient(transparent,transparent);
+ --halo:rgba(250,248,244,.9);--edge:#5b6b8c;
+ --bg:#f6f3ee;--scrim:rgba(248,246,241,.86);--mut-glass:#5f5b54;--stars:linear-gradient(transparent,transparent);
  --aurora:radial-gradient(60% 42% at 14% 4%,rgba(90,169,230,.22),transparent 70%),radial-gradient(48% 38% at 90% 14%,rgba(199,146,234,.18),transparent 70%),radial-gradient(70% 46% at 50% 108%,rgba(103,201,139,.16),transparent 72%),radial-gradient(44% 34% at 66% 58%,rgba(226,193,114,.14),transparent 70%),linear-gradient(180deg,#f8f6f1 0%,#f3f0ea 100%)}
  :root:not([data-theme=dark]) .node .core{stroke:rgba(27,26,24,.28)}:root:not([data-theme=dark]) .node .halo{opacity:.14}:root:not([data-theme=dark]) .edge{stroke-opacity:.3}}
-@media (prefers-reduced-transparency: reduce){.glass{background:var(--solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
-@media (prefers-contrast: more){.glass{background:var(--solid)}.edge{stroke-opacity:.5}}
+@media (prefers-contrast: more){.edge{stroke-opacity:.5}}
 @media (prefers-reduced-motion: reduce){body::before,.node.lit .ring{animation:none}#sheet,#sheet.open,.node .core,.node .halo,.chip,.edge,.node{transition:none}}
 </style></head>
 <body>
 <header><h1>How SecuRAX fits together<small>__NC__ parts on __NS__ shared foundations</small></h1>
-<details id="more"><summary class="glass" aria-label="Find, filter and about this map"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>Find</summary>
-<div class="fold glass">
+<details id="more"><summary class="sx-lens" aria-label="Find, filter and about this map"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>Find</summary>
+<div class="fold sx-lens">
 <p class="intro">Every part of SecuRAX, coloured by what it is for, joined to the shared foundations it is built on (sign-in, audit, policy and the rest). Pinch or scroll to zoom, drag to move, tap a dot for what it does and what it links to. One file, no network: built for one, ready for many.</p>
 <div class="bar"><input id="q" type="search" placeholder="Search parts and foundations" aria-label="Search"></div>
 <div class="chips" id="chips" role="group" aria-label="Show one area"></div>
@@ -193,12 +192,13 @@ h1 small{display:block;font-size:13px;font-weight:450;color:var(--mut);letter-sp
 <div id="stage">
  <svg id="svg" role="img" aria-label="Estate map"><defs id="defs"></defs><g id="cam"></g></svg>
  <div class="zoom" role="group" aria-label="Zoom">
-  <button class="zb glass" id="zin" type="button" aria-label="Zoom in">+</button>
-  <button class="zb glass" id="zout" type="button" aria-label="Zoom out">&minus;</button>
-  <button class="zb glass" id="zfit" type="button" aria-label="Fit the whole map"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
+  <button class="zb sx-lens" id="zin" type="button" aria-label="Zoom in">+</button>
+  <button class="zb sx-lens" id="zout" type="button" aria-label="Zoom out">&minus;</button>
+  <button class="zb sx-lens" id="zfit" type="button" aria-label="Fit the whole map"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
  </div>
 </div>
-<section id="sheet" class="glass" role="dialog" aria-modal="false" aria-labelledby="sheetTitle" aria-hidden="true"><div class="grab"></div><button class="x" type="button" aria-label="Close">&times;</button><div id="sheetBody"></div></section>
+<section id="sheet" class="sx-lens" role="dialog" aria-modal="false" aria-labelledby="sheetTitle" aria-hidden="true"><div class="grab"></div><button class="x" type="button" aria-label="Close">&times;</button><div id="sheetBody"></div></section>
+<script>__TOUCH__</script>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 (function(){
@@ -366,6 +366,7 @@ h1 small{display:block;font-size:13px;font-weight:450;color:var(--mut);letter-sp
  function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML;}
  function select(id,zoom){
    var n=byId[id];if(!n)return;sel=id;focus(id);
+   var mo=document.getElementById("more");if(mo&&mo.open)mo.open=false;                // one glass at a time, never glass on glass
    if(!calm&&navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
    var h='<h2 id="sheetTitle">'+esc(n.kind==="service"?n.label:n.name)+'</h2><div class="grp"><i style="background:'+esc(n.color)+';color:'+esc(n.color)+'"></i>'+esc(n.group)+(n.edition?' · '+esc(n.edition):'')+'</div>';
    if(n.outcome)h+='<p>'+esc(n.outcome)+'</p>';
@@ -386,6 +387,7 @@ h1 small{display:block;font-size:13px;font-weight:450;color:var(--mut);letter-sp
  }
  body.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("button.link");if(b)select(b.getAttribute("data-id"));});
  sheet.querySelector(".x").addEventListener("click",function(){close();});
+ document.getElementById("more").addEventListener("toggle",function(){if(this.open)close();});
  window.addEventListener("popstate",function(){if(sheet.classList.contains("open")){pushed=false;close(true);}});
  document.addEventListener("keydown",function(ev){
    if(ev.key==="Escape"){close();return;}
@@ -416,7 +418,10 @@ def build(root: pathlib.Path | None = None) -> str:
     g = graph(load(root or ROOT))
     data = json.dumps(g, ensure_ascii=False, separators=(",", ":"))
     data = data.replace("</", "<\\/")                      # never let embedded data close the script tag
-    return (_TEMPLATE.replace("__W__", str(g["w"])).replace("__H__", str(g["h"]))
+    lux = ((root or ROOT) / "guiding-map" / "shared" / "lux.css").read_text("utf-8")
+    lens = lux[lux.index("/* lens-glass:start"):lux.index("/* lens-glass:end */") + len("/* lens-glass:end */")]
+    touch = ((root or ROOT) / "guiding-map" / "shared" / "touch.js").read_text("utf-8").replace("</", "<\\/")
+    return (_TEMPLATE.replace("__LENS__", lens).replace("__TOUCH__", touch).replace("__W__", str(g["w"])).replace("__H__", str(g["h"]))
             .replace("__NC__", str(sum(1 for n in g["nodes"] if n["kind"] == "component")))
             .replace("__NS__", str(sum(1 for n in g["nodes"] if n["kind"] == "service")))
             .replace("__DATA__", data))
