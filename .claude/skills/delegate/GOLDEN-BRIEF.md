@@ -40,6 +40,9 @@ Out of scope (a later slice): rent seen in bank messages, the calendar.
    comes from an audit, run the audit first and paste the exact list of breaks.
 5. **Say what is out of scope.** The models over-build when the edge is not drawn.
 6. **Facts, not the story.** Leave out why the owner asked, the history and the principles: AGENTS.md is already in front of the model.
+7. **A task a person will see names the look rule.** Add one line: `Look: glass-and-clarity` (shared tokens only, readable with
+   no blur, a reduced-transparency fallback, zoom never blocked, body 16 px on a phone, contrast 4.5:1, targets 44 px) and
+   `python3 -m lifecycle.clarity` among the checks. `./securax brief` prints it for any UI task.
 
 ## What the model does with it (so you do not repeat it in the brief)
 

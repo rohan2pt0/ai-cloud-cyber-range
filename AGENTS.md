@@ -44,6 +44,14 @@ The principles behind it:
      give them the choice and the off switch; no guilt, no fake urgency, no hidden costs, no dark patterns.
 - **Plain words first, depth on request (`plain-first`, owner 2026-11-25):** what a person sees by default is everyday language, one number in rupees, time or a count they feel, and one fix; ratios, formulas, sources and theory sit one tap away under How we worked this out (or the glossary); never jargon or a bare ratio on the default view. `guiding-map/tests/test176.js` holds the count of jargon terms per tab and it only goes down.
 - **Felt in use, calm by default (`felt-first`, owner 2026-12-02):** done means it works for one finger on a real phone and looks calm. Every control acts in every state (empty too); every pop-up closes by Close, Back, Escape and a tap outside, and a trip from it arrives; what matters sits near the top in body text; place by frequency (rare things appear only when due); ask one fact at a time, never a form; one look from tokens only (tonal surfaces, line icons, one filled action, soft blue for chosen, gold only on lit materials, the aura on headers and cards); light beats bulky; prove it with real touches, both themes, on the hosted build. Held by test218 (close), test230 (no hard-coded chosen colour), test231 (trips and placement) and the real-browser audits; the full text is in `governance/principles.json`.
+- **Beautiful glass, clear reading (`glass-and-clarity`, owner 2026-12-08):** every look choice serves reading and the task, or it goes.
+  Frosted glass and a soft glow come only from the shared tokens (`governance/design.json`, `guiding-map/shared/lux.css`), only on what
+  floats, never glass on glass; a glow marks one chosen or lit thing. Glass reads with no blur at all (Safari never reports Reduce
+  Transparency), and every blur has a `prefers-reduced-transparency` fallback. Pinch-zoom is never blocked; maps and charts get pinch, pan
+  and fit. Body text 16 px or more on a phone, contrast 4.5:1 or more in both themes, lines up to 75 characters, a scrim under text on a busy
+  background. Calm colour (tonal surfaces, one accent, status in colour and words); motion that settles; targets 44 px or more within a
+  thumb's reach; 80/20. Held by `lifecycle/clarity.py` (fitness `glass-and-clarity`) and `guiding-map/tests/clarity_audit.py`; the research is
+  `docs/specs/glass-and-clarity.md`.
 - **Every issue has a path (`every-issue-has-a-path`, owner 2026-11-25):** every issue, KPI or KRI the estate flags shows its 2-3 most
   effective fixes, computed by code from the person's own numbers, ranked by impact ÷ effort, with conditions, sources and one action;
   never a red number alone. One engine: `REMEDIES` and `gmRemedies(issueId, ctx)` in `guiding-map/ops.js` (pure; no AI). `test172.js` holds it.
