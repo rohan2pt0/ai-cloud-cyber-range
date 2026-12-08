@@ -2198,7 +2198,8 @@ function cardK(i){
    +'<div class="kv">'+kVal(k)+'<span class="ku">'+unit+'</span></div>'
    +'<div class="kl">'+k.label+'</div>'
    +stepsLine
-   +statusHTML(st==="on"?"On track":st==="caution"?"Building":"Not started", st==="on"?"var(--green)":st==="caution"?"var(--amber)":"var(--muted)")
+   // "Start with one step" already says it: a card not yet moving shows no second "Not started" line (visual-feel-sweep).
+   +(st==="on"||st==="caution"?statusHTML(st==="on"?"On track":"Building", st==="on"?"var(--green)":"var(--amber)"):"")
    +'<div class="ptrack"><div class="pfill" style="width:'+cp+'%"></div></div></div>';
 }
 // The one risk to start with: the insurance ladder's order (health, then life, then income), then the rest as listed.

@@ -33,6 +33,8 @@ setTimeout(() => {
     ok("a started measure stays open in its pillar grid",
       KPIs.every((k, i) => isArchived("k", k.id) || !started(k) || (cardFor(i) && !cardFor(i).closest("details"))));
     ok("exactly one invite line", inviteLines() === 1, inviteLines());
+    const both = Array.from(d.querySelectorAll(".kc")).filter(c => /Start with one step/.test(c.textContent) && /Not started/.test(c.textContent));
+    ok("no card says both Start with one step and Not started", both.length === 0, both.length);
     const n0 = foldCount();
     ok("the fold counts every untouched measure", n0 === ut.length, n0 + " vs " + ut.length);
 
