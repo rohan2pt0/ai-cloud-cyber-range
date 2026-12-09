@@ -65,6 +65,16 @@ const INTEL_FILE = require("path").join(__dirname, "..", "intel", "threat-patter
 const INTEL_LIB = fs.existsSync(INTEL_FILE) ? JSON.parse(fs.readFileSync(INTEL_FILE, "utf8")) : { patterns: [] };
 const INTEL = { version: INTEL_LIB.version || 1, generated: "", heat_days: 30, patterns: INTEL_LIB.patterns.map(p => ({ id: p.id, name: p.name, where: p.where, severity: p.severity, story: p.story, signs: p.signs, drills: p.drills, heat: 0, news: [] })) };
 const INTEL_JS = "window.GM_INTEL = " + JSON.stringify(INTEL).replace(/<\/(script)/gi, "<\\/$1") + ";\n";
+// The built-in Microsoft app (one-door, zero-setup; friction ms-client-id-paste): brand.env MS_CLIENT_ID, or the same name
+// in the environment (which wins), so Sign in with Microsoft needs no Azure portal and no paste. It is a public identifier
+// (it travels in every sign-in address), never a secret. Only a GUID is accepted; anything else ships no default.
+const MS_CLIENT = (() => {
+  let v = process.env.MS_CLIENT_ID || "";
+  const BRAND = require("path").join(__dirname, "..", "brand.env");
+  if (!v && fs.existsSync(BRAND)) fs.readFileSync(BRAND, "utf8").split(/\r?\n/).forEach(l => { const m = l.split(" #")[0].match(/^\s*MS_CLIENT_ID\s*=\s*(.*?)\s*$/); if (m) v = m[1].replace(/^["']|["']$/g, ""); });
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? v.toLowerCase() : "";
+})();
+const MS_JS = "window.GM_MS_CLIENT = " + JSON.stringify(MS_CLIENT) + ";\n";
 // The SecuRAX shared look (guiding-map/shared/lux.css): ONE source every app builds in (reuse-first). It loads before the
 // app's own styles, so an app adds context on top and never keeps a private copy of a shared primitive.
 const SX_FILE = require("path").join(__dirname, "shared", "lux.css");
@@ -76,7 +86,7 @@ const SX_JS = fs.existsSync(SX_FILE) ? "(function(){try{var s=document.createEle
 const SHARED_DIR = require("path").join(__dirname, "shared");
 const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js")).sort()
   .map(f => fs.readFileSync(require("path").join(SHARED_DIR, f), "utf8").replace(/<\/(script)/gi, "<\\/$1")).join("\n") + "\n";
-const built = before + SX_JS + SKY_JS + I18N_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + ops + "\n</script>\n" + tail;
+const built = before + SX_JS + SKY_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + ops + "\n</script>\n" + tail;
 
 // Stamp the visible version badge from the repo's single source of truth (../VERSION) so the app can
 // never show a version the product doesn't have. (It once said "v13.0.2" — a hardcoded legacy string.)
