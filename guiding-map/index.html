@@ -13236,7 +13236,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var ends = Date.now() + SJ_TTL, etag = it && it.eTag;
       gmDlg('<div id="gmSjDlg"><div style="font-weight:800;font-size:16px;margin-bottom:6px">Add a device</div>'
         + '<div style="font-size:16px;line-height:1.5;margin-bottom:10px">On the new phone or tablet: open this app and sign in with Microsoft, the same account as here. Then point its camera at this code. Nothing to type.</div>'
-        + '<div style="max-width:220px;margin:0 auto 10px;background:#fff;padding:10px;border-radius:12px">' + SXQR.svg(link, "A link for your new device that carries a one-time code to join sync") + '</div>'
+        + '<div class="gm-mv-qr" style="max-width:220px;margin:0 auto 10px">' + SXQR.svg(link, "A link for your new device that carries a one-time code to join sync") + '</div>'
         + '<div style="font-size:14px;color:var(--muted);margin-bottom:12px">It works once, for 10 minutes. Show it only to your own device.</div>'
         + '<button class="btn btn-p" style="width:100%;margin-bottom:8px" onclick="gmClose()">Done</button>'
         + '<button class="gm-quiet" onclick="gmClose();gmSyncShare()">No camera there? Send a link instead</button></div>');
