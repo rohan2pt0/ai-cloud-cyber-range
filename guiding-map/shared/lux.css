@@ -569,3 +569,15 @@ html:root body #gmNoteFab.sx-lens{background-color:var(--sx-lens-tint)!important
 @media (prefers-reduced-transparency:reduce){html:root body #gmMoreSheet .sh.sx-lens{background-color:var(--sx-lens-solid)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media (prefers-reduced-transparency:reduce){html:root body #gmNoteFab.sx-lens{background-color:var(--sx-lens-solid)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 /* lens-life-os-2:end */
+/* lens-header:start (owner 2026-12-09, glass-and-clarity slice 5): the sticky Life OS header wears the one lens material's
+   rim of light and blur where the browser can blur, while keeping its night-sky tint (no background is set here). In the
+   Life OS the header sits in #dash; in the kit editions it is a body child, so both selectors are named. Elsewhere, and
+   under less transparency, it keeps its own tint and no blur: that IS the fallback. Tokens only; test296 holds it. The
+   !important answers the aura rules' own forced blur (html[data-aura] body > header, !important). */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+html:root body > header.sx-live{-webkit-backdrop-filter:blur(22px) saturate(180%)!important;backdrop-filter:blur(22px) saturate(180%)!important;box-shadow:inset 0 1px 0 var(--sx-lens-rim),var(--sx-lens-shadow)!important}
+html:root #dash > header.sx-live{-webkit-backdrop-filter:blur(22px) saturate(180%)!important;backdrop-filter:blur(22px) saturate(180%)!important;box-shadow:inset 0 1px 0 var(--sx-lens-rim),var(--sx-lens-shadow)!important}
+}
+@media (prefers-reduced-transparency:reduce){html:root body > header.sx-live{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-reduced-transparency:reduce){html:root #dash > header.sx-live{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+/* lens-header:end */
