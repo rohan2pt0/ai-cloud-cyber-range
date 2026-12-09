@@ -4817,7 +4817,7 @@
         + (st ? ' class="sx-state-' + st + '" data-state="' + st + '"' : "") + '>'
         + '<div class="gm-vv" style="font-size:15px;white-space:nowrap;font-weight:600;color:var(--text);line-height:1.15;font-variant-numeric:tabular-nums">' + v.v + '</div>'
         + '<div style="font-size:10.5px;color:var(--muted);font-weight:600;margin-top:3px;white-space:nowrap">' + v.l + '</div>'
-        + (word ? '<div style="font-size:10px;font-weight:600;color:var(--text);opacity:.8;margin-top:2px">' + word + '</div>' : "") + '</div>';
+        + (word ? '<div style="font-size:10px;font-weight:600;color:var(--text);margin-top:2px">' + word + '</div>' : "") + '</div>';
     });
     return h + '</div>';
   }
