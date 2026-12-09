@@ -1,7 +1,7 @@
 /* OS kit offline shell for edition vantage: network first, the cached copy when there is no network.
    Its own cache and its own scope (this folder), so it never touches another app's worker on the same address. */
 const CACHE = "osk-vantage-8a43d7227e4d";
-const SHELL = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const SHELL = ["./", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u =>
     fetch(new Request(u, { credentials: "same-origin" })).then(r => { if (r.ok && !r.redirected) return c.put(u, r.clone()); }).catch(() => {})
@@ -18,5 +18,5 @@ self.addEventListener("fetch", e => {
   e.respondWith(fetch(req, { cache: "no-cache" }).then(r => {
     if (r.ok && !r.redirected && r.type === "basic") { const c = r.clone(); caches.open(CACHE).then(k => k.put(req, c)).catch(() => {}); }
     return r;
-  }).catch(() => caches.match(req).then(r => r || caches.match("./index.html"))));
+  }).catch(() => caches.match(req).then(r => r || caches.match("./"))));
 });

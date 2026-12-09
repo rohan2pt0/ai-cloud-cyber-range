@@ -160,3 +160,11 @@ def test_govern_lives_in_vantage_not_the_command_center(tmp_path):
     assert 'url:"govern.html"' not in hub
     v = (ROOT / "guiding-map" / "vantage" / "index.html").read_text("utf-8")
     assert '<a class="primary" href="govern.html">' in v and "Mark your security maturity on this device" in v
+
+
+def test_kit_editions_start_at_the_folder_so_a_redirecting_host_cannot_break_the_installed_app():
+    # Cloudflare Pages answers /x/index.html with a 308 to /x/ and the worker refuses redirected pages (queue own-origin-hosting).
+    sw = (ROOT / "guiding-map" / "kit" / "sw.js").read_text("utf-8")
+    assert '"./index.html"' not in sw and 'caches.match("./")' in sw
+    src = (ROOT / "governance" / "oskit.py").read_text("utf-8")
+    assert '"start_url": "./"' in src and '"start_url": "./index.html"' not in src

@@ -282,7 +282,7 @@ def render(e: dict) -> dict[str, bytes]:
     h = hashlib.sha256(page.encode()).hexdigest()[:12]
     sw = (KIT / "sw.js").read_text(encoding="utf-8").replace("{{ID}}", e["id"]).replace("{{HASH}}", h)
     man = {"name": f"{e['name']}: {e['tagline']}"[:60], "short_name": e.get("short_name", e["name"])[:12], "description": e.get("description", e["tagline"]),
-           "start_url": "./index.html", "scope": "./", "display": "standalone", "background_color": th.get("bg", "#18181b"),
+           "start_url": "./", "scope": "./", "display": "standalone", "background_color": th.get("bg", "#18181b"),
            "theme_color": th.get("bg", "#18181b"),
            "icons": [{"src": f"icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png", "purpose": "any maskable"} for s in (192, 512)]}
     return {"index.html": page.encode(), "manifest.json": (json.dumps(man, indent=1) + "\n").encode(), "sw.js": sw.encode()}
