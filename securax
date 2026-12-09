@@ -1818,6 +1818,17 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
         C "✔ Off-site copy: $OFF (your OneDrive / cloud client uploads it; the newest $(ev OFFSITE_KEEP 12) are kept)"
       else C "⚠ Could not write the off-site copy to $OFF (the local backup is fine). Is the folder still there?"; fi
     elif [ -n "$OFF" ]; then C "⚠ Off-site copy skipped: only ENCRYPTED backups leave this machine.  ./securax protect  (one guided step)"; fi
+    if [ -n "$OFF" ]; then
+      # Anchor the audit chain head off-site (doc 105, queue ai-gap-g14): a tiny copy of the gateway's boot, seq, last hash and
+      # time — never log content — so someone who rewrites BOTH the log and the saved head on this machine is still caught
+      # (governance/auditchain.py check-anchor OFFDIR). Any failure warns once and never fails the backup.
+      _AD="$(mktemp -d 2>/dev/null || true)"
+      if [ -n "$_AD" ] && ( cd "$ROOT/local/compose" && docker compose --profile ai cp gateway:/var/lib/securax/audit-head.json "$_AD/head.json" ) >/dev/null 2>&1 \
+         && python3 "$ROOT/governance/auditchain.py" anchor "$_AD/head.json" "$OFF" >/dev/null 2>&1; then
+        C "✔ Off-site audit anchor: $OFF/audit-anchors/$(date +%F).json (the gateway's seq, last hash and time only)"
+      else C "⚠ Could not anchor the audit chain off-site (the backup is fine). Is the AI gateway running?"; fi
+      if [ -n "$_AD" ]; then rm -rf "$_AD"; fi
+    fi
     ;;
   restore)
     # ./securax restore FILE [--yes] — replaces current data with the backup (current .env is kept as .env.pre-restore).
