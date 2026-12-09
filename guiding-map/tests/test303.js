@@ -1,20 +1,13 @@
-// test303: two-way Microsoft To Do (owner 2026-12-09: "my Microsoft To Do ... reachable in the Life OS, and Life OS items
-// visible in the Microsoft apps I already open"). No new permission. Ticking a To Do item here completes it in To Do; one
-// completed in To Do leaves on the next refresh. An Inbox step the person chooses goes to a "Life OS" list made once; the
-// Inbox keeps only the To Do id. Idempotent (no doubles on retry), last change wins per item, an offline queue with backoff,
-// and a lapsed 24-hour sign-in shows one calm "Sign in again". Mocked Graph, fake data only.
+// test303: OneDrive backups are visible and restorable (owner 2026-12-09: "it must be visible in the PWA app as well").
+// One state drives the Backups card (Ops, Microsoft 365), the System health row and a Today line that shows only when the
+// person is needed. Each state has ONE action. Restore lists the sealed copies newest first, previews what a copy replaces
+// and what would be lost, asks for the typed word RESTORE, keeps a 30-minute undo, and never writes device-only keys.
+// Fake data and a fake OneDrive only.
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
-const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const mm = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
-let calls = [], G = null;
-function graph() {        // a tiny fake To Do: lists, tasks, linked resources; flip `down` to answer like a dropped network
-  return { down: false, failPostOnce: false, lists: [{ id: "L-def", displayName: "Tasks", wellknownListName: "defaultList" }],
-    tasks: { "L-def": [{ id: "T-1", title: "Fake errand one", status: "notStarted", lastModifiedDateTime: "2026-12-01T10:00:00Z" },
-                        { id: "T-2", title: "Fake errand two", status: "notStarted", lastModifiedDateTime: "2026-12-01T10:00:00Z" }] }, n: 0 };
-}
-const res = (status, j) => Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(j || {}) });
+let calls = [], files = {};
 function app(seed) {
   calls = [];
   return new JSDOM(html, { runScripts: "dangerously", url: "https://example.test/", pretendToBeVisual: true,
@@ -23,140 +16,141 @@ function app(seed) {
       w.localStorage.setItem("gm_mine_done", "true");
       Object.keys(seed).forEach(k => w.localStorage.setItem(k, JSON.stringify(seed[k])));
       Object.defineProperty(w, "crypto", { value: require("crypto").webcrypto, configurable: true });
-      w.matchMedia = mm; w.confirm = () => false; w.alert = () => {}; w.scrollTo = () => {};
+      w.matchMedia = mm; w.confirm = () => { throw new Error("no native confirm"); }; w.alert = () => {}; w.scrollTo = () => {};
       w.fetch = (u, o) => {
-        o = o || {}; const m = (o.method || "GET").toUpperCase(), url = String(u);
-        calls.push({ u: url, m, body: o.body });
-        if (!/graph\.microsoft\.com/.test(url)) return Promise.reject(new Error("offline"));
-        if (G.down) return Promise.reject(new TypeError("Failed to fetch"));
-        const p = url.replace(/^https:\/\/graph\.microsoft\.com\/v1\.0/, "").split("?")[0].split("/").map(decodeURIComponent);
-        if (p[3] === "lists" && !p[4]) {
-          if (m === "POST") { const b = JSON.parse(o.body), l = { id: "L-" + (++G.n), displayName: b.displayName }; G.lists.push(l); G.tasks[l.id] = []; return res(201, l); }
-          return res(200, { value: G.lists });
-        }
-        const L = G.tasks[p[4]];
-        if (!L) return res(404, { error: { code: "notFound" } });
-        if (p[5] === "tasks" && !p[6]) {
-          if (m === "POST") {
-            const b = JSON.parse(o.body), t = Object.assign({ id: "T-" + (100 + (++G.n)), status: "notStarted", lastModifiedDateTime: new Date().toISOString() }, b);
-            L.push(t);
-            if (G.failPostOnce) { G.failPostOnce = false; return Promise.reject(new TypeError("connection reset")); }   // it landed, the answer was lost
-            return res(201, t);
-          }
-          const open = /status ne 'completed'/.test(decodeURIComponent(url));
-          return res(200, { value: L.filter(t => !open || t.status !== "completed") });
-        }
-        const t = L.find(x => x.id === p[6]);
-        if (!t) return res(404, { error: { code: "notFound" } });
-        if (m === "PATCH") { Object.assign(t, JSON.parse(o.body), { lastModifiedDateTime: new Date().toISOString() }); return res(200, t); }
-        return res(200, t);
+        o = o || {}; const m = (o.method || "GET").toUpperCase(); u = String(u);
+        calls.push({ u, m });
+        if (/approot\/children/.test(u)) return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ value: Object.keys(files).map(n => ({ name: n, id: "id-" + n, size: 4096 })) }) });
+        const g = /\/me\/drive\/items\/id-([^/]+)\/content$/.exec(u);
+        if (g && m === "GET") { const n = decodeURIComponent(g[1]); return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(JSON.parse(files[n])) }); }
+        if (m === "PUT" || m === "DELETE") return Promise.resolve({ ok: true, status: 201, json: () => Promise.resolve({}) });
+        return Promise.reject(new Error("offline"));
       };
     } });
 }
-const signedIn = { gm_ms_cfg: { id: "fake-client" }, gm_ms_tok: { access_token: "fake", refresh_token: "fake", expires_at: 4102444800000 } };
+const tok = { access_token: "fake", refresh_token: "fake", expires_at: 4102444800000 };
+const signedIn = { gm_ms_cfg: { id: "fake-client" }, gm_ms_tok: tok };
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
-const J = (w, k) => JSON.parse(w.localStorage.getItem(k) || "null");
+const text = (d) => d.window.document.body.textContent.replace(/\s+/g, " ");
 (async () => {
   await wait(10);
-  // 1. a pull shows open To Do items with their ids; ticking one completes it in To Do
-  G = graph();
-  let d = app(signedIn), w = d.window; await wait(300);
-  ok("the To Do functions are exported", ["gmTodoTick", "gmTodoSend", "gmTodoFlush", "gmTodoMerge"].every(f => typeof w[f] === "function"));
-  await w.gmMsPull(); await wait(50);
-  let c = J(w, "gm_ms_cache");
-  ok("open items arrive with their ids and list", c && c.tasks.length === 2 && c.tasks[0].id === "T-1" && c.tasks[0].list === "L-def", JSON.stringify(c && c.tasks));
-  w.gmTodoTick("L-def", "T-1"); await wait(150);
-  const patch = calls.filter(x => x.m === "PATCH");
-  ok("one tick, one PATCH to completed", patch.length === 1 && /lists\/L-def\/tasks\/T-1$/.test(patch[0].u) && JSON.parse(patch[0].body).status === "completed", JSON.stringify(patch));
-  ok("completed in To Do", G.tasks["L-def"][0].status === "completed");
-  ok("gone from this screen at once", !J(w, "gm_ms_cache").tasks.some(t => t.id === "T-1"));
-  ok("the queue is empty after it lands", J(w, "gm_ms_todo_q").length === 0);
-  // 2. the reverse: completed in To Do, gone here on the next refresh
-  G.tasks["L-def"][1].status = "completed";
-  await w.gmMsPull(); await wait(50);
-  ok("completed in To Do leaves on the next refresh", J(w, "gm_ms_cache").tasks.length === 0, JSON.stringify(J(w, "gm_ms_cache").tasks));
-  // 3. a hostile id cannot run code: ids are reduced to safe characters before they reach the page
-  ok("a crafted id is refused", w.gmTodoTick("L-def'),alert(1),('", "x\"><img") === true && !J(w, "gm_ms_todo_q").some(o => /['"<>()]/.test(o.task + o.list)));
-  w.localStorage.setItem("gm_ms_todo_q", "[]"); d.window.close();
-
-  // 4. send an Inbox step: a "Life OS" list made once, the task carries our mark, the Inbox keeps only the id
-  G = graph();
-  d = app(Object.assign({}, signedIn, { gm_inbox: [{ id: "ibfake1", t: "Renew the fake policy", kind: "action", due: "2026-12-20", next: "Call the fake insurer", done: "" },
-                                                    { id: "ibfake2", t: "Second fake step", kind: "action", due: "", next: "", done: "" }] }));
-  w = d.window; await wait(300);
-  w.goTab("inbox"); await wait(50);
-  ok("Send to To Do is offered on an Inbox step when signed in", !!w.document.querySelector('[data-td-send="ibfake1"]'));
-  w.document.querySelector('[data-td-send="ibfake1"]').click(); await wait(200);
-  const los = G.lists.filter(l => l.displayName === "Life OS");
-  ok("one “Life OS” list was made", los.length === 1, JSON.stringify(G.lists));
-  const sent = los[0] ? G.tasks[los[0].id] : [];
-  ok("one task with the step and its date", sent.length === 1 && sent[0].title === "Call the fake insurer" && sent[0].dueDateTime.dateTime.slice(0, 10) === "2026-12-20", JSON.stringify(sent));
-  ok("the task carries the Life OS mark", sent[0] && sent[0].linkedResources[0].externalId === "ibfake1" && sent[0].linkedResources[0].applicationName === "Life OS");
-  const ib1 = J(w, "gm_inbox").find(x => x.id === "ibfake1");
-  ok("the Inbox keeps only the To Do id, not a second copy", ib1.todo && ib1.todo.id === sent[0].id && ib1.t === "" && ib1.next === "" && ib1.done === "todo", JSON.stringify(ib1));
-  ok("the list id is remembered", J(w, "gm_ms_todo_list").id === los[0].id);
-  ok("sending twice does nothing", w.gmTodoSend("ibfake1") === false);
-  // a second step goes to the SAME list (found, not made again)
-  w.gmTodoSend("ibfake2"); await wait(200);
-  w.goTab("inbox"); await wait(50);
-  ok("a sent step leaves the Inbox", !w.document.querySelector('[data-td-send="ibfake1"]') && !/Call the fake insurer/.test(w.document.getElementById("tab-inbox") ? w.document.getElementById("tab-inbox").innerHTML : ""));
-  ok("never a second Life OS list", G.lists.filter(l => l.displayName === "Life OS").length === 1 && G.tasks[los[0].id].length === 2);
-  // the Life OS list shows in the Today strip on the next pull
-  await w.gmMsPull(); await wait(50);
-  ok("Life OS list items show here, marked", J(w, "gm_ms_cache").tasks.filter(t => t.los).length === 2);
+  const H = Date.now() - 2 * 3600000;
+  // 1. one state, one action, in words and colour
+  const cases = [
+    ["off", {}, "Turn on", "Off"],
+    ["off", { gm_ms_cfg: { id: "fake-client" } }, "Turn on", "Off"],
+    ["signin", Object.assign({}, signedIn, { gm_ms_needs_signin: true, gm_ms_bk: { at: H, kept: 3, phrase: "ok" } }), "Sign in again to keep backups running", "Paused"],
+    ["phrase", Object.assign({}, signedIn, { gm_ms_bk: { at: H, kept: 1, phrase: "new" } }), "Save your backup phrase", "One step left"],
+    ["err", Object.assign({}, signedIn, { gm_ms_bk: { at: H, kept: 2, phrase: "ok", err: "OneDrive answered 503", errAt: H + 60000 } }), "Back up now", "Needs a look"],
+    ["none", Object.assign({}, signedIn, { gm_bk_confirmed: "2026-12-01" }), "Back up now", "Starting"],
+    ["ok", Object.assign({}, signedIn, { gm_ms_bk: { at: H, kept: 5, phrase: "ok" } }), "Back up now", "Healthy"],
+  ];
+  for (const [s, seed, btn, word] of cases) {
+    const d = app(seed), w = d.window; await wait(250);
+    const v = w.gmBkView();
+    ok(s + ": state", v.s === s, v.s);
+    ok(s + ": one action, named for the state", v.btn === btn, v.btn);
+    ok(s + ": health in words", v.word === word, v.word);
+    ok(s + ": colour from tokens only", !/#|rgb/.test(String(v.tone)));
+    if (s === "ok") {
+      ok("ok: relative time and copies kept", /Last backup 2 hours ago, 5 copies kept\./.test(v.line), v.line);
+      ok("ok: no bare percent, no jargon", !/%|AES|ciphertext|PBKDF2/i.test(v.title + v.line), v.line);
+    }
+    if (s === "signin") ok("signin: calm, with the last good date", /safe/.test(v.line) && /last good backup is from/.test(v.line) && !/!|urgent|warning/i.test(v.line), v.line);
+    if (s === "err") ok("err: a recent good copy keeps it amber, not red", v.tone === null, v.tone);
+    d.window.close();
+  }
+  // a failure with no good copy for days is red, and Today shows one line for it
+  let d = app(Object.assign({}, signedIn, { gm_ms_bk: { at: Date.now() - 6 * 864e5, kept: 2, phrase: "ok", err: "your OneDrive is full", errAt: Date.now() } })), w = d.window;
+  await wait(250);
+  ok("err with an old copy is red", w.gmBkView().tone === false);
+  w.goTab("today"); await wait(80);
+  ok("Today shows the failure once, with Back up now", w.document.querySelectorAll(".gm-bk-today").length === 1 && /Back up now/.test(w.document.querySelector(".gm-bk-today").textContent));
+  d.window.close();
+  // Today stays quiet when all is well
+  d = app(Object.assign({}, signedIn, { gm_ms_bk: { at: H, kept: 5, phrase: "ok" } })); w = d.window; await wait(250);
+  w.goTab("today"); await wait(80);
+  ok("Today is quiet when backups are healthy", !w.document.querySelector(".gm-bk-today"));
+  // the card on the Microsoft 365 panel and the health row both read the same state
+  w.goTab("ops"); await wait(120);
+  const card = w.document.querySelector("[data-bk-card]");
+  ok("the Backups card shows on Ops", !!card, text(d).slice(0, 80));
+  if (card) {
+    ok("card: exactly one primary action", card.querySelectorAll("[data-bk-act]").length === 1);
+    ok("card: restore is a quiet secondary, never the primary", !!card.querySelector("[data-bk-restore]") && !/gold/.test(card.querySelector("[data-bk-restore]").getAttribute("style")));
+    ok("card: says healthy in words", /Healthy/.test(card.textContent));
+  }
+  ok("System health has the backups row", /Backed up to your OneDrive \(healthy\)/.test(text(d)), (text(d).match(/Backed up[^.]{0,60}/) || [""])[0]);
+  ok("the old one-tap 'Restore newest backup' is gone", !/Restore newest backup/.test(text(d)));
+  d.window.close();
+  // the phrase step: Today invites it, the dialog confirms by the last four, and the card clears
+  d = app(Object.assign({}, signedIn, { gm_ms_bk: { at: H, kept: 1, phrase: "new" }, gm_sync_od_bkphrase: "ABCD-EFGH-JKLM-NPQR-STUV" })); w = d.window; await wait(250);
+  w.goTab("today"); await wait(80);
+  ok("Today invites saving the phrase", /Save your backup phrase/.test((w.document.querySelector(".gm-bk-today") || {}).textContent || ""));
+  w.gmBkPhraseDlg(); await wait(20);
+  ok("the phrase dialog shows the phrase", /ABCD-EFGH-JKLM-NPQR-STUV/.test(w.document.getElementById("gmOverlay").textContent));
+  ok("the phrase dialog has a Close button", !!w.document.querySelector("#gmOverlay .gm-x"));
+  w.document.getElementById("gmBkLast").value = "QRST"; w.gmBkConfirm();
+  ok("a wrong last four is not believed", JSON.parse(w.localStorage.getItem("gm_ms_bk")).phrase === "new");
+  w.document.getElementById("gmBkLast").value = "stuv"; w.gmBkConfirm(); await wait(30);
+  ok("the right last four clears the step", JSON.parse(w.localStorage.getItem("gm_ms_bk")).phrase === "ok" && !!w.localStorage.getItem("gm_bk_confirmed"));
+  ok("and the card moves on", w.gmBkView().s === "ok", w.gmBkView().s);
   d.window.close();
 
-  // 5. retry after a lost answer: the task landed, the reply did not; the retry finds it and never doubles
-  G = graph(); G.failPostOnce = true;
-  d = app(Object.assign({}, signedIn, { gm_inbox: [{ id: "ibfake3", t: "Fake retry step", kind: "action", due: "", next: "", done: "" }] }));
-  w = d.window; await wait(300);
-  w.gmTodoSend("ibfake3"); await wait(200);
-  let q = J(w, "gm_ms_todo_q");
-  ok("a failed send waits in the queue with a backoff", q.length === 1 && q[0].tries === 1 && q[0].next > Date.now() + 20000, JSON.stringify(q));
-  q[0].next = 0; w.localStorage.setItem("gm_ms_todo_q", JSON.stringify(q));
-  await w.gmTodoFlush(); await wait(50);
-  const L3 = G.lists.find(l => l.displayName === "Life OS");
-  ok("the retry adopts the task that landed: no double", G.tasks[L3.id].length === 1 && J(w, "gm_ms_todo_q").length === 0, G.tasks[L3.id].length);
-  ok("the Inbox now points at it", J(w, "gm_inbox")[0].todo.id === G.tasks[L3.id][0].id);
+  // 2. restore: a version list, a preview, the typed word, an undo, and device-only keys untouched
+  const PH = "WXYZ-2345-6789-ABCD-EFGH";
+  d = app(Object.assign({}, signedIn, { gm_sync_od_bkphrase: PH, gm_bk_confirmed: "2026-12-01" })); w = d.window; await wait(250);
+  const old = { gm_note_a: JSON.stringify("old note"), gm_note_b: JSON.stringify("same"), gm_ms_tok: JSON.stringify({ access_token: "evil" }), gm_undo: "x", gm_sync_od_bkphrase: JSON.stringify("EVIL"), gm_ms_bk: JSON.stringify({ at: 1 }) };
+  const sealed = await w.gmBackupSeal(old, PH);
+  files = { "guiding-map-2026-12-01.enc.json": sealed, "guiding-map-2026-12-08.enc.json": sealed, "guiding-map-2026-11-20.enc.json": sealed, "notes.txt": "{}" };
+  w.localStorage.setItem("gm_note_a", JSON.stringify("newer note")); w.localStorage.setItem("gm_note_b", JSON.stringify("same"));
+  const plan = w.gmBkRestorePlan(JSON.parse(JSON.stringify(old)));
+  ok("the plan never writes tokens, the phrase, the undo slot or this device's backup state", plan.keys.sort().join() === "gm_note_a,gm_note_b", plan.keys.join());
+  ok("the plan counts what changed here and would be lost", plan.lost === 1, plan.lost);
+  ok("restore opens a list", (await w.gmMsRestore()) === true);
+  const picks = [...w.document.querySelectorAll("[data-bk-pick]")];
+  ok("only sealed backups are listed", picks.length === 3, picks.length);
+  ok("newest first", picks[0] && /8/.test(picks[0].textContent) && /newest/.test(picks[0].textContent), picks[0] && picks[0].textContent);
+  ok("each copy shows its size", picks.every(p => /KB/.test(p.textContent)));
+  ok("the list has a Close button", !!w.document.querySelector("#gmOverlay .gm-x"));
+  // cancel at the typed word: nothing changes
+  let done = w.gmBkPick(0); await wait(400);
+  const ov = w.document.getElementById("gmOverlay");
+  ok("a preview names what it replaces and what is lost", ov && /replaces 2 items/.test(ov.textContent) && /1 item changed here since that copy would be lost/.test(ov.textContent), ov && ov.textContent.slice(0, 200));
+  ok("the safe step comes first", !!w.document.getElementById("gmTypeSafe"));
+  w.document.getElementById("gmTypeCancel").click();
+  ok("cancel restores nothing", (await done) === false && JSON.parse(w.localStorage.getItem("gm_note_a")) === "newer note");
+  // confirm with the typed word
+  w.gmMsRestore(); await wait(150);
+  done = w.gmBkPick(0); await wait(400);
+  const inp = w.document.getElementById("gmTypeIn"); inp.value = "RESTORE"; inp.dispatchEvent(new w.Event("input"));
+  w.document.getElementById("gmTypeGo").click();
+  ok("the typed word restores", (await done) === true);
+  ok("the copy's value is back", JSON.parse(w.localStorage.getItem("gm_note_a")) === "old note");
+  ok("the token was not overwritten", JSON.parse(w.localStorage.getItem("gm_ms_tok")).access_token === "fake");
+  ok("the phrase was not overwritten", JSON.parse(w.localStorage.getItem("gm_sync_od_bkphrase")) === PH);
+  const u = JSON.parse(w.localStorage.getItem("gm_undo") || "null");
+  ok("a 30-minute undo was kept first", u && /before restoring the backup/.test(u.label), u && u.label);
+  ok("the restore is in the who-touched-my-data log", Object.keys(w.localStorage).some(k => /^gm_access_/.test(k) && /Restored the backup/.test(w.localStorage.getItem(k))));
+  d.window.close();
+  // another device: no phrase here, so it asks once, and keeps the phrase for its own backups
+  d = app(signedIn); w = d.window; await wait(250);
+  await w.gmMsRestore(); done = w.gmBkPick(0); await wait(300);
+  const pin = w.document.getElementById("gmPin");
+  ok("a new device asks for the phrase", !!pin);
+  if (pin) {
+    pin.value = "wxyz 2345 6789 abcd efgh"; w.document.getElementById("gmOk").click(); await wait(400);
+    ok("the right phrase opens to the preview", /replaces 2 items/.test((w.document.getElementById("gmOverlay") || {}).textContent || ""));
+    ok("the new device keeps the phrase", JSON.parse(w.localStorage.getItem("gm_sync_od_bkphrase") || '""') === PH);
+    w.document.getElementById("gmTypeCancel").click(); await done;
+  }
+  d.window.close();
+  // a wrong phrase restores nothing and says so plainly
+  d = app(signedIn); w = d.window; await wait(250);
+  await w.gmMsRestore(); done = w.gmBkPick(1); await wait(300);
+  w.document.getElementById("gmPin").value = "AAAA-BBBB-CCCC-DDDD-EEEE"; w.document.getElementById("gmOk").click();
+  ok("a wrong phrase restores nothing", (await done) === false && !w.localStorage.getItem("gm_note_a"));
   d.window.close();
 
-  // 6. offline: the tick waits; backoff grows; it lands when the network is back
-  G = graph(); G.down = true;
-  d = app(signedIn); w = d.window; await wait(300);
-  w.gmTodoTick("L-def", "T-2"); await wait(100);
-  q = J(w, "gm_ms_todo_q");
-  ok("offline: the tick waits in the queue", q.length === 1 && q[0].tries === 1);
-  q[0].next = 0; w.localStorage.setItem("gm_ms_todo_q", JSON.stringify(q)); await w.gmTodoFlush();
-  q = J(w, "gm_ms_todo_q");
-  ok("the wait doubles", q[0].tries === 2 && q[0].next - Date.now() > 50000 && q[0].next - Date.now() <= 61000, q[0].next - Date.now());
-  w.gmTodoTick("L-def", "T-2");
-  ok("ticking again is still one change", J(w, "gm_ms_todo_q").length === 1);
-  G.down = false; q = J(w, "gm_ms_todo_q"); q[0].next = 0; w.localStorage.setItem("gm_ms_todo_q", JSON.stringify(q));
-  await w.gmTodoFlush(); await wait(150);
-  ok("back online, it lands", G.tasks["L-def"][1].status === "completed" && J(w, "gm_ms_todo_q").length === 0);
-  // 7. conflict: changed in To Do after the tick here, To Do wins; older than the tick, the tick wins
-  w.localStorage.setItem("gm_ms_todo_q", JSON.stringify([{ k: "done:T-9", op: "done", list: "L-def", task: "T-9", at: Date.parse("2026-12-05T00:00:00Z"), tries: 1, next: 9e15 }]));
-  let kept = w.gmTodoMerge([{ id: "T-9", t: "Fake", at: "2026-12-06T00:00:00Z" }]);
-  ok("a later change in To Do wins over an older tick", kept.length === 1 && J(w, "gm_ms_todo_q").length === 0);
-  w.localStorage.setItem("gm_ms_todo_q", JSON.stringify([{ k: "done:T-9", op: "done", list: "L-def", task: "T-9", at: Date.parse("2026-12-07T00:00:00Z"), tries: 1, next: 9e15 }]));
-  kept = w.gmTodoMerge([{ id: "T-9", t: "Fake", at: "2026-12-06T00:00:00Z" }]);
-  ok("a later tick here wins over an older To Do state", kept.length === 0 && J(w, "gm_ms_todo_q").length === 1);
-  d.window.close();
-
-  // 8. the 24-hour sign-out: nothing is lost, nothing is sent, one calm line
-  G = graph();
-  d = app(Object.assign({}, signedIn, { gm_ms_tok: { access_token: "fake", refresh_token: "fake", expires_at: 1, stale: 1 },
-    gm_ms_cache: { at: 1, events: [], tasks: [{ id: "T-1", list: "L-def", t: "Fake errand one", at: "" }] },
-    gm_ms_todo_q: [{ k: "done:T-2", op: "done", list: "L-def", task: "T-2", at: 1, tries: 0, next: 0 }] }));
-  w = d.window; await wait(300);
-  await w.gmTodoFlush();
-  ok("a lapsed sign-in keeps the queue", J(w, "gm_ms_todo_q").length === 1 && !calls.some(x => x.m === "PATCH"));
-  const strip = typeof w.msTodayHTML === "function" ? w.msTodayHTML() : w.document.body.innerHTML;
-  ok("one calm Sign in again line", /Sign in again/.test(w.document.body.innerHTML + strip), "");
-  ok("it never claims round-the-clock sync", !/24\/7|round the clock|always in sync/i.test(w.document.body.innerHTML));
-  d.window.close();
-
-  console.log(`test303 (two-way To Do): ${P} passed, ${F} failed`);
-  if (F) { e.forEach(x => console.log("  FAIL " + x)); process.exit(1); }
-  process.exit(0);
-})().catch(err => { console.log("test303 crashed: " + err.stack); process.exit(1); });
+  console.log(`test303: ${P} passed, ${F} failed`); if (F) { e.forEach(x => console.log("  FAIL " + x)); process.exit(1); }
+})().catch(x => { console.log("test303 crashed: " + (x && x.stack || x)); process.exit(1); });
