@@ -48,7 +48,7 @@ INTERIM = {
     "app/index.html": {
         "why": "hundreds of inline handlers built at run time, and one new Function in the focus search",
         "queue": "csp-lifeos-handlers",
-        "max_handlers": 473,
+        "max_handlers": 333,
     },
 }
 

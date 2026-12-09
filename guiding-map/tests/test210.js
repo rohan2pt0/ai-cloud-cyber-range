@@ -21,9 +21,9 @@ setTimeout(() => {
   const w = dom.window, d = w.document;
   const sec = () => d.getElementById("sections");
   const text = () => (sec().textContent || "").replace(/\s+/g, " ");
-  const lineBtn = () => [...sec().querySelectorAll("button")].find(b => /gmStillWorthOpen/.test(b.getAttribute("onclick") || ""));
+  const lineBtn = () => [...sec().querySelectorAll("button")].find(b => /gmStillWorthOpen/.test((b.getAttribute("onclick") || "") + (b.getAttribute("data-gm") || "")));
   const overlayBtn = (fn, id) => [...((d.getElementById("gmOverlay") || { querySelectorAll: () => [] }).querySelectorAll("button"))]
-    .find(b => new RegExp(fn + "\\('" + id + "'\\)").test(b.getAttribute("onclick") || ""));
+    .find(b => new RegExp(fn + "\\('" + id + "'\\)").test(b.getAttribute("onclick") || "") || (b.getAttribute("data-gm") === fn && b.getAttribute("data-arg") === id));
   try {
     w.goTab("today");
     ok("Today shows the quiet line for the two old notes", /2 notes waiting over 3 weeks · Keep or let go/.test(text()), text().slice(0, 220));
@@ -43,7 +43,7 @@ setTimeout(() => {
     w.goTab("inbox");
     const fold = [...sec().querySelectorAll("details")].find(x => /^Let go \(\d+\)/.test((x.querySelector("summary") || {}).textContent || ""));
     ok("the let-go item is listed under Let go", !!fold && /Let go \(1\)/.test(fold.querySelector("summary").textContent) && /Fake old note B/.test(fold.textContent), fold && fold.textContent);
-    const back = fold && [...fold.querySelectorAll("button")].find(b => /gmStillWorthRestore/.test(b.getAttribute("onclick") || ""));
+    const back = fold && [...fold.querySelectorAll("button")].find(b => /gmStillWorthRestore/.test((b.getAttribute("onclick") || "") + (b.getAttribute("data-gm") || "")));
     ok("it can be brought back", !!back);
     if (back) back.click();
     w.goTab("today");

@@ -122,7 +122,7 @@ def run() -> int:
                 for msg in pg.evaluate(CHECK_JS):
                     problems.append(f"{pid} / {t}: {msg}")
             pg.evaluate("gmNavMore && gmNavMore(true)")
-            offered = pg.evaluate("[...document.querySelectorAll('#gmMoreSheet [role=menuitem]')].map(b => (b.getAttribute('onclick')||'').replace(/.*'(\\w+)'.*/, '$1'))")
+            offered = pg.evaluate("[...document.querySelectorAll('#gmMoreSheet [role=menuitem]')].map(b => (b.getAttribute('data-arg')||b.getAttribute('onclick')||'').replace(/.*'(\\w+)'.*/, '$1'))")
             for h in hidden:
                 if h in offered:
                     problems.append(f"{pid}: the More sheet offers '{h}', which cannot apply to this persona")

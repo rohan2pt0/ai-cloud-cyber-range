@@ -312,7 +312,7 @@ def test_buttons_have_three_kinds_visible_edges_and_every_state():
                  "forced-colors:active", "corner-shape:squircle", ".skip{"):
         assert need in css, f"premium_css() lacks {need}"
     ops = (ROOT / "guiding-map" / "ops.js").read_text("utf-8")
-    assert 'class="btn gm-secondary" data-haptic="success" onclick="gmReadAccept()"' in ops, "the lens suggestion is secondary"
+    assert 'class="btn gm-secondary" data-haptic="success" data-gm="gmReadAccept"' in ops, "the lens suggestion is secondary"
     assert '<span class="gm-suggested">Suggested</span>' in ops and '<details class="gm-why"><summary>Why?</summary>' in ops
     assert 'G("gm_smart_off", false)' in ops and "scam warnings always stay" in ops
     assert 'data-haptic="success" class="tile' in ops and 'G("gm_still", false)' in ops and "prefers-reduced-motion: reduce" in ops

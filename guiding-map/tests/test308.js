@@ -92,7 +92,7 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   await plain.window.gmSyncAddDevice();
   ok("no OneDrive sync: it falls back to the share link", shared === 1);
   // ── the card ──
-  ok("the OneDrive card offers Add a device", /data-sync-add onclick="gmSyncAddDevice\(\)">Add a device</.test(src));
+  ok("the OneDrive card offers Add a device", /data-sync-add data-gm="gmSyncAddDevice">Add a device</.test(src));
   ok("the code is never written to storage in the source", !/S_\("[^"]*", *code\)|setItem\([^)]*code\)/.test(src.slice(src.indexOf("Add a device by scanning"), src.indexOf("window.gmSyncJoinTake") + 4000)));
   console.log("test308 add a device by scanning: " + P + " passed, " + F + " failed");
   process.exit(F ? 1 : 0);

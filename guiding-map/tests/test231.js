@@ -22,7 +22,7 @@ setTimeout(() => {
     ok("saved 3 days ago: Find takes the tile", /Find/.test(tiles(recent.window.document)[0]), tiles(recent.window.document).join("|"));
     ok("saved 3 days ago: the backup is a quiet row that says when", rows(recent.window.document).includes("Save a copy") && /3 days ago/.test(recent.window.document.getElementById("gmOverlay").textContent));
     ok("a due backup has no second row", !rows(never.window.document).includes("Save a copy"));
-    ok("All apps uses gmGo", /onclick="gmGo\(\\'hub\.html\\'\)"/.test(ops));
+    ok("All apps uses gmGo", (/onclick="gmGo\(\\'hub\.html\\'\)"/.test(ops) || /data-gm="gmGo" data-arg="hub\.html"/.test(ops)));
     ok("gmGo stops the closing Back step", /window\.gmGo = function \(url\) \{ _ovBack = true; ovClose\(\); location\.href = url; \}/.test(ops));
     ok("the reminder skips a month with a recent copy", /!bkRecent && !inRecovery\(\)/.test(ops));
   } catch (x) { F++; e.push("threw " + x.message); }

@@ -85,7 +85,7 @@ setTimeout(async () => {
     const wd = D.window, dd = wd.document;
     wd.gmMoveIn();
     const txtd = (dd.getElementById("gmOverlay") || {}).textContent || "";
-    ok("with BarcodeDetector, Scan the code is offered", /Scan the code/.test(txtd) && !!dd.querySelector("[onclick=\"gmMoveScan()\"]"));
+    ok("with BarcodeDetector, Scan the code is offered", /Scan the code/.test(txtd) && !!dd.querySelector("[data-gm=\"gmMoveScan\"]"));
   } catch (x) { ok("no exception", false, x && x.stack); }
   console.log("test244 move to laptop: " + P + " passed, " + F + " failed");
   e.forEach(x => console.log("  " + x));
