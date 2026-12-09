@@ -455,10 +455,9 @@
      "stride": "I",
      "element": "device-store",
      "threat": "Other sites on the same browser origin, and a host that sends no security headers, expose the stored data to framing and storage reads.",
-     "status": "accepted",
-     "reason": "GitHub Pages ignores the header file and shares one origin per account; header rules are written and an origin of its own is dated. Re-accepted by the owner on 2026-11-23 for one month: the apps still share the Pages origin until the own-domain step; the page holds no keys.",
-     "review": "2026-12-20",
-     "evidence": "website/_headers"
+     "status": "mitigated",
+     "mitigation": "since 2026-12-09 the apps live only on their own origin, securax.pages.dev, which sends the header rules in website/_headers (CSP, frame-ancestors none, nosniff, HSTS); the GitHub Pages copies of /app/, /vantage/ and /command/ are a page that sends the person there and leave no app or worker behind",
+     "evidence": "tools/tests/test_ghpages_apps_moved.py"
     },
     {
      "id": "ha-d1",
