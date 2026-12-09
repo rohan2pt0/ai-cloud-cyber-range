@@ -149,3 +149,10 @@ self.addEventListener("notificationclick", e => {
     })
   );
 });
+
+// Periodic Background Sync (an installed app on Chrome, run by the browser's own engagement rules, never in a tab):
+// the worker has no access to the person's data or sign-in, so it only wakes an open app to back up when due.
+self.addEventListener("periodicsync", e => {
+  if (e.tag !== "gm-backup") return;
+  e.waitUntil(self.clients.matchAll({ type: "window" }).then(cs => cs.forEach(c => c.postMessage({ type: "gm-backup" }))));
+});
