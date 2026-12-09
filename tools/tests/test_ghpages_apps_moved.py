@@ -41,3 +41,24 @@ def test_without_a_second_host_everything_is_copied_unchanged(tmp_path, monkeypa
     src, dst = _site(tmp_path), tmp_path / "out"
     pp.ghpages_copy(src, dst)
     assert (dst / "app" / "index.html").read_text() == "<h1>the app</h1>" and (dst / "app" / "sw.js").exists()
+
+
+def test_public_pages_stay_on_both_hosts_and_the_moved_page_has_a_way_out(tmp_path, monkeypatch):
+    """No single point of failure: the data-free doors (architecture map, launcher) are served by the GitHub Pages copy too,
+    the worker never is, and when the main address does not answer the moved page shows working links instead of an error."""
+    monkeypatch.setattr(pp, "_second_host", lambda: "https://example.pages.dev/")
+    src, dst = _site(tmp_path), tmp_path / "out"
+    for n in pp.PUBLIC_KEEP["app"]:
+        (src / "app" / n).write_text(f"<!-- {n} -->")
+    (src / "portal").mkdir()
+    (src / "portal" / "estate-map.html").write_text("<h1>map</h1>")
+    pp.ghpages_copy(src, dst)
+    names = sorted(p.name for p in (dst / "app").iterdir())
+    assert names == sorted(set(pp.PUBLIC_KEEP["app"]) | {"index.html"}) and "sw.js" not in names
+    assert "map.html" in pp.PUBLIC_KEEP["app"] and "hub.html" in pp.PUBLIC_KEEP["app"]
+    page = (dst / "app" / "index.html").read_text()
+    assert "not answering" in page and "mode:\"no-cors\"" in page
+    for href in ("../app/map.html", "../portal/estate-map.html", "../docs/"):
+        assert f'href="{href}"' in page
+        assert (dst / "app" / href).resolve().exists(), href
+    assert sorted(p.name for p in (dst / "vantage").iterdir()) == ["index.html"]
