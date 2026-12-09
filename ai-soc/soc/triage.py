@@ -128,12 +128,41 @@ def _worst_sev(sevs: list[str]) -> str:
 # --------------------------------------------------------------------------- #
 # Correlation: group by principal, raise incidents on patterns
 # --------------------------------------------------------------------------- #
+# A credential nobody issued, or one whose signature does not check: what a forged key looks like.
+FORGED = {"bad_credentials", "unknown_key", "bad_signature", "malformed_token", "bad_algorithm"}
+REFUSAL_RULES = {
+    "refused-credential": ("low", "AML.T0012 (valid accounts)", "T1078 (valid accounts)",
+                           "A credential nobody issued was refused: if it repeats, find the source and check no real key leaked."),
+    "privilege-escalation-attempt": ("medium", "AML.T0012 (valid accounts)", "T1078 (valid accounts)",
+                                     "A real key asked for more than its role allows: confirm who holds it and whether it is stolen."),
+    "cross-site-write": ("medium", "AML.T0049 (exploit public-facing application)", "T1189 (drive-by compromise)",
+                         "A web page from another site tried to use the gateway through a browser: find the page; the key it rode on may be exposed."),
+}
+
+
 def correlate(events: list[Event], window_s: float = 300.0, burst: int = 3) -> list[Incident]:
     incidents: list[Incident] = []
     by_principal: dict[str, list[Event]] = defaultdict(list)
     for e in sorted(events, key=lambda x: x.ts):
         by_principal[e.principal].append(e)
 
+    # Refused callers, tied to one credential by its fingerprint (threat model refusal-alerts). auth_denied events are grouped by
+    # client address above, for brute force; here they are grouped by the credential they presented, one low-noise incident per
+    # fingerprint per rule. Expired keys and missing credentials page nobody: they are honest mistakes far more often than probes.
+    refused: dict[tuple[str, str], list[Event]] = defaultdict(list)
+    for e in sorted(events, key=lambda x: x.ts):
+        fp = e.raw.get("principal") if e.source == "gateway" else None
+        if not fp:
+            continue
+        if e.kind == "auth_denied" and e.raw.get("reason") in FORGED:
+            refused[("refused-credential", fp)].append(e)
+        elif e.kind == "auth_denied" and e.raw.get("reason") == "forbidden":
+            refused[("privilege-escalation-attempt", fp)].append(e)
+        elif e.kind == "cross_site_refused":
+            refused[("cross-site-write", fp)].append(e)
+    for (rule, fp), evs in refused.items():
+        sev, atlas, attack, action = REFUSAL_RULES[rule]
+        incidents.append(_mk(rule, fp, sev, atlas, attack, evs, action))
     for principal, evs in by_principal.items():
         # 0) Repeated refused logins/credentials from one place = guessing or stuffing (ATT&CK T1110), whether or not any succeeded.
         denied = [e for e in evs if e.source == "gateway" and e.kind == "auth_denied"]

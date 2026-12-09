@@ -137,6 +137,16 @@ def _origin_ok(origin: str, host: str) -> bool:
     return bool(host) and o.netloc.lower() == host.lower()   # same origin through the estate's front door
 
 
+def _refused_fp(request: Request) -> dict:
+    """The credential's fingerprint for a refusal's audit line (threat model refusal-alerts): the first 12 hex characters of
+    SHA-256 over the Authorization header, the same principal an anonymous caller is logged and metered under, so the SOC can
+    tie a forged key, a privilege escalation or a cross-site write to one credential. Never the key; none without a credential."""
+    auth = request.headers.get("authorization") or ""
+    if not auth and request.headers.get("x-api-key"):
+        auth = "Bearer " + request.headers["x-api-key"].strip()      # the same key fingerprints the same in either header
+    return {"principal": hashlib.sha256(auth.encode()).hexdigest()[:12]} if auth else {}
+
+
 @app.middleware("http")
 async def _refuse_cross_site_writes(request: Request, call_next):
     if request.method in ("POST", "PUT", "PATCH", "DELETE"):
@@ -145,7 +155,7 @@ async def _refuse_cross_site_writes(request: Request, call_next):
         if origin is not None and not _origin_ok(origin, host):
             _metrics["cross_site_refused"] += 1
             _emit({"decision": "cross_site_refused", "path": request.url.path, "origin": origin[:120],     # audited, so it can be investigated
-                   "client_ip": request.client.host if request.client else "unknown", "category": "ASI07"})
+                   "client_ip": request.client.host if request.client else "unknown", "category": "ASI07", **_refused_fp(request)})
             return JSONResponse(status_code=403, content={"error": {"type": "cross_site_refused",
                                 "message": "A web page from another site may not use this AI gateway."}})
     return await call_next(request)
@@ -419,7 +429,7 @@ async def _authn(request: Request, endpoint: str) -> identity.Identity:
         return ident
     except identity.AuthError as e:
         _metrics["auth_denied"] += 1
-        _emit({"decision": "auth_denied", "endpoint": endpoint, "reason": e.code, "client_ip": ip, "category": "LLM06"})
+        _emit({"decision": "auth_denied", "endpoint": endpoint, "reason": e.code, "client_ip": ip, "category": "LLM06", **_refused_fp(request)})
         raise HTTPException(e.status, detail={"error": {"type": "authentication_error" if e.status == 401 else "authorization_error",
                                                         "code": e.code, "message": e.message}}) from e
 
