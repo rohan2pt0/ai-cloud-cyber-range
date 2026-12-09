@@ -5254,22 +5254,194 @@
       + "&$select=subject,start,end,isAllDay&$orderby=start/dateTime&$top=20";
     return Promise.all([
       gq(cal).catch(function () { return null; }),
-      gq("/me/todo/lists").then(function (L) {
-        if (!L.value || !L.value.length) return null;
-        return gq("/me/todo/lists/" + L.value[0].id + "/tasks?$filter=status ne 'completed'&$top=10");
-      }).catch(function () { return null; })
+      gmTodoFlush().catch(function () { return 0; }).then(tdPull).catch(function () { return null; })
     ]).then(function (r) {
+      var prev = G("gm_ms_cache", null);
       S_("gm_ms_cache", {
         at: nowSrv(),
         events: (r[0] && r[0].value) ? r[0].value.map(function (x) {
           return { s: x.subject, t: x.isAllDay ? "all day" : (x.start.dateTime || "").slice(11, 16) };
         }) : [],
-        tasks: (r[1] && r[1].value) ? r[1].value.map(function (x) { return x.title; }) : []
+        tasks: Array.isArray(r[1]) ? r[1] : ((prev && Array.isArray(prev.tasks)) ? prev.tasks : [])   // offline: keep what was shown
       });
       renderAll();
       if (typeof window.gmMailPull === "function" && window.gmMsMailOn()) window.gmMailPull().catch(function (e) { console.log("[mail]", e.message); });
     });
   };
+
+  /* --- Two-way To Do (owner 2026-12-09; threat model life-os-todo-sync). No new permission: Tasks.ReadWrite is already asked.
+     The To Do item is the one home of a task. Ticking one here completes it in To Do; one ticked in To Do leaves this screen
+     on the next refresh. A next step the person CHOOSES to send goes to a To Do list named "Life OS" (made once, found by name
+     after that, its id remembered); the Inbox then keeps only the To Do id. Every change goes through one small queue on the
+     device (gm_ms_todo_q): one entry per item, so a retry never doubles; tried again with backoff (30 s doubling to an hour)
+     while the app is open. Conflicts: the last change wins, per item, by its time. Microsoft gives a browser app a 24-hour
+     sign-in, so this syncs while the app is open and never claims more; a lapsed sign-in shows one calm "Sign in again". */
+  var TD_LIST = "Life OS", TD_MAXQ = 200;
+  function tdQ() { var q = G("gm_ms_todo_q", []); return Array.isArray(q) ? q : []; }
+  function tdQSave(q) { S_("gm_ms_todo_q", q.slice(-TD_MAXQ)); }
+  function tdPut(op) {                                     // one entry per key: queueing the same change twice is one change
+    var q = tdQ().filter(function (o) { return o.k !== op.k; });
+    q.push(Object.assign({ at: Date.now(), tries: 0, next: 0 }, op)); tdQSave(q);
+  }
+  function tdSafe(s) { return String(s == null ? "" : s).replace(/[^A-Za-z0-9_=+\/-]/g, "").slice(0, 300); }
+  function tdCall(path, method, body) {                    // Graph with the status kept, so the queue can tell retry from drop
+    return msToken().then(function (a) {
+      var o = { method: method || "GET", headers: { Authorization: "Bearer " + a } };
+      if (body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
+      return fetch(GRAPH + path, o);
+    }).then(function (r) {
+      return (r.status === 204 ? Promise.resolve({}) : r.json().catch(function () { return {}; })).then(function (j) { return { status: r.status, json: j || {} }; });
+    });
+  }
+  function tdLists() { return tdCall("/me/todo/lists?$top=100").then(function (r) { if (r.status >= 400) throw tdErr(r.status); return (r.json.value || []); }); }
+  function tdErr(st) { var e = new Error("To Do answered " + st); e.status = st; return e; }
+  // The "Life OS" list: found by its name before it is ever made, so a retry or a second device never makes a second one.
+  function tdEnsureList() {
+    var m = G("gm_ms_todo_list", null);
+    if (m && m.id) return Promise.resolve(m.id);
+    return tdLists().then(function (L) {
+      var f = L.filter(function (x) { return x.displayName === TD_LIST; })[0];
+      if (f) return f.id;
+      return tdCall("/me/todo/lists", "POST", { displayName: TD_LIST }).then(function (r) { if (r.status >= 400 || !r.json.id) throw tdErr(r.status); return r.json.id; });
+    }).then(function (id) { S_("gm_ms_todo_list", { id: id }); return id; });
+  }
+  function tdFindSent(list, ib) {                         // did an earlier try land? look for our own mark before sending again
+    return tdCall("/me/todo/lists/" + encodeURIComponent(list) + "/tasks?$expand=linkedResources&$top=100").then(function (r) {
+      return ((r.json && r.json.value) || []).filter(function (t) { return (t.linkedResources || []).some(function (l) { return l.applicationName === TD_LIST && l.externalId === ib; }); })[0] || null;
+    });
+  }
+  function tdIbSent(ib, list, task) {                     // the To Do item is now the home: the Inbox keeps its id, not a copy
+    var a = ibAll(), hit = 0;
+    a.forEach(function (x) {
+      if (ibSafe(x.id) !== ib) return;
+      x.todo = { id: task.id, list: list }; x.done = "todo"; x.moved = ymd(); x.t = ""; x.next = ""; x.sending = 0; hit = 1;
+    });
+    if (hit) ibSave(a);
+    var c = G("gm_ms_cache", null);
+    if (c && Array.isArray(c.tasks)) { c.tasks.unshift({ id: task.id, list: list, t: task.title || "", at: task.lastModifiedDateTime || "", los: 1 }); S_("gm_ms_cache", c); }
+  }
+  function tdDo(op) {
+    if (op.op === "done") {
+      return tdCall("/me/todo/lists/" + encodeURIComponent(op.list) + "/tasks/" + encodeURIComponent(op.task), "PATCH", { status: "completed" })
+        .then(function (r) { if (r.status === 404) return "gone"; if (r.status >= 400) throw tdErr(r.status); return "ok"; });
+    }
+    if (op.op === "send") {
+      return tdEnsureList().then(function (list) {
+        return (op.tries ? tdFindSent(list, op.ib) : Promise.resolve(null)).then(function (found) {
+          if (found) { tdIbSent(op.ib, list, found); return "ok"; }
+          var body = { title: String(op.title || "").slice(0, 255), linkedResources: [{ applicationName: TD_LIST, displayName: TD_LIST, externalId: op.ib }] };
+          if (/^\d{4}-\d{2}-\d{2}$/.test(op.due || "")) body.dueDateTime = { dateTime: op.due + "T09:00:00", timeZone: "UTC" };
+          return tdCall("/me/todo/lists/" + encodeURIComponent(list) + "/tasks", "POST", body).then(function (r) {
+            if (r.status === 404) { localStorage.removeItem("gm_ms_todo_list"); throw tdErr(404); }   // the list was deleted: make it again next try
+            if (r.status >= 400 || !r.json.id) throw tdErr(r.status);
+            tdIbSent(op.ib, list, r.json); return "ok";
+          });
+        });
+      });
+    }
+    return Promise.resolve("gone");
+  }
+  var tdBusy = false, tdTimer = null;
+  function tdWake() {                                      // one timer, only while a change waits, set for its own retry time
+    if (tdTimer) { clearTimeout(tdTimer); tdTimer = null; }
+    var q = tdQ(), t = msTok();
+    if (!q.length || !t || t.stale) return;
+    var at = Math.min.apply(null, q.map(function (o) { return o.next || 0; }));
+    tdTimer = setTimeout(function () { tdTimer = null; gmTodoFlush(); }, Math.max(5000, at - Date.now()));
+  }
+  window.gmTodoFlush = function () {
+    if (tdBusy || !msTok()) return Promise.resolve(0);
+    var due = tdQ().filter(function (o) { return (o.next || 0) <= Date.now(); });
+    if (!due.length) return Promise.resolve(0);
+    tdBusy = true; var done = 0;
+    var chain = Promise.resolve(), stop = false;
+    due.forEach(function (op) {
+      chain = chain.then(function () {
+        if (stop) return;
+        return tdDo(op).then(function () {
+          done++; tdQSave(tdQ().filter(function (o) { return o.k !== op.k; }));
+        }, function (e) {
+          if (/re-auth needed|not connected/.test(e.message) || e.status === 401) { stop = true; return; }   // the sign-in lapsed: keep everything, ask once
+          var q = tdQ();
+          q.forEach(function (o) {
+            if (o.k !== op.k) return;
+            o.tries = (o.tries || 0) + 1; o.err = String(e.message || "").slice(0, 120);
+            o.next = Date.now() + Math.min(3600e3, 30e3 * Math.pow(2, o.tries - 1));
+          });
+          // a refusal that will never change (bad request, forbidden) stops after five tries instead of retrying for ever
+          tdQSave(q.filter(function (o) { return !(o.k === op.k && e.status >= 400 && e.status < 500 && e.status !== 404 && e.status !== 408 && e.status !== 429 && o.tries >= 5); }));
+        });
+      });
+    });
+    return chain.then(function () { tdBusy = false; tdWake(); if (done) { gmTouch("To Do updated (" + done + ")", "your Microsoft To Do"); renderAll(); } return done; },
+      function () { tdBusy = false; return done; });
+  };
+  // Tick here, done in To Do. The screen changes at once; the queue carries it to Microsoft.
+  window.gmTodoTick = function (list, task) {
+    list = tdSafe(list); task = tdSafe(task);
+    if (!list || !task) return false;
+    tdPut({ k: "done:" + task, op: "done", list: list, task: task });
+    var c = G("gm_ms_cache", null);
+    if (c && Array.isArray(c.tasks)) { c.tasks = c.tasks.filter(function (t) { return !(t && t.id === task); }); S_("gm_ms_cache", c); }
+    if (typeof gmToast === "function") gmToast("Done. Marked complete in To Do too.");
+    renderAll(); gmTodoFlush();
+    return true;
+  };
+  // Send one Inbox next step to To Do: the person's choice, one tap, never automatic for everything.
+  window.gmTodoSend = function (id) {
+    var ib = ibSafe(id), it = ibAll().filter(function (x) { return ibSafe(x.id) === ib; })[0];
+    if (!it || it.todo || !msTok()) return false;
+    tdPut({ k: "send:" + ib, op: "send", ib: ib, title: it.next || it.t, due: it.due || "" });
+    var a = ibAll(); a.forEach(function (x) { if (ibSafe(x.id) === ib) x.sending = Date.now(); }); ibSave(a);
+    if (typeof gmToast === "function") gmToast("Sending to your “Life OS” list in To Do.");
+    renderAll(); gmTodoFlush();
+    return true;
+  };
+  window.gmTodoQueue = function () { return tdQ().length; };
+  // What a pull brings back, read against what is still waiting here: the last change wins, per item, by its time.
+  window.gmTodoMerge = function (tasks) {
+    var q = tdQ(), keep = [], drop = {};
+    q.forEach(function (o) { if (o.op === "done") drop[o.task] = o; });
+    (tasks || []).forEach(function (t) {
+      var o = drop[t.id];
+      if (o && Date.parse(t.at || 0) > o.at) { q = q.filter(function (x) { return x !== o; }); keep.push(t); }   // changed in To Do after the tick: To Do wins
+      else if (!o) keep.push(t);
+    });
+    tdQSave(q);
+    return keep;
+  };
+  function tdMap(list, los) {
+    return function (x) { return { id: x.id, list: list, t: x.title || "", due: x.dueDateTime && x.dueDateTime.dateTime ? String(x.dueDateTime.dateTime).slice(0, 10) : "", at: x.lastModifiedDateTime || "", los: los ? 1 : 0 }; };
+  }
+  function tdPull() {                                      // the default list and the "Life OS" list, open items only
+    return tdLists().then(function (L) {
+      var def = L.filter(function (x) { return x.wellknownListName === "defaultList"; })[0] || L[0], m = G("gm_ms_todo_list", null);
+      var los = L.filter(function (x) { return (m && x.id === m.id) || x.displayName === TD_LIST; })[0];
+      if (los) S_("gm_ms_todo_list", { id: los.id }); else if (m) localStorage.removeItem("gm_ms_todo_list");
+      var want = [def, los].filter(function (x, i, A) { return x && A.indexOf(x) === i; });
+      return Promise.all(want.map(function (l) {
+        return tdCall("/me/todo/lists/" + encodeURIComponent(l.id) + "/tasks?$filter=status ne 'completed'&$top=25").then(function (r) {
+          if (r.status >= 400) throw tdErr(r.status);
+          return (r.json.value || []).map(tdMap(l.id, l === los));
+        });
+      })).then(function (parts) { return gmTodoMerge([].concat.apply([], parts)); });
+    });
+  }
+  // one listener for the To Do buttons, so they add no inline handler (the page's handler count only goes down)
+  if (typeof document !== "undefined") document.addEventListener("click", function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest("[data-td-tick],[data-td-send],[data-td-signin]") : null;
+    if (!el) return;
+    var tk = el.getAttribute("data-td-tick"), sd = el.getAttribute("data-td-send");
+    if (tk) { var p = tk.split("|"); window.gmTodoTick(p[0], p[1]); }
+    else if (sd) window.gmTodoSend(sd);
+    else window.gmMsConnect();
+  });
+  function tdSigninHTML() {
+    var t = msTok();
+    if (!t || !t.stale) return "";
+    return '<div class="info" style="margin-top:8px">Microsoft asks you to sign in again (it does this once a day)' + (tdQ().length ? '; ' + tdQ().length + ' change(s) wait here and go when you do' : '') + '. '
+      + '<button type="button" class="gm-link" data-td-signin="1">Sign in again</button></div>';
+  }
 
   /* --- OneDrive backups that take themselves (owner 2026-12-09; threat model life-os-onedrive-backup) ---
      When the app opens and when it is put away, if the data changed and six hours passed (or the day turned), one sealed
@@ -5730,13 +5902,14 @@
 
   window.gmMsOff = function () {
     gmSnap("disconnected Microsoft 365");
-    localStorage.removeItem("gm_ms_tok"); localStorage.removeItem("gm_ms_cache"); localStorage.removeItem("gm_ms_mail"); localStorage.removeItem("gm_mail_since"); renderAll();
+    localStorage.removeItem("gm_ms_tok"); localStorage.removeItem("gm_ms_cache"); localStorage.removeItem("gm_ms_todo_q"); localStorage.removeItem("gm_ms_todo_list"); localStorage.removeItem("gm_ms_mail"); localStorage.removeItem("gm_mail_since"); renderAll();
   };
 
   /* --- the strip that appears on Today --- */
   function msTodayHTML() {
     var c = G("gm_ms_cache", null);
-    if (!c || (!c.events.length && !c.tasks.length)) return "";
+    var si = tdSigninHTML();
+    if (!c || (!c.events.length && !c.tasks.length)) return si ? '<div style="margin-bottom:12px">' + si + '</div>' : "";
     var h = '<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:12px">';
     if (c.events.length) {
       h += '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Today\u2019s calendar</div>';
@@ -5747,10 +5920,16 @@
     if (c.tasks.length) {
       h += '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-top:' + (c.events.length ? "11px" : "0") + '">Open tasks</div>';
       c.tasks.forEach(function (t) {
-        h += '<div style="font-size:12.5px;color:var(--text);margin-top:4px"><span style="color:var(--green)">\u25b8</span> ' + esc(t) + '</div>';
+        if (typeof t === "string") { h += '<div style="font-size:12.5px;color:var(--text);margin-top:4px"><span style="color:var(--green)">\u25b8</span> ' + esc(t) + '</div>'; return; }
+        h += '<div class="td-row" style="display:flex;align-items:center;gap:10px;margin-top:2px">'
+          + '<button type="button" class="td-tick" style="min-width:44px;min-height:44px;border-radius:50%;border:0;background:none;color:var(--text);font-size:20px;cursor:pointer" '
+          + 'aria-label="Done: ' + esc(t.t) + ' (completes it in To Do too)" data-td-tick="' + tdSafe(t.list) + '|' + tdSafe(t.id) + '">\u25cb</button>'
+          + '<span style="font-size:13px;color:var(--text)">' + esc(t.t) + (t.due ? ' <span style="color:var(--muted)">\u00b7 due ' + esc(t.due) + '</span>' : '') + '</span></div>';
       });
+      var nq = tdQ().length;
+      if (nq && !(msTok() || {}).stale) h += '<div style="font-size:12px;color:var(--muted);margin-top:6px">' + nq + ' change(s) on their way to To Do.</div>';
     }
-    return h + '</div>';
+    return h + si + '</div>';
   }
 
   function msHTML() {
@@ -5758,7 +5937,7 @@
     var h = '<div class="cat-t">\u{1F517} Microsoft 365</div>';
     if (t) {
       h += bkCardHTML()
-        + '<div class="info">Connected. Today\u2019s calendar and your open To Do items appear at the top of Today. '
+        + '<div class="info">Connected. Today\u2019s calendar and your open To Do items appear at the top of Today; tick one there and it is done in To Do too. Any Inbox step can go to a To Do list called \u201cLife OS\u201d with one tap (Send to To Do). Sticky Notes cannot be read by any app, so keep quick notes in To Do. '
         + 'Backups go to a private app folder in OneDrive that only this app can see, not your general Documents.</div>'
         + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
         + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmMsPull()">Refresh now</button>'
@@ -11956,7 +12135,9 @@
       + (x.next && x.next !== x.t ? '<div class="ibsub">' + esc(x.t) + '</div>' : "")
       + '<div class="ibsub">' + esc(IB_KINDS[x.kind] || "Action") + (x.area ? " · " + esc(x.area) : "") + (x.due ? " · due " + esc(x.due) + (late ? " (late)" : "") : "") + '</div></div>'
       + '<button class="btn" onclick="gmInboxDone(\'' + ibSafe(x.id) + '\')">Done</button>'
-      + '<button class="btn" onclick="gmInboxSnooze(\'' + ibSafe(x.id) + '\')">Later</button></div>';
+      + '<button class="btn" onclick="gmInboxSnooze(\'' + ibSafe(x.id) + '\')">Later</button>'
+      + (x.sending ? '<span class="ibsub">Sending to To Do\u2026</span>' : (typeof gmMsSignedIn === "function" && gmMsSignedIn() && x.kind !== "note" ? '<button type="button" class="btn" data-td-send="' + ibSafe(x.id) + '">Send to To Do</button>' : ''))
+      + '</div>';
   }
   // Your papers (doc 104): the papers are the input, not a spreadsheet. The list says what to drop in and where to get it;
   // ./securax lifeos docs reads them on the laptop and the figures fill themselves. Before the first read, the starter list.
