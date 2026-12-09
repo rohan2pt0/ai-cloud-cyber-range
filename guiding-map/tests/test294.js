@@ -26,6 +26,7 @@ setTimeout(() => {
   ok(/\.tab\.active::after\{[^}]*background:var\(--gold\)/.test(html.replace(/\s+/g, "")), "the chosen tab keeps its gold line");
   ok(/fg\.a\s*\*=\s*op/.test(audit) && /faded <= faded_max/.test(audit) && /if\(op<0\.2\) continue/.test(audit),
     "the contrast audit counts opacity, so a faded label fails in a real browser");
+  ok(/getAnimations\(\)[^]*?a\.finish\(\)/.test(audit.slice(audit.indexOf("CONTRAST_JS"))), "the audit measures at rest: entrance animations finish first, so a card fading in is not counted as faded text");
   console.log("test294 laptop tabs readable: " + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);
 }, 1500);
