@@ -201,3 +201,11 @@ def test_the_static_snapshot_never_runs_the_ai_brief(tmp_path, monkeypatch):
     monkeypatch.setattr(cockpit, "ai_brief", boom)
     rc = cockpit.main(["--fast", "--static", "--ai", "--quiet", "--out", str(out)])
     assert rc == 0, "asking for the brief as a guest still produces the static snapshot"
+
+
+def test_the_hosted_snapshot_shows_one_calm_line_not_a_row_of_empty_cards(tmp_path):
+    """plain-first, one-open-action (owner 2026-12-09): the hosted copy read as broken with six grey 'no data' cards."""
+    _, page = _static(tmp_path)
+    inst = page.split("<div class='inst'>", 1)[1].split("</div>", 1)[0]
+    assert "No data" not in inst and "no data from a machine" not in inst, "no empty instrument cards on the hosted copy"
+    assert page.count("id='no-machine'") == 1 and "href='../command/'" in page, "one calm line with one action"

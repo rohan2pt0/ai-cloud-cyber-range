@@ -1009,7 +1009,7 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     nxt = [i for i in eis["do"] + eis["schedule"] if i["src"] == "vital sign"]
     headline = {"red": f"{len(reds)} thing{'s' if len(reds) != 1 else ''} need attention today.", "amber": f"Healthy, with {len(ambs)} thing{'s' if len(ambs) != 1 else ''} to schedule.",
                 "green": "All clear: nothing measured is wrong.",
-                "unknown": "No machine is running here: open your Command Center for live readings." if static else "Not enough data yet: start the estate and refresh."}[overall]
+                "unknown": "Live readings show when your own machine is on." if static else "Not enough data yet: start the estate and refresh."}[overall]
     stamp = time.strftime("%d %b %Y %H:%M %Z", time.localtime(now))
     h = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'><title>SecuRAX Cockpit</title><style>{CSS}</style></head><body><main>"]
     # Dark-cockpit rule (Airbus, mission control): when everything is normal nothing is lit. Only what is abnormal is shown;
@@ -1040,6 +1040,12 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     h.append("</div>")
     byid = {m["id"]: m for m in ms}
     inst = [byid[i] for i in PRIMARY if i in byid]
+    if static:   # plain-first, one-open-action: no row of grey "no data" cards on the hosted copy, one calm line and one action
+        quiet = [m for m in inst if m["status"] == "unknown"]
+        inst = [m for m in inst if m["status"] != "unknown"]
+        if quiet:
+            h.append("<p class='muted' id='no-machine'>Your backups, disk and AI gateway are read on your own machine, never here. "
+                     "<a href='../command/' style='display:inline-block;min-height:44px;line-height:44px;font-weight:700'>Open your Command Center</a></p>")
     gov = None
     if not static:                                                # Govern reads vault/govern.json: private, so never the hosted snapshot
         try:                                                          # the Govern panel, and its maturity as one instrument

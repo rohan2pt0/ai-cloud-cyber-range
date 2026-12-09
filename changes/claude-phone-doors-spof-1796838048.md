@@ -1,0 +1,1 @@
+Hosted copy: GitHub Pages now serves How SecuRAX is built and the Command Center launcher too, its moved-app page shows working links when the main address is down, a CI job fetches every public door on both hosts, the hosted status page shows one calm line instead of six empty cards, and tools/tests now runs in CI.

@@ -110,15 +110,27 @@ def publish(out: pathlib.Path) -> dict:
 
 
 MOVED_APPS = ("app", "vantage", "command")
+# Pages that hold no person's data stay on the GitHub Pages copy too, so the second host serves every public door when the
+# first is down (no single point of failure): the architecture map and the Command Center launcher (it keeps nothing on the device).
+PUBLIC_KEEP = {"app": ("map.html", "hub.html", "features.js", "icon-192.png", "icon-512.png")}
 MOVED_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moved</title><meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="0; url={target}">
+<noscript><meta http-equiv="refresh" content="0; url={target}"></noscript>
 <style>body{{font:17px/1.5 system-ui,sans-serif;max-width:34em;margin:3em auto;padding:0 16px;color:#1c1c1e;background:#fff}}
-@media (prefers-color-scheme:dark){{body{{color:#f2f2f7;background:#111}}a{{color:#8ab4ff}}}}</style>
-<script>location.replace({target_js} + location.search + location.hash);</script>
-</head><body><p>This app now lives at its own address, so your data does not share a browser origin with other sites.</p>
-<p><a href="{target}">Open it at {target}</a></p></body></html>
+a{{color:#0a58ca}}@media (prefers-color-scheme:dark){{body{{color:#f2f2f7;background:#111}}a{{color:#8ab4ff}}}}
+#down{{display:none}}</style>
+</head><body><p id="go">This app now lives at its own address, so your data does not share a browser origin with other sites.</p>
+<p><a href="{target}">Open it at {target}</a></p>
+<div id="down"><p><b>That address is not answering right now.</b> If you added the app to your home screen, open it from there:
+it works offline with your data. Meanwhile these pages work here:</p>
+<p><a href="{home}app/map.html">How SecuRAX is built</a> · <a href="{home}portal/estate-map.html">The estate map</a> · <a href="{home}docs/">Documentation</a></p></div>
+<script>(function(){{var t={target_js}, done=false;
+function go(){{if(done)return;done=true;location.replace(t+location.search+location.hash);}}
+function down(){{if(done)return;done=true;document.getElementById("down").style.display="block";}}
+setTimeout(down, 6000);
+try{{fetch(t,{{mode:"no-cors",cache:"no-store"}}).then(go,down);}}catch(e){{go();}}}})();</script>
+</body></html>
 """
 
 
@@ -136,10 +148,13 @@ def ghpages_copy(src: pathlib.Path, dst: pathlib.Path) -> list[str]:
     moved = []
     for sub in MOVED_APPS:
         if (dst / sub).is_dir():
+            keep = {n: (dst / sub / n).read_bytes() for n in PUBLIC_KEEP.get(sub, ()) if (dst / sub / n).is_file()}
             shutil.rmtree(dst / sub)
             (dst / sub).mkdir()
+            for n, data in keep.items():
+                (dst / sub / n).write_bytes(data)
             target = host.rstrip("/") + "/" + sub + "/"
-            (dst / sub / "index.html").write_text(MOVED_PAGE.format(target=target, target_js=json.dumps(target)), "utf-8")
+            (dst / sub / "index.html").write_text(MOVED_PAGE.format(target=target, target_js=json.dumps(target), home="../"), "utf-8")
             moved.append(sub)
     return moved
 
