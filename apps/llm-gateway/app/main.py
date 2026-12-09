@@ -38,6 +38,7 @@ from . import (
     guardrails,
     identity,
     killswitch,
+    provider_keys,
     residency,
     spend,
 )
@@ -146,6 +147,15 @@ def _refused_fp(request: Request) -> dict:
     if not auth and request.headers.get("x-api-key"):
         auth = "Bearer " + request.headers["x-api-key"].strip()      # the same key fingerprints the same in either header
     return {"principal": hashlib.sha256(auth.encode()).hexdigest()[:12]} if auth else {}
+
+
+@app.middleware("http")
+async def _warn_plain_provider_keys(request: Request, call_next):
+    """While provider keys are still in plain text in .env (doc 105 G9), every answer says so, so the move is not forgotten."""
+    resp = await call_next(request)
+    if provider_keys.state() == "plain":
+        resp.headers["X-Provider-Keys-Warning"] = provider_keys.PLAIN_WARNING
+    return resp
 
 
 @app.middleware("http")
@@ -487,8 +497,11 @@ def _findings(fs: list[guardrails.Finding]) -> list[dict]:
 
 @app.get("/healthz")
 async def healthz() -> dict:
-    return {"status": "ok", "mode": MODE, "auth": AUTH.cfg.mode, "upstream": "mock" if UPSTREAM == "mock" else "configured",
-            "detectors": active_detectors()}
+    out = {"status": "ok", "mode": MODE, "auth": AUTH.cfg.mode, "upstream": "mock" if UPSTREAM == "mock" else "configured",
+           "detectors": active_detectors(), "provider_keys": provider_keys.state()}
+    if out["provider_keys"] == "plain":
+        out["provider_keys_warning"] = provider_keys.PLAIN_WARNING
+    return out
 
 
 @app.get("/version")
@@ -903,6 +916,12 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
             "type": "ai_suspended", "req_id": req_id, "stopped_by": stop.get("by"), "since": stop.get("at"),
             "message": f"{what} switched off by a person ({stop.get('reason') or 'no reason given'}). "
                        "A human handles this instead; ask the person who runs this service."}})
+    # Provider keys sealed at rest (doc 105 G9): a locked store fails closed, in plain words, before anything goes upstream.
+    if provider_keys.state() == "locked":
+        _metrics["provider_keys_locked"] += 1
+        _emit({"req_id": req_id, **who, "decision": "provider_keys_locked", "model": payload.get("model"), "category": "LLM10"})
+        return JSONResponse(status_code=503, headers={"Retry-After": "300"}, content={"error": {
+            "type": "provider_keys_locked", "req_id": req_id, "message": provider_keys.LOCKED_MESSAGE}})
     # Rupee cap per provider (app/spend.py; owner: Rs 1,000 a month each). At the cap, the local model answers instead, said
     # plainly in a header and the audit log: never a silent failure, never a bill past the line.
     await _spend_providers()
