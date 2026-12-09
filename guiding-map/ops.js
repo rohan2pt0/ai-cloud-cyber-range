@@ -9756,6 +9756,8 @@
       + ":root{--font:var(--font-ui);--bg:#f4f5f7;--card:#ffffff;--cardAlt:#eef1f5;--text:#101828;--muted:#475467;--border:#e4e7ec;--shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.06)}"
       + "html[data-theme=dark]{--bg:#0b111c;--card:#131b2a;--cardAlt:#1a2436;--text:#eef2f7;--muted:#a7b3c6;--border:#243049;--shadow:0 1px 2px rgba(0,0,0,.4)}"
       + "body{font-family:var(--font-ui);font-size:15px;line-height:1.5;letter-spacing:-.011em;font-feature-settings:'kern' 1,'liga' 1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}"
+      // clarity-next slice 1: on a phone the body reads at the 16 px floor (a laptop keeps 15 px)
+      + "@media (max-width:700px){body{font-size:16px}}"
       + "header{padding:10px 14px}header .lt2,#app_ver{display:none}header .lt1{font-family:inherit;font-weight:700;font-size:16px;letter-spacing:-.01em}"
       + "header .hdr-btn{font-size:12.5px;padding:7px 12px}#themeBtn,header .gm-hide-hdr{display:none}"
       + ".gm-menu-btn{font-size:18px!important;line-height:1;padding:4px 12px!important;margin-left:6px}"
