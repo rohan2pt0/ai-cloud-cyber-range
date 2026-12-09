@@ -63,7 +63,7 @@ setTimeout(()=>{
  const ah=go('ask');
  // the advisor is picked from the question's words and shown on one quiet line; the wall of chips is gone (owner 2026-12-02)
  ok("Ask tab renders with one quiet advisor line, no chips", ah.length>1500 && /Answering as/.test(ah) && !/class="chip/.test(ah));
- ok("Ask tab bundles Guard + Intel + Launch", /footprint/i.test(ah)&&/consensus/i.test(ah)&&/Launch the estate/.test(ah));
+ ok("Ask tab bundles Guard + Intel, and no Launch on a hosted origin", /footprint/i.test(ah)&&/consensus/i.test(ah)&&!/Launch the estate/.test(ah))   // a hosted origin has no laptop to launch (test311 holds the home address);
  // build a PAN-format string at runtime so no identifier literal sits in the repo (the PII gate scans test files too)
  const fakePan='ABCPE'+'12'+'34'+'F';
  w.gmGuardScan&&(function(){ const g=d.getElementById('guardQ'); if(g){ g.value='my id is '+fakePan; } w.gmGuardScan(); })();

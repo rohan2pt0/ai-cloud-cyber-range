@@ -8028,7 +8028,10 @@
   // Opened over Tailscale (https://<laptop>.<tailnet>.ts.net, doc 58)? The gateway rides the app's own address
   // (/v1, /healthz) and Chat is on port 10000 of the same name.
   var TS_ORIGIN = typeof location !== "undefined" && /\.ts\.net$/i.test(location.hostname);
+  // A hosted copy (e.g. the phone PWA on a static host) has no laptop services: never build a *.localhost link there.
+  var HOSTED_ORIGIN = typeof location !== "undefined" && SECURE_ORIGIN && !TS_ORIGIN && location.hostname.indexOf("hub.") !== 0 && !/\.localhost$/i.test(location.hostname);
   function estateUrl(name, plain, path) {
+    if (HOSTED_ORIGIN) return "";
     if (TS_ORIGIN && name === "api") return location.origin + (path || "");
     if (TS_ORIGIN && name === "chat") return "https://" + location.hostname + ":10000" + (path || "");
     return SECURE_ORIGIN ? "https://" + name + "." + ESTATE_DOM + (path || "") : "http://localhost:" + plain + (path || "");
@@ -8072,7 +8075,7 @@
       + '<button type="button" class="gm-quiet" onclick="gmAskShowConn()">Have a SecuRAX laptop? Set up once</button></div>';
 
     h += '<details class="road-col" id="askConn" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">Connection (set once)</summary>';
-    h += '<details class="road-col" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
+    if (!HOSTED_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
       + 'With the estate running on your laptop (double-click START-HERE): '
       + '<a href="' + estateUrl("chat", 3000) + '" target="_blank" rel="noopener">Unified chat</a> · '
       + '<a href="' + estateUrl("docs", 3001) + '" target="_blank" rel="noopener">Private docs (RAG)</a> · '
@@ -8176,7 +8179,7 @@
     var el = document.getElementById("askStatus"); if (!el) return;
     var ctl = null, done = false;
     try { ctl = new AbortController(); setTimeout(function () { if (!done && ctl) ctl.abort(); }, 4000); } catch (e) {}
-    fetch(askGw().replace(/\/$/, "") + "/healthz", ctl ? { signal: ctl.signal } : {})
+    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/healthz", ctl ? { signal: ctl.signal } : {}) : Promise.reject(new Error("no laptop")))
       .then(function (r) {
         done = true;
         window.gmAskReach(true);
@@ -8216,7 +8219,7 @@
     var seenLine = seen.length ? '<div class="info" style="margin-bottom:8px">You have asked something like this ' + (seen.length === 1 ? "once" : seen.length + " times") + ' before ('
       + seen.slice(-3).map(function (h) { return esc(new Date(h.t).toISOString().slice(0, 10)); }).join(", ") + '). Is this the same question, or has something changed?</div>' : "";
     gmTouch("A question went to AI", "your estate AI gateway");
-    fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(), body: JSON.stringify({ model: "bank-assistant", messages: msgs }) })
+    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(), body: JSON.stringify({ model: "bank-assistant", messages: msgs }) }) : Promise.reject(new Error("no laptop")))
       .then(function (r) {
         if (r.ok) return r.json();
         return r.text().then(function (t) {
@@ -8856,8 +8859,8 @@
       + "\nCurrent one open action: " + ((theOneAction() || {}).text || "none");
     var out = G("gm_week_review", {});
     out[weekKey()] = { at: Date.now(), text: "Asking your estate AI…" }; S_("gm_week_review", out); gmTouch("Your week summary went to AI", "your estate AI gateway"); renderAll();
-    fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(),
-      body: JSON.stringify({ model: "bank-assistant", messages: [{ role: "user", content: prompt }] }) })
+    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(),
+      body: JSON.stringify({ model: "bank-assistant", messages: [{ role: "user", content: prompt }] }) }) : Promise.reject(new Error("no laptop")))
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (j) { var t = (((j.choices || [])[0] || {}).message || {}).content || ""; out[weekKey()] = { at: Date.now(), text: t.trim() || "(empty answer)" }; })
       .catch(function (e) { out[weekKey()] = { at: Date.now(), err: true, text: "Your estate AI is not reachable from this device (" + e.message + "). The summary above is computed here, on the device." }; })
