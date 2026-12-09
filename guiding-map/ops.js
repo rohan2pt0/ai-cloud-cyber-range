@@ -13311,7 +13311,14 @@
     try { return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; }); } catch (e) { return Promise.resolve(false); }
   };
   window.gmLockOn = function () { return !!rec(); };
-  var locked = !!rec();
+  // The sealed store (vault.js, threat model lifeos-vault) is the one crypto helper here. A sealed, unopened store stays locked
+  // even if the lock record is damaged, and the recovery code still opens it (lv-d1).
+  var V = window.GMVault || null;
+  function vLocked() { return !!(V && V.state() === "locked"); }
+  function vOpen() { return !!(V && V.state() === "open"); }
+  function prfOut(c) { try { var x = c && c.getClientExtensionResults ? c.getClientExtensionResults() : {}; return x && x.prf && x.prf.results && x.prf.results.first || null; } catch (e) { return null; } }
+  // A page started by an unlock (the store handed over open) is open; otherwise the lock record, or a sealed store, locks it.
+  var locked = vOpen() ? false : (!!rec() || vLocked());
   window.gmIsLocked = function () { return locked; };
   function paint() {
     var el = document.getElementById("gmLock");
@@ -13335,26 +13342,35 @@
   function say(t) { var m = document.querySelector("#gmLock .gm-lock-msg"); if (m) m.textContent = t; }
   function opened() { locked = false; hiddenAt = 0; paint(); try { if (window.renderAll) renderAll(); } catch (e) {} }
   window.gmUnlock = function () {
-    var r = rec(); if (!r) { opened(); return Promise.resolve(true); }
-    return navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: unb64(r.id) }], userVerification: "required", timeout: 60000 } })
-      .then(function (c) { if (!c) throw new Error("none"); opened(); return true; })
+    var r = rec(); if (!r) { if (vLocked()) { say("Use your recovery code to open your sealed data."); return Promise.resolve(false); } opened(); return Promise.resolve(true); }
+    return getCred(r, vLocked())
+      .then(function (c) {
+        if (!vLocked()) { opened(); return true; }
+        // Sealed: the authenticator's PRF output opens the data key, and the page starts afresh with the data in memory.
+        return V.openPrf(prfOut(c)).then(function (yes) { if (!yes) say("This device's fingerprint or face cannot open your sealed data. Use your recovery code."); return yes; });
+      })
       .catch(function () { say("That did not unlock. Try again, or use your recovery code."); return false; });
   };
   window.gmUnlockCode = function (code) {
+    if (vLocked()) return V.openCode(code).then(function (yes) { if (!yes) say("That recovery code does not match."); return yes; });
     var r = rec(); if (!r) { opened(); return Promise.resolve(true); }
     return hashCode(code, unb64(r.salt)).then(function (h) {
       if (h !== r.hash) { say("That recovery code does not match."); return false; }
       opened(); return true;
     });
   };
-  window.gmLockNow = function () { if (!rec()) return; locked = true; paint(); };
-  function makeCred() {
-    return navigator.credentials.create({ publicKey: {
+  window.gmLockNow = function () { if (!rec()) return; locked = true; paint(); if (vOpen()) V.lock(); };
+  function makeCred(psalt) {
+    return navigator.credentials.create({ publicKey: { extensions: psalt ? { prf: { eval: { first: psalt } } } : undefined,
       rp: { name: "Life OS", id: location.hostname }, user: { id: rnd(16), name: "life-os", displayName: "Life OS" }, challenge: rnd(32),
       pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" }, timeout: 60000 } });
   }
-  function getCred(r) { return navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: unb64(r.id) }], userVerification: "required", timeout: 60000 } }).then(function (c) { if (!c) throw new Error("none"); return c; }); }
+  function getCred(r, prf) {
+    var pk = { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: unb64(r.id) }], userVerification: "required", timeout: 60000 };
+    var salt = prf === true ? (V && V.prfSalt()) : prf;
+    if (salt) pk.extensions = { prf: { eval: { first: salt } } };
+    return navigator.credentials.get({ publicKey: pk }).then(function (c) { if (!c) throw new Error("none"); return c; }); }
   // The person is present: the device's fingerprint or face (a fresh random challenge each time), else the recovery code.
   // Turning the lock off and making a new code both need it, so a phone left unlocked cannot quietly drop the lock (lk-e2).
   function present(r, why) {
@@ -13366,10 +13382,10 @@
   }
   function done(t) { if (typeof gmToast === "function") gmToast(t); if (window.renderAll) renderAll(); }
   window.gmLockEnable = function () {
-    var kept = stored();
+    var kept = stored(), psalt = window.crypto && crypto.getRandomValues ? rnd(32) : null, firstPrf = null;
     return gmLockSupported().then(function (ok) {
       if (!ok) throw new Error("This browser cannot use the device lock.");
-      if (!kept) return makeCred().then(function (c) { return b64(c.rawId); });
+      if (!kept) return makeCred(psalt).then(function (c) { firstPrf = prfOut(c); return b64(c.rawId); });
       // Back on: one touch proves the person is here; if this device's passkeys were reset, a new one is made. The code stays.
       return getCred(kept).then(function () { return kept.id; }, function () { return makeCred().then(function (c) { return b64(c.rawId); }); });
     }).then(function (id) {
@@ -13379,7 +13395,12 @@
       }
       var code = codeGen(), salt = rnd(16);
       return hashCode(code, salt).then(function (h) {
-        put({ id: id, salt: b64(salt), hash: h, idle: 300, at: Date.now() });
+        var r = { id: id, salt: b64(salt), hash: h, idle: 300, at: Date.now() };
+        put(r);
+        // Sealed by default (lifeos-vault) where this device's authenticator gives a PRF output; else plain, said in plain words.
+        var prf = firstPrf ? Promise.resolve(firstPrf) : getCred(r, psalt).then(prfOut, function () { return null; });
+        return prf.then(function (out) { return out && V && V.state() === "plain" ? V.seal(code, out, psalt) : false; }).catch(function () { return false; });
+      }).then(function () {
         window._gmLockCode = code; window._gmLockBack = false; locked = false; if (window.renderAll) renderAll(); return code;
       });
     });
@@ -13394,8 +13415,10 @@
     if (!confirm("Turn off the privacy lock? Anyone holding this device could then open your Life OS. Your recovery code stays the same if you turn it back on.")) return Promise.resolve(false);
     return present(r, "turn the lock off").then(function (yes) {
       if (!yes) { done("Not turned off: it needs your fingerprint, face or recovery code."); return false; }
+      return (vOpen() ? V.unseal() : Promise.resolve()).then(function () {
       r.off = true; put(r); window._gmLockCode = null; window._gmLockBack = false;
       done("The lock is off. Turn it back on any time: your recovery code stays the same."); return true;
+      });
     });
   };
   // A new recovery code: irreversible for the old one, so it is folded away, offers keeping the code first, needs the words
@@ -13420,12 +13443,46 @@
       if (!yes) { done("Nothing changed: it needs your fingerprint, face or current code."); return null; }
       var code = codeGen(), salt = rnd(16);
       return hashCode(code, salt).then(function (h) {
-        r.salt = b64(salt); r.hash = h; r.at = Date.now(); put(r);
+        // the sealed store first: the new code must open the data before the old one stops working
+        return (vOpen() ? V.rewrapCode(code) : Promise.resolve(true)).then(function (ok) {
+          if (!ok) throw new Error("not rewrapped");
+          r.salt = b64(salt); r.hash = h; r.at = Date.now(); put(r);
+        });
+      }).then(function () {
         window._gmLockCode = code; window._gmLockBack = false; if (window.renderAll) renderAll(); return code;
       });
     });
   };
   window.gmLockIdle = function (sec) { var r = rec(); if (!r) return; window._gmLockBack = false; r.idle = sec; put(r); if (window.renderAll) renderAll(); };
+  // Sealed or plain, said in plain words (lifeos-vault): sealed shows one quiet undo; plain offers sealing with the code.
+  function vaultHTML() {
+    if (!V) return '<p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">The lock guards the screen. Your data on this device is protected by the phone’s own lock and encryption, and your backups are encrypted.</p>';
+    if (vOpen()) return '<p class="gm-vault-on" style="font-size:13px;margin:8px 0 0">Your data on this device is sealed: unreadable without your '
+      + (V.hasPrf() ? 'fingerprint, face or recovery code.' : 'recovery code, which you type to open it.') + '</p>'
+      + '<button class="gm-quiet gm-vault-undo" onclick="gmVaultUndo()">Stop sealing…</button>';
+    return '<div class="gm-vault-off" style="margin-top:8px"><p style="font-size:13px;margin:0 0 6px">Your data on this device is not sealed yet: the phone’s own encryption protects it. Seal it so a copy of this device’s storage shows nothing.</p>'
+      + '<label class="f-label" for="gmVaultCode">Your recovery code</label><input id="gmVaultCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">'
+      + '<button class="btn-sm" onclick="gmVaultSeal(document.getElementById(\'gmVaultCode\').value)">Seal my data</button></div>';
+  }
+  // Seal what is stored now: the code must match; the fingerprint or face adds its PRF key where the device gives one, and a
+  // device without it is told that opening will need the code.
+  window.gmVaultSeal = function (code) {
+    var r = rec(); if (!V || locked || !r || V.state() !== "plain") return Promise.resolve(false);
+    return hashCode(code, unb64(r.salt)).then(function (h) {
+      if (h !== r.hash) { done("That recovery code does not match. Nothing was sealed."); return false; }
+      var psalt = rnd(32);
+      return getCred(r, psalt).then(prfOut, function () { return null; }).then(function (out) {
+        if (!out && !confirm("This device’s fingerprint or face cannot hold a key, so opening your sealed data will need your recovery code each time. Seal anyway?")) return false;
+        return V.seal(code, out, out ? psalt : null).then(function (yes) { done(yes ? "Sealed. Everything on this device is now encrypted." : "Not sealed. Nothing changed."); return yes; });
+      });
+    });
+  };
+  // Undo: every value goes back to plain storage. Only while open, after a confirmation.
+  window.gmVaultUndo = function () {
+    if (!vOpen() || locked) return Promise.resolve(false);
+    if (!confirm("Stop sealing? Your data stays on this device, readable by anyone with a copy of its storage. You can seal it again any time.")) return Promise.resolve(false);
+    return V.unseal().then(function (yes) { done(yes ? "No longer sealed. Seal again any time from here." : "Nothing changed."); return yes; });
+  };
   window.gmLockSaved = function () { window._gmLockCode = null; if (window.renderAll) renderAll(); };
   // The Ops card: on by choice, one tap, plain words.
   var SUP = null; gmLockSupported().then(function (ok) { SUP = ok; try { if (window.curTab === "ops" && window.renderAll) renderAll(); } catch (e) {} });
@@ -13447,7 +13504,7 @@
         + [[60, "1 min"], [300, "5 min"], [900, "15 min"]].map(function (o) { return '<button class="btn-sm" aria-pressed="' + (idle === o[0]) + '" style="' + (idle === o[0] ? "background:var(--gold);color:#0d1f35" : "") + '" onclick="gmLockIdle(' + o[0] + ')">' + o[1] + '</button>'; }).join("")
         + '<button class="gm-quiet" onclick="gmLockDisable()">Turn off…</button></div>'
         + '<button class="gm-quiet gm-lock-new" onclick="gmLockNewAsk()">Make a new recovery code…</button>'
-        + '<p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">The lock guards the screen. Your data on this device is also protected by the phone’s own lock and encryption, and your backups are encrypted.</p></div>';
+        + vaultHTML() + '</div>';
     }
     if (SUP === false) return h + '<p style="font-size:13px;margin:8px 0">This browser cannot use your fingerprint or face here. Your phone’s own screen lock protects the app; your backups are encrypted.</p></div>';
     if (stored()) return h + '<p style="font-size:13px;margin:8px 0">Off. Turn it back on with one touch of your fingerprint or face. Your recovery code stays the same one you saved.</p>'
@@ -13460,7 +13517,7 @@
     var r = rec(); if (!r) return;
     if (document.hidden) { hiddenAt = Date.now(); document.documentElement.classList.add("gm-veil"); return; }
     document.documentElement.classList.remove("gm-veil");
-    if (!locked && hiddenAt && Date.now() - hiddenAt > (r.idle || 300) * 1000) { locked = true; paint(); }
+    if (!locked && hiddenAt && Date.now() - hiddenAt > (r.idle || 300) * 1000) { locked = true; paint(); if (vOpen()) V.lock(); }
     hiddenAt = 0;
   });
   try {

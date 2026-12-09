@@ -18,9 +18,11 @@ def test_ops_inlined_exactly_once():
 
 def test_no_premature_script_close():
     idx = (GM / "index.html").read_text(encoding="utf-8")
-    # Base app (4) + inlined ops (1) + failsafe (1) + the boot veil in the head (1, 2026-12-01) = 7, plus one spare.
-    # A premature close (raw code leaking into the page) shows up as extra </script> tokens.
-    assert idx.count("</script>") <= 8, f"{idx.count('</script>')} </script> tags — premature close / duplication?"
+    # Base app (4) + inlined ops (1) + failsafe (1) + the boot veil in the head (1, 2026-12-01) + the sealed store first in
+    # the head (1, vault.js, 2026-12-09), and one more added since: 9 today, no spare. A premature close (raw code leaking into the page) shows up
+    # as extra </script> tokens.
+    assert idx.count('<script id="gmVaultJs">') == 1, "the sealed store (vault.js) must be placed exactly once"
+    assert idx.count("</script>") <= 9, f"{idx.count('</script>')} </script> tags — premature close / duplication?"
 
 
 def test_ops_source_matches_inlined():
