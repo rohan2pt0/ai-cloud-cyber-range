@@ -54,7 +54,7 @@ setTimeout(() => {
   const ics = w.gmCalendarICS("bip");
   ok("bip-weekly is Saturday 10:00 for 60 minutes",
     /DTSTART:2026\d{4}T100000/.test(ics) && /DTEND:2026\d{4}T110000/.test(ics) && /RRULE:FREQ=WEEKLY;BYDAY=SA/.test(ics), ics.split("\r\n").filter(l => /^(DTSTART|DTEND|RRULE)/.test(l)).join(" "));
-  ok("the card adds the bip calendar", !!box.querySelector("[onclick=\"gmCalendar('bip')\"]"));
+  ok("the card adds the bip calendar", !!box.querySelector("[data-gm=\"gmCalendar\"][data-arg=\"bip\"]"));
   console.log("test141 Build in public: " + P + " passed, " + F + " failed");
   if (F) { e.forEach(x => console.log("  " + x)); process.exit(1); }
   process.exit(0);

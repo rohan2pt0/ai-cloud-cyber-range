@@ -17,7 +17,7 @@ setTimeout(() => {
     setTimeout(() => {
       ok(guard.classList.contains("up") && cover.getAttribute("aria-expanded") === "true", "lifting the cover opens it");
       ok(sw.hidden === false, "then the switch shows");
-      ok(/gmEraseAsk/.test(sw.getAttribute("onclick")), "the switch still leads to the typed confirmation");
+      ok(/gmEraseAsk/.test((sw.getAttribute("onclick")||sw.getAttribute("data-gm"))), "the switch still leads to the typed confirmation");
       console.log("test84 guarded switch: " + pass + " passed, " + fail + " failed");
       process.exit(fail ? 1 : 0);
     }, 350);
