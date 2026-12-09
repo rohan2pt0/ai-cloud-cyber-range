@@ -581,3 +581,12 @@ html:root #dash > header.sx-live{-webkit-backdrop-filter:blur(22px) saturate(180
 @media (prefers-reduced-transparency:reduce){html:root body > header.sx-live{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 @media (prefers-reduced-transparency:reduce){html:root #dash > header.sx-live{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 /* lens-header:end */
+/* contrast-more:start (owner 2026-12-09, glass-and-clarity slice 6): when a person asks their phone or laptop for more
+   contrast, the secondary text (--muted) and the lines (--border) get stronger. Worked from the Life OS tokens
+   (--text, --bg) in both themes, so it follows the person's own colours and bakes in no hex. Same media-query form as the
+   lens-glass fallback above. Tokens only; test298 holds it. */
+@media (prefers-contrast: more){
+:root{--muted:color-mix(in srgb, var(--text) 88%, var(--bg));--border:color-mix(in srgb, var(--text) 55%, transparent)}
+html[data-theme="dark"]{--muted:color-mix(in srgb, var(--text) 88%, var(--bg));--border:color-mix(in srgb, var(--text) 55%, transparent)}
+}
+/* contrast-more:end */
