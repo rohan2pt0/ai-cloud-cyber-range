@@ -15,6 +15,14 @@
     return m ? m[1] : "";
   })();
 
+  // An add-a-device link from the person's other device (#sxjoin=CODE): the same rule, dropped from the address bar first
+  // (threat model sync-join, sj-i2). The code lives only in this variable until it is used.
+  var SJ_LINK = (function () {
+    var h = String(location.hash || ""), m = /^#sxjoin=([A-Za-z0-9-]{16,24})$/.exec(h);
+    if (h.indexOf("#sxjoin=") === 0 && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+    return m ? m[1] : "";
+  })();
+
   /* ── tiny store helpers ─────────────────────────────────────────── */
   // Read a stored value of the shape its default promises (robustness audit, 2026-11-14): a value of another type (a
   // damaged key, a bad backup, a confused sync peer) gives the default instead of a crash, and a stored object missing
@@ -5487,6 +5495,109 @@
   };
   window.gmOdSyncOff = function () { localStorage.removeItem("gm_sync_od"); localStorage.removeItem("gm_sync_odk"); renderAll(); };
 
+  /* ═══ Add a device by scanning (owner 2026-12-09; friction sync-paste-key; threat model sync-join) ═══
+     A device with OneDrive sync on seals its sync key under a fresh one-time code (80 bits, the move's PBKDF2 and AES-GCM) and
+     parks it as ONE file in the person's own OneDrive app folder; the code is shown only as a QR of a link to this app with the
+     code after #. The new device, signed in to the same Microsoft account, opens the link with its camera, opens the file with
+     the code, keeps the key and deletes the file. The code is never stored, logged or put in a file name; the invite ends after
+     10 minutes, is deleted on use, and closing the dialog deletes it. The code alone opens nothing without the account. */
+  var SJ_FILE = "/me/drive/special/approot:/sync/join.enc.json", SJ_KIND = "securax-sync-join", SJ_TTL = 10 * 60 * 1000;
+  function sjErr(msg, ended) { var e = new Error(msg); e.ended = !!ended; return e; }
+  // -> Promise<sealed text>: the sync key under the code (pure apart from crypto, so a test can open it)
+  window.gmSyncJoinMake = function (code, now) {
+    var odk = G("gm_sync_odk", null), t = now || Date.now();
+    if (!mvCode(code)) return Promise.reject(sjErr("not a code"));
+    if (!odk || !odk.k || !odk.salt) return Promise.reject(sjErr("OneDrive sync is not on on this device"));
+    var salt = crypto.getRandomValues(new Uint8Array(16));
+    return odDerive(mvCode(code), salt).then(function (key) {
+      return odSeal(key, { kind: SJ_KIND, v: 1, made: t, ends: t + SJ_TTL, from: devName(), od: { k: odk.k, salt: odk.salt } }, salt);
+    });
+  };
+  // -> Promise<{ od: { k, salt }, from }>, or a plain reason (e.ended when the invite is past its time)
+  window.gmSyncJoinOpen = function (text, code, now) {
+    var env = null, t = now || Date.now(), c = mvCode(code), B64 = /^[A-Za-z0-9+\/=]{8,200}$/;
+    try { env = JSON.parse(text); } catch (e) {}
+    if (!c || !env || typeof env.salt !== "string" || typeof env.iv !== "string" || typeof env.ct !== "string") return Promise.reject(sjErr("That invite could not be read. Make a new code on your other device."));
+    return odDerive(c, unb64(env.salt)).then(function (key) { return odOpen(key, env); }).then(function (o) {
+      if (!o || o.kind !== SJ_KIND || o.v !== 1 || !o.od || !B64.test(String(o.od.k)) || !B64.test(String(o.od.salt))) throw sjErr("That invite could not be read. Make a new code on your other device.");
+      if (!(typeof o.ends === "number" && t < o.ends && typeof o.made === "number" && o.made <= t + 5 * 60 * 1000)) throw sjErr("That code has ended (it works for 10 minutes). Make a new one on your other device.", true);
+      return { od: { k: o.od.k, salt: o.od.salt }, from: String(o.from || "other device").slice(0, 40) };
+    }, function () { throw sjErr("That code does not match the one waiting. Make a new code on your other device and scan it again."); });
+  };
+  function sjDrop(etag) {   // delete the parked invite (only the one this device parked when an etag is given)
+    return msToken().then(function (a) {
+      var h = { Authorization: "Bearer " + a }; if (etag) h["If-Match"] = etag;
+      return fetch(GRAPH + SJ_FILE, { method: "DELETE", headers: h });
+    }).catch(function () {});
+  }
+  // Old device: park the sealed key, show the code as a QR. Without OneDrive sync (or a QR engine) it sends a link instead.
+  window.gmSyncAddDevice = function () {
+    if (!odOn() || !window.SXQR || !(window.crypto && crypto.subtle)) return gmSyncShare();
+    var code = bkNewPhrase(16).replace(/-/g, ""), link = location.origin + location.pathname + "#sxjoin=" + code;
+    return gmSyncJoinMake(code).then(function (sealed) {
+      return msToken().then(function (a) {
+        return fetch(GRAPH + SJ_FILE + ":/content", { method: "PUT", headers: { Authorization: "Bearer " + a, "Content-Type": "application/json" }, body: sealed });
+      });
+    }).then(function (r) {
+      if (!r.ok) throw new Error("OneDrive " + r.status);
+      return r.json().catch(function () { return {}; });
+    }).then(function (it) {
+      var ends = Date.now() + SJ_TTL, etag = it && it.eTag;
+      gmDlg('<div id="gmSjDlg"><div style="font-weight:800;font-size:16px;margin-bottom:6px">Add a device</div>'
+        + '<div style="font-size:16px;line-height:1.5;margin-bottom:10px">On the new phone or tablet: open this app and sign in with Microsoft, the same account as here. Then point its camera at this code. Nothing to type.</div>'
+        + '<div class="gm-mv-qr" style="max-width:220px;margin:0 auto 10px">' + SXQR.svg(link, "A link for your new device that carries a one-time code to join sync") + '</div>'
+        + '<div style="font-size:14px;color:var(--muted);margin-bottom:12px">It works once, for 10 minutes. Show it only to your own device.</div>'
+        + '<button class="btn btn-p" style="width:100%;margin-bottom:8px" onclick="gmClose()">Done</button>'
+        + '<button class="gm-quiet" onclick="gmClose();gmSyncShare()">No camera there? Send a link instead</button></div>');
+      code = ""; link = "";   // from here the code lives only in the open dialog
+      var watch = setInterval(function () {
+        if (document.getElementById("gmSjDlg") && Date.now() < ends) return;
+        clearInterval(watch);
+        if (document.getElementById("gmSjDlg")) { gmClose(); gmToast("The code ended after 10 minutes. Tap Add a device for a new one."); }
+        sjDrop(etag);   // closed or ended: the invite goes (used already, it is gone and this does nothing)
+      }, 1500);
+      return true;
+    }).catch(function (e) { gmToast("Could not make the code (" + e.message + "). Sending a link works too: tap No camera there."); return false; });
+  };
+  // New device: the camera opened #sxjoin=CODE. Needs the same Microsoft account; the code is used once and forgotten.
+  window.gmSyncJoinTake = function (code) {
+    code = mvCode(code);
+    if (!code) return Promise.resolve(false);
+    if (!msTok()) {
+      gmDlg('<div style="font-weight:800;font-size:16px;margin-bottom:6px">Join your other devices</div>'
+        + '<div style="font-size:16px;line-height:1.5;margin-bottom:12px">Sign in with Microsoft first, the same account as your other device. Then point the camera at the code again.</div>'
+        + '<button class="btn btn-p" style="width:100%;margin-bottom:8px" onclick="gmClose();gmMsConnect()">Sign in with Microsoft</button>'
+        + '<button class="btn btn-s" style="width:100%" onclick="gmClose()">Not now</button>');
+      return Promise.resolve(false);
+    }
+    var from = "";
+    return msToken().then(function (a) {
+      var auth = { Authorization: "Bearer " + a };
+      return fetch(GRAPH + SJ_FILE, { headers: auth }).then(function (r) {
+        if (r.status === 404) throw sjErr("No code is waiting in this Microsoft account. Sign in with the same account as your other device, or make a new code there.");
+        if (!r.ok) throw sjErr("OneDrive is not answering (" + r.status + "). Try the code again in a minute.");
+        return r.json();
+      }).then(function (it) {
+        return fetch(it["@microsoft.graph.downloadUrl"]).then(function (x) { return x.text(); }).then(function (text) {
+          return gmSyncJoinOpen(text, code).then(function (o) {
+            code = "";
+            var cur = G("gm_sync_odk", null);
+            if (cur && cur.k && !(cur.k === o.od.k && cur.salt === o.od.salt)
+              && !confirm("This device already has a OneDrive sync key. Replace it with the one from your " + o.from + "?")) return false;
+            S_("gm_sync_odk", { k: o.od.k, salt: o.od.salt }); S_("gm_sync_od", { on: 1, since: ymd() }); from = o.from;
+            return fetch(GRAPH + SJ_FILE, { method: "DELETE", headers: { Authorization: "Bearer " + a, "If-Match": it.eTag } })
+              .catch(function () {}).then(function () { return true; });   // used once: the invite goes
+          }, function (e) { code = ""; if (e.ended) sjDrop(it.eTag); throw e; });
+        });
+      });
+    }).then(function (ok) {
+      if (!ok) return false;
+      gmOdTick();
+      gmToast("This device is in sync now, joined from your " + from + ".");
+      return gmOdSync().then(function () { if (window.renderAll) renderAll(); return true; });
+    }).catch(function (e) { code = ""; gmToast(e && e.message ? e.message : "That code could not be used. Make a new one on your other device."); return false; });
+  };
+
   window.gmMsOff = function () {
     gmSnap("disconnected Microsoft 365");
     localStorage.removeItem("gm_ms_tok"); localStorage.removeItem("gm_ms_cache"); localStorage.removeItem("gm_ms_mail"); localStorage.removeItem("gm_mail_since"); renderAll();
@@ -5529,7 +5640,7 @@
         h += '<div class="info" style="margin-top:10px"><b>\u2601\ufe0f Syncing through OneDrive</b> \u2014 your devices stay in step over the internet, laptop on or off. Encrypted on this device; Microsoft sees ciphertext only. '
           + (odl ? 'Last sync ' + esc(odl) + '.' : 'Not synced yet.') + (odf ? ' <b style="color:var(--red)">' + odf + ' failed attempt(s): ' + esc(G("gm_sync_od_err", "")) + '</b>' : '') + '</div>'
           + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmOdSync().then(renderAll)">Sync now</button>'
-          + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-sync-share onclick="gmSyncShare()">Add another device</button>'
+          + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-sync-add onclick="gmSyncAddDevice()">Add a device</button>'
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmOdSyncOff()">Stop OneDrive sync on this device</button></div>';
       } else {
         h += '<div class="info" style="margin-top:10px"><b>Sync my devices through OneDrive</b> (recommended): phone, laptop and tablet stay in step over the internet even when the laptop is OFF. '
@@ -6154,7 +6265,7 @@
         odBtn("Sync now", "gmOdSync().then(renderAll)"));
       else if (odLast) row(true, "Synced through OneDrive",
         "Last sync " + esc(odLast) + ". Encrypted on this device; your other devices stay in step.",
-        odBtn("Add another device", "gmSyncShare()"));
+        odBtn("Add a device", "gmSyncAddDevice()"));
       else row(null, "OneDrive sync is on, first sync pending", "It runs by itself in a moment.", odBtn("Sync now", "gmOdSync().then(renderAll)"));
     }
     if (!c) {
@@ -12832,6 +12943,8 @@
     // A home-screen shortcut (?do=ex|mf|fm|note): act once, then drop it from the address so a reload does not repeat it
     // A move link from the person's laptop (gmMoveInvite): ask first, seal only on Yes (mv-s3; review 2026-12-03).
     if (MV_LINK && mvCode(MV_LINK) && window.gmMoveLinkAsk) setTimeout(function () { gmMoveLinkAsk(MV_LINK); }, 600);
+    // An add-a-device link (gmSyncAddDevice on the other device): join OneDrive sync with no typing (threat model sync-join).
+    if (SJ_LINK && window.gmSyncJoinTake) setTimeout(function () { var c = SJ_LINK; SJ_LINK = ""; gmSyncJoinTake(c); }, 600);
     var sc = new URLSearchParams(location.search).get("do");
     if (sc && gmShortcut(sc) && history.replaceState) history.replaceState(null, "", location.pathname);
     // Monthly backup nudge, once per month: a quiet line, never a pop-up and never a file without a tap (owner: no needless
