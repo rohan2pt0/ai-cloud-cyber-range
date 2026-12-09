@@ -53,6 +53,7 @@ services:
       GUARDRAIL_MODE: ${GUARDRAIL_MODE:-enforce}
       UPSTREAM_URL: ${UPSTREAM_URL:-http://litellm:4000/v1}
       UPSTREAM_API_KEY: ${LITELLM_MASTER_KEY:-sk-range-dev}
+      PROVIDER_KEYS_STATE: ${PROVIDER_KEYS_STATE:-}   # sealed | plain | locked | none, set by ./securax up (doc 105 G9)
       LLAMA_GUARD_URL: ${LLAMA_GUARD_URL:-}
       FAIL_MODE: ${FAIL_MODE:-closed}
       RATE_LIMIT_PER_MIN: "30"
