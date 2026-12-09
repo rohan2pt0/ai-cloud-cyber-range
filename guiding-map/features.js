@@ -1015,6 +1015,22 @@ window.SECURAX_FEATURES = {
    "shows": "the top of the Life OS Today tab (Open tasks), the Inbox (Send to To Do) and the Life OS list in Microsoft To Do",
    "light": "green",
    "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
+  },
+  {
+   "id": "microsoft-onenote",
+   "group": "Your own tools",
+   "icon": "notebook",
+   "name": "OneNote notes in the Life OS",
+   "what": "Signed in to Microsoft, tap My OneNote notes in the Microsoft 365 card and pick one section once: its page titles and dates show with Open in OneNote, and a search box finds a title on the device. Read-only, and only titles, dates and links are read, never a page. Microsoft asks for the permission only the first time you open it. Some personal accounts are refused by OneNote: then one plain line says so and points to To Do. Offline, the last list shows with its age. Sticky Notes has no way in for any app, so keep quick notes in To Do.",
+   "cmd": "./securax open",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-09",
+   "outcome": "The note you need is found in seconds from the app you already have open, without switching apps or hunting through notebooks.",
+   "shows": "the Life OS Ops tab, Microsoft 365 card (My OneNote notes)",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
   }
  ]
 };
