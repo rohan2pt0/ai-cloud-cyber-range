@@ -17290,6 +17290,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ":root{--font:var(--font-ui);--bg:#f4f5f7;--card:#ffffff;--cardAlt:#eef1f5;--text:#101828;--muted:#475467;--border:#e4e7ec;--shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.06)}"
       + "html[data-theme=dark]{--bg:#0b111c;--card:#131b2a;--cardAlt:#1a2436;--text:#eef2f7;--muted:#a7b3c6;--border:#243049;--shadow:0 1px 2px rgba(0,0,0,.4)}"
       + "body{font-family:var(--font-ui);font-size:15px;line-height:1.5;letter-spacing:-.011em;font-feature-settings:'kern' 1,'liga' 1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}"
+      // clarity-next slice 1: on a phone the body reads at the 16 px floor (a laptop keeps 15 px)
+      + "@media (max-width:700px){body{font-size:16px}}"
       + "header{padding:10px 14px}header .lt2,#app_ver{display:none}header .lt1{font-family:inherit;font-weight:700;font-size:16px;letter-spacing:-.01em}"
       + "header .hdr-btn{font-size:12.5px;padding:7px 12px}#themeBtn,header .gm-hide-hdr{display:none}"
       + ".gm-menu-btn{font-size:18px!important;line-height:1;padding:4px 12px!important;margin-left:6px}"
@@ -21947,7 +21949,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     st2.textContent = ".gm-simple-more{margin:6px 0 18px}.gm-simple-more>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--muted)}"
       + ".gm-vitals-attn{display:flex;gap:8px;margin:0 0 12px}.gm-vitals-attn>div{flex:1;min-height:44px;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;padding:4px 2px;border-radius:9px}"
       + ".gm-all-fine{margin:0 0 12px;padding:10px 2px;font-size:13.5px;color:var(--muted)}"
-      + ".gm-start{margin:0 0 12px}.gm-start,.gm-start li,.gm-start ol{color:var(--text)!important;font-weight:400!important}.gm-start>b{font-weight:600!important}.gm-start ol{margin:8px 0;padding-inline-start:20px}.gm-start li{margin:6px 0;font-size:15px;line-height:1.45}"
+      + ".gm-start{margin:0 0 12px}.gm-start,.gm-start li,.gm-start ol{color:var(--text)!important;font-weight:400!important}.gm-start>b{font-weight:600!important}.gm-start ol{margin:8px 0;padding-inline-start:20px}.gm-start li{margin:6px 0;font-size:15px;line-height:1.45}@media (max-width:700px){.gm-start li{font-size:16px}}"
       + ".gm-show-all{grid-column:1/-1;margin-top:6px;font-weight:600}";
     document.head.appendChild(st2);
   } catch (e) {}
