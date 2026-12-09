@@ -8052,7 +8052,7 @@
       h += '<button class="' + (curTab === n[0] && !_navMore ? "on" : "") + '" onclick="gmNavGo(\'' + n[0] + '\')"' + (curTab === n[0] ? ' aria-current="page"' : "") + '><b aria-hidden="true">' + n[1] + '</b>' + n[2] + '</button>';
     });
     h += '<button class="' + (_navMore || inMore ? "on" : "") + '" onclick="gmNavMore()" aria-expanded="' + _navMore + '"><b aria-hidden="true">' + navIco('<path d="M4 7h16M4 12h16M4 17h16"/>') + '</b>More</button></nav>';
-    var sh = '<div id="gmMoreSheet" class="' + (_navMore ? "on" : "") + '" role="dialog" aria-modal="true" aria-label="More" onclick="if(event.target===this)gmNavMore(false)"><div class="sh" role="menu">';
+    var sh = '<div id="gmMoreSheet" class="' + (_navMore ? "on" : "") + '" role="dialog" aria-modal="true" aria-label="More" onclick="if(event.target===this)gmNavMore(false)"><div class="sh sx-lens" role="menu">';
     // The vital few first, ordered by risk (Shield, then what is due, then what runs your life); everything else folded.
     // Start simple (owner, 2026-11-14: "terrified to start", "too heavy"): three doors until the person asks for everything.
     var SIMPLE = G("gm_simple", true) !== false;
@@ -11121,7 +11121,7 @@
   // A round + on every tab: one tap opens the full-screen notes editor (queue notes-keep, slice 2). It hides itself while
   // the app is locked or a dialog is up, so it never covers one.
   function noteFabHTML() {
-    return '<button id="gmNoteFab" type="button" aria-label="New note" title="New note" onclick="gmNoteEditor()">'
+    return '<button id="gmNoteFab" class="sx-lens" type="button" aria-label="New note" title="New note" onclick="gmNoteEditor()">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
   }
   // One place names an amount in a line ("250 swiggy") and its category, from the person's own words. It feeds the
