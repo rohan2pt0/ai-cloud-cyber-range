@@ -6,7 +6,7 @@ const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const brand = fs.readFileSync(path.join(__dirname, "..", "..", "brand.env"), "utf8");
 const BUILTIN = ((brand.match(/^MS_CLIENT_ID=(.*)$/m) || [])[1] || "").trim().toLowerCase();
-const OWN = "00000000-1111-2222-3333-444444444444";   // obviously fake
+const OWN = "abcdefab-cdef-abcd-efab-cdefabcdefab";   // obviously fake
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL", m); } };
 const d = new JSDOM(html, { runScripts: "dangerously", url: "https://securax.pages.dev/app/", pretendToBeVisual: true,
