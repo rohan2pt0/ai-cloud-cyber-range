@@ -123,6 +123,7 @@
   "calls-journal": { "from": "community", "uses": ["export", "residency"], "enterprise": "a committee's decision log (investment, risk) with calibration per member, kept for audit" },
   "threat-news": { "from": "community", "uses": ["updates", "residency"], "enterprise": "an organisation's own sources and patterns (executive protection, insider risk), shared as STIX with its threat-intel platform, per tenant" },
   "money-health": { "from": "community", "uses": ["export", "residency"], "enterprise": "a wealth or HR benefits team's review of a member's cover and costs, with the member's consent token, the rules and benchmarks set per organisation, and every finding and decision kept for audit" },
+  "microsoft-onenote": { "from": "community", "uses": ["identity", "export"], "enterprise": "a team's shared OneNote notebooks through the organisation's own Entra tenant, with admin consent, a per-tenant policy for which notebooks may be listed, and every read in the audit log" },
   "microsoft-todo": { "from": "community", "uses": ["identity", "audit", "export"], "enterprise": "a team's shared To Do or Planner lists through the organisation's own Entra tenant, with admin consent, a per-tenant policy for what may leave the device, and every sync in the audit log" }
  }
 }
