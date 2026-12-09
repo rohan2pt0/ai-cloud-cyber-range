@@ -160,7 +160,7 @@ flowchart LR
 ```
 
 Trust boundaries crossed: the device, the share path, the person's cloud account, the air between two screens.
-Each has a threat model in `governance/threat-models.json` (`move-phone`, `sync-join`, `sync-mailbox`, `lifeos-backup`, `life-os-onedrive-backup`, `life-os-todo-sync`, `lifeos-lock`, `lifeos-vault`, `hosted-apps`, `command-door`).
+Each has a threat model in `governance/threat-models.json` (`move-phone`, `sync-join`, `sync-mailbox`, `lifeos-backup`, `life-os-onedrive-backup`, `life-os-todo-sync`, `life-os-onenote`, `lifeos-lock`, `lifeos-vault`, `hosted-apps`, `command-door`).
 
 ### 3b. An AI question (tier 2 and 3)
 
@@ -320,14 +320,14 @@ flowchart LR
 |---|---|---|---|---|---|
 | 1 · device storage | lifeos-lock, lifeos-vault, kit-lock, lifeos-share-in, hosted-apps | 50 | 38 | 11 | 1 |
 | 2 · share path | lifeos-backup, move-phone | 20 | 17 | 3 | 0 |
-| 3 · cloud account | life-os-bank-mail, sync-mailbox, life-os-todo-sync, sync-join | 30 | 19 | 11 | 0 |
+| 3 · cloud account | life-os-bank-mail, sync-mailbox, life-os-todo-sync, life-os-onenote, sync-join | 38 | 25 | 13 | 0 |
 | 4 · between screens | (the pairing code: move-phone, sync-mailbox, sync-join, counted in rows 2 and 3) | | | | |
 | 5 · private network | estate-sms-inbox, estate-web-push, govern-on-device | 24 | 21 | 3 | 0 |
 | 6 · model output | deterministic-backbone | 9 | 9 | 0 | 0 |
 | 7 · static host, public internet | command-door, threat-news, scheme-watch, wind-flag, ci-mirror-and-second-host | 37 | 29 | 6 | 2 |
 | 8 · the build pipeline (CI token, AI-written code) | dispatcher | 8 | 7 | 1 | 0 |
 
-Totals: **24 threat models, 204 threats**: 163 mitigated with proof, 38 accepted with a review date, 3 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
+Totals: **25 threat models, 212 threats**: 169 mitigated with proof, 40 accepted with a review date, 3 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
 The six `sync-mailbox` threats are accepted for the design stage only, with the mitigation each build must ship, review 2026-12-20.
 
 ## 8. Deployment by scenario: what is on in each
@@ -416,7 +416,7 @@ control. **Medium**: contained, or already dated with a fix.
 | R3 | **High** · known vulnerabilities | 1 (tier 2 and 3 containers, CI) | Known-vulnerable dependencies on `main` | GitHub reported 13 open alerts on push, 2026-12-03 (1 critical, 3 high, 7 moderate, 2 low); their detail was not readable from the session that wrote this | Triage the critical and high ones first, then patch or record a dated exception. Queue `dependabot-round` (due 2026-12-03) |
 | R4 | **High** · delivery SPOF | 1 (GitHub Actions), 3c (autobuild) | No open-model builder works from GitHub, so the build loop stops and work falls back to paid sessions | First dispatcher run 2026-12-03 (run 47105194484): OpenCode Go out of balance, Gemini overloaded, the OpenRouter secret most likely not set | The owner adds `OPENROUTER_API_KEY` and `GEMINI_API_KEY` as repository secrets, or tops up OpenCode Go. Queue `builder-actions-secrets` (overdue), `dispatch-live-watch` |
 | R5 | **High** · availability SPOF | 1 (tier 2 hub) | In the reference estate (A), one machine carries the hub, the AI gateway, sync, push, the audit log and the password vault: if it is lost, so are they, and so is any backup kept only on it | `./securax resilience` flags backup, ransomware recovery and online access as critical when no second node or off-site backup is set; run it on your own machines for your real picture | A second node (a small VPS) and `./securax backup offsite`; doc 131, scenario B in section 8 |
-| R6 | **High** · weakest trust boundary | 1 (OneDrive), 7 (boundary 3) | The person's cloud account holds the most accepted threats: a stolen device token reads the whole mailbox (`bm-i2`); the planned Drive mailbox has six design-stage threats | Boundary 3: 9 of 21 threats accepted (table in section 7) | Narrowest scopes and short-lived tokens; build the six `sync-mailbox` mitigations before that path ships (review 2026-12-20) |
+| R6 | **High** · weakest trust boundary | 1 (OneDrive), 7 (boundary 3) | The person's cloud account holds the most accepted threats: a stolen device token reads the whole mailbox (`bm-i2`); the planned Drive mailbox has six design-stage threats | Boundary 3: 11 of 29 threats accepted (table in section 7) | Narrowest scopes and short-lived tokens; build the six `sync-mailbox` mitigations before that path ships (review 2026-12-20) |
 | R7 | **High** · AI-written code | 3c (autobuild), 7 (boundary 8) | A model's patch reaches `main` through the dispatcher's automatic merge | Mitigated in code: the build job holds no write token; a PR touching workflows, gates, the queue or a strong-tier path never merges itself; four checks or more, all green (threat model `dispatcher`). Its last line of defence is the GitHub rule that R1 lacks | R1's ruleset fix closes the remaining gap |
 | R8 | Medium · availability | 1 (Pages) | One static host is live; if GitHub Pages is down, a person who never opened the apps cannot get them (people who did keep a cached copy) | Queue `pages-second-host` open | A second host built from the GitLab mirror (due 2026-12-17) |
 | R9 | Medium · people SPOF | all | One operator holds the secrets, the ruleset, billing and the recovery escrow (`bk-i3` accepted) | Doc 131 register: "the operator" | A named second person with sealed break-glass steps (doc 84) |
