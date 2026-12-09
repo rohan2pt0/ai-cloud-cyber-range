@@ -999,6 +999,22 @@ window.SECURAX_FEATURES = {
    "shows": "the Life OS Money tab (Money health) and a quarterly review in your calendar",
    "light": "green",
    "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
+  },
+  {
+   "id": "microsoft-todo",
+   "group": "Your own tools",
+   "icon": "list-checks",
+   "name": "Two-way Microsoft To Do",
+   "what": "Signed in to Microsoft, your open To Do items sit at the top of Today. Tick one here and it is done in To Do too; one finished in To Do leaves here on the next refresh. Any Inbox step can go to a To Do list called Life OS with one tap, so it shows in the To Do and Outlook you already open; the Life OS then keeps only its id, never a second copy. Changes wait on the device when offline and go when the network is back, never twice. Microsoft limits a browser app's sign-in to 24 hours, so it syncs while the app is open and asks you to sign in again in one calm line.",
+   "cmd": "./securax open",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-09",
+   "outcome": "One task list instead of two: what you tick in either place is done in both, and your next steps reach the Microsoft apps you already open every day.",
+   "shows": "the top of the Life OS Today tab (Open tasks), the Inbox (Send to To Do) and the Life OS list in Microsoft To Do",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
   }
  ]
 };
