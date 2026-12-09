@@ -54,7 +54,9 @@ def test_publish_writes_second_host(tmp_path, monkeypatch):
 
 def test_publish_rejects_non_https_and_empty(tmp_path, monkeypatch):
     assert _publish(tmp_path, monkeypatch, "http://example.test/") == ["", ""]
-    assert _publish(tmp_path, monkeypatch, "") == ["", ""]
+    # an empty variable means "not set here": brand.env's own address is used (https://securax.pages.dev/ since 2026-12-09)
+    brand = next(ln.split("=", 1)[1].strip() for ln in (ROOT / "brand.env").read_text("utf-8").splitlines() if ln.startswith("SECOND_HOST_URL="))
+    assert _publish(tmp_path, monkeypatch, "") == [brand if brand.startswith("https://") else ""] * 2
 
 
 def test_apps_read_second_host():

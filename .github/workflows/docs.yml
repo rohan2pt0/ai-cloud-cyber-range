@@ -57,10 +57,15 @@ jobs:
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && (vars.SITE_PAGES == 'true' || vars.DOCS_PAGES == 'true')
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5
         with: { enablement: true }
+      # The apps that hold a person's private data live only on their own origin (queue own-origin-hosting): the GitHub Pages
+      # copy gets a page that sends people there; the Cloudflare deploy below still publishes website/ unchanged.
+      - name: GitHub Pages copy, with the apps moved to their own origin
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && (vars.SITE_PAGES == 'true' || vars.DOCS_PAGES == 'true')
+        run: python3 tools/pwa_publish.py ghpages website _ghpages
       - name: Keep the built site for publishing
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && (vars.SITE_PAGES == 'true' || vars.DOCS_PAGES == 'true')
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5
-        with: { path: website }
+        with: { path: _ghpages }
       # Second static host (queue second-static-host): the SAME built website/ folder also goes to Cloudflare Pages, so
       # GitHub Pages is not the only place the site lives. Without both secrets it logs one line and succeeds; a failure
       # here never fails the docs job (continue-on-error). Needs CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages > Edit)
