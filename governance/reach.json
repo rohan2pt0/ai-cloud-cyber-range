@@ -103,6 +103,17 @@
    ]
   },
   {
+   "id": "architecture-map",
+   "name": "Architecture map",
+   "phone": "full",
+   "form": "doc 138 in the published docs, its diagrams drawn by the Mermaid that ships with them (no outside script)",
+   "state": "done",
+   "where": "docs/securax/138-ARCHITECTURE-MAP.md",
+   "covers": [
+    "hub:Architecture map"
+   ]
+  },
+  {
    "id": "govern",
    "name": "Govern",
    "phone": "full",

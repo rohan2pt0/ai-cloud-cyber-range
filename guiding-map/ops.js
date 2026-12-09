@@ -8354,7 +8354,8 @@
         resting.forEach(function (t) { sh += tile(t); });
         sh += '</div></details>';
       }
-      sh += '<button role="menuitem" onclick="location.href=\'hub.html\'">\u25C6 All apps</button><button role="menuitem" onclick="gmSimple(true)">Back to simple</button></div></details></div></div>';
+      // All apps lives once, in the Menu (owner 2026-12-01 and again 2026-12-09: it showed twice)
+      sh += '<button role="menuitem" onclick="gmSimple(true)">Back to simple</button></div></details></div></div>';
     }
     h += noteFabHTML();
     document.body.insertAdjacentHTML("beforeend", sh + h);

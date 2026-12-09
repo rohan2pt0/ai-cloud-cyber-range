@@ -1,4 +1,5 @@
 [
+ { "date": "2026-12-09", "text": "On your phone, All apps again lists everything that opens without a laptop: the estate map, the cockpit, the controls, Vantage, the docs and now the architecture map, whose diagrams draw again. Every Guide button opens its guide, and All apps appears once." },
  { "date": "2026-12-09", "text": "Sign in with Microsoft is now one tap: the app brings its own Microsoft registration, so you never visit the Azure portal or paste an ID. Your own app's ID still works, under Use a different Microsoft app." },
  { "date": "2026-12-09", "text": "You can now see your OneDrive backups at a glance: when the last one ran, how many copies are kept, and one button for the one thing that needs you. Restoring lets you pick any kept copy and shows what it would replace before anything changes, with 30 minutes to undo." },
  { "date": "2026-12-09", "text": "Signed in to Microsoft, your Life OS now backs itself up to your own OneDrive whenever you use it and something changed: always encrypted, with a week of daily copies, a month of weekly ones and a year of monthly ones kept for you." },
