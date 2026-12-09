@@ -109,7 +109,46 @@ def publish(out: pathlib.Path) -> dict:
     return result
 
 
+MOVED_APPS = ("app", "vantage", "command")
+MOVED_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moved</title><meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url={target}">
+<style>body{{font:17px/1.5 system-ui,sans-serif;max-width:34em;margin:3em auto;padding:0 16px;color:#1c1c1e;background:#fff}}
+@media (prefers-color-scheme:dark){{body{{color:#f2f2f7;background:#111}}a{{color:#8ab4ff}}}}</style>
+<script>location.replace({target_js} + location.search + location.hash);</script>
+</head><body><p>This app now lives at its own address, so your data does not share a browser origin with other sites.</p>
+<p><a href="{target}">Open it at {target}</a></p></body></html>
+"""
+
+
+def ghpages_copy(src: pathlib.Path, dst: pathlib.Path) -> list[str]:
+    """Copy the built site to dst for GitHub Pages, with each app that holds a person's private data replaced by one page
+    that sends them to the same app on SECOND_HOST_URL (queue own-origin-hosting). No worker or app file is left there,
+    so a phone's old service worker for that path finds no sw.js and unregisters. Without a second host, copy unchanged.
+    src is never modified. Returns the apps that were moved."""
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst)
+    host = _second_host()
+    if not host:
+        return []
+    moved = []
+    for sub in MOVED_APPS:
+        if (dst / sub).is_dir():
+            shutil.rmtree(dst / sub)
+            (dst / sub).mkdir()
+            target = host.rstrip("/") + "/" + sub + "/"
+            (dst / sub / "index.html").write_text(MOVED_PAGE.format(target=target, target_js=json.dumps(target)), "utf-8")
+            moved.append(sub)
+    return moved
+
+
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["ghpages"] and len(argv) == 3:              # ghpages SRC DST: the GitHub Pages copy, apps moved out
+        moved = ghpages_copy(pathlib.Path(argv[1]), pathlib.Path(argv[2]))
+        print("GitHub Pages copy: " + (f"moved {', '.join(moved)} to {_second_host()}" if moved else "no second host, copied unchanged"))
+        return 0
     out = pathlib.Path(argv[0]) if argv else ROOT / "website"
     res = publish(out)
     bad = {k: v for k, v in res.items() if k in ("app", "vantage", "command") and v}
