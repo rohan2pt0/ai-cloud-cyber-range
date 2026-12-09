@@ -21,6 +21,7 @@ self.addEventListener("install", e => {
       Promise.all(SHELL.map(u =>
         fetch(new Request(u, { credentials: "same-origin", redirect: "follow" }))
           .then(res => {
+            if (sameOriginMove(res)) return c.put(u, cleanCopy(res));   // a host's clean address (hub.html -> hub)
             if (!cacheable(res)) return;            // 302 to Access, opaque, or error
             return c.put(u, res.clone());
           })
@@ -46,6 +47,19 @@ function cacheable(res) {
   if (res.redirected) return false;
   if (!res.ok) return false;
   return true;
+}
+
+// A host that serves clean addresses (Cloudflare Pages answers /app/hub.html with a 308 to /app/hub) moves a page within this
+// same origin. That is not the stale-shell risk above: the page is ours, so a clean copy (no redirect flag) may be cached and
+// served offline. A redirect to another origin (the Access login, anything else) never counts.
+function sameOriginMove(res) {
+  try {
+    return !!res && res.redirected && res.ok && res.type === "basic" && new URL(res.url).origin === location.origin;
+  } catch (err) { return false; }
+}
+
+function cleanCopy(res) {
+  return new Response(res.clone().body, { status: res.status, statusText: res.statusText, headers: res.headers });
 }
 
 function isAccessRedirect(res) {
@@ -90,6 +104,15 @@ self.addEventListener("fetch", e => {
             statusText: "Access session expired",
             headers: { "Cache-Control": "no-store" }
           });
+        }
+        if (res.redirected) {
+          // A page load must never be answered with a redirected response: the browser refuses it (ERR_FAILED on the phone,
+          // 2026-12-09). Hand the browser a real redirect to where the page now lives; keep a clean copy if it is ours.
+          if (sameOriginMove(res)) {
+            const copy = cleanCopy(res);
+            caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+          }
+          return Response.redirect(res.url, 302);
         }
         if (cacheable(res)) {
           const copy = res.clone();
