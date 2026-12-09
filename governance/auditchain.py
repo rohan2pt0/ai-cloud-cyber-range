@@ -3,18 +3,30 @@
 
     ./securax audit verify [--rotated]    reads the running gateway's log
     python3 governance/auditchain.py [--rotated] < FILE
+    python3 governance/auditchain.py anchor HEAD OFFDIR [YYYY-MM-DD]
+    python3 governance/auditchain.py check-anchor OFFDIR < log   (the check prints and exits non-zero on a problem)
 
 Every audit event carries {boot, seq, prev} and its own hash `h`. The chain continues across restarts: the first event of a
 new run links to the last hash of the run before it, and the sequence number goes on. So a line that was edited, deleted,
 inserted or reordered breaks the chain at that point, and so does a tail deleted before a restart. The gateway also writes an
 `audit_gap` event when its stored head and the log disagree; the verifier always reports it. A log that begins mid-chain is a
-failure (the first lines are missing); pass --rotated when the log was rotated on purpose. Standard library only.
+failure (the first lines are missing); pass --rotated when the log was rotated on purpose.
+
+The head lives on the same machine as the log, so someone who can rewrite both could rewrite history and stay consistent.
+`anchor` copies the tiny head (boot, seq, last hash, time — never log content) to the off-site folder on every backup, and
+`check-anchor` proves the log still holds that line: an edit or a cut after the anchor was taken is named. Standard library only.
 """
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
+import pathlib
+import re
 import sys
+
+ANCHOR_DIR = "audit-anchors"
+MAX_ANCHORS = 400          # a daily anchor for over a year, then the oldest goes: enough to catch a rewrite, small to carry
 
 
 def chain_hash(event: dict) -> str:          # must match apps/llm-gateway/app/main.py
@@ -72,8 +84,106 @@ def verify(lines, rotated: bool = False) -> tuple[int, list[str]]:
     return n, out
 
 
+def anchor(head_path, offdir, today) -> str | None:
+    """Copy the gateway's chain head (boot, seq, prev, ts only — never log content) into offdir/audit-anchors/<today>.json.
+    The head sits on the same machine as the log, so this copy rides the off-site backup: a rewrite of both here is caught.
+    Keeps at most MAX_ANCHORS files. Returns the path written, or None when there is no readable head or the date is bad
+    (never a failure)."""
+    try:
+        head = json.loads(pathlib.Path(head_path).read_text("utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not (isinstance(head, dict) and isinstance(head.get("boot"), str) and isinstance(head.get("seq"), int)
+            and isinstance(head.get("prev"), str) and isinstance(head.get("ts"), str)):
+        return None
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", today or ""):       # the date is the filename: never a path out of the folder
+        return None
+    d = pathlib.Path(offdir) / ANCHOR_DIR
+    out = d / f"{today}.json"
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+        older = sorted(p for p in d.glob("*.json") if p != out)       # drop the oldest first; never the one being written
+        for old in older[: max(0, len(older) + 1 - MAX_ANCHORS)]:
+            try:
+                old.unlink()
+            except OSError:
+                pass
+        out.write_text(json.dumps({k: head[k] for k in ("boot", "seq", "prev", "ts")}, separators=(",", ":")) + "\n")
+    except OSError:
+        return None
+    return str(out)
+
+
+def check_anchor(offdir, log_lines) -> tuple[int, list[str]]:
+    """(anchors checked, problems): the newest off-site anchor must still be a line of the log. Names the anchor when the
+    event it points at was changed after it was written, or cut from the log. No anchors yet returns (0, []) — there is
+    simply nothing anchored to check; the command line still exits non-zero, because it could not prove the log."""
+    d = pathlib.Path(offdir) / ANCHOR_DIR
+    files = sorted(d.glob("*.json"))
+    if not files:
+        return 0, []
+    newest = files[-1]
+    try:
+        a = json.loads(newest.read_text("utf-8"))
+    except (OSError, ValueError):
+        return 1, [f"{newest.stem} anchor: the anchor file cannot be read (is it damaged?)"]
+    if not isinstance(a, dict):
+        return 1, [f"{newest.stem} anchor: the anchor file is not a readable head (is it damaged?)"]
+    want = (a.get("boot"), a.get("seq"))
+    for raw in log_lines:
+        raw = raw.strip()
+        i = raw.find("{")
+        if i < 0:
+            continue
+        try:
+            ev = json.loads(raw[i:])
+        except ValueError:
+            continue
+        c = ev.get("chain") if isinstance(ev, dict) else None
+        if isinstance(c, dict) and (c.get("boot"), c.get("seq")) == want:
+            body = {k: v for k, v in ev.items() if k != "h"}       # the hash the off-site anchor holds must be this line's
+            if ev.get("h") == a.get("prev") and chain_hash(body) == a.get("prev"):
+                return 1, []
+            return 1, [f"{newest.stem} anchor: the anchored event was changed after it was written "
+                       "(the log and the saved head were rewritten together)"]
+    return 1, [f"{newest.stem} anchor: the anchored event is missing from the log — the tail was cut after the anchor was taken"]
+
+
+def _anchor_cli(args) -> int:                             # anchor HEAD OFFDIR [YYYY-MM-DD]
+    if len(args) < 3:
+        print("usage: python3 governance/auditchain.py anchor HEAD OFFDIR [YYYY-MM-DD]")
+        return 2
+    today = args[3] if len(args) > 3 else datetime.date.today().isoformat()
+    out = anchor(args[1], args[2], today)
+    if not out:
+        print("✗ no readable chain head to anchor (is the gateway running?)")
+        return 1
+    print(f"✔ audit chain anchored: {out}")
+    return 0
+
+
+def _check_anchor_cli(args) -> int:                       # check-anchor OFFDIR < log
+    if len(args) < 2:
+        print("usage: python3 governance/auditchain.py check-anchor OFFDIR < log")
+        return 2
+    n, probs = check_anchor(args[1], sys.stdin)
+    for p in probs:
+        print("✗ " + p)
+    if not n:
+        print("no off-site audit anchors found (take a backup with an off-site folder set)")
+        return 1
+    print(f"{'✗' if probs else '✔'} newest off-site anchor checked: "
+          + (f"{len(probs)} problem(s)" if probs else "the log still holds it"))
+    return 1 if probs else 0
+
+
 def main() -> int:
-    n, probs = verify(sys.stdin, rotated="--rotated" in sys.argv[1:])
+    args = sys.argv[1:]
+    if args[:1] == ["anchor"]:
+        return _anchor_cli(args)
+    if args[:1] == ["check-anchor"]:
+        return _check_anchor_cli(args)
+    n, probs = verify(sys.stdin, rotated="--rotated" in args)
     for p in probs:
         print("✗ " + p)
     if not n:
