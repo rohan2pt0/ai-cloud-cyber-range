@@ -160,7 +160,7 @@ flowchart LR
 ```
 
 Trust boundaries crossed: the device, the share path, the person's cloud account, the air between two screens.
-Each has a threat model in `governance/threat-models.json` (`move-phone`, `sync-mailbox`, `lifeos-backup`, `lifeos-lock`, `hosted-apps`, `command-door`).
+Each has a threat model in `governance/threat-models.json` (`move-phone`, `sync-mailbox`, `lifeos-backup`, `lifeos-lock`, `lifeos-vault`, `hosted-apps`, `command-door`).
 
 ### 3b. An AI question (tier 2 and 3)
 
@@ -318,7 +318,7 @@ flowchart LR
 
 | Boundary | Threat models (each counted once, on its main boundary) | Threats | Mitigated with proof | Accepted with a date | Ruled out |
 |---|---|---|---|---|---|
-| 1 · device storage | lifeos-lock, kit-lock, lifeos-share-in, hosted-apps | 42 | 32 | 9 | 1 |
+| 1 · device storage | lifeos-lock, lifeos-vault, kit-lock, lifeos-share-in, hosted-apps | 50 | 38 | 11 | 1 |
 | 2 · share path | lifeos-backup, move-phone | 20 | 17 | 3 | 0 |
 | 3 · cloud account | life-os-bank-mail, sync-mailbox | 13 | 5 | 8 | 0 |
 | 4 · between screens | (the pairing code: move-phone, sync-mailbox, counted in rows 2 and 3) | | | | |
@@ -327,7 +327,7 @@ flowchart LR
 | 7 · static host, public internet | command-door, threat-news, scheme-watch, wind-flag, ci-mirror-and-second-host | 37 | 29 | 6 | 2 |
 | 8 · the build pipeline (CI token, AI-written code) | dispatcher | 8 | 7 | 1 | 0 |
 
-Totals: **19 threat models, 160 threats**: 126 mitigated with proof, 31 accepted with a review date, 3 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
+Totals: **20 threat models, 168 threats**: 132 mitigated with proof, 33 accepted with a review date, 3 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
 The six `sync-mailbox` threats are accepted for the design stage only, with the mitigation each build must ship, review 2026-12-20.
 
 ## 8. Deployment by scenario: what is on in each
