@@ -12,6 +12,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import logging.handlers
 import os
 import pathlib
 import re
@@ -175,11 +176,25 @@ _ZERO = "0" * 64
 # lines are also appended to; with it the gateway can compare the head with the log's real last line at boot.
 AUDIT_HEAD = pathlib.Path(os.getenv("AUDIT_HEAD_FILE", "/var/lib/securax/audit-head.json"))
 AUDIT_LOG_FILE = os.getenv("AUDIT_LOG_FILE", "")
+
+
+def _audit_file_handler(path: str) -> logging.Handler:
+    """The on-volume audit file is bounded so it cannot grow without limit: it rotates at AUDIT_LOG_MAX_BYTES (default
+    20 MB) and keeps AUDIT_LOG_BACKUPS (default 3) old files. A rotated file begins mid-chain, so verify one with
+    `python3 governance/auditchain.py --rotated`."""
+    try:
+        max_bytes = int(os.getenv("AUDIT_LOG_MAX_BYTES", "20000000"))
+        backups = int(os.getenv("AUDIT_LOG_BACKUPS", "3"))
+    except ValueError:                                # a mistyped cap must not stop the gateway or lose the log
+        max_bytes, backups = int("20000000"), int("3")
+    h = logging.handlers.RotatingFileHandler(path, maxBytes=max_bytes, backupCount=backups, encoding="utf-8")
+    h.setFormatter(logging.Formatter("%(message)s"))
+    return h
+
+
 if AUDIT_LOG_FILE:
     try:
-        _fh = logging.FileHandler(AUDIT_LOG_FILE, encoding="utf-8")
-        _fh.setFormatter(logging.Formatter("%(message)s"))
-        audit.addHandler(_fh)
+        audit.addHandler(_audit_file_handler(AUDIT_LOG_FILE))
     except OSError:
         pass                                          # the stdout log still carries every event
 
