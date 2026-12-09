@@ -5330,7 +5330,14 @@
     }
     return Promise.resolve("gone");
   }
-  var tdBusy = false;
+  var tdBusy = false, tdTimer = null;
+  function tdWake() {                                      // one timer, only while a change waits, set for its own retry time
+    if (tdTimer) { clearTimeout(tdTimer); tdTimer = null; }
+    var q = tdQ(), t = msTok();
+    if (!q.length || !t || t.stale) return;
+    var at = Math.min.apply(null, q.map(function (o) { return o.next || 0; }));
+    tdTimer = setTimeout(function () { tdTimer = null; gmTodoFlush(); }, Math.max(5000, at - Date.now()));
+  }
   window.gmTodoFlush = function () {
     if (tdBusy || !msTok()) return Promise.resolve(0);
     var due = tdQ().filter(function (o) { return (o.next || 0) <= Date.now(); });
@@ -5355,7 +5362,7 @@
         });
       });
     });
-    return chain.then(function () { tdBusy = false; if (done) { gmTouch("To Do updated (" + done + ")", "your Microsoft To Do"); renderAll(); } return done; },
+    return chain.then(function () { tdBusy = false; tdWake(); if (done) { gmTouch("To Do updated (" + done + ")", "your Microsoft To Do"); renderAll(); } return done; },
       function () { tdBusy = false; return done; });
   };
   // Tick here, done in To Do. The screen changes at once; the queue carries it to Microsoft.
@@ -5418,7 +5425,6 @@
     else if (sd) window.gmTodoSend(sd);
     else window.gmMsConnect();
   });
-  setInterval(function () { try { if (tdQ().length && (typeof document === "undefined" || document.visibilityState !== "hidden")) gmTodoFlush(); } catch (e) {} }, 60000);
   function tdSigninHTML() {
     var t = msTok();
     if (!t || !t.stale) return "";
