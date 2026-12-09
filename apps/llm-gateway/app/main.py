@@ -196,7 +196,7 @@ def _audit_file_handler(path: str) -> logging.Handler:
         max_bytes = int(os.getenv("AUDIT_LOG_MAX_BYTES", "20000000"))
         backups = int(os.getenv("AUDIT_LOG_BACKUPS", "3"))
     except ValueError:                                # a mistyped cap must not stop the gateway or lose the log
-        max_bytes, backups = int("20000000"), int("3")
+        max_bytes, backups = 20_000_000, 3
     h = logging.handlers.RotatingFileHandler(path, maxBytes=max_bytes, backupCount=backups, encoding="utf-8")
     h.setFormatter(logging.Formatter("%(message)s"))
     return h
