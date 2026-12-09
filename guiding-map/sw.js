@@ -5,7 +5,6 @@ const BUILD = new URL(self.location.href).searchParams.get("b") || "dev";
 const CACHE = "guiding-map-securax-" + BUILD;
 const SHELL = [
   "./",
-  "./index.html",
   "./hub.html",
   "./map.html",
   "./features.js",
@@ -74,7 +73,7 @@ self.addEventListener("fetch", e => {
     e.respondWith((async () => {
       const t = ["st", "sx", "su"].map(k => url.searchParams.get(k)).filter(Boolean).join("\n").slice(0, 20000);
       const c = await caches.open("gm-share"); await c.put("./shared-text", new Response(t));
-      return Response.redirect(new URL("./index.html#shared", url).href, 303);
+      return Response.redirect(new URL("./#shared", url).href, 303);
     })());
     return;
   }
@@ -98,7 +97,7 @@ self.addEventListener("fetch", e => {
         }
         return res;
       })
-      .catch(() => caches.match(req).then(r => r || caches.match("./index.html")))
+      .catch(() => caches.match(req).then(r => r || caches.match("./")))
   );
 });
 
@@ -113,13 +112,13 @@ self.addEventListener("push", e => {
     badge: "./icon-192.png",
     tag: d.tag || "gm-nudge",
     renotify: false,
-    data: { url: d.url || "./index.html" }
+    data: { url: d.url || "./" }
   }));
 });
 
 self.addEventListener("notificationclick", e => {
   e.notification.close();
-  const target = (e.notification.data && e.notification.data.url) || "./index.html";
+  const target = (e.notification.data && e.notification.data.url) || "./";
   e.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
       for (const c of cs) if ("focus" in c) return c.focus();
