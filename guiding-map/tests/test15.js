@@ -74,7 +74,7 @@ setTimeout(()=>{
     w2.swT(oi>=0?oi:0);
     const txt=w2.document.getElementById('sections').innerHTML;
     ok("automatic backup row appears", txt.includes("Backed up automatically")&&txt.includes("12 daily snapshots"), txt.slice(0,80));
-    ok("restore path is offered", txt.includes("gmSnapList()")&&txt.includes('id="snapList"'));
+    ok("restore path is offered", (txt.includes("gmSnapList()")||txt.includes('data-gm="gmSnapList"'))&&txt.includes('id="snapList"'));
     ok("'never backed up' is not shown while snapshots exist", !txt.includes("No local backup has ever been taken"));
     finish();
    },700);

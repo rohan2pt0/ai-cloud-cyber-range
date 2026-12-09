@@ -32,7 +32,7 @@ setTimeout(() => {
   ok("one line when real data has no backup", L.length === 1, L.length + " lines");
   ok("the line names the number of days", !!L[0] && /20 days of changes live only on this phone\./.test(L[0].textContent), L[0] && L[0].textContent);
   const btns = L[0] ? [...L[0].querySelectorAll("button")].filter(b => /Save a copy/.test(b.textContent)) : [];
-  ok("one button calls the existing backup action", btns.length === 1 && /gmExportNow/.test(btns[0].getAttribute("onclick") || ""), btns.length && btns[0].getAttribute("onclick"));
+  ok("one button calls the existing backup action", btns.length === 1 && /gmExportNow/.test(btns[0].getAttribute("onclick") || btns[0].getAttribute("data-gm") || ""), btns.length && btns[0].getAttribute("onclick"));
   ok("attention is amber, never red", !!L[0] && /--amber/.test(L[0].getAttribute("style") || "") && !/--red/.test(L[0].getAttribute("style") || ""), L[0] && L[0].getAttribute("style"));
 
   // 2. A backup 9 days old: changes since then live only here.

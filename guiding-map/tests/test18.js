@@ -54,7 +54,7 @@ setTimeout(()=>{
   const before=Object.keys(w.S.okrs).length; w.gmUndo();
   ok("…and calling it wipes nothing", JSON.parse(w.localStorage.getItem("sovS")).okrs.length===before && w.localStorage.getItem("gm_undo")===null);
   w.gmSnap("ticked a box"); w.renderAll(); w.goTab("today");
-  ok("a fresh undo says what it does and can be dismissed", txt().includes("Undo puts everything back") && !!d.querySelector('[onclick="gmUndoDismiss()"]'));
+  ok("a fresh undo says what it does and can be dismissed", txt().includes("Undo puts everything back") && !!d.querySelector('[data-gm="gmUndoDismiss"]'));
   w.gmUndoDismiss();
   ok("dismiss removes it", w.localStorage.getItem("gm_undo")===null);
   // recovery asks first

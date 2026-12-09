@@ -124,7 +124,7 @@ setTimeout(() => {
   ok("one finding open, the rest under Later (n), folded", items.length === L.length && card.querySelector(".gm-mh-item .gm-fix-best") && /Later \(\d+\)/.test(card.querySelector("details.gm-mh-later > summary").textContent) && !card.querySelector("details.gm-mh-later").open);
   ok("the open finding has one button", items[0] && items[0].querySelectorAll(".gm-fix-best button").length === 1);
   ok("each finding shows rupees a year freed or cover gained", items.every(it => /a year freed|cover \+|to move back/.test(it.querySelector(".gm-mh-n") ? it.querySelector(".gm-mh-n").textContent : "")), items.map(it => it.getAttribute("data-issue")).join());
-  ok("an Add to calendar for the quarterly review, from the one registry", !!card.querySelector("[onclick=\"gmCalendar('mhealth')\"]") && w.gmCalendarICS("mhealth").includes("UID:securax-gm-money-health@local") && w.gmCalendarICS("mhealth").includes("RRULE:FREQ=YEARLY;BYMONTH=1,4,7,10;BYDAY=3SA"));
+  ok("an Add to calendar for the quarterly review, from the one registry", !!card.querySelector("[data-gm=\"gmCalendar\"][data-arg=\"mhealth\"]") && w.gmCalendarICS("mhealth").includes("UID:securax-gm-money-health@local") && w.gmCalendarICS("mhealth").includes("RRULE:FREQ=YEARLY;BYMONTH=1,4,7,10;BYDAY=3SA"));
   ok("education, not advice; your decision", /Education, not advice: your decision/.test(card.textContent) && /SEBI-registered/.test(card.textContent));
   ok("the screen shows no NaN, Infinity or a negative rupee", !/NaN|Infinity|-₹|−₹/.test(card.textContent));
   // asked once: a policy row added by one tap carries example numbers to correct
