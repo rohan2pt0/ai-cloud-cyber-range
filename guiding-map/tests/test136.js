@@ -50,7 +50,7 @@ setTimeout(() => {
     if (items && vocab) {
       items.value = "Passed CCSP! Pete Zerger videos\nCCSP: Pete Zerger + Sybex";
       vocab.value = "Pete Zerger";
-      const go = own.querySelector('[onclick="gmIntelGo()"]');
+      const go = own.querySelector('[data-gm="gmIntelGo"]');
       if (go) go.click();
     }
     const out = d.getElementById("intelOut");

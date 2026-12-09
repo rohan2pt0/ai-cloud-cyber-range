@@ -7942,7 +7942,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<label class="f-label">2. What actually happened?</label><textarea rows="2" id="aar2"></textarea>'
       + '<label class="f-label">3. Why the difference?</label><textarea rows="2" id="aar3"></textarea>'
       + '<label class="f-label">4. What will you do differently \u2014 one thing?</label><textarea rows="2" id="aar4"></textarea>'
-      + '<button class="btn btn-p" style="margin-top:6px" onclick="gmAarSave()">Save this month\u2019s review</button></div>';
+      + '<button class="btn btn-p" style="margin-top:6px" data-gm="gmAarSave">Save this month\u2019s review</button></div>';
     if (log.length) {
       h += '<div class="cat-t" style="margin-top:14px">Past reviews</div>';
       log.slice(-6).reverse().forEach(function (e) {
@@ -8465,9 +8465,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         + 'Edits merge per field by timestamp, so the phone and the laptop no longer overwrite each other. '
         + 'Your data stays on your own SecuRAX gateway \u2014 no third party.</div>'
         + (c.access ? '<div class="info">Another device: open <b>' + esc(location.host) + '</b> there and sign in. It pairs itself.</div>'
-          : '<button class="btn btn-p" data-sync-share onclick="gmSyncShare()">Add another device</button>'
+          : '<button class="btn btn-p" data-sync-share data-gm="gmSyncShare">Add another device</button>'
             + '<div class="f-label" style="text-transform:none;letter-spacing:0;margin:6px 0 10px">Sends a link to your own phone, iPad or laptop (AirDrop, Nearby Share or a note to yourself). Opening it there turns sync on: nothing to type. It holds your sync key, so send it to no one else.</div>')
-        + '<button class="btn btn-s" onclick="gmSyncOff()">Turn sync off</button>';
+        + '<button class="btn btn-s" data-gm="gmSyncOff">Turn sync off</button>';
     } else if (estateUp) {
       // only where this page's own address answered as a SecuRAX estate (gmEstateProbe): the address is then real, never invented
       h += moveHTML() + '<div class="info">This page comes from <b>your own SecuRAX estate</b>, so your devices can also stay in step through it, not a cloud service. '
@@ -8476,7 +8476,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         + '<label class="f-label">Estate sync URL</label><input id="syUrl" value="' + esc(location.origin + "/sync") + '">'
         + '<label class="f-label">Device token</label><input id="syKey" placeholder="your estate sync token">'
         + '<label class="f-label">Your row id (anything, same on every device)</label><input id="syUser" placeholder="me">'
-        + '<button class="btn btn-s" onclick="gmSyncSave()">Turn sync on</button></details>';
+        + '<button class="btn btn-s" data-gm="gmSyncSave">Turn sync on</button></details>';
     } else {
       // no estate answers here (a Pages copy, a file, a laptop that is off): the move works anyway, and no form asks for an address
       h += moveHTML();
@@ -8686,7 +8686,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (!calm || Object.keys((typeof S !== "undefined" && S.daily) || {}).length) h += strengthHTML(); else emaUpdate();
     if (rec) {
       h += '<div class="foot">Cadence paused until ' + esc(rec.until.slice(0, 10))
-        + '. Nothing is stacking up. <button type="button" class="gm-link" onclick="gmRecoveryOff()">End early</button></div>';
+        + '. Nothing is stacking up. <button type="button" class="gm-link" data-gm="gmRecoveryOff">End early</button></div>';
     }
     return h + '</div>';
   }
@@ -8896,7 +8896,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var vOnly = G("gm_vitalonly", false);
     h += '<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn-sm" style="flex:1;background:'
       + (vOnly ? "var(--gold);color:#0d1f35" : "var(--cardAlt);color:var(--text)")
-      + '" onclick="gmVitalOnly()">' + (vOnly ? "\u2605 Showing the vital few only" : "\u2606 Show only the vital few (80/20)") + '</button></div>';
+      + '" data-gm="gmVitalOnly">' + (vOnly ? "\u2605 Showing the vital few only" : "\u2606 Show only the vital few (80/20)") + '</button></div>';
     var nextIdx = -1;
     for (var ni = 0; ni < STACK.length; ni++) { if (layerPct(STACK[ni]) < 100) { nextIdx = ni; break; } }
     var hiddenLayers = 0;
@@ -9519,7 +9519,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<svg viewBox="0 0 280 56" width="100%" style="max-width:420px;display:block" role="img" aria-label="' + days + ' sunrises since you were last here"><rect width="280" height="56" rx="10" fill="#132a47"/><path d="M0 50 H280" stroke="#e9c99a" stroke-opacity=".35"/>' + suns + '</svg>'
       + '<div style="font-weight:800;margin-top:8px">Welcome back. ' + days + ' sunrises while you were away.</div>'
       + '<div style="font-size:13px;color:var(--muted);margin-top:2px">' + (lines.length ? lines.join(" · ") : "Nothing changed in your numbers. The world waited.") + '</div>'
-      + '<button type="button" class="btn-sm" style="margin-top:8px" onclick="gmSeenOk()">Got it</button></div>';
+      + '<button type="button" class="btn-sm" style="margin-top:8px" data-gm="gmSeenOk">Got it</button></div>';
   };
 
   /* Last month, in review (immersive-real, owner 2026-11-23): in the first seven days of a month the app writes last month's
@@ -9577,7 +9577,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + (a.slipped.length ? '<div style="font-size:12.5px;color:var(--muted);margin-top:6px">Room to grow</div><ul style="margin:2px 0 0;padding-inline-start:18px">' + a.slipped.map(li).join("") + '</ul>' : "")
       + '<div style="font-size:12.5px;color:var(--muted);margin-top:8px">If you like, pick one change for this month:</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">'
       + a.choices.map(function (c, i) { return '<button type="button" class="btn-sm gm-aar-pick" onclick="gmMonthAARPick(' + i + ')">' + esc(c) + '</button>'; }).join("") + '</div>'
-      + '<button type="button" class="btn-sm gm-aar-ok" style="margin-top:8px" onclick="gmMonthAARSeen()">Got it</button></div>';
+      + '<button type="button" class="btn-sm gm-aar-ok" style="margin-top:8px" data-gm="gmMonthAARSeen">Got it</button></div>';
   };
 
   /* Your own wind on the summit flag (immersive-real, owner 2026-11-23): with one tap of consent the app asks the device for a rough
@@ -9700,7 +9700,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       // A "Rent" bill next to rent coming in may be the same money counted twice: ask once, one tap (owner 2026-11-20)
       var rb = fixedList().filter(function (x) { return /^rent\b/i.test(String(x.name || "")) && num(x.amt) > 0; })[0], rq = G("gm_rent_q", "");
       if (rb && rentIn().gross > 0 && !rq) h += '<div class="gm-rentq" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--cardAlt);font-size:13px">Is <b>' + esc(rb.name) + ' ' + rs(monthlyOf(rb)) + '</b> rent you pay, or the rent your tenants pay you? Rent coming in is already counted as income.'
-        + '<div style="margin-top:6px"><button type="button" class="btn-sm" onclick="gmRentQ(\'pay\')">We pay it</button> <button type="button" class="btn-sm" onclick="gmRentQ(\'in\',\'' + rb.id + '\')">It comes in: remove the bill</button></div></div>';
+        + '<div style="margin-top:6px"><button type="button" class="btn-sm" data-gm="gmRentQ" data-arg="pay">We pay it</button> <button type="button" class="btn-sm" onclick="gmRentQ(\'in\',\'' + rb.id + '\')">It comes in: remove the bill</button></div></div>';
       if (r.est) h += '<div style="font-size:12.5px;color:var(--muted);margin-top:6px">After next month’s check-in you see your real spend. Until then the variable part is your profile’s spending less the fixed bills.</div>';
     }
     if (rw) {
@@ -9717,10 +9717,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         + '<div class="gm-ck"><label class="f-label">Balance in ' + (two ? esc(nm.me) + "’s" : "your") + ' main account(s) today<input id="gmCkMe" inputmode="decimal" placeholder="₹ rough is fine"></label>'
         + (two ? '<label class="f-label">Balance in ' + esc(nm.partner) + '’s main account(s) today<input id="gmCkPt" inputmode="decimal" placeholder="₹ rough is fine"></label>' : '') + '</div>'
         + (ins && ins.total > 0 ? '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px"><input type="checkbox" id="gmCkMsg" value="' + Math.round(ins.total) + '">Your messages show ' + rs(ins.total) + ' going out: use it as the variable figure</label>' : '')
-        + '<button class="btn btn-p" type="button" data-haptic="success" style="margin-top:10px" onclick="gmCheckinSaveForm()">Save this month</button>'
+        + '<button class="btn btn-p" type="button" data-haptic="success" style="margin-top:10px" data-gm="gmCheckinSaveForm">Save this month</button>'
         + '<div style="font-size:11.5px;color:var(--muted);margin-top:6px">Variable spend is what is left after money in, money saved, fixed bills and the rise in your balance. No receipts.</div>';
     } else h += '<div style="margin-top:12px;font-size:12.5px;color:var(--muted)">Month-end check-in done on ' + esc(all[now].at || now) + '. Next one on the 1st.</div>';
-    h += '<div style="margin-top:8px"><button class="btn-sm" type="button" style="background:var(--cardAlt);color:var(--text)" onclick="gmCalendar(\'money\')">Add to calendar</button></div>';
+    h += '<div style="margin-top:8px"><button class="btn-sm" type="button" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalendar" data-arg="money">Add to calendar</button></div>';
     var s = scSeries().slice(-3);
     if (s.length) {
       h += '<div style="margin-top:10px;font-size:12px;color:var(--muted)">Last ' + s.length + ' month' + (s.length === 1 ? "" : "s") + ' of variable spend</div>';
@@ -9813,7 +9813,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + 'Starting late is normal and is not disqualifying; the arithmetic simply gets less forgiving, so the response is a higher savings rate, not despair.');
     h += exampleWarn();
     h += gmDataChecksHTML() + gmMixHTML() + gmNumbersCard() + lifeInputs();
-    if (profOK()) h += '<div style="margin:12px 0"><button type="button" class="gm-quiet gm-lifeev-btn" style="min-height:44px" onclick="gmLifeEventShow()">Something changed</button>'
+    if (profOK()) h += '<div style="margin:12px 0"><button type="button" class="gm-quiet gm-lifeev-btn" style="min-height:44px" data-gm="gmLifeEventShow">Something changed</button>'
       + '<div id="gmLifeEvOut" hidden style="margin-top:6px"></div></div>';
     if (!age || !inc) { h += '<div class="info" style="margin-top:12px">Enter at least your age and household income to generate the map.</div></div>'; return h; }
 
@@ -10428,7 +10428,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var items = window.gmLifeEvent(id, lifeEventCtx());
     return '<div style="margin:8px 0 4px"><div style="font-weight:800;font-size:12.5px">' + esc(EVENTS[id].label) + '</div>'
       + items.map(lifeEventRow).join("")
-      + '<button type="button" class="gm-quiet" style="min-height:44px" onclick="gmLifeEventPick(\'\')">Something else changed</button></div>';
+      + '<button type="button" class="gm-quiet" style="min-height:44px" data-gm="gmLifeEventPick" data-arg="">Something else changed</button></div>';
   };
   window.gmLifeEventPick = function (id) {
     var out = document.getElementById("gmLifeEvOut"); if (!out) return;
@@ -11090,9 +11090,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + s.policies.map(function (p, i) { return mhRowHTML(p, i, c.local); }).join("")
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + types.map(function (k) { return '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmMhAdd(\'' + k + '\')">+ ' + esc(MH_TYPES[k][0]) + '</button>'; }).join("") + '</div>'
       + (c.local ? '<div style="font-size:12.5px;font-weight:700;margin-top:10px">Mutual funds: direct or regular?</div>' + s.funds.map(mhFundHTML).join("")
-        + '<button type="button" class="btn-sm" style="margin-top:6px;background:var(--cardAlt);color:var(--text)" onclick="gmMhAddFund()">+ A fund</button>' : "") + '</details>';
+        + '<button type="button" class="btn-sm" style="margin-top:6px;background:var(--cardAlt);color:var(--text)" data-gm="gmMhAddFund">+ A fund</button>' : "") + '</details>';
     h += mhBenchHTML(c)
-      + '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px"><button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmCalendar(\'mhealth\')">Add the quarterly review to calendar</button></div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px"><button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalendar" data-arg="mhealth">Add the quarterly review to calendar</button></div>'
       + '<div class="gm-mh-edu" style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:8px">Education, not advice: your decision. These are general rules worked out on your own numbers by code, with no AI; for a recommendation on a product, ask a SEBI-registered investment adviser. Everything stays on this device.</div>';
     return h + '</div>';
   };
@@ -11197,7 +11197,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return '<details class="gm-ppl" style="margin-top:6px"><summary class="gm-inl" style="cursor:pointer;font-size:12.5px">+ Someone who matters</summary>'
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px"><input id="gmPplN" aria-label="Name" placeholder="Name" maxlength="40" style="flex:1 1 140px;min-width:0">'
       + '<select id="gmPplD" aria-label="Day">' + dy + '</select><select id="gmPplM" aria-label="Month">' + mo + '</select>'
-      + '<button type="button" class="btn-sm" onclick="gmPeopleSave()">Save</button></div>'
+      + '<button type="button" class="btn-sm" data-gm="gmPeopleSave">Save</button></div>'
       + (list ? '<div style="font-size:12px;color:var(--muted);margin-top:6px">' + list + '</div>' : '') + '</details>';
   }
   window.gmComingUp = function () {
@@ -11680,7 +11680,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     h += homeHtml.join("");
     if (!P.length) h += '<div class="info">Nothing added yet. Start from the worked example and overwrite the numbers \u2014 correcting something wrong is far quicker than filling something blank.</div>'
       + tplBtn("gmTplProp()", "Start from a worked example");
-    h += '<button class="btn btn-p" onclick="gmPropAdd()">Add a property</button>';
+    h += '<button class="btn btn-p" data-gm="gmPropAdd">Add a property</button>';
     return h + '</div>';
   }
 
@@ -11967,7 +11967,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<div style="font-size:11.5px;color:var(--muted);margin-top:-2px">The thin line marks healthy. Weakest first.</div>'
       + '<div class="gm-vitals-line" style="font-size:12.5px;line-height:1.5">' + (short.score >= 1 ? "All seven are healthy this week. Keep the systems running." : esc(short.label) + ': ' + esc(short.system)) + '</div>'
       + (rows.some(function (r) { return r.key === "checkup" && r.score < 1; })
-        ? '<button type="button" class="btn-sm" style="min-height:44px;margin-top:6px" onclick="gmCheckupDone()">I had my check-up this year</button>' : "")
+        ? '<button type="button" class="btn-sm" style="min-height:44px;margin-top:6px" data-gm="gmCheckupDone">I had my check-up this year</button>' : "")
       + '<details class="gm-later" style="margin-top:6px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px;min-height:44px;display:flex;align-items:center">How we worked this out</summary>'
       + rows.map(function (r) { return '<div style="font-size:12px;color:var(--muted);padding:3px 0">' + esc(r.detail) + '</div>'; }).join("")
       + '</details></div>';
@@ -13399,7 +13399,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<div style="font-weight:700">' + v.title + '</div>'
       + '<div class="muted" style="line-height:1.55;margin:2px 0 8px">' + v.line + (v.proven ? " " + v.proven : "") + '</div>'
       + bkBtn(v)
-      + (v.s === "off" ? "" : '<div style="margin-top:8px"><button type="button" class="btn-sm" data-bk-restore style="background:transparent;color:var(--muted);padding:9px 4px;min-height:44px" onclick="gmMsRestore()">Restore from a backup…</button></div>')
+      + (v.s === "off" ? "" : '<div style="margin-top:8px"><button type="button" class="btn-sm" data-bk-restore style="background:transparent;color:var(--muted);padding:9px 4px;min-height:44px" data-gm="gmMsRestore">Restore from a backup…</button></div>')
       + '</div>';
   }
   // Today hears about backups only when the person is needed: the phrase to save, a failure with no good copy for days,
@@ -13644,21 +13644,21 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         + '<div class="info">Connected. Today\u2019s calendar and your open To Do items appear at the top of Today; tick one there and it is done in To Do too. Any Inbox step can go to a To Do list called \u201cLife OS\u201d with one tap (Send to To Do). Sticky Notes cannot be read by any app, so keep quick notes in To Do. '
         + 'Backups go to a private app folder in OneDrive that only this app can see, not your general Documents.</div>'
         + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
-        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmMsPull()">Refresh now</button>'
-        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmMsOff()">Disconnect</button></div>'
+        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmMsPull">Refresh now</button>'
+        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmMsOff">Disconnect</button></div>'
         + window.gmOnHTML();
       if (G("gm_sync_od", null)) {
         var odl = G("gm_sync_od_last", null), odf = G("gm_sync_od_fails", 0);
         h += '<div class="info" style="margin-top:10px"><b>\u2601\ufe0f Syncing through OneDrive</b> \u2014 your devices stay in step over the internet, laptop on or off. Encrypted on this device; Microsoft sees ciphertext only. '
           + (odl ? 'Last sync ' + esc(odl) + '.' : 'Not synced yet.') + (odf ? ' <b style="color:var(--red)">' + odf + ' failed attempt(s): ' + esc(G("gm_sync_od_err", "")) + '</b>' : '') + '</div>'
           + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmOdSync().then(renderAll)">Sync now</button>'
-          + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-sync-share onclick="gmSyncShare()">Add another device</button>'
-          + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmOdSyncOff()">Stop OneDrive sync on this device</button></div>';
+          + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-sync-share data-gm="gmSyncShare">Add another device</button>'
+          + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmOdSyncOff">Stop OneDrive sync on this device</button></div>';
       } else {
         h += '<div class="info" style="margin-top:10px"><b>Sync my devices through OneDrive</b> (recommended): phone, laptop and tablet stay in step over the internet even when the laptop is OFF. '
           + 'Everything is encrypted on the device with your sync passphrase before it leaves; Microsoft stores only ciphertext. Use the SAME passphrase on every device.</div>'
           + '<label class="f-label">Sync passphrase (12+ characters)</label><input id="odPass" type="password" autocomplete="new-password" placeholder="the same on every device">'
-          + '<button class="btn btn-p" onclick="gmOdSyncOn()">Sync through OneDrive</button>';
+          + '<button class="btn btn-p" data-gm="gmOdSyncOn">Sync through OneDrive</button>';
       }
     } else {
       var own = G("gm_ms_cfg", null), builtin = msBuiltin();
@@ -13666,9 +13666,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         field = '<label class="f-label">Application (client) ID</label><input id="msId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value="' + esc((own && own.id) || "") + '">';
       h += '<div class="info">Optional. Pulls today\u2019s calendar and your open To Do tasks onto the Today tab, and writes dated backups to OneDrive by themselves, so the export ritual stops depending on you remembering it.</div>'
         + (builtin
-          ? '<button class="btn btn-p" data-ms-signin onclick="gmMsConnect()">Sign in with Microsoft</button>'
+          ? '<button class="btn btn-p" data-ms-signin data-gm="gmMsConnect">Sign in with Microsoft</button>'
             + '<details class="ms-own" style="margin-top:8px"' + (own && own.id ? ' open' : '') + '><summary>Use a different Microsoft app</summary><div class="info">For another edition or your own copy: ' + paste + '</div>' + field + '</details>'
-          : '<div class="info">Set-up: ' + paste + '</div>' + field + '<button class="btn btn-p" data-ms-signin onclick="gmMsConnect()">Connect Microsoft 365</button>');
+          : '<div class="info">Set-up: ' + paste + '</div>' + field + '<button class="btn btn-p" data-ms-signin data-gm="gmMsConnect">Connect Microsoft 365</button>');
     }
     return h;
   }
@@ -13753,17 +13753,17 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--muted);font-size:12px">Already run your own Web Push sender?</summary>'
       + '<div class="info">Paste its address here and this device subscribes to it. On iPhone/iPad, install the app from Safari first.</div>'
       + '<label class="f-label">Worker URL</label><input id="pushUrl" placeholder="https://gm-push.yourname.workers.dev" value="' + esc((c && c.url) || "") + '">'
-      + '<button class="btn btn-p" onclick="gmPushOn(\'worker\')">Enable nudges on this device</button></details>';
+      + '<button class="btn btn-p" data-gm="gmPushOn" data-arg="worker">Enable nudges on this device</button></details>';
     var h = '<div class="cat-t">\u{1F514} Nudges</div>';
     if (on) {
       h += '<div class="info">' + (via === "estate"
         ? "Alerts from your estate reach this device."
         : "This device is registered. Two nudges a day, 7am and 7pm IST. Register each device separately \u2014 the subscription belongs to the install, not to you.")
         + '</div>'
-        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmPushOff()">Turn nudges off here</button>';
+        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmPushOff">Turn nudges off here</button>';
     } else if (sc && sc.url && sc.user) {
       h += '<div class="info">Alerts from your estate, on this device. One tap; nothing to install.</div>'
-        + '<button class="btn btn-p" onclick="gmPushOn()">Allow alerts</button>'
+        + '<button class="btn btn-p" data-gm="gmPushOn">Allow alerts</button>'
         + '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--muted);font-size:12px">Other ways (for engineers)</summary>'
         + other + '</details>';
     } else {
@@ -13901,10 +13901,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         + '<div style="font-size:13px;line-height:1.55;margin-bottom:10px">The backup is encrypted. On this device it opens by itself. To open it on a new phone, you need this phrase. '
         + 'Keep it in your password manager. You see it only now (it is also in Settings, under Backup).</div>'
         + '<div id="gmBkPh" style="font-family:monospace;font-size:16px;font-weight:800;letter-spacing:1px;padding:10px;border:1px solid var(--border);border-radius:10px;text-align:center;margin-bottom:12px;user-select:all">' + esc(phrase) + '</div>'
-        + '<div style="display:flex;gap:8px"><button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800;padding:9px 18px" onclick="gmBkCopy()">Copy</button>'
+        + '<div style="display:flex;gap:8px"><button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800;padding:9px 18px" data-gm="gmBkCopy">Copy</button>'
         + '</div><label class="f-label" for="gmBkLast" style="margin-top:12px;display:block">To be sure it is saved, type its last four characters</label>'
         + '<div style="display:flex;gap:8px;align-items:center"><input id="gmBkLast" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" style="width:7em;font-family:monospace">'
-        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);padding:9px 14px" onclick="gmBkConfirm()">I have saved it</button></div>'
+        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);padding:9px 14px" data-gm="gmBkConfirm">I have saved it</button></div>'
         + (G(BK_ESC, null) ? '<div class="muted" style="font-size:12px;margin-top:8px">Your estate keeps a copy too, so a new phone paired with it opens your backups.</div>' : ''));
   };
   // Anything as final as erase asks for a typed word, built once from the erase dialog's pattern. It resolves true only
@@ -13968,7 +13968,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var p = G(BK_PH, null);
     if (!p) { gmToast("No backup phrase yet: it is made with your first backup."); return; }
     gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:8px">Your backup phrase</div><div style="font-family:monospace;font-size:16px;font-weight:800;padding:10px;border:1px solid var(--border);border-radius:10px;text-align:center;margin-bottom:12px;user-select:all">'
-      + esc(p) + '</div><div style="display:flex;gap:8px"><button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800;padding:9px 18px" onclick="gmBkCopy()">Copy</button>'
+      + esc(p) + '</div><div style="display:flex;gap:8px"><button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800;padding:9px 18px" data-gm="gmBkCopy">Copy</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);padding:9px 14px" onclick="gmClose()">Close</button></div>');
   };
   // a plain, readable file only when asked for by name (to move data into another tool), and the log says so
@@ -14117,20 +14117,20 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         gmDlg('<div class="gm-mv" role="group" aria-label="Move to your laptop or new phone">'
           + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Send your life to your laptop</div>'
           + '<div style="font-size:13px;line-height:1.5;margin-bottom:10px">Sealed with the code your laptop showed. Send the file to yourself (e-mail, a chat to yourself, Drive), then choose it on the laptop: it opens there by itself.</div>'
-          + '<button class="btn btn-p" id="gmMvShare" style="width:100%;margin-bottom:10px" onclick="gmMoveShare()">Share the file</button>'
+          + '<button class="btn btn-p" id="gmMvShare" style="width:100%;margin-bottom:10px" data-gm="gmMoveShare">Share the file</button>'
           + '<div style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:10px">Only do this with a code your own laptop showed you just now. The file opens only with that code and stops working after two days. Code: ' + esc(groups) + '</div>'
-          + '<button class="btn btn-s" style="width:100%" onclick="gmMoveDone()">Done</button></div>');
+          + '<button class="btn btn-s" style="width:100%" data-gm="gmMoveDone">Done</button></div>');
         return;
       }
       gmDlg('<div class="gm-mv" role="group" aria-label="Move to another phone or laptop">'
         + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Move to another phone or laptop</div>'
         + '<div style="font-size:13px;line-height:1.5;margin-bottom:10px">Your life is sealed in one file. Send it to yourself, then on the new phone or laptop open the Life OS, tap <b>Bring my life here</b> and scan or type this code.</div>'
-        + '<button class="btn btn-p" id="gmMvShare" style="width:100%;margin-bottom:10px" onclick="gmMoveShare()">Share the file</button>'
+        + '<button class="btn btn-p" id="gmMvShare" style="width:100%;margin-bottom:10px" data-gm="gmMoveShare">Share the file</button>'
         + '<div class="gm-mv-qr" style="max-width:180px;margin:0 auto 6px">' + (window.SXQR ? SXQR.svg(MV_QR + c, "The one-time code for this move, as a QR code") : "") + '</div>'
         + '<div style="font-size:12px;color:var(--muted);text-align:center">No camera there? Type this instead:</div>'
         + '<div class="gm-mv-code" style="font-family:monospace;font-size:17px;font-weight:800;letter-spacing:1px;text-align:center;margin:2px 0 8px">' + esc(groups) + '</div>'
         + '<div style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:10px">The file opens only with this code, and the code never leaves this screen. Show it only to your own new phone. The file stops working after two days.</div>'
-        + '<button class="btn btn-s" style="width:100%" onclick="gmMoveDone()">Done</button></div>');
+        + '<button class="btn btn-s" style="width:100%" data-gm="gmMoveDone">Done</button></div>');
     }).catch(function (e) { gmToast("Nothing was sealed: " + (e && e.message || e)); });
   };
   // The phone opened a move link: nothing is sealed until the person says this is their own laptop, showing this code now.
@@ -14139,7 +14139,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     gmDlg('<div class="gm-mv-ask" role="group" aria-label="Send your life to your laptop?">'
       + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Send your life to your laptop?</div>'
       + '<div style="font-size:13.5px;line-height:1.5;margin-bottom:10px">Only say yes if <b>your own laptop</b> is showing a code ending <b style="font-family:monospace">' + esc(c.slice(-4)) + '</b> right now. Anyone who made this code could open what you send.</div>'
-      + '<div style="display:flex;gap:8px"><button class="btn btn-p" id="gmMvLinkYes">Yes, it is my laptop</button><button class="btn btn-s" onclick="gmMoveDone()">No</button></div></div>');
+      + '<div style="display:flex;gap:8px"><button class="btn btn-p" id="gmMvLinkYes">Yes, it is my laptop</button><button class="btn btn-s" data-gm="gmMoveDone">No</button></div></div>');
     var y = document.getElementById("gmMvLinkYes");
     if (y) y.addEventListener("click", function () { gmMoveOut(c); });
     return true;
@@ -14162,12 +14162,12 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<button class="btn btn-s" id="gmMvPick" style="width:100%;margin-bottom:8px">Choose the file</button>'
       + '<div id="gmMvDrop" style="border:1.5px dashed var(--border);border-radius:12px;padding:14px;text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:10px">or drop the move file here</div>'
       + '<div id="gmMvReady" style="font-size:12.5px;margin-bottom:8px"></div>'
-      + (cam ? '<button class="btn btn-s" style="width:100%;margin-bottom:10px" onclick="gmMoveScan()">Scan the code</button>' : '')
-      + (mvLinkable() ? '<button class="gm-quiet" id="gmMvInvite" style="margin-bottom:10px" onclick="gmMoveInvite()">No code yet? Let your phone\u2019s camera do it</button>' : '')
+      + (cam ? '<button class="btn btn-s" style="width:100%;margin-bottom:10px" data-gm="gmMoveScan">Scan the code</button>' : '')
+      + (mvLinkable() ? '<button class="gm-quiet" id="gmMvInvite" style="margin-bottom:10px" data-gm="gmMoveInvite">No code yet? Let your phone\u2019s camera do it</button>' : '')
       + '<label class="f-label" for="gmMvCode">' + (cam ? 'Or type the four groups' : 'The four groups') + '</label>'
       + '<input id="gmMvCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" style="font-family:monospace">'
       + '<div style="display:flex;gap:8px"><button class="btn ' + (cam ? 'btn-s' : 'btn-p') + '" onclick="gmMoveCode(document.getElementById(\'gmMvCode\').value)">Bring it here</button>'
-      + '<button class="btn btn-s" onclick="gmMoveDone()">Cancel</button></div>'
+      + '<button class="btn btn-s" data-gm="gmMoveDone">Cancel</button></div>'
       + '<input type="file" id="gmMvFile" accept=".json,application/json" style="display:none"></div>');
     var pick = document.getElementById("gmMvPick"), finp = document.getElementById("gmMvFile"), drop = document.getElementById("gmMvDrop");
     if (pick && finp) pick.addEventListener("click", function () { finp.click(); });
@@ -14249,8 +14249,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return '<div class="gm-move" style="margin-bottom:12px"><div class="info">Moving to a new phone or laptop? Nothing to set up and nothing to type: '
       + 'the old device seals your life into one file and shows a code; the new one opens the file and scans or types the code. No server sees it.</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
-      + '<button class="btn ' + (fresh ? 'btn-s' : 'btn-p') + '" data-move-out onclick="gmMoveOut()">Move to another phone</button>'
-      + '<button class="btn ' + (fresh ? 'btn-p' : 'btn-s') + '" data-move-in onclick="gmMoveIn()">Bring my life here</button></div></div>';
+      + '<button class="btn ' + (fresh ? 'btn-s' : 'btn-p') + '" data-move-out data-gm="gmMoveOut">Move to another phone</button>'
+      + '<button class="btn ' + (fresh ? 'btn-p' : 'btn-s') + '" data-move-in data-gm="gmMoveIn">Bring my life here</button></div></div>';
   }
   // The estate sync is offered only when an estate answers on this page's own address: the door path the hub's web server serves,
   // readable here, saying exactly who it is (a 404, a Pages site or an error page never passes). Nothing is invented.
@@ -14339,8 +14339,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var snaps = G("gm_sync_snaps", null);
     if (c && snaps && snaps.n) row(true, "Backed up automatically \u2014 " + snaps.n + " daily snapshot" + (snaps.n === 1 ? "" : "s") + " on your estate",
       "Latest: " + esc(String(snaps.latest)) + ". Nothing for you to do. A downloaded file is still the safest extra copy (it survives a lost estate).",
-      '<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmSnapList()">See / restore a day</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmExportNow()">Also export a file</button></div><div id="snapList" class="muted" style="margin-top:6px"></div>');
+      '<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmSnapList">See / restore a day</button>'
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmExportNow">Also export a file</button></div><div id="snapList" class="muted" style="margin-top:6px"></div>');
     else {
       // safe only when a copy is off this phone: the estate snapshots above, or a OneDrive / shared copy within 31 days
       function ageOf(v) {   // whole local calendar days since the date (a UTC parse made a backup from this morning read "1 days ago" in India by evening)
@@ -14356,16 +14356,16 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var offDays = offAges.length ? Math.min.apply(null, offAges) : null;
       if (offDays !== null && offDays <= 31) row(true, "Last backup " + (offDays === 0 ? "today" : offDays === 1 ? "yesterday" : offDays + " days ago"),
         "A copy is off this phone. Within the monthly rhythm.",
-        '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:6px" onclick="gmExportNow()">Back up now</button>');
+        '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:6px" data-gm="gmExportNow">Back up now</button>');
       else if (exp) row(null, "Saved on this phone only",
         "A lost phone takes this copy with it. Save one off the phone: Drive, OneDrive or an e-mail to yourself.",
-        '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:6px" onclick="gmExportNow()">Save a copy off this phone</button>');
+        '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:6px" data-gm="gmExportNow">Save a copy off this phone</button>');
       else if (offDays !== null) row(offDays > 45 ? false : null, "Last backup " + offDays + " days ago",
         "Older than a month. Take a fresh one.",
-        '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:6px" onclick="gmExportNow()">Back up now</button>');
+        '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:6px" data-gm="gmExportNow">Back up now</button>');
       else row(false, "No local backup has ever been taken",
         "Sync is convenience; a dated file is your actual insurance. It survives a deleted sync backend, a cleared browser, and a lost device.",
-        '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:6px" onclick="gmExportNow()">Back up now</button>');
+        '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:6px" data-gm="gmExportNow">Back up now</button>');
     }
 
     // Offline shell
@@ -14386,15 +14386,15 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var u = undoFresh();
     if (u) row(null, "Your last change can still be undone (for 30 minutes)",
       "\u201c" + esc(u.label) + "\u201d. Undo is a single slot \u2014 it holds only the most recent action, and taking another replaces it.",
-      '<button class="btn-sm" style="background:var(--amber);color:#fff;margin-top:6px" onclick="gmUndo()">Undo that</button>');
+      '<button class="btn-sm" style="background:var(--amber);color:#fff;margin-top:6px" data-gm="gmUndo">Undo that</button>');
 
     return '<div class="cat-t">\u{1FA7A} System health</div>'
       + '<div class="info">Everything in this app fails quietly by design \u2014 sync retries, pushes debounce, clocks drift. That is fine until the day you need the data. This panel is where quiet failure becomes visible.</div>'
       + '<div class="road-col">' + rows.join("") + '</div>'
       // friction by consequence: the safe, frequent choice is the one primary; rare ones fold; erase lives in the Danger zone
       + '<div class="gm-bk-row" style="display:flex;gap:8px;margin-top:9px;flex-wrap:wrap">'
-      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmExportNow()">Save encrypted backup</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmImportNow()">Restore from file</button></div>'
+      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmExportNow">Save encrypted backup</button>'
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmImportNow">Restore from file</button></div>'
       + '<details class="road-col gm-more-backup" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px">More backup options</summary>'
       + bkOpt("gmBkShow()", "Backup phrase", "Opens your encrypted backups on a new phone. Keep it in your password manager.")
       + bkOpt("gmExportCsv()", "Export for Excel (CSV)", "For a spreadsheet. Readable by anyone who gets the file.")
@@ -14459,8 +14459,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return '<div style="background:var(--amberBg);border:1px solid var(--amber);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center">'
       + '<div style="flex:1;font-size:11.5px;color:var(--text);line-height:1.5">You just <b>' + esc(u.label) + '</b>'
       + (mins < 1 ? " (now)" : " (" + mins + " min ago)") + '. Undo puts everything back as it was before that.</div>'
-      + '<button class="btn-sm" style="background:var(--amber);color:#1a1200;font-weight:800;white-space:nowrap" onclick="gmUndo()">Undo</button>'
-      + '<button class="btn-sm" aria-label="dismiss" style="background:transparent;color:var(--muted);font-size:16px;padding:4px 8px" onclick="gmUndoDismiss()">\u00d7</button></div>';
+      + '<button class="btn-sm" style="background:var(--amber);color:#1a1200;font-weight:800;white-space:nowrap" data-gm="gmUndo">Undo</button>'
+      + '<button class="btn-sm" aria-label="dismiss" style="background:transparent;color:var(--muted);font-size:16px;padding:4px 8px" data-gm="gmUndoDismiss">\u00d7</button></div>';
   }
 
 
@@ -14672,8 +14672,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<div style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:10px">Unlocks ' + esc(f.unlocks) + '.</div>'
       + '<input id="gmWalkIn" type="' + type + '"' + (type === "number" ? ' inputmode="decimal" step="any"' : "") + ' autocomplete="off" style="font-size:16px">'
       + '<div style="display:flex;gap:8px;margin-top:12px">'
-      + '<button type="button" id="gmWalkNext" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmFactWalkNext()">Next</button>'
-      + '<button type="button" id="gmWalkSkip" class="sx-b-tone" onclick="gmFactWalkSkip()">Skip</button>'
+      + '<button type="button" id="gmWalkNext" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmFactWalkNext">Next</button>'
+      + '<button type="button" id="gmWalkSkip" class="sx-b-tone" data-gm="gmFactWalkSkip">Skip</button>'
       + '</div>';
   }
   function gmFactPaint() {
@@ -14719,7 +14719,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var type = f.kind === "date" ? "date" : f.kind === "text" ? "text" : "number";
     var input = '<input id="gmFactIn" type="' + type + '"' + (type === "number" ? ' inputmode="decimal" step="any"' : "") + ' autocomplete="off" style="font-size:16px">';
     var remaining = FACTS.filter(function (x) { return !gmFactDone(x); }).length;
-    var fill = remaining ? '<button type="button" class="sx-b-text" style="padding:0 6px" onclick="gmFactWalk()">Fill the rest now</button>' : "";
+    var fill = remaining ? '<button type="button" class="sx-b-text" style="padding:0 6px" data-gm="gmFactWalk">Fill the rest now</button>' : "";
     var settled = gmFactDone(f) && !gmFactMissing(f);   // a real value, confirmed: ask "still right?" rather than for it again
     var body;
     if (!settled) {
@@ -14728,21 +14728,21 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         + '<div style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:10px">Unlocks ' + esc(f.unlocks) + '.</div>'
         + input
         + '<div style="display:flex;gap:8px;margin-top:10px">'
-        + '<button type="button" id="gmFactSave" class="sx-b-fill" onclick="gmFactSave()">Save</button>'
-        + '<button type="button" id="gmFactLater" class="sx-b-tone" onclick="gmFactLater()">Not now</button>'
+        + '<button type="button" id="gmFactSave" class="sx-b-fill" data-gm="gmFactSave">Save</button>'
+        + '<button type="button" id="gmFactLater" class="sx-b-tone" data-gm="gmFactLater">Not now</button>'
         + '</div>';
     } else {
       body = '<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">Still right?</div>'
         + '<div style="font-weight:800;font-size:16px;line-height:1.35;margin-bottom:4px;color:var(--text)">' + esc(f.label) + '</div>'
         + '<div id="gmFactStill"><div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:10px">Still ' + esc(gmFactValue(f)) + '?</div>'
         + '<div style="display:flex;gap:8px">'
-        + '<button type="button" id="gmFactYes" class="sx-b-fill" onclick="gmFactYes()">Yes, still right</button>'
-        + '<button type="button" id="gmFactUpdate" class="sx-b-tone" onclick="gmFactUpdate()">Update</button>'
+        + '<button type="button" id="gmFactYes" class="sx-b-fill" data-gm="gmFactYes">Yes, still right</button>'
+        + '<button type="button" id="gmFactUpdate" class="sx-b-tone" data-gm="gmFactUpdate">Update</button>'
         + '</div></div>'
         + '<div id="gmFactEdit" style="display:none;margin-top:10px">' + input
         + '<div style="display:flex;gap:8px;margin-top:10px">'
-        + '<button type="button" id="gmFactSave" class="sx-b-fill" onclick="gmFactSave()">Save</button>'
-        + '<button type="button" id="gmFactLater" class="sx-b-tone" onclick="gmFactLater()">Not now</button>'
+        + '<button type="button" id="gmFactSave" class="sx-b-fill" data-gm="gmFactSave">Save</button>'
+        + '<button type="button" id="gmFactLater" class="sx-b-tone" data-gm="gmFactLater">Not now</button>'
         + '</div></div>';
     }
     return '<div id="gmFactCard" class="gm-fact" data-fact="' + esc(f.key) + '" style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:16px">'
@@ -15738,33 +15738,33 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     h += '<div class="cat-t">Ask</div>';
     h += '<div class="info">Your own AI answers; nothing leaves your machines.</div>';
     h += '<textarea id="askQ" oninput="gmAskPick(this.value)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===\'Enter\'){event.preventDefault();gmAsk();}" placeholder="e.g. Right-size my emergency fund and term cover (Ctrl+Enter to ask)" style="width:100%;min-height:70px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>';
-    h += '<div id="askWhoLine" style="margin-top:6px;font-size:12.5px;color:var(--muted)">Answering as <b id="askWho">' + esc(askName(askAgent)) + '</b> · <button class="gm-link" style="min-height:44px;padding:0 4px" onclick="gmAskChange()">change</button></div>';
-    h += '<div class="row" style="margin-top:8px;display:flex;gap:8px;align-items:center"><button id="askBtn" class="sx-b-fill" onclick="gmAsk()">Ask</button></div>';
+    h += '<div id="askWhoLine" style="margin-top:6px;font-size:12.5px;color:var(--muted)">Answering as <b id="askWho">' + esc(askName(askAgent)) + '</b> · <button class="gm-link" style="min-height:44px;padding:0 4px" data-gm="gmAskChange">change</button></div>';
+    h += '<div class="row" style="margin-top:8px;display:flex;gap:8px;align-items:center"><button id="askBtn" class="sx-b-fill" data-gm="gmAsk">Ask</button></div>';
     h += '<div id="askOut" class="info ask-md" style="display:none;margin-top:10px"></div>';
-    h += '<div id="askFb" class="row" style="display:none;gap:8px;align-items:center;margin-top:8px"><span class="info" style="margin:0;padding:0">Useful?</span><button class="btn btn-s" onclick="gmAskFb(\'up\')">👍</button><button class="btn btn-s" onclick="gmAskFb(\'down\')">👎</button><button class="btn btn-s" onclick="gmAskCopy()">Copy answer</button><span class="info" style="margin:0;padding:0" id="askFbMsg"></span></div>';
+    h += '<div id="askFb" class="row" style="display:none;gap:8px;align-items:center;margin-top:8px"><span class="info" style="margin:0;padding:0">Useful?</span><button class="btn btn-s" data-gm="gmAskFb" data-arg="up">👍</button><button class="btn btn-s" data-gm="gmAskFb" data-arg="down">👎</button><button class="btn btn-s" data-gm="gmAskCopy">Copy answer</button><span class="info" style="margin:0;padding:0" id="askFbMsg"></span></div>';
     h += '<div id="askStatus" class="info" style="margin-top:10px;display:flex;align-items:center;gap:7px"><span style="color:var(--muted)">●</span> Checking if your local AI is ready…</div>';
 
     h += '<details id="askMoreTools" class="road-col" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">More tools (2)</summary>';
     h += '<details id="askGuardCard" class="road-col" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">🛡 Check before you share (on-device footprint scan)</summary><div style="margin-top:8px">'
       + '<div class="info">Paste a bio/profile/message about yourself — scanned on this device for over-shared identifiers. Nothing is sent.</div>'
       + '<textarea id="guardQ" placeholder="Paste text about yourself…" style="width:100%;min-height:60px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>'
-      + '<button class="btn btn-s" onclick="gmGuardScan()" style="margin-top:8px">Scan locally</button><div id="guardOut" style="margin-top:8px"></div></div></details>';
+      + '<button class="btn btn-s" data-gm="gmGuardScan" style="margin-top:8px">Scan locally</button><div id="guardOut" style="margin-top:8px"></div></div></details>';
 
     h += '<details class="road-col" id="askIntelCard" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">◈ Decide the community-proven way (Intel)</summary><div style="margin-top:8px">'
       + '<div class="info">One question is enough. It waits in your Inbox as a decision to make, so nothing you type is lost.</div>'
       + '<input id="intelQuestion" aria-label="What do you want to decide?" placeholder="What do you want to decide?" style="width:100%;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit">'
-      + '<button class="btn btn-s" data-intel-ask onclick="gmIntelAsk()" style="margin-top:8px">Keep this question</button>'
+      + '<button class="btn btn-s" data-intel-ask data-gm="gmIntelAsk" style="margin-top:8px">Keep this question</button>'
       + '<div id="intelAskOut" style="margin-top:8px"></div>'
       + '<details class="gm-intel-own" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">I have my own list</summary><div style="margin-top:8px">'
       + '<div class="info">Paste the top items you collected (Reddit Top/All-time, best-sellers, top videos) — one per line, best first. Get what the crowd agrees on. On-device.</div>'
       + '<textarea id="intelItems" placeholder="e.g.\nPassed CCSP! Pete Zerger videos + LEARNZAPP\nCCSP: Pete Zerger + LEARNZAPP, Sybex for depth" style="width:100%;min-height:60px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>'
       + '<input id="intelVocab" placeholder="Names you saw repeating (comma-separated) — optional" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit">'
-      + '<button class="btn btn-s" onclick="gmIntelGo()" style="margin-top:8px">Find the consensus</button><div id="intelOut" style="margin-top:8px"></div></div></details>'
+      + '<button class="btn btn-s" data-gm="gmIntelGo" style="margin-top:8px">Find the consensus</button><div id="intelOut" style="margin-top:8px"></div></div></details>'
       + '</div></details></details>';
 
     // On a phone with no laptop the set-up shrinks to one quiet line; the on-device tools above lead (owner 2026-12-02).
     h += '<div id="askOff" style="display:none;margin-top:12px">'
-      + '<button type="button" class="gm-quiet" onclick="gmAskShowConn()">Have a SecuRAX laptop? Set up once</button></div>';
+      + '<button type="button" class="gm-quiet" data-gm="gmAskShowConn">Have a SecuRAX laptop? Set up once</button></div>';
 
     h += '<details class="road-col" id="askConn" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">Connection (set once)</summary>';
     if (!HOSTED_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
@@ -15776,10 +15776,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
 
     h += '<div class="info" style="margin-top:12px">Gateway URL (change only if your estate is on another machine/Tailscale): '
       + '<input id="askGwIn" aria-label="Estate address" value="' + esc(askGw()) + '" style="width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--line,#999);border-radius:8px;background:transparent;color:inherit">'
-      + '<button class="btn btn-s" onclick="gmAskGwSave()" style="margin-top:6px">Save</button>'
+      + '<button class="btn btn-s" data-gm="gmAskGwSave" style="margin-top:6px">Save</button>'
       + '<div style="margin-top:8px">Gateway key <span style="color:var(--muted)">(only if sign-in is switched on for your estate; stays on this device)</span>: '
       + '<input id="askKeyIn" type="password" autocomplete="off" aria-label="Estate key" value="' + esc(G("gm_ask_key", "")) + '" style="width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--line,#999);border-radius:8px;background:transparent;color:inherit">'
-      + '<button class="btn btn-s" onclick="gmAskKeySave()" style="margin-top:6px">Save key</button></div></div>';
+      + '<button class="btn btn-s" data-gm="gmAskKeySave" style="margin-top:6px">Save key</button></div></div>';
     h += '</details>';
     return h + '</div>';
   }
@@ -15897,7 +15897,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   window.gmAsk = function () {
     var q = (document.getElementById("askQ").value || "").trim(); if (!q) return;
     var out = document.getElementById("askOut"); out.style.display = "block"; out.className = "info ask-md"; out.textContent = "Thinking… (your local model)";
-    var askBtn = document.querySelector('[onclick="gmAsk()"]');
+    var askBtn = document.querySelector('[data-gm="gmAsk"]');
     if (askBtn && window.MutationObserver) {                      // busy until the answer (or a plain-words error) arrives
       askBtn.setAttribute("aria-busy", "true");
       var unbusy = function () { askBtn.removeAttribute("aria-busy"); if (mo) mo.disconnect(); };
@@ -15941,6 +15941,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   if (typeof document !== "undefined") document.addEventListener("click", function (e) {
     if (!(e.target && e.target.closest && e.target.closest(".tab"))) return;
     setTimeout(function () { var a = document.querySelector(".tab.active"); if (a && a.scrollIntoView) a.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }, 0);
+  });
+  if (typeof document !== "undefined") document.addEventListener("click", function (e) {
+    var el = e.target && e.target.closest ? e.target.closest("[data-gm]") : null;
+    if (!el) return;
+    var fn = el.getAttribute("data-gm");
+    if (!/^gm[A-Za-z0-9_]*$/.test(fn) || typeof window[fn] !== "function") return;
+    var a = el.getAttribute("data-arg");
+    a === null ? window[fn]() : window[fn](a);
   });
   window.gmAskFb = function (r) {
     var fb = G("gm_ask_fb", []); fb.push({ ts: ymd(), rating: r, q: lastAskQ.slice(0, 200), agent: askAgent }); S_("gm_ask_fb", fb);
@@ -16021,9 +16029,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     h += (window.gmLockCardHTML ? gmLockCardHTML() : "");
     h += '<div class="info gm-ops-status">' + (due.length ? due.length + " ritual(s) due now (they also show on Today). " : "Nothing due today. ")
       + (broken ? broken + " habit(s) need a recovery rep." : "") + '</div>';
-    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);font-weight:700" onclick="gmQuarter()">Quarterly check-in</button>'
-      + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" onclick="gmCalendar(\'rhythm\')">Add the rhythm to my calendar</button>'
-      + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + gmHapticsOn() + '" onclick="gmToggleHaptics()">Haptics (a light tap feel): ' + (gmHapticsOn() ? "on" : "off") + '</button></div>';
+    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);font-weight:700" data-gm="gmQuarter">Quarterly check-in</button>'
+      + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalendar" data-arg="rhythm">Add the rhythm to my calendar</button>'
+      + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + gmHapticsOn() + '" data-gm="gmToggleHaptics">Haptics (a light tap feel): ' + (gmHapticsOn() ? "on" : "off") + '</button></div>';
     var cad = "";
     RITUALS.forEach(function (r) {
       var log = cadenceLog(), done = log[r.id] === r.key(new Date());
@@ -16050,16 +16058,16 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     h += '<div class="cat-t" style="margin-top:16px">\u{1F4F1} This device</div>'
       + '<div class="info">Installed as an app, this opens offline in one tap and keeps its own copy of your data.</div>'
       + ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) ? '<div class="muted" style="font-size:12px">Installed on this device.</div>'
-        : '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmInstall()">Add to home screen</button>');
+        : '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmInstall">Add to home screen</button>');
     // The look is a rare choice (owner 2026-12-07, friction kz1-ops-atelier-first): last, folded under one line.
     h += foldHTML("Appearance", "the material your estate is finished in \u00b7 " + ((MATERIALS.filter(function (m) { return m[0] === gmMat(); })[0] || MATERIALS[0])[1]), atelierHTML(), false);
     h += foldHTML("Danger zone", "erase this device", '<div class="info">Erases every value of this app on this device. Synced copies and backup files are not touched. This cannot be undone.</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmExportNow()">Save an encrypted backup first</button>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmExportNow">Save an encrypted backup first</button>'
       // A guarded switch (owner, 2026-11-13, after fighter-jet switch guards and Lamborghini's red flip cover): the cover lifts
       // first, then the switch shows; the typed confirmation still follows. Impossible to press by accident.
       + '<div class="gm-guard"><button type="button" class="gm-guard-cover" aria-expanded="false" onclick="gmGuardLift(this)">'
       + '<span class="gm-guard-hinge" aria-hidden="true"></span>Lift the cover to erase</button>'
-      + '<button class="btn-sm gm-erase" style="background:transparent;color:var(--red);border:1px solid var(--red)" onclick="gmEraseAsk()" hidden>Erase all data on this device</button></div></div>', false)
+      + '<button class="btn-sm gm-erase" style="background:transparent;color:var(--red);border:1px solid var(--red)" data-gm="gmEraseAsk" hidden>Erase all data on this device</button></div></div>', false)
       .replace('<details class="road-col"', '<details class="road-col gm-danger"');
     h += '</div>';
     return h;
@@ -16255,7 +16263,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     NAV_MAIN.forEach(function (n) {
       h += '<button class="' + (curTab === n[0] && !_navMore ? "on" : "") + '" onclick="gmNavGo(\'' + n[0] + '\')"' + (curTab === n[0] ? ' aria-current="page"' : "") + '><b aria-hidden="true">' + n[1] + '</b>' + n[2] + '</button>';
     });
-    h += '<button class="' + (_navMore || inMore ? "on" : "") + '" onclick="gmNavMore()" aria-expanded="' + _navMore + '"><b aria-hidden="true">' + navIco('<path d="M4 7h16M4 12h16M4 17h16"/>') + '</b>More</button></nav>';
+    h += '<button class="' + (_navMore || inMore ? "on" : "") + '" data-gm="gmNavMore" aria-expanded="' + _navMore + '"><b aria-hidden="true">' + navIco('<path d="M4 7h16M4 12h16M4 17h16"/>') + '</b>More</button></nav>';
     var sh = '<div id="gmMoreSheet" class="' + (_navMore ? "on" : "") + '" role="dialog" aria-modal="true" aria-label="More" onclick="if(event.target===this)gmNavMore(false)"><div class="sh sx-lens" role="menu">';
     // The vital few first, ordered by risk (Shield, then what is due, then what runs your life); everything else folded.
     // Start simple (owner, 2026-11-14: "terrified to start", "too heavy"): three doors until the person asks for everything.
@@ -16467,8 +16475,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (!example || G("gm_quick_done", false) || G("gm_quick_snooze", "") > ymd()) return "";
     return '<div class="gm-setup" style="background:var(--card);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:16px;padding:16px;margin-bottom:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
       + '<div style="flex:1;min-width:180px;font-size:12px;color:var(--text);line-height:1.5"><b>Example numbers.</b> Four quick questions, all taps, make it yours.</div>'
-      + '<button class="btn-sm gm-action gm-secondary" onclick="gmQuickSetup()">Make it mine</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--muted)" onclick="gmQuickLater()">Later</button></div>';
+      + '<button class="btn-sm gm-action gm-secondary" data-gm="gmQuickSetup">Make it mine</button>'
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--muted)" data-gm="gmQuickLater">Later</button></div>';
   }
 
   /* -- 2. check-in: taps only (habits + an optional energy tap; a note only if you want one) -- */
@@ -16504,7 +16512,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     }
     h += '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:11px 0 7px">Energy today (optional)</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="ws-taps gm-scale gm-energy">';
     for (var n = 1; n <= 5; n++) h += '<button class="ws-tap gm-key' + (en === n ? " on" : "") + '" aria-pressed="' + (en === n) + '" aria-label="energy ' + n + ' of 5" onclick="gmEnergy(' + n + ')">' + n + '</button>';
-    h += '</div><span style="font-size:11.5px;color:var(--muted);margin-left:4px;cursor:pointer;text-decoration:underline" onclick="gmNote()">' + (note ? "edit note" : "+ note") + '</span></div>'
+    h += '</div><span style="font-size:11.5px;color:var(--muted);margin-left:4px;cursor:pointer;text-decoration:underline" data-gm="gmNote">' + (note ? "edit note" : "+ note") + '</span></div>'
       + (note ? '<div style="font-size:11.5px;color:var(--muted);margin-top:7px;font-style:italic">“' + esc(note) + '”</div>' : '')
       + '</div>';
     return h;
@@ -16519,7 +16527,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var h = '<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px">'
       + '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:6px">Due now</div>';
     if (qd) h += '<div style="display:flex;align-items:center;gap:8px;margin:7px 0"><div style="flex:1;font-size:12.5px;color:var(--text)">\u23f1 <b>Quarterly check-in</b> <span style="color:var(--muted)">\u00b7 5 min, all taps</span></div>'
-      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmQuarter()">Start</button></div>';
+      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmQuarter">Start</button></div>';
     h += cd;
     broken.forEach(function (b) {
       h += '<div style="font-size:12.5px;color:var(--red);margin:6px 0">⚠ <b>' + esc(b.name) + '</b> missed twice — today the 2-minute floor is the whole job</div>';
@@ -16565,8 +16573,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     ws.lines.forEach(function (t) { h += '<div style="font-size:12.5px;color:var(--text);line-height:1.6">• ' + esc(t) + '</div>'; });
     if (rv) h += '<div style="font-size:12.5px;color:' + (rv.err ? "var(--muted)" : "var(--text)") + ';line-height:1.65;margin-top:9px;white-space:pre-wrap">' + esc(rv.text) + '</div>';
     h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
-      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmWeekReview()">' + (rv && !rv.err ? "Review again" : "Review my week with my estate AI") + '</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmCalmInsights()">' + (_calmAllInsights ? "Hide other insights" : "Other insights") + '</button></div>'
+      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmWeekReview">' + (rv && !rv.err ? "Review again" : "Review my week with my estate AI") + '</button>'
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalmInsights">' + (_calmAllInsights ? "Hide other insights" : "Other insights") + '</button></div>'
       + '<div style="font-size:10.5px;color:var(--muted);margin-top:7px">The review is written by YOUR estate gateway (rails on); notes containing ID numbers are never sent.</div>';
     return h + '</div>';
   }
@@ -16670,8 +16678,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (days === null || days < 8) return "";
     return '<div class="gm-unsaved" style="background:var(--amberBg);border:1px solid var(--amber);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
       + '<div style="flex:1;font-size:13px;color:var(--text);line-height:1.5">' + days + ' days of changes live only on this phone.</div>'
-      + '<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800;white-space:nowrap" onclick="gmExportNow()">Save a copy</button>'
-      + '<button type="button" class="btn-sm" aria-label="Hide this for 30 days" style="background:transparent;color:var(--muted);font-size:16px;min-width:44px;min-height:44px;padding:4px 8px" onclick="gmUnsavedDismiss()">\u00d7</button></div>';
+      + '<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800;white-space:nowrap" data-gm="gmExportNow">Save a copy</button>'
+      + '<button type="button" class="btn-sm" aria-label="Hide this for 30 days" style="background:transparent;color:var(--muted);font-size:16px;min-width:44px;min-height:44px;padding:4px 8px" data-gm="gmUnsavedDismiss">\u00d7</button></div>';
   }
   window.gmUnsavedDismiss = function () { S_("gm_unsaved_dismiss", ymd()); renderAll(); };
   function calmTabs() {
@@ -16830,7 +16838,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return '<div class="gm-qcard" style="background:var(--card);border:' + (due ? "1px solid rgba(138,180,248,.42)" : "1px solid var(--border)") + ';border-radius:14px;padding:13px;margin:12px 13px 0">'
       + '<div style="font-weight:800;font-size:13.5px;color:var(--text)">' + (due ? "\u23f1 Quarterly check-in is due" : "\u2713 Quarterly check-in done for " + qKeyNow()) + '</div>'
       + (due ? '<div style="font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 9px">About 5 minutes, all taps: grade last quarter, rate the 8 areas of life, pick up to 3 goals from your lowest scores.</div>' : '<div style="height:8px"></div>')
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (due ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmQuarter()">Start</button>' : '')
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (due ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmQuarter">Start</button>' : '')
       + (n && tab === "okr" ? '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmQuarter({gradeOnly:true})">Update progress (taps)</button>' : '')
       + (due ? '' : '<a href="#" class="gm-inl" style="font-size:12.5px" onclick="gmQuarter();return false">Redo</a>')
       + '<a href="#" class="gm-inl" style="font-size:12.5px" onclick="gmCalendar(\'rhythm\');return false">Add to calendar</a></div></div>';
@@ -17001,7 +17009,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<label class="f-label" for="gmBipLink">Episode link</label>'
       + '<input id="gmBipLink" type="text" value="' + esc(w.link) + '" placeholder="Paste the link once it is posted" onchange="gmBipLink(this.value)"> '
       + '<div style="margin-top:8px;font-weight:700">' + n + ' episode' + (n === 1 ? "" : "s") + ' published</div> '
-      + '<div style="margin-top:8px"><button class="btn-sm" type="button" onclick="gmCalendar(\'bip\')">Add to calendar</button></div>'
+      + '<div style="margin-top:8px"><button class="btn-sm" type="button" data-gm="gmCalendar" data-arg="bip">Add to calendar</button></div>'
       + '</div>';
   };
 
@@ -17150,7 +17158,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var h = '<div class="section active">';
     if (!open.length) h += heroHTML("\u2014", "", "Nothing due. Enjoy it.", "");
     else h += heroHTML(String(dlDays(open[0].date)), "days", esc(open[0].name) + " \u00b7 " + esc(open[0].date), "");
-    h += '<div style="margin:2px 0 4px"><button class="btn btn-p" data-haptic="success" onclick="gmCalendarDated()">Put all of these in my calendar</button>'
+    h += '<div style="margin:2px 0 4px"><button class="btn btn-p" data-haptic="success" data-gm="gmCalendarDated">Put all of these in my calendar</button>'
       + '<div style="font-size:11.5px;color:var(--muted);margin-top:7px">Import into the same calendar each time; changes update the same events.</div></div>';
     if (!open.length) return h + '</div>';
     h += '<div class="road-col" style="padding:8px 12px;margin-bottom:10px">';
@@ -17246,9 +17254,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<div style="font-size:12px;color:var(--muted);margin-bottom:10px">In the last 7 days ' + esc(why.join(", and ")) + '.</div>'
       + '<div style="font-size:13px;line-height:1.6"><b>One question:</b> ' + esc(satPick(SAT_Q)) + '<br><b>One small thing:</b> ' + esc(satPick(SAT_A)) + '</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
-      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmRestIcs()">Book 3 hours of rest</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmSatPause()">Pause everything but the daily three for 7 days</button>'
-      + '<button class="btn-sm" style="background:none;color:var(--muted);text-decoration:underline" onclick="gmSatLater()">Not now</button></div></div>';
+      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmRestIcs">Book 3 hours of rest</button>'
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmSatPause">Pause everything but the daily three for 7 days</button>'
+      + '<button class="btn-sm" style="background:none;color:var(--muted);text-decoration:underline" data-gm="gmSatLater">Not now</button></div></div>';
   }
   window.gmInterruptHTML = interruptHTML;
   // In recovery mode the app does not let you build a new system: new goals and the quarterly check-in wait.
@@ -17269,7 +17277,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var s = gmSatScan();
     return '<div class="info" style="margin-top:8px"><b>Heavy-week check:</b> ' + s.score + ' sign' + (s.score === 1 ? '' : 's') + ' in the last 7 days (3 turns it on). '
       + 'It reads your daily notes, your questions to AI and your energy taps, on this device only. '
-      + '<span style="cursor:pointer;text-decoration:underline" onclick="gmSatWords()">Edit the words</span></div>';
+      + '<span style="cursor:pointer;text-decoration:underline" data-gm="gmSatWords">Edit the words</span></div>';
   }
   // The AI, in recovery mode: told not to plan, and checked in code, because a prompt alone is not a control.
   var RECOVERY_RULE = " The user is in RECOVERY MODE this week. Do not give a plan, framework, KPI, OKR, checklist, dashboard, roadmap or new system. "
@@ -17313,7 +17321,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   };
   function recoveryHTML() {
     var r = inRecovery();
-    if (r) return '<div class="info" style="border:1.5px solid var(--amber)">Recovery mode is <b>on</b> until ' + esc(r.until.slice(0, 10)) + '. <button class="btn-sm" style="background:var(--gold);color:#0d1f35;margin-left:6px" onclick="gmRecoveryOff()">End it now</button></div>';
+    if (r) return '<div class="info" style="border:1.5px solid var(--amber)">Recovery mode is <b>on</b> until ' + esc(r.until.slice(0, 10)) + '. <button class="btn-sm" style="background:var(--gold);color:#0d1f35;margin-left:6px" data-gm="gmRecoveryOff">End it now</button></div>';
     return '<div class="info">A bad week (illness, a crisis at work)? Pause the rituals instead of abandoning the app. Only the daily three stay.</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmRecoveryAsk(7)">Pause 7 days\u2026</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmRecoveryAsk(14)">Pause 14 days\u2026</button></div>' + satOpsHTML();
@@ -17331,7 +17339,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return '<details class="road-col gm-kid-add" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:800;font-size:13px">'
       + (first ? 'No children in your profile. <span style="font-weight:500;color:var(--muted)">Add a child</span>' : "Add another child") + '</summary>'
       + '<div class="f-row" style="margin-top:8px"><div><label class="f-label">First name</label><input id="gmKidN" type="text"></div><div><label class="f-label">Date of birth</label><input id="gmKidD" type="date"></div></div>'
-      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800;margin-top:8px" onclick="gmKidAdd()">Add</button>'
+      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800;margin-top:8px" data-gm="gmKidAdd">Add</button>'
       + '<div style="font-size:11px;color:var(--muted);margin-top:6px">Saved in your profile, the same list Setup shows. The stage plan, health-calendar items and the education-fund schedule appear automatically. Stays on this device.</div></details>';
   }
 
@@ -17774,8 +17782,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return '<div class="road-col gm-pack-offer" style="margin-bottom:14px"><div class="cat-t">✦ Add your pack?</div>'
       + '<div style="margin:4px 0 10px">"' + esc(o.name) + '": ' + o.items.length + ' systems, kept on this device only. Add it only if you made it yourself.'
       + (cur ? ' It replaces "' + esc(cur.name) + '"; your ticks stay.' : '') + '</div>'
-      + '<button class="btn btn-p" data-pack-accept onclick="gmPackAccept()">Add my pack</button> '
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmPackDecline()">Not now</button></div>';
+      + '<button class="btn btn-p" data-pack-accept data-gm="gmPackAccept">Add my pack</button> '
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmPackDecline">Not now</button></div>';
   }
   window.gmPackFile = function (input) {
     var f = input && input.files && input.files[0]; if (!f) return;
@@ -17818,9 +17826,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       if (live.length > 1) h += '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">Later (' + (live.length - 1) + ')</summary>'
         + live.slice(1).map(function (x) { return packItemHTML(x, false); }).join("") + '</details>';
     } else h += '<div class="info">Every system in your pack is done for now. Well done.</div>';
-    if (p.items.some(function (it) { return it.due; })) h += '<button class="btn-sm" style="margin-top:8px" onclick="gmCalendarDated(\'pack\')">Add the dates to my calendar</button>';
+    if (p.items.some(function (it) { return it.due; })) h += '<button class="btn-sm" style="margin-top:8px" data-gm="gmCalendarDated" data-arg="pack">Add the dates to my calendar</button>';
     h += '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Pack settings</summary>'
-      + '<button class="btn-sm" style="margin-top:6px" onclick="gmPackRemove()">Remove this pack</button></details></div>';
+      + '<button class="btn-sm" style="margin-top:6px" data-gm="gmPackRemove">Remove this pack</button></details></div>';
     return h;
   };
   function careerHTML() {
@@ -17829,7 +17837,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + window.gmPackHTML()
       + heroHTML(hc ? rs(hc / 12) : "\u2014", hc ? "/mo" : "", "Your honest monthly package", "")
       + '<div class="sec-t">\u{1F4BC} Career compass</div>'
-      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmCarAdd()">+ Add an offer</button></div>';
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmCarAdd">+ Add an offer</button></div>';
 
     // 2. offers
     h += '<div style="font-weight:800;font-size:14px;margin:14px 0 2px;color:var(--text)">1 · Your options</div>';
@@ -17895,7 +17903,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var fldP = function (label, path, val, unit) { var pt = carProfileText(path, unit); return pt ? fromProfileLine(label, pt) : fld(label, path, val, unit); };
     var detStyle = ' style="margin-top:6px"', sumStyle = ' style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text)"';
     var inp = hd("4 · Today's job and household", "From your payslip and bank app. Monthly ₹ unless marked.")
-      + '<div style="margin:4px 0 8px"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmCarLoad()">Load my career file</button></div>';
+      + '<div style="margin:4px 0 8px"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmCarLoad">Load my career file</button></div>';
     if (filledF.length) inp += '<details class="car-filled"' + detStyle + (_carTyped ? ' open' : '') + '><summary' + sumStyle + '>Your figures (' + filledF.length + ' filled) · tap to change</summary>' + filledF.map(frow).join("") + '</details>';
     inp += emptyF.slice(0, 3).map(frow).join("");
     if (emptyF.length > 3) inp += '<details class="car-more"' + detStyle + '><summary' + sumStyle + '>Add more (' + (emptyF.length - 3) + ')</summary>' + emptyF.slice(3).map(frow).join("") + '</details>';
@@ -17932,7 +17940,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       pl += '<div style="display:flex;gap:9px;align-items:flex-start;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5"><button type="button" class="gm-tap gm-chk' + (p.done ? " on" : "") + '" aria-pressed="' + (p.done ? "true" : "false") + '" aria-label="' + esc((p.done ? "Mark not done: " : "Mark done: ") + p.t) + '" style="min-width:26px;min-height:26px;border-radius:8px;font-size:12px;padding:0" onclick="gmCarDone(\'' + p.id + '\')">' + (p.done ? "✓" : "") + '</button>'
         + '<span' + (p.done ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(p.t) + (p.due ? ' <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late " : "by ") + ymd(p.due) + '</span>' : '') + '</span></div>';
     });
-    if (datedCount("career")) pl += '<button class="btn-sm" data-haptic="success" style="margin-top:8px;background:var(--cardAlt);color:var(--text)" onclick="gmCalendarDated(\'career\')">Add the plan to my calendar</button>';
+    if (datedCount("career")) pl += '<button class="btn-sm" data-haptic="success" style="margin-top:8px;background:var(--cardAlt);color:var(--text)" data-gm="gmCalendarDated" data-arg="career">Add the plan to my calendar</button>';
     h += box(pl);
     h += '<div style="font-size:11px;color:var(--muted);margin:10px 2px;line-height:1.5">Tax: new regime FY 2026-27 slabs, ₹75,000 standard deduction, rebate to ₹12L. Fee income: 44ADA applies only to notified professions, so confirm with a CA before ticking it; GST may apply above ₹20L of fees. Market bands are estimates, not quotes. This screen is a decision aid, not financial or legal advice.</div>';
     return h + '</div>';
@@ -18476,7 +18484,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     }
     var rd = JSON.stringify([{ n: "Today", p: Math.round(n / 3 * 100), k: "sunrise" }, { n: "Stack", p: stp, k: "emerald" }, { n: "Shield", p: shp, k: "peacock" }]);
     return welcomeBackHTML() + '<div class="gm-greet" data-sx-sky><svg class="gm-ring gm-rings" width="68" height="68" viewBox="0 0 68 68" role="button" tabindex="0" data-rings=\'' + rd + '\''
-      + ' onclick="gmRingsInfo()" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();gmRingsInfo()}" aria-label="'
+      + ' data-gm="gmRingsInfo" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();gmRingsInfo()}" aria-label="'
       + n + ' of 3 done today; Stack ' + stp + '%; Shield ' + shp + '%. Show what the rings mean">'
       // The fallback drawing wears the same natural palettes as the lit rings (shared/rings.js): sunrise, emerald, peacock.
       + '<defs><linearGradient id="gmRgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2475a"/><stop offset=".5" stop-color="#f59e3b"/><stop offset="1" stop-color="#fbc94a"/></linearGradient>'
@@ -18528,10 +18536,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     else if (pct >= 0) line += " We'll restart gently: just the floor today.";
     return '<div class="gm-wb reveal" role="region" aria-label="Welcome back">'
       + '<div class="gm-wb-top"><span class="gm-wb-eyebrow">Welcome back</span>'
-      + '<button class="gm-wb-x" type="button" aria-label="Dismiss welcome message" onclick="gmWelcomeHide()">×</button></div>'
+      + '<button class="gm-wb-x" type="button" aria-label="Dismiss welcome message" data-gm="gmWelcomeHide">×</button></div>'
       + '<h2 class="gm-wb-h">' + (fn ? "Good to see you again, " + esc(fn) : "Good to see you again") + '</h2>'
       + '<p class="gm-wb-p">' + esc(line) + '</p>'
-      + '<button class="gm-wb-cta" type="button" onclick="gmWelcomeStart()">Pick up where you left off →</button></div>';
+      + '<button class="gm-wb-cta" type="button" data-gm="gmWelcomeStart">Pick up where you left off →</button></div>';
   }
   window.gmWelcomeHide = function () {
     try { S_("gm_wb_hide", ymd()); } catch (e) {}
@@ -18620,8 +18628,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<div class="gm-mine-p">Answer five things once. The Life OS hides what does not apply and keeps the rest; change it any time in the Menu.</div>'
       + mineQHTML("stage", "What describes you? Pick all that apply", false)
       + MINE_QS.map(function (q) { return mineQHTML(q[0], q[1], true); }).join("")
-      + '<div class="gm-mine-foot"><button type="button" class="gm-mine-done" onclick="gmMineFinish()">That\u2019s me \u2014 make it fit</button>'
-      + '<button type="button" class="gm-mine-skip" onclick="gmMineSkip()">Show me everything</button></div></div>';
+      + '<div class="gm-mine-foot"><button type="button" class="gm-mine-done" data-gm="gmMineFinish">That\u2019s me \u2014 make it fit</button>'
+      + '<button type="button" class="gm-mine-skip" data-gm="gmMineSkip">Show me everything</button></div></div>';
     document.body.appendChild(o);
     var card = o.querySelector(".gm-mine-card"); if (card && keep) card.scrollTop = keep;
     // first open only: focus the heading (a screen reader starts inside the sheet), never an answer, so nothing looks chosen
@@ -18746,7 +18754,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + (bkDue ? '<button type="button" class="sx-tile sx-tile-due" onclick="gmClose();gmExportNow()">' + SXI.save + 'Back up<small>' + bkAge + '</small></button>'
                : '<button type="button" class="sx-tile" onclick="gmClose();gmFindOpen()">' + SXI.find + 'Find<small>anything</small></button>')
       + '<button type="button" class="sx-tile" onclick="gmClose();toggleTheme()">' + SXI.theme + (dark ? "Light" : "Dark") + '<small>theme</small></button>'
-      + '<button type="button" class="sx-tile" onclick="gmGo(\'hub.html\')">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
+      + '<button type="button" class="sx-tile" data-gm="gmGo" data-arg="hub.html">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
       + '</div>'
       + '<div class="sx-rows sx-group">'
       + row(SXI.person, "Edit profile", "Name, family, income and retirement age", "gmClose();editProfile()")
@@ -18859,7 +18867,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         + '<p style="font-size:13px;color:var(--muted);margin-bottom:10px">Say what you did, what you expected and what happened. Paste the details below with it: they hold nothing personal, only the build and the device.</p>'
         + '<textarea id="gmDiag" readonly rows="6" style="width:100%;font:12px ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text)">' + esc(d) + '</textarea>'
         + '<div style="display:grid;gap:8px;margin-top:10px">'
-        + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmCopyDiag()">Copy the details</button>'
+        + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmCopyDiag">Copy the details</button>'
         + (url ? '<a class="btn-sm" style="display:flex;align-items:center;justify-content:center;text-decoration:none;background:var(--cardAlt);color:var(--text)" target="_blank" rel="noopener" href="' + esc(url) + '">Open a bug report (needs a free GitHub account)</a>' : '')
         + '<div style="font-size:12px;color:var(--muted)">' + (url ? "Ideas go the same way: pick “Feature request” on that page. " : "")
         + "Security problems: never in a public report. Use the private advisory form, or tell the estate owner.</div>"
@@ -19328,7 +19336,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // A round + on every tab: one tap opens the full-screen notes editor (queue notes-keep, slice 2). It hides itself while
   // the app is locked or a dialog is up, so it never covers one.
   function noteFabHTML() {
-    return '<button id="gmNoteFab" class="sx-lens" type="button" aria-label="New note" title="New note" onclick="gmNoteEditor()">'
+    return '<button id="gmNoteFab" class="sx-lens" type="button" aria-label="New note" title="New note" data-gm="gmNoteEditor">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>';
   }
   // One place names an amount in a line ("250 swiggy") and its category, from the person's own words. It feeds the
@@ -19401,14 +19409,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (it) { var lines = String(it.t || "").split("\n"); title = lines.shift() || ""; body = lines.join("\n"); }
     var el = document.createElement("div");
     el.id = "gmNoteEditor"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Note");
-    el.innerHTML = '<div class="gm-ne-bar"><button type="button" id="gmNoteBack" class="gm-ne-back" aria-label="Back" onclick="gmNoteEditSave()">'
+    el.innerHTML = '<div class="gm-ne-bar"><button type="button" id="gmNoteBack" class="gm-ne-back" aria-label="Back" data-gm="gmNoteEditSave">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button></div>'
       + '<input id="gmNoteTitle" class="gm-ne-title" type="text" placeholder="Title" aria-label="Title" autocomplete="off">'
       + '<textarea id="gmNoteBody" class="gm-ne-body" placeholder="Note" aria-label="Note body"></textarea>'
       + '<div class="gm-ne-tools">'
-      + '<button type="button" class="gm-ne-tool" onclick="gmNoteChecklist()" aria-label="Checklist">' + SXI.list + 'Checklist</button>'
-      + '<button type="button" class="gm-ne-tool" onclick="gmNoteSpend()" aria-label="Spend">' + SXI.spend + 'Spend</button>'
-      + '<button type="button" class="gm-ne-tool" id="gmNotePin" aria-pressed="' + (_nePin ? "true" : "false") + '" onclick="gmNotePin()" aria-label="Pin">' + SXI.pin + 'Pin</button>'
+      + '<button type="button" class="gm-ne-tool" data-gm="gmNoteChecklist" aria-label="Checklist">' + SXI.list + 'Checklist</button>'
+      + '<button type="button" class="gm-ne-tool" data-gm="gmNoteSpend" aria-label="Spend">' + SXI.spend + 'Spend</button>'
+      + '<button type="button" class="gm-ne-tool" id="gmNotePin" aria-pressed="' + (_nePin ? "true" : "false") + '" data-gm="gmNotePin" aria-label="Pin">' + SXI.pin + 'Pin</button>'
       + '</div>';
     document.body.appendChild(el);
     if (_nePin) el.classList.add("gm-ne-pinned");
@@ -19450,7 +19458,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var open = [], done = [];
     _cl.forEach(function (i, k) { (i.d ? done : open).push(k); });
     var h = open.map(function (k) { return clRow(_cl[k], k); }).join("")
-      + '<button type="button" class="gm-cl-add" onclick="gmClAdd()"><span aria-hidden="true">+</span> List item</button>';
+      + '<button type="button" class="gm-cl-add" data-gm="gmClAdd"><span aria-hidden="true">+</span> List item</button>';
     if (done.length) h += '<div class="gm-cl-h">Ticked (' + done.length + ')</div>' + done.map(function (k) { return clRow(_cl[k], k); }).join("");
     box.innerHTML = h;
     [].forEach.call(box.querySelectorAll(".gm-cl-t"), function (inp) {
@@ -19501,8 +19509,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
           var h = String(c).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
           return '<button type="button" role="radio" class="gm-sp-cat" aria-checked="' + (c === _spCat) + '" data-c="' + h + '">' + h + '</button>'; }).join("") + '</div>'
       + '<input id="gmSpWhat" class="gm-sp-what" type="text" autocomplete="off" placeholder="What for (optional)" aria-label="What for">'
-      + '<div class="gm-sp-act"><button type="button" class="gm-sp-cancel" onclick="gmNoteSpend()">Cancel</button>'
-      + '<button type="button" id="gmSpGo" class="gm-sp-go" onclick="gmNoteSpendLog()">Log</button></div>';
+      + '<div class="gm-sp-act"><button type="button" class="gm-sp-cancel" data-gm="gmNoteSpend">Cancel</button>'
+      + '<button type="button" id="gmSpGo" class="gm-sp-go" data-gm="gmNoteSpendLog">Log</button></div>';
     var tools = el.querySelector(".gm-ne-tools"); el.insertBefore(p, tools);
     var b = el.querySelector('[aria-label="Spend"]'); if (b) b.setAttribute("aria-pressed", "true");
     var amt = document.getElementById("gmSpAmt"); if (sp) amt.value = String(sp.a);
@@ -19683,11 +19691,11 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (r.risk.level !== "safe") {
       html += '<div class="ibread-risk ' + r.risk.level + '"><b>' + (r.risk.level === "danger" ? "⚠ This looks like a scam" : "⚠ Be careful with this") + '</b>'
         + '<ul>' + r.risk.reasons.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + '</ul>'
-        + '<div class="ibread-teach"><button class="btn" onclick="gmReadSafe()">This one is safe</button>'
-        + '<button class="btn" onclick="gmReadScam()">Yes, it is a scam</button></div></div>';
+        + '<div class="ibread-teach"><button class="btn" data-gm="gmReadSafe">This one is safe</button>'
+        + '<button class="btn" data-gm="gmReadScam">Yes, it is a scam</button></div></div>';
     }
     var acc = "✓ Add it" + (r.suggest.due ? " — due " + r.suggest.due : r.suggest.kind === "note" ? " as a note" : " to my list");
-    html += '<div class="ibread-accept"><button class="btn gm-secondary" data-haptic="success" onclick="gmReadAccept()">' + esc(acc) + '</button><span class="ibsub">one tap, nothing else to fill</span></div>';
+    html += '<div class="ibread-accept"><button class="btn gm-secondary" data-haptic="success" data-gm="gmReadAccept">' + esc(acc) + '</button><span class="ibsub">one tap, nothing else to fill</span></div>';
     box.innerHTML = html;
   };
   window.gmReadSafe = function () {                                  // teach the device: not a scam (learns locally)
@@ -19883,8 +19891,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var h = '<div class="section active"><h2>Notes</h2>' + (window.gmStillWorthDroppedHTML ? gmStillWorthDroppedHTML() : "")
       + '<div class="ibcap"><input id="ibText" placeholder="What\u2019s on your mind? One line is enough." onkeydown="if(event.key===\'Enter\')gmInboxCapture()" aria-label="Capture">'
       + '<select id="ibKind" aria-label="Kind">' + Object.keys(IB_KINDS).map(function (k) { return '<option value="' + k + '">' + IB_KINDS[k] + '</option>'; }).join("") + '</select>'
-      + '<button class="btn' + (decide.length ? "" : " primary") + '" onclick="gmInboxCapture()">Add</button>'
-      + '<button class="btn" id="ibScan" onclick="gmScan()" title="Photograph a document; the text is read on this device and dropped into the box above">📷 Scan a document</button></div>'
+      + '<button class="btn' + (decide.length ? "" : " primary") + '" data-gm="gmInboxCapture">Add</button>'
+      + '<button class="btn" id="ibScan" data-gm="gmScan" title="Photograph a document; the text is read on this device and dropped into the box above">📷 Scan a document</button></div>'
       + '<div id="ibRead" class="ibread" aria-live="polite"></div>';
     // A laptop job, folded to one line so the phone Inbox stays a place to drop things (owner, 2026-11-13).
     h += '<details class="ibnotes ib-fold"><summary>Papers to bring in, later on a laptop</summary>' + papersHTML() + '</details>';
@@ -19912,14 +19920,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       h += '<h3>Actions (' + actions.length + ')</h3>' + (actions.length ? actions.map(ibRow).join("") : '<div class="info">Nothing scheduled. Decide something above, or run a review below.</div>');
     }
     var rn = datedCount("renewals");
-    if (rn) h += '<div class="ibdec"><button class="btn" data-haptic="success" onclick="gmCalendarDated(\'renewals\')">Add ' + rn + ' renewal' + (rn === 1 ? "" : "s") + ' to my calendar</button></div>';
+    if (rn) h += '<div class="ibdec"><button class="btn" data-haptic="success" data-gm="gmCalendarDated" data-arg="renewals">Add ' + rn + ' renewal' + (rn === 1 ? "" : "s") + ' to my calendar</button></div>';
     h += '<details class="ibnotes ib-fold"' + (ropen ? " open" : "") + '><summary>Reviews, when you have time (' + RITUALS.length + ')</summary><div class="info">Pick one. Answer each step in a few words; leave it empty if all is well. Each answer becomes an action for next week.</div>'
       + '<div class="ibrev">' + RITUALS.map(function (r) { return '<button class="btn' + (ropen === r.id ? " primary" : "") + '" onclick="gmReviewOpen(\'' + r.id + '\')">' + esc(r.name) + ' · ' + r.mins + ' min</button>'; }).join("") + '</div></details>';
     var r = RITUALS.filter(function (x) { return x.id === ropen; })[0];
     if (r) {
       h += '<div class="ibreview"><b>' + esc(r.name) + '</b>' + r.steps.map(function (st, i) {
         return '<label class="ibstep"><span>' + (i + 1) + '. ' + esc(st) + '</span><textarea id="rv_' + r.id + '_' + i + '" rows="2" placeholder="What did you find? (empty if nothing)"></textarea></label>';
-      }).join("") + '<button class="btn primary" onclick="gmReviewFindings(\'' + r.id + '\')">Turn my findings into actions</button> <button class="btn" onclick="gmReviewOpen(\'\')">Close</button></div>';
+      }).join("") + '<button class="btn primary" onclick="gmReviewFindings(\'' + r.id + '\')">Turn my findings into actions</button> <button class="btn" data-gm="gmReviewOpen" data-arg="">Close</button></div>';
     }
     if (notes.length) h += '<details class="ibnotes"><summary>Notes kept (' + notes.length + ')</summary>' + notes.map(function (x) {
       var nlines = String(x.t || "").split("\n"), ntitle = nlines.shift() || "", nmore = nlines.join("\n").replace(/\s+/g, " ").trim();
@@ -19963,7 +19971,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   }
   function stillWorthLine() {
     var w = stillWaiting(); if (!w.length) return "";
-    return '<button type="button" class="gm-quiet gm-still" style="min-height:44px" onclick="gmStillWorthOpen()">'
+    return '<button type="button" class="gm-quiet gm-still" style="min-height:44px" data-gm="gmStillWorthOpen">'
       + w.length + ' note' + (w.length === 1 ? "" : "s") + ' waiting over 3 weeks \u00b7 Keep or let go</button>';
   }
   window.gmStillWorthLine = stillWorthLine;
@@ -20007,7 +20015,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function inboxNudgeHTML() {
     var st = gmInboxStats();
     if (!st.decide && !st.due) return "";
-    return '<div class="section active ibnudge" onclick="gmNavGo(\'inbox\')" style="cursor:pointer"><b>Inbox</b> · ' + (st.due ? st.due + " action(s) due today or late" : "") + (st.due && st.decide ? " · " : "") + (st.decide ? st.decide + " to decide" : "") + ' <span style="float:right">Open →</span></div>';
+    return '<div class="section active ibnudge" data-gm="gmNavGo" data-arg="inbox" style="cursor:pointer"><b>Inbox</b> · ' + (st.due ? st.due + " action(s) due today or late" : "") + (st.due && st.decide ? " · " : "") + (st.decide ? st.decide + " to decide" : "") + ' <span style="float:right">Open →</span></div>';
   }
   (function ibStyle() {
     var css = ".ibcap{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.ibcap input{flex:1 1 220px;min-width:0}.ibrow{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;border-top:1px solid var(--line,#2a3446);padding:8px 0}"
@@ -20384,7 +20392,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var lv = Math.max(best.leaveMe.length, best.leavePartner.length);
       hero = heroHTML(String(best.days), "days off together",
         gmWorkFmt(best.start) + " to " + gmWorkFmt(best.end) + ", " + (lv ? "for " + lv + " leave day" + (lv === 1 ? "" : "s") + " each" : "no leave needed"),
-        '<button class="btn btn-p" data-haptic="success" onclick="gmBreaksHow()">See how</button>');
+        '<button class="btn btn-p" data-haptic="success" data-gm="gmBreaksHow">See how</button>');
     } else {
       var nx = gmNextHoliday(from);
       hero = heroHTML("\u2014", "", "No stretch together in the next 365 days" + (nx ? " \u2014 the next holiday is " + esc(nx.n) + ", " + gmWorkFmt(nx.d) : "")
@@ -20397,7 +20405,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + (!window.P || !P.pdob ? '<label style="font-size:12.5px"><input type="checkbox" id="gmw_two"' + (w.two ? " checked" : "") + '> Plan for two</label>' : "")
       + gmWorkPersonHTML("me", "Me", w.me)
       + (showPartner ? gmWorkPersonHTML("partner", "Partner", w.partner) : "")
-      + '<button class="btn btn-p" data-haptic="success" onclick="gmWorkSave()">Save</button></div></details>';
+      + '<button class="btn btn-p" data-haptic="success" data-gm="gmWorkSave">Save</button></div></details>';
     return '<div class="section active">' + hero
       + howHTML('It walks the next 365 days, marks the days each of you is off \u2014 weekly offs, gazetted holidays, your two restricted holidays and your office\u2019s own list \u2014 and builds the stretches where being off together needs the fewest leave days. '
         + 'It keeps only windows where the leave buys at least that many extra days together, then ranks them by days together per leave day.')
@@ -20570,8 +20578,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function sysRegionHTML() {
     var local = sysLocal();
     return '<div style="display:flex;gap:8px;margin-top:8px">'
-      + '<button class="btn-sm" style="flex:1;min-height:44px;' + (local ? "background:var(--gold);color:#0d1f35" : "") + '" aria-pressed="' + local + '" onclick="gmSysRegion(\'local\')">Local: India</button>'
-      + '<button class="btn-sm" style="flex:1;min-height:44px;' + (!local ? "background:var(--gold);color:#0d1f35" : "") + '" aria-pressed="' + (!local) + '" onclick="gmSysRegion(\'global\')">Global</button>'
+      + '<button class="btn-sm" style="flex:1;min-height:44px;' + (local ? "background:var(--gold);color:#0d1f35" : "") + '" aria-pressed="' + local + '" data-gm="gmSysRegion" data-arg="local">Local: India</button>'
+      + '<button class="btn-sm" style="flex:1;min-height:44px;' + (!local ? "background:var(--gold);color:#0d1f35" : "") + '" aria-pressed="' + (!local) + '" data-gm="gmSysRegion" data-arg="global">Global</button>'
       + '</div>';
   }
   function systemsHTML() {
@@ -20579,7 +20587,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var openId = G("gm_sys_open", "");
     var unanswered = facts.filter(function (f) { return !sysFactAnswered(f.id); });
     var h = '<div class="section active">';
-    h += heroHTML(running.length, "systems running", "Each one does the remembering for you", '<button class="btn-sm" onclick="gmSysNext()">See the next step</button>');
+    h += heroHTML(running.length, "systems running", "Each one does the remembering for you", '<button class="btn-sm" data-gm="gmSysNext">See the next step</button>');
     if (unanswered.length) {
       h += '<details class="road-col" open style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800;font-size:13.5px">A few questions, once (' + unanswered.length + ')</summary>'
         + '<div style="margin-top:8px">' + sysFactToggle(unanswered[0])
@@ -20715,7 +20723,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (curTab === "today" && G("gm_ms_needs_signin", false) === true && gmMsCfg()) {
       box.insertAdjacentHTML("afterbegin", tdNote(5, '<div class="gm-ms-again" style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
         + '<div style="flex:1;font-size:13px;line-height:1.5">Microsoft asks you to sign in once more, so your devices stay in step.</div>'
-        + '<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmMsConnect()">Sign in</button></div>'));
+        + '<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmMsConnect">Sign in</button></div>'));
     }
     if (curTab === "today") { var bkt = ""; try { bkt = gmBkTodayHTML(); } catch (e) {} if (bkt) box.insertAdjacentHTML("afterbegin", tdNote(5, bkt)); }
     if (curTab === "today" && !calmOn()) { try { tdFold(box); } catch (e) { console.log(e); } }
@@ -21455,14 +21463,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var answeredToday = G1("gm_ask_day", "") === day();
     if (answeredToday && !G1("gm_ask_more", false)) {
       return '<div class="gm-ask gm-ask-done"><span>✔ Today’s question done · ' + pr.known + ' of ' + pr.total + ' known</span>'
-        + '<button type="button" class="gm-quiet" onclick="gmAskMore()">One more?</button></div>';
+        + '<button type="button" class="gm-quiet" data-gm="gmAskMore">One more?</button></div>';
     }
     var q = id === "cash" ? CASH.q : factQ(id), btns;
     if (id === "cash") btns = CASH.taps.map(function (t) { return '<button type="button" class="gm-qtap" onclick="gmAskAnswer(\'cash\',' + t[1] + ')">' + e(t[0]) + '</button>'; }).join("");
     else btns = '<div class="gm-ask-yn"><button type="button" class="gm-qtap" onclick="gmAskAnswer(\'' + id + '\',1)">Yes</button><button type="button" class="gm-qtap" onclick="gmAskAnswer(\'' + id + '\',0)">No</button></div>';
     return '<div class="gm-ask"><div class="gm-ask-k">One question · makes this app fit you · ' + pr.known + ' of ' + pr.total + ' known</div>'
       + '<div class="gm-ask-q">' + e(q) + '</div><div class="gm-qtaps">' + btns + '</div>'
-      + '<button type="button" class="gm-quiet" onclick="gmAskLater()">Not now</button></div>';
+      + '<button type="button" class="gm-quiet" data-gm="gmAskLater">Not now</button></div>';
   };
   try {
     var st = document.createElement("style");
@@ -21499,8 +21507,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function sceneHTML() {
     var sc = scene();
     return '<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><span style="font-size:13px;color:var(--muted)">Scene</span><span class="sx-seg" role="radiogroup" aria-label="Scene">'
-      + '<button type="button" role="radio" data-scene="sky" aria-checked="' + (sc === "sky") + '" onclick="gmLockScene(\'sky\')">Sky</button>'
-      + '<button type="button" role="radio" data-scene="sea" aria-checked="' + (sc === "sea") + '" onclick="gmLockScene(\'sea\')">Sea</button>'
+      + '<button type="button" role="radio" data-scene="sky" aria-checked="' + (sc === "sky") + '" data-gm="gmLockScene" data-arg="sky">Sky</button>'
+      + '<button type="button" role="radio" data-scene="sea" aria-checked="' + (sc === "sea") + '" data-gm="gmLockScene" data-arg="sea">Sea</button>'
       + '</span></div>';
   }
   function b64(buf) { var s = "", b = new Uint8Array(buf); for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
@@ -21536,7 +21544,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     el = document.createElement("div"); el.id = "gmLock"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Life OS is locked");
     el.innerHTML = '<div class="gm-lock-card sx-glass sx-lock-card">' + (window.SXSky ? SXSky.seal() : '') + '<h2 class="sx-lock-title">Locked</h2>'
       + '<p class="sx-lock-sub">' + (/Windows/.test(navigator.userAgent || "") ? 'Unlock with Windows Hello, your fingerprint or face.' : 'Unlock with your fingerprint or face.') + '</p>'
-      + '<button type="button" class="gm-lock-go sx-lock-key" onclick="gmUnlock()">Unlock</button>'
+      + '<button type="button" class="gm-lock-go sx-lock-key" data-gm="gmUnlock">Unlock</button>'
       + '<details class="gm-lock-rec"><summary class="sx-lock-alt">Use your recovery code</summary><input id="gmLockCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="Recovery code">'
       + '<button type="button" onclick="gmUnlockCode(document.getElementById(\'gmLockCode\').value)">Unlock with code</button></details>'
       + '<div class="gm-lock-msg" aria-live="polite"></div></div>';
@@ -21667,7 +21675,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (!V) return '<p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">The lock guards the screen. Your data on this device is protected by the phone’s own lock and encryption, and your backups are encrypted.</p>';
     if (vOpen()) return '<p class="gm-vault-on" style="font-size:13px;margin:8px 0 0">Your data on this device is sealed: unreadable without your '
       + (V.hasPrf() ? 'fingerprint, face or recovery code.' : 'recovery code, which you type to open it.') + '</p>'
-      + '<button class="gm-quiet gm-vault-undo" onclick="gmVaultUndo()">Stop sealing…</button>';
+      + '<button class="gm-quiet gm-vault-undo" data-gm="gmVaultUndo">Stop sealing…</button>';
     return '<div class="gm-vault-off" style="margin-top:8px"><p style="font-size:13px;margin:0 0 6px">Your data on this device is not sealed yet: the phone’s own encryption protects it. Seal it so a copy of this device’s storage shows nothing.</p>'
       + '<label class="f-label" for="gmVaultCode">Your recovery code</label><input id="gmVaultCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">'
       + '<button class="btn-sm" onclick="gmVaultSeal(document.getElementById(\'gmVaultCode\').value)">Seal my data</button></div>';
@@ -21701,24 +21709,24 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + sceneHTML();
     if (window._gmLockCode) {
       return h + '<p style="font-size:13px;margin:8px 0">Your recovery code. If this device’s fingerprint or face ever changes, this code opens your Life OS. Keep it somewhere safe, away from this phone.</p>'
-        + '<div class="gm-lock-code">' + e(window._gmLockCode) + '</div><button class="btn-sm" style="background:var(--gold);color:#0d1f35;margin-top:8px" onclick="gmLockSaved()">I have saved it</button></div>';
+        + '<div class="gm-lock-code">' + e(window._gmLockCode) + '</div><button class="btn-sm" style="background:var(--gold);color:#0d1f35;margin-top:8px" data-gm="gmLockSaved">I have saved it</button></div>';
     }
     if (r) {
       var idle = r.idle || 300;
       return h + (window._gmLockBack ? '<p class="gm-lock-back" style="font-size:13px;margin:8px 0;font-weight:700">Back on. Your recovery code is the same one you saved before.</p>' : '')
         + '<p style="font-size:13px;margin:8px 0">Opens with this device’s fingerprint, face or Windows Hello. Locks when you are away for '
         + (idle >= 3600 ? "an hour" : Math.round(idle / 60) + " minutes") + '; the app switcher shows nothing.</p>'
-        + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" onclick="gmLockNow()">Lock now</button>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" data-gm="gmLockNow">Lock now</button>'
         + [[60, "1 min"], [300, "5 min"], [900, "15 min"]].map(function (o) { return '<button class="btn-sm" aria-pressed="' + (idle === o[0]) + '" style="' + (idle === o[0] ? "background:var(--gold);color:#0d1f35" : "") + '" onclick="gmLockIdle(' + o[0] + ')">' + o[1] + '</button>'; }).join("")
-        + '<button class="gm-quiet" onclick="gmLockDisable()">Turn off…</button></div>'
-        + '<button class="gm-quiet gm-lock-new" onclick="gmLockNewAsk()">Make a new recovery code…</button>'
+        + '<button class="gm-quiet" data-gm="gmLockDisable">Turn off…</button></div>'
+        + '<button class="gm-quiet gm-lock-new" data-gm="gmLockNewAsk">Make a new recovery code…</button>'
         + vaultHTML() + '</div>';
     }
     if (SUP === false) return h + '<p style="font-size:13px;margin:8px 0">This browser cannot use your fingerprint or face here. Your phone’s own screen lock protects the app; your backups are encrypted.</p></div>';
     if (stored()) return h + '<p style="font-size:13px;margin:8px 0">Off. Turn it back on with one touch of your fingerprint or face. Your recovery code stays the same one you saved.</p>'
-      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmLockStart()">Turn the lock back on</button></div>';
+      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmLockStart">Turn the lock back on</button></div>';
     return h + '<p style="font-size:13px;margin:8px 0">Open your Life OS with your fingerprint or face, like your bank app. No new password. It locks when you step away.</p>'
-      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmLockStart()">Turn on the lock</button></div>';
+      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmLockStart">Turn on the lock</button></div>';
   };
   // Away too long: lock. Hidden: veil, so the app switcher and a glance show nothing.
   document.addEventListener("visibilitychange", function () {
@@ -21788,7 +21796,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var c = cards(), h = '<div class="cat-t">Which card, when</div><div class="kc gm-cards">';
     var form = '<label class="gm-card-l" for="gmCardsIn">One card a line: its name and statement day</label>'
       + '<textarea id="gmCardsIn" rows="3" placeholder="HDFC Swiggy, 13&#10;ICICI Amazon Pay, 28"></textarea>'
-      + '<button type="button" class="btn-sm" onclick="gmCardsAdd()">Add</button>'
+      + '<button type="button" class="btn-sm" data-gm="gmCardsAdd">Add</button>'
       + '<p class="gm-card-note">Only the name and the statement day. Never a card number, CVV or expiry date: no app needs them to help you here.</p>';
     // kaizen-1: before any card is known this is one line and one tap, not a form on the money page (pasted bank messages
     // add cards by themselves, so typing them is the rarer path)
@@ -22430,8 +22438,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     ins = ins || (spends().length ? gmSpendInsights() : null);
     var h = '<div class="cat-t">Where your money went</div><div class="kc gm-spend">';
     if (!ins) return h + '<p>Paste or share last month’s bank and card messages, all at once. Your cards, where the money went and what to change appear by themselves: nothing to type.</p>'
-      + '<textarea id="gmSpendIn" rows="3" placeholder="Paste many messages at once"></textarea><button type="button" class="btn-sm" onclick="gmSpendIn()">Read them</button> '
-      + '<button type="button" class="gm-quiet" onclick="gmSpendSample()">See it with sample messages</button></div>';
+      + '<textarea id="gmSpendIn" rows="3" placeholder="Paste many messages at once"></textarea><button type="button" class="btn-sm" data-gm="gmSpendIn">Read them</button> '
+      + '<button type="button" class="gm-quiet" data-gm="gmSpendSample">See it with sample messages</button></div>';
     h += '<p class="gm-spend-sum">' + inr(ins.total) + ' across ' + ins.count + ' spends. <b>' + ins.vital.length + ' of ' + ins.cats.length + ' categories</b> make 80% of it: '
       + ins.vital.map(function (c) { return esc(c[0]) + ' ' + inr(c[1]); }).join(", ") + '.</p>';
     // money-calm (owner 2026-11-30): the one line above stays; the detail folds shut
@@ -22439,7 +22447,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (sample) h += '<p class="gm-card-note">Sample messages for a case study: nothing here is saved.</p>';
     if (ins.actions.length) h += '<p class="gm-card-now"><b>The one change worth most:</b> ' + esc(ins.actions[0].t) + '</p>';
     if (ins.actions.length > 1) h += '<details class="gm-card-more"><summary>Later (' + (ins.actions.length - 1) + ')</summary><ol>' + ins.actions.slice(1).map(function (a) { return '<li>' + esc(a.t) + '</li>'; }).join("") + '</ol></details>';
-    h += sample ? '<button type="button" class="btn-sm" onclick="renderAll()">Close the sample</button>' : '<details class="gm-card-more"><summary>Add more messages</summary><textarea id="gmSpendIn" rows="3" placeholder="Paste many messages at once"></textarea><button type="button" class="btn-sm" onclick="gmSpendIn()">Read them</button></details>';
+    h += sample ? '<button type="button" class="btn-sm" onclick="renderAll()">Close the sample</button>' : '<details class="gm-card-more"><summary>Add more messages</summary><textarea id="gmSpendIn" rows="3" placeholder="Paste many messages at once"></textarea><button type="button" class="btn-sm" data-gm="gmSpendIn">Read them</button></details>';
     return h + '</details></div>';
   };
   window.gmSpendIn = function () {
@@ -22554,8 +22562,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function mailLineHTML() {
     var on = window.gmMsMailOn && gmMsMailOn(), last = G("gm_mail_last", 0);
     return '<p class="gm-card-note gm-mail">' + (on
-      ? 'Bank e-mails are read by themselves from your Outlook inbox' + (last ? ' (last ' + new Date(last).toLocaleDateString() + ')' : '') + '. <button type="button" class="gm-quiet" onclick="gmMailTap()">Read now</button>'
-      : '<button type="button" class="gm-quiet" onclick="gmMailTap()">Read my bank e-mails</button> from Outlook: read-only, on this device, bank senders only, never a one-time code.') + '</p>';
+      ? 'Bank e-mails are read by themselves from your Outlook inbox' + (last ? ' (last ' + new Date(last).toLocaleDateString() + ')' : '') + '. <button type="button" class="gm-quiet" data-gm="gmMailTap">Read now</button>'
+      : '<button type="button" class="gm-quiet" data-gm="gmMailTap">Read my bank e-mails</button> from Outlook: read-only, on this device, bank senders only, never a one-time code.') + '</p>';
   }
   window.gmMailLineHTML = mailLineHTML;
   /* ── Start simple (owner, 2026-11-14): "literally confused where to start", "too heavy" ───────────────────────────────
@@ -22600,7 +22608,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       anchor.insertAdjacentHTML("beforebegin", '<div class="kc gm-start" role="region" aria-label="Start here"><b>Start here: two things, once</b><ol>'
         + '<li><a href="#" class="gm-inl" onclick="goTab(\'money\');return false">Once, share your bank messages</a>: cards and spending fill in by themselves.</li>'
         + '<li><a href="#" class="gm-inl" onclick="goTab(\'okr\');return false">On Sunday, open Goals</a> for five minutes.</li></ol>'
-        + '<button type="button" class="gm-quiet" onclick="gmStartDone()">Got it, hide this</button></div>');
+        + '<button type="button" class="gm-quiet" data-gm="gmStartDone">Got it, hide this</button></div>');
     }
   }
   window.gmStartDone = function () { S_("gm_start_done", true); renderAll(); };
@@ -22794,7 +22802,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '</div><input type="hidden" id="gmCallConf" value="70">'
       + '<label class="f-label" style="margin-top:8px" for="gmCallDate">Judge it by</label>'
       + '<input type="date" id="gmCallDate" value="' + callYmd(def) + '" aria-label="Judge it by">'
-      + '<div style="margin-top:8px"><button type="button" class="btn-sm" data-call-add="1" onclick="gmCallAdd()">Add this call</button></div>';
+      + '<div style="margin-top:8px"><button type="button" class="btn-sm" data-call-add="1" data-gm="gmCallAdd">Add this call</button></div>';
     var list = shown.length ? '<div style="margin-top:12px">' + shown.map(callItemHTML).join("") + '</div>' : "";
     h += due.length
       ? list + '<details class="road-col gm-call-new" style="margin-top:8px">' + SUM + 'Make another call</summary>' + form + '</details>'
@@ -22853,8 +22861,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (editing) {
       h += '<label class="f-label" for="gmMissionText">Your mission, in one line (at most 140 characters)</label>'
         + '<input id="gmMissionText" maxlength="140" value="' + esc(m || EXAMPLE) + '" aria-label="Your mission">'
-        + '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn-sm" data-mission-save="1" onclick="gmMissionSave()">Save</button>'
-        + '<button type="button" class="gm-quiet" onclick="gmMissionCancel()">Cancel</button></div></div>';
+        + '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn-sm" data-mission-save="1" data-gm="gmMissionSave">Save</button>'
+        + '<button type="button" class="gm-quiet" data-gm="gmMissionCancel">Cancel</button></div></div>';
       return h;
     }
     h += m
@@ -22934,7 +22942,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var two = active.slice(0, 2);
       h += '<div class="info gm-goal-wip" style="margin:8px 0">You have <b>' + active.length + ' goals</b> active. More than three at once means some get dropped, so the two furthest from done wait: '
         + '<b>' + esc(S.okrs[two[0].oi].o) + '</b> and <b>' + esc(S.okrs[two[1].oi].o) + '</b>.'
-        + '<div style="margin-top:8px"><button type="button" class="gm-quiet gm-goal-park" style="min-height:44px;padding:8px 14px" onclick="gmGoalPark()">Park these two</button></div></div>';
+        + '<div style="margin-top:8px"><button type="button" class="gm-quiet gm-goal-park" style="min-height:44px;padding:8px 14px" data-gm="gmGoalPark">Park these two</button></div></div>';
     }
     if (parked.length) {
       h += '<details class="road-col gm-goal-parked" style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700">Parked (' + parked.length + ')</summary>'
@@ -23035,7 +23043,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<input id="gmRenewLabel" maxlength="40" placeholder="Leave empty if you have only one">'
       + '<label class="f-label" for="gmRenewDate">Its date (type it once)</label>'
       + '<input id="gmRenewDate" type="date">'
-      + '<div style="margin-top:8px"><button type="button" class="btn-sm" data-renew-add="1" onclick="gmRenewAdd()">Add this renewal</button></div></details>';
+      + '<div style="margin-top:8px"><button type="button" class="btn-sm" data-renew-add="1" data-gm="gmRenewAdd">Add this renewal</button></div></details>';
   }
   window.gmRenewAdd = function () {
     var sel = document.getElementById("gmRenewPick"), inp = document.getElementById("gmRenewDate");
