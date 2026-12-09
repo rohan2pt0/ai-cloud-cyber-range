@@ -5128,7 +5128,11 @@
   // Mail.Read is asked for only when the person taps "Read my bank e-mails" (one-door: a permission when the feature is used).
   function msMailAsk() { try { return sessionStorage.getItem("gm_ms_mail_ask") === "1"; } catch (e) { return false; } }
   function msScopes() { return SCOPES + (G("gm_ms_mail", false) === true || msMailAsk() ? " Mail.Read" : ""); }
-  function msCfg() { return G("gm_ms_cfg", null); }
+  // The app's own Microsoft id (brand.env MS_CLIENT_ID, stamped by build.js) is the default, so Sign in with Microsoft is
+  // the only step (friction ms-client-id-paste). A pasted id still wins: another edition or a self-hoster's own app.
+  function msBuiltin() { var b = typeof window !== "undefined" && window.GM_MS_CLIENT; return (typeof b === "string" && /^[0-9a-f-]{36}$/i.test(b)) ? b : ""; }
+  function msCfg() { var c = G("gm_ms_cfg", null); if (c && c.id) return c; var b = msBuiltin(); return b ? { id: b, builtin: true } : null; }
+  window.gmMsCfg = msCfg;
   function msTok() { return G("gm_ms_tok", null); }
 
   function b64url(buf) {
@@ -5142,19 +5146,22 @@
       .then(function (h) { return { verifier: verifier, challenge: b64url(h) }; });
   }
 
+  // The one sign-in address (pure, so a test can read it): the app's id, this page as the way back, PKCE, /common tenant.
+  window.gmMsAuthUrl = function (id, challenge, extra) {
+    return MSAUTH + "/authorize?client_id=" + encodeURIComponent(id)
+      + "&response_type=code&redirect_uri=" + encodeURIComponent(location.origin + location.pathname)
+      + "&response_mode=query&scope=" + encodeURIComponent(msScopes()) + (extra || "")
+      + "&code_challenge=" + challenge + "&code_challenge_method=S256";
+  };
   window.gmMsConnect = function (mail) {
     try { if (mail === true) sessionStorage.setItem("gm_ms_mail_ask", "1"); else sessionStorage.removeItem("gm_ms_mail_ask"); } catch (e) {}
     var id = (document.getElementById("msId") || {}).value;
     if (id) S_("gm_ms_cfg", { id: id.trim() });
     var c = msCfg();
-    if (!c || !c.id) { alert("Paste your Azure application (client) ID first."); return; }
+    if (!c || !c.id) { alert("This copy has no Microsoft app built in. Open Use a different Microsoft app and paste your app's ID."); return; }
     pkce().then(function (p) {
       sessionStorage.setItem("gm_pkce", p.verifier);
-      var u = MSAUTH + "/authorize?client_id=" + encodeURIComponent(c.id)
-        + "&response_type=code&redirect_uri=" + encodeURIComponent(location.origin + location.pathname)
-        + "&response_mode=query&scope=" + encodeURIComponent(msScopes())
-        + "&code_challenge=" + p.challenge + "&code_challenge_method=S256";
-      location.href = u;
+      location.href = gmMsAuthUrl(c.id, p.challenge, "");
     });
   };
 
@@ -5171,11 +5178,7 @@
     pkce().then(function (p) {
       sessionStorage.setItem("gm_pkce", p.verifier); sessionStorage.setItem("gm_ms_silent", "1");
       var hint = G("gm_ms_hint", "");
-      location.href = MSAUTH + "/authorize?client_id=" + encodeURIComponent(c.id)
-        + "&response_type=code&redirect_uri=" + encodeURIComponent(location.origin + location.pathname)
-        + "&response_mode=query&scope=" + encodeURIComponent(msScopes()) + "&prompt=none"
-        + (hint ? "&login_hint=" + encodeURIComponent(hint) : "")
-        + "&code_challenge=" + p.challenge + "&code_challenge_method=S256";
+      location.href = gmMsAuthUrl(c.id, p.challenge, "&prompt=none" + (hint ? "&login_hint=" + encodeURIComponent(hint) : ""));
     }).catch(function () {});
     return true;
   };
@@ -5661,10 +5664,14 @@
           + '<button class="btn btn-p" onclick="gmOdSyncOn()">Sync through OneDrive</button>';
       }
     } else {
-      h += '<div class="info">Optional. Pulls today\u2019s calendar and your open To Do tasks onto the Today tab, and writes dated JSON backups to OneDrive automatically \u2014 so the export ritual stops depending on you remembering it.<br><br>'
-        + 'Setup: Azure Portal \u2192 App registrations \u2192 New registration \u2192 Accounts in any organizational directory and personal Microsoft accounts \u2192 Redirect URI type <b>Single-page application</b>, value <code>' + esc(location.origin + location.pathname) + '</code>. Copy the Application (client) ID below. No client secret is needed or wanted.</div>'
-        + '<label class="f-label">Application (client) ID</label><input id="msId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value="' + esc((c && c.id) || "") + '">'
-        + '<button class="btn btn-p" onclick="gmMsConnect()">Connect Microsoft 365</button>';
+      var own = G("gm_ms_cfg", null), builtin = msBuiltin();
+      var paste = 'Azure Portal \u2192 App registrations \u2192 New registration \u2192 Accounts in any organizational directory and personal Microsoft accounts \u2192 Redirect URI type <b>Single-page application</b>, value <code>' + esc(location.origin + location.pathname) + '</code>. Copy the Application (client) ID below. No client secret is needed or wanted.',
+        field = '<label class="f-label">Application (client) ID</label><input id="msId" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value="' + esc((own && own.id) || "") + '">';
+      h += '<div class="info">Optional. Pulls today\u2019s calendar and your open To Do tasks onto the Today tab, and writes dated backups to OneDrive by themselves, so the export ritual stops depending on you remembering it.</div>'
+        + (builtin
+          ? '<button class="btn btn-p" data-ms-signin onclick="gmMsConnect()">Sign in with Microsoft</button>'
+            + '<details class="ms-own" style="margin-top:8px"' + (own && own.id ? ' open' : '') + '><summary>Use a different Microsoft app</summary><div class="info">For another edition or your own copy: ' + paste + '</div>' + field + '</details>'
+          : '<div class="info">Set-up: ' + paste + '</div>' + field + '<button class="btn btn-p" data-ms-signin onclick="gmMsConnect()">Connect Microsoft 365</button>');
     }
     return h;
   }
@@ -12702,7 +12709,7 @@
         + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine());
     }
     if (curTab === "today") { var unsaved = gmUnsavedLine(); if (unsaved) box.insertAdjacentHTML("afterbegin", tdNote(4, unsaved)); }
-    if (curTab === "today" && G("gm_ms_needs_signin", false) === true && G("gm_ms_cfg", null)) {
+    if (curTab === "today" && G("gm_ms_needs_signin", false) === true && gmMsCfg()) {
       box.insertAdjacentHTML("afterbegin", tdNote(5, '<div class="gm-ms-again" style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
         + '<div style="flex:1;font-size:13px;line-height:1.5">Microsoft asks you to sign in once more, so your devices stay in step.</div>'
         + '<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmMsConnect()">Sign in</button></div>'));
