@@ -1,4 +1,5 @@
 [
+ { "date": "2026-12-09", "text": "Signed in to Microsoft, your Life OS now backs itself up to your own OneDrive whenever you use it and something changed: always encrypted, with a week of daily copies, a month of weekly ones and a year of monthly ones kept for you." },
  { "date": "2026-12-09", "text": "With the privacy lock on, your Life OS data on this phone is now sealed: a copy of the phone's storage shows nothing without your fingerprint, face or recovery code. You can stop sealing any time from Ops." },
  { "date": "2026-12-03", "text": "The flat gold dot beside the app name is now a real diamond: a rendered round brilliant with true facets and fire, in light and dark." },
  { "date": "2026-12-03", "text": "The hosted apps now carry their own content security policy: Vantage and the Command Center run only the code they shipped, and every app refuses plugins and scripts from other sites, even where the web host sends no security headers." },

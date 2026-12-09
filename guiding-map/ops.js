@@ -5260,49 +5260,100 @@
     });
   };
 
-  /* --- push a dated JSON backup into the app's private OneDrive folder --- */
-  window.gmMsBackup = function (silent) {
-    var blob = {};
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      if (k.indexOf("gm_ms_tok") !== 0 && k.indexOf("gm_sync_cfg") !== 0 && k.indexOf("gm_sync_od") !== 0 && k !== "gm_bk_escrow") blob[k] = localStorage.getItem(k);
-    }
-    // With OneDrive sync on, backups are sealed with the same key: Microsoft stores ciphertext only.
-    var enc = !!G("gm_sync_odk", null), name = "guiding-map-" + ymd() + (enc ? ".enc.json" : ".json");
-    var body = enc ? odKey().then(function (key) { return odSeal(key, blob, unb64(G("gm_sync_odk", null).salt)); }) : Promise.resolve(JSON.stringify(blob, null, 2));
-    return Promise.all([msToken(), body]).then(function (x) {
-      return fetch(GRAPH + "/me/drive/special/approot:/" + name + ":/content", {
-        method: "PUT",
-        headers: { Authorization: "Bearer " + x[0], "Content-Type": "application/json" },
-        body: x[1]
-      });
-    }).then(function (r) {
-      if (!r.ok) throw new Error("upload failed " + r.status);
-      S_("gm_ms_backup", ymd()); gmTouch(enc ? "Backup saved, encrypted" : "Backup saved, NOT encrypted", "your OneDrive");
-      // Rotation: keep the last 14 dated backups; monthlies (monthly-*.json) are kept forever.
-      return msToken().then(function (a) {
-        var mk = "monthly-" + ymd().slice(0, 7) + ".json";
-        var extra = (new Date().getDate() <= 7)
-          ? fetch(GRAPH + "/me/drive/special/approot:/" + mk + ":/content", {
-              method: "PUT", headers: { Authorization: "Bearer " + a, "Content-Type": "application/json" },
-              body: JSON.stringify(blob, null, 2) }).catch(function () {})
-          : Promise.resolve();
-        return extra.then(function () {
-          return fetch(GRAPH + "/me/drive/special/approot/children?$select=name,id&$top=200",
-            { headers: { Authorization: "Bearer " + a } }).then(function (x) { return x.json(); });
-        }).then(function (ls) {
-          var daily = ((ls && ls.value) || []).filter(function (f) { return /^guiding-map-\d{4}-\d{2}-\d{2}(\.enc)?\.json$/.test(f.name); })
-            .sort(function (x, y) { return x.name < y.name ? 1 : -1; });
-          return Promise.all(daily.slice(14).map(function (f) {
-            return fetch(GRAPH + "/me/drive/items/" + f.id, { method: "DELETE", headers: { Authorization: "Bearer " + a } }).catch(function () {});
-          }));
-        });
-      }).catch(function () {});
-    }).then(function () {
-      if (!silent) alert("Backed up to OneDrive as " + name + (enc ? " (encrypted)" : ""));
-      renderAll();
-    }).catch(function (e) { S_("gm_ms_backup_fail", ymd() + ": " + e.message); if (!silent) alert("Backup failed: " + e.message); });
+  /* --- OneDrive backups that take themselves (owner 2026-12-09; threat model life-os-onedrive-backup) ---
+     When the app opens and when it is put away, if the data changed and six hours passed (or the day turned), one sealed
+     copy goes to the app's own OneDrive folder, silently, one at a time. Always sealed with the backup phrase (the same key
+     as a backup file, made the same way if there is none yet), so Microsoft only ever holds ciphertext. After each upload the
+     folder is pruned to a ladder: the 7 newest days, the newest of each of the last 4 weeks and 12 months. Old readable
+     copies (before 2026-12-09) are removed once a sealed one exists; OneDrive's recycle bin keeps them 30 days.
+     Microsoft gives a browser app a 24-hour sign-in that cannot be extended, and browsers do not run a closed web app on a
+     schedule, so this never claims to run unattended: it runs whenever the app is used, and says plainly when it cannot. */
+  var BK_RE = /^guiding-map-(\d{4}-\d{2}-\d{2})\.enc\.json$/, BK_PLAIN = /^(guiding-map-\d{4}-\d{2}-\d{2}|monthly-\d{4}-\d{2})\.json$/;
+  var BK_VOL = /^(gm_ms_|gm_access_|gm_sync|gm_undo|gm_bk_|gm_last_|gm_od|gm_friction_seen)/;   // housekeeping, not the person's data
+  var BK_GAP = 6 * 3600000, bkBusy = false;
+  function bkWeek(d) { var t = new Date(d + "T00:00:00Z"), wd = (t.getUTCDay() + 6) % 7; return new Date(t.getTime() - wd * 864e5).toISOString().slice(0, 10); }
+  window.gmBkLadder = function (names, wrote) {
+    var bk = [], keep = new Set(), drop = new Set(), nd = 0, W = {}, M = {}, nw = 0, nm = 0;
+    (names || []).forEach(function (n) { var m = BK_RE.exec(n); if (m) bk.push({ n: n, d: m[1] }); else if (BK_PLAIN.test(n) && wrote) drop.add(n); });
+    bk.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    bk.forEach(function (f) {
+      if (nd < 7) { keep.add(f.n); nd++; }
+      var w = bkWeek(f.d); if (!W[w] && nw < 4) { W[w] = 1; nw++; keep.add(f.n); }
+      var mo = f.d.slice(0, 7); if (!M[mo] && nm < 12) { M[mo] = 1; nm++; keep.add(f.n); }
+    });
+    if (wrote) keep.add(wrote);
+    bk.forEach(function (f) { if (!keep.has(f.n)) drop.add(f.n); });
+    return { keep: keep, drop: drop };
   };
+  function bkPrint(blob) {                 // FNV-1a over the person's own keys: did anything change since the last backup?
+    var h = 0x811c9dc5, s = Object.keys(blob).filter(function (k) { return !BK_VOL.test(k); }).sort().map(function (k) { return k + "\u0000" + blob[k]; }).join("\u0001");
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(36) + "." + s.length;
+  }
+  function bkState() { var s = G("gm_ms_bk", null); return s && typeof s === "object" ? s : {}; }
+  function bkGraph(a, path, opt) {
+    opt = opt || {}; opt.headers = Object.assign({ Authorization: "Bearer " + a }, opt.headers || {});
+    return fetch(GRAPH + path, opt);
+  }
+  function bkPrune(a, wrote) {
+    return bkGraph(a, "/me/drive/special/approot/children?$select=name,id,size&$top=999").then(function (r) { return r.json(); }).then(function (ls) {
+      var files = (ls && ls.value) || [], L = gmBkLadder(files.map(function (f) { return f.name; }), wrote);
+      return Promise.all(files.filter(function (f) { return L.drop.has(f.name); }).map(function (f) {
+        return bkGraph(a, "/me/drive/items/" + f.id, { method: "DELETE" }).catch(function () {});
+      })).then(function () { return L.keep.size; });
+    });
+  }
+  // why: "open", "hidden", "periodic" (silent, only when due) or "now" (the person asked: runs even if nothing changed)
+  window.gmBkAuto = function (why) {
+    var t = msTok(), st = bkState();
+    if (bkBusy || !t || t.stale || !msCfg()) return Promise.resolve(false);
+    if (typeof window.gmIsLocked === "function" && window.gmIsLocked()) return Promise.resolve(false);
+    if (!(window.crypto && crypto.subtle)) return Promise.resolve(false);
+    var blob = bkBlob(), fp = bkPrint(blob), now = nowSrv();
+    if (why !== "now" && st.at && (st.fp === fp || (now - st.at < BK_GAP && ymd(new Date(st.at)) === ymd()))) return Promise.resolve(false);
+    var lease = G("gm_ms_bk_lease", 0); if (why !== "now" && lease && now - lease < 120000) return Promise.resolve(false);   // another tab is at it
+    bkBusy = true; S_("gm_ms_bk_lease", now);
+    bkAdopt();
+    var phrase = G(BK_PH, null), made = false;
+    if (!phrase) { phrase = bkNewPhrase(); S_(BK_PH, phrase); made = true; }
+    bkEscrow(phrase);
+    var name = "guiding-map-" + ymd() + ".enc.json", a0;
+    return Promise.all([msToken(), gmBackupSeal(blob, phrase)]).then(function (x) {
+      a0 = x[0];
+      return bkGraph(a0, "/me/drive/special/approot:/" + name + ":/content", { method: "PUT", headers: { "Content-Type": "application/json" }, body: x[1] })
+        .then(function (r) { if (!r.ok) throw new Error(r.status === 507 ? "your OneDrive is full" : "OneDrive answered " + r.status); return x[1].length; });
+    }).then(function (size) {
+      var s = { at: nowSrv(), fp: fp, name: name, size: size, kept: st.kept || 1, phrase: (made || st.phrase === "new") && !G("gm_bk_confirmed", null) ? "new" : "ok", proven: st.proven, provenAt: st.provenAt };
+      S_("gm_ms_bk", s); S_("gm_ms_backup", ymd()); localStorage.removeItem("gm_ms_backup_fail");
+      gmTouch("Backup saved, encrypted", "your OneDrive");
+      return bkPrune(a0, name).then(function (n) { s.kept = n; S_("gm_ms_bk", s); }, function () {});
+    }).then(function () {
+      bkBusy = false; localStorage.removeItem("gm_ms_bk_lease");
+      if (why === "now") gmToast("Backed up to your OneDrive, encrypted.");
+      if (window.renderAll) renderAll();
+      return true;
+    }, function (e) {
+      bkBusy = false; localStorage.removeItem("gm_ms_bk_lease");
+      var s = bkState(); s.err = (e && e.message) || String(e); s.errAt = nowSrv(); S_("gm_ms_bk", s); S_("gm_ms_backup_fail", ymd() + ": " + s.err);
+      if (why === "now") gmToast(/re-auth/.test(s.err) ? "Sign in to Microsoft again, then back up." : "No backup this time: " + s.err + ". It tries again next time you open the app.");
+      return false;
+    });
+  };
+  // the old name, kept for the buttons and panels that call it
+  window.gmMsBackup = function (silent) { return gmBkAuto(silent ? "open" : "now"); };
+  function bkWire() {
+    document.addEventListener("visibilitychange", function () { if (document.hidden) gmBkAuto("hidden"); });
+    // A bonus where it exists (an installed app on Chrome, by its own engagement rules): the worker wakes an open app.
+    try {
+      if (navigator.serviceWorker) {
+        navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.type === "gm-backup") gmBkAuto("periodic"); });
+        navigator.serviceWorker.ready.then(function (reg) {
+          if (reg && "periodicSync" in reg && msTok()) reg.periodicSync.register("gm-backup", { minInterval: 24 * 3600000 }).catch(function () {});
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+  bkWire();
 
   /* --- restore the newest OneDrive backup (encrypted or not) --- */
   window.gmMsRestore = function () {
@@ -5316,7 +5367,14 @@
       if (!f) throw new Error("no backup in OneDrive yet");
       return fetch(GRAPH + "/me/drive/items/" + f.id + "/content", { headers: { Authorization: "Bearer " + a0 } })
         .then(function (r) { return r.json(); })
-        .then(function (o) { return (o && o.ct && o.iv) ? odKey().then(function (k) { return odOpen(k, o); }) : o; })
+        .then(function (o) {
+          if (o && o.kind === "securax-life-os-backup") {
+            bkAdopt(); var p = G(BK_PH, null) || prompt("This backup is encrypted. Type your backup phrase (Settings, Backup phrase, on your old device):");
+            if (!p) throw new Error("no backup phrase given");
+            return gmBackupOpen(o, p);
+          }
+          return (o && o.ct && o.iv) ? odKey().then(function (k) { return odOpen(k, o); }) : o;
+        })
         .then(function (o) { return { name: f.name, data: o }; });
     }).then(function (b) {
       var keys = Object.keys(b.data || {});
@@ -12769,7 +12827,7 @@
     gmAccessPair();
     gmOdSync();
     // The daily OneDrive backup takes itself (the old text said "automatically" but it only ran on a button press)
-    if (msTok() && G("gm_ms_backup", null) !== ymd()) setTimeout(function () { gmMsBackup(true); }, 8000);
+    if (msTok()) setTimeout(function () { gmBkAuto("open"); }, 8000);   // when due: data changed and 6 hours or a new day
     if (window.renderAll) renderAll();
     // A home-screen shortcut (?do=ex|mf|fm|note): act once, then drop it from the address so a reload does not repeat it
     // A move link from the person's laptop (gmMoveInvite): ask first, seal only on Yes (mv-s3; review 2026-12-03).

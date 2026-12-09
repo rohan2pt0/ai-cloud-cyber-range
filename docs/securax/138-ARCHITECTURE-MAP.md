@@ -160,7 +160,7 @@ flowchart LR
 ```
 
 Trust boundaries crossed: the device, the share path, the person's cloud account, the air between two screens.
-Each has a threat model in `governance/threat-models.json` (`move-phone`, `sync-mailbox`, `lifeos-backup`, `lifeos-lock`, `lifeos-vault`, `hosted-apps`, `command-door`).
+Each has a threat model in `governance/threat-models.json` (`move-phone`, `sync-mailbox`, `lifeos-backup`, `life-os-onedrive-backup`, `lifeos-lock`, `lifeos-vault`, `hosted-apps`, `command-door`).
 
 ### 3b. An AI question (tier 2 and 3)
 
@@ -327,7 +327,7 @@ flowchart LR
 | 7 · static host, public internet | command-door, threat-news, scheme-watch, wind-flag, ci-mirror-and-second-host | 37 | 29 | 6 | 2 |
 | 8 · the build pipeline (CI token, AI-written code) | dispatcher | 8 | 7 | 1 | 0 |
 
-Totals: **21 threat models, 179 threats**: 142 mitigated with proof, 34 accepted with a review date, 3 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
+Totals: **22 threat models, 187 threats**: 149 mitigated with proof, 35 accepted with a review date, 3 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
 The six `sync-mailbox` threats are accepted for the design stage only, with the mitigation each build must ship, review 2026-12-20.
 
 ## 8. Deployment by scenario: what is on in each
