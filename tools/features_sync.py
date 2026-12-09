@@ -18,7 +18,7 @@ A product's light is the weakest light of its features, so no page claims more t
 From the code itself it writes the FACTS (how many tests, journeys, mapped frameworks, docs; the red-team score from
 redteam/results.json and the refusal budget from lifecycle/fitness.json) wherever a page shows one as
 <!-- fact:NAME -->123<!-- /fact -->, in the README, the website, the docs and the portal pages.
-Each feature's status light comes from its guide's light in docs/status.yml; its docs link from REPO_SLUG in brand.env.
+Each feature's status light comes from its guide's light in docs/status.yml; its docs link from SECOND_HOST_URL (else REPO_SLUG) in brand.env, under docs/.
 It also refuses a feature whose command, guide or nav entry does not exist. Standard library only.
 """
 from __future__ import annotations
@@ -59,14 +59,19 @@ def lights() -> dict[str, str]:
 
 
 def docs_base() -> str:
-    """The published docs (GitHub Pages) for this repository, from REPO_SLUG in brand.env only (never the environment)."""
-    slug = ""
+    """Where each feature's guide is published: the docs folder of the second host (brand.env SECOND_HOST_URL, https only),
+    else of the repository's GitHub Pages (REPO_SLUG). brand.env only, never the environment. The docs live under docs/,
+    so a guide link without it fell through to the home page (owner 2026-12-09: every Guide button led nowhere)."""
+    vals = {}
     for line in (ROOT / "brand.env").read_text("utf-8").splitlines():
-        m = re.match(r"^\s*REPO_SLUG\s*=\s*(\S+)", line.split(" #")[0])
+        m = re.match(r"^\s*([A-Z_]+)\s*=\s*(\S*)", line.split(" #")[0])
         if m:
-            slug = m.group(1).strip("'\"")
-    owner, _, repo = (slug or "owner/repo").partition("/")
-    return f"https://{owner}.github.io/{repo}/"
+            vals[m.group(1)] = m.group(2).strip("'\"")
+    host = vals.get("SECOND_HOST_URL", "")
+    if host.startswith("https://"):
+        return host.rstrip("/") + "/docs/"
+    owner, _, repo = (vals.get("REPO_SLUG") or "owner/repo").partition("/")
+    return f"https://{owner}.github.io/{repo}/docs/"
 
 
 def commands() -> set[str]:

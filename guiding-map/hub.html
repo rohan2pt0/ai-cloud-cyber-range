@@ -258,6 +258,7 @@
     {t:"Security cockpit", i:"gauge", d:"Posture by NIST CSF area (the spider web), what to do first, 80/20 and AI risk: a daily snapshot", url:"../portal/cockpit.html"},
     {t:"Rules as code", i:"book", d:"How SecuRAX fits together: its principles, the data-classification law, capabilities and standards coverage", url:"../portal/index.html"},
     {t:"Estate map", i:"compass", d:"Every component, the platform service it uses and how they connect", url:"../portal/estate-map.html"},
+    {t:"Architecture map", i:"compass", d:"What SecuRAX is made of, where it runs and how data moves, with its diagrams", url:"../docs/securax/138-ARCHITECTURE-MAP/"},
     {t:"Controls", i:"shield", d:"The BFSI control library: grid, radar and heat map (public starter library)", url:"../portal/navigator.html"},
     {t:"Vantage", i:"target", d:"The leader's view: see far, decide well", url:"../vantage/index.html"},
     {t:"Docs", i:"book", d:"Guides, runbooks and every doc", url:"../docs/"},
@@ -284,7 +285,7 @@
     var needs = document.getElementById("needs"); if(needs) needs.textContent = "";
     var tiles = document.getElementById("tiles"); if(tiles) tiles.textContent = "";
     setText("postureText", "What opens without a laptop is here");
-    setText("postureSub", "Your Life OS, the security cockpit, the rules as code, the estate map, the controls, Vantage and the docs open now. Chat and the live health check need your laptop or a VPS.");
+    setText("postureSub", "Your Life OS, the security cockpit, the rules as code, the estate and architecture maps, the controls, Vantage and the docs open now. Chat and the live health check need your laptop or a VPS.");
     setText("ver", "hosted");
     var lamp = document.getElementById("lamp"); if(lamp) lamp.className = "lamp green";
     var more = document.getElementById("more"); if(more && more.parentNode) more.parentNode.removeChild(more);   // no terminal command can run from a static host
@@ -312,7 +313,12 @@
   // never trusted for green; a service we cannot read the status of at all is shown "unverified" (grey ring), never green.
   var PROBE = {"Chat":"chat","Private Docs":"docs","Automation":"flows"};
   function sameOrigin(u){ try{ return new URL(u, location.href).origin === location.origin; }catch(e){ return false; } }
+  // A static host is known by its name too (owner 2026-12-09: the estate map and the other phone doors vanished): Cloudflare
+  // Pages answers every unknown path, /_up/ included, with the home page and a 200, so the 404 below never came and the page
+  // showed doors that need a machine. A home machine is never one of these names, so this cannot hide a real estate.
+  function staticHost(){ return /(^|\.)(pages\.dev|github\.io|gitlab\.io)$/i.test(location.hostname); }
   function checkApps(){
+    if(!PHONE && staticHost()){ enterPhone(); return; }
     if(PHONE) return;
     ALL.forEach(function(a){
       if(a.skip) return;
