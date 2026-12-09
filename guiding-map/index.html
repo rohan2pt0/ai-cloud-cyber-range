@@ -2,6 +2,163 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script id="gmVaultJs">
+/* The Life OS sealed store (queue app-lock, slice 3; threat model "lifeos-vault"; owner 2026-11-11 and 2026-12-09).
+   build.js puts this file FIRST in the page, before any other script, because the app reads its whole state when it starts.
+   With the privacy lock on and the store sealed, every Life OS value in localStorage is AES-GCM ciphertext under a random
+   256-bit data key, its storage name bound as additional data (a swapped value fails like an edited one). The data key is
+   never stored: only wrapped by a key from the device authenticator's PRF output (HKDF) and by a key from the recovery code
+   (PBKDF2, 310,000 rounds, its own salt; never the lock's stored hash). The same design as the kit's lock (kit/core.js).
+   Locked: sealed values read as missing, and every write or removal stays in this page's memory and is never saved, so an
+   app that starts empty behind the lock can never overwrite the person's data (lv-e1). Unlock opens every value into memory
+   and hands them, with the data key, to one fresh start of the page through the tab's own name, cleared by this script
+   before anything else runs (lv-i2, accepted). Open: reads come from memory, writes are sealed on their way to storage.
+   Locking starts the page afresh, so the opened values leave memory (lv-i3). The lock's own record and the kit apps' keys
+   stay as they are. This is the Life OS's one crypto helper: the lock module uses GMVault, never a copy. */
+(function () {
+  if (window.GMVault) return;
+  var LS = null; try { LS = window.localStorage; } catch (e) { return; }
+  if (!LS || !window.Storage) return;
+  var P = Storage.prototype, LEN = Object.getOwnPropertyDescriptor(P, "length");
+  var raw = { get: P.getItem, set: P.setItem, rem: P.removeItem, key: P.key, clear: P.clear, len: LEN && LEN.get };
+  var REC = "gm_vault", TAG = "gmv1:", HAND = "gmvault1:", INFO = "securax-lifeos-vault-v1";
+  var OUTSIDE = /^(gm_lock|gm_vault|osk:)/;   // the lock's record and scene, this record, the kit apps: never sealed here
+  var SUB = window.crypto && window.crypto.subtle, ENC = new TextEncoder(), DEC = new TextDecoder();
+  function rget(k) { return raw.get.call(LS, k); }
+  function rset(k, v) { raw.set.call(LS, k, v); }
+  function rrem(k) { raw.rem.call(LS, k); }
+  function rkeys() { var n = raw.len ? raw.len.call(LS) : 0, out = []; for (var i = 0; i < n; i++) { var k = raw.key.call(LS, i); if (k !== null) out.push(k); } return out; }
+  function b64(u) { var s = ""; u = new Uint8Array(u); for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
+  function unb64(t) { var s = atob(String(t)), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  function rnd(n) { var a = new Uint8Array(n); window.crypto.getRandomValues(a); return a; }
+  function seal(key, text, aad) {
+    var iv = rnd(12);
+    return SUB.encrypt({ name: "AES-GCM", iv: iv, additionalData: ENC.encode(aad) }, key, ENC.encode(text)).then(function (ct) {
+      var o = new Uint8Array(12 + ct.byteLength); o.set(iv); o.set(new Uint8Array(ct), 12); return TAG + b64(o); });
+  }
+  function unseal(key, c, aad) {
+    var u = unb64(c.slice(TAG.length));
+    return SUB.decrypt({ name: "AES-GCM", iv: u.slice(0, 12), additionalData: ENC.encode(aad) }, key, u.slice(12)).then(function (p) { return DEC.decode(p); });
+  }
+  function aesKey(rawKey) { return SUB.importKey("raw", rawKey, "AES-GCM", false, ["encrypt", "decrypt"]); }
+  function kekPrf(prf, salt) {
+    return SUB.importKey("raw", new Uint8Array(prf), "HKDF", false, ["deriveKey"]).then(function (k) {
+      return SUB.deriveKey({ name: "HKDF", hash: "SHA-256", salt: salt, info: ENC.encode(INFO) }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); });
+  }
+  function norm(c) { return String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  function kekCode(code, salt) {
+    return SUB.importKey("raw", ENC.encode(norm(code)), "PBKDF2", false, ["deriveKey"]).then(function (k) {
+      return SUB.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: 310000 }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); });
+  }
+  function wrap(kek, dkRaw) { return seal(kek, b64(dkRaw), "gm_vault:dk"); }
+  function unwrap(kek, w) { return unseal(kek, w, "gm_vault:dk").then(unb64); }
+  // A record is real only if the recovery code can open it; a damaged one reads as "not sealed" and nothing is overwritten
+  // by this layer (the lock still offers the code: lv-d1).
+  function rec() {
+    try { var r = JSON.parse(rget(REC) || "null"); return r && r.v === 1 && typeof r.csalt === "string" && typeof r.cw === "string" ? r : null; } catch (e) { return null; }
+  }
+  function ours(k) { return typeof k === "string" && !OUTSIDE.test(k); }
+
+  var mode = "plain", MEM = null, DKRAW = null, DK = null, WQ = Promise.resolve(), VER = {};
+  var R0 = rec();
+  if (R0) {
+    mode = "locked"; MEM = {};
+    var hand = null; try { hand = typeof window.name === "string" && window.name.indexOf(HAND) === 0 ? window.name : null; } catch (e) {}
+    if (hand) {
+      try { window.name = ""; } catch (e) {}
+      try { var h = JSON.parse(hand.slice(HAND.length)); if (h && h.d && h.k) { MEM = h.d; DKRAW = unb64(h.k); DK = aesKey(DKRAW); mode = "open"; } } catch (e) { MEM = {}; }
+    }
+  }
+  function later(k, v) {
+    var n = VER[k] = (VER[k] || 0) + 1;
+    WQ = WQ.then(function () { return DK; }).then(function (key) { return seal(key, v, k); }).then(function (c) {
+      if (VER[k] === n && mode === "open") { try { rset(k, c); } catch (e) {} }
+    }).catch(function () {});
+  }
+  function visible() {
+    var out = rkeys().filter(function (k) { return !ours(k); });
+    Object.keys(MEM || {}).forEach(function (k) { out.push(k); });
+    return out;
+  }
+  function on(self) { return self === LS && mode !== "plain"; }
+  P.getItem = function (k) { k = String(k); if (!on(this) || !ours(k)) return raw.get.call(this, k); return Object.prototype.hasOwnProperty.call(MEM, k) ? MEM[k] : null; };
+  P.setItem = function (k, v) { k = String(k); if (!on(this) || !ours(k)) return raw.set.call(this, k, v); v = String(v); MEM[k] = v; if (mode === "open") later(k, v); };
+  P.removeItem = function (k) { k = String(k); if (!on(this) || !ours(k)) return raw.rem.call(this, k); delete MEM[k]; if (mode === "open") { VER[k] = (VER[k] || 0) + 1; try { rrem(k); } catch (e) {} } };
+  P.key = function (i) { if (!on(this)) return raw.key.call(this, i); var v = visible(); return i >= 0 && i < v.length ? v[i] : null; };
+  P.clear = function () { if (!on(this)) return raw.clear.call(this); var wasOpen = mode === "open"; MEM = {}; if (wasOpen) { raw.clear.call(this); mode = "plain"; MEM = null; DK = null; DKRAW = null; } };
+  if (LEN) Object.defineProperty(P, "length", { configurable: true, enumerable: LEN.enumerable, get: function () { return on(this) ? visible().length : raw.len.call(this); } });
+
+  // Open every value: each sealed one is decrypted with its own name; a plain leftover (a half-finished seal) is kept and
+  // sealed on its next write; a value that fails (edited, swapped) reads as missing (lv-t1).
+  function openAll(dkRaw) {
+    return aesKey(dkRaw).then(function (key) {
+      var out = {}, ks = rkeys().filter(ours);
+      return Promise.all(ks.map(function (k) {
+        var s = rget(k); if (s === null) return null;
+        if (s.indexOf(TAG) !== 0) { out[k] = s; return null; }
+        return unseal(key, s, k).then(function (t) { out[k] = t; }, function () {});
+      })).then(function () { return out; });
+    });
+  }
+  function handOff(dkRaw) {
+    return openAll(dkRaw).then(function (d) {
+      try { window.name = HAND + JSON.stringify({ d: d, k: b64(dkRaw) }); } catch (e) { return false; }
+      api._reload(); return true;
+    });
+  }
+  var api = window.GMVault = {
+    state: function () { return mode; },                       // "plain" | "locked" | "open"
+    sealed: function () { return !!rec(); },
+    hasPrf: function () { var r = rec(); return !!(r && r.pw && r.psalt); },
+    prfSalt: function () { var r = rec(); return r && r.psalt ? unb64(r.psalt) : null; },
+    _reload: function () { try { window.location.reload(); } catch (e) {} },
+    flush: function () { return WQ; },
+    // Unlock with the authenticator's PRF output or the recovery code: a wrong one opens nothing (resolves false).
+    openPrf: function (prf) {
+      var r = rec(); if (!r || !r.pw || !prf) return Promise.resolve(false);
+      return kekPrf(prf, unb64(r.psalt)).then(function (k) { return unwrap(k, r.pw); }).then(handOff, function () { return false; });
+    },
+    openCode: function (code) {
+      var r = rec(); if (!r) return Promise.resolve(false);
+      return kekCode(code, unb64(r.csalt)).then(function (k) { return unwrap(k, r.cw); }).then(handOff, function () { return false; });
+    },
+    // Seal what is stored now (plain, or the lock just turned on): the record goes first, so a page closed half-way leaves
+    // plain leftovers that the next unlock still opens, never a value no key can read.
+    seal: function (code, prf, psalt) {
+      if (mode !== "plain" || !SUB) return Promise.resolve(false);
+      var dkRaw = rnd(32), csalt = rnd(16), r = { v: 1, csalt: b64(csalt), at: Date.now() };
+      return kekCode(code, csalt).then(function (k) { return wrap(k, dkRaw); }).then(function (cw) {
+        r.cw = cw;
+        if (!prf || !psalt) return null;
+        return kekPrf(prf, psalt).then(function (k) { return wrap(k, dkRaw); }).then(function (pw) { r.pw = pw; r.psalt = b64(psalt); });
+      }).then(function () {
+        var d = {}; rkeys().filter(ours).forEach(function (k) { d[k] = rget(k); });
+        rset(REC, JSON.stringify(r));
+        MEM = d; DKRAW = dkRaw; DK = aesKey(dkRaw); mode = "open";
+        Object.keys(d).forEach(function (k) { later(k, d[k]); });
+        return WQ.then(function () { return true; });
+      });
+    },
+    // Undo: every value written back plain, then the record goes. Only while open.
+    unseal: function () {
+      if (mode !== "open") return Promise.resolve(false);
+      return WQ.then(function () {
+        var d = MEM; mode = "plain"; MEM = null; DK = null; DKRAW = null;
+        Object.keys(d).forEach(function (k) { try { rset(k, d[k]); } catch (e) {} });
+        rrem(REC); return true;
+      });
+    },
+    // A new recovery code (gmLockNewCode): the data key is wrapped again under it, so the new code opens the store.
+    rewrapCode: function (code) {
+      var r = rec(); if (mode !== "open" || !r || !DKRAW) return Promise.resolve(false);
+      var csalt = rnd(16);
+      return kekCode(code, csalt).then(function (k) { return wrap(k, DKRAW); }).then(function (cw) { r.csalt = b64(csalt); r.cw = cw; rset(REC, JSON.stringify(r)); return true; });
+    },
+    // Lock: pending writes land, then the page starts afresh with nothing opened in memory.
+    lock: function () { if (mode !== "open") return Promise.resolve(false); return WQ.then(function () { try { window.name = ""; } catch (e) {} api._reload(); return true; }); }
+  };
+})();
+</script>
 <!-- No flash of the old design on refresh (owner 2026-12-01): the page stays in its own background colour until the current
      design has drawn its first screen (the bottom nav exists), then shows in one step. Opacity, not visibility, so the lock's Unlock still takes the focus
      while veiled (robustness audit C). A 5 s timer always lifts the veil, so a fault can never leave a blank page (LESSONS 2026-11-15: whatever sets an early guess must always settle it). -->
@@ -12798,49 +12955,100 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     });
   };
 
-  /* --- push a dated JSON backup into the app's private OneDrive folder --- */
-  window.gmMsBackup = function (silent) {
-    var blob = {};
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      if (k.indexOf("gm_ms_tok") !== 0 && k.indexOf("gm_sync_cfg") !== 0 && k.indexOf("gm_sync_od") !== 0 && k !== "gm_bk_escrow") blob[k] = localStorage.getItem(k);
-    }
-    // With OneDrive sync on, backups are sealed with the same key: Microsoft stores ciphertext only.
-    var enc = !!G("gm_sync_odk", null), name = "guiding-map-" + ymd() + (enc ? ".enc.json" : ".json");
-    var body = enc ? odKey().then(function (key) { return odSeal(key, blob, unb64(G("gm_sync_odk", null).salt)); }) : Promise.resolve(JSON.stringify(blob, null, 2));
-    return Promise.all([msToken(), body]).then(function (x) {
-      return fetch(GRAPH + "/me/drive/special/approot:/" + name + ":/content", {
-        method: "PUT",
-        headers: { Authorization: "Bearer " + x[0], "Content-Type": "application/json" },
-        body: x[1]
-      });
-    }).then(function (r) {
-      if (!r.ok) throw new Error("upload failed " + r.status);
-      S_("gm_ms_backup", ymd()); gmTouch(enc ? "Backup saved, encrypted" : "Backup saved, NOT encrypted", "your OneDrive");
-      // Rotation: keep the last 14 dated backups; monthlies (monthly-*.json) are kept forever.
-      return msToken().then(function (a) {
-        var mk = "monthly-" + ymd().slice(0, 7) + ".json";
-        var extra = (new Date().getDate() <= 7)
-          ? fetch(GRAPH + "/me/drive/special/approot:/" + mk + ":/content", {
-              method: "PUT", headers: { Authorization: "Bearer " + a, "Content-Type": "application/json" },
-              body: JSON.stringify(blob, null, 2) }).catch(function () {})
-          : Promise.resolve();
-        return extra.then(function () {
-          return fetch(GRAPH + "/me/drive/special/approot/children?$select=name,id&$top=200",
-            { headers: { Authorization: "Bearer " + a } }).then(function (x) { return x.json(); });
-        }).then(function (ls) {
-          var daily = ((ls && ls.value) || []).filter(function (f) { return /^guiding-map-\d{4}-\d{2}-\d{2}(\.enc)?\.json$/.test(f.name); })
-            .sort(function (x, y) { return x.name < y.name ? 1 : -1; });
-          return Promise.all(daily.slice(14).map(function (f) {
-            return fetch(GRAPH + "/me/drive/items/" + f.id, { method: "DELETE", headers: { Authorization: "Bearer " + a } }).catch(function () {});
-          }));
-        });
-      }).catch(function () {});
-    }).then(function () {
-      if (!silent) alert("Backed up to OneDrive as " + name + (enc ? " (encrypted)" : ""));
-      renderAll();
-    }).catch(function (e) { S_("gm_ms_backup_fail", ymd() + ": " + e.message); if (!silent) alert("Backup failed: " + e.message); });
+  /* --- OneDrive backups that take themselves (owner 2026-12-09; threat model life-os-onedrive-backup) ---
+     When the app opens and when it is put away, if the data changed and six hours passed (or the day turned), one sealed
+     copy goes to the app's own OneDrive folder, silently, one at a time. Always sealed with the backup phrase (the same key
+     as a backup file, made the same way if there is none yet), so Microsoft only ever holds ciphertext. After each upload the
+     folder is pruned to a ladder: the 7 newest days, the newest of each of the last 4 weeks and 12 months. Old readable
+     copies (before 2026-12-09) are removed once a sealed one exists; OneDrive's recycle bin keeps them 30 days.
+     Microsoft gives a browser app a 24-hour sign-in that cannot be extended, and browsers do not run a closed web app on a
+     schedule, so this never claims to run unattended: it runs whenever the app is used, and says plainly when it cannot. */
+  var BK_RE = /^guiding-map-(\d{4}-\d{2}-\d{2})\.enc\.json$/, BK_PLAIN = /^(guiding-map-\d{4}-\d{2}-\d{2}|monthly-\d{4}-\d{2})\.json$/;
+  var BK_VOL = /^(gm_ms_|gm_access_|gm_sync|gm_undo|gm_bk_|gm_last_|gm_od|gm_friction_seen)/;   // housekeeping, not the person's data
+  var BK_GAP = 6 * 3600000, bkBusy = false;
+  function bkWeek(d) { var t = new Date(d + "T00:00:00Z"), wd = (t.getUTCDay() + 6) % 7; return new Date(t.getTime() - wd * 864e5).toISOString().slice(0, 10); }
+  window.gmBkLadder = function (names, wrote) {
+    var bk = [], keep = new Set(), drop = new Set(), nd = 0, W = {}, M = {}, nw = 0, nm = 0;
+    (names || []).forEach(function (n) { var m = BK_RE.exec(n); if (m) bk.push({ n: n, d: m[1] }); else if (BK_PLAIN.test(n) && wrote) drop.add(n); });
+    bk.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    bk.forEach(function (f) {
+      if (nd < 7) { keep.add(f.n); nd++; }
+      var w = bkWeek(f.d); if (!W[w] && nw < 4) { W[w] = 1; nw++; keep.add(f.n); }
+      var mo = f.d.slice(0, 7); if (!M[mo] && nm < 12) { M[mo] = 1; nm++; keep.add(f.n); }
+    });
+    if (wrote) keep.add(wrote);
+    bk.forEach(function (f) { if (!keep.has(f.n)) drop.add(f.n); });
+    return { keep: keep, drop: drop };
   };
+  function bkPrint(blob) {                 // FNV-1a over the person's own keys: did anything change since the last backup?
+    var h = 0x811c9dc5, s = Object.keys(blob).filter(function (k) { return !BK_VOL.test(k); }).sort().map(function (k) { return k + "\u0000" + blob[k]; }).join("\u0001");
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(36) + "." + s.length;
+  }
+  function bkState() { var s = G("gm_ms_bk", null); return s && typeof s === "object" ? s : {}; }
+  function bkGraph(a, path, opt) {
+    opt = opt || {}; opt.headers = Object.assign({ Authorization: "Bearer " + a }, opt.headers || {});
+    return fetch(GRAPH + path, opt);
+  }
+  function bkPrune(a, wrote) {
+    return bkGraph(a, "/me/drive/special/approot/children?$select=name,id,size&$top=999").then(function (r) { return r.json(); }).then(function (ls) {
+      var files = (ls && ls.value) || [], L = gmBkLadder(files.map(function (f) { return f.name; }), wrote);
+      return Promise.all(files.filter(function (f) { return L.drop.has(f.name); }).map(function (f) {
+        return bkGraph(a, "/me/drive/items/" + f.id, { method: "DELETE" }).catch(function () {});
+      })).then(function () { return L.keep.size; });
+    });
+  }
+  // why: "open", "hidden", "periodic" (silent, only when due) or "now" (the person asked: runs even if nothing changed)
+  window.gmBkAuto = function (why) {
+    var t = msTok(), st = bkState();
+    if (bkBusy || !t || t.stale || !msCfg()) return Promise.resolve(false);
+    if (typeof window.gmIsLocked === "function" && window.gmIsLocked()) return Promise.resolve(false);
+    if (!(window.crypto && crypto.subtle)) return Promise.resolve(false);
+    var blob = bkBlob(), fp = bkPrint(blob), now = nowSrv();
+    if (why !== "now" && st.at && (st.fp === fp || (now - st.at < BK_GAP && ymd(new Date(st.at)) === ymd()))) return Promise.resolve(false);
+    var lease = G("gm_ms_bk_lease", 0); if (why !== "now" && lease && now - lease < 120000) return Promise.resolve(false);   // another tab is at it
+    bkBusy = true; S_("gm_ms_bk_lease", now);
+    bkAdopt();
+    var phrase = G(BK_PH, null), made = false;
+    if (!phrase) { phrase = bkNewPhrase(); S_(BK_PH, phrase); made = true; }
+    bkEscrow(phrase);
+    var name = "guiding-map-" + ymd() + ".enc.json", a0;
+    return Promise.all([msToken(), gmBackupSeal(blob, phrase)]).then(function (x) {
+      a0 = x[0];
+      return bkGraph(a0, "/me/drive/special/approot:/" + name + ":/content", { method: "PUT", headers: { "Content-Type": "application/json" }, body: x[1] })
+        .then(function (r) { if (!r.ok) throw new Error(r.status === 507 ? "your OneDrive is full" : "OneDrive answered " + r.status); return x[1].length; });
+    }).then(function (size) {
+      var s = { at: nowSrv(), fp: fp, name: name, size: size, kept: st.kept || 1, phrase: (made || st.phrase === "new") && !G("gm_bk_confirmed", null) ? "new" : "ok", proven: st.proven, provenAt: st.provenAt };
+      S_("gm_ms_bk", s); S_("gm_ms_backup", ymd()); localStorage.removeItem("gm_ms_backup_fail");
+      gmTouch("Backup saved, encrypted", "your OneDrive");
+      return bkPrune(a0, name).then(function (n) { s.kept = n; S_("gm_ms_bk", s); }, function () {});
+    }).then(function () {
+      bkBusy = false; localStorage.removeItem("gm_ms_bk_lease");
+      if (why === "now") gmToast("Backed up to your OneDrive, encrypted.");
+      if (window.renderAll) renderAll();
+      return true;
+    }, function (e) {
+      bkBusy = false; localStorage.removeItem("gm_ms_bk_lease");
+      var s = bkState(); s.err = (e && e.message) || String(e); s.errAt = nowSrv(); S_("gm_ms_bk", s); S_("gm_ms_backup_fail", ymd() + ": " + s.err);
+      if (why === "now") gmToast(/re-auth/.test(s.err) ? "Sign in to Microsoft again, then back up." : "No backup this time: " + s.err + ". It tries again next time you open the app.");
+      return false;
+    });
+  };
+  // the old name, kept for the buttons and panels that call it
+  window.gmMsBackup = function (silent) { return gmBkAuto(silent ? "open" : "now"); };
+  function bkWire() {
+    document.addEventListener("visibilitychange", function () { if (document.hidden) gmBkAuto("hidden"); });
+    // A bonus where it exists (an installed app on Chrome, by its own engagement rules): the worker wakes an open app.
+    try {
+      if (navigator.serviceWorker) {
+        navigator.serviceWorker.addEventListener("message", function (e) { if (e.data && e.data.type === "gm-backup") gmBkAuto("periodic"); });
+        navigator.serviceWorker.ready.then(function (reg) {
+          if (reg && "periodicSync" in reg && msTok()) reg.periodicSync.register("gm-backup", { minInterval: 24 * 3600000 }).catch(function () {});
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+  bkWire();
 
   /* --- restore the newest OneDrive backup (encrypted or not) --- */
   window.gmMsRestore = function () {
@@ -12854,7 +13062,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       if (!f) throw new Error("no backup in OneDrive yet");
       return fetch(GRAPH + "/me/drive/items/" + f.id + "/content", { headers: { Authorization: "Bearer " + a0 } })
         .then(function (r) { return r.json(); })
-        .then(function (o) { return (o && o.ct && o.iv) ? odKey().then(function (k) { return odOpen(k, o); }) : o; })
+        .then(function (o) {
+          if (o && o.kind === "securax-life-os-backup") {
+            bkAdopt(); var p = G(BK_PH, null) || prompt("This backup is encrypted. Type your backup phrase (Settings, Backup phrase, on your old device):");
+            if (!p) throw new Error("no backup phrase given");
+            return gmBackupOpen(o, p);
+          }
+          return (o && o.ct && o.iv) ? odKey().then(function (k) { return odOpen(k, o); }) : o;
+        })
         .then(function (o) { return { name: f.name, data: o }; });
     }).then(function (b) {
       var keys = Object.keys(b.data || {});
@@ -20311,7 +20526,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     gmAccessPair();
     gmOdSync();
     // The daily OneDrive backup takes itself (the old text said "automatically" but it only ran on a button press)
-    if (msTok() && G("gm_ms_backup", null) !== ymd()) setTimeout(function () { gmMsBackup(true); }, 8000);
+    if (msTok()) setTimeout(function () { gmBkAuto("open"); }, 8000);   // when due: data changed and 6 hours or a new day
     if (window.renderAll) renderAll();
     // A home-screen shortcut (?do=ex|mf|fm|note): act once, then drop it from the address so a reload does not repeat it
     // A move link from the person's laptop (gmMoveInvite): ask first, seal only on Yes (mv-s3; review 2026-12-03).
@@ -20853,7 +21068,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     try { return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(function () { return false; }); } catch (e) { return Promise.resolve(false); }
   };
   window.gmLockOn = function () { return !!rec(); };
-  var locked = !!rec();
+  // The sealed store (vault.js, threat model lifeos-vault) is the one crypto helper here. A sealed, unopened store stays locked
+  // even if the lock record is damaged, and the recovery code still opens it (lv-d1).
+  var V = window.GMVault || null;
+  function vLocked() { return !!(V && V.state() === "locked"); }
+  function vOpen() { return !!(V && V.state() === "open"); }
+  function prfOut(c) { try { var x = c && c.getClientExtensionResults ? c.getClientExtensionResults() : {}; return x && x.prf && x.prf.results && x.prf.results.first || null; } catch (e) { return null; } }
+  // A page started by an unlock (the store handed over open) is open; otherwise the lock record, or a sealed store, locks it.
+  var locked = vOpen() ? false : (!!rec() || vLocked());
   window.gmIsLocked = function () { return locked; };
   function paint() {
     var el = document.getElementById("gmLock");
@@ -20877,26 +21099,35 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function say(t) { var m = document.querySelector("#gmLock .gm-lock-msg"); if (m) m.textContent = t; }
   function opened() { locked = false; hiddenAt = 0; paint(); try { if (window.renderAll) renderAll(); } catch (e) {} }
   window.gmUnlock = function () {
-    var r = rec(); if (!r) { opened(); return Promise.resolve(true); }
-    return navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: unb64(r.id) }], userVerification: "required", timeout: 60000 } })
-      .then(function (c) { if (!c) throw new Error("none"); opened(); return true; })
+    var r = rec(); if (!r) { if (vLocked()) { say("Use your recovery code to open your sealed data."); return Promise.resolve(false); } opened(); return Promise.resolve(true); }
+    return getCred(r, vLocked())
+      .then(function (c) {
+        if (!vLocked()) { opened(); return true; }
+        // Sealed: the authenticator's PRF output opens the data key, and the page starts afresh with the data in memory.
+        return V.openPrf(prfOut(c)).then(function (yes) { if (!yes) say("This device's fingerprint or face cannot open your sealed data. Use your recovery code."); return yes; });
+      })
       .catch(function () { say("That did not unlock. Try again, or use your recovery code."); return false; });
   };
   window.gmUnlockCode = function (code) {
+    if (vLocked()) return V.openCode(code).then(function (yes) { if (!yes) say("That recovery code does not match."); return yes; });
     var r = rec(); if (!r) { opened(); return Promise.resolve(true); }
     return hashCode(code, unb64(r.salt)).then(function (h) {
       if (h !== r.hash) { say("That recovery code does not match."); return false; }
       opened(); return true;
     });
   };
-  window.gmLockNow = function () { if (!rec()) return; locked = true; paint(); };
-  function makeCred() {
-    return navigator.credentials.create({ publicKey: {
+  window.gmLockNow = function () { if (!rec()) return; locked = true; paint(); if (vOpen()) V.lock(); };
+  function makeCred(psalt) {
+    return navigator.credentials.create({ publicKey: { extensions: psalt ? { prf: { eval: { first: psalt } } } : undefined,
       rp: { name: "Life OS", id: location.hostname }, user: { id: rnd(16), name: "life-os", displayName: "Life OS" }, challenge: rnd(32),
       pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" }, timeout: 60000 } });
   }
-  function getCred(r) { return navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: unb64(r.id) }], userVerification: "required", timeout: 60000 } }).then(function (c) { if (!c) throw new Error("none"); return c; }); }
+  function getCred(r, prf) {
+    var pk = { challenge: rnd(32), allowCredentials: [{ type: "public-key", id: unb64(r.id) }], userVerification: "required", timeout: 60000 };
+    var salt = prf === true ? (V && V.prfSalt()) : prf;
+    if (salt) pk.extensions = { prf: { eval: { first: salt } } };
+    return navigator.credentials.get({ publicKey: pk }).then(function (c) { if (!c) throw new Error("none"); return c; }); }
   // The person is present: the device's fingerprint or face (a fresh random challenge each time), else the recovery code.
   // Turning the lock off and making a new code both need it, so a phone left unlocked cannot quietly drop the lock (lk-e2).
   function present(r, why) {
@@ -20908,10 +21139,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   }
   function done(t) { if (typeof gmToast === "function") gmToast(t); if (window.renderAll) renderAll(); }
   window.gmLockEnable = function () {
-    var kept = stored();
+    var kept = stored(), psalt = window.crypto && crypto.getRandomValues ? rnd(32) : null, firstPrf = null;
     return gmLockSupported().then(function (ok) {
       if (!ok) throw new Error("This browser cannot use the device lock.");
-      if (!kept) return makeCred().then(function (c) { return b64(c.rawId); });
+      if (!kept) return makeCred(psalt).then(function (c) { firstPrf = prfOut(c); return b64(c.rawId); });
       // Back on: one touch proves the person is here; if this device's passkeys were reset, a new one is made. The code stays.
       return getCred(kept).then(function () { return kept.id; }, function () { return makeCred().then(function (c) { return b64(c.rawId); }); });
     }).then(function (id) {
@@ -20921,7 +21152,12 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       }
       var code = codeGen(), salt = rnd(16);
       return hashCode(code, salt).then(function (h) {
-        put({ id: id, salt: b64(salt), hash: h, idle: 300, at: Date.now() });
+        var r = { id: id, salt: b64(salt), hash: h, idle: 300, at: Date.now() };
+        put(r);
+        // Sealed by default (lifeos-vault) where this device's authenticator gives a PRF output; else plain, said in plain words.
+        var prf = firstPrf ? Promise.resolve(firstPrf) : getCred(r, psalt).then(prfOut, function () { return null; });
+        return prf.then(function (out) { return out && V && V.state() === "plain" ? V.seal(code, out, psalt) : false; }).catch(function () { return false; });
+      }).then(function () {
         window._gmLockCode = code; window._gmLockBack = false; locked = false; if (window.renderAll) renderAll(); return code;
       });
     });
@@ -20936,8 +21172,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (!confirm("Turn off the privacy lock? Anyone holding this device could then open your Life OS. Your recovery code stays the same if you turn it back on.")) return Promise.resolve(false);
     return present(r, "turn the lock off").then(function (yes) {
       if (!yes) { done("Not turned off: it needs your fingerprint, face or recovery code."); return false; }
+      return (vOpen() ? V.unseal() : Promise.resolve()).then(function () {
       r.off = true; put(r); window._gmLockCode = null; window._gmLockBack = false;
       done("The lock is off. Turn it back on any time: your recovery code stays the same."); return true;
+      });
     });
   };
   // A new recovery code: irreversible for the old one, so it is folded away, offers keeping the code first, needs the words
@@ -20962,12 +21200,46 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       if (!yes) { done("Nothing changed: it needs your fingerprint, face or current code."); return null; }
       var code = codeGen(), salt = rnd(16);
       return hashCode(code, salt).then(function (h) {
-        r.salt = b64(salt); r.hash = h; r.at = Date.now(); put(r);
+        // the sealed store first: the new code must open the data before the old one stops working
+        return (vOpen() ? V.rewrapCode(code) : Promise.resolve(true)).then(function (ok) {
+          if (!ok) throw new Error("not rewrapped");
+          r.salt = b64(salt); r.hash = h; r.at = Date.now(); put(r);
+        });
+      }).then(function () {
         window._gmLockCode = code; window._gmLockBack = false; if (window.renderAll) renderAll(); return code;
       });
     });
   };
   window.gmLockIdle = function (sec) { var r = rec(); if (!r) return; window._gmLockBack = false; r.idle = sec; put(r); if (window.renderAll) renderAll(); };
+  // Sealed or plain, said in plain words (lifeos-vault): sealed shows one quiet undo; plain offers sealing with the code.
+  function vaultHTML() {
+    if (!V) return '<p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">The lock guards the screen. Your data on this device is protected by the phone’s own lock and encryption, and your backups are encrypted.</p>';
+    if (vOpen()) return '<p class="gm-vault-on" style="font-size:13px;margin:8px 0 0">Your data on this device is sealed: unreadable without your '
+      + (V.hasPrf() ? 'fingerprint, face or recovery code.' : 'recovery code, which you type to open it.') + '</p>'
+      + '<button class="gm-quiet gm-vault-undo" onclick="gmVaultUndo()">Stop sealing…</button>';
+    return '<div class="gm-vault-off" style="margin-top:8px"><p style="font-size:13px;margin:0 0 6px">Your data on this device is not sealed yet: the phone’s own encryption protects it. Seal it so a copy of this device’s storage shows nothing.</p>'
+      + '<label class="f-label" for="gmVaultCode">Your recovery code</label><input id="gmVaultCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">'
+      + '<button class="btn-sm" onclick="gmVaultSeal(document.getElementById(\'gmVaultCode\').value)">Seal my data</button></div>';
+  }
+  // Seal what is stored now: the code must match; the fingerprint or face adds its PRF key where the device gives one, and a
+  // device without it is told that opening will need the code.
+  window.gmVaultSeal = function (code) {
+    var r = rec(); if (!V || locked || !r || V.state() !== "plain") return Promise.resolve(false);
+    return hashCode(code, unb64(r.salt)).then(function (h) {
+      if (h !== r.hash) { done("That recovery code does not match. Nothing was sealed."); return false; }
+      var psalt = rnd(32);
+      return getCred(r, psalt).then(prfOut, function () { return null; }).then(function (out) {
+        if (!out && !confirm("This device’s fingerprint or face cannot hold a key, so opening your sealed data will need your recovery code each time. Seal anyway?")) return false;
+        return V.seal(code, out, out ? psalt : null).then(function (yes) { done(yes ? "Sealed. Everything on this device is now encrypted." : "Not sealed. Nothing changed."); return yes; });
+      });
+    });
+  };
+  // Undo: every value goes back to plain storage. Only while open, after a confirmation.
+  window.gmVaultUndo = function () {
+    if (!vOpen() || locked) return Promise.resolve(false);
+    if (!confirm("Stop sealing? Your data stays on this device, readable by anyone with a copy of its storage. You can seal it again any time.")) return Promise.resolve(false);
+    return V.unseal().then(function (yes) { done(yes ? "No longer sealed. Seal again any time from here." : "Nothing changed."); return yes; });
+  };
   window.gmLockSaved = function () { window._gmLockCode = null; if (window.renderAll) renderAll(); };
   // The Ops card: on by choice, one tap, plain words.
   var SUP = null; gmLockSupported().then(function (ok) { SUP = ok; try { if (window.curTab === "ops" && window.renderAll) renderAll(); } catch (e) {} });
@@ -20989,7 +21261,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         + [[60, "1 min"], [300, "5 min"], [900, "15 min"]].map(function (o) { return '<button class="btn-sm" aria-pressed="' + (idle === o[0]) + '" style="' + (idle === o[0] ? "background:var(--gold);color:#0d1f35" : "") + '" onclick="gmLockIdle(' + o[0] + ')">' + o[1] + '</button>'; }).join("")
         + '<button class="gm-quiet" onclick="gmLockDisable()">Turn off…</button></div>'
         + '<button class="gm-quiet gm-lock-new" onclick="gmLockNewAsk()">Make a new recovery code…</button>'
-        + '<p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">The lock guards the screen. Your data on this device is also protected by the phone’s own lock and encryption, and your backups are encrypted.</p></div>';
+        + vaultHTML() + '</div>';
     }
     if (SUP === false) return h + '<p style="font-size:13px;margin:8px 0">This browser cannot use your fingerprint or face here. Your phone’s own screen lock protects the app; your backups are encrypted.</p></div>';
     if (stored()) return h + '<p style="font-size:13px;margin:8px 0">Off. Turn it back on with one touch of your fingerprint or face. Your recovery code stays the same one you saved.</p>'
@@ -21002,7 +21274,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var r = rec(); if (!r) return;
     if (document.hidden) { hiddenAt = Date.now(); document.documentElement.classList.add("gm-veil"); return; }
     document.documentElement.classList.remove("gm-veil");
-    if (!locked && hiddenAt && Date.now() - hiddenAt > (r.idle || 300) * 1000) { locked = true; paint(); }
+    if (!locked && hiddenAt && Date.now() - hiddenAt > (r.idle || 300) * 1000) { locked = true; paint(); if (vOpen()) V.lock(); }
     hiddenAt = 0;
   });
   try {

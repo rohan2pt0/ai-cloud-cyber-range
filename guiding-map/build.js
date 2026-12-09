@@ -7,7 +7,14 @@
 // `$`, which previously caused the ops block to be duplicated and leak as raw page text.
 // This version is $-safe and self-heals a previously corrupted index.html.
 const fs = require("fs");
-const html = fs.readFileSync("index.html", "utf8");
+// The sealed store (vault.js; threat model lifeos-vault) must be the page's FIRST script: the app reads its state when it
+// starts, so the storage layer is in place before any read. Re-running the build replaces the block, never stacks it.
+const VAULT_JS = fs.readFileSync("vault.js", "utf8").replace(/<\/(script)/gi, "<\\/$1");
+const VAULT_RE = /<script id="gmVaultJs">[\s\S]*?<\/script>\n/;
+const html0 = fs.readFileSync("index.html", "utf8");
+const VAULT_TAG = '<script id="gmVaultJs">\n' + VAULT_JS + '</script>\n';
+const html = VAULT_RE.test(html0) ? html0.replace(VAULT_RE, () => VAULT_TAG) : html0.replace('<meta charset="UTF-8">\n', () => '<meta charset="UTF-8">\n' + VAULT_TAG);
+if (!html.includes('<script id="gmVaultJs">')) { console.error("Could not place the sealed store (vault.js) in the head — aborting."); process.exit(1); }
 const ops = fs.readFileSync("ops.js", "utf8");
 
 const MARK = "<!-- ops.js INLINED below by build.js";

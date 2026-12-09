@@ -6,7 +6,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8"));
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL", m); } };
-ok((manifest.shortcuts || []).map((s) => s.url).join(" ") === "./index.html?do=ex ./index.html?do=mf ./index.html?do=fm ./index.html?do=note", "the manifest offers Move, Mind, Family and Note");
+ok((manifest.shortcuts || []).map((s) => s.url).join(" ") === "./?do=ex ./?do=mf ./?do=fm ./?do=note", "the manifest offers Move, Mind, Family and Note");
 const d = new JSDOM(html, { runScripts: "dangerously", url: "https://hub.securax.localhost/index.html?do=mf", pretendToBeVisual: true,
   beforeParse(w) { w.scrollTo = () => {}; w.URL.createObjectURL = () => "blob:x"; } });
 setTimeout(() => {

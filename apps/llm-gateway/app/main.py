@@ -12,6 +12,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import logging.handlers
 import os
 import pathlib
 import re
@@ -37,6 +38,7 @@ from . import (
     guardrails,
     identity,
     killswitch,
+    provider_keys,
     residency,
     spend,
 )
@@ -137,6 +139,25 @@ def _origin_ok(origin: str, host: str) -> bool:
     return bool(host) and o.netloc.lower() == host.lower()   # same origin through the estate's front door
 
 
+def _refused_fp(request: Request) -> dict:
+    """The credential's fingerprint for a refusal's audit line (threat model refusal-alerts): the first 12 hex characters of
+    SHA-256 over the Authorization header, the same principal an anonymous caller is logged and metered under, so the SOC can
+    tie a forged key, a privilege escalation or a cross-site write to one credential. Never the key; none without a credential."""
+    auth = request.headers.get("authorization") or ""
+    if not auth and request.headers.get("x-api-key"):
+        auth = "Bearer " + request.headers["x-api-key"].strip()      # the same key fingerprints the same in either header
+    return {"principal": hashlib.sha256(auth.encode()).hexdigest()[:12]} if auth else {}
+
+
+@app.middleware("http")
+async def _warn_plain_provider_keys(request: Request, call_next):
+    """While provider keys are still in plain text in .env (doc 105 G9), every answer says so, so the move is not forgotten."""
+    resp = await call_next(request)
+    if provider_keys.state() == "plain":
+        resp.headers["X-Provider-Keys-Warning"] = provider_keys.PLAIN_WARNING
+    return resp
+
+
 @app.middleware("http")
 async def _refuse_cross_site_writes(request: Request, call_next):
     if request.method in ("POST", "PUT", "PATCH", "DELETE"):
@@ -145,7 +166,7 @@ async def _refuse_cross_site_writes(request: Request, call_next):
         if origin is not None and not _origin_ok(origin, host):
             _metrics["cross_site_refused"] += 1
             _emit({"decision": "cross_site_refused", "path": request.url.path, "origin": origin[:120],     # audited, so it can be investigated
-                   "client_ip": request.client.host if request.client else "unknown", "category": "ASI07"})
+                   "client_ip": request.client.host if request.client else "unknown", "category": "ASI07", **_refused_fp(request)})
             return JSONResponse(status_code=403, content={"error": {"type": "cross_site_refused",
                                 "message": "A web page from another site may not use this AI gateway."}})
     return await call_next(request)
@@ -175,11 +196,25 @@ _ZERO = "0" * 64
 # lines are also appended to; with it the gateway can compare the head with the log's real last line at boot.
 AUDIT_HEAD = pathlib.Path(os.getenv("AUDIT_HEAD_FILE", "/var/lib/securax/audit-head.json"))
 AUDIT_LOG_FILE = os.getenv("AUDIT_LOG_FILE", "")
+
+
+def _audit_file_handler(path: str) -> logging.Handler:
+    """The on-volume audit file is bounded so it cannot grow without limit: it rotates at AUDIT_LOG_MAX_BYTES (default
+    20 MB) and keeps AUDIT_LOG_BACKUPS (default 3) old files. A rotated file begins mid-chain, so verify one with
+    `python3 governance/auditchain.py --rotated`."""
+    try:
+        max_bytes = int(os.getenv("AUDIT_LOG_MAX_BYTES", "20000000"))
+        backups = int(os.getenv("AUDIT_LOG_BACKUPS", "3"))
+    except ValueError:                                # a mistyped cap must not stop the gateway or lose the log
+        max_bytes, backups = 20_000_000, 3
+    h = logging.handlers.RotatingFileHandler(path, maxBytes=max_bytes, backupCount=backups, encoding="utf-8")
+    h.setFormatter(logging.Formatter("%(message)s"))
+    return h
+
+
 if AUDIT_LOG_FILE:
     try:
-        _fh = logging.FileHandler(AUDIT_LOG_FILE, encoding="utf-8")
-        _fh.setFormatter(logging.Formatter("%(message)s"))
-        audit.addHandler(_fh)
+        audit.addHandler(_audit_file_handler(AUDIT_LOG_FILE))
     except OSError:
         pass                                          # the stdout log still carries every event
 
@@ -419,7 +454,7 @@ async def _authn(request: Request, endpoint: str) -> identity.Identity:
         return ident
     except identity.AuthError as e:
         _metrics["auth_denied"] += 1
-        _emit({"decision": "auth_denied", "endpoint": endpoint, "reason": e.code, "client_ip": ip, "category": "LLM06"})
+        _emit({"decision": "auth_denied", "endpoint": endpoint, "reason": e.code, "client_ip": ip, "category": "LLM06", **_refused_fp(request)})
         raise HTTPException(e.status, detail={"error": {"type": "authentication_error" if e.status == 401 else "authorization_error",
                                                         "code": e.code, "message": e.message}}) from e
 
@@ -462,8 +497,11 @@ def _findings(fs: list[guardrails.Finding]) -> list[dict]:
 
 @app.get("/healthz")
 async def healthz() -> dict:
-    return {"status": "ok", "mode": MODE, "auth": AUTH.cfg.mode, "upstream": "mock" if UPSTREAM == "mock" else "configured",
-            "detectors": active_detectors()}
+    out = {"status": "ok", "mode": MODE, "auth": AUTH.cfg.mode, "upstream": "mock" if UPSTREAM == "mock" else "configured",
+           "detectors": active_detectors(), "provider_keys": provider_keys.state()}
+    if out["provider_keys"] == "plain":
+        out["provider_keys_warning"] = provider_keys.PLAIN_WARNING
+    return out
 
 
 @app.get("/version")
@@ -878,6 +916,12 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
             "type": "ai_suspended", "req_id": req_id, "stopped_by": stop.get("by"), "since": stop.get("at"),
             "message": f"{what} switched off by a person ({stop.get('reason') or 'no reason given'}). "
                        "A human handles this instead; ask the person who runs this service."}})
+    # Provider keys sealed at rest (doc 105 G9): a locked store fails closed, in plain words, before anything goes upstream.
+    if provider_keys.state() == "locked":
+        _metrics["provider_keys_locked"] += 1
+        _emit({"req_id": req_id, **who, "decision": "provider_keys_locked", "model": payload.get("model"), "category": "LLM10"})
+        return JSONResponse(status_code=503, headers={"Retry-After": "300"}, content={"error": {
+            "type": "provider_keys_locked", "req_id": req_id, "message": provider_keys.LOCKED_MESSAGE}})
     # Rupee cap per provider (app/spend.py; owner: Rs 1,000 a month each). At the cap, the local model answers instead, said
     # plainly in a header and the audit log: never a silent failure, never a bill past the line.
     await _spend_providers()
