@@ -196,13 +196,15 @@
   var PRE = HM && HM[1] ? "beta-" : "", DOM = HM ? HM[2] : "securax.localhost";
   // Online (doc 85: hub.<your domain> behind your sign-in): only hub. and chat. exist, so the gateway rides this origin (/v1, /healthz).
   var ONLINE = SEC && !/\.localhost$/i.test(DOM);
+  var HOSTED = location.protocol === "https:" && !TS && !HM && !/\.localhost$/i.test(H);   // a static host (e.g. the phone PWA): no laptop services exist here
   var TSPORT = {hub:"", chat:":10000"};
   function web(name, plain){
+    if(HOSTED) return name === "hub" ? "./" : "";                    // never a *.localhost link: the Life OS sits next to this page
     if(TS) return (name in TSPORT) ? "https://"+H+TSPORT[name]+"/" : "";
     if(ONLINE && name !== "hub" && name !== "chat") return "";      // online, only these two are published (doc 85)
     return SEC ? "https://"+PRE+name+"."+DOM+"/" : "http://"+H+":"+plain+"/";
   }
-  function gw(path){ return (TS || ONLINE ? "" : SEC ? "https://api."+DOM : "http://"+H+":8080") + path; }
+  function gw(path){ if(HOSTED) return ""; return (TS || ONLINE ? "" : SEC ? "https://api."+DOM : "http://"+H+":8080") + path; }
   // Line icons drawn for SecuRAX (24 px grid, stroke = the text colour): one consistent, quiet style instead of emoji.
   var ICONS = {
     compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', chat:'<path d="M4 5h16v11H9l-5 4z"/>',
@@ -226,7 +228,7 @@
   var CORE = [
     {t:"Guiding Map", i:"compass", d:"Your daily cockpit / life-OS — works offline, no AI needed", url:web("hub",8088), core:true},
     {t:"Chat", i:"chat", d:"Private ChatGPT-style assistant (guarded, local + cloud)", url:web("chat",3000), core:true},
-    {t:"Health at a glance", i:"gauge", d:"One-page health: what is at risk, what to do next, trends", url:web("hub",8088)+"portal/cockpit.html", core:false}
+    {t:"Health at a glance", i:"gauge", d:"One-page health: what is at risk, what to do next, trends", url:HOSTED ? "../portal/cockpit.html" : web("hub",8088)+"portal/cockpit.html", core:false}
   ];
   // Optional = powerful, but each needs its own one-time setup — and may simply not be running (lite mode).
   var EXTRAS = [
@@ -339,7 +341,7 @@
     });
   }
   function checkInfo(){
-    if(PHONE) return;
+    if(PHONE || HOSTED) return;
     // Security status — a friendly pill, not raw JSON. The gateway guards every AI call.
     fetch(gw("/healthz")).then(function(r){return r.json();}).then(function(j){
       var on = j && j.status==="ok", s = document.getElementById("secstatus");
