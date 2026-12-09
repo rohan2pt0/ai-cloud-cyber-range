@@ -11,6 +11,10 @@ exclude_docs: |
   *.json
 extra_css:
   - stylesheets/premium.css
+# Mermaid ships with the docs (pinned, MIT, docs/javascripts/mermaid-LICENSE.txt): the theme fetches it from unpkg.com only when
+# no copy is loaded, and the hosted site's script policy (script-src 'self') blocks that, so the diagrams never drew there.
+extra_javascript:
+  - javascripts/mermaid-11.17.2.min.js
 theme:
   name: material
   language: en

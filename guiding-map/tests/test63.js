@@ -34,7 +34,7 @@ setTimeout(() => {
   const main = ["today", "inbox", "okr", "ask"];
   const tiles = w.TABS.filter((t) => main.indexOf(t[0]) < 0);
   const buttons = Array.from(sheet.querySelectorAll(".sh button"));
-  ok(buttons.length === tiles.length + 2, "one tile per other tab, plus All apps and Back to simple");
+  ok(buttons.length === tiles.length + 1, "one tile per other tab, plus Back to simple (All apps lives once, in the Menu)");
   tiles.forEach((t, i) => {
     const b = buttons.find((x) => (x.getAttribute("onclick") || "").indexOf("'" + t[0] + "'") >= 0), gi = b && b.firstElementChild;
     ok(!!b && !!gi && gi.classList.contains("gi") && gi.querySelectorAll("svg").length === 1, t[0] + ": one icon above the label");

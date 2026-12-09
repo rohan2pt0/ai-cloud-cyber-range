@@ -18,12 +18,13 @@ setTimeout(() => {
   ok(/#tabBar\{display:none!important\}/.test(doc.getElementById("gmNavCss").textContent), "the sideways strip is hidden on a phone");
   const sheet = doc.getElementById("gmMoreSheet");
   const others = w.TABS.filter((t) => ["today", "inbox", "okr", "ask"].indexOf(t[0]) < 0).length;
-  // Start simple (owner, 2026-11-14): three doors and "Show everything" by default; everything, plus All apps and
-  // "Back to simple", once the person asks for it.
+  // Start simple (owner, 2026-11-14): three doors and "Show everything" by default; everything, plus "Back to simple",
+  // once the person asks for it. All apps lives once, in the Menu (owner 2026-12-01 and 2026-12-09), never here as well.
   ok(sheet.querySelectorAll("button").length === 4 && /Show everything/.test(sheet.textContent), "simple: More shows three doors and Show everything");
   w.gmSimple(false);
   const all = doc.getElementById("gmMoreSheet");
-  ok(all.querySelectorAll("button").length === others + 2, "everything: More lists every other tab, plus All apps and Back to simple");
+  ok(all.querySelectorAll("button").length === others + 1, "everything: More lists every other tab, plus Back to simple");
+  ok(!/All apps/.test(all.textContent), "everything: All apps is not repeated in More (it is in the Menu)");
   w.gmSimple(true);
   ok(doc.querySelector("#sections #gmVitals.gm-inline"), "vitals at the top of Today, not a second bottom bar");
   const sec = doc.getElementById("sections").innerHTML;

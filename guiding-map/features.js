@@ -22,7 +22,7 @@ window.SECURAX_FEATURES = {
    "outcome": "An AI agent can never move your money or act irreversibly without you saying yes to that exact action, once, on the record.",
    "shows": "./securax approvals",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/124-TOOL-APPROVALS/"
+   "guide": "https://securax.pages.dev/docs/securax/124-TOOL-APPROVALS/"
   },
   {
    "id": "playbook",
@@ -38,7 +38,7 @@ window.SECURAX_FEATURES = {
    "outcome": "In a real incident you follow one calm checklist instead of trying to remember every step under pressure, and nothing critical is skipped.",
    "shows": "./securax playbook",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/123-INCIDENT-PLAYBOOKS/"
+   "guide": "https://securax.pages.dev/docs/securax/123-INCIDENT-PLAYBOOKS/"
   },
   {
    "id": "crisis",
@@ -54,7 +54,7 @@ window.SECURAX_FEATURES = {
    "outcome": "A regulator or police requisition stops being a multi-week scramble: you see who owns each record and what is overdue, and hand over a complete pack on time instead of facing a show-cause for missing the deadline.",
    "shows": "./securax crisis",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/125-CRISIS-COORDINATION/"
+   "guide": "https://securax.pages.dev/docs/securax/125-CRISIS-COORDINATION/"
   },
   {
    "id": "wargame",
@@ -70,7 +70,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Your team practises the coordination that decides a real crisis — every week, in minutes, alone or together — and each run hands back the exact handoffs that slipped and who must drill them, so the gaps close before a real incident finds them.",
    "shows": "the after-action report from ./securax wargame aar",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/126-CRISIS-WARGAME/"
+   "guide": "https://securax.pages.dev/docs/securax/126-CRISIS-WARGAME/"
   },
   {
    "id": "hunt",
@@ -86,7 +86,7 @@ window.SECURAX_FEATURES = {
    "outcome": "After an incident you can collect and triage a suspect host in minutes with no standing infrastructure — in the same pipeline you already run — and the estate hands you a prioritised set of findings and the contain-or-recover actions to approve, instead of a blank screen and a fleet you cannot reach.",
    "shows": "the prioritised findings from ./securax hunt triage",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/127-THREAT-HUNTING-DFIR/"
+   "guide": "https://securax.pages.dev/docs/securax/127-THREAT-HUNTING-DFIR/"
   },
   {
    "id": "evolve",
@@ -102,7 +102,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You never over-build and never hit a ceiling: the estate runs at exactly the size today needs, tells you in one screen what is ready to grow as you scale, and grows the safe steps itself — so one laptop and a thousand-endpoint fleet are the same system at two stages of the same life, not two products.",
    "shows": "the growth map from ./securax evolve",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/128-GROWTH-MAP-AMOEBA/"
+   "guide": "https://securax.pages.dev/docs/securax/128-GROWTH-MAP-AMOEBA/"
   },
   {
    "id": "catchup",
@@ -118,7 +118,7 @@ window.SECURAX_FEATURES = {
    "outcome": "In ten seconds you see the few things that actually need you today, nothing leaves your box.",
    "shows": "./securax catchup",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/122-CATCHUP-AND-PROMPTS/"
+   "guide": "https://securax.pages.dev/docs/securax/122-CATCHUP-AND-PROMPTS/"
   },
   {
    "id": "saved-prompts",
@@ -134,7 +134,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You stop retyping the same framing: one name gives the AI your usual, careful instruction every time.",
    "shows": "./securax ask <agent> --prompt NAME",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/122-CATCHUP-AND-PROMPTS/"
+   "guide": "https://securax.pages.dev/docs/securax/122-CATCHUP-AND-PROMPTS/"
   },
   {
    "id": "progress",
@@ -150,7 +150,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You see, every week, that your days and your estate are getting better, and you always know the one next step.",
    "shows": "the 'had your back' card on the Life OS home, ./securax progress, and a message on your phone every Sunday",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/93-PROGRESS-YOU-CAN-SEE/"
+   "guide": "https://securax.pages.dev/docs/securax/93-PROGRESS-YOU-CAN-SEE/"
   },
   {
    "id": "next",
@@ -166,7 +166,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You never have to learn 123 commands to be better off: one command always points to the next thing.",
    "shows": "the terminal, and the end of every ./securax go",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/93-PROGRESS-YOU-CAN-SEE/"
+   "guide": "https://securax.pages.dev/docs/securax/93-PROGRESS-YOU-CAN-SEE/"
   },
   {
    "id": "selftest",
@@ -182,7 +182,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You can trust that the commands work: the system proves its own command surface on every change, so 'it doesn't even start / that command errors' is caught by a test, not by you at the worst moment.",
    "shows": "./securax selftest, and the CI checks on every change",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/117-SELFTEST/"
+   "guide": "https://securax.pages.dev/docs/securax/117-SELFTEST/"
   },
   {
    "id": "studio",
@@ -198,7 +198,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Your single biggest dependency - a paid Claude Code subscription and its terminal - is removed: you build and change the estate from a familiar GUI on the open models you already run, so no outside service or plan can gate your day-to-day work.",
    "shows": "./securax studio, then https://hub.<domain>/studio/",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/119-STUDIO/"
+   "guide": "https://securax.pages.dev/docs/securax/119-STUDIO/"
   },
   {
    "id": "venture",
@@ -214,7 +214,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You know when the time and money you put in come back, and which number to move first.",
    "shows": "./securax venture: break-even month, payback month, what must be true",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/96-ONE-PLATFORM-MANY-PRODUCTS/"
+   "guide": "https://securax.pages.dev/docs/securax/96-ONE-PLATFORM-MANY-PRODUCTS/"
   },
   {
    "id": "map",
@@ -230,7 +230,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You see the whole estate and how it hangs together at a glance, instead of reading a list of 43 things.",
    "shows": "./securax map: the interactive estate map in a browser",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/113-THE-ESTATE-MAP/"
+   "guide": "https://securax.pages.dev/docs/securax/113-THE-ESTATE-MAP/"
   },
   {
    "id": "suite",
@@ -246,7 +246,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You can see which edition could be sold today and the one gap that unlocks the most, instead of guessing.",
    "shows": "./securax suite: editions, readiness, the gaps that unlock the most; suite sheet EDITION",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/97-BUILT-FOR-ONE-READY-FOR-MANY/"
+   "guide": "https://securax.pages.dev/docs/securax/97-BUILT-FOR-ONE-READY-FOR-MANY/"
   },
   {
    "id": "cyber-range",
@@ -262,7 +262,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Your team practises a real attack and defence and gets measurably faster at both.",
    "shows": "the exercise portal's scoreboard and the after-exercise report",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/79-EXERCISE-RANGE/"
+   "guide": "https://securax.pages.dev/docs/securax/79-EXERCISE-RANGE/"
   },
   {
    "id": "respond",
@@ -278,7 +278,7 @@ window.SECURAX_FEATURES = {
    "outcome": "When an organisation is hit, you collect evidence that holds up and report in hours, not days.",
    "shows": "the case report from ./securax respond report",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/78-CRISIS-RESPONSE-KIT/"
+   "guide": "https://securax.pages.dev/docs/securax/78-CRISIS-RESPONSE-KIT/"
   },
   {
    "id": "purple",
@@ -294,7 +294,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You know which AI attacks your rails stop today, and which they do not.",
    "shows": "the purple-team report and ./securax progress",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/30-PURPLE-TEAM-LOOP/"
+   "guide": "https://securax.pages.dev/docs/securax/30-PURPLE-TEAM-LOOP/"
   },
   {
    "id": "adversary",
@@ -310,7 +310,7 @@ window.SECURAX_FEATURES = {
    "outcome": "A bug-bounty finding becomes the last of its kind: the estate gets stronger from every attacker, not just safer on paper.",
    "shows": "./securax adversary status and ./securax progress",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/30-PURPLE-TEAM-LOOP/"
+   "guide": "https://securax.pages.dev/docs/securax/30-PURPLE-TEAM-LOOP/"
   },
   {
    "id": "inspect",
@@ -326,7 +326,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You trust third-party software only after seeing what it really does.",
    "shows": "the inspect verdict (OK, REVIEW, BLOCK)",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/43-INSPECT-THIRD-PARTY-SOFTWARE/"
+   "guide": "https://securax.pages.dev/docs/securax/43-INSPECT-THIRD-PARTY-SOFTWARE/"
   },
   {
    "id": "readiness",
@@ -342,7 +342,7 @@ window.SECURAX_FEATURES = {
    "outcome": "A Board-ready answer to \"where do we stand on the Directions?\", with proof, instead of a consultant's spreadsheet that dates in a week.",
    "shows": "the board pack (./securax readiness report)",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/106-WHO-SECURAX-IS-FOR/"
+   "guide": "https://securax.pages.dev/docs/securax/106-WHO-SECURAX-IS-FOR/"
   },
   {
    "id": "controls",
@@ -358,7 +358,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Your control gaps become a short, ranked to-do list instead of a spreadsheet nobody opens.",
    "shows": "the cockpit's control matrix",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/66-BFSI-CONTROL-LIBRARY-AND-NAVIGATOR/"
+   "guide": "https://securax.pages.dev/docs/securax/66-BFSI-CONTROL-LIBRARY-AND-NAVIGATOR/"
   },
   {
    "id": "incident-clock",
@@ -374,7 +374,7 @@ window.SECURAX_FEATURES = {
    "outcome": "No regulator deadline is missed: every clock is counted for you.",
    "shows": "./securax incident and a phone alert before each deadline",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/36-IDENTITY-INCIDENT-RESIDENCY/"
+   "guide": "https://securax.pages.dev/docs/securax/36-IDENTITY-INCIDENT-RESIDENCY/"
   },
   {
    "id": "comply",
@@ -390,7 +390,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You see exactly what RBI and SEBI expect that is not yet covered, in your own words.",
    "shows": "./securax comply",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/35-REGULATORY-GAP-ASSESSMENT/"
+   "guide": "https://securax.pages.dev/docs/securax/35-REGULATORY-GAP-ASSESSMENT/"
   },
   {
    "id": "risks",
@@ -406,7 +406,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Your biggest risks are named, owned and dated, and you see them shrink.",
    "shows": "the cockpit's risk heat map",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/67-RISK-REGISTER-NSCS-CII/"
+   "guide": "https://securax.pages.dev/docs/securax/67-RISK-REGISTER-NSCS-CII/"
   },
   {
    "id": "cockpit",
@@ -422,7 +422,7 @@ window.SECURAX_FEATURES = {
    "outcome": "One page tells you what needs you today, and nothing more.",
    "shows": "the cockpit in the Command Center",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/37-COCKPIT-STORAGE-PATCHING/"
+   "guide": "https://securax.pages.dev/docs/securax/37-COCKPIT-STORAGE-PATCHING/"
   },
   {
    "id": "govern",
@@ -438,7 +438,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Leaders decide what to fix first, who to hire and what to spend, in an afternoon instead of a consulting engagement.",
    "shows": "the Govern card in the cockpit, and ./securax govern board",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/94-GOVERN/"
+   "guide": "https://securax.pages.dev/docs/securax/94-GOVERN/"
   },
   {
    "id": "vantage",
@@ -454,7 +454,7 @@ window.SECURAX_FEATURES = {
    "outcome": "A security leader's week runs on rhythm instead of memory: nothing late is missed, risks get owners and dates, and progress is there to show the Board.",
    "shows": "Vantage at /vantage/ on your phone: Today, Risks, Rhythm, OKRs, Progress",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/95-OS-KIT-VANTAGE/"
+   "guide": "https://securax.pages.dev/docs/securax/95-OS-KIT-VANTAGE/"
   },
   {
    "id": "names",
@@ -470,7 +470,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You open https://hub.securax.localhost instead of remembering port numbers, and no page you or a visitor opens ends in a 404.",
    "shows": "./securax names and ./securax site; the Command Center at its name; a red CI check if a link breaks",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/99-NAMES-NOT-PORTS-AND-LINKS-THAT-NEVER-BREAK/"
+   "guide": "https://securax.pages.dev/docs/securax/99-NAMES-NOT-PORTS-AND-LINKS-THAT-NEVER-BREAK/"
   },
   {
    "id": "store-apps",
@@ -486,7 +486,7 @@ window.SECURAX_FEATURES = {
    "outcome": "An app you built for yourself can be in a store without rewriting it, and you know in advance what a reviewer will ask for.",
    "shows": "./securax os mobile vantage writes the project; mobile-check names what is missing",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/98-SHIP-AND-STORE-APPS/"
+   "guide": "https://securax.pages.dev/docs/securax/98-SHIP-AND-STORE-APPS/"
   },
   {
    "id": "gateway",
@@ -502,7 +502,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You use AI freely without leaking data or running up a bill.",
    "shows": "the gateway's audit and ./securax ai budget",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/36-IDENTITY-INCIDENT-RESIDENCY/"
+   "guide": "https://securax.pages.dev/docs/securax/36-IDENTITY-INCIDENT-RESIDENCY/"
   },
   {
    "id": "chat",
@@ -518,7 +518,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You get a capable assistant you own, with your private data kept private.",
    "shows": "Chat in the Command Center",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/53-THE-TWIN/"
+   "guide": "https://securax.pages.dev/docs/securax/53-THE-TWIN/"
   },
   {
    "id": "accurate-answers",
@@ -534,7 +534,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You can act on what the AI says, because it does not make things up.",
    "shows": "./securax ai honesty, weekly on your phone",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/89-ACCURATE-ANSWERS-WITHOUT-PROMPT-ENGINEERING/"
+   "guide": "https://securax.pages.dev/docs/securax/89-ACCURATE-ANSWERS-WITHOUT-PROMPT-ENGINEERING/"
   },
   {
    "id": "build",
@@ -550,7 +550,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You change your own tools without hiring anyone or waiting.",
    "shows": "the autobuild PR and its green checks",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/83-BUILD-WITH-OPEN-MODELS/"
+   "guide": "https://securax.pages.dev/docs/securax/83-BUILD-WITH-OPEN-MODELS/"
   },
   {
    "id": "ship",
@@ -566,7 +566,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You build SecuRAX with SecuRAX alone: a red pull request gets fixed and merged without you pasting logs into a chat.",
    "shows": "./securax ship check and ship watch; your phone when a PR is merged or needs you",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/98-SHIP-AND-STORE-APPS/"
+   "guide": "https://securax.pages.dev/docs/securax/98-SHIP-AND-STORE-APPS/"
   },
   {
    "id": "rollback",
@@ -582,7 +582,7 @@ window.SECURAX_FEATURES = {
    "outcome": "A bad update never costs you a day: you go back in one command.",
    "shows": "./securax rollback --list",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/82-GO-BACK-TO-A-WORKING-VERSION/"
+   "guide": "https://securax.pages.dev/docs/securax/82-GO-BACK-TO-A-WORKING-VERSION/"
   },
   {
    "id": "backup",
@@ -598,7 +598,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You never lose your work, whatever happens to the machine.",
    "shows": "./securax progress (backups proven) and the quarterly drill",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/72-SYNC-AND-BACKUP-WITHOUT-THE-LAPTOP/"
+   "guide": "https://securax.pages.dev/docs/securax/72-SYNC-AND-BACKUP-WITHOUT-THE-LAPTOP/"
   },
   {
    "id": "storage",
@@ -614,7 +614,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Your disk never fills up by surprise.",
    "shows": "./securax storage and a warning days ahead",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/80-STORAGE-THAT-GROWS-WITH-YOU/"
+   "guide": "https://securax.pages.dev/docs/securax/80-STORAGE-THAT-GROWS-WITH-YOU/"
   },
   {
    "id": "why",
@@ -630,7 +630,7 @@ window.SECURAX_FEATURES = {
    "outcome": "When something goes wrong you get the reason in plain words, not a log.",
    "shows": "./securax why",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/27-INCIDENT-RUNBOOK/"
+   "guide": "https://securax.pages.dev/docs/securax/27-INCIDENT-RUNBOOK/"
   },
   {
    "id": "jewels",
@@ -646,7 +646,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You know what to protect first, and the one thing to do next.",
    "shows": "./securax jewels",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/84-CROWN-JEWELS-CONTINUITY-AND-FOUNDATION/"
+   "guide": "https://securax.pages.dev/docs/securax/84-CROWN-JEWELS-CONTINUITY-AND-FOUNDATION/"
   },
   {
    "id": "environment",
@@ -662,7 +662,7 @@ window.SECURAX_FEATURES = {
    "outcome": "The right thing happens without willpower, because your phone and accounts are set up to make it the default — nothing to remember.",
    "shows": "./securax environment, and (next) a one-tap Life OS screen",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/112-SET-AND-FORGET/"
+   "guide": "https://securax.pages.dev/docs/securax/112-SET-AND-FORGET/"
   },
   {
    "id": "improve",
@@ -678,7 +678,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Every week the one thing most worth changing about your life is chosen for you and made effortless, so you improve where it actually matters without having to decide what to work on.",
    "shows": "./securax improve, and a message on your phone every Saturday",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/112-SET-AND-FORGET/"
+   "guide": "https://securax.pages.dev/docs/securax/112-SET-AND-FORGET/"
   },
   {
    "id": "insight",
@@ -694,7 +694,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Every week one timeless, high-leverage idea sharpens how you think, decide and work, tied to a goal you set, so you compound as a professional and a person instead of drowning in a feed you have to wade through.",
    "shows": "./securax insight, and a message on your phone every Wednesday",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/115-ONE-IDEA-A-WEEK/"
+   "guide": "https://securax.pages.dev/docs/securax/115-ONE-IDEA-A-WEEK/"
   },
   {
    "id": "continuity",
@@ -710,7 +710,7 @@ window.SECURAX_FEATURES = {
    "outcome": "A crisis finds you with a plan you have already practised.",
    "shows": "the tabletop's after-action report and ./securax progress",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/84-CROWN-JEWELS-CONTINUITY-AND-FOUNDATION/"
+   "guide": "https://securax.pages.dev/docs/securax/84-CROWN-JEWELS-CONTINUITY-AND-FOUNDATION/"
   },
   {
    "id": "ransomware-recovery",
@@ -726,7 +726,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Ransomware costs you an evening, not your data.",
    "shows": "./securax progress (clean copies, drills passed)",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/88-RANSOMWARE-AND-DISASTER-RECOVERY-PROVEN/"
+   "guide": "https://securax.pages.dev/docs/securax/88-RANSOMWARE-AND-DISASTER-RECOVERY-PROVEN/"
   },
   {
    "id": "guiding-map",
@@ -742,7 +742,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Your days line up with what matters to you, and you can see it happening.",
    "shows": "the Life OS: wheel, goals, streaks, weekly review",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/14-GUIDING-MAP/"
+   "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
   },
   {
    "id": "inbox",
@@ -758,7 +758,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Nothing you capture is lost; each item becomes a decision or a task.",
    "shows": "the Life OS Inbox reaching zero",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/84-CROWN-JEWELS-CONTINUITY-AND-FOUNDATION/"
+   "guide": "https://securax.pages.dev/docs/securax/84-CROWN-JEWELS-CONTINUITY-AND-FOUNDATION/"
   },
   {
    "id": "life-papers",
@@ -774,7 +774,7 @@ window.SECURAX_FEATURES = {
    "outcome": "No more updating spreadsheets by hand to know what is still open: the few things that matter come to you, with a date and an alarm.",
    "shows": "the Life OS Inbox: The vital few",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/104-LIFE-PAPERS-READ-FOR-YOU/"
+   "guide": "https://securax.pages.dev/docs/securax/104-LIFE-PAPERS-READ-FOR-YOU/"
   },
   {
    "id": "scan-doc",
@@ -790,7 +790,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You capture a paper document in seconds from your phone without typing it out, and it never leaves your device.",
    "shows": "the Life OS Inbox: a scanned note waiting to decide",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/104-LIFE-PAPERS-READ-FOR-YOU/"
+   "guide": "https://securax.pages.dev/docs/securax/104-LIFE-PAPERS-READ-FOR-YOU/"
   },
   {
    "id": "lens",
@@ -806,7 +806,7 @@ window.SECURAX_FEATURES = {
    "outcome": "The gap between a thing in your hand and a decision in your Life OS nearly disappears — and a scam is caught before you tap, not after.",
    "shows": "the Life OS Inbox: the lens's read line and a red banner on a scam",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/104-LIFE-PAPERS-READ-FOR-YOU/"
+   "guide": "https://securax.pages.dev/docs/securax/104-LIFE-PAPERS-READ-FOR-YOU/"
   },
   {
    "id": "knowledge",
@@ -822,7 +822,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Everything you learned with other AIs becomes yours to search and reuse.",
    "shows": "your knowledge folder in Chat",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/51-YOUR-AI-HISTORY/"
+   "guide": "https://securax.pages.dev/docs/securax/51-YOUR-AI-HISTORY/"
   },
   {
    "id": "passwords",
@@ -838,7 +838,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You stop reusing passwords, and get them on every device.",
    "shows": "the Bitwarden apps",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/84-CROWN-JEWELS-CONTINUITY-AND-FOUNDATION/"
+   "guide": "https://securax.pages.dev/docs/securax/84-CROWN-JEWELS-CONTINUITY-AND-FOUNDATION/"
   },
   {
    "id": "cloud",
@@ -854,7 +854,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You can grow to a real cloud setup when you are ready, without starting again.",
    "shows": "./securax stages",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/84-CROWN-JEWELS-CONTINUITY-AND-FOUNDATION/"
+   "guide": "https://securax.pages.dev/docs/securax/84-CROWN-JEWELS-CONTINUITY-AND-FOUNDATION/"
   },
   {
    "id": "online",
@@ -870,7 +870,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Your estate works from your phone anywhere, like any app.",
    "shows": "your own addresses (hub, chat)",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/85-USE-SECURAX-ANYWHERE/"
+   "guide": "https://securax.pages.dev/docs/securax/85-USE-SECURAX-ANYWHERE/"
   },
   {
    "id": "nodes",
@@ -886,7 +886,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Your data is on every machine you own, so none of them is a single point of failure.",
    "shows": "./securax nodes",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/86-MANY-NODES-AND-THE-ROAD-TO-SCALE/"
+   "guide": "https://securax.pages.dev/docs/securax/86-MANY-NODES-AND-THE-ROAD-TO-SCALE/"
   },
   {
    "id": "resilience",
@@ -902,7 +902,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You know that any one machine can carry the estate, and what to fix if not.",
    "shows": "./securax resilience, and a phone message when a new weak point appears",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/91-ANY-MACHINE-CAN-CARRY-THE-ESTATE/"
+   "guide": "https://securax.pages.dev/docs/securax/91-ANY-MACHINE-CAN-CARRY-THE-ESTATE/"
   },
   {
    "id": "autopilot",
@@ -918,7 +918,7 @@ window.SECURAX_FEATURES = {
    "outcome": "The estate gets stronger from its own failures without you noticing them first.",
    "shows": "./securax autopilot and ./securax progress",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/92-THE-AUTOPILOT/"
+   "guide": "https://securax.pages.dev/docs/securax/92-THE-AUTOPILOT/"
   },
   {
    "id": "channel",
@@ -934,7 +934,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You try new versions without risking the one that works.",
    "shows": "./securax channel",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/86-MANY-NODES-AND-THE-ROAD-TO-SCALE/"
+   "guide": "https://securax.pages.dev/docs/securax/86-MANY-NODES-AND-THE-ROAD-TO-SCALE/"
   },
   {
    "id": "life-systems",
@@ -950,7 +950,7 @@ window.SECURAX_FEATURES = {
    "outcome": "The rules you already know run without willpower, and you see the one next step that matters.",
    "shows": "the Life OS Systems tab, the Wheel of Life, and ./securax progress",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/14-GUIDING-MAP/"
+   "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
   },
   {
    "id": "calls-journal",
@@ -966,7 +966,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You learn how good your judgement really is, so you trust it where it is good and check it where it is not.",
    "shows": "the Life OS Plan tab",
    "light": "amber",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/specs/calls-journal/"
+   "guide": "https://securax.pages.dev/docs/specs/calls-journal/"
   },
   {
    "id": "threat-news",
@@ -982,7 +982,7 @@ window.SECURAX_FEATURES = {
    "outcome": "You rehearse this month's real threats before they reach you or your family, without having to follow the news yourself.",
    "shows": "the Life OS Risk tab (Threats in the news) and ./securax intel threats",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/13-GLOBAL-INTELLIGENCE/"
+   "guide": "https://securax.pages.dev/docs/securax/13-GLOBAL-INTELLIGENCE/"
   },
   {
    "id": "money-health",
@@ -998,7 +998,7 @@ window.SECURAX_FEATURES = {
    "outcome": "Money that leaks into poor policies and idle cash goes to the cover and goals your family needs, and the mix stays right without constant tinkering.",
    "shows": "the Life OS Money tab (Money health) and a quarterly review in your calendar",
    "light": "green",
-   "guide": "https://rohan2pt0.github.io/ai-cloud-cyber-range/securax/14-GUIDING-MAP/"
+   "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
   }
  ]
 };
