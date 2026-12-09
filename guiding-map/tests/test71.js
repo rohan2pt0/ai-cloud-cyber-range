@@ -35,7 +35,7 @@ setTimeout(() => {
     const main = ["today", "inbox", "okr", "ask"];
     const all = Array.from(sheet.querySelectorAll("button")).map(idOf).filter(Boolean);
     w.TABS.filter((t) => main.indexOf(t[0]) < 0).forEach((t) => ok(all.filter((x) => x === t[0]).length === 1, t[0] + " appears exactly once"));
-    ok(Array.from(fold.querySelectorAll("button")).some((b) => /All apps/.test(b.textContent)), "All apps stays, inside the fold");
+    ok(!Array.from(sheet.querySelectorAll("button")).some((b) => /All apps/.test(b.textContent)), "All apps is not repeated in More (it lives once, in the Menu)");
     w.gmMoreAll(true);
     ok(JSON.parse(w.localStorage.getItem("gm_more_all")) === true, "opening the fold is remembered");
     w.localStorage.removeItem("gm_more_all");
