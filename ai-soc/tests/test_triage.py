@@ -100,3 +100,26 @@ def test_controls_that_held_now_page_once_per_identity_with_the_right_severity()
     assert got == {("t", "tool-misuse"): "medium", ("h", "tool-held-for-approval"): "low", ("d", "detector-down"): "high",
                    ("s", "stopped-agent-still-calling"): "medium", ("b", "allowance-exhausted"): "low"}
     assert [i["count"] for i in triage.triage(recs, summarize=False)["incidents"] if i["rule"] == "tool-misuse"] == [2]
+
+
+def _refused(decision, principal, ts, ip="192.0.2.10", **kw):
+    return {"decision": decision, "principal": principal, "client_ip": ip, "ts": ts, **kw}
+
+
+def test_refused_callers_page_once_per_credential_fingerprint():
+    recs = [_refused("auth_denied", "f0f0f0f0f0f0", 1_760_000_000, endpoint="chat", reason="bad_credentials"),
+            _refused("auth_denied", "a1a1a1a1a1a1", 1_760_000_010, endpoint="budget", reason="forbidden"),
+            _refused("cross_site_refused", "b2b2b2b2b2b2", 1_760_000_020, path="/v1/chat/completions", origin="https://evil.example")]
+    got = {(i["rule"], i["principal"], i["severity"]) for i in triage.triage(recs, summarize=False)["incidents"]}
+    assert ("refused-credential", "f0f0f0f0f0f0", "low") in got
+    assert ("privilege-escalation-attempt", "a1a1a1a1a1a1", "medium") in got
+    assert ("cross-site-write", "b2b2b2b2b2b2", "medium") in got
+
+
+def test_expired_or_missing_credentials_page_nobody_and_brute_force_stays_by_address():
+    quiet = [_refused("auth_denied", "c3c3c3c3c3c3", 1_760_000_000, endpoint="chat", reason="expired"),
+             {"decision": "auth_denied", "endpoint": "chat", "reason": "no_credentials", "client_ip": "192.0.2.11", "ts": 1_760_000_001}]
+    assert triage.triage(quiet, summarize=False)["incidents"] == []
+    rotating = [_refused("auth_denied", f"{i:012x}", 1_760_000_000 + i, ip="203.0.113.9", endpoint="chat", reason="bad_credentials") for i in range(4)]
+    hits = [i for i in triage.triage(rotating, summarize=False)["incidents"] if i["rule"] == "auth-bruteforce"]
+    assert hits and hits[0]["principal"] == "203.0.113.9"
