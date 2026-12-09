@@ -13050,35 +13050,160 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   }
   bkWire();
 
-  /* --- restore the newest OneDrive backup (encrypted or not) --- */
-  window.gmMsRestore = function () {
-    var a0;
-    msToken().then(function (a) {
-      a0 = a;
-      return fetch(GRAPH + "/me/drive/special/approot/children?$select=name,id&$top=200", { headers: { Authorization: "Bearer " + a } }).then(function (x) { return x.json(); });
+  /* --- the Backups card (slice 2, owner 2026-12-09): one state, read by the Microsoft 365 card, System health and Today, so the
+     three never disagree. Health in words and colour, the last backup as a time a person feels, and ONE action by state. */
+  function bkAgo(at) {
+    var m = Math.round((nowSrv() - at) / 60000);
+    if (m < 2) return "just now";
+    if (m < 60) return m + " minutes ago";
+    var h = Math.round(m / 60);
+    if (h < 24 && ymd(new Date(at)) === ymd()) return h === 1 ? "an hour ago" : h + " hours ago";
+    var d = Math.round((new Date(ymd() + "T12:00:00") - new Date(ymd(new Date(at)) + "T12:00:00")) / 864e5);
+    return d <= 1 ? "yesterday" : d + " days ago";
+  }
+  function bkDay(at) { try { return new Date(at).toLocaleDateString(undefined, { day: "numeric", month: "short" }); } catch (e) { return ymd(new Date(at)); } }
+  window.gmBkStatus = function () {
+    var t = msTok(), st = bkState();
+    if (!msCfg() || !t) return { s: "off", st: st };
+    if (G("gm_ms_needs_signin", false) === true || t.stale) return { s: "signin", st: st };
+    if (st.phrase === "new" && !G("gm_bk_confirmed", null)) return { s: "phrase", st: st };
+    if (st.err && (!st.at || (st.errAt || 0) > st.at)) return { s: "err", st: st };
+    return { s: st.at ? "ok" : "none", st: st };
+  };
+  // tone: true = healthy (green), null = needs a look soon (amber), false = needs you now (red); always with a word too
+  window.gmBkView = function () {
+    var b = gmBkStatus(), st = b.st, age = st.at ? (nowSrv() - st.at) / 864e5 : null;
+    var kept = st.kept ? ", " + st.kept + (st.kept === 1 ? " copy" : " copies") + " kept" : "";
+    var last = st.at ? "Last backup " + bkAgo(st.at) + kept + "." : "No backup yet.";
+    var good = st.at ? "Your last good backup is from " + bkDay(st.at) + "." : "";
+    var v;
+    if (b.s === "off") v = { tone: null, word: "Off", title: "OneDrive backups are off on this device",
+      line: "Sign in once, and a sealed copy goes to your own OneDrive whenever your data changes.", btn: "Turn on", fn: "gmMsConnect()" };
+    else if (b.s === "signin") v = { tone: null, word: "Paused", title: "Backups wait for you to sign in",
+      line: "Your data on this device is safe. " + (good || "No backup yet."), btn: "Sign in again to keep backups running", fn: "gmMsConnect()" };
+    else if (b.s === "phrase") v = { tone: null, word: "One step left", title: "Save your backup phrase",
+      line: last + " A new phone needs this phrase to open them.", btn: "Save your backup phrase", fn: "gmBkPhraseDlg()" };
+    else if (b.s === "err") v = { tone: age === null || age > 3 ? false : null, word: "Needs a look", title: "The last backup did not go through",
+      line: "OneDrive said: " + esc(String(st.err).slice(0, 120)) + ". " + (good || "No backup yet."), btn: "Back up now", fn: "gmBkAuto('now')" };
+    else if (b.s === "none") v = { tone: null, word: "Starting", title: "The first backup is on its way",
+      line: "It runs by itself in a moment, or now if you like.", btn: "Back up now", fn: "gmBkAuto('now')" };
+    else v = { tone: age > 3 ? null : true, word: age > 3 ? "Behind" : "Healthy", title: age > 3 ? "Backups have fallen behind" : "Backed up to your OneDrive",
+      line: last + " Sealed on this device: Microsoft holds only scrambled data.", btn: "Back up now", fn: "gmBkAuto('now')" };
+    v.s = b.s;
+    if (st.provenAt) v.proven = "Last proven restore: " + bkDay(st.provenAt) + ".";
+    return v;
+  };
+  function bkCol(tone) { return tone === true ? "var(--green)" : tone === false ? "var(--red)" : "var(--amber)"; }
+  function bkBtn(v) { return '<button type="button" class="btn-sm" data-bk-act style="background:var(--gold);color:#0d1f35;font-weight:800;min-height:44px" onclick="' + v.fn + '">' + v.btn + '</button>'; }
+  function bkCardHTML() {
+    var v = gmBkView();
+    return '<div class="info" data-bk-card data-state="' + v.s + '" style="margin-bottom:10px">'
+      + '<div style="display:flex;gap:8px;align-items:center;margin-bottom:4px"><b style="flex:1">Backups</b>'
+      + '<span data-bk-word style="color:' + bkCol(v.tone) + ';font-weight:800"><span aria-hidden="true">●</span> ' + v.word + '</span></div>'
+      + '<div style="font-weight:700">' + v.title + '</div>'
+      + '<div class="muted" style="line-height:1.55;margin:2px 0 8px">' + v.line + (v.proven ? " " + v.proven : "") + '</div>'
+      + bkBtn(v)
+      + (v.s === "off" ? "" : '<div style="margin-top:8px"><button type="button" class="btn-sm" data-bk-restore style="background:transparent;color:var(--muted);padding:9px 4px;min-height:44px" onclick="gmMsRestore()">Restore from a backup…</button></div>')
+      + '</div>';
+  }
+  // Today hears about backups only when the person is needed: the phrase to save, a failure with no good copy for days,
+  // or a stale sign-in the Microsoft line above does not already cover. Never a scare: one calm line and one button.
+  function bkTodayHTML() {
+    if (!msCfg()) return "";
+    var v = gmBkView();
+    var need = v.s === "phrase" || (v.s === "err" && v.tone === false) || (v.s === "signin" && G("gm_ms_needs_signin", false) !== true);
+    if (!need) return "";
+    return '<div class="gm-bk-today" style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
+      + '<div style="flex:1;font-size:13px;line-height:1.5"><b>' + v.title + '.</b> ' + v.line + '</div>' + bkBtn(v) + '</div>';
+  }
+  window.gmBkTodayHTML = bkTodayHTML;
+
+  /* --- restore from a version list (slice 2): pick a copy, see what changes, type RESTORE, undo for 30 minutes --- */
+  var bkFiles = [];
+  function bkList(a) {
+    return bkGraph(a, "/me/drive/special/approot/children?$select=name,id,size&$top=999").then(function (r) {
+      if (!r.ok) throw new Error("OneDrive answered " + r.status); return r.json();
     }).then(function (ls) {
-      var f = ((ls && ls.value) || []).filter(function (x) { return /^(guiding-map-\d{4}-\d{2}-\d{2}|monthly-\d{4}-\d{2})(\.enc)?\.json$/.test(x.name); })
-        .sort(function (x, y) { return x.name < y.name ? 1 : -1; })[0];
-      if (!f) throw new Error("no backup in OneDrive yet");
-      return fetch(GRAPH + "/me/drive/items/" + f.id + "/content", { headers: { Authorization: "Bearer " + a0 } })
-        .then(function (r) { return r.json(); })
-        .then(function (o) {
-          if (o && o.kind === "securax-life-os-backup") {
-            bkAdopt(); var p = G(BK_PH, null) || prompt("This backup is encrypted. Type your backup phrase (Settings, Backup phrase, on your old device):");
-            if (!p) throw new Error("no backup phrase given");
-            return gmBackupOpen(o, p);
-          }
-          return (o && o.ct && o.iv) ? odKey().then(function (k) { return odOpen(k, o); }) : o;
-        })
-        .then(function (o) { return { name: f.name, data: o }; });
-    }).then(function (b) {
-      var keys = Object.keys(b.data || {});
-      if (!confirm("Restore " + keys.length + " items from " + b.name + "? Anything newer on this device is overwritten. You can undo this for 30 minutes.")) return;
-      gmSnap("before restoring " + b.name);
-      keys.forEach(function (k) { if (k.indexOf("gm_sync_od") !== 0 && k.indexOf("gm_ms_tok") !== 0 && k.indexOf("gm_undo") !== 0) localStorage.setItem(k, b.data[k]); });
-      gmTouch("Restored from " + b.name, "your OneDrive");
-      alert("Restored from " + b.name + "."); location.reload();
-    }).catch(function (e) { alert("Restore failed: " + e.message + (G("gm_sync_odk", null) ? "" : " (an encrypted backup needs OneDrive sync turned on with the same passphrase first)")); });
+      return ((ls && ls.value) || []).filter(function (f) { return BK_RE.test(f.name); }).sort(function (x, y) { return x.name < y.name ? 1 : x.name > y.name ? -1 : 0; });
+    });
+  }
+  function bkNameDay(n) {
+    var m = BK_RE.exec(n); if (!m) return n;
+    try { return new Date(m[1] + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" }); } catch (e) { return m[1]; }
+  }
+  window.gmMsRestore = function () {
+    if (!msTok() || !msCfg()) { gmToast("Sign in to Microsoft first, under Connections."); return Promise.resolve(false); }
+    return msToken().then(bkList).then(function (fs) {
+      bkFiles = fs;
+      if (!fs.length) { gmToast("No backup in your OneDrive yet. Tap Back up now first."); return false; }
+      gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:6px">Restore from a backup</div>'
+        + '<div style="font-size:13px;line-height:1.55;margin-bottom:10px">Pick a copy. You see what it changes before anything is replaced.</div>'
+        + '<div data-bk-list style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto">'
+        + fs.map(function (f, i) {
+          return '<button type="button" class="btn-sm" data-bk-pick="' + i + '" style="background:var(--cardAlt);color:var(--text);text-align:start;min-height:44px;display:flex;justify-content:space-between;gap:8px" onclick="gmBkPick(' + i + ')">'
+            + '<span>' + esc(bkNameDay(f.name)) + (i === 0 ? ' <span class="muted">(newest)</span>' : '') + '</span>'
+            + '<span class="muted">' + Math.max(1, Math.round((f.size || 0) / 1024)) + ' KB</span></button>';
+        }).join("") + '</div>');
+      return true;
+    }).catch(function (e) {
+      var m = (e && e.message) || String(e);
+      gmToast(/re-auth/.test(m) ? "Sign in to Microsoft again, then try the restore." : "Could not list your backups: " + m + ". Check the connection and try again.");
+      return false;
+    });
+  };
+  // what a restore would do, worked out before anything changes: the keys it writes, and how many of them hold something
+  // different here now (that work would be lost). Device-only keys (tokens, the phrase, the undo slot, this device's backup
+  // state) are never written. A key name the app would never make is ignored.
+  function bkSkip(k) { return /^(gm_sync_od|gm_ms_tok|gm_undo|gm_ms_bk)/.test(k) || k === BK_ESC || !/^[A-Za-z0-9_.:-]{1,80}$/.test(k); }
+  window.gmBkRestorePlan = function (blob) {
+    var keys = Object.keys(blob || {}).filter(function (k) { return !bkSkip(k) && typeof blob[k] === "string"; });
+    var lost = keys.filter(function (k) { var v = localStorage.getItem(k); return !BK_VOL.test(k) && v !== null && v !== blob[k]; }).length;
+    return { keys: keys, lost: lost };
+  };
+  function bkOpenEnv(env) {
+    if (!env || env.kind !== "securax-life-os-backup" || !env.salt || !env.ct) return Promise.reject(new Error("that file is not a sealed backup"));
+    bkAdopt();
+    var mine = G(BK_PH, null);
+    var ask = function () {
+      return new Promise(function (res, rej) {
+        gmPrompt("This copy was sealed on another device. Type its backup phrase", "XXXX-XXXX-XXXX-XXXX-XXXX", function (p) {
+          if (!p) return rej(new Error("no phrase given"));
+          gmBackupOpen(env, p).then(function (b) {
+            if (!G(BK_PH, null)) S_(BK_PH, bkNorm(p).replace(/(.{4})(?!$)/g, "$1-"));   // a new device keeps it for its own backups
+            res(b);
+          }, function () { rej(new Error("that phrase does not open this copy")); });
+        });
+      });
+    };
+    return mine ? gmBackupOpen(env, mine).catch(ask) : ask();
+  }
+  window.gmBkPick = function (i) {
+    var f = bkFiles[i]; if (!f) return Promise.resolve(false);
+    var day = bkNameDay(f.name);
+    gmClose(); gmToast("Opening the copy from " + day + "…");
+    return msToken().then(function (a) { return bkGraph(a, "/me/drive/items/" + encodeURIComponent(f.id) + "/content"); })
+      .then(function (r) { if (!r.ok) throw new Error("OneDrive answered " + r.status); return r.json(); })
+      .then(bkOpenEnv)
+      .then(function (blob) {
+        var plan = gmBkRestorePlan(blob), n = plan.keys.length;
+        if (!n) throw new Error("that copy is empty");
+        var msg = "Restore the copy from " + esc(day) + "? This replaces " + n + " item" + (n === 1 ? "" : "s") + " on this device. "
+          + (plan.lost ? plan.lost + " item" + (plan.lost === 1 ? "" : "s") + " changed here since that copy would be lost. " : "Nothing changed here since that copy, so nothing is lost. ")
+          + "You can undo this for 30 minutes.";
+        return gmTypedConfirm("RESTORE", msg, function () { gmBkAuto("now"); }).then(function (yes) {
+          if (!yes) return false;
+          gmSnap("before restoring the backup from " + day);
+          plan.keys.forEach(function (k) { localStorage.setItem(k, blob[k]); });
+          gmTouch("Restored the backup from " + day, "your OneDrive");
+          gmToast("Restored. You can undo it for 30 minutes.");
+          setTimeout(function () { try { location.reload(); } catch (e) {} }, 700);
+          return true;
+        });
+      }).catch(function (e) {
+        var m = (e && e.message) || String(e);
+        if (m !== "no phrase given") gmToast("Nothing was restored: " + m + ". Your data here is unchanged.");
+        return false;
+      });
   };
 
   /* ═══ Sync through OneDrive: devices stay in step with the LAPTOP OFF (doc 72) ═══
@@ -13208,16 +13333,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   }
 
   function msHTML() {
-    var t = msTok(), c = msCfg(), last = G("gm_ms_backup", null);
+    var t = msTok(), c = msCfg();
     var h = '<div class="cat-t">\u{1F517} Microsoft 365</div>';
     if (t) {
-      h += '<div class="info">Connected. Today\u2019s calendar and your open To Do items appear at the top of Today. '
-        + 'Backups go to a private app folder in OneDrive that only this app can see \u2014 not your general Documents.'
-        + (last ? ' Last backup: ' + esc(last) + '.' : ' No backup taken yet.') + '</div>'
+      h += bkCardHTML()
+        + '<div class="info">Connected. Today\u2019s calendar and your open To Do items appear at the top of Today. '
+        + 'Backups go to a private app folder in OneDrive that only this app can see, not your general Documents.</div>'
         + '<div style="display:flex;gap:8px;flex-wrap:wrap">'
-        + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmMsPull()">Refresh now</button>'
-        + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmMsBackup()">Back up to OneDrive</button>'
-        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmMsRestore()">Restore newest backup</button>'
+        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmMsPull()">Refresh now</button>'
         + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmMsOff()">Disconnect</button></div>';
       if (G("gm_sync_od", null)) {
         var odl = G("gm_sync_od_last", null), odf = G("gm_sync_od_fails", 0);
@@ -13460,7 +13583,16 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       gmTouch("Saved an encrypted backup", "a file on this device");
       bkSave(text, true);
       if (first) S_("gm_sync_od_bkshown", ymd());
-      if (first) gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:8px">Your backup phrase</div>'
+      if (first) gmBkPhraseDlg(phrase);
+    }).catch(function (e) { gmToast("No backup saved: " + (e && e.message || e) + ". Nothing readable was written."); });
+  };
+  // The backup phrase, shown so it can be saved, and believed saved only when its last four characters are typed back.
+  // One dialog: the file export and the Backups card both open it.
+  window.gmBkPhraseDlg = function (phrase) {
+    bkAdopt();
+    phrase = phrase || G(BK_PH, null);
+    if (!phrase) { gmToast("No backup phrase yet: it is made with your first backup."); return; }
+    gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:8px">Your backup phrase</div>'
         + '<div style="font-size:13px;line-height:1.55;margin-bottom:10px">The backup is encrypted. On this device it opens by itself. To open it on a new phone, you need this phrase. '
         + 'Keep it in your password manager. You see it only now (it is also in Settings, under Backup).</div>'
         + '<div id="gmBkPh" style="font-family:monospace;font-size:16px;font-weight:800;letter-spacing:1px;padding:10px;border:1px solid var(--border);border-radius:10px;text-align:center;margin-bottom:12px;user-select:all">' + esc(phrase) + '</div>'
@@ -13469,7 +13601,6 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         + '<div style="display:flex;gap:8px;align-items:center"><input id="gmBkLast" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="4" style="width:7em;font-family:monospace">'
         + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);padding:9px 14px" onclick="gmBkConfirm()">I have saved it</button></div>'
         + (G(BK_ESC, null) ? '<div class="muted" style="font-size:12px;margin-top:8px">Your estate keeps a copy too, so a new phone paired with it opens your backups.</div>' : ''));
-    }).catch(function (e) { gmToast("No backup saved: " + (e && e.message || e) + ". Nothing readable was written."); });
   };
   // Anything as final as erase asks for a typed word, built once from the erase dialog's pattern. It resolves true only
   // when the word is typed, and its primary is the safe step (save a copy first), never the irreversible one.
@@ -13516,7 +13647,12 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // "I have saved it" is believed only when the person can type the phrase's last four characters (they saved it somewhere)
   window.gmBkConfirm = function () {
     var p = String(G(BK_PH, "")).replace(/[^A-Z0-9]/gi, "").toUpperCase(), t = String((document.getElementById("gmBkLast") || {}).value || "").replace(/[^A-Z0-9]/gi, "").toUpperCase();
-    if (p && t === p.slice(-4)) { S_("gm_bk_confirmed", ymd()); gmClose(); gmToast("Saved and checked. A new phone can open your backups with it."); }
+    if (p && t === p.slice(-4)) {
+      S_("gm_bk_confirmed", ymd());
+      var bs = G("gm_ms_bk", null); if (bs && typeof bs === "object" && bs.phrase === "new") { bs.phrase = "ok"; S_("gm_ms_bk", bs); }
+      gmClose(); gmToast("Saved and checked. A new phone can open your backups with it.");
+      if (window.renderAll) renderAll();
+    }
     else gmToast("That does not match the end of the phrase. Copy it into your password manager, then try again.");
   };
   window.gmBkCopy = function () {
@@ -13892,6 +14028,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       "Browsers cap this around 5 MB. Export a backup, then trim the oldest After-Action Reviews.");
     else row(true, "Storage " + kb + " KB used", "Comfortable. Browsers allow roughly 5,000 KB.");
 
+    // OneDrive backups (slice 2): the same state as the Microsoft 365 card, so the two never disagree
+    if (msCfg()) { var bv = gmBkView(); row(bv.tone, bv.title + " (" + bv.word.toLowerCase() + ")", bv.line + (bv.proven ? " " + bv.proven : ""), '<div style="margin-top:6px">' + bkBtn(bv) + '</div>'); }
     // Backups \u2014 the one that matters when everything else fails
     var snaps = G("gm_sync_snaps", null);
     if (c && snaps && snaps.n) row(true, "Backed up automatically \u2014 " + snaps.n + " daily snapshot" + (snaps.n === 1 ? "" : "s") + " on your estate",
@@ -13904,8 +14042,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v)); if (!m) return null;
         var d = new Date(+m[1], +m[2] - 1, +m[3]), n = new Date(); n = new Date(n.getFullYear(), n.getMonth(), n.getDate());
         return isNaN(d.getTime()) ? null : Math.max(0, Math.round((n - d) / 86400000)); }
-      var offAges = [], odl = G("gm_sync_od_last", null), off = G("gm_last_offsite", null), a;
+      var offAges = [], odl = G("gm_sync_od_last", null), off = G("gm_last_offsite", null), msb = G("gm_ms_backup", null), a;
       if (odl && (a = ageOf(odl)) !== null) offAges.push(a);
+      if (msb && (a = ageOf(msb)) !== null) offAges.push(a);
       if (off && (a = ageOf(off)) !== null) offAges.push(a);
       // a copy saved on a laptop or desktop (a wide screen) is already off the phone, including ones made before this check
       if (exp && !(window.matchMedia && window.matchMedia("(max-width: 700px)").matches) && (a = ageOf(exp)) !== null) offAges.push(a);
@@ -20267,6 +20406,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         + '<div style="flex:1;font-size:13px;line-height:1.5">Microsoft asks you to sign in once more, so your devices stay in step.</div>'
         + '<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="gmMsConnect()">Sign in</button></div>'));
     }
+    if (curTab === "today") { var bkt = ""; try { bkt = gmBkTodayHTML(); } catch (e) {} if (bkt) box.insertAdjacentHTML("afterbegin", tdNote(5, bkt)); }
     if (curTab === "today" && !calmOn()) { try { tdFold(box); } catch (e) { console.log(e); } }
     if (curTab === "wheel") { try { sysWheelLines(box); } catch (e) { console.log(e); } }
     try { calmFrame(); } catch (e) { console.log(e); }
