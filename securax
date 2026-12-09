@@ -78,7 +78,7 @@ guard_heal(){
     skv "$ROOT/local/compose/.env" LLAMA_GUARD_URL ""
     C "Llama Guard was switched ON but never installed — that blocks EVERY request. Switched it OFF."
     echo "  The built-in rails (prompt-injection, PII, secrets, exfil) still enforce. To use Llama Guard properly: ./securax guard on"
-    ( cd "$ROOT/local/compose" && docker compose --profile ai up -d gateway >/dev/null 2>&1 || true )
+    keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d gateway >/dev/null 2>&1 || true )
   fi
 }
 
@@ -185,6 +185,26 @@ gpg_run(){ GNUPGHOME="$GPGH" gpg "$@"; }
 gpg_prepare(){ command -v gpg >/dev/null 2>&1 || { C "Encrypted backups need gpg (Ubuntu/WSL:  sudo apt install gnupg)."; return 1; }
   GPGH="$(mktemp -d)"; chmod 700 "$GPGH"; }
 gpg_cleanup(){ if [ -n "${GPGH:-}" ]; then GNUPGHOME="$GPGH" gpgconf --kill gpg-agent >/dev/null 2>&1 || true; rm -rf "$GPGH"; fi; return 0; }   # always 0: it runs in an EXIT trap, whose status would become the script's
+# keys_unlock -> opens the sealed AI provider keys (governance/keystore.py, doc 105 G9) into THIS process's environment only, so
+# the router reads them from its environment and no key is written to disk in plain text. Sets PROVIDER_KEYS_STATE for the
+# gateway: sealed | plain (keys still in .env: they work, with a warning) | locked (fails closed, plain words) | none.
+# Called before EVERY compose start of the ai profile: a start without the keys would recreate the router without them.
+# `keys_unlock quiet` says nothing (the gateway and `keys status` still tell the person).
+keys_unlock(){ PROVIDER_KEYS_STATE=none; _kq="${1:-}"; local ENVF="${ENVF:-$ROOT/local/compose/.env}"
+  command -v python3 >/dev/null 2>&1 || { export PROVIDER_KEYS_STATE; return 0; }
+  _ks="$ROOT/governance/keystore.py"
+  PROVIDER_KEYS_STATE="$(python3 "$_ks" state --env-file "$ENVF" 2>/dev/null || echo none)"
+  # Already sealed once, and a key was added to .env since (the setup wizard, a hand edit): seal it too, quietly.
+  if [ "$PROVIDER_KEYS_STATE" = plain ] && python3 "$_ks" has-store 2>/dev/null; then
+    python3 "$_ks" migrate --env-file "$ENVF" >/dev/null 2>&1 && PROVIDER_KEYS_STATE="$(python3 "$_ks" state --env-file "$ENVF" 2>/dev/null || echo none)"
+  fi
+  case "$PROVIDER_KEYS_STATE" in
+    sealed) _kx="$(python3 "$_ks" export-env 2>/dev/null)" && eval "$_kx"; unset _kx ;;
+    plain)  [ -n "$_kq" ] || C "⚠ Your AI provider keys are in plain text in .env (a copied disk would show them). Seal them once:  ./securax keys seal" ;;
+    locked) [ -n "$_kq" ] || C "⚠ Your AI provider keys are locked (key file missing or wrong): cloud models stay off and Chat says why. See:  ./securax keys status" ;;
+  esac
+  export PROVIDER_KEYS_STATE; }
+
 # backup_key DIR new|open [KEYFILE]  -> sets BKEY to a file holding the key. Order: explicit key file, SECURAX_BACKUP_KEYFILE, then a typed passphrase.
 backup_key(){ _kf="${3:-}"; [ -z "$_kf" ] && [ "${FORCE_PROMPT:-0}" != 1 ] && _kf="$(ev SECURAX_BACKUP_KEYFILE)"
   if [ -n "$_kf" ]; then _kf="${_kf/#\~/$HOME}"
@@ -245,6 +265,7 @@ case "$cmd" in
     online_guard
     preflight || exit 1
     autosize
+    keys_unlock
     LITE=0; { [ "${2:-}" = "--lite" ] || [ "$(ev SECURAX_LITE)" = "1" ]; } && LITE=1
     SVCS=""; [ "$LITE" = 1 ] && SVCS="gateway litellm ollama open-webui guiding-map estate-sync" \
       && C "LITE mode: starting the core path only (Private Docs / n8n skipped to save RAM)."
@@ -307,7 +328,7 @@ case "$cmd" in
       case "$OPT" in *" flows "*) SVCS="$SVCS n8n"; internal_on && SVCS="$SVCS n8n-tls" ;; esac
     fi
     UPLOG="$(mktemp)"; trap 'rm -f "$UPLOG"' EXIT
-    dc_up(){ ( cd "$ROOT/local/compose" && docker compose --profile ai up -d "$@" ) 2>&1 | tee -a "$UPLOG"; return "${PIPESTATUS[0]}"; }
+    dc_up(){ keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d "$@" ) 2>&1 | tee -a "$UPLOG"; return "${PIPESTATUS[0]}"; }
     clash(){ grep -qiE "ports are not available|port is already allocated|address already in use" "$UPLOG"; }
     if ! dc_up --build $SVCS; then
       # Another program holds a port. With the HTTPS names on (ports 80/443), go back to the plain addresses by itself:
@@ -1011,7 +1032,7 @@ EOF2
         else C "Llama Guard: OFF — the built-in rails still enforce."; fi ;;
       off)
         skv "$ENVF" LLAMA_GUARD_URL ""
-        ( cd "$ROOT/local/compose" && docker compose --profile ai up -d gateway >/dev/null 2>&1 || true )
+        keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d gateway >/dev/null 2>&1 || true )
         ready_wait 60 || true
         C "Llama Guard OFF. The built-in rails (injection, PII, secrets, exfil) still enforce." ;;
       on)
@@ -1020,7 +1041,7 @@ EOF2
         C "Installing Llama Guard (llama-guard3:1b) — it then scans every request AND reply with a second model (slower on CPU)…"
         if docker exec "$CID" ollama pull llama-guard3:1b; then
           skv "$ENVF" LLAMA_GUARD_URL "$(ollama_url)"
-          ( cd "$ROOT/local/compose" && docker compose --profile ai up -d gateway >/dev/null 2>&1 || true )
+          keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d gateway >/dev/null 2>&1 || true )
           C "Llama Guard ON and installed ✔  (turn off any time:  ./securax guard off)"
         else C "Could not install the model — Llama Guard stays OFF (so nothing is blocked). Check your internet and retry."; fi ;;
       *) echo "usage: ./securax guard [status|on|off]"; exit 1 ;;
@@ -1184,7 +1205,7 @@ EOF2
     # Several machines, one Life OS: every node holds the same data, and any one can stop (doc 86).
     #   ./securax nodes | invite | add URL TOKEN [--pull-only] | remove URL
     shift; python3 "$ROOT/governance/nodes.py" "${@:-status}" || exit $?
-    case "${1:-status}" in add|remove) ( cd "$ROOT/local/compose" && docker compose --profile ai up -d estate-sync >/dev/null 2>&1 ) \
+    case "${1:-status}" in add|remove) keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d estate-sync >/dev/null 2>&1 ) \
       && C "✔ sync service restarted with the new list" || C "Start the estate to apply it:  ./securax up" ;; esac
     ;;
   online)
@@ -1288,7 +1309,7 @@ EOF2
     # The estate's password manager (Vaultwarden, doc 84).   ./securax passwords status | lock | unlock | open
     case "${2:-status}" in
       lock|unlock) skv "$ROOT/local/compose/.env" PASSWORDS_SIGNUPS "$([ "$2" = lock ] && echo false || echo true)"
-        if ( cd "$ROOT/local/compose" && docker compose --profile ai up -d vaultwarden >/dev/null 2>&1 ); then
+        if keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d vaultwarden >/dev/null 2>&1 ); then
           C "✔ sign-ups $([ "$2" = lock ] && echo closed: only the accounts that exist can sign in || echo open: create the account, then lock again)"
         else C "Could not restart the password manager. Run  ./securax doctor  and paste the output."; exit 1; fi ;;
       open) xdg-open "$(web_url pass 8222 /)" >/dev/null 2>&1 || C "Open: $(web_url pass 8222 /)" ;;
@@ -2077,6 +2098,12 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
     # Guided key setup: the three FREE providers, in the order that gives the fastest answers, then a LIVE TEST
     # that shows which provider actually answered and how long it took. Enter skips any step.
     ENVF="$ROOT/local/compose/.env"; [ -f "$ENVF" ] || cp "$ROOT/local/compose/.env.example" "$ENVF"
+    # ./securax keys seal     move the AI provider keys from .env into one sealed file and blank them there (doc 105 G9)
+    # ./securax keys status   sealed, locked, plain or none, and the names of the sealed keys (never a value)
+    case "${2:-}" in
+      seal) python3 "$ROOT/governance/keystore.py" migrate --env-file "$ENVF"; exit $? ;;
+      status) python3 "$ROOT/governance/keystore.py" status --env-file "$ENVF"; exit $? ;;
+    esac
     C "Free API keys — each takes ~1 minute. Press Enter at any key prompt to skip that one."
     echo "  Order matters: the router tries them top-down, then falls back to your private local model."
     for P in gemini groq openrouter; do
@@ -2089,7 +2116,7 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
     python3 "$ROOT/local/compose/gen_litellm_config.py" --write --env-file "$ENVF" >/dev/null
     if gcurl -fsS -m 3 $(gw_url)/healthz >/dev/null 2>&1; then
       C "Applying (reloading the router + gateway)…"
-      ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 || true
+      keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 || true
         docker compose --profile ai restart litellm gateway >/dev/null 2>&1 || true )
       ready_wait 150 || C "  (router still starting — try  ./securax doctor  in a minute)"
       C "Live test — asking the router through the security gateway…"
@@ -2158,7 +2185,7 @@ print(" ".join(p.get("env",[]))); print(p.get("get_key","")); print(p.get("note"
         C "Applying (reloading the router + gateway so the new model is picked up)…"
         # `up -d` starts them if down; `restart` forces a reload of the bind-mounted config if they
         # were already running (a bind-mount change alone does NOT trigger a recreate).
-        ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 || true
+        keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 || true
           docker compose --profile ai restart litellm gateway >/dev/null 2>&1 || true )
         ready_wait 150 || C "  (the router is still starting — give it a minute)"
         C "Done. Open Chat ($(web_url chat 3000 /)) and pick the new model from the dropdown." ;;
@@ -2281,7 +2308,7 @@ print(" ".join(p.get("env",[]))); print(p.get("get_key","")); print(p.get("note"
     if [ "${2:-}" = passwords ]; then skv "$ROOT/local/compose/.env" PASSWORDS_URL "$(web_url pass 8222 "" | sed 's#/$##')"; fi
     _list="$_svc"; if tls_on; then python3 "$ROOT/governance/tls.py" render >/dev/null 2>&1 || true; internal_on && for _s in $_svc; do _list="$_list ${_s}-tls"; done; fi
     C "Starting: $_svc  (needs $_need of memory; the first start of Private Docs takes a minute or two)"
-    ( cd "$ROOT/local/compose" && docker compose --profile ai up -d $_list ) || { C "Could not start it. Run  ./securax doctor  and paste the output."; exit 1; }
+    keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d $_list ) || { C "Could not start it. Run  ./securax doctor  and paste the output."; exit 1; }
     ENVF="$ROOT/local/compose/.env"; _cur=" $(ev SECURAX_OPTIONAL) "; for _t in $_tok; do case "$_cur" in *" $_t "*) ;; *) _cur="$_cur$_t " ;; esac; done
     skv "$ENVF" SECURAX_OPTIONAL "$(echo $_cur)"                     # remembered: `up` and `update` bring these back
     for _s in $_svc; do case "$_s" in anythingllm) _n=docs; _pt=3001 ;; vaultwarden) _n=pass; _pt=8222 ;; *) _n=flows; _pt=5678 ;; esac
@@ -2366,6 +2393,7 @@ THE 20% YOU USE 80% OF THE TIME
   studio         VS Code + the Cline AI agent in your browser, on your own models (doc 119): build SecuRAX with no Claude, no terminal
   capacity       what to switch on as more people join (1 to 100,000)
   protect        encrypt your backups (one guided step)              crypto         plain-English protection check (--full: the CBOM)
+  keys seal      lock the AI provider keys out of .env (status: how they stand)
 
 AI & CHAT
   keys / providers add|list|chain  AI keys; build-chain order         models         check which models your keys can use today
