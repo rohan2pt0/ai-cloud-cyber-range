@@ -1,0 +1,1 @@
+Life OS: OneDrive backups show on Ops, in System health and (only when needed) on Today, with one action by state; restore picks any kept copy, previews what it replaces and what would be lost, asks for RESTORE and keeps a 30-minute undo (slice 2, test303).
