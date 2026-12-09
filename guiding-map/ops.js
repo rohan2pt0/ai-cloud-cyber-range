@@ -5402,7 +5402,9 @@
     return v;
   };
   function bkCol(tone) { return tone === true ? "var(--green)" : tone === false ? "var(--red)" : "var(--amber)"; }
-  function bkBtn(v) { return '<button type="button" class="btn-sm" data-bk-act style="background:var(--gold);color:#0d1f35;font-weight:800;min-height:44px" onclick="' + v.fn + '">' + v.btn + '</button>'; }
+  // Off is an invitation, never the screen's one primary (one-open-action, test47): with the app's own Microsoft id every
+  // device can turn backups on, so the off state shows a quiet button; a state that needs the person keeps the gold one.
+  function bkBtn(v) { return '<button type="button" class="btn-sm" data-bk-act style="' + (v.s === "off" ? 'background:var(--cardAlt);color:var(--text)' : 'background:var(--gold);color:#0d1f35') + ';font-weight:800;min-height:44px" onclick="' + v.fn + '">' + v.btn + '</button>'; }
   function bkCardHTML() {
     var v = gmBkView();
     return '<div class="info" data-bk-card data-state="' + v.s + '" style="margin-bottom:10px">'
