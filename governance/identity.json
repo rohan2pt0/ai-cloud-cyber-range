@@ -8,10 +8,10 @@
  "services": {
   "life-os": {
    "name": "Life OS and Vantage", "feature": "guiding-map", "provider": "microsoft", "protocol": "oauth2-pkce",
-   "scopes": ["Files.ReadWrite.AppFolder", "offline_access", "Mail.Read"],
-   "asked_when_used": {"Mail.Read": "only when the person taps Read my bank e-mails on Money; read-only, on the device, bank senders only (threat model life-os-bank-mail)"},
+   "scopes": ["Files.ReadWrite.AppFolder", "offline_access", "Calendars.Read", "Tasks.ReadWrite", "Mail.Read"],
+   "asked_when_used": {"Mail.Read": "only when the person taps Read my bank e-mails on Money; read-only, on the device, bank senders only (threat model life-os-bank-mail)", "Tasks.ReadWrite": "asked with the Microsoft sign-in itself (Connect Microsoft 365), whose first use is showing To Do on Today; the app reads the default list and its own \"Life OS\" list, completes an item only when the person ticks it, and adds one only when they tap Send to To Do (threat model life-os-todo-sync). Tasks.Read cannot complete or add, so read-write is the narrowest that does the job"},
    "guest": "everything: the whole app works on this device with no sign-in",
-   "signed_in": "your data follows you across devices through your own encrypted OneDrive copy; with one more tap, bank alerts in your Outlook inbox fill in spends and cards by themselves",
+   "signed_in": "your data follows you across devices through your own encrypted OneDrive copy; with one more tap, bank alerts in your Outlook inbox fill in spends and cards by themselves; your To Do items show on Today and a tick here is done there too",
    "login": "primary", "revoke": "Ops, then disconnect, on each device; or remove the app's access in your Microsoft account", "status": "built"
   },
   "command-center-door": {

@@ -12,7 +12,7 @@
     "spof_accepted_baseline": 1,
     "evolution_declared_baseline": 7,
     "separate_logins_baseline": 4,
-    "threat_models_baseline": 22,
+    "threat_models_baseline": 23,
     "reach_queued_baseline": 4,
     "glass_unfenced_baseline": 0
   },
