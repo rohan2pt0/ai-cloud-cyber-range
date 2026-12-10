@@ -14623,12 +14623,16 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   };
   function undoBar() {
     var u = undoFresh(); if (!u) return "";
-    var mins = Math.round((Date.now() - u.at) / 60000);
-    return '<div style="background:var(--amberBg);border:1px solid var(--amber);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center">'
-      + '<div style="flex:1;font-size:11.5px;color:var(--text);line-height:1.5">You just <b>' + esc(u.label) + '</b>'
-      + (mins < 1 ? " (now)" : " (" + mins + " min ago)") + '. Undo puts everything back as it was before that.</div>'
-      + '<button class="btn-sm" style="background:var(--amber);color:#1a1200;font-weight:800;white-space:nowrap" data-gm="gmUndo">Undo</button>'
-      + '<button class="btn-sm" aria-label="dismiss" style="background:transparent;color:var(--muted);font-size:16px;padding:4px 8px" data-gm="gmUndoDismiss">\u00d7</button></div>';
+    var mins = Math.round((Date.now() - u.at) / 60000), lab = String(u.label || "");
+    var when = mins < 1 ? "just now" : mins + " min ago";
+    // Two kinds of label: a restore point ("before ...") and a past-tense action ("marked a ritual done"). Each reads as a sentence.
+    var said = /^before /i.test(lab) ? "Restore point saved <b>" + esc(lab) + "</b>"
+      : /^redo \u2014 /i.test(lab) ? "Redone: <b>" + esc(lab.replace(/^redo \u2014 /i, "")) + "</b>"
+      : "You <b>" + esc(lab) + "</b>";
+    return '<div data-undo-bar="1" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px 4px 4px 14px;margin-bottom:10px;display:flex;gap:4px;align-items:center">'
+      + '<div style="flex:1;font-size:15px;color:var(--text);line-height:1.4;padding:8px 0">' + said + ' <span style="color:var(--muted);font-size:13px">\u00b7 ' + when + '</span></div>'
+      + '<button style="background:none;border:0;box-shadow:none;color:var(--sx-sel-solid);font-size:15px;font-weight:700;min-width:44px;min-height:44px;padding:0 10px;cursor:pointer;white-space:nowrap" data-gm="gmUndo">Undo</button>'
+      + '<button aria-label="Hide" title="Hide" style="background:none;border:0;box-shadow:none;color:var(--muted);font-size:20px;min-width:44px;min-height:44px;padding:0;cursor:pointer" data-gm="gmUndoDismiss">\u00d7</button></div>';
   }
 
 
