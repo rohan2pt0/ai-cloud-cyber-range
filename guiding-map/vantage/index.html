@@ -2483,6 +2483,73 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     pm: pm, hsPM: hsPM, peak: peak, spectrum: spectrum, hsOf: hsOf, phaseSpeed: phaseSpeed, kOf: kOf, breath: breath,
     swellPhase: swellPhase, swellAt: swellAt, heightAt: heightAt, jacobian: jacobian, current: function () { return cur && cur.handle; } };
 })();
+/* SXSeal: the estate's ONE crypto helper (reuse-first; queue app-lock (b); threat models lifeos-vault, kit-lock, kit-backup).
+   The Life OS sealed store (vault.js) and every kit app (kit/core.js: its lock and its backup file) seal and open with these
+   functions and keep no private copy. AES-GCM with a fresh random 12-byte IV for every seal; keys come from the device
+   authenticator's PRF output (HKDF-SHA-256) or from a code or phrase (PBKDF2-SHA-256, 310,000 rounds, a random salt). No key
+   is ever written in plain text by this file: callers keep only wrapped keys and salts. Without WebCrypto (a page opened over
+   plain http, an old browser) ok() is false and every seal refuses with a plain-words reason; nothing is written readable.
+   build.js places this file before vault.js in the Life OS head; oskit.py builds it in with the other shared scripts. */
+(function () {
+  if (window.SXSeal) return;
+  var C = window.crypto, SUB = C && C.subtle, ENC = new TextEncoder(), DEC = new TextDecoder();
+  var NO = "this browser cannot encrypt here (open the app over https, or update the browser)";
+  var ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";     // 32 symbols, none that read alike (I/1, O/0): 5 bits each, no bias
+  function need() { if (!SUB) throw new Error(NO); }
+  function b64(u) { u = new Uint8Array(u); var s = ""; for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+  function unb64(t) { var s = atob(String(t)), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  function rnd(n) { var a = new Uint8Array(n); C.getRandomValues(a); return a; }
+  function alg(iv, aad) { var a = { name: "AES-GCM", iv: iv }; if (aad) a.additionalData = ENC.encode(aad); return a; }
+  // seal: tag + base64(iv || ciphertext). aad (optional) binds a name, so a value moved to another name fails to open.
+  function seal(key, text, tag, aad) {
+    return Promise.resolve().then(function () {
+      need(); var iv = rnd(12);
+      return SUB.encrypt(alg(iv, aad), key, ENC.encode(text)).then(function (ct) {
+        var o = new Uint8Array(12 + ct.byteLength); o.set(iv); o.set(new Uint8Array(ct), 12); return (tag || "") + b64(o); });
+    });
+  }
+  function unseal(key, c, tag, aad) {
+    return Promise.resolve().then(function () {
+      need(); var u = unb64(String(c).slice((tag || "").length));
+      return SUB.decrypt(alg(u.slice(0, 12), aad), key, u.slice(12)).then(function (p) { return DEC.decode(p); });
+    });
+  }
+  function aesKey(raw, extractable) { need(); return SUB.importKey("raw", raw, "AES-GCM", !!extractable, ["encrypt", "decrypt"]); }
+  function kekPrf(prf, salt, info) {
+    return Promise.resolve().then(function () { need(); return SUB.importKey("raw", new Uint8Array(prf), "HKDF", false, ["deriveKey"]); }).then(function (k) {
+      return SUB.deriveKey({ name: "HKDF", hash: "SHA-256", salt: salt, info: ENC.encode(info) }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); });
+  }
+  // The caller normalises the text first (case, dashes): each app keeps the phrase alphabet it has always shown.
+  function kekPass(text, salt) {
+    return Promise.resolve().then(function () { need(); return SUB.importKey("raw", ENC.encode(String(text)), "PBKDF2", false, ["deriveKey"]); }).then(function (k) {
+      return SUB.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: 310000 }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); });
+  }
+  function norm(p) { return String(p || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
+  // A phrase made on the device: n symbols in groups of four (20 symbols = 100 bits).
+  function phrase(n) { n = n || 20; var r = rnd(n), t = ""; for (var i = 0; i < n; i++) t += ABC[r[i] % 32] + (i % 4 === 3 && i < n - 1 ? "-" : ""); return t; }
+  // A file that leaves the device (a backup): one JSON envelope, the whole content sealed under a key from the phrase.
+  // meta (kind, app) stays readable so a wrong file is named plainly, and is bound as additional data so it cannot be swapped.
+  var FALG = "AES-256-GCM, key PBKDF2-SHA256 x310000";
+  function head(meta) { var m = meta || {}; return JSON.stringify({ kind: m.kind || "", app: m.app || "" }); }
+  function sealFile(obj, pass, meta) {
+    return Promise.resolve().then(function () {
+      need(); var salt = rnd(16), iv = rnd(12), m = meta || {};
+      return kekPass(norm(pass), salt).then(function (key) { return SUB.encrypt(alg(iv, head(m)), key, ENC.encode(JSON.stringify(obj))); }).then(function (ct) {
+        return JSON.stringify({ v: 1, kind: m.kind || "", app: m.app || "", alg: FALG, salt: b64(salt), iv: b64(iv), ct: b64(ct) }); });
+    });
+  }
+  function isFile(env) { return !!(env && typeof env === "object" && env.v === 1 && typeof env.salt === "string" && typeof env.iv === "string" && typeof env.ct === "string"); }
+  // Resolves to the content; rejects when the phrase is wrong or the file was changed (AES-GCM authenticates all of it).
+  function openFile(env, pass) {
+    return Promise.resolve().then(function () {
+      need(); if (!isFile(env)) throw new Error("not a sealed file");
+      return kekPass(norm(pass), unb64(env.salt)).then(function (key) { return SUB.decrypt(alg(unb64(env.iv), head(env)), key, unb64(env.ct)); })
+        .then(function (p) { return JSON.parse(DEC.decode(p)); });
+    });
+  }
+  window.SXSeal = { ok: function () { return !!SUB; }, NO: NO, b64: b64, unb64: unb64, rnd: rnd, seal: seal, unseal: unseal, aesKey: aesKey,
+    kekPrf: kekPrf, kekPass: kekPass, norm: norm, phrase: phrase, sealFile: sealFile, openFile: openFile, isFile: isFile };
+})();
 /* SecuRAX shared night sky (reuse-first, owner 2026-11-14): ONE canvas engine every app mounts behind a full screen
    (the lock, a hero). A natural sky, not dots on a gradient:
    - stars by magnitude (most faint, a few bright) and colour temperature (blue-white to orange), each scintillating
@@ -5081,28 +5148,18 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
      user verification required). Where the browser supports PRF, the authenticator's secret output derives the key that
      wraps a random data key; a one-time recovery phrase (PBKDF2, 310,000 rounds) wraps it too, so no one is ever locked
      out. Nothing is sent anywhere: no server, no account. Locks after IDLE seconds away; the screen is veiled when hidden. */
-  var SUB = window.crypto && window.crypto.subtle, ENC = new TextEncoder(), DEC = new TextDecoder();
-  function rnd(n) { var a = new Uint8Array(n); window.crypto.getRandomValues(a); return a; }
-  function b64(u) { var s = ""; u = new Uint8Array(u); for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
-  function unb64(t) { var s = atob(t), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
-  function seal(key, text) {
-    var iv = rnd(12);
-    return SUB.encrypt({ name: "AES-GCM", iv: iv }, key, ENC.encode(text)).then(function (ct) {
-      var o = new Uint8Array(12 + ct.byteLength); o.set(iv); o.set(new Uint8Array(ct), 12); return "enc1:" + b64(o); });
-  }
-  function unseal(key, c) { var u = unb64(c.slice(5)); return SUB.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, key, u.slice(12)).then(function (p) { return DEC.decode(p); }); }
-  function kekPrf(prf, salt) {
-    return SUB.importKey("raw", prf, "HKDF", false, ["deriveKey"]).then(function (k) {
-      return SUB.deriveKey({ name: "HKDF", hash: "SHA-256", salt: salt, info: ENC.encode("securax-kit-lock-v1") }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); });
-  }
-  function kekPhrase(phrase, salt) {
-    return SUB.importKey("raw", ENC.encode(String(phrase).toUpperCase().replace(/[^A-Z2-7]/g, "")), "PBKDF2", false, ["deriveKey"]).then(function (k) {
-      return SUB.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: 310000 }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); });
-  }
+  // The crypto is the estate's ONE helper, SXSeal (shared/seal.js), the same code the Life OS sealed store uses (reuse-first).
+  // The stored format is unchanged ("enc1:" + base64(iv || ciphertext), no name bound), so data sealed before still opens.
+  var X = window.SXSeal, SUB = !!(X && X.ok());
+  function rnd(n) { return X.rnd(n); }
+  function b64(u) { return X.b64(u); }
+  function unb64(t) { return X.unb64(t); }
+  function seal(key, text) { return X.seal(key, text, "enc1:"); }
+  function unseal(key, c) { return X.unseal(key, c, "enc1:"); }
+  function kekPrf(prf, salt) { return X.kekPrf(prf, salt, "securax-kit-lock-v1"); }
+  function kekPhrase(phrase, salt) { return X.kekPass(String(phrase).toUpperCase().replace(/[^A-Z2-7]/g, ""), salt); }
   function wrapDK(kek, dkRaw) { return seal(kek, b64(dkRaw)); }
-  function unwrapDK(kek, w) {
-    return unseal(kek, w).then(function (t) { return SUB.importKey("raw", unb64(t), "AES-GCM", true, ["encrypt", "decrypt"]); });
-  }
+  function unwrapDK(kek, w) { return unseal(kek, w).then(function (t) { return X.aesKey(unb64(t), true); }); }
   function phrase() { var A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", r = rnd(20), s = ""; for (var i = 0; i < 20; i++) { s += A[r[i] % 32]; if (i % 4 === 3 && i < 19) s += "-"; } return s; }
   function lockRec() { try { return JSON.parse(localStorage.getItem(PFX + "~lock") || "null"); } catch (e) { return null; } }
   function loadCache(dk) {
@@ -5140,9 +5197,10 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     }).then(function (rec) {
       var pass = phrase(), out = rec.prf0; delete rec.prf0;
       if (rec.mode === "gate") { localStorage.setItem(PFX + "~lock", JSON.stringify(rec)); K.locked = false; return { phrase: null, mode: "gate" }; }
-      return SUB.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]).then(function (dk) {
+      var dkRaw = rnd(32);                                                // a fresh random 256-bit data key, never stored plain
+      return X.aesKey(dkRaw, true).then(function (dk) {
         var rsalt = rnd(16);
-        return SUB.exportKey("raw", dk).then(function (dkRaw) {
+        return Promise.resolve().then(function () {
           return Promise.all([kekPrf(out, unb64(rec.salt)).then(function (k) { return wrapDK(k, dkRaw); }),
                               kekPhrase(pass, rsalt).then(function (k) { return wrapDK(k, dkRaw); })]);
         }).then(function (w) {
@@ -5422,6 +5480,49 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     Object.keys(o.data).forEach(function (k) { if (k.charAt(0) !== "~" && typeof o.data[k] === "string") put(k, o.data[k]); });
     var m = K.get("~meta", {}), now = Date.now(); Object.keys(o.data).forEach(function (k) { m[k] = now; }); put("~meta", JSON.stringify(m));
     K.set("lastImport", K.ymd(), { noUndo: true });
+  };
+  /* The backup file is encrypted by default (queue app-lock (b), threat model kit-backup; the Life OS has done so since
+     2026-11-11): a file in Downloads can be read by any app, a photo or file cloud sync, or whoever receives it in a chat.
+     AES-256-GCM under a key from a backup phrase (SXSeal.sealFile: PBKDF2-SHA-256, 310,000 rounds, a fresh salt and IV each
+     time). The phrase is made once on this device and kept under "~bkphrase", a device key no backup, sync or push carries,
+     and sealed with the rest when the lock is on. So a restore on this device needs no typing; another device needs the
+     phrase. Without WebCrypto nothing is written at all: never a readable copy by surprise. An old plain backup still
+     restores, and the person is told it was readable. */
+  var BK_KIND = "securax-kit-backup";
+  K.bkPhrase = function (make) {
+    var p = K.get("~bkphrase", null);
+    if (typeof p === "string" && p.replace(/[^A-Za-z0-9]/g, "").length >= 16) return p;
+    if (!make || !SUB) return null;
+    p = X.phrase(20); K.set("~bkphrase", p, { noUndo: true }); return p;
+  };
+  K.backup = function () {
+    if (!SUB) return Promise.reject(new Error(K.t("backup.no_crypto", "This browser cannot encrypt here, so no backup was saved and nothing readable was written. Open the app over https, or update the browser.")));
+    if (K.locked) return Promise.reject(new Error(K.t("backup.locked", "Unlock first, then save the backup.")));
+    return X.sealFile(K.dump(), K.bkPhrase(true), { kind: BK_KIND, app: ED.id });
+  };
+  // Resolves { plain: true|false }. Rejects with err.need = "phrase" when this device's phrase does not open the file.
+  K.restore = function (text, phrase) {
+    return Promise.resolve().then(function () {
+      if (K.locked) throw new Error(K.t("backup.locked_restore", "Unlock first, then restore."));
+      var o; try { o = JSON.parse(text); } catch (e) { throw new Error(K.t("backup.not_file", "This file is not a backup of {n}.", { n: ED.name || "this app" })); }
+      if (!X || !X.isFile(o)) { K.load(o); return { plain: true }; }      // an old readable backup: restored, and said so
+      if (o.kind !== BK_KIND || o.app !== ED.id) throw new Error(K.t("backup.not_file", "This file is not a backup of {n}.", { n: ED.name || "this app" }));
+      if (!SUB) throw new Error(K.t("backup.no_crypto_open", "This browser cannot open an encrypted backup here. Open the app over https, or update the browser."));
+      var mine = K.bkPhrase(false), tries = [phrase, mine].filter(function (p, i, a) { return p && a.indexOf(p) === i; });
+      function next(i) {
+        if (i >= tries.length) {
+          var err = new Error(phrase ? K.t("backup.bad_phrase", "That backup phrase does not open this file (or the file was changed). Nothing was restored.")
+                                     : K.t("backup.need_phrase", "This backup was made on another device. Type its backup phrase to open it."));
+          err.need = "phrase"; throw err;
+        }
+        return X.openFile(o, tries[i]).then(function (d) { return { d: d, p: tries[i] }; }, function () { return next(i + 1); });
+      }
+      return next(0).then(function (r) {
+        K.load(r.d);
+        if (!mine) K.set("~bkphrase", r.p, { noUndo: true });   // a new device adopts the phrase it was given
+        return { plain: false };
+      });
+    });
   };
 
   /* ── sync: the same estate sync the Life OS uses, own keys only ──── */
@@ -6291,7 +6392,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fetchAll); else setTimeout(fetchAll, 0);
 })();
 /* Settings: who it is for, the principles behind it, backup (export and import), sync with your own estate, theme, Undo.
-   Backup is a plain JSON file: it always works, with or without the estate. */
+   Backup is one encrypted file (K.backup, threat model kit-backup): it always works, with or without the estate. */
 (function () {
   var K = window.OSK;
   function syncBlock() {
@@ -6304,6 +6405,29 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
       + '<label for="syK">' + K.esc(K.t("settings.device_key", "Device key")) + '</label><input id="syK" type="password" autocomplete="off">'
       + '<div class="btns"><button data-a="syncSave">' + K.esc(K.t("settings.pair", "Pair")) + '</button>' + (own ? '<button class="ghost" data-a="syncForget">' + K.esc(K.t("settings.forget", "Forget this pairing")) + '</button>' : "") + "</div></details>";
     return h + (c ? '<button data-a="syncNow">' + K.esc(K.t("settings.sync_now", "Sync now")) + '</button>' : "");
+  }
+  // The backup card: one primary (export, encrypted); the phrase shown once after the first export; a phrase asked for only
+  // when a file from another device does not open with this device's own.
+  function backupCard() {
+    var T = function (k, d, v) { return K.esc(K.t(k, d, v)); };
+    if (K._bkShow) return K.card(T("backup.phrase_title", "Your backup phrase"),
+      "<p>" + T("backup.phrase_body", "Your backup is encrypted. On this device it opens by itself. To open it on a new device, you need this phrase. Keep it in your password manager, away from the file.") + "</p>"
+      + '<p class="big" style="font-family:ui-monospace,monospace;letter-spacing:.06em;word-break:break-all">' + K.esc(K._bkShow) + "</p>"
+      + '<button class="primary" data-a="bkSaved">' + T("backup.saved", "I have saved it") + "</button>", "hero");
+    if (K._bkPending) return K.card(T("backup.open_title", "Open this backup"),
+      "<p>" + T("backup.need_phrase", "This backup was made on another device. Type its backup phrase to open it.") + "</p>"
+      + '<label for="bkPh">' + T("backup.phrase_label", "Backup phrase") + '</label><input id="bkPh" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-family:ui-monospace,monospace">'
+      + '<div class="btns"><button class="primary" data-a="bkOpen">' + T("backup.open", "Open and restore") + '</button><button class="ghost" data-a="bkCancel">' + T("backup.cancel", "Cancel") + "</button></div>");
+    var ph = K.bkPhrase(false);
+    return K.card(T("settings.backup", "Backup"), '<p>' + T("backup.note", "Your data stays on this device. A backup is one encrypted file you can keep anywhere.") + '</p><div class="btns"><button class="primary" data-a="exportNow">' + T("settings.export", "Export a backup") + '</button>'
+      + '<label class="file">' + T("settings.import", "Import a backup") + '<input type="file" id="impFile" accept="application/json,.json" data-c="importFile"></label></div>'
+      + (K.get("lastExport", null) ? '<p class="muted">' + T("settings.last_export", "Last export {d}", { d: K.get("lastExport") }) + "</p>" : "")
+      + (ph ? '<details><summary>' + T("backup.show", "Show the backup phrase") + '</summary><p class="big" style="font-family:ui-monospace,monospace;letter-spacing:.06em;word-break:break-all">' + K.esc(ph) + "</p></details>" : ""));
+  }
+  function restored(r) {
+    K._bkPending = null; K.render();
+    K.toast(r && r.plain ? K.t("backup.restored_plain", "Restored. That file was a readable copy, not encrypted: delete it, and export a new backup, which is encrypted.")
+                         : K.t("settings.toast_restored", "Backup restored."));
   }
   K.module({
     id: "settings", label: function () { return K.term("settings", "Settings"); },
@@ -6320,9 +6444,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
           return '<button data-a="setLang" data-x="' + K.esc(k) + '" aria-pressed="' + on + '" lang="' + K.esc(k) + '"' + (on ? ' class="primary"' : "") + ">" + K.esc(L[k].name || k)
             + (L[k].status === "beta" ? " · " + K.esc(K.t("lang.beta", "beta")) : "") + "</button>"; }).join("") + "</div>");
       h += K.card(K.esc(K.t("settings.you", "You")), '<label for="pfName">' + K.esc(K.t("settings.first_name", "First name")) + '</label><input id="pfName" value="' + K.esc(p.name || "") + '"><label for="pfOrg">' + K.esc(K.t("settings.org", "Organisation")) + '</label><input id="pfOrg" value="' + K.esc(p.org || "") + '"><button data-a="profileSave">' + K.esc(K.t("settings.save", "Save")) + '</button>');
-      h += K.card(K.esc(K.t("settings.backup", "Backup")), '<p>' + K.esc(K.t("settings.backup_note", "Your data stays on this device. A backup is one file you can keep anywhere.")) + '</p><div class="btns"><button class="primary" data-a="exportNow">' + K.esc(K.t("settings.export", "Export a backup")) + '</button>'
-        + '<label class="file">' + K.esc(K.t("settings.import", "Import a backup")) + '<input type="file" id="impFile" accept="application/json" data-c="importFile"></label></div>'
-        + (K.get("lastExport", null) ? '<p class="muted">' + K.esc(K.t("settings.last_export", "Last export {d}", { d: K.get("lastExport") })) + "</p>" : ""));
+      h += backupCard();
       h += K.card(K.esc(K.t("settings.sync", "Sync")), syncBlock());
       h += K.card(K.esc(K.t("settings.look_undo", "Look and undo")), '<div class="btns"><button data-a="theme">' + K.esc(K.t("settings.theme", "Light or dark")) + '</button><button data-a="undo">' + K.esc(K.t("settings.undo", "Undo the last change")) + '</button></div>');
       return h;
@@ -6341,18 +6463,34 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
       lockIdleSet: function (x) { K.lockIdle(parseInt(x, 10) || 300); K.render(); },
       setLang: function (l) { K.setLang(l); },
       exportNow: function () {
-        K.set("lastExport", K.ymd(), { noUndo: true });
-        var blob = new Blob([JSON.stringify(K.dump(), null, 1)], { type: "application/json" });
-        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (K.ed.id || "app") + "-backup-" + K.ymd() + ".json";
-        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-        K.toast(K.t("settings.toast_exported", "Backup saved to your downloads."));
+        var first = !K.get("~bkshown", null);
+        K.backup().then(function (text) {
+          var blob = new Blob([text], { type: "application/json" });
+          var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (K.ed.id || "app") + "-backup-" + K.ymd() + "-encrypted.json";
+          document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+          K.set("lastExport", K.ymd(), { noUndo: true });
+          if (first) { K.set("~bkshown", K.ymd(), { noUndo: true }); K._bkShow = K.bkPhrase(false); }
+          K.render();
+          K.toast(K.t("backup.toast_exported", "Encrypted backup saved to your downloads."));
+        }).catch(function (e) { K.toast(e.message); });
       },
+      bkSaved: function () { K._bkShow = null; K.render(); },
       importFile: function (_x, el) {
         var f = el.files && el.files[0]; if (!f) return;
         var r = new FileReader();
-        r.onload = function () { try { K.load(JSON.parse(r.result)); K.render(); K.toast(K.t("settings.toast_restored", "Backup restored.")); } catch (e) { K.toast(K.t("settings.toast_not_restored", "Not restored: {e}", { e: e.message })); } };
+        r.onload = function () {
+          K.restore(r.result).then(restored).catch(function (e) {
+            if (e.need === "phrase") { K._bkPending = r.result; K.render(); return; }
+            K.toast(K.t("settings.toast_not_restored", "Not restored: {e}", { e: e.message }));
+          });
+        };
         r.readAsText(f);
       },
+      bkOpen: function () {
+        var p = K.val("bkPh"); if (!p || !K._bkPending) return;
+        K.restore(K._bkPending, p).then(restored).catch(function (e) { K.toast(e.message); });
+      },
+      bkCancel: function () { K._bkPending = null; K.render(); },
       syncSave: function () {
         var u = K.val("syU"), n = K.val("syN"), k = K.val("syK");
         if (!u || !n || !k) { K.toast(K.t("settings.toast_need_all", "All three are needed: address, user name and key.")); return; }

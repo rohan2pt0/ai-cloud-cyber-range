@@ -9,7 +9,10 @@
 const fs = require("fs");
 // The sealed store (vault.js; threat model lifeos-vault) must be the page's FIRST script: the app reads its state when it
 // starts, so the storage layer is in place before any read. Re-running the build replaces the block, never stacks it.
-const VAULT_JS = fs.readFileSync("vault.js", "utf8").replace(/<\/(script)/gi, "<\\/$1");
+// The estate's one crypto helper (shared/seal.js, SXSeal) goes just before it, so the store seals with the same code as the kit apps.
+const SEAL_FILE = require("path").join(__dirname, "shared", "seal.js");
+if (!fs.existsSync(SEAL_FILE)) { console.error("The shared crypto helper (shared/seal.js) is missing — aborting."); process.exit(1); }
+const VAULT_JS = (fs.readFileSync(SEAL_FILE, "utf8") + fs.readFileSync("vault.js", "utf8")).replace(/<\/(script)/gi, "<\\/$1");
 const VAULT_RE = /<script id="gmVaultJs">[\s\S]*?<\/script>\n/;
 const html0 = fs.readFileSync("index.html", "utf8");
 const VAULT_TAG = '<script id="gmVaultJs">\n' + VAULT_JS + '</script>\n';
@@ -84,7 +87,7 @@ const SX_FONT = "/* Google Sans Flex, SIL Open Font License 1.1: guiding-map/fon
 const SX_JS = fs.existsSync(SX_FILE) ? "(function(){try{var s=document.createElement('style');s.id='sxLux';s.textContent=" + JSON.stringify(SX_FONT + fs.readFileSync(SX_FILE, "utf8")).replace(/<\/(style|script)/gi, "<\\/$1") + ";document.head.appendChild(s);}catch(e){}})();\n" : "";
 // The SecuRAX shared scripts (shared/*.js: the night sky, touch and light): the same engines every app builds in (reuse-first).
 const SHARED_DIR = require("path").join(__dirname, "shared");
-const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js")).sort()
+const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js") && f !== "seal.js").sort()   // seal.js is already in the head
   .map(f => fs.readFileSync(require("path").join(SHARED_DIR, f), "utf8").replace(/<\/(script)/gi, "<\\/$1")).join("\n") + "\n";
 const built = before + SX_JS + SKY_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + ops + "\n</script>\n" + tail;
 

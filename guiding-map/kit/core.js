@@ -68,28 +68,18 @@
      user verification required). Where the browser supports PRF, the authenticator's secret output derives the key that
      wraps a random data key; a one-time recovery phrase (PBKDF2, 310,000 rounds) wraps it too, so no one is ever locked
      out. Nothing is sent anywhere: no server, no account. Locks after IDLE seconds away; the screen is veiled when hidden. */
-  var SUB = window.crypto && window.crypto.subtle, ENC = new TextEncoder(), DEC = new TextDecoder();
-  function rnd(n) { var a = new Uint8Array(n); window.crypto.getRandomValues(a); return a; }
-  function b64(u) { var s = ""; u = new Uint8Array(u); for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
-  function unb64(t) { var s = atob(t), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
-  function seal(key, text) {
-    var iv = rnd(12);
-    return SUB.encrypt({ name: "AES-GCM", iv: iv }, key, ENC.encode(text)).then(function (ct) {
-      var o = new Uint8Array(12 + ct.byteLength); o.set(iv); o.set(new Uint8Array(ct), 12); return "enc1:" + b64(o); });
-  }
-  function unseal(key, c) { var u = unb64(c.slice(5)); return SUB.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, key, u.slice(12)).then(function (p) { return DEC.decode(p); }); }
-  function kekPrf(prf, salt) {
-    return SUB.importKey("raw", prf, "HKDF", false, ["deriveKey"]).then(function (k) {
-      return SUB.deriveKey({ name: "HKDF", hash: "SHA-256", salt: salt, info: ENC.encode("securax-kit-lock-v1") }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); });
-  }
-  function kekPhrase(phrase, salt) {
-    return SUB.importKey("raw", ENC.encode(String(phrase).toUpperCase().replace(/[^A-Z2-7]/g, "")), "PBKDF2", false, ["deriveKey"]).then(function (k) {
-      return SUB.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: 310000 }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); });
-  }
+  // The crypto is the estate's ONE helper, SXSeal (shared/seal.js), the same code the Life OS sealed store uses (reuse-first).
+  // The stored format is unchanged ("enc1:" + base64(iv || ciphertext), no name bound), so data sealed before still opens.
+  var X = window.SXSeal, SUB = !!(X && X.ok());
+  function rnd(n) { return X.rnd(n); }
+  function b64(u) { return X.b64(u); }
+  function unb64(t) { return X.unb64(t); }
+  function seal(key, text) { return X.seal(key, text, "enc1:"); }
+  function unseal(key, c) { return X.unseal(key, c, "enc1:"); }
+  function kekPrf(prf, salt) { return X.kekPrf(prf, salt, "securax-kit-lock-v1"); }
+  function kekPhrase(phrase, salt) { return X.kekPass(String(phrase).toUpperCase().replace(/[^A-Z2-7]/g, ""), salt); }
   function wrapDK(kek, dkRaw) { return seal(kek, b64(dkRaw)); }
-  function unwrapDK(kek, w) {
-    return unseal(kek, w).then(function (t) { return SUB.importKey("raw", unb64(t), "AES-GCM", true, ["encrypt", "decrypt"]); });
-  }
+  function unwrapDK(kek, w) { return unseal(kek, w).then(function (t) { return X.aesKey(unb64(t), true); }); }
   function phrase() { var A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", r = rnd(20), s = ""; for (var i = 0; i < 20; i++) { s += A[r[i] % 32]; if (i % 4 === 3 && i < 19) s += "-"; } return s; }
   function lockRec() { try { return JSON.parse(localStorage.getItem(PFX + "~lock") || "null"); } catch (e) { return null; } }
   function loadCache(dk) {
@@ -127,9 +117,10 @@
     }).then(function (rec) {
       var pass = phrase(), out = rec.prf0; delete rec.prf0;
       if (rec.mode === "gate") { localStorage.setItem(PFX + "~lock", JSON.stringify(rec)); K.locked = false; return { phrase: null, mode: "gate" }; }
-      return SUB.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]).then(function (dk) {
+      var dkRaw = rnd(32);                                                // a fresh random 256-bit data key, never stored plain
+      return X.aesKey(dkRaw, true).then(function (dk) {
         var rsalt = rnd(16);
-        return SUB.exportKey("raw", dk).then(function (dkRaw) {
+        return Promise.resolve().then(function () {
           return Promise.all([kekPrf(out, unb64(rec.salt)).then(function (k) { return wrapDK(k, dkRaw); }),
                               kekPhrase(pass, rsalt).then(function (k) { return wrapDK(k, dkRaw); })]);
         }).then(function (w) {
@@ -409,6 +400,49 @@
     Object.keys(o.data).forEach(function (k) { if (k.charAt(0) !== "~" && typeof o.data[k] === "string") put(k, o.data[k]); });
     var m = K.get("~meta", {}), now = Date.now(); Object.keys(o.data).forEach(function (k) { m[k] = now; }); put("~meta", JSON.stringify(m));
     K.set("lastImport", K.ymd(), { noUndo: true });
+  };
+  /* The backup file is encrypted by default (queue app-lock (b), threat model kit-backup; the Life OS has done so since
+     2026-11-11): a file in Downloads can be read by any app, a photo or file cloud sync, or whoever receives it in a chat.
+     AES-256-GCM under a key from a backup phrase (SXSeal.sealFile: PBKDF2-SHA-256, 310,000 rounds, a fresh salt and IV each
+     time). The phrase is made once on this device and kept under "~bkphrase", a device key no backup, sync or push carries,
+     and sealed with the rest when the lock is on. So a restore on this device needs no typing; another device needs the
+     phrase. Without WebCrypto nothing is written at all: never a readable copy by surprise. An old plain backup still
+     restores, and the person is told it was readable. */
+  var BK_KIND = "securax-kit-backup";
+  K.bkPhrase = function (make) {
+    var p = K.get("~bkphrase", null);
+    if (typeof p === "string" && p.replace(/[^A-Za-z0-9]/g, "").length >= 16) return p;
+    if (!make || !SUB) return null;
+    p = X.phrase(20); K.set("~bkphrase", p, { noUndo: true }); return p;
+  };
+  K.backup = function () {
+    if (!SUB) return Promise.reject(new Error(K.t("backup.no_crypto", "This browser cannot encrypt here, so no backup was saved and nothing readable was written. Open the app over https, or update the browser.")));
+    if (K.locked) return Promise.reject(new Error(K.t("backup.locked", "Unlock first, then save the backup.")));
+    return X.sealFile(K.dump(), K.bkPhrase(true), { kind: BK_KIND, app: ED.id });
+  };
+  // Resolves { plain: true|false }. Rejects with err.need = "phrase" when this device's phrase does not open the file.
+  K.restore = function (text, phrase) {
+    return Promise.resolve().then(function () {
+      if (K.locked) throw new Error(K.t("backup.locked_restore", "Unlock first, then restore."));
+      var o; try { o = JSON.parse(text); } catch (e) { throw new Error(K.t("backup.not_file", "This file is not a backup of {n}.", { n: ED.name || "this app" })); }
+      if (!X || !X.isFile(o)) { K.load(o); return { plain: true }; }      // an old readable backup: restored, and said so
+      if (o.kind !== BK_KIND || o.app !== ED.id) throw new Error(K.t("backup.not_file", "This file is not a backup of {n}.", { n: ED.name || "this app" }));
+      if (!SUB) throw new Error(K.t("backup.no_crypto_open", "This browser cannot open an encrypted backup here. Open the app over https, or update the browser."));
+      var mine = K.bkPhrase(false), tries = [phrase, mine].filter(function (p, i, a) { return p && a.indexOf(p) === i; });
+      function next(i) {
+        if (i >= tries.length) {
+          var err = new Error(phrase ? K.t("backup.bad_phrase", "That backup phrase does not open this file (or the file was changed). Nothing was restored.")
+                                     : K.t("backup.need_phrase", "This backup was made on another device. Type its backup phrase to open it."));
+          err.need = "phrase"; throw err;
+        }
+        return X.openFile(o, tries[i]).then(function (d) { return { d: d, p: tries[i] }; }, function () { return next(i + 1); });
+      }
+      return next(0).then(function (r) {
+        K.load(r.d);
+        if (!mine) K.set("~bkphrase", r.p, { noUndo: true });   // a new device adopts the phrase it was given
+        return { plain: false };
+      });
+    });
   };
 
   /* ── sync: the same estate sync the Life OS uses, own keys only ──── */
