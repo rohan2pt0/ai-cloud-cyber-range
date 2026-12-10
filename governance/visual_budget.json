@@ -4,8 +4,8 @@
  "target": {"screens": 2, "words": 150, "numbers": 12, "buttons_first_screen": 4},
  "now": {
   "today": {"screens": 1.8, "words": 165, "numbers": 9, "buttons": 4, "buttons_first_screen": 2},
-  "money": {"screens": 0.9, "words": 104, "numbers": 14, "buttons": 2, "buttons_first_screen": 2},
-  "okr": {"screens": 0.9, "words": 92, "numbers": 11, "buttons": 6, "buttons_first_screen": 6, "note": "Goals, measured with three fake goals (2.8 screens, 219 words, 39 numbers, 21 buttons before the calm tab, 2026-12-10)"},
+  "money": {"screens": 0.9, "words": 109, "numbers": 14, "buttons": 2, "buttons_first_screen": 2},
+  "okr": {"screens": 0.9, "words": 97, "numbers": 11, "buttons": 6, "buttons_first_screen": 6, "note": "Goals, measured with three fake goals (2.8 screens, 219 words, 39 numbers, 21 buttons before the calm tab, 2026-12-10)"},
   "wheel": {"screens": 2.4, "words": 232, "numbers": 34, "buttons": 3, "buttons_first_screen": 1},
   "life": {"screens": 5.1, "words": 847, "numbers": 140, "buttons": 20, "buttons_first_screen": 1},
   "ops": {"screens": 2.6, "words": 295, "numbers": 4, "buttons": 18, "buttons_first_screen": 14}
