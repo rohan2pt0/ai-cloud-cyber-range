@@ -33,9 +33,11 @@ setTimeout(() => {
 
   w.goTab("money");
   const money = sec().querySelector(".section.active");
-  ok("Money: the hero means the person's step", /Your step in the money sequence/.test(money.textContent));
-  ok("Money: the hero counts the steps", /of 7/.test((money.querySelector(".gm-hero-u") || {}).textContent || ""), (money.querySelector(".gm-hero-u") || {}).textContent);
-  ok("Money: a button leads to the current step", !!money.querySelector(".gm-hero-b button"));
+  // calm Money (owner 2026-12-10, test319): the hero is the months of spending set aside; the step in the money sequence
+  // stays one tap away, marked "You are here" inside the More fold, and the one action sits on the Do this next card
+  ok("Money: the hero means the months set aside", /Of spending set aside/.test((money.querySelector(".gm-hero") || {}).textContent || ""));
+  ok("Money: the hero counts the months of the goal", /of \d+ months/.test((money.querySelector(".gm-hero-u") || {}).textContent || ""), (money.querySelector(".gm-hero-u") || {}).textContent);
+  ok("Money: the current step is still marked in the money sequence", !!money.querySelector(".gm-pd-list .pd-step.current") && /You are here/.test(money.textContent));
 
   w.goTab("career");
   const career = sec().querySelector(".section.active");

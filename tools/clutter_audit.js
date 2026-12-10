@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 390, height: 844 } });
   await pg.addInitScript(() => { localStorage.setItem('sovP', JSON.stringify({ name: 'Fake', dob: '1990-05-15', gross: 300000, net: 200000, exp: 120000, sav: 300000, earners: 2, partner: { gross: 150000, net: 110000 }, loans: [{ type: 'Home Loan', name: 'Home Loan', emi: 40000, who: 'partner', remaining: 1000000, rate: 8.5, tenure: 120 }], ret: 60, example: false })); localStorage.setItem('gm_simple','false'); });
   await pg.goto('http://127.0.0.1:8799/index.html', { waitUntil: 'networkidle' }); await pg.waitForTimeout(1500);
-  for (const t of ['today', 'money', 'wheel', 'life', 'prop', 'ops']) {
+  for (const t of ['today', 'money', 'okr', 'wheel', 'life', 'prop', 'ops']) {
     await pg.evaluate(t => { try { goTab(t); } catch (e) {} for (const e of document.querySelectorAll('body *')) { const p = getComputedStyle(e).position; if (p === 'fixed' && !/nav|tab/i.test(e.className)) e.style.display = 'none'; } scrollTo(0, 0); }, t);
     await pg.waitForTimeout(500);
     const r = await pg.evaluate(() => {
