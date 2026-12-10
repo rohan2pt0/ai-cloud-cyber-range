@@ -9065,6 +9065,16 @@
   // Today's first screen is calm (owner 2026-11-18, x3_14): the header first, the greeting, AT MOST ONE notice, then the daily three.
   // Every notice is wrapped by tdNote with a rank (1 danger, 2 example numbers, then the rest); tdFold keeps the top one above the
   // three and folds the others, with the help line and the decade card, under ONE closed "Later (n)" after the three.
+  // Edge on Android only makes a home-screen shortcut, not an app (owner 2026-12-10). Say so once, quietly, and only there.
+  function gmEdgeTipHTML() {
+    var ua = (navigator.userAgent || ""), sa = false;
+    try { sa = !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; } catch (e) {}
+    if (!/Android/.test(ua) || !/EdgA\//.test(ua) || sa || G("gm_edge_tip_off", false) === true) return "";
+    return '<div data-edge-tip="1" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px 4px 4px 14px;margin-bottom:10px;display:flex;gap:4px;align-items:center">'
+      + '<div style="flex:1;font-size:15px;color:var(--text);line-height:1.4;padding:8px 0">For a real app icon, open this page in Chrome and tap Install app.</div>'
+      + '<button style="background:none;border:0;box-shadow:none;color:var(--sx-sel-solid);font-size:15px;font-weight:700;min-width:44px;min-height:44px;padding:0 10px;cursor:pointer" data-gm="gmEdgeTipOff">Hide</button></div>';
+  }
+  window.gmEdgeTipOff = function () { S_("gm_edge_tip_off", true); renderAll(); };
   function tdNote(rank, html) { return html ? '<div class="gm-notice" data-r="' + rank + '">' + html + '</div>' : ""; }
   function tdExampleLine() {
     return '<div id="gmExBan" style="background:var(--amberBg);border:1px solid var(--amber);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">'
@@ -13154,6 +13164,7 @@
         + '<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmMsConnect">Sign in</button></div>'));
     }
     if (curTab === "today") { var bkt = ""; try { bkt = gmBkTodayHTML(); } catch (e) {} if (bkt) box.insertAdjacentHTML("afterbegin", tdNote(5, bkt)); }
+    if (curTab === "today") { var et = ""; try { et = gmEdgeTipHTML(); } catch (e) {} if (et) box.insertAdjacentHTML("afterbegin", tdNote(7, et)); }
     if (curTab === "today" && !calmOn()) { try { tdFold(box); } catch (e) { console.log(e); } }
     if (curTab === "wheel") { try { sysWheelLines(box); } catch (e) { console.log(e); } }
     try { calmFrame(); } catch (e) { console.log(e); }
