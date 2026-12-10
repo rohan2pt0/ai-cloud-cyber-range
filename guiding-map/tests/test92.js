@@ -27,7 +27,9 @@ setTimeout(() => {
       ok(!sec.querySelector(".info") || sec.querySelector(".ibcap").compareDocumentPosition(sec.querySelector(".info")) & 4, "no paragraph to read before the box");
       const folds = [...sec.querySelectorAll("details.ib-fold")];
       ok(folds.length === 2 && folds.every(f => !f.open), "papers and reviews are folded to one line each");
-      ok(/Papers to bring in/.test(folds[0].querySelector("summary").textContent) && /Reviews, when you have time/.test(folds[1].querySelector("summary").textContent), "each fold says plainly what it holds");
+      // Notes, calm (2026-12-10): Reviews is its own line above More, so the two folds may come in either order.
+      const fs2 = folds.map(f => f.querySelector("summary").textContent).join(" | ");
+      ok(/Papers to bring in/.test(fs2) && /Reviews, when you have time/.test(fs2), "each fold says plainly what it holds");
       // a global offer, in rupees you can use (fake numbers)
       const pay = none.gmOfferPay({ mode: "abroad", lpay: 20000, fx: 20, ltax: 0, lrent: 8000, lliving: 2000, lallow: 500, health: true });
       ok(pay.abroad && pay.inh === (20000 - 8000 - 2000 + 500) * 20, "abroad: pay minus rent and living costs plus allowances, at your rate, in rupees");

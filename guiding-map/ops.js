@@ -12301,63 +12301,121 @@
       return '<div class="ibrow"><div class="ibt"><b>' + esc(PAPER_FIG[k]) + '</b><div class="ibsub">' + (k === "saving_rate_pct" ? esc(f[k] + "%") : esc(rupee(f[k]))) + '</div></div></div>'; }).join("") + '</div>';
     return h;
   }
+  // Notes, calm (owner 2026-12-10: "do the Ask and Notes tabs the same way" as Today). Built like the best-loved notes apps:
+  // a search box first, one New note action, the pinned and recent notes as calm cards; everything else (deciding, dated
+  // actions, reviews, quick add with a type, scan, papers, let-go) is one tap away under a few folds. Nothing is lost: every
+  // action the tab had is still here, at most two taps away (tests/test320.js).
+  var NB_EXAMPLES = ["Shopping list", "Idea for the weekend", "Call the bank on Monday"];
+  function nbWhen(x) { return Math.max(Number(x.updated) || 0, Number(x.created) || 0); }
+  function nbCard(x) {
+    var nlines = String(x.t || "").split("\n"), ntitle = nlines.shift() || "", nmore = nlines.join(" ").replace(/\s+/g, " ").trim();
+    if (x.next && x.next !== x.t) { nmore = ntitle; ntitle = x.next; }
+    return '<button type="button" class="sx-row gm-nb-card" data-note-id="' + ibSafe(x.id) + '" onclick="gmNoteEditor(\'' + ibSafe(x.id) + '\')">'
+      + (x.pin ? SXI.pin : SXI.note) + '<div><b>' + esc(ntitle || "Note") + '</b>' + (nmore ? '<span>' + esc(nmore.slice(0, 70)) + '</span>' : "") + '</div></button>';
+  }
+  function nbFold(id, title, val, body, extra, cls) {
+    return '<details class="sx-fold gm-nb-fold' + (cls ? " " + cls : "") + '" id="' + id + '"' + (extra || "") + '><summary class="sx-row"><div><b>' + title + '</b></div><span class="sx-val">' + val + SXI.chev + '</span></summary><div class="gm-nb-in">' + body + '</div></details>';
+  }
   function inboxHTML() {
     var a = ibAll(), today = ymd();
     var decide = a.filter(function (x) { return !x.done && !x.due && x.kind !== "note"; });
     var actions = a.filter(function (x) { return !x.done && x.due; }).sort(function (p, q) { return p.due < q.due ? -1 : 1; });
-    var notes = a.filter(function (x) { return x.kind === "note" && !x.done; }).sort(function (p, q) { return (q.pin ? 1 : 0) - (p.pin ? 1 : 0); });
-    var ropen = G("gm_review_open", "");
-    var h = '<div class="section active"><h2>Notes</h2>' + (window.gmStillWorthDroppedHTML ? gmStillWorthDroppedHTML() : "")
-      + '<div class="ibcap"><input id="ibText" placeholder="What\u2019s on your mind? One line is enough." onkeydown="if(event.key===\'Enter\')gmInboxCapture()" aria-label="Capture">'
+    var notes = a.filter(function (x) { return x.kind === "note" && !x.done; }).sort(function (p, q) { return ((q.pin ? 1 : 0) - (p.pin ? 1 : 0)) || (nbWhen(q) - nbWhen(p)); });
+    var late = actions.filter(function (x) { return x.due < today; }).length;
+    var ropen = G("gm_review_open", ""), r = RITUALS.filter(function (x) { return x.id === ropen; })[0];
+    var h = '<div class="section active gm-notes"><h2>Notes</h2>'
+      + '<div class="gm-nb-top"><input id="ibFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search notes" aria-label="Search notes" oninput="gmNoteFind(this.value)">'
+      + '<button type="button" class="' + (r ? "btn" : "sx-b-fill") + '" data-gm="gmNoteEditor">New note</button></div>'
+      + '<div id="ibFindOut" class="sx-group" hidden></div><div id="ibMain">';
+    // Pinned first, then the most recent: two cards; the rest, and Make it an action, one tap away.
+    if (notes.length) {
+      h += '<div class="sx-group gm-nb-cards">' + notes.slice(0, 2).map(nbCard).join("") + '</div>';
+      h += nbFold("ibAllNotes", "All notes", String(notes.length), notes.map(function (x) {
+        var nlines = String(x.t || "").split("\n"), ntitle = nlines.shift() || "", nmore = nlines.join("\n").replace(/\s+/g, " ").trim();
+        return '<div class="ibrow" style="cursor:pointer" onclick="gmNoteEditor(\'' + ibSafe(x.id) + '\')">'
+          + '<div class="ibt">' + (x.pin ? '<span title="Pinned" aria-label="Pinned">📌 </span>' : '') + '<b>' + esc(ntitle || "Note") + '</b>'
+          + (nmore ? '<div class="ibsub">' + esc(nmore.slice(0, 70)) + '</div>' : "") + (x.area ? '<div class="ibsub">' + esc(x.area) + '</div>' : "") + '</div>'
+          + '<button class="btn" onclick="event.stopPropagation();gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Make it an action</button></div>';
+      }).join(""));
+    } else if (!decide.length && !actions.length) {
+      // An empty Notes invites one first step: tap an example and the editor opens with it as the title.
+      h += '<div class="gm-nb-empty"><b>Your first note takes one tap.</b><div class="gm-nb-ex">' + NB_EXAMPLES.map(function (t) {
+        return '<button type="button" class="gm-quiet" data-gm="gmNoteStart" data-arg="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</div></div>';
+    }
+    // To do: deciding and dated actions, folded; the line itself says what is late, so the risk is never hidden.
+    var todoN = decide.length + actions.length;
+    if (todoN) {
+      var t = "";
+      if (decide.length) {
+        t += '<h3>To decide (' + decide.length + ')</h3>';
+        // one-open-action: decide one at a time; the rest wait, folded, under Later (n)
+        var decRow = function (x, first) {
+          return '<div class="ibrow"><div class="ibt"><b>' + esc(x.t) + '</b><div class="ibsub">' + esc(IB_KINDS[x.kind] || "") + (x.from && x.from !== "capture" ? " · from " + esc(x.from) : "") + '</div>'
+            + '<div class="ibdec"><button class="btn' + (first ? " primary" : "") + '" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">✓ Add to my list</button>'
+            + '<button class="btn" onclick="gmInboxSnooze(\'' + ibSafe(x.id) + '\')">Later</button>'
+            + '<button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'note\')">Keep as a note</button>'
+            + '<button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'delete\')">Delete</button></div>'
+            + '<details class="ibnotes"><summary>Set a step &amp; date yourself</summary><div class="ibdec"><input id="ibNext_' + ibSafe(x.id) + '" placeholder="The next physical step" aria-label="Next step"><input type="date" id="ibDue_' + ibSafe(x.id) + '" value="' + ibDays(7) + '" aria-label="Due"><button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Save</button></div></details></div></div>';
+        };
+        t += decRow(decide[0], true)
+          + (decide.length > 1 ? '<details class="ibnotes"><summary>Later (' + (decide.length - 1) + '): still to decide</summary>' + decide.slice(1).map(function (x) { return decRow(x, false); }).join("") + '</details>' : "");
+      }
+      // 80/20 (doc 104): the vital few first; the rest folded, one click away.
+      var vital = actions.filter(function (x) { return x.vital; }), rest = actions.filter(function (x) { return !x.vital; });
+      if (vital.length) {
+        t += '<h3>The vital few (' + vital.length + ')</h3>' + vital.map(ibRow).join("")
+          + (rest.length ? '<details class="ibnotes"><summary>All other actions (' + rest.length + ')</summary>' + rest.map(ibRow).join("") + '</details>' : "");
+      } else if (actions.length) {
+        t += '<h3>Actions (' + actions.length + ')</h3>' + actions.map(ibRow).join("");
+      }
+      var rn = datedCount("renewals");
+      if (rn) t += '<div class="ibdec"><button class="btn" data-haptic="success" data-gm="gmCalendarDated" data-arg="renewals">Add ' + rn + ' renewal' + (rn === 1 ? "" : "s") + ' to my calendar</button></div>';
+      var val = late ? '<em class="gm-nb-late">' + late + ' late</em>' : (decide.length ? decide.length + " to decide" : actions.length + " planned");
+      h += nbFold("ibTodo", "To do", val, t);
+    }
+    // More: quick add with a type, scan, papers and what was let go, folded to one line.
+    var m = '<div class="ibcap"><input id="ibText" placeholder="What’s on your mind? One line is enough." onkeydown="if(event.key===\'Enter\')gmInboxCapture()" aria-label="Capture">'
       + '<select id="ibKind" aria-label="Kind">' + Object.keys(IB_KINDS).map(function (k) { return '<option value="' + k + '">' + IB_KINDS[k] + '</option>'; }).join("") + '</select>'
-      + '<button class="btn' + (decide.length ? "" : " primary") + '" data-gm="gmInboxCapture">Add</button>'
-      + '<button class="btn" id="ibScan" data-gm="gmScan" title="Photograph a document; the text is read on this device and dropped into the box above">📷 Scan a document</button></div>'
+      + '<button class="btn" data-gm="gmInboxCapture">Add</button>'
+      + '<button class="btn" id="ibScan" data-gm="gmScan" title="Photograph a document; the text is read on this device and dropped into the box above">Scan a document</button></div>'
       + '<div id="ibRead" class="ibread" aria-live="polite"></div>';
-    // A laptop job, folded to one line so the phone Inbox stays a place to drop things (owner, 2026-11-13).
-    h += '<details class="ibnotes ib-fold"><summary>Papers to bring in, later on a laptop</summary>' + papersHTML() + '</details>';
-    if (decide.length) {
-      h += '<h3>To decide (' + decide.length + ')</h3>';
-      // one-open-action: decide one at a time; the rest wait, folded, under Later (n)
-      var decRow = function (x, first) {
-        return '<div class="ibrow"><div class="ibt"><b>' + esc(x.t) + '</b><div class="ibsub">' + esc(IB_KINDS[x.kind] || "") + (x.from && x.from !== "capture" ? " · from " + esc(x.from) : "") + '</div>'
-          + '<div class="ibdec"><button class="btn' + (first ? " primary" : "") + '" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">✓ Add to my list</button>'
-          + '<button class="btn" onclick="gmInboxSnooze(\'' + ibSafe(x.id) + '\')">Later</button>'
-          + '<button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'note\')">Keep as a note</button>'
-          + '<button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'delete\')">Delete</button></div>'
-          + '<details class="ibnotes"><summary>Set a step &amp; date yourself</summary><div class="ibdec"><input id="ibNext_' + ibSafe(x.id) + '" placeholder="The next physical step" aria-label="Next step"><input type="date" id="ibDue_' + ibSafe(x.id) + '" value="' + ibDays(7) + '" aria-label="Due"><button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Save</button></div></details></div></div>';
-      };
-      h += decRow(decide[0], true)
-        + (decide.length > 1 ? '<details class="ibnotes"><summary>Later (' + (decide.length - 1) + '): still to decide</summary>' + decide.slice(1).map(function (x) { return decRow(x, false); }).join("") + '</details>' : "");
-    }
-    // 80/20 (doc 104): the vital few first; the rest folded, one click away.
-    var vital = actions.filter(function (x) { return x.vital; }), rest = actions.filter(function (x) { return !x.vital; });
-    if (vital.length) {
-      h += '<h3>The vital few (' + vital.length + ')</h3><div class="info">The fifth of your open items that matters most: by area (identity, insurance, nominees, security first) and by how soon each is due.</div>'
-        + vital.map(ibRow).join("")
-        + (rest.length ? '<details class="ibnotes"><summary>All other actions (' + rest.length + ')</summary>' + rest.map(ibRow).join("") + '</details>' : "");
-    } else {
-      h += '<h3>Actions (' + actions.length + ')</h3>' + (actions.length ? actions.map(ibRow).join("") : '<div class="info">Nothing scheduled. Decide something above, or run a review below.</div>');
-    }
-    var rn = datedCount("renewals");
-    if (rn) h += '<div class="ibdec"><button class="btn" data-haptic="success" data-gm="gmCalendarDated" data-arg="renewals">Add ' + rn + ' renewal' + (rn === 1 ? "" : "s") + ' to my calendar</button></div>';
-    h += '<details class="ibnotes ib-fold"' + (ropen ? " open" : "") + '><summary>Reviews, when you have time (' + RITUALS.length + ')</summary><div class="info">Pick one. Answer each step in a few words; leave it empty if all is well. Each answer becomes an action for next week.</div>'
-      + '<div class="ibrev">' + RITUALS.map(function (r) { return '<button class="btn' + (ropen === r.id ? " primary" : "") + '" onclick="gmReviewOpen(\'' + r.id + '\')">' + esc(r.name) + ' · ' + r.mins + ' min</button>'; }).join("") + '</div></details>';
-    var r = RITUALS.filter(function (x) { return x.id === ropen; })[0];
+    // A laptop job, folded to one line so the phone Notes stays a place to drop things (owner, 2026-11-13).
+    m += '<details class="ibnotes ib-fold"><summary>Papers to bring in, later on a laptop</summary>' + papersHTML() + '</details>';
+    var dd = stillDropped();   // what was let go, restorable for 30 days: one tap inside More
+    if (dd.length) m += '<details class="ibnotes" open><summary>Let go (' + dd.length + ')</summary>' + dd.map(function (x) {
+      return '<div class="ibrow"><div class="ibt"><b>' + esc(x.next || x.t) + '</b><div class="ibsub">Let go, restorable for 30 days</div></div>'
+        + '<button class="btn" style="min-height:44px" onclick="gmStillWorthRestore(\'' + ibSafe(x.id) + '\')">Bring back</button></div>';
+    }).join("") + '</details>';
+    // Reviews: one line; each review one tap inside it.
+    h += nbFold("ibReviews", "Reviews, when you have time", String(RITUALS.length), '<div class="ibsub">Pick one. Each answer becomes an action for next week.</div>'
+      + '<div class="ibrev">' + RITUALS.map(function (rr) { return '<button class="btn' + (ropen === rr.id ? " primary" : "") + '" onclick="gmReviewOpen(\'' + rr.id + '\')">' + esc(rr.name) + ' · ' + rr.mins + ' min</button>'; }).join("") + '</div>', ropen ? " open" : "", "ibnotes ib-fold");
+    h += nbFold("ibMore", "More", "", m);
+    h += '</div>';
     if (r) {
       h += '<div class="ibreview"><b>' + esc(r.name) + '</b>' + r.steps.map(function (st, i) {
         return '<label class="ibstep"><span>' + (i + 1) + '. ' + esc(st) + '</span><textarea id="rv_' + r.id + '_' + i + '" rows="2" placeholder="What did you find? (empty if nothing)"></textarea></label>';
       }).join("") + '<button class="btn primary" onclick="gmReviewFindings(\'' + r.id + '\')">Turn my findings into actions</button> <button class="btn" data-gm="gmReviewOpen" data-arg="">Close</button></div>';
     }
-    if (notes.length) h += '<details class="ibnotes"><summary>Notes kept (' + notes.length + ')</summary>' + notes.map(function (x) {
-      var nlines = String(x.t || "").split("\n"), ntitle = nlines.shift() || "", nmore = nlines.join("\n").replace(/\s+/g, " ").trim();
-      return '<div class="ibrow" data-note-id="' + ibSafe(x.id) + '" style="cursor:pointer" onclick="gmNoteEditor(\'' + ibSafe(x.id) + '\')">'
-        + '<div class="ibt">' + (x.pin ? '<span title="Pinned" aria-label="Pinned">📌 </span>' : '') + '<b>' + esc(ntitle || "Note") + '</b>'
-        + (nmore ? '<div class="ibsub">' + esc(nmore.slice(0, 70)) + '</div>' : "") + (x.area ? '<div class="ibsub">' + esc(x.area) + '</div>' : "") + '</div>'
-        + '<button class="btn" onclick="event.stopPropagation();gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Make it an action</button></div>';
-    }).join("") + '</details>';
     return h + '</div>';
   }
   window.inboxHTML = inboxHTML;
+  // Search: filters every open note and action by its words, in place (no re-render, so typing is never interrupted).
+  window.gmNoteFind = function (q) {
+    q = String(q || "").trim().toLowerCase();
+    var out = document.getElementById("ibFindOut"), main = document.getElementById("ibMain");
+    if (!out || !main) return 0;
+    if (!q) { out.hidden = true; out.innerHTML = ""; main.hidden = false; return 0; }
+    var hits = ibAll().filter(function (x) { return x && !x.done && (String(x.t || "") + " " + String(x.next || "") + " " + String(x.area || "")).toLowerCase().indexOf(q) >= 0; })
+      .sort(function (p, q2) { return ((q2.pin ? 1 : 0) - (p.pin ? 1 : 0)) || (nbWhen(q2) - nbWhen(p)); }).slice(0, 30);
+    out.innerHTML = hits.length ? hits.map(nbCard).join("") : '<div class="gm-nb-none">Nothing matches “' + esc(q) + '”.</div>';
+    out.hidden = false; main.hidden = true;
+    return hits.length;
+  };
+  // An example from the empty state: the editor opens with it as the title, the cursor in the body.
+  window.gmNoteStart = function (title) {
+    window.gmNoteEditor();
+    var t = document.getElementById("gmNoteTitle"); if (t) t.value = String(title || "").slice(0, 80);
+  };
   /* ── 9c. Is this still worth doing? (queue still-worth-it, owner 2026-12-01) ─────────
      Notes are not a graveyard. An open item older than three weeks, not kept since, asks its one quiet question on Today:
      keep it, or let it go. Keep resets the clock (asks again in three weeks); Let go drops it, and it stays restorable
@@ -12445,7 +12503,18 @@
       + ".ibread-risk{border-left:4px solid var(--red,#e5534b);background:rgba(229,83,75,.12);color:var(--text);border-radius:6px;padding:8px 10px;font-size:13.5px}"
       + ".ibread-risk.caution{border-left-color:var(--amber,#d79b00);background:rgba(215,155,0,.14)}.ibread-risk ul{margin:6px 0 0;padding-left:18px}.ibread-risk li{margin:2px 0}"
       + ".ibread-teach{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ibread-teach button{width:auto;flex:0 0 auto;margin:0;padding:6px 10px}"
-      + ".ibread-accept{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.ibread-accept button{width:auto;flex:0 0 auto;margin:0}";
+      + ".ibread-accept{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.ibread-accept button{width:auto;flex:0 0 auto;margin:0}"
+      // Notes, calm (2026-12-10): search first, one New note, cards and folds from the shared rows (lux.css .sx-row/.sx-group).
+      + ".gm-notes .ibsub{font-size:13px}.gm-nb-top{display:flex;gap:8px;align-items:center;margin:6px 0 12px}"
+      + ".gm-nb-top input{flex:1 1 auto;min-width:0;width:auto;min-height:44px;margin:0;font-size:16px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--sx-tile-bg);color:var(--text)}"
+      + ".gm-nb-top .sx-b-fill,.gm-nb-top .btn{flex:0 0 auto;width:auto;margin:0;font-size:15px}"
+      + ".gm-nb-cards{margin:0 0 10px}.gm-nb-card span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}"
+      + ".gm-nb-fold{background:var(--sx-tile-bg);border-radius:24px;margin:0 0 8px;overflow:hidden}.gm-nb-fold>summary.sx-row{min-height:56px}"
+      + ".gm-nb-fold .sx-val{display:inline-flex;align-items:center;gap:6px}.gm-nb-late{font-style:normal;font-weight:600;color:var(--red)}"
+      + ".gm-nb-in{padding:0 12px 12px}.gm-nb-in h3{font-size:15px;margin:12px 0 4px}"
+      + ".gm-nb-empty{padding:16px;border-radius:24px;background:var(--sx-tile-bg);margin:0 0 10px;font-size:16px}"
+      + ".gm-nb-ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.gm-nb-ex .gm-quiet{min-height:44px;width:auto}"
+      + ".gm-nb-none{padding:14px 16px;color:var(--muted);font-size:15px}";
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   })();
 
