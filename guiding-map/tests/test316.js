@@ -53,7 +53,10 @@ function actions(d) {
   const acts = new Set();
   d.querySelectorAll("#sections [onclick], #sections [data-gm], #insights [onclick], #insights [data-gm]").forEach((c) => {
     const g = c.getAttribute("data-gm"), oc = c.getAttribute("onclick");
-    if (g) acts.add("data-gm:" + g);
+    // a button moved from an inline handler to the shared listener still reaches the same function (the inline-handler
+    // ratchet, 2026-12-10): data-gm="gmSignSeen" is fn:gmSignSeen, and the two string-safe wrappers name what they call
+    const VIA = { gmCalmOff: "gmCalm", gmEnergyTap: "gmEnergy" };
+    if (g) { acts.add("data-gm:" + g); acts.add("fn:" + (VIA[g] || g)); }
     if (oc) { const m = oc.match(/([A-Za-z_$][\w$.]*)\(/); if (m) acts.add("fn:" + m[1]); }
   });
   return acts;
@@ -123,7 +126,7 @@ setTimeout(() => {
   ok("…and the whole day under See all", cal && /See all \(4\)/.test(cal.querySelector("details summary").textContent) && /Fake event 4/.test(cal.querySelector("details").textContent));
   // 10. the undo stays in view while it is fresh (safe, frequent: one tap); the full view stays one tap away
   ok("a fresh undo is in view", [...box.querySelectorAll('[data-gm="gmUndo"]')].some(shown));
-  ok("Show everything is under More for today", more && [...more.querySelectorAll("[onclick]")].some((b) => /gmCalm\(false\)/.test(b.getAttribute("onclick"))));
+  ok("Show everything is under More for today", more && !!more.querySelector('[data-gm="gmCalmOff"]'));
   // 11. two-tap reach: every action Today had before is still on the page
   const now2 = actions(d), lost = BEFORE.filter((a) => !now2.has(a));
   ok("every action Today offered before is still reachable (" + BEFORE.length + ")", lost.length === 0, lost.join(" "));
