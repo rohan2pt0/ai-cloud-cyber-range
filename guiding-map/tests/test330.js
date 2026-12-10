@@ -7,8 +7,8 @@ const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL", m); } };
-ok(/<script id="gmBootGuard">[^]*addEventListener\("error"/.test(html), "the boot guard listens for start-up errors");
-ok(html.indexOf('id="gmBootGuard"') < html.indexOf("<!-- ops.js INLINED below"), "the guard runs before the ops layer");
+ok(/window\.gmBootErrors = \[\];\s*window\.addEventListener\("error"/.test(html), "the boot guard listens for start-up errors");
+ok(html.indexOf("window.gmBootErrors = []") < html.indexOf("<!-- ops.js INLINED below") && html.indexOf("window.gmBootErrors = []") < html.indexOf("</head>"), "the guard runs in the head, before the ops layer");
 function boot(width, breakNav) {
   let copied = null;
   const d = new JSDOM(html, { runScripts: "dangerously", url: "https://hub.securax.localhost/", pretendToBeVisual: true,
