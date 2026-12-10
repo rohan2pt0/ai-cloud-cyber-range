@@ -8399,6 +8399,7 @@
     if (!el) return;
     var fn = el.getAttribute("data-gm");
     if (!/^gm[A-Za-z0-9_]*$/.test(fn) || typeof window[fn] !== "function") return;
+    if (el.tagName === "A") e.preventDefault();   // a link that runs an action never follows its "#" (2026-12-10)
     var a = el.getAttribute("data-arg");
     a === null ? window[fn]() : window[fn](a);
   });
@@ -8543,6 +8544,14 @@
   // existed opens the new Today; Show everything stays one tap away, and any choice made from now on is kept.
   try { if (!(+G("gm_calm_v", 0) >= 2)) { if (G("gm_calm", true) === false) S_("gm_calm", true); S_("gm_calm_v", 2); } } catch (e) {}
   window.gmCalm = function (on) { S_("gm_calm", !!on); window.scrollTo(0, 0); renderAll(); };
+  // Listener-friendly wrappers (the inline-handler ratchet, tools/tests/test_pages_csp.py): data-arg is always a string.
+  window.gmCalmOff = function () { window.gmCalm(false); };
+  // Goals' "Do this next" actions through the shared listener (data-arg is a string; an index goes back to a number).
+  window.gmAddOKR = function () { addOKR(); };
+  window.gmOkrRecommit = function (i) { okrRecommit(+i); };
+  window.gmOkrRescope = function (i) { okrRescope(+i); };
+  window.gmQuarterGrade = function () { window.gmQuarter({ gradeOnly: true }); };
+  window.gmEnergyTap = function (n) { window.gmEnergy(+n); };
   var _calmMore = false;
   window.gmCalmMore = function () { _calmMore = !_calmMore; renderAll(); };
   var _calmAllInsights = false;
@@ -8956,7 +8965,7 @@
       h += '</div>';
     }
     h += '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:11px 0 7px">Energy today (optional)</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="ws-taps gm-scale gm-energy">';
-    for (var n = 1; n <= 5; n++) h += '<button class="ws-tap gm-key' + (en === n ? " on" : "") + '" aria-pressed="' + (en === n) + '" aria-label="energy ' + n + ' of 5" onclick="gmEnergy(' + n + ')">' + n + '</button>';
+    for (var n = 1; n <= 5; n++) h += '<button class="ws-tap gm-key' + (en === n ? " on" : "") + '" aria-pressed="' + (en === n) + '" aria-label="energy ' + n + ' of 5" data-gm="gmEnergyTap" data-arg="' + n + '">' + n + '</button>';
     h += '</div><span style="font-size:11.5px;color:var(--muted);margin-left:4px;cursor:pointer;text-decoration:underline" data-gm="gmNote">' + (note ? "edit note" : "+ note") + '</span></div>'
       + (note ? '<div style="font-size:11.5px;color:var(--muted);margin-top:7px;font-style:italic">“' + esc(note) + '”</div>' : '')
       + '</div>';
@@ -12687,7 +12696,7 @@
     });
     h += kintsugiHTML()
       + '<p class="gm-t2-why">Habits take about two months to become automatic. One miss does not hurt; two in a row starts a new habit, so after a miss the smallest version is the whole job.</p>'
-      + (broken.length ? '<a href="#" class="gm-inl" onclick="gmSignSeen(\'' + dKey(new Date()) + ':habits\');return false">See the signs</a>' : "")
+      + (broken.length ? '<a href="#" class="gm-inl" data-gm="gmSignSeen" data-arg="' + dKey(new Date()) + ':habits">See the signs</a>' : "")
       + '</details>';
     return h + '</div></div>';   // the card, then the habit block
   }
@@ -12725,7 +12734,7 @@
     add(t2EnergyHTML()); add(dueNowHTML(true)); add(inRecovery() ? "" : resHTML());
     var cal = t2CalHTML(); if (!cal) add(msTodayHTML());
     add(insightHTML()); add(estateHTML()); add(window.gmStartHereHTML ? gmStartHereHTML() : "");
-    add('<div class="gm-t2-show"><button type="button" class="gm-quiet" onclick="gmCalm(false)">Show everything (all tabs, all cards)</button></div>');
+    add('<div class="gm-t2-show"><button type="button" class="gm-quiet" data-gm="gmCalmOff">Show everything (all tabs, all cards)</button></div>');
     var open = G("gm_more_today", false) === true;
     return '<div class="section active gm-t2">' + greetHTML() + undoBar() + t2NumbersHTML() + t2NextHTML() + t2HabitsHTML() + setupStripHTML() + wheelPulseLine() + cal + winsHTML() + gmThoughtHTML()
       + '<details class="gm-simple-more gm-more-today gm-t2-more"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)"><summary>More for today (' + more.length + ')</summary>' + more.join("") + '</details></div>';
@@ -12734,7 +12743,7 @@
   function t2EnergyHTML() {
     var en = G("gm_energy", {})[dayK(0)] || 0, note = G("gm_notes", {})[dayK(0)];
     var h = '<div class="gm-t2-card"><div class="gm-t2-k">Energy today (optional)</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="ws-taps gm-scale gm-energy">';
-    for (var n = 1; n <= 5; n++) h += '<button class="ws-tap gm-key' + (en === n ? " on" : "") + '" aria-pressed="' + (en === n) + '" aria-label="energy ' + n + ' of 5" onclick="gmEnergy(' + n + ')">' + n + '</button>';
+    for (var n = 1; n <= 5; n++) h += '<button class="ws-tap gm-key' + (en === n ? " on" : "") + '" aria-pressed="' + (en === n) + '" aria-label="energy ' + n + ' of 5" data-gm="gmEnergyTap" data-arg="' + n + '">' + n + '</button>';
     return h + '</div><button type="button" class="gm-quiet" data-gm="gmNote">' + (note ? "Edit note" : "Add a note") + '</button></div>'
       + (note ? '<div class="gm-t2-why" style="font-style:italic">“' + esc(note) + '”</div>' : "") + '</div>';
   }
@@ -14932,7 +14941,7 @@
         var d3 = document.querySelector("#sections .gm-d3");
         if (red && d3 && seen !== today + ":" + red.id) d3.insertAdjacentHTML("beforebegin", '<div class="road-col gm-sign-today" style="margin-bottom:10px;font-size:15px;line-height:1.45">'
           + statusHTML(esc(red.t + ": " + red.v), "var(--red)") + ' <span style="margin-inline-start:6px">' + esc(red.fix) + '</span> '
-          + '<a href="#" class="gm-inl gm-sign-link" onclick="gmSignSeen(\'' + today + ':' + red.id + '\');return false">See the signs</a></div>');
+          + '<a href="#" class="gm-inl gm-sign-link" data-gm="gmSignSeen" data-arg="' + today + ':' + red.id + '">See the signs</a></div>');
       }
     } catch (e) {}
     return out;
@@ -15336,8 +15345,8 @@
   function startHereHTML() {
     if (G("gm_start_done", false)) return "";
     return '<div class="kc gm-start" role="region" aria-label="Start here"><b>Start here: two things, once</b><ol>'
-      + '<li><a href="#" class="gm-inl" onclick="goTab(\'money\');return false">Once, share your bank messages</a>: cards and spending fill in by themselves.</li>'
-      + '<li><a href="#" class="gm-inl" onclick="goTab(\'okr\');return false">On Sunday, open Goals</a> for five minutes.</li></ol>'
+      + '<li><a href="#" class="gm-inl" data-gm="gmNavGo" data-arg="money">Once, share your bank messages</a>: cards and spending fill in by themselves.</li>'
+      + '<li><a href="#" class="gm-inl" data-gm="gmNavGo" data-arg="okr">On Sunday, open Goals</a> for five minutes.</li></ol>'
       + '<button type="button" class="gm-quiet" data-gm="gmStartDone">Got it, hide this</button></div>';
   }
   window.gmStartHereHTML = startHereHTML;
@@ -16571,7 +16580,7 @@
   // ── shared: the card, the fold, the way in ──
   function btnHTML(a, cls) {
     if (!a) return "";
-    var how = a.gm ? ' data-gm="' + esc(a.gm) + '"' + (a.arg !== undefined ? ' data-arg="' + esc(a.arg) + '"' : "") : ' onclick="' + esc(a.js) + '"';
+    var how = a.gm ? ' data-gm="' + esc(a.gm) + '"' + (a.arg !== undefined ? ' data-arg="' + esc(a.arg) + '"' : "") : "";
     return '<button type="button" class="' + cls + '"' + how + '>' + esc(a.label) + '</button>';
   }
   window.gmCalmNextHTML = function (c) {
@@ -16626,7 +16635,7 @@
     var okrs = typeof S !== "undefined" && S && Array.isArray(S.okrs) ? S.okrs : [], out = [], q = quarter(now), active = [];
     okrs.forEach(function (o, oi) { if (o && !o.parked) active.push(oi); });
     if (!active.length) out.push({ id: "first", risk: 60, title: "Set your first goal for this quarter", why: "Five minutes, all taps: rate the areas of your life, then pick up to three goals from the lowest.",
-      act: { label: "Start", gm: "gmQuarter" }, alt: { label: "Write my own", js: "addOKR()" } });
+      act: { label: "Start", gm: "gmQuarter" }, alt: { label: "Write my own", gm: "gmAddOKR" } });
     if (active.length > 3) out.push({ id: "wip", risk: 85, title: active.length + " goals at once is too many to move", why: "Carrying more than three is how people quietly drop them all. Park the two furthest from done; they keep their progress.",
       act: { label: "Park two", gm: "gmGoalPark" } });
     var due = false; try { due = typeof window.gmQuarterDue === "function" && !!window.gmQuarterDue(); } catch (e) {}
@@ -16636,7 +16645,7 @@
     active.forEach(function (oi) {
       var o = okrs[oi], idle = 0; try { idle = typeof okrIdle === "function" ? okrIdle(o) : 0; } catch (e) {}
       if (idle >= lim) out.push({ id: "idle-" + oi, risk: 60 + Math.min(10, Math.floor(idle / 7) - 6), title: "No movement on “" + short(o.o, 60) + "” for " + Math.floor(idle / 7) + " weeks",
-        why: "Decide, so it does not drift: keep it, make it smaller, or drop it and keep the lesson.", act: { label: "Keep it", js: "okrRecommit(" + oi + ")" }, alt: { label: "Make it smaller", js: "okrRescope(" + oi + ")" } });
+        why: "Decide, so it does not drift: keep it, make it smaller, or drop it and keep the lesson.", act: { label: "Keep it", gm: "gmOkrRecommit", arg: oi }, alt: { label: "Make it smaller", gm: "gmOkrRescope", arg: oi } });
       (o.krs || []).forEach(function (kr, ki) {
         var f = 0; try { f = +krFrac(kr) || 0; } catch (e) {}
         if (f >= 1) return;
@@ -16644,7 +16653,7 @@
         if (left < 0) {
           out.push({ id: "over-" + oi + "-" + ki, risk: 80 + Math.min(10, Math.floor(-left / 7)), title: "“" + short(kr.t, 70) + "” is " + (-left) + (left === -1 ? " day" : " days") + " past its date",
             why: "Say where it really is, then keep it with a new date or make it smaller." + (where ? " It is " + where + "." : ""), act: { label: "Update where it is", gm: "gmGoalNow", arg: oi + ":" + ki },
-            alt: { label: "Make it smaller", js: "okrRescope(" + oi + ")" } });
+            alt: { label: "Make it smaller", gm: "gmOkrRescope", arg: oi } });
           return;
         }
         var start = Math.min(q.start, o.at || q.start), el = dm > start ? Math.max(0, Math.min(1, (now - start) / (dm - start))) : 1, gap = el - f;
@@ -16654,7 +16663,7 @@
           act: { label: "Update where it is", gm: "gmGoalNow", arg: oi + ":" + ki } });
       });
     });
-    if (!out.length) out.push({ id: "pace", risk: 5, title: "Every goal is on pace", why: "Keep it honest: one tap per result, once a month.", act: { label: "Update progress", js: "gmQuarter({gradeOnly:true})" } });
+    if (!out.length) out.push({ id: "pace", risk: 5, title: "Every goal is on pace", why: "Keep it honest: one tap per result, once a month.", act: { label: "Update progress", gm: "gmQuarterGrade" } });
     return out.sort(function (a, b) { return b.risk - a.risk; });
   };
   // One result, updated in one step: a number is asked for; a result without numbers opens where its taps are.
@@ -16683,7 +16692,7 @@
     var qc = ""; try { qc = typeof window.gmQuarterCardHTML === "function" ? window.gmQuarterCardHTML("okr") : ""; } catch (e) {}
     inner = qc + inner;
     var head = goalsHead(), next = window.gmGoalsNext()[0];
-    var upd = next && next.id === "pace" ? "" : (head.rows.length ? '<div class="gm-calm-quiet"><button type="button" class="gm-quiet" onclick="gmQuarter({gradeOnly:true})">Update progress</button></div>' : "");
+    var upd = next && next.id === "pace" ? "" : (head.rows.length ? '<div class="gm-calm-quiet"><button type="button" class="gm-quiet" data-gm="gmQuarterGrade">Update progress</button></div>' : "");
     var parts = partsIn(inner, [["okr-card", "your goals in full"], ["gm-qcard", "check-in"], ["gm-mission", "mission"], ["setStrengths", "strengths"], ["Dropped on purpose", "dropped goals"], ["gm-goal-parked", "parked goals"], ["gm-why", "what could go wrong"]]);
     return '<div class="section active gm-t2 gm-calm-tab" data-calm="okr">' + head.hero + window.gmCalmNextHTML(next)
       + (head.rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your goals">' + head.rows.slice(0, 3).join("") + '</div>' : "") + upd

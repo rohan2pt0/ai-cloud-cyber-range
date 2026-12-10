@@ -96,13 +96,14 @@ def main():
         # wait for the tile itself, not a fixed pause: a slow CI runner once read it before the re-render (2026-11-19)
         pg.evaluate("gmSimple(false)")
         # wait for the tile to show THIS buffer, not just any number: the example's figure once satisfied "any" (2026-11-23)
-        try: pg.wait_for_function("(function(r){var w=r&&r.gapM>0?r.months.toFixed(1)+'m':'';return !!w&&[...document.querySelectorAll('#gmVitals > div')].some(function(d){return d.innerText.indexOf(w)>=0;});})(window.gmRunway&&gmRunway())", timeout=8000)
+        # Today, calm and risk-first (2026-12-10): on a phone the tiles wait in the closed "Your numbers" fold, so read their text
+        try: pg.wait_for_function("(function(r){var w=r&&r.gapM>0?r.months.toFixed(1)+'m':'';return !!w&&[...document.querySelectorAll('#gmVitals > div')].some(function(d){return d.textContent.indexOf(w.slice(0,-1))>=0;});})(window.gmRunway&&gmRunway())", timeout=8000)
         except Exception: pass
-        v = pg.evaluate("[...document.querySelectorAll('#gmVitals > div')].map(d=>d.innerText.replace(/\\n/g,' '))")
+        v = pg.evaluate("[...document.querySelectorAll('#gmVitals > div')].map(d=>d.textContent.replace(/\\n/g,' '))")
         pg.evaluate("gmSimple(true)")
         # the tile shows the one buffer every screen shows (gmRunway, owner 2026-11-20), and a rupee slip never reads as years
         rw = pg.evaluate("(function(r){return r&&r.gapM>0?r.months.toFixed(1)+'m':''})(window.gmRunway&&gmRunway())")
-        chk("runway is sane when the emergency fund is typed in rupees", bool(rw) and 0 < float(rw[:-1]) < 120 and any(rw in x for x in v), [rw, v])
+        chk("runway is sane when the emergency fund is typed in rupees", bool(rw) and 0 < float(rw[:-1]) < 120 and any(rw in x or (x.startswith(rw[:-1]) and "month" in x) for x in v), [rw, v])   # the tile may say "7.6 months" (today-design-fixes)
         # 2. quarterly check-in: wheel 8 taps -> pick 2 goals
         pg.evaluate("gmQuarter()"); pg.wait_for_timeout(150)
         for score in [6, 4, 5, 7, 6, 5, 3, 6]:
