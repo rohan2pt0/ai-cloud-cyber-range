@@ -24518,7 +24518,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
 
   // ── the look: tokens only (governance/design.json); body 16 px, secondary 13 px, targets 44 px ──
   try {
-    var st = document.createElement("style"); st.id = "gmCalmCss";
+    var st = document.createElement("style"); st.id = "gmCalmTabsCss";   // not gmCalmCss: that id is Today's calm sheet, and calmCSS() skips itself when it exists
     st.textContent = "#sections .gm-calm-tab > .gm-hero{margin-bottom:12px}"
       + "html body #sections .gm-calm-quiet .gm-quiet{font-size:16px;min-height:44px;margin:0;padding:8px 4px;color:var(--text)}"
       + ".gm-calm-rows{margin:4px 0 6px}"
