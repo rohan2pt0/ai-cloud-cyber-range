@@ -15902,40 +15902,41 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   var ASK_RED = /aadhaar|\b[2-9]\d{3}\s?\d{4}\s?\d{4}\b|\b[A-Z]{5}\d{4}[A-Z]\b|customer|account\s*no|internal ip/i;
 
   function askHTML() {
-    var h = '<div class="section active">';
+    var h = '<div class="section active gm-ask">';
     h += '<div class="cat-t">Ask</div>';
     h += '<div class="info">Your own AI answers; nothing leaves your machines.</div>';
-    h += '<textarea id="askQ" oninput="gmAskPick(this.value)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===\'Enter\'){event.preventDefault();gmAsk();}" placeholder="e.g. Right-size my emergency fund and term cover (Ctrl+Enter to ask)" style="width:100%;min-height:70px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>';
-    h += '<div id="askWhoLine" style="margin-top:6px;font-size:12.5px;color:var(--muted)">Answering as <b id="askWho">' + esc(askName(askAgent)) + '</b> · <button class="gm-link" style="min-height:44px;padding:0 4px" data-gm="gmAskChange">change</button></div>';
-    h += '<div class="row" style="margin-top:8px;display:flex;gap:8px;align-items:center"><button id="askBtn" class="sx-b-fill" data-gm="gmAsk">Ask</button></div>';
+    h += '<textarea id="askQ" oninput="gmAskPick(this.value)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===\'Enter\'){event.preventDefault();gmAsk();}" placeholder="Ask anything about your money, plans or safety" aria-label="Your question" class="gm-ask-q"></textarea>';
+    h += '<div class="gm-ask-row"><div id="askWhoLine">Answering as <b id="askWho">' + esc(askName(askAgent)) + '</b> · <button class="gm-link" style="min-height:44px;padding:0 4px" data-gm="gmAskChange">change</button></div>'
+      + '<button id="askBtn" class="sx-b-fill" data-gm="gmAsk">Send</button></div>';
+    h += askStartersHTML();
     h += '<div id="askOut" class="info ask-md" style="display:none;margin-top:10px"></div>';
     h += '<div id="askFb" class="row" style="display:none;gap:8px;align-items:center;margin-top:8px"><span class="info" style="margin:0;padding:0">Useful?</span><button class="btn btn-s" data-gm="gmAskFb" data-arg="up">👍</button><button class="btn btn-s" data-gm="gmAskFb" data-arg="down">👎</button><button class="btn btn-s" data-gm="gmAskCopy">Copy answer</button><span class="info" style="margin:0;padding:0" id="askFbMsg"></span></div>';
     h += '<div id="askStatus" class="info" style="margin-top:10px;display:flex;align-items:center;gap:7px"><span style="color:var(--muted)">●</span> Checking if your local AI is ready…</div>';
 
-    h += '<details id="askMoreTools" class="road-col" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">More tools (2)</summary>';
-    h += '<details id="askGuardCard" class="road-col" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">🛡 Check before you share (on-device footprint scan)</summary><div style="margin-top:8px">'
-      + '<div class="info">Paste a bio/profile/message about yourself — scanned on this device for over-shared identifiers. Nothing is sent.</div>'
-      + '<textarea id="guardQ" placeholder="Paste text about yourself…" style="width:100%;min-height:60px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>'
-      + '<button class="btn btn-s" data-gm="gmGuardScan" style="margin-top:8px">Scan locally</button><div id="guardOut" style="margin-top:8px"></div></div></details>';
-
-    h += '<details class="road-col" id="askIntelCard" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">◈ Decide the community-proven way (Intel)</summary><div style="margin-top:8px">'
-      + '<div class="info">One question is enough. It waits in your Inbox as a decision to make, so nothing you type is lost.</div>'
+    // Everything but the question waits under two lines (2026-12-10): More tools (the decision tool, the scan, recent
+    // questions) and Connection. Inside More each tool is open, so every action is two taps away at most.
+    h += '<details id="askMoreTools" class="sx-fold gm-ask-more"><summary class="sx-row"><div><b>More tools</b></div><span class="sx-val">' + SXI.chev + '</span></summary><div class="gm-ask-in">';
+    h += '<div class="gm-ask-tool" id="askIntelCard"><h4>Decide the community-proven way</h4><div>'
+      + '<div class="info">Write what you want to decide. It waits in Notes, so nothing is lost.</div>'
       + '<input id="intelQuestion" aria-label="What do you want to decide?" placeholder="What do you want to decide?" style="width:100%;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit">'
       + '<button class="btn btn-s" data-intel-ask data-gm="gmIntelAsk" style="margin-top:8px">Keep this question</button>'
       + '<div id="intelAskOut" style="margin-top:8px"></div>'
-      + '<details class="gm-intel-own" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">I have my own list</summary><div style="margin-top:8px">'
+      + '<details class="gm-intel-own" style="margin-top:10px"><summary>I have my own list</summary><div style="margin-top:8px">'
       + '<div class="info">Paste the top items you collected (Reddit Top/All-time, best-sellers, top videos) — one per line, best first. Get what the crowd agrees on. On-device.</div>'
       + '<textarea id="intelItems" placeholder="e.g.\nPassed CCSP! Pete Zerger videos + LEARNZAPP\nCCSP: Pete Zerger + LEARNZAPP, Sybex for depth" style="width:100%;min-height:60px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>'
       + '<input id="intelVocab" placeholder="Names you saw repeating (comma-separated) — optional" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit">'
       + '<button class="btn btn-s" data-gm="gmIntelGo" style="margin-top:8px">Find the consensus</button><div id="intelOut" style="margin-top:8px"></div></div></details>'
-      + '</div></details></details>';
-
-    // On a phone with no laptop the set-up shrinks to one quiet line; the on-device tools above lead (owner 2026-12-02).
+      + '</div></div>';
+    h += '<div id="askGuardCard" class="gm-ask-tool"><h4>Check before you share</h4><div style="margin-top:8px">'
+      + '<div class="info">Paste text about yourself. This device checks it for details you may be over-sharing. Nothing is sent.</div>'
+      + '<textarea id="guardQ" placeholder="Paste text about yourself…" style="width:100%;min-height:60px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>'
+      + '<button class="btn btn-s" data-gm="gmGuardScan" style="margin-top:8px">Scan locally</button><div id="guardOut" style="margin-top:8px"></div></div></div>';
+    // On a phone with no laptop the set-up shrinks to one quiet line; the on-device tools above lead (owner 2026-12-02); the Connection fold below.
     h += '<div id="askOff" style="display:none;margin-top:12px">'
       + '<button type="button" class="gm-quiet" data-gm="gmAskShowConn">Have a SecuRAX laptop? Set up once</button></div>';
-
-    h += '<details class="road-col" id="askConn" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">Connection (set once)</summary>';
-    if (!HOSTED_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
+    h += askHistHTML() + '</div></details>';
+    h += '<details class="sx-fold gm-ask-more" id="askConn"><summary class="sx-row"><div><b>Connection (set once)</b></div><span class="sx-val">' + SXI.chev + '</span></summary><div class="gm-ask-in">';
+    if (!HOSTED_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary>⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
       + 'With the estate running on your laptop (double-click START-HERE): '
       + '<a href="' + estateUrl("chat", 3000) + '" target="_blank" rel="noopener">Unified chat</a> · '
       + '<a href="' + estateUrl("docs", 3001) + '" target="_blank" rel="noopener">Private docs (RAG)</a> · '
@@ -15948,9 +15949,36 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<div style="margin-top:8px">Gateway key <span style="color:var(--muted)">(only if sign-in is switched on for your estate; stays on this device)</span>: '
       + '<input id="askKeyIn" type="password" autocomplete="off" aria-label="Estate key" value="' + esc(G("gm_ask_key", "")) + '" style="width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--line,#999);border-radius:8px;background:transparent;color:inherit">'
       + '<button class="btn btn-s" data-gm="gmAskKeySave" style="margin-top:6px">Save key</button></div></div>';
-    h += '</details>';
+    h += '</div></details>';
     return h + '</div>';
   }
+  // Up to three starters from the person's own state (2026-12-10), best-loved assistant pattern: the top risk on Today
+  // (gmFocusCands ranks by risk), the first goal, then plain ones. A tap only fills the box; nothing is sent until Send.
+  function askPlain(html) { return String(html || "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim(); }
+  function askStarters() {
+    var out = [], add = function (t) { t = String(t || "").replace(/\s+/g, " ").trim(); if (t && out.indexOf(t) < 0 && out.length < 3) out.push(t); };
+    try { var c = window.gmFocusCands ? window.gmFocusCands()[0] : null; if (c && c.text) add("Help me with: " + askPlain(c.text).slice(0, 60)); } catch (e) {}
+    try { var o = (S && S.okrs || []).filter(function (x) { return x && x.o && !x.parked; })[0]; if (o) add("My next step on: " + String(o.o).slice(0, 60)); } catch (e) {}
+    add("Right-size my emergency fund and term cover");
+    add("What should I focus on this week?");
+    return out;
+  }
+  function askStartersHTML() {
+    return '<div id="askStarters" class="gm-ask-starters">' + askStarters().map(function (t) {
+      return '<button type="button" class="gm-chip-q" data-gm="gmAskStarter" data-arg="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</div>';
+  }
+  // Recent questions, newest first, one tap to ask again (they never leave this device: gm_ask_hist).
+  function askHistHTML() {
+    var seen = {}, h = (G("gm_ask_hist", []) || []).slice().reverse().filter(function (x) { var k = String(x && x.q || "").toLowerCase(); if (!k || seen[k]) return false; seen[k] = 1; return true; }).slice(0, 5);
+    if (!h.length) return "";
+    return '<details class="road-col" id="askHist" style="margin-top:10px"><summary>Recent questions (' + h.length + ')</summary><div class="gm-ask-starters">'
+      + h.map(function (x) { return '<button type="button" class="gm-chip-q" data-gm="gmAskStarter" data-arg="' + esc(x.q) + '">' + esc(String(x.q).slice(0, 80)) + '</button>'; }).join("") + '</div></details>';
+  }
+  window.gmAskStarter = function (t) {
+    var q = document.getElementById("askQ"); if (!q) return;
+    q.value = String(t || ""); window.gmAskPick(q.value);
+    try { q.focus(); } catch (e) {}
+  };
   // Switch advisor in place: no re-render, so a half-typed question is never wiped.
   window.gmAskSet = function (k) {
     askAgent = k;
@@ -15991,10 +16019,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   };
   // Whether the estate's AI can be reached: reachable shows the box as usual; unreachable replaces it with one calm card.
   window.gmAskReach = function (on) {
-    ["askQ", "askWhoLine", "askBtn", "askStatus"].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = on ? "" : "none"; });
+    ["askQ", "askWhoLine", "askBtn", "askStatus", "askStarters"].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = on ? "" : "none"; });
     var off = document.getElementById("askOff"); if (off) off.style.display = on ? "none" : "";
-    // No laptop: the on-device tools open and lead; a laptop: they fold away as before (owner 2026-12-02).
-    ["askMoreTools", "askGuardCard", "askIntelCard"].forEach(function (id) { var e = document.getElementById(id); if (e) e.open = !on; });
+    // No laptop: the on-device tools open and lead, the decision tool first with its Keep as the one primary; a laptop:
+    // they fold away as before (owner 2026-12-02; calm 2026-12-10).
+    var mt = document.getElementById("askMoreTools"); if (mt) mt.open = !on;
+    var k = document.querySelector("[data-intel-ask]"); if (k) k.className = on ? "btn btn-s" : "sx-b-fill";
+    var sec = document.querySelector(".gm-ask"); if (sec) sec.classList.toggle("gm-ask-off", !on);
   };
   // Readable answers: a small Markdown subset (headings, bold, italics, code, lists, paragraphs).
   // Everything is HTML-escaped FIRST, so model output can never inject markup or script.
@@ -20087,7 +20118,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     } else if (!decide.length && !actions.length) {
       // An empty Notes invites one first step: tap an example and the editor opens with it as the title.
       h += '<div class="gm-nb-empty"><b>Your first note takes one tap.</b><div class="gm-nb-ex">' + NB_EXAMPLES.map(function (t) {
-        return '<button type="button" class="gm-quiet" data-gm="gmNoteStart" data-arg="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</div></div>';
+        return '<button type="button" class="gm-chip-q" data-gm="gmNoteStart" data-arg="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</div></div>';
     }
     // To do: deciding and dated actions, folded; the line itself says what is late, so the risk is never hidden.
     var todoN = decide.length + actions.length;
@@ -20260,8 +20291,21 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ".gm-nb-fold .sx-val{display:inline-flex;align-items:center;gap:6px}.gm-nb-late{font-style:normal;font-weight:600;color:var(--red)}"
       + ".gm-nb-in{padding:0 12px 12px}.gm-nb-in h3{font-size:15px;margin:12px 0 4px}"
       + ".gm-nb-empty{padding:16px;border-radius:24px;background:var(--sx-tile-bg);margin:0 0 10px;font-size:16px}"
-      + ".gm-nb-ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.gm-nb-ex .gm-quiet{min-height:44px;width:auto}"
-      + ".gm-nb-none{padding:14px 16px;color:var(--muted);font-size:15px}";
+      + ".gm-nb-ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}"
+      // one quiet chip for a tap that only fills something in (Notes examples, Ask starters and recent questions)
+      + "html body #sections .gm-chip-q{display:inline-flex;align-items:center;width:auto;min-height:44px;margin:0;padding:6px 14px;border:1px solid var(--line);border-radius:22px;background:var(--sx-tile-bg);color:var(--text);font:inherit;font-size:14px;line-height:1.3;text-align:start;box-shadow:none;cursor:pointer}"
+      + ".gm-nb-none{padding:14px 16px;color:var(--muted);font-size:15px}"
+      // Ask, calm (2026-12-10): one box, one Send, up to three starters, everything else under two lines.
+      + ".gm-ask .gm-ask-q{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:6px 0 0;padding:12px 14px;font-size:16px;font-weight:400;line-height:1.45;border:1px solid var(--line);border-radius:20px;background:var(--sx-tile-bg);color:var(--text);resize:vertical}"
+      + ".gm-ask-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}#askWhoLine{font-size:13px;color:var(--muted);min-width:0}"
+      + ".gm-ask-row .sx-b-fill{flex:0 0 auto;width:auto;margin:0;font-size:15px}"
+      + ".gm-ask-starters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}"
+      + ".gm-ask-more{background:var(--sx-tile-bg);border-radius:24px;margin:10px 0 8px;overflow:hidden}.gm-ask-more>summary.sx-row{min-height:56px}.gm-ask-in{padding:0 12px 12px}"
+      + ".gm-ask details:not(.sx-fold)>summary{font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}"
+      + ".gm-ask.gm-ask-off #askMoreTools>summary{display:none}.gm-ask-tool{margin:6px 0 14px}.gm-ask-tool h4{font-size:15px;font-weight:600;margin:10px 0 4px}"
+      + ".gm-ask.gm-ask-off .gm-ask-more{background:none;margin-top:6px}.gm-ask.gm-ask-off .gm-ask-in{padding:0}"
+      + ".gm-ask #intelQuestion,.gm-ask #guardQ{font-size:16px;min-height:44px}.gm-ask #guardQ{min-height:64px}.gm-ask-tool .btn,.gm-ask-tool .sx-b-fill{width:auto}"
+      + ".gm-ask .info:not(#askOut){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:2px 0 8px!important;font-size:14px;color:var(--muted)}.gm-ask [data-intel-ask].sx-b-fill{margin-top:8px}";
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   })();
 
