@@ -1372,6 +1372,8 @@ def j_gm_full_use(sb: H.Sandbox, c: Checks):
     c.ok(rc == 0 and "CLARITY AUDIT: PASS" in log, "glass-and-clarity: on a 390 px phone, in both themes, the pages on the design standard keep body and reading text at 16 px or more, every text at WCAG AA contrast and nothing scrolling sideways; the Life OS and the product site never gain small reading text", tail(log, 600))
     rc, log = H.sh(["python3", "guiding-map/tests/device_audit.py", str(out / "devices")], cwd=sb.clone, timeout=900)
     c.ok(rc == 0 and "DEVICE AUDIT: PASS" in log, "every-device: the Life OS and Vantage, open and locked, keep their form on Android and iPhone (SE to Pro Max), iPad both ways, a phone held sideways, a laptop and a large desktop: no sideways scroll, no cut-off word, finger-sized targets, the way in always on screen", tail(log, 600))
+    rc, log = H.sh(["python3", "guiding-map/tests/scroll_perf.py", str(out / "scroll.json")], cwd=sb.clone, timeout=600)
+    c.ok(rc == 0 and "OK: smooth on every tab" in log, "smooth scroll: on a Pixel 7 at 4x slower CPU, no endless animation runs while Today, Ask, Stack, Life Map, Career, Ops or Money scrolls, and the 95th-percentile frame is 20 ms or less", tail(log, 600))
 
 
 def _lc(sb: H.Sandbox, *args: str, extra_env: dict | None = None, timeout: int = 900) -> tuple[int, str]:
