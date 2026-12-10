@@ -8620,10 +8620,14 @@
       + "#gmNav button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}"
       + "#gmMoreSheet.on{display:block;position:fixed;left:0;right:0;bottom:0;top:0;z-index:440;background:rgba(5,10,20,.5)}"
       + "#gmMoreSheet .sh{position:absolute;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));background:var(--card);border-radius:16px 16px 0 0;padding:14px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:70vh;overflow:auto}"
-      + "#gmMoreSheet .sh button{background:var(--cardAlt);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px 4px;font:inherit;font-size:12px;font-weight:700;min-height:52px;cursor:pointer}"
+      + "#gmMoreSheet .sh button{background:var(--cardAlt);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px 4px;font:inherit;font-size:13px;font-weight:600;min-height:52px;cursor:pointer}"
       + "#gmMoreSheet .sh button.on{border-color:var(--gold);border-width:2px}"
       + "#gmMoreSheet .sh{max-height:calc(100vh - 140px);overflow-y:auto}"
-      + "#gmMoreSheet .gm-more-h{grid-column:1/-1;font-size:12px;font-weight:800;color:var(--muted);margin:0 2px -2px}"
+      + "#gmMoreSheet .gm-more-h{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--muted);margin:0 2px -2px}"
+      + "#gmMoreSheet .gm-more-all>.gm-more-h{margin:14px 4px 6px}#gmMoreSheet .gm-more-all>.gm-more-g+.gm-more-g{margin-top:8px}"
+      + "#gmMoreSheet .gm-more-search{grid-column:1/-1}#gmMoreSheet .gm-more-search input{display:block;width:100%;box-sizing:border-box;min-height:44px;margin:0;padding:0 16px;font-size:16px;border-radius:22px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text)}"
+      + "#gmMoreHits{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}#gmMoreHits[hidden]{display:none}#gmMoreSheet .sh.gm-more-q>:not(.gm-more-search):not(#gmMoreHits){display:none!important}"
+      + "#gmMoreSheet .sh #gmMoreHits button{text-align:start;padding:0 14px;min-height:48px;font-size:15px;font-weight:600}#gmMoreSheet .gm-more-none{font-size:15px;color:var(--muted);padding:8px 4px}"
       + "#gmMoreSheet .gm-more-all{grid-column:1/-1}"
       + "#gmMoreSheet .gm-more-rest{grid-column:1/-1}"
       + "#gmMoreSheet .gm-more-rest summary{cursor:pointer;font-weight:800;font-size:12.5px;padding:10px 4px;min-height:44px;display:flex;align-items:center;color:var(--muted)}"
@@ -8699,6 +8703,35 @@
       + "html:not([data-theme=dark]) #gmNoteEditor .gm-cl-box[aria-checked=true]::before{border-color:#1a56c4;background-color:#1a56c4}";
     document.head.appendChild(st);
   }
+  // Life areas for the More sheet (2026-12-10): short plain headings, every other screen in exactly one.
+  var MORE_GROUPS = [["Money", ["money", "growth", "career"]], ["Protection", ["risk", "deadlines", "cal"]],
+    ["Goals & growth", ["wheel", "plan", "score", "all", "commit", "systems", "stack", "guide", "book", "map", "life"]],
+    ["Family", ["kids", "breaks"]], ["Home", ["prop"]], ["Settings & data", ["ops", "arch"]]];
+  var _mfShown = [];
+  window.gmMoreFind = function (q) {
+    var sh = document.querySelector("#gmMoreSheet .sh"), out = document.getElementById("gmMoreHits");
+    if (!sh || !out) return 0;
+    q = String(q || "").trim();
+    if (q.length < 2) { sh.classList.remove("gm-more-q"); out.hidden = true; out.innerHTML = ""; _mfShown = []; return 0; }
+    var res = [];
+    try { res = window.gmFind ? window.gmFind(q) : []; } catch (e) { res = []; }
+    res = res.map(function (g) { return { kind: g.kind, items: g.items.filter(function (it) { return it.run || !it.go || fitsFact(it.go); }) }; }).filter(function (g) { return g.items.length; });
+    var n = res.reduce(function (a, g) { return a + g.items.length; }, 0);
+    if (!n && typeof window.gmFindFallback === "function") { try { var fb = window.gmFindFallback(); if (fb && fb.items && fb.items.length) res = [fb]; } catch (e) {} }
+    _mfShown = res;
+    out.innerHTML = res.map(function (g, gi) {
+      return '<div class="gm-more-h">' + esc(g.kind) + '</div>' + g.items.map(function (it, i) {
+        return '<button type="button" role="menuitem" class="gm-more-hit" onclick="gmMoreHit(' + gi + ',' + i + ')">' + esc(it.t) + '</button>'; }).join("");
+    }).join("") || '<div class="gm-more-none">Nothing found.</div>';
+    sh.classList.add("gm-more-q"); out.hidden = false;
+    return n;
+  };
+  window.gmMoreHit = function (gi, i) {
+    var g = _mfShown[gi], it = g && g.items[i]; if (!it) return;
+    window.gmNavMore(false);
+    if (typeof it.run === "function") { try { it.run(); } catch (e) {} return; }
+    if (it.go) window.gmNavGo(it.go);
+  };
   function navRender() {
     navCSS();
     var old = document.getElementById("gmNav"); if (old) old.parentNode.removeChild(old);
@@ -8712,6 +8745,9 @@
     });
     h += '<button class="' + (_navMore || inMore ? "on" : "") + '" data-gm="gmNavMore" aria-expanded="' + _navMore + '"><b aria-hidden="true">' + navIco('<path d="M4 7h16M4 12h16M4 17h16"/>') + '</b>More</button></nav>';
     var sh = '<div id="gmMoreSheet" class="' + (_navMore ? "on" : "") + '" role="dialog" aria-modal="true" aria-label="More" onclick="if(event.target===this)gmNavMore(false)"><div class="sh sx-lens" role="menu">';
+    // Search first (owner 2026-12-10, "do the More sheet the same way"): any screen or action by name, from the one Find
+    // engine (gmFind), so nothing here keeps its own index. While a search is typed the doors step aside for the answers.
+    sh += '<div class="gm-more-search"><input id="gmMoreFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search screens and actions" aria-label="Search screens and actions" oninput="gmMoreFind(this.value)"></div><div id="gmMoreHits" hidden></div>';
     // The vital few first, ordered by risk (Shield, then what is due, then what runs your life); everything else folded.
     // Start simple (owner, 2026-11-14: "terrified to start", "too heavy"): three doors until the person asks for everything.
     var SIMPLE = G("gm_simple", true) !== false;
@@ -8765,7 +8801,7 @@
     });
     var shownIds = FIRST.concat(unlocked.map(function (t) { return t[0]; }));
     var rest = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && shownIds.indexOf(t[0]) < 0 && fits(t); });
-    sh += '<div class="gm-more-h">First</div>';
+    sh += '<div class="gm-more-h">For you</div>';
     FIRST.forEach(function (id) { TABS.forEach(function (t) { if (t[0] === id && main.indexOf(id) < 0 && fits(t)) sh += tile(t); }); });
     unlocked.forEach(function (t) {
       var i = UNLOCK.indexOf(t[0]);
@@ -8774,7 +8810,7 @@
     if (SIMPLE) {
       sh += '<button role="menuitem" class="gm-show-all" onclick="gmSimple(false)">Show everything (' + rest.length + ' more)</button></div></div>';
     } else {
-      var restOpen = G("gm_more_all", false) || rest.some(function (t) { return t[0] === curTab; });
+      var restOpen = G("gm_more_all", true) !== false || rest.some(function (t) { return t[0] === curTab; });   // open: one tap each (2026-12-10)
       // Doors the person uses come first; a door not opened for 45 days, or never used, rests at the end by itself
       // (queue friction-meter). A new app has not had 45 days to learn from, so nothing rests yet, and a safety door
       // (Shield, deadlines) never rests. One use brings a door straight back out.
@@ -8801,8 +8837,17 @@
       if (known) active.sort(function (a, b) { var ia = known.indexOf(a[0]), ib = known.indexOf(b[0]); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || byUse(a, b); });
       else { active.sort(byUse); S_("gm_more_order", { w: wk, o: active.map(function (t) { return t[0]; }) }); }
       resting.sort(function (a, b) { var ua = useOf(a), ub = useOf(b); return ua.l < ub.l ? 1 : ua.l > ub.l ? -1 : 0; });
-      sh += '<details class="gm-more-all"' + (restOpen ? " open" : "") + ' ontoggle="gmMoreAll(this.open)"><summary>Everything else (' + rest.length + ')</summary><div class="gm-more-g">';
-      active.forEach(function (t) { sh += tile(t); });
+      sh += '<details class="gm-more-all"' + (restOpen ? " open" : "") + ' ontoggle="gmMoreAll(this.open)"><summary>Everything else (' + rest.length + ')</summary>';
+      // Grouped by life area, each under a short plain heading; inside a group the doors keep their order of use.
+      var grouped = {};
+      MORE_GROUPS.forEach(function (g) {
+        var ts = active.filter(function (t) { return g[1].indexOf(t[0]) >= 0; });
+        ts.forEach(function (t) { grouped[t[0]] = 1; });
+        if (ts.length) sh += '<div class="gm-more-h">' + g[0] + '</div><div class="gm-more-g">' + ts.map(function (t) { return tile(t); }).join("") + '</div>';
+      });
+      var other = active.filter(function (t) { return !grouped[t[0]]; });
+      if (other.length) sh += '<div class="gm-more-h">Other</div><div class="gm-more-g">' + other.map(function (t) { return tile(t); }).join("") + '</div>';
+      sh += '<div class="gm-more-g">';
       if (resting.length) {
         var restTabOpen = resting.some(function (t) { return t[0] === curTab; });
         sh += '<details class="gm-more-rest"' + (restTabOpen ? " open" : "") + '><summary>Resting (' + resting.length + ')</summary><div class="gm-more-g">';

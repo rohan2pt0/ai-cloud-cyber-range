@@ -30,7 +30,8 @@ setTimeout(() => {
     ok(JSON.stringify(first) === JSON.stringify(want), "the vital few come first, in risk order: " + first.join(","));
     ok(first[0] === "risk", "the Shield is the first tile");
     const fold = sheet.querySelector("details.gm-more-all");
-    ok(fold && !fold.open, "everything else is folded and closed by default");
+    // More, calm (2026-12-10): every other screen is one tap away, grouped by life area under short headings (test322).
+    ok(fold && fold.open && fold.querySelectorAll(".gm-more-h").length >= 3, "everything else is open by default, grouped by life area");
     ok(fold && /Everything else \(\d+\)/.test(fold.querySelector("summary").textContent), "the fold says how many");
     const main = ["today", "inbox", "okr", "ask"];
     const all = Array.from(sheet.querySelectorAll("button")).map(idOf).filter(Boolean);
