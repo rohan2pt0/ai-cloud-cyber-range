@@ -1,0 +1,1 @@
+Supply chain: the REA sandbox's ws, isomorphic-git, zod and fast-uri moved to patched versions (npm overrides, sandbox journey 8/8) and mkdocs-material to 9.7.7; cross-spawn stays accepted until the REA 7 move (Windows-only advisories, Linux sandbox with no network).
