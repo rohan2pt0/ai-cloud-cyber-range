@@ -1,0 +1,1 @@
+Dependencies: nine safe updates in one round (cryptography 51, FastAPI, httpx, uvicorn, setup-node 7, login-action 4, attest 4, compose patches); Postgres 19, n8n 3 and deploy-pages 5 held with a plan in the queue.
