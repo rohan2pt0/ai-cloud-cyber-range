@@ -20389,7 +20389,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return h + t2LaterHTML(c.slice(1));
   }
   function t2LaterHTML(rest) {
-    return '<details class="gm-later gm-t2-later"' + (rest.length ? "" : " hidden") + '><summary>Later (<span class="gm-t2-n">' + rest.length + '</span>) <span class="gm-t2-sub">· ranked by risk</span></summary><div class="gm-t2-rows">'
+    return '<details class="gm-later gm-t2-later"' + (rest.length ? "" : " hidden") + '><summary><span class="gm-t2-n">Later (' + rest.length + ')</span> <span class="gm-t2-sub">· ranked by risk</span></summary><div class="gm-t2-rows">'
       + rest.slice(0, 12).map(function (x) {
         return '<div class="gm-t2-row' + (x.unsaved ? " gm-unsaved" : "") + '"><div class="gm-t2-rt">' + x.text + '<div class="gm-t2-why">' + x.why + '</div>' + t2HowHTML(x.how) + '</div>' + t2Act(x, "btn-sm gm-t2-rb") + '</div>';
       }).join("") + '</div></details>';
@@ -20402,14 +20402,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var rows = [];
     HABITS.forEach(function (hb, i) { if (d3.indexOf(hb.id) < 0) rows.push({ id: hb.id, name: hb.name, icon: hb.icon, min: hb.min, tap: "tgHabit(" + i + ")" }); });
     myThree().forEach(function (hb) { rows.push({ id: hb.id, name: hb.name, icon: hb.icon, min: hb.min, tap: "tgMyHabit('" + esc(hb.id) + "')" }); });
+    h += '<div class="gm-t2-also">';
     if (rows.length) {
-      h += '<div class="gm-t2-also"><div class="gm-t2-k">Also today, if there is time</div>';
+      h += '<div class="gm-t2-k">Also today, if there is time</div>';
       rows.forEach(function (r) {
         var on = done.indexOf(r.id) >= 0;
         h += '<div class="gm-t2-hab' + (on ? " on" : "") + '"><button type="button" class="gm-t2-chk" aria-pressed="' + on + '" aria-label="' + esc(r.name) + '" onclick="' + r.tap + '">' + (on ? "✓" : "") + '</button>'
           + '<div class="gm-t2-hn"><div>' + esc(r.name) + '</div><div class="gm-t2-why">' + esc(String(r.min || "").replace(/^2-min floor:\s*/i, "Smallest version: ")) + '</div></div></div>';
       });
-      h += '</div>';
     }
     if (rec) h += '<div class="gm-t2-rec">Resting until ' + esc(rec.until.slice(0, 10)) + '. Nothing is stacking up. <button type="button" class="gm-link" data-gm="gmRecoveryOff">End early</button></div>';
     else if (broken.length) h += '<div class="gm-t2-rec">Recovery day: the smallest version counts today. Doing it keeps the habit alive.</div>';
@@ -20428,7 +20428,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<p class="gm-t2-why">Habits take about two months to become automatic. One miss does not hurt; two in a row starts a new habit, so after a miss the smallest version is the whole job.</p>'
       + (broken.length ? '<a href="#" class="gm-inl" onclick="gmSignSeen(\'' + dKey(new Date()) + ':habits\');return false">See the signs</a>' : "")
       + '</details>';
-    return h + '</div>';
+    return h + '</div></div>';   // the card, then the habit block
   }
   // Next up: the next events from now, in the person's own time zone; the whole day and the To Do items under See all.
   function t2CalHTML() {
@@ -20505,7 +20505,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + "#sections .gm-t2 .gm-t2-hn{flex:1;min-width:0;font-size:16px;color:var(--text);overflow-wrap:anywhere}"
       + "#sections .gm-t2 .gm-t2-chk{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--border);background:transparent;color:var(--text);font-size:18px;cursor:pointer;padding:0}"
       + "#sections .gm-t2 .gm-t2-hab.on .gm-t2-chk{background:var(--sx-sel-solid);border-color:transparent;color:#fff}"
-      + "#sections .gm-t2 .gm-t2-rec{font-size:14px;line-height:1.5;color:var(--text);margin:10px 2px 0}"
+      + "#sections .gm-t2 .gm-t2-rec{font-size:14px;line-height:1.5;color:var(--text);margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border)}"
+      + "#sections .gm-t2 .gm-t2-also > .gm-t2-k + .gm-t2-hab{margin-top:2px}#sections .gm-t2 .gm-t2-also > .gm-t2-how{margin-top:4px}"
       + "#sections .gm-t2 .gm-t2-hw{padding:8px 0;border-top:1px solid var(--border);font-size:15px;color:var(--text)}"
       + "#sections .gm-t2 .gm-t2-hw .hab-anchor{font-size:14px;line-height:1.5;margin:2px 0}"
       + "#sections .gm-t2 .gm-t2-ev{display:flex;gap:12px;align-items:baseline;padding:5px 0;font-size:16px;color:var(--text)}"
@@ -20536,7 +20537,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       }
     });
     var n = rows.children.length, cnt = later.querySelector(".gm-t2-n");
-    if (cnt) cnt.textContent = String(n);
+    if (cnt) cnt.textContent = "Later (" + n + ")";
     if (n) later.hidden = false;
     var more = sec.querySelector(".gm-t2-more");
     if (more) { var k = [].slice.call(more.children).filter(function (x) { return x.tagName !== "SUMMARY"; }).length, s = more.querySelector("summary"); if (s) s.textContent = "More for today (" + k + ")"; }
