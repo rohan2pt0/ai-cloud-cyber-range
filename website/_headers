@@ -14,6 +14,8 @@
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' mailto:
 /assess/
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' mailto:
+/nbfc/*
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' mailto:
 
 # The hosted apps hold a person's own data, so they get their own rules (doc 131). The Life OS and Vantage are single files with inline code, so
 # their policy forbids framing, plugins and a rewritten base address, but not inline scripts. Both sign in through a window of another site (OneDrive),
