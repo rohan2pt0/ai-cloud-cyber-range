@@ -1,0 +1,1 @@
+Phone walk on both hosts (tools/phone_walk.js): every page, tab, More tile and button tapped on a Pixel 7 and an iPhone SE; the two real breaks it found are fixed (the hub's worker error on the GitHub Pages copy, and Vantage's Add doing nothing when the box is empty).
