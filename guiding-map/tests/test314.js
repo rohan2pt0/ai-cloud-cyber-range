@@ -53,7 +53,7 @@ setTimeout(() => {
     const d = w.document, tmp = d.createElement("div"); tmp.innerHTML = w.gmVitalsHTML();
     const tiles = [...tmp.firstChild.children], texts = tiles.map(t => t.textContent.replace(/\s+/g, " ").trim());
     ok("five tiles", tiles.length === 5, texts.join(" | "));
-    ok("no tile shows a bare number ending in %", !texts.some(t => /\d\s*%/.test(t)), texts.join(" | "));
+    ok("no tile shows a percent without its base in words", !texts.some(t => /\d\s*%/.test(t) && !/%.*of income saved/.test(t)), texts.join(" | "));
     const buf = texts.find(t => /Buffer|Runway/.test(t)) || "";
     ok("buffer tile says months", /month/.test(buf), buf);
     ok("no tile shows an 'Nm' unit", !texts.some(t => /\d(\.\d)?m\b/.test(t)), texts.join(" | "));
