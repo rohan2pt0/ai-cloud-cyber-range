@@ -41,6 +41,10 @@ LOOK = ("Look (principle `glass-and-clarity`, docs/specs/glass-and-clarity.md): 
         "(governance/design.json, guiding-map/shared/lux.css), readable with no blur, each blur with a prefers-reduced-transparency "
         "fallback; never block pinch-zoom; body text 16 px or more on a phone, contrast 4.5:1 or more in both themes; targets 44 px; "
         "`python3 -m lifecycle.clarity` (seconds)")
+# a proven pattern before a new one (principle borrow-the-best, owner 2026-12-10): named in every brief that touches a screen
+PATTERNS = ("Patterns (principle `borrow-the-best`, governance/patterns.json): before designing the interaction, use the matching proven "
+            "pattern (smart default, show the total, undo not confirm, one-tap action, endowed progress, streak with grace, predict the input, "
+            "find and do, shuffle) with its guardrail; calm default kept, off switch, no guilt or fake urgency")
 UI_FILES = r"^(guiding-map|website|portal|exercise/web|docs/stylesheets)/.*\.(html|css|js)$|\.css$"
 UI_WORDS = set("screen screens page pages look looks design visual css style colour color colours colors theme dark light glass "
                "glow blur card cards button buttons tab tabs sheet layout font text readable reading zoom map chart icon".split())
@@ -130,6 +134,7 @@ def checks(files: list[str], task: str = "") -> list[str]:
             seen.append(what)
     if any(re.search(UI_FILES, f) for f in files) or words(task) & UI_WORDS:
         seen.append(LOOK)
+        seen.append(PATTERNS)
     return seen + ALWAYS
 
 
