@@ -1321,11 +1321,15 @@
   // ask-by-frequency: the numbers that change (investments, savings, spending, take-home) in one small card where money is
   // used, saved straight to the profile, with when they were last updated. No whole form, no second store.
   var NUMS = [["nw", "Investments (EPF, NPS, PPF, funds)"], ["sav", "Savings in the bank"], ["exp", "Monthly spending, not counting loan EMIs"], ["net", "Your monthly take-home"]];
-  window.gmNumbersCard = function () {
-    if (!profOK()) return "";
+  // How old the numbers that change are, in days (null: never updated since set-up), and the same in words. The calm Money tab reads it too.
+  window.gmNumsAge = function () {
     var at = Math.max(P.numsAt ? +new Date(P.numsAt) || 0 : 0, +P.balAt || 0);   // balances updated count too (owner 2026-11-20)
     var days = at ? Math.floor((Date.now() - at) / 864e5) : null;
-    var when = days === null ? "not updated since set-up" : days < 1 ? "updated today" : "updated " + days + (days === 1 ? " day" : " days") + " ago";
+    return { days: days, when: days === null ? "not updated since set-up" : days < 1 ? "updated today" : "updated " + days + (days === 1 ? " day" : " days") + " ago" };
+  };
+  window.gmNumbersCard = function () {
+    if (!profOK()) return "";
+    var ag = gmNumsAge(), days = ag.days, when = ag.when;
     var h = '<details class="road-col gm-nums"' + (days !== null && days > 31 ? " open" : "") + '><summary style="cursor:pointer;font-weight:800;font-size:13px">My numbers \u00b7 <span style="font-weight:500;color:var(--muted)">'
       + when + '</span></summary><div class="info" style="margin:6px 0 8px">The numbers that change. Update them here once a month; every screen uses them.</div>';
     NUMS.forEach(function (f) {
@@ -2534,6 +2538,7 @@
     try { return new Intl.NumberFormat(c.loc || "en-IN", { style: "currency", currency: c.cur || "INR", maximumFractionDigits: 0 }).format(Math.round(n)); }
     catch (e) { return "₹" + Math.round(n).toLocaleString("en-IN"); }
   }
+  window.gmRs = function (n) { return remRs({ cur: (window.P && P.cur) || "INR" }, n); };   // one money format for screens outside this block
   function remMo(n) { n = Math.max(0, Math.round(n)); return n + (n === 1 ? " month" : " months"); }
   function remDate(c, iso) { var d = llParse(iso); return d ? d.toLocaleDateString(c.loc || "en-IN", { day: "numeric", month: "short", year: "numeric" }) : ""; }
   function remTaxRange(c, base) {             // the tax a deduction saves: at the person's slab when known, else 20% to 30%, each plus 4% cess
@@ -9093,6 +9098,7 @@
       + '<button type="button" class="btn-sm" aria-label="Hide this for 30 days" style="background:transparent;color:var(--muted);font-size:16px;min-width:44px;min-height:44px;padding:4px 8px" data-gm="gmUnsavedDismiss">\u00d7</button></div>';
   }
   window.gmUnsavedDismiss = function () { S_("gm_unsaved_dismiss", ymd()); renderAll(); };
+  window.gmBkAgeDays = gmBkAgeDays;   // the calm Money tab reads the same backup age (reuse, not a copy)
   function calmTabs() {
     var bar = document.getElementById("tabBar");
     if (!bar || typeof TABS === "undefined") return;
@@ -9243,6 +9249,8 @@
     }
     if (krs.length && !G("gm_quarter_done", {})[qKeyNow()]) grade(); else if (opts.gradeOnly) { if (krs.length) grade(); else gmToast("No goals yet: start the quarterly check-in."); } else wheel();
   };
+  window.gmQuarterCardHTML = function (tab) { return quarterCardHTML(tab); };   // the calm Goals tab folds the card under More
+  window.gmQuarterDue = function () { return quarterDue(); };
   function quarterCardHTML(tab) {
     var due = quarterDue(), n = (S.okrs || []).length;
     // kaizen-1: a gold frame only while the check-in is due; once done it is a calm line. The calendar is a quiet link, not a third button.
@@ -13129,7 +13137,7 @@
     else if (curTab === "career") { box.innerHTML = careerHTML(); }
     else if (curTab === "prop") { box.innerHTML = propHTML(); }
     else if (curTab === "today" && calmOn()) { box.innerHTML = calmTodayHTML(); }
-    else if (curTab === "okr" || curTab === "wheel") { box.insertAdjacentHTML("afterbegin", quarterCardHTML(curTab)); }
+    else if (curTab === "okr" || curTab === "wheel") { if (!box.querySelector(".gm-calm-tab")) box.insertAdjacentHTML("afterbegin", quarterCardHTML(curTab)); }   // the calm Goals tab carries the card in its fold
     else if (curTab === "kids" && window.P) {
       var sec = box.querySelector(".section");
       if (sec) { var inf = sec.querySelector(".info"); if (!P.kids.length && inf) inf.outerHTML = kidAddHTML(true); else if (P.kids.length) sec.insertAdjacentHTML("beforeend", kidAddHTML(false)); }
@@ -16227,4 +16235,261 @@
     });
     render();
   };
+})();
+
+/* ── Calm Goals and Money (owner 2026-12-10: "fix the Goals and Money tabs the same way" as Today) ────────────────────
+   Each tab opens with one screen of essentials, in this order: a one-line picture of where the person stands (the hero),
+   ONE "Do this next" card chosen by code by risk (gmGoalsNext, gmMoneyNext: pure, ranked, no AI), the few things checked
+   most often, and ONE closed "More (n)" fold that holds the rest of the tab exactly as it was. Nothing is deleted: every
+   action stays in the page, at most two taps away (open the fold, tap). "Show everything" (gm_calm false) brings the old
+   layout back. The card, the fold and the way into it (gmCalmNextHTML, gmCalmFoldHTML, gmCalmGo) are shared, so any tab
+   can take the same shape. Held by tests/test318.js (Goals) and tests/test319.js (Money). */
+(function () {
+  "use strict";
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  function G(k, d) { try { var s = localStorage.getItem(k); if (s === null) return d; var v = JSON.parse(s); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function calmOn() { return G("gm_calm", true) !== false; }
+  function rs(n) { return typeof window.gmRs === "function" ? window.gmRs(n) : "₹" + Math.round(n).toLocaleString("en-IN"); }
+  function one(x) { return String(Math.round((+x || 0) * 10) / 10); }
+  function short(t, n) { t = String(t == null ? "" : t); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : t; }
+  function share(x) { return x < 0.13 ? "a little" : x < 0.38 ? "about a quarter" : x < 0.63 ? "about half" : x < 0.88 ? "about three quarters" : "nearly all"; }
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  var DAY = 864e5, _open = {};   // a fold stays as the person left it while they work inside it (each change re-renders the tab)
+
+  // ── shared: the card, the fold, the way in ──
+  function btnHTML(a, cls) {
+    if (!a) return "";
+    var how = a.gm ? ' data-gm="' + esc(a.gm) + '"' + (a.arg !== undefined ? ' data-arg="' + esc(a.arg) + '"' : "") : ' onclick="' + esc(a.js) + '"';
+    return '<button type="button" class="' + cls + '"' + how + '>' + esc(a.label) + '</button>';
+  }
+  window.gmCalmNextHTML = function (c) {
+    if (!c) return "";
+    return '<div class="gm-calm-next" role="region" aria-label="Do this next" data-next="' + esc(c.id) + '" data-risk="' + esc(c.risk) + '">'
+      + '<div class="gm-calm-k">Do this next</div><div class="gm-calm-t">' + esc(c.title) + '</div>'
+      + (c.why ? '<div class="gm-calm-w">' + esc(c.why) + '</div>' : "")
+      + '<div class="gm-calm-a">' + btnHTML(c.act, "btn btn-p") + btnHTML(c.alt, "gm-quiet") + '</div></div>';
+  };
+  window.gmCalmFoldHTML = function (tab, parts, inner) {
+    return '<details class="road-col gm-calm-more" data-tab="' + esc(tab) + '"' + (_open[tab] ? " open" : "") + ' ontoggle="gmCalmToggle(\'' + esc(tab) + '\',this.open)">'
+      + '<summary>More (' + parts.length + ') <span class="gm-calm-sum">· ' + esc(parts.join(", ")) + '</span></summary>'
+      + '<div class="gm-calm-in">' + inner + '</div></details>';
+  };
+  window.gmCalmToggle = function (tab, on) { _open[tab] = !!on; };
+  function reveal(el) {
+    for (var p = el; p; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) {
+      p.open = true; if (p.classList.contains("gm-calm-more")) _open[p.getAttribute("data-tab")] = true;
+    }
+  }
+  // Open every closed fold around the target, bring it into view and put the focus there (a control, or the place itself).
+  window.gmCalmGo = function (sel) {
+    var el = null; try { el = typeof sel === "string" ? document.querySelector("#sections " + sel) : sel; } catch (e) {}
+    if (!el) { var m = document.querySelector("#sections details.gm-calm-more"); if (!m) return false; el = m; }
+    reveal(el); if (el.tagName === "DETAILS") el.open = true;
+    try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+    var f = el.matches && el.matches("button, input, select") ? el : el.querySelector("button, input, select");
+    if (!f) { if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1"); f = el; }
+    try { f.focus({ preventScroll: true }); } catch (e) {}
+    return true;
+  };
+  // The tab's old content, without its old hero (the calm head carries the picture now).
+  function body(h) {
+    var box = document.createElement("div"); box.innerHTML = h;
+    var sec = box.querySelector(".section"); if (!sec) return null;
+    var hero = sec.querySelector(":scope > .gm-hero"); if (hero) hero.parentNode.removeChild(hero);
+    return sec.innerHTML;
+  }
+  function partsIn(html, list) { return list.filter(function (p) { return html.indexOf(p[0]) > -1; }).map(function (p) { return p[1]; }); }
+  function rowHTML(label, value, note) {
+    return '<div class="gm-calm-row"><span class="gm-calm-rl">' + esc(label) + (note ? '<small>' + esc(note) + '</small>' : "") + '</span><b>' + esc(value) + '</b></div>';
+  }
+
+  // ── Goals: what to do next, by risk ──
+  function quarter(now) {
+    var d = new Date(now), q0 = Math.floor(d.getMonth() / 3) * 3;
+    return { start: new Date(d.getFullYear(), q0, 1).getTime(), end: new Date(d.getFullYear(), q0 + 3, 0).getTime() };
+  }
+  // Every candidate gets a risk from 0 to 100, from the person's own goals; the highest is the one card. Pure: reads S, writes nothing.
+  window.gmGoalsNext = function (now) {
+    now = now || Date.now();
+    var okrs = typeof S !== "undefined" && S && Array.isArray(S.okrs) ? S.okrs : [], out = [], q = quarter(now), active = [];
+    okrs.forEach(function (o, oi) { if (o && !o.parked) active.push(oi); });
+    if (!active.length) out.push({ id: "first", risk: 60, title: "Set your first goal for this quarter", why: "Five minutes, all taps: rate the areas of your life, then pick up to three goals from the lowest.",
+      act: { label: "Start", gm: "gmQuarter" }, alt: { label: "Write my own", js: "addOKR()" } });
+    if (active.length > 3) out.push({ id: "wip", risk: 85, title: active.length + " goals at once is too many to move", why: "Carrying more than three is how people quietly drop them all. Park the two furthest from done; they keep their progress.",
+      act: { label: "Park two", gm: "gmGoalPark" } });
+    var due = false; try { due = typeof window.gmQuarterDue === "function" && !!window.gmQuarterDue(); } catch (e) {}
+    if (due && active.length) out.push({ id: "checkin", risk: 70, title: "Your quarterly check-in is due", why: "About five minutes, all taps: grade last quarter, then choose what this one is for.",
+      act: { label: "Start the check-in", gm: "gmQuarter" } });
+    var lim = typeof OKR_IDLE_DAYS === "number" ? OKR_IDLE_DAYS : 42;
+    active.forEach(function (oi) {
+      var o = okrs[oi], idle = 0; try { idle = typeof okrIdle === "function" ? okrIdle(o) : 0; } catch (e) {}
+      if (idle >= lim) out.push({ id: "idle-" + oi, risk: 60 + Math.min(10, Math.floor(idle / 7) - 6), title: "No movement on “" + short(o.o, 60) + "” for " + Math.floor(idle / 7) + " weeks",
+        why: "Decide, so it does not drift: keep it, make it smaller, or drop it and keep the lesson.", act: { label: "Keep it", js: "okrRecommit(" + oi + ")" }, alt: { label: "Make it smaller", js: "okrRescope(" + oi + ")" } });
+      (o.krs || []).forEach(function (kr, ki) {
+        var f = 0; try { f = +krFrac(kr) || 0; } catch (e) {}
+        if (f >= 1) return;
+        var dm = kr.dueMs || q.end, left = Math.ceil((dm - now) / DAY), where = kr.b !== undefined ? "now " + kr.c + ", aiming for " + kr.g + (kr.due ? " by " + kr.due : "") : "";
+        if (left < 0) {
+          out.push({ id: "over-" + oi + "-" + ki, risk: 80 + Math.min(10, Math.floor(-left / 7)), title: "“" + short(kr.t, 70) + "” is " + (-left) + (left === -1 ? " day" : " days") + " past its date",
+            why: "Say where it really is, then keep it with a new date or make it smaller." + (where ? " It is " + where + "." : ""), act: { label: "Update where it is", gm: "gmGoalNow", arg: oi + ":" + ki },
+            alt: { label: "Make it smaller", js: "okrRescope(" + oi + ")" } });
+          return;
+        }
+        var start = Math.min(q.start, o.at || q.start), el = dm > start ? Math.max(0, Math.min(1, (now - start) / (dm - start))) : 1, gap = el - f;
+        if (gap < 0.15) return;
+        out.push({ id: "behind-" + oi + "-" + ki, risk: Math.round(30 + 40 * gap + (left <= 30 ? 10 : 0)), title: "Move “" + short(kr.t, 70) + "” this week",
+          why: cap(share(el)) + " of its time is gone (" + left + (left === 1 ? " day" : " days") + " left) and it has " + (f > 0 ? "moved " + share(f) + " of the way" : "not moved yet") + (where ? ": " + where : "") + ".",
+          act: { label: "Update where it is", gm: "gmGoalNow", arg: oi + ":" + ki } });
+      });
+    });
+    if (!out.length) out.push({ id: "pace", risk: 5, title: "Every goal is on pace", why: "Keep it honest: one tap per result, once a month.", act: { label: "Update progress", js: "gmQuarter({gradeOnly:true})" } });
+    return out.sort(function (a, b) { return b.risk - a.risk; });
+  };
+  // One result, updated in one step: a number is asked for; a result without numbers opens where its taps are.
+  window.gmGoalNow = function (arg) {
+    var m = /^(\d+):(\d+)$/.exec(String(arg || "")); if (!m || typeof S === "undefined" || !S || !S.okrs) return;
+    var oi = +m[1], ki = +m[2], o = S.okrs[oi], kr = o && o.krs && o.krs[ki]; if (!kr) return;
+    if (kr.b === undefined || typeof gmPrompt !== "function") { var v = document.getElementById("krv" + oi + "_" + ki); window.gmCalmGo(v && v.closest ? v.closest(".kr") || v : null); return; }
+    gmPrompt("Where is it now? From " + okEsc(kr.b) + " to " + okEsc(kr.g), "now " + okEsc(kr.c), function (t) {
+      if (t === null || t === undefined) return; var n = String(t).replace(/,/g, "").trim(); if (n === "" || isNaN(+n)) return;
+      setKRNow(oi, ki, n); if (typeof gmToast === "function") gmToast("Saved. The score fills itself.");
+    });
+  };
+  function goalsHead() {
+    var okrs = (typeof S !== "undefined" && S && S.okrs) || [], now = Date.now(), q = quarter(now), on = 0, all = 0, rows = [];
+    okrs.forEach(function (o, oi) {
+      if (!o || o.parked) return;
+      var n = (o.krs || []).length, k = (o.krs || []).filter(function (x) { return krFrac(x) >= 0.6; }).length; on += k; all += n;
+      rows.push('<button type="button" class="gm-calm-row gm-calm-goal" data-gm="gmCalmGo" data-arg="#og' + oi + '"><span class="gm-calm-rl">' + esc(short(o.o, 52))
+        + '<small>' + k + ' of ' + n + (n === 1 ? ' result' : ' results') + ' on track</small></span><span class="gm-calm-bar" aria-hidden="true"><i style="width:' + Math.round(okrGrade(oi) * 100) + '%"></i></span></button>');
+    });
+    var left = Math.max(0, Math.ceil((q.end - now) / DAY) + 1);
+    return { hero: heroHTML(on, " of " + all, "Key results on track this quarter · " + left + " days left"), rows: rows };
+  }
+  function goalsCalmHTML(h) {
+    var inner = body(h); if (inner === null) return h;
+    var qc = ""; try { qc = typeof window.gmQuarterCardHTML === "function" ? window.gmQuarterCardHTML("okr") : ""; } catch (e) {}
+    inner = qc + inner;
+    var head = goalsHead(), next = window.gmGoalsNext()[0];
+    var upd = next && next.id === "pace" ? "" : (head.rows.length ? '<div class="gm-calm-quiet"><button type="button" class="gm-quiet" onclick="gmQuarter({gradeOnly:true})">Update progress</button></div>' : "");
+    var parts = partsIn(inner, [["okr-card", "your goals in full"], ["gm-qcard", "check-in"], ["gm-mission", "mission"], ["setStrengths", "strengths"], ["Dropped on purpose", "dropped goals"], ["gm-goal-parked", "parked goals"], ["gm-why", "what could go wrong"]]);
+    return '<div class="section active gm-calm-tab" data-calm="okr">' + head.hero + window.gmCalmNextHTML(next)
+      + (head.rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your goals">' + head.rows.slice(0, 3).join("") + '</div>' : "") + upd
+      + window.gmCalmFoldHTML("okr", parts, inner) + '</div>';
+  }
+
+  // ── Money: what to do next, by risk ──
+  function moneyFacts(E) {
+    var M = null; try { M = typeof P !== "undefined" && P && !P.example && typeof window.gmMoney === "function" ? window.gmMoney() : null; } catch (e) {}
+    var spend = M && M.spend > 0 ? M.spend : +(P && P.exp) || 0, buf = M && M.buffer ? M.buffer : null;
+    var monthly = buf && buf.gapM > 0 ? buf.gapM : spend, have = buf ? +buf.liquid || 0 : Math.max(0, +(P && P.sav) || 0);
+    var save = M && M.save !== null && M.save !== undefined ? M.save : +E.savRate || 0;
+    return { M: M, months: +E.emMonths || 0, goal: +E.emGoal || 6, monthly: monthly, have: have, save: save, surplus: +E.surplus || 0,
+      income: M ? M.income : +(P && P.net) || 0, spend: spend };
+  }
+  var MH_RISK = { "life-cover-gap": 90, "health-below-floor": 85, "debt-costly": 55 };
+  // Pure: the person's own numbers in, the ranked candidates out (highest risk first). Nothing is written.
+  window.gmMoneyNext = function (E) {
+    var out = []; if (!E || typeof P === "undefined" || !P) return out;
+    var x = moneyFacts(E);
+    if (x.surplus <= 0 && x.spend > 0) out.push({ id: "overspend", risk: 92, title: "More goes out than comes in", why: "About " + rs(-x.surplus) + " more leaves each month than arrives. The two biggest regular bills are the place to start.",
+      act: { label: "Show me how", gm: "gmCalmGo", arg: ".gm-csp" } });
+    if (x.goal > 0 && x.months < x.goal && x.monthly > 0) out.push({ id: "buffer", risk: Math.round(x.months < 1 ? 95 : 40 + 45 * (1 - x.months / x.goal)),
+      title: x.months < 1 ? "Build a one-month safety cushion first" : "Grow your safety cushion to " + x.goal + " months",
+      why: rs(x.have) + " covers " + one(x.months) + " of " + x.goal + " months of spending. " + rs(Math.max(0, x.goal * x.monthly - x.have)) + " more makes it whole, so the bills stay paid if pay stops.",
+      act: { label: "Show me how", gm: "gmCalmGo", arg: ".gm-pd-list .pd-step.current" }, alt: { label: "I have saved more", gm: "gmOpenNums" } });
+    var list = []; try { var c = typeof window.gmMhCtx === "function" ? window.gmMhCtx() : null; list = c && typeof window.gmMhScan === "function" ? window.gmMhScan(c) : []; } catch (e) {}
+    list.forEach(function (f) {
+      if (!f || !f.issue) return;
+      out.push({ id: "mh-" + f.issue + (f.pi !== undefined ? "-" + f.pi : ""), risk: MH_RISK[f.issue] || (f.tier === 1 ? 80 : f.tier === 2 ? 45 : 25), title: f.title, why: f.line,
+        act: { label: "Show me how", gm: "gmCalmGo", arg: '.gm-mh [data-issue="' + f.issue + '"]' } });
+    });
+    if (x.surplus > 0 && x.save < 15) out.push({ id: "save", risk: 50, title: "Keep more of each " + rs(100) + " that comes in",
+      why: "You keep about " + rs(x.save) + " of every " + rs(100) + "; " + rs(15) + " or more makes the plan work. One automatic transfer on payday does it.", act: { label: "Show me how", gm: "gmCalmGo", arg: ".gm-csp" } });
+    var bk = null;
+    try {
+      var quiet = window.gmBkAgeDays ? window.gmBkAgeDays(G("gm_unsaved_dismiss", "")) : null, ages = [];
+      if (!P.example && !(quiet !== null && quiet < 30) && window.gmBkAgeDays) {
+        ["gm_last_export", "gm_last_offsite", "gm_sync_od_last"].forEach(function (k) { var a = window.gmBkAgeDays(G(k, null)); if (a !== null) ages.push(a); });
+        bk = ages.length ? Math.min.apply(null, ages) : window.gmBkAgeDays(G("gm_first_open", ""));
+      }
+    } catch (e) {}
+    if (bk !== null && bk >= 8) out.push({ id: "backup", risk: 35 + Math.min(25, Math.floor(bk / 4)), title: bk + " days of money changes live only on this phone",
+      why: "One saved copy means a lost or broken phone costs you nothing.", act: { label: "Save a copy", gm: "gmExportNow" } });
+    var ag = null; try { ag = !P.example && typeof window.gmNumsAge === "function" ? window.gmNumsAge() : null; } catch (e) {}
+    if (ag && ag.days !== null && ag.days > 31) out.push({ id: "nums", risk: 30, title: "Your money numbers are " + ag.days + " days old", why: "Two minutes once a month keeps every screen true.",
+      act: { label: "Update my numbers", gm: "gmOpenNums" } });
+    if (!out.length) out.push({ id: "fine", risk: 0, title: "Your money is in shape", why: "Nothing needs you now. Update your numbers once a month to keep it true.", act: { label: "Update my numbers", gm: "gmOpenNums" } });
+    return out.sort(function (a, b) { return b.risk - a.risk; });
+  };
+  function moneyCalmHTML(h, E) {
+    var inner = body(h); if (inner === null) return h;
+    var x = moneyFacts(E), next = window.gmMoneyNext(E)[0], rows = [];
+    var hero = x.monthly > 0 ? heroHTML(one(x.months), " of " + x.goal + " months", "Of spending set aside for a bad month · " + rs(x.have))
+      : heroHTML(rs(x.have), "", "Set aside for a bad month");
+    if (x.income > 0) {
+      rows.push(rowHTML("Comes in each month", rs(x.income)));
+      rows.push(rowHTML("Goes out each month", rs(x.spend)));
+      rows.push(rowHTML(x.surplus >= 0 ? "Left over each month" : "Short each month", rs(Math.abs(x.surplus))));
+    }
+    var L = (P && Array.isArray(P.loans) ? P.loans : []).filter(function (l) { return l && (+l.remaining > 0 || +l.emi > 0); });
+    if (L.length) rows.push(rowHTML(L.length === 1 ? "One loan" : L.length + " loans", rs(L.reduce(function (s, l) { return s + (+l.remaining || 0); }, 0)) + " owed",
+      rs(L.reduce(function (s, l) { return s + (+l.emi || 0); }, 0)) + " a month"));
+    var ag = null; try { ag = typeof window.gmNumsAge === "function" && P && !P.example ? window.gmNumsAge() : null; } catch (e) {}
+    var upd = next && next.act && next.act.gm === "gmOpenNums" ? "" : '<div class="gm-calm-quiet"><button type="button" class="gm-quiet" data-gm="gmOpenNums">Update my numbers' + (ag ? ' · ' + esc(ag.when) : "") + '</button></div>';
+    var parts = partsIn(inner, [["gm-money-top", "where it goes"], ["gm-levers", "ways to save"], ["gm-nums", "my numbers"], ["gm-rs", "real spending"], ["gm-two", "two of you"],
+      ["gm-members", "who earns"], ["gm-mh", "money health"], ["gm-pd-list", "the money plan"], ["gm-csp", "the four-number budget"]]);
+    if (!parts.length) parts = ["the full money view"];
+    return '<div class="section active gm-calm-tab" data-calm="money">' + hero + window.gmCalmNextHTML(next)
+      + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your month">' + rows.join("") + '</div>' : "") + upd
+      + window.gmCalmFoldHTML("money", parts, inner) + '</div>';
+  }
+
+  // ── the hooks: the last wrappers, so they hold everything the others added ──
+  if (typeof renderOKR === "function") { var _rOkr = renderOKR; renderOKR = function (E) {
+    var h = _rOkr(E); if (!calmOn()) return h;
+    try { return goalsCalmHTML(h); } catch (e) { try { console.log(e); } catch (x) {} return h; }
+  }; }
+  if (typeof renderMoney === "function") { var _rMon = renderMoney; renderMoney = function (E) {
+    var h = _rMon(E); if (!calmOn()) return h;
+    try { return moneyCalmHTML(h, E); } catch (e) { try { console.log(e); } catch (x) {} return h; }
+  }; }
+  // A new tab opens calm: the folds close when the person moves to another tab.
+  var _gt = window.goTab;
+  if (typeof _gt === "function") window.goTab = function () { _open = {}; return _gt.apply(this, arguments); };
+  // "Update my numbers" opens the card even while it sits in the closed fold.
+  var _nums = window.gmOpenNums;
+  if (typeof _nums === "function") window.gmOpenNums = function () {
+    var d = document.querySelector("#sections details.gm-nums"); if (d) reveal(d);
+    return _nums.apply(this, arguments);
+  };
+
+  // ── the look: tokens only (governance/design.json); body 16 px, secondary 13 px, targets 44 px ──
+  try {
+    var st = document.createElement("style"); st.id = "gmCalmCss";
+    st.textContent = ".gm-calm-next{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin:12px 0}"
+      + ".gm-calm-k{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}"
+      + ".gm-calm-t{font-size:18px;font-weight:800;line-height:1.35;margin:6px 0 4px;color:var(--text);overflow-wrap:anywhere}"
+      + ".gm-calm-w{font-size:16px;line-height:1.5;color:var(--text);max-width:75ch}"
+      + ".gm-calm-a{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}"
+      + ".gm-calm-a .btn-p{min-height:44px;margin:0}"
+      + "html body .gm-calm-tab .gm-quiet{font-size:16px;min-height:44px;margin:0;padding:8px 4px;color:var(--text)}"
+      + ".gm-calm-rows{margin:4px 0 6px}"
+      + ".gm-calm-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 2px;border:0;border-top:1px solid var(--border);background:none;width:100%;font:inherit;font-size:16px;color:var(--text);text-align:start}"
+      + ".gm-calm-row b{font-weight:800;white-space:nowrap}"
+      + "button.gm-calm-row{cursor:pointer}"
+      + ".gm-calm-rl{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}"
+      + ".gm-calm-rl small{font-size:13px;color:var(--muted);margin-top:2px}"
+      + ".gm-calm-bar{flex:0 0 72px;height:6px;border-radius:3px;background:var(--cardAlt);overflow:hidden}"
+      + ".gm-calm-bar i{display:block;height:100%;border-radius:inherit;background:var(--teal,var(--muted))}"
+      + ".gm-calm-quiet{display:flex;justify-content:flex-start;margin:0 0 8px}"
+      + "details.gm-calm-more{margin-top:10px}"
+      + "details.gm-calm-more>summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:16px;font-weight:800;color:var(--text)}"
+      + ".gm-calm-sum{font-size:13px;font-weight:500;color:var(--muted)}"
+      + ".gm-calm-in{margin-top:10px}"
+      // the laptop two-column grid is for a picture beside its text; the calm tab is one column of essentials
+      + "@media (min-width:1024px){html body #sections .section.active.gm-calm-tab.gm-calm-tab{display:block}}";
+    document.head.appendChild(st);
+  } catch (e) {}
 })();
