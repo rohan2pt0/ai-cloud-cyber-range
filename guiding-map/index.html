@@ -223,7 +223,13 @@
      until the Life OS has drawn its own first screen; a locked app is locked from the very first frame. A 4-second release
      means a script error can never leave a blank page. -->
 <style>html.gm-boot body>*:not(#gmLock),html.gm-locked body>*:not(#gmLock){visibility:hidden}html.gm-boot,html.gm-boot body,html.gm-locked,html.gm-locked body{background:#0b1628}</style>
-<script>(function(){var d=document.documentElement;d.classList.add("gm-boot");try{var lk=localStorage.getItem("gm_lock");if(lk&&lk.indexOf('"off":true')<0)d.classList.add("gm-locked");}catch(e){}setTimeout(function(){d.classList.remove("gm-boot");},4000);})();</script>
+<script>
+/* Boot guard (owner 2026-12-10: on a phone the old desktop layout showed because the app stopped part-way while starting).
+   Remember the first errors while the app starts, so the failsafe can say what broke and the person can copy it to us.
+   Only the error message and where it happened are kept: never a value from the person's data. */
+window.gmBootErrors = [];
+window.addEventListener("error", function (e) { try { if (window.gmBootErrors.length < 3) window.gmBootErrors.push(String((e && e.message) || "error").slice(0, 200) + " @" + ((e && e.lineno) || 0) + ":" + ((e && e.colno) || 0)); } catch (x) {} });
+(function(){var d=document.documentElement;d.classList.add("gm-boot");try{var lk=localStorage.getItem("gm_lock");if(lk&&lk.indexOf('"off":true')<0)d.classList.add("gm-locked");}catch(e){}setTimeout(function(){d.classList.remove("gm-boot");},4000);})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>The Guiding Map</title>
 <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
@@ -23978,8 +23984,34 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
 
 </script>
 <script>
-/* Failsafe: if the ops layer ever fails to boot, say so loudly instead of silently degrading. */
-window.addEventListener("load",function(){ if(typeof window.gmSyncInit!=="function"){ var b=document.createElement("div"); b.style.cssText="background:#991b1b;color:#fff;padding:10px 14px;font-size:12px;font-weight:700;"; b.textContent="\u26a0 Ops layer failed to load \u2014 tabs, sync and nudges are unavailable. Redeploy the full build (see DEPLOY.md)."; document.body.insertBefore(b,document.body.firstChild); } });
+/* Failsafe: if the app did not finish starting (the ops layer missing, or on a phone the bottom bar never drawn), say so calmly,
+   offer Reload, and let the person copy what broke (the error, the build, which stored keys exist; never their values), so the
+   cause gets fixed instead of the old layout showing silently (owner 2026-12-10). */
+window.addEventListener("load", function () { setTimeout(function () {
+  try {
+    var phone = (window.innerWidth || 0) <= 700, opsOk = typeof window.gmSyncInit === "function";
+    var navOk = !phone || !!document.getElementById("gmNav");
+    if (opsOk && navOk) return;
+    if (document.getElementById("gmBootFail")) return;
+    var errs = (window.gmBootErrors || []).slice(0, 3);
+    var keys = []; try { for (var i = 0; i < localStorage.length && i < 200; i++) keys.push(localStorage.key(i)); } catch (e) {}
+    var build = ""; try { build = (document.querySelector('script[src*="sw.js"]') || {}).src || ""; } catch (e) {}
+    var details = "Life OS did not finish starting\n" + (errs.length ? errs.join("\n") : "no error caught") + "\nops: " + opsOk + " · nav: " + navOk
+      + "\nwidth: " + window.innerWidth + " · " + navigator.userAgent + "\nkeys: " + keys.sort().join(", ");
+    var b = document.createElement("div"); b.id = "gmBootFail"; b.setAttribute("role", "alert");
+    b.style.cssText = "position:sticky;top:0;z-index:600;margin:8px;padding:14px 16px;border-radius:16px;background:var(--card,#fff);color:var(--text,#111);border:1px solid var(--border,#ccc);font:16px/1.5 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.18)";
+    b.innerHTML = '<div style="font-weight:700">The app did not finish starting on this device.</div>'
+      + '<div style="font-size:14px;color:var(--muted,#555);margin:4px 0 10px">Your data is safe. Reload usually fixes it; if not, copy the details and send them to us.</div>'
+      + '<button type="button" id="gmBootReload" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#1a56c4;color:#fff;font:inherit;font-weight:600;margin-right:8px">Reload</button>'
+      + '<button type="button" id="gmBootCopy" style="min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--border,#ccc);background:transparent;color:inherit;font:inherit">Copy details</button>';
+    document.body.insertBefore(b, document.body.firstChild);
+    document.getElementById("gmBootReload").onclick = function () { location.reload(); };
+    document.getElementById("gmBootCopy").onclick = function () {
+      var done = function () { document.getElementById("gmBootCopy").textContent = "Copied"; };
+      try { navigator.clipboard.writeText(details).then(done, function () { prompt("Copy these details:", details); }); } catch (e) { prompt("Copy these details:", details); }
+    };
+  } catch (e) {}
+}, 1500); });
 </script>
 </body>
 </html>
