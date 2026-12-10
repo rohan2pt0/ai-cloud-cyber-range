@@ -4791,11 +4791,11 @@
     var nwPct = (ainc && age && mult > 0) ? Math.round(nw / (mult * ainc) * 100) : 0;
 
     return [
-      { l: "Today", v: d3 + "/3", c: d3 === 3 ? "var(--green)" : d3 ? "var(--amber)" : "var(--red)", t: "today" },
-      { l: "Stack", v: stackPct + "%", c: stackPct >= 80 ? "var(--green)" : stackPct >= 40 ? "var(--amber)" : "var(--red)", t: "stack" },
-      { deps: ["fFixed", "ef"], l: "Runway", v: runway ? (runway > 120 ? "120m+" : runway.toFixed(1) + "m") : "\u2014", c: !runway ? "var(--muted)" : runway >= rwAim ? "var(--green)" : runway >= rwAim / 2 ? "var(--amber)" : "var(--red)", t: "life" },
-      { deps: ["minc", "fEF", "fSip"], l: "Saving", v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
-      { deps: ["age", "inc", "nw"], l: "Net worth", v: nwPct ? nwPct + "%" : "\u2014", c: nwPct >= 100 ? "var(--green)" : nwPct >= 60 ? "var(--amber)" : "var(--red)", t: "life" }
+      { l: "Today", v: d3 + "/3", u: "done", c: d3 === 3 ? "var(--green)" : d3 ? "var(--amber)" : "var(--red)", t: "today" },
+      { l: "Stack", v: hit + "/" + tot, u: "steps done", pct: stackPct, c: stackPct >= 80 ? "var(--green)" : stackPct >= 40 ? "var(--amber)" : "var(--red)", t: "stack" },
+      { deps: ["fFixed", "ef"], l: "Runway", u: "months", v: runway ? (runway > 120 ? "120+" : runway.toFixed(1)) : "\u2014", c: !runway ? "var(--muted)" : runway >= rwAim ? "var(--green)" : runway >= rwAim / 2 ? "var(--amber)" : "var(--red)", t: "life" },
+      { deps: ["minc", "fEF", "fSip"], l: "Saving", u: "saved a month", v: !save ? "\u2014" : saveBad ? "check" : (save < 0 ? "\u2212" : "") + "\u20b9" + (function (n) { n = Math.abs(n); return n >= 100000 ? (n / 100000).toFixed(1).replace(/\.0$/, "") + "L" : Math.round(n / 1000) + "k"; })(save * inc / 100), c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
+      { deps: ["age", "inc", "nw"], l: "Net worth", u: "years of income, aim " + (Math.round(mult * 10) / 10), v: nwPct ? (Math.round(nw / ainc * 10) / 10) + "\u00d7" : "\u2014", c: nwPct >= 100 ? "var(--green)" : nwPct >= 60 ? "var(--amber)" : "var(--red)", t: "life" }
     ];
   }
   window.gmVitalsHTML = function () { return vitalsHTML(); };   // simpleToday (another scope) folds the numbers
@@ -4816,16 +4816,17 @@
         // calm dash, never "low". Today turns from watch (building) to good (strong) only when all three are done.
         if (v.l === "Today") st = v.v === "3/3" ? "good" : v.v === "0/3" ? "" : "watch";
         // kaizen-1: a foundation stack nobody has started is an invitation, not an alarm (no red for 'not begun')
-        else if (v.l === "Stack" && v.v === "0%") st = "";
+        else if (v.l === "Stack" && !v.pct) st = "";
         else st = v.c === "var(--green)" ? "good" : v.c === "var(--amber)" ? "watch" : v.c === "var(--red)" ? "low" : "";
       }
-      var word = st ? STATE_WORD[st] : (exampleNums && !empty && v.deps ? "example" : v.l === "Stack" && v.v === "0%" && !exampleNums ? "start" : "");   // say why a tile has no colour
-      h += '<div role="button" tabindex="0" aria-label="' + esc(v.l) + ': ' + esc(v.v) + (word ? " (" + word + ")" : "") + '. Open the tab that changes this."'
+      var word = st ? STATE_WORD[st] : (exampleNums && !empty && v.deps ? "example" : v.l === "Stack" && !v.pct && !exampleNums ? "start" : "");   // say why a tile has no colour
+      h += '<div role="button" tabindex="0" aria-label="' + esc(v.l) + ': ' + esc(v.v) + (v.u && !empty ? " " + esc(v.u) : "") + (word ? " (" + word + ")" : "") + '. Open the tab that changes this."'
         + ' onclick="goTab(\'' + v.t + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goTab(\'' + v.t + '\');}"'
         + (st ? ' class="sx-state-' + st + '" data-state="' + st + '"' : "") + '>'
         + '<div class="gm-vv" style="font-size:15px;white-space:nowrap;font-weight:600;color:var(--text);line-height:1.15;font-variant-numeric:tabular-nums">' + v.v + '</div>'
-        + '<div style="font-size:10.5px;color:var(--muted);font-weight:600;margin-top:3px;white-space:nowrap">' + v.l + '</div>'
-        + (word ? '<div style="font-size:10px;font-weight:600;color:var(--text);margin-top:2px">' + word + '</div>' : "") + '</div>';
+        + '<div class="gm-vl" style="font-size:11px;color:var(--muted);font-weight:600;margin-top:3px;white-space:nowrap">' + v.l + '</div>'
+        + (v.u && !empty ? '<div class="gm-vl" style="font-size:11px;color:var(--muted);line-height:1.25">' + esc(v.u) + '</div>' : "")
+        + (word ? '<div style="font-size:11px;font-weight:600;color:var(--text);margin-top:3px;display:flex;align-items:center;gap:5px"><span class="gm-dot" aria-hidden="true" style="background:' + (st === "good" ? "var(--green)" : st === "watch" ? "var(--amber)" : st === "low" ? "var(--red)" : "var(--muted)") + '"></span>' + word + '</div>' : "") + '</div>';
     });
     return h + '</div>';
   }
@@ -10688,7 +10689,7 @@
         + ".gm-d3 .tile{border-radius:12px;padding:16px;transition:background-color 200ms cubic-bezier(.2,.8,.2,1),border-color 200ms cubic-bezier(.2,.8,.2,1),transform 150ms cubic-bezier(.2,.8,.2,1)}"
         + ".gm-d3 .tile:active{transform:scale(.985)}"
         + ".gm-d3 .nm{font-size:16px;font-weight:600}.gm-d3 .fl{font-size:14px;line-height:1.5}.gm-d3 .foot{font-size:14px;margin-top:16px}"
-        + "#gmVitals.gm-inline{gap:8px}#gmVitals.gm-inline > div{border-radius:12px!important;box-shadow:none!important}#gmVitals.gm-inline > div:not([data-state]){background:var(--card)!important;border:1px solid var(--border)!important}"
+        + "#gmVitals.gm-inline{gap:8px}#gmVitals.gm-inline > div{border-radius:12px!important;box-shadow:none!important}#gmVitals.gm-inline > div.sx-state-good,#gmVitals.gm-inline > div.sx-state-watch,#gmVitals.gm-inline > div.sx-state-low{background:var(--card)!important;background-image:none!important;border:1px solid var(--border)!important;box-shadow:none!important}#gmVitals.gm-inline > div[data-state] *{color:var(--text)!important}#gmVitals.gm-inline > div[data-state] .gm-vl{color:var(--muted)!important}#gmVitals.gm-inline > div:not([data-state]){background:var(--card)!important;border:1px solid var(--border)!important}"
         + ".gm-action{min-height:44px;border-radius:999px;padding:0 20px}"
         + "#gmNav{box-shadow:none}#gmNav button{font-weight:500}"
         // Buttons (premium.buttons): primary = solid ink with a leaf rim, one per screen; secondary = outlined with --edge
@@ -10901,7 +10902,7 @@
     // Three rings, after the activity rings people close every day (owner, 2026-11-12): the daily three in gold, the Stack in
     // teal, the Shield in red velvet. Closing a loop is a strong pull; each ring sweeps in on open and glows when closed.
     var stp = 0, shp = 0;
-    try { var sv = vitals().filter(function (x) { return x.t === "stack"; })[0]; stp = Math.max(0, Math.min(100, parseInt(sv && sv.v, 10) || 0)); } catch (e) {}
+    try { var sv = vitals().filter(function (x) { return x.t === "stack"; })[0]; stp = Math.max(0, Math.min(100, sv && sv.pct || 0)); } catch (e) {}
     try { var rs = RISKS.filter(function (x) { return !isArchived("r", x.id); }); shp = rs.length ? Math.round(rs.reduce(function (a, x) { return a + sysPct(x, "r"); }, 0) / rs.length) : 0; } catch (e) {}
     function ring(rr, pct, grad, cls) {
       var cc = 2 * Math.PI * rr, of = cc * (1 - pct / 100);
