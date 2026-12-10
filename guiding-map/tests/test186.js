@@ -26,20 +26,23 @@ setTimeout(() => {
   const mfold = ms.querySelector("details.gm-simple-more"), att = ms.querySelector(".gm-vitals-attn");
   const attTiles = att ? [...att.children].filter(x => x.getAttribute("data-state")) : [];
   const states = attTiles.map(x => x.getAttribute("data-state"));
-  ok("simple: the numbers at risk sit right after the daily three", !!att && !!md3 && md3.nextElementSibling === att && !mfold.contains(att), att ? "not after the three" : "no strip");
+  // Today, calm and risk-first (owner 2026-12-10): the numbers at risk lead ONE quiet "Your numbers" line under the greeting,
+  // which says how many need a look; the fine ones wait after them, inside the same fold.
+  const mnums = ms.querySelector("details.gm-numbers");
+  ok("simple: the numbers at risk lead the Your numbers line, before the daily three", !!att && !!md3 && !!mnums && mnums.contains(att) && (mnums.compareDocumentPosition(md3) & 4) && /need a look/.test(mnums.querySelector("summary").textContent) && !mfold.contains(att), att ? "not in Your numbers" : "no strip");
   ok("simple: only red and amber numbers are in view", states.length > 0 && states.every(s => s === "low" || s === "watch"), states.join(","));
   ok("simple: worst first, red before amber", states.indexOf("low") >= 0 && (states.indexOf("watch") < 0 || states.indexOf("low") < states.indexOf("watch")), states.join(","));
   const allTiles = [...md.querySelectorAll("#gmVitals > div, .gm-vitals-attn > div")];
   const risk = allTiles.filter(x => { const s = x.getAttribute("data-state"); return s === "low" || s === "watch"; });
   ok("simple: every red and amber number is in view", !!att && risk.length === attTiles.length && risk.every(x => att.contains(x)), risk.length + " risk, " + attTiles.length + " shown");
   const greens = [...md.querySelectorAll("#gmVitals > div")].filter(x => x.getAttribute("data-state") === "good");
-  ok("simple: every number that is fine waits in More for today", greens.length > 0 && greens.every(x => mfold.contains(x) && !(att && att.contains(x))), greens.length + " good in view or loose");
+  ok("simple: every number that is fine waits after them, folded", greens.length > 0 && greens.every(x => mnums.contains(x) && !(att && att.contains(x)) && (att.compareDocumentPosition(x) & 4)), greens.length + " good in view or loose");
 
   const gd = g.document, gs = gd.querySelector("#sections .section.active"), gd3 = gs.querySelector(".gm-d3"), gfold = gs.querySelector("details.gm-simple-more");
   ok("all fine: no number at risk is in view", !gs.querySelector(".gm-vitals-attn"));
-  const calm = gs.querySelector(".gm-all-fine");
-  ok("all fine: one calm line right after the daily three", !!calm && gs.querySelectorAll(".gm-all-fine").length === 1 && gd3.nextElementSibling === calm && /fine/i.test(calm.textContent), calm ? calm.textContent : "none");
+  const gnums = gs.querySelector("details.gm-numbers"), calm = gnums && gnums.querySelector("summary");
+  ok("all fine: one calm line says so", !!calm && /all fine/i.test(calm.textContent) && (gnums.compareDocumentPosition(gd3) & 4), calm ? calm.textContent : "none");
   const gv = gd.getElementById("gmVitals");
-  ok("all fine: nothing else numeric shows; the numbers wait in More for today", !!gv && gfold.contains(gv) && !gs.querySelector(":scope > #gmVitals"), gv ? "loose" : "no vitals");
+  ok("all fine: nothing else numeric shows; the numbers wait under that line", !!gv && gnums.contains(gv) && !gnums.open && !gs.querySelector(":scope > #gmVitals"), gv ? "loose" : "no vitals");
   console.log("test186 simple: only red and amber in view: " + P + " passed, " + F + " failed"); if (F) { e.forEach(x => console.log("  " + x)); process.exit(1); } process.exit(0);
 }, 1500);
