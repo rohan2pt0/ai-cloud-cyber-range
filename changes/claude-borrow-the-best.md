@@ -1,0 +1,1 @@
+Principle borrow-the-best: the world's most-used apps' best features, chosen by numbers (filings, peer-reviewed research, platform data) and ranked 80/20, are now a design-pattern catalogue (governance/patterns.json, 14 patterns, each with its source and guardrail) that every build brief names when it touches a screen; research in docs/specs/borrow-the-best.md.
