@@ -8,7 +8,7 @@ const prof = { name: "Fake", dob: "1990-05-15", country: "India", cur: "INR", gr
 const dom = new JSDOM(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"), { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
   beforeParse(w) {
     w.localStorage.setItem("sovP", JSON.stringify(prof));
-    w.localStorage.setItem("gm_calm", "false");
+    w.localStorage.setItem("gm_calm", "false"); w.localStorage.setItem("gm_calm_v", "2");
     w.matchMedia = (q) => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     w.confirm = () => false; w.alert = () => {}; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline")); } });
 setTimeout(() => {

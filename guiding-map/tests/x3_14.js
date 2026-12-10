@@ -16,7 +16,7 @@ const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 
     w.localStorage.setItem("sovP", JSON.stringify(Object.assign({}, real, { example: true })));
     w.localStorage.setItem("gm_example_fields", JSON.stringify({ gross: 1, net: 1, exp: 1 }));
     w.localStorage.setItem("gm_simple", "false"); w.localStorage.setItem("gm_mine_done", "true");
-    w.localStorage.setItem("gm_calm", "false");
+    w.localStorage.setItem("gm_calm", "false"); w.localStorage.setItem("gm_calm_v", "2");
     w.localStorage.setItem("gm_first_open", JSON.stringify(dayAgo(2)));
     w.matchMedia = (q) => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     w.confirm = () => false; w.alert = () => {}; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline")); } });
