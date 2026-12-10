@@ -18208,6 +18208,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + "header{padding:10px 14px}header .lt2,#app_ver{display:none}header .lt1{font-family:inherit;font-weight:700;font-size:16px;letter-spacing:-.01em}"
       + "header .hdr-btn{font-size:12.5px;padding:7px 12px}#themeBtn,header .gm-hide-hdr{display:none}"
       + ".gm-menu-btn{font-size:18px!important;line-height:1;padding:4px 12px!important;margin-left:6px}"
+      + "header .gm-find-btn{margin-inline-start:auto!important}header .gm-menu-btn{margin-inline-start:8px!important}"
+      + ".sx-row.sx-danger b{color:var(--red)}"
       + ".road-col,.okr-card,.kc{border-radius:16px;box-shadow:var(--shadow)}"
       + ".road-col{padding:14px}.info{border-radius:12px;font-size:13px;line-height:1.55}"
       // ui-rules-lint slice 3: on a wide screen, running text keeps a readable measure (at most ~75 characters a line)
@@ -18977,8 +18979,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var ver = (document.getElementById("app_ver") || {}).textContent || "";
     var dark = curTheme() === "dark", installed = !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
     var go = '<svg class="sx-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-    function row(icon, title, desc, act) {
-      return '<button type="button" class="sx-row" onclick="' + act + '">' + icon + '<div><b>' + title + '</b>' + (desc ? '<span>' + desc + '</span>' : "") + '</div>' + go + '</button>';
+    // Calm (owner 2026-12-10, "do the header and menu the same way"): every row is a line icon and a plain title, one tap;
+    // a short value (when a copy was saved) sits on the right; no explanations in the sheet.
+    function row(icon, title, val, act, cls) {
+      return '<button type="button" class="sx-row' + (cls ? " " + cls : "") + '" onclick="' + act + '">' + icon + '<div><b>' + title + '</b></div>' + (val ? '<span class="sx-val">' + val + '</span>' : "") + go + '</button>';
     }
     function sw(title, on, act) {
       return '<button type="button" class="sx-row" role="switch" aria-checked="' + on + '" onclick="' + act + '"><div><b>' + title + '</b></div><span class="sx-val">' + (on ? "On" : "Off") + '</span></button>';
@@ -18998,31 +19002,44 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<button type="button" class="sx-tile" onclick="gmClose();toggleTheme()">' + SXI.theme + (dark ? "Light" : "Dark") + '<small>theme</small></button>'
       + '<button type="button" class="sx-tile" data-gm="gmGo" data-arg="hub.html">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
       + '</div>'
+      // You: what is used most, first
       + '<div class="sx-rows sx-group">'
-      + row(SXI.person, "Edit profile", "Name, family, income and retirement age", "gmClose();editProfile()")
-      + row(SXI.life, "Your life", "Choose what applies to you", "gmClose();gmMineSheet()")
-      + (bkDue ? "" : row(SXI.save, "Save a copy", "Encrypted \u00b7 " + bkAge, "gmClose();gmExportNow()"))
+      + row(SXI.person, "Edit profile", "", "gmClose();editProfile()")
+      + row(SXI.life, "Your life", "", "gmClose();gmMineSheet()")
+      + (bkDue ? "" : row(SXI.save, "Save a copy", bkAge.replace(/^last /, ""), "gmClose();gmExportNow()"))
       + '</div>'
       + '<div class="sx-head">Preferences</div><div class="sx-rows sx-group">'
-      + '<details class="gm-menu-more sx-fold"><summary class="sx-row">' + SXI.gear + '<div><b>Settings (6)</b><span>Your life, motion, suggestions, light, thought</span></div><span class="sx-val">' + SXI.chev + '</span></summary>'
+      + '<details class="gm-menu-more sx-fold"><summary class="sx-row">' + SXI.gear + '<div><b>Settings (6)</b></div><span class="sx-val">' + SXI.chev + '</span></summary>'
       + '<div class="sx-sub">'
-      + row(SXI.life, "Your life: what applies to you", "Change what the app shows you", "gmClose();gmMineSheet()")
+      + row(SXI.life, "Your life, what applies", "", "gmClose();gmMineSheet()")
       + sw("Motion and haptics", !G("gm_still", false), "gmToggleStill()")
       + sw("Smart suggestions", !G("gm_smart_off", false), "gmToggleSmart()")
       + sw("Show the focus timer", !!focusShow(), "gmToggleFocusShow()")
       + sw("Ambient light in dark", G("gm_ambient", true) !== false, "gmToggleAmbient()")
       + sw("Daily thought", thoughtOn(), "gmToggleThought()")
       + '</div></details>'
-      + (installed ? "" : row(SXI.install, "Install as an app", "On your home screen, works offline", "gmClose();gmInstall()"))
-      + (gmSecondOk() ? row(SXI.apps, "Second address", "If GitHub is down, the same apps here", "location.href=window.gmSecondHost.replace(/\\/?$/,'/')+'app/'") : "")
+      + (installed ? "" : row(SXI.install, "Install as an app", "", "gmClose();gmInstall()"))
+      + (gmSecondOk() ? row(SXI.apps, "Second address", "", "location.href=window.gmSecondHost.replace(/\\/?$/,'/')+'app/'") : "")
       + '</div>'
-      + '<div class="sx-head">Get support</div><div class="sx-rows sx-group">'
-      + row(SXI.list, "How SecuRAX is built", "The map of its parts, data and security, updated with every build", "gmClose();location.href='map.html'")
-      + row(SXI.report, "Report a problem", "Tell us what went wrong, or an idea", "gmClose();gmReport()")
+      + '<div class="sx-head">Help</div><div class="sx-rows sx-group">'
+      + row(SXI.list, "How SecuRAX is built", "", "gmClose();location.href='map.html'")
+      + row(SXI.report, "Report a problem", "", "gmClose();gmReport()")
+      + '</div>'
+      // Irreversible last, away from the safe rows (friction-by-consequence): a door to the Danger zone, never the erase
+      // itself, which still asks for the typed word there (test46).
+      + '<div class="sx-head">Danger zone</div><div class="sx-rows sx-group">'
+      + row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>', "Erase this device", "", "gmClose();gmMenuDanger()", "sx-danger")
       + '</div><div class="sx-foot">Life OS ' + esc(ver) + ' · your data stays on your devices</div>', { label: "Menu" });
   };
 
 
+  // The Menu's Danger zone row opens the Ops screen at its closed Danger zone; the erase there keeps its typed word.
+  window.gmMenuDanger = function () {
+    if (typeof goTab === "function") goTab("ops");
+    var d = document.querySelector("#sections details.gm-danger"); if (!d) return;
+    d.open = true;
+    if (d.scrollIntoView) { try { d.scrollIntoView({ block: "center" }); } catch (e) { d.scrollIntoView(); } }
+  };
   function gmSecondOk() {
     try { return !!window.gmSecondHost && new URL(window.gmSecondHost).origin !== location.origin; } catch (e) { return false; }
   }
