@@ -29,7 +29,7 @@ setTimeout(() => {
   w.renderAll();
   const tiles = d.getElementById("gmVitals") ? d.getElementById("gmVitals").textContent : w.gmVitalsHTML();
   ok("the Saving tile shows the same 39%", /39%\s*Saving/.test(tiles.replace(/<[^>]+>/g, " ")), tiles.slice(0, 200));
-  ok("the buffer tile shows the same 11.8 months", /11\.8m/.test(tiles), tiles.slice(0, 200));
+  ok("the buffer tile shows the same 11.8 months", /11\.8.*months/.test(tiles), tiles.slice(0, 200));
   const n = w.gmNeedsCalc();
   ok("What we must earn uses the same spend and income", n.now === 150000 && n.cur === 197500, JSON.stringify(n));
   w.goTab("money"); w.renderAll();

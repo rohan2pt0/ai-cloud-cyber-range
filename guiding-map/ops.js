@@ -4791,11 +4791,11 @@
     var nwPct = (ainc && age && mult > 0) ? Math.round(nw / (mult * ainc) * 100) : 0;
 
     return [
-      { l: "Today", v: d3 + "/3", c: d3 === 3 ? "var(--green)" : d3 ? "var(--amber)" : "var(--red)", t: "today" },
-      { l: "Stack", v: stackPct + "%", c: stackPct >= 80 ? "var(--green)" : stackPct >= 40 ? "var(--amber)" : "var(--red)", t: "stack" },
-      { deps: ["fFixed", "ef"], l: "Runway", v: runway ? (runway > 120 ? "120m+" : runway.toFixed(1) + "m") : "\u2014", c: !runway ? "var(--muted)" : runway >= rwAim ? "var(--green)" : runway >= rwAim / 2 ? "var(--amber)" : "var(--red)", t: "life" },
-      { deps: ["minc", "fEF", "fSip"], l: "Saving", v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
-      { deps: ["age", "inc", "nw"], l: "Net worth", v: nwPct ? nwPct + "%" : "\u2014", c: nwPct >= 100 ? "var(--green)" : nwPct >= 60 ? "var(--amber)" : "var(--red)", t: "life" }
+      { l: "Today", v: d3 + "/3", u: "done", c: d3 === 3 ? "var(--green)" : d3 ? "var(--amber)" : "var(--red)", t: "today" },
+      { l: "Stack", v: hit + "/" + tot, u: "steps done", pct: stackPct, c: stackPct >= 80 ? "var(--green)" : stackPct >= 40 ? "var(--amber)" : "var(--red)", t: "stack" },
+      { deps: ["fFixed", "ef"], l: "Runway", u: "months", v: runway ? (runway > 120 ? "120+" : runway.toFixed(1)) : "\u2014", c: !runway ? "var(--muted)" : runway >= rwAim ? "var(--green)" : runway >= rwAim / 2 ? "var(--amber)" : "var(--red)", t: "life" },
+      { deps: ["minc", "fEF", "fSip"], l: "Saving", u: "of income saved", v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
+      { deps: ["age", "inc", "nw"], l: "Net worth", u: "years of income, aim " + (Math.round(mult * 10) / 10), v: nwPct ? (Math.round(nw / ainc * 10) / 10) + "\u00d7" : "\u2014", c: nwPct >= 100 ? "var(--green)" : nwPct >= 60 ? "var(--amber)" : "var(--red)", t: "life" }
     ];
   }
   window.gmVitalsHTML = function () { return vitalsHTML(); };   // simpleToday (another scope) folds the numbers
@@ -4816,16 +4816,17 @@
         // calm dash, never "low". Today turns from watch (building) to good (strong) only when all three are done.
         if (v.l === "Today") st = v.v === "3/3" ? "good" : v.v === "0/3" ? "" : "watch";
         // kaizen-1: a foundation stack nobody has started is an invitation, not an alarm (no red for 'not begun')
-        else if (v.l === "Stack" && v.v === "0%") st = "";
+        else if (v.l === "Stack" && !v.pct) st = "";
         else st = v.c === "var(--green)" ? "good" : v.c === "var(--amber)" ? "watch" : v.c === "var(--red)" ? "low" : "";
       }
-      var word = st ? STATE_WORD[st] : (exampleNums && !empty && v.deps ? "example" : v.l === "Stack" && v.v === "0%" && !exampleNums ? "start" : "");   // say why a tile has no colour
-      h += '<div role="button" tabindex="0" aria-label="' + esc(v.l) + ': ' + esc(v.v) + (word ? " (" + word + ")" : "") + '. Open the tab that changes this."'
+      var word = st ? STATE_WORD[st] : (exampleNums && !empty && v.deps ? "example" : v.l === "Stack" && !v.pct && !exampleNums ? "start" : "");   // say why a tile has no colour
+      h += '<div role="button" tabindex="0" aria-label="' + esc(v.l) + ': ' + esc(v.v) + (v.u && !empty ? " " + esc(v.u) : "") + (word ? " (" + word + ")" : "") + '. Open the tab that changes this."'
         + ' onclick="goTab(\'' + v.t + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goTab(\'' + v.t + '\');}"'
         + (st ? ' class="sx-state-' + st + '" data-state="' + st + '"' : "") + '>'
         + '<div class="gm-vv" style="font-size:15px;white-space:nowrap;font-weight:600;color:var(--text);line-height:1.15;font-variant-numeric:tabular-nums">' + v.v + '</div>'
-        + '<div style="font-size:10.5px;color:var(--muted);font-weight:600;margin-top:3px;white-space:nowrap">' + v.l + '</div>'
-        + (word ? '<div style="font-size:10px;font-weight:600;color:var(--text);margin-top:2px">' + word + '</div>' : "") + '</div>';
+        + '<div class="gm-vl" style="font-size:11px;color:var(--muted);font-weight:600;margin-top:3px;white-space:nowrap">' + v.l + '</div>'
+        + (v.u && !empty ? '<div class="gm-vl" style="font-size:11px;color:var(--muted);line-height:1.25">' + esc(v.u) + '</div>' : "")
+        + (word ? '<div style="font-size:11px;font-weight:600;color:var(--text);margin-top:3px;display:flex;align-items:center;gap:5px"><span class="gm-dot" aria-hidden="true" style="background:' + (st === "good" ? "var(--green)" : st === "watch" ? "var(--amber)" : st === "low" ? "var(--red)" : "var(--muted)") + '"></span>' + word + '</div>' : "") + '</div>';
     });
     return h + '</div>';
   }
@@ -6896,12 +6897,16 @@
   };
   function undoBar() {
     var u = undoFresh(); if (!u) return "";
-    var mins = Math.round((Date.now() - u.at) / 60000);
-    return '<div style="background:var(--amberBg);border:1px solid var(--amber);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center">'
-      + '<div style="flex:1;font-size:11.5px;color:var(--text);line-height:1.5">You just <b>' + esc(u.label) + '</b>'
-      + (mins < 1 ? " (now)" : " (" + mins + " min ago)") + '. Undo puts everything back as it was before that.</div>'
-      + '<button class="btn-sm" style="background:var(--amber);color:#1a1200;font-weight:800;white-space:nowrap" data-gm="gmUndo">Undo</button>'
-      + '<button class="btn-sm" aria-label="dismiss" style="background:transparent;color:var(--muted);font-size:16px;padding:4px 8px" data-gm="gmUndoDismiss">\u00d7</button></div>';
+    var mins = Math.round((Date.now() - u.at) / 60000), lab = String(u.label || "");
+    var when = mins < 1 ? "just now" : mins + " min ago";
+    // Two kinds of label: a restore point ("before ...") and a past-tense action ("marked a ritual done"). Each reads as a sentence.
+    var said = /^before /i.test(lab) ? "Restore point saved <b>" + esc(lab) + "</b>"
+      : /^redo \u2014 /i.test(lab) ? "Redone: <b>" + esc(lab.replace(/^redo \u2014 /i, "")) + "</b>"
+      : "You <b>" + esc(lab) + "</b>";
+    return '<div data-undo-bar="1" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px 4px 4px 14px;margin-bottom:10px;display:flex;gap:4px;align-items:center">'
+      + '<div style="flex:1;font-size:15px;color:var(--text);line-height:1.4;padding:8px 0">' + said + ' <span style="color:var(--muted);font-size:13px">\u00b7 ' + when + '</span></div>'
+      + '<button style="background:none;border:0;box-shadow:none;color:var(--sx-sel-solid);font-size:15px;font-weight:700;min-width:44px;min-height:44px;padding:0 10px;cursor:pointer;white-space:nowrap" data-gm="gmUndo">Undo</button>'
+      + '<button aria-label="Hide" title="Hide" style="background:none;border:0;box-shadow:none;color:var(--muted);font-size:20px;min-width:44px;min-height:44px;padding:0;cursor:pointer" data-gm="gmUndoDismiss">\u00d7</button></div>';
   }
 
 
@@ -9077,6 +9082,16 @@
   // Today's first screen is calm (owner 2026-11-18, x3_14): the header first, the greeting, AT MOST ONE notice, then the daily three.
   // Every notice is wrapped by tdNote with a rank (1 danger, 2 example numbers, then the rest); tdFold keeps the top one above the
   // three and folds the others, with the help line and the decade card, under ONE closed "Later (n)" after the three.
+  // Edge on Android only makes a home-screen shortcut, not an app (owner 2026-12-10). Say so once, quietly, and only there.
+  function gmEdgeTipHTML() {
+    var ua = (navigator.userAgent || ""), sa = false;
+    try { sa = !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; } catch (e) {}
+    if (!/Android/.test(ua) || !/EdgA\//.test(ua) || sa || G("gm_edge_tip_off", false) === true) return "";
+    return '<div data-edge-tip="1" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:4px 4px 4px 14px;margin-bottom:10px;display:flex;gap:4px;align-items:center">'
+      + '<div style="flex:1;font-size:15px;color:var(--text);line-height:1.4;padding:8px 0">For a real app icon, open this page in Chrome and tap Install app.</div>'
+      + '<button style="background:none;border:0;box-shadow:none;color:var(--sx-sel-solid);font-size:15px;font-weight:700;min-width:44px;min-height:44px;padding:0 10px;cursor:pointer" data-gm="gmEdgeTipOff">Hide</button></div>';
+  }
+  window.gmEdgeTipOff = function () { S_("gm_edge_tip_off", true); renderAll(); };
   function tdNote(rank, html) { return html ? '<div class="gm-notice" data-r="' + rank + '">' + html + '</div>' : ""; }
   function tdExampleLine() {
     return '<div id="gmExBan" style="background:var(--amberBg);border:1px solid var(--amber);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">'
@@ -10709,7 +10724,7 @@
         + ".gm-d3 .tile{border-radius:12px;padding:16px;transition:background-color 200ms cubic-bezier(.2,.8,.2,1),border-color 200ms cubic-bezier(.2,.8,.2,1),transform 150ms cubic-bezier(.2,.8,.2,1)}"
         + ".gm-d3 .tile:active{transform:scale(.985)}"
         + ".gm-d3 .nm{font-size:16px;font-weight:600}.gm-d3 .fl{font-size:14px;line-height:1.5}.gm-d3 .foot{font-size:14px;margin-top:16px}"
-        + "#gmVitals.gm-inline{gap:8px}#gmVitals.gm-inline > div{border-radius:12px!important;box-shadow:none!important}#gmVitals.gm-inline > div:not([data-state]){background:var(--card)!important;border:1px solid var(--border)!important}"
+        + "#gmVitals.gm-inline{gap:8px}#gmVitals.gm-inline > div{border-radius:12px!important;box-shadow:none!important}#gmVitals.gm-inline > div.sx-state-good,#gmVitals.gm-inline > div.sx-state-watch,#gmVitals.gm-inline > div.sx-state-low{background:var(--card)!important;background-image:none!important;border:1px solid var(--border)!important;box-shadow:none!important}#gmVitals.gm-inline > div[data-state] *{color:var(--text)!important}#gmVitals.gm-inline > div[data-state] .gm-vl{color:var(--muted)!important}#gmVitals.gm-inline > div:not([data-state]){background:var(--card)!important;border:1px solid var(--border)!important}"
         + ".gm-action{min-height:44px;border-radius:999px;padding:0 20px}"
         + "#gmNav{box-shadow:none}#gmNav button{font-weight:500}"
         // Buttons (premium.buttons): primary = solid ink with a leaf rim, one per screen; secondary = outlined with --edge
@@ -10805,6 +10820,8 @@
         + ".gm-mine-h:focus{outline:none}"
         + "@media (max-width:400px){.gm-greet h2{font-size:26px!important}.gm-greet p{font-size:13px}}"
         // A link inside a sentence reads as part of it (no button padding, no tall line; WCAG 2.5.8 exempts inline targets).
+        + ".gm-sign-today .gm-status{margin-top:0;font-size:15px;font-weight:700}.gm-sign-today .gm-dot{width:9px;height:9px}"
+        + ".gm-sign-today .gm-inl{color:var(--sx-sel-solid);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600}"
         + ".gm-start li .gm-inl{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold);padding:13px 0;-webkit-tap-highlight-color:rgba(138,180,248,.18)}"
         // Still means still.
         + "html.gm-still .btn,html.gm-still .btn-sm,html.gm-still .btn-p,html.gm-still .btn-s,html.gm-still .chip,html.gm-still .hdr-btn,html.gm-still .gm-menu-btn{transition:none!important;filter:none!important}"
@@ -10920,7 +10937,7 @@
     // Three rings, after the activity rings people close every day (owner, 2026-11-12): the daily three in gold, the Stack in
     // teal, the Shield in red velvet. Closing a loop is a strong pull; each ring sweeps in on open and glows when closed.
     var stp = 0, shp = 0;
-    try { var sv = vitals().filter(function (x) { return x.t === "stack"; })[0]; stp = Math.max(0, Math.min(100, parseInt(sv && sv.v, 10) || 0)); } catch (e) {}
+    try { var sv = vitals().filter(function (x) { return x.t === "stack"; })[0]; stp = Math.max(0, Math.min(100, sv && sv.pct || 0)); } catch (e) {}
     try { var rs = RISKS.filter(function (x) { return !isArchived("r", x.id); }); shp = rs.length ? Math.round(rs.reduce(function (a, x) { return a + sysPct(x, "r"); }, 0) / rs.length) : 0; } catch (e) {}
     function ring(rr, pct, grad, cls) {
       var cc = 2 * Math.PI * rr, of = cc * (1 - pct / 100);
@@ -13421,6 +13438,7 @@
         + '<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmMsConnect">Sign in</button></div>'));
     }
     if (curTab === "today") { var bkt = ""; try { bkt = gmBkTodayHTML(); } catch (e) {} if (bkt) box.insertAdjacentHTML("afterbegin", tdNote(5, bkt)); }
+    if (curTab === "today") { var et = ""; try { et = gmEdgeTipHTML(); } catch (e) {} if (et) box.insertAdjacentHTML("afterbegin", tdNote(7, et)); }
     if (curTab === "today" && !calmOn()) { try { tdFold(box); } catch (e) { console.log(e); } }
     if (curTab === "wheel") { try { sysWheelLines(box); } catch (e) { console.log(e); } }
     try { calmFrame(); } catch (e) { console.log(e); }
@@ -14903,9 +14921,9 @@
         var red = (window.gmSigns() || []).filter(function (x) { return x.st === "low"; })[0], seen = G("gm_sign_seen", "");
         var today = (typeof dKey === "function") ? dKey(new Date()) : new Date().toISOString().slice(0, 10);
         var d3 = document.querySelector("#sections .gm-d3");
-        if (red && d3 && seen !== today + ":" + red.id) d3.insertAdjacentHTML("beforebegin", '<div class="road-col gm-sign-today" style="margin-bottom:10px;font-size:13px">'
-          + swBadge("low", red.t + ": " + red.v) + ' <span style="margin-inline-start:6px">' + esc(red.fix) + '</span> '
-          + '<a href="#" class="gm-inl" onclick="gmSignSeen(\'' + today + ':' + red.id + '\');return false">See the signs</a></div>');
+        if (red && d3 && seen !== today + ":" + red.id) d3.insertAdjacentHTML("beforebegin", '<div class="road-col gm-sign-today" style="margin-bottom:10px;font-size:15px;line-height:1.45">'
+          + statusHTML(esc(red.t + ": " + red.v), "var(--red)") + ' <span style="margin-inline-start:6px">' + esc(red.fix) + '</span> '
+          + '<a href="#" class="gm-inl gm-sign-link" onclick="gmSignSeen(\'' + today + ':' + red.id + '\');return false">See the signs</a></div>');
       }
     } catch (e) {}
     return out;

@@ -1,0 +1,1 @@
+Today is calmer: the Undo bar reads as a plain sentence with a quiet Undo, the signs notice and the five number tiles use dots and words (months, rupees, steps) instead of loud fills and bare percents, and Edge on Android gets a one-line tip to open the page in Chrome for a real app icon.
