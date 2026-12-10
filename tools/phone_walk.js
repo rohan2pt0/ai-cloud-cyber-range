@@ -41,7 +41,8 @@ async function linkCheck(ctx, host, phone, where, hrefs) {
 }
 const hrefsOf = pg => pg.evaluate(() => [...document.querySelectorAll("a[href]")].map(a => a.href).filter(h => /^https?:/.test(h)));
 const sideways = pg => pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
-const sig = pg => pg.evaluate(() => location.href + "|" + document.body.innerHTML.length + "|" + document.querySelectorAll("*").length + "|" + (document.activeElement && document.activeElement.id));
+let dialogs = 0;
+const sig = pg => pg.evaluate(() => location.href + "|" + [...document.documentElement.attributes].map(a => a.name + "=" + a.value).join(",") + "|" + document.body.innerHTML.length + "|" + document.querySelectorAll("*").length + "|" + (document.activeElement && document.activeElement.id));
 
 async function tapAll(pg, ctx, host, phone, where, restore, errs) {
   const labels = await pg.evaluate(() => {
@@ -52,14 +53,14 @@ async function tapAll(pg, ctx, host, phone, where, restore, errs) {
     if (SKIP.test(label)) continue;
     const loc = pg.locator("button, [role=button], summary").filter({ hasText: label }).first();
     if (!(await loc.count()) || !(await loc.isVisible().catch(() => false))) continue;
-    const before = await sig(pg), n = errs.length;
+    const before = (await sig(pg)) + dialogs, n = errs.length;
     const pop = ctx.waitForEvent("page", { timeout: 1500 }).catch(() => null);
     await loc.click({ timeout: 3000 }).catch(() => {});
     await pg.waitForTimeout(450);
     const newTab = await pop;
     if (newTab) { const u = newTab.url(); if (LAPTOP.test(u)) brk(host, phone, where, "opens a laptop-only page", label + " -> " + u); await newTab.close().catch(() => {}); }
     if (errs.length > n) brk(host, phone, where, "page error on tap", label + ": " + errs[errs.length - 1]);
-    else if (!newTab && (await sig(pg)) === before) brk(host, phone, where, "button does nothing", label);
+    else if (!newTab && (await sig(pg)) + dialogs === before) brk(host, phone, where, "button does nothing", label);
     if (pg.url().split("#")[0] !== restore.url.split("#")[0]) { await pg.goto(restore.url, { waitUntil: "load" }).catch(() => {}); await pg.waitForTimeout(1200); }
     await pg.keyboard.press("Escape").catch(() => {}); await pg.waitForTimeout(150);
     if (restore.tab) await restore.tab();
@@ -74,7 +75,7 @@ async function tapAll(pg, ctx, host, phone, where, restore, errs) {
     await ctx.addInitScript(() => { try { localStorage.setItem("gm_mine_done", "true"); } catch (e) {} });
     const pg = await ctx.newPage(); const errs = [];
     pg.on("pageerror", e => errs.push(String(e).slice(0, 160)));
-    pg.on("dialog", d => d.dismiss().catch(() => {}));
+    pg.on("dialog", d => { dialogs++; d.dismiss().catch(() => {}); });
     const tag = (new URL(host).hostname.split(".")[0] + "-" + phone).replace(/\W+/g, "_");
     for (const p of PAGES) {
       const url = host + p, n = errs.length;
@@ -90,7 +91,8 @@ async function tapAll(pg, ctx, host, phone, where, restore, errs) {
     const app = host + "app/";
     await pg.goto(app, { waitUntil: "load", timeout: 45000 }).catch(() => {}); await pg.waitForTimeout(2500);
     const final = pg.url();
-    if (!final.startsWith(app) && !final.startsWith(new URL(app).origin)) { brk(host, phone, "app/", "sent elsewhere", final); }
+    // The GitHub Pages copy hands the private-data app to its own origin (tools/pwa_publish.py ghpages): that is by design.
+    if (!final.startsWith(app) && !HOSTS.some(h => final.startsWith(h + "app/"))) { brk(host, phone, "app/", "sent elsewhere", final); }
     const tabs = await pg.evaluate(() => [...document.querySelectorAll("nav button, nav a")].filter(e => e.getBoundingClientRect().width > 0).map(e => (e.innerText || e.getAttribute("aria-label") || "").trim()).filter(Boolean));
     if (!tabs.length && final.startsWith(app)) brk(host, phone, "app/", "no bottom bar", "");
     for (const t of tabs) {
