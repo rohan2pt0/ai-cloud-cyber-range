@@ -83,7 +83,7 @@ setTimeout(() => {
   // Buffer tile = the runway everywhere (owner 2026-11-20): 9,00,000 savings and FDs / (1,90,000 - 9,167 rent) = 5.0m
   w.goTab("today"); w.renderAll();
   const tile = [...d.querySelectorAll("#gmVitals > div")].find(t => /Buffer|Runway/.test(t.textContent));
-  ok("the Buffer tile uses the real spend", !!tile && /5\.0m/.test(tile.textContent), tile && tile.textContent);
+  ok("the Buffer tile uses the real spend", !!tile && /5\.0.*months/.test(tile.textContent), tile && tile.textContent);
   // My numbers: spending becomes a derived line
   const nums = w.gmNumbersCard();
   ok("My numbers shows spending as a line from the check-ins, not an input", /Monthly spending: <b[^>]*>₹1,90,000<\/b>[^]*from your month-end check-ins/.test(nums) && !/gmNumSet\('exp'/.test(nums), nums.slice(0, 400));

@@ -3,7 +3,7 @@
  "measured": "2026-12-05",
  "target": {"screens": 2, "words": 150, "numbers": 12, "buttons_first_screen": 4},
  "now": {
-  "today": {"screens": 2.7, "words": 271, "numbers": 24, "buttons": 15, "buttons_first_screen": 3},
+  "today": {"screens": 1.8, "words": 165, "numbers": 9, "buttons": 4, "buttons_first_screen": 2},
   "money": {"screens": 8.6, "words": 1243, "numbers": 178, "buttons": 26, "buttons_first_screen": 4},
   "wheel": {"screens": 2.4, "words": 232, "numbers": 34, "buttons": 3, "buttons_first_screen": 1},
   "life": {"screens": 5.1, "words": 847, "numbers": 140, "buttons": 20, "buttons_first_screen": 1},

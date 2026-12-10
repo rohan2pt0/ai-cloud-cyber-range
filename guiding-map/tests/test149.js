@@ -16,7 +16,7 @@ setTimeout(() => {
   w.goTab("today"); w.renderAll();
   const tile = [...d.querySelectorAll("#gmVitals > div")].find(t => /Buffer|Runway/.test(t.textContent));
   // 5,00,000 / (80,000 + 56,000) = 3.7 months
-  ok("Buffer shows months from the profile's spending + EMIs, not a dash", !!tile && /3\.7m/.test(tile.textContent), tile && tile.textContent);
+  ok("Buffer shows months from the profile's spending + EMIs, not a dash", !!tile && /3\.7.*months/.test(tile.textContent), tile && tile.textContent);
   ok("the card says not updated before anything is typed", /not updated since set-up/.test(w.gmNumbersCard()));
   w.gmLifeSet("minc", "160000");
   const sp = JSON.parse(w.localStorage.getItem("sovP"));
@@ -29,7 +29,7 @@ setTimeout(() => {
   w.localStorage.setItem("gm_life", JSON.stringify({ fFixed: "100000", minc: "90000", nw: "3", ef: "1", inc: "9", age: "20" }));   // old typed copies
   w.renderAll();
   const t2 = [...d.querySelectorAll("#gmVitals > div")].find(t => /Buffer|Runway/.test(t.textContent));
-  ok("an old typed fixed cost no longer competes with the profile", !!t2 && /3\.7m/.test(t2.textContent), t2 && t2.textContent);
+  ok("an old typed fixed cost no longer competes with the profile", !!t2 && /3\.7.*months/.test(t2.textContent), t2 && t2.textContent);
   w.goTab("life"); w.renderAll();
   const sec = d.querySelector("#sections .section.active") || d.body;
   const inputs = [...sec.querySelectorAll("input")].filter(i => /gmLifeSet\('(minc|fFixed|nw|ef|inc|age|sage|k1)'/.test(i.getAttribute("onchange") || ""));
