@@ -8603,11 +8603,6 @@
       + "html[data-theme=dark] #gmMoreSheet .sh button .gi{color:var(--gold)}"
       + "#gmVitals.gm-inline{position:static;box-shadow:none;border:0;background:none;padding:0 0 10px}"
       + "body{padding-bottom:76px}"
-      + "header{transition:padding .15s ease}"
-      + "body.gm-compact header{padding:6px 12px}"
-      + "body.gm-compact header .lt2,body.gm-compact .hero{display:none}"
-      + "body.gm-compact header .logo-ring{width:26px;height:26px;font-size:12px}"
-      + "body.gm-compact header .hdr-btn{padding:4px 8px;font-size:10.5px}"
       + "}"
       + "#gmNoteFab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:52px;height:52px;min-width:52px;min-height:52px;border-radius:50%;border:0;background:var(--gold);color:#0d1f35;font-size:26px;line-height:1;font-weight:800;z-index:460;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}"
       + "#gmNoteFab:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
@@ -8789,14 +8784,9 @@
     h += noteFabHTML();
     document.body.insertAdjacentHTML("beforeend", sh + h);
   }
-  var _compactTick = false;
-  window.addEventListener("scroll", function () {
-    if (_compactTick) return; _compactTick = true;
-    (window.requestAnimationFrame || setTimeout)(function () {
-      _compactTick = false;
-      document.body.classList.toggle("gm-compact", phone() && (window.scrollY || 0) > 40);
-    });
-  }, { passive: true });
+  // The sticky header holds still while the page scrolls (owner 2026-12-10, smooth scroll). It used to shrink once the page
+  // moved 40 px: that saved 8 px on a phone (65 to 57) and cost a full relayout and a redraw of the header's sky canvas on
+  // the first frames of EVERY scroll, the hitch a person felt as "slow to start" (150 ms at a mid-range phone's speed).
 
   function calmCSS() {
     if (document.getElementById("gmCalmCss")) return;
@@ -10580,12 +10570,20 @@
       + "html[data-mat] #gmNav{background:#f0f4f9!important;background-image:none!important;border-top:1px solid rgba(128,128,128,.18)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"
       + "html[data-mat][data-theme=dark] #gmNav{background:#1e1f22!important}"
       + "html body #gmNav button{background:transparent!important;color:var(--muted)!important;border:0!important;box-shadow:none!important;font-weight:500!important}"
+      // Five doors fit the smallest phone (2026-12-10): on a 320 px screen the 64 px pills asked for 340 px in a 298 px bar,
+      // and More, the door to everything else, hung half off the edge. A door may shrink; its pill never outgrows it.
+      + "html body #gmNav button{min-width:0!important}html body #gmNav button b{max-width:100%}"
       + "#gmNav button svg{color:currentColor;filter:none}"
       + "html body #gmNav button.on{color:var(--text)!important;background:transparent!important;box-shadow:none!important;font-weight:600!important}"
       + "#gmNav button.on svg{color:currentColor;filter:none}"
       // Starlight: a dense field of faint fixed stars, each twinkling at its own pace; achievements are brighter and glow.
-      + ".gm-star{background:#fff;border-radius:50%;animation:gmtw var(--tw,5s) ease-in-out infinite}"
+      // Still by default (owner 2026-12-10, smooth scroll): 30 twinkling stars under the header blur cost a frame on every
+      // scroll. The fixed field holds still at its own brightness; only the three newest earned stars twinkle, only on the
+      // Today header (#gmSky.gm-tw-on), and they rest with the page (gm-rest) and while it scrolls (gm-scrolling, lux.css).
+      + ".gm-star{background:#fff;border-radius:50%;animation:none}"
+      + "#gmSky.gm-tw-on .gm-star.gm-tw{animation:gmtw var(--tw,5s) ease-in-out infinite}"
       + "html.gm-rest .gm-star{animation-play-state:paused}"
+      + "@media (prefers-reduced-motion: reduce){#gmSky.gm-tw-on .gm-star.gm-tw{animation:none}}"
       + ".gm-st-field{width:1.4px;height:1.4px;opacity:.55}.gm-st-field.b{width:2px;height:2px;opacity:.75}"
       + ".gm-st-day{width:2.6px;height:2.6px;opacity:.95;box-shadow:0 0 4px 1px rgba(255,255,255,.55)}"
       + ".gm-st-risk{width:3.2px!important;height:3.2px!important;background:#fbe7a6!important;box-shadow:0 0 7px 2px rgba(168,199,250,.7)!important}"
@@ -13276,17 +13274,19 @@
     var hd = document.querySelector("header"); if (!hd) return;
     var list = gmStarList(), key = list.length + ":" + (list.length ? list[list.length - 1].id : "");
     var sky = document.getElementById("gmSky");
+    if (sky) sky.classList.toggle("gm-tw-on", typeof curTab === "undefined" || curTab === "today");
     if (sky && sky.getAttribute("data-k") === key) return;
     if (!sky) { sky = document.createElement("div"); sky.id = "gmSky"; sky.setAttribute("aria-hidden", "true"); hd.insertBefore(sky, hd.firstChild); }
     sky.setAttribute("data-k", key);
-    var h = "";
+    sky.classList.toggle("gm-tw-on", typeof curTab === "undefined" || curTab === "today");
+    var h = "", twFrom = Math.max(0, list.length - 3);
     for (var f = 0; f < 30; f++) {   // the fixed field: faint stars at their own pace, the same sky every night
       var m = gmHash("field" + f), fx = (m % 1000) / 10, fy = ((m >>> 10) % 1000) / 10;
       h += '<i class="gm-star gm-st-field' + (m % 7 === 0 ? " b" : "") + '" style="left:' + fx.toFixed(1) + '%;top:' + fy.toFixed(1) + '%;--tw:' + (3 + (m >>> 20) % 50 / 10).toFixed(1) + 's;--lo:' + (0.15 + (m >>> 4) % 30 / 100).toFixed(2) + ';animation-delay:-' + ((m >>> 14) % 60 / 10).toFixed(1) + 's"></i>';
     }
-    list.forEach(function (st) {
+    list.forEach(function (st, si) {
       var n = gmHash(st.id), x = (n % 1000) / 10, y = ((n >>> 10) % 1000) / 10, tw = ((n >>> 20) % 50) / 10;
-      h += '<i class="gm-star gm-st-' + st.k + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;--tw:' + (4 + tw).toFixed(1) + 's;--lo:.55;animation-delay:-' + tw.toFixed(1) + 's"></i>';
+      h += '<i class="gm-star gm-st-' + st.k + (si >= twFrom ? " gm-tw" : "") + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;--tw:' + (4 + tw).toFixed(1) + 's;--lo:.55;animation-delay:-' + tw.toFixed(1) + 's"></i>';
     });
     sky.innerHTML = h;
     sky.title = "";
