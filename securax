@@ -1425,8 +1425,14 @@ EOF2
     shift
     [ "${1:-verify}" = verify ] || { echo "usage: ./securax audit verify [--rotated]"; exit 2; }
     shift || true
-    ( cd "$ROOT/local/compose" && docker compose --profile ai logs --no-color --no-log-prefix gateway 2>/dev/null ) | python3 "$ROOT/governance/auditchain.py" "$@"
-    exit "${PIPESTATUS[1]}"
+    #   with SECURAX_OFFSITE_DIR set to an existing folder, the newest off-site anchor is checked too
+    _alog=$( cd "$ROOT/local/compose" && docker compose --profile ai logs --no-color --no-log-prefix gateway 2>/dev/null )
+    _arc=0
+    printf '%s\n' "$_alog" | python3 "$ROOT/governance/auditchain.py" "$@" || _arc=1
+    if [ -n "${SECURAX_OFFSITE_DIR:-}" ] && [ -d "$SECURAX_OFFSITE_DIR" ]; then
+      printf '%s\n' "$_alog" | python3 "$ROOT/governance/auditchain.py" check-anchor "$SECURAX_OFFSITE_DIR" || _arc=1
+    fi
+    exit "$_arc"
     ;;
   postmortem)
     # Blameless postmortems (Amazon Correction of Error): what happened, five whys, and MECHANISMS tracked to done.

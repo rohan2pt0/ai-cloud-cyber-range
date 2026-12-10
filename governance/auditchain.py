@@ -3,6 +3,7 @@
 
     ./securax audit verify [--rotated]    reads the running gateway's log
     python3 governance/auditchain.py [--rotated] < FILE
+    python3 governance/auditchain.py files PATH    PATH.3, PATH.2, PATH.1 then PATH, oldest first, as ONE chain (a deleted or edited rotated file is named)
     python3 governance/auditchain.py anchor HEAD OFFDIR [YYYY-MM-DD]
     python3 governance/auditchain.py check-anchor OFFDIR < log   (the check prints and exits non-zero on a problem)
 
@@ -26,6 +27,7 @@ import re
 import sys
 
 ANCHOR_DIR = "audit-anchors"
+MAX_ROTATED = 99           # highest rotated file number looked for
 MAX_ANCHORS = 400          # a daily anchor for over a year, then the oldest goes: enough to catch a rewrite, small to carry
 
 
@@ -82,6 +84,20 @@ def verify(lines, rotated: bool = False) -> tuple[int, list[str]]:
         if isinstance(seq, int):
             last = (boot, seq, h)
     return n, out
+
+
+def verify_files(path) -> tuple[int, list[str]]:
+    """Verify the rotated set PATH.N ... PATH.1, PATH as one chain, oldest first. Numbers that do not exist are skipped
+    (a deleted middle file then shows as missing events); the oldest kept file may start mid-chain."""
+    base = str(path)
+    names = [f"{base}.{i}" for i in range(MAX_ROTATED, 0, -1)] + [base]       # a missing number is skipped, so a deleted file shows as a gap
+    lines: list[str] = []
+    for nm in names:
+        try:
+            lines.extend(pathlib.Path(nm).read_text("utf-8", errors="replace").splitlines())
+        except OSError:
+            continue
+    return verify(lines, rotated=True)
 
 
 def anchor(head_path, offdir, today) -> str | None:
@@ -183,7 +199,13 @@ def main() -> int:
         return _anchor_cli(args)
     if args[:1] == ["check-anchor"]:
         return _check_anchor_cli(args)
-    n, probs = verify(sys.stdin, rotated="--rotated" in args)
+    if args[:1] == ["files"]:
+        if len(args) < 2:
+            print("usage: python3 governance/auditchain.py files PATH")
+            return 2
+        n, probs = verify_files(args[1])
+    else:
+        n, probs = verify(sys.stdin, rotated="--rotated" in args)
     for p in probs:
         print("✗ " + p)
     if not n:
