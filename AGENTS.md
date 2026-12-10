@@ -52,6 +52,12 @@ The principles behind it:
   background. Calm colour (tonal surfaces, one accent, status in colour and words); motion that settles; targets 44 px or more within a
   thumb's reach; 80/20. Held by `lifecycle/clarity.py` (fitness `glass-and-clarity`) and `guiding-map/tests/clarity_audit.py`; the research is
   `docs/specs/glass-and-clarity.md`.
+- **Borrow the best, by the numbers (`borrow-the-best`, owner 2026-12-10):** before designing an interaction, find the matching proven pattern in
+  `governance/patterns.json` (the world's most-used apps' best features, each with a number and a source, ranked by evidence × reach ÷ effort:
+  smart default, show the total, rings, endowed progress, streak with grace, undo instead of "Are you sure?", one-tap action, predict the input,
+  find and do, shuffle, year in review, kudos) and use it with its guardrail. Adapt the mechanism, never the brand; the calm default stays; no
+  variable-reward loop on a core path, no guilt, no fake urgency. A new pattern enters only with a source and a number. Research:
+  `docs/specs/borrow-the-best.md`; held by `governance/tests/test_borrow_the_best.py`.
 - **Every issue has a path (`every-issue-has-a-path`, owner 2026-11-25):** every issue, KPI or KRI the estate flags shows its 2-3 most
   effective fixes, computed by code from the person's own numbers, ranked by impact ÷ effort, with conditions, sources and one action;
   never a red number alone. One engine: `REMEDIES` and `gmRemedies(issueId, ctx)` in `guiding-map/ops.js` (pure; no AI). `test172.js` holds it.

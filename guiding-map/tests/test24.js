@@ -41,7 +41,8 @@ setTimeout(() => {
   Object.defineProperty(w, "scrollY", { value: 200, configurable: true });
   w.dispatchEvent(new w.Event("scroll"));
   setTimeout(() => {
-    ok(doc.body.classList.contains("gm-compact"), "the header shrinks to one line after scrolling");
+    // 2026-12-10 (smooth scroll): the header no longer shrinks on scroll; it saved 8 px and cost a relayout on every scroll
+    ok(!doc.body.classList.contains("gm-compact"), "the header holds still while the page scrolls (no relayout mid-scroll)");
     console.log("test24 phone navigation: " + pass + " passed, " + fail + " failed");
     process.exit(fail ? 1 : 0);
   }, 100);

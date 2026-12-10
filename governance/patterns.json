@@ -1,0 +1,208 @@
+{
+ "about": "Borrow the best, by the numbers (principle borrow-the-best, owner 2026-12-10). The proven features of the world's most-used apps and suites, each kept only with a number and a source, ranked 80/20 by evidence x reach / effort (each 1 to 3). Before designing an interaction, find the matching pattern here and use it, with its guardrail. We adapt the mechanism, never a product's name, art or brand. A new pattern enters only with a source and a number; one whose guardrail cannot be met is not used. state: held (in the estate, with a test), partial (some screens), todo (queued). Research and sources: docs/specs/borrow-the-best.md. Held by governance/tests/test_borrow_the_best.py.",
+ "researched": "2026-12-10",
+ "guardrails_for_all": [
+  "It serves the person's own goal, never time-in-app.",
+  "The calm default stays; any surprise or game layer has an off switch.",
+  "No variable-reward loop on a core path, no guilt, no fake urgency, no hidden cost (FTC and partners, 2024: 76% of 642 subscription sites and apps used at least one dark pattern).",
+  "Private first: nothing is shared unless the person shares it."
+ ],
+ "patterns": [
+  {
+   "id": "smart-default",
+   "from": "401(k) auto-enrolment; every app's pre-chosen best option",
+   "evidence": "Auto-enrolment raised plan participation to about 86% from 37% under opt-in, and it was still 25 points higher after two years (Madrian and Shea; NBER summary).",
+   "source": "https://www.nber.org/bah/summer06/effect-default-options-retirement-savings",
+   "life_os": "The right choice is already chosen and example data is pre-filled for the person to correct; principle best-default.",
+   "guardrail": "The default is the choice an informed person would make for themselves, and it says so in one line.",
+   "score": {
+    "evidence": 3,
+    "reach": 3,
+    "effort": 1
+   },
+   "state": "held"
+  },
+  {
+   "id": "rings",
+   "from": "Apple Watch Activity rings",
+   "evidence": "People who closed their rings most of the time were 48% less likely to report poor sleep and 57% less likely to report high stress (Apple Heart and Movement Study, 140,000+ people, correlational); a 2023 Science Advances study of 160,000 people found a stand nudge raised standing by up to 43.9%.",
+   "source": "https://www.apple.com/newsroom/2025/04/get-active-with-apple-watch/",
+   "life_os": "The three rings on Today: progress seen at a glance, closed by small daily acts.",
+   "guardrail": "The floor counts as a win; an open ring is never shown as a failure.",
+   "score": {
+    "evidence": 3,
+    "reach": 3,
+    "effort": 1
+   },
+   "state": "held"
+  },
+  {
+   "id": "streak-with-grace",
+   "from": "Duolingo streaks and streak freeze",
+   "evidence": "43 million daily users held a 7-day-plus streak and 15 million a 365-day-plus streak at 31 Dec 2025 (Duolingo 10-K FY2025).",
+   "source": "https://www.sec.gov/Archives/edgar/data/1562088/000162828026012494/duol-20251231.htm",
+   "life_os": "A streak on the daily habits that a missed day bends, not breaks: one free grace day a week (principle never-miss-twice).",
+   "guardrail": "A grace day is built in, a broken streak is said kindly once, and streaks can be hidden.",
+   "score": {
+    "evidence": 3,
+    "reach": 3,
+    "effort": 2
+   },
+   "state": "partial"
+  },
+  {
+   "id": "endowed-progress",
+   "from": "Loyalty cards; every 'profile 40% complete' bar",
+   "evidence": "A 10-stamp card with 2 stamps given was completed by 34% against 19% for a plain 8-stamp card, and faster (Nunes and Dreze, Journal of Consumer Research, 2006).",
+   "source": "https://ideas.repec.org/a/oup/jconrs/v32y2006i4p504-512.html",
+   "life_os": "Set-up and goals start partly done: what the estate already knows (from the profile, bank messages, the calendar) shows as done steps.",
+   "guardrail": "Only real progress is shown as done; nothing is invented to look further along.",
+   "score": {
+    "evidence": 3,
+    "reach": 3,
+    "effort": 1
+   },
+   "state": "todo"
+  },
+  {
+   "id": "show-the-total",
+   "from": "Best checkouts (Baymard research)",
+   "evidence": "Average cart abandonment is about 70%; 12% of US shoppers abandoned an order because they could not see the total cost up front (Baymard Institute).",
+   "source": "https://baymard.com/blog/checkout-flow-ux-optimization",
+   "life_os": "Every money number shows its base and its total before the person acts (owner rule one-base-and-total, test276); every step that can be removed is.",
+   "guardrail": "No step, cost or condition appears after the person has committed.",
+   "score": {
+    "evidence": 3,
+    "reach": 3,
+    "effort": 1
+   },
+   "state": "held"
+  },
+  {
+   "id": "one-tap-action",
+   "from": "Apple Pay, Google Pay, Shop Pay, 1-Click",
+   "evidence": "Accelerated one-tap checkout buttons are reported to lift checkout conversion by about 18 to 24% (vendor-reported, not independent).",
+   "source": "https://www.woosmap.com/blog/checkout-conversion-rate-benchmarks",
+   "life_os": "The frequent safe action is one tap with what the estate already knows: tick a habit, save a backup, approve a proposal (principle friction-by-consequence).",
+   "guardrail": "One tap only for safe, reversible actions; irreversible ones keep their typed confirmation.",
+   "score": {
+    "evidence": 2,
+    "reach": 3,
+    "effort": 1
+   },
+   "state": "partial"
+  },
+  {
+   "id": "undo-not-confirm",
+   "from": "Gmail Undo Send and archive snackbars; Apple HIG",
+   "evidence": "Gmail holds every sent email for an Undo window of 5 to 30 seconds (default 5), on for every user since 2015, instead of an 'Are you sure?' box; Apple's guidelines ask for an easy way to reverse actions (platform practice, no controlled study).",
+   "source": "https://support.google.com/mail/answer/2819488",
+   "life_os": "Every reversible action (tick, archive, dismiss, move) acts at once and shows one Undo bar for 6 seconds; confirmation boxes only for the irreversible.",
+   "guardrail": "Undo always restores fully; nothing irreversible hides behind an Undo bar.",
+   "score": {
+    "evidence": 1,
+    "reach": 3,
+    "effort": 1
+   },
+   "state": "todo"
+  },
+  {
+   "id": "predict-the-input",
+   "from": "Gmail Smart Compose; search autocomplete",
+   "evidence": "Smart Compose saved people from typing over a billion characters a week at launch (Google, 2018).",
+   "source": "https://www.techspot.com/community/topics/gmails-15-year-anniversary-is-no-joke-with-serious-improvements-to-smart-compose-ai-suggestions.252968/",
+   "life_os": "Every field offers its likely value first (last value, a bank message, the calendar), one tap to accept; code proposes, the person decides (principle trust-is-the-product).",
+   "guardrail": "A suggestion never saves itself; sensitive data stays on the device.",
+   "score": {
+    "evidence": 2,
+    "reach": 3,
+    "effort": 2
+   },
+   "state": "partial"
+  },
+  {
+   "id": "find-and-do",
+   "from": "Spotlight; Linear and Superhuman command palette (Cmd+K)",
+   "evidence": "Cmd+K opens a command palette in at least 4 major work tools (Slack, Figma, Linear, Discord), so people expect it; Superhuman shows each command's shortcut so people learn it (design teardowns; no controlled study).",
+   "source": "https://blakecrosley.com/guides/design/superhuman",
+   "life_os": "Find (the header search) also runs actions: 'add expense', 'tick Move', 'export backup', each with its shortcut; visible navigation stays for newcomers.",
+   "guardrail": "An accelerator, never the only way: every action keeps a visible button.",
+   "score": {
+    "evidence": 1,
+    "reach": 2,
+    "effort": 2
+   },
+   "state": "partial"
+  },
+  {
+   "id": "shuffle",
+   "from": "Spotify shuffle",
+   "evidence": "Spotify (713 million monthly users, Q3 2025) keeps shuffle one tap away on every playlist; variable rewards help when they reinforce why people came and harm when they become loops (UX Mag review; no controlled study of shuffle itself).",
+   "source": "https://uxmag.com/articles/gamification-or-manipulation-understanding-the-ethics-of-engagement-loops",
+   "life_os": "A shuffle button where a list of ideas exists: the Thought for today (queue thought-shuffle), then rituals and ideas.",
+   "guardrail": "Only on request; the daily default comes back each day; never on a core path.",
+   "score": {
+    "evidence": 1,
+    "reach": 2,
+    "effort": 1
+   },
+   "state": "todo"
+  },
+  {
+   "id": "year-in-review",
+   "from": "Spotify Wrapped; Strava Year in Sport",
+   "evidence": "Wrapped 2025 reached 200 million engaged users in about 24 hours (+19%) with about 500 million shares on day one (Spotify, via Music Business Worldwide).",
+   "source": "https://www.musicbusinessworldwide.com/spotify-wrapped-campaign-hit-200m-engaged-users-in-24-hours-a-19-yoy-increase/",
+   "life_os": "Your year, in December: goals moved, risks closed, habits kept, told as a short story of cards; a shareable card that shows no private numbers.",
+   "guardrail": "Private by default; the shared card carries no money or health figures.",
+   "score": {
+    "evidence": 2,
+    "reach": 2,
+    "effort": 2
+   },
+   "state": "todo"
+  },
+  {
+   "id": "kudos",
+   "from": "Strava kudos and clubs",
+   "evidence": "14 billion kudos were given in 2025 (+20%); activities with a photo get 3.1x the kudos (Strava Year in Sport 2025).",
+   "source": "https://press.strava.com/articles/strava-releases-12th-annual-year-in-sport-trend-report-2025",
+   "life_os": "A family circle can send a one-tap 'well done' on a closed ring or a goal moved; the person chooses who sees what.",
+   "guardrail": "Opt-in, family only, no public counts and no leaderboard.",
+   "score": {
+    "evidence": 2,
+    "reach": 1,
+    "effort": 3
+   },
+   "state": "todo"
+  },
+  {
+   "id": "first-win-fast",
+   "from": "The top decile of apps by day-1 retention",
+   "evidence": "Median app retention is about 26% on day 1 and 7% on day 30 (Adjust, 2024); the first session decides most of it.",
+   "source": "https://phiture.com/mobilegrowthstack/managing-retention-rate-benchmarks-and-expectations/",
+   "life_os": "A newcomer gets one real win in the first minute with nothing typed (principles zero-setup, felt-first).",
+   "guardrail": "The win is real for the person, not a tour or a badge.",
+   "score": {
+    "evidence": 2,
+    "reach": 3,
+    "effort": 2
+   },
+   "state": "partial"
+  },
+  {
+   "id": "progressive-disclosure",
+   "from": "Apple, Google and every calm app (NN/g)",
+   "evidence": "Nielsen Norman Group's guidance: show the vital few first, reveal the rest on request, and keep to at most 2 levels of disclosure.",
+   "source": "https://en.wikipedia.org/wiki/Progressive_disclosure",
+   "life_os": "Plain words and one action by default, depth under How we worked this out and Later (n) (principles plain-first, one-open-action).",
+   "guardrail": "Nothing a person needs to stay safe is hidden more than one tap away.",
+   "score": {
+    "evidence": 2,
+    "reach": 3,
+    "effort": 1
+   },
+   "state": "held"
+  }
+ ]
+}
