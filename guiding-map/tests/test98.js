@@ -35,11 +35,14 @@ setTimeout(() => {
   function check(w, label) {
     const d = w.document, sec = d.querySelector("#sections .section.active"), v = d.getElementById("gmVitals");
     const d3 = sec && sec.querySelector(".gm-d3"), fold = sec && sec.querySelector("details.gm-simple-more"), att = sec && sec.querySelector(".gm-vitals-attn");
-    ok(label + ": red and amber numbers show after the check-in; green ones wait in More for today",
-      att && d3 && d3.nextElementSibling === att && v && fold && fold.contains(v)
-        && !v.querySelector("[data-state=low],[data-state=watch]") && !att.querySelector("[data-state=good]"),
-      att ? (v && fold ? "good not folded" : "no vitals") : "no red or amber shown");
-    ok(label + ": nothing numeric sits before the check-in", d3 && !(v && (v.compareDocumentPosition(d3) & 4) && !fold.contains(v)));
+    // Today, calm and risk-first (owner 2026-12-10): the numbers wait under ONE quiet "Your numbers" line under the greeting,
+    // red and amber first (with a count in its summary), the fine ones after them; nothing numeric is in view until it opens.
+    const nums = sec && sec.querySelector("details.gm-numbers");
+    ok(label + ": red and amber numbers lead the Your numbers fold; green ones wait after them",
+      att && nums && nums.contains(att) && v && nums.contains(v) && (att.compareDocumentPosition(v) & 4)
+        && !v.querySelector("[data-state=low],[data-state=watch]") && !att.querySelector("[data-state=good]") && /need/.test(nums.querySelector("summary").textContent),
+      att ? (v && nums ? "good not after the risks" : "no vitals") : "no red or amber shown");
+    ok(label + ": nothing numeric is in view before the check-in", d3 && nums && !nums.open && (nums.compareDocumentPosition(d3) & 4) && !(v && (v.compareDocumentPosition(d3) & 4) && !nums.contains(v)));
     ok(label + ": no bar along the bottom", !d.querySelector("body > #gmVitals"));
     const n = fold ? +((fold.querySelector("summary").textContent.match(/\((\d+)\)/) || [])[1] || 0) : -1;
     ok(label + ": More for today counts what it holds", fold && n === [...fold.children].filter(x => x.tagName !== "SUMMARY").length, String(n));
