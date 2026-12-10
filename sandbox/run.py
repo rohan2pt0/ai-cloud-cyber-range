@@ -1655,7 +1655,7 @@ def j_ui(sb: H.Sandbox, c: Checks):
         page.get_by_text(re.compile(r"^\W*ASK\W*$", re.I)).first.click()      # the real Ask tab, as a user clicks it
         page.wait_for_selector("#askQ")
         page.fill("#askQ", "hello")
-        page.get_by_role("button", name="Ask", exact=True).click()
+        page.locator("#askBtn").click()                                       # the Send button under the question
         page.wait_for_function("!document.getElementById('askOut').textContent.startsWith('Thinking')", timeout=60000)
         out = page.locator("#askOut").text_content() or ""
         c.ok("answered-by:gemini" in out, "the Ask box gets an answer through the gateway", out[:200])

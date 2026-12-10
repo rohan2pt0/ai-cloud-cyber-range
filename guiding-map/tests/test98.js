@@ -25,7 +25,8 @@ setTimeout(() => {
   const tiles = sheet ? [...sheet.querySelectorAll(".sx-tiles .sx-tile")].map(b => b.textContent) : [];
   ok("the Menu is the bottom sheet with three tiles first", tiles.length === 3 && /Back up|Find/.test(tiles[0]) && /All apps/.test(tiles[2]), tiles.join(" | "));
   const rows = sheet ? [...sheet.querySelectorAll(".sx-rows > .sx-row")] : [];
-  ok("each row in view says what it does", rows.length >= 3 && rows.every(r => r.querySelector("span")) && /Edit profile/.test(rows[0].textContent) && /Report/.test(rows[rows.length - 1].textContent), rows.map(r => r.textContent).join(" | "));
+  // Menu, calm (2026-12-10): each row is a line icon and a plain title, no explanation; the Danger zone door comes last.
+  ok("each row in view is a line icon and a plain title", rows.length >= 3 && rows.every(r => r.querySelector("svg") && r.querySelector("b")) && /Edit profile/.test(rows[0].textContent) && /Report/.test(rows[rows.length - 2].textContent) && /Erase/.test(rows[rows.length - 1].textContent), rows.map(r => r.textContent).join(" | "));
   const more = sheet && sheet.querySelector("details.gm-menu-more");
   ok("the five switches and Your life are folded under a closed Settings (6)", more && !more.open && /Settings \(6\)/.test(more.querySelector("summary").textContent) && /Your life/.test(more.textContent)
     && more.querySelectorAll("button[role=switch]").length === 5 && /gmToggleThought/.test(more.innerHTML));

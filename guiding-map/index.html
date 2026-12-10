@@ -15939,40 +15939,41 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   var ASK_RED = /aadhaar|\b[2-9]\d{3}\s?\d{4}\s?\d{4}\b|\b[A-Z]{5}\d{4}[A-Z]\b|customer|account\s*no|internal ip/i;
 
   function askHTML() {
-    var h = '<div class="section active">';
+    var h = '<div class="section active gm-ask">';
     h += '<div class="cat-t">Ask</div>';
     h += '<div class="info">Your own AI answers; nothing leaves your machines.</div>';
-    h += '<textarea id="askQ" oninput="gmAskPick(this.value)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===\'Enter\'){event.preventDefault();gmAsk();}" placeholder="e.g. Right-size my emergency fund and term cover (Ctrl+Enter to ask)" style="width:100%;min-height:70px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>';
-    h += '<div id="askWhoLine" style="margin-top:6px;font-size:12.5px;color:var(--muted)">Answering as <b id="askWho">' + esc(askName(askAgent)) + '</b> · <button class="gm-link" style="min-height:44px;padding:0 4px" data-gm="gmAskChange">change</button></div>';
-    h += '<div class="row" style="margin-top:8px;display:flex;gap:8px;align-items:center"><button id="askBtn" class="sx-b-fill" data-gm="gmAsk">Ask</button></div>';
+    h += '<textarea id="askQ" oninput="gmAskPick(this.value)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===\'Enter\'){event.preventDefault();gmAsk();}" placeholder="Ask anything about your money, plans or safety" aria-label="Your question" class="gm-ask-q"></textarea>';
+    h += '<div class="gm-ask-row"><div id="askWhoLine">Answering as <b id="askWho">' + esc(askName(askAgent)) + '</b> · <button class="gm-link" style="min-height:44px;padding:0 4px" data-gm="gmAskChange">change</button></div>'
+      + '<button id="askBtn" class="sx-b-fill" data-gm="gmAsk">Send</button></div>';
+    h += askStartersHTML();
     h += '<div id="askOut" class="info ask-md" style="display:none;margin-top:10px"></div>';
     h += '<div id="askFb" class="row" style="display:none;gap:8px;align-items:center;margin-top:8px"><span class="info" style="margin:0;padding:0">Useful?</span><button class="btn btn-s" data-gm="gmAskFb" data-arg="up">👍</button><button class="btn btn-s" data-gm="gmAskFb" data-arg="down">👎</button><button class="btn btn-s" data-gm="gmAskCopy">Copy answer</button><span class="info" style="margin:0;padding:0" id="askFbMsg"></span></div>';
     h += '<div id="askStatus" class="info" style="margin-top:10px;display:flex;align-items:center;gap:7px"><span style="color:var(--muted)">●</span> Checking if your local AI is ready…</div>';
 
-    h += '<details id="askMoreTools" class="road-col" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">More tools (2)</summary>';
-    h += '<details id="askGuardCard" class="road-col" style="margin-top:14px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">🛡 Check before you share (on-device footprint scan)</summary><div style="margin-top:8px">'
-      + '<div class="info">Paste a bio/profile/message about yourself — scanned on this device for over-shared identifiers. Nothing is sent.</div>'
-      + '<textarea id="guardQ" placeholder="Paste text about yourself…" style="width:100%;min-height:60px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>'
-      + '<button class="btn btn-s" data-gm="gmGuardScan" style="margin-top:8px">Scan locally</button><div id="guardOut" style="margin-top:8px"></div></div></details>';
-
-    h += '<details class="road-col" id="askIntelCard" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">◈ Decide the community-proven way (Intel)</summary><div style="margin-top:8px">'
-      + '<div class="info">One question is enough. It waits in your Inbox as a decision to make, so nothing you type is lost.</div>'
+    // Everything but the question waits under two lines (2026-12-10): More tools (the decision tool, the scan, recent
+    // questions) and Connection. Inside More each tool is open, so every action is two taps away at most.
+    h += '<details id="askMoreTools" class="sx-fold gm-ask-more"><summary class="sx-row"><div><b>More tools</b></div><span class="sx-val">' + SXI.chev + '</span></summary><div class="gm-ask-in">';
+    h += '<div class="gm-ask-tool" id="askIntelCard"><h4>Decide the community-proven way</h4><div>'
+      + '<div class="info">Write what you want to decide. It waits in Notes, so nothing is lost.</div>'
       + '<input id="intelQuestion" aria-label="What do you want to decide?" placeholder="What do you want to decide?" style="width:100%;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit">'
       + '<button class="btn btn-s" data-intel-ask data-gm="gmIntelAsk" style="margin-top:8px">Keep this question</button>'
       + '<div id="intelAskOut" style="margin-top:8px"></div>'
-      + '<details class="gm-intel-own" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">I have my own list</summary><div style="margin-top:8px">'
+      + '<details class="gm-intel-own" style="margin-top:10px"><summary>I have my own list</summary><div style="margin-top:8px">'
       + '<div class="info">Paste the top items you collected (Reddit Top/All-time, best-sellers, top videos) — one per line, best first. Get what the crowd agrees on. On-device.</div>'
       + '<textarea id="intelItems" placeholder="e.g.\nPassed CCSP! Pete Zerger videos + LEARNZAPP\nCCSP: Pete Zerger + LEARNZAPP, Sybex for depth" style="width:100%;min-height:60px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>'
       + '<input id="intelVocab" placeholder="Names you saw repeating (comma-separated) — optional" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit">'
       + '<button class="btn btn-s" data-gm="gmIntelGo" style="margin-top:8px">Find the consensus</button><div id="intelOut" style="margin-top:8px"></div></div></details>'
-      + '</div></details></details>';
-
-    // On a phone with no laptop the set-up shrinks to one quiet line; the on-device tools above lead (owner 2026-12-02).
+      + '</div></div>';
+    h += '<div id="askGuardCard" class="gm-ask-tool"><h4>Check before you share</h4><div style="margin-top:8px">'
+      + '<div class="info">Paste text about yourself. This device checks your footprint for over-shared details. Nothing is sent.</div>'
+      + '<textarea id="guardQ" placeholder="Paste text about yourself…" style="width:100%;min-height:60px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>'
+      + '<button class="btn btn-s" data-gm="gmGuardScan" style="margin-top:8px">Scan locally</button><div id="guardOut" style="margin-top:8px"></div></div></div>';
+    // On a phone with no laptop the set-up shrinks to one quiet line; the on-device tools above lead (owner 2026-12-02); the Connection fold below.
     h += '<div id="askOff" style="display:none;margin-top:12px">'
       + '<button type="button" class="gm-quiet" data-gm="gmAskShowConn">Have a SecuRAX laptop? Set up once</button></div>';
-
-    h += '<details class="road-col" id="askConn" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">Connection (set once)</summary>';
-    if (!HOSTED_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
+    h += askHistHTML() + '</div></details>';
+    h += '<details class="sx-fold gm-ask-more" id="askConn"><summary class="sx-row"><div><b>Connection (set once)</b></div><span class="sx-val">' + SXI.chev + '</span></summary><div class="gm-ask-in">';
+    if (!HOSTED_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary>⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
       + 'With the estate running on your laptop (double-click START-HERE): '
       + '<a href="' + estateUrl("chat", 3000) + '" target="_blank" rel="noopener">Unified chat</a> · '
       + '<a href="' + estateUrl("docs", 3001) + '" target="_blank" rel="noopener">Private docs (RAG)</a> · '
@@ -15985,9 +15986,36 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<div style="margin-top:8px">Gateway key <span style="color:var(--muted)">(only if sign-in is switched on for your estate; stays on this device)</span>: '
       + '<input id="askKeyIn" type="password" autocomplete="off" aria-label="Estate key" value="' + esc(G("gm_ask_key", "")) + '" style="width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--line,#999);border-radius:8px;background:transparent;color:inherit">'
       + '<button class="btn btn-s" data-gm="gmAskKeySave" style="margin-top:6px">Save key</button></div></div>';
-    h += '</details>';
+    h += '</div></details>';
     return h + '</div>';
   }
+  // Up to three starters from the person's own state (2026-12-10), best-loved assistant pattern: the top risk on Today
+  // (gmFocusCands ranks by risk), the first goal, then plain ones. A tap only fills the box; nothing is sent until Send.
+  function askPlain(html) { return String(html || "").replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim(); }
+  function askStarters() {
+    var out = [], add = function (t) { t = String(t || "").replace(/\s+/g, " ").trim(); if (t && out.indexOf(t) < 0 && out.length < 3) out.push(t); };
+    try { var c = window.gmFocusCands ? window.gmFocusCands()[0] : null; if (c && c.text) add("Help me with: " + askPlain(c.text).slice(0, 60)); } catch (e) {}
+    try { var o = (S && S.okrs || []).filter(function (x) { return x && x.o && !x.parked; })[0]; if (o) add("My next step on: " + String(o.o).slice(0, 60)); } catch (e) {}
+    add("Right-size my emergency fund and term cover");
+    add("What should I focus on this week?");
+    return out;
+  }
+  function askStartersHTML() {
+    return '<div id="askStarters" class="gm-ask-starters">' + askStarters().map(function (t) {
+      return '<button type="button" class="gm-chip-q" data-gm="gmAskStarter" data-arg="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</div>';
+  }
+  // Recent questions, newest first, one tap to ask again (they never leave this device: gm_ask_hist).
+  function askHistHTML() {
+    var seen = {}, h = (G("gm_ask_hist", []) || []).slice().reverse().filter(function (x) { var k = String(x && x.q || "").toLowerCase(); if (!k || seen[k]) return false; seen[k] = 1; return true; }).slice(0, 5);
+    if (!h.length) return "";
+    return '<details class="road-col" id="askHist" style="margin-top:10px"><summary>Recent questions (' + h.length + ')</summary><div class="gm-ask-starters">'
+      + h.map(function (x) { return '<button type="button" class="gm-chip-q" data-gm="gmAskStarter" data-arg="' + esc(x.q) + '">' + esc(String(x.q).slice(0, 80)) + '</button>'; }).join("") + '</div></details>';
+  }
+  window.gmAskStarter = function (t) {
+    var q = document.getElementById("askQ"); if (!q) return;
+    q.value = String(t || ""); window.gmAskPick(q.value);
+    try { q.focus(); } catch (e) {}
+  };
   // Switch advisor in place: no re-render, so a half-typed question is never wiped.
   window.gmAskSet = function (k) {
     askAgent = k;
@@ -16028,10 +16056,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   };
   // Whether the estate's AI can be reached: reachable shows the box as usual; unreachable replaces it with one calm card.
   window.gmAskReach = function (on) {
-    ["askQ", "askWhoLine", "askBtn", "askStatus"].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = on ? "" : "none"; });
+    ["askQ", "askWhoLine", "askBtn", "askStatus", "askStarters"].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = on ? "" : "none"; });
     var off = document.getElementById("askOff"); if (off) off.style.display = on ? "none" : "";
-    // No laptop: the on-device tools open and lead; a laptop: they fold away as before (owner 2026-12-02).
-    ["askMoreTools", "askGuardCard", "askIntelCard"].forEach(function (id) { var e = document.getElementById(id); if (e) e.open = !on; });
+    // No laptop: the on-device tools open and lead, the decision tool first with its Keep as the one primary; a laptop:
+    // they fold away as before (owner 2026-12-02; calm 2026-12-10).
+    var mt = document.getElementById("askMoreTools"); if (mt) mt.open = !on;
+    var k = document.querySelector("[data-intel-ask]"); if (k) k.className = on ? "btn btn-s" : "sx-b-fill";
+    var sec = document.querySelector(".gm-ask"); if (sec) sec.classList.toggle("gm-ask-off", !on);
   };
   // Readable answers: a small Markdown subset (headings, bold, italics, code, lists, paragraphs).
   // Everything is HTML-escaped FIRST, so model output can never inject markup or script.
@@ -16299,6 +16330,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   window.gmCalm = function (on) { S_("gm_calm", !!on); window.scrollTo(0, 0); renderAll(); };
   // Listener-friendly wrappers (the inline-handler ratchet, tools/tests/test_pages_csp.py): data-arg is always a string.
   window.gmCalmOff = function () { window.gmCalm(false); };
+  window.gmMoreHitAt = function (v) { var p = String(v).split(":"); window.gmMoreHit(+p[0], +p[1]); };
   // Goals' "Do this next" actions through the shared listener (data-arg is a string; an index goes back to a number).
   window.gmAddOKR = function () { addOKR(); };
   window.gmOkrRecommit = function (i) { okrRecommit(+i); };
@@ -16385,10 +16417,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + "#gmNav button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}"
       + "#gmMoreSheet.on{display:block;position:fixed;left:0;right:0;bottom:0;top:0;z-index:440;background:rgba(5,10,20,.5)}"
       + "#gmMoreSheet .sh{position:absolute;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));background:var(--card);border-radius:16px 16px 0 0;padding:14px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:70vh;overflow:auto}"
-      + "#gmMoreSheet .sh button{background:var(--cardAlt);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px 4px;font:inherit;font-size:12px;font-weight:700;min-height:52px;cursor:pointer}"
+      + "#gmMoreSheet .sh button{background:var(--cardAlt);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px 4px;font:inherit;font-size:13px;font-weight:600;min-height:52px;cursor:pointer}"
       + "#gmMoreSheet .sh button.on{border-color:var(--gold);border-width:2px}"
       + "#gmMoreSheet .sh{max-height:calc(100vh - 140px);overflow-y:auto}"
-      + "#gmMoreSheet .gm-more-h{grid-column:1/-1;font-size:12px;font-weight:800;color:var(--muted);margin:0 2px -2px}"
+      + "#gmMoreSheet .gm-more-h{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--muted);margin:0 2px -2px}"
+      + "#gmMoreSheet .gm-more-all>.gm-more-h{margin:14px 4px 6px}#gmMoreSheet .gm-more-all>.gm-more-g+.gm-more-g{margin-top:8px}"
+      + "#gmMoreSheet .gm-more-search{grid-column:1/-1}#gmMoreSheet .gm-more-search input{display:block;width:100%;box-sizing:border-box;min-height:44px;margin:0;padding:0 16px;font-size:16px;border-radius:22px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text)}"
+      + "#gmMoreHits{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}#gmMoreHits[hidden]{display:none}#gmMoreSheet .sh.gm-more-q>:not(.gm-more-search):not(#gmMoreHits){display:none!important}"
+      + "#gmMoreSheet .sh #gmMoreHits button{text-align:start;padding:0 14px;min-height:48px;font-size:15px;font-weight:600}#gmMoreSheet .gm-more-none{font-size:15px;color:var(--muted);padding:8px 4px}"
       + "#gmMoreSheet .gm-more-all{grid-column:1/-1}"
       + "#gmMoreSheet .gm-more-rest{grid-column:1/-1}"
       + "#gmMoreSheet .gm-more-rest summary{cursor:pointer;font-weight:800;font-size:12.5px;padding:10px 4px;min-height:44px;display:flex;align-items:center;color:var(--muted)}"
@@ -16464,6 +16500,35 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + "html:not([data-theme=dark]) #gmNoteEditor .gm-cl-box[aria-checked=true]::before{border-color:#1a56c4;background-color:#1a56c4}";
     document.head.appendChild(st);
   }
+  // Life areas for the More sheet (2026-12-10): short plain headings, every other screen in exactly one.
+  var MORE_GROUPS = [["Money", ["money", "growth", "career"]], ["Protection", ["risk", "deadlines", "cal"]],
+    ["Goals & growth", ["wheel", "plan", "score", "all", "commit", "systems", "stack", "guide", "book", "map", "life"]],
+    ["Family", ["kids", "breaks"]], ["Home", ["prop"]], ["Settings & data", ["ops", "arch"]]];
+  var _mfShown = [];
+  window.gmMoreFind = function (q) {
+    var sh = document.querySelector("#gmMoreSheet .sh"), out = document.getElementById("gmMoreHits");
+    if (!sh || !out) return 0;
+    q = String(q || "").trim();
+    if (q.length < 2) { sh.classList.remove("gm-more-q"); out.hidden = true; out.innerHTML = ""; _mfShown = []; return 0; }
+    var res = [];
+    try { res = window.gmFind ? window.gmFind(q) : []; } catch (e) { res = []; }
+    res = res.map(function (g) { return { kind: g.kind, items: g.items.filter(function (it) { return it.run || !it.go || fitsFact(it.go); }) }; }).filter(function (g) { return g.items.length; });
+    var n = res.reduce(function (a, g) { return a + g.items.length; }, 0);
+    if (!n && typeof window.gmFindFallback === "function") { try { var fb = window.gmFindFallback(); if (fb && fb.items && fb.items.length) res = [fb]; } catch (e) {} }
+    _mfShown = res;
+    out.innerHTML = res.map(function (g, gi) {
+      return '<div class="gm-more-h">' + esc(g.kind) + '</div>' + g.items.map(function (it, i) {
+        return '<button type="button" role="menuitem" class="gm-more-hit" data-gm="gmMoreHitAt" data-arg="' + gi + ':' + i + '">' + esc(it.t) + '</button>'; }).join("");
+    }).join("") || '<div class="gm-more-none">Nothing found.</div>';
+    sh.classList.add("gm-more-q"); out.hidden = false;
+    return n;
+  };
+  window.gmMoreHit = function (gi, i) {
+    var g = _mfShown[gi], it = g && g.items[i]; if (!it) return;
+    window.gmNavMore(false);
+    if (typeof it.run === "function") { try { it.run(); } catch (e) {} return; }
+    if (it.go) window.gmNavGo(it.go);
+  };
   function navRender() {
     navCSS();
     var old = document.getElementById("gmNav"); if (old) old.parentNode.removeChild(old);
@@ -16477,6 +16542,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     });
     h += '<button class="' + (_navMore || inMore ? "on" : "") + '" data-gm="gmNavMore" aria-expanded="' + _navMore + '"><b aria-hidden="true">' + navIco('<path d="M4 7h16M4 12h16M4 17h16"/>') + '</b>More</button></nav>';
     var sh = '<div id="gmMoreSheet" class="' + (_navMore ? "on" : "") + '" role="dialog" aria-modal="true" aria-label="More" onclick="if(event.target===this)gmNavMore(false)"><div class="sh sx-lens" role="menu">';
+    // Search first (owner 2026-12-10, "do the More sheet the same way"): any screen or action by name, from the one Find
+    // engine (gmFind), so nothing here keeps its own index. While a search is typed the doors step aside for the answers.
+    sh += '<div class="gm-more-search"><input id="gmMoreFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search screens and actions" aria-label="Search screens and actions" oninput="gmMoreFind(this.value)"></div><div id="gmMoreHits" hidden></div>';
     // The vital few first, ordered by risk (Shield, then what is due, then what runs your life); everything else folded.
     // Start simple (owner, 2026-11-14: "terrified to start", "too heavy"): three doors until the person asks for everything.
     var SIMPLE = G("gm_simple", true) !== false;
@@ -16530,7 +16598,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     });
     var shownIds = FIRST.concat(unlocked.map(function (t) { return t[0]; }));
     var rest = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && shownIds.indexOf(t[0]) < 0 && fits(t); });
-    sh += '<div class="gm-more-h">First</div>';
+    sh += '<div class="gm-more-h">For you</div>';
     FIRST.forEach(function (id) { TABS.forEach(function (t) { if (t[0] === id && main.indexOf(id) < 0 && fits(t)) sh += tile(t); }); });
     unlocked.forEach(function (t) {
       var i = UNLOCK.indexOf(t[0]);
@@ -16539,7 +16607,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (SIMPLE) {
       sh += '<button role="menuitem" class="gm-show-all" onclick="gmSimple(false)">Show everything (' + rest.length + ' more)</button></div></div>';
     } else {
-      var restOpen = G("gm_more_all", false) || rest.some(function (t) { return t[0] === curTab; });
+      var restOpen = G("gm_more_all", true) !== false || rest.some(function (t) { return t[0] === curTab; });   // open: one tap each (2026-12-10)
       // Doors the person uses come first; a door not opened for 45 days, or never used, rests at the end by itself
       // (queue friction-meter). A new app has not had 45 days to learn from, so nothing rests yet, and a safety door
       // (Shield, deadlines) never rests. One use brings a door straight back out.
@@ -16566,8 +16634,17 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       if (known) active.sort(function (a, b) { var ia = known.indexOf(a[0]), ib = known.indexOf(b[0]); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || byUse(a, b); });
       else { active.sort(byUse); S_("gm_more_order", { w: wk, o: active.map(function (t) { return t[0]; }) }); }
       resting.sort(function (a, b) { var ua = useOf(a), ub = useOf(b); return ua.l < ub.l ? 1 : ua.l > ub.l ? -1 : 0; });
-      sh += '<details class="gm-more-all"' + (restOpen ? " open" : "") + ' ontoggle="gmMoreAll(this.open)"><summary>Everything else (' + rest.length + ')</summary><div class="gm-more-g">';
-      active.forEach(function (t) { sh += tile(t); });
+      sh += '<details class="gm-more-all"' + (restOpen ? " open" : "") + ' ontoggle="gmMoreAll(this.open)"><summary>Everything else (' + rest.length + ')</summary>';
+      // Grouped by life area, each under a short plain heading; inside a group the doors keep their order of use.
+      var grouped = {};
+      MORE_GROUPS.forEach(function (g) {
+        var ts = active.filter(function (t) { return g[1].indexOf(t[0]) >= 0; });
+        ts.forEach(function (t) { grouped[t[0]] = 1; });
+        if (ts.length) sh += '<div class="gm-more-h">' + g[0] + '</div><div class="gm-more-g">' + ts.map(function (t) { return tile(t); }).join("") + '</div>';
+      });
+      var other = active.filter(function (t) { return !grouped[t[0]]; });
+      if (other.length) sh += '<div class="gm-more-h">Other</div><div class="gm-more-g">' + other.map(function (t) { return tile(t); }).join("") + '</div>';
+      sh += '<div class="gm-more-g">';
       if (resting.length) {
         var restTabOpen = resting.some(function (t) { return t[0] === curTab; });
         sh += '<details class="gm-more-rest"' + (restTabOpen ? " open" : "") + '><summary>Resting (' + resting.length + ')</summary><div class="gm-more-g">';
@@ -18196,6 +18273,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + "header{padding:10px 14px}header .lt2,#app_ver{display:none}header .lt1{font-family:inherit;font-weight:700;font-size:16px;letter-spacing:-.01em}"
       + "header .hdr-btn{font-size:12.5px;padding:7px 12px}#themeBtn,header .gm-hide-hdr{display:none}"
       + ".gm-menu-btn{font-size:18px!important;line-height:1;padding:4px 12px!important;margin-left:6px}"
+      + "header .gm-find-btn{margin-inline-start:auto!important}header .gm-menu-btn{margin-inline-start:8px!important}"
+      + ".sx-row.sx-danger b{color:var(--red)}"
       + ".road-col,.okr-card,.kc{border-radius:16px;box-shadow:var(--shadow)}"
       + ".road-col{padding:14px}.info{border-radius:12px;font-size:13px;line-height:1.55}"
       // ui-rules-lint slice 3: on a wide screen, running text keeps a readable measure (at most ~75 characters a line)
@@ -18967,8 +19046,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var ver = (document.getElementById("app_ver") || {}).textContent || "";
     var dark = curTheme() === "dark", installed = !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches);
     var go = '<svg class="sx-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-    function row(icon, title, desc, act) {
-      return '<button type="button" class="sx-row" onclick="' + act + '">' + icon + '<div><b>' + title + '</b>' + (desc ? '<span>' + desc + '</span>' : "") + '</div>' + go + '</button>';
+    // Calm (owner 2026-12-10, "do the header and menu the same way"): every row is a line icon and a plain title, one tap;
+    // a short value (when a copy was saved) sits on the right; no explanations in the sheet.
+    function row(icon, title, val, act, cls) {
+      return '<button type="button" class="sx-row' + (cls ? " " + cls : "") + '" onclick="' + act + '">' + icon + '<div><b>' + title + '</b></div>' + (val ? '<span class="sx-val">' + val + '</span>' : "") + go + '</button>';
     }
     function sw(title, on, act) {
       return '<button type="button" class="sx-row" role="switch" aria-checked="' + on + '" onclick="' + act + '"><div><b>' + title + '</b></div><span class="sx-val">' + (on ? "On" : "Off") + '</span></button>';
@@ -18988,31 +19069,44 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<button type="button" class="sx-tile" onclick="gmClose();toggleTheme()">' + SXI.theme + (dark ? "Light" : "Dark") + '<small>theme</small></button>'
       + '<button type="button" class="sx-tile" data-gm="gmGo" data-arg="hub.html">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
       + '</div>'
+      // You: what is used most, first
       + '<div class="sx-rows sx-group">'
-      + row(SXI.person, "Edit profile", "Name, family, income and retirement age", "gmClose();editProfile()")
-      + row(SXI.life, "Your life", "Choose what applies to you", "gmClose();gmMineSheet()")
-      + (bkDue ? "" : row(SXI.save, "Save a copy", "Encrypted \u00b7 " + bkAge, "gmClose();gmExportNow()"))
+      + row(SXI.person, "Edit profile", "", "gmClose();editProfile()")
+      + row(SXI.life, "Your life", "", "gmClose();gmMineSheet()")
+      + (bkDue ? "" : row(SXI.save, "Save a copy", bkAge.replace(/^last /, ""), "gmClose();gmExportNow()"))
       + '</div>'
       + '<div class="sx-head">Preferences</div><div class="sx-rows sx-group">'
-      + '<details class="gm-menu-more sx-fold"><summary class="sx-row">' + SXI.gear + '<div><b>Settings (6)</b><span>Your life, motion, suggestions, light, thought</span></div><span class="sx-val">' + SXI.chev + '</span></summary>'
+      + '<details class="gm-menu-more sx-fold"><summary class="sx-row">' + SXI.gear + '<div><b>Settings (6)</b></div><span class="sx-val">' + SXI.chev + '</span></summary>'
       + '<div class="sx-sub">'
-      + row(SXI.life, "Your life: what applies to you", "Change what the app shows you", "gmClose();gmMineSheet()")
+      + row(SXI.life, "Your life, what applies", "", "gmClose();gmMineSheet()")
       + sw("Motion and haptics", !G("gm_still", false), "gmToggleStill()")
       + sw("Smart suggestions", !G("gm_smart_off", false), "gmToggleSmart()")
       + sw("Show the focus timer", !!focusShow(), "gmToggleFocusShow()")
       + sw("Ambient light in dark", G("gm_ambient", true) !== false, "gmToggleAmbient()")
       + sw("Daily thought", thoughtOn(), "gmToggleThought()")
       + '</div></details>'
-      + (installed ? "" : row(SXI.install, "Install as an app", "On your home screen, works offline", "gmClose();gmInstall()"))
-      + (gmSecondOk() ? row(SXI.apps, "Second address", "If GitHub is down, the same apps here", "location.href=window.gmSecondHost.replace(/\\/?$/,'/')+'app/'") : "")
+      + (installed ? "" : row(SXI.install, "Install as an app", "", "gmClose();gmInstall()"))
+      + (gmSecondOk() ? row(SXI.apps, "Second address", "", "location.href=window.gmSecondHost.replace(/\\/?$/,'/')+'app/'") : "")
       + '</div>'
-      + '<div class="sx-head">Get support</div><div class="sx-rows sx-group">'
-      + row(SXI.list, "How SecuRAX is built", "The map of its parts, data and security, updated with every build", "gmClose();location.href='map.html'")
-      + row(SXI.report, "Report a problem", "Tell us what went wrong, or an idea", "gmClose();gmReport()")
+      + '<div class="sx-head">Help</div><div class="sx-rows sx-group">'
+      + row(SXI.list, "How SecuRAX is built", "", "gmClose();location.href='map.html'")
+      + row(SXI.report, "Report a problem", "", "gmClose();gmReport()")
+      + '</div>'
+      // Irreversible last, away from the safe rows (friction-by-consequence): a door to the Danger zone, never the erase
+      // itself, which still asks for the typed word there (test46).
+      + '<div class="sx-head">Danger zone</div><div class="sx-rows sx-group">'
+      + row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>', "Erase this device", "", "gmClose();gmMenuDanger()", "sx-danger")
       + '</div><div class="sx-foot">Life OS ' + esc(ver) + ' · your data stays on your devices</div>', { label: "Menu" });
   };
 
 
+  // The Menu's Danger zone row opens the Ops screen at its closed Danger zone; the erase there keeps its typed word.
+  window.gmMenuDanger = function () {
+    if (typeof goTab === "function") goTab("ops");
+    var d = document.querySelector("#sections details.gm-danger"); if (!d) return;
+    d.open = true;
+    if (d.scrollIntoView) { try { d.scrollIntoView({ block: "center" }); } catch (e) { d.scrollIntoView(); } }
+  };
   function gmSecondOk() {
     try { return !!window.gmSecondHost && new URL(window.gmSecondHost).origin !== location.origin; } catch (e) { return false; }
   }
@@ -20083,7 +20177,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + (x.next && x.next !== x.t ? '<div class="ibsub">' + esc(x.t) + '</div>' : "")
       + '<div class="ibsub">' + esc(IB_KINDS[x.kind] || "Action") + (x.area ? " · " + esc(x.area) : "") + (x.due ? " · due " + esc(x.due) + (late ? " (late)" : "") : "") + '</div></div>'
       + '<button class="btn" onclick="gmInboxDone(\'' + ibSafe(x.id) + '\')">Done</button>'
-      + '<button class="btn" onclick="gmInboxSnooze(\'' + ibSafe(x.id) + '\')">Later</button>'
+      + '<button class="btn" data-gm="gmInboxSnooze" data-arg="' + ibSafe(x.id) + '">Later</button>'
       + (x.sending ? '<span class="ibsub">Sending to To Do\u2026</span>' : (typeof gmMsSignedIn === "function" && gmMsSignedIn() && x.kind !== "note" ? '<button type="button" class="btn" data-td-send="' + ibSafe(x.id) + '">Send to To Do</button>' : ''))
       + '</div>';
   }
@@ -20114,63 +20208,121 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       return '<div class="ibrow"><div class="ibt"><b>' + esc(PAPER_FIG[k]) + '</b><div class="ibsub">' + (k === "saving_rate_pct" ? esc(f[k] + "%") : esc(rupee(f[k]))) + '</div></div></div>'; }).join("") + '</div>';
     return h;
   }
+  // Notes, calm (owner 2026-12-10: "do the Ask and Notes tabs the same way" as Today). Built like the best-loved notes apps:
+  // a search box first, one New note action, the pinned and recent notes as calm cards; everything else (deciding, dated
+  // actions, reviews, quick add with a type, scan, papers, let-go) is one tap away under a few folds. Nothing is lost: every
+  // action the tab had is still here, at most two taps away (tests/test320.js).
+  var NB_EXAMPLES = ["Shopping list", "Idea for the weekend", "Call the bank on Monday"];
+  function nbWhen(x) { return Math.max(Number(x.updated) || 0, Number(x.created) || 0); }
+  function nbCard(x) {
+    var nlines = String(x.t || "").split("\n"), ntitle = nlines.shift() || "", nmore = nlines.join(" ").replace(/\s+/g, " ").trim();
+    if (x.next && x.next !== x.t) { nmore = ntitle; ntitle = x.next; }
+    return '<button type="button" class="sx-row gm-nb-card" data-note-id="' + ibSafe(x.id) + '" data-gm="gmNoteEditor" data-arg="' + ibSafe(x.id) + '">'
+      + (x.pin ? SXI.pin : SXI.note) + '<div><b>' + esc(ntitle || "Note") + '</b>' + (nmore ? '<span>' + esc(nmore.slice(0, 70)) + '</span>' : "") + '</div></button>';
+  }
+  function nbFold(id, title, val, body, extra, cls) {
+    return '<details class="sx-fold gm-nb-fold' + (cls ? " " + cls : "") + '" id="' + id + '"' + (extra || "") + '><summary class="sx-row"><div><b>' + title + '</b></div><span class="sx-val">' + val + SXI.chev + '</span></summary><div class="gm-nb-in">' + body + '</div></details>';
+  }
   function inboxHTML() {
     var a = ibAll(), today = ymd();
     var decide = a.filter(function (x) { return !x.done && !x.due && x.kind !== "note"; });
     var actions = a.filter(function (x) { return !x.done && x.due; }).sort(function (p, q) { return p.due < q.due ? -1 : 1; });
-    var notes = a.filter(function (x) { return x.kind === "note" && !x.done; }).sort(function (p, q) { return (q.pin ? 1 : 0) - (p.pin ? 1 : 0); });
-    var ropen = G("gm_review_open", "");
-    var h = '<div class="section active"><h2>Notes</h2>' + (window.gmStillWorthDroppedHTML ? gmStillWorthDroppedHTML() : "")
-      + '<div class="ibcap"><input id="ibText" placeholder="What\u2019s on your mind? One line is enough." onkeydown="if(event.key===\'Enter\')gmInboxCapture()" aria-label="Capture">'
+    var notes = a.filter(function (x) { return x.kind === "note" && !x.done; }).sort(function (p, q) { return ((q.pin ? 1 : 0) - (p.pin ? 1 : 0)) || (nbWhen(q) - nbWhen(p)); });
+    var late = actions.filter(function (x) { return x.due < today; }).length;
+    var ropen = G("gm_review_open", ""), r = RITUALS.filter(function (x) { return x.id === ropen; })[0];
+    var h = '<div class="section active gm-notes"><h2>Notes</h2>'
+      + '<div class="gm-nb-top"><input id="ibFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search notes" aria-label="Search notes" oninput="gmNoteFind(this.value)">'
+      + '<button type="button" class="' + (r ? "btn" : "sx-b-fill") + '" data-gm="gmNoteEditor">New note</button></div>'
+      + '<div id="ibFindOut" class="sx-group" hidden></div><div id="ibMain">';
+    // Pinned first, then the most recent: two cards; the rest, and Make it an action, one tap away.
+    if (notes.length) {
+      h += '<div class="sx-group gm-nb-cards">' + notes.slice(0, 2).map(nbCard).join("") + '</div>';
+      h += nbFold("ibAllNotes", "All notes", String(notes.length), notes.map(function (x) {
+        var nlines = String(x.t || "").split("\n"), ntitle = nlines.shift() || "", nmore = nlines.join("\n").replace(/\s+/g, " ").trim();
+        return '<div class="ibrow" style="cursor:pointer" data-gm="gmNoteEditor" data-arg="' + ibSafe(x.id) + '">'
+          + '<div class="ibt">' + (x.pin ? '<span title="Pinned" aria-label="Pinned">📌 </span>' : '') + '<b>' + esc(ntitle || "Note") + '</b>'
+          + (nmore ? '<div class="ibsub">' + esc(nmore.slice(0, 70)) + '</div>' : "") + (x.area ? '<div class="ibsub">' + esc(x.area) + '</div>' : "") + '</div>'
+          + '<button class="btn" onclick="event.stopPropagation();gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Make it an action</button></div>';
+      }).join(""));
+    } else if (!decide.length && !actions.length) {
+      // An empty Notes invites one first step: tap an example and the editor opens with it as the title.
+      h += '<div class="gm-nb-empty"><b>Your first note takes one tap.</b><div class="gm-nb-ex">' + NB_EXAMPLES.map(function (t) {
+        return '<button type="button" class="gm-chip-q" data-gm="gmNoteStart" data-arg="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") + '</div></div>';
+    }
+    // To do: deciding and dated actions, folded; the line itself says what is late, so the risk is never hidden.
+    var todoN = decide.length + actions.length;
+    if (todoN) {
+      var t = "";
+      if (decide.length) {
+        t += '<h3>To decide (' + decide.length + ')</h3>';
+        // one-open-action: decide one at a time; the rest wait, folded, under Later (n)
+        var decRow = function (x, first) {
+          return '<div class="ibrow"><div class="ibt"><b>' + esc(x.t) + '</b><div class="ibsub">' + esc(IB_KINDS[x.kind] || "") + (x.from && x.from !== "capture" ? " · from " + esc(x.from) : "") + '</div>'
+            + '<div class="ibdec"><button class="btn' + (first ? " primary" : "") + '" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">✓ Add to my list</button>'
+            + '<button class="btn" data-gm="gmInboxSnooze" data-arg="' + ibSafe(x.id) + '">Later</button>'
+            + '<button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'note\')">Keep as a note</button>'
+            + '<button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'delete\')">Delete</button></div>'
+            + '<details class="ibnotes"><summary>Set a step &amp; date yourself</summary><div class="ibdec"><input id="ibNext_' + ibSafe(x.id) + '" placeholder="The next physical step" aria-label="Next step"><input type="date" id="ibDue_' + ibSafe(x.id) + '" value="' + ibDays(7) + '" aria-label="Due"><button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Save</button></div></details></div></div>';
+        };
+        t += decRow(decide[0], true)
+          + (decide.length > 1 ? '<details class="ibnotes"><summary>Later (' + (decide.length - 1) + '): still to decide</summary>' + decide.slice(1).map(function (x) { return decRow(x, false); }).join("") + '</details>' : "");
+      }
+      // 80/20 (doc 104): the vital few first; the rest folded, one click away.
+      var vital = actions.filter(function (x) { return x.vital; }), rest = actions.filter(function (x) { return !x.vital; });
+      if (vital.length) {
+        t += '<h3>The vital few (' + vital.length + ')</h3>' + vital.map(ibRow).join("")
+          + (rest.length ? '<details class="ibnotes"><summary>All other actions (' + rest.length + ')</summary>' + rest.map(ibRow).join("") + '</details>' : "");
+      } else if (actions.length) {
+        t += '<h3>Actions (' + actions.length + ')</h3>' + actions.map(ibRow).join("");
+      }
+      var rn = datedCount("renewals");
+      if (rn) t += '<div class="ibdec"><button class="btn" data-haptic="success" data-gm="gmCalendarDated" data-arg="renewals">Add ' + rn + ' renewal' + (rn === 1 ? "" : "s") + ' to my calendar</button></div>';
+      var val = late ? '<em class="gm-nb-late">' + late + ' late</em>' : (decide.length ? decide.length + " to decide" : actions.length + " planned");
+      h += nbFold("ibTodo", "To do", val, t);
+    }
+    // More: quick add with a type, scan, papers and what was let go, folded to one line.
+    var m = '<div class="ibcap"><input id="ibText" placeholder="What’s on your mind? One line is enough." onkeydown="if(event.key===\'Enter\')gmInboxCapture()" aria-label="Capture">'
       + '<select id="ibKind" aria-label="Kind">' + Object.keys(IB_KINDS).map(function (k) { return '<option value="' + k + '">' + IB_KINDS[k] + '</option>'; }).join("") + '</select>'
-      + '<button class="btn' + (decide.length ? "" : " primary") + '" data-gm="gmInboxCapture">Add</button>'
-      + '<button class="btn" id="ibScan" data-gm="gmScan" title="Photograph a document; the text is read on this device and dropped into the box above">📷 Scan a document</button></div>'
+      + '<button class="btn" data-gm="gmInboxCapture">Add</button>'
+      + '<button class="btn" id="ibScan" data-gm="gmScan" title="Photograph a document; the text is read on this device and dropped into the box above">Scan a document</button></div>'
       + '<div id="ibRead" class="ibread" aria-live="polite"></div>';
-    // A laptop job, folded to one line so the phone Inbox stays a place to drop things (owner, 2026-11-13).
-    h += '<details class="ibnotes ib-fold"><summary>Papers to bring in, later on a laptop</summary>' + papersHTML() + '</details>';
-    if (decide.length) {
-      h += '<h3>To decide (' + decide.length + ')</h3>';
-      // one-open-action: decide one at a time; the rest wait, folded, under Later (n)
-      var decRow = function (x, first) {
-        return '<div class="ibrow"><div class="ibt"><b>' + esc(x.t) + '</b><div class="ibsub">' + esc(IB_KINDS[x.kind] || "") + (x.from && x.from !== "capture" ? " · from " + esc(x.from) : "") + '</div>'
-          + '<div class="ibdec"><button class="btn' + (first ? " primary" : "") + '" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">✓ Add to my list</button>'
-          + '<button class="btn" onclick="gmInboxSnooze(\'' + ibSafe(x.id) + '\')">Later</button>'
-          + '<button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'note\')">Keep as a note</button>'
-          + '<button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'delete\')">Delete</button></div>'
-          + '<details class="ibnotes"><summary>Set a step &amp; date yourself</summary><div class="ibdec"><input id="ibNext_' + ibSafe(x.id) + '" placeholder="The next physical step" aria-label="Next step"><input type="date" id="ibDue_' + ibSafe(x.id) + '" value="' + ibDays(7) + '" aria-label="Due"><button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Save</button></div></details></div></div>';
-      };
-      h += decRow(decide[0], true)
-        + (decide.length > 1 ? '<details class="ibnotes"><summary>Later (' + (decide.length - 1) + '): still to decide</summary>' + decide.slice(1).map(function (x) { return decRow(x, false); }).join("") + '</details>' : "");
-    }
-    // 80/20 (doc 104): the vital few first; the rest folded, one click away.
-    var vital = actions.filter(function (x) { return x.vital; }), rest = actions.filter(function (x) { return !x.vital; });
-    if (vital.length) {
-      h += '<h3>The vital few (' + vital.length + ')</h3><div class="info">The fifth of your open items that matters most: by area (identity, insurance, nominees, security first) and by how soon each is due.</div>'
-        + vital.map(ibRow).join("")
-        + (rest.length ? '<details class="ibnotes"><summary>All other actions (' + rest.length + ')</summary>' + rest.map(ibRow).join("") + '</details>' : "");
-    } else {
-      h += '<h3>Actions (' + actions.length + ')</h3>' + (actions.length ? actions.map(ibRow).join("") : '<div class="info">Nothing scheduled. Decide something above, or run a review below.</div>');
-    }
-    var rn = datedCount("renewals");
-    if (rn) h += '<div class="ibdec"><button class="btn" data-haptic="success" data-gm="gmCalendarDated" data-arg="renewals">Add ' + rn + ' renewal' + (rn === 1 ? "" : "s") + ' to my calendar</button></div>';
-    h += '<details class="ibnotes ib-fold"' + (ropen ? " open" : "") + '><summary>Reviews, when you have time (' + RITUALS.length + ')</summary><div class="info">Pick one. Answer each step in a few words; leave it empty if all is well. Each answer becomes an action for next week.</div>'
-      + '<div class="ibrev">' + RITUALS.map(function (r) { return '<button class="btn' + (ropen === r.id ? " primary" : "") + '" onclick="gmReviewOpen(\'' + r.id + '\')">' + esc(r.name) + ' · ' + r.mins + ' min</button>'; }).join("") + '</div></details>';
-    var r = RITUALS.filter(function (x) { return x.id === ropen; })[0];
+    // A laptop job, folded to one line so the phone Notes stays a place to drop things (owner, 2026-11-13).
+    m += '<details class="ibnotes ib-fold"><summary>Papers to bring in, later on a laptop</summary>' + papersHTML() + '</details>';
+    var dd = stillDropped();   // what was let go, restorable for 30 days: one tap inside More
+    if (dd.length) m += '<details class="ibnotes" open><summary>Let go (' + dd.length + ')</summary>' + dd.map(function (x) {
+      return '<div class="ibrow"><div class="ibt"><b>' + esc(x.next || x.t) + '</b><div class="ibsub">Let go, restorable for 30 days</div></div>'
+        + '<button class="btn" style="min-height:44px" data-gm="gmStillWorthRestore" data-arg="' + ibSafe(x.id) + '">Bring back</button></div>';
+    }).join("") + '</details>';
+    // Reviews: one line; each review one tap inside it.
+    h += nbFold("ibReviews", "Reviews, when you have time", String(RITUALS.length), '<div class="ibsub">Pick one. Each answer becomes an action for next week.</div>'
+      + '<div class="ibrev">' + RITUALS.map(function (rr) { return '<button class="btn' + (ropen === rr.id ? " primary" : "") + '" data-gm="gmReviewOpen" data-arg="' + rr.id + '">' + esc(rr.name) + ' · ' + rr.mins + ' min</button>'; }).join("") + '</div>', ropen ? " open" : "", "ibnotes ib-fold");
+    h += nbFold("ibMore", "More", "", m);
+    h += '</div>';
     if (r) {
       h += '<div class="ibreview"><b>' + esc(r.name) + '</b>' + r.steps.map(function (st, i) {
         return '<label class="ibstep"><span>' + (i + 1) + '. ' + esc(st) + '</span><textarea id="rv_' + r.id + '_' + i + '" rows="2" placeholder="What did you find? (empty if nothing)"></textarea></label>';
       }).join("") + '<button class="btn primary" onclick="gmReviewFindings(\'' + r.id + '\')">Turn my findings into actions</button> <button class="btn" data-gm="gmReviewOpen" data-arg="">Close</button></div>';
     }
-    if (notes.length) h += '<details class="ibnotes"><summary>Notes kept (' + notes.length + ')</summary>' + notes.map(function (x) {
-      var nlines = String(x.t || "").split("\n"), ntitle = nlines.shift() || "", nmore = nlines.join("\n").replace(/\s+/g, " ").trim();
-      return '<div class="ibrow" data-note-id="' + ibSafe(x.id) + '" style="cursor:pointer" onclick="gmNoteEditor(\'' + ibSafe(x.id) + '\')">'
-        + '<div class="ibt">' + (x.pin ? '<span title="Pinned" aria-label="Pinned">📌 </span>' : '') + '<b>' + esc(ntitle || "Note") + '</b>'
-        + (nmore ? '<div class="ibsub">' + esc(nmore.slice(0, 70)) + '</div>' : "") + (x.area ? '<div class="ibsub">' + esc(x.area) + '</div>' : "") + '</div>'
-        + '<button class="btn" onclick="event.stopPropagation();gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Make it an action</button></div>';
-    }).join("") + '</details>';
     return h + '</div>';
   }
   window.inboxHTML = inboxHTML;
+  // Search: filters every open note and action by its words, in place (no re-render, so typing is never interrupted).
+  window.gmNoteFind = function (q) {
+    q = String(q || "").trim().toLowerCase();
+    var out = document.getElementById("ibFindOut"), main = document.getElementById("ibMain");
+    if (!out || !main) return 0;
+    if (!q) { out.hidden = true; out.innerHTML = ""; main.hidden = false; return 0; }
+    var hits = ibAll().filter(function (x) { return x && !x.done && (String(x.t || "") + " " + String(x.next || "") + " " + String(x.area || "")).toLowerCase().indexOf(q) >= 0; })
+      .sort(function (p, q2) { return ((q2.pin ? 1 : 0) - (p.pin ? 1 : 0)) || (nbWhen(q2) - nbWhen(p)); }).slice(0, 30);
+    out.innerHTML = hits.length ? hits.map(nbCard).join("") : '<div class="gm-nb-none">Nothing matches “' + esc(q) + '”.</div>';
+    out.hidden = false; main.hidden = true;
+    return hits.length;
+  };
+  // An example from the empty state: the editor opens with it as the title, the cursor in the body.
+  window.gmNoteStart = function (title) {
+    window.gmNoteEditor();
+    var t = document.getElementById("gmNoteTitle"); if (t) t.value = String(title || "").slice(0, 80);
+  };
   /* ── 9c. Is this still worth doing? (queue still-worth-it, owner 2026-12-01) ─────────
      Notes are not a graveyard. An open item older than three weeks, not kept since, asks its one quiet question on Today:
      keep it, or let it go. Keep resets the clock (asks again in three weeks); Let go drops it, and it stays restorable
@@ -20240,7 +20392,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return '<details class="ibnotes"><summary>Let go (' + dd.length + ')</summary>'
       + dd.map(function (x) {
         return '<div class="ibrow"><div class="ibt"><b>' + esc(x.next || x.t) + '</b><div class="ibsub">Let go, restorable for 30 days</div></div>'
-          + '<button class="btn" style="min-height:44px" onclick="gmStillWorthRestore(\'' + ibSafe(x.id) + '\')">Bring back</button></div>';
+          + '<button class="btn" style="min-height:44px" data-gm="gmStillWorthRestore" data-arg="' + ibSafe(x.id) + '">Bring back</button></div>';
       }).join("") + '</details>';
   }
   window.gmStillWorthDroppedHTML = stillDroppedHTML;
@@ -20258,7 +20410,31 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ".ibread-risk{border-left:4px solid var(--red,#e5534b);background:rgba(229,83,75,.12);color:var(--text);border-radius:6px;padding:8px 10px;font-size:13.5px}"
       + ".ibread-risk.caution{border-left-color:var(--amber,#d79b00);background:rgba(215,155,0,.14)}.ibread-risk ul{margin:6px 0 0;padding-left:18px}.ibread-risk li{margin:2px 0}"
       + ".ibread-teach{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ibread-teach button{width:auto;flex:0 0 auto;margin:0;padding:6px 10px}"
-      + ".ibread-accept{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.ibread-accept button{width:auto;flex:0 0 auto;margin:0}";
+      + ".ibread-accept{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.ibread-accept button{width:auto;flex:0 0 auto;margin:0}"
+      // Notes, calm (2026-12-10): search first, one New note, cards and folds from the shared rows (lux.css .sx-row/.sx-group).
+      + ".gm-notes .ibsub{font-size:13px}.gm-nb-top{display:flex;gap:8px;align-items:center;margin:6px 0 12px}"
+      + ".gm-nb-top input{flex:1 1 auto;min-width:0;width:auto;min-height:44px;margin:0;font-size:16px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--sx-tile-bg);color:var(--text)}"
+      + ".gm-nb-top .sx-b-fill,.gm-nb-top .btn{flex:0 0 auto;width:auto;margin:0;font-size:15px}"
+      + ".gm-nb-cards{margin:0 0 10px}.gm-nb-card span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}"
+      + ".gm-nb-fold{background:var(--sx-tile-bg);border-radius:24px;margin:0 0 8px;overflow:hidden}.gm-nb-fold>summary.sx-row{min-height:56px}"
+      + ".gm-nb-fold .sx-val{display:inline-flex;align-items:center;gap:6px}.gm-nb-late{font-style:normal;font-weight:600;color:var(--red)}"
+      + ".gm-nb-in{padding:0 12px 12px}.gm-nb-in h3{font-size:15px;margin:12px 0 4px}"
+      + ".gm-nb-empty{padding:16px;border-radius:24px;background:var(--sx-tile-bg);margin:0 0 10px;font-size:16px}"
+      + ".gm-nb-ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}"
+      // one quiet chip for a tap that only fills something in (Notes examples, Ask starters and recent questions)
+      + "html body #sections .gm-chip-q{display:inline-flex;align-items:center;width:auto;min-height:44px;margin:0;padding:6px 14px;border:1px solid var(--line);border-radius:22px;background:var(--sx-tile-bg);color:var(--text);font:inherit;font-size:14px;line-height:1.3;text-align:start;box-shadow:none;cursor:pointer}"
+      + ".gm-nb-none{padding:14px 16px;color:var(--muted);font-size:15px}"
+      // Ask, calm (2026-12-10): one box, one Send, up to three starters, everything else under two lines.
+      + ".gm-ask .gm-ask-q{display:block;width:100%;box-sizing:border-box;min-height:96px;margin:6px 0 0;padding:12px 14px;font-size:16px;font-weight:400;line-height:1.45;border:1px solid var(--line);border-radius:20px;background:var(--sx-tile-bg);color:var(--text);resize:vertical}"
+      + ".gm-ask-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}#askWhoLine{font-size:13px;color:var(--muted);min-width:0}"
+      + ".gm-ask-row .sx-b-fill{flex:0 0 auto;width:auto;margin:0;font-size:15px}"
+      + ".gm-ask-starters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}"
+      + ".gm-ask-more{background:var(--sx-tile-bg);border-radius:24px;margin:10px 0 8px;overflow:hidden}.gm-ask-more>summary.sx-row{min-height:56px}.gm-ask-in{padding:0 12px 12px}"
+      + ".gm-ask details:not(.sx-fold)>summary{font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}"
+      + ".gm-ask.gm-ask-off #askMoreTools>summary{display:none}.gm-ask-tool{margin:6px 0 14px}.gm-ask-tool h4{font-size:15px;font-weight:600;margin:10px 0 4px}"
+      + ".gm-ask.gm-ask-off .gm-ask-more{background:none;margin-top:6px}.gm-ask.gm-ask-off .gm-ask-in{padding:0}"
+      + ".gm-ask #intelQuestion,.gm-ask #guardQ{font-size:16px;min-height:44px}.gm-ask #guardQ{min-height:64px}.gm-ask-tool .btn,.gm-ask-tool .sx-b-fill{width:auto}"
+      + ".gm-ask .info:not(#askOut){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:2px 0 8px!important;font-size:14px;color:var(--muted)}.gm-ask [data-intel-ask].sx-b-fill{margin-top:8px}";
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   })();
 
