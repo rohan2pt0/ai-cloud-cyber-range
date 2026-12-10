@@ -9,7 +9,8 @@
    and hands them, with the data key, to one fresh start of the page through the tab's own name, cleared by this script
    before anything else runs (lv-i2, accepted). Open: reads come from memory, writes are sealed on their way to storage.
    Locking starts the page afresh, so the opened values leave memory (lv-i3). The lock's own record and the kit apps' keys
-   stay as they are. This is the Life OS's one crypto helper: the lock module uses GMVault, never a copy. */
+   stay as they are. The lock module uses GMVault, never a copy; the crypto itself is the estate's one helper, SXSeal
+   (shared/seal.js, placed just before this file), which the kit apps use too. */
 (function () {
   if (window.GMVault) return;
   var LS = null; try { LS = window.localStorage; } catch (e) { return; }
@@ -18,33 +19,20 @@
   var raw = { get: P.getItem, set: P.setItem, rem: P.removeItem, key: P.key, clear: P.clear, len: LEN && LEN.get };
   var REC = "gm_vault", TAG = "gmv1:", HAND = "gmvault1:", INFO = "securax-lifeos-vault-v1";
   var OUTSIDE = /^(gm_lock|gm_vault|osk:)/;   // the lock's record and scene, this record, the kit apps: never sealed here
-  var SUB = window.crypto && window.crypto.subtle, ENC = new TextEncoder(), DEC = new TextDecoder();
+  var X = window.SXSeal, SUB = X && X.ok();                  // the estate's one crypto helper (shared/seal.js), never a copy
   function rget(k) { return raw.get.call(LS, k); }
   function rset(k, v) { raw.set.call(LS, k, v); }
   function rrem(k) { raw.rem.call(LS, k); }
   function rkeys() { var n = raw.len ? raw.len.call(LS) : 0, out = []; for (var i = 0; i < n; i++) { var k = raw.key.call(LS, i); if (k !== null) out.push(k); } return out; }
-  function b64(u) { var s = ""; u = new Uint8Array(u); for (var i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }
-  function unb64(t) { var s = atob(String(t)), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
-  function rnd(n) { var a = new Uint8Array(n); window.crypto.getRandomValues(a); return a; }
-  function seal(key, text, aad) {
-    var iv = rnd(12);
-    return SUB.encrypt({ name: "AES-GCM", iv: iv, additionalData: ENC.encode(aad) }, key, ENC.encode(text)).then(function (ct) {
-      var o = new Uint8Array(12 + ct.byteLength); o.set(iv); o.set(new Uint8Array(ct), 12); return TAG + b64(o); });
-  }
-  function unseal(key, c, aad) {
-    var u = unb64(c.slice(TAG.length));
-    return SUB.decrypt({ name: "AES-GCM", iv: u.slice(0, 12), additionalData: ENC.encode(aad) }, key, u.slice(12)).then(function (p) { return DEC.decode(p); });
-  }
-  function aesKey(rawKey) { return SUB.importKey("raw", rawKey, "AES-GCM", false, ["encrypt", "decrypt"]); }
-  function kekPrf(prf, salt) {
-    return SUB.importKey("raw", new Uint8Array(prf), "HKDF", false, ["deriveKey"]).then(function (k) {
-      return SUB.deriveKey({ name: "HKDF", hash: "SHA-256", salt: salt, info: ENC.encode(INFO) }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); });
-  }
+  function b64(u) { return X.b64(u); }
+  function unb64(t) { return X.unb64(t); }
+  function rnd(n) { return X.rnd(n); }
+  function seal(key, text, aad) { return X.seal(key, text, TAG, aad); }
+  function unseal(key, c, aad) { return X.unseal(key, c, TAG, aad); }
+  function aesKey(rawKey) { return X.aesKey(rawKey, false); }
+  function kekPrf(prf, salt) { return X.kekPrf(prf, salt, INFO); }
   function norm(c) { return String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
-  function kekCode(code, salt) {
-    return SUB.importKey("raw", ENC.encode(norm(code)), "PBKDF2", false, ["deriveKey"]).then(function (k) {
-      return SUB.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: 310000 }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]); });
-  }
+  function kekCode(code, salt) { return X.kekPass(norm(code), salt); }
   function wrap(kek, dkRaw) { return seal(kek, b64(dkRaw), "gm_vault:dk"); }
   function unwrap(kek, w) { return unseal(kek, w, "gm_vault:dk").then(unb64); }
   // A record is real only if the recovery code can open it; a damaged one reads as "not sealed" and nothing is overwritten

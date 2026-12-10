@@ -1,0 +1,1 @@
+Kit apps (Vantage and every edition): the backup file is encrypted by default (AES-256-GCM under a device-kept 100-bit backup phrase), old plain backups still restore and say so, and the kit lock and the Life OS sealed store now share one crypto helper, SXSeal (guiding-map/shared/seal.js); threat model kit-backup, test309.

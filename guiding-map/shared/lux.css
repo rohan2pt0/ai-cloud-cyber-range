@@ -598,7 +598,7 @@ html[data-theme="dark"]{--muted:color-mix(in srgb, var(--text) 88%, var(--bg));-
    page under it on every scrolled frame, the most expensive thing a phone GPU does, and the header's own sky and glow
    are already inside it. (4) Long pages lay out only what is near the screen: a card far below skips layout and paint
    until it comes near (content-visibility), and keeps its last size so the page never jumps. Held by
-   guiding-map/tests/scroll_perf.py (real browser, 4x slower CPU) and test299 (the rules). */
+   guiding-map/tests/scroll_perf.py (real browser, 4x slower CPU) and test312 (the rules). */
 html.gm-scrolling *,html.gm-scrolling *::before,html.gm-scrolling *::after{animation-play-state:paused!important}
 html:not([data-aura="calm"]) :is(.sx-aura,.sx-aura-h) .a-calm,html:not([data-aura="attention"]) :is(.sx-aura,.sx-aura-h) .a-attention,
 html:not([data-aura="working"]) :is(.sx-aura,.sx-aura-h) .a-working,html:not([data-aura="listen"]) :is(.sx-aura,.sx-aura-h) .a-listen,
