@@ -10784,6 +10784,8 @@
         + ".gm-mine-h:focus{outline:none}"
         + "@media (max-width:400px){.gm-greet h2{font-size:26px!important}.gm-greet p{font-size:13px}}"
         // A link inside a sentence reads as part of it (no button padding, no tall line; WCAG 2.5.8 exempts inline targets).
+        + ".gm-sign-today .gm-status{margin-top:0;font-size:15px;font-weight:700}.gm-sign-today .gm-dot{width:9px;height:9px}"
+        + ".gm-sign-today .gm-inl{color:var(--sx-sel-solid);text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600}"
         + ".gm-start li .gm-inl{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold);padding:13px 0;-webkit-tap-highlight-color:rgba(138,180,248,.18)}"
         // Still means still.
         + "html.gm-still .btn,html.gm-still .btn-sm,html.gm-still .btn-p,html.gm-still .btn-s,html.gm-still .chip,html.gm-still .hdr-btn,html.gm-still .gm-menu-btn{transition:none!important;filter:none!important}"
@@ -14631,9 +14633,9 @@
         var red = (window.gmSigns() || []).filter(function (x) { return x.st === "low"; })[0], seen = G("gm_sign_seen", "");
         var today = (typeof dKey === "function") ? dKey(new Date()) : new Date().toISOString().slice(0, 10);
         var d3 = document.querySelector("#sections .gm-d3");
-        if (red && d3 && seen !== today + ":" + red.id) d3.insertAdjacentHTML("beforebegin", '<div class="road-col gm-sign-today" style="margin-bottom:10px;font-size:13px">'
-          + swBadge("low", red.t + ": " + red.v) + ' <span style="margin-inline-start:6px">' + esc(red.fix) + '</span> '
-          + '<a href="#" class="gm-inl" onclick="gmSignSeen(\'' + today + ':' + red.id + '\');return false">See the signs</a></div>');
+        if (red && d3 && seen !== today + ":" + red.id) d3.insertAdjacentHTML("beforebegin", '<div class="road-col gm-sign-today" style="margin-bottom:10px;font-size:15px;line-height:1.45">'
+          + statusHTML(esc(red.t + ": " + red.v), "var(--red)") + ' <span style="margin-inline-start:6px">' + esc(red.fix) + '</span> '
+          + '<a href="#" class="gm-inl gm-sign-link" onclick="gmSignSeen(\'' + today + ':' + red.id + '\');return false">See the signs</a></div>');
       }
     } catch (e) {}
     return out;
