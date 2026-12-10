@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Website storefronts: the /nbfc/ pages now carry the same Content-Security-Policy as / and /personal/, so every storefront page ships with one (owner 2026-12-10; queue nbfc-csp-headers). test_headers_csp holds it.
 - AI gateway audit chain: each backup now leaves a tiny anchor of the chain head (boot, sequence, last hash and time — never log content) in the off-site folder, and `governance/auditchain.py check-anchor OFFDIR < log` proves the live log still holds that line, so someone who rewrites both the log and the saved head on this machine is caught (owner 2026-12-09; queue ai-gap-g14, slice 3 of 4). test_audit_anchor holds it.
 - AI gateway audit log: the on-volume audit file is now bounded — the gateway rotates it at AUDIT_LOG_MAX_BYTES (20 MB default) and keeps AUDIT_LOG_BACKUPS (3 default) old files, so a long-running gateway can never fill the state volume, and a rotated file still verifies against the chain (owner 2026-12-09; queue ai-gap-g14, slice 2 of 3). test_audit_log_bounded holds it.
 - Life OS Pillars tab: it now opens calm — only the measures you have started stay open in their pillar and the rest wait folded under one "Start with one:" invite at the page end, so the tab reads at a glance instead of a wall of cards (owner 2026-12-08; queue visual-feel-sweep). test284 holds it.
