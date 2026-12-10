@@ -591,3 +591,22 @@ html:root #dash > header.sx-live{-webkit-backdrop-filter:blur(22px) saturate(180
 html[data-theme="dark"]{--muted:color-mix(in srgb, var(--text) 88%, var(--bg));--border:color-mix(in srgb, var(--text) 55%, transparent)}
 }
 /* contrast-more:end */
+/* smooth-scroll:start (owner 2026-12-10: "scrolling feels slow on the phone and must never lag"). The frame budget goes
+   to the finger. (1) While the page scrolls (html.gm-scrolling, set by a passive listener and cleared 160 ms after the
+   last scroll) EVERY animation holds still, not a chosen few: a paused animation costs no frame, and a glow that waits
+   a moment is never noticed. (2) A glow layer nobody can see (the aura states that are not the current one) holds still
+   too. (3) On a phone the sticky header is one solid night-sky surface with no backdrop blur: a blur re-samples the
+   page under it on every scrolled frame, the most expensive thing a phone GPU does, and the header's own sky and glow
+   are already inside it. (4) Long pages lay out only what is near the screen: a card far below skips layout and paint
+   until it comes near (content-visibility), and keeps its last size so the page never jumps. Held by
+   guiding-map/tests/scroll_perf.py (real browser, 4x slower CPU) and test299 (the rules). */
+html.gm-scrolling *,html.gm-scrolling *::before,html.gm-scrolling *::after{animation-play-state:paused!important}
+html:not([data-aura="calm"]) :is(.sx-aura,.sx-aura-h) .a-calm,html:not([data-aura="attention"]) :is(.sx-aura,.sx-aura-h) .a-attention,
+html:not([data-aura="working"]) :is(.sx-aura,.sx-aura-h) .a-working,html:not([data-aura="listen"]) :is(.sx-aura,.sx-aura-h) .a-listen,
+html:not([data-aura="answered"]) :is(.sx-aura,.sx-aura-h) .a-answered{animation-play-state:paused!important}
+@media (max-width:700px),(pointer:coarse){
+html:root body > header.sx-live,html:root #dash > header.sx-live,html[data-aura] #dash > header,html[data-aura] body > header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-aura] #dash > header,html[data-aura] body > header,html:root #dash > header.sx-live{background-color:rgb(13,22,40)!important}
+}
+.section.active > .road-col:nth-child(n+5):not(details){content-visibility:auto;contain-intrinsic-size:auto 420px}
+/* smooth-scroll:end */
