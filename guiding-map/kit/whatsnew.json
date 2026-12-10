@@ -1,4 +1,5 @@
 [
+ { "date": "2026-12-10", "text": "Scrolling is smooth on the phone: nothing in the app moves while your finger does, the header is one solid surface instead of a live blur, the stars hold still and only the three newest twinkle on Today, and long pages draw only what is near the screen." },
  { "date": "2026-12-10", "text": "Your backup is now encrypted: Export a backup saves a file only you can open. On this device it restores with no typing; on a new device, type the backup phrase shown after your first backup (also in Settings, under Backup). Older readable backups still restore, and the app says so." },
  { "date": "2026-12-09", "text": "Add a device by scanning: on a device that syncs through OneDrive, tap Add a device and point the new phone's camera at the code. It joins your sync with nothing to type, and the code works once, for 10 minutes." },
  { "date": "2026-12-09", "text": "Your OneNote notes are one tap away: in Ops, Microsoft 365, tap My OneNote notes, pick a section once, and its page titles show with Open in OneNote and a search. Read-only; Microsoft asks you once." },
