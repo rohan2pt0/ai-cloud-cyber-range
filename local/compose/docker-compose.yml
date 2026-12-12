@@ -186,7 +186,7 @@ services:
     logging: *default-logging
 
   postgres:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     profiles: ["core", "security", "ai"]
     restart: unless-stopped
     environment:
