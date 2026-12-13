@@ -55,7 +55,7 @@ jobs:
       # "Ensure GitHub Pages has been enabled"). enablement: true is idempotent when it is already on.
       - name: Enable GitHub Pages
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && (vars.SITE_PAGES == 'true' || vars.DOCS_PAGES == 'true')
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6.0.0
         with: { enablement: true }
       # The apps that hold a person's private data live only on their own origin (queue own-origin-hosting): the GitHub Pages
       # copy gets a page that sends people there; the Cloudflare deploy below still publishes website/ unchanged.
