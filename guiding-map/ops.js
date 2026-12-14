@@ -10583,6 +10583,11 @@
       + "#gmToast{bottom:calc(84px + env(safe-area-inset-bottom))!important}"
       + ".gm-greet{display:flex;align-items:center;gap:14px;margin:4px 0 14px}"
       + ".gm-greet h2{font-size:22px;line-height:1.2;letter-spacing:-.02em;font-weight:800;color:var(--text)}"
+      + "html body .gm-thought-shuffle{display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;flex:0 0 44px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none!important;color:var(--muted);cursor:pointer;transition:background-color .15s ease,color .15s ease,transform .12s ease}"
+      + "@media (hover:hover){html body .gm-thought-shuffle:hover{background:var(--cardAlt);color:var(--text)}}html body .gm-thought-shuffle:active{transform:rotate(-12deg) scale(.94)}"
+      + ".gm-thought-shuffle:focus-visible{outline:2px solid currentColor;outline-offset:-4px;color:var(--text)}"
+      + ".gm-thought-in blockquote,.gm-thought-in figcaption{animation:gmrise .32s cubic-bezier(.2,.8,.2,1) both}"
+      + "@media (prefers-reduced-motion:reduce){.gm-thought-in blockquote,.gm-thought-in figcaption{animation:none}.gm-thought-shuffle:active{transform:none}}"
       + ".gm-greet p{font-size:13px;color:var(--muted);margin-top:3px}"
       + ".gm-ring{flex:0 0 auto}.gm-ring text{font:700 13px var(--font-ui);fill:var(--text)}"
       + ".gm-d3{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow)}"
@@ -11296,14 +11301,45 @@
     return pool[((doy - 1) % pool.length + pool.length) % pool.length];
   }
   window.gmThought = gmThought;
+  // Shuffle (owner 2026-12-10, "like Spotify"; pattern shuffle in governance/patterns.json): one quiet button deals another
+  // line from the whole set, never the one on screen. Only on request, held in memory for today only, so the daily line comes
+  // back tomorrow and after a reload; nothing is stored and no count is kept (no variable-reward loop on a core path).
+  var _thoughtDeal = null;                                            // { day: "2026-12-13", id: "..." }
+  function thoughtDay() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function thoughtNow() {
+    var all = (window.GM_THOUGHTS && Array.isArray(window.GM_THOUGHTS.thoughts)) ? window.GM_THOUGHTS.thoughts : [];
+    if (_thoughtDeal && _thoughtDeal.day === thoughtDay()) {
+      for (var i = 0; i < all.length; i++) if (all[i].id === _thoughtDeal.id) return all[i];
+    }
+    _thoughtDeal = null;
+    return gmThought();
+  }
+  window.gmThoughtShuffle = function () {
+    var all = (window.GM_THOUGHTS && Array.isArray(window.GM_THOUGHTS.thoughts)) ? window.GM_THOUGHTS.thoughts : [];
+    var cur = thoughtNow();
+    var rest = all.filter(function (t) { return !cur || t.id !== cur.id; });
+    if (!rest.length) return;
+    _thoughtDeal = { day: thoughtDay(), id: rest[Math.floor(Math.random() * rest.length)].id };
+    var old = document.querySelector(".gm-thought");
+    if (old) {                                                        // swap the card alone: no page re-render, focus stays on the button
+      var box = document.createElement("div"); box.innerHTML = gmThoughtHTML();
+      var neu = box.firstChild; if (!neu) return;
+      neu.classList.add("gm-thought-in");
+      old.parentNode.replaceChild(neu, old);
+      var b = neu.querySelector(".gm-thought-shuffle"); if (b) try { b.focus({ preventScroll: true }); } catch (e) {}
+    }
+  };
   function gmThoughtHTML() {
     if (!thoughtOn()) return "";
-    var t = gmThought(); if (!t) return "";
+    var t = thoughtNow(); if (!t) return "";
+    var shuf = '<button type="button" class="gm-thought-shuffle" data-gm="gmThoughtShuffle" aria-label="Another thought" title="Another thought">'
+      + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+      + '<path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></button>';
     // Seen first (owner 2026-12-02: "I could not see daily thought"; it sat below the fold in small grey text): right under
     // the greeting, in a quiet card, the line in body text and the source beneath it.
     return '<figure class="gm-thought" style="margin:4px 0 16px;padding:16px 18px;border-radius:20px;background:var(--card)">'
-      + '<div style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em;margin-bottom:6px">Thought for today</div>'
-      + '<blockquote style="margin:0;font-size:16.5px;line-height:1.55;color:var(--text)">' + esc(t.text) + '</blockquote>'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-10px -10px 0 0"><span style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em">Thought for today</span>' + shuf + '</div>'
+      + '<blockquote aria-live="polite" style="margin:0;font-size:16.5px;line-height:1.55;color:var(--text)">' + esc(t.text) + '</blockquote>'
       + '<figcaption style="font-size:12.5px;color:var(--muted);margin-top:8px">' + esc(t.who) + ' \u00b7 ' + esc(t.src) + '</figcaption></figure>';
   }
   window.gmThoughtHTML = gmThoughtHTML;
