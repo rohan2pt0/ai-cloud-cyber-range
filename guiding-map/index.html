@@ -24809,6 +24809,15 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var n = b.nextSibling; if (n && n.nodeType === 3) n.textContent = n.textContent.replace(/^\s*·\s*/, "");
       b.parentNode.removeChild(b);
     });
+    if (pic) {   // the picture leads, but short: each kind against its healthy band folds under one line, so Do this next is in view on a phone
+      var rows = [].slice.call(pic.querySelectorAll(".gm-mix-row"));
+      if (rows.length) {
+        var fold = document.createElement("details"); fold.className = "gm-mix-more";
+        fold.innerHTML = '<summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--text)">Each kind, against a healthy band (' + rows.length + ')</summary>';
+        rows[0].parentNode.insertBefore(fold, rows[0]);
+        rows.forEach(function (r) { fold.appendChild(r); });
+      }
+    }
     var head = pic ? pic.outerHTML
       : f.target ? heroHTML(esc(rs(f.nw * 1e5)), " of " + esc(rs(f.target * 1e5)), "Your net worth, against the usual mark for age " + esc(f.age), "")
       : heroHTML("—", "", "Add your age and income to draw your map", "");

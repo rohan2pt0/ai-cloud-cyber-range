@@ -28,6 +28,10 @@ setTimeout(() => {
   // 1. the picture first, and no bare percent hero
   ok("the picture of where the money sits leads the tab", !!s.firstElementChild && s.firstElementChild.classList.contains("gm-mix"), s.firstElementChild && s.firstElementChild.className);
   ok("the old percent hero is gone from the calm view", !s.querySelector(":scope > .gm-hero"));
+  // the picture stays short so Do this next is in view on a phone (review 2026-12-14: its button sat under the bottom bar)
+  const mixFold = s.querySelector(".gm-mix details.gm-mix-more");
+  ok("each kind against its band is folded under one closed line", !!mixFold && !mixFold.open && mixFold.querySelectorAll(".gm-mix-row").length > 0 && !s.querySelector(".gm-mix > .gm-mix-row"), mixFold && mixFold.outerHTML.slice(0, 120));
+  ok("Do this next comes straight after the picture", !!s.firstElementChild.nextElementSibling && s.firstElementChild.nextElementSibling.classList.contains("gm-calm-next"));
   // 2. one "Do this next" card, the highest-risk candidate, one primary
   const card = s.querySelector(".gm-calm-next"), f = w.gmLifeFacts();
   const ck = d.querySelector("#sections .gm-checks"); f.check = ck && ck.children[1] ? ck.children[1].textContent : "";
