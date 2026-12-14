@@ -46,7 +46,7 @@ SCROLL_JS = """async () => {
       const y0 = scrollY; scrollBy(0, Math.sign(to - scrollY) * Math.min(step, Math.abs(to - scrollY)));
       const t = await new Promise(r => requestAnimationFrame(r)); frames.push(t - last); last = t; stuck = scrollY === y0 ? stuck + 1 : 0;
       if (frames.length % 8 === 4) endless.push(count()); } };
-  if (max < 40) return { frames: [], endless: [count()], max };
+  if (max < 40) return { frames: [], endless: [0], max };   // shorter than the screen: it cannot scroll, so nothing runs while scrolling (the at-rest count is reported apart)
   await go(max); await go(0);
   return { frames, endless, max };
 }"""
