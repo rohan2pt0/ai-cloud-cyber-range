@@ -2074,7 +2074,7 @@
       ["page", "Eldest parent's age", "68"], ["edu", "Degree you are planning for, at today's cost (\u20b9 lakh)", "25"], ["ef", "Emergency fund balance today (\u20b9 lakh)", "4"]
     ];
     var filled = num(l.age) && num(l.inc);
-    var h = '<details class="road-col" ' + (filled ? "" : "open") + '><summary style="cursor:pointer;font-weight:800;font-size:13px">Your numbers'
+    var h = '<details class="road-col gm-life-in" ' + (filled ? "" : "open") + '><summary style="cursor:pointer;font-weight:800;font-size:13px">Your numbers'
       + (filled ? ' \u00b7 <span style="font-weight:500;color:var(--muted)">tap to edit</span>' : '') + '</summary>'
       + (filled ? "" : tplBtn("gmTplLife()", "Fill with a worked example, then correct it"));
     F.forEach(function (f) {
@@ -2138,7 +2138,7 @@
     if (!age || !inc) { h += '<div class="info" style="margin-top:12px">Enter at least your age and household income to generate the map.</div></div>'; return h; }
 
     var b = band(nw, nwTarget);
-    h += '<div class="cat-t" style="margin-top:16px">You \u00b7 age ' + age + '</div><div class="road-col">'
+    h += '<div class="cat-t" style="margin-top:16px">You \u00b7 age ' + age + '</div><div class="road-col gm-life-you">'
       + '<div class="road-h">Net worth <span style="float:right;text-transform:none">' + statusHTML(b[0], b[1]) + '</span></div>'
       + '<div class="road-i">Benchmark at ' + age + ': <b>' + mult + '\u00d7</b> annual income = <b>\u20b9' + nwTarget + 'L</b> (excluding the home you live in). You have \u20b9' + nw + 'L.</div>'
       + (nw < nwTarget * 0.6
@@ -2192,7 +2192,7 @@
 
     /* Parents */
     if (page) {
-      h += '<div class="cat-t" style="margin-top:14px">Parents \u00b7 eldest ' + page + '</div><div class="road-col">'
+      h += '<div class="cat-t" style="margin-top:14px">Parents \u00b7 eldest ' + page + '</div><div class="road-col gm-life-parents">'
         + '<div class="road-i">' + (page >= 70
           ? "Past 70, fresh health cover is expensive and heavily restricted. If they are not already covered, this is urgent and moves ahead of almost everything else in the stack."
           : "Under 70 \u2014 get the senior policy in force now, while it is still cheap and while waiting periods can be served before they are needed.") + '</div>'
@@ -2206,6 +2206,12 @@
     h += '<div class="info" style="margin-top:14px">These are population benchmarks. They are useful as a compass and useless as a judgement \u2014 someone starting at 36 with nothing, who saves 30% consistently, ends up ahead of someone who started at 25 and stopped.</div>';
     return h + '</div>';
   }
+  // The few facts the calm Life map needs (gmLifeNext), read the same way the map reads them. Pure: nothing is written.
+  window.gmLifeFacts = function () {
+    var l = life(), age = saneNum("age", l.age), inc = num(l.inc), nw = num(l.nw), page = saneNum("page", l.page);
+    var mult = typeof gmRetMult === "function" ? gmRetMult(age) : 2;
+    return { age: age || 0, inc: inc, nw: nw, target: (age && inc) ? Math.round(mult * inc) : 0, page: page || 0 };
+  };
 
   /* ── 19. FRICTION — the decision-fatigue layer ────────────────────── */
   var FRICTION = [
@@ -8513,7 +8519,7 @@
     h += (window.gmLockCardHTML ? gmLockCardHTML() : "");
     h += '<div class="info gm-ops-status">' + (due.length ? due.length + " ritual(s) due now (they also show on Today). " : "Nothing due today. ")
       + (broken ? broken + " habit(s) need a recovery rep." : "") + '</div>';
-    h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);font-weight:700" data-gm="gmQuarter">Quarterly check-in</button>'
+    h += '<div class="gm-ops-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);font-weight:700" data-gm="gmQuarter">Quarterly check-in</button>'
       + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalendar" data-arg="rhythm">Add the rhythm to my calendar</button>'
       + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + gmHapticsOn() + '" data-gm="gmToggleHaptics">Haptics (a light tap feel): ' + (gmHapticsOn() ? "on" : "off") + '</button></div>';
     var cad = "";
@@ -8526,25 +8532,26 @@
       if (r.id === "aar") cad += aarHTML();
       cad += '</div></details>';
     });
-    h += foldHTML("\u{1F4C5} The rhythm", RITUALS.length + " rituals, each shows on Today only when due", cad, false);
-    h += (window.gmLangHTML ? gmLangHTML() : '') + '<div style="margin-top:16px">' + healthHTML() + '</div>';
-    h += foldHTML("\u{1F3F3} When it goes wrong", inRecovery() ? "recovery mode is ON" : "pause rituals for a bad week", recoveryHTML(), !!inRecovery());
-    h += foldHTML("\u{1F517} Connections", "move to another phone, sync, Microsoft 365, phone reminders \u00b7 all optional",
+    var mk = function (html, cls) { return html.replace('<details class="road-col"', '<details class="road-col ' + cls + '"'); };   // a name the calm Ops groups by
+    h += mk(foldHTML("\u{1F4C5} The rhythm", RITUALS.length + " rituals, each shows on Today only when due", cad, false), "gm-ops-rhythm");
+    h += (window.gmLangHTML ? gmLangHTML() : '') + '<div class="gm-ops-health" style="margin-top:16px">' + healthHTML() + '</div>';
+    h += mk(foldHTML("\u{1F3F3} When it goes wrong", inRecovery() ? "recovery mode is ON" : "pause rituals for a bad week", recoveryHTML(), !!inRecovery()), "gm-ops-recover");
+    h += mk(foldHTML("\u{1F517} Connections", "move to another phone, sync, Microsoft 365, phone reminders \u00b7 all optional",
       '<div class="info">None of these is needed to use the app. Sync copies your data to your own estate; Microsoft 365 shows today\u2019s calendar on Today; reminders nudge your phone when something is due.</div>'
-      + syncHTML() + '<div style="margin-top:12px">' + msHTML() + '</div><div style="margin-top:12px">' + pushHTML() + '</div>', false);
-    h += foldHTML("\u{1F441} Who touched my data", touchRows().length ? "last: " + esc(touchRows()[0].w) : "nothing has left this device", touchHTML(), false);
-    h += foldHTML("\u{1F9F0} Advanced tools", "optional; nothing here is needed day to day",
+      + syncHTML() + '<div style="margin-top:12px">' + msHTML() + '</div><div style="margin-top:12px">' + pushHTML() + '</div>', false), "gm-ops-conn");
+    h += mk(foldHTML("\u{1F441} Who touched my data", touchRows().length ? "last: " + esc(touchRows()[0].w) : "nothing has left this device", touchHTML(), false), "gm-ops-touch");
+    h += mk(foldHTML("\u{1F9F0} Advanced tools", "optional; nothing here is needed day to day",
       rulesHTML() + '<div style="margin-top:14px">' + woopHTML() + '</div><div style="margin-top:14px">' + anchorHTML() + '</div><div style="margin-top:14px">' + csfHTML() + '</div>'
       + '<div style="margin-top:14px">' + derivedHTML() + '</div><div style="margin-top:14px">' + rapidHTML() + '</div><div style="margin-top:14px">' + toolkitHTML() + '</div>'
       + '<div style="margin-top:14px">' + kitHTML() + '</div><div style="margin-top:14px">' + frictionHTML() + '</div><div style="margin-top:14px">' + commitHTML() + '</div>'
-      + '<div style="margin-top:14px">' + doneHTML() + '</div>', false);
-    h += foldHTML("\u{1F4D6} Glossary", "every term in this app", glossHTML(), false);
-    h += '<div class="cat-t" style="margin-top:16px">\u{1F4F1} This device</div>'
+      + '<div style="margin-top:14px">' + doneHTML() + '</div>', false), "gm-ops-adv");
+    h += mk(foldHTML("\u{1F4D6} Glossary", "every term in this app", glossHTML(), false), "gm-ops-gloss");
+    h += '<div class="gm-ops-device"><div class="cat-t" style="margin-top:16px">\u{1F4F1} This device</div>'
       + '<div class="info">Installed as an app, this opens offline in one tap and keeps its own copy of your data.</div>'
       + ((window.matchMedia && matchMedia("(display-mode: standalone)").matches) ? '<div class="muted" style="font-size:12px">Installed on this device.</div>'
-        : '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmInstall">Add to home screen</button>');
+        : '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmInstall">Add to home screen</button>') + '</div>';
     // The look is a rare choice (owner 2026-12-07, friction kz1-ops-atelier-first): last, folded under one line.
-    h += foldHTML("Appearance", "the material your estate is finished in \u00b7 " + ((MATERIALS.filter(function (m) { return m[0] === gmMat(); })[0] || MATERIALS[0])[1]), atelierHTML(), false);
+    h += mk(foldHTML("Appearance", "the material your estate is finished in \u00b7 " + ((MATERIALS.filter(function (m) { return m[0] === gmMat(); })[0] || MATERIALS[0])[1]), atelierHTML(), false), "gm-ops-look");
     h += foldHTML("Danger zone", "erase this device", '<div class="info">Erases every value of this app on this device. Synced copies and backup files are not touched. This cannot be undone.</div>'
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmExportNow">Save an encrypted backup first</button>'
       // A guarded switch (owner, 2026-11-13, after fighter-jet switch guards and Lamborghini's red flip cover): the cover lifts
@@ -8556,6 +8563,11 @@
     h += '</div>';
     return h;
   }
+  // The few facts the calm Ops tab needs (gmOpsNext and its group lines). Pure: nothing is written.
+  window.gmOpsFacts = function () {
+    return { due: dueRituals().length, broken: brokenHabits().length, recovery: !!inRecovery(), rituals: RITUALS.length,
+      look: (MATERIALS.filter(function (m) { return m[0] === gmMat(); })[0] || MATERIALS[0])[1] };
+  };
 
   /* ═══════════════════════════════════════════════════════════════
      v15 — CALM MODE: one screen, one minute, the system does the analysis
@@ -10190,7 +10202,7 @@
       + '<input inputmode="decimal" value="' + esc(val === undefined ? "" : val) + '" onchange="gmCarSet(\'' + path + '\',this.value)" style="display:block;width:100%;margin-top:3px;padding:8px;border-radius:9px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);font-size:13px">'
       + (help ? '<span style="font-size:11px;color:var(--muted)">' + help + '</span>' : '') + '</label>';
   }
-  function box(inner, accent) { return '<div style="background:var(--card);border:1px solid ' + (accent || "var(--border)") + ';border-radius:14px;padding:12px;margin:10px 0">' + inner + '</div>'; }
+  function box(inner, accent, cls) { return '<div' + (cls ? ' class="' + cls + '"' : '') + ' style="background:var(--card);border:1px solid ' + (accent || "var(--border)") + ';border-radius:14px;padding:12px;margin:10px 0">' + inner + '</div>'; }
   function hd(t, s) { return '<div style="font-weight:800;font-size:14px;color:var(--text)">' + t + '</div>' + (s ? '<div style="font-size:11.5px;color:var(--muted);margin:2px 0 6px">' + s + '</div>' : ''); }
   function carRow(k, v, col) { return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin:5px 0;color:var(--text)"><span>' + k + '</span><b style="color:' + (col || "var(--text)") + ';text-align:right">' + v + '</b></div>'; }
   var CAR_ST = { y: ["✓", "var(--green)"], n: ["✗", "var(--red)"], "?": ["?", "var(--amber)"] };
@@ -10409,7 +10421,7 @@
       + (cw && n.fiInhand > walk ? '<div style="font-size:11.5px;color:var(--amber)">Financial independence needs more than the floor, so the floor alone is not enough: use the higher number as your real walk-away.</div>' : '');
     else why += '<div style="font-size:12px;color:var(--amber);margin-top:6px">Add household expenses in step 4 to see what financial independence needs.</div>';
     nums += '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text)">Why these numbers?</summary>' + why + '</details>';
-    h += box(nums);
+    h += box(nums, null, "gm-car-nums");
 
     // 3. worst cases
     var lw = lastDay(c);
@@ -10424,7 +10436,7 @@
         + carRow("Medical bill of ₹5L with no group cover", c.done.health ? "covered by your own policy" : "from the fund: buy cover (plan item)", c.done.health ? "var(--green)" : "var(--red)")
         + '<div style="font-size:11.5px;color:var(--text);margin-top:6px;line-height:1.55"><b>One-way door:</b> leaving a government or PSU post is usually final (re-entry means fresh recruitment, and age limits apply). The only undo is withdrawing the resignation before you are relieved' + (lw ? " (" + ymd(lw) + ")" : "") + ", if your service rules allow it. Decide before then.</div>";
     }
-    h += box(wc);
+    h += box(wc, null, "gm-car-worst");
 
     // 4. inputs
     var partnerOK = G("gm_facts", {}).partner !== false;
@@ -10459,7 +10471,7 @@
       + fldP("Financial independence target age", "cfg.fiAge", c.cfg.fiAge || 50, "years") + fld("Inflation", "cfg.infl", c.cfg.infl || 6, "%/yr") + fld("Investment return", "cfg.ret", c.cfg.ret || 10, "%/yr")
       + fld("Safe withdrawal rate", "cfg.swr", c.cfg.swr || 3.5, "%") + fld("Your own health cover", "cfg.health", c.cfg.health || 3000, "₹/mo") + fld("Term life cover", "cfg.term", c.cfg.term || 1500, "₹/mo")
       + fld("Move rhythm: step", "cfg.stepPct", c.cfg.stepPct || 30, "%") + fld("Move rhythm: every", "cfg.stepMonths", c.cfg.stepMonths || 30, "months") + '</details>';
-    h += box(inp);
+    h += box(inp, null, "gm-car-in");
 
     // 5. the ladder, worked backwards
     var age = ageNow(c), lad = hd("5 · The ladder, worked backwards", "Each rung needs proof, not just years. Bands: rough Mumbai fixed pay, ₹ lakh, Oct 2026; check with search firms.");
@@ -10469,14 +10481,14 @@
         + '<div style="font-size:12.5px;color:var(--text);margin:2px 0 4px">' + esc(r.role) + '</div>'
         + r.proof.map(function (p) { return '<div style="font-size:11.5px;color:var(--text)"><span style="color:var(--green)">▸</span> ' + esc(p) + '</div>'; }).join("") + '</div>';
     });
-    h += box(lad);
+    h += box(lad, null, "gm-car-ladder");
 
     // 6. gap check
     var gp = hd("6 · CISO-readiness gaps", "Tick what is already true. The rest is the plan for your next role.");
     var gd = 0;
     GAPS.forEach(function (g) { var on = !!c.gaps[g[0]]; if (on) gd++;
       gp += '<div role="button" tabindex="0" onclick="gmCarGap(\'' + g[0] + '\')" style="display:flex;gap:9px;align-items:flex-start;cursor:pointer;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5"><span class="gm-tap gm-chk' + (on ? " on" : "") + '" style="min-width:26px;min-height:26px;border-radius:8px;font-size:12px">' + (on ? "✓" : "") + '</span><span>' + esc(g[1]) + '</span></div>'; });
-    h += box(gp + '<div style="font-size:12px;color:var(--muted)">' + gd + ' of ' + GAPS.length + ' in place</div>');
+    h += box(gp + '<div style="font-size:12px;color:var(--muted)">' + gd + ' of ' + GAPS.length + ' in place</div>', null, "gm-car-gaps");
 
     // 7. the plan
     var pl = hd("7 · The plan (it shows up in Due now)", c.cfg.noticeStart ? "Dates count from your notice start, last day and joining day." : "Set your notice start date in step 4 to date the plan.");
@@ -10487,11 +10499,18 @@
         + '<span' + (p.done ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(p.t) + (p.due ? ' <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late " : "by ") + ymd(p.due) + '</span>' : '') + '</span></div>';
     });
     if (datedCount("career")) pl += '<button class="btn-sm" data-haptic="success" style="margin-top:8px;background:var(--cardAlt);color:var(--text)" data-gm="gmCalendarDated" data-arg="career">Add the plan to my calendar</button>';
-    h += box(pl);
+    h += box(pl, null, "gm-car-plan");
     h += '<div style="font-size:11px;color:var(--muted);margin:10px 2px;line-height:1.5">Tax: new regime FY 2026-27 slabs, ₹75,000 standard deduction, rebate to ₹12L. Fee income: 44ADA applies only to notified professions, so confirm with a CA before ticking it; GST may apply above ₹20L of fees. Market bands are estimates, not quotes. This screen is a decision aid, not financial or legal advice.</div>';
     return h + '</div>';
   }
   window.gmCareerHTML = careerHTML;
+  // The few facts the calm Career tab needs (gmCareerNext), from the same sums the tab shows. Pure: nothing is written.
+  window.gmCareerFacts = function () {
+    var c = car(), n = needs(c), cw = curWealth(c), cost = cfgv(c, "health", 3000) + cfgv(c, "term", 1500), due = [];
+    try { due = careerDue(7); } catch (e) {}
+    return { offers: c.offers.length, cw: cw, floor: cw ? cw + cost : 0, hc: honestCtc(c), exp: +n.exp || 0, gap: +n.gap || 0, runway: +n.runway || 0,
+      ef: +n.ef || 0, health: !!c.done.health, due: due.length, dueT: due.length ? due[0].t : "", dueId: due.length ? due[0].id : "" };
+  };
 
   function careerDueHTML() {
     var due = careerDue(7).slice(0, 2); if (!due.length) return "";
@@ -13644,12 +13663,12 @@
     else if (curTab === "guide") { box.innerHTML = guidesHTML(); }
     else if (curTab === "deadlines") { box.innerHTML = deadlinesHTML(); }
     else if (curTab === "inbox") { box.innerHTML = inboxHTML(); }
-    else if (curTab === "ops") { box.innerHTML = opsHTML(); }
+    else if (curTab === "ops") { box.innerHTML = window.gmCalmTabHTML ? window.gmCalmTabHTML("ops", opsHTML()) : opsHTML(); }   // calm: the end of this file
     else if (curTab === "stack") { box.innerHTML = stackHTML(); }
     else if (curTab === "systems") { box.innerHTML = systemsHTML(); }
-    else if (curTab === "life") { box.innerHTML = lifeMapHTML(); }
+    else if (curTab === "life") { box.innerHTML = window.gmCalmTabHTML ? window.gmCalmTabHTML("life", lifeMapHTML()) : lifeMapHTML(); }
     else if (curTab === "breaks") { box.innerHTML = breaksHTML(); }
-    else if (curTab === "career") { box.innerHTML = careerHTML(); }
+    else if (curTab === "career") { box.innerHTML = window.gmCalmTabHTML ? window.gmCalmTabHTML("career", careerHTML()) : careerHTML(); }
     else if (curTab === "prop") { box.innerHTML = propHTML(); }
     else if (curTab === "today" && calmOn()) { box.innerHTML = calmTodayHTML(); }
     else if (curTab === "okr" || curTab === "wheel") { if (!box.querySelector(".gm-calm-tab")) box.insertAdjacentHTML("afterbegin", quarterCardHTML(curTab)); }   // the calm Goals tab carries the card in its fold
@@ -15569,7 +15588,7 @@
   function gmFoldFine(root) {
     if (!root || G("gm_simple", true) === false) return;
     [].slice.call(root.querySelectorAll(".road-col, .gm-pd-list, .gm-csp, .okr-card")).forEach(function (card) {
-      if (card.querySelector(".gm-fine-line")) return;
+      if (card.querySelector(".gm-fine-line") || card.classList.contains("gm-calm-more")) return;   // a calm tab's fold is not a card: its cards fold on their own
       var good = [].slice.call(card.querySelectorAll('[data-state="good"]'));
       if (!good.length) return;
       good.forEach(function (el) { el.classList.add("gm-fine-hidden"); });
@@ -16802,9 +16821,10 @@
       + (c.why ? '<div class="gm-t2-why">' + esc(c.why) + '</div>' : "")
       + '<div class="gm-t2-acts">' + btnHTML(c.act, "btn btn-p") + btnHTML(c.alt, "gm-quiet") + '</div></div>';
   };
-  window.gmCalmFoldHTML = function (tab, parts, inner) {
-    return '<details class="road-col gm-calm-more" data-tab="' + esc(tab) + '"' + (_open[tab] ? " open" : "") + ' ontoggle="gmCalmToggle(\'' + esc(tab) + '\',this.open)">'
-      + '<summary>More (' + parts.length + ') <span class="gm-calm-sum">· ' + esc(parts.join(", ")) + '</span></summary>'
+  // head ({t, line}) names a group by how often it is used (the calm Ops tab): its own title and one status line, in place of "More (n)".
+  window.gmCalmFoldHTML = function (tab, parts, inner, head) {
+    return '<details class="' + (head ? "gm-calm-grp" : "road-col") + ' gm-calm-more" data-tab="' + esc(tab) + '"' + (_open[tab] ? " open" : "") + ' ontoggle="gmCalmToggle(\'' + esc(tab) + '\',this.open)">'
+      + '<summary>' + (head ? esc(head.t) + ' <span class="gm-calm-sum">· ' + esc(head.line) + '</span>' : 'More (' + parts.length + ') <span class="gm-calm-sum">· ' + esc(parts.join(", ")) + '</span>') + '</summary>'
       + '<div class="gm-calm-in">' + inner + '</div></details>';
   };
   window.gmCalmToggle = function (tab, on) { _open[tab] = !!on; };
@@ -17010,6 +17030,181 @@
       + ".gm-calm-in{margin-top:10px}"
       // the laptop two-column grid is for a picture beside its text; the calm tab is one column of essentials
       + "@media (min-width:1024px){html body #sections .section.active.gm-calm-tab.gm-calm-tab{display:block}}";
+    document.head.appendChild(st);
+  } catch (e) {}
+})();
+
+/* ── Calm Life map, Ops and Career (owner 2026-12-14: "fix all critical issues ASAP, I must see a visible difference") ──────
+   The same shape as Today, Goals and Money. Life map: the picture of where the money sits first, ONE "Do this next" card
+   chosen by risk (gmLifeNext), one quiet "Update my numbers", and ONE closed "More (n)" fold holding the rest of the map as it
+   was. Ops: a status line, ONE card (gmOpsNext), then four closed groups named by how often they are used, each with one
+   status line (your rhythm; lock, language and look; if something goes wrong; rarely needed). Career: the honest monthly
+   package, ONE card (gmCareerNext), three plain rows and ONE closed fold. Nothing is deleted: every action stays in the page,
+   inside a fold. The rankers are pure code over the person's own numbers (no AI). "Show everything" (gm_calm false) brings
+   the old layouts back. Held by tests/test332.js (Life map), test333.js (Ops) and test334.js (Career). */
+(function () {
+  "use strict";
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  function G(k, d) { try { var s = localStorage.getItem(k); if (s === null) return d; var v = JSON.parse(s); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function calmOn() { return G("gm_calm", true) !== false; }
+  function rs(n) { return typeof window.gmRs === "function" ? window.gmRs(n) : "₹" + Math.round(n).toLocaleString("en-IN"); }
+  function one(x) { return String(Math.round((+x || 0) * 10) / 10); }
+  function short(t, n) { t = String(t == null ? "" : t).replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : t; }
+  function call(fn, d) { try { return typeof window[fn] === "function" ? window[fn]() : d; } catch (e) { return d; } }
+  function byRisk(out) { return out.sort(function (a, b) { return b.risk - a.risk; }); }
+  function parts(html, list) { return list.filter(function (p) { return html.indexOf(p[0]) > -1; }).map(function (p) { return p[1]; }); }
+  function rowHTML(label, value, note) {
+    return '<div class="gm-calm-row" role="listitem"><span class="gm-calm-rl">' + esc(label) + (note ? '<small>' + esc(note) + '</small>' : "") + '</span><b>' + esc(value) + '</b></div>';
+  }
+  function quiet(gm, label, arg) {
+    return '<div class="gm-calm-quiet"><button type="button" class="gm-quiet" data-gm="' + esc(gm) + '"' + (arg !== undefined ? ' data-arg="' + esc(arg) + '"' : "") + '>' + esc(label) + '</button></div>';
+  }
+  function parse(html) { var box = document.createElement("div"); box.innerHTML = html; return box.querySelector(".section"); }
+  function take(sec, sel) { var el = sec.querySelector(":scope > " + sel); if (el) el.parentNode.removeChild(el); return el; }
+  function numsLine() { var ag = null; try { ag = typeof window.gmNumsAge === "function" && window.P && !P.example ? window.gmNumsAge() : null; } catch (e) {} return ag; }
+
+  // ── Life map: what to do next, by risk. Pure: the facts in, the ranked candidates out. ──
+  window.gmLifeNext = function (f) {
+    f = f || {}; var out = [], nw = +f.nw || 0, tg = +f.target || 0;
+    if (!f.age || !f.inc) out.push({ id: "inputs", risk: 90, title: "Add your age and income to draw your map", why: "Two numbers, asked once. Everything on this tab is worked out from them.",
+      act: { label: "Add them", gm: "gmCalmGo", arg: ".gm-life-in" } });
+    if (f.check) out.push({ id: "check", risk: 75, title: "One entry looks wrong", why: short(f.check, 160), act: { label: "Check it", gm: "gmCalmGo", arg: ".gm-checks" } });
+    if (+f.page >= 70) out.push({ id: "parents", risk: 80, title: "Make sure your parents have health cover", why: "Past 70, new cover is costly and limited. If they are not covered yet, this comes before almost everything else.",
+      act: { label: "Show me how", gm: "gmCalmGo", arg: ".gm-life-parents" } });
+    if (tg > 0 && nw < tg * 0.6) out.push({ id: "behind", risk: Math.round(40 + 30 * (1 - Math.max(0, nw) / (tg * 0.6))), title: "Save a little more each month",
+      why: "You have " + rs(nw * 1e5) + "; the usual mark at " + f.age + " is " + rs(tg * 1e5) + ". What you save each month closes the gap, not chasing returns.",
+      act: { label: "Show me how", gm: "gmCalmGo", arg: ".gm-life-you" } });
+    if (f.numsDays !== null && f.numsDays !== undefined && +f.numsDays > 31) out.push({ id: "nums", risk: 30, title: "Your numbers are " + f.numsDays + " days old",
+      why: "Two minutes once a month keeps the map true.", act: { label: "Update my numbers", gm: "gmOpenNums" } });
+    if (!out.length) out.push({ id: "fine", risk: 0, title: "Your map is on track", why: "Nothing needs you here. Update your numbers once a month to keep it true.", act: { label: "Update my numbers", gm: "gmOpenNums" } });
+    return byRisk(out);
+  };
+  function lifeCalmHTML(html) {
+    var sec = parse(html); if (!sec) return html;
+    var f = call("gmLifeFacts", {}) || {}, ck = sec.querySelector(":scope > .gm-checks"), ag = numsLine();
+    f.check = ck && ck.children[1] ? ck.children[1].textContent : ""; f.numsDays = ag ? ag.days : null;
+    var next = window.gmLifeNext(f)[0];
+    take(sec, ".gm-hero");   // it led with a bare percent; the picture (or a plain line in rupees) leads now
+    var pic = take(sec, ".gm-mix");
+    if (pic) [].slice.call(pic.querySelectorAll("b")).forEach(function (b) {   // plain words first: each part in rupees; its share sits in the fold's numbers
+      if (!/^\s*\d+(\.\d+)?\s*%\s*$/.test(b.textContent)) return;
+      var n = b.nextSibling; if (n && n.nodeType === 3) n.textContent = n.textContent.replace(/^\s*·\s*/, "");
+      b.parentNode.removeChild(b);
+    });
+    if (pic) {   // the picture leads, but short: each kind against its healthy band folds under one line, so Do this next is in view on a phone
+      var rows = [].slice.call(pic.querySelectorAll(".gm-mix-row"));
+      if (rows.length) {
+        var fold = document.createElement("details"); fold.className = "gm-mix-more";
+        fold.innerHTML = '<summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:var(--text)">Each kind, against a healthy band (' + rows.length + ')</summary>';
+        rows[0].parentNode.insertBefore(fold, rows[0]);
+        rows.forEach(function (r) { fold.appendChild(r); });
+      }
+    }
+    var head = pic ? pic.outerHTML
+      : f.target ? heroHTML(esc(rs(f.nw * 1e5)), " of " + esc(rs(f.target * 1e5)), "Your net worth, against the usual mark for age " + esc(f.age), "")
+      : heroHTML("—", "", "Add your age and income to draw your map", "");
+    var inner = sec.innerHTML;
+    var upd = next.act.gm === "gmOpenNums" ? "" : quiet("gmOpenNums", "Update my numbers" + (ag && ag.when ? " · " + ag.when : ""));
+    var ps = parts(inner, [["gm-checks", "a check"], ["gm-nums", "my numbers"], ["gm-life-in", "the map's numbers"], ["gm-lifeev-btn", "something changed"],
+      ["gm-life-you", "you"], ["gm-us", "the two of you"], ["gm-life-parents", "parents"], ["gm-flow", "where the money goes"]]);
+    if (!ps.length) ps = ["the full map"];
+    return '<div class="section active gm-t2 gm-calm-tab" data-calm="life">' + head + window.gmCalmNextHTML(next) + upd + window.gmCalmFoldHTML("life", ps, inner) + '</div>';
+  }
+
+  // ── Ops: what to do next, by risk; the rest in four groups by how often they are used ──
+  window.gmOpsNext = function (f) {
+    f = f || {}; var out = [];
+    if (f.recovery) out.push({ id: "recovery", risk: 60, title: "Recovery mode is on", why: "Your rituals are paused for a bad week. Turn it off when the week is over.",
+      act: { label: "Show me", gm: "gmCalmGo", arg: ".gm-ops-recover" } });
+    if (+f.healthLow > 0) out.push({ id: "health", risk: 65, title: f.healthLow === 1 ? "One part of the app needs you" : f.healthLow + " parts of the app need you",
+      why: "The health check found something that stopped working quietly. Each one has its fix beside it.", act: { label: "Show me", gm: "gmCalmGo", arg: '.gm-ops-health [data-state="low"]' } });
+    if (+f.due > 0) out.push({ id: "due", risk: 50 + Math.min(20, f.due * 5), title: f.due === 1 ? "One ritual is due" : f.due + " rituals are due",
+      why: "They also show on Today. Each takes a few minutes.", act: { label: "Show me", gm: "gmCalmGo", arg: ".gm-ops-rhythm" } });
+    if (f.quarterDue) out.push({ id: "quarter", risk: 45, title: "Your quarterly check-in is due", why: "About five minutes, all taps: grade last quarter, then choose what this one is for.",
+      act: { label: "Start the check-in", gm: "gmQuarter" } });
+    if (f.unsaved !== null && f.unsaved !== undefined && +f.unsaved >= 8) out.push({ id: "backup", risk: 35 + Math.min(25, Math.floor(f.unsaved / 4)),
+      title: f.unsaved + " days of changes live only on this phone", why: "One saved copy means a lost or broken phone costs you nothing.", act: { label: "Save a copy", gm: "gmExportNow" } });
+    if (!out.length) out.push({ id: "fine", risk: 0, title: "Nothing needs you here", why: "The rhythm runs by itself. Put it in your calendar once and it reminds you.",
+      act: { label: "Add the rhythm to my calendar", gm: "gmCalendar", arg: "rhythm" } });
+    return byRisk(out);
+  };
+  var LANGS = { en: "English", gu: "ગુજરાતી", hi: "हिंदी", mr: "मराठी" };
+  function opsCalmHTML(html) {
+    var sec = parse(html); if (!sec) return html;
+    var f = call("gmOpsFacts", {}) || {};
+    f.healthLow = sec.querySelectorAll('.gm-ops-health [data-state="low"]').length;
+    f.unsaved = call("gmUnsavedDays", null); f.quarterDue = !!call("gmQuarterDue", false);
+    var next = window.gmOpsNext(f)[0], lockOn = call("gmLockOn", false), lang = call("gmLang", "en");
+    var title = take(sec, ".cat-t"), status = take(sec, ".gm-ops-status"), pills = take(sec, ".gm-ops-pills"), hap = null;
+    if (pills) { hap = pills.querySelector('[data-gm="gmToggleHaptics"]'); if (hap) { hap.parentNode.removeChild(hap); var w = document.createElement("div"); w.className = "gm-ops-pills"; w.appendChild(hap); hap = w; } }
+    var grab = function (sels) { return sels.map(function (s) { var el = take(sec, s); return el ? el.outerHTML : ""; }).join(""); };
+    var often = (pills ? pills.outerHTML : "") + grab([".gm-ops-rhythm", ".gm-ops-recover"]);
+    var you = grab([".gm-lock-set", ".gm-lang"]) + (hap ? hap.outerHTML : "") + grab([".gm-ops-device", ".gm-ops-look"]);
+    var wrong = grab([".gm-ops-health", ".gm-ops-conn", ".gm-ops-touch"]);
+    var rare = grab([".gm-ops-adv", ".gm-ops-gloss"]) + sec.innerHTML.replace(/^\s+/, "");   // the danger zone, and anything new, rests here
+    var hl = f.healthLow;
+    var groups = [
+      ["ops-often", "Your rhythm", (f.due ? (f.due === 1 ? "one ritual due now" : f.due + " rituals due now") : "nothing due today") + (f.recovery ? ", paused for a bad week" : ""), often],
+      ["ops-you", "Lock, language and look", (lockOn ? "lock on" : "lock off") + " · " + (LANGS[lang] || lang) + " · " + (f.look || ""), you],
+      ["ops-wrong", "If something goes wrong", hl ? (hl === 1 ? "one thing needs you" : hl + " things need you") : "everything is working", wrong],
+      ["ops-rare", "Rarely needed", "advanced tools, glossary, erase this device", rare]];
+    var g = groups.filter(function (x) { return x[3]; }).map(function (x) { return window.gmCalmFoldHTML(x[0], [], x[3], { t: x[1], line: x[2] }); }).join("");
+    return '<div class="section active gm-t2 gm-calm-tab" data-calm="ops">' + (title ? title.outerHTML : "") + (status ? status.outerHTML : "")
+      + window.gmCalmNextHTML(next) + '<div class="gm-calm-grps">' + g + '</div></div>';
+  }
+
+  // ── Career: what to do next, by risk ──
+  window.gmCareerNext = function (f) {
+    f = f || {}; var out = [];
+    if (!f.cw) out.push({ id: "job", risk: 80, title: "Fill in today's job", why: "Your payslip gives the floor: the least you should ever accept for a move. Two minutes, from the payslip.",
+      act: { label: "Fill it in", gm: "gmCalmGo", arg: ".gm-car-in" } });
+    if (f.cw && !f.exp) out.push({ id: "costs", risk: 55, title: "Add your household costs", why: "Then the tab can show your worst case, and what you need before any move.",
+      act: { label: "Add them", gm: "gmCalmGo", arg: ".gm-car-in" } });
+    if (+f.gap > 0 && +f.runway < 6) out.push({ id: "runway", risk: 70 + (+f.runway < 3 ? 15 : 0), title: "If your pay stopped, your savings last " + one(f.runway) + " months",
+      why: "Six months is the floor before any move. " + rs(Math.max(0, f.gap * 6 - (+f.ef || 0))) + " more makes it whole.", act: { label: "Show me", gm: "gmCalmGo", arg: ".gm-car-worst" } });
+    if (+f.due > 0 && f.dueId) out.push({ id: "due", risk: 60, title: "Due this week: " + short(f.dueT, 70), why: "A step in your move plan. Tick it when it is done.",
+      act: { label: "Done", gm: "gmCarDone", arg: f.dueId }, alt: { label: "Show the plan", gm: "gmCalmGo", arg: ".gm-car-plan" } });
+    if (+f.offers > 1) out.push({ id: "compare", risk: 40, title: "Compare your " + f.offers + " offers", why: "Each is checked against your floor and your must-haves. Settle every question mark before you decide.",
+      act: { label: "Show me", gm: "gmCalmGo", arg: ".gm-car-nums" } });
+    if (!out.length) out.push({ id: "fine", risk: 10, title: "Weigh a new offer when one comes", why: "Add it here: it is checked against your floor and your must-haves, on this phone.",
+      act: { label: "Add an offer", gm: "gmCarAdd" } });
+    return byRisk(out);
+  };
+  function careerCalmHTML(html) {
+    var sec = parse(html); if (!sec) return html;
+    var f = call("gmCareerFacts", {}) || {}, next = window.gmCareerNext(f)[0], rows = [];
+    var hero = take(sec, ".gm-hero");
+    if (f.cw) {
+      rows.push(rowHTML("Today's job is worth", rs(f.cw), "each month, in cash and benefits"));
+      rows.push(rowHTML("Never take less than", rs(f.floor), "in hand, at a job with no pension or health cover"));
+    }
+    if (+f.gap > 0) rows.push(rowHTML("If pay stops, savings last", f.runway >= 99 ? "no gap" : one(f.runway) + " months"));
+    if (+f.offers) rows.push(rowHTML(f.offers === 1 ? "One offer to weigh" : f.offers + " offers to weigh", ""));
+    var inner = sec.innerHTML.replace(/^\s+/, "");
+    var add = next.act.gm === "gmCarAdd" ? "" : quiet("gmCarAdd", "Add an offer");
+    var ps = parts(inner, [["gm-car-nums", "your numbers"], ["gm-car-worst", "worst cases"], ["gm-car-in", "today's job"], ["gm-car-ladder", "the ladder"],
+      ["gm-car-gaps", "what the next role needs"], ["gm-car-plan", "the plan"]]);
+    if (!ps.length) ps = ["the full compass"];
+    return '<div class="section active gm-t2 gm-calm-tab" data-calm="career">' + (hero ? hero.outerHTML : "") + window.gmCalmNextHTML(next)
+      + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your work, in plain numbers">' + rows.join("") + '</div>' : "") + add
+      + window.gmCalmFoldHTML("career", ps, inner) + '</div>';
+  }
+
+  // The one way in, from the render: calm unless the person chose "Show everything"; any slip shows the old layout.
+  var CALM = { life: lifeCalmHTML, ops: opsCalmHTML, career: careerCalmHTML };
+  window.gmCalmTabHTML = function (tab, html) {
+    if (!calmOn() || !CALM[tab]) return html;
+    try { return CALM[tab](html); } catch (e) { try { console.log(e); } catch (x) {} return html; }
+  };
+
+  // ── the look: tokens only (governance/design.json); a group is a quiet card, its summary a 44 px target ──
+  try {
+    var st = document.createElement("style"); st.id = "gmCalmGrpCss";
+    st.textContent = "#sections details.gm-calm-grp{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:4px 14px;margin:10px 0 0}"
+      + "#sections details.gm-calm-grp[open]{padding-bottom:12px}"
+      + "#sections .gm-calm-grps{margin-top:6px}"
+      + "#sections .gm-calm-tab[data-calm=ops] > .gm-ops-status{margin-bottom:10px}";
     document.head.appendChild(st);
   } catch (e) {}
 })();

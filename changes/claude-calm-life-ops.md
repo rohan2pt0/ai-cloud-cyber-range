@@ -1,0 +1,1 @@
+Life OS Life map, Ops and Career open calm: the picture or one line first, one Do this next card chosen by risk, the rest folded (Ops in four groups by how often used); nothing removed (test332, test333, test334).

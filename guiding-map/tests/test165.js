@@ -96,8 +96,9 @@ setTimeout(() => {
   // 8. surfaces opt in by attribute; a test DOM draws nothing (no canvas, no timer)
   const d = w.document; w.goTab("today"); w.renderAll();
   ok("the header and the greeting are sky surfaces", !!d.querySelector("header[data-sx-sky]") && !!d.querySelector(".gm-greet[data-sx-sky]"));
-  w.goTab("life"); w.renderAll();
+  w.localStorage.setItem("gm_calm", "false"); w.goTab("life"); w.renderAll();   // the full Life map keeps its net-worth hero; calm leads with the picture (test332)
   ok("the net-worth hero is a sky surface, looking away from the sun", !!d.querySelector(".gm-hero[data-sx-sky='anti']"));
+  w.localStorage.removeItem("gm_calm");
   ok("jsdom gets no canvas", d.querySelectorAll("canvas.sx-live-cv").length === 0);
   // 9. consent: no reading, no place, no fetch without it; with it, the same host and rounded place, more fields
   ok("no stored consent: no weather fetch", !none.some(u => /open-meteo/.test(u)), none.join(" "));
