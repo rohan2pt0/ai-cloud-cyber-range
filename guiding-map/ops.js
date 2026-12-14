@@ -15552,7 +15552,7 @@
   function gmFoldFine(root) {
     if (!root || G("gm_simple", true) === false) return;
     [].slice.call(root.querySelectorAll(".road-col, .gm-pd-list, .gm-csp, .okr-card")).forEach(function (card) {
-      if (card.querySelector(".gm-fine-line")) return;
+      if (card.querySelector(".gm-fine-line") || card.classList.contains("gm-calm-more")) return;   // a calm tab's fold is not a card: its cards fold on their own
       var good = [].slice.call(card.querySelectorAll('[data-state="good"]'));
       if (!good.length) return;
       good.forEach(function (el) { el.classList.add("gm-fine-hidden"); });
