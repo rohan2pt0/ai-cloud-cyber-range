@@ -285,6 +285,7 @@ local/compose/tls-sidecars/
 site/
 docs/reference/cli.md
 website/docs/
+website/assurance/
 website/app/
 website/vantage/
 website/command/
