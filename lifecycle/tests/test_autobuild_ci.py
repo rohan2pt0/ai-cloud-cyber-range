@@ -379,12 +379,13 @@ def test_when_none_can_pay_the_handoff_stops_in_seconds_and_names_path_c():
 def test_gemini_is_the_third_builder_account_and_its_quota_is_read_with_a_real_sized_request():
     """Owner 2026-11-23 (builder-no-money-spof, slice 1): a third provider on its own budget. Order: Go, OpenRouter paid, Gemini,
     OpenRouter free. Fake answers only: no network, no money."""
-    lad = ci.ladder("builder", {})
+    on = {"AUTOBUILD_ALLOW_GEMINI": "1"}           # 2026-12-15: Gemini builds only behind its switch (builder-gemini-signature)
+    lad = ci.ladder("builder", on)
     pre = [m.split("/", 1)[0] for m in lad]
     assert pre[0] == "gocode" and pre[-1] == "openrouter" and lad[-1].endswith(":free")
     assert pre.index("openrouter") < pre.index("gemini") < len(pre) - 1
     assert [m for m in lad if m.startswith("gemini/")] == ["gemini/" + x for x in ci.GEMINI_MODELS]
-    assert ci.ladder("builder", {"GEMINI_MODELS": "a, b"})[-3:-1] == ["gemini/a", "gemini/b"]
+    assert ci.ladder("builder", {**on, "GEMINI_MODELS": "a, b"})[-3:-1] == ["gemini/a", "gemini/b"]
     cfg = ci.config()
     g = cfg["provider"]["gemini"]
     assert "gemini" in cfg["enabled_providers"] and g["npm"] == "@ai-sdk/openai-compatible"
@@ -441,7 +442,7 @@ def test_a_model_never_waits_on_an_open_stdin():
 def test_deepseek_is_the_fourth_builder_account_and_reads_its_own_balance():
     """Owner 2026-12-03: DeepSeek's own API, its own account and budget. It sits after OpenRouter's paid model and before
     Gemini by default, goes first when chosen, and its balance is read in one call: no credit means out, never a bad model."""
-    lad = ci.ladder("builder", {})
+    lad = ci.ladder("builder", {"AUTOBUILD_ALLOW_GEMINI": "1"})
     ds = [x for x in lad if x.startswith("deepseek/")]
     assert ds == ["deepseek/" + m for m in ci.DS_MODELS]
     assert lad.index(ds[0]) < min(lad.index(x) for x in lad if x.startswith("gemini/"))
@@ -456,3 +457,79 @@ def test_deepseek_is_the_fourth_builder_account_and_reads_its_own_balance():
     assert not ci._deepseek_allowance({}, low)["ok"] and "top up" in ci._deepseek_allowance({}, low)["why"]
     assert not ci._deepseek_allowance({}, lambda *a, **k: "not json")["ok"]
     assert "DEEPSEEK_API_KEY" in (ROOT / "lifecycle" / "delegate_here.sh").read_text("utf-8")
+
+
+# Queue builder-gemini-signature (2026-12-15): every build fell to Gemini, whose tool calls came back HTTP 400 for a missing
+# thought signature; each attempt made no change. Fake logs and fake answers only: no network, no money.
+_SIG_400 = ('Error: AI_APICallError: 400 {"error":{"code":400,"message":"Function call is missing a thought_'
+            'signature in functionCall parts.","status":"INVALID_ARGUMENT"}}')
+
+
+def test_gemini_does_not_build_until_its_switch_is_on():
+    for prov in ("", "gemini", "openrouter", "deepseek"):
+        for name in ("builder", "strong"):
+            lad = ci.ladder(name, {"AUTOBUILD_PROVIDER": prov})
+            assert lad and not [m for m in lad if m.startswith("gemini/")], (prov, name)
+    assert ci.ladder("builder", {})[-1].endswith(":free")                      # the free model stays the last rung
+    on = ci.ladder("builder", {"AUTOBUILD_ALLOW_GEMINI": "1"})
+    assert [m for m in on if m.startswith("gemini/")] == ["gemini/" + m for m in ci.GEMINI_MODELS]
+    assert "gemini" in ci.config()["enabled_providers"]                       # Gemini elsewhere is untouched
+
+
+def test_a_refused_tool_call_stops_the_model_at_once(tmp_path):
+    assert ci.must_stop("reading files\n" + _SIG_400 + "\n")
+    same = 'Error: AI_APICallError: 400 {"error":{"message":"bad tool schema"}}'
+    assert ci.must_stop(f"{same}\n{same}\n") and not ci.must_stop(same + "\n")
+    assert not ci.must_stop("assert r.status_code == 400\nassert r.status_code == 400\n")   # a test's own 400 is work
+    for own in ("autobuild_ci.py", "tests/test_autobuild_ci.py"):            # reading these files is work too
+        assert not ci.must_stop((ROOT / "lifecycle" / own).read_text("utf-8")), own
+    assert ci.reason(_SIG_400) == "refused" and ci.reason("GoUsageLimitError") == "limit reached" and ci.reason("") == "no answer"
+    import sys as _s
+    import time as _t
+    t0 = _t.time()
+    rc = ci.watched([_s.executable, "-c", f"import time; print({_SIG_400!r}, flush=True); time.sleep(30)"],
+                    budget=60, stall=20, cwd=str(tmp_path))
+    assert rc == ci.REFUSED and _t.time() - t0 < 15
+
+
+def test_a_refused_model_is_skipped_and_the_next_takes_over(monkeypatch):
+    marked, calls = [], []
+    monkeypatch.setattr(ci, "_mark_hung", lambda m, cache=None, why="": marked.append((m, why)))
+    monkeypatch.setattr(ci, "tier", lambda task: "local")
+    monkeypatch.setattr(ci, "ladder", lambda name, env=None: ["gemini/x", "openrouter/y:free"])
+    codes = iter([ci.REFUSED, 0])
+
+    def watched(cmd, budget, stall, tool=0):
+        calls.append(cmd[3])
+        return next(codes)
+    monkeypatch.setattr(ci, "watched", watched)
+    monkeypatch.setattr(ci, "ROOT", pathlib.Path(__import__("tempfile").mkdtemp()))
+
+    def run(cmd, **kw):
+        return subprocess.CompletedProcess(cmd, 0)
+    monkeypatch.setattr(ci.subprocess, "run", run)
+    ci.agent({"AUTOBUILD_TASK": "t", "AUTOBUILD_PROBE": "0"}, run=run)
+    assert calls == ["gemini/x", "openrouter/y:free"] and marked == [("gemini/x", "the provider refuses its tool calls")]
+
+
+def test_when_every_provider_is_out_one_line_names_each_and_why(tmp_path):
+    allow = {"gocode": {"ok": False, "why": "OpenCode Go usage limit reached (monthly)"},
+             "openrouter": {"ok": False, "why": "credit left: $0.00 (buy credit, or only free models answer)"},
+             "deepseek": {"ok": False, "why": "balance: $0.92 (top up at platform.deepseek.com)"},
+             "gemini": {"ok": True, "why": "gemini-3.1-flash-lite answers"}}
+    lad = ci.ladder("builder", {})
+    line = ci.out_line(allow, lad, env={})
+    assert "\n" not in line and "gocode: limit reached" in line and "openrouter: low balance ($0.00)" in line
+    assert "deepseek: low balance ($0.92)" in line and "gemini: off the build ladder" in line and "AUTOBUILD_ALLOW_GEMINI=1" in line
+    assert "placeholder" not in line and "Bearer" not in line
+    # every model passed the money check but none answers its probe: the strict probe says so instead of trying them anyway
+    fake = lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, stdout=_SIG_400, stderr="")  # noqa: E731
+    cache = tmp_path / "probe.json"
+    assert ci.usable(["deepseek/a", "openrouter/b:free"], run=fake, cache=cache, strict=True) == []
+    import json as _j
+    probed = _j.loads(cache.read_text("utf-8"))
+    line = ci.out_line({}, ["deepseek/a", "openrouter/b:free"], probed=probed, env={})
+    assert "deepseek: refused" in line and "openrouter: refused" in line
+    assert ci.NO_MODEL not in (0, 1, 2, ci.ALL_OUT)
+    sh = (ROOT / "lifecycle" / "delegate_here.sh").read_text("utf-8")
+    assert "autobuild_ci.py probe" in sh and sh.index("autobuild_ci.py probe") < sh.index("bash ./securax autobuild \"$TASK\"")
