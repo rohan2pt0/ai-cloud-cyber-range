@@ -1,0 +1,1 @@
+Builder ladder: Gemini no longer builds (its tool calls were refused without a thought signature) unless AUTOBUILD_ALLOW_GEMINI=1; a model whose tool calls are refused is stopped at once, and when no provider can work one line names each and why (delegate exit 3 or 4).
