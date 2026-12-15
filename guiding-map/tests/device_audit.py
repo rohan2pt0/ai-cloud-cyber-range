@@ -57,6 +57,13 @@ CHECK = """([lock, touch, phone]) => {
   // a door in a fixed bar (the bottom bar) must sit wholly on screen: one hanging off the edge is half a door (2026-12-10)
   document.querySelectorAll('nav button').forEach(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
     if (r.width > 0 && s.display !== 'none' && s.visibility !== 'hidden' && (r.right > W + 1 || r.left < -1)) out.push('off the edge: ' + name(e)); });
+  // a picture inside a card must stay in its card: on iPad WebKit drew the flag outside it (bug 23113; 2026-12-15)
+  document.querySelectorAll('svg, canvas, img').forEach(e => {
+    if (!vis(e)) return; const card = e.closest('.card'); if (!card) return;
+    const o = getComputedStyle(card).overflow; if (o === 'hidden' || o === 'clip') return;
+    const r = e.getBoundingClientRect(), c = card.getBoundingClientRect();
+    if (r.left < c.left - 1 || r.right > c.right + 1 || r.top < c.top - 1 || r.bottom > c.bottom + 1) out.push('outside its card: ' + name(e));
+  });
   if (touch) document.querySelectorAll('button, [role=button], summary, a[href]').forEach(e => {
     if (!vis(e) || e.closest('.sx-keys,nav#oskNav')) return; const r = e.getBoundingClientRect();
     // What a finger hits counts, not the box: an invisible enlarged hit area (a ::after) passes if the points 22 px from
