@@ -1798,6 +1798,18 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
         C "Could not read volume $V — aborting (no partial backup written). Reason: $(printf '%s' "$VOUT" | tail -c 400)"; exit 1
       fi
     done
+    # A raw tar of a live Postgres volume is not consistent and cannot load into a newer major: dump it with pg_dumpall.
+    PG="$(docker ps -q --filter label=com.docker.compose.project=vulnbank-range --filter label=com.docker.compose.service=postgres 2>/dev/null || true)"
+    if [ -n "$PG" ]; then
+      PGERR="$(mktemp)"
+      if docker exec "$PG" pg_dumpall -U range 2>"$PGERR" | gzip > "$STG/postgres-dump.sql.gz"; then
+        rm -f "$PGERR"; echo "postgres-dump" >> "$STG/MANIFEST"
+      else
+        C "Could not dump the Postgres database — aborting (no partial backup written). Reason: $(tail -c 400 "$PGERR")"; rm -f "$PGERR"; exit 1
+      fi
+    else
+      C "(postgres is not running — no database dump in this backup)"
+    fi
     cp "$ROOT/local/compose/.env" "$STG/env" 2>/dev/null && echo "env" >> "$STG/MANIFEST" || true
     # Sprout (phase 1) secrets live outside the volumes (DB password, S3 keys, OpenBao unseal key): without them a restored
     # volume is unusable, so they travel with the backup (the file is owner-only, like the rest of it).
@@ -1865,9 +1877,9 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
       [ -n "$F" ] || { C "No clean backup found in $(ev SECURAX_BACKUP_DIR "$ROOT/backups")$( [ -n "$(ev SECURAX_OFFSITE_DIR)" ] && echo " or $(ev SECURAX_OFFSITE_DIR)")."; exit 1; }
       C "Restoring the newest clean backup: $F"
     fi
-    [ -f "$F" ] || { echo "usage: ./securax restore latest | <backup.tar.gz[.gpg]> [--yes] [--only n8n] [--keyfile PATH]   (latest = the newest backup not marked -SUSPECT; --only n8n restores just the n8n data volume)"; exit 1; }
-    YES=0; RKEY=""; ONLY=""; ONLY_SEEN=0; _prev=""; for _a in "${@:3}"; do
-      { [ "$_a" = "--yes" ] && YES=1; }
+    [ -f "$F" ] || { echo "usage: ./securax restore latest | <backup.tar.gz[.gpg]> [--yes] [--only n8n] [--pg-dump] [--keyfile PATH]   (latest = the newest backup not marked -SUSPECT; --only n8n restores just the n8n data volume; --pg-dump also loads the Postgres dump, the way into a newer Postgres)"; exit 1; }
+    YES=0; RKEY=""; ONLY=""; ONLY_SEEN=0; PGDUMP=0; _prev=""; for _a in "${@:3}"; do
+      { [ "$_a" = "--yes" ] && YES=1; [ "$_a" = "--pg-dump" ] && PGDUMP=1; }
       [ "$_prev" = "--keyfile" ] && RKEY="$_a"
       if [ "$_prev" = "--only" ]; then ONLY="$_a"; ONLY_SEEN=1; fi
       case "$_a" in --only=*) C "Use  --only n8n  with a space. Nothing was changed."; exit 1 ;; esac
@@ -1875,6 +1887,7 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
     done
     if [ "$_prev" = "--only" ]; then C "--only needs a value:  ./securax restore latest --only n8n"; exit 1; fi
     if [ "$ONLY_SEEN" = 1 ] && [ "$ONLY" != n8n ]; then C "Only --only n8n is supported (it restores just the n8n data volume). Nothing was changed."; exit 1; fi
+    if [ -n "$ONLY" ] && [ "$PGDUMP" = 1 ]; then C "--only n8n and --pg-dump do not go together: run them one at a time. Nothing was changed."; exit 1; fi
     PTMP="$(mktemp -d)"; trap 'rm -rf "$PTMP" "${STG:-}"; gpg_cleanup' EXIT
     case "$F" in *.gpg)
       gpg_prepare && backup_key "$PTMP" open "$RKEY" || exit 1
@@ -1937,11 +1950,24 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
       [ -f "$ROOT/local/compose/.env" ] && cp "$ROOT/local/compose/.env" "$ROOT/local/compose/.env.pre-restore"
       cp "$STG/env" "$ROOT/local/compose/.env"; chmod 600 "$ROOT/local/compose/.env" 2>/dev/null || true; echo "  ✔ restored .env"
     fi
-    rm -rf "$STG" "$PTMP"; gpg_cleanup; trap - EXIT      # exec below skips the EXIT trap: do not leave the unpacked backup (it holds your keys) in /tmp
     # --only n8n is used by update's rollback BEFORE it moves back to the previous version: restarting here would start the
     # newer n8n on the restored data and migrate it forward again. So it stops here; the caller (or the person) starts it.
-    if [ -n "$ONLY" ]; then C "✔ n8n data restored. Start the estate with  ./securax up"; exit 0; fi
-    C "Restarting…"; exec "$0" up
+    if [ -n "$ONLY" ]; then rm -rf "$STG" "$PTMP"; gpg_cleanup; trap - EXIT; C "✔ n8n data restored. Start the estate with  ./securax up"; exit 0; fi
+    C "Restarting…"; _UPRC=0; "$0" up || _UPRC=$?
+    if [ "$PGDUMP" = 1 ] && [ -f "$STG/postgres-dump.sql.gz" ]; then
+      PG="$(docker ps -q --filter label=com.docker.compose.project=vulnbank-range --filter label=com.docker.compose.service=postgres 2>/dev/null || true)"
+      if [ -n "$PG" ]; then
+        if gzip -dc "$STG/postgres-dump.sql.gz" | docker exec -i "$PG" psql -U range -d postgres -v ON_ERROR_STOP=0 >/dev/null; then
+          C "✔ Postgres dump loaded (postgres-dump.sql.gz)."
+        else
+          C "⚠ The Postgres dump did not load cleanly — check what failed with  ./securax doctor"
+        fi
+      else
+        C "Postgres is not running — skipped the database dump."
+      fi
+    fi
+    rm -rf "$STG" "$PTMP"; gpg_cleanup; trap - EXIT      # never leave the unpacked backup (it holds your keys) in /tmp
+    exit "$_UPRC"
     ;;
   watch)
     # Watchdog: checks READY (gateway, Command Center, sync) every WATCH_INTERVAL s (default 60); if down, heals with `up` (at most once per 5 min)
