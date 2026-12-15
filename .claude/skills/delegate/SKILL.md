@@ -61,7 +61,7 @@ Then take the first path that works. Each later path catches the failure of the 
     (display name "OpenCode Go key", type bearer). The owner pastes the key once into the secure form; you never see it.
     Then run B again.
   - If the owner declines the form, go to C.
-  - If it exits 3 (`ALL-OUT ... out of allowance`), go to C at once with the same brief. Do not retry A or B: they share the providers.
+  - If it exits 3 (`ALL-OUT ...`, no provider can pay) or 4 (`NO-MODEL ...`, every model that can pay was refused or did not answer), go to C at once with the same brief. Do not retry A or B: they share the providers. Its one line names each provider and why.
 - **C. Claude does it**, the cheapest way that works. First hand the SAME golden brief to a Sonnet subagent (the Agent tool with
   `model: sonnet` and `isolation: worktree`): a brief an open model can finish alone, Sonnet can too, and it costs far less
   than this session writing the code. Review its diff as in step 3. Write the code by hand only when Sonnet also fails or the
