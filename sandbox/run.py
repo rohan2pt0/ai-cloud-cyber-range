@@ -696,6 +696,65 @@ def j_backup(sb: H.Sandbox, c: Checks):
     c.ok(rc != 0 and "valid" in out, "a corrupt file is refused before anything is touched", tail(out, 200))
 
 
+PG18_VOL = "vulnbank-range_pgdata18"
+
+
+def _pg18(name: str, pw: str) -> tuple[int, str]:
+    """A temporary postgres:18-alpine on the old volume, with no network (the way `./securax pg carry` reads it)."""
+    return H.sh(["docker", "run", "-d", "--name", name, "--network", "none", "-e", "POSTGRES_USER=range",
+                 "-e", f"POSTGRES_PASSWORD={pw}", "-e", "POSTGRES_DB=range", "-v", f"{PG18_VOL}:/var/lib/postgresql",
+                 "postgres:18-alpine"], timeout=300)
+
+
+def _pg_ready(sb: H.Sandbox, name: str, timeout: int = 120) -> bool:
+    # TCP on loopback answers only once the real server is up (the image's first-start init listens on the socket only)
+    return sb.wait_until(lambda: H.sh(["docker", "exec", name, "pg_isready", "-h", "127.0.0.1", "-U", "range"], timeout=20)[0] == 0, timeout)
+
+
+def _psql(target: str, sql: str) -> tuple[int, str]:
+    return H.sh(["docker", "exec", target, "psql", "-U", "range", "-d", "range", "-tAc", sql], timeout=60)
+
+
+@journey("pg_upgrade", "The Postgres 19 move on a real estate: data in 18 is carried into 19 by `./securax pg carry`, and 18 still starts with it afterwards.")
+def j_pg_upgrade(sb: H.Sandbox, c: Checks):
+    old, back = "sbx-pg18-probe", "sbx-pg18-back"
+    sb.down()
+    try:
+        for n in (old, back):
+            H.sh(["docker", "rm", "-f", n])
+        H.sh(["docker", "volume", "rm", "-f", PG18_VOL, "vulnbank-range_pgdata19"])     # start from pristine volumes
+        sb.reset_env(SECURAX_LITE="1", GEMINI_API_KEY=KEYS["GEMINI_API_KEY"])
+        pw = sb.get_env("POSTGRES_PASSWORD") or "sbx-pg-pass"
+        rc, out = H.sh(["docker", "volume", "create", PG18_VOL])
+        rc2, out2 = _pg18(old, pw)
+        made = rc == 0 and rc2 == 0 and _pg_ready(sb, old)
+        if made:
+            rc, out2 = _psql(old, "CREATE TABLE carry_probe(id int); INSERT INTO carry_probe VALUES (7);")
+            made = rc == 0 and _psql(old, "SELECT id FROM carry_probe")[1].strip() == "7"
+        c.ok(made, "Postgres 18 holds a table carry_probe with one row, 7 (the data to carry)", tail(out + out2, 300))
+        H.sh(["docker", "rm", "-f", old])
+        if not made or not _start(sb, c, GEMINI_API_KEY=KEYS["GEMINI_API_KEY"]):
+            return
+        rc, out = sb.compose("--profile", "core", "up", "-d", "postgres", timeout=600)
+        pg = sb.compose("ps", "-q", "postgres", timeout=60)[1].strip().splitlines()
+        pg = pg[0] if pg else "missing"
+        c.ok(rc == 0 and _pg_ready(sb, pg, 180) and _psql(pg, "SHOW server_version")[1].strip().startswith("19"),
+             "the estate's Postgres 19 is running on its own volume", tail(out, 300) + sb.logs("postgres", 10))
+        rc, out = sb.securax("pg", "carry", timeout=600)
+        c.ok(rc == 0 and "Carried" in out and "the 18 volume is untouched" in out, "`./securax pg carry` exits 0 and says what it carried", tail(out, 400))
+        rc, out = _psql(pg, "SELECT id FROM carry_probe")
+        c.ok(rc == 0 and out.strip() == "7", "…and SELECT id FROM carry_probe returns 7 inside Postgres 19", tail(out, 200))
+        sb.down()
+        rc, out = _pg18(back, pw)
+        c.ok(rc == 0 and _pg_ready(sb, back), "with the estate stopped, Postgres 18 starts again on its old volume (the way back works)", tail(out, 300))
+        rc, out = _psql(back, "SELECT id FROM carry_probe")
+        c.ok(rc == 0 and out.strip() == "7", "…and still returns 7: the carry never changed the 18 volume", tail(out, 200))
+    finally:
+        for n in (old, back):
+            H.sh(["docker", "rm", "-f", n])
+        H.sh(["docker", "volume", "rm", "-f", PG18_VOL])
+
+
 @journey("backup_encrypted", "Quantum-safe backups on the REAL estate: `./securax crypto` reports the unprotected-backup exposure, `crypto keygen` + SECURAX_BACKUP_KEYFILE makes every backup AES-256 encrypted (not a readable archive), a wrong key and a tampered file are refused before anything is touched, and restore with the right key brings the account back.", slow=True)
 def j_backup_encrypted(sb: H.Sandbox, c: Checks):
     sb.down()
