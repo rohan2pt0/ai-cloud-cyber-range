@@ -1,0 +1,37 @@
+name: webkit
+# Safari's engine on the Linux runner (queue webkit-ci, owner 2026-12-07): the Life OS and Vantage at iPhone and iPad sizes,
+# both themes, open and locked, with the same checks as the Chromium device audit. Catches iPad and iPhone faults (WebKit
+# bug 23113: foreignObject ignores the SVG scale) before the owner sees them. Free; a weekly real-Safari job is layer 3.
+on:
+  pull_request:
+    paths: ["guiding-map/**", ".github/workflows/webkit.yml"]
+  push:
+    branches: [main]
+    paths: ["guiding-map/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: webkit-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: install playwright and webkit
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install --with-deps webkit
+      - name: device audit in WebKit (iPhone and iPad, both themes)
+        run: AUDIT_ENGINE=webkit python3 guiding-map/tests/device_audit.py "$RUNNER_TEMP/webkit-audit"
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: webkit-audit
+          path: ${{ runner.temp }}/webkit-audit
+          retention-days: 7
