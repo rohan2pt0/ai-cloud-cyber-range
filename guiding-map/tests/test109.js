@@ -6,6 +6,7 @@ let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (
 const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
   beforeParse(w) {
     w.localStorage.setItem("gm_simple", "false");
+    w.localStorage.setItem("gm_calm", "false"); w.localStorage.setItem("gm_calm_v", "2");   // step 4 itself, on the full layout; the calm Career tab folds it (test334)
     w.matchMedia = (q) => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     w.confirm = () => false; w.alert = () => {}; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline")); } });
 setTimeout(() => {

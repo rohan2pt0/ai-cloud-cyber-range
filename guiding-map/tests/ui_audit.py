@@ -154,6 +154,7 @@ def main():
             offers:[{name:'Regulator - contract manager',ctc:3600000,mode:'salary',contract:true,nextPct:25,gates:{rung:'?',field:'y',commute:'y',paper:'?'},scores:{next:2,stable:2}},
                     {name:'Private - CISO',ctc:4200000,varPct:15,basicPct:40,pf:true,grat:true,health:true,mode:'salary',nextPct:40,gates:{rung:'y',field:'y',commute:'y',paper:'y'},scores:{next:4,stable:4,team:3,ai:4}}]})); }""")
         pg.evaluate("gmClose(); document.activeElement && document.activeElement.blur(); goTab('career')"); pg.wait_for_timeout(250)
+        pg.evaluate("document.querySelectorAll('#sections details').forEach(d=>d.open=true)")   # the calm tab folds the compass under More: open it, as a person would
         cs = pg.inner_text("#sections")   # visible text only: a hidden section must fail here
         chk("career: floor, target, FI and both offers render", all(x in cs for x in ["Floor", "Target CTC", "corpus"]) and pg.evaluate("[...document.querySelectorAll('#sections input')].filter(i=>i.offsetParent).map(i=>i.value).filter(v=>/Regulator - contract manager|Private - CISO/.test(v)).length") == 2, cs[:200])
         chk("career: the permanent CISO offer passes and is named in the call", "passes every must-have" in cs and "Private - CISO" in cs)
@@ -166,7 +167,7 @@ def main():
             pg.evaluate(f"S.theme='{theme}'; store('sovS',S); applyTheme(); renderAll()")
             for t in tabs:
                 pg.evaluate(f"goTab('{t}')"); pg.wait_for_timeout(150)
-                if t in ("ops", "career"):
+                if t in ("ops", "career", "life"):   # calm tabs fold their detail: audit what a person sees once it is open too
                     pg.evaluate("document.querySelectorAll('#sections details').forEach(d=>d.open=true)")
                 for item in pg.evaluate(CONTRAST_JS):
                     report["contrast"][f"{theme}:{t}"].append(item)

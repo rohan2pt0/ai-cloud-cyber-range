@@ -7,7 +7,7 @@ const prof = { name: "Fake", dob: "1989-05-15", country: "India", cur: "INR", gr
   nw: 1500000, kids: [], loans: [], ret: 50, tsav: 20, example: false };
 const mm = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
 const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
-  beforeParse(w) { w.localStorage.setItem("sovP", JSON.stringify(prof)); w.localStorage.setItem("gm_simple", "false");
+  beforeParse(w) { w.localStorage.setItem("sovP", JSON.stringify(prof)); w.localStorage.setItem("gm_simple", "false"); w.localStorage.setItem("gm_calm", "false"); w.localStorage.setItem("gm_calm_v", "2");   // the full layout; calm Career: test334
     w.localStorage.setItem("gm_mine_done", "true"); w.matchMedia = mm; w.confirm = () => false; w.alert = () => {}; w.scrollTo = () => {};
     w.fetch = () => Promise.reject(new Error("offline")); } });
 setTimeout(() => {
