@@ -1,0 +1,1 @@
+The cache, Pages set-up and Pages deploy actions move to their Node 24 releases together, and a new actions-probe check runs the cache and Pages actions for real on any pull request that changes a workflow.
