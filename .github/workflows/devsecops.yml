@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
-      - uses: astral-sh/ruff-action@4919ec5cf1f49eff0871dbcea0da843445b837e6  # v3
+      - uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89  # v4.1.0
         with: { version: "0.16.8" }
       - name: Ruff lint (config in pyproject.toml)
         run: ruff check .
@@ -106,7 +106,7 @@ jobs:
           output: trivy-config.sarif
           trivy-config: trivy.yaml            # path-scoped, reasoned exceptions in .trivyignore.yaml
           exit-code: "0"
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934  # v4
+      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3  # v4
         if: always()
         with: { sarif_file: trivy-config.sarif }
       - name: Conftest (OPA policy gate on Terraform)
@@ -136,7 +136,7 @@ jobs:
           output: trivy-image.sarif
           severity: CRITICAL,HIGH
           exit-code: "0"
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934  # v4
+      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3  # v4
         if: always()
         with: { sarif_file: trivy-image.sarif }
       - name: Generate SBOM (CycloneDX)

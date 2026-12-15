@@ -47,7 +47,7 @@ SCROLL_JS = """async () => {
       const t = await new Promise(r => requestAnimationFrame(r)); frames.push(t - last); last = t; stuck = scrollY === y0 ? stuck + 1 : 0;
       if (frames.length % 8 === 4) endless.push(count()); } };
   if (max < 40) return { frames: [], endless: [0], max };   // shorter than the screen: it cannot scroll, so nothing runs while scrolling (the at-rest count is reported apart)
-  await go(max); await go(0);
+  for (let pass = 0; pass < 12 && frames.length < 60 && frames.length < 600; pass++) { await go(max); await go(0); }
   return { frames, endless, max };
 }"""
 FIRST_SCREEN_JS = """() => {
@@ -117,10 +117,10 @@ def main():
         b.close()
     srv.shutdown()
     bad = []
-    print("%-7s %6s %6s %6s %8s %8s %6s %6s" % ("tab", "avg", "p95", "worst", "endless", "scrollE", "ctl1", "nodes"))
+    print("%-7s %6s %6s %6s %8s %8s %6s %6s %6s" % ("tab", "avg", "p95", "worst", "endless", "scrollE", "ctl1", "nodes", "frames"))
     for r in rows:
-        print("%-7s %6.1f %6.1f %6.1f %8d %8d %6d %6d" % (r["tab"], r["avg_ms"], r["p95_ms"], r["worst_ms"], r["endless_at_rest"],
-                                                           r["endless_while_scrolling"], r["controls_first_screen"], r["nodes"]))
+        print("%-7s %6.1f %6.1f %6.1f %8d %8d %6d %6d %6d" % (r["tab"], r["avg_ms"], r["p95_ms"], r["worst_ms"], r["endless_at_rest"],
+                                                           r["endless_while_scrolling"], r["controls_first_screen"], r["nodes"], r["frames"]))
         if r["endless_while_scrolling"]:
             bad.append("%s: %d endless animations run while scrolling" % (r["tab"], r["endless_while_scrolling"]))
         if r["p95_ms"] > P95_MS:

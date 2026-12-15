@@ -93,6 +93,16 @@ docker_res(){
   [ -n "$_c" ] && [ "$_c" -gt 0 ] 2>/dev/null || _c="$(nproc 2>/dev/null || echo 4)"
   echo "$_m $_c"
 }
+# pg_user_data — how many tables and databases of your own the VulnBank range Postgres holds: 0 means safe to move
+# to a new major version. Prints the number and returns 0; prints "unknown" and returns 2 when that container is not running.
+pg_user_data(){
+  local cid n
+  cid="$(docker ps -q --filter label=com.docker.compose.project=vulnbank-range --filter label=com.docker.compose.service=postgres 2>/dev/null | head -1)"
+  [ -n "$cid" ] || { echo unknown; return 2; }
+  n="$(docker exec "$cid" psql -U range -d range -tAc "select (select count(*) from pg_tables where schemaname not in ('pg_catalog','information_schema')) + (select count(*) from pg_database where datname not in ('postgres','range','template0','template1'));" 2>/dev/null | tr -d '[:space:]')" || n=""
+  case "$n" in ''|*[!0-9]*) echo unknown; return 2 ;; esac
+  echo "$n"; return 0
+}
 # autosize — ELASTIC resources: size Ollama + lite mode to what Docker can actually use RIGHT NOW, on every start.
 # Re-evaluated each `up`, so raising the WSL/Docker memory cap (or closing other apps) is picked up automatically.
 # Opt out with SECURAX_AUTOSIZE=0; pin the chat model with LOCAL_MODEL_PIN=1.
@@ -610,6 +620,12 @@ URLS
     if command -v free >/dev/null; then MEM=$(free | awk '/Mem:/{printf "%d",$3/$2*100}'); echo "  RAM used:  ${MEM}%  $([ "${MEM:-0}" -ge 90 ] && echo '⚠ >90% — close apps / use local-fast model' || echo 'ok')"; fi
     gcurl -fsS $(gw_url)/healthz >/dev/null 2>&1 && echo "  gateway:   healthy" || echo "  gateway:   down (run ./securax up)"
     web_up hub 8088 && echo "  guiding map: up" || echo "  guiding map: down"
+    _pgd="$(pg_user_data 2>/dev/null || true)"
+    case "$_pgd" in
+      0) echo "  postgres:  Postgres holds no data of yours: safe to move to a new major version" ;;
+      ''|unknown|*[!0-9]*) echo "  postgres:  Postgres is not running — skipped" ;;
+      *) echo "  postgres:  Postgres holds $_pgd tables or databases of yours: back up first (./securax backup)" ;;
+    esac
     if tls_on; then python3 "$ROOT/governance/tls.py" status >/dev/null 2>&1 && echo "  encryption: HTTPS edge healthy" || echo "  encryption: ⚠ HTTPS edge needs attention — run  ./securax tls status"
     else echo "  encryption: ⚠ plain HTTP — run  ./securax tls on"; fi
     if guard_broken; then
