@@ -53,7 +53,7 @@ const text = (d) => d.window.document.body.textContent.replace(/\s+/g, " ");
     ok(s + ": health in words", v.word === word, v.word);
     ok(s + ": colour from tokens only", !/#|rgb/.test(String(v.tone)));
     if (s === "ok") {
-      ok("ok: relative time and copies kept", /Last backup 2 hours ago, 5 copies kept\./.test(v.line), v.line);
+      ok("ok: relative time and copies kept", (new Date(H).toDateString() === new Date().toDateString() ? /Last backup 2 hours ago, 5 copies kept\./ : /Last backup yesterday, 5 copies kept\./).test(v.line), v.line);
       ok("ok: no bare percent, no jargon", !/%|AES|ciphertext|PBKDF2/i.test(v.title + v.line), v.line);
     }
     if (s === "signin") ok("signin: calm, with the last good date", /safe/.test(v.line) && /last good backup is from/.test(v.line) && !/!|urgent|warning/i.test(v.line), v.line);
