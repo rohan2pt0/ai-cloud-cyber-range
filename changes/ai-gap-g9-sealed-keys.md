@@ -1,0 +1,1 @@
+AI provider keys leave the plain `.env`: `./securax keys seal` moves them into one AES-256-GCM sealed file opened in memory at start, a locked store fails closed in plain words, and keys still in `.env` work with a visible warning (doc 105 gap G9).

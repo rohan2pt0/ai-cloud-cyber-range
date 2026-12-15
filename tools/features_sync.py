@@ -15,9 +15,10 @@ From products.json (what SecuRAX sells: each product, its price and its screensh
   * website/index.html           the "Products" section, with each product's real screenshot    <!-- products:start --> ... <!-- products:end -->
   * docs/securax/106-...md       the catalogue and price table in doc 106                         (same markers)
 A product's light is the weakest light of its features, so no page claims more than the code proves.
-From the code itself it writes the FACTS (how many tests, journeys, mapped frameworks, docs) wherever a page shows one as
+From the code itself it writes the FACTS (how many tests, journeys, mapped frameworks, docs; the red-team score from
+redteam/results.json and the refusal budget from lifecycle/fitness.json) wherever a page shows one as
 <!-- fact:NAME -->123<!-- /fact -->, in the README, the website, the docs and the portal pages.
-Each feature's status light comes from its guide's light in docs/status.yml; its docs link from REPO_SLUG in brand.env.
+Each feature's status light comes from its guide's light in docs/status.yml; its docs link from SECOND_HOST_URL (else REPO_SLUG) in brand.env, under docs/.
 It also refuses a feature whose command, guide or nav entry does not exist. Standard library only.
 """
 from __future__ import annotations
@@ -37,7 +38,7 @@ BLOCKS = {ROOT / "website" / "index.html": "html", ROOT / "docs" / "index.md": "
 PERSONAL_GROUP = "Your own tools"  # the group the personal app sells; the rest of the estate is one link away
 PRODUCTS = ROOT / "products.json"
 PRODUCT_BLOCKS = {ROOT / "website" / "index.html": "html", ROOT / "docs" / "securax" / "106-WHO-SECURAX-IS-FOR.md": "docs"}
-FACT_FILES = ["README.md", "website/index.html", "portal/explainer.html", "docs/**/*.md"]
+FACT_FILES = ["README.md", "website/index.html", "website/*/index.html", "docs/**/*.md"]
 LIGHT = {"green": ("🟢", "l-g", "Built and proven"), "amber": ("🟡", "l-a", "Partly built"), "red": ("🔴", "l-r", "Not built yet")}
 E = html.escape
 
@@ -58,14 +59,19 @@ def lights() -> dict[str, str]:
 
 
 def docs_base() -> str:
-    """The published docs (GitHub Pages) for this repository, from REPO_SLUG in brand.env only (never the environment)."""
-    slug = ""
+    """Where each feature's guide is published: the docs folder of the second host (brand.env SECOND_HOST_URL, https only),
+    else of the repository's GitHub Pages (REPO_SLUG). brand.env only, never the environment. The docs live under docs/,
+    so a guide link without it fell through to the home page (owner 2026-12-09: every Guide button led nowhere)."""
+    vals = {}
     for line in (ROOT / "brand.env").read_text("utf-8").splitlines():
-        m = re.match(r"^\s*REPO_SLUG\s*=\s*(\S+)", line.split(" #")[0])
+        m = re.match(r"^\s*([A-Z_]+)\s*=\s*(\S*)", line.split(" #")[0])
         if m:
-            slug = m.group(1).strip("'\"")
-    owner, _, repo = (slug or "owner/repo").partition("/")
-    return f"https://{owner}.github.io/{repo}/"
+            vals[m.group(1)] = m.group(2).strip("'\"")
+    host = vals.get("SECOND_HOST_URL", "")
+    if host.startswith("https://"):
+        return host.rstrip("/") + "/docs/"
+    owner, _, repo = (vals.get("REPO_SLUG") or "owner/repo").partition("/")
+    return f"https://{owner}.github.io/{repo}/docs/"
 
 
 def commands() -> set[str]:
@@ -89,9 +95,13 @@ def facts() -> dict[str, str]:
     journeys = len(re.findall(r"^@journey\(", (ROOT / "sandbox" / "run.py").read_text("utf-8"), re.M))
     maps = re.search(r"^MAPS = \{(.*?)\}", (ROOT / "governance" / "regmap.py").read_text("utf-8"), re.M | re.S)
     docs = [f for f in files if re.match(r"docs/securax/\d\d-.*\.md$", f)]
+    # the red-team scorecard (redteam/run_attacks.py writes it) and the refusal budget fitness holds (block-latency-p95)
+    red = json.loads((ROOT / "redteam" / "results.json").read_text("utf-8"))
+    budget = json.loads((ROOT / "lifecycle" / "fitness.json").read_text("utf-8"))["budgets"]["block_latency_p95_ms"]
     # tests rounded down to the nearest 50 ("750+"), so adding one test does not make every page stale
     return {"tests": f"{tests // 50 * 50}+", "journeys": str(journeys), "frameworks": str(len(re.findall(r'"[\w-]+":\s*"regmap-', maps.group(1))) if maps else 0),
-            "docs": str(len(docs)), "features": str(len(load()["features"]))}
+            "docs": str(len(docs)), "features": str(len(load()["features"])),
+            "attacks": f"{red['defended']} of {red['total_attacks']}", "refuse_ms": str(budget)}
 
 
 def problems(data: dict | None = None) -> list[str]:
@@ -158,7 +168,9 @@ def products_html(data: dict) -> str:
             f'    <article class="card prod" id="p-{E(p["id"])}">\n'
             f'      <img src="img/products/{E(p["id"])}.png" alt="{E(p["shot"]["alt"])}" loading="lazy" width="1280" height="800">\n'
             f'      <span class="kicker">{E(p["kicker"])}</span><h3>{E(p["name"])}</h3><p class="tag">{E(p["tagline"])}</p>\n'
-            f'      <p>{E(p["what"])}</p><p class="for"><b>For:</b> {E(p["for"])}</p>\n'
+            f'      <details class="more"><summary>More</summary>\n'
+            f'        <p>{E(p["what"])}</p><p class="for"><b>For:</b> {E(p["for"])}</p>\n'
+            f'      </details>\n'
             f'      <p class="price">{E(p["price"])}</p><span class="light {cls}">{label}</span>\n    </article>')
     return ('<section id="products">\n  <div class="wrap center">\n    <span class="kicker">Products</span>\n'
             f"    <h2>{len(cards)} products, one estate.</h2>\n"
@@ -209,18 +221,20 @@ def block_html(data: dict) -> str:
         _, cls, label = LIGHT[li.get(f["doc"], "amber")]
         return f'    <div class="card"><h3>{E(f["name"])}</h3><p>{E(f["what"])}</p><span class="light {cls}">{label}</span></div>'
 
-    cards = [card(f) for f in data["features"] if f.get("highlight")]
-    # A generated "Recently shipped" strip, newest first, so a feature appears on the site the day it is added — no page is
-    # ever hand-updated to show what is new (the old curated strip above missed everything not flagged `highlight`).
-    recent = [card(f) for f in latest(data, 3) if not f.get("highlight")]
-    recent_block = ("" if not recent else
-                    '  <div class="wrap center">\n    <span class="kicker">Recently shipped</span>\n'
-                    '    <p class="sub">The newest of what the estate does, straight from the one list of features.</p>\n'
-                    '  </div>\n  <div class="wrap grid3">\n' + "\n".join(recent) + "\n  </div>\n")
+    # The six people use most (the curated `highlight` order) stay open, so a phone meets the estate in a screen or two;
+    # every other feature rides in one fold, so nothing is deleted and nothing needs a script (website-v2).
+    top = [f for f in data["features"] if f.get("highlight")][:6] or latest(data, 6)
+    top_ids = {f["id"] for f in top}
+    cards = [card(f) for f in top]
+    rest = [card(f) for f in data["features"] if f["id"] not in top_ids]
+    fold = ("" if not rest else
+            '  <details class="more">\n'
+            f'    <summary>All {len(data["features"])} things SecuRAX does</summary>\n'
+            '    <div class="wrap grid3">\n' + "\n".join(rest) + "\n    </div>\n  </details>\n")
     return ('<section class="alt" id="estate">\n  <div class="wrap center">\n    <span class="kicker">The whole estate</span>\n'
             "    <h2>More than a gateway.</h2>\n"
             f'    <p class="sub">The gateway is one of <!-- fact:features -->{len(data["features"])}<!-- /fact --> things SecuRAX does. These are the ones people use most.</p>\n'
-            '  </div>\n  <div class="wrap grid3">\n' + "\n".join(cards) + "\n  </div>\n" + recent_block + "</section>")
+            '  </div>\n  <div class="wrap grid3">\n' + "\n".join(cards) + "\n  </div>\n" + fold + "</section>")
 
 
 def block_personal(data: dict, new: int = 3) -> str:
@@ -235,11 +249,15 @@ def block_personal(data: dict, new: int = 3) -> str:
         return (f'    <div class="card">{tag}<h3>{E(f["name"])}</h3><p>{E(f["outcome"])}</p>'
                 f'<code>{E(f["open"]["cmd"])}</code><br><span class="light {cls}">{label}</span></div>')
 
+    cards = [card(i, f) for i, f in enumerate(mine)]
+    shown = 3   # the newest three stay open; the rest ride in one fold, so a phone is not met with a wall of cards
+    fold = (f'  <details class="more"><summary>See all {len(mine)}</summary>\n  <div class="wrap grid3">\n' + "\n".join(cards[shown:])
+            + "\n  </div></details>\n") if len(cards) > shown else ""
     return ('<section id="tools">\n  <div class="wrap center">\n    <span class="kicker">Your own tools</span>\n'
             "    <h2>What it does for you today.</h2>\n"
-            f'    <p class="sub">{len(mine)} tools for one person, newest first, each with the one command that opens it. They are part of the '
+            f'    <p class="sub">{len(mine)} tools for one person, newest first. They are part of the '
             f'<a href="../#estate"><!-- fact:features -->{len(data["features"])}<!-- /fact --> things SecuRAX does</a>.</p>\n'
-            '  </div>\n  <div class="wrap grid3">\n' + "\n".join(card(i, f) for i, f in enumerate(mine)) + "\n  </div>\n</section>")
+            '  </div>\n  <div class="wrap grid3">\n' + "\n".join(cards[:shown]) + "\n  </div>\n" + fold + "</section>")
 
 
 def _table(data: dict, link) -> str:

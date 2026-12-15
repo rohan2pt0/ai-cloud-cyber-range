@@ -1,0 +1,1 @@
+Website: the /nbfc/ storefront pages now carry the same Content-Security-Policy as / and /personal/, so every storefront page ships with one; test_headers_csp holds it (owner 2026-12-10; queue nbfc-csp-headers).

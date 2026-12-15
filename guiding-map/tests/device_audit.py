@@ -18,6 +18,9 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
+_pre = sorted(pathlib.Path("/opt/pw-browsers").glob("chromium-*/chrome-linux*/chrome")) if pathlib.Path("/opt/pw-browsers").is_dir() else []
+exe = str(_pre[0]) if _pre else None          # CI: playwright's own chromium
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path("/tmp/gm-device-audit")
 DEVICES = ["iPhone SE", "iPhone 15 Pro Max", "Pixel 7", "Galaxy S9+", "iPad Mini", "iPad Pro 11 landscape",
@@ -44,6 +47,9 @@ CHECK = """([lock, touch, phone]) => {
     if (s.textOverflow === 'ellipsis') return;
     if (e.scrollWidth > e.clientWidth + 2 && s.overflowX !== 'visible') out.push('cut off: ' + name(e));
   });
+  // a door in a fixed bar (the bottom bar) must sit wholly on screen: one hanging off the edge is half a door (2026-12-10)
+  document.querySelectorAll('nav button').forEach(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+    if (r.width > 0 && s.display !== 'none' && s.visibility !== 'hidden' && (r.right > W + 1 || r.left < -1)) out.push('off the edge: ' + name(e)); });
   if (touch) document.querySelectorAll('button, [role=button], summary, a[href]').forEach(e => {
     if (!vis(e) || e.closest('.sx-keys,nav#oskNav')) return; const r = e.getBoundingClientRect();
     // What a finger hits counts, not the box: an invisible enlarged hit area (a ::after) passes if the points 22 px from
@@ -68,7 +74,7 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     fails = 0
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
         targets = [(d, dict(p.devices[d])) for d in DEVICES]
         targets += [(n, {"viewport": {"width": w, "height": h}, "device_scale_factor": 1, "is_mobile": False, "has_touch": False})
                     for n, (w, h) in DESKTOPS.items()]

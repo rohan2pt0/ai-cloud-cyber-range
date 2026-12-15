@@ -8,6 +8,7 @@ highest possible look like, and what to do next with who, when and how much (doc
     ./securax govern mark ID done|partial|none [--note "what we did"]
                                            record where a capability stands (./securax govern list shows the IDs)
     ./securax govern list [--tier basic|standard|advanced]   every capability, its tier and its state
+    ./securax govern pull                  take the marks your phone sent (Govern, Send to my estate); the later mark wins
     ./securax govern team [--tier basic|standard|advanced]   the people you need: roles, how many, skills, certifications, cost
     ./securax govern board [--out FILE]    the one-page Board / executive report (Markdown), with the 5W1H for each gap
     ./securax govern org [--tier T] [--out F.svg]   the organogram: the CISO, a lead per function, how many under each
@@ -83,6 +84,102 @@ def marks() -> dict:
 
 def profile() -> dict:
     return {**catalog()["reference_org"], **_load("govern-profile.json", {})}
+
+
+# ------------------------------------------------------------------------------------- marks from the phone (doc 94)
+# The phone's Govern page sends one key through the estate sync it is already paired with (no new login, no new token).
+# Shape: {"v": 1, "marks": {capability id: {"state": done|partial|none, "at": ms}}}. Threat model: govern-on-device.
+SYNC_KEY = "securax-govern-sync-v1"
+PULL_LOG_MAX = 200
+AHEAD_MS = 86_400_000                       # a phone clock may run a little fast; a mark more than a day ahead is refused
+
+
+def _ms(at) -> int:
+    """A machine mark's time in ms: a full ISO time, or a date (the start of that day, UTC). Unknown or missing: 0."""
+    try:
+        t = dt.datetime.fromisoformat(str(at))
+    except (TypeError, ValueError):
+        return 0
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=dt.timezone.utc)
+    return int(t.timestamp() * 1000)
+
+
+def phone_marks(payload: dict | None, now_ms: int | None = None) -> tuple[dict, int]:
+    """The phone's marks from a sync payload, validated: catalogue ids only, the three states only, a whole-number time no
+    later than a day ahead (0 = marked before times were kept). Anything else is dropped and counted. Never raises."""
+    now_ms = now_ms if now_ms is not None else int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
+    raw = (payload or {}).get(SYNC_KEY) if isinstance(payload, dict) else None
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            return {}, 0
+    if not isinstance(raw, dict) or raw.get("v") != 1 or not isinstance(raw.get("marks"), dict):
+        return {}, 0
+    ids = {c["id"] for c in catalog()["capabilities"]}
+    out, rejected = {}, 0
+    for cid, v in raw["marks"].items():
+        at = v.get("at") if isinstance(v, dict) else None
+        if (cid not in ids or not isinstance(v, dict) or v.get("state") not in STATE_W
+                or isinstance(at, bool) or not isinstance(at, int) or at < 0 or at > now_ms + AHEAD_MS):
+            rejected += 1
+            continue
+        out[cid] = {"state": v["state"], "at": at}
+    return out, rejected
+
+
+def merge_phone(m: dict, phone: dict) -> tuple[dict, list[str]]:
+    """The one rule: per capability the later mark wins; on an exact tie the machine's mark stays; a phone mark with no time
+    only fills a capability the machine has not marked. A mark that changes nothing is not taken. Returns (marks, ids taken)."""
+    out, taken = dict(m), []
+    for cid, pm in sorted(phone.items()):
+        cur = out.get(cid)
+        if cur and cur.get("state") == pm["state"]:
+            continue
+        if cur and not (pm["at"] > _ms(cur.get("at"))):
+            continue
+        at = dt.datetime.fromtimestamp(pm["at"] / 1000, dt.timezone.utc).isoformat(timespec="seconds") if pm["at"] else \
+            dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+        out[cid] = {"state": pm["state"], "note": (cur or {}).get("note", ""), "at": at, "from": "phone"}
+        taken.append(cid)
+    return out, taken
+
+
+def _life_state():
+    """This machine's copy of what the devices synced, through the one reader progress.py already uses (its own sync token)."""
+    here = str(ROOT / "governance")
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    import progress
+    return progress.life_state()
+
+
+def pull(fetch=None, now_ms: int | None = None) -> dict:
+    """Take the phone's marks into vault/govern.json. Never fails the caller (the Command Center runs it on every render)."""
+    try:
+        st = (fetch or _life_state)()
+    except Exception:  # noqa: BLE001 - the estate being away is normal; Govern still shows the machine's own marks
+        st = None
+    if not isinstance(st, dict):
+        return {"reached": False, "taken": 0, "rejected": 0}
+    phone, rejected = phone_marks(st.get("payload"), now_ms)
+    merged, taken = merge_phone(marks(), phone)
+    if taken:
+        _save("govern.json", merged)
+        p = vault() / "govern-pulls.jsonl"
+        try:
+            old = p.read_text("utf-8").splitlines()
+        except OSError:
+            old = []
+        line = json.dumps({"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "from": "phone",
+                           "taken": len(taken), "ids": taken, "rejected": rejected})
+        p.write_text("\n".join((old + [line])[-PULL_LOG_MAX:]) + "\n", "utf-8")
+        try:
+            p.chmod(0o600)
+        except OSError:
+            pass
+    return {"reached": True, "taken": len(taken), "rejected": rejected}
 
 
 def state(cid: str, m: dict | None = None) -> str:
@@ -478,7 +575,7 @@ def main(argv: list[str] | None = None) -> int:
         spec.loader.exec_module(rk)
         return rk.main(["check"] if argv[:2] == ["reckoner", "check"] else argv)
     ap = argparse.ArgumentParser(prog="govern", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", nargs="?", default="report", choices=["report", "profile", "mark", "list", "team", "board", "templates", "json", "org", "map"])
+    ap.add_argument("cmd", nargs="?", default="report", choices=["report", "profile", "mark", "pull", "list", "team", "board", "templates", "json", "org", "map"])
     ap.add_argument("args", nargs="*")
     ap.add_argument("--users", type=int)
     ap.add_argument("--endpoints", type=int)
@@ -504,9 +601,19 @@ def main(argv: list[str] | None = None) -> int:
             print("usage: ./securax govern mark ID done|partial|none [--note \"...\"]   (IDs: ./securax govern list)")
             return 2
         m = marks()
-        m[a.args[0]] = {"state": a.args[1], "note": a.note, "at": dt.date.today().isoformat()}
+        m[a.args[0]] = {"state": a.args[1], "note": a.note, "at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
         _save("govern.json", m)
         print(f"✔ {caps[a.args[0]]['name']}: {a.args[1]}")
+        return 0
+    if a.cmd == "pull":
+        r = pull()
+        if not r["reached"]:
+            print("Could not reach this machine's sync service, so nothing came from your phone. Your marks here are unchanged.")
+            print("  Start it with: ./securax up   (then try again)")
+        elif r["taken"]:
+            print(f"✔ took {r['taken']} mark(s) from your phone (the later mark wins)" + (f"; {r['rejected']} not readable, left out" if r["rejected"] else ""))
+        else:
+            print("✔ nothing new from your phone" + (f" ({r['rejected']} not readable, left out)" if r["rejected"] else "") + ".")
         return 0
     if a.cmd == "list":
         m = marks()

@@ -1,0 +1,1 @@
+Builders: the open models no longer sit silent when the hand-off runs in the background. `opencode run` waits for its stdin to end, so every rung was stopped as hung and the health probe said no model answers; the probe and every model run now get a closed stdin, and a test holds it (queue delegate-reliability).

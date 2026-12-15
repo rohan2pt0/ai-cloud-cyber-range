@@ -78,7 +78,7 @@ guard_heal(){
     skv "$ROOT/local/compose/.env" LLAMA_GUARD_URL ""
     C "Llama Guard was switched ON but never installed — that blocks EVERY request. Switched it OFF."
     echo "  The built-in rails (prompt-injection, PII, secrets, exfil) still enforce. To use Llama Guard properly: ./securax guard on"
-    ( cd "$ROOT/local/compose" && docker compose --profile ai up -d gateway >/dev/null 2>&1 || true )
+    keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d gateway >/dev/null 2>&1 || true )
   fi
 }
 
@@ -185,6 +185,26 @@ gpg_run(){ GNUPGHOME="$GPGH" gpg "$@"; }
 gpg_prepare(){ command -v gpg >/dev/null 2>&1 || { C "Encrypted backups need gpg (Ubuntu/WSL:  sudo apt install gnupg)."; return 1; }
   GPGH="$(mktemp -d)"; chmod 700 "$GPGH"; }
 gpg_cleanup(){ if [ -n "${GPGH:-}" ]; then GNUPGHOME="$GPGH" gpgconf --kill gpg-agent >/dev/null 2>&1 || true; rm -rf "$GPGH"; fi; return 0; }   # always 0: it runs in an EXIT trap, whose status would become the script's
+# keys_unlock -> opens the sealed AI provider keys (governance/keystore.py, doc 105 G9) into THIS process's environment only, so
+# the router reads them from its environment and no key is written to disk in plain text. Sets PROVIDER_KEYS_STATE for the
+# gateway: sealed | plain (keys still in .env: they work, with a warning) | locked (fails closed, plain words) | none.
+# Called before EVERY compose start of the ai profile: a start without the keys would recreate the router without them.
+# `keys_unlock quiet` says nothing (the gateway and `keys status` still tell the person).
+keys_unlock(){ PROVIDER_KEYS_STATE=none; _kq="${1:-}"; local ENVF="${ENVF:-$ROOT/local/compose/.env}"
+  command -v python3 >/dev/null 2>&1 || { export PROVIDER_KEYS_STATE; return 0; }
+  _ks="$ROOT/governance/keystore.py"
+  PROVIDER_KEYS_STATE="$(python3 "$_ks" state --env-file "$ENVF" 2>/dev/null || echo none)"
+  # Already sealed once, and a key was added to .env since (the setup wizard, a hand edit): seal it too, quietly.
+  if [ "$PROVIDER_KEYS_STATE" = plain ] && python3 "$_ks" has-store 2>/dev/null; then
+    python3 "$_ks" migrate --env-file "$ENVF" >/dev/null 2>&1 && PROVIDER_KEYS_STATE="$(python3 "$_ks" state --env-file "$ENVF" 2>/dev/null || echo none)"
+  fi
+  case "$PROVIDER_KEYS_STATE" in
+    sealed) _kx="$(python3 "$_ks" export-env 2>/dev/null)" && eval "$_kx"; unset _kx ;;
+    plain)  [ -n "$_kq" ] || C "⚠ Your AI provider keys are in plain text in .env (a copied disk would show them). Seal them once:  ./securax keys seal" ;;
+    locked) [ -n "$_kq" ] || C "⚠ Your AI provider keys are locked (key file missing or wrong): cloud models stay off and Chat says why. See:  ./securax keys status" ;;
+  esac
+  export PROVIDER_KEYS_STATE; }
+
 # backup_key DIR new|open [KEYFILE]  -> sets BKEY to a file holding the key. Order: explicit key file, SECURAX_BACKUP_KEYFILE, then a typed passphrase.
 backup_key(){ _kf="${3:-}"; [ -z "$_kf" ] && [ "${FORCE_PROMPT:-0}" != 1 ] && _kf="$(ev SECURAX_BACKUP_KEYFILE)"
   if [ -n "$_kf" ]; then _kf="${_kf/#\~/$HOME}"
@@ -207,6 +227,7 @@ case "$cmd" in
     # The BUILD (release + changes since it + commit) changes with every push by itself; the app badge, Command Center
     # and /version show it, and the app's offline cache follows it. Nobody bumps a number by hand.
     export SECURAX_BUILD="$(python3 "$ROOT/governance/buildinfo.py" write 2>/dev/null || echo "v$SECURAX_VERSION")"
+    python3 "$ROOT/tools/architecture_map.py" >/dev/null 2>&1 || true   # the architecture map (guiding-map/map.html) follows the same build
     ENVF="$ROOT/local/compose/.env"
     [ -f "$ENVF" ] || cp "$ROOT/local/compose/.env.example" "$ENVF"
     chmod 600 "$ENVF" 2>/dev/null || true          # your API keys: readable by you only (no-op on Windows drives)
@@ -244,6 +265,7 @@ case "$cmd" in
     online_guard
     preflight || exit 1
     autosize
+    keys_unlock
     LITE=0; { [ "${2:-}" = "--lite" ] || [ "$(ev SECURAX_LITE)" = "1" ]; } && LITE=1
     SVCS=""; [ "$LITE" = 1 ] && SVCS="gateway litellm ollama open-webui guiding-map estate-sync" \
       && C "LITE mode: starting the core path only (Private Docs / n8n skipped to save RAM)."
@@ -251,6 +273,12 @@ case "$cmd" in
     # router and the Command Center. Nothing is remembered: the next plain `up` starts everything again.
     SAFE=0; if [ "${2:-}" = "--safe" ]; then SAFE=1; SVCS="gateway litellm guiding-map"
       C "SAFE mode: only the AI gateway and the Command Center (Chat, the local model and add-ons stay off). Back to normal:  ./securax up"; fi
+    # SEED mode (./securax up --seed, doc 86): a fallback node on a small cloud server — only the AI gateway, its router,
+    # the home screen and estate-sync start, so this node keeps the data synced with almost no RAM (the local model and
+    # Chat stay on the stronger machines). Picked by itself on a machine with under 2500 MB.
+    SEED=0; if [ "${2:-}" = "--seed" ] || [ "$(ev SECURAX_SEED)" = "1" ]; then SEED=1
+    elif [ "$SAFE" = 0 ] && [ "$(docker_res | awk '{print $1}')" -lt 2500 ]; then SEED=1; fi
+    [ "$SEED" = 1 ] && SVCS="gateway litellm guiding-map estate-sync" && C "SEED mode: only the AI gateway, its router, the home screen and estate-sync start (the local model and Chat stay off)."
     # Regenerate the router config from .env on EVERY start, so a key added by hand (as DEPLOY.md says) or
     # via `./securax setup` just works. Deterministic + idempotent; skipped silently without python3.
     # The router mounts the generated file: it must exist as a FILE (a bind-mount of a missing path makes
@@ -292,7 +320,7 @@ case "$cmd" in
     estate_home
     CORE="gateway litellm ollama open-webui guiding-map estate-sync"
     if tls_on; then python3 "$ROOT/governance/tls.py" render >/dev/null 2>&1 || C "Could not write the HTTPS edge configuration: run  ./securax tls render"; CORE="$CORE tls-edge"; [ -n "$SVCS" ] && SVCS="$SVCS tls-edge"
-      if internal_on; then SIDE="gateway-tls litellm-tls ollama-tls open-webui-tls estate-sync-tls"; [ "$SAFE" = 1 ] && SIDE="gateway-tls litellm-tls"; CORE="$CORE $SIDE"; [ -n "$SVCS" ] && SVCS="$SVCS $SIDE"; C "Internal TLS is ON: the services talk to each other over HTTPS too."; fi; C "TLS edge is ON: the estate is reached over HTTPS only (./securax tls status)."; fi
+      if internal_on; then SIDE="gateway-tls litellm-tls ollama-tls open-webui-tls estate-sync-tls"; [ "$SAFE" = 1 ] && SIDE="gateway-tls litellm-tls"; [ "$SEED" = 1 ] && SIDE="gateway-tls litellm-tls estate-sync-tls"; CORE="$CORE $SIDE"; [ -n "$SVCS" ] && SVCS="$SVCS $SIDE"; C "Internal TLS is ON: the services talk to each other over HTTPS too."; fi; C "TLS edge is ON: the estate is reached over HTTPS only (./securax tls status)."; fi
     # Private Docs / Automation you started with `./securax start` come back after every `up` and `update` (they used to silently stay off).
     OPT=" $(ev SECURAX_OPTIONAL) "
     if [ "$LITE" = 1 ] && [ "$OPT" != "  " ]; then
@@ -300,7 +328,7 @@ case "$cmd" in
       case "$OPT" in *" flows "*) SVCS="$SVCS n8n"; internal_on && SVCS="$SVCS n8n-tls" ;; esac
     fi
     UPLOG="$(mktemp)"; trap 'rm -f "$UPLOG"' EXIT
-    dc_up(){ ( cd "$ROOT/local/compose" && docker compose --profile ai up -d "$@" ) 2>&1 | tee -a "$UPLOG"; return "${PIPESTATUS[0]}"; }
+    dc_up(){ keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d "$@" ) 2>&1 | tee -a "$UPLOG"; return "${PIPESTATUS[0]}"; }
     clash(){ grep -qiE "ports are not available|port is already allocated|address already in use" "$UPLOG"; }
     if ! dc_up --build $SVCS; then
       # Another program holds a port. With the HTTPS names on (ports 80/443), go back to the plain addresses by itself:
@@ -642,6 +670,7 @@ URLS
   intel)
     # ./securax intel threats [list|fetch|pack|sources]: red-team your life from the news (OSINT), see intel/threatwatch.py
     if [ "${2:-}" = threats ]; then shift 2; exec python3 "$ROOT/intel/threatwatch.py" "${@:-list}"; fi
+    if [ "${2:-}" = waves ]; then shift 2; exec python3 "$ROOT/intel/wavewatch.py" "${@:-list}"; fi
     C "Global Intelligence — the community-proven decision (worked example: CCSP)"
     python3 "$ROOT/intel/global_intel.py" decide "Pass CCSP" \
       --items "$ROOT/intel/examples/ccsp-reddit-top.json" --mode replicate \
@@ -828,13 +857,15 @@ URLS
     # Unattended build loop — the 90% tier of "build SecuRAX with SecuRAX": agent -> `verify` gate -> retry with the
     # failure fed back -> commit ONLY when green. After N red attempts it discards the work and writes an escalation
     # brief for the (rare) frontier-model hand-off. Never touches your current branch; never pushes unless AUTOBUILD_PUSH=1.
-    #   ./securax autobuild "add a /metrics endpoint to the gateway with a test" [--tries 3]
+    #   ./securax autobuild "add a /metrics endpoint to the gateway with a test" [--tries 3] [--codex]
     # Agent: default is `./securax build` (Aider through the gateway). Override with AUTOBUILD_AGENT="<shell command>"
     # (it sees AUTOBUILD_TASK, AUTOBUILD_FEEDBACK = file with the last failure, AUTOBUILD_ATTEMPT).
     # Gate: default `./securax verify`; override with AUTOBUILD_VERIFY="<shell command>" (exit 0 = green).
-    shift; TASK=""; TRIES=3; FORCE=0
-    while [ $# -gt 0 ]; do case "$1" in --tries) TRIES="${2:-3}"; shift 2;; --force) FORCE=1; shift;; *) TASK="$TASK${TASK:+ }$1"; shift;; esac; done
-    [ -n "$TASK" ] || { echo 'usage: ./securax autobuild "what to build" [--tries N] [--force]'; exit 1; }
+    shift; TASK=""; TRIES=3; FORCE=0; CODEX=0
+    while [ $# -gt 0 ]; do case "$1" in --tries) TRIES="${2:-3}"; shift 2;; --force) FORCE=1; shift;; --codex) CODEX=1; shift;; *) TASK="$TASK${TASK:+ }$1"; shift;; esac; done
+    [ -n "$TASK" ] || { echo 'usage: ./securax autobuild "what to build" [--tries N] [--force] [--codex]'; exit 1; }
+    # --codex: build with OpenAI's Codex CLI on this laptop, through your own ChatGPT plan (one-time: install Codex, then codex login).
+    if [ "$CODEX" = 1 ] && [ -z "${AUTOBUILD_AGENT:-}" ]; then AUTOBUILD_AGENT="python3 $ROOT/lifecycle/codex_agent.py"; fi
     # Route first: hard work (security, sync, regulator mapping, many areas) is built with the STRONG chain (the strongest open models),
     # through the very same gates. Only when no strong model is set up does it stop and write a brief instead (doc 83).
     _RT="$(python3 "$ROOT/lifecycle/route.py" "$TASK" --json 2>/dev/null || true)"
@@ -867,12 +898,20 @@ $(python3 "$ROOT/lifecycle/forge.py" brief "$FB")"
       fi
       # The gate = the repo's own checks AND `diffcheck` (the contract's hard rules enforced on the diff: no skipped tests, no weakened rails, no fake green)
       if ( cd "$ROOT" && bash -c "${AUTOBUILD_VERIFY:-\"$0\" verify}" && python3 lifecycle/diffcheck.py --base "$ORIG" && python3 lifecycle/forge.py gate --base "$ORIG" ) > "$FB.new" 2>&1; then
+        git -C "$ROOT" add -A
+        # An attempt that changed nothing proves nothing: never call it GREEN (2026-11-17: a stalled model's empty run
+        # printed GREEN before RED). LESSONS.md does not count as work: the loop itself writes a lesson, and on
+        # 2026-11-18 two empty runs went green on that one line (#346, #351). So check BEFORE the lesson is written.
+        if git -C "$ROOT" diff --cached --quiet -- . ':(exclude)LESSONS.md' && [ -z "$(git -C "$ROOT" log --oneline "$ORIG..HEAD" -- . ':(exclude)LESSONS.md' 2>/dev/null)" ]; then
+          git -C "$ROOT" reset -q -- LESSONS.md 2>/dev/null || true; git -C "$ROOT" checkout -q -- LESSONS.md 2>/dev/null || true
+          C "  ✘ attempt $i made no change: not green"; printf 'The previous attempt made no change at all. Make the change the task asks for.\n' > "$FB"; i=$((i+1)); continue
+        fi
         if [ "$i" -gt 1 ] && [ -s "$FB" ]; then                 # it went red, then green: keep what the red taught, for the next agent
           _WHY="$(python3 "$ROOT/lifecycle/forge.py" brief "$FB" 2>/dev/null | grep -v '^[[:space:]]*$' | head -1)"
           _T="$(printf '%s' "$TASK" | head -1 | cut -c1-70)"   # the task's title, never the whole brief (it once pasted 20 lines into LESSONS.md)
           python3 "$ROOT/lifecycle/lessons.py" add --area autobuild "$_T: first attempt failed on ${_WHY:-the gate}; fixed on attempt $i" >/dev/null 2>&1 || true
+          git -C "$ROOT" add -A
         fi
-        git -C "$ROOT" add -A
         if git -C "$ROOT" diff --cached --quiet; then C "Agent made no changes — nothing to commit."; else
           # works on a machine with no git identity configured (fresh WSL, CI): fall back to a neutral author
           git -C "$ROOT" -c user.name="$(git -C "$ROOT" config user.name || echo 'SecuRAX autobuild')" \
@@ -993,7 +1032,7 @@ EOF2
         else C "Llama Guard: OFF — the built-in rails still enforce."; fi ;;
       off)
         skv "$ENVF" LLAMA_GUARD_URL ""
-        ( cd "$ROOT/local/compose" && docker compose --profile ai up -d gateway >/dev/null 2>&1 || true )
+        keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d gateway >/dev/null 2>&1 || true )
         ready_wait 60 || true
         C "Llama Guard OFF. The built-in rails (injection, PII, secrets, exfil) still enforce." ;;
       on)
@@ -1002,7 +1041,7 @@ EOF2
         C "Installing Llama Guard (llama-guard3:1b) — it then scans every request AND reply with a second model (slower on CPU)…"
         if docker exec "$CID" ollama pull llama-guard3:1b; then
           skv "$ENVF" LLAMA_GUARD_URL "$(ollama_url)"
-          ( cd "$ROOT/local/compose" && docker compose --profile ai up -d gateway >/dev/null 2>&1 || true )
+          keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d gateway >/dev/null 2>&1 || true )
           C "Llama Guard ON and installed ✔  (turn off any time:  ./securax guard off)"
         else C "Could not install the model — Llama Guard stays OFF (so nothing is blocked). Check your internet and retry."; fi ;;
       *) echo "usage: ./securax guard [status|on|off]"; exit 1 ;;
@@ -1166,7 +1205,7 @@ EOF2
     # Several machines, one Life OS: every node holds the same data, and any one can stop (doc 86).
     #   ./securax nodes | invite | add URL TOKEN [--pull-only] | remove URL
     shift; python3 "$ROOT/governance/nodes.py" "${@:-status}" || exit $?
-    case "${1:-status}" in add|remove) ( cd "$ROOT/local/compose" && docker compose --profile ai up -d estate-sync >/dev/null 2>&1 ) \
+    case "${1:-status}" in add|remove) keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d estate-sync >/dev/null 2>&1 ) \
       && C "✔ sync service restarted with the new list" || C "Start the estate to apply it:  ./securax up" ;; esac
     ;;
   online)
@@ -1228,6 +1267,11 @@ EOF2
     ;;
   release)
     # ./securax release [plan|cut|notes X.Y.Z] — the next release from the changelog (plan, the default), or cut it (doc 21).
+    # ./securax release ready [--all|--launch paid|--json] — the go/no-go gates for the public launch and the paid edition.
+    if [ "${2:-}" = "ready" ]; then
+      _rc=0; python3 "$ROOT/governance/release_gates.py" "${@:3}" || _rc=$?
+      exit "$_rc"
+    fi
     python3 "$ROOT/tools/release.py" "${@:2}"
     ;;
   progress)
@@ -1265,7 +1309,7 @@ EOF2
     # The estate's password manager (Vaultwarden, doc 84).   ./securax passwords status | lock | unlock | open
     case "${2:-status}" in
       lock|unlock) skv "$ROOT/local/compose/.env" PASSWORDS_SIGNUPS "$([ "$2" = lock ] && echo false || echo true)"
-        if ( cd "$ROOT/local/compose" && docker compose --profile ai up -d vaultwarden >/dev/null 2>&1 ); then
+        if keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d vaultwarden >/dev/null 2>&1 ); then
           C "✔ sign-ups $([ "$2" = lock ] && echo closed: only the accounts that exist can sign in || echo open: create the account, then lock again)"
         else C "Could not restart the password manager. Run  ./securax doctor  and paste the output."; exit 1; fi ;;
       open) xdg-open "$(web_url pass 8222 /)" >/dev/null 2>&1 || C "Open: $(web_url pass 8222 /)" ;;
@@ -1278,6 +1322,11 @@ EOF2
     # Names that must never appear in this public repository (organisations, exercises, people); only fingerprints are stored (doc 65).
     #   ./securax privacy check | add "Name"
     shift; exec python3 "$ROOT/governance/private_names.py" "${@:-check}"
+    ;;
+  dispatch)
+    # What runs next, on the cheapest rung that can do it, within the budgets; GitHub runs it every hour (doc 140).
+    #   ./securax dispatch [plan|status] [--json]
+    shift; exec python3 "$ROOT/tools/dispatcher.py" "${@:-plan}"
     ;;
   route)
     # Which builder a task goes to (local / OpenCode / Claude) and why; rules in lifecycle/route.json (doc 23).
@@ -1371,11 +1420,19 @@ EOF2
     ;;
   audit)
     # Tamper-evident audit (UK CAF C1.b): every gateway event carries the hash of the one before it.
-    #   ./securax audit verify     check the running gateway's log: an edited, deleted or reordered event is named
+    #   ./securax audit verify [--rotated]   check the running gateway's log, across restarts: an edited, deleted or
+    #                                        reordered event, or a tail cut before a restart, is named
     shift
-    [ "${1:-verify}" = verify ] || { echo "usage: ./securax audit verify"; exit 2; }
-    ( cd "$ROOT/local/compose" && docker compose --profile ai logs --no-color --no-log-prefix gateway 2>/dev/null ) | python3 "$ROOT/governance/auditchain.py"
-    exit "${PIPESTATUS[1]}"
+    [ "${1:-verify}" = verify ] || { echo "usage: ./securax audit verify [--rotated]"; exit 2; }
+    shift || true
+    #   with SECURAX_OFFSITE_DIR set to an existing folder, the newest off-site anchor is checked too
+    _alog=$( cd "$ROOT/local/compose" && docker compose --profile ai logs --no-color --no-log-prefix gateway 2>/dev/null )
+    _arc=0
+    printf '%s\n' "$_alog" | python3 "$ROOT/governance/auditchain.py" "$@" || _arc=1
+    if [ -n "${SECURAX_OFFSITE_DIR:-}" ] && [ -d "$SECURAX_OFFSITE_DIR" ]; then
+      printf '%s\n' "$_alog" | python3 "$ROOT/governance/auditchain.py" check-anchor "$SECURAX_OFFSITE_DIR" || _arc=1
+    fi
+    exit "$_arc"
     ;;
   postmortem)
     # Blameless postmortems (Amazon Correction of Error): what happened, five whys, and MECHANISMS tracked to done.
@@ -1767,6 +1824,17 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
         C "✔ Off-site copy: $OFF (your OneDrive / cloud client uploads it; the newest $(ev OFFSITE_KEEP 12) are kept)"
       else C "⚠ Could not write the off-site copy to $OFF (the local backup is fine). Is the folder still there?"; fi
     elif [ -n "$OFF" ]; then C "⚠ Off-site copy skipped: only ENCRYPTED backups leave this machine.  ./securax protect  (one guided step)"; fi
+    if [ -n "$OFF" ]; then
+      # Anchor the audit chain head off-site (doc 105, queue ai-gap-g14): a tiny copy of the gateway's boot, seq, last hash and
+      # time — never log content — so someone who rewrites BOTH the log and the saved head on this machine is still caught
+      # (governance/auditchain.py check-anchor OFFDIR). Any failure warns once and never fails the backup.
+      _AD="$(mktemp -d 2>/dev/null || true)"
+      if [ -n "$_AD" ] && ( cd "$ROOT/local/compose" && docker compose --profile ai cp gateway:/var/lib/securax/audit-head.json "$_AD/head.json" ) >/dev/null 2>&1 \
+         && python3 "$ROOT/governance/auditchain.py" anchor "$_AD/head.json" "$OFF" >/dev/null 2>&1; then
+        C "✔ Off-site audit anchor: $OFF/audit-anchors/$(date +%F).json (the gateway's seq, last hash and time only)"
+      else C "⚠ Could not anchor the audit chain off-site (the backup is fine). Is the AI gateway running?"; fi
+      if [ -n "$_AD" ]; then rm -rf "$_AD"; fi
+    fi
     ;;
   restore)
     # ./securax restore FILE [--yes] — replaces current data with the backup (current .env is kept as .env.pre-restore).
@@ -1916,7 +1984,7 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
         # DNS can't resolve the host — almost always LOCAL (WSL after a wsl --shutdown, a VPN, corporate DNS), not GitHub.
         C "Could not resolve github.com — this is DNS on THIS machine, not GitHub being down. Nothing changed; the estate keeps running. Details: $(printf '%s' "$_PULL" | tail -1)"
         if grep -qiE 'microsoft|wsl' /proc/version 2>/dev/null; then
-          C "  WSL DNS fix:  printf '[network]\\ngenerateResolvConf=false\\n' | sudo tee /etc/wsl.conf ; sudo rm -f /etc/resolv.conf ; printf 'nameserver 1.1.1.1\\nnameserver 8.8.8.8\\n' | sudo tee /etc/resolv.conf   then (in Windows)  wsl --shutdown  and reopen (doc 121)."
+          C "  WSL DNS fix:  printf '[network]\\ngenerateResolvConf=false\\n' | sudo tee -a /etc/wsl.conf ; sudo rm -f /etc/resolv.conf ; printf 'nameserver 1.1.1.1\\nnameserver 8.8.8.8\\n' | sudo tee /etc/resolv.conf   then (in Windows)  wsl --shutdown  and reopen (doc 121)."
         else
           C "  Check DNS/VPN here:  getent hosts github.com   — then retry. If GitHub really is down: ./securax continuity show github-down (the mirror + the code bundle in your backups)."
         fi
@@ -2047,6 +2115,12 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
     # Guided key setup: the three FREE providers, in the order that gives the fastest answers, then a LIVE TEST
     # that shows which provider actually answered and how long it took. Enter skips any step.
     ENVF="$ROOT/local/compose/.env"; [ -f "$ENVF" ] || cp "$ROOT/local/compose/.env.example" "$ENVF"
+    # ./securax keys seal     move the AI provider keys from .env into one sealed file and blank them there (doc 105 G9)
+    # ./securax keys status   sealed, locked, plain or none, and the names of the sealed keys (never a value)
+    case "${2:-}" in
+      seal) python3 "$ROOT/governance/keystore.py" migrate --env-file "$ENVF"; exit $? ;;
+      status) python3 "$ROOT/governance/keystore.py" status --env-file "$ENVF"; exit $? ;;
+    esac
     C "Free API keys — each takes ~1 minute. Press Enter at any key prompt to skip that one."
     echo "  Order matters: the router tries them top-down, then falls back to your private local model."
     for P in gemini groq openrouter; do
@@ -2059,7 +2133,7 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
     python3 "$ROOT/local/compose/gen_litellm_config.py" --write --env-file "$ENVF" >/dev/null
     if gcurl -fsS -m 3 $(gw_url)/healthz >/dev/null 2>&1; then
       C "Applying (reloading the router + gateway)…"
-      ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 || true
+      keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 || true
         docker compose --profile ai restart litellm gateway >/dev/null 2>&1 || true )
       ready_wait 150 || C "  (router still starting — try  ./securax doctor  in a minute)"
       C "Live test — asking the router through the security gateway…"
@@ -2128,7 +2202,7 @@ print(" ".join(p.get("env",[]))); print(p.get("get_key","")); print(p.get("note"
         C "Applying (reloading the router + gateway so the new model is picked up)…"
         # `up -d` starts them if down; `restart` forces a reload of the bind-mounted config if they
         # were already running (a bind-mount change alone does NOT trigger a recreate).
-        ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 || true
+        keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 || true
           docker compose --profile ai restart litellm gateway >/dev/null 2>&1 || true )
         ready_wait 150 || C "  (the router is still starting — give it a minute)"
         C "Done. Open Chat ($(web_url chat 3000 /)) and pick the new model from the dropdown." ;;
@@ -2251,7 +2325,7 @@ print(" ".join(p.get("env",[]))); print(p.get("get_key","")); print(p.get("note"
     if [ "${2:-}" = passwords ]; then skv "$ROOT/local/compose/.env" PASSWORDS_URL "$(web_url pass 8222 "" | sed 's#/$##')"; fi
     _list="$_svc"; if tls_on; then python3 "$ROOT/governance/tls.py" render >/dev/null 2>&1 || true; internal_on && for _s in $_svc; do _list="$_list ${_s}-tls"; done; fi
     C "Starting: $_svc  (needs $_need of memory; the first start of Private Docs takes a minute or two)"
-    ( cd "$ROOT/local/compose" && docker compose --profile ai up -d $_list ) || { C "Could not start it. Run  ./securax doctor  and paste the output."; exit 1; }
+    keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d $_list ) || { C "Could not start it. Run  ./securax doctor  and paste the output."; exit 1; }
     ENVF="$ROOT/local/compose/.env"; _cur=" $(ev SECURAX_OPTIONAL) "; for _t in $_tok; do case "$_cur" in *" $_t "*) ;; *) _cur="$_cur$_t " ;; esac; done
     skv "$ENVF" SECURAX_OPTIONAL "$(echo $_cur)"                     # remembered: `up` and `update` bring these back
     for _s in $_svc; do case "$_s" in anythingllm) _n=docs; _pt=3001 ;; vaultwarden) _n=pass; _pt=8222 ;; *) _n=flows; _pt=5678 ;; esac
@@ -2327,6 +2401,7 @@ THE 20% YOU USE 80% OF THE TIME
   selftest       prove every command is wired, loads and (read-only ones) run without throwing — no side effects
   rollback       something broke: go back to the last version that worked (--list shows them; --latest comes forward again)
   up --safe      short of memory: start only the AI gateway and the Command Center (the next plain up starts everything)
+  up --seed      a fallback node on a small server: only the AI gateway, its router, the home screen and estate-sync
   exercise       the CYBER RANGE: practise defending against a live red team; opens in your browser (doc 79)
   cockpit        one-page health view: risks, to-dos, trends         storage        how much space you use and when it runs out
   notify         alerts to your phone (ntfy) or team chat            shortcut       type `securax <command>` from any folder
@@ -2335,6 +2410,7 @@ THE 20% YOU USE 80% OF THE TIME
   studio         VS Code + the Cline AI agent in your browser, on your own models (doc 119): build SecuRAX with no Claude, no terminal
   capacity       what to switch on as more people join (1 to 100,000)
   protect        encrypt your backups (one guided step)              crypto         plain-English protection check (--full: the CBOM)
+  keys seal      lock the AI provider keys out of .env (status: how they stand)
 
 AI & CHAT
   keys / providers add|list|chain  AI keys; build-chain order         models         check which models your keys can use today
@@ -2376,13 +2452,14 @@ REGULATORY & EVIDENCE (any regulator: RBI, SEBI, CERT-In, IRDAI, DPDP, others as
   postmortem ... blameless postmortem after an outage; tracks the fix-it actions to done
   regwatch ...   new RBI/SEBI circulars: fetch, list, monthly digest (titles + links only)
   intel threats  red-team your life from the news: live threats (honeytrap, digital arrest, cloned voice...) with drills
+  intel waves    six horizon waves ranked by how hot each is in the forums' news (titles and links only)
   regulated on   ONE switch: sign-in + data residency + strict cockpit (then fine-tune with the two below)
   gateway-auth   who may call the AI gateway          residency ...  which data may be processed where
   phones         phones & tablets over Tailscale (doc 58)
 
 BUILD & KEEP IT HEALTHY
   opencode       the terminal coding agent on open models, every call through the gateway (doc 83)
-  build / autobuild / escalate "task"   build with the open or local models     route "task"   which builder a task goes to, and why
+  build / autobuild / escalate "task"   build with the open or local models (autobuild --codex: your ChatGPT plan, via Codex)     route "task"   which builder a task goes to, and why
   review         a second look at your change from the strongest open models, before you merge
   verify         run every check                      fitness / gameday   measured promises; real failure drills
   impact         what a change can affect             diffcheck / forge / autobench   catch cheating; prove the tests test; measure models
@@ -2408,7 +2485,9 @@ BUILD & KEEP IT HEALTHY
   progress       is it making you better off? your rhythm, how much stronger the estate got, the one next step
   proofs         the claims the docs make that no journey proves yet, ranked, with the journey that could prove each
   backlog        everything started or promised and not finished: deferred asks, late promises, waiting PRs
+  dispatch [plan|status]   what runs next and why: the rung (0 script, 1 cheap, 2 strong open models, 3 Claude), budgets in use
   release        the next release, worked out from the changelog; `release cut` prepares it (merging its PR publishes)
+                 `release ready`: the go/no-go gates for the public launch and the paid edition, and what blocks each
   chaos          chaos experiments: break one real thing, check the estate heals in time (plan only; --run breaks things)
   mission        mission control: the board, the Go/No-Go poll before an update, the flight rules, and the AI crew (RACI)
   autopilot      what the estate learned from its own failures, which drills it ran by itself, what it foresees running out

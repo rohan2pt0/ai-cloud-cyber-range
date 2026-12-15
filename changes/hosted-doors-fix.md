@@ -1,0 +1,1 @@
+Hosted site: the Command Center shows the phone doors again (estate map, cockpit, controls, Vantage, docs, and now the architecture map) on securax.pages.dev; a real 404 page; every Guide link reaches its doc under docs/; the docs' diagrams draw under the strict script policy (Mermaid ships with them); All apps shows once (test306).

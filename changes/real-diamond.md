@@ -1,0 +1,1 @@
+The diamond mark is now a real rendered round brilliant (one frame of the shared physical renderer baked into a 6 KB image by tools/bake_diamond.js), on the hub, the door and the lock seal; no JS or WebGL needed on the page.

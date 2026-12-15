@@ -34,11 +34,11 @@ even offline. Your data stays on your device.
 
 The latest additions, newest first (the Command Center marks each one New for 30 days):
 
+- **2026-12-09** · [Two-way Microsoft To Do](docs/securax/14-GUIDING-MAP.md): One task list instead of two: what you tick in either place is done in both, and your next steps reach the Microsoft apps you already open every day. `./securax open`
+- **2026-12-09** · [OneNote notes in the Life OS](docs/securax/14-GUIDING-MAP.md): The note you need is found in seconds from the app you already have open, without switching apps or hunting through notebooks. `./securax open`
+- **2026-11-25** · [Money health, with a path for each finding](docs/securax/14-GUIDING-MAP.md): Money that leaks into poor policies and idle cash goes to the cover and goals your family needs, and the mix stays right without constant tinkering. `./securax open`
+- **2026-11-17** · [Calls journal](docs/specs/calls-journal.md): You learn how good your judgement really is, so you trust it where it is good and check it where it is not. `./securax open`
 - **2026-11-13** · [Threats in the news, rehearsed](docs/securax/13-GLOBAL-INTELLIGENCE.md): You rehearse this month's real threats before they reach you or your family, without having to follow the news yourself. `./securax intel threats`
-- **2026-11-12** · [Life systems, running for you](docs/securax/14-GUIDING-MAP.md): The rules you already know run without willpower, and you see the one next step that matters. `./securax open`
-- **2026-11-06** · [Crisis coordination](docs/securax/125-CRISIS-COORDINATION.md): A regulator or police requisition stops being a multi-week scramble: you see who owns each record and what is overdue, and hand over a complete pack on time instead of facing a show-cause for missing the deadline. `./securax crisis templates`
-- **2026-11-06** · [Crisis wargame](docs/securax/126-CRISIS-WARGAME.md): Your team practises the coordination that decides a real crisis — every week, in minutes, alone or together — and each run hands back the exact handoffs that slipped and who must drill them, so the gaps close before a real incident finds them. `./securax wargame list`
-- **2026-11-06** · [Threat hunting & post-crisis DFIR](docs/securax/127-THREAT-HUNTING-DFIR.md): After an incident you can collect and triage a suspect host in minutes with no standing infrastructure — in the same pipeline you already run — and the estate hands you a prioritised set of findings and the contain-or-recover actions to approve, instead of a blank screen and a fleet you cannot reach. `./securax hunt packs`
 
 **Practise and defend**
 
@@ -124,6 +124,10 @@ The latest additions, newest first (the Command Center marks each one New for 30
 | 🟡 [Sign in to AWS, Google Cloud, Azure](docs/securax/84-CROWN-JEWELS-CONTINUITY-AND-FOUNDATION.md) | One command per cloud, nothing to install: open the link on any device, sign in, and start building. | `./securax cloud login aws` |
 | 🟡 [SecuRAX on every device](docs/securax/85-USE-SECURAX-ANYWHERE.md) | Your own address on any phone, tablet or computer: sign in with Google and everything is there, synced, with the laptop off. One command sets it up. | `./securax online setup` |
 | 🟢 [Life systems, running for you](docs/securax/14-GUIDING-MAP.md) | Your written recipes for money, family, health, work, learning, fun and one big decision run themselves: facts are asked once (with a Local/Global switch), each system shows its cue, floor, rhythm and one-time steps, and the best next step sits in one open action. | `./securax open` |
+| 🟡 [Calls journal](docs/specs/calls-journal.md) | Write a call in one line ("I expect a new client by 31 March") at 60, 70, 80 or 90% confidence. When its date comes, one tap says whether it happened, and the Plan tab shows how often you were right at each confidence. The idea comes from the predictions in the TELOS personal context file. It stays on your device. | `./securax open` |
+| 🟢 [Money health, with a path for each finding](docs/securax/14-GUIDING-MAP.md) | One card on the Life OS Money tab reviews your policies, cash, debt, fund costs and asset mix in one look. Pure code on your own numbers finds thin life or health cover, policies that buy little cover for a large premium (such as a post-office endowment), overlapping health covers, idle cash, costly debt and regular-plan funds, and shows each finding's fixes, riskiest first, with the rupees a year freed and the cover gained. It never suggests surrendering a policy before new term cover is in force. Your mix is checked against a transparent glide path once a quarter, inside a 5/25 band, at most twice a year. Education, not advice; nothing leaves the device and no AI is called. | `./securax open` |
+| 🟢 [Two-way Microsoft To Do](docs/securax/14-GUIDING-MAP.md) | Signed in to Microsoft, your open To Do items sit at the top of Today. Tick one here and it is done in To Do too; one finished in To Do leaves here on the next refresh. Any Inbox step can go to a To Do list called Life OS with one tap, so it shows in the To Do and Outlook you already open; the Life OS then keeps only its id, never a second copy. Changes wait on the device when offline and go when the network is back, never twice. Microsoft limits a browser app's sign-in to 24 hours, so it syncs while the app is open and asks you to sign in again in one calm line. | `./securax open` |
+| 🟢 [OneNote notes in the Life OS](docs/securax/14-GUIDING-MAP.md) | Signed in to Microsoft, tap My OneNote notes in the Microsoft 365 card and pick one section once: its page titles and dates show with Open in OneNote, and a search box finds a title on the device. Read-only, and only titles, dates and links are read, never a page. Microsoft asks for the permission only the first time you open it. Some personal accounts are refused by OneNote: then one plain line says so and points to To Do. Offline, the last list shows with its age. Sticky Notes has no way in for any app, so keep quick notes in To Do. | `./securax open` |
 
 This list is generated from [`features.json`](features.json); the Command Center, the website and the docs home page show the same one.
 <!-- features:end -->
@@ -141,6 +145,14 @@ This list is generated from [`features.json`](features.json); the Command Center
 - What we must earn
 - The landlord desk
 - Tax comparator on the savings levers
+- Goals as a path up a mountain
+- Us on Today, one tap
+- Us
+- Saving as tree rings
+- Net worth as gold bars
+- Real materials for the numbers
+- Coming up in your world
+- Life OS, immersive and real
 
 **Release 0.4.0 - 2026-11-14:**
 
@@ -175,7 +187,7 @@ Everything, with details: [`CHANGELOG.md`](CHANGELOG.md).
 > 🌐 **Product site:** [rohan2pt0.github.io/ai-cloud-cyber-range](https://rohan2pt0.github.io/ai-cloud-cyber-range/) · 📘 **Documentation:** [rohan2pt0.github.io/ai-cloud-cyber-range/docs](https://rohan2pt0.github.io/ai-cloud-cyber-range/docs/) (source in `docs/`, built by `mkdocs.yml`). Every page is listed under [All documentation](#all-documentation) below.
 <!-- readme:site:end -->
 >
-> **Deploy it in 3 steps:** [`DEPLOY.md`](DEPLOY.md) (install Docker → `git clone` → one command) · **Start using it:** [`GETTING-STARTED.md`](GETTING-STARTED.md) · **See it visually:** [`portal/explainer.html`](portal/explainer.html) (one-page illustrated walkthrough).
+> **Deploy it in 3 steps:** [`DEPLOY.md`](DEPLOY.md) (install Docker → `git clone` → one command) · **Start using it:** [`GETTING-STARTED.md`](GETTING-STARTED.md) · **See it visually:** [the two-minute tour](https://rohan2pt0.github.io/ai-cloud-cyber-range/explainer/) (source `website/explainer/index.html`).
 
 ---
 
@@ -209,6 +221,29 @@ WITH_AI=1 ./local/scripts/bootstrap-laptop.sh # also pull local models + Llama G
 ./local/scripts/kind-up.sh                    # Kubernetes plane (Kyverno + NetPol + Falco)
 python3 redteam/run_attacks.py --fail-under 0.9   # adversarial-ML scorecard
 ./local/scripts/teardown.sh                   # stop everything (costs nothing overnight)
+```
+
+## Architecture at a glance
+Three tiers, by what each needs to run. Everything a person uses daily works with **every machine off**; the rest adds power
+when a machine is up. Full map (low-level diagram, data flows, network, tech stack): [doc 138](docs/securax/138-ARCHITECTURE-MAP.md).
+
+```mermaid
+flowchart LR
+  P["Phone / iPad / laptop"] --> T1
+  subgraph T1["Tier 1 · static, works with every machine off"]
+    LOS["Life OS"] & VAN["Vantage"] & DOOR["Command Center door"] & DOCS["Site + docs"]
+  end
+  LOS <-->|"sealed sync"| OD[("Your OneDrive")]
+  DOOR -->|"finds a machine that is up"| T2
+  subgraph T2["Tier 2 · light machine (laptop, mini PC, small VPS)"]
+    HUB["Command Center hub"] --> GW["AI gateway (guardrails)"] --> LLM["Model router"]
+    HUB --> SYNC["Estate sync"]
+  end
+  LLM --> T3
+  LLM --> FREE["Free cloud models"]
+  subgraph T3["Tier 3 · heavy (RAM/CPU)"]
+    OLL["Local models"] & CHAT["Chat"] & PDOCS["Private docs"] & AUTO["Automation"]
+  end
 ```
 
 ## What's inside

@@ -49,7 +49,7 @@
     },
     acts: {
       ibAdd: function () {
-        var t = K.val("ibText"); if (!t) return;
+        var t = K.val("ibText"); if (!t) { var box = document.getElementById("ibText"); if (box) box.focus(); return; }   // empty: the tap still acts (felt-first)
         var a = items(); a.unshift({ id: K.uid(), text: t.slice(0, 500), at: K.ymd() }); save(a, "capture"); K.render(); K.toast(K.t("inbox.toast_captured", "Captured."));
       },
       ibDecide: function (id) { K._decide = K._decide === id ? null : id; K.render(); },

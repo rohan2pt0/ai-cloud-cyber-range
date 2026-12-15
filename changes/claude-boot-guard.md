@@ -1,0 +1,1 @@
+Life OS: when the app does not finish starting (the ops layer missing, or on a phone the bottom bar never drawn), a calm card says so with Reload and Copy details (the start-up error, the build, the names of stored keys, never their values) instead of silently showing the old desktop layout; test330 holds it.

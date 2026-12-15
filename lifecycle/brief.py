@@ -26,8 +26,8 @@ STOP = set("""a an and are as at be by can do does for from has have how i in in
 up use was we what when with without you your add fix new change update make sure please should would could also all any each every""".split())
 # what "done" means, by the kind of file the task touches (AGENTS.md section 3)
 CHECKS = [
-    (r"^guiding-map/(ops\.js|index\.html|hub\.html|sw\.js)", "Life OS: `cd guiding-map && node build.js && npm test` (every file must pass), then "
-     "`python3 guiding-map/tests/ui_audit.py OUT` (0 page errors, 0 contrast failures, both themes)"),
+    (r"^guiding-map/(ops\.js|index\.html|hub\.html|sw\.js)", "Life OS: while you work, `cd guiding-map && node build.js && node tests/YOUR_TEST.js` "
+     "(seconds). The full `npm test` takes 7 minutes and runs inside `./securax verify`: once, at the end. The browser audits are the reviewer's"),
     (r"^securax$", "CLI: `bash -n securax`; a new command gets a line in `./securax help`; never end a branch or loop with a bare `[ … ] &&`"),
     (r"^apps/llm-gateway/", "Gateway: `python3 -m pytest -q apps/llm-gateway`; never weaken a rail"),
     (r"^apps/estate-sync/", "Sync: `python3 -m pytest -q apps/estate-sync` (auth stays fail-closed; the merge stays commutative)"),
@@ -36,7 +36,19 @@ CHECKS = [
     (r"^local/compose/", "Compose: `docker compose -f local/compose/docker-compose.yml config -q`; pin every image to a version"),
     (r"^\.github/workflows/", "Workflows: `python3 -m pytest -q lifecycle/tests/test_workflows_parse.py` (an invalid workflow runs nothing and looks green)"),
 ]
-ALWAYS = ["`ruff check .` and `python3 -m pytest -q` (or `./securax verify`, what CI enforces)",
+# any task a person will see (principle glass-and-clarity, owner 2026-12-08): named in the brief before the build, never after
+LOOK = ("Look (principle `glass-and-clarity`, docs/specs/glass-and-clarity.md): glass and glow only from the shared tokens "
+        "(governance/design.json, guiding-map/shared/lux.css), readable with no blur, each blur with a prefers-reduced-transparency "
+        "fallback; never block pinch-zoom; body text 16 px or more on a phone, contrast 4.5:1 or more in both themes; targets 44 px; "
+        "`python3 -m lifecycle.clarity` (seconds)")
+# a proven pattern before a new one (principle borrow-the-best, owner 2026-12-10): named in every brief that touches a screen
+PATTERNS = ("Patterns (principle `borrow-the-best`, governance/patterns.json): before designing the interaction, use the matching proven "
+            "pattern (smart default, show the total, undo not confirm, one-tap action, endowed progress, streak with grace, predict the input, "
+            "find and do, shuffle) with its guardrail; calm default kept, off switch, no guilt or fake urgency")
+UI_FILES = r"^(guiding-map|website|portal|exercise/web|docs/stylesheets)/.*\.(html|css|js)$|\.css$"
+UI_WORDS = set("screen screens page pages look looks design visual css style colour color colours colors theme dark light glass "
+               "glow blur card cards button buttons tab tabs sheet layout font text readable reading zoom map chart icon".split())
+ALWAYS = ["`ruff check .` now; `./securax verify` once, last, into a file (it holds the full pytest; about 10 minutes, silent)",
           "`git add -A`, then `python3 -m lifecycle.fitness` (untracked files are invisible to it)",
           "a line in CHANGELOG.md under [Unreleased]; `python3 tools/readme_sync.py`",
           "re-read your own diff as a reviewer before you call it done"]
@@ -115,17 +127,20 @@ def lessons(task: str, top: int = 5) -> list[str]:
     return [x for s, _, x in scored if s][:top]
 
 
-def checks(files: list[str]) -> list[str]:
+def checks(files: list[str], task: str = "") -> list[str]:
     seen = []
     for rx, what in CHECKS:
         if any(re.search(rx, f) for f in files) and what not in seen:
             seen.append(what)
+    if any(re.search(UI_FILES, f) for f in files) or words(task) & UI_WORDS:
+        seen.append(LOOK)
+        seen.append(PATTERNS)
     return seen + ALWAYS
 
 
 def build(task: str) -> dict:
     files = rank(task)
-    return {"task": task, "files": [{"path": f, "what": d} for f, d, _ in files], "lessons": lessons(task), "checks": checks([f for f, _, _ in files])}
+    return {"task": task, "files": [{"path": f, "what": d} for f, d, _ in files], "lessons": lessons(task), "checks": checks([f for f, _, _ in files], task)}
 
 
 def markdown(b: dict) -> str:

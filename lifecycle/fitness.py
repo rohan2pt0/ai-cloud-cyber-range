@@ -13,6 +13,7 @@ So each promise is a check with a budget (lifecycle/fitness.json) that fails the
                    with a reason in lifecycle/fitness-baseline.json)
   commands-documented   every `./securax <command>` appears in the docs (RATCHET: known gaps listed, new ones fail)
   config-clean          no brand value (brand.env) or hosting vendor is hardwired in code; both config files are valid
+  release-gates         the launch gates (governance/release-gates.json) are probes that exist or dated attests; none fails unrecorded
 
     ./securax fitness [--json]          ./securax fitness --update-baseline   (a deliberate, reviewed act)
 Standard library only (plus the gateway's own deps for the app-level checks).
@@ -435,6 +436,33 @@ def raw_addresses() -> list[str]:
     return out
 
 
+def clarity_ratchet_problems(zoom: int, glass: int, baseline: int) -> list[str]:
+    """Pure core of the glass-and-clarity ratchet: a zoom blocker always fails; glass with no reduced-transparency fallback
+    may not grow past the baseline (it only goes down)."""
+    out = []
+    if zoom:
+        out.append(f"{zoom} page(s) block pinch-zoom: remove user-scalable=no / a maximum-scale under 5 (WCAG 1.4.4)")
+    if glass > baseline:
+        out.append(f"{glass} glass rule(s) with no prefers-reduced-transparency fallback > baseline {baseline}: "
+                   "add the fallback in the same file (python3 -m lifecycle.clarity lists them)")
+    return out
+
+
+def check_glass_and_clarity(baseline: int) -> dict:
+    """Principle glass-and-clarity (docs/specs/glass-and-clarity.md): pinch-zoom is never blocked, and every frosted-glass
+    rule has a solid way back; the count of unfenced glass rules only goes down."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("securax_clarity", ROOT / "lifecycle" / "clarity.py")   # by path: run as a script, lifecycle/lifecycle.py shadows the package
+    clarity = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(clarity)
+    zoom, glass = clarity.totals(clarity.scan())
+    problems = clarity_ratchet_problems(zoom, glass, baseline)
+    note = ("; ".join(problems)[:200] if problems else
+            f"0 zoom blockers; {glass} glass rule(s) without a fallback, baseline {baseline}"
+            + (f" (lower it to {glass} to lock the ratchet)" if glass < baseline else ""))
+    return {"name": "glass-and-clarity", "value": len(problems), "budget": 0, "unit": "problems", "ok": not problems, "note": note}
+
+
 def check_no_raw_addresses() -> dict:
     bad = raw_addresses()
     return {"name": "no-raw-addresses", "value": len(bad), "budget": 0, "unit": "lines", "ok": not bad,
@@ -566,6 +594,112 @@ def check_signin_declared(baseline: int) -> dict:
     return {"name": "signin-declared", "value": len(problems), "budget": 0, "unit": "problems", "ok": not problems, "note": note}
 
 
+_REACH_GENERATED = {"portal/cockpit.html": "governance/cockpit.py", "app/map.html": "tools/architecture_map.py", "portal/estate-map.html": "tools/estate_map.py", "portal/navigator.html": "tools/portal_publish.py", "vantage/govern.html": "guiding-map/govern.html"}
+
+
+def reach_declared_problems(parts: list, components: set, exists, baseline: int) -> list[str]:
+    """Pure core of the reach check (principle degrade-not-disappear): every web-facing component is in some entry's `covers`, a `done`
+    entry's `where` paths exist, and the number of `queued` entries only goes down."""
+    problems: list[str] = []
+    covered = {c for p in parts for c in p.get("covers", [])}
+    for c in sorted(components - covered):
+        problems.append(f"'{c}' is web-facing but no entry in governance/reach.json covers it")
+    for p in parts:
+        if p.get("state") != "done":
+            continue
+        for tok in str(p.get("where", "")).split():
+            if "/" not in tok:
+                continue
+            tok = tok.rstrip(".,;:)")
+            if tok != "/":
+                tok = tok.lstrip("/")   # never an absolute path: every 'where' is inside the repository or the published build
+            if tok == "/":
+                path = "website/"
+            elif tok in _REACH_GENERATED:
+                path = _REACH_GENERATED[tok]   # a page built at publish time: its generator must exist
+            elif tok.startswith("app/"):
+                path = "guiding-map/" + tok[4:]
+            elif tok.startswith(("vantage/", "command/")):
+                path = "guiding-map/" + tok
+            else:
+                path = tok
+            if not exists(path):
+                problems.append(f"'{p.get('id')}' is done but its path '{path}' does not exist")
+    for p in parts:
+        if p.get("phone") == "none-by-design" and not str(p.get("reason", "")).strip():
+            problems.append(f"'{p.get('id')}' has no phone form by design but gives no 'reason'")
+    queued = sum(1 for p in parts if p.get("state") == "queued")
+    if queued > baseline:
+        problems.append(f"{queued} queued entries > baseline {baseline}: finish one before queuing another (the ratchet only goes down)")
+    return problems
+
+
+def _reach_components() -> set:
+    comps, svc, in_services = set(), None, False   # standard library only: a line scan of the compose file, no YAML parser
+    for line in (ROOT / "local" / "compose" / "docker-compose.yml").read_text("utf-8").splitlines():
+        if re.match(r"^\S", line):
+            in_services = line.startswith("services:")
+            continue
+        m = re.match(r"^  ([A-Za-z0-9_.-]+):\s*(#.*)?$", line)
+        if in_services and m:
+            svc = m.group(1)
+        elif in_services and svc and re.match(r"^    ports:", line):
+            comps.add(f"compose:{svc}")
+    pub = (ROOT / "tools" / "pwa_publish.py").read_text("utf-8")
+    comps |= {f"page:{m}" for m in re.findall(r'out / "(\w+)"', pub)}
+    hub = (ROOT / "guiding-map" / "hub.html").read_text("utf-8")
+    for line in hub.splitlines():
+        m = re.search(r'\{t:"([^"]+)"', line)
+        if m and re.search(r'\b(url|i):', line):
+            comps.add(f"hub:{m.group(1)}")
+    return comps
+
+
+def owner_rules_problems(doc: dict, exists, queue_ids: set) -> list[str]:
+    """Problems in governance/owner_rules.json: a held rule without its check file, a queued rule without its queue
+    item or due date, a judgment rule without a reason, and more queued rules than the baseline (it only goes down)."""
+    out, queued = [], 0
+    for r in doc.get("rules", []):
+        st, rid = r.get("state"), r.get("id", "?")
+        if st == "held" and not (r.get("check") and exists(r["check"])):
+            out.append(f"{rid}: held but its check {r.get('check')!r} does not exist")
+        elif st == "queued":
+            queued += 1
+            if not (r.get("queue") in queue_ids and r.get("due")):
+                out.append(f"{rid}: queued without a queue item and a due date")
+        elif st == "judgment" and not r.get("why"):
+            out.append(f"{rid}: judgment needs a reason")
+        elif st not in ("held", "queued", "judgment"):
+            out.append(f"{rid}: unknown state {st!r}")
+    if queued > doc.get("queued_baseline", 0):
+        out.append(f"{queued} queued owner rules > baseline {doc.get('queued_baseline')}: turn one into a test first")
+    return out
+
+
+def check_owner_rules() -> dict:
+    """The owner never asks twice: each repeated ask in governance/owner_rules.json is held by a test, or dated in the queue."""
+    doc = json.loads((ROOT / "governance" / "owner_rules.json").read_text("utf-8"))
+    q = json.loads((ROOT / "governance" / "queue.json").read_text("utf-8"))
+    items = q if isinstance(q, list) else (q.get("items") or q.get("queue") or [])
+    problems = owner_rules_problems(doc, lambda p: (ROOT / p).exists(), {i.get("id") for i in items})
+    held = sum(1 for r in doc["rules"] if r.get("state") == "held")
+    return {"name": "owner-rules-held", "value": len(problems), "budget": 0, "unit": "problems", "ok": not problems,
+            "note": "; ".join(problems)[:200] if problems else f"{held}/{len(doc['rules'])} owner rules held by a test"}
+
+
+def check_reach_declared(baseline: int) -> dict:
+    """Nothing on the web is silently unreachable from a phone: every web-facing part is declared in governance/reach.json."""
+    parts = json.loads((ROOT / "governance" / "reach.json").read_text("utf-8"))["parts"]
+    comps = _reach_components()
+    problems = reach_declared_problems(parts, comps, lambda p: (ROOT / p).exists(), baseline)
+    q = sum(1 for p in parts if p.get("state") == "queued")
+    covered = len(comps & {c for p in parts for c in p.get("covers", [])})
+    note = ("; ".join(problems)[:200] if problems else
+            f"{len(parts)} part(s) declared, {covered}/{len(comps)} components covered; {q} queued, baseline {baseline}"
+            + (f" (lower it to {q} to lock the ratchet)" if q < baseline else ""))
+    return {"name": "reach-declared", "value": len(problems), "budget": 0, "unit": "problems", "ok": not problems, "note": note}
+
+
 def threat_model_problems(reg: dict, root, baseline: int, today=None) -> list[str]:
     """Pure core of the threat-model check (principle `threat-model`, doc 133). Each model names its parts, its flows and where trust
     changes, and considers ALL SIX STRIDE categories; each threat is mitigated (with evidence that exists), accepted (a real reason and a
@@ -656,13 +790,29 @@ def check_private_names() -> dict:
             "note": "no private name appears in any tracked file" if not found else "reword: " + ", ".join(found[:3])}
 
 
+def check_release_gates() -> dict:
+    """The launch gates stay honest (doc release-readiness): every gate is a probe that exists or an owner's attest; a probe that fails is
+    recorded on purpose (since when, the fix, a live queue item, a due date); a gate that was GO cannot quietly go NO-GO; and a record
+    left on a gate that now passes must be removed. The launch verdict itself is `./securax release ready`, not this check."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("release_gates", ROOT / "governance" / "release_gates.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    reg = mod.load()
+    rows = mod.judge(reg)
+    probs = mod.problems(reg, rows)
+    left = sum(r["state"] != "go" for r in rows)
+    return {"name": "release-gates", "value": len(probs), "budget": 0, "unit": "problems", "ok": not probs,
+            "note": "; ".join(probs)[:200] if probs else f"{len(rows)} launch gates, {len(rows) - left} pass, {left} recorded with a fix and a date"}
+
+
 def run_all(only_fast: bool = False) -> list[dict]:
     c, base = cfg()["budgets"], baseline()
     res = [check_rails_latency(c["rails_worst_case_ms"]), check_rails_memory(c["rails_import_rss_mb"]), check_runtime_deps(c["gateway_runtime_deps"])]
     if not only_fast:
         res += check_gateway(c["gateway_cold_start_s"], c["gateway_rss_mb"])
         res += check_first_block(c["first_block_s"], c["block_latency_p95_ms"])
-    res += [check_supply_chain(base), check_commands_documented(base), check_ccsp_map(), check_regulatory_maps(), check_impact_map(), check_claims(), check_config_clean(), check_readme_current(), check_private_names(), check_commands_in_help(), check_features_current(), check_continuity_declared(), check_spof_ratchet(c.get("spof_accepted_baseline", 1)), check_resilience_grounded(), check_outcomes_declared(), check_enterprise_declared(), check_evolution_declared(c.get("evolution_declared_baseline", 4)), check_signin_declared(c.get("separate_logins_baseline", 4)), check_threat_modelled(c.get("threat_models_baseline", 2)), check_no_raw_addresses()]
+    res += [check_supply_chain(base), check_commands_documented(base), check_ccsp_map(), check_regulatory_maps(), check_impact_map(), check_claims(), check_config_clean(), check_readme_current(), check_private_names(), check_commands_in_help(), check_features_current(), check_continuity_declared(), check_spof_ratchet(c.get("spof_accepted_baseline", 1)), check_resilience_grounded(), check_outcomes_declared(), check_enterprise_declared(), check_evolution_declared(c.get("evolution_declared_baseline", 4)), check_signin_declared(c.get("separate_logins_baseline", 4)), check_reach_declared(c.get("reach_queued_baseline", 4)), check_owner_rules(), check_threat_modelled(c.get("threat_models_baseline", 2)), check_release_gates(), check_no_raw_addresses(), check_glass_and_clarity(c.get("glass_unfenced_baseline", 0))]
     return res
 
 

@@ -131,6 +131,18 @@
   // The page itself keeps working with the site host down: this device keeps its own copy (the same pattern as the Life OS).
   if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
     fetch("build.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
-      .then(function (b) { return navigator.serviceWorker.register("sw.js?b=" + encodeURIComponent((b && b.commit) || "dev")); }).catch(function () { /* optional */ });
+      .then(function (b) {
+        // The same site on a second host, for the day the first is down: one quiet link, only when it is a different address.
+        try {
+          if (b && b.second_host) {
+            var u = new URL(b.second_host);
+            if (u.origin !== location.origin) {
+              var f = document.querySelector("footer"), a = el("a", null, "Also at the second address");
+              a.href = b.second_host.replace(/\/?$/, "/") + "command/"; a.rel = "noopener";
+              if (f) { var q = el("p", "mut"); q.appendChild(a); f.appendChild(q); }
+            }
+          }
+        } catch (e) { /* optional */ }
+        return navigator.serviceWorker.register("sw.js?b=" + encodeURIComponent((b && b.commit) || "dev")); }).catch(function () { /* optional */ });
   }
 })();

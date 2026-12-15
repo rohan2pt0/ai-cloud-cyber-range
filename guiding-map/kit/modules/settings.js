@@ -1,5 +1,5 @@
 /* Settings: who it is for, the principles behind it, backup (export and import), sync with your own estate, theme, Undo.
-   Backup is a plain JSON file: it always works, with or without the estate. */
+   Backup is one encrypted file (K.backup, threat model kit-backup): it always works, with or without the estate. */
 (function () {
   var K = window.OSK;
   function syncBlock() {
@@ -12,6 +12,29 @@
       + '<label for="syK">' + K.esc(K.t("settings.device_key", "Device key")) + '</label><input id="syK" type="password" autocomplete="off">'
       + '<div class="btns"><button data-a="syncSave">' + K.esc(K.t("settings.pair", "Pair")) + '</button>' + (own ? '<button class="ghost" data-a="syncForget">' + K.esc(K.t("settings.forget", "Forget this pairing")) + '</button>' : "") + "</div></details>";
     return h + (c ? '<button data-a="syncNow">' + K.esc(K.t("settings.sync_now", "Sync now")) + '</button>' : "");
+  }
+  // The backup card: one primary (export, encrypted); the phrase shown once after the first export; a phrase asked for only
+  // when a file from another device does not open with this device's own.
+  function backupCard() {
+    var T = function (k, d, v) { return K.esc(K.t(k, d, v)); };
+    if (K._bkShow) return K.card(T("backup.phrase_title", "Your backup phrase"),
+      "<p>" + T("backup.phrase_body", "Your backup is encrypted. On this device it opens by itself. To open it on a new device, you need this phrase. Keep it in your password manager, away from the file.") + "</p>"
+      + '<p class="big" style="font-family:ui-monospace,monospace;letter-spacing:.06em;word-break:break-all">' + K.esc(K._bkShow) + "</p>"
+      + '<button class="primary" data-a="bkSaved">' + T("backup.saved", "I have saved it") + "</button>", "hero");
+    if (K._bkPending) return K.card(T("backup.open_title", "Open this backup"),
+      "<p>" + T("backup.need_phrase", "This backup was made on another device. Type its backup phrase to open it.") + "</p>"
+      + '<label for="bkPh">' + T("backup.phrase_label", "Backup phrase") + '</label><input id="bkPh" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-family:ui-monospace,monospace">'
+      + '<div class="btns"><button class="primary" data-a="bkOpen">' + T("backup.open", "Open and restore") + '</button><button class="ghost" data-a="bkCancel">' + T("backup.cancel", "Cancel") + "</button></div>");
+    var ph = K.bkPhrase(false);
+    return K.card(T("settings.backup", "Backup"), '<p>' + T("backup.note", "Your data stays on this device. A backup is one encrypted file you can keep anywhere.") + '</p><div class="btns"><button class="primary" data-a="exportNow">' + T("settings.export", "Export a backup") + '</button>'
+      + '<label class="file">' + T("settings.import", "Import a backup") + '<input type="file" id="impFile" accept="application/json,.json" data-c="importFile"></label></div>'
+      + (K.get("lastExport", null) ? '<p class="muted">' + T("settings.last_export", "Last export {d}", { d: K.get("lastExport") }) + "</p>" : "")
+      + (ph ? '<details><summary>' + T("backup.show", "Show the backup phrase") + '</summary><p class="big" style="font-family:ui-monospace,monospace;letter-spacing:.06em;word-break:break-all">' + K.esc(ph) + "</p></details>" : ""));
+  }
+  function restored(r) {
+    K._bkPending = null; K.render();
+    K.toast(r && r.plain ? K.t("backup.restored_plain", "Restored. That file was a readable copy, not encrypted: delete it, and export a new backup, which is encrypted.")
+                         : K.t("settings.toast_restored", "Backup restored."));
   }
   K.module({
     id: "settings", label: function () { return K.term("settings", "Settings"); },
@@ -28,9 +51,7 @@
           return '<button data-a="setLang" data-x="' + K.esc(k) + '" aria-pressed="' + on + '" lang="' + K.esc(k) + '"' + (on ? ' class="primary"' : "") + ">" + K.esc(L[k].name || k)
             + (L[k].status === "beta" ? " · " + K.esc(K.t("lang.beta", "beta")) : "") + "</button>"; }).join("") + "</div>");
       h += K.card(K.esc(K.t("settings.you", "You")), '<label for="pfName">' + K.esc(K.t("settings.first_name", "First name")) + '</label><input id="pfName" value="' + K.esc(p.name || "") + '"><label for="pfOrg">' + K.esc(K.t("settings.org", "Organisation")) + '</label><input id="pfOrg" value="' + K.esc(p.org || "") + '"><button data-a="profileSave">' + K.esc(K.t("settings.save", "Save")) + '</button>');
-      h += K.card(K.esc(K.t("settings.backup", "Backup")), '<p>' + K.esc(K.t("settings.backup_note", "Your data stays on this device. A backup is one file you can keep anywhere.")) + '</p><div class="btns"><button class="primary" data-a="exportNow">' + K.esc(K.t("settings.export", "Export a backup")) + '</button>'
-        + '<label class="file">' + K.esc(K.t("settings.import", "Import a backup")) + '<input type="file" id="impFile" accept="application/json" data-c="importFile"></label></div>'
-        + (K.get("lastExport", null) ? '<p class="muted">' + K.esc(K.t("settings.last_export", "Last export {d}", { d: K.get("lastExport") })) + "</p>" : ""));
+      h += backupCard();
       h += K.card(K.esc(K.t("settings.sync", "Sync")), syncBlock());
       h += K.card(K.esc(K.t("settings.look_undo", "Look and undo")), '<div class="btns"><button data-a="theme">' + K.esc(K.t("settings.theme", "Light or dark")) + '</button><button data-a="undo">' + K.esc(K.t("settings.undo", "Undo the last change")) + '</button></div>');
       return h;
@@ -49,18 +70,34 @@
       lockIdleSet: function (x) { K.lockIdle(parseInt(x, 10) || 300); K.render(); },
       setLang: function (l) { K.setLang(l); },
       exportNow: function () {
-        K.set("lastExport", K.ymd(), { noUndo: true });
-        var blob = new Blob([JSON.stringify(K.dump(), null, 1)], { type: "application/json" });
-        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (K.ed.id || "app") + "-backup-" + K.ymd() + ".json";
-        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-        K.toast(K.t("settings.toast_exported", "Backup saved to your downloads."));
+        var first = !K.get("~bkshown", null);
+        K.backup().then(function (text) {
+          var blob = new Blob([text], { type: "application/json" });
+          var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (K.ed.id || "app") + "-backup-" + K.ymd() + "-encrypted.json";
+          document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+          K.set("lastExport", K.ymd(), { noUndo: true });
+          if (first) { K.set("~bkshown", K.ymd(), { noUndo: true }); K._bkShow = K.bkPhrase(false); }
+          K.render();
+          K.toast(K.t("backup.toast_exported", "Encrypted backup saved to your downloads."));
+        }).catch(function (e) { K.toast(e.message); });
       },
+      bkSaved: function () { K._bkShow = null; K.render(); },
       importFile: function (_x, el) {
         var f = el.files && el.files[0]; if (!f) return;
         var r = new FileReader();
-        r.onload = function () { try { K.load(JSON.parse(r.result)); K.render(); K.toast(K.t("settings.toast_restored", "Backup restored.")); } catch (e) { K.toast(K.t("settings.toast_not_restored", "Not restored: {e}", { e: e.message })); } };
+        r.onload = function () {
+          K.restore(r.result).then(restored).catch(function (e) {
+            if (e.need === "phrase") { K._bkPending = r.result; K.render(); return; }
+            K.toast(K.t("settings.toast_not_restored", "Not restored: {e}", { e: e.message }));
+          });
+        };
         r.readAsText(f);
       },
+      bkOpen: function () {
+        var p = K.val("bkPh"); if (!p || !K._bkPending) return;
+        K.restore(K._bkPending, p).then(restored).catch(function (e) { K.toast(e.message); });
+      },
+      bkCancel: function () { K._bkPending = null; K.render(); },
       syncSave: function () {
         var u = K.val("syU"), n = K.val("syN"), k = K.val("syK");
         if (!u || !n || !k) { K.toast(K.t("settings.toast_need_all", "All three are needed: address, user name and key.")); return; }

@@ -62,8 +62,10 @@ setTimeout(() => {
 
   // 2. Inbox: decide one at a time
   w.goTab("inbox");
-  const pr = primaries(w, sec(), ".btn-p, .btn.primary");
-  ok("Inbox: one primary in view (decide the first; capture is quiet while things wait)", pr.length === 1 && /Add to my list/.test(pr[0].textContent), pr.map(b => b.textContent).join("|"));
+  // Notes, calm (2026-12-10): New note is the one primary; deciding waits one tap away under To do, the first one marked.
+  const pr = primaries(w, sec(), ".btn-p, .btn.primary, .sx-b-fill");
+  const firstDecide = sec().querySelector("#ibTodo .btn.primary");
+  ok("Inbox: one primary in view (New note; the first decision leads inside To do)", pr.length === 1 && /New note/.test(pr[0].textContent) && !!firstDecide && /Add to my list/.test(firstDecide.textContent), pr.map(b => b.textContent).join("|"));
   ok("Inbox: the other two wait under 'Later (2)'", [...sec().querySelectorAll("details.ibnotes > summary")].some(s => /Later \(2\)/.test(s.textContent)));
   ok("Inbox: the vital few and the folded rest are kept", /The vital few|Actions \(/.test(sec().textContent));
 

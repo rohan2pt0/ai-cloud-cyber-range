@@ -1,0 +1,1 @@
+Life OS: move from phone to laptop with the phone's own camera: the laptop shows the one-time code as a QR link, the phone seals with it, and the file opens on the laptop by itself; no new dependency (test254, threat model move-phone).

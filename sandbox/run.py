@@ -5,6 +5,7 @@
   python3 sandbox/run.py --list
   python3 sandbox/run.py -j fresh_install,key_wiring_and_failover
   python3 sandbox/run.py --keep          # leave the stack running afterwards (poke it by hand)
+  python3 sandbox/run.py --shard 2/4     # only this shard's share (CI runs the shards in parallel; see sandbox/timings.json)
 
 Needs: Docker (with compose), Python 3.11+, PyYAML, openssl; Playwright + Chromium for browser journeys
 (`pip install playwright && playwright install chromium`).  See sandbox/README.md.
@@ -25,6 +26,7 @@ import traceback
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import harness as H  # noqa: E402
+import settle  # noqa: E402
 
 JOURNEYS: dict[str, tuple] = {}
 
@@ -992,6 +994,8 @@ def j_phone_device(sb: H.Sandbox, c: Checks):
                 ctx = b.context(**H.device(b.playwright, name))
                 page, errors = ctx.new_page(), []
                 page.on("pageerror", lambda e, errors=errors: errors.append(str(e)))
+                notes: list[str] = []
+                settle.watch_console(page, notes)
                 page.on("dialog", lambda d: d.accept())                    # the one "store my data here?" question, answered yes
                 try:
                     # ERR_NETWORK_CHANGED is a transient Chromium network re-config on the first
@@ -1010,7 +1014,11 @@ def j_phone_device(sb: H.Sandbox, c: Checks):
                     c.ok(False, f"{name}: the Life OS opens over HTTPS by name", str(e)[:200])
                     ctx.close()
                     continue
-                c.ok(page.locator(".section.active").count() >= 1 and not errors, f"{name}: the Life OS opens over HTTPS by name, with no page error", errors[:3])
+                # Let the Life OS really show before evaluating anything: a slow first paint, or a crash mid-load, must
+                # not read as a product failure. A page that never shows its section still fails the same check below,
+                # whose detail names the page it was on and the first errors seen (queue phone-device-settle).
+                shown, why = settle.wait_for_app(page, errors, notes)
+                c.ok(shown, f"{name}: the Life OS opens over HTTPS by name, with no page error", why)
                 fits = page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
                 c.ok(fits, f"{name}: the page fits the screen (no sideways scrolling)",
                      page.evaluate("[document.documentElement.scrollWidth, window.innerWidth]"))
@@ -1360,8 +1368,13 @@ def j_gm_full_use(sb: H.Sandbox, c: Checks):
     c.ok(rc == 0 and "ROBUSTNESS AUDIT: PASS" in log, "robustness: attack text in every stored value runs nowhere and hangs nothing; a damaged or wrong-typed key never crashes a screen; a damaged lock record never locks the person out; while locked, the keyboard stays on the lock and starts on Unlock", tail(log, 600))
     rc, log = H.sh(["python3", "guiding-map/tests/persona_audit.py", str(out / "personas")], cwd=sb.clone, timeout=900)
     c.ok(rc == 0 and "PERSONA AUDIT: PASS" in log, "personas (a student founder, a salaried parent, a retired owner, a century typo, an investor, a skipper) make real mistakes and no screen shows NaN, undefined, an impossible age or a negative salary; what cannot apply is not offered; a first win in three taps", tail(log, 600))
+    rc, log = H.sh(["python3", "guiding-map/tests/clarity_audit.py", str(out / "clarity")], cwd=sb.clone, timeout=600)
+    c.ok(rc == 0 and "CLARITY AUDIT: PASS" in log, "glass-and-clarity: on a 390 px phone, in both themes, the pages on the design standard keep body and reading text at 16 px or more, every text at WCAG AA contrast and nothing scrolling sideways; the Life OS and the product site never gain small reading text", tail(log, 600))
     rc, log = H.sh(["python3", "guiding-map/tests/device_audit.py", str(out / "devices")], cwd=sb.clone, timeout=900)
     c.ok(rc == 0 and "DEVICE AUDIT: PASS" in log, "every-device: the Life OS and Vantage, open and locked, keep their form on Android and iPhone (SE to Pro Max), iPad both ways, a phone held sideways, a laptop and a large desktop: no sideways scroll, no cut-off word, finger-sized targets, the way in always on screen", tail(log, 600))
+    rc, log = H.sh(["python3", "guiding-map/tests/scroll_perf.py", str(out / "scroll.json")], cwd=sb.clone, timeout=600)
+    c.ok(rc == 0 and "OK: smooth on every tab" in log, "smooth scroll: on a Pixel 7 at 4x slower CPU, no endless animation runs while Today, Ask, Stack, Life Map, Career, Ops or Money scrolls, and the 95th-percentile frame is 20 ms or less",
+         " | ".join(ln for ln in log.splitlines() if ln.startswith(("OK:", "page error", "Traceback")) or " ms > " in ln or "endless animations run" in ln)[:400] + "\n" + tail(log, 600))   # the verdict first: the table alone hid it
 
 
 def _lc(sb: H.Sandbox, *args: str, extra_env: dict | None = None, timeout: int = 900) -> tuple[int, str]:
@@ -1593,6 +1606,19 @@ def j_wizard(sb: H.Sandbox, c: Checks):
     c.ok("looks like a command" in out, "typing a command at the provider prompt gets a helpful hint")
 
 
+def _goto_once_more(page, url, **kw):
+    """page.goto, retried ONCE and only on ERR_NETWORK_CHANGED: a transient Chromium network re-config on the first
+    navigation of a fresh browser (phone_device 2026-10-27, ui_guiding_map_and_hub 2026-11-18). Any other error is real."""
+    for _attempt in range(2):
+        try:
+            return page.goto(url, **kw)
+        except Exception as e:  # noqa: BLE001
+            if "ERR_NETWORK_CHANGED" in str(e) and _attempt == 0:
+                time.sleep(2)
+                continue
+            raise
+
+
 @journey("ui_guiding_map_and_hub", "In a real browser: the home screen, version badge, Command Center and the Ask box.")
 def j_ui(sb: H.Sandbox, c: Checks):
     if not _start(sb, c, GEMINI_API_KEY=KEYS["GEMINI_API_KEY"]):
@@ -1602,7 +1628,7 @@ def j_ui(sb: H.Sandbox, c: Checks):
         page = b.page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(f"{H.GUIDING_MAP}/")
+        _goto_once_more(page, f"{H.GUIDING_MAP}/")
         page.wait_for_load_state("networkidle")
         commit = H.sh(["git", "rev-parse", "--short", "HEAD"], cwd=sb.clone)[1].strip()
         page.wait_for_function("document.getElementById('app_ver').textContent.indexOf('·') > 0", timeout=15000)
@@ -1630,7 +1656,7 @@ def j_ui(sb: H.Sandbox, c: Checks):
         page.get_by_text(re.compile(r"^\W*ASK\W*$", re.I)).first.click()      # the real Ask tab, as a user clicks it
         page.wait_for_selector("#askQ")
         page.fill("#askQ", "hello")
-        page.get_by_role("button", name="Ask", exact=True).click()
+        page.locator("#askBtn").click()                                       # the Send button under the question
         page.wait_for_function("!document.getElementById('askOut').textContent.startsWith('Thinking')", timeout=60000)
         out = page.locator("#askOut").text_content() or ""
         c.ok("answered-by:gemini" in out, "the Ask box gets an answer through the gateway", out[:200])
@@ -2468,6 +2494,54 @@ def run_journey_healing(fn, sb, name: str, allow_retry: bool):
     return c, t0, True
 
 
+# ─────────────── shards: the same journeys, split so parallel CI jobs finish together ───────────────
+TIMINGS = pathlib.Path(__file__).resolve().parent / "timings.json"
+DEFAULT_SECONDS = 60          # the weight of a journey the timings file does not know yet
+# The journeys that pull the local model, in the order the cache should be saved from (CI saves the model cache from ONE shard).
+MODEL_JOURNEYS = ("local_model_answers", "incident_stale_llama_guard", "key_wiring_and_failover", "machine_alone")
+
+
+def load_timings(path: pathlib.Path = TIMINGS) -> tuple[dict, list]:
+    """({journey: seconds}, [[journeys pinned to one shard], ...]); empty when the file is missing or damaged (shards still partition)."""
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+        return {k: float(v) for k, v in d.get("seconds", {}).items()}, [list(g) for g in d.get("groups", [])]
+    except (OSError, ValueError, TypeError, AttributeError):
+        return {}, []
+
+
+def parse_shard(spec: str) -> tuple[int, int]:
+    m = re.fullmatch(r"\s*(\d+)\s*/\s*(\d+)\s*", spec or "")
+    if not m or not 1 <= int(m.group(1)) <= int(m.group(2)):
+        raise ValueError(f"--shard wants i/N with 1 <= i <= N, got {spec!r}")
+    return int(m.group(1)), int(m.group(2))
+
+
+def shard_plan(names: list[str], n: int, seconds: dict, groups: list | tuple = ()) -> list[list[str]]:
+    """Split names into n shards: every name in exactly one shard, each shard in the names' own order.
+    Longest-first greedy on the known seconds (a group counts as one unit and stays on one shard); then each
+    unknown journey goes to the lightest shard. Deterministic: ties go to the lower shard and the earlier name."""
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    order = {x: k for k, x in enumerate(dict.fromkeys(names))}
+    units, taken = [], set()
+    for g in groups:
+        members = [x for x in dict.fromkeys(g) if x in order and x not in taken]
+        if members:
+            units.append(members)
+            taken.update(members)
+    units += [[x] for x in order if x not in taken]
+    weight = lambda u: sum(seconds.get(x, DEFAULT_SECONDS) for x in u)  # noqa: E731
+    known = sorted((u for u in units if any(x in seconds for x in u)), key=lambda u: (-weight(u), min(order[x] for x in u)))
+    unknown = sorted((u for u in units if not any(x in seconds for x in u)), key=lambda u: min(order[x] for x in u))
+    shards, loads = [[] for _ in range(n)], [0.0] * n
+    for u in known + unknown:
+        i = min(range(n), key=lambda k: (loads[k], k))
+        shards[i] += u
+        loads[i] += weight(u)
+    return [sorted(s, key=order.__getitem__) for s in shards]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-j", "--journey", default="", help="comma-separated journey names (default: all)")
@@ -2476,6 +2550,8 @@ def main() -> int:
     ap.add_argument("--no-clone", action="store_true", help="reuse the previous fresh clone")
     ap.add_argument("--skip-slow", action="store_true")
     ap.add_argument("--no-retry", action="store_true", help="do not re-run a journey whose failures are all infrastructure (daemon/network)")
+    ap.add_argument("--shard", default="", help="i/N: run only shard i of N (balanced by sandbox/timings.json); every journey is in exactly one shard")
+    ap.add_argument("--plan", action="store_true", help="print the journeys this run would do (JSON) and exit; with --shard, for CI")
     args = ap.parse_args()
     if args.list:
         for n, (_, doc, slow) in JOURNEYS.items():
@@ -2485,6 +2561,20 @@ def main() -> int:
     unknown = [w for w in wanted if w not in JOURNEYS]
     if unknown:
         print("unknown journey(s):", ", ".join(unknown)); return 2
+    selected = wanted
+    if args.shard:
+        try:
+            i, n = parse_shard(args.shard)
+        except ValueError as e:
+            print(e); return 2
+        wanted = shard_plan(selected, n, *load_timings())[i - 1]
+        print(f"shard {i}/{n}: {len(wanted)} of {len(selected)} journeys", file=sys.stderr)
+    if args.plan:
+        first_model = next((x for x in MODEL_JOURNEYS if x in selected), None)
+        print(json.dumps({"journeys": ",".join(wanted), "saves_models": first_model in wanted}))
+        return 0
+    if not wanted:
+        print("nothing to run in this shard"); return 0
 
     sb = H.Sandbox()
     print(f"SecuRAX sandbox — product v{sb.version}, tested from a clean copy of the working tree")

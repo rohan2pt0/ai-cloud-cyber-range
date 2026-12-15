@@ -5,9 +5,13 @@
     ./securax ai share --json       the same, for the cockpit
 
 Every commit counts once, by who wrote it:
-- **claude**: a `Co-Authored-By: Claude` trailer.
+- **claude**: a `Co-Authored-By: Claude` trailer, or an `Assisted-by: ... (path C)` Claude subagent.
 - **open models**: an `autobuild:` subject, or an `Assisted-by: SecuRAX` trailer (work done in `./securax opencode`, doc 83).
 - **you**: anything else.
+
+Each commit also carries the builder rung that wrote it, read from its `Built-by: <provider>/<model>` trailer (OpenCode Go,
+OpenRouter, Gemini, the laptop), or `path-c` for a Claude subagent, `claude` for a plain Claude commit, `unknown` for an old
+open-model commit with no trailer, `you` for the owner. The rungs are listed per month.
 
 Merge commits are skipped. The goal is Claude at about a fifth of the commits (doc 23); the cockpit lights a caution lamp
 above GOAL once a month has at least MIN_COMMITS commits. Commits are a proxy for effort, not tokens: a Claude commit can
@@ -26,14 +30,32 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 GOAL = 0.20
 MIN_COMMITS = 10
 SEP = "\x1e"
+RUNG_NAMES = {"gocode": "opencode-go"}      # the provider's id -> the rung the owner knows it by
 
 
 def kind(message: str) -> str:
     if re.search(r"^co-authored-by:\s*claude\b", message, re.I | re.M):
         return "claude"
+    if re.search(r"^assisted-by:\s*claude\b", message, re.I | re.M):      # a Claude subagent (path C)
+        return "claude"
     if message.lstrip().lower().startswith("autobuild:") or re.search(r"^assisted-by:\s*securax\b", message, re.I | re.M):
         return "cheap"
+    if re.search(r"^built-by:\s*\S+", message, re.I | re.M):
+        return "cheap"
     return "you"
+
+
+def rung(message: str) -> str:
+    """The builder rung that wrote this commit, from its own trailer."""
+    m = re.search(r"^built-by:\s*([^\s/]+)", message, re.I | re.M)
+    if m:
+        provider = m.group(1).lower()
+        return RUNG_NAMES.get(provider, provider)
+    if re.search(r"^assisted-by:\s*claude\b", message, re.I | re.M):
+        return "path-c" if re.search(r"\bpath\s*c\b", message, re.I) else "claude"
+    if re.search(r"^co-authored-by:\s*claude\b", message, re.I | re.M):
+        return "claude"
+    return "unknown" if kind(message) == "cheap" else "you"
 
 
 def commits(since: str, root: pathlib.Path = ROOT) -> list[tuple[str, str]]:
@@ -54,7 +76,10 @@ def commits(since: str, root: pathlib.Path = ROOT) -> list[tuple[str, str]]:
 def report(rows: list[tuple[str, str]]) -> list[dict]:
     months: dict[str, dict] = {}
     for m, msg in rows:
-        months.setdefault(m, {"month": m, "claude": 0, "cheap": 0, "you": 0})[kind(msg)] += 1
+        r = months.setdefault(m, {"month": m, "claude": 0, "cheap": 0, "you": 0, "rungs": {}})
+        r[kind(msg)] += 1
+        rk = rung(msg)
+        r["rungs"][rk] = r["rungs"].get(rk, 0) + 1
     out = []
     for m in sorted(months, reverse=True):
         r = months[m]
@@ -96,6 +121,8 @@ def main(argv: list[str] | None = None) -> int:
     for r in rep:
         print(f"  {r['month']}  Claude {r['claude']:>3}   open models {r['cheap']:>3}   you {r['you']:>3}   "
               f"→ Claude {r['claude_share']:.0%}" + ("  ⚠ over the goal" if r["over_goal"] else ""))
+        if r["rungs"]:
+            print("      rungs: " + "   ".join(f"{k} {v}" for k, v in sorted(r["rungs"].items())))
     if dep["single_ai_dependency"]:
         print("\n  ⚠ SINGLE POINT OF FAILURE (how the estate is BUILT): the open models wrote none of the last "
               f"{dep['commits']} commits, so only one external AI can change this estate today.")

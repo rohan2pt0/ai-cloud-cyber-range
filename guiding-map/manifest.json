@@ -2,7 +2,7 @@
   "name": "The Guiding Map",
   "short_name": "Guiding Map",
   "description": "Personal operating system: eight pillars, antifragility index, daily habits, risk shield.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "share_target": { "action": "./share-in", "method": "GET", "params": { "title": "st", "text": "sx", "url": "su" } },
   "display": "standalone",
@@ -27,7 +27,7 @@
     {
       "name": "Tick Move for today",
       "short_name": "Move",
-      "url": "./index.html?do=ex",
+      "url": "./?do=ex",
       "icons": [
         {
           "src": "icon-192.png",
@@ -39,7 +39,7 @@
     {
       "name": "Tick Mind for today",
       "short_name": "Mind",
-      "url": "./index.html?do=mf",
+      "url": "./?do=mf",
       "icons": [
         {
           "src": "icon-192.png",
@@ -51,7 +51,7 @@
     {
       "name": "Tick Family for today",
       "short_name": "Family",
-      "url": "./index.html?do=fm",
+      "url": "./?do=fm",
       "icons": [
         {
           "src": "icon-192.png",
@@ -63,7 +63,7 @@
     {
       "name": "Add today's note",
       "short_name": "Note",
-      "url": "./index.html?do=note",
+      "url": "./?do=note",
       "icons": [
         {
           "src": "icon-192.png",

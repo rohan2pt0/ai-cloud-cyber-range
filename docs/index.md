@@ -2,11 +2,13 @@
 hide: [navigation, toc]
 ---
 
-# SecuRAX documentation
+<div class="sx-docs-hero" markdown>
+# Your own AI estate, on your own machine
 
-**Your own AI estate, on your own machine.** It brings chat, a digital twin, a life cockpit, private documents and
-automation behind one guarded gateway. Private data stays local, cloud models are optional, and every claim is backed
-by a test.
+It brings chat, a digital twin, a life cockpit, private documents and automation behind one guarded gateway, keeping your data local.
+
+[Get started](get-started/quickstart.md){ .md-button .md-button--primary }
+</div>
 
 <!-- features:start -->
 ## Everything SecuRAX can do
@@ -15,11 +17,11 @@ by a test.
 
 The latest additions, newest first (the Command Center marks each one New for 30 days):
 
+- **2026-12-09** · [Two-way Microsoft To Do](securax/14-GUIDING-MAP.md): One task list instead of two: what you tick in either place is done in both, and your next steps reach the Microsoft apps you already open every day. `./securax open`
+- **2026-12-09** · [OneNote notes in the Life OS](securax/14-GUIDING-MAP.md): The note you need is found in seconds from the app you already have open, without switching apps or hunting through notebooks. `./securax open`
+- **2026-11-25** · [Money health, with a path for each finding](securax/14-GUIDING-MAP.md): Money that leaks into poor policies and idle cash goes to the cover and goals your family needs, and the mix stays right without constant tinkering. `./securax open`
+- **2026-11-17** · [Calls journal](specs/calls-journal.md): You learn how good your judgement really is, so you trust it where it is good and check it where it is not. `./securax open`
 - **2026-11-13** · [Threats in the news, rehearsed](securax/13-GLOBAL-INTELLIGENCE.md): You rehearse this month's real threats before they reach you or your family, without having to follow the news yourself. `./securax intel threats`
-- **2026-11-12** · [Life systems, running for you](securax/14-GUIDING-MAP.md): The rules you already know run without willpower, and you see the one next step that matters. `./securax open`
-- **2026-11-06** · [Crisis coordination](securax/125-CRISIS-COORDINATION.md): A regulator or police requisition stops being a multi-week scramble: you see who owns each record and what is overdue, and hand over a complete pack on time instead of facing a show-cause for missing the deadline. `./securax crisis templates`
-- **2026-11-06** · [Crisis wargame](securax/126-CRISIS-WARGAME.md): Your team practises the coordination that decides a real crisis — every week, in minutes, alone or together — and each run hands back the exact handoffs that slipped and who must drill them, so the gaps close before a real incident finds them. `./securax wargame list`
-- **2026-11-06** · [Threat hunting & post-crisis DFIR](securax/127-THREAT-HUNTING-DFIR.md): After an incident you can collect and triage a suspect host in minutes with no standing infrastructure — in the same pipeline you already run — and the estate hands you a prioritised set of findings and the contain-or-recover actions to approve, instead of a blank screen and a fleet you cannot reach. `./securax hunt packs`
 
 Each line names what it does, in plain words, and the one command that opens it. The light is the guide's status (what the lights mean is below).
 
@@ -107,6 +109,10 @@ Each line names what it does, in plain words, and the one command that opens it.
 | 🟡 [Sign in to AWS, Google Cloud, Azure](securax/84-CROWN-JEWELS-CONTINUITY-AND-FOUNDATION.md) | One command per cloud, nothing to install: open the link on any device, sign in, and start building. | `./securax cloud login aws` |
 | 🟡 [SecuRAX on every device](securax/85-USE-SECURAX-ANYWHERE.md) | Your own address on any phone, tablet or computer: sign in with Google and everything is there, synced, with the laptop off. One command sets it up. | `./securax online setup` |
 | 🟢 [Life systems, running for you](securax/14-GUIDING-MAP.md) | Your written recipes for money, family, health, work, learning, fun and one big decision run themselves: facts are asked once (with a Local/Global switch), each system shows its cue, floor, rhythm and one-time steps, and the best next step sits in one open action. | `./securax open` |
+| 🟡 [Calls journal](specs/calls-journal.md) | Write a call in one line ("I expect a new client by 31 March") at 60, 70, 80 or 90% confidence. When its date comes, one tap says whether it happened, and the Plan tab shows how often you were right at each confidence. The idea comes from the predictions in the TELOS personal context file. It stays on your device. | `./securax open` |
+| 🟢 [Money health, with a path for each finding](securax/14-GUIDING-MAP.md) | One card on the Life OS Money tab reviews your policies, cash, debt, fund costs and asset mix in one look. Pure code on your own numbers finds thin life or health cover, policies that buy little cover for a large premium (such as a post-office endowment), overlapping health covers, idle cash, costly debt and regular-plan funds, and shows each finding's fixes, riskiest first, with the rupees a year freed and the cover gained. It never suggests surrendering a policy before new term cover is in force. Your mix is checked against a transparent glide path once a quarter, inside a 5/25 band, at most twice a year. Education, not advice; nothing leaves the device and no AI is called. | `./securax open` |
+| 🟢 [Two-way Microsoft To Do](securax/14-GUIDING-MAP.md) | Signed in to Microsoft, your open To Do items sit at the top of Today. Tick one here and it is done in To Do too; one finished in To Do leaves here on the next refresh. Any Inbox step can go to a To Do list called Life OS with one tap, so it shows in the To Do and Outlook you already open; the Life OS then keeps only its id, never a second copy. Changes wait on the device when offline and go when the network is back, never twice. Microsoft limits a browser app's sign-in to 24 hours, so it syncs while the app is open and asks you to sign in again in one calm line. | `./securax open` |
+| 🟢 [OneNote notes in the Life OS](securax/14-GUIDING-MAP.md) | Signed in to Microsoft, tap My OneNote notes in the Microsoft 365 card and pick one section once: its page titles and dates show with Open in OneNote, and a search box finds a title on the device. Read-only, and only titles, dates and links are read, never a page. Microsoft asks for the permission only the first time you open it. Some personal accounts are refused by OneNote: then one plain line says so and points to To Do. Offline, the last list shows with its age. Sticky Notes has no way in for any app, so keep quick notes in To Do. | `./securax open` |
 <!-- features:end -->
 
 <div class="grid cards" markdown>

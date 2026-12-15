@@ -1,0 +1,1 @@
+SOC alerts for refused callers: a forged key, a privilege escalation and a cross-site write now each raise one incident, tied to the credential by a short fingerprint (never the key); the purple loop's alert backlog is down to the one log-only PII case.

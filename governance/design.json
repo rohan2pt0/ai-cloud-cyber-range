@@ -6,6 +6,7 @@
    "light": {"--bg": "#f6f3ee", "--card": "#fffdf9", "--raise": "#fffefb", "--ink": "#1b1a18", "--mut": "#5f5b54", "--line": "#e3ddd2", "--accent": "#7a5a12", "--on-accent": "#fffdf9", "--action": "#1b1a18", "--on-action": "#f6f3ee", "--leaf": "#b8901f", "--edge": "#857e72", "--red": "#a8261b", "--amber": "#7d5300", "--green": "#1f6b3a"},
    "dark": {"--bg": "#18181b", "--card": "#222226", "--raise": "#2b2b30", "--ink": "#f3efe7", "--mut": "#aba69d", "--line": "#38373d", "--accent": "#e2c172", "--on-accent": "#18181b", "--action": "#f3efe7", "--on-action": "#18181b", "--leaf": "#e2c172", "--edge": "#7d7972", "--red": "#f2958b", "--amber": "#e6b85c", "--green": "#7fcf98"}
   },
+  "lens_glass": {"about": "Lens glass (owner 2026-12-08): the one floating material. The tint alone keeps text at 4.5:1 or more with no blur at all, over a white page (dark glass) or a black one (light glass); test_lens_glass.py measures it.", "light": {"--sx-lens-tint": "rgba(255,253,249,.58)", "--sx-lens-solid": "#fbf9f5", "--sx-lens-line": "rgba(27,26,24,.10)", "--sx-lens-rim": "rgba(255,255,255,.95)", "--sx-lens-sheen": "rgba(255,255,255,.55)"}, "dark": {"--sx-lens-tint": "rgba(14,20,36,.80)", "--sx-lens-solid": "#161b28", "--sx-lens-line": "rgba(255,255,255,.14)", "--sx-lens-rim": "rgba(255,255,255,.55)", "--sx-lens-sheen": "rgba(255,255,255,.16)"}},
   "contrast_more": {"about": "When the person asks for more contrast (prefers-contrast: more): secondary text near ink, hairlines become edges.", "light": {"--mut": "#3f3c37", "--line": "#6f695f"}, "dark": {"--mut": "#d6d1c8", "--line": "#8f8b84"}},
   "buttons": {
    "about": "Three kinds, one primary per screen. Primary: solid action colour with a leaf rim. Secondary: outlined with --edge (3:1 against every surface, WCAG 1.4.11). Tertiary: an underlined text link. Every button has pressed, busy (aria-busy), done and disabled states; a suggestion is never primary and never acts by itself.",
@@ -58,9 +59,10 @@
   "rest_folded_as": "Later (n)",
   "min_target_px": 44,
   "contrast": "WCAG 2.2 AA, both themes, measured by guiding-map/tests/ui_audit.py",
+  "clarity": {"about": "Principle glass-and-clarity (docs/specs/glass-and-clarity.md): the numbers the source scan (lifecycle/clarity.py) and the browser audit (guiding-map/tests/clarity_audit.py) hold. measured_pages: the most reading lines under 16 px each page may still show on a phone; they only go down.", "body_min_px_phone": 16, "reading_min_px_phone": 16, "contrast_min": 4.5, "measure_max_ch": 75, "zoom_min_max_scale": 5, "glass_opaque_floor": 0.9, "faded_text_max": 0, "audited_pages": ["guiding-map/hub.html", "guiding-map/index.html"], "measured_pages": {"website/index.html": 2}},
   "phone_width_px": 390,
   "pages_on_the_standard": ["guiding-map/hub.html"],
-  "pages_on_the_premium_language": ["guiding-map/hub.html"],
+   "pages_on_the_premium_language": [],
   "generators_on_the_standard": {"governance/cockpit.py": "portal/cockpit.html", "governance/reckoner.py": "portal/reckoner/*", "governance/controls.py": "portal/navigator*", "tools/site_css.py": "website/site.css"},
   "brand_apps_with_the_basics": {"guiding-map/index.html": "the Life OS: premium values in its own token names (ops.js premiumCSS)", "guiding-map/kit/kit.css": "Vantage and every kit app: premium neutrals; an edition may still set its accent"},
   "also_on_the_language": {"exercise/web/app.css": "the exercise portal: premium neutrals, its chart colours unchanged", "docs/stylesheets/premium.css": "the docs: obsidian and ivory, serif headings, no Google Fonts"}

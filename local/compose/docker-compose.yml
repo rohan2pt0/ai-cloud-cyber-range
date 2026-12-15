@@ -53,6 +53,7 @@ services:
       GUARDRAIL_MODE: ${GUARDRAIL_MODE:-enforce}
       UPSTREAM_URL: ${UPSTREAM_URL:-http://litellm:4000/v1}
       UPSTREAM_API_KEY: ${LITELLM_MASTER_KEY:-sk-range-dev}
+      PROVIDER_KEYS_STATE: ${PROVIDER_KEYS_STATE:-}   # sealed | plain | locked | none, set by ./securax up (doc 105 G9)
       LLAMA_GUARD_URL: ${LLAMA_GUARD_URL:-}
       FAIL_MODE: ${FAIL_MODE:-closed}
       RATE_LIMIT_PER_MIN: "30"
@@ -77,6 +78,8 @@ services:
       SECURAX_VERSION: ${SECURAX_VERSION:-}   # ./securax up exports this from the VERSION file
       GIT_COMMIT: ${GIT_COMMIT:-}
       SECURAX_BUILD: ${SECURAX_BUILD:-}   # the build label (governance/buildinfo.py): changes with every commit
+      # The tamper-evident audit log on the state volume (doc 105 gap G14): bounded, so it cannot grow without limit.
+      AUDIT_LOG_FILE: /var/lib/securax/audit.log
       # Human-in-command (RBI MRM draft): `./securax ai stop|resume` writes this file; the gateway re-reads it on change, no restart.
       AI_CONTROL_FILE: /etc/securax/controls/ai-control.json
       # AI allowance per caller (doc 69): daily and monthly tokens on cloud models, warning at 80%, stop at 100%, extend with
@@ -157,7 +160,7 @@ services:
     logging: *default-logging
 
   ollama:
-    image: ollama/ollama:0.40.14
+    image: ollama/ollama:0.40.19
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     # Sized to YOUR machine by `./securax profile` (writes OLLAMA_MEM / OLLAMA_CPUS to .env).
     mem_limit: ${OLLAMA_MEM:-5g}
@@ -198,7 +201,7 @@ services:
 
   # ---- observability / SIEM-lite (maps to Wazuh+Sentinel+Chronicle in the cloud) ----
   loki:
-    image: grafana/loki:3.7.9
+    image: grafana/loki:3.7.11
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     profiles: ["security"]
     command: ["-config.file=/etc/loki/local-config.yaml"]
@@ -207,7 +210,7 @@ services:
     logging: *default-logging
 
   grafana:
-    image: grafana/grafana:13.3.0@sha256:488984b716c0862639f91a698adbe2862677a5a07bad42da5f03f3030883b205
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     profiles: ["security"]
     environment:
@@ -220,7 +223,7 @@ services:
 
   # ---- on-demand DevSecOps scanners (run once, then exit) ----
   trivy:
-    image: aquasec/trivy:0.76.2
+    image: aquasec/trivy:0.77.0
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     profiles: ["security"]
     # It scans, prints and EXITS. It used to stay up (sleep infinity) holding the Docker socket, and the socket gives full control of
@@ -236,7 +239,7 @@ services:
   # Unified chat UI. All traffic is pointed at the GUARDRAIL GATEWAY (not LiteLLM
   # directly), so every prompt/response passes the Red/Yellow/Green rails first.
   open-webui:
-    image: ghcr.io/open-webui/open-webui:v0.13.2@sha256:4f1dd4d81ef1445d4e4bfb4a7a55838dfb1de38a834a0fbe7615d92990333a71
+    image: ghcr.io/open-webui/open-webui:v0.13.5@sha256:e0dc5a8bf5c71cadf339d1e7b9408b357da75fb2854f82cad57a1609fadf2a22
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     # 1.5 GB: document search embeds INSIDE this container (local model, nothing leaves the box), which needs about
     # 0.5 GB on its own; at 1 GB uploading your handbooks could kill it. Doing it in Ollama instead would evict your chat
@@ -286,7 +289,7 @@ services:
   # Private document chat (Retrieval-Augmented Generation) for RED-TIER data.
   # Talks straight to local Ollama; nothing leaves the laptop.
   anythingllm:
-    image: mintplexlabs/anythingllm:1.19.0@sha256:daf5a6ae9d363ed578e7d41e2d0668c7eaa604bd90b0ff27435f893b0906833e   # pinned (was :latest, which changes under you); 1.18.0 so nobody's data is downgraded
+    image: mintplexlabs/anythingllm:1.20.0@sha256:3e2b7bc8eb0f73a130fc575f1372bd4e7189e399a63c037497fc183c141fc0ae   # pinned (was :latest, which changes under you); 1.18.0 so nobody's data is downgraded
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     mem_limit: 2g
     cpus: 1.5
@@ -329,7 +332,7 @@ services:
   # Online (doc 85, ./securax online setup): an outbound-only Cloudflare Tunnel to hub.<domain> and chat.<domain>, behind Cloudflare
   # Access (your sign-in). No port is published and nothing listens on the internet; it starts only when CF_TUNNEL_TOKEN is set.
   cloudflared:
-    image: cloudflare/cloudflared:2026.10.7@sha256:4955524aeaa379e154023d5a027c250f7b35041a2e7e950cf13f144bc9b9c5ba
+    image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
     mem_limit: 128m
     cpus: 0.25
     profiles: ["online"]
@@ -346,7 +349,7 @@ services:
   # Automation engine (the "glue"): morning brief, email triage, data-tier router, etc.
   # Call the gateway at http://gateway:8080/v1/chat/completions from any workflow.
   n8n:
-    image: n8nio/n8n:2.46.6@sha256:8602f5dfacbe2c931eeafd010de0e68182310e9f309921e780ab69182e92b3ae
+    image: n8nio/n8n:2.49.7@sha256:17a3e5a8c5e2a7440cc757f5392d57b50eefdfd46eac4532a7dea9bf2735d9ae
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     mem_limit: 768m
     cpus: 1.0
@@ -372,7 +375,7 @@ services:
   # the gateway (OpenAI-compatible) at http://gateway:8080/v1 — zero Claude tokens. Hardening (non-root, scoped mount,
   # auth, a sandbox journey) is queued (doc 119); this is the usable first version.
   studio:
-    image: codercom/code-server:4.145.0-39@sha256:c09d2717f75005996866720f117437d939126e5592ddb9d03bbac901da479da2
+    image: codercom/code-server:4.146.0@sha256:fc708b18f6c613b5a9d00f1d1801e58376d3df9c5b5de77f5c02d67b711f99c9
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     mem_limit: 2g
     cpus: 2.0
@@ -435,7 +438,7 @@ services:
 
   # ---- Guiding Map PWA (your local-first life OS) — tiny, always-on, private ----
   guiding-map:
-    image: nginx:1.31-alpine@sha256:785835ea65db4bba6f021acc0f3be91b0fef76a53fe41f8588c6698d2aed0606
+    image: nginx:1.31-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     profiles: ["core", "security", "ai"]
     restart: unless-stopped

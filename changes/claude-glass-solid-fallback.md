@@ -1,0 +1,1 @@
+Glass: every frosted surface in the estate now has a solid way back when a device asks for less transparency (the shared look, the Life OS note button, header, toast and tiles, the portal header); the unfenced-glass ratchet falls from 67 to 0.

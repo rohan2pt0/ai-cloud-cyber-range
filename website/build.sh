@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 eval "$(python3 governance/config.py env)"           # BRAND_NAME, SITE_DOMAIN, CONTACT_EMAIL ... from brand.env
 # {{SITE_DOMAIN}}, {{CONTACT_EMAIL}}, {{BRAND_NAME}} ... in the pages become your values (in this build checkout only).
-python3 governance/config.py render $(find website -maxdepth 2 \( -name '*.html' -o -name '*.js' -o -name '_headers' -o -name 'robots.txt' -o -name 'sitemap.xml' \) -not -path 'website/docs/*')
+python3 governance/config.py render $(find website -maxdepth 2 \( -name '*.html' -o -name '*.js' -o -name '_headers' -o -name 'robots.txt' -o -name 'sitemap.xml' -o -name 'install.txt' \) -not -path 'website/docs/*')
 pip install -q -r docs/requirements.txt
 python3 docs/gen_cli_reference.py
 export DOCS_SITE_URL="${DOCS_SITE_URL:-${SITE_URL:+${SITE_URL}docs/}}"   # your domain once live, else GitHub Pages (doc 99)
@@ -16,5 +16,15 @@ python3 tools/pwa_publish.py website                  # the Life OS and Vantage,
 # Threats in the news, next to the hosted Life OS: drills always; live headlines when THREAT_FETCH=1 (the daily build on main).
 python3 intel/threatwatch.py pack ${THREAT_FETCH:+--fetch} --state "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/threatwatch.json" --out website/app/intel.json || echo "threat pack skipped: the app still carries every drill"
 cp guiding-map/fonts/InstrumentSerif-Regular.woff2 website/serif.woff2   # the site's display serif, next to site.css (one copy in the repo)
+mkdir -p website/shared && cp guiding-map/shared/lux.css guiding-map/shared/sky.js website/shared/   # the shared look and night sky (reuse-first; one copy in the repo)
+cp guiding-map/fonts/Jost-Variable.woff2 website/sans.woff2   # the text face (SIL OFL 1.1, guiding-map/fonts/Jost-OFL.txt), the one the Life OS embeds
+# the lit materials and the world's objects the pages draw (seal and gold call, gold bars, water in glass, the sea), loaded by site.js only when seen
+cp guiding-map/shared/touch.js guiding-map/shared/materials.js guiding-map/shared/world.js guiding-map/shared/gold.js guiding-map/shared/water.js guiding-map/shared/sea.js website/shared/
+# A daily cockpit snapshot built on GitHub's machines (phone-first slice 2): the Command Center's health tile works with every
+# laptop off. It reads no machine and no vault, so live lines read "no data from a machine", never a stale green.
+python3 governance/cockpit.py --fast --static --quiet --out website/portal/cockpit.html
+# How SecuRAX fits together (the rules as code: principles, the data law, capabilities, standards) and the estate map,
+# both built from public repository files only, so the hosted Command Center opens them with every machine off.
+python3 tools/portal_publish.py website
 python3 tools/linkcheck.py website        # every internal link and image on the built site must exist (doc 99)
 echo "built: website/ (site) + website/docs/ (documentation) for ${SITE_URL:-<no address: set REPO_SLUG or SITE_DOMAIN>}"

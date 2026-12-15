@@ -26,7 +26,8 @@ h3 { font-size:15px; margin:0 0 8px; }
 .muted { color:var(--muted); font-size:14px; }
 p { margin:6px 0; }
 button { font:inherit; cursor:pointer; background:var(--btn); color:var(--btn-ink); border:1px solid var(--line); border-radius:10px; padding:8px 12px; min-height:44px; }
-button.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
+button.primary, a.primary { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:700; }
+a.primary { display:inline-flex; align-items:center; min-height:44px; padding:8px 14px; border:1px solid var(--accent); border-radius:10px; text-decoration:none; }   /* a link that looks like the one filled action (works under a strict CSP: no inline handler) */
 button.ghost { background:transparent; color:var(--muted); border-color:transparent; }
 a { color:var(--ink); }
 label { display:block; font-size:14px; margin:8px 0 4px; color:var(--muted); }

@@ -2,6 +2,7 @@
 look lives in ONE file, guiding-map/shared/lux.css, and every app builds it in. An app adds context on top; it never keeps a
 private copy of a shared primitive."""
 import importlib.util
+import json
 import pathlib
 import re
 
@@ -68,13 +69,13 @@ def test_every_app_builds_the_same_night_sky_and_seal_in():
 
 
 def test_one_type_pair_and_the_touch_engine_ride_in_every_app():
-    """The type pair (the house serif for display, Jost for text; both SIL OFL, embedded so they work offline) and the touch
-    and light engine (shared/touch.js) are built into every app from the one copy (owner, 2026-11-14)."""
+    """One typeface (Google Sans Flex, SIL OFL, embedded so it works offline; owner 2026-12-01, replacing the 2026-11-14 pair)
+    and the touch and light engine (shared/touch.js) are built into every app from the one copy."""
     import base64
-    jost = (ROOT / "guiding-map" / "fonts" / "Jost-Variable.woff2").read_bytes()
-    assert jost[:4] == b"wOF2" and len(jost) < 40_000
-    assert (ROOT / "guiding-map" / "fonts" / "Jost-OFL.txt").exists(), "a bundled font ships its OFL licence"
-    b64 = base64.b64encode(jost).decode()
+    face = (ROOT / "guiding-map" / "fonts" / "GoogleSansFlex-Latin.woff2").read_bytes()
+    assert face[:4] == b"wOF2" and len(face) < 64_000
+    assert (ROOT / "guiding-map" / "fonts" / "GoogleSansFlex-OFL.txt").exists(), "a bundled font ships its OFL licence"
+    b64 = base64.b64encode(face).decode()
     touch = (ROOT / "guiding-map" / "shared" / "touch.js").read_text("utf-8")
     mark = "SecuRAX shared touch and light"
     assert mark in touch and "prefers-reduced-motion" in touch and "passive: true" in touch
@@ -83,10 +84,9 @@ def test_one_type_pair_and_the_touch_engine_ride_in_every_app():
     spec = importlib.util.spec_from_file_location("oskit_for_type", ROOT / "governance" / "oskit.py")
     ok = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ok)
-    serif = base64.b64encode((ROOT / "guiding-map" / "fonts" / "InstrumentSerif-Regular.woff2").read_bytes()).decode()
     for eid, e in ok.editions(include_templates=False).items():
         page = ok.render(e)["index.html"].decode("utf-8")
-        assert b64 in page and serif in page and mark in page, f"the {eid} edition carries both faces and the touch engine"
+        assert b64 in page and mark in page, f"the {eid} edition carries the typeface and the touch engine"
     css = SX.read_text("utf-8")
     for token in ("--sx-serif:", "--sx-sans:", "--sx-platinum-face:", ".sx-glass{", ".sx-velvet{", ".sx-seal-gem{"):
         assert token in css, token
@@ -236,3 +236,47 @@ def test_the_daily_stones_and_the_north_star_dial_hold():
     css = (ROOT / "guiding-map" / "shared" / "lux.css").read_text("utf-8")
     assert ".sx-state-good *,.sx-state-low *{color:#fff!important}" in css and ".sx-state-watch *{color:#2a1703!important}" in css
     assert "function clamp01(x){ return (typeof x===\"number\"&&isFinite(x))" in html      # a sparse profile never reads NaN/100
+
+
+def test_the_mark_is_a_diamond_never_a_flat_gold_dot():
+    """Owner 2026-12-03: the flat gold disc beside the app name looked fake. ONE faceted diamond, an inline SVG in lux.css
+    (no JS, no WebGL, both themes), is the mark on the hub and the door; no app paints a radial gold dot as its mark."""
+    css = (ROOT / "guiding-map" / "shared" / "lux.css").read_text(encoding="utf-8")
+    assert "--sx-diamond-img:url(\"data:image/webp;base64," in css and ".sx-diamond{" in css
+    hub = (ROOT / "guiding-map" / "hub.html").read_text(encoding="utf-8")
+    door = (ROOT / "guiding-map" / "command" / "door.css").read_text(encoding="utf-8")
+    assert 'class="logo sx-diamond"' in hub and "var(--sx-diamond-img)" in door
+    flat_dot = "radial-gradient(circle at 32% 26%,"
+    assert flat_dot not in hub.split("sx-lux:start")[0] and flat_dot not in door, "a flat gold dot is back as a mark"
+    sig = json.loads((ROOT / "governance" / "signatures.json").read_text(encoding="utf-8"))
+    assert "the-diamond" in {f["id"] for f in sig["features"]}
+
+
+def test_the_crest_is_a_lit_platinum_bezel_and_the_pebble_finish_is_retired():
+    """Owner 2026-12-03 (queue mark-diamond-everywhere, slice 2): the edition letter crest sat in a flat painted gold ring
+    that read cheap beside the diamond. The crest now wears the same lit platinum as the seal - a bevelled edge from
+    --sx-platinum-edge and a soft top highlight on the dark midnight face, in both themes; the unused flat .pebble finish
+    is retired, so no page inherits the fake dot."""
+    css = (ROOT / "guiding-map" / "shared" / "lux.css").read_text(encoding="utf-8")
+    m = re.search(r"\.sx-crest\{([^}]*)\}", css)
+    assert m, "the .sx-crest rule is present"
+    crest = m.group(1)
+    assert "#c9a24a" not in crest, "the flat painted gold ring is gone"
+    assert "var(--sx-platinum-edge)" in crest, "the bezel is the shared lit platinum"
+    assert "inset 0 1px 0" in crest, "a soft top highlight sits on the bezel"
+    assert "#24324f" in crest and "#0d1a30" in crest, "the crest keeps its dark midnight face in both themes"
+    assert "--sx-platinum-edge:linear-gradient(" in css, "the one platinum token every app shares"
+    assert "header .mark.sx-crest{background:" not in css, "the kit adapter no longer flattens the crest to a painted ring"
+    spec = importlib.util.spec_from_file_location("design_for_crest", ROOT / "governance" / "design.py")
+    design = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(design)
+    assert ".pebble" not in design.finish_css(), "the flat pebble finish is retired"
+    assert ".pebble" not in design.buttons_css(), "the pebble forced-colors line is retired"
+    spec = importlib.util.spec_from_file_location("oskit_for_crest", ROOT / "governance" / "oskit.py")
+    ok = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ok)
+    eds = ok.editions(include_templates=False)
+    assert eds, "at least one kit edition"
+    for eid, e in eds.items():
+        page = ok.render(e)["index.html"].decode("utf-8")
+        assert "var(--sx-platinum-edge) border-box" in page, f"the {eid} edition builds the platinum crest in"

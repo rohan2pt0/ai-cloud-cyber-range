@@ -1,0 +1,1 @@
+Architecture map (tools/architecture_map.py): the interactive map with its security and privacy view is rebuilt from the repository on every Pages build, version-stamped, published as app/map.html next to the Life OS and kept in its offline cache.

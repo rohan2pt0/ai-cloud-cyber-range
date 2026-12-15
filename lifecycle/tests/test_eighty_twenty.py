@@ -53,7 +53,8 @@ def test_lessons_are_one_clean_line_deduplicated_and_capped(tmp_path):
 def test_the_shipped_lessons_and_agent_manual_are_there_for_every_builder():
     assert len(lessons.read()) >= 5
     claude = (REPO / "CLAUDE.md").read_text()
-    assert "@AGENTS.md" in claude and "@LESSONS.md" in claude
+    # AGENTS.md rides on every turn; lessons come per task through ./securax brief (owner 2026-12-02: tokens)
+    assert "@AGENTS.md" in claude and "@LESSONS.md" not in claude and "./securax brief" in claude
     agents = (REPO / "AGENTS.md").read_text()
     assert "./securax route" in agents and "git add -A" in agents and "LESSONS.md" in agents
     cli = (REPO / "securax").read_text()
@@ -70,6 +71,12 @@ def test_share_counts_who_wrote_each_commit(tmp_path):
     assert not rep[0]["over_goal"]                                                   # under MIN_COMMITS: no lamp yet
     assert share.kind("x\n\nco-authored-by: claude") == "claude" and share.kind("autobuild: y") == "cheap"
     assert share.kind("fix the hub\n\nAssisted-by: SecuRAX open models (opencode, strong)") == "cheap"
+    built = "fix the hub\n\nBuilt-by: gemini/gemini-3.8-flash"
+    assert share.kind(built) == "cheap" and share.rung(built) == "gemini" and share.rung("autobuild: y") == "unknown"
+    assert share.rung("fix\n\nAssisted-by: Claude Sonnet subagent (path C)") == "path-c"
+    assert share.kind("fix\n\nAssisted-by: Claude Sonnet subagent") == "claude"
+    assert share.rung("x\n\nco-authored-by: claude") == "claude"
+    assert share.report([("2026-04", built), ("2026-04", "autobuild: y")])[0]["rungs"] == {"gemini": 1, "unknown": 1}
 
 
 def test_share_flags_a_single_ai_dependency_when_the_open_models_do_nothing():

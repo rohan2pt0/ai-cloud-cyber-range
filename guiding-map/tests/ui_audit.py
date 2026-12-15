@@ -19,6 +19,9 @@ exe = str(_pre[0]) if _pre else None          # CI: playwright's own chromium
 GM = pathlib.Path(__file__).resolve().parent.parent
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path("/tmp/gm-ui-audit")
 CONTRAST_JS = r"""() => {
+  /* measure the page at rest: finish every entrance animation (.reveal fades cards in over .5s) so a card caught
+     half-way is not counted as faded text (2026-12-08); endless ones (a breathing glow) are left running */
+  document.getAnimations().forEach(a => { try { if (isFinite(a.effect.getComputedTiming().endTime)) a.finish(); } catch (e) {} });
   function rgba(s){ const m=s.match(/rgba?\(([^)]+)\)/); if(!m) return null; const p=m[1].split(',').map(x=>parseFloat(x)); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; }
   function lum(c){ const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}; return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
   function blend(top,bot){ const a=top.a; return {r:top.r*a+bot.r*(1-a),g:top.g*a+bot.g*(1-a),b:top.b*a+bot.b*(1-a),a:1}; }
@@ -30,10 +33,10 @@ CONTRAST_JS = r"""() => {
   let n; while((n=walker.nextNode())){ const t=n.textContent.trim(); if(t.length<2) continue; const el=n.parentElement; if(!el||!el.offsetParent) continue;
     const r=el.getBoundingClientRect(); if(r.width<2||r.height<2) continue; if(seen.has(el)) continue; seen.add(el);
     const cs=getComputedStyle(el); if(cs.visibility==='hidden'||parseFloat(cs.opacity)<0.2) continue;
-    let fg=rgba(cs.color); if(!fg) continue; const bg=bgOf(el); fg=blend(fg,bg);
-    const L1=lum(fg),L2=lum(bg); const ratio=(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05);
+    let fg=rgba(cs.color); if(!fg) continue; let op=1; for(let e=el;e&&e.nodeType===1;e=e.parentElement){ op*=parseFloat(getComputedStyle(e).opacity)||0; } if(op<0.2) continue; /* hidden or mid fade-in */ const bg=bgOf(el); const solid=blend(fg,bg); fg.a*=op; /* faded text (opacity on it or a parent) is as faint as it looks (2026-12-08): counted apart, as a ratchet */ fg=blend(fg,bg);
+    const L1=lum(fg),L2=lum(bg); const ratio=(Math.max(L1,L2)+0.05)/(Math.min(L1,L2)+0.05); const S1=lum(solid); const solidRatio=(Math.max(S1,L2)+0.05)/(Math.min(S1,L2)+0.05);
     const size=parseFloat(cs.fontSize), bold=parseInt(cs.fontWeight)>=700; const need=(size>=24||(size>=18.66&&bold))?3:4.5;
-    if(ratio<need) out.push({t:t.slice(0,60),ratio:Math.round(ratio*100)/100,need,fg:cs.color,bg:'rgb('+Math.round(bg.r)+','+Math.round(bg.g)+','+Math.round(bg.b)+')',cls:el.className&&String(el.className).slice(0,40),style:(el.getAttribute('style')||'').slice(0,80)});
+    if(ratio<need) out.push({faded:solidRatio>=need,t:t.slice(0,60),ratio:Math.round(ratio*100)/100,need,fg:cs.color,bg:'rgb('+Math.round(bg.r)+','+Math.round(bg.g)+','+Math.round(bg.b)+')',cls:el.className&&String(el.className).slice(0,40),style:(el.getAttribute('style')||'').slice(0,80)});
   }
   return out; }"""
 def seed(pg):
@@ -44,6 +47,19 @@ def seed(pg):
       const e={},n={}; for(let i=0;i<14;i++){ const d=new Date(); d.setDate(d.getDate()-i); e[dKey(d)]=1+Math.floor(Math.random()*5); }
       n[dKey(new Date(Date.now()-86400000))]='slept late, skipped reading; good walk with family';
       localStorage.setItem('gm_energy',JSON.stringify(e)); localStorage.setItem('gm_notes',JSON.stringify(n)); }""")
+def reload_keeping_storage(pg, tries=4):
+    """Reload the page and keep what it stored. Chromium on a file:// page sometimes (about 1 reload in 8) hands the reloaded
+    page an EMPTY localStorage, even on a blank page with no app code in it; the app then seeds its example profile, and the
+    check that follows reads the example's tiles (2026-11-23). It is the engine's race, not the app's (60 reloads of a two-line
+    page lose ~5; over http none), so the test puts its own storage back and reloads once more, and says so if it never holds."""
+    snap = pg.evaluate("JSON.stringify(Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])))")
+    for _ in range(tries):
+        pg.reload()
+        # a lost store is not "no sovP": the reloaded page seeds its own example one, so look for every key we had
+        if pg.evaluate("(snap) => Object.keys(JSON.parse(snap)).every(k => localStorage.getItem(k) !== null)", snap):
+            return True
+        pg.evaluate("(snap) => { const o = JSON.parse(snap); localStorage.clear(); Object.keys(o).forEach(k => localStorage.setItem(k, o[k])); }", snap)
+    return False
 def _ui_rules_js() -> str:
     """The owner's UI rules, measured in a real browser (ui-rules-lint): the one copy lives in website/tests/ui_audit.py,
     loaded by path (that file imports nothing from here)."""
@@ -72,13 +88,22 @@ def main():
         pg.evaluate("gmQuickSetup()")
         for v in ["37", "220000", "120000", "4500000"]:
             pg.fill("#gmQin", v); pg.click("#gmQok"); pg.wait_for_timeout(120)
-        seed(pg); pg.reload(); pg.wait_for_timeout(1000)
+        seed(pg); chk("the reloaded page keeps what the person stored", reload_keeping_storage(pg)); pg.wait_for_timeout(1000)
         # life map fields a user would type, one in rupees by mistake (the runway bug)
-        pg.evaluate("gmLifeSet('fFixed','80000'); gmLifeSet('ef','400000'); gmLifeSet('fSip','30000'); gmLifeSet('fEF','10000')")
+        # spending is asked once, in My numbers (2026-11-19); the plan's own fields stay where they are
+        pg.evaluate("gmNumSet('exp','80000'); gmLifeSet('ef','400000'); gmLifeSet('fSip','30000'); gmLifeSet('fEF','10000')")
         # the number bar is the "Show everything" layout (start simple folds it away; test98)
-        v = pg.evaluate("gmSimple(false), [...document.querySelectorAll('#gmVitals > div')].map(d=>d.innerText.replace(/\\n/g,' '))")
+        # wait for the tile itself, not a fixed pause: a slow CI runner once read it before the re-render (2026-11-19)
+        pg.evaluate("gmSimple(false)")
+        # wait for the tile to show THIS buffer, not just any number: the example's figure once satisfied "any" (2026-11-23)
+        # Today, calm and risk-first (2026-12-10): on a phone the tiles wait in the closed "Your numbers" fold, so read their text
+        try: pg.wait_for_function("(function(r){var w=r&&r.gapM>0?r.months.toFixed(1)+'m':'';return !!w&&[...document.querySelectorAll('#gmVitals > div')].some(function(d){return d.textContent.indexOf(w.slice(0,-1))>=0;});})(window.gmRunway&&gmRunway())", timeout=8000)
+        except Exception: pass
+        v = pg.evaluate("[...document.querySelectorAll('#gmVitals > div')].map(d=>d.textContent.replace(/\\n/g,' '))")
         pg.evaluate("gmSimple(true)")
-        chk("runway is sane when the emergency fund is typed in rupees", any("5.0m" in x for x in v), v)
+        # the tile shows the one buffer every screen shows (gmRunway, owner 2026-11-20), and a rupee slip never reads as years
+        rw = pg.evaluate("(function(r){return r&&r.gapM>0?r.months.toFixed(1)+'m':''})(window.gmRunway&&gmRunway())")
+        chk("runway is sane when the emergency fund is typed in rupees", bool(rw) and 0 < float(rw[:-1]) < 120 and any(rw in x or (x.startswith(rw[:-1]) and "month" in x) for x in v), [rw, v])   # the tile may say "7.6 months" (today-design-fixes)
         # 2. quarterly check-in: wheel 8 taps -> pick 2 goals
         pg.evaluate("gmQuarter()"); pg.wait_for_timeout(150)
         for score in [6, 4, 5, 7, 6, 5, 3, 6]:
@@ -103,7 +128,7 @@ def main():
         (OUT / "life-os-rhythm.ics").write_text(ics)
         # 4. kids quick add
         pg.evaluate("goTab('kids')"); pg.wait_for_timeout(200)
-        pg.click("details.gm-kid-add > summary"); pg.fill("#gmKidN", "Aarav"); pg.fill("#gmKidD", "2021-06-14"); pg.click("button[onclick=\"gmKidAdd()\"]"); pg.wait_for_timeout(300); print("kids", pg.evaluate("JSON.stringify(P.kids)"))
+        pg.click("details.gm-kid-add > summary"); pg.fill("#gmKidN", "Aarav"); pg.fill("#gmKidD", "2021-06-14"); pg.click("button[data-gm=\"gmKidAdd\"]"); pg.wait_for_timeout(300); print("kids", pg.evaluate("JSON.stringify(P.kids)"))
         chk("a child is added from the Kids tab and the plan appears", "Aarav" in pg.inner_text("#sections"), pg.inner_text("#sections")[:150])
         # 5. integrations: honest labels, numbers pasted
         pg.evaluate("goTab('growth')"); pg.wait_for_timeout(200)
@@ -129,6 +154,7 @@ def main():
             offers:[{name:'Regulator - contract manager',ctc:3600000,mode:'salary',contract:true,nextPct:25,gates:{rung:'?',field:'y',commute:'y',paper:'?'},scores:{next:2,stable:2}},
                     {name:'Private - CISO',ctc:4200000,varPct:15,basicPct:40,pf:true,grat:true,health:true,mode:'salary',nextPct:40,gates:{rung:'y',field:'y',commute:'y',paper:'y'},scores:{next:4,stable:4,team:3,ai:4}}]})); }""")
         pg.evaluate("gmClose(); document.activeElement && document.activeElement.blur(); goTab('career')"); pg.wait_for_timeout(250)
+        pg.evaluate("document.querySelectorAll('#sections details').forEach(d=>d.open=true)")   # the calm tab folds the compass under More: open it, as a person would
         cs = pg.inner_text("#sections")   # visible text only: a hidden section must fail here
         chk("career: floor, target, FI and both offers render", all(x in cs for x in ["Floor", "Target CTC", "corpus"]) and pg.evaluate("[...document.querySelectorAll('#sections input')].filter(i=>i.offsetParent).map(i=>i.value).filter(v=>/Regulator - contract manager|Private - CISO/.test(v)).length") == 2, cs[:200])
         chk("career: the permanent CISO offer passes and is named in the call", "passes every must-have" in cs and "Private - CISO" in cs)
@@ -141,7 +167,7 @@ def main():
             pg.evaluate(f"S.theme='{theme}'; store('sovS',S); applyTheme(); renderAll()")
             for t in tabs:
                 pg.evaluate(f"goTab('{t}')"); pg.wait_for_timeout(150)
-                if t in ("ops", "career"):
+                if t in ("ops", "career", "life"):   # calm tabs fold their detail: audit what a person sees once it is open too
                     pg.evaluate("document.querySelectorAll('#sections details').forEach(d=>d.open=true)")
                 for item in pg.evaluate(CONTRAST_JS):
                     report["contrast"][f"{theme}:{t}"].append(item)
@@ -190,7 +216,10 @@ def main():
     errs = [x for x in report["errors"] if not any(n in x for n in noise)
             and not (x.startswith("console: Access to fetch at 'http://localhost") and "blocked by CORS policy" in x)]
     print(json.dumps({"errors": errs[:20], "checks": report["checks"]}, indent=1))
-    tot = sum(len(v) for v in report["contrast"].values())
+    tot = sum(1 for v in report["contrast"].values() for i in v if not i.get("faded"))
+    faded = sum(1 for v in report["contrast"].values() for i in v if i.get("faded"))
+    faded_max = json.loads((GM.parent / "governance" / "design.json").read_text("utf-8"))["rules"]["clarity"]["faded_text_max"]
+    print(f"faded text below contrast: {faded} (only goes down; at most {faded_max})")
     print("contrast failures:", tot)
     agg = collections.Counter()
     for k, v in report["contrast"].items():
@@ -198,11 +227,11 @@ def main():
     for (th, fg, bg, st), c in agg.most_common(40): print(c, th, fg, "on", bg, "|", st)
     json.dump({k: v for k, v in report["contrast"].items()}, open(OUT / "contrast.json", "w"), indent=1)
     failed = [c for c in report["checks"] if not c[1]]
-    summary = {"checks": len(report["checks"]), "failed": [c[0] for c in failed], "page_errors": errs, "contrast_failures": tot}
+    summary = {"checks": len(report["checks"]), "failed": [c[0] for c in failed], "page_errors": errs, "contrast_failures": tot, "faded_text": faded, "faded_text_max": faded_max}
     (OUT / "summary.json").write_text(json.dumps(summary, indent=1))
     print("ui-rule breaks:", len(report["rules"]))
     for r in report["rules"][:40]:
         print("ui rule:", r)
-    return 0 if not failed and not errs and not tot and not report["rules"] else 1
+    return 0 if not failed and not errs and not tot and faded <= faded_max and not report["rules"] else 1
 if __name__ == "__main__":
     sys.exit(main())
