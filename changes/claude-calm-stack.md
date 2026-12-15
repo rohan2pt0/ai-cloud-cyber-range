@@ -1,0 +1,1 @@
+The Stack tab is calm on a phone: the five layers as one picture, one Do this next card ranked by risk and one More fold (1.7 to 0.6 screens, 9 to 3 controls); every per-tab calm test now reads its limits from governance/visual_budget.json, and test_visual_budget.py fails a number raised against main.

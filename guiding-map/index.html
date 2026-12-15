@@ -8947,13 +8947,30 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function oneActionHTML() {
     var a = theOneAction();
     if (!a) return '<div class="info">Every layer of the stack is complete. Maintenance mode: run the cadence, hold the line.</div>';
-    return '<div style="background:var(--card);border:1px solid rgba(138,180,248,.42);border-radius:14px;padding:15px;margin-bottom:14px">'
+    return '<div class="gm-stack-one" style="background:var(--card);border:1px solid rgba(138,180,248,.42);border-radius:14px;padding:15px;margin-bottom:14px">'
       + '<div style="font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step' + (a.vital ? ' \u00b7 \u2605 most important' : '') + '</div>'
       + '<div style="font-size:15px;font-weight:700;line-height:1.5;margin:8px 0 4px;color:var(--text)">' + esc(a.text) + '</div>'
       + '<div style="font-size:11.5px;color:var(--muted);line-height:1.6">One thing at a time: this matters most for you right now. The rest waits below until this is done.</div>'
       + '<button class="btn btn-p" data-haptic="success" style="margin-top:10px" onclick="gmStackTg(\'' + a.layer.id + '\',' + a.idx + ')">Mark this done</button>'
       + focusBtnHTML(a.text) + '</div>';
   }
+  // The few facts the calm Stack needs (gmStackNext), read the same way the Stack reads them. Pure: nothing is written.
+  window.gmStackFacts = function () {
+    var a = theOneAction(), st = stackState();
+    return {
+      layers: STACK.map(function (L) {
+        var s = st[L.id] || {}, n = 0;
+        L.items.forEach(function (_, i) { if (s[i] || autoTicked(L.id, i)) n++; });
+        return { id: L.id, name: L.name, done: n, total: L.items.length };
+      }),
+      next: a ? { layer: a.layer.id, name: a.layer.name, idx: a.idx, text: a.text, vital: !!a.vital, base: STACK_RISK[a.layer.id] || 40 } : null,
+      focus: focusShow() && !focusRunning() && focusCount() < FOCUS_MAX
+    };
+  };
+  // One tap from a data-gm button ("L0:3"): the same tick as the row in the layer (gmStackTg), never a second store.
+  window.gmStackDone = function (arg) {
+    var m = /^(L\d+):(\d+)$/.exec(String(arg || "")); if (m) window.gmStackTg(m[1], +m[2]);
+  };
   function stackHTML() {
     var h = '<div class="section active">';
     var total = STACK.length ? Math.round(STACK.reduce(function (sum, L) { return sum + layerPct(L); }, 0) / STACK.length) : 0;
@@ -21417,7 +21434,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     else if (curTab === "deadlines") { box.innerHTML = deadlinesHTML(); }
     else if (curTab === "inbox") { box.innerHTML = inboxHTML(); }
     else if (curTab === "ops") { box.innerHTML = window.gmCalmTabHTML ? window.gmCalmTabHTML("ops", opsHTML()) : opsHTML(); }   // calm: the end of this file
-    else if (curTab === "stack") { box.innerHTML = stackHTML(); }
+    else if (curTab === "stack") { box.innerHTML = window.gmCalmTabHTML ? window.gmCalmTabHTML("stack", stackHTML()) : stackHTML(); }
     else if (curTab === "systems") { box.innerHTML = systemsHTML(); }
     else if (curTab === "life") { box.innerHTML = window.gmCalmTabHTML ? window.gmCalmTabHTML("life", lifeMapHTML()) : lifeMapHTML(); }
     else if (curTab === "breaks") { box.innerHTML = breaksHTML(); }
@@ -24794,7 +24811,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
    status line (your rhythm; lock, language and look; if something goes wrong; rarely needed). Career: the honest monthly
    package, ONE card (gmCareerNext), three plain rows and ONE closed fold. Nothing is deleted: every action stays in the page,
    inside a fold. The rankers are pure code over the person's own numbers (no AI). "Show everything" (gm_calm false) brings
-   the old layouts back. Held by tests/test332.js (Life map), test333.js (Ops) and test334.js (Career). */
+   the old layouts back. Held by tests/test332.js (Life map), test333.js (Ops) and test334.js (Career). The Stack (2026-12-14) takes the
+   same shape: the five layers as one picture, ONE card (gmStackNext: the lowest unfinished step, by risk) and ONE closed fold
+   holding the layers, the vital-few switch and how it works (test335.js). */
 (function () {
   "use strict";
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -24944,8 +24963,50 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + window.gmCalmFoldHTML("career", ps, inner) + '</div>';
   }
 
+  // ── Stack: what to do next, by risk. The lowest unfinished layer is the risk (identity and trust first: STACK_RISK, the same
+  //    numbers Today ranks it by). Pure: the facts in (gmStackFacts), the ranked candidates out. ──
+  window.gmStackNext = function (f) {
+    f = f || {}; var out = [], n = f.next, ly = f.layers || [];
+    if (n && n.text) {
+      var at = -1; ly.forEach(function (x, i) { if (x.id === n.layer) at = i; });
+      var L = ly[at] || {};
+      out.push({ id: "step", risk: (+n.base || 40) + (n.vital ? 4 : 0), title: n.text,
+        why: "Layer " + (at + 1) + " of " + (ly.length || 5) + ", " + n.name + ": the lowest one not built yet"
+          + (L.total ? ", " + L.done + " of " + L.total + " steps done." : ".") + " The layers above wait until it holds.",
+        act: { label: "Mark this done", gm: "gmStackDone", arg: n.layer + ":" + n.idx },
+        alt: f.focus ? { label: "Focus 25 min on this", gm: "gmFocusStart", arg: n.text } : null });
+    }
+    if (!out.length) out.push({ id: "fine", risk: 0, title: "Every layer of your stack is built", why: "Nothing needs you here. Run the cadence and hold the line.",
+      act: { label: "Look over the stack", gm: "gmCalmGo", arg: ".gm-calm-more" } });
+    return byRisk(out);
+  };
+  // The picture: five bars, built from the bottom up, and one plain line (counts, never a bare percent).
+  function stackPicHTML(f) {
+    var ly = f.layers || [], built = 0, cur = -1;
+    ly.forEach(function (x, i) { if (x.total && x.done >= x.total) built++; else if (cur < 0) cur = i; });
+    var bars = ly.map(function (x, i) {
+      var s = x.total && x.done >= x.total ? "done" : i === cur ? "next" : "later";
+      return '<i class="gm-stack-b" data-s="' + s + '"><b style="width:' + (x.total ? Math.round(x.done / x.total * 100) : 0) + '%"></b></i>';
+    }).join("");
+    var line = built + " of " + ly.length + " layers built", c = ly[cur];
+    var sub = c ? "Now building layer " + (cur + 1) + ", " + c.name + ": " + c.done + " of " + c.total + " steps" : "Your foundations are all in place";
+    return '<div class="gm-stack-pic" role="img" aria-label="' + esc(line + ". " + sub + ".") + '"><div class="gm-stack-bars" aria-hidden="true">' + bars + '</div>'
+      + '<div><div class="gm-stack-line">' + esc(line) + '</div><div class="gm-stack-sub">' + esc(sub) + '</div></div></div>';
+  }
+  function stackCalmHTML(html) {
+    var sec = parse(html); if (!sec) return html;
+    var f = call("gmStackFacts", {}) || {}, next = window.gmStackNext(f)[0];
+    take(sec, ".gm-hero");        // it led with a bare percent; the picture leads now
+    take(sec, ".gm-stack-one");   // the old next-step card: Do this next carries it, ranked by risk
+    var inner = sec.innerHTML.replace(/^\s+/, "");
+    var ps = parts(inner, [["road-col", "the five layers"], ["gmVitalOnly", "only the vital few"], ["gm-how", "how it works"]]);
+    if (!ps.length) ps = ["the full stack"];
+    return '<div class="section active gm-t2 gm-calm-tab" data-calm="stack">' + stackPicHTML(f) + window.gmCalmNextHTML(next)
+      + window.gmCalmFoldHTML("stack", ps, inner) + '</div>';
+  }
+
   // The one way in, from the render: calm unless the person chose "Show everything"; any slip shows the old layout.
-  var CALM = { life: lifeCalmHTML, ops: opsCalmHTML, career: careerCalmHTML };
+  var CALM = { life: lifeCalmHTML, ops: opsCalmHTML, career: careerCalmHTML, stack: stackCalmHTML };
   window.gmCalmTabHTML = function (tab, html) {
     if (!calmOn() || !CALM[tab]) return html;
     try { return CALM[tab](html); } catch (e) { try { console.log(e); } catch (x) {} return html; }
@@ -24957,7 +25018,17 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     st.textContent = "#sections details.gm-calm-grp{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:4px 14px;margin:10px 0 0}"
       + "#sections details.gm-calm-grp[open]{padding-bottom:12px}"
       + "#sections .gm-calm-grps{margin-top:6px}"
-      + "#sections .gm-calm-tab[data-calm=ops] > .gm-ops-status{margin-bottom:10px}";
+      + "#sections .gm-calm-tab[data-calm=ops] > .gm-ops-status{margin-bottom:10px}"
+      // the calm Stack's picture: five bars built from the bottom up; done in green, the layer being built in the chosen blue
+      + "#sections .gm-stack-pic{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:0 0 12px}"
+      + ".gm-stack-bars{display:flex;flex-direction:column-reverse;gap:4px;flex:0 0 64px}"
+      + ".gm-stack-b{display:block;height:8px;border-radius:4px;background:var(--cardAlt);overflow:hidden}"
+      + ".gm-stack-b b{display:block;height:100%;border-radius:inherit;background:var(--muted)}"
+      + ".gm-stack-b[data-s=done] b{background:var(--green)}"
+      + ".gm-stack-b[data-s=next]{box-shadow:inset 0 0 0 1px var(--sx-sel-solid)}"
+      + ".gm-stack-b[data-s=next] b{background:var(--sx-sel-solid)}"
+      + ".gm-stack-line{font-size:16px;font-weight:800;color:var(--text)}"
+      + ".gm-stack-sub{font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}";
     document.head.appendChild(st);
   } catch (e) {}
 })();

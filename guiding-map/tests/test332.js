@@ -6,6 +6,7 @@
 const fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom");
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const { budget, wordsShown } = require("./visual_budget"), BUD = budget("life");   // the limits live in governance/visual_budget.json and only go down
 const prof = () => ({ name: "Fake", dob: "1990-05-15", gross: 300000, net: 200000, exp: 120000, sav: 300000, earners: 2, partner: { gross: 150000, net: 110000 },
   loans: [{ type: "Home Loan", name: "Home Loan", emi: 40000, who: "partner", remaining: 1000000, rate: 8.5, tenure: 120 }], ret: 60, example: false });
 // Every action the Life map offered on origin/main before the change (collected with this same fake profile).
@@ -50,11 +51,11 @@ setTimeout(() => {
   ok("the map's numbers, you, the two of you and the parents sit inside the fold", !!folds[0].querySelector(".gm-life-in") && !!folds[0].querySelector(".gm-life-you")
     && !!folds[0].querySelector(".gm-nums") && !!folds[0].querySelector(".gm-life-parents"));
   const ctl = [...s.querySelectorAll("button, a[href], input, select, textarea, summary")].filter(el => shown(el, s));
-  ok("at most 8 controls in view before the fold opens", ctl.length <= 8, ctl.length + ": " + ctl.map(c => c.textContent.trim().slice(0, 20)).join("|"));
+  ok("at most " + BUD.controls + " controls in view before the fold opens (budget)", ctl.length <= BUD.controls, ctl.length + ": " + ctl.map(c => c.textContent.trim().slice(0, 20)).join("|"));
   // 4. plain words: no bare percent in view
   const leaf = [...s.querySelectorAll("*")].filter(el => !el.children.length && shown(el, s)).map(el => el.textContent).join(" ");
   ok("no percent on the default view", !/\d\s*%/.test(leaf), (leaf.match(/[^ ]*\d\s*%[^ ]*/g) || []).join(" "));
-  ok("the default view is short: under 200 words", leaf.split(/\s+/).filter(Boolean).length < 200, leaf.split(/\s+/).filter(Boolean).length);
+  ok("at most " + BUD.words + " words on the default view (budget)", wordsShown(s, shown) <= BUD.words, wordsShown(s, shown));
   // 5. nothing lost
   const now_ = names(s), missing = BEFORE.filter(n => !now_.has(n));
   ok("every action from before is still reachable (" + BEFORE.length + ")", missing.length === 0, missing.join(" "));
