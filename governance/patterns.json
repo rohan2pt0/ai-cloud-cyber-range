@@ -139,14 +139,14 @@
    "from": "Spotify shuffle",
    "evidence": "Spotify (713 million monthly users, Q3 2025) keeps shuffle one tap away on every playlist; variable rewards help when they reinforce why people came and harm when they become loops (UX Mag review; no controlled study of shuffle itself).",
    "source": "https://uxmag.com/articles/gamification-or-manipulation-understanding-the-ethics-of-engagement-loops",
-   "life_os": "A shuffle button where a list of ideas exists: the Thought for today (queue thought-shuffle), then rituals and ideas.",
+   "life_os": "A shuffle button where a list of ideas exists: the Thought for today has it (guiding-map/tests/test331.js); rituals and ideas next.",
    "guardrail": "Only on request; the daily default comes back each day; never on a core path.",
    "score": {
     "evidence": 1,
     "reach": 2,
     "effort": 1
    },
-   "state": "todo"
+   "state": "held"
   },
   {
    "id": "year-in-review",

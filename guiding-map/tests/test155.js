@@ -7,6 +7,8 @@ const t = new Date(); const iso = (days, y) => { const d = new Date(t.getFullYea
 const prof = { name: "Fake", dob: iso(40, 1989), pname: "Sam Example", pdob: iso(6, 1994), country: "India", cur: "INR", gross: 180000, net: 120000, exp: 80000, sav: 500000,
   kids: [{ name: "Kiddo", dob: iso(19, 2022) }], ret: 60, tsav: 20, example: false, earners: 2, partner: { net: 50000 },
   loans: [{ type: "Personal Loan", remaining: 84000, rate: 10, emi: 84000, tenure: 1 }, { type: "Home Loan", remaining: 5000000, emi: 40000, tenure: 300 }] };
+// the age at the next birthday, from the year that birthday falls in (a birthday 19 days away can fall next year)
+const turns = (days, y) => new Date(t.getFullYear(), t.getMonth(), t.getDate() + days).getFullYear() - y;
 const mm = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
 const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
   beforeParse(w) { w.localStorage.setItem("sovP", JSON.stringify(prof)); w.localStorage.setItem("gm_simple", "false"); w.localStorage.setItem("gm_mine_done", "true");
@@ -14,7 +16,7 @@ const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true
 setTimeout(() => {
   const w = dom.window, d = w.document;
   const L = w.gmComingUp();
-  ok("birthdays of the people at home come from the profile", L.some(x => /Sam turns 32/.test(x.t) && x.days === 6) && L.some(x => /Kiddo turns 4/.test(x.t)) && L.some(x => /Your birthday/.test(x.t)), JSON.stringify(L.map(x => [x.days, x.t])));
+  ok("birthdays of the people at home come from the profile", L.some(x => x.t === "Sam turns " + turns(6, 1994) && x.days === 6) && L.some(x => x.t === "Kiddo turns " + turns(19, 2022)) && L.some(x => /Your birthday/.test(x.t)), JSON.stringify(L.map(x => [x.days, x.t])));
   ok("a loan's last EMI shows, with what it frees up", L.some(x => /Personal Loan: last EMI/.test(x.t) && /84,000 a month frees up/.test(x.s)));
   ok("a long loan does not", !L.some(x => /Home Loan/.test(x.t)));
   ok("the month-end check-in is always there", L.some(x => x.kind === "checkin"));

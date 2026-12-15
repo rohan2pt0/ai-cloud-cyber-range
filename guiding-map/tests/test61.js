@@ -23,11 +23,13 @@ setTimeout(() => {
     return s;
   };
 
+  w.localStorage.setItem("gm_calm", "false");   // the full Stack keeps its hero; calm leads with the picture of the layers (test335)
   const stack = checkTab("stack", "Stack");
   const nextStatus = [...stack.querySelectorAll(".gm-status")].filter(x => x.textContent.trim() === "Next");
   ok("Stack: exactly one Next status", nextStatus.length === 1, stack.querySelectorAll(".gm-status").length + " statuses");
   ok("Stack: the hero shows the share of the whole stack", /%/.test((stack.querySelector(".gm-hero-u") || {}).textContent || ""));
 
+  w.localStorage.removeItem("gm_calm");
   const guide = checkTab("guide", "Guides");
   const search = guide.querySelector('input[aria-label="Search guides"]');
   ok("Guides: the search box is labelled Search guides", !!search);

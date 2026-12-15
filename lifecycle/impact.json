@@ -199,6 +199,7 @@
     "lifecycle/**",
     ".claude/settings.json",
     "tools/mutate.py",
+    "tools/all_green.py",
     "tools/mutate.json",
     "tools/mutate-baseline.json",
     "tools/changelog_fold.py",

@@ -299,3 +299,11 @@ def test_the_alert_folder_is_created_when_it_does_not_exist(tmp_path):
     path = tmp_path / "not" / "yet" / "refused-signins.jsonl"
     assert guard.RefusedSignins(1, 900, str(path), clock=Clock()).refused("192.0.2.9")
     assert path.exists() and len(path.read_text().splitlines()) == 1
+
+
+def test_an_address_value_is_read_only_up_to_64_characters():
+    """Mutation pins (tools/mutate.py): the length cap is applied before parsing, at exactly 64, and None is refused."""
+    from syncsvc import guard
+    assert guard._ip(None) is None and guard._ip("") is None
+    assert str(guard._ip(" " * 56 + "10.0.0.1")) == "10.0.0.1"           # 64 characters: read
+    assert guard._ip(" " * 57 + "10.0.0.1") is None                      # 65 characters: refused, though it parses
