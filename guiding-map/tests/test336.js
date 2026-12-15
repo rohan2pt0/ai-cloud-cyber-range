@@ -41,7 +41,7 @@ setTimeout(() => {
   ok("Today has a net worth tile", !!tile);
   ok("the net worth tile is calm: building, never low or red", !!tile && tile.getAttribute("data-state") === "building" && !/sx-state-(low|watch)/.test(tile.className)
     && !/var\(--red\)|var\(--amber\)/.test(tile.innerHTML), tile && tile.className + " " + tile.getAttribute("data-state"));
-  ok("it says the distance in plain words", !!tile && /building, [\d.]+ to go/.test(tile.textContent), tile && tile.textContent);
+  ok("it says the distance in plain words", !!tile && /building, [\d.]+ years of income to go/.test(tile.textContent), tile && tile.textContent);
   ok("Today shows no 'needs care' on the net worth number", !!s && ![...s.querySelectorAll("[aria-label^='Net worth']")].some(x => /needs care/.test(x.textContent) || x.getAttribute("data-state") === "low")
     && !(tile && /needs care/.test(tile.textContent + tile.getAttribute("aria-label"))));
   const attn = s && s.querySelector(".gm-vitals-attn");
