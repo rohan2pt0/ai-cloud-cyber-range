@@ -8220,20 +8220,22 @@
   function askHTML() {
     var h = '<div class="section active gm-ask">';
     h += '<div class="cat-t">Ask</div>';
-    h += '<div class="info">Your own AI answers; nothing leaves your machines.</div>';
+    h += '<div class="info" id="askPromise">Your own AI answers; nothing leaves your machines.</div>';
     h += '<textarea id="askQ" oninput="gmAskPick(this.value)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===\'Enter\'){event.preventDefault();gmAsk();}" placeholder="Ask anything about your money, plans or safety" aria-label="Your question" class="gm-ask-q"></textarea>';
     h += '<div class="gm-ask-row"><div id="askWhoLine">Answering as <b id="askWho">' + esc(askName(askAgent)) + '</b> · <button class="gm-link" style="min-height:44px;padding:0 4px" data-gm="gmAskChange">change</button></div>'
       + '<button id="askBtn" class="sx-b-fill" data-gm="gmAsk">Send</button></div>';
     h += askStartersHTML();
     h += '<div id="askOut" class="info ask-md" style="display:none;margin-top:10px"></div>';
     h += '<div id="askFb" class="row" style="display:none;gap:8px;align-items:center;margin-top:8px"><span class="info" style="margin:0;padding:0">Useful?</span><button class="btn btn-s" data-gm="gmAskFb" data-arg="up">👍</button><button class="btn btn-s" data-gm="gmAskFb" data-arg="down">👎</button><button class="btn btn-s" data-gm="gmAskCopy">Copy answer</button><span class="info" style="margin:0;padding:0" id="askFbMsg"></span></div>';
-    h += '<div id="askStatus" class="info" style="margin-top:10px;display:flex;align-items:center;gap:7px"><span style="color:var(--muted)">●</span> Checking if your local AI is ready…</div>';
+    // The status sits above the action that works now (kz1-ask-without-laptop, 2026-12-15): until a model is known to answer, the tab
+    // opens in its no-laptop layout, so the first tap always works; gmAskPing then switches Send on.
+    h += '<div id="askStatus" class="info" role="status" style="margin-top:10px;display:flex;align-items:center;gap:7px">' + askStatusHTML("muted", ASK_SAY.checking) + '</div>';
 
     // Everything but the question waits under two lines (2026-12-10): More tools (the decision tool, the scan, recent
     // questions) and Connection. Inside More each tool is open, so every action is two taps away at most.
     h += '<details id="askMoreTools" class="sx-fold gm-ask-more"><summary class="sx-row"><div><b>More tools</b></div><span class="sx-val">' + SXI.chev + '</span></summary><div class="gm-ask-in">';
     h += '<div class="gm-ask-tool" id="askIntelCard"><h4>Decide the community-proven way</h4><div>'
-      + '<div class="info">Write what you want to decide. It waits in Notes, so nothing is lost.</div>'
+      + '<div class="info">Write what you want to decide; it waits in Notes.</div>'
       + '<input id="intelQuestion" aria-label="What do you want to decide?" placeholder="What do you want to decide?" style="width:100%;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit">'
       + '<button class="btn btn-s" data-intel-ask data-gm="gmIntelAsk" style="margin-top:8px">Keep this question</button>'
       + '<div id="intelAskOut" style="margin-top:8px"></div>'
@@ -8335,7 +8337,9 @@
   };
   // Whether the estate's AI can be reached: reachable shows the box as usual; unreachable replaces it with one calm card.
   window.gmAskReach = function (on) {
-    ["askQ", "askWhoLine", "askBtn", "askStatus", "askStarters"].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = on ? "" : "none"; });
+    on = on === true;   // not yet known counts as no laptop: Send is never the primary until a model answers
+    var sb = document.getElementById("askBtn"); if (sb) sb.className = on ? "sx-b-fill" : "btn btn-s";
+    ["askPromise", "askQ", "askWhoLine", "askBtn", "askStarters"].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = on ? "" : "none"; });
     var off = document.getElementById("askOff"); if (off) off.style.display = on ? "none" : "";
     // No laptop: the on-device tools open and lead, the decision tool first with its Keep as the one primary; a laptop:
     // they fold away as before (owner 2026-12-02; calm 2026-12-10).
@@ -8382,6 +8386,14 @@
   function askStatusHTML(colour, msg) {
     return '<span style="color:var(--' + colour + ');font-size:15px;flex-shrink:0">●</span> <span>' + msg + '</span>';
   }
+  // What the status line says, in plain words, above the action: what is happening and what still works (no blame).
+  var ASK_SAY = {
+    checking: "Looking for your laptop. These work on this phone now:",
+    off: "Your laptop is off, so questions wait. These work on this phone:",
+    starting: "Your AI is starting on your laptop (a few minutes). These work meanwhile:",
+    ready: "Ready: your own AI is on"
+  };
+  var askRetry = 0;
   window.gmAskPing = function () {
     var el = document.getElementById("askStatus"); if (!el) return;
     var ctl = null, done = false;
@@ -8389,15 +8401,17 @@
     (askGw() ? fetch(askGw().replace(/\/$/, "") + "/healthz", ctl ? { signal: ctl.signal } : {}) : Promise.reject(new Error("no laptop")))
       .then(function (r) {
         done = true;
-        window.gmAskReach(true);
-        el.innerHTML = r && r.ok
-          ? askStatusHTML("green", "Ready: your own AI is on")
-          : askStatusHTML("amber", "Your own AI is starting (first run downloads ~1 GB, about 2–5 min). Try your question in a minute.");
+        var up = !!(r && r.ok);
+        window.gmAskReach(up);
+        el.innerHTML = up ? askStatusHTML("green", ASK_SAY.ready) : askStatusHTML("amber", ASK_SAY.starting);
+        // Starting: look again by itself (bounded), so Send switches on without a reload.
+        if (up) askRetry = 0;
+        else if (askRetry++ < 20) setTimeout(function () { if (document.getElementById("askStatus") === el) window.gmAskPing(); }, 15000);
       })
       .catch(function () {
         done = true;
         window.gmAskReach(false);
-        el.innerHTML = askStatusHTML("muted", "Needs your SecuRAX laptop running. <button class=\"gm-link\" style=\"min-height:44px;padding:0 6px\" onclick=\"gmAskShowConn()\">Set up once</button>");
+        el.innerHTML = askStatusHTML("muted", ASK_SAY.off);
       });
   };
   // An Ask error as an alert (premium.alerts): what happened as the title, why and the next step as the body.
@@ -13685,7 +13699,7 @@
     if (old) old.parentNode.removeChild(old);
     var simpleNow = G("gm_simple", true) !== false;   // start simple: the numbers wait under "More for today" (simpleToday)
     if (!phone() && !simpleNow) document.body.insertAdjacentHTML("beforeend", vitalsHTML());   // on a phone the vitals sit at the top of Today
-    if (curTab === "ask") { box.innerHTML = askHTML(); try { gmAskPing(); } catch (e) {} }
+    if (curTab === "ask") { box.innerHTML = askHTML(); try { gmAskReach(null); gmAskPing(); } catch (e) {} }
     else if (curTab === "guide") { box.innerHTML = guidesHTML(); }
     else if (curTab === "deadlines") { box.innerHTML = deadlinesHTML(); }
     else if (curTab === "inbox") { box.innerHTML = inboxHTML(); }
