@@ -93,6 +93,16 @@ docker_res(){
   [ -n "$_c" ] && [ "$_c" -gt 0 ] 2>/dev/null || _c="$(nproc 2>/dev/null || echo 4)"
   echo "$_m $_c"
 }
+# pg_user_data — how many tables and databases of your own the VulnBank range Postgres holds: 0 means safe to move
+# to a new major version. Prints the number and returns 0; prints "unknown" and returns 2 when that container is not running.
+pg_user_data(){
+  local cid n
+  cid="$(docker ps -q --filter label=com.docker.compose.project=vulnbank-range --filter label=com.docker.compose.service=postgres 2>/dev/null | head -1)"
+  [ -n "$cid" ] || { echo unknown; return 2; }
+  n="$(docker exec "$cid" psql -U range -d range -tAc "select (select count(*) from pg_tables where schemaname not in ('pg_catalog','information_schema')) + (select count(*) from pg_database where datname not in ('postgres','range','template0','template1'));" 2>/dev/null | tr -d '[:space:]')" || n=""
+  case "$n" in ''|*[!0-9]*) echo unknown; return 2 ;; esac
+  echo "$n"; return 0
+}
 # autosize — ELASTIC resources: size Ollama + lite mode to what Docker can actually use RIGHT NOW, on every start.
 # Re-evaluated each `up`, so raising the WSL/Docker memory cap (or closing other apps) is picked up automatically.
 # Opt out with SECURAX_AUTOSIZE=0; pin the chat model with LOCAL_MODEL_PIN=1.
@@ -610,6 +620,12 @@ URLS
     if command -v free >/dev/null; then MEM=$(free | awk '/Mem:/{printf "%d",$3/$2*100}'); echo "  RAM used:  ${MEM}%  $([ "${MEM:-0}" -ge 90 ] && echo '⚠ >90% — close apps / use local-fast model' || echo 'ok')"; fi
     gcurl -fsS $(gw_url)/healthz >/dev/null 2>&1 && echo "  gateway:   healthy" || echo "  gateway:   down (run ./securax up)"
     web_up hub 8088 && echo "  guiding map: up" || echo "  guiding map: down"
+    _pgd="$(pg_user_data 2>/dev/null || true)"
+    case "$_pgd" in
+      0) echo "  postgres:  Postgres holds no data of yours: safe to move to a new major version" ;;
+      ''|unknown|*[!0-9]*) echo "  postgres:  Postgres is not running — skipped" ;;
+      *) echo "  postgres:  Postgres holds $_pgd tables or databases of yours: back up first (./securax backup)" ;;
+    esac
     if tls_on; then python3 "$ROOT/governance/tls.py" status >/dev/null 2>&1 && echo "  encryption: HTTPS edge healthy" || echo "  encryption: ⚠ HTTPS edge needs attention — run  ./securax tls status"
     else echo "  encryption: ⚠ plain HTTP — run  ./securax tls on"; fi
     if guard_broken; then
@@ -1849,8 +1865,16 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
       [ -n "$F" ] || { C "No clean backup found in $(ev SECURAX_BACKUP_DIR "$ROOT/backups")$( [ -n "$(ev SECURAX_OFFSITE_DIR)" ] && echo " or $(ev SECURAX_OFFSITE_DIR)")."; exit 1; }
       C "Restoring the newest clean backup: $F"
     fi
-    [ -f "$F" ] || { echo "usage: ./securax restore latest | <backup.tar.gz[.gpg]> [--yes] [--keyfile PATH]   (latest = the newest backup not marked -SUSPECT)"; exit 1; }
-    YES=0; RKEY=""; _prev=""; for _a in "${@:3}"; do { [ "$_a" = "--yes" ] && YES=1; }; [ "$_prev" = "--keyfile" ] && RKEY="$_a"; _prev="$_a"; done
+    [ -f "$F" ] || { echo "usage: ./securax restore latest | <backup.tar.gz[.gpg]> [--yes] [--only n8n] [--keyfile PATH]   (latest = the newest backup not marked -SUSPECT; --only n8n restores just the n8n data volume)"; exit 1; }
+    YES=0; RKEY=""; ONLY=""; ONLY_SEEN=0; _prev=""; for _a in "${@:3}"; do
+      { [ "$_a" = "--yes" ] && YES=1; }
+      [ "$_prev" = "--keyfile" ] && RKEY="$_a"
+      if [ "$_prev" = "--only" ]; then ONLY="$_a"; ONLY_SEEN=1; fi
+      case "$_a" in --only=*) C "Use  --only n8n  with a space. Nothing was changed."; exit 1 ;; esac
+      _prev="$_a"
+    done
+    if [ "$_prev" = "--only" ]; then C "--only needs a value:  ./securax restore latest --only n8n"; exit 1; fi
+    if [ "$ONLY_SEEN" = 1 ] && [ "$ONLY" != n8n ]; then C "Only --only n8n is supported (it restores just the n8n data volume). Nothing was changed."; exit 1; fi
     PTMP="$(mktemp -d)"; trap 'rm -rf "$PTMP" "${STG:-}"; gpg_cleanup' EXIT
     case "$F" in *.gpg)
       gpg_prepare && backup_key "$PTMP" open "$RKEY" || exit 1
@@ -1865,12 +1889,16 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
     STG="$(mktemp -d)"
     tar xzf "$F" -C "$STG" || { C "Could not unpack the backup."; exit 1; }
     ( cd "$STG" && sha256sum -c SHA256SUMS >/dev/null 2>&1 ) || { C "Backup checksum mismatch — file is damaged. Nothing was changed."; exit 1; }
+    if [ -n "$ONLY" ]; then rm -f "$STG"/sprout-secrets.tgz "$STG"/vault.tgz "$STG"/tls-ca.tgz "$STG"/records.tgz "$STG"/env; fi   # --only n8n: leave every private part alone
     # A volume's name comes from a file name inside the backup and goes into a shell line below: accept plain volume
     # names only, and check every one BEFORE anything is stopped or emptied.
+    _N8NV=0
     for T in "$STG"/vol-*.tgz; do
       [ -f "$T" ] || continue; V="$(basename "$T" .tgz)"; V="${V#vol-}"
+      if [ -n "$ONLY" ]; then case "$V" in *_n8n) _N8NV=1 ;; *) continue ;; esac; fi
       case "$V" in ""|[!A-Za-z0-9]*|*[!A-Za-z0-9_.-]*) C "This file names a data volume that ./securax backup would never write, so it is not restored. Nothing was changed."; exit 1 ;; esac
     done
+    if [ -n "$ONLY" ] && [ "$_N8NV" != 1 ]; then C "That backup has no n8n data volume (*_n8n) to restore. Nothing was changed."; exit 1; fi
     # The private registers unpack into the code folder: a file that holds anything outside vault/ could replace the code this
     # command runs next, so it is refused (./securax backup writes vault/ and nothing else).
     if [ -f "$STG/vault.tgz" ] && tar tzf "$STG/vault.tgz" 2>/dev/null | grep -qvE '^vault(/|$)'; then
@@ -1880,6 +1908,7 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
     "$0" down >/dev/null 2>&1 || true
     for T in "$STG"/vol-*.tgz; do
       [ -f "$T" ] || continue; V="$(basename "$T" .tgz)"; V="${V#vol-}"
+      if [ -n "$ONLY" ]; then case "$V" in *_n8n) ;; *) continue ;; esac; fi
       # Never empty a volume under a running part (the stop above does not reach every add-on): stop whoever holds it first.
       _busy="$(docker ps -q --filter "volume=$V" 2>/dev/null || true)"
       if [ -n "$_busy" ] && ! docker stop $_busy >/dev/null 2>&1; then
@@ -1909,6 +1938,9 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
       cp "$STG/env" "$ROOT/local/compose/.env"; chmod 600 "$ROOT/local/compose/.env" 2>/dev/null || true; echo "  ✔ restored .env"
     fi
     rm -rf "$STG" "$PTMP"; gpg_cleanup; trap - EXIT      # exec below skips the EXIT trap: do not leave the unpacked backup (it holds your keys) in /tmp
+    # --only n8n is used by update's rollback BEFORE it moves back to the previous version: restarting here would start the
+    # newer n8n on the restored data and migrate it forward again. So it stops here; the caller (or the person) starts it.
+    if [ -n "$ONLY" ]; then C "✔ n8n data restored. Start the estate with  ./securax up"; exit 0; fi
     C "Restarting…"; exec "$0" up
     ;;
   watch)
@@ -1979,6 +2011,7 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
     git -C "$ROOT" diff --quiet -- local/compose/litellm-config.yaml 2>/dev/null || git -C "$ROOT" checkout -- local/compose/litellm-config.yaml
     PREV="$(git -C "$ROOT" rev-parse HEAD)"
     CLEAN=0; [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no 2>/dev/null)" ] && CLEAN=1
+    SAFE=0
     # 1) a safety copy, only when there is a running estate with data (never blocks the update)
     _alive=0; for _i in 1 2 3; do gcurl -fsS -m 10 $(gw_url)/healthz >/dev/null 2>&1 && { _alive=1; break; }; sleep 2; done
     [ "$_alive" = 1 ] || C "  (no running estate answered its health check — skipping the safety backup; run ./securax backup yourself first if the estate holds data)"
@@ -1990,9 +2023,9 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
       _BD="$(ev SECURAX_BACKUP_DIR "$ROOT/backups")"
       _RECENT="$(find "$_BD" -maxdepth 1 -name 'securax-*.tar.gz*' ! -name '*-SUSPECT*' -mmin -120 2>/dev/null | head -1 || true)"
     fi
-    if [ "$_alive" = 1 ] && [ -n "$_RECENT" ]; then C "  ✔ tonight's backup (under 2 hours old) is the safety copy: $(basename "$_RECENT")"; _alive=0; fi
+    if [ "$_alive" = 1 ] && [ -n "$_RECENT" ]; then C "  ✔ tonight's backup (under 2 hours old) is the safety copy: $(basename "$_RECENT")"; SAFE=1; _alive=0; fi
     if [ "$_alive" = 1 ]; then
-      if SAFE_OUT="$("$0" backup 2>&1)"; then C "  ✔ backup taken first: $(printf '%s' "$SAFE_OUT" | tail -1)"; else C "  (could not take a backup — continuing; your data volumes are not touched by an update). Reason: $(printf '%s' "${SAFE_OUT:-the backup stopped without a message; run ./securax backup to see it}" | tail -c 300)"; fi
+      if SAFE_OUT="$("$0" backup 2>&1)"; then SAFE=1; C "  ✔ backup taken first: $(printf '%s' "$SAFE_OUT" | tail -1)"; else C "  (could not take a backup — continuing; your data volumes are not touched by an update). Reason: $(printf '%s' "${SAFE_OUT:-the backup stopped without a message; run ./securax backup to see it}" | tail -c 300)"; fi
     fi
     if [ -n "$STABLE_TO" ]; then
       _PULL="$(git -C "$ROOT" checkout -q --detach "$STABLE_TO" 2>&1)" || { C "Could not switch to the release $STABLE_TO: $(printf '%s' "$_PULL" | tail -1)"; exit 1; }
@@ -2028,8 +2061,19 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
     # 2) the new version did not come up healthy: go back to the one that did
     if [ "$PREV" != "$NEW" ] && [ "$CLEAN" = 1 ]; then
       C "⚠ The new version did not start healthy. Rolling back to $(git -C "$ROOT" rev-parse --short "$PREV") (your data is untouched)…"
-      git -C "$ROOT" reset --hard "$PREV" >/dev/null 2>&1
+      # n8n migrates its database forward on first start, so an older n8n cannot read it. When this update raised n8n's
+      # major version, put n8n's data back from the safety copy BEFORE the reset, with this (newer) script, which knows --only n8n.
+      _N8N_RAISED=0; python3 "$ROOT/governance/n8n_major.py" "$PREV" "$NEW" >/dev/null 2>&1 && _N8N_RAISED=1
       "$0" down || true
+      if [ "$_N8N_RAISED" = 1 ]; then
+        if [ "$SAFE" = 1 ] && "$0" restore latest --yes --only n8n; then
+          C "✔ n8n data went back to the safety copy, so the previous n8n can read it."
+        else
+          C "⚠ n8n may not start on the previous version: run  ./securax restore latest"
+          tell "The update was rolled back, but n8n's data may need the safety copy: run ./securax restore latest on the laptop."
+        fi
+      fi
+      git -C "$ROOT" reset --hard "$PREV" >/dev/null 2>&1
       if SECURAX_NO_OPEN=1 "$0" up && gcurl -fsS -m 10 $(gw_url)/readyz >/dev/null 2>&1; then
         C "✔ Rolled back: the previous version is running again. Please report the failed update (it was $(git -C "$ROOT" rev-parse --short "$NEW"))."
         tell "The overnight update to $(git -C "$ROOT" rev-parse --short "$NEW") did not start healthy, so the previous version is running again. Nothing is lost."
