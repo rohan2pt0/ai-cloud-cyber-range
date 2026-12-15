@@ -6,6 +6,7 @@
 const { JSDOM } = require("jsdom");
 const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const { budget, wordsShown } = require("./visual_budget"), BUD = budget("ask");   // the limits live in governance/visual_budget.json and only go down
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL", m); } };
 const tick = () => new Promise((r) => setTimeout(r, 80));
@@ -39,7 +40,7 @@ function longParas(w, root) {
   root.querySelectorAll("p,div,span,li,label,b,small,h2,h3,h4").forEach((el) => {
     if (hidden(w, el, root)) return;
     const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ").trim();
-    if (own.split(/\s+/).filter(Boolean).length > 25) out.push(own.slice(0, 80));
+    if (own.split(/\s+/).filter(Boolean).length > BUD.paragraph_words) out.push(own.slice(0, 80));
   });
   return out;
 }
@@ -53,7 +54,7 @@ setTimeout(async () => {
     w.fetch = (u, o) => { if (o && o.method === "POST") posts++; return Promise.resolve({ ok: true, json: () => Promise.resolve({}) }); };
     w.gmAskPing(); await tick();
     let s = sec(), vis = visibleControls(w, s);
-    ok(vis.length <= 8, "with a laptop: at most 8 controls before any fold (got " + vis.length + ": " + vis.map(label).join(" | ") + ")");
+    ok(vis.length <= BUD.controls, "with a laptop: at most " + BUD.controls + " controls before any fold, budget (got " + vis.length + ": " + vis.map(label).join(" | ") + ")");
     ok(vis[0] && vis[0].id === "askQ", "with a laptop: the question box is the first control (got " + (vis[0] && label(vis[0])) + ")");
     let prim = vis.filter((e) => e.matches(".sx-b-fill, .btn.primary, .btn-p"));
     ok(prim.length === 1 && prim[0].id === "askBtn" && /Send/.test(prim[0].textContent), "with a laptop: exactly one primary, Send (got " + prim.map(label).join("|") + ")");
@@ -63,7 +64,7 @@ setTimeout(async () => {
     ok(st.length >= 1 && st.length <= 4, "one to four starters (got " + st.length + ")");
     ok(st.every((b) => b.textContent.length <= 80), "each starter is short");
     const lp = longParas(w, s);
-    ok(lp.length === 0, "with a laptop: no paragraph over 25 words: " + lp.join(" / "));
+    ok(lp.length === 0, "with a laptop: no paragraph over " + BUD.paragraph_words + " words: " + lp.join(" / "));
     // a starter fills the box and picks who answers; nothing is sent until Send
     const q = doc.getElementById("askQ");
     if (st[0]) st[0].click();
@@ -77,11 +78,13 @@ setTimeout(async () => {
     w.fetch = () => Promise.reject(new Error("offline"));
     w.gmAskPing(); await tick();
     s = sec(); vis = visibleControls(w, s);
-    ok(vis.length <= 8, "with no laptop: at most 8 controls before any fold (got " + vis.length + ": " + vis.map(label).join(" | ") + ")");
+    ok(vis.length <= BUD.controls, "with no laptop: at most " + BUD.controls + " controls before any fold, budget (got " + vis.length + ": " + vis.map(label).join(" | ") + ")");
     ok(vis[0] && vis[0].id === "intelQuestion", "with no laptop: the decision box is the first control (got " + (vis[0] && label(vis[0])) + ")");
     prim = vis.filter((e) => e.matches(".sx-b-fill, .btn.primary, .btn-p"));
     ok(prim.length === 1 && prim[0].hasAttribute("data-intel-ask"), "with no laptop: exactly one primary, Keep this question (got " + prim.map(label).join("|") + ")");
-    ok(longParas(w, s).length === 0, "with no laptop: no paragraph over 25 words: " + longParas(w, s).join(" / "));
+    const nw = wordsShown(s, (el, r) => !hidden(w, el, r));
+    ok(nw <= BUD.words, "with no laptop: at most " + BUD.words + " words, budget (got " + nw + ")");
+    ok(longParas(w, s).length === 0, "with no laptop: no paragraph over " + BUD.paragraph_words + " words: " + longParas(w, s).join(" / "));
     ok(!hidden(w, doc.getElementById("askOff"), s), "with no laptop: the one quiet set-up line shows");
     // reachability: every earlier action, behind at most one fold (two taps)
     const all = [...s.querySelectorAll("[data-gm],[onclick]")];

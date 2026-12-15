@@ -6,6 +6,7 @@
 const { JSDOM } = require("jsdom");
 const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const { budget } = require("./visual_budget"), BUD = budget("menu");   // the limits live in governance/visual_budget.json and only go down
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL", m); } };
 // Every action the Menu offered on origin/main (collected from the rendered sheet: a backup never saved, and one saved
@@ -32,7 +33,7 @@ setTimeout(() => {
     const hdr = doc.querySelector("#dash > header");
     ok(hdr && hdr.querySelector(".logo-ring") && hdr.querySelector(".lt1"), "the header keeps the monogram and the title");
     const shown = [...hdr.querySelectorAll("button, a")].filter((b) => w.getComputedStyle(b).display !== "none" && !b.closest(".logo"));
-    ok(shown.length <= 2, "at most two actions in the header (got " + shown.map((b) => b.getAttribute("aria-label") || b.textContent.trim()).join(" | ") + ")");
+    ok(shown.length <= BUD.header_actions, "at most " + BUD.header_actions + " actions in the header, budget (got " + shown.map((b) => b.getAttribute("aria-label") || b.textContent.trim()).join(" | ") + ")");
     ok(shown.some((b) => b.classList.contains("gm-find-btn")) && shown.some((b) => b.classList.contains("gm-menu-btn")), "the two are Find and the Menu");
     ok(shown.every((b) => !/Notes|Goals|Ask|Today/.test(b.textContent)), "nothing in the header repeats the bottom bar");
     const css = [...doc.querySelectorAll("style")].map((x) => x.textContent).join("\n");
@@ -45,11 +46,11 @@ setTimeout(() => {
       ok(!!ov && /Menu/.test(ov.textContent), label + ": the Menu opens");
       acts(ov).forEach(({ e, a }) => BEFORE.forEach((fn) => { if (a.indexOf(fn) >= 0 && closed(e, ov) <= 1) reach[fn] = 1; }));
       const rows = [...ov.querySelectorAll(".sx-row")];
-      const wordy = rows.filter((r) => { const b = r.querySelector("b"); return !b || b.textContent.trim().split(/\s+/).length > 5 || [...r.querySelectorAll("span:not(.sx-val)")].length; });
+      const wordy = rows.filter((r) => { const b = r.querySelector("b"); return !b || b.textContent.trim().split(/\s+/).length > BUD.label_words || [...r.querySelectorAll("span:not(.sx-val)")].length; });
       ok(wordy.length === 0, label + ": every row is a plain title, no explanation (" + wordy.map((r) => r.textContent.trim().slice(0, 30)).join(" / ") + ")");
       ok(rows.filter((r) => !r.matches("[role=switch]")).every((r) => r.querySelector("svg")), label + ": every row has a line icon");
       const heads = [...ov.querySelectorAll(".sx-head")].map((h) => h.textContent.trim());
-      ok(heads.length >= 3 && heads.every((h) => h.split(/\s+/).length <= 3), label + ": short group headings (" + heads.join(" | ") + ")");
+      ok(heads.length >= 3 && heads.every((h) => h.split(/\s+/).length <= BUD.heading_words), label + ": short group headings (" + heads.join(" | ") + ")");
       // irreversible last, after every safe row
       const all = [...ov.querySelectorAll("button")];
       const danger = all.filter((b) => /Erase|Reset|Overwrite/i.test(b.textContent));

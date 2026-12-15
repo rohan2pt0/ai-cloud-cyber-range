@@ -5,6 +5,7 @@
 const fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom");
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const { budget, wordsShown } = require("./visual_budget"), BUD = budget("ops");   // the limits live in governance/visual_budget.json and only go down
 const prof = () => ({ name: "Fake", dob: "1990-05-15", gross: 300000, net: 200000, exp: 120000, sav: 300000, earners: 2, partner: { gross: 150000, net: 110000 },
   loans: [{ type: "Home Loan", name: "Home Loan", emi: 40000, who: "partner", remaining: 1000000, rate: 8.5, tenure: 120 }], ret: 60, example: false });
 // Every action the Ops tab offered on origin/main before the change (collected with this same fake profile).
@@ -52,9 +53,10 @@ setTimeout(() => {
   ok("the rare group: advanced tools, glossary, the danger zone", inG(3, ".gm-ops-adv") && inG(3, ".gm-ops-gloss") && inG(3, ".gm-danger"));
   // 3. what is in view
   const btn = [...s.querySelectorAll("button")].filter(el => shown(el, s));
-  ok("at most 4 buttons in view", btn.length <= 4, btn.length + ": " + btn.map(c => c.textContent.trim().slice(0, 20)).join("|"));
+  ok("at most " + BUD.buttons_first_screen + " buttons in view (budget)", btn.length <= BUD.buttons_first_screen, btn.length + ": " + btn.map(c => c.textContent.trim().slice(0, 20)).join("|"));
   const ctl = [...s.querySelectorAll("button, a[href], input, select, textarea, summary")].filter(el => shown(el, s));
-  ok("at most 8 controls in view", ctl.length <= 8, ctl.length);
+  ok("at most " + BUD.controls + " controls in view (budget)", ctl.length <= BUD.controls, ctl.length);
+  ok("at most " + BUD.words + " words on the default view (budget)", wordsShown(s, shown) <= BUD.words, wordsShown(s, shown));
   const leaf = [...s.querySelectorAll("*")].filter(el => !el.children.length && shown(el, s)).map(el => el.textContent).join(" ");
   ok("no percent on the default view", !/\d\s*%/.test(leaf));
   // 4. nothing lost

@@ -5,6 +5,7 @@
 const { JSDOM } = require("jsdom");
 const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const { budget, wordsShown } = require("./visual_budget"), BUD = budget("notes");   // the limits live in governance/visual_budget.json and only go down
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL", m); } };
 // Every action the Notes tab offered on origin/main (collected with data in every state: to decide, vital, late, notes,
@@ -53,7 +54,7 @@ function longParas(w, root) {
   root.querySelectorAll("p,div,span,li,label,b,small,h2,h3,h4").forEach((el) => {
     if (hidden(el, root)) return;
     const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ").trim();
-    if (own.split(/\s+/).filter(Boolean).length > 25) out.push(own.slice(0, 80));
+    if (own.split(/\s+/).filter(Boolean).length > BUD.paragraph_words) out.push(own.slice(0, 80));
   });
   return out;
 }
@@ -66,13 +67,13 @@ setTimeout(() => {
     const s = sec();
     ok(s && /Notes/.test(s.querySelector("h2").textContent), "the Notes tab renders");
     const vis = visibleControls(s);
-    ok(vis.length <= 8, "at most 8 controls before any fold (got " + vis.length + ": " + vis.map((e) => (e.textContent || e.placeholder || "").trim().slice(0, 18)).join(" | ") + ")");
+    ok(vis.length <= BUD.controls, "at most " + BUD.controls + " controls before any fold, budget (got " + vis.length + ": " + vis.map((e) => (e.textContent || e.placeholder || "").trim().slice(0, 18)).join(" | ") + ")");
     ok(vis[0] && vis[0].id === "ibFind" && vis[0].type === "search", "the search box is the first control (got " + (vis[0] && (vis[0].id || vis[0].tagName)) + ")");
     const prim = vis.filter((e) => e.matches(".sx-b-fill, .btn.primary, .btn-p"));
     ok(prim.length === 1 && /New note/.test(prim[0].textContent), "exactly one primary action, New note (got " + prim.map((e) => e.textContent).join("|") + ")");
     ok(prim[0] && prim[0].getAttribute("data-gm") === "gmNoteEditor", "New note opens the notes editor");
     const lp = longParas(w, s);
-    ok(lp.length === 0, "no paragraph over 25 words on the default view: " + lp.join(" / "));
+    ok(lp.length === 0, "no paragraph over " + BUD.paragraph_words + " words on the default view: " + lp.join(" / "));
     // pinned first, then the most recent, as calm cards
     const cards = [...s.querySelectorAll(".gm-nb-cards .gm-nb-card")];
     ok(cards.length === 2 && cards[0].getAttribute("data-note-id") === "n1" && cards[1].getAttribute("data-note-id") === "n2", "the pinned note leads, then the most recent (got " + cards.map((c) => c.getAttribute("data-note-id")).join(",") + ")");
@@ -114,7 +115,9 @@ setTimeout(() => {
       const ex = [...s2.querySelectorAll('.gm-nb-ex [data-gm="gmNoteStart"]')];
       ok(ex.length >= 2 && ex.length <= 3, "an empty Notes invites a first note with tappable examples (got " + ex.length + ")");
       const v2 = visibleControls(s2);
-      ok(v2.length <= 8 && v2[0].id === "ibFind", "the empty view keeps search first and at most 8 controls (got " + v2.length + ")");
+      ok(v2.length <= BUD.controls && v2[0].id === "ibFind", "the empty view keeps search first and at most " + BUD.controls + " controls, budget (got " + v2.length + ")");
+      const w2n = wordsShown(s2, (el, r) => !hidden(el, r));
+      ok(w2n <= BUD.words, "the empty view: at most " + BUD.words + " words, budget (got " + w2n + ")");
       ok(v2.filter((e) => e.matches(".sx-b-fill, .btn.primary, .btn-p")).length === 1, "the empty view has one primary");
       w2.gmNoteStart("Shopping list");
       ok(doc2.getElementById("gmNoteEditor") && doc2.getElementById("gmNoteTitle").value === "Shopping list", "tapping an example opens the editor with it as the title");
