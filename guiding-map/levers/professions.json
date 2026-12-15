@@ -10,7 +10,7 @@
                 {"t": "Health cover beyond the group policy", "every": "year", "how": "Group cover ends with the job: keep a personal policy (or a top-up) in force so a job change never leaves the family uncovered."},
                 {"t": "Form 16 and AIS checked against your own records", "every": "year", "month": 6, "how": "Before filing, match salary, TDS and interest in the AIS; ask HR to correct a mismatch early."}],
    "risks": [{"t": "Sudden job loss or a restructuring", "cover": "Six months of essential costs in the emergency fund, a personal health policy, a CV and three referees kept current."},
-             {"t": "Income concentrated in one employer and its stock", "cover": "Have a written rule for vested stock, set with a licensed adviser; keep no more than a small share of net worth in the employer."}],
+             {"t": "Income concentrated in one employer and its stock", "cover": "Sell vested stock on a fixed rule; keep no more than a small share of net worth in the employer."}],
    "income": {"pattern": "Steady monthly salary with yearly bonus and stock; the step-ups come from moves, not tenure.", "tax": "Salary under the cheaper regime each year; employer NPS (up to the policy share of basic) is not taxed in the new regime."},
    "ladder": ["Deep skill in one area, known for one result", "Leads a team or a product with a number it owns", "Owns a P&L or a function", "Runs a business unit or the company"],
    "systems": [{"name": "Career moves on purpose", "cue": "A calendar slot every quarter", "step": "Update the one-line result you delivered this quarter; message one person in your network", "reward": "Your results list grows", "review": "Each year: is the next rung in sight, or is it time to move?"},
