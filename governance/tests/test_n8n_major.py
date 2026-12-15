@@ -94,5 +94,7 @@ def test_rollback_restores_n8n_before_moving_back():
 
 def test_restore_only_n8n_never_restarts_the_estate():
     text = (pathlib.Path(__file__).resolve().parents[2] / "securax").read_text("utf-8")
-    tail = text[text.index('rm -rf "$STG" "$PTMP"; gpg_cleanup'):]
-    assert tail.index('if [ -n "$ONLY" ]') < tail.index('exec "$0" up'), "restarting would start the newer n8n on restored data"
+    block = text[text.index("--only n8n is used by update's rollback"):]
+    only_exit = block.index('if [ -n "$ONLY" ]; then rm -rf')
+    assert only_exit < block.index('C "Restarting…"'), "restarting would start the newer n8n on restored data"
+    assert "exit 0" in block[only_exit:block.index("\n", only_exit)]
