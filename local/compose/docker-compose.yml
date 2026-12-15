@@ -26,7 +26,8 @@ networks:
     internal: true   # Postgres never needs the internet — kept fully isolated.
 
 volumes:
-  pgdata18:
+  pgdata19:     # Postgres 19 data (pg19-upgrade); ./securax pg carry brings the 18 data across
+  pgdata18:     # kept untouched so going back to 18 always works (only ever read, by ./securax pg carry)
   ollama:
   loki:
   grafana:
@@ -186,15 +187,16 @@ services:
     logging: *default-logging
 
   postgres:
-    image: postgres:18-alpine
+    # the digest is pinned later from CI: Docker Hub rate-limits cloud sessions
+    image: postgres:19-alpine
     profiles: ["core", "security", "ai"]
     restart: unless-stopped
     environment:
       POSTGRES_USER: range
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: range
-    # 18+ keeps its data in /var/lib/postgresql/18/docker and refuses the old .../data mount; a fresh volume, as 16 held no data
-    volumes: ["pgdata18:/var/lib/postgresql"]
+    # 18+ keeps its data in /var/lib/postgresql/<major>/docker; each major gets its own volume, so the old one stays a way back
+    volumes: ["pgdata19:/var/lib/postgresql"]
     networks: [data]
     security_opt: ["no-new-privileges:true"]
     logging: *default-logging
