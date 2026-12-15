@@ -1,0 +1,1 @@
+Life OS Money in one screen of what matters: the step the hero points to sits right under it, the paste box, card guide and long tables fold under one line each, and the two-of-you table shows only rows with a number plus Add balances (7.85 to 1.83 screens on a Pixel 7).

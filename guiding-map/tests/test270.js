@@ -22,7 +22,9 @@ setTimeout(() => {
     ok("the Money tab shows where the money goes", /Where the money goes/.test(d.body.textContent));
     ok("the swipe for each earner is there", !!d.getElementById("gmFlowTrack"));
     const top = d.querySelector(".gm-money-top"), wf = Array.from(d.querySelectorAll(".cat-t")).find(x => /Prime Directive/.test(x.textContent));
-    ok("it sits above the money sequence", !!(top && wf && (top.compareDocumentPosition(wf) & 4)));
+    // lifeos-money-short (owner 2026-12-15): the step the hero points to comes first; the vitals card follows it, in view
+    const cur = d.querySelector(".gm-pd-list .pd-step.current"), shut = (el) => { for (let p = el && el.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open && p.classList.contains("gm-mfold")) return true; return false; };
+    ok("it comes right after the step the hero points to, never in a Money fold", !!(top && cur && card && (cur.compareDocumentPosition(top) & 4) && !shut(card)));
     console.log("test270 vital few on the Money tab: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));
     w.close(); process.exit(F ? 1 : 0);
   }, 300);
