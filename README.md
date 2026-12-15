@@ -137,14 +137,6 @@ This list is generated from [`features.json`](features.json); the Command Center
 
 **On main, in the next release:**
 
-- Profession packs, archetypes 5 to 10
-- Early warning signs
-- Before a big moment
-- Specs and the council's next five systems
-- If one thing failed tomorrow
-- What we must earn
-- The landlord desk
-- Tax comparator on the savings levers
 - Goals as a path up a mountain
 - Us on Today, one tap
 - Us
