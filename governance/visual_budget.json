@@ -3,11 +3,19 @@
  "measured": "2026-12-05",
  "money_and_goals_measured": "2026-12-10",
  "life_ops_career_measured": "2026-12-14",
+ "stack_measured": "2026-12-14",
  "target": {
   "screens": 2,
   "words": 150,
   "numbers": 12,
   "buttons_first_screen": 4
+ },
+ "ceilings": {
+  "about": "The rules every surface keeps, read by every per-tab calm test (guiding-map/tests/visual_budget.js). A tab's own entry below can only be lower. Every number in this file only goes down: governance/tests/test_visual_budget.py compares it with origin/main's copy.",
+  "controls_first_screen": 8,
+  "paragraph_words": 25,
+  "label_words": 5,
+  "heading_words": 3
  },
  "now": {
   "today": {
@@ -15,14 +23,19 @@
    "words": 165,
    "numbers": 9,
    "buttons": 4,
-   "buttons_first_screen": 2
+   "buttons_first_screen": 2,
+   "controls": 8,
+   "controls_all": 20,
+   "words_busy_day": 230,
+   "note": "words_busy_day and controls_all hold test316's busy fake day in jsdom (an undo, the weekly question, five habits); the other numbers are the plain fake profile in a real browser"
   },
   "money": {
    "screens": 0.9,
    "words": 109,
    "numbers": 14,
    "buttons": 2,
-   "buttons_first_screen": 2
+   "buttons_first_screen": 2,
+   "controls": 8
   },
   "okr": {
    "screens": 0.9,
@@ -30,6 +43,7 @@
    "numbers": 11,
    "buttons": 6,
    "buttons_first_screen": 6,
+   "controls": 8,
    "note": "Goals, measured with three fake goals (2.8 screens, 219 words, 39 numbers, 21 buttons before the calm tab, 2026-12-10)"
   },
   "wheel": {
@@ -37,7 +51,8 @@
    "words": 232,
    "numbers": 34,
    "buttons": 3,
-   "buttons_first_screen": 1
+   "buttons_first_screen": 1,
+   "controls": 8
   },
   "life": {
    "screens": 1.1,
@@ -45,6 +60,7 @@
    "numbers": 18,
    "buttons": 2,
    "buttons_first_screen": 2,
+   "controls": 8,
    "note": "the picture of where the money sits, one card, one fold (5.4 screens, 768 words, 142 numbers, 20 buttons before the calm tab, 2026-12-14)"
   },
   "ops": {
@@ -53,6 +69,7 @@
    "numbers": 0,
    "buttons": 1,
    "buttons_first_screen": 1,
+   "controls": 8,
    "note": "one card and four groups by how often used (2.7 screens, 325 words, 14 buttons, 9 on the first screen before the calm tab, 2026-12-14)"
   },
   "notes": {
@@ -60,14 +77,16 @@
    "words": 27,
    "numbers": 1,
    "buttons": 4,
-   "buttons_first_screen": 4
+   "buttons_first_screen": 4,
+   "controls": 8
   },
   "ask": {
    "screens": 0.8,
    "words": 68,
    "numbers": 0,
    "buttons": 3,
-   "buttons_first_screen": 3
+   "buttons_first_screen": 3,
+   "controls": 8
   },
   "career": {
    "screens": 0.9,
@@ -75,7 +94,29 @@
    "numbers": 7,
    "buttons": 2,
    "buttons_first_screen": 2,
+   "controls": 8,
    "note": "4.1 screens, 847 words, 71 numbers, 16 buttons before the calm tab, 2026-12-14"
+  },
+  "stack": {
+   "screens": 0.6,
+   "words": 75,
+   "numbers": 12,
+   "buttons": 2,
+   "buttons_first_screen": 2,
+   "controls": 4,
+   "note": "the five layers as one picture, one card, one fold (1.7 screens, 183 words, 17 numbers, 3 buttons, 9 controls before the calm tab, 2026-12-14)"
+  }
+ },
+ "surfaces": {
+  "about": "Sheets that are not tabs, held the same way: the words on a heading or a row, and the actions in the header.",
+  "more": {
+   "heading_words": 3,
+   "label_words": 5
+  },
+  "menu": {
+   "header_actions": 2,
+   "heading_words": 3,
+   "label_words": 5
   }
  }
 }

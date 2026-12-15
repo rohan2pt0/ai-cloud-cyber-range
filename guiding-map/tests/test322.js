@@ -5,6 +5,7 @@
 const { JSDOM } = require("jsdom");
 const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const { budget } = require("./visual_budget"), BUD = budget("more");   // the limits live in governance/visual_budget.json and only go down
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL", m); } };
 // The screens the More sheet reached on origin/main (everything shown), collected from the rendered sheet.
@@ -40,9 +41,9 @@ setTimeout(() => {
     // grouped by life area under short plain headings
     const heads = [...sh.querySelectorAll(".gm-more-all > .gm-more-h")].map((h) => h.textContent.trim());
     ok(HEADS.every((h) => heads.indexOf(h) >= 0), "every life-area heading is there (got " + heads.join(" | ") + ")");
-    ok(heads.every((h) => h.split(/\s+/).length <= 3), "the headings are short");
+    ok(heads.every((h) => h.split(/\s+/).length <= BUD.heading_words), "the headings are short: at most " + BUD.heading_words + " words, budget");
     // no explanations: every piece of text in the sheet is a few words
-    const long = [...sh.querySelectorAll("button,summary,.gm-more-h")].map((e) => e.textContent.trim()).filter((t) => t.split(/\s+/).length > 5);
+    const long = [...sh.querySelectorAll("button,summary,.gm-more-h")].map((e) => e.textContent.trim()).filter((t) => t.split(/\s+/).length > BUD.label_words);
     ok(long.length === 0, "no long text in the sheet: " + long.join(" / "));
     // each screen appears exactly once
     const all = btns.map(idOf).filter(Boolean);

@@ -84,7 +84,8 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   calls = []; listing = [];
   ok("nothing changed: no upload", (await w.gmBkAuto("test")) === false && !calls.some(c => c.m === "PUT"));
   w.localStorage.setItem("gm_note_fake", JSON.stringify("changed"));
-  const s2 = JSON.parse(w.localStorage.getItem("gm_ms_bk")); s2.at = Date.now() - 3600e3; w.localStorage.setItem("gm_ms_bk", JSON.stringify(s2));
+  const s2 = JSON.parse(w.localStorage.getItem("gm_ms_bk")); const sod = new Date(); sod.setHours(0, 0, 0, 1);   // an hour ago, but never before midnight: just after midnight a change rightly starts the new day's backup
+  s2.at = Math.max(Date.now() - 3600e3, sod.getTime()); w.localStorage.setItem("gm_ms_bk", JSON.stringify(s2));
   ok("changed an hour after: waits", (await w.gmBkAuto("test")) === false && !calls.some(c => c.m === "PUT"));
   s2.at = Date.now() - 7 * 3600e3; w.localStorage.setItem("gm_ms_bk", JSON.stringify(s2));
   const a = w.gmBkAuto("test"), b = w.gmBkAuto("test");
