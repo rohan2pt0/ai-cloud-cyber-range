@@ -22,14 +22,21 @@ setTimeout(() => {
     ok(label + ": no 'most-validated' credential pill", !/most-validated/i.test(s.textContent));
     ok(label + ": no status is shouted in capitals", !/\b(CATCHING UP|AHEAD)\b/.test(s.textContent), s.textContent.slice(0, 200));
   };
+  // calm Life map (owner 2026-12-14, test332): the picture of where the money sits leads and the percent hero is gone; the
+  // hero tile, its benchmark meaning and How this works still hold on the full layout ("Show everything", gm_calm false)
+  w.localStorage.setItem("gm_calm", "false");
   checkTab("life", "Life Map");
-  checkTab("money", "Money");
-  checkTab("career", "Career");
-
   w.goTab("life");
   const life = sec().querySelector(".section.active");
   ok("Life Map: the hero means the age benchmark", /Of the net-worth benchmark for your age/.test(life.textContent));
   ok("Life Map: the hero shows a percent", /%/.test((life.querySelector(".gm-hero-u") || {}).textContent || ""));
+  w.localStorage.removeItem("gm_calm");
+  w.goTab("life");
+  const calmLife = sec().querySelector(".section.active");
+  ok("Life Map, calm: the picture leads", !!calmLife.firstElementChild && calmLife.firstElementChild.classList.contains("gm-mix"), calmLife.firstElementChild && calmLife.firstElementChild.className);
+  ok("Life Map, calm: How this works is still one fold away", !!calmLife.querySelector("details.gm-calm-more details.gm-how"));
+  checkTab("money", "Money");
+  checkTab("career", "Career");
 
   w.goTab("money");
   const money = sec().querySelector(".section.active");

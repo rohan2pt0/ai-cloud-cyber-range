@@ -1373,7 +1373,8 @@ def j_gm_full_use(sb: H.Sandbox, c: Checks):
     rc, log = H.sh(["python3", "guiding-map/tests/device_audit.py", str(out / "devices")], cwd=sb.clone, timeout=900)
     c.ok(rc == 0 and "DEVICE AUDIT: PASS" in log, "every-device: the Life OS and Vantage, open and locked, keep their form on Android and iPhone (SE to Pro Max), iPad both ways, a phone held sideways, a laptop and a large desktop: no sideways scroll, no cut-off word, finger-sized targets, the way in always on screen", tail(log, 600))
     rc, log = H.sh(["python3", "guiding-map/tests/scroll_perf.py", str(out / "scroll.json")], cwd=sb.clone, timeout=600)
-    c.ok(rc == 0 and "OK: smooth on every tab" in log, "smooth scroll: on a Pixel 7 at 4x slower CPU, no endless animation runs while Today, Ask, Stack, Life Map, Career, Ops or Money scrolls, and the 95th-percentile frame is 20 ms or less", tail(log, 600))
+    c.ok(rc == 0 and "OK: smooth on every tab" in log, "smooth scroll: on a Pixel 7 at 4x slower CPU, no endless animation runs while Today, Ask, Stack, Life Map, Career, Ops or Money scrolls, and the 95th-percentile frame is 20 ms or less",
+         " | ".join(ln for ln in log.splitlines() if ln.startswith(("OK:", "page error", "Traceback")) or " ms > " in ln or "endless animations run" in ln)[:400] + "\n" + tail(log, 600))   # the verdict first: the table alone hid it
 
 
 def _lc(sb: H.Sandbox, *args: str, extra_env: dict | None = None, timeout: int = 900) -> tuple[int, str]:

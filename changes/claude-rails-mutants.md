@@ -1,0 +1,1 @@
+Rails mutation testing: new tests pin the guardrail and sync-guard boundaries (tag-smuggling range, base64 payload length, card Luhn and length, image host check, the 8000-character input cap, the 64-character address cap), killing the weekly job's new survivors; two equivalent mutants are recorded with a reason.

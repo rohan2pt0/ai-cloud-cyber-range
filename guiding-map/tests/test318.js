@@ -6,6 +6,7 @@
 const fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom");
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const { budget, wordsShown } = require("./visual_budget"), BUD = budget("okr");   // the limits live in governance/visual_budget.json and only go down
 const day = 864e5, now = Date.now();
 const prof = { name: "Fake", dob: "1990-05-15", gross: 300000, net: 200000, exp: 120000, sav: 300000, earners: 2, partner: { gross: 150000, net: 110000 },
   loans: [{ type: "Home Loan", name: "Home Loan", emi: 40000, who: "partner", remaining: 1000000, rate: 8.5, tenure: 120 }], ret: 60, example: false };
@@ -59,7 +60,8 @@ setTimeout(() => {
   ok("the goals in full, the check-in and the method sit inside the fold", !!folds[0].querySelector(".okr-card") && !!folds[0].querySelector(".gm-qcard") && !!folds[0].querySelector("details.gm-how"));
   ok("the check-in card is not repeated outside the fold", d.querySelectorAll("#sections .gm-qcard").length === 1);
   const ctl = [...s.querySelectorAll("button, a[href], input, select, textarea, summary")].filter(el => shown(el, s));
-  ok("at most 8 controls in view before the fold opens", ctl.length <= 8, ctl.length + ": " + ctl.map(c => c.textContent.trim().slice(0, 20)).join("|"));
+  ok("at most " + BUD.controls + " controls in view before the fold opens (budget)", ctl.length <= BUD.controls, ctl.length + ": " + ctl.map(c => c.textContent.trim().slice(0, 20)).join("|"));
+  ok("at most " + BUD.words + " words on the default view (budget)", wordsShown(s, shown) <= BUD.words, wordsShown(s, shown));
   // 5. plain words: no bare percent and no method jargon in view
   const leaf = [...s.querySelectorAll("*")].filter(el => !el.children.length && shown(el, s)).map(el => el.textContent).join(" ");
   ok("no percent on the default view", !/\d\s*%/.test(leaf), (leaf.match(/[^ ]*\d\s*%[^ ]*/g) || []).join(" "));
@@ -95,6 +97,12 @@ setTimeout(() => {
   ok("updating a number asks for the number alone", !!pin);
   if (pin) { pin.value = "4"; d.getElementById("gmOk").click(); }
   ok("the new number is saved", w.S.okrs[0].krs[0].c === 4, w.S.okrs[0].krs[0].c);
+  // 9b. the life wheel, the other Goals view, holds its own budget (governance/visual_budget.json, "wheel")
+  const WB = budget("wheel");
+  w.goTab("wheel"); const wh = sec();
+  const wctl = [...wh.querySelectorAll("button, a[href], input, select, textarea, summary")].filter(el => shown(el, wh));
+  ok("the wheel: at most " + WB.controls + " controls in view before a fold (budget)", wctl.length <= WB.controls, wctl.length + ": " + wctl.map(c => c.textContent.trim().slice(0, 20)).join("|"));
+  ok("the wheel: at most " + WB.words + " words on the default view (budget)", wordsShown(wh, shown) <= WB.words, wordsShown(wh, shown));
   // 10. the way back: Show everything brings the old layout
   w.localStorage.setItem("gm_calm", "false"); w.goTab("okr"); s = sec();
   ok("Show everything brings the old layout back", s && !s.classList.contains("gm-calm-tab") && !!s.querySelector(".okr-card") && !s.querySelector(".gm-calm-more"));

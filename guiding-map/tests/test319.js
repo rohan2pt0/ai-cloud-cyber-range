@@ -6,6 +6,7 @@
 const fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom");
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const { budget, wordsShown } = require("./visual_budget"), BUD = budget("money");   // the limits live in governance/visual_budget.json and only go down
 const day = 864e5, now = Date.now();
 const prof = () => ({ name: "Fake", dob: "1990-05-15", gross: 300000, net: 200000, exp: 120000, sav: 300000, earners: 2, partner: { gross: 150000, net: 110000 },
   loans: [{ type: "Home Loan", name: "Home Loan", emi: 40000, who: "partner", remaining: 1000000, rate: 8.5, tenure: 120 },
@@ -54,7 +55,8 @@ setTimeout(() => {
   ok("the fold says how many parts it holds", /More \(\d+\)/.test(folds[0].querySelector("summary").textContent), folds[0].querySelector("summary").textContent);
   ok("the money plan, the health check and the budget sit inside the fold", !!folds[0].querySelector(".gm-pd-list") && !!folds[0].querySelector(".gm-mh") && !!folds[0].querySelector(".gm-csp"));
   const ctl = [...s.querySelectorAll("button, a[href], input, select, textarea, summary")].filter(el => shown(el, s));
-  ok("at most 8 controls in view before the fold opens", ctl.length <= 8, ctl.length + ": " + ctl.map(c => c.textContent.trim().slice(0, 20)).join("|"));
+  ok("at most " + BUD.controls + " controls in view before the fold opens (budget)", ctl.length <= BUD.controls, ctl.length + ": " + ctl.map(c => c.textContent.trim().slice(0, 20)).join("|"));
+  ok("at most " + BUD.words + " words on the default view (budget)", wordsShown(s, shown) <= BUD.words, wordsShown(s, shown));
   // 5. plain words: no bare percent and no method names in view
   const leaf = [...s.querySelectorAll("*")].filter(el => !el.children.length && shown(el, s)).map(el => el.textContent).join(" ");
   ok("no percent on the default view", !/\d\s*%/.test(leaf), (leaf.match(/[^ ]*\d\s*%[^ ]*/g) || []).join(" "));
