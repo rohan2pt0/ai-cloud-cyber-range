@@ -1,0 +1,1 @@
+Fold the untouched pillars area by area: each area shows its started measures and one "N more to start" fold, the Start with one invite sits near the top, and untouched cards drop their empty progress bar.

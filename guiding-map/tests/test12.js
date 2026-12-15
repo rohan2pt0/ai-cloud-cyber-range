@@ -22,8 +22,9 @@ setTimeout(()=>{
  w.localStorage.setItem('gm_trail',JSON.stringify(t));
  w.gmLifeSet('fFixed','90000'); w.gmLifeSet('fEF','5000'); w.gmLifeSet('fSip','5000'); w.gmLifeSet('minc','195000');
  const td=go('today');
- ok("drift alarm fires", td.includes("Drift detected"),'');
- ok("issue tree attached to drift", td.includes("exactly one branch is the cause"),'');
+ // Today, calm and risk-first (2026-12-10): the drift is said in plain words and its diagnosis waits under How we worked this out
+ ok("drift alarm fires", td.includes("Drift detected") || td.includes("saving less than last month"),"");
+ ok("issue tree attached to drift", td.includes("exactly one branch is the cause") || (td.includes("How we worked this out") && td.includes("standing instruction failed")),"");
  ok("emergency export still defined", typeof w.gmEmergencyExport==='function');
  console.log("PASS "+P+"   FAIL "+F); e.forEach(x=>console.log("  \u2717 "+x));
  if(F>0)process.exit(1);

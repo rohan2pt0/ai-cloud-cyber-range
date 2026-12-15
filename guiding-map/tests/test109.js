@@ -6,6 +6,7 @@ let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (
 const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
   beforeParse(w) {
     w.localStorage.setItem("gm_simple", "false");
+    w.localStorage.setItem("gm_calm", "false"); w.localStorage.setItem("gm_calm_v", "2");   // step 4 itself, on the full layout; the calm Career tab folds it (test334)
     w.matchMedia = (q) => ({ matches: false, media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     w.confirm = () => false; w.alert = () => {}; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline")); } });
 setTimeout(() => {
@@ -29,10 +30,10 @@ setTimeout(() => {
 
   w.localStorage.setItem("gm_facts", JSON.stringify({ partner: false }));
   w.goTab("career");
-  ok("no partner leaves the spouse field out", !sec().querySelector('input[onchange*="house.wife"]'), "spouse input present");
+  ok("no partner leaves the spouse field out", !sec().querySelector('input[onchange*="house.partner"]'), "spouse input present");
   w.localStorage.setItem("gm_facts", JSON.stringify({ partner: true }));
   w.goTab("career");
-  ok("a partner keeps the spouse field", !!sec().querySelector('input[onchange*="house.wife"]'), "spouse input missing");
+  ok("a partner keeps the spouse field", !!sec().querySelector('input[onchange*="house.partner"]'), "spouse input missing");
 
   console.log("test109 career step 4 folded: " + P + " passed, " + F + " failed");
   if (F) { e.forEach(x => console.log("  " + x)); process.exit(1); }

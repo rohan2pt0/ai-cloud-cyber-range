@@ -2,6 +2,7 @@
 # The open models build a task inside THIS machine (a Claude cloud session or a laptop), the same loop as autobuild.yml:
 # OpenCode Go models -> the estate's gates -> retry -> a commit only when green. It is the second path, so a missing GitHub
 # secret or a busy Actions queue never stops the work (the third is Claude itself, the fourth ./securax autobuild on local models).
+# Exit 3 (ALL-OUT): no open-model provider can pay right now; the caller sends the brief to path C at once.
 #   bash lifecycle/delegate_here.sh "task in plain words" [tries]
 # The key: OPENCODE_GO_API_KEY from the environment, or, in a Claude cloud session, a network secret saved once for
 # opencode.ai (the proxy puts it on each request, so a placeholder is enough here and the key never touches the disk).
@@ -12,6 +13,8 @@ TASK="${1:?usage: bash lifecycle/delegate_here.sh \"task\" [tries]}"
 TRIES="${2:-3}"
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
+RUNG_FILE=".autobuild-rung"    # written by agent(); the commit below names it in its Built-by trailer, then it is gitignored
+rm -f "$RUNG_FILE"    # a rung left by an earlier run must never name this one
 
 # A brief one model can finish alone is one step: short, its test named, no slow audit (.claude/skills/delegate/GOLDEN-BRIEF.md).
 # Stop here, in a second, rather than after an hour of a model reading and planning. DELEGATE_FORCE=1 sends it anyway.
@@ -23,6 +26,19 @@ fi
 command -v opencode >/dev/null 2>&1 || npm install -g -s opencode-ai@1.19.0 >/dev/null 2>&1 || {
   echo "CANNOT-START opencode could not be installed (npm blocked?)"; exit 2; }
 export OPENCODE_GO_API_KEY="${OPENCODE_GO_API_KEY:-placeholder-the-proxy-adds-the-real-key}"
+# AUTOBUILD_PROVIDER=openrouter sends the build to OpenRouter instead (its key: OPENROUTER_API_KEY, or the proxy adds it)
+export OPENROUTER_API_KEY="${OPENROUTER_API_KEY:-placeholder-the-proxy-adds-the-real-key}"
+# the third provider, Google AI Studio (Gemini, free, its own account): GEMINI_API_KEY, or the proxy adds it
+export GEMINI_API_KEY="${GEMINI_API_KEY:-placeholder-the-proxy-adds-the-real-key}"
+# the fourth provider, DeepSeek (its own account, pay as you go): DEEPSEEK_API_KEY, or the proxy adds it
+export DEEPSEEK_API_KEY="${DEEPSEEK_API_KEY:-placeholder-the-proxy-adds-the-real-key}"
+# No single point of failure, for money too (owner 2026-11-23): ask each provider once whether it can pay for a real build. When
+# none can, stop in seconds with exit 3 (ALL-OUT) so the caller hands the same brief to path C (a cheaper Claude model), instead
+# of four builds retrying a capped plan for 20 minutes each.
+if ! paid="$(python3 lifecycle/autobuild_ci.py allowance 2>&1)"; then
+  echo "ALL-OUT every open-model provider is out of allowance:"; echo "$paid"
+  echo "Hand this same brief to path C (a Sonnet subagent), as .claude/skills/delegate/SKILL.md says."; exit 3
+fi
 # the gates need what CI installs first (the gateway's packages, ruff); without them a correct change fails on an import
 python3 -c "import fastapi, httpx, ruff" >/dev/null 2>&1 || python3 -m pip install -q -r "$ROOT/apps/llm-gateway/requirements-dev.txt" pyyaml ruff >/dev/null 2>&1 || {
   echo "CANNOT-START the gate's Python packages could not be installed"; exit 2; }
@@ -51,6 +67,14 @@ if [ "$rc" != 0 ] || [ "$(git rev-parse HEAD)" = "$start" ]; then
   [ -f escalation-brief.md ] && tail -n 40 escalation-brief.md || true
   exit 1
 fi
+# Name which builder rung wrote this commit, from the file agent() left, so ./securax ai share counts it (owner 2026-11-23)
+if [ -f "$RUNG_FILE" ]; then
+  rung="$(head -n1 "$RUNG_FILE")"
+  if [ -n "$rung" ]; then
+    { git log -1 --format=%B; printf '\nBuilt-by: %s\n' "$rung"; } | git commit -q --amend -F -
+  fi
+fi
+rm -f "$RUNG_FILE"    # one run's rung never names the next run's commit
 br="autobuild/$(python3 lifecycle/autobuild_ci.py slug)-here-$(date -u +%Y%m%d%H%M)"
 git push -q origin "HEAD:refs/heads/$br"
 echo "PUSHED $br"

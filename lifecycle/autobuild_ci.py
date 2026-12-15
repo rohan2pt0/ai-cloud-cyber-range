@@ -26,11 +26,41 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "plugins" / "catalog.json"
 GO_BASE = "https://opencode.ai/inference/go/v1"
 PROVIDER = "gocode"
+# A second provider (owner 2026-11-20: "I already shared the OpenRouter key, why don't you use it"): AUTOBUILD_PROVIDER=openrouter
+# sends the builds to OpenRouter, so one plan's cap never stops all building. The key is OPENROUTER_API_KEY, or in a cloud
+# session the network secret the proxy adds. Cheapest capable coder first, a free model as the fall-back.
+OR_BASE = "https://openrouter.ai/api/v1"
+OR_PROVIDER = "openrouter"
+OR_MODELS = ["deepseek/deepseek-v4.1-flash", "google/gemma-4-31b-it:free"]
+# A third provider on its own account and budget (owner 2026-11-23, queue builder-no-money-spof): Google AI Studio (Gemini),
+# through its OpenAI-compatible endpoint. The key is GEMINI_API_KEY; GEMINI_MODELS (comma list) overrides the models.
+GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
+GEMINI_PROVIDER = "gemini"
+GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"]
+# A fourth provider on its own account and budget (owner 2026-12-03: "I have DeepSeek api key now"): DeepSeek's own API,
+# OpenAI-compatible, pay as you go and among the cheapest. The key is DEEPSEEK_API_KEY, or in a cloud session the network
+# secret the proxy adds. Flash builds; Pro is the stronger fall-back. DEEPSEEK_MODELS (comma list) overrides.
+DS_BASE = "https://api.deepseek.com"
+DS_PROVIDER = "deepseek"
+DS_MODELS = ["deepseek-flash", "deepseek-v4-pro"]
+
+
+def on_openrouter(env: dict | None = None) -> bool:
+    return (os.environ if env is None else env).get("AUTOBUILD_PROVIDER", "").lower() == "openrouter"
+
+
+def on_deepseek(env: dict | None = None) -> bool:
+    return (os.environ if env is None else env).get("AUTOBUILD_PROVIDER", "").lower() == DS_PROVIDER
+
+
+def provider_id(env: dict | None = None) -> str:
+    return OR_PROVIDER if on_openrouter(env) else DS_PROVIDER if on_deepseek(env) else PROVIDER
 INSTRUCTIONS = ["AGENTS.md", "BUILD-CONTRACT.md", "LESSONS.md"]
+RUNG_FILE = ".autobuild-rung"    # the model that finished, for the hand-off to name in the commit's Built-by trailer; gitignored
 
 
 def chain(name: str, catalog: pathlib.Path = CATALOG) -> list[str]:
-    """The model names of one coding chain ('builder' or 'strong'), in order, OpenCode Go only."""
+    """The model names of one coding chain ('builder' or 'strong'), in order, OpenCode Go only (or OpenRouter's, when chosen)."""
     d = json.loads(catalog.read_text("utf-8"))
     by = {p["id"]: p for p in d["providers"]}
     out = []
@@ -42,22 +72,70 @@ def chain(name: str, catalog: pathlib.Path = CATALOG) -> list[str]:
     return out
 
 
+def or_chain(env: dict | None = None) -> list[str]:
+    """OpenRouter's coding models, cheapest capable first, then a free one (OPENROUTER_MODELS overrides)."""
+    extra = [m.strip() for m in (os.environ if env is None else env).get("OPENROUTER_MODELS", "").split(",") if m.strip()]
+    return extra or list(OR_MODELS)
+
+
+def gemini_chain(env: dict | None = None) -> list[str]:
+    """Gemini's coding models, newest first (GEMINI_MODELS overrides)."""
+    extra = [m.strip() for m in (os.environ if env is None else env).get("GEMINI_MODELS", "").split(",") if m.strip()]
+    return extra or list(GEMINI_MODELS)
+
+
+def ds_chain(env: dict | None = None) -> list[str]:
+    """DeepSeek's coding models, cheapest capable first (DEEPSEEK_MODELS overrides)."""
+    extra = [m.strip() for m in (os.environ if env is None else env).get("DEEPSEEK_MODELS", "").split(",") if m.strip()]
+    return extra or list(DS_MODELS)
+
+
+def ladder(name: str, env: dict | None = None, catalog: pathlib.Path = CATALOG) -> list[str]:
+    """Every model the builder may use, as provider/model, in order. No single point of failure (owner 2026-11-20): OpenCode Go
+    first, then OpenRouter (paid), then Gemini, then OpenRouter's free model, automatically, when Go fails, hangs or is out of allowance; AUTOBUILD_PROVIDER=openrouter puts
+    OpenRouter first. Each model is probed before the real work, so a dead provider costs a minute, not an attempt."""
+    go = [f"{PROVIDER}/{m}" for m in chain(name, catalog)]
+    orr = [f"{OR_PROVIDER}/{m}" for m in or_chain(env)]
+    gem = [f"{GEMINI_PROVIDER}/{m}" for m in gemini_chain(env)]
+    ds = [f"{DS_PROVIDER}/{m}" for m in ds_chain(env)]
+    if on_openrouter(env):
+        return orr + ds + gem + go
+    if on_deepseek(env):
+        return ds + orr + gem + go           # the dispatcher chose DeepSeek: its own account, its own budget
+    if (os.environ if env is None else env).get("AUTOBUILD_PROVIDER", "").lower() == GEMINI_PROVIDER:
+        return gem + go + orr + ds           # the dispatcher chose Gemini: the others are out of allowance or at their cap
+    paid = [m for m in orr if not m.endswith(":free")]
+    free = [m for m in orr if m.endswith(":free")]
+    return go + paid + ds + gem + free    # a free model last: it is the slowest to answer and the first to be rate limited
+
+
 def config(catalog: pathlib.Path = CATALOG) -> dict:
     models = {m: {"name": m, "limit": {"context": 128000, "output": 16384}} for m in chain("strong", catalog) + chain("builder", catalog)}
-    first = chain("builder", catalog)[0]
+    pid = provider_id()
+    or_models = {m: {"name": m, "limit": {"context": 128000, "output": 16384}} for m in or_chain()}
+    gem_models = {m: {"name": m, "limit": {"context": 128000, "output": 16384}} for m in gemini_chain()}
+    ds_models = {m: {"name": m, "limit": {"context": 128000, "output": 16384}} for m in ds_chain()}
+    first = (or_chain() if pid == OR_PROVIDER else ds_chain() if pid == DS_PROVIDER else chain("builder", catalog))[0]
     return {
         "$schema": "https://opencode.ai/config.json",
         "autoupdate": False,
         "share": "disabled",
-        "enabled_providers": [PROVIDER],
-        "model": f"{PROVIDER}/{first}",
-        "small_model": f"{PROVIDER}/{first}",
+        "enabled_providers": [PROVIDER, OR_PROVIDER, GEMINI_PROVIDER, DS_PROVIDER],   # all, always: the next takes over when one fails
+        "model": f"{pid}/{first}",
+        "small_model": f"{pid}/{first}",
         # the runner is thrown away after the job and holds no write token, so the agent may edit and run commands without asking;
         # it may not fetch web pages, so nothing it reads from the internet can steer it
         "permission": {"edit": "allow", "bash": "allow", "webfetch": "deny"},
         "instructions": [str(ROOT / n) for n in INSTRUCTIONS],
-        "provider": {PROVIDER: {"npm": "@ai-sdk/openai-compatible", "name": "OpenCode Go",
-                                "options": {"baseURL": GO_BASE, "apiKey": "{env:OPENCODE_GO_API_KEY}"}, "models": models}},
+        "provider": {
+            PROVIDER: {"npm": "@ai-sdk/openai-compatible", "name": "OpenCode Go",
+                       "options": {"baseURL": GO_BASE, "apiKey": "{env:OPENCODE_GO_API_KEY}"}, "models": models},
+            OR_PROVIDER: {"npm": "@ai-sdk/openai-compatible", "name": "OpenRouter",
+                          "options": {"baseURL": OR_BASE, "apiKey": "{env:OPENROUTER_API_KEY}"}, "models": or_models},
+            GEMINI_PROVIDER: {"npm": "@ai-sdk/openai-compatible", "name": "Google AI Studio (Gemini)",
+                              "options": {"baseURL": GEMINI_BASE, "apiKey": "{env:GEMINI_API_KEY}"}, "models": gem_models},
+            DS_PROVIDER: {"npm": "@ai-sdk/openai-compatible", "name": "DeepSeek",
+                          "options": {"baseURL": DS_BASE, "apiKey": "{env:DEEPSEEK_API_KEY}"}, "models": ds_models}},
     }
 
 
@@ -99,7 +177,10 @@ def prompt(env: dict, strong: bool = True) -> str:
              "Do not run a browser audit (ui_audit, device_audit, kit_audit, persona_audit, robustness_audit) or the sandbox, and "
              "do not install anything: the reviewer runs those after you.")
     return text + ("\n\nWork in this checkout. Follow AGENTS.md and BUILD-CONTRACT.md. " + how + gates +
-                   "\nDo not commit, push, skip a test or weaken a rail: the gates run after you.")
+                   "\nDo not commit, push, skip a test or weaken a rail: the gates run after you."
+                   "\nSpend tokens like money (the plan has a monthly cap; one day of whole-file reads once used it all): never open "
+                   "guiding-map/index.html (it is generated by node build.js); read guiding-map/ops.js and any file over 800 lines "
+                   "only with grep -n and then sed -n on the lines you need; never read a whole large file twice.")
 
 
 PROBE_CACHE = pathlib.Path.home() / ".cache" / "securax" / "go-models.json"
@@ -122,8 +203,8 @@ def usable(models: list[str], run=subprocess.run, cache: pathlib.Path = PROBE_CA
         ttl = HUNG_TTL_S if hit and hit.get("why") else PROBE_TTL_S      # a hang may have been the provider: look again soon
         if not hit or now - hit.get("at", 0) > ttl:
             try:
-                r = run(["opencode", "run", "--model", f"{PROVIDER}/{m}", "Reply with the single word OK."], cwd=str(ROOT),
-                        timeout=60, capture_output=True, text=True)
+                r = run(["opencode", "run", "--model", m if "/" in m and m.split("/", 1)[0] in (PROVIDER, OR_PROVIDER, GEMINI_PROVIDER) else f"{PROVIDER}/{m}", "Reply with the single word OK."], cwd=str(ROOT),
+                        timeout=60, capture_output=True, text=True, stdin=subprocess.DEVNULL)
                 said = (getattr(r, "stdout", "") or "") + (getattr(r, "stderr", "") or "")
                 # opencode exits 0 even on a provider error ("Error: UnknownError ... Unexpected server error", 2026-11-10),
                 # so a model is usable only if it really answered OK and printed no error
@@ -139,7 +220,7 @@ def usable(models: list[str], run=subprocess.run, cache: pathlib.Path = PROBE_CA
     except OSError:
         pass
     if not keep:
-        print("autobuild_ci: no OpenCode Go model answers right now (the provider is failing or out of allowance); "
+        print("autobuild_ci: no model on either provider answers right now (the provider is failing or out of allowance); "
               "trying the chain anyway, and the watchdog will stop a silent one", file=sys.stderr)
     return keep or models
 
@@ -170,7 +251,10 @@ def watched(cmd: list[str], budget: int, stall: int = STALL_S, cwd: str = str(RO
     import signal
     # its own process group, so that stopping the model also stops the command it started (an orphaned test run would
     # keep writing into the checkout while the next model works in it)
-    p = subprocess.Popen(cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+    # stdin closed: `opencode run` waits for an open stdin to end before it starts, so from a background job (an open pipe)
+    # every model sat silent from the first second and the watchdog blamed the model (2026-12-01, every rung "hung")
+    p = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         start_new_session=True)
     sel = selectors.DefaultSelector()
     sel.register(p.stdout, selectors.EVENT_READ)
     start = last = time.time()
@@ -220,18 +304,99 @@ def _mark_hung(model: str, cache: pathlib.Path = PROBE_CACHE) -> None:
         pass
 
 
+# No single point of failure, for money too (owner 2026-11-23): on one day OpenCode Go reached its monthly cap and the OpenRouter
+# account held no credit (only a key cap), so every rung was out and four builds died after 20 minutes of retries. Ask each
+# provider once, before any work, whether it can pay for a real answer; a provider that cannot is skipped in seconds, and when
+# none can, the caller hands the brief to the next path (a cheaper Claude model, path C) instead of retrying.
+OUT_OF_ALLOWANCE = re.compile(r"GoUsageLimitError|usage limit reached|requires more credits|can only afford|insufficient (credit|balance|quota)|\b402\b|quota exceeded|exceeded your current quota|RESOURCE_EXHAUSTED", re.I)
+ALL_OUT = 3
+
+
+def out_of_allowance(text: str) -> bool:
+    """A provider's answer that means it cannot pay for the work (a cap, no credit), not that the model is bad."""
+    return bool(OUT_OF_ALLOWANCE.search(text or ""))
+
+
+def _http(url: str, env: dict, body: dict | None = None, headers: dict | None = None) -> str:
+    import ssl
+    import urllib.request
+    ca = env.get("SSL_CERT_FILE") or env.get("REQUESTS_CA_BUNDLE")
+    ctx = ssl.create_default_context(cafile=ca) if ca and os.path.exists(ca) else ssl.create_default_context()
+    req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None, headers={"Content-Type": "application/json", "User-Agent": "securax-autobuild/1", **(headers or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=30, context=ctx) as r:
+            return r.read().decode("utf-8", "replace")
+    except Exception as e:                                    # an HTTP error still carries the provider's reason in its body
+        try:
+            return e.read().decode("utf-8", "replace")      # type: ignore[attr-defined]
+        except Exception:
+            return f"unreachable: {e}"
+
+
+def allowance(env: dict | None = None, http=_http) -> dict:
+    """Whether each open-model provider can pay for a real build right now: {provider: {"ok": bool, "why": str}}."""
+    env = dict(os.environ if env is None else env)
+    out = {}
+    go = http(GO_BASE + "/chat/completions", env, {"model": chain("builder")[0] if chain("builder") else "deepseek-v4.1-flash", "max_tokens": 8,
+              "messages": [{"role": "user", "content": "Reply OK"}]},
+              {"Authorization": "Bearer " + env.get("OPENCODE_GO_API_KEY", "placeholder"), "x-opencode-session": "allowance-check"})
+    out[PROVIDER] = {"ok": '"choices"' in go and not out_of_allowance(go), "why": (re.search(r'"message":"([^"]{0,160})', go) or [None, go[:160]])[1]}
+    cr = http(OR_BASE + "/credits", env, None, {"Authorization": "Bearer " + env.get("OPENROUTER_API_KEY", "placeholder")})
+    try:
+        d = json.loads(cr)["data"]
+        left = float(d.get("total_credits") or 0) - float(d.get("total_usage") or 0)
+        out[OR_PROVIDER] = {"ok": left >= 0.5, "why": f"credit left: ${left:.2f}" + ("" if left >= 0.5 else " (buy credit, or only free models answer)")}
+    except (ValueError, KeyError, TypeError):
+        out[OR_PROVIDER] = {"ok": False, "why": "no answer about credit: " + cr[:120]}
+    out[GEMINI_PROVIDER] = _gemini_allowance(env, http)
+    out[DS_PROVIDER] = _deepseek_allowance(env, http)
+    return out
+
+
+def _deepseek_allowance(env: dict, http) -> dict:
+    """DeepSeek says its balance directly; a build needs a little credit, so under $0.20 counts as out."""
+    ans = http(DS_BASE + "/user/balance", env, None, {"Authorization": "Bearer " + env.get("DEEPSEEK_API_KEY", "placeholder")})
+    try:
+        d = json.loads(ans)
+        left = sum(float(b.get("total_balance") or 0) for b in d.get("balance_infos") or [])
+        ok = bool(d.get("is_available")) and left >= 0.2
+        return {"ok": ok, "why": f"balance: ${left:.2f}" + ("" if ok else " (top up at platform.deepseek.com)")}
+    except (ValueError, TypeError, AttributeError):
+        return {"ok": False, "why": "no answer about balance: " + ans[:120]}
+
+
+def _gemini_allowance(env: dict, http) -> dict:
+    """Ask Gemini with a REAL-sized request (synthetic filler, never repository content): a free-tier quota is per request size.
+    Each model is tried in turn; a 503 'high demand' moves to the next model and is not out of allowance."""
+    filler = "Synthetic filler for a size check, not real content. " * 80
+    last, quota = "no answer", False
+    for m in gemini_chain(env):
+        ans = http(GEMINI_BASE + "/chat/completions", env,
+                   {"model": m, "max_tokens": 8, "messages": [{"role": "user", "content": filler + "\nReply OK"}]},
+                   {"Authorization": "Bearer " + env.get("GEMINI_API_KEY", "placeholder")})
+        if '"choices"' in ans:
+            return {"ok": True, "why": f"{m} answers"}
+        last = (re.search(r'"message":\s*"([^"]{0,160})', ans) or [None, ans[:160]])[1]
+        quota = quota or out_of_allowance(ans)     # the free quota is per model: one model's 429 is not the provider's
+    return {"ok": False, "why": ("every Gemini model is over its free quota: " if quota else "no Gemini model answered: ") + last}
+
+
 def agent(env: dict | None = None, run=subprocess.run) -> int:
     env = dict(os.environ if env is None else env)
-    strong = tier(env.get("AUTOBUILD_TASK", "")) == "strong"
-    models = chain("strong" if strong else "builder")
+    # the dispatcher (tools/dispatcher.py) sends rung 2 after two red tries at rung 1: the strong chain, whatever the words say
+    strong = env.get("AUTOBUILD_RUNG") == "2" or tier(env.get("AUTOBUILD_TASK", "")) == "strong"
+    models = ladder("strong" if strong else "builder", env)
     if env.get("AUTOBUILD_PROBE", "1") != "0":
+        if run is subprocess.run:                               # skip a provider that cannot pay, in seconds, not attempts
+            paid = allowance(env)
+            models = [m for m in models if paid.get(m.split("/", 1)[0], {"ok": True})["ok"]] or models
         models = usable(models, run)
     text = prompt(env, strong)
     # a model call must not hold the whole run; 40 min leaves room for the one slow gate (about 10) after the work itself
     budget = int(env.get("AUTOBUILD_MODEL_MINUTES", "40")) * 60
     rc = 1
     for m in models:
-        cmd = ["opencode", "run", "--model", f"{PROVIDER}/{m}", text]
+        cmd = ["opencode", "run", "--model", m, text]
         if run is subprocess.run:                              # the real thing: watch for a silent (hung) model
             rc = watched(cmd, budget, int(env.get("AUTOBUILD_STALL_MINUTES", "6")) * 60,
                          tool=int(env.get("AUTOBUILD_TOOL_MINUTES", "20")) * 60)
@@ -243,6 +408,7 @@ def agent(env: dict | None = None, run=subprocess.run) -> int:
             except subprocess.TimeoutExpired:
                 rc = 124
         if rc == 0:
+            (ROOT / RUNG_FILE).write_text(m + "\n", encoding="utf-8")   # which rung built it, for the commit trailer
             break
         print(f"autobuild_ci: {m} did not finish (exit {rc}); trying the next model in the chain", file=sys.stderr)
         if rc in (124, OUT_OF_TIME) and "ran out of time" not in text:
@@ -301,6 +467,11 @@ def main(argv: list[str]) -> int:
         return 0
     if cmd == "agent":
         return agent()
+    if cmd == "allowance":
+        a = allowance()
+        for k, v in a.items():
+            print(f"{k}: {'OK' if v['ok'] else 'OUT'}  {v['why']}")
+        return 0 if any(v["ok"] for v in a.values()) else ALL_OUT
     if cmd == "slug":
         print(slug(os.environ.get("TASK", "")))
         return 0

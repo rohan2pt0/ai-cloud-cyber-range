@@ -8,7 +8,7 @@ const prof = { name: "Fake", dob: "1990-05-15", country: "India", city: "", cur:
   kids: [{ name: "FakeKid", dob: "2022-03-01" }], loans: [{ type: "Home Loan", remaining: 1000000, rate: 8.5, emi: 20000, tenure: 120 }],
   ret: 50, tsav: 20, dream: "UAE", goal: "Financial independence", example: false };
 const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
-  beforeParse(w) { w.localStorage.setItem("sovP", JSON.stringify(prof)); w.localStorage.setItem("gm_calm", "false");
+  beforeParse(w) { w.localStorage.setItem("sovP", JSON.stringify(prof)); w.localStorage.setItem("gm_calm", "false"); w.localStorage.setItem("gm_calm_v", "2");
     w.confirm = () => false; w.alert = () => {}; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline")); } });
 setTimeout(() => {
   const w = dom.window, d = w.document, sec = () => d.getElementById("sections");

@@ -1,0 +1,1 @@
+Life OS: the aura reaches the header like the best assistants' top bar: a frosted, translucent header over a stronger blue-to-teal light (amber when something needs you, green while Ask answers); the light theme keeps a deep header for contrast.

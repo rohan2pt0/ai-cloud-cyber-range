@@ -30,6 +30,10 @@ RULE = ("NAVIGATOR MODE (owner rule, AGENTS.md section 1): for any build, fix, a
         "Claude writes code by hand only for strong-tier work, review fixes, merge conflicts and paperwork, and says in one "
         "line why when it does.")
 
+# Owner 2026-12-02 (tokens): the vital few habits that keep a session cheap; AGENTS.md section 7 has the reasons.
+THRIFT = ("Tokens: one topic per session and hand off at 60% (the whole history is re-sent every turn); crop screenshots to "
+          "what decides; long jobs in the background, never polled; read line ranges, never whole files or diffs.")
+
 
 def share_line() -> str:
     spec = importlib.util.spec_from_file_location("securax_share", ROOT / "lifecycle" / "share.py")
@@ -49,10 +53,31 @@ def message(prompt: str = "") -> str:
         extra = share_line()
     except Exception:          # git missing, shallow clone, anything: the rule still goes out
         extra = ""
-    text = RULE + (" " + extra if extra else "")
+    text = RULE + " " + THRIFT + (" " + extra if extra else "")
     if prompt and not any(w in prompt.lower() for w in BUILD_WORDS):
-        text = "Navigator mode is on (delegate build work; see AGENTS.md section 1). " + extra
+        text = "Navigator mode is on (delegate build work; see AGENTS.md section 1). " + THRIFT + " " + extra
     return text.strip()
+
+
+def owner_rule_hint(prompt: str, rules_path=None) -> str:
+    """When the owner asks for something already in governance/owner_rules.json, name the rule and what holds it, so the
+    session applies it at once and the owner never has to ask twice. Matching is plain keywords: code decides."""
+    import pathlib
+    path = rules_path or pathlib.Path(__file__).resolve().parent.parent / "governance" / "owner_rules.json"
+    try:
+        rules = json.loads(path.read_text("utf-8")).get("rules", [])
+    except (OSError, ValueError):
+        return ""
+    low, hits = prompt.lower(), []
+    for r in rules:
+        if any(k.lower() in low for k in r.get("match", [])):
+            st = r.get("state")
+            held = r.get("check") if st == "held" else f"queued {r.get('queue')} due {r.get('due')}" if st == "queued" else "judgment: " + r.get("ask", "")
+            hits.append(f"{r['id']} ({held})")
+    if not hits:
+        return ""
+    return (" OWNER RULES already standing for this ask, apply them without being asked: " + "; ".join(hits[:4])
+            + ". If the owner is repeating one, raise its 'asked' count and, if it is queued, build its test first.")
 
 
 def main() -> int:
@@ -62,7 +87,7 @@ def main() -> int:
     except ValueError:
         data = {}
     event = data.get("hook_event_name", "")
-    text = message(str(data.get("prompt", "")))
+    text = message(str(data.get("prompt", ""))) + owner_rule_hint(str(data.get("prompt", "")))
     if event in ("UserPromptSubmit", "SessionStart"):
         print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}))
     else:

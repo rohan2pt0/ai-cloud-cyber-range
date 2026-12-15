@@ -42,6 +42,25 @@ The principles behind it:
   3. **Every day:** progress they can see; end each visit on a small win; recall a slip once and kindly, then help.
   4. **Never against them:** invite, never command (pressure makes people resist: "Mandatory" loses, "the floor is enough" wins);
      give them the choice and the off switch; no guilt, no fake urgency, no hidden costs, no dark patterns.
+- **Plain words first, depth on request (`plain-first`, owner 2026-11-25):** what a person sees by default is everyday language, one number in rupees, time or a count they feel, and one fix; ratios, formulas, sources and theory sit one tap away under How we worked this out (or the glossary); never jargon or a bare ratio on the default view. `guiding-map/tests/test176.js` holds the count of jargon terms per tab and it only goes down.
+- **Felt in use, calm by default (`felt-first`, owner 2026-12-02):** done means it works for one finger on a real phone and looks calm. Every control acts in every state (empty too); every pop-up closes by Close, Back, Escape and a tap outside, and a trip from it arrives; what matters sits near the top in body text; place by frequency (rare things appear only when due); ask one fact at a time, never a form; one look from tokens only (tonal surfaces, line icons, one filled action, soft blue for chosen, gold only on lit materials, the aura on headers and cards); light beats bulky; prove it with real touches, both themes, on the hosted build. Held by test218 (close), test230 (no hard-coded chosen colour), test231 (trips and placement) and the real-browser audits; the full text is in `governance/principles.json`.
+- **Beautiful glass, clear reading (`glass-and-clarity`, owner 2026-12-08):** every look choice serves reading and the task, or it goes.
+  Frosted glass and a soft glow come only from the shared tokens (`governance/design.json`, `guiding-map/shared/lux.css`), only on what
+  floats, never glass on glass; a glow marks one chosen or lit thing. Glass reads with no blur at all (Safari never reports Reduce
+  Transparency), and every blur has a `prefers-reduced-transparency` fallback. Pinch-zoom is never blocked; maps and charts get pinch, pan
+  and fit. Body text 16 px or more on a phone, contrast 4.5:1 or more in both themes, lines up to 75 characters, a scrim under text on a busy
+  background. Calm colour (tonal surfaces, one accent, status in colour and words); motion that settles; targets 44 px or more within a
+  thumb's reach; 80/20. Held by `lifecycle/clarity.py` (fitness `glass-and-clarity`) and `guiding-map/tests/clarity_audit.py`; the research is
+  `docs/specs/glass-and-clarity.md`.
+- **Borrow the best, by the numbers (`borrow-the-best`, owner 2026-12-10):** before designing an interaction, find the matching proven pattern in
+  `governance/patterns.json` (the world's most-used apps' best features, each with a number and a source, ranked by evidence × reach ÷ effort:
+  smart default, show the total, rings, endowed progress, streak with grace, undo instead of "Are you sure?", one-tap action, predict the input,
+  find and do, shuffle, year in review, kudos) and use it with its guardrail. Adapt the mechanism, never the brand; the calm default stays; no
+  variable-reward loop on a core path, no guilt, no fake urgency. A new pattern enters only with a source and a number. Research:
+  `docs/specs/borrow-the-best.md`; held by `governance/tests/test_borrow_the_best.py`.
+- **Every issue has a path (`every-issue-has-a-path`, owner 2026-11-25):** every issue, KPI or KRI the estate flags shows its 2-3 most
+  effective fixes, computed by code from the person's own numbers, ranked by impact ÷ effort, with conditions, sources and one action;
+  never a red number alone. One engine: `REMEDIES` and `gmRemedies(issueId, ctx)` in `guiding-map/ops.js` (pure; no AI). `test172.js` holds it.
 - **See the whole (`whole-view`):** think like the great generalists. Before you build, run the **360 review** on the change and
   write the answers in the PR:
   1. **Person:** who uses this, in what moment and mood, and what do they feel at each step? (`human-first`)
@@ -102,7 +121,9 @@ The principles behind it:
   through `governance/oskit.py`. A new primitive goes there first, then any app uses it; an app adds only its own context and
   maps its class names in the file's adapter section, never keeping a private copy. The kit's lock, plain English, one open
   action and the threat-news engine follow the same rule: build once, reuse everywhere. `governance/tests/test_shared_look.py`
-  holds it.
+  holds it. The real-world objects (the moon, gold bars, water in glass, tree rings, the cloth flag) live in ONE engine,
+  `guiding-map/shared/world.js` (`SXWorld`), each with a fixed meaning in its `CATALOG`: use one per card, for that meaning only
+  (`test159.js`).
 - **Stunning on every screen, made for humans (`every-device`, owner 2026-11-14):** how it looks and feels is the most
   important feature, because the person is human. Every element must look stunning on every device people really hold
   (Android and iPhone, small and large; iPad upright and sideways; laptops and large monitors) and adapt to each display,
@@ -110,6 +131,15 @@ The principles behind it:
   It never breaks its form: no sideways scroll, no cut-off word, nothing under the notch, every control finger-sized, the main
   action always on screen. Prove it with `python3 guiding-map/tests/device_audit.py OUTDIR` (9 device profiles x every key
   view) and look at the screenshots, not only the score.
+- **Immersive and real (`immersive-real`, owner 2026-11-22):** make every surface feel like a living world true to life, the craft the best open-world game studios use: the person's own data is the world; actions have visible consequences across screens; time passes (bills fall due, leases end, seasons turn); drills and scenarios play out with real stakes, timing and an after-action review. Realism means faithful to the real rules and thresholds, never invented drama. Calm by default, reduced motion respected, nothing addictive, no fake urgency, and no copying of any game's names, art or story.
+- **Trust is the product, sovereign by design (`trust-is-the-product`, owner 2026-11-24):** people want a personal AI that runs their life, but trust,
+  not intelligence, is the ceiling. 80% boring, auditable code and 20% AI: code decides, AI only proposes, no AI in the authorisation path.
+  Every AI output passes the rejection pipeline (schema, types, policy, idempotency, audit) before it touches the person's data; count the
+  rejections. Oversight is risk-adaptive: reversible and low-stakes runs with an undo; irreversible, external or sensitive asks first;
+  ambiguous does nothing and asks with a default. Memory is the person's: local-first, partitioned, read only through a scoped, expiring
+  consent token, fully exportable. Every feature passes the **continuity test**: it works if our servers vanish, everything can be taken away,
+  every part (model, cloud, device) can be replaced, and its privacy fits in one breath. Models are swappable; the orchestration, consent and
+  evaluation layer is the asset. Build first for the privacy-literate person who will check these promises. Queue `deterministic-backbone`.
 - **Signature features, perfected (`signature-perfect`, owner 2026-11-14):** the distinctive features (the three rings, the
   night-sky lock, the seal, the lit materials, the keycaps, and each new one) are what people remember and come back for, so
   each is perfected in every aspect, not just made to work: meaning at a glance and one tap that explains it; a material true
@@ -145,6 +175,12 @@ The principles behind it:
 chose and why in one line, and act: merge a PR the owner approved once every check is green, and pick the order of the queue by
 risk × reach ÷ effort. Ask first only for what is irreversible, costs money, touches the owner's devices or accounts, or is
 published beyond the repository.
+**Find the frictions yourself (owner, 2026-11-18):** do not ask the owner where something hurts. Read the app's own signals
+(`gm_friction_seen`, `governance/frictions.json`, the screens a newcomer would meet) and fix the worst first; ask only when he says so.
+**IP first, then paper, then episode (`ip-first`, owner 2026-11-18):** the repository is public, and in India an inventor's own
+publication before filing can destroy a patent. Before the first public commit of a mechanism you believe is new, write the
+private invention note (`docs/templates/invention-note.md`, kept in `vault/ip/`) and mark the queue item `"ip": "candidate"`;
+the owner decides file, publish or know-how. The same note becomes the paper and the build-in-public episode (`docs/specs/ip-and-papers.md`).
 
 Every feature in `features.json` carries its `outcome` (what gets better) and `shows` (where the person sees it); fitness
 `outcomes-declared` fails one that does not.
@@ -205,7 +241,7 @@ Before merging anything the router calls strong, get a second look: `./securax r
 2. A PWA change: `node build.js`, then `npm test` in `guiding-map/`, then `python3 guiding-map/tests/ui_audit.py OUTDIR`. It must report 0 page errors and 0 contrast failures, in both themes.
 3. `git add -A`, **then** `python3 -m lifecycle.fitness`: untracked files are invisible to the impact-map check.
 4. The paperwork that rides with every change:
-   - **CHANGELOG:** a line under `[Unreleased]`.
+   - **CHANGELOG:** a line under `[Unreleased]`. A change may add `changes/<branch>.md` (one line, no bullet) instead of editing `CHANGELOG.md`; `python3 tools/changelog_fold.py` folds it in.
    - **Status lights:** edit `docs/status.yml`, then run `python3 docs/sync_status.py`.
    - **Docs nav:** a new doc goes in `mkdocs.yml` nav.
    - **README:** `python3 tools/readme_sync.py`.
@@ -275,6 +311,10 @@ written down, are then lost. So:
 1. **Single points of failure.** What stops if one machine, host, account, key or person is gone? (`./securax resilience`; the register in doc 131.)
    Add a second node, active-active where it can be, active-passive where it cannot.
 2. **Friction.** Any login, step or screen a person repeats or needs a manual for? (`one-door`; `governance/identity.json`; fitness `signin-declared`.) Guest first.
+   Walk the change as a first-time person on a phone, then as a tired one at night: count the taps, the words read and the
+   facts typed to the result. Each must be the fewest possible: the estate fills what it can, asks one fact at a time,
+   and never asks twice. The friction budget (`least-friction`, owner 2026-12-05) holds the taps of the top journeys and
+   only goes down.
 3. **UI and UX.** Both themes, every device (`every-device`: phones, iPhone SE to Pro Max, iPad both ways, laptop, desktop), keyboard,
    offline, no page errors, no contrast failures, in a real browser, not only jsdom (`python3 guiding-map/tests/ui_audit.py OUTDIR`,
    `python3 guiding-map/tests/device_audit.py OUTDIR`).
@@ -286,6 +326,20 @@ written down, are then lost. So:
 fast gates first and the full tests in the background, reading only the last lines. Do not subscribe to pull-request events (each is thousands of tokens):
 open the PR, set ONE check-in, merge when green. One PR per round, pushed once. Replies: the result, what was not tested, the next step. At about 60% of
 the room, push, update the queue and stop; the next session starts from the repository, not from this conversation.
+
+**Spend tokens like money, automatically (owner, 2026-12-02).** A single session's history is re-sent on every turn, so a long
+session is the largest cost by far; next come images and whole-file reads. The vital few, in order of what they save:
+1. **The right model for the work, chosen without the person knowing.** `./securax route` decides: local and opencode tier go to the open
+   models (no Claude tokens at all); strong tier (security, crypto, auth, sync, regulator mapping, many areas) stays with Claude. In a Claude
+   session, `.claude/settings.json` sets `opusplan` (Opus while planning, Sonnet while editing), `effortLevel` medium, and sub-agents on Sonnet.
+   Raise effort, or switch to Opus for the whole turn, only for strong-tier design, a security review, or a failure that has resisted two tries.
+2. **One topic per session; hand off at 60%.** Push, write the next step in `governance/queue.json`, and start a fresh session from the queue.
+3. **Look only at what decides.** Crop a screenshot to the part in question and check numbers in code first; one picture costs more than a page of text.
+4. **Wait without watching.** Long jobs run in the background and wake the session when done; never poll, never subscribe to PR events.
+5. **Read slices.** `grep -n`, `sed -n A,Bp`, `tail -3` of a test run; never a whole file, diff or log.
+6. **Keep the always-on part small.** CLAUDE.md and what it imports go out with every message: lessons are not imported (run
+   `./securax brief "the task"` for the ones that apply), and the session compacts by itself at 60% (`CLAUDE_AUTOCOMPACT_PCT_OVERRIDE`).
+7. **Do it once.** A helper used twice (the merge queue, an audit script) is committed to `tools/`, not rewritten in each session's scratch space.
 
 **The reference bar (the vital few, from the AWS, Azure and Google Well-Architected frameworks, Google SRE, Netflix resilience, Cloudflare
 Zero Trust and the open-core model).** Judge every change against these; each is held by a check or dated in the queue, never just stated:

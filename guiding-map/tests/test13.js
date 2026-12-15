@@ -13,7 +13,10 @@ setTimeout(()=>{
 
  // fresh seed carries example flag + banner
  ok("neutral seed is marked example", w.P && w.P.example===true, JSON.stringify(w.P&&w.P.name));
- ok("example banner injected", !!d.getElementById('gmExBan'));
+ // the example notice now lives on Today (full view) as the one notice before the daily three (x3_14), no longer above the header
+ try{w.gmCalm(false);}catch(x){} go('today');
+ ok("example notice shown on Today", !!d.getElementById('gmExBan') && !d.querySelector('#dash > #gmExBan'));
+ try{w.gmCalm(true);}catch(x){}
 
  // playbook renders dynamically
  const b=go('book');
@@ -58,8 +61,9 @@ setTimeout(()=>{
 
  // Ask tab: local AI + advisor army + guard/intel/launch, in the cockpit
  const ah=go('ask');
- ok("Ask tab renders with advisor chips", ah.length>1500 && (ah.match(/gmAskSet/g)||[]).length>=10);
- ok("Ask tab bundles Guard + Intel + Launch", /footprint/i.test(ah)&&/consensus/i.test(ah)&&/Launch the estate/.test(ah));
+ // the advisor is picked from the question's words and shown on one quiet line; the wall of chips is gone (owner 2026-12-02)
+ ok("Ask tab renders with one quiet advisor line, no chips", ah.length>1500 && /Answering as/.test(ah) && !/class="chip/.test(ah));
+ ok("Ask tab bundles Guard + Intel, and no Launch on a hosted origin", /footprint/i.test(ah)&&/consensus/i.test(ah)&&!/Launch the estate/.test(ah))   // a hosted origin has no laptop to launch (test311 holds the home address);
  // build a PAN-format string at runtime so no identifier literal sits in the repo (the PII gate scans test files too)
  const fakePan='ABCPE'+'12'+'34'+'F';
  w.gmGuardScan&&(function(){ const g=d.getElementById('guardQ'); if(g){ g.value='my id is '+fakePan; } w.gmGuardScan(); })();

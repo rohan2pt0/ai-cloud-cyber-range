@@ -30,6 +30,8 @@ setTimeout(() => {
   ok("profile saved and greeting uses it", /Asha/.test(main()) && get("profile").name === "Asha");
 
   // capture and decide
+  set("ibText", ""); click('[data-a="ibAdd"]');
+  ok("an empty Add still acts: the cursor goes to the box (felt-first)", (get("inbox") || []).length === 0 && dom.window.document.activeElement && dom.window.document.activeElement.id === "ibText");
   set("ibText", "Renewal of the email security contract"); click('[data-a="ibAdd"]');
   ok("captured into the inbox", (get("inbox") || []).length === 1);
   K().go("inbox"); click('[data-a="ibDecide"]');

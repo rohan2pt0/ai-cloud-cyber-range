@@ -7,7 +7,17 @@
 // `$`, which previously caused the ops block to be duplicated and leak as raw page text.
 // This version is $-safe and self-heals a previously corrupted index.html.
 const fs = require("fs");
-const html = fs.readFileSync("index.html", "utf8");
+// The sealed store (vault.js; threat model lifeos-vault) must be the page's FIRST script: the app reads its state when it
+// starts, so the storage layer is in place before any read. Re-running the build replaces the block, never stacks it.
+// The estate's one crypto helper (shared/seal.js, SXSeal) goes just before it, so the store seals with the same code as the kit apps.
+const SEAL_FILE = require("path").join(__dirname, "shared", "seal.js");
+if (!fs.existsSync(SEAL_FILE)) { console.error("The shared crypto helper (shared/seal.js) is missing — aborting."); process.exit(1); }
+const VAULT_JS = (fs.readFileSync(SEAL_FILE, "utf8") + fs.readFileSync("vault.js", "utf8")).replace(/<\/(script)/gi, "<\\/$1");
+const VAULT_RE = /<script id="gmVaultJs">[\s\S]*?<\/script>\n/;
+const html0 = fs.readFileSync("index.html", "utf8");
+const VAULT_TAG = '<script id="gmVaultJs">\n' + VAULT_JS + '</script>\n';
+const html = VAULT_RE.test(html0) ? html0.replace(VAULT_RE, () => VAULT_TAG) : html0.replace('<meta charset="UTF-8">\n', () => '<meta charset="UTF-8">\n' + VAULT_TAG);
+if (!html.includes('<script id="gmVaultJs">')) { console.error("Could not place the sealed store (vault.js) in the head — aborting."); process.exit(1); }
 const ops = fs.readFileSync("ops.js", "utf8");
 
 const MARK = "<!-- ops.js INLINED below by build.js";
@@ -45,22 +55,41 @@ const LL_JS = "window.GM_LANDLORD = " + JSON.stringify(LANDLORD).replace(/<\/(sc
 const CO_FILE = require("path").join(__dirname, "levers", "council.json");
 const COUNCIL = fs.existsSync(CO_FILE) ? JSON.parse(fs.readFileSync(CO_FILE, "utf8")) : { spof: [] };
 const CO_JS = "window.GM_COUNCIL = " + JSON.stringify(COUNCIL).replace(/<\/(script)/gi, "<\\/$1") + ";\n";
+// The renewals desk: the things that expire travel with the app (window.GM_RENEWALS), offline like the levers.
+const RENEW_FILE = require("path").join(__dirname, "levers", "renewals.json");
+const RENEWALS = fs.existsSync(RENEW_FILE) ? JSON.parse(fs.readFileSync(RENEW_FILE, "utf8")) : { renewals: [] };
+const RENEW_JS = "window.GM_RENEWALS = " + JSON.stringify(RENEWALS).replace(/<\/(script)/gi, "<\\/$1") + ";\n";
+// A thought for the day: the seed lines travel with the app (window.GM_THOUGHTS), offline like the renewals.
+const THOUGHT_FILE = require("path").join(__dirname, "thoughts", "thoughts.json");
+const THOUGHTS = fs.existsSync(THOUGHT_FILE) ? JSON.parse(fs.readFileSync(THOUGHT_FILE, "utf8")) : { thoughts: [] };
+const THOUGHT_JS = "window.GM_THOUGHTS = " + JSON.stringify(THOUGHTS).replace(/<\/(script)/gi, "<\\/$1") + ";\n";
 // Threats in the news: the curated drills travel with the app (offline); the hosted intel.json adds live headlines and ranking.
 const INTEL_FILE = require("path").join(__dirname, "..", "intel", "threat-patterns.json");
 const INTEL_LIB = fs.existsSync(INTEL_FILE) ? JSON.parse(fs.readFileSync(INTEL_FILE, "utf8")) : { patterns: [] };
 const INTEL = { version: INTEL_LIB.version || 1, generated: "", heat_days: 30, patterns: INTEL_LIB.patterns.map(p => ({ id: p.id, name: p.name, where: p.where, severity: p.severity, story: p.story, signs: p.signs, drills: p.drills, heat: 0, news: [] })) };
 const INTEL_JS = "window.GM_INTEL = " + JSON.stringify(INTEL).replace(/<\/(script)/gi, "<\\/$1") + ";\n";
+// The built-in Microsoft app (one-door, zero-setup; friction ms-client-id-paste): brand.env MS_CLIENT_ID, or the same name
+// in the environment (which wins), so Sign in with Microsoft needs no Azure portal and no paste. It is a public identifier
+// (it travels in every sign-in address), never a secret. Only a GUID is accepted; anything else ships no default.
+const MS_CLIENT = (() => {
+  let v = process.env.MS_CLIENT_ID || "";
+  const BRAND = require("path").join(__dirname, "..", "brand.env");
+  if (!v && fs.existsSync(BRAND)) fs.readFileSync(BRAND, "utf8").split(/\r?\n/).forEach(l => { const m = l.split(" #")[0].match(/^\s*MS_CLIENT_ID\s*=\s*(.*?)\s*$/); if (m) v = m[1].replace(/^["']|["']$/g, ""); });
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? v.toLowerCase() : "";
+})();
+const MS_JS = "window.GM_MS_CLIENT = " + JSON.stringify(MS_CLIENT) + ";\n";
 // The SecuRAX shared look (guiding-map/shared/lux.css): ONE source every app builds in (reuse-first). It loads before the
 // app's own styles, so an app adds context on top and never keeps a private copy of a shared primitive.
 const SX_FILE = require("path").join(__dirname, "shared", "lux.css");
-// The shared sans (Jost, SIL OFL, guiding-map/fonts) rides with the shared look as a data URI, so it works offline.
-const SX_FONT = "/* Jost, SIL Open Font License 1.1: guiding-map/fonts/Jost-OFL.txt */@font-face{font-family:'Jost';font-style:normal;font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64," + fs.readFileSync(require("path").join(__dirname, "fonts", "Jost-Variable.woff2")).toString("base64") + ") format('woff2')}\n";
+// The shared sans (Google Sans Flex, SIL OFL 1.1, guiding-map/fonts; owner 2026-12-01: "the professionalism of their
+// typography") rides with the shared look as a data URI, so it works offline. One variable file (Latin), weights 100-1000.
+const SX_FONT = "/* Google Sans Flex, SIL Open Font License 1.1: guiding-map/fonts/GoogleSansFlex-OFL.txt */@font-face{font-family:'Google Sans Flex';font-style:normal;font-weight:100 1000;font-display:swap;src:url(data:font/woff2;base64," + fs.readFileSync(require("path").join(__dirname, "fonts", "GoogleSansFlex-Latin.woff2")).toString("base64") + ") format('woff2')}\n";
 const SX_JS = fs.existsSync(SX_FILE) ? "(function(){try{var s=document.createElement('style');s.id='sxLux';s.textContent=" + JSON.stringify(SX_FONT + fs.readFileSync(SX_FILE, "utf8")).replace(/<\/(style|script)/gi, "<\\/$1") + ";document.head.appendChild(s);}catch(e){}})();\n" : "";
 // The SecuRAX shared scripts (shared/*.js: the night sky, touch and light): the same engines every app builds in (reuse-first).
 const SHARED_DIR = require("path").join(__dirname, "shared");
-const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js")).sort()
+const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js") && f !== "seal.js").sort()   // seal.js is already in the head
   .map(f => fs.readFileSync(require("path").join(SHARED_DIR, f), "utf8").replace(/<\/(script)/gi, "<\\/$1")).join("\n") + "\n";
-const built = before + SX_JS + SKY_JS + I18N_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + INTEL_JS + ops + "\n</script>\n" + tail;
+const built = before + SX_JS + SKY_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + ops + "\n</script>\n" + tail;
 
 // Stamp the visible version badge from the repo's single source of truth (../VERSION) so the app can
 // never show a version the product doesn't have. (It once said "v13.0.2" — a hardcoded legacy string.)
@@ -73,3 +102,49 @@ const out = built.replace(BADGE, (_m, open, close) => open + "v" + VERSION + clo
 
 fs.writeFileSync("index.html", out);
 console.log("index.html rebuilt with current ops.js (" + ops.length + " chars).");
+
+// The Command Center (hub.html) wears the same shared look: write the one SX_JS block between its
+// <!-- sx-lux:start --> and <!-- sx-lux:end --> markers, by plain string slicing (never a replace
+// with SX_JS as the replacement, which would interpret its $-sequences). Re-running build.js
+// replaces the block, so it is never duplicated.
+if (SX_JS) {
+  const HUB_START = "<!-- sx-lux:start -->", HUB_END = "<!-- sx-lux:end -->";
+  const hub = fs.readFileSync("hub.html", "utf8");
+  const hs = hub.indexOf(HUB_START), he = hub.indexOf(HUB_END);
+  if (hs < 0 || he < 0 || he < hs) { console.error("hub.html sx-lux markers not found — aborting, nothing changed."); process.exit(1); }
+  const hubOut = hub.slice(0, hs + HUB_START.length) + "\n<script>\n" + SX_JS + "</script>\n" + hub.slice(he);   // a script, never bare text in the page
+  fs.writeFileSync("hub.html", hubOut);
+  console.log("hub.html shared look rebuilt (" + SX_JS.length + " chars).");
+}
+
+// The Govern page (govern.html) wears the same shared look and carries the Govern catalogue inline, so it works
+// hosted and offline. Both blocks are written by plain string slicing (never a replace with the payload, which
+// would interpret its $-sequences), and re-running build.js replaces each block, so neither is ever duplicated.
+if (SX_JS) {
+  const GOV_CAT_FILE = require("path").join(__dirname, "..", "governance", "govern.json");
+  const GOV_CAT = fs.existsSync(GOV_CAT_FILE) ? JSON.parse(fs.readFileSync(GOV_CAT_FILE, "utf8")) : { capabilities: [] };
+  const GOV_JS = "window.GM_GOVERN = " + JSON.stringify(GOV_CAT).replace(/<\/(script)/gi, "<\\/$1") + ";\n";
+  const fillBlock = (text, start, end, payload, label) => {
+    const s = text.indexOf(start), e = text.indexOf(end);
+    if (s < 0 || e < 0 || e < s) { console.error(label + " markers not found — aborting, nothing changed."); process.exit(1); }
+    return text.slice(0, s + start.length) + "\n<script>\n" + payload + "</script>\n" + text.slice(e);
+  };
+  let gov = fs.readFileSync("govern.html", "utf8");
+  gov = fillBlock(gov, "<!-- sx-govern:start -->", "<!-- sx-govern:end -->", GOV_JS, "govern.html sx-govern");
+  gov = fillBlock(gov, "<!-- sx-lux:start -->", "<!-- sx-lux:end -->", SX_JS, "govern.html sx-lux");
+  fs.writeFileSync("govern.html", gov);
+  console.log("govern.html catalogue and shared look rebuilt.");
+}
+
+// The Command Center door (command/index.html) wears the same shared look: write command/lux.css (the shared font-face
+// plus shared/lux.css) as one file the door links before its own door.css, under its strict CSP (no inline styles).
+if (fs.existsSync(SX_FILE)) {
+  const CMD_LUX = require("path").join(__dirname, "command", "lux.css");
+  // The door's CSP allows fonts only from itself (font-src 'self'), never a data: URI: so the font goes out as its own file,
+  // sans.woff2, and the face points at it (review fix: a data: font there would be silently refused).
+  const fontB64 = (SX_FONT.match(/base64,([A-Za-z0-9+\/=]+)\)/) || [])[1];
+  if (!fontB64) { console.error("the shared font face has no base64 woff2 in it — aborting the door build."); process.exit(1); }
+  fs.writeFileSync(require("path").join(__dirname, "command", "sans.woff2"), Buffer.from(fontB64, "base64"));
+  fs.writeFileSync(CMD_LUX, SX_FONT.replace(/url\(data:font\/woff2;base64,[A-Za-z0-9+\/=]+\)/, 'url("sans.woff2")') + fs.readFileSync(SX_FILE, "utf8"));
+  console.log("command/lux.css shared look rebuilt.");
+}

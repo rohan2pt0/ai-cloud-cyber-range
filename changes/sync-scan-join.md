@@ -1,0 +1,1 @@
+Life OS: Add a device joins OneDrive sync by scanning a one-time QR, nothing typed; the key travels sealed through the person's own OneDrive and is deleted on use (threat model sync-join, friction sync-paste-key fixed, test308).

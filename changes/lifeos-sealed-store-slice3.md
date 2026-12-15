@@ -1,0 +1,1 @@
+Life OS sealed store: with the privacy lock on, every value on the device (the OneDrive sync key too) is encrypted, opened only by your fingerprint, face or recovery code; sealing can be undone (queue app-lock slice 3, threat model lifeos-vault, test299).

@@ -1,0 +1,1 @@
+Life OS: the Goals and Money tabs open calm, one screen each: where you stand in one line, one Do this next card chosen by risk, the few things you check most, and one More fold that keeps every action (tests 318 and 319).

@@ -32,11 +32,11 @@ def test_the_command_center_shows_one_open_action_and_folds_the_rest():
     # one-open-action: one card open, the rest under "Later (n)" (design.json rules)
     hub = (ROOT / "guiding-map" / "hub.html").read_text("utf-8")
     assert STD["rules"]["max_actions_shown"] == 1 and STD["rules"]["rest_folded_as"] == "Later (n)"
-    assert "var one = all[0], later = all.slice(1);" in hub and "<summary>Later ('+later.length" in hub
+    assert "var one = all[0] || next, later = all[0] ? all.slice(1) : [];" in hub and "<summary>Later ('+later.length" in hub
     for fold in ('id="everything"', 'id="addons"', 'id="healthBox"'):
         tag = hub[hub.index(fold) - 40: hub.index(fold) + 40]
         assert "<details" in tag and " open" not in tag, fold
-    assert "Status unknown" in hub and "Status may be out of date" in hub    # no 'all clear' without a fresh check
+    assert "Let's check your setup" in hub and "Status may be out of date" in hub    # no 'all clear' without a fresh check
 
 
 def test_every_generated_page_takes_its_tokens_from_one_place(tmp_path):
@@ -208,28 +208,32 @@ def test_the_display_serif_is_self_hosted_and_matches_the_life_os():
     for rel in STD["rules"]["pages_on_the_premium_language"]:
         page = (ROOT / rel).read_text("utf-8")
         assert base64.b64encode(font).decode() in page, f"{rel}: the serif is embedded, so it works offline"
+    # every page on the design standard (the hub included, now on the shared sans): no pure black
+    for rel in STD["rules"]["pages_on_the_standard"]:
+        page = (ROOT / rel).read_text("utf-8")
         assert "#000000" not in page and not re.search(r"background:#000[;}\s]", page), f"{rel}: no pure black"
 
 
-def test_the_hosted_door_is_on_the_premium_language_and_may_load_its_serif(tmp_path):
+def test_the_hosted_door_is_on_the_premium_language_and_loads_the_shared_look(tmp_path):
     # The door people reach from the hosted site (guiding-map/command/, published to /command/) has a strict policy with no
-    # inline code, so it links the serif as a same-origin file that the publish step copies in, and its policy allows fonts.
+    # inline code, so `node build.js` writes its shared look (the shared sans and tokens) as lux.css, which the door links as
+    # a same-origin file that the publish step copies in, and its policy allows fonts. Its own serif is gone.
     css = (ROOT / "guiding-map" / "command" / "door.css").read_text("utf-8")
     light, dark = blocks(css.replace(":root{color-scheme:light dark;", ":root{"))
     for theme, block in (("light", light), ("dark", dark)):
         for k, v in PREM["tokens"][theme].items():
             assert f"{k}:{v}" in block, f"door.css: {theme} {k}"
-    assert "url(serif.woff2)" in css and "prefers-reduced-motion" in css and "min-height:44px" in css
+    assert "Instrument Serif" not in css and "prefers-reduced-motion" in css and "min-height:44px" in css, "the shared sans, not its own serif"
     page = (ROOT / "guiding-map" / "command" / "index.html").read_text("utf-8")
-    assert "font-src 'self'" in page
-    assert '"./serif.woff2"' in (ROOT / "guiding-map" / "command" / "sw.js").read_text("utf-8"), "cached for offline"
+    assert "font-src 'self'" in page and 'href="lux.css"' in page
+    assert '"./lux.css"' in (ROOT / "guiding-map" / "command" / "sw.js").read_text("utf-8"), "cached for offline"
     import importlib.util
     spec = importlib.util.spec_from_file_location("securax_pwa_publish_t", ROOT / "tools" / "pwa_publish.py")
     pub = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(pub)
     res = pub.publish(tmp_path)
     assert res["command"] == [], res["command"]
-    assert (tmp_path / "command" / "serif.woff2").read_bytes() == (ROOT / PREM["type"]["display_font_file"]).read_bytes()
+    assert (tmp_path / "command" / "lux.css").is_file() and (tmp_path / "command" / "serif.woff2").read_bytes() == (ROOT / PREM["type"]["display_font_file"]).read_bytes()
 
 
 def test_the_life_os_today_is_on_the_premium_language_and_follows_the_phone():
@@ -308,7 +312,7 @@ def test_buttons_have_three_kinds_visible_edges_and_every_state():
                  "forced-colors:active", "corner-shape:squircle", ".skip{"):
         assert need in css, f"premium_css() lacks {need}"
     ops = (ROOT / "guiding-map" / "ops.js").read_text("utf-8")
-    assert 'class="btn gm-secondary" data-haptic="success" onclick="gmReadAccept()"' in ops, "the lens suggestion is secondary"
+    assert 'class="btn gm-secondary" data-haptic="success" data-gm="gmReadAccept"' in ops, "the lens suggestion is secondary"
     assert '<span class="gm-suggested">Suggested</span>' in ops and '<details class="gm-why"><summary>Why?</summary>' in ops
     assert 'G("gm_smart_off", false)' in ops and "scam warnings always stay" in ops
     assert 'data-haptic="success" class="tile' in ops and 'G("gm_still", false)' in ops and "prefers-reduced-motion: reduce" in ops

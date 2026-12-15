@@ -1,0 +1,1 @@
+The gateway's rotated audit files are now checked as one chain, so a deleted or edited rotated file is named, and `./securax audit verify` also checks the newest off-site anchor when SECURAX_OFFSITE_DIR is set.

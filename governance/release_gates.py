@@ -239,10 +239,16 @@ def no_trackers(reg: dict) -> tuple[bool, str]:
     return not bad, "; ".join(bad[:3]) if bad else "no page loads anything from another site or names a tracker"
 
 
+# A literal address handed straight to a network call, e.g. fetch("https://api.example.net/..."); until 2026-12-01 only the
+# CONST = "https://..." form was seen, so the weather call to Open-Meteo was in the code but in no declared flow.
+LITERAL_CALL = r"""\b(?:fetch|sendBeacon|EventSource|WebSocket)\s*\(\s*["'](?:https|wss)://([A-Za-z0-9.-]+)"""
+
+
 def code_hosts() -> set[str]:
     hosts = set()
     for f in shipped_pages():
         hosts |= {h.lower() for h in re.findall(r"\b[A-Z][A-Z0-9_]{2,}\s*=\s*[\"']https://([A-Za-z0-9.-]+)", read(f))}
+        hosts |= {h.lower() for h in re.findall(LITERAL_CALL, read(f))}
     return hosts
 
 
@@ -279,7 +285,7 @@ def paid_terms(reg: dict) -> tuple[bool, str]:
 
 def export_and_erase(reg: dict) -> tuple[bool, str]:
     app, pkg = read("guiding-map/index.html"), read("guiding-map/package.json")
-    ok = "function gmExportBackup(" in app and "function resetAll(" in app and bool(re.search(r"\btest46\b", pkg))
+    ok = "window.gmExportNow" in app and "function resetAll(" in app and bool(re.search(r"\btest46\b", pkg))
     return ok, "export and a typed-confirmation erase, held by guiding-map/tests/test46.js" if ok else "export, erase or their test (test46) is missing"
 
 

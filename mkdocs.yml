@@ -11,6 +11,10 @@ exclude_docs: |
   *.json
 extra_css:
   - stylesheets/premium.css
+# Mermaid ships with the docs (pinned, MIT, docs/javascripts/mermaid-LICENSE.txt): the theme fetches it from unpkg.com only when
+# no copy is loaded, and the hosted site's script policy (script-src 'self') blocks that, so the diagrams never drew there.
+extra_javascript:
+  - javascripts/mermaid-11.17.2.min.js
 theme:
   name: material
   language: en
@@ -157,8 +161,28 @@ nav:
       - "Systems that deliver: one shelf, one loop": securax/135-SYSTEMS-THAT-DELIVER.md
       - "The nature atlas: design taken from the wonders people revere": securax/136-NATURE-ATLAS.md
       - "Numbers that arrive by themselves: the automation plan": securax/137-AUTOMATION.md
+      - "Architecture map: what SecuRAX is made of, where it runs, how data moves": securax/138-ARCHITECTURE-MAP.md
+      - "Breach runbook: who to tell, by when, and how to prove it": securax/139-BREACH-RUNBOOK.md
+      - "The dispatcher: the right resource for each job, every hour": securax/140-DISPATCHER.md
       - "Experience v3: priceless to look at, effortless to use": specs/experience-v3.md
       - "Experience v3: the 20 fixes to the Life OS": specs/experience-fixes.md
+      - "The household lens: every number for the family and each earner": specs/household-lens.md
+      - "Picture first: every area of life starts with a picture": specs/picture-first.md
+      - "Glass and clarity: beautiful, and easy to read": specs/glass-and-clarity.md
+      - "Borrow the best, by the numbers": specs/borrow-the-best.md
+      - "The agentic Life OS: the estate does the work, the person approves": specs/agentic-life-os.md
+      - "Visual calm: less to look at, nothing lost": specs/visual-calm.md
+      - "Less app, more life: the strategy": specs/less-app-more-life.md
+      - "Field notes, December 2026": specs/field-notes-2026-12.md
+      - "Seamless sync: sign in once, every device": specs/seamless-sync.md
+      - "IP and papers: one write-up, three outputs": specs/ip-and-papers.md
+      - "Model factory: judges, routers, monitors and open weights": specs/model-factory.md
+      - "Recognition pipeline: fellowships, awards, papers, a book": specs/recognition-pipeline.md
+      - "Calls journal: how good is my judgement?": specs/calls-journal.md
+      - "Queue plan, 2026-11: what is Now, what is Later": specs/queue-plan-2026-11.md
+      - "The Life OS as a superapp, without the bloat": specs/superapp-plan-2026-11.md
+      - "Life OS 360: what we take, what we leave": specs/life-os-360-adoption.md
+      - "Horizon watch: ready for the big waves": specs/horizon-watch-plan.md
       - "Choose who you serve": securax/116-CHOOSE-YOUR-CUSTOMER.md
   - How-to guides:
       - AI providers and plugins: securax/22-PLUGINS-AND-PROVIDERS.md

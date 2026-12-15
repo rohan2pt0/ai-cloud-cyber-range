@@ -1,0 +1,1 @@
+Life OS: OneNote notes, read-only. My OneNote notes in the Microsoft 365 card asks Notes.Read once, shows one chosen section's page titles and dates with Open in OneNote and a search; a refusing account gets one plain line and the To Do fallback (test307, threat model life-os-onenote).

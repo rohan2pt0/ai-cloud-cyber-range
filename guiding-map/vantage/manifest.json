@@ -2,7 +2,7 @@
  "name": "Vantage: The CISO's operating system: see far, decide well, ",
  "short_name": "Vantage",
  "description": "A personal operating system for a CISO or security executive: daily rituals, the review rhythm, top risks, decisions, exceptions, stakeholders, team, KPIs and KRIs, playbooks and visible progress. Offline first.",
- "start_url": "./index.html",
+ "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "background_color": "#18181b",

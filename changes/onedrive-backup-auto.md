@@ -1,0 +1,1 @@
+OneDrive backups take themselves when the app is used and something changed, always sealed with the backup phrase, kept on a 7 daily, 4 weekly, 12 monthly ladder; old plain copies removed (threat model life-os-onedrive-backup, test302).

@@ -17,7 +17,8 @@ WF = ROOT / ".github" / "workflows" / "autobuild.yml"
 
 def test_the_config_reaches_only_opencode_go_and_cannot_fetch_the_web():
     cfg = ci.config()
-    assert cfg["enabled_providers"] == ["gocode"] and cfg["permission"]["webfetch"] == "deny"
+    # two providers, never one (no single point of failure, owner 2026-11-20); still no web for the model
+    assert cfg["enabled_providers"] == ["gocode", "openrouter", "gemini", "deepseek"] and cfg["permission"]["webfetch"] == "deny"
     assert cfg["provider"]["gocode"]["options"]["baseURL"] == ci.GO_BASE
     assert "{env:OPENCODE_GO_API_KEY}" == cfg["provider"]["gocode"]["options"]["apiKey"]
     assert ci.chain("strong")[0] == "deepseek-v4-pro" and ci.chain("builder")[0] == "deepseek-v4.1-flash"
@@ -200,7 +201,12 @@ def test_autobuild_uses_only_the_flat_opencode_go_plan():
     ci = importlib.util.module_from_spec(spec); spec.loader.exec_module(ci)
     assert ci.GO_BASE.rstrip("/").endswith("/inference/go/v1")
     cfg = ci.config()
-    assert list(cfg["provider"]) == ["gocode"] and "zen" not in json.dumps(cfg).lower()
+    # 2026-11-20: OpenRouter is the second provider, used only after Go fails; its spend is capped by the key's own credit
+    # limit (a prepaid key, about $10, inside the owner's cap). Nothing else, and never a pay-per-use Go route (Zen).
+    assert list(cfg["provider"]) == ["gocode", "openrouter", "gemini", "deepseek"] and "zen" not in json.dumps(cfg).lower()
+    assert cfg["provider"]["openrouter"]["options"]["baseURL"] == "https://openrouter.ai/api/v1"
+    lad = ci.ladder("builder", {})
+    assert lad[0].startswith("gocode/") and lad[-1].startswith("openrouter/")   # the flat plan is always spent first
 
 
 def test_a_model_running_its_own_command_in_silence_is_working_not_hung(tmp_path):
@@ -236,7 +242,7 @@ def test_only_a_real_hang_marks_a_model_unusable(monkeypatch, tmp_path):
     marked = []
     monkeypatch.setattr(ci, "_mark_hung", marked.append)
     monkeypatch.setattr(ci, "tier", lambda task: "local")
-    monkeypatch.setattr(ci, "chain", lambda name: ["one", "two"])
+    monkeypatch.setattr(ci, "ladder", lambda name, env=None: ["one", "two"])
     codes, limits = iter([ci.OUT_OF_TIME, 124]), []
 
     def watched(cmd, budget, stall, tool=0):
@@ -311,3 +317,142 @@ def test_the_golden_brief_passes_its_own_check_and_the_hand_off_refuses_an_unfit
     ok = subprocess.run([_s.executable, str(ROOT / "lifecycle" / "autobuild_ci.py"), "check"], capture_output=True, text=True,
                         env={**_o.environ, "TASK": example})
     assert ok.returncode == 0 and ok.stdout == ""
+
+
+def test_openrouter_takes_over_when_opencode_go_fails(monkeypatch):
+    """Owner 2026-11-20: no single point of failure. OpenCode Go first, then OpenRouter automatically; a forced choice puts
+    OpenRouter first; OPENROUTER_MODELS overrides its models."""
+    import importlib.util
+    import pathlib
+    spec = importlib.util.spec_from_file_location("abci_or", pathlib.Path(__file__).resolve().parent.parent / "autobuild_ci.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    lad = m.ladder("builder", {})
+    go = [x for x in lad if x.startswith("gocode/")]
+    orr = [x for x in lad if x.startswith("openrouter/")]
+    assert go and orr and sorted(lad) == sorted(go + orr + [x for x in lad if x.startswith(("gemini/", "deepseek/"))]) and orr == ["openrouter/" + x for x in m.OR_MODELS]
+    lad2 = m.ladder("builder", {"AUTOBUILD_PROVIDER": "openrouter"})
+    assert lad2[0].startswith("openrouter/") and lad2[-1].startswith("gocode/")
+    assert m.or_chain({"OPENROUTER_MODELS": "a/one, b/two"}) == ["a/one", "b/two"]
+    c = m.config()
+    assert c["provider"]["openrouter"]["options"]["apiKey"] == "{env:OPENROUTER_API_KEY}"
+    # a failed Go model hands over to the OpenRouter one in the same attempt
+    calls = []
+
+    def run(cmd, **kw):
+        import subprocess as sp
+        if cmd and cmd[0] != "opencode":                 # the closing git step: nothing to record
+            return sp.CompletedProcess(cmd, 0)
+        calls.append(cmd[3])
+        return sp.CompletedProcess(cmd, 0 if cmd[3].startswith("openrouter/") else 1)
+    monkeypatch.setattr(m, "tier", lambda task: "local")
+    monkeypatch.setattr(m, "ladder", lambda name, env=None: ["gocode/x", "openrouter/y"])
+    m.agent({"AUTOBUILD_TASK": "t", "AUTOBUILD_PROBE": "0"}, run=run)
+    assert calls[:2] == ["gocode/x", "openrouter/y"]
+
+
+def test_a_provider_that_cannot_pay_is_seen_before_any_work():
+    """No single point of failure, for money too (owner 2026-11-23): a capped plan and an account with no credit are both read as
+    out of allowance from their own answers, in one call each, never as a bad model; a working answer is OK."""
+    capped = '{"type":"error","error":{"type":"GoUsageLimitError","message":"OpenCode Go usage limit reached (monthly, resets in 14d)"}}'
+    assert ci.out_of_allowance(capped)
+    assert ci.out_of_allowance("This request requires more credits, or fewer max_tokens. You requested up to 16384 tokens, but can only afford 285.")
+    assert not ci.out_of_allowance('{"choices":[{"message":{"content":"OK"}}]}')
+    answers = {"/chat/completions": capped, "/credits": '{"data":{"total_credits":0,"total_usage":0.2}}', "/user/balance": '{"is_available":false,"balance_infos":[]}'}
+    fake = lambda url, env, body=None, headers=None: next(v for k, v in answers.items() if url.endswith(k))  # noqa: E731
+    a = ci.allowance({}, http=fake)
+    assert not a[ci.PROVIDER]["ok"] and "usage limit" in a[ci.PROVIDER]["why"]
+    assert not a[ci.OR_PROVIDER]["ok"] and "$-0.20" in a[ci.OR_PROVIDER]["why"]
+    answers.update({"/chat/completions": '{"choices":[{"message":{"content":"OK"}}]}', "/credits": '{"data":{"total_credits":10,"total_usage":1}}'})
+    b = ci.allowance({}, http=fake)
+    assert b[ci.PROVIDER]["ok"] and b[ci.OR_PROVIDER]["ok"]
+
+
+def test_when_none_can_pay_the_handoff_stops_in_seconds_and_names_path_c():
+    sh = (ROOT / "lifecycle" / "delegate_here.sh").read_text("utf-8")
+    skill = (ROOT / ".claude" / "skills" / "delegate" / "SKILL.md").read_text("utf-8")
+    assert sh.index("autobuild_ci.py allowance") < sh.index("bash ./securax autobuild \"$TASK\""), "ask who can pay before any build starts"
+    assert "exit 3" in sh and "path C" in sh
+    assert "ALL-OUT" in skill and "go to C at once" in skill
+
+
+def test_gemini_is_the_third_builder_account_and_its_quota_is_read_with_a_real_sized_request():
+    """Owner 2026-11-23 (builder-no-money-spof, slice 1): a third provider on its own budget. Order: Go, OpenRouter paid, Gemini,
+    OpenRouter free. Fake answers only: no network, no money."""
+    lad = ci.ladder("builder", {})
+    pre = [m.split("/", 1)[0] for m in lad]
+    assert pre[0] == "gocode" and pre[-1] == "openrouter" and lad[-1].endswith(":free")
+    assert pre.index("openrouter") < pre.index("gemini") < len(pre) - 1
+    assert [m for m in lad if m.startswith("gemini/")] == ["gemini/" + x for x in ci.GEMINI_MODELS]
+    assert ci.ladder("builder", {"GEMINI_MODELS": "a, b"})[-3:-1] == ["gemini/a", "gemini/b"]
+    cfg = ci.config()
+    g = cfg["provider"]["gemini"]
+    assert "gemini" in cfg["enabled_providers"] and g["npm"] == "@ai-sdk/openai-compatible"
+    assert g["options"] == {"baseURL": "https://generativelanguage.googleapis.com/v1beta/openai", "apiKey": "{env:GEMINI_API_KEY}"}
+    assert ci.out_of_allowance("You exceeded your current quota, please check your plan") and ci.out_of_allowance('{"status":"RESOURCE_EXHAUSTED"}')
+    seen = []
+    state = {"gem": '{"error":{"code":429,"message":"You exceeded your current quota","status":"RESOURCE_EXHAUSTED"}}'}
+
+    def fake(url, env, body=None, headers=None):
+        if url.endswith("/credits"):
+            return '{"data":{"total_credits":10,"total_usage":1}}'
+        if url.startswith(ci.GEMINI_BASE):
+            assert url == ci.GEMINI_BASE + "/chat/completions"
+            seen.append(body)
+            return state["gem"](body) if callable(state["gem"]) else state["gem"]
+        return '{"choices":[{}]}'
+    a = ci.allowance({}, http=fake)
+    assert not a["gemini"]["ok"] and "quota" in a["gemini"]["why"]
+    assert len(seen[0]["messages"][0]["content"]) >= 4000
+    seen.clear()
+    state["gem"] = lambda b: '{"error":{"code":503,"message":"high demand"}}' if b["model"] == ci.GEMINI_MODELS[0] else '{"choices":[{"message":{"content":"OK"}}]}'
+    b = ci.allowance({}, http=fake)
+    assert b["gemini"]["ok"] and [x["model"] for x in seen] == ci.GEMINI_MODELS[:2]
+    seen.clear()                 # the free quota is per model: a 429 on the first model hands over to the next, not "out"
+    state["gem"] = lambda b: '{"error":{"code":429,"status":"RESOURCE_EXHAUSTED"}}' if b["model"] == ci.GEMINI_MODELS[0] else '{"choices":[{}]}'
+    assert ci.allowance({}, http=fake)["gemini"]["ok"] and len(seen) == 2
+    state["gem"] = '{"error":{"code":503,"message":"high demand"}}'
+    c = ci.allowance({}, http=fake)
+    assert not c["gemini"]["ok"] and c["gocode"]["ok"]
+
+
+def test_a_model_never_waits_on_an_open_stdin():
+    # 2026-12-01: `opencode run` waits for stdin to end; from a background job stdin is an open pipe, so every model sat
+    # silent and the watchdog stopped each one as hung. watched() must close stdin, so a command reading it ends at once.
+    import subprocess
+    import sys
+    import time
+    code = ("import importlib.util, sys; s = importlib.util.spec_from_file_location('ci', sys.argv[1]); "
+            "m = importlib.util.module_from_spec(s); s.loader.exec_module(m); "
+            "sys.exit(m.watched(['sh', '-c', 'cat; echo stdin-closed'], budget=30, stall=20, tool=20))")
+    path = str(pathlib.Path(__file__).resolve().parent.parent / "autobuild_ci.py")
+    p = subprocess.Popen([sys.executable, "-c", code, path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    start = time.time()
+    try:                                                   # our end of its stdin stays open: never written, never closed
+        rc = p.wait(timeout=15)
+    except subprocess.TimeoutExpired:
+        p.kill()
+        rc = None
+    out = p.stdout.read()
+    p.stdin.close()
+    assert rc == 0 and "stdin-closed" in out and time.time() - start < 15, (rc, out)
+
+
+def test_deepseek_is_the_fourth_builder_account_and_reads_its_own_balance():
+    """Owner 2026-12-03: DeepSeek's own API, its own account and budget. It sits after OpenRouter's paid model and before
+    Gemini by default, goes first when chosen, and its balance is read in one call: no credit means out, never a bad model."""
+    lad = ci.ladder("builder", {})
+    ds = [x for x in lad if x.startswith("deepseek/")]
+    assert ds == ["deepseek/" + m for m in ci.DS_MODELS]
+    assert lad.index(ds[0]) < min(lad.index(x) for x in lad if x.startswith("gemini/"))
+    assert ci.ladder("builder", {"AUTOBUILD_PROVIDER": "deepseek"})[0] == "deepseek/" + ci.DS_MODELS[0]
+    assert ci.ds_chain({"DEEPSEEK_MODELS": "a, b"}) == ["a", "b"]
+    cfg = ci.config()
+    d = cfg["provider"]["deepseek"]
+    assert d["options"]["baseURL"] == "https://api.deepseek.com" and d["options"]["apiKey"] == "{env:DEEPSEEK_API_KEY}"
+    ok = lambda url, env, body=None, headers=None: '{"is_available":true,"balance_infos":[{"currency":"USD","total_balance":"2.00"}]}'  # noqa: E731
+    low = lambda url, env, body=None, headers=None: '{"is_available":true,"balance_infos":[{"currency":"USD","total_balance":"0.05"}]}'  # noqa: E731
+    assert ci._deepseek_allowance({}, ok)["ok"] and "$2.00" in ci._deepseek_allowance({}, ok)["why"]
+    assert not ci._deepseek_allowance({}, low)["ok"] and "top up" in ci._deepseek_allowance({}, low)["why"]
+    assert not ci._deepseek_allowance({}, lambda *a, **k: "not json")["ok"]
+    assert "DEEPSEEK_API_KEY" in (ROOT / "lifecycle" / "delegate_here.sh").read_text("utf-8")

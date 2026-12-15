@@ -16,7 +16,7 @@ setTimeout(() => {
   const by = (id) => sg.filter(x => x.id === id)[0] || {};
   ok("the signs compute without an error", sg.length >= 3 && !/^ERR/.test(sg[0].id), JSON.stringify(sg).slice(0, 120));
   ok("runway of 2.0 months is red", by("runway").st === "low" && by("runway").v === "2.0 months", JSON.stringify(by("runway")));
-  ok("a 25% saving rate is green", by("saving").st === "good" && by("saving").v === "25%", JSON.stringify(by("saving")));
+  ok("a 25% saving rate is green", by("saving").st === "good" && by("saving").v === "25% of take-home", JSON.stringify(by("saving")));
   w.goTab("risk");
   const card = d.querySelector(".gm-signs");
   ok("Risk shows the signs, red first, with its one action", !!card && card.querySelector(".gm-sign").getAttribute("data-sign") === "runway" && /Move a fixed amount into the emergency fund/.test(card.textContent));

@@ -11,10 +11,10 @@
     ./securax tls internal on|off                   ALSO encrypt the hops between the services themselves (needs `tls on` first; see docs/securax/40)
 
 What it builds (no new image, no new dependency; uses the nginx image the estate already runs, and the `openssl` that ships with Linux/WSL):
-  * a private CA (ECDSA P-256) whose key never leaves ~/.securax/tls (mode 600) and that is NAME-CONSTRAINED: even if its key leaked it could
+  * a private CA (ECDSA P-384, CNSA 1.0) whose key never leaves ~/.securax/tls (mode 600) and that is NAME-CONSTRAINED: even if its key leaked it could
     only vouch for localhost, private/Tailscale addresses, *.securax.internal and the one domain you chose - never for a real website.
     Trusting it is therefore low-risk.
-  * a server certificate (397 days, ECDSA P-256) for the domain (wildcard) and the addresses you use, kept in the same folder.
+  * a server certificate (397 days, ECDSA P-384) for the domain (wildcard) and the addresses you use, kept in the same folder.
   * `tls-edge` (nginx): TLS 1.2/1.3 only, forward-secret ciphers, no session tickets, ONE published port (443) that routes by NAME:
     hub.<domain>  chat.<domain>  docs.<domain>  flows.<domain>  sync.<domain>  api.<domain>
     No port number ever appears in an address, so a moved service, a new IP or a second machine changes one DNS entry, not every
@@ -197,16 +197,43 @@ def constraints(hostnames: list[str], domains: list[str]) -> str:
     return "critical," + ",".join([f"permitted;DNS:{d}" for d in dns] + [f"permitted;IP:{i}" for i in ips])
 
 
+# Keys: ECDSA P-384 with SHA-384 (CNSA 1.0). Chrome stops trusting CA keys on ECDSA P-256 from 2027-03-15 (Chrome security
+# blog, 2026-12-03), so new authorities and certificates never use P-256. The key EXCHANGE keeps hybrid X25519MLKEM768 first.
+CURVE, DIGEST = "secp384r1", "-sha384"
+P256_DISTRUST = "2027-03-15"
+
+
+def ca_curve(d: pathlib.Path) -> str:
+    """The existing authority's curve name, or "" when there is none or openssl is missing."""
+    crt = d / "ca.crt"
+    if not crt.exists():
+        return ""
+    try:
+        t = subprocess.run([need_openssl(), "x509", "-in", str(crt), "-noout", "-text"], capture_output=True, text=True).stdout
+    except Exception:
+        return ""
+    m = re.search(r"ASN1 OID: (\S+)", t)
+    return m.group(1) if m else ""
+
+
+def ca_warning(d: pathlib.Path) -> str:
+    """One plain sentence when the authority must be replaced, else ""."""
+    if ca_curve(d) == "prime256v1":
+        return (f"Your private authority uses an ECDSA P-256 key, which Chrome stops trusting on {P256_DISTRUST}. "
+                "Replace it now: ./securax tls on --new-ca  (then trust it again on each device: ./securax tls trust)")
+    return ""
+
+
 def make_ca(d: pathlib.Path, hostnames: list[str], domains: list[str]) -> None:
     exe = need_openssl()
     d.mkdir(parents=True, exist_ok=True)
     os.chmod(d, 0o700)
     key = d / "ca.key"
-    r = run([exe, "ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", str(key)])
+    r = run([exe, "ecparam", "-name", CURVE, "-genkey", "-noout", "-out", str(key)])
     if r.returncode:
         raise SystemExit("openssl could not create the CA key:\n" + r.stderr)
     os.chmod(key, 0o600)
-    r = run([exe, "req", "-x509", "-new", "-key", str(key), "-sha256", "-days", str(DAYS_CA), "-out", str(d / "ca.crt"),
+    r = run([exe, "req", "-x509", "-new", "-key", str(key), DIGEST, "-days", str(DAYS_CA), "-out", str(d / "ca.crt"),
              "-subj", f"/O=SecuRAX/CN=SecuRAX Local CA ({socket.gethostname()})",
              "-addext", "basicConstraints=critical,CA:TRUE,pathlen:0",
              "-addext", "keyUsage=critical,keyCertSign,cRLSign",
@@ -224,13 +251,13 @@ def issue_server(d: pathlib.Path, names: list[str]) -> None:
                        "extendedKeyUsage=serverAuth\nsubjectAltName=" + san_line(names) + "\n")
         csr = pathlib.Path(t) / "s.csr"
         key = d / "server.key"
-        r = run([exe, "req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes",
+        r = run([exe, "req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:" + CURVE, "-nodes",
                  "-keyout", str(key), "-out", str(csr), "-subj", "/CN=localhost"])
         if r.returncode:
             raise SystemExit("openssl could not create the server key:\n" + r.stderr)
         os.chmod(key, 0o600)
         r = run([exe, "x509", "-req", "-in", str(csr), "-CA", str(d / "ca.crt"), "-CAkey", str(d / "ca.key"), "-CAcreateserial",
-                 "-days", str(DAYS_SERVER), "-sha256", "-extfile", str(ext), "-out", str(d / "server.crt")])
+                 "-days", str(DAYS_SERVER), DIGEST, "-extfile", str(ext), "-out", str(d / "server.crt")])
         if r.returncode:
             raise SystemExit("openssl could not sign the server certificate:\n" + r.stderr)
     (d / "ca.srl").unlink(missing_ok=True)
@@ -577,13 +604,13 @@ def issue_internal(d: pathlib.Path) -> list[str]:
                            f"subjectAltName=DNS:{svc}.securax.internal\n")
             csr = pathlib.Path(t) / "s.csr"
             key = sub / f"{svc}.key"
-            r = run([exe, "req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-keyout", str(key), "-out", str(csr), "-subj", f"/CN={svc}.securax.internal"])
+            r = run([exe, "req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:" + CURVE, "-nodes", "-keyout", str(key), "-out", str(csr), "-subj", f"/CN={svc}.securax.internal"])
             if r.returncode:
                 raise SystemExit(f"openssl could not create the {svc} key:\n" + r.stderr)
             # the sidecar's nginx master runs as root and reads its key at start; keep it owner-only anyway
             os.chmod(key, 0o600)
             r = run([exe, "x509", "-req", "-in", str(csr), "-CA", str(d / "ca.crt"), "-CAkey", str(d / "ca.key"), "-CAcreateserial", "-days", str(DAYS_SERVER),
-                     "-sha256", "-extfile", str(ext), "-out", str(crt)])
+                     DIGEST, "-extfile", str(ext), "-out", str(crt)])
             if r.returncode:
                 raise SystemExit(f"openssl could not sign the {svc} certificate:\n" + r.stderr)
         os.chmod(crt, 0o644)
@@ -641,9 +668,11 @@ def status(as_json: bool = False) -> int:
         rows.append({"label": label, "name": fq, "https": p, "dns": resolves(fq), "plain_port": plain, "plain_open": plain_open(plain)})
     worst = 0
     if as_json:
-        print(json.dumps({"enabled": on, "domain": dom, "dir": str(d), "cert": info, "endpoints": rows, "internal_tls": tls_internal_on(), "internal_hops_not_encrypted": [] if tls_internal_on() else INTERNAL_HOPS, "internal_exceptions": INTERNAL_EXCEPTIONS if tls_internal_on() else []}, indent=2))
+        print(json.dumps({"enabled": on, "domain": dom, "dir": str(d), "ca_warning": ca_warning(d), "cert": info, "endpoints": rows, "internal_tls": tls_internal_on(), "internal_hops_not_encrypted": [] if tls_internal_on() else INTERNAL_HOPS, "internal_exceptions": INTERNAL_EXCEPTIONS if tls_internal_on() else []}, indent=2))
     else:
         print(f"TLS edge: {'ON' if on else 'off'}   domain: {dom}   certificate store: {d}")
+        if ca_warning(d):
+            print("  ⚠ " + ca_warning(d))
         if info:
             dl = info.get("days_left")
             print(f"  server certificate: {dl} days left" + ("  ⚠ renew: ./securax tls renew" if dl is not None and dl < RENEW_WITHIN_DAYS else ""))

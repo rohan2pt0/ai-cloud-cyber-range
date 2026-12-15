@@ -17,7 +17,7 @@ def test_the_real_tree_meets_every_budget():
 def test_budgets_are_present_and_sane():
     c = ft.cfg()
     assert {"rails_worst_case_ms", "rails_import_rss_mb", "gateway_cold_start_s", "gateway_rss_mb", "gateway_runtime_deps"} <= set(c["budgets"])
-    assert all(v > 0 for v in c["budgets"].values()) and set(c["wake_budgets_s"]) == {"burrow_twin_first_dig", "burrow_twin_wake"}
+    assert all(v > 0 or (k.endswith("_baseline") and v == 0) for k, v in c["budgets"].items()) and set(c["wake_budgets_s"]) == {"burrow_twin_first_dig", "burrow_twin_wake"}
 
 
 def test_a_slow_rail_breaks_the_latency_budget(monkeypatch):

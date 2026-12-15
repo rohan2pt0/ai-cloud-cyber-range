@@ -12,7 +12,9 @@ import asyncio
 import hashlib
 import json
 import logging
+import logging.handlers
 import os
+import pathlib
 import re
 import secrets
 import sys
@@ -26,7 +28,20 @@ import httpx
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 
-from . import answering, approvals, baseline, budget, careful, guardrails, identity, killswitch, residency, spend
+from . import (
+    actions,
+    answering,
+    approvals,
+    baseline,
+    budget,
+    careful,
+    guardrails,
+    identity,
+    killswitch,
+    provider_keys,
+    residency,
+    spend,
+)
 from .providers import active_detectors, run_detectors
 
 MODE = os.getenv("GUARDRAIL_MODE", "enforce")  # enforce | monitor
@@ -124,6 +139,25 @@ def _origin_ok(origin: str, host: str) -> bool:
     return bool(host) and o.netloc.lower() == host.lower()   # same origin through the estate's front door
 
 
+def _refused_fp(request: Request) -> dict:
+    """The credential's fingerprint for a refusal's audit line (threat model refusal-alerts): the first 12 hex characters of
+    SHA-256 over the Authorization header, the same principal an anonymous caller is logged and metered under, so the SOC can
+    tie a forged key, a privilege escalation or a cross-site write to one credential. Never the key; none without a credential."""
+    auth = request.headers.get("authorization") or ""
+    if not auth and request.headers.get("x-api-key"):
+        auth = "Bearer " + request.headers["x-api-key"].strip()      # the same key fingerprints the same in either header
+    return {"principal": hashlib.sha256(auth.encode()).hexdigest()[:12]} if auth else {}
+
+
+@app.middleware("http")
+async def _warn_plain_provider_keys(request: Request, call_next):
+    """While provider keys are still in plain text in .env (doc 105 G9), every answer says so, so the move is not forgotten."""
+    resp = await call_next(request)
+    if provider_keys.state() == "plain":
+        resp.headers["X-Provider-Keys-Warning"] = provider_keys.PLAIN_WARNING
+    return resp
+
+
 @app.middleware("http")
 async def _refuse_cross_site_writes(request: Request, call_next):
     if request.method in ("POST", "PUT", "PATCH", "DELETE"):
@@ -132,7 +166,7 @@ async def _refuse_cross_site_writes(request: Request, call_next):
         if origin is not None and not _origin_ok(origin, host):
             _metrics["cross_site_refused"] += 1
             _emit({"decision": "cross_site_refused", "path": request.url.path, "origin": origin[:120],     # audited, so it can be investigated
-                   "client_ip": request.client.host if request.client else "unknown", "category": "ASI07"})
+                   "client_ip": request.client.host if request.client else "unknown", "category": "ASI07", **_refused_fp(request)})
             return JSONResponse(status_code=403, content={"error": {"type": "cross_site_refused",
                                 "message": "A web page from another site may not use this AI gateway."}})
     return await call_next(request)
@@ -155,6 +189,34 @@ def _rate_limited(principal: str) -> bool:
 # Tamper-evident audit (UK CAF C1.b "securing logs"; Estonia's signed, logged exchange): every event carries the hash of
 # the one before it, so deleting, reordering or editing a line breaks the chain. `./securax audit verify` checks it.
 _CHAIN = {"boot": secrets.token_hex(4), "seq": 0, "prev": "0" * 64}
+_ZERO = "0" * 64
+# The chain head survives a restart (doc 105 gap G14). The head {boot, seq, prev, ts} is kept in a small file on the state
+# volume and rewritten atomically after every event, so the first event of the next run links to the last hash of this one:
+# a tail deleted before a restart then shows as a break the verifier names. AUDIT_LOG_FILE (optional) names a file the audit
+# lines are also appended to; with it the gateway can compare the head with the log's real last line at boot.
+AUDIT_HEAD = pathlib.Path(os.getenv("AUDIT_HEAD_FILE", "/var/lib/securax/audit-head.json"))
+AUDIT_LOG_FILE = os.getenv("AUDIT_LOG_FILE", "")
+
+
+def _audit_file_handler(path: str) -> logging.Handler:
+    """The on-volume audit file is bounded so it cannot grow without limit: it rotates at AUDIT_LOG_MAX_BYTES (default
+    20 MB) and keeps AUDIT_LOG_BACKUPS (default 3) old files. A rotated file begins mid-chain, so verify one with
+    `python3 governance/auditchain.py --rotated`."""
+    try:
+        max_bytes = int(os.getenv("AUDIT_LOG_MAX_BYTES", "20000000"))
+        backups = int(os.getenv("AUDIT_LOG_BACKUPS", "3"))
+    except ValueError:                                # a mistyped cap must not stop the gateway or lose the log
+        max_bytes, backups = 20_000_000, 3
+    h = logging.handlers.RotatingFileHandler(path, maxBytes=max_bytes, backupCount=backups, encoding="utf-8")
+    h.setFormatter(logging.Formatter("%(message)s"))
+    return h
+
+
+if AUDIT_LOG_FILE:
+    try:
+        audit.addHandler(_audit_file_handler(AUDIT_LOG_FILE))
+    except OSError:
+        pass                                          # the stdout log still carries every event
 
 
 def chain_hash(event: dict) -> str:
@@ -167,6 +229,37 @@ def chain_hash(event: dict) -> str:
 _CHAIN_LOCK = threading.Lock()
 
 
+# Measured cost of one atomic head write: 0.35-0.6 ms per event (open, write, close, rename), over the 0.2 ms budget, so the head
+# is written when HEAD_EVERY events have gone by or HEAD_MAX_AGE_S has passed since the last write, whichever comes first, and
+# always at boot and at a clean shutdown. A quiet gateway (one person) therefore writes on every event; only a burst batches. A
+# crash can leave the head up to HEAD_EVERY-1 events behind: the next run then reads as a deleted tail (a loud, safe failure).
+HEAD_EVERY = int(os.getenv("AUDIT_HEAD_EVERY", "16"))
+HEAD_MAX_AGE_S = float(os.getenv("AUDIT_HEAD_MAX_AGE_S", "1.0"))
+_HEAD = {"pending": 0, "at": 0.0}
+
+
+def _save_head(sync: bool = False) -> bool:
+    """Write the chain head atomically (temp file, then os.replace). Caller holds _CHAIN_LOCK. Never raises: a read-only
+    volume must not stop the gateway answering, but it is counted and shows in /metrics as audit_head_write_error."""
+    try:
+        tmp = str(AUDIT_HEAD) + ".tmp"
+        # built by hand (boot, seq and prev are hex and digits only): json.dumps and strftime were half the per-event cost
+        data = ('{"boot":"%s","seq":%d,"prev":"%s","ts":"%s"}' % (_CHAIN["boot"], _CHAIN["seq"], _CHAIN["prev"],
+                                                               time.strftime("%Y-%m-%dT%H:%M:%S%z"))).encode()
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        try:
+            os.write(fd, data)
+            if sync:                                  # fsync only at boot and shutdown: per event it costs milliseconds
+                os.fsync(fd)
+        finally:
+            os.close(fd)
+        os.replace(tmp, AUDIT_HEAD)
+        return True
+    except OSError:
+        _metrics["audit_head_write_error"] += 1
+        return False
+
+
 def _emit(event: dict) -> None:
     event.setdefault("ts", time.strftime("%Y-%m-%dT%H:%M:%S%z"))
     with _CHAIN_LOCK:
@@ -174,6 +267,96 @@ def _emit(event: dict) -> None:
         event["chain"] = {"boot": _CHAIN["boot"], "seq": _CHAIN["seq"], "prev": _CHAIN["prev"]}
         _CHAIN["prev"] = h = chain_hash(event)
         audit.info(json.dumps({**event, "h": h}, default=str))
+        _HEAD["pending"] += 1
+        now = time.monotonic()
+        if _HEAD["pending"] >= HEAD_EVERY or now - _HEAD["at"] >= HEAD_MAX_AGE_S:
+            _HEAD.update(pending=0, at=now)
+            _save_head()
+
+
+def _read_head(path) -> tuple[dict | None, str]:
+    """(head, state): state is 'ok', 'missing' or 'unreadable'."""
+    try:
+        raw = pathlib.Path(path).read_text("utf-8")
+    except FileNotFoundError:
+        return None, "missing"
+    except OSError:
+        return None, "unreadable"
+    try:
+        d = json.loads(raw)
+        if (isinstance(d, dict) and isinstance(d.get("boot"), str) and isinstance(d.get("seq"), int) and d["seq"] >= 0
+                and isinstance(d.get("prev"), str) and re.fullmatch(r"[0-9a-f]{64}", d["prev"])):
+            return d, "ok"
+    except ValueError:
+        pass
+    return None, "unreadable"
+
+
+def _log_last(path) -> dict | None:
+    """The last chained event in the audit log file, as {boot, seq, h, prev}; None when there is no file or no chained line."""
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, os.SEEK_END)
+            f.seek(max(0, f.tell() - 262144))
+            tail = f.read().decode("utf-8", "replace").splitlines()
+    except OSError:
+        return None
+    for raw in reversed(tail):
+        i = raw.find("{")
+        try:
+            ev = json.loads(raw[i:]) if i >= 0 else None
+        except ValueError:
+            continue
+        if isinstance(ev, dict) and isinstance(ev.get("chain"), dict) and isinstance(ev.get("h"), str):
+            c = ev["chain"]
+            return {"boot": c.get("boot"), "seq": c.get("seq"), "h": ev["h"], "prev": c.get("prev")}
+    return None
+
+
+def chain_boot(head_path=None, log_path=None) -> dict:
+    """Continue the chain across a restart. Reads the stored head, links the new run to the last hash of the old one, then
+    writes a `boot` event (naming the previous run) and, if the head and the log disagree, an `audit_gap` event. A gap is
+    NEVER repaired silently: it is recorded with both values and the chain continues from the log's real last line."""
+    global AUDIT_HEAD
+    if head_path:
+        AUDIT_HEAD = pathlib.Path(head_path)
+    log_path = log_path if log_path is not None else AUDIT_LOG_FILE
+    head, hstate = _read_head(AUDIT_HEAD)
+    last = _log_last(log_path) if log_path else None
+    gap = None
+    if head is None and last is None:
+        base = {"boot": None, "seq": 0, "prev": _ZERO}
+        status = "first_boot" if hstate == "missing" else "head_unreadable"
+        if hstate == "unreadable":
+            gap = {"reason": "the head file exists but cannot be read or is damaged", "head": None, "log_last": None}
+    elif head is None:
+        base = {"boot": last["boot"], "seq": last["seq"], "prev": last["h"]}
+        status = "head_" + hstate
+        gap = {"reason": f"the head file is {hstate} but the log has events", "head": None, "log_last": last}
+    elif last is None or (last["boot"], last["seq"], last["h"]) == (head["boot"], head["seq"], head["prev"]):
+        base, status = head, "continued"
+    elif last["seq"] == head["seq"] + 1 and last.get("prev") == head["prev"]:
+        # a crash between writing the log line and the head: the log is exactly one event ahead and linked to the head
+        base, status = {"boot": last["boot"], "seq": last["seq"], "prev": last["h"]}, "continued_after_crash"
+    else:
+        base = {"boot": last["boot"], "seq": last["seq"], "prev": last["h"]}
+        status = "gap"
+        gap = {"reason": "the head file does not match the last line of the log (a tail was deleted, or a line edited)",
+               "head": {k: head[k] for k in ("boot", "seq", "prev")}, "log_last": last}
+    with _CHAIN_LOCK:
+        _CHAIN.update(boot=secrets.token_hex(4), seq=int(base["seq"] or 0), prev=base["prev"])
+    if gap:
+        _emit({"decision": "audit_gap", "category": "audit", **gap})
+    _emit({"decision": "boot", "category": "audit", "head_status": status, "first_boot": status == "first_boot",
+           "previous_boot": base["boot"], "previous_seq": base["seq"]})
+    with _CHAIN_LOCK:
+        _save_head(sync=True)
+    return {"status": status, "gap": bool(gap)}
+
+
+@app.on_event("startup")
+async def _chain_start() -> None:
+    chain_boot()
 
 
 _HTTP: httpx.AsyncClient | None = None
@@ -193,6 +376,8 @@ async def _close_http() -> None:
     if _HTTP is not None:
         await _HTTP.aclose()
     baseline.save()                                  # keep what normal looks like across a restart
+    with _CHAIN_LOCK:
+        _save_head(sync=True)                        # the audit chain head reaches disk before we stop
 
 
 _SLOTS: asyncio.Semaphore | None = None
@@ -269,7 +454,7 @@ async def _authn(request: Request, endpoint: str) -> identity.Identity:
         return ident
     except identity.AuthError as e:
         _metrics["auth_denied"] += 1
-        _emit({"decision": "auth_denied", "endpoint": endpoint, "reason": e.code, "client_ip": ip, "category": "LLM06"})
+        _emit({"decision": "auth_denied", "endpoint": endpoint, "reason": e.code, "client_ip": ip, "category": "LLM06", **_refused_fp(request)})
         raise HTTPException(e.status, detail={"error": {"type": "authentication_error" if e.status == 401 else "authorization_error",
                                                         "code": e.code, "message": e.message}}) from e
 
@@ -312,8 +497,11 @@ def _findings(fs: list[guardrails.Finding]) -> list[dict]:
 
 @app.get("/healthz")
 async def healthz() -> dict:
-    return {"status": "ok", "mode": MODE, "auth": AUTH.cfg.mode, "upstream": "mock" if UPSTREAM == "mock" else "configured",
-            "detectors": active_detectors()}
+    out = {"status": "ok", "mode": MODE, "auth": AUTH.cfg.mode, "upstream": "mock" if UPSTREAM == "mock" else "configured",
+           "detectors": active_detectors(), "provider_keys": provider_keys.state()}
+    if out["provider_keys"] == "plain":
+        out["provider_keys_warning"] = provider_keys.PLAIN_WARNING
+    return out
 
 
 @app.get("/version")
@@ -343,6 +531,11 @@ async def metrics(request: Request) -> str:
     lines += [f'guardrail_request_latency_ms_bucket{{le="+Inf"}} {cum + _LAT_HIST[-1]}',
               f"guardrail_request_latency_ms_sum {_usage['latency_ms_sum']:.0f}", f"guardrail_request_latency_ms_count {cum + _LAT_HIST[-1]}",
               "# TYPE guardrail_inflight gauge", f"guardrail_inflight {_INFLIGHT}"]
+    st = actions.stats()            # the rejection pipeline (app/actions.py): proposals, outcomes, rejections by stage
+    lines += ["# TYPE guardrail_actions_total counter"]
+    lines += [f'guardrail_actions_total{{outcome="{k}"}} {st[k]}'
+              for k in ("proposals", "rejected", "asked", "executed", "replayed", "undone", "failed")]
+    lines += [f'guardrail_action_rejections_total{{stage="{s}"}} {n}' for s, n in st["rejected_by_stage"].items()]
     return "\n".join(lines) + "\n"
 
 
@@ -585,6 +778,59 @@ async def approvals_grant(pid: str, request: Request) -> dict:
     return {"approved": granted}
 
 
+# The deterministic backbone (app/gate.py, app/actions.py): every write an AI proposes passes ONE pipeline (schema, types, the
+# decision gate and policy, an idempotency key, the audit chain) before it touches stored state. The AI proposes, code decides.
+@app.post("/v1/actions/propose")
+async def actions_propose(request: Request) -> JSONResponse:
+    """Propose one action. 200 executed (with its undo window), 202 waiting for a person (an approval with the gate's reasons),
+    422 rejected (stage, code, field: regenerate or escalate; nothing was written), 409 the write itself failed."""
+    ident = await _authn(request, "chat")
+    ip = request.client.host if request.client else "unknown"
+    principal = hashlib.sha256(f"{ident.subject or ip}".encode()).hexdigest()[:12]
+    if _rate_limited(principal):
+        _metrics["rate_limited"] += 1
+        _emit({"decision": "rate_limited", "endpoint": "actions", "principal": principal, "category": "LLM10"})
+        raise HTTPException(429, "rate limit exceeded", headers={"Retry-After": "60"})
+    try:
+        proposal = await request.json()
+    except ValueError:
+        proposal = None
+    out = actions.submit(proposal, emit=_emit, principal=principal)
+    _metrics[f"action_{out['status']}"] += 1
+    code = {"executed": 200, "ask": 202, "rejected": 422, "failed": 409}[out["status"]]
+    return JSONResponse(status_code=code, content=out)
+
+
+@app.get("/v1/actions")
+async def actions_list(request: Request) -> dict:
+    """The action ledger, newest first: what ran, why, and until when it can be undone (no payload values, a redacted preview)."""
+    ident = await _authn(request, "metrics")
+    _operator(ident, request)
+    return {"actions": actions.ledger()}
+
+
+@app.post("/v1/actions/{aid}/undo")
+async def actions_undo(aid: str, request: Request) -> dict:
+    """A person takes back an action inside its undo window. Operator-only; audited."""
+    ident = await _authn(request, "metrics")
+    _operator(ident, request)
+    by = ident.subject if ident.method != "none" else "loopback-operator"
+    try:
+        return actions.undo(aid, emit=_emit, by=by)
+    except KeyError:
+        raise HTTPException(404, detail={"error": {"type": "not_found", "code": "no_such_action",
+                                                   "message": f"no action '{aid}'"}}) from None
+    except ValueError as e:
+        raise HTTPException(409, detail={"error": {"type": "conflict", "code": "cannot_undo", "message": str(e)}}) from None
+
+
+@app.get("/v1/actions/stats")
+async def actions_stats(request: Request) -> dict:
+    """Counts since start: proposals, rejections by stage, asks, executions, undos; the rejection rate and the model share."""
+    await _authn(request, "metrics")
+    return actions.stats()
+
+
 def _note_behaviour(principal: str, model: str, ident: identity.Identity, req_id: str, who: dict) -> None:
     """Per-caller baseline (app/baseline.py): detection only, never blocks, never sees prompt or answer text."""
     try:
@@ -670,6 +916,12 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
             "type": "ai_suspended", "req_id": req_id, "stopped_by": stop.get("by"), "since": stop.get("at"),
             "message": f"{what} switched off by a person ({stop.get('reason') or 'no reason given'}). "
                        "A human handles this instead; ask the person who runs this service."}})
+    # Provider keys sealed at rest (doc 105 G9): a locked store fails closed, in plain words, before anything goes upstream.
+    if provider_keys.state() == "locked":
+        _metrics["provider_keys_locked"] += 1
+        _emit({"req_id": req_id, **who, "decision": "provider_keys_locked", "model": payload.get("model"), "category": "LLM10"})
+        return JSONResponse(status_code=503, headers={"Retry-After": "300"}, content={"error": {
+            "type": "provider_keys_locked", "req_id": req_id, "message": provider_keys.LOCKED_MESSAGE}})
     # Rupee cap per provider (app/spend.py; owner: Rs 1,000 a month each). At the cap, the local model answers instead, said
     # plainly in a header and the audit log: never a silent failure, never a bill past the line.
     await _spend_providers()

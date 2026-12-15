@@ -22,14 +22,17 @@ import pathlib
 import shutil
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import pages_csp  # noqa: E402  (a sibling module: tools/ is not a package)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GM = ROOT / "guiding-map"
 
 # What each app needs at run time (an allowlist: tests, node_modules and build sources are never published).
-LIFE_OS_FILES = ["index.html", "manifest.json", "sw.js", "features.js", "icon-192.png", "icon-512.png"]
+LIFE_OS_FILES = ["index.html", "hub.html", "hub.webmanifest", "manifest.json", "sw.js", "features.js", "icon-192.png", "icon-512.png"]
 LIFE_OS_DIRS = ["fonts", "ocr"]                  # the font licence travels with the embedded font; ocr/ is the on-device document reader
 VANTAGE_FILES = ["index.html", "manifest.json", "sw.js", "icon-192.png", "icon-512.png"]
-COMMAND_FILES = ["index.html", "door.css", "door-logic.js", "door.js", "manifest.json", "sw.js"]   # its icons are the Life OS's: one copy in the repo
+COMMAND_FILES = ["index.html", "lux.css", "sans.woff2", "door.css", "door-logic.js", "door.js", "manifest.json", "sw.js"]   # its icons are the Life OS's: one copy in the repo
 COMMAND_ICONS = ["icon-192.png", "icon-512.png"]
 
 
@@ -38,6 +41,15 @@ def _buildinfo() -> dict:
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.info(ROOT)
+
+
+def _second_host() -> str:
+    """The second static host's address (brand.env SECOND_HOST_URL, or the environment): https only, else empty."""
+    spec = importlib.util.spec_from_file_location("securax_config", ROOT / "governance" / "config.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    val = mod.values().get("SECOND_HOST_URL", "").strip()
+    return val if val.startswith("https://") else ""
 
 
 def _copy(src_dir: pathlib.Path, dst: pathlib.Path, files: list[str], dirs: list[str]) -> list[str]:
@@ -60,83 +72,9 @@ def _copy(src_dir: pathlib.Path, dst: pathlib.Path, files: list[str], dirs: list
     return missing
 
 
-# The app's "All Apps" button opens the Command Center (hub.html), which only exists on a SecuRAX node. A static host has no node,
-# so it gets this honest landing page instead of a dead link.
-HUB_STUB = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1a2e"><title>All Apps</title>
-<style>
-@font-face{font-family:"Instrument Serif";src:url("../command/serif.woff2") format("woff2");font-display:swap}
-:root{--ink:#eef3f8;--mute:#a9b6cc;--gold:#d9b75a;--hair:rgba(217,183,90,.35);--glass:rgba(255,255,255,.055);--glassB:rgba(255,255,255,.12)}
-*{box-sizing:border-box}
-html{background:#07101f}
-body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
- background:radial-gradient(1px 1px at 12% 18%,rgba(255,255,255,.7),transparent 60%),radial-gradient(1px 1px at 78% 9%,rgba(255,255,255,.55),transparent 60%),
- radial-gradient(1.2px 1.2px at 64% 31%,rgba(255,255,255,.5),transparent 60%),radial-gradient(1px 1px at 30% 46%,rgba(255,255,255,.4),transparent 60%),
- radial-gradient(1px 1px at 88% 58%,rgba(255,255,255,.45),transparent 60%),radial-gradient(1px 1px at 8% 72%,rgba(255,255,255,.35),transparent 60%),
- radial-gradient(120% 70% at 50% -10%,#1d3557 0%,#0e1f38 45%,#07101f 100%);background-attachment:fixed}
-main{max-width:30rem;margin:0 auto;padding:max(2.2rem,env(safe-area-inset-top)) 1.1rem 2.5rem}
-.crest{display:grid;place-items:center;margin:.4rem 0 1.1rem}
-.crest img{width:84px;height:84px;border-radius:22px;box-shadow:0 0 0 1px var(--hair),0 14px 40px rgba(217,183,90,.22),0 6px 18px rgba(0,0,0,.5)}
-.kick{text-align:center;font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin:0 0 .35rem}
-h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:2.35rem;line-height:1.08;text-align:center;margin:0 0 .6rem;
- background:linear-gradient(180deg,#fff 0%,#f4e7c1 55%,#d9b75a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lede{text-align:center;color:var(--mute);margin:0 auto 1.4rem;max-width:24rem}
-.cta{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:52px;border-radius:16px;text-decoration:none;font-weight:800;color:#1a1305;
- background:linear-gradient(135deg,#7a5a14 0%,#c9a24a 20%,#f7e7a8 38%,#d4af37 52%,#9c7a26 72%,#ecd27e 90%,#b8902f 100%);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 28px rgba(217,183,90,.28)}
-.cta:active{transform:scale(.98)}
-.sub{display:block;text-align:center;color:var(--mute);font-size:.82rem;margin:.55rem 0 1.6rem}
-h2{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);font-weight:700;margin:1.4rem 0 .6rem;display:flex;align-items:center;gap:.6rem}
-h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--hair),transparent)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:.65rem}
-.card{position:relative;display:block;padding:.95rem .9rem;border-radius:18px;text-decoration:none;color:var(--ink);background:var(--glass);
- border:1px solid var(--glassB);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.card b{display:block;font-size:.95rem;margin:.55rem 0 .15rem}.card span{display:block;font-size:.78rem;color:var(--mute);line-height:1.4}
-.ready{border-color:var(--hair);background:linear-gradient(160deg,rgba(217,183,90,.14),rgba(255,255,255,.04))}
-.ready::after{content:"Open";position:absolute;top:.8rem;inset-inline-end:.85rem;font-size:.68rem;font-weight:800;letter-spacing:.08em;color:var(--gold)}
-.node::after{content:"";position:absolute;top:.85rem;inset-inline-end:.9rem;width:.5rem;height:.5rem;border-radius:50%;border:1.5px solid var(--mute)}
-.card .med,.med{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;
- background:radial-gradient(120% 120% at 30% 25%,#2a3a5c,#16213b 60%,#0e172c);box-shadow:inset 0 0 0 1px rgba(217,183,90,.7)}
-.med svg{width:19px;height:19px;stroke:var(--gold);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.safe{display:flex;gap:.7rem;align-items:flex-start;margin-top:1.6rem;padding:.9rem 1rem;border-radius:16px;border:1px solid var(--glassB);background:rgba(0,0,0,.18);font-size:.84rem;color:var(--mute)}
-.safe svg{flex:none;width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:1.6;margin-top:.1rem}
-.back{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:1.2rem;color:var(--ink);text-decoration:none;font-weight:700;border-radius:14px;border:1px solid var(--hair)}
-a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-@media (max-width:340px){.grid{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:no-preference){main{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
-</style></head>
-<body><main>
-<div class="crest"><img src="icon-192.png" alt="" width="84" height="84"></div>
-<p class="kick">Your estate</p>
-<h1>Every app, one door</h1>
-<p class="lede">This Life OS is hosted, so it opens anywhere, even with every machine off. The rest of the estate lives on your own SecuRAX node.</p>
-<a class="cta" href="../command/index.html">Open my Command Center <span aria-hidden="true">&rarr;</span></a>
-<span class="sub">The door finds whichever of your machines is up and opens it.</span>
-
-<h2>Ready here</h2>
-<div class="grid">
-<a class="card ready" href="index.html"><span class="med"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 6.8H21l-5.5 4 2.1 6.7L12 16.4 6.4 20.5l2.1-6.7L3 9.8h6.8z"/></svg></span><b>Life OS</b><span>Your goals, money, health and risks</span></a>
-<a class="card ready" href="../vantage/index.html"><span class="med"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/></svg></span><b>Vantage</b><span>The leader's view: see far, decide well</span></a>
-</div>
-
-<h2>On your node</h2>
-<div class="grid">
-<a class="card node" href="../command/index.html"><span class="med"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span><b>Ask</b><span>Chat with your own AI, behind its rails</span></a>
-<a class="card node" href="../command/index.html"><span class="med"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></span><b>Practise and defend</b><span>The cyber range, drills and hunts</span></a>
-<a class="card node" href="../command/index.html"><span class="med"><svg viewBox="0 0 24 24"><path d="M5 20h14M7 20V10M12 20V10M17 20V10M4 10l8-6 8 6"/></svg></span><b>Comply and govern</b><span>Controls, evidence and regulators</span></a>
-<a class="card node" href="../command/index.html"><span class="med"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><b>Keep it running</b><span>Health, backups and recovery</span></a>
-</div>
-
-<p class="safe"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Your Life OS data stays on this device, and in your own encrypted sync copy if you turned it on. Nothing here signs you in or tracks you.</span></p>
-<a class="back" href="index.html">&larr;&nbsp; Back to the Life OS</a>
-</main></body></html>
-"""
-
-
 def publish(out: pathlib.Path) -> dict:
     """Copy both apps under `out` and return {"app": [...missing], "vantage": [...missing], "build": {...}}."""
-    info = _buildinfo()
+    info = dict(_buildinfo(), second_host=_second_host())
     result = {"app": _copy(GM, out / "app", LIFE_OS_FILES, LIFE_OS_DIRS),
               "vantage": _copy(GM / "vantage", out / "vantage", VANTAGE_FILES, []),
               "command": _copy(GM / "command", out / "command", COMMAND_FILES, []), "build": info}
@@ -150,13 +88,82 @@ def publish(out: pathlib.Path) -> dict:
         shutil.copy2(font, out / "command" / "serif.woff2")
     else:
         result["command"].append("serif.woff2")
+    # Govern belongs to Vantage (owner 2026-12-03): the on-device maturity page is published next to it, its back link
+    # pointing at Vantage, and no longer as a Life OS or Command Center page.
+    gov = GM / "govern.html"
+    if gov.is_file():
+        (out / "vantage" / "govern.html").write_text(gov.read_text("utf-8").replace('href="hub.html"', 'href="index.html"')
+                                                     .replace('href="hub.webmanifest"', 'href="manifest.json"'), "utf-8")
+    else:
+        result["vantage"].append("govern.html")
     for sub in ("app", "vantage", "command"):
         (out / sub / "build.json").write_text(json.dumps(info, indent=1) + "\n", "utf-8")
-    (out / "app" / "hub.html").write_text(HUB_STUB, "utf-8")
+    try:   # the architecture map, rebuilt from the repository with this build's stamp (tools/architecture_map.py)
+        spec = importlib.util.spec_from_file_location("securax_archmap", ROOT / "tools" / "architecture_map.py")
+        amap = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(amap)
+        amap.build(out / "app" / "map.html", info)
+    except Exception as e:  # noqa: BLE001 - the apps still publish; the missing page is reported, never silent
+        result["app"].append(f"map.html ({e})")
+    result["csp"] = pages_csp.stamp_tree(out)   # Pages sends no headers: each page carries its own policy (tools/pages_csp.py)
     return result
 
 
+MOVED_APPS = ("app", "vantage", "command")
+# Pages that hold no person's data stay on the GitHub Pages copy too, so the second host serves every public door when the
+# first is down (no single point of failure): the architecture map and the Command Center launcher (it keeps nothing on the device).
+PUBLIC_KEEP = {"app": ("map.html", "hub.html", "features.js", "icon-192.png", "icon-512.png")}
+MOVED_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moved</title><meta name="robots" content="noindex">
+<noscript><meta http-equiv="refresh" content="0; url={target}"></noscript>
+<style>body{{font:17px/1.5 system-ui,sans-serif;max-width:34em;margin:3em auto;padding:0 16px;color:#1c1c1e;background:#fff}}
+a{{color:#0a58ca}}@media (prefers-color-scheme:dark){{body{{color:#f2f2f7;background:#111}}a{{color:#8ab4ff}}}}
+#down{{display:none}}</style>
+</head><body><p id="go">This app now lives at its own address, so your data does not share a browser origin with other sites.</p>
+<p><a href="{target}">Open it at {target}</a></p>
+<div id="down"><p><b>That address is not answering right now.</b> If you added the app to your home screen, open it from there:
+it works offline with your data. Meanwhile these pages work here:</p>
+<p><a href="{home}app/map.html">How SecuRAX is built</a> · <a href="{home}portal/estate-map.html">The estate map</a> · <a href="{home}docs/">Documentation</a></p></div>
+<script>(function(){{var t={target_js}, done=false;
+function go(){{if(done)return;done=true;location.replace(t+location.search+location.hash);}}
+function down(){{if(done)return;done=true;document.getElementById("down").style.display="block";}}
+setTimeout(down, 6000);
+try{{fetch(t,{{mode:"no-cors",cache:"no-store"}}).then(go,down);}}catch(e){{go();}}}})();</script>
+</body></html>
+"""
+
+
+def ghpages_copy(src: pathlib.Path, dst: pathlib.Path) -> list[str]:
+    """Copy the built site to dst for GitHub Pages, with each app that holds a person's private data replaced by one page
+    that sends them to the same app on SECOND_HOST_URL (queue own-origin-hosting). No worker or app file is left there,
+    so a phone's old service worker for that path finds no sw.js and unregisters. Without a second host, copy unchanged.
+    src is never modified. Returns the apps that were moved."""
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst)
+    host = _second_host()
+    if not host:
+        return []
+    moved = []
+    for sub in MOVED_APPS:
+        if (dst / sub).is_dir():
+            keep = {n: (dst / sub / n).read_bytes() for n in PUBLIC_KEEP.get(sub, ()) if (dst / sub / n).is_file()}
+            shutil.rmtree(dst / sub)
+            (dst / sub).mkdir()
+            for n, data in keep.items():
+                (dst / sub / n).write_bytes(data)
+            target = host.rstrip("/") + "/" + sub + "/"
+            (dst / sub / "index.html").write_text(MOVED_PAGE.format(target=target, target_js=json.dumps(target), home="../"), "utf-8")
+            moved.append(sub)
+    return moved
+
+
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["ghpages"] and len(argv) == 3:              # ghpages SRC DST: the GitHub Pages copy, apps moved out
+        moved = ghpages_copy(pathlib.Path(argv[1]), pathlib.Path(argv[2]))
+        print("GitHub Pages copy: " + (f"moved {', '.join(moved)} to {_second_host()}" if moved else "no second host, copied unchanged"))
+        return 0
     out = pathlib.Path(argv[0]) if argv else ROOT / "website"
     res = publish(out)
     bad = {k: v for k, v in res.items() if k in ("app", "vantage", "command") and v}

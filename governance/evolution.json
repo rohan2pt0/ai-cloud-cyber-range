@@ -7,7 +7,7 @@
    "gateway": "a model gateway is configured (GATEWAY_URL) — the estate can think, not only react",
    "fleet_server": "a Velociraptor/endpoint server is configured (a standing organism, not a one-off collector)",
    "internal_mirror": "an internal tool/registry mirror is set (SECURAX_HUNT_MIRROR) — mass deployment without vendor egress",
-   "teams": "more than one team/tenant uses the estate (platform tenancy in use)",
+   "teams": "more than one team/tenant uses the estate (platform tenancy in use)", "users": "active installs of the public apps, read from the store consoles (no telemetry): over 100,000 calls for the population stage", "sovereign_tier": "a family has chosen the paid private node (their own hardware or a dedicated cloud account)",
    "load": "sustained load or repeated incidents — a stress signal that the amoeba form is being outgrown",
    "lost_node": "a node went down — fall back to the amoeba form (no-SPOF), then regrow when it returns"
   }
@@ -54,7 +54,9 @@
    "stages": [
     {"id": "amoeba", "is": "one device, data in the browser, works offline; it depended on the one machine that served it", "have": true, "actuation": "auto"},
     {"id": "colony", "have": true, "when": ["nodes>1"], "grows_to": "hosted as a static site so it opens on every device with no machine of yours running, and synced across devices through your own encrypted OneDrive copy", "rail": "tools/pwa_publish.py publishes it with the site (doc 130); OneDrive sync with a passphrase (doc 72); node-to-node sync (doc 86); the hosted door finds a live node (doc 131)", "actuation": "auto"},
-    {"id": "organism", "when": ["teams"], "grows_to": "an organisation's own address behind its sign-in, one person per account, a shared hub node, SSO", "rail": "Cloudflare Access in front of the app (doc 72, doc 85); the identity and tenancy platform services; hub sync", "actuation": "assisted"}
+    {"id": "organism", "when": ["teams"], "grows_to": "an organisation's own address behind its sign-in, one person per account, a shared hub node, SSO", "rail": "Cloudflare Access in front of the app (doc 72, doc 85); the identity and tenancy platform services; hub sync", "actuation": "assisted"},
+    {"id": "population", "when": ["users>100000"], "grows_to": "the public iOS and Android apps for millions: every person's life data still on their own device; only the thin shared services are hosted (the encrypted sync relay, push, sign-in, payments, the optional AI gateway), autoscaled across regions with a CDN in front; nobody's data is pooled", "rail": "the app is local-first (each device carries its own load); gitops/ holds the Kubernetes platform (KEDA autoscaling, cert-manager, Falco, Kyverno, metering, tenants) and infra/terraform the cloud; the gateway's model ladder and metering; doc 17 names SPIFFE/SPIRE workload identity and a NATS or Kafka broker for when hosted services hand work to each other", "actuation": "assisted"},
+    {"id": "sovereign", "when": ["sovereign_tier"], "grows_to": "a family's own private node (their hardware or a dedicated cloud account), hardware-backed keys and passkeys, segmented services with workload identity, a named human on call; the paid tier that funds the free core", "rail": "the whole estate already runs on one owned machine or VPS (./securax up), with Tailscale and the tunnel, encrypted and ransomware-proof backups, the gateway's local models and the one-door sign-in", "actuation": "assisted"}
    ],
    "unfavourable": {"lost_node": "the hosted copy and the device copy both keep working with every machine of yours off; data returns from OneDrive sync or an exported backup"}
   },

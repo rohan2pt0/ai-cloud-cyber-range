@@ -1,0 +1,1 @@
+Lens glass: one shared floating material in lux.css (a frosted body that reads with no blur, a faint grain, a sheen and a rim of light that follow the hand, a springy press, solid fallbacks), tokens in design.json; the estate map wears it first and never stacks glass on glass (test_lens_glass.py, test292).

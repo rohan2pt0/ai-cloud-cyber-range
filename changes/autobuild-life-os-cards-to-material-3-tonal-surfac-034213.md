@@ -1,0 +1,1 @@
+The Life OS home cards now sit on one calm Material 3 surface: a 20px radius, no border and no gradient, the white card tone on a pale page in light and the raised grey in dark, so the estate reads like the Google surfaces beside it.

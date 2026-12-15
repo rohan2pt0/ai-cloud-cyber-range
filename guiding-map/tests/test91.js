@@ -20,7 +20,7 @@ setTimeout(() => {
     q1.querySelectorAll(".gm-qtap")[2].click();
     ok(w.gmAskProgress().known === before + 1, "one tap makes the app know one more thing");
     const buf = [...d.querySelectorAll("#gmVitals > div")].find(x => /Buffer|Runway/.test(x.textContent));
-    ok(buf && /m/.test(buf.querySelector(".gm-vv").textContent) && !/—/.test(buf.querySelector(".gm-vv").textContent), "the buffer becomes a real number of months");
+    ok(buf && /months/.test(buf.textContent) && /\d/.test(buf.querySelector(".gm-vv").textContent) && !/—/.test(buf.querySelector(".gm-vv").textContent), "the buffer becomes a real number of months");
     ok(!ask() && /Today’s question done/.test(d.querySelector(".gm-ask-done").textContent), "after one answer: a small win, not another demand");
     w.gmAskMore(); const q2 = ask();
     ok(q2 && q2.querySelectorAll(".gm-qtap").length === 2 && /Yes/.test(q2.textContent), "One more? offers the next question, yes or no");

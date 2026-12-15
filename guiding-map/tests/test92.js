@@ -27,7 +27,9 @@ setTimeout(() => {
       ok(!sec.querySelector(".info") || sec.querySelector(".ibcap").compareDocumentPosition(sec.querySelector(".info")) & 4, "no paragraph to read before the box");
       const folds = [...sec.querySelectorAll("details.ib-fold")];
       ok(folds.length === 2 && folds.every(f => !f.open), "papers and reviews are folded to one line each");
-      ok(/Papers to bring in/.test(folds[0].querySelector("summary").textContent) && /Reviews, when you have time/.test(folds[1].querySelector("summary").textContent), "each fold says plainly what it holds");
+      // Notes, calm (2026-12-10): Reviews is its own line above More, so the two folds may come in either order.
+      const fs2 = folds.map(f => f.querySelector("summary").textContent).join(" | ");
+      ok(/Papers to bring in/.test(fs2) && /Reviews, when you have time/.test(fs2), "each fold says plainly what it holds");
       // a global offer, in rupees you can use (fake numbers)
       const pay = none.gmOfferPay({ mode: "abroad", lpay: 20000, fx: 20, ltax: 0, lrent: 8000, lliving: 2000, lallow: 500, health: true });
       ok(pay.abroad && pay.inh === (20000 - 8000 - 2000 + 500) * 20, "abroad: pay minus rent and living costs plus allowances, at your rate, in rupees");
@@ -41,7 +43,7 @@ setTimeout(() => {
       ok(/\.stk-k\{background:(transparent|none)!important/.test(lux), "metric labels are engraved eyebrows, not gold slabs");
       none.goTab("guide");
       const gt = vis(none.document, none.document.querySelector(".section.active"));
-      ok(/max-width:440px/.test(lux) && !/\.ws-tap\.on\{[^}]*radial-gradient/.test(lux) && /min-width:900px\)\{html body #sections\{max-width:820px/.test(lux), "on a laptop: keys stay key-sized, jade has a stone's gloss (no painted blob), one centred column");
+      ok(/max-width:440px/.test(lux) && !/\.ws-tap\.on\{[^}]*radial-gradient/.test(lux) && /min-width:900px\)[^{]*\{html body #sections\{max-width:820px/.test(lux), "on a laptop: keys stay key-sized, jade has a stone's gloss (no painted blob), one centred column");
       ok(!/OPSEC:/.test(gt) && /Pick a password manager/.test(gt) && none.document.querySelector(".guide-card .gm-gt small"), "guides read plainly, with the tag on its own small line");
       // offer scores use the same keycaps as the Wheel; must-have status is a small round mark
       none.localStorage.setItem("gm_career", JSON.stringify({ offers: [{ name: "Fake option", mode: "salary", ctc: 0, gates: {}, scores: {} }], cfg: {}, cur: {}, house: {}, done: {}, gaps: {} }));
@@ -53,7 +55,7 @@ setTimeout(() => {
       // readable money, guides and stages (owner screenshots, 2026-11-13)
       none.goTab("life");
       const met = none.document.querySelector(".meter");
-      ok(met && met.querySelector(".meter-you") && /You \d+%/.test(met.querySelector(".meter-you").textContent) && met.querySelector(".meter-band-l") && met.querySelector(".meter-scale"), "a money meter labels your value, the healthy zone and the scale");
+      ok(met && met.querySelector(".meter-you") && /You \d+%/.test(met.querySelector(".meter-you").textContent) && met.querySelector(".meter-healthy") && met.querySelector(".meter-scale"), "a money meter labels your value, the healthy zone and the scale");
       ok(/Healthy|Low|High/.test(met.querySelector(".meter-status").textContent), "the status word matches the band");
       none.goTab("guide");
       ok(none.document.querySelectorAll(".guide-card .gs-k").length >= 4 && !/• BITWARDEN/.test(vis(none.document, none.document.querySelector(".section.active"))), "guide steps read as a small label and its text, not a shouted line");
