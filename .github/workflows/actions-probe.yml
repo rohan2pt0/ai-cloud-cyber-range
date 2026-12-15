@@ -1,0 +1,51 @@
+name: actions-probe
+# Some actions run only on main (cache save on a cache miss, Pages set-up and deploy), so a PR that bumps them stays green
+# without ever running them. This probe runs the pinned cache and configure-pages versions for real on any PR that
+# changes a workflow: save a file, restore it in a fresh job, read the Pages settings. deploy-pages publishes, so it is
+# proven after merge by docs.yml's both-hosts job instead. Keep the pins here equal to the ones in e2e.yml and docs.yml.
+on:
+  pull_request:
+    paths: [".github/workflows/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: actions-probe-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  cache-save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: mkdir -p probe && echo "probe ${{ github.run_id }}" > probe/stamp.txt
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: probe
+          key: actions-probe-${{ github.run_id }}-${{ github.run_attempt }}
+
+  cache-restore:
+    needs: cache-save
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - id: r
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: probe
+          key: actions-probe-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+      - name: the restored file is the one saved
+        run: grep -qx "probe ${{ github.run_id }}" probe/stamp.txt && echo "cache save and restore work"
+
+  pages-config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: { contents: read, pages: read }
+    steps:
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d  # v6.0.0
+      - name: Pages settings were read
+        run: test -n "${{ steps.pages.outputs.base_url }}" && echo "configure-pages read ${{ steps.pages.outputs.base_url }}"
