@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Life OS guard: a new test counts every guiding-map source that puts HTML or a canvas inside an SVG's foreignObject (WebKit bug 23113 ignores the scale on iPad); only shared/cloth.js is allowed, and any other file fails with its name (owner 2026-12-15). test_no_html_in_svg holds it.
 - Website storefronts: the /nbfc/ pages now carry the same Content-Security-Policy as / and /personal/, so every storefront page ships with one (owner 2026-12-10; queue nbfc-csp-headers). test_headers_csp holds it.
 - AI gateway audit chain: each backup now leaves a tiny anchor of the chain head (boot, sequence, last hash and time — never log content) in the off-site folder, and `governance/auditchain.py check-anchor OFFDIR < log` proves the live log still holds that line, so someone who rewrites both the log and the saved head on this machine is caught (owner 2026-12-09; queue ai-gap-g14, slice 3 of 4). test_audit_anchor holds it.
 - AI gateway audit log: the on-volume audit file is now bounded — the gateway rotates it at AUDIT_LOG_MAX_BYTES (20 MB default) and keeps AUDIT_LOG_BACKUPS (3 default) old files, so a long-running gateway can never fill the state volume, and a rotated file still verifies against the chain (owner 2026-12-09; queue ai-gap-g14, slice 2 of 3). test_audit_log_bounded holds it.
