@@ -2447,7 +2447,7 @@
       dscr: emi ? effAnnual / (emi * 12) : 0,
       debtToRent: grossAnnual ? loan / grossAnnual : 0,
       beOcc: rent ? (emi * 12 + out) / (rent * 12) * 100 : 0,
-      cashflow: rent - emi - out / 12,
+      cashflow: effAnnual / 12 - emi - out / 12,   // after the empty months, the same rent the EMI verdict reads (kz1-prop-title-vs-verdict)
       interest: interest,
       equity: val - loan,
       // the inputs as used, for the fixes engine (every-issue-has-a-path): never re-derived elsewhere
@@ -3858,12 +3858,15 @@
       ["out", "Annual outgo \u2014 society + property tax + repairs (\u20b9)", "48000"],
       ["trend", "Price trend (% a year, minus if falling)", "5"],
       ["vac", "Vacant months per year (realistic, not hoped-for)", "1"]];
-      var homeRow = function (name, res, status, problem) {
+      var homeRow = function (name, res, status, problem, state) {
         return '<div class="gm-prop-row" data-pi="' + i + '" style="min-height:44px;padding:8px 0">'
           + '<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap">'
           + '<span class="gm-pr-name" style="flex:1;min-width:0;font-weight:800;font-size:13.5px;overflow-wrap:anywhere">' + esc(name) + '</span>'
           + '<span class="gm-pr-res" style="font-size:12.5px;font-weight:800;color:var(--text);white-space:nowrap">' + res + '</span>'
-          + (status ? '<span class="gm-pr-state" style="font-size:11.5px;font-weight:700;color:var(--text);white-space:nowrap">' + status + '</span>' : "")
+          // the title says what the verdict below says (kz1-prop-title-vs-verdict): its word, and a dot in the verdict's own colour
+          + (status ? '<span class="gm-pr-state"' + (state ? ' data-state="' + state + '"' : "") + ' style="font-size:11.5px;font-weight:700;color:var(--text);white-space:nowrap">'
+            + (state ? '<span aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + (state === "good" ? "var(--green)" : state === "low" ? "var(--red)" : "var(--amber)") + ';margin-inline-end:5px"></span>' : "")
+            + status + '</span>' : "")
           + '</div>'
           + (problem || "")
           + '</div>';
@@ -3888,7 +3891,7 @@
           + ' value="' + esc(keep0(p[f[0]])) + '" placeholder="e.g. ' + f[2] + '" onchange="gmPropSet(' + i + ',\'' + f[0] + '\',this.value)">';
       });
       if ((p.use || "letout") === "letout") inputs += remInputsHTML(p, i);
-      var resStr = "\u2014", status = "", seeHtml = "", tail = inputs, firstCard = "";
+      var resStr = "\u2014", status = "", prState = "", seeHtml = "", tail = inputs, firstCard = "";
       if (filledP) {
         var noEmi = !num(p.emi) && !r.emiFrom, owes = noEmi && (num(p.loan) > 0 || (window.P && P.loans || []).some(function (x) { return x && /home/i.test(String(x.type || "")) && num(x.remaining) > 0; }));
         var rows = [
@@ -3899,7 +3902,7 @@
           ["Debt-to-rental-income", r.debtToRent.toFixed(1) + " yrs", "Outstanding loan \u00f7 annual rent."],
           ["Loan-to-value", r.ltv.toFixed(0) + "%", "Leverage remaining on the asset."],
           ["Break-even occupancy", r.beOcc.toFixed(0) + "%", "Share of the year that must be let just to stand still."],
-          ["Monthly cash flow", "\u20b9" + Math.round(r.cashflow).toLocaleString("en-IN"), "Rent less EMI less monthly share of outgo."],
+          ["Monthly cash flow", "\u20b9" + Math.round(r.cashflow).toLocaleString("en-IN"), "Rent after the empty months, less the EMI, less the monthly share of outgo."],
           ["Equity in the asset", fmtL(r.equity), "Value less outstanding loan."],
           ["Taxable house-property income", "\u20b9" + Math.round(r.hpIncome).toLocaleString("en-IN"), "Rent less municipal tax, less 30% standard deduction, less full interest."],
           ["Usable set-off this year", "\u20b9" + Math.round(r.setOffUsable).toLocaleString("en-IN"), "Capped at \u20b92L against salary under the old regime; nil under the new."],
@@ -3986,12 +3989,14 @@
         var numH = '<details class="road-col gm-prop-nums" data-pi="' + i + '" style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;font-size:13px">The numbers (' + F.length + ') <span style="font-weight:500;color:var(--muted)">\u00b7 tap to edit</span></summary>' + inputs + '</details>';
         tail = numH + (later.length ? '<details class="gm-later"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + later.length + ')</summary><div>' + later.join("") + '</div></details>' : "");
         resStr = owes ? "EMI not entered" : cost > 0 ? "\u2212" + rupee(plRound(cost)) + "/mo" : "+" + rupee(plRound(Math.max(0, left))) + "/mo";
-        status = probs.length ? "Needs attention" : "Fine";
+        var shortEmi = probs.some(function (pb) { return pb.id === "dscr-low"; });
+        status = owes ? "Needs attention" : !probs.length ? "Fine" : shortEmi ? "Rent short of the EMI" : "Needs attention";
+        prState = owes ? "watch" : !probs.length ? "good" : emerg && probs.some(function (pb) { return pb.id === "dscr-low" || pb.id === "beocc-high"; }) ? "low" : "watch";
         need += probs.length ? 1 : 0;
         monthly += owes ? 0 : (cost > 0 ? -cost : Math.max(0, left));
         if (owes) monthlyKnown = false;
       }
-      homeHtml.push(openH + homeRow(gmTidyName(p.n) || "Property", resStr, status, firstCard) + seeHtml + detH + useHtml + body + tail + delBtn + '</div></details></div>');
+      homeHtml.push(openH + homeRow(gmTidyName(p.n) || "Property", resStr, status, firstCard, prState) + seeHtml + detH + useHtml + body + tail + delBtn + '</div></details></div>');
     });
     var h = '<div class="section active"><div class="cat-t">\u{1F3E0} Property economics</div>'
       + '<div class="gm-prop-lede" style="font-size:13.5px;margin:0 0 8px">Does the rent beat an index fund? Seven numbers per flat answer it.</div>'
@@ -4823,7 +4828,10 @@
       { l: "Stack", v: hit + "/" + tot, u: "steps done", pct: stackPct, c: stackPct >= 80 ? "var(--green)" : stackPct >= 40 ? "var(--amber)" : "var(--red)", t: "stack" },
       { deps: ["fFixed", "ef"], l: "Runway", u: "months", v: runway ? (runway > 120 ? "120+" : runway.toFixed(1)) : "\u2014", c: !runway ? "var(--muted)" : runway >= rwAim ? "var(--green)" : runway >= rwAim / 2 ? "var(--amber)" : "var(--red)", t: "life" },
       { deps: ["minc", "fEF", "fSip"], l: "Saving", u: "of income saved", v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
-      { deps: ["age", "inc", "nw"], l: "Net worth", u: "years of income, aim " + (Math.round(mult * 10) / 10), v: nwPct ? (Math.round(nw / ainc * 10) / 10) + "\u00d7" : "\u2014", c: nwPct >= 100 ? "var(--green)" : nwPct >= 60 ? "var(--amber)" : "var(--red)", t: "life" }
+      // A long-horizon number (kz1-networth-red): below the age benchmark it is "building", calm, with the distance in plain words;
+      // it never reads as an alarm on Today. Red and amber stay for the near-term risks above.
+      { deps: ["age", "inc", "nw"], l: "Net worth", long: true, u: "years of income, aim " + (Math.round(mult * 10) / 10), v: nwPct ? (Math.round(nw / ainc * 10) / 10) + "\u00d7" : "\u2014",
+        togo: nwPct && nwPct < 100 ? (Math.round((mult - nw / ainc) * 10) / 10) + " years of income to go" : "", c: nwPct >= 100 ? "var(--green)" : "var(--muted)", t: "life" }
     ];
   }
   window.gmVitalsHTML = function () { return vitalsHTML(); };   // simpleToday (another scope) folds the numbers
@@ -4835,7 +4843,7 @@
     // Status in natural materials (owner, 2026-11-14: "all KPIs must show the status as per its progress: danger red, medium
     // amber, safe green, in gradient and natural materials; a 0.5m buffer must show red"). The owner chose full status colour
     // on 2026-11-14; colour is never the only signal, so each tile also says its word.
-    var STATE_WORD = { good: "strong", watch: "building", low: "needs care" };
+    var STATE_WORD = { good: "strong", watch: "building", low: "needs care", building: "building" };
     vitals().forEach(function (v) {
       var empty = v.v === "\u2014", st = "";
       var exampleNums = exAll || (v.deps || []).some(function (k) { return exF[k]; });
@@ -4845,12 +4853,13 @@
         if (v.l === "Today") st = v.v === "3/3" ? "good" : v.v === "0/3" ? "" : "watch";
         // kaizen-1: a foundation stack nobody has started is an invitation, not an alarm (no red for 'not begun')
         else if (v.l === "Stack" && !v.pct) st = "";
+        else if (v.long) st = v.c === "var(--green)" ? "good" : "building";   // calm: not a risk, not in the attention row
         else st = v.c === "var(--green)" ? "good" : v.c === "var(--amber)" ? "watch" : v.c === "var(--red)" ? "low" : "";
       }
-      var word = st ? STATE_WORD[st] : (exampleNums && !empty && v.deps ? "example" : v.l === "Stack" && !v.pct && !exampleNums ? "start" : "");   // say why a tile has no colour
+      var word = st ? STATE_WORD[st] + (st === "building" && v.togo ? ", " + v.togo : "") : (exampleNums && !empty && v.deps ? "example" : v.l === "Stack" && !v.pct && !exampleNums ? "start" : "");   // say why a tile has no colour
       h += '<div role="button" tabindex="0" aria-label="' + esc(v.l) + ': ' + esc(v.v) + (v.u && !empty ? " " + esc(v.u) : "") + (word ? " (" + word + ")" : "") + '. Open the tab that changes this."'
         + ' onclick="goTab(\'' + v.t + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goTab(\'' + v.t + '\');}"'
-        + (st ? ' class="sx-state-' + st + '" data-state="' + st + '"' : "") + '>'
+        + (st ? (st === "building" ? "" : ' class="sx-state-' + st + '"') + ' data-state="' + st + '"' : "") + '>'
         + '<div class="gm-vv" style="font-size:15px;white-space:nowrap;font-weight:600;color:var(--text);line-height:1.15;font-variant-numeric:tabular-nums">' + v.v + '</div>'
         + '<div class="gm-vl" style="font-size:11px;color:var(--muted);font-weight:600;margin-top:3px;white-space:nowrap">' + v.l + '</div>'
         + (v.u && !empty ? '<div class="gm-vl" style="font-size:11px;color:var(--muted);line-height:1.25">' + esc(v.u) + '</div>' : "")
@@ -10860,7 +10869,7 @@
         + ".gm-d3 .tile{border-radius:12px;padding:16px;transition:background-color 200ms cubic-bezier(.2,.8,.2,1),border-color 200ms cubic-bezier(.2,.8,.2,1),transform 150ms cubic-bezier(.2,.8,.2,1)}"
         + ".gm-d3 .tile:active{transform:scale(.985)}"
         + ".gm-d3 .nm{font-size:16px;font-weight:600}.gm-d3 .fl{font-size:14px;line-height:1.5}.gm-d3 .foot{font-size:14px;margin-top:16px}"
-        + "#gmVitals.gm-inline{gap:8px}#gmVitals.gm-inline > div{border-radius:12px!important;box-shadow:none!important}#gmVitals.gm-inline > div.sx-state-good,#gmVitals.gm-inline > div.sx-state-watch,#gmVitals.gm-inline > div.sx-state-low{background:var(--card)!important;background-image:none!important;border:1px solid var(--border)!important;box-shadow:none!important}#gmVitals.gm-inline > div[data-state] *{color:var(--text)!important}#gmVitals.gm-inline > div[data-state] .gm-vl{color:var(--muted)!important}#gmVitals.gm-inline > div:not([data-state]){background:var(--card)!important;border:1px solid var(--border)!important}"
+        + "#gmVitals.gm-inline{gap:8px}#gmVitals.gm-inline > div{border-radius:12px!important;box-shadow:none!important}#gmVitals.gm-inline > div.sx-state-good,#gmVitals.gm-inline > div.sx-state-watch,#gmVitals.gm-inline > div.sx-state-low{background:var(--card)!important;background-image:none!important;border:1px solid var(--border)!important;box-shadow:none!important}#gmVitals.gm-inline > div[data-state] *{color:var(--text)!important}#gmVitals.gm-inline > div[data-state] .gm-vl{color:var(--muted)!important}#gmVitals.gm-inline > div:not([data-state]),#gmVitals.gm-inline > div[data-state=building]{background:var(--card)!important;border:1px solid var(--border)!important}"
         + ".gm-action{min-height:44px;border-radius:999px;padding:0 20px}"
         + "#gmNav{box-shadow:none}#gmNav button{font-weight:500}"
         // Buttons (premium.buttons): primary = solid ink with a leaf rim, one per screen; secondary = outlined with --edge
@@ -14823,10 +14832,26 @@
     state: { q: "Which state do you live in?" },
     women: { q: "Is there a woman in the household?" },
     apartment: { q: "Do you live in a flat in a housing society?" },
-    electricity: { q: "Your average monthly electricity bill, Rs" },
+    electricity: { q: "Your average monthly electricity bill, in \u20b9" },
     hufFit: { q: "Is there ancestral property, or are relatives outside your family likely to gift money?" },
     page: { q: "Age of your eldest parent (or your partner's), in years" }
   };
+  /* Money in a lever's own words goes through the app's one money formatter (kz1-levers-rs): "Rs 12 lakh" reads ₹12,00,000 in the
+     person's Intl region. The lever amounts are Indian rules, so they stay in rupees even for a person who keeps another currency. */
+  function levRs(n) {
+    var p = window.P, inr = !p || !p.cur || p.cur === "INR";
+    if (inr && typeof window.gmRs === "function") return window.gmRs(n);
+    try { return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Math.round(n)); }
+    catch (e) { return "\u20b9" + Math.round(n).toLocaleString("en-IN"); }
+  }
+  function levMoney(t) {
+    return String(t === undefined || t === null ? "" : t)
+      .replace(/\bRs\.?\s?(\d[\d,]*(?:\.\d+)?)(?:\s?(lakh|crore)\b)?/g, function (m, a, u) {
+        var n = parseFloat(a.replace(/,/g, "")); if (!isFinite(n)) return m;
+        return levRs(n * (u === "lakh" ? 1e5 : u === "crore" ? 1e7 : 1));
+      })
+      .replace(/\bRs\.?\s?(?=\[)/g, "\u20b9");
+  }
   function levData() {
     var d = (typeof window !== "undefined" && window.GM_LEVERS) ? window.GM_LEVERS : null;
     return d && Array.isArray(d.levers) ? d : { levers: [], verified: "" };
@@ -14979,7 +15004,7 @@
   };
   function levMain(lv) {
     // kaizen-1: the first sentence says what it saves; the rest of a long explanation is one tap away ("Why?")
-    var sv = String(lv.saves || ""), cut = sv.length > 140 ? sv.indexOf(". ") : -1;
+    var sv = levMoney(lv.saves), cut = sv.length > 140 ? sv.indexOf(". ") : -1;
     var steps = levSteps(lv.id), h = '<div style="font-size:12.5px;margin-top:4px">' + (cut > 0 ? esc(sv.slice(0, cut + 1))
       + ' <details class="gm-why" style="display:inline"><summary style="display:inline;cursor:pointer;color:var(--muted)">Why?</summary> ' + esc(sv.slice(cut + 2)) + '</details>' : esc(sv)) + '</div>'
       + '<div style="font-size:12px;color:var(--muted);margin-top:4px">about ' + esc(lv.effortMin) + ' minutes</div>';
@@ -14992,12 +15017,12 @@
       var on = !!steps[i];
       // one tappable row per step: a small round check and the step beside it (the row is the 44 px target)
       h += '<li style="list-style:none;margin:0 0 4px -22px"><button type="button" class="gm-lev-step' + (on ? " on" : "") + '" data-lev-step="' + esc(lv.id) + '|' + i + '" aria-pressed="' + (on ? "true" : "false") + '" onclick="gmLevStep(\'' + esc(lv.id) + '\',' + i + ')">'
-        + '<span class="gm-lev-chk" aria-hidden="true">' + (on ? "\u2713" : "") + '</span><span class="gm-lev-t">' + (i + 1) + '. ' + esc(s) + '</span></button></li>';
+        + '<span class="gm-lev-chk" aria-hidden="true">' + (on ? "\u2713" : "") + '</span><span class="gm-lev-t">' + (i + 1) + '. ' + esc(levMoney(s)) + '</span></button></li>';
     });
     h += '</ol>';
     if (lv.template && lv.template.text) {
-      h += '<div style="font-size:12px;font-weight:800;margin-top:8px">' + esc(lv.template.title || "Template") + '</div>'
-        + '<textarea readonly id="gmLevTpl-' + esc(lv.id) + '" rows="4" style="width:100%;font-size:12px;margin-top:4px">' + esc(lv.template.text) + '</textarea>'
+      h += '<div style="font-size:12px;font-weight:800;margin-top:8px">' + esc(levMoney(lv.template.title || "Template")) + '</div>'
+        + '<textarea readonly id="gmLevTpl-' + esc(lv.id) + '" rows="4" style="width:100%;font-size:12px;margin-top:4px">' + esc(levMoney(lv.template.text)) + '</textarea>'
         + '<button type="button" class="btn-sm" style="margin-top:6px;background:var(--cardAlt);color:var(--text)" onclick="gmLevCopy(\'' + esc(lv.id) + '\')">Copy</button>';
     }
     h += levTaxHTML(lv);
@@ -15015,14 +15040,14 @@
   }
   function levOpenCard(lv) {
     return levStyle() + '<div class="road-col gm-lever gm-lever-open" data-lever="' + esc(lv.id) + '">'
-      + '<div style="font-weight:800;font-size:14px">' + esc(lv.title) + '</div>' + levMain(lv)
+      + '<div style="font-weight:800;font-size:14px">' + esc(levMoney(lv.title)) + '</div>' + levMain(lv)
       + '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
       + '<button type="button" class="btn-sm" data-lev-done="' + esc(lv.id) + '" onclick="gmLevState(\'' + esc(lv.id) + '\',\'done\')">Done</button>'
       + '<button type="button" class="gm-quiet" onclick="gmLevState(\'' + esc(lv.id) + '\',\'no\')">Not for me</button></div></div>';
   }
   function levLaterCard(lv) {
     return '<details class="road-col gm-lever" data-lever="' + esc(lv.id) + '" style="margin-bottom:10px">'
-      + '<summary style="cursor:pointer;font-weight:800;font-size:13.5px">' + esc(lv.title) + ' <span style="font-weight:500;color:var(--muted)">\u00b7 about ' + esc(lv.effortMin) + ' min</span></summary>'
+      + '<summary style="cursor:pointer;font-weight:800;font-size:13.5px">' + esc(levMoney(lv.title)) + ' <span style="font-weight:500;color:var(--muted)">\u00b7 about ' + esc(lv.effortMin) + ' min</span></summary>'
       + '<div style="margin-top:8px">' + levMain(lv) + '</div></details>';
   }
   window.gmLeversHTML = function () {
