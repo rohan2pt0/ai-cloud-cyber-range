@@ -11,6 +11,7 @@
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const INDEX = process.env.INDEX || path.join(__dirname, '..', 'index.html');
+const { budget, wordsShown } = require("./visual_budget"), BUD = budget("today");   // the limits live in governance/visual_budget.json and only go down
 const ago = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
 const ymd = (d) => d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
 const prof = { name: "Fake", dob: "1990-05-15", country: "India", cur: "INR", gross: 300000, net: 200000, exp: 90000, sav: 400000,
@@ -89,8 +90,8 @@ setTimeout(() => {
   //    (the full view had 26 and no fold; the calm view before had 15 but no next step in view)
   const vis = [...box.querySelectorAll(CTRL)].filter(shown);
   const before = vis.filter((c) => later && (c.compareDocumentPosition(later) & 4) && !later.contains(c));
-  ok("at most 8 controls in view before Later", before.length <= 8, before.length + ": " + before.map((c) => (c.textContent || c.getAttribute("aria-label") || "").trim().slice(0, 24)).join(" | "));
-  ok("at most 20 controls on the whole default view, on a busy day (an undo, the weekly question, five habits)", vis.length <= 20, vis.length + ": " + vis.map((c) => (c.textContent || c.getAttribute("aria-label") || c.tagName).trim().slice(0, 24)).join(" | "));
+  ok("at most " + BUD.controls + " controls in view before Later (budget)", before.length <= BUD.controls, before.length + ": " + before.map((c) => (c.textContent || c.getAttribute("aria-label") || "").trim().slice(0, 24)).join(" | "));
+  ok("at most " + BUD.controls_all + " controls on the whole default view, on a busy day (an undo, the weekly question, five habits) (budget)", vis.length <= BUD.controls_all, vis.length + ": " + vis.map((c) => (c.textContent || c.getAttribute("aria-label") || c.tagName).trim().slice(0, 24)).join(" | "));
   // 5. the 5 vital tiles are not on the default view; they wait under Your numbers
   const tiles = [...d.querySelectorAll("#gmVitals > div, .gm-vitals-attn > div")];
   ok("the number tiles wait under Your numbers, closed", tiles.length >= 3 && tiles.every((t) => nums.contains(t) && !shown(t)), tiles.length);
@@ -118,6 +119,7 @@ setTimeout(() => {
   ok("one sentence of why, no stack code", one && !!one.querySelector(".gm-t2-why") && !/\bL[0-4]\b/.test(one.textContent));
   // 8. plain words on the default view
   const vt = visText(sec);
+  ok("at most " + BUD.words_busy_day + " words on the default view, on a busy day (budget)", wordsShown(sec, shown) <= BUD.words_busy_day, wordsShown(sec, shown));
   ok("no bare percent on the default view", !/\d[\d,.]*\s*%/.test(vt), (vt.match(/.{0,30}\d[\d,.]*\s*%.{0,20}/) || [""])[0]);
   ok("no method jargon on the default view", !/\bKRs?\b|Avalanche|MECE|80\/20|\bL[0-4]\b/.test(vt), (vt.match(/\bKRs?\b|Avalanche|MECE|80\/20|\bL[0-4]\b/) || [""])[0]);
   // 9. Next up: the next events from now, then See all
