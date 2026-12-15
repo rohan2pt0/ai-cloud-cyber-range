@@ -1,0 +1,1 @@
+Postgres 19: the range Postgres now runs postgres:19-alpine on its own volume (pgdata19); the 18 volume stays declared and untouched, `./securax pg carry` brings your 18 data across, and the doctor suggests it when 19 is empty and 18 is still kept.

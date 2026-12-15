@@ -622,7 +622,9 @@ URLS
     web_up hub 8088 && echo "  guiding map: up" || echo "  guiding map: down"
     _pgd="$(pg_user_data 2>/dev/null || true)"
     case "$_pgd" in
-      0) echo "  postgres:  Postgres holds no data of yours: safe to move to a new major version" ;;
+      0) if docker volume inspect vulnbank-range_pgdata18 >/dev/null 2>&1; then
+           echo "  postgres:  Postgres 19 holds no data of yours yet, and your Postgres 18 data is still kept: bring it across with  ./securax pg carry"
+         else echo "  postgres:  Postgres holds no data of yours: safe to move to a new major version"; fi ;;
       ''|unknown|*[!0-9]*) echo "  postgres:  Postgres is not running — skipped" ;;
       *) echo "  postgres:  Postgres holds $_pgd tables or databases of yours: back up first (./securax backup)" ;;
     esac
@@ -1969,6 +1971,48 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
     rm -rf "$STG" "$PTMP"; gpg_cleanup; trap - EXIT      # never leave the unpacked backup (it holds your keys) in /tmp
     exit "$_UPRC"
     ;;
+  pg)
+    # ./securax pg carry — bring your Postgres 18 data into Postgres 19 (queue pg19-upgrade). It starts a temporary
+    # postgres:18-alpine on the old volume (no network), dumps it with pg_dumpall and loads that into the running 19.
+    # The old volume vulnbank-range_pgdata18 is never changed by this: same major, no upgrade, no restore into it, so
+    # going back to 18 always works. Safe to run twice: it stops if 19 already holds data of yours.
+    [ "${2:-}" = carry ] || { echo "usage: ./securax pg carry   (bring your Postgres 18 data into Postgres 19; the 18 volume stays untouched)"; exit 2; }
+    command -v docker >/dev/null 2>&1 || { C "Docker is not available here — nothing was carried. Start Docker, then run  ./securax pg carry"; exit 1; }
+    OLDVOL=vulnbank-range_pgdata18
+    if ! docker volume inspect "$OLDVOL" >/dev/null 2>&1; then
+      C "There is no Postgres 18 volume ($OLDVOL) — nothing to carry."; exit 0
+    fi
+    PG="$(docker ps -q --filter label=com.docker.compose.project=vulnbank-range --filter label=com.docker.compose.service=postgres 2>/dev/null | head -1 || true)"
+    [ -n "$PG" ] || { C "Postgres 19 is not running — run  ./securax up  first, then  ./securax pg carry"; exit 1; }
+    _now="$(pg_user_data 2>/dev/null || true)"
+    case "$_now" in ''|unknown|0) ;; *) C "Postgres 19 already holds $_now tables or databases of yours — nothing was carried, so nothing is loaded twice."; exit 0 ;; esac
+    PGPW="$(ev POSTGRES_PASSWORD)"
+    [ -n "$PGPW" ] || { C "POSTGRES_PASSWORD is not set in local/compose/.env — run  ./securax setup  first. Nothing was carried."; exit 1; }
+    CARRY_NAME="securax-pg-carry-$$"
+    CARRY_TMP="$(mktemp)"; chmod 600 "$CARRY_TMP" 2>/dev/null || true
+    trap 'docker rm -f "$CARRY_NAME" >/dev/null 2>&1 || true; rm -f "$CARRY_TMP"' EXIT
+    C "Reading your Postgres 18 data (a temporary copy of 18, with no network)…"
+    # Reads the 18 volume only: the same major opens its own files; nothing is restored or upgraded into it.
+    docker run -d --rm --name "$CARRY_NAME" --network none -e POSTGRES_PASSWORD="$PGPW" \
+      -v "$OLDVOL":/var/lib/postgresql postgres:18-alpine >/dev/null \
+      || { C "Could not start a temporary Postgres 18 on $OLDVOL — nothing was carried."; exit 1; }
+    _ok=0
+    for _i in $(seq 1 60); do
+      if docker exec "$CARRY_NAME" pg_isready -U range >/dev/null 2>&1; then _ok=1; break; fi
+      sleep 1
+    done
+    [ "$_ok" = 1 ] || { C "Postgres 18 did not become ready within 60 s — nothing was carried. See:  docker logs $CARRY_NAME"; exit 1; }
+    if ! docker exec "$CARRY_NAME" pg_dumpall -U range > "$CARRY_TMP" 2>/dev/null; then
+      C "Could not dump Postgres 18 — nothing was carried. The 18 volume is untouched."; exit 1
+    fi
+    docker stop "$CARRY_NAME" >/dev/null 2>&1 || true
+    _size="$(du -h "$CARRY_TMP" 2>/dev/null | cut -f1 || true)"
+    if ! docker exec -i "$PG" psql -U range -d postgres -v ON_ERROR_STOP=0 < "$CARRY_TMP" >/dev/null 2>&1; then
+      C "⚠ The dump did not load cleanly into Postgres 19 — check with  ./securax doctor . The 18 volume is untouched."; exit 1
+    fi
+    _after="$(pg_user_data 2>/dev/null || true)"
+    C "✔ Carried ${_after:-unknown} tables or databases of yours (${_size:-a} dump) from Postgres 18 into 19; the 18 volume is untouched, so going back to 18 still works."
+    ;;
   watch)
     # Watchdog: checks READY (gateway, Command Center, sync) every WATCH_INTERVAL s (default 60); if down, heals with `up` (at most once per 5 min)
     # and tells you (log + optional ALERT_WEBHOOK in .env — e.g. an ntfy.sh topic URL; only a short status line is sent).
@@ -2533,6 +2577,7 @@ DEFEND, RESPOND, PRACTISE
   adversary      the bounty/red-team ledger: every finding turned into a permanent probe + lesson, proven still closed
   scan           known-exploited weaknesses (offline)                kev / offline  threat data that works with no internet
   backup / restore latest save and recover your data                 watch          keep an eye on it and self-heal
+  pg carry       bring your Postgres 18 data into Postgres 19 (the 18 volume stays untouched, so going back always works)
   vet            check third-party skills/plugins before use         certs          your certification plan: what next, when, what it costs
 
 REGULATORY & EVIDENCE (any regulator: RBI, SEBI, CERT-In, IRDAI, DPDP, others as data files)

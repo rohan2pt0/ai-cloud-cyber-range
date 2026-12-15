@@ -55,6 +55,7 @@ Since doc 80, `./securax storage --auto` runs every 6 hours and does the safe pa
 | Local AI models | `./securax pull`; `./securax bench` says which installed model fits this machine | occasionally |
 | Threat data (KEV, ATT&CK) | `./securax offline sync` | monthly (the cockpit warns at 14/45 days) |
 | Third-party skills/plugins | `./securax vet` before use; re-vet on every bump | when adding one |
+| A Postgres major version (the range moved 18 → 19) | each major runs on its own volume (`pgdata19`); the old one (`pgdata18`) is kept untouched, so going back always works | after `./securax up`, run **`./securax pg carry`** once: a temporary, offline Postgres 18 reads the old volume and its dump loads into 19 (`./securax doctor` suggests it) |
 | Your OS, WSL, Docker Desktop | your operating system's updates | yes |
 A suggested rhythm: **weekly** merge Dependabot PRs + `update`; **monthly** `offline sync` + look at the cockpit's "oldest running software"; **quarterly** restore drill + rotate keys; **half-yearly** disaster-recovery drill (`./securax gameday all`). `./securax rhythm` is where these are scheduled.
 What the safe update does **not** do: roll back *data* (a code update does not touch your volumes; the pre-update backup is printed so `./securax restore` is always available) and it only rolls back automatically when your checkout had no uncommitted changes.
