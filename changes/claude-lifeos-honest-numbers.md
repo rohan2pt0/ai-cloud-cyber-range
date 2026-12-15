@@ -1,0 +1,1 @@
+Life OS: every number says one true thing: net worth on Today is calm building with the distance in words (never red), a pillar at 100% has a full bar, a flat's title carries its rent-versus-EMI verdict and colour, and lever money reads in rupees.

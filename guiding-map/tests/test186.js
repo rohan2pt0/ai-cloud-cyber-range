@@ -4,7 +4,8 @@
 // are fine and no vital number shows.
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d ? " :: " + d : ""))); };
-const mixed = { name: "Fake", dob: "1990-05-15", country: "India", cur: "INR", gross: 300000, net: 200000, exp: 90000, sav: 400000,
+// The red here is a near-term risk (a thin buffer): net worth against the age benchmark is long-horizon and never red (test336).
+const mixed = { name: "Fake", dob: "1990-05-15", country: "India", cur: "INR", gross: 300000, net: 200000, exp: 90000, sav: 100000,
   nw: 2500000, kids: [], loans: [], ret: 50, tsav: 20, example: false };
 const good = { name: "Fake", dob: "1990-05-15", country: "India", cur: "INR", gross: 300000, net: 200000, exp: 90000, sav: 1000000,
   nw: 50000000, kids: [], loans: [], ret: 50, tsav: 20, example: false };
@@ -29,7 +30,7 @@ setTimeout(() => {
   // Today, calm and risk-first (owner 2026-12-10): the numbers at risk lead ONE quiet "Your numbers" line under the greeting,
   // which says how many need a look; the fine ones wait after them, inside the same fold.
   const mnums = ms.querySelector("details.gm-numbers");
-  ok("simple: the numbers at risk lead the Your numbers line, before the daily three", !!att && !!md3 && !!mnums && mnums.contains(att) && (mnums.compareDocumentPosition(md3) & 4) && /need a look/.test(mnums.querySelector("summary").textContent) && !mfold.contains(att), att ? "not in Your numbers" : "no strip");
+  ok("simple: the numbers at risk lead the Your numbers line, before the daily three", !!att && !!md3 && !!mnums && mnums.contains(att) && (mnums.compareDocumentPosition(md3) & 4) && /needs? a look/.test(mnums.querySelector("summary").textContent) && !mfold.contains(att), att ? "not in Your numbers" : "no strip");
   ok("simple: only red and amber numbers are in view", states.length > 0 && states.every(s => s === "low" || s === "watch"), states.join(","));
   ok("simple: worst first, red before amber", states.indexOf("low") >= 0 && (states.indexOf("watch") < 0 || states.indexOf("low") < states.indexOf("watch")), states.join(","));
   const allTiles = [...md.querySelectorAll("#gmVitals > div, .gm-vitals-attn > div")];
