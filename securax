@@ -1922,6 +1922,9 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
       cp "$STG/env" "$ROOT/local/compose/.env"; chmod 600 "$ROOT/local/compose/.env" 2>/dev/null || true; echo "  ✔ restored .env"
     fi
     rm -rf "$STG" "$PTMP"; gpg_cleanup; trap - EXIT      # exec below skips the EXIT trap: do not leave the unpacked backup (it holds your keys) in /tmp
+    # --only n8n is used by update's rollback BEFORE it moves back to the previous version: restarting here would start the
+    # newer n8n on the restored data and migrate it forward again. So it stops here; the caller (or the person) starts it.
+    if [ -n "$ONLY" ]; then C "✔ n8n data restored. Start the estate with  ./securax up"; exit 0; fi
     C "Restarting…"; exec "$0" up
     ;;
   watch)
@@ -2042,19 +2045,19 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
     # 2) the new version did not come up healthy: go back to the one that did
     if [ "$PREV" != "$NEW" ] && [ "$CLEAN" = 1 ]; then
       C "⚠ The new version did not start healthy. Rolling back to $(git -C "$ROOT" rev-parse --short "$PREV") (your data is untouched)…"
-      _N8N_MAJOR=0                      # check before the reset can remove this newer checker from the tree
-      if [ "$SAFE" = 1 ] && python3 "$ROOT/governance/n8n_major.py" "$PREV" "$NEW" >/dev/null 2>&1; then _N8N_MAJOR=1; fi
-      git -C "$ROOT" reset --hard "$PREV" >/dev/null 2>&1
+      # n8n migrates its database forward on first start, so an older n8n cannot read it. When this update raised n8n's
+      # major version, put n8n's data back from the safety copy BEFORE the reset, with this (newer) script, which knows --only n8n.
+      _N8N_RAISED=0; python3 "$ROOT/governance/n8n_major.py" "$PREV" "$NEW" >/dev/null 2>&1 && _N8N_RAISED=1
       "$0" down || true
-      if [ "$_N8N_MAJOR" = 1 ] && grep -q -- '--only n8n' "$ROOT/securax" 2>/dev/null; then
-        if "$0" restore latest --yes --only n8n; then
-          C "✔ n8n data went back to the safety copy (the previous major version)."
+      if [ "$_N8N_RAISED" = 1 ]; then
+        if [ "$SAFE" = 1 ] && "$0" restore latest --yes --only n8n; then
+          C "✔ n8n data went back to the safety copy, so the previous n8n can read it."
         else
-          C "n8n may not start: run ./securax restore latest."
+          C "⚠ n8n may not start on the previous version: run  ./securax restore latest"
+          tell "The update was rolled back, but n8n's data may need the safety copy: run ./securax restore latest on the laptop."
         fi
-      else
-        C "n8n may not start: run ./securax restore latest."
       fi
+      git -C "$ROOT" reset --hard "$PREV" >/dev/null 2>&1
       if SECURAX_NO_OPEN=1 "$0" up && gcurl -fsS -m 10 $(gw_url)/readyz >/dev/null 2>&1; then
         C "✔ Rolled back: the previous version is running again. Please report the failed update (it was $(git -C "$ROOT" rev-parse --short "$NEW"))."
         tell "The overnight update to $(git -C "$ROOT" rev-parse --short "$NEW") did not start healthy, so the previous version is running again. Nothing is lost."

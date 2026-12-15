@@ -82,3 +82,17 @@ def test_main_exits_zero_only_when_new_major_is_greater(monkeypatch, capsys):
     assert nm.main(["prev"]) == 1
     assert nm.main(["prev", "new", "extra"]) == 1
     assert "usage:" in capsys.readouterr().out
+
+
+def test_rollback_restores_n8n_before_moving_back():
+    text = (pathlib.Path(__file__).resolve().parents[2] / "securax").read_text("utf-8")
+    block = text[text.index("_N8N_RAISED=0"):]
+    restore, reset = block.index("restore latest --yes --only n8n"), block.index('reset --hard "$PREV"')
+    assert restore < reset, "the newer script must restore n8n before the reset to the previous version"
+    assert "n8n may not start" not in block[reset:reset + 400], "no warning on an ordinary rollback"
+
+
+def test_restore_only_n8n_never_restarts_the_estate():
+    text = (pathlib.Path(__file__).resolve().parents[2] / "securax").read_text("utf-8")
+    tail = text[text.index('rm -rf "$STG" "$PTMP"; gpg_cleanup'):]
+    assert tail.index('if [ -n "$ONLY" ]') < tail.index('exec "$0" up'), "restarting would start the newer n8n on restored data"
