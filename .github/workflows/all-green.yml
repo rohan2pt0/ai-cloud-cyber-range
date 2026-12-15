@@ -1,0 +1,30 @@
+name: all-green
+# The one check the ruleset requires (queue dispatch-required-check, merge-without-claude): it waits for every other
+# check on the PR's head commit and is green only when none failed. Path-filtered workflows that did not run are fine.
+# With it required, GitHub's auto-merge merges a green PR by itself, so a Claude usage limit no longer stops merging.
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: all-green-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  checks: read
+  contents: read
+
+jobs:
+  all-green:
+    runs-on: ubuntu-latest
+    timeout-minutes: 95
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          sparse-checkout: tools/all_green.py
+          sparse-checkout-cone-mode: false
+      - name: wait for every other check, then pass only if none failed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ALL_GREEN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 tools/all_green.py --self all-green --timeout 5400
