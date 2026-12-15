@@ -87,6 +87,7 @@
     "elastic_resources",
     "blockers_are_explained",
     "backup_restore",
+    "pg_upgrade",
     "cockpit_page",
     "tls_edge",
     "tls_internal",
