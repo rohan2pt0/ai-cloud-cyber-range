@@ -3,6 +3,8 @@ really hold (Android and iPhone, small and large; iPad upright and sideways; lap
 to each display rather than merely shrink.
 
 Usage: python3 guiding-map/tests/device_audit.py OUTDIR    (exit 1 on any break; screenshots of every view in OUTDIR)
+       AUDIT_ENGINE=webkit python3 guiding-map/tests/device_audit.py OUTDIR    (Safari's engine, Apple devices only:
+       catches iPhone and iPad faults Chromium never shows, such as WebKit bug 23113; the webkit.yml job runs it)
 
 For each device x view it checks what a person would notice in the first seconds:
 - the page never scrolls sideways;
@@ -13,6 +15,7 @@ For each device x view it checks what a person would notice in the first seconds
 - on the lock screen, the way in (Unlock) is on screen without scrolling, and the seal is not cut off;
 - nothing sits under the notch or the home bar (the page opts in to the safe areas and keeps its controls inside them).
 """
+import os
 import pathlib
 import sys
 
@@ -26,6 +29,10 @@ OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path("/tmp/gm-
 DEVICES = ["iPhone SE", "iPhone 15 Pro Max", "Pixel 7", "Galaxy S9+", "iPad Mini", "iPad Pro 11 landscape",
            "Pixel 7 landscape"]
 DESKTOPS = {"Laptop 1366": (1366, 768), "Desktop 1920": (1920, 1080)}
+ENGINE = os.environ.get("AUDIT_ENGINE", "chromium")
+if ENGINE == "webkit":                         # Safari's engine: the Apple devices, both iPad orientations, no desktops
+    DEVICES = ["iPhone SE", "iPhone 15 Pro Max", "iPad Mini", "iPad Pro 11 landscape"]
+    DESKTOPS = {}
 LOCK_LIFE = ("gm_lock", '{"id":"x","salt":"eA","hash":"y","idle":5}')
 LOCK_KIT = ("osk:vantage:~lock", '{"mode":"gate","id":"x","idle":300}')
 VIEWS = [
@@ -74,7 +81,10 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     fails = 0
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+        if ENGINE == "webkit":
+            b = p.webkit.launch()
+        else:
+            b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
         targets = [(d, dict(p.devices[d])) for d in DEVICES]
         targets += [(n, {"viewport": {"width": w, "height": h}, "device_scale_factor": 1, "is_mobile": False, "has_touch": False})
                     for n, (w, h) in DESKTOPS.items()]
@@ -104,7 +114,7 @@ def main() -> int:
                     for i in sorted(set(issues))[:12]:
                         print("    " + i)
         b.close()
-    print(f"DEVICE AUDIT: {'PASS' if not fails else 'FAIL'} ({len(targets)} devices x {len(VIEWS)} views, {fails} issues)")
+    print(f"DEVICE AUDIT{'' if ENGINE == 'chromium' else ' (' + ENGINE + ')'}: {'PASS' if not fails else 'FAIL'} ({len(targets)} devices x {len(VIEWS)} views, {fails} issues)")
     return 1 if fails else 0
 
 
