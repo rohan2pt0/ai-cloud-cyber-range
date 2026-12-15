@@ -735,7 +735,9 @@ def j_pg_upgrade(sb: H.Sandbox, c: Checks):
         H.sh(["docker", "rm", "-f", old])
         if not made or not _start(sb, c, GEMINI_API_KEY=KEYS["GEMINI_API_KEY"]):
             return
-        rc, out = sb.compose("--profile", "core", "up", "-d", "postgres", timeout=600)
+        # Both profiles keep the project valid (the sandbox override's litellm depends on fakeproviders, in profile "ai");
+        # --no-deps with the one name starts Postgres alone.
+        rc, out = sb.compose("--profile", "core", "--profile", "ai", "up", "-d", "--no-deps", "postgres", timeout=600)
         pg = sb.compose("ps", "-q", "postgres", timeout=60)[1].strip().splitlines()
         pg = pg[0] if pg else "missing"
         c.ok(rc == 0 and _pg_ready(sb, pg, 180) and _psql(pg, "SHOW server_version")[1].strip().startswith("19"),

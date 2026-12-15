@@ -50,7 +50,8 @@
     "exercise_lite_range": 34,
     "lifecycle_range": 2,
     "lifecycle_burrow": 84,
-    "studio_starts": 30
+    "studio_starts": 30,
+    "pg_upgrade": 150
   },
   "groups": []
 }
