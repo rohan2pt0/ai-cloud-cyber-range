@@ -546,6 +546,8 @@ header{background:var(--navy);padding:13px 16px;display:flex;align-items:center;
 .step input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--green);flex-shrink:0;}
 .step-t{font-size:11.5px;line-height:1.55;color:var(--text);}
 .step.done .step-t{color:var(--muted);text-decoration:line-through;}
+.step.step-rule{padding-inline-start:26px;}
+.step.step-rule .step-t{font-style:italic;color:var(--muted);}
 .tip-box{background:var(--tealBg);border-radius:10px;padding:11px 13px;font-size:11px;color:var(--teal);line-height:1.65;margin-top:10px;}
 .tip-box strong{color:#0a5a52;}
 .m-actions{display:flex;gap:10px;margin-top:16px;}
@@ -2036,7 +2038,16 @@ function kidStage(k){
 // ============== PROGRESS / POINTS / ARCHIVE ==============
 function key(t,id){return t+":"+id;}
 function checkedArr(t,id){return S.checked[key(t,id)]||[];}
-function sysPct(item,t){var c=checkedArr(t,item.id).length;return item.steps.length?Math.round(c/item.steps.length*100):0;}
+// A rule is a principle to keep ("Accept the asymmetry"), not a task to finish (friction step-rule-as-task): it shows
+// without a checkbox and is not counted, so a sheet whose tasks are all done reads complete. Conservative: it must open
+// with a rule word, and one that also asks for an act ("... - write it where you shop", "Remember to call") stays a task.
+// A tick stored on a step that is now a rule is kept, only left out of the count.
+var STEP_RULE=/^\s*(?:never|always|accept|remember|avoid|don'?t|do not)\b|^\s*[\w-]*\s+rule\s*:|^\s*80\/20\s*:/i;
+var STEP_RULE_ACT=/[\u2014:;,-]\s*(?:write|put|set|add|note|open|buy|book|call|tell|list|mark)\b|^\s*(?:remember|always|never)\s+to\b/i;
+function stepIsRule(s){ var t=String(s==null?"":s).replace(/<[^>]+>/g,"").trim(); return STEP_RULE.test(t)&&!STEP_RULE_ACT.test(t); }
+function taskSteps(item){ var out=[]; (item&&item.steps||[]).forEach(function(s,i){ if(!stepIsRule(s)) out.push(i); }); return out; }
+function tasksDone(t,item){ var tk=taskSteps(item); return checkedArr(t,item.id).filter(function(i){ return tk.indexOf(i)>=0; }).length; }
+function sysPct(item,t){var n=taskSteps(item).length;return n?Math.round(tasksDone(t,item)/n*100):0;}
 // A measure whose goal is exactly its checklist has nothing to type: the boxes count it.
 function countsItself(k){ return !!(k&&k.steps&&k.steps.length&&k.base===0&&k.goal===k.steps.length); }
 function kVal(k){ if(k.auto) return k.val; if(countsItself(k)) return checkedArr("k",k.id).length; var v=S.vals[k.id]; return (v===undefined)?k.val:v; }
@@ -2408,7 +2419,7 @@ function cardK(i){
   // One bar, one true thing (pillars-bar-mixes): the bar and its word follow the number alone, so 100% is a full bar;
   // the plan steps ticked stay a separate small count below it. The scores still blend both (combinedPct).
   var k=KPIs[i]; var cp=kPct(k); var st=statusOf(cp); var mt=metricType(k);
-  var kdone=checkedArr("k",k.id).length, ktot=k.steps?k.steps.length:0;   // say "N of M steps", never a bare percent
+  var kdone=tasksDone("k",k), ktot=taskSteps(k).length;   // say "N of M steps", never a bare percent
   var units={ppl:"people",str:"streams",mo:"months",x:"\u00D7 today's income",bks:"books",lang:"languages",hrs:"hours",min:"minutes",done:"done"};
   var unit=units[k.unit]||k.unit;
   // Calm by default: an untouched card invites once; the progress line appears only once a step is ticked (kz1-pillars-badges).
@@ -2442,7 +2453,7 @@ function cardR(i){
    +'<div class="badges">'+(r.pareto?'<span class="cb cb-p" title="One of the vital few">\u2605</span>':'')+'</div>'
    +'<div class="kv"><span class="gm-glyph"><i>'+(window.gmLineIcon?gmLineIcon(r.icon):r.icon)+'</i></span>'+(p>0?' '+p+'<span class="ku">%</span>':'')+'</div>'
    +'<div class="kl">'+r.label+'</div>'
-   +'<div class="sys-prog">'+checkedArr("r",r.id).length+' of '+r.steps.length+' done</div>'
+   +'<div class="sys-prog">'+tasksDone("r",r)+' of '+taskSteps(r).length+' done</div>'
    +statusHTML(p>=75?"Covered":p>0?"Partial":"Not started", p>=75?"var(--green)":p>0?"var(--amber)":"var(--muted)")
    +(first?'<div class="gm-start">Start here \u2192</div>':'')
    +'<div class="ptrack"><div class="pfill" style="width:'+p+'%"></div></div></div>';
@@ -3082,7 +3093,7 @@ function renderModalBody(){
   var item=isK?KPIs[actIdx]:RISKS[actIdx];
   document.getElementById("m_t").textContent=item.label;
   var sp=sysPct(item,actType);
-  document.getElementById("m_s").textContent=isK?("Now: "+kVal(item)+item.unit+"  \u2192  2030 goal: "+item.goal+item.unit+"  \u00B7  System "+sp+"% complete"):("Coverage = checklist: "+sp+"% \u00B7 "+checkedArr("r",item.id).length+" of "+item.steps.length+" done");
+  document.getElementById("m_s").textContent=isK?("Now: "+kVal(item)+item.unit+"  \u2192  2030 goal: "+item.goal+item.unit+"  \u00B7  System "+sp+"% complete"):("Coverage = checklist: "+sp+"% \u00B7 "+tasksDone("r",item)+" of "+taskSteps(item).length+" done");
   var sl="";
   if(isK&&!item.auto&&countsItself(item)){
     sl='<div class="mval" id="mv">'+kVal(item)+item.unit+'</div>'
@@ -3104,6 +3115,7 @@ function renderModalBody(){
   var checked=checkedArr(actType,item.id);
   var sys='<div class="sys-box"><div class="sys-h">\u2699 '+item.sysT+'</div>'+(item.principle&&PRINCIPLES[item.principle]?'<div class="info" style="margin:8px 0 10px"><strong>Principle \u2014 '+item.principle.charAt(0).toUpperCase()+item.principle.slice(1)+':</strong> '+PRINCIPLES[item.principle]+'</div>':'')+'<div class="sys-d">'+item.sysD+'</div>';
   item.steps.forEach(function(s,si){
+    if(stepIsRule(s)){ sys+='<div class="step step-rule" data-si="'+si+'"><div class="step-t">'+s+'</div></div>'; return; }
     var done=checked.indexOf(si)>=0;
     sys+='<div class="step'+(done?" done":"")+'"><input type="checkbox" '+(done?"checked":"")+' onchange="tg(\''+actType+'\','+actIdx+','+si+')"><div class="step-t">'+s+'</div></div>';
   });
@@ -9045,22 +9057,45 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // Ask once (owner, 2026-11-11): the Life Map reads what the profile (setup) already knows when its own field is empty,
   // and a change to net worth or the emergency fund goes back to the profile. Ages come from birth dates, never typed twice.
   function profOK() { return typeof P !== "undefined" && P && !P.example; }
-  function fromProfileLine(label, valueText, money) {
+  // when (optional): how fresh the number is ("updated 3 days ago"), so a figure shown away from its one form says its age.
+  function fromProfileLine(label, valueText, money, when) {
     return '<div class="f-label gm-fromp" style="margin:10px 0">' + label + ': <b style="color:var(--text)">' + valueText + '</b> <span style="text-transform:none;letter-spacing:0">'
-      + (money ? 'from My numbers · <a href="#" class="gm-inl" onclick="gmOpenNums();return false">change</a>' : 'from your profile · <a href="#" class="gm-inl" onclick="editProfile();return false">change</a>') + '</span></div>';
+      + (money ? 'from My numbers' + (when ? ', ' + when : '') + ' · <a href="#" class="gm-inl" data-gm="gmOpenNums">change</a>'
+        : 'from your profile' + (when ? ', ' + when : '') + ' · <a href="#" class="gm-inl" onclick="editProfile();return false">change</a>') + '</span></div>';
+  }
+  // A money fact the profile does not hold yet: said once, with one tap to the one form that asks it (never an input here).
+  function notYetLine(label) {
+    return '<div class="f-label gm-fromp gm-notyet" style="margin:10px 0">' + label + ': <span style="text-transform:none;letter-spacing:0">not in My numbers yet · <a href="#" class="gm-inl" data-gm="gmOpenNums">add</a></span></div>';
   }
   // One place to change a money number: open My numbers where it is, never a second form.
   window.gmOpenNums = function () {
-    var go = function () { var d = document.querySelector("details.gm-nums"); if (d) { d.open = true; d.scrollIntoView({ block: "start" }); var i = d.querySelector("input"); if (i) i.focus(); } else editProfile(); };
+    var go = function () { var d = document.querySelector("details.gm-nums"); if (d) { for (var a = d; a; a = a.parentElement) if (a.tagName === "DETAILS") a.open = true; d.scrollIntoView({ block: "start" }); var i = d.querySelector("input"); if (i) i.focus(); } else editProfile(); };
     if (document.querySelector("details.gm-nums")) go(); else { goTab("life"); setTimeout(go, 60); }
   };
   function yrsSince(d) { var b = d ? new Date(d) : null; return b && !isNaN(b) ? String(Math.floor((Date.now() - b) / 31557600000)) : ""; }
+  // Ask once (lifeos-ask-once-numbers, 2026-12-16): income, net worth and the emergency fund live in the profile only.
+  // A value typed into the Life map before the profile held it (as a guest, or before set-up; never a worked example's) moves into the empty profile
+  // field once, then the old copy goes, so nothing saved is lost and nothing competes. A profile value always wins.
+  function lifeNumsMove(l) {
+    if (!profOK()) return l;
+    var moved = false, M = gmMoney(), two = typeof gmEarners === "function" && gmEarners(P) === 2;
+    var ex = G("gm_example_fields", {}) || {};   // a worked example's figure is never someone's own: it never moves into the profile
+    var has = function (k) { return !ex[k] && l[k] !== undefined && l[k] !== "" && num(l[k]) > 0; };
+    if (has("ef") && !num(P.sav)) { P.sav = Math.round(lakhs(l.ef) * 1e5); moved = true; delete l.ef; }
+    if (has("nw") && !num(P.nw) && !(M && (M.invest || M.netWorth))) { P.nw = Math.round(lakhs(l.nw) * 1e5); moved = true; delete l.nw; }
+    if (has("inc") && !num(P.gross) && !num(P.net) && !(two && (gmPartner(P).gross || gmPartner(P).net))) {
+      P.gross = Math.round(lakhs(l.inc) * 1e5 / 12); moved = true; delete l.inc;   // household gross a year (lakh) -> gross a month (rupees)
+    }
+    if (moved) { store("sovP", P); S_("gm_life", l); bustDerived(); }
+    return l;
+  }
   function life() {
     var l = G("gm_life", {}), pr = profOK() ? P : null;
     if (!pr) return l;
+    l = lifeNumsMove(l);
     var kid = (pr.kids || [])[0], fill = {
       age: yrsSince(pr.dob), sage: yrsSince(pr.pdob), k1: kid && kid.dob ? yrsSince(kid.dob) : "",
-      inc: pr.net ? String(Math.round(gmMoney().grossPay * 12 / 1e3) / 100) : "",   // both pays before tax: the benchmark's base
+      inc: gmMoney().grossPay > 0 ? String(Math.round(gmMoney().grossPay * 12 / 1e3) / 100) : "",   // both pays before tax: the benchmark's base
       nw: (function (m) { return m && (m.invest || m.netWorth) ? String(Math.round(m.netWorth / 1e3) / 100) : ""; })(gmMoney()),
       ef: pr.sav ? String(Math.round(num(pr.sav) / 1e3) / 100) : "",
       minc: pr.net ? String(num(pr.net)) : ""   // fixed costs are not filled here: from the profile they are spending PLUS loan EMIs (flowHTML)
@@ -9870,7 +9905,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
           + '</b> <span style="text-transform:none;letter-spacing:0">(from your profile)</span></div>';
         return;
       }
-      var pt = "";
+      var pt = "", money3 = ["inc", "nw", "ef"].indexOf(f[0]) >= 0;
       if (profOK()) {
         var M = gmMoney();   // the one money model: the same figures as Today and the budget
         if (f[0] === "inc") pt = M.grossPay ? rs(M.grossPay * 12) + " a year, both pays before tax" : "";
@@ -9879,10 +9914,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
           + (M.loans.needVal ? "; add your let-out flat’s value in Property to count it and its home loan" : "") + ")" : "";
         else if (f[0] === "ef") pt = num(P.sav) ? rs(P.sav) : "";
       }
+      // income, net worth and the emergency fund are asked in one place only (the profile, through My numbers): here they are
+      // shown with how fresh they are and one tap to change, or one tap to add, never a second input (lifeos-ask-once-numbers)
       if (pt) {
-        h += fromProfileLine(f[1].replace(/ \(.*$/, ""), pt, f[0] !== "inc");
+        h += fromProfileLine(f[1].replace(/ \(.*$/, ""), pt, f[0] !== "inc", money3 ? gmNumsAge().when : "");
         return;
       }
+      if (money3 && profOK()) { h += notYetLine(f[1].replace(/ \(.*$/, "")); return; }
       h += '<label class="f-label">' + f[1] + exampleBadge(f[0]) + '</label><input inputmode="decimal" value="' + esc(l[f[0]] === undefined ? "" : l[f[0]])
         + '" placeholder="' + f[2] + '" onchange="gmLifeSet(\'' + f[0] + '\',this.value)">'
         + saneWarn(f[0], l[f[0]]);
@@ -24146,6 +24184,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var steps = host.getElementsByClassName("step");
     for (var i = 0; i < steps.length; i++) {
       var step = steps[i], textNode = step.querySelector(".step-t");
+      if (/(^|\s)step-rule(\s|$)/.test(step.className)) continue;   // a rule is a principle to keep: no doer, no reminder
       var text = (textNode ? textNode.textContent : step.textContent) || "";
       var k = kindOf(text), box = null, boxes = [];
       if (k) box = k.note ? noteDoer(step, item.id + ":" + i) : namesDoer(step, item.id + ":" + i, k.n, k.what);
