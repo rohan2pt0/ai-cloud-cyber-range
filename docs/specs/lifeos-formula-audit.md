@@ -148,6 +148,8 @@ profile above (fake values) in each test. Build them in this order:
 
 ### Slice 3: Career reads the profile's loans (F6, C6)
 
+**F6 fixed (2026-12-16):** Career's gap and runway now come from `gmRunway("me")` with the profile's EMIs (₹63,391 and 9.5 months for the couple), Career no longer asks for an EMI, and an old Career EMI (and spending, savings or partner pay) moves once into an empty profile, which then wins; held by `guiding-map/tests/test343.js` (test341 was taken). C6 for the pay and investment fields stays open.
+
 - **Files:** `guiding-map/ops.js`: `CAR_FROM_P` and `car()` (9990–10004), `needs()` (10088–10096) and the field list
   (10483–10496).
 - **Fix:**
