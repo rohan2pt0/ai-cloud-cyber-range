@@ -40,7 +40,10 @@ setTimeout(() => {
     ok("never the old wrong figures (₹20,000, 30.0 months)", !/₹20,000\b/.test(t) && !t.includes("30.0 months"));
     ok("the base is shown: spending with the EMI and the pay that keeps coming", t.includes("₹1,53,391") && t.includes("₹43,391") && t.includes("₹90,000"), t.slice(0, 400));
     ok("the base of the months is shown: savings at the gap", t.includes("₹6,00,000 in savings") && /at ₹63,391 a month/.test(t));
-    ok("the FI in-hand counts the EMI (₹1,67,542)", d.querySelector(".gm-car-nums").textContent.includes("₹1,67,542"));
+    // The SIP now comes from the one retirement engine (audit F5, test345), so the in-hand is spending with the EMI (₹1,53,391)
+    // plus the SIP Career shows, less the pay that stays (₹90,000); it was ₹1,67,542 with the old SIP of ₹1,04,151.
+    const nt = d.querySelector(".gm-car-nums").textContent, sipM = /needed every month[^₹]*₹([\d,]+)/.exec(nt), sipV = sipM ? Number(sipM[1].replace(/,/g, "")) : NaN;
+    ok("the FI in-hand counts the EMI (spending ₹1,53,391 + SIP − ₹90,000)", sipV > 0 && nt.includes(inr(153391 + sipV - 90000)), nt.slice(0, 300));
     // 2. no EMI input on Career; the EMI is a line read from the loans
     const inp = d.querySelector(".gm-car-in"), inputs = [...inp.querySelectorAll("input")];
     ok("no EMI input on Career", !inputs.some((i) => /house\.emi/.test(i.getAttribute("onchange") || "")) && ![...inp.querySelectorAll("label")].some((l) => /EMI/.test(l.textContent) && l.querySelector("input")));
