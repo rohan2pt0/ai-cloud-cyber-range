@@ -1,0 +1,1 @@
+Life OS npm test is strict: every test runs through guiding-map/tests/run.js, which goes red on a non-zero exit, a printed fail count or a missing file (test186 had never run); the profile guard and test231 now use the person's own calendar day, so they pass in every time zone.
