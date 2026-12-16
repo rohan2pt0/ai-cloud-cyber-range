@@ -3,6 +3,7 @@
 # OpenCode Go models -> the estate's gates -> retry -> a commit only when green. It is the second path, so a missing GitHub
 # secret or a busy Actions queue never stops the work (the third is Claude itself, the fourth ./securax autobuild on local models).
 # Exit 3 (ALL-OUT): no open-model provider can pay right now; the caller sends the brief to path C at once.
+# Exit 4 (NO-MODEL): every model that can pay failed its probe (refused, no answer); one line says why; path C too.
 #   bash lifecycle/delegate_here.sh "task in plain words" [tries]
 # The key: OPENCODE_GO_API_KEY from the environment, or, in a Claude cloud session, a network secret saved once for
 # opencode.ai (the proxy puts it on each request, so a placeholder is enough here and the key never touches the disk).
@@ -36,7 +37,7 @@ export DEEPSEEK_API_KEY="${DEEPSEEK_API_KEY:-placeholder-the-proxy-adds-the-real
 # none can, stop in seconds with exit 3 (ALL-OUT) so the caller hands the same brief to path C (a cheaper Claude model), instead
 # of four builds retrying a capped plan for 20 minutes each.
 if ! paid="$(python3 lifecycle/autobuild_ci.py allowance 2>&1)"; then
-  echo "ALL-OUT every open-model provider is out of allowance:"; echo "$paid"
+  echo "ALL-OUT $(printf '%s\n' "$paid" | tail -n1)"; echo "$paid" | sed '$d'
   echo "Hand this same brief to path C (a Sonnet subagent), as .claude/skills/delegate/SKILL.md says."; exit 3
 fi
 # the gates need what CI installs first (the gateway's packages, ruff); without them a correct change fails on an import
@@ -59,6 +60,13 @@ cfg="$(mktemp)"
 python3 lifecycle/autobuild_ci.py config > "$cfg"
 export OPENCODE_CONFIG="$cfg" BUILD_MODEL=ci AUTOBUILD_AGENT="python3 lifecycle/autobuild_ci.py agent" TASK
 export GIT_AUTHOR_NAME="SecuRAX autobuild" GIT_AUTHOR_EMAIL="autobuild@securax.local" GIT_COMMITTER_NAME="SecuRAX autobuild" GIT_COMMITTER_EMAIL="autobuild@securax.local"
+# Every model that can pay must also answer: when none does (refused tool calls, no answer), say why in one line and run no
+# attempt (2026-12-15: every build fell to a model whose tool calls were refused and burned three attempts silently). Exit 4.
+set +e; probed="$(python3 lifecycle/autobuild_ci.py probe 2>/dev/null)"; prc=$?; set -e
+if [ "$prc" = 4 ]; then
+  echo "NO-MODEL $(printf '%s\n' "$probed" | tail -n1)"
+  echo "Hand this same brief to path C (a Sonnet subagent), as .claude/skills/delegate/SKILL.md says."; exit 4
+fi
 start="$(git rev-parse HEAD)"
 echo "delegate_here: started $(date -u +%H:%M) UTC on $BASE; a model silent for 6 min while it runs nothing is stopped, one running a command is not"
 set +e; bash ./securax autobuild "$TASK" --tries "$TRIES" --force; rc=$?; set -e

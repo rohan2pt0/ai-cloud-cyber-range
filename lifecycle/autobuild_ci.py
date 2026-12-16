@@ -4,6 +4,8 @@
     python3 lifecycle/autobuild_ci.py config         the OpenCode config for the runner (OpenCode Go only, one key, no web fetch)
     python3 lifecycle/autobuild_ci.py agent          one attempt: the model the route calls for, the brief, the last failure;
                                                      the next model in the chain if one is out of allowance
+    python3 lifecycle/autobuild_ci.py allowance      who can pay for a build; when none on the ladder can, ONE line says why each is out (exit 3)
+    python3 lifecycle/autobuild_ci.py probe          does any model on the ladder answer? when none does, ONE line says why (exit 4)
     python3 lifecycle/autobuild_ci.py slug           a branch-safe name for $TASK
     python3 lifecycle/autobuild_ci.py check          is $TASK a brief one model can finish alone? (small, test-first, no slow audit)
     python3 lifecycle/autobuild_ci.py summary RC     the run's summary for the GitHub page
@@ -84,6 +86,17 @@ def gemini_chain(env: dict | None = None) -> list[str]:
     return extra or list(GEMINI_MODELS)
 
 
+# Gemini stays OFF the build ladder (queue builder-gemini-signature, 2026-12-15): through the OpenAI-compatible endpoint every
+# tool call came back HTTP 400 "Function call is missing a thought signature", so a build that fell to Gemini made no change and
+# burned all its attempts. AUTOBUILD_ALLOW_GEMINI=1 brings it back once its tool calls carry the signature. Gemini elsewhere in the
+# estate (the gateway, the allowance report) is untouched: this only decides who may run tools as a builder.
+ALLOW_GEMINI = "AUTOBUILD_ALLOW_GEMINI"
+
+
+def gemini_builds(env: dict | None = None) -> bool:
+    return (os.environ if env is None else env).get(ALLOW_GEMINI, "") == "1"
+
+
 def ds_chain(env: dict | None = None) -> list[str]:
     """DeepSeek's coding models, cheapest capable first (DEEPSEEK_MODELS overrides)."""
     extra = [m.strip() for m in (os.environ if env is None else env).get("DEEPSEEK_MODELS", "").split(",") if m.strip()]
@@ -96,7 +109,7 @@ def ladder(name: str, env: dict | None = None, catalog: pathlib.Path = CATALOG) 
     OpenRouter first. Each model is probed before the real work, so a dead provider costs a minute, not an attempt."""
     go = [f"{PROVIDER}/{m}" for m in chain(name, catalog)]
     orr = [f"{OR_PROVIDER}/{m}" for m in or_chain(env)]
-    gem = [f"{GEMINI_PROVIDER}/{m}" for m in gemini_chain(env)]
+    gem = [f"{GEMINI_PROVIDER}/{m}" for m in gemini_chain(env)] if gemini_builds(env) else []
     ds = [f"{DS_PROVIDER}/{m}" for m in ds_chain(env)]
     if on_openrouter(env):
         return orr + ds + gem + go
@@ -188,10 +201,12 @@ PROBE_TTL_S = 6 * 3600
 HUNG_TTL_S = 30 * 60     # a model marked hung on a real task is looked at again after this (an outage clears, a bad model stays out)
 
 
-def usable(models: list[str], run=subprocess.run, cache: pathlib.Path = PROBE_CACHE, now: float | None = None) -> list[str]:
+def usable(models: list[str], run=subprocess.run, cache: pathlib.Path = PROBE_CACHE, now: float | None = None,
+           strict: bool = False) -> list[str]:
     """The models that answer a one-line prompt within a minute, remembered for six hours. A model the account cannot use
     (a region or plan limit) or one that hangs is dropped before the real work, instead of costing an attempt. Never empty:
-    if none answers, the whole chain is tried as before."""
+    if none answers, the whole chain is tried as before. strict=True returns the empty list instead (the `probe` command).
+    Each failed probe keeps a short reason ("said"), for the one line that names why every model is out."""
     now = time.time() if now is None else now
     try:
         seen = json.loads(cache.read_text("utf-8"))
@@ -203,15 +218,17 @@ def usable(models: list[str], run=subprocess.run, cache: pathlib.Path = PROBE_CA
         ttl = HUNG_TTL_S if hit and hit.get("why") else PROBE_TTL_S      # a hang may have been the provider: look again soon
         if not hit or now - hit.get("at", 0) > ttl:
             try:
-                r = run(["opencode", "run", "--model", m if "/" in m and m.split("/", 1)[0] in (PROVIDER, OR_PROVIDER, GEMINI_PROVIDER) else f"{PROVIDER}/{m}", "Reply with the single word OK."], cwd=str(ROOT),
+                r = run(["opencode", "run", "--model", m if "/" in m and m.split("/", 1)[0] in (PROVIDER, OR_PROVIDER, GEMINI_PROVIDER, DS_PROVIDER) else f"{PROVIDER}/{m}", "Reply with the single word OK."], cwd=str(ROOT),
                         timeout=60, capture_output=True, text=True, stdin=subprocess.DEVNULL)
                 said = (getattr(r, "stdout", "") or "") + (getattr(r, "stderr", "") or "")
                 # opencode exits 0 even on a provider error ("Error: UnknownError ... Unexpected server error", 2026-11-10),
                 # so a model is usable only if it really answered OK and printed no error
                 ok = r.returncode == 0 and bool(re.search(r"\bOK\b", said)) and not re.search(r"\bError\b|UnknownError", said)
             except subprocess.TimeoutExpired:
-                ok = False
+                ok, said = False, ""
             hit = seen[m] = {"ok": ok, "at": now}
+            if not ok:
+                hit["said"] = reason(said)
         if hit["ok"]:
             keep.append(m)
     try:
@@ -219,6 +236,8 @@ def usable(models: list[str], run=subprocess.run, cache: pathlib.Path = PROBE_CA
         cache.write_text(json.dumps(seen), "utf-8")
     except OSError:
         pass
+    if not keep and strict:
+        return []
     if not keep:
         print("autobuild_ci: no model on either provider answers right now (the provider is failing or out of allowance); "
               "trying the chain anyway, and the watchdog will stop a silent one", file=sys.stderr)
@@ -228,6 +247,30 @@ def usable(models: list[str], run=subprocess.run, cache: pathlib.Path = PROBE_CA
 STALL_S = 6 * 60      # no output for this long = the model hangs (it printed nothing in 25 min twice on 2026-11-10)
 TOOL_S = 20 * 60      # one command of the model's own may stay silent this long (the Life OS suite alone takes 7 minutes, verify 10)
 OUT_OF_TIME = 123     # the model was working but used its time; 124 means it hung (silent, and running nothing)
+REFUSED = 125         # the provider refuses the model's tool calls: stop it at once, it cannot do the work (no change, every attempt)
+NO_MODEL = 4          # every model on the ladder failed its probe: run no attempt, say why in one line
+# The pattern is written so this file's own text never matches it (a model that reads this file must not stop itself).
+_SIGNATURE = re.compile(r"missing an? thought[_]signature|thought[_]signature\W[^\n]{0,120}\b400\b|\b400\b[^\n]{0,200}thought[_]signature", re.I)
+_ERR_LINE = re.compile(r"APICallError|\bError:|\"error\"", re.I)
+_HTTP_400 = re.compile(r"\b400\b|Bad Request", re.I)
+
+
+def must_stop(log: str) -> bool:
+    """A model's output that means the provider refuses its work: a tool call refused for a missing thought signature
+    (Gemini, 2026-12-15), or the same HTTP 400 error twice in a row. Retrying such a model only burns the attempt."""
+    if _SIGNATURE.search(log or ""):
+        return True
+    errs = [ln.strip() for ln in (log or "").splitlines() if _HTTP_400.search(ln) and _ERR_LINE.search(ln)]
+    return any(a == b for a, b in zip(errs, errs[1:]))
+
+
+def reason(said: str) -> str:
+    """Why one provider or model cannot build, in two or three plain words."""
+    if out_of_allowance(said):
+        return "limit reached"
+    if must_stop(said) or _HTTP_400.search(said or "") or re.search(r"\b40[13]\b|refus|denied|forbidden", said or "", re.I):
+        return "refused"
+    return "no answer"
 
 
 def _busy(pid: int, run=subprocess.run) -> bool:
@@ -246,7 +289,8 @@ def watched(cmd: list[str], budget: int, stall: int = STALL_S, cwd: str = str(RO
     reads, edits and commands as it goes; one that prints nothing for `stall` seconds is hung, and waiting the whole
     budget for it cost 25 minutes per task. Silence while the model runs a command of its own is work, not a hang
     (on 2026-11-15 the Life OS suite passed 6 minutes and every delegated task was stopped mid-test): that is allowed
-    `tool` seconds. Returns the exit code, 124 when it hung, 123 (OUT_OF_TIME) when it was working but used its time."""
+    `tool` seconds. Returns the exit code, 124 when it hung, 123 (OUT_OF_TIME) when it was working but used its time,
+    125 (REFUSED) at once when the provider refuses its tool calls (must_stop)."""
     import selectors
     import signal
     # its own process group, so that stopping the model also stops the command it started (an orphaned test run would
@@ -258,6 +302,7 @@ def watched(cmd: list[str], budget: int, stall: int = STALL_S, cwd: str = str(RO
     sel = selectors.DefaultSelector()
     sel.register(p.stdout, selectors.EVENT_READ)
     start = last = time.time()
+    tail = ""
     try:
         while True:
             if sel.select(timeout=5):
@@ -267,6 +312,15 @@ def watched(cmd: list[str], budget: int, stall: int = STALL_S, cwd: str = str(RO
                 sys.stdout.buffer.write(chunk)
                 sys.stdout.flush()
                 last = time.time()
+                tail = (tail + chunk.decode("utf-8", "replace"))[-16384:]
+                if must_stop(tail):
+                    print("autobuild_ci: stopping the model: the provider refuses its tool calls", file=sys.stderr)
+                    try:
+                        os.killpg(p.pid, signal.SIGKILL)
+                    except OSError:
+                        p.kill()
+                    p.wait(timeout=30)
+                    return REFUSED
             now = time.time()
             quiet = now - last
             working = quiet > stall and _busy(p.pid)          # asked only once the quiet limit has passed
@@ -290,13 +344,13 @@ def watched(cmd: list[str], budget: int, stall: int = STALL_S, cwd: str = str(RO
         sel.close()
 
 
-def _mark_hung(model: str, cache: pathlib.Path = PROBE_CACHE) -> None:
+def _mark_hung(model: str, cache: pathlib.Path = PROBE_CACHE, why: str = "hung on a real task") -> None:
     """A model that hung on real work is skipped for the probe's six hours, even though it answers a one-line prompt."""
     try:
         seen = json.loads(cache.read_text("utf-8"))
     except (OSError, ValueError):
         seen = {}
-    seen[model] = {"ok": False, "at": time.time(), "why": "hung on a real task"}
+    seen[model] = {"ok": False, "at": time.time(), "why": why}
     try:
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(seen), "utf-8")
@@ -390,7 +444,10 @@ def agent(env: dict | None = None, run=subprocess.run) -> int:
         if run is subprocess.run:                               # skip a provider that cannot pay, in seconds, not attempts
             paid = allowance(env)
             models = [m for m in models if paid.get(m.split("/", 1)[0], {"ok": True})["ok"]] or models
-        models = usable(models, run)
+        models = usable(models, run, strict=True)
+        if not models:                                          # nothing can answer: say so once, run nothing
+            print("autobuild_ci: " + out_line({}, ladder("strong" if strong else "builder", env), probed=_probed()), file=sys.stderr)
+            return NO_MODEL
     text = prompt(env, strong)
     # a model call must not hold the whole run; 40 min leaves room for the one slow gate (about 10) after the work itself
     budget = int(env.get("AUTOBUILD_MODEL_MINUTES", "40")) * 60
@@ -402,6 +459,8 @@ def agent(env: dict | None = None, run=subprocess.run) -> int:
                          tool=int(env.get("AUTOBUILD_TOOL_MINUTES", "20")) * 60)
             if rc == 124:                                      # only a real hang: a model that used its time is not a bad model
                 _mark_hung(m)
+            elif rc == REFUSED:                                # its tool calls are refused: it cannot build, skip it for a while
+                _mark_hung(m, why="the provider refuses its tool calls")
         else:                                                  # tests inject their own runner
             try:
                 rc = run(cmd, cwd=str(ROOT), timeout=budget).returncode
@@ -410,7 +469,8 @@ def agent(env: dict | None = None, run=subprocess.run) -> int:
         if rc == 0:
             (ROOT / RUNG_FILE).write_text(m + "\n", encoding="utf-8")   # which rung built it, for the commit trailer
             break
-        print(f"autobuild_ci: {m} did not finish (exit {rc}); trying the next model in the chain", file=sys.stderr)
+        print(f"autobuild_ci: {m} " + ("was refused by its provider" if rc == REFUSED else f"did not finish (exit {rc})")
+              + "; trying the next model in the chain", file=sys.stderr)
         if rc in (124, OUT_OF_TIME) and "ran out of time" not in text:
             # Hand over, do not restart: the timed-out model's edits are still in this checkout. Without this note the next
             # model began blind, judged the task done and stopped, and the run went "green" with no change (2026-11-10).
@@ -418,6 +478,38 @@ def agent(env: dict | None = None, run=subprocess.run) -> int:
                      "git status and git diff FIRST, keep what is right, and finish the task from there. Do not start over.")
     run(["git", "add", "-A"], cwd=str(ROOT))      # new files must be staged, or the impact-map check cannot see them
     return 0                                     # the gates decide, not the agent's exit code
+
+
+def _probed(cache: pathlib.Path = PROBE_CACHE) -> dict:
+    try:
+        return json.loads(cache.read_text("utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _short(why: str) -> str:
+    """A provider's allowance answer as two or three words; a balance or credit figure is kept (it is not a secret)."""
+    money = re.search(r"\$-?\d+\.\d\d", why or "")
+    if money and re.search(r"balance|credit", why, re.I):
+        return f"low balance ({money.group(0)})"
+    return reason(why)
+
+
+def out_line(allow: dict, models: list[str], probed: dict | None = None, env: dict | None = None) -> str:
+    """ONE plain line naming each builder provider and why it cannot build: limit reached, low balance, refused, no answer.
+    `allow` is allowance(); `probed` the probe cache (model -> {"ok", "said"}). Never a key: only reasons and balances."""
+    parts = []
+    for prov in dict.fromkeys(m.split("/", 1)[0] for m in models):
+        a = allow.get(prov)
+        if a and not a.get("ok"):
+            parts.append(f"{prov}: {_short(a.get('why', ''))}")
+            continue
+        said = [(probed or {}).get(m, {}) for m in models if m.split("/", 1)[0] == prov]
+        bad = [s.get("said") or ("refused" if "refuses" in (s.get("why") or "") else "no answer") for s in said if s and not s.get("ok")]
+        parts.append(f"{prov}: {bad[0] if bad else 'no answer'}")
+    if not gemini_builds(env):
+        parts.append(f"{GEMINI_PROVIDER}: off the build ladder (its tool calls are refused; {ALLOW_GEMINI}=1 brings it back)")
+    return "no open-model builder can work right now: " + "; ".join(parts) + "."
 
 
 BRIEF_MAX = 1500      # characters: "3 to 8 lines". Longer briefs kept the model reading and planning past its time
@@ -471,7 +563,20 @@ def main(argv: list[str]) -> int:
         a = allowance()
         for k, v in a.items():
             print(f"{k}: {'OK' if v['ok'] else 'OUT'}  {v['why']}")
-        return 0 if any(v["ok"] for v in a.values()) else ALL_OUT
+        lad = ladder("builder")
+        builders = {m.split("/", 1)[0] for m in lad}            # a provider off the ladder (Gemini) cannot keep the run going
+        if any(v["ok"] for k, v in a.items() if k in builders):
+            return 0
+        print(out_line(a, lad))
+        return ALL_OUT
+    if cmd == "probe":
+        lad = ladder("builder")
+        a = allowance()
+        lad_paid = [m for m in lad if a.get(m.split("/", 1)[0], {"ok": True})["ok"]] or lad
+        if usable(lad_paid, strict=True):
+            return 0
+        print(out_line(a, lad, probed=_probed()))
+        return NO_MODEL
     if cmd == "slug":
         print(slug(os.environ.get("TASK", "")))
         return 0
