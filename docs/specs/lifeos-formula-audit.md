@@ -194,6 +194,7 @@ is a few lines and fixes a dangerous runway (30 months shown, 9.5 real). Slices 
 - **F2 fixed** (slice 1, branch `claude/lifeos-money-model`): money nobody has named is "not known", never saved; the saving rate, step 5 and guilt-free read only the typed plan, from one `gmMoneyView()` in `ops.js`; held by `guiding-map/tests/test342.js`.
 - **F3 fixed** (slice 1): fixed costs are spending + EMIs (₹1,53,391, 57% of ₹2,70,000 for the couple) on the vital few, the meter and the four-number budget, all from `gmMoneyView()`; held by `test342.js`.
 - **F4 fixed** (slice 1): one emergency target with EMIs (₹9,20,346, ₹3,20,346 to go) on the vital few, the not-tracked line and steps 1 and 4; held by `test342.js`.
+- The saving rate is one fact on every screen: Scorecard's Savings KPI, its system text, the Today tile, the Playbook, the tree rings and the Money next step read `gmMoneyView()` and say "not known yet" with one action until saving is named (test342).
 - F23 and F25 are fixed in the same slice ("at least" and "up to"; the list names the ₹ coming in); D5 (drop the budget's bars) waits.
 
 ## What was not verified

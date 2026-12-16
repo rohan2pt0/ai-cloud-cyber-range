@@ -4,6 +4,7 @@
 // - F4: every card shows one emergency target, ₹9,20,346 (6 × ₹1,53,391), and one gap, ₹3,20,346; step 1 is one month of it;
 // - F2: with no plan typed, the money nobody has named is "not known", never Healthy, step 5 is not ticked and guilt-free
 //   asks for no "add ₹54,000";
+// - the saving rate is one fact: Scorecard, its KPI text, the Today tile, the Playbook and the next step say what Money says;
 // - F23: a floor reads "at least", a ceiling "up to"; F25: the list names the picture's base. Fake data only.
 const fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom");
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
@@ -80,6 +81,30 @@ setTimeout(() => {
     const s5b = [...d2.querySelectorAll("#sections .section.active .pd-step")].find((r) => /Step 5/.test(r.textContent));
     ok("a typed plan: step 5 reads the person's 19% and is ticked", !!s5b && txt(s5b).indexOf(w2.money(50000) + " a month, 19% of " + w2.money(270000)) > -1 && s5b.querySelector(".pd-ico").textContent.trim() === "✓", txt(s5b));
     ok("a typed plan: fixed costs still ₹1,53,391", V2.fixed === 153391 && V2.bufTarget === 920346, [V2.fixed, V2.bufTarget]);
+    // Every other screen that names the saving rate says the same as Money (facts-true): Scorecard's Savings KPI, its system
+    // text, the Today tile, the Playbook and the Money next step. No plan: words, never a number. A plan: the same 19%.
+    const others = (W, D) => {
+      if (D.activeElement && D.activeElement.blur) D.activeElement.blur();   // a focused field holds the screen; leave it first
+      const E = W.engine(), K = W.KPIs.find((k) => k.id === "savings");
+      W.goTab("all"); const card = [...D.querySelectorAll("#sections .kc")].find((c) => /Savings Rate/.test(c.textContent));
+      W.goTab("today"); W.renderAll(); const tile = [...D.querySelectorAll("#gmVitals > div")].find((t) => /Saving/.test(t.textContent));
+      W.goTab("book"); const book = [...D.querySelectorAll("#sections .road-col")].find((r) => /Savings rate/.test(r.textContent));
+      const next = (W.gmMoneyNext(E) || []).find((x) => x.id === "save");
+      return { E, K, card: txt(card), tile: txt(tile), book: txt(book), next };
+    };
+    const o1 = others(w, d);
+    ok("no plan: the engine's saving rate is not known (null), not 43%", o1.E.savRate === null, o1.E.savRate);
+    ok("no plan: the Savings KPI card says not known yet, no number", /not known yet/.test(o1.card) && !/\d+\s*%/.test(o1.card.replace(/Savings Rate/, "")), o1.card);
+    ok("no plan: the Savings KPI system text says not known, never 'You save 43%'", !!o1.K && /not known yet/.test(o1.K.sysD) && !/You save/.test(o1.K.sysD), o1.K && o1.K.sysD.slice(0, 160));
+    ok("no plan: the Today saving tile says not known yet", /not known yet/.test(o1.tile) && !/43/.test(o1.tile), o1.tile);
+    ok("no plan: the Playbook says not known yet", /not known yet/.test(o1.book) && !/43%/.test(o1.book), o1.book.slice(0, 200));
+    ok("no plan: the Money next step is the same one action", !!o1.next && /₹1,16,609/.test(o1.next.title) && o1.next.act.gm === "gmMoneySayWhere", o1.next && JSON.stringify(o1.next));
+    const o2 = others(w2, d2);
+    ok("a plan: the engine's saving rate is Money's 19%", o2.E.savRate === 19 && o2.E.savRate === V2.savePct, o2.E.savRate);
+    ok("a plan: the Savings KPI card shows 19%", /19\s*%/.test(o2.card), o2.card);
+    ok("a plan: the Savings KPI system text names the same 19%", /19% of/.test(o2.K.sysD), o2.K.sysD.slice(0, 160));
+    ok("a plan: the Today saving tile shows 19%", /19%/.test(o2.tile), o2.tile);
+    ok("a plan: the Playbook shows 19%", /19%/.test(o2.book), o2.book.slice(0, 200));
   } catch (err) { ok("no exception", false, err && err.stack); }
   console.log("test342 one money model: " + P + " passed, " + F + " failed"); e.forEach((x) => console.log("  " + x));
   dNo.window.close(); dPlan.window.close(); process.exit(F ? 1 : 0);

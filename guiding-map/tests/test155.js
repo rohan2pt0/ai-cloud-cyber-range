@@ -12,7 +12,9 @@ const turns = (days, y) => new Date(t.getFullYear(), t.getMonth(), t.getDate() +
 const mm = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
 const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
   beforeParse(w) { w.localStorage.setItem("sovP", JSON.stringify(prof)); w.localStorage.setItem("gm_simple", "false"); w.localStorage.setItem("gm_mine_done", "true");
-    w.localStorage.setItem("gm_quick_done", "true"); w.matchMedia = mm; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline")); } });
+    w.localStorage.setItem("gm_quick_done", "true");
+    // a typed SIP: the tree grows from saving the person has named, never from money nobody has named (audit F2, test342)
+    w.localStorage.setItem("gm_life", JSON.stringify({ fSip: 20000 })); w.matchMedia = mm; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline")); } });
 setTimeout(() => {
   const w = dom.window, d = w.document;
   const L = w.gmComingUp();

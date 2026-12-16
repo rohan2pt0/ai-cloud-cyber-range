@@ -1694,11 +1694,15 @@
     var netWorth = invest + Math.max(0, num(P.sav)) + L.propEq - L.other + gold;
     var two2 = typeof gmEarners === "function" && gmEarners(P) === 2, a = typeof gmMine === "function" ? gmMine(P) : {}, b = two2 ? gmPartner(P) : {};
     var sum = function (k) { return (num(a[k]) || 0) + (num(b[k]) || 0); }, ret = sum("epf") + sum("nps") + sum("ppf"), funds = sum("mf"), cash = Math.max(0, num(P.sav)) + sum("fd");
+    // the plan as typed (gm_life), not life(): life() reads gmMoney, so it would loop
+    var V = null; try { V = gmMoneyView(P, G("gm_life", {}), "household"); } catch (e) { V = null; }
     var mix = [["Homes you own", L.letVal], ["Retirement (EPF, NPS, PPF)", ret], ["Funds and stocks", funds + Math.max(0, invest - ret - funds - sum("fd"))], ["Cash and FDs", cash], ["Gold", gold]]
       .filter(function (x) { return x[1] > 0; });
     return {
       salary: salary, rent: rent.gross, rentPlan: Math.round(rent.plan), income: income, grossPay: grossPay, spend: spend, fixed: r ? r.fixed : 0, ending: r ? r.ending || 0 : 0,
-      left: income - spend, save: income > 0 && spend > 0 ? Math.round((income - spend) / income * 100) : null,
+      left: income - spend, surplusPct: income > 0 && spend > 0 ? Math.round((income - spend) / income * 100) : null,
+      // the saving rate is only what the person has named (audit F2): null while it is not known, the Money tab's own figure after
+      save: V && V.known ? V.savePct : null, saveKnown: !!(V && V.known), unknown: V ? V.unknown : 0,
       buffer: rw, invest: invest, netWorth: netWorth, loans: L, gold: gold, mix: mix
     };
   };
@@ -1720,7 +1724,7 @@
     var row = function (lab, b, a, f) { var up = a > b, same = Math.abs(a - b) < 1e-9, cls = same ? "" : up ? "sx-state-good" : "sx-state-low";
       return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13px"><span>' + lab + '</span><span>' + f(b) + ' → <b class="' + cls + '" style="padding:0 6px;border-radius:6px">' + f(a) + (same ? "" : up ? " ▲" : " ▼") + '</b></span></div>'; };
     box.innerHTML = row("Buffer", r.before.months, r.after.months, function (v) { return mo(v) + " months"; })
-      + row("Saving rate", r.before.save, r.after.save, function (v) { return v + "%"; })
+      + row("Left after spending", r.before.save, r.after.save, function (v) { return v + "% of what comes in"; })
       + row("Net worth in 12 months", r.before.nw12, r.after.nw12, rs)
       + '<div style="font-size:11.5px;color:var(--muted)">Nothing was changed. Growth on investments is left out.</div>';
     [].forEach.call(document.querySelectorAll(".gm-wi-chip"), function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-k") === k ? "true" : "false"); });
@@ -2023,7 +2027,10 @@
   window.gmTreeRings = function () {
     var M = profOK() ? gmMoney() : null; if (!M || !(M.income > 0)) return "";
     var hist = scSeries().map(function (x) { return { m: x.month, r: Math.round((M.income - x.f - x.v) / M.income * 100) }; }).slice(-24);
-    var rings = hist.concat([{ m: "now", r: M.save === null ? 0 : M.save }]);
+    if (M.save === null && !hist.length)   // no ring is drawn from money nobody has named (audit F2): words and one action
+      return '<div class="gm-tree" style="margin:10px 0;font-size:12.5px;color:var(--muted)">A young tree: this month\u2019s saving is not known yet. '
+        + '<button type="button" class="btn-sm" data-gm="gmMoneySayWhere" style="min-height:44px">Say where it goes</button></div>';
+    var rings = M.save === null ? hist : hist.concat([{ m: "now", r: M.save }]);
     var now = rings[rings.length - 1].r, good = rings.filter(function (x) { return x.r >= 20; }).length;
     return '<div class="gm-tree" style="display:flex;align-items:center;gap:14px;margin:10px 0">'
       + SXWorld.treeRings(rings.map(function (x) { return x.r; }), 'Saving as tree rings: ' + rings.length + ' rings, this month ' + now + ' percent')
@@ -4198,9 +4205,9 @@
     var family = sum(function (x) { return x.label === "Family loan"; });
     var ef = sum(function (x) { return x.label === "Emergency fund"; }), sip = sum(function (x) { return x.label === "SIP"; });
     var pinIn = model.nodes.reduce(function (a, n) { return a + (n.id === "pin" ? n.value : 0); }, 0);
-    var base = Math.max(0, num(model.net) + pinIn), known = num(l.fEF) > 0 || num(l.fSip) > 0;
+    var base = Math.max(0, num(model.net) + pinIn), typed = num(l.fEF) > 0 || num(l.fSip) > 0;
     var fixed = living + emi, spend = fixed + family, save = ef + sip;
-    var rest = Math.max(0, base - spend - save);
+    var rest = Math.max(0, base - spend - save), known = typed || rest <= 0;   // nothing left over: nothing is unaccounted
     var pc = function (v) { return base > 0 ? Math.round(v / base * 100) : 0; };
     // the buffer: the runway's months and its monthly gap (it knows pay that stays and the real spend); one earner's view
     // takes that earner's share of it
@@ -4787,9 +4794,9 @@
   }
 
   // One tap from "not tracked": open "Edit the numbers" and put the cursor in the emergency-fund field (audit F2).
-  window.gmMoneySayWhere = function () {
+  window.gmMoneySayWhere = function (again) {
     var inp = document.querySelector('#sections .section.active input[aria-label="To emergency fund (\u20b9)"]') || document.querySelector('input[aria-label="To emergency fund (\u20b9)"]');
-    if (!inp) return;
+    if (!inp) { if (!again && typeof window.goTab === "function") { window.goTab("money"); window.gmMoneySayWhere(true); } return; }
     for (var p = inp.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
     try { if (inp.scrollIntoView) inp.scrollIntoView({ block: "center" }); inp.focus(); } catch (e) {}
   };
@@ -4882,6 +4889,8 @@
 
     var inc = num(l.minc), save = inc ? Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) : 0;
     if (M && M.save !== null) save = M.save;
+    var saveUnknown = !!(M && !M.saveKnown && M.unknown > 0);   // money nobody has named: "not known yet", never a rate (audit F2)
+    if (saveUnknown) save = 0;
     // A saving rate below -100% or above 100% is not a real rate, it is a data-entry slip (expenses
     // typed in a different unit from income, say) — so we flag it as "check" instead of showing an
     // impossible figure like -567%. A genuinely negative rate down to -100% (spending more than you
@@ -4896,7 +4905,7 @@
       { l: "Today", v: d3 + "/3", u: "done", c: d3 === 3 ? "var(--green)" : d3 ? "var(--amber)" : "var(--red)", t: "today" },
       { l: "Stack", v: hit + "/" + tot, u: "steps done", pct: stackPct, c: stackPct >= 80 ? "var(--green)" : stackPct >= 40 ? "var(--amber)" : "var(--red)", t: "stack" },
       { deps: ["fFixed", "ef"], l: "Runway", u: "months", v: runway ? (runway > 120 ? "120+" : runway.toFixed(1)) : "\u2014", c: !runway ? "var(--muted)" : runway >= rwAim ? "var(--green)" : runway >= rwAim / 2 ? "var(--amber)" : "var(--red)", t: "life" },
-      { deps: ["minc", "fEF", "fSip"], l: "Saving", u: "of income saved", v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
+      { deps: ["minc", "fEF", "fSip"], l: "Saving", u: saveUnknown ? "not known yet" : "of income saved", uAlways: saveUnknown, v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
       // A long-horizon number (kz1-networth-red): below the age benchmark it is "building", calm, with the distance in plain words;
       // it never reads as an alarm on Today. Red and amber stay for the near-term risks above.
       { deps: ["age", "inc", "nw"], l: "Net worth", long: true, u: "years of income, aim " + (Math.round(mult * 10) / 10), v: nwPct ? (Math.round(nw / ainc * 10) / 10) + "\u00d7" : "\u2014",
@@ -4926,12 +4935,12 @@
         else st = v.c === "var(--green)" ? "good" : v.c === "var(--amber)" ? "watch" : v.c === "var(--red)" ? "low" : "";
       }
       var word = st ? STATE_WORD[st] + (st === "building" && v.togo ? ", " + v.togo : "") : (exampleNums && !empty && v.deps ? "example" : v.l === "Stack" && !v.pct && !exampleNums ? "start" : "");   // say why a tile has no colour
-      h += '<div role="button" tabindex="0" aria-label="' + esc(v.l) + ': ' + esc(v.v) + (v.u && !empty ? " " + esc(v.u) : "") + (word ? " (" + word + ")" : "") + '. Open the tab that changes this."'
+      h += '<div role="button" tabindex="0" aria-label="' + esc(v.l) + ': ' + esc(v.v) + (v.u && (!empty || v.uAlways) ? " " + esc(v.u) : "") + (word ? " (" + word + ")" : "") + '. Open the tab that changes this."'
         + ' onclick="goTab(\'' + v.t + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goTab(\'' + v.t + '\');}"'
         + (st ? (st === "building" ? "" : ' class="sx-state-' + st + '"') + ' data-state="' + st + '"' : "") + '>'
         + '<div class="gm-vv" style="font-size:15px;white-space:nowrap;font-weight:600;color:var(--text);line-height:1.15;font-variant-numeric:tabular-nums">' + v.v + '</div>'
         + '<div class="gm-vl" style="font-size:11px;color:var(--muted);font-weight:600;margin-top:3px;white-space:nowrap">' + v.l + '</div>'
-        + (v.u && !empty ? '<div class="gm-vl" style="font-size:11px;color:var(--muted);line-height:1.25">' + esc(v.u) + '</div>' : "")
+        + (v.u && (!empty || v.uAlways) ? '<div class="gm-vl" style="font-size:11px;color:var(--muted);line-height:1.25">' + esc(v.u) + '</div>' : "")
         + (word ? '<div style="font-size:11px;font-weight:600;color:var(--text);margin-top:3px;display:flex;align-items:center;gap:5px"><span class="gm-dot" aria-hidden="true" style="background:' + (st === "good" ? "var(--green)" : st === "watch" ? "var(--amber)" : st === "low" ? "var(--red)" : "var(--muted)") + '"></span>' + word + '</div>' : "") + '</div>';
     });
     return h + '</div>';
@@ -10682,7 +10691,7 @@
       + ".meter-track{position:relative;height:11px;border-radius:7px;background:var(--bg);overflow:hidden}"
       + ".meter-band{position:absolute;top:0;bottom:0;background:var(--muted);opacity:.2}"
       + ".meter-dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--text);transform:translate(-50%,-50%)}"
-      + ".meter-sub{font-size:11px;color:var(--muted);margin-top:1px}.meter-healthy{font-size:11.5px;font-weight:700;color:#0f4d33;margin-top:2px}html[data-theme=dark] .meter-healthy{color:var(--green)}.meter-you[data-edge=start]{transform:none;left:-6px}.meter-you[data-edge=end]{transform:translateX(-100%);left:6px}.meter-gap{font-size:11.5px;font-weight:700;margin-top:3px}"
+      + ".meter-sub{font-size:11px;color:var(--muted);margin-top:1px}.meter-healthy{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px}.meter-you[data-edge=start]{transform:none;left:-6px}.meter-you[data-edge=end]{transform:translateX(-100%);left:6px}.meter-gap{font-size:11.5px;font-weight:700;margin-top:3px}"
       + ".meter-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}"
       + ".reveal{animation:gmrise .5s cubic-bezier(.2,.8,.2,1) both}"
       + "@keyframes gmfade{to{opacity:1}}@keyframes gmgrowx{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes gmrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
@@ -17159,8 +17168,8 @@
     var M = null; try { M = typeof P !== "undefined" && P && !P.example && typeof window.gmMoney === "function" ? window.gmMoney() : null; } catch (e) {}
     var spend = M && M.spend > 0 ? M.spend : +(P && P.exp) || 0, buf = M && M.buffer ? M.buffer : null;
     var monthly = buf && buf.gapM > 0 ? buf.gapM : spend, have = buf ? +buf.liquid || 0 : Math.max(0, +(P && P.sav) || 0);
-    var save = M && M.save !== null && M.save !== undefined ? M.save : +E.savRate || 0;
-    return { M: M, months: +E.emMonths || 0, goal: +E.emGoal || 6, monthly: monthly, have: have, save: save, surplus: +E.surplus || 0,
+    var save = M && M.save !== null && M.save !== undefined ? M.save : E.savRate === null || E.savRate === undefined ? null : +E.savRate || 0;
+    return { M: M, unknown: M && !M.saveKnown ? +M.unknown || 0 : 0, months: +E.emMonths || 0, goal: +E.emGoal || 6, monthly: monthly, have: have, save: save, surplus: +E.surplus || 0,
       income: M ? M.income : +(P && P.net) || 0, spend: spend };
   }
   var MH_RISK = { "life-cover-gap": 90, "health-below-floor": 85, "debt-costly": 55 };
@@ -17180,7 +17189,9 @@
       out.push({ id: "mh-" + f.issue + (f.pi !== undefined ? "-" + f.pi : ""), risk: MH_RISK[f.issue] || (f.tier === 1 ? 80 : f.tier === 2 ? 45 : 25), title: f.title, why: f.line,
         act: { label: "Show me how", gm: "gmCalmGo", arg: '.gm-mh [data-issue="' + f.issue + '"]' } });
     });
-    if (x.surplus > 0 && x.save < 15) out.push({ id: "save", risk: 50, title: "Keep more of each " + rs(100) + " that comes in",
+    if (x.save === null && x.unknown > 0) out.push({ id: "save", risk: 50, title: "Say where " + rs(x.unknown) + " a month goes",
+      why: "It is not tracked, so your saving rate is not known yet. One answer: to the emergency fund, a SIP, or spent.", act: { label: "Say where it goes", gm: "gmMoneySayWhere" } });
+    if (x.surplus > 0 && x.save !== null && x.save < 15) out.push({ id: "save", risk: 50, title: "Keep more of each " + rs(100) + " that comes in",
       why: "You keep about " + rs(x.save) + " of every " + rs(100) + "; " + rs(15) + " or more makes the plan work. One automatic transfer on payday does it.", act: { label: "Show me how", gm: "gmCalmGo", arg: ".gm-csp" } });
     var bk = null; try { bk = typeof window.gmUnsavedDays === "function" ? window.gmUnsavedDays() : null; } catch (e) {}
     if (bk !== null && bk >= 8) out.push({ id: "backup", risk: 35 + Math.min(25, Math.floor(bk / 4)), title: bk + " days of money changes live only on this phone",
