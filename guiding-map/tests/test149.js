@@ -34,7 +34,7 @@ setTimeout(() => {
   const sec = d.querySelector("#sections .section.active") || d.body;
   const inputs = [...sec.querySelectorAll("input")].filter(i => /gmLifeSet\('(minc|fFixed|nw|ef|inc|age|sage|k1)'/.test(i.getAttribute("onchange") || ""));
   ok("Your numbers and Edit the numbers ask none of the profile's facts again", inputs.length === 0, inputs.map(i => i.getAttribute("onchange")).join(" | "));
-  ok("each shows as one line with a change link to My numbers", sec.querySelectorAll(".gm-fromp [onclick*=gmOpenNums]").length >= 3, sec.querySelectorAll(".gm-fromp").length);
+  ok("each shows as one line with a change link to My numbers", sec.querySelectorAll(".gm-fromp [onclick*=gmOpenNums], .gm-fromp [data-gm=gmOpenNums]").length >= 3, sec.querySelectorAll(".gm-fromp").length);
   ok("My numbers is the one card with inputs for them", !!sec.querySelector("details.gm-nums input"));
   ok("no Spouse wording", !/Spouse age/.test(sec.textContent));
   console.log("test149 numbers once: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));

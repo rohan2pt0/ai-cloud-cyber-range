@@ -44,6 +44,11 @@ setTimeout(() => {
   w.goTab("kids");
   const add = sec().querySelector("details.gm-kid-add");
   ok("Kids: the add form is folded and closed", add && !add.open && /Add another child/.test(add.querySelector("summary").textContent));
+  // asked once even when the profile does not hold them yet (lifeos-ask-once-numbers, 2026-12-16): income, net worth and the
+  // emergency fund are added in My numbers, the one form; the Life Map shows one line with an add action, never a second input
+  w.eval("P.gross = 0; P.net = 0; P.psal = 0; P.sav = 0; P.nw = 0; P.loans = []"); w.localStorage.removeItem("gm_life"); w.goTab("life");
+  ok("Life Map asks no second time for income, net worth or the emergency fund, even when the profile has none",
+    ["inc", "nw", "ef"].every(k => L(k) === "(none)") && sec().querySelectorAll(".gm-life-in .gm-notyet [data-gm=gmOpenNums]").length >= 2, lines());
   // an example profile is never copied into the person's screens
   w.eval("P.example = true"); w.localStorage.removeItem("gm_life"); w.goTab("life");
   ok("an example profile does not fill the Life Map", L("age") === "");
