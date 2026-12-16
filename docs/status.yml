@@ -186,3 +186,4 @@ specs/model-factory.md: [red, "Spec only: judges, routers, monitors and open wei
 specs/seamless-sync.md: [red, "Spec and threat-model outline only: sign in once, sync with no key to paste."]
 specs/fable-autopilot.md: [amber, "The one prompt pasted into each Fable session and its task list (one task marked next)."]
 specs/review-ledger.md: [amber, "Every directory ranked by risk with its review state; reviewed one slice per session."]
+specs/lifeos-formula-audit.md: [red, "An audit, not a build (2026-12-16): 47 Life OS findings ranked by risk, reach and effort, with five fix slices; the light turns green as queue lifeos-formula-fixes ships them."]
