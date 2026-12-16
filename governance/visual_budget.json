@@ -55,11 +55,11 @@
    "controls": 8
   },
   "life": {
-   "screens": 1.1,
+   "screens": 1.2,
    "words": 142,
    "numbers": 18,
-   "buttons": 2,
-   "buttons_first_screen": 2,
+   "buttons": 3,
+   "buttons_first_screen": 3,
    "controls": 8,
    "note": "the picture of where the money sits, one card, one fold (5.4 screens, 768 words, 142 numbers, 20 buttons before the calm tab, 2026-12-14)"
   },
@@ -118,5 +118,25 @@
    "heading_words": 3,
    "label_words": 5
   }
- }
+ },
+ "raises": [
+  {
+   "at": "now.life.screens",
+   "from": 1.1,
+   "to": 1.2,
+   "reason": "owner 2026-12-16: vital IDs on the Life tab (one line, the next item and its one-tap Done; the full list folds inside it)"
+  },
+  {
+   "at": "now.life.buttons",
+   "from": 2,
+   "to": 3,
+   "reason": "owner 2026-12-16: vital IDs on the Life tab (one line, the next item and its one-tap Done; the full list folds inside it)"
+  },
+  {
+   "at": "now.life.buttons_first_screen",
+   "from": 2,
+   "to": 3,
+   "reason": "owner 2026-12-16: vital IDs on the Life tab (one line, the next item and its one-tap Done; the full list folds inside it)"
+  }
+ ]
 }

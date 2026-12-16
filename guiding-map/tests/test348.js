@@ -90,7 +90,39 @@ setTimeout(() => {
     ok("three Done buttons in view, no inline handler", card && card.querySelectorAll(":scope > .gm-vital-i [data-gm='gmVitalDone']").length === 3 && !card.querySelector("[onclick]"));
     ok("the yearly check can go in the calendar", card && !!card.querySelector("[data-gm='gmCalendar'][data-arg='vital']"));
     ok("the calendar registry has the permanent id vital-ids", w.gmCalendarRegistry().some((x) => x.id === "vital-ids" && x.group === "vital"));
-    ok("the Life fold names the vital IDs", /vital IDs/.test((d.querySelector("#sections details.gm-calm-more > summary") || {}).textContent || ""));
+    // 5b. the compact card on the calm Life tab, in plain sight (owner 2026-12-16: "put the vital IDs card on the Life tab")
+    const life = d.querySelector("#sections .section.active"), mini = life.querySelector(":scope > .gm-vital-mini");
+    const hidden = (el) => { for (let p = el.parentElement; p && p !== life; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) return true; return false; };
+    ok("the compact card sits on the Life tab, outside every fold", !!mini && !hidden(mini) && !mini.closest("details.gm-calm-more"));
+    ok("it comes after Do this next and before the one fold", !!mini && mini.previousElementSibling && !!life.querySelector(".gm-calm-next")
+      && life.querySelector(".gm-calm-next").compareDocumentPosition(mini) & 4 && mini.nextElementSibling && mini.nextElementSibling.matches("details.gm-calm-more"));
+    ok("the Life tab still has one primary action and one More fold", life.querySelectorAll(":scope > details.gm-calm-more").length === 1
+      && [...life.querySelectorAll(".btn-p")].filter((b) => !hidden(b)).length === 1);
+    const vn = w.gmVitalNow();
+    ok("it shows the family count", mini && mini.textContent.includes(vn.done + " of " + vn.total + " done"), mini && mini.textContent.slice(0, 80));
+    const miniDone = mini && [...mini.querySelectorAll("[data-gm='gmVitalDone']")].filter((b) => !hidden(b));
+    ok("exactly one item in view, the top of the vital few, with one Done", miniDone.length === 1 && miniDone[0].getAttribute("data-arg") === vn.vital[0].key
+      && mini.textContent.includes(vn.vital[0].label), miniDone.map((b) => b.getAttribute("data-arg")));
+    const seeAll = mini && mini.querySelector(":scope > details.gm-vital-more");
+    ok("one tap opens the full list with Later (n), closed until then", !!seeAll && !seeAll.open && /See all \(\d+\)/.test(seeAll.querySelector("summary").textContent)
+      && !!seeAll.querySelector(".gm-vital details.gm-vital-later"));
+    w.gmVitalOpen();
+    const seeAll2 = d.querySelector("#sections details.gm-vital-more");
+    ok("Vital IDs (from Health or Money) opens the full list in place", !!seeAll2 && seeAll2.open && seeAll2.querySelector("details.gm-vital-later").open);
+    w.goTab("life");
+    const firstKey = vn.vital[0].key, d0 = vn.done;
+    d.querySelector("#sections .gm-vital-mini > .gm-vital-mini-row [data-gm='gmVitalDone']").click();
+    const mini2 = d.querySelector("#sections .gm-vital-mini");
+    ok("one tap on Done counts it and moves to the next item", w.gmVitalNow().done === d0 + 1 && mini2.textContent.includes((d0 + 1) + " of ")
+      && mini2.querySelector(".gm-vital-mini-row [data-gm='gmVitalDone']").getAttribute("data-arg") !== firstKey);
+    w.gmVitalDone(firstKey);
+    const allDone = {}; w.gmVitalNow().items.filter((x) => x.kind === "todo").forEach((x) => { allDone[x.key] = "2026-12-01"; });
+    w.localStorage.setItem("gm_vital", JSON.stringify(allDone)); w.goTab("life");
+    const win = d.querySelector("#sections .gm-vital-mini");
+    ok("everything done: one calm win line, no buttons", !!win && win.getAttribute("data-state") === "done" && /all \d+ done for the family/.test(win.textContent) && !win.querySelector("button, details"));
+    w.localStorage.removeItem("gm_vital"); w.goTab("life");
+    ok("Global mode: no compact card on the Life tab", !wg.document.querySelector("#sections .gm-vital-mini"));
+    card = d.querySelector("#sections .gm-vital");
     const before = w.gmVitalNow().done, key = card.querySelector(".gm-vital-i [data-gm='gmVitalDone']").getAttribute("data-arg");
     card.querySelector(".gm-vital-i [data-gm='gmVitalDone']").click();
     const saved = JSON.parse(w.localStorage.getItem("gm_vital") || "{}");
