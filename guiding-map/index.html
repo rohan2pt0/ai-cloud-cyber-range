@@ -451,6 +451,12 @@ header{background:var(--navy);padding:13px 16px;display:flex;align-items:center;
 .csp-fill{height:100%;border-radius:99px;}
 .csp-band{font-size:11.5px;line-height:1.45;color:var(--muted);margin-top:2px;}
 /* OKR */
+.gm-okr-link{margin:2px 0 4px;font-size:12px;color:var(--muted);}
+.gm-okr-link>summary{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;list-style:none;}
+.gm-okr-link>summary::-webkit-details-marker{display:none;}
+.gm-okr-link select{margin-bottom:6px;}
+.gm-okr-risk{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--muted);}
+.gm-okr-risk .gm-quiet{margin-inline-start:0;}
 .okr-card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:11px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
 .okr-o{font-size:13px;font-weight:800;color:var(--navy);}
 .okr-grade{font-size:20px;font-weight:800;float:right;}
@@ -2104,7 +2110,7 @@ function addOKR(){
 function addOKRNow(){
   gmPrompt("New Objective","e.g. Become financially unshakeable this quarter",function(o){
     if(!o)return;
-    S.okrs.push({o:o,krs:[],at:Date.now(),s:S.strengths[0]||""});
+    S.okrs.push({o:o,krs:[],at:Date.now()});   // v341: no link the person did not choose
     store("sovS",S); renderAll();
   });
 }
@@ -2145,7 +2151,16 @@ function addKRValue(oi,t,quarterEnd){
 }
 function setKR(oi,ki,v){ var k=S.okrs[oi].krs[ki]; k.v=+v; k.at=Date.now(); store("sovS",S); renderAll(); }
 function setKRNow(oi,ki,v){ var k=S.okrs[oi].krs[ki]; if(v===""||isNaN(+v))return; k.c=+v; k.v=krFrac(k); k.at=Date.now(); store("sovS",S); renderAll(); }
-function setOKRStrength(oi,v){ S.okrs[oi].s=v; S.okrs[oi].at=Date.now(); store("sovS",S); }
+function setOKRStrength(oi,v){ S.okrs[oi].s=v; S.okrs[oi].at=Date.now(); store("sovS",S); renderAll(); }
+// v341: one risk at a time, up to three per goal, kept with the goal (o.risks)
+function gmOkrRisk(oi){
+  var o=S.okrs[+oi]; if(!o)return;
+  if(!Array.isArray(o.risks))o.risks=[];
+  if(o.risks.length>=3)return;
+  gmPrompt("What could stop this goal?","e.g. A big bill in March eats the savings",function(t){
+    if(!t)return; o.risks.push(t.slice(0,140)); store("sovS",S); renderAll();
+  });
+}
 // Each goal as a path up a mountain (immersive-real, owner 2026-11-23): the grade is how far up the switchback trail you are; each key
 // result is a camp on the way (lit once it reaches 0.7, the OKR bar for success); the summit flag flies at 1.0. Far ridges fade in the
 // haze the way real air does, the snow line sits under the peak, and the climbed part of the trail glows gold. Nothing to enter.
@@ -2763,7 +2778,8 @@ function renderOKR(){
   S.okrs.forEach(function(o){ o.krs.forEach(function(kr){ krTotal++; if(krFrac(kr)>=0.6) krOn++; }); });
   var html='<div class="section active">'
    +heroHTML(krOn," / "+krTotal,"Key results on track this quarter","")
-   +howHTML('Max 3 Objectives, each with 2-4 Key Results written as <strong>from X to Y by a date</strong>: type today\u2019s number as it moves and the score fills itself. <strong>Target average \u2248 0.7</strong>: consistent 1.0 means you aimed too low; below 0.4 means refocus. Set them in the quarterly check-in; update progress once a month.')
+   +howHTML('Max 3 Objectives, each with 2-4 Key Results written as <strong>from X to Y by a date</strong>: type today\u2019s number as it moves and the score fills itself. <strong>Target average \u2248 0.7</strong>: consistent 1.0 means you aimed too low; below 0.4 means refocus. Set them in the quarterly check-in; update progress once a month.'
+     +'<br><strong>What could stop this?</strong> Before you commit to a goal, imagine it has already failed at the end of the quarter. Name the likeliest causes, up to three, and add a step against each to your measures. Picturing the failure first helps people spot about a third more of the real causes.')
    +'<div class="cat-t">🎯 Quarterly OKRs — Q'+q+'</div>';
   html+='<div class="okr-card" style="padding:10px 12px"><div style="font-size:12px;color:var(--muted);margin-bottom:4px">Start from what you have · your strengths</div>'
    +(S.strengths.length?'<div style="font-weight:700">'+S.strengths.map(okEsc).join(' · ')+'</div>':'<div style="font-size:12.5px">Name your 3 strengths first; each objective then builds on one.</div>')
@@ -2777,8 +2793,15 @@ function renderOKR(){
       +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" onclick="okrRecommit('+oi+')">Recommit</button>'
       +'<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="okrRescope('+oi+')">Re-scope</button>'
       +'<button class="btn-sm" style="background:var(--redBg);color:var(--red)" onclick="okrDrop('+oi+')">Drop, keep the lesson</button></div></div>';
-    if(S.strengths.length) html+='<div style="font-size:12px;color:var(--muted);margin:4px 0">Builds on: <select aria-label="Strength this objective builds on" onchange="setOKRStrength('+oi+',this.value)">'
-      +S.strengths.map(function(x){ return '<option'+(x===o.s?' selected':'')+'>'+okEsc(x)+'</option>'; }).join('')+'</select></div>';
+    // v341: the link to a strength is optional, so it never looks like a form field (friction okr-builds-on). Set, it is a
+    // small label; unset, one quiet line. Either opens the choice in one tap; a saved link that is no longer a strength stays listed.
+    if(S.strengths.length){
+      var sOpts=S.strengths.indexOf(o.s)<0&&o.s?S.strengths.concat([o.s]):S.strengths;
+      html+='<details class="gm-okr-link"><summary>'+(o.s?'Builds on: '+okEsc(o.s):'Link to a strength (optional)')+'</summary>'
+        +'<select aria-label="Strength this goal builds on" onchange="setOKRStrength('+oi+',this.value)">'
+        +'<option value=""'+(o.s?'':' selected')+'>None</option>'
+        +sOpts.map(function(x){ return '<option value="'+okEsc(x)+'"'+(x===o.s?' selected':'')+'>'+okEsc(x)+'</option>'; }).join('')+'</select></details>';
+    }
     o.krs.forEach(function(kr,ki){
       // a key result done is fine even past its date; an unfinished one past its date is at risk
       var kf=krFrac(kr), kState=kf>=1?"good":(kr.dueMs&&kr.dueMs<Date.now())?"low":(kf>=0.6?"good":"watch");
@@ -2799,6 +2822,10 @@ function renderOKR(){
          +'<div class="kr-v">score: <span id="krv'+oi+'_'+ki+'">'+v.toFixed(1)+'</span> / 1.0</div></div>';
       }
     });
+    // v341: the pre-mortem is one plain line and one quiet tap (friction okr-premortem-wall); the method sits under How this works
+    var risks=Array.isArray(o.risks)?o.risks:[];
+    html+='<div class="gm-okr-risk">'+(risks.length?'<span>Could stop this: '+risks.map(okEsc).join(' \u00B7 ')+'</span>':'<span>What could stop this?</span>')
+      +(risks.length<3?'<button type="button" class="gm-quiet" data-gm="gmOkrRisk" data-arg="'+oi+'">'+(risks.length?'Add another':'Add one risk')+'</button>':'')+'</div>';
     html+='<div class="gm-okr-acts">'
      +'<button class="btn-sm gm-btn-ghost" onclick="addKR('+oi+')">+ Key result</button>'
      +'<button class="gm-quiet" onclick="delOKR('+oi+')" aria-label="Delete this objective">Delete\u2026</button></div></div>';
@@ -2806,8 +2833,6 @@ function renderOKR(){
   html+='<button class="btn-add" onclick="addOKR()">+ Add Objective (max 3)</button>';
   if(S.okrDropped.length) html+='<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700">Dropped on purpose · '+S.okrDropped.length+'</summary><div style="font-size:12px;margin-top:6px">'
     +S.okrDropped.slice().reverse().map(function(d){ return '<div style="margin-bottom:6px"><b>'+okEsc(d.o)+'</b> · '+new Date(d.at).toISOString().slice(0,10)+(d.lesson?'<br><span style="color:var(--muted)">Lesson: '+okEsc(d.lesson)+'</span>':'')+'</div>'; }).join('')+'</div></details>';
-  // kaizen-1: the method is one line and one tap, not a paragraph under every goal
-  html+='<details class="gm-why" style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;color:var(--muted)">Before you commit: a 5-minute pre-mortem</summary><div class="info" style="margin-top:6px"><strong>Pre-mortem (a known method):</strong> before committing to each objective, spend 5 minutes imagining it FAILED at quarter-end — list the 3 most likely causes, then build a step against each into your measure systems. Prospective hindsight improves cause-identification by ~30%.</div></details>';
   html+='</div>';
   return html;
 }
