@@ -25607,15 +25607,18 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var st = G("gm_vital", {}) || {};
     if (st[key]) delete st[key]; else { var d = new Date(); st[key] = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
     S("gm_vital", st);
-    var open = !!document.querySelector("#sections details.gm-vital-later[open]");
+    var open = !!document.querySelector("#sections details.gm-vital-later[open]"), more = !!document.querySelector("#sections details.gm-vital-more[open]");
     if (typeof window.renderAll === "function") window.renderAll();
     var v = window.gmVitalNow();
     if (open) { var l = document.querySelector("#sections details.gm-vital-later"); if (l) l.open = true; }
+    if (more) { var mo = document.querySelector("#sections details.gm-vital-more"); if (mo) mo.open = true; }
     if (typeof window.gmToast === "function") window.gmToast(st[key] ? v.done + " of " + v.total + " done for the family." : "Marked as not done.");
   };
   window.gmVitalOpen = function () {
     if (typeof window.goTab === "function") window.goTab("life");
     if (typeof window.gmCalmGo === "function") window.gmCalmGo(".gm-vital");
+    var m = document.querySelector("#sections details.gm-vital-more"); if (m) m.open = true;            // the compact card opens in place
+    var l = document.querySelector("#sections .gm-vital details.gm-vital-later"); if (l) l.open = true;   // the whole list, with Later (n)
   };
 
   function rowHTML(x, withWho) {
@@ -25645,6 +25648,21 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return h + '</div>';
   };
 
+  // The compact card on the calm Life tab (owner 2026-12-16: "put the vital IDs card on the Life tab"), in plain sight: the family
+  // count, the ONE next item with its one-tap Done, and one tap to the full list (in the Life map's fold). It changes yearly, so
+  // it is one line plus one action. Everything done: one calm win line, no buttons. Global mode: nothing.
+  window.gmVitalMiniHTML = function (v) {
+    v = v || window.gmVitalNow();
+    if (v.region === "global" || !v.total) return "";
+    if (v.done >= v.total) return '<div class="gm-vital-mini" data-state="done" role="status"><b>Vital IDs:</b> all ' + v.total + ' done for the family.</div>';
+    var x = v.vital[0]; if (!x) return "";
+    return '<div class="gm-vital-mini" data-state="open" role="region" aria-label="Vital IDs">'
+      + '<div class="gm-vital-mini-k">Vital IDs · ' + v.done + ' of ' + v.total + ' done</div>'
+      + '<div class="gm-vital-mini-row"><span class="gm-vital-mini-t">' + esc(x.who) + ': ' + esc(x.label) + '</span>'
+      + '<button type="button" class="gm-quiet gm-vital-b" data-gm="gmVitalDone" data-arg="' + esc(x.key) + '" aria-label="Done: ' + esc(x.who + ", " + x.label) + '">Done</button></div>'
+      + '<details class="gm-vital-more"><summary>See all (' + (v.vital.length + v.later.length) + ')</summary>' + window.gmVitalHTML(v) + '</details></div>';
+  };
+
   // Where it is seen: the Life map (the family lives there), one line on Health (ABHA) and one on Money (the eIA and the cheap covers).
   function lineHTML(cls, text) {
     return '<div class="gm-vital-line ' + cls + '"><span>' + esc(text) + '</span> <button type="button" class="gm-link" data-gm="gmVitalOpen">Vital IDs</button></div>';
@@ -25659,11 +25677,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         var into = box.querySelector("details.gm-calm-more > .gm-calm-in"), sec0 = box.querySelector(".section");
         var after = !into && sec0 ? sec0.querySelector(":scope > .gm-how") || sec0.querySelector(":scope > .gm-hero") : null;   // the full layout: the hero still leads
         if (after) after.insertAdjacentHTML("afterend", window.gmVitalHTML(v));
-        else if (into || sec0) {
-          (into || sec0).insertAdjacentHTML("afterbegin", window.gmVitalHTML(v));
-          var sm = box.querySelector("details.gm-calm-more > summary");   // the fold names what it holds
-          if (sm) sm.innerHTML = sm.innerHTML.replace(/More \((\d+)\)(\s*<span class="gm-calm-sum">· )/, function (_m, n, s) { return "More (" + (+n + 1) + ")" + s + "vital IDs, "; });
-        }
+        else if (into) {   // the calm Life tab: the compact card in plain sight, its full list one tap away inside it
+          var mini = window.gmVitalMiniHTML(v);
+          if (mini) into.parentNode.insertAdjacentHTML("beforebegin", mini); else into.insertAdjacentHTML("afterbegin", window.gmVitalHTML(v));
+        } else if (sec0) sec0.insertAdjacentHTML("afterbegin", window.gmVitalHTML(v));
       }
       if (curTab === "cal" && !box.querySelector(".gm-vital-line")) {
         var abha = v.items.filter(function (x) { return x.id === "abha"; }), ad = abha.filter(function (x) { return x.done; }).length;
@@ -25700,6 +25717,12 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ".gm-vital-b{min-height:44px;min-width:64px;flex:0 0 auto}"
       + ".gm-vital-later > summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700;color:var(--text)}"
       + ".gm-vital-mh{font-size:14px;font-weight:800;color:var(--text);margin:10px 0 0}"
+      + "#sections .gm-vital-mini{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 14px;margin:10px 0 0;font-size:14px;color:var(--text)}"
+      + ".gm-vital-mini-k{font-size:13px;font-weight:700;color:var(--muted)}"
+      + ".gm-vital-mini-row{display:flex;gap:10px;align-items:center}"
+      + ".gm-vital-mini-t{flex:1;min-width:0;font-size:16px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}"
+      + ".gm-vital-more > summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700;color:var(--text)}"
+      + ".gm-vital-more > .gm-vital{margin:6px 0 0;border:0;padding:0;background:none}"
       + ".gm-vital-line{font-size:14px;color:var(--muted);line-height:1.5;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}"
       + ".gm-vital-line .gm-link{min-height:44px}";
     (document.head || document.documentElement).appendChild(st);
