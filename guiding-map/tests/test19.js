@@ -27,7 +27,8 @@ setTimeout(()=>{
  ok("floor adds the health and term cover you will buy (1,68,500)", t.includes("1,68,500"));
  ok("honest CTC excludes brochure items (22.5L)", t.includes("₹22.5L"));
  ok("target is +30% on the honest number (29.2-29.3L)", /Target CTC[^₹]*₹29\.[23]L/.test(t));
- ok("FI corpus and SIP are shown", /corpus\??\s*needed/.test(t) && /SIP\??\s*needed every month/.test(t));
+ // One retirement engine (audit F5, test345): it reads the profile only; with no profile it says what is missing, not a number
+ ok("retirement says which profile facts it lacks", /date of birth/.test(t) && /spends each month/.test(t) && !/SIP\??\s*needed every month/.test(t));
  ok("an unknown CTC means not decidable yet", w.gmCareerVerdict(1).st==="unknown");
  ok("an offer without a CTC asks for it", t.includes("Enter the CTC"));
  ok("worst case: runway is (fund / (expenses + EMIs - spouse))", t.includes("10.9 months"));

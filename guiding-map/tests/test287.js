@@ -28,7 +28,8 @@ setTimeout(() => {
   ok("a Why these numbers? fold exists", !!det);
   ok("the fold is closed", !!det && !det.open);
   ok("the fold holds the floor/target explanation", !!det && /Never accept less than the floor/.test(det.textContent));
-  const rows = [...sec.querySelectorAll("div")].filter(x => /Financial independence at|Add household expenses/.test(x.textContent) && x.children.length <= 3 && x.textContent.length < 260);
+  // the retirement rows now come from the one engine (audit F5, test345): "Retirement at 60: the pot needed" or what is missing
+  const rows = [...sec.querySelectorAll("div")].filter(x => /Retirement at \d+: the pot needed|to see what retirement needs/.test(x.textContent) && x.children.length <= 3 && x.textContent.length < 260);
   ok("financial-independence rows sit inside the fold", rows.length > 0 && rows.every(r => det && det.contains(r)), rows.length);
   console.log("test287 career wall: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));
   process.exit(F ? 1 : 0);

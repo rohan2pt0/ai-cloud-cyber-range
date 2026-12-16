@@ -724,6 +724,41 @@
      "t": "List everything you do in a normal week; mark what only you can do. Plan to hand over the rest, one item a month."
     }
    ]
+  },
+  {
+   "id": "vital-ids",
+   "spoke": "family",
+   "title": "Vital IDs for every family member",
+   "when": [],
+   "uses": "life",
+   "where": "IN",
+   "why": "Most family emergencies turn on a missing paper, a missing nominee or a cover nobody turned on; each is one sitting to fix before it is needed.",
+   "cue": "The second Saturday of May, before the low-cost covers renew on 1 June.",
+   "floor": "One ID for one person.",
+   "rhythm": [
+    {
+     "every": "year",
+     "month": 5,
+     "t": "Vital IDs: tick what is done for each person on the Life map, check every nominee, and search once for forgotten money (bank deposits, mutual funds, policies)."
+    }
+   ],
+   "sources": [
+    "uidai-lock",
+    "pan-aadhaar",
+    "abha",
+    "digilocker",
+    "eia",
+    "epfo",
+    "apaar",
+    "jansuraksha",
+    "pmjay",
+    "sukanya",
+    "npsvatsalya",
+    "scss",
+    "eshram",
+    "apy",
+    "udgam"
+   ]
   }
  ],
  "events": [
@@ -947,6 +982,81 @@
   "gst": {
    "name": "GST portal, return due dates for your registration (gst.gov.in)",
    "checked": "2026-11-13"
+  },
+  "uidai-lock": {
+   "name": "UIDAI: link a mobile at an Aadhaar centre; lock or unlock biometrics free on myaadhaar.uidai.gov.in or mAadhaar (uidai.gov.in FAQs)",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "pan-aadhaar": {
+   "name": "Income Tax Department: Link Aadhaar on incometax.gov.in; an unlinked PAN becomes inoperative and tax is deducted at a higher rate",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "nominee": {
+   "name": "Each bank's, fund house's, EPFO's and insurer's own nomination form (no single portal)",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "abha": {
+   "name": "National Health Authority, Ayushman Bharat Digital Mission: ABHA is free for every citizen, made with Aadhaar and a mobile on abha.abdm.gov.in; it does not by itself make anyone eligible for PM-JAY",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "digilocker": {
+   "name": "DigiLocker, Ministry of Electronics and IT (digilocker.gov.in): issued documents are valid as originals under the IT Rules",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "eia": {
+   "name": "IRDAI policyholder portal, Insurance Repositories (policyholder.gov.in): one electronic insurance account per person, open even with no policy; CAMSRep's Bima Central is one repository's portal and app",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "epfo": {
+   "name": "EPFO member portal: one UAN per member, transfer of old accounts and e-nomination",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "apaar": {
+   "name": "Ministry of Education, APAAR (apaar.education.gov.in): a minor's ID is made by the school through UDISE+ with a parent's consent, which may be refused; it lands in DigiLocker",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "jansuraksha": {
+   "name": "Department of Financial Services (financialservices.gov.in): PMJJBY, Rs 2 lakh life cover at Rs 436 a year, join at 18 to 50, cover to 55; PMSBY, Rs 2 lakh accident cover at Rs 20 a year, 18 to 70; both by auto-debit from 1 June",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "sukanya": {
+   "name": "Sukanya Samriddhi Account: opened by a parent for a girl under 10, at a post office or an authorised bank",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "npsvatsalya": {
+   "name": "NPS Trust, NPS Vatsalya (npstrust.org.in): any citizen under 18, run by a guardian, from Rs 1,000 a year; FAQs updated June 2026",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "scss": {
+   "name": "Senior Citizens' Savings Scheme: for people aged 60 and over, at a post office or an authorised bank",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "eshram": {
+   "name": "Ministry of Labour and Employment, e-Shram (eshram.gov.in): free registration for unorganised workers with Aadhaar, or through a Common Service Centre",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "apy": {
+   "name": "Atal Pension Yojana: a fixed pension from 60 for people who join at 18 to 40, through their bank",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
+  },
+  "udgam": {
+   "name": "RBI UDGAM (udgam.rbi.org.in): search unclaimed deposits across banks; the claim is made with the bank. SEBI's MITRA on mfcentral.com: inactive and unclaimed mutual fund folios",
+   "checked": "2026-12-16",
+   "recheck": "yearly"
   }
  },
  "projects": [

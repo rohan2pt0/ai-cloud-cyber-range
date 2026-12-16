@@ -4295,6 +4295,106 @@
     return { pct: pct, amt: amt, band: band, bandWords: bandWords, status: status, inBand: inBand, gap: gap, gapValue: gapValue, sentence: sentence };
   }
   window.gmLens = gmLens;
+  /* One retirement engine (audit F5, slice 4; queue lifeos-formula-fixes). The vital few, Career and Two of you all read it, so
+     one question gets one answer. Pure: profile and Life map in, numbers and plain words out; no DOM, no network.
+     Inputs, asked once and never again: age from the birth date (gmAgeOn, on the person's own calendar day), the age to retire
+     (P.ret; 60 when not given, and it says so), today's monthly spending without EMIs (P.exp), investments today (P.nw, else
+     the balances EPF + NPS + PPF + funds of both of you) and any monthly SIP already running (the Life map's fSip).
+     Method (one standard method, used everywhere):
+       n  = years to retirement = retirement age - age today
+       E  = the first year's spending at retirement = 12 x monthly spending x (1 + i)^n            (i = inflation)
+       g  = the real return after retirement = (1 + rPost) / (1 + i) - 1
+       N  = years in retirement = life expectancy - retirement age (+ the years by which a partner is younger)
+       T  = the pot needed at retirement, the present value of N yearly withdrawals that rise with inflation, each taken at the
+            start of its year (a growing annuity due): T = E x (1 - (1 + g)^-N) / g x (1 + g); when g = 0, T = E x N
+            (so "spending x years in retirement" is the special case where the pot earns just inflation)
+       F  = today's investments grown to retirement = pot x (1 + rPre)^n
+       S  = the level monthly SIP that closes the gap, the future value of an ordinary annuity solved for the payment, with
+            the monthly rate equal to the yearly one: m = (1 + rPre)^(1/12) - 1, S = (T - F) x m / ((1 + m)^(12n) - 1)
+     The assumptions live in GM_RETIRE_ASSUME only, each with its value and where it comes from; the ones no public body sets
+     are marked as assumptions the person can change (Career > Dates and assumptions writes gm_ret_assume). */
+  var GM_RETIRE_ASSUME = [
+    { k: "infl", v: 6, unit: "in 100 a year", name: "Prices rise", kind: "sourced",
+      src: "The top of the Reserve Bank of India's band for consumer price inflation (target 4 in 100 a year, band 2 to 6; RBI Act 1934, section 45ZA). The top is the careful choice for a long plan." },
+    { k: "pre", v: 10, unit: "in 100 a year", name: "Investments grow, until you retire", kind: "assumption",
+      src: "An assumption you can change: a long-run return for a mix weighted to shares. No public body sets it, and past returns do not promise future ones." },
+    { k: "post", v: 7, unit: "in 100 a year", name: "Investments grow, after you retire", kind: "assumption",
+      src: "An assumption you can change: a safer mix weighted to bonds and deposits, near the long-run yield on Government of India bonds." },
+    { k: "life", v: 85, unit: "years of age", name: "The money lasts until", kind: "assumption",
+      src: "An assumption you can change: India's life tables (Sample Registration System, Registrar General of India) give about 18 more years on average at 60; planners add a margin because many people live longer than the average." }
+  ];
+  var GM_RET_RULE = { infl: { min: 0, max: 20 }, pre: { min: 0, max: 30 }, post: { min: 0, max: 30 }, life: { min: 61, max: 110, int: true } };
+  function gmRetireAssume() {
+    var own = G("gm_ret_assume", null), old = (G("gm_career", null) || {}).cfg || {}, out = {};
+    if (!own || typeof own !== "object") own = { infl: old.infl, pre: old.ret };   // an earlier Career choice still counts
+    GM_RETIRE_ASSUME.forEach(function (a) {
+      var v = own[a.k], R = GM_RET_RULE[a.k];
+      v = (v === undefined || v === null || v === "" || isNaN(Number(v))) ? a.v : Math.min(R.max, Math.max(R.min, Number(v)));
+      out[a.k] = v; out[a.k + "Own"] = v !== a.v;
+    });
+    return out;
+  }
+  window.gmRetireAssume = gmRetireAssume;
+  window.gmRetireAssumeList = function () { return GM_RETIRE_ASSUME.map(function (a) { return { k: a.k, v: a.v, unit: a.unit, name: a.name, kind: a.kind, src: a.src }; }); };
+  window.gmRetireSet = function (k, v) {
+    if (!GM_RET_RULE[k]) return;
+    var own = G("gm_ret_assume", null) || {};
+    if (v === "" || v === null || v === undefined) delete own[k];
+    else own[k] = typeof gmFieldGuard === "function" ? gmFieldGuard(GM_RET_RULE[k], v).v : num(v);
+    S_("gm_ret_assume", own);
+  };
+  function gmRetirePlan(pr, l) {
+    pr = pr || {}; l = l || life() || {};
+    var A = gmRetireAssume(), now = new Date(), Y = now.getFullYear(), Mo = now.getMonth(), D = now.getDate();
+    var ageOf = function (s) { var t = typeof gmDay === "function" ? gmDay(String(s || "")) : null; return t === null || typeof gmAgeOn !== "function" ? null : gmAgeOn(t, Y, Mo, D); };
+    var two = typeof gmEarners === "function" && gmEarners(pr) === 2;
+    var age = ageOf(pr.dob), page = two ? ageOf(pr.pdob) : null;
+    var retAsked = num(pr.ret) > 0, retAge = retAsked ? num(pr.ret) : 60;
+    var spend = Math.max(0, num(pr.exp)), sipNow = Math.max(0, Math.round(num(l.fSip)));
+    var mine = typeof gmMine === "function" ? gmMine(pr) : {}, part = two && typeof gmPartner === "function" ? gmPartner(pr) : {};
+    var bal = ["epf", "nps", "ppf", "mf"].reduce(function (a, k) { return a + Math.max(0, num(mine[k])) + Math.max(0, num(part[k])); }, 0);
+    var pot = num(pr.nw) > 0 ? num(pr.nw) : bal, potFrom = num(pr.nw) > 0 ? "your investments" : "your balances (EPF, NPS, PPF, funds)";
+    var who = two ? "household" : "you", whoSay = two ? "for the household" : "for you";
+    var missing = [];
+    if (age === null) missing.push("your date of birth");
+    if (!(spend > 0)) missing.push("what your home spends each month");
+    var plan = { ok: !missing.length, missing: missing, who: who, whoSay: whoSay, retAge: retAge, retAsked: retAsked, assume: A };
+    if (missing.length) { plan.say = "Add " + missing.join(" and ") + " to see what retirement needs."; return plan; }
+    var i = A.infl / 100, rPre = A.pre / 100, rPost = A.post / 100;
+    var n = Math.max(0, retAge - age), younger = page !== null && page < age ? age - page : 0;
+    var N = Math.max(1, A.life - retAge + younger);
+    var E = spend * 12 * Math.pow(1 + i, n), g = (1 + rPost) / (1 + i) - 1;
+    var T = Math.abs(g) < 1e-9 ? E * N : E * (1 - Math.pow(1 + g, -N)) / g * (1 + g);
+    var F = pot * Math.pow(1 + rPre, n), gap = Math.max(0, T - F), months = n * 12, m = Math.pow(1 + rPre, 1 / 12) - 1;
+    var S = months > 0 ? (m > 0 ? gap * m / (Math.pow(1 + m, months) - 1) : gap / months) : 0;
+    var monthly = Math.round(S), extra = Math.max(0, monthly - sipNow);
+    plan.age = age; plan.partnerAge = page; plan.years = n; plan.span = N; plan.spend = spend; plan.pot = pot; plan.potFrom = potFrom;
+    plan.firstYear = Math.round(E); plan.target = Math.round(T); plan.targetToday = Math.round(T / Math.pow(1 + i, n));
+    plan.potAt = Math.round(F); plan.gap = Math.round(gap); plan.monthly = monthly; plan.sipNow = sipNow; plan.extra = extra;
+    plan.onTrack = gap <= 0 || (months > 0 && extra <= 0);
+    plan.base = "Base: " + whoSay.replace(/^for /, "") + ", spending " + gmRupee(spend) + " a month today, " + potFrom + " " + gmRupee(pot) + ", retiring at " + retAge + (retAsked ? "" : " (the usual age; change it in your profile)") + ".";
+    if (months <= 0) plan.say = gap > 0 ? "You are at your retirement age: the pot is " + gmRupee(plan.gap) + " short of what the plan needs." : "You are at your retirement age and the pot covers the plan.";
+    else if (gap <= 0) plan.say = "On track: what you hold today grows to cover retirement at " + retAge + ", " + whoSay + ".";
+    else plan.say = gmRupee(monthly) + " a month until " + retAge + ", " + whoSay + (sipNow > 0 ? (extra > 0 ? " (you put " + gmRupee(sipNow) + " now: " + gmRupee(extra) + " more)" : " (your " + gmRupee(sipNow) + " SIP covers it)") : "") + ".";
+    return plan;
+  }
+  window.gmRetirePlan = gmRetirePlan;
+  // The steps and the assumptions, for one tap away under "How we worked this out" on every screen that shows the figure.
+  window.gmRetireHowHTML = function (plan) {
+    plan = plan || gmRetirePlan(window.P, life());
+    var A = plan.assume || gmRetireAssume(), h = '<div class="gm-ret-how" style="font-size:12px;line-height:1.55;color:var(--text)">';
+    if (!plan.ok) h += '<div>' + esc(plan.say) + '</div>';
+    else h += '<div>' + esc(plan.base) + '</div>'
+      + '<div>1. Your spending of ' + gmRupee(plan.spend) + ' a month, grown with prices for ' + plan.years + ' years, is ' + gmRupee(plan.firstYear) + ' in your first year of retirement.</div>'
+      + '<div>2. Paying that each year for ' + plan.span + ' years (until ' + (plan.who === "household" && plan.partnerAge !== null ? 'the younger of you turns ' : 'you turn ') + A.life + '), rising with prices, needs a pot of ' + gmRupee(plan.target) + ' at ' + plan.retAge + ' (about ' + gmRupee(plan.targetToday) + ' in today’s money).</div>'
+      + '<div>3. What you hold today, ' + gmRupee(plan.pot) + ', grows to about ' + gmRupee(plan.potAt) + ' by then.</div>'
+      + '<div>4. The rest, ' + gmRupee(plan.gap) + ', comes from the same amount each month: ' + gmRupee(plan.monthly) + '.</div>';
+    h += '<div style="margin-top:6px;font-weight:700">What we assumed</div>';
+    GM_RETIRE_ASSUME.forEach(function (a) {
+      h += '<div style="margin-top:3px"><b>' + esc(a.name) + ': ' + A[a.k] + ' ' + esc(a.unit) + '</b>' + (A[a.k + "Own"] ? ' (your choice)' : '') + '. ' + esc(a.src) + '</div>';
+    });
+    return h + '<div style="margin-top:4px;color:var(--muted)">Change the assumptions in Career, under Dates and assumptions. Loans are taken as paid off by then.</div></div>';
+  };
   /* ONE money view (audit 2026-12-16, F2 F3 F4): the figures every Money card reads, for the household or one earner, so
      no two cards can disagree. Pure apart from the runway (the buffer's months and liquid cash), which reads the profile.
      - base: the take-home of the view (plus rent, and a partner's EMI drawn as her own inflow): every % is of this;
@@ -4336,20 +4436,12 @@
      rupee amount, healthy band and gap from the same gmLens the meters use, ranked by rupees at stake. Pure: it reads
      gmFlowModel so Household, You and Partner never disagree with the picture below. Bands: saving 15-20% floor,
      fixed costs 50-60% ceiling, EMI load 40% ceiling, emergency fund 6-12 months of spending, retirement from the
-     age ladder. */
+     one retirement engine (gmRetirePlan). */
   function gmVitals(pr, l, view) {
     pr = pr || {}; l = l || {};
     var V = gmMoneyView(pr, l, view), model = V.model;   // one money view: every card reads the same figures
     view = V.view === "me" || V.view === "partner" ? V.view : "household";
     var emi = V.emi, living = V.living, net = V.base, spendM = V.bufMonthly, liquid = V.liquid;
-    var age = typeof gmAgeOf === "function" ? gmAgeOf(view === "partner" ? (pr.pdob || pr.dob) : pr.dob) : 0;
-    var mult = typeof gmRetMult === "function" ? gmRetMult(age) : 2;
-    var mine = typeof gmMine === "function" ? gmMine(pr) : {};
-    var part = typeof gmPartner === "function" ? gmPartner(pr) : {};
-    var pot = view === "partner" ? (num(part.epf) + num(part.nps) + num(part.ppf))
-      : view === "me" ? (num(mine.epf) + num(mine.nps) + num(mine.ppf))
-      : (num(mine.epf) + num(mine.nps) + num(mine.ppf) + num(part.epf) + num(part.nps) + num(part.ppf));
-    var annual = num(model.gross) > 0 ? num(model.gross) * 12 : net * 12;
     var rows = [], add = function (key, label, o) {
       var L = gmLens(o);
       rows.push({ key: key, label: label, value: o.value, base: o.base, amount: L.amt, band: L.bandWords, gap: L.gap, gapValue: L.gapValue,
@@ -4367,7 +4459,12 @@
       r.band = ""; r.gap = "is it saved or spent?"; r.inBand = false; r.status = "Not known"; r.gapValue = V.unknown;
       r.sentence = r.amount + ": say where it goes to see your saving rate.";
     });
-    add("retire", "On track to retire", { value: pot, base: annual, baseName: "a year's pay", lo: mult * 100, hi: mult * 100, kind: "floor" });
+    // Retirement comes from the one engine (gmRetirePlan), for the household, whichever view is chosen: it is one plan.
+    var plan = gmRetirePlan(pr, l);
+    rows.push({ key: "retire", label: "On track to retire", value: plan.ok ? plan.pot : 0, base: plan.ok ? plan.target : 0,
+      amount: plan.ok ? gmRupee(plan.pot) + " saved" : "\u2014", band: plan.ok ? "Target " + gmRupee(plan.target) + " at " + plan.retAge + ", at the prices then" : "",
+      gap: plan.ok ? (plan.onTrack ? "" : plan.say.replace(/\.$/, "")) : plan.say.replace(/\.$/, ""), gapValue: plan.ok ? plan.extra : 0,
+      inBand: plan.ok && plan.onTrack, status: !plan.ok ? "Unknown" : plan.onTrack ? "Healthy" : "Low", sentence: plan.say, fix: "", plan: plan });
     // The emergency row speaks in months, not in a percentage of one month's spending.
     rows.forEach(function (r) {
       if (r.key !== "emergency months") return;
@@ -4383,20 +4480,12 @@
       "emergency months": function (r) { return liquid > Math.round(spendM * bufHi / 100)
         ? "Move " + gmRupee(liquid - Math.round(spendM * bufHi / 100)) + " from the emergency fund into long-term saving."
         : "Add " + gmRupee(r.gapValue) + " to the emergency fund to reach " + V.bufMonths + " months of spending (" + gmRupee(V.bufTarget) + ", EMIs included)."; },
-      "retire": function (r) { return "Put " + gmRupee(r.monthly) + " a month toward retirement to reach the target by " + retAge + "."; }
+      "retire": function (r) { return !r.plan.ok ? r.plan.say : r.plan.years > 0 ? "Put " + gmRupee(r.plan.monthly) + " a month toward retirement until " + r.plan.retAge + ", " + r.plan.whoSay + "." : r.plan.say; }
     };
-    // Lump sums and monthly amounts never compete raw (review fix): the retirement target is a pot, so its gap is spread over
-    // the months left to retirement; an emergency shortfall over twelve months. Rows rank by rupees a month.
-    var retAge = num(pr.ret) || 60, monthsLeft = Math.max(12, (retAge - (age || retAge - 25)) * 12);
+    // Lump sums and monthly amounts never compete raw (review fix): retirement ranks by the monthly SIP still to add (the
+    // engine's own figure); an emergency shortfall is spread over twelve months. Rows rank by rupees a month.
     rows.forEach(function (r) {
       r.monthly = num(r.gapValue);
-      if (r.key === "retire") {
-        var target = Math.round(annual * mult);
-        r.monthly = r.gapValue > 0 ? Math.round(r.gapValue / monthsLeft) : 0;
-        r.amount = gmRupee(pot) + " saved";
-        r.band = "Target " + gmRupee(target) + " by now (" + mult + "\u00d7 a year's pay)";
-        r.gap = r.gapValue > 0 ? gmRupee(r.gapValue) + " to go: " + gmRupee(r.monthly) + " a month until " + retAge : "";
-      }
       if (r.key === "emergency months") r.monthly = r.gapValue > 0 ? Math.round(r.gapValue / 12) : 0;
     });
     rows.forEach(function (r) { r.fix = r.inBand ? "" : (fixOf[r.key] ? fixOf[r.key](r) : ""); });
@@ -4414,9 +4503,12 @@
     var rows = gmVitals(pr, life(), view); if (!rows.length) return "";
     var top = rows[0], rest = rows.slice(1), head = view === "me" ? "You" : view === "partner" ? "Partner" : "Household";
     var rowHTML = function (r) {
-      return '<div class="gm-vital-row" style="padding:7px 0;border-top:1px solid var(--border)">'
+      var ret = r.key === "retire";
+      return '<div class="gm-vital-row" data-key="' + esc(r.key) + '" style="padding:7px 0;border-top:1px solid var(--border)">'
         + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span>' + esc(r.label) + '</span><span><b>' + esc(r.amount) + '</b></span></div>'
-        + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (r.band ? (/^Target /.test(r.band) ? "" : "Healthy: ") + esc(r.band) : "") + (r.gap ? (r.band ? ' \u00b7 ' : "") + esc(r.gap) : ' \u00b7 healthy') + '</div></div>';
+        + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (r.band ? (/^Target /.test(r.band) ? "" : "Healthy: ") + esc(r.band) : "") + (r.gap ? (r.band ? ' \u00b7 ' : "") + esc(r.gap) : ' \u00b7 healthy') + '</div>'
+        + (ret ? '<details class="gm-ret-fold" style="margin-top:2px"><summary style="cursor:pointer;font-size:11.5px;color:var(--muted);min-height:44px;display:flex;align-items:center">How we worked this out</summary>' + window.gmRetireHowHTML(r.plan) + '</details>' : '')
+        + '</div>';
     };
     return '<div class="road-col gm-vitals" id="gmVitCard" data-view="' + view + '" style="margin:10px 0">'
       + '<div style="font-weight:800;font-size:13.5px">The vital few \u00b7 ' + head + '</div>'
@@ -9684,7 +9776,9 @@
     { id: "money-health", group: "mhealth", v: 1, name: "Money health review (quarterly)", rule: "FREQ=YEARLY;BYMONTH=1,4,7,10;BYDAY=3SA", months: [0, 3, 6, 9], nth: 3, dow: 6, hh: 11, mins: 30,
       desc: "Open the Life OS > Money > Money health: type this quarter's repo rate and CPI inflation, check the mix against its band, and close the top fix. Inside the band, nothing to do." },
     { id: "bip-weekly", group: "bip", v: 1, name: "Build in public: this week's episode", rule: "FREQ=WEEKLY;BYDAY=SA", months: null, nth: 0, dow: 6, hh: 10, mins: 60,
-      desc: "Record 10 minutes, cut one 60-second Short, post it with one lesson, then log the link in Life OS > Playbook > S3." }
+      desc: "Record 10 minutes, cut one 60-second Short, post it with one lesson, then log the link in Life OS > Playbook > S3." },
+    { id: "vital-ids", group: "vital", v: 1, name: "Vital IDs: the yearly family check", rule: "FREQ=YEARLY;BYMONTH=5;BYDAY=2SA", months: [4], nth: 2, dow: 6, hh: 10, mins: 30,
+      desc: "Open the Life OS > Life map > Vital IDs: tick what is done for each person, check every nominee, and search for forgotten money once. The low-cost covers renew on 1 June, so their auto-debit needs money in the account." }
   ];
   function calFirst(e) {
     if (e.start) { var sp = e.start.split("-"); return new Date(+sp[0], +sp[1] - 1, +sp[2]); }   // a fixed first date, never moved                                        // the first occurrence on or after the fixed epoch: stable for ever
@@ -9706,7 +9800,7 @@
   window.gmCalendarName = function (id) { var e = CALENDAR.filter(function (x) { return x.id === id; })[0]; return e ? e.name : ""; };
   window.gmCalendarICS = function (group) {
     var now = new Date(), stamp = icsDate(now, now.getHours(), now.getMinutes());
-    var title = group === "family" ? "Family health" : group === "rhythm" ? "Life OS rhythm" : group === "bip" ? "Build in public" : group === "money" ? "Month-end check-in" : group === "mhealth" ? "Money health review" : "Life OS";
+    var title = group === "family" ? "Family health" : group === "rhythm" ? "Life OS rhythm" : group === "bip" ? "Build in public" : group === "money" ? "Month-end check-in" : group === "mhealth" ? "Money health review" : group === "vital" ? "Vital IDs" : "Life OS";
     var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SecuRAX//Life OS calendar//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:" + title];
     rhythmEvents(group).forEach(function (e) {
       var end = new Date(e.start); end.setHours(e.hh, e.mins, 0, 0);
@@ -9725,7 +9819,7 @@
     try {
       var a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-      a.download = (group === "family" ? "family-health" : group === "bip" ? "build-in-public" : group === "money" ? "month-end-check-in" : group === "mhealth" ? "money-health-review" : "life-os-rhythm") + ".ics"; document.body.appendChild(a); a.click(); a.remove();
+      a.download = (group === "family" ? "family-health" : group === "bip" ? "build-in-public" : group === "money" ? "month-end-check-in" : group === "mhealth" ? "money-health-review" : group === "vital" ? "vital-ids" : "life-os-rhythm") + ".ics"; document.body.appendChild(a); a.click(); a.remove();
     } catch (e) {}
     S_("gm_cal_exported" + (group ? "_" + group : ""), ymd());
     gmToast("Calendar file saved: " + n + " repeating events. Open it and add them to the same calendar each time; a newer file updates these events, it never doubles them.");
@@ -10305,11 +10399,12 @@
     var ef = rw ? rw.liquid : num(h.ef), nw = num(h.nw), gap = rw ? rw.gapM : Math.max(exp + emi - partner, 0);
     if (rw) partner = rw.stays;
     var spend = rw ? rw.real.total : exp + emi;
-    var age = ageNow(c), fiAge = cfgv(c, "fiAge", 50), yrs = Math.max(fiAge - age, 1), infl = cfgv(c, "infl", 6) / 100, ret = cfgv(c, "ret", 10) / 100;
-    var swr = cfgv(c, "swr", 3.5) / 100, corpus = exp * 12 * Math.pow(1 + infl, yrs) / swr, m = yrs * 12, rm = ret / 12;
-    var fvNow = nw * Math.pow(1 + ret, yrs), sip = Math.max((corpus - fvNow) * rm / (Math.pow(1 + rm, m) - 1), 0);
+    // Retirement comes from the one engine (gmRetirePlan, audit F5), read from the profile, so Career, the vital few and
+    // Two of you show the same monthly figure for the same person.
+    var plan = window.gmRetirePlan(profOK() ? P : {}, life()), sip = plan.ok ? plan.monthly : 0;
     return { exp: exp, emi: emi, partner: partner, ef: ef, nw: nw, gap: gap, runway: gap > 0 ? ef / gap : (ef > 0 ? 99 : 0),
-      spend: spend, corpus: corpus, sip: sip, yrs: yrs, fiAge: fiAge, age: age, fiInhand: Math.max(spend + sip - partner, 0) };
+      spend: spend, corpus: plan.ok ? plan.target : 0, sip: sip, yrs: plan.ok ? plan.years : 0, fiAge: plan.retAge, age: plan.ok ? plan.age : ageNow(c), plan: plan,
+      fiInhand: Math.max(spend + sip - partner, 0) };
   }
 
   /* gates: the 20% that decides 80% of the outcome. Any ✗ rejects the offer; any ? means "not decidable yet". */
@@ -10417,6 +10512,7 @@
     return R[path] || null;
   }
   window.gmCarSet = function (path, v) {
+    if (path.indexOf("ra.") === 0) { window.gmRetireSet(path.slice(3), v); renderAll(); return; }   // the one retirement store
     if (carRule(path)) v = window.gmFieldGuard(carRule(path), v).v;
     var c = car(); setPath(c, path, v); carPut(c); _carTyped = true;   // a figure just typed stays in view (the fold opens)
     if (CAR_FROM_P[path] && profOK()) {             // the same fact in the profile, so every screen agrees
@@ -10673,11 +10769,13 @@
       + carRow("Target CTC (+" + cfgv(c, "stepPct", 30) + "% on the honest number)", rl(tgtCtc), "var(--green)");
     var why = '<div style="font-size:11.5px;color:var(--muted);margin:6px 0">Never accept less than the floor. Aim for the target. Financial independence tells you whether the target is enough.</div>'
       + howHTML('Pick the next job on the 20% that decides 80% of the outcome: never go backwards, a rung up, survive the worst case. Everything is computed here, on this device.');
-    if (n.exp) why += carRow("Financial independence at " + n.fiAge + ": corpus needed (" + cfgv(c, "swr", 3.5) + "% withdrawal, " + cfgv(c, "infl", 6) + "% inflation)", rl(n.corpus))
-      + carRow("SIP needed every month from now (" + cfgv(c, "ret", 10) + "% return)", rs(n.sip))
+    if (n.plan.ok) why += carRow("Retirement at " + n.fiAge + ": the pot needed, at the prices then", rl(n.corpus))
+      + '<div class="gm-car-ret">' + carRow("SIP needed every month from now, " + n.plan.whoSay, rs(n.sip)) + '</div>'
+      + '<div style="font-size:11.5px;color:var(--muted)">' + esc(n.plan.base) + '</div>'
+      + '<details class="gm-ret-fold" style="margin-top:4px"><summary style="cursor:pointer;font-size:11.5px;color:var(--muted)">How we worked this out</summary>' + window.gmRetireHowHTML(n.plan) + '</details>'
       + carRow("So your in-hand must be at least (expenses + EMIs + SIP − spouse income)", rs(n.fiInhand), cw && n.fiInhand > walk ? "var(--amber)" : "var(--green)")
       + (cw && n.fiInhand > walk ? '<div style="font-size:11.5px;color:var(--amber)">Financial independence needs more than the floor, so the floor alone is not enough: use the higher number as your real walk-away.</div>' : '');
-    else why += '<div style="font-size:12px;color:var(--amber);margin-top:6px">Add household expenses in step 4 to see what financial independence needs.</div>';
+    else why += '<div class="gm-car-ret" style="font-size:12px;color:var(--amber);margin-top:6px">' + esc(n.plan.say) + '</div>';
     nums += '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text)">Why these numbers?</summary>' + why + '</details>';
     h += box(nums, null, "gm-car-nums");
 
@@ -10730,8 +10828,9 @@
     inp += '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text)">Dates and assumptions</summary>'
       + fld("Notice period started", "cfg.noticeStart", c.cfg.noticeStart, "YYYY-MM-DD") + fld("Notice length", "cfg.noticeMonths", c.cfg.noticeMonths || 3, "months")
       + fld("Joining date (blank: day after last day)", "cfg.join", c.cfg.join, "YYYY-MM-DD") + fldP("Birth month", "cfg.birth", c.cfg.birth, "YYYY-MM")
-      + fldP("Financial independence target age", "cfg.fiAge", c.cfg.fiAge || 50, "years") + fld("Inflation", "cfg.infl", c.cfg.infl || 6, "%/yr") + fld("Investment return", "cfg.ret", c.cfg.ret || 10, "%/yr")
-      + fld("Safe withdrawal rate", "cfg.swr", c.cfg.swr || 3.5, "%") + fld("Your own health cover", "cfg.health", c.cfg.health || 3000, "₹/mo") + fld("Term life cover", "cfg.term", c.cfg.term || 1500, "₹/mo")
+      + fldP("Financial independence target age", "cfg.fiAge", c.cfg.fiAge || 50, "years") + (function () { var A = window.gmRetireAssume(); return fld("Inflation", "ra.infl", A.infl, "%/yr") + fld("Investment return until you retire", "ra.pre", A.pre, "%/yr")
+        + fld("Investment return after you retire", "ra.post", A.post, "%/yr") + fld("The money lasts until age", "ra.life", A.life, "years"); })()
+      + fld("Your own health cover", "cfg.health", c.cfg.health || 3000, "₹/mo") + fld("Term life cover", "cfg.term", c.cfg.term || 1500, "₹/mo")
       + fld("Move rhythm: step", "cfg.stepPct", c.cfg.stepPct || 30, "%") + fld("Move rhythm: every", "cfg.stepMonths", c.cfg.stepMonths || 30, "months") + '</details>';
     h += box(inp, null, "gm-car-in");
 
@@ -17638,5 +17737,282 @@
       + ".gm-stack-line{font-size:16px;font-weight:800;color:var(--text)}"
       + ".gm-stack-sub{font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}";
     document.head.appendChild(st);
+  } catch (e) {}
+})();
+
+/* ── Vital IDs for every family member (owner 2026-12-16: "APAAR ID and Bima Central logins for all, and all such vital
+   things ... schemes like Ayushman Bharat for everyone") ──────────────────────────────────────────────────────────────
+   gmVitalIds(profile, today, state) is pure code, no AI: the members come from the profile the person already filled in (me,
+   the partner, each child by birth date, the parents by the eldest parent's age on the Life map), and each gets the IDs and
+   schemes that apply by age and role, ranked by risk x reach / effort. The vital few show; the rest fold under "Later (n)".
+   Only a done flag per item per member is kept (gm_vital, on this device): never an ID number, never asked. Every item is
+   India-only (where "IN"); in Global mode none shows. Facts verified 2026-12-16, re-checked yearly; their sources sit in
+   systems/systems.json (system "vital-ids"). Held by tests/test348.js. */
+(function () {
+  "use strict";
+  if (typeof window === "undefined") return;
+  function G(k, d) { try { var s = localStorage.getItem(k); if (s === null) return d; var v = JSON.parse(s); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
+  function S(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function day(t) { var d = t instanceof Date ? t : t ? new Date(t) : new Date(); return isNaN(d) ? new Date() : d; }
+  function ageOn(dob, t) {
+    var b = dob ? new Date(dob) : null; if (!b || isNaN(b)) return null;
+    var a = t.getFullYear() - b.getFullYear(); if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) a--;
+    return a >= 0 && a < 120 ? a : null;
+  }
+  function first(n, d) { var s = String(n || "").trim().split(/\s+/)[0]; return s && s !== "My" ? s.slice(0, 24) : d; }
+  // kind: "todo" counts towards "N of M done"; "option" is a choice with one line of why (never a to-do).
+  // risk (1-100) x reach (people it protects) / effort (1 = one sitting online, 2 = a form or a visit, 3 = several steps).
+  var ITEMS = [
+    { id: "aadhaar", kind: "todo", risk: 80, effort: 1, src: "uidai-lock", who: function (m) { return true; },
+      label: "Aadhaar: mobile linked, fingerprints locked",
+      why: "A stolen Aadhaar fingerprint can empty a bank account through a cash point; locking it is free and you can unlock it for a minute when needed.",
+      action: "Link the mobile at an Aadhaar centre, then lock fingerprints on myaadhaar.uidai.gov.in or the mAadhaar app." },
+    { id: "pan", kind: "todo", risk: 70, effort: 1, src: "pan-aadhaar", who: function (m) { return m.age >= 18; },
+      label: "PAN linked to Aadhaar",
+      why: "An unlinked PAN stops working: tax is then cut at a higher rate from interest, rent and pay, and refunds stop.",
+      action: "Check and link on incometax.gov.in (Link Aadhaar, no login needed)." },
+    { id: "nominee", kind: "todo", risk: 85, effort: 2, reach: 2, src: "nominee", who: function (m) { return m.age >= 18; },
+      label: "A nominee on every account",
+      why: "Without a nominee, the family proves who inherits before a bank, fund or insurer pays out: months of papers.",
+      action: "Bank, mutual funds, provident fund, shares and policies: add or check the nominee in each app or branch." },
+    { id: "abha", kind: "todo", risk: 55, effort: 1, src: "abha", who: function (m) { return true; },
+      label: "ABHA health ID (Ayushman Bharat Health Account)",
+      why: "A free health ID that keeps reports and prescriptions in one place you control; it is not insurance and needs consent to share.",
+      action: "Make it with Aadhaar and a mobile number on abha.abdm.gov.in." },
+    { id: "digilocker", kind: "todo", risk: 50, effort: 1, src: "digilocker", who: function (m) { return true; },
+      label: "DigiLocker account",
+      why: "Government-issued copies of Aadhaar, PAN, marksheets and the driving licence, valid as originals, ready when a paper is lost.",
+      action: "Sign up on digilocker.gov.in or the DigiLocker app with Aadhaar." },
+    { id: "eia", kind: "todo", risk: 65, effort: 2, reach: 2, src: "eia", who: function (m, c) { return m.age >= 18 && (m.role === "me" || m.role === "partner" || c.policies > 0); },
+      label: "One e-insurance account (eIA) with every policy in it",
+      why: "An eIA is one free electronic account holding all your insurance policies and their nominees; one person keeps one, so a claim never starts with a hunt for papers.",
+      action: "Open it with one IRDAI-listed insurance repository (for example CAMSRep's Bima Central app; the list is on policyholder.gov.in), then ask each insurer to add its policy. Bima Sugam is coming but does not replace it yet." },
+    { id: "uan", kind: "todo", risk: 60, effort: 2, src: "epfo", who: function (m) { return !!m.salaried; },
+      label: "One UAN: old provident fund accounts merged, nominee set",
+      why: "Provident fund money left in an old employer's account is easy to lose and slow to claim; one number keeps it all together.",
+      action: "On the EPFO member portal: one account per person, transfer the old ones, and file the e-nomination." },
+    { id: "apaar", kind: "todo", risk: 40, effort: 2, src: "apaar", who: function (m) { return m.student; },
+      label: "APAAR ID (a lifelong student record)",
+      why: "One ID that carries marks and certificates from school to college; it needs your consent and is not compulsory.",
+      action: function (m) { return m.age < 18 ? "Ask the school: it makes the ID through UDISE+ with your written consent, and it appears in the child's DigiLocker."
+        : "Make it in DigiLocker (APAAR) with the college's details."; } },
+    { id: "pmjjby", kind: "todo", risk: 45, effort: 1, src: "jansuraksha", who: function (m) { return m.age >= 18 && m.age <= 50; },
+      label: "PMJJBY: ₹2 lakh life cover for about ₹436 a year",
+      why: "A cheap backstop paid by auto-debit, renewable to 55. It never replaces a term plan sized to your pay.",
+      action: "Turn it on in your bank's app or branch (the bank's PMJJBY form)." },
+    { id: "pmsby", kind: "todo", risk: 40, effort: 1, src: "jansuraksha", who: function (m) { return m.age >= 18 && m.age <= 70; },
+      label: "PMSBY: ₹2 lakh accident cover for ₹20 a year",
+      why: "Pays on accidental death or disability for less than a cup of tea a year. A backstop, not your health or term cover.",
+      action: "Turn it on in your bank's app or branch (the bank's PMSBY form)." },
+    { id: "vayvandana", kind: "todo", risk: 90, effort: 1, src: "pmjay", who: function (m) { return m.age >= 70; },
+      label: "Ayushman Vay Vandana card: ₹5 lakh a year of hospital cover",
+      why: "Every person aged 70 or more qualifies, with no income limit. Past 70, private cover is costly and limited.",
+      action: "Made with Aadhaar on the Ayushman app or beneficiary.nha.gov.in; helpline 14555." },
+    { id: "pmjay", kind: "option", risk: 30, effort: 1, src: "pmjay", who: function (m) { return m.role === "me"; },
+      label: "Ayushman Bharat PM-JAY: check if the family is listed",
+      why: "Free hospital cover for listed families. It depends on income, so check before you count on it.",
+      action: "Check on beneficiary.nha.gov.in or call 14555." },
+    { id: "sukanya", kind: "option", risk: 25, effort: 2, src: "sukanya", who: function (m) { return m.role === "kid" && m.age < 10 && m.sex !== "m"; },
+      label: function (m) { return m.sex === "f" ? "Sukanya Samriddhi: savings for a daughter" : "Sukanya Samriddhi, if she is a daughter"; },
+      why: "A government savings account for a girl under 10, with a fixed rate and a tax break. One choice among several for her future.",
+      action: "Open it at a post office or an authorised bank before she turns 10." },
+    { id: "npsvatsalya", kind: "option", risk: 20, effort: 2, src: "npsvatsalya", who: function (m) { return m.role === "kid" && m.age < 18; },
+      label: "NPS Vatsalya: a pension account started in childhood",
+      why: "From ₹1,000 a year, run by a parent; decades of growth before it is touched. An option, not a must.",
+      action: "Open it online through eNPS (npstrust.org.in) or at a bank." },
+    { id: "scss", kind: "option", risk: 25, effort: 2, src: "scss", who: function (m) { return m.age >= 60; },
+      label: "Senior Citizens' Savings Scheme",
+      why: "A government-backed deposit that pays interest every quarter: steady income at 60 and over. An option beside the others.",
+      action: "Open it at a post office or an authorised bank." },
+    { id: "helpers", kind: "option", risk: 35, effort: 2, src: "eshram", who: function (m, c) { return m.role === "me" && !c.staff; },
+      label: "Your helpers: their own safety net",
+      why: "If someone works in your home, e-Shram, PMSBY and Atal Pension Yojana give them a cheap safety net; you can help them sign up.",
+      action: "e-Shram on eshram.gov.in or a Common Service Centre; PMSBY and Atal Pension Yojana at their bank." },
+    { id: "eshram", kind: "todo", risk: 45, effort: 2, src: "eshram", who: function (m) { return m.role === "help"; },
+      label: "e-Shram card for each helper",
+      why: "The national register of informal workers: free, and the way into accident cover and future schemes.",
+      action: "Help them register on eshram.gov.in with Aadhaar, or at a Common Service Centre." },
+    { id: "pmsby-help", kind: "todo", risk: 40, effort: 1, src: "jansuraksha", who: function (m) { return m.role === "help"; },
+      label: "PMSBY for each helper: ₹2 lakh accident cover for ₹20 a year",
+      why: "An accident at work would otherwise fall on their family alone.",
+      action: "At their bank: the PMSBY form, auto-debit from their account." },
+    { id: "apy", kind: "option", risk: 30, effort: 2, src: "apy", who: function (m) { return m.role === "help"; },
+      label: "Atal Pension Yojana for a helper aged 18 to 40",
+      why: "A small fixed pension from 60, paid in by monthly auto-debit.",
+      action: "At their bank: the Atal Pension Yojana form." },
+    { id: "lostmoney", kind: "option", yearly: true, risk: 30, effort: 1, src: "udgam", who: function (m) { return m.role === "me"; },
+      label: "Find money the family has forgotten (once a year)",
+      why: "Old bank deposits, mutual fund folios and policy payouts go unclaimed; a yearly search costs minutes.",
+      action: "Bank deposits: RBI's UDGAM (udgam.rbi.org.in). Mutual funds: MITRA on mfcentral.com. Insurance: each insurer's unclaimed-amounts page." }
+  ];
+  var MAX_VITAL = 3;
+  function val(x, m) { return typeof x === "function" ? x(m) : x; }
+
+  // The members, from the profile the person already filled in. Nothing here is asked again.
+  function members(p, t) {
+    p = p || {}; var out = [], f = p.facts || {};
+    var meAge = ageOn(p.dob, t);
+    out.push({ key: "me", role: "me", name: "You", age: meAge === null ? 30 : meAge, salaried: !!p.salaried });
+    if ((p.pdob || p.pname) && f.partner !== false) {
+      var pa = ageOn(p.pdob, t);
+      out.push({ key: "partner", role: "partner", name: first(p.pname, "Partner"), age: pa === null ? 30 : pa, salaried: !!p.psalaried });
+    }
+    if (f.kids !== false) (Array.isArray(p.kids) ? p.kids : []).forEach(function (k, i) {
+      if (!k || !k.name) return; var a = ageOn(k.dob, t); if (a === null) return;
+      var slug = String(k.name).toLowerCase().replace(/[^a-z0-9 .'-]/g, "").trim().slice(0, 24);   // a name in any script still gets a key
+      out.push({ key: "kid:" + (slug || i + 1), role: "kid", name: first(k.name, "Child " + (i + 1)), age: a,
+        sex: k.sex === "f" || k.sex === "m" ? k.sex : "", student: a >= 3 && a <= 24 && k.student !== false });
+    });
+    (Array.isArray(p.parents) ? p.parents : []).forEach(function (q, i) {
+      if (!q) return; var a = q.dob ? ageOn(q.dob, t) : +q.age > 0 ? Math.round(+q.age) : null; if (a === null) return;
+      out.push({ key: "parent:" + i, role: "parent", name: first(q.name, i ? "Parent " + (i + 1) : "Parents"), age: a });
+    });
+    if (p.staff) out.push({ key: "help", role: "help", name: "Your helpers", age: 30 });
+    return out;
+  }
+
+  window.gmVitalIds = function (profile, today, state) {
+    var t = day(today), p = profile || {}, c = { policies: +p.policies || 0, staff: !!p.staff };
+    var st = state && typeof state === "object" ? state : G("gm_vital", {}) || {};
+    var region = p.region === "global" ? "global" : "local";
+    var ms = members(p, t), all = [];
+    ms.forEach(function (m) {
+      m.items = region === "global" ? [] : ITEMS.filter(function (it) { return it.who(m, c); }).map(function (it) {
+        var score = Math.round(it.risk * (it.reach || 1) / it.effort);   // reach: how many people one done item protects
+        var key = m.key + "|" + it.id, done = typeof st[key] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(st[key]);
+        if (it.yearly && done) done = (t - new Date(st[key])) < 365 * 864e5;   // the yearly search comes back after a year
+        var o = { id: it.id, key: key, member: m.key, who: m.name, label: val(it.label, m), why: it.why, action: val(it.action, m),
+          kind: it.kind, src: it.src, where: "IN", score: score, done: !!done };
+        all.push(o); return o;
+      });
+    });
+    var open = all.filter(function (x) { return !x.done; }).sort(function (a, b) {
+      return (a.kind === "todo" ? 0 : 1) - (b.kind === "todo" ? 0 : 1) || b.score - a.score;
+    });
+    var vital = [], seen = {};   // the vital few: the highest scores, one per kind of item, so three rows never repeat one task
+    open.forEach(function (x) { if (x.kind === "todo" && !seen[x.id] && vital.length < MAX_VITAL) { seen[x.id] = 1; vital.push(x); } });
+    var later = open.filter(function (x) { return vital.indexOf(x) < 0; });
+    var todos = all.filter(function (x) { return x.kind === "todo"; });
+    return { region: region, members: ms, items: all, vital: vital, later: later,
+      done: todos.filter(function (x) { return x.done; }).length, total: todos.length };
+  };
+
+  // The profile-shaped facts the engine reads, from what this device already holds (ask once: nothing new is asked).
+  window.gmVitalProfile = function () {
+    var P = window.P || {}, f = G("gm_facts", {}) || {}, l = G("gm_life", {}) || {}, r = G("gm_region", null);
+    var work = P.work && typeof P.work === "object" ? P.work.kind : "", pwork = P.pwork && typeof P.pwork === "object" ? P.pwork.kind : "";
+    var pol = (G("gm_mhealth", {}) || {}).policies, fx = G("gm_fixed", []);
+    var page = +l.page > 0 ? +l.page : f.parents70 ? 70 : 0, parents = [];
+    if (Array.isArray(P.parents)) parents = P.parents; else if (page) parents = [{ name: "Parents", age: page }];
+    var staff = !!f.staff || (Array.isArray(fx) && fx.some(function (x) { return x && /domestic help|maid|driver|\bcook\b|helper|nanny/i.test(String(x.name || "")); }));
+    return { name: P.name, dob: P.dob, pname: P.pname, pdob: P.pdob, kids: P.kids, parents: parents, facts: f,
+      salaried: f.salaried === true || work === "salaried" || work === "contract", psalaried: pwork === "salaried" || pwork === "contract",
+      policies: Array.isArray(pol) ? pol.length : 0, staff: staff, region: r === "global" ? "global" : "local" };
+  };
+  window.gmVitalNow = function () { return window.gmVitalIds(window.gmVitalProfile(), new Date()); };
+
+  // One tap marks an item done (or undoes it). Only the date is kept, under "member|item": never a number.
+  window.gmVitalDone = function (key) {
+    key = String(key || ""); if (!/^[a-z0-9:_ .'-]{1,40}\|[a-z0-9-]{1,20}$/i.test(key)) return;
+    var st = G("gm_vital", {}) || {};
+    if (st[key]) delete st[key]; else { var d = new Date(); st[key] = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+    S("gm_vital", st);
+    var open = !!document.querySelector("#sections details.gm-vital-later[open]");
+    if (typeof window.renderAll === "function") window.renderAll();
+    var v = window.gmVitalNow();
+    if (open) { var l = document.querySelector("#sections details.gm-vital-later"); if (l) l.open = true; }
+    if (typeof window.gmToast === "function") window.gmToast(st[key] ? v.done + " of " + v.total + " done for the family." : "Marked as not done.");
+  };
+  window.gmVitalOpen = function () {
+    if (typeof window.goTab === "function") window.goTab("life");
+    if (typeof window.gmCalmGo === "function") window.gmCalmGo(".gm-vital");
+  };
+
+  function rowHTML(x, withWho) {
+    return '<div class="gm-vital-i" data-item="' + esc(x.id) + '" data-done="' + (x.done ? "1" : "0") + '" data-kind="' + esc(x.kind) + '">'
+      + '<div class="gm-vital-tx"><div class="gm-vital-l">' + (withWho ? esc(x.who) + ": " : "") + esc(x.label) + (x.kind === "option" ? ' <span class="gm-vital-opt">option</span>' : "") + '</div>'
+      + '<div class="gm-vital-w">' + esc(x.why) + '</div><div class="gm-vital-a">' + esc(x.action) + '</div></div>'
+      + '<button type="button" class="gm-quiet gm-vital-b" data-gm="gmVitalDone" data-arg="' + esc(x.key) + '" aria-pressed="' + (x.done ? "true" : "false") + '">'
+      + (x.done ? "Undo" : "Done") + '</button></div>';
+  }
+  window.gmVitalHTML = function (v) {
+    v = v || window.gmVitalNow();
+    if (v.region === "global") return "";
+    var h = '<div class="road-col gm-vital" role="region" aria-label="Vital IDs for the family">'
+      + '<div class="road-h">Vital IDs for the family</div>'
+      + '<div class="gm-vital-win">' + (v.done >= v.total && v.total ? "All " + v.total + " done for the family. Check again once a year."
+        : v.done + " of " + v.total + " done for the family") + '</div>'
+      + '<div class="gm-vital-note">We never keep your numbers: only a tick, on this phone.</div>';
+    h += v.vital.map(function (x) { return rowHTML(x, true); }).join("");
+    var byM = v.members.map(function (m) {
+      var rest = m.items.filter(function (x) { return v.vital.indexOf(x) < 0; });
+      if (!rest.length) return "";
+      return '<div class="gm-vital-m" data-member="' + esc(m.key) + '"><div class="gm-vital-mh">' + esc(m.name) + (m.role === "help" ? "" : " · " + m.age) + '</div>'
+        + rest.map(function (x) { return rowHTML(x, false); }).join("") + '</div>';
+    }).join("");
+    if (byM) h += '<details class="gm-vital-later"><summary>Later (' + v.later.length + ') and done (' + v.done + ')</summary>' + byM
+      + '<button type="button" class="gm-quiet" data-gm="gmCalendar" data-arg="vital">Add the yearly check to my calendar</button></details>';
+    return h + '</div>';
+  };
+
+  // Where it is seen: the Life map (the family lives there), one line on Health (ABHA) and one on Money (the eIA and the cheap covers).
+  function lineHTML(cls, text) {
+    return '<div class="gm-vital-line ' + cls + '"><span>' + esc(text) + '</span> <button type="button" class="gm-link" data-gm="gmVitalOpen">Vital IDs</button></div>';
+  }
+  var _ra = window.renderAll;
+  if (typeof _ra === "function") window.renderAll = function () {
+    var r = _ra.apply(this, arguments);
+    try {
+      var box = document.getElementById("sections"); if (!box || typeof curTab === "undefined") return r;
+      var v = window.gmVitalNow(); if (v.region === "global" || !v.total) return r;
+      if (curTab === "life" && !box.querySelector(".gm-vital")) {
+        var into = box.querySelector("details.gm-calm-more > .gm-calm-in"), sec0 = box.querySelector(".section");
+        var after = !into && sec0 ? sec0.querySelector(":scope > .gm-how") || sec0.querySelector(":scope > .gm-hero") : null;   // the full layout: the hero still leads
+        if (after) after.insertAdjacentHTML("afterend", window.gmVitalHTML(v));
+        else if (into || sec0) {
+          (into || sec0).insertAdjacentHTML("afterbegin", window.gmVitalHTML(v));
+          var sm = box.querySelector("details.gm-calm-more > summary");   // the fold names what it holds
+          if (sm) sm.innerHTML = sm.innerHTML.replace(/More \((\d+)\)(\s*<span class="gm-calm-sum">· )/, function (_m, n, s) { return "More (" + (+n + 1) + ")" + s + "vital IDs, "; });
+        }
+      }
+      if (curTab === "cal" && !box.querySelector(".gm-vital-line")) {
+        var abha = v.items.filter(function (x) { return x.id === "abha"; }), ad = abha.filter(function (x) { return x.done; }).length;
+        var sec = box.querySelector(".section"); if (sec && abha.length) sec.insertAdjacentHTML("beforeend", lineHTML("gm-vital-abha",
+          "ABHA health IDs (free, keeps reports in one place): " + ad + " of " + abha.length + " in the family have one."));
+      }
+    } catch (e) { try { console.log(e); } catch (x) {} }
+    return r;
+  };
+  var _mh = window.gmMoneyHealthHTML;
+  if (typeof _mh === "function") window.gmMoneyHealthHTML = function () {
+    var h = _mh.apply(this, arguments);
+    try {
+      if (!h) return h; var v = window.gmVitalNow(); if (v.region === "global") return h;
+      var pick = v.items.filter(function (x) { return /^(eia|pmjjby|pmsby)$/.test(x.id); }); if (!pick.length) return h;
+      var left = pick.filter(function (x) { return !x.done; }).length;
+      var line = lineHTML("gm-vital-money", left ? "One e-insurance account for every policy, plus ₹2 lakh covers from ₹20 a year: " + left + " still to set up in the family."
+        : "Your e-insurance account and the low-cost covers are set up.");
+      var k = h.lastIndexOf("</div>"); return k > -1 ? h.slice(0, k) + line + h.slice(k) : h + line;
+    } catch (e) { return h; }
+  };
+  try {
+    var st = document.createElement("style"); st.id = "gmVitalCss";
+    st.textContent = ".gm-vital{margin:0 0 12px}"
+      + ".gm-vital-win{font-size:16px;font-weight:800;color:var(--text);margin:4px 0 2px}"
+      + ".gm-vital-note{font-size:13px;color:var(--muted);margin-bottom:8px}"
+      + ".gm-vital-i{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border)}"
+      + ".gm-vital-i[data-done='1'] .gm-vital-l{color:var(--muted);text-decoration:line-through}"
+      + ".gm-vital-tx{flex:1;min-width:0;overflow-wrap:anywhere}"
+      + ".gm-vital-l{font-size:16px;font-weight:700;color:var(--text);line-height:1.4}"
+      + ".gm-vital-w,.gm-vital-a{font-size:14px;color:var(--muted);line-height:1.5;margin-top:2px}"
+      + ".gm-vital-a{color:var(--text)}"
+      + ".gm-vital-opt{font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:0 6px}"
+      + ".gm-vital-b{min-height:44px;min-width:64px;flex:0 0 auto}"
+      + ".gm-vital-later > summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700;color:var(--text)}"
+      + ".gm-vital-mh{font-size:14px;font-weight:800;color:var(--text);margin:10px 0 0}"
+      + ".gm-vital-line{font-size:14px;color:var(--muted);line-height:1.5;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}"
+      + ".gm-vital-line .gm-link{min-height:44px}";
+    (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
