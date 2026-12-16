@@ -1125,7 +1125,7 @@ function gmTwoInsight(p){
   if(!any) return "Add each person’s balances and cover once, and this shows where the home is thin.";
   // life cover against each person's own need (gmLifeCover: the same figures as the Money hero and Pillars)
   var LC=window.gmLifeCover?gmLifeCover(p):[], gapOf=function(x){ var l=LC.filter(function(c){return c.key===(x.pro?"me":"partner");})[0]; return l&&l.need>0?l:null; };
-  var low=ppl.map(function(x){ return {x:x,l:gapOf(x)}; }).filter(function(z){return z.l&&z.l.gap>0;}).sort(function(a,b){return b.l.gap-a.l.gap;})[0];
+  var low=ppl.map(function(x){ return {x:x,l:gapOf(x)}; }).filter(function(z){return z.l&&z.l.gap>z.l.need*0.1;}).sort(function(a,b){return b.l.gap-a.l.gap;})[0];
   if(low){
     var lx=low.x, ll=low.l;
     return ll.have>0
