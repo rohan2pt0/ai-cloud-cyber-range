@@ -181,6 +181,14 @@ profile above (fake values) in each test. Build them in this order:
 
 ### Slice 5: the debt measure and the education SIP (F18, F20)
 
+**F18 fixed (2026-12-16):** the debt measure is `gmDebtScore`: 100, capped at 60 by any loan at 10% a year or more (the
+same line as step 3) and lowered as that balance nears six months of take-home, minus 2 points for each point of EMIs
+above 40% of take-home; the couple's home loan reads 100. Held by `test346.js`.
+
+**F20 fixed (2026-12-16):** one `gmEduGoal` feeds the Life map, Kids and the Derived panel: the typed cost (no fixed ₹25L),
+a level SIP said as "the same amount every month" (₹26,000 for the couple), and the two assumptions changeable under How
+we worked this out. Held by `test346.js`.
+
 - **Files:** `guiding-map/index.html` (the debt measure, 1350); `guiding-map/ops.js` (Life map children 2180–2191,
   `kidFund` 9954–9960, Ops `eduSip` 4985–4991).
 - **Fix:**
