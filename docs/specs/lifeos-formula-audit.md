@@ -167,6 +167,8 @@ profile above (fake values) in each test. Build them in this order:
 
 ### Slice 4: one retirement engine (F5, then F19 and F37)
 
+**F5 fixed (2026-12-16):** one engine, `gmRetirePlan` in `guiding-map/ops.js`, gives the vital few, Career and Two of you the same monthly figure, held by `guiding-map/tests/test345.js` (F19 and F37 still to do).
+
 - **Files:** `guiding-map/ops.js`: `gmVitals`' retire row (4194, 4213–4221), the Two of you retirement row,
   `needs()` (10088–10096); `guiding-map/index.html`: `fiNum` and its text (1316–1318, 1375).
 - **Fix:**
