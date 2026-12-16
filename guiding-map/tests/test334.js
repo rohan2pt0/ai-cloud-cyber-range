@@ -7,7 +7,9 @@ const fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom");
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const { budget, wordsShown } = require("./visual_budget"), BUD = budget("career");   // the limits live in governance/visual_budget.json and only go down
-const prof = () => ({ name: "Fake", dob: "1990-05-15", gross: 300000, net: 200000, exp: 120000, sav: 300000, earners: 2, partner: { gross: 150000, net: 110000 },
+// sav 2L (was 3L, test343 / audit F6): Career now counts the partner's take-home and the EMI, so 3L lasted exactly 6.0 months and
+// the runway card no longer led; 2L keeps the fixture's point (savings under six months come first) on the true runway.
+const prof = () => ({ name: "Fake", dob: "1990-05-15", gross: 300000, net: 200000, exp: 120000, sav: 200000, earners: 2, partner: { gross: 150000, net: 110000 },
   loans: [{ type: "Home Loan", name: "Home Loan", emi: 40000, who: "partner", remaining: 1000000, rate: 8.5, tenure: 120 }], ret: 60, example: false });
 // Every action the Career tab offered on origin/main before the change (collected with this same fake profile).
 const BEFORE = ["editProfile", "gmCarAdd", "gmCarDone", "gmCarGap", "gmCarLoad", "gmCarSet", "gmHelp", "stopPropagation"];
