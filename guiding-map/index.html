@@ -9057,22 +9057,45 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // Ask once (owner, 2026-11-11): the Life Map reads what the profile (setup) already knows when its own field is empty,
   // and a change to net worth or the emergency fund goes back to the profile. Ages come from birth dates, never typed twice.
   function profOK() { return typeof P !== "undefined" && P && !P.example; }
-  function fromProfileLine(label, valueText, money) {
+  // when (optional): how fresh the number is ("updated 3 days ago"), so a figure shown away from its one form says its age.
+  function fromProfileLine(label, valueText, money, when) {
     return '<div class="f-label gm-fromp" style="margin:10px 0">' + label + ': <b style="color:var(--text)">' + valueText + '</b> <span style="text-transform:none;letter-spacing:0">'
-      + (money ? 'from My numbers · <a href="#" class="gm-inl" onclick="gmOpenNums();return false">change</a>' : 'from your profile · <a href="#" class="gm-inl" onclick="editProfile();return false">change</a>') + '</span></div>';
+      + (money ? 'from My numbers' + (when ? ', ' + when : '') + ' · <a href="#" class="gm-inl" data-gm="gmOpenNums">change</a>'
+        : 'from your profile' + (when ? ', ' + when : '') + ' · <a href="#" class="gm-inl" onclick="editProfile();return false">change</a>') + '</span></div>';
+  }
+  // A money fact the profile does not hold yet: said once, with one tap to the one form that asks it (never an input here).
+  function notYetLine(label) {
+    return '<div class="f-label gm-fromp gm-notyet" style="margin:10px 0">' + label + ': <span style="text-transform:none;letter-spacing:0">not in My numbers yet · <a href="#" class="gm-inl" data-gm="gmOpenNums">add</a></span></div>';
   }
   // One place to change a money number: open My numbers where it is, never a second form.
   window.gmOpenNums = function () {
-    var go = function () { var d = document.querySelector("details.gm-nums"); if (d) { d.open = true; d.scrollIntoView({ block: "start" }); var i = d.querySelector("input"); if (i) i.focus(); } else editProfile(); };
+    var go = function () { var d = document.querySelector("details.gm-nums"); if (d) { for (var a = d; a; a = a.parentElement) if (a.tagName === "DETAILS") a.open = true; d.scrollIntoView({ block: "start" }); var i = d.querySelector("input"); if (i) i.focus(); } else editProfile(); };
     if (document.querySelector("details.gm-nums")) go(); else { goTab("life"); setTimeout(go, 60); }
   };
   function yrsSince(d) { var b = d ? new Date(d) : null; return b && !isNaN(b) ? String(Math.floor((Date.now() - b) / 31557600000)) : ""; }
+  // Ask once (lifeos-ask-once-numbers, 2026-12-16): income, net worth and the emergency fund live in the profile only.
+  // A value typed into the Life map before the profile held it (as a guest, or before set-up; never a worked example's) moves into the empty profile
+  // field once, then the old copy goes, so nothing saved is lost and nothing competes. A profile value always wins.
+  function lifeNumsMove(l) {
+    if (!profOK()) return l;
+    var moved = false, M = gmMoney(), two = typeof gmEarners === "function" && gmEarners(P) === 2;
+    var ex = G("gm_example_fields", {}) || {};   // a worked example's figure is never someone's own: it never moves into the profile
+    var has = function (k) { return !ex[k] && l[k] !== undefined && l[k] !== "" && num(l[k]) > 0; };
+    if (has("ef") && !num(P.sav)) { P.sav = Math.round(lakhs(l.ef) * 1e5); moved = true; delete l.ef; }
+    if (has("nw") && !num(P.nw) && !(M && (M.invest || M.netWorth))) { P.nw = Math.round(lakhs(l.nw) * 1e5); moved = true; delete l.nw; }
+    if (has("inc") && !num(P.gross) && !num(P.net) && !(two && (gmPartner(P).gross || gmPartner(P).net))) {
+      P.gross = Math.round(lakhs(l.inc) * 1e5 / 12); moved = true; delete l.inc;   // household gross a year (lakh) -> gross a month (rupees)
+    }
+    if (moved) { store("sovP", P); S_("gm_life", l); bustDerived(); }
+    return l;
+  }
   function life() {
     var l = G("gm_life", {}), pr = profOK() ? P : null;
     if (!pr) return l;
+    l = lifeNumsMove(l);
     var kid = (pr.kids || [])[0], fill = {
       age: yrsSince(pr.dob), sage: yrsSince(pr.pdob), k1: kid && kid.dob ? yrsSince(kid.dob) : "",
-      inc: pr.net ? String(Math.round(gmMoney().grossPay * 12 / 1e3) / 100) : "",   // both pays before tax: the benchmark's base
+      inc: gmMoney().grossPay > 0 ? String(Math.round(gmMoney().grossPay * 12 / 1e3) / 100) : "",   // both pays before tax: the benchmark's base
       nw: (function (m) { return m && (m.invest || m.netWorth) ? String(Math.round(m.netWorth / 1e3) / 100) : ""; })(gmMoney()),
       ef: pr.sav ? String(Math.round(num(pr.sav) / 1e3) / 100) : "",
       minc: pr.net ? String(num(pr.net)) : ""   // fixed costs are not filled here: from the profile they are spending PLUS loan EMIs (flowHTML)
@@ -9882,7 +9905,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
           + '</b> <span style="text-transform:none;letter-spacing:0">(from your profile)</span></div>';
         return;
       }
-      var pt = "";
+      var pt = "", money3 = ["inc", "nw", "ef"].indexOf(f[0]) >= 0;
       if (profOK()) {
         var M = gmMoney();   // the one money model: the same figures as Today and the budget
         if (f[0] === "inc") pt = M.grossPay ? rs(M.grossPay * 12) + " a year, both pays before tax" : "";
@@ -9891,10 +9914,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
           + (M.loans.needVal ? "; add your let-out flat’s value in Property to count it and its home loan" : "") + ")" : "";
         else if (f[0] === "ef") pt = num(P.sav) ? rs(P.sav) : "";
       }
+      // income, net worth and the emergency fund are asked in one place only (the profile, through My numbers): here they are
+      // shown with how fresh they are and one tap to change, or one tap to add, never a second input (lifeos-ask-once-numbers)
       if (pt) {
-        h += fromProfileLine(f[1].replace(/ \(.*$/, ""), pt, f[0] !== "inc");
+        h += fromProfileLine(f[1].replace(/ \(.*$/, ""), pt, f[0] !== "inc", money3 ? gmNumsAge().when : "");
         return;
       }
+      if (money3 && profOK()) { h += notYetLine(f[1].replace(/ \(.*$/, "")); return; }
       h += '<label class="f-label">' + f[1] + exampleBadge(f[0]) + '</label><input inputmode="decimal" value="' + esc(l[f[0]] === undefined ? "" : l[f[0]])
         + '" placeholder="' + f[2] + '" onchange="gmLifeSet(\'' + f[0] + '\',this.value)">'
         + saneWarn(f[0], l[f[0]]);

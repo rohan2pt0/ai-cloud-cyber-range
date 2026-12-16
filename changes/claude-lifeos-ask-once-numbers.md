@@ -1,0 +1,1 @@
+Life OS: income, net worth and the emergency fund are asked once, in My numbers; the Life map shows them with how fresh they are and one tap to change, and moves an older Life map copy into the profile once (lifeos-ask-once-numbers).
