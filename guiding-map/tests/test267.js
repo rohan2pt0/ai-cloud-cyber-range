@@ -29,9 +29,10 @@ setTimeout(() => {
   const text = () => d.getElementById("sections").textContent;
   ok("the money card says the rupees a month are not tracked", text().indexOf("\u20b990,000 a month not tracked") >= 0, text().slice(0, 400));
   const fix = d.querySelectorAll(".flowleak .flowfix");
-  // savings 4,00,000 < 6 months of spending (5,40,000): emergency cover comes first, then a SIP
+  // savings 4,00,000 < 6 months of spending with the EMI (6 x 1,10,000 = 6,60,000; audit F4, test342): the money is not
+  // known yet, never counted as saved (F2); if it is free, the emergency fund comes first, then a SIP
   ok("one fix line puts the untracked rupees into the emergency fund first, then a SIP",
-    fix.length === 1 && /Put \u20b990,000 a month into the emergency fund/.test(fix[0].textContent) && /\u20b91,40,000 to go/.test(fix[0].textContent) && /then into a SIP/.test(fix[0].textContent),
+    fix.length === 1 && /Not known yet/.test(fix[0].textContent) && /into the emergency fund/.test(fix[0].textContent) && /\u20b96,60,000, \u20b92,60,000 to go/.test(fix[0].textContent) && /then into a SIP/.test(fix[0].textContent),
     fix.length + " :: " + (fix[0] ? fix[0].textContent : ""));
   // 3. when the plan leaves nothing over, there is no leakage line
   w.localStorage.setItem("gm_life", JSON.stringify({ fSip: 90000 }));

@@ -11,7 +11,9 @@ function p2(x) { return x < 10 ? "0" + x : "" + x; }
 function iso(d) { return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }
 const daysAgo = (n) => iso(new Date(Date.now() - n * 86400000));
 const extra = { gm_sync_cfg: { url: "https://hub.securax.localhost/sync", key: "access", user: "fake" },
-  gm_sync_last: iso(new Date()), gm_sync_fails: 0, gm_last_export: daysAgo(60) };
+  gm_sync_last: iso(new Date()), gm_sync_fails: 0, gm_last_export: daysAgo(60),
+  // a typed SIP: only saving the person has named counts (audit F2, test342), so investments sit in their band (20%)
+  gm_life: { fSip: 40000 } };
 function boot(pr, more) {
   return new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
     beforeParse(w) {

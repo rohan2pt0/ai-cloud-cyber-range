@@ -4669,7 +4669,7 @@
         var L0 = gmLens({ value: 0, base: base, baseName: "take-home", lo: lo, hi: hi, kind: kind });
         return '<div class="meter" data-state="unknown"><div class="meter-top"><span>' + label + '</span>'
           + '<span class="meter-val">' + gmRupee(V.unknown) + ' a month <b class="meter-status" style="color:var(--muted)">Not known</b></span></div>'
-          + '<div class="meter-sub">Not tracked: is it saved or spent?</div>'
+          + '<div class="meter-sub">' + gmRupee(V.unknown) + ' ' + basePhrase + ' is not tracked: is it saved or spent?</div>'
           + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"></div></div>'
           + '<div class="meter-healthy">Healthy: ' + health(L0) + '</div>'
           + '<div class="meter-note">' + esc(note) + '</div></div>';

@@ -30,8 +30,10 @@ setTimeout(() => {
   ok("the five vital keys are saving rate, fixed costs, EMI load, emergency months and retirement",
     KEYS.every(k => keys.indexOf(k) >= 0), keys.join(" | "));
   ok("each row carries its rupee amount, healthy band in rupees and a rupee gap from gmLens",
-    house.every(r => /^₹/.test(r.amount) && /^(Target )?₹/.test(r.band) && typeof r.gapValue === "number"
-      && (r.gap === "" || /₹/.test(r.gap))), JSON.stringify(house.map(r => [r.key, r.amount, r.band, r.gap])));
+    // audit F2/F23: a floor reads "at least ₹", a ceiling "up to ₹"; with no plan typed the saving row says the money is not known
+    house.every(r => /^₹/.test(r.amount) && typeof r.gapValue === "number" && (r.key === "saving rate" && r.status === "Not known"
+      ? / not known yet$/.test(r.amount) && r.band === "" : /^(Target |at least |up to )?₹/.test(r.band) && (r.gap === "" || /₹/.test(r.gap)))),
+      JSON.stringify(house.map(r => [r.key, r.amount, r.band, r.gap])));
   // review fix: a lump sum (the retirement pot, an emergency shortfall) never outranks a monthly gap raw; rows rank by rupees a month
   ok("rows are ranked by rupees a month at stake, biggest first",
     house.every((r, i) => i === 0 || house[i - 1].monthly >= r.monthly), house.map(r => r.monthly).join(", "));
