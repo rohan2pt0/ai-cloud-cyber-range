@@ -1,5 +1,9 @@
 # Life OS formula audit (2026-12-16)
 
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🔴 Not built yet.** An audit, not a build (2026-12-16): 47 Life OS findings ranked by risk, reach and effort, with five fix slices; the light turns green as queue lifeos-formula-fixes ships them. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
 A read-only audit of the Life OS numbers: the formulas, the words around them, what the app asks twice and what it
 could work out alone. The owner asked for it on 2026-12-16: "many logical and dynamic formula errors ... make it as
 autonomous, accurate, logical and smart as it can be, with the least friction; 80/20."
