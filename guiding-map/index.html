@@ -546,6 +546,8 @@ header{background:var(--navy);padding:13px 16px;display:flex;align-items:center;
 .step input{width:17px;height:17px;margin:1px 0 0;accent-color:var(--green);flex-shrink:0;}
 .step-t{font-size:11.5px;line-height:1.55;color:var(--text);}
 .step.done .step-t{color:var(--muted);text-decoration:line-through;}
+.step.step-rule{padding-inline-start:26px;}
+.step.step-rule .step-t{font-style:italic;color:var(--muted);}
 .tip-box{background:var(--tealBg);border-radius:10px;padding:11px 13px;font-size:11px;color:var(--teal);line-height:1.65;margin-top:10px;}
 .tip-box strong{color:#0a5a52;}
 .m-actions{display:flex;gap:10px;margin-top:16px;}
@@ -2036,7 +2038,16 @@ function kidStage(k){
 // ============== PROGRESS / POINTS / ARCHIVE ==============
 function key(t,id){return t+":"+id;}
 function checkedArr(t,id){return S.checked[key(t,id)]||[];}
-function sysPct(item,t){var c=checkedArr(t,item.id).length;return item.steps.length?Math.round(c/item.steps.length*100):0;}
+// A rule is a principle to keep ("Accept the asymmetry"), not a task to finish (friction step-rule-as-task): it shows
+// without a checkbox and is not counted, so a sheet whose tasks are all done reads complete. Conservative: it must open
+// with a rule word, and one that also asks for an act ("... - write it where you shop", "Remember to call") stays a task.
+// A tick stored on a step that is now a rule is kept, only left out of the count.
+var STEP_RULE=/^\s*(?:never|always|accept|remember|avoid|don'?t|do not)\b|^\s*[\w-]*\s+rule\s*:|^\s*80\/20\s*:/i;
+var STEP_RULE_ACT=/[\u2014:;,-]\s*(?:write|put|set|add|note|open|buy|book|call|tell|list|mark)\b|^\s*(?:remember|always|never)\s+to\b/i;
+function stepIsRule(s){ var t=String(s==null?"":s).replace(/<[^>]+>/g,"").trim(); return STEP_RULE.test(t)&&!STEP_RULE_ACT.test(t); }
+function taskSteps(item){ var out=[]; (item&&item.steps||[]).forEach(function(s,i){ if(!stepIsRule(s)) out.push(i); }); return out; }
+function tasksDone(t,item){ var tk=taskSteps(item); return checkedArr(t,item.id).filter(function(i){ return tk.indexOf(i)>=0; }).length; }
+function sysPct(item,t){var n=taskSteps(item).length;return n?Math.round(tasksDone(t,item)/n*100):0;}
 // A measure whose goal is exactly its checklist has nothing to type: the boxes count it.
 function countsItself(k){ return !!(k&&k.steps&&k.steps.length&&k.base===0&&k.goal===k.steps.length); }
 function kVal(k){ if(k.auto) return k.val; if(countsItself(k)) return checkedArr("k",k.id).length; var v=S.vals[k.id]; return (v===undefined)?k.val:v; }
@@ -2408,7 +2419,7 @@ function cardK(i){
   // One bar, one true thing (pillars-bar-mixes): the bar and its word follow the number alone, so 100% is a full bar;
   // the plan steps ticked stay a separate small count below it. The scores still blend both (combinedPct).
   var k=KPIs[i]; var cp=kPct(k); var st=statusOf(cp); var mt=metricType(k);
-  var kdone=checkedArr("k",k.id).length, ktot=k.steps?k.steps.length:0;   // say "N of M steps", never a bare percent
+  var kdone=tasksDone("k",k), ktot=taskSteps(k).length;   // say "N of M steps", never a bare percent
   var units={ppl:"people",str:"streams",mo:"months",x:"\u00D7 today's income",bks:"books",lang:"languages",hrs:"hours",min:"minutes",done:"done"};
   var unit=units[k.unit]||k.unit;
   // Calm by default: an untouched card invites once; the progress line appears only once a step is ticked (kz1-pillars-badges).
@@ -2442,7 +2453,7 @@ function cardR(i){
    +'<div class="badges">'+(r.pareto?'<span class="cb cb-p" title="One of the vital few">\u2605</span>':'')+'</div>'
    +'<div class="kv"><span class="gm-glyph"><i>'+(window.gmLineIcon?gmLineIcon(r.icon):r.icon)+'</i></span>'+(p>0?' '+p+'<span class="ku">%</span>':'')+'</div>'
    +'<div class="kl">'+r.label+'</div>'
-   +'<div class="sys-prog">'+checkedArr("r",r.id).length+' of '+r.steps.length+' done</div>'
+   +'<div class="sys-prog">'+tasksDone("r",r)+' of '+taskSteps(r).length+' done</div>'
    +statusHTML(p>=75?"Covered":p>0?"Partial":"Not started", p>=75?"var(--green)":p>0?"var(--amber)":"var(--muted)")
    +(first?'<div class="gm-start">Start here \u2192</div>':'')
    +'<div class="ptrack"><div class="pfill" style="width:'+p+'%"></div></div></div>';
@@ -3082,7 +3093,7 @@ function renderModalBody(){
   var item=isK?KPIs[actIdx]:RISKS[actIdx];
   document.getElementById("m_t").textContent=item.label;
   var sp=sysPct(item,actType);
-  document.getElementById("m_s").textContent=isK?("Now: "+kVal(item)+item.unit+"  \u2192  2030 goal: "+item.goal+item.unit+"  \u00B7  System "+sp+"% complete"):("Coverage = checklist: "+sp+"% \u00B7 "+checkedArr("r",item.id).length+" of "+item.steps.length+" done");
+  document.getElementById("m_s").textContent=isK?("Now: "+kVal(item)+item.unit+"  \u2192  2030 goal: "+item.goal+item.unit+"  \u00B7  System "+sp+"% complete"):("Coverage = checklist: "+sp+"% \u00B7 "+tasksDone("r",item)+" of "+taskSteps(item).length+" done");
   var sl="";
   if(isK&&!item.auto&&countsItself(item)){
     sl='<div class="mval" id="mv">'+kVal(item)+item.unit+'</div>'
@@ -3104,6 +3115,7 @@ function renderModalBody(){
   var checked=checkedArr(actType,item.id);
   var sys='<div class="sys-box"><div class="sys-h">\u2699 '+item.sysT+'</div>'+(item.principle&&PRINCIPLES[item.principle]?'<div class="info" style="margin:8px 0 10px"><strong>Principle \u2014 '+item.principle.charAt(0).toUpperCase()+item.principle.slice(1)+':</strong> '+PRINCIPLES[item.principle]+'</div>':'')+'<div class="sys-d">'+item.sysD+'</div>';
   item.steps.forEach(function(s,si){
+    if(stepIsRule(s)){ sys+='<div class="step step-rule" data-si="'+si+'"><div class="step-t">'+s+'</div></div>'; return; }
     var done=checked.indexOf(si)>=0;
     sys+='<div class="step'+(done?" done":"")+'"><input type="checkbox" '+(done?"checked":"")+' onchange="tg(\''+actType+'\','+actIdx+','+si+')"><div class="step-t">'+s+'</div></div>';
   });
@@ -24172,6 +24184,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var steps = host.getElementsByClassName("step");
     for (var i = 0; i < steps.length; i++) {
       var step = steps[i], textNode = step.querySelector(".step-t");
+      if (/(^|\s)step-rule(\s|$)/.test(step.className)) continue;   // a rule is a principle to keep: no doer, no reminder
       var text = (textNode ? textNode.textContent : step.textContent) || "";
       var k = kindOf(text), box = null, boxes = [];
       if (k) box = k.note ? noteDoer(step, item.id + ":" + i) : namesDoer(step, item.id + ":" + i, k.n, k.what);

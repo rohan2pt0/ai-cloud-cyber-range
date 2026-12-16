@@ -16409,6 +16409,7 @@
     var steps = host.getElementsByClassName("step");
     for (var i = 0; i < steps.length; i++) {
       var step = steps[i], textNode = step.querySelector(".step-t");
+      if (/(^|\s)step-rule(\s|$)/.test(step.className)) continue;   // a rule is a principle to keep: no doer, no reminder
       var text = (textNode ? textNode.textContent : step.textContent) || "";
       var k = kindOf(text), box = null, boxes = [];
       if (k) box = k.note ? noteDoer(step, item.id + ":" + i) : namesDoer(step, item.id + ":" + i, k.n, k.what);
