@@ -20,7 +20,8 @@ function boot(pr, extra) {
 }
 const daily = {}; daily[dkey(new Date())] = ["ex", "mf", "fm"];
 const stack = {}; ["L0", "L1", "L2", "L3", "L4"].forEach((id) => { const o = {}; for (let i = 0; i < 40; i++) o[i] = true; stack[id] = o; });
-const doms = [boot(mixed), boot(good, { sovS: { daily: daily }, gm_stack: stack })];
+// a typed SIP: only named saving gets a verdict (audit F2, test342), so the saving tile is the number that is fine
+const doms = [boot(mixed, { gm_life: { fSip: 60000 } }), boot(good, { sovS: { daily: daily }, gm_stack: stack })];
 setTimeout(() => {
   const [m, g] = doms.map(x => { x.window.goTab("today"); return x.window; });
   const md = m.document, ms = md.querySelector("#sections .section.active"), md3 = ms.querySelector(".gm-d3");

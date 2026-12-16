@@ -26,7 +26,8 @@ setTimeout(() => {
   const svg = sec().querySelector("svg.gmsankey");
   ok("the flow is one inline SVG", !!svg, svg && svg.outerHTML.slice(0, 80));
   ok("the SVG is described for a screen reader", !!svg && (svg.getAttribute("aria-label") || "").length > 20, svg && svg.getAttribute("aria-label"));
-  ok("the status words are present, with words not colour alone", /Healthy|In range/.test(text()) && /Low/.test(text()), text().slice(0, 400));
+  // audit F2 (test342): with gm_life empty, saving and guilt-free say "Not known" in words, not a false "Low"
+  ok("the status words are present, with words not colour alone", /Healthy|In range/.test(text()) && /Low|Not known/.test(text()), text().slice(0, 400));
   ok("no purple in the flow", !!svg && !/#6d28d9|purple|#7c3aed|#8b5cf6|#a855f7/i.test(svg.outerHTML), svg && svg.outerHTML.slice(0, 200));
   // no income at all: an empty state, not a 100% guilt-free bar
   w.localStorage.setItem("gm_life", JSON.stringify({ inc: "24" }));

@@ -1697,11 +1697,15 @@
     var netWorth = invest + Math.max(0, num(P.sav)) + L.propEq - L.other + gold;
     var two2 = typeof gmEarners === "function" && gmEarners(P) === 2, a = typeof gmMine === "function" ? gmMine(P) : {}, b = two2 ? gmPartner(P) : {};
     var sum = function (k) { return (num(a[k]) || 0) + (num(b[k]) || 0); }, ret = sum("epf") + sum("nps") + sum("ppf"), funds = sum("mf"), cash = Math.max(0, num(P.sav)) + sum("fd");
+    // the plan as typed (gm_life), not life(): life() reads gmMoney, so it would loop
+    var V = null; try { V = gmMoneyView(P, G("gm_life", {}), "household"); } catch (e) { V = null; }
     var mix = [["Homes you own", L.letVal], ["Retirement (EPF, NPS, PPF)", ret], ["Funds and stocks", funds + Math.max(0, invest - ret - funds - sum("fd"))], ["Cash and FDs", cash], ["Gold", gold]]
       .filter(function (x) { return x[1] > 0; });
     return {
       salary: salary, rent: rent.gross, rentPlan: Math.round(rent.plan), income: income, grossPay: grossPay, spend: spend, fixed: r ? r.fixed : 0, ending: r ? r.ending || 0 : 0,
-      left: income - spend, save: income > 0 && spend > 0 ? Math.round((income - spend) / income * 100) : null,
+      left: income - spend, surplusPct: income > 0 && spend > 0 ? Math.round((income - spend) / income * 100) : null,
+      // the saving rate is only what the person has named (audit F2): null while it is not known, the Money tab's own figure after
+      save: V && V.known ? V.savePct : null, saveKnown: !!(V && V.known), unknown: V ? V.unknown : 0,
       buffer: rw, invest: invest, netWorth: netWorth, loans: L, gold: gold, mix: mix
     };
   };
@@ -1723,7 +1727,7 @@
     var row = function (lab, b, a, f) { var up = a > b, same = Math.abs(a - b) < 1e-9, cls = same ? "" : up ? "sx-state-good" : "sx-state-low";
       return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13px"><span>' + lab + '</span><span>' + f(b) + ' → <b class="' + cls + '" style="padding:0 6px;border-radius:6px">' + f(a) + (same ? "" : up ? " ▲" : " ▼") + '</b></span></div>'; };
     box.innerHTML = row("Buffer", r.before.months, r.after.months, function (v) { return mo(v) + " months"; })
-      + row("Saving rate", r.before.save, r.after.save, function (v) { return v + "%"; })
+      + row("Left after spending", r.before.save, r.after.save, function (v) { return v + "% of what comes in"; })
       + row("Net worth in 12 months", r.before.nw12, r.after.nw12, rs)
       + '<div style="font-size:11.5px;color:var(--muted)">Nothing was changed. Growth on investments is left out.</div>';
     [].forEach.call(document.querySelectorAll(".gm-wi-chip"), function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-k") === k ? "true" : "false"); });
@@ -2041,7 +2045,10 @@
   window.gmTreeRings = function () {
     var M = profOK() ? gmMoney() : null; if (!M || !(M.income > 0)) return "";
     var hist = scSeries().map(function (x) { return { m: x.month, r: Math.round((M.income - x.f - x.v) / M.income * 100) }; }).slice(-24);
-    var rings = hist.concat([{ m: "now", r: M.save === null ? 0 : M.save }]);
+    if (M.save === null && !hist.length)   // no ring is drawn from money nobody has named (audit F2): words and one action
+      return '<div class="gm-tree" style="margin:10px 0;font-size:12.5px;color:var(--muted)">A young tree: this month\u2019s saving is not known yet. '
+        + '<button type="button" class="btn-sm" data-gm="gmMoneySayWhere" style="min-height:44px">Say where it goes</button></div>';
+    var rings = M.save === null ? hist : hist.concat([{ m: "now", r: M.save }]);
     var now = rings[rings.length - 1].r, good = rings.filter(function (x) { return x.r >= 20; }).length;
     return '<div class="gm-tree" style="display:flex;align-items:center;gap:14px;margin:10px 0">'
       + SXWorld.treeRings(rings.map(function (x) { return x.r; }), 'Saving as tree rings: ' + rings.length + ' rings, this month ' + now + ' percent')
@@ -4247,11 +4254,50 @@
     if (!inBand) { gapValue = value > hiAmt ? value - hiAmt : loAmt - value;
       gap = value > hiAmt ? "bring down by " + gmRupee(gapValue) + " a month" : "add " + gmRupee(gapValue) + " a month"; }
     var amt = gmRupee(value), band = gmRupee(loAmt) + " to " + gmRupee(hiAmt);
+    // a floor and a ceiling are never a range (audit F23): "at least" the floor, "up to" the ceiling
+    var bandWords = kind === "ceiling" ? "up to " + gmRupee(hiAmt) : kind === "floor" ? "at least " + gmRupee(loAmt) : band;
     var sentence = amt + " a month (" + pct + "% of your " + baseName + "); healthy " + band + " (" + lo + " to " + hi + "%)"
       + (gap ? ", " + gap : " \u2014 healthy") + ".";
-    return { pct: pct, amt: amt, band: band, status: status, inBand: inBand, gap: gap, gapValue: gapValue, sentence: sentence };
+    return { pct: pct, amt: amt, band: band, bandWords: bandWords, status: status, inBand: inBand, gap: gap, gapValue: gapValue, sentence: sentence };
   }
   window.gmLens = gmLens;
+  /* ONE money view (audit 2026-12-16, F2 F3 F4): the figures every Money card reads, for the household or one earner, so
+     no two cards can disagree. Pure apart from the runway (the buffer's months and liquid cash), which reads the profile.
+     - base: the take-home of the view (plus rent, and a partner's EMI drawn as her own inflow): every % is of this;
+     - fixed: living costs + EMIs (the typed fixed-cost field holds both; else the profile's spending + the loan EMIs);
+     - saving: only what the person has said (to the emergency fund + to a SIP). Money nobody has named is "unknown",
+       never counted as saved, so the saving rate, step 5 and guilt-free get no verdict until it is answered (known: false);
+     - buffer: N months (6, or 12 for contract pay) of what the home must still pay in a bad month, EMIs included. */
+  function gmMoneyView(pr, l, view) {
+    pr = pr || {}; l = l || {};
+    var model = gmFlowModel(pr, l, view);
+    var sum = function (test) { return (model.outflows || []).reduce(function (a, x) { return a + (test(x) ? num(x.amt) : 0); }, 0); };
+    var named = { "Living costs": 1, "Family loan": 1, "Emergency fund": 1, "SIP": 1, "Not tracked": 1, "Left over": 1 };
+    var emi = sum(function (x) { return !named[x.label]; });   // every other outflow is a loan EMI
+    var living = sum(function (x) { return x.label === "Living costs"; });
+    var family = sum(function (x) { return x.label === "Family loan"; });
+    var ef = sum(function (x) { return x.label === "Emergency fund"; }), sip = sum(function (x) { return x.label === "SIP"; });
+    var pinIn = model.nodes.reduce(function (a, n) { return a + (n.id === "pin" ? n.value : 0); }, 0);
+    var base = Math.max(0, num(model.net) + pinIn), typed = num(l.fEF) > 0 || num(l.fSip) > 0;
+    var fixed = living + emi, spend = fixed + family, save = ef + sip;
+    var rest = Math.max(0, base - spend - save), known = typed || rest <= 0;   // nothing left over: nothing is unaccounted
+    var pc = function (v) { return base > 0 ? Math.round(v / base * 100) : 0; };
+    // the buffer: the runway's months and its monthly gap (it knows pay that stays and the real spend); one earner's view
+    // takes that earner's share of it
+    var rw = null; try { rw = pr === window.P && typeof gmRunway === "function" ? gmRunway() : null; } catch (e) { rw = null; }
+    var two = typeof gmEarners === "function" && gmEarners(pr) === 2, mine = typeof gmMine === "function" ? gmMine(pr) : {}, part = two && typeof gmPartner === "function" ? gmPartner(pr) : {};
+    var houseNet = (num(mine.net) || num(pr.net)) + num(part.net), vNet = model.view === "me" ? (num(mine.net) || num(pr.net)) : model.view === "partner" ? num(part.net) : houseNet;
+    var share = model.view === "household" ? 1 : (houseNet > 0 ? Math.min(1, vNet / houseNet) : 1);
+    var bufMonths = rw ? rw.target : 6, bufMonthly = Math.round(rw && rw.gapM > 0 ? rw.gapM * share : spend);
+    var liquid = Math.round((rw ? rw.liquid : Math.max(0, num(pr.sav))) * share), bufTarget = bufMonths * bufMonthly;
+    return { view: model.view, base: base, baseName: model.view === "partner" ? "partner's take-home" : model.view === "me" ? "your take-home" : "take-home",
+      living: living, emi: emi, family: family, fixed: fixed, fixedPct: pc(fixed), spend: spend,
+      known: known, save: known ? save : null, savePct: known ? pc(save) : null,
+      unknown: known ? 0 : rest, free: known ? rest : null, freePct: known ? pc(rest) : null,
+      bufMonths: bufMonths, bufMonthly: bufMonthly, bufTarget: bufTarget, liquid: liquid, bufGap: Math.max(0, bufTarget - liquid),
+      starter: bufMonthly, model: model };
+  }
+  window.gmMoneyView = function (view) { return window.P ? gmMoneyView(window.P, life(), view || "household") : null; };
   /* The vital few at 40,000 feet (owner lens-cockpit): five numbers for the household or one earner, each with its
      rupee amount, healthy band and gap from the same gmLens the meters use, ranked by rupees at stake. Pure: it reads
      gmFlowModel so Household, You and Partner never disagree with the picture below. Bands: saving 15-20% floor,
@@ -4259,20 +4305,9 @@
      age ladder. */
   function gmVitals(pr, l, view) {
     pr = pr || {}; l = l || {};
-    var model = gmFlowModel(pr, l, view);
-    var members = typeof gmMembers === "function" ? gmMembers(pr) : [{ net: num(pr.net), gross: num(pr.gross) }];
-    var houseNet = members.reduce(function (a, m) { return a + (num(m && m.net) || 0); }, 0) || model.net;
-    view = model.view === "me" || model.view === "partner" ? model.view : "household";
-    var share = view === "household" ? 1 : (houseNet > 0 ? Math.min(1, model.net / houseNet) : 1);
-    var outflow = function (test) { return (model.outflows || []).reduce(function (a, x) { return a + (test(x) ? num(x.amt) : 0); }, 0); };
-    var emi = outflow(function (x) { return /EMI$/.test(x.label); });
-    var living = outflow(function (x) { return x.label === "Living costs"; });
-    var family = outflow(function (x) { return x.label === "Family loan"; });
-    var typedSave = outflow(function (x) { return x.label === "Emergency fund" || x.label === "SIP"; });
-    var net = Math.max(0, num(model.net));
-    var save = typedSave > 0 ? typedSave : Math.max(0, net - living - emi - family);
-    var spendM = Math.max(0, living + emi + family);
-    var liquid = Math.round(Math.max(0, num(pr.sav)) * share);
+    var V = gmMoneyView(pr, l, view), model = V.model;   // one money view: every card reads the same figures
+    view = V.view === "me" || V.view === "partner" ? V.view : "household";
+    var emi = V.emi, living = V.living, net = V.base, spendM = V.bufMonthly, liquid = V.liquid;
     var age = typeof gmAgeOf === "function" ? gmAgeOf(view === "partner" ? (pr.pdob || pr.dob) : pr.dob) : 0;
     var mult = typeof gmRetMult === "function" ? gmRetMult(age) : 2;
     var mine = typeof gmMine === "function" ? gmMine(pr) : {};
@@ -4283,28 +4318,37 @@
     var annual = num(model.gross) > 0 ? num(model.gross) * 12 : net * 12;
     var rows = [], add = function (key, label, o) {
       var L = gmLens(o);
-      rows.push({ key: key, label: label, value: o.value, base: o.base, amount: L.amt, band: L.band, gap: L.gap, gapValue: L.gapValue,
+      rows.push({ key: key, label: label, value: o.value, base: o.base, amount: L.amt, band: L.bandWords, gap: L.gap, gapValue: L.gapValue,
         inBand: L.inBand, status: L.status, sentence: L.sentence, fix: "" });
     };
-    add("saving rate", "Saving rate", { value: save, base: net, baseName: "take-home", lo: 15, hi: 20, kind: "floor" });
-    add("fixed costs", "Fixed costs", { value: living, base: net, baseName: "take-home", lo: 50, hi: 60, kind: "ceiling" });
+    add("saving rate", "Saving rate", { value: V.known ? V.save : 0, base: net, baseName: "take-home", lo: 15, hi: 20, kind: "floor" });
+    add("fixed costs", "Fixed costs", { value: V.fixed, base: net, baseName: "take-home", lo: 50, hi: 60, kind: "ceiling" });
     add("emi load", "EMI load", { value: emi, base: net, baseName: "take-home", lo: 0, hi: 40, kind: "ceiling" });
-    add("emergency months", "Emergency fund", { value: liquid, base: spendM, baseName: "monthly spending", lo: 600, hi: 1200, kind: "range" });
+    var bufLo = V.bufMonths * 100, bufHi = Math.max(1200, bufLo);
+    add("emergency months", "Emergency fund", { value: liquid, base: spendM, baseName: "monthly spending", lo: bufLo, hi: bufHi, kind: "range" });
+    // Money nobody has named is not saving: the row says so in rupees and asks one question, with no verdict (F2).
+    if (!V.known) rows.forEach(function (r) {
+      if (r.key !== "saving rate") return;
+      r.value = null; r.amount = V.unknown > 0 ? gmRupee(V.unknown) + " a month not known yet" : "Not known yet";
+      r.band = ""; r.gap = "is it saved or spent?"; r.inBand = false; r.status = "Not known"; r.gapValue = V.unknown;
+      r.sentence = r.amount + ": say where it goes to see your saving rate.";
+    });
     add("retire", "On track to retire", { value: pot, base: annual, baseName: "a year's pay", lo: mult * 100, hi: mult * 100, kind: "floor" });
     // The emergency row speaks in months, not in a percentage of one month's spending.
     rows.forEach(function (r) {
       if (r.key !== "emergency months") return;
-      var low = Math.round(spendM * 6), high = Math.round(spendM * 12);
+      var low = V.bufTarget, high = Math.round(spendM * bufHi / 100);
       r.band = gmRupee(low) + " to " + gmRupee(high);
-      r.gap = r.gapValue > 0 ? (liquid < low ? gmRupee(low - liquid) + " short of six months" : gmRupee(liquid - high) + " above twelve months") : "";
+      r.gap = r.gapValue > 0 ? (liquid < low ? gmRupee(low - liquid) + " short of " + V.bufMonths + " months" : gmRupee(liquid - high) + " above " + (bufHi / 100) + " months") : "";
     });
     var fixOf = {
-      "saving rate": function (r) { return "Move " + gmRupee(r.gapValue) + " more a month into saving and investing."; },
+      "saving rate": function (r) { return V.known ? "Move " + gmRupee(r.gapValue) + " more a month into saving and investing."
+        : "Say where " + gmRupee(V.unknown) + " a month goes: into saving, or spent. Until then your saving rate is not known."; },
       "fixed costs": function (r) { return "Bring fixed bills down by " + gmRupee(r.gapValue) + " a month."; },
       "emi load": function (r) { return "Bring EMIs down by " + gmRupee(r.gapValue) + " a month."; },
-      "emergency months": function (r) { return liquid > Math.round(spendM * 12)
-        ? "Move " + gmRupee(liquid - Math.round(spendM * 12)) + " from the emergency fund into long-term saving."
-        : "Add " + gmRupee(r.gapValue) + " to the emergency fund to reach six months of spending."; },
+      "emergency months": function (r) { return liquid > Math.round(spendM * bufHi / 100)
+        ? "Move " + gmRupee(liquid - Math.round(spendM * bufHi / 100)) + " from the emergency fund into long-term saving."
+        : "Add " + gmRupee(r.gapValue) + " to the emergency fund to reach " + V.bufMonths + " months of spending (" + gmRupee(V.bufTarget) + ", EMIs included)."; },
       "retire": function (r) { return "Put " + gmRupee(r.monthly) + " a month toward retirement to reach the target by " + retAge + "."; }
     };
     // Lump sums and monthly amounts never compete raw (review fix): the retirement target is a pot, so its gap is spread over
@@ -4338,7 +4382,7 @@
     var rowHTML = function (r) {
       return '<div class="gm-vital-row" style="padding:7px 0;border-top:1px solid var(--border)">'
         + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span>' + esc(r.label) + '</span><span><b>' + esc(r.amount) + '</b></span></div>'
-        + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (/^Target /.test(r.band) ? "" : "Healthy ") + esc(r.band) + (r.gap ? ' \u00b7 ' + esc(r.gap) : ' \u00b7 within the band') + '</div></div>';
+        + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (r.band ? (/^Target /.test(r.band) ? "" : "Healthy: ") + esc(r.band) : "") + (r.gap ? (r.band ? ' \u00b7 ' : "") + esc(r.gap) : ' \u00b7 healthy') + '</div></div>';
     };
     return '<div class="road-col gm-vitals" id="gmVitCard" data-view="' + view + '" style="margin:10px 0">'
       + '<div style="font-weight:800;font-size:13.5px">The vital few \u00b7 ' + head + '</div>'
@@ -4693,47 +4737,42 @@
   // The three meters follow the chosen view, so a partner reads her own take-home, not the household's. Reads the same
   // model the panels draw; keeps exactly three meters whatever the view (owner 2026-12-03, queue money-truth).
   function flowMetersHTML(view) {
-    var l = life(), pr = profOK() ? P : null, raw = G("gm_life", {});
-    var emis = pr ? (pr.loans || []).reduce(function (a, x) { return a + num(x && x.emi); }, 0) : 0;
-    var model = gmFlowModel(pr || {}, raw, view);
-    var pinIn = model.nodes.reduce(function (a, n) { return a + (n.id === "pin" ? n.value : 0); }, 0);
-    var base = model.net + pinIn;
-    var pc = function (v) { return base > 0 ? Math.round(v / base * 100) : 0; };
-    var typedFixed = num(raw.fFixed);
-    var living = typedFixed ? Math.max(0, typedFixed - emis) : (pr ? num(pr.exp) : 0);
-    var loan = num(raw.fLoan), ef = num(raw.fEF), sip = num(raw.fSip);
-    var save = ef + sip;
-    if (!ef && !sip && pr) save = Math.max(0, base - living - emis);
-    var fixedMeter = living + emis;
-    var free = Math.max(0, base - fixedMeter - loan - save);
-    var fixPct = pc(fixedMeter), savRate = pc(save), freePct = pc(free);
+    var pr = profOK() ? P : null, raw = G("gm_life", {});
+    var V = gmMoneyView(pr || {}, raw, view), base = V.base;   // one money view: the same figures as the vital few and the steps
     var nm = ownNames();
-    var basePhrase = view === "partner" ? ("of " + esc(nm.partner) + "'s take-home") : "of your take-home";
+    var basePhrase = (view === "partner" ? ("of " + esc(nm.partner) + "'s take-home") : "of your take-home") + " (" + gmRupee(base) + ")";
     // A band meter: the healthy range is a soft grey band; your value is a dot; only the status word carries colour.
     function meter(label, val, lo, hi, kind, note) {
+      var health = function (L) { return kind === "range" ? L.band + " (" + lo + "\u2013" + hi + "%)" : L.bandWords + " (" + (kind === "ceiling" ? hi : lo) + "%)"; };
+      var cl = function (p) { return Math.max(0, Math.min(100, p)); };
+      if (val === null) {   // money nobody has named: no verdict, no dot, one question (audit F2)
+        var L0 = gmLens({ value: 0, base: base, baseName: "take-home", lo: lo, hi: hi, kind: kind });
+        return '<div class="meter" data-state="unknown"><div class="meter-top"><span>' + label + '</span>'
+          + '<span class="meter-val">' + gmRupee(V.unknown) + ' a month <b class="meter-status" style="color:var(--muted)">Not known</b></span></div>'
+          + '<div class="meter-sub">' + gmRupee(V.unknown) + ' ' + basePhrase + ' is not tracked: is it saved or spent?</div>'
+          + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"></div></div>'
+          + '<div class="meter-healthy">Healthy: ' + health(L0) + '</div>'
+          + '<div class="meter-note">' + esc(note) + '</div></div>';
+      }
       var L = gmLens({ value: val, base: base, baseName: "take-home", lo: lo, hi: hi, kind: kind });
       var col = L.inBand ? "var(--green)" : L.status === "High" ? "var(--red)" : "var(--amber)";
-      var cl = function (p) { return Math.max(0, Math.min(100, p)); };
-      var loAmt = Math.round(base * lo / 100), hiAmt = Math.round(base * hi / 100);
-      var health = kind === "ceiling" ? "up to " + gmRupee(hiAmt) + " (" + hi + "%)"
-        : kind === "floor" ? "at least " + gmRupee(loAmt) + " (" + lo + "%)"
-        : gmRupee(loAmt) + " to " + gmRupee(hiAmt) + " (" + lo + "\u2013" + hi + "%)";
       return '<div class="meter" data-state="' + (L.inBand ? "good" : L.status === "High" ? "low" : "watch") + '"><div class="meter-top"><span>' + label + '</span>'
         + '<span class="meter-val">' + L.amt + ' a month <b class="meter-status" style="color:' + col + '">' + L.status + '</b></span></div>'
         + '<div class="meter-sub">' + L.pct + '% ' + basePhrase + '</div>'
         + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"></div>'
         + '<div class="meter-dot" style="left:' + cl(L.pct) + '%"><span class="meter-you"' + (cl(L.pct) < 15 ? ' data-edge="start"' : cl(L.pct) > 85 ? ' data-edge="end"' : '') + '>You ' + L.pct + '%</span></div></div>'
-        + '<div class="meter-healthy">' + L.status + ': ' + health + ' \u00b7 ' + L.band + ' (' + lo + '\u2013' + hi + '%)</div>'
+        + '<div class="meter-healthy">Healthy: ' + health(L) + '</div>'
         + '<div class="meter-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>'
         + (L.gap ? '<div class="meter-gap">' + esc(L.gap) + '</div>' : "")
         + '<div class="meter-note">' + esc(note) + '</div></div>';
     }
-    return meter("Fixed costs", fixedMeter, 50, 60, "ceiling",
+    var fixPct = V.fixedPct, ask = V.unknown > 0 ? gmRupee(V.unknown) + " a month" : "the rest";
+    return meter("Fixed costs", V.fixed, 50, 60, "ceiling",
         fixPct > 60 ? "Above 60% \u2014 this quietly caps everything else. The one number to bring down." : fixPct < 50 ? "Below 50% \u2014 well under the ceiling; plenty of room." : "Within 50\u201360% \u2014 healthy, with room to move.")
-      + meter("Saving & investing", save, 15, 20, "floor",
-        savRate >= 15 ? "At or above 15% \u2014 the number that decides when you can stop needing a salary." : "Below 15% \u2014 lift the SIP first; it compounds for decades.")
-      + meter("Guilt-free", free, 20, 35, "range",
-        freePct < 20 ? "Under 20% \u2014 a plan with no pleasure in it rarely survives a year." : freePct > 35 ? "Over 35% \u2014 room to move more into saving." : "Healthy (band 20\u201335%) \u2014 sustainable.");
+      + meter("Saving & investing", V.save, 15, 20, "floor",
+        !V.known ? "Say where " + ask + " goes under Edit the numbers: to the emergency fund, a SIP, or spent." : V.savePct >= 15 ? "At or above 15% \u2014 the number that decides when you can stop needing a salary." : "Below 15% \u2014 lift the SIP first; it compounds for decades.")
+      + meter("Guilt-free", V.free, 20, 35, "range",
+        !V.known ? "Known once you say where " + ask + " goes." : V.freePct < 20 ? "Under 20% \u2014 a plan with no pleasure in it rarely survives a year." : V.freePct > 35 ? "Over 35% \u2014 room to move more into saving." : "Healthy (band 20\u201335%) \u2014 sustainable.");
   }
   function flowHTML() {
     var l = life(), pr = profOK() ? P : null, raw = G("gm_life", {});
@@ -4775,9 +4814,12 @@
     var color = gmFlowColors(model), profLabels = {};
     if (fixedFromP) profLabels["Living costs"] = true;
     (pr && pr.loans || []).forEach(function (x, i) { if (num(x && x.emi) > 0) profLabels[loanFlowName(x, i)] = true; });
-    var list = model.nodes.filter(function (n) { return n.col === 2; }).map(function (n) {
+    // the list uses the picture's base, all money in, and names it (audit F25: one base on one card)
+    var whole = model.moneyIn > 0 ? model.moneyIn : inc, pcIn = function (v) { return whole > 0 ? Math.round(v / whole * 100) : 0; };
+    var list = '<div class="flowfrom" style="margin-bottom:4px">Each % is of the ' + gmRupee(whole) + ' coming in</div>'
+      + model.nodes.filter(function (n) { return n.col === 2; }).map(function (n) {
       return '<div class="flowrow"><span class="flowdot" style="background:' + color[n.id] + '"></span><span class="flowname">' + esc(n.label) + fromP(!!profLabels[n.label])
-        + '</span><span class="flowamt">' + gmRupee(n.value) + '</span><span class="flowpc">' + pc(n.value) + '%</span></div>';
+        + '</span><span class="flowamt">' + gmRupee(n.value) + '</span><span class="flowpc">' + pcIn(n.value) + '% of ' + gmRupee(whole) + '</span></div>';
     }).join("");
     var panel = function (v) {
       var on = v[0] === cur;
@@ -4798,11 +4840,11 @@
       + '</div>'
       + (leak > 0 ? '<div class="road-col reveal flowleak" style="margin-top:8px">'
         + '<div class="flowhead">' + gmRupee(leak) + ' a month not tracked</div>'
-        + '<div class="flowfix">' + (function () {   // emergency cover first (6 months of spending), then a SIP
-          var exp = pr ? num(pr.exp) : 0, need = exp * 6, have = pr ? num(pr.sav) : 0;
-          return need > have ? 'Put ' + gmRupee(leak) + ' a month into the emergency fund until it holds 6 months of spending (' + gmRupee(need) + ', ' + gmRupee(need - have) + ' to go), then into a SIP'
-            : 'Put ' + gmRupee(leak) + ' a month into a SIP so it works for you';
-        })() + '</div></div>' : "")
+        + '<div class="flowfix">' + (function () {   // the one buffer (EMIs included, gmMoneyView), then a SIP; never counted as saved
+          var V = gmMoneyView(pr || {}, raw, "household");
+          return 'Not known yet: is it saved or spent? ' + (V.bufGap > 0 ? 'If it is free, put it into the emergency fund until it holds ' + V.bufMonths + ' months of spending, EMIs included (' + gmRupee(V.bufTarget) + ', ' + gmRupee(V.bufGap) + ' to go), then into a SIP.'
+            : 'If it is free, put it into a SIP so it works for you.');
+        })() + '</div><button type="button" class="btn-sm gm-say-where" data-gm="gmMoneySayWhere" style="margin-top:6px;min-height:44px">Say where it goes</button></div>' : "")
       + '<div class="road-col reveal" style="margin-top:10px"><div id="gmFlowMeters">' + flowMetersHTML(cur) + '</div></div>';
     h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12px">Numbers as a list</summary><div style="margin-top:6px">' + list + '</div></details>';
     h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12px">Edit the numbers</summary><div style="margin-top:6px">';
@@ -4823,6 +4865,14 @@
     if (cur !== "household" && window.setTimeout) window.setTimeout(function () { if (window.gmFlowSet) window.gmFlowSet(cur); }, 0);
     return h + '</div></details>';
   }
+
+  // One tap from "not tracked": open "Edit the numbers" and put the cursor in the emergency-fund field (audit F2).
+  window.gmMoneySayWhere = function (again) {
+    var inp = document.querySelector('#sections .section.active input[aria-label="To emergency fund (\u20b9)"]') || document.querySelector('input[aria-label="To emergency fund (\u20b9)"]');
+    if (!inp) { if (!again && typeof window.goTab === "function") { window.goTab("money"); window.gmMoneySayWhere(true); } return; }
+    for (var p = inp.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+    try { if (inp.scrollIntoView) inp.scrollIntoView({ block: "center" }); inp.focus(); } catch (e) {}
+  };
 
   /* ── 23. THE KIT — decided once, so it is never researched again ─── */
   var KIT = [
@@ -4912,6 +4962,8 @@
 
     var inc = num(l.minc), save = inc ? Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) : 0;
     if (M && M.save !== null) save = M.save;
+    var saveUnknown = !!(M && !M.saveKnown && M.unknown > 0);   // money nobody has named: "not known yet", never a rate (audit F2)
+    if (saveUnknown) save = 0;
     // A saving rate below -100% or above 100% is not a real rate, it is a data-entry slip (expenses
     // typed in a different unit from income, say) — so we flag it as "check" instead of showing an
     // impossible figure like -567%. A genuinely negative rate down to -100% (spending more than you
@@ -4926,7 +4978,7 @@
       { l: "Today", v: d3 + "/3", u: "done", c: d3 === 3 ? "var(--green)" : d3 ? "var(--amber)" : "var(--red)", t: "today" },
       { l: "Stack", v: hit + "/" + tot, u: "steps done", pct: stackPct, c: stackPct >= 80 ? "var(--green)" : stackPct >= 40 ? "var(--amber)" : "var(--red)", t: "stack" },
       { deps: ["fFixed", "ef"], l: "Runway", u: "months", v: runway ? (runway > 120 ? "120+" : runway.toFixed(1)) : "\u2014", c: !runway ? "var(--muted)" : runway >= rwAim ? "var(--green)" : runway >= rwAim / 2 ? "var(--amber)" : "var(--red)", t: "life" },
-      { deps: ["minc", "fEF", "fSip"], l: "Saving", u: "of income saved", v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
+      { deps: ["minc", "fEF", "fSip"], l: "Saving", u: saveUnknown ? "not known yet" : "of income saved", uAlways: saveUnknown, v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
       // A long-horizon number (kz1-networth-red): below the age benchmark it is "building", calm, with the distance in plain words;
       // it never reads as an alarm on Today. Red and amber stay for the near-term risks above.
       { deps: ["age", "inc", "nw"], l: "Net worth", long: true, u: "years of income, aim " + (Math.round(mult * 10) / 10), v: nwPct ? (Math.round(nw / ainc * 10) / 10) + "\u00d7" : "\u2014",
@@ -4956,12 +5008,12 @@
         else st = v.c === "var(--green)" ? "good" : v.c === "var(--amber)" ? "watch" : v.c === "var(--red)" ? "low" : "";
       }
       var word = st ? STATE_WORD[st] + (st === "building" && v.togo ? ", " + v.togo : "") : (exampleNums && !empty && v.deps ? "example" : v.l === "Stack" && !v.pct && !exampleNums ? "start" : "");   // say why a tile has no colour
-      h += '<div role="button" tabindex="0" aria-label="' + esc(v.l) + ': ' + esc(v.v) + (v.u && !empty ? " " + esc(v.u) : "") + (word ? " (" + word + ")" : "") + '. Open the tab that changes this."'
+      h += '<div role="button" tabindex="0" aria-label="' + esc(v.l) + ': ' + esc(v.v) + (v.u && (!empty || v.uAlways) ? " " + esc(v.u) : "") + (word ? " (" + word + ")" : "") + '. Open the tab that changes this."'
         + ' onclick="goTab(\'' + v.t + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goTab(\'' + v.t + '\');}"'
         + (st ? (st === "building" ? "" : ' class="sx-state-' + st + '"') + ' data-state="' + st + '"' : "") + '>'
         + '<div class="gm-vv" style="font-size:15px;white-space:nowrap;font-weight:600;color:var(--text);line-height:1.15;font-variant-numeric:tabular-nums">' + v.v + '</div>'
         + '<div class="gm-vl" style="font-size:11px;color:var(--muted);font-weight:600;margin-top:3px;white-space:nowrap">' + v.l + '</div>'
-        + (v.u && !empty ? '<div class="gm-vl" style="font-size:11px;color:var(--muted);line-height:1.25">' + esc(v.u) + '</div>' : "")
+        + (v.u && (!empty || v.uAlways) ? '<div class="gm-vl" style="font-size:11px;color:var(--muted);line-height:1.25">' + esc(v.u) + '</div>' : "")
         + (word ? '<div style="font-size:11px;font-weight:600;color:var(--text);margin-top:3px;display:flex;align-items:center;gap:5px"><span class="gm-dot" aria-hidden="true" style="background:' + (st === "good" ? "var(--green)" : st === "watch" ? "var(--amber)" : st === "low" ? "var(--red)" : "var(--muted)") + '"></span>' + word + '</div>' : "") + '</div>';
     });
     return h + '</div>';
@@ -10752,7 +10804,7 @@
       + ".meter-track{position:relative;height:11px;border-radius:7px;background:var(--bg);overflow:hidden}"
       + ".meter-band{position:absolute;top:0;bottom:0;background:var(--muted);opacity:.2}"
       + ".meter-dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--text);transform:translate(-50%,-50%)}"
-      + ".meter-sub{font-size:11px;color:var(--muted);margin-top:1px}.meter-healthy{font-size:11.5px;font-weight:700;color:#0f4d33;margin-top:2px}html[data-theme=dark] .meter-healthy{color:var(--green)}.meter-you[data-edge=start]{transform:none;left:-6px}.meter-you[data-edge=end]{transform:translateX(-100%);left:6px}.meter-gap{font-size:11.5px;font-weight:700;margin-top:3px}"
+      + ".meter-sub{font-size:11px;color:var(--muted);margin-top:1px}.meter-healthy{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px}.meter-you[data-edge=start]{transform:none;left:-6px}.meter-you[data-edge=end]{transform:translateX(-100%);left:6px}.meter-gap{font-size:11.5px;font-weight:700;margin-top:3px}"
       + ".meter-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}"
       + ".reveal{animation:gmrise .5s cubic-bezier(.2,.8,.2,1) both}"
       + "@keyframes gmfade{to{opacity:1}}@keyframes gmgrowx{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes gmrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
@@ -17229,8 +17281,8 @@
     var M = null; try { M = typeof P !== "undefined" && P && !P.example && typeof window.gmMoney === "function" ? window.gmMoney() : null; } catch (e) {}
     var spend = M && M.spend > 0 ? M.spend : +(P && P.exp) || 0, buf = M && M.buffer ? M.buffer : null;
     var monthly = buf && buf.gapM > 0 ? buf.gapM : spend, have = buf ? +buf.liquid || 0 : Math.max(0, +(P && P.sav) || 0);
-    var save = M && M.save !== null && M.save !== undefined ? M.save : +E.savRate || 0;
-    return { M: M, months: +E.emMonths || 0, goal: +E.emGoal || 6, monthly: monthly, have: have, save: save, surplus: +E.surplus || 0,
+    var save = M && M.save !== null && M.save !== undefined ? M.save : E.savRate === null || E.savRate === undefined ? null : +E.savRate || 0;
+    return { M: M, unknown: M && !M.saveKnown ? +M.unknown || 0 : 0, months: +E.emMonths || 0, goal: +E.emGoal || 6, monthly: monthly, have: have, save: save, surplus: +E.surplus || 0,
       income: M ? M.income : +(P && P.net) || 0, spend: spend };
   }
   var MH_RISK = { "life-cover-gap": 90, "health-below-floor": 85, "debt-costly": 55 };
@@ -17250,7 +17302,9 @@
       out.push({ id: "mh-" + f.issue + (f.pi !== undefined ? "-" + f.pi : ""), risk: MH_RISK[f.issue] || (f.tier === 1 ? 80 : f.tier === 2 ? 45 : 25), title: f.title, why: f.line, lines: f.lines,
         act: { label: "Show me how", gm: "gmCalmGo", arg: '.gm-mh [data-issue="' + f.issue + '"]' } });
     });
-    if (x.surplus > 0 && x.save < 15) out.push({ id: "save", risk: 50, title: "Keep more of each " + rs(100) + " that comes in",
+    if (x.save === null && x.unknown > 0) out.push({ id: "save", risk: 50, title: "Say where " + rs(x.unknown) + " a month goes",
+      why: "It is not tracked, so your saving rate is not known yet. One answer: to the emergency fund, a SIP, or spent.", act: { label: "Say where it goes", gm: "gmMoneySayWhere" } });
+    if (x.surplus > 0 && x.save !== null && x.save < 15) out.push({ id: "save", risk: 50, title: "Keep more of each " + rs(100) + " that comes in",
       why: "You keep about " + rs(x.save) + " of every " + rs(100) + "; " + rs(15) + " or more makes the plan work. One automatic transfer on payday does it.", act: { label: "Show me how", gm: "gmCalmGo", arg: ".gm-csp" } });
     var bk = null; try { bk = typeof window.gmUnsavedDays === "function" ? window.gmUnsavedDays() : null; } catch (e) {}
     if (bk !== null && bk >= 8) out.push({ id: "backup", risk: 35 + Math.min(25, Math.floor(bk / 4)), title: bk + " days of money changes live only on this phone",
