@@ -1,0 +1,1 @@
+Life OS: Vital IDs for every family member: Aadhaar lock, PAN link, ABHA, DigiLocker, nominees, one e-insurance account, UAN, APAAR, the low-cost covers, Vay Vandana and the savings options, by age and role, the vital few first; only a tick is kept, never a number (test348).
