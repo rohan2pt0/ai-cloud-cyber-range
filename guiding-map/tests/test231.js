@@ -10,7 +10,9 @@ function boot(pre) {
   return new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
     beforeParse(w) { w.scrollTo = () => {}; w.alert = () => {}; w.fetch = () => Promise.reject(new Error("offline")); w.localStorage.setItem("gm_mine_done", "true"); pre(w); } });
 }
-const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+// The app saves and reads gm_last_export as the person's local calendar day (ymd / gmDaysSince), so the test does too:
+// a UTC date (toISOString) is a day off whenever the local date and the UTC date differ.
+const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const never = boot(() => {}), recent = boot(w => w.localStorage.setItem("gm_last_export", JSON.stringify(day(3)))), old = boot(w => w.localStorage.setItem("gm_last_export", JSON.stringify(day(40))));
 setTimeout(() => {
   try {

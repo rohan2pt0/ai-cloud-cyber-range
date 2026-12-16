@@ -859,6 +859,8 @@ function gmDay(v){
   if(d.getUTCFullYear()!==y||d.getUTCMonth()!==mo-1||d.getUTCDate()!==da) return null;
   return t;
 }
+// Whole years between a gmDay value and today, by the calendar (a birthday counts from its own day), never ms/365.25.
+function gmAgeOn(t,y,mo,da){ var d=new Date(t), a=y-d.getUTCFullYear(); if(mo<d.getUTCMonth()||(mo===d.getUTCMonth()&&da<d.getUTCDate()))a--; return a; }
 function gmNum(v){
   if(typeof v==="number") return isFinite(v)?v:null;
   var s=String(v).trim(); if(!s) return null;
@@ -867,10 +869,12 @@ function gmNum(v){
 function guardP(p){
   var notes=[];
   if(!p||typeof p!=="object"||Array.isArray(p)) return notes;
-  var today=Date.now(), B=PROFILE_RULES.birth, M=PROFILE_RULES.money;
+  // "today" is the person's own calendar day (local zone), as a gmDay value, so a date typed today is never "in the future".
+  var _n=new Date(), _y=_n.getFullYear(), _m=_n.getMonth(), _d=_n.getDate();
+  var today=Date.UTC(_y,_m,_d), B=PROFILE_RULES.birth, M=PROFILE_RULES.money;
   B.fields.forEach(function(k){
     if(!(k in p)||p[k]===""||p[k]===null||p[k]===undefined) return;
-    var t=gmDay(p[k]), age=t===null?null:Math.floor((today-t)/31557600000);
+    var t=gmDay(p[k]), age=t===null?null:gmAgeOn(t,_y,_m,_d);
     if(t===null||t<B.from||t>today||age<B.minAge||age>B.maxAge){
       p[k]="";
       notes.push(t===null?"That birth date is not a valid date; please check it.":"That birth date gives an age of "+age+"; please check it.");
@@ -888,7 +892,7 @@ function guardP(p){
     p.net=p.gross;
     notes.push("Take-home was more than gross; set to gross. Check your payslip.");
   }
-  var dob=gmDay(p.dob), age=dob===null?null:Math.floor((today-dob)/31557600000);
+  var dob=gmDay(p.dob), age=dob===null?null:gmAgeOn(dob,_y,_m,_d);
   if(p.ret!==""&&p.ret!==null&&p.ret!==undefined){
     var r=gmNum(p.ret);
     if(r===null) p.ret="";
