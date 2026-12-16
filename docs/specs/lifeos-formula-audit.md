@@ -103,6 +103,12 @@ or two, **L** more.
 **B** 15 (F11, F13, F15, F23, F25, F26, F27, F28, F30, F31, F32, F33, F34, F36, F37) ·
 **C** 5 (F8, C1, C4, C5, C8) · **D** 4 (D2, D3, D5, F24) · **E** 2 (F17, C7). F6 is also a C (asked twice), and C1 also an E.
 
+## Fixed
+
+- **F1 fixed** (slice 2, `guiding-map/tests/test344.js`): one `gmLifeNeeds` gives each person's life cover need (10 years of their own pay before tax, the loans on the first earner); the Money hero, Money health, the Life map, the Map and Ops "Derived" all read it and show ₹3.50 Cr and ₹1.44 Cr on separate lines, never ₹4.94 Cr; the Ops note says 10×, as the formula does.
+- **F14 fixed** (slice 2, `guiding-map/tests/test344.js`): with no base health policy the fix is a base family floater; a super top-up is offered only above a base, with its deductible set at the base cover. The "₹2,250 a year" and every other cover-gap premium were removed, not replaced: no reputable public rate was found to cite, so the advice says what to buy, how much and why, and to get quotes.
+- **F15 fixed with them** (`test344.js`): the Money health header no longer adds life and health cover into one "cover +" figure.
+
 ## Slice briefs for the vital few
 
 Each slice is one coherent area and one PR, with a jsdom test that fails today and passes after. Use the India couple

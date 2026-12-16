@@ -1770,7 +1770,22 @@
     return '<div class="road-col gm-checks" style="margin:10px 0;border-inline-start:4px solid var(--amber)"><div style="font-weight:800;font-size:13.5px;margin-bottom:4px">Check this entry</div>' + one(c[0])
       + (c.length > 1 ? '<details style="margin-top:6px"><summary>Later (' + (c.length - 1) + ')</summary>' + c.slice(1).map(function (x) { return '<div style="padding:8px 0;border-top:1px solid var(--border)">' + one(x) + '</div>'; }).join("") + '</details>' : "") + '</div>';
   };
-  window.gmTermNeed = function (pay, withLoans) { return Math.max(0, num(pay)) * 120 + (withLoans ? loansLeft().all : 0); };
+  // Life cover, ONE need per person (lifeos-formula-audit F1, 2026-12-16). Each earner needs GM_TERM_YEARS years of their own
+  // pay before tax (take-home when gross is not given; planners say 10 to 15), and the first earner's need also carries the
+  // loans still to repay. Money health and its hero, the Life map, the Map's "Two of you" and Ops "Derived" all read
+  // gmLifeNeeds, so a person sees the same figure on every screen, and two people's needs are never added into one policy.
+  window.GM_TERM_YEARS = 10;
+  window.gmTermNeed = function (pay, withLoans) { return Math.max(0, num(pay)) * 12 * window.GM_TERM_YEARS + (withLoans ? loansLeft().all : 0); };
+  window.gmLifeNeeds = function (PP) {
+    PP = PP || window.P || {}; var out = [], two = typeof gmEarners === "function" && gmEarners(PP) === 2;
+    var a = typeof gmMine === "function" ? gmMine(PP) : { gross: num(PP.gross), net: num(PP.net), term: 0 };
+    var b = two && typeof gmPartner === "function" ? gmPartner(PP) : null;
+    [["me", "You", a], ["partner", PP.pname ? String(PP.pname) : "Your partner", b]].forEach(function (x) {
+      var o = x[2]; if (!o) return; var pay = num(o.gross) || num(o.net); if (!(pay > 0)) return;
+      out.push({ key: x[0], name: x[1], pay: pay, need: gmTermNeed(pay, !out.length), have: num(o.term) });
+    });
+    return out;
+  };
   function spendDue() {
     if (!profOK()) return 0;
     var all = scAll(), now = ymd().slice(0, 7);
@@ -2197,8 +2212,11 @@
       + (nw < nwTarget * 0.6
         ? '<div class="road-i" style="color:var(--red)">Behind the band. The only lever that closes this reliably is the savings rate, not returns. Raise the auto-split by 1% every month that felt comfortable, and route half of every raise before lifestyle absorbs it.</div>'
         : '<div class="road-i" style="color:var(--green)">Inside the band. Hold the savings rate and let time do the rest.</div>')
-      + (profOK() && num(P.net) ? '<div class="road-i">Your term cover should be <b>' + rs(gmTermNeed(num(P.gross) || num(P.net), true)) + '</b>: 10 years of your pay before tax (planners say 10 to 15) plus the ' + rs(loansLeft().all) + ' of loans still to repay. You have ' + rs(typeof gmMine === "function" ? gmMine(P).term : 0) + '.</div>'
-        : '<div class="road-i">Term cover should be <b>\u20b9' + Math.round(inc * 11) + 'L</b> minimum \u2014 11\u00d7 income \u2014 plus every outstanding loan on top.</div>')
+      + (profOK() && num(P.net) ? gmLifeNeeds(P).map(function (x, i) {   // one line per person, from the one source (F1)
+          return '<div class="road-i gm-life-cover" data-who="' + x.key + '">' + (x.key === "me" ? 'Your term cover should be <b>' : esc(x.name) + '\u2019s own term cover should be <b>') + rs(x.need) + '</b>: '
+            + window.GM_TERM_YEARS + ' years of ' + (x.key === "me" ? 'your' : 'their') + ' pay before tax (planners say 10 to 15)' + (i === 0 && loansLeft().all > 0 ? ' plus the ' + rs(loansLeft().all) + ' of loans still to repay' : '')
+            + '. ' + (x.key === "me" ? 'You have ' : 'They have ') + rs(x.have) + '.</div>'; }).join("")
+        : '<div class="road-i">Term cover should be <b>\u20b9' + Math.round(inc * window.GM_TERM_YEARS) + 'L</b> minimum \u2014 ' + window.GM_TERM_YEARS + '\u00d7 income \u2014 plus every outstanding loan on top.</div>')
       + '<div class="road-i">By 40 the four things that should exist: full six-month buffer, term + health cover in force, a registered will, and an investment that runs without you touching it.</div>'
       + '</div>';
 
@@ -3002,9 +3020,13 @@
   // Where freed money goes, in this order: the buffer, term cover, health cover, costly debt, then goals.
   window.gmMhWaterfall = function (amount, c) {
     var left = mhN(amount), out = [];
-    [["buffer", "Emergency fund to " + (c.bufTarget || 6) + " months", c.bufGap], ["term", "Term cover for the gap (the first year's premium)", c.termGapPrem],
-      ["health", "Health cover: a super top-up (the first year's premium)", c.healthGapPrem], ["debt", "Costly debt, the highest rate first", c.costlyDebt]]
-      .forEach(function (x) { var take = Math.min(left, mhN(x[2])); if (take > 0) { out.push({ k: x[0], label: x[1], amt: take }); left -= take; } });
+    // a cover gap with no researched premium (null) shows as its step, "get quotes", and takes no money (audit F14)
+    [["buffer", "Emergency fund to " + (c.bufTarget || 6) + " months", c.bufGap],
+      ["term", c.termGapPrem === null ? "Term cover for each earner (get quotes)" : "Term cover for the gap (the first year's premium)", c.termGapPrem === null ? (c.lifeGap > 0 ? null : 0) : c.termGapPrem],
+      ["health", c.healthGapPrem === null ? (c.hBase === false ? "Health cover: a base family floater (get quotes)" : "Health cover: a super top-up (get quotes)") : "Health cover: a super top-up (the first year's premium)", c.healthGapPrem === null ? (c.hGap > 0 ? null : 0) : c.healthGapPrem],
+      ["debt", "Costly debt, the highest rate first", c.costlyDebt]]
+      .forEach(function (x) { if (x[2] === null) { if (left > 0) out.push({ k: x[0], label: x[1], amt: null }); return; }
+        var take = Math.min(left, mhN(x[2])); if (take > 0) { out.push({ k: x[0], label: x[1], amt: take }); left -= take; } });
     if (left > 0) out.push({ k: "goals", label: "Your goals and investments", amt: left });
     return out;
   };
@@ -3031,9 +3053,15 @@
     var rw = M && M.buffer ? M.buffer : null, spend = M && M.spend > 0 ? M.spend : num(PP.exp);
     var gapM = rw ? rw.gapM : spend, liquid = rw ? rw.liquid : Math.max(0, num(PP.sav)) + num(a.fd) + num(pt.fd), target = rw ? rw.target : 6;
     var bufNeed = target * gapM, idle = gapM > 0 ? Math.max(0, liquid - bufNeed) : 0;
-    var pay = num(PP.gross) || num(PP.net), need = pay > 0 ? gmTermNeed(pay, true) + (two ? gmTermNeed(num(pt.gross) || num(pt.net), false) : 0) : 0;
     var pol = s.policies, inForce = function (p) { return p.st !== "applied"; };
     var lifeRows = pol.filter(function (p) { return MH_LIFE[p.type] && inForce(p); });
+    // F1: each person's need from the one source; a policy counts for the person it covers (a partner's for the partner,
+    // any other life policy for you), else the cover typed in the profile. The gap is worked out person by person.
+    var lives = gmLifeNeeds(PP).map(function (x) {
+      var have = lifeRows.length ? lifeRows.filter(function (p) { return (p.who === "partner") === (x.key === "partner"); }).reduce(function (t, p) { return t + mhN(p.sa); }, 0) : x.have;
+      return { key: x.key, name: x.name, need: x.need, have: have, gap: Math.max(0, x.need - have) };
+    });
+    var need = lives.reduce(function (t, x) { return t + x.need; }, 0);
     var lifeHave = lifeRows.length ? lifeRows.reduce(function (t, p) { return t + mhN(p.sa); }, 0) : num(a.term) + num(pt.term);
     var termIn = pol.filter(function (p) { return p.type === "term" && inForce(p); }).reduce(function (t, p) { return t + mhN(p.sa); }, 0);
     var hRows = pol.filter(function (p) { return (p.type === "health" || p.type === "topup") && !p.emp && p.who !== "parents"; });
@@ -3041,8 +3069,11 @@
     var heads = 1 + (partner ? 1 : 0) + kids, tier = mhClamp(Math.round(bv("tier")), 1, 3);
     var floor = mhSet(b.floor) ? mhN(b.floor) : Math.max(tier === 1 ? 1000000 : 500000, heads * 500000 * (tier === 1 ? 1 : tier === 2 ? 0.75 : 0.5));
     var cpk = mhSet(b.cpk) ? mhN(b.cpk, 1) : mhCpkFor(age || 35), stu = mhSet(b.stu) ? mhN(b.stu) : mhStuFor(age || 35);
-    var alt = bv("alt"), lifeGap = Math.max(0, need - lifeHave), hGap = Math.max(0, floor - hHave);
+    var alt = bv("alt"), lifeGap = lives.reduce(function (t, x) { return t + x.gap; }, 0), hGap = Math.max(0, floor - hHave);
+    // F14: the cover to add, in ₹5 lakh steps. With no base policy it is a base family floater (a super top-up pays only above
+    // a deductible, so with no base it is the wrong product); with a base it is a super top-up whose deductible = the base.
     var stuAmt = hGap > 0 ? Math.ceil(hGap / 500000) * 500000 : 0;
+    var hBase = hRows.length ? hRows.some(function (p) { return p.type === "health" && mhN(p.sa) > 0; }) : hHave > 0;
     var loans = (PP.loans || []).filter(function (x) { return x && !/home/i.test(String(x.type || "")) && num(x.remaining) > 0 && num(x.rate) > alt; })
       .map(function (x) { return { type: String(x.type || "Loan"), bal: num(x.remaining), rate: mhClamp(num(x.rate), 0, 60), emi: num(x.emi) }; })
       .sort(function (x, y) { return y.rate - x.rate; });
@@ -3052,8 +3083,9 @@
     var macro = gmMhMacro(s.macro), w = scWork(), deps = kids + (partner && !two ? 1 : 0);
     var retAge = mhN(PP.ret, 0, 100) || 60;
     return { local: local, age: age, horizon: Math.max(0, retAge - age), deps: deps, work: w.me, heads: heads, tier: tier,
-      need: need, lifeHave: lifeHave, lifeGap: lifeGap, termIn: termIn, hHave: hHave, floor: floor, hGap: hGap, stuAmt: stuAmt, cpk: cpk, stu: stu,
-      termGapPrem: lifeGap / cpk * 1000, healthGapPrem: stuAmt / 1000000 * stu, costlyDebt: loans.reduce(function (t, x) { return t + x.bal; }, 0), loans: loans,
+      need: need, lives: lives, lifeHave: lifeHave, lifeGap: lifeGap, termIn: termIn, hHave: hHave, hBase: hBase, floor: floor, hGap: hGap, stuAmt: stuAmt, cpk: cpk, stu: stu,
+      // no premium for a cover gap: insurance prices were not researched (audit F14), so these stay null and the plan says "get quotes"
+      termGapPrem: null, healthGapPrem: null, costlyDebt: loans.reduce(function (t, x) { return t + x.bal; }, 0), loans: loans,
       liquid: liquid, gapM: gapM, bufTarget: target, bufNeed: bufNeed, bufGap: Math.max(0, bufNeed - liquid), buffer: gapM > 0 ? liquid / gapM : null, idle: idle,
       savBal: Math.max(0, num(PP.sav)), surplus: M && isFinite(M.left) ? Math.max(0, M.left) : 0,
       irr: bv("irr"), infl: bv("infl"), alt: alt, savRate: bv("sav"), drag: bv("drag"), eq: eq, debt: debt, macro: macro,
@@ -3067,13 +3099,19 @@
   window.gmMhScan = function (c) {
     var out = [], add = function (o) { if (o.where && c.local === false) return; o.freedYear = isFinite(o.freedYear) ? Math.max(0, o.freedYear) : 0;
       o.coverGain = isFinite(o.coverGain) ? Math.max(0, o.coverGain) : 0; out.push(o); };
-    if (c.need > 0 && c.lifeGap > c.need * 0.1)
-      add({ issue: "life-cover-gap", tier: 1, where: "", title: "Life cover is " + mhShort(c.lifeGap) + " short", coverGain: c.lifeGap, freedYear: 0,
-        line: "You have " + mhShort(c.lifeHave) + " of life cover; your family would need about " + mhShort(c.need) + ". Term cover closes it for about " + mhShort(c.termGapPrem) + " a year.",
-        ctx: { gap: c.lifeGap, prem: c.termGapPrem } });
+    // F1: one line per person, each need on its own; never the two added into one policy
+    var short = (c.lives || []).filter(function (x) { return x.need > 0 && x.gap > x.need * 0.1; });
+    if (short.length) {
+      var lines = mhLifeLines(c.lives.filter(function (x) { return x.gap > 0; }));
+      add({ issue: "life-cover-gap", tier: 1, where: "", coverGain: c.lifeGap, freedYear: 0, lines: lines,
+        title: short.length > 1 ? "Life cover is short for both of you" : short[0].key === "me" ? "Your life cover is " + mhShort(short[0].gap) + " short" : short[0].name + "’s life cover is " + mhShort(short[0].gap) + " short",
+        line: lines.join(" ") + (c.lives.length > 1 ? " Each of you needs a term policy of your own." : ""),
+        ctx: { gap: c.lifeGap } });
+    }
     if (c.hGap > 0)
       add({ issue: "health-below-floor", tier: 1, where: "IN", title: "Health cover is under the floor for " + c.heads + (c.heads === 1 ? " person" : " people"), coverGain: c.stuAmt, freedYear: 0,
-        line: "Your own health cover is " + mhShort(c.hHave) + "; a sensible floor for your family and city is " + mhShort(c.floor) + ". A super top-up is the cheap way up.", ctx: {} });
+        line: "Your own health cover is " + mhShort(c.hHave) + "; a sensible floor for your family and city is " + mhShort(c.floor) + "."
+          + (c.hBase ? " A super top-up above your base policy is the usual way up." : " With no policy of your own yet, start with a base family floater; a super top-up only pays above a base."), ctx: {} });
     c.policies.forEach(function (p, i) {
       if (p.st === "applied") return;
       var pli = p.type === "pli";
@@ -3130,27 +3168,47 @@
   // The fixes, in the one REMEDIES engine (no copy): each impact is a pure function of the finding's context.
   var mhTaxNote = '<span data-where="IN">Tax: ending a life policy in its first two years (five for a ULIP) can add back the deductions you claimed for it, and a payout can be taxable when the premium was high against the sum assured. Cited by topic: check your policy terms and ask your CA.</span>';
   var mhWhere = "Where to find this: your insurer's app or online account (policy status), the latest premium receipt or bonus statement, or a call to the branch; for PLI, the post office or its customer portal. Ask for today's surrender value and the paid-up value.";
+  // F1: "You need ₹3.50 crore of life cover and have ₹0." — one sentence per person, from c.lives (gmLifeNeeds)
+  function mhLifeLines(lives) {
+    return (lives || []).map(function (x) { var me = x.key === "me";
+      return (me ? "You need " : x.name + " needs ") + mhShort(x.need) + " of life cover and " + (me ? "have " : "has ") + mhShort(x.have) + "."; });
+  }
+  function mhLifeNeedWords(c) {
+    var L = (c.lives || []).filter(function (x) { return x.need > 0; });
+    return L.length > 1 ? L.map(function (x) { return mhShort(x.need) + (x.key === "me" ? " on your life" : " on " + x.name + "’s"); }).join(" and ") : mhShort(c.need > 0 ? c.need : mhN(c.p && c.p.sa));
+  }
   function mhHead(fy, cg) { var a = fy > 0 ? mhRs(fy) + " a year freed" : "", b = cg > 0 ? "cover +" + mhShort(cg) : ""; return a && b ? a + " · " + b : a || b; }
   function mhGuard(c) {
     var req = c.need > 0 ? c.need : mhN(c.p && c.p.sa);
-    return c.termIn >= req ? "" : "Do not make it paid-up or surrender it yet: first get term cover of " + mhShort(req) + " issued and in force (now " + mhShort(c.termIn) + "), then mark it in force under Your policies. Stopping first leaves the family with less cover, and a new policy needs fresh medical checks: if your health changes, you may not get cover at all.";
+    return c.termIn >= req ? "" : "Do not make it paid-up or surrender it yet: first get term cover of " + mhLifeNeedWords(c) + " issued and in force (now " + mhShort(c.termIn) + "), then mark it in force under Your policies. Stopping first leaves the family with less cover, and a new policy needs fresh medical checks: if your health changes, you may not get cover at all.";
   }
-  var mhTermQuote = function (c) { return "Term cover: what to ask for in a quote\n\n- Cover: " + mhRs(c.gap || c.need) + "\n- Until age 60 to 65 (when the loans and the children's costs are done)\n- Pure term: no return of premium, no investment part\n- Declare every illness and habit honestly; it decides whether a claim is paid\n- Compare the insurer's claim settlement record over three years\n- Nominee named; a copy of the policy where the family can find it"; };
+  var mhTermQuote = function (c) {
+    var L = (c.lives || []).filter(function (x) { return x.gap > 0; });
+    var cover = L.length > 1 ? "\n- One policy on each life, each quoted at that person's age:" + L.map(function (x) { return "\n  - " + (x.key === "me" ? "You" : x.name) + ": " + mhRs(x.gap); }).join("")
+      : "\n- Cover: " + mhRs(L.length ? L[0].gap : c.gap || c.need);
+    return "Term cover: what to ask for in a quote\n" + cover + "\n- Until age 60 to 65 (when the loans and the children's costs are done)\n- Pure term: no return of premium, no investment part\n- Declare every illness and habit honestly; it decides whether a claim is paid\n- Compare the insurer's claim settlement record over three years\n- Nominee named; a copy of the policy where the family can find it"; };
   Object.assign(REM_LIB, {
-    "term-buy": { title: function (c) { return "Buy term cover of " + mhShort(c.gap) + ""; }, effort: "one form", time: "this month", risk: "low", reversible: true, where: "", hard: true,
-      source: "The term-cover need in this app: 10 years of pay before tax plus the loans (planners say 10 to 15 years); the premium is your editable rough figure of cover per ₹1,000.",
+    // F1: one term policy per person, each for that person's own gap; no premium figure (prices not researched: get quotes)
+    "term-buy": { title: function (c) { var L = (c.lives || []).filter(function (x) { return x.gap > 0; });
+        return L.length > 1 ? "Buy a term policy for each of you" : L.length && L[0].key !== "me" ? "Buy term cover of " + mhShort(L[0].gap) + " for " + L[0].name : "Buy term cover of " + mhShort(L.length ? L[0].gap : c.gap); },
+      effort: "one form", time: "this month", risk: "low", reversible: true, where: "", hard: true,
+      source: "The term-cover need in this app: " + window.GM_TERM_YEARS + " years of each earner's own pay before tax, plus the loans on the first earner (planners say 10 to 15 years). No price is shown: compare quotes from a few insurers.",
       preconditions: function (c) { return c.gap > 0; },
-      impact: function (c) { return { rupeesPerMonth: null, freedYear: 0, coverGain: c.gap, headline: "Cover +" + mhShort(c.gap) + " for about " + mhRs(c.prem) + " a year",
-        note: "Pure term: the cheapest way to protect the people who depend on your income.", how: "Gap = need " + mhRs(c.need) + " − cover " + mhRs(c.lifeHave) + ". Premium ≈ gap ÷ " + mhRs(c.cpk) + " × ₹1,000." }; },
-      assumes: function (c) { return c.benchSet.cpk ? [] : [["cpk", mhRs(c.cpk) + " of term cover per ₹1,000 at your age"]]; },
+      impact: function (c) { var L = (c.lives || []).filter(function (x) { return x.gap > 0; });
+        return { rupeesPerMonth: null, freedYear: 0, coverGain: c.gap,
+          headline: L.length > 1 ? L.map(function (x) { return (x.key === "me" ? "You " : x.name + " ") + mhShort(x.gap); }).join(" · ") : "Cover +" + mhShort(L.length ? L[0].gap : c.gap),
+          note: "Pure term, one policy on each life: the simplest way to protect the people who depend on that income. Get quotes from a few insurers; the price depends on age and health.",
+          how: (c.lives || []).map(function (x) { return (x.key === "me" ? "You" : x.name) + ": need " + mhRs(x.need) + " − cover " + mhRs(x.have) + " = " + mhRs(x.gap); }).join("; ") + "." }; },
+      assumes: function () { return []; },
       doIt: function (c) { return { kind: "copy", label: "Copy what to ask for", text: mhTermQuote(c) }; } },
-    "term-first": { title: function (c) { return "First, put term cover of " + mhShort(c.need > 0 ? c.need : mhN(c.p.sa)) + " in force"; }, effort: "one form", time: "this month", risk: "low", reversible: true, where: "", hard: true,
+    "term-first": { title: function (c) { return "First, put term cover of " + mhLifeNeedWords(c) + " in force"; }, effort: "one form", time: "this month", risk: "low", reversible: true, where: "", hard: true,
       source: "Insurance underwriting: a new policy is priced and accepted on your health on the day you apply, so the old cover stays until the new one is issued.",
       preconditions: function (c) { return !!c.p && !!mhGuard(c); },
       impact: function (c) { var g = Math.max(0, (c.need > 0 ? c.need : mhN(c.p.sa)) - c.termIn);
-        return { rupeesPerMonth: null, freedYear: 0, coverGain: g, headline: "Cover +" + mhShort(g) + " for about " + mhRs(g / c.cpk * 1000) + " a year",
-          note: "Then this policy's choices open: keep it, make it paid-up, or surrender it.", how: "Needed in term cover = " + mhRs(c.need > 0 ? c.need : mhN(c.p.sa)) + "; in force now " + mhRs(c.termIn) + "." }; },
-      assumes: function (c) { return c.benchSet.cpk ? [] : [["cpk", mhRs(c.cpk) + " of term cover per ₹1,000 at your age"]]; },
+        var two = (c.lives || []).filter(function (x) { return x.need > 0; }).length > 1;   // F1: never one sum as one policy
+        return { rupeesPerMonth: null, freedYear: 0, coverGain: g, headline: two ? "One term policy on each life; get quotes" : "Cover +" + mhShort(g) + "; get quotes",
+          note: "Then this policy's choices open: keep it, make it paid-up, or surrender it.", how: "Needed in term cover = " + mhLifeNeedWords(c) + "; in force now " + mhRs(c.termIn) + "." }; },
+      assumes: function () { return []; },
       doIt: function (c) { return { kind: "copy", label: "Copy what to ask for", text: mhTermQuote(Object.assign({}, c, { gap: Math.max(0, (c.need > 0 ? c.need : mhN(c.p.sa)) - c.termIn) })) }; } },
     "endow-paidup": { title: "Make it paid-up: stop the premiums, keep a reduced cover", effort: "one form", time: "at the next premium date", risk: "medium: the reduced sum is paid only at maturity", reversible: false, where: "",
       source: "Traditional life policies: after the minimum premiums, stopping turns the policy paid-up, with a reduced sum assured payable at maturity (the insurer quotes it).",
@@ -3198,19 +3256,29 @@
           how: "Freed = the newer premium " + mhRs(c.newer.p.prem) + " − a super top-up of " + mhRs(c.newer.p.sa) + " at about " + mhRs(c.stu) + " per ₹10 lakh = " + mhRs(c.stuCost) + "." }; },
       assumes: function (c) { return c.benchSet.stu ? [] : [["stu", mhRs(c.stu) + " a year per ₹10 lakh of super top-up"]]; },
       doIt: function () { return { kind: "copy", label: "Copy what to ask for", text: "Super top-up: what to ask for in a quote\n\n- Cover above a deductible equal to your base cover\n- No room-rent cap and no disease-wise sub-limits\n- Pre-existing illness waiting period: as short as offered\n- Issued before the policy you drop is allowed to lapse" }; } },
+    // F14: with no base policy, a base family floater first; a super top-up only above a base that exists. No premium figure:
+    // insurance prices were not researched, so the person gets quotes (the audit marks every premium here unverified).
+    "health-base": { title: function (c) { return "Buy a base family floater of " + mhShort(c.stuAmt); }, effort: "one form", time: "this month", risk: "low", reversible: true, where: "IN", hard: true,
+      source: "A floor of ₹5 lakh a person and at least ₹10 lakh for a family in a metro (a planner's rule of thumb, lower in smaller cities). A super top-up pays only above a deductible, so it needs a base policy under it.",
+      preconditions: function (c) { return c.stuAmt > 0 && !c.hBase; },
+      impact: function (c) { return { rupeesPerMonth: null, freedYear: 0, coverGain: c.stuAmt, headline: "Cover +" + mhShort(c.stuAmt) + " for the whole family on one policy",
+        note: "One family floater covers everyone at home. Get quotes from a few insurers. Once it is in force, a super top-up above it is a later way to raise the cover.",
+        how: "Floor = max(₹10 lakh, people × ₹5 lakh) in a metro (× 0.75 or 0.5 in smaller cities) = " + mhRs(c.floor) + "; you have " + mhRs(c.hHave) + "; rounded up to ₹5 lakh steps." }; },
+      assumes: function (c) { return !c.benchSet.tier && !c.benchSet.floor ? [["tier", "a metro city"]] : []; },
+      doIt: function () { return { kind: "copy", label: "Copy what to ask for", text: "Family floater: what to ask for in a quote\n\n- The whole family on one policy\n- No room-rent cap and no disease-wise sub-limits\n- Restoration of the cover if it runs out in a year\n- Pre-existing illness waiting period: as short as offered\n- A list of network hospitals near home for cashless claims" }; } },
     "health-stu": { title: function (c) { return "Add a super top-up of " + mhShort(c.stuAmt); }, effort: "one form", time: "this month", risk: "low", reversible: true, where: "IN", hard: true,
-      source: "A floor of ₹5 lakh a person and at least ₹10 lakh for a family in a metro (a planner's rule of thumb, lower in smaller cities); a super top-up pays above a deductible.",
-      preconditions: function (c) { return c.stuAmt > 0; },
-      impact: function (c) { var p = c.healthGapPrem; return { rupeesPerMonth: null, freedYear: 0, coverGain: c.stuAmt, headline: "Cover +" + mhShort(c.stuAmt) + " for about " + mhRs(p) + " a year",
-        note: "Set its deductible at your base cover, so it starts where the base ends.", how: "Floor = max(₹10 lakh, people × ₹5 lakh) in a metro (× 0.75 or 0.5 in smaller cities) = " + mhRs(c.floor) + "; you have " + mhRs(c.hHave) + "; rounded up to ₹5 lakh steps." }; },
-      assumes: function (c) { var a = []; if (!c.benchSet.tier && !c.benchSet.floor) a.push(["tier", "a metro city"]); if (!c.benchSet.stu) a.push(["stu", mhRs(c.stu) + " a year per ₹10 lakh"]); return a; },
+      source: "A floor of ₹5 lakh a person and at least ₹10 lakh for a family in a metro (a planner's rule of thumb, lower in smaller cities); a super top-up pays above a deductible, so it sits on a base policy.",
+      preconditions: function (c) { return c.stuAmt > 0 && c.hBase !== false; },
+      impact: function (c) { return { rupeesPerMonth: null, freedYear: 0, coverGain: c.stuAmt, headline: "Cover +" + mhShort(c.stuAmt) + " above your " + mhShort(c.hHave) + " base",
+        note: "Set its deductible at your base cover (" + mhShort(c.hHave) + "), so it starts where the base ends. Get quotes from a few insurers.", how: "Floor = max(₹10 lakh, people × ₹5 lakh) in a metro (× 0.75 or 0.5 in smaller cities) = " + mhRs(c.floor) + "; you have " + mhRs(c.hHave) + "; rounded up to ₹5 lakh steps." }; },
+      assumes: function (c) { return !c.benchSet.tier && !c.benchSet.floor ? [["tier", "a metro city"]] : []; },
       doIt: function () { return { kind: "copy", label: "Copy what to ask for", text: "Super top-up: what to ask for in a quote\n\n- Cover above a deductible equal to your base cover\n- No room-rent cap and no disease-wise sub-limits\n- Pre-existing illness waiting period: as short as offered\n- The whole family on one floater" }; } },
     "cash-waterfall": { title: function (c) { return "Move " + mhShort(c.idle) + " down the plan"; }, effort: "one form", time: "this week", risk: "low", reversible: true, where: "",
       source: "The order this app uses for any freed money: buffer, term cover, health cover, costly debt, then goals.",
       preconditions: function (c) { return c.idle > 0; },
       impact: function (c) { var w = gmMhWaterfall(c.idle, c), fy = c.inSav * Math.max(0, c.alt - c.savRate) / 100;
         return { rupeesPerMonth: fy > 0 ? fy / 12 : null, freedYear: fy, coverGain: 0, headline: mhHead(fy, 0) + " in better returns",
-          note: w.map(function (x) { return x.label + ": " + mhRs(x.amt); }).join(" · "), how: "Above the buffer = savings and FDs " + mhRs(c.liquid) + " − " + c.bufTarget + " × " + mhRs(c.gapM) + ". Gain ≈ the part in savings × (" + c.alt + "% − " + c.savRate + "%)." }; },
+          note: w.map(function (x) { return x.amt === null ? x.label : x.label + ": " + mhRs(x.amt); }).join(" · "), how: "Above the buffer = savings and FDs " + mhRs(c.liquid) + " − " + c.bufTarget + " × " + mhRs(c.gapM) + ". Gain ≈ the part in savings × (" + c.alt + "% − " + c.savRate + "%)." }; },
       assumes: function (c) { return c.benchSet.alt ? [] : [["alt", c.alt + "% on money you invest instead"]]; } },
     "debt-avalanche": { title: function (c) { return "Prepay the " + c.L.type.toLowerCase() + " first"; }, effort: "one form", time: "from the next EMI", risk: "low", reversible: false, where: "",
       source: "The avalanche method: repay the highest rate first; a rupee repaid saves the loan's full rate, with no tax and no risk.",
@@ -3244,18 +3312,20 @@
       doIt: function () { return { kind: "call", label: "I rebalanced", js: "gmMhReview(1)" }; } }
   });
   [["life-cover-gap", ["term-buy"]], ["endow-low-return", ["term-first", "endow-paidup", "endow-surrender", "endow-continue"]], ["ulip-cover", ["term-first", "ulip-review"]],
-    ["health-overlap", ["health-merge"]], ["health-below-floor", ["health-stu"]], ["cash-idle", ["cash-waterfall"]], ["debt-costly", ["debt-avalanche"]],
+    ["health-overlap", ["health-merge"]], ["health-below-floor", ["health-base", "health-stu"]], ["cash-idle", ["cash-waterfall"]], ["debt-costly", ["debt-avalanche"]],
     ["fund-regular", ["fund-direct"]], ["alloc-drift", ["alloc-newmoney", "alloc-switch"]]].forEach(function (x) { if (x[1].length) REMEDIES[x[0]] = x[1].map(function (id) { return Object.assign({ id: id }, REM_LIB[id]); }); });
 
   // ── The card ──
   function mhFixCtx(c, f, k) { return Object.assign({}, c, f.ctx || {}, { key: "mh" + k, freed: 0 }); }
   function mhItemHTML(c, f, k, open) {
     var cc = mhFixCtx(c, f, k), R = gmRemedies(f.issue, cc), lead = R.fixes[0], fy = lead && lead.impact ? lead.impact.freedYear || f.freedYear : f.freedYear, cg = f.coverGain;
-    var num_ = mhHead(fy, cg) || f.moveLine || "";
+    // F1: a finding with one line per person shows those lines, never a "cover +" sum of two people's gaps
+    var num_ = mhHead(fy, f.lines && f.lines.length > 1 ? 0 : cg) || f.moveLine || "";   // one person short: their own gap
     return '<div class="gm-mh-item" data-issue="' + esc(f.issue) + '"' + (f.where ? ' data-where="' + esc(f.where) + '"' : "") + ' style="' + (open ? "" : "padding:8px 0;border-top:1px solid var(--border)") + '">'
       + '<div style="font-weight:800;font-size:' + (open ? "14" : "13") + 'px;overflow-wrap:anywhere">' + esc(f.title) + '</div>'
       + (num_ ? '<div class="gm-mh-n" style="font-size:12.5px;font-weight:700;margin-top:2px">' + esc(num_) + '</div>' : "")
-      + '<div style="font-size:12.5px;line-height:1.5;margin-top:2px">' + esc(f.line) + '</div>'
+      + (f.lines ? f.lines.map(function (l) { return '<div class="gm-mh-who" style="font-size:12.5px;line-height:1.5;margin-top:2px">' + esc(l) + '</div>'; }).join("")
+        : '<div style="font-size:12.5px;line-height:1.5;margin-top:2px">' + esc(f.line) + '</div>')
       + (open ? remBlockHTML(f.issue, cc, R) : '<details style="margin-top:4px"><summary style="font-size:12px;cursor:pointer">How to fix it</summary>' + remBlockHTML(f.issue, cc, R) + '</details>') + '</div>';
   }
   function mhRowHTML(p, i, local) {
@@ -3452,16 +3522,16 @@
     if (!profOK()) return "";
     var c = mhCtx(), list = gmMhScan(c), s = mhState();
     // money a guard still holds back (an endowment while term cover is short) is not counted as freed yet
-    var fy = list.reduce(function (t, f) { return t + (f.issue === "endow-low-return" && c.lifeGap > 0 ? 0 : f.freedYear); }, 0), cg = list.reduce(function (t, f) { return t + f.coverGain; }, 0);
+    var fy = list.reduce(function (t, f) { return t + (f.issue === "endow-low-return" && c.lifeGap > 0 ? 0 : f.freedYear); }, 0);
     var h = '<div class="cat-t gm-mh-t" style="margin-top:16px">Money health</div><div class="road-col gm-mh" style="margin:6px 0 12px">'
-      + '<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">' + (list.length ? list.length + (list.length === 1 ? " thing" : " things") + " to look at, the riskiest first" + (fy > 0 || cg > 0 ? " · " + esc(mhHead(fy, cg)) : "") : "Nothing flagged. Your cover, cash, debt and mix are in shape; the quarterly review keeps them so.") + '</div>';
+      + '<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">' + (list.length ? list.length + (list.length === 1 ? " thing" : " things") + " to look at, the riskiest first" + (fy > 0 ? " · " + esc(mhHead(fy, 0)) : "") : "Nothing flagged. Your cover, cash, debt and mix are in shape; the quarterly review keeps them so.") + '</div>';
     if (list.length) {
       h += mhItemHTML(c, list[0], 0, true);
       if (list.length > 1) h += '<details class="gm-mh-later" style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700">Later (' + (list.length - 1) + ')</summary>'
         + list.slice(1).map(function (f, k) { return mhItemHTML(c, f, k + 1, false); }).join("") + '</details>';
     }
     var w = c.surplus > 0 || fy > 0 ? gmMhWaterfall(fy, c) : [];
-    if (w.length) h += '<div class="gm-mh-flow" style="font-size:12px;line-height:1.5;margin-top:8px"><b>Where freed money goes, in order:</b> ' + w.map(function (x) { return esc(x.label) + " " + esc(mhRs(x.amt)); }).join(" → ") + '</div>';
+    if (w.length) h += '<div class="gm-mh-flow" style="font-size:12px;line-height:1.5;margin-top:8px"><b>Where freed money goes, in order:</b> ' + w.map(function (x) { return esc(x.label) + (x.amt === null ? "" : " " + esc(mhRs(x.amt))); }).join(" → ") + '</div>';
     h += mhWavesHTML(c);
     h += mhAllocHTML(c);
     var types = Object.keys(MH_TYPES).filter(function (k) { return !MH_TYPES[k][1] || c.local; });
@@ -5045,16 +5115,19 @@
     var inc = num(l.inc);
     if (inc) {
       d.termNeed = {
-        v: Math.round(inc * 11 + debt / 100000), u: "L",
+        v: Math.round(inc * window.GM_TERM_YEARS + debt / 100000), u: "L",
         label: "Term cover you actually need",
-        src: "11× household income" + (debt ? " + ₹" + Math.round(debt / 100000) + "L property debt" : "") + " — the Stack requires debt on top of the multiple"
+        src: window.GM_TERM_YEARS + "× household income" + (debt ? " + ₹" + Math.round(debt / 100000) + "L property debt" : "") + " — the Stack requires debt on top of the multiple"
       };
       // one rule everywhere (owner 2026-11-20): 10 years of each earner's take-home, plus the loans still to repay
       var WP = window.P;   // P here is the property list; the profile is window.P
+      // F1: one row per person from gmLifeNeeds, never the two needs added into one figure
       if (profOK() && num(WP.net)) {
-        var two = typeof gmEarners === "function" && gmEarners(WP) === 2, pn = two ? (gmPartner(WP).gross || gmPartner(WP).net) : 0;
-        d.termNeed = { v: Math.round((gmTermNeed(num(WP.gross) || num(WP.net), true) + gmTermNeed(pn, false)) / 1e5), u: "L", label: "Term cover you actually need",
-          src: "10 years of each earner’s pay before tax + ₹" + Math.round(loansLeft().all / 1e5) + "L of loans still to repay" };
+        delete d.termNeed;
+        gmLifeNeeds(WP).forEach(function (x, i) {
+          d["termNeed_" + x.key] = { v: Math.round(x.need / 1e5), u: "L", label: (x.key === "me" ? "Your" : x.name + "’s") + " term cover need",
+            src: window.GM_TERM_YEARS + " years of " + (x.key === "me" ? "your" : "their") + " pay before tax" + (i === 0 && loansLeft().all > 0 ? " + ₹" + Math.round(loansLeft().all / 1e5) + "L of loans still to repay" : "") };
+        });
       }
     }
 
@@ -5213,6 +5286,8 @@
     row("propRent", null);
     row("propFixed", "fFixed");
     row("termNeed", null);
+    row("termNeed_me", null);
+    row("termNeed_partner", null);
     row("runway", null);
     row("savRate", null);
     row("eduSip", null);
@@ -5224,7 +5299,7 @@
     h = '<div class="cat-t">Derived — computed, not typed</div>'
       + '<div class="info">Every figure here comes from something you already entered elsewhere. Nothing is written over your own numbers without you tapping to accept it.</div>'
       + '<div class="road-col">' + rows.join("") + trajHTML() + '</div>'
-      + '<div class="info" style="margin-top:8px;font-size:10.5px">Assumptions, honestly: 12% SIP return is the long-run index headline \u2014 stress-test at 9\u201310% before betting a deadline on it. 10% education inflation is the higher-education figure, not CPI. The 11\u00d7 term-cover rule is a quick floor; a needs-based calculation (expenses \u00d7 years to independence + loans + education corpus \u2212 assets) is the better number. Age benchmarks are US-derived and directional only. ' + TAX2026.note + '</div>';
+      + '<div class="info" style="margin-top:8px;font-size:10.5px">Assumptions, honestly: 12% SIP return is the long-run index headline \u2014 stress-test at 9\u201310% before betting a deadline on it. 10% education inflation is the higher-education figure, not CPI. The ' + window.GM_TERM_YEARS + '\u00d7 term-cover rule (years of pay before tax, for each earner) is a quick floor; a needs-based calculation (expenses \u00d7 years to independence + loans + education corpus \u2212 assets) is the better number. Age benchmarks are US-derived and directional only. ' + TAX2026.note + '</div>';
 
     var ev = stackEvidence(), keys = Object.keys(ev);
     if (keys.length) {
@@ -17088,7 +17163,7 @@
     if (!c) return "";
     return '<div class="gm-calm-next gm-t2-card" role="region" aria-label="Do this next" data-next="' + esc(c.id) + '" data-risk="' + esc(c.risk) + '">'
       + '<div class="gm-t2-k">Do this next \u00b7 the biggest risk first</div><div class="gm-t2-t">' + esc(c.title) + '</div>'
-      + (c.why ? '<div class="gm-t2-why">' + esc(c.why) + '</div>' : "")
+      + (c.lines && c.lines.length ? c.lines.map(function (l) { return '<div class="gm-t2-why gm-t2-who">' + esc(l) + '</div>'; }).join("") : c.why ? '<div class="gm-t2-why">' + esc(c.why) + '</div>' : "")
       + '<div class="gm-t2-acts">' + btnHTML(c.act, "btn btn-p") + btnHTML(c.alt, "gm-quiet") + '</div></div>';
   };
   // head ({t, line}) names a group by how often it is used (the calm Ops tab): its own title and one status line, in place of "More (n)".
@@ -17224,7 +17299,7 @@
     var list = []; try { var c = typeof window.gmMhCtx === "function" ? window.gmMhCtx() : null; list = c && typeof window.gmMhScan === "function" ? window.gmMhScan(c) : []; } catch (e) {}
     list.forEach(function (f) {
       if (!f || !f.issue) return;
-      out.push({ id: "mh-" + f.issue + (f.pi !== undefined ? "-" + f.pi : ""), risk: MH_RISK[f.issue] || (f.tier === 1 ? 80 : f.tier === 2 ? 45 : 25), title: f.title, why: f.line,
+      out.push({ id: "mh-" + f.issue + (f.pi !== undefined ? "-" + f.pi : ""), risk: MH_RISK[f.issue] || (f.tier === 1 ? 80 : f.tier === 2 ? 45 : 25), title: f.title, why: f.line, lines: f.lines,
         act: { label: "Show me how", gm: "gmCalmGo", arg: '.gm-mh [data-issue="' + f.issue + '"]' } });
     });
     if (x.save === null && x.unknown > 0) out.push({ id: "save", risk: 50, title: "Say where " + rs(x.unknown) + " a month goes",
