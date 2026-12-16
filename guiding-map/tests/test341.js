@@ -3,6 +3,7 @@
 // 2. A goal with a saved link shows it as a small label, and the saved link still works (choose, change, keep).
 // 3. The pre-mortem is one plain line with one quiet action; the method text is folded under How this works.
 // 4. A risk the person adds is kept with the goal, and still there after a reload. One primary action per goal card.
+// 5. A new goal starts with no link and shows the optional line; saved links stay as they were.
 // Fake data only.
 const fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom");
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
@@ -87,6 +88,17 @@ setTimeout(() => {
     ok("goal " + (i + 1) + " has at most one primary action in view", prim.length <= 1, prim.map(b => b.textContent).join("|"));
   });
 
+  // a new goal starts with no link: the app never makes up a "Builds on" the person did not choose
+  w.addOKR(); const gp = d.getElementById("gmPin");
+  ok("+ Add Objective asks for the goal", !!gp);
+  if (gp) { gp.value = "Fake new goal"; d.getElementById("gmOk").click(); }
+  const ng = w.S.okrs[2];
+  ok("the new goal is saved", !!ng && ng.o === "Fake new goal", JSON.stringify(ng));
+  ok("the new goal has no link", !!ng && !ng.s, ng && JSON.stringify(ng.s));
+  const nc = cards()[2], nf = nc && nc.querySelector("details.gm-okr-link");
+  ok("the new goal shows the optional line, not a Builds on label", !!nf && /Link to a strength \(optional\)/.test(nf.querySelector("summary").textContent) && !/Builds on/.test(vis(nc)), nc && vis(nc).slice(0, 200));
+  ok("existing saved links are unchanged", w.S.okrs[0].s === "steady saver" && w.S.okrs[1].s === "calm");
+  w.S.okrs.pop(); w.store("sovS", w.S); w.renderAll();
   // a reload keeps the links and the risks
   const saved = JSON.parse(JSON.stringify(w.S));
   dom = boot(saved);

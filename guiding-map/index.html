@@ -2099,7 +2099,7 @@ function addOKR(){
 function addOKRNow(){
   gmPrompt("New Objective","e.g. Become financially unshakeable this quarter",function(o){
     if(!o)return;
-    S.okrs.push({o:o,krs:[],at:Date.now(),s:S.strengths[0]||""});
+    S.okrs.push({o:o,krs:[],at:Date.now()});   // v341: no link the person did not choose
     store("sovS",S); renderAll();
   });
 }
