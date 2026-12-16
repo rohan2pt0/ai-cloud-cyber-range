@@ -20,7 +20,10 @@ setTimeout(() => {
   ok("spend = fixed 70,000 + variable 50,000 (spending 80,000 + lasting EMI 40,000 less the bills)", r.total === 120000 && r.variable === 50000, JSON.stringify(r));
   const M = w.gmMoney();
   ok("income = both pays + rent less one empty month a year", M.salary === 170000 && M.rentPlan === 27500 && M.income === 197500, JSON.stringify(M));
-  ok("saving rate = (income - spend) / income", M.save === 39, M.save);
+  // audit F2 (test342): what is left after spending is not the saving rate; only saving the person has named counts. Here the
+  // plan leaves nothing unaccounted and names no saving, so the saving rate is 0, while the leftover stays 39%.
+  ok("left after spending = (income - spend) / income", M.surplusPct === 39, M.surplusPct);
+  ok("saving rate = only the saving named (none here)", M.save === 0 && M.saveKnown === true, M.save);
   ok("buffer: savings over spend less the pay that stays and the rent", Math.abs(M.buffer.months - 500000 / 42500) < 1e-9 && M.buffer.target === 12 && M.buffer.state === "watch", M.buffer.months);
   ok("net worth = investments + savings - loans other than the home loan", M.invest === 1700000 && M.netWorth === 2120000, M.netWorth);
   ok("term need = 10 years of pay before tax + loans for the first earner", w.gmTermNeed(180000, true) === 21600000 + 5080000 && w.gmTermNeed(50000, false) === 6000000);
@@ -28,7 +31,7 @@ setTimeout(() => {
   ok("a home loan with no flat value is left out with the flat, and asked for", M.loans.needVal === true && M.loans.homeCounted === 0);
   w.renderAll();
   const tiles = d.getElementById("gmVitals") ? d.getElementById("gmVitals").textContent : w.gmVitalsHTML();
-  ok("the Saving tile shows the same 39%", /39%\s*Saving/.test(tiles.replace(/<[^>]+>/g, " ")), tiles.slice(0, 200));
+  ok("the Saving tile never claims the 39% left over as saved", !/39%\s*Saving/.test(tiles.replace(/<[^>]+>/g, " ")), tiles.slice(0, 200));
   ok("the buffer tile shows the same 11.8 months", /11\.8.*months/.test(tiles), tiles.slice(0, 200));
   const n = w.gmNeedsCalc();
   ok("What we must earn uses the same spend and income", n.now === 150000 && n.cur === 197500, JSON.stringify(n));

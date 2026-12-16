@@ -1157,7 +1157,7 @@ function gmTwoOfYouHTML(){
   // term cover: 10+ years of that person's income keeps the home going; under 6 is a real gap
   // each value carries its own target, worked out for that person (owner 2026-11-19: "show the target range, dynamic for each")
   var tgt=function(t){ return '<div class="gm-tgt" style="font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.3">'+t+'</div>'; };
-  var yr=function(o){ if(!(o.net>0)) return "—"; var aim=window.gmTermNeed?gmTermNeed(gmPayBase(o),o===a):o.net*12*10;
+  var yr=function(o){ if(!(o.net>0)) return "—"; var ln=window.gmLifeNeeds?gmLifeNeeds(P).filter(function(x){return x.key===(o===a?"me":"partner");})[0]:null, aim=ln?ln.need:o.net*12*10;   // F1: the one per-person need
     if(!(o.term>0)) return gmRag("low","none")+tgt("have ₹0<br>need "+money(aim));
     var y=o.term/(gmPayBase(o)*12), ok=o.term>=aim?"good":o.term>=aim*0.6?"watch":"low"; return gmRag(ok,y.toFixed(1)+" yrs")+tgt("have "+money(o.term)+"<br>need "+money(aim)); };
   // retirement pot (EPF + NPS + PPF) in years of that person's income, against the band for their age
@@ -1294,13 +1294,17 @@ function primeSteps(E){
   var hiSum = hiDebt.reduce(function(s,l){return s+l.remaining;},0);
   return [
    {t:"Step 0 — Positive monthly budget", d:"Spend less than you earn. Your surplus: "+money(E.surplus)+"/mo "+(E.surplus>0?"\u2713":"\u2014 fix this first: the Conscious Spending Plan below shows where."), done:E.surplus>0},
-   {t:"Step 1 — Starter emergency fund (1 month)", d:"Target "+money(P.exp)+". You hold "+money(P.sav)+". The buffer that stops new debt.", done:P.sav>=P.exp},
+   (function(){ var V=E.mv, tgt=V&&V.starter>0?V.starter:P.exp, have=V?V.liquid:P.sav;   // one month of the one buffer, EMIs included
+     return {t:"Step 1 — Starter emergency fund (1 month)", d:"Target "+money(tgt)+(V&&V.emi>0?" (a month of spending, EMIs included)":"")+". You hold "+money(have)+". The buffer that stops new debt.", done:have>=tgt}; })(),
    (gmBizIncome()
     ? {t:"Step 2 — Pay yourself first (founder salary + tax reserve)", d:"A fixed monthly salary from the business into your personal account, and a set share of every receipt moved to a separate tax-reserve account. Business and personal money never mix. Tap to mark set up.", done:S.pdMatch, manual:true}
     : {t:"Step 2 — Capture free money (EPF/employer match)", d:"Confirm your EPF/NPS or employer match is active and maxed to the match limit — a guaranteed 100% return. Tap to mark confirmed.", done:S.pdMatch, manual:true}),
    {t:"Step 3 — Kill high-interest debt (>10%)", d:hiDebt.length?("Remaining: "+money(hiSum)+" across "+hiDebt.length+" loan(s). Avalanche order is in your Debt measure."):"No loans above 10% \u2014 clear.", done:hiDebt.length===0},
    {t:"Step 4 — Full emergency fund ("+E.emGoal+" months"+(E.emGoal>6?", for irregular income":"")+")", d:"Target "+money(E.emTarget)+" parked in sweep-in FD + liquid funds (mix \u2248 30% savings / 30% FD / 40% liquid).", done:E.emMonths>=E.emGoal},
-   {t:"Step 5 — Invest 15-20%+ for retirement", d:"Automated SIPs into index funds (Bogleheads three-fund). Your savings rate: "+E.savRate+"% vs "+P.tsav+"% target.", done:E.savRate>=15},
+   (function(){ var V=E.mv;   // only the saving the person has named counts (audit F2)
+     if(V && !V.known) return {t:"Step 5 — Invest 15-20%+ for retirement", d:"Automated SIPs into index funds (Bogleheads three-fund). Your saving rate is not known yet: "+money(V.unknown)+" a month is not tracked. Say where it goes under Where the money goes.", done:false};
+     var r=V?V.savePct:E.savRate, amt=V?V.save:Math.max(0,E.surplus), b=V?V.base:P.net;
+     return {t:"Step 5 — Invest 15-20%+ for retirement", d:"Automated SIPs into index funds (Bogleheads three-fund). Your saving rate: "+money(amt)+" a month, "+r+"% of "+money(b)+" take-home, vs your "+P.tsav+"% target.", done:r>=15}; })(),
    {t:"Step 6 — Invest for other goals", d:"Education funds, "+(P.dream?String(P.dream)+" move, ":"your big move, ")+"financial independence acceleration. You earn this step by finishing the five above.", done:false}
   ];
 }
@@ -1331,11 +1335,17 @@ function engine(){
   var mTo = surplus>0 ? Math.ceil(Math.max(0,emTarget-P.sav)/surplus) : 999;
   var eq = Math.max(40, Math.min(75, 100-a));
   var fixedPct = (M && M.income>0 && M.fixed>0) ? Math.round(M.fixed/M.income*100) : P.net>0?Math.round(P.exp/P.net*100):0;
+  // the one money view (audit 2026-12-16, F2 F3 F4): fixed costs with EMIs, the buffer with EMIs, and only the saving the
+  // person has named; the Money cards, the steps and the four-number budget all read it
+  var V = (!P.example && typeof window.gmMoneyView==="function") ? window.gmMoneyView("household") : null;
+  // the saving rate is the Money tab's own: only what the person has named, null ("not known yet") until then (audit F2)
+  if(V && V.base>0) savRate = V.known ? V.savePct : null;
+  if(V && V.base>0){ fixedPct = V.fixedPct; if(V.bufTarget>0){ emGoal = V.bufMonths; emTarget = V.bufTarget; mTo = surplus>0 ? Math.ceil(V.bufGap/surplus) : 999; } }
 
   KPIs = [
-   {id:"savings",cat:"fin",principle:"pareto",label:"Savings Rate",unit:"%",base:0,goal:P.tsav,val:savRate,auto:true,pareto:true,
+   {id:"savings",cat:"fin",principle:"pareto",label:"Savings Rate",unit:"%",base:0,goal:P.tsav,val:savRate,auto:true,pareto:true,unknown:savRate===null,
     sysT:"Pay-Yourself-First (Prime Directive Step 5)",
-    sysD:"You save "+savRate+"% ("+money(surplus)+"/mo). Prime Directive floor is 15%; your target "+P.tsav+"% = "+money(P.net*P.tsav/100)+"/mo. A simple four-number spending plan splits take-home: Fixed 50-60% (yours: "+fixedPct+"%), Investments 10%+, Savings 5-10%, Guilt-free 20-35%:",
+    sysD:(savRate===null?"Your saving rate is not known yet: "+money(V.unknown)+" a month is not tracked. Say where it goes under Where the money goes.":"You save "+(V?money(V.save)+" a month, "+savRate+"% of "+money(V.base)+" take-home":savRate+"% ("+money(surplus)+"/mo)")+".")+" Prime Directive floor is 15%; your target "+P.tsav+"% = "+money(P.net*P.tsav/100)+"/mo. A simple four-number spending plan splits take-home: Fixed 50-60% (yours: "+fixedPct+"%), Investments 10%+, Savings 5-10%, Guilt-free 20-35%:",
     steps:["Open a separate online savings account today, named Freedom Fund — visible money gets spent",
      "Set auto-transfer of "+money(P.net*P.tsav/100)+" for salary day +1, BEFORE spending (automation beats willpower — the #1 YNAB/Bogleheads lesson)",
      "Check your Fixed Costs band: yours is "+fixedPct+"% vs the 50-60% healthy band"+(fixedPct>60?" — OVER: cut the 2 biggest recurring wants this week":" — healthy"),
@@ -1724,7 +1734,7 @@ function engine(){
      "Domain, trademark, code and key contracts owned by the company, not by one person's personal account"],
     tip:"<strong>If you do one thing:</strong> the two-person payment rule. Fake invoices and boss-impersonation messages are the commonest way small firms lose money, and the rule costs nothing."});
 
-  return {a:a,surplus:surplus,savRate:savRate,emGoal:emGoal,emTarget:emTarget,emMonths:emMonths,totalDebt:totalDebt,fiNum:fiNum,fiNumSafe:fiNumSafe,fiPct:fiPct,yrsRet:yrsRet,rentTotal:rentTotal,mTo:mTo,av:av,fixedPct:fixedPct};
+  return {a:a,surplus:surplus,savRate:savRate,emGoal:emGoal,emTarget:emTarget,emMonths:emMonths,totalDebt:totalDebt,fiNum:fiNum,fiNumSafe:fiNumSafe,fiPct:fiPct,yrsRet:yrsRet,rentTotal:rentTotal,mTo:mTo,av:av,fixedPct:fixedPct,mv:V};
 }
 
 // ============== NORTH STAR: ANTIFRAGILITY INDEX ==============
@@ -2056,6 +2066,7 @@ function tasksDone(t,item){ var tk=taskSteps(item); return checkedArr(t,item.id)
 function sysPct(item,t){var n=taskSteps(item).length;return n?Math.round(tasksDone(t,item)/n*100):0;}
 // A measure whose goal is exactly its checklist has nothing to type: the boxes count it.
 function countsItself(k){ return !!(k&&k.steps&&k.steps.length&&k.base===0&&k.goal===k.steps.length); }
+function kShow(k,unit){ var v=kVal(k); return v===null||v===undefined?"\u2014"+'<span class="ku">not known yet</span>':v+'<span class="ku">'+unit+'</span>'; }
 function kVal(k){ if(k.auto) return k.val; if(countsItself(k)) return checkedArr("k",k.id).length; var v=S.vals[k.id]; return (v===undefined)?k.val:v; }
 function kPct(k){var r=k.goal-k.base;var d=kVal(k)-k.base;return Math.min(100,Math.max(0,Math.round(d/r*100)));}
 function combinedPct(k){ return Math.round(kPct(k)*0.5 + sysPct(k,"k")*0.5); }
@@ -2448,7 +2459,7 @@ function cardK(i){
      +stepsLine+'</div>';
   }
   return '<div class="kc '+(st==="on"?"":st)+'" onclick="openK('+i+')"><div class="ab"></div>'+badges
-   +'<div class="kv">'+kVal(k)+'<span class="ku">'+unit+'</span></div>'
+   +'<div class="kv">'+kShow(k,unit)+'</div>'
    +'<div class="kl">'+k.label+'</div>'
    +stepsLine
    // "Start with one step" already says it: a card not yet moving shows no second "Not started" line (visual-feel-sweep).
@@ -2753,21 +2764,23 @@ function renderMoney(E){
   html+='</div>';
   // Conscious Spending Plan
   html+='<div class="cat-t" style="margin-top:18px">\uD83E\uDDFE Conscious Spending Plan <span class="pill pill-t">a simple four-number budget</span></div>';
-  var fixedP=E.fixedPct;
-  var cspInc=(!P.example&&window.gmMoney&&gmMoney()&&gmMoney().income>0)?gmMoney().income:P.net;   // household pay + rent, as everywhere
-  var investP=Math.round(Math.max(0,E.surplus)/cspInc*100);
+  var V=E.mv, fixedP=E.fixedPct;
+  var cspInc=V&&V.base>0?V.base:((!P.example&&window.gmMoney&&gmMoney()&&gmMoney().income>0)?gmMoney().income:P.net);   // the one base: take-home + rent
+  var investP=V?(V.known?V.savePct:null):Math.round(Math.max(0,E.surplus)/cspInc*100);
   // kaizen-1: fixed bills are a ceiling and saving a floor, so 21% fixed is room to spare, never a red bar
   function cspBar(label,actual,lo,hi,color,kind){
+    if(actual===null) return '<div class="csp-row" data-state="unknown"><div class="csp-l"><span>'+label+'</span><span style="color:var(--muted)">not known yet</span></div>'
+     +'<div class="csp-band">'+money(V.unknown)+' a month is not tracked: say where it goes under Where the money goes</div></div>';
     var ok=kind==="ceil"?actual<=hi:kind==="floor"?actual>=lo:(actual>=lo&&actual<=hi);
-    return '<div class="csp-row" data-state="'+(ok?"good":"watch")+'"><div class="csp-l"><span>'+label+'</span><span style="color:'+(ok?"var(--green)":"var(--amber)")+'">'+actual+'% of what comes in '+(ok?"\u2713":"(band "+lo+"-"+hi+"%)")+'</span></div>'
+    return '<div class="csp-row" data-state="'+(ok?"good":"watch")+'"><div class="csp-l"><span>'+label+'</span><span style="color:'+(ok?"var(--green)":"var(--amber)")+'">'+money(Math.round(cspInc*actual/100))+', '+actual+'% of '+money(cspInc)+' '+(ok?"\u2713":"(healthy: "+(kind==="ceil"?"up to "+hi:kind==="floor"?"at least "+lo:lo+"-"+hi)+"%)")+'</span></div>'
      +'<div class="csp-track"><div class="csp-fill sx-state-'+(ok?"good":(Math.max(lo-actual,actual-hi)<=10?"watch":"low"))+'" style="width:'+Math.max(2,Math.min(100,actual))+'%"></div><i class="csp-zone" style="inset-inline-start:'+lo+'%;width:'+(hi-lo)+'%" title="Healthy band"></i></div>'
-     +'<div class="csp-band">Healthy band: '+lo+'-'+hi+'% of what comes in (both pays + rent)</div></div>';
+     +'<div class="csp-band">Healthy: '+(kind==="ceil"?"up to "+hi+"%":kind==="floor"?"at least "+lo+"%":lo+"-"+hi+"%")+' of '+money(cspInc)+' take-home (both pays + rent)</div></div>';
   }
   html+='<div class="gm-csp" style="background:var(--card);border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)">'
    +cspBar("Fixed bills, EMIs included",fixedP,50,60,"var(--gold)","ceil")
-   +cspBar("Investments + savings (your surplus)",investP,15,45,"var(--green)","floor")
+   +cspBar("Investments + savings",investP,15,45,"var(--green)","floor")
    +'<div class="csp-band" style="margin-top:6px">Sethi bands: Fixed 50-60% \u00B7 Investments 10%+ \u00B7 Savings 5-10% \u00B7 Guilt-free 20-35%. One number to fix: '
-   +(fixedP>60?"fixed costs are over 60% — attack the 2 biggest recurring bills first.":investP<15?"push investments+savings to 15%+ via the auto-transfer in your Savings measure.":"your split is inside the healthy bands — automate and maintain.")+'</div></div>';
+   +(fixedP>60?"fixed costs are over 60% — attack the 2 biggest recurring bills first.":investP===null?"say where the untracked money goes; until then your split is not known.":investP<15?"push investments+savings to 15%+ via the auto-transfer in your Savings measure.":"your split is inside the healthy bands — automate and maintain.")+'</div></div>';
   html+='</div>';
   return html;
 }
@@ -3118,7 +3131,7 @@ function renderModalBody(){
   var item=isK?KPIs[actIdx]:RISKS[actIdx];
   document.getElementById("m_t").textContent=item.label;
   var sp=sysPct(item,actType);
-  document.getElementById("m_s").textContent=isK?("Now: "+kVal(item)+item.unit+"  \u2192  2030 goal: "+item.goal+item.unit+"  \u00B7  System "+sp+"% complete"):("Coverage = checklist: "+sp+"% \u00B7 "+tasksDone("r",item)+" of "+taskSteps(item).length+" done");
+  document.getElementById("m_s").textContent=isK?("Now: "+(kVal(item)===null?"not known yet":kVal(item)+item.unit)+"  \u2192  2030 goal: "+item.goal+item.unit+"  \u00B7  System "+sp+"% complete"):("Coverage = checklist: "+sp+"% \u00B7 "+tasksDone("r",item)+" of "+taskSteps(item).length+" done");
   var sl="";
   if(isK&&!item.auto&&countsItself(item)){
     sl='<div class="mval" id="mv">'+kVal(item)+item.unit+'</div>'
@@ -3134,7 +3147,8 @@ function renderModalBody(){
      +'<div class="rv"><span>'+item.base+'</span><span>'+item.goal+'</span></div>'
      +(at?'<div class="rv"><span style="margin:0 auto">Updated '+Math.max(0,Math.floor((Date.now()-at)/864e5))+' days ago</span></div>':'');
   } else if(isK){
-    sl='<div class="mval">'+kVal(item)+item.unit+'</div><div class="rv"><span style="margin:0 auto">auto-calculated from your profile</span></div>';
+    sl=(kVal(item)===null?'<div class="mval">not known yet</div><div class="rv"><span style="margin:0 auto">Say where the untracked money goes</span></div><button type="button" class="btn-sm" data-gm="gmMoneySayWhere" style="min-height:44px">Say where it goes</button>'
+     :'<div class="mval">'+kVal(item)+item.unit+'</div><div class="rv"><span style="margin:0 auto">auto-calculated from your profile</span></div>');
   }
   document.getElementById("m_slider").innerHTML=sl;
   var checked=checkedArr(actType,item.id);
@@ -3381,6 +3395,9 @@ function renderPlaybook(){
  var efTarget = 6*exp, fire = 25*annualExp;
  var coverLo = 10*annualInc, coverHi = 15*annualInc;
  var srate = (net>0 && exp>0) ? Math.round(100*(net-exp)/net) : null;
+ // the saving rate is the Money tab's own (audit F2): only named saving; while it is not known, words, never a number
+ var MV = (!P.example && typeof window.gmMoneyView==="function") ? window.gmMoneyView("household") : null, sUnknown = !!(MV && MV.base>0 && !MV.known);
+ if(MV && MV.base>0) srate = MV.known ? MV.savePct : null;
  var hiLoans = loans.filter(function(l){ return (+l.rate||0) >= 9; });
  var hiTotal = hiLoans.reduce(function(s,l){ return s+(+l.remaining||0); },0);
  var efL=null; try{ var lf=JSON.parse(localStorage.getItem("gm_life")||"{}"); if(lf && lf.ef!==undefined && lf.ef!=="") efL=(+lf.ef)*100000; }catch(e){}
@@ -3391,7 +3408,7 @@ function renderPlaybook(){
   {s:1,name:"Protect",   ok: hiTotal===0 && efMonths!==null && efMonths>=6,
    why: hiTotal>0 ? "high-interest debt still open ("+M(hiTotal)+" at \u22659%)" : (efMonths===null?"emergency-fund balance not entered yet (Life Map \u2192 emergency fund)":(efMonths<6?"emergency fund at "+efMonths.toFixed(1)+" of 6 months":""))},
   {s:2,name:"Automate",  ok: srate!==null && srate>=20,
-   why: srate===null?"income/expenses not entered yet (Edit Profile)":(srate<20?"savings rate "+srate+"% \u2014 gate is 20%":"")},
+   why: sUnknown?"saving rate not known yet: say where "+M(MV.unknown)+" a month goes":srate===null?"income/expenses not entered yet (Edit Profile)":(srate<20?"savings rate "+srate+"% \u2014 gate is 20%":"")},
   {s:3,name:"Expand",    ok: fin(nw)&&fin(annualExp)&&nw>=1*annualExp,
    why:"investable base below 1\u00d7 annual expenses"},
   {s:4,name:"Systemize", ok: fin(nw)&&fin(annualExp)&&nw>=5*annualExp,
@@ -3420,7 +3437,7 @@ function renderPlaybook(){
   +'<div class="road-col"><div class="road-h">Emergency fund target</div><div class="road-i">'+M(efTarget)+' (6\u00d7 monthly essentials'+(fin(efL)?' \u00B7 you hold '+M(efL):'')+')</div></div>'
   +'<div class="road-col"><div class="road-h">Financial independence</div><div class="road-i">'+M(fire)+' (25\u00d7 annual expenses \u2014 the 4% rule; use 30\u00d7 for extra margin in India)</div></div>'
   +'<div class="road-col"><div class="road-h">Term life cover band</div><div class="road-i">'+M(coverLo)+' \u2013 '+M(coverHi)+' (10\u201315\u00d7 annual income, pure term only)</div></div>'
-  +'<div class="road-col"><div class="road-h">Savings rate</div><div class="road-i">'+(srate!==null?srate+"% ("+M(net-exp)+" a month)":"\u2014")+' now \u00B7 gate 20% \u00B7 every +10% pulls independence years closer</div></div>'
+  +'<div class="road-col"><div class="road-h">Savings rate</div><div class="road-i">'+(srate!==null?(MV&&MV.known?M(MV.save)+" a month, "+srate+"% of "+M(MV.base):srate+"% ("+M(net-exp)+" a month)"):sUnknown?"not known yet: "+M(MV.unknown)+" a month is not tracked":"\u2014")+' now \u00B7 gate 20% \u00B7 every +10% pulls independence years closer</div></div>'
  +'</div>';
 
  x+=sec('S1','Protect \u2014 close ruin risk first',
@@ -3429,7 +3446,7 @@ function renderPlaybook(){
   +h('Insurance floor (\u2248 a few % of income, caps catastrophic loss)')+'\u2460 Pure term life '+M(coverLo)+'\u2013'+M(coverHi)+' \u2014 never investment-linked \u2461 Health: family floater + a large super top-up (the cheapest cover per rupee) \u2462 Personal accident if you ride daily \u2463 Nominations on every account + a signed will with a guardian clause \u2014 the highest-impact legal page a parent can write.');
 
  x+=sec('S2','Automate \u2014 pay yourself first',
-  h('Savings rate \u2265 20%')+'The 50/30/20 baseline: needs / wants / savings. Your rate: '+(srate!==null?srate+'%':'\u2014 (enter income & expenses)')+'. Automation beats discipline \u2014 SIPs leave the account on salary day +2, before spending starts.'
+  h('Savings rate \u2265 20%')+'The 50/30/20 baseline: needs / wants / savings. Your rate: '+(srate!==null?srate+'% of take-home':sUnknown?'not known yet':'\u2014 (enter income & expenses)')+'. Automation beats discipline \u2014 SIPs leave the account on salary day +2, before spending starts.'
   +h('The default portfolio (evidence, not opinion)')+'Low-cost index core (broad-market fund) + at most one active satellite. Equity share \u2248 110 \u2212 your age, %. Rebalance once a year in a fixed month \u2014 more often only adds tax and error. Direct-growth plans only. No new fund without retiring one.'
   +h('Tax \u2014 one sitting per April')+'Run old-vs-new regime for every earner \u00B7 fill employer-matched and pension buckets first (free return) \u00B7 keep rent, loan-interest and deduction paperwork in one folder as it happens, not in March.');
 
@@ -9497,11 +9514,15 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var netWorth = invest + Math.max(0, num(P.sav)) + L.propEq - L.other + gold;
     var two2 = typeof gmEarners === "function" && gmEarners(P) === 2, a = typeof gmMine === "function" ? gmMine(P) : {}, b = two2 ? gmPartner(P) : {};
     var sum = function (k) { return (num(a[k]) || 0) + (num(b[k]) || 0); }, ret = sum("epf") + sum("nps") + sum("ppf"), funds = sum("mf"), cash = Math.max(0, num(P.sav)) + sum("fd");
+    // the plan as typed (gm_life), not life(): life() reads gmMoney, so it would loop
+    var V = null; try { V = gmMoneyView(P, G("gm_life", {}), "household"); } catch (e) { V = null; }
     var mix = [["Homes you own", L.letVal], ["Retirement (EPF, NPS, PPF)", ret], ["Funds and stocks", funds + Math.max(0, invest - ret - funds - sum("fd"))], ["Cash and FDs", cash], ["Gold", gold]]
       .filter(function (x) { return x[1] > 0; });
     return {
       salary: salary, rent: rent.gross, rentPlan: Math.round(rent.plan), income: income, grossPay: grossPay, spend: spend, fixed: r ? r.fixed : 0, ending: r ? r.ending || 0 : 0,
-      left: income - spend, save: income > 0 && spend > 0 ? Math.round((income - spend) / income * 100) : null,
+      left: income - spend, surplusPct: income > 0 && spend > 0 ? Math.round((income - spend) / income * 100) : null,
+      // the saving rate is only what the person has named (audit F2): null while it is not known, the Money tab's own figure after
+      save: V && V.known ? V.savePct : null, saveKnown: !!(V && V.known), unknown: V ? V.unknown : 0,
       buffer: rw, invest: invest, netWorth: netWorth, loans: L, gold: gold, mix: mix
     };
   };
@@ -9523,7 +9544,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var row = function (lab, b, a, f) { var up = a > b, same = Math.abs(a - b) < 1e-9, cls = same ? "" : up ? "sx-state-good" : "sx-state-low";
       return '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13px"><span>' + lab + '</span><span>' + f(b) + ' → <b class="' + cls + '" style="padding:0 6px;border-radius:6px">' + f(a) + (same ? "" : up ? " ▲" : " ▼") + '</b></span></div>'; };
     box.innerHTML = row("Buffer", r.before.months, r.after.months, function (v) { return mo(v) + " months"; })
-      + row("Saving rate", r.before.save, r.after.save, function (v) { return v + "%"; })
+      + row("Left after spending", r.before.save, r.after.save, function (v) { return v + "% of what comes in"; })
       + row("Net worth in 12 months", r.before.nw12, r.after.nw12, rs)
       + '<div style="font-size:11.5px;color:var(--muted)">Nothing was changed. Growth on investments is left out.</div>';
     [].forEach.call(document.querySelectorAll(".gm-wi-chip"), function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-k") === k ? "true" : "false"); });
@@ -9566,7 +9587,22 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return '<div class="road-col gm-checks" style="margin:10px 0;border-inline-start:4px solid var(--amber)"><div style="font-weight:800;font-size:13.5px;margin-bottom:4px">Check this entry</div>' + one(c[0])
       + (c.length > 1 ? '<details style="margin-top:6px"><summary>Later (' + (c.length - 1) + ')</summary>' + c.slice(1).map(function (x) { return '<div style="padding:8px 0;border-top:1px solid var(--border)">' + one(x) + '</div>'; }).join("") + '</details>' : "") + '</div>';
   };
-  window.gmTermNeed = function (pay, withLoans) { return Math.max(0, num(pay)) * 120 + (withLoans ? loansLeft().all : 0); };
+  // Life cover, ONE need per person (lifeos-formula-audit F1, 2026-12-16). Each earner needs GM_TERM_YEARS years of their own
+  // pay before tax (take-home when gross is not given; planners say 10 to 15), and the first earner's need also carries the
+  // loans still to repay. Money health and its hero, the Life map, the Map's "Two of you" and Ops "Derived" all read
+  // gmLifeNeeds, so a person sees the same figure on every screen, and two people's needs are never added into one policy.
+  window.GM_TERM_YEARS = 10;
+  window.gmTermNeed = function (pay, withLoans) { return Math.max(0, num(pay)) * 12 * window.GM_TERM_YEARS + (withLoans ? loansLeft().all : 0); };
+  window.gmLifeNeeds = function (PP) {
+    PP = PP || window.P || {}; var out = [], two = typeof gmEarners === "function" && gmEarners(PP) === 2;
+    var a = typeof gmMine === "function" ? gmMine(PP) : { gross: num(PP.gross), net: num(PP.net), term: 0 };
+    var b = two && typeof gmPartner === "function" ? gmPartner(PP) : null;
+    [["me", "You", a], ["partner", PP.pname ? String(PP.pname) : "Your partner", b]].forEach(function (x) {
+      var o = x[2]; if (!o) return; var pay = num(o.gross) || num(o.net); if (!(pay > 0)) return;
+      out.push({ key: x[0], name: x[1], pay: pay, need: gmTermNeed(pay, !out.length), have: num(o.term) });
+    });
+    return out;
+  };
   function spendDue() {
     if (!profOK()) return 0;
     var all = scAll(), now = ymd().slice(0, 7);
@@ -9826,7 +9862,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   window.gmTreeRings = function () {
     var M = profOK() ? gmMoney() : null; if (!M || !(M.income > 0)) return "";
     var hist = scSeries().map(function (x) { return { m: x.month, r: Math.round((M.income - x.f - x.v) / M.income * 100) }; }).slice(-24);
-    var rings = hist.concat([{ m: "now", r: M.save === null ? 0 : M.save }]);
+    if (M.save === null && !hist.length)   // no ring is drawn from money nobody has named (audit F2): words and one action
+      return '<div class="gm-tree" style="margin:10px 0;font-size:12.5px;color:var(--muted)">A young tree: this month\u2019s saving is not known yet. '
+        + '<button type="button" class="btn-sm" data-gm="gmMoneySayWhere" style="min-height:44px">Say where it goes</button></div>';
+    var rings = M.save === null ? hist : hist.concat([{ m: "now", r: M.save }]);
     var now = rings[rings.length - 1].r, good = rings.filter(function (x) { return x.r >= 20; }).length;
     return '<div class="gm-tree" style="display:flex;align-items:center;gap:14px;margin:10px 0">'
       + SXWorld.treeRings(rings.map(function (x) { return x.r; }), 'Saving as tree rings: ' + rings.length + ' rings, this month ' + now + ' percent')
@@ -9990,8 +10029,11 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + (nw < nwTarget * 0.6
         ? '<div class="road-i" style="color:var(--red)">Behind the band. The only lever that closes this reliably is the savings rate, not returns. Raise the auto-split by 1% every month that felt comfortable, and route half of every raise before lifestyle absorbs it.</div>'
         : '<div class="road-i" style="color:var(--green)">Inside the band. Hold the savings rate and let time do the rest.</div>')
-      + (profOK() && num(P.net) ? '<div class="road-i">Your term cover should be <b>' + rs(gmTermNeed(num(P.gross) || num(P.net), true)) + '</b>: 10 years of your pay before tax (planners say 10 to 15) plus the ' + rs(loansLeft().all) + ' of loans still to repay. You have ' + rs(typeof gmMine === "function" ? gmMine(P).term : 0) + '.</div>'
-        : '<div class="road-i">Term cover should be <b>\u20b9' + Math.round(inc * 11) + 'L</b> minimum \u2014 11\u00d7 income \u2014 plus every outstanding loan on top.</div>')
+      + (profOK() && num(P.net) ? gmLifeNeeds(P).map(function (x, i) {   // one line per person, from the one source (F1)
+          return '<div class="road-i gm-life-cover" data-who="' + x.key + '">' + (x.key === "me" ? 'Your term cover should be <b>' : esc(x.name) + '\u2019s own term cover should be <b>') + rs(x.need) + '</b>: '
+            + window.GM_TERM_YEARS + ' years of ' + (x.key === "me" ? 'your' : 'their') + ' pay before tax (planners say 10 to 15)' + (i === 0 && loansLeft().all > 0 ? ' plus the ' + rs(loansLeft().all) + ' of loans still to repay' : '')
+            + '. ' + (x.key === "me" ? 'You have ' : 'They have ') + rs(x.have) + '.</div>'; }).join("")
+        : '<div class="road-i">Term cover should be <b>\u20b9' + Math.round(inc * window.GM_TERM_YEARS) + 'L</b> minimum \u2014 ' + window.GM_TERM_YEARS + '\u00d7 income \u2014 plus every outstanding loan on top.</div>')
       + '<div class="road-i">By 40 the four things that should exist: full six-month buffer, term + health cover in force, a registered will, and an investment that runs without you touching it.</div>'
       + '</div>';
 
@@ -10795,9 +10837,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // Where freed money goes, in this order: the buffer, term cover, health cover, costly debt, then goals.
   window.gmMhWaterfall = function (amount, c) {
     var left = mhN(amount), out = [];
-    [["buffer", "Emergency fund to " + (c.bufTarget || 6) + " months", c.bufGap], ["term", "Term cover for the gap (the first year's premium)", c.termGapPrem],
-      ["health", "Health cover: a super top-up (the first year's premium)", c.healthGapPrem], ["debt", "Costly debt, the highest rate first", c.costlyDebt]]
-      .forEach(function (x) { var take = Math.min(left, mhN(x[2])); if (take > 0) { out.push({ k: x[0], label: x[1], amt: take }); left -= take; } });
+    // a cover gap with no researched premium (null) shows as its step, "get quotes", and takes no money (audit F14)
+    [["buffer", "Emergency fund to " + (c.bufTarget || 6) + " months", c.bufGap],
+      ["term", c.termGapPrem === null ? "Term cover for each earner (get quotes)" : "Term cover for the gap (the first year's premium)", c.termGapPrem === null ? (c.lifeGap > 0 ? null : 0) : c.termGapPrem],
+      ["health", c.healthGapPrem === null ? (c.hBase === false ? "Health cover: a base family floater (get quotes)" : "Health cover: a super top-up (get quotes)") : "Health cover: a super top-up (the first year's premium)", c.healthGapPrem === null ? (c.hGap > 0 ? null : 0) : c.healthGapPrem],
+      ["debt", "Costly debt, the highest rate first", c.costlyDebt]]
+      .forEach(function (x) { if (x[2] === null) { if (left > 0) out.push({ k: x[0], label: x[1], amt: null }); return; }
+        var take = Math.min(left, mhN(x[2])); if (take > 0) { out.push({ k: x[0], label: x[1], amt: take }); left -= take; } });
     if (left > 0) out.push({ k: "goals", label: "Your goals and investments", amt: left });
     return out;
   };
@@ -10824,9 +10870,15 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var rw = M && M.buffer ? M.buffer : null, spend = M && M.spend > 0 ? M.spend : num(PP.exp);
     var gapM = rw ? rw.gapM : spend, liquid = rw ? rw.liquid : Math.max(0, num(PP.sav)) + num(a.fd) + num(pt.fd), target = rw ? rw.target : 6;
     var bufNeed = target * gapM, idle = gapM > 0 ? Math.max(0, liquid - bufNeed) : 0;
-    var pay = num(PP.gross) || num(PP.net), need = pay > 0 ? gmTermNeed(pay, true) + (two ? gmTermNeed(num(pt.gross) || num(pt.net), false) : 0) : 0;
     var pol = s.policies, inForce = function (p) { return p.st !== "applied"; };
     var lifeRows = pol.filter(function (p) { return MH_LIFE[p.type] && inForce(p); });
+    // F1: each person's need from the one source; a policy counts for the person it covers (a partner's for the partner,
+    // any other life policy for you), else the cover typed in the profile. The gap is worked out person by person.
+    var lives = gmLifeNeeds(PP).map(function (x) {
+      var have = lifeRows.length ? lifeRows.filter(function (p) { return (p.who === "partner") === (x.key === "partner"); }).reduce(function (t, p) { return t + mhN(p.sa); }, 0) : x.have;
+      return { key: x.key, name: x.name, need: x.need, have: have, gap: Math.max(0, x.need - have) };
+    });
+    var need = lives.reduce(function (t, x) { return t + x.need; }, 0);
     var lifeHave = lifeRows.length ? lifeRows.reduce(function (t, p) { return t + mhN(p.sa); }, 0) : num(a.term) + num(pt.term);
     var termIn = pol.filter(function (p) { return p.type === "term" && inForce(p); }).reduce(function (t, p) { return t + mhN(p.sa); }, 0);
     var hRows = pol.filter(function (p) { return (p.type === "health" || p.type === "topup") && !p.emp && p.who !== "parents"; });
@@ -10834,8 +10886,11 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var heads = 1 + (partner ? 1 : 0) + kids, tier = mhClamp(Math.round(bv("tier")), 1, 3);
     var floor = mhSet(b.floor) ? mhN(b.floor) : Math.max(tier === 1 ? 1000000 : 500000, heads * 500000 * (tier === 1 ? 1 : tier === 2 ? 0.75 : 0.5));
     var cpk = mhSet(b.cpk) ? mhN(b.cpk, 1) : mhCpkFor(age || 35), stu = mhSet(b.stu) ? mhN(b.stu) : mhStuFor(age || 35);
-    var alt = bv("alt"), lifeGap = Math.max(0, need - lifeHave), hGap = Math.max(0, floor - hHave);
+    var alt = bv("alt"), lifeGap = lives.reduce(function (t, x) { return t + x.gap; }, 0), hGap = Math.max(0, floor - hHave);
+    // F14: the cover to add, in ₹5 lakh steps. With no base policy it is a base family floater (a super top-up pays only above
+    // a deductible, so with no base it is the wrong product); with a base it is a super top-up whose deductible = the base.
     var stuAmt = hGap > 0 ? Math.ceil(hGap / 500000) * 500000 : 0;
+    var hBase = hRows.length ? hRows.some(function (p) { return p.type === "health" && mhN(p.sa) > 0; }) : hHave > 0;
     var loans = (PP.loans || []).filter(function (x) { return x && !/home/i.test(String(x.type || "")) && num(x.remaining) > 0 && num(x.rate) > alt; })
       .map(function (x) { return { type: String(x.type || "Loan"), bal: num(x.remaining), rate: mhClamp(num(x.rate), 0, 60), emi: num(x.emi) }; })
       .sort(function (x, y) { return y.rate - x.rate; });
@@ -10845,8 +10900,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var macro = gmMhMacro(s.macro), w = scWork(), deps = kids + (partner && !two ? 1 : 0);
     var retAge = mhN(PP.ret, 0, 100) || 60;
     return { local: local, age: age, horizon: Math.max(0, retAge - age), deps: deps, work: w.me, heads: heads, tier: tier,
-      need: need, lifeHave: lifeHave, lifeGap: lifeGap, termIn: termIn, hHave: hHave, floor: floor, hGap: hGap, stuAmt: stuAmt, cpk: cpk, stu: stu,
-      termGapPrem: lifeGap / cpk * 1000, healthGapPrem: stuAmt / 1000000 * stu, costlyDebt: loans.reduce(function (t, x) { return t + x.bal; }, 0), loans: loans,
+      need: need, lives: lives, lifeHave: lifeHave, lifeGap: lifeGap, termIn: termIn, hHave: hHave, hBase: hBase, floor: floor, hGap: hGap, stuAmt: stuAmt, cpk: cpk, stu: stu,
+      // no premium for a cover gap: insurance prices were not researched (audit F14), so these stay null and the plan says "get quotes"
+      termGapPrem: null, healthGapPrem: null, costlyDebt: loans.reduce(function (t, x) { return t + x.bal; }, 0), loans: loans,
       liquid: liquid, gapM: gapM, bufTarget: target, bufNeed: bufNeed, bufGap: Math.max(0, bufNeed - liquid), buffer: gapM > 0 ? liquid / gapM : null, idle: idle,
       savBal: Math.max(0, num(PP.sav)), surplus: M && isFinite(M.left) ? Math.max(0, M.left) : 0,
       irr: bv("irr"), infl: bv("infl"), alt: alt, savRate: bv("sav"), drag: bv("drag"), eq: eq, debt: debt, macro: macro,
@@ -10860,13 +10916,19 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   window.gmMhScan = function (c) {
     var out = [], add = function (o) { if (o.where && c.local === false) return; o.freedYear = isFinite(o.freedYear) ? Math.max(0, o.freedYear) : 0;
       o.coverGain = isFinite(o.coverGain) ? Math.max(0, o.coverGain) : 0; out.push(o); };
-    if (c.need > 0 && c.lifeGap > c.need * 0.1)
-      add({ issue: "life-cover-gap", tier: 1, where: "", title: "Life cover is " + mhShort(c.lifeGap) + " short", coverGain: c.lifeGap, freedYear: 0,
-        line: "You have " + mhShort(c.lifeHave) + " of life cover; your family would need about " + mhShort(c.need) + ". Term cover closes it for about " + mhShort(c.termGapPrem) + " a year.",
-        ctx: { gap: c.lifeGap, prem: c.termGapPrem } });
+    // F1: one line per person, each need on its own; never the two added into one policy
+    var short = (c.lives || []).filter(function (x) { return x.need > 0 && x.gap > x.need * 0.1; });
+    if (short.length) {
+      var lines = mhLifeLines(c.lives.filter(function (x) { return x.gap > 0; }));
+      add({ issue: "life-cover-gap", tier: 1, where: "", coverGain: c.lifeGap, freedYear: 0, lines: lines,
+        title: short.length > 1 ? "Life cover is short for both of you" : short[0].key === "me" ? "Your life cover is " + mhShort(short[0].gap) + " short" : short[0].name + "’s life cover is " + mhShort(short[0].gap) + " short",
+        line: lines.join(" ") + (c.lives.length > 1 ? " Each of you needs a term policy of your own." : ""),
+        ctx: { gap: c.lifeGap } });
+    }
     if (c.hGap > 0)
       add({ issue: "health-below-floor", tier: 1, where: "IN", title: "Health cover is under the floor for " + c.heads + (c.heads === 1 ? " person" : " people"), coverGain: c.stuAmt, freedYear: 0,
-        line: "Your own health cover is " + mhShort(c.hHave) + "; a sensible floor for your family and city is " + mhShort(c.floor) + ". A super top-up is the cheap way up.", ctx: {} });
+        line: "Your own health cover is " + mhShort(c.hHave) + "; a sensible floor for your family and city is " + mhShort(c.floor) + "."
+          + (c.hBase ? " A super top-up above your base policy is the usual way up." : " With no policy of your own yet, start with a base family floater; a super top-up only pays above a base."), ctx: {} });
     c.policies.forEach(function (p, i) {
       if (p.st === "applied") return;
       var pli = p.type === "pli";
@@ -10923,27 +10985,47 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // The fixes, in the one REMEDIES engine (no copy): each impact is a pure function of the finding's context.
   var mhTaxNote = '<span data-where="IN">Tax: ending a life policy in its first two years (five for a ULIP) can add back the deductions you claimed for it, and a payout can be taxable when the premium was high against the sum assured. Cited by topic: check your policy terms and ask your CA.</span>';
   var mhWhere = "Where to find this: your insurer's app or online account (policy status), the latest premium receipt or bonus statement, or a call to the branch; for PLI, the post office or its customer portal. Ask for today's surrender value and the paid-up value.";
+  // F1: "You need ₹3.50 crore of life cover and have ₹0." — one sentence per person, from c.lives (gmLifeNeeds)
+  function mhLifeLines(lives) {
+    return (lives || []).map(function (x) { var me = x.key === "me";
+      return (me ? "You need " : x.name + " needs ") + mhShort(x.need) + " of life cover and " + (me ? "have " : "has ") + mhShort(x.have) + "."; });
+  }
+  function mhLifeNeedWords(c) {
+    var L = (c.lives || []).filter(function (x) { return x.need > 0; });
+    return L.length > 1 ? L.map(function (x) { return mhShort(x.need) + (x.key === "me" ? " on your life" : " on " + x.name + "’s"); }).join(" and ") : mhShort(c.need > 0 ? c.need : mhN(c.p && c.p.sa));
+  }
   function mhHead(fy, cg) { var a = fy > 0 ? mhRs(fy) + " a year freed" : "", b = cg > 0 ? "cover +" + mhShort(cg) : ""; return a && b ? a + " · " + b : a || b; }
   function mhGuard(c) {
     var req = c.need > 0 ? c.need : mhN(c.p && c.p.sa);
-    return c.termIn >= req ? "" : "Do not make it paid-up or surrender it yet: first get term cover of " + mhShort(req) + " issued and in force (now " + mhShort(c.termIn) + "), then mark it in force under Your policies. Stopping first leaves the family with less cover, and a new policy needs fresh medical checks: if your health changes, you may not get cover at all.";
+    return c.termIn >= req ? "" : "Do not make it paid-up or surrender it yet: first get term cover of " + mhLifeNeedWords(c) + " issued and in force (now " + mhShort(c.termIn) + "), then mark it in force under Your policies. Stopping first leaves the family with less cover, and a new policy needs fresh medical checks: if your health changes, you may not get cover at all.";
   }
-  var mhTermQuote = function (c) { return "Term cover: what to ask for in a quote\n\n- Cover: " + mhRs(c.gap || c.need) + "\n- Until age 60 to 65 (when the loans and the children's costs are done)\n- Pure term: no return of premium, no investment part\n- Declare every illness and habit honestly; it decides whether a claim is paid\n- Compare the insurer's claim settlement record over three years\n- Nominee named; a copy of the policy where the family can find it"; };
+  var mhTermQuote = function (c) {
+    var L = (c.lives || []).filter(function (x) { return x.gap > 0; });
+    var cover = L.length > 1 ? "\n- One policy on each life, each quoted at that person's age:" + L.map(function (x) { return "\n  - " + (x.key === "me" ? "You" : x.name) + ": " + mhRs(x.gap); }).join("")
+      : "\n- Cover: " + mhRs(L.length ? L[0].gap : c.gap || c.need);
+    return "Term cover: what to ask for in a quote\n" + cover + "\n- Until age 60 to 65 (when the loans and the children's costs are done)\n- Pure term: no return of premium, no investment part\n- Declare every illness and habit honestly; it decides whether a claim is paid\n- Compare the insurer's claim settlement record over three years\n- Nominee named; a copy of the policy where the family can find it"; };
   Object.assign(REM_LIB, {
-    "term-buy": { title: function (c) { return "Buy term cover of " + mhShort(c.gap) + ""; }, effort: "one form", time: "this month", risk: "low", reversible: true, where: "", hard: true,
-      source: "The term-cover need in this app: 10 years of pay before tax plus the loans (planners say 10 to 15 years); the premium is your editable rough figure of cover per ₹1,000.",
+    // F1: one term policy per person, each for that person's own gap; no premium figure (prices not researched: get quotes)
+    "term-buy": { title: function (c) { var L = (c.lives || []).filter(function (x) { return x.gap > 0; });
+        return L.length > 1 ? "Buy a term policy for each of you" : L.length && L[0].key !== "me" ? "Buy term cover of " + mhShort(L[0].gap) + " for " + L[0].name : "Buy term cover of " + mhShort(L.length ? L[0].gap : c.gap); },
+      effort: "one form", time: "this month", risk: "low", reversible: true, where: "", hard: true,
+      source: "The term-cover need in this app: " + window.GM_TERM_YEARS + " years of each earner's own pay before tax, plus the loans on the first earner (planners say 10 to 15 years). No price is shown: compare quotes from a few insurers.",
       preconditions: function (c) { return c.gap > 0; },
-      impact: function (c) { return { rupeesPerMonth: null, freedYear: 0, coverGain: c.gap, headline: "Cover +" + mhShort(c.gap) + " for about " + mhRs(c.prem) + " a year",
-        note: "Pure term: the cheapest way to protect the people who depend on your income.", how: "Gap = need " + mhRs(c.need) + " − cover " + mhRs(c.lifeHave) + ". Premium ≈ gap ÷ " + mhRs(c.cpk) + " × ₹1,000." }; },
-      assumes: function (c) { return c.benchSet.cpk ? [] : [["cpk", mhRs(c.cpk) + " of term cover per ₹1,000 at your age"]]; },
+      impact: function (c) { var L = (c.lives || []).filter(function (x) { return x.gap > 0; });
+        return { rupeesPerMonth: null, freedYear: 0, coverGain: c.gap,
+          headline: L.length > 1 ? L.map(function (x) { return (x.key === "me" ? "You " : x.name + " ") + mhShort(x.gap); }).join(" · ") : "Cover +" + mhShort(L.length ? L[0].gap : c.gap),
+          note: "Pure term, one policy on each life: the simplest way to protect the people who depend on that income. Get quotes from a few insurers; the price depends on age and health.",
+          how: (c.lives || []).map(function (x) { return (x.key === "me" ? "You" : x.name) + ": need " + mhRs(x.need) + " − cover " + mhRs(x.have) + " = " + mhRs(x.gap); }).join("; ") + "." }; },
+      assumes: function () { return []; },
       doIt: function (c) { return { kind: "copy", label: "Copy what to ask for", text: mhTermQuote(c) }; } },
-    "term-first": { title: function (c) { return "First, put term cover of " + mhShort(c.need > 0 ? c.need : mhN(c.p.sa)) + " in force"; }, effort: "one form", time: "this month", risk: "low", reversible: true, where: "", hard: true,
+    "term-first": { title: function (c) { return "First, put term cover of " + mhLifeNeedWords(c) + " in force"; }, effort: "one form", time: "this month", risk: "low", reversible: true, where: "", hard: true,
       source: "Insurance underwriting: a new policy is priced and accepted on your health on the day you apply, so the old cover stays until the new one is issued.",
       preconditions: function (c) { return !!c.p && !!mhGuard(c); },
       impact: function (c) { var g = Math.max(0, (c.need > 0 ? c.need : mhN(c.p.sa)) - c.termIn);
-        return { rupeesPerMonth: null, freedYear: 0, coverGain: g, headline: "Cover +" + mhShort(g) + " for about " + mhRs(g / c.cpk * 1000) + " a year",
-          note: "Then this policy's choices open: keep it, make it paid-up, or surrender it.", how: "Needed in term cover = " + mhRs(c.need > 0 ? c.need : mhN(c.p.sa)) + "; in force now " + mhRs(c.termIn) + "." }; },
-      assumes: function (c) { return c.benchSet.cpk ? [] : [["cpk", mhRs(c.cpk) + " of term cover per ₹1,000 at your age"]]; },
+        var two = (c.lives || []).filter(function (x) { return x.need > 0; }).length > 1;   // F1: never one sum as one policy
+        return { rupeesPerMonth: null, freedYear: 0, coverGain: g, headline: two ? "One term policy on each life; get quotes" : "Cover +" + mhShort(g) + "; get quotes",
+          note: "Then this policy's choices open: keep it, make it paid-up, or surrender it.", how: "Needed in term cover = " + mhLifeNeedWords(c) + "; in force now " + mhRs(c.termIn) + "." }; },
+      assumes: function () { return []; },
       doIt: function (c) { return { kind: "copy", label: "Copy what to ask for", text: mhTermQuote(Object.assign({}, c, { gap: Math.max(0, (c.need > 0 ? c.need : mhN(c.p.sa)) - c.termIn) })) }; } },
     "endow-paidup": { title: "Make it paid-up: stop the premiums, keep a reduced cover", effort: "one form", time: "at the next premium date", risk: "medium: the reduced sum is paid only at maturity", reversible: false, where: "",
       source: "Traditional life policies: after the minimum premiums, stopping turns the policy paid-up, with a reduced sum assured payable at maturity (the insurer quotes it).",
@@ -10991,19 +11073,29 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
           how: "Freed = the newer premium " + mhRs(c.newer.p.prem) + " − a super top-up of " + mhRs(c.newer.p.sa) + " at about " + mhRs(c.stu) + " per ₹10 lakh = " + mhRs(c.stuCost) + "." }; },
       assumes: function (c) { return c.benchSet.stu ? [] : [["stu", mhRs(c.stu) + " a year per ₹10 lakh of super top-up"]]; },
       doIt: function () { return { kind: "copy", label: "Copy what to ask for", text: "Super top-up: what to ask for in a quote\n\n- Cover above a deductible equal to your base cover\n- No room-rent cap and no disease-wise sub-limits\n- Pre-existing illness waiting period: as short as offered\n- Issued before the policy you drop is allowed to lapse" }; } },
+    // F14: with no base policy, a base family floater first; a super top-up only above a base that exists. No premium figure:
+    // insurance prices were not researched, so the person gets quotes (the audit marks every premium here unverified).
+    "health-base": { title: function (c) { return "Buy a base family floater of " + mhShort(c.stuAmt); }, effort: "one form", time: "this month", risk: "low", reversible: true, where: "IN", hard: true,
+      source: "A floor of ₹5 lakh a person and at least ₹10 lakh for a family in a metro (a planner's rule of thumb, lower in smaller cities). A super top-up pays only above a deductible, so it needs a base policy under it.",
+      preconditions: function (c) { return c.stuAmt > 0 && !c.hBase; },
+      impact: function (c) { return { rupeesPerMonth: null, freedYear: 0, coverGain: c.stuAmt, headline: "Cover +" + mhShort(c.stuAmt) + " for the whole family on one policy",
+        note: "One family floater covers everyone at home. Get quotes from a few insurers. Once it is in force, a super top-up above it is a later way to raise the cover.",
+        how: "Floor = max(₹10 lakh, people × ₹5 lakh) in a metro (× 0.75 or 0.5 in smaller cities) = " + mhRs(c.floor) + "; you have " + mhRs(c.hHave) + "; rounded up to ₹5 lakh steps." }; },
+      assumes: function (c) { return !c.benchSet.tier && !c.benchSet.floor ? [["tier", "a metro city"]] : []; },
+      doIt: function () { return { kind: "copy", label: "Copy what to ask for", text: "Family floater: what to ask for in a quote\n\n- The whole family on one policy\n- No room-rent cap and no disease-wise sub-limits\n- Restoration of the cover if it runs out in a year\n- Pre-existing illness waiting period: as short as offered\n- A list of network hospitals near home for cashless claims" }; } },
     "health-stu": { title: function (c) { return "Add a super top-up of " + mhShort(c.stuAmt); }, effort: "one form", time: "this month", risk: "low", reversible: true, where: "IN", hard: true,
-      source: "A floor of ₹5 lakh a person and at least ₹10 lakh for a family in a metro (a planner's rule of thumb, lower in smaller cities); a super top-up pays above a deductible.",
-      preconditions: function (c) { return c.stuAmt > 0; },
-      impact: function (c) { var p = c.healthGapPrem; return { rupeesPerMonth: null, freedYear: 0, coverGain: c.stuAmt, headline: "Cover +" + mhShort(c.stuAmt) + " for about " + mhRs(p) + " a year",
-        note: "Set its deductible at your base cover, so it starts where the base ends.", how: "Floor = max(₹10 lakh, people × ₹5 lakh) in a metro (× 0.75 or 0.5 in smaller cities) = " + mhRs(c.floor) + "; you have " + mhRs(c.hHave) + "; rounded up to ₹5 lakh steps." }; },
-      assumes: function (c) { var a = []; if (!c.benchSet.tier && !c.benchSet.floor) a.push(["tier", "a metro city"]); if (!c.benchSet.stu) a.push(["stu", mhRs(c.stu) + " a year per ₹10 lakh"]); return a; },
+      source: "A floor of ₹5 lakh a person and at least ₹10 lakh for a family in a metro (a planner's rule of thumb, lower in smaller cities); a super top-up pays above a deductible, so it sits on a base policy.",
+      preconditions: function (c) { return c.stuAmt > 0 && c.hBase !== false; },
+      impact: function (c) { return { rupeesPerMonth: null, freedYear: 0, coverGain: c.stuAmt, headline: "Cover +" + mhShort(c.stuAmt) + " above your " + mhShort(c.hHave) + " base",
+        note: "Set its deductible at your base cover (" + mhShort(c.hHave) + "), so it starts where the base ends. Get quotes from a few insurers.", how: "Floor = max(₹10 lakh, people × ₹5 lakh) in a metro (× 0.75 or 0.5 in smaller cities) = " + mhRs(c.floor) + "; you have " + mhRs(c.hHave) + "; rounded up to ₹5 lakh steps." }; },
+      assumes: function (c) { return !c.benchSet.tier && !c.benchSet.floor ? [["tier", "a metro city"]] : []; },
       doIt: function () { return { kind: "copy", label: "Copy what to ask for", text: "Super top-up: what to ask for in a quote\n\n- Cover above a deductible equal to your base cover\n- No room-rent cap and no disease-wise sub-limits\n- Pre-existing illness waiting period: as short as offered\n- The whole family on one floater" }; } },
     "cash-waterfall": { title: function (c) { return "Move " + mhShort(c.idle) + " down the plan"; }, effort: "one form", time: "this week", risk: "low", reversible: true, where: "",
       source: "The order this app uses for any freed money: buffer, term cover, health cover, costly debt, then goals.",
       preconditions: function (c) { return c.idle > 0; },
       impact: function (c) { var w = gmMhWaterfall(c.idle, c), fy = c.inSav * Math.max(0, c.alt - c.savRate) / 100;
         return { rupeesPerMonth: fy > 0 ? fy / 12 : null, freedYear: fy, coverGain: 0, headline: mhHead(fy, 0) + " in better returns",
-          note: w.map(function (x) { return x.label + ": " + mhRs(x.amt); }).join(" · "), how: "Above the buffer = savings and FDs " + mhRs(c.liquid) + " − " + c.bufTarget + " × " + mhRs(c.gapM) + ". Gain ≈ the part in savings × (" + c.alt + "% − " + c.savRate + "%)." }; },
+          note: w.map(function (x) { return x.amt === null ? x.label : x.label + ": " + mhRs(x.amt); }).join(" · "), how: "Above the buffer = savings and FDs " + mhRs(c.liquid) + " − " + c.bufTarget + " × " + mhRs(c.gapM) + ". Gain ≈ the part in savings × (" + c.alt + "% − " + c.savRate + "%)." }; },
       assumes: function (c) { return c.benchSet.alt ? [] : [["alt", c.alt + "% on money you invest instead"]]; } },
     "debt-avalanche": { title: function (c) { return "Prepay the " + c.L.type.toLowerCase() + " first"; }, effort: "one form", time: "from the next EMI", risk: "low", reversible: false, where: "",
       source: "The avalanche method: repay the highest rate first; a rupee repaid saves the loan's full rate, with no tax and no risk.",
@@ -11037,18 +11129,20 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       doIt: function () { return { kind: "call", label: "I rebalanced", js: "gmMhReview(1)" }; } }
   });
   [["life-cover-gap", ["term-buy"]], ["endow-low-return", ["term-first", "endow-paidup", "endow-surrender", "endow-continue"]], ["ulip-cover", ["term-first", "ulip-review"]],
-    ["health-overlap", ["health-merge"]], ["health-below-floor", ["health-stu"]], ["cash-idle", ["cash-waterfall"]], ["debt-costly", ["debt-avalanche"]],
+    ["health-overlap", ["health-merge"]], ["health-below-floor", ["health-base", "health-stu"]], ["cash-idle", ["cash-waterfall"]], ["debt-costly", ["debt-avalanche"]],
     ["fund-regular", ["fund-direct"]], ["alloc-drift", ["alloc-newmoney", "alloc-switch"]]].forEach(function (x) { if (x[1].length) REMEDIES[x[0]] = x[1].map(function (id) { return Object.assign({ id: id }, REM_LIB[id]); }); });
 
   // ── The card ──
   function mhFixCtx(c, f, k) { return Object.assign({}, c, f.ctx || {}, { key: "mh" + k, freed: 0 }); }
   function mhItemHTML(c, f, k, open) {
     var cc = mhFixCtx(c, f, k), R = gmRemedies(f.issue, cc), lead = R.fixes[0], fy = lead && lead.impact ? lead.impact.freedYear || f.freedYear : f.freedYear, cg = f.coverGain;
-    var num_ = mhHead(fy, cg) || f.moveLine || "";
+    // F1: a finding with one line per person shows those lines, never a "cover +" sum of two people's gaps
+    var num_ = mhHead(fy, f.lines && f.lines.length > 1 ? 0 : cg) || f.moveLine || "";   // one person short: their own gap
     return '<div class="gm-mh-item" data-issue="' + esc(f.issue) + '"' + (f.where ? ' data-where="' + esc(f.where) + '"' : "") + ' style="' + (open ? "" : "padding:8px 0;border-top:1px solid var(--border)") + '">'
       + '<div style="font-weight:800;font-size:' + (open ? "14" : "13") + 'px;overflow-wrap:anywhere">' + esc(f.title) + '</div>'
       + (num_ ? '<div class="gm-mh-n" style="font-size:12.5px;font-weight:700;margin-top:2px">' + esc(num_) + '</div>' : "")
-      + '<div style="font-size:12.5px;line-height:1.5;margin-top:2px">' + esc(f.line) + '</div>'
+      + (f.lines ? f.lines.map(function (l) { return '<div class="gm-mh-who" style="font-size:12.5px;line-height:1.5;margin-top:2px">' + esc(l) + '</div>'; }).join("")
+        : '<div style="font-size:12.5px;line-height:1.5;margin-top:2px">' + esc(f.line) + '</div>')
       + (open ? remBlockHTML(f.issue, cc, R) : '<details style="margin-top:4px"><summary style="font-size:12px;cursor:pointer">How to fix it</summary>' + remBlockHTML(f.issue, cc, R) + '</details>') + '</div>';
   }
   function mhRowHTML(p, i, local) {
@@ -11245,16 +11339,16 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (!profOK()) return "";
     var c = mhCtx(), list = gmMhScan(c), s = mhState();
     // money a guard still holds back (an endowment while term cover is short) is not counted as freed yet
-    var fy = list.reduce(function (t, f) { return t + (f.issue === "endow-low-return" && c.lifeGap > 0 ? 0 : f.freedYear); }, 0), cg = list.reduce(function (t, f) { return t + f.coverGain; }, 0);
+    var fy = list.reduce(function (t, f) { return t + (f.issue === "endow-low-return" && c.lifeGap > 0 ? 0 : f.freedYear); }, 0);
     var h = '<div class="cat-t gm-mh-t" style="margin-top:16px">Money health</div><div class="road-col gm-mh" style="margin:6px 0 12px">'
-      + '<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">' + (list.length ? list.length + (list.length === 1 ? " thing" : " things") + " to look at, the riskiest first" + (fy > 0 || cg > 0 ? " · " + esc(mhHead(fy, cg)) : "") : "Nothing flagged. Your cover, cash, debt and mix are in shape; the quarterly review keeps them so.") + '</div>';
+      + '<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">' + (list.length ? list.length + (list.length === 1 ? " thing" : " things") + " to look at, the riskiest first" + (fy > 0 ? " · " + esc(mhHead(fy, 0)) : "") : "Nothing flagged. Your cover, cash, debt and mix are in shape; the quarterly review keeps them so.") + '</div>';
     if (list.length) {
       h += mhItemHTML(c, list[0], 0, true);
       if (list.length > 1) h += '<details class="gm-mh-later" style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700">Later (' + (list.length - 1) + ')</summary>'
         + list.slice(1).map(function (f, k) { return mhItemHTML(c, f, k + 1, false); }).join("") + '</details>';
     }
     var w = c.surplus > 0 || fy > 0 ? gmMhWaterfall(fy, c) : [];
-    if (w.length) h += '<div class="gm-mh-flow" style="font-size:12px;line-height:1.5;margin-top:8px"><b>Where freed money goes, in order:</b> ' + w.map(function (x) { return esc(x.label) + " " + esc(mhRs(x.amt)); }).join(" → ") + '</div>';
+    if (w.length) h += '<div class="gm-mh-flow" style="font-size:12px;line-height:1.5;margin-top:8px"><b>Where freed money goes, in order:</b> ' + w.map(function (x) { return esc(x.label) + (x.amt === null ? "" : " " + esc(mhRs(x.amt))); }).join(" → ") + '</div>';
     h += mhWavesHTML(c);
     h += mhAllocHTML(c);
     var types = Object.keys(MH_TYPES).filter(function (k) { return !MH_TYPES[k][1] || c.local; });
@@ -11977,11 +12071,50 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (!inBand) { gapValue = value > hiAmt ? value - hiAmt : loAmt - value;
       gap = value > hiAmt ? "bring down by " + gmRupee(gapValue) + " a month" : "add " + gmRupee(gapValue) + " a month"; }
     var amt = gmRupee(value), band = gmRupee(loAmt) + " to " + gmRupee(hiAmt);
+    // a floor and a ceiling are never a range (audit F23): "at least" the floor, "up to" the ceiling
+    var bandWords = kind === "ceiling" ? "up to " + gmRupee(hiAmt) : kind === "floor" ? "at least " + gmRupee(loAmt) : band;
     var sentence = amt + " a month (" + pct + "% of your " + baseName + "); healthy " + band + " (" + lo + " to " + hi + "%)"
       + (gap ? ", " + gap : " \u2014 healthy") + ".";
-    return { pct: pct, amt: amt, band: band, status: status, inBand: inBand, gap: gap, gapValue: gapValue, sentence: sentence };
+    return { pct: pct, amt: amt, band: band, bandWords: bandWords, status: status, inBand: inBand, gap: gap, gapValue: gapValue, sentence: sentence };
   }
   window.gmLens = gmLens;
+  /* ONE money view (audit 2026-12-16, F2 F3 F4): the figures every Money card reads, for the household or one earner, so
+     no two cards can disagree. Pure apart from the runway (the buffer's months and liquid cash), which reads the profile.
+     - base: the take-home of the view (plus rent, and a partner's EMI drawn as her own inflow): every % is of this;
+     - fixed: living costs + EMIs (the typed fixed-cost field holds both; else the profile's spending + the loan EMIs);
+     - saving: only what the person has said (to the emergency fund + to a SIP). Money nobody has named is "unknown",
+       never counted as saved, so the saving rate, step 5 and guilt-free get no verdict until it is answered (known: false);
+     - buffer: N months (6, or 12 for contract pay) of what the home must still pay in a bad month, EMIs included. */
+  function gmMoneyView(pr, l, view) {
+    pr = pr || {}; l = l || {};
+    var model = gmFlowModel(pr, l, view);
+    var sum = function (test) { return (model.outflows || []).reduce(function (a, x) { return a + (test(x) ? num(x.amt) : 0); }, 0); };
+    var named = { "Living costs": 1, "Family loan": 1, "Emergency fund": 1, "SIP": 1, "Not tracked": 1, "Left over": 1 };
+    var emi = sum(function (x) { return !named[x.label]; });   // every other outflow is a loan EMI
+    var living = sum(function (x) { return x.label === "Living costs"; });
+    var family = sum(function (x) { return x.label === "Family loan"; });
+    var ef = sum(function (x) { return x.label === "Emergency fund"; }), sip = sum(function (x) { return x.label === "SIP"; });
+    var pinIn = model.nodes.reduce(function (a, n) { return a + (n.id === "pin" ? n.value : 0); }, 0);
+    var base = Math.max(0, num(model.net) + pinIn), typed = num(l.fEF) > 0 || num(l.fSip) > 0;
+    var fixed = living + emi, spend = fixed + family, save = ef + sip;
+    var rest = Math.max(0, base - spend - save), known = typed || rest <= 0;   // nothing left over: nothing is unaccounted
+    var pc = function (v) { return base > 0 ? Math.round(v / base * 100) : 0; };
+    // the buffer: the runway's months and its monthly gap (it knows pay that stays and the real spend); one earner's view
+    // takes that earner's share of it
+    var rw = null; try { rw = pr === window.P && typeof gmRunway === "function" ? gmRunway() : null; } catch (e) { rw = null; }
+    var two = typeof gmEarners === "function" && gmEarners(pr) === 2, mine = typeof gmMine === "function" ? gmMine(pr) : {}, part = two && typeof gmPartner === "function" ? gmPartner(pr) : {};
+    var houseNet = (num(mine.net) || num(pr.net)) + num(part.net), vNet = model.view === "me" ? (num(mine.net) || num(pr.net)) : model.view === "partner" ? num(part.net) : houseNet;
+    var share = model.view === "household" ? 1 : (houseNet > 0 ? Math.min(1, vNet / houseNet) : 1);
+    var bufMonths = rw ? rw.target : 6, bufMonthly = Math.round(rw && rw.gapM > 0 ? rw.gapM * share : spend);
+    var liquid = Math.round((rw ? rw.liquid : Math.max(0, num(pr.sav))) * share), bufTarget = bufMonths * bufMonthly;
+    return { view: model.view, base: base, baseName: model.view === "partner" ? "partner's take-home" : model.view === "me" ? "your take-home" : "take-home",
+      living: living, emi: emi, family: family, fixed: fixed, fixedPct: pc(fixed), spend: spend,
+      known: known, save: known ? save : null, savePct: known ? pc(save) : null,
+      unknown: known ? 0 : rest, free: known ? rest : null, freePct: known ? pc(rest) : null,
+      bufMonths: bufMonths, bufMonthly: bufMonthly, bufTarget: bufTarget, liquid: liquid, bufGap: Math.max(0, bufTarget - liquid),
+      starter: bufMonthly, model: model };
+  }
+  window.gmMoneyView = function (view) { return window.P ? gmMoneyView(window.P, life(), view || "household") : null; };
   /* The vital few at 40,000 feet (owner lens-cockpit): five numbers for the household or one earner, each with its
      rupee amount, healthy band and gap from the same gmLens the meters use, ranked by rupees at stake. Pure: it reads
      gmFlowModel so Household, You and Partner never disagree with the picture below. Bands: saving 15-20% floor,
@@ -11989,20 +12122,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
      age ladder. */
   function gmVitals(pr, l, view) {
     pr = pr || {}; l = l || {};
-    var model = gmFlowModel(pr, l, view);
-    var members = typeof gmMembers === "function" ? gmMembers(pr) : [{ net: num(pr.net), gross: num(pr.gross) }];
-    var houseNet = members.reduce(function (a, m) { return a + (num(m && m.net) || 0); }, 0) || model.net;
-    view = model.view === "me" || model.view === "partner" ? model.view : "household";
-    var share = view === "household" ? 1 : (houseNet > 0 ? Math.min(1, model.net / houseNet) : 1);
-    var outflow = function (test) { return (model.outflows || []).reduce(function (a, x) { return a + (test(x) ? num(x.amt) : 0); }, 0); };
-    var emi = outflow(function (x) { return /EMI$/.test(x.label); });
-    var living = outflow(function (x) { return x.label === "Living costs"; });
-    var family = outflow(function (x) { return x.label === "Family loan"; });
-    var typedSave = outflow(function (x) { return x.label === "Emergency fund" || x.label === "SIP"; });
-    var net = Math.max(0, num(model.net));
-    var save = typedSave > 0 ? typedSave : Math.max(0, net - living - emi - family);
-    var spendM = Math.max(0, living + emi + family);
-    var liquid = Math.round(Math.max(0, num(pr.sav)) * share);
+    var V = gmMoneyView(pr, l, view), model = V.model;   // one money view: every card reads the same figures
+    view = V.view === "me" || V.view === "partner" ? V.view : "household";
+    var emi = V.emi, living = V.living, net = V.base, spendM = V.bufMonthly, liquid = V.liquid;
     var age = typeof gmAgeOf === "function" ? gmAgeOf(view === "partner" ? (pr.pdob || pr.dob) : pr.dob) : 0;
     var mult = typeof gmRetMult === "function" ? gmRetMult(age) : 2;
     var mine = typeof gmMine === "function" ? gmMine(pr) : {};
@@ -12013,28 +12135,37 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var annual = num(model.gross) > 0 ? num(model.gross) * 12 : net * 12;
     var rows = [], add = function (key, label, o) {
       var L = gmLens(o);
-      rows.push({ key: key, label: label, value: o.value, base: o.base, amount: L.amt, band: L.band, gap: L.gap, gapValue: L.gapValue,
+      rows.push({ key: key, label: label, value: o.value, base: o.base, amount: L.amt, band: L.bandWords, gap: L.gap, gapValue: L.gapValue,
         inBand: L.inBand, status: L.status, sentence: L.sentence, fix: "" });
     };
-    add("saving rate", "Saving rate", { value: save, base: net, baseName: "take-home", lo: 15, hi: 20, kind: "floor" });
-    add("fixed costs", "Fixed costs", { value: living, base: net, baseName: "take-home", lo: 50, hi: 60, kind: "ceiling" });
+    add("saving rate", "Saving rate", { value: V.known ? V.save : 0, base: net, baseName: "take-home", lo: 15, hi: 20, kind: "floor" });
+    add("fixed costs", "Fixed costs", { value: V.fixed, base: net, baseName: "take-home", lo: 50, hi: 60, kind: "ceiling" });
     add("emi load", "EMI load", { value: emi, base: net, baseName: "take-home", lo: 0, hi: 40, kind: "ceiling" });
-    add("emergency months", "Emergency fund", { value: liquid, base: spendM, baseName: "monthly spending", lo: 600, hi: 1200, kind: "range" });
+    var bufLo = V.bufMonths * 100, bufHi = Math.max(1200, bufLo);
+    add("emergency months", "Emergency fund", { value: liquid, base: spendM, baseName: "monthly spending", lo: bufLo, hi: bufHi, kind: "range" });
+    // Money nobody has named is not saving: the row says so in rupees and asks one question, with no verdict (F2).
+    if (!V.known) rows.forEach(function (r) {
+      if (r.key !== "saving rate") return;
+      r.value = null; r.amount = V.unknown > 0 ? gmRupee(V.unknown) + " a month not known yet" : "Not known yet";
+      r.band = ""; r.gap = "is it saved or spent?"; r.inBand = false; r.status = "Not known"; r.gapValue = V.unknown;
+      r.sentence = r.amount + ": say where it goes to see your saving rate.";
+    });
     add("retire", "On track to retire", { value: pot, base: annual, baseName: "a year's pay", lo: mult * 100, hi: mult * 100, kind: "floor" });
     // The emergency row speaks in months, not in a percentage of one month's spending.
     rows.forEach(function (r) {
       if (r.key !== "emergency months") return;
-      var low = Math.round(spendM * 6), high = Math.round(spendM * 12);
+      var low = V.bufTarget, high = Math.round(spendM * bufHi / 100);
       r.band = gmRupee(low) + " to " + gmRupee(high);
-      r.gap = r.gapValue > 0 ? (liquid < low ? gmRupee(low - liquid) + " short of six months" : gmRupee(liquid - high) + " above twelve months") : "";
+      r.gap = r.gapValue > 0 ? (liquid < low ? gmRupee(low - liquid) + " short of " + V.bufMonths + " months" : gmRupee(liquid - high) + " above " + (bufHi / 100) + " months") : "";
     });
     var fixOf = {
-      "saving rate": function (r) { return "Move " + gmRupee(r.gapValue) + " more a month into saving and investing."; },
+      "saving rate": function (r) { return V.known ? "Move " + gmRupee(r.gapValue) + " more a month into saving and investing."
+        : "Say where " + gmRupee(V.unknown) + " a month goes: into saving, or spent. Until then your saving rate is not known."; },
       "fixed costs": function (r) { return "Bring fixed bills down by " + gmRupee(r.gapValue) + " a month."; },
       "emi load": function (r) { return "Bring EMIs down by " + gmRupee(r.gapValue) + " a month."; },
-      "emergency months": function (r) { return liquid > Math.round(spendM * 12)
-        ? "Move " + gmRupee(liquid - Math.round(spendM * 12)) + " from the emergency fund into long-term saving."
-        : "Add " + gmRupee(r.gapValue) + " to the emergency fund to reach six months of spending."; },
+      "emergency months": function (r) { return liquid > Math.round(spendM * bufHi / 100)
+        ? "Move " + gmRupee(liquid - Math.round(spendM * bufHi / 100)) + " from the emergency fund into long-term saving."
+        : "Add " + gmRupee(r.gapValue) + " to the emergency fund to reach " + V.bufMonths + " months of spending (" + gmRupee(V.bufTarget) + ", EMIs included)."; },
       "retire": function (r) { return "Put " + gmRupee(r.monthly) + " a month toward retirement to reach the target by " + retAge + "."; }
     };
     // Lump sums and monthly amounts never compete raw (review fix): the retirement target is a pot, so its gap is spread over
@@ -12068,7 +12199,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var rowHTML = function (r) {
       return '<div class="gm-vital-row" style="padding:7px 0;border-top:1px solid var(--border)">'
         + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span>' + esc(r.label) + '</span><span><b>' + esc(r.amount) + '</b></span></div>'
-        + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (/^Target /.test(r.band) ? "" : "Healthy ") + esc(r.band) + (r.gap ? ' \u00b7 ' + esc(r.gap) : ' \u00b7 within the band') + '</div></div>';
+        + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (r.band ? (/^Target /.test(r.band) ? "" : "Healthy: ") + esc(r.band) : "") + (r.gap ? (r.band ? ' \u00b7 ' : "") + esc(r.gap) : ' \u00b7 healthy') + '</div></div>';
     };
     return '<div class="road-col gm-vitals" id="gmVitCard" data-view="' + view + '" style="margin:10px 0">'
       + '<div style="font-weight:800;font-size:13.5px">The vital few \u00b7 ' + head + '</div>'
@@ -12423,47 +12554,42 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // The three meters follow the chosen view, so a partner reads her own take-home, not the household's. Reads the same
   // model the panels draw; keeps exactly three meters whatever the view (owner 2026-12-03, queue money-truth).
   function flowMetersHTML(view) {
-    var l = life(), pr = profOK() ? P : null, raw = G("gm_life", {});
-    var emis = pr ? (pr.loans || []).reduce(function (a, x) { return a + num(x && x.emi); }, 0) : 0;
-    var model = gmFlowModel(pr || {}, raw, view);
-    var pinIn = model.nodes.reduce(function (a, n) { return a + (n.id === "pin" ? n.value : 0); }, 0);
-    var base = model.net + pinIn;
-    var pc = function (v) { return base > 0 ? Math.round(v / base * 100) : 0; };
-    var typedFixed = num(raw.fFixed);
-    var living = typedFixed ? Math.max(0, typedFixed - emis) : (pr ? num(pr.exp) : 0);
-    var loan = num(raw.fLoan), ef = num(raw.fEF), sip = num(raw.fSip);
-    var save = ef + sip;
-    if (!ef && !sip && pr) save = Math.max(0, base - living - emis);
-    var fixedMeter = living + emis;
-    var free = Math.max(0, base - fixedMeter - loan - save);
-    var fixPct = pc(fixedMeter), savRate = pc(save), freePct = pc(free);
+    var pr = profOK() ? P : null, raw = G("gm_life", {});
+    var V = gmMoneyView(pr || {}, raw, view), base = V.base;   // one money view: the same figures as the vital few and the steps
     var nm = ownNames();
-    var basePhrase = view === "partner" ? ("of " + esc(nm.partner) + "'s take-home") : "of your take-home";
+    var basePhrase = (view === "partner" ? ("of " + esc(nm.partner) + "'s take-home") : "of your take-home") + " (" + gmRupee(base) + ")";
     // A band meter: the healthy range is a soft grey band; your value is a dot; only the status word carries colour.
     function meter(label, val, lo, hi, kind, note) {
+      var health = function (L) { return kind === "range" ? L.band + " (" + lo + "\u2013" + hi + "%)" : L.bandWords + " (" + (kind === "ceiling" ? hi : lo) + "%)"; };
+      var cl = function (p) { return Math.max(0, Math.min(100, p)); };
+      if (val === null) {   // money nobody has named: no verdict, no dot, one question (audit F2)
+        var L0 = gmLens({ value: 0, base: base, baseName: "take-home", lo: lo, hi: hi, kind: kind });
+        return '<div class="meter" data-state="unknown"><div class="meter-top"><span>' + label + '</span>'
+          + '<span class="meter-val">' + gmRupee(V.unknown) + ' a month <b class="meter-status" style="color:var(--muted)">Not known</b></span></div>'
+          + '<div class="meter-sub">' + gmRupee(V.unknown) + ' ' + basePhrase + ' is not tracked: is it saved or spent?</div>'
+          + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"></div></div>'
+          + '<div class="meter-healthy">Healthy: ' + health(L0) + '</div>'
+          + '<div class="meter-note">' + esc(note) + '</div></div>';
+      }
       var L = gmLens({ value: val, base: base, baseName: "take-home", lo: lo, hi: hi, kind: kind });
       var col = L.inBand ? "var(--green)" : L.status === "High" ? "var(--red)" : "var(--amber)";
-      var cl = function (p) { return Math.max(0, Math.min(100, p)); };
-      var loAmt = Math.round(base * lo / 100), hiAmt = Math.round(base * hi / 100);
-      var health = kind === "ceiling" ? "up to " + gmRupee(hiAmt) + " (" + hi + "%)"
-        : kind === "floor" ? "at least " + gmRupee(loAmt) + " (" + lo + "%)"
-        : gmRupee(loAmt) + " to " + gmRupee(hiAmt) + " (" + lo + "\u2013" + hi + "%)";
       return '<div class="meter" data-state="' + (L.inBand ? "good" : L.status === "High" ? "low" : "watch") + '"><div class="meter-top"><span>' + label + '</span>'
         + '<span class="meter-val">' + L.amt + ' a month <b class="meter-status" style="color:' + col + '">' + L.status + '</b></span></div>'
         + '<div class="meter-sub">' + L.pct + '% ' + basePhrase + '</div>'
         + '<div class="meter-track"><div class="meter-band" style="left:' + cl(lo) + '%;width:' + (cl(hi) - cl(lo)) + '%"></div>'
         + '<div class="meter-dot" style="left:' + cl(L.pct) + '%"><span class="meter-you"' + (cl(L.pct) < 15 ? ' data-edge="start"' : cl(L.pct) > 85 ? ' data-edge="end"' : '') + '>You ' + L.pct + '%</span></div></div>'
-        + '<div class="meter-healthy">' + L.status + ': ' + health + ' \u00b7 ' + L.band + ' (' + lo + '\u2013' + hi + '%)</div>'
+        + '<div class="meter-healthy">Healthy: ' + health(L) + '</div>'
         + '<div class="meter-scale" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>'
         + (L.gap ? '<div class="meter-gap">' + esc(L.gap) + '</div>' : "")
         + '<div class="meter-note">' + esc(note) + '</div></div>';
     }
-    return meter("Fixed costs", fixedMeter, 50, 60, "ceiling",
+    var fixPct = V.fixedPct, ask = V.unknown > 0 ? gmRupee(V.unknown) + " a month" : "the rest";
+    return meter("Fixed costs", V.fixed, 50, 60, "ceiling",
         fixPct > 60 ? "Above 60% \u2014 this quietly caps everything else. The one number to bring down." : fixPct < 50 ? "Below 50% \u2014 well under the ceiling; plenty of room." : "Within 50\u201360% \u2014 healthy, with room to move.")
-      + meter("Saving & investing", save, 15, 20, "floor",
-        savRate >= 15 ? "At or above 15% \u2014 the number that decides when you can stop needing a salary." : "Below 15% \u2014 lift the SIP first; it compounds for decades.")
-      + meter("Guilt-free", free, 20, 35, "range",
-        freePct < 20 ? "Under 20% \u2014 a plan with no pleasure in it rarely survives a year." : freePct > 35 ? "Over 35% \u2014 room to move more into saving." : "Healthy (band 20\u201335%) \u2014 sustainable.");
+      + meter("Saving & investing", V.save, 15, 20, "floor",
+        !V.known ? "Say where " + ask + " goes under Edit the numbers: to the emergency fund, a SIP, or spent." : V.savePct >= 15 ? "At or above 15% \u2014 the number that decides when you can stop needing a salary." : "Below 15% \u2014 lift the SIP first; it compounds for decades.")
+      + meter("Guilt-free", V.free, 20, 35, "range",
+        !V.known ? "Known once you say where " + ask + " goes." : V.freePct < 20 ? "Under 20% \u2014 a plan with no pleasure in it rarely survives a year." : V.freePct > 35 ? "Over 35% \u2014 room to move more into saving." : "Healthy (band 20\u201335%) \u2014 sustainable.");
   }
   function flowHTML() {
     var l = life(), pr = profOK() ? P : null, raw = G("gm_life", {});
@@ -12505,9 +12631,12 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var color = gmFlowColors(model), profLabels = {};
     if (fixedFromP) profLabels["Living costs"] = true;
     (pr && pr.loans || []).forEach(function (x, i) { if (num(x && x.emi) > 0) profLabels[loanFlowName(x, i)] = true; });
-    var list = model.nodes.filter(function (n) { return n.col === 2; }).map(function (n) {
+    // the list uses the picture's base, all money in, and names it (audit F25: one base on one card)
+    var whole = model.moneyIn > 0 ? model.moneyIn : inc, pcIn = function (v) { return whole > 0 ? Math.round(v / whole * 100) : 0; };
+    var list = '<div class="flowfrom" style="margin-bottom:4px">Each % is of the ' + gmRupee(whole) + ' coming in</div>'
+      + model.nodes.filter(function (n) { return n.col === 2; }).map(function (n) {
       return '<div class="flowrow"><span class="flowdot" style="background:' + color[n.id] + '"></span><span class="flowname">' + esc(n.label) + fromP(!!profLabels[n.label])
-        + '</span><span class="flowamt">' + gmRupee(n.value) + '</span><span class="flowpc">' + pc(n.value) + '%</span></div>';
+        + '</span><span class="flowamt">' + gmRupee(n.value) + '</span><span class="flowpc">' + pcIn(n.value) + '% of ' + gmRupee(whole) + '</span></div>';
     }).join("");
     var panel = function (v) {
       var on = v[0] === cur;
@@ -12528,11 +12657,11 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '</div>'
       + (leak > 0 ? '<div class="road-col reveal flowleak" style="margin-top:8px">'
         + '<div class="flowhead">' + gmRupee(leak) + ' a month not tracked</div>'
-        + '<div class="flowfix">' + (function () {   // emergency cover first (6 months of spending), then a SIP
-          var exp = pr ? num(pr.exp) : 0, need = exp * 6, have = pr ? num(pr.sav) : 0;
-          return need > have ? 'Put ' + gmRupee(leak) + ' a month into the emergency fund until it holds 6 months of spending (' + gmRupee(need) + ', ' + gmRupee(need - have) + ' to go), then into a SIP'
-            : 'Put ' + gmRupee(leak) + ' a month into a SIP so it works for you';
-        })() + '</div></div>' : "")
+        + '<div class="flowfix">' + (function () {   // the one buffer (EMIs included, gmMoneyView), then a SIP; never counted as saved
+          var V = gmMoneyView(pr || {}, raw, "household");
+          return 'Not known yet: is it saved or spent? ' + (V.bufGap > 0 ? 'If it is free, put it into the emergency fund until it holds ' + V.bufMonths + ' months of spending, EMIs included (' + gmRupee(V.bufTarget) + ', ' + gmRupee(V.bufGap) + ' to go), then into a SIP.'
+            : 'If it is free, put it into a SIP so it works for you.');
+        })() + '</div><button type="button" class="btn-sm gm-say-where" data-gm="gmMoneySayWhere" style="margin-top:6px;min-height:44px">Say where it goes</button></div>' : "")
       + '<div class="road-col reveal" style="margin-top:10px"><div id="gmFlowMeters">' + flowMetersHTML(cur) + '</div></div>';
     h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12px">Numbers as a list</summary><div style="margin-top:6px">' + list + '</div></details>';
     h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12px">Edit the numbers</summary><div style="margin-top:6px">';
@@ -12553,6 +12682,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (cur !== "household" && window.setTimeout) window.setTimeout(function () { if (window.gmFlowSet) window.gmFlowSet(cur); }, 0);
     return h + '</div></details>';
   }
+
+  // One tap from "not tracked": open "Edit the numbers" and put the cursor in the emergency-fund field (audit F2).
+  window.gmMoneySayWhere = function (again) {
+    var inp = document.querySelector('#sections .section.active input[aria-label="To emergency fund (\u20b9)"]') || document.querySelector('input[aria-label="To emergency fund (\u20b9)"]');
+    if (!inp) { if (!again && typeof window.goTab === "function") { window.goTab("money"); window.gmMoneySayWhere(true); } return; }
+    for (var p = inp.parentElement; p; p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+    try { if (inp.scrollIntoView) inp.scrollIntoView({ block: "center" }); inp.focus(); } catch (e) {}
+  };
 
   /* ── 23. THE KIT — decided once, so it is never researched again ─── */
   var KIT = [
@@ -12642,6 +12779,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
 
     var inc = num(l.minc), save = inc ? Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) : 0;
     if (M && M.save !== null) save = M.save;
+    var saveUnknown = !!(M && !M.saveKnown && M.unknown > 0);   // money nobody has named: "not known yet", never a rate (audit F2)
+    if (saveUnknown) save = 0;
     // A saving rate below -100% or above 100% is not a real rate, it is a data-entry slip (expenses
     // typed in a different unit from income, say) — so we flag it as "check" instead of showing an
     // impossible figure like -567%. A genuinely negative rate down to -100% (spending more than you
@@ -12656,7 +12795,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       { l: "Today", v: d3 + "/3", u: "done", c: d3 === 3 ? "var(--green)" : d3 ? "var(--amber)" : "var(--red)", t: "today" },
       { l: "Stack", v: hit + "/" + tot, u: "steps done", pct: stackPct, c: stackPct >= 80 ? "var(--green)" : stackPct >= 40 ? "var(--amber)" : "var(--red)", t: "stack" },
       { deps: ["fFixed", "ef"], l: "Runway", u: "months", v: runway ? (runway > 120 ? "120+" : runway.toFixed(1)) : "\u2014", c: !runway ? "var(--muted)" : runway >= rwAim ? "var(--green)" : runway >= rwAim / 2 ? "var(--amber)" : "var(--red)", t: "life" },
-      { deps: ["minc", "fEF", "fSip"], l: "Saving", u: "of income saved", v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
+      { deps: ["minc", "fEF", "fSip"], l: "Saving", u: saveUnknown ? "not known yet" : "of income saved", uAlways: saveUnknown, v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
       // A long-horizon number (kz1-networth-red): below the age benchmark it is "building", calm, with the distance in plain words;
       // it never reads as an alarm on Today. Red and amber stay for the near-term risks above.
       { deps: ["age", "inc", "nw"], l: "Net worth", long: true, u: "years of income, aim " + (Math.round(mult * 10) / 10), v: nwPct ? (Math.round(nw / ainc * 10) / 10) + "\u00d7" : "\u2014",
@@ -12686,12 +12825,12 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         else st = v.c === "var(--green)" ? "good" : v.c === "var(--amber)" ? "watch" : v.c === "var(--red)" ? "low" : "";
       }
       var word = st ? STATE_WORD[st] + (st === "building" && v.togo ? ", " + v.togo : "") : (exampleNums && !empty && v.deps ? "example" : v.l === "Stack" && !v.pct && !exampleNums ? "start" : "");   // say why a tile has no colour
-      h += '<div role="button" tabindex="0" aria-label="' + esc(v.l) + ': ' + esc(v.v) + (v.u && !empty ? " " + esc(v.u) : "") + (word ? " (" + word + ")" : "") + '. Open the tab that changes this."'
+      h += '<div role="button" tabindex="0" aria-label="' + esc(v.l) + ': ' + esc(v.v) + (v.u && (!empty || v.uAlways) ? " " + esc(v.u) : "") + (word ? " (" + word + ")" : "") + '. Open the tab that changes this."'
         + ' onclick="goTab(\'' + v.t + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goTab(\'' + v.t + '\');}"'
         + (st ? (st === "building" ? "" : ' class="sx-state-' + st + '"') + ' data-state="' + st + '"' : "") + '>'
         + '<div class="gm-vv" style="font-size:15px;white-space:nowrap;font-weight:600;color:var(--text);line-height:1.15;font-variant-numeric:tabular-nums">' + v.v + '</div>'
         + '<div class="gm-vl" style="font-size:11px;color:var(--muted);font-weight:600;margin-top:3px;white-space:nowrap">' + v.l + '</div>'
-        + (v.u && !empty ? '<div class="gm-vl" style="font-size:11px;color:var(--muted);line-height:1.25">' + esc(v.u) + '</div>' : "")
+        + (v.u && (!empty || v.uAlways) ? '<div class="gm-vl" style="font-size:11px;color:var(--muted);line-height:1.25">' + esc(v.u) + '</div>' : "")
         + (word ? '<div style="font-size:11px;font-weight:600;color:var(--text);margin-top:3px;display:flex;align-items:center;gap:5px"><span class="gm-dot" aria-hidden="true" style="background:' + (st === "good" ? "var(--green)" : st === "watch" ? "var(--amber)" : st === "low" ? "var(--red)" : "var(--muted)") + '"></span>' + word + '</div>' : "") + '</div>';
     });
     return h + '</div>';
@@ -12793,16 +12932,19 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var inc = num(l.inc);
     if (inc) {
       d.termNeed = {
-        v: Math.round(inc * 11 + debt / 100000), u: "L",
+        v: Math.round(inc * window.GM_TERM_YEARS + debt / 100000), u: "L",
         label: "Term cover you actually need",
-        src: "11× household income" + (debt ? " + ₹" + Math.round(debt / 100000) + "L property debt" : "") + " — the Stack requires debt on top of the multiple"
+        src: window.GM_TERM_YEARS + "× household income" + (debt ? " + ₹" + Math.round(debt / 100000) + "L property debt" : "") + " — the Stack requires debt on top of the multiple"
       };
       // one rule everywhere (owner 2026-11-20): 10 years of each earner's take-home, plus the loans still to repay
       var WP = window.P;   // P here is the property list; the profile is window.P
+      // F1: one row per person from gmLifeNeeds, never the two needs added into one figure
       if (profOK() && num(WP.net)) {
-        var two = typeof gmEarners === "function" && gmEarners(WP) === 2, pn = two ? (gmPartner(WP).gross || gmPartner(WP).net) : 0;
-        d.termNeed = { v: Math.round((gmTermNeed(num(WP.gross) || num(WP.net), true) + gmTermNeed(pn, false)) / 1e5), u: "L", label: "Term cover you actually need",
-          src: "10 years of each earner’s pay before tax + ₹" + Math.round(loansLeft().all / 1e5) + "L of loans still to repay" };
+        delete d.termNeed;
+        gmLifeNeeds(WP).forEach(function (x, i) {
+          d["termNeed_" + x.key] = { v: Math.round(x.need / 1e5), u: "L", label: (x.key === "me" ? "Your" : x.name + "’s") + " term cover need",
+            src: window.GM_TERM_YEARS + " years of " + (x.key === "me" ? "your" : "their") + " pay before tax" + (i === 0 && loansLeft().all > 0 ? " + ₹" + Math.round(loansLeft().all / 1e5) + "L of loans still to repay" : "") };
+        });
       }
     }
 
@@ -12961,6 +13103,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     row("propRent", null);
     row("propFixed", "fFixed");
     row("termNeed", null);
+    row("termNeed_me", null);
+    row("termNeed_partner", null);
     row("runway", null);
     row("savRate", null);
     row("eduSip", null);
@@ -12972,7 +13116,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     h = '<div class="cat-t">Derived — computed, not typed</div>'
       + '<div class="info">Every figure here comes from something you already entered elsewhere. Nothing is written over your own numbers without you tapping to accept it.</div>'
       + '<div class="road-col">' + rows.join("") + trajHTML() + '</div>'
-      + '<div class="info" style="margin-top:8px;font-size:10.5px">Assumptions, honestly: 12% SIP return is the long-run index headline \u2014 stress-test at 9\u201310% before betting a deadline on it. 10% education inflation is the higher-education figure, not CPI. The 11\u00d7 term-cover rule is a quick floor; a needs-based calculation (expenses \u00d7 years to independence + loans + education corpus \u2212 assets) is the better number. Age benchmarks are US-derived and directional only. ' + TAX2026.note + '</div>';
+      + '<div class="info" style="margin-top:8px;font-size:10.5px">Assumptions, honestly: 12% SIP return is the long-run index headline \u2014 stress-test at 9\u201310% before betting a deadline on it. 10% education inflation is the higher-education figure, not CPI. The ' + window.GM_TERM_YEARS + '\u00d7 term-cover rule (years of pay before tax, for each earner) is a quick floor; a needs-based calculation (expenses \u00d7 years to independence + loans + education corpus \u2212 assets) is the better number. Age benchmarks are US-derived and directional only. ' + TAX2026.note + '</div>';
 
     var ev = stackEvidence(), keys = Object.keys(ev);
     if (keys.length) {
@@ -18479,7 +18623,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ".meter-track{position:relative;height:11px;border-radius:7px;background:var(--bg);overflow:hidden}"
       + ".meter-band{position:absolute;top:0;bottom:0;background:var(--muted);opacity:.2}"
       + ".meter-dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--text);transform:translate(-50%,-50%)}"
-      + ".meter-sub{font-size:11px;color:var(--muted);margin-top:1px}.meter-healthy{font-size:11.5px;font-weight:700;color:#0f4d33;margin-top:2px}html[data-theme=dark] .meter-healthy{color:var(--green)}.meter-you[data-edge=start]{transform:none;left:-6px}.meter-you[data-edge=end]{transform:translateX(-100%);left:6px}.meter-gap{font-size:11.5px;font-weight:700;margin-top:3px}"
+      + ".meter-sub{font-size:11px;color:var(--muted);margin-top:1px}.meter-healthy{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px}.meter-you[data-edge=start]{transform:none;left:-6px}.meter-you[data-edge=end]{transform:translateX(-100%);left:6px}.meter-gap{font-size:11.5px;font-weight:700;margin-top:3px}"
       + ".meter-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}"
       + ".reveal{animation:gmrise .5s cubic-bezier(.2,.8,.2,1) both}"
       + "@keyframes gmfade{to{opacity:1}}@keyframes gmgrowx{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes gmrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
@@ -24838,7 +24982,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (!c) return "";
     return '<div class="gm-calm-next gm-t2-card" role="region" aria-label="Do this next" data-next="' + esc(c.id) + '" data-risk="' + esc(c.risk) + '">'
       + '<div class="gm-t2-k">Do this next \u00b7 the biggest risk first</div><div class="gm-t2-t">' + esc(c.title) + '</div>'
-      + (c.why ? '<div class="gm-t2-why">' + esc(c.why) + '</div>' : "")
+      + (c.lines && c.lines.length ? c.lines.map(function (l) { return '<div class="gm-t2-why gm-t2-who">' + esc(l) + '</div>'; }).join("") : c.why ? '<div class="gm-t2-why">' + esc(c.why) + '</div>' : "")
       + '<div class="gm-t2-acts">' + btnHTML(c.act, "btn btn-p") + btnHTML(c.alt, "gm-quiet") + '</div></div>';
   };
   // head ({t, line}) names a group by how often it is used (the calm Ops tab): its own title and one status line, in place of "More (n)".
@@ -24956,8 +25100,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var M = null; try { M = typeof P !== "undefined" && P && !P.example && typeof window.gmMoney === "function" ? window.gmMoney() : null; } catch (e) {}
     var spend = M && M.spend > 0 ? M.spend : +(P && P.exp) || 0, buf = M && M.buffer ? M.buffer : null;
     var monthly = buf && buf.gapM > 0 ? buf.gapM : spend, have = buf ? +buf.liquid || 0 : Math.max(0, +(P && P.sav) || 0);
-    var save = M && M.save !== null && M.save !== undefined ? M.save : +E.savRate || 0;
-    return { M: M, months: +E.emMonths || 0, goal: +E.emGoal || 6, monthly: monthly, have: have, save: save, surplus: +E.surplus || 0,
+    var save = M && M.save !== null && M.save !== undefined ? M.save : E.savRate === null || E.savRate === undefined ? null : +E.savRate || 0;
+    return { M: M, unknown: M && !M.saveKnown ? +M.unknown || 0 : 0, months: +E.emMonths || 0, goal: +E.emGoal || 6, monthly: monthly, have: have, save: save, surplus: +E.surplus || 0,
       income: M ? M.income : +(P && P.net) || 0, spend: spend };
   }
   var MH_RISK = { "life-cover-gap": 90, "health-below-floor": 85, "debt-costly": 55 };
@@ -24974,10 +25118,12 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var list = []; try { var c = typeof window.gmMhCtx === "function" ? window.gmMhCtx() : null; list = c && typeof window.gmMhScan === "function" ? window.gmMhScan(c) : []; } catch (e) {}
     list.forEach(function (f) {
       if (!f || !f.issue) return;
-      out.push({ id: "mh-" + f.issue + (f.pi !== undefined ? "-" + f.pi : ""), risk: MH_RISK[f.issue] || (f.tier === 1 ? 80 : f.tier === 2 ? 45 : 25), title: f.title, why: f.line,
+      out.push({ id: "mh-" + f.issue + (f.pi !== undefined ? "-" + f.pi : ""), risk: MH_RISK[f.issue] || (f.tier === 1 ? 80 : f.tier === 2 ? 45 : 25), title: f.title, why: f.line, lines: f.lines,
         act: { label: "Show me how", gm: "gmCalmGo", arg: '.gm-mh [data-issue="' + f.issue + '"]' } });
     });
-    if (x.surplus > 0 && x.save < 15) out.push({ id: "save", risk: 50, title: "Keep more of each " + rs(100) + " that comes in",
+    if (x.save === null && x.unknown > 0) out.push({ id: "save", risk: 50, title: "Say where " + rs(x.unknown) + " a month goes",
+      why: "It is not tracked, so your saving rate is not known yet. One answer: to the emergency fund, a SIP, or spent.", act: { label: "Say where it goes", gm: "gmMoneySayWhere" } });
+    if (x.surplus > 0 && x.save !== null && x.save < 15) out.push({ id: "save", risk: 50, title: "Keep more of each " + rs(100) + " that comes in",
       why: "You keep about " + rs(x.save) + " of every " + rs(100) + "; " + rs(15) + " or more makes the plan work. One automatic transfer on payday does it.", act: { label: "Show me how", gm: "gmCalmGo", arg: ".gm-csp" } });
     var bk = null; try { bk = typeof window.gmUnsavedDays === "function" ? window.gmUnsavedDays() : null; } catch (e) {}
     if (bk !== null && bk >= 8) out.push({ id: "backup", risk: 35 + Math.min(25, Math.floor(bk / 4)), title: bk + " days of money changes live only on this phone",
