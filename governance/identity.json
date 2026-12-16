@@ -49,7 +49,7 @@
    "guest": "none: it is a cloud account",
    "signed_in": "the AWS account you already own, with nothing installed",
    "login": "separate", "revoke": "sign out of the cached sign-in under ~/.securax/cloud; delete the access key in AWS",
-   "fix": "AWS IAM Identity Center with the primary identity as its sign-in (it needs AWS Organizations and supports SAML 2.0 and SCIM)", "by": "2026-12-15", "status": "built"
+   "fix": "AWS IAM Identity Center with the primary identity as its sign-in (it needs AWS Organizations and supports SAML 2.0 and SCIM)", "by": "2027-01-31", "redated": "2026-12-16: the fix needs the owner's own AWS Organizations and IAM Identity Center set-up, after the primary identity is chosen (queue one-door-primary-identity, waiting on the owner); dated with Google Cloud's matching fix", "status": "built"
   },
   "gcp": {
    "name": "Google Cloud", "provider": "gcp", "protocol": "device-code", "scopes": [],
