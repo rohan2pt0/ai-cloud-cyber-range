@@ -34,7 +34,8 @@ setTimeout(() => {
     const t = m.textContent;
     ok("meter " + (i + 1) + " shows a rupee amount", /₹[\d,]/.test(t), t);
     ok("meter " + (i + 1) + " says whose base the % is of", /of your/.test(t), t);
-    ok("meter " + (i + 1) + " shows a rupee band", /₹[\d,]+\s*(to|–|-)\s*₹[\d,]+/.test(t), t);
+    // audit F23: a floor reads "at least ₹", a ceiling "up to ₹", a range "₹ to ₹"
+    ok("meter " + (i + 1) + " shows a rupee band", /₹[\d,]+\s*(to|–|-)\s*₹[\d,]+|at least ₹[\d,]+|up to ₹[\d,]+/.test(t), t);
   });
   console.log("test263 money lens: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));
   w.close(); process.exit(F ? 1 : 0);
