@@ -47,15 +47,25 @@ def main_copy():
         return None
 
 
+def owner_raises(now: dict) -> dict:
+    """The raises the owner asked for, recorded in the file itself (its "raises" list): each names the number, the exact old and
+    new values and a reason that starts with "owner YYYY-MM-DD". Only that exact step is allowed, never more."""
+    out = {}
+    for r in now.get("raises") or []:
+        if isinstance(r, dict) and re.match(r"^owner \d{4}-\d{2}-\d{2}: \S", str(r.get("reason", ""))) and isinstance(r.get("at"), str):
+            out[tuple(r["at"].split("."))] = (r.get("from"), r.get("to"))
+    return out
+
+
 def raised(before: dict, now: dict) -> list[str]:
-    """What got worse: a number higher than before, or a number that left the file."""
-    old, new = numbers(before), numbers(now)
+    """What got worse: a number higher than before (unless the owner's recorded raise names that exact step), or a number that left the file."""
+    old, new, ok = numbers(before), numbers(now), owner_raises(now)
     out = []
     for path, v in sorted(old.items()):
         name = ".".join(path)
         if path not in new:
             out.append(f"{name} left the file (was {v})")
-        elif new[path] > v:
+        elif new[path] > v and ok.get(path) != (v, new[path]):
             out.append(f"{name} rose from {v} to {new[path]}")
     return out
 
@@ -85,6 +95,11 @@ def test_the_ratchet_itself_catches_a_raise_and_a_removal():
     assert raised(before, {"now": {"fake": {"words": 90, "screens": 1.0}}, "ceilings": {"controls_first_screen": 6}, "new": 3}) == []
     assert raised(before, {"now": {"fake": {"words": 101, "screens": 1.5}}, "ceilings": {"controls_first_screen": 8}}) == ["now.fake.words rose from 100 to 101"]
     assert raised(before, {"now": {}, "ceilings": {"controls_first_screen": 8}}) == ["now.fake.screens left the file (was 1.5)", "now.fake.words left the file (was 100)"]
+    why = "owner 2026-12-16: a reason"
+    up = {"now": {"fake": {"words": 101, "screens": 1.5}}, "ceilings": {"controls_first_screen": 8}}
+    assert raised(before, dict(up, raises=[{"at": "now.fake.words", "from": 100, "to": 101, "reason": why}])) == []
+    assert raised(before, dict(up, raises=[{"at": "now.fake.words", "from": 100, "to": 102, "reason": why}])) == ["now.fake.words rose from 100 to 101"]
+    assert raised(before, dict(up, raises=[{"at": "now.fake.words", "from": 100, "to": 101, "reason": "because"}])) == ["now.fake.words rose from 100 to 101"]
 
 
 def test_every_tab_in_the_file_is_read_by_a_life_os_test():
