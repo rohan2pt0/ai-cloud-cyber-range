@@ -15644,7 +15644,7 @@
   function gmFoldFine(root) {
     if (!root || G("gm_simple", true) === false) return;
     [].slice.call(root.querySelectorAll(".road-col, .gm-pd-list, .gm-csp, .okr-card")).forEach(function (card) {
-      if (card.querySelector(".gm-fine-line") || card.classList.contains("gm-calm-more")) return;   // a calm tab's fold is not a card: its cards fold on their own
+      if (card.querySelector(".gm-fine-line") || card.classList.contains("gm-calm-more") || card.classList.contains("gm-mfold")) return;   // a calm tab's fold (and a Money fold) is not a card: its cards fold on their own
       var good = [].slice.call(card.querySelectorAll('[data-state="good"]'));
       if (!good.length) return;
       good.forEach(function (el) { el.classList.add("gm-fine-hidden"); });
@@ -15656,7 +15656,7 @@
   }
   window.gmFineShow = function (btn) {
     var card = btn && btn.closest ? btn.closest(".road-col, .gm-pd-list, .gm-csp, .okr-card") : null; if (!card) return;
-    [].slice.call(card.querySelectorAll(".gm-fine-hidden")).forEach(function (el) { el.classList.remove("gm-fine-hidden"); });
+    [].slice.call(card.querySelectorAll(".gm-fine-hidden")).forEach(function (el) { el.classList.remove("gm-fine-hidden"); if (window.gmMoneyReveal) window.gmMoneyReveal(el); });
     var line = card.querySelector(".gm-fine-line"); if (line && line.parentNode) line.parentNode.removeChild(line);
   };
   /* ── The daily three in natural materials (owner, 2026-11-15: "an impeccable, elegant design with a realistic finish") ──
@@ -16842,6 +16842,103 @@
     try { if (typeof window.gmT2Tidy === "function") window.gmT2Tidy(); } catch (e) { console.log(e); }
     return out;
   };
+})();
+
+/* ── Money in one screen of what matters (queue lifeos-money-short, owner 2026-12-15; frictions kz1-money-length,
+   kz1-two-of-you-dashes). The full Money view (and the calm tab's "More" fold, which holds it) was seven screens long on a
+   phone: the hero said "Go to step 2" but the steps sat near the bottom, under a paste box, the card guide and long tables.
+   Now, by how often each part is used: the hero, the step it points to (the other steps one tap away under "All n steps"),
+   then "My numbers" and the household vitals card; every other part folds, in place, under one plain line, closed by default, its content unchanged.
+   A fold stays as the person left it while they work in it (each change re-renders the tab) and closes on a tab change.
+   Nothing is deleted. Held by tests/test338.js and the Money screen count in tests/scroll_perf.py. */
+(function () {
+  "use strict";
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  var _open = {};
+  function fold(key, line, nodes) {
+    var d = document.createElement("details");
+    d.className = "road-col gm-mfold"; d.setAttribute("data-fold", key); if (_open[key]) d.open = true;
+    var s = document.createElement("summary"); s.textContent = line; d.appendChild(s);
+    var inn = document.createElement("div"); inn.className = "gm-mfold-in"; d.appendChild(inn);
+    nodes = nodes.filter(Boolean);
+    if (nodes[0] && nodes[0].parentNode) nodes[0].parentNode.insertBefore(d, nodes[0]);
+    nodes.forEach(function (n) { inn.appendChild(n); });
+    return d;
+  }
+  // The part and the heading that names it (a .cat-t just before it), so the heading travels with its content.
+  function withHead(el) {
+    if (!el) return [];
+    var p = el.previousElementSibling;
+    return p && p.classList.contains("cat-t") ? [p, el] : [el];
+  }
+  function shortHTML(h) {
+    var box = document.createElement("div"); box.innerHTML = h;
+    var sec = box.querySelector(".section"); if (!sec) return h;
+    var hero = sec.querySelector(":scope > .gm-hero");
+    var q = function (s) { return sec.querySelector(s); };
+    // 1. The steps: the one the hero points to sits right under it; the others one tap away.
+    var pd = q(".gm-pd-list"), nums = q("details.gm-nums"), after = hero;
+    if (pd) {
+      var steps = [].slice.call(pd.querySelectorAll(":scope > .pd-step")), cur = pd.querySelector(":scope > .pd-step.current");
+      var how = q(":scope > details.gm-how"), head = how && how.previousElementSibling && how.previousElementSibling.classList.contains("cat-t") ? how.previousElementSibling : null;
+      var done = steps.filter(function (s) { return s.classList.contains("done"); }).length;
+      var rest = steps.filter(function (s) { return s !== cur; });
+      if (rest.length) {
+        var line = "All " + steps.length + " steps · " + done + " done";
+        var f = fold("steps", line, [head, how].concat(rest));
+        pd.appendChild(f);
+      }
+      if (cur) pd.insertBefore(cur, pd.firstChild);
+      if (after && after.parentNode === sec) sec.insertBefore(pd, after.nextSibling); else sec.insertBefore(pd, sec.firstChild);
+      after = pd;
+    }
+    // 2. My numbers (they change each month): next, already one line.
+    if (nums && after) { sec.insertBefore(nums, after.nextSibling); }
+    // 3. Everything else folds in place under one plain line each.
+    var top = q(".gm-money-top");
+    var spend = q(".gm-spend"), mail = q(".gm-mail"), cards = q(".gm-cards"), lev = q(".gm-levers");
+    var spendF = spend ? fold("spend", "Read last month’s bank messages", withHead(spend).concat(mail && mail.parentNode === spend.parentNode ? [mail] : [])) : null;
+    var cardsF = cards ? fold("cards", "Which card to use, and when", withHead(cards)) : null;
+    var levF = lev ? fold("levers", "Ways to save", [lev]) : null;
+    if (top) {
+      // The household vitals card stays in view (owner 2026-12-04: "I can't see the household vitals card"); the flow folds.
+      var vit = top.querySelector(":scope > #gmVitCard");
+      var restTop = [].slice.call(top.children).filter(function (n) { return n !== vit && n !== spendF && n !== cardsF && n !== levF && !(n.contains(spendF) || n.contains(cardsF) || n.contains(levF)); });
+      var flowF = restTop.length ? fold("flow", "Where the money goes", restTop) : null;
+      [spendF, flowF, levF, cardsF].forEach(function (n) { if (n) top.appendChild(n); });
+    }
+    var checks = q(":scope > .gm-checks"); if (checks) fold("checks", "Check an entry", [checks]);
+    var rsx = q(".gm-rs"); if (rsx) fold("real", "What you really spend", withHead(rsx));
+    var two = q(".gm-two-box"); if (two) fold("two", "Two of you", [two]);
+    var mem = q(".gm-members"); if (mem) fold("members", "Who earns in this home", withHead(mem));
+    var mh = q(".gm-mh"); if (mh) fold("health", "Money health", withHead(mh));
+    var csp = q(".gm-csp"); if (csp) fold("budget", "The four-number budget", withHead(csp));
+    return box.innerHTML;
+  }
+  window.gmMoneyShortHTML = shortHTML;
+  if (typeof renderMoney === "function") { var _rmShort = renderMoney; renderMoney = function (E) {
+    var h = _rmShort(E);
+    try { return shortHTML(h); } catch (e) { try { console.log(e); } catch (x) {} return h; }
+  }; }
+  // The person's own open folds stay open while they work in them; a new tab opens folded.
+  document.addEventListener("toggle", function (e) {
+    var d = e.target; if (d && d.matches && d.matches("details.gm-mfold")) _open[d.getAttribute("data-fold")] = !!d.open;
+  }, true);
+  var _gtShort = window.goTab;
+  if (typeof _gtShort === "function") window.goTab = function () { _open = {}; return _gtShort.apply(this, arguments); };
+  // A way in from elsewhere opens the fold around its target.
+  window.gmMoneyReveal = function (el) { for (var p = el; p; p = p.parentElement) if (p.tagName === "DETAILS" && p.classList.contains("gm-mfold")) { p.open = true; _open[p.getAttribute("data-fold")] = true; } };
+  var _mhAsk = window.gmMhAsk;
+  if (typeof _mhAsk === "function") window.gmMhAsk = function () { var m = document.querySelector("#sections .gm-mh"); if (m) window.gmMoneyReveal(m); return _mhAsk.apply(this, arguments); };
+  try {
+    var st = document.createElement("style"); st.id = "gmMoneyShortCss";
+    st.textContent = "#sections details.gm-mfold{margin:8px 0;padding:0 14px}"
+      + "#sections details.gm-mfold>summary{cursor:pointer;font-size:16px;font-weight:700;min-height:44px;display:flex;align-items:center;color:var(--text)}"
+      + "#sections details.gm-mfold[open]>summary{margin-bottom:6px}"
+      + "#sections details.gm-mfold>.gm-mfold-in{padding-bottom:12px}"
+      + "#sections .gm-pd-list>details.gm-mfold{margin-top:8px}";
+    document.head.appendChild(st);
+  } catch (e) {}
 })();
 
 /* ── Calm Goals and Money (owner 2026-12-10: "fix the Goals and Money tabs the same way" as Today) ────────────────────

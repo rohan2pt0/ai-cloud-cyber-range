@@ -42,15 +42,14 @@ setTimeout(() => {
   ok("nothing is lost: the fixed/variable bar, the fixed bills and the calendar stay inside",
     !!rfold && !!rfold.querySelector(".gm-rs-bar") && /Fixed bills ·/.test(rfold.textContent) && /Add to calendar/.test(rfold.textContent));
 
-  // 3. Two of you: the household net per month stays out, the table folds
-  const tsum = one(".gm-two-sum"), tfold = one("details.gm-two-fold");
+  // 3. Two of you: the household net per month stays out; the table shows only the rows with a number (lifeos-money-short,
+  // 2026-12-15: the inner "Open" fold went, the whole block now folds under one "Two of you" line, held by test338)
+  const tsum = one(".gm-two-sum"), tbox = one("details.gm-mfold[data-fold=two]");
   ok("Two of you starts with one plain line holding the household net per month",
     !!tsum && /Household net per month/.test(tsum.textContent) && /₹3\.0L/.test(tsum.textContent), tsum && tsum.textContent);
-  ok("Two of you is one shut fold", !!tfold && tfold.tagName === "DETAILS" && !tfold.open);
-  { const s = tfold && tfold.querySelector("summary");
-    ok("its fold summary is a 44px Open", !!s && /^Open/.test(s.textContent.trim()) && parseFloat(s.style.minHeight) >= 44, s && (s.textContent + " / " + s.style.minHeight)); }
-  ok("nothing is lost: the household table and its rows stay inside",
-    !!tfold && !!tfold.querySelector(".gm-two table") && tfold.querySelectorAll(".gm-two tbody tr").length >= 9, tfold && tfold.querySelectorAll(".gm-two tbody tr").length);
+  ok("Two of you is one shut fold", !!tbox && tbox.tagName === "DETAILS" && !tbox.open);
+  ok("nothing is lost: the household table, its rows with numbers and the derived rows stay inside",
+    !!tbox && !!tbox.querySelector(".gm-two table") && tbox.querySelectorAll(".gm-two tbody tr").length >= 9, tbox && tbox.querySelectorAll(".gm-two tbody tr").length);
 
   // 4. the step card and Money health are untouched
   ok("the Prime Directive step card stays", !!one(".pd-step") && /Prime Directive Waterfall/.test(d.body.textContent));

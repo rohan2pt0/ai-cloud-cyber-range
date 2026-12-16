@@ -8,7 +8,9 @@ person meets: the buttons on the first screen and the bottom bar.
     python3 guiding-map/tests/scroll_perf.py [OUT_JSON]            (needs playwright + chromium)
 
 Exit 0 only when, on every tab: no endless animation runs while scrolling, and the 95th-percentile frame is at most
-P95_MS. The measurement is noisy on a shared machine, so each tab takes the better of two runs.
+P95_MS. It also counts each tab's length in screens (page height over the window's), and Money must stay within
+MAX_SCREENS: closed, and with its "More" fold open (the whole money view; queue lifeos-money-short, 2026-12-15:
+7.85 screens before, 1.83 after in the full view, 9.71 before and 2.37 after with More open). The measurement is noisy on a shared machine, so each tab takes the better of two runs.
 """
 import functools
 import http.server
@@ -27,6 +29,9 @@ OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 TABS = ["today", "ask", "stack", "life", "career", "ops", "money"]
 THROTTLE = 4
 P95_MS = 20.0
+# Screens on a Pixel 7 (page height / window height); only goes down. "money+more" is Money with its More fold open.
+MAX_SCREENS = {"money": 1.2, "money+more": 2.4}
+SCREENS_JS = "() => Math.round(document.documentElement.scrollHeight / innerHeight * 100) / 100"
 PROFILE = {"name": "Fake", "dob": "1990-05-15", "gross": 300000, "net": 200000, "exp": 120000, "sav": 300000, "earners": 2,
            "partner": {"gross": 150000, "net": 110000}, "ret": 60, "example": False,
            "loans": [{"type": "Home Loan", "name": "Home Loan", "emi": 40000, "who": "partner", "remaining": 1000000, "rate": 8.5, "tenure": 120}]}
@@ -82,6 +87,13 @@ def measure_tab(pg, cdp, tab):
     pg.evaluate("t => { try { if (typeof gmNavGo === 'function') gmNavGo(t); else goTab(t); } catch (e) {} scrollTo(0, 0); }", tab)
     pg.wait_for_timeout(700)
     first = pg.evaluate(FIRST_SCREEN_JS)
+    first["screens"] = pg.evaluate(SCREENS_JS)
+    if tab == "money":   # the whole money view, as a person sees it after one tap on More
+        pg.evaluate("() => { const d = document.querySelector('#sections details.gm-calm-more'); if (d) d.open = true; }")
+        pg.wait_for_timeout(300)
+        first["screens_more_open"] = pg.evaluate(SCREENS_JS)
+        pg.evaluate("() => { const d = document.querySelector('#sections details.gm-calm-more'); if (d) d.open = false; scrollTo(0, 0); }")
+        pg.wait_for_timeout(200)
     rest = pg.evaluate(ENDLESS_JS)
     cdp.send("Emulation.setCPUThrottlingRate", {"rate": THROTTLE})
     best = None
@@ -123,8 +135,13 @@ def main():
                                                            r["endless_while_scrolling"], r["controls_first_screen"], r["nodes"], r["frames"]))
         if r["endless_while_scrolling"]:
             bad.append("%s: %d endless animations run while scrolling" % (r["tab"], r["endless_while_scrolling"]))
+        for key, val in ((r["tab"], r.get("screens")), (r["tab"] + "+more", r.get("screens_more_open"))):
+            if key in MAX_SCREENS and val is not None and val > MAX_SCREENS[key]:
+                bad.append("%s: %.2f screens > %.2f" % (key, val, MAX_SCREENS[key]))
         if r["p95_ms"] > P95_MS:
             bad.append("%s: p95 frame %.1f ms > %.0f ms" % (r["tab"], r["p95_ms"], P95_MS))
+    print("screens:", ", ".join("%s %.2f" % (r["tab"], r["screens"]) for r in rows),
+          "| money with More open %.2f" % next((r.get("screens_more_open") or 0) for r in rows if r["tab"] == "money"))
     print("bottom bar:", rows[0]["bottom_bar"], "| tab strip visible:", rows[0]["tab_strip_visible"])
     if errors:
         bad += ["page error: " + e for e in errors[:3]]
