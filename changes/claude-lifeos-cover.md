@@ -1,0 +1,1 @@
+Life OS: life cover is worked out per person on every screen (no more two needs priced as one policy), health advice names a base family floater before a super top-up, and unresearched premium figures are gone (audit F1, F14; test344).
