@@ -1292,9 +1292,33 @@ function weekDots(id){
 // first instead of an employer match, and a 12-month buffer, because a founder's income is irregular.
 function gmFact(id){ try{ var f=JSON.parse(localStorage.getItem("gm_facts")||"{}"); return !!(f&&f[id]); }catch(e){ return false; } }
 function gmBizIncome(){ return gmFact("business") && !gmFact("salaried"); }
+// The debt measure (audit F18, 2026-12-16). It was (1 - debt / (debt + investments)) x 30, which ignored the rate and held
+// anyone with a home loan near 14 while step 3 said "No loans above 10% - clear". The avalanche is about costly debt, so:
+//   start at 100;
+//   costly debt (a rate of 10% a year or more: the app's rule, the same line as step 3; home loans and most secured loans
+//     sit below it, credit cards and personal loans above) caps it at 60, then takes up to 50 more as its balance grows
+//     towards six months of household take-home pay (the app's rule: six months of pay owed at a high rate is the worst case);
+//   EMIs above 40% of household take-home take 2 points for each point over (the app's rule; lenders commonly cap all EMIs
+//     at 40-50% of take-home pay, so 40% is the careful end of that range);
+//   never below 3. A home loan at a normal rate with a manageable EMI reads 100, the same as step 3.
+var GM_DEBT_HI = 10, GM_DEBT_EMI_CAP = 40, GM_DEBT_HI_MONTHS = 6;
+function gmDebtScore(p){
+  p = p || P; var loans = (p.loans||[]).filter(function(l){ return l && (+l.remaining||0) > 0; });
+  var take = typeof gmHouseholdIncome==="function" ? gmHouseholdIncome(p) : (+p.net||0);
+  var hi = loans.filter(function(l){ return (+l.rate||0) >= GM_DEBT_HI; }).reduce(function(s,l){ return s+(+l.remaining||0); },0);
+  var emi = loans.reduce(function(s,l){ return s+(+l.emi||0); },0);
+  // one base (#710): the household take-home and the EMIs from the same money view as the Money tab, when it is there
+  var V = null; try { V = (p===P && !p.example && typeof window.gmMoneyView==="function") ? window.gmMoneyView("household") : null; } catch(e) {}
+  if(V && V.base>0){ take = V.base; emi = Math.max(emi, +V.emi||0); }
+  var emiPct = take>0 ? emi/take*100 : (emi>0?100:0);
+  var v = 100;
+  if(hi>0) v = 60 - 50*Math.min(1, take>0 ? hi/(GM_DEBT_HI_MONTHS*take) : 1);
+  if(emiPct > GM_DEBT_EMI_CAP) v -= Math.min(40, (emiPct-GM_DEBT_EMI_CAP)*2);
+  return { v: Math.max(3, Math.round(v)), hi: hi, emi: emi, emiPct: Math.round(emiPct), take: take };
+}
 // ============== PRIME DIRECTIVE WATERFALL ==============
 function primeSteps(E){
-  var hiDebt = P.loans.filter(function(l){return l.rate>=10;});
+  var hiDebt = P.loans.filter(function(l){return l.rate>=GM_DEBT_HI;});
   var hiSum = hiDebt.reduce(function(s,l){return s+l.remaining;},0);
   return [
    {t:"Step 0 — Positive monthly budget", d:"Spend less than you earn. Your surplus: "+money(E.surplus)+"/mo "+(E.surplus>0?"\u2713":"\u2014 fix this first: the Conscious Spending Plan below shows where."), done:E.surplus>0},
@@ -1369,7 +1393,7 @@ function engine(){
      "Never park this in equity, PPF or ULIPs — liquidity IS the product"],
     tip:"<strong>The math:</strong> sweep-in vs normal savings on "+money(emTarget)+" \u2248 "+money(emTarget*0.035)+"/year extra for zero risk. This fund is your financial fire extinguisher — returns are secondary."},
 
-   {id:"debt",cat:"fin",principle:"inversion",label:"Debt Avalanche",unit:"%",base:0,goal:100,val:totalDebt>0?Math.max(3,Math.round((1-totalDebt/(totalDebt+(+P.nw||0)||1))*30)):100,auto:true,pareto:true,
+   {id:"debt",cat:"fin",principle:"inversion",label:"Debt Avalanche",unit:"%",base:0,goal:100,val:gmDebtScore(P).v,auto:true,pareto:true,
     sysT:"Avalanche + Snowball Hybrid (the data-backed combo)",
     sysD:totalDebt>0?("Total "+money(totalDebt)+". Avalanche order: "+avText+". Research note: avalanche saves the most interest; Journal of Consumer Research data shows snowball (smallest first) has higher COMPLETION rates. The hybrid below captures both:"):"No loans — you are at 100%. Guard it.",
     steps: totalDebt>0?["If any balance is tiny (<1 month surplus), kill it first this month — the proven psychological win",
@@ -9179,6 +9203,43 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // A "lakh" field typed in rupees (4,00,000 instead of 4) made runway read 274219.5 months on a real phone. Treat > 10,000 as rupees.
   function lakhs(v) { var n = num(v); return n > 10000 ? n / 1e5 : n; }
 
+  /* One education goal (audit F20, 2026-12-16). The Life map, the Kids tab and the Derived panel each had their own formula
+     (₹25,854, ₹26K and ₹25,974 for one child), the words said "stepped up 10% a year" next to a level SIP, and the Life map
+     printed "₹25L today" whatever was typed. Now every screen reads this one function:
+       cost today   = the degree cost typed in Your numbers (₹ lakh, or rupees), else ₹25L shown as an example to replace;
+       cost then    = cost today × (1 + education inflation) ^ years, years = 18 − the child's age (at least 1);
+       monthly SIP  = cost then ÷ ( ((1 + i)^n − 1) ÷ i × (1 + i) ), i = yearly return ÷ 12, n = years × 12:
+                      a LEVEL SIP (the same amount every month), the first paid this month (annuity-due, the usual SIP
+                      calculator form), rounded to the nearest ₹100.
+     The two assumptions live here and only here, each the app's assumption the person can change (Life map, Children,
+     How we worked this out): education inflation 10% a year (above consumer prices: fees for private and professional
+     courses have risen faster) and 12% a year from equity index funds over 10+ years (stress-test at 9–10%). */
+  var EDU_ASSUME = { infl: 10, ret: 12, cost: 25 };
+  function eduPct(v, dflt) { var n = num(v); return v !== undefined && v !== "" && n >= 0 && n <= 25 ? n : dflt; }
+  window.gmEduGoal = function (childAge) {
+    var l = life(), typed = lakhs(l.edu) > 0 ? lakhs(l.edu) : 0, cost = typed || EDU_ASSUME.cost;
+    var infl = eduPct(l.eduInfl, EDU_ASSUME.infl), ret = eduPct(l.eduRet, EDU_ASSUME.ret);
+    var years = Math.max(1, 18 - Math.round(num(childAge))), future = cost * 1e5 * Math.pow(1 + infl / 100, years);
+    var sipFor = function (months) { var i = ret / 1200; return i > 0 ? future / (((Math.pow(1 + i, months) - 1) / i) * (1 + i)) : future / months; };
+    return { cost: cost * 1e5, typed: !!typed, years: years, future: future, infl: infl, ret: ret, method: "level",
+      sip: Math.round(sipFor(years * 12) / 100) * 100, sipLater: years > 1 ? Math.round(sipFor((years - 1) * 12) / 100) * 100 : 0 };
+  };
+  // "How we worked this out" for the education goal: the method in words and the two assumptions, changed in place.
+  function eduHowHTML(g) {
+    var inp = function (k, v, lab) {
+      return '<label class="f-label" style="margin-top:8px">' + lab + '</label><input inputmode="decimal" data-gm-life="' + k + '" value="' + v + '" aria-label="' + lab + '">';
+    };
+    return '<details class="gm-edu-how" style="margin-top:6px"><summary style="cursor:pointer;font-size:12px;color:var(--muted)">How we worked this out</summary>'
+      + '<div style="margin-top:4px;font-size:12px;line-height:1.6;color:var(--text)">Cost today grown by education inflation for ' + g.years + ' years gives the cost then. '
+      + 'The monthly amount is the same every month, the first paid this month, so that with the return below it reaches the cost then. '
+      + 'Both numbers are our assumptions, not promises: change them to yours.'
+      + inp("eduInfl", g.infl, "Education inflation (% a year)") + inp("eduRet", g.ret, "Return from equity funds (% a year)") + '</div></details>';
+  }
+  if (typeof document !== "undefined") document.addEventListener("change", function (e) {
+    var t = e.target, k = t && t.getAttribute ? t.getAttribute("data-gm-life") : null;
+    if (k === "eduInfl" || k === "eduRet") window.gmLifeSet(k, t.value);
+  });
+
   // ask-by-frequency: the numbers that change (investments, savings, spending, take-home) in one small card where money is
   // used, saved straight to the profile, with when they were last updated. No whole form, no second store.
   var NUMS = [["nw", "Investments (EPF, NPS, PPF, funds)"], ["sav", "Savings in the bank"], ["exp", "Monthly spending, not counting loan EMIs"], ["net", "Your monthly take-home"]];
@@ -10054,16 +10115,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
 
     /* Children */
     if (k1 !== null && kidsOK) {
-      var eduYears = Math.max(1, 18 - k1);
-      var eduToday = num(l.edu) || 25; // \u20b9L, a professional degree at today's prices
-      var eduFuture = Math.round(eduToday * Math.pow(1.10, eduYears));
-      // FV of a monthly SIP: FV = P * [((1+i)^n - 1)/i] * (1+i)
-      var i12 = 0.12 / 12, n = eduYears * 12;
-      var sip = Math.round((eduFuture * 100000) / (((Math.pow(1 + i12, n) - 1) / i12) * (1 + i12)));
+      var eg = gmEduGoal(k1);   // the one education goal: the same figures as the Kids tab and the Derived panel
       h += '<div class="cat-t" style="margin-top:14px">Children</div><div class="road-col">'
-        + '<div class="road-i">A professional degree costing <b>\u20b925L today</b> will cost roughly <b>\u20b9' + eduFuture + 'L</b> in ' + eduYears + ' years. '
-        + 'Education inflation in Indian private and professional institutions runs at 10\u201312%, not the 6% most calculators default to \u2014 planning at 6% is how a corpus ends up 40% short on the day fees are due.</div>'
-        + '<div class="road-i">Starting today at 12% returns, that needs about <b>\u20b9' + sip.toLocaleString("en-IN") + ' a month</b>, stepped up 10% a year. Every year of delay raises this by roughly 10\u201315%.</div>'
+        + '<div class="road-i gm-edu-cost">A professional degree costing <b>' + rs(eg.cost) + ' today</b>' + (eg.typed ? '' : ' (an example: type yours under Your numbers)')
+        + ' will cost roughly <b>' + rs(eg.future) + '</b> in ' + eg.years + ' years. '
+        + 'Official consumer prices for education rose about 2\u20134.5% a year in 2025\u201326 (MoSPI CPI), but private and professional college fees can rise faster, so we plan at 10% a year to be safe. Change it below if your college\u2019s fees say otherwise.</div>'
+        + '<div class="road-i gm-edu-sip">Starting this month, that needs about <b>' + rs(eg.sip) + ' a month</b>, the same amount every month until 18.'
+        + (eg.sipLater ? ' Starting a year later raises it to about ' + rs(eg.sipLater) + ' a month.' : '') + eduHowHTML(eg) + '</div>'
         + '<div class="road-i">Keep the education corpus separate from retirement. Retirement cannot be borrowed for; education can.</div>'
         + '</div>';
 
@@ -13052,10 +13110,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     // --- education corpus gap: required SIP vs what is actually going out ---
     var k1 = (l.k1 === "" || l.k1 === undefined) ? null : num(l.k1);
     if (k1 !== null) {
-      var yrs = Math.max(1, 18 - k1), fut = (num(l.edu) || 25) * Math.pow(1.10, yrs);
-      var i12 = 0.12 / 12, n = yrs * 12;
-      var need = Math.round((fut * 100000) / (((Math.pow(1 + i12, n) - 1) / i12) * (1 + i12)));
-      d.eduSip = { v: need, u: "₹/mo", label: "Education SIP required", src: "₹" + Math.round(fut) + "L in " + yrs + " yrs at 12%, education inflation 10%" };
+      var eg = gmEduGoal(k1), need = eg.sip;   // the one education goal (F20)
+      d.eduSip = { v: need, u: "₹/mo", label: "Education SIP required", src: rs(eg.future) + " in " + eg.years + " years, the same amount every month: " + eg.infl + "% a year education inflation and " + eg.ret + "% a year return, both our assumptions (change them in Life map)" };
       var actual = num(l.fSip);
       if (actual) d.eduGap = { v: Math.max(0, need - actual), u: "₹/mo", label: "Education funding gap", src: "Required education SIP less your current total SIP — and your total SIP also has to cover retirement" };
     }
@@ -18024,10 +18080,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   window.gmKidTick = function (key) { var d = G("gm_kid_done", {}); if (d[key]) delete d[key]; else d[key] = ymd(); S_("gm_kid_done", d); renderAll(); };
   function kidFund(ka) {
     if (ka >= 18) return "";
-    var cost = num(life().edu) ? lakhs(life().edu) : 25, yrs = 18 - ka, need = cost * Math.pow(1.10, yrs);
-    var n = yrs * 12, r = 0.12 / 12, sip = need * 1e5 / ((Math.pow(1 + r, n) - 1) / r);
-    return '<div style="font-size:12px;color:var(--text);margin-top:8px;line-height:1.55">\u{1F393} Education fund: about <b>' + money(Math.round(sip / 100) * 100) + ' a month</b> from now reaches about ' + money(need * 1e5) + ' at 18.</div>'
-      + '<div style="font-size:10.5px;color:var(--muted)">Assumes today’s cost of ' + money(cost * 1e5) + ' (edit "Degree you are planning for" in Life Map), 10% a year education inflation and 12% a year from equity funds. A plan, not a promise.</div>';
+    var g = gmEduGoal(ka);   // the one education goal (F20): the same figure as the Life map and the Derived panel
+    return '<div style="font-size:12px;color:var(--text);margin-top:8px;line-height:1.55">\u{1F393} Education fund: about <b>' + rs(g.sip) + ' a month</b>, the same amount every month, reaches about ' + rs(g.future) + ' at 18.</div>'
+      + '<div style="font-size:10.5px;color:var(--muted)">' + (g.typed ? 'Your' : 'An example') + ' cost today of ' + rs(g.cost) + ' (edit "Degree you are planning for" in Life Map), ' + g.infl + '% a year education inflation and ' + g.ret + '% a year from equity funds, both our assumptions. A plan, not a promise.</div>';
   }
   window.kidStage = function (k) {
     var ka = age(k.dob), list = null;
