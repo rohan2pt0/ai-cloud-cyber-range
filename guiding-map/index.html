@@ -9437,13 +9437,16 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return done ? '<details class="gm-work" style="margin-top:8px;font-size:12.5px"><summary style="cursor:pointer">Work from 1 Jan 2027: <b>' + line + '</b> · change</summary>' + rows + '</details>'
       : '<div class="gm-work" style="margin-top:10px;font-size:12.5px;font-weight:600">What sets the aim: your work from 1 Jan 2027' + rows + '</div>';
   }
-  window.gmRunway = function () {
+  // stop "me" (Career, audit F6): the same spend (EMIs included), savings and rent, but only YOUR pay stops; the partner's keeps coming.
+  window.gmRunway = function (stop) {
     var r = gmRealSpend(); if (!r || !(r.total > 0) || !window.P) return null;
     var w = scWork(), two = scEarners() === 2, contract = w.me === "contract" || (two && w.partner === "contract"), target = contract ? 12 : 6;
     // a permanent (government or PSU) income keeps coming if the other pay stops, so savings only cover the rest
-    var secure = (w.me === "permanent" ? num(P.net) : 0) + (two && w.partner === "permanent" && typeof gmPartner === "function" ? num(gmPartner(P).net) : 0) + Math.round(rentIn().plan);
+    var secure = stop === "me" ? (two && typeof gmPartner === "function" ? num(gmPartner(P).net) : 0) + Math.round(rentIn().plan)
+      : (w.me === "permanent" ? num(P.net) : 0) + (two && w.partner === "permanent" && typeof gmPartner === "function" ? num(gmPartner(P).net) : 0) + Math.round(rentIn().plan);
     var gapM = Math.max(0, r.total - secure);
     var liquid = num(P.sav) + (typeof gmMine === "function" ? gmMine(P).fd + gmPartner(P).fd : 0), months = gapM > 0 ? liquid / gapM : 999;
+    if (stop === "me") return { months: months, gapM: gapM, liquid: liquid, real: r, secure: secure, emi: lastingEmi(), stays: secure };
     var st = months >= target ? "good" : months >= target / 2 ? "watch" : "low";
     var out = { months: months, target: target, state: st, contract: contract, liquid: liquid, real: r, insight: "", secure: secure, gapM: gapM };
     if (gapM <= 0) { out.insight = "The permanent pay alone covers what the home spends. Savings are a second line, not the first."; return out; }
@@ -17815,14 +17818,39 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // source: Career reads it first and writes an edit back to it, so a fact is typed once and changed in one place.
   var CAR_FROM_P = { "cfg.birth": "dob", "cfg.fiAge": "ret", "cur.inhand": "net", "cur.gross": "gross",
                      "house.exp": "exp", "house.ef": "sav", "house.nw": "nw", "house.partner": "psal" };
+  // Ask once (audit F6, 2026-12-16): the runway's facts live in the profile only (EMIs in its loans, spending, savings, the
+  // partner's take-home). A figure typed into Career before moves once into an empty profile field (never a worked example's),
+  // then Career's copy goes, so nothing typed is lost, the profile wins and the runway never mixes two sources.
+  function carEmiMove() {
+    var raw = G(CAR_K, null), h = raw && raw.house;
+    if (!h || !profOK()) return;
+    var ex = G("gm_example_fields", {}) || {}, moved = false, own = function (k) { return h[k] !== undefined && h[k] !== "" && num(h[k]) > 0 && !ex[k] && !ex["house." + k]; };
+    if (h.partner === undefined && h.wife !== undefined) h.partner = h.wife;
+    if (own("emi") && !(P.loans || []).some(function (x) { return x && num(x.emi) > 0; })) {
+      P.loans = (P.loans || []).concat([{ type: "Other", name: "Loan (moved from Career)", remaining: 0, rate: 0, emi: num(h.emi), tenure: 0, who: "me" }]); moved = true;
+    }
+    if (own("exp") && !num(P.exp)) { P.exp = num(h.exp); moved = true; }
+    if (own("ef") && !num(P.sav)) { P.sav = num(h.ef); moved = true; }
+    if (own("partner") && G("gm_facts", {}).partner !== false && !(typeof gmPartner === "function" ? gmPartner(P).net : num(P.psal))) {
+      P.psal = num(h.partner); P.earners = 2; moved = true;   // a partner's pay typed in Career means two earners
+    }
+    var had = ["emi", "exp", "ef", "partner", "wife"].filter(function (k) { return h[k] !== undefined; });
+    if (!had.length) return;
+    had.forEach(function (k) { delete h[k]; });
+    if (moved) { store("sovP", P); bustDerived(); }
+    S_(CAR_K, raw);
+  }
+  // the partner's take-home is read the way the money model reads it (partner.net, else the older psal)
+  function carProfVal(k) { return k === "psal" && typeof gmPartner === "function" ? gmPartner(P).net : P[k]; }
   function car() {
+    carEmiMove();
     var c = G(CAR_K, null) || {};
     ["cur", "house", "cfg", "done", "gaps"].forEach(function (k) { c[k] = c[k] || {}; });
     c.offers = c.offers || [];
     if (c.house.partner === undefined && c.house.wife !== undefined) c.house.partner = c.house.wife;   // the old gendered key is still read
     var pr = profOK() ? P : null;
     if (pr) Object.keys(CAR_FROM_P).forEach(function (path) {
-      var v = pr[CAR_FROM_P[path]], parts = path.split("."), cur = c[parts[0]][parts[1]];
+      var v = carProfVal(CAR_FROM_P[path]), parts = path.split("."), cur = c[parts[0]][parts[1]];
       if (cur !== undefined && cur !== "") return;                     // its own value stays; an edit there also updates the profile
       if (v === undefined || v === null || v === "" || v === 0) return;
       c[parts[0]][parts[1]] = path === "cfg.birth" ? String(v).slice(0, 7) : v;
@@ -17838,7 +17866,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function carProfileText(path, unit) {
     var k = CAR_FROM_P[path];
     if (!k || !profOK()) return "";
-    var v = P[k];
+    var v = carProfVal(k);
     if (v === undefined || v === null || v === "" || num(v) === 0) return "";
     return k === "dob" ? String(v).slice(0, 7) : (unit && unit.indexOf("\u20b9") >= 0 ? rs(v) : String(v));
   }
@@ -17912,13 +17940,18 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
 
   // What the household needs from you each month, the runway if your pay stops, and the SIP that reaches FI on time.
   function needs(c) {
-    var h = c.house, exp = num(h.exp) || (window.P && !P.example ? num(P.exp) : 0), emi = num(h.emi), partner = num(h.partner) || num(h.wife);
-    var ef = num(h.ef), nw = num(h.nw), gap = Math.max(exp + emi - partner, 0);
+    // With a profile, the gap and runway come from the one engine (gmRunway "me": spend with the loans' EMIs, less the pay that
+    // stays, over savings and FDs), so Career never asks for an EMI and never disagrees with Money. A guest's own fields otherwise.
+    var rw = profOK() && typeof gmRunway === "function" ? gmRunway("me") : null;
+    var h = c.house, exp = num(h.exp) || (window.P && !P.example ? num(P.exp) : 0), emi = rw ? rw.emi : num(h.emi), partner = num(h.partner) || num(h.wife);
+    var ef = rw ? rw.liquid : num(h.ef), nw = num(h.nw), gap = rw ? rw.gapM : Math.max(exp + emi - partner, 0);
+    if (rw) partner = rw.stays;
+    var spend = rw ? rw.real.total : exp + emi;
     var age = ageNow(c), fiAge = cfgv(c, "fiAge", 50), yrs = Math.max(fiAge - age, 1), infl = cfgv(c, "infl", 6) / 100, ret = cfgv(c, "ret", 10) / 100;
     var swr = cfgv(c, "swr", 3.5) / 100, corpus = exp * 12 * Math.pow(1 + infl, yrs) / swr, m = yrs * 12, rm = ret / 12;
     var fvNow = nw * Math.pow(1 + ret, yrs), sip = Math.max((corpus - fvNow) * rm / (Math.pow(1 + rm, m) - 1), 0);
     return { exp: exp, emi: emi, partner: partner, ef: ef, nw: nw, gap: gap, runway: gap > 0 ? ef / gap : (ef > 0 ? 99 : 0),
-      corpus: corpus, sip: sip, yrs: yrs, fiAge: fiAge, age: age, fiInhand: Math.max(exp + emi + sip - partner, 0) };
+      spend: spend, corpus: corpus, sip: sip, yrs: yrs, fiAge: fiAge, age: age, fiInhand: Math.max(spend + sip - partner, 0) };
   }
 
   /* gates: the 20% that decides 80% of the outcome. Any ✗ rejects the offer; any ? means "not decidable yet". */
@@ -18015,7 +18048,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function carRule(path) {
     if (path.indexOf("cur.") === 0) return { min: 0, max: 100000000 };
     var R = {
-      "house.partner": { min: 0, max: 100000000 }, "house.exp": { min: 0, max: 100000000 }, "house.emi": { min: 0, max: 100000000 },
+      "house.partner": { min: 0, max: 100000000 }, "house.exp": { min: 0, max: 100000000 },
       "house.ef": { min: 0, max: 100000000000 }, "house.nw": { min: 0, max: 100000000000 },
       "cfg.noticeMonths": { min: 0, max: 12 }, "cfg.fiAge": { min: 30, max: 90, int: true },
       "cfg.infl": { min: 0, max: 20 }, "cfg.ret": { min: 0, max: 30 }, "cfg.swr": { min: 1, max: 10 },
@@ -18031,8 +18064,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (CAR_FROM_P[path] && profOK()) {             // the same fact in the profile, so every screen agrees
       var k = CAR_FROM_P[path];
       if (k === "dob") { if (v && String(P.dob || "").slice(0, 7) !== String(v).slice(0, 7)) P.dob = String(v).slice(0, 7) + "-01"; }
+      else if (k === "psal" && P.partner && typeof P.partner === "object" && num(P.partner.net)) P.partner.net = num(v) || 0;   // the field the money model reads
       else P[k] = num(v) || 0;
-      store("sovP", P);
+      store("sovP", P); bustDerived();
     }
     renderAll();
   };
@@ -18292,11 +18326,15 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     // 3. worst cases
     var lw = lastDay(c);
     var wc = hd("3 · Worst cases (are you ready?)", "Your household's worst case is not zero income: it is your spouse's income plus your emergency fund.");
-    if (!n.gap && !n.exp) wc += '<div style="font-size:12.5px;color:var(--amber)">Add expenses, EMIs, spouse income and emergency fund in step 4.</div>';
+    if (!n.gap && !n.exp) wc += '<div style="font-size:12.5px;color:var(--amber)">Add expenses, partner take-home and emergency fund in step 4.</div>';
     else {
       var rcol = n.runway >= 12 ? "var(--green)" : n.runway >= 6 ? "var(--amber)" : "var(--red)";
-      wc += carRow("Monthly gap if your pay stops (expenses + EMIs − spouse income)", rs(n.gap))
-        + carRow("Runway on the emergency fund", (n.runway >= 99 ? "no gap" : n.runway.toFixed(1) + " months"), rcol)
+      // plain words with the base shown (audit F6): the same gap and months as gmRunway("me"), EMIs from the profile's loans
+      var base = function (t) { return '<div class="gm-car-base" style="font-size:11.5px;color:var(--muted);margin:-2px 0 6px">' + t + '</div>'; };
+      wc += carRow("If your pay stops, the home needs each month", rs(n.gap))
+        + base(rs(n.spend) + " spending" + (n.emi > 0 ? ", with " + rs(n.emi) + " of EMIs" : "") + (n.partner > 0 ? ", less " + rs(n.partner) + " that keeps coming" : ""))
+        + carRow("Your savings last", (n.runway >= 99 ? "no gap" : n.runway.toFixed(1) + " months"), rcol)
+        + (n.runway >= 99 ? "" : base(rs(n.ef) + " in savings and FDs, at " + rs(n.gap) + " a month"))
         + carRow("No job for 6 months after your last day: cash needed", rs(n.gap * 6), n.ef >= n.gap * 6 ? "var(--green)" : "var(--red)")
         + carRow("A contract ends at month 12, 6-month search", rs(n.gap * 6) + " from the fund", n.ef >= n.gap * 6 ? "var(--green)" : "var(--red)")
         + carRow("Medical bill of ₹5L with no group cover", c.done.health ? "covered by your own policy" : "from the fund: buy cover (plan item)", c.done.health ? "var(--green)" : "var(--red)")
@@ -18314,16 +18352,16 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       ["Employer NPS / PF", "cur.empRet", c.cur.empRet, "₹/mo"],
       ["Your own NPS / PF deduction", "cur.empDed", c.cur.empDed, "₹/mo"],
       ["Other yearly benefits you really get (insurance, medical, LFC, leave encashment, incentive)", "cur.otherYr", c.cur.otherYr, "₹/yr"],
-      ["Household essentials incl. rent you will pay", "house.exp", c.house.exp, "₹/mo"],
-      ["EMIs", "house.emi", c.house.emi, "₹/mo"],
+      [profOK() ? "Household essentials incl. rent you will pay" : "Household essentials incl. rent and EMIs you will pay", "house.exp", c.house.exp, "₹/mo"],
       ["Partner take-home", "house.partner", c.house.partner, "₹/mo"],
       ["Emergency fund (cash, liquid funds)", "house.ef", c.house.ef, "₹"],
       ["Investments towards financial independence (MF, stocks, NPS, PPF, EPF)", "house.nw", c.house.nw, "₹"]
     ];
     if (!partnerOK) carFields = carFields.filter(function (f) { return f[1] !== "house.partner"; });
+    if (profOK() && lastingEmi() > 0) carFields.splice(8, 0, ["EMIs, from your loans", "loans", lastingEmi(), "₹/mo"]);   // read, never asked here
     var filledF = [], emptyF = [];
     carFields.forEach(function (f) { var v = f[2]; (v === undefined || v === null || v === "" || v === 0) ? emptyF.push(f) : filledF.push(f); });
-    var frow = function (f) { var pt = carProfileText(f[1], f[3]); return pt ? fromProfileLine(f[0], pt) : fld(f[0], f[1], f[2], f[3]); };
+    var frow = function (f) { if (f[1] === "loans") return fromProfileLine(f[0], rs(f[2])); var pt = carProfileText(f[1], f[3]); return pt ? fromProfileLine(f[0], pt) : fld(f[0], f[1], f[2], f[3]); };
     var fldP = function (label, path, val, unit) { var pt = carProfileText(path, unit); return pt ? fromProfileLine(label, pt) : fld(label, path, val, unit); };
     var detStyle = ' style="margin-top:6px"', sumStyle = ' style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text)"';
     var inp = hd("4 · Today's job and household", "From your payslip and bank app. Monthly ₹ unless marked.")

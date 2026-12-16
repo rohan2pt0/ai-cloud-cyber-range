@@ -1,0 +1,1 @@
+Life OS Career: the runway reads the profile's loans through gmRunway, so the audit couple sees a ₹63,391 gap and 9.5 months (not ₹20,000 and 30.0), and Career no longer asks for the EMI again (audit F6, test343).
