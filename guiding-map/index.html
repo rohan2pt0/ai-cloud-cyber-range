@@ -1116,6 +1116,9 @@ function gmBalRead(prev){
   return {earners:two?2:1, mine:mine, partner:par, balAt:any?(same?prev.balAt:Date.now()):0};
 }
 function gmTermYears(o){ return o.net>0?o.term/(o.net*12):0; }
+// each earner's life cover need in one phrase, from the one source (gmLifeNeeds); never one person's need for the household
+function gmLifeNeedTxt(){ var L=window.gmLifeNeeds?gmLifeNeeds(P):[]; if(!L.length) return "add your pay to work it out";
+  return L.map(function(x){ return (x.key==="me"?"you ":String(x.name).replace(/[&<>"]/g,"")+" ")+money(x.need); }).join(", "); }
 // Red, amber, green on the numbers that need a decision (owner 2026-11-19: "visual cues whether it's progress or needs my
 // attention"). A colour is never the only signal: each chip also carries its word. An unknown value stays a calm dash.
 function gmAgeOf(d){ var b=d?new Date(d):null; return b&&!isNaN(b)?Math.floor((Date.now()-b)/31557600000):0; }
@@ -1134,12 +1137,14 @@ function gmTwoInsight(p){
   if(two) ppl.push({n:(p.pname||"Partner"),o:gmPartner(p),pro:false});
   var any=ppl.some(function(x){return gmBalSum(x.o)>0||x.o.term>0||x.o.health>0;});
   if(!any) return "Add each person’s balances and cover once, and this shows where the home is thin.";
-  var low=ppl.filter(function(x){return x.o.net>0&&gmTermYears(x.o)<10;}).sort(function(a,b){return gmTermYears(a.o)-gmTermYears(b.o);})[0];
+  // life cover against each person's own need (gmLifeCover: the same figures as the Money hero and Pillars)
+  var LC=window.gmLifeCover?gmLifeCover(p):[], gapOf=function(x){ var l=LC.filter(function(c){return c.key===(x.pro?"me":"partner");})[0]; return l&&l.need>0?l:null; };
+  var low=ppl.map(function(x){ return {x:x,l:gapOf(x)}; }).filter(function(z){return z.l&&z.l.gap>z.l.need*0.1;}).sort(function(a,b){return b.l.gap-a.l.gap;})[0];
   if(low){
-    var y=gmTermYears(low.o);
-    return low.o.term>0
-      ? low.n+(low.pro?" have":" has")+" term cover worth "+y.toFixed(1)+" years of income. Ten or more keeps the home going if that pay stops."
-      : low.n+(low.pro?" have":" has")+" no term cover yet, and the home depends on that income. Ten years of income is the aim.";
+    var lx=low.x, ll=low.l;
+    return ll.have>0
+      ? lx.n+(lx.pro?" have ":" has ")+money(ll.have)+" of term cover; "+(lx.pro?"you need ":"they need ")+money(ll.need)+". Enough keeps the home going if that pay stops."
+      : lx.n+(lx.pro?" have":" has")+" no term cover yet, and the home depends on that income. "+money(ll.need)+" is the aim.";
   }
   var none=ppl.filter(function(x){return !(x.o.epf>0||x.o.nps>0||x.o.ppf>0);})[0];
   var behind=ppl.filter(function(x){ var d=x.pro?p.dob:p.pdob, m=gmRetMult(gmAgeOf(d)); return x.o.net>0&&gmRetYears(x.o)>0&&gmRetYears(x.o)<m; })[0];
@@ -1176,6 +1181,7 @@ function gmTwoOfYouHTML(){
   // each value carries its own target, worked out for that person (owner 2026-11-19: "show the target range, dynamic for each")
   var tgt=function(t){ return '<div class="gm-tgt" style="font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.3">'+t+'</div>'; };
   var yr=function(o){ if(!(o.net>0)) return "—"; var ln=window.gmLifeNeeds?gmLifeNeeds(P).filter(function(x){return x.key===(o===a?"me":"partner");})[0]:null, aim=ln?ln.need:o.net*12*10;   // F1: the one per-person need
+    var lc=window.gmLifeCover?gmLifeCover(P).filter(function(x){return x.key===(o===a?"me":"partner");})[0]:null; if(lc) o=Object.assign({},o,{term:lc.have});   // held: the same match as Pillars
     if(!(o.term>0)) return gmRag("low","none")+tgt("have "+money(0)+"<br>need "+money(aim));
     var y=o.term/(gmPayBase(o)*12), ok=o.term>=aim?"good":o.term>=aim*0.6?"watch":"low"; return gmRag(ok,y.toFixed(1)+" yrs")+tgt("have "+money(o.term)+"<br>need "+money(aim)); };
   // retirement pot (EPF + NPS + PPF) in years of that person's income, against the band for their age
@@ -1690,13 +1696,13 @@ function engine(){
   RISKS = [
    {id:"r_life",label:"Life Insurance",icon:"\uD83C\uDFDB",pareto:true,
     sysT:"Term Cover Checklist",
-    sysD:"Need = 10-12x annual income + debts = "+money(P.gross*12*10+totalDebt)+". Insurance ladder priority #2 after emergency fund (with dependents). Each box = 20% real coverage:",
-    steps:["Calculated exact need (10-12x income "+money(P.gross*12*10)+" + loans "+money(totalDebt)+")",
+    sysD:"Need, for each earner = 10 years of their pay before tax + the loans they repay: "+gmLifeNeedTxt()+". Insurance ladder priority #2 after emergency fund (with dependents). Each box = 20% real coverage:",
+    steps:["Calculated exact need for each earner ("+gmLifeNeedTxt()+")",
      "Hold pure TERM for the full amount (verify SUM ASSURED on existing policies — endowment plans typically underinsure 5-10x)",
      "No ULIP/endowment counted as protection (they are investments; top up pure term separately)",
      "Accidental disability waiver/rider added",
      "Nominee updated + "+(P.pname||"family")+" knows insurer, policy number, document location"],
-    tip:"<strong>One check that matters:</strong> sum assured below "+money(P.gross*12*10)+"? Fix the AMOUNT before debating brands. Premiums rise ~8% per year you delay."},
+    tip:"<strong>One check that matters:</strong> each earner’s sum assured below their own need ("+gmLifeNeedTxt()+")? Fix the AMOUNT before debating brands. Premiums rise ~8% per year you delay."},
    {id:"r_health",label:"Health Insurance",icon:"\u2764",pareto:true,
     sysT:"Must-Have Features Checklist",
     sysD:"Medical events are the #1 wealth destroyer globally — ladder priority #1 alongside the emergency fund. Port if your policy fails 3+ boxes:",
@@ -1847,7 +1853,7 @@ var LEVERS={
   {id:"debt",pillar:"fin",t:"Eliminate high-interest debt",kr:"Credit-card balance \u2192 \u20B90",why:"A 40% APR balance is the biggest hole in your survival floor."},
   {id:"emergency",pillar:"fin",t:"Build emergency fund to 6 months",kr:"Liquid buffer \u2265 6\u00D7 monthly expenses",why:"Buys you time to recover from any income shock without selling assets."},
   {id:"r_health",pillar:"fin",t:"Close the health-insurance gap",kr:"Family floater \u2265 \u20B910L + super top-up",why:"One hospitalization can erase years of saving if uninsured."},
-  {id:"r_life",pillar:"fin",t:"Right-size term cover",kr:"Term \u2265 15\u00D7 income for dependents",why:"Protects the people who depend on you from the ultimate shock."},
+  {id:"r_life",pillar:"fin",t:"Right-size term cover",kr:"Term \u2265 10 years of each earner\u2019s pay + their loans",why:"Protects the people who depend on you from the ultimate shock."},
   {id:"passive",pillar:"fin",t:"Add a third income stream",kr:"Passive/side income > \u20B90 recurring",why:"Multiple streams mean no single failure point can sink you."}
  ],
  optionality:[
@@ -2590,10 +2596,24 @@ function renderMap(E){
   // next moves
   h+='<div class="cat-t">\u26A1 Your two highest-leverage moves right now</div><div class="grid">';
   if(topKRI){
-    var insHeld=gmMine(P).term+(gmEarners(P)===2?gmPartner(P).term:0);   // what the person holds today, in rupees
-    var insNeed=topKRI.id==="r_life"?(window.gmTermNeed?gmTermNeed(P.gross||P.net,true):(P.gross||P.net||0)*120):0;   // the cover the benchmark asks for
-    var coverTxt=topKRI.id==="r_life"?money(insHeld)+' covered of '+money(insNeed)+' needed ('+sysPct(topKRI,"r")+'%)':'only '+sysPct(topKRI,"r")+'% covered';
+    // Life cover per person (owner 2026-12-16, after #712): each earner's own need and cover from gmLifeCover, the one source the
+    // Money hero reads; the biggest gap is the larger personal gap, never the household's cover against one person's need.
+    var lives=topKRI.id==="r_life"&&window.gmLifeCover?gmLifeCover(P):[];
+    if(lives.length){
+      var esc1=function(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); };
+      var big=lives.slice().sort(function(x,y){return y.gap-x.gap;})[0], me=function(x){return x.key==="me";};
+      var head=big.gap>0?(me(big)?"Your":esc1(big.name)+"’s")+" life cover is "+money(big.gap)+" short":"Each of you has the life cover you need";
+      var rows=lives.map(function(x){ return '<div class="gm-pl-who" data-who="'+x.key+'">'+(me(x)?"You need ":esc1(x.name)+" needs ")+money(x.need)+(me(x)?" and have ":" and has ")+money(x.have)+(x.gap>0?" · "+money(x.gap)+" short":" · covered")+'</div>'; }).join("");
+      var how=lives.map(function(x){ return '<div data-who="'+x.key+'">'+(me(x)?"You":esc1(x.name))+": "+(window.GM_TERM_YEARS||10)+" years of pay before tax "+money(x.base)+(x.loans>0?" + loans "+money(x.loans):"")+" = "+money(x.need)+"; cover held "+money(x.have)+".</div>"; }).join("")
+        +'<div>A loan the partner pays sits on the partner’s need; every other loan stays on the first earner’s. A policy counts for the person it covers.</div>';
+      h+='<div class="kc behind gm-pl-life"><div class="ab"></div><div class="kl">\uD83D\uDEE1 Close your biggest gap</div><div class="sys-prog" style="margin-top:6px"><b>'+head+'</b></div>'
+        +'<div class="sys-prog" style="margin-top:4px">'+rows+'</div>'
+        +'<details class="gm-pl-how" style="margin-top:6px"><summary>How we worked this out</summary><div class="sys-prog" style="margin-top:4px">'+how+'</div></details>'
+        +'<button type="button" class="btn-sm" style="margin-top:8px" data-gm="gmNavGo" data-arg="risk">Open the Shield</button></div>';
+    } else {
+    var coverTxt='only '+sysPct(topKRI,"r")+'% covered';
     h+='<div class="kc behind" onclick="curTab=\'risk\';renderAll();window.scrollTo(0,0)"><div class="ab"></div><div class="kl">\uD83D\uDEE1 Close your biggest gap (risk signal)</div><div class="sys-prog" style="margin-top:6px">'+topKRI.label+' — '+coverTxt+'. Tap to open the Shield.</div></div>';
+    }
   }
   if(pend.length) h+='<div class="kc caution" onclick="curTab=\'today\';renderAll();window.scrollTo(0,0)"><div class="ab"></div><div class="kl">\u2600 Do today (activity)</div><div class="sys-prog" style="margin-top:6px">'+pend.length+' leading action(s) pending: '+pend.map(function(h){return h.name;}).slice(0,3).join(", ")+'. Tap for Today.</div></div>';
   h+='</div></div>';
@@ -9676,10 +9696,20 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     PP = PP || window.P || {}; var out = [], two = typeof gmEarners === "function" && gmEarners(PP) === 2;
     var a = typeof gmMine === "function" ? gmMine(PP) : { gross: num(PP.gross), net: num(PP.net), term: 0 };
     var b = two && typeof gmPartner === "function" ? gmPartner(PP) : null;
+    // Loans (owner 2026-12-16, after #712): a loan the partner pays (its own "Paid by", or the flat's "Who pays the home
+    // loan?") sits on the partner's need; every other loan, a shared one included, stays on the first earner.
+    var all = loansLeft().all, pLoans = 0;
+    (PP.loans || []).forEach(function (x) { if (!x) return; var w = x.who === "partner" || x.who === "joint" ? x.who : "me";
+      var pb = typeof propBorrowerFor === "function" ? propBorrowerFor(x) : null; if (pb) w = pb;
+      if (w === "partner") pLoans += Math.max(0, num(x.remaining)); });
+    pLoans = Math.min(pLoans, all);
     [["me", "You", a], ["partner", PP.pname ? String(PP.pname) : "Your partner", b]].forEach(function (x) {
       var o = x[2]; if (!o) return; var pay = num(o.gross) || num(o.net); if (!(pay > 0)) return;
-      out.push({ key: x[0], name: x[1], pay: pay, need: gmTermNeed(pay, !out.length), have: num(o.term) });
+      out.push({ key: x[0], name: x[1], pay: pay, base: gmTermNeed(pay, false), loans: 0, need: 0, have: num(o.term) });
     });
+    var pt = out.filter(function (x) { return x.key === "partner"; })[0];
+    if (out.length) { out[0].loans = pt && pt !== out[0] ? all - pLoans : all; if (pt && pt !== out[0]) pt.loans = pLoans; }
+    out.forEach(function (x) { x.need = x.base + x.loans; });
     return out;
   };
   function spendDue() {
@@ -10110,7 +10140,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         : '<div class="road-i" style="color:var(--green)">Inside the band. Hold the savings rate and let time do the rest.</div>')
       + (profOK() && num(P.net) ? gmLifeNeeds(P).map(function (x, i) {   // one line per person, from the one source (F1)
           return '<div class="road-i gm-life-cover" data-who="' + x.key + '">' + (x.key === "me" ? 'Your term cover should be <b>' : esc(x.name) + '\u2019s own term cover should be <b>') + rs(x.need) + '</b>: '
-            + window.GM_TERM_YEARS + ' years of ' + (x.key === "me" ? 'your' : 'their') + ' pay before tax (planners say 10 to 15)' + (i === 0 && loansLeft().all > 0 ? ' plus the ' + rs(loansLeft().all) + ' of loans still to repay' : '')
+            + window.GM_TERM_YEARS + ' years of ' + (x.key === "me" ? 'your' : 'their') + ' pay before tax (planners say 10 to 15)' + (x.loans > 0 ? ' plus the ' + rs(x.loans) + ' of ' + (x.key === "me" ? 'loans' : 'their loans') + ' still to repay' : '')
             + '. ' + (x.key === "me" ? 'You have ' : 'They have ') + rs(x.have) + '.</div>'; }).join("")
         : '<div class="road-i">Term cover should be <b>\u20b9' + Math.round(inc * window.GM_TERM_YEARS) + 'L</b> minimum \u2014 ' + window.GM_TERM_YEARS + '\u00d7 income \u2014 plus every outstanding loan on top.</div>')
       + '<div class="road-i">By 40 the four things that should exist: full six-month buffer, term + health cover in force, a registered will, and an investment that runs without you touching it.</div>'
@@ -10936,6 +10966,17 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       real: ((1 + r) / (1 + mhN(c.infl, 0, 30) / 100) - 1) * 100, cpk: prem > 0 ? mhN(p.sa) / prem * 1000 : 0, maturesIn: Math.round(n) };
   };
 
+  // Each person's life cover: need (gmLifeNeeds), cover held and gap. A life policy in force counts for the person it covers
+  // (who "partner" for the partner, anything else for you); with no policy listed, the cover typed in the profile counts.
+  // Money health, its hero and Pillars' "Close your biggest gap" all read this one function.
+  window.gmLifeCover = function (PP, pol) {
+    PP = PP || window.P || {}; pol = pol || mhState().policies;
+    var rows = pol.filter(function (p) { return MH_LIFE[p.type] && p.st !== "applied"; });
+    return gmLifeNeeds(PP).map(function (x) {
+      var have = rows.length ? rows.filter(function (p) { return (p.who === "partner") === (x.key === "partner"); }).reduce(function (t, p) { return t + mhN(p.sa); }, 0) : x.have;
+      return { key: x.key, name: x.name, pay: x.pay, base: x.base, loans: x.loans, need: x.need, have: have, gap: Math.max(0, x.need - have) };
+    });
+  };
   // The person's own numbers, read once (ask-by-frequency): the profile, the money model and the facts in gm_mhealth.
   function mhCtx(sIn) {
     var s = sIn || mhState(), b = s.bench, M = null; try { M = profOK() ? gmMoney() : null; } catch (e) {}
@@ -10950,10 +10991,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var lifeRows = pol.filter(function (p) { return MH_LIFE[p.type] && inForce(p); });
     // F1: each person's need from the one source; a policy counts for the person it covers (a partner's for the partner,
     // any other life policy for you), else the cover typed in the profile. The gap is worked out person by person.
-    var lives = gmLifeNeeds(PP).map(function (x) {
-      var have = lifeRows.length ? lifeRows.filter(function (p) { return (p.who === "partner") === (x.key === "partner"); }).reduce(function (t, p) { return t + mhN(p.sa); }, 0) : x.have;
-      return { key: x.key, name: x.name, need: x.need, have: have, gap: Math.max(0, x.need - have) };
-    });
+    var lives = gmLifeCover(PP, pol);
     var need = lives.reduce(function (t, x) { return t + x.need; }, 0);
     var lifeHave = lifeRows.length ? lifeRows.reduce(function (t, p) { return t + mhN(p.sa); }, 0) : num(a.term) + num(pt.term);
     var termIn = pol.filter(function (p) { return p.type === "term" && inForce(p); }).reduce(function (t, p) { return t + mhN(p.sa); }, 0);
@@ -11091,7 +11129,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         return { rupeesPerMonth: null, freedYear: 0, coverGain: c.gap,
           headline: L.length > 1 ? L.map(function (x) { return (x.key === "me" ? "You " : x.name + " ") + mhShort(x.gap); }).join(" · ") : "Cover +" + mhShort(L.length ? L[0].gap : c.gap),
           note: "Pure term, one policy on each life: the simplest way to protect the people who depend on that income. Get quotes from a few insurers; the price depends on age and health.",
-          how: (c.lives || []).map(function (x) { return (x.key === "me" ? "You" : x.name) + ": need " + mhRs(x.need) + " − cover " + mhRs(x.have) + " = " + mhRs(x.gap); }).join("; ") + "." }; },
+          how: (c.lives || []).map(function (x) { return (x.key === "me" ? "You" : x.name) + ": need " + mhRs(x.base) + " (" + window.GM_TERM_YEARS + " years of pay)" + (x.loans > 0 ? " + " + mhRs(x.loans) + " of loans" : "") + " = " + mhRs(x.need) + " − cover " + mhRs(x.have) + " = " + mhRs(x.gap); }).join("; ") + ". A loan the partner pays sits on the partner's need; the rest on the first earner's." }; },
       assumes: function () { return []; },
       doIt: function (c) { return { kind: "copy", label: "Copy what to ask for", text: mhTermQuote(c) }; } },
     "term-first": { title: function (c) { return "First, put term cover of " + mhLifeNeedWords(c) + " in force"; }, effort: "one form", time: "this month", risk: "low", reversible: true, where: "", hard: true,
@@ -13111,7 +13149,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         delete d.termNeed;
         gmLifeNeeds(WP).forEach(function (x, i) {
           d["termNeed_" + x.key] = { v: Math.round(x.need / 1e5), u: "L", label: (x.key === "me" ? "Your" : x.name + "’s") + " term cover need",
-            src: window.GM_TERM_YEARS + " years of " + (x.key === "me" ? "your" : "their") + " pay before tax" + (i === 0 && loansLeft().all > 0 ? " + " + gmRsOr(loansLeft().all, "₹" + Math.round(loansLeft().all / 1e5) + "L") + " of loans still to repay" : "") };
+            src: window.GM_TERM_YEARS + " years of " + (x.key === "me" ? "your" : "their") + " pay before tax" + (x.loans > 0 ? " + " + gmRsOr(x.loans, "₹" + Math.round(x.loans / 1e5) + "L") + " of loans still to repay" : "") };
         });
       }
     }

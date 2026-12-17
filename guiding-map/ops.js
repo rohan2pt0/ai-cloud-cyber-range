@@ -1817,10 +1817,20 @@
     PP = PP || window.P || {}; var out = [], two = typeof gmEarners === "function" && gmEarners(PP) === 2;
     var a = typeof gmMine === "function" ? gmMine(PP) : { gross: num(PP.gross), net: num(PP.net), term: 0 };
     var b = two && typeof gmPartner === "function" ? gmPartner(PP) : null;
+    // Loans (owner 2026-12-16, after #712): a loan the partner pays (its own "Paid by", or the flat's "Who pays the home
+    // loan?") sits on the partner's need; every other loan, a shared one included, stays on the first earner.
+    var all = loansLeft().all, pLoans = 0;
+    (PP.loans || []).forEach(function (x) { if (!x) return; var w = x.who === "partner" || x.who === "joint" ? x.who : "me";
+      var pb = typeof propBorrowerFor === "function" ? propBorrowerFor(x) : null; if (pb) w = pb;
+      if (w === "partner") pLoans += Math.max(0, num(x.remaining)); });
+    pLoans = Math.min(pLoans, all);
     [["me", "You", a], ["partner", PP.pname ? String(PP.pname) : "Your partner", b]].forEach(function (x) {
       var o = x[2]; if (!o) return; var pay = num(o.gross) || num(o.net); if (!(pay > 0)) return;
-      out.push({ key: x[0], name: x[1], pay: pay, need: gmTermNeed(pay, !out.length), have: num(o.term) });
+      out.push({ key: x[0], name: x[1], pay: pay, base: gmTermNeed(pay, false), loans: 0, need: 0, have: num(o.term) });
     });
+    var pt = out.filter(function (x) { return x.key === "partner"; })[0];
+    if (out.length) { out[0].loans = pt && pt !== out[0] ? all - pLoans : all; if (pt && pt !== out[0]) pt.loans = pLoans; }
+    out.forEach(function (x) { x.need = x.base + x.loans; });
     return out;
   };
   function spendDue() {
@@ -2251,7 +2261,7 @@
         : '<div class="road-i" style="color:var(--green)">Inside the band. Hold the savings rate and let time do the rest.</div>')
       + (profOK() && num(P.net) ? gmLifeNeeds(P).map(function (x, i) {   // one line per person, from the one source (F1)
           return '<div class="road-i gm-life-cover" data-who="' + x.key + '">' + (x.key === "me" ? 'Your term cover should be <b>' : esc(x.name) + '\u2019s own term cover should be <b>') + rs(x.need) + '</b>: '
-            + window.GM_TERM_YEARS + ' years of ' + (x.key === "me" ? 'your' : 'their') + ' pay before tax (planners say 10 to 15)' + (i === 0 && loansLeft().all > 0 ? ' plus the ' + rs(loansLeft().all) + ' of loans still to repay' : '')
+            + window.GM_TERM_YEARS + ' years of ' + (x.key === "me" ? 'your' : 'their') + ' pay before tax (planners say 10 to 15)' + (x.loans > 0 ? ' plus the ' + rs(x.loans) + ' of ' + (x.key === "me" ? 'loans' : 'their loans') + ' still to repay' : '')
             + '. ' + (x.key === "me" ? 'You have ' : 'They have ') + rs(x.have) + '.</div>'; }).join("")
         : '<div class="road-i">Term cover should be <b>\u20b9' + Math.round(inc * window.GM_TERM_YEARS) + 'L</b> minimum \u2014 ' + window.GM_TERM_YEARS + '\u00d7 income \u2014 plus every outstanding loan on top.</div>')
       + '<div class="road-i">By 40 the four things that should exist: full six-month buffer, term + health cover in force, a registered will, and an investment that runs without you touching it.</div>'
@@ -3077,6 +3087,17 @@
       real: ((1 + r) / (1 + mhN(c.infl, 0, 30) / 100) - 1) * 100, cpk: prem > 0 ? mhN(p.sa) / prem * 1000 : 0, maturesIn: Math.round(n) };
   };
 
+  // Each person's life cover: need (gmLifeNeeds), cover held and gap. A life policy in force counts for the person it covers
+  // (who "partner" for the partner, anything else for you); with no policy listed, the cover typed in the profile counts.
+  // Money health, its hero and Pillars' "Close your biggest gap" all read this one function.
+  window.gmLifeCover = function (PP, pol) {
+    PP = PP || window.P || {}; pol = pol || mhState().policies;
+    var rows = pol.filter(function (p) { return MH_LIFE[p.type] && p.st !== "applied"; });
+    return gmLifeNeeds(PP).map(function (x) {
+      var have = rows.length ? rows.filter(function (p) { return (p.who === "partner") === (x.key === "partner"); }).reduce(function (t, p) { return t + mhN(p.sa); }, 0) : x.have;
+      return { key: x.key, name: x.name, pay: x.pay, base: x.base, loans: x.loans, need: x.need, have: have, gap: Math.max(0, x.need - have) };
+    });
+  };
   // The person's own numbers, read once (ask-by-frequency): the profile, the money model and the facts in gm_mhealth.
   function mhCtx(sIn) {
     var s = sIn || mhState(), b = s.bench, M = null; try { M = profOK() ? gmMoney() : null; } catch (e) {}
@@ -3091,10 +3112,7 @@
     var lifeRows = pol.filter(function (p) { return MH_LIFE[p.type] && inForce(p); });
     // F1: each person's need from the one source; a policy counts for the person it covers (a partner's for the partner,
     // any other life policy for you), else the cover typed in the profile. The gap is worked out person by person.
-    var lives = gmLifeNeeds(PP).map(function (x) {
-      var have = lifeRows.length ? lifeRows.filter(function (p) { return (p.who === "partner") === (x.key === "partner"); }).reduce(function (t, p) { return t + mhN(p.sa); }, 0) : x.have;
-      return { key: x.key, name: x.name, need: x.need, have: have, gap: Math.max(0, x.need - have) };
-    });
+    var lives = gmLifeCover(PP, pol);
     var need = lives.reduce(function (t, x) { return t + x.need; }, 0);
     var lifeHave = lifeRows.length ? lifeRows.reduce(function (t, p) { return t + mhN(p.sa); }, 0) : num(a.term) + num(pt.term);
     var termIn = pol.filter(function (p) { return p.type === "term" && inForce(p); }).reduce(function (t, p) { return t + mhN(p.sa); }, 0);
@@ -3232,7 +3250,7 @@
         return { rupeesPerMonth: null, freedYear: 0, coverGain: c.gap,
           headline: L.length > 1 ? L.map(function (x) { return (x.key === "me" ? "You " : x.name + " ") + mhShort(x.gap); }).join(" · ") : "Cover +" + mhShort(L.length ? L[0].gap : c.gap),
           note: "Pure term, one policy on each life: the simplest way to protect the people who depend on that income. Get quotes from a few insurers; the price depends on age and health.",
-          how: (c.lives || []).map(function (x) { return (x.key === "me" ? "You" : x.name) + ": need " + mhRs(x.need) + " − cover " + mhRs(x.have) + " = " + mhRs(x.gap); }).join("; ") + "." }; },
+          how: (c.lives || []).map(function (x) { return (x.key === "me" ? "You" : x.name) + ": need " + mhRs(x.base) + " (" + window.GM_TERM_YEARS + " years of pay)" + (x.loans > 0 ? " + " + mhRs(x.loans) + " of loans" : "") + " = " + mhRs(x.need) + " − cover " + mhRs(x.have) + " = " + mhRs(x.gap); }).join("; ") + ". A loan the partner pays sits on the partner's need; the rest on the first earner's." }; },
       assumes: function () { return []; },
       doIt: function (c) { return { kind: "copy", label: "Copy what to ask for", text: mhTermQuote(c) }; } },
     "term-first": { title: function (c) { return "First, put term cover of " + mhLifeNeedWords(c) + " in force"; }, effort: "one form", time: "this month", risk: "low", reversible: true, where: "", hard: true,
@@ -5252,7 +5270,7 @@
         delete d.termNeed;
         gmLifeNeeds(WP).forEach(function (x, i) {
           d["termNeed_" + x.key] = { v: Math.round(x.need / 1e5), u: "L", label: (x.key === "me" ? "Your" : x.name + "’s") + " term cover need",
-            src: window.GM_TERM_YEARS + " years of " + (x.key === "me" ? "your" : "their") + " pay before tax" + (i === 0 && loansLeft().all > 0 ? " + " + gmRsOr(loansLeft().all, "₹" + Math.round(loansLeft().all / 1e5) + "L") + " of loans still to repay" : "") };
+            src: window.GM_TERM_YEARS + " years of " + (x.key === "me" ? "your" : "their") + " pay before tax" + (x.loans > 0 ? " + " + gmRsOr(x.loans, "₹" + Math.round(x.loans / 1e5) + "L") + " of loans still to repay" : "") };
         });
       }
     }

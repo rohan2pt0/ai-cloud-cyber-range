@@ -111,6 +111,7 @@ or two, **L** more.
 - **F12 fixed** (`guiding-map/tests/test347.js`): every money value the person sees goes through one formatter (`gmRsX`, `gmRsShort`, `gmRsOr`, `gmRs`, `money`); rupees keep the Indian format exactly, any other currency uses Intl with the profile's currency and the device's region, so a US dollar profile reads "$831,600" and "$4.9M", never lakh or crore. India-only levers now stay out of Global mode, and the tax-regime estimate stays in rupees, tagged India.
 - **F10 fixed** (`test347.js`): a saving target of 0 or none falls back to the 15% floor (`gmTsav`), and a missing retirement age leaves its line out, so an empty or all-zero profile shows no NaN, Infinity or undefined on any tab.
 - **F9 fixed** (`test347.js`): an empty parent's age stays empty; the Parents block shows only once an age is typed.
+- **Pillars' "Close your biggest gap" fixed** (follow-up to F1, `guiding-map/tests/test350.js`): the card reads `gmLifeCover`, one line per person, the larger personal gap first, never the household's cover against one person's need; a loan the partner pays sits on the partner's need; the Shield's life checklist and the lever no longer use a private 10× to 12× or 15× multiple.
 
 ## Slice briefs for the vital few
 
