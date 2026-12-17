@@ -4,7 +4,7 @@
 //   budget("stack") -> the shared ceilings (controls_first_screen, paragraph_words, label_words, heading_words), with the tab's
 //   own numbers over them: controls (in view before any fold), words, screens, numbers, buttons.
 //   wordsShown(root, shown) -> the words a person sees before opening anything (jsdom has no layout, so this counts the text
-//   of every shown leaf; the real-browser count is tools/clutter_audit.js, against the same file).
+//   of every shown leaf; the real-browser count is guiding-map/tests/clutter_audit.py, against the same file; CI runs it in webkit.yml).
 const fs = require("fs"), path = require("path");
 const B = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "..", "governance", "visual_budget.json"), "utf8"));
 function budget(tab) {

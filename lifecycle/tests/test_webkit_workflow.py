@@ -1,4 +1,5 @@
-"""The WebKit job (queue webkit-ci) stays wired: it installs WebKit and runs the device audit in that engine."""
+"""The WebKit job (queue webkit-ci) stays wired: it installs WebKit and runs the device audit in that engine, and it runs the
+clutter audit in Chromium so no Life OS tab creeps over governance/visual_budget.json unseen (2026-12-17)."""
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -21,3 +22,12 @@ def test_the_audit_switches_engine_and_keeps_apple_devices():
 
 def test_the_chromium_pass_line_the_sandbox_reads_is_unchanged():
     assert "DEVICE AUDIT{'' if ENGINE == 'chromium'" in AUDIT
+
+
+def test_the_job_runs_the_clutter_audit_against_the_budget():
+    assert "playwright install --with-deps webkit chromium" in WF
+    assert "python3 guiding-map/tests/clutter_audit.py" in WF
+    assert "governance/visual_budget.json" in WF          # a budget change alone re-runs the audit
+    clutter = (ROOT / "guiding-map/tests/clutter_audit.py").read_text()
+    assert "visual_budget.json" in clutter and "set_fixed_time" in clutter   # one budget file; a fixed clock, so the day's thought cannot flip it
+    assert "return 1 if over_any" in clutter                                # over budget fails the job

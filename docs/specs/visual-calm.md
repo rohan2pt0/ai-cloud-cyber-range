@@ -10,8 +10,8 @@ Owner, 2026-12-05. Status: spec and measured baseline; built in slices (queue it
 
 The Life OS is meant to take load off a person's mind. On a phone it puts load on: the Money tab is 8.6 screens long
 with 1,243 words, 178 numbers and 26 buttons before anything is opened; the Life tab is 5.1 screens with 140 numbers.
-Two tabs hold 80% of the clutter. (Measured 2026-12-05 with `tools/clutter_audit.js`; the numbers live in
-`governance/visual_budget.json`.)
+Two tabs hold 80% of the clutter. (Measured 2026-12-05 with the clutter audit, now
+`guiding-map/tests/clutter_audit.py`; the numbers live in `governance/visual_budget.json`.)
 
 ## What the best design and the science agree on (by reference)
 

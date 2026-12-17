@@ -1,5 +1,5 @@
 {
- "about": "The visual budget (queue visual-calm, owner 2026-12-05): what each Life OS tab shows by default on a phone (390 x 844, fake profile) before the person opens anything. Measured by tools/clutter_audit.js. 'now' is the ceiling and only goes down; 'target' is the goal. Nothing is deleted to meet it: detail moves one tap away, every function stays reachable.",
+ "about": "The visual budget (queue visual-calm, owner 2026-12-05): what each Life OS tab shows by default on a phone (390 x 844, fake profile) before the person opens anything. Measured by guiding-map/tests/clutter_audit.py (a fixed clock; the webkit.yml CI job runs it on every Life OS change). 'now' is the ceiling and only goes down; 'target' is the goal. Nothing is deleted to meet it: detail moves one tap away, every function stays reachable.",
  "measured": "2026-12-05",
  "money_and_goals_measured": "2026-12-10",
  "life_ops_career_measured": "2026-12-14",
