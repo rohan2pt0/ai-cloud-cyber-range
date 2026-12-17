@@ -1452,7 +1452,7 @@
     var unit = 1e6, big = Math.max(nw, target); while (unit < 1e9 && big / unit > 36) unit *= 10;
     var have = Math.min(36, Math.round(nw / unit)), want = Math.min(36, Math.max(have, Math.round(target / unit)));
     if (!want) return "";
-    var lab = { 1e6: "₹10 lakh", 1e7: "₹1 crore", 1e8: "₹10 crore", 1e9: "₹100 crore" }[unit];
+    var lab = gmRsOr(unit, { 1e6: "₹10 lakh", 1e7: "₹1 crore", 1e8: "₹10 crore", 1e9: "₹100 crore" }[unit]);
     return '<div class="gm-bars" style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:8px 0">'
       + SXWorld.goldBars(have, want, lab)
       + '<div style="font-size:12.5px;color:var(--muted);min-width:120px">Each bar is ' + lab + '.<br><b style="color:var(--text)">' + have + ' in the vault</b>' + (want > have ? ', ' + (want - have) + ' more outlined.' : '.') + '</div></div>';
@@ -1530,7 +1530,7 @@
       + (function () { var acc = 0; return M.mix.map(function (x) { var p = x[1] / tot * 100, off = 25 - acc; acc += p;
         return '<circle cx="21" cy="21" r="15.9155" fill="none" stroke="' + col(x[0]) + '" stroke-width="6" stroke-dasharray="' + p.toFixed(3) + ' ' + (100 - p).toFixed(3) + '" stroke-dashoffset="' + off.toFixed(3) + '"></circle>'; }).join(""); })()
       + '<text x="21" y="20" text-anchor="middle" font-size="4.2" fill="var(--muted)">by kind</text>'
-      + '<text x="21" y="25.5" text-anchor="middle" font-size="4.6" font-weight="800" fill="var(--text)">' + (function () { try { return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", notation: "compact", maximumFractionDigits: 2 }).format(tot); } catch (e) { return rs(tot); } })() + '</text></svg>';   // compact in the ring, the full rupees in the heading
+      + '<text x="21" y="25.5" text-anchor="middle" font-size="4.6" font-weight="800" fill="var(--text)">' + (function () { if (gmIntl()) return gmRsShort(tot); try { return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", notation: "compact", maximumFractionDigits: 2 }).format(tot); } catch (e) { return rs(tot); } })() + '</text></svg>';   // compact in the ring, the full rupees in the heading
     var rows = M.mix.map(function (x) {
       var b = B[x[0]] || {}, band = b.lo == null ? ""
         : '<div class="meter-track" style="margin:8px 0 4px"><div class="meter-band" style="left:' + cl(b.lo) + '%;width:' + Math.max(1, cl(b.hi) - cl(b.lo)) + '%"></div><div class="meter-dot" style="left:' + cl(b.at) + '%"></div></div>';
@@ -1817,10 +1817,20 @@
     PP = PP || window.P || {}; var out = [], two = typeof gmEarners === "function" && gmEarners(PP) === 2;
     var a = typeof gmMine === "function" ? gmMine(PP) : { gross: num(PP.gross), net: num(PP.net), term: 0 };
     var b = two && typeof gmPartner === "function" ? gmPartner(PP) : null;
+    // Loans (owner 2026-12-16, after #712): a loan the partner pays (its own "Paid by", or the flat's "Who pays the home
+    // loan?") sits on the partner's need; every other loan, a shared one included, stays on the first earner.
+    var all = loansLeft().all, pLoans = 0;
+    (PP.loans || []).forEach(function (x) { if (!x) return; var w = x.who === "partner" || x.who === "joint" ? x.who : "me";
+      var pb = typeof propBorrowerFor === "function" ? propBorrowerFor(x) : null; if (pb) w = pb;
+      if (w === "partner") pLoans += Math.max(0, num(x.remaining)); });
+    pLoans = Math.min(pLoans, all);
     [["me", "You", a], ["partner", PP.pname ? String(PP.pname) : "Your partner", b]].forEach(function (x) {
       var o = x[2]; if (!o) return; var pay = num(o.gross) || num(o.net); if (!(pay > 0)) return;
-      out.push({ key: x[0], name: x[1], pay: pay, need: gmTermNeed(pay, !out.length), have: num(o.term) });
+      out.push({ key: x[0], name: x[1], pay: pay, base: gmTermNeed(pay, false), loans: 0, need: 0, have: num(o.term) });
     });
+    var pt = out.filter(function (x) { return x.key === "partner"; })[0];
+    if (out.length) { out[0].loans = pt && pt !== out[0] ? all - pLoans : all; if (pt && pt !== out[0]) pt.loans = pLoans; }
+    out.forEach(function (x) { x.need = x.base + x.loans; });
     return out;
   };
   function spendDue() {
@@ -2224,7 +2234,7 @@
   }
 
   function lifeMapHTML() {
-    var l = life(), age = saneNum("age", l.age), inc = num(l.inc), nw = num(l.nw), sage = saneNum("sage", l.sage), k1 = l.k1 === "" || l.k1 === undefined ? null : num(l.k1), page = saneNum("page", l.page);
+    var l = life(), age = saneNum("age", l.age), inc = num(l.inc), nw = num(l.nw), sage = saneNum("sage", l.sage), k1 = l.k1 === "" || l.k1 === undefined ? null : num(l.k1), page = (l.page === "" || l.page === undefined || l.page === null) ? 0 : saneNum("page", l.page);
     var partnerOK = G("gm_facts", {}).partner !== false, kidsOK = G("gm_facts", {}).kids !== false;
     /* Retirement savings on track for your age (audit F37): the one retirement engine's path (gmRetirePlan), never the
        age-by-pay ladder, which is a US rule of thumb for retirement savings and never a net-worth measure. */
@@ -2251,7 +2261,7 @@
         : '<div class="road-i" style="color:var(--green)">Inside the band. Hold the savings rate and let time do the rest.</div>')
       + (profOK() && num(P.net) ? gmLifeNeeds(P).map(function (x, i) {   // one line per person, from the one source (F1)
           return '<div class="road-i gm-life-cover" data-who="' + x.key + '">' + (x.key === "me" ? 'Your term cover should be <b>' : esc(x.name) + '\u2019s own term cover should be <b>') + rs(x.need) + '</b>: '
-            + window.GM_TERM_YEARS + ' years of ' + (x.key === "me" ? 'your' : 'their') + ' pay before tax (planners say 10 to 15)' + (i === 0 && loansLeft().all > 0 ? ' plus the ' + rs(loansLeft().all) + ' of loans still to repay' : '')
+            + window.GM_TERM_YEARS + ' years of ' + (x.key === "me" ? 'your' : 'their') + ' pay before tax (planners say 10 to 15)' + (x.loans > 0 ? ' plus the ' + rs(x.loans) + ' of ' + (x.key === "me" ? 'loans' : 'their loans') + ' still to repay' : '')
             + '. ' + (x.key === "me" ? 'You have ' : 'They have ') + rs(x.have) + '.</div>'; }).join("")
         : '<div class="road-i">Term cover should be <b>\u20b9' + Math.round(inc * window.GM_TERM_YEARS) + 'L</b> minimum \u2014 ' + window.GM_TERM_YEARS + '\u00d7 income \u2014 plus every outstanding loan on top.</div>')
       + '<div class="road-i">By 40 the four things that should exist: full six-month buffer, term + health cover in force, a registered will, and an investment that runs without you touching it.</div>'
@@ -2313,7 +2323,7 @@
   }
   // The few facts the calm Life map needs (gmLifeNext), read the same way the map reads them. Pure: nothing is written.
   window.gmLifeFacts = function () {
-    var l = life(), age = saneNum("age", l.age), inc = num(l.inc), nw = num(l.nw), page = saneNum("page", l.page);
+    var l = life(), age = saneNum("age", l.age), inc = num(l.inc), nw = num(l.nw), page = (l.page === "" || l.page === undefined || l.page === null) ? 0 : saneNum("page", l.page);
     // the retirement savings held and the on-track path for this age, from the one retirement engine (audit F37), in lakh
     var rp = gmRetirePlan(profOK() ? P : {}, l);
     return { age: age || 0, inc: inc, nw: rp.ok ? rp.pot / 1e5 : nw, target: rp.ok ? rp.onTrackNow / 1e5 : 0, page: page || 0, ok: rp.ok, say: rp.say, who: rp.whoSay };
@@ -2647,10 +2657,10 @@
     return { metric: m[0], metricBefore: m[2](b), metricAfter: m[2](a), before: b, after: a };
   }
   function remRs(c, n) {
-    try { return new Intl.NumberFormat(c.loc || "en-IN", { style: "currency", currency: c.cur || "INR", maximumFractionDigits: 0 }).format(Math.round(n)); }
-    catch (e) { return "₹" + Math.round(n).toLocaleString("en-IN"); }
+    try { return new Intl.NumberFormat(c.loc || gmMoneyLoc(), { style: "currency", currency: c.cur || gmCur(), maximumFractionDigits: 0 }).format(Math.round(n)); }
+    catch (e) { return gmRsX(Math.round(n)); }
   }
-  window.gmRs = function (n) { return remRs({ cur: (window.P && P.cur) || "INR" }, n); };   // one money format for screens outside this block
+  window.gmRs = function (n) { return remRs({ loc: gmMoneyLoc(), cur: gmCur() }, n); };   // one money format for screens outside this block
   function remMo(n) { n = Math.max(0, Math.round(n)); return n + (n === 1 ? " month" : " months"); }
   function remDate(c, iso) { var d = llParse(iso); return d ? d.toLocaleDateString(c.loc || "en-IN", { day: "numeric", month: "short", year: "numeric" }) : ""; }
   function remTaxRange(c, base) {             // the tax a deduction saves: at the person's slab when known, else 20% to 30%, each plus 4% cess
@@ -2896,7 +2906,7 @@
       regime: f.regime === "new" ? "new" : "old", regimeAssumed: f.regime !== "new" && f.regime !== "old",
       slab: slab, owner: own, borrower: bor, share: ownMyShare(p), state: f.state || "", local: gr === null || gr === undefined || gr === "local",
       policeOpen: open("police"), regOpen: open("registration"), renewal: ren && ren >= llDay(new Date()) ? llIso(ren) : "",
-      loc: "en-IN", cur: (window.P && P.cur) || "INR", names: ownNames() };
+      loc: gmMoneyLoc(), cur: gmCur(), names: ownNames() };
   }
   window.gmRemedyCtx = function (i) { var p = props()[i]; return p ? remCtx(p, i) : null; };
   // How to fix it: the best fix open with its number and one button; the others under More ways (n); a guard says what not to do.
@@ -2997,7 +3007,7 @@
   function mhPut(s) { S_(MH_K, s); }
   function mhYears(fromIso, now) { var d = llParse(fromIso); return d ? Math.max(0, (now - d) / 31557600000) : 0; }
   function mhRs(n) { return remRs({}, Math.max(0, n)); }
-  function mhShort(n) { n = Math.max(0, Math.round(n)); return n >= 1e7 ? "₹" + (n / 1e7).toFixed(2) + " crore" : n >= 1e5 ? "₹" + (n / 1e5).toFixed(1) + " lakh" : mhRs(n); }
+  function mhShort(n) { n = Math.max(0, Math.round(n)); if (gmIntl()) return gmRsShort(n); return n >= 1e7 ? "₹" + (n / 1e7).toFixed(2) + " crore" : n >= 1e5 ? "₹" + (n / 1e5).toFixed(1) + " lakh" : mhRs(n); }
 
   // The strategic mix: equity share of investments, from age, horizon, dependants and how steady the income is.
   window.gmMhTarget = function (c) {
@@ -3078,6 +3088,17 @@
       real: ((1 + r) / (1 + mhN(c.infl, 0, 30) / 100) - 1) * 100, cpk: prem > 0 ? mhN(p.sa) / prem * 1000 : 0, maturesIn: Math.round(n) };
   };
 
+  // Each person's life cover: need (gmLifeNeeds), cover held and gap. A life policy in force counts for the person it covers
+  // (who "partner" for the partner, anything else for you); with no policy listed, the cover typed in the profile counts.
+  // Money health, its hero and Pillars' "Close your biggest gap" all read this one function.
+  window.gmLifeCover = function (PP, pol) {
+    PP = PP || window.P || {}; pol = pol || mhState().policies;
+    var rows = pol.filter(function (p) { return MH_LIFE[p.type] && p.st !== "applied"; });
+    return gmLifeNeeds(PP).map(function (x) {
+      var have = rows.length ? rows.filter(function (p) { return (p.who === "partner") === (x.key === "partner"); }).reduce(function (t, p) { return t + mhN(p.sa); }, 0) : x.have;
+      return { key: x.key, name: x.name, pay: x.pay, base: x.base, loans: x.loans, need: x.need, have: have, gap: Math.max(0, x.need - have) };
+    });
+  };
   // The person's own numbers, read once (ask-by-frequency): the profile, the money model and the facts in gm_mhealth.
   function mhCtx(sIn) {
     var s = sIn || mhState(), b = s.bench, M = null; try { M = profOK() ? gmMoney() : null; } catch (e) {}
@@ -3092,10 +3113,7 @@
     var lifeRows = pol.filter(function (p) { return MH_LIFE[p.type] && inForce(p); });
     // F1: each person's need from the one source; a policy counts for the person it covers (a partner's for the partner,
     // any other life policy for you), else the cover typed in the profile. The gap is worked out person by person.
-    var lives = gmLifeNeeds(PP).map(function (x) {
-      var have = lifeRows.length ? lifeRows.filter(function (p) { return (p.who === "partner") === (x.key === "partner"); }).reduce(function (t, p) { return t + mhN(p.sa); }, 0) : x.have;
-      return { key: x.key, name: x.name, need: x.need, have: have, gap: Math.max(0, x.need - have) };
-    });
+    var lives = gmLifeCover(PP, pol);
     var need = lives.reduce(function (t, x) { return t + x.need; }, 0);
     var lifeHave = lifeRows.length ? lifeRows.reduce(function (t, p) { return t + mhN(p.sa); }, 0) : num(a.term) + num(pt.term);
     var termIn = pol.filter(function (p) { return p.type === "term" && inForce(p); }).reduce(function (t, p) { return t + mhN(p.sa); }, 0);
@@ -3126,7 +3144,7 @@
       irr: bv("irr"), infl: bv("infl"), alt: alt, savRate: bv("sav"), drag: bv("drag"), eq: eq, debt: debt, macro: macro,
       override: s.alloc.target, alloc: s.alloc, policies: pol, funds: s.funds, today: llIso(llDay(new Date())),
       benchSet: { irr: mhSet(b.irr), infl: mhSet(b.infl), alt: mhSet(b.alt), cpk: mhSet(b.cpk), stu: mhSet(b.stu), drag: mhSet(b.drag), tier: mhSet(b.tier), floor: mhSet(b.floor) },
-      loc: "en-IN", cur: PP.cur || "INR", askFn: "gmMhAsk" };
+      loc: gmMoneyLoc(), cur: PP.cur || "INR", askFn: "gmMhAsk" };
   }
   window.gmMhCtx = function () { return mhCtx(); };
 
@@ -3233,7 +3251,7 @@
         return { rupeesPerMonth: null, freedYear: 0, coverGain: c.gap,
           headline: L.length > 1 ? L.map(function (x) { return (x.key === "me" ? "You " : x.name + " ") + mhShort(x.gap); }).join(" · ") : "Cover +" + mhShort(L.length ? L[0].gap : c.gap),
           note: "Pure term, one policy on each life: the simplest way to protect the people who depend on that income. Get quotes from a few insurers; the price depends on age and health.",
-          how: (c.lives || []).map(function (x) { return (x.key === "me" ? "You" : x.name) + ": need " + mhRs(x.need) + " − cover " + mhRs(x.have) + " = " + mhRs(x.gap); }).join("; ") + "." }; },
+          how: (c.lives || []).map(function (x) { return (x.key === "me" ? "You" : x.name) + ": need " + mhRs(x.base) + " (" + window.GM_TERM_YEARS + " years of pay)" + (x.loans > 0 ? " + " + mhRs(x.loans) + " of loans" : "") + " = " + mhRs(x.need) + " − cover " + mhRs(x.have) + " = " + mhRs(x.gap); }).join("; ") + ". A loan the partner pays sits on the partner's need; the rest on the first earner's." }; },
       assumes: function () { return []; },
       doIt: function (c) { return { kind: "copy", label: "Copy what to ask for", text: mhTermQuote(c) }; } },
     "term-first": { title: function (c) { return "First, put term cover of " + mhLifeNeedWords(c) + " in force"; }, effort: "one form", time: "this month", risk: "low", reversible: true, where: "", hard: true,
@@ -3634,7 +3652,7 @@
   // Which issue a weak measure belongs to, so a red number never stands alone
   var REM_KPI = { "Rent-to-EMI cover": "dscr-low", "Monthly cash flow": "dscr-low", "Break-even occupancy": "beocc-high", "Debt-to-rental-income": "debt-heavy",
     "Loan-to-value": "debt-heavy", "Net rental yield": "yield-thin", "Gross rental yield": "yield-thin", "Price-to-rent": "yield-thin" };
-  function fmtL(x) { return "\u20b9" + (Math.round(x / 1000) / 100).toFixed(2) + "L"; }
+  function fmtL(x) { if (gmIntl()) return gmRsShort(x); return "\u20b9" + (Math.round(x / 1000) / 100).toFixed(2) + "L"; }
   /* ── The landlord desk (owner, 2026-11-15; queue landlord-desk) ──────────────────────────────────────────────────────
      For each let-out home, what is due next: rent, maintenance, property tax, the renewal two months ahead, registration
      and the tenant's details for the police. Words and ready messages come from guiding-map/levers/landlord.json
@@ -3981,7 +3999,7 @@
   };
   function propHTML() {
     var P = props();
-    var rupee = function (n) { return "\u20b9" + Number(n || 0).toLocaleString("en-IN"); };
+    var rupee = function (n) { return gmRsX(Number(n || 0)); };
     // A calm tab at a glance (human-first, owner 2026-11-26): one line on top, one short row per home, and everything else
     // folded under the home's own "Details" so the person sees what needs them and nothing to read first.
     var homeHtml = [], need = 0, monthly = 0, monthlyKnown = true;
@@ -4043,7 +4061,7 @@
           ["Debt-to-rental-income", r.debtToRent.toFixed(1) + " yrs", "Outstanding loan \u00f7 annual rent."],
           ["Loan-to-value", r.ltv.toFixed(0) + "%", "Leverage remaining on the asset."],
           ["Break-even occupancy", r.beOcc.toFixed(0) + "%", "Share of the year that must be let just to stand still."],
-          ["Monthly cash flow", "\u20b9" + Math.round(r.cashflow).toLocaleString("en-IN"), "Rent after the empty months, less the EMI, less the monthly share of outgo."],
+          ["Monthly cash flow", gmRsX(Math.round(r.cashflow)), "Rent after the empty months, less the EMI, less the monthly share of outgo."],
           ["Equity in the asset", fmtL(r.equity), "Value less outstanding loan."],
           ["Taxable house-property income", "\u20b9" + Math.round(r.hpIncome).toLocaleString("en-IN"), "Rent less municipal tax, less 30% standard deduction, less full interest."],
           ["Usable set-off this year", "\u20b9" + Math.round(r.setOffUsable).toLocaleString("en-IN"), "Capped at \u20b92L against salary under the old regime; nil under the new."],
@@ -4274,7 +4292,7 @@
     });
     return { nodes: nodes, links: links, gross: gross, net: net, payNet: payNet, rent: rentView, tax: tax, outflows: outflows, left: left, short: short, view: view, moneyIn: gross + rentView + pin };
   }
-  function gmRupee(v) { return "\u20b9" + Number(v || 0).toLocaleString("en-IN"); }
+  function gmRupee(v) { return gmRsX(Number(v || 0)); }
   // A money number is never a bare %: it says the rupees, the % of a named base, the healthy band in rupees and %
   // and the gap in rupees to reach it. Pure, so the same lens serves every meter.
   function gmLens(o) {
@@ -4955,8 +4973,8 @@
     if (!views.some(function (v) { return v[0] === cur; })) cur = "household";
     var viewName = function (id) { return id === "me" ? "You" : id === "partner" ? "Partner" : "Household"; };
 
-    var F = [["fFixed", "Fixed costs — rent, EMIs, bills, groceries (₹)"], ["fLoan", "Family loan repayment (₹)"],
-    ["fEF", "To emergency fund (₹)"], ["fSip", "To SIP / investments (₹)"], ["minc", "Monthly take-home (₹)"]];
+    var F = [["fFixed", "Fixed costs — rent, EMIs, bills, groceries (" + gmCurSign() + ")"], ["fLoan", "Family loan repayment (" + gmCurSign() + ")"],
+    ["fEF", "To emergency fund (" + gmCurSign() + ")"], ["fSip", "To SIP / investments (" + gmCurSign() + ")"], ["minc", "Monthly take-home (" + gmCurSign() + ")"]];
     var color = gmFlowColors(model), profLabels = {};
     if (fixedFromP) profLabels["Living costs"] = true;
     (pr && pr.loans || []).forEach(function (x, i) { if (num(x && x.emi) > 0) profLabels[loanFlowName(x, i)] = true; });
@@ -5251,7 +5269,7 @@
     });
     if (anyProp) {
       d.propEquity = { v: eq / 100000, u: "L", label: "Let-out property equity", src: "Property tab: market value less loan, let-out properties only"
-        + (selfEq > 0 ? ". \u20b9" + Math.round(selfEq / 100000) + "L of self-occupied equity is deliberately excluded \u2014 the Life Map benchmark is net worth outside the home you live in" : "") };
+        + (selfEq > 0 ? ". " + gmRsOr(selfEq, "\u20b9" + Math.round(selfEq / 100000) + "L") + " of self-occupied equity is deliberately excluded \u2014 the Life Map benchmark is net worth outside the home you live in" : "") };
       d.propDebt = { v: debt / 100000, u: "L", label: "Outstanding property debt", src: "Property tab: sum of outstanding loans" };
       d.propRent = { v: Math.round(rent), u: "₹/mo", label: "Rental income (vacancy-adjusted)", src: "Property tab: rent × (12 − vacant months) ÷ 12" };
       d.propFixed = { v: Math.round(emi + outgo), u: "₹/mo", label: "Property fixed costs", src: "Property tab: EMIs + monthly share of society/tax/repairs" };
@@ -5263,7 +5281,7 @@
       d.termNeed = {
         v: Math.round(inc * window.GM_TERM_YEARS + debt / 100000), u: "L",
         label: "Term cover you actually need",
-        src: window.GM_TERM_YEARS + "× household income" + (debt ? " + ₹" + Math.round(debt / 100000) + "L property debt" : "") + " — the Stack requires debt on top of the multiple"
+        src: window.GM_TERM_YEARS + "× household income" + (debt ? " + " + gmRsOr(debt, "₹" + Math.round(debt / 100000) + "L") + " property debt" : "") + " — the Stack requires debt on top of the multiple"
       };
       // one rule everywhere (owner 2026-11-20): 10 years of each earner's take-home, plus the loans still to repay
       var WP = window.P;   // P here is the property list; the profile is window.P
@@ -5272,7 +5290,7 @@
         delete d.termNeed;
         gmLifeNeeds(WP).forEach(function (x, i) {
           d["termNeed_" + x.key] = { v: Math.round(x.need / 1e5), u: "L", label: (x.key === "me" ? "Your" : x.name + "’s") + " term cover need",
-            src: window.GM_TERM_YEARS + " years of " + (x.key === "me" ? "your" : "their") + " pay before tax" + (i === 0 && loansLeft().all > 0 ? " + ₹" + Math.round(loansLeft().all / 1e5) + "L of loans still to repay" : "") };
+            src: window.GM_TERM_YEARS + " years of " + (x.key === "me" ? "your" : "their") + " pay before tax" + (x.loans > 0 ? " + " + gmRsOr(x.loans, "₹" + Math.round(x.loans / 1e5) + "L") + " of loans still to repay" : "") };
         });
       }
     }
@@ -5417,7 +5435,7 @@
         + '<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline">'
         + '<div style="font-size:12.5px;font-weight:700;color:var(--text)">' + esc(x.label) + '</div>'
         + '<div style="font-size:14px;font-weight:800;color:var(--gold);white-space:nowrap">'
-        + (x.u === "₹/mo" ? "₹" + Number(x.v).toLocaleString("en-IN") + "/mo" : x.u === "L" ? "₹" + x.v + "L" : x.v + " " + x.u)
+        + (x.u === "₹/mo" ? gmRsX(Number(x.v)) + "/mo" : x.u === "L" ? gmRsOr(x.v * 1e5, "₹" + x.v + "L") : x.v + " " + x.u)
         + '</div></div>'
         + '<div style="font-size:10.5px;color:var(--muted);line-height:1.5;margin-top:2px">' + esc(x.src) + '</div>'
         + (field && !cur ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;margin-top:6px" onclick="gmAdopt(\'' + field + '\',' + x.v + ')">Use this value</button>' : "")
@@ -7691,7 +7709,7 @@
     if (gap <= 0) return "";
     var fast = Math.ceil(gap / (mo * 1.2)), slow = Math.ceil(gap / (mo * 0.8));
     function add(m) { var d = new Date(); d.setMonth(d.getMonth() + m); return d.toLocaleString("en-IN", { month: "short", year: "numeric" }); }
-    return '<div class="road-i">At \u20b9' + mo.toLocaleString("en-IN") + '/month, the six-month fund completes around <b>'
+    return '<div class="road-i">At ' + gmRsX(mo) + '/month, the six-month fund completes around <b>'
       + add(fast) + "\u2013" + add(slow) + '</b>. A range, not a date \u2014 single-date projections are pseudo-precision.</div>';
   }
 
@@ -7702,11 +7720,11 @@
     rows.push("<h2>If you are reading this, start here</h2>");
     rows.push("<p>This page holds no passwords. It tells you what exists and where the real documents and access live.</p>");
     rows.push("<h3>Money</h3><ul>");
-    if (num(l.nw)) rows.push("<li>Net worth outside the home: about \u20b9" + l.nw + " lakh</li>");
-    if (num(l.ef)) rows.push("<li>Emergency fund: about \u20b9" + l.ef + " lakh \u2014 bank + sweep-in FD + liquid fund</li>");
+    if (num(l.nw)) rows.push("<li>Net worth outside the home: about " + gmRsOr(num(l.nw) * 1e5, "\u20b9" + l.nw + " lakh") + "</li>");
+    if (num(l.ef)) rows.push("<li>Emergency fund: about " + gmRsOr(num(l.ef) * 1e5, "\u20b9" + l.ef + " lakh") + " \u2014 bank + sweep-in FD + liquid fund</li>");
     rows.push("<li>Password manager emergency access is the key to everything digital \u2014 it was set up for you; check your own email for the invitation</li>");
     rows.push("</ul><h3>Property</h3><ul>");
-    P.forEach(function (p) { if (p.n) rows.push("<li>" + esc(gmTidyName(p.n)) + (p.use === "self" ? " (home)" : " (let out)") + (num(p.loan) ? " \u2014 loan outstanding \u2248\u20b9" + p.loan + "L" : "") + "</li>"); });
+    P.forEach(function (p) { if (p.n) rows.push("<li>" + esc(gmTidyName(p.n)) + (p.use === "self" ? " (home)" : " (let out)") + (num(p.loan) ? " \u2014 loan outstanding \u2248" + gmRsOr(num(p.loan) * 1e5, "\u20b9" + p.loan + "L") : "") + "</li>"); });
     var rp = G("gm_rapid", {}), rl = [];
     RAPID_D.forEach(function (x) { var v = rp[x[0]] || {}; if (v.d) rl.push("<li><b>" + x[1] + ":</b> " + v.d + " decides" + (v.r ? ", after asking " + v.r : "") + "</li>"); });
     if (rl.length) rows.push("</ul><h3>Who decides what</h3><ul>" + rl.join(""));
@@ -10333,8 +10351,8 @@
   function careerActive() { var c = G(CAR_K, null); if (G("gm_pack", null) || G("gm_pack_offer", null)) return true; return !!(c && ((c.offers && c.offers.length) || (c.cfg && (c.cfg.noticeStart || c.cfg.join)))); }
   function carPut(c) { c.at = Date.now(); S_(CAR_K, c); }
   function cfgv(c, k, d) { var v = c.cfg[k]; return v === undefined || v === "" ? d : num(v); }
-  function rs(n) { return "₹" + Math.round(num(n)).toLocaleString("en-IN"); }
-  function rl(n) { var x = num(n) / 1e5; return "₹" + (x >= 100 ? (x / 100).toFixed(2) + " Cr" : x.toFixed(1) + "L"); }
+  function rs(n) { return gmRsX(Math.round(num(n))); }
+  function rl(n) { if (gmIntl()) return gmRsShort(num(n)); var x = num(n) / 1e5; return "₹" + (x >= 100 ? (x / 100).toFixed(2) + " Cr" : x.toFixed(1) + "L"); }
   function carProfileText(path, unit) {
     var k = CAR_FROM_P[path];
     if (!k || !profOK()) return "";
@@ -12361,7 +12379,7 @@
     return { a: Math.round(a * 100) / 100, cat: cat, m: words.slice(0, 40) };
   }
   window.gmSpendOf = spendOf;
-  function rupees(n) { try { return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 }); } catch (e) { return "₹" + n; } }
+  function rupees(n) { if (gmIntl()) return gmRsX(n); try { return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 }); } catch (e) { return "₹" + n; } }
   /* The full-screen notes editor (owner 2026-12-01, queue notes-keep). One note, one screen: a top bar with a Back arrow
      (save and close), a large Title and a Note body that grows, and a bottom toolbar of Checklist, Spend and Pin. It opens
      with the cursor in the body. Empty, it saves nothing. Tapping a note in the Notes tab reopens it here; Escape and the
@@ -12686,12 +12704,12 @@
     var k = document.getElementById("ibKind"); if (k && r.suggest.kind) k.value = r.suggest.kind;    // pre-pick the kind it suggests
     var names = { policy: "an insurance policy", bill: "a bill", appointment: "an appointment", id: "an identity document", learned: "one you have taught it before", note: "a note", payment: "a payment request" };
     var bits = [];
-    if (r.fields.amount != null) bits.push("₹" + r.fields.amount.toLocaleString("en-IN"));
+    if (r.fields.amount != null) bits.push(gmRsX(r.fields.amount));
     if (r.fields.due) bits.push("due " + r.fields.due);
     var line = "Looks like " + (names[r.type] || "a note") + (bits.length ? " · " + bits.join(" · ") : "");
     var why = [];
     why.push(r.type && r.type !== "note" ? "its words match how " + (names[r.type] || "this kind") + " usually reads" : "nothing marks it as a bill, policy or appointment, so it is kept as a note");
-    if (r.fields.amount != null) why.push("it mentions an amount (\u20B9" + r.fields.amount.toLocaleString("en-IN") + ")");
+    if (r.fields.amount != null) why.push("it mentions an amount (" + gmRsX(r.fields.amount) + ")");
     if (r.fields.due) why.push("it mentions a date (" + r.fields.due + ")");
     why.push("worked out on this device; nothing was sent anywhere");
     var html = '<div class="ibread-line"><span class="gm-suggested">Suggested</span>🔎 ' + esc(line) + '</div>'
@@ -12877,7 +12895,7 @@
   var PAPER_FIG = { gross_income: "Annual income (Form 16)", tax_paid: "Tax paid", money_in: "Money in (statements)", money_out: "Money out (statements)",
     saving_rate_pct: "Saving rate", portfolio_value: "Shares and funds (CAS)", epf_balance: "EPF", nps_balance: "NPS", loan_outstanding: "Loans owed" };
   function papersHTML() {
-    var pp = G("gm_papers", null), rupee = function (v) { return "\u20b9" + Number(v).toLocaleString("en-IN"); };
+    var pp = G("gm_papers", null), rupee = function (v) { return gmRsX(Number(v)); };
     var list = pp && pp.checklist ? pp.checklist.map(function (c) { return [c.name, c.why, c.where, c.have]; }) : PAPERS_START.map(function (c) { return c.concat([0]); });
     var inN = list.filter(function (c) { return c[3]; }).length, missing = list.filter(function (c) { return !c[3]; });
     var h = '<h3>Your papers (' + inN + ' of ' + list.length + ' in)</h3><div class="info">No spreadsheet to fill — your papers are the input. They are read on your laptop, never from this screen, and nothing leaves it.</div>'
@@ -15197,7 +15215,7 @@
     var p = window.P, inr = !p || !p.cur || p.cur === "INR";
     if (inr && typeof window.gmRs === "function") return window.gmRs(n);
     try { return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Math.round(n)); }
-    catch (e) { return "\u20b9" + Math.round(n).toLocaleString("en-IN"); }
+    catch (e) { return gmRsX(Math.round(n)); }
   }
   function levMoney(t) {
     return String(t === undefined || t === null ? "" : t)
@@ -15217,7 +15235,7 @@
   }
   function levHas(f, k) { return Object.prototype.hasOwnProperty.call(f, k); }
   function levById(id) { return levData().levers.filter(function (x) { return x.id === id; })[0] || null; }
-  function levLocal() { var r = G("gm_region", null); return r === null || r === undefined || r === "local"; }
+  function levLocal() { return G("gm_region", "local") !== "global"; }   // this closure's G gives the default for a null default, so a null default always read Local (Global mode showed India-only levers)
   function levStages(f) {
     var v = f && f.stages, out = [];
     if (Array.isArray(v)) v.forEach(function (x) { if (typeof x === "string" && out.indexOf(x) < 0) out.push(x); });
@@ -15333,11 +15351,11 @@
   function levTaxHTML(lv) {
     var p = window.P, gross = p && !p.example ? levNum(p.gross) * 12 : 0;
     if (!gross || typeof window.gmTaxNew !== "function") return "";
-    var m = levMap(), ded = levNum((m.tax && m.tax.ded) || 0), fmt = function (n) { return "\u20b9" + Math.round(n).toLocaleString("en-IN"); };
+    var m = levMap(), ded = levNum((m.tax && m.tax.ded) || 0), fmt = function (n) { return "\u20b9" + Math.round(n).toLocaleString("en-IN"); };   // Indian tax rules: stays in rupees, tagged IN
     var nw = window.gmTaxNew(Math.max(0, gross - 75000));
     if (lv.id === "tax-regime") {
       var od = window.gmTaxOld(Math.max(0, gross - 50000 - ded)), diff = Math.abs(nw - od);
-      return '<div class="road-col gm-lev-est" style="margin-top:8px"><div style="font-size:12px;font-weight:800">Your numbers (a yearly gross of ' + fmt(gross) + ')</div>'
+      return '<div class="road-col gm-lev-est" data-where="IN" style="margin-top:8px"><div style="font-size:12px;font-weight:800">Your numbers (a yearly gross of ' + fmt(gross) + ')</div>'
         + '<label class="f-label" style="margin-top:6px">Old-regime deductions you can really claim a year (80C, 80D, home-loan interest, HRA), \u20b9</label>'
         + '<input inputmode="decimal" value="' + esc(ded || "") + '" onchange="gmLevTaxDed(this.value)" aria-label="Old-regime deductions a year">'
         + '<div style="font-size:13px;margin-top:6px">New regime: <b>' + fmt(nw) + '</b> \u00b7 old regime: <b>' + fmt(od) + '</b></div>'
@@ -15347,7 +15365,7 @@
     if (lv.id === "presumptive-professional" || lv.id === "employer-nps") {
       if (lv.id === "employer-nps") return "";
       var fee = window.gmTaxNew(gross * 0.5);
-      return '<div class="road-col gm-lev-est" style="margin-top:8px"><div style="font-size:12px;font-weight:800">The same ' + fmt(gross) + ' a year</div>'
+      return '<div class="road-col gm-lev-est" data-where="IN" style="margin-top:8px"><div style="font-size:12px;font-weight:800">The same ' + fmt(gross) + ' a year</div>'
         + '<div style="font-size:13px;margin-top:4px">As salary (new regime): <b>' + fmt(nw) + '</b> \u00b7 as consultancy fees, presumptive: <b>' + fmt(fee) + '</b></div>'
         + '<div style="font-size:11px;color:var(--muted);margin-top:4px">Fees bring no employer PF, gratuity or group cover: budget for your own. An estimate; confirm with a chartered accountant.</div></div>';
     }
@@ -15583,7 +15601,7 @@
     "Fuel": "Club errands into one trip a week", "Groceries": "One planned list a week, bought once" };
   var NEED_FIXED = ["Bills", "Insurance", "Subscriptions"];
   function needNum(v) { var n = parseFloat(String(v === undefined || v === null ? "" : v).replace(/[,\s\u20b9]/g, "")); return isFinite(n) ? n : 0; }
-  function needRs(n) { return "\u20b9" + Math.round(n).toLocaleString("en-IN"); }
+  function needRs(n) { return gmRsX(Math.round(n)); }
   window.gmNeedsCalc = function () {
     var p = window.P, cfg = G("gm_needs", {}) || {};
     if (!p || p.example || !(needNum(p.exp) > 0)) return null;
@@ -15653,7 +15671,7 @@
   };
   function assets() { var a = G(AK, {}); return a && typeof a === "object" && !Array.isArray(a) ? a : {}; }
   function ago(at) { var d = Math.floor((Date.now() - at) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : d + " days ago"; }
-  function inr(v) { try { return "₹" + Math.round(v).toLocaleString("en-IN"); } catch (e) { return "₹" + Math.round(v); } }
+  function inr(v) { try { return gmRsX(Math.round(v)); } catch (e) { return "₹" + Math.round(v); } }
   window.gmAssetSave = function (kind, v) {
     var a = assets(); a[kind] = { v: +v, at: Date.now() }; S_(AK, a);
     if (kind === "bank" && typeof gmLifeSet === "function") gmLifeSet("ef", (+v / 1e5).toFixed(2));
@@ -17033,7 +17051,7 @@
   }
   function words(v) { return typeof v === "string" ? v : typeof v === "number" && isFinite(v) ? String(v) : ""; }
   function esc(s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-  function lakh(n) { n = +n; return isFinite(n) && n > 0 ? "\u20b9" + (n >= 1e7 ? (n / 1e7).toFixed(1).replace(/\.0$/, "") + " crore" : (n / 1e5).toFixed(n >= 1e6 ? 1 : 0).replace(/\.0$/, "") + " lakh") : ""; }
+  function lakh(n) { n = +n; if (gmIntl()) return isFinite(n) && n > 0 ? gmRsShort(n) : ""; return isFinite(n) && n > 0 ? "\u20b9" + (n >= 1e7 ? (n / 1e7).toFixed(1).replace(/\.0$/, "") + " crore" : (n / 1e5).toFixed(n >= 1e6 ? 1 : 0).replace(/\.0$/, "") + " lakh") : ""; }
   function open() { var a = window.gmPeople; return a ? a() : []; }
   function coming() { var a = window.gmComingUp; return a ? a() : []; }
   var P_KINDS = { term: "Term", endow: "Endowment", whole: "Whole life", pli: "PLI (post office)", ulip: "ULIP", health: "Health", topup: "Top-up" };
@@ -17122,7 +17140,7 @@
         if (!p || typeof p !== "object") return;
         var t = P_KINDS[p.type]; if (!t) return;
         var who = P_WHO[p.who] || "";
-        var cover = lakh(+p.sa), prem = +p.prem > 0 ? "\u20b9" + Math.round(+p.prem).toLocaleString("en-IN") + " a year" : "";
+        var cover = lakh(+p.sa), prem = +p.prem > 0 ? gmRsX(Math.round(+p.prem)) + " a year" : "";
         add(4, t, (who ? who + " \u00b7 " : "") + [cover, prem].filter(Boolean).join(" \u00b7 "), "money");
       });
     } catch (e) {}
@@ -17296,7 +17314,7 @@
   function G(k, d) { try { var s = localStorage.getItem(k); if (s === null) return d; var v = JSON.parse(s); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function calmOn() { return G("gm_calm", true) !== false; }
-  function rs(n) { return typeof window.gmRs === "function" ? window.gmRs(n) : "₹" + Math.round(n).toLocaleString("en-IN"); }
+  function rs(n) { return typeof window.gmRs === "function" ? window.gmRs(n) : gmRsX(Math.round(n)); }
   function one(x) { return String(Math.round((+x || 0) * 10) / 10); }
   function short(t, n) { t = String(t == null ? "" : t); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : t; }
   function share(x) { return x < 0.13 ? "a little" : x < 0.38 ? "about a quarter" : x < 0.63 ? "about half" : x < 0.88 ? "about three quarters" : "nearly all"; }
@@ -17547,7 +17565,7 @@
   function G(k, d) { try { var s = localStorage.getItem(k); if (s === null) return d; var v = JSON.parse(s); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function calmOn() { return G("gm_calm", true) !== false; }
-  function rs(n) { return typeof window.gmRs === "function" ? window.gmRs(n) : "₹" + Math.round(n).toLocaleString("en-IN"); }
+  function rs(n) { return typeof window.gmRs === "function" ? window.gmRs(n) : gmRsX(Math.round(n)); }
   function one(x) { return String(Math.round((+x || 0) * 10) / 10); }
   function short(t, n) { t = String(t == null ? "" : t).replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : t; }
   function call(fn, d) { try { return typeof window[fn] === "function" ? window[fn]() : d; } catch (e) { return d; } }

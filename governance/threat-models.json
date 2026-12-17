@@ -302,8 +302,8 @@
      "element": "sync",
      "threat": "The Add another device link carries the sync token or the OneDrive data key; sent to the wrong person or left in a chat, it lets them read the synced data.",
      "status": "accepted",
-     "reason": "The secret travels in the #fragment, which no server receives; the app removes it from the address bar on open; the share text says it is for the person's own device only. Slice 2 of seamless-sync replaces it with a passkey-derived key and a short-lived QR, so no long-lived secret is ever handed over.",
-     "review": "2026-12-16"
+     "reason": "The secret travels in the #fragment, which no server receives; the app removes it from the address bar on open; the share text says it is for the person's own device only. Slice 2 of seamless-sync replaces it with a passkey-derived key and a short-lived QR, so no long-lived secret is ever handed over. Re-reviewed 2026-12-17: the fragment-only hand-off and the address-bar clearing still hold (test15); slice 2 (seamless-sync, due 2027-03-31) is still the fix.",
+     "review": "2027-01-31"
     },
     {
      "id": "ss-s1",

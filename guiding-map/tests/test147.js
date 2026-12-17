@@ -57,12 +57,13 @@ setTimeout(() => {
   ok("health target is sized to the household, never under 10 lakh", tg.some(t => /^have ₹15\.0Lneed ₹10\.0L for 2 people$/.test(t)), tg.join(" | "));
   ok("nine money rows plus three derived rows (term years, retirement years, health for the home)", !!T && T.querySelectorAll("tbody tr").length === 12, T && T.querySelectorAll("tbody tr").length);
   const ins = W.document.querySelector(".gm-two").textContent;
-  ok("insight names Sam's thin term cover", /Sam has term cover worth 3\.3 years/.test(ins), ins.slice(-220));
+  ok("insight names Sam's thin term cover", /Sam has ₹40\.0L of term cover; they need ₹1\.80Cr/.test(ins), ins.slice(-220));
   const t2 = Object.assign({}, two, { partner: Object.assign({}, two.partner, { term: 0 }) });
   ok("insight: missing cover is named", /Sam has no term cover/.test(W.gmTwoInsight(t2)));
   const t3 = Object.assign({}, two, { mine: Object.assign({}, two.mine, { term: 1000000 }) });
-  ok("insight: the lowest of the two wins", /^You have term cover worth 0\.4 years/.test(W.gmTwoInsight(t3)), W.gmTwoInsight(t3));
-  const t4 = Object.assign({}, two, { partner: Object.assign({}, two.partner, { term: 20000000, epf: 0, mf: 0, fd: 0 }) });
+  ok("insight: the lowest of the two wins", /^You have ₹10\.0L of term cover; you need ₹3\.60Cr/.test(W.gmTwoInsight(t3)), W.gmTwoInsight(t3));
+  // since test350: the insight weighs each person's cover against their own need (gmLifeCover), so both are covered here
+  const t4 = Object.assign({}, two, { mine: Object.assign({}, two.mine, { term: 36000000 }), partner: Object.assign({}, two.partner, { term: 20000000, epf: 0, mf: 0, fd: 0 }) });
   ok("insight: no retirement pot when cover is fine", /^Sam has no EPF, NPS or PPF/.test(W.gmTwoInsight(t4)), W.gmTwoInsight(t4));
   ok("insight: empty state reads well", /^Add each person/.test(W.gmTwoInsight(Object.assign({}, base, { earners: 2, psal: 1000 }))));
   ok("household investments: sum when filled, nw otherwise", W.gmHouseholdInvest(two) === 2100000 + 650000 && W.gmHouseholdInvest(legacy) === 2500000, W.gmHouseholdInvest(two));

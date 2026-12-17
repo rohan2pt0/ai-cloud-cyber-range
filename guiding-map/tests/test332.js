@@ -13,7 +13,8 @@ const prof = () => ({ name: "Fake", dob: "1990-05-15", gross: 300000, net: 20000
 const BEFORE = ["editProfile", "gmFineShow", "gmFlowPick", "gmFlowSet", "gmGoldSet", "gmHelp", "gmLifeEventShow", "gmLifeSet", "gmNumSet", "gmOpenNums",
   "gmUsOn", "gmUsSet", "goTab", "stopPropagation"];
 const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
-  beforeParse(w) { w.localStorage.setItem("sovP", JSON.stringify(prof())); w.localStorage.setItem("gm_mine_done", "true"); w.localStorage.setItem("gm_quick_done", "true");
+  beforeParse(w) { w.localStorage.setItem("sovP", JSON.stringify(prof())); w.localStorage.setItem("gm_mine_done", "true");
+    w.localStorage.setItem("gm_life", JSON.stringify({ page: "68" }));   // a typed parent's age: an empty one now stays empty (audit F9, test347) w.localStorage.setItem("gm_quick_done", "true");
     w.matchMedia = (q) => ({ matches: /max-width/.test(q), media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     w.confirm = () => false; w.alert = () => {}; w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = function () {}; w.fetch = () => Promise.reject(new Error("offline")); } });
 const shown = (el, root) => { for (let c = el, p = el.parentElement; p && p !== root.parentElement; c = p, p = p.parentElement) { if (p.tagName === "DETAILS" && !p.open && !(c.tagName === "SUMMARY" && c.parentElement === p)) return false; if (p.hidden || (p.style && p.style.display === "none")) return false; } return true; };

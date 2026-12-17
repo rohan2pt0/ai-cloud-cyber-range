@@ -5,7 +5,8 @@
 //   2. the progress share is what you hold, grown to retirement, over that target;
 //   3. the on-track cells (Two of you, the Life map, Today) show the savings that reach the target with no more saving;
 //   4. every number equals this test's own recomputation from the published assumptions (never the app's function);
-//   5. with no birth date, every one of these screens says what is missing instead of a number.
+//   5. with no birth date, every one of these screens says what is missing instead of a number;
+//   6. in Global mode with US dollars none of them shows a rupee sign (the shared formatter, #718).
 // The audit's fake couple; fake data only. Ages come from the same clock and zone as the app.
 const fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom");
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
@@ -15,11 +16,12 @@ const couple = { name: "Fake One", pname: "Fake Two", dob: "1988-07-20", pdob: "
   mine: { epf: 900000, ppf: 400000, nps: 200000, mf: 1200000 }, ret: 60, tsav: 25, example: false,
   kids: [{ name: "Fake Kid", dob: "2019-09-01" }],
   loans: [{ type: "Home Loan", name: "Home Loan", emi: 43391, who: "me", remaining: 5000000, rate: 8.5, tenure: 240 }] };
-const boot = (prof) => new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
+const boot = (prof, region) => new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
   beforeParse(w) {
     w.localStorage.setItem("sovP", JSON.stringify(prof)); w.localStorage.setItem("gm_simple", "false"); w.localStorage.setItem("gm_mine_done", "true");
     w.localStorage.setItem("gm_calm", "false"); w.localStorage.setItem("gm_calm_v", "2"); w.localStorage.setItem("gm_flowview", "household");
     w.localStorage.setItem("gm_life", JSON.stringify({ age: "38", inc: "40" }));
+    if (region) w.localStorage.setItem("gm_region", JSON.stringify(region));
     w.matchMedia = () => ({ matches: false, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
     w.confirm = () => false; w.alert = () => {}; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline"));
   } });
@@ -54,6 +56,7 @@ function read(w) {
   return out;
 }
 const A = boot(couple), B = boot(Object.assign({}, couple, { dob: "" }));
+const U = boot(Object.assign({}, couple, { country: "United States", cur: "USD" }), "global");   // Global mode, US dollars (#718)
 setTimeout(() => {
   try {
     const x = expected(couple), r = read(A.window);
@@ -86,6 +89,10 @@ setTimeout(() => {
       ok(n + ": with no birth date it says what is missing", /date of birth/.test(t), t.slice(0, 200));
       ok(n + ": with no birth date it shows no retirement figure", !/a month until|on track ₹|at the prices then ·/.test(t), t.slice(0, 200));
     });
+    // 6. Global, US dollars: every one of these figures goes through the shared money formatter, so no rupee sign
+    const u = read(U.window);
+    [["Scorecard", u.score], ["Pillars", u.pillars], ["Two of you", u.two], ["the Life map", u.life], ["the Today tile", u.today]].forEach(([n, t]) =>
+      ok("USD Global: " + n + " shows dollars, never ₹", !/₹/.test(t) && /\$/.test(t), t.slice(0, 200)));
   } catch (z) { F++; e.push("threw: " + (z && z.stack || z)); }
   console.log("test349 independence and on-track from one engine: " + P + " passed, " + F + " failed"); if (F) { console.log("  " + e.join("\n  ")); process.exit(1); } process.exit(0);
 }, 1500);
