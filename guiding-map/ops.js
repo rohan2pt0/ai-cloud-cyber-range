@@ -3223,8 +3223,9 @@
   var mhWhere = "Where to find this: your insurer's app or online account (policy status), the latest premium receipt or bonus statement, or a call to the branch; for PLI, the post office or its customer portal. Ask for today's surrender value and the paid-up value.";
   // F1: "You need ₹3.50 crore of life cover and have ₹0." — one sentence per person, from c.lives (gmLifeNeeds)
   function mhLifeLines(lives) {
-    return (lives || []).map(function (x) { var me = x.key === "me";
-      return (me ? "You need " : x.name + " needs ") + mhShort(x.need) + " of life cover and " + (me ? "have " : "has ") + mhShort(x.have) + "."; });
+    return (lives || []).map(function (x, i) { var me = x.key === "me";
+      // the first line names life cover; the next reads in its light (Money's word budget, 2026-12-17)
+      return (me ? "You need " : x.name + " needs ") + mhShort(x.need) + (i ? " and " : " of life cover and ") + (me ? "have " : "has ") + mhShort(x.have) + "."; });
   }
   function mhLifeNeedWords(c) {
     var L = (c.lives || []).filter(function (x) { return x.need > 0; });
@@ -13284,9 +13285,15 @@
       + '<div class="gm-t2-why">' + one.why + '</div>'
       + '<div class="gm-t2-acts">' + t2Act(one, "btn btn-p") + (one.sec ? t2Act(one.sec, "gm-quiet") : "")
       + (one.unsaved ? '<button type="button" class="gm-quiet" aria-label="Hide this for 30 days" data-gm="gmUnsavedDismiss">Not now</button>' : "")
-      + (!one.sec && !one.unsaved && !one.how ? focusBtnHTML(focusUnesc(one.text)).replace(/margin-top:10px;/, "") : "") + '</div>'
+      + '</div>' + (!one.sec && !one.unsaved && !one.how ? t2FocusFold(one) : "")
       + t2HowHTML(one.how) + '</div>';
     return h + t2LaterHTML(c.slice(1));
+  }
+  // The focus block, folded one tap away (clutter budget, 2026-12-17): used sparingly by design (test68), so the card shows one
+  // action in plain sight and the block waits under a quiet line for the moment starting is hard. Nothing renders when it is off.
+  function t2FocusFold(one) {
+    var b = focusBtnHTML(focusUnesc(one.text)); if (!b) return "";
+    return '<details class="gm-t2-how gm-t2-focus"><summary>Hard to start?</summary><p>A 25-minute block on this step, with a quiet timer at the top.</p>' + b + '</details>';
   }
   function t2LaterHTML(rest) {
     return '<details class="gm-later gm-t2-later"' + (rest.length ? "" : " hidden") + '><summary><span class="gm-t2-n">Later (' + rest.length + ')</span> <span class="gm-t2-sub">· ranked by risk</span></summary><div class="gm-t2-rows">'

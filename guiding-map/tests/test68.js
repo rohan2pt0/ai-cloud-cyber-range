@@ -1,4 +1,4 @@
-// v68: the focus timer, on Today only and used sparingly. One small secondary button under the one open action starts a
+// v68: the focus timer, on Today only and used sparingly. One small secondary button, folded under the one open action, starts a
 // 25-minute block; the slim bar at the top works the minutes out from the stored start time (so a sleeping phone or a
 // reload stays right); when it is up a calm done message offers the next step; after four blocks the button rests for the
 // day; and a Settings switch hides it entirely. No streaks, scores or sounds.
@@ -27,6 +27,8 @@ setTimeout(() => {
   const start = buttons().find(b => /Focus 25 min on this/.test(b.textContent));
   ok("Today's one open action offers 'Focus 25 min on this'", !!start, sec().textContent.slice(0, 300));
   ok("the focus button is secondary, never a primary", start && !/btn-p/.test(start.className));
+  const fold = start && start.closest("details.gm-t2-focus");
+  ok("it waits one tap away, under a closed 'Hard to start?' (clutter budget, 2026-12-17)", !!fold && !fold.open && /Hard to start\?/.test(fold.querySelector("summary").textContent));
   ok("the focus button is at least 44 px tall", start && /min-height:\s*44px/.test(start.getAttribute("style") || ""), start && start.getAttribute("style"));
   ok("no focus interval runs before a block starts", timers() === 0, timers());
 

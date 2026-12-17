@@ -1,0 +1,1 @@
+Life OS: Today and Money back within their visual budget (the focus block folds under 'Hard to start?', the partner's life cover line is shorter, the Wheel drops a repeated scale), and the clutter audit now runs in CI (webkit.yml) and fails any tab over governance/visual_budget.json.
