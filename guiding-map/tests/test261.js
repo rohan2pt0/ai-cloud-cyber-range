@@ -66,8 +66,9 @@ setTimeout(() => {
   });
   // The three worst screens must say what each percentage is of, in rupees (queue lens-no-bare-percent).
   const flat = allText.replace(/\s+/g, " ");
-  ok("insurance line shows the cover in rupees against the cover needed", /₹[\d.,]+[A-Za-z]* covered of ₹[\d.,]+[A-Za-z]* needed/.test(flat),
-    (flat.match(/[^.]*covered of[^.]*needed[^.]*/) || [""])[0].trim());
+  // since test350 (owner 2026-12-16): the life cover card shows each person's need and cover held in rupees, never a household sum
+  ok("insurance line shows the cover in rupees against the cover needed", /needs? ₹[\d.,]+[A-Za-z]* and ha(?:ve|s) ₹[\d.,]+/.test(flat),
+    (flat.match(/[^.]*needs? ₹[^.]*and ha(?:ve|s)[^.]*/) || [""])[0].trim());
   ok("savings-rate line shows the rupees a month", /₹[\d.,]+[A-Za-z]* a month[^.]*?gate 20%/.test(flat),
     (flat.match(/[^.]*a month[^.]*gate 20%[^.]*/) || [""])[0].trim());
   ok("plan steps read as N of M", /Plan steps: \d+ of \d+ ticked/.test(flat));

@@ -108,6 +108,7 @@ or two, **L** more.
 - **F1 fixed** (slice 2, `guiding-map/tests/test344.js`): one `gmLifeNeeds` gives each person's life cover need (10 years of their own pay before tax, the loans on the first earner); the Money hero, Money health, the Life map, the Map and Ops "Derived" all read it and show ₹3.50 Cr and ₹1.44 Cr on separate lines, never ₹4.94 Cr; the Ops note says 10×, as the formula does.
 - **F14 fixed** (slice 2, `guiding-map/tests/test344.js`): with no base health policy the fix is a base family floater; a super top-up is offered only above a base, with its deductible set at the base cover. The "₹2,250 a year" and every other cover-gap premium were removed, not replaced: no reputable public rate was found to cite, so the advice says what to buy, how much and why, and to get quotes.
 - **F15 fixed with them** (`test344.js`): the Money health header no longer adds life and health cover into one "cover +" figure.
+- **Pillars' "Close your biggest gap" fixed** (follow-up to F1, `guiding-map/tests/test350.js`): the card reads `gmLifeCover`, one line per person, the larger personal gap first, never the household's cover against one person's need; a loan the partner pays sits on the partner's need; the Shield's life checklist and the lever no longer use a private 10× to 12× or 15× multiple.
 
 ## Slice briefs for the vital few
 
