@@ -28,8 +28,9 @@ setTimeout(() => {
   checkTab("life", "Life Map");
   w.goTab("life");
   const life = sec().querySelector(".section.active");
-  ok("Life Map: the hero means the age benchmark", /Of the net-worth benchmark for your age/.test(life.textContent));
-  ok("Life Map: the hero shows a percent", /%/.test((life.querySelector(".gm-hero-u") || {}).textContent || ""));
+  // the hero is retirement savings against the on-track path for this age, from the one retirement engine (audit F37, test349)
+  ok("Life Map: the hero means retirement savings on track for your age", /Retirement savings on track for your age/.test(life.textContent));
+  ok("Life Map: the hero shows rupees held of rupees on track", /^of ₹[\d,]+$/.test(((life.querySelector(".gm-hero-u") || {}).textContent || "").trim()), (life.querySelector(".gm-hero-u") || {}).textContent);
   w.localStorage.removeItem("gm_calm");
   w.goTab("life");
   const calmLife = sec().querySelector(".section.active");

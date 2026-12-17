@@ -1,0 +1,1 @@
+Life OS: the Scorecard, Pillars and Playbook independence figure and the retirement-savings on-track cells (Two of you, the Life map, Today) read the one retirement engine; the 25-times rule and the age-by-pay ladder are gone (audit F19, F37, test349).

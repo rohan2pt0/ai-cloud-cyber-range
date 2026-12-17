@@ -41,8 +41,10 @@ setTimeout(() => {
   // Example numbers are not the person's: no status.
   const ex = doms.good.window; ex.gmTplLife();
   // Owner 2026-11-15: only the tiles fed by example figures stay neutral, and they say so; the person's own Stack keeps its colour.
+  // the net worth tile is now Retirement savings, read from the profile through the one retirement engine (audit F37), so the
+  // Life map's example figures no longer feed it: two money tiles take example figures
   const money = tiles(ex).filter(x => /^(Buffer|Runway|Saving|Net worth):/.test(x.getAttribute("aria-label") || ""));
-  ok("example figures raise no status on the money tiles they feed", money.length === 3 && money.every(x => !/sx-state/.test(x.className) && /example/.test(x.textContent)), money.map(x => x.className + ":" + x.textContent).join(" | "));
+  ok("example figures raise no status on the money tiles they feed", money.length === 2 && money.every(x => !/sx-state/.test(x.className) && /example/.test(x.textContent)), money.map(x => x.className + ":" + x.textContent).join(" | "));
   const stack = tiles(ex).find(x => /^Stack:/.test(x.getAttribute("aria-label") || ""));
   // kaizen-1: a stack nobody has started is a calm "start" tile (no red for not begun); once one item is ticked it shows its health
   ok("an unstarted Stack is calm and says start", !!stack && (!/^Stack: 0%/.test(stack.getAttribute("aria-label")) || (!/sx-state/.test(stack.className) && /start/.test(stack.textContent))), stack && stack.className + ":" + stack.textContent);
