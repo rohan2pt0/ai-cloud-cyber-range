@@ -50,7 +50,7 @@ setTimeout(() => {
       ok("USD " + t + ": the person's own money has no rupee sign", !r, r && r[0]);
       ok("USD " + t + ": no NaN", !/NaN|Infinity/.test(tu[t]), (tu[t].match(/.{0,40}(NaN|Infinity).{0,20}/) || [])[0]);
     });
-    [["life", "What you own, by kind · $4,930,000"], ["life", "Each bar is $1M"], ["life", "You have $4.9M"], ["money", "To emergency fund ($)"],
+    [["life", "What you own, by kind · $4,930,000"], ["life", "Each bar is $1M"], ["life", "You hold $"], ["money", "To emergency fund ($)"],
       ["money", "Your surplus: $226.6K"], ["career", "Today's real value / month$270,000"], ["life", "Target $3,056,600"]].forEach(([t, s]) => {
       ok("USD " + t + " shows " + s, tu[t].indexOf(s) > -1, (tu[t].match(new RegExp(".{0,40}" + s.slice(0, 12).replace(/[$().?*+]/g, "\\$&") + ".{0,30}")) || [])[0]);
     });
@@ -60,7 +60,8 @@ setTimeout(() => {
       const ti = texts(w, false);
       ok("India " + nm + ": the shared formatter is unchanged", w.gmRsX(831600) === "₹8,31,600" && w.gmRs(831600) === "₹8,31,600" && w.money(4930000) === "₹49.3L" && w.money(15000000) === "₹1.50Cr",
         w.gmRsX(831600) + " " + w.gmRs(831600) + " " + w.money(4930000));
-      [["life", "What you own, by kind · ₹49,30,000"], ["life", "Funds and stocks73% · ₹36,00,000"], ["life", "Each bar is ₹10 lakh"], ["life", "You have ₹49.3L"],
+      // the Life map line is now retirement savings against the on-track path (audit F37, test349): "You hold ₹…", in full rupees
+      [["life", "What you own, by kind · ₹49,30,000"], ["life", "Funds and stocks73% · ₹36,00,000"], ["life", "Each bar is ₹10 lakh"], ["life", "You hold ₹"],
         ["money", "Your surplus: ₹2.3L"], ["money", "Target ₹1.5L"], ["money", "Saving rate₹2,26,609"], ["money", "To emergency fund (₹)"],
         ["career", "Today's real value / month₹2,70,000"], ["career", "₹44.4L"], ["ops", "Education SIP required₹26,000"]].forEach(([t, s]) => {
         ok("India " + nm + " " + t + " still shows " + s, ti[t].indexOf(s) > -1, (ti[t].match(new RegExp(".{0,40}" + s.slice(0, 10).replace(/[$().?*+₹]/g, "\\$&") + ".{0,30}")) || [])[0]);

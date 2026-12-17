@@ -1455,7 +1455,7 @@
     var lab = gmRsOr(unit, { 1e6: "₹10 lakh", 1e7: "₹1 crore", 1e8: "₹10 crore", 1e9: "₹100 crore" }[unit]);
     return '<div class="gm-bars" style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:8px 0">'
       + SXWorld.goldBars(have, want, lab)
-      + '<div style="font-size:12.5px;color:var(--muted);min-width:120px">Each bar is ' + lab + '.<br><b style="color:var(--text)">' + have + ' in the vault</b>' + (want > have ? ', ' + (want - have) + ' outlined to the benchmark for your age.' : '. You are at or past the benchmark for your age.') + '</div></div>';
+      + '<div style="font-size:12.5px;color:var(--muted);min-width:120px">Each bar is ' + lab + '.<br><b style="color:var(--text)">' + have + ' in the vault</b>' + (want > have ? ', ' + (want - have) + ' more outlined.' : '.') + '</div></div>';
   };
   /* What you own, by kind (owner lens-mix): each kind's share, its healthy band in percent and rupees, and the rupee gap,
      from plain planner rules. Bands: homes at most 60% of everything (reached by new money, never by selling a home);
@@ -1523,7 +1523,7 @@
     var ageNow = window.P && P.dob ? Math.floor((Date.now() - new Date(P.dob)) / 31557600000) : 0;
     var cashExp = M.spend > 0 ? M.spend : (window.P ? num(P.exp) : 0);
     var B = gmMixBands(M.mix, { age: ageNow, monthlyExp: cashExp });
-    var bench = ageNow && typeof gmRetMult === "function" ? gmRetMult(ageNow) * M.grossPay * 12 : 0;
+    var bench = 0;   // net worth has no age benchmark (audit F37): retirement savings on track sit on the Life map and Today
     var cl = function (p) { return Math.max(0, Math.min(100, p)); }, pcTxt = function (n) { return String(Math.round(n * 10) / 10); };
     var donut = '<svg role="img" aria-label="' + esc(M.mix.map(function (x) { return x[0] + " " + pct(x[1]) + " percent"; }).join(", ")) + '" viewBox="0 0 42 42" style="width:132px;height:132px;display:block;margin:6px auto">'
       + '<circle cx="21" cy="21" r="15.9155" fill="none" stroke="var(--cardAlt)" stroke-width="6"></circle>'
@@ -2236,13 +2236,12 @@
   function lifeMapHTML() {
     var l = life(), age = saneNum("age", l.age), inc = num(l.inc), nw = num(l.nw), sage = saneNum("sage", l.sage), k1 = l.k1 === "" || l.k1 === undefined ? null : num(l.k1), page = (l.page === "" || l.page === undefined || l.page === null) ? 0 : saneNum("page", l.page);
     var partnerOK = G("gm_facts", {}).partner !== false, kidsOK = G("gm_facts", {}).kids !== false;
-    /* Net worth multiple — the widely used age benchmark, shifted later
-       for Indian earning curves where income peaks in the 40s. */
-    var mult = typeof gmRetMult === "function" ? gmRetMult(age) : 2;   // one ladder, smooth by age (Fidelity)
-    var nwTarget = (age && inc) ? Math.round(mult * inc) : 0;
-    var nwPct = nwTarget ? Math.round(nw / nwTarget * 100) : 0;
+    /* Retirement savings on track for your age (audit F37): the one retirement engine's path (gmRetirePlan), never the
+       age-by-pay ladder, which is a US rule of thumb for retirement savings and never a net-worth measure. */
+    var rp = gmRetirePlan(profOK() ? P : {}, l);
     var h = '<div class="section active">'
-      + heroHTML(nwTarget ? nwPct : "\u2014", nwTarget ? "%" : "", "Of the net-worth benchmark for your age", "")
+      + (rp.ok ? heroHTML(esc(rs(rp.pot)), " of " + esc(rs(rp.onTrackNow)), "Retirement savings on track for your age, " + rp.whoSay, "")
+        : heroHTML("\u2014", "", rp.say, ""))
       + '<div class="cat-t">\u{1F9ED} Life map</div>'
       + howHTML('Benchmarks, not verdicts. Where you are behind, the map gives you the action \u2014 not a score to feel bad about. '
       + 'Starting late is normal and is not disqualifying; the arithmetic simply gets less forgiving, so the response is a higher savings rate, not despair.');
@@ -2252,11 +2251,12 @@
       + '<div id="gmLifeEvOut" hidden style="margin-top:6px"></div></div>';
     if (!age || !inc) { h += '<div class="info" style="margin-top:12px">Enter at least your age and household income to generate the map.</div></div>'; return h; }
 
-    var b = band(nw, nwTarget);
+    var b = rp.ok ? band(rp.pot, rp.onTrackNow) : band(0, 0), behind = rp.ok && rp.pot < rp.onTrackNow * 0.6;
     h += '<div class="cat-t" style="margin-top:16px">You \u00b7 age ' + age + '</div><div class="road-col gm-life-you">'
-      + '<div class="road-h">Net worth <span style="float:right;text-transform:none">' + statusHTML(b[0], b[1]) + '</span></div>'
-      + '<div class="road-i">Benchmark at ' + age + ': <b>' + mult + '\u00d7</b> annual income = <b>' + gmRsOr(nwTarget * 1e5, '\u20b9' + nwTarget + 'L') + '</b> (excluding the home you live in). You have ' + gmRsOr(nw * 1e5, '\u20b9' + nw + 'L') + '.</div>'
-      + (nw < nwTarget * 0.6
+      + '<div class="road-h">Retirement savings on track for your age' + (rp.ok ? ' <span style="float:right;text-transform:none">' + statusHTML(b[0], b[1]) + '</span>' : '') + '</div>'
+      + '<div class="road-i gm-life-ontrack">' + (rp.ok ? 'On track at ' + rp.age + ': <b>' + rs(rp.onTrackNow) + '</b>, ' + rp.whoSay + ', the savings that reach your target of ' + rs(rp.target) + ' at ' + rp.retAge + ', at the prices then. You hold ' + rs(rp.pot) + '.' : esc(rp.say)) + '</div>'
+      + '<details class="gm-ret-fold"><summary style="cursor:pointer;font-size:11.5px;color:var(--muted);min-height:44px;display:flex;align-items:center">How we worked this out</summary>' + window.gmRetireHowHTML(rp) + '</details>'
+      + (!rp.ok ? '' : behind
         ? '<div class="road-i" style="color:var(--red)">Behind the band. The only lever that closes this reliably is the savings rate, not returns. Raise the auto-split by 1% every month that felt comfortable, and route half of every raise before lifestyle absorbs it.</div>'
         : '<div class="road-i" style="color:var(--green)">Inside the band. Hold the savings rate and let time do the rest.</div>')
       + (profOK() && num(P.net) ? gmLifeNeeds(P).map(function (x, i) {   // one line per person, from the one source (F1)
@@ -2324,8 +2324,9 @@
   // The few facts the calm Life map needs (gmLifeNext), read the same way the map reads them. Pure: nothing is written.
   window.gmLifeFacts = function () {
     var l = life(), age = saneNum("age", l.age), inc = num(l.inc), nw = num(l.nw), page = (l.page === "" || l.page === undefined || l.page === null) ? 0 : saneNum("page", l.page);
-    var mult = typeof gmRetMult === "function" ? gmRetMult(age) : 2;
-    return { age: age || 0, inc: inc, nw: nw, target: (age && inc) ? Math.round(mult * inc) : 0, page: page || 0 };
+    // the retirement savings held and the on-track path for this age, from the one retirement engine (audit F37), in lakh
+    var rp = gmRetirePlan(profOK() ? P : {}, l);
+    return { age: age || 0, inc: inc, nw: rp.ok ? rp.pot / 1e5 : nw, target: rp.ok ? rp.onTrackNow / 1e5 : 0, page: page || 0, ok: rp.ok, say: rp.say, who: rp.whoSay };
   };
 
   /* ── 19. FRICTION — the decision-fatigue layer ────────────────────── */
@@ -4329,6 +4330,12 @@
        F  = today's investments grown to retirement = pot x (1 + rPre)^n
        S  = the level monthly SIP that closes the gap, the future value of an ordinary annuity solved for the payment, with
             the monthly rate equal to the yearly one: m = (1 + rPre)^(1/12) - 1, S = (T - F) x m / ((1 + m)^(12n) - 1)
+       Progress and the on-track path (audit F19, F37), from the same numbers:
+       Fs = the SIP already running, grown to retirement = sip x ((1 + m)^(12n) - 1) / m
+       progress = (F + Fs) / T: the share of the target that what you hold, and already save, reaches by retirement
+       on track for your age = (T - Fs) / (1 + rPre)^n: the pot that, with the SIP already running, reaches T with no more
+       saving. Holding at least this much is the same as progress of 100. It replaces the age-by-pay ladder (a US rule of
+       thumb for retirement savings, never a net-worth measure).
      The assumptions live in GM_RETIRE_ASSUME only, each with its value and where it comes from; the ones no public body sets
      are marked as assumptions the person can change (Career > Dates and assumptions writes gm_ret_assume). */
   var GM_RETIRE_ASSUME = [
@@ -4386,6 +4393,10 @@
     var F = pot * Math.pow(1 + rPre, n), gap = Math.max(0, T - F), months = n * 12, m = Math.pow(1 + rPre, 1 / 12) - 1;
     var S = months > 0 ? (m > 0 ? gap * m / (Math.pow(1 + m, months) - 1) : gap / months) : 0;
     var monthly = Math.round(S), extra = Math.max(0, monthly - sipNow);
+    var Fs = months > 0 ? (m > 0 ? sipNow * (Math.pow(1 + m, months) - 1) / m : sipNow * months) : 0;
+    plan.sipAt = Math.round(Fs); plan.projected = Math.round(F + Fs);
+    plan.progress = T > 0 ? Math.min(100, Math.round((F + Fs) / T * 100)) : 0;
+    plan.onTrackNow = Math.round(Math.max(0, (T - Fs) / Math.pow(1 + rPre, n)));
     plan.age = age; plan.partnerAge = page; plan.years = n; plan.span = N; plan.spend = spend; plan.pot = pot; plan.potFrom = potFrom;
     plan.firstYear = Math.round(E); plan.target = Math.round(T); plan.targetToday = Math.round(T / Math.pow(1 + i, n));
     plan.potAt = Math.round(F); plan.gap = Math.round(gap); plan.monthly = monthly; plan.sipNow = sipNow; plan.extra = extra;
@@ -4397,6 +4408,14 @@
     return plan;
   }
   window.gmRetirePlan = gmRetirePlan;
+  // One line for any screen that shows the retirement figure (Scorecard, Pillars, Playbook): the target at retirement, at the
+  // prices then, whose it is, and the monthly SIP, all from gmRetirePlan; or what is missing (audit F19).
+  window.gmRetireLine = function (plan) {
+    plan = plan || gmRetirePlan(window.P, life());
+    if (!plan.ok) return plan.say;
+    return "Target " + gmRupee(plan.target) + " at " + plan.retAge + ", at the prices then, " + plan.whoSay
+      + (plan.years > 0 && !plan.onTrack ? " \u00b7 " + gmRupee(plan.monthly) + " a month until " + plan.retAge : " \u00b7 on track");
+  };
   // The steps and the assumptions, for one tap away under "How we worked this out" on every screen that shows the figure.
   window.gmRetireHowHTML = function (plan) {
     plan = plan || gmRetirePlan(window.P, life());
@@ -4406,7 +4425,8 @@
       + '<div>1. Your spending of ' + gmRupee(plan.spend) + ' a month, grown with prices for ' + plan.years + ' years, is ' + gmRupee(plan.firstYear) + ' in your first year of retirement.</div>'
       + '<div>2. Paying that each year for ' + plan.span + ' years (until ' + (plan.who === "household" && plan.partnerAge !== null ? 'the younger of you turns ' : 'you turn ') + A.life + '), rising with prices, needs a pot of ' + gmRupee(plan.target) + ' at ' + plan.retAge + ' (about ' + gmRupee(plan.targetToday) + ' in today’s money).</div>'
       + '<div>3. What you hold today, ' + gmRupee(plan.pot) + ', grows to about ' + gmRupee(plan.potAt) + ' by then.</div>'
-      + '<div>4. The rest, ' + gmRupee(plan.gap) + ', comes from the same amount each month: ' + gmRupee(plan.monthly) + '.</div>';
+      + '<div>4. The rest, ' + gmRupee(plan.gap) + ', comes from the same amount each month: ' + gmRupee(plan.monthly) + '.</div>'
+      + '<div>5. What you hold' + (plan.sipNow > 0 ? ' and already save' : '') + ' reaches ' + gmRupee(plan.projected) + ' of the ' + gmRupee(plan.target) + ' target: ' + plan.progress + ' in 100 of the way. On track for your age means holding ' + gmRupee(plan.onTrackNow) + ' today, the amount that reaches the target with no more saving.</div>';
     h += '<div style="margin-top:6px;font-weight:700">What we assumed</div>';
     GM_RETIRE_ASSUME.forEach(function (a) {
       h += '<div style="margin-top:3px"><b>' + esc(a.name) + ': ' + A[a.k] + ' ' + esc(a.unit) + '</b>' + (A[a.k + "Own"] ? ' (your choice)' : '') + '. ' + esc(a.src) + '</div>';
@@ -5115,8 +5135,8 @@
     var saveBad = save < -100 || save > 100;
 
     var age = saneNum("age", l.age), ainc = Math.min(500, Math.max(0, lakhs(l.inc))), nw = Math.max(-500, Math.min(5000, lakhs(l.nw)));
-    var mult = typeof gmRetMult === "function" ? gmRetMult(age) : 2;   // one ladder, smooth by age (Fidelity)
-    var nwPct = (ainc && age && mult > 0) ? Math.round(nw / (mult * ainc) * 100) : 0;
+    // retirement savings against the on-track path for this age, from the one retirement engine (audit F37)
+    var rpV = gmRetirePlan(profOK() ? P : {}, l), onT = rpV.ok ? rpV.onTrackNow : 0, held = rpV.ok ? rpV.pot : 0;
 
     return [
       { l: "Today", v: d3 + "/3", u: "done", c: d3 === 3 ? "var(--green)" : d3 ? "var(--amber)" : "var(--red)", t: "today" },
@@ -5125,8 +5145,8 @@
       { deps: ["minc", "fEF", "fSip"], l: "Saving", u: saveUnknown ? "not known yet" : "of income saved", uAlways: saveUnknown, v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
       // A long-horizon number (kz1-networth-red): below the age benchmark it is "building", calm, with the distance in plain words;
       // it never reads as an alarm on Today. Red and amber stay for the near-term risks above.
-      { deps: ["age", "inc", "nw"], l: "Net worth", long: true, u: "years of income, aim " + (Math.round(mult * 10) / 10), v: nwPct ? (Math.round(nw / ainc * 10) / 10) + "\u00d7" : "\u2014",
-        togo: nwPct && nwPct < 100 ? (Math.round((mult - nw / ainc) * 10) / 10) + " years of income to go" : "", c: nwPct >= 100 ? "var(--green)" : "var(--muted)", t: "life" }
+      { deps: [], l: "Retirement savings", long: true, u: onT ? "on track for your age: " + rl(onT) : "not known yet", uAlways: !onT, v: onT ? rl(held) : "\u2014",
+        togo: onT && held < onT ? rl(onT - held) + " to go" : "", c: onT && held >= onT ? "var(--green)" : "var(--muted)", t: "life" }
     ];
   }
   window.gmVitalsHTML = function () { return vitalsHTML(); };   // simpleToday (another scope) folds the numbers
@@ -8296,7 +8316,7 @@
     { id: "yoganidra", k: ["yoga nidra", "body scan"], t: "Body scan / Yoga Nidra", d: "Lie down and move your attention slowly from toes to head, noticing each part without judging. Deep relaxation.", g: "breathing" },
     { id: "plank", k: ["plank", "band rows", "band press", "push-ups"], t: "The strength moves", d: "Bodyweight + resistance-band exercises. You have a loop band — no handle attachment needed.", g: "strength" },
     // finance
-    { id: "fire", k: ["fire number", "⁠fire⁠", "financial independence"], t: "FIRE / Financial Independence", d: "Having enough invested to live off it — about 25× your annual expenses — so work becomes optional." },
+    { id: "fire", k: ["fire number", "⁠fire⁠", "financial independence"], t: "FIRE / Financial Independence", d: "Having enough invested to live off it for the rest of your life, so work becomes optional. The Life OS works the amount out from your spending, rising prices and returns: see How we worked this out next to the figure." },
     { id: "swr", k: ["safe withdrawal", "swr", "3.5% swr"], t: "Safe Withdrawal Rate (SWR)", d: "The share of your corpus you can spend each year without running out — commonly ~3.5–4%." },
     { id: "ef", k: ["emergency fund"], t: "Emergency fund", d: "6 months of essential expenses kept in easy-access cash, so a shock doesn’t force you to sell investments." },
     { id: "term", k: ["term cover", "term insurance", "term ≥"], t: "Term insurance", d: "Pure life cover (no investment) — aim for 10–15× income. Pays your dependents if you die; cheap when young." },
@@ -10522,7 +10542,7 @@
       "house.partner": { min: 0, max: 100000000 }, "house.exp": { min: 0, max: 100000000 },
       "house.ef": { min: 0, max: 100000000000 }, "house.nw": { min: 0, max: 100000000000 },
       "cfg.noticeMonths": { min: 0, max: 12 }, "cfg.fiAge": { min: 30, max: 90, int: true },
-      "cfg.infl": { min: 0, max: 20 }, "cfg.ret": { min: 0, max: 30 }, "cfg.swr": { min: 1, max: 10 },
+      "cfg.infl": { min: 0, max: 20 }, "cfg.ret": { min: 0, max: 30 },
       "cfg.health": { min: 0, max: 1000000 }, "cfg.term": { min: 0, max: 1000000 },
       "cfg.stepPct": { min: 0, max: 200 }, "cfg.stepMonths": { min: 6, max: 120, int: true },
       "cfg.noticeStart": { date: true }, "cfg.join": { date: true }, "cfg.birth": { month: true }
@@ -10787,7 +10807,7 @@
       + carRow("Target CTC (+" + cfgv(c, "stepPct", 30) + "% on the honest number)", rl(tgtCtc), "var(--green)");
     var why = '<div style="font-size:11.5px;color:var(--muted);margin:6px 0">Never accept less than the floor. Aim for the target. Financial independence tells you whether the target is enough.</div>'
       + howHTML('Pick the next job on the 20% that decides 80% of the outcome: never go backwards, a rung up, survive the worst case. Everything is computed here, on this device.');
-    if (n.plan.ok) why += carRow("Retirement at " + n.fiAge + ": the pot needed, at the prices then", rl(n.corpus))
+    if (n.plan.ok) why += carRow("Retirement at " + n.fiAge + ": the pot needed, at the prices then", rs(n.corpus))
       + '<div class="gm-car-ret">' + carRow("SIP needed every month from now, " + n.plan.whoSay, rs(n.sip)) + '</div>'
       + '<div style="font-size:11.5px;color:var(--muted)">' + esc(n.plan.base) + '</div>'
       + '<details class="gm-ret-fold" style="margin-top:4px"><summary style="cursor:pointer;font-size:11.5px;color:var(--muted)">How we worked this out</summary>' + window.gmRetireHowHTML(n.plan) + '</details>'
@@ -17570,7 +17590,7 @@
     if (+f.page >= 70) out.push({ id: "parents", risk: 80, title: "Make sure your parents have health cover", why: "Past 70, new cover is costly and limited. If they are not covered yet, this comes before almost everything else.",
       act: { label: "Show me how", gm: "gmCalmGo", arg: ".gm-life-parents" } });
     if (tg > 0 && nw < tg * 0.6) out.push({ id: "behind", risk: Math.round(40 + 30 * (1 - Math.max(0, nw) / (tg * 0.6))), title: "Save a little more each month",
-      why: "You have " + rs(nw * 1e5) + "; the usual mark at " + f.age + " is " + rs(tg * 1e5) + ". What you save each month closes the gap, not chasing returns.",
+      why: "You have " + rs(nw * 1e5) + "; on track for your age is " + rs(tg * 1e5) + (f.who ? ", " + f.who : "") + ". What you save each month closes the gap, not chasing returns.",
       act: { label: "Show me how", gm: "gmCalmGo", arg: ".gm-life-you" } });
     if (f.numsDays !== null && f.numsDays !== undefined && +f.numsDays > 31) out.push({ id: "nums", risk: 30, title: "Your numbers are " + f.numsDays + " days old",
       why: "Two minutes once a month keeps the map true.", act: { label: "Update my numbers", gm: "gmOpenNums" } });
@@ -17599,7 +17619,7 @@
       }
     }
     var head = pic ? pic.outerHTML
-      : f.target ? heroHTML(esc(rs(f.nw * 1e5)), " of " + esc(rs(f.target * 1e5)), "Your net worth, against the usual mark for age " + esc(f.age), "")
+      : f.target ? heroHTML(esc(rs(f.nw * 1e5)), " of " + esc(rs(f.target * 1e5)), "Retirement savings on track for your age" + (f.who ? ", " + esc(f.who) : ""), "")
       : heroHTML("—", "", "Add your age and income to draw your map", "");
     var inner = sec.innerHTML;
     var upd = next.act.gm === "gmOpenNums" ? "" : quiet("gmOpenNums", "Update my numbers" + (ag && ag.when ? " · " + ag.when : ""));

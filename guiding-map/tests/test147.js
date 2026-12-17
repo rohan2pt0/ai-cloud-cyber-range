@@ -35,10 +35,11 @@ setTimeout(() => {
   const rag = T ? [...T.querySelectorAll(".gm-rag")].map(x => x.dataset.state + ":" + x.textContent.trim()) : [];
   // owner 2026-11-20, research-checked: term need = 10x pay BEFORE tax (+ loans held); the state is cover against that need
   ok("term cover: 8.3 years of gross pay is building (83% of need), 2.2 years needs care", rag.includes("watch:8.3 yrs") && rag.includes("low:2.2 yrs"), rag.join(" "));
-  ok("retirement pot below half the band for the age needs care", rag.includes("low:0.4 yrs"), rag.join(" "));
+  // retirement savings against the on-track path for this age, from the one retirement engine (audit F37, test349)
+  ok("retirement savings below half of on track for your age need care", rag.includes("low:₹25,00,000"), rag.join(" "));
   ok("household health cover of 15 lakh is strong", rag.some(x => /^good:₹15/.test(x)), rag.join(" "));
   ok("every chip carries its word, never colour alone", T && [...T.querySelectorAll(".gm-rag")].every(x => /strong|building|needs care/.test(x.getAttribute("aria-label") || "")));
-  ok("each derived row says what it means in plain words", !!T && /replace 10 years of their pay before tax/.test(T.textContent) && /The aim rises with age/.test(T.textContent));
+  ok("each derived row says what it means in plain words", !!T && /replace 10 years of their pay before tax/.test(T.textContent) && /From your retirement plan/.test(T.textContent));
   ok("a key explains the three colours", !!W.document.querySelector(".gm-rag-key"));
   const heads = T ? [...T.querySelectorAll("thead th")].map(x => x.textContent.trim()) : [];
   ok("columns: label, You, Sam, Household", heads.join("|") === "|You|Sam|Household", heads.join("|"));
@@ -51,7 +52,8 @@ setTimeout(() => {
   // each value shows its own target, worked out for that person (owner 2026-11-19)
   const tg = T ? [...T.querySelectorAll(".gm-tgt")].map(x => x.textContent) : [];
   ok("term cover target is 10 years of that person's own pay before tax", tg.includes("have ₹3.00Crneed ₹3.60Cr") && tg.includes("have ₹40.0Lneed ₹1.80Cr"), tg.join(" | "));
-  ok("retirement target follows Fidelity's ladder, smooth (36: 2.2 years of pay before tax)", tg.some(t => /^have ₹15\.0Lneed ₹79\.2L by 3\d$/.test(t)), tg.join(" | "));
+  const onT = W.gmRetirePlan(W.P).onTrackNow;
+  ok("the retirement cell shows on track for your age from the one engine, for the household", tg.includes("on track ₹" + onT.toLocaleString("en-IN")), tg.join(" | "));
   ok("health target is sized to the household, never under 10 lakh", tg.some(t => /^have ₹15\.0Lneed ₹10\.0L for 2 people$/.test(t)), tg.join(" | "));
   ok("nine money rows plus three derived rows (term years, retirement years, health for the home)", !!T && T.querySelectorAll("tbody tr").length === 12, T && T.querySelectorAll("tbody tr").length);
   const ins = W.document.querySelector(".gm-two").textContent;

@@ -27,7 +27,8 @@ setTimeout(() => {
   ok("buffer: savings over spend less the pay that stays and the rent", Math.abs(M.buffer.months - 500000 / 42500) < 1e-9 && M.buffer.target === 12 && M.buffer.state === "watch", M.buffer.months);
   ok("net worth = investments + savings - loans other than the home loan", M.invest === 1700000 && M.netWorth === 2120000, M.netWorth);
   ok("term need = 10 years of pay before tax + loans for the first earner", w.gmTermNeed(180000, true) === 21600000 + 5080000 && w.gmTermNeed(50000, false) === 6000000);
-  ok("the age ladder is Fidelity's, smooth: 1x at 30, 2.4x at 37, 4.5x at 45, 10x at 67", w.gmRetMult(30) === 1 && w.gmRetMult(37) === 2.4 && w.gmRetMult(45) === 4.5 && w.gmRetMult(67) === 10, [w.gmRetMult(30), w.gmRetMult(37)].join());
+  // the age-by-pay ladder is gone (audit F37, test349): no screen measures savings or net worth against a multiple of pay
+  ok("no age-by-pay ladder is left in the app", typeof w.gmRetMult === "undefined" && typeof w.GM_LADDER === "undefined");
   ok("a home loan with no flat value is left out with the flat, and asked for", M.loans.needVal === true && M.loans.homeCounted === 0);
   w.renderAll();
   const tiles = d.getElementById("gmVitals") ? d.getElementById("gmVitals").textContent : w.gmVitalsHTML();

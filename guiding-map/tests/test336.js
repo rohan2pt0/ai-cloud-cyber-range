@@ -1,11 +1,12 @@
 // test336: every number says one true thing (queue lifeos-honest-numbers, owner 2026-12-15; frictions kz1-networth-red,
 // pillars-bar-mixes, kz1-prop-title-vs-verdict, kz1-levers-rs).
-// 1. Net worth against the age benchmark is a long-horizon number: on Today it is calm "building" with the distance in
+// 1. Retirement savings against the on-track mark for your age is a long-horizon number: on Today it is calm "building" with the distance in
 //    plain words, never red and never "needs care".
 // 2. A pillar measure at 100% has a full bar; the plan steps ticked are a separate small count.
 // 3. A flat whose rent is below its EMI never has a green title over a verdict that says the rent does not cover it.
 // 4. No lever text the person sees says "Rs ": money goes through the app's one formatter (₹).
-// The benchmark is read from the app's own clock and ladder (gmLifeFacts), so the test holds on any date. Fake data only.
+// The on-track mark is read from the app's own clock and retirement engine (gmLifeFacts, audit F37: the age-by-pay ladder is
+// gone and the tile is retirement savings, not net worth), so the test holds on any date. Fake data only.
 const fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom");
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
@@ -29,7 +30,7 @@ const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true
 setTimeout(() => {
   const w = dom.window, d = w.document, sec = () => d.querySelector("#sections .section.active");
 
-  // 1. Net worth at 44% of the age benchmark
+  // 1. Retirement savings at 44% of the on-track mark
   let f = w.gmLifeFacts();
   w.P.nw = Math.max(0, w.P.nw + Math.round((0.44 * f.target - f.nw) * 1e5));
   f = w.gmLifeFacts();
@@ -37,15 +38,15 @@ setTimeout(() => {
   ok("the fake profile sits near 44% of its age benchmark", pct >= 42 && pct <= 46, pct + "%");
   w.goTab("today");
   const s = sec(), box = d.createElement("div"); box.innerHTML = w.gmVitalsHTML();
-  const tile = [...box.querySelectorAll("#gmVitals > div")].filter(x => /^Net worth:/.test(x.getAttribute("aria-label") || ""))[0];
+  const tile = [...box.querySelectorAll("#gmVitals > div")].filter(x => /^Retirement savings:/.test(x.getAttribute("aria-label") || ""))[0];
   ok("Today has a net worth tile", !!tile);
   ok("the net worth tile is calm: building, never low or red", !!tile && tile.getAttribute("data-state") === "building" && !/sx-state-(low|watch)/.test(tile.className)
     && !/var\(--red\)|var\(--amber\)/.test(tile.innerHTML), tile && tile.className + " " + tile.getAttribute("data-state"));
-  ok("it says the distance in plain words", !!tile && /building, [\d.]+ years of income to go/.test(tile.textContent), tile && tile.textContent);
-  ok("Today shows no 'needs care' on the net worth number", !!s && ![...s.querySelectorAll("[aria-label^='Net worth']")].some(x => /needs care/.test(x.textContent) || x.getAttribute("data-state") === "low")
+  ok("it says the distance in plain words", !!tile && /building, ₹[\d.]+ ?(L|Cr) to go/.test(tile.textContent), tile && tile.textContent);
+  ok("Today shows no 'needs care' on the net worth number", !!s && ![...s.querySelectorAll("[aria-label^='Retirement savings']")].some(x => /needs care/.test(x.textContent) || x.getAttribute("data-state") === "low")
     && !(tile && /needs care/.test(tile.textContent + tile.getAttribute("aria-label"))));
   const attn = s && s.querySelector(".gm-vitals-attn");
-  ok("net worth is not in the row of numbers that need a look", !attn || ![...attn.children].some(x => /^Net worth:/.test(x.getAttribute("aria-label") || "")));
+  ok("net worth is not in the row of numbers that need a look", !attn || ![...attn.children].some(x => /^Retirement savings:/.test(x.getAttribute("aria-label") || "")));
 
   // 2. a pillar measure at 100% has a full bar
   const S = w.eval("S"), KPIs = w.eval("KPIs");
