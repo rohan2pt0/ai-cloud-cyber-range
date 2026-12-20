@@ -64,7 +64,7 @@ jobs:
         run: python3 tools/pwa_publish.py ghpages website _ghpages
       - name: Keep the built site for publishing
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && (vars.SITE_PAGES == 'true' || vars.DOCS_PAGES == 'true')
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5
         with: { path: _ghpages }
       # Second static host (queue second-static-host): the SAME built website/ folder also goes to Cloudflare Pages, so
       # GitHub Pages is not the only place the site lives. Without both secrets it logs one line and succeeds; a failure
