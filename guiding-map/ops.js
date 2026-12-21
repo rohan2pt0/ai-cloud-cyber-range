@@ -5175,7 +5175,7 @@
     var cu = gmCushion();   // the one cushion (gmMoneyView), the same months every screen shows
     var runway = cu && cu.liquid > 0 ? (cu.monthly > 0 ? cu.exact : 999) : (!cu && fixed ? ef / fixed : 0), rwAim = cu ? cu.target : rw ? rw.target : 6;
 
-    var inc = num(l.minc), save = gmSaveRate(l).pctOr0;   // the one saving rate (EPF included when known)
+    var inc = num(l.minc), sr0 = gmSaveRate(l), save = sr0.pctOr0;   // the one saving rate (EPF included when known)
     if (M && M.save !== null) save = M.save;
     var saveUnknown = !!(M && !M.saveKnown && M.unknown > 0);   // money nobody has named: "not known yet", never a rate (audit F2)
     if (saveUnknown) save = 0;
@@ -5193,7 +5193,7 @@
       { l: "Today", v: d3 + "/3", u: "done", c: d3 === 3 ? "var(--green)" : d3 ? "var(--amber)" : "var(--red)", t: "today" },
       { l: "Stack", v: hit + "/" + tot, u: "steps done", pct: stackPct, c: stackPct >= 80 ? "var(--green)" : stackPct >= 40 ? "var(--amber)" : "var(--red)", t: "stack" },
       { deps: ["fFixed", "ef"], l: "Runway", u: "months", v: runway ? (runway > 120 ? "120+" : runway.toFixed(1)) : "\u2014", c: !runway ? "var(--muted)" : runway >= rwAim ? "var(--green)" : runway >= rwAim / 2 ? "var(--amber)" : "var(--red)", t: "life" },
-      { deps: ["minc", "fEF", "fSip"], l: "Saving", u: saveUnknown ? "not known yet" : "of income saved", uAlways: saveUnknown, v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
+      { deps: ["minc", "fEF", "fSip"], l: "Saving", u: saveUnknown ? "not known yet" : "of " + (sr0.epf > 0 ? "take-home plus EPF" : "take-home") + " saved", uAlways: saveUnknown, v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
       // A long-horizon number (kz1-networth-red): below the age benchmark it is "building", calm, with the distance in plain words;
       // it never reads as an alarm on Today. Red and amber stay for the near-term risks above.
       { deps: [], l: "Retirement savings", long: true, u: onT ? "on track for your age: " + rl(onT) : "not known yet", uAlways: !onT, v: onT ? rl(held) : "\u2014",

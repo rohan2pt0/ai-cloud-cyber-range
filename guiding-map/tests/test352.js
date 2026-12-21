@@ -79,7 +79,7 @@ setTimeout(() => {
     const trail = JSON.parse(wE.localStorage.getItem("gm_trail") || "{}"), snap = trail[Object.keys(trail).sort().pop()];
     ok("the monthly snapshot stores the same rate", !!snap && snap.sav === want, JSON.stringify(trail));
     const vb = wE.document.createElement("div"); vb.innerHTML = wE.gmVitalsHTML();
-    const tile = [...vb.querySelectorAll("*")].filter((x) => /Saving/.test(x.textContent) && /of income saved/.test(x.textContent) && !/Runway/.test(x.textContent)).map((x) => x.textContent).sort((a, b) => a.length - b.length)[0] || "";
+    const tile = [...vb.querySelectorAll("*")].filter((x) => /Saving/.test(x.textContent) && /of take-home( plus EPF)? saved/.test(x.textContent) && !/Runway/.test(x.textContent)).map((x) => x.textContent).sort((a, b) => a.length - b.length)[0] || "";
     ok("the vital-few Saving tile (the Life map's trajectory figure) shows the same rate", new RegExp("\\b" + want + "%").test(tile), tile || vb.textContent.slice(0, 200));
     ok("no screen still adds only the emergency fund and the SIP over the take-home", !/\(num\(l\.fEF\) \+ num\(l\.fSip\)\) \/ (inc|minc)/.test(html.replace(/function gmSaveRate[\s\S]*?window\.gmSaveRate/, "")));
 
