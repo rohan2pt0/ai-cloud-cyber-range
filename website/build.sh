@@ -25,7 +25,7 @@ cp guiding-map/shared/touch.js guiding-map/shared/materials.js guiding-map/share
 python3 governance/cockpit.py --fast --static --quiet --out website/portal/cockpit.html
 # How SecuRAX fits together (the rules as code: principles, the data law, capabilities, standards) and the estate map,
 # both built from public repository files only, so the hosted Command Center opens them with every machine off.
-python3 tools/assurance_page.py website/assurance/index.html || echo "assurance page skipped (the site still builds)"   # the cyber range results, readable on a phone (queue assurance-on-pages)
+python3 tools/assurance_page.py website/assurance/index.html || echo "assurance results not ready: a calm page stands in (the site still builds)"   # the cyber range results, readable on a phone (queue assurance-on-pages)
 python3 tools/portal_publish.py website
 python3 tools/linkcheck.py website        # every internal link and image on the built site must exist (doc 99)
 echo "built: website/ (site) + website/docs/ (documentation) for ${SITE_URL:-<no address: set REPO_SLUG or SITE_DOMAIN>}"
