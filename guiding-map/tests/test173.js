@@ -38,7 +38,8 @@ setTimeout(() => {
   ok("no idle cash flagged: savings sit inside the buffer", !ids.includes("cash-idle"));
   const en = w.gmMhEndow(c.policies[0], c);
   ok("cover per ₹1,000 of premium = SA ÷ premium × 1,000", near(en.cpk, 500000 / 24000 * 1000), en.cpk);
-  ok("term benchmark at 38: ₹7 lakh per ₹1,000 (editable)", c.cpk === 700000);
+  // since test352 (owner 2026-12-21): no invented insurance price; the term benchmark is the person's own quote, else unknown
+  ok("no term price is assumed: the benchmark is null until a quote is typed", c.cpk === null && c.stu === null);
   ok("real return = (1 + 5%) ÷ (1 + 6%) − 1", near(en.real, (1.05 / 1.06 - 1) * 100), en.real);
   const n = 20 - 7.5, m = 20 - 8, wait = 8 - 7.5;
   let pr = (rate) => { let s = 0; for (let k = 0; k < m; k++) s += 24000 * Math.pow(1 + rate, n - (wait + k)); return s; };
@@ -49,7 +50,9 @@ setTimeout(() => {
   const noVals = w.gmMhEndow(Object.assign({}, c.policies[0], { sv: "", pu: "" }), c);
   ok("values never invented: no surrender or paid-up value means null", noVals.surrender === null && noVals.paidUp === null && noVals.cont === null);
   const ov = L.find(f => f.issue === "health-overlap");
-  ok("duplicate health: the newer policy folds into a super top-up (₹21,000 − ₹5L × ₹1,500 per ₹10L)", ov && ov.ctx.newer.i === 2 && near(ov.freedYear, 21000 - 750), ov && ov.freedYear);
+  ok("duplicate health with no quote: no saving is claimed, a quote is asked for", ov && ov.ctx.newer.i === 2 && ov.freedYear === 0 && /super top-up quote/.test(ov.line), ov && ov.freedYear);
+  const ovq = w.gmMhScan(Object.assign({}, c, { stu: 1500 })).find(f => f.issue === "health-overlap");
+  ok("duplicate health with a typed quote: the newer policy folds into a super top-up (₹21,000 − ₹5L × ₹1,500 per ₹10L)", ovq && near(ovq.freedYear, 21000 - 750), ovq && ovq.freedYear);
   const hf = L.find(f => f.issue === "health-below-floor");
   ok("health floor for 3 people in a metro = max(₹10L, 3 × ₹5L) = ₹15L; a ₹5L super top-up", c.floor === 1500000 && c.hHave === 1000000 && c.stuAmt === 500000 && hf.coverGain === 500000);
   ok("costly debt: ₹2L at 14% against 7% costs ₹14,000 a year more", near(L.find(f => f.issue === "debt-costly").freedYear, 14000));
@@ -123,7 +126,7 @@ setTimeout(() => {
   const items = card ? [...card.querySelectorAll(".gm-mh-item")] : [];
   ok("one finding open, the rest under Later (n), folded", items.length === L.length && card.querySelector(".gm-mh-item .gm-fix-best") && /Later \(\d+\)/.test(card.querySelector("details.gm-mh-later > summary").textContent) && !card.querySelector("details.gm-mh-later").open);
   ok("the open finding has one button", items[0] && items[0].querySelectorAll(".gm-fix-best button").length === 1);
-  ok("each finding shows rupees a year freed or cover gained", items.every(it => /a year freed|cover \+|to move back/.test(it.querySelector(".gm-mh-n") ? it.querySelector(".gm-mh-n").textContent : "")), items.map(it => it.getAttribute("data-issue")).join());
+  ok("each finding shows rupees a year freed or cover gained", items.every(it => /a year freed|cover \+|to move back|quote/.test(it.querySelector(".gm-mh-n") ? it.querySelector(".gm-mh-n").textContent : "")), items.map(it => it.getAttribute("data-issue")).join());
   ok("an Add to calendar for the quarterly review, from the one registry", !!card.querySelector("[data-gm=\"gmCalendar\"][data-arg=\"mhealth\"]") && w.gmCalendarICS("mhealth").includes("UID:securax-gm-money-health@local") && w.gmCalendarICS("mhealth").includes("RRULE:FREQ=YEARLY;BYMONTH=1,4,7,10;BYDAY=3SA"));
   ok("education, not advice; your decision", /Education, not advice: your decision/.test(card.textContent) && /SEBI-registered/.test(card.textContent));
   ok("the screen shows no NaN, Infinity or a negative rupee", !/NaN|Infinity|-₹|−₹/.test(card.textContent));

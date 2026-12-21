@@ -1343,7 +1343,7 @@
     if (LIFE_TO_P[k] && profOK()) { P[LIFE_TO_P[k]] = Math.round(lakhs(v) * 1e5); P.numsAt = new Date().toISOString().slice(0, 10); store("sovP", P); }
     // take-home typed in the plan is the profile's take-home: one fact, one place (owner 2026-11-19: "filling numbers again and again")
     else if (k === "minc" && profOK() && num(v) > 0) { P.net = num(v); P.numsAt = new Date().toISOString().slice(0, 10); store("sovP", P); }
-    else if ({ fFixed: 1, fEF: 1, fSip: 1, inc: 1 }[k] && profOK()) { P.numsAt = new Date().toISOString().slice(0, 10); store("sovP", P); }
+    else if ({ fFixed: 1, fEF: 1, fSip: 1, fEpf: 1, inc: 1 }[k] && profOK()) { P.numsAt = new Date().toISOString().slice(0, 10); store("sovP", P); }
     gmClearExample(k);      // you typed it, so it is yours now
     bustDerived(); renderAll();
   };
@@ -2998,8 +2998,9 @@
   // online, by age band (₹1 crore for about ₹9,500 a year at 25, ₹14,000 at 35, ₹30,000 at 45, ₹70,000 at 55). Super top-up: the
   // yearly premium per ₹10 lakh above a base cover, by the eldest adult's age. Get real quotes before acting on either.
   var MH_BENCH = { irr: 5, infl: 6, alt: 7, sav: 3, drag: 0.75, tier: 1 };
-  function mhCpkFor(age) { return age < 30 ? 1000000 : age < 40 ? 700000 : age < 50 ? 330000 : 140000; }
-  function mhStuFor(age) { return age < 35 ? 1000 : age < 45 ? 1500 : age < 55 ? 2800 : 6000; }
+  // No default insurance prices (owner 2026-12-21: research before price advice). IRDAI publishes no market rate table, and the
+  // insurer rate sheets found (one product each, e.g. a Saral Jeevan Bima sheet, a super top-up chart last saved in 2022) are not a
+  // benchmark for every plan. So the term cover per ₹1,000 and the super top-up rate are the person's own quotes, or unknown (null).
   function mhClamp(v, lo, hi) { v = +v; return isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo; }
   function mhN(v, lo, hi) { var n = num(v === undefined || v === null ? "" : v); return mhClamp(n, lo === undefined ? 0 : lo, hi === undefined ? 1e12 : hi); }
   function mhSet(v) { return v !== undefined && v !== null && String(v).trim() !== ""; }
@@ -3130,7 +3131,7 @@
     var hHave = hRows.length ? hRows.reduce(function (t, p) { return t + mhN(p.sa); }, 0) : num(a.health) + num(pt.health);
     var heads = 1 + (partner ? 1 : 0) + kids, tier = mhClamp(Math.round(bv("tier")), 1, 3);
     var floor = mhSet(b.floor) ? mhN(b.floor) : Math.max(tier === 1 ? 1000000 : 500000, heads * 500000 * (tier === 1 ? 1 : tier === 2 ? 0.75 : 0.5));
-    var cpk = mhSet(b.cpk) ? mhN(b.cpk, 1) : mhCpkFor(age || 35), stu = mhSet(b.stu) ? mhN(b.stu) : mhStuFor(age || 35);
+    var cpk = mhSet(b.cpk) ? mhN(b.cpk, 1) : null, stu = mhSet(b.stu) ? mhN(b.stu) : null;
     var alt = bv("alt"), lifeGap = lives.reduce(function (t, x) { return t + x.gap; }, 0), hGap = Math.max(0, floor - hHave);
     // F14: the cover to add, in ₹5 lakh steps. With no base policy it is a base family floater (a super top-up pays only above
     // a deductible, so with no base it is the wrong product); with a base it is a super top-up whose deductible = the base.
@@ -3179,15 +3180,16 @@
       var pli = p.type === "pli";
       if (MH_SAVINGS[p.type] && mhN(p.prem) > 0) {
         var e = gmMhEndow(p, c);
-        if (e.real < 1 || e.cpk < c.cpk / 10)
+        if (e.real < 1 || (c.cpk && e.cpk < c.cpk / 10))
           add({ issue: "endow-low-return", tier: 2, where: pli ? "IN" : "", pi: i, title: (pli ? "Postal Life Insurance" : MH_TYPES[p.type][0]) + ": little cover for a large premium",
             freedYear: mhN(p.prem), coverGain: 0,
-            line: mhRs(e.cpk) + " of cover per ₹1,000 of premium; term buys about " + mhRs(c.cpk) + ". At a typical " + c.irr + "% return it earns about " + (e.real < 0 ? "−" : "") + Math.abs(e.real).toFixed(1) + "% a year after " + c.infl + "% inflation.",
+            line: mhRs(e.cpk) + " of cover per ₹1,000 of premium; " + (c.cpk ? "your term quote buys " + mhRs(c.cpk) : "a term quote shows what the same premium buys") + ". At a typical " + c.irr + "% return it earns about " + (e.real < 0 ? "−" : "") + Math.abs(e.real).toFixed(1) + "% a year after " + c.infl + "% inflation.",
             ctx: { p: p, e: e } });
       }
-      if (p.type === "ulip" && mhN(p.prem) > 0 && mhN(p.sa) / mhN(p.prem) * 1000 < c.cpk / 10)
+      // with no term quote typed: flag cover under 10 years of premium (the floor IRDAI's ULIP rules set for younger buyers, by reference)
+      if (p.type === "ulip" && mhN(p.prem) > 0 && (c.cpk ? mhN(p.sa) / mhN(p.prem) * 1000 < c.cpk / 10 : mhN(p.sa) < 10 * mhN(p.prem)))
         add({ issue: "ulip-cover", tier: 2, where: "", pi: i, title: "ULIP: little cover for a large premium", freedYear: 0, coverGain: 0,
-          line: mhRs(mhN(p.sa) / mhN(p.prem) * 1000) + " of cover per ₹1,000 of premium; term buys about " + mhRs(c.cpk) + ".", ctx: { p: p } });
+          line: mhRs(mhN(p.sa) / mhN(p.prem) * 1000) + " of cover per ₹1,000 of premium; " + (c.cpk ? "your term quote buys " + mhRs(c.cpk) + "." : "a term quote shows what the same premium buys."), ctx: { p: p } });
     });
     // two personal base health policies that cover the same person: keep the older (its waiting periods are served), fold the newer into a super top-up
     var hb = c.policies.map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return x.p.type === "health" && !x.p.emp && x.p.st !== "applied"; });
@@ -3195,9 +3197,9 @@
     hb.forEach(function (x, j) { hb.slice(j + 1).forEach(function (y) {
       var mx = MH_MEMBERS[x.p.who] || ["me"], my = MH_MEMBERS[y.p.who] || ["me"]; if (!mx.some(function (m) { return my.indexOf(m) > -1; })) return;
       var older = (llParse(x.p.start) || 0) <= (llParse(y.p.start) || 0) ? x : y, newer = older === x ? y : x; if (seen[newer.i]) return; seen[newer.i] = 1;
-      var stuCost = mhN(newer.p.sa) / 1000000 * c.stu;
-      add({ issue: "health-overlap", tier: 2, where: "", pi: newer.i, title: "Two health policies cover the same people", freedYear: mhN(newer.p.prem) - stuCost, coverGain: 0,
-        line: "Policies " + (older.i + 1) + " and " + (newer.i + 1) + " overlap. Keeping both buys the same first rupees of cover twice.", ctx: { older: older, newer: newer, stuCost: stuCost } });
+      var stuCost = c.stu ? mhN(newer.p.sa) / 1000000 * c.stu : null;   // null: no quote typed, so no saving is claimed
+      add({ issue: "health-overlap", tier: 2, where: "", pi: newer.i, title: "Two health policies cover the same people", freedYear: stuCost === null ? 0 : mhN(newer.p.prem) - stuCost, coverGain: 0,
+        line: "Policies " + (older.i + 1) + " and " + (newer.i + 1) + " overlap. Keeping both buys the same first rupees of cover twice." + (stuCost === null ? " A super top-up quote shows what you would save." : ""), moveLine: stuCost === null ? "Saving: the newer premium less a super top-up quote" : "", ctx: { older: older, newer: newer, stuCost: stuCost } });
     }); });
     if (c.idle > Math.max(c.gapM, 1)) {
       var inSav = Math.min(c.idle, c.savBal);
@@ -3313,11 +3315,12 @@
     "health-merge": { title: "At the newer policy's renewal, keep the older one and add a super top-up", effort: "at renewal", time: "at its renewal", risk: "low, if the super top-up is issued first", reversible: false, where: "",
       source: "Health insurance practice: the older policy has served its waiting periods; a super top-up adds cover above a deductible for less.",
       preconditions: function (c) { return !!(c.newer && c.newer.p); },
-      impact: function (c) { var fy = mhN(c.newer.p.prem) - c.stuCost;
-        return { rupeesPerMonth: fy > 0 ? fy / 12 : null, freedYear: fy, coverGain: 0, headline: mhHead(fy, 0) + ", the same cover kept",
+      impact: function (c) { var q = c.stuCost !== null && c.stuCost !== undefined, fy = q ? mhN(c.newer.p.prem) - c.stuCost : 0;
+        return { rupeesPerMonth: fy > 0 ? fy / 12 : null, freedYear: fy, coverGain: 0, headline: q ? mhHead(fy, 0) + ", the same cover kept" : "The same cover kept, for the newer premium less a super top-up quote",
           note: "Do not let the newer policy lapse until the super top-up is issued. If it has the better terms (no room-rent cap, restoration), keep it and port the older one into it instead.",
-          how: "Freed = the newer premium " + mhRs(c.newer.p.prem) + " − a super top-up of " + mhRs(c.newer.p.sa) + " at about " + mhRs(c.stu) + " per ₹10 lakh = " + mhRs(c.stuCost) + "." }; },
-      assumes: function (c) { return c.benchSet.stu ? [] : [["stu", mhRs(c.stu) + " a year per ₹10 lakh of super top-up"]]; },
+          how: q ? "Freed = the newer premium " + mhRs(c.newer.p.prem) + " − a super top-up of " + mhRs(c.newer.p.sa) + " at your quote of " + mhRs(c.stu) + " per ₹10 lakh = " + mhRs(c.stuCost) + "."
+            : "Freed = the newer premium " + mhRs(c.newer.p.prem) + " − a super top-up quote for " + mhRs(c.newer.p.sa) + " of cover. Type the quote under Assumptions to see the figure." }; },
+      assumes: function () { return []; },
       doIt: function () { return { kind: "copy", label: "Copy what to ask for", text: "Super top-up: what to ask for in a quote\n\n- Cover above a deductible equal to your base cover\n- No room-rent cap and no disease-wise sub-limits\n- Pre-existing illness waiting period: as short as offered\n- Issued before the policy you drop is allowed to lapse" }; } },
     // F14: with no base policy, a base family floater first; a super top-up only above a base that exists. No premium figure:
     // insurance prices were not researched, so the person gets quotes (the audit marks every premium here unverified).
@@ -3448,7 +3451,7 @@
     return '<details class="gm-mh-bench" style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700">Assumptions · each has a default you can change</summary>'
       + (c.local ? '<label class="f-label">Your city</label><div data-mk="tier" style="display:flex;gap:6px">' + tb(1, "Metro") + tb(2, "Tier 2") + tb(3, "Smaller") + '</div>' : "")
       + f("irr", "Typical return inside an endowment or PLI policy (%)", "5 (planners see 4 to 6)") + f("infl", "Long-run inflation (%)", "6") + f("alt", "What freed money could earn (%)", "7")
-      + f("cpk", "Term cover per ₹1,000 of premium at your age (₹)", mhRs(mhCpkFor(c.age || 35))) + f("stu", "Super top-up premium per ₹10 lakh (₹ a year)", mhRs(mhStuFor(c.age || 35)))
+      + f("cpk", "Term cover per ₹1,000 of premium at your age (₹)", "from a term quote you got") + f("stu", "Super top-up premium per ₹10 lakh (₹ a year)", "from a quote you got")
       + f("drag", "Extra yearly cost of a regular plan (%)", "0.75") + f("floor", "Your own health-cover floor (₹)", mhRs(c.floor)) + '</details>';
   }
   /* ── Ready for the big waves (queue horizon-waves, slices 1 and 1b; owner 2026-11-25) ──────────────────────────
@@ -4462,6 +4465,12 @@
     var ef = sum(function (x) { return x.label === "Emergency fund"; }), sip = sum(function (x) { return x.label === "SIP"; });
     var pinIn = model.nodes.reduce(function (a, n) { return a + (n.id === "pin" ? n.value : 0); }, 0);
     var base = Math.max(0, num(model.net) + pinIn), typed = num(l.fEF) > 0 || num(l.fSip) > 0;
+    // EPF (from your pay), owner 2026-12-21: the employee's share is 12% of basic pay (the EPF Act, 1952, section 6, cited by
+    // reference). It leaves before the take-home, so it joins both the saving and the base. A payslip figure typed once (fEpf,
+    // household) wins; else 12% of a basic pay the profile holds. Unknown: 0, nothing assumed.
+    var bp = pr.partner && typeof pr.partner === "object" ? num(pr.partner.basic) : 0, bm = num(pr.basic);
+    var epfAll = num(l.fEpf) > 0 ? num(l.fEpf) : Math.round(0.12 * (bm + bp));
+    var epfView = num(l.fEpf) > 0 ? null : Math.round(0.12 * (model.view === "me" ? bm : model.view === "partner" ? bp : bm + bp));
     var fixed = living + emi, spend = fixed + family, save = ef + sip;
     var rest = Math.max(0, base - spend - ending - save), known = typed || rest <= 0;   // nothing left over: nothing is unaccounted
     var pc = function (v) { return base > 0 ? Math.round(v / base * 100) : 0; };
@@ -4471,9 +4480,12 @@
     var two = typeof gmEarners === "function" && gmEarners(pr) === 2, mine = typeof gmMine === "function" ? gmMine(pr) : {}, part = two && typeof gmPartner === "function" ? gmPartner(pr) : {};
     var houseNet = (num(mine.net) || num(pr.net)) + num(part.net), vNet = model.view === "me" ? (num(mine.net) || num(pr.net)) : model.view === "partner" ? num(part.net) : houseNet;
     var share = model.view === "household" ? 1 : (houseNet > 0 ? Math.min(1, vNet / houseNet) : 1);
+    var epf = epfView !== null ? epfView : Math.round(epfAll * share);
+    if (epf > 0) { base += epf; save += epf; }
     var bufMonths = rw ? rw.target : 6, bufMonthly = Math.round(rw && rw.gapM > 0 ? rw.gapM * share : spend);
     var liquid = Math.round((rw ? rw.liquid : Math.max(0, num(pr.sav))) * share), bufTarget = bufMonths * bufMonthly;
-    return { view: model.view, base: base, baseName: model.view === "partner" ? "partner's take-home" : model.view === "me" ? "your take-home" : "take-home",
+    return { view: model.view, base: base, baseName: (model.view === "partner" ? "partner's take-home" : model.view === "me" ? "your take-home" : "take-home") + (epf > 0 ? " plus EPF" : ""),
+      epf: epf, saveParts: [["Emergency fund", ef], ["SIP", sip], ["EPF (from your pay)", epf]].filter(function (x) { return x[1] > 0; }),
       living: living, emi: emi, family: family, fixed: fixed, fixedPct: pc(fixed), spend: spend,
       known: known, save: known ? save : null, savePct: known ? pc(save) : null,
       unknown: known ? 0 : rest, free: known ? rest : null, freePct: known ? pc(rest) : null,
@@ -4484,6 +4496,17 @@
       ending: ending, starter: bufMonthly, model: model };
   }
   window.gmMoneyView = function (view) { return window.P ? gmMoneyView(window.P, life(), view || "household") : null; };
+  /* ONE saving rate for every screen (owner 2026-12-21, #731 review): gmMoneyView's named saving (emergency fund + SIP + EPF
+     from your pay) over its base (take-home, plus EPF when known). With no profile, the Life map's own take-home. pct is null
+     while the money is not named (audit F2); callers that store a number use pctOr0. */
+  function gmSaveRate(l) {
+    l = l || life();
+    var V = null; try { V = window.P && profOK() && !P.example ? gmMoneyView(window.P, l, "household") : null; } catch (e) { V = null; }
+    if (V && V.base > 0) return { pct: V.known ? V.savePct : null, pctOr0: V.known ? V.savePct : 0, base: V.base, epf: V.epf, baseName: V.baseName };
+    var inc = num(l.minc), pc = inc ? Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) : 0;
+    return { pct: pc, pctOr0: pc, base: inc, epf: 0, baseName: "take-home" };
+  }
+  window.gmSaveRate = gmSaveRate;
   /* ONE cushion (2026-12-17): months, the money and the base, for every screen that says how long savings last. */
   function gmCushion(view) {
     if (!window.P || P.example) return null;
@@ -4509,9 +4532,10 @@
       rows.push({ key: key, label: label, value: o.value, base: o.base, amount: L.amt, band: L.bandWords, gap: L.gap, gapValue: L.gapValue,
         inBand: L.inBand, status: L.status, sentence: L.sentence, fix: "" });
     };
-    add("saving rate", "Saving rate", { value: V.known ? V.save : 0, base: net, baseName: "take-home", lo: 15, hi: 20, kind: "floor" });
-    add("fixed costs", "Fixed costs", { value: V.fixed, base: net, baseName: "take-home", lo: 50, hi: 60, kind: "ceiling" });
-    add("emi load", "EMI load", { value: emi, base: net, baseName: "take-home", lo: 0, hi: 40, kind: "ceiling" });
+    var bn = V.epf > 0 ? "take-home plus EPF" : "take-home";   // one base on every row
+    add("saving rate", "Saving rate", { value: V.known ? V.save : 0, base: net, baseName: bn, lo: 15, hi: 20, kind: "floor" });
+    add("fixed costs", "Fixed costs", { value: V.fixed, base: net, baseName: bn, lo: 50, hi: 60, kind: "ceiling" });
+    add("emi load", "EMI load", { value: emi, base: net, baseName: bn, lo: 0, hi: 40, kind: "ceiling" });
     var bufLo = V.bufMonths * 100, bufHi = Math.max(1200, bufLo);
     add("emergency months", "Emergency fund", { value: liquid, base: spendM, baseName: "monthly spending", lo: bufLo, hi: bufHi, kind: "range" });
     // Money nobody has named is not saving: the row says so in rupees and asks one question, with no verdict (F2).
@@ -4928,7 +4952,7 @@
     var pr = profOK() ? P : null, raw = G("gm_life", {});
     var V = gmMoneyView(pr || {}, raw, view), base = V.base;   // one money view: the same figures as the vital few and the steps
     var nm = ownNames();
-    var basePhrase = (view === "partner" ? ("of " + esc(nm.partner) + "'s take-home") : "of your take-home") + " (" + gmRupee(base) + ")";
+    var basePhrase = (view === "partner" ? ("of " + esc(nm.partner) + "'s take-home") : "of your take-home") + (V.epf > 0 ? " plus EPF" : "") + " (" + gmRupee(base) + ")";
     // A band meter: the healthy range is a soft grey band; your value is a dot; only the status word carries colour.
     function meter(label, val, lo, hi, kind, note) {
       var health = function (L) { return kind === "range" ? L.band + " (" + lo + "\u2013" + hi + "%)" : L.bandWords + " (" + (kind === "ceiling" ? hi : lo) + "%)"; };
@@ -4998,7 +5022,7 @@
     var viewName = function (id) { return id === "me" ? "You" : id === "partner" ? "Partner" : "Household"; };
 
     var F = [["fFixed", "Fixed costs — rent, EMIs, bills, groceries (" + gmCurSign() + ")"], ["fLoan", "Family loan repayment (" + gmCurSign() + ")"],
-    ["fEF", "To emergency fund (" + gmCurSign() + ")"], ["fSip", "To SIP / investments (" + gmCurSign() + ")"], ["minc", "Monthly take-home (" + gmCurSign() + ")"]];
+    ["fEF", "To emergency fund (" + gmCurSign() + ")"], ["fSip", "To SIP / investments (" + gmCurSign() + ")"], ["fEpf", "EPF from your pay, on the payslip, optional (" + gmCurSign() + ")"], ["minc", "Monthly take-home (" + gmCurSign() + ")"]];
     var color = gmFlowColors(model), profLabels = {};
     if (fixedFromP) profLabels["Living costs"] = true;
     (pr && pr.loans || []).forEach(function (x, i) { if (num(x && x.emi) > 0) profLabels[loanFlowName(x, i)] = true; });
@@ -5151,7 +5175,7 @@
     var cu = gmCushion();   // the one cushion (gmMoneyView), the same months every screen shows
     var runway = cu && cu.liquid > 0 ? (cu.monthly > 0 ? cu.exact : 999) : (!cu && fixed ? ef / fixed : 0), rwAim = cu ? cu.target : rw ? rw.target : 6;
 
-    var inc = num(l.minc), save = inc ? Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) : 0;
+    var inc = num(l.minc), sr0 = gmSaveRate(l), save = sr0.pctOr0;   // the one saving rate (EPF included when known)
     if (M && M.save !== null) save = M.save;
     var saveUnknown = !!(M && !M.saveKnown && M.unknown > 0);   // money nobody has named: "not known yet", never a rate (audit F2)
     if (saveUnknown) save = 0;
@@ -5169,7 +5193,7 @@
       { l: "Today", v: d3 + "/3", u: "done", c: d3 === 3 ? "var(--green)" : d3 ? "var(--amber)" : "var(--red)", t: "today" },
       { l: "Stack", v: hit + "/" + tot, u: "steps done", pct: stackPct, c: stackPct >= 80 ? "var(--green)" : stackPct >= 40 ? "var(--amber)" : "var(--red)", t: "stack" },
       { deps: ["fFixed", "ef"], l: "Runway", u: "months", v: runway ? (runway > 120 ? "120+" : runway.toFixed(1)) : "\u2014", c: !runway ? "var(--muted)" : runway >= rwAim ? "var(--green)" : runway >= rwAim / 2 ? "var(--amber)" : "var(--red)", t: "life" },
-      { deps: ["minc", "fEF", "fSip"], l: "Saving", u: saveUnknown ? "not known yet" : "of income saved", uAlways: saveUnknown, v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
+      { deps: ["minc", "fEF", "fSip"], l: "Saving", u: saveUnknown ? "not known yet" : "of " + (sr0.epf > 0 ? "take-home plus EPF" : "take-home") + " saved", uAlways: saveUnknown, v: !save ? "\u2014" : saveBad ? "check" : save + "%", c: saveBad ? "var(--amber)" : save >= 20 ? "var(--green)" : save >= 15 ? "var(--amber)" : "var(--red)", t: "life" },
       // A long-horizon number (kz1-networth-red): below the age benchmark it is "building", calm, with the distance in plain words;
       // it never reads as an alarm on Today. Red and amber stay for the near-term risks above.
       { deps: [], l: "Retirement savings", long: true, u: onT ? "on track for your age: " + rl(onT) : "not known yet", uAlways: !onT, v: onT ? rl(held) : "\u2014",
@@ -5327,9 +5351,9 @@
     var cu = gmCushion(), mv = profOK() ? gmMoneyView(P, G("gm_life", {}), "household") : null;   // the one cushion and saving rate
     if (cu && cu.monthly > 0) d.runway = { v: cu.months.toFixed(1), u: "months", label: "Emergency runway", src: cu.how };
     else if (fixed && ef) d.runway = { v: (ef / fixed).toFixed(1), u: "months", label: "Emergency runway", src: "Emergency fund ÷ monthly fixed costs" };
-    if (mv && mv.base > 0) d.savRate = mv.known ? { v: mv.savePct, u: "%", label: "Savings rate", src: "named saving (to emergency fund + to SIP) ÷ " + gmRsX(mv.base) + " take-home" }
+    if (mv && mv.base > 0) d.savRate = mv.known ? { v: mv.savePct, u: "%", label: "Savings rate", src: "named saving (to emergency fund + to SIP" + (mv.epf > 0 ? " + EPF from your pay" : "") + ") ÷ " + gmRsX(mv.base) + " take-home" + (mv.epf > 0 ? " plus EPF" : "") }
       : { v: "not known yet", u: "", label: "Savings rate", src: gmRsX(mv.unknown) + " a month is not tracked: say where it goes" };
-    else if (minc) d.savRate = { v: Math.round((num(l.fEF) + num(l.fSip)) / minc * 100), u: "%", label: "Savings rate", src: "(to emergency fund + to SIP) ÷ take-home" };
+    else if (minc) d.savRate = { v: gmSaveRate(l).pctOr0, u: "%", label: "Savings rate", src: "(to emergency fund + to SIP) ÷ take-home" };
 
     // --- education corpus gap: required SIP vs what is actually going out ---
     var k1 = (l.k1 === "" || l.k1 === undefined) ? null : num(l.k1);
@@ -7325,7 +7349,8 @@
     fFixed:[0,  5000000, "\u20b9 per month"],
     fLoan: [0,  5000000, "\u20b9 per month"],
     fEF:   [0,  5000000, "\u20b9 per month"],
-    fSip:  [0,  5000000, "\u20b9 per month"]
+    fSip:  [0,  5000000, "\u20b9 per month"],
+    fEpf:  [0,  5000000, "\u20b9 per month"]
   };
   // The value actually USED in every derived calculation. saneWarn only *tells* you a number is
   // off; it did nothing to stop the arithmetic using it, so an age of 200 or expenses typed as
@@ -7660,8 +7685,7 @@
   function driftSnap() {
     var t = G("gm_trail", {}), ymNow = ymd().slice(0, 7), l = life();
     if (!t[ymNow]) {
-      var inc = num(l.minc);
-      t[ymNow] = { sav: inc ? Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) : 0, fixed: num(l.fFixed) };
+      t[ymNow] = { sav: gmSaveRate(l).pctOr0, fixed: num(l.fFixed) };   // the one saving rate, EPF included when known
       var keys = Object.keys(t).sort(); while (keys.length > 13) { delete t[keys.shift()]; }
       S_("gm_trail", t);
     }
@@ -7670,9 +7694,9 @@
   function driftHTML() {
     var t = driftSnap(), keys = Object.keys(t).sort(), l = life();
     if (keys.length < 2) return "";
-    var prev = t[keys[keys.length - 2]], inc = num(l.minc);
-    if (!prev || !inc) return "";
-    var savNow = Math.round((num(l.fEF) + num(l.fSip)) / inc * 100);
+    var prev = t[keys[keys.length - 2]], sr = gmSaveRate(l);
+    if (!prev || !(sr.base > 0)) return "";
+    var savNow = sr.pctOr0;
     var msgs = [];
     if (prev.sav && savNow < prev.sav - 5)
       msgs.push("Savings rate has slipped from " + prev.sav + "% to " + savNow + "% since last month."
@@ -7723,8 +7747,8 @@
       }
       lines.push("Habits this week: " + hits + "/" + slots + " check-ins.");
     }
-    var inc = num(l.minc);
-    if (inc) lines.push("Savings rate on current numbers: " + Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) + "%.");
+    var sr = gmSaveRate(l);
+    if (sr.base > 0 && sr.pct !== null) lines.push("Savings rate on current numbers: " + sr.pct + "% of " + sr.baseName + ".");
     var exp = G("gm_last_export", null);
     if (exp) lines.push("Last backup: " + exp + ".");
     var fails = G("gm_sync_fails", 0);
@@ -7792,7 +7816,7 @@
      the structure that forces a decision out of a review. */
   function scqa() {
     var l = life(), st = emaUpdate(), out = { s: [], c: [], q: "", a: "" };
-    var inc = num(l.minc), sav = inc ? Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) : 0;
+    var sav = gmSaveRate(l).pctOr0;   // the one saving rate
 
     // SITUATION — the stable facts, agreed and uncontested
     var weak = [];
@@ -13249,10 +13273,10 @@
     // a money drift, said in rupees-free plain words; the diagnosis waits under How we worked this out
     try {
       if (!inRecovery()) {
-        var t = driftSnap(), keys = Object.keys(t).sort(), l = life(), inc = num(l.minc);
+        var t = driftSnap(), keys = Object.keys(t).sort(), l = life(), sr = gmSaveRate(l);
         var prev = keys.length >= 2 ? t[keys[keys.length - 2]] : null;
-        if (prev && inc) {
-          var savNow = Math.round((num(l.fEF) + num(l.fSip)) / inc * 100);
+        if (prev && sr.base > 0) {
+          var savNow = sr.pctOr0;
           if (prev.sav && savNow < prev.sav - 5)
             c.push({ id: "drift-sav", score: 68, text: "You are saving less than last month", why: "You kept " + prev.sav + "% of what comes in last month; this month it is " + savNow + "% of it.",
               btn: "Look at my money", act: "gmNavGo('money')", how: TREES.sav });
