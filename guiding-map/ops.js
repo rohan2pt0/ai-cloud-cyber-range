@@ -4496,6 +4496,17 @@
       ending: ending, starter: bufMonthly, model: model };
   }
   window.gmMoneyView = function (view) { return window.P ? gmMoneyView(window.P, life(), view || "household") : null; };
+  /* ONE saving rate for every screen (owner 2026-12-21, #731 review): gmMoneyView's named saving (emergency fund + SIP + EPF
+     from your pay) over its base (take-home, plus EPF when known). With no profile, the Life map's own take-home. pct is null
+     while the money is not named (audit F2); callers that store a number use pctOr0. */
+  function gmSaveRate(l) {
+    l = l || life();
+    var V = null; try { V = window.P && profOK() && !P.example ? gmMoneyView(window.P, l, "household") : null; } catch (e) { V = null; }
+    if (V && V.base > 0) return { pct: V.known ? V.savePct : null, pctOr0: V.known ? V.savePct : 0, base: V.base, epf: V.epf, baseName: V.baseName };
+    var inc = num(l.minc), pc = inc ? Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) : 0;
+    return { pct: pc, pctOr0: pc, base: inc, epf: 0, baseName: "take-home" };
+  }
+  window.gmSaveRate = gmSaveRate;
   /* ONE cushion (2026-12-17): months, the money and the base, for every screen that says how long savings last. */
   function gmCushion(view) {
     if (!window.P || P.example) return null;
@@ -5164,7 +5175,7 @@
     var cu = gmCushion();   // the one cushion (gmMoneyView), the same months every screen shows
     var runway = cu && cu.liquid > 0 ? (cu.monthly > 0 ? cu.exact : 999) : (!cu && fixed ? ef / fixed : 0), rwAim = cu ? cu.target : rw ? rw.target : 6;
 
-    var inc = num(l.minc), save = inc ? Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) : 0;
+    var inc = num(l.minc), save = gmSaveRate(l).pctOr0;   // the one saving rate (EPF included when known)
     if (M && M.save !== null) save = M.save;
     var saveUnknown = !!(M && !M.saveKnown && M.unknown > 0);   // money nobody has named: "not known yet", never a rate (audit F2)
     if (saveUnknown) save = 0;
@@ -5342,7 +5353,7 @@
     else if (fixed && ef) d.runway = { v: (ef / fixed).toFixed(1), u: "months", label: "Emergency runway", src: "Emergency fund ÷ monthly fixed costs" };
     if (mv && mv.base > 0) d.savRate = mv.known ? { v: mv.savePct, u: "%", label: "Savings rate", src: "named saving (to emergency fund + to SIP" + (mv.epf > 0 ? " + EPF from your pay" : "") + ") ÷ " + gmRsX(mv.base) + " take-home" + (mv.epf > 0 ? " plus EPF" : "") }
       : { v: "not known yet", u: "", label: "Savings rate", src: gmRsX(mv.unknown) + " a month is not tracked: say where it goes" };
-    else if (minc) d.savRate = { v: Math.round((num(l.fEF) + num(l.fSip)) / minc * 100), u: "%", label: "Savings rate", src: "(to emergency fund + to SIP) ÷ take-home" };
+    else if (minc) d.savRate = { v: gmSaveRate(l).pctOr0, u: "%", label: "Savings rate", src: "(to emergency fund + to SIP) ÷ take-home" };
 
     // --- education corpus gap: required SIP vs what is actually going out ---
     var k1 = (l.k1 === "" || l.k1 === undefined) ? null : num(l.k1);
@@ -7674,8 +7685,7 @@
   function driftSnap() {
     var t = G("gm_trail", {}), ymNow = ymd().slice(0, 7), l = life();
     if (!t[ymNow]) {
-      var inc = num(l.minc);
-      t[ymNow] = { sav: inc ? Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) : 0, fixed: num(l.fFixed) };
+      t[ymNow] = { sav: gmSaveRate(l).pctOr0, fixed: num(l.fFixed) };   // the one saving rate, EPF included when known
       var keys = Object.keys(t).sort(); while (keys.length > 13) { delete t[keys.shift()]; }
       S_("gm_trail", t);
     }
@@ -7684,9 +7694,9 @@
   function driftHTML() {
     var t = driftSnap(), keys = Object.keys(t).sort(), l = life();
     if (keys.length < 2) return "";
-    var prev = t[keys[keys.length - 2]], inc = num(l.minc);
-    if (!prev || !inc) return "";
-    var savNow = Math.round((num(l.fEF) + num(l.fSip)) / inc * 100);
+    var prev = t[keys[keys.length - 2]], sr = gmSaveRate(l);
+    if (!prev || !(sr.base > 0)) return "";
+    var savNow = sr.pctOr0;
     var msgs = [];
     if (prev.sav && savNow < prev.sav - 5)
       msgs.push("Savings rate has slipped from " + prev.sav + "% to " + savNow + "% since last month."
@@ -7737,8 +7747,8 @@
       }
       lines.push("Habits this week: " + hits + "/" + slots + " check-ins.");
     }
-    var inc = num(l.minc);
-    if (inc) lines.push("Savings rate on current numbers: " + Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) + "%.");
+    var sr = gmSaveRate(l);
+    if (sr.base > 0 && sr.pct !== null) lines.push("Savings rate on current numbers: " + sr.pct + "% of " + sr.baseName + ".");
     var exp = G("gm_last_export", null);
     if (exp) lines.push("Last backup: " + exp + ".");
     var fails = G("gm_sync_fails", 0);
@@ -7806,7 +7816,7 @@
      the structure that forces a decision out of a review. */
   function scqa() {
     var l = life(), st = emaUpdate(), out = { s: [], c: [], q: "", a: "" };
-    var inc = num(l.minc), sav = inc ? Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) : 0;
+    var sav = gmSaveRate(l).pctOr0;   // the one saving rate
 
     // SITUATION — the stable facts, agreed and uncontested
     var weak = [];
@@ -13263,10 +13273,10 @@
     // a money drift, said in rupees-free plain words; the diagnosis waits under How we worked this out
     try {
       if (!inRecovery()) {
-        var t = driftSnap(), keys = Object.keys(t).sort(), l = life(), inc = num(l.minc);
+        var t = driftSnap(), keys = Object.keys(t).sort(), l = life(), sr = gmSaveRate(l);
         var prev = keys.length >= 2 ? t[keys[keys.length - 2]] : null;
-        if (prev && inc) {
-          var savNow = Math.round((num(l.fEF) + num(l.fSip)) / inc * 100);
+        if (prev && sr.base > 0) {
+          var savNow = sr.pctOr0;
           if (prev.sav && savNow < prev.sav - 5)
             c.push({ id: "drift-sav", score: 68, text: "You are saving less than last month", why: "You kept " + prev.sav + "% of what comes in last month; this month it is " + savNow + "% of it.",
               btn: "Look at my money", act: "gmNavGo('money')", how: TREES.sav });

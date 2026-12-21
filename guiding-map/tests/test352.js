@@ -67,6 +67,22 @@ setTimeout(() => {
     const field = dE.window.document.querySelector('#sections input[aria-label^="EPF from your pay"]');
     ok("one optional field, in Edit the numbers, no new form", !!field && !!field.closest("details"), field && field.getAttribute("aria-label"));
 
+    // 2b. one saving rate on every screen once EPF is known (#731 review): Money, Pillars/Scorecard, Today, the Life map's tile,
+    // the monthly snapshot and the one helper every other screen reads
+    const wE = dE.window, want = vE.savePct;
+    ok("the expected rate is the EPF-inclusive one", want === 19, want);
+    const eng = wE.engine();
+    ok("Pillars/Scorecard: the same saving rate", eng.savRate === want, eng.savRate);
+    ok("Today (gmMoney): the same saving rate", wE.gmMoney().save === want, wE.gmMoney().save);
+    ok("the one helper: the same rate, the same base", wE.gmSaveRate().pct === want && wE.gmSaveRate().base === vE.base, JSON.stringify(wE.gmSaveRate()));
+    wE.localStorage.removeItem("gm_trail"); wE.goTab("today"); wE.goTab("ops");
+    const trail = JSON.parse(wE.localStorage.getItem("gm_trail") || "{}"), snap = trail[Object.keys(trail).sort().pop()];
+    ok("the monthly snapshot stores the same rate", !!snap && snap.sav === want, JSON.stringify(trail));
+    const vb = wE.document.createElement("div"); vb.innerHTML = wE.gmVitalsHTML();
+    const tile = [...vb.querySelectorAll("*")].filter((x) => /Saving/.test(x.textContent) && /of income saved/.test(x.textContent) && !/Runway/.test(x.textContent)).map((x) => x.textContent).sort((a, b) => a.length - b.length)[0] || "";
+    ok("the vital-few Saving tile (the Life map's trajectory figure) shows the same rate", new RegExp("\\b" + want + "%").test(tile), tile || vb.textContent.slice(0, 200));
+    ok("no screen still adds only the emergency fund and the SIP over the take-home", !/\(num\(l\.fEF\) \+ num\(l\.fSip\)\) \/ (inc|minc)/.test(html.replace(/function gmSaveRate[\s\S]*?window\.gmSaveRate/, "")));
+
     // 3. the jargon baseline is locked at today's lower counts
     const jb = JSON.parse(fs.readFileSync(path.join(__dirname, "jargon-baseline.json"), "utf8")).tabs;
     ok("jargon baseline locked: book 2, life, career and all 0", jb.book === 2 && jb.life === 0 && jb.career === 0 && jb.all === 0, JSON.stringify(jb));
