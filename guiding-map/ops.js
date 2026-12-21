@@ -1297,7 +1297,7 @@
     var go = function () { var d = document.querySelector("details.gm-nums"); if (d) { for (var a = d; a; a = a.parentElement) if (a.tagName === "DETAILS") a.open = true; d.scrollIntoView({ block: "start" }); var i = d.querySelector("input"); if (i) i.focus(); } else editProfile(); };
     if (document.querySelector("details.gm-nums")) go(); else { goTab("life"); setTimeout(go, 60); }
   };
-  function yrsSince(d) { var b = d ? new Date(d) : null; return b && !isNaN(b) ? String(Math.floor((Date.now() - b) / 31557600000)) : ""; }
+  function yrsSince(d) { var a = gmYearsSince(d); return a === null ? "" : String(a); }   // whole calendar years (age-everywhere)
   // Ask once (lifeos-ask-once-numbers, 2026-12-16): income, net worth and the emergency fund live in the profile only.
   // A value typed into the Life map before the profile held it (as a guest, or before set-up; never a worked example's) moves into the empty profile
   // field once, then the old copy goes, so nothing saved is lost and nothing competes. A profile value always wins.
@@ -1520,7 +1520,7 @@
     var tot = M.mix.reduce(function (a, x) { return a + x[1]; }, 0); if (!(tot > 0)) return "";
     var C = ["#8a6d1f", "#1f6f5c", "#2e5c8a", "#6b7280", "#8ab4f8"], NAMES = ["Homes you own", "Retirement (EPF, NPS, PPF)", "Funds and stocks", "Cash and FDs", "Gold"];
     var col = function (n) { var i = NAMES.indexOf(n); return C[i < 0 ? 3 : i]; }, pct = function (v) { return Math.round(v / tot * 100); };
-    var ageNow = window.P && P.dob ? Math.floor((Date.now() - new Date(P.dob)) / 31557600000) : 0;
+    var ageNow = window.P && P.dob ? gmAgeOf(P.dob) : 0;
     var cashExp = M.spend > 0 ? M.spend : (window.P ? num(P.exp) : 0);
     var B = gmMixBands(M.mix, { age: ageNow, monthlyExp: cashExp });
     var bench = 0;   // net worth has no age benchmark (audit F37): retirement savings on track sit on the Life map and Today
@@ -3722,7 +3722,7 @@
     var days = function (d) { return Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - t0) / 864e5); };
     var first = function (n) { return esc(String(n || "").trim().split(" ")[0] || n); };
     var bday = function (dob, who, own) {
-      var b = dob ? new Date(dob) : null; if (!b || isNaN(b)) return;
+      var b = gmLocalDay(dob); if (!b) return;   // the person's own day, never UTC midnight (a day early in the Americas)
       var nx = new Date(t0.getFullYear(), b.getMonth(), b.getDate()); if (nx < t0) nx = new Date(t0.getFullYear() + 1, b.getMonth(), b.getDate());
       var age = nx.getFullYear() - b.getFullYear();
       out.push({ d: nx, kind: "birthday", t: own ? "Your birthday" : who + " turns " + age, s: own ? "A year to look back on, and one to plan." : "A call, a note or a small plan. Decide this week." });
@@ -10476,13 +10476,18 @@
   }
   window.gmMinCtc = function (i, need) { var c = car(); return minCtc(c.offers[i], c, need || curWealth(c)); };
 
-  function monthsBetween(a, b) { return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(); }
   function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
   function addMonths(d, n) { var x = new Date(d.getTime()); x.setMonth(x.getMonth() + n); return x; }
   function pd(s) { if (!s) return null; var p = String(s).split("-"); var d = new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1); return isNaN(d) ? null : d; }
   function lastDay(c) { var s = pd(c.cfg.noticeStart); return s ? addDays(addMonths(s, cfgv(c, "noticeMonths", 3)), -1) : null; }
   function joinDay(c) { return pd(c.cfg.join) || (lastDay(c) ? addDays(lastDay(c), 1) : null); }
-  function ageNow(c) { var b = pd(c.cfg.birth); if (!b) return num(life().age) || 0; return Math.floor(monthsBetween(b, new Date()) / 12); }
+  // Age by the calendar day (age-everywhere): Career keeps only the birth month, so the profile's full birth date is used when it
+  // is the same month; a month alone counts from its first day.
+  function ageNow(c) {
+    var b = pd(c.cfg.birth); if (!b) return num(life().age) || 0;
+    var full = profOK() && P.dob && String(P.dob).slice(0, 7) === String(c.cfg.birth).slice(0, 7) ? gmYearsSince(P.dob) : null;
+    return full !== null ? full : gmYearsSince(b);
+  }
 
   // What the household needs from you each month, the runway if your pay stops, and the SIP that reaches FI on time.
   function needs(c) {
@@ -17866,8 +17871,7 @@
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function day(t) { var d = t instanceof Date ? t : t ? new Date(t) : new Date(); return isNaN(d) ? new Date() : d; }
   function ageOn(dob, t) {
-    var b = dob ? new Date(dob) : null; if (!b || isNaN(b)) return null;
-    var a = t.getFullYear() - b.getFullYear(); if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) a--;
+    var a = gmYearsSince(dob, t); if (a === null) return null;
     return a >= 0 && a < 120 ? a : null;
   }
   function first(n, d) { var s = String(n || "").trim().split(/\s+/)[0]; return s && s !== "My" ? s.slice(0, 24) : d; }
