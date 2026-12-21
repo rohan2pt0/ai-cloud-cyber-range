@@ -25,7 +25,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 DOORS = (
     "", "docs/", "docs/securax/138-ARCHITECTURE-MAP/",
     "app/", "app/map.html", "app/hub.html", "vantage/", "command/",
-    "portal/", "portal/estate-map.html", "portal/cockpit.html",
+    "portal/", "portal/estate-map.html", "portal/cockpit.html", "portal/navigator.html",
+    "assurance/",
 )
 
 

@@ -24,9 +24,11 @@ setTimeout(() => {
     const d = r.dom.window.document, doors = [...d.querySelectorAll("#apps a.card")].map(a => a.getAttribute("href"));
     ok(hosts[i] + ": phone mode on a static host even when /_up/ answers 200", doors.includes("../portal/estate-map.html") && /without a laptop/i.test(d.getElementById("postureText").textContent), doors.join(" "));
     ok(hosts[i] + ": the architecture map is a door", doors.includes("../docs/securax/138-ARCHITECTURE-MAP/"));
+    ok(hosts[i] + ": the cyber range results are a door", doors.includes("../assurance/"));
     ok(hosts[i] + ": no door needs a home machine", !doors.some(h => /\.localhost/.test(h)), doors.join(" "));
   });
   const hd = home.dom.window.document;
+  ok("a home machine never links the hosted-only cyber range results", ![...hd.querySelectorAll("a")].some(a => /assurance/.test(a.getAttribute("href") || "")));
   ok("a home machine's address still probes its services (no phone mode)", home.probes.some(u => u.indexOf("/_up/") === 0) && !/without a laptop/i.test(hd.getElementById("postureText").textContent));
   // All apps lives once, in the Menu
   const ops = fs.readFileSync(path.join(__dirname, '..', 'ops.js'), 'utf8');

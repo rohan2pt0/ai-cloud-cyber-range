@@ -155,11 +155,49 @@ details ul{{margin:.6rem 0 0;padding-left:1.2rem}}
     return out
 
 
+NOT_READY = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI assurance at a glance</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f7f5;--ink:#1c1c1e;--muted:#55555b}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--ink:#f2f3f5;--muted:#b7bcc4}}
+body{margin:0;padding:2rem 1rem 3rem;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:46rem;margin:0 auto}
+h1{font-size:1.8rem;line-height:1.2;margin:0 0 .4rem}
+p{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>AI assurance at a glance</h1>
+<p>The latest cyber range results are not ready on this build. They come back with the next site build.</p>
+</main>
+</body>
+</html>
+"""
+
+
+def write_not_ready(out_html: str | pathlib.Path = DEFAULT_OUT) -> pathlib.Path:
+    """A calm page in the results' place when a check could not run, so a link to it never breaks."""
+    out = pathlib.Path(out_html)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(NOT_READY, encoding="utf-8")
+    return out
+
+
 def cli(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("out", nargs="?", default=DEFAULT_OUT, help="path for the static HTML page")
     args = ap.parse_args(argv)
-    main(args.out)
+    try:
+        main(args.out)
+    except SystemExit as failed:
+        write_not_ready(args.out)       # the hosted hub links this page: a failed check leaves a calm page, never a dead link
+        print(failed, file=sys.stderr)
+        return 1
     return 0
 
 
