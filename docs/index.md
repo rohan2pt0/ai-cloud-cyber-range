@@ -17,11 +17,11 @@ It brings chat, a digital twin, a life cockpit, private documents and automation
 
 The latest additions, newest first (the Command Center marks each one New for 30 days):
 
+- **2026-12-21** · [AI Council in the Life OS](securax/14-GUIDING-MAP.md): A week planned, a retirement check or a week's summary in one tap, as a draft you accept or dismiss, while your data stays with you and nothing changes without your yes. `./securax open`
 - **2026-12-09** · [Two-way Microsoft To Do](securax/14-GUIDING-MAP.md): One task list instead of two: what you tick in either place is done in both, and your next steps reach the Microsoft apps you already open every day. `./securax open`
 - **2026-12-09** · [OneNote notes in the Life OS](securax/14-GUIDING-MAP.md): The note you need is found in seconds from the app you already have open, without switching apps or hunting through notebooks. `./securax open`
 - **2026-11-25** · [Money health, with a path for each finding](securax/14-GUIDING-MAP.md): Money that leaks into poor policies and idle cash goes to the cover and goals your family needs, and the mix stays right without constant tinkering. `./securax open`
 - **2026-11-17** · [Calls journal](specs/calls-journal.md): You learn how good your judgement really is, so you trust it where it is good and check it where it is not. `./securax open`
-- **2026-11-13** · [Threats in the news, rehearsed](securax/13-GLOBAL-INTELLIGENCE.md): You rehearse this month's real threats before they reach you or your family, without having to follow the news yourself. `./securax intel threats`
 
 Each line names what it does, in plain words, and the one command that opens it. The light is the guide's status (what the lights mean is below).
 
@@ -64,6 +64,7 @@ Each line names what it does, in plain words, and the one command that opens it.
 | 🟡 [Accurate answers without prompt engineering](securax/89-ACCURATE-ANSWERS-WITHOUT-PROMPT-ENGINEERING.md) | Every question reaches the AI with today's date and the rules a careful expert would write: never make things up, say "I don't know", flag what may have changed, show the working. A weak model says so, and a weekly check catches an AI that starts to guess. | `./securax ai honesty` |
 | 🟡 [Build with open models](securax/83-BUILD-WITH-OPEN-MODELS.md) | Write and fix code with strong open models through the gateway, so your ability to change the estate need not rest on a single AI subscription. Turn it on by adding its CI key; ./securax ai share shows whether it is carrying real work yet. | `./securax opencode` |
 | 🟡 [Ship without Claude Code](securax/98-SHIP-AND-STORE-APPS.md) | The pull-request loop, run by SecuRAX itself: open the PR from the repository's template, watch CI, and when it goes red, gather the failing logs into a brief and let autobuild fix it, one push a round. When everything is green and mergeable, merge and reset the branch. A routine runs it unattended on the always-on machine. | `./securax ship check` |
+| 🟢 [AI Council in the Life OS](securax/14-GUIDING-MAP.md) | In Ask, Your council opens three routines you start with a tap (Plan my next 7 days, Review my retirement progress, Summarise my week) and a row of advisors from the one registry agents/personas.py also reads. Each advisor reads only the parts of your data it needs (Finance reads your money and goals, never your health); one that reads money, health or family runs only on your laptop's own model. The first time, one sentence says what it reads and where it runs, and one tap turns it off. The answer is a proposal: nothing is saved until you tap Add, which checks it first (shape, size, no links, no ID numbers, no certainty claims, no money moves) and counts what it refuses, with Undo. With no laptop, no model or no yes, each routine shows its version worked out on the device, labelled. | `./securax open` |
 
 **Keep it running**
 
