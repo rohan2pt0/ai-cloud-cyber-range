@@ -13463,6 +13463,8 @@
       + ".gm-ask #intelQuestion,.gm-ask #guardQ{font-size:16px;min-height:44px}.gm-ask #guardQ{min-height:64px}.gm-ask-tool .btn,.gm-ask-tool .sx-b-fill{width:auto}"
       + ".gm-ask .info:not(#askOut){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:2px 0 8px!important;font-size:14px;color:var(--muted)}.gm-ask [data-intel-ask].sx-b-fill{margin-top:8px}"
       // the AI Council (2026-12-21): routines as quiet chips, the advisor row, the proposal card; tokens only
+      // no laptop: the quiet "Set up once" line already opens Connection, so its closed fold steps aside for the council (budget unchanged)
+      + ".gm-ask.gm-ask-off #askConn:not([open]){display:none}"
       + ".gm-cn-routines{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}"
       + ".gm-cn-row{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}"
       + ".gm-cn-adv{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;min-height:64px;margin:0;padding:8px 6px;border:0;border-radius:18px;background:transparent;color:var(--text);font:inherit;font-size:13px;cursor:pointer}"
