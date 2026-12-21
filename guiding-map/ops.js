@@ -192,6 +192,11 @@
     var r = null; RITUALS.forEach(function (x) { if (x.id === id) r = x; });
     if (!r) return;
     var log = cadenceLog(); log[r.id] = r.key(new Date()); S_("gm_cadence", log);
+    // the minutes a review took, for Time and energy (bounded: 120 days, at most 200 entries)
+    var tl = G("gm_time_log", []); if (!Array.isArray(tl)) tl = [];
+    tl.push({ d: ymd(), m: +r.mins || 0, a: "plan", w: "rit-" + r.id });
+    var cut = ymd(new Date(Date.now() - 120 * 864e5)); tl = tl.filter(function (x) { return x && x.d >= cut; }).slice(-200);
+    S_("gm_time_log", tl);
     if (window.renderAll) renderAll();
   };
   function dueRituals() { if (inRecovery()) return []; return RITUALS.filter(ritualDue); }
@@ -1093,6 +1098,15 @@
     }
     return null;
   }
+  // The open items of the lowest unfinished layer (the Stack's discipline), for the Eisenhower card: the person sorts nothing by hand.
+  window.gmStackOpen = function () {
+    for (var i = 0; i < STACK.length; i++) {
+      var L = STACK[i], st = stackState()[L.id] || {}, open = [];
+      for (var j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j)) open.push({ layer: L.id, idx: j, text: L.items[j], vital: !!isVital(L.id, j) });
+      if (open.length) return open;
+    }
+    return [];
+  };
   /* ── 25-minute focus block, on Today only (principle: build-the-system) ─────────────────────────
      A light block tied to the one open action, used sparingly: the count lives on this device, four a day
      is the ceiling, and there is nothing to score. The minutes come from the stored start time, so a phone
@@ -1146,6 +1160,14 @@
   function focusFinish(f) {
     focusDisarm();
     var log = focusLog(), k = ymd(); log[k] = (+log[k] || 0) + 1; S_("gm_focus_log", log);
+    // the hour each finished block started, for Time and energy's best hours (bounded: the last 120 days, at most 4 a day)
+    var at = G("gm_focus_at", {}) || {}, h0 = new Date(+f.start || Date.now()).getHours();
+    if (typeof at !== "object" || Array.isArray(at)) at = {};
+    at[k] = (Array.isArray(at[k]) ? at[k] : []).concat([h0]).slice(-FOCUS_MAX);
+    var ak = Object.keys(at).sort(); while (ak.length > 120) delete at[ak.shift()];
+    S_("gm_focus_at", at);
+    var far = { Health: "health", Family: "family", Learning: "learn" }[focusUnesc(f.task)];   // a block given to one life area counts there
+    if (far) { var tl = G("gm_time_log", []); if (!Array.isArray(tl)) tl = []; tl.push({ d: k, m: +f.mins || FOCUS_MINS, a: far, w: "focus" }); S_("gm_time_log", tl.slice(-200)); }
     try { localStorage.removeItem("gm_focus"); } catch (e) { S_("gm_focus", null); }
     _focusDone = { task: f.task || "" };
     focusPaint();
@@ -3380,6 +3402,40 @@
   [["life-cover-gap", ["term-buy"]], ["endow-low-return", ["term-first", "endow-paidup", "endow-surrender", "endow-continue"]], ["ulip-cover", ["term-first", "ulip-review"]],
     ["health-overlap", ["health-merge"]], ["health-below-floor", ["health-base", "health-stu"]], ["cash-idle", ["cash-waterfall"]], ["debt-costly", ["debt-avalanche"]],
     ["fund-regular", ["fund-direct"]], ["alloc-drift", ["alloc-newmoney", "alloc-switch"]]].forEach(function (x) { if (x[1].length) REMEDIES[x[0]] = x[1].map(function (id) { return Object.assign({ id: id }, REM_LIB[id]); }); });
+
+  /* Time and energy (every-issue-has-a-path, owner 2026-12-21): the fixes when deep work is low or a life area got no time in
+     the last 7 days. ctx comes from gmTimeEnergy's result (pure); no price, no AI, nothing invented: minutes are the person's own. */
+  function teFmt(m) { m = Math.max(0, Math.round(+m || 0)); var h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + r + " m" : "") : r + " m"; }
+  Object.assign(REM_LIB, {
+    "deep-two-blocks": { title: function (c) { return "Book two 25-minute focus blocks" + (c.best ? " in your " + c.best : "") + " this week"; },
+      effort: "one call", time: "this week", risk: "low", reversible: true, where: "",
+      source: "The 25-minute block is the Pomodoro technique (Francesco Cirillo); protected, undisturbed time is what grows deep work (Cal Newport, Deep Work, 2016).",
+      preconditions: function (c) { return c.focusOn !== false; },
+      impact: function (c) { return { rupeesPerMonth: null, headline: "Deep work goes from " + teFmt(c.deepMin) + " to " + teFmt((+c.deepMin || 0) + 50) + " a week",
+        how: "Two blocks of 25 minutes, counted the same way as the focus blocks you finished in the last 7 days (" + (+c.blocks || 0) + ")." + (c.best ? " Your best hours come from your own energy check-ins." : "") }; },
+      doIt: function () { return { kind: "call", label: "Start one now", js: "gmFocusStart('Deep work')" }; } },
+    "deep-quiet": { title: "Silence notifications for each block", effort: "one call", time: "today", risk: "low", reversible: true, where: "",
+      source: "Gloria Mark and colleagues, research on interrupted work (CHI 2005 and 2008): each interruption costs time to get back into the task and raises stress.",
+      preconditions: function () { return true; },
+      impact: function () { return { rupeesPerMonth: null, headline: "Fewer breaks inside each block", how: "Do not disturb on the phone for the 25 minutes; the block ends by itself." }; } },
+    "area-floor": { title: function (c) { return "Tick the two-minute floor of " + c.habit + " today"; }, effort: "one call", time: "today", risk: "low", reversible: true, where: "",
+      source: "A two-minute version keeps a habit alive on a busy day (James Clear, Atomic Habits, 2018; BJ Fogg, Tiny Habits, 2019).",
+      preconditions: function (c) { return !!c.habit; },
+      impact: function (c) { return { rupeesPerMonth: null, headline: c.areaName + " gets time again this week", how: "Nothing was recorded for " + c.areaName + " in the last 7 days: no habit ticked, no block, no review." }; },
+      doIt: function () { return { kind: "call", label: "Open Today", js: "gmNavGo('today')" }; } },
+    "area-block": { title: function (c) { return "Give " + c.areaName + " one 25-minute block this week"; }, effort: "one call", time: "this week", risk: "low", reversible: true, where: "",
+      source: "The 25-minute block (the Pomodoro technique, Francesco Cirillo), given to one area on purpose.",
+      preconditions: function (c) { return c.focusOn !== false; },
+      impact: function (c) { return { rupeesPerMonth: null, headline: "+25 minutes for " + c.areaName, how: "The block counts for " + c.areaName + " when it ends." }; },
+      doIt: function (c) { return { kind: "call", label: "Start it now", js: "gmFocusStart('" + ({ health: "Health", family: "Family", learn: "Learning" }[c.area] || "Deep work") + "')" }; } },
+    "area-plan": { title: function (c) { return "Plan hours for " + c.areaName + " in Where your week goes"; }, effort: "one call", time: "this week", risk: "low", reversible: true, where: "",
+      source: "Your own planned hours (the Wheel tab, Where your week goes).",
+      preconditions: function () { return true; },
+      impact: function (c) { return { rupeesPerMonth: null, headline: "A planned slot for " + c.areaName, how: "The week's hours you plan sit beside what you really did here." }; },
+      doIt: function () { return { kind: "call", label: "Plan my week", js: "gmNavGo('wheel')" }; } }
+  });
+  REMEDIES["time-deep-low"] = ["deep-two-blocks", "deep-quiet"].map(function (id) { return Object.assign({ id: id }, REM_LIB[id]); });
+  REMEDIES["time-area-none"] = ["area-floor", "area-block", "area-plan"].map(function (id) { return Object.assign({ id: id }, REM_LIB[id]); });
 
   // ── The card ──
   function mhFixCtx(c, f, k) { return Object.assign({}, c, f.ctx || {}, { key: "mh" + k, freed: 0 }); }
@@ -9440,6 +9496,11 @@
     var e = G("gm_energy", {}), k = dayK(0);
     e[k] = e[k] === n ? 0 : n; if (!e[k]) delete e[k];
     var keys = Object.keys(e).sort(); while (keys.length > 400) { delete e[keys.shift()]; }
+    // the hour of the tap, so Time and energy can show the best hours for deep work (same bound as the levels)
+    var at = G("gm_energy_at", {}); if (!at || typeof at !== "object" || Array.isArray(at)) at = {};
+    if (e[k]) at[k] = new Date().getHours(); else delete at[k];
+    var ak = Object.keys(at).sort(); while (ak.length > 400) { delete at[ak.shift()]; }
+    S_("gm_energy_at", at);
     S_("gm_energy", e); renderAll();
   };
   window.gmNote = function () {
@@ -10039,6 +10100,14 @@
         }
       });
     }
+    if (!group || group === "matrix") {   // a step planned from What to do first (Today): its uid is the step's own id, its date the one chosen
+      var mx = G("gm_matrix", {}) || {}, sc = mx.sched && typeof mx.sched === "object" ? mx.sched : {};
+      Object.keys(sc).forEach(function (id) {
+        var s0 = sc[id]; if (!s0 || !/^\d{4}-\d{2}-\d{2}$/.test(s0.d)) return;
+        add({ uid: "mx-" + String(id).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80), date: s0.d, name: String(s0.n || "").slice(0, 200),
+          desc: "Planned from What to do first in the Life OS (Today). Mark it done there.", done: !!((mx.done || {})[id] || (mx.drop || {})[id]), group: "matrix" });
+      });
+    }
     if (!group || group === "decisions") {
       (window.gmDecisions ? window.gmDecisions() : []).forEach(function (x) {   // the decision journal's 90-day "did it work?" joins the same calendar
         if (!x || !(x.at > 0)) return;
@@ -10065,7 +10134,7 @@
   window.gmCalendarDatedICS = function (group) {
     var now = new Date(), stamp = icsDate(now, now.getHours(), now.getMinutes());
     var L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SecuRAX//Life OS calendar//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-      "X-WR-CALNAME:" + (group === "career" ? "Career plan" : group === "renewals" ? "Renewals" : group === "pack" ? "My pack" : "Life OS dates")];
+      "X-WR-CALNAME:" + (group === "career" ? "Career plan" : group === "renewals" ? "Renewals" : group === "pack" ? "My pack" : group === "matrix" ? "Planned steps" : "Life OS dates")];
     datedPlan(group).forEach(function (x) {
       var d = String(x.e.date).replace(/-/g, "").slice(0, 8), nd = new Date(x.e.date + "T00:00:00"); nd.setDate(nd.getDate() + 1);
       L.push("BEGIN:VEVENT", "UID:" + x.k + "@local", "SEQUENCE:" + x.v, "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + d, "DTEND;VALUE=DATE:" + ymd(nd).replace(/-/g, ""),
@@ -13423,7 +13492,7 @@
     add(gmNextFactHTML()); add(interruptHTML()); add(window.gmStillWorthLine ? gmStillWorthLine() : "");
     add(window.gmAskOneHTML ? gmAskOneHTML() : ""); add(window.gmAwayHTML ? gmAwayHTML() : ""); add(window.gmMonthAARHTML ? gmMonthAARHTML() : "");
     add(window.gmComingUpHTML ? gmComingUpHTML() : ""); add(window.gmUsTodayHTML ? gmUsTodayHTML() : ""); add(window.gmWhatIfHTML ? gmWhatIfHTML() : "");
-    add(t2EnergyHTML()); add(dueNowHTML(true)); add(inRecovery() ? "" : resHTML());
+    add(window.gmMatrixHTML ? gmMatrixHTML() : ""); add(t2EnergyHTML()); add(window.gmTimeEnergyHTML ? gmTimeEnergyHTML() : ""); add(dueNowHTML(true)); add(inRecovery() ? "" : resHTML());
     var cal = t2CalHTML(); if (!cal) add(msTodayHTML());
     add(insightHTML()); add(estateHTML()); add(window.gmStartHereHTML ? gmStartHereHTML() : "");
     add('<div class="gm-t2-show"><button type="button" class="gm-quiet" data-gm="gmCalmOff">Show everything (all tabs, all cards)</button></div>');
@@ -18146,6 +18215,394 @@
       + ".gm-vital-more > .gm-vital{margin:6px 0 0;border:0;padding:0;background:none}"
       + ".gm-vital-line{font-size:14px;color:var(--muted);line-height:1.5;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}"
       + ".gm-vital-line .gm-link{min-height:44px}";
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+})();
+
+/* ── What to do first (the Eisenhower matrix) and Time and energy (owner 2026-12-21: "Build the Eisenhower matrix and Time &
+   Energy next"). Code decides, no AI, and the person sorts nothing by hand.
+   gmEisenhower(tasks, today, state) is pure. It places each open step the app already holds (the Inbox, the Stack's lowest
+   unfinished layer, goal and career dates, Coming up in your world, the vital IDs) by two rules:
+     URGENT    = it has a date within 7 days, or is late; or it is a hard deadline (a renewal, tax, insurance, an ID) within 14 days.
+     IMPORTANT = it is tied to a goal (an OKR, the career plan, a commitment), has a life area, carries a risk (insurance, tax,
+                 an ID, a renewal, the Stack's foundations) or the person starred it.
+   Do now = urgent and important; Schedule = important, not urgent; Delegate = urgent, not important (household help, the
+   partner, a service); Drop or defer = neither. A move made by the person wins and is remembered per step (gm_matrix.move).
+   Done, Defer, Drop and Ask someone each keep one date per step in gm_matrix (bounded: 400 per kind, 180 days), and Undo puts
+   back exactly what one tap changed, so nothing asks "Are you sure?". Do now's top step is the card's one primary action.
+   gmTimeEnergy(range, data) is pure too: the minutes the app recorded in the last 7 days (finished focus blocks, 25 minutes
+   each; reviews done, at their set minutes; a block given to a life area counts there), the habits ticked per area, and
+   the energy check-ins with their hour. It never invents a share: each figure says its base. Held by tests/test356.js. */
+(function () {
+  "use strict";
+  if (typeof window === "undefined") return;
+  function G(k, d) { try { var s = localStorage.getItem(k); if (s === null) return d; var v = JSON.parse(s); return v === null || typeof v !== typeof d || Array.isArray(v) !== Array.isArray(d) ? d : v; } catch (e) { return d; } }
+  function S(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function unesc(t) { return String(t == null ? "" : t).replace(/<[^>]*>/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(); }
+  function isoOk(s) { return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function isoOf(t) { if (isoOk(t)) return t; var d = t instanceof Date ? t : t ? new Date(t) : new Date(); return iso(isNaN(d) ? new Date() : d); }
+  function parse(s) { var p = String(s).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(s, n) { var d = parse(s); d.setDate(d.getDate() + n); return iso(d); }
+  function diff(a, b) { return Math.round((parse(b) - parse(a)) / 864e5); }
+  function safe(id) { return String(id == null ? "" : id).replace(/[^A-Za-z0-9_|.-]/g, "").slice(0, 100); }
+
+  // ── the engine ──
+  var MX_URGENT = 7, MX_HARD = 14;
+  var MX_Q = [
+    { k: "do", name: "Do now", line: "urgent and important" },
+    { k: "plan", name: "Schedule", line: "important, not urgent" },
+    { k: "ask", name: "Delegate", line: "urgent, not important" },
+    { k: "drop", name: "Drop or defer", line: "neither" }
+  ];
+  var MX_RULES = [
+    "Urgent: it has a date within " + MX_URGENT + " days, or it is late; or it is a hard deadline (a renewal, tax, insurance or an ID) within " + MX_HARD + " days.",
+    "Important: it is tied to a goal, has a life area, carries a risk (insurance, tax, an ID, a renewal, your foundations) or you starred it.",
+    "Do now is urgent and important; Schedule is important but not urgent; Delegate is urgent but not important; Drop or defer is neither.",
+    "A move you make wins, and is remembered for that step."
+  ];
+  var RISK_RX = /insur|polic|premium|\btax|\bitr\b|\bpan\b|aadhaar|passport|licen[cs]e|nominee|\bwill\b|\bkyc\b|renew|expir/i;
+  function mxState(st) {
+    st = st && typeof st === "object" ? st : {};
+    var o = {};
+    ["move", "done", "defer", "drop", "asked", "sched"].forEach(function (k) { o[k] = st[k] && typeof st[k] === "object" && !Array.isArray(st[k]) ? st[k] : {}; });
+    return o;
+  }
+  window.gmEisenhower = function (tasks, today, state) {
+    var t0 = isoOf(today), st = mxState(state), Q = {}, resting = 0, total = 0;
+    MX_Q.forEach(function (q) { Q[q.k] = []; });
+    (Array.isArray(tasks) ? tasks : []).forEach(function (x, n) {
+      if (!x || !x.id || x.done) return;
+      if (st.done[x.id] || st.drop[x.id]) return;
+      if (isoOk(st.defer[x.id]) && st.defer[x.id] > t0) { resting++; return; }
+      var due = isoOk(x.due) ? x.due : "", days = due ? diff(t0, due) : null;
+      var urgent = days !== null && (days <= MX_URGENT || (!!x.hard && days <= MX_HARD));
+      var important = !!(x.goal || x.star || x.risk || String(x.area || "").trim());
+      var auto = urgent ? (important ? "do" : "ask") : (important ? "plan" : "drop"), q = Q[st.move[x.id]] ? st.move[x.id] : auto;
+      total++;
+      Q[q].push(Object.assign({}, x, { due: due, days: days, urgent: urgent, important: important, q: q, auto: auto, moved: q !== auto, n: n }));
+    });
+    var byDate = function (a, b) { return (a.days === null ? 1e6 : a.days) - (b.days === null ? 1e6 : b.days) || (b.star ? 1 : 0) - (a.star ? 1 : 0) || (b.risk ? 1 : 0) - (a.risk ? 1 : 0) || a.n - b.n; };
+    Q.do.sort(byDate); Q.plan.sort(byDate); Q.ask.sort(byDate);
+    Q.drop.sort(function (a, b) { return a.n - b.n; });
+    return { today: t0, total: total, resting: resting, top: Q.do[0] || null, rules: MX_RULES.slice(),
+      quads: MX_Q.map(function (q) { return { key: q.k, name: q.name, line: q.line, count: Q[q.k].length, items: Q[q.k] }; }) };
+  };
+
+  // ── the steps the app already holds (read only; nothing is asked) ──
+  function datedSrc(uid) {
+    if (/^okr-/.test(uid)) return { goal: true, from: "your goals" };
+    if (/^commit-/.test(uid)) return { goal: true, hard: true, from: "your commitments" };
+    if (/^car-|^pack-/.test(uid)) return { goal: true, from: "your career plan" };
+    if (/^dec-/.test(uid)) return { area: "decisions", from: "your decision journal" };
+    return null;
+  }
+  window.gmMatrixTasks = function (today) {
+    var t0 = isoOf(today), out = [], seen = {}, mx = mxState(G("gm_matrix", {}));
+    function add(t) { if (!t.id || seen[t.id] || !t.t) return; seen[t.id] = 1; if (!t.due && mx.sched[t.id] && isoOk(mx.sched[t.id].d)) t.due = mx.sched[t.id].d; out.push(t); }
+    G("gm_inbox", []).forEach(function (x) {
+      if (!x || x.done || x.kind === "note") return;
+      var t = unesc(x.next || x.t).slice(0, 200), area = String(x.area || "").slice(0, 40);
+      var risk = RISK_RX.test(t + " " + area);
+      add({ id: "ib-" + safe(x.id), ref: safe(x.id), src: "inbox", t: t, due: isoOk(x.due) ? x.due : "", area: area, star: !!x.vital, risk: risk, hard: risk, from: "your Inbox" });
+    });
+    try {
+      (window.gmDatedItems ? window.gmDatedItems() : []).forEach(function (e) {
+        var s = datedSrc(String(e.uid || "")); if (!s || e.done) return;
+        add(Object.assign({ id: "dt-" + safe(e.uid), uid: e.uid, group: e.group, src: "dated", t: unesc(e.name).slice(0, 200), due: isoOk(e.date) ? e.date : "" }, s));
+      });
+    } catch (e) {}
+    try {
+      (window.gmComingUp ? window.gmComingUp() : []).forEach(function (x) {
+        if (!x || x.kind === "decision" || x.kind === "checkin") return;
+        var t = unesc(x.t).slice(0, 200), d = x.d instanceof Date && !isNaN(x.d) ? iso(x.d) : "";
+        var area = x.kind === "birthday" ? "family" : x.kind === "loan" ? "money" : "";
+        add({ id: "cu-" + safe(x.kind + "-" + (x.id || t.slice(0, 40)) + "-" + (x.key || d)), src: "coming", t: t, due: d, area: area,
+          risk: x.kind === "policy" || RISK_RX.test(t), hard: x.kind === "policy", from: "Coming up in your world" });
+      });
+    } catch (e) {}
+    try {
+      (window.gmStackOpen ? window.gmStackOpen() : []).forEach(function (x) {
+        add({ id: "st-" + x.layer + "-" + x.idx, src: "stack", layer: x.layer, idx: x.idx, t: unesc(x.text).slice(0, 200), due: "", risk: true, star: !!x.vital, from: "your foundations (the Stack)" });
+      });
+    } catch (e) {}
+    try {
+      var v = window.gmVitalNow ? window.gmVitalNow() : null;
+      (v && v.vital ? v.vital : []).forEach(function (x) {
+        add({ id: "vi-" + safe(x.key), src: "vital", key: x.key, t: unesc(x.label) + (x.who ? " (" + unesc(x.who) + ")" : ""), due: "", risk: true, from: "the vital IDs" });
+      });
+    } catch (e) {}
+    return out;
+  };
+  window.gmMatrixNow = function () { var t0 = isoOf(new Date()); return window.gmEisenhower(window.gmMatrixTasks(t0), t0, G("gm_matrix", {})); };
+
+  // ── one tap acts; Undo puts back exactly what that tap changed ──
+  var MX_KEYS = ["gm_matrix", "gm_inbox", "gm_stack", "gm_vital"], _last = null, _pick = null;
+  function snap() { var o = {}; MX_KEYS.forEach(function (k) { try { o[k] = localStorage.getItem(k); } catch (e) { o[k] = null; } }); return o; }
+  function restore(o) { Object.keys(o || {}).forEach(function (k) { try { if (o[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, o[k]); } catch (e) {} }); }
+  function bound(m, t0) {   // at most 400 per kind; dates older than 180 days go (a later date, such as a defer, stays)
+    var cut = addDays(t0, -180), keys = Object.keys(m);
+    keys.forEach(function (k) { var v = m[k], d = v && typeof v === "object" ? v.d : v; if (isoOk(d) && d < cut) delete m[k]; });
+    keys = Object.keys(m); while (keys.length > 400) delete m[keys.shift()];
+    return m;
+  }
+  function saveMx(mx, t0) { ["move", "done", "defer", "drop", "asked", "sched"].forEach(function (k) { bound(mx[k], t0); }); S("gm_matrix", mx); }
+  function findItem(id) {
+    var M = window.gmMatrixNow(), hit = null;
+    M.quads.forEach(function (q) { q.items.forEach(function (x) { if (x.id === id) hit = x; }); });
+    return hit;
+  }
+  function toast(s) { try { if (typeof window.gmToast === "function") window.gmToast(s); } catch (e) {} }
+  function rerender() { try { if (typeof window.renderAll === "function") window.renderAll(); } catch (e) {} }
+  function short(t) { t = String(t || ""); return t.length > 60 ? t.slice(0, 57) + "…" : t; }
+  function markDone(x, t0) {
+    if (x.src === "inbox") { var a = G("gm_inbox", []); a.forEach(function (y) { if (y && safe(y.id) === x.ref) y.done = t0; }); S("gm_inbox", a); }
+    if (x.src === "stack") { var st = G("gm_stack", {}); st[x.layer] = st[x.layer] && typeof st[x.layer] === "object" ? st[x.layer] : {}; st[x.layer][x.idx] = true; S("gm_stack", st); }
+    if (x.src === "vital") { var vt = G("gm_vital", {}); vt[x.key] = t0; S("gm_vital", vt); }
+  }
+  function schedule(x, t0, mx) {
+    if (x.src === "inbox") {   // an Inbox step gets its own date, so it joins the calendar it already belongs to under its own uid
+      var a = G("gm_inbox", []), d = x.due || addDays(t0, 14);
+      a.forEach(function (y) { if (y && safe(y.id) === x.ref) { y.due = d; if (y.kind === "idea") y.kind = "action"; if (!y.next) y.next = y.t; } });
+      S("gm_inbox", a);
+      var e = (window.gmDatedItems ? window.gmDatedItems() : []).filter(function (z) { return z.uid === "ib-" + x.ref; })[0];
+      return e ? e.group : "deadlines";
+    }
+    if (x.src === "dated" && x.group) return x.group;
+    mx.sched[x.id] = { d: x.due || addDays(t0, 14), n: String(x.t).slice(0, 200) };
+    return "matrix";
+  }
+  function askText(x) {
+    return "Could you take this on for me, please? " + x.t + (x.due ? " (by " + parse(x.due).toLocaleDateString(undefined, { day: "numeric", month: "short" }) + ")" : "") + ". Thank you!";
+  }
+  var VERB_DONE = { done: "Done", defer: "Deferred for a week", drop: "Dropped", ask: "Asked", cal: "Added to your calendar", move: "Moved" };
+  window.gmMx = function (arg) {
+    var m = /^([a-z]+):?(.*)$/.exec(String(arg || "")); if (!m) return false;
+    var verb = m[1], id = m[2], t0 = isoOf(new Date());
+    if (verb === "undo") { if (!_last) return false; restore(_last.snap); _last = null; toast("Undone."); rerender(); return true; }
+    if (verb === "pick") { if (MX_Q.some(function (q) { return q.k === id; })) _pick = id; rerender(); return true; }
+    var x = findItem(id); if (!x) return false;
+    var before = snap(), mx = mxState(G("gm_matrix", {})), group = null;
+    if (verb === "done") { mx.done[id] = t0; S("gm_matrix", mx); markDone(x, t0); mx = mxState(G("gm_matrix", {})); }
+    else if (verb === "defer") mx.defer[id] = addDays(t0, 7);
+    else if (verb === "drop") mx.drop[id] = t0;
+    else if (verb === "ask") { mx.asked[id] = t0; mx.defer[id] = addDays(t0, 3); }
+    else if (verb === "cal") group = schedule(x, t0, mx);
+    else return false;
+    saveMx(mx, t0);
+    _last = { snap: before, verb: verb, t: x.t };
+    if (verb === "ask") {
+      var msg = askText(x), shared = false;
+      try { if (navigator.share) { navigator.share({ text: msg }).catch(function () {}); shared = true; } } catch (e) {}
+      if (!shared) { try { navigator.clipboard.writeText(msg).catch(function () {}); } catch (e) {} }
+      toast(shared ? "Asked. It comes back in 3 days, so you can check it is done." : "Message copied: paste it to whoever can do it. It comes back in 3 days.");
+    } else if (verb === "cal") { try { if (window.gmCalendarDated) window.gmCalendarDated(group); } catch (e) {} }
+    else toast(VERB_DONE[verb] + ": " + short(x.t) + ".");
+    rerender();
+    return true;
+  };
+  window.gmMxMove = function (id, q) {
+    if (!MX_Q.some(function (z) { return z.k === q; })) return false;
+    var x = findItem(id); if (!x) return false;
+    var t0 = isoOf(new Date()), before = snap(), mx = mxState(G("gm_matrix", {}));
+    if (q === x.auto) delete mx.move[id]; else mx.move[id] = q;
+    saveMx(mx, t0); _last = { snap: before, verb: "move", t: x.t }; _pick = q;
+    toast("Moved to " + MX_Q.filter(function (z) { return z.k === q; })[0].name + ". It stays there."); rerender();
+    return true;
+  };
+  if (typeof document !== "undefined") document.addEventListener("change", function (e) {
+    var el = e.target; if (!el || !el.getAttribute || !el.hasAttribute("data-mx-move")) return;
+    if (el.value) window.gmMxMove(el.getAttribute("data-mx-move"), el.value);
+  });
+
+  // ── the card ──
+  function whenLine(x) {
+    if (x.days === null) return "No date";
+    if (x.days < 0) return "Still open since " + parse(x.due).toLocaleDateString(undefined, { day: "numeric", month: "short" });   // a slip, said once and kindly
+    return x.days === 0 ? "Due today" : x.days === 1 ? "Due tomorrow" : "Due in " + x.days + " days";
+  }
+  function whyLine(x) {
+    var w = [whenLine(x)];
+    if (x.star) w.push("starred"); else if (x.goal) w.push("a goal"); else if (x.risk) w.push("a risk to close");
+    else if (x.area) w.push(String(x.area));
+    if (x.from) w.push("from " + x.from);
+    if (x.moved) w.push("you moved it here");
+    return w.join(" · ");
+  }
+  var ACT = { do: [["done", "Done"]], plan: [["cal", "Add to calendar"], ["done", "Done"]], ask: [["ask", "Ask someone"], ["done", "Done"]], drop: [["defer", "Defer a week"], ["drop", "Drop"]] };
+  function rowHTML(x, first) {
+    var acts = ACT[x.q].map(function (a, i) {
+      var cls = first && x.q === "do" && i === 0 ? "btn btn-p gm-mx-b" : i === 0 ? "btn-sm gm-mx-b gm-mx-tonal" : "gm-quiet gm-mx-b";
+      return '<button type="button" class="' + cls + '" data-gm="gmMx" data-arg="' + esc(a[0] + ":" + x.id) + '">' + esc(a[1]) + '</button>';
+    }).join("");
+    var mv = '<select class="gm-mx-mv" data-mx-move="' + esc(x.id) + '" aria-label="Move this step to another box"><option value="">Move…</option>'
+      + MX_Q.filter(function (q) { return q.k !== x.q; }).map(function (q) { return '<option value="' + q.k + '">' + esc(q.name) + '</option>'; }).join("") + '</select>';
+    return '<div class="gm-mx-i" role="listitem" data-mx="' + esc(x.id) + '" data-q="' + x.q + '"><div class="gm-mx-t">' + esc(x.t) + '</div>'
+      + '<div class="gm-mx-w">' + esc(whyLine(x)) + '</div><div class="gm-mx-acts">' + acts + mv + '</div></div>';
+  }
+  window.gmMatrixHTML = function (opts) {
+    opts = opts || {};
+    var M = window.gmMatrixNow(), pick = _pick, cur = null;
+    if (!pick) { var firstFull = M.quads.filter(function (q) { return q.count; })[0]; pick = firstFull ? firstFull.key : "do"; }
+    M.quads.forEach(function (q) { if (q.key === pick) cur = q; });
+    var h = '<div class="gm-mx gm-t2-card' + (opts.wide ? " gm-mx-wide" : "") + '" role="region" aria-label="What to do first">'
+      + '<div class="gm-t2-k">What to do first</div>';
+    if (_last) h += '<div class="gm-mx-undo" role="status"><span>' + esc(VERB_DONE[_last.verb] + ": " + short(_last.t)) + '</span><button type="button" class="gm-quiet gm-mx-b" data-gm="gmMx" data-arg="undo">Undo</button></div>';
+    if (!M.total) {
+      return h + '<div class="gm-t2-why">Nothing open to sort' + (M.resting ? " (" + M.resting + " deferred, back on their dates)" : "") + '. Note one thing on your mind and it lands here, sorted for you.</div>'
+        + '<div class="gm-t2-acts"><button type="button" class="btn-sm gm-mx-b gm-mx-tonal" data-gm="gmNavGo" data-arg="inbox">Note one thing</button></div></div>';
+    }
+    h += '<div class="gm-mx-grid" role="group" aria-label="The four boxes">' + M.quads.map(function (q) {
+      return '<button type="button" class="gm-mx-q" data-q="' + q.key + '" aria-pressed="' + (q.key === pick) + '" data-gm="gmMx" data-arg="pick:' + q.key + '">'
+        + '<span class="gm-mx-qn">' + esc(q.name) + '</span><span class="gm-mx-qc">' + q.count + (q.count === 1 ? " step" : " steps") + '</span></button>';
+    }).join("") + '</div>';
+    var items = cur ? cur.items : [], shown = items.slice(0, 3), rest = items.slice(3);
+    h += '<div class="gm-mx-list" role="list" aria-label="' + esc(cur ? cur.name : "") + '">'
+      + (shown.length ? shown.map(function (x, i) { return rowHTML(x, i === 0); }).join("") : '<div class="gm-mx-w">Nothing here. ' + (pick === "do" ? "Nothing is urgent and important today." : "") + '</div>') + '</div>';
+    if (rest.length) h += '<details class="gm-mx-later"><summary>Later (' + rest.length + ')</summary><div role="list">' + rest.map(function (x) { return rowHTML(x, false); }).join("") + '</div></details>';
+    h += '<details class="gm-t2-how gm-mx-how"><summary>How we worked this out</summary><p>Each open step is sorted by two questions: is it urgent, and is it important? This is the Eisenhower matrix.</p><ul>'
+      + M.rules.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + '</ul>'
+      + (M.resting ? '<p>' + M.resting + (M.resting === 1 ? " step is" : " steps are") + ' deferred or asked for, and come back on their dates.</p>' : "") + '</details>';
+    return h + '</div>';
+  };
+
+  // ── Time and energy ──
+  var TE_AREAS = [
+    { k: "deep", name: "Deep work", c: "var(--sx-sel-solid)" },
+    { k: "plan", name: "Planning and reviews", c: "var(--purple)" },
+    { k: "health", name: "Health", c: "var(--green)" },
+    { k: "family", name: "Family", c: "var(--amber)" },
+    { k: "learn", name: "Learning", c: "var(--gold)" },
+    { k: "other", name: "Other", c: "var(--muted)" }
+  ];
+  var TE_HABIT = { ex: "health", sl: "health", mf: "health", rd: "learn", fm: "family" };
+  var TE_WHEEL = { health: "health", family: "family", love: "family", growth: "learn" };
+  var TE_HABIT_NAME = { health: "Move (exercise)", family: "Family presence", learn: "Read" };
+  var TE_EXAMPLE = { deep: 150, plan: 20, health: 45, family: 60, learn: 30, other: 0 };
+  function habitArea(id) { id = String(id || ""); if (TE_HABIT[id]) return TE_HABIT[id]; var m = /^mt_([a-z]+)$/.exec(id); return m && TE_WHEEL[m[1]] ? TE_WHEEL[m[1]] : "other"; }
+  function partOf(h) { h = +h; return h >= 5 && h < 12 ? "morning" : h >= 12 && h < 17 ? "afternoon" : h >= 17 && h < 23 ? "evening" : "night"; }
+  var PART_HOURS = { morning: "morning (5 to 12)", afternoon: "afternoon (12 to 5)", evening: "evening (5 to 11)", night: "night" };
+  function teFmt(m) { m = Math.max(0, Math.round(+m || 0)); var h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + r + " m" : "") : r + " m"; }
+  window.gmTeFmt = teFmt;
+  window.gmTimeData = function (today) {
+    var S0 = window.S && typeof window.S === "object" ? window.S : null;
+    var wk = G("gm_week", {}), planned = wk && Object.keys(wk).length ? wk : null;
+    return { today: isoOf(today || new Date()), focus: G("gm_focus_log", {}), focusAt: G("gm_focus_at", {}), log: G("gm_time_log", []),
+      habits: S0 && S0.daily && typeof S0.daily === "object" ? S0.daily : {}, energy: G("gm_energy", {}), energyAt: G("gm_energy_at", {}), planned: planned,
+      focusOn: G("gm_focus_show", true) !== false };
+  };
+  window.gmTimeEnergy = function (range, data) {
+    var n = Math.max(1, Math.min(31, +(range && range.days || range) || 7));
+    data = data || window.gmTimeData();
+    var t0 = isoOf(data.today), first = addDays(t0, -(n - 1)), inR = function (d) { return isoOk(d) && d >= first && d <= t0; };
+    var mins = {}, ticks = {}; TE_AREAS.forEach(function (a) { mins[a.k] = 0; ticks[a.k] = 0; });
+    var blocks = 0, tagged = 0, F = data.focus && typeof data.focus === "object" ? data.focus : {};
+    Object.keys(F).forEach(function (d) { if (inR(d)) blocks += Math.max(0, Math.floor(+F[d] || 0)); });
+    (Array.isArray(data.log) ? data.log : []).forEach(function (x) {
+      if (!x || !inR(x.d)) return;
+      var m = Math.max(0, +x.m || 0), a = mins[x.a] !== undefined ? x.a : "other";
+      mins[a] += m; if (x.w === "focus") tagged += m;
+    });
+    mins.deep = Math.max(0, blocks * 25 - tagged);
+    var H = data.habits && typeof data.habits === "object" ? data.habits : {};
+    Object.keys(H).forEach(function (d) { if (inR(d) && Array.isArray(H[d])) H[d].forEach(function (id) { ticks[habitArea(id)]++; }); });
+    var total = 0, tickN = 0; TE_AREAS.forEach(function (a) { total += mins[a.k]; tickN += ticks[a.k]; });
+    // energy: the level (1-5) of each check-in with its hour, over the last 30 days; three check-ins or more show the best part of the day
+    var E = data.energy || {}, EA = data.energyAt || {}, parts = {}, checks = 0, e30 = addDays(t0, -29);
+    Object.keys(E).forEach(function (d) {
+      if (!isoOk(d) || d < e30 || d > t0 || !(+E[d] >= 1) || !(EA[d] >= 0 && EA[d] < 24)) return;
+      var p = partOf(EA[d]); parts[p] = parts[p] || { sum: 0, n: 0 }; parts[p].sum += +E[d]; parts[p].n++; checks++;
+    });
+    var best = null;
+    if (checks >= 3) Object.keys(parts).forEach(function (p) { var av = parts[p].sum / parts[p].n; if (!best || av > best.avg || (av === best.avg && parts[p].n > best.n)) best = { part: p, avg: av, n: parts[p].n }; });
+    var empty = total === 0 && tickN === 0;
+    var issues = [];
+    if (!empty) {
+      if (mins.deep < 100) issues.push({ issue: "time-deep-low", ctx: { deepMin: mins.deep, blocks: blocks - tagged / 25, best: best ? PART_HOURS[best.part] : "", focusOn: data.focusOn } });
+      ["health", "family", "learn"].some(function (k) {
+        if (mins[k] || ticks[k]) return false;
+        issues.push({ issue: "time-area-none", ctx: { area: k, areaName: TE_AREAS.filter(function (a) { return a.k === k; })[0].name, habit: TE_HABIT_NAME[k], focusOn: data.focusOn } });
+        return true;
+      });
+    }
+    var src = empty ? TE_EXAMPLE : mins, sum = 0; TE_AREAS.forEach(function (a) { sum += src[a.k]; });
+    var plannedWork = data.planned && +data.planned.work > 0 ? +data.planned.work : null;
+    return { days: n, from: first, to: t0, empty: empty, example: empty, total: sum, recorded: total, blocks: blocks, deep: src.deep,
+      rows: TE_AREAS.map(function (a) { return { key: a.k, name: a.name, color: a.c, mins: src[a.k], ticks: empty ? 0 : ticks[a.k] }; }),
+      checks: checks, best: best ? { part: best.part, hours: PART_HOURS[best.part], n: best.n } : null, plannedWorkH: plannedWork, issues: issues };
+  };
+  function donutSVG(T) {
+    var r = 38, C = 2 * Math.PI * r, off = 0, segs = "";
+    T.rows.forEach(function (x) {
+      if (!x.mins || !T.total) return;
+      var len = C * x.mins / T.total;
+      segs += '<circle cx="50" cy="50" r="' + r + '" fill="none" stroke="' + x.color + '" stroke-width="14" stroke-dasharray="' + len.toFixed(2) + ' ' + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 50 50)"></circle>';
+      off += len;
+    });
+    var label = (T.example ? "Example week. " : "") + T.rows.filter(function (x) { return x.mins; }).map(function (x) { return x.name + " " + teFmt(x.mins); }).join(", ") + ". Total " + teFmt(T.total) + ".";
+    return '<svg class="gm-te-donut" viewBox="0 0 100 100" role="img" aria-label="' + esc(label) + '"><circle cx="50" cy="50" r="' + r + '" fill="none" stroke="var(--cardAlt)" stroke-width="14"></circle>' + segs
+      + '<text x="50" y="49" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">' + esc(teFmt(T.total)) + '</text>'
+      + '<text x="50" y="62" text-anchor="middle" font-size="7.5" fill="var(--muted)">' + (T.example ? "example" : "recorded") + '</text></svg>';
+  }
+  window.gmTimeEnergyHTML = function (opts) {
+    opts = opts || {};
+    var T = window.gmTimeEnergy(7), h = '<div class="gm-te gm-t2-card' + (opts.wide ? " gm-te-wide" : "") + '" role="region" aria-label="Time and energy">'
+      + '<div class="gm-t2-k">Time and energy · the last 7 days' + (T.example ? ' <span class="gm-te-ex">Example</span>' : "") + '</div>';
+    h += '<div class="gm-t2-t gm-te-head">' + (T.example ? "An example week: yours appears after your first focus block"
+      : "Deep work: " + esc(teFmt(T.deep)) + " (" + T.blocks + (T.blocks === 1 ? " focus block" : " focus blocks") + ") of " + esc(teFmt(T.recorded)) + " recorded") + '</div>';
+    if (!T.example && T.plannedWorkH) h += '<div class="gm-t2-why">Out of the ' + T.plannedWorkH + ' h of work you planned for the week.</div>';
+    h += '<div class="gm-te-body">' + donutSVG(T) + '<table class="gm-te-tab"><caption class="gm-te-cap">' + (T.example ? "Example: where an example week's time went" : "Where your recorded time went") + '</caption>'
+      + '<thead><tr><th scope="col">Area</th><th scope="col">Time</th><th scope="col">Habits ticked</th></tr></thead><tbody>'
+      + T.rows.map(function (x) { return '<tr data-area="' + x.key + '"><th scope="row"><i class="gm-te-sw" style="background:' + x.color + '"></i>' + esc(x.name) + '</th><td>' + esc(teFmt(x.mins)) + '</td><td>' + (T.example ? "–" : x.ticks) + '</td></tr>'; }).join("")
+      + '</tbody></table></div>';
+    if (T.example) {
+      h += '<div class="gm-t2-why">Every figure here will be your own: finished focus blocks, reviews done and habits ticked. Nothing is guessed.</div>'
+        + '<div class="gm-t2-acts"><button type="button" class="btn-sm gm-mx-b gm-mx-tonal" data-gm="gmFocusStart" data-arg="Deep work">Start a 25-minute focus</button></div>';
+    }
+    if (T.best) h += '<div class="gm-te-best">Your best hours for deep work: the ' + esc(T.best.hours) + ', from ' + T.checks + ' energy check-ins.</div>';
+    else h += '<div class="gm-te-best gm-te-invite">Your best hours for deep work show after three energy check-ins (one tap a day, optional; ' + T.checks + ' so far).'
+      + (opts.wide ? '<span class="gm-te-taps">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" class="gm-quiet gm-mx-b" aria-label="Energy ' + n + ' of 5" data-gm="gmEnergyTap" data-arg="' + n + '">' + n + '</button>'; }).join("") + '</span>' : " Tap Energy today, just above.") + '</div>';
+    if (T.issues.length && window.gmRemBlockHTML) T.issues.slice(0, 2).forEach(function (is) { try { h += window.gmRemBlockHTML(is.issue, Object.assign({ key: "te", plain: true }, is.ctx)); } catch (e) {} });
+    h += '<details class="gm-t2-how gm-te-how"><summary>How we worked this out</summary><ul>'
+      + '<li>Deep work: each finished 25-minute focus block, unless you gave it to Health, Family or Learning.</li>'
+      + '<li>Planning and reviews: each review you mark done, at its set length (the Sunday Pulse is 20 minutes).</li>'
+      + '<li>Habits are counted as ticks, not minutes: a tick says you did it, not for how long.</li>'
+      + '<li>Best hours: the part of the day when your energy check-ins were highest, over the last 30 days.</li>'
+      + '<li>Nothing else is guessed, and nothing leaves this device.</li></ul></details>';
+    return h + '</div>';
+  };
+
+  // ── the look: shared tokens only (glass-and-clarity); every target 44 px; the chosen box in the soft blue ──
+  try {
+    var st = document.createElement("style"); st.id = "gmMxCss";
+    st.textContent = ".gm-mx-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}"
+      + ".gm-mx-q{min-height:64px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);cursor:pointer;text-align:start;font:inherit}"
+      + ".gm-mx-q[aria-pressed=true]{background:var(--sx-sel-bg);border-color:var(--sx-sel-solid);color:var(--sx-sel-ink)}"
+      + ".gm-mx-qn{font-size:15px;font-weight:700}.gm-mx-qc{font-size:14px;color:inherit;opacity:.85}"
+      + ".gm-mx-q[data-q=do] .gm-mx-qn::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-inline-end:6px;vertical-align:middle}"
+      + ".gm-mx-i{padding:10px 0;border-top:1px solid var(--border)}"
+      + ".gm-mx-t{font-size:16px;font-weight:700;line-height:1.4;color:var(--text);overflow-wrap:anywhere}"
+      + ".gm-mx-w{font-size:14px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;margin-top:2px}"
+      + ".gm-mx-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}"
+      + ".gm-mx-b{min-height:44px;min-width:44px;margin:0}"
+      + ".gm-mx-tonal{background:var(--cardAlt);color:var(--text)}"
+      + ".gm-mx-mv{min-height:44px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);padding:0 10px;font:inherit;font-size:14px}"
+      + ".gm-mx-undo{display:flex;align-items:center;gap:8px;justify-content:space-between;background:var(--cardAlt);border-radius:10px;padding:2px 4px 2px 12px;margin:6px 0;font-size:14px;color:var(--text)}"
+      + ".gm-mx-later > summary,.gm-mx-how > summary,.gm-te-how > summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:15px;font-weight:600;color:var(--text)}"
+      + ".gm-mx-how p,.gm-mx-how li,.gm-te-how li{font-size:14px;line-height:1.55;color:var(--text)}.gm-mx-how ul,.gm-te-how ul{margin:6px 0;padding-inline-start:20px}"
+      + ".gm-te-ex{display:inline-block;font-size:12px;font-weight:700;color:var(--amber);border:1px solid var(--amber);border-radius:8px;padding:0 6px;margin-inline-start:4px}"
+      + ".gm-te-head{font-size:16px}"
+      + ".gm-te-body{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:10px 0}"
+      + ".gm-te-donut{flex:0 0 132px;width:132px;height:132px}"
+      + ".gm-te-tab{flex:1 1 200px;border-collapse:collapse;font-size:14px;color:var(--text)}"
+      + ".gm-te-tab th,.gm-te-tab td{padding:4px 6px;text-align:start;font-weight:400}.gm-te-tab thead th{color:var(--muted);font-size:13px;font-weight:700}"
+      + ".gm-te-tab td{font-variant-numeric:tabular-nums;white-space:nowrap}"
+      + ".gm-te-cap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}"
+      + ".gm-te-sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:middle}"
+      + ".gm-te-best{font-size:14px;line-height:1.5;color:var(--text);margin:6px 0}"
+      + ".gm-te-taps{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}"
+      + "@media (max-width:700px){.gm-mx-w,.gm-te-best,.gm-te-tab{font-size:15px}}";
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
 })();
