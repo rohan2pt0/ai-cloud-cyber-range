@@ -1581,7 +1581,16 @@
     ownedProps().forEach(function (p, i) { if (p && num(p.maint) > 0) out.push({ name: "Maintenance, " + (p.name || p.tenant || "property " + (i + 1)), amt: num(p.maint) }); });
     return out;
   }
-  function loanEnding(x) { var t = num(x && x.tenure); return t > 0 && t <= 3; }
+  // A loan's own end: the months left the person typed (tenure), else worked out from the balance, rate and EMI. One rule for
+  // every screen (owner 2026-11-20): a loan with 3 months or fewer left is paid, and shown with "ends in N months", but it is
+  // not a bill that lasts, so it is out of the lasting spend, fixed costs and the cushion.
+  function loanMonthsLeft(x) {
+    var t = num(x && x.tenure); if (t > 0) return t;
+    var m = typeof remMonths === "function" ? remMonths(num(x && x.remaining), num(x && x.rate), num(x && x.emi)) : Infinity;
+    return isFinite(m) && m > 0 ? Math.ceil(m - 1e-9) : null;
+  }
+  function loanEnding(x) { var t = loanMonthsLeft(x); return t !== null && t > 0 && t <= 3; }
+  window.gmLoanMonthsLeft = loanMonthsLeft; window.gmLoanEnding = loanEnding;
   function lastingEmi() { return (window.P && P.loans || []).reduce(function (a, x) { return a + (x && !loanEnding(x) ? num(x.emi) : 0); }, 0); }
   window.gmLastingEmi = lastingEmi;
   function fixedTotals() {
@@ -4254,7 +4263,7 @@
       // In the household, a partner-paid loan whose pay is not typed is drawn as the partner's own inflow.
       var fromPin = (view === "household" && !pn && who === "partner") ? amt : 0;
       pin += fromPin;
-      outflows.push({ label: loanFlowName(x, i), amt: amt, pin: fromPin });
+      outflows.push({ label: loanFlowName(x, i), amt: amt, pin: fromPin, endsIn: loanEnding(x) ? loanMonthsLeft(x) : 0 });
     });
     // The typed fixed-cost field holds rent, bills and EMIs together; each EMI is its own band, so take them out once.
     var scale = view === "me" ? shareMe : view === "partner" ? sharePn : 1;
@@ -4446,14 +4455,15 @@
     var model = gmFlowModel(pr, l, view);
     var sum = function (test) { return (model.outflows || []).reduce(function (a, x) { return a + (test(x) ? num(x.amt) : 0); }, 0); };
     var named = { "Living costs": 1, "Family loan": 1, "Emergency fund": 1, "SIP": 1, "Not tracked": 1, "Left over": 1 };
-    var emi = sum(function (x) { return !named[x.label]; });   // every other outflow is a loan EMI
+    var emi = sum(function (x) { return !named[x.label] && !x.endsIn; });   // every other outflow is a loan EMI; a lasting one here
+    var ending = sum(function (x) { return !named[x.label] && x.endsIn > 0; });   // a loan ending within 3 months: paid, not lasting
     var living = sum(function (x) { return x.label === "Living costs"; });
     var family = sum(function (x) { return x.label === "Family loan"; });
     var ef = sum(function (x) { return x.label === "Emergency fund"; }), sip = sum(function (x) { return x.label === "SIP"; });
     var pinIn = model.nodes.reduce(function (a, n) { return a + (n.id === "pin" ? n.value : 0); }, 0);
     var base = Math.max(0, num(model.net) + pinIn), typed = num(l.fEF) > 0 || num(l.fSip) > 0;
     var fixed = living + emi, spend = fixed + family, save = ef + sip;
-    var rest = Math.max(0, base - spend - save), known = typed || rest <= 0;   // nothing left over: nothing is unaccounted
+    var rest = Math.max(0, base - spend - ending - save), known = typed || rest <= 0;   // nothing left over: nothing is unaccounted
     var pc = function (v) { return base > 0 ? Math.round(v / base * 100) : 0; };
     // the buffer: the runway's months and its monthly gap (it knows pay that stays and the real spend); one earner's view
     // takes that earner's share of it
@@ -4468,9 +4478,22 @@
       known: known, save: known ? save : null, savePct: known ? pc(save) : null,
       unknown: known ? 0 : rest, free: known ? rest : null, freePct: known ? pc(rest) : null,
       bufMonths: bufMonths, bufMonthly: bufMonthly, bufTarget: bufTarget, liquid: liquid, bufGap: Math.max(0, bufTarget - liquid),
-      starter: bufMonthly, model: model };
+      // the cushion, in months: liquid emergency money (savings and FDs) over the month's essential outgo with lasting EMIs, less
+      // pay that keeps coming (a permanent salary, rent). Every screen that says "N months" reads this (gmCushion).
+      cushion: bufMonthly > 0 ? liquid / bufMonthly : (liquid > 0 ? 999 : 0), secure: rw ? Math.round(num(rw.secure) * share) : 0,
+      ending: ending, starter: bufMonthly, model: model };
   }
   window.gmMoneyView = function (view) { return window.P ? gmMoneyView(window.P, life(), view || "household") : null; };
+  /* ONE cushion (2026-12-17): months, the money and the base, for every screen that says how long savings last. */
+  function gmCushion(view) {
+    if (!window.P || P.example) return null;
+    var V = gmMoneyView(window.P, G("gm_life", {}), view || "household");
+    var months = Math.round(V.cushion * 10) / 10;
+    var how = gmRsX(V.liquid) + " in savings and FDs \u00f7 " + gmRsX(V.bufMonthly) + " a month: spending with lasting EMIs"
+      + (V.secure > 0 ? ", less " + gmRsX(V.secure) + " of pay that keeps coming" : "") + (V.ending > 0 ? "; a loan ending within 3 months is left out" : "") + ".";
+    return { months: months, exact: V.cushion, liquid: V.liquid, monthly: V.bufMonthly, target: V.bufMonths, need: V.bufTarget, gap: V.bufGap, how: how };
+  }
+  window.gmCushion = gmCushion;
   /* The vital few at 40,000 feet (owner lens-cockpit): five numbers for the household or one earner, each with its
      rupee amount, healthy band and gap from the same gmLens the meters use, ranked by rupees at stake. Pure: it reads
      gmFlowModel so Household, You and Partner never disagree with the picture below. Bands: saving 15-20% floor,
@@ -4983,7 +5006,9 @@
     var whole = model.moneyIn > 0 ? model.moneyIn : inc, pcIn = function (v) { return whole > 0 ? Math.round(v / whole * 100) : 0; };
     var list = '<div class="flowfrom" style="margin-bottom:4px">Each % is of the ' + gmRupee(whole) + ' coming in</div>'
       + model.nodes.filter(function (n) { return n.col === 2; }).map(function (n) {
+      var ends = (model.outflows || []).filter(function (o) { return o.label === n.label && o.endsIn > 0; })[0];   // a loan's own end
       return '<div class="flowrow"><span class="flowdot" style="background:' + color[n.id] + '"></span><span class="flowname">' + esc(n.label) + fromP(!!profLabels[n.label])
+        + (ends ? ' <span class="flowfrom">ends in ' + ends.endsIn + (ends.endsIn === 1 ? ' month' : ' months') + '</span>' : "")
         + '</span><span class="flowamt">' + gmRupee(n.value) + '</span><span class="flowpc">' + pcIn(n.value) + '% of ' + gmRupee(whole) + '</span></div>';
     }).join("");
     var panel = function (v) {
@@ -5123,7 +5148,8 @@
     var M = profOK() ? gmMoney() : null, rw = M && M.buffer;
     var fixed = lifeFixed(l), ef = lakhs(l.ef) * 100000;
     // no savings typed yet is unknown, a calm dash, never "0.0 months" (test90)
-    var runway = rw && rw.liquid > 0 ? (rw.gapM > 0 ? rw.months : 999) : (fixed ? ef / fixed : 0), rwAim = rw ? rw.target : 6;
+    var cu = gmCushion();   // the one cushion (gmMoneyView), the same months every screen shows
+    var runway = cu && cu.liquid > 0 ? (cu.monthly > 0 ? cu.exact : 999) : (!cu && fixed ? ef / fixed : 0), rwAim = cu ? cu.target : rw ? rw.target : 6;
 
     var inc = num(l.minc), save = inc ? Math.round((num(l.fEF) + num(l.fSip)) / inc * 100) : 0;
     if (M && M.save !== null) save = M.save;
@@ -5298,8 +5324,12 @@
 
     // --- runway and savings rate, the two that gate Stack items ---
     var fixed = lifeFixed(l), ef = num(l.ef) * 100000, minc = num(l.minc);
-    if (fixed && ef) d.runway = { v: (ef / fixed).toFixed(1), u: "months", label: "Emergency runway", src: "Emergency fund ÷ monthly fixed costs" };
-    if (minc) d.savRate = { v: Math.round((num(l.fEF) + num(l.fSip)) / minc * 100), u: "%", label: "Savings rate", src: "(to emergency fund + to SIP) ÷ take-home" };
+    var cu = gmCushion(), mv = profOK() ? gmMoneyView(P, G("gm_life", {}), "household") : null;   // the one cushion and saving rate
+    if (cu && cu.monthly > 0) d.runway = { v: cu.months.toFixed(1), u: "months", label: "Emergency runway", src: cu.how };
+    else if (fixed && ef) d.runway = { v: (ef / fixed).toFixed(1), u: "months", label: "Emergency runway", src: "Emergency fund ÷ monthly fixed costs" };
+    if (mv && mv.base > 0) d.savRate = mv.known ? { v: mv.savePct, u: "%", label: "Savings rate", src: "named saving (to emergency fund + to SIP) ÷ " + gmRsX(mv.base) + " take-home" }
+      : { v: "not known yet", u: "", label: "Savings rate", src: gmRsX(mv.unknown) + " a month is not tracked: say where it goes" };
+    else if (minc) d.savRate = { v: Math.round((num(l.fEF) + num(l.fSip)) / minc * 100), u: "%", label: "Savings rate", src: "(to emergency fund + to SIP) ÷ take-home" };
 
     // --- education corpus gap: required SIP vs what is actually going out ---
     var k1 = (l.k1 === "" || l.k1 === undefined) ? null : num(l.k1);
@@ -9673,8 +9703,9 @@
     var out = [];
     ranked.slice(0, 3).forEach(function (r) { if (QSUG[r.k]) out.push({ k: r.k, why: r.label + " is " + r.v + "/10", o: QSUG[r.k].o, krs: QSUG[r.k].krs }); });
     if (!out.some(function (x) { return x.k === "money"; })) {
-      var l = life(), fixed = num(l.fFixed), ef = lakhs(l.ef) * 1e5;
-      if (fixed && ef / fixed < 6) out.push({ k: "money", why: "emergency fund is " + (ef / fixed).toFixed(1) + " months", o: QSUG.money.o, krs: QSUG.money.krs });
+      var l = life(), fixed = num(l.fFixed), ef = lakhs(l.ef) * 1e5, cu = gmCushion();   // the one cushion when there is a profile
+      var cm = cu ? cu.months : (fixed ? ef / fixed : null);
+      if (cm !== null && (cu ? cu.monthly > 0 : !!fixed) && cm < 6) out.push({ k: "money", why: "emergency fund is " + cm.toFixed(1) + " months", o: QSUG.money.o, krs: QSUG.money.krs });
     }
     (S.okrs || []).forEach(function (o) {
       if (okrAvg(o) < 0.7 && !out.some(function (x) { return x.o === o.o; })) out.push({ k: "keep", why: "unfinished last quarter", o: o.o, krs: o.krs.map(function (k) { return k.t; }) });
@@ -14139,6 +14170,8 @@
       if (k < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
+    // a hidden or throttled tab stalls frames: the true figure still lands (a half-counted "0.7 of 6 months" never stays)
+    setTimeout(function () { if (el.isConnected) el.textContent = final; }, 700);
   }
   window.renderAll = function () {
     var tab = typeof curTab !== "undefined" ? curTab : "", same = tab === _drawnTab;
@@ -15546,7 +15579,7 @@
       // one money model (kaizen-1): the buffer and the saving rate are the figures the Buffer and Saving tiles show, never a
       // second sum (a red "2.5 months" line sat under a "3.5m" tile). The profile's own sum stays the fallback.
       var M = typeof window.gmMoney === "function" ? window.gmMoney() : null;
-      var mb = M && M.buffer && M.buffer.liquid > 0 && M.buffer.gapM > 0 ? M.buffer.months : null, ms = M && M.save !== null && M.save >= -100 && M.save <= 100 ? M.save : null;
+      var cu = gmCushion(), mb = cu && cu.monthly > 0 && cu.liquid > 0 ? cu.exact : null, ms = M && M.save !== null && M.save >= -100 && M.save <= 100 ? M.save : null;
       if (mb !== null || (ess > 0 && swNum(p.sav) >= 0)) { var rw = mb !== null ? mb : swNum(p.sav) / ess; out.push({ id: "runway", t: "Buffer", v: rw.toFixed(1) + " months", st: rw < 3 ? "low" : rw < 6 ? "watch" : "good",
         why: "Months the emergency fund covers essentials and EMIs. A doctor would call it your reserve: below 3 months, one shock becomes a crisis.", fix: "Move a fixed amount into the emergency fund on salary day until it reaches 6 months." }); }
       var net = swNum(gmHouseholdIncome(p));
@@ -17493,7 +17526,11 @@
   function moneyCalmHTML(h, E) {
     var inner = body(h); if (inner === null) return h;
     var x = moneyFacts(E), next = window.gmMoneyNext(E)[0], rows = [];
-    var hero = x.monthly > 0 ? heroHTML(one(x.months), " of " + x.goal + " months", "Of spending set aside for a bad month · " + rs(x.have))
+    var cu = gmCushion();   // the one cushion: its base is said once, folded (How this works)
+    var meaning = "Of spending set aside for a bad month · " + rs(x.have);
+    // the base sits one tap away inside the hero itself (plain-first), so the first screen keeps its height
+    if (cu && cu.monthly > 0) meaning = '<details class="gm-hero-how"><summary style="cursor:pointer">' + meaning + '</summary><div style="margin-top:4px">How this works: ' + esc(cu.how) + '</div></details>';
+    var hero = x.monthly > 0 ? heroHTML(one(x.months), " of " + x.goal + " months", meaning)
       : heroHTML(rs(x.have), "", "Set aside for a bad month");
     if (x.income > 0) {
       rows.push(rowHTML("Comes in each month", rs(x.income)));
