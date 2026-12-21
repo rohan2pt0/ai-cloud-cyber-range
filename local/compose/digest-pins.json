@@ -9,7 +9,8 @@
       "anythingllm": "private document chat: published on BIND_HOST",
       "n8n": "automations: published on BIND_HOST",
       "studio": "Code Studio (VS Code + Cline): the browser coding GUI, published on BIND_HOST and reached as hub.<domain>/studio/ through the edge",
-      "grafana": "dashboards: published on BIND_HOST"
+      "grafana": "dashboards: published on BIND_HOST",
+      "postgres": "the database for n8n and the estate: holds the automations' data, so its build is pinned like the services that use it"
     },
     "tls.yml": {
       "tls-edge": "the TLS edge: the one HTTPS port every device reaches (BIND_HOST:443)"
