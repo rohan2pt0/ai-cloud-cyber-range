@@ -22050,6 +22050,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (gmCalmMotion()) return;
     box.classList.add("gm-first"); setTimeout(function () { box.classList.remove("gm-first"); }, 450);
     var el = box.querySelector(".gm-hero-n"); if (!el || !window.requestAnimationFrame) return;
+    // only a page the person is looking at counts up. A hidden tab, or an automated browser taking a screenshot or an audit,
+    // gets few frames and would keep a half-counted figure ("0.7 of 6 months" for 1.9), so it shows the true figure at once.
+    try { if (document.visibilityState === "hidden" || (window.navigator && navigator.webdriver)) return; } catch (e) {}
+    el.setAttribute("aria-label", String(el.textContent));   // a screen reader always hears the true figure
     var m = String(el.textContent).match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)(\D*)$/); if (!m) return;
     var target = parseFloat(m[2].replace(/,/g, "")); if (!isFinite(target) || target <= 0) return;
     var dec = (m[2].split(".")[1] || "").length, commas = m[2].indexOf(",") >= 0, t0 = 0, final = el.textContent;
