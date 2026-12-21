@@ -1031,6 +1031,22 @@ window.SECURAX_FEATURES = {
    "shows": "the Life OS Ops tab, Microsoft 365 card (My OneNote notes)",
    "light": "green",
    "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
+  },
+  {
+   "id": "what-first-time",
+   "group": "Your own tools",
+   "icon": "list-checks",
+   "name": "What to do first, and where your time went",
+   "what": "The Life OS sorts every open step it already holds (your Inbox, your foundations, goal and career dates, what is coming up, the vital IDs) into Do now, Schedule, Delegate and Drop or defer, by two written rules, so you sort nothing by hand. One tap acts: Done, Add to calendar, Ask someone (a ready message in the share sheet) or Defer, each with Undo; one tap moves a step to another box and it stays there. Time and energy shows how the last 7 days' recorded minutes split by area, deep work counted from your finished focus blocks, and your best hours for deep work once you have three energy check-ins. A new person sees a labelled example and one action.",
+   "cmd": "./securax open",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-21",
+   "outcome": "You see the one step to do now and stop carrying the rest in your head, and you see whether deep work and the people and things you care about really got time this week.",
+   "shows": "the Life OS Today tab, More for today (What to do first; Time and energy), and the wide-screen overview",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
   }
  ]
 };

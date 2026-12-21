@@ -146,7 +146,7 @@ setTimeout(() => {
     ok("low deep work is an issue", T2.issues.some((i) => i.issue === "time-deep-low"));
     const fam = T2.issues.find((i) => i.issue === "time-area-none");
     ok("an area with no time at all is an issue (Family here)", fam && fam.ctx.area === "family", fam && fam.ctx.area);
-    const R1 = w.gmRemedies("time-deep-low", T2.issues[0].ctx), R2 = w.gmRemedies("time-area-none", fam.ctx);
+    const R1 = w.gmRemedies("time-deep-low", T2.issues.find((i) => i.issue === "time-deep-low").ctx), R2 = w.gmRemedies("time-area-none", fam.ctx);
     ok("deep work low: 2 or 3 fixes from the one engine", R1.fixes.length >= 2 && R1.fixes.length <= 3, R1.fixes.map((f) => f.id).join());
     ok("an area with no time: 2 or 3 fixes, each with a source", R2.fixes.length >= 2 && R2.fixes.length <= 3 && R2.fixes.every((f) => f.source), R2.fixes.map((f) => f.id).join());
     ok("no energy yet: no best hours, an invitation instead", w.gmTimeEnergy(7, Object.assign({}, data, { energy: {} })).best === null);

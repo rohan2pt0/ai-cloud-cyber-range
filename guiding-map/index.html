@@ -26362,11 +26362,11 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // ── Time and energy ──
   var TE_AREAS = [
     { k: "deep", name: "Deep work", c: "var(--sx-sel-solid)" },
-    { k: "plan", name: "Planning and reviews", c: "var(--purple)" },
+    { k: "plan", name: "Planning and reviews", c: "var(--muted)" },
     { k: "health", name: "Health", c: "var(--green)" },
     { k: "family", name: "Family", c: "var(--amber)" },
-    { k: "learn", name: "Learning", c: "var(--gold)" },
-    { k: "other", name: "Other", c: "var(--muted)" }
+    { k: "learn", name: "Learning", c: "var(--teal)" },
+    { k: "other", name: "Other", c: "var(--border)" }
   ];
   var TE_HABIT = { ex: "health", sl: "health", mf: "health", rd: "learn", fm: "family" };
   var TE_WHEEL = { health: "health", family: "family", love: "family", growth: "learn" };
@@ -26410,13 +26410,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (checks >= 3) Object.keys(parts).forEach(function (p) { var av = parts[p].sum / parts[p].n; if (!best || av > best.avg || (av === best.avg && parts[p].n > best.n)) best = { part: p, avg: av, n: parts[p].n }; });
     var empty = total === 0 && tickN === 0;
     var issues = [];
-    if (!empty) {
-      if (mins.deep < 100) issues.push({ issue: "time-deep-low", ctx: { deepMin: mins.deep, blocks: blocks - tagged / 25, best: best ? PART_HOURS[best.part] : "", focusOn: data.focusOn } });
+    if (!empty) {   // an area with no time at all comes first (the bigger gap), then low deep work
       ["health", "family", "learn"].some(function (k) {
         if (mins[k] || ticks[k]) return false;
         issues.push({ issue: "time-area-none", ctx: { area: k, areaName: TE_AREAS.filter(function (a) { return a.k === k; })[0].name, habit: TE_HABIT_NAME[k], focusOn: data.focusOn } });
         return true;
       });
+      if (mins.deep < 100) issues.push({ issue: "time-deep-low", ctx: { deepMin: mins.deep, blocks: blocks - tagged / 25, best: best ? PART_HOURS[best.part] : "", focusOn: data.focusOn } });
     }
     var src = empty ? TE_EXAMPLE : mins, sum = 0; TE_AREAS.forEach(function (a) { sum += src[a.k]; });
     var plannedWork = data.planned && +data.planned.work > 0 ? +data.planned.work : null;
@@ -26455,7 +26455,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (T.best) h += '<div class="gm-te-best">Your best hours for deep work: the ' + esc(T.best.hours) + ', from ' + T.checks + ' energy check-ins.</div>';
     else h += '<div class="gm-te-best gm-te-invite">Your best hours for deep work show after three energy check-ins (one tap a day, optional; ' + T.checks + ' so far).'
       + (opts.wide ? '<span class="gm-te-taps">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" class="gm-quiet gm-mx-b" aria-label="Energy ' + n + ' of 5" data-gm="gmEnergyTap" data-arg="' + n + '">' + n + '</button>'; }).join("") + '</span>' : " Tap Energy today, just above.") + '</div>';
-    if (T.issues.length && window.gmRemBlockHTML) T.issues.slice(0, 2).forEach(function (is) { try { h += window.gmRemBlockHTML(is.issue, Object.assign({ key: "te", plain: true }, is.ctx)); } catch (e) {} });
+    if (T.issues.length && window.gmRemBlockHTML) T.issues.slice(0, 1).forEach(function (is) { try { h += window.gmRemBlockHTML(is.issue, Object.assign({ key: "te", plain: true }, is.ctx)); } catch (e) {} });
     h += '<details class="gm-t2-how gm-te-how"><summary>How we worked this out</summary><ul>'
       + '<li>Deep work: each finished 25-minute focus block, unless you gave it to Health, Family or Learning.</li>'
       + '<li>Planning and reviews: each review you mark done, at its set length (the Sunday Pulse is 20 minutes).</li>'
@@ -26470,7 +26470,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var st = document.createElement("style"); st.id = "gmMxCss";
     st.textContent = ".gm-mx-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}"
       + ".gm-mx-q{min-height:64px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 12px;border-radius:12px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);cursor:pointer;text-align:start;font:inherit}"
-      + ".gm-mx-q[aria-pressed=true]{background:var(--sx-sel-bg);border-color:var(--sx-sel-solid);color:var(--sx-sel-ink)}"
+      + ".gm-mx-q[aria-pressed=true]{background:var(--sx-sel-bg);border-color:var(--sx-sel-solid);color:var(--text);box-shadow:inset 0 0 0 1px var(--sx-sel-solid)}"
       + ".gm-mx-qn{font-size:15px;font-weight:700}.gm-mx-qc{font-size:14px;color:inherit;opacity:.85}"
       + ".gm-mx-q[data-q=do] .gm-mx-qn::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-inline-end:6px;vertical-align:middle}"
       + ".gm-mx-i{padding:10px 0;border-top:1px solid var(--border)}"
