@@ -262,6 +262,8 @@
     {t:"Estate map", i:"compass", d:"Every component, the platform service it uses and how they connect", url:"../portal/estate-map.html"},
     {t:"Architecture map", i:"compass", d:"What SecuRAX is made of, where it runs and how data moves, with its diagrams", url:"../docs/securax/138-ARCHITECTURE-MAP/"},
     {t:"Controls", i:"shield", d:"The BFSI control library: grid, radar and heat map (public starter library)", url:"../portal/navigator.html"},
+    // The cyber range results live only on the hosted site (website/build.sh), so this door is a phone door, never a home one.
+    {t:"Cyber range results", i:"pulse", d:"How the AI held up against scripted attacks: what was stopped, logged and alerted", url:"../assurance/"},
     {t:"Vantage", i:"target", d:"The leader's view: see far, decide well", url:"../vantage/index.html"},
     {t:"Docs", i:"book", d:"Guides, runbooks and every doc", url:"../docs/"},
     {t:"Your machines", i:"devices", d:"Open the Command Center on a machine of yours that is up", url:"../command/"}
@@ -287,7 +289,7 @@
     var needs = document.getElementById("needs"); if(needs) needs.textContent = "";
     var tiles = document.getElementById("tiles"); if(tiles) tiles.textContent = "";
     setText("postureText", "What opens without a laptop is here");
-    setText("postureSub", "Your Life OS, the security cockpit, the rules as code, the estate and architecture maps, the controls, Vantage and the docs open now. Chat and the live health check need your laptop or a VPS.");
+    setText("postureSub", "Your Life OS, the security cockpit, the rules as code, the estate and architecture maps, the controls, the cyber range results, Vantage and the docs open now. Chat and the live health check need your laptop or a VPS.");
     setText("ver", "hosted");
     var lamp = document.getElementById("lamp"); if(lamp) lamp.className = "lamp green";
     var more = document.getElementById("more"); if(more && more.parentNode) more.parentNode.removeChild(more);   // no terminal command can run from a static host
