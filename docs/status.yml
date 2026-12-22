@@ -176,6 +176,7 @@ specs/household-lens.md: [green, "Built: who pays each loan, rupee meters, membe
 specs/picture-first.md: [amber, "Spec and five slices; the week picture is building."]
 specs/agentic-life-os.md: [amber, "Spec and five slices; capture without typing comes first."]
 specs/doot-adoption.md: [red, "Spec; the ticket engine is the first slice."]
+specs/agent-one-adoption.md: [red, "Spec and queue; the signed ticket is in review, the rest waits in the queue."]
 specs/visual-calm.md: [amber, "Measured: Money and Life hold most of the clutter; five slices, Money first."]
 specs/glass-and-clarity.md: [amber, "Principle, research and checks in; the shared glass fallback (slice 2) waits for the open Life OS rebuilds."]
 specs/borrow-the-best.md: [amber, "Principle, the ranked catalogue (governance/patterns.json) and the brief hook are in; the todo patterns ship one slice at a time."]

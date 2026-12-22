@@ -1,7 +1,7 @@
 # Agent One: what the Doot whitepaper means for the Life OS
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
-> **Status: 🔴 Not built yet.** Spec and queue. [What the lights mean](../index.md#the-status-lights)
+> **Status: 🔴 Not built yet.** Spec and queue; the signed ticket is in review, the rest waits in the queue. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
 Owner, 2026-12-22. Source: the Doot white paper "Doot: The AI Agent for Every Indian Citizen" (IndiaAI Mission, Feb 2026),
