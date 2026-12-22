@@ -30,3 +30,4 @@ Review note: Gemini is OFF the build ladder (thought-signature 400s via the Open
 | brief-builders3.txt (monthly dollar caps) | PR #746 on main |
 | brief-voice4.txt (Bengali, Telugu, Tamil for tickets and voice) | voice slices 1 AND 2 on main |
 | brief-locality3.txt (where it really ran, shown and logged) | locality slice 2 on main |
+| brief-rail4.txt (gateway verifies device-signed tickets; adds cryptography; strong-tier: Claude review, threat model before merge) | rail slice 1 on main |
