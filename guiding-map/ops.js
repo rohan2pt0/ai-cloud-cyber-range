@@ -9091,7 +9091,7 @@
   };
   // The council in the Ask tab: one fold (phone budgets), opening to three routines, the advisor row and the latest proposal.
   function cnIcon(a) { return (SXI && SXI[a.icon]) || (SXI && SXI.person) || ""; }
-  function cnCardHTML() {
+  function cnCardHTML(wide) {
     var p = _cnProps[_cnLast]; if (!p) return "";
     var a = cnAdv(p.by) || { short: "Council", reads: [] }, r = cnRoutine(p.r) || { say: "" };
     var head = p.src === "ai" ? "Proposed by " + a.short + ": an AI draft from your laptop. Check before you act."
@@ -9103,23 +9103,21 @@
     if (p.rejected) h += '<div class="gm-cn-src" id="cnRej" role="alert">Not saved. ' + esc(p.rejected) + '.</div>';
     else if (p.undone) h += '<div class="gm-cn-src">Undone. Nothing of it is kept.</div>';
     else if (_cnUndo[_cnLast]) h += '<div class="gm-cn-acts"><span class="gm-cn-src">' + (p.kind === "tasks" ? "Added to your Inbox." : "Saved as this week's review.") + '</span><button type="button" class="btn btn-s" data-gm="gmCouncilUndo" data-arg="' + _cnLast + '">Undo</button></div>';
-    else h += '<div class="gm-cn-acts"><button type="button" class="sx-b-fill" data-gm="gmCouncilAccept" data-arg="' + _cnLast + '">' + (p.kind === "tasks" ? "Add to my Inbox" : "Keep as my week review") + '</button>'
+    else h += '<div class="gm-cn-acts"><button type="button" class="' + (wide ? "btn btn-s" : "sx-b-fill") + '" data-gm="gmCouncilAccept" data-arg="' + _cnLast + '">' + (p.kind === "tasks" ? "Add to my Inbox" : "Keep as my week review") + '</button>'
       + '<button type="button" class="btn btn-s" data-gm="gmCouncilDismiss" data-arg="' + _cnLast + '">Dismiss</button></div>';
     if (p.src === "ai" && (a.reads || []).length) h += '<button type="button" class="gm-quiet" data-gm="gmCouncilOff" data-arg="' + esc(a.id) + '">' + esc(a.short) + ' reads ' + esc(cnReads(a)) + '. Turn off</button>';
     return h + '</div>';
   }
   function cnInnerHTML(wide) {
-    // wide: two routines (the overview's This week card already sums up the week; wide button budget unchanged)
-    var h = '<div class="gm-cn-routines">' + (ADV_REG.routines || []).filter(function (r) { return !wide || r.id !== "week-summary"; }).map(function (r) {
+    var h = '<div class="gm-cn-routines">' + (ADV_REG.routines || []).map(function (r) {
       return '<button type="button" class="gm-chip-q" data-gm="gmCouncilRun" data-arg="' + esc(r.id) + '"' + (_cnBusy ? ' aria-busy="true"' : "") + '>' + esc(r.say) + '</button>'; }).join("") + '</div>';
-    h += cnCardHTML();
-    if (wide) return h + '<p class="gm-cn-src">Each advisor reads only what it needs, and nothing is saved until you accept. Your advisors are in Ask.</p>';   // wide budget: the routines and the card, the row stays in Ask
+    h += cnCardHTML(wide);
     var top = (ADV_REG.advisors || []).filter(function (a) { return a.council; }).sort(function (x, y) { return x.council - y.council; });
     h += '<div class="gm-cn-row" role="list" aria-label="Your advisors">' + top.map(function (a) {
       var on = window.gmCouncilConsent(a.id) === true;
       return '<button type="button" role="listitem" class="gm-cn-adv' + (on ? " on" : "") + '" data-gm="gmCouncilAsk" data-arg="' + esc(a.id) + '" aria-label="' + esc(a.name + ": " + a.remit) + '">'
         + '<span class="gm-cn-ic">' + cnIcon(a) + '</span><span>' + esc(a.short) + '</span></button>'; }).join("")
-      + '<button type="button" class="gm-cn-adv" data-gm="gmAskChange"><span class="gm-cn-ic">' + ((SXI && SXI.apps) || "") + '</span><span>All ' + (ADV_REG.advisors || []).length + '</span></button></div>';
+      + (wide ? "" : '<button type="button" class="gm-cn-adv" data-gm="gmAskChange"><span class="gm-cn-ic">' + ((SXI && SXI.apps) || "") + '</span><span>All ' + (ADV_REG.advisors || []).length + '</span></button>') + '</div>';   // wide: the full list stays in Ask
     return h;
   }
   function councilHTML() {
@@ -15041,8 +15039,9 @@
     }).join("") + '</ul>' + (O.goalsAll > O.goals.length ? '<p class="sx-ov-sm">and ' + (O.goalsAll - O.goals.length) + ' more in Goals</p>' : '<p class="sx-ov-sm">Results on track, of each goal\u2019s results.</p>')
       : ovEmpty("No goals yet. Five minutes of taps picks up to three from the areas that need you.", '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvGoal">Set my first goal</button>');
     h += ovCard("sx-ov-goalc", "Goals", gb, !O.goals.length);
-    // The AI Council has no card here yet: the overview is at its wide budget on every measure (governance/visual_budget.json), so
-    // the council waits in Ask until the owner chooses what yields (queue ai-council-wide); window.gmCouncilInner() is its one-line rail.
+    // 10. the AI Council (owner 2026-12-22: "Add the AI Council card to the overview"): three routines as quiet chips, the
+    // advisors as one compact row, the proposal card; no filled action (Today's next step stays the only one). One engine.
+    if (window.gmCouncilInner) h += ovCard("sx-ov-council", "Your council", '<div id="wideCouncilIn" class="gm-cn-wide">' + window.gmCouncilInner() + '</div>', false);
     return h + '</div>';
   };
   window.gmFitsTab = function (id) { try { return fitsFact(id); } catch (e) { return true; } };

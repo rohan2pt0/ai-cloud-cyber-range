@@ -1044,7 +1044,7 @@ window.SECURAX_FEATURES = {
    "service": false,
    "added": "2026-12-21",
    "outcome": "A week planned, a retirement check or a week's summary in one tap, as a draft you accept or dismiss, while your data stays with you and nothing changes without your yes.",
-   "shows": "the Life OS Ask tab, Your council",
+   "shows": "the Life OS Ask tab (Your council), and the Your council card on the wide overview",
    "light": "green",
    "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
   },

@@ -1004,7 +1004,7 @@
    "command": "open",
    "doc": "securax/14-GUIDING-MAP.md",
    "outcome": "A week planned, a retirement check or a week's summary in one tap, as a draft you accept or dismiss, while your data stays with you and nothing changes without your yes.",
-   "shows": "the Life OS Ask tab, Your council"
+   "shows": "the Life OS Ask tab (Your council), and the Your council card on the wide overview"
   },
   {
    "id": "lifeos-overview",

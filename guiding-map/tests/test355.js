@@ -5,7 +5,7 @@
 //     person's own data is dropped. (3) Nothing is written without Accept. (4) Accept rejects a malformed or unsafe proposal
 //     and counts it; Undo restores; a second Accept writes nothing. (5) Consent is asked once per advisor and one tap turns
 //     it off. (6) With the gateway down, or no consent, or the day's cap reached, the code-computed version shows, labelled.
-// (7) The phone budgets hold: the council is one fold in the Ask tab. (8) The wide overview is at its budget, so the council waits in Ask there (queue ai-council-wide). Threat model: governance/threat-models.json "ai-council".
+// (7) The phone budgets hold: the council is one fold in the Ask tab. (8) On a wide screen it is a calm card in the overview grid (owner 2026-12-22; the overview_wide raise is recorded). Threat model: governance/threat-models.json "ai-council".
 // Fake data only.
 const fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom");
 const { budget } = require("./visual_budget"), BUD = budget("ask");
@@ -202,12 +202,33 @@ setTimeout(async () => {
     ok("the council code writes no inline onclick (data-gm only)", blk.length > 1000 && !/onclick/.test(blk) && /data-gm="gmCouncilRun"/.test(blk));
     ok("every council target is at least 44 px", /\.gm-cn-adv\{[^}]*min-height:64px/.test(ops) && /\.gm-chip-q\{[^}]*min-height:44px/.test(ops));
     ok("at most 9 script blocks", (html.match(/<\/script>/g) || []).length <= 9);
-    // 8. wide: the overview is at its wide budget, so the council is not a card there yet (queue ai-council-wide); its rail is ready
+    // 8. wide (owner 2026-12-22): the council card in the overview grid, calm: three quiet routines, one compact row of advisors
+    // (icons and names), the proposal card, and no filled action of its own (Today's next step stays the only one)
     const ww = dW.window, wd = ww.document;
     ww.goTab("home"); await tick();
-    ok("the wide overview is unchanged (no council card until something yields)", !!wd.querySelector("#sections .sx-ov") && !wd.querySelector("#sections .sx-ov #wideCouncilIn"));
-    const wi = wd.createElement("div"); wi.innerHTML = ww.gmCouncilInner();
-    ok("the wide rail: two routines and no advisor row, from the same engine", wi.querySelectorAll("[data-gm=gmCouncilRun]").length === 2 && !wi.querySelector(".gm-cn-row"));
+    const wc = wd.querySelector("#sections .sx-ov .sx-ov-council #wideCouncilIn");
+    ok("a wide screen shows the council card on the overview", !!wc);
+    ok("three routines as quiet chips", wc && wc.querySelectorAll("button.gm-chip-q[data-gm=gmCouncilRun]").length === 3);
+    const row = wc && [...wc.querySelectorAll(".gm-cn-row .gm-cn-adv")];
+    const cou = REG.advisors.filter((a) => a.council).sort((x, y) => x.council - y.council);
+    ok("one compact row of advisors, icon and name each, in the registry's council order", row && row.length === cou.length && row.every((b, i) => b.getAttribute("data-arg") === cou[i].id && b.querySelector("svg") && b.textContent.trim() === cou[i].short), row && row.map((b) => b.textContent).join("|"));
+    ok("the card has no filled action", wc && !wc.querySelector(".sx-b-fill, .btn-p, .btn.primary"));
+    const fills = () => [...wd.querySelectorAll("#sections .sx-ov .sx-b-fill, #sections .sx-ov .btn-p")].filter((x) => !x.closest(".sx-ov-council")).length;
+    const f0 = fills();
+    ok("the overview, before any tap, stays within its recorded wide budget", wd.querySelectorAll("#sections .sx-ov button").length <= budget("overview_wide").buttons, wd.querySelectorAll("#sections .sx-ov button").length);
+    wc.querySelector('[data-arg="week-plan"]').click(); await tick();
+    ok("first use from the wide card asks consent once", !!wd.getElementById("cnSay") && /Strategist reads/.test(wd.getElementById("cnSay").textContent));
+    wd.querySelector('#gmOverlay [data-gm="gmCouncilDeviceOnly"]').click(); await tick(150);
+    const wcard = wd.querySelector("#wideCouncilIn #cnCard");
+    ok("a routine runs from the wide card: the code version, labelled", wcard && wcard.getAttribute("data-src") === "code" && /No AI was used/.test(wcard.textContent));
+    ok("its Accept is quiet on the overview (still no filled action in the card)", wcard && !!wcard.querySelector('.btn-s[data-gm="gmCouncilAccept"]') && !wd.querySelector("#wideCouncilIn .sx-b-fill") && fills() === f0);
+    ok("nothing written from the wide card without Accept", !ww.localStorage.getItem("gm_inbox") || JSON.parse(ww.localStorage.getItem("gm_inbox")).every((x) => x.from !== "council"));
+    wcard.querySelector('[data-gm="gmCouncilAccept"]').click(); await tick();
+    ok("Accept from the wide card writes through the same pipeline", JSON.parse(ww.localStorage.getItem("gm_inbox") || "[]").some((x) => x.from === "council" && x.src === "code"));
+    const VB = JSON.parse(fs.readFileSync(path.join(ROOT, "governance", "visual_budget.json"), "utf8"));
+    const PH = ["today", "money", "okr", "wheel", "life", "ops", "notes", "ask", "career", "stack"];
+    ok("only overview_wide was raised; the phone budgets are untouched", VB.raises.filter((r) => /council/i.test(r.reason)).every((r) => /^now\.overview_wide\./.test(r.at)) && !VB.raises.some((r) => PH.some((t) => r.at.indexOf("now." + t + ".") === 0) && /council/i.test(r.reason)));
+    ok("the Ask phone budget is as on main", JSON.stringify(VB.now.ask) === JSON.stringify({ screens: 0.8, words: 68, numbers: 0, buttons: 3, buttons_first_screen: 3, controls: 8 }), JSON.stringify(VB.now.ask));
   } catch (x) { F++; e.push("threw: " + (x && x.stack || x)); }
   e.forEach((m) => console.log("FAIL", m));
   console.log("test355 AI Council: " + P + " passed, " + F + " failed");
