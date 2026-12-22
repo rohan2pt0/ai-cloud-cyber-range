@@ -26199,7 +26199,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
 
   /* ── where it is seen: the Money tab (inside More) and the Life map (inside More); the wide overview's tile ── */
   if (typeof renderMoney === "function") { var _rmFo = renderMoney; renderMoney = function (E) {
-    var h = _rmFo(E); try { var k = h.lastIndexOf("</div>"); if (k > -1) return h.slice(0, k) + window.gmFamilyOfficeHTML() + h.slice(k); } catch (e) { try { console.log(e); } catch (x) {} }
+    var h = _rmFo(E); try { var k = h.lastIndexOf("</div>"); if (k > -1) return h.slice(0, k)   // its own closed fold, so it costs one line until asked for (the Money fold's look and memory)
+      + '<details class="road-col gm-mfold" data-fold="fo"><summary>Family office</summary><div class="gm-mfold-in">' + window.gmFamilyOfficeHTML() + '</div></details>' + h.slice(k); } catch (e) { try { console.log(e); } catch (x) {} }
     return h;
   }; }
   window.gmFoOpen = function () { if (typeof window.goTab === "function") window.goTab("money"); if (typeof window.gmCalmGo === "function") window.gmCalmGo(".gm-fo"); };
@@ -26457,7 +26458,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var ag = null; try { ag = typeof window.gmNumsAge === "function" && P && !P.example ? window.gmNumsAge() : null; } catch (e) {}
     var upd = next && next.act && next.act.gm === "gmOpenNums" ? "" : '<div class="gm-calm-quiet"><button type="button" class="gm-quiet" data-gm="gmOpenNums">Update my numbers' + (ag ? ' · ' + esc(ag.when) : "") + '</button></div>';
     var parts = partsIn(inner, [["gm-money-top", "where it goes"], ["gm-levers", "ways to save"], ["gm-nums", "my numbers"], ["gm-rs", "real spending"], ["gm-two", "two of you"],
-      ["gm-members", "who earns"], ["gm-mh", "money health"], ["gm-pd-list", "the money plan"], ["gm-csp", "the four-number budget"], ["gm-fo", "family office"]]);
+      ["gm-members", "who earns"], ["gm-mh", "health"], ["gm-pd-list", "plan"], ["gm-csp", "budget"], ["gm-fo", "family office"]]);
     if (!parts.length) parts = ["the full money view"];
     return '<div class="section active gm-t2 gm-calm-tab" data-calm="money">' + hero + window.gmCalmNextHTML(next)
       + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your month">' + rows.join("") + '</div>' : "") + upd
