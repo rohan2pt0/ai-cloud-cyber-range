@@ -21,6 +21,8 @@
   "today": {
    "screens": 1.8,
    "words": 165,
+   "thought_words": 24,
+   "thought_note": "thought_words is the most words the Thought for today card may show (its label, the line, who and the source): Today's words budget minus Today's words without the card (141 in a real browser, 2026-12-22). Every thought in guiding-map/thoughts/thoughts.json fits it (guiding-map/tests/test365.js), and clutter_audit.py sweeps every thought through Today, so no day goes over (owner 2026-12-22, #722: 168 on 2026-12-15).",
    "numbers": 9,
    "buttons": 4,
    "buttons_first_screen": 2,
