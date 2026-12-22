@@ -10,6 +10,9 @@ for the versioning and release policy.
 ## [Unreleased]
 - Merge-when-green: any open PR merges itself once its full check suite is green and no review path is touched; one re-run of an infrastructure flake per head (`merge-green.yml`, `dispatcher.py green`, `budget.json` green_merge).
 
+- Agent tickets are signed with a key held on the device (HMAC-SHA256, SHA-256 written in ops.js and checked against Node's crypto); an edited ticket, including its usage counter, fails closed (`test368`, queue `ticket-signature`).
+
+- Life OS ticket engine: an agent may act only inside a ticket the person set once (a purpose, an amount cap, a count, an expiry) — `gmTicket.make` gives a stable hash whatever the key order, `gmTicket.tier` maps an action to T0 to T4 by a fixed table, and `gmTicket.check` says allow, ask (a new payee or above the T2 amount) or deny (after expiry, after revoke, past the count, for an unknown field and for any T4 type), with revoked ids only in `gm_tickets` (owner 2026-12-22; queue ticket-engine, slice 1 of 5). test367 holds it.
 - Dispatcher: when OpenCode Go, OpenRouter and Gemini are out or at their cap, builds now go to DeepSeek (its own paid account) before stopping, with 10 runs a day (owner 2026-12-22; queue ticket-builders, slice 1 of 2). test_deepseek_is_a_last_paid_fallback_with_its_own_cap holds it.
 - Life OS guard: a new test counts every guiding-map source that puts HTML or a canvas inside an SVG's foreignObject (WebKit bug 23113 ignores the scale on iPad); only shared/cloth.js is allowed, and any other file fails with its name (owner 2026-12-15). test_no_html_in_svg holds it.
 - Website storefronts: the /nbfc/ pages now carry the same Content-Security-Policy as / and /personal/, so every storefront page ships with one (owner 2026-12-10; queue nbfc-csp-headers). test_headers_csp holds it.

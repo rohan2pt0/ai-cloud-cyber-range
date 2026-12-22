@@ -11,6 +11,11 @@ Two rules a page we ship must keep, read straight from the files (no browser, se
    `prefers-reduced-transparency: reduce` block in the same file, by naming the same selector there or by one universal rule
    (`*`). People who ask their phone for less transparency, and old phones that cannot blur, then read on a solid surface.
    Findings here are a ratchet: the count only goes down (lifecycle/fitness.json `glass_unfenced_baseline`).
+3. Glass on a page scene is the one dated exception (owner, 2026-12-22): the wide overview's sidebar and cards (and the floating top bar) are clear
+   glass over the real sky (SXSky.vista), not only what floats. It is allowed only inside the scope `body.gm-glass` (1024 px and
+   wider, the overview only, set by the frame in guiding-map/ops.js), and the frame alone turns it on. Any other surface that is
+   not floating gets glass nowhere: a rule giving glass or the page scene to a listed surface outside that scope is a finding,
+   and a hard one (zero, always).
 
 The reading rules that need a real browser (body text 16 px or more on a 390 px phone, contrast, no sideways scroll) live in
 guiding-map/tests/clarity_audit.py. Standard library only.
@@ -103,6 +108,26 @@ def glass_problems(text: str) -> list[str]:
     return out
 
 
+GLASS_PAGE = {"scope": "body.gm-glass", "since": "2026-12-22", "file": "guiding-map/shared/lux.css",
+              "surfaces": (".sx-ov-card", ".sx-ov-area", ".sx-ov-hero", ".sx-side", "#gmSide", ".sx-scene-cv")}   # the top bar floats: it was glass already
+
+
+def glass_page_problems(text: str, frame: str = "") -> list[str]:
+    """Rule 3: glass (or the page scene) on a listed overview surface only inside `body.gm-glass`; the frame alone sets it."""
+    out = []
+    for sel, body in _RULE.findall(text):
+        for one in _selectors(sel):
+            flat = re.sub(r":not\([^)]*\)", "", one.replace(" > ", ">"))
+            if not any(x in flat for x in GLASS_PAGE["surfaces"]):
+                continue
+            glassy = ("sx-glass" in flat and "sx-glass-on" not in flat) or _ACTIVE.search(body) or (".sx-scene-cv" in flat and re.search(r"display\s*:\s*block", body))
+            if glassy and GLASS_PAGE["scope"] not in flat and "prefers-reduced" not in sel:
+                out.append(f"glass on {one[:70]} outside {GLASS_PAGE['scope']} (the wide overview's exception only)")
+    if frame and frame.count('classList.add("gm-glass")') != 1:
+        out.append("body.gm-glass must be turned on in one place only: the wide frame in guiding-map/ops.js")
+    return out
+
+
 def scan(files: list[str] | None = None, read=None) -> dict[str, dict[str, list[str]]]:
     read = read or (lambda f: (ROOT / f).read_text("utf-8", errors="replace"))
     res: dict[str, dict[str, list[str]]] = {}
@@ -132,7 +157,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{f}: {p}")
         z, g = totals(res)
         print(f"{z} zoom blocker(s) (must be 0); {g} glass rule(s) with no solid fallback (only goes down)")
-    return 1 if totals(res)[0] else 0
+    gp = glass_page_problems((ROOT / GLASS_PAGE["file"]).read_text("utf-8"), (ROOT / "guiding-map" / "ops.js").read_text("utf-8"))
+    if "--json" not in argv:
+        for p in gp:
+            print(f"{GLASS_PAGE['file']}: {p}")
+        print(f"{len(gp)} glass-on-a-scene rule(s) outside the wide overview (must be 0)")
+    return 1 if totals(res)[0] or gp else 0
 
 
 if __name__ == "__main__":
