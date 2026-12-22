@@ -1418,11 +1418,13 @@
     var D = Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1);
     W = Math.max(1, Math.round(W)); H = Math.max(1, Math.round(H)); cv.width = Math.round(W * D); cv.height = Math.round(H * D);
     ctx.scale(D, D);
-    var ms = o.ms || Date.now(), st = solve(ms), L = look(st), hfov = 96, hy = H * .66, top = 58;   // the horizon line; the view reaches 58 deg up
+    var ms = o.ms || Date.now(), st = solve(ms), L = look(st), hfov = 96, hy = H * (o.full ? .3 : .66), top = 58;   // the horizon line; the view reaches 58 deg up
+    var ls = o.full ? (H - hy) / (H * .34) : 1;                                                         // the land below it, stretched to fill a page
     // a panorama's sky: finer near the horizon, where the colour changes fastest, up to the deep blue overhead
     var altAt = function (y) { var t = (hy - y) / hy; return t <= 0 ? t * 8 : top * Math.pow(t, 1.7); };
     var yAt = function (alt) { return alt <= 0 ? hy - alt / 8 * hy : hy - Math.pow(alt / top, 1 / 1.7) * hy; };
-    var sunAlt = st.sun.alt, az0 = n360(st.sun.az - hfov * .16), tw = o.text === undefined ? .58 : o.text;      // the sun at about 2/3 across
+    var full = !!o.full;                                                                                // the whole page: no words' corners, a lake
+    var sunAlt = st.sun.alt, az0 = n360(st.sun.az - hfov * .16), tw = full ? -1 : o.text === undefined ? .58 : o.text;      // the sun at about 2/3 across
     var r0 = rng(((ms / 864e5) | 0) * 7 + 3), ex = o.exposure || .7;
     // 1. the sky, on a coarse grid (smooth by nature), with a little grain so no band shows
     var gw = Math.max(2, Math.ceil(W / 4)), gh = Math.max(2, Math.ceil(H / 4)), lo = doc.createElement("canvas"); lo.width = gw; lo.height = gh;
@@ -1430,7 +1432,7 @@
     for (var j = 0; j < gh; j++) for (var i = 0; i < gw; i++) {
       var x = (i + .5) / gw * W, y = (j + .5) / gh * H, az = az0 + (x / W - .5) * hfov, alt = altAt(y);
       skyAt(Math.max(alt, .4), az, L, c); grade(c, 1); c[0] *= ex; c[1] *= ex; c[2] *= ex; shoulder(c);   // the lock's grade, a dusk exposure, rolled off as film does
-      var m = Math.max(sstep(tw + .12, tw - .1, x / W) * sstep(H * .75, H * .35, y),             // the words' corner
+      var m = full ? 0 : Math.max(sstep(tw + .12, tw - .1, x / W) * sstep(H * .75, H * .35, y),  // the words' corner
         sstep(.72, .84, x / W) * sstep(H * .36, H * .2, y));                                      // and the date's
       if (m > 0) { var cc = capped([c[0], c[1], c[2]], CAP); c[0] += (cc[0] - c[0]) * m; c[1] += (cc[1] - c[1]) * m; c[2] += (cc[2] - c[2]) * m; }
       var k = (j * gw + i) * 4, g = (r0() - .5) * 1.6;
@@ -1438,7 +1440,7 @@
     }
     lx.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(lo, 0, 0, W, H);
     // 2. a few stars as the sky darkens (by the same rule as the night layer: none in daylight)
-    if (L.stars > .05) for (var n = 0; n < 70; n++) {
+    if (L.stars > .05) for (var n = 0; n < (full ? 160 : 70); n++) {
       var sx = r0() * W, sy = r0() * hy * .8, a = L.stars * (.25 + .75 * Math.pow(r0(), 3)) * (sx / W < tw ? .7 : 1);
       ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")"; ctx.fillRect(sx, sy, r0() < .1 ? 1.6 : 1, r0() < .1 ? 1.6 : 1);
     }
@@ -1446,7 +1448,7 @@
     var sxp = (adiff(st.sun.az, az0) / hfov + .5) * W, syp = yAt(sunAlt);
     if (sunAlt > -3 && sxp > -80 && sxp < W + 80) {
       var sc = sunColour(Math.max(sunAlt, -.5), st.T), sl = Math.max(sc[0], sc[1], sc[2]) || 1, col = [enc(sc[0] / sl), enc(sc[1] / sl * .96), enc(sc[2] / sl * .86)];
-      var rgb = col.join(","), R = Math.max(10, H * .075), bl = ctx.createRadialGradient(sxp, syp, 0, sxp, syp, R * 9);
+      var rgb = col.join(","), R = Math.max(10, H * (o.full ? .03 : .075)), bl = ctx.createRadialGradient(sxp, syp, 0, sxp, syp, R * 9);
       bl.addColorStop(0, "rgba(" + rgb + ",.55)"); bl.addColorStop(.18, "rgba(" + rgb + ",.22)"); bl.addColorStop(1, "rgba(" + rgb + ",0)");
       ctx.fillStyle = bl; ctx.fillRect(0, 0, W, H);
       var dk = ctx.createRadialGradient(sxp, syp, 0, sxp, syp, R);
@@ -1456,30 +1458,58 @@
     // 4. the ridges, far to near: each takes the horizon's colour, darker and less blue as it comes closer
     // the air between: the sky a little above the horizon and away from the sun (bluer), and under the sun (warmer) for the mist
     skyAt(5, st.sun.az + 70, L, c); c[0] *= ex; c[1] *= ex; c[2] *= ex; shoulder(c); var air = [enc(c[0]), enc(c[1]), enc(c[2])];
-    skyAt(1.5, st.sun.az, L, c); c[0] *= ex; c[1] *= ex; c[2] *= ex; shoulder(c); var hz = [enc(c[0]), enc(c[1]), enc(c[2])], deep = [16, 14, 42];
+    skyAt(1.5, st.sun.az, L, c); c[0] *= ex; c[1] *= ex; c[2] *= ex; shoulder(c); var hz = [enc(c[0]), enc(c[1]), enc(c[2])], deep = sunAlt > 8 ? (full ? [50, 92, 66] : [20, 40, 44]) : sunAlt > 0 ? (full ? [52, 44, 84] : [24, 22, 44]) : full ? [38, 34, 74] : [16, 14, 42];   // the page scene keeps its land in the mid-tones   // in daylight the near land is green-grey
     var ridges = [[.62, .06, .50, .5], [.71, .08, .66, .65], [.81, .09, .8, .8], [.92, .07, .93, .95]];
+    // still water mirrors the sky and the far hills above its shore (Fresnel: a darker, bluer copy, brighter toward the
+    // horizon), with the sun's glitter path under the sun and a few calm ripple lines; drawn once, nothing moves
+    function lake(ly) {
+      var dh = Math.round((H - ly) * D), y0 = Math.round(ly * D), Wd = cv.width; if (dh < 4) return;
+      var tmp = doc.createElement("canvas"); tmp.width = Wd; tmp.height = dh; var tx = tmp.getContext("2d");
+      tx.drawImage(cv, 0, Math.max(0, y0 - dh), Wd, Math.min(dh, y0), 0, 0, Wd, Math.min(dh, y0));
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.translate(0, y0 * 2); ctx.scale(1, -1); ctx.globalAlpha = .78; ctx.drawImage(tmp, 0, y0 - dh, Wd, dh); ctx.restore();
+      var fr = ctx.createLinearGradient(0, ly, 0, H);
+      fr.addColorStop(0, "rgba(" + deep.join(",") + ",.18)"); fr.addColorStop(1, "rgba(" + deep.join(",") + ",.62)");
+      ctx.fillStyle = fr; ctx.fillRect(0, ly, W, H - ly);
+      ctx.fillStyle = "rgba(" + hz.join(",") + ",.35)"; ctx.fillRect(0, ly, W, 1);                     // the bright shore line
+      for (var q = 0; q < 26; q++) {                                                                  // ripples: thin, wider as they come near
+        var yq = ly + Math.pow((q + 1) / 27, 1.6) * (H - ly), wq = W * (.08 + r0() * .22), xq = r0() * W;
+        ctx.fillStyle = "rgba(255,255,255," + (.03 + .04 * r0()).toFixed(3) + ")"; ctx.fillRect(xq, yq, wq, 1);
+      }
+      if (sunAlt > -2 && sxp > 0 && sxp < W) {                                                        // the sun's glitter path
+        var sc2 = sunColour(Math.max(sunAlt, -.5), st.T), sm = Math.max(sc2[0], sc2[1], sc2[2]) || 1, gc = [enc(sc2[0] / sm), enc(sc2[1] / sm * .95), enc(sc2[2] / sm * .8)].join(",");
+        for (var g2 = 0; g2 < 60; g2++) {
+          var t2 = r0(), yg = ly + 2 + Math.pow(t2, 1.4) * (H - ly - 2), spread = (8 + 90 * t2) * (r0() - .5) * 2, wg = 6 + 40 * t2 * r0();
+          ctx.fillStyle = "rgba(" + gc + "," + ((.5 - .35 * t2) * (sunAlt > 10 ? .6 : 1)).toFixed(3) + ")"; ctx.fillRect(sxp + spread - wg / 2, yg, wg, 1 + t2);
+        }
+      }
+    }
     ridges.forEach(function (rd, li) {
-      var base = H * rd[0], amp = H * rd[1], mix = rd[2], seed = rng(li * 97 + 11), ph = [seed() * 9, seed() * 9, seed() * 9], f0 = (1 + li * .45) / W;
+      var base = hy + (rd[0] - .66) * H * (rd[0] < .66 ? 1 : ls), amp = H * rd[1], mix = rd[2] * (full ? .6 : 1), seed = rng(li * 97 + 11), ph = [seed() * 9, seed() * 9, seed() * 9], f0 = (1 + li * .45) / W;
       var col2 = air.map(function (v, q) { return Math.round(v * (1 - mix) + deep[q] * mix); });
       var top2 = [];
       ctx.beginPath(); ctx.moveTo(0, H);
       for (var xx = 0; xx <= W; xx += 3) {
         var yy = base - amp * (.6 * Math.sin(xx * f0 * TAU + ph[0]) + .28 * Math.sin(xx * f0 * 2.3 * TAU + ph[1]) + .1 * Math.sin(xx * f0 * 5.1 * TAU + ph[2]) + .04 * Math.sin(xx * f0 * 11.7 * TAU + ph[0]));
+        if (full && li < 2) yy = base - (base - yy) * (1 - .75 * Math.exp(-Math.pow((xx - sxp) / (W * .1), 2)));   // a pass where the sun goes down, so it shows
+        if (full && li > 1) yy += H * (li === 2 ? .2 : .14) * Math.max(0, 1 - Math.pow((xx / W - (li === 2 ? .56 : .42)) / (li === 2 ? .3 : .24), 2));   // the near hills part around the lake
         ctx.lineTo(xx, yy); top2.push([xx, yy]);
       }
       ctx.lineTo(W, H); ctx.closePath();
       var gr = ctx.createLinearGradient(0, base - amp, 0, H);
-      gr.addColorStop(0, "rgb(" + col2.join(",") + ")"); gr.addColorStop(1, "rgb(" + col2.map(function (v, q) { return Math.round(v * .72 + deep[q] * .28); }).join(",") + ")");
+      gr.addColorStop(0, "rgb(" + col2.join(",") + ")"); gr.addColorStop(1, "rgb(" + col2.map(function (v, q) { var k = full ? .86 : .72; return Math.round(v * k + deep[q] * (1 - k)); }).join(",") + ")");
       ctx.fillStyle = gr; ctx.fill();
       // the ridge's edge catches the low light toward the sun (a rim, brightest on the far ridges)
       if (sunAlt > -8) {
-        var rim = ctx.createLinearGradient(0, 0, W, 0), ra = (.5 - li * .12) * sstep(-8, 0, sunAlt) * sstep(30, 5, sunAlt);
+        var rim = ctx.createLinearGradient(0, 0, W, 0), ra = (.5 - li * .12) * (full ? 1.7 : 1) * sstep(-8, 0, sunAlt) * sstep(full ? 50 : 30, 5, sunAlt);
         rim.addColorStop(0, "rgba(" + hz.join(",") + ",0)"); rim.addColorStop(clamp(sxp / W, .05, .95), "rgba(" + hz.join(",") + "," + Math.max(0, ra).toFixed(2) + ")"); rim.addColorStop(1, "rgba(" + hz.join(",") + ",0)");
-        ctx.strokeStyle = rim; ctx.lineWidth = 1.2; ctx.beginPath(); top2.forEach(function (q, k) { if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.stroke();
+        ctx.strokeStyle = rim; ctx.lineWidth = full ? 1.6 : 1.2; ctx.beginPath(); top2.forEach(function (q, k) { if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.stroke();
+        if (full) { ctx.save(); ctx.globalAlpha = .3; ctx.lineWidth = 7; ctx.filter = "blur(3px)"; ctx.stroke(); ctx.restore(); }   // the lit edge glows a little into the air
       }
+      if (full && li === 1) lake(base + amp * .9);                                                   // the lake at the far hills' feet
       if (li < 3) {                                                                                    // mist settles in the valley in front
         var mg = ctx.createLinearGradient(0, base - amp * .2, 0, base + amp * 1.2);
-        mg.addColorStop(0, "rgba(" + hz.join(",") + ",0)"); mg.addColorStop(.6, "rgba(" + hz.join(",") + "," + (.12 - li * .03).toFixed(2) + ")"); mg.addColorStop(1, "rgba(" + hz.join(",") + ",0)");
+        mg.addColorStop(0, "rgba(" + hz.join(",") + ",0)"); mg.addColorStop(.6, "rgba(" + hz.join(",") + "," + (full ? .24 - li * .05 : .12 - li * .03).toFixed(2) + ")"); mg.addColorStop(1, "rgba(" + hz.join(",") + ",0)");
         ctx.fillStyle = mg; ctx.fillRect(0, base - amp * .2, W, amp * 1.4);
       }
     });
@@ -1488,6 +1518,53 @@
     return cv;
   }
   API.vista = vista;
+  /* The page scene's moment (the wide overview's glass, owner 2026-12-22): the real moment when it suits the theme (the dark
+     theme from the sun 4 deg up through the night, the light one in daylight), else today's next one that does: the sun
+     low over the hills for the dark theme, an hour into the morning for the light one. */
+  function sceneMoment(ms, dark) {
+    var p = place(), ok = function (t) { var a = sunAt(t, p.lat, p.lon).alt; return dark ? a < 4 : a > 10; };
+    if (ok(ms)) return ms;
+    for (var k = 1; k <= 144; k++) { var t = ms + k * 6e5; if (ok(t)) return t + (dark ? 0 : 36e5); }
+    return ms;
+  }
+  // The scene under a panel: the colours of a small, softened copy (each cell about the blur's size), so a panel can ask
+  // what the words on it will sit on. rect is in the scene's own CSS pixels.
+  function sample(cv, x, y, w, h) {
+    if (!cv || !cv.getContext) return [];
+    var g = cv.__grid;
+    if (!g) {
+      var gw = 120, gh = Math.max(2, Math.round(120 * cv.height / cv.width)), t = document.createElement("canvas"); t.width = gw; t.height = gh;
+      var tx = t.getContext("2d"); if (!tx) return []; tx.imageSmoothingEnabled = true; tx.imageSmoothingQuality = "high";   // an area average, as the blur is
+      tx.drawImage(cv, 0, 0, gw, gh);
+      g = cv.__grid = { w: gw, h: gh, d: tx.getImageData(0, 0, gw, gh).data, cw: cv.width / (Math.min(2, window.devicePixelRatio || 1)) };
+    }
+    var sc = g.w / g.cw, out = [];
+    for (var j = Math.max(0, Math.floor(y * sc)); j <= Math.min(g.h - 1, Math.floor((y + h) * sc)); j++)
+      for (var i = Math.max(0, Math.floor(x * sc)); i <= Math.min(g.w - 1, Math.floor((x + w) * sc)); i++) { var k = (j * g.w + i) * 4; out.push([g.d[k], g.d[k + 1], g.d[k + 2]]); }
+    return out;
+  }
+  // The least scrim a glass panel needs: the alpha of its scrim colour over the scene behind it (saturated and blended as the
+  // browser paints it) at which every ink on it reads at `need` (4.5:1) against every patch. Pure: numbers in, a number out.
+  function rlum(c) { var f = function (v) { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); }
+  // tints: [r, g, b, alpha] fills some words sit on inside the panel (a chosen item's soft colour), laid over the result too
+  function glassAlpha(bgs, inks, scrim, a0, need, sat, tints) {
+    need = need || 4.5; var ls = inks.map(rlum), a, s = sat || 1; tints = tints || [];
+    if (s !== 1) bgs = bgs.map(function (c) {                                                      // the backdrop's saturate() first, as it is painted
+      var m = function (r, g, b) { return clamp(r * c[0] + g * c[1] + b * c[2], 0, 255); };
+      return [m(.213 + .787 * s, .715 - .715 * s, .072 - .072 * s), m(.213 - .213 * s, .715 + .285 * s, .072 - .072 * s), m(.213 - .213 * s, .715 - .715 * s, .072 + .928 * s)];
+    });
+    for (a = a0 || 0; a < .96; a += .02) {
+      var ok = true;
+      for (var n = 0; n < bgs.length && ok; n++) {
+        var b = bgs[n], m0 = [b[0] * (1 - a) + scrim[0] * a, b[1] * (1 - a) + scrim[1] * a, b[2] * (1 - a) + scrim[2] * a];
+        var lbs = [rlum(m0)].concat(tints.map(function (t) { return rlum([m0[0] * (1 - t[3]) + t[0] * t[3], m0[1] * (1 - t[3]) + t[1] * t[3], m0[2] * (1 - t[3]) + t[2] * t[3]]); }));
+        for (var q = 0; q < ls.length && ok; q++) for (var z = 0; z < lbs.length; z++) if ((Math.max(ls[q], lbs[z]) + .05) / (Math.min(ls[q], lbs[z]) + .05) < need) { ok = false; break; }
+      }
+      if (ok) return Math.round(a * 100) / 100;
+    }
+    return .96;
+  }
+  API.sceneMoment = sceneMoment; API.sample = sample; API.glassAlpha = glassAlpha; API.rlum = rlum;
   API.mount = mount; API.seal = seal;
   window.SXSky = API;
 })();

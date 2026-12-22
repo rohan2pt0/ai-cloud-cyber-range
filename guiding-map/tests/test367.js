@@ -49,7 +49,7 @@ setTimeout(() => {
     // check: allow, ask, deny
     const pay = { type: "payments", amount_inr: 1000, payee: "Fake Shop" };
     ok("allow: a payment under the cap and count, before expiry", T.check(A, pay, NOW) === "allow", T.check(A, pay, NOW));
-    ok("allow: same action at the exact count below the max", T.check(Object.assign({}, A, { used: { count: 2, amount_inr: 0 } }), pay, NOW) === "allow");
+    ok("allow: same action at the exact count below the max", T.check(T.sign(Object.assign({}, A, { used: { count: 2, amount_inr: 0 } })), pay, NOW) === "allow");
     ok("ask: a new payee", T.check(A, Object.assign({}, pay, { new_payee: true }), NOW) === "ask", T.check(A, Object.assign({}, pay, { new_payee: true }), NOW));
     ok("ask: above the T2 amount", T.check(A, { type: "payments", amount_inr: T.T2_MAX_INR + 1, payee: "Fake Shop" }, NOW) === "ask",
       T.check(A, { type: "payments", amount_inr: T.T2_MAX_INR + 1, payee: "Fake Shop" }, NOW));
@@ -58,7 +58,7 @@ setTimeout(() => {
     ok("deny: past the count", T.check(Object.assign({}, A, { used: { count: 3, amount_inr: 0 } }), pay, NOW) === "deny");
     ok("deny: a malformed used count fails closed", T.check(Object.assign({}, A, { used: { count: NaN, amount_inr: 0 } }), pay, NOW) === "deny");
     ok("deny: past the ticket's total amount", T.check(Object.assign({}, A, { used: { count: 1, amount_inr: 19500 } }), pay, NOW) === "deny");
-    ok("allow: a payment that lands exactly on the total cap", T.check(Object.assign({}, A, { used: { count: 1, amount_inr: 19000 } }), pay, NOW) === "allow");
+    ok("allow: a payment that lands exactly on the total cap", T.check(T.sign(Object.assign({}, A, { used: { count: 1, amount_inr: 19000 } })), pay, NOW) === "allow");
     ok("deny: a tampered ticket (cap raised after make) fails the hash", T.check(Object.assign({}, A, { scopes: { payments: { max_inr: 999999, max_count: 3 } } }), pay, NOW) === "deny");
     ok("deny: a tampered hash fails verification", T.check(Object.assign({}, A, { hash: "tkt-deadbeef" }), pay, NOW) === "deny");
     ok("deny: an unknown field on the action", T.check(A, Object.assign({}, pay, { surprise: "x" }), NOW) === "deny");
