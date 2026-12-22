@@ -161,6 +161,27 @@ setTimeout(() => {
     ok("example numbers keep no history", !JSON.stringify(JSON.parse(dE.window.localStorage.getItem("gm_trail") || "{}")).includes('"nw"'));
     ok("Global USD shows $ and no ₹", /\$/.test(txt(ud.querySelector(".sx-ov-money"))) && !/₹/.test(ut), txt(ud.querySelector(".sx-ov-money")));
     ok("no rupee sign is typed into the overview's code", !/₹|\\u20b9/i.test(ops.slice(ops.indexOf("The wide overview (owner 2026-12-21"), ops.indexOf("window.gmFitsTab = function"))));
+    // liquid glass (owner 2026-12-22): the scrim is the least alpha at which every ink reads; the page goes glass only wide
+    const S = w.SXSky;
+    ok("the scrim solver: a dark scene needs no scrim for white words", S.glassAlpha([[10, 12, 30]], [[247, 248, 252]], [10, 13, 28], .14, 4.5) === .14);
+    const aSun = S.glassAlpha([[250, 190, 110]], [[247, 248, 252], [205, 211, 226]], [10, 13, 28], .14, 4.5);
+    ok("…a bright sunset behind white words needs a thicker dark scrim, never solid", aSun > .4 && aSun < .96, aSun);
+    const mixed = (a) => { const b = [250, 190, 110].map((v, i) => v * (1 - a) + [10, 13, 28][i] * a), l = S.rlum(b), t = S.rlum([205, 211, 226]); return (t + .05) / (l + .05); };
+    ok("…and the alpha it gives really reaches 4.5:1", mixed(aSun) >= 4.5, mixed(aSun));
+    ok("…saturation is counted: a grey-blue backdrop saturated needs more scrim for dark words", S.glassAlpha([[63, 77, 84]], [[57, 65, 82]], [255, 255, 255], .2, 4.5, 1.8) >= S.glassAlpha([[63, 77, 84]], [[57, 65, 82]], [255, 255, 255], .2, 4.5, 1));
+    ok("a test DOM (no canvas) keeps the tonal cards: no glass page", !d.body.classList.contains("gm-glass") && !d.querySelector(".sx-ov-card.sx-glass"));
+    const realVista = S.vista; S.vista = () => d.createElement("canvas");   // a scene stand-in: the frame's wiring, not the pixels
+    w.goTab("home"); w.renderAll();
+    ok("with a scene, the wide overview turns glass: body.gm-glass, the scene behind, the sidebar and every card a .sx-glass panel",
+      d.body.classList.contains("gm-glass") && !!d.querySelector("body > canvas.sx-scene-cv") && d.getElementById("gmSide").classList.contains("sx-glass")
+      && [...d.querySelectorAll(".sx-ov-card, .sx-ov-area")].every((c) => c.classList.contains("sx-glass")), d.body.className);
+    ok("…no glass inside glass: no panel holds another", ![...d.querySelectorAll(".sx-glass .sx-glass")].length);
+    ok("…the greeting sits on the scene itself, with its soft scrim only behind the words", d.querySelector(".sx-ov-hero").classList.contains("sx-glass-clear") && !d.querySelector(".sx-ov-hero").classList.contains("sx-glass"));
+    ok("…each panel names its inks for the scrim", w.gmGlassInfo().length >= 10);
+    w.goTab("today"); w.renderAll();
+    ok("…another screen drops it: no glass, no scene", !d.body.classList.contains("gm-glass") && !d.querySelector(".sx-scene-cv"));
+    S.vista = realVista;
+    ok("a phone never gets the glass page", !pd.body.classList.contains("gm-glass") && !pd.querySelector(".sx-glass, .sx-scene-cv"));
     ok("at most 9 script closings in the page", (html.match(/<\/script>/g) || []).length <= 9, (html.match(/<\/script>/g) || []).length);
   } catch (x) { ok("no exception", false, x.stack); }
   console.log("test354 wide overview: " + P + " passed, " + F + " failed"); e.forEach((x) => console.log("  " + x));
