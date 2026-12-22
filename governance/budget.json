@@ -9,10 +9,10 @@
   "claude_items": 6,
   "hard_gates": ["security", "spof"],
   "rung_providers": {
-    "1": ["gocode", "openrouter", "gemini"],
-    "2": ["gocode", "openrouter", "gemini"]
+    "1": ["gocode", "openrouter", "gemini", "deepseek"],
+    "2": ["gocode", "openrouter", "gemini", "deepseek"]
   },
-  "provider_daily_runs": {"gocode": 16, "openrouter": 6, "gemini": 8},
+  "provider_daily_runs": {"gocode": 16, "openrouter": 6, "gemini": 8, "deepseek": 10},
   "rung0_jobs": [
     {"id": "features-sync", "run": ["python3", "tools/features_sync.py"]},
     {"id": "status-sync", "run": ["python3", "docs/sync_status.py"]},
