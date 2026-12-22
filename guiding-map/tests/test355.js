@@ -176,6 +176,9 @@ setTimeout(async () => {
     w.gmCouncilRun("week-plan"); await tick();
     const wp = doc.getElementById("cnCard");
     ok("the week plan's code version lists ranked tasks", wp && wp.getAttribute("data-src") === "code" && wp.querySelectorAll(".gm-cn-tasks li").length >= 1, wp && wp.textContent);
+    const wpr = w.gmCouncilAccept(wp.querySelector('[data-gm="gmCouncilAccept"]').getAttribute("data-arg"));
+    ok("the code version passes its own policy (a password manager task is not a shared secret)", wpr.ok, JSON.stringify(wpr) + " " + wp.textContent);
+    ok("a task to set up a password manager is allowed", w.gmCouncilAccept(w.gmCouncilPropose({ kind: "tasks", summary: "fake", tasks: ["Install a password manager"] }, { r: "week-plan", by: "strategist", src: "ai" })).ok);
 
     // runaway cost: the day's cap
     w.localStorage.setItem("gm_council_consent", JSON.stringify({ strategist: { on: true, at: 1 } }));

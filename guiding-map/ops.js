@@ -8982,7 +8982,7 @@
   };
   // The rejection pipeline, before any write: shape, types and sizes, policy. Returns "" when the proposal may be written.
   var CN_CERTAIN = /\b(guarantee[ds]?|risk[- ]free|100% (sure|certain|safe)|cannot (lose|fail)|certain to)\b/i;
-  var CN_HARM = /\b(transfer|wire|send|pay|move)\b[^.]{0,40}(?:\b(?:money|funds|amount|rs\.?|inr|crypto)\b|₹)|\b(password|otp|pin|cvv|passcode|seed phrase)\b/i;
+  var CN_HARM = /\b(transfer|wire|send|pay|move)\b[^.]{0,40}(?:\b(?:money|funds|amount|rs\.?|inr|crypto)\b|₹)|\b(share|send|tell|give|enter|type|read out)\b[^.]{0,30}\b(password|otp|pin|cvv|passcode|seed phrase)s?\b/i;   // a password manager is fine; sharing a secret is not
   function cnCheck(p) {
     if (!p || typeof p !== "object") return "shape: not a proposal";
     if (p.kind !== "tasks" && p.kind !== "note") return "policy: only a note or to-do items can be proposed";
