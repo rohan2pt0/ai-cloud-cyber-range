@@ -8,6 +8,8 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Merge-when-green: any open PR merges itself once its full check suite is green and no review path is touched; one re-run of an infrastructure flake per head (`merge-green.yml`, `dispatcher.py green`, `budget.json` green_merge).
+
 - Agent tickets are signed with a key held on the device (HMAC-SHA256, SHA-256 written in ops.js and checked against Node's crypto); an edited ticket, including its usage counter, fails closed (`test368`, queue `ticket-signature`).
 
 - Life OS ticket engine: an agent may act only inside a ticket the person set once (a purpose, an amount cap, a count, an expiry) — `gmTicket.make` gives a stable hash whatever the key order, `gmTicket.tier` maps an action to T0 to T4 by a fixed table, and `gmTicket.check` says allow, ask (a new payee or above the T2 amount) or deny (after expiry, after revoke, past the count, for an unknown field and for any T4 type), with revoked ids only in `gm_tickets` (owner 2026-12-22; queue ticket-engine, slice 1 of 5). test367 holds it.

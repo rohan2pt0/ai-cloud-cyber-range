@@ -238,7 +238,7 @@ def _hit(path: str, pats: list[str]) -> bool:
 
 def merge_decision(pr: dict, checks: list[dict], statuses: list[dict], files: list[str], queue: dict, budget: dict,
                    repo: str, strong_paths: list[str] | None = None) -> tuple[bool, str]:
-    """Whether a PR may merge itself. Every rule must hold; the first that fails is the reason. Pure: no network."""
+    """Whether a dispatcher PR may merge itself. Every rule must hold; the first that fails is the reason. Pure: no network."""
     a = budget.get("automerge", {})
     ref = pr.get("head", {}).get("ref", "")
     if not any(ref.startswith(x) for x in a.get("branch_prefixes", [])):
@@ -247,6 +247,15 @@ def merge_decision(pr: dict, checks: list[dict], statuses: list[dict], files: li
         return False, "from a fork"
     if pr.get("user", {}).get("login") not in a.get("authors", []):
         return False, "not opened by the build workflow"
+    return general_decision(pr, checks, statuses, files, queue, budget, strong_paths)
+
+
+def general_decision(pr: dict, checks: list[dict], statuses: list[dict], files: list[str], queue: dict, budget: dict,
+                     strong_paths: list[str] | None = None) -> tuple[bool, str]:
+    """The rules every PR meets before it merges itself, whoever opened it: not a draft, not held, its item not gated for
+    Claude, no sensitive path, and every check green. The same policy block as `automerge` in governance/budget.json."""
+    a = budget.get("automerge", {})
+    ref = pr.get("head", {}).get("ref", "")
     if pr.get("draft"):
         return False, "draft"
     if any(lb.get("name") in ("hold", "claude-review") for lb in pr.get("labels", [])):
@@ -284,6 +293,73 @@ def merge_decision(pr: dict, checks: list[dict], statuses: list[dict], files: li
     if bad:
         return False, f"status not green: {bad[0]}"
     return True, f"all {len(real)} checks green"
+
+
+def green_merge_decision(pr: dict, checks: list[dict], statuses: list[dict], files: list[str], queue: dict, budget: dict,
+                         repo: str, strong_paths: list[str] | None = None) -> tuple[bool, str]:
+    """Whether ANY open PR in this repository may merge itself (the merge-when-green rule). Same gates as a dispatcher PR,
+    minus the branch name and author. Pure: no network."""
+    if pr.get("head", {}).get("repo", {}).get("full_name") != repo:
+        return False, "from a fork"
+    return general_decision(pr, checks, statuses, files, queue, budget, strong_paths)
+
+
+def flake_rerun_runs(checks: list[dict], budget: dict) -> list[int]:
+    """Workflow run ids of failed checks named as infrastructure flakes in budget["green_merge"]["flake_checks"]. Pure."""
+    names = budget.get("green_merge", {}).get("flake_checks", [])
+    runs: list[int] = []
+    for c in checks:
+        if c.get("conclusion") != "failure" or not any(str(c.get("name", "")).startswith(n) for n in names):
+            continue
+        m = re.search(r"/actions/runs/(\d+)", c.get("details_url") or "")
+        if m and int(m.group(1)) not in runs:
+            runs.append(int(m.group(1)))
+    return runs
+
+
+def merge_green(gh, queue: dict, budget: dict, dry: bool = False, say=print) -> dict:
+    """Merge every open PR that passes green_merge_decision, pinned to its head commit. A failed infrastructure flake gets one
+    re-run of its failed jobs (only while the run is on its first attempt, so once per head). After a merge, main's
+    push workflows start by dispatch, because a merge made with GITHUB_TOKEN starts none of them by itself."""
+    done: dict = {"merged": [], "rerun": [], "waiting": []}
+    try:
+        strong = load(ROOT / "lifecycle" / "route.json").get("strong_paths", [])
+    except (OSError, ValueError):
+        strong = []
+    for pr in gh.prs():
+        if pr.get("draft"):
+            continue
+        sha = pr["head"]["sha"]
+        checks, statuses = gh.checks(sha)
+        ok, why = green_merge_decision(pr, checks, statuses, gh.files(pr["number"]), queue, budget, gh.repo, strong)
+        say(f"PR #{pr['number']} {pr['head']['ref']}: {'merge' if ok else 'wait'} ({why})")
+        if ok:
+            if dry:
+                continue
+            try:
+                gh.call("PUT", f"pulls/{pr['number']}/merge", {"sha": sha, "merge_method": "squash"})
+                done["merged"].append(pr["number"])
+            except urllib.error.HTTPError as e:
+                say(f"  could not merge: {e.code}")
+            continue
+        done["waiting"].append(pr["number"])
+        if why.startswith("red:") and not dry:
+            for rid in flake_rerun_runs(checks, budget):
+                if gh.get(f"actions/runs/{rid}").get("run_attempt", 1) != 1:
+                    continue                       # already re-ran once for this head: a second red is real
+                try:
+                    gh.call("POST", f"actions/runs/{rid}/rerun-failed-jobs")
+                    done["rerun"].append(rid)
+                    say(f"  re-ran the failed infrastructure jobs of run {rid} once")
+                except urllib.error.HTTPError as e:
+                    say(f"  could not re-run run {rid}: {e.code}")
+    if done["merged"] and not dry:
+        for wf in budget.get("green_merge", {}).get("after_merge_dispatch", []):
+            try:
+                gh.call("POST", f"actions/workflows/{wf}/dispatches", {"ref": "main"})
+            except urllib.error.HTTPError as e:
+                say(f"  could not start {wf} on main: {e.code}")
+    return done
 
 
 # ---------------------------------------------------------------- GitHub (REST) ------------------------------------------
@@ -475,6 +551,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     token, repo = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"), os.environ.get("GITHUB_REPOSITORY", "")
     gh = GitHub(repo, token) if token and repo and "--offline" not in argv else None
+    if cmd == "green":                                  # merge-when-green for every open PR (.github/workflows/merge-green.yml)
+        if gh is None:
+            print("green needs GH_TOKEN and GITHUB_REPOSITORY (it is meant for .github/workflows/merge-green.yml)", file=sys.stderr)
+            return 2
+        merge_green(gh, queue, budget, dry="--dry" in argv)
+        return 0
     health = None
     if os.environ.get("DISPATCH_HEALTH"):
         try:
