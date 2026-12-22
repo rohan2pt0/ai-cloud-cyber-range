@@ -19011,12 +19011,15 @@
      can (SXMat.glass). No canvas (a test DOM) or another screen: the tonal cards stay, and the phone never gets any of it. */
   var scene = { key: "", cv: null }, glassed = [], pending = 0;
   function rgbOf(v) { var m = String(v || "").match(/[\d.]+/g); return m && m.length >= 3 ? [+m[0], +m[1], +m[2]] : null; }
-  function inksOf(el, nodes) {
+  function inksOf(el, nodes, tints) {
     var seen = {}, out = [], all = [el].concat([].slice.call(el.querySelectorAll("*"))).slice(0, 240);
     all.forEach(function (n) {
       if (![].some.call(n.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); }) || !n.getClientRects().length || (n.checkVisibility && !n.checkVisibility())) return;   // words, drawn (not in a closed fold)
       var cs = getComputedStyle(n);
-      for (var p = n; p && p !== el; p = p.parentElement) { var ps = getComputedStyle(p), bg = String(ps.backgroundColor).match(/[\d.]+/g); if ((bg && (bg.length < 4 || +bg[3] > .5)) || ps.backgroundImage !== "none") return; }   // on its own fill
+      for (var p = n; p && p !== el; p = p.parentElement) {
+        var ps = getComputedStyle(p), bg = String(ps.backgroundColor).match(/[\d.]+/g); if ((bg && (bg.length < 4 || +bg[3] > .5)) || ps.backgroundImage !== "none") return;   // on its own fill
+        if (bg && bg.length >= 4 && +bg[3] > .04 && tints) tints.push([+bg[0], +bg[1], +bg[2], +bg[3]]);   // on a soft tint: counted
+      }
       var fill = cs.webkitTextFillColor, c = rgbOf(fill && fill !== cs.color && !/^rgba\(0, 0, 0, 0\)$/.test(fill) ? fill : cs.color), k = c && c.join(","); if (nodes) nodes.push(n); if (c && !seen[k]) { seen[k] = 1; out.push(c); }
     });
     return out;
@@ -19024,17 +19027,17 @@
   function scrims() {
     pending = 0; if (!scene.cv || !document.body.classList.contains("gm-glass")) return;
     var S = window.SXSky, root = getComputedStyle(document.documentElement), scrim = rgbOf(root.getPropertyValue("--sx-glass-scrim").replace(/\s+/g, ",")) || [10, 13, 28];
-    var dark = document.documentElement.getAttribute("data-theme") === "dark", a0 = dark ? .14 : .2, sat = (parseFloat(root.getPropertyValue("--sx-glass-sat")) || 100) / 100;
+    var dark = document.documentElement.getAttribute("data-theme") === "dark", a0 = dark ? .06 : .1, sat = (parseFloat(root.getPropertyValue("--sx-glass-sat")) || 100) / 100;
     glassed.forEach(function (g) {
       if (!g.el.isConnected) return;
-      if (!g.inks.length) { g.nodes = []; g.inks = inksOf(g.el, g.nodes); }
+      if (!g.inks.length) { g.nodes = []; g.tints = []; g.inks = inksOf(g.el, g.nodes, g.tints); }
       g.parts.forEach(function (pt) {
         var r = pt.box.getBoundingClientRect(), m = pt.pad; if (r.width < 2 || r.bottom < -40 || r.top > innerHeight + 40) return;
         if (pt.box === g.el && g.nodes && g.nodes.length) {                       // only where the words are: their outline
           var u = null; g.nodes.forEach(function (n) { var q = n.getBoundingClientRect(); if (!q.width) return; u = u ? { left: Math.min(u.left, q.left), top: Math.min(u.top, q.top), right: Math.max(u.right, q.right), bottom: Math.max(u.bottom, q.bottom) } : { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; });
           if (u) r = { left: u.left, top: u.top, width: u.right - u.left, height: u.bottom - u.top };
         }
-        var a = S.glassAlpha(S.sample(scene.cv, r.left - m, r.top - m, r.width + 2 * m, r.height + 2 * m), g.inks, scrim, a0, 5.6, sat);   // 4.5:1, with room for the rim light, the wells and the blur at the edge
+        var a = S.glassAlpha(S.sample(scene.cv, r.left - m, r.top - m, r.width + 2 * m, r.height + 2 * m), g.inks, scrim, a0, 5.6, sat, g.tints);   // 4.5:1, with room for the rim light, the wells and the blur at the edge
         if (g.el.style.getPropertyValue(pt.v) !== String(a)) g.el.style.setProperty(pt.v, String(a));   // only a change repaints
       });
     });
@@ -19058,11 +19061,14 @@
     glassed = [];
     panels.forEach(function (el) {
       el.classList.add("sx-glass");
-      var nodes = []; glassed.push({ el: el, nodes: nodes, inks: inksOf(el, nodes), parts: [{ box: el, pad: 16, v: "--sx-glass-a" }] });
+      var nodes = [], tints = []; glassed.push({ el: el, nodes: nodes, tints: tints, inks: inksOf(el, nodes, tints), parts: [{ box: el, pad: 16, v: "--sx-glass-a" }] });
       if (window.SXMat && typeof window.SXMat.glass === "function") { try { window.SXMat.glass(el, { tokens: true }); } catch (e) {} }
     });
     var hero = box.querySelector(".sx-ov-hero"), hi = hero && hero.querySelector(".sx-ov-hi"), dt = hero && hero.querySelector(".sx-ov-date");
-    if (hero && hi) { hero.classList.add("sx-glass-clear"); glassed.push({ el: hero, inks: inksOf(hero), parts: [{ box: hi, pad: 12, v: "--sx-glass-a" }].concat(dt ? [{ box: dt, pad: 12, v: "--sx-glass-a2" }] : []) }); }
+    if (hero && hi) {                                                          // the greeting: its words on small glass pills, the sky clear
+      hero.classList.add("sx-glass-clear");
+      [hi, dt].filter(Boolean).forEach(function (el) { el.classList.add("sx-glass"); var nodes = [], tints = []; glassed.push({ el: el, nodes: nodes, tints: tints, inks: inksOf(el, nodes, tints), parts: [{ box: el, pad: 16, v: "--sx-glass-a" }] }); });
+    }
     scrims(); soonScrims();
     return true;
   }
