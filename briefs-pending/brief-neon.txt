@@ -1,0 +1,6 @@
+Autobuild: strong-tier builds (security, crypto, many areas, or rung 2 after two red tries) try Gemini 4 Neon first, the paid strong model, while ordinary builds keep the cheap chain unchanged (owner 2026-12-22, billing on with a 20 USD monthly cap; queue id ticket-builders, slice 2 of 2).
+Test first: add tests to lifecycle/tests/test_autobuild_ci.py. They must fail now because ladder("strong") has no gemini-4-neon. They pass when: ladder("strong", env) starts with "gemini/gemini-4-neon" (GEMINI_STRONG_MODELS, a comma list, overrides it); ladder("builder", env) contains no gemini-4-neon and is exactly what it was before; with GEMINI_STRONG_MODELS="" set to empty the strong ladder is the old one.
+Change: lifecycle/autobuild_ci.py (a GEMINI_STRONG_MODELS constant and a gemini_strong_chain helper next to gemini_chain; ladder() prepends it only for name == "strong"; config() lists the model so opencode can call it). Do not touch: governance/budget.json, the dispatcher, the builder chain order.
+Reuse: gemini_chain and GEMINI_PROVIDER, the same env-override pattern as GEMINI_MODELS.
+Paperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; none.
+Out of scope (a later slice): a monthly dollar cap per provider in budget.json, GPT-6.3 Astra via OpenRouter.

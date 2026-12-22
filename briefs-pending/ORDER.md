@@ -1,0 +1,20 @@
+# Open-model briefs waiting on each other (2026-12-22)
+
+Run each with `DELEGATE_BASE=origin/<base branch> bash lifecycle/delegate_here.sh "$(cat FILE)" 3`, at most 3 at once.
+The base is the branch named, or main once that branch has merged. Delete this branch when all are merged.
+
+| Brief | Waits on (base) |
+|---|---|
+| brief-ticket.txt (ticket-engine) | main |
+| brief-builders.txt (DeepSeek on the dispatcher) | main |
+| brief-neon.txt (Gemini 4 Neon for strong builds) | main |
+| brief-locality.txt (gateway place) | main |
+| brief-pred.txt (yes/no facts on vital IDs) | main |
+| brief-card.txt (ticket card) | ticket-engine |
+| brief-rail.txt (device key) | ticket-engine |
+| brief-manifest.txt (models and purposes) | ticket-engine |
+| brief-voice.txt (card read aloud) | ticket-card |
+| brief-card2.txt (expiry, revoke all, chained log) | ticket-card |
+| brief-rail2.txt (passkey step-up for T3) | ticket-rail slice 1 |
+| brief-rail3.txt (OpenTimestamps anchor; add its threat model before merge) | ticket-card slice 2 |
+| brief-pred2.txt (facts read under a ticket) | ticket-engine AND predicates slice 1 on main |

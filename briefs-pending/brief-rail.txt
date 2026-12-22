@@ -1,0 +1,6 @@
+Life OS: a ticket the person allows is signed by a key that never leaves their device, so a changed or forged ticket is refused (owner 2026-12-22; queue id ticket-rail, slice 1 of 3).
+Test first: add guiding-map/tests/test370.js (Node 20+ globalThis.crypto.subtle, jsdom set-up of test367.js). It must fail now because window.gmTicketKey does not exist. It passes when: gmTicketKey.ensure() makes one ECDSA P-256 key with extractable false and keeps it in IndexedDB (or memory when IndexedDB is missing), never in localStorage; gmTicketKey.sign(ticket) returns a signature over gmTicket.hash(ticket) and gmTicketKey.verify(ticket, sig) is true; changing any ticket field, or a signature from another key, makes verify false; gmTicket.check returns deny for a ticket whose signature is missing or fails.
+Change: guiding-map/ops.js (gmTicketKey next to gmTicket; check() calls verify); then node build.js. Do not touch: the card, the inbox, the gateway, sync.
+Reuse: gmTicket.hash; crypto.subtle only, no library; fail closed when crypto.subtle is missing (deny, with the reason "this browser cannot sign").
+Paperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; add test370 to npm test in guiding-map/package.json.
+Out of scope (a later slice): the hash-chained ticket log and its daily anchor, passkey step-up for T3, the MCP gateway.

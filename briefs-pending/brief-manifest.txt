@@ -1,0 +1,6 @@
+Life OS tickets: a ticket says which AI models may act under it and for which purpose from a short plain list, and an action from any other model or purpose is refused (owner 2026-12-22; queue id ticket-manifest, slice 1 of 2).
+Test first: add guiding-map/tests/test371.js (jsdom, copy the set-up of test367.js). It must fail now because gmTicket.make ignores models and purpose codes. It passes when: gmTicket.PURPOSES is a frozen list of about eight plain purposes (money-plan, bills, health-booking, travel, papers, learning, family, other) each with a K.t label; make() with an unknown purpose code throws; check() denies an action whose model ("provider/model@version") is not in ticket.models when that list is set, and allows any model when it is empty; check() denies an action with no model field; models and purpose change the ticket's hash.
+Change: guiding-map/ops.js (gmTicket.make, check and a PURPOSES list beside it); then node build.js. Do not touch: gmTicketCard, gmTicketKey, the AI Council, the gateway.
+Reuse: gmTicket.hash and the existing deny reasons; K.t for the labels.
+Paperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; add test371 to npm test in guiding-map/package.json.
+Out of scope (a later slice): recording the model on each AI Council proposal, build agents' manifests.

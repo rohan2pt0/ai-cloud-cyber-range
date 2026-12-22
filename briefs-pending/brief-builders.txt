@@ -1,0 +1,6 @@
+Dispatcher: when OpenCode Go, OpenRouter and Gemini are out or at their cap, builds go to DeepSeek (its own paid account) before stopping, so no build waits for Claude (owner 2026-12-22; queue id ticket-builders, slice 1 of 2).
+Test first: add a test to lifecycle/tests/test_dispatcher.py. It must fail now because governance/budget.json has no deepseek on any rung. It passes when: with the real budget.json, pick_provider(1, budget, {"gocode":False,"openrouter":False,"gemini":False,"deepseek":True}, {}) returns "deepseek"; the same with deepseek at its daily cap returns None; every provider in rung_providers has a provider_daily_runs entry.
+Change: governance/budget.json (add "deepseek" last in rung_providers "1" and "2", and "deepseek": 10 in provider_daily_runs). If the dispatch workflow maps providers to AUTOBUILD_PROVIDER, make sure deepseek is mapped. Do not touch: lifecycle/autobuild_ci.py ladder order, autobuild.yml.
+Reuse: pick_provider and the existing health dict; the existing test helpers in test_dispatcher.py.
+Paperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; none.
+Out of scope (a later slice): a monthly rupee cap per provider, the ticket object for builds.
