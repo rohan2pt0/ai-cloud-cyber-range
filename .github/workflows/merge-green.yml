@@ -1,0 +1,45 @@
+# Merge-when-green (owner rule, 2026-12-22): a PR merges by itself the moment its full check suite is green, instead of
+# waiting for a person to come back and merge it. The rules are code, not a model: tools/dispatcher.py green_merge_decision
+# and governance/budget.json (automerge + green_merge). Security and other review paths still wait for Claude's review.
+#
+# Triggers: each finished check suite (the usual case, minutes after the last check), and a 10-minute schedule as a backstop
+# in case an event is missed. This file takes effect only once it is on main, since check_suite runs the default branch's
+# copy. Runs never overlap (concurrency), and a run that finds nothing green does nothing.
+name: merge-green
+on:
+  check_suite:
+    types: [completed]
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Plan and report only: merge nothing, re-run nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write          # squash-merge a green PR
+  pull-requests: write     # read reviews and labels
+  actions: write           # re-run the failed jobs of an infrastructure flake, once per head
+
+concurrency:
+  group: merge-green
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Merge every green PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY: ${{ inputs.dry || 'false' }}
+        run: |
+          if [ "$DRY" = "true" ]; then python3 tools/dispatcher.py green --dry; else python3 tools/dispatcher.py green; fi
