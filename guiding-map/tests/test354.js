@@ -109,6 +109,11 @@ setTimeout(() => {
     // 2. a phone: unchanged
     const p = dP.window, pd = p.document;
     ok("a phone has no sidebar and no wide frame", !pd.getElementById("gmSide") && !pd.body.classList.contains("gm-wide"), pd.body.className);
+    // the open door is gold on a wide screen (owner 2026-12-22, from the mockup), through its own token; phones stay soft blue
+    ok("the wide sidebar's open door is gold, from --sx-nav-chosen", /html:root body #gmSide \.sx-side-b\.on\{background:var\(--sx-nav-chosen-bg\);color:var\(--sx-nav-chosen\)/.test(html)
+      && /#gmSide \.sx-side-b\.on \.sx-side-i\{color:var\(--sx-nav-chosen\)\}/.test(html));
+    const navGold = (html.match(/[^{}"]*\{[^{}]*var\(--sx-nav-chosen[^{}]*\}/g) || []).map((r) => r.slice(0, r.indexOf("{")).trim());
+    ok("only the sidebar (which a phone never gets) uses the gold token; the phone tabs do not", navGold.length > 0 && navGold.every((x) => /#gmSide /.test(x)) && !navGold.some((x) => /#gmNav|#tabBar/.test(x)) && !pd.getElementById("gmSide"), navGold.join(" | "));
     ok("a phone opens on Today", p.curTab === "today" && !pd.querySelector(".sx-ov"), p.curTab);
     p.goTab("home");
     ok("the overview never shows on a phone (it falls back to Today)", p.curTab === "today" && !pd.querySelector(".sx-ov"), p.curTab);
