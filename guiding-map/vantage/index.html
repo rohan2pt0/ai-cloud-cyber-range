@@ -717,6 +717,10 @@ html[data-aura] #dash > header,html[data-aura] body > header,html:root #dash > h
 /* ── The wide overview (owner 2026-12-21, queue lifeos-wide-overview): 1024 px and wider only. A sidebar for the doors, a
    greeting over a dusk sky and a grid of calm cards. Tonal surfaces (no glass, so nothing needs a blur fallback), one filled
    action (the next step), status in colour and words, every target 44 px, body text 16 px. Phones never get body.gm-wide. ── */
+/* the areas' own accents (the mockup's family: health rose, money ochre, career blue, family pink, partner coral, growth violet,
+   fun green, home amber), bright on the dark page and deeper on the light one; never gold, which stays on lit materials */
+:root{--sx-area-health:#f2768f;--sx-area-money:#e0b54a;--sx-area-career:#6aa8ff;--sx-area-family:#f08bc6;--sx-area-love:#ff8f78;--sx-area-growth:#b28cff;--sx-area-fun:#4fd39b;--sx-area-env:#f4a54a;--sx-ov-glow:rgba(138,180,248,.16);--sx-ov-edge:rgba(255,255,255,.12)}
+html:not([data-theme="dark"]){--sx-area-health:#c42d55;--sx-area-money:#8f6a0e;--sx-area-career:#1f5fc9;--sx-area-family:#b02d7e;--sx-area-love:#c1452a;--sx-area-growth:#6d3fcf;--sx-area-fun:#137a50;--sx-area-env:#a65b08;--sx-ov-glow:rgba(13,31,53,.10);--sx-ov-edge:rgba(13,31,53,.04)}
 :root{--sx-side-w:248px;--sx-dusk-top:#1b1c3d;--sx-dusk-mid:#553768;--sx-dusk-low:#d9714c;--sx-dusk-rim:#f0a25c;--sx-dusk-sun:#ffe2a0;--sx-dusk-glow:rgba(255,190,110,.6);--sx-dusk-far:#3d2d55;--sx-dusk-near:#17152a;--sx-dusk-ink:#fbf7f0;--sx-dusk-soft:#ece4f2}
 html:not([data-theme="dark"]){--sx-dusk-top:#26346a;--sx-dusk-mid:#64457c;--sx-dusk-far:#47396a;--sx-dusk-near:#231f3d}
 /* the dusk: sky, a setting sun and two ridges, all gradients and polygons (no photo, nothing moves); the words sit on the
@@ -751,10 +755,10 @@ body.gm-wide.gm-ov #gmVitals,body.gm-wide.gm-ov #dash .iw{display:none!important
 /* the overview grid: 12 columns from 1280 px, 6 between 1024 and 1279 */
 html body #sections .section.active.sx-ov{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch;padding:16px 0 32px}
 html body #sections .section.active.sx-ov>:not(#sxOvNone){grid-column:span var(--sx-ov-span,12);min-width:0}
-.sx-ov-card{box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px 20px;color:var(--text);font-size:16px;line-height:1.5}
-.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas,.sx-ov .sx-ov-cap{--sx-ov-span:12}.sx-ov .sx-ov-focus{--sx-ov-span:5}.sx-ov .sx-ov-life{--sx-ov-span:7}
-.sx-ov .sx-ov-money{--sx-ov-span:5}.sx-ov .sx-ov-fi{--sx-ov-span:3}.sx-ov .sx-ov-week{--sx-ov-span:4}.sx-ov .sx-ov-goalc,.sx-ov .sx-ov-time{--sx-ov-span:6}
-@media (max-width:1279px){html body #sections .section.active.sx-ov{grid-template-columns:repeat(6,minmax(0,1fr))}.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas,.sx-ov .sx-ov-focus,.sx-ov .sx-ov-life,.sx-ov .sx-ov-money,.sx-ov .sx-ov-time,.sx-ov .sx-ov-cap{--sx-ov-span:6}.sx-ov .sx-ov-fi,.sx-ov .sx-ov-week,.sx-ov .sx-ov-goalc{--sx-ov-span:3}}
+.sx-ov-card{box-sizing:border-box;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(180deg,var(--sx-ov-edge),var(--border) 40%) border-box;border:1px solid transparent;box-shadow:0 14px 34px -22px var(--sx-ov-glow),0 0 0 1px var(--sx-ov-glow);border-radius:18px;padding:18px 20px;color:var(--text);font-size:16px;line-height:1.5}
+.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas{--sx-ov-span:12}.sx-ov .sx-ov-focus{--sx-ov-span:4}.sx-ov .sx-ov-life{--sx-ov-span:5}.sx-ov .sx-ov-week{--sx-ov-span:3}.sx-ov .sx-ov-time{--sx-ov-span:7}.sx-ov .sx-ov-cap{--sx-ov-span:5}
+.sx-ov .sx-ov-money{--sx-ov-span:5}.sx-ov .sx-ov-fi{--sx-ov-span:3}.sx-ov .sx-ov-goalc{--sx-ov-span:4}
+@media (max-width:1279px){html body #sections .section.active.sx-ov{grid-template-columns:repeat(6,minmax(0,1fr))}.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas,.sx-ov .sx-ov-focus,.sx-ov .sx-ov-life,.sx-ov .sx-ov-week,.sx-ov .sx-ov-time,.sx-ov .sx-ov-cap,.sx-ov .sx-ov-money{--sx-ov-span:6}.sx-ov .sx-ov-fi,.sx-ov .sx-ov-goalc{--sx-ov-span:3}}
 .sx-ov-h{margin:0 0 12px;font-size:17px;font-weight:700;color:var(--text);line-height:1.3}
 .sx-ov-k{font-size:14px;font-weight:700;color:var(--muted);margin:0 0 4px}
 .sx-ov-k2{margin-top:16px}
@@ -763,7 +767,11 @@ html body #sections .section.active.sx-ov>:not(#sxOvNone){grid-column:span var(-
 .sx-ov-line{margin:8px 0 0;font-size:16px;color:var(--text)}
 .sx-ov-q{min-height:44px}
 /* the greeting */
-.sx-ov-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;min-height:184px;box-sizing:border-box;padding:24px 28px;border-radius:20px}
+.sx-vista-cv{position:absolute;inset:0;width:100%;height:100%;z-index:-1;border-radius:inherit;pointer-events:none}
+.sx-vista-on.sx-dusk{background-image:none}.sx-vista-on.sx-dusk::before,.sx-vista-on.sx-dusk::after,.sx-vista-on .sx-dusk-sun{display:none}
+.sx-ov-hero :is(h1,p,cite){text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.sx-ov-quote{margin:14px 0 0;padding-inline-start:14px;border-inline-start:2px solid var(--sx-dusk-soft);max-width:34em}.sx-ov-quote p{margin:0;font-size:17px;line-height:1.45;color:var(--sx-dusk-ink)}.sx-ov-quote cite{display:block;margin-top:4px;font-size:14px;font-style:normal;color:var(--sx-dusk-soft)}
+.sx-ov-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;min-height:232px;box-sizing:border-box;padding:24px 28px;border-radius:20px}
 .sx-ov-hello{margin:0;font-size:30px;font-weight:700;line-height:1.2;color:var(--sx-dusk-ink)}
 .sx-ov-sub{margin:6px 0 0;font-size:17px;color:var(--sx-dusk-soft)}
 .sx-ov-date{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--sx-dusk-ink);white-space:nowrap}
@@ -773,8 +781,8 @@ html body #sections .section.active.sx-ov>:not(#sxOvNone){grid-column:span var(-
 .sx-ov-areas>.sx-ov-areas-empty{grid-column:1/-1;justify-self:stretch;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 8px 4px 18px}
 .sx-ov-areas-empty .sx-ov-empty{margin:0}
 html body #sections .sx-ov-areas>.sx-ov-areas-empty{max-width:none}
-.sx-ov-area{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;background:var(--card);border:1px solid var(--border);border-radius:16px;text-align:center;min-width:0}
-.sx-ov-ai{display:flex;color:var(--sx-ov-c,var(--muted));margin-bottom:4px}
+.sx-ov-area{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;background:linear-gradient(180deg,color-mix(in srgb,var(--sx-ov-c) 7%,var(--card)),var(--card)) padding-box,linear-gradient(160deg,color-mix(in srgb,var(--sx-ov-c) 60%,transparent),var(--border) 65%) border-box;border:1px solid transparent;border-radius:16px;text-align:center;min-width:0}
+.sx-ov-ai{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;color:var(--sx-ov-c,var(--muted));background:color-mix(in srgb,var(--sx-ov-c,var(--muted)) 16%,transparent);margin-bottom:6px}
 .sx-ov-an{font-size:15px;font-weight:700;color:var(--text)}
 .sx-ov-av{font-size:14px;color:var(--muted)}.sx-ov-av b{font-size:20px;color:var(--text);font-variant-numeric:tabular-nums}
 .sx-ov-ch{font-size:13px;color:var(--muted)}
@@ -803,7 +811,7 @@ html body #sections .sx-ov .sx-check{background:transparent;border:0;box-shadow:
 .sx-ov-ln{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sx-ov-lb{height:8px;border-radius:4px;background:var(--border);overflow:hidden}.sx-ov-lb i{display:block;height:100%;border-radius:4px}
 .sx-ov-lbars b{min-width:2ch;text-align:end;font-size:15px;font-variant-numeric:tabular-nums}
-.sx-ov-unk{background:repeating-linear-gradient(90deg,var(--border) 0 6px,transparent 6px 10px)}
+.sx-ov-unk{position:relative;height:auto;min-height:20px;display:flex;align-items:center;background:none;overflow:visible}.sx-ov-unk::before{content:"";position:absolute;inset-inline:0;top:50%;height:2px;background:repeating-linear-gradient(90deg,var(--border) 0 6px,transparent 6px 10px)}.sx-ov-unk em{position:relative;font-style:normal;font-size:14px;color:var(--muted);background:var(--card);padding-inline-end:8px}
 .sx-ov-unk-t,.sx-ov-lbars b.sx-ov-unk-t{font-size:14px;font-weight:400;color:var(--muted);white-space:nowrap}
 .sx-ov-since{margin:4px 0 0;font-size:15px;font-weight:600}
 .sx-ov-spark{display:block;margin:12px 0 4px}
@@ -812,7 +820,8 @@ html body #sections .sx-ov .sx-check{background:transparent;border:0;box-shadow:
 @media (prefers-reduced-motion:no-preference){.sx-ov-arc{transition:stroke-dasharray .6s cubic-bezier(.22,1,.36,1)}}
 /* this week */
 .sx-ov-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
-.sx-ov-stat{display:flex;flex-direction:column;gap:2px;padding:10px 4px;border-radius:14px;background:var(--cardAlt)}
+.sx-ov-stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;border-radius:14px;background:var(--cardAlt)}
+.sx-ov-si{display:flex;color:var(--sx-ov-c,var(--muted));margin-bottom:2px}
 .sx-ov-stat>b{font-size:26px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}.sx-ov-stat>b small{font-size:15px;font-weight:600;color:var(--muted)}
 .sx-ov-stat>span{font-size:14px;font-weight:600;color:var(--text);line-height:1.3}.sx-ov-stat>small{font-size:13px;color:var(--muted)}
 /* money and freedom */
@@ -826,12 +835,13 @@ html body #sections .sx-ov .sx-check{background:transparent;border:0;box-shadow:
 .sx-ov-bar{height:8px;border-radius:4px;background:var(--border);margin-top:6px;overflow:hidden}
 .sx-ov-bar i{display:block;height:100%;border-radius:4px;background:var(--flow1)}
 /* the life timeline: now, then the next dated milestones */
-.sx-ov-tl{list-style:none;margin:0;padding:0 0 0 4px}
-.sx-ov-tl li{position:relative;display:flex;flex-direction:column;padding:0 0 12px 24px;border-inline-start:2px solid var(--border);margin-inline-start:6px}
-.sx-ov-tl li:last-child{border-inline-start-color:transparent;padding-bottom:0}
-.sx-ov-tl li i{position:absolute;inset-inline-start:-8px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--card);border:2px solid var(--flow1);box-sizing:border-box}
-.sx-ov-tl li.sx-ov-now i{background:var(--flow2);border-color:var(--flow2)}
-.sx-ov-tl b{font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.sx-ov-tl span{font-size:14px;color:var(--muted)}
+.sx-ov-tl{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;position:relative}
+.sx-ov-tl::before{content:"";position:absolute;inset-inline:7%;top:9px;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--sx-area-env),var(--flow1) 30%,var(--border))}
+.sx-ov-tl li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding-top:28px;min-width:0}
+.sx-ov-tl li i{position:absolute;top:2px;inset-inline-start:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--flow1);box-sizing:border-box}
+.sx-ov-tl li.sx-ov-now i{background:var(--sx-area-env);border-color:var(--sx-area-env);box-shadow:0 0 0 5px color-mix(in srgb,var(--sx-area-env) 25%,transparent)}
+.sx-ov-tl li.sx-ov-end i{border:0;background:none;width:22px;height:22px;top:-4px;inset-inline-start:calc(50% - 6px);color:var(--sx-area-fun)}
+.sx-ov-tl b{font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.sx-ov-tl span{font-size:14px;color:var(--muted)}
 /* quick capture */
 .sx-ov-caps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 html:root body #sections .sx-ov-capb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:10px 4px;border:1px solid var(--border);border-radius:14px;background:var(--cardAlt);box-shadow:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
@@ -4099,6 +4109,91 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
       + '<rect x="14" y="28" width="36" height="26" rx="7" fill="#0d1a30" stroke="url(#sxSealG)" stroke-width="3"/>'
       + '<circle class="sx-seal-key" cx="32" cy="39" r="3.6" fill="#f7e7a8"/><path class="sx-seal-key" d="M30.6 41h2.8l1 6h-4.8z" fill="#f7e7a8"/></svg></div>';
   }
+  /* ── A vista (owner 2026-12-22, the Life OS overview's hero): the person's real sky over layered mountains, drawn ONCE into a
+     canvas and kept, never animated. The sky is the same physical model as the live sky (Preetham with the Mie glow of a low
+     sun, twilight bands, the Earth's shadow and the Belt of Venus, airglow and moonlight), at the real moment and place, looking
+     toward the sun so it sits at about two thirds across. The sun is a disc with its bloom, tinted by the air it shines
+     through (Kasten-Young air mass); the ridges take the horizon's own colour with distance (aerial perspective: the farther,
+     the lighter and bluer), with a mist in the valleys; a few stars come out as the sky darkens. The words sit on the left,
+     where each pixel is held under the same ceiling as the lock's scrim (capped), so white text reads at 4.5:1 or more.
+     Use: SXSky.vista(W, H, { ms, text }) -> a canvas, or null without a canvas (a test DOM keeps its CSS fallback). */
+  function vista(W, H, o) {
+    o = o || {};
+    var doc = typeof document !== "undefined" ? document : null; if (!doc) return null;
+    var cv = doc.createElement("canvas"), ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return null;
+    var D = Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1);
+    W = Math.max(1, Math.round(W)); H = Math.max(1, Math.round(H)); cv.width = Math.round(W * D); cv.height = Math.round(H * D);
+    ctx.scale(D, D);
+    var ms = o.ms || Date.now(), st = solve(ms), L = look(st), hfov = 96, hy = H * .66, top = 58;   // the horizon line; the view reaches 58 deg up
+    // a panorama's sky: finer near the horizon, where the colour changes fastest, up to the deep blue overhead
+    var altAt = function (y) { var t = (hy - y) / hy; return t <= 0 ? t * 8 : top * Math.pow(t, 1.7); };
+    var yAt = function (alt) { return alt <= 0 ? hy - alt / 8 * hy : hy - Math.pow(alt / top, 1 / 1.7) * hy; };
+    var sunAlt = st.sun.alt, az0 = n360(st.sun.az - hfov * .16), tw = o.text === undefined ? .58 : o.text;      // the sun at about 2/3 across
+    var r0 = rng(((ms / 864e5) | 0) * 7 + 3), ex = o.exposure || .7;
+    // 1. the sky, on a coarse grid (smooth by nature), with a little grain so no band shows
+    var gw = Math.max(2, Math.ceil(W / 4)), gh = Math.max(2, Math.ceil(H / 4)), lo = doc.createElement("canvas"); lo.width = gw; lo.height = gh;
+    var lx = lo.getContext("2d"), img = lx.createImageData(gw, gh), px = img.data, c = [0, 0, 0];
+    for (var j = 0; j < gh; j++) for (var i = 0; i < gw; i++) {
+      var x = (i + .5) / gw * W, y = (j + .5) / gh * H, az = az0 + (x / W - .5) * hfov, alt = altAt(y);
+      skyAt(Math.max(alt, .4), az, L, c); grade(c, 1); c[0] *= ex; c[1] *= ex; c[2] *= ex; shoulder(c);   // the lock's grade, a dusk exposure, rolled off as film does
+      var m = Math.max(sstep(tw + .12, tw - .1, x / W) * sstep(H * .75, H * .35, y),             // the words' corner
+        sstep(.72, .84, x / W) * sstep(H * .36, H * .2, y));                                      // and the date's
+      if (m > 0) { var cc = capped([c[0], c[1], c[2]], CAP); c[0] += (cc[0] - c[0]) * m; c[1] += (cc[1] - c[1]) * m; c[2] += (cc[2] - c[2]) * m; }
+      var k = (j * gw + i) * 4, g = (r0() - .5) * 1.6;
+      px[k] = enc(c[0]) + g; px[k + 1] = enc(c[1]) + g; px[k + 2] = enc(c[2]) + g; px[k + 3] = 255;
+    }
+    lx.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(lo, 0, 0, W, H);
+    // 2. a few stars as the sky darkens (by the same rule as the night layer: none in daylight)
+    if (L.stars > .05) for (var n = 0; n < 70; n++) {
+      var sx = r0() * W, sy = r0() * hy * .8, a = L.stars * (.25 + .75 * Math.pow(r0(), 3)) * (sx / W < tw ? .7 : 1);
+      ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")"; ctx.fillRect(sx, sy, r0() < .1 ? 1.6 : 1, r0() < .1 ? 1.6 : 1);
+    }
+    // 3. the sun: a disc tinted by the air, and its bloom (only while it is up or just under the horizon)
+    var sxp = (adiff(st.sun.az, az0) / hfov + .5) * W, syp = yAt(sunAlt);
+    if (sunAlt > -3 && sxp > -80 && sxp < W + 80) {
+      var sc = sunColour(Math.max(sunAlt, -.5), st.T), sl = Math.max(sc[0], sc[1], sc[2]) || 1, col = [enc(sc[0] / sl), enc(sc[1] / sl * .96), enc(sc[2] / sl * .86)];
+      var rgb = col.join(","), R = Math.max(10, H * .075), bl = ctx.createRadialGradient(sxp, syp, 0, sxp, syp, R * 9);
+      bl.addColorStop(0, "rgba(" + rgb + ",.55)"); bl.addColorStop(.18, "rgba(" + rgb + ",.22)"); bl.addColorStop(1, "rgba(" + rgb + ",0)");
+      ctx.fillStyle = bl; ctx.fillRect(0, 0, W, H);
+      var dk = ctx.createRadialGradient(sxp, syp, 0, sxp, syp, R);
+      dk.addColorStop(0, "rgb(255,253,244)"); dk.addColorStop(.82, "rgb(" + col.map(function (v) { return Math.min(255, v + 40); }).join(",") + ")"); dk.addColorStop(1, "rgba(" + rgb + ",.9)");
+      ctx.fillStyle = dk; ctx.beginPath(); ctx.arc(sxp, syp, R, 0, TAU); ctx.fill();
+    }
+    // 4. the ridges, far to near: each takes the horizon's colour, darker and less blue as it comes closer
+    // the air between: the sky a little above the horizon and away from the sun (bluer), and under the sun (warmer) for the mist
+    skyAt(5, st.sun.az + 70, L, c); c[0] *= ex; c[1] *= ex; c[2] *= ex; shoulder(c); var air = [enc(c[0]), enc(c[1]), enc(c[2])];
+    skyAt(1.5, st.sun.az, L, c); c[0] *= ex; c[1] *= ex; c[2] *= ex; shoulder(c); var hz = [enc(c[0]), enc(c[1]), enc(c[2])], deep = [16, 14, 42];
+    var ridges = [[.62, .06, .50, .5], [.71, .08, .66, .65], [.81, .09, .8, .8], [.92, .07, .93, .95]];
+    ridges.forEach(function (rd, li) {
+      var base = H * rd[0], amp = H * rd[1], mix = rd[2], seed = rng(li * 97 + 11), ph = [seed() * 9, seed() * 9, seed() * 9], f0 = (1 + li * .45) / W;
+      var col2 = air.map(function (v, q) { return Math.round(v * (1 - mix) + deep[q] * mix); });
+      var top2 = [];
+      ctx.beginPath(); ctx.moveTo(0, H);
+      for (var xx = 0; xx <= W; xx += 3) {
+        var yy = base - amp * (.6 * Math.sin(xx * f0 * TAU + ph[0]) + .28 * Math.sin(xx * f0 * 2.3 * TAU + ph[1]) + .1 * Math.sin(xx * f0 * 5.1 * TAU + ph[2]) + .04 * Math.sin(xx * f0 * 11.7 * TAU + ph[0]));
+        ctx.lineTo(xx, yy); top2.push([xx, yy]);
+      }
+      ctx.lineTo(W, H); ctx.closePath();
+      var gr = ctx.createLinearGradient(0, base - amp, 0, H);
+      gr.addColorStop(0, "rgb(" + col2.join(",") + ")"); gr.addColorStop(1, "rgb(" + col2.map(function (v, q) { return Math.round(v * .72 + deep[q] * .28); }).join(",") + ")");
+      ctx.fillStyle = gr; ctx.fill();
+      // the ridge's edge catches the low light toward the sun (a rim, brightest on the far ridges)
+      if (sunAlt > -8) {
+        var rim = ctx.createLinearGradient(0, 0, W, 0), ra = (.5 - li * .12) * sstep(-8, 0, sunAlt) * sstep(30, 5, sunAlt);
+        rim.addColorStop(0, "rgba(" + hz.join(",") + ",0)"); rim.addColorStop(clamp(sxp / W, .05, .95), "rgba(" + hz.join(",") + "," + Math.max(0, ra).toFixed(2) + ")"); rim.addColorStop(1, "rgba(" + hz.join(",") + ",0)");
+        ctx.strokeStyle = rim; ctx.lineWidth = 1.2; ctx.beginPath(); top2.forEach(function (q, k) { if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.stroke();
+      }
+      if (li < 3) {                                                                                    // mist settles in the valley in front
+        var mg = ctx.createLinearGradient(0, base - amp * .2, 0, base + amp * 1.2);
+        mg.addColorStop(0, "rgba(" + hz.join(",") + ",0)"); mg.addColorStop(.6, "rgba(" + hz.join(",") + "," + (.12 - li * .03).toFixed(2) + ")"); mg.addColorStop(1, "rgba(" + hz.join(",") + ",0)");
+        ctx.fillStyle = mg; ctx.fillRect(0, base - amp * .2, W, amp * 1.4);
+      }
+    });
+    cv.setAttribute("aria-hidden", "true");
+    cv.__sx = { sunAlt: sunAlt, part: daypart(ms), sunX: sxp / W };
+    return cv;
+  }
+  API.vista = vista;
   API.mount = mount; API.seal = seal;
   window.SXSky = API;
 })();

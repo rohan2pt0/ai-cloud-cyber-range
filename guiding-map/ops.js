@@ -14657,22 +14657,25 @@
     var hr = new Date().getHours(), part = hr < 5 ? "Still up" : hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
     var date = new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
     var h = '<div class="section active sx-ov" data-ov="1">';
-    // 1. the greeting over a dusk sky (CSS only, from the shared look: no photo, nothing moves)
-    h += '<div class="sx-ov-hero sx-dusk"><span class="sx-dusk-sun" aria-hidden="true"></span><div class="sx-ov-hi"><h1 class="sx-ov-hello">' + esc(part + (fn ? ", " + fn : "")) + '</h1>'
-      + '<p class="sx-ov-sub">Here is your life at a glance.</p></div><p class="sx-ov-date">' + esc(date) + '</p></div>';
+    // 1. the greeting over the person's real sky (SXSky.vista, drawn once by the frame; a CSS dusk until then, or with no canvas)
+    var mis = ""; try { var mv = G("gm_mission", ""); mis = typeof mv === "string" ? mv.trim().slice(0, 140) : ""; } catch (e) {}
+    h += '<div class="sx-ov-hero sx-dusk" data-ov-sky="1"><span class="sx-dusk-sun" aria-hidden="true"></span><div class="sx-ov-hi"><h1 class="sx-ov-hello">' + esc(part + (fn ? ", " + fn : "")) + '</h1>'
+      + '<p class="sx-ov-sub">Here is your life at a glance.</p>'
+      + (mis ? '<blockquote class="sx-ov-quote"><p>\u201c' + esc(mis) + '\u201d</p><cite>Your mission</cite></blockquote>' : "")
+      + '</div><p class="sx-ov-date">' + esc(date) + '</p></div>';
     // 2. the areas of the Wheel, each with its change since last month's snapshot
     // a new person sees the areas their numbers already measure, labelled so, and one quiet way to score how each one feels
     var anyArea = O.scored > 0, felt = O.felt > 0;
     h += '<section class="sx-ov-areas" aria-label="Your areas"' + (felt ? "" : ' data-empty="1"') + '>';
     if (anyArea) O.areas.forEach(function (a, i) {
-      h += '<div class="sx-ov-area" data-area="' + a.key + '" style="--sx-ov-c:var(--flow' + (i % 4 + 1) + ')"><span class="sx-ov-ai">' + ovIco(OV_ICONS[a.key] || "", 26) + '</span> '
+      h += '<div class="sx-ov-area" data-area="' + a.key + '" style="--sx-ov-c:var(--sx-area-' + a.key + ')"><span class="sx-ov-ai">' + ovIco(OV_ICONS[a.key] || "", 24) + '</span> '
         + '<span class="sx-ov-an">' + esc(a.name) + '</span> '
         + (a.v === null ? '<span class="sx-ov-av sx-ov-none">Not scored</span>' : '<span class="sx-ov-av"><b>' + a.v + '</b> of 10</span>')
         + (a.v !== null && a.measured && !felt ? ' <span class="sx-ov-ch">from your numbers</span>' : "")
         + (a.change ? ' <span class="sx-ov-ch">' + ovSign(a.change) + ' vs last month</span>' : "") + '</div>';
     });
-    if (!felt) h += '<div class="sx-ov-card sx-ov-areas-empty"><p class="sx-ov-empty">' + (anyArea ? "Some areas come from your numbers. Score how all eight feel, three taps each." : "Score how your eight areas feel, three taps each, and each one shows here with its change month by month.") + '</p>'
-      + (O.life === null ? "" : '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvScore">Score in 30 seconds</button>') + '</div>';   // with the score unknown, the life card holds the one way to score
+    if (!felt && O.life !== null) h += '<div class="sx-ov-card sx-ov-areas-empty"><p class="sx-ov-empty">' + (anyArea ? "Some areas come from your numbers. Score how all eight feel, three taps each." : "Score how your eight areas feel, three taps each, and each one shows here with its change month by month.") + '</p>'
+      + '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvScore">Score in 30 seconds</button></div>';   // shown only while the life score is known; else the life card holds the one way to score
     h += '</section>';
     // 3. today's focus: the one next step (the only filled button on the page) and the daily three, one tap each
     var f = "";
@@ -14685,12 +14688,12 @@
         + (x.idx >= 0 ? ' data-gm="gmOvTick" data-arg="' + x.idx + '"' : "") + '></button><span><b>' + esc(x.label) + '</b><small>' + esc(x.floor) + '</small></span></li>';
     });
     h += ovCard("sx-ov-focus", "Today's focus", f + '</ul>', !O.next);
-    // 4. the life score: the average of the areas, of 100, and its change since last month
+    // 4. the life score: the average of the known areas, of 100, once half are known, and its change since last month
     // beside it, a bar per area from the same engine as the tiles; an area with no score says so, never 0
     var bars = '<ul class="sx-ov-lbars">' + O.areas.map(function (a, i) {
       return '<li data-area="' + a.key + '"><span class="sx-ov-ln">' + esc(a.name) + '</span>'
-        + (a.v === null ? '<span class="sx-ov-lb sx-ov-unk"></span><b class="sx-ov-unk-t">not known yet</b>'
-          : '<span class="sx-ov-lb" role="img" aria-label="' + esc(a.name) + ' ' + a.v + ' of 10"><i style="width:' + (a.v * 10) + '%;background:var(--flow' + (i % 4 + 1) + ')"></i></span><b>' + a.v + '</b>') + '</li>';
+        + (a.v === null ? '<span class="sx-ov-lb sx-ov-unk"><em>not known yet</em></span><b></b>'
+          : '<span class="sx-ov-lb" role="img" aria-label="' + esc(a.name) + ' ' + a.v + ' of 10"><i style="width:' + (a.v * 10) + '%;background:var(--sx-area-' + a.key + ')"></i></span><b>' + a.v + '</b>') + '</li>';
     }).join("") + '</ul>';
     var ls = O.life === null ? '<div class="sx-ov-lifeg"><div class="sx-ov-lifer"><div class="sx-ov-ringbox">' + ovRing(null, 128, "Life score not known yet") + '<div class="sx-ov-rn"><b class="sx-ov-unk-t">not known yet</b></div></div>'
         + '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvScore">' + O.scored + ' of ' + O.total + ' areas known \u00b7 score the rest</button></div>' + bars + '</div>'
@@ -14698,7 +14701,25 @@
         + (O.lifeChange === null ? "" : '<p class="sx-ov-line sx-ov-chg">' + (O.lifeChange === 0 ? "The same as last month" : ovSign(O.lifeChange) + " since last month") + '</p>') + '</div>' + bars + '</div>'
         + '<p class="sx-ov-sm sx-ov-base">From ' + O.scored + ' of ' + O.total + ' areas' + (O.felt ? "" : ", measured from your numbers until you score how each feels") + '.</p>';
     h += ovCard("sx-ov-life", "Life score", ls, O.life === null || !O.felt);
-    // 6. net worth (gmMoney) and the year so far (gm_trail), then the way to financial independence (gmRetirePlan), in the person's currency
+    // 5. this week
+    var W = O.week, quiet = !W.done && !W.krAll;
+    var stat = function (ic, tone, n, label, sub) { return '<div class="sx-ov-stat" style="--sx-ov-c:var(' + tone + ')"><span class="sx-ov-si">' + ovIco(ic, 22) + '</span><b>' + n + '</b><span>' + label + '</span>' + (sub ? '<small>' + sub + '</small>' : "") + '</div>'; };
+    var weekCard = ovCard("sx-ov-week", "This week", '<div class="sx-ov-stats">' + stat('<path d="M5 12.5l4.5 4.5L19 7.5"/>', "--sx-area-fun", W.done, "done", "habits, tasks")
+      + stat(OV_CAP[2][2], "--sx-area-career", W.krAll ? W.krOn + '<small> of ' + W.krAll + '</small>' : "0", "on track", W.krAll ? "key results" : "no goals yet")
+      + stat('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>', "--sx-area-env", W.need, "need you", "steps on Today") + '</div>'
+      + (quiet ? '<p class="sx-ov-sm">A fresh week: one tick on the daily three starts it.</p>' : ""), quiet);
+    h += weekCard;
+    // 6. the life timeline: now, then the next dated milestones from goals, the calendar and the person's own dates
+    var when = function (x) { var y = x.d.getFullYear() !== new Date().getFullYear(); return x.d.toLocaleDateString(undefined, y ? { month: "short", year: "numeric" } : { day: "numeric", month: "short" }); };
+    var flag = ovIco('<path d="M6 21V4"/><path d="M6 4.5h11l-2.5 4 2.5 4H6"/>', 20);
+    var tl = '<ol class="sx-ov-tl"><li class="sx-ov-now"><i aria-hidden="true"></i><b>Now</b><span>' + esc(new Date().toLocaleDateString(undefined, { month: "short", year: "numeric" })) + '</span></li>'
+      + O.timeline.map(function (x, k) { return '<li' + (k === O.timeline.length - 1 ? ' class="sx-ov-end"' : "") + '><i aria-hidden="true">' + (k === O.timeline.length - 1 ? flag : "") + '</i><b>' + esc(x.t) + '</b><span>' + esc(when(x)) + '</span></li>'; }).join("") + '</ol>';
+    h += ovCard("sx-ov-time", "Life timeline", O.timeline.length ? tl : ovEmpty("Nothing dated yet. A goal with a date, a renewal or a birthday shows here."), !O.timeline.length);
+    // 7. quick capture: one tap opens the capture each kind already has
+    h += ovCard("sx-ov-cap", "Quick capture", '<div class="sx-ov-caps">' + OV_CAP.map(function (c) {
+      return '<button type="button" class="sx-ov-capb" data-gm="gmOvCap" data-arg="' + c[0] + '">' + ovIco(c[2], 24) + '<span>' + c[1] + '</span></button>';
+    }).join("") + '</div>' + '<p class="sx-ov-sm">' + (O.decide ? O.decide + (O.decide === 1 ? " capture waits" : " captures wait") + " in Notes for a decision." : "Everything lands in Notes, to decide when you are ready.") + '</p>', false);
+    // 8. net worth (gmMoney) and the year so far (gm_trail), then the way to financial independence (gmRetirePlan), in the person's currency
     var M = O.money, mb = "", fb = "";
     if (!M) mb = ovEmpty("Add your money once, in the profile, and your net worth shows here.", '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvProfile">Add my numbers</button>');
     else {
@@ -14723,28 +14744,13 @@
     if (!fb) fb = ovEmpty(M && M.say ? esc(M.say) : "The way to financial independence shows once your spending and birth date are in.");
     h += ovCard("sx-ov-money", "Net worth", mb, !M || !!M.example);
     h += ovCard("sx-ov-fi", "Financial independence", fb, !(M && M.fi));
-    // 7. this week
-    var W = O.week, quiet = !W.done && !W.krAll;
-    var stat = function (n, label, sub) { return '<div class="sx-ov-stat"><b>' + n + '</b><span>' + label + '</span>' + (sub ? '<small>' + sub + '</small>' : "") + '</div>'; };
-    h += ovCard("sx-ov-week", "This week", '<div class="sx-ov-stats">' + stat(W.done, "done", "habits and tasks")
-      + stat(W.krAll ? W.krOn + '<small> of ' + W.krAll + '</small>' : "0", "results on track", W.krAll ? "" : "no goals yet") + stat(W.need, W.need === 1 ? "step needs you" : "steps need you", "on Today") + '</div>'
-      + (quiet ? '<p class="sx-ov-sm">A fresh week: one tick on the daily three starts it.</p>' : ""), quiet);
-    // 8. goals: each active goal's grade, the bar the Goals tab draws
+    // 9. goals: each active goal's grade, the bar the Goals tab draws
     var gb = O.goals.length ? '<ul class="sx-ov-goals">' + O.goals.map(function (g) {
       return '<li data-oi="' + g.oi + '"><div class="sx-ov-gr"><span>' + esc(ovCut(g.name, 48)) + '</span><b>' + g.on + ' of ' + g.n + '</b></div>'
         + '<div class="sx-ov-bar" role="img" aria-label="' + esc(ovCut(g.name, 48)) + ': ' + g.pct + ' in 100 of the way"><i style="width:' + g.pct + '%"></i></div></li>';
     }).join("") + '</ul>' + (O.goalsAll > O.goals.length ? '<p class="sx-ov-sm">and ' + (O.goalsAll - O.goals.length) + ' more in Goals</p>' : '<p class="sx-ov-sm">Results on track, of each goal\u2019s results.</p>')
       : ovEmpty("No goals yet. Five minutes of taps picks up to three from the areas that need you.", '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvGoal">Set my first goal</button>');
     h += ovCard("sx-ov-goalc", "Goals", gb, !O.goals.length);
-    // 9. the life timeline: now, then the next dated milestones from goals, the calendar and the person's own dates
-    var when = function (x) { var y = x.d.getFullYear() !== new Date().getFullYear(); return x.d.toLocaleDateString(undefined, y ? { month: "short", year: "numeric" } : { day: "numeric", month: "short" }); };
-    var tl = '<ol class="sx-ov-tl"><li class="sx-ov-now"><i aria-hidden="true"></i><b>Now</b><span>' + esc(new Date().toLocaleDateString(undefined, { month: "short", year: "numeric" })) + '</span></li>'
-      + O.timeline.map(function (x) { return '<li><i aria-hidden="true"></i><b>' + esc(x.t) + '</b><span>' + esc(when(x)) + '</span></li>'; }).join("") + '</ol>';
-    h += ovCard("sx-ov-time", "Life timeline", O.timeline.length ? tl : ovEmpty("Nothing dated yet. A goal with a date, a renewal or a birthday shows here."), !O.timeline.length);
-    // 10. quick capture: one tap opens the capture each kind already has
-    h += ovCard("sx-ov-cap", "Quick capture", '<div class="sx-ov-caps">' + OV_CAP.map(function (c) {
-      return '<button type="button" class="sx-ov-capb" data-gm="gmOvCap" data-arg="' + c[0] + '">' + ovIco(c[2], 24) + '<span>' + c[1] + '</span></button>';
-    }).join("") + '</div>' + '<p class="sx-ov-sm">' + (O.decide ? O.decide + (O.decide === 1 ? " capture waits" : " captures wait") + " in Notes for a decision." : "Everything lands in Notes, to decide when you are ready.") + '</p>', false);
     return h + '</div>';
   };
   window.gmFitsTab = function (id) { try { return fitsFact(id); } catch (e) { return true; } };
@@ -18492,6 +18498,18 @@
       + (rest.length ? '<details class="sx-side-more"' + (open ? " open" : "") + '><summary>All screens (' + rest.length + ')</summary>' + rest.map(function (t) { return btn(t[0], t[1]); }).join("") + '</details>' : "")
       + '</nav>';
   }
+  // The hero's sky (SXSky.vista: the real sky now, over layered ridges): drawn once per size and per ten minutes, then the same
+  // canvas is put back on every redraw, so a tap never repaints it. No canvas (a test DOM): the CSS dusk stays.
+  var skyCache = { key: "", cv: null };
+  function sky(box) {
+    var hero = box.querySelector("[data-ov-sky]"); if (!hero || !window.SXSky || typeof window.SXSky.vista !== "function") return;
+    var r = hero.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height); if (W < 10 || H < 10) return;
+    var key = W + "x" + H + ":" + Math.floor(Date.now() / 6e5);
+    if (skyCache.key !== key) { var cv = null; try { cv = window.SXSky.vista(W, H, { text: 0.58 }); } catch (e) { cv = null; } skyCache = { key: key, cv: cv }; }
+    if (!skyCache.cv) return;
+    skyCache.cv.className = "sx-vista-cv"; hero.insertBefore(skyCache.cv, hero.firstChild); hero.classList.add("sx-vista-on");
+    hero.setAttribute("data-daypart", (skyCache.cv.__sx && skyCache.cv.__sx.part) || "");
+  }
   window.gmSideGo = function (id) {
     if (typeof window.gmNavGo === "function") window.gmNavGo(id); else if (typeof goTab === "function") goTab(id);
     if (id === "home") { try { document.title = "Overview \u00b7 " + ((window.gmT || function (s) { return s; })("Life OS")); } catch (e) {} }
@@ -18519,7 +18537,7 @@
         landed = true;
         document.body.insertAdjacentHTML("afterbegin", sideHTML());
         var box = document.getElementById("sections");
-        if (box && curTab === "home" && typeof window.gmOverviewHTML === "function") box.innerHTML = window.gmOverviewHTML();
+        if (box && curTab === "home" && typeof window.gmOverviewHTML === "function") { box.innerHTML = window.gmOverviewHTML(); sky(box); }
       }
     } catch (e) { console.log(e); }
     return out;

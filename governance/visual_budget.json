@@ -107,13 +107,13 @@
    "note": "the five layers as one picture, one card, one fold (1.7 screens, 183 words, 17 numbers, 3 buttons, 9 controls before the calm tab, 2026-12-14)"
   },
   "overview_wide": {
-   "screens": 1.8,
-   "words": 276,
+   "screens": 1.5,
+   "words": 260,
    "numbers": 29,
    "buttons": 11,
    "buttons_first_screen": 5,
    "controls": 5,
-   "note": "The wide overview (owner 2026-12-21, queue lifeos-wide-overview): measured at 1440 x 900, where a laptop opens on it, not on a phone; the phone tabs keep their own numbers. The fake profile has scored no area by hand, so the areas show what its numbers measure, labelled, with one quiet way to score them. The Life score card carries a bar per area and Net worth the year so far (owner 2026-12-21, from the second picture). controls is test354's jsdom count of the controls in the first rows (the greeting to This week) for a new person"
+   "note": "The wide overview (owner 2026-12-21, queue lifeos-wide-overview): measured at 1440 x 900, where a laptop opens on it, not on a phone; the phone tabs keep their own numbers. The fake profile knows 2 of 8 areas (from its numbers), so the life score says not known yet with one quiet way to score the rest. The Life score card carries a bar per area and Net worth the year so far (owner 2026-12-21, from the second picture). controls is test354's jsdom count of the controls in the first rows (the greeting to This week) for a new person"
   }
  },
  "surfaces": {

@@ -82,7 +82,14 @@ setTimeout(() => {
     const prim = [...d.querySelectorAll("#sections .sx-ov .btn-p, #sections .sx-ov .btn.btn-p")];
     ok("one filled action, and it is Today's next step", prim.length === 1 && !!prim[0].closest(".sx-ov-focus") && O.next && prim[0].textContent === O.next.btn, prim.length);
     ok("no inline handler on the overview or the sidebar", !d.querySelector("#sections .sx-ov [onclick], #gmSide [onclick]"));
-    ok("the greeting sits on the dusk sky, no photo", !!d.querySelector(".sx-ov-hero.sx-dusk") && !d.querySelector(".sx-ov img"));
+    ok("the greeting sits on the sky, no photo", !!d.querySelector('.sx-ov-hero.sx-dusk[data-ov-sky="1"]') && !d.querySelector(".sx-ov img"));
+    ok("the sky is the estate's own physical sky, drawn once (SXSky.vista)", typeof w.SXSky.vista === "function" && w.SXSky.vista(400, 200) === null, "jsdom has no canvas: the CSS dusk stays");
+    ok("no mission written: none shown (never invented)", !d.querySelector(".sx-ov-quote"));
+    w.localStorage.setItem("gm_mission", JSON.stringify("Fake mission line for the test")); w.goTab("home");
+    ok("the person's own mission line shows under the greeting", txt(d.querySelector(".sx-ov-quote p")) === "\u201cFake mission line for the test\u201d", txt(d.querySelector(".sx-ov-quote")));
+    w.localStorage.removeItem("gm_mission"); w.goTab("home");
+    ok("each area tile wears its own accent token", [...d.querySelectorAll(".sx-ov-area")].every((t) => t.getAttribute("style") === "--sx-ov-c:var(--sx-area-" + t.getAttribute("data-area") + ")"));
+    ok("the timeline ends in a flag", !!d.querySelector(".sx-ov-tl li.sx-ov-end i svg"));
     // one tap ticks a daily habit, and the card says so
     d.querySelector('.sx-ov-hab .sx-check[data-arg]').click();
     ok("one tap ticks the first of the daily three", w.todayChecks().includes("ex") && /1 of 3 done/.test(txt(d.querySelector(".sx-ov-focus"))), txt(d.querySelector(".sx-ov-focus .sx-ov-k2")));
