@@ -22,3 +22,6 @@ The base is the branch named, or main once that branch has merged. Delete this b
 | brief-voice2.txt (speak to the Inbox) | main |
 | brief-card3.txt (Inbox item to drafted ticket) | ticket card AND manifest slice 1 on main |
 | brief-locality2.txt (ticket place sent by the Life OS) | locality slice 1 AND AI Council #744 AND ticket card on main |
+| brief-manifest3.txt (true Built-by, fix test leak) | main |
+
+Review note: Gemini is OFF the build ladder (thought-signature 400s via the OpenAI-compatible endpoint). The Neon build must route Gemini through opencode native google provider, not the compatible endpoint, before it can work.
