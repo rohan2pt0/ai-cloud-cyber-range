@@ -615,8 +615,8 @@ html[data-aura] #dash > header,html[data-aura] body > header,html:root #dash > h
    action (the next step), status in colour and words, every target 44 px, body text 16 px. Phones never get body.gm-wide. ── */
 /* the areas' own accents (the mockup's family: health rose, money ochre, career blue, family pink, partner coral, growth violet,
    fun green, home amber), bright on the dark page and deeper on the light one; never gold, which stays on lit materials */
-:root{--sx-area-health:#f2768f;--sx-area-money:#e0b54a;--sx-area-career:#6aa8ff;--sx-area-family:#f08bc6;--sx-area-love:#ff8f78;--sx-area-growth:#b28cff;--sx-area-fun:#4fd39b;--sx-area-env:#f4a54a;--sx-ov-glow:rgba(138,180,248,.16);--sx-ov-edge:rgba(255,255,255,.12)}
-html:not([data-theme="dark"]){--sx-area-health:#c42d55;--sx-area-money:#8f6a0e;--sx-area-career:#1f5fc9;--sx-area-family:#b02d7e;--sx-area-love:#c1452a;--sx-area-growth:#6d3fcf;--sx-area-fun:#137a50;--sx-area-env:#a65b08;--sx-ov-glow:rgba(13,31,53,.10);--sx-ov-edge:rgba(13,31,53,.04)}
+:root{--sx-area-health:#f2768f;--sx-area-money:#e0b54a;--sx-area-career:#6aa8ff;--sx-area-family:#f08bc6;--sx-area-love:#ff8f78;--sx-area-growth:#b28cff;--sx-area-fun:#4fd39b;--sx-area-env:#f4a54a;--sx-area-impact:#5fc7c0;--sx-ov-glow:rgba(138,180,248,.16);--sx-ov-edge:rgba(255,255,255,.12)}
+html:not([data-theme="dark"]){--sx-area-health:#c42d55;--sx-area-money:#8f6a0e;--sx-area-career:#1f5fc9;--sx-area-family:#b02d7e;--sx-area-love:#c1452a;--sx-area-growth:#6d3fcf;--sx-area-fun:#137a50;--sx-area-env:#a65b08;--sx-area-impact:#0f7068;--sx-ov-glow:rgba(13,31,53,.10);--sx-ov-edge:rgba(13,31,53,.04)}
 :root{--sx-side-w:248px;--sx-dusk-top:#1b1c3d;--sx-dusk-mid:#553768;--sx-dusk-low:#d9714c;--sx-dusk-rim:#f0a25c;--sx-dusk-sun:#ffe2a0;--sx-dusk-glow:rgba(255,190,110,.6);--sx-dusk-far:#3d2d55;--sx-dusk-near:#17152a;--sx-dusk-ink:#fbf7f0;--sx-dusk-soft:#ece4f2}
 html:not([data-theme="dark"]){--sx-dusk-top:#26346a;--sx-dusk-mid:#64457c;--sx-dusk-far:#47396a;--sx-dusk-near:#231f3d}
 /* the dusk: sky, a setting sun and two ridges, all gradients and polygons (no photo, nothing moves); the words sit on the
@@ -673,6 +673,7 @@ html body #sections .section.active.sx-ov>:not(#sxOvNone){grid-column:span var(-
 .sx-ov-date{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--sx-dusk-ink);white-space:nowrap}
 /* the areas: eight calm tiles, each a line icon in its own flow colour, the score in words */
 .sx-ov-areas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+.sx-ov-areas[data-n="9"]{grid-template-columns:repeat(9,minmax(0,1fr))}
 @media (max-width:1279px){.sx-ov-areas{gap:8px}.sx-ov-area{padding:12px 4px}}
 .sx-ov-areas>.sx-ov-areas-empty{grid-column:1/-1;justify-self:stretch;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 8px 4px 18px}
 .sx-ov-areas-empty .sx-ov-empty{margin:0}

@@ -324,6 +324,8 @@
       shield: { risk: "r_vehicle", rx: /Third-party cover valid/i }, csf: "" }
   ];
   window.GM_LINKS = LINKS;
+  // One tick for a shared fact from another screen (the Family Office's will): the same state the Stack and the Shield read.
+  window.gmSetFact = function (id, done, src) { if (LINKS.some(function (f) { return f.id === id; })) setFact(id, !!done, String(src || "").slice(0, 40)); };
   function gmLinks() { return G("gm_links", {}) || {}; }
   function factDone(id) { var l = gmLinks()[id]; return !!(l && l.done); }
   function setFact(id, done, src) {
@@ -462,6 +464,7 @@
     if (localN > 10 && remoteN < localN / 2) { S_("gm_sync_anomaly", ymd() + ": remote had " + remoteN + " keys vs " + localN + " local \u2014 merge refused"); return false; }
     Object.keys(remote).forEach(function (k) {
       if (k.indexOf("gm_sync") === 0 || k.indexOf("gm_ms_tok") === 0) return;   // per-device settings never arrive from another device
+      if (k.indexOf("gm_private_") === 0) return;   // nor does a private key (the letter to the family stays on its own device)
       if (k.indexOf("osk:") === 0) return;   // an OS kit app on this address (doc 95) syncs its own keys itself
       var rt = rmeta[k] || 0;
       // newer wins; on an exact tie the server's rule decides (larger value by code point), so every device converges on the same value
@@ -503,7 +506,7 @@
     var blob = {}, m = meta();
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k.indexOf("gm_sync") !== 0 && k.indexOf("osk:") !== 0) blob[k] = localStorage.getItem(k);   // kit apps push their own keys
+      if (k.indexOf("gm_sync") !== 0 && k.indexOf("osk:") !== 0 && k.indexOf("gm_private_") !== 0) blob[k] = localStorage.getItem(k);   // gm_private_: on this device only (the letter to the family)   // kit apps push their own keys
     }
     fetch(stateURL(c), { method: "PUT", headers: syncHeaders(c),
         body: JSON.stringify({ payload: blob, meta: m, updated_at: new Date(nowSrv()).toISOString(), device: devId }) })
@@ -6286,7 +6289,7 @@
     var blob = {};
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_ms_tok") !== 0 && k !== "gm_bk_escrow") blob[k] = localStorage.getItem(k);   // the escrowed phrase goes to the estate only
+      if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_ms_tok") !== 0 && k !== "gm_bk_escrow" && k.indexOf("gm_private_") !== 0) blob[k] = localStorage.getItem(k);   // the escrowed phrase goes to the estate only
     }
     return blob;
   }
@@ -9878,7 +9881,12 @@
     { id: "bip-weekly", group: "bip", v: 1, name: "Build in public: this week's episode", rule: "FREQ=WEEKLY;BYDAY=SA", months: null, nth: 0, dow: 6, hh: 10, mins: 60,
       desc: "Record 10 minutes, cut one 60-second Short, post it with one lesson, then log the link in Life OS > Playbook > S3." },
     { id: "vital-ids", group: "vital", v: 1, name: "Vital IDs: the yearly family check", rule: "FREQ=YEARLY;BYMONTH=5;BYDAY=2SA", months: [4], nth: 2, dow: 6, hh: 10, mins: 30,
-      desc: "Open the Life OS > Life map > Vital IDs: tick what is done for each person, check every nominee, and search for forgotten money once. The low-cost covers renew on 1 June, so their auto-debit needs money in the account." }
+      desc: "Open the Life OS > Life map > Vital IDs: tick what is done for each person, check every nominee, and search for forgotten money once. The low-cost covers renew on 1 June, so their auto-debit needs money in the account." },
+    // India's tax dates (where IN; the Family Office shows the next one): sources in systems.json "incometax" and "itr-due"
+    { id: "advance-tax", group: "tax-in", where: "IN", v: 1, name: "Advance tax instalment due", rule: "FREQ=YEARLY;BYMONTH=3,6,9,12;BYMONTHDAY=15", start: "2026-06-15", months: null, nth: 0, dow: 1, hh: 10, mins: 20,
+      desc: "If you owe Rs 10,000 or more for the year after TDS: 15 in 100 of the year's tax by 15 June, 45 by 15 September, 75 by 15 December, all of it by 15 March. Pay on incometax.gov.in (e-Pay Tax); check the figure with your CA." },
+    { id: "itr-due", group: "tax-in", where: "IN", v: 1, name: "Income tax return due", rule: "FREQ=YEARLY;BYMONTH=7;BYMONTHDAY=31", start: "2026-07-31", months: null, nth: 0, dow: 5, hh: 10, mins: 60,
+      desc: "File last year's return on incometax.gov.in by 31 July (31 August for a business without an audit). Collect Form 16 and the AIS first." }
   ];
   function calFirst(e) {
     if (e.start) { var sp = e.start.split("-"); return new Date(+sp[0], +sp[1] - 1, +sp[2]); }   // a fixed first date, never moved                                        // the first occurrence on or after the fixed epoch: stable for ever
@@ -9893,7 +9901,8 @@
   }
   function rhythmEvents(group) {
     var url = location.origin && /^https?:/.test(location.protocol) ? location.origin + "/" : "";
-    return CALENDAR.filter(function (e) { return !group || e.group === group; })
+    var glob = G("gm_region", null) === "global";   // Global: no item true in one country only
+    return CALENDAR.filter(function (e) { return (!group || e.group === group) && !(glob && e.where); })
       .map(function (e) { var o = Object.assign({}, e); o.start = calFirst(e); o.url = url; return o; });
   }
   window.gmCalendarRegistry = function () { return CALENDAR.map(function (e) { return { id: e.id, group: e.group, v: e.v, retired: e.retired || "" }; }); };
@@ -14459,7 +14468,7 @@
      (datedItems, gmComingUp, the CALENDAR rhythm), net worth (gmMoney) and the retirement engine (gmRetirePlan), the goals'
      grades (okrGrade) and the money format (gmRsX and rl, #718). Phones never see it: their calm views are unchanged.
      Pure: gmOverview() reads and returns data; gmOverviewHTML() draws it. The frame (sidebar, landing) is at the end of this file. */
-  var OV_NAMES = { career: "Career", money: "Money", health: "Health", family: "Family", love: "Partner", growth: "Growth", fun: "Fun", env: "Home" };
+  var OV_NAMES = { career: "Career", money: "Money", health: "Health", family: "Family", love: "Partner", growth: "Growth", fun: "Fun", env: "Home", impact: "Impact" };
   var OV_ICONS = {
     career: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V5.5h6v2M3.5 12.5h17"/>',
     money: '<ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5M5 11.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5"/>',
@@ -14468,7 +14477,8 @@
     love: '<path d="M8.5 17.5s-5-3.1-5-7.2a2.9 2.9 0 0 1 5-1.9 2.9 2.9 0 0 1 5 1.9c0 4.1-5 7.2-5 7.2z"/><path d="M15.5 6.5l1.2-1.2M18 9h1.6M17 12.5l1.2 1"/>',
     growth: '<path d="M4 9.5L12 5l8 4.5-8 4.5z"/><path d="M7.5 11.5v4c1.3 1.4 2.8 2 4.5 2s3.2-.6 4.5-2v-4M20 9.5v5"/>',
     fun: '<circle cx="12" cy="12" r="8"/><path d="M8.5 13.5c.9 1.5 2.1 2.2 3.5 2.2s2.6-.7 3.5-2.2M9 9.5h.01M15 9.5h.01"/>',
-    env: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V19.5h12V9.5M10 19.5v-5h4v5"/>'
+    env: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V19.5h12V9.5M10 19.5v-5h4v5"/>',
+    impact: '<path d="M12 20c-4.5-2-7-5.6-7-9.5C5 7 8 4.5 12 4c4 .5 7 3 7 6.5 0 3.9-2.5 7.5-7 9.5z"/><path d="M12 20V9.5M12 13.5l3-2.5M12 11.5l-2.5-2"/>'
   };
   var OV_CAP = [
     ["note", "Note", '<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12.5h7M8.5 16h5"/>'],
@@ -14490,7 +14500,12 @@
     });
     // the life score is the average of the KNOWN areas only, of 100, and only once at least half of them are known: an unknown
     // area is never counted as 0, and two areas are not a whole life (review of #736)
-    var total = WHEEL_DIMS.length, enough = n > 0 && n >= Math.ceil(total / 2);
+    var total = WHEEL_DIMS.length;
+    // Impact (owner 2026-12-21): an area once the person has started a part of it in Legacy & Impact (gmImpactScore, of 100, here
+    // of 10 like the others); before that it is not an area at all, so it is never a 0 and never pulls the life score down
+    var imp = null; try { imp = typeof window.gmImpactScore === "function" ? window.gmImpactScore() : null; } catch (e) { imp = null; }
+    if (imp && typeof imp.score === "number") { w.impact = Math.round(imp.score / 10); m.impact = 1; sum += w.impact; n++; total++; }
+    var enough = n > 0 && n >= Math.ceil(total / 2);
     return { w: w, m: m, life: enough ? Math.round(sum / n * 10) : null, n: n, total: total, felt: felt };   // felt: areas the person scored by hand
   }
   window.gmWheelNow = ovWheelNow;
@@ -14581,6 +14596,8 @@
       var v = now.w[d[0]] === undefined ? null : now.w[d[0]], p = pw && typeof pw[d[0]] === "number" ? pw[d[0]] : null;
       return { key: d[0], name: OV_NAMES[d[0]] || d[1], full: d[1], v: v, measured: !!now.m[d[0]], change: v !== null && p !== null ? v - p : null };
     });
+    if (now.w.impact !== undefined) { var pi = pw && typeof pw.impact === "number" ? pw.impact : null;
+      areas.push({ key: "impact", name: OV_NAMES.impact, full: "Impact (giving, community, planet)", v: now.w.impact, measured: true, change: pi !== null ? now.w.impact - pi : null }); }
     var lifeChange = now.life !== null && prev && typeof prev.life === "number" ? now.life - prev.life : null;
     var cands = []; try { cands = t2Cands(); } catch (e) { cands = []; }
     var done = typeof todayChecks === "function" ? todayChecks() : [];
@@ -14671,7 +14688,7 @@
     // 2. the areas of the Wheel, each with its change since last month's snapshot
     // a new person sees the areas their numbers already measure, labelled so, and one quiet way to score how each one feels
     var anyArea = O.scored > 0, felt = O.felt > 0;
-    h += '<section class="sx-ov-areas" aria-label="Your areas"' + (felt ? "" : ' data-empty="1"') + '>';
+    h += '<section class="sx-ov-areas" aria-label="Your areas" data-n="' + O.areas.length + '"' + (felt ? "" : ' data-empty="1"') + '>';
     if (anyArea) O.areas.forEach(function (a, i) {
       h += '<div class="sx-ov-area" data-area="' + a.key + '" style="--sx-ov-c:var(--sx-area-' + a.key + ')"><span class="sx-ov-ai">' + ovIco(OV_ICONS[a.key] || "", 24) + '</span> '
         + '<span class="sx-ov-an">' + esc(a.name) + '</span> '
@@ -14756,6 +14773,8 @@
     }).join("") + '</ul>' + (O.goalsAll > O.goals.length ? '<p class="sx-ov-sm">and ' + (O.goalsAll - O.goals.length) + ' more in Goals</p>' : '<p class="sx-ov-sm">Results on track, of each goal\u2019s results.</p>')
       : ovEmpty("No goals yet. Five minutes of taps picks up to three from the areas that need you.", '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvGoal">Set my first goal</button>');
     h += ovCard("sx-ov-goalc", "Goals", gb, !O.goals.length);
+    // 10. the picture tiles (owner 2026-12-21): one door each into its calm section, drawn by the Family Office block
+    if (typeof window.gmFoTileHTML === "function") try { h += window.gmFoTileHTML() + (typeof window.gmLegacyTileHTML === "function" ? window.gmLegacyTileHTML() : ""); } catch (e) {}
     return h + '</div>';
   };
   window.gmFitsTab = function (id) { try { return fitsFact(id); } catch (e) { return true; } };
@@ -17689,6 +17708,484 @@
   } catch (e) {}
 })();
 
+/* ── Family Office and Legacy & Impact (owner 2026-12-21: "Build the Legacy and Family Office tiles next") ─────────────────
+   Two calm sections, each one door with one open action, computed by code from engines that already exist (no AI, no new form):
+   - Family Office (Money tab, inside More; a tile on the wide overview): wealth (gmMoney's net worth and gmRetirePlan's way to
+     financial independence, the same figures the overview shows), tax (this year's regime from gm_facts, else the cheaper one by
+     gmTaxNew/gmTaxOld; the next tax date from the calendar registry's "tax-in" items) and estate readiness (a checklist: the will
+     is the shared "will" fact the Stack and the Shield tick; nominees and the e-insurance account are the Vital IDs ticks; the
+     home, the digital-accounts list and a guardian for minors are one answer or one tap each, in gm_estate). The weakest open item
+     is the one action; each has 2-3 fixes in REMEDIES ("estate-*"), with sources.
+   - Legacy & Impact (Life map, inside More; half of the same overview tile): giving this year (80G lines in Local mode only), an
+     optional giving plan, volunteering and causes (one tap), a few planet habits (plain counts the person records, never a CO2
+     figure) and a private letter to the family. The Impact score (0-100) comes from these alone; see gmImpactScore.
+   What is kept: gm_estate (an answer and dates), gm_legacy (what the person typed: gifts, a plan, hours, causes, habits) and the
+   letter under gm_private_legacy, which stays on this device: sync and the estate copy skip every gm_private_ key. Example data is
+   drawn, never stored. India-only facts carry where "IN"; their sources (with checked dates) sit in systems/systems.json
+   "sources" (80g, advance-tax, itr-due, will-law, guardian-law, nominee, eia). Not legal or tax advice: each line that needs a professional says so. Held by tests/test358.js. */
+(function () {
+  "use strict";
+  if (typeof window === "undefined") return;
+  function G(k, d) { try { var s = localStorage.getItem(k); if (s === null) return d; var v = JSON.parse(s); return v === null || v === undefined ? d : v; } catch (e) { return d; } }
+  function S(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function num(v) { var n = parseFloat(String(v === undefined || v === null ? "" : v).replace(/[,\s\u20b9]/g, "")); return isFinite(n) ? n : 0; }
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function ymd(d) { d = d || new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function isDate(t) { return !!t && typeof t.getTime === "function" && !isNaN(t.getTime()); }   // any realm's Date
+  function isDay(s) { return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function dayOf(s) { if (!isDay(s)) return null; var p = s.split("-"); var d = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(d) ? null : d; }
+  function obj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
+  function local() { var r = G("gm_region", null); return r === null || r === undefined || r === "local"; }
+  function full(n) { return typeof window.gmRs === "function" ? window.gmRs(Math.round(n)) : "\u20b9" + Math.round(n).toLocaleString("en-IN"); }
+  function short(n) {   // the overview's compact money: lakh and crore in rupees, else the profile currency by Intl
+    n = Math.round(+n || 0); var neg = n < 0; n = Math.abs(n);
+    var s = typeof gmIntl === "function" && gmIntl() && typeof gmRsShort === "function" ? gmRsShort(n)
+      : n >= 1e7 ? "\u20b9" + (n / 1e7).toFixed(2).replace(/\.?0+$/, "") + " crore" : n >= 1e5 ? "\u20b9" + (n / 1e5).toFixed(1).replace(/\.0$/, "") + " lakh" : full(n);
+    return (neg ? "\u2212" : "") + s;
+  }
+  function when(d) { return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: d.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined }); }
+
+  /* ── the tax dates (India, where "IN"): the registry's own items, read here so the next one shows beside the regime ──
+     Advance tax: 15 June (15 in 100 of the year's tax), 15 September (45), 15 December (75), 15 March (all of it), when the
+     year's tax after TDS is ₹10,000 or more. The return: 31 July for most people (31 August for a business without an audit).
+     Sources: systems.json "advance-tax" and "itr-due" (checked 2026-12-21). */
+  var TAX_DATES = [
+    { m: 5, d: 15, what: "Advance tax, first part", note: "15 in 100 of the year's tax, if you owe ₹10,000 or more after TDS" },
+    { m: 6, d: 31, what: "Income tax return due", note: "31 August instead for a business without an audit" },
+    { m: 8, d: 15, what: "Advance tax, second part", note: "45 in 100 of the year's tax paid by now" },
+    { m: 11, d: 15, what: "Advance tax, third part", note: "75 in 100 of the year's tax paid by now" },
+    { m: 2, d: 15, what: "Advance tax, last part", note: "all of the year's tax paid by now" }];
+  window.GM_TAX_DATES = TAX_DATES;
+  function nextTaxDate(today) {
+    var t = today || new Date(), t0 = new Date(t.getFullYear(), t.getMonth(), t.getDate()), best = null;
+    TAX_DATES.forEach(function (x) {
+      var d = new Date(t0.getFullYear(), x.m, x.d); if (d < t0) d = new Date(t0.getFullYear() + 1, x.m, x.d);
+      if (!best || d < best.date) best = { date: d, what: x.what, note: x.note, days: Math.round((d - t0) / 864e5) };
+    });
+    return best;
+  }
+
+  /* ── estate readiness: the checklist. kind "todo" counts towards "N of M ready"; "option" is a choice, never a to-do ──
+     risk orders the open items (the weakest first): what costs a family most, and longest, if it is missing on a bad day. */
+  var ESTATE = [
+    { id: "will", risk: 95, label: "A signed will, reviewed in the last three years",
+      why: "Without a will, succession law decides who inherits, and the family proves it before every bank and registrar: months of papers." },
+    { id: "guardian", risk: 90, label: "A guardian named for the children",
+      why: "If both parents die, a court chooses who brings the children up unless your will names someone." },
+    { id: "nominee", risk: 85, where: "IN", label: "A nominee on every account",
+      why: "A nominee lets a bank, fund or insurer pay out quickly; without one, the family proves who inherits first." },
+    { id: "home", risk: 70, label: "Your home: who it passes to is clear",
+      why: "A joint owner's share does not always pass to the other owner by itself; the will, or succession law, decides it." },
+    { id: "eia", risk: 65, where: "IN", label: "One e-insurance account with every policy in it",
+      why: "Every policy and its nominee in one free account, so a claim never starts with a hunt for papers." },
+    { id: "digital", risk: 55, label: "A list of your digital accounts, kept where the family can find it",
+      why: "Banks, brokers, mail and cloud photos: the family cannot claim what they do not know exists. The list stays in your own vault or password manager; we keep only a tick." },
+    { id: "huf", kind: "option", where: "IN", label: "A Hindu Undivided Family (HUF), only where it fits",
+      why: "For a family with ancestral property or gifts from relatives, an HUF can be taxed apart from you. It has costs and an exit (a formal partition): a choice to talk over with your CA, not a to-do." }];
+  window.GM_ESTATE = ESTATE;
+
+  // The facts the engine reads, from what this device already holds (ask once: nothing here is asked again).
+  window.gmEstateFacts = function () {
+    var links = obj(G("gm_links", {})), will = obj(links.will), e = obj(G("gm_estate", {}));
+    var vit = null; try { vit = typeof window.gmVitalNow === "function" ? window.gmVitalNow() : null; } catch (x) { vit = null; }
+    var items = vit && Array.isArray(vit.items) ? vit.items : [], of = function (id) { return items.filter(function (x) { return x.id === id; }); };
+    var nom = of("nominee"), eia = of("eia"), kids = (vit && vit.members ? vit.members : []).filter(function (m) { return m.role === "kid" && m.age < 18; }).length;
+    var lev = obj(G("gm_levers", {})), facts = obj(G("gm_facts", {}));
+    return { will: will.done === true, willAt: typeof will.at === "string" ? will.at.slice(0, 10) : "",
+      nomDone: nom.filter(function (x) { return x.done; }).length, nomAll: nom.length, eiaDone: eia.filter(function (x) { return x.done; }).length, eiaAll: eia.length,
+      minors: kids, home: e.home === "clear" || e.home === "one" || e.home === "none" ? e.home : "",
+      digital: isDay(e.digital) ? e.digital : "", guardian: isDay(e.guardian) ? e.guardian : "",
+      hufFit: facts.hufFit === true || obj(lev.huf).fit === true, local: local() };
+  };
+
+  // Pure: the same facts and day always give the same checklist; nothing is read or written.
+  window.gmEstate = function (f, today) {
+    f = f || {}; var t = isDate(today) ? today : new Date(), out = [];
+    ESTATE.forEach(function (it) {
+      if (it.where === "IN" && f.local === false) return;   // Global: content true in India only is not shown
+      var x = { id: it.id, kind: it.kind || "todo", label: it.label, why: it.why, risk: it.risk, where: it.where || "", done: false, line: "" };
+      if (it.id === "will") {
+        var at = dayOf(f.willAt), age = at ? (t - at) / 864e5 / 365.25 : null;
+        x.done = !!f.will && (age === null || age <= 3);
+        x.line = !f.will ? "Not marked as signed yet." : age === null ? "Signed." : age > 3 ? "Signed; last reviewed " + when(at) + ", over three years ago." : "Signed; last reviewed " + when(at) + ".";
+      } else if (it.id === "guardian") {
+        if (!(f.minors > 0)) return;
+        x.done = !!f.guardian; x.line = x.done ? "Named in the will (" + when(dayOf(f.guardian)) + ")." : "Not named yet.";
+      } else if (it.id === "nominee") {
+        if (!(f.nomAll > 0)) return;
+        x.done = f.nomDone >= f.nomAll; x.line = f.nomDone + " of " + f.nomAll + " adults have checked every account.";
+      } else if (it.id === "home") {
+        if (f.home === "none") return;
+        x.done = f.home === "clear"; x.line = f.home === "clear" ? "Owners named and each share covered by a will." : f.home === "one" ? "Not clear yet: in one name, or a share the will does not cover." : "Not answered yet.";
+      } else if (it.id === "eia") {
+        if (!(f.eiaAll > 0)) return;
+        x.done = f.eiaDone >= f.eiaAll; x.line = f.eiaDone + " of " + f.eiaAll + " have an account.";
+      } else if (it.id === "digital") {
+        x.done = !!f.digital; x.line = x.done ? "Listed (" + when(dayOf(f.digital)) + ")." : "Not listed yet.";
+      } else if (it.id === "huf") {
+        if (!f.hufFit) return;
+        x.line = "An option to weigh, not a to-do.";
+      }
+      out.push(x);
+    });
+    var todos = out.filter(function (x) { return x.kind === "todo"; }), open = todos.filter(function (x) { return !x.done; }).sort(function (a, b) { return b.risk - a.risk; });
+    var done = todos.length - open.length;
+    return { items: out, todos: todos, done: done, total: todos.length, weakest: open[0] || null, open: open,
+      say: todos.length ? done + " of " + todos.length + " ready" : "nothing to check" };
+  };
+  window.gmEstateNow = function () { return window.gmEstate(window.gmEstateFacts(), new Date()); };
+
+  /* ── the fixes for each estate item (principle every-issue-has-a-path): pure, read only ctx, never storage ── */
+  var EST_SRC = {
+    will: "Indian Succession Act, 1925 (wills), and the Registration Act, 1908, section 18: registering a will is optional, and a registered will is harder to dispute. Checked 2026-12-21.",
+    guardian: "Hindu Minority and Guardianship Act, 1956, section 9, and the Indian Succession Act, 1925, section 60: a parent can appoint a guardian for a minor by will. Checked 2026-12-21.",
+    nominee: "Each bank's, fund house's, EPFO's and insurer's own nomination form; a nominee receives the money, and the will or succession law decides who keeps it. Checked 2026-12-16.",
+    home: "Indian Succession Act, 1925 and the personal succession laws: a co-owner's share passes by their will, or by succession law without one. Checked 2026-12-21.",
+    eia: "IRDAI policyholder portal (policyholder.gov.in), insurance repositories: one free e-insurance account per person. Checked 2026-12-16.",
+    digital: "No law lists your accounts for your family; each provider has its own process for a death (a legacy contact or an inactive-account manager in most). Checked 2026-12-21." };
+  function fix(id, o) { return Object.assign({ id: id, reversible: true, preconditions: function () { return true; } }, o); }
+  var EST_FIX = {
+    "estate-will": [
+      fix("will-write", { title: "Write and sign a simple will", effort: "a project", time: "this month", risk: "legal: the core of every other item", source: EST_SRC.will,
+        impact: function () { return { rupeesPerMonth: null, headline: "Your family inherits by your choice, not by a court's", note: "Two witnesses who inherit nothing; a lawyer makes it sound if anything is unusual.", how: "The will item is not marked as signed." }; },
+        doIt: function () { return { kind: "call", label: "Signed", js: "gmEstateMark('will')" }; } }),
+      fix("will-register", { title: "Register it at the sub-registrar (optional)", effort: "one form", time: "after it is signed", risk: "low", where: "IN", source: EST_SRC.will,
+        impact: function () { return { rupeesPerMonth: null, headline: "Harder to dispute, and a copy kept by the registrar", note: "Optional in India; ask your lawyer whether it helps in your case.", how: "Registration is optional under the Registration Act, 1908." }; } }),
+      fix("will-review", { title: "Review it after any big change", effort: "one call", time: "once a year, in the annual overhaul", risk: "low", source: EST_SRC.will,
+        preconditions: function (c) { return !!c.will; },
+        impact: function () { return { rupeesPerMonth: null, headline: "A child born, a home bought or sold, a marriage: the will keeps up", note: "Tap Reviewed today once you have read it again.", how: "The last review is over three years ago." }; },
+        doIt: function () { return { kind: "call", label: "Reviewed today", js: "gmEstateMark('will')" }; } })],
+    "estate-guardian": [
+      fix("guardian-name", { title: "Name a guardian, and a second choice, in your will", effort: "one call", time: "with the will", risk: "legal: who brings up your children", source: EST_SRC.guardian,
+        impact: function () { return { rupeesPerMonth: null, headline: "The person you trust, not a stranger's choice", note: "Ask them first; both parents name the same person.", how: "There is a child under 18 and no guardian is marked as named." }; },
+        doIt: function () { return { kind: "call", label: "Named", js: "gmEstateMark('guardian')" }; } }),
+      fix("guardian-letter", { title: "Leave them a short letter about the children", effort: "one call", time: "this month", risk: "low", source: EST_SRC.guardian,
+        impact: function () { return { rupeesPerMonth: null, headline: "Schools, doctors, what each child needs", note: "The letter to your family, on the Life map, is a good place for it.", how: "A note beside the will, not part of it." }; } })],
+    "estate-nominee": [
+      fix("nominee-check", { title: "Add or check the nominee on each account", effort: "one form", time: "this week", risk: "high: money stuck for months", where: "IN", source: EST_SRC.nominee,
+        impact: function (c) { return { rupeesPerMonth: null, headline: c.nomAll ? (c.nomAll - c.nomDone) + " of " + c.nomAll + " adults still to check" : "Each adult, each account", note: "Bank, funds, provident fund, shares and policies: each in its own app or branch.", how: "From the Vital IDs ticks for nominees." }; },
+        doIt: function () { return { kind: "call", label: "Open Vital IDs", js: "gmVitalOpen()" }; } }),
+      fix("nominee-survivor", { title: "Joint bank accounts: either or survivor", effort: "one form", time: "at your next branch visit", risk: "low", where: "IN", source: EST_SRC.nominee,
+        impact: function () { return { rupeesPerMonth: null, headline: "The survivor keeps using the account at once", note: "Ask the bank to set the mandate on each joint account.", how: "A joint account's operating mandate." }; } }),
+      fix("nominee-will", { title: "Make the will and the nominees agree", effort: "one call", time: "with the will", risk: "medium: a nominee may only hold the money for the heirs", where: "IN", source: EST_SRC.nominee,
+        impact: function () { return { rupeesPerMonth: null, headline: "No quarrel between the nominee and the heir", note: "Check with your lawyer how your will and nominations work together.", how: "A nominee receives; the will or succession law decides who keeps." }; } })],
+    "estate-home": [
+      fix("home-will", { title: "Cover each owner's share of the home in a will", effort: "one call", time: "with the will", risk: "legal: the family's home", source: EST_SRC.home,
+        impact: function () { return { rupeesPerMonth: null, headline: "The home passes as you intend", note: "Each co-owner covers their own share in their own will.", how: "Your answer: the home is not yet clear." }; },
+        doIt: function () { return { kind: "call", label: "It is clear now", js: "gmEstateHome('clear')" }; } }),
+      fix("home-papers", { title: "Keep the sale deed and the society share papers together", effort: "one call", time: "this month", risk: "low", source: EST_SRC.home,
+        impact: function () { return { rupeesPerMonth: null, headline: "The transfer starts the day it is needed", note: "Tell the family where the originals are; a scan in DigiLocker or your vault helps.", how: "Papers the family needs first." }; } })],
+    "estate-eia": [
+      fix("eia-open", { title: "Open one e-insurance account and add each policy", effort: "one form", time: "this week", risk: "medium: a claim starts with a hunt", where: "IN", source: EST_SRC.eia,
+        impact: function () { return { rupeesPerMonth: null, headline: "Every policy and nominee in one free place", note: "One IRDAI-listed repository; then ask each insurer to add its policy.", how: "From the Vital IDs ticks for the e-insurance account." }; },
+        doIt: function () { return { kind: "call", label: "Open Vital IDs", js: "gmVitalOpen()" }; } }),
+      fix("eia-tell", { title: "Tell your nominee the account exists", effort: "one call", time: "today", risk: "low", where: "IN", source: EST_SRC.eia,
+        impact: function () { return { rupeesPerMonth: null, headline: "They know where to start", note: "The account number can go in your letter to the family.", how: "A claim needs someone who knows." }; } })],
+    "estate-digital": [
+      fix("digital-list", { title: "List your accounts in your password manager or vault", effort: "one call", time: "this month", risk: "medium: money and memories the family cannot find", source: EST_SRC.digital,
+        impact: function () { return { rupeesPerMonth: null, headline: "Banks, brokers, mail, cloud photos: what exists and where", note: "Names and where they are, never passwords on paper. We keep only a tick.", how: "The digital list is not marked as done." }; },
+        doIt: function () { return { kind: "call", label: "Listed", js: "gmEstateMark('digital')" }; } }),
+      fix("digital-legacy", { title: "Set a legacy contact in your main accounts", effort: "one call", time: "this week", risk: "low", source: EST_SRC.digital,
+        impact: function () { return { rupeesPerMonth: null, headline: "Your phone, mail and photos open for the right person", note: "Most phone and mail providers have one in their settings.", how: "Each provider's own setting." }; } }),
+      fix("digital-emergency", { title: "Print the vault's emergency kit and keep it with the will", effort: "one call", time: "this month", risk: "low", source: EST_SRC.digital,
+        impact: function () { return { rupeesPerMonth: null, headline: "The one door the family needs", note: "Kept with the will, never in the same place as your phone.", how: "A recovery sheet beside the will." }; } })]
+  };
+  if (window.GM_REMEDIES) Object.keys(EST_FIX).forEach(function (k) { window.GM_REMEDIES[k] = EST_FIX[k]; });
+
+  // One tap: a dated tick, or the shared will fact (the Stack and the Shield read the same one).
+  window.gmEstateMark = function (id) {
+    id = String(id || "");
+    if (id === "will") { if (typeof window.gmSetFact === "function") window.gmSetFact("will", true, "Family Office"); }
+    else if (id === "digital" || id === "guardian") { var e = obj(G("gm_estate", {})); e[id] = e[id] ? "" : ymd(); if (!e[id]) delete e[id]; S("gm_estate", e); }
+    else return;
+    if (typeof window.renderAll === "function") window.renderAll();
+    var E = window.gmEstateNow(); if (typeof window.gmToast === "function") window.gmToast("Estate: " + E.say + ".");
+    foReopen();
+  };
+  window.gmEstateHome = function (v) {
+    if (v !== "clear" && v !== "one" && v !== "none") return;
+    var e = obj(G("gm_estate", {})); e.home = v; S("gm_estate", e);
+    if (typeof window.renderAll === "function") window.renderAll(); foReopen();
+  };
+  function foReopen() { try { var d = document.querySelector("#sections .gm-fo"); if (d && typeof window.gmCalmGo === "function") window.gmCalmGo(".gm-fo"); } catch (e) {} }
+
+  /* ── the Family Office: one status from the engines that already exist ── */
+  window.gmFamilyOffice = function (today) {
+    var t = isDate(today) ? today : new Date(), P = window.P || null, loc = local();
+    var M = null, R = null; try { M = typeof window.gmMoney === "function" ? window.gmMoney() : null; } catch (e) { M = null; }
+    try { R = P && typeof window.gmRetirePlan === "function" ? window.gmRetirePlan(P) : null; } catch (e) { R = null; }
+    var wealth = { netWorth: M ? Math.round(+M.netWorth || 0) : null, example: !!(P && P.example),
+      fi: R && R.ok ? { progress: R.progress, target: R.target, retAge: R.retAge, onTrack: !!R.onTrack } : null, say: R && !R.ok ? R.say : "" };
+    var tax = null;
+    if (loc) {
+      var f = obj(G("gm_facts", {})), reg = f.regime === "new" || f.regime === "old" ? f.regime : "", gross = P && !P.example ? num(P.gross) * 12 : 0, cheaper = "", diff = 0;
+      if (gross > 0 && typeof window.gmTaxNew === "function" && typeof window.gmTaxOld === "function") {
+        var ded = num(obj(obj(G("gm_levers", {})).tax).ded), nw = window.gmTaxNew(Math.max(0, gross - 75000)), od = window.gmTaxOld(Math.max(0, gross - 50000 - ded));
+        diff = Math.abs(nw - od); cheaper = diff < 1000 ? "same" : nw <= od ? "new" : "old";
+      }
+      tax = { regime: reg, cheaper: cheaper, diff: diff, next: nextTaxDate(t),
+        say: reg ? (reg === "new" ? "The new regime this year" : "The old regime this year") : cheaper === "same" ? "Regime not chosen: about the same either way"
+          : cheaper ? "Regime not chosen: the " + cheaper + " one looks " + full(diff) + " a year cheaper" : "Regime not chosen yet" };
+    }
+    return { wealth: wealth, tax: tax, estate: window.gmEstateNow(), local: loc };
+  };
+
+  function rowHTML(x, act) {
+    return '<li class="gm-fo-i" data-item="' + esc(x.id) + '" data-done="' + (x.done ? "1" : "0") + '" data-kind="' + esc(x.kind) + '">'
+      + '<span class="gm-fo-dot" aria-hidden="true"></span><div><div class="gm-fo-l">' + esc(x.label) + (x.kind === "option" ? ' <span class="gm-fo-opt">option</span>' : "") + '</div>'
+      + '<div class="gm-fo-w">' + esc(x.line) + '</div>' + (act || "") + '</div></li>';
+  }
+  function fixesHTML(issue, ctx) {
+    var r = window.gmRemedies ? window.gmRemedies(issue, ctx) : { fixes: [] };
+    if (!r.fixes.length) return "";
+    return '<details class="gm-fo-how"><summary>' + r.fixes.length + ' ways to fix it, with sources</summary><ol class="gm-fo-fix">' + r.fixes.map(function (x) {
+      return '<li><b>' + esc(x.title) + '</b> \u00b7 ' + esc(x.effort) + ', ' + esc(x.time) + '<div class="gm-fo-w">' + esc((x.impact && x.impact.headline) || "") + '. ' + esc((x.impact && x.impact.note) || "") + '</div>'
+        + '<div class="gm-fo-src">Source: ' + esc(x.source) + '</div></li>';
+    }).join("") + '</ol><div class="gm-fo-src">Not legal advice: check with your lawyer or CA before you sign anything.</div></details>';
+  }
+  function actFor(x) {
+    if (!x) return "";
+    if (x.id === "will") return '<button type="button" class="btn-sm" data-gm="gmEstateMark" data-arg="will">' + (G("gm_links", {}) && obj(obj(G("gm_links", {})).will).done ? "Reviewed today" : "My will is signed") + '</button>';
+    if (x.id === "guardian" || x.id === "digital") return '<button type="button" class="btn-sm" data-gm="gmEstateMark" data-arg="' + x.id + '">' + (x.id === "guardian" ? "A guardian is named" : "My list is kept") + '</button>';
+    if (x.id === "nominee" || x.id === "eia") return '<button type="button" class="btn-sm" data-gm="gmVitalOpen">Open Vital IDs</button>';
+    if (x.id === "home") return '<div class="gm-fo-acts"><button type="button" class="btn-sm" data-gm="gmEstateHome" data-arg="clear">Yes, it is clear</button>'
+      + '<button type="button" class="gm-quiet" data-gm="gmEstateHome" data-arg="one">Not yet</button><button type="button" class="gm-quiet" data-gm="gmEstateHome" data-arg="none">No home owned</button></div>';
+    return "";
+  }
+  window.gmFamilyOfficeHTML = function (F) {
+    F = F || window.gmFamilyOffice(); var W = F.wealth, T = F.tax, E = F.estate, ctx = Object.assign({ local: F.local }, window.gmEstateFacts());
+    var h = '<div class="road-col gm-fo" role="region" aria-label="Family Office"><div class="road-h">Family Office</div><div class="gm-fo-sub">Wealth, tax and estate in one place</div>';
+    // the one open action: the weakest estate item, by risk
+    if (E.weakest) h += '<div class="gm-fo-next"><div class="gm-fo-k">The one thing to do \u00b7 estate ' + esc(E.say) + '</div><div class="gm-fo-t">' + esc(E.weakest.label) + '</div>'
+      + '<div class="gm-fo-w">' + esc(E.weakest.why) + '</div>' + actFor(E.weakest) + fixesHTML("estate-" + E.weakest.id, ctx) + '</div>';
+    else if (E.total) h += '<div class="gm-fo-next"><div class="gm-fo-k">Estate ' + esc(E.say) + '</div><div class="gm-fo-t">Your estate is in order</div><div class="gm-fo-w">Read the will again once a year, in the annual overhaul.</div></div>';
+    // wealth: the overview's own figures
+    h += '<div class="gm-fo-row"><span>Net worth</span><b>' + (W.netWorth === null ? "not known yet" : esc(short(W.netWorth))) + '</b></div>';
+    h += '<div class="gm-fo-row"><span>Financial independence</span><b>' + (W.fi ? W.fi.progress + ' in 100 of the way to ' + esc(short(W.fi.target)) + ' at ' + W.fi.retAge : "not known yet") + '</b></div>';
+    if (W.example) h += '<div class="gm-fo-w">Example numbers: add yours in the profile to see your own.</div>';
+    // tax: Local only (Indian rules)
+    if (T) h += '<div class="gm-fo-row" data-where="IN"><span>Tax</span><b>' + esc(T.say) + '</b></div>'
+      + (T.next ? '<div class="gm-fo-row" data-where="IN"><span>Next tax date</span><b>' + esc(when(T.next.date)) + ' \u00b7 ' + esc(T.next.what) + '</b></div><div class="gm-fo-w">' + esc(T.next.note) + '. <button type="button" class="gm-link" data-gm="gmCalendar" data-arg="tax-in">Add the tax dates to my calendar</button></div>' : "");
+    // the whole checklist, folded
+    h += '<details class="gm-fo-all"><summary>The estate checklist \u00b7 ' + esc(E.say) + '</summary><ul class="gm-fo-list">' + E.items.map(function (x) {
+      return rowHTML(x, x.done || x.kind === "option" ? "" : actFor(x) + fixesHTML("estate-" + x.id, ctx));
+    }).join("") + '</ul><div class="gm-fo-src">Only an answer or a tick is kept, on this device: never a will, a number or a password.</div></details>';
+    return h + '</div>';
+  };
+
+  /* ── Legacy & Impact ── */
+  var PLANET = [["carry", "Carried my own bag or bottle"], ["transit", "Walked, cycled or took transit"], ["meatless", "A meat-free day"], ["repair", "Repaired or reused instead of buying"], ["plant", "Planted or cared for a tree"]];
+  window.GM_PLANET = PLANET;
+  function legacyData() {
+    var L = obj(G("gm_legacy", {}));
+    var gifts = (Array.isArray(L.gifts) ? L.gifts : []).filter(function (g) { return g && isDay(g.d) && num(g.amt) > 0; });
+    var acts = (Array.isArray(L.acts) ? L.acts : []).filter(function (a) { return a && isDay(a.d) && num(a.h) > 0; });
+    var causes = (Array.isArray(L.causes) ? L.causes : []).filter(function (c) { return typeof c === "string" && c.trim(); }).map(function (c) { return c.trim().slice(0, 60); });
+    var plan = obj(L.plan), pl = (plan.kind === "amt" || plan.kind === "pct") && num(plan.v) > 0 ? { kind: plan.kind, v: num(plan.v) } : null;
+    var planet = obj(L.planet), on = (Array.isArray(planet.on) ? planet.on : []).filter(function (id) { return PLANET.some(function (p) { return p[0] === id; }); });
+    return { gifts: gifts, acts: acts, causes: causes, plan: pl, planetOn: on, kept: obj(planet.kept) };
+  }
+  // The base a percentage plan is of: the household's yearly take-home (gmMoneyView's base, the Money tab's own), named.
+  function planBase() { try { var V = typeof window.gmMoneyView === "function" ? window.gmMoneyView("household") : null; return V && V.base > 0 ? { v: V.base * 12, name: "your yearly " + V.baseName } : null; } catch (e) { return null; } }
+
+  /* The Impact score (0-100), pure: the average of the parts the person has started, each of 100.
+       giving    = given this year / the year's plan, capped at 100 (only with a plan);
+       community = hours of help in the last 90 days / 6, capped at 100 (two hours a month is full; only once a cause or an hour is recorded);
+       planet    = the chosen habits kept this month / the habits chosen (only once habits are chosen).
+     No part started: "not known yet" (null), never 0. */
+  window.GM_IMPACT_RULE = "The average of the parts you have started: giving against your plan this year, hours of help in the last 90 days (6 hours is full), and the planet habits you chose that you kept this month.";
+  window.gmImpactScore = function (data, today, base) {
+    var d = data || legacyData(), t = isDate(today) ? today : new Date(), y = String(t.getFullYear()), mk = y + "-" + pad(t.getMonth() + 1), parts = [];
+    var given = d.gifts.filter(function (g) { return g.d.slice(0, 4) === y; }).reduce(function (s, g) { return s + num(g.amt); }, 0);
+    var b = base === undefined ? planBase() : base, target = d.plan ? (d.plan.kind === "amt" ? d.plan.v : b ? Math.round(b.v * d.plan.v / 100) : 0) : 0;
+    if (target > 0) parts.push({ id: "giving", v: Math.min(1, given / target), say: full(given) + " of " + full(target) + " planned this year" });
+    var since = new Date(t.getFullYear(), t.getMonth(), t.getDate() - 90), hrs = d.acts.filter(function (a) { var x = dayOf(a.d); return x && x >= since && x <= t; }).reduce(function (s, a) { return s + num(a.h); }, 0);
+    if (d.causes.length || d.acts.length) parts.push({ id: "community", v: Math.min(1, hrs / 6), say: hrs + (hrs === 1 ? " hour" : " hours") + " of help in the last 90 days" });
+    if (d.planetOn.length) { var k = (Array.isArray(d.kept[mk]) ? d.kept[mk] : []).filter(function (id) { return d.planetOn.indexOf(id) >= 0; }).length;
+      parts.push({ id: "planet", v: k / d.planetOn.length, say: k + " of " + d.planetOn.length + " planet habits kept this month" }); }
+    var score = parts.length ? Math.round(parts.reduce(function (s, p) { return s + p.v; }, 0) / parts.length * 100) : null;
+    return { score: score, parts: parts, given: given, target: target, hours: hrs, say: score === null ? "not known yet" : score + " of 100, from " + parts.length + (parts.length === 1 ? " part" : " parts"), rule: window.GM_IMPACT_RULE };
+  };
+
+  window.gmLegacy = function (today) {
+    var d = legacyData(), t = isDate(today) ? today : new Date(), y = String(t.getFullYear()), loc = local();
+    var yr = d.gifts.filter(function (g) { return g.d.slice(0, 4) === y; }), base = planBase();
+    var g80 = loc ? yr.filter(function (g) { return g.g80 === true; }).reduce(function (s, g) { return s + num(g.amt); }, 0) : 0;
+    var years = {}; d.gifts.forEach(function (g) { years[g.d.slice(0, 4)] = (years[g.d.slice(0, 4)] || 0) + num(g.amt); });
+    var regime = obj(G("gm_facts", {})).regime;
+    var note = G("gm_private_legacy", null), letter = note && typeof note === "object" && typeof note.t === "string" && note.t.trim() ? { at: isDay(note.at) ? note.at : "", len: note.t.length } : null;
+    var empty = !d.gifts.length && !d.acts.length && !d.causes.length && !d.plan && !d.planetOn.length && !letter;
+    return { data: d, empty: empty, local: loc, giving: { year: y, total: yr.reduce(function (s, g) { return s + num(g.amt); }, 0), count: yr.length, g80: g80, regime: regime === "new" || regime === "old" ? regime : "" },
+      years: Object.keys(years).sort().map(function (k) { return { y: k, v: years[k] }; }), plan: d.plan, base: base, letter: letter, impact: window.gmImpactScore(d, t, base) };
+  };
+
+  // One fact at a time; each saves at once.
+  function saveL(fn) { var L = obj(G("gm_legacy", {})); fn(L); S("gm_legacy", L); if (typeof window.renderAll === "function") window.renderAll(); try { if (typeof window.gmCalmGo === "function" && document.querySelector("#sections .gm-legacy")) window.gmCalmGo(".gm-legacy"); } catch (e) {} }
+  function ask(title, ph, cb) { if (typeof gmPrompt === "function") gmPrompt(title, ph, cb); }
+  window.gmLegacyCause = function () {
+    ask("One cause you care about", "a school, a hospital, animals, your village\u2026", function (v) {
+      v = String(v || "").trim().slice(0, 60); if (!v) return;
+      saveL(function (L) { L.causes = (Array.isArray(L.causes) ? L.causes : []).filter(function (c) { return c !== v; }).concat([v]).slice(-12); });
+    });
+  };
+  window.gmLegacyGive = function () {
+    ask("How much did you give?", "an amount, e.g. 5000", function (v) {
+      var a = Math.round(num(v)); if (!(a > 0)) return;
+      var L0 = obj(G("gm_legacy", {})), cs = Array.isArray(L0.causes) ? L0.causes : [], to = cs.length ? cs[cs.length - 1] : "";
+      var save = function (g80) { saveL(function (L) { L.gifts = (Array.isArray(L.gifts) ? L.gifts : []).concat([{ d: ymd(), amt: a, to: to, g80: g80 }]).slice(-500); }); };
+      if (!local() || typeof gmDlg !== "function") return save(false);
+      gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:8px">Did they give you an 80G receipt (Form 10BE)?</div><div style="font-size:13px;color:var(--muted);margin-bottom:12px">Only gifts to an 80G-registered cause, and not in cash above \u20b92,000, can be deducted, and only under the old regime.</div>'
+        + '<div style="display:flex;gap:8px"><button type="button" class="btn-sm" id="gmG80y">Yes</button><button type="button" class="gm-quiet" id="gmG80n">No, or not sure</button></div>');
+      var y = document.getElementById("gmG80y"), n = document.getElementById("gmG80n");
+      if (y) y.addEventListener("click", function () { if (typeof gmClose === "function") gmClose(); save(true); });
+      if (n) n.addEventListener("click", function () { if (typeof gmClose === "function") gmClose(); save(false); });
+    });
+  };
+  window.gmLegacyHour = function () {
+    saveL(function (L) { var cs = Array.isArray(L.causes) ? L.causes : []; L.acts = (Array.isArray(L.acts) ? L.acts : []).concat([{ d: ymd(), h: 1, to: cs.length ? cs[cs.length - 1] : "" }]).slice(-500); });
+    if (typeof window.gmToast === "function") window.gmToast("One hour of help logged. Tap again for another.");
+  };
+  window.gmLegacyPlan = function () {
+    ask("A yearly giving plan: an amount, or a share of take-home such as 2%", "e.g. 25000, or 2%", function (v) {
+      var s = String(v || "").trim(), pct = /%\s*$/.test(s), n = num(s.replace(/%/g, ""));
+      if (!(n > 0) || (pct && n > 50)) return;
+      saveL(function (L) { L.plan = { kind: pct ? "pct" : "amt", v: n }; });
+    });
+  };
+  window.gmLegacyHabit = function (id) {
+    id = String(id || ""); if (!PLANET.some(function (p) { return p[0] === id; })) return;
+    var mk = ymd().slice(0, 7);
+    saveL(function (L) {
+      var P2 = obj(L.planet), on = Array.isArray(P2.on) ? P2.on : [], kept = obj(P2.kept), k = Array.isArray(kept[mk]) ? kept[mk] : [];
+      if (on.indexOf(id) < 0) on.push(id);
+      else k = k.indexOf(id) >= 0 ? k.filter(function (x) { return x !== id; }) : k.concat([id]);   // first tap chooses it; later taps keep it this month
+      kept[mk] = k; Object.keys(kept).sort().slice(0, -24).forEach(function (o) { delete kept[o]; });   // two years of months at most
+      L.planet = { on: on, kept: kept };
+    });
+  };
+  // The letter: on this device only (gm_private_*: never synced), no limit beyond 8,000 characters.
+  window.gmLegacyLetter = function () {
+    if (typeof gmDlg !== "function") return;
+    var n = G("gm_private_legacy", null), t = n && typeof n.t === "string" ? n.t : "";
+    gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:6px">A letter to your family</div><div style="font-size:13px;color:var(--muted);margin-bottom:8px">What matters to you, what you hope for them, where things are. It stays on this phone and is never synced; an encrypted backup carries it.</div>'
+      + '<textarea id="gmLegT" rows="8" maxlength="8000" style="width:100%;box-sizing:border-box;font-size:16px" aria-label="Your letter">' + esc(t) + '</textarea>'
+      + '<div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn-sm" id="gmLegSave">Keep it</button><button type="button" class="gm-quiet" id="gmLegClose">Close</button></div>');
+    var b = document.getElementById("gmLegSave"), c = document.getElementById("gmLegClose");
+    if (c) c.addEventListener("click", function () { if (typeof gmClose === "function") gmClose(); });
+    if (b) b.addEventListener("click", function () {
+      var v = String((document.getElementById("gmLegT") || {}).value || "").slice(0, 8000);
+      if (v.trim()) S("gm_private_legacy", { t: v, at: ymd() }); else { try { localStorage.removeItem("gm_private_legacy"); } catch (e) {} }
+      if (typeof gmClose === "function") gmClose(); if (typeof window.renderAll === "function") window.renderAll();
+    });
+  };
+  // Erasing the letter cannot be undone: away from the daily path, says what is lost, the safe step (a backup) first, a typed word.
+  window.gmLegacyLetterErase = function () {
+    if (typeof window.gmTypedConfirm !== "function") return;
+    window.gmTypedConfirm("ERASE", "Erase your letter to the family from this phone? It cannot be brought back unless a backup holds it.", function () { if (typeof window.gmExportNow === "function") window.gmExportNow(); })
+      .then(function (ok) { if (!ok) return; try { localStorage.removeItem("gm_private_legacy"); } catch (e) {} if (typeof window.renderAll === "function") window.renderAll(); });
+  };
+
+  function src80() {   // the 80G line's source, from the one sources list (systems.json), with its checked date
+    var x = obj(obj(obj(window.GM_SYSTEMS).sources)["80g"]);
+    return "Source: Income Tax Department, FAQs on section 80G (incometax.gov.in; section 133 of the Income-tax Act, 2025 from April 2026), checked " + (x.checked || "2026-12-21") + ".";
+  }
+  window.gmLegacyHTML = function (X) {
+    X = X || window.gmLegacy(); var g = X.giving, I = X.impact, d = X.data;
+    var h = '<div class="road-col gm-legacy" role="region" aria-label="Legacy and impact"><div class="road-h">Legacy &amp; Impact</div><div class="gm-fo-sub">Giving, your community and the planet</div>';
+    if (X.empty) {   // a new person: example data, labelled, never stored, and one action
+      h += '<div class="gm-leg-ex" data-example="1"><div class="gm-fo-k">Example \u00b7 yours will replace it</div>'
+        + '<div class="gm-fo-row"><span>Given this year</span><b>' + esc(full(5000)) + ' to a school library</b></div>'
+        + '<div class="gm-fo-row"><span>Help given</span><b>4 hours at a food bank</b></div>'
+        + '<div class="gm-fo-row"><span>Planet habits</span><b>2 of 3 kept this month</b></div></div>'
+        + '<button type="button" class="btn-sm" data-gm="gmLegacyCause">Name one cause you care about</button></div>';
+      return h;
+    }
+    var next = !d.causes.length ? ["gmLegacyCause", "Name one cause you care about"] : !g.count ? ["gmLegacyGive", "Record a gift"] : ["gmLegacyHour", "I helped today (one hour)"];
+    h += '<div class="gm-fo-row"><span>Impact</span><b>' + (I.score === null ? "not known yet" : I.score + " of 100") + '</b></div>'
+      + '<details class="gm-fo-how"><summary>How we worked this out</summary><div class="gm-fo-w">' + esc(I.rule) + '</div>'
+      + (I.parts.length ? '<ul class="gm-fo-fix">' + I.parts.map(function (p) { return '<li>' + esc(p.say) + '</li>'; }).join("") + '</ul>' : "") + '</details>';
+    h += '<div class="gm-fo-row"><span>Given in ' + esc(g.year) + '</span><b>' + esc(full(g.total)) + (g.count ? ' \u00b7 ' + g.count + (g.count === 1 ? " gift" : " gifts") : "") + '</b></div>';
+    if (X.local && g.g80 > 0) h += '<div class="gm-fo-w gm-leg-80g" data-where="IN">' + esc(full(g.g80)) + ' went to causes with an 80G receipt. '
+      + (g.regime === "new" ? "Under the new regime, which you chose, gifts give no tax deduction." : "Under the old regime, 50 or 100 in every 100 of it can be deducted, by the cause; some causes are capped at a tenth of your adjusted income. Keep each Form 10BE.")
+      + ' <span class="gm-fo-src">' + esc(src80()) + ' Check with your CA.</span></div>';
+    h += '<div class="gm-fo-row"><span>Giving plan</span><b>' + (X.plan ? (X.plan.kind === "amt" ? esc(full(X.plan.v)) + " a year" : X.plan.v + " in every 100 of " + esc(X.base ? X.base.name : "your yearly take-home")) : '<button type="button" class="gm-link" data-gm="gmLegacyPlan">Set one (optional)</button>') + '</b></div>';
+    h += '<div class="gm-fo-row"><span>Causes</span><b>' + (d.causes.length ? esc(d.causes.slice(-3).join(", ")) : "none named yet") + '</b></div>';
+    h += '<div class="gm-fo-row"><span>Help in the last 90 days</span><b>' + I.hours + (I.hours === 1 ? " hour" : " hours") + '</b></div>';
+    h += '<button type="button" class="btn-sm" data-gm="' + next[0] + '">' + esc(next[1]) + '</button>';
+    var mk = ymd().slice(0, 7), kept = Array.isArray(d.kept[mk]) ? d.kept[mk] : [];
+    h += '<details class="gm-fo-all"><summary>More \u00b7 gifts, habits, your letter</summary>'
+      + '<div class="gm-fo-acts"><button type="button" class="gm-quiet" data-gm="gmLegacyGive">Record a gift</button><button type="button" class="gm-quiet" data-gm="gmLegacyHour">I helped today (one hour)</button><button type="button" class="gm-quiet" data-gm="gmLegacyCause">Add a cause</button></div>'
+      + (X.years.length > 1 && window.SXWorld && SXWorld.treeRings ? '<div class="gm-leg-rings">' + SXWorld.treeRings(X.years.map(function (x) { return Math.min(60, Math.round(x.v / Math.max(1, X.years[X.years.length - 1].v) * 30)); }), "Giving as tree rings: " + X.years.length + " years") + '</div>' : "")
+      + '<div class="gm-fo-k">Planet habits \u00b7 tap to choose, then tap when kept this month</div><div class="gm-fo-acts">' + PLANET.map(function (p) {
+        var on = d.planetOn.indexOf(p[0]) >= 0, k = kept.indexOf(p[0]) >= 0;
+        return '<button type="button" class="gm-quiet gm-leg-hab" data-gm="gmLegacyHabit" data-arg="' + p[0] + '" aria-pressed="' + (on && k ? "true" : "false") + '">' + esc(p[1]) + (on ? (k ? " \u00b7 kept" : " \u00b7 chosen") : "") + '</button>';
+      }).join("") + '</div>'
+      + '<div class="gm-fo-k">A letter to your family</div><div class="gm-fo-w">' + (X.letter ? "Written" + (X.letter.at ? " " + esc(when(dayOf(X.letter.at))) : "") + ", kept on this phone only." : "Not written yet. It stays on this phone, never synced.") + '</div>'
+      + '<div class="gm-fo-acts"><button type="button" class="gm-quiet" data-gm="gmLegacyLetter">' + (X.letter ? "Read or change it" : "Write it") + '</button></div>'
+      + (X.letter ? '<details class="gm-fo-how gm-leg-danger"><summary>Erase the letter</summary><div class="gm-fo-w">This removes it from this phone for good.</div><button type="button" class="gm-quiet" data-gm="gmLegacyLetterErase">Erase\u2026</button></details>' : "")
+      + '</details>';
+    return h + '</div>';
+  };
+
+  /* ── where it is seen: the Money tab (inside More) and the Life map (inside More); the wide overview's tile ── */
+  if (typeof renderMoney === "function") { var _rmFo = renderMoney; renderMoney = function (E) {
+    var h = _rmFo(E); try { var k = h.lastIndexOf("</div>"); if (k > -1) return h.slice(0, k) + window.gmFamilyOfficeHTML() + h.slice(k); } catch (e) { try { console.log(e); } catch (x) {} }
+    return h;
+  }; }
+  window.gmFoOpen = function () { if (typeof window.goTab === "function") window.goTab("money"); if (typeof window.gmCalmGo === "function") window.gmCalmGo(".gm-fo"); };
+  window.gmLegacyOpen = function () { if (typeof window.goTab === "function") window.goTab("life"); if (typeof window.gmCalmGo === "function") window.gmCalmGo(".gm-legacy"); };
+
+  // the wide overview's tile: one door each, a see-through panel with its meaning element (gold bars: wealth held against an aim)
+  window.gmFoTileHTML = function () {
+    var F = window.gmFamilyOffice(), W = F.wealth, E = F.estate, bars = "";
+    try { if (W.fi && W.fi.target > 0 && window.SXWorld && SXWorld.goldBars) bars = SXWorld.goldBars(Math.round(Math.max(0, W.fi.progress) / 100 * 10), 10, "Net worth against the aim: " + W.fi.progress + " in 100"); } catch (e) { bars = ""; }
+    return '<section class="sx-ov-tile sx-glass sx-ov-fo" aria-label="Family Office"><div class="sx-ov-tile-art" aria-hidden="true">' + bars + '</div><div class="sx-ov-tile-in">'
+      + '<h2 class="sx-ov-h">Family Office</h2><p class="sx-ov-sm">Wealth, tax, estate</p>'
+      + '<p class="sx-ov-line sx-ov-scrim">' + (E.total ? "Estate " + esc(E.say) : W.netWorth === null ? "Net worth not known yet" : "Net worth " + esc(short(W.netWorth))) + '</p></div>'   // net worth has its own card beside it
+      + '<button type="button" class="gm-quiet sx-ov-go" data-gm="gmFoOpen" aria-label="Open the Family Office"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>';
+  };
+  window.gmLegacyTileHTML = function () {
+    var X = window.gmLegacy(), I = X.impact, rings = "";
+    try { if (window.SXWorld && SXWorld.treeRings) rings = SXWorld.treeRings(X.years.length ? X.years.map(function () { return 12; }) : [6, 10], "Tree rings"); } catch (e) { rings = ""; }
+    return '<section class="sx-ov-tile sx-glass sx-ov-leg" aria-label="Legacy and impact"><div class="sx-ov-tile-art" aria-hidden="true">' + rings + '</div><div class="sx-ov-tile-in">'
+      + '<h2 class="sx-ov-h">Legacy &amp; Impact</h2><p class="sx-ov-sm">Giving, nation, planet</p>'
+      + '<p class="sx-ov-line sx-ov-scrim">Impact ' + (I.score === null ? "not known yet" : I.score + " of 100") + '</p></div>'
+      + '<button type="button" class="gm-quiet sx-ov-go" data-gm="gmLegacyOpen" aria-label="Open Legacy and Impact"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></section>';
+  };
+
+  // the look: tokens only (governance/design.json); body 16 px, secondary 13 px, targets 44 px
+  try {
+    var st = document.createElement("style"); st.id = "gmFoCss";
+    st.textContent = "#sections .gm-fo,#sections .gm-legacy{margin:12px 0}"
+      + ".gm-fo-sub{font-size:13px;color:var(--muted);margin:-4px 0 10px}"
+      + ".gm-fo-next{background:var(--cardAlt);border-radius:12px;padding:12px 14px;margin:0 0 10px}"
+      + ".gm-fo-k{font-size:13px;color:var(--muted);font-weight:700;margin:8px 0 4px}"
+      + ".gm-fo-t{font-size:16px;font-weight:800;color:var(--text);margin-bottom:4px}"
+      + ".gm-fo-w{font-size:13px;color:var(--muted);line-height:1.5;margin:2px 0 6px;overflow-wrap:anywhere}"
+      + ".gm-fo-row{display:flex;justify-content:space-between;gap:12px;font-size:16px;padding:8px 0;border-top:1px solid var(--border);color:var(--text)}"
+      + ".gm-fo-row b{text-align:end;overflow-wrap:anywhere}"
+      + ".gm-fo-acts{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}"
+      + ".gm-fo .btn-sm,.gm-legacy .btn-sm,.gm-fo .gm-quiet,.gm-legacy .gm-quiet{min-height:44px}"
+      + ".gm-fo-list{list-style:none;margin:6px 0;padding:0}.gm-fo-i{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--border)}"
+      + ".gm-fo-dot{flex:0 0 12px;height:12px;margin-top:5px;border-radius:50%;border:2px solid var(--muted)}.gm-fo-i[data-done='1'] .gm-fo-dot{background:var(--green);border-color:var(--green)}"
+      + ".gm-fo-l{font-size:16px;color:var(--text)}.gm-fo-opt{font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:0 6px}"
+      + ".gm-fo-fix{margin:6px 0;padding-inline-start:20px;font-size:14px;color:var(--text)}.gm-fo-fix li{margin:4px 0}"
+      + ".gm-fo-src{font-size:12px;color:var(--muted);line-height:1.45}"
+      + ".gm-fo details>summary,.gm-legacy details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:14px;font-weight:700;color:var(--text)}"
+      + ".gm-leg-rings{max-width:140px;margin:6px 0}.gm-leg-rings svg{width:100%;height:auto}"
+      + ".sx-ov .sx-ov-fo,.sx-ov .sx-ov-leg{--sx-ov-span:6}"
+      // the tile is the shared liquid glass (.sx-glass, shared/lux.css): these zero-weight defaults only hold until it loads
+      + ":where(.sx-ov-tile){background:var(--card);border:1px solid var(--border);border-radius:22px}"
+      + ".sx-ov-tile{position:relative;display:flex;gap:14px;align-items:center;min-height:0;overflow:hidden;padding:14px 18px}"
+      + ".sx-ov-tile-art{flex:0 0 auto;width:96px;opacity:.95}.sx-ov-tile-art svg{width:100%;height:auto;max-height:72px}"
+      + ".sx-ov-tile-in{flex:1;min-width:0}.sx-ov-tile .sx-ov-h{margin-bottom:2px}"
+      + ".sx-ov-go{flex:0 0 auto;min-width:44px;min-height:44px;border-radius:50%;font-size:18px}"
+      + ".sx-ov-tile .sx-ov-line{margin:4px 0 0}";
+    document.head.appendChild(st);
+  } catch (e) {}
+})();
+
 /* ── Calm Goals and Money (owner 2026-12-10: "fix the Goals and Money tabs the same way" as Today) ────────────────────
    Each tab opens with one screen of essentials, in this order: a one-line picture of where the person stands (the hero),
    ONE "Do this next" card chosen by code by risk (gmGoalsNext, gmMoneyNext: pure, ranked, no AI), the few things checked
@@ -17891,7 +18388,7 @@
     var ag = null; try { ag = typeof window.gmNumsAge === "function" && P && !P.example ? window.gmNumsAge() : null; } catch (e) {}
     var upd = next && next.act && next.act.gm === "gmOpenNums" ? "" : '<div class="gm-calm-quiet"><button type="button" class="gm-quiet" data-gm="gmOpenNums">Update my numbers' + (ag ? ' · ' + esc(ag.when) : "") + '</button></div>';
     var parts = partsIn(inner, [["gm-money-top", "where it goes"], ["gm-levers", "ways to save"], ["gm-nums", "my numbers"], ["gm-rs", "real spending"], ["gm-two", "two of you"],
-      ["gm-members", "who earns"], ["gm-mh", "money health"], ["gm-pd-list", "the money plan"], ["gm-csp", "the four-number budget"]]);
+      ["gm-members", "who earns"], ["gm-mh", "money health"], ["gm-pd-list", "the money plan"], ["gm-csp", "the four-number budget"], ["gm-fo", "family office"]]);
     if (!parts.length) parts = ["the full money view"];
     return '<div class="section active gm-t2 gm-calm-tab" data-calm="money">' + hero + window.gmCalmNextHTML(next)
       + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your month">' + rows.join("") + '</div>' : "") + upd
@@ -18016,7 +18513,7 @@
     var inner = sec.innerHTML;
     var upd = next.act.gm === "gmOpenNums" ? "" : quiet("gmOpenNums", "Update my numbers" + (ag && ag.when ? " · " + ag.when : ""));
     var ps = parts(inner, [["gm-checks", "a check"], ["gm-nums", "my numbers"], ["gm-life-in", "the map's numbers"], ["gm-lifeev-btn", "something changed"],
-      ["gm-life-you", "you"], ["gm-us", "the two of you"], ["gm-life-parents", "parents"], ["gm-flow", "where the money goes"]]);
+      ["gm-life-you", "you"], ["gm-us", "the two of you"], ["gm-life-parents", "parents"], ["gm-flow", "where the money goes"], ["gm-legacy", "legacy"]]);
     if (!ps.length) ps = ["the full map"];
     return '<div class="section active gm-t2 gm-calm-tab" data-calm="life">' + head + window.gmCalmNextHTML(next) + upd + window.gmCalmFoldHTML("life", ps, inner) + '</div>';
   }
@@ -18145,6 +18642,9 @@
   // The one way in, from the render: calm unless the person chose "Show everything"; any slip shows the old layout.
   var CALM = { life: lifeCalmHTML, ops: opsCalmHTML, career: careerCalmHTML, stack: stackCalmHTML };
   window.gmCalmTabHTML = function (tab, html) {
+    if (tab === "life" && typeof window.gmLegacyHTML === "function") {   // Legacy & Impact sits in the map (inside More when calm)
+      try { var lk = html.lastIndexOf("</div>"); if (lk > -1) html = html.slice(0, lk) + window.gmLegacyHTML() + html.slice(lk); } catch (e) {}
+    }
     if (!calmOn() || !CALM[tab]) return html;
     try { return CALM[tab](html); } catch (e) { try { console.log(e); } catch (x) {} return html; }
   };
