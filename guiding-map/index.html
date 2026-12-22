@@ -22674,12 +22674,11 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       three: three, week: { done: ticks + closed, ticks: ticks, closed: closed, krOn: krOn, krAll: krAll, need: cands.length },
       timeline: ovTimeline(), money: money, goals: goals.slice(0, 4), goalsAll: goals.length, decide: ib };
   };
-  // go (owner 2026-12-22, "the tiles must open relevant sections"): the whole card opens its place on a click, and its title is a
-  // real button for the keyboard and a screen reader (gmOvGo, in the overview-actions block below)
+  // go (owner 2026-12-22, "the tiles must open relevant sections"): the whole card opens its place on a click, and it takes the
+  // keyboard's focus, so Enter or Space opens it too (gmOvGo, in the overview-actions block below). No extra button is drawn.
   function ovCard(cls, title, body, empty, extra, go) {
-    var hook = go ? ' data-gm="gmOvGo" data-arg="' + esc(go) + '" data-ov-go="' + esc(go) + '"' : "";
-    var head = go ? '<button type="button" class="sx-ov-open" data-gm="gmOvGo" data-arg="' + esc(go) + '">' + esc(title) + '</button>' : esc(title);
-    return '<section class="sx-ov-card ' + cls + '"' + (empty ? ' data-empty="1"' : "") + (extra || "") + hook + ' aria-label="' + esc(title) + '"><h2 class="sx-ov-h">' + head + '</h2>' + body + '</section>';
+    var hook = go ? ' tabindex="0" data-gm="gmOvGo" data-arg="' + esc(go) + '" data-ov-go="' + esc(go) + '"' : "";
+    return '<section class="sx-ov-card ' + cls + '"' + (empty ? ' data-empty="1"' : "") + (extra || "") + hook + ' aria-label="' + esc(title) + (go ? ", open" : "") + '"><h2 class="sx-ov-h">' + esc(title) + '</h2>' + body + '</section>';
   }
   function ovTap(go, label) { return ' role="button" tabindex="0" data-gm="gmOvGo" data-arg="' + esc(go) + '" data-ov-go="' + esc(go) + '" aria-label="' + esc(label) + '"'; }
   function ovEmpty(line, btn) { return '<p class="sx-ov-empty">' + line + '</p>' + (btn || ""); }
@@ -27129,7 +27128,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // Enter or Space on a tile that is not a native button acts like a click (role="button" elements)
   if (typeof document !== "undefined") document.addEventListener("keydown", function (e) {
     if (e.key !== "Enter" && e.key !== " ") return;
-    var el = e.target; if (!el || !el.getAttribute || el.getAttribute("role") !== "button" || !el.hasAttribute("data-gm") || /^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName)) return;
+    var el = e.target; if (!el || !el.getAttribute || !el.hasAttribute("data-gm") || (el.getAttribute("role") !== "button" && !el.hasAttribute("data-ov-go")) || /^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName)) return;
     e.preventDefault(); el.click();
   });
 
@@ -27171,7 +27170,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ".sx-ov .sx-ov-mx,.sx-ov .sx-ov-te{--sx-ov-span:6}"
       + "@media (max-width:1279px){.sx-ov .sx-ov-mx,.sx-ov .sx-ov-te{--sx-ov-span:3}}"
       + "#sections [data-ov-go],#sections .gm-mx-mini .gm-mx-q{cursor:pointer}"
-      + ".sx-ov-open{all:unset;cursor:pointer;border-radius:6px}.sx-ov-open:focus-visible,#sections [data-ov-go]:focus-visible,.gm-mx-mini .gm-mx-q:focus-visible{outline:2px solid var(--sx-sel-solid);outline-offset:2px}"
+      + "#sections [data-ov-go]:focus-visible,.gm-mx-mini .gm-mx-q:focus-visible{outline:2px solid var(--sx-sel-solid);outline-offset:2px}"
       + "#sections [data-ov-area]{box-shadow:inset 0 0 0 2px var(--sx-sel-solid);border-radius:10px}"
       + ".gm-mx-mini .gm-mx-q{min-height:56px}.gm-mx-mini .gm-mx-grid{margin:4px 0 8px}"
       + ".gm-te-mini{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.gm-te-mini .gm-te-donut{flex:0 0 112px;width:112px;height:112px}.gm-te-mini .gm-te-best{flex:1 1 160px}"
