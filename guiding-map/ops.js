@@ -14483,9 +14483,17 @@
       var s = null; try { s = wheelScore(i); } catch (e) {}
       if (s && isFinite(+s.v)) { w[d[0]] = +s.v; sum += +s.v; n++; if (s.measured) m[d[0]] = 1; else felt++; }
     });
-    return { w: w, m: m, life: n ? Math.round(sum / n * 10) : null, n: n, felt: felt };   // felt: areas the person scored by hand
+    // the life score is the average of the KNOWN areas only, of 100, and only once at least half of them are known: an unknown
+    // area is never counted as 0, and two areas are not a whole life (review of #736)
+    var total = WHEEL_DIMS.length, enough = n > 0 && n >= Math.ceil(total / 2);
+    return { w: w, m: m, life: enough ? Math.round(sum / n * 10) : null, n: n, total: total, felt: felt };   // felt: areas the person scored by hand
   }
   window.gmWheelNow = ovWheelNow;
+  // the ONE life score for every screen that shows it: { score (null until half the areas are known), known, total, say }
+  window.gmLifeScore = function () {
+    var x = ovWheelNow();
+    return { score: x.life, known: x.n, total: x.total || 0, say: x.life === null ? "not known yet" : x.life + " of 100, from " + x.n + " of " + x.total + " areas" };
+  };
   // the money now, from the one money model: net worth (gmMoney), what is owned (net worth plus what is owed) and owed (the
   // loans gmMoney counts), and what goes into investments a month (gmMoneyView's named saving less the emergency fund: SIP and
   // EPF). Example numbers are nobody's history, so they give nothing.
@@ -14596,7 +14604,7 @@
         fi: R && R.ok ? { progress: R.progress, target: R.target, retAge: R.retAge, onTrack: !!R.onTrack } : null, say: R && !R.ok ? R.say : "" };
     } catch (e) { money = null; }
     var ib = 0; try { ib = gmInboxStats().decide; } catch (e) {}
-    return { areas: areas, life: now.life, scored: now.n, felt: now.felt, lifeChange: lifeChange, hasHistory: !!prev, next: cands[0] || null, waiting: cands.length,
+    return { areas: areas, life: now.life, scored: now.n, total: now.total || areas.length, felt: now.felt, lifeChange: lifeChange, hasHistory: !!prev, next: cands[0] || null, waiting: cands.length,
       three: three, week: { done: ticks + closed, ticks: ticks, closed: closed, krOn: krOn, krAll: krAll, need: cands.length },
       timeline: ovTimeline(), money: money, goals: goals.slice(0, 4), goalsAll: goals.length, decide: ib };
   };
@@ -14608,8 +14616,8 @@
     var r = 42, c = 2 * Math.PI * r, f = Math.max(0, Math.min(100, +v || 0)) / 100;
     return '<svg class="sx-ov-ring" viewBox="0 0 100 100" width="' + size + '" height="' + size + '" role="img" aria-label="' + esc(label) + '">'
       + '<circle cx="50" cy="50" r="' + r + '" fill="none" stroke="var(--border)" stroke-width="9"/>'
-      + '<circle class="sx-ov-arc" cx="50" cy="50" r="' + r + '" fill="none" stroke="var(--flow3)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'
-      + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 50 50)"/></svg>';
+      + (v === null || !(f > 0) ? "" : '<circle class="sx-ov-arc" cx="50" cy="50" r="' + r + '" fill="none" stroke="var(--flow3)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'
+      + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 50 50)"/>') + '</svg>';   // nothing known: the track alone, never a 0
   }
   function ovAct(x) {
     if (x.gm) return '<button type="button" class="btn btn-p sx-ov-go" data-gm="' + esc(x.gm) + '"' + (x.arg ? ' data-arg="' + esc(x.arg) + '"' : "") + '>' + esc(x.btn) + '</button>';
@@ -14664,7 +14672,7 @@
         + (a.change ? ' <span class="sx-ov-ch">' + ovSign(a.change) + ' vs last month</span>' : "") + '</div>';
     });
     if (!felt) h += '<div class="sx-ov-card sx-ov-areas-empty"><p class="sx-ov-empty">' + (anyArea ? "Some areas come from your numbers. Score how all eight feel, three taps each." : "Score how your eight areas feel, three taps each, and each one shows here with its change month by month.") + '</p>'
-      + '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvScore">Score in 30 seconds</button></div>';
+      + (O.life === null ? "" : '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvScore">Score in 30 seconds</button>') + '</div>';   // with the score unknown, the life card holds the one way to score
     h += '</section>';
     // 3. today's focus: the one next step (the only filled button on the page) and the daily three, one tap each
     var f = "";
@@ -14684,10 +14692,11 @@
         + (a.v === null ? '<span class="sx-ov-lb sx-ov-unk"></span><b class="sx-ov-unk-t">not known yet</b>'
           : '<span class="sx-ov-lb" role="img" aria-label="' + esc(a.name) + ' ' + a.v + ' of 10"><i style="width:' + (a.v * 10) + '%;background:var(--flow' + (i % 4 + 1) + ')"></i></span><b>' + a.v + '</b>') + '</li>';
     }).join("") + '</ul>';
-    var ls = O.life === null ? ovEmpty("One number for your whole life, once your areas are scored.")
+    var ls = O.life === null ? '<div class="sx-ov-lifeg"><div class="sx-ov-lifer"><div class="sx-ov-ringbox">' + ovRing(null, 128, "Life score not known yet") + '<div class="sx-ov-rn"><b class="sx-ov-unk-t">not known yet</b></div></div>'
+        + '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvScore">' + O.scored + ' of ' + O.total + ' areas known \u00b7 score the rest</button></div>' + bars + '</div>'
       : '<div class="sx-ov-lifeg"><div class="sx-ov-lifer"><div class="sx-ov-ringbox">' + ovRing(O.life, 128, "Life score " + O.life + " of 100") + '<div class="sx-ov-rn"><b>' + O.life + '</b><span>of 100</span></div></div>'
         + (O.lifeChange === null ? "" : '<p class="sx-ov-line sx-ov-chg">' + (O.lifeChange === 0 ? "The same as last month" : ovSign(O.lifeChange) + " since last month") + '</p>') + '</div>' + bars + '</div>'
-        + '<p class="sx-ov-sm">' + (O.felt ? 'The average of the ' + O.scored + (O.scored === 1 ? " area" : " areas") + ' you scored, of 100.' : "Measured from your numbers, until you score how each area feels.") + '</p>';
+        + '<p class="sx-ov-sm sx-ov-base">From ' + O.scored + ' of ' + O.total + ' areas' + (O.felt ? "" : ", measured from your numbers until you score how each feels") + '.</p>';
     h += ovCard("sx-ov-life", "Life score", ls, O.life === null || !O.felt);
     // 6. net worth (gmMoney) and the year so far (gm_trail), then the way to financial independence (gmRetirePlan), in the person's currency
     var M = O.money, mb = "", fb = "";

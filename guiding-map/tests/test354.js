@@ -44,6 +44,7 @@ setTimeout(() => {
     ok("every card renders", cards.every((c) => d.querySelector("#sections .sx-ov ." + c)), cards.filter((c) => !d.querySelector("." + c)).join());
     const avg = Math.round([3, 6, 8, 7, 5, 9, 6, 8].reduce((a, b) => a + b, 0) / 8 * 10);
     ok("the life score is the Wheel's average, of 100", w.gmWheelNow().life === avg && txt(d.querySelector(".sx-ov-life .sx-ov-rn b")) === String(avg), txt(d.querySelector(".sx-ov-life")));
+    ok("its base is named: from 8 of 8 areas", /From 8 of 8 areas\./.test(txt(d.querySelector(".sx-ov-life .sx-ov-base"))) && w.gmLifeScore().score === avg && w.gmLifeScore().known === 8, txt(d.querySelector(".sx-ov-life .sx-ov-base")));
     ok("and its change is against last month's snapshot", txt(d.querySelector(".sx-ov-life")).includes("+" + (avg - 50) + " since last month"), txt(d.querySelector(".sx-ov-life")));
     const car = d.querySelector('.sx-ov-area[data-area="career"]');
     ok("an area tile shows its score and its change", txt(car) === "Career 3 of 10 −1 vs last month", txt(car));
@@ -87,7 +88,9 @@ setTimeout(() => {
     ok("one tap ticks the first of the daily three", w.todayChecks().includes("ex") && /1 of 3 done/.test(txt(d.querySelector(".sx-ov-focus"))), txt(d.querySelector(".sx-ov-focus .sx-ov-k2")));
     const snap = JSON.parse(w.localStorage.getItem("gm_trail"))[ym(now)];
     ok("this month's snapshot keeps the Wheel for next month's change", snap && typeof snap.life === "number" && snap.w && typeof snap.w.career === "number" && snap.sav !== undefined, JSON.stringify(snap));
-    ok("taken once, at the month's first visit (a rescore does not move it)", snap.life !== avg && snap.life === JSON.parse(w.localStorage.getItem("gm_trail"))[ym(now)].life, JSON.stringify(snap));
+    w.whl(0, 9); w.goTab("home");
+    ok("taken once a month (a rescore later does not move it)", JSON.parse(w.localStorage.getItem("gm_trail"))[ym(now)].life === snap.life && w.gmLifeScore().score !== snap.life, JSON.stringify(snap));
+    w.whl(0, 3); w.goTab("home");
     // the keyboard moves through the sidebar
     const sb = [...d.querySelectorAll("#gmSide .sx-side-b")]; sb[0].focus();
     sb[0].dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
@@ -112,7 +115,7 @@ setTimeout(() => {
     const ed = dE.window.document;
     dE.window.goTab("home");
     ["sx-ov-areas", "sx-ov-life", "sx-ov-goalc", "sx-ov-week", "sx-ov-money"].forEach((c) => ok("empty state: " + c, ed.querySelector("." + c + '[data-empty="1"]'), c));
-    ok("the areas invite one quick scoring", /Score in 30 seconds/.test(txt(ed.querySelector(".sx-ov-areas"))));
+    ok("the areas invite one quick scoring (in the life card while the score is unknown)", ed.querySelectorAll('.sx-ov [data-gm="gmOvScore"]').length === 1, ed.querySelectorAll('.sx-ov [data-gm="gmOvScore"]').length);
     ok("example money is labelled and correctable", /Example numbers/.test(txt(ed.querySelector(".sx-ov-money"))) && !!ed.querySelector('.sx-ov-money [data-gm="gmOvProfile"]'));
     ok("no goals: one quiet way to set the first", !!ed.querySelector('.sx-ov-goalc [data-gm="gmOvGoal"]') && !ed.querySelector(".sx-ov-goalc .btn-p"));
     ok("the timeline and the focus have their empty lines too", /Nothing dated yet/.test(ops) && /Every layer of your foundations is done\. The three below/.test(ops));
@@ -123,6 +126,22 @@ setTimeout(() => {
     // 4. Global USD: the money format, never a rupee
     const ud = dU.window.document; dU.window.goTab("home");
     const ut = txt(ud.querySelector("#sections .sx-ov"));
+    // the never-0 rule for the life score: fewer than half the areas known shows "not known yet" and one quiet way to score the
+    // rest; from half on, the average of the known areas only, with its base
+    const uw = dU.window, L0 = uw.gmLifeScore();
+    if (L0.known < 4) {
+      const lc = ud.querySelector(".sx-ov-life");
+      ok("too few areas known: the life score is not known yet", L0.score === null && /not known yet/.test(txt(lc.querySelector(".sx-ov-rn"))) && !/of 100/.test(txt(lc)), txt(lc));
+      const q = lc.querySelector('[data-gm="gmOvScore"]');
+      ok("one quiet action names how many are known", !!q && txt(q) === L0.known + " of 8 areas known · score the rest" && !lc.querySelector(".btn-p"), q && txt(q));
+    } else ok("the fake USD profile already knows half its areas (nothing to check here)", true);
+    const unk = []; for (let i = 0; i < 8 && uw.gmLifeScore().known < 5; i++) if (uw.wheelScore(i) === null) { uw.whl(i, 7); unk.push(i); }
+    uw.goTab("home");
+    const kv = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => uw.wheelScore(i)).filter(Boolean).map((x) => x.v), want = Math.round(kv.reduce((a, b) => a + b, 0) / kv.length * 10);
+    ok("half or more known: the average of the known areas only, with its base", uw.gmLifeScore().score === want && txt(ud.querySelector(".sx-ov-life .sx-ov-rn b")) === String(want)
+      && new RegExp("From " + kv.length + " of 8 areas").test(txt(ud.querySelector(".sx-ov-life .sx-ov-base"))), want + " / " + txt(ud.querySelector(".sx-ov-life")));
+    ok("an unknown area's bar says not known yet, never 0", [...ud.querySelectorAll(".sx-ov-lbars li")].every((li) => /not known yet/.test(txt(li)) || /\d$/.test(txt(li))) && !/ 0$/.test([...ud.querySelectorAll(".sx-ov-lbars li")].map(txt).join("|")));
+    ok("on a wide screen the + moves into the sidebar's foot, clear of the cards", /html body\.gm-wide #gmNoteFab\{[^}]*inset-inline-start:calc\(var\(--sx-side-w\)/.test(html));
     const um = ud.querySelector(".sx-ov-money");
     ok("no history: no change line and no sparkline", !um.querySelector(".sx-ov-since") && !um.querySelector(".sx-ov-spark"), txt(um));
     ok("no history: invested says not known yet", /Invested since 1 April\s*not known yet/.test(txt(um)), txt(um));

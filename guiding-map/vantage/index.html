@@ -743,6 +743,9 @@ html:root body #gmSide .sx-side-b.on{background:var(--sx-sel-bg);color:var(--tex
 body.gm-wide #dash{padding-inline-start:var(--sx-side-w)}
 html body.gm-wide #sections{box-sizing:border-box;padding-inline:16px}
 body.gm-wide #dash>header .logo,body.gm-wide #tabBar,body.gm-wide #dash .hero,body.gm-wide #stageBar,body.gm-wide #gmNav{display:none!important}
+/* the + (new note) moves into the sidebar's foot on a wide screen, so it never covers a card */
+html body.gm-wide #gmNoteFab{right:auto!important;inset-inline-end:auto!important;inset-inline-start:calc(var(--sx-side-w) - 72px)!important;bottom:24px!important;z-index:470!important}
+body.gm-wide .sx-side{padding-bottom:96px}
 body.gm-wide #gmVitals{inset-inline-start:var(--sx-side-w)!important;padding-inline:16px!important}
 body.gm-wide.gm-ov #gmVitals,body.gm-wide.gm-ov #dash .iw{display:none!important}
 /* the overview grid: 12 columns from 1280 px, 6 between 1024 and 1279 */
@@ -767,8 +770,9 @@ html body #sections .section.active.sx-ov>:not(#sxOvNone){grid-column:span var(-
 /* the areas: eight calm tiles, each a line icon in its own flow colour, the score in words */
 .sx-ov-areas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
 @media (max-width:1279px){.sx-ov-areas{gap:8px}.sx-ov-area{padding:12px 4px}}
-.sx-ov-areas>.sx-ov-areas-empty{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 8px 4px 18px}
+.sx-ov-areas>.sx-ov-areas-empty{grid-column:1/-1;justify-self:stretch;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 8px 4px 18px}
 .sx-ov-areas-empty .sx-ov-empty{margin:0}
+html body #sections .sx-ov-areas>.sx-ov-areas-empty{max-width:none}
 .sx-ov-area{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;background:var(--card);border:1px solid var(--border);border-radius:16px;text-align:center;min-width:0}
 .sx-ov-ai{display:flex;color:var(--sx-ov-c,var(--muted));margin-bottom:4px}
 .sx-ov-an{font-size:15px;font-weight:700;color:var(--text)}
@@ -789,6 +793,7 @@ html body #sections .sx-ov .sx-check{background:transparent;border:0;box-shadow:
 .sx-ov-rn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
 .sx-ov-rn b{font-size:32px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
 .sx-ov-rn span{font-size:13px;color:var(--muted)}
+.sx-ov-rn b.sx-ov-unk-t{max-width:86px;font-size:15px;font-weight:600;line-height:1.3;text-align:center;white-space:normal;color:var(--muted)}
 .sx-ov-fi{text-align:center}
 .sx-ov-lifeg{display:flex;gap:24px;align-items:center}
 .sx-ov-lifer{flex:none;text-align:center}
