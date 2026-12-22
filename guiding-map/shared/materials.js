@@ -229,39 +229,49 @@
 
   // Glass that refracts: the backdrop bends at the bevelled rim (a displacement map from the element's own shape), with a
   // touch of dispersion, as thick glass does. Chromium only; elsewhere the frosted blur in lux.css stays.
-  var glassN = 0;
-  // o.tokens: take the blur and saturation from the panel's own tokens (.sx-glass), not the lock's fixed pair. A panel that
-  // changed size is drawn again; nothing is drawn when the person asks for less transparency or more contrast.
+  // One filter per shape (size, corner and bevel), shared by every panel of that shape and kept for the next redraw, so a tap
+  // that redraws a screen draws no map again; at most 40 shapes are kept, the oldest go first.
+  // o.tokens: take the blur and saturation from the panel's own tokens (.sx-glass), not the lock's fixed pair. Nothing is
+  // drawn when the person asks for less transparency or more contrast.
+  var glassN = 0, glassCache = {}, glassKeys = [];
   function glass(el, o) {
     o = o || {};
     if (!(window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#a)")) || !/Chrome\//.test(navigator.userAgent || "")) return;
     if (window.matchMedia && matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)").matches) return;
     var r = el.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return;
     var W = Math.round(r.width), H = Math.round(r.height), rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 24, bev = o.bevel || 22;
-    if (el._sxGlass) { if (el._sxGlassWH === W + "x" + H) return; el._sxGlass.remove(); }
-    var c = doc.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d"), im = x.createImageData(W, H), D = im.data;
-    function sd(px, py) { var qx = Math.abs(px - W / 2) - W / 2 + rad, qy = Math.abs(py - H / 2) - H / 2 + rad; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad; }
-    for (var y = 0; y < H; y++) for (var i = 0; i < W; i++) {
-      var dd = sd(i + .5, y + .5), t = Math.max(0, 1 + dd / bev), gx = sd(i + 1.5, y + .5) - sd(i - .5, y + .5), gy = sd(i + .5, y + 1.5) - sd(i + .5, y - .5), gl2 = Math.hypot(gx, gy) || 1;
-      var mag = t * t * (3 - 2 * t), k = (y * W + i) * 4;
-      D[k] = 128 - 127 * mag * gx / gl2; D[k + 1] = 128 - 127 * mag * gy / gl2; D[k + 2] = 128; D[k + 3] = 255;
+    var key = W + "x" + H + ":" + rad + ":" + bev + (o.tokens ? ":t" : ""); if (el._sxGlass === key) return;
+    var id = glassCache[key];
+    if (!id) {
+      var c = doc.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d"); if (!x) return;
+      var im = x.createImageData(W, H), D = im.data;
+      var sd = function (px, py) { var qx = Math.abs(px - W / 2) - W / 2 + rad, qy = Math.abs(py - H / 2) - H / 2 + rad; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad; };
+      for (var y = 0; y < H; y++) for (var i = 0; i < W; i++) {
+        var k = (y * W + i) * 4, dd = sd(i + .5, y + .5);
+        if (dd < -bev - 1) { D[k] = 128; D[k + 1] = 128; D[k + 2] = 128; D[k + 3] = 255; continue; }   // the flat middle: no bend
+        var t = Math.max(0, 1 + dd / bev), gx = sd(i + 1.5, y + .5) - sd(i - .5, y + .5), gy = sd(i + .5, y + 1.5) - sd(i + .5, y - .5), gl2 = Math.hypot(gx, gy) || 1;
+        var mag = t * t * (3 - 2 * t);
+        D[k] = 128 - 127 * mag * gx / gl2; D[k + 1] = 128 - 127 * mag * gy / gl2; D[k + 2] = 128; D[k + 3] = 255;
+      }
+      x.putImageData(im, 0, 0);
+      id = "sxGlass" + (++glassN); var url = c.toDataURL();
+      var svg = doc.createElementNS(["http", "//www.w3.org/2000/svg"].join(":"), "svg")   // the SVG namespace name, not a network address;
+      svg.setAttribute("width", "0"); svg.setAttribute("height", "0"); svg.setAttribute("aria-hidden", "true"); svg.style.position = "absolute"; svg.id = id + "s";
+      svg.innerHTML = '<filter id="' + id + '" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
+        + '<feImage href="' + url + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="none" result="m"/>'
+        + '<feDisplacementMap in="SourceGraphic" in2="m" scale="34" xChannelSelector="R" yChannelSelector="G" result="dg"/>'
+        + '<feDisplacementMap in="SourceGraphic" in2="m" scale="40" xChannelSelector="R" yChannelSelector="G" result="dr"/>'
+        + '<feDisplacementMap in="SourceGraphic" in2="m" scale="28" xChannelSelector="R" yChannelSelector="G" result="db"/>'
+        + '<feColorMatrix in="dr" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cr"/>'
+        + '<feColorMatrix in="dg" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cg"/>'
+        + '<feColorMatrix in="db" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/>'
+        + '<feBlend in="cr" in2="cg" mode="screen" result="rg"/><feBlend in="rg" in2="cb" mode="screen"/></filter>';
+      doc.body.appendChild(svg);
+      glassCache[key] = id; glassKeys.push(key);
+      if (glassKeys.length > 40) { var old = glassKeys.shift(), s0 = doc.getElementById(glassCache[old] + "s"); if (s0) s0.remove(); delete glassCache[old]; }
     }
-    x.putImageData(im, 0, 0);
-    var id = "sxGlass" + (++glassN), url = c.toDataURL();
-    var svg = doc.createElementNS(["http", "//www.w3.org/2000/svg"].join(":"), "svg")   // the SVG namespace name, not a network address;
-    svg.setAttribute("width", "0"); svg.setAttribute("height", "0"); svg.setAttribute("aria-hidden", "true"); svg.style.position = "absolute";
-    svg.innerHTML = '<filter id="' + id + '" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'
-      + '<feImage href="' + url + '" x="0" y="0" width="' + W + '" height="' + H + '" preserveAspectRatio="none" result="m"/>'
-      + '<feDisplacementMap in="SourceGraphic" in2="m" scale="34" xChannelSelector="R" yChannelSelector="G" result="dg"/>'
-      + '<feDisplacementMap in="SourceGraphic" in2="m" scale="40" xChannelSelector="R" yChannelSelector="G" result="dr"/>'
-      + '<feDisplacementMap in="SourceGraphic" in2="m" scale="28" xChannelSelector="R" yChannelSelector="G" result="db"/>'
-      + '<feColorMatrix in="dr" type="matrix" values="1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cr"/>'
-      + '<feColorMatrix in="dg" type="matrix" values="0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0" result="cg"/>'
-      + '<feColorMatrix in="db" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/>'
-      + '<feBlend in="cr" in2="cg" mode="screen" result="rg"/><feBlend in="rg" in2="cb" mode="screen"/></filter>';
-    doc.body.appendChild(svg);
     el.style.backdropFilter = el.style.webkitBackdropFilter = "url(#" + id + ") " + (o.tokens ? "blur(var(--sx-glass-blur)) saturate(var(--sx-glass-sat))" : "blur(14px) saturate(150%)");
-    el._sxGlass = svg; el._sxGlassWH = W + "x" + H; el.classList.add("sx-glass-on");
+    el._sxGlass = key; el.classList.add("sx-glass-on");
   }
 
   window.SXMat = {

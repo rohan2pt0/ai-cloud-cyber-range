@@ -18514,6 +18514,78 @@
     skyCache.cv.className = "sx-vista-cv"; hero.insertBefore(skyCache.cv, hero.firstChild); hero.classList.add("sx-vista-on");
     hero.setAttribute("data-daypart", (skyCache.cv.__sx && skyCache.cv.__sx.part) || "");
   }
+  /* Liquid glass (owner 2026-12-22, queue lifeos-liquid-glass): on the wide overview the real sky and its land (SXSky.vista,
+     full page: ridges, a lake, stars at night) fills the page once, behind the sidebar, the top bar and every card, and each of
+     them is a clear glass panel (.sx-glass) the scene shows through. Each panel's scrim is only as thick as its words need:
+     the scene under it is sampled and SXSky.glassAlpha finds the least alpha at which every ink on it reads at 4.5:1; it is
+     worked out again on scroll and resize (one pass per frame at most, no loop). The edges bend the scene where the browser
+     can (SXMat.glass). No canvas (a test DOM) or another screen: the tonal cards stay, and the phone never gets any of it. */
+  var scene = { key: "", cv: null }, glassed = [], pending = 0;
+  function rgbOf(v) { var m = String(v || "").match(/[\d.]+/g); return m && m.length >= 3 ? [+m[0], +m[1], +m[2]] : null; }
+  function inksOf(el, nodes) {
+    var seen = {}, out = [], all = [el].concat([].slice.call(el.querySelectorAll("*"))).slice(0, 240);
+    all.forEach(function (n) {
+      if (![].some.call(n.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); }) || !n.getClientRects().length || (n.checkVisibility && !n.checkVisibility())) return;   // words, drawn (not in a closed fold)
+      var cs = getComputedStyle(n);
+      for (var p = n; p && p !== el; p = p.parentElement) { var ps = getComputedStyle(p), bg = String(ps.backgroundColor).match(/[\d.]+/g); if ((bg && (bg.length < 4 || +bg[3] > .5)) || ps.backgroundImage !== "none") return; }   // on its own fill
+      var fill = cs.webkitTextFillColor, c = rgbOf(fill && fill !== cs.color && !/^rgba\(0, 0, 0, 0\)$/.test(fill) ? fill : cs.color), k = c && c.join(","); if (nodes) nodes.push(n); if (c && !seen[k]) { seen[k] = 1; out.push(c); }
+    });
+    return out;
+  }
+  function scrims() {
+    pending = 0; if (!scene.cv || !document.body.classList.contains("gm-glass")) return;
+    var S = window.SXSky, root = getComputedStyle(document.documentElement), scrim = rgbOf(root.getPropertyValue("--sx-glass-scrim").replace(/\s+/g, ",")) || [10, 13, 28];
+    var dark = document.documentElement.getAttribute("data-theme") === "dark", a0 = dark ? .14 : .2, sat = (parseFloat(root.getPropertyValue("--sx-glass-sat")) || 100) / 100;
+    glassed.forEach(function (g) {
+      if (!g.el.isConnected) return;
+      if (!g.inks.length) { g.nodes = []; g.inks = inksOf(g.el, g.nodes); }
+      g.parts.forEach(function (pt) {
+        var r = pt.box.getBoundingClientRect(), m = pt.pad; if (r.width < 2 || r.bottom < -40 || r.top > innerHeight + 40) return;
+        if (pt.box === g.el && g.nodes && g.nodes.length) {                       // only where the words are: their outline
+          var u = null; g.nodes.forEach(function (n) { var q = n.getBoundingClientRect(); if (!q.width) return; u = u ? { left: Math.min(u.left, q.left), top: Math.min(u.top, q.top), right: Math.max(u.right, q.right), bottom: Math.max(u.bottom, q.bottom) } : { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; });
+          if (u) r = { left: u.left, top: u.top, width: u.right - u.left, height: u.bottom - u.top };
+        }
+        var a = S.glassAlpha(S.sample(scene.cv, r.left - m, r.top - m, r.width + 2 * m, r.height + 2 * m), g.inks, scrim, a0, 5, sat);   // 4.5:1 with room for the rim's light and the saturation
+        g.el.style.setProperty(pt.v, String(a));
+      });
+    });
+  }
+  function soonScrims() { if (!pending) pending = requestAnimationFrame(scrims); }
+  function unglass() {
+    document.body.classList.remove("gm-glass");
+    if (scene.cv && scene.cv.parentNode) scene.cv.parentNode.removeChild(scene.cv);
+    var hd = document.querySelector("#dash>header"); if (hd) { hd.classList.remove("sx-glass", "sx-glass-on"); hd.style.backdropFilter = hd.style.webkitBackdropFilter = ""; }
+    glassed = [];
+  }
+  function glassPage(box) {
+    var S = window.SXSky; if (!S || typeof S.vista !== "function" || typeof S.glassAlpha !== "function") return false;
+    var dark = document.documentElement.getAttribute("data-theme") === "dark", W = innerWidth, H = innerHeight;
+    var key = W + "x" + H + ":" + (dark ? "d" : "l") + ":" + Math.floor(Date.now() / 6e5);
+    if (scene.key !== key) { var cv = null; try { cv = S.vista(W, H, { full: true, ms: S.sceneMoment(Date.now(), dark), exposure: dark ? .7 : .95 }); } catch (e) { cv = null; } scene = { key: key, cv: cv }; }
+    if (!scene.cv) return false;
+    scene.cv.className = "sx-scene-cv"; if (scene.cv.parentNode !== document.body) document.body.insertBefore(scene.cv, document.body.firstChild);
+    document.body.classList.add("gm-glass");
+    var panels = [document.getElementById("gmSide"), document.querySelector("#dash>header")].concat([].slice.call(box.querySelectorAll(".sx-ov-card, .sx-ov-area"))).filter(Boolean);
+    glassed = [];
+    panels.forEach(function (el) {
+      el.classList.add("sx-glass");
+      var nodes = []; glassed.push({ el: el, nodes: nodes, inks: inksOf(el, nodes), parts: [{ box: el, pad: 16, v: "--sx-glass-a" }] });
+      if (window.SXMat && typeof window.SXMat.glass === "function") { try { window.SXMat.glass(el, { tokens: true }); } catch (e) {} }
+    });
+    var hero = box.querySelector(".sx-ov-hero"), hi = hero && hero.querySelector(".sx-ov-hi"), dt = hero && hero.querySelector(".sx-ov-date");
+    if (hero && hi) { hero.classList.add("sx-glass-clear"); glassed.push({ el: hero, inks: inksOf(hero), parts: [{ box: hi, pad: 12, v: "--sx-glass-a" }].concat(dt ? [{ box: dt, pad: 12, v: "--sx-glass-a2" }] : []) }); }
+    scrims(); soonScrims();
+    return true;
+  }
+  // what each glass panel holds and needs (for the tests and the audits): its inks and the scrim it was given
+  window.gmGlassInfo = function () { return glassed.map(function (g) { return { cls: g.el.id || String(g.el.className).split(" ")[0], inks: g.inks, a: g.el.style.getPropertyValue("--sx-glass-a") }; }); };
+  window.addEventListener("load", soonScrims);
+  try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(soonScrims); } catch (e) {}
+  window.addEventListener("scroll", soonScrims, { passive: true });
+  var resized = 0;
+  window.addEventListener("resize", function () { clearTimeout(resized); resized = setTimeout(function () { if (document.body.classList.contains("gm-glass") && typeof window.renderAll === "function") window.renderAll(); }, 250); });
+  var lastTheme = document.documentElement.getAttribute("data-theme");   // the scene follows the theme: dusk and night, or day
+  try { new MutationObserver(function () { var t = document.documentElement.getAttribute("data-theme"); if (t === lastTheme) return; lastTheme = t; if (document.body.classList.contains("gm-glass") && typeof window.renderAll === "function") window.renderAll(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); } catch (e) {}
   window.gmSideGo = function (id) {
     if (typeof window.gmNavGo === "function") window.gmNavGo(id); else if (typeof goTab === "function") goTab(id);
     if (id === "home") { try { document.title = "Overview \u00b7 " + ((window.gmT || function (s) { return s; })("Life OS")); } catch (e) {} }
@@ -18541,8 +18613,9 @@
         landed = true;
         document.body.insertAdjacentHTML("afterbegin", sideHTML());
         var box = document.getElementById("sections");
-        if (box && curTab === "home" && typeof window.gmOverviewHTML === "function") { box.innerHTML = window.gmOverviewHTML(); sky(box); }
-      }
+        if (box && curTab === "home" && typeof window.gmOverviewHTML === "function") { box.innerHTML = window.gmOverviewHTML(); if (!glassPage(box)) { unglass(); sky(box); } }
+        else unglass();
+      } else unglass();
     } catch (e) { console.log(e); }
     return out;
   };
