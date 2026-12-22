@@ -848,6 +848,19 @@ html:root body #sections .sx-ov-capb{display:flex;flex-direction:column;align-it
 .sx-ov-capb svg{color:var(--flow1)}
 .sx-ov-capb:hover{border-color:var(--sx-sel-solid)}
 .sx-ov-capb:focus-visible,.sx-ov .sx-check:focus-visible{outline:2px solid var(--sx-sel-solid);outline-offset:2px}
+/* ── Liquid glass (owner 2026-12-22, queue lifeos-liquid-glass): a clear panel the scene shows through, as Apple's Liquid Glass
+   (2025) and its web forms do: a strong blur with more saturation (the colour behind tints it), a bright rim from the top-left
+   light, a soft inner light and shadow, and, on Chromium, the edge bends the scene (SXMat.glass, a displacement map from the
+   panel's own shape). Reading wins: the scrim inside the panel is only as thick as the words need (--sx-glass-a, set per panel
+   from the scene behind it by SXSky.scrim), its words take the glass ink, and it turns solid frosted when the person asks for
+   less transparency or more contrast. One blur per panel, never glass on glass. Any app may use it: add class sx-glass. ── */
+:root{--sx-glass-r:22px;--sx-glass-blur:22px;--sx-glass-sat:180%;--sx-glass-scrim:255 255 255;--sx-glass-a:.42;--sx-glass-solid:#f3f5f9;--sx-glass-ink:#0f131c;--sx-glass-soft:#394152;--sx-glass-hair:rgba(15,19,28,.12);--sx-glass-well:rgba(255,255,255,.30);--sx-glass-line:rgba(255,255,255,.62);--sx-glass-rim:rgba(255,255,255,.98);--sx-glass-inner:rgba(255,255,255,.42);--sx-glass-shade:rgba(20,30,60,.10);--sx-glass-shadow:0 20px 44px -22px rgba(20,32,70,.42);--sx-glass-glow:transparent}
+html[data-theme="dark"]{--sx-glass-scrim:10 13 28;--sx-glass-a:.30;--sx-glass-solid:#151a2a;--sx-glass-ink:#f7f8fc;--sx-glass-soft:#cdd3e2;--sx-glass-hair:rgba(255,255,255,.14);--sx-glass-well:rgba(255,255,255,.07);--sx-glass-line:rgba(255,255,255,.24);--sx-glass-rim:rgba(255,255,255,.62);--sx-glass-inner:rgba(255,255,255,.11);--sx-glass-shade:rgba(0,0,0,.22);--sx-glass-shadow:0 24px 50px -24px rgba(0,0,0,.66)}
+.sx-glass{--text:var(--sx-glass-ink);--muted:var(--sx-glass-soft);--border:var(--sx-glass-hair);--cardAlt:var(--sx-glass-well);position:relative;isolation:isolate;box-sizing:border-box;border-radius:var(--sx-glass-r);color:var(--sx-glass-ink);background-color:rgb(var(--sx-glass-scrim) / var(--sx-glass-a));background-image:radial-gradient(140% 90% at 0% 0%,var(--sx-glass-inner),transparent 52%),radial-gradient(90% 70% at 50% 115%,var(--sx-glass-glow),transparent 72%);-webkit-backdrop-filter:blur(var(--sx-glass-blur)) saturate(var(--sx-glass-sat));backdrop-filter:blur(var(--sx-glass-blur)) saturate(var(--sx-glass-sat));border:1px solid var(--sx-glass-line);box-shadow:inset 0 1px 0 var(--sx-glass-rim),inset 1px 0 0 var(--sx-glass-inner),inset 0 -1px 1px var(--sx-glass-shade),inset 0 0 28px var(--sx-glass-inner),var(--sx-glass-shadow)}
+.sx-glass::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(135deg,var(--sx-glass-rim),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 72%,var(--sx-glass-inner));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sx-glass{background-color:rgb(var(--sx-glass-scrim) / .86)}}
+@media (prefers-reduced-transparency: reduce){.sx-glass{background-color:var(--sx-glass-solid)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (prefers-contrast: more){.sx-glass{background-color:var(--sx-glass-solid)!important;background-image:none!important;border-color:currentColor;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.sx-glass::before{display:none}}
 
 </style>
 </head>
@@ -1946,10 +1959,15 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
   // Glass that refracts: the backdrop bends at the bevelled rim (a displacement map from the element's own shape), with a
   // touch of dispersion, as thick glass does. Chromium only; elsewhere the frosted blur in lux.css stays.
   var glassN = 0;
-  function glass(el) {
-    if (el._sxGlass || !(window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#a)")) || !/Chrome\//.test(navigator.userAgent || "")) return;
-    var r = el.getBoundingClientRect(); if (r.width < 10) return;
-    var W = Math.round(r.width), H = Math.round(r.height), rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 24, bev = 22;
+  // o.tokens: take the blur and saturation from the panel's own tokens (.sx-glass), not the lock's fixed pair. A panel that
+  // changed size is drawn again; nothing is drawn when the person asks for less transparency or more contrast.
+  function glass(el, o) {
+    o = o || {};
+    if (!(window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#a)")) || !/Chrome\//.test(navigator.userAgent || "")) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)").matches) return;
+    var r = el.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return;
+    var W = Math.round(r.width), H = Math.round(r.height), rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 24, bev = o.bevel || 22;
+    if (el._sxGlass) { if (el._sxGlassWH === W + "x" + H) return; el._sxGlass.remove(); }
     var c = doc.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d"), im = x.createImageData(W, H), D = im.data;
     function sd(px, py) { var qx = Math.abs(px - W / 2) - W / 2 + rad, qy = Math.abs(py - H / 2) - H / 2 + rad; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad; }
     for (var y = 0; y < H; y++) for (var i = 0; i < W; i++) {
@@ -1971,8 +1989,8 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
       + '<feColorMatrix in="db" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/>'
       + '<feBlend in="cr" in2="cg" mode="screen" result="rg"/><feBlend in="rg" in2="cb" mode="screen"/></filter>';
     doc.body.appendChild(svg);
-    el.style.backdropFilter = el.style.webkitBackdropFilter = "url(#" + id + ") blur(14px) saturate(150%)";
-    el._sxGlass = svg; el.classList.add("sx-glass-on");
+    el.style.backdropFilter = el.style.webkitBackdropFilter = "url(#" + id + ") " + (o.tokens ? "blur(var(--sx-glass-blur)) saturate(var(--sx-glass-sat))" : "blur(14px) saturate(150%)");
+    el._sxGlass = svg; el._sxGlassWH = W + "x" + H; el.classList.add("sx-glass-on");
   }
 
   window.SXMat = {

@@ -230,10 +230,15 @@
   // Glass that refracts: the backdrop bends at the bevelled rim (a displacement map from the element's own shape), with a
   // touch of dispersion, as thick glass does. Chromium only; elsewhere the frosted blur in lux.css stays.
   var glassN = 0;
-  function glass(el) {
-    if (el._sxGlass || !(window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#a)")) || !/Chrome\//.test(navigator.userAgent || "")) return;
-    var r = el.getBoundingClientRect(); if (r.width < 10) return;
-    var W = Math.round(r.width), H = Math.round(r.height), rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 24, bev = 22;
+  // o.tokens: take the blur and saturation from the panel's own tokens (.sx-glass), not the lock's fixed pair. A panel that
+  // changed size is drawn again; nothing is drawn when the person asks for less transparency or more contrast.
+  function glass(el, o) {
+    o = o || {};
+    if (!(window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#a)")) || !/Chrome\//.test(navigator.userAgent || "")) return;
+    if (window.matchMedia && matchMedia("(prefers-reduced-transparency: reduce), (prefers-contrast: more)").matches) return;
+    var r = el.getBoundingClientRect(); if (r.width < 10 || r.height < 10) return;
+    var W = Math.round(r.width), H = Math.round(r.height), rad = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 24, bev = o.bevel || 22;
+    if (el._sxGlass) { if (el._sxGlassWH === W + "x" + H) return; el._sxGlass.remove(); }
     var c = doc.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d"), im = x.createImageData(W, H), D = im.data;
     function sd(px, py) { var qx = Math.abs(px - W / 2) - W / 2 + rad, qy = Math.abs(py - H / 2) - H / 2 + rad; return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rad; }
     for (var y = 0; y < H; y++) for (var i = 0; i < W; i++) {
@@ -255,8 +260,8 @@
       + '<feColorMatrix in="db" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0" result="cb"/>'
       + '<feBlend in="cr" in2="cg" mode="screen" result="rg"/><feBlend in="rg" in2="cb" mode="screen"/></filter>';
     doc.body.appendChild(svg);
-    el.style.backdropFilter = el.style.webkitBackdropFilter = "url(#" + id + ") blur(14px) saturate(150%)";
-    el._sxGlass = svg; el.classList.add("sx-glass-on");
+    el.style.backdropFilter = el.style.webkitBackdropFilter = "url(#" + id + ") " + (o.tokens ? "blur(var(--sx-glass-blur)) saturate(var(--sx-glass-sat))" : "blur(14px) saturate(150%)");
+    el._sxGlass = svg; el._sxGlassWH = W + "x" + H; el.classList.add("sx-glass-on");
   }
 
   window.SXMat = {
