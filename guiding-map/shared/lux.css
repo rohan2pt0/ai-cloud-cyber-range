@@ -609,3 +609,123 @@ html[data-aura] #dash > header,html[data-aura] body > header,html:root #dash > h
 }
 .section.active > .road-col:nth-child(n+5):not(details){content-visibility:auto;contain-intrinsic-size:auto 420px}
 /* smooth-scroll:end */
+
+/* ── The wide overview (owner 2026-12-21, queue lifeos-wide-overview): 1024 px and wider only. A sidebar for the doors, a
+   greeting over a dusk sky and a grid of calm cards. Tonal surfaces (no glass, so nothing needs a blur fallback), one filled
+   action (the next step), status in colour and words, every target 44 px, body text 16 px. Phones never get body.gm-wide. ── */
+:root{--sx-side-w:248px;--sx-dusk-top:#1b1c3d;--sx-dusk-mid:#553768;--sx-dusk-low:#d9714c;--sx-dusk-rim:#f0a25c;--sx-dusk-sun:#ffe2a0;--sx-dusk-glow:rgba(255,190,110,.6);--sx-dusk-far:#3d2d55;--sx-dusk-near:#17152a;--sx-dusk-ink:#fbf7f0;--sx-dusk-soft:#ece4f2}
+html:not([data-theme="dark"]){--sx-dusk-top:#26346a;--sx-dusk-mid:#64457c;--sx-dusk-far:#47396a;--sx-dusk-near:#231f3d}
+/* the dusk: sky, a setting sun and two ridges, all gradients and polygons (no photo, nothing moves); the words sit on the
+   dark upper sky, so they read at 4.5:1 or more in both themes */
+.sx-dusk{position:relative;isolation:isolate;overflow:hidden;color:var(--sx-dusk-ink);background-color:var(--sx-dusk-top);background-image:linear-gradient(180deg,var(--sx-dusk-top) 0%,var(--sx-dusk-top) 22%,var(--sx-dusk-mid) 50%,var(--sx-dusk-low) 76%,var(--sx-dusk-rim) 100%)}
+.sx-dusk-sun{position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(circle at 68% 66%,var(--sx-dusk-sun) 0 22px,var(--sx-dusk-glow) 24px,rgba(255,170,90,0) 170px)}
+.sx-dusk::before,.sx-dusk::after{content:"";position:absolute;inset-inline:0;bottom:0;z-index:-1;pointer-events:none}
+.sx-dusk::before{height:46%;background:var(--sx-dusk-far);opacity:.94;clip-path:polygon(0 62%,7% 46%,15% 56%,24% 30%,33% 45%,42% 22%,51% 40%,58% 30%,66% 52%,75% 34%,84% 48%,92% 30%,100% 42%,100% 100%,0 100%)}
+.sx-dusk::after{height:28%;background:var(--sx-dusk-near);clip-path:polygon(0 48%,10% 62%,21% 36%,32% 56%,45% 42%,57% 64%,68% 46%,80% 60%,91% 40%,100% 54%,100% 100%,0 100%)}
+/* the sidebar: the doors, one tap each, the open one soft blue (the selection token), Up and Down move through it */
+.sx-side{display:none}
+body.gm-wide .sx-side{display:flex;flex-direction:column;gap:2px;position:fixed;inset-block:0;inset-inline-start:0;width:var(--sx-side-w);box-sizing:border-box;padding:16px 12px 24px;overflow-y:auto;z-index:460;background:var(--card);border-inline-end:1px solid var(--border)}
+.sx-side-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px;font-size:17px;font-weight:800;color:var(--text);line-height:1.25}
+.sx-side-brand .sx-crest{width:36px;height:36px;font-size:15px}
+html:root body #gmSide .sx-side-b{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:none;box-shadow:none;color:var(--text);font:inherit;font-size:16px;font-weight:500;text-align:start;cursor:pointer}
+html:root body #gmSide .sx-side-b:hover{background:var(--cardAlt)}
+html:root body #gmSide .sx-side-b.on{background:var(--sx-sel-bg);color:var(--text);font-weight:700}
+.sx-side-b:focus-visible,.sx-side-more>summary:focus-visible{outline:2px solid var(--sx-sel-solid);outline-offset:-2px}
+.sx-side-i{display:flex;flex:none;width:22px;justify-content:center;color:var(--muted)}
+#gmSide .sx-side-b.on .sx-side-i{color:var(--sx-sel-solid)}
+.sx-side-more{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+.sx-side-more>summary{min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:12px;font-size:15px;font-weight:700;color:var(--muted);cursor:pointer}
+/* the frame on a wide screen: the doors leave the top bar for the sidebar */
+body.gm-wide #dash{padding-inline-start:var(--sx-side-w)}
+html body.gm-wide #sections{box-sizing:border-box;padding-inline:16px}
+body.gm-wide #dash>header .logo,body.gm-wide #tabBar,body.gm-wide #dash .hero,body.gm-wide #stageBar,body.gm-wide #gmNav{display:none!important}
+body.gm-wide #gmVitals{inset-inline-start:var(--sx-side-w)!important;padding-inline:16px!important}
+body.gm-wide.gm-ov #gmVitals,body.gm-wide.gm-ov #dash .iw{display:none!important}
+/* the overview grid: 12 columns from 1280 px, 6 between 1024 and 1279 */
+html body #sections .section.active.sx-ov{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch;padding:16px 0 32px}
+html body #sections .section.active.sx-ov>:not(#sxOvNone){grid-column:span var(--sx-ov-span,12);min-width:0}
+.sx-ov-card{box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px 20px;color:var(--text);font-size:16px;line-height:1.5}
+.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas,.sx-ov .sx-ov-cap{--sx-ov-span:12}.sx-ov .sx-ov-focus{--sx-ov-span:5}.sx-ov .sx-ov-life{--sx-ov-span:7}
+.sx-ov .sx-ov-money{--sx-ov-span:5}.sx-ov .sx-ov-fi{--sx-ov-span:3}.sx-ov .sx-ov-week{--sx-ov-span:4}.sx-ov .sx-ov-goalc,.sx-ov .sx-ov-time{--sx-ov-span:6}
+@media (max-width:1279px){html body #sections .section.active.sx-ov{grid-template-columns:repeat(6,minmax(0,1fr))}.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas,.sx-ov .sx-ov-focus,.sx-ov .sx-ov-life,.sx-ov .sx-ov-money,.sx-ov .sx-ov-time,.sx-ov .sx-ov-cap{--sx-ov-span:6}.sx-ov .sx-ov-fi,.sx-ov .sx-ov-week,.sx-ov .sx-ov-goalc{--sx-ov-span:3}}
+.sx-ov-h{margin:0 0 12px;font-size:17px;font-weight:700;color:var(--text);line-height:1.3}
+.sx-ov-k{font-size:14px;font-weight:700;color:var(--muted);margin:0 0 4px}
+.sx-ov-k2{margin-top:16px}
+.sx-ov-sm{font-size:14px;color:var(--muted);line-height:1.5;margin:6px 0 0;font-weight:400}
+.sx-ov-empty{margin:0 0 8px;font-size:16px;color:var(--text);line-height:1.5}
+.sx-ov-line{margin:8px 0 0;font-size:16px;color:var(--text)}
+.sx-ov-q{min-height:44px}
+/* the greeting */
+.sx-ov-hero{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;min-height:184px;box-sizing:border-box;padding:24px 28px;border-radius:20px}
+.sx-ov-hello{margin:0;font-size:30px;font-weight:700;line-height:1.2;color:var(--sx-dusk-ink)}
+.sx-ov-sub{margin:6px 0 0;font-size:17px;color:var(--sx-dusk-soft)}
+.sx-ov-date{margin:4px 0 0;font-size:15px;font-weight:600;color:var(--sx-dusk-ink);white-space:nowrap}
+/* the areas: eight calm tiles, each a line icon in its own flow colour, the score in words */
+.sx-ov-areas{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+@media (max-width:1279px){.sx-ov-areas{gap:8px}.sx-ov-area{padding:12px 4px}}
+.sx-ov-areas>.sx-ov-areas-empty{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 8px 4px 18px}
+.sx-ov-areas-empty .sx-ov-empty{margin:0}
+.sx-ov-area{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;background:var(--card);border:1px solid var(--border);border-radius:16px;text-align:center;min-width:0}
+.sx-ov-ai{display:flex;color:var(--sx-ov-c,var(--muted));margin-bottom:4px}
+.sx-ov-an{font-size:15px;font-weight:700;color:var(--text)}
+.sx-ov-av{font-size:14px;color:var(--muted)}.sx-ov-av b{font-size:20px;color:var(--text);font-variant-numeric:tabular-nums}
+.sx-ov-ch{font-size:13px;color:var(--muted)}
+/* today's focus */
+.sx-ov-t{font-size:17px;font-weight:700;line-height:1.4;margin:0 0 12px;overflow-wrap:anywhere}
+.sx-ov-go{min-height:44px;margin:0}
+.sx-ov-three{list-style:none;margin:4px 0 0;padding:0;width:100%;max-width:none}
+html body #sections .sx-ov .sx-check{background:transparent;border:0;box-shadow:none}
+.sx-ov-hab{display:flex;align-items:center;gap:8px;padding:2px 0;border-top:1px solid var(--border);max-width:none}
+.sx-ov-hab:first-child{border-top:0}
+.sx-ov-hab span{display:flex;flex-direction:column;min-width:0}
+.sx-ov-hab b{font-size:16px;font-weight:600}.sx-ov-hab small{font-size:14px;color:var(--muted);line-height:1.4}
+.sx-ov-hab.on b{color:var(--muted);text-decoration:line-through}
+/* rings: the life score and the way to freedom */
+.sx-ov-ringbox{position:relative;width:128px;height:128px;margin:4px auto 0}
+.sx-ov-rn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.sx-ov-rn b{font-size:32px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+.sx-ov-rn span{font-size:13px;color:var(--muted)}
+.sx-ov-fi{text-align:center}
+.sx-ov-lifeg{display:flex;gap:24px;align-items:center}
+.sx-ov-lifer{flex:none;text-align:center}
+.sx-ov-chg{margin-top:6px;font-weight:600}
+.sx-ov-lbars{flex:1;min-width:0;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px 12px;font-size:15px}
+.sx-ov-lbars li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center}
+.sx-ov-ln{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sx-ov-lb{height:8px;border-radius:4px;background:var(--border);overflow:hidden}.sx-ov-lb i{display:block;height:100%;border-radius:4px}
+.sx-ov-lbars b{min-width:2ch;text-align:end;font-size:15px;font-variant-numeric:tabular-nums}
+.sx-ov-unk{background:repeating-linear-gradient(90deg,var(--border) 0 6px,transparent 6px 10px)}
+.sx-ov-unk-t,.sx-ov-lbars b.sx-ov-unk-t{font-size:14px;font-weight:400;color:var(--muted);white-space:nowrap}
+.sx-ov-since{margin:4px 0 0;font-size:15px;font-weight:600}
+.sx-ov-spark{display:block;margin:12px 0 4px}
+.sx-ov-nwl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border)}
+.sx-ov-nwl dt{font-size:14px;color:var(--muted)}.sx-ov-nwl dd{margin:2px 0 0;font-size:16px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}.sx-ov-nwl dd small{font-size:13px;font-weight:400;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.sx-ov-arc{transition:stroke-dasharray .6s cubic-bezier(.22,1,.36,1)}}
+/* this week */
+.sx-ov-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.sx-ov-stat{display:flex;flex-direction:column;gap:2px;padding:10px 4px;border-radius:14px;background:var(--cardAlt)}
+.sx-ov-stat>b{font-size:26px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}.sx-ov-stat>b small{font-size:15px;font-weight:600;color:var(--muted)}
+.sx-ov-stat>span{font-size:14px;font-weight:600;color:var(--text);line-height:1.3}.sx-ov-stat>small{font-size:13px;color:var(--muted)}
+/* money and freedom */
+.sx-ov-tag{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.sx-ov-nw{display:flex;flex-direction:column}
+.sx-ov-big{font-size:30px;font-weight:800;color:var(--text);line-height:1.2;font-variant-numeric:tabular-nums}
+/* goals */
+.sx-ov-goals{list-style:none;margin:0;padding:0}
+.sx-ov-goals li{padding:8px 0}
+.sx-ov-gr{display:flex;justify-content:space-between;gap:10px;font-size:15px}.sx-ov-gr span{min-width:0;overflow-wrap:anywhere}.sx-ov-gr b{flex:none;font-size:14px;font-weight:600;color:var(--muted)}
+.sx-ov-bar{height:8px;border-radius:4px;background:var(--border);margin-top:6px;overflow:hidden}
+.sx-ov-bar i{display:block;height:100%;border-radius:4px;background:var(--flow1)}
+/* the life timeline: now, then the next dated milestones */
+.sx-ov-tl{list-style:none;margin:0;padding:0 0 0 4px}
+.sx-ov-tl li{position:relative;display:flex;flex-direction:column;padding:0 0 12px 24px;border-inline-start:2px solid var(--border);margin-inline-start:6px}
+.sx-ov-tl li:last-child{border-inline-start-color:transparent;padding-bottom:0}
+.sx-ov-tl li i{position:absolute;inset-inline-start:-8px;top:3px;width:14px;height:14px;border-radius:50%;background:var(--card);border:2px solid var(--flow1);box-sizing:border-box}
+.sx-ov-tl li.sx-ov-now i{background:var(--flow2);border-color:var(--flow2)}
+.sx-ov-tl b{font-size:15px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}.sx-ov-tl span{font-size:14px;color:var(--muted)}
+/* quick capture */
+.sx-ov-caps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+html:root body #sections .sx-ov-capb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:10px 4px;border:1px solid var(--border);border-radius:14px;background:var(--cardAlt);box-shadow:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.sx-ov-capb svg{color:var(--flow1)}
+.sx-ov-capb:hover{border-color:var(--sx-sel-solid)}
+.sx-ov-capb:focus-visible,.sx-ov .sx-check:focus-visible{outline:2px solid var(--sx-sel-solid);outline-offset:2px}

@@ -1,0 +1,1 @@
+Life OS on a big screen (1024 px and wider): a sidebar for the tabs and a calm overview of the whole life on existing engines (areas, today's focus, life score, week, money and freedom, goals, timeline, quick capture); phones unchanged (test354).

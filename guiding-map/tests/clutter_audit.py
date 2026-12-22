@@ -8,6 +8,8 @@ buttons on the first screen); one over budget prints "OVER" and the run exits 1.
 (guiding-map/tests/visual_budget.js). The clock is fixed (CLUTTER_DATE, default below) and the time zone is India, so the
 day's thought and the date line are the same on every run: a budget must not pass on a Monday and fail on a Thursday.
 The webkit.yml CI job runs it on every Life OS change, so a screen cannot creep over its budget unseen (2026-12-17).
+The wide overview (owner 2026-12-21, queue lifeos-wide-overview) has its own entry, "overview_wide": the same measures at
+1440 x 900, where a laptop opens on it; the phone tabs keep theirs. `clutter_audit.py overview_wide` runs only that one.
 """
 import json
 import os
@@ -22,6 +24,7 @@ exe = str(_pre[0]) if _pre else None          # CI: playwright's own chromium
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 BUDGET = json.loads((ROOT / "governance" / "visual_budget.json").read_text()).get("now", {})
 TABS = ["today", "money", "okr", "wheel", "life", "prop", "ops", "career", "stack"]
+WIDE = {"overview_wide": ("home", 1440, 900)}   # budget key: (the screen, width, height)
 DATE = os.environ.get("CLUTTER_DATE", "2026-12-17T09:00:00+05:30")
 PROFILE = {"name": "Fake", "dob": "1990-05-15", "gross": 300000, "net": 200000, "exp": 120000, "sav": 300000, "earners": 2,
            "partner": {"gross": 150000, "net": 110000},
@@ -45,33 +48,49 @@ MEASURE = """() => {
 }"""
 
 
+def check(pg, t, key, errors):
+    """Open one screen, measure it and compare it with its budget; True when it is over."""
+    pg.evaluate(GO, t)
+    pg.wait_for_timeout(500)
+    r = pg.evaluate(MEASURE)
+    lim = BUDGET.get(key)
+    over = []
+    if lim:
+        for k, v in (("screens", r["screens"]), ("words", r["words"]), ("numbers", r["nums"]), ("buttons", r["btns"]),
+                     ("buttons_first_screen", r["aboveBtns"])):
+            if isinstance(lim.get(k), (int, float)) and v > lim[k]:
+                over.append(f"{k} {v} > {lim[k]}")
+    verdict = ("OVER: " + ", ".join(over)) if over else ("within budget" if lim else "(no budget)")
+    print(key.ljust(6), json.dumps(r), verdict)
+    return bool(over)
+
+
+def page(p, b, width, height, errors):
+    ctx = b.new_context(viewport={"width": width, "height": height}, timezone_id="Asia/Kolkata", locale="en-IN")
+    pg = ctx.new_page()
+    pg.clock.set_fixed_time(DATE)
+    pg.on("pageerror", lambda e: errors.append(str(e)))
+    pg.add_init_script("localStorage.setItem('sovP', " + json.dumps(json.dumps(PROFILE)) + "); localStorage.setItem('gm_simple', 'false');")
+    pg.goto((ROOT / "guiding-map" / "index.html").as_uri(), wait_until="networkidle")
+    pg.wait_for_timeout(1500)
+    return pg
+
+
 def main():
-    tabs = sys.argv[1].split(",") if len(sys.argv) > 1 else TABS
+    asked = sys.argv[1].split(",") if len(sys.argv) > 1 else TABS + list(WIDE)
+    tabs, wide = [t for t in asked if t not in WIDE], [t for t in asked if t in WIDE]
     over_any = False
+    errors = []
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
-        ctx = b.new_context(viewport={"width": 390, "height": 844}, timezone_id="Asia/Kolkata", locale="en-IN")
-        pg = ctx.new_page()
-        pg.clock.set_fixed_time(DATE)
-        errors = []
-        pg.on("pageerror", lambda e: errors.append(str(e)))
-        pg.add_init_script("localStorage.setItem('sovP', " + json.dumps(json.dumps(PROFILE)) + "); localStorage.setItem('gm_simple', 'false');")
-        pg.goto((ROOT / "guiding-map" / "index.html").as_uri(), wait_until="networkidle")
-        pg.wait_for_timeout(1500)
-        for t in tabs:
-            pg.evaluate(GO, t)
-            pg.wait_for_timeout(500)
-            r = pg.evaluate(MEASURE)
-            lim = BUDGET.get(t)
-            over = []
-            if lim:
-                for k, v in (("screens", r["screens"]), ("words", r["words"]), ("numbers", r["nums"]), ("buttons", r["btns"]),
-                             ("buttons_first_screen", r["aboveBtns"])):
-                    if isinstance(lim.get(k), (int, float)) and v > lim[k]:
-                        over.append(f"{k} {v} > {lim[k]}")
-            over_any = over_any or bool(over)
-            verdict = ("OVER: " + ", ".join(over)) if over else ("within budget" if lim else "(no budget)")
-            print(t.ljust(6), json.dumps(r), verdict)
+        if tabs:
+            pg = page(p, b, 390, 844, errors)
+            for t in tabs:
+                over_any = check(pg, t, t, errors) or over_any
+        for key in wide:
+            screen, w, h = WIDE[key]
+            pg = page(p, b, w, h, errors)
+            over_any = check(pg, screen, key, errors) or over_any
         b.close()
     if errors:
         print("page errors:", errors[:3])
