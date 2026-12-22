@@ -18181,7 +18181,7 @@
       + ".sx-ov-tile-art{flex:0 0 auto;width:96px;opacity:.95}.sx-ov-tile-art svg{width:100%;height:auto;max-height:72px}"
       + ".sx-ov-tile-in{flex:1;min-width:0}.sx-ov-tile .sx-ov-h{margin-bottom:2px}"
       + ".sx-ov-go{flex:0 0 auto;min-width:44px;min-height:44px;border-radius:50%;font-size:18px}"
-      + ".sx-ov-tile .sx-ov-line{margin:4px 0 0}";
+      + ".sx-ov-tile .sx-ov-line{margin:4px 0 0}.sx-ov-tile .sx-ov-sm{color:var(--text);margin:0}";   // over the scene the subtitle reads in the ink colour (4.5:1 in both themes)
     document.head.appendChild(st);
   } catch (e) {}
 })();
