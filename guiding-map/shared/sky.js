@@ -1403,6 +1403,91 @@
       + '<rect x="14" y="28" width="36" height="26" rx="7" fill="#0d1a30" stroke="url(#sxSealG)" stroke-width="3"/>'
       + '<circle class="sx-seal-key" cx="32" cy="39" r="3.6" fill="#f7e7a8"/><path class="sx-seal-key" d="M30.6 41h2.8l1 6h-4.8z" fill="#f7e7a8"/></svg></div>';
   }
+  /* ── A vista (owner 2026-12-22, the Life OS overview's hero): the person's real sky over layered mountains, drawn ONCE into a
+     canvas and kept, never animated. The sky is the same physical model as the live sky (Preetham with the Mie glow of a low
+     sun, twilight bands, the Earth's shadow and the Belt of Venus, airglow and moonlight), at the real moment and place, looking
+     toward the sun so it sits at about two thirds across. The sun is a disc with its bloom, tinted by the air it shines
+     through (Kasten-Young air mass); the ridges take the horizon's own colour with distance (aerial perspective: the farther,
+     the lighter and bluer), with a mist in the valleys; a few stars come out as the sky darkens. The words sit on the left,
+     where each pixel is held under the same ceiling as the lock's scrim (capped), so white text reads at 4.5:1 or more.
+     Use: SXSky.vista(W, H, { ms, text }) -> a canvas, or null without a canvas (a test DOM keeps its CSS fallback). */
+  function vista(W, H, o) {
+    o = o || {};
+    var doc = typeof document !== "undefined" ? document : null; if (!doc) return null;
+    var cv = doc.createElement("canvas"), ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return null;
+    var D = Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1);
+    W = Math.max(1, Math.round(W)); H = Math.max(1, Math.round(H)); cv.width = Math.round(W * D); cv.height = Math.round(H * D);
+    ctx.scale(D, D);
+    var ms = o.ms || Date.now(), st = solve(ms), L = look(st), hfov = 96, hy = H * .66, top = 58;   // the horizon line; the view reaches 58 deg up
+    // a panorama's sky: finer near the horizon, where the colour changes fastest, up to the deep blue overhead
+    var altAt = function (y) { var t = (hy - y) / hy; return t <= 0 ? t * 8 : top * Math.pow(t, 1.7); };
+    var yAt = function (alt) { return alt <= 0 ? hy - alt / 8 * hy : hy - Math.pow(alt / top, 1 / 1.7) * hy; };
+    var sunAlt = st.sun.alt, az0 = n360(st.sun.az - hfov * .16), tw = o.text === undefined ? .58 : o.text;      // the sun at about 2/3 across
+    var r0 = rng(((ms / 864e5) | 0) * 7 + 3), ex = o.exposure || .7;
+    // 1. the sky, on a coarse grid (smooth by nature), with a little grain so no band shows
+    var gw = Math.max(2, Math.ceil(W / 4)), gh = Math.max(2, Math.ceil(H / 4)), lo = doc.createElement("canvas"); lo.width = gw; lo.height = gh;
+    var lx = lo.getContext("2d"), img = lx.createImageData(gw, gh), px = img.data, c = [0, 0, 0];
+    for (var j = 0; j < gh; j++) for (var i = 0; i < gw; i++) {
+      var x = (i + .5) / gw * W, y = (j + .5) / gh * H, az = az0 + (x / W - .5) * hfov, alt = altAt(y);
+      skyAt(Math.max(alt, .4), az, L, c); grade(c, 1); c[0] *= ex; c[1] *= ex; c[2] *= ex; shoulder(c);   // the lock's grade, a dusk exposure, rolled off as film does
+      var m = Math.max(sstep(tw + .12, tw - .1, x / W) * sstep(H * .75, H * .35, y),             // the words' corner
+        sstep(.72, .84, x / W) * sstep(H * .36, H * .2, y));                                      // and the date's
+      if (m > 0) { var cc = capped([c[0], c[1], c[2]], CAP); c[0] += (cc[0] - c[0]) * m; c[1] += (cc[1] - c[1]) * m; c[2] += (cc[2] - c[2]) * m; }
+      var k = (j * gw + i) * 4, g = (r0() - .5) * 1.6;
+      px[k] = enc(c[0]) + g; px[k + 1] = enc(c[1]) + g; px[k + 2] = enc(c[2]) + g; px[k + 3] = 255;
+    }
+    lx.putImageData(img, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(lo, 0, 0, W, H);
+    // 2. a few stars as the sky darkens (by the same rule as the night layer: none in daylight)
+    if (L.stars > .05) for (var n = 0; n < 70; n++) {
+      var sx = r0() * W, sy = r0() * hy * .8, a = L.stars * (.25 + .75 * Math.pow(r0(), 3)) * (sx / W < tw ? .7 : 1);
+      ctx.fillStyle = "rgba(255,255,255," + a.toFixed(3) + ")"; ctx.fillRect(sx, sy, r0() < .1 ? 1.6 : 1, r0() < .1 ? 1.6 : 1);
+    }
+    // 3. the sun: a disc tinted by the air, and its bloom (only while it is up or just under the horizon)
+    var sxp = (adiff(st.sun.az, az0) / hfov + .5) * W, syp = yAt(sunAlt);
+    if (sunAlt > -3 && sxp > -80 && sxp < W + 80) {
+      var sc = sunColour(Math.max(sunAlt, -.5), st.T), sl = Math.max(sc[0], sc[1], sc[2]) || 1, col = [enc(sc[0] / sl), enc(sc[1] / sl * .96), enc(sc[2] / sl * .86)];
+      var rgb = col.join(","), R = Math.max(10, H * .075), bl = ctx.createRadialGradient(sxp, syp, 0, sxp, syp, R * 9);
+      bl.addColorStop(0, "rgba(" + rgb + ",.55)"); bl.addColorStop(.18, "rgba(" + rgb + ",.22)"); bl.addColorStop(1, "rgba(" + rgb + ",0)");
+      ctx.fillStyle = bl; ctx.fillRect(0, 0, W, H);
+      var dk = ctx.createRadialGradient(sxp, syp, 0, sxp, syp, R);
+      dk.addColorStop(0, "rgb(255,253,244)"); dk.addColorStop(.82, "rgb(" + col.map(function (v) { return Math.min(255, v + 40); }).join(",") + ")"); dk.addColorStop(1, "rgba(" + rgb + ",.9)");
+      ctx.fillStyle = dk; ctx.beginPath(); ctx.arc(sxp, syp, R, 0, TAU); ctx.fill();
+    }
+    // 4. the ridges, far to near: each takes the horizon's colour, darker and less blue as it comes closer
+    // the air between: the sky a little above the horizon and away from the sun (bluer), and under the sun (warmer) for the mist
+    skyAt(5, st.sun.az + 70, L, c); c[0] *= ex; c[1] *= ex; c[2] *= ex; shoulder(c); var air = [enc(c[0]), enc(c[1]), enc(c[2])];
+    skyAt(1.5, st.sun.az, L, c); c[0] *= ex; c[1] *= ex; c[2] *= ex; shoulder(c); var hz = [enc(c[0]), enc(c[1]), enc(c[2])], deep = [16, 14, 42];
+    var ridges = [[.62, .06, .50, .5], [.71, .08, .66, .65], [.81, .09, .8, .8], [.92, .07, .93, .95]];
+    ridges.forEach(function (rd, li) {
+      var base = H * rd[0], amp = H * rd[1], mix = rd[2], seed = rng(li * 97 + 11), ph = [seed() * 9, seed() * 9, seed() * 9], f0 = (1 + li * .45) / W;
+      var col2 = air.map(function (v, q) { return Math.round(v * (1 - mix) + deep[q] * mix); });
+      var top2 = [];
+      ctx.beginPath(); ctx.moveTo(0, H);
+      for (var xx = 0; xx <= W; xx += 3) {
+        var yy = base - amp * (.6 * Math.sin(xx * f0 * TAU + ph[0]) + .28 * Math.sin(xx * f0 * 2.3 * TAU + ph[1]) + .1 * Math.sin(xx * f0 * 5.1 * TAU + ph[2]) + .04 * Math.sin(xx * f0 * 11.7 * TAU + ph[0]));
+        ctx.lineTo(xx, yy); top2.push([xx, yy]);
+      }
+      ctx.lineTo(W, H); ctx.closePath();
+      var gr = ctx.createLinearGradient(0, base - amp, 0, H);
+      gr.addColorStop(0, "rgb(" + col2.join(",") + ")"); gr.addColorStop(1, "rgb(" + col2.map(function (v, q) { return Math.round(v * .72 + deep[q] * .28); }).join(",") + ")");
+      ctx.fillStyle = gr; ctx.fill();
+      // the ridge's edge catches the low light toward the sun (a rim, brightest on the far ridges)
+      if (sunAlt > -8) {
+        var rim = ctx.createLinearGradient(0, 0, W, 0), ra = (.5 - li * .12) * sstep(-8, 0, sunAlt) * sstep(30, 5, sunAlt);
+        rim.addColorStop(0, "rgba(" + hz.join(",") + ",0)"); rim.addColorStop(clamp(sxp / W, .05, .95), "rgba(" + hz.join(",") + "," + Math.max(0, ra).toFixed(2) + ")"); rim.addColorStop(1, "rgba(" + hz.join(",") + ",0)");
+        ctx.strokeStyle = rim; ctx.lineWidth = 1.2; ctx.beginPath(); top2.forEach(function (q, k) { if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.stroke();
+      }
+      if (li < 3) {                                                                                    // mist settles in the valley in front
+        var mg = ctx.createLinearGradient(0, base - amp * .2, 0, base + amp * 1.2);
+        mg.addColorStop(0, "rgba(" + hz.join(",") + ",0)"); mg.addColorStop(.6, "rgba(" + hz.join(",") + "," + (.12 - li * .03).toFixed(2) + ")"); mg.addColorStop(1, "rgba(" + hz.join(",") + ",0)");
+        ctx.fillStyle = mg; ctx.fillRect(0, base - amp * .2, W, amp * 1.4);
+      }
+    });
+    cv.setAttribute("aria-hidden", "true");
+    cv.__sx = { sunAlt: sunAlt, part: daypart(ms), sunX: sxp / W };
+    return cv;
+  }
+  API.vista = vista;
   API.mount = mount; API.seal = seal;
   window.SXSky = API;
 })();

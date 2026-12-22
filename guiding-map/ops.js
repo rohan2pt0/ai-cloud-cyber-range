@@ -7684,11 +7684,17 @@
   /* ── 38. Drift alarms — speak only on a threshold cross ─────────── */
   function driftSnap() {
     var t = G("gm_trail", {}), ymNow = ymd().slice(0, 7), l = life();
-    if (!t[ymNow]) {
+    var put = false;
+    if (!t[ymNow] || typeof t[ymNow] !== "object") {
       t[ymNow] = { sav: gmSaveRate(l).pctOr0, fixed: num(l.fFixed) };   // the one saving rate, EPF included when known
       var keys = Object.keys(t).sort(); while (keys.length > 13) { delete t[keys.shift()]; }
-      S_("gm_trail", t);
+      put = true;
     }
+    // the Wheel joins the month (the wide overview's "vs last month"): each area's score and the life score, once they exist
+    if (t[ymNow].life === undefined) { var wn = ovWheelNow(); if (wn.life !== null) { t[ymNow].life = wn.life; t[ymNow].w = wn.w; put = true; } }
+    // and the money (the overview's net worth since the year began): net worth, what is owned and owed, invested a month
+    if (t[ymNow].nw === undefined) { var mn = ovMoneyNow(); if (mn.nw !== null) { t[ymNow].nw = mn.nw; t[ymNow].as = mn.assets; t[ymNow].li = mn.liab; if (mn.inv !== null) t[ymNow].inv = mn.inv; put = true; } }
+    if (put) S_("gm_trail", t);
     return t;
   }
   function driftHTML() {
@@ -14444,6 +14450,315 @@
       }, 1500);
     }
   });
+
+  /* ── The wide overview (owner 2026-12-21, queue lifeos-wide-overview): on a laptop, a desktop or an iPad held sideways
+     (1024 px and wider) the Life OS opens on one calm page of the whole life: a greeting over a dusk sky, the Wheel's areas,
+     today's focus, the life score, the week, what is coming, money and freedom, goals and one row to capture anything.
+     Every figure is read from the engine that already owns it, never worked out twice: the Wheel (wheelScore), the monthly
+     snapshot (gm_trail, for "vs last month"), Today's ranked next step (t2Cands) and the daily three, the dated items
+     (datedItems, gmComingUp, the CALENDAR rhythm), net worth (gmMoney) and the retirement engine (gmRetirePlan), the goals'
+     grades (okrGrade) and the money format (gmRsX and rl, #718). Phones never see it: their calm views are unchanged.
+     Pure: gmOverview() reads and returns data; gmOverviewHTML() draws it. The frame (sidebar, landing) is at the end of this file. */
+  var OV_NAMES = { career: "Career", money: "Money", health: "Health", family: "Family", love: "Partner", growth: "Growth", fun: "Fun", env: "Home" };
+  var OV_ICONS = {
+    career: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V5.5h6v2M3.5 12.5h17"/>',
+    money: '<ellipse cx="12" cy="6.5" rx="7" ry="2.8"/><path d="M5 6.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5M5 11.5v5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-5"/>',
+    health: '<path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10z"/>',
+    family: '<circle cx="8.5" cy="8" r="2.8"/><circle cx="16" cy="9" r="2.3"/><path d="M3.5 19c.6-3.2 2.6-5 5-5s4.4 1.8 5 5M13.5 19c.4-2.4 1.6-3.8 3-3.8 1.6 0 2.8 1.4 3 3.8"/>',
+    love: '<path d="M8.5 17.5s-5-3.1-5-7.2a2.9 2.9 0 0 1 5-1.9 2.9 2.9 0 0 1 5 1.9c0 4.1-5 7.2-5 7.2z"/><path d="M15.5 6.5l1.2-1.2M18 9h1.6M17 12.5l1.2 1"/>',
+    growth: '<path d="M4 9.5L12 5l8 4.5-8 4.5z"/><path d="M7.5 11.5v4c1.3 1.4 2.8 2 4.5 2s3.2-.6 4.5-2v-4M20 9.5v5"/>',
+    fun: '<circle cx="12" cy="12" r="8"/><path d="M8.5 13.5c.9 1.5 2.1 2.2 3.5 2.2s2.6-.7 3.5-2.2M9 9.5h.01M15 9.5h.01"/>',
+    env: '<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V19.5h12V9.5M10 19.5v-5h4v5"/>'
+  };
+  var OV_CAP = [
+    ["note", "Note", '<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12.5h7M8.5 16h5"/>'],
+    ["task", "Task", '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.2l2.4 2.4 4.6-5"/>'],
+    ["goal", "Goal", '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>'],
+    ["spend", "Spend", '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>'],
+    ["idea", "Idea", '<path d="M9 17.5h6M10 20.5h4"/><path d="M12 3.5a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V17h5.2v-.7c0-.8.4-1.5 1-2A6 6 0 0 0 12 3.5z"/>']
+  ];
+  function ovIco(d, s) { return '<svg viewBox="0 0 24 24" width="' + (s || 22) + '" height="' + (s || 22) + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  function ovCut(t, n) { t = String(t == null ? "" : t).replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 1).trim() + "\u2026" : t; }
+  function ovSign(n) { return (n > 0 ? "+" : n < 0 ? "\u2212" : "") + Math.abs(n); }
+  // the Wheel now, for the monthly snapshot and for the tiles: each area's score (1-10) and the life score (their average, of 100)
+  function ovWheelNow() {
+    var w = {}, m = {}, sum = 0, n = 0, felt = 0;
+    if (typeof WHEEL_DIMS === "undefined" || typeof wheelScore !== "function") return { w: w, m: m, life: null, n: 0, felt: 0 };
+    WHEEL_DIMS.forEach(function (d, i) {
+      var s = null; try { s = wheelScore(i); } catch (e) {}
+      if (s && isFinite(+s.v)) { w[d[0]] = +s.v; sum += +s.v; n++; if (s.measured) m[d[0]] = 1; else felt++; }
+    });
+    // the life score is the average of the KNOWN areas only, of 100, and only once at least half of them are known: an unknown
+    // area is never counted as 0, and two areas are not a whole life (review of #736)
+    var total = WHEEL_DIMS.length, enough = n > 0 && n >= Math.ceil(total / 2);
+    return { w: w, m: m, life: enough ? Math.round(sum / n * 10) : null, n: n, total: total, felt: felt };   // felt: areas the person scored by hand
+  }
+  window.gmWheelNow = ovWheelNow;
+  // the ONE life score for every screen that shows it: { score (null until half the areas are known), known, total, say }
+  window.gmLifeScore = function () {
+    var x = ovWheelNow();
+    return { score: x.life, known: x.n, total: x.total || 0, say: x.life === null ? "not known yet" : x.life + " of 100, from " + x.n + " of " + x.total + " areas" };
+  };
+  // the money now, from the one money model: net worth (gmMoney), what is owned (net worth plus what is owed) and owed (the
+  // loans gmMoney counts), and what goes into investments a month (gmMoneyView's named saving less the emergency fund: SIP and
+  // EPF). Example numbers are nobody's history, so they give nothing.
+  function ovMoneyNow() {
+    var out = { nw: null, assets: null, liab: null, inv: null };
+    if (!window.P || P.example) return out;
+    try {
+      var M = window.gmMoney ? gmMoney() : null;
+      if (M) { var L = M.loans || {}; out.nw = Math.round(+M.netWorth || 0); out.liab = Math.round(Math.max(0, num(L.other)) + Math.max(0, num(L.homeCounted))); out.assets = out.nw + out.liab; }
+    } catch (e) {}
+    try {
+      var V = gmMoneyView(P, G("gm_life", {}), "household"), inv = 0;
+      (V.saveParts || []).forEach(function (x) { if (x[0] !== "Emergency fund") inv += num(x[1]); });
+      out.inv = inv > 0 ? Math.round(inv) : (V.known ? 0 : null);
+    } catch (e) {}
+    return out;
+  }
+  window.gmMoneyNow = ovMoneyNow;
+  // where the money year starts: 1 April in Local mode (India's financial year), 1 January in Global mode
+  function ovYearStart() {
+    var d = ovToday(), local = true; try { local = sysLocal(); } catch (e) {}
+    if (!local) return { d: new Date(d.getFullYear(), 0, 1), say: "1 January" };
+    return { d: new Date(d.getMonth() >= 3 ? d.getFullYear() : d.getFullYear() - 1, 3, 1), say: "1 April" };
+  }
+  // the year so far from gm_trail: each month's net worth, the change since the year began (against the first month on record
+  // in it), and what went into investments, month by month as recorded. Nothing when there is no earlier month.
+  function ovMoneyYear(nowNw) {
+    var t = {}; try { t = driftSnap(); } catch (e) { t = G("gm_trail", {}); }
+    var ys = ovYearStart(), k0 = ymd(ys.d).slice(0, 7), kNow = ymd().slice(0, 7), pts = [], inv = 0, invN = 0;
+    Object.keys(t || {}).filter(function (k) { return /^\d{4}-\d{2}$/.test(k) && k >= k0 && k <= kNow; }).sort().forEach(function (k) {
+      var x = t[k] || {};
+      if (k < kNow && typeof x.nw === "number") pts.push({ k: k, v: x.nw });
+      if (typeof x.inv === "number") { inv += x.inv; invN++; }
+    });
+    var out = { yearSay: ys.say, points: pts, since: null, invested: invN ? { sum: Math.round(inv), months: invN } : null };
+    if (nowNw !== null && nowNw !== undefined) pts.push({ k: kNow, v: nowNw, now: true });
+    if (pts.length >= 2 && !pts[0].now) {
+      var b = pts[0], mo = new Date(+b.k.slice(0, 4), +b.k.slice(5, 7) - 1, 1);
+      out.since = { change: nowNw - b.v, base: b.v, say: b.k === k0 ? ys.say : mo.toLocaleDateString(undefined, { month: "short", year: "numeric" }) };
+    }
+    return out;
+  }
+  // last month's snapshot: the newest month in gm_trail before this one (null when there is no history yet)
+  function ovPrev() {
+    var t = {}; try { t = driftSnap(); } catch (e) { t = G("gm_trail", {}); }
+    var now = ymd().slice(0, 7), keys = Object.keys(t || {}).filter(function (k) { return /^\d{4}-\d{2}$/.test(k) && k < now; }).sort();
+    var p = keys.length ? t[keys[keys.length - 1]] : null;
+    return p && typeof p === "object" ? p : null;
+  }
+  function ovDay(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); if (!m) return null; var d = new Date(+m[1], +m[2] - 1, +m[3]); return isNaN(d.getTime()) ? null : d; }
+  function ovToday() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+  // the next date a rhythm item falls on, from today, by the registry's own rule (months, the nth weekday); weekly and monthly
+  // ones repeat too often to be a milestone, and a retired one never shows
+  function ovRhythmNext(e, t0) {
+    if (!e || e.retired || !e.months || !e.months.length) return null;
+    for (var add = 0; add < 400; add++) {
+      var t = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + add);
+      if (t.getDay() !== e.dow || e.months.indexOf(t.getMonth()) < 0) continue;
+      if (e.nth && Math.ceil(t.getDate() / 7) !== e.nth) continue;
+      return t;
+    }
+    return null;
+  }
+  function ovTimeline() {
+    var t0 = ovToday(), out = [], seen = {};
+    var add = function (d, name, from) {
+      if (!d || isNaN(d.getTime()) || d < t0) return;
+      var k = String(name).toLowerCase(); if (seen[k]) return; seen[k] = 1;
+      out.push({ d: d, t: ovCut(name, 34), from: from, days: Math.round((d - t0) / 864e5) });
+    };
+    try { datedItems().forEach(function (e) { if (!e.done) add(ovDay(e.date), String(e.name || "").replace(/^(Goal|Career|Commitment): /, ""), e.group === "career" ? "Career" : e.uid.indexOf("okr-") === 0 ? "Goal" : "Your dates"); }); } catch (e) {}
+    try { (window.gmComingUp ? gmComingUp() : []).forEach(function (x) { if (x.kind !== "checkin" && x.kind !== "decision") add(x.d, String(x.t || "").replace(/<[^>]*>/g, ""), "Your world"); }); } catch (e) {}
+    try { CALENDAR.forEach(function (e) { add(ovRhythmNext(e, t0), e.name.replace(/\s*\([^)]*\)\s*$/, ""), "Calendar"); }); } catch (e) {}
+    return out.sort(function (a, b) { return a.d - b.d; }).slice(0, 4);
+  }
+  // Everything the overview shows, as data (test354 holds each figure against its engine).
+  window.gmOverview = function () {
+    var prev = ovPrev(), now = ovWheelNow(), pw = prev && prev.w && typeof prev.w === "object" ? prev.w : null;
+    var areas = (typeof WHEEL_DIMS === "undefined" ? [] : WHEEL_DIMS).map(function (d) {
+      var v = now.w[d[0]] === undefined ? null : now.w[d[0]], p = pw && typeof pw[d[0]] === "number" ? pw[d[0]] : null;
+      return { key: d[0], name: OV_NAMES[d[0]] || d[1], full: d[1], v: v, measured: !!now.m[d[0]], change: v !== null && p !== null ? v - p : null };
+    });
+    var lifeChange = now.life !== null && prev && typeof prev.life === "number" ? now.life - prev.life : null;
+    var cands = []; try { cands = t2Cands(); } catch (e) { cands = []; }
+    var done = typeof todayChecks === "function" ? todayChecks() : [];
+    var three = DAILY3.map(function (d) {
+      var idx = -1; if (typeof HABITS !== "undefined") HABITS.forEach(function (h, i) { if (h.id === d.id) idx = i; });
+      return { id: d.id, label: d.label, floor: d.floor, idx: idx, on: done.indexOf(d.id) >= 0 };
+    });
+    // the week: what got done in the last seven days (habits ticked and notes' actions closed), the goals' key results on track
+    // (the Goals tab's own rule: 60% of the way or more) and the steps that still need the person (Today's ranked list)
+    var ticks = 0, closed = 0, since = ymd(new Date(Date.now() - 6 * 864e5));
+    for (var i = 0; i < 7; i++) { var dk = dayK(i), arr = (typeof S !== "undefined" && S && S.daily && S.daily[dk]) || []; ticks += Array.isArray(arr) ? arr.length : 0; }
+    try { ibAll().forEach(function (x) { if (x && x.done && String(x.done) >= since && x.kind !== "note") closed++; }); } catch (e) {}
+    var okrs = (typeof S !== "undefined" && S && Array.isArray(S.okrs)) ? S.okrs : [], krOn = 0, krAll = 0, goals = [];
+    okrs.forEach(function (o, oi) {
+      if (!o || o.parked) return;
+      var ks = Array.isArray(o.krs) ? o.krs : [], on = ks.filter(function (k) { try { return krFrac(k) >= 0.6; } catch (e) { return false; } }).length;
+      krOn += on; krAll += ks.length;
+      var g = 0; try { g = okrGrade(oi); } catch (e) { g = 0; }
+      goals.push({ oi: oi, name: String(o.o || ""), pct: Math.round(Math.max(0, Math.min(1, +g || 0)) * 100), on: on, n: ks.length });
+    });
+    var money = null;
+    try {
+      var M = window.gmMoney ? gmMoney() : null, R = window.gmRetirePlan ? gmRetirePlan(window.P, life()) : null;
+      var mn = ovMoneyNow(), yr = ovMoneyYear(mn.nw);
+      if (M || R) money = { netWorth: M ? Math.round(+M.netWorth || 0) : null, example: !!(window.P && P.example), assets: mn.assets, liab: mn.liab, year: yr,
+        fi: R && R.ok ? { progress: R.progress, target: R.target, retAge: R.retAge, onTrack: !!R.onTrack } : null, say: R && !R.ok ? R.say : "" };
+    } catch (e) { money = null; }
+    var ib = 0; try { ib = gmInboxStats().decide; } catch (e) {}
+    return { areas: areas, life: now.life, scored: now.n, total: now.total || areas.length, felt: now.felt, lifeChange: lifeChange, hasHistory: !!prev, next: cands[0] || null, waiting: cands.length,
+      three: three, week: { done: ticks + closed, ticks: ticks, closed: closed, krOn: krOn, krAll: krAll, need: cands.length },
+      timeline: ovTimeline(), money: money, goals: goals.slice(0, 4), goalsAll: goals.length, decide: ib };
+  };
+  function ovCard(cls, title, body, empty, extra) {
+    return '<section class="sx-ov-card ' + cls + '"' + (empty ? ' data-empty="1"' : "") + (extra || "") + ' aria-label="' + esc(title) + '"><h2 class="sx-ov-h">' + esc(title) + '</h2>' + body + '</section>';
+  }
+  function ovEmpty(line, btn) { return '<p class="sx-ov-empty">' + line + '</p>' + (btn || ""); }
+  function ovRing(v, size, label) {
+    var r = 42, c = 2 * Math.PI * r, f = Math.max(0, Math.min(100, +v || 0)) / 100;
+    return '<svg class="sx-ov-ring" viewBox="0 0 100 100" width="' + size + '" height="' + size + '" role="img" aria-label="' + esc(label) + '">'
+      + '<circle cx="50" cy="50" r="' + r + '" fill="none" stroke="var(--border)" stroke-width="9"/>'
+      + (v === null || !(f > 0) ? "" : '<circle class="sx-ov-arc" cx="50" cy="50" r="' + r + '" fill="none" stroke="var(--flow3)" stroke-width="9" stroke-linecap="round" stroke-dasharray="'
+      + (c * f).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 50 50)"/>') + '</svg>';   // nothing known: the track alone, never a 0
+  }
+  function ovAct(x) {
+    if (x.gm) return '<button type="button" class="btn btn-p sx-ov-go" data-gm="' + esc(x.gm) + '"' + (x.arg ? ' data-arg="' + esc(x.arg) + '"' : "") + '>' + esc(x.btn) + '</button>';
+    return '<button type="button" class="btn btn-p sx-ov-go" data-gm="gmOvAct" data-arg="' + esc(x.act || "") + '">' + esc(x.btn) + '</button>';
+  }
+  // A step written as a call (Today's older candidates say act: "openK(3)"): run it through the shared listener, never inline.
+  // Only a named global function with literal arguments (numbers or quoted words) runs; anything else does nothing.
+  window.gmOvAct = function (s) {
+    var m = /^\s*([A-Za-z_$][\w$]*)\(([^()]*)\)\s*;?\s*$/.exec(String(s || "")); if (!m || typeof window[m[1]] !== "function") return;
+    var args = [], ok = true;
+    (m[2].trim() ? m[2].split(",") : []).forEach(function (a) {
+      a = a.trim(); var q = /^'([^']*)'$/.exec(a) || /^"([^"]*)"$/.exec(a);
+      if (q) args.push(q[1]); else if (/^-?\d+(\.\d+)?$/.test(a)) args.push(+a); else ok = false;
+    });
+    if (ok) window[m[1]].apply(window, args);
+  };
+  window.gmOvTick = function (i) { if (typeof tgHabit === "function" && /^\d+$/.test(String(i))) tgHabit(+i); };
+  window.gmOvScore = function () { if (typeof gmWheelRescore === "function") gmWheelRescore(0); };
+  window.gmOvProfile = function () { if (typeof editProfile === "function") editProfile(); };
+  window.gmOvGoal = function () { if (typeof window.gmQuarter === "function") window.gmQuarter(); else if (typeof addOKR === "function") addOKR(); };
+  // Quick capture: each kind opens the capture it already has (the note editor, its spend panel, the Notes inbox, a new goal).
+  window.gmOvCap = function (kind) {
+    if (kind === "note") { if (window.gmNoteEditor) gmNoteEditor(); return; }
+    if (kind === "spend") { if (window.gmNoteEditor) { gmNoteEditor(); if (window.gmNoteSpend) gmNoteSpend(); } return; }
+    if (kind === "goal") { if (typeof addOKR === "function") addOKR(); return; }
+    var idea = kind === "idea";
+    if (typeof gmPrompt !== "function") return;
+    gmPrompt(idea ? "An idea, in one line" : "A task, in one line", idea ? "what if we\u2026" : "what needs doing", function (t) {
+      if (t === null || t === undefined || !String(t).trim()) return;
+      gmInboxAdd(t, idea ? "idea" : "action", { from: "overview" });
+      if (typeof gmToast === "function") gmToast(idea ? "Kept in Notes, with your other ideas." : "In Notes. Give it a date when you are ready.");
+      renderAll();
+    });
+  };
+  window.gmOverviewHTML = function () {
+    var O = window.gmOverview(), fn = ((window.P && P.name) || "").trim().split(" ")[0];
+    var hr = new Date().getHours(), part = hr < 5 ? "Still up" : hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+    var date = new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    var h = '<div class="section active sx-ov" data-ov="1">';
+    // 1. the greeting over the person's real sky (SXSky.vista, drawn once by the frame; a CSS dusk until then, or with no canvas)
+    var mis = ""; try { var mv = G("gm_mission", ""); mis = typeof mv === "string" ? mv.trim().slice(0, 140) : ""; } catch (e) {}
+    h += '<div class="sx-ov-hero sx-dusk" data-ov-sky="1"><span class="sx-dusk-sun" aria-hidden="true"></span><div class="sx-ov-hi"><h1 class="sx-ov-hello">' + esc(part + (fn ? ", " + fn : "")) + '</h1>'
+      + '<p class="sx-ov-sub">Here is your life at a glance.</p>'
+      + (mis ? '<blockquote class="sx-ov-quote"><p>\u201c' + esc(mis) + '\u201d</p><cite>Your mission</cite></blockquote>' : "")
+      + '</div><p class="sx-ov-date">' + esc(date) + '</p></div>';
+    // 2. the areas of the Wheel, each with its change since last month's snapshot
+    // a new person sees the areas their numbers already measure, labelled so, and one quiet way to score how each one feels
+    var anyArea = O.scored > 0, felt = O.felt > 0;
+    h += '<section class="sx-ov-areas" aria-label="Your areas"' + (felt ? "" : ' data-empty="1"') + '>';
+    if (anyArea) O.areas.forEach(function (a, i) {
+      h += '<div class="sx-ov-area" data-area="' + a.key + '" style="--sx-ov-c:var(--sx-area-' + a.key + ')"><span class="sx-ov-ai">' + ovIco(OV_ICONS[a.key] || "", 24) + '</span> '
+        + '<span class="sx-ov-an">' + esc(a.name) + '</span> '
+        + (a.v === null ? '<span class="sx-ov-av sx-ov-none">Not scored</span>' : '<span class="sx-ov-av"><b>' + a.v + '</b> of 10</span>')
+        + (a.v !== null && a.measured && !felt ? ' <span class="sx-ov-ch">from your numbers</span>' : "")
+        + (a.change ? ' <span class="sx-ov-ch">' + ovSign(a.change) + ' vs last month</span>' : "") + '</div>';
+    });
+    if (!felt && O.life !== null) h += '<div class="sx-ov-card sx-ov-areas-empty"><p class="sx-ov-empty">' + (anyArea ? "Some areas come from your numbers. Score how all eight feel, three taps each." : "Score how your eight areas feel, three taps each, and each one shows here with its change month by month.") + '</p>'
+      + '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvScore">Score in 30 seconds</button></div>';   // shown only while the life score is known; else the life card holds the one way to score
+    h += '</section>';
+    // 3. today's focus: the one next step (the only filled button on the page) and the daily three, one tap each
+    var f = "";
+    if (O.next) f += '<div class="sx-ov-next"><div class="sx-ov-k">Your next step</div><div class="sx-ov-t">' + O.next.text + '</div>' + ovAct(O.next) + '</div>';
+    else f += ovEmpty("Every layer of your foundations is done. The three below are enough today.");
+    var d3 = O.three.filter(function (x) { return x.on; }).length;
+    f += '<div class="sx-ov-k sx-ov-k2">The daily three <span class="sx-ov-sm">\u00b7 ' + d3 + ' of 3 done</span></div><ul class="sx-ov-three">';
+    O.three.forEach(function (x) {
+      f += '<li class="sx-ov-hab' + (x.on ? " on" : "") + '"><button type="button" class="sx-check' + (x.on ? " on" : "") + '" aria-pressed="' + x.on + '" aria-label="' + esc(x.label) + (x.on ? ": done today" : ": mark done") + '"'
+        + (x.idx >= 0 ? ' data-gm="gmOvTick" data-arg="' + x.idx + '"' : "") + '></button><span><b>' + esc(x.label) + '</b><small>' + esc(x.floor) + '</small></span></li>';
+    });
+    h += ovCard("sx-ov-focus", "Today's focus", f + '</ul>', !O.next);
+    // 4. the life score: the average of the known areas, of 100, once half are known, and its change since last month
+    // beside it, a bar per area from the same engine as the tiles; an area with no score says so, never 0
+    var bars = '<ul class="sx-ov-lbars">' + O.areas.map(function (a, i) {
+      return '<li data-area="' + a.key + '"><span class="sx-ov-ln">' + esc(a.name) + '</span>'
+        + (a.v === null ? '<span class="sx-ov-lb sx-ov-unk"><em>not known yet</em></span><b></b>'
+          : '<span class="sx-ov-lb" role="img" aria-label="' + esc(a.name) + ' ' + a.v + ' of 10"><i style="width:' + (a.v * 10) + '%;background:var(--sx-area-' + a.key + ')"></i></span><b>' + a.v + '</b>') + '</li>';
+    }).join("") + '</ul>';
+    var ls = O.life === null ? '<div class="sx-ov-lifeg"><div class="sx-ov-lifer"><div class="sx-ov-ringbox">' + ovRing(null, 128, "Life score not known yet") + '<div class="sx-ov-rn"><b class="sx-ov-unk-t">not known yet</b></div></div>'
+        + '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvScore">' + O.scored + ' of ' + O.total + ' areas known \u00b7 score the rest</button></div>' + bars + '</div>'
+      : '<div class="sx-ov-lifeg"><div class="sx-ov-lifer"><div class="sx-ov-ringbox">' + ovRing(O.life, 128, "Life score " + O.life + " of 100") + '<div class="sx-ov-rn"><b>' + O.life + '</b><span>of 100</span></div></div>'
+        + (O.lifeChange === null ? "" : '<p class="sx-ov-line sx-ov-chg">' + (O.lifeChange === 0 ? "The same as last month" : ovSign(O.lifeChange) + " since last month") + '</p>') + '</div>' + bars + '</div>'
+        + '<p class="sx-ov-sm sx-ov-base">From ' + O.scored + ' of ' + O.total + ' areas' + (O.felt ? "" : ", measured from your numbers until you score how each feels") + '.</p>';
+    h += ovCard("sx-ov-life", "Life score", ls, O.life === null || !O.felt);
+    // 5. this week
+    var W = O.week, quiet = !W.done && !W.krAll;
+    var stat = function (ic, tone, n, label, sub) { return '<div class="sx-ov-stat" style="--sx-ov-c:var(' + tone + ')"><span class="sx-ov-si">' + ovIco(ic, 22) + '</span><b>' + n + '</b><span>' + label + '</span>' + (sub ? '<small>' + sub + '</small>' : "") + '</div>'; };
+    var weekCard = ovCard("sx-ov-week", "This week", '<div class="sx-ov-stats">' + stat('<path d="M5 12.5l4.5 4.5L19 7.5"/>', "--sx-area-fun", W.done, "done", "habits, tasks")
+      + stat(OV_CAP[2][2], "--sx-area-career", W.krAll ? W.krOn + '<small> of ' + W.krAll + '</small>' : "0", "on track", W.krAll ? "key results" : "no goals yet")
+      + stat('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>', "--sx-area-env", W.need, "need you", "steps on Today") + '</div>'
+      + (quiet ? '<p class="sx-ov-sm">A fresh week: one tick on the daily three starts it.</p>' : ""), quiet);
+    h += weekCard;
+    // 6. the life timeline: now, then the next dated milestones from goals, the calendar and the person's own dates
+    var when = function (x) { var y = x.d.getFullYear() !== new Date().getFullYear(); return x.d.toLocaleDateString(undefined, y ? { month: "short", year: "numeric" } : { day: "numeric", month: "short" }); };
+    var flag = ovIco('<path d="M6 21V4"/><path d="M6 4.5h11l-2.5 4 2.5 4H6"/>', 20);
+    var tl = '<ol class="sx-ov-tl"><li class="sx-ov-now"><i aria-hidden="true"></i><b>Now</b><span>' + esc(new Date().toLocaleDateString(undefined, { month: "short", year: "numeric" })) + '</span></li>'
+      + O.timeline.map(function (x, k) { return '<li' + (k === O.timeline.length - 1 ? ' class="sx-ov-end"' : "") + '><i aria-hidden="true">' + (k === O.timeline.length - 1 ? flag : "") + '</i><b>' + esc(x.t) + '</b><span>' + esc(when(x)) + '</span></li>'; }).join("") + '</ol>';
+    h += ovCard("sx-ov-time", "Life timeline", O.timeline.length ? tl : ovEmpty("Nothing dated yet. A goal with a date, a renewal or a birthday shows here."), !O.timeline.length);
+    // 7. quick capture: one tap opens the capture each kind already has
+    h += ovCard("sx-ov-cap", "Quick capture", '<div class="sx-ov-caps">' + OV_CAP.map(function (c) {
+      return '<button type="button" class="sx-ov-capb" data-gm="gmOvCap" data-arg="' + c[0] + '">' + ovIco(c[2], 24) + '<span>' + c[1] + '</span></button>';
+    }).join("") + '</div>' + '<p class="sx-ov-sm">' + (O.decide ? O.decide + (O.decide === 1 ? " capture waits" : " captures wait") + " in Notes for a decision." : "Everything lands in Notes, to decide when you are ready.") + '</p>', false);
+    // 8. net worth (gmMoney) and the year so far (gm_trail), then the way to financial independence (gmRetirePlan), in the person's currency
+    var M = O.money, mb = "", fb = "";
+    if (!M) mb = ovEmpty("Add your money once, in the profile, and your net worth shows here.", '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvProfile">Add my numbers</button>');
+    else {
+      var Y = M.year || { points: [] };
+      if (M.example) mb += '<p class="sx-ov-tag">Example numbers \u00b7 <button type="button" class="gm-link sx-ov-q" data-gm="gmOvProfile">use mine</button></p>';
+      mb += '<div class="sx-ov-nw"><b class="sx-ov-big">' + (M.netWorth === null ? "\u2014" : esc(rl(M.netWorth))) + '</b>'
+        + (Y.since ? '<span class="sx-ov-line sx-ov-since">' + (Y.since.change >= 0 ? "+" : "\u2212") + esc(rl(Math.abs(Y.since.change))) + ' since ' + esc(Y.since.say) + ', from ' + esc(rl(Y.since.base)) + '</span>' : "") + '</div>';
+      if (Y.points.length >= 2) {
+        var vs = Y.points.map(function (p) { return p.v; }), lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs), W = 240, H = 48;
+        var xy = Y.points.map(function (p, i) { return [Math.round(i / (Y.points.length - 1) * W), Math.round(H - 4 - (hi > lo ? (p.v - lo) / (hi - lo) : 0.5) * (H - 8))]; });
+        var say = "Net worth by month: " + Y.points.map(function (p) { return (p.now ? "now" : new Date(+p.k.slice(0, 4), +p.k.slice(5, 7) - 1, 1).toLocaleDateString(undefined, { month: "short" })) + " " + rl(p.v); }).join(", ");
+        mb += '<svg class="sx-ov-spark" viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" preserveAspectRatio="none" role="img" aria-label="' + esc(say) + '"><title>' + esc(say) + '</title>'
+          + '<polyline points="' + xy.map(function (q) { return q.join(","); }).join(" ") + '" fill="none" stroke="var(--flow1)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+      }
+      var unk = '<span class="sx-ov-unk-t">not known yet</span>';
+      mb += '<dl class="sx-ov-nwl"><div><dt>Owned</dt><dd>' + (M.assets === null || M.assets === undefined ? unk : esc(rl(M.assets))) + '</dd></div>'
+        + '<div><dt>Owed</dt><dd>' + (M.liab === null || M.liab === undefined ? unk : M.liab ? esc(rl(M.liab)) : "nothing") + '</dd></div>'
+        + '<div><dt>Invested since ' + esc(Y.yearSay || "the year began") + '</dt><dd>' + (Y.invested ? esc(rl(Y.invested.sum)) + ' <small>(' + Y.invested.months + (Y.invested.months === 1 ? " month" : " months") + ' recorded)</small>' : unk) + '</dd></div></dl>';
+      if (M.fi) fb = '<div class="sx-ov-ringbox">' + ovRing(M.fi.progress, 128, "Financial independence: " + M.fi.progress + " in 100 of the way") + '<div class="sx-ov-rn"><b>' + M.fi.progress + '</b><span>in 100</span></div></div>'
+        + '<p class="sx-ov-line">of the way to <b>' + esc(rl(M.fi.target)) + '</b> at ' + M.fi.retAge + (M.fi.onTrack ? ", on track" : "") + '.</p>';
+    }
+    if (!fb) fb = ovEmpty(M && M.say ? esc(M.say) : "The way to financial independence shows once your spending and birth date are in.");
+    h += ovCard("sx-ov-money", "Net worth", mb, !M || !!M.example);
+    h += ovCard("sx-ov-fi", "Financial independence", fb, !(M && M.fi));
+    // 9. goals: each active goal's grade, the bar the Goals tab draws
+    var gb = O.goals.length ? '<ul class="sx-ov-goals">' + O.goals.map(function (g) {
+      return '<li data-oi="' + g.oi + '"><div class="sx-ov-gr"><span>' + esc(ovCut(g.name, 48)) + '</span><b>' + g.on + ' of ' + g.n + '</b></div>'
+        + '<div class="sx-ov-bar" role="img" aria-label="' + esc(ovCut(g.name, 48)) + ': ' + g.pct + ' in 100 of the way"><i style="width:' + g.pct + '%"></i></div></li>';
+    }).join("") + '</ul>' + (O.goalsAll > O.goals.length ? '<p class="sx-ov-sm">and ' + (O.goalsAll - O.goals.length) + ' more in Goals</p>' : '<p class="sx-ov-sm">Results on track, of each goal\u2019s results.</p>')
+      : ovEmpty("No goals yet. Five minutes of taps picks up to three from the areas that need you.", '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvGoal">Set my first goal</button>');
+    h += ovCard("sx-ov-goalc", "Goals", gb, !O.goals.length);
+    return h + '</div>';
+  };
+  window.gmFitsTab = function (id) { try { return fitsFact(id); } catch (e) { return true; } };
 })();
 
 /* ══ Languages for the Life OS (owner, 2026-11-11: the Life OS must be bilingual, like the kit apps) ══
@@ -18152,4 +18467,89 @@
       + ".gm-vital-line .gm-link{min-height:44px}";
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
+})();
+
+/* The wide frame (owner 2026-12-21, queue lifeos-wide-overview): at 1024 px and wider (a laptop, a desktop, an iPad held
+   sideways) the tabs become a sidebar on the left, and the Life OS opens on the overview (gmOverviewHTML, in the main block).
+   The last word on the layout, so every other part has drawn first. A phone (or a narrow window) never gets any of it: the
+   class, the sidebar and the overview all go the moment the window is narrower, and the person lands back on Today. */
+(function () {
+  "use strict";
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  var _r = window.renderAll; if (typeof _r !== "function") return;
+  var landed = false;
+  function wide() { try { return !!(window.matchMedia && window.matchMedia("(min-width: 1024px)").matches); } catch (e) { return false; } }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  // the doors in the order people use them (the phone's bar, then Money and the Life map); every other screen folds under "All screens"
+  var MAIN = [["home", "Overview"], ["today", "Today"], ["inbox", "Notes"], ["okr", "Goals"], ["money", "Money"], ["life", "Life Map"], ["wheel", "Wheel"], ["ask", "Ask"]];
+  var HOME_ICO = '<path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V19.5h12V9.5"/><rect x="10" y="13" width="4" height="6.5" rx="1"/>';
+  function ico(id) {
+    if (id === "home") return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + HOME_ICO + '</svg>';
+    return typeof window.gmIcon === "function" ? window.gmIcon(id, 20) : "";
+  }
+  function sideHTML() {
+    var cur = typeof curTab !== "undefined" ? curTab : "", tabs = typeof TABS !== "undefined" ? TABS : [], ids = MAIN.map(function (m) { return m[0]; });
+    var btn = function (id, label) {
+      return '<button type="button" class="sx-side-b' + (cur === id ? " on" : "") + '" data-gm="gmSideGo" data-arg="' + esc(id) + '"' + (cur === id ? ' aria-current="page"' : "") + '>'
+        + '<span class="sx-side-i">' + ico(id) + '</span><span>' + esc(label) + '</span></button>';
+    };
+    var fits = function (t) { try { return typeof window.gmFitsTab === "function" ? window.gmFitsTab(t[0]) : true; } catch (e) { return true; } };
+    var rest = tabs.filter(function (t) { return ids.indexOf(t[0]) < 0 && fits(t); });
+    var open = rest.some(function (t) { return t[0] === cur; });
+    var nm = document.getElementById("d_name"), ini = document.getElementById("d_init");
+    var brand = '<div class="sx-side-brand"><span class="sx-crest" aria-hidden="true">' + esc(ini ? ini.textContent : "") + '</span><span>' + esc(nm ? nm.textContent : "Life OS") + '</span></div>';
+    return '<nav id="gmSide" class="sx-side" aria-label="Main">' + brand + MAIN.filter(function (m) { return m[0] === "home" || tabs.some(function (t) { return t[0] === m[0]; }); }).map(function (m) { return btn(m[0], m[1]); }).join("")
+      + (rest.length ? '<details class="sx-side-more"' + (open ? " open" : "") + '><summary>All screens (' + rest.length + ')</summary>' + rest.map(function (t) { return btn(t[0], t[1]); }).join("") + '</details>' : "")
+      + '</nav>';
+  }
+  // The hero's sky (SXSky.vista: the real sky now, over layered ridges): drawn once per size and per ten minutes, then the same
+  // canvas is put back on every redraw, so a tap never repaints it. No canvas (a test DOM): the CSS dusk stays.
+  var skyCache = { key: "", cv: null };
+  function sky(box) {
+    var hero = box.querySelector("[data-ov-sky]"); if (!hero || !window.SXSky || typeof window.SXSky.vista !== "function") return;
+    var r = hero.getBoundingClientRect(), W = Math.round(r.width), H = Math.round(r.height); if (W < 10 || H < 10) return;
+    var key = W + "x" + H + ":" + Math.floor(Date.now() / 6e5);
+    if (skyCache.key !== key) { var cv = null; try { cv = window.SXSky.vista(W, H, { text: 0.58 }); } catch (e) { cv = null; } skyCache = { key: key, cv: cv }; }
+    if (!skyCache.cv) return;
+    skyCache.cv.className = "sx-vista-cv"; hero.insertBefore(skyCache.cv, hero.firstChild); hero.classList.add("sx-vista-on");
+    hero.setAttribute("data-daypart", (skyCache.cv.__sx && skyCache.cv.__sx.part) || "");
+  }
+  window.gmSideGo = function (id) {
+    if (typeof window.gmNavGo === "function") window.gmNavGo(id); else if (typeof goTab === "function") goTab(id);
+    if (id === "home") { try { document.title = "Overview \u00b7 " + ((window.gmT || function (s) { return s; })("Life OS")); } catch (e) {} }
+    var b = document.querySelector('#gmSide [aria-current="page"]'); if (b && b.focus) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
+  };
+  // Up and Down move through the sidebar, Home and End jump to its ends (a keyboard never has to Tab through every door)
+  document.addEventListener("keydown", function (e) {
+    var side = document.getElementById("gmSide"); if (!side || !side.contains(document.activeElement)) return;
+    if (["ArrowDown", "ArrowUp", "Home", "End"].indexOf(e.key) < 0) return;
+    var all = [].slice.call(side.querySelectorAll("button, summary")).filter(function (b) { var d = b.closest("details"); return b.tagName === "SUMMARY" || !d || d.open; });
+    var i = all.indexOf(document.activeElement); if (i < 0 && document.activeElement.tagName !== "SUMMARY") return;
+    var j = e.key === "Home" ? 0 : e.key === "End" ? all.length - 1 : Math.max(0, Math.min(all.length - 1, i + (e.key === "ArrowDown" ? 1 : -1)));
+    if (all[j]) { e.preventDefault(); all[j].focus(); }
+  });
+  window.renderAll = function () {
+    if (typeof curTab !== "undefined" && curTab === "home" && !wide()) curTab = "today";   // narrowed to a phone: back to Today
+    if (wide() && !landed && typeof curTab !== "undefined" && curTab === "today") { landed = true; curTab = "home"; }   // a wide screen opens on the overview, once
+    var out = _r.apply(this, arguments);
+    try {
+      var on = wide(), old = document.getElementById("gmSide");
+      document.body.classList.toggle("gm-wide", on);
+      document.body.classList.toggle("gm-ov", on && curTab === "home");
+      if (old) old.parentNode.removeChild(old);
+      if (on) {
+        landed = true;
+        document.body.insertAdjacentHTML("afterbegin", sideHTML());
+        var box = document.getElementById("sections");
+        if (box && curTab === "home" && typeof window.gmOverviewHTML === "function") { box.innerHTML = window.gmOverviewHTML(); sky(box); }
+      }
+    } catch (e) { console.log(e); }
+    return out;
+  };
+  try {
+    var mq = window.matchMedia && window.matchMedia("(min-width: 1024px)");
+    var again = function () { if (typeof window.renderAll === "function") window.renderAll(); };
+    if (mq && mq.addEventListener) mq.addEventListener("change", again); else if (mq && mq.addListener) mq.addListener(again);
+  } catch (e) {}
+  window.addEventListener("load", function () { if (wide() && typeof curTab !== "undefined" && curTab === "today") { landed = false; window.renderAll(); } });
 })();
