@@ -84,6 +84,26 @@ CI is the service-side check that has the final say: a build passing its own che
 | `ticket-predicates` | Scheme eligibility shared as yes/no facts on the vital IDs card | 2027-01-15 |
 | `ticket-rail` | The seam to grow into the full protocol: a device-bound key, a signed audit chain and an MCP gateway (`agent-mcp`) | 2027-03-31 |
 
+## Every other Doot feature, and what we decided (owner 2026-12-22: "many things have not been adopted")
+
+| Doot feature | Decision | Where |
+|---|---|---|
+| The agent and the ticket checker are separate (the agent never holds a ticket) | **Adopt.** AI runs in the gateway or the council; tickets live and are checked only in the Life OS code | `ticket-rail` |
+| A pending request expires (15 minutes) | **Adopt.** An unanswered card disappears and the agent hears "no answer" | `ticket-card` follow-up |
+| The ticket names the exact model and version allowed (the manifest) | **Adopt**, for the person's agents and for our build agents. Each proposal records the model and version; a ticket can list the models allowed | `ticket-manifest` |
+| Where the AI may run (inference locality) | **Adopt.** A ticket field: on this device, on your laptop, in India, or anywhere. The gateway refuses the rest. The council's money, health and family advisors are already device or laptop only | `ticket-locality` |
+| A counter checked and raised in one step | **Adopt** in the engine (`max_count`) | `ticket-engine` |
+| The person can make a tier stricter, never looser; a risk signal can only raise the tier | **Adopt** in the engine | `ticket-engine` |
+| No re-delegation by default (chain depth) | **Adopt.** An agent cannot hand its ticket to another agent unless the ticket says so | `ticket-engine` |
+| Purpose codes | **Adopt, small.** A short list of purposes in plain words, not a national registry | `ticket-manifest` |
+| A hash-chained audit log with a daily anchor | **Adopt.** `governance/auditchain.py` already chains; the daily root goes into a dated commit, never the person's data | `ticket-rail` |
+| Unlinkable tickets | **Adopt.** A fresh random id per ticket, no person id inside it | `ticket-rail` |
+| Rights to see, correct, erase and complain | **Already built.** Export, erase and the one-door off switch; each ticket links to them | `one-door` |
+| Revoke when offline (SMS, phone line) | **Partly.** Revoke-all works offline on the device. An SMS or phone-line revoke needs a server, and waits for the hosted estate | `ticket-rail` slice 3 |
+| Voice-first and in your own language | **Adopt next.** The card reads aloud in the person's language (the browser's own speech, no new service). Speaking an intent comes later | `voice-first` |
+| Agent-aware MCP servers that check every call | **Adopt** with `agent-mcp` (due 2027-01-15) | `agent-mcp` |
+| A national certifying body, Aadhaar identity, DigiLocker storage, secure-enclave servers, UPI Reserve Pay | **Not now.** They need public bodies or licences. The ticket format stays close to ACDP's so it can join them later | — |
+
 ## What we do not take, and why
 
 - **Aadhaar-anchored identity, the certification body and DigiLocker storage.** These need public bodies that do not exist yet. Our rail stays compatible with them; we do not wait for them.
