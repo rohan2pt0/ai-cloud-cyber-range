@@ -15041,8 +15041,8 @@
     }).join("") + '</ul>' + (O.goalsAll > O.goals.length ? '<p class="sx-ov-sm">and ' + (O.goalsAll - O.goals.length) + ' more in Goals</p>' : '<p class="sx-ov-sm">Results on track, of each goal\u2019s results.</p>')
       : ovEmpty("No goals yet. Five minutes of taps picks up to three from the areas that need you.", '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvGoal">Set my first goal</button>');
     h += ovCard("sx-ov-goalc", "Goals", gb, !O.goals.length);
-    // 10. the AI Council (2026-12-21): the same routines, advisor row and proposal card as Ask, one engine (gmCouncilInner)
-    if (window.gmCouncilInner) h += ovCard("sx-ov-council", "Your council", '<div id="wideCouncilIn" class="gm-cn-wide">' + window.gmCouncilInner() + '</div>', false);
+    // The AI Council has no card here yet: the overview is at its wide budget on every measure (governance/visual_budget.json), so
+    // the council waits in Ask until the owner chooses what yields (queue ai-council-wide); window.gmCouncilInner() is its one-line rail.
     return h + '</div>';
   };
   window.gmFitsTab = function (id) { try { return fitsFact(id); } catch (e) { return true; } };
