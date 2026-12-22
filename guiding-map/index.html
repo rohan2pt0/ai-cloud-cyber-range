@@ -10829,6 +10829,135 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return { issue: issueId, fixes: fixes, guards: guards, notes: notes, warns: warns };
   };
   window.GM_REMEDIES = REMEDIES;
+  /* ── The ticket engine (owner 2026-12-22; queue id ticket-engine, slice 1 of 5): an agent may act only inside a ticket
+     the person set once — a purpose, an amount cap, a count and an expiry — and code says allow, ask or deny. Pure: the
+     same fields give the same ticket hash whatever the key order, tier() maps an action to T0 to T4 by a fixed table, and
+     check() reads the device's revoked ids (gm_tickets holds those only) without changing the ticket or calling AI. */
+  var TKT_T2_MAX_INR = 5000;
+  var TKT_TIER = {
+    read: "T0", view: "T0", list: "T0", search: "T0", summarize: "T0", summary: "T0",
+    note: "T1", reminder: "T1", draft: "T1", task: "T1", plan: "T1",
+    payments: "T2", payment: "T2",
+    transfer: "T3", delete: "T3", share: "T3", submit: "T3", sign: "T3", trade: "T3",
+    will: "T4", property: "T4", nomination: "T4", vote: "T4"
+  };
+  var TKT_FIELDS = {
+    read: ["type", "target"], view: ["type", "target"], list: ["type", "target"], search: ["type", "query"],
+    summarize: ["type", "target"], summary: ["type", "target"],
+    note: ["type", "target", "text"], reminder: ["type", "target", "text", "when"], draft: ["type", "target", "text"],
+    task: ["type", "target", "text"], plan: ["type", "target", "text"],
+    payments: ["type", "amount_inr", "payee", "new_payee"], payment: ["type", "amount_inr", "payee", "new_payee"],
+    transfer: ["type", "amount_inr", "payee", "target"], delete: ["type", "target"], share: ["type", "target"],
+    submit: ["type", "target", "text"], sign: ["type", "target"], trade: ["type", "amount_inr", "target"],
+    will: [], property: [], nomination: [], vote: []
+  };
+  function tktNorm(v) {
+    if (v === null || typeof v !== "object") return v;
+    if (Array.isArray(v)) return v.map(tktNorm);
+    var o = {};
+    Object.keys(v).sort().forEach(function (k) { if (v[k] !== undefined) o[k] = tktNorm(v[k]); });
+    return o;
+  }
+  function tktHash(v) {                       // FNV-1a over sorted-key JSON, so key order never changes the hash
+    var s = JSON.stringify(tktNorm(v)), h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return "tkt-" + ("00000000" + h.toString(16)).slice(-8);
+  }
+  function tktTime(v) {
+    if (v === null || v === undefined) return NaN;
+    if (v instanceof Date) return v.getTime();
+    if (typeof v === "number") return v;
+    return Date.parse(String(v));
+  }
+  function tktId(t) { return typeof t === "string" ? t : (t && typeof t === "object" ? (t.hash || t.id || "") : ""); }
+  function tktRevokedIds() {
+    var a = G("gm_tickets", []);
+    return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }) : [];
+  }
+  function tktBase(t) {
+    var b = { purpose: String(t.purpose == null ? "" : t.purpose),
+      scopes: t.scopes && typeof t.scopes === "object" ? t.scopes : {},
+      expiry: t.expiry == null ? "" : String(t.expiry) };
+    if (Object.prototype.hasOwnProperty.call(t, "payees")) b.payees = t.payees;
+    return b;
+  }
+  window.gmTicket = {
+    T2_MAX_INR: TKT_T2_MAX_INR,
+    TIER: TKT_TIER,
+    tier: function (action) {
+      var t = typeof action === "string" ? action : (action && action.type);
+      return Object.prototype.hasOwnProperty.call(TKT_TIER, t) ? TKT_TIER[t] : "T4";
+    },
+    make: function (input) {
+      input = input && typeof input === "object" ? input : {};
+      var expMs = tktTime(input.expiry);
+      var exp = isFinite(expMs) ? new Date(expMs).toISOString() : "";
+      var scopes = input.scopes && typeof input.scopes === "object" ? tktNorm(input.scopes) : {};
+      var ticket = { purpose: String(input.purpose == null ? "" : input.purpose), scopes: scopes, expiry: exp };
+      if (input.payees !== undefined) {
+        ticket.payees = Array.isArray(input.payees) ? input.payees.filter(function (x) { return typeof x === "string"; }) : [];
+      }
+      var hash = tktHash(tktBase(ticket));
+      ticket.hash = hash;
+      ticket.id = hash;
+      ticket.used = { count: 0, amount_inr: 0 };
+      return ticket;
+    },
+    check: function (ticket, action, now) {
+      if (!ticket || typeof ticket !== "object" || Array.isArray(ticket) || typeof ticket.hash !== "string" || !ticket.hash) return "deny";
+      if (tktHash(tktBase(ticket)) !== ticket.hash) return "deny";
+      if (tktRevokedIds().indexOf(ticket.hash) >= 0) return "deny";
+      var exp = tktTime(ticket.expiry), ts = now === undefined ? Date.now() : tktTime(now);
+      if (!isFinite(exp) || !isFinite(ts) || ts > exp) return "deny";
+      if (!action || typeof action !== "object" || Array.isArray(action)) return "deny";
+      var type = action.type;
+      if (typeof type !== "string" || !type || !Object.prototype.hasOwnProperty.call(TKT_FIELDS, type)) return "deny";
+      var tier = TKT_TIER[type];
+      if (tier === "T4") return "deny";
+      var allowed = TKT_FIELDS[type], keys = Object.keys(action);
+      for (var i = 0; i < keys.length; i++) if (allowed.indexOf(keys[i]) < 0) return "deny";
+      if (tier === "T0" || tier === "T1") return "allow";
+      if (tier === "T3") return "ask";
+      var sc = ticket.scopes && ticket.scopes.payments;
+      if (!sc || typeof sc !== "object" || Array.isArray(sc)) return "deny";
+      if (typeof action.payee !== "string" || !action.payee) return "deny";
+      var amount = action.amount_inr;
+      if (typeof amount !== "number" || !isFinite(amount) || amount < 0) return "deny";
+      var maxInr = sc.max_inr, maxCount = sc.max_count;
+      if (typeof maxInr !== "number" || !isFinite(maxInr) || typeof maxCount !== "number" || !isFinite(maxCount)) return "deny";
+      var usedCount = 0, usedAmount = 0;
+      if (ticket.used !== undefined) {
+        if (!ticket.used || typeof ticket.used !== "object" || Array.isArray(ticket.used)) return "deny";
+        if (ticket.used.count !== undefined) {
+          if (typeof ticket.used.count !== "number" || !isFinite(ticket.used.count) || ticket.used.count < 0) return "deny";
+          usedCount = ticket.used.count;
+        }
+        if (ticket.used.amount_inr !== undefined) {
+          if (typeof ticket.used.amount_inr !== "number" || !isFinite(ticket.used.amount_inr) || ticket.used.amount_inr < 0) return "deny";
+          usedAmount = ticket.used.amount_inr;
+        }
+      }
+      if (usedCount >= maxCount) return "deny";
+      if (amount > maxInr || usedAmount + amount > maxInr) return "deny";
+      if (amount > TKT_T2_MAX_INR) return "ask";
+      if (action.new_payee === true) return "ask";
+      var payees = null;
+      if (ticket.payees !== undefined) { if (!Array.isArray(ticket.payees)) return "deny"; payees = ticket.payees; }
+      else if (sc.payees !== undefined) { if (!Array.isArray(sc.payees)) return "deny"; payees = sc.payees; }
+      if (payees && payees.indexOf(action.payee) < 0) return "ask";
+      return "allow";
+    },
+    isRevoked: function (ticket) { var id = tktId(ticket); return !!id && tktRevokedIds().indexOf(id) >= 0; },
+    revoke: function (ticket) {
+      var id = tktId(ticket); if (!id) return false;
+      var a = tktRevokedIds();
+      if (a.indexOf(id) < 0) {
+        a.push(id);
+        try { localStorage.setItem("gm_tickets", JSON.stringify(a)); } catch (e) { return false; }
+      }
+      return tktRevokedIds().indexOf(id) >= 0;
+    }
+  };
   /* ── Something changed (principle every-issue-has-a-path, owner 2026-11-30): one tap lists the few things a life event
      touches across the app, worked out from the person's own profile, each with its one action. Pure: the same event and ctx
      always give the same list, ctx is never changed, and no storage, network or AI is touched. Some events (marriage, a move,
