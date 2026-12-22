@@ -1005,6 +1005,22 @@
    "doc": "securax/14-GUIDING-MAP.md",
    "outcome": "A week planned, a retirement check or a week's summary in one tap, as a draft you accept or dismiss, while your data stays with you and nothing changes without your yes.",
    "shows": "the Life OS Ask tab, Your council"
+  },
+  {
+   "id": "lifeos-overview",
+   "group": "Your own tools",
+   "icon": "grid",
+   "name": "Life OS overview on a big screen",
+   "added": "2026-12-21",
+   "what": "On a laptop, a desktop or an iPad held sideways, the Life OS opens on one calm page of your whole life: a greeting over a dusk sky, your eight areas with their change since last month, today's next step and the daily three, your life score with a bar per area, the week, what is coming, net worth with its change since the year began, the way to financial independence, your goals and one row to capture a note, task, goal, spend or idea. Every figure comes from the screen that already owns it. The tabs move to a sidebar; a phone stays exactly as it was.",
+   "open": {
+    "cmd": "./securax open",
+    "path": "/index.html"
+   },
+   "command": "lifeos",
+   "doc": "securax/14-GUIDING-MAP.md",
+   "outcome": "You see where your whole life stands in one look on the big screen, and the one next step is already in front of you.",
+   "shows": "the Life OS on a screen 1024 px or wider: the Overview, first in the sidebar"
   }
- ]
+]
 }

@@ -51,6 +51,20 @@ def test_a_failed_check_names_the_script_and_its_last_words(tmp_path):
     assert "b'" not in message, "stderr is decoded as text"
 
 
+def test_a_failed_check_still_leaves_a_calm_page_so_the_hub_link_never_breaks(tmp_path, monkeypatch):
+    mod = _module()
+
+    def broken(out_html):
+        raise SystemExit("assurance check failed: purple.py: No module named 'httpx'")
+
+    monkeypatch.setattr(mod, "main", broken)
+    out = tmp_path / "assurance" / "index.html"
+    assert mod.cli([str(out)]) == 1, "the build still hears that the check failed"
+    page = out.read_text("utf-8")
+    assert "not ready" in page and "<script" not in page.lower()
+    assert 'name="viewport"' in page and "prefers-color-scheme:dark" in page
+
+
 def test_assurance_page_is_plain_private_and_script_free(tmp_path):
     out = tmp_path / "assurance" / "index.html"
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "assurance_page.py"), str(out)],

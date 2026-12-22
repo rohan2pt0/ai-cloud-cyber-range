@@ -126,9 +126,12 @@
    "id": "assurance",
    "name": "Range results (red team, purple, AI-SPM, board brief)",
    "phone": "snapshot",
-   "form": "generated each build",
-   "state": "building",
-   "where": "app/assurance.html"
+   "form": "static, generated each site build by tools/assurance_page.py; a calm not-ready page stands in when a check cannot run",
+   "state": "done",
+   "where": "assurance/",
+   "covers": [
+    "hub:Cyber range results"
+   ]
   },
   {
    "id": "incident",
