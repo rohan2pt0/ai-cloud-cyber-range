@@ -1,0 +1,1 @@
+Life OS on a big screen: the open item in the sidebar is now a warm gold pill with a gold icon and words (owner 2026-12-22, from the mockup), from its own token --sx-nav-chosen at 4.5:1 or more in both themes; phone tabs and every other chosen state stay soft blue, and test230 allows exactly this one exception (test354).

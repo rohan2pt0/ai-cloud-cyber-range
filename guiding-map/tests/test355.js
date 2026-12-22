@@ -213,6 +213,7 @@ setTimeout(async () => {
     const cou = REG.advisors.filter((a) => a.council).sort((x, y) => x.council - y.council);
     ok("one compact row of advisors, icon and name each, in the registry's council order", row && row.length === cou.length && row.every((b, i) => b.getAttribute("data-arg") === cou[i].id && b.querySelector("svg") && b.textContent.trim() === cou[i].short), row && row.map((b) => b.textContent).join("|"));
     ok("the card has no filled action", wc && !wc.querySelector(".sx-b-fill, .btn-p, .btn.primary"));
+    ok("nothing on the card is dead: every button runs a known action", wc && [...wc.querySelectorAll("button")].every((b) => /^gmCouncil(Run|Use)$/.test(b.getAttribute("data-gm") || "") && typeof ww[b.getAttribute("data-gm")] === "function"), wc && [...wc.querySelectorAll("button")].map((b) => b.getAttribute("data-gm")).join());
     const fills = () => [...wd.querySelectorAll("#sections .sx-ov .sx-b-fill, #sections .sx-ov .btn-p")].filter((x) => !x.closest(".sx-ov-council")).length;
     const f0 = fills();
     ok("the overview, before any tap, stays within its recorded wide budget", wd.querySelectorAll("#sections .sx-ov button").length <= budget("overview_wide").buttons, wd.querySelectorAll("#sections .sx-ov button").length);
@@ -229,6 +230,10 @@ setTimeout(async () => {
     const PH = ["today", "money", "okr", "wheel", "life", "ops", "notes", "ask", "career", "stack"];
     ok("only overview_wide was raised; the phone budgets are untouched", VB.raises.filter((r) => /council/i.test(r.reason)).every((r) => /^now\.overview_wide\./.test(r.at)) && !VB.raises.some((r) => PH.some((t) => r.at.indexOf("now." + t + ".") === 0) && /council/i.test(r.reason)));
     ok("the Ask phone budget is as on main", JSON.stringify(VB.now.ask) === JSON.stringify({ screens: 0.8, words: 68, numbers: 0, buttons: 3, buttons_first_screen: 3, controls: 8 }), JSON.stringify(VB.now.ask));
+    // each advisor on the wide card opens Ask with that advisor
+    ww.goTab("home"); await tick();
+    wd.querySelector('#wideCouncilIn [data-gm="gmCouncilUse"][data-arg="career"]').click(); await tick();
+    ok("an advisor on the wide card opens Ask with that advisor", !!wd.getElementById("askQ") && /Career/.test((wd.getElementById("askWho") || {}).textContent || ""), (wd.getElementById("askWho") || {}).textContent);
   } catch (x) { F++; e.push("threw: " + (x && x.stack || x)); }
   e.forEach((m) => console.log("FAIL", m));
   console.log("test355 AI Council: " + P + " passed, " + F + " failed");

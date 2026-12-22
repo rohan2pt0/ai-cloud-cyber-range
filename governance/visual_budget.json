@@ -21,6 +21,8 @@
   "today": {
    "screens": 1.8,
    "words": 165,
+   "thought_words": 24,
+   "thought_note": "thought_words is the most words the Thought for today card may show (its label, the line, who and the source): Today's words budget minus Today's words without the card (141 in a real browser, 2026-12-22). Every thought in guiding-map/thoughts/thoughts.json fits it (guiding-map/tests/test365.js), and clutter_audit.py sweeps every thought through Today, so no day goes over (owner 2026-12-22, #722: 168 on 2026-12-15).",
    "numbers": 9,
    "buttons": 4,
    "buttons_first_screen": 2,
@@ -107,10 +109,10 @@
    "note": "the five layers as one picture, one card, one fold (1.7 screens, 183 words, 17 numbers, 3 buttons, 9 controls before the calm tab, 2026-12-14)"
   },
   "overview_wide": {
-   "screens": 1.7,
-   "words": 279,
-   "numbers": 30,
-   "buttons": 19,
+   "screens": 2,
+   "words": 317,
+   "numbers": 36,
+   "buttons": 20,
    "buttons_first_screen": 5,
    "controls": 5,
    "note": "The wide overview (owner 2026-12-21, queue lifeos-wide-overview): measured at 1440 x 900, where a laptop opens on it, not on a phone; the phone tabs keep their own numbers. The fake profile knows 2 of 8 areas (from its numbers), so the life score says not known yet with one quiet way to score the rest. The Life score card carries a bar per area and Net worth the year so far (owner 2026-12-21, from the second picture). controls is test354's jsdom count of the controls in the first rows (the greeting to This week) for a new person"
@@ -129,6 +131,30 @@
   }
  },
  "raises": [
+  {
+   "at": "now.overview_wide.screens",
+   "from": 1.5,
+   "to": 1.8,
+   "reason": "owner 2026-12-22: Eisenhower and Time & Energy cards on the wide overview (owner asked for them from the mockup)"
+  },
+  {
+   "at": "now.overview_wide.words",
+   "from": 260,
+   "to": 298,
+   "reason": "owner 2026-12-22: Eisenhower and Time & Energy cards on the wide overview (owner asked for them from the mockup)"
+  },
+  {
+   "at": "now.overview_wide.numbers",
+   "from": 29,
+   "to": 35,
+   "reason": "owner 2026-12-22: Eisenhower and Time & Energy cards on the wide overview (owner asked for them from the mockup)"
+  },
+  {
+   "at": "now.overview_wide.buttons",
+   "from": 11,
+   "to": 12,
+   "reason": "owner 2026-12-22: Eisenhower and Time & Energy cards on the wide overview (owner asked for them from the mockup)"
+  },
   {
    "at": "now.life.screens",
    "from": 1.1,
@@ -149,26 +175,26 @@
   },
   {
    "at": "now.overview_wide.screens",
-   "from": 1.5,
-   "to": 1.7,
+   "from": 1.8,
+   "to": 2,
    "reason": "owner 2026-12-22: AI Council card on the wide overview"
   },
   {
    "at": "now.overview_wide.words",
-   "from": 260,
-   "to": 279,
+   "from": 298,
+   "to": 317,
    "reason": "owner 2026-12-22: AI Council card on the wide overview"
   },
   {
    "at": "now.overview_wide.numbers",
-   "from": 29,
-   "to": 30,
+   "from": 35,
+   "to": 36,
    "reason": "owner 2026-12-22: AI Council card on the wide overview"
   },
   {
    "at": "now.overview_wide.buttons",
-   "from": 11,
-   "to": 19,
+   "from": 12,
+   "to": 20,
    "reason": "owner 2026-12-22: AI Council card on the wide overview"
   }
  ],
