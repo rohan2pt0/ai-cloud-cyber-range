@@ -1,0 +1,1 @@
+Life OS: every age and "years since" is now a calendar age from the person's own day (gmYearsSince, built on gmAgeOn), so no screen shows an age a year off around a birthday, 29 February birthdays turn on 1 March in a common year, and Career's ladder no longer ages a person on the 1st of the birth month (test353, queue age-everywhere).
