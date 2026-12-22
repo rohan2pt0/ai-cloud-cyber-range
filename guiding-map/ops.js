@@ -18545,8 +18545,8 @@
           var u = null; g.nodes.forEach(function (n) { var q = n.getBoundingClientRect(); if (!q.width) return; u = u ? { left: Math.min(u.left, q.left), top: Math.min(u.top, q.top), right: Math.max(u.right, q.right), bottom: Math.max(u.bottom, q.bottom) } : { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; });
           if (u) r = { left: u.left, top: u.top, width: u.right - u.left, height: u.bottom - u.top };
         }
-        var a = S.glassAlpha(S.sample(scene.cv, r.left - m, r.top - m, r.width + 2 * m, r.height + 2 * m), g.inks, scrim, a0, 5, sat);   // 4.5:1 with room for the rim's light and the saturation
-        g.el.style.setProperty(pt.v, String(a));
+        var a = S.glassAlpha(S.sample(scene.cv, r.left - m, r.top - m, r.width + 2 * m, r.height + 2 * m), g.inks, scrim, a0, 5.6, sat);   // 4.5:1, with room for the rim light, the wells and the blur at the edge
+        if (g.el.style.getPropertyValue(pt.v) !== String(a)) g.el.style.setProperty(pt.v, String(a));   // only a change repaints
       });
     });
   }
@@ -18561,7 +18561,7 @@
     var S = window.SXSky; if (!S || typeof S.vista !== "function" || typeof S.glassAlpha !== "function") return false;
     var dark = document.documentElement.getAttribute("data-theme") === "dark", W = innerWidth, H = innerHeight;
     var key = W + "x" + H + ":" + (dark ? "d" : "l") + ":" + Math.floor(Date.now() / 6e5);
-    if (scene.key !== key) { var cv = null; try { cv = S.vista(W, H, { full: true, ms: S.sceneMoment(Date.now(), dark), exposure: dark ? .7 : .95 }); } catch (e) { cv = null; } scene = { key: key, cv: cv }; }
+    if (scene.key !== key || !scene.cv) { var cv = null; try { cv = S.vista(W, H, { full: true, ms: S.sceneMoment(Date.now(), dark), exposure: dark ? .7 : .95 }); } catch (e) { cv = null; } scene = { key: key, cv: cv }; }
     if (!scene.cv) return false;
     scene.cv.className = "sx-scene-cv"; if (scene.cv.parentNode !== document.body) document.body.insertBefore(scene.cv, document.body.firstChild);
     document.body.classList.add("gm-glass");

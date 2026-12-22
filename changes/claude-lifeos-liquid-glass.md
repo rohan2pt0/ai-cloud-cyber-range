@@ -1,0 +1,1 @@
+Life OS: on a wide screen the overview is clear liquid glass over the real sky and its land (a lake, ridges, stars at night); each card's scrim is only as thick as its words need for 4.5:1, and phones are unchanged (queue lifeos-liquid-glass).

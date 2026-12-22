@@ -141,3 +141,22 @@ The moves are built as Claude slices in that order, one PR each, test first, onc
 - Life OS body text is 15 px on a phone. Raising it to 16 px belongs to the visual sweep, and the audit's ratchet holds it
   until then.
 - `prefers-contrast: more`: a higher-contrast token set. It is queued.
+
+## The one dated exception: liquid glass on the wide overview (owner, 2026-12-22)
+
+The owner asked for clear, see-through glass over a real scene on the wide overview. It is the only place where glass sits
+on a page that does not float, and rule 3 of `lifecycle/clarity.py` keeps it inside `body.gm-glass` (1024 px and wider, the
+overview only, turned on by the wide frame in `guiding-map/ops.js`). How it is built, and where each idea comes from:
+
+- **Translucent, it refracts its surroundings, with a specular highlight and colour taken from what is behind**: Apple's
+  description of Liquid Glass (Apple Newsroom, June 2025, "Apple introduces a delightful and elegant new software design").
+- **Blur plus saturation for the frosted body; an SVG displacement map (`feImage` + `feDisplacementMap`) for the bent edge,
+  which only Chromium accepts inside `backdrop-filter`; a plain blur elsewhere**: LogRocket, "How to create Liquid Glass
+  effects with CSS and SVG"; dev.to, "Liquid Glass on the web: 6 ways"; ekino on Medium, "Liquid glass in CSS and SVG";
+  Aave, "Building glass for the web" (aave.com/design).
+- **Reading wins over the look**: each panel's scrim is the least alpha at which every ink on it reaches 4.5:1 against the
+  scene behind it (`SXSky.glassAlpha`, which also counts the backdrop's saturation), worked out again on scroll and resize,
+  with room for the rim light. A pixel check with the words hidden proves it in four scenes (dusk, night, morning, afternoon)
+  and two scroll positions. Reduced transparency and more contrast turn every panel solid.
+- **Light**: one blur per panel, no panel inside another, the scene drawn once and cached, the displacement maps shared per
+  panel shape, and no animation loop.

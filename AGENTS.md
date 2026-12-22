@@ -46,7 +46,9 @@ The principles behind it:
 - **Felt in use, calm by default (`felt-first`, owner 2026-12-02):** done means it works for one finger on a real phone and looks calm. Every control acts in every state (empty too); every pop-up closes by Close, Back, Escape and a tap outside, and a trip from it arrives; what matters sits near the top in body text; place by frequency (rare things appear only when due); ask one fact at a time, never a form; one look from tokens only (tonal surfaces, line icons, one filled action, soft blue for chosen; the wide-screen sidebar's selected item is gold (owner 2026-12-22); gold otherwise only on lit materials; the aura on headers and cards); light beats bulky; prove it with real touches, both themes, on the hosted build. Held by test218 (close), test230 (no hard-coded chosen colour), test231 (trips and placement) and the real-browser audits; the full text is in `governance/principles.json`.
 - **Beautiful glass, clear reading (`glass-and-clarity`, owner 2026-12-08):** every look choice serves reading and the task, or it goes.
   Frosted glass and a soft glow come only from the shared tokens (`governance/design.json`, `guiding-map/shared/lux.css`), only on what
-  floats, never glass on glass; a glow marks one chosen or lit thing. Glass reads with no blur at all (Safari never reports Reduce
+  floats, never glass on glass; a glow marks one chosen or lit thing. One dated exception (owner, 2026-12-22): on the wide overview the real
+  sky fills the page and the sidebar and cards are clear liquid glass (`.sx-glass`) over it, inside `body.gm-glass` only, one blur per panel,
+  each scrim only as thick as its words need (rule 3 of `lifecycle/clarity.py`). Glass reads with no blur at all (Safari never reports Reduce
   Transparency), and every blur has a `prefers-reduced-transparency` fallback. Pinch-zoom is never blocked; maps and charts get pinch, pan
   and fit. Body text 16 px or more on a phone, contrast 4.5:1 or more in both themes, lines up to 75 characters, a scrim under text on a busy
   background. Calm colour (tonal surfaces, one accent, status in colour and words); motion that settles; targets 44 px or more within a

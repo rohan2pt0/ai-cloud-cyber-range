@@ -4,6 +4,7 @@ judges reading size and contrast, and every future build is told the rule before
 import importlib.util
 import json
 import pathlib
+import re
 import sys
 import types
 
@@ -140,3 +141,25 @@ def test_the_owner_rule_is_held_by_this_test():
     rules = {r["id"]: r for r in json.loads((ROOT / "governance" / "owner_rules.json").read_text())["rules"]}
     r = rules["glass-and-clarity"]
     assert r["state"] == "held" and r["check"] == "governance/tests/test_glass_and_clarity.py"
+
+
+# ---- 5. the one dated exception: liquid glass over the page scene, on the wide overview only (owner 2026-12-22) ----------------
+def test_glass_on_the_page_scene_stays_inside_the_wide_overview():
+    lux = (ROOT / "guiding-map" / "shared" / "lux.css").read_text()
+    ops = (ROOT / "guiding-map" / "ops.js").read_text()
+    assert clarity.glass_page_problems(lux, ops) == [], "glass on a scene only inside body.gm-glass, turned on by the wide frame alone"
+    assert clarity.glass_page_problems(".sx-ov-card.sx-glass{color:red}"), "a card made glass outside the scope is caught"
+    assert clarity.glass_page_problems("body.gm-wide .sx-side{backdrop-filter:blur(4px)}"), "…and so is a blurred sidebar"
+    assert clarity.glass_page_problems("", "x"), "the frame must turn it on, in one place"
+    p = {x["id"]: x for x in json.loads((ROOT / "governance" / "principles.json").read_text())["principles"]}["glass-and-clarity"]
+    assert "owner 2026-12-22" in p["text"] and "body.gm-glass" in p["text"]
+    assert "(owner, 2026-12-22)" in (ROOT / "AGENTS.md").read_text() and "body.gm-glass" in (ROOT / "AGENTS.md").read_text()
+
+
+def test_the_glass_primitive_has_its_solid_way_back_and_reads_through_its_scrim():
+    lux = (ROOT / "guiding-map" / "shared" / "lux.css").read_text()
+    for tok in ("--sx-glass-blur", "--sx-glass-a", "--sx-glass-solid", "--sx-glass-ink", "--sx-glass-rim"):
+        assert tok in lux, tok
+    assert re.search(r"prefers-reduced-transparency: reduce\)\{\.sx-glass\{background-color:var\(--sx-glass-solid\)", lux)
+    sky = (ROOT / "guiding-map" / "shared" / "sky.js").read_text()
+    assert "function glassAlpha(" in sky and "API.glassAlpha" in sky, "the scrim is worked out by one pure function"

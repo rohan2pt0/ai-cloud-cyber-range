@@ -784,7 +784,7 @@ body.gm-glass .sx-glass .sx-ov-unk em{background:none}body.gm-glass .sx-glass .s
 body.gm-glass .sx-ov-hero :is(h1,p,cite){text-shadow:none}
 @media (prefers-reduced-transparency: reduce){body.gm-glass .sx-glass-clear .sx-ov-hi::before,body.gm-glass .sx-glass-clear .sx-ov-date::before{background:var(--sx-glass-solid);filter:none;inset:-14px -18px;border-radius:18px}}
 html body.gm-glass #dash>header.sx-glass.sx-glass{background-color:rgb(var(--sx-glass-scrim) / var(--sx-glass-a))!important;background-image:radial-gradient(140% 90% at 0% 0%,var(--sx-glass-inner),transparent 52%)!important;border:1px solid var(--sx-glass-line)!important;border-radius:var(--sx-glass-r)!important;margin:10px 16px 0!important;box-shadow:inset 0 1px 0 var(--sx-glass-rim),inset 0 -1px 1px var(--sx-glass-shade),var(--sx-glass-shadow)!important;-webkit-backdrop-filter:blur(var(--sx-glass-blur)) saturate(var(--sx-glass-sat));backdrop-filter:blur(var(--sx-glass-blur)) saturate(var(--sx-glass-sat))}
-html body.gm-glass #dash>header.sx-glass .hdr-btn{color:var(--sx-glass-ink)!important;background:var(--sx-glass-well)!important;border-color:var(--sx-glass-hair)!important}
+html body.gm-glass #dash>header.sx-glass .hdr-btn{color:var(--sx-glass-ink)!important;background:transparent!important;box-shadow:none!important;border-color:var(--sx-glass-hair)!important}
 @media (prefers-reduced-transparency: reduce){html body.gm-glass #dash>header.sx-glass.sx-glass{background-color:var(--sx-glass-solid)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 html body.gm-glass #dash>header.sx-glass>:is(div:not(.logo),.sx-live-cv){display:none!important}
 body.gm-glass #sxAura{display:none!important}
