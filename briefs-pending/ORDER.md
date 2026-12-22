@@ -5,7 +5,7 @@ The base is the branch named, or main once that branch has merged. Delete this b
 
 | Brief | Waits on (base) |
 |---|---|
-| brief-ticket.txt (ticket-engine) | main |
+| brief-ticket.txt (ticket-engine) | DONE: PR #745 |
 | brief-builders.txt (DeepSeek on the dispatcher) | main |
 | brief-neon.txt (Gemini 4 Neon for strong builds) | main |
 | brief-locality.txt (gateway place) | main |
