@@ -3,7 +3,7 @@
   "version": 1,
   "thoughts": [
     {"id": "career-1", "area": "career", "who": "Krishna", "src": "Bhagavad Gita 2.47",
-     "text": "Do the work itself, not the reward. Act well, and let the result take care of itself."},
+     "text": "Do your work, not for its reward. Act well, and let the result go."},
     {"id": "career-2", "area": "career", "who": "Laozi", "src": "Tao Te Ching 64",
      "text": "A long journey begins with one step, taken today."},
     {"id": "career-3", "area": "career", "who": "Vivekananda", "src": "Katha Upanishad 1.3.14",
@@ -23,15 +23,15 @@
     {"id": "health-3", "area": "health", "who": "Marcus Aurelius", "src": "Meditations 5.1",
      "text": "On a slow morning, remember: you rose to do the work of a human being."},
 
-    {"id": "family-1", "area": "family", "who": "Rabindranath Tagore", "src": "Tagore, attributed",
-     "text": "I slept and dreamt life was joy; I woke and saw life was service; I served, and service was joy."},
+    {"id": "family-1", "area": "family", "who": "Rabindranath Tagore", "src": "attributed",
+     "text": "I dreamt life was joy. I woke: life was service. I served, and service was joy."},
     {"id": "family-2", "area": "family", "who": "Confucius", "src": "Analects 1.6",
-     "text": "Be careful in what you do and true in what you say; love all, and keep close to the good."},
+     "text": "Act with care, speak true, love all, and keep close to the good."},
     {"id": "family-3", "area": "family", "who": "Confucius", "src": "Analects 1.1",
      "text": "To learn, and to have good friends near, is an old and lasting joy."},
 
-    {"id": "love-1", "area": "love", "who": "Kabir", "src": "Kabir, The river and the waves",
-     "text": "The river and the waves are one water; so are you and the one you love."},
+    {"id": "love-1", "area": "love", "who": "Kabir", "src": "Songs of Kabir",
+     "text": "River and waves are one water; so are you and the one you love."},
     {"id": "love-2", "area": "love", "who": "Rabindranath Tagore", "src": "Tagore, Gitanjali 69",
      "text": "The same stream of life runs through you and through the world."},
     {"id": "love-3", "area": "love", "who": "Krishna", "src": "Bhagavad Gita 12.13",
@@ -52,7 +52,7 @@
      "text": "Act with a clear mind, and happiness follows you like your shadow."},
 
     {"id": "env-1", "area": "env", "who": "Marcus Aurelius", "src": "Meditations 4.3",
-     "text": "The world is change, and life is what we make of it. Keep your house in peace."},
+     "text": "The world is change; life is what we make it. Keep your house in peace."},
     {"id": "env-2", "area": "env", "who": "Marcus Aurelius", "src": "Meditations 4.3",
      "text": "You can always retreat into your own mind, a quiet room nothing can take."},
     {"id": "env-3", "area": "env", "who": "Marcus Aurelius", "src": "Meditations 4.24",
