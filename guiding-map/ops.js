@@ -18391,7 +18391,7 @@
     else if (verb === "cal") group = schedule(x, t0, mx);
     else return false;
     saveMx(mx, t0);
-    _last = { snap: before, verb: verb, t: x.t };
+    _last = { snap: before, verb: verb, t: x.t, at: Date.now() };
     if (verb === "ask") {
       var msg = askText(x), shared = false;
       try { if (navigator.share) { navigator.share({ text: msg }).catch(function () {}); shared = true; } } catch (e) {}
@@ -18407,7 +18407,7 @@
     var x = findItem(id); if (!x) return false;
     var t0 = isoOf(new Date()), before = snap(), mx = mxState(G("gm_matrix", {}));
     if (q === x.auto) delete mx.move[id]; else mx.move[id] = q;
-    saveMx(mx, t0); _last = { snap: before, verb: "move", t: x.t }; _pick = q;
+    saveMx(mx, t0); _last = { snap: before, verb: "move", t: x.t, at: Date.now() }; _pick = q;
     toast("Moved to " + MX_Q.filter(function (z) { return z.k === q; })[0].name + ". It stays there."); rerender();
     return true;
   };
@@ -18448,6 +18448,7 @@
     M.quads.forEach(function (q) { if (q.key === pick) cur = q; });
     var h = '<div class="gm-mx gm-t2-card' + (opts.wide ? " gm-mx-wide" : "") + '" role="region" aria-label="What to do first">'
       + '<div class="gm-t2-k">What to do first</div>';
+    if (_last && Date.now() - _last.at > 120000) _last = null;   // the Undo bar rests after two minutes; the change stays
     if (_last) h += '<div class="gm-mx-undo" role="status"><span>' + esc(VERB_DONE[_last.verb] + ": " + short(_last.t)) + '</span><button type="button" class="gm-quiet gm-mx-b" data-gm="gmMx" data-arg="undo">Undo</button></div>';
     if (!M.total) {
       return h + '<div class="gm-t2-why">Nothing open to sort' + (M.resting ? " (" + M.resting + " deferred, back on their dates)" : "") + '. Note one thing on your mind and it lands here, sorted for you.</div>'
