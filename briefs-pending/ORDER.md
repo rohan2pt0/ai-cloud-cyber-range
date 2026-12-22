@@ -20,3 +20,4 @@ The base is the branch named, or main once that branch has merged. Delete this b
 | brief-pred2.txt (facts read under a ticket) | ticket-engine AND predicates slice 1 on main |
 | brief-manifest2.txt (model on each Council proposal) | AI Council #744 AND manifest slice 1 on main |
 | brief-voice2.txt (speak to the Inbox) | main |
+| brief-card3.txt (Inbox item to drafted ticket) | ticket card AND manifest slice 1 on main |
