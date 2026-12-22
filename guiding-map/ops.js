@@ -1098,14 +1098,21 @@
     }
     return null;
   }
-  // The open items of the lowest unfinished layer (the Stack's discipline), for the Eisenhower card: the person sorts nothing by hand.
-  window.gmStackOpen = function () {
+  // The Stack's open items for the Eisenhower card: by default the lowest unfinished layer (the Stack's discipline); with
+  // { all: true } every layer, each with its risk score (STACK_RISK, the same one Today ranks by) and the one open action marked now.
+  window.gmStackOpen = function (opts) {
+    var all = !!(opts && opts.all), out = [], one = theOneAction();
     for (var i = 0; i < STACK.length; i++) {
       var L = STACK[i], st = stackState()[L.id] || {}, open = [];
-      for (var j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j)) open.push({ layer: L.id, idx: j, text: L.items[j], vital: !!isVital(L.id, j) });
-      if (open.length) return open;
+      for (var j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j)) {
+        var v = !!isVital(L.id, j);
+        open.push({ layer: L.id, layerName: L.name, idx: j, text: L.items[j], vital: v, score: (STACK_RISK[L.id] || 40) + (v ? 4 : 0),
+          now: !!(one && one.layer.id === L.id && one.idx === j) });
+      }
+      if (open.length && !all) return open;
+      out = out.concat(open);
     }
-    return [];
+    return out;
   };
   /* ── 25-minute focus block, on Today only (principle: build-the-system) ─────────────────────────
      A light block tied to the one open action, used sparingly: the count lives on this device, four a day
@@ -14682,9 +14689,13 @@
       three: three, week: { done: ticks + closed, ticks: ticks, closed: closed, krOn: krOn, krAll: krAll, need: cands.length },
       timeline: ovTimeline(), money: money, goals: goals.slice(0, 4), goalsAll: goals.length, decide: ib };
   };
-  function ovCard(cls, title, body, empty, extra) {
-    return '<section class="sx-ov-card ' + cls + '"' + (empty ? ' data-empty="1"' : "") + (extra || "") + ' aria-label="' + esc(title) + '"><h2 class="sx-ov-h">' + esc(title) + '</h2>' + body + '</section>';
+  // go (owner 2026-12-22, "the tiles must open relevant sections"): the whole card opens its place on a click, and it takes the
+  // keyboard's focus, so Enter or Space opens it too (gmOvGo, in the overview-actions block below). No extra button is drawn.
+  function ovCard(cls, title, body, empty, extra, go) {
+    var hook = go ? ' tabindex="0" data-gm="gmOvGo" data-arg="' + esc(go) + '" data-ov-go="' + esc(go) + '"' : "";
+    return '<section class="sx-ov-card ' + cls + '"' + (empty ? ' data-empty="1"' : "") + (extra || "") + hook + ' aria-label="' + esc(title) + (go ? ", open" : "") + '"><h2 class="sx-ov-h">' + esc(title) + '</h2>' + body + '</section>';
   }
+  function ovTap(go, label) { return ' role="button" tabindex="0" data-gm="gmOvGo" data-arg="' + esc(go) + '" data-ov-go="' + esc(go) + '" aria-label="' + esc(label) + '"'; }
   function ovEmpty(line, btn) { return '<p class="sx-ov-empty">' + line + '</p>' + (btn || ""); }
   function ovRing(v, size, label) {
     var r = 42, c = 2 * Math.PI * r, f = Math.max(0, Math.min(100, +v || 0)) / 100;
@@ -14742,7 +14753,7 @@
     var anyArea = O.scored > 0, felt = O.felt > 0;
     h += '<section class="sx-ov-areas" aria-label="Your areas"' + (felt ? "" : ' data-empty="1"') + '>';
     if (anyArea) O.areas.forEach(function (a, i) {
-      h += '<div class="sx-ov-area" data-area="' + a.key + '" style="--sx-ov-c:var(--sx-area-' + a.key + ')"><span class="sx-ov-ai">' + ovIco(OV_ICONS[a.key] || "", 24) + '</span> '
+      h += '<div class="sx-ov-area" data-area="' + a.key + '"' + ovTap("area:" + a.key, a.full + (a.v === null ? ": not scored, score it" : ": " + a.v + " of 10, open")) + ' style="--sx-ov-c:var(--sx-area-' + a.key + ')"><span class="sx-ov-ai">' + ovIco(OV_ICONS[a.key] || "", 24) + '</span> '
         + '<span class="sx-ov-an">' + esc(a.name) + '</span> '
         + (a.v === null ? '<span class="sx-ov-av sx-ov-none">Not scored</span>' : '<span class="sx-ov-av"><b>' + a.v + '</b> of 10</span>')
         + (a.v !== null && a.measured && !felt ? ' <span class="sx-ov-ch">from your numbers</span>' : "")
@@ -14761,7 +14772,7 @@
       f += '<li class="sx-ov-hab' + (x.on ? " on" : "") + '"><button type="button" class="sx-check' + (x.on ? " on" : "") + '" aria-pressed="' + x.on + '" aria-label="' + esc(x.label) + (x.on ? ": done today" : ": mark done") + '"'
         + (x.idx >= 0 ? ' data-gm="gmOvTick" data-arg="' + x.idx + '"' : "") + '></button><span><b>' + esc(x.label) + '</b><small>' + esc(x.floor) + '</small></span></li>';
     });
-    h += ovCard("sx-ov-focus", "Today's focus", f + '</ul>', !O.next);
+    h += ovCard("sx-ov-focus", "Today's focus", f + '</ul>', !O.next, "", "today");
     // 4. the life score: the average of the known areas, of 100, once half are known, and its change since last month
     // beside it, a bar per area from the same engine as the tiles; an area with no score says so, never 0
     var bars = '<ul class="sx-ov-lbars">' + O.areas.map(function (a, i) {
@@ -14774,21 +14785,22 @@
       : '<div class="sx-ov-lifeg"><div class="sx-ov-lifer"><div class="sx-ov-ringbox">' + ovRing(O.life, 128, "Life score " + O.life + " of 100") + '<div class="sx-ov-rn"><b>' + O.life + '</b><span>of 100</span></div></div>'
         + (O.lifeChange === null ? "" : '<p class="sx-ov-line sx-ov-chg">' + (O.lifeChange === 0 ? "The same as last month" : ovSign(O.lifeChange) + " since last month") + '</p>') + '</div>' + bars + '</div>'
         + '<p class="sx-ov-sm sx-ov-base">From ' + O.scored + ' of ' + O.total + ' areas' + (O.felt ? "" : ", measured from your numbers until you score how each feels") + '.</p>';
-    h += ovCard("sx-ov-life", "Life score", ls, O.life === null || !O.felt);
+    h += ovCard("sx-ov-life", "Life score", ls, O.life === null || !O.felt, "", "life");
     // 5. this week
     var W = O.week, quiet = !W.done && !W.krAll;
-    var stat = function (ic, tone, n, label, sub) { return '<div class="sx-ov-stat" style="--sx-ov-c:var(' + tone + ')"><span class="sx-ov-si">' + ovIco(ic, 22) + '</span><b>' + n + '</b><span>' + label + '</span>' + (sub ? '<small>' + sub + '</small>' : "") + '</div>'; };
+    var statGo = { done: "week:done", "on track": "week:on", "need you": "week:need" };
+    var stat = function (ic, tone, n, label, sub) { return '<div class="sx-ov-stat"' + ovTap(statGo[label] || "today", label + ": open the list") + ' style="--sx-ov-c:var(' + tone + ')"><span class="sx-ov-si">' + ovIco(ic, 22) + '</span><b>' + n + '</b><span>' + label + '</span>' + (sub ? '<small>' + sub + '</small>' : "") + '</div>'; };
     var weekCard = ovCard("sx-ov-week", "This week", '<div class="sx-ov-stats">' + stat('<path d="M5 12.5l4.5 4.5L19 7.5"/>', "--sx-area-fun", W.done, "done", "habits, tasks")
       + stat(OV_CAP[2][2], "--sx-area-career", W.krAll ? W.krOn + '<small> of ' + W.krAll + '</small>' : "0", "on track", W.krAll ? "key results" : "no goals yet")
       + stat('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>', "--sx-area-env", W.need, "need you", "steps on Today") + '</div>'
-      + (quiet ? '<p class="sx-ov-sm">A fresh week: one tick on the daily three starts it.</p>' : ""), quiet);
+      + (quiet ? '<p class="sx-ov-sm">A fresh week: one tick on the daily three starts it.</p>' : ""), quiet, "", "week:done");
     h += weekCard;
     // 6. the life timeline: now, then the next dated milestones from goals, the calendar and the person's own dates
     var when = function (x) { var y = x.d.getFullYear() !== new Date().getFullYear(); return x.d.toLocaleDateString(undefined, y ? { month: "short", year: "numeric" } : { day: "numeric", month: "short" }); };
     var flag = ovIco('<path d="M6 21V4"/><path d="M6 4.5h11l-2.5 4 2.5 4H6"/>', 20);
     var tl = '<ol class="sx-ov-tl"><li class="sx-ov-now"><i aria-hidden="true"></i><b>Now</b><span>' + esc(new Date().toLocaleDateString(undefined, { month: "short", year: "numeric" })) + '</span></li>'
-      + O.timeline.map(function (x, k) { return '<li' + (k === O.timeline.length - 1 ? ' class="sx-ov-end"' : "") + '><i aria-hidden="true">' + (k === O.timeline.length - 1 ? flag : "") + '</i><b>' + esc(x.t) + '</b><span>' + esc(when(x)) + '</span></li>'; }).join("") + '</ol>';
-    h += ovCard("sx-ov-time", "Life timeline", O.timeline.length ? tl : ovEmpty("Nothing dated yet. A goal with a date, a renewal or a birthday shows here."), !O.timeline.length);
+      + O.timeline.map(function (x, k) { return '<li' + (k === O.timeline.length - 1 ? ' class="sx-ov-end"' : "") + ovTap("tl:" + k, x.t + ", " + when(x) + ": open it") + '><i aria-hidden="true">' + (k === O.timeline.length - 1 ? flag : "") + '</i><b>' + esc(x.t) + '</b><span>' + esc(when(x)) + '</span></li>'; }).join("") + '</ol>';
+    h += ovCard("sx-ov-time", "Life timeline", O.timeline.length ? tl : ovEmpty("Nothing dated yet. A goal with a date, a renewal or a birthday shows here."), !O.timeline.length, "", "deadlines");
     // 7. quick capture: one tap opens the capture each kind already has
     h += ovCard("sx-ov-cap", "Quick capture", '<div class="sx-ov-caps">' + OV_CAP.map(function (c) {
       return '<button type="button" class="sx-ov-capb" data-gm="gmOvCap" data-arg="' + c[0] + '">' + ovIco(c[2], 24) + '<span>' + c[1] + '</span></button>';
@@ -14816,18 +14828,18 @@
         + '<p class="sx-ov-line">of the way to <b>' + esc(rl(M.fi.target)) + '</b> at ' + M.fi.retAge + (M.fi.onTrack ? ", on track" : "") + '.</p>';
     }
     if (!fb) fb = ovEmpty(M && M.say ? esc(M.say) : "The way to financial independence shows once your spending and birth date are in.");
-    h += ovCard("sx-ov-money", "Net worth", mb, !M || !!M.example);
-    h += ovCard("sx-ov-fi", "Financial independence", fb, !(M && M.fi));
+    h += ovCard("sx-ov-money", "Net worth", mb, !M || !!M.example, "", "money");
+    h += ovCard("sx-ov-fi", "Financial independence", fb, !(M && M.fi), "", "fi");
     // 9. goals: each active goal's grade, the bar the Goals tab draws
     var gb = O.goals.length ? '<ul class="sx-ov-goals">' + O.goals.map(function (g) {
-      return '<li data-oi="' + g.oi + '"><div class="sx-ov-gr"><span>' + esc(ovCut(g.name, 48)) + '</span><b>' + g.on + ' of ' + g.n + '</b></div>'
+      return '<li data-oi="' + g.oi + '"' + ovTap("goal:" + g.oi, ovCut(g.name, 48) + ": open the goal") + '><div class="sx-ov-gr"><span>' + esc(ovCut(g.name, 48)) + '</span><b>' + g.on + ' of ' + g.n + '</b></div>'
         + '<div class="sx-ov-bar" role="img" aria-label="' + esc(ovCut(g.name, 48)) + ': ' + g.pct + ' in 100 of the way"><i style="width:' + g.pct + '%"></i></div></li>';
     }).join("") + '</ul>' + (O.goalsAll > O.goals.length ? '<p class="sx-ov-sm">and ' + (O.goalsAll - O.goals.length) + ' more in Goals</p>' : '<p class="sx-ov-sm">Results on track, of each goal\u2019s results.</p>')
       : ovEmpty("No goals yet. Five minutes of taps picks up to three from the areas that need you.", '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvGoal">Set my first goal</button>');
-    h += ovCard("sx-ov-goalc", "Goals", gb, !O.goals.length);
+    h += ovCard("sx-ov-goalc", "Goals", gb, !O.goals.length, "", "okr");
     // 10. what to do first and time and energy, compact (owner 2026-12-22): the four counts and the donut; the full cards live on Today
-    try { if (window.gmMatrixMiniHTML) h += ovCard("sx-ov-mx", "What to do first", window.gmMatrixMiniHTML()); } catch (e) {}
-    try { if (window.gmTimeEnergyMiniHTML) h += ovCard("sx-ov-te", "Time and energy", window.gmTimeEnergyMiniHTML(), window.gmTimeEnergy(7).example); } catch (e) {}
+    try { if (window.gmMatrixMiniHTML) h += ovCard("sx-ov-mx", "What to do first", window.gmMatrixMiniHTML(), false, "", "mx"); } catch (e) {}
+    try { if (window.gmTimeEnergyMiniHTML) h += ovCard("sx-ov-te", "Time and energy", window.gmTimeEnergyMiniHTML(), window.gmTimeEnergy(7).example, "", "te"); } catch (e) {}
     return h + '</div>';
   };
   window.gmFitsTab = function (id) { try { return fitsFact(id); } catch (e) { return true; } };
@@ -18579,9 +18591,10 @@
     { k: "drop", name: "Drop or defer", line: "neither" }
   ];
   var MX_RULES = [
-    "Urgent: it has a date within " + MX_URGENT + " days, or it is late; or it is a hard deadline (a renewal, tax, insurance or an ID) within " + MX_HARD + " days.",
+    "Urgent: it has a date within " + MX_URGENT + " days, or it is late; or it is a hard deadline (a renewal, tax, insurance or an ID) within " + MX_HARD + " days; or it is one of Today's steps (the next step of your foundations, chosen by risk).",
     "Important: it is tied to a goal, has a life area, carries a risk (insurance, tax, an ID, a renewal, your foundations) or you starred it.",
     "Do now is urgent and important; Schedule is important but not urgent; Delegate is urgent but not important; Drop or defer is neither.",
+    "Do now is ranked by risk times reach, divided by effort (the order Today and the Stack use); the top one is your next action.",
     "A move you make wins, and is remembered for that step."
   ];
   var RISK_RX = /insur|polic|premium|\btax|\bitr\b|\bpan\b|aadhaar|passport|licen[cs]e|nominee|\bwill\b|\bkyc\b|renew|expir/i;
@@ -18599,14 +18612,15 @@
       if (st.done[x.id] || st.drop[x.id]) return;
       if (isoOk(st.defer[x.id]) && st.defer[x.id] > t0) { resting++; return; }
       var due = isoOk(x.due) ? x.due : "", days = due ? diff(t0, due) : null;
-      var urgent = days !== null && (days <= MX_URGENT || (!!x.hard && days <= MX_HARD));
+      var urgent = !!x.now || (days !== null && (days <= MX_URGENT || (!!x.hard && days <= MX_HARD)));
       var important = !!(x.goal || x.star || x.risk || String(x.area || "").trim());
       var auto = urgent ? (important ? "do" : "ask") : (important ? "plan" : "drop"), q = Q[st.move[x.id]] ? st.move[x.id] : auto;
       total++;
       Q[q].push(Object.assign({}, x, { due: due, days: days, urgent: urgent, important: important, q: q, auto: auto, moved: q !== auto, n: n }));
     });
     var byDate = function (a, b) { return (a.days === null ? 1e6 : a.days) - (b.days === null ? 1e6 : b.days) || (b.star ? 1 : 0) - (a.star ? 1 : 0) || (b.risk ? 1 : 0) - (a.risk ? 1 : 0) || a.n - b.n; };
-    Q.do.sort(byDate); Q.plan.sort(byDate); Q.ask.sort(byDate);
+    var byRisk = function (a, b) { return (+b.score || 0) - (+a.score || 0) || byDate(a, b); };   // risk x reach / effort, as Today ranks
+    Q.do.sort(byRisk); Q.plan.sort(byRisk); Q.ask.sort(byDate);
     Q.drop.sort(function (a, b) { return a.n - b.n; });
     return { today: t0, total: total, resting: resting, top: Q.do[0] || null, rules: MX_RULES.slice(),
       quads: MX_Q.map(function (q) { return { key: q.k, name: q.name, line: q.line, count: Q[q.k].length, items: Q[q.k] }; }) };
@@ -18627,12 +18641,15 @@
       if (!x || x.done || x.kind === "note") return;
       var t = unesc(x.next || x.t).slice(0, 200), area = String(x.area || "").slice(0, 40);
       var risk = RISK_RX.test(t + " " + area);
-      add({ id: "ib-" + safe(x.id), ref: safe(x.id), src: "inbox", t: t, due: isoOk(x.due) ? x.due : "", area: area, star: !!x.vital, risk: risk, hard: risk, from: "your Inbox" });
+      var dd = isoOk(x.due) ? diff(t0, x.due) : null;
+      add({ id: "ib-" + safe(x.id), ref: safe(x.id), src: "inbox", t: t, due: isoOk(x.due) ? x.due : "", area: area, star: !!x.vital, risk: risk, hard: risk, from: "your Inbox",
+        score: (dd !== null && dd < 0 ? 86 : dd === 0 ? 70 : 55) + (x.vital ? 6 : 0) });
     });
     try {
       (window.gmDatedItems ? window.gmDatedItems() : []).forEach(function (e) {
         var s = datedSrc(String(e.uid || "")); if (!s || e.done) return;
-        add(Object.assign({ id: "dt-" + safe(e.uid), uid: e.uid, group: e.group, src: "dated", t: unesc(e.name).slice(0, 200), due: isoOk(e.date) ? e.date : "" }, s));
+        add(Object.assign({ id: "dt-" + safe(e.uid), uid: e.uid, group: e.group, src: "dated", t: unesc(e.name).slice(0, 200), due: isoOk(e.date) ? e.date : "",
+          score: isoOk(e.date) && e.date < t0 ? 84 : 62 }, s));
       });
     } catch (e) {}
     try {
@@ -18641,18 +18658,49 @@
         var t = unesc(x.t).slice(0, 200), d = x.d instanceof Date && !isNaN(x.d) ? iso(x.d) : "";
         var area = x.kind === "birthday" ? "family" : x.kind === "loan" ? "money" : "";
         add({ id: "cu-" + safe(x.kind + "-" + (x.id || t.slice(0, 40)) + "-" + (x.key || d)), src: "coming", t: t, due: d, area: area,
-          risk: x.kind === "policy" || RISK_RX.test(t), hard: x.kind === "policy", from: "Coming up in your world" });
+          risk: x.kind === "policy" || RISK_RX.test(t), hard: x.kind === "policy", from: "Coming up in your world", score: x.kind === "policy" ? 74 : 50 });
       });
     } catch (e) {}
     try {
-      (window.gmStackOpen ? window.gmStackOpen() : []).forEach(function (x) {
-        add({ id: "st-" + x.layer + "-" + x.idx, src: "stack", layer: x.layer, idx: x.idx, t: unesc(x.text).slice(0, 200), due: "", risk: true, star: !!x.vital, from: "your foundations (the Stack)" });
+      (window.gmStackOpen ? window.gmStackOpen({ all: true }) : []).forEach(function (x) {
+        add({ id: "st-" + x.layer + "-" + x.idx, src: "stack", layer: x.layer, idx: x.idx, t: unesc(x.text).slice(0, 200), due: "", risk: true, star: !!x.vital, now: !!x.now,
+          score: +x.score || 40, from: "the Stack, " + x.layer + (x.layerName ? " " + unesc(x.layerName) : "") });
       });
     } catch (e) {}
     try {
       var v = window.gmVitalNow ? window.gmVitalNow() : null;
       (v && v.vital ? v.vital : []).forEach(function (x) {
-        add({ id: "vi-" + safe(x.key), src: "vital", key: x.key, t: unesc(x.label) + (x.who ? " (" + unesc(x.who) + ")" : ""), due: "", risk: true, from: "the vital IDs" });
+        add({ id: "vi-" + safe(x.key), src: "vital", key: x.key, t: unesc(x.label) + (x.who ? " (" + unesc(x.who) + ")" : ""), due: "", risk: true, from: "the vital IDs", score: Math.min(80, +x.score || 50) });
+      });
+    } catch (e) {}
+    // Today's own steps (a copy not saved, a money drift, the costliest loan, a ritual due, the quarter): each is today's, so urgent;
+    // the Stack, Inbox and Coming up steps are already above under their own ids
+    try {
+      (window.gmTodayCands ? window.gmTodayCands() : []).forEach(function (x) {
+        var id = String(x.id || ""); if (!id || id === "stack" || /^ib-|^cu-|^habit-/.test(id)) return;
+        add({ id: "td-" + safe(id), src: "today", t: unesc(x.text).slice(0, 200), due: "", now: true, risk: true, score: +x.score || 50, from: "Today's steps",
+          btn: unesc(x.btn || "Open"), gm: x.gm || "", arg: x.arg || "", act: x.act || "" });
+      });
+    } catch (e) {}
+    // money issues REMEDIES flags (Money health): each is a risk to close, with its fixes in Money
+    try {
+      if (window.gmMhScan && window.gmMhCtx && window.P && !window.P.example) window.gmMhScan(window.gmMhCtx()).forEach(function (f) {
+        add({ id: "mh-" + safe(f.issue + (f.pi !== undefined ? "-" + f.pi : "")), src: "money", t: unesc(f.title).slice(0, 200), due: "", risk: true, area: "money",
+          score: f.tier === 1 ? 78 : f.tier === 2 ? 55 : 40, from: "Money health", btn: "See the fixes", gm: "gmMxGo", arg: "money" });
+      });
+    } catch (e) {}
+    // goal steps with no date (a key result not yet reached): tied to a goal, so important
+    try {
+      var okrs = window.S && Array.isArray(window.S.okrs) ? window.S.okrs : [];
+      okrs.forEach(function (o, oi) {
+        if (!o || o.parked) return;
+        (Array.isArray(o.krs) ? o.krs : []).forEach(function (k, ki) {
+          if (!k || k.due || k.dueMs) return;
+          var f = 0; try { f = typeof window.krFrac === "function" ? window.krFrac(k) : +k.v || 0; } catch (e) {}
+          if (f >= 1 || !String(k.t || "").trim()) return;
+          add({ id: "kr-" + oi + "-" + ki, src: "goal", t: unesc(k.t).slice(0, 200), due: "", goal: true, score: 45, from: "your goal " + unesc(o.o || "").slice(0, 40),
+            btn: "Open the goal", gm: "gmMxGo", arg: "okr" });
+        });
       });
     } catch (e) {}
     return out;
@@ -18676,7 +18724,10 @@
     return hit;
   }
   function toast(s) { try { if (typeof window.gmToast === "function") window.gmToast(s); } catch (e) {} }
-  function rerender() { try { if (typeof window.renderAll === "function") window.renderAll(); } catch (e) {} }
+  function rerender() {
+    try { if (typeof window.renderAll === "function") window.renderAll(); } catch (e) {}
+    try { var sh = document.querySelector("#gmOverlay .gm-mx-sheet"); if (sh) sh.innerHTML = mxSheetInner(); } catch (e) {}
+  }
   function short(t) { t = String(t || ""); return t.length > 60 ? t.slice(0, 57) + "…" : t; }
   function markDone(x, t0) {
     if (x.src === "inbox") { var a = G("gm_inbox", []); a.forEach(function (y) { if (y && safe(y.id) === x.ref) y.done = t0; }); S("gm_inbox", a); }
@@ -18755,7 +18806,11 @@
   var ACT = { do: [["done", "Done"]], plan: [["cal", "Add to calendar"], ["done", "Done"]], ask: [["ask", "Ask someone"], ["done", "Done"]], drop: [["defer", "Defer a week"], ["drop", "Drop"]] };
   var _wide = false;
   function rowHTML(x, first) {
-    var acts = ACT[x.q].map(function (a, i) {
+    var own = x.btn && (x.gm || x.act) ? '<button type="button" class="' + (first && x.q === "do" && !_wide ? "btn btn-p gm-mx-b" : "btn-sm gm-mx-b gm-mx-tonal") + '" data-gm="gmMxOwn" data-arg="'
+      + esc(x.id) + '">' + esc(x.btn) + '</button>' : "";
+    var acts = own + ACT[x.q].map(function (a, i) {
+      if (own && i === 0) i = 1;   // the step's own action leads; Done and the rest stay quiet
+      if (own && a[0] === "cal") return "";
       var cls = first && x.q === "do" && i === 0 && !_wide ? "btn btn-p gm-mx-b" : i === 0 ? "btn-sm gm-mx-b gm-mx-tonal" : "gm-quiet gm-mx-b";
       return '<button type="button" class="' + cls + '" data-gm="gmMx" data-arg="' + esc(a[0] + ":" + x.id) + '">' + esc(a[1]) + '</button>';
     }).join("");
@@ -18784,6 +18839,7 @@
     h += '<div class="gm-mx-list" role="list" aria-label="' + esc(cur ? cur.name : "") + '">'
       + (shown.length ? shown.map(function (x, i) { return rowHTML(x, i === 0); }).join("") : '<div class="gm-mx-w">Nothing here. ' + (pick === "do" ? "Nothing is urgent and important today." : "") + '</div>') + '</div>';
     if (rest.length) h += '<details class="gm-mx-later"><summary>Later (' + rest.length + ')</summary><div role="list">' + rest.map(function (x) { return rowHTML(x, false); }).join("") + '</div></details>';
+    if (!opts.wide) h += '<div class="gm-t2-acts"><button type="button" class="gm-quiet gm-mx-b" data-gm="gmMxView" data-arg="do">See all four boxes</button></div>';
     h += '<details class="gm-t2-how gm-mx-how"><summary>How we worked this out</summary><p>Each open step is sorted by two questions: is it urgent, and is it important? This is the Eisenhower matrix.</p><ul>'
       + M.rules.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + '</ul>'
       + (M.resting ? '<p>' + M.resting + (M.resting === 1 ? " step is" : " steps are") + ' deferred or asked for, and come back on their dates.</p>' : "") + '</details>';
@@ -18820,14 +18876,15 @@
     data = data || window.gmTimeData();
     var t0 = isoOf(data.today), first = addDays(t0, -(n - 1)), inR = function (d) { return isoOk(d) && d >= first && d <= t0; };
     var mins = {}, ticks = {}; TE_AREAS.forEach(function (a) { mins[a.k] = 0; ticks[a.k] = 0; });
-    var blocks = 0, tagged = 0, F = data.focus && typeof data.focus === "object" ? data.focus : {};
+    var blocks = 0, tagged = 0, logDeep = 0, F = data.focus && typeof data.focus === "object" ? data.focus : {};
     Object.keys(F).forEach(function (d) { if (inR(d)) blocks += Math.max(0, Math.floor(+F[d] || 0)); });
     (Array.isArray(data.log) ? data.log : []).forEach(function (x) {
       if (!x || !inR(x.d)) return;
       var m = Math.max(0, +x.m || 0), a = mins[x.a] !== undefined ? x.a : "other";
-      mins[a] += m; if (x.w === "focus") tagged += m;
+      if (x.w === "focus") tagged += m;
+      if (a !== "deep") mins[a] += m; else logDeep += m;   // a past block logged by hand as deep work adds to the timer's blocks
     });
-    mins.deep = Math.max(0, blocks * 25 - tagged);
+    mins.deep = Math.max(0, blocks * 25 - tagged) + logDeep;
     var H = data.habits && typeof data.habits === "object" ? data.habits : {};
     Object.keys(H).forEach(function (d) { if (inR(d) && Array.isArray(H[d])) H[d].forEach(function (id) { ticks[habitArea(id)]++; }); });
     var total = 0, tickN = 0; TE_AREAS.forEach(function (a) { total += mins[a.k]; tickN += ticks[a.k]; });
@@ -18871,9 +18928,9 @@
   // The compact pair for the wide overview: the four counts (no buttons) and the donut with one line; the full cards are on Today.
   window.gmMatrixMiniHTML = function () {
     var M = window.gmMatrixNow();
-    return '<div class="gm-mx-mini"><div class="gm-mx-grid" role="list">' + M.quads.map(function (q) {
-      return '<div class="gm-mx-q" role="listitem" data-q="' + q.key + '"><span class="gm-mx-qn">' + esc(q.name) + '</span><span class="gm-mx-qc">' + q.count + (q.count === 1 ? " step" : " steps") + '</span></div>';
-    }).join("") + '</div><button type="button" class="gm-quiet gm-mx-b" data-gm="gmMxOpen">See the steps</button></div>';
+    return '<div class="gm-mx-mini"><div class="gm-mx-grid">' + M.quads.map(function (q) {
+      return '<div class="gm-mx-q" role="button" tabindex="0" data-q="' + q.key + '" data-gm="gmMxView" data-arg="' + q.key + '" aria-label="' + esc(q.name + ": " + q.count + (q.count === 1 ? " step" : " steps") + ", open") + '"><span class="gm-mx-qn">' + esc(q.name) + '</span><span class="gm-mx-qc">' + q.count + (q.count === 1 ? " step" : " steps") + '</span></div>';
+    }).join("") + '</div><button type="button" class="gm-quiet gm-mx-b" data-gm="gmMxView" data-arg="do">See the steps</button></div>';
   };
   window.gmMxOpen = function () {
     S("gm_more_today", true);
@@ -18897,14 +18954,15 @@
       + '<thead><tr><th scope="col">Area</th><th scope="col">Time</th><th scope="col">Habits ticked</th></tr></thead><tbody>'
       + T.rows.map(function (x) { return '<tr data-area="' + x.key + '"><th scope="row"><i class="gm-te-sw" style="background:' + x.color + '"></i>' + esc(x.name) + '</th><td>' + esc(teFmt(x.mins)) + '</td><td>' + (T.example ? "–" : x.ticks) + '</td></tr>'; }).join("")
       + '</tbody></table></div>';
-    if (T.example) {
+    if (T.example && !opts.sheet) {
       h += '<div class="gm-t2-why">Every figure here will be your own: finished focus blocks, reviews done and habits ticked. Nothing is guessed.</div>'
         + '<div class="gm-t2-acts"><button type="button" class="btn-sm gm-mx-b gm-mx-tonal" data-gm="gmFocusStart" data-arg="Deep work">Start a 25-minute focus</button></div>';
     }
     if (T.best) h += '<div class="gm-te-best">Your best hours for deep work: the ' + esc(T.best.hours) + ', from ' + T.checks + ' energy check-ins.</div>';
     else h += '<div class="gm-te-best gm-te-invite">Your best hours for deep work show after three energy check-ins (one tap a day, optional; ' + T.checks + ' so far).'
-      + (opts.wide ? '<span class="gm-te-taps">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" class="gm-quiet gm-mx-b" aria-label="Energy ' + n + ' of 5" data-gm="gmEnergyTap" data-arg="' + n + '">' + n + '</button>'; }).join("") + '</span>' : " Tap Energy today, just above.") + '</div>';
-    if (T.issues.length && window.gmRemBlockHTML) T.issues.slice(0, 1).forEach(function (is) { try { h += window.gmRemBlockHTML(is.issue, Object.assign({ key: "te", plain: true }, is.ctx)); } catch (e) {} });
+      + (opts.sheet ? "" : opts.wide ? '<span class="gm-te-taps">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" class="gm-quiet gm-mx-b" aria-label="Energy ' + n + ' of 5" data-gm="gmEnergyTap" data-arg="' + n + '">' + n + '</button>'; }).join("") + '</span>' : " Tap Energy today, just above.") + '</div>';
+    if (!opts.sheet && !opts.wide) h += '<div class="gm-t2-acts"><button type="button" class="gm-quiet gm-mx-b" data-gm="gmTeView">Open the detail</button></div>';
+    if (!opts.sheet && T.issues.length && window.gmRemBlockHTML) T.issues.slice(0, 1).forEach(function (is) { try { h += window.gmRemBlockHTML(is.issue, Object.assign({ key: "te", plain: true }, is.ctx)); } catch (e) {} });
     h += '<details class="gm-t2-how gm-te-how"><summary>How we worked this out</summary><ul>'
       + '<li>Deep work: each finished 25-minute focus block, unless you gave it to Health, Family or Learning.</li>'
       + '<li>Planning and reviews: each review you mark done, at its set length (the Sunday Pulse is 20 minutes).</li>'
@@ -18913,6 +18971,181 @@
       + '<li>Nothing else is guessed, and nothing leaves this device.</li></ul></details>';
     return h + '</div>';
   };
+
+  // ── the full views (owner 2026-12-22: "after I click the Eisenhower matrix I must be able to see the highest priority work"):
+  // a sheet on every screen (gmSheet: Close, Back, Escape and a tap outside all close it), built from the same engines ──
+  var _mxFocusQ = "";
+  function mxSheetInner() {
+    var M = window.gmMatrixNow(), saved = _wide; _wide = false;
+    var h = '<h2 class="gm-mx-sh-h">What to do first</h2>';
+    if (_last && Date.now() - _last.at <= 120000) h += '<div class="gm-mx-undo" role="status"><span>' + esc(VERB_DONE[_last.verb] + ": " + short(_last.t)) + '</span><button type="button" class="gm-quiet gm-mx-b" data-gm="gmMx" data-arg="undo">Undo</button></div>';
+    if (!M.total) h += '<p class="gm-mx-w">Nothing open to sort. Note one thing on your mind and it lands here, sorted for you.</p><button type="button" class="btn-sm gm-mx-b gm-mx-tonal" data-gm="gmMxGo" data-arg="inbox">Note one thing</button>';
+    if (M.top) h += '<section class="gm-mx-next" aria-label="Your next action"><div class="gm-t2-k">Your next action · the highest risk first</div>' + rowHTML(M.top, true) + '</section>';
+    M.quads.forEach(function (q) {
+      var items = q.key === "do" ? q.items.slice(M.top ? 1 : 0) : q.items, shown = q.key === "do" ? items : items.slice(0, 5), rest = q.key === "do" ? [] : items.slice(5);
+      h += '<section class="gm-mx-sec" data-q="' + q.key + '" aria-label="' + esc(q.name) + '"><h3 class="gm-mx-sec-h">' + esc(q.name) + ' <span class="gm-mx-w">· ' + q.count + (q.count === 1 ? " step" : " steps") + ', ' + esc(q.line) + '</span></h3>'
+        + '<div role="list">' + (shown.length ? shown.map(function (x) { return rowHTML(x, false); }).join("") : '<p class="gm-mx-w">' + (q.key === "do" && M.top ? "Nothing else is urgent and important." : "Nothing here.") + '</p>') + '</div>'
+        + (rest.length ? '<details class="gm-mx-later"><summary>Later (' + rest.length + ')</summary><div role="list">' + rest.map(function (x) { return rowHTML(x, false); }).join("") + '</div></details>' : "")
+        + '</section>';
+    });
+    h += '<details class="gm-t2-how gm-mx-how"><summary>How we worked this out</summary><ul>' + M.rules.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + '</ul></details>';
+    _wide = saved;
+    return h;
+  }
+  window.gmMxSheetHTML = mxSheetInner;
+  window.gmMxView = function (q) {
+    if (typeof window.gmSheet !== "function") return false;
+    _mxFocusQ = MX_Q.some(function (z) { return z.k === q; }) ? q : "";
+    window.gmSheet('<div class="gm-mx-sheet">' + mxSheetInner() + '</div>', { label: "What to do first" });
+    if (_mxFocusQ) { var sec = document.querySelector('#gmOverlay .gm-mx-sec[data-q="' + _mxFocusQ + '"]'); if (sec) { try { sec.scrollIntoView({ block: "start" }); } catch (e) {} sec.setAttribute("data-focus", "1"); } }
+    return true;
+  };
+  // a step's own place: close the sheet, open the tab (Money opens on Money health)
+  // a step's own action (Today's "Save a copy", Money health's fixes, a goal): the sheet closes first, then it runs as Today runs it
+  window.gmMxOwn = function (id) {
+    var x = findItem(String(id || "")); if (!x) return false;
+    try { if (typeof window.gmClose === "function" && document.getElementById("gmOverlay")) window.gmClose(); } catch (e) {}
+    if (x.gm && /^gm[A-Za-z0-9_]*$/.test(x.gm) && typeof window[x.gm] === "function") { x.arg ? window[x.gm](x.arg) : window[x.gm](); return true; }
+    if (x.act && typeof window.gmOvAct === "function") { window.gmOvAct(x.act); return true; }
+    return false;
+  };
+  window.gmMxGo = function (tab) {
+    tab = String(tab || ""); if (!/^[a-z]+$/.test(tab)) return;
+    try { if (typeof window.gmClose === "function") window.gmClose(); } catch (e) {}
+    if (typeof window.gmNavGo === "function") window.gmNavGo(tab); else if (typeof goTab === "function") goTab(tab);
+    if (tab === "money") setTimeout(function () { try { if (window.gmCalmGo) window.gmCalmGo(".gm-mh"); } catch (e) {} }, 60);
+  };
+
+  // Time and energy, in full: the split with its base, the focus sessions, best hours, the fixes, and three ways to add data now
+  var TE_TAG = [["deep", "Deep work"], ["health", "Health"], ["family", "Family"], ["learn", "Learning"]];
+  var _teLog = null;   // logging a past block, one fact at a time: { a: area } then the minutes
+  function teSessions(T) {
+    var D = window.gmTimeData(), out = [];
+    for (var i = 0; i < T.days; i++) {
+      var d = addDays(T.to, -i), n = Math.max(0, Math.floor(+(D.focus || {})[d] || 0)), hrs = Array.isArray((D.focusAt || {})[d]) ? D.focusAt[d] : [];
+      var logged = (Array.isArray(D.log) ? D.log : []).filter(function (x) { return x && x.d === d && (x.w === "logged" || x.w === "focus"); });
+      if (!n && !logged.length) continue;
+      var say = parse(d).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }), parts = [];
+      if (n) parts.push(n + (n === 1 ? " focus block" : " focus blocks") + (hrs.length ? " (started at " + hrs.map(function (h) { return h + ":00"; }).join(", ") + ")" : ""));
+      logged.filter(function (x) { return x.w === "logged"; }).forEach(function (x) { parts.push(teFmt(x.m) + " logged for " + ((TE_TAG.filter(function (t) { return t[0] === x.a; })[0] || [0, "Other"])[1])); });
+      out.push('<li><b>' + esc(say) + '</b> · ' + esc(parts.join("; ")) + '</li>');
+    }
+    return out;
+  }
+  function teSheetInner() {
+    var T = window.gmTimeEnergy(7), h = '<h2 class="gm-mx-sh-h">Time and energy · the last 7 days</h2>';
+    if (T.example) h += '<p class="gm-te-best gm-te-new">This shows where your week\u2019s time goes, by area, once you record some: start a focus block, log one you did, or tap your energy. Until then, an example week:</p>';
+    var body = window.gmTimeEnergyHTML({ wide: true, sheet: true });
+    h += body;
+    var ses = T.example ? [] : teSessions(T);
+    h += '<section class="gm-te-sec" aria-label="Focus sessions"><h3 class="gm-mx-sec-h">Focus sessions</h3>' + (ses.length ? '<ul class="gm-te-ses">' + ses.join("") + '</ul>' : '<p class="gm-mx-w">None in the last 7 days yet.</p>') + '</section>';
+    h += '<section class="gm-te-sec gm-te-add" aria-label="Add to it now"><h3 class="gm-mx-sec-h">Add to it now</h3>'
+      + '<div class="gm-t2-k">Start a 25-minute focus, for</div><div class="gm-te-row" data-te-act="start">' + TE_TAG.map(function (t) {
+        return '<button type="button" class="btn-sm gm-mx-b gm-mx-tonal" data-gm="gmTeFocus" data-arg="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join("") + '</div>';
+    if (!_teLog) h += '<div class="gm-t2-k">Log a focus block you already did</div><div class="gm-te-row" data-te-act="log"><button type="button" class="btn-sm gm-mx-b gm-mx-tonal" data-gm="gmTeLog" data-arg="begin">Log a past block</button></div>';
+    else if (!_teLog.a) h += '<div class="gm-t2-k">Log a past block: which area?</div><div class="gm-te-row" data-te-act="log">' + TE_TAG.map(function (t) {
+        return '<button type="button" class="btn-sm gm-mx-b gm-mx-tonal" data-gm="gmTeLog" data-arg="area:' + t[0] + '">' + esc(t[1]) + '</button>'; }).join("") + '<button type="button" class="gm-quiet gm-mx-b" data-gm="gmTeLog" data-arg="cancel">Cancel</button></div>';
+    else h += '<div class="gm-t2-k">Log a past block: how long, today?</div><div class="gm-te-row" data-te-act="log">' + [15, 25, 50, 90].map(function (m) {
+        return '<button type="button" class="btn-sm gm-mx-b gm-mx-tonal" data-gm="gmTeLog" data-arg="min:' + m + '">' + m + ' min</button>'; }).join("") + '<button type="button" class="gm-quiet gm-mx-b" data-gm="gmTeLog" data-arg="cancel">Cancel</button></div>';
+    var en = (G("gm_energy", {}) || {})[isoOf(new Date())] || 0;
+    h += '<div class="gm-t2-k">Your energy right now (one tap, optional)</div><div class="gm-te-row" data-te-act="energy">' + [1, 2, 3, 4, 5].map(function (n) {
+      return '<button type="button" class="gm-quiet gm-mx-b" aria-pressed="' + (en === n) + '" aria-label="Energy ' + n + ' of 5" data-gm="gmTeEnergy" data-arg="' + n + '">' + n + '</button>'; }).join("") + '</div></section>';
+    if (T.issues.length && window.gmRemBlockHTML) h += '<section class="gm-te-sec" aria-label="Fixes"><h3 class="gm-mx-sec-h">What would help</h3>' + T.issues.map(function (is) {
+      try { return window.gmRemBlockHTML(is.issue, Object.assign({ key: "tes", plain: true }, is.ctx)); } catch (e) { return ""; } }).join("") + '</section>';
+    return h;
+  }
+  window.gmTeSheetHTML = teSheetInner;
+  function teRefresh() { try { var sh = document.querySelector("#gmOverlay .gm-te-sheet"); if (sh) sh.innerHTML = teSheetInner(); } catch (e) {} }
+  window.gmTeView = function () {
+    if (typeof window.gmSheet !== "function") return false;
+    _teLog = null; window.gmSheet('<div class="gm-te-sheet">' + teSheetInner() + '</div>', { label: "Time and energy" }); return true;
+  };
+  window.gmTeFocus = function (a) {
+    var t = (TE_TAG.filter(function (x) { return x[0] === a; })[0] || TE_TAG[0])[1];
+    try { if (typeof window.gmClose === "function") window.gmClose(); } catch (e) {}
+    if (typeof window.gmFocusStart === "function") window.gmFocusStart(t);
+  };
+  window.gmTeLog = function (arg) {
+    arg = String(arg || "");
+    if (arg === "begin") _teLog = {};
+    else if (arg === "cancel") _teLog = null;
+    else if (/^area:(deep|health|family|learn)$/.test(arg) && _teLog) _teLog.a = arg.slice(5);
+    else if (/^min:\d{1,3}$/.test(arg) && _teLog && _teLog.a) {
+      var m = Math.min(240, +arg.slice(4)), tl = G("gm_time_log", []); if (!Array.isArray(tl)) tl = [];
+      tl.push({ d: isoOf(new Date()), m: m, a: _teLog.a, w: "logged" }); S("gm_time_log", tl.slice(-200));
+      toast(m + " minutes logged for " + (TE_TAG.filter(function (x) { return x[0] === _teLog.a; })[0] || [0, "Other"])[1] + ".");
+      _teLog = null; rerender();
+    }
+    teRefresh();
+  };
+  window.gmTeEnergy = function (n) { if (typeof window.gmEnergyTap === "function") window.gmEnergyTap(n); teRefresh(); };
+
+  /* ── The overview opens its places (owner 2026-12-22: "if someone clicks Career, Money ... Home tiles, nothing happens"). One
+     handler for every card, tile, count, row and milestone on the wide overview: a click anywhere on it, or Enter or Space on it,
+     opens the screen that owns the figure. A control inside a card (a tick, a capture button) keeps its own action. ── */
+  var AREA_TAB = { money: "money", career: "career", health: "cal" };
+  function ovNav(tab) { if (typeof window.gmNavGo === "function") window.gmNavGo(tab); else if (typeof goTab === "function") goTab(tab); }
+  function ovAfter(fn) { setTimeout(function () { try { fn(); } catch (e) {} }, 30); }
+  function ovFocusEl(el) { if (!el) return; try { el.scrollIntoView({ block: "center" }); } catch (e) {} var f = el.matches && el.matches("button, input, select") ? el : el.querySelector("button, input, select") || el; if (!f.hasAttribute("tabindex") && f === el) el.setAttribute("tabindex", "-1"); try { f.focus({ preventScroll: true }); } catch (e) {} }
+  function wheelArea(i) {   // the Wheel, with that area's row open and focused
+    ovNav("wheel");
+    ovAfter(function () {
+      var d = document.querySelector("#sections details.ws-fold"); if (d) d.open = true;
+      var r = document.getElementById("wrow" + i), row = r && r.closest ? r.closest(".ws-row") : null;
+      [].forEach.call(document.querySelectorAll("#sections [data-ov-area]"), function (x) { x.removeAttribute("data-ov-area"); });
+      if (row) { row.setAttribute("data-ov-area", "1"); ovFocusEl(row); }
+    });
+  }
+  function weekDoneSheet() {
+    var out = [], since = addDays(isoOf(new Date()), -6), S0 = window.S && window.S.daily ? window.S.daily : {};
+    var name = {}; try { (window.HABITS || []).forEach(function (h) { name[h.id] = h.name; }); } catch (e) {}
+    try { if (typeof HABITS !== "undefined") HABITS.forEach(function (h) { name[h.id] = h.name; }); } catch (e) {}
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(isoOf(new Date()), -i), a = Array.isArray(S0[d]) ? S0[d] : [];
+      if (a.length) out.push('<li><b>' + esc(parse(d).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })) + '</b> · ' + esc(a.map(function (id) { return name[id] || "a habit of yours"; }).join(", ")) + '</li>');
+    }
+    G("gm_inbox", []).forEach(function (x) { if (x && x.done && String(x.done) >= since && x.kind !== "note") out.push('<li><b>Done</b> · ' + esc(unesc(x.next || x.t)) + '</li>'); });
+    window.gmSheet('<div class="gm-ov-week-sheet"><h2 class="gm-mx-sh-h">Done this week</h2>' + (out.length ? '<ul class="gm-te-ses">' + out.join("") + '</ul>'
+      : '<p class="gm-mx-w">Nothing ticked yet this week. One tick on the daily three starts it.</p>')
+      + '<button type="button" class="btn-sm gm-mx-b gm-mx-tonal" data-gm="gmMxGo" data-arg="today">Open Today</button></div>', { label: "Done this week" });
+  }
+  window.gmOvGo = function (arg) {
+    var m = /^([a-z]+)(?::([a-z0-9]+))?$/.exec(String(arg || "")); if (!m) return false;
+    var k = m[1], v = m[2] || "";
+    if (k === "area") {
+      var dims = typeof WHEEL_DIMS !== "undefined" ? WHEEL_DIMS : [], i = -1;
+      dims.forEach(function (d, j) { if (d[0] === v) i = j; });
+      if (i < 0) return false;
+      var O = window.gmOverview ? window.gmOverview() : null, a = O ? O.areas.filter(function (x) { return x.key === v; })[0] : null;
+      if (a && a.v === null && typeof window.gmWheelRescore === "function") { window.gmWheelRescore(i); return true; }   // not scored: the three taps, for this area
+      if (AREA_TAB[v]) ovNav(AREA_TAB[v]); else wheelArea(i);
+      return true;
+    }
+    if (k === "life") { ovNav("wheel"); return true; }
+    if (k === "today") { ovNav("today"); return true; }
+    if (k === "week") { if (v === "on") ovNav("okr"); else if (v === "need") ovNav("today"); else weekDoneSheet(); return true; }
+    if (k === "money") { ovNav("money"); return true; }
+    if (k === "fi") { ovNav("life"); ovAfter(function () { ovFocusEl(document.querySelector("#sections .gm-hero, #sections .sx-hero, #sections .section.active")); }); return true; }
+    if (k === "okr") { ovNav("okr"); return true; }
+    if (k === "goal") { ovNav("okr"); ovAfter(function () { var g = document.getElementById("og" + v); ovFocusEl(g ? g.closest(".okr-card") || g : null); }); return true; }
+    if (k === "deadlines") { ovNav("deadlines"); return true; }
+    if (k === "tl") {
+      var T = window.gmOverview ? window.gmOverview().timeline : [], x = T[+v]; if (!x) { ovNav("deadlines"); return true; }
+      if (x.from === "Goal") ovNav("okr"); else if (x.from === "Career") ovNav("career");
+      else if (x.from === "Your world") { S("gm_more_today", true); ovNav("today"); ovAfter(function () { ovFocusEl(document.querySelector("#sections .gm-cu")); }); }
+      else ovNav("deadlines");
+      return true;
+    }
+    if (k === "mx") return window.gmMxView(v || "do");
+    if (k === "te") return window.gmTeView();
+    return false;
+  };
+  // Enter or Space on a tile that is not a native button acts like a click (role="button" elements)
+  if (typeof document !== "undefined") document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var el = e.target; if (!el || !el.getAttribute || !el.hasAttribute("data-gm") || (el.getAttribute("role") !== "button" && !el.hasAttribute("data-ov-go")) || /^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName)) return;
+    e.preventDefault(); el.click();
+  });
 
   // ── the look: shared tokens only (glass-and-clarity); every target 44 px; the chosen box in the soft blue ──
   try {
@@ -18951,7 +19184,10 @@
       // the rail for the wide overview's grid (queue lifeos-wide-matrix-energy): a half row each, a third of the narrower grid
       + ".sx-ov .sx-ov-mx,.sx-ov .sx-ov-te{--sx-ov-span:6}"
       + "@media (max-width:1279px){.sx-ov .sx-ov-mx,.sx-ov .sx-ov-te{--sx-ov-span:3}}"
-      + ".gm-mx-mini .gm-mx-q{min-height:56px;cursor:default}.gm-mx-mini .gm-mx-grid{margin:4px 0 8px}"
+      + "#sections [data-ov-go],#sections .gm-mx-mini .gm-mx-q{cursor:pointer}"
+      + "#sections [data-ov-go]:focus-visible,.gm-mx-mini .gm-mx-q:focus-visible{outline:2px solid var(--sx-sel-solid);outline-offset:2px}"
+      + "#sections [data-ov-area]{box-shadow:inset 0 0 0 2px var(--sx-sel-solid);border-radius:10px}"
+      + ".gm-mx-mini .gm-mx-q{min-height:56px}.gm-mx-mini .gm-mx-grid{margin:4px 0 8px}"
       + ".gm-te-mini{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.gm-te-mini .gm-te-donut{flex:0 0 112px;width:112px;height:112px}.gm-te-mini .gm-te-best{flex:1 1 160px}"
       + "@media (max-width:700px){.gm-mx-w,.gm-te-best,.gm-te-tab{font-size:15px}}";
     (document.head || document.documentElement).appendChild(st);
