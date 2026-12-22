@@ -204,3 +204,13 @@ def test_workflow_contexts_are_allowed_where_used():
                         break
                     assert "runner." not in body, f"{wf}: {body.strip()}"
 
+
+
+def test_items_wait_until_what_they_build_on_is_on_main(tmp_path):
+    from tools import dispatcher as d
+    (tmp_path / "a.js").write_text("window.gmTicket = {}", encoding="utf-8")
+    assert d.deps_met({"after_main": [["a.js", "WINDOW.GMTICKET ="]]}, tmp_path)
+    assert not d.deps_met({"after_main": [["a.js", "gmTicketKey"]]}, tmp_path)
+    assert not d.deps_met({"after_main": [["missing.js", "x"]]}, tmp_path)
+    assert not d.deps_met({"after_main": [["a.js"]]}, tmp_path)          # malformed: waits
+    assert d.deps_met({}, tmp_path)

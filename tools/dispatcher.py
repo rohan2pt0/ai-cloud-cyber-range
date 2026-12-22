@@ -75,6 +75,22 @@ def rank(items: list[dict], today: dt.date, budget: dict) -> list[dict]:
 
 # ---------------------------------------------------------------- the ladder ----------------------------------------------
 
+def deps_met(item: dict, root: pathlib.Path | None = None) -> bool:
+    """An item waits until the code it builds on is on main: each after_main entry is [path, text], met when the file exists
+    and holds the text (case ignored). The briefs that build on one another queue themselves this way, so no session has to
+    remember the order (owner 2026-12-22: Claude must never be the single point of failure)."""
+    base = root or pathlib.Path(__file__).resolve().parent.parent
+    for entry in item.get("after_main", []) or []:
+        try:
+            path, text = entry
+            f = base / path
+            if not f.is_file() or str(text).lower() not in f.read_text(encoding="utf-8", errors="ignore").lower():
+                return False
+        except (TypeError, ValueError, OSError):
+            return False                               # a malformed entry waits: never build on a guess
+    return True
+
+
 def task_text(item: dict) -> str:
     """The words handed to the builder: the item's own brief when it has one, else its ask and its next step."""
     return item.get("brief") or f"{item.get('ask', '')}. Next step: {item.get('next', '')}"
@@ -189,7 +205,7 @@ def plan(queue: dict, budget: dict, state: dict, today: dt.date, decide=None, br
         cap_note = ""
     share = state.get("claude_share")
     over = share is not None and share > budget.get("claude_share_max", 0.2)
-    p = {"builds": [], "rung0": [j["id"] for j in budget.get("rung0_jobs", [])], "claude": [], "needs_brief": [], "held": [],
+    p = {"builds": [], "rung0": [j["id"] for j in budget.get("rung0_jobs", [])], "claude": [], "needs_brief": [], "held": [], "waiting": [],
          "budget": {"in_flight": len(in_flight), "in_flight_max": budget.get("in_flight_builds", 1), "build_prs": build_prs,
                     "open_pr_cap": budget.get("open_pr_cap", 4), "provider_use": used, "provider_caps": budget.get("provider_daily_runs", {}),
                     "health": state.get("health"), "claude_share": share, "claude_share_max": budget.get("claude_share_max", 0.2),
@@ -198,6 +214,9 @@ def plan(queue: dict, budget: dict, state: dict, today: dt.date, decide=None, br
         iid = item["id"]
         h = hist.get(iid, {"fails": {}, "in_flight": False, "green": ""})
         if iid in in_review or h["in_flight"] or iid in merged or iid in just_ended:
+            continue
+        if not deps_met(item):
+            p["waiting"].append(iid)                   # what it builds on is not on main yet
             continue
         if h["green"] and (today - (_date(h["green"]) or today)).days <= 3:
             continue                                   # built green lately; its PR is being looked at
