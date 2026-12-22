@@ -1,0 +1,1 @@
+Agent tickets spec: what the Life OS takes from Doot (the ticket, code-drawn consent card, T0-T4 tiers, yes/no facts, one-tap revoke) and the same tickets for our own build agents; queue items ticket-* and lifeos-jan1-ready.
