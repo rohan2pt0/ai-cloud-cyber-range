@@ -781,3 +781,4 @@ html body.gm-glass #dash>header.sx-glass.sx-glass{background-color:rgb(var(--sx-
 html body.gm-glass #dash>header.sx-glass .hdr-btn{color:var(--sx-glass-ink)!important;background:var(--sx-glass-well)!important;border-color:var(--sx-glass-hair)!important}
 @media (prefers-reduced-transparency: reduce){html body.gm-glass #dash>header.sx-glass.sx-glass{background-color:var(--sx-glass-solid)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 html body.gm-glass #dash>header.sx-glass>:is(div:not(.logo),.sx-live-cv){display:none!important}
+body.gm-glass #sxAura{display:none!important}
