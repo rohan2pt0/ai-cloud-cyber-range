@@ -1,0 +1,1 @@
+Life OS: every Thought for today now fits Today's word budget on any day (five long lines shortened, a 24-word cap in the visual budget held by test365, and the clutter audit sweeps every thought) (lifeos-thought-cap).
