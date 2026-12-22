@@ -2854,6 +2854,213 @@
     return { issue: issueId, fixes: fixes, guards: guards, notes: notes, warns: warns };
   };
   window.GM_REMEDIES = REMEDIES;
+  /* ── The ticket engine (owner 2026-12-22; queue id ticket-engine, slice 1 of 5): an agent may act only inside a ticket
+     the person set once — a purpose, an amount cap, a count and an expiry — and code says allow, ask or deny. Pure: the
+     same fields give the same ticket hash whatever the key order, tier() maps an action to T0 to T4 by a fixed table, and
+     check() reads the device's revoked ids (gm_tickets holds those only) without changing the ticket or calling AI. */
+  var TKT_T2_MAX_INR = 5000;
+  var TKT_TIER = {
+    read: "T0", view: "T0", list: "T0", search: "T0", summarize: "T0", summary: "T0",
+    note: "T1", reminder: "T1", draft: "T1", task: "T1", plan: "T1",
+    payments: "T2", payment: "T2",
+    transfer: "T3", delete: "T3", share: "T3", submit: "T3", sign: "T3", trade: "T3",
+    will: "T4", property: "T4", nomination: "T4", vote: "T4"
+  };
+  var TKT_FIELDS = {
+    read: ["type", "target"], view: ["type", "target"], list: ["type", "target"], search: ["type", "query"],
+    summarize: ["type", "target"], summary: ["type", "target"],
+    note: ["type", "target", "text"], reminder: ["type", "target", "text", "when"], draft: ["type", "target", "text"],
+    task: ["type", "target", "text"], plan: ["type", "target", "text"],
+    payments: ["type", "amount_inr", "payee", "new_payee"], payment: ["type", "amount_inr", "payee", "new_payee"],
+    transfer: ["type", "amount_inr", "payee", "target"], delete: ["type", "target"], share: ["type", "target"],
+    submit: ["type", "target", "text"], sign: ["type", "target"], trade: ["type", "amount_inr", "target"],
+    will: [], property: [], nomination: [], vote: []
+  };
+  function tktNorm(v) {
+    if (v === null || typeof v !== "object") return v;
+    if (Array.isArray(v)) return v.map(tktNorm);
+    var o = {};
+    Object.keys(v).sort().forEach(function (k) { if (v[k] !== undefined) o[k] = tktNorm(v[k]); });
+    return o;
+  }
+  // A ticket is signed, not just hashed: HMAC-SHA256 under a key that stays on this device. An unkeyed hash can be
+  // recomputed by whoever edits a ticket, so it proves nothing. SHA-256 is written here (FIPS 180-4) so signing stays
+  // synchronous and works offline in every browser. Test vectors in test368.js.
+  var TKT_SHA_K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,
+    0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,
+    0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,
+    0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,
+    0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  function tktSha256(msg) {                   // msg: Uint8Array -> Uint8Array(32)
+    var l = msg.length, padLen = ((l + 9 + 63) >> 6) << 6, buf = new Uint8Array(padLen), t, i;
+    buf.set(msg); buf[l] = 0x80;
+    var bits = l * 8, hi = Math.floor(bits / 4294967296), lo = bits >>> 0;
+    buf[padLen - 8] = hi >>> 24; buf[padLen - 7] = hi >>> 16; buf[padLen - 6] = hi >>> 8; buf[padLen - 5] = hi;
+    buf[padLen - 4] = lo >>> 24; buf[padLen - 3] = lo >>> 16; buf[padLen - 2] = lo >>> 8; buf[padLen - 1] = lo;
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var W = new Array(64);
+    for (var off = 0; off < padLen; off += 64) {
+      for (t = 0; t < 16; t++) W[t] = (buf[off + 4 * t] << 24) | (buf[off + 4 * t + 1] << 16) | (buf[off + 4 * t + 2] << 8) | buf[off + 4 * t + 3];
+      for (t = 16; t < 64; t++) {
+        var x = W[t - 15], y = W[t - 2];
+        var s0 = ((x >>> 7) | (x << 25)) ^ ((x >>> 18) | (x << 14)) ^ (x >>> 3);
+        var s1 = ((y >>> 17) | (y << 15)) ^ ((y >>> 19) | (y << 13)) ^ (y >>> 10);
+        W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (t = 0; t < 64; t++) {
+        var S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+        var ch = (e & f) ^ (~e & g);
+        var T1 = (h + S1 + ch + TKT_SHA_K[t] + W[t]) | 0;
+        var S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var T2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + T1) | 0; d = c; c = b; b = a; a = (T1 + T2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var out = new Uint8Array(32);
+    for (i = 0; i < 8; i++) { out[4 * i] = H[i] >>> 24; out[4 * i + 1] = H[i] >>> 16; out[4 * i + 2] = H[i] >>> 8; out[4 * i + 3] = H[i]; }
+    return out;
+  }
+  function tktBytes(s) {                      // UTF-8 bytes of a string, without TextEncoder (not in every test host)
+    var u = unescape(encodeURIComponent(String(s))), a = new Uint8Array(u.length);
+    for (var i = 0; i < u.length; i++) a[i] = u.charCodeAt(i);
+    return a;
+  }
+  function tktHex(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += ("0" + bytes[i].toString(16)).slice(-2); return s; }
+  function tktHmac(key, text) {               // HMAC-SHA256 (RFC 2104): key and text as bytes; returns hex
+    var k = new Uint8Array(64), data = tktBytes(text), i;
+    if (key.length > 64) k.set(tktSha256(key)); else k.set(key);
+    var inner = new Uint8Array(64 + data.length), outer = new Uint8Array(96);
+    for (i = 0; i < 64; i++) { inner[i] = k[i] ^ 0x36; outer[i] = k[i] ^ 0x5c; }
+    inner.set(data, 64);
+    outer.set(tktSha256(inner), 64);
+    return tktHex(tktSha256(outer));
+  }
+  function tktKey() {                         // this device's ticket key: 32 random bytes, kept here; null if none can be made
+    try {
+      var hex = localStorage.getItem("gm_ticket_key");
+      if (!hex || !/^[0-9a-f]{64}$/.test(hex)) {
+        var cr = (typeof window !== "undefined" && window.crypto) || (typeof crypto !== "undefined" ? crypto : null);
+        if (!cr || !cr.getRandomValues) return null;
+        var r = new Uint8Array(32); cr.getRandomValues(r); hex = tktHex(r);
+        localStorage.setItem("gm_ticket_key", hex);
+      }
+      var k = new Uint8Array(32);
+      for (var i = 0; i < 32; i++) k[i] = parseInt(hex.substr(2 * i, 2), 16);
+      return k;
+    } catch (e) { return null; }
+  }
+  function tktSign(t) {                       // HMAC over every signed field, the usage counter included; null without a key
+    var k = tktKey();
+    return k ? "tkt-" + tktHmac(k, JSON.stringify(tktNorm(tktBase(t)))) : null;
+  }
+  function tktTime(v) {
+    if (v === null || v === undefined) return NaN;
+    if (v instanceof Date) return v.getTime();
+    if (typeof v === "number") return v;
+    return Date.parse(String(v));
+  }
+  function tktId(t) { return typeof t === "string" ? t : (t && typeof t === "object" ? (t.hash || t.id || "") : ""); }
+  function tktRevokedIds() {
+    var a = G("gm_tickets", []);
+    return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }) : [];
+  }
+  function tktBase(t) {
+    var b = { purpose: String(t.purpose == null ? "" : t.purpose),
+      scopes: t.scopes && typeof t.scopes === "object" ? t.scopes : {},
+      expiry: t.expiry == null ? "" : String(t.expiry) };
+    if (Object.prototype.hasOwnProperty.call(t, "payees")) b.payees = t.payees;
+    if (Object.prototype.hasOwnProperty.call(t, "used")) b.used = t.used;      // signed too: a reset counter must not verify
+    return b;
+  }
+  window.gmTicket = {
+    T2_MAX_INR: TKT_T2_MAX_INR,
+    TIER: TKT_TIER,
+    tier: function (action) {
+      var t = typeof action === "string" ? action : (action && action.type);
+      return Object.prototype.hasOwnProperty.call(TKT_TIER, t) ? TKT_TIER[t] : "T4";
+    },
+    make: function (input) {
+      input = input && typeof input === "object" ? input : {};
+      var expMs = tktTime(input.expiry);
+      var exp = isFinite(expMs) ? new Date(expMs).toISOString() : "";
+      var scopes = input.scopes && typeof input.scopes === "object" ? tktNorm(input.scopes) : {};
+      var ticket = { purpose: String(input.purpose == null ? "" : input.purpose), scopes: scopes, expiry: exp };
+      if (input.payees !== undefined) {
+        ticket.payees = Array.isArray(input.payees) ? input.payees.filter(function (x) { return typeof x === "string"; }) : [];
+      }
+      ticket.used = { count: 0, amount_inr: 0 };
+      ticket.hash = tktSign(ticket) || "";     // no device key: the ticket exists but check() denies it (fails closed)
+      ticket.id = ticket.hash;
+      return ticket;
+    },
+    sign: function (ticket) {                   // re-sign after a change the code made itself (for example a used-counter update)
+      var s = ticket && typeof ticket === "object" ? tktSign(ticket) : null;
+      if (!s) return null;
+      ticket.hash = s; ticket.id = s;
+      return ticket;
+    },
+    check: function (ticket, action, now) {
+      if (!ticket || typeof ticket !== "object" || Array.isArray(ticket) || typeof ticket.hash !== "string" || !ticket.hash) return "deny";
+      var sig = tktSign(ticket);
+      if (!sig || sig !== ticket.hash) return "deny";
+      if (tktRevokedIds().indexOf(ticket.hash) >= 0) return "deny";
+      var exp = tktTime(ticket.expiry), ts = now === undefined ? Date.now() : tktTime(now);
+      if (!isFinite(exp) || !isFinite(ts) || ts > exp) return "deny";
+      if (!action || typeof action !== "object" || Array.isArray(action)) return "deny";
+      var type = action.type;
+      if (typeof type !== "string" || !type || !Object.prototype.hasOwnProperty.call(TKT_FIELDS, type)) return "deny";
+      var tier = TKT_TIER[type];
+      if (tier === "T4") return "deny";
+      var allowed = TKT_FIELDS[type], keys = Object.keys(action);
+      for (var i = 0; i < keys.length; i++) if (allowed.indexOf(keys[i]) < 0) return "deny";
+      if (tier === "T0" || tier === "T1") return "allow";
+      if (tier === "T3") return "ask";
+      var sc = ticket.scopes && ticket.scopes.payments;
+      if (!sc || typeof sc !== "object" || Array.isArray(sc)) return "deny";
+      if (typeof action.payee !== "string" || !action.payee) return "deny";
+      var amount = action.amount_inr;
+      if (typeof amount !== "number" || !isFinite(amount) || amount < 0) return "deny";
+      var maxInr = sc.max_inr, maxCount = sc.max_count;
+      if (typeof maxInr !== "number" || !isFinite(maxInr) || typeof maxCount !== "number" || !isFinite(maxCount)) return "deny";
+      var usedCount = 0, usedAmount = 0;
+      if (ticket.used !== undefined) {
+        if (!ticket.used || typeof ticket.used !== "object" || Array.isArray(ticket.used)) return "deny";
+        if (ticket.used.count !== undefined) {
+          if (typeof ticket.used.count !== "number" || !isFinite(ticket.used.count) || ticket.used.count < 0) return "deny";
+          usedCount = ticket.used.count;
+        }
+        if (ticket.used.amount_inr !== undefined) {
+          if (typeof ticket.used.amount_inr !== "number" || !isFinite(ticket.used.amount_inr) || ticket.used.amount_inr < 0) return "deny";
+          usedAmount = ticket.used.amount_inr;
+        }
+      }
+      if (usedCount >= maxCount) return "deny";
+      if (amount > maxInr || usedAmount + amount > maxInr) return "deny";
+      if (amount > TKT_T2_MAX_INR) return "ask";
+      if (action.new_payee === true) return "ask";
+      var payees = null;
+      if (ticket.payees !== undefined) { if (!Array.isArray(ticket.payees)) return "deny"; payees = ticket.payees; }
+      else if (sc.payees !== undefined) { if (!Array.isArray(sc.payees)) return "deny"; payees = sc.payees; }
+      if (payees && payees.indexOf(action.payee) < 0) return "ask";
+      return "allow";
+    },
+    isRevoked: function (ticket) { var id = tktId(ticket); return !!id && tktRevokedIds().indexOf(id) >= 0; },
+    revoke: function (ticket) {
+      var id = tktId(ticket); if (!id) return false;
+      var a = tktRevokedIds();
+      if (a.indexOf(id) < 0) {
+        a.push(id);
+        try { localStorage.setItem("gm_tickets", JSON.stringify(a)); } catch (e) { return false; }
+      }
+      return tktRevokedIds().indexOf(id) >= 0;
+    }
+  };
   /* ── Something changed (principle every-issue-has-a-path, owner 2026-11-30): one tap lists the few things a life event
      touches across the app, worked out from the person's own profile, each with its one action. Pure: the same event and ctx
      always give the same list, ctx is never changed, and no storage, network or AI is touched. Some events (marriage, a move,
@@ -19740,6 +19947,84 @@
     skyCache.cv.className = "sx-vista-cv"; hero.insertBefore(skyCache.cv, hero.firstChild); hero.classList.add("sx-vista-on");
     hero.setAttribute("data-daypart", (skyCache.cv.__sx && skyCache.cv.__sx.part) || "");
   }
+  /* Liquid glass (owner 2026-12-22, queue lifeos-liquid-glass): on the wide overview the real sky and its land (SXSky.vista,
+     full page: ridges, a lake, stars at night) fills the page once, behind the sidebar, the top bar and every card, and each of
+     them is a clear glass panel (.sx-glass) the scene shows through. Each panel's scrim is only as thick as its words need:
+     the scene under it is sampled and SXSky.glassAlpha finds the least alpha at which every ink on it reads at 4.5:1; it is
+     worked out again on scroll and resize (one pass per frame at most, no loop). The edges bend the scene where the browser
+     can (SXMat.glass). No canvas (a test DOM) or another screen: the tonal cards stay, and the phone never gets any of it. */
+  var scene = { key: "", cv: null }, glassed = [], pending = 0;
+  function rgbOf(v) { var m = String(v || "").match(/[\d.]+/g); return m && m.length >= 3 ? [+m[0], +m[1], +m[2]] : null; }
+  function inksOf(el, nodes, tints) {
+    var seen = {}, out = [], all = [el].concat([].slice.call(el.querySelectorAll("*"))).slice(0, 240);
+    all.forEach(function (n) {
+      if (![].some.call(n.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); }) || !n.getClientRects().length || (n.checkVisibility && !n.checkVisibility())) return;   // words, drawn (not in a closed fold)
+      var cs = getComputedStyle(n);
+      for (var p = n; p && p !== el; p = p.parentElement) {
+        var ps = getComputedStyle(p), bg = String(ps.backgroundColor).match(/[\d.]+/g); if ((bg && (bg.length < 4 || +bg[3] > .5)) || ps.backgroundImage !== "none") return;   // on its own fill
+        if (bg && bg.length >= 4 && +bg[3] > .04 && tints) tints.push([+bg[0], +bg[1], +bg[2], +bg[3]]);   // on a soft tint: counted
+      }
+      var fill = cs.webkitTextFillColor, c = rgbOf(fill && fill !== cs.color && !/^rgba\(0, 0, 0, 0\)$/.test(fill) ? fill : cs.color), k = c && c.join(","); if (nodes) nodes.push(n); if (c && !seen[k]) { seen[k] = 1; out.push(c); }
+    });
+    return out;
+  }
+  function scrims() {
+    pending = 0; if (!scene.cv || !document.body.classList.contains("gm-glass")) return;
+    var S = window.SXSky, root = getComputedStyle(document.documentElement), scrim = rgbOf(root.getPropertyValue("--sx-glass-scrim").replace(/\s+/g, ",")) || [10, 13, 28];
+    var dark = document.documentElement.getAttribute("data-theme") === "dark", a0 = dark ? .06 : .1, sat = (parseFloat(root.getPropertyValue("--sx-glass-sat")) || 100) / 100;
+    glassed.forEach(function (g) {
+      if (!g.el.isConnected) return;
+      if (!g.inks.length) { g.nodes = []; g.tints = []; g.inks = inksOf(g.el, g.nodes, g.tints); }
+      g.parts.forEach(function (pt) {
+        var r = pt.box.getBoundingClientRect(), m = pt.pad; if (r.width < 2 || r.bottom < -40 || r.top > innerHeight + 40) return;
+        if (pt.box === g.el && g.nodes && g.nodes.length) {                       // only where the words are: their outline
+          var u = null; g.nodes.forEach(function (n) { var q = n.getBoundingClientRect(); if (!q.width) return; u = u ? { left: Math.min(u.left, q.left), top: Math.min(u.top, q.top), right: Math.max(u.right, q.right), bottom: Math.max(u.bottom, q.bottom) } : { left: q.left, top: q.top, right: q.right, bottom: q.bottom }; });
+          if (u) r = { left: u.left, top: u.top, width: u.right - u.left, height: u.bottom - u.top };
+        }
+        var a = S.glassAlpha(S.sample(scene.cv, r.left - m, r.top - m, r.width + 2 * m, r.height + 2 * m), g.inks, scrim, a0, 5.6, sat, g.tints);   // 4.5:1, with room for the rim light, the wells and the blur at the edge
+        if (g.el.style.getPropertyValue(pt.v) !== String(a)) g.el.style.setProperty(pt.v, String(a));   // only a change repaints
+      });
+    });
+  }
+  function soonScrims() { if (!pending) pending = requestAnimationFrame(scrims); }
+  function unglass() {
+    document.body.classList.remove("gm-glass");
+    if (scene.cv && scene.cv.parentNode) scene.cv.parentNode.removeChild(scene.cv);
+    var hd = document.querySelector("#dash>header"); if (hd) { hd.classList.remove("sx-glass", "sx-glass-on"); hd.style.backdropFilter = hd.style.webkitBackdropFilter = ""; }
+    glassed = [];
+  }
+  function glassPage(box) {
+    var S = window.SXSky; if (!S || typeof S.vista !== "function" || typeof S.glassAlpha !== "function") return false;
+    var dark = document.documentElement.getAttribute("data-theme") === "dark", W = innerWidth, H = innerHeight;
+    var key = W + "x" + H + ":" + (dark ? "d" : "l") + ":" + Math.floor(Date.now() / 6e5);
+    if (scene.key !== key || !scene.cv) { var cv = null; try { cv = S.vista(W, H, { full: true, ms: S.sceneMoment(Date.now(), dark), exposure: dark ? .7 : .95 }); } catch (e) { cv = null; } scene = { key: key, cv: cv }; }
+    if (!scene.cv) return false;
+    scene.cv.className = "sx-scene-cv"; if (scene.cv.parentNode !== document.body) document.body.insertBefore(scene.cv, document.body.firstChild);
+    document.body.classList.add("gm-glass");
+    var panels = [document.getElementById("gmSide"), document.querySelector("#dash>header")].concat([].slice.call(box.querySelectorAll(".sx-ov-card, .sx-ov-area"))).filter(Boolean);
+    glassed = [];
+    panels.forEach(function (el) {
+      el.classList.add("sx-glass");
+      var nodes = [], tints = []; glassed.push({ el: el, nodes: nodes, tints: tints, inks: inksOf(el, nodes, tints), parts: [{ box: el, pad: 16, v: "--sx-glass-a" }] });
+      if (window.SXMat && typeof window.SXMat.glass === "function") { try { window.SXMat.glass(el, { tokens: true }); } catch (e) {} }
+    });
+    var hero = box.querySelector(".sx-ov-hero"), hi = hero && hero.querySelector(".sx-ov-hi"), dt = hero && hero.querySelector(".sx-ov-date");
+    if (hero && hi) {                                                          // the greeting: its words on small glass pills, the sky clear
+      hero.classList.add("sx-glass-clear");
+      [hi, dt].filter(Boolean).forEach(function (el) { el.classList.add("sx-glass"); var nodes = [], tints = []; glassed.push({ el: el, nodes: nodes, tints: tints, inks: inksOf(el, nodes, tints), parts: [{ box: el, pad: 16, v: "--sx-glass-a" }] }); });
+    }
+    scrims(); soonScrims();
+    return true;
+  }
+  // what each glass panel holds and needs (for the tests and the audits): its inks and the scrim it was given
+  window.gmGlassInfo = function () { return glassed.map(function (g) { return { cls: g.el.id || String(g.el.className).split(" ")[0], inks: g.inks, a: g.el.style.getPropertyValue("--sx-glass-a") }; }); };
+  window.addEventListener("load", soonScrims);
+  try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(soonScrims); } catch (e) {}
+  window.addEventListener("scroll", soonScrims, { passive: true });
+  var resized = 0;
+  window.addEventListener("resize", function () { clearTimeout(resized); resized = setTimeout(function () { if (document.body.classList.contains("gm-glass") && typeof window.renderAll === "function") window.renderAll(); }, 250); });
+  var lastTheme = document.documentElement.getAttribute("data-theme");   // the scene follows the theme: dusk and night, or day
+  try { new MutationObserver(function () { var t = document.documentElement.getAttribute("data-theme"); if (t === lastTheme) return; lastTheme = t; if (document.body.classList.contains("gm-glass") && typeof window.renderAll === "function") window.renderAll(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); } catch (e) {}
   window.gmSideGo = function (id) {
     if (typeof window.gmNavGo === "function") window.gmNavGo(id); else if (typeof goTab === "function") goTab(id);
     if (id === "home") { try { document.title = "Overview \u00b7 " + ((window.gmT || function (s) { return s; })("Life OS")); } catch (e) {} }
@@ -19767,8 +20052,9 @@
         landed = true;
         document.body.insertAdjacentHTML("afterbegin", sideHTML());
         var box = document.getElementById("sections");
-        if (box && curTab === "home" && typeof window.gmOverviewHTML === "function") { box.innerHTML = window.gmOverviewHTML(); sky(box); }
-      }
+        if (box && curTab === "home" && typeof window.gmOverviewHTML === "function") { box.innerHTML = window.gmOverviewHTML(); if (!glassPage(box)) { unglass(); sky(box); } }
+        else unglass();
+      } else unglass();
     } catch (e) { console.log(e); }
     return out;
   };
