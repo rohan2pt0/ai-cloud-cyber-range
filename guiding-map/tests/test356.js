@@ -192,6 +192,15 @@ setTimeout(() => {
     ok("Today's controls shown by default are unchanged", withCards[1] === without[1], withCards[1] + " vs " + without[1]);
     ok("Today stays within its word budget", withCards[0] <= budget("today").words_busy_day, withCards[0]);
     ok("at most 9 closing script tags in the page", (html.match(/<\/script>/g) || []).length <= 9, (html.match(/<\/script>/g) || []).length);
+    // 7c. the compact pair in the wide overview grid (owner 2026-12-22): the four counts and the donut, no filled button
+    const ovd = new w.DOMParser().parseFromString(w.gmOverviewHTML(), "text/html");
+    const omx = ovd.querySelector(".sx-ov-mx"), ote = ovd.querySelector(".sx-ov-te");
+    ok("the overview carries What to do first with the four counts", !!omx && omx.querySelectorAll(".gm-mx-q").length === 4 && /\d+ steps?/.test(omx.textContent));
+    ok("and Time and energy with the donut", !!ote && !!ote.querySelector('svg[role="img"]') && !/%/.test(ote.textContent));
+    ok("no new filled button on the overview", !omx.querySelector(".btn-p") && !ote.querySelector(".btn-p") && !ote.querySelector("button"));
+    w.gmMxOpen();
+    ok("See the steps opens Today with the full card unfolded", w.curTab === "today" && w.localStorage.getItem("gm_more_today") === "true");
+
   } catch (err) { F++; e.push("threw: " + (err && err.stack || err)); }
   console.log("test356 Eisenhower and Time and energy: " + P + " passed, " + F + " failed");
   if (F) { e.forEach((x) => console.log("  FAIL " + x)); process.exitCode = 1; }

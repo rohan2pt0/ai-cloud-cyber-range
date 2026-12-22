@@ -14825,6 +14825,9 @@
     }).join("") + '</ul>' + (O.goalsAll > O.goals.length ? '<p class="sx-ov-sm">and ' + (O.goalsAll - O.goals.length) + ' more in Goals</p>' : '<p class="sx-ov-sm">Results on track, of each goal\u2019s results.</p>')
       : ovEmpty("No goals yet. Five minutes of taps picks up to three from the areas that need you.", '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvGoal">Set my first goal</button>');
     h += ovCard("sx-ov-goalc", "Goals", gb, !O.goals.length);
+    // 10. what to do first and time and energy, compact (owner 2026-12-22): the four counts and the donut; the full cards live on Today
+    try { if (window.gmMatrixMiniHTML) h += ovCard("sx-ov-mx", "What to do first", window.gmMatrixMiniHTML()); } catch (e) {}
+    try { if (window.gmTimeEnergyMiniHTML) h += ovCard("sx-ov-te", "Time and energy", window.gmTimeEnergyMiniHTML(), window.gmTimeEnergy(7).example); } catch (e) {}
     return h + '</div>';
   };
   window.gmFitsTab = function (id) { try { return fitsFact(id); } catch (e) { return true; } };
@@ -18865,6 +18868,23 @@
       + '<text x="50" y="49" text-anchor="middle" font-size="12" font-weight="800" fill="var(--text)">' + esc(teFmt(T.total)) + '</text>'
       + '<text x="50" y="62" text-anchor="middle" font-size="7.5" fill="var(--muted)">' + (T.example ? "example" : "recorded") + '</text></svg>';
   }
+  // The compact pair for the wide overview: the four counts (no buttons) and the donut with one line; the full cards are on Today.
+  window.gmMatrixMiniHTML = function () {
+    var M = window.gmMatrixNow();
+    return '<div class="gm-mx-mini"><div class="gm-mx-grid" role="list">' + M.quads.map(function (q) {
+      return '<div class="gm-mx-q" role="listitem" data-q="' + q.key + '"><span class="gm-mx-qn">' + esc(q.name) + '</span><span class="gm-mx-qc">' + q.count + (q.count === 1 ? " step" : " steps") + '</span></div>';
+    }).join("") + '</div><button type="button" class="gm-quiet gm-mx-b" data-gm="gmMxOpen">See the steps</button></div>';
+  };
+  window.gmMxOpen = function () {
+    S("gm_more_today", true);
+    try { if (typeof window.gmNavGo === "function") window.gmNavGo("today"); else if (typeof goTab === "function") goTab("today"); } catch (e) {}
+    setTimeout(function () { var el = document.querySelector("#sections .gm-mx"); if (el && el.scrollIntoView) try { el.scrollIntoView({ block: "start" }); } catch (e) {} }, 60);
+  };
+  window.gmTimeEnergyMiniHTML = function () {
+    var T = window.gmTimeEnergy(7);
+    return '<div class="gm-te-mini">' + donutSVG(T) + '<p class="gm-te-best">' + (T.example ? '<span class="gm-te-ex">Example</span> Yours shows after your first focus block.'
+      : "Deep work " + esc(teFmt(T.deep)) + " of " + esc(teFmt(T.recorded)) + " recorded, the last 7 days.") + '</p></div>';
+  };
   window.gmTimeEnergyHTML = function (opts) {
     opts = opts || {};
     var T = window.gmTimeEnergy(7), ex = T.example ? ' <span class="gm-te-ex">Example</span>' : "";
@@ -18931,6 +18951,8 @@
       // the rail for the wide overview's grid (queue lifeos-wide-matrix-energy): a half row each, a third of the narrower grid
       + ".sx-ov .sx-ov-mx,.sx-ov .sx-ov-te{--sx-ov-span:6}"
       + "@media (max-width:1279px){.sx-ov .sx-ov-mx,.sx-ov .sx-ov-te{--sx-ov-span:3}}"
+      + ".gm-mx-mini .gm-mx-q{min-height:56px;cursor:default}.gm-mx-mini .gm-mx-grid{margin:4px 0 8px}"
+      + ".gm-te-mini{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.gm-te-mini .gm-te-donut{flex:0 0 112px;width:112px;height:112px}.gm-te-mini .gm-te-best{flex:1 1 160px}"
       + "@media (max-width:700px){.gm-mx-w,.gm-te-best,.gm-te-tab{font-size:15px}}";
     (document.head || document.documentElement).appendChild(st);
   } catch (e) {}
