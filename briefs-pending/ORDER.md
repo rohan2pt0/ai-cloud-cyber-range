@@ -25,3 +25,4 @@ The base is the branch named, or main once that branch has merged. Delete this b
 | brief-manifest3.txt (true Built-by, fix test leak) | main |
 
 Review note: Gemini is OFF the build ladder (thought-signature 400s via the OpenAI-compatible endpoint). The Neon build must route Gemini through opencode native google provider, not the compatible endpoint, before it can work.
+| brief-voice3.txt (T3 summary heard before passkey) | rail slice 2 AND voice slice 1 on main |
