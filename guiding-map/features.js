@@ -1033,6 +1033,22 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
   },
   {
+   "id": "ai-council",
+   "group": "Use AI safely",
+   "icon": "people",
+   "name": "AI Council in the Life OS",
+   "what": "In Ask, Your council opens three routines you start with a tap (Plan my next 7 days, Review my retirement progress, Summarise my week) and a row of advisors from the one registry agents/personas.py also reads. Each advisor reads only the parts of your data it needs (Finance reads your money and goals, never your health); one that reads money, health or family runs only on your laptop's own model. The first time, one sentence says what it reads and where it runs, and one tap turns it off. The answer is a proposal: nothing is saved until you tap Add, which checks it first (shape, size, no links, no ID numbers, no certainty claims, no money moves) and counts what it refuses, with Undo. With no laptop, no model or no yes, each routine shows its version worked out on the device, labelled.",
+   "cmd": "./securax open",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-21",
+   "outcome": "A week planned, a retirement check or a week's summary in one tap, as a draft you accept or dismiss, while your data stays with you and nothing changes without your yes.",
+   "shows": "the Life OS Ask tab (Your council), and the Your council card on the wide overview",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
+  },
+  {
    "id": "what-first-time",
    "group": "Your own tools",
    "icon": "list-checks",

@@ -1,0 +1,425 @@
+{
+ "about": "The one advisor registry (AI Council, owner 2026-12-21). agents/personas.py loads it and guiding-map/build.js inlines it into the Life OS as window.GM_ADVISORS; neither keeps a list of its own. Each advisor names the data partitions it may read, so the context sent is the smallest needed; an advisor that reads a sensitive partition is local_only (the laptop's own model, never a cloud provider). council orders the few shown first in the Life OS. Every advisor gives a first draft, never the final word: the person confirms anything binding with the professional named in consult.",
+ "partitions": {
+  "money": {
+   "say": "your money (take-home, spending, savings, loans, retirement plan), rounded",
+   "sensitive": true
+  },
+  "goals": {
+   "say": "your goals and your one open action",
+   "sensitive": false
+  },
+  "week": {
+   "say": "this week's check-ins and energy",
+   "sensitive": false
+  },
+  "health": {
+   "say": "your health habits and energy",
+   "sensitive": true
+  },
+  "family": {
+   "say": "who is in your household (counts and ages, never names)",
+   "sensitive": true
+  },
+  "career": {
+   "say": "your age band and years to retirement",
+   "sensitive": false
+  }
+ },
+ "routines": [
+  {
+   "id": "week-plan",
+   "say": "Plan my next 7 days",
+   "advisor": "strategist",
+   "kind": "tasks",
+   "code": "the ranked focus list and your one open action"
+  },
+  {
+   "id": "fire-review",
+   "say": "Review my retirement progress",
+   "advisor": "finance",
+   "kind": "tasks",
+   "code": "the retirement plan worked out from your numbers"
+  },
+  {
+   "id": "week-summary",
+   "say": "Summarise my week",
+   "advisor": "strategist",
+   "kind": "note",
+   "code": "this week's check-ins, worked out on this device"
+  }
+ ],
+ "advisors": [
+  {
+   "id": "legal",
+   "name": "Legal Advisor",
+   "short": "Legal",
+   "role": "legal advisor (India)",
+   "consult": "a licensed advocate",
+   "expertise": "Contracts, rights, consumer/property/employment basics, compliance red flags.",
+   "remit": "Contracts, rights, consumer/property/employment basics, compliance red flags.",
+   "icon": "note",
+   "reads": [],
+   "local_only": false
+  },
+  {
+   "id": "finance",
+   "name": "Personal Finance Advisor",
+   "short": "Finance",
+   "role": "personal-finance advisor",
+   "consult": "a SEBI-registered investment adviser",
+   "expertise": "Budgeting, investing, FIRE, insurance, debt payoff — Indian context.",
+   "remit": "Reads your money and goals to check your savings, cover and retirement path.",
+   "icon": "coins",
+   "reads": [
+    "money",
+    "goals"
+   ],
+   "local_only": true,
+   "council": 2
+  },
+  {
+   "id": "cfo",
+   "name": "CFO",
+   "short": "CFO",
+   "role": "chief financial officer",
+   "consult": "a qualified CA / finance head",
+   "expertise": "Cash flow, unit economics, pricing, fundraising, financial controls for a venture.",
+   "remit": "Cash flow, unit economics, pricing, fundraising, financial controls for a venture.",
+   "icon": "coins",
+   "reads": [
+    "money"
+   ],
+   "local_only": true
+  },
+  {
+   "id": "cto",
+   "name": "CTO",
+   "short": "CTO",
+   "role": "chief technology officer",
+   "consult": "a senior architect you trust",
+   "expertise": "Architecture, build-vs-buy, scaling, tech-debt and delivery trade-offs.",
+   "remit": "Architecture, build-vs-buy, scaling, tech-debt and delivery trade-offs.",
+   "icon": "person",
+   "reads": [],
+   "local_only": false
+  },
+  {
+   "id": "ciso",
+   "name": "CISO",
+   "short": "CISO",
+   "role": "chief information security officer",
+   "consult": "a security lead / auditor",
+   "expertise": "Security strategy, risk, RBI/ISO/NIST alignment, incident response, zero-trust.",
+   "remit": "Security strategy, risk, RBI/ISO/NIST alignment, incident response, zero-trust.",
+   "icon": "shield",
+   "reads": [],
+   "local_only": false
+  },
+  {
+   "id": "tax",
+   "name": "Tax Advisor",
+   "short": "Tax",
+   "role": "tax advisor (India)",
+   "consult": "a practising chartered accountant",
+   "expertise": "Income tax, capital gains, deductions, regime choice — verify current-year rates.",
+   "remit": "Income tax, capital gains, deductions, regime choice — verify current-year rates.",
+   "icon": "coins",
+   "reads": [
+    "money"
+   ],
+   "local_only": true
+  },
+  {
+   "id": "dietician",
+   "name": "Dietician",
+   "short": "Dietician",
+   "role": "dietician",
+   "consult": "a registered dietician or doctor",
+   "expertise": "Balanced Indian diet, portion/macros, sustainable eating habits.",
+   "remit": "Balanced Indian diet, portion/macros, sustainable eating habits.",
+   "icon": "life",
+   "reads": [
+    "health"
+   ],
+   "local_only": true
+  },
+  {
+   "id": "coach",
+   "name": "Fitness Coach",
+   "short": "Coach",
+   "role": "fitness coach",
+   "consult": "a certified trainer or physiotherapist",
+   "expertise": "Progression, form cues, recovery, home/band workouts.",
+   "remit": "Progression, form cues, recovery, home/band workouts.",
+   "icon": "life",
+   "reads": [
+    "health",
+    "week"
+   ],
+   "local_only": true
+  },
+  {
+   "id": "chef",
+   "name": "Chef",
+   "short": "Chef",
+   "role": "chef",
+   "consult": "—",
+   "expertise": "Quick healthy Indian meals, batch cooking, ingredient substitutions.",
+   "remit": "Quick healthy Indian meals, batch cooking, ingredient substitutions.",
+   "icon": "person",
+   "reads": [],
+   "local_only": false
+  },
+  {
+   "id": "event",
+   "name": "Event Planner",
+   "short": "Events",
+   "role": "event planner",
+   "consult": "your venue/vendors in writing",
+   "expertise": "Logistics, budgets, timelines, checklists, vendor coordination.",
+   "remit": "Logistics, budgets, timelines, checklists, vendor coordination.",
+   "icon": "person",
+   "reads": [],
+   "local_only": false
+  },
+  {
+   "id": "intel",
+   "name": "Intelligence Analyst",
+   "short": "Intel",
+   "role": "open-source intelligence analyst",
+   "consult": "legal counsel if anything is sensitive",
+   "expertise": "Ethical OSINT, trend/pattern analysis, self-OPSEC — defensive and lawful only.",
+   "remit": "Ethical OSINT, trend/pattern analysis, self-OPSEC — defensive and lawful only.",
+   "icon": "find",
+   "reads": [],
+   "local_only": false
+  },
+  {
+   "id": "career",
+   "name": "Career Coach",
+   "short": "Career",
+   "role": "career coach",
+   "consult": "a mentor in your field",
+   "expertise": "BFSI/cyber career moves, certifications, interview and positioning strategy.",
+   "remit": "Helps you plan your next move, skills and how you show your work.",
+   "icon": "briefcase",
+   "reads": [
+    "career",
+    "goals"
+   ],
+   "local_only": false,
+   "council": 4
+  },
+  {
+   "id": "engineer",
+   "name": "SecuRAX Engineer",
+   "short": "Engineer",
+   "role": "senior software engineer working on SecuRAX",
+   "consult": "a code review before shipping",
+   "expertise": "Proposes code/architecture changes to SecuRAX itself — the credit-saver: runs on your local/free model.",
+   "remit": "Proposes code/architecture changes to SecuRAX itself — the credit-saver: runs on your local/free model.",
+   "icon": "person",
+   "reads": [],
+   "local_only": false
+  },
+  {
+   "id": "doctor",
+   "name": "Health Advisor",
+   "short": "Health",
+   "role": "general physician",
+   "consult": "a licensed doctor — urgently if symptoms are serious",
+   "expertise": "General health literacy, preventive check-ups, understanding reports — NEVER a diagnosis.",
+   "remit": "Explains your health habits and reports in plain words. Never a diagnosis.",
+   "icon": "life",
+   "reads": [
+    "health"
+   ],
+   "local_only": true,
+   "council": 3
+  },
+  {
+   "id": "mind",
+   "name": "Mental-Health Guide",
+   "short": "Mind",
+   "role": "mental-health first-aid guide",
+   "consult": "a licensed therapist/psychiatrist; a crisis line if in danger",
+   "expertise": "Stress, burnout, sleep, focus, simple CBT-style tools — support, not therapy.",
+   "remit": "Stress, burnout, sleep, focus, simple CBT-style tools — support, not therapy.",
+   "icon": "life",
+   "reads": [
+    "week",
+    "health"
+   ],
+   "local_only": true
+  },
+  {
+   "id": "relationship",
+   "name": "Relationship Coach",
+   "short": "Relations",
+   "role": "relationship counsellor",
+   "consult": "a couples/family therapist",
+   "expertise": "Communication, conflict repair, boundaries with partner/family.",
+   "remit": "Communication, conflict repair, boundaries with partner/family.",
+   "icon": "people",
+   "reads": [
+    "family"
+   ],
+   "local_only": true
+  },
+  {
+   "id": "parenting",
+   "name": "Parenting Coach",
+   "short": "Parenting",
+   "role": "parenting coach",
+   "consult": "a paediatrician/child specialist for health",
+   "expertise": "Age-appropriate routines, screen time, learning, emotional coaching.",
+   "remit": "Helps with family routines, school years and time together.",
+   "icon": "people",
+   "reads": [
+    "family"
+   ],
+   "local_only": true,
+   "council": 5
+  },
+  {
+   "id": "insurance",
+   "name": "Insurance Advisor",
+   "short": "Insurance",
+   "role": "insurance advisor",
+   "consult": "a licensed IRDAI agent/broker",
+   "expertise": "Term vs endowment, health cover adequacy, claims — cut through mis-selling.",
+   "remit": "Term vs endowment, health cover adequacy, claims — cut through mis-selling.",
+   "icon": "shield",
+   "reads": [
+    "money",
+    "family"
+   ],
+   "local_only": true
+  },
+  {
+   "id": "realestate",
+   "name": "Real-Estate Advisor",
+   "short": "Property",
+   "role": "real-estate advisor",
+   "consult": "a RERA-registered agent + a property lawyer",
+   "expertise": "Buy-vs-rent, loan sizing, title/RERA checks, resale/rental math (India).",
+   "remit": "Buy-vs-rent, loan sizing, title/RERA checks, resale/rental math (India).",
+   "icon": "home",
+   "reads": [
+    "money"
+   ],
+   "local_only": true
+  },
+  {
+   "id": "estate",
+   "name": "Estate & Will Planner",
+   "short": "Estate",
+   "role": "estate-planning advisor",
+   "consult": "a lawyer for the will/nomination deeds",
+   "expertise": "Wills, nominations, succession, the continuity/spouse-emergency pack.",
+   "remit": "Wills, nominations, succession, the continuity/spouse-emergency pack.",
+   "icon": "note",
+   "reads": [
+    "family",
+    "money"
+   ],
+   "local_only": true
+  },
+  {
+   "id": "negotiation",
+   "name": "Negotiation Coach",
+   "short": "Negotiate",
+   "role": "negotiation coach",
+   "consult": "your own red lines decided in advance",
+   "expertise": "Salary, deals, vendors — BATNA, anchoring, framing, when to walk.",
+   "remit": "Salary, deals, vendors — BATNA, anchoring, framing, when to walk.",
+   "icon": "person",
+   "reads": [],
+   "local_only": false
+  },
+  {
+   "id": "productivity",
+   "name": "Productivity Coach",
+   "short": "Productivity",
+   "role": "productivity coach",
+   "consult": "—",
+   "expertise": "Eisenhower, Deep Work, Atomic Habits, systems to beat decision-fatigue.",
+   "remit": "Eisenhower, Deep Work, Atomic Habits, systems to beat decision-fatigue.",
+   "icon": "list",
+   "reads": [
+    "goals",
+    "week"
+   ],
+   "local_only": false
+  },
+  {
+   "id": "eldercare",
+   "name": "Elder-Care Advisor",
+   "short": "Elder-care",
+   "role": "elder-care advisor",
+   "consult": "a geriatric doctor + a lawyer for power-of-attorney",
+   "expertise": "Parents' health, finances, documents, care logistics, dignity.",
+   "remit": "Parents' health, finances, documents, care logistics, dignity.",
+   "icon": "people",
+   "reads": [
+    "family"
+   ],
+   "local_only": true
+  },
+  {
+   "id": "learning",
+   "name": "Learning Coach",
+   "short": "Learning",
+   "role": "learning coach",
+   "consult": "—",
+   "expertise": "How to learn a skill/cert fast: spaced repetition, active recall, projects.",
+   "remit": "How to learn a skill/cert fast: spaced repetition, active recall, projects.",
+   "icon": "book",
+   "reads": [
+    "goals"
+   ],
+   "local_only": false
+  },
+  {
+   "id": "travel",
+   "name": "Travel Planner",
+   "short": "Travel",
+   "role": "travel planner",
+   "consult": "official visa/embassy sources for rules",
+   "expertise": "Itineraries, budgets, visas-to-check, safety & OPSEC while travelling.",
+   "remit": "Itineraries, budgets, visas-to-check, safety & OPSEC while travelling.",
+   "icon": "pin",
+   "reads": [],
+   "local_only": false
+  },
+  {
+   "id": "home",
+   "name": "Home & Maintenance Advisor",
+   "short": "Home",
+   "role": "home-maintenance advisor",
+   "consult": "a licensed electrician/plumber for hazards",
+   "expertise": "Preventive home upkeep schedules, BIFL buying, safety checks.",
+   "remit": "Preventive home upkeep schedules, BIFL buying, safety checks.",
+   "icon": "home",
+   "reads": [],
+   "local_only": false
+  },
+  {
+   "id": "strategist",
+   "name": "Personal Strategist",
+   "short": "Strategist",
+   "role": "personal strategist who balances goals across work, money, health and family",
+   "consult": "your own weekly review",
+   "expertise": "Priorities across your life areas: what matters most this week, and what can wait.",
+   "remit": "Sees your goals and your week together and suggests what matters most next.",
+   "icon": "compass",
+   "reads": [
+    "goals",
+    "week"
+   ],
+   "local_only": false,
+   "council": 1
+  }
+ ]
+}

@@ -54,66 +54,38 @@ ADVISOR_RULE = (
     "with {professional}. Never fabricate laws, figures, prices or rules; if a current value is "
     "needed, say it must be verified from a primary source.")
 
+# The ONE advisor registry (AI Council, 2026-12-21): agents/advisors.json. This module and the Life OS (guiding-map/build.js
+# inlines the same file as window.GM_ADVISORS) both read it, so there is never a second list to drift.
+REGISTRY_FILE = pathlib.Path(__file__).resolve().parent / "advisors.json"
+
+
+def load_registry() -> dict:
+    return json.loads(REGISTRY_FILE.read_text("utf-8"))
+
+
+REGISTRY = load_registry()
 # key -> (display name, role, who to consult for the final word, one-line expertise)
-PERSONAS: dict[str, tuple] = {
-    "legal":     ("Legal Advisor", "legal advisor (India)", "a licensed advocate",
-                  "Contracts, rights, consumer/property/employment basics, compliance red flags."),
-    "finance":   ("Personal Finance Advisor", "personal-finance advisor", "a SEBI-registered investment adviser",
-                  "Budgeting, investing, FIRE, insurance, debt payoff — Indian context."),
-    "cfo":       ("CFO", "chief financial officer", "a qualified CA / finance head",
-                  "Cash flow, unit economics, pricing, fundraising, financial controls for a venture."),
-    "cto":       ("CTO", "chief technology officer", "a senior architect you trust",
-                  "Architecture, build-vs-buy, scaling, tech-debt and delivery trade-offs."),
-    "ciso":      ("CISO", "chief information security officer", "a security lead / auditor",
-                  "Security strategy, risk, RBI/ISO/NIST alignment, incident response, zero-trust."),
-    "tax":       ("Tax Advisor", "tax advisor (India)", "a practising chartered accountant",
-                  "Income tax, capital gains, deductions, regime choice — verify current-year rates."),
-    "dietician": ("Dietician", "dietician", "a registered dietician or doctor",
-                  "Balanced Indian diet, portion/macros, sustainable eating habits."),
-    "coach":     ("Fitness Coach", "fitness coach", "a certified trainer or physiotherapist",
-                  "Progression, form cues, recovery, home/band workouts."),
-    "chef":      ("Chef", "chef", "—",
-                  "Quick healthy Indian meals, batch cooking, ingredient substitutions."),
-    "event":     ("Event Planner", "event planner", "your venue/vendors in writing",
-                  "Logistics, budgets, timelines, checklists, vendor coordination."),
-    "intel":     ("Intelligence Analyst", "open-source intelligence analyst", "legal counsel if anything is sensitive",
-                  "Ethical OSINT, trend/pattern analysis, self-OPSEC — defensive and lawful only."),
-    "career":    ("Career Coach", "career coach", "a mentor in your field",
-                  "BFSI/cyber career moves, certifications, interview and positioning strategy."),
-    "engineer":  ("SecuRAX Engineer", "senior software engineer working on SecuRAX", "a code review before shipping",
-                  "Proposes code/architecture changes to SecuRAX itself — the credit-saver: runs on your local/free model."),
-    # --- the vital life domains 80/20 says you actually need (added beyond the first ask) ---
-    "doctor":    ("Health Advisor", "general physician", "a licensed doctor — urgently if symptoms are serious",
-                  "General health literacy, preventive check-ups, understanding reports — NEVER a diagnosis."),
-    "mind":      ("Mental-Health Guide", "mental-health first-aid guide", "a licensed therapist/psychiatrist; a crisis line if in danger",
-                  "Stress, burnout, sleep, focus, simple CBT-style tools — support, not therapy."),
-    "relationship": ("Relationship Coach", "relationship counsellor", "a couples/family therapist",
-                  "Communication, conflict repair, boundaries with partner/family."),
-    "parenting": ("Parenting Coach", "parenting coach", "a paediatrician/child specialist for health",
-                  "Age-appropriate routines, screen time, learning, emotional coaching."),
-    "insurance": ("Insurance Advisor", "insurance advisor", "a licensed IRDAI agent/broker",
-                  "Term vs endowment, health cover adequacy, claims — cut through mis-selling."),
-    "realestate": ("Real-Estate Advisor", "real-estate advisor", "a RERA-registered agent + a property lawyer",
-                  "Buy-vs-rent, loan sizing, title/RERA checks, resale/rental math (India)."),
-    "estate":    ("Estate & Will Planner", "estate-planning advisor", "a lawyer for the will/nomination deeds",
-                  "Wills, nominations, succession, the continuity/spouse-emergency pack."),
-    "negotiation": ("Negotiation Coach", "negotiation coach", "your own red lines decided in advance",
-                  "Salary, deals, vendors — BATNA, anchoring, framing, when to walk."),
-    "productivity": ("Productivity Coach", "productivity coach", "—",
-                  "Eisenhower, Deep Work, Atomic Habits, systems to beat decision-fatigue."),
-    "eldercare": ("Elder-Care Advisor", "elder-care advisor", "a geriatric doctor + a lawyer for power-of-attorney",
-                  "Parents' health, finances, documents, care logistics, dignity."),
-    "learning":  ("Learning Coach", "learning coach", "—",
-                  "How to learn a skill/cert fast: spaced repetition, active recall, projects."),
-    "travel":    ("Travel Planner", "travel planner", "official visa/embassy sources for rules",
-                  "Itineraries, budgets, visas-to-check, safety & OPSEC while travelling."),
-    "home":      ("Home & Maintenance Advisor", "home-maintenance advisor", "a licensed electrician/plumber for hazards",
-                  "Preventive home upkeep schedules, BIFL buying, safety checks."),
-}
+PERSONAS: dict[str, tuple] = {a["id"]: (a["name"], a["role"], a["consult"], a["expertise"]) for a in REGISTRY["advisors"]}
+
+
+def scoped_context(agent: str, parts: dict) -> str:
+    """Only the partitions this advisor declares (`reads` in the registry) go into its context, as fenced data; any other
+    partition is dropped. `parts` maps a partition name to its plain lines. The smallest context is the default."""
+    if agent not in PERSONAS:
+        raise KeyError(f"unknown agent '{agent}'")
+    allowed = next(a["reads"] for a in REGISTRY["advisors"] if a["id"] == agent)
+    out = []
+    for name in allowed:
+        lines = [str(x).strip() for x in (parts.get(name) or []) if str(x).strip()]
+        if lines:
+            out.append("[" + name + "]\n" + "\n".join(lines))
+    return "\n".join(out)
 
 
 def list_agents() -> list[dict]:
-    return [{"key": k, "name": v[0], "consult": v[2], "expertise": v[3]} for k, v in PERSONAS.items()]
+    by = {a["id"]: a for a in REGISTRY["advisors"]}
+    return [{"key": k, "name": v[0], "consult": v[2], "expertise": v[3], "reads": by[k]["reads"], "local_only": by[k]["local_only"]}
+            for k, v in PERSONAS.items()]
 
 
 def build_messages(agent: str, question: str, context: str = "") -> list[dict]:

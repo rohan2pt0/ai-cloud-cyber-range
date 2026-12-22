@@ -63,6 +63,10 @@ const RENEW_JS = "window.GM_RENEWALS = " + JSON.stringify(RENEWALS).replace(/<\/
 const THOUGHT_FILE = require("path").join(__dirname, "thoughts", "thoughts.json");
 const THOUGHTS = fs.existsSync(THOUGHT_FILE) ? JSON.parse(fs.readFileSync(THOUGHT_FILE, "utf8")) : { thoughts: [] };
 const THOUGHT_JS = "window.GM_THOUGHTS = " + JSON.stringify(THOUGHTS).replace(/<\/(script)/gi, "<\\/$1") + ";\n";
+// The AI Council: the ONE advisor registry (agents/advisors.json), shared with agents/personas.py, so the app never keeps a second list.
+const ADV_FILE = require("path").join(__dirname, "..", "agents", "advisors.json");
+const ADVISORS = JSON.parse(fs.readFileSync(ADV_FILE, "utf8"));
+const ADV_JS = "window.GM_ADVISORS = " + JSON.stringify(ADVISORS).replace(/<\/(script)/gi, "<\\/$1") + ";\n";
 // Threats in the news: the curated drills travel with the app (offline); the hosted intel.json adds live headlines and ranking.
 const INTEL_FILE = require("path").join(__dirname, "..", "intel", "threat-patterns.json");
 const INTEL_LIB = fs.existsSync(INTEL_FILE) ? JSON.parse(fs.readFileSync(INTEL_FILE, "utf8")) : { patterns: [] };
@@ -89,7 +93,7 @@ const SX_JS = fs.existsSync(SX_FILE) ? "(function(){try{var s=document.createEle
 const SHARED_DIR = require("path").join(__dirname, "shared");
 const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js") && f !== "seal.js").sort()   // seal.js is already in the head
   .map(f => fs.readFileSync(require("path").join(SHARED_DIR, f), "utf8").replace(/<\/(script)/gi, "<\\/$1")).join("\n") + "\n";
-const built = before + SX_JS + SKY_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + ops + "\n</script>\n" + tail;
+const built = before + SX_JS + SKY_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + ADV_JS + ops + "\n</script>\n" + tail;
 
 // Stamp the visible version badge from the repo's single source of truth (../VERSION) so the app can
 // never show a version the product doesn't have. (It once said "v13.0.2" — a hardcoded legacy string.)

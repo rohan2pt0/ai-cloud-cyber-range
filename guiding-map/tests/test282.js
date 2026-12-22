@@ -25,7 +25,8 @@ setTimeout(() => {
     const ov = d.getElementById("gmOverlay");
     ok("change opens the sheet", !!ov);
     const all = ov ? Array.from(ov.querySelectorAll(".gm-ask-pick[data-k]")) : [];
-    ok("all 26 advisors are still offered", all.length === 26, all.length);
+    const N = 1 + w.GM_ADVISORS.advisors.length;   // General + the one registry (agents/advisors.json; AI Council 2026-12-21)
+    ok("every advisor in the registry is offered, with General", all.length === N && N >= 26, all.length);
     const fold = ov && ov.querySelector("details");
     const shown = all.filter(b => !fold || !fold.contains(b));
     ok("exactly four advisors are in view before any tap", shown.length === 4, shown.length);
@@ -33,7 +34,7 @@ setTimeout(() => {
     const hidden = fold ? fold.querySelectorAll(".gm-ask-pick[data-k]").length : 0;
     const sum = fold && fold.querySelector("summary");
     ok("the rest fold under More (n)", !!sum && /^More \(\d+\)$/.test(sum.textContent.trim()), sum && sum.textContent);
-    ok("More's count matches the hidden number (22)", !!sum && sum.textContent.trim() === "More (" + hidden + ")" && hidden === 22, sum && sum.textContent + " / " + hidden);
+    ok("More's count matches the hidden number", !!sum && sum.textContent.trim() === "More (" + hidden + ")" && hidden === N - 4, sum && sum.textContent + " / " + hidden);
     ok("the fold starts closed", !!fold && !fold.open);
     // choosing a folded advisor works as before
     if (sum) sum.click();
