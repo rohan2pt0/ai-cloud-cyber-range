@@ -188,6 +188,17 @@ def main():
                 pg.evaluate("[[...document.querySelectorAll('.gm-alert.attention')].filter(e => /Recovery day/.test(e.textContent)).length, document.querySelectorAll('#sections .warn').length]"))
         # (only the recovery card counts: on a Sunday the weekly review is due as its own card, which is not a habit alarm)
             pg.screenshot(path=str(OUT / f"{theme}-today-full.png"), full_page=True)
+        # 11b. the wide overview (owner 2026-12-21, test354): a laptop opens on it, so its every card must read in both themes too
+        pg.set_viewport_size({"width": 1440, "height": 900}); pg.wait_for_timeout(300)
+        for theme in ["dark", "light"]:
+            pg.evaluate(f"S.theme='{theme}'; store('sovS',S); applyTheme(); goTab('home')"); pg.wait_for_timeout(300)
+            chk(f"{theme}: a wide screen shows the sidebar and the overview", pg.evaluate("!!document.getElementById('gmSide') && !!document.querySelector('#sections .sx-ov')"))
+            for item in pg.evaluate(CONTRAST_JS):
+                report["contrast"][f"{theme}:overview-wide"].append(item)
+            for r in pg.evaluate(RULES):
+                report["rules"].append(f"{theme}:overview-wide: " + " ".join(map(str, r)))
+            pg.screenshot(path=str(OUT / f"{theme}-overview-wide.png"), full_page=True)
+        pg.set_viewport_size({"width": 412, "height": 900}); pg.wait_for_timeout(300)
         pg.evaluate("localStorage.setItem('gm_calm','true')")
         # 12. the Command Center (hub.html) against the same UI rules, every fold open, both themes
         for theme in ["dark", "light"]:

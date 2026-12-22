@@ -57,6 +57,16 @@ CHECK = """([lock, touch, phone]) => {
   // a door in a fixed bar (the bottom bar) must sit wholly on screen: one hanging off the edge is half a door (2026-12-10)
   document.querySelectorAll('nav button').forEach(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
     if (r.width > 0 && s.display !== 'none' && s.visibility !== 'hidden' && (r.right > W + 1 || r.left < -1)) out.push('off the edge: ' + name(e)); });
+  // on a wide screen the + (new note) never covers a card's words (review of #736: it sat on the Life score's last row)
+  const fab = document.getElementById('gmNoteFab');
+  if (fab && document.body.classList.contains('gm-wide')) {
+    const f = fab.getBoundingClientRect();
+    if (f.width > 0) document.querySelectorAll('#sections *').forEach(e => {
+      if (e.children.length || !(e.textContent || '').trim()) return;
+      const r = e.getBoundingClientRect();
+      if (r.width > 0 && r.left < f.right && r.right > f.left && r.top < f.bottom && r.bottom > f.top) out.push('covered by the + button: ' + name(e));
+    });
+  }
   // a picture inside a card must stay in its card: on iPad WebKit drew the flag outside it (bug 23113; 2026-12-15)
   document.querySelectorAll('svg, canvas, img').forEach(e => {
     if (!vis(e)) return; const card = e.closest('.card'); if (!card) return;

@@ -169,6 +169,11 @@ setTimeout(() => {
     const mn = wn.document.querySelector("#sections .gm-mx");
     ok("the matrix card works for a new person too", !!mn);
 
+    // 7b. the wide variants are ready for the overview grid: bare, and no filled button (the overview's next step is its one)
+    const wm = w.gmMatrixHTML({ wide: true }), wt = w.gmTimeEnergyHTML({ wide: true });
+    ok("the wide matrix has no filled button and no title of its own", !/btn-p/.test(wm) && /gm-mx-wide/.test(wm) && !/What to do first/.test(wm));
+    ok("the wide Time and energy invites the energy check-in in place", /gm-te-wide/.test(wt) && (wt.match(/data-gm="gmEnergyTap"/g) || []).length === 5);
+
     // 8. the phone budget is unchanged: the words and controls shown by default are the same with and without the two cards
     const shown = (el, root) => {   // hidden inside any closed <details>, except in that fold's own summary line
       for (let p = el.parentElement; p && p !== root; p = p.parentElement) {
