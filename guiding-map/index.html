@@ -9279,6 +9279,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     S_("gm_focus", { start: Date.now(), mins: FOCUS_MINS, task: focusUnesc(task) });
     focusArm();
     focusPaint();
+    // the bar sits under any open sheet, so close it: the person sees the block running
+    try { if (document.getElementById("gmOverlay") && typeof window.gmClose === "function") window.gmClose(); } catch (e) {}
     try { renderAll(); } catch (e) {}
   };
   window.gmFocusStop = function () {
@@ -27863,8 +27865,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     else h += '<div class="gm-t2-k">Log a past block: how long, today?</div><div class="gm-te-row" data-te-act="log">' + [15, 25, 50, 90].map(function (m) {
         return '<button type="button" class="btn-sm gm-mx-b gm-mx-tonal" data-gm="gmTeLog" data-arg="min:' + m + '">' + m + ' min</button>'; }).join("") + '<button type="button" class="gm-quiet gm-mx-b" data-gm="gmTeLog" data-arg="cancel">Cancel</button></div>';
     var en = (G("gm_energy", {}) || {})[isoOf(new Date())] || 0;
-    h += '<div class="gm-t2-k">Your energy right now (one tap, optional)</div><div class="gm-te-row" data-te-act="energy">' + [1, 2, 3, 4, 5].map(function (n) {
-      return '<button type="button" class="gm-quiet gm-mx-b" aria-pressed="' + (en === n) + '" aria-label="Energy ' + n + ' of 5" data-gm="gmTeEnergy" data-arg="' + n + '">' + n + '</button>'; }).join("") + '</div></section>';
+    h += '<div class="gm-t2-k">Your energy right now (one tap, optional)</div><div class="ws-taps gm-scale" data-te-act="energy">' + [1, 2, 3, 4, 5].map(function (n) {
+      return '<button type="button" class="ws-tap gm-key' + (en === n ? " on" : "") + '" aria-pressed="' + (en === n) + '" aria-label="Energy ' + n + ' of 5" data-gm="gmTeEnergy" data-arg="' + n + '">' + n + '</button>'; }).join("") + '</div></section>';
     if (T.issues.length && window.gmRemBlockHTML) h += '<section class="gm-te-sec" aria-label="Fixes"><h3 class="gm-mx-sec-h">What would help</h3>' + T.issues.map(function (is) {
       try { return window.gmRemBlockHTML(is.issue, Object.assign({ key: "tes", plain: true }, is.ctx)); } catch (e) { return ""; } }).join("") + '</section>';
     return h;
