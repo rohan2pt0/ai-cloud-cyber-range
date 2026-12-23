@@ -963,7 +963,7 @@ def do_next(items: list[dict]) -> str:
         return f"<li><b>{E(i['title'])}</b>" + (f" <code>{E(i['cmd'])}</code>" if i["cmd"] else f" <span class='muted'>{E(short(i['action'], 80))}</span>") + "</li>"
     if not items:
         return ""
-    out = "<ol class='do'>" + row(items[0]) + "</ol>"
+    out = "<div class='primary'><ol class='do'>" + row(items[0]) + "</ol></div>"
     rest = items[1:13]
     if rest:
         out += "<details class='later'><summary>Later (" + str(len(rest)) + ")</summary><ol>" + "".join(row(i) for i in rest) + "</ol></details>"
@@ -1027,25 +1027,31 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
              "Routines to fix or switch off: ./securax routines prune")] if prune_items else [])\
         + ([("warn", len(jewels_now), "Crown jewels exposed, first: " + jewels_now[0]["name"].split(" (")[0].split(":")[0] + " → " + jewels_now[0]["command"])] if jewels_now else [])\
         + ([("caut", len(cont_over), "Crisis scenarios not yet within target: ./securax continuity")] if cont_over else [])
-    # The cockpit, laid out like a flight deck (doc 37, section 2): ONE master lamp and the headline; at most three things
-    # to do; a row of primary instruments that stay grey while nominal and light up only when not; the other lit lamps as
+    # The cockpit, laid out like a flight deck (doc 37, section 2): ONE master lamp and the headline; one thing to do,
+    # the rest under Later; a row of primary instruments that stay grey while nominal and light up only when not; the other lit lamps as
     # small annunciators; every detail folded into a panel with its status on its one line.
-    extra = lamps[3:]
+    # one-open-action: a lit annunciator shows its status only; its command joins the one list (the first in view, the rest under Later)
+    extra, todo = [], []
+    for k, v, t in lamps[3:]:
+        said, *cmd = re.split(r":\s+(?=\./securax )|\s+→\s+", t, maxsplit=1)
+        extra.append((k, v, said))
+        todo += [{"title": said, "action": "", "cmd": x, "lamp": k} for x in cmd]
+    todo.sort(key=lambda i: i["lamp"] != "warn")                  # warnings ahead of cautions
     origin = " · Built on GitHub's machines" if static else ""
     apps = "../app/hub.html" if static else "/hub.html"     # on the static site the Command Center lives under /app/, not the root
     h.append(f"<div class='card head {overall}'><div class='topbar'><span class='master {overall}'>{MASTER[overall]}</span>"
              f"<h1>{E(headline)}</h1><span class='muted meta'>{E(stamp)}{origin} · <a href='{apps}'>All apps</a>"
              + (" · <a href='/portal/navigator.html'>Controls</a>" if nav else "") + "</span></div>")
-    h.append(do_next(nxt))
+    h.append(do_next(nxt[:13 - len(todo)] + todo))       # do_next caps the list: the annunciators' commands are never the ones cut
     h.append("</div>")
     byid = {m["id"]: m for m in ms}
     inst = [byid[i] for i in PRIMARY if i in byid]
     if static:   # plain-first, one-open-action: no row of grey "no data" cards on the hosted copy, one calm line and one action
         quiet = [m for m in inst if m["status"] == "unknown"]
         inst = [m for m in inst if m["status"] != "unknown"]
-        if quiet:
+        if quiet:     # the link is the one action only when nothing else is
             h.append("<p class='muted' id='no-machine'>Your backups, disk and AI gateway are read on your own machine, never here. "
-                     "<a href='../command/' style='display:inline-block;min-height:44px;line-height:44px;font-weight:700'>Open your Command Center</a></p>")
+                     + ("" if nxt or todo else "<a href='../command/' style='display:inline-block;min-height:44px;line-height:44px;font-weight:700'>Open your Command Center</a>") + "</p>")
     gov = None
     if not static:                                                # Govern reads vault/govern.json: private, so never the hosted snapshot
         try:                                                          # the Govern panel, and its maturity as one instrument

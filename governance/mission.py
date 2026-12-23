@@ -315,6 +315,7 @@ def html_card(metrics: list[dict], b: dict | None = None) -> str:
     yours = [r for r in fired if r["who"] == "owner"]
     line = ("NO-GO for the nightly update: " + ", ".join(c["console"] for c in no_go)) if no_go else "GO for the nightly update"
     line += f" · {len(fired)} flight rule{'s' if len(fired) != 1 else ''} firing · " + (f"needs you: {yours[0]['then']}" if yours else "nothing needs you")
+    line = re.sub(r" \(\./securax [^)]*\)", "", line)    # one-open-action: a folded line says what, the command waits inside
     try:                        # what is not finished (doc 103), from what this machine knows: the cockpit asks no network
         import importlib.util
         spec = importlib.util.spec_from_file_location("securax_backlog_m", ROOT / "governance" / "backlog.py")
@@ -322,7 +323,7 @@ def html_card(metrics: list[dict], b: dict | None = None) -> str:
         spec.loader.exec_module(bl)
         bk = bl.build(offline=True)
         if bk["items"]:
-            line += f" · {len(bk['items'])} not finished ({bk['overdue']} late): ./securax backlog"
+            line += f" · {len(bk['items'])} not finished ({bk['overdue']} late)"
     except Exception:  # noqa: BLE001 - the backlog line is a convenience; it must never fail the cockpit
         pass
     rows = "".join(f"<li>{'✔' if c['go'] else '✘'} " + E(c["why"] if c["why"].startswith(c["console"] + ":") else f"{c['console']}: {c['why']}")
@@ -330,7 +331,7 @@ def html_card(metrics: list[dict], b: dict | None = None) -> str:
     acts = "".join(f"<li><b>{E(r['id'])}</b> ({'you' if r['who'] == 'owner' else 'the autopilot acts'}): {E(r['then'])}</li>" for r in fired)
     return (f"<details class='card panel' id='mission'><summary><b>Mission</b> <span class='muted'>· {E(line)}</span></summary>"
             f"<p class='muted'>{E(SPEC['intent'])}</p><ul>{rows}</ul>" + (f"<ul>{acts}</ul>" if acts else "")
-            + "<p class='muted'>The whole board: <code>./securax mission</code></p></details>").replace("https://", "")
+            + "<p class='muted'>The whole board: <code>./securax mission</code> · what is not finished: <code>./securax backlog</code></p></details>").replace("https://", "")
 
 
 def main(argv: list[str] | None = None) -> int:

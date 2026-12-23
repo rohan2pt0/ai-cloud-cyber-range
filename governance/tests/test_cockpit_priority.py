@@ -70,7 +70,8 @@ def test_a_provider_near_its_rupee_cap_lights_a_spend_line(monkeypatch):
         raise OSError("offline in tests")
     monkeypatch.setattr(urllib.request, "urlopen", fake)
     html, _d, _c = cockpit.build(fast=True)
-    assert "AI spend: gemini at 90% of Rs 1,000 this month: ./securax ai spend" in html
+    assert "AI spend: gemini at 90% of Rs 1,000 this month</span>" in html      # the lamp says it; its command is in the one list
+    assert "<code>./securax ai spend</code>" in html
     assert "AI spend: anthropic" not in html
 
 
@@ -103,6 +104,8 @@ def test_three_red_vital_signs_render_one_do_next_item_and_later_2(monkeypatch):
              "why": "why", "action": f"Fix {i}", "cmd": f"./securax fix {i}", "urgent": True, "importance": 3, "trend": ""}
             for i in range(3)]
     monkeypatch.setattr(cockpit.Collector, "run", lambda self: (setattr(self, "metrics", reds), setattr(self, "facts", {"coverage": {}})))
+    monkeypatch.setattr(cockpit, "_estate_lamps", lambda *a: (0, [], [], None, []))    # no lit annunciator adds its command to the list
+    monkeypatch.setattr(cockpit, "_crown_state", lambda static: ([], []))
     html, _d, _c = cockpit.build(fast=True)
     head = html.split("class='inst'", 1)[0]
     do = head.split("<ol class='do'>", 1)[1].split("</ol>", 1)[0]
