@@ -9,6 +9,7 @@ for the versioning and release policy.
 
 ## [Unreleased]
 
+- Life OS: ticking "six months of spending funded" is now refused when your savings and monthly spending cover fewer months; it names both amounts and offers to correct them (queue contradiction-guard, first rule).
 - Life OS: the Life balance tab now opens on your three lowest areas with one small step each; the pictures and the 1-10 taps wait under "Show all areas".
 - Edit profile opens with how many essential values are still missing and one to enter next; the rest wait under Later.
 - Focus sheet: "Start one now" closes the sheet so the running focus bar shows, and the energy 1-5 row is now tappable keys with a lit chosen one.
