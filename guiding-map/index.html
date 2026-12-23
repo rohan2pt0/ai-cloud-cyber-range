@@ -493,6 +493,7 @@ header{background:var(--navy);padding:13px 16px;display:flex;align-items:center;
 .ws-lead-t{font-size:15px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .ws-lead-src{font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:2px 8px;}
 .ws-lead-b{font-size:13px;color:var(--text);margin:8px 0 12px;}
+.ws-add>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--muted);}
 .ws-fold{margin-bottom:12px;}
 .ws-fold>summary{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:48px;cursor:pointer;list-style:none;font-weight:700;padding:0 14px;background:var(--card);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.05);}
 .ws-fold>summary::-webkit-details-marker{display:none;}
@@ -2942,7 +2943,8 @@ function renderWheel(){
     html+='<div class="ws-lead"><div class="ws-lead-t">'+(n?"":"Needs you most: ")+okEsc(a.name)+' <span class="ws-gem sx-state-'+a.st+'">'+a.v+'/10</span>'
      +(a.measured?' <span class="ws-lead-src">from your numbers</span>':'')+'</div>'
      +'<div class="ws-lead-b">This week, the smallest step: '+okEsc(a.step)+'</div>'
-     +'<button type="button" class="'+(n?"btn-sm":"btn btn-p")+'" onclick="gmAddToMyThree(\''+a.key+'\')">Add to my three</button></div>';
+     +(n?'<details class="ws-add"><summary>Add this too</summary>':'')
+     +'<button type="button" class="'+(n?"btn-sm":"btn btn-p")+'" onclick="gmAddToMyThree(\''+a.key+'\')">Add to my three</button>'+(n?'</details>':'')+'</div>';
   });
   var quick='<button type="button" class="btn-sm ws-quick" onclick="gmWheelRescore(0)">Score in 30 seconds</button>';
   if(!low.length) html+=quick;
