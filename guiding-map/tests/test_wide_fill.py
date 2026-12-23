@@ -8,7 +8,6 @@ On Today, Stack, Guides, Life balance and Money, the content box and every visua
 import pathlib
 import sys
 
-
 PAGE = pathlib.Path(__file__).resolve().parents[1] / "index.html"
 CHROMIUM = pathlib.Path("/opt/pw-browsers/chromium")
 TABS = {"today": "Today", "stack": "Stack", "guide": "Guides", "wheel": "Life balance", "money": "Money"}
