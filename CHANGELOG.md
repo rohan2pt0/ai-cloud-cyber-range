@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Cockpit and OS kit: the Command Center shows one "Do next" control with the rest folded under "Later (n)", and Vantage OKRs focus the key result furthest behind pace with one "Update it" action (queue one-open-action-2 slice 1).
 
 - Life OS set-up and Edit profile ask one fact at a time: one input on screen, one tap per choice, and editing lists each fact as a line (test_one_fact).
 - Life OS: ticking "six months of spending funded" is now refused when your savings and monthly spending cover fewer months; it names both amounts and offers to correct them (queue contradiction-guard, first rule).
