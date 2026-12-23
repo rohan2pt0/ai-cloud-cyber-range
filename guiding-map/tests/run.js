@@ -1,6 +1,7 @@
 // run.js: the Life OS suite runner (npm test). Usage: node tests/run.js test test2 kit1 ...
 // A red test must make npm test, and so CI, red: never a silent green (queue npm-test-silent-fails, 2026-12-16).
-// Each name runs as its own `node tests/<name>.js`, one after another, with the caller's environment (TZ included).
+// Each name runs as its own `node tests/<name>.js`, one after another, with the caller's environment; the tests in ZONES
+// get their own clock. They are all named in ONE call: a second call chained with && never ran after a red first one.
 // A test counts as failed when ANY of these is true, and every one is reported at the end:
 //   - it exits non-zero (or is killed);
 //   - it prints a summary with a non-zero fail count ("3 failed", "FAIL 2") even though it exits 0;
@@ -11,10 +12,13 @@ const fs = require("fs"), path = require("path"), { spawnSync } = require("child
 
 const FAILED_COUNT = /\b[1-9]\d*\s+failed\b|\bFAIL\s+[1-9]\d*\b/;
 
+// Tests written for the India clock: they run with this TZ whatever the caller's is.
+const ZONES = Object.fromEntries(["test317", "test353", "test354", "test356", "test365", "test366", "test367"].map(n => [n, "Asia/Kolkata"]));
+
 function runOne(dir, name) {
   const file = path.join(dir, name + ".js");
   if (!/^[\w-]+$/.test(name) || !fs.existsSync(file)) return { name, why: "no such test file: tests/" + name + ".js" };
-  const r = spawnSync(process.execPath, [file], { cwd: path.dirname(dir), env: process.env, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync(process.execPath, [file], { cwd: path.dirname(dir), env: ZONES[name] ? { ...process.env, TZ: ZONES[name] } : process.env, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   const out = (r.stdout || "") + (r.stderr || "");
   process.stdout.write(r.stdout || ""); process.stderr.write(r.stderr || "");
   if (r.error) return { name, why: "could not run: " + r.error.message };
