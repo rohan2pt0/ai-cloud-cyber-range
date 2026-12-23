@@ -13782,8 +13782,33 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       if (LINKS[j].shield && LINKS[j].shield.risk === riskId && rxTest(LINKS[j].shield.rx, txt)) return LINKS[j];
     return null;
   }
+  /* contradiction-guard (owner 2026-11-15): a tick that claims a buffer the entered numbers do not hold is never saved.
+     The person is told the two values that disagree and keeps the tick off until one of them is corrected. */
+  var BUFFER_CLAIMS = [[/six months of expenses fully funded/i, 6, "six months of spending are funded"]];
+  function stackContradiction(lid, i) {
+    var L = STACK.filter(function (x) { return x.id === lid; })[0], txt = L && L.items[i], P = window.P;
+    var rule = BUFFER_CLAIMS.filter(function (r) { return rxTest(r[0], txt); })[0];
+    if (!rule || !P || P.example || P.sav === "" || P.sav === undefined || !(num(P.exp) > 0)) return "";
+    var V = window.gmMoneyView("household");
+    if (!V || !(V.bufMonthly > 0)) return "";
+    var months = +V.cushion.toFixed(1);
+    if (months >= rule[1]) return "";
+    return "Not saved. Your tick says " + rule[2] + ", but your savings of " + gmRupee(V.liquid) + " and monthly spending of "
+      + gmRupee(V.bufMonthly) + " cover only " + months + (months === 1 ? " month." : " months.")
+      + " Correct your savings or spending, or leave this unticked.";
+  }
+  // true when refused (and said so): every screen that ticks a Stack step asks here first
+  window.gmRefuseTick = function (lid, i) {
+    var why = stackContradiction(lid, i);
+    if (!why) return false;
+    gmDlg('<div style="font-size:16px;line-height:1.55;margin-bottom:14px">' + esc(why) + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--gold);color:#0d1f35;min-height:44px" onclick="gmClose();editProfile()">Correct my numbers</button>'
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);min-height:44px" onclick="gmClose()">Leave it unticked</button></div>');
+    return true;
+  };
   var _gmStackTg = window.gmStackTg;
   window.gmStackTg = function (lid, i) {
+    if (!(stackState()[lid] || {})[i] && window.gmRefuseTick(lid, i)) return;
     var f = stackFactFor(lid, i);
     if (!f) { _gmStackTg(lid, i); return; }
     var st = stackState(), cur = gmLinks()[f.id], raw = !!(st[lid] || {})[i];
@@ -27588,6 +27613,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (verb === "undo") { if (!_last) return false; restore(_last.snap); _last = null; toast("Undone."); rerender(); return true; }
     if (verb === "pick") { if (MX_Q.some(function (q) { return q.k === id; })) _pick = id; rerender(); return true; }
     var x = findItem(id); if (!x) return false;
+    if (verb === "done" && x.src === "stack" && window.gmRefuseTick(x.layer, x.idx)) return true;
     var before = snap(), mx = mxState(G("gm_matrix", {})), group = null;
     if (verb === "done") { mx.done[id] = t0; S("gm_matrix", mx); markDone(x, t0); mx = mxState(G("gm_matrix", {})); }
     else if (verb === "defer") mx.defer[id] = addDays(t0, 7);
