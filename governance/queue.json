@@ -2230,8 +2230,8 @@
       "ask": "Close AI architecture gap G3 (doc 105): Tool approval as a queue: the call waits for a person's yes from the Command Center or the phone",
       "added": "2026-10-22",
       "due": "2026-12-16",
-      "state": "open",
-      "next": "half built: the queue, ./securax approvals / approve, single-use grants and audit exist (apps/llm-gateway/tests/test_approvals.py). Left: approve or refuse from the Command Center and the phone, behind one-door sign-in (strong tier: auth), then mark G3 in doc 105",
+      "state": "done",
+      "next": "done 2026-12-23: ./securax approvals / approve / refuse and the Command Center's one-call Approve once / Refuse queue are built behind one-door sign-in; grants are single-use, refusal and expiry are audited, and doc 105 marks G3 closed (doc 124)",
       "rre": [
         4,
         3,

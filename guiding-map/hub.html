@@ -33,6 +33,7 @@
   ol.needs{list-style:none;margin:0;padding:0;display:grid;gap:var(--gap)}
   .later summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center} .laterlist{list-style:none;margin:8px 0 0;padding:0} .laterlist li{padding:10px 0;border-top:1px solid var(--line)} .laterlist button{margin-top:6px}
   .need{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+  .approvals{margin:0 0 24px}
   .need.red{border-left-color:var(--red)} .need .nt{font-family:var(--sx-sans);font-weight:400;font-size:24px;line-height:1.2} .need .nw{color:var(--mut);font-size:15px;margin-top:8px}
   .need .na{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
   button,.btn{font:inherit;font-size:15px;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;border:1px solid var(--edge);background:transparent;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;transition:transform 150ms var(--ease),background-color 200ms var(--ease)}
@@ -113,6 +114,11 @@
   <section class="posture" aria-live="polite">
     <h1><span class="lamp" id="lamp" aria-hidden="true"></span><span id="postureText">Checking…</span></h1>
     <p id="postureSub">Reading the latest health check.</p>
+  </section>
+
+  <section class="need approvals" id="approvalsBox" aria-labelledby="approvalsH" hidden>
+    <div class="nt" id="approvalsH">Waiting for your yes</div>
+    <div id="approvalsBody"></div>
   </section>
 
   <nav class="tiles" id="tiles" aria-label="The estate at a glance"></nav>
@@ -401,7 +407,60 @@
       });
     });
   }
-  function tick(){ checkApps(); checkInfo(); }
+  var APPROVALS = [];
+  function renderApprovals(force){
+    var box = document.getElementById("approvalsBox"), body = document.getElementById("approvalsBody");
+    if(!box || !body) return;
+    if(!APPROVALS.length){ box.hidden = true; box.setAttribute("data-sig", ""); body.innerHTML = ""; return; }
+    var sig = APPROVALS.map(function(p){ return p.id; }).join("|");
+    if(!force && box.getAttribute("data-sig") === sig) return;
+    box.setAttribute("data-sig", sig);
+    box.hidden = false;
+    var p = APPROVALS[0], more = APPROVALS.length > 1 ? '<div class="nw">' + (APPROVALS.length - 1) + ' more waiting after this one.</div>' : '';
+    body.innerHTML = '<div class="nt">' + esc(p.tool || "Tool call") + '</div>'
+      + '<div class="nw">' + esc(p.args_preview || "No arguments shown.") + '</div>' + more
+      + '<div class="na"><button type="button" class="primary" id="apApprove">Approve once</button>'
+      + '<button type="button" id="apRefuse">Refuse</button>'
+      + '<span class="nw" id="apNote" role="status" aria-live="polite"></span></div>';
+    var yes = document.getElementById("apApprove"), no = document.getElementById("apRefuse"), note = document.getElementById("apNote");
+    function answer(verb){
+      if(yes) yes.disabled = true;
+      if(no) no.disabled = true;
+      if(note) note.textContent = "Sending…";
+      fetch(gw("/v1/approvals/" + encodeURIComponent(p.id) + "/" + verb), {method:"POST"})
+        .then(function(r){
+          if(r && (r.status === 401 || r.status === 403)){
+            if(note) note.textContent = "Sign in to the Command Center to do this, or run ./securax " + verb + " " + p.id + " on the machine.";
+            if(yes) yes.disabled = false;
+            if(no) no.disabled = false;
+            return;
+          }
+          if(!r || !r.ok) throw new Error("gateway");
+          if(note) note.textContent = verb === "approve" ? "Approved once." : "Refused.";
+          APPROVALS = APPROVALS.filter(function(x){ return x.id !== p.id; });
+          renderApprovals(true);
+          checkApprovals();
+        }).catch(function(){
+          if(note) note.textContent = "Could not reach the gateway. Try again.";
+          if(yes) yes.disabled = false;
+          if(no) no.disabled = false;
+        });
+    }
+    if(yes) yes.addEventListener("click", function(){ answer("approve"); });
+    if(no) no.addEventListener("click", function(){ answer("refuse"); });
+  }
+  function checkApprovals(){
+    if(PHONE || HOSTED) return;
+    fetch(gw("/v1/approvals"), {cache:"no-store"}).then(function(r){
+      if(!r || !r.ok) return null;
+      return r.json();
+    }).then(function(j){
+      if(!j) return;
+      APPROVALS = (j.pending || []).filter(function(p){ return p && p.id; });
+      renderApprovals(false);
+    }).catch(function(){});
+  }
+  function tick(){ checkApps(); checkInfo(); checkApprovals(); }
   tick(); setInterval(tick, 5000);
 
   // ── The cockpit's question, answered first (doc 100): what needs me, why, and the one thing to do. Quiet when all is well;

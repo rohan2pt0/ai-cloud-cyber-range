@@ -5,8 +5,9 @@ On its own that is a dead block. This turns it into an approve-then-proceed loop
 
   1. The model asks to call an approval-required tool (e.g. a transfer). The gateway blocks it and records a PENDING
      approval, keyed to the exact tool name + a hash of its arguments, and tells the caller the pending id.
-  2. A human runs `./securax approvals` (list) and `./securax approve <id>` — which calls an admin-only gateway endpoint
-     that GRANTS the approval: a single-use, short-TTL token scoped to that exact (tool, args) pair. Every step is audited.
+  2. A human runs `./securax approvals` (list) and chooses `./securax approve <id>` or `./securax refuse <id>`, or taps
+     Approve once / Refuse in the Command Center behind one-door sign-in. A grant is a single-use, short-TTL token scoped to
+     that exact (tool, args) pair. A refusal removes the pending call for good. Every step is audited.
   3. The next time the model emits that exact tool call, the gateway CONSUMES the approval once and lets it through.
      A second identical call, a different argument, or a call after the TTL is blocked again.
 
@@ -40,14 +41,30 @@ def args_hash(tool: str, args) -> str:
     return hashlib.sha256(f"{str(tool).strip().lower()}\n{canon}".encode()).hexdigest()
 
 
-def _gc(now: float | None = None) -> None:
-    now = now or time.time()
+def _expire(now: float) -> list[dict]:
+    """Drop used or expired grants and expired pending calls, and return the timeout events a caller should audit."""
+    events: list[dict] = []
     for h, a in list(_approved.items()):
         if a["used"] or a["expires"] < now:
             _approved.pop(h, None)
+            if not a["used"] and a["expires"] < now:
+                events.append({"kind": "grant", "approval_id": a.get("id", ""), "tool": a["tool"],
+                               "args_hash": a["args_hash"], "expires": a["expires"]})
     for i, p in list(_pending.items()):
         if p["created"] + PENDING_TTL_SECONDS < now:
             _pending.pop(i, None)
+            events.append({"kind": "pending", "approval_id": i, "tool": p["tool"], "args_hash": p["args_hash"],
+                           "created": p["created"], "expires": p["created"] + PENDING_TTL_SECONDS})
+    return events
+
+
+def _gc(now: float | None = None) -> None:
+    _expire(now or time.time())
+
+
+def sweep(now: float | None = None) -> list[dict]:
+    """Expire stale pending calls and unused grants, returning one event per timeout so the gateway can audit it."""
+    return _expire(now or time.time())
 
 
 def record_pending(tool: str, args, conversation: str = "", now: float | None = None, reasons: list[str] | None = None,
@@ -80,10 +97,20 @@ def grant(pid: str, by: str = "", now: float | None = None) -> dict:
     p = _pending.get(pid)
     if not p:
         raise KeyError(f"no pending approval '{pid}'")
-    _approved[p["args_hash"]] = {"tool": p["tool"], "token": secrets.token_hex(16), "expires": now + TTL_SECONDS,
-                                 "used": False, "by": by or "operator", "granted_at": now}
+    _approved[p["args_hash"]] = {"id": pid, "tool": p["tool"], "args_hash": p["args_hash"], "token": secrets.token_hex(16),
+                                 "expires": now + TTL_SECONDS, "used": False, "by": by or "operator", "granted_at": now}
     _pending.pop(pid, None)
     return {"id": pid, "tool": p["tool"], "args_hash": p["args_hash"], "expires": now + TTL_SECONDS, "by": by or "operator"}
+
+
+def refuse(pid: str, by: str = "", now: float | None = None) -> dict:
+    """A human refuses a pending request: it is removed and can never be granted. Raises KeyError if it is not waiting."""
+    now = now or time.time()
+    _gc(now)
+    p = _pending.pop(pid, None)
+    if not p:
+        raise KeyError(f"no pending approval '{pid}'")
+    return {"id": pid, "tool": p["tool"], "args_hash": p["args_hash"], "by": by or "operator", "refused_at": now}
 
 
 def consume(tool: str, args, now: float | None = None) -> bool:

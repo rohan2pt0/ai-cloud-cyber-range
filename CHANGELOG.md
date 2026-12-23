@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Tool approvals are now a queue a person can answer from the Command Center or phone: one waiting call at a time, with `Approve once` and `Refuse`, behind one-door sign-in; `./securax refuse <id>` and refused/expired audits complete the loop, and doc 105 marks AI gap G3 closed (queue ai-gap-g3). test369 and test_approvals hold it.
 - Goals tab on a phone: a key result's status chips wrap instead of running into each other, and the note button no longer covers the "Last saved" line (queue goals-mobile-chips).
 - Money tab: Family office sits in its own closed fold inside More, so Money with More open fits 2.39 screens (was 3.17; limit 2.40), held by guiding-map/tests/test_scroll_perf.py.
 

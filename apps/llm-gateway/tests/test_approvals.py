@@ -37,6 +37,30 @@ def test_unknown_pending_id_cannot_be_granted():
         ap.grant("ap_nope")
 
 
+def test_refuse_removes_the_pending_call_and_no_grant_can_follow():
+    ap.reset()
+    pid = ap.record_pending("wire_transfer", '{"amt":7}')
+    out = ap.refuse(pid, by="asha", now=1000)
+    assert out["id"] == pid and out["tool"] == "wire_transfer" and out["by"] == "asha" and out["refused_at"] == 1000
+    assert ap.pending() == []
+    with pytest.raises(KeyError):
+        ap.grant(pid)
+    assert ap.consume("wire_transfer", '{"amt":7}') is False
+
+
+def test_grant_uses_the_given_now_and_operator_and_only_unused_grants_time_out():
+    ap.reset()
+    pid = ap.record_pending("send_email", '{"to":"x"}', now=1000)
+    g = ap.grant(pid, by="asha", now=1000)
+    assert g["by"] == "asha" and g["expires"] == 1000 + ap.TTL_SECONDS
+    assert ap.consume("send_email", '{"to":"x"}', now=1100) is True
+    assert ap.sweep(now=1000 + ap.TTL_SECONDS + 1) == []     # a used grant does not count as an unused-grant timeout
+    pid2 = ap.record_pending("send_email", '{"to":"y"}', now=1000)
+    g2 = ap.grant(pid2, by="asha", now=1000)
+    ev = ap.sweep(now=1000 + ap.TTL_SECONDS + 1)
+    assert [e["kind"] for e in ev] == ["grant"] and ev[0]["approval_id"] == g2["id"]
+
+
 # ---------------------------------------------------------------- guardrails integration
 def _tc(name, args="{}"):
     return [{"id": "t1", "type": "function", "function": {"name": name, "arguments": args}}]
@@ -95,6 +119,43 @@ def test_list_and_grant_endpoints_and_audit(m, caplog):
     lines = [json.loads(x.getMessage()) for x in caplog.records if x.name == "audit"]
     assert any(e.get("decision") == "tool_approval_granted" and e.get("approval_id") == pid for e in lines)
     assert c.post("/v1/approvals/ap_missing/approve").status_code == 404
+
+
+def test_refuse_endpoint_and_audit(m, caplog):
+    caplog.set_level(logging.INFO, logger="audit")
+    c = TestClient(_Loopback(m.app))
+    pid = m.approvals.record_pending("wire_transfer", '{"amt":11}')
+    r = c.post(f"/v1/approvals/{pid}/refuse")
+    assert r.status_code == 200 and r.json()["refused"]["id"] == pid
+    assert m.approvals.pending() == []
+    assert c.post(f"/v1/approvals/{pid}/approve").status_code == 404
+    assert c.post("/v1/approvals/ap_missing/refuse").status_code == 404
+    lines = [json.loads(x.getMessage()) for x in caplog.records if x.name == "audit"]
+    assert any(e.get("decision") == "tool_approval_refused" and e.get("approval_id") == pid for e in lines)
+
+
+def test_expired_pending_and_grant_are_audited_on_the_next_list(m, caplog, monkeypatch):
+    caplog.set_level(logging.INFO, logger="audit")
+    c = TestClient(_Loopback(m.app))
+    pending_id = m.approvals.record_pending("wire_transfer", '{"amt":1}', now=1000)
+    granted_id = m.approvals.record_pending("send_email", '{"to":"a@b.c"}', now=1000)
+    granted = m.approvals.grant(granted_id, now=1000)
+    now = 1000 + max(m.approvals.TTL_SECONDS, m.approvals.PENDING_TTL_SECONDS) + 1
+    monkeypatch.setattr(m.approvals.time, "time", lambda: now)
+    r = c.get("/v1/approvals")
+    assert r.status_code == 200 and r.json()["pending"] == []
+    lines = [json.loads(x.getMessage()) for x in caplog.records if x.name == "audit"]
+    expired = [e for e in lines if e.get("decision") == "tool_approval_expired"]
+    assert {e.get("kind") for e in expired} == {"pending", "grant"}
+    assert any(e.get("approval_id") == pending_id and e.get("kind") == "pending" for e in expired)
+    assert any(e.get("approval_id") == granted["id"] and e.get("kind") == "grant" for e in expired)
+
+
+def test_refuse_is_refused_to_an_anonymous_off_box_caller(m):
+    c = TestClient(m.app)                                       # NOT loopback-wrapped: default peer is off-box
+    pid = m.approvals.record_pending("wire_transfer", "{}")
+    assert c.post(f"/v1/approvals/{pid}/refuse").status_code == 403
+    assert c.get("/v1/approvals").status_code == 403
 
 
 def test_grant_is_refused_to_an_anonymous_off_box_caller(m):

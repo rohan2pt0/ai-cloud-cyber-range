@@ -250,6 +250,18 @@ def test_gateway_enforces_roles_per_endpoint(client):
     assert client.post("/v1/guardrails/inspect", json={"text": "hi"}, headers={"Authorization": "Bearer sk-user"}).status_code == 403
 
 
+def test_signed_in_user_may_answer_a_waiting_tool_call(client):
+    from app import approvals
+    approvals.reset()
+    pid = approvals.record_pending("wire_transfer", "{}")
+    h = {"Authorization": "Bearer sk-user"}
+    r = client.get("/v1/approvals", headers=h)                 # off-box, authenticated: one-door sign-in is enough
+    assert r.status_code == 200 and any(p["id"] == pid for p in r.json()["pending"])
+    r = client.post(f"/v1/approvals/{pid}/refuse", headers=h)
+    assert r.status_code == 200 and r.json()["refused"]["id"] == pid
+    assert r.json()["refused"]["by"] and r.json()["refused"]["by"] != "loopback-operator"
+
+
 def test_gateway_default_is_unchanged_open_mode():
     assert TestClient(app).post("/v1/chat/completions", json=BODY).status_code == 200
 
@@ -263,6 +275,7 @@ def test_a_verified_token_with_no_roles_gets_the_default_roles_and_privileged_de
     assert ident.roles == ("user",)
     gate = idn.Authenticator(cfg)
     gate.authorize(ident, "chat")                          # may chat
+    gate.authorize(ident, "approvals")                     # and answer a waiting tool call
     with pytest.raises(idn.AuthError):
         gate.authorize(ident, "admin")                     # and nothing privileged
     # roles the token DOES carry still win over the default

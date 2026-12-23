@@ -752,20 +752,28 @@ def _operator(ident: identity.Identity, request: Request) -> None:
                                                    "message": "approvals are operator-only (authenticated, or on loopback)"}})
 
 
+def _audit_approval_timeouts() -> None:
+    for ev in approvals.sweep():
+        _emit({"decision": "tool_approval_expired", "kind": ev["kind"], "approval_id": ev["approval_id"],
+               "tool": ev["tool"], "args_hash": ev["args_hash"][:16], "category": "LLM06"})
+
+
 @app.get("/v1/approvals")
 async def approvals_list(request: Request) -> dict:
-    """Tool calls waiting for a human to approve (doc 124). `./securax approvals` reads this."""
-    ident = await _authn(request, "metrics")
+    """Tool calls waiting for a human to approve or refuse (doc 124). `./securax approvals` and the Command Center read this."""
+    ident = await _authn(request, "approvals")
     _operator(ident, request)
+    _audit_approval_timeouts()
     return {"pending": approvals.pending()}
 
 
 @app.post("/v1/approvals/{pid}/approve")
 async def approvals_grant(pid: str, request: Request) -> dict:
     """A human grants ONE pending tool call (doc 124): a single-use, TTL-bound approval scoped to its exact (tool, args).
-    `./securax approve <id>` calls this. Audited. Operator-only."""
-    ident = await _authn(request, "metrics")
+    `./securax approve <id>` or the Command Center calls this. Audited. Operator-only."""
+    ident = await _authn(request, "approvals")
     _operator(ident, request)
+    _audit_approval_timeouts()
     by = ident.subject if ident.method != "none" else "loopback-operator"
     try:
         granted = approvals.grant(pid, by=by)
@@ -778,6 +786,25 @@ async def approvals_grant(pid: str, request: Request) -> dict:
     return {"approved": granted}
 
 
+@app.post("/v1/approvals/{pid}/refuse")
+async def approvals_refuse(pid: str, request: Request) -> dict:
+    """A human refuses ONE pending tool call (doc 124): it is removed and can never be granted. `./securax refuse <id>`
+    or the Command Center calls this. Audited. Operator-only."""
+    ident = await _authn(request, "approvals")
+    _operator(ident, request)
+    _audit_approval_timeouts()
+    by = ident.subject if ident.method != "none" else "loopback-operator"
+    try:
+        refused = approvals.refuse(pid, by=by)
+    except KeyError:
+        raise HTTPException(404, detail={"error": {"type": "not_found", "code": "no_such_approval",
+                                                   "message": f"no pending approval '{pid}'"}}) from None
+    _emit({"decision": "tool_approval_refused", "approval_id": pid, "tool": refused["tool"],
+           "args_hash": refused["args_hash"][:16], "by": by, "category": "LLM06",
+           "client_ip": request.client.host if request.client else "unknown"})
+    return {"refused": refused}
+
+
 # The deterministic backbone (app/gate.py, app/actions.py): every write an AI proposes passes ONE pipeline (schema, types, the
 # decision gate and policy, an idempotency key, the audit chain) before it touches stored state. The AI proposes, code decides.
 @app.post("/v1/actions/propose")
@@ -785,6 +812,7 @@ async def actions_propose(request: Request) -> JSONResponse:
     """Propose one action. 200 executed (with its undo window), 202 waiting for a person (an approval with the gate's reasons),
     422 rejected (stage, code, field: regenerate or escalate; nothing was written), 409 the write itself failed."""
     ident = await _authn(request, "chat")
+    _audit_approval_timeouts()
     ip = request.client.host if request.client else "unknown"
     principal = hashlib.sha256(f"{ident.subject or ip}".encode()).hexdigest()[:12]
     if _rate_limited(principal):
@@ -1058,6 +1086,7 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
                 choice["message"]["content"] = v.text
             tcs = choice.get("message", {}).get("tool_calls")
             if tcs:                                              # the model wants to ACT: check the tool and its arguments
+                _audit_approval_timeouts()
                 tcs, tf = guardrails.inspect_tool_calls(tcs, TOOL_POLICY, CANARIES, approver=approvals)
                 out_findings.extend(tf)
                 if any(f.rule == "TOOL-004-approved" for f in tf):

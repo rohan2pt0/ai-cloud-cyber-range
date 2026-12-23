@@ -38,6 +38,7 @@ ENDPOINT_ROLES: dict[str, frozenset[str]] = {
     "models": frozenset({"user", "analyst", "admin", "service", "auditor"}),
     "inspect": frozenset({"analyst", "admin", "service"}),
     "metrics": frozenset({"auditor", "admin", "service"}),
+    "approvals": frozenset({"user", "analyst", "admin", "service"}),
 }
 PUBLIC = {"healthz", "readyz", "version"}                    # liveness/readiness/version carry no data
 _SHA256_DIGESTINFO = bytes.fromhex("3031300d060960864801650304020105000420")
