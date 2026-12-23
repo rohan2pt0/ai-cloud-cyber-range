@@ -7686,14 +7686,14 @@
      matters most is asked alone on Today, with one input and two quiet buttons. Missing or still-example facts come first,
      by weight; then a fact that changes and has not been refreshed in its rhythm. Pure code, no AI. ── */
   var FACTS = [
-    { key: "net", label: "Your monthly take-home pay", kind: "money", unlocks: "your runway and budget", weight: 100, changes: 30 },
-    { key: "exp", label: "What your home spends each month", kind: "money", unlocks: "what you must earn", weight: 95, changes: 30 },
-    { key: "sav", label: "Your savings and emergency fund", kind: "money", unlocks: "how long you could last", weight: 90, changes: 30 },
-    { key: "nw", label: "Your investments, not counting your home", kind: "money", unlocks: "your net worth and goals", weight: 85, changes: 90 },
-    { key: "loans", label: "What you still owe on loans, all together", kind: "money", unlocks: "your debt-free date", weight: 80, changes: 30 },
-    { key: "dob", label: "Your date of birth", kind: "date", unlocks: "your age and retirement countdown", weight: 70, changes: 0 },
-    { key: "ret", label: "The age you want to retire", kind: "number", unlocks: "your retirement plan", weight: 65, changes: 0 },
-    { key: "pname", label: "Who you share your home with", kind: "text", unlocks: "the household view", weight: 50, changes: 0 }
+    { key: "net", field: "w_net", label: "Your monthly take-home pay", kind: "money", unlocks: "your runway and budget", weight: 100, changes: 30 },
+    { key: "exp", field: "w_exp", label: "What your home spends each month", kind: "money", unlocks: "what you must earn", weight: 95, changes: 30 },
+    { key: "sav", field: "w_sav", label: "Your savings and emergency fund", kind: "money", unlocks: "how long you could last", weight: 90, changes: 30 },
+    { key: "nw", field: "w_nw", label: "Your investments, not counting your home", kind: "money", unlocks: "your net worth and goals", weight: 85, changes: 90 },
+    { key: "loans", field: "loanList", label: "What you still owe on loans, all together", kind: "money", unlocks: "your debt-free date", weight: 80, changes: 30 },
+    { key: "dob", field: "w_dob", label: "Your date of birth", kind: "date", unlocks: "your age and retirement countdown", weight: 70, changes: 0 },
+    { key: "ret", field: "w_ret", label: "The age you want to retire", kind: "number", unlocks: "your retirement plan", weight: 65, changes: 0 },
+    { key: "pname", field: "w_pname", label: "Who you share your home with", kind: "text", unlocks: "the household view", weight: 50, changes: 0 }
   ];
   function factAt() { return G("gm_fact_at", {}); }
   function gmFactMissing(f) {
@@ -7715,10 +7715,12 @@
     var n = new Date(); n = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
     return Math.max(0, Math.round((n - t) / 86400000));
   }
+  function gmFactsNeeded() {                           // still missing or example, the heaviest first
+    return FACTS.filter(function (f) { return !gmFactDone(f); }).sort(function (a, b) { return b.weight - a.weight; });
+  }
   function gmNextFact() {
     if (!window.P) return null;
-    var need = FACTS.filter(function (f) { return !gmFactDone(f); })
-      .sort(function (a, b) { return b.weight - a.weight; });
+    var need = gmFactsNeeded();
     if (need.length) return need[0];
     var at = factAt(), best = null, bestAge = -1;
     FACTS.forEach(function (f) {
@@ -7842,6 +7844,41 @@
     FACTS.forEach(function (f) { if (!isExample(f.key) && !gmFactMissing(f)) at[f.key] = t; });   // ...but an example or still-blank one is left to be asked
     S_("gm_fact_at", at);
   };
+  /* Essentials first (owner 2026-11-15): the profile opens with how many of the few values that matter are still
+     missing and ONE to enter next; the others are folded. Same registry as the Today card, never a second list. */
+  function gmEssentialsHTML() {
+    var need = gmFactsNeeded(), n = need.length;
+    if (!n) return '<div style="font-weight:800;color:var(--text)">All essentials filled</div>';
+    var f = need[0];
+    return '<div style="font-weight:800;color:var(--text)">' + n + (n === 1 ? ' essential' : ' essentials') + ' still missing</div>'
+      + '<div class="gm-ess-next" style="font-size:14px;line-height:1.5;margin:6px 0 10px;color:var(--text)">Next: ' + esc(f.label)
+      + '. <span style="color:var(--muted)">Unlocks ' + esc(f.unlocks) + '.</span></div>'
+      + '<button type="button" class="sx-b-fill" data-gm="gmEssentialGo">Enter it</button>'
+      + (n > 1 ? '<details style="margin-top:8px"><summary style="min-height:44px;display:flex;align-items:center;color:var(--muted)">Later (' + (n - 1) + ')</summary>'
+        + need.slice(1).map(function (x) { return '<div style="font-size:14px;color:var(--muted);padding:3px 0">' + esc(x.label) + '</div>'; }).join("") + '</details>' : "");
+  }
+  window.gmEssentialGo = function () {
+    var f = gmFactsNeeded()[0], el = f && document.getElementById(f.field);
+    if (!el) return;
+    for (var a = el; a; a = a.parentElement) if (a.tagName === "DETAILS") a.open = true;
+    if (el.id === "loanList") el = el.querySelector("input, select") || el.parentElement.querySelector('button[onclick^="addLoan"]') || el;
+    if (el.scrollIntoView) el.scrollIntoView({ block: "center" });
+    el.focus();
+  };
+  var _gmEditProfile = window.editProfile;
+  if (typeof _gmEditProfile === "function") window.editProfile = function () {
+    _gmEditProfile.apply(this, arguments);
+    var body = document.querySelector("#wiz .wiz-body"), at = document.getElementById("w_fixA");
+    if (!body || !at || !window.P) return;
+    var box = document.getElementById("gmEssentials");
+    if (!box) {
+      box = document.createElement("div"); box.id = "gmEssentials";
+      box.style.cssText = "background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:16px";
+      body.insertBefore(box, at);
+    }
+    box.innerHTML = gmEssentialsHTML();
+  };
+
   function gmNextFactHTML() {
     if (!window.P || gmFactSnoozed()) return "";
     var f = gmNextFact(); if (!f) return "";
