@@ -28143,6 +28143,163 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   window.addEventListener("load", function () { if (wide() && typeof curTab !== "undefined" && curTab === "today") { landed = false; window.renderAll(); } });
 })();
 
+/* ── One fact at a time on the set-up and Edit profile screen (queue one-fact, owner 2026-12-02: filling forms is
+   friction). The fields stay where they are, so saving works as before; only one question shows at a time. A choice is
+   one tap. Editing shows each fact as a line, and tapping one asks only that one. test_one_fact holds it. ── */
+(function () {
+  "use strict";
+  var cur = null, editing = false;
+  var AMOUNTS = { w_net: "net", w_exp: "exp", w_sav: "sav", w_nw: "nw" };
+  function $(id) { return document.getElementById(id); }
+  function body() { return document.querySelector("#wiz .wiz-body"); }
+  function steps() {
+    var two = $("w_earners") && $("w_earners").value === "2";
+    return [].slice.call(body().querySelectorAll("input, select, .btn-add, #w_bal_s")).filter(function (el) {
+      if (!two && el.closest("#w_pmoney, #w_pbal")) return false;
+      var bal = el.closest("#w_bal");
+      return !bal || el.id === "w_bal_s" || bal.open;
+    });
+  }
+  function labelOf(el) {
+    var l = el.previousElementSibling;
+    return l && l.classList.contains("f-label") ? l : null;
+  }
+  function nameOf(el) {
+    if (el.id === "w_bal_s") return "Your balances";
+    if (el.classList.contains("btn-add")) return el.textContent.replace(/^\+\s*/, "");
+    var l = labelOf(el), row = el.closest(".loan-row, .kid-row"), who = el.closest("#w_pbal") ? "Partner " : "";
+    var n = who + (l ? l.textContent : el.id);
+    if (row) n = (row.className === "loan-row" ? "Loan " : "Child ") + (+row.id.slice(1) + 1) + ": " + n;
+    return n;
+  }
+  function valueOf(el) {
+    if (el.tagName === "SELECT") return el.options[el.selectedIndex] ? el.options[el.selectedIndex].text : "";
+    return el.tagName === "INPUT" ? el.value : "";
+  }
+  function btn(id, text, cls, fn) {
+    var b = document.createElement("button");
+    b.type = "button"; if (id) b.id = id; b.className = cls; b.textContent = text; b.style.minHeight = "44px";
+    b.onclick = fn; return b;
+  }
+  // hide everything in the screen except the things in `keep` (and the boxes that hold them)
+  function only(keep) {
+    (function walk(node) {
+      [].forEach.call(node.children, function (c) {
+        var self = keep.indexOf(c) >= 0, holds = keep.some(function (k) { return k !== c && c.contains(k); });
+        c.classList.toggle("gm-off", !self && !holds);
+        if (holds && !self) walk(c);
+      });
+    })(body());
+  }
+  function panel() {
+    var p = $("gmOne");
+    if (!p) { p = document.createElement("div"); p.id = "gmOne"; body().insertBefore(p, $("w_go")); }
+    p.textContent = ""; return p;
+  }
+  function show(el) {
+    cur = el;
+    var all = steps(), i = all.indexOf(el), p = panel(), last = i === all.length - 1, go = $("w_go");
+    for (var a = el.parentElement; a && a !== body(); a = a.parentElement) if (a.tagName === "DETAILS") a.open = true;
+    var keep = [p, el], l = labelOf(el);
+    if (l) keep.push(l);
+    if (el.tagName === "SELECT") {
+      var box = document.createElement("div"); box.id = "gmOneChoices"; box.style.cssText = "display:flex;flex-wrap:wrap;gap:8px";
+      [].forEach.call(el.options, function (o) {
+        var c = btn("", o.text, "sx-b-tone", function () { el.value = o.value; el.dispatchEvent(new Event("change")); forward(); });
+        c.setAttribute("aria-pressed", String(el.value === o.value)); box.appendChild(c);
+      });
+      p.appendChild(box); keep = [p].concat(l ? [l] : []);
+    }
+    var info = body().querySelector(".info");
+    if (!editing && i === 0 && info) keep.push(info);
+    var row = document.createElement("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:12px 0";
+    if (editing) {
+      row.appendChild(btn("gmOneNext", "Save", "sx-b-fill", function () { window.buildDash(); }));
+      row.appendChild(btn("gmOneBack", "Back", "sx-b-text", list));
+    } else {
+      if (!last) row.appendChild(btn("gmOneNext", "Next", "sx-b-fill", forward));
+      if (i > 0) row.appendChild(btn("gmOneBack", "Back", "sx-b-text", function () { show(steps()[i - 1]); }));
+      if (last || i > 0) keep.push(go);
+      go.className = last ? "btn btn-p" : "sx-b-text";
+      go.textContent = "Build My Command Center \u2192";
+    }
+    p.appendChild(row);
+    if (!editing) {
+      var n = document.createElement("div"); n.style.cssText = "font-size:14px;color:var(--muted)";
+      n.textContent = (i + 1) + " of " + all.length + ". Leave any blank."; p.appendChild(n);
+    }
+    only(keep);
+    if (el.tagName === "INPUT") try { el.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function forward() {
+    if (editing) { window.buildDash(); return; }
+    var all = steps(), i = all.indexOf(cur);
+    show(all[Math.min(i + 1, all.length - 1)]);
+  }
+  function list() {
+    cur = null;
+    var p = panel(), box = document.createElement("div"), go = $("w_go");
+    box.id = "gmOneList"; box.style.cssText = "display:flex;flex-direction:column;gap:8px;margin-bottom:12px";
+    steps().forEach(function (el) {
+      var v = valueOf(el);
+      var b = btn("", nameOf(el) + (v ? ": " + v : ""), "sx-b-tone", function () {
+        if (el.classList.contains("btn-add")) { var had = steps(); el.click(); show(steps().filter(function (x) { return had.indexOf(x) < 0; })[0] || el); }
+        else if (el.id === "w_bal_s") { $("w_bal").open = true; list(); }
+        else show(el);
+      });
+      b.style.textAlign = "left"; b.style.justifyContent = "flex-start";
+      var age = el.parentNode.querySelector("#gmAge_" + String(el.id).slice(2));
+      if (age) b.textContent += " (" + age.textContent + ")";
+      box.appendChild(b);
+    });
+    p.appendChild(box);
+    go.className = "btn btn-p";
+    only([p, go]);
+  }
+  window.gmOneFact = function (isEdit) {
+    if (!body() || !$("w_go")) return;
+    editing = !!isEdit;
+    if (editing) list(); else show(steps()[0]);
+  };
+  var wiz = $("wiz");
+  if (!wiz) return;
+  var st = document.createElement("style"); st.textContent = "#wiz .gm-off{display:none!important}"; document.head.appendChild(st);
+  wiz.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && cur && e.target === cur) { e.preventDefault(); forward(); }
+  });
+  wiz.addEventListener("click", function (e) {
+    if (!cur || editing || e.target !== cur) return;
+    if (cur.classList.contains("btn-add") || cur.id === "w_bal_s") {
+      var at = cur; setTimeout(function () { if (cur === at) show(at); }, 0);
+    }
+  });
+  var edit = window.editProfile;
+  window.editProfile = function () {
+    edit.apply(this, arguments);
+    // over the worked example the questions start empty: nobody should confirm someone else's numbers
+    if (window.P && window.P.example) {
+      [].forEach.call(body().querySelectorAll("#loanList .x-btn, #kidList .x-btn"), function (x) { x.click(); });
+      [].forEach.call(body().querySelectorAll("input"), function (i) { i.value = ""; });
+    }
+    window.gmOneFact(!!window.P && !window.P.example);
+  };
+  // an amount left blank is filled by a stand-in: never call it the person's own, so Today still asks for it
+  var build = window.buildDash;
+  window.buildDash = function () {
+    var blank = editing ? [] : Object.keys(AMOUNTS).filter(function (id) { return $(id) && !String($(id).value).trim(); }).map(function (id) { return AMOUNTS[id]; });
+    build.apply(this, arguments);
+    if (!blank.length || !window.gmMarkExample) return;
+    try {
+      var at = JSON.parse(localStorage.getItem("gm_fact_at") || "{}");
+      blank.forEach(function (k) { delete at[k]; });
+      localStorage.setItem("gm_fact_at", JSON.stringify(at));
+    } catch (e) {}
+    window.gmMarkExample(blank);
+    window.renderAll();
+  };
+  if (!window.P && wiz.style.display !== "none") window.gmOneFact(false);
+})();
+
 </script>
 <script>
 /* Failsafe: if the app did not finish starting (the ops layer missing, or on a phone the bottom bar never drawn), say so calmly,
