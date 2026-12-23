@@ -94,6 +94,8 @@
   "goals.toast_saved": "प्रगती जतन झाली.",
   "goals.toast_recommitted": "पुन्हा कटिबद्ध झाले. या आठवड्यात एक मुख्य निकाल पुढे सरकवा.",
   "goals.toast_closed": "बंद केले. यातून काय शिकलात? ते धडा म्हणून नोंदवा.",
+  "goals.update": "हे अपडेट करा",
+  "goals.later": "नंतर ({n})",
   "rituals.days": "{n} दिवस",
   "rituals.missed_twice": "दोनदा चुकले",
   "rituals.anchored": "प्रत्येक कसे जोडले आहे",
