@@ -18574,7 +18574,7 @@
         var dm = kr.dueMs || q.end, left = Math.ceil((dm - now) / DAY), where = kr.b !== undefined ? "now " + kr.c + ", aiming for " + kr.g + (kr.due ? " by " + kr.due : "") : "";
         if (left < 0) {
           out.push({ id: "over-" + oi + "-" + ki, risk: 80 + Math.min(10, Math.floor(-left / 7)), title: "“" + short(kr.t, 70) + "” is " + (-left) + (left === -1 ? " day" : " days") + " past its date",
-            why: "Say where it really is, then keep it with a new date or make it smaller." + (where ? " It is " + where + "." : ""), act: { label: "Update where it is", gm: "gmGoalNow", arg: oi + ":" + ki },
+            why: "Say where it really is, then keep it with a new date or make it smaller." + (where ? " It is " + where + "." : ""), act: { label: "Update it", gm: "gmGoalNow", arg: oi + ":" + ki },
             alt: { label: "Make it smaller", gm: "gmOkrRescope", arg: oi } });
           return;
         }
@@ -18582,7 +18582,7 @@
         if (gap < 0.15) return;
         out.push({ id: "behind-" + oi + "-" + ki, risk: Math.round(30 + 40 * gap + (left <= 30 ? 10 : 0)), title: "Move “" + short(kr.t, 70) + "” this week",
           why: cap(share(el)) + " of its time is gone (" + left + (left === 1 ? " day" : " days") + " left) and it has " + (f > 0 ? "moved " + share(f) + " of the way" : "not moved yet") + (where ? ": " + where : "") + ".",
-          act: { label: "Update where it is", gm: "gmGoalNow", arg: oi + ":" + ki } });
+          act: { label: "Update it", gm: "gmGoalNow", arg: oi + ":" + ki } });
       });
     });
     if (!out.length) out.push({ id: "pace", risk: 5, title: "Every goal is on pace", why: "Keep it honest: one tap per result, once a month.", act: { label: "Update progress", gm: "gmQuarterGrade" } });

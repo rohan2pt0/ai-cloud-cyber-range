@@ -1,4 +1,4 @@
-"""The cockpit's advice order: the most severe item comes first, so "next 3" is the real next 3."""
+"""The cockpit's advice order: the most severe item comes first, so "Do next" is the real next thing."""
 import sys
 from pathlib import Path
 
