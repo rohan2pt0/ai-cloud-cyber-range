@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Life OS `npm test` now runs every listed test file even after a failure: the India-clock tests no longer sit behind `&&`, where one red file hid them.
 
 - Life OS: ticking "six months of spending funded" is now refused when your savings and monthly spending cover fewer months; it names both amounts and offers to correct them (queue contradiction-guard, first rule).
 - Life OS: the Life balance tab now opens on your three lowest areas with one small step each; the pictures and the 1-10 taps wait under "Show all areas".
