@@ -9,6 +9,7 @@ for the versioning and release policy.
 
 ## [Unreleased]
 - Life OS on an iPad held sideways: Life balance, Money and Guides now fill the width beside the sidebar instead of a narrow column (`guiding-map/tests/test_wide_fill.py`).
+- Cockpit and OS kit: the Command Center shows one "Do next" control with the rest folded under "Later (n)", and Vantage OKRs focus the key result furthest behind pace with one "Update it" action (queue one-open-action-2 slice 1).
 
 - Life OS: ticking "six months of spending funded" is now refused when your savings and monthly spending cover fewer months; it names both amounts and offers to correct them (queue contradiction-guard, first rule).
 - Life OS: the Life balance tab now opens on your three lowest areas with one small step each; the pictures and the 1-10 taps wait under "Show all areas".

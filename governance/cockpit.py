@@ -734,7 +734,7 @@ def eisenhower(metrics: list[dict], bl: list[dict]) -> dict:
         else:
             q["park"].append(item)
     # Most severe first in every quadrant: red before amber, more important first, a live vital sign before a backlog item.
-    # The cockpit's "next 3" reads the top of Do now then Schedule, so this order IS the advice. Stable sort keeps ties in check order.
+    # The cockpit's "Do next" reads the top of Do now then Schedule, so this order IS the advice. Stable sort keeps ties in check order.
     for k in q:
         q[k].sort(key=lambda it: it["_rank"])
         for it in q[k]:
@@ -1027,9 +1027,10 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
              "Routines to fix or switch off: ./securax routines prune")] if prune_items else [])\
         + ([("warn", len(jewels_now), "Crown jewels exposed, first: " + jewels_now[0]["name"].split(" (")[0].split(":")[0] + " → " + jewels_now[0]["command"])] if jewels_now else [])\
         + ([("caut", len(cont_over), "Crisis scenarios not yet within target: ./securax continuity")] if cont_over else [])
-    # The cockpit, laid out like a flight deck (doc 37, section 2): ONE master lamp and the headline; at most three things
-    # to do; a row of primary instruments that stay grey while nominal and light up only when not; the other lit lamps as
-    # small annunciators; every detail folded into a panel with its status on its one line.
+    # The cockpit, laid out like a flight deck (doc 37, section 2): ONE master lamp, the headline and one "Do next"
+    # item, the rest folded under "Later (n)"; a row of primary instruments that stay grey while nominal and light
+    # up only when not; the other lit lamps as small annunciators; every detail folded into a panel with its status
+    # on its one line.
     extra = lamps[3:]
     origin = " · Built on GitHub's machines" if static else ""
     apps = "../app/hub.html" if static else "/hub.html"     # on the static site the Command Center lives under /app/, not the root
