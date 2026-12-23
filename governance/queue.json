@@ -2939,7 +2939,7 @@
       "added": "2026-11-08",
       "due": "2026-12-01",
       "state": "open",
-      "next": "one model per component in governance/threat-models.json, all six STRIDE ways, each threat mitigated with evidence, accepted with a date or ruled out; the owner reviews the first pass; raise threat_models_baseline in lifecycle/fitness.json",
+      "next": "gateway, sync, crisis and hunt fleet modelled (baseline 30). Left: the identity registry; the owner reviews the first pass. FIRST FIX: gw-e2, a service-role API key can approve its own pending tool call (approve and undo should need an admin with MFA); then hunt prints ./securax approve commands that the approval queue does not accept",
       "merged": [
         "paid-threat-model"
       ],
