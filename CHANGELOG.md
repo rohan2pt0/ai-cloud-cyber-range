@@ -10,6 +10,7 @@ for the versioning and release policy.
 ## [Unreleased]
 
 - Life OS set-up and Edit profile ask one fact at a time: one input on screen, one tap per choice, and editing lists each fact as a line (test_one_fact).
+- Focus sheet: "Start one now" closes the sheet so the running focus bar shows, and the energy 1-5 row is now tappable keys with a lit chosen one.
 - Goals tab on a phone: a key result's status chips wrap instead of running into each other, and the note button no longer covers the "Last saved" line (queue goals-mobile-chips).
 - Money tab: Family office sits in its own closed fold inside More, so Money with More open fits 2.39 screens (was 3.17; limit 2.40), held by guiding-map/tests/test_scroll_perf.py.
 
