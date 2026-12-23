@@ -9,6 +9,7 @@ for the versioning and release policy.
 
 ## [Unreleased]
 - Life OS on an iPad held sideways: Life balance, Money and Guides now fill the width beside the sidebar instead of a narrow column (`guiding-map/tests/test_wide_fill.py`).
+- Goals tab on a phone: a key result's status chips wrap instead of running into each other, and the note button no longer covers the "Last saved" line (queue goals-mobile-chips).
 - Money tab: Family office sits in its own closed fold inside More, so Money with More open fits 2.39 screens (was 3.17; limit 2.40), held by guiding-map/tests/test_scroll_perf.py.
 
 - Merge-when-green: any open PR merges itself once its full check suite is green and no review path is touched; one re-run of an infrastructure flake per head (`merge-green.yml`, `dispatcher.py green`, `budget.json` green_merge).
