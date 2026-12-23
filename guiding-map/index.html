@@ -26755,7 +26755,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (x.income > 0) {
       rows.push(rowHTML("Comes in each month", rs(x.income)));
       rows.push(rowHTML("Goes out each month", rs(x.spend)));
-      rows.push(rowHTML(x.surplus >= 0 ? "Left over each month" : "Short each month", rs(Math.abs(x.surplus))));
+      rows.push(rowHTML(x.surplus >= 0 ? "Left over each month" : "Short each month", rs(Math.abs(x.surplus))).replace('gm-calm-row', 'gm-calm-row gm-money-total'));   // the one total
     }
     var L = (P && Array.isArray(P.loans) ? P.loans : []).filter(function (l) { return l && (+l.remaining > 0 || +l.emi > 0); });
     if (L.length) rows.push(rowHTML(L.length === 1 ? "One loan" : L.length + " loans", rs(L.reduce(function (s, l) { return s + (+l.remaining || 0); }, 0)) + " owed",
@@ -26765,8 +26765,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var parts = partsIn(inner, [["gm-money-top", "where it goes"], ["gm-levers", "ways to save"], ["gm-nums", "my numbers"], ["gm-rs", "real spending"], ["gm-two", "two of you"],
       ["gm-members", "who earns"], ["gm-mh", "health"], ["gm-pd-list", "plan"], ["gm-csp", "budget"], ["gm-fo", "family office"]]);
     if (!parts.length) parts = ["the full money view"];
-    return '<div class="section active gm-t2 gm-calm-tab" data-calm="money">' + hero + window.gmCalmNextHTML(next)
-      + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your month">' + rows.join("") + '</div>' : "") + upd
+    return '<div class="section active gm-t2 gm-calm-tab" data-calm="money">' + hero
+      + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your month">' + rows.join("") + '</div>' : "") + window.gmCalmNextHTML(next) + upd
       + window.gmCalmFoldHTML("money", parts, inner) + '</div>';
   }
 
@@ -26797,6 +26797,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ".gm-calm-rows{margin:4px 0 6px}"
       + ".gm-calm-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 2px;border:0;border-top:1px solid var(--border);background:none;width:100%;font:inherit;font-size:16px;color:var(--text);text-align:start}"
       + ".gm-calm-row b{font-weight:800;white-space:nowrap}"
+      + ".gm-calm-row.gm-money-total{font-weight:800}.gm-calm-row.gm-money-total b{font-size:22px}"
       + "button.gm-calm-row{cursor:pointer}"
       + ".gm-calm-rl{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}"
       + ".gm-calm-rl small{font-size:13px;color:var(--muted);margin-top:2px}"
