@@ -41,7 +41,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 
 **One command ends with a running estate (since 11 November 2026).** After the code and the shortcut it installs Docker Engine when it is missing (it asks once, from Docker's own signed repository, the same steps as `--server`; `--yes` skips the question), turns HTTPS on (a fresh install has no data to move), starts the estate and opens the Command Center. `--no-start` stops after the shortcut, as before.
 
-**What it never does:** it never changes a folder that already exists, never asks for a password without saying why first, and without a terminal or `--yes` it never escalates at all. On Windows, `install.ps1` sizes WSL's memory, installs WSL and Ubuntu when missing (as Administrator, one restart), then runs `install.sh` inside Ubuntu. No Docker Desktop.
+**What it never does:** it never changes a folder that already exists, never asks for a password without saying why first, and without a terminal or `--yes` it never escalates at all. On Windows, `install.ps1` sizes WSL's memory, installs WSL and Ubuntu when missing (as Administrator, one restart), creates the Ubuntu user from your Windows name (no password; set one with `wsl -u root passwd NAME` if you want `sudo`), installs Docker Engine as root, then runs `install.sh` inside Ubuntu. No Docker Desktop.
 
 **No network (an air-gapped site, a bank's lab):**
 

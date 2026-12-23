@@ -1730,7 +1730,7 @@
       "added": "2026-11-11",
       "due": "2026-12-08",
       "state": "open",
-      "next": "needs a real Windows PC to test: wsl --install --no-launch, then create the user non-interactively with a password the person sets once (no passwordless sudo); owner tests on the laptop",
+      "next": "built (branch claude/wsl-user-auto): user from the Windows name, password locked, Docker installed as root, no passwordless sudo. Not run on Windows: owner tests a fresh laptop, including the restart path",
       "rre": [
         3,
         4,

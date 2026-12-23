@@ -6,8 +6,8 @@
 #   powershell -ExecutionPolicy Bypass -File install.ps1 -Stable    # newest release
 #
 # SecuRAX runs inside WSL (Ubuntu on Windows). This script sizes WSL's memory from the PC (only when there is no .wslconfig),
-# installs WSL and Ubuntu when missing (run as Administrator; one restart), then runs install.sh inside Ubuntu, which installs
-# Docker Engine there (no Docker Desktop), turns HTTPS on, starts the estate and opens the Command Center.
+# installs WSL and Ubuntu when missing (run as Administrator; one restart), creates the Ubuntu user itself,
+# installs Docker Engine there (no Docker Desktop), then runs install.sh inside Ubuntu, which turns HTTPS on, starts the estate and opens the Command Center.
 param([switch]$Stable, [string]$Version = "")
 $ErrorActionPreference = "Stop"
 
@@ -56,14 +56,51 @@ if (Get-Command wsl -ErrorAction SilentlyContinue) {
   $distro = (wsl -l -q 2>$null) | ForEach-Object { ($_ -replace "`0", "").Trim() } | Where-Object { $_ -and $_ -notlike "docker-desktop*" } | Select-Object -First 1
 }
 # with no distribution, "wsl -l -q" prints a sentence, not a name: only trust a name that really starts
-if ($distro) { wsl -d $distro -e true 2>$null | Out-Null; if ($LASTEXITCODE -ne 0) { Note "Not a working distribution: $distro"; $distro = $null } }
+if ($distro) { wsl -d $distro -u root -e true 2>$null | Out-Null; if ($LASTEXITCODE -ne 0) { Note "Not a working distribution: $distro"; $distro = $null } }
 if (-not $distro) {
   if (-not $admin) { Stop-Here "Ubuntu (WSL) is needed, and installing it needs an Administrator window." "right-click Start, choose Terminal (Admin) or PowerShell (Admin), and run this same command again." }
-  Say "Installing Ubuntu (WSL). Windows may ask to restart: do, then open Ubuntu once from the Start menu to pick a username,"
-  Say "and run this same command again. It carries on from where it stopped."
-  wsl --install -d Ubuntu
-  exit 0
+  Say "Installing Ubuntu (WSL)."
+  # --no-launch: Ubuntu does not open its own first-run questions; the user is created below
+  wsl --install -d Ubuntu --no-launch
+  if ($LASTEXITCODE -ne 0) { Stop-Here "Windows could not install Ubuntu (code $LASTEXITCODE)." "restart Windows, then run this same command again." $LASTEXITCODE }
+  # the Store package of Ubuntu is only registered by its first launch: do that as root, with no questions
+  if (Get-Command ubuntu -ErrorAction SilentlyContinue) { ubuntu install --root | Out-Null }
+  wsl -d Ubuntu -u root -e true | Out-Null
+  if ($LASTEXITCODE -ne 0) {
+    Say "Restart Windows, then run this same command again. It carries on from where it stopped."
+    exit 0
+  }
+  $distro = "Ubuntu"
 }
+
+# 3) The Ubuntu user, made for you: named after the Windows account, with no password (the account is locked for
+#    passwords, so there is nothing to show or store). Root steps run from here with "wsl -u root".
+$uid0 = (wsl -d $distro -e id -u)
+if ("$uid0".Trim() -eq "0") {
+  $name = ("$(wsl -d $distro -u root -e getent passwd 1000)" -split ":")[0]
+  if (-not $name) {
+    $name = ($env:USERNAME.ToLowerInvariant() -replace "[^a-z0-9]", "") -replace "^[0-9]+", ""
+    if ($name.Length -gt 30) { $name = $name.Substring(0, 30) }
+    if (-not $name) { $name = "securax" }
+    wsl -d $distro -u root -e getent group $name | Out-Null
+    if ($LASTEXITCODE -eq 0) { $name = "sx$name" }
+    wsl -d $distro -u root -e useradd --create-home --shell /bin/bash --groups sudo $name
+    if ($LASTEXITCODE -ne 0) { Stop-Here "The Ubuntu user $name could not be created." "run this same command again; if it stops here again, copy this window into the chat." }
+  }
+  wsl -d $distro -u root -e bash -c "grep -qs '^default=' /etc/wsl.conf || printf '\n[user]\ndefault=$name\n' >> /etc/wsl.conf"
+  wsl --terminate $distro | Out-Null
+  Say "Ubuntu user: $name (made for you)."
+}
+$name = "$(wsl -d $distro -e id -un)".Trim()
+# a locked password means sudo cannot ask for one: install Docker as root from here instead
+if ("$(wsl -d $distro -u root -e passwd -S $name)" -match "^\S+ L ") {
+  $root = "cd /root && curl -fsSLO https://raw.githubusercontent.com/$Repo/main/install.sh && SUDO_USER=$name SECURAX_REPO=$Repo bash install.sh --docker"
+  wsl -d $distro -u root -e bash -lc $root
+  if ($LASTEXITCODE -ne 0) { Stop-Here "Docker did not install inside $distro. The message above says why." "run this same command again: it carries on from where it stopped." $LASTEXITCODE }
+  wsl --terminate $distro | Out-Null
+  Say "To use sudo yourself later, set a password once:  wsl -d $distro -u root passwd $name"
+}
+
 Say "SecuRAX installer: installing inside $distro (the fast WSL disk, not C:)"
 $opt = if ($Version) { "--version $Version" } elseif ($Stable) { "--stable" } else { "" }
 # install.sh from main: it has no version-specific logic, and main exists before the first release is tagged
