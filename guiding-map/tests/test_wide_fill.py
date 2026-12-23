@@ -8,7 +8,6 @@ On Today, Stack, Guides, Life balance and Money, the content box and every visua
 import pathlib
 import sys
 
-from playwright.sync_api import sync_playwright
 
 PAGE = pathlib.Path(__file__).resolve().parents[1] / "index.html"
 CHROMIUM = pathlib.Path("/opt/pw-browsers/chromium")
@@ -34,6 +33,7 @@ MEASURE = """() => {
 
 
 def main() -> int:
+    from playwright.sync_api import sync_playwright  # inside: pytest collects this file where there is no browser
     bad = []
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=str(CHROMIUM)) if CHROMIUM.exists() else p.chromium.launch()
