@@ -87,6 +87,15 @@ def test_budget_exhausted_falls_to_next_provider_then_rung_0():
     assert not p["builds"] and p["held"] and p["rung0"]       # every provider out: hold the build, rung 0 still runs
 
 
+def test_deepseek_is_a_last_paid_fallback_with_its_own_cap():
+    out = {"gocode": False, "openrouter": False, "gemini": False, "deepseek": True}
+    assert d.pick_provider(1, BUDGET, out, {})[0] == "deepseek"
+    assert d.pick_provider(1, BUDGET, out, {"deepseek": BUDGET["provider_daily_runs"]["deepseek"]})[0] is None
+    for rung in BUDGET["rung_providers"].values():
+        for provider in rung:
+            assert provider in BUDGET["provider_daily_runs"]
+
+
 def test_more_builds_than_the_cap_never_run_at_once(monkeypatch):
     monkeypatch.setitem(BUDGET, "in_flight_builds", 3)                   # full mode (owner 2026-12-04): three at once
     p = plan([item("a"), item("b"), item("c"), item("d")])

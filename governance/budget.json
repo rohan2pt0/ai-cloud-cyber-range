@@ -9,10 +9,10 @@
   "claude_items": 6,
   "hard_gates": ["security", "spof"],
   "rung_providers": {
-    "1": ["gocode", "openrouter", "gemini"],
-    "2": ["gocode", "openrouter", "gemini"]
+    "1": ["gocode", "openrouter", "gemini", "deepseek"],
+    "2": ["gocode", "openrouter", "gemini", "deepseek"]
   },
-  "provider_daily_runs": {"gocode": 16, "openrouter": 6, "gemini": 8},
+  "provider_daily_runs": {"gocode": 16, "openrouter": 6, "gemini": 8, "deepseek": 10},
   "rung0_jobs": [
     {"id": "features-sync", "run": ["python3", "tools/features_sync.py"]},
     {"id": "status-sync", "run": ["python3", "docs/sync_status.py"]},
@@ -30,6 +30,11 @@
                      "governance/threat-models.json", "governance/identity.json", "lifecycle/route.py", "lifecycle/route.json",
                      "lifecycle/autobuild_ci.py", "lifecycle/fitness.py", "lifecycle/diffcheck.py", "lifecycle/forge.py",
                      "brand.env"],
+    "after_merge_dispatch": ["devsecops.yml", "docs.yml", "lifecycle.yml"]
+  },
+  "green_merge": {
+    "about": "Merge-when-green (tools/dispatcher.py merge_green, .github/workflows/merge-green.yml): every open PR, not only bot branches, merges by itself once its full check suite is green and no sensitive path is touched. Policy (review_paths, ignore_checks, min_checks, ok_conclusions, never_gates) is the automerge block above; this block adds only the flake rule and the after-merge workflows.",
+    "flake_checks": ["sandbox"],
     "after_merge_dispatch": ["devsecops.yml", "docs.yml", "lifecycle.yml"]
   }
 }
