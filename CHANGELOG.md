@@ -9,6 +9,12 @@ for the versioning and release policy.
 
 ## [Unreleased]
 - AI gateway audit chain is closed (doc 105 G14): `governance/auditchain.py files PATH` verifies the rotated log files as one chain so a deleted or edited rotated file is named, and `./securax audit verify` checks the newest off-site anchor when SECURAX_OFFSITE_DIR is set (owner 2026-12-10; queue ai-gap-g14, slice 4 of 4). test_audit_rotated_set holds it.
+
+- Life OS: ticking "six months of spending funded" is now refused when your savings and monthly spending cover fewer months; it names both amounts and offers to correct them (queue contradiction-guard, first rule).
+- Life OS: the Life balance tab now opens on your three lowest areas with one small step each; the pictures and the 1-10 taps wait under "Show all areas".
+- Edit profile opens with how many essential values are still missing and one to enter next; the rest wait under Later.
+- Focus sheet: "Start one now" closes the sheet so the running focus bar shows, and the energy 1-5 row is now tappable keys with a lit chosen one.
+- Goals tab on a phone: a key result's status chips wrap instead of running into each other, and the note button no longer covers the "Last saved" line (queue goals-mobile-chips).
 - Money tab: Family office sits in its own closed fold inside More, so Money with More open fits 2.39 screens (was 3.17; limit 2.40), held by guiding-map/tests/test_scroll_perf.py.
 
 - Merge-when-green: any open PR merges itself once its full check suite is green and no review path is touched; one re-run of an infrastructure flake per head (`merge-green.yml`, `dispatcher.py green`, `budget.json` green_merge).

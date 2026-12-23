@@ -1198,6 +1198,8 @@
     S_("gm_focus", { start: Date.now(), mins: FOCUS_MINS, task: focusUnesc(task) });
     focusArm();
     focusPaint();
+    // the bar sits under any open sheet, so close it: the person sees the block running
+    try { if (document.getElementById("gmOverlay") && typeof window.gmClose === "function") window.gmClose(); } catch (e) {}
     try { renderAll(); } catch (e) {}
   };
   window.gmFocusStop = function () {
@@ -5695,8 +5697,33 @@
       if (LINKS[j].shield && LINKS[j].shield.risk === riskId && rxTest(LINKS[j].shield.rx, txt)) return LINKS[j];
     return null;
   }
+  /* contradiction-guard (owner 2026-11-15): a tick that claims a buffer the entered numbers do not hold is never saved.
+     The person is told the two values that disagree and keeps the tick off until one of them is corrected. */
+  var BUFFER_CLAIMS = [[/six months of expenses fully funded/i, 6, "six months of spending are funded"]];
+  function stackContradiction(lid, i) {
+    var L = STACK.filter(function (x) { return x.id === lid; })[0], txt = L && L.items[i], P = window.P;
+    var rule = BUFFER_CLAIMS.filter(function (r) { return rxTest(r[0], txt); })[0];
+    if (!rule || !P || P.example || P.sav === "" || P.sav === undefined || !(num(P.exp) > 0)) return "";
+    var V = window.gmMoneyView("household");
+    if (!V || !(V.bufMonthly > 0)) return "";
+    var months = +V.cushion.toFixed(1);
+    if (months >= rule[1]) return "";
+    return "Not saved. Your tick says " + rule[2] + ", but your savings of " + gmRupee(V.liquid) + " and monthly spending of "
+      + gmRupee(V.bufMonthly) + " cover only " + months + (months === 1 ? " month." : " months.")
+      + " Correct your savings or spending, or leave this unticked.";
+  }
+  // true when refused (and said so): every screen that ticks a Stack step asks here first
+  window.gmRefuseTick = function (lid, i) {
+    var why = stackContradiction(lid, i);
+    if (!why) return false;
+    gmDlg('<div style="font-size:16px;line-height:1.55;margin-bottom:14px">' + esc(why) + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--gold);color:#0d1f35;min-height:44px" onclick="gmClose();editProfile()">Correct my numbers</button>'
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);min-height:44px" onclick="gmClose()">Leave it unticked</button></div>');
+    return true;
+  };
   var _gmStackTg = window.gmStackTg;
   window.gmStackTg = function (lid, i) {
+    if (!(stackState()[lid] || {})[i] && window.gmRefuseTick(lid, i)) return;
     var f = stackFactFor(lid, i);
     if (!f) { _gmStackTg(lid, i); return; }
     var st = stackState(), cur = gmLinks()[f.id], raw = !!(st[lid] || {})[i];
@@ -7686,14 +7713,14 @@
      matters most is asked alone on Today, with one input and two quiet buttons. Missing or still-example facts come first,
      by weight; then a fact that changes and has not been refreshed in its rhythm. Pure code, no AI. ── */
   var FACTS = [
-    { key: "net", label: "Your monthly take-home pay", kind: "money", unlocks: "your runway and budget", weight: 100, changes: 30 },
-    { key: "exp", label: "What your home spends each month", kind: "money", unlocks: "what you must earn", weight: 95, changes: 30 },
-    { key: "sav", label: "Your savings and emergency fund", kind: "money", unlocks: "how long you could last", weight: 90, changes: 30 },
-    { key: "nw", label: "Your investments, not counting your home", kind: "money", unlocks: "your net worth and goals", weight: 85, changes: 90 },
-    { key: "loans", label: "What you still owe on loans, all together", kind: "money", unlocks: "your debt-free date", weight: 80, changes: 30 },
-    { key: "dob", label: "Your date of birth", kind: "date", unlocks: "your age and retirement countdown", weight: 70, changes: 0 },
-    { key: "ret", label: "The age you want to retire", kind: "number", unlocks: "your retirement plan", weight: 65, changes: 0 },
-    { key: "pname", label: "Who you share your home with", kind: "text", unlocks: "the household view", weight: 50, changes: 0 }
+    { key: "net", field: "w_net", label: "Your monthly take-home pay", kind: "money", unlocks: "your runway and budget", weight: 100, changes: 30 },
+    { key: "exp", field: "w_exp", label: "What your home spends each month", kind: "money", unlocks: "what you must earn", weight: 95, changes: 30 },
+    { key: "sav", field: "w_sav", label: "Your savings and emergency fund", kind: "money", unlocks: "how long you could last", weight: 90, changes: 30 },
+    { key: "nw", field: "w_nw", label: "Your investments, not counting your home", kind: "money", unlocks: "your net worth and goals", weight: 85, changes: 90 },
+    { key: "loans", field: "loanList", label: "What you still owe on loans, all together", kind: "money", unlocks: "your debt-free date", weight: 80, changes: 30 },
+    { key: "dob", field: "w_dob", label: "Your date of birth", kind: "date", unlocks: "your age and retirement countdown", weight: 70, changes: 0 },
+    { key: "ret", field: "w_ret", label: "The age you want to retire", kind: "number", unlocks: "your retirement plan", weight: 65, changes: 0 },
+    { key: "pname", field: "w_pname", label: "Who you share your home with", kind: "text", unlocks: "the household view", weight: 50, changes: 0 }
   ];
   function factAt() { return G("gm_fact_at", {}); }
   function gmFactMissing(f) {
@@ -7715,10 +7742,12 @@
     var n = new Date(); n = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
     return Math.max(0, Math.round((n - t) / 86400000));
   }
+  function gmFactsNeeded() {                           // still missing or example, the heaviest first
+    return FACTS.filter(function (f) { return !gmFactDone(f); }).sort(function (a, b) { return b.weight - a.weight; });
+  }
   function gmNextFact() {
     if (!window.P) return null;
-    var need = FACTS.filter(function (f) { return !gmFactDone(f); })
-      .sort(function (a, b) { return b.weight - a.weight; });
+    var need = gmFactsNeeded();
     if (need.length) return need[0];
     var at = factAt(), best = null, bestAge = -1;
     FACTS.forEach(function (f) {
@@ -7842,6 +7871,41 @@
     FACTS.forEach(function (f) { if (!isExample(f.key) && !gmFactMissing(f)) at[f.key] = t; });   // ...but an example or still-blank one is left to be asked
     S_("gm_fact_at", at);
   };
+  /* Essentials first (owner 2026-11-15): the profile opens with how many of the few values that matter are still
+     missing and ONE to enter next; the others are folded. Same registry as the Today card, never a second list. */
+  function gmEssentialsHTML() {
+    var need = gmFactsNeeded(), n = need.length;
+    if (!n) return '<div style="font-weight:800;color:var(--text)">All essentials filled</div>';
+    var f = need[0];
+    return '<div style="font-weight:800;color:var(--text)">' + n + (n === 1 ? ' essential' : ' essentials') + ' still missing</div>'
+      + '<div class="gm-ess-next" style="font-size:14px;line-height:1.5;margin:6px 0 10px;color:var(--text)">Next: ' + esc(f.label)
+      + '. <span style="color:var(--muted)">Unlocks ' + esc(f.unlocks) + '.</span></div>'
+      + '<button type="button" class="sx-b-fill" data-gm="gmEssentialGo">Enter it</button>'
+      + (n > 1 ? '<details style="margin-top:8px"><summary style="min-height:44px;display:flex;align-items:center;color:var(--muted)">Later (' + (n - 1) + ')</summary>'
+        + need.slice(1).map(function (x) { return '<div style="font-size:14px;color:var(--muted);padding:3px 0">' + esc(x.label) + '</div>'; }).join("") + '</details>' : "");
+  }
+  window.gmEssentialGo = function () {
+    var f = gmFactsNeeded()[0], el = f && document.getElementById(f.field);
+    if (!el) return;
+    for (var a = el; a; a = a.parentElement) if (a.tagName === "DETAILS") a.open = true;
+    if (el.id === "loanList") el = el.querySelector("input, select") || el.parentElement.querySelector('button[onclick^="addLoan"]') || el;
+    if (el.scrollIntoView) el.scrollIntoView({ block: "center" });
+    el.focus();
+  };
+  var _gmEditProfile = window.editProfile;
+  if (typeof _gmEditProfile === "function") window.editProfile = function () {
+    _gmEditProfile.apply(this, arguments);
+    var body = document.querySelector("#wiz .wiz-body"), at = document.getElementById("w_fixA");
+    if (!body || !at || !window.P) return;
+    var box = document.getElementById("gmEssentials");
+    if (!box) {
+      box = document.createElement("div"); box.id = "gmEssentials";
+      box.style.cssText = "background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:16px";
+      body.insertBefore(box, at);
+    }
+    box.innerHTML = gmEssentialsHTML();
+  };
+
   function gmNextFactHTML() {
     if (!window.P || gmFactSnoozed()) return "";
     var f = gmNextFact(); if (!f) return "";
@@ -15318,7 +15382,7 @@
       // slice 2: from 1024px the picture sits beside the reading column, so it stays in view while the person reads.
       // Only a tab that holds a picture becomes the two-column grid: the picture takes the first column and the
       // reading text the second. Tabs with no picture, phones and 900-1023px keep the single centred column.
-      + "@media (min-width:1024px){html body #sections .section.active:has(.gm-money-top,.gm-vitals-flower,.gm-week,.wheel-wrap){display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}}"
+      + "@media (min-width:1024px){html body #sections .section.active:has(.gm-money-top,>.gm-vitals-flower,>.gm-week,>.wheel-wrap){display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}}"
       + "@media (min-width:1024px){html body #sections .section.active>.gm-money-top,html body #sections .section.active>.gm-vitals-flower,html body #sections .section.active>.gm-week,html body #sections .section.active>.wheel-wrap{grid-column:1}}"
       + "@media (min-width:1024px){html body #sections .section.active>:not(.gm-money-top):not(.gm-vitals-flower):not(.gm-week):not(.wheel-wrap){grid-column:2}}"
       // Offer scores reuse the Wheel's keycaps (one visual language); must-have status is a small round mark, not a box.
@@ -19464,6 +19528,7 @@
     if (verb === "undo") { if (!_last) return false; restore(_last.snap); _last = null; toast("Undone."); rerender(); return true; }
     if (verb === "pick") { if (MX_Q.some(function (q) { return q.k === id; })) _pick = id; rerender(); return true; }
     var x = findItem(id); if (!x) return false;
+    if (verb === "done" && x.src === "stack" && window.gmRefuseTick(x.layer, x.idx)) return true;
     var before = snap(), mx = mxState(G("gm_matrix", {})), group = null;
     if (verb === "done") { mx.done[id] = t0; S("gm_matrix", mx); markDone(x, t0); mx = mxState(G("gm_matrix", {})); }
     else if (verb === "defer") mx.defer[id] = addDays(t0, 7);
@@ -19756,8 +19821,8 @@
     else h += '<div class="gm-t2-k">Log a past block: how long, today?</div><div class="gm-te-row" data-te-act="log">' + [15, 25, 50, 90].map(function (m) {
         return '<button type="button" class="btn-sm gm-mx-b gm-mx-tonal" data-gm="gmTeLog" data-arg="min:' + m + '">' + m + ' min</button>'; }).join("") + '<button type="button" class="gm-quiet gm-mx-b" data-gm="gmTeLog" data-arg="cancel">Cancel</button></div>';
     var en = (G("gm_energy", {}) || {})[isoOf(new Date())] || 0;
-    h += '<div class="gm-t2-k">Your energy right now (one tap, optional)</div><div class="gm-te-row" data-te-act="energy">' + [1, 2, 3, 4, 5].map(function (n) {
-      return '<button type="button" class="gm-quiet gm-mx-b" aria-pressed="' + (en === n) + '" aria-label="Energy ' + n + ' of 5" data-gm="gmTeEnergy" data-arg="' + n + '">' + n + '</button>'; }).join("") + '</div></section>';
+    h += '<div class="gm-t2-k">Your energy right now (one tap, optional)</div><div class="ws-taps gm-scale" data-te-act="energy">' + [1, 2, 3, 4, 5].map(function (n) {
+      return '<button type="button" class="ws-tap gm-key' + (en === n ? " on" : "") + '" aria-pressed="' + (en === n) + '" aria-label="Energy ' + n + ' of 5" data-gm="gmTeEnergy" data-arg="' + n + '">' + n + '</button>'; }).join("") + '</div></section>';
     if (T.issues.length && window.gmRemBlockHTML) h += '<section class="gm-te-sec" aria-label="Fixes"><h3 class="gm-mx-sec-h">What would help</h3>' + T.issues.map(function (is) {
       try { return window.gmRemBlockHTML(is.issue, Object.assign({ key: "tes", plain: true }, is.ctx)); } catch (e) { return ""; } }).join("") + '</section>';
     return h;

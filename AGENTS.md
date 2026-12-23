@@ -329,6 +329,14 @@ fast gates first and the full tests in the background, reading only the last lin
 open the PR, set ONE check-in, merge when green. One PR per round, pushed once. Replies: the result, what was not tested, the next step. At about 60% of
 the room, push, update the queue and stop; the next session starts from the repository, not from this conversation.
 
+**Claude is never the single point of failure (owner, 2026-12-22; standing, never re-ask).** The GitHub dispatcher and the open models
+carry the work; Claude only writes briefs and reviews. So, in every session and without being reminded:
+- **Work goes into the queue, not into a session:** each brief goes into its `governance/queue.json` item (`brief`, and `after_main` when it
+  builds on unmerged code). A waiter, a plan or a next step that lives only in a chat is lost when the chat ends.
+- **Keep a session short:** one topic, batched asks ("all remaining slices" is one message), and hand off at about 60% of the context.
+  Never run scheduled rounds into a long session.
+- **Mind the plan's limits:** keep a free reset for when the weekly limit passes about 85%; usage credits stay capped by the monthly limit.
+
 **Spend tokens like money, automatically (owner, 2026-12-02).** A single session's history is re-sent on every turn, so a long
 session is the largest cost by far; next come images and whole-file reads. The vital few, in order of what they save:
 1. **The right model for the work, chosen without the person knowing.** `./securax route` decides: local and opencode tier go to the open
