@@ -1916,8 +1916,12 @@ g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",
     if [ -n "$ONLY" ] && [ "$_N8NV" != 1 ]; then C "That backup has no n8n data volume (*_n8n) to restore. Nothing was changed."; exit 1; fi
     # The private registers unpack into the code folder: a file that holds anything outside vault/ could replace the code this
     # command runs next, so it is refused (./securax backup writes vault/ and nothing else).
-    if [ -f "$STG/vault.tgz" ] && tar tzf "$STG/vault.tgz" 2>/dev/null | grep -qvE '^vault(/|$)'; then
-      C "This file would write outside your private folder (vault/), which ./securax backup never does, so it is not restored. Nothing was changed."; exit 1
+    if [ -f "$STG/vault.tgz" ]; then
+      _vlist="$(tar tzf "$STG/vault.tgz" 2>/dev/null)" || { C "The private folder in this backup cannot be read. Nothing was changed."; exit 1; }
+      _vbad="$(printf '%s\n' "$_vlist" | awk '!/^vault(\/|$)/ || /(^|\/)\.\.(\/|$)/')"
+      if [ -n "$_vbad" ]; then
+        C "This file would write outside your private folder (vault/), which ./securax backup never does, so it is not restored. Nothing was changed."; exit 1
+      fi
     fi
     IMG="vulnbank/llm-gateway:dev"; docker image inspect "$IMG" >/dev/null 2>&1 || IMG="alpine"
     "$0" down >/dev/null 2>&1 || true
