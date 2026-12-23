@@ -1716,8 +1716,8 @@
       "ask": "Paste the free AI provider keys in the Command Center instead of a terminal",
       "added": "2026-11-11",
       "due": "2026-12-07",
-      "state": "open",
-      "next": "strong tier: a browser page writing secrets to the machine crosses a trust boundary, so a threat model first (same-origin only, CSRF and foreign-Origin refusal like the gateway, write-only field, file mode 0600, never echoed back); then build",
+      "state": "done",
+      "next": "built (governance/keys_door.py, threat model keys-door). Was: a browser page writing secrets to the machine crosses a trust boundary, so a threat model first (same-origin only, CSRF and foreign-Origin refusal like the gateway, write-only field, file mode 0600, never echoed back); then build",
       "rre": [
         3,
         4,
