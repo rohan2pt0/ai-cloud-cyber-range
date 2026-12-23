@@ -2324,15 +2324,13 @@ function wheelScore(i){
   var m=wheelMeasured(WHEEL_DIMS[i][0]); if(m!=null)return {v:m,measured:true};
   return null;
 }
-function wheelLowest(){
-  var best=null;
+function wheelLowest(n){
+  var all=[];
   WHEEL_DIMS.forEach(function(w,i){
     var s=wheelScore(i); if(!s)return;
-    if(!best||s.v<best.v)best={key:w[0],name:w[1],v:s.v,measured:s.measured,st:s.v<=4?"low":s.v<=6?"watch":"good"};
+    all.push({key:w[0],name:w[1],v:s.v,measured:s.measured,st:s.v<=4?"low":s.v<=6?"watch":"good",step:WHEEL_STEP[w[0]]||"Give this area 15 focused minutes this week."});
   });
-  if(!best)return null;
-  best.step=WHEEL_STEP[best.key]||"Give this area 15 focused minutes this week.";
-  return best;
+  return all.sort(function(a,b){ return a.v-b.v; }).slice(0,n||1);
 }
 function whlMeasured(){
   if(!S.wheel)S.wheel={};
@@ -2931,19 +2929,22 @@ function renderOKR(){
 }
 
 function renderWheel(){
-  var html='<div class="section active"><div class="cat-t">\u2638 Wheel of Life <span class="pill pill-t">Paul J. Meyer — coaching standard since 1960</span></div>';
+  var html='<div class="section active"><div class="cat-t">\u2638 Wheel of Life</div>';
+  var last=S.wheelAt?Math.floor((Date.now()-new Date(S.wheelAt).getTime())/864e5):null;
+  // One useful view first (owner 2026-12-02): the three lowest areas (their own tap, or measured from their numbers), each
+  // with one small step and one button to put it on Today. The pictures and the 1-10 taps wait under "Show all areas".
+  var low=wheelLowest(3);
+  low.forEach(function(a,n){
+    html+='<div class="ws-lead"><div class="ws-lead-t">'+(n?"":"Needs you most: ")+okEsc(a.name)+' <span class="ws-gem sx-state-'+a.st+'">'+a.v+'/10</span>'
+     +(a.measured?' <span class="ws-lead-src">from your numbers</span>':'')+'</div>'
+     +'<div class="ws-lead-b">This week, the smallest step: '+okEsc(a.step)+'</div>'
+     +'<button type="button" class="'+(n?"btn-sm":"btn btn-p")+'" onclick="gmAddToMyThree(\''+a.key+'\')">Add to my three</button></div>';
+  });
+  var quick='<button type="button" class="btn-sm ws-quick" onclick="gmWheelRescore(0)">Score in 30 seconds</button>';
+  if(!low.length) html+=quick;
+  html+='<details class="ws-fold"><summary><span>Show all areas</span></summary>';
   if(window.gmLifeVitalsHTML){ try { html+=window.gmLifeVitalsHTML(); } catch(e){} }
   if(window.gmWeekCardHTML){ try { html+=window.gmWeekCardHTML(); } catch(e){} }
-  var last=S.wheelAt?Math.floor((Date.now()-new Date(S.wheelAt).getTime())/864e5):null;
-  // Lead with the one area that needs the person: the lowest score (their own tap, or measured from their numbers), its
-  // one small step this week, and one button to put that step on Today. The picture and the 1-10 taps follow, folded.
-  var low=wheelLowest();
-  if(low){
-    html+='<div class="ws-lead"><div class="ws-lead-t">Needs you most: '+okEsc(low.name)+' <span class="ws-gem sx-state-'+low.st+'">'+low.v+'/10</span>'
-     +(low.measured?' <span class="ws-lead-src">from your numbers</span>':'')+'</div>'
-     +'<div class="ws-lead-b">This week, the smallest step: '+okEsc(low.step)+'</div>'
-     +'<button type="button" class="btn btn-p" onclick="gmAddToMyThree(\''+low.key+'\')">Add to my three</button></div>';
-  }
   html+='<div class="wheel-wrap"><svg id="wheelSvg" viewBox="0 0 200 200" width="240" height="240"></svg></div>';
   html+='<div class="info">'+(last==null?"Not scored yet":"Last scored "+last+" days ago")
    +'<br>Rate how each area feels, once a quarter; the quarterly check-in reminds you.</div>';
@@ -2951,8 +2952,7 @@ function renderWheel(){
   WHEEL_DIMS.forEach(function(w){ var m=wheelMeasured(w[0]); if(m!=null){ meas[w[0]]=m; chips+='<span class="ws-chip">'+w[1].split(" ")[0]+' '+m+'/10</span>'; } });
   html+='<div class="wheel-sliders" style="margin-bottom:12px"><div class="ws-row"><div class="ws-l"><span>Measured from your numbers</span><span>'+chips+'</span></div>'
    +(chips?'<button class="btn-sm" onclick="whlMeasured()">Use the measured scores</button>':'<span class="ws-hint">no data yet</span>')+'</div></div>';
-  html+='<details class="ws-fold"><summary><span>Rescore an area</span><span class="ws-hint">or score in 30 seconds</span></summary><div class="wheel-sliders">'
-   +'<button type="button" class="btn-sm ws-quick" onclick="gmWheelRescore(0)">Score in 30 seconds</button>';
+  html+='<div class="cat-t">Rescore an area</div><div class="wheel-sliders">'+(low.length?quick:'');
   WHEEL_DIMS.forEach(function(w,i){
     var v=wheelVal(i), m=meas[w[0]];
     var taps='<div class="ws-hint">How it feels</div><div class="ws-taps" id="wrow'+i+'">';
@@ -2967,7 +2967,7 @@ function renderWheel(){
        +'<div class="ws-l"><span>Your score</span><span id="wsv'+i+'">'+v+'</span></div>'+taps+gap+'</details>';
     }
   });
-  html+='</div></details></div>';
+  html+='</div><div class="ws-hint">The wheel of life: Paul J. Meyer, a coaching standard since 1960.</div></details></div>';
   return html;
 }
 
@@ -23395,7 +23395,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       // slice 2: from 1024px the picture sits beside the reading column, so it stays in view while the person reads.
       // Only a tab that holds a picture becomes the two-column grid: the picture takes the first column and the
       // reading text the second. Tabs with no picture, phones and 900-1023px keep the single centred column.
-      + "@media (min-width:1024px){html body #sections .section.active:has(.gm-money-top,.gm-vitals-flower,.gm-week,.wheel-wrap){display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}}"
+      + "@media (min-width:1024px){html body #sections .section.active:has(.gm-money-top,>.gm-vitals-flower,>.gm-week,>.wheel-wrap){display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}}"
       + "@media (min-width:1024px){html body #sections .section.active>.gm-money-top,html body #sections .section.active>.gm-vitals-flower,html body #sections .section.active>.gm-week,html body #sections .section.active>.wheel-wrap{grid-column:1}}"
       + "@media (min-width:1024px){html body #sections .section.active>:not(.gm-money-top):not(.gm-vitals-flower):not(.gm-week):not(.wheel-wrap){grid-column:2}}"
       // Offer scores reuse the Wheel's keycaps (one visual language); must-have status is a small round mark, not a box.

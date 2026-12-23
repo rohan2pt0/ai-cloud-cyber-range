@@ -15318,7 +15318,7 @@
       // slice 2: from 1024px the picture sits beside the reading column, so it stays in view while the person reads.
       // Only a tab that holds a picture becomes the two-column grid: the picture takes the first column and the
       // reading text the second. Tabs with no picture, phones and 900-1023px keep the single centred column.
-      + "@media (min-width:1024px){html body #sections .section.active:has(.gm-money-top,.gm-vitals-flower,.gm-week,.wheel-wrap){display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}}"
+      + "@media (min-width:1024px){html body #sections .section.active:has(.gm-money-top,>.gm-vitals-flower,>.gm-week,>.wheel-wrap){display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}}"
       + "@media (min-width:1024px){html body #sections .section.active>.gm-money-top,html body #sections .section.active>.gm-vitals-flower,html body #sections .section.active>.gm-week,html body #sections .section.active>.wheel-wrap{grid-column:1}}"
       + "@media (min-width:1024px){html body #sections .section.active>:not(.gm-money-top):not(.gm-vitals-flower):not(.gm-week):not(.wheel-wrap){grid-column:2}}"
       // Offer scores reuse the Wheel's keycaps (one visual language); must-have status is a small round mark, not a box.

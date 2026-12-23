@@ -8,6 +8,8 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+
+- Life OS: the Life balance tab now opens on your three lowest areas with one small step each; the pictures and the 1-10 taps wait under "Show all areas".
 - Money tab: Family office sits in its own closed fold inside More, so Money with More open fits 2.39 screens (was 3.17; limit 2.40), held by guiding-map/tests/test_scroll_perf.py.
 
 - Merge-when-green: any open PR merges itself once its full check suite is green and no review path is touched; one re-run of an infrastructure flake per head (`merge-green.yml`, `dispatcher.py green`, `budget.json` green_merge).
