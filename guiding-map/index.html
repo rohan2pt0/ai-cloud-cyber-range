@@ -624,6 +624,10 @@ input,textarea,select{
   .chips{ flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;-webkit-overflow-scrolling:touch; }
   .chips::-webkit-scrollbar{ display:none; }
   .chips .chip{ flex-shrink:0; }
+  /* A key result's five status chips wrap, never squeeze into each other (ids beat the later injected styles). */
+  html body #sections .kr .chips{ flex-wrap:wrap;gap:8px;overflow:visible;-webkit-mask-image:none;mask-image:none;padding:4px; }
+  html body #sections .kr .chips .chip{ flex:1 0 auto;padding-inline:10px; }
+  footer{ padding-right:80px; }   /* clear of the note button */
   .hero{ padding:10px 16px; }
   .hero h1{ display:none; }          /* the header already names the app; the first screen goes to today */
 }
