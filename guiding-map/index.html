@@ -23748,10 +23748,28 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // A page started by an unlock (the store handed over open) is open; otherwise the lock record, or a sealed store, locks it.
   var locked = vOpen() ? false : (!!rec() || vLocked());
   window.gmIsLocked = function () { return locked; };
+  // Open and untouched for the idle time: locked, not only on the way back from the background. One timer, armed only
+  // while the lock is on and open; a touch or key moves the start, and one that comes too late (a slept device) locks.
+  var lastTouch = Date.now(), idleTimer = 0;
+  function idleArm() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = 0;
+    var r = rec(); if (!r || locked) return;
+    var left = lastTouch + (r.idle || 300) * 1000 - Date.now();
+    if (left <= 0) { window.gmLockNow(); return; }
+    idleTimer = setTimeout(idleArm, left);
+  }
+  function touched() {
+    var r = locked ? null : rec();
+    if (r && idleTimer && Date.now() - lastTouch >= (r.idle || 300) * 1000) { idleArm(); return; }
+    lastTouch = Date.now();
+    if (r && !idleTimer) idleArm();
+  }
+  ["pointerdown", "keydown", "input", "wheel", "touchstart", "scroll"].forEach(function (ev) { document.addEventListener(ev, touched, { capture: true, passive: true }); });
   function paint() {
     var el = document.getElementById("gmLock");
     document.documentElement.classList.toggle("gm-locked", locked);
-    if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) el.remove(); return; }
+    if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) el.remove(); idleArm(); return; }
     if (el) return;
     el = document.createElement("div"); el.id = "gmLock"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Life OS is locked");
     el.innerHTML = '<div class="gm-lock-card sx-glass sx-lock-card">' + (window.SXSky ? SXSky.seal() : '') + '<h2 class="sx-lock-title">Locked</h2>'
@@ -23768,7 +23786,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     try { var go = el.querySelector(".gm-lock-go"); if (go) go.focus({ preventScroll: true }); } catch (e) {}   // a dialog takes the focus: one Enter opens it
   }
   function say(t) { var m = document.querySelector("#gmLock .gm-lock-msg"); if (m) m.textContent = t; }
-  function opened() { locked = false; hiddenAt = 0; paint(); try { if (window.renderAll) renderAll(); } catch (e) {} }
+  function opened() { locked = false; hiddenAt = 0; lastTouch = Date.now(); paint(); try { if (window.renderAll) renderAll(); } catch (e) {} }
   window.gmUnlock = function () {
     var r = rec(); if (!r) { if (vLocked()) { say("Use your recovery code to open your sealed data."); return Promise.resolve(false); } opened(); return Promise.resolve(true); }
     return getCred(r, vLocked())
@@ -23819,12 +23837,12 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     }).then(function (id) {
       if (kept) {
         kept.id = id; delete kept.off; kept.at = Date.now(); put(kept);
-        window._gmLockCode = null; window._gmLockBack = true; locked = false; if (window.renderAll) renderAll(); return null;
+        window._gmLockCode = null; window._gmLockBack = true; locked = false; lastTouch = Date.now(); idleArm(); if (window.renderAll) renderAll(); return null;
       }
       var code = codeGen(), salt = rnd(16);
       return hashCode(code, salt).then(function (h) {
         var r = { id: id, salt: b64(salt), hash: h, idle: 300, at: Date.now() };
-        put(r);
+        put(r); lastTouch = Date.now(); idleArm();
         // Sealed by default (lifeos-vault) where this device's authenticator gives a PRF output; else plain, said in plain words.
         var prf = firstPrf ? Promise.resolve(firstPrf) : getCred(r, psalt).then(prfOut, function () { return null; });
         return prf.then(function (out) { return out && V && V.state() === "plain" ? V.seal(code, out, psalt) : false; }).catch(function () { return false; });
@@ -23881,7 +23899,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       });
     });
   };
-  window.gmLockIdle = function (sec) { var r = rec(); if (!r) return; window._gmLockBack = false; r.idle = sec; put(r); if (window.renderAll) renderAll(); };
+  window.gmLockIdle = function (sec) { var r = rec(); if (!r) return; window._gmLockBack = false; r.idle = sec; put(r); idleArm(); if (window.renderAll) renderAll(); };
   // Sealed or plain, said in plain words (lifeos-vault): sealed shows one quiet undo; plain offers sealing with the code.
   function vaultHTML() {
     if (!V) return '<p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">The lock guards the screen. Your data on this device is protected by the phone’s own lock and encryption, and your backups are encrypted.</p>';
