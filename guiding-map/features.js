@@ -1063,6 +1063,22 @@ window.SECURAX_FEATURES = {
    "shows": "the Life OS on a screen 1024 px or wider: the Overview, first in the sidebar",
    "light": "green",
    "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
+  },
+  {
+   "id": "lifeos-family-office",
+   "group": "Your own tools",
+   "icon": "gem",
+   "name": "Family Office and Legacy & Impact in the Life OS",
+   "what": "Wealth, tax and estate in one calm section on the Money tab: net worth and the way to financial independence from the same engines as the overview, this year's tax regime and the next tax date (India), and an estate checklist (a will, a guardian for the children, nominees, the home, one e-insurance account, a list of digital accounts) whose weakest item is the one thing to do, each with two or three fixes and their sources. On the Life map, Legacy & Impact records giving (with the 80G line in India), an optional giving plan, hours of help, a few planet habits and a private letter to the family that never leaves the phone; an Impact score comes from these alone. On a big screen, both are glass tiles on the overview.",
+   "cmd": "./securax open",
+   "path": "/index.html",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-22",
+   "outcome": "You know how ready your family is if something happens to you, and the one step that closes the biggest gap, without a lawyer's questionnaire; and your giving and help add up to something you can see.",
+   "shows": "the Life OS Money tab (More, Family Office), the Life map (More, Legacy & Impact) and the overview's two tiles on a screen 1024 px or wider",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
   }
  ]
 };

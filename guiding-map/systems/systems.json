@@ -1057,6 +1057,41 @@
    "name": "RBI UDGAM (udgam.rbi.org.in): search unclaimed deposits across banks; the claim is made with the bank. SEBI's MITRA on mfcentral.com: inactive and unclaimed mutual fund folios",
    "checked": "2026-12-16",
    "recheck": "yearly"
+  },
+  "80g": {
+   "name": "Income Tax Department, FAQs on section 80G (incometax.gov.in): four categories (100 or 50 in every 100, with or without the qualifying limit of a tenth of adjusted gross total income); no deduction for cash above Rs 2,000; Form 10BE from the cause; not under the new regime (Q15). Section 133 of the Income-tax Act, 2025 carries it from 1 April 2026",
+   "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/FAQs_80G%20Section%20mentioned%20(final)%20to%20upload.pdf",
+   "where": "IN",
+   "checked": "2026-12-21",
+   "recheck": "yearly"
+  },
+  "itr-due": {
+   "name": "Income Tax Department, e-filing help, income tax returns FAQ (incometax.gov.in): the return is due 31 July, or 31 August for non-audit business cases",
+   "url": "https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/%20income%20tax%20returns-faq",
+   "where": "IN",
+   "checked": "2026-12-21",
+   "recheck": "yearly"
+  },
+  "advance-tax": {
+   "name": "Income Tax Department, due dates for advance tax: 15 June (15), 15 September (45), 15 December (75), 15 March (all), in every 100 of the year's tax; due when the tax is Rs 10,000 or more (section 404 of the Income-tax Act, 2025)",
+   "url": "https://wm.incometaxindia.gov.in/w/what-are-the-due-dates-for-payment-of-advance-tax-",
+   "where": "IN",
+   "checked": "2026-12-21",
+   "recheck": "yearly"
+  },
+  "will-law": {
+   "name": "Indian Succession Act, 1925 (wills; section 60, a guardian named by will) and the Registration Act, 1908, section 18 (registering a will is optional), cited by reference (indiacode.nic.in)",
+   "url": "https://www.indiacode.nic.in/",
+   "where": "IN",
+   "checked": "2026-12-21",
+   "recheck": "yearly"
+  },
+  "guardian-law": {
+   "name": "Hindu Minority and Guardianship Act, 1956, section 9: testamentary guardians, cited by reference (indiacode.nic.in)",
+   "url": "https://www.indiacode.nic.in/",
+   "where": "IN",
+   "checked": "2026-12-21",
+   "recheck": "yearly"
   }
  },
  "projects": [
