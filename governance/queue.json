@@ -1079,7 +1079,7 @@
       "ask": "Owner, 2026-11-24 (real Android phone): turning the privacy lock off and on again always made a new recovery code, impractical to save each time",
       "added": "2026-11-24",
       "due": "2026-12-08",
-      "state": "open",
+      "state": "done",
       "tier": "strong",
       "next": "Life OS done 2026-11-24 (off keeps the code hash and credential id, back on reuses them, a new code only on a typed NEW CODE; test93; threats lk-i2, lk-s2, lk-e2, lk-t2). The kit (guiding-map/kit/core.js K.lockDisable/K.lockEnable, encrypted mode) has the same friction but its own design: the recovery phrase wraps a data key. Next: on off, keep rsalt and rwrapped (and the PRF salt and id) marked off; on back on, unwrap the old data key with one PRF touch, re-encrypt with it, so the phrase stays; a new phrase only by a typed confirmation; extend threat model kit-lock and kit6.js. Strong tier, Claude."
     },

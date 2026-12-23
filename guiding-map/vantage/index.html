@@ -5474,7 +5474,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
   // The lock (queue app-lock, threat model "kit-lock"): with a biometric lock whose browser supports the WebAuthn PRF
   // extension, every value except the few device keys in PLAIN is stored encrypted ("enc1:" + AES-GCM), and decrypted
   // only into CACHE while unlocked. Without PRF the lock is a screen gate only, and says so.
-  var PLAIN = { "~lock": 1, "~lang": 1, "~theme": 1, "~discreet": 1 };   // device keys that say nothing about the person
+  var PLAIN = { "~lock": 1, "~lockKept": 1, "~lang": 1, "~theme": 1, "~discreet": 1 };   // device keys that say nothing about the person
   var DK = null, CACHE = null, WQ = Promise.resolve();
   function sealed(k) { return !!CACHE && !PLAIN[k]; }
   function rawDisk(k) { try { return localStorage.getItem(PFX + k); } catch (e) { return MEM[k] === undefined ? null : MEM[k]; } }
@@ -5543,6 +5543,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
   function unwrapDK(kek, w) { return unseal(kek, w).then(function (t) { return X.aesKey(unb64(t), true); }); }
   function phrase() { var A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567", r = rnd(20), s = ""; for (var i = 0; i < 20; i++) { s += A[r[i] % 32]; if (i % 4 === 3 && i < 19) s += "-"; } return s; }
   function lockRec() { try { return JSON.parse(localStorage.getItem(PFX + "~lock") || "null"); } catch (e) { return null; } }
+  function keptRec() { try { return JSON.parse(localStorage.getItem(PFX + "~lockKept") || "null"); } catch (e) { return null; } }
   function loadCache(dk) {
     var c = {}, ks = K.keys().filter(function (k) { return !PLAIN[k]; });
     return Promise.all(ks.map(function (k) {
@@ -5564,6 +5565,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
   // Turn the lock on: one biometric prompt (two on browsers that only give PRF on sign-in), then the recovery phrase once.
   K.lockEnable = function () {
     if (!K.prfSupported()) return Promise.reject(new Error(K.t("lock.unsupported", "This browser cannot use the device lock.")));
+    var kept = keptRec(); if (kept) return lockBack(kept);
     var salt = rnd(32), user = rnd(16);
     return navigator.credentials.create({ publicKey: { challenge: rnd(32), rp: { name: ED.name || "SecuRAX" },
       user: { id: user, name: (ED.name || "SecuRAX") + " on this device", displayName: K.get("profile", {}).name || (ED.name || "SecuRAX") },
@@ -5595,6 +5597,21 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
       });
     });
   };
+  // Back on after "Turn off": one touch opens the old data key, so the recovery phrase the person saved stays the same.
+  function lockBack(rec) {
+    var fail = function () { var e = new Error(K.t("lock.failed", "That did not unlock. Try again, or use your recovery phrase.")); e.kept = true; throw e; };
+    return webauthnGet(rec).then(function (cred) { return kekPrf(prfOf(cred), unb64(rec.salt)); })
+      .then(function (k) { return unwrapDK(k, rec.wrapped); }).catch(fail).then(function (dk) {
+        return loadCache(dk).then(function (c) {
+          DK = dk; CACHE = c;
+          Object.keys(c).forEach(function (k) { put(k, c[k]); });
+          return WQ.then(function () {
+            localStorage.setItem(PFX + "~lock", JSON.stringify(rec)); localStorage.removeItem(PFX + "~lockKept"); K.locked = false;
+            return { phrase: null, mode: "encrypted" };
+          });
+        });
+      });
+  }
   function opened(dk) { return loadCache(dk).then(function (c) { DK = dk; CACHE = c; K.locked = false; K.render(); }); }
   K.unlock = function () {
     var rec = lockRec(); if (!rec) { K.locked = false; return Promise.resolve(); }
@@ -5609,13 +5626,15 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     return kekPhrase(p, unb64(rec.rsalt)).then(function (k) { return unwrapDK(k, rec.rwrapped); }).then(opened)
       .catch(function () { throw new Error(K.t("lock.bad_phrase", "That recovery phrase does not match.")); });
   };
-  // Turn it off: only while unlocked; every value goes back to plain storage first, then the lock record goes.
+  // Turn it off: only while unlocked; every value goes back to plain storage first, then the lock record goes. An encrypted
+  // lock's record is kept aside (the data key stays wrapped), so turning it on again reuses the same phrase.
   K.lockDisable = function () {
     if (K.locked) return Promise.reject(new Error("unlock first"));
     var c = CACHE || {};
     return WQ.then(function () {
       CACHE = null; DK = null;
       Object.keys(c).forEach(function (k) { try { localStorage.setItem(PFX + k, c[k]); } catch (e) { MEM[k] = c[k]; } });
+      var r = lockRec(); if (r && r.mode === "encrypted") localStorage.setItem(PFX + "~lockKept", JSON.stringify(r));
       localStorage.removeItem(PFX + "~lock"); K.render();
     });
   };
@@ -5641,7 +5660,13 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
   // Turn on from Settings or the Today invitation: one biometric prompt, then the recovery phrase shown once.
   K.lockStart = function () {
     K.lockEnable().then(function (r) { K._phrase = r.phrase; K._lockMode = r.mode; K.go("settings"); })
-      .catch(function (e) { K.toast((e && e.name === "NotAllowedError") ? K.t("lock.cancelled", "Not turned on. You can try again any time.") : (e && e.message) || "Error"); });
+      .catch(function (e) {
+        // The old key cannot be opened here (the passkey was removed): a new phrase only when the person types the words.
+        if (keptRec() && (e.kept || (e && e.name === "NotAllowedError"))) {
+          var typed = window.prompt(K.t("lock.new_phrase", "Your saved recovery phrase did not come back. Try Turn on again to keep it. Only if this device's passkey is gone, type NEW PHRASE to make a new one."));
+          if (String(typed || "").trim().toUpperCase() === "NEW PHRASE") { localStorage.removeItem(PFX + "~lockKept"); K.lockStart(); return; }
+        }
+        K.toast((e && e.name === "NotAllowedError") ? K.t("lock.cancelled", "Not turned on. You can try again any time.") : (e && e.message) || "Error"); });
   };
   K.lockCard = function () {
     var i = K.lockInfo(), T = function (k, d, v) { return K.esc(K.t(k, d, v)); };
