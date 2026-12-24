@@ -1,0 +1,1 @@
+- Delegate builds write only inside the repository (.claude/scratch/), so a sandbox refusal no longer stalls them.

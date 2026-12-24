@@ -158,7 +158,7 @@ def sync_one(name: str, spec: dict, out_dir: pathlib.Path) -> tuple[bool, str]:
             url, n, digest = download(spec["urls"], spec["max_bytes"], raw)
             slim = SLIMMERS[name](raw)
         except (OSError, ValueError, KeyError) as e:
-            return False, f"{name}: refresh FAILED ({str(e)[:160]}) — keeping the existing snapshot"
+            return False, f"{name}: refresh FAILED ({str(e)[:600]}) — keeping the existing snapshot"
         slim.update({"fetched_at": time.time(), "source": url, "licence": spec["licence"], "raw_sha256": digest, "raw_bytes": n})
         tmp = out_dir / f".{name}.json.tmp"
         tmp.write_text(json.dumps(slim, separators=(",", ":")), encoding="utf-8")

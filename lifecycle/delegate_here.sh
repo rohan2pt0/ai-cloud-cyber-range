@@ -14,6 +14,11 @@ TASK="${1:?usage: bash lifecycle/delegate_here.sh \"task\" [tries]}"
 TRIES="${2:-3}"
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
+# Everything this run writes (the worktree, temp files, logs) stays inside the repository: a sandbox refuses paths outside the
+# project, and the build stalls there. The folder ignores itself, so a base without the .gitignore line never commits it.
+scratch() { mkdir -p "$1/.claude/scratch" && printf '*\n' > "$1/.claude/scratch/.gitignore" && printf '%s' "$1/.claude/scratch"; }
+# the main checkout's folder, even when run from a worktree: a browser's socket under TMPDIR fails past about 100 characters
+SCRATCH="$(scratch "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")")"
 RUNG_FILE=".autobuild-rung"    # written by agent(); the commit below names it in its Built-by trailer, then it is gitignored
 rm -f "$RUNG_FILE"    # a rung left by an earlier run must never name this one
 
@@ -47,10 +52,15 @@ python3 -c "import fastapi, httpx, ruff" >/dev/null 2>&1 || python3 -m pip insta
 BASE="${DELEGATE_BASE:-origin/main}"   # a branch whose fixes are not merged yet can be the base
 # two runs started together race for the same ref lock: retry the fetch a few times before giving up
 for _try in 1 2 3 4; do git fetch -q origin "${BASE#origin/}" && break; sleep $((_try * 3)); done
-WT="$(mktemp -d)/build"
+HOLD="$(mktemp -d "$SCRATCH/XXXXXX")"    # short, for the same reason
+WT="$HOLD/build"
 git worktree add -q --detach "$WT" "$BASE"
-trap 'git -C "$ROOT" worktree remove --force "$WT" >/dev/null 2>&1 || true' EXIT
+trap 'git -C "$ROOT" worktree remove --force "$WT" >/dev/null 2>&1 || true; rm -rf "$HOLD"' EXIT
 cd "$WT"
+scratch "$WT" >/dev/null    # where the model keeps its own notes, logs and screenshots
+# Tool temp files go beside the checkout, not in it (the gates scan the tree); git must not take them for part of this repo.
+mkdir -p "$HOLD/t"
+export TMPDIR="$HOLD/t" GIT_CEILING_DIRECTORIES="$HOLD/t"
 # the Life OS tests need jsdom: a fresh worktree has none, and the model lost minutes finding that out and installing it
 if [ -f guiding-map/package-lock.json ] && command -v npm >/dev/null 2>&1; then
   ( cd guiding-map && { npm ci --silent >/dev/null 2>&1 || npm install --silent >/dev/null 2>&1; } ) || echo "note: guiding-map packages not installed; the model will have to"
