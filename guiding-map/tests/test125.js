@@ -58,7 +58,7 @@ setTimeout(() => {
 
   // A noun is not an instruction: "a 1-line personal note" in a LinkedIn step gets no note line.
   const li = w.KPIs.findIndex((k) => k.id === "network");
-  if (li >= 0) { w.openK(li); const lstep = stepBy(/LinkedIn requests/);
+  if (li >= 0) { w.openK(li); const lstep = stepBy(/short, kind note/);
     ok("a step that only mentions a note as a noun gets no note line", !!lstep && inputsOf(lstep).length === 0 && !addOf(lstep), lstep ? "has note inputs" : "step not found"); }
   console.log("test125 step doers: " + P + " passed, " + F + " failed");
   if (F) { e.forEach((x) => console.log("  " + x)); process.exit(1); }

@@ -44,7 +44,18 @@
   function ymd(d) { d = d || new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   window.gmG = G; window.gmS = S_;
-
+  // Where the person is, for every screen: "IN", or "" for anywhere. Their region choice wins; then the country they
+  // gave; with none given, the device's time zone. Unknown is anywhere (the worked example alone keeps its own India).
+  window.gmPlace = function () {
+    var r = G("gm_region", null), p = window.P, real = p && !p.example, c = real ? String(p.country || "").trim() : "";
+    if (r === "global") return "";
+    if (c) return /^(india|bharat)$/i.test(c) ? "IN" : "";
+    if (r === "local") return "IN";
+    var z = typeof gmZone === "function" ? gmZone() : "";
+    // a profile never asked for a country (no such field) keeps what it showed; one left blank does not
+    return /^Asia\/(Kolkata|Calcutta)$/.test(z) || (!z && (!real || p.country === undefined)) ? "IN" : "";
+  };
+  window.gmAway = function () { var r = G("gm_region", null); return r === "global" || r === "local" ? r === "global" : window.gmPlace() !== "IN"; };
   /* ── 1. PWA: service worker + install ───────────────────────────── */
   // Which build is running (guiding-map/build.json, written by every `./securax up`): the badge shows it, so a push that
   // reached this device is visible at once. Without the file the badge keeps the release number stamped by build.js.
@@ -320,11 +331,11 @@
     { id: "incident-plan", label: "Written incident plan", csf: "RS" },
     { id: "account-alerts", label: "Bank and credit alerts", csf: "DE" },
     { id: "will", label: "A signed will",
-      stack: /wills with a guardianship/i, shield: { risk: "r_legal", rx: /Signed with 2 non-beneficiary witnesses/i }, csf: "" },
+      stack: /wills with a guardianship/i, shield: { risk: "r_legal", rx: /Sign your will in front of two|Signed with 2 non-beneficiary witnesses/i }, csf: "" },
     { id: "term-cover", label: "Term life cover",
       stack: /pure term life/i, shield: { risk: "r_life", rx: /pure TERM for the full amount/i }, csf: "" },
     { id: "health-cover", label: "Health insurance",
-      stack: /health cover:/i, shield: { risk: "r_health", rx: /Floater/i }, csf: "" },
+      stack: /health cover:/i, shield: { risk: "r_health", rx: /large hospital bill|family cover of at least|Floater/i }, csf: "" },
     { id: "vehicle-cover", label: "Third-party vehicle cover",
       shield: { risk: "r_vehicle", rx: /Third-party cover valid/i }, csf: "" }
   ];
@@ -2620,7 +2631,7 @@
     var out = [];
     if (r.netYield && r.netYield < 2.5) out.push(["Yield is thin", "var(--red)",
       "Net yield under 2.5% means the flat is a leveraged bet on price appreciation, not an income asset. That is a legitimate position \u2014 but hold it deliberately, not by accident.", "yield-thin"]);
-    else if (r.netYield >= 3.5) out.push(["Yield is healthy for India", "var(--green)",
+    else if (r.netYield >= 3.5) out.push(["The rent is healthy for the price", "var(--green)",
       "Indian residential net yields cluster around 2\u20133%. Above 3.5% is genuinely good."]);
     if (r.dscr && r.dscr < 1 && (r.emiFrom || num(p.emi))) out.push(["Rent does not cover the EMI", "var(--amber)",
       "Every month you are topping up from salary. That is fine while the shortfall is small and the interest is tax-shielded \u2014 dangerous the moment income stops.", "dscr-low"]);
@@ -3148,7 +3159,7 @@
     var r = propCalc(p), f = G("gm_facts", {}) || {}, M = null; try { M = window.gmMoney ? gmMoney() : null; } catch (e) {}
     var loan = r.loanAmt, rate = r.ratePct, emi = r.emiAmt, n0 = remMonths(loan, rate, emi), nOk = isFinite(n0) && n0 > 0;
     var rw = M && M.buffer ? M.buffer : null, surplus = M && isFinite(M.left) ? Math.max(0, Math.round(M.left)) : 0;
-    var gr = G("gm_region", null), own = ownKind(p), bor = p.borrower === "partner" || p.borrower === "joint" ? p.borrower : "me";
+    var own = ownKind(p), bor = p.borrower === "partner" || p.borrower === "joint" ? p.borrower : "me";
     var slab = null;
     if (own === "me" && window.P && num(P.gross) > 0) { var ti = num(P.gross) * 12 - 50000; slab = ti > 1000000 ? 0.3 : ti > 500000 ? 0.2 : ti > 250000 ? 0.05 : 0; }
     var rows = (p.use || "letout") === "letout" ? llRows(p) : [], open = function (id) { return rows.some(function (x) { return x.id === id && x.days < 0; }); };
@@ -3163,7 +3174,7 @@
       altYield: remSet(p.altYield) ? num(p.altYield) : 7, altYieldAssumed: !remSet(p.altYield),
       liquid: rw ? rw.liquid : null, bufferGap: rw ? rw.gapM : null, buffer: rw ? rw.months : null,
       regime: f.regime === "new" ? "new" : "old", regimeAssumed: f.regime !== "new" && f.regime !== "old",
-      slab: slab, owner: own, borrower: bor, share: ownMyShare(p), state: f.state || "", local: gr === null || gr === undefined || gr === "local",
+      slab: slab, owner: own, borrower: bor, share: ownMyShare(p), state: f.state || "", local: !window.gmAway(),
       policeOpen: open("police"), regOpen: open("registration"), renewal: ren && ren >= llDay(new Date()) ? llIso(ren) : "",
       loc: gmMoneyLoc(), cur: gmCur(), names: ownNames() };
   }
@@ -3364,7 +3375,7 @@
     var s = sIn || mhState(), b = s.bench, M = null; try { M = profOK() ? gmMoney() : null; } catch (e) {}
     var PP = window.P || {}, age = gmAgeOf(PP.dob), two = gmEarners(PP) === 2, partner = two || !!PP.pname;
     var kids = (PP.kids || []).filter(function (k) { return k && k.name; }).length, a = gmMine(PP), pt = two ? gmPartner(PP) : {};
-    var gr = G("gm_region", null), local = gr === null || gr === undefined || gr === "local";
+    var local = !window.gmAway();
     var bv = function (k) { return mhSet(b[k]) ? num(b[k]) : MH_BENCH[k]; };
     var rw = M && M.buffer ? M.buffer : null, spend = M && M.spend > 0 ? M.spend : num(PP.exp);
     var gapM = rw ? rw.gapM : spend, liquid = rw ? rw.liquid : Math.max(0, num(PP.sav)) + num(a.fd) + num(pt.fd), target = rw ? rw.target : 6;
@@ -4165,8 +4176,7 @@
       L.push("Home-loan interest: each owner who is also a borrower can claim their share (here: " + who + "), under the old tax regime. For a let-out home, interest is set against the rent in both regimes." + tag);
     }
     L.push("If one partner paid for a share registered in the other’s name, the rent from that share can be taxed in the payer’s hands (clubbing; see the Glossary)." + tag);
-    var gr = G("gm_region", null);
-    if (gr === null || gr === undefined || gr === "local") L.push('<span data-where="IN">In Maharashtra, a leave and licence agreement must be registered.</span>');
+    if (!window.gmAway()) L.push('<span data-where="IN">In Maharashtra, a leave and licence agreement must be registered.</span>');
     return L;
   }
   function papersCardHTML(p) {
@@ -7759,6 +7769,13 @@
     if (isExample(f.key)) return false;                // this one field is still an example
     return !gmFactMissing(f);
   }
+  // A money number that is really theirs: saved by them, never the worked example left behind by a shorter set-up.
+  var FACT_EXAMPLE = { net: [95000, 80000], exp: [60000], sav: [35000, 100000] };
+  window.gmFactOwn = function (key) {
+    var f = FACTS.filter(function (x) { return x.key === key; })[0];
+    if (!f || !window.P || P.example || isExample(key) || gmFactMissing(f)) return false;
+    return !!factAt()[key] || (FACT_EXAMPLE[key] || []).indexOf(num(P[key])) < 0;
+  };
   function gmDaysSince(v) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || "")); if (!m) return null;
     var t = new Date(+m[1], +m[2] - 1, +m[3]).getTime(); if (isNaN(t)) return null;
@@ -9499,6 +9516,7 @@
       + "#gmNoteFab{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));border-radius:16px!important;box-sizing:border-box;border:1px solid rgba(255,255,255,.22)!important;background:linear-gradient(135deg,rgba(66,133,244,.30),rgba(155,114,203,.26),rgba(217,101,112,.22))!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);color:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.22)!important;font-size:0!important;transition:transform .25s cubic-bezier(.2,0,0,1),opacity .2s ease;animation:sx-hue 22s ease-in-out infinite alternate}"
       + "#gmNoteFab svg{width:24px;height:24px}"
       + "#gmNoteFab:active{transform:scale(.94)}"
+      + "#gmNoteFab.gm-fab-under{visibility:hidden}"
       + "#gmNoteFab.gm-fab-away{transform:translateY(calc(100% + 96px));opacity:0;pointer-events:none}"
       + "html:not([data-theme=dark]) #gmNoteFab{background:linear-gradient(135deg,rgba(66,133,244,.22),rgba(155,114,203,.19),rgba(217,101,112,.16))!important;color:#0b57d0!important;box-shadow:0 1px 3px rgba(60,64,67,.25),0 4px 10px rgba(60,64,67,.14)!important}"
       + "html.gm-hidden #gmNoteFab{animation-play-state:paused}"
@@ -9811,7 +9829,7 @@
     ["sage", "k1", "page", "edu", "fFixed", "fLoan", "fEF", "fSip", "ef"].forEach(function (k) { if (isExample(k)) { delete l[k]; gmClearExample(k); } });
     S_("gm_life", l);
     // every invented money figure goes with the example: its rent, balances and second earner would count as yours (owner 2026-11-20)
-    if (window.P) { if (wasExample) { P.loans = []; P.sav = 0; P.rent1 = 0; P.rent2 = 0; P.mine = {}; P.partner = {}; P.psal = 0; P.earners = 1; } P.example = false; try { store("sovP", P); } catch (e) {} }
+    if (window.P) { if (wasExample) { P.country = ""; P.city = ""; P.cur = gmDeviceCur() || "XXX"; P.loans = []; P.sav = 0; P.rent1 = 0; P.rent2 = 0; P.mine = {}; P.partner = {}; P.psal = 0; P.earners = 1; } P.example = false; try { store("sovP", P); } catch (e) {} }
     S_("gm_quick_done", true);
     gmSnap("answered the quick setup");
     bustDerived(); renderAll();
@@ -9944,7 +9962,7 @@
     var ws = weekSummary(), rv = G("gm_week_review", {})[weekKey()];
     var h = '<div style="background:var(--card);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:14px;padding:13px;margin-bottom:14px">'
       + '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px">This week, worked out for you</div>';
-    ws.lines.forEach(function (t) { h += '<div style="font-size:12.5px;color:var(--text);line-height:1.6">• ' + esc(t) + '</div>'; });
+    ws.lines.concat(lmWeekLine() || []).forEach(function (t) { h += '<div style="font-size:12.5px;color:var(--text);line-height:1.6">• ' + esc(t) + '</div>'; });
     if (rv) h += '<div style="font-size:12.5px;color:' + (rv.err ? "var(--muted)" : "var(--text)") + ';line-height:1.65;margin-top:9px;white-space:pre-wrap">' + esc(rv.text) + '</div>';
     h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmWeekReview">' + (rv && !rv.err ? "Review again" : "Review my week with my estate AI") + '</button>'
@@ -10310,8 +10328,8 @@
   }
   function rhythmEvents(group) {
     var url = location.origin && /^https?:/.test(location.protocol) ? location.origin + "/" : "";
-    var glob = G("gm_region", null) === "global";   // Global: no item true in one country only
-    return CALENDAR.filter(function (e) { return (!group || e.group === group) && !(glob && e.where); })
+    var glob = window.gmAway ? window.gmAway() : G("gm_region", null) === "global";   // Global: no item true in one country only
+    return CALENDAR.filter(function (e) { return (!group || e.group === group || e.id === group) && !(glob && e.where); })
       .map(function (e) { var o = Object.assign({}, e); o.start = calFirst(e); o.url = url; return o; });
   }
   window.gmCalendarRegistry = function () { return CALENDAR.map(function (e) { return { id: e.id, group: e.group, v: e.v, retired: e.retired || "" }; }); };
@@ -12404,6 +12422,153 @@
     try { mineMaybe(); } catch (e) {}
     return out;
   };
+  /* -- Plain words for the systems the goals run (owner 2026-12-24: local plus global; for anyone, at any stage) --
+     Data only. SYS_WORDS is true anywhere; SYS_LOCAL[country] replaces what differs in one country (a guide is in
+     docs/specs/system-words-by-country.md). Steps are index-aligned with the systems in engine(): a person's ticks are
+     stored by that index, so a line may be reworded but never moved, added or removed.
+     A step is [words, why, more]: more.c = it costs or sets money aside (left for later when savings cover under a month);
+     more.f = the free words to show then; more.fw = the why to show then; more.p = the words when an ageing parent is the matter. */
+  var HELP_NOW = "Short of food or rent? Ask a local welfare office or charity.";
+  var SYS_WORDS = {
+    emergency: { sysT: "Money for a bad month", sysD: "Money you can reach pays for food, home and medicine when pay stops.",
+      tip: "Keeping it easy to reach matters more than what it earns.", s: [
+      ["Keep one month of basic costs{amt} where you can get it the same day.", "It is there when pay stops.", { f: ["Keep any money you can spare where you can get it the same day.", "Even a little helps on a bad day."], fw: HELP_NOW }],
+      ["Ask your bank how spare savings can earn more and still be taken out at once.", "Money can work while it waits.", { c: 1 }],
+      ["Move part of it into a low-risk fund you can take money out of in about a day.", "It can earn more and stay close.", { c: 1 }],
+      ["Add spare money until you have six months of costs, then start investing.", "Do one thing fully first.", { c: 1 }],
+      ["If your pay changes from month to month, aim for 9 to 12 months of costs.", "Uneven pay needs a bigger cushion.", { f: ["If your pay changes from month to month, you will need a bigger cushion.", "Note your lowest month."] }],
+      ["Never keep this money where it can fall in value or is locked away.", ""]] },
+    debt: { label: "Paying off debt", sysT: "Get free of costly loans", sysD: "Costly loans first, one at a time.",
+      tip: "The plan you can keep up is the right one.", s: [
+      ["If one loan is very small, pay it off first, this month if you can.", "One gone gives you heart.", { c: 1 }],
+      ["Pay the least due on every loan, then put spare money on {loan}.", "The costliest loan grows fastest.", { fw: HELP_NOW }],
+      ["Card debt costs a lot: stop new investing, except what your employer matches.", "Clear the costly debt first.", { c: 1 }],
+      ["If you have a home loan, ask two banks whether they can charge you less.", "A small cut adds up over years."],
+      ["When one loan is paid off, add its monthly payment to the next one.", "Each loan then ends sooner."],
+      ["Take no new loan while you are still paying these.", "Be careful of anyone who asks a fee to fix your debt.", { fw: "Never pay a fee to fix debt. Short of food? Ask a welfare office." }]] },
+    savings: { sysT: "Save first, spend the rest", sysD: "Saving on pay day is easier than saving what is left.",
+      tip: "Set it up once, so you do not have to decide every month.", s: [
+      ["Open a savings account just for saving, apart from the money you spend.", "Money in sight gets spent.", { c: 1 }],
+      ["On pay day, move {set} to savings before you spend.", "A standing order can do it for you.", { c: 1 }],
+      ["Write down what rent and bills cost; if it is most of your money, trim two wants.", "See where money goes first.", { f: ["Write down what rent, bills and food cost you in a month.", "See where money goes first."] }],
+      ["Set aside some money to enjoy, and spend it without guilt.", "A plan with no joy is hard to keep.", { c: 1 }],
+      ["When extra money comes, save or invest it before you get used to it.", "You will not miss it.", { c: 1 }],
+      ["Monthly on the 1st Sunday, look at your money for 15 minutes.", "If it felt easy, save a little more.", { f: ["Monthly on the 1st Sunday, look at what came in and what went out.", "Ten minutes is enough."] }]] },
+    skills: { label: "Useful skills", sysT: "Learn what gets you work", sysD: "One new skill at a time. Tick each when done.",
+      tip: "Choose what you see asked for in the work you want.", s: [
+      ["This week, take one free short lesson on using AI tools at work.", "A phone or a library computer is enough."],
+      ["In the next six months, earn one certificate that employers often ask for.", "It can lift your pay.", { c: 1 }],
+      ["Then learn to work with numbers and tables; ask for a free or cheaper place.", "Many kinds of work use this."],
+      ["Then take one deeper course in your own line of work, or in leading a team.", "Depth is what gets noticed.", { c: 1 }],
+      ["Keep practising how to speak up, alone or in a local speaking group.", "It helps every other skill."]] },
+    network: { sysT: "People who can help you", sysD: "Work often comes through people. Give before you ask.",
+      tip: "A few real contacts beat a long list.", s: [
+      ["Most days, send a short, kind note to up to three people who do work you like.", "Small and often works."],
+      ["Once a week, talk with one of them for 20 minutes and offer help.", "Ask for nothing."],
+      ["Once a month, share one thing you learned where others can see it.", "People can then find you."],
+      ["Write down who you know through work, and when you last spoke.", "Say hello again every two or three months."],
+      ["Help people many times before you ask them for anything.", "They will remember."]] },
+    family: { sysT: "Time with your people", sysD: "Small things done again and again bring people close.",
+      tip: "Being there matters more than what you spend.", s: [
+      ["Once a week, eat together with no screens, then play a simple game.", "Something to look forward to.", { p: ["Once a week, eat with your parent with no screens on.", "Time together is what counts."] }],
+      ["Once a week, take the same short walk together.", "A habit the family keeps.", { p: ["Once a week, take a short walk or share a drink with your parent.", "Go at their pace."] }],
+      ["Twice a month, give {person} time alone with you; a short walk counts.", "Put it in your calendar.", { p: ["Twice a month, sit with your parent or call them, and mostly listen.", "Put it in your calendar."] }],
+      ["{kin}", "{kinw}", { p: ["Once a month, call relatives and ask them to stay in touch with your parent.", "Care is easier shared."] }],
+      ["Once a year, put your favourite photos together to look back on.", "Memories grow with time.", { c: 1, p: ["Once a year, look through old photos with your parent and write down names.", ""] }],
+      ["Put phones away while you eat together.", "It costs nothing.", { p: ["Put your phone away while you are with your parent.", "It costs nothing."] }]] },
+    exercise: { sysT: "Move your body", sysD: "Aim for 150 minutes of movement a week, and strength work on two days.",
+      tip: "Do it just after something you already do every day.", s: [
+      ["If you like, get a stretch strap and a bar to hang from.", "Useful, not needed.", { c: 1 }],
+      ["On three days, do push-ups, squats and arm pulls for 30 minutes.", "Stop if something hurts."],
+      ["Twice a week, walk fast or cycle for 30 to 45 minutes, still able to talk.", "Walking to work counts."],
+      ["Once a week, go hard for 4 minutes and easy for 4, twice; build up to four.", "Skip this if a health worker says so."],
+      ["Move for two minutes every day, and try not to miss two days running.", "One short set counts, at any hour, in any room."],
+      ["Note how much you did, and add a little when it feels easy.", "Seeing progress keeps you going."]] },
+    sleep: { sysT: "Sleep well", sysD: "Good sleep helps everything else. Aim for 7 to 9 hours.",
+      tip: "Judge it over two weeks, not one night.", s: [
+      ["Get up at the same time every day, even on rest days.", "Your body learns when to sleep."],
+      ["Spend 10 minutes in daylight within an hour of waking.", "It helps you sleep that night."],
+      ["Have no tea or coffee after 2 in the afternoon.", "On night shifts, stop many hours before sleep."],
+      ["Put screens away an hour before bed, and charge the phone out of reach.", "Across the room is far enough."],
+      ["Make where you sleep as dark, cool and quiet as you can.", "A cloth over your eyes helps."],
+      ["If you lie awake for long, get up, keep lights low, and return when sleepy.", "Do not fight it in bed."]] },
+    checkups: { sysT: "Health checks through the year", sysD: "Four small checks a year are easier than one big day.",
+      tip: "Keep the results: changes over years matter most.", s: [
+      ["January to March: get basic blood tests for you{also}.", "Ask which ones suit your age{bowel}.", { f: ["January to March: ask a public clinic which checks are free for you, and go.", "Some clinics check for free."] }],
+      ["April to June: have teeth and eyes checked for the family.", "Small problems are easier to fix.", { f: ["April to June: ask where teeth and eyes are checked free or cheaply.", "Then go when you can."] }],
+      ["July to September: {q3}", "Checks can find things early.", { f: ["July to September: get blood pressure checked at a clinic or pharmacy.", "Ask if it is free."] }],
+      ["October to December: see the dentist again and follow up what the tests showed.", "Women: ask for a women's health check{breast}.", { f: ["October to December: go back to the clinic about anything that worried you.", "Women: ask about a women's health check{breast}."] }]] },
+    r_health: { label: "Health cover", sysT: "Check your health cover", sysD: "One hospital stay can use up years of savings.",
+      tip: "Keep your policy papers where your family can find them.", s: [
+      ["Check that your cover puts no limit on the price of your hospital room.", "No cover? Ask a health office what care is free."],
+      ["Check that your cover fills up again after a big claim in the same year.", "A second illness can follow."],
+      ["Check how soon it pays for an illness you already have.", "Some make you wait for years."],
+      ["Check that it has no small limit for any one illness.", "Small limits leave you to pay."],
+      ["Check that it pays for care before and after a hospital stay, and day treatment.", "Much of the cost is there."],
+      ["Check that it pays enough for a large hospital bill where you live.", "A base plan with extra on top can cost less.", { c: 1 }],
+      ["Ask whether your parents would do better with cover of their own.", "No cover? Ask a health office what care is free."]] },
+    r_legal: { label: "Will and papers", sysT: "Make your wishes clear", sysD: "A will says who gets what and who looks after your family.",
+      tip: "Ask a local legal aid office or lawyer what your country needs.", s: [
+      ["Write one list of what you own: money, home, land, policies, online accounts.", "Your family can then find it."],
+      ["Beside each thing, write who should get it.", "It prevents quarrels."],
+      ["Name one person you trust to carry out your wishes.", "Ask them first."],
+      ["{guard}", "This matters most for parents of young children."],
+      ["Sign your will in front of two people who get nothing from it.", "Check what the law where you live needs."],
+      ["Register or officially stamp your will, if local law allows it.", "It is harder to dispute.", { c: 1 }],
+      ["Tell {person2} where these papers are.", "Papers nobody can find do not help."],
+      ["Check that the person named on each account matches your will.", "A different name can win over the will."]] }
+  };
+  var SYS_LOCAL = {
+    IN: {
+      emergency: { s: { 1: ["Ask your bank to move spare savings into a deposit you can break any day.", "It earns more and stays close."],
+        2: ["Move part of it into a low-risk mutual fund that pays out within a day.", "Choose a direct plan."],
+        5: ["Never keep this money in shares, provident fund or investment-linked insurance.", ""] } },
+      debt: { s: { 2: ["Card debt costs a lot: pause investing, except your provident fund match.", "Clear the costly debt first."],
+        3: ["Home loan above 8.5 percent? Ask two banks for a lower rate.", "A small cut adds up to lakhs."] } },
+      r_health: { tip: "Keep the policy, the card, the insurer's app and the claims (TPA) number in one shared folder.", s: { 2: ["Check how soon it pays for an illness you already have: three years at most.", "Many plans pay sooner."],
+        4: ["Check it pays for day treatment and care before and after a hospital stay.", "Look for 60 days before and 90 after."],
+        5: ["Aim for family cover of at least ₹10 lakh; a base plan plus top-up costs less.", "Big city bills are high.", { c: 1 }],
+        6: ["Ask whether your parents need a separate policy of their own.", "No cover? Ask a government hospital what is free."] } },
+      r_legal: { tip: "About two hours, with an online template or a local lawyer. Read it again after any big change in your family.", s: { 0: ["Write one list: money, home, land, policies, shares, provident fund, online accounts.", "Your family can then find it."],
+        5: ["Register your will at the sub-registrar office; this is optional.", "It is harder to dispute.", { c: 1 }] } }
+    }
+  };
+  /* The exact name, figure or trick behind a plain step, shown under it on the system's own screen, never on Today
+     (owner 2026-12-24: plain words must not cost an Indian person the useful detail). SYS_MORE is true anywhere;
+     SYS_MORE_LOCAL[country] is used there instead of it. Same index as the step. Rules checked 2026-12-24. */
+  var SYS_MORE = {
+    savings: { 3: "About 20 to 35 of every 100 you bring home is a common share.", 5: "If the month felt comfortable, raise the amount a little." },
+    skills: { 0: "DeepLearning.AI has short courses on this.", 1: "In technology, AWS Solutions Architect Associate is one that many employers ask for.",
+      2: "Google Data Analytics on Coursera is one choice; ask Coursera for financial aid.", 3: "If you lead a team, a Scrum certificate such as PSM I is one choice.",
+      4: "Toastmasters has clubs in many cities." },
+    network: { 0: "On LinkedIn: three requests with a one-line note, and two real comments. About 15 minutes.",
+      3: "Note what they care about too, and get in touch every 60 to 90 days." },
+    exercise: { 1: "Three rounds: push-ups, 12 band pulls, 15 squats, then hold a plank for 45 seconds.", 5: "Add more once three rounds of 15 feel easy." },
+    sleep: { 4: "About 18 to 20 degrees suits most people.", 5: "Twenty minutes awake is long enough. A dull book helps." }
+  };
+  var SYS_MORE_LOCAL = {
+    IN: {
+      emergency: { 1: "Ask for a sweep-in (auto-sweep) FD. It earns the deposit rate and comes back when you need it.",
+        2: "Ask for a liquid fund. Many pay up to \u20B950,000 the same day, or 90 percent of what you hold if that is less.",
+        3: "After that, point the same monthly transfer at an index fund SIP.", 5: "That means PPF, EPF and ULIPs too." },
+      debt: { 2: "Keep putting in enough EPF to get your employer's full share.", 3: "Ask for a balance transfer quote, and count the fees too.",
+        4: "Move its full EMI to the next loan.", 5: "That includes no-cost EMI offers and buy now, pay later." },
+      savings: { 0: "Many banks let you open one on your phone. Give it a name, such as Freedom Fund.",
+        1: "Set a standing instruction for the day after your salary.", 4: "Bonus, increment, tax refund: send it on before you see it." },
+      skills: { 0: "SWAYAM, the government's site, has free courses. DeepLearning.AI has short ones.",
+        1: "In technology, AWS Solutions Architect Associate is one that many employers ask for. In accounts, Tally and GST." },
+      sleep: { 2: "A 4 pm chai can still be at work at midnight." },
+      checkups: { 0: "Ask for blood count, cholesterol, HbA1c (sugar), thyroid, vitamins D and B12, liver and kidney. Labs such as Thyrocare or Healthians can collect at home.",
+        3: "Women: add a yearly visit to a gynaecologist." },
+      r_health: { 0: "Ask for no room rent limit. A limit can cut the whole claim, not only the room bill.", 1: "It is called restoration or refill.",
+        2: "Since April 2024, insurers may make you wait 36 months at most.", 3: "Policies call these disease-wise sub-limits.",
+        5: "One way: a \u20B95 lakh family floater with a \u20B920 lakh super top-up. Compare its price with one big policy. Your own family's policy carries no GST.",
+        6: "A shared floater is priced on the oldest person, so parents on it raise the cost for all." },
+      r_legal: { 0: "Include demat, EPF, PPF and lockers.", 2: "The will calls this person the executor.",
+        4: "For most people, the law asks for two witnesses.", 5: "Registering costs little. A notary's stamp is not a must.",
+        7: "Check the nominee on bank, mutual fund, demat, EPF, PPF and insurance. A nominee often only holds the money for your heirs." }
+    }
+  };
   /* ── Life moments: a friend, a thinking partner and a guide ────────────
      One question ("What's on your mind?", up to three answers), one mood line, one next step per answer, and a personal
      order for the More sheet and the rows under More for today. All of it is rules on this device: no network, no AI.
@@ -12414,7 +12579,7 @@
   var LM_TABS = { job: ["career", "plan", "growth"], safety: ["money", "risk", "deadlines"], home: ["prop", "money"],
     kids: ["kids", "breaks"], parents: ["breaks", "deadlines", "systems"], health: ["cal", "wheel"] };
   var LM_GROWN = { money: 1, growth: 1, prop: 1 };   // money screens a person under 18 is never steered to
-  var LM_WHEN = [["breakfast", "After breakfast"], ["evening", "This evening"], ["weekend", "At the weekend"]];
+  var LM_WHEN = [["breakfast", "Morning"], ["evening", "Evening"], ["weekend", "Weekend"]];
   var LM_ASK = { job: "What did you enjoy doing this week, even a little?", safety: "What helped you feel a bit more secure this week?",
     home: "What would make a place feel like home to you?", kids: "What was a good moment with your children this week?",
     parents: "What made caring a little easier this week, or what would?", health: "What helped you feel even a little better this week?" };
@@ -12700,43 +12865,429 @@
       + '<a class="btn btn-p gm-lm-go" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">Open findahelpline.com</a></div>', { label: "Help now" });
   };
 
-  /* -- Guide: one next step for the first chosen answer -- */
+  /* -- Guide: the chosen answer runs one of the systems the app already has (build-the-system) -- */
+  // Goal -> systems by id: a measure (KPIs) or a risk checklist (RISKS). No step is written here: every line and tick is the
+  // system screen's own. One constraint at a time: the lowest progress times the highest risk leads.
+  var LM_GOALSYS = { job: ["skills", "network"], safety: ["emergency", "debt", "savings"], home: ["savings", "emergency"],
+    kids: ["family", "r_legal"], parents: ["family", "checkups", "r_health"], health: ["exercise", "sleep", "checkups"] };
+  // With money at stake the person's own runway picks which of these leads (lmBand), never a label on screen.
+  var LM_SAFETY = { build: ["emergency", "debt", "savings", "r_health", "skills"], grow: ["savings", "r_health", "r_legal", "emergency", "debt"],
+    free: ["r_legal", "family", "emergency", "debt"] };
+  var LM_RISK = { build: { r_health: 1, skills: 0.5 }, grow: { savings: 3, r_health: 2.5, emergency: 1 }, free: { r_legal: 4, emergency: 1 } };
+  // order: what protects most first, with a tiny free step to begin. open: real work, so the button opens the system there.
+  var LM_SYS = {
+    emergency: { name: "Emergency fund", risk: 3, order: [0, 1, 2, 3, 4], review: "money" },
+    debt: { name: "Paying off loans", risk: 2, order: [5, 1, 0, 2, 3, 4], review: "money" },
+    savings: { name: "Saving regularly", risk: 1, order: [2, 0, 1, 3, 4, 5], review: "money" },
+    skills: { name: "New skills", risk: 3, order: [0, 1, 2, 3, 4], habit: "rd", review: "week", open: [1, 2, 3] },
+    network: { name: "Work contacts", risk: 2, order: [3, 1, 0, 2], review: "week" },
+    exercise: { name: "Weekly exercise", risk: 3, order: [4, 2, 1, 5, 3, 0], habit: "ex", review: "week", open: [1, 3] },
+    sleep: { name: "Better sleep", risk: 2, order: [0, 1, 2, 3, 4, 5], habit: "sl", review: "week" },
+    checkups: { name: "Health checks", risk: 2, order: [0, 1, 2, 3], review: "family", open: [0, 1, 2, 3] },
+    family: { name: "Family time", risk: 3, order: [5, 1, 3, 2, 0, 4], habit: "fm", review: "week" },
+    r_legal: { name: "Will and papers", risk: 2, order: [0, 6, 3, 1, 2, 5, 4, 7], review: "money" },
+    r_health: { name: "Health cover", risk: 2, order: [6, 0, 1, 2, 3, 4, 5], review: "money", open: [0, 1, 2, 3, 4, 5, 6] }
+  };
+  var LM_REVIEW = { money: { cal: "spend-monthly", say: "the month-end money check-in" }, week: { cal: "weekly", say: "the Sunday Pulse" },
+    family: { cal: "family", say: "the family health dates" } };
+  window.gmLmMap = function () { return JSON.parse(JSON.stringify({ goals: LM_GOALSYS, sys: LM_SYS, review: LM_REVIEW })); };
+  function lmPlace() { return window.gmPlace(); }   // another country: add it to gmPlace and to SYS_LOCAL
+  function lmIndia() { return lmPlace() === "IN"; }
+  // Which way the person's own savings point. "" = not known (never the example's numbers). Never shown on screen.
+  function lmBand() {
+    if (!profOK() || isExample("sav")) return "";
+    var sav = P.sav, at = G("gm_fact_at", {});
+    if (sav === "" || sav === undefined || sav === null || (!at.sav && [35000, 100000].indexOf(+sav) >= 0)) return "";
+    if (!window.gmFactOwn("exp")) return "";
+    var V = window.gmCushion ? window.gmCushion() : null;
+    var months = V && V.monthly > 0 ? V.exact : num(sav) / num(P.exp);
+    if (!(months >= 0)) return "";
+    if ((num(sav) + num(P.nw)) / num(P.exp) >= 300) return "free";   // 25 years of costs held: work is a choice
+    return months < 1 ? "now" : months <= 6 ? "build" : "grow";
+  }
+  window.gmLmBand = lmBand;
+  function lmFill(t, c) { return String(t).replace(/\{(\w+)\}/g, function (m, k) { return c[k] !== undefined ? c[k] : m; }); }
+  function lmWordCtx() {
+    var ok = profOK(), age = lmAge(), kids = ok ? (P.kids || []).filter(function (k) { return k && k.name; }).map(function (k) { return k.name; }) : [];
+    var kn = kids.join(" and "); if (kn.length > 30) kn = "your children";
+    var name = ok && P.pname && String(P.pname).length <= 30 ? String(P.pname) : "";
+    var av = ok ? (P.loans || []).slice().sort(function (x, y) { return y.rate - x.rate; }) : [], loan = "the one that costs most";
+    var tsav = ok ? num(P.tsav) : 0, set = "a set amount", amt = "";
+    if (window.gmFactOwn("exp")) amt = " (" + money(+P.exp) + ")";
+    if (window.gmFactOwn("net") && tsav > 0) set = money(Math.round(num(P.net) * tsav / 100));
+    if (av[0] && av[0].type && String(av[0].type).length <= 20) loan = "this one first: " + av[0].type;
+    return { amt: amt, set: set, loan: loan, homeLoan: av.some(function (l) { return /home|house|mortgage|property/i.test(l.type || ""); }),
+      person: name || "each of your people", person2: name || "someone you trust", also: name ? " and " + name : "",
+      bowel: age !== null && age >= 45 ? ", including a bowel check" : "", breast: age !== null && age >= 40 ? " and a breast check" : "",
+      kin: kids.length ? "Once a month, let " + kn + " choose what you do together one morning." : "Once a month, call relatives you have not spoken to in a while.",
+      kinw: kids.length ? "Set a spending limit first, if any." : "One call can mean a lot.",
+      guard: kids.length ? "Name who would look after " + kn + " if you could not." : "Name who would care for anyone who depends on you.",
+      q3: ok && P.parents ? "take your parents for blood pressure and sugar checks." : kids.length ? "child health checks and vaccines for " + kn + "." : "check your skin, or ask a health worker to." };
+  }
+  function lmEntry(id, i, place) {
+    var L = SYS_LOCAL[place] && SYS_LOCAL[place][id], g = SYS_WORDS[id].s[i], l = L && L.s && L.s[i];
+    return l ? [l[0], l[1], Object.assign({}, g[2], l[2])] : g;   // whether it costs, and the free words, hold everywhere
+  }
+  // Elsewhere (other tabs, not rewritten yet): a foundations line true only in India says the same thing in words true
+  // anywhere, by its place in the list so ticks hold; a review step that only India has is left out; the habit cues name
+  // no one country's drink. The originals are kept, so a change of country brings them back.
+  var AWAY_STACK = { L0: { 0: "Every family member has an identity document and a birth record", 3: "Passports, licences, degrees and vaccination records scanned and saved" },
+    L1: { 0: "Health cover: big enough for a large hospital bill, with no limit on the room price", 1: "Extra cover on top of the base health cover" },
+    L2: { 1: "Credit cards paid off in full every month" }, L3: { 0: "Money invested by itself every month, a little more each year" } };
+  var IN_STEP = /\u20B9|\b(PPF|HRA|80C|7\/12|Maharashtra|old-vs-new regime)\b|Section 24|Employer asset/i, stackWas = {}, ritualWas = {}, anchorWas = {};
+  function awayWords() {
+    var away = lmPlace() !== "IN";
+    STACK.forEach(function (L) {
+      var was = stackWas[L.id] || (stackWas[L.id] = L.items.slice()), alt = AWAY_STACK[L.id] || {};
+      Object.keys(alt).forEach(function (i) { L.items[i] = away ? alt[i] : was[i]; });
+    });
+    RITUALS.forEach(function (r) {
+      var was = ritualWas[r.id] || (ritualWas[r.id] = r.steps);
+      r.steps = away ? was.filter(function (t) { return !IN_STEP.test(t); }) : was;
+    });
+    if (typeof HABITS !== "undefined") HABITS.forEach(function (h) {
+      var was = anchorWas[h.id] || (anchorWas[h.id] = h.anchor);
+      if (was) h.anchor = away ? was.replace(/morning chai|\bchai\b/g, "morning drink") : was;
+    });
+  }
+  window.gmSystemWords = function (kpis, risks) {
+    awayWords();
+    var place = lmPlace(), band = lmBand(), c = lmWordCtx(), goals = lmGoals(), parent = goals.indexOf("parents") >= 0 && goals.indexOf("kids") < 0;
+    kpis.concat(risks).forEach(function (item) {
+      var W = SYS_WORDS[item.id]; if (!W) return;
+      var L = (SYS_LOCAL[place] && SYS_LOCAL[place][item.id]) || {};
+      ["label", "sysT", "sysD", "tip"].forEach(function (k) { if (L[k] || W[k]) item[k] = L[k] || W[k]; });
+      if (item.id === "emergency" && window.gmFactOwn("sav") && window.gmFactOwn("exp"))
+        item.sysD = W.sysD + " You have " + money(+P.sav) + "; your basic costs are " + money(+P.exp) + " a month.";
+      if (item.id === "savings" && profOK() && window.gmMoneyView) {
+        var MV = window.gmMoneyView("household");
+        if (MV && MV.base > 0) item.sysD = W.sysD + (MV.known ? " You save " + money(MV.save) + " a month, " + MV.savePct + "% of " + money(MV.base) + " that reaches you."
+          : " How much you save is not known yet: say where the rest of your money goes.");
+      }
+      item.principle = ""; item.plain = true; item.stepWhy = []; item.stepLater = []; item.stepMore = [];
+      var steps = item.id === "debt" && !(profOK() && (P.loans || []).length) ? null : item.steps;
+      if (!steps) {
+        item.steps = ["Keep away from costly debt.", "Borrow only for things likely to grow in value, not for daily spending."];
+        return;
+      }
+      item.steps = steps.map(function (old, i) {
+        var e = lmEntry(item.id, i, place), more = e[2] || {}, t = e[0], w = e[1];
+        if (parent && more.p) { t = more.p[0]; w = more.p[1]; }
+        if (band === "now") {
+          if (more.f && !(parent && more.p)) { t = more.f[0]; w = more.f[1]; } else if (more.c) item.stepLater[i] = true;
+          if (more.fw) w = more.fw;
+          if (more.fw) item.stepHelp = i;
+        }
+        item.stepWhy[i] = lmFill(w, c);
+        item.stepMore[i] = item.stepLater[i] || (band === "now" && more.f) || (parent && more.p) ? "" : lmMore(item.id, i, place);
+        return lmFill(t, c);
+      });
+    });
+  };
+  function lmMore(id, i, place) {
+    var local = ((SYS_MORE_LOCAL[place] || {})[id] || {})[i], any = (SYS_MORE[id] || {})[i] || "";
+    if (id === "savings" && i === 2 && window.gmFactOwn("net") && window.gmFactOwn("exp") && +P.net > 0 && +P.exp > 0)
+      return "Your costs are " + money(+P.exp) + " of the " + money(+P.net) + " that reaches you. Aim for " + money(Math.round(P.net * 0.6)) + " or less.";
+    return local || any;
+  }
+  function lmFind(id) {
+    var t = id.indexOf("r_") === 0 ? "r" : "k", list = t === "r" ? RISKS : KPIs;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return { t: t, i: i, item: list[i] };
+    return null;
+  }
+  function lmCostly() { return !!(profOK() && (P.loans || []).some(function (l) { return +l.rate >= 12 && +l.remaining > 0; })); }
+  function lmHasKids() { return !!(profOK() && (P.kids || []).filter(function (k) { return k && k.name; }).length); }
+  // One system as this person can walk it for this goal, or null when it does not fit them.
+  function lmSys(goal, id) {
+    var m = LM_SYS[id], f = m && lmFind(id); if (!f || isArchived(f.t, id)) return null;
+    var age = lmAge(), young = age !== null && age < 18, named = !!(profOK() && P.pname);
+    if (young && !/^(exercise|sleep|family)$/.test(id)) return null;
+    if (id === "debt" && !(profOK() && (P.loans || []).length)) return null;
+    var rules = taskSteps(f.item), order = m.order, later = f.item.stepLater || [];
+    if (id === "checkups" && goal === "parents") order = profOK() && P.parents ? [2] : [];
+    if (id === "family" && goal === "parents") order = [2, 3, 5, 1];
+    var fits = order.filter(function (i) {
+      if (rules.indexOf(i) < 0) return false;
+      if (id === "debt" && i === 3 && !lmWordCtx().homeLoan) return false;
+      if (id === "r_health" && i === 6 && !(profOK() && P.parents)) return false;
+      if (young && stackSkip(f.item.steps[i])) return false;
+      if (id === "exercise" && age !== null && age >= 60 && (i === 3 || i === 0)) return false;
+      if (id === "family" && i === 3 && goal !== "parents" && lmHasKids() !== (goal === "kids")) return false;
+      if (id === "family" && i === 2 && named && goal !== "parents") return false;
+      if (id === "r_legal" && ((i === 3 && !lmHasKids()) || (i === 6 && named))) return false;
+      return true;
+    });
+    var steps = fits.filter(function (i) { return !later[i]; });
+    if (!steps.length) return null;
+    var ticked = checkedArr(f.t, id), done = steps.filter(function (i) { return ticked.indexOf(i) >= 0; });
+    var share = done.length / steps.length, met = false, k = f.item, pct = null;
+    if (f.t === "k" && (k.auto || !countsItself(k))) {
+      var known = id === "emergency" ? window.gmFactOwn("sav") && window.gmFactOwn("exp")
+        : id === "savings" ? !k.unknown && window.gmFactOwn("net") && k.val > 0
+        : id === "debt" ? true : S.vals[id] !== undefined;
+      // costly debt is not discounted by what is already paid: while it is there, it is the urgent thing
+      if (known && !(id === "debt" && lmCostly())) { pct = kPct(k) / 100; met = pct >= 1; }
+    }
+    var risk = m.risk, byBand = goal === "safety" && LM_RISK[lmBand()];
+    if (byBand && byBand[id] !== undefined) risk = byBand[id];
+    if (id === "debt" && lmCostly()) risk = 4;
+    if (id === "checkups" && age !== null && age >= 50) risk = 3;
+    if (id === "savings" && goal === "home") risk = 3;
+    if (id === "emergency" && goal === "home") risk = 2;   // saving for the home itself comes first there
+    return { id: id, m: m, f: f, steps: steps, done: done, next: steps.filter(function (i) { return ticked.indexOf(i) < 0; })[0],
+      built: done.length === steps.length, later: fits.length > steps.length, met: met, score: (1 - Math.max(share, pct || 0)) * risk };
+  }
+  // Where a goal stands: the system that leads it now, or (when none fits) the plain lines in LM_STEPS.
+  function lmState(g) {
+    var ids = (g === "safety" && LM_SAFETY[lmBand()]) || LM_GOALSYS[g] || [];
+    var all = ids.map(function (id) { return lmSys(g, id); }).filter(Boolean);
+    if (!all.length) return { g: g, sys: null, built: [], open: lmAt(g) < LM_STEPS[g].length };
+    var todo = all.filter(function (s) { return !s.built && !s.met; });
+    var keep = lmObj("sys")[g], sys = todo.filter(function (s) { return s.id === keep && s.done.length; })[0];
+    if (!sys) sys = todo.slice().sort(function (a, b) { return b.score - a.score; })[0] || null;
+    if (sys && sys.id !== keep) { var v = lmObj("sys"); v[g] = sys.id; lmSave({ sys: v }); }
+    return { g: g, sys: sys, built: all.filter(function (s) { return s.built; }), all: all, open: !!sys };
+  }
   function lmAt(g) { var n = +lmObj("step")[g] || 0; return n < 0 ? 0 : n; }
-  function lmStepGoal() { return lmGoals().filter(function (g) { return lmAt(g) < LM_STEPS[g].length; })[0] || ""; }
+  function lmLead() {
+    var goals = lmGoals();
+    for (var i = 0; i < goals.length; i++) { var st = lmState(goals[i]); if (st.open) return st; }
+    return null;
+  }
+  /* -- The Plan tab: goals to start with, and the next 12 months, from the same systems and the same steps -- */
+  // How they will know it is done. [the words, the free words when savings cover under a month]
+  var LM_DONE = {
+    emergency: ["Done when one month of basic costs is put by.", "Done when you know where spare money is kept."],
+    debt: ["Done when one loan is paid off.", "Done when you know what each loan costs you."],
+    savings: ["Done when saving happens by itself on pay day.", "Done when you know where your money goes."],
+    skills: ["Done when you finish one short lesson and use it."],
+    network: ["Done when you have talked with four people about work."],
+    family: ["Done when you have had time together most weeks."],
+    exercise: ["Done when you have moved on most days for a month."],
+    sleep: ["Done when you get up at one time for a month."],
+    checkups: ["Done when this season\u2019s health check is done.", "Done when you have asked which checks are free."],
+    r_health: ["Done when you know what your health cover pays.", "Done when you know what care is free for you."],
+    r_legal: ["Done when your wishes are written and signed.", "Done when your list and wishes are written down."]
+  };
+  // the titles an earlier version adopted under: the same goal, never added twice
+  var LM_OLD = { emergency: ["Build emergency fund to 6 months"], debt: ["Eliminate high-interest debt"], savings: ["Lift your savings rate"],
+    r_health: ["Close the health cover gap"], skills: ["Deepen a rare, portable skill"], family: ["Deepen close relationships"],
+    network: ["Build a timezone-split network", "Reinforce your support circle"] };
+  window.gmPlanHas = function (id) {
+    if (!id || !LM_SYS[id]) return false;
+    var f = lmFind(id), names = (LM_OLD[id] || []).concat((f && f.item.sysT) || [], (SYS_WORDS[id] || {}).sysT || []);
+    return ((window.S && S.okrs) || []).some(function (o) { return o.sys === id || names.indexOf(o.o) >= 0; });
+  };
+  // Every system that fits this person and is not yet built: the chosen goals' first, then where they are furthest behind.
+  function lmPlanRank() {
+    var goals = lmGoals(), band = lmBand(), seen = {}, out = [];
+    var open = function (s) { return s && !s.built && !s.met; };
+    var best = function (a, b) { return b.score - a.score; };
+    var add = function (s) { if (open(s) && !seen[s.id]) { seen[s.id] = 1; out.push(s); } };
+    var lists = goals.map(function (g) {
+      var keep = lmObj("sys")[g];
+      return ((g === "safety" && LM_SAFETY[band]) || LM_GOALSYS[g] || []).map(function (id) { return lmSys(g === "parents" && id === "checkups" ? "health" : g, id); })
+        .filter(open).sort(function (a, b) { return (b.id === keep) - (a.id === keep) || best(a, b); });
+    });
+    for (var i = 0; i < 6; i++) lists.forEach(function (l) { add(l[i]); });
+    var retired = mineStagesOf(mineFacts()).indexOf("retired") >= 0 || lmAge() >= 67;
+    Object.keys(LM_SYS).map(function (id) {
+      if (retired && (id === "skills" || id === "network")) return null;
+      var g = id === "family" ? (lmHasKids() ? "kids" : "home") : /^(emergency|debt|savings|r_health)$/.test(id) ? "safety"
+        : /^(skills|network)$/.test(id) ? "job" : id === "r_legal" ? "kids" : "health";
+      return lmSys(g, id);
+    }).filter(open).sort(best).forEach(add);
+    return out;
+  }
+  // The exact local name or figure behind a step (item.stepMore, ops.js SYS_MORE_LOCAL) is what a person there would ask
+  // for, so the plan keeps those steps in view with it. Only life cover has no system yet, so it has its one line here.
+  // [stage, system, step, show its stepMore]
+  var LM_KEEP = { IN: { own: [1, "If others need your pay, check you have term cover (life insurance)."],
+    steps: [[2, "emergency", 2, true], [2, "r_health", 5, false], [3, "emergency", 3, true], [3, "r_legal", 7, true]] } };
+  // Over a year the set-up comes first, and a step never points at something not done yet (the list, then who gets each
+  // thing; the account, then the transfer). Uneven pay is a note on the system's own screen, not a step for everyone.
+  var LM_YEAR = { emergency: [0, 1, 2, 3], savings: [0, 1, 2, 3, 4, 5], r_legal: [0, 1, 3, 2, 4, 6, 5, 7] };
+  function lmKeepLines() {
+    var K = LM_KEEP[lmPlace()], age = lmAge(), older = age !== null && age >= 60, out = [];
+    if (!K || (age !== null && age < 18)) return out;
+    if (!older) out.push({ stage: K.own[0], t: K.own[1], more: "" });
+    K.steps.forEach(function (k) {
+      var id = k[1], i = k[2], s = lmSys(id === "r_legal" ? "kids" : "safety", id);
+      if (!s || s.steps.indexOf(i) < 0 || s.done.indexOf(i) >= 0) return;
+      if (id === "emergency" && i === 3 && (older || lmCostly())) return;   // no new investing advice over costly debt
+      out.push({ stage: k[0], t: s.f.item.steps[i], more: k[3] ? (s.f.item.stepMore || [])[i] || "" : "", step: [id, i] });
+    });
+    return out;
+  }
+  window.gmPlanView = function () {
+    var rank = lmPlanRank(), free = lmBand() === "now", q = Math.floor(new Date().getMonth() / 3);
+    var picks = rank.filter(function (s) { return !window.gmPlanHas(s.id); }).slice(0, 3).map(function (s) {
+      var d = LM_DONE[s.id];
+      return { id: s.id, t: s.f.item.sysT, kr: (free && d[1]) || d[0] };
+    });
+    // the steps still to do, one from each of the three leading systems in turn, then the others
+    var local = lmKeepLines(), room = 12 - local.length;
+    var lines = [], queue = function (list) {
+      var todo = list.map(function (s) {
+        var left = s.steps.filter(function (i) { return s.done.indexOf(i) < 0 && !local.some(function (l) { return l.step && l.step[0] === s.id && l.step[1] === i; }); });
+        var y = LM_YEAR[s.id]; if (y) left = y.filter(function (i) { return left.indexOf(i) >= 0; });
+        if (s.id === "checkups") left.sort(function (a, b) { return (a - q + 4) % 4 - (b - q + 4) % 4; });   // this season's first
+        return left.map(function (i) { return s.f.item.steps[i]; });
+      });
+      for (var k = 0; k < 8; k++) todo.forEach(function (t) { if (t[k] && lines.length < room) lines.push({ t: t[k], more: "" }); });
+    };
+    queue(rank.slice(0, 3)); queue(rank.slice(3));
+    // three lines a stage: the kept local lines have their place, the other system steps share out the rest
+    var own = [0, 1, 2, 3].map(function (i) { return local.filter(function (l) { return l.stage === i; }); });
+    var take = [0, 0, 0, 0], left = lines.length;
+    for (var r = 0; r < 3; r++) for (var i = 0; i < 4; i++) if (left && own[i].length + take[i] < 3) { take[i]++; left--; }
+    var stages = [], at = 0;
+    ["30 days", "60 days", "90 days", "1 year"].forEach(function (h, i) {
+      var list = lines.slice(at, at + take[i]).concat(own[i]);
+      if (list.length) stages.push({ h: h, lines: list });
+      at += take[i];
+    });
+    return { picks: picks, stages: stages, top: rank.length ? rank[0].f.item.sysT : "" };
+  };
+  // Every system step is one short sentence; its why is one quiet line under it.
+  function lmClause(t) { return String(t); }
+  function lmStepWhy(s) { var w = (s.f.item.stepWhy || [])[s.next]; return w ? '<p class="gm-lm-p">' + esc(w) + '</p>' : ""; }
+  // With under a month kept, the line that says where help is stays on the card.
+  function lmHelp(s) { return lmBand() === "now" && s.f.item.stepHelp === s.next ? esc((s.f.item.stepWhy || [])[s.next] || "") : ""; }
+  function lmCount(s) { return s.done.length + " of " + s.steps.length + (s.steps.length === 1 ? " step" : " steps") + " built"; }
+  // A finished system is said once (the first day the card shows it), with what now keeps it running.
+  function lmFresh(st) {
+    var said = lmObj("said"), today = ymd();
+    return st.built.filter(function (s) { return !said[s.id] || said[s.id] === today; });
+  }
+  function lmSaid(list) {
+    var said = lmObj("said"), news = list.filter(function (s) { return !said[s.id]; });
+    if (!news.length) return;
+    news.forEach(function (s) { said[s.id] = ymd(); }); lmSave({ said: said });
+  }
+  function lmBuiltHTML(st) {
+    return lmFresh(st).map(function (s) {
+      var hb = s.m.habit ? lmHabitName(s.m.habit) : "", say = LM_REVIEW[s.m.review].say;
+      return '<p class="gm-lm-p gm-lm-built">' + s.m.name + (s.later ? ": every free step is built. " : ": every step is built. ")
+        + (hb ? "Your daily habit, " + hb + ", and " + say + " now keep it running." : say.charAt(0).toUpperCase() + say.slice(1) + " now keeps it running.") + "</p>";
+    }).join("");
+  }
+  function lmHabit(id) { return HABITS.filter(function (h) { return h.id === id; })[0]; }
+  function lmHabitName(id) {
+    var d = DAILY3.filter(function (x) { return x.id === id; })[0], h = lmHabit(id);
+    return d ? d.label : h ? h.name : "";
+  }
+  function lmNextReview(r) {
+    if (r === "week") return nextOn(null, 0, 0, 19);
+    if (r === "family") return nextOn([0, 3, 6, 9], 1, 1, 9);
+    var d = new Date(), first = d.getDate() === 1 && d.getHours() < 9;
+    return new Date(d.getFullYear(), d.getMonth() + (first ? 0 : 1), 1);
+  }
+  // The loop in one quiet line: today's habit (already on this screen, so it is pointed to), else the next review.
+  function lmLoopHTML(s) {
+    var h = s.m.habit;
+    if (h && todayChecks().indexOf(h) < 0) return '<p class="gm-lm-p gm-lm-loop">Daily habit: ' + lmHabitName(h) + ", in "
+      + (DAILY3.some(function (d) { return d.id === h; }) ? "the three small things below." : "the list below.") + "</p>";
+    var r = LM_REVIEW[s.m.review], added = [r.cal, "rhythm", ""].some(function (k) {
+      return (k !== "rhythm" || r.cal === "weekly") && !!G("gm_cal_exported" + (k ? "_" + k : ""), ""); });
+    return '<p class="gm-lm-p gm-lm-loop">Next review: ' + esc(gmShortDay(ymd(lmNextReview(s.m.review))))
+      + (added ? "" : ' <button type="button" class="gm-link" data-gm="gmSysCal" data-arg="' + r.cal + '">Add to calendar</button>') + "</p>";
+  }
+  window.gmSysCal = function (id) { window.gmCalendar(id); renderAll(); };
+  window.gmSysSee = function (g) {
+    var st = lmState(g), s = st.sys || (st.all && st.all[st.all.length - 1]); if (!s) return;
+    (s.f.t === "r" ? window.openR : window.openK)(s.f.i);
+    var el = s.next === undefined ? null : document.querySelectorAll("#m_sys .step")[s.next];
+    if (el) { el.classList.add("gm-lm-here"); if (el.scrollIntoView) el.scrollIntoView({ block: "center" }); }
+  };
   function lmWhenHTML(g) {
-    var w = lmObj("when")[g];
-    return '<div class="gm-lm-when"><span>When will you do it?</span><div>' + LM_WHEN.map(function (x) {
+    var w = lmObj("when")[g], on = lmObj("at")[g], back = lmObj("back"), today = ymd(), again = "";
+    if (w && on && on < today && (!back[g] || back[g] === today)) {   // comes back once, kindly
+      again = '<span class="gm-lm-again">This one is still waiting, and that is fine. Today, or another time?</span>';
+      if (!back[g]) { back[g] = today; lmSave({ back: back }); }
+    }
+    return '<div class="gm-lm-when">' + again + '<span>When?</span><div>' + LM_WHEN.map(function (x) {
       return '<button type="button" aria-pressed="' + (w === x[0]) + '" data-gm="gmStepWhen" data-arg="' + g + ':' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div></div>';
   }
   window.gmStepWhen = function (arg) {
-    var p = String(arg).split(":"), w = lmObj("when");
+    var p = String(arg).split(":"), w = lmObj("when"), at = lmObj("at"), back = lmObj("back");
     if (!LM_STEPS[p[0]] || !LM_WHEN.some(function (x) { return x[0] === p[1]; })) return;
-    w[p[0]] = p[1]; lmSave({ when: w }); renderAll();
+    w[p[0]] = p[1]; at[p[0]] = ymd(); delete back[p[0]]; lmSave({ when: w, at: at, back: back }); renderAll();
   };
   window.gmStepDone = function (g) {
     if (!LM_STEPS[g]) return;
-    var s = lmObj("step"), w = lmObj("when"); s[g] = Math.min(LM_STEPS[g].length, lmAt(g) + 1); delete w[g];
-    lmSave({ step: s, when: w, done: ymd() }); renderAll();
-    if (typeof gmToast === "function") gmToast("Done. That counts.");
+    var st = lmState(g), s = st.sys, w = lmObj("when"), say = "Done. That counts.";
+    if (s) {
+      gmStepTick(s.f.t, s.f.i, s.next);
+      var last = lmObj("last"); last[g] = [s.id, s.next]; lmSave({ last: last });
+      var now = lmSys(g, s.id);
+      say = now && now.built ? s.m.name + " is built. " + LM_REVIEW[s.m.review].say.replace(/^t/, "T") + " keeps it running."
+        : now ? "Done. " + lmCount(now) + "." : say;
+    } else if (!st.built.length) {
+      var at = lmObj("step"); at[g] = Math.min(LM_STEPS[g].length, lmAt(g) + 1); lmSave({ step: at });
+    } else return;
+    delete w[g]; lmSave({ when: w, done: ymd() }); renderAll();
+    if (typeof gmToast === "function") gmToast(say);
   };
-  window.gmStepBack = function (g) { if (!LM_STEPS[g]) return; var s = lmObj("step"); s[g] = Math.max(0, lmAt(g) - 1); lmSave({ step: s, done: "" }); renderAll(); };
+  function lmCanBack(g) {
+    var l = lmObj("last")[g], f = l && lmFind(l[0]);
+    return f && checkedArr(f.t, l[0]).indexOf(l[1]) >= 0 ? { f: f, i: l[1] } : null;
+  }
+  window.gmStepBack = function (g) {
+    if (!LM_STEPS[g]) return;
+    var b = lmCanBack(g);
+    if (b) gmStepTick(b.f.t, b.f.i, b.i);
+    else { var s = lmObj("step"); s[g] = Math.max(0, lmAt(g) - 1); lmSave({ step: s }); }
+    lmSave({ done: "" }); renderAll();
+  };
   // The step as a candidate for Today's one next step. None once a step is done today: there is no rush.
   function lmCand() {
-    var g = lmStepGoal(); if (!g || lm().done === ymd()) return null;
-    var st = LM_STEPS[g][lmAt(g)], w = LM_WHEN.filter(function (x) { return x[0] === lmObj("when")[g]; })[0];
-    return { id: "goal-" + g, goal: g, score: 0, text: esc(st[0]), why: esc(st[1]) + (w ? " You chose: " + w[1].toLowerCase() + "." : ""), btn: "I did it", gm: "gmStepDone", arg: g };
+    var st = lmLead(); if (!st || lm().done === ymd()) return null;
+    var g = st.g, s = st.sys, c = { id: "goal-" + g, goal: g, score: 0, btn: "I did it", gm: "gmStepDone", arg: g };
+    if (!s) {
+      var line = LM_STEPS[g][lmAt(g)];
+      c.text = esc(line[0]); c.why = esc(line[1]); return c;
+    }
+    c.sys = s; c.text = esc(s.f.item.steps[s.next]); c.why = lmHelp(s);
+    var see = '<button type="button" class="gm-link gm-lm-see" data-gm="gmSysSee" data-arg="' + g + '">See my system</button>';
+    if ((s.m.open || []).indexOf(s.next) >= 0) { c.btn = "Open this step"; c.gm = "gmSysSee"; see = ""; }
+    c.head = '<div class="gm-lm-sys"><span><b>' + s.m.name + ":</b> " + lmCount(s) + "</span>" + see + "</div>" + lmBuiltHTML(st); c.built = lmFresh(st);
+    return c;
   }
   // What will not wait: something overdue, due today or nearly so, and changes that live only on this phone.
   function lmUrgent(x) { return /^(ib|cu)-|^unsaved$/.test(String(x.id)); }
   function lmGoalRowHTML() {
     var goals = lmGoals(); if (!goals.length) return "";
-    var g = lmStepGoal(), h = "";
-    if (g) {
-      var i = lmAt(g), st = LM_STEPS[g][i];
-      h += '<div class="gm-t2-k">' + lmLabel(g) + ' \u00b7 step ' + (i + 1) + ' of ' + LM_STEPS[g].length + '</div><p class="gm-lm-q">' + st[0] + '</p><p class="gm-lm-p">' + st[1] + '</p>'
-        + lmWhenHTML(g) + '<button type="button" class="gm-lm-b" data-gm="gmStepDone" data-arg="' + g + '">I did it</button>';
-    } else h += '<p class="gm-lm-p">You have walked all these steps. When something else is on your mind, choose it below.</p>';
+    var st = lmLead(), h = "";
+    if (st && st.sys) {
+      var s = st.sys, raw = s.f.item.steps[s.next], opens = (s.m.open || []).indexOf(s.next) >= 0;
+      h += '<div class="gm-t2-k">' + lmLabel(st.g) + '</div><div class="gm-lm-sys"><b>' + s.m.name + ":</b> " + lmCount(s) + "</div>" + lmBuiltHTML(st)
+        + '<p class="gm-lm-q">' + esc(raw) + '</p>' + lmStepWhy(s) + lmWhenHTML(st.g)
+        + (opens ? "" : '<button type="button" class="gm-lm-b" data-gm="gmStepDone" data-arg="' + st.g + '">I did it</button>')
+        + '<button type="button" class="gm-quiet" data-gm="gmSysSee" data-arg="' + st.g + '">' + (opens ? "Open this step" : "See my system") + '</button>' + lmLoopHTML(s);
+    } else if (st) {
+      var i = lmAt(st.g), line = LM_STEPS[st.g][i];
+      h += '<div class="gm-t2-k">' + lmLabel(st.g) + ' \u00b7 step ' + (i + 1) + ' of ' + LM_STEPS[st.g].length + '</div><p class="gm-lm-q">' + line[0] + '</p><p class="gm-lm-p">' + line[1] + '</p>'
+        + lmWhenHTML(st.g) + '<button type="button" class="gm-lm-b" data-gm="gmStepDone" data-arg="' + st.g + '">I did it</button>';
+    } else {
+      var built = lmState(goals[0]);
+      h += lmBuiltHTML(built) || '<p class="gm-lm-p">You have walked all these steps. When something else is on your mind, choose it below.</p>';
+    }
     return '<div class="gm-lm">' + h + '</div>';
+  }
+  // One line in This week: the chosen answer, what is built, the habit and the one next thing.
+  function lmWeekLine() {
+    var goals = lmGoals(); if (!goals.length) return "";
+    var st = lmLead() || lmState(goals[0]), s = st.sys, label = lmLabel(st.g) + ": ";
+    if (!s) return st.open ? label + "step " + (lmAt(st.g) + 1) + " of " + LM_STEPS[st.g].length + ". Next: " + LM_STEPS[st.g][lmAt(st.g)][0]
+      : label + "every step is walked.";
+    var line = label + lmCount(s) + ".";
+    if (s.m.habit) {
+      var n = 0;
+      for (var i = 0; i < 7; i++) if ((S.daily[dayK(i)] || []).indexOf(s.m.habit) >= 0) n++;
+      line += " " + lmHabitName(s.m.habit) + " on " + n + (n === 1 ? " day." : " days.");
+    }
+    return line + " Next: " + lmClause(s.f.item.steps[s.next]);
   }
   function lmReflectHTML() {
     var goals = lmGoals(); if (!goals.length) return "";
@@ -12744,7 +13295,7 @@
     return '<div class="gm-lm"><div class="gm-lm-ref"><label for="gmReflect">' + LM_ASK[first] + '</label>'
       + '<input id="gmReflect" type="text" maxlength="200" autocomplete="off" placeholder="One line, only for you" value="' + esc(note || "") + '">'
       + '<button type="button" class="gm-lm-b" data-gm="gmReflectSave">Keep it</button></div>'
-      + (lmAt(first) > 0 ? '<button type="button" class="gm-quiet" data-gm="gmStepBack" data-arg="' + first + '">Go back one step</button>' : "")
+      + (lmCanBack(first) || lmAt(first) > 0 ? '<button type="button" class="gm-quiet" data-gm="gmStepBack" data-arg="' + first + '">Go back one step</button>' : "")
       + '<button type="button" class="gm-quiet" data-gm="gmMindOpen">Change what\u2019s on my mind</button></div>';
   }
   window.gmReflectSave = function () {
@@ -12755,8 +13306,19 @@
     lmSave({ notes: n }); if (typeof gmToast === "function") gmToast("Kept on this device.");
   };
   // A heavy day: one kind line, one tiny step, everything else folded. Nothing is diagnosed or asked.
+  function lmSmall() {
+    var c = lmCand(); if (!c) return null;
+    var h = c.sys && c.sys.m.habit, d = DAILY3.filter(function (x) { return x.id === h; })[0], hb = h && lmHabit(h);
+    if (!hb || todayChecks().indexOf(h) >= 0) return { text: c.text, why: c.sys ? "" : c.why, btn: c.btn, gm: c.gm, arg: c.arg };
+    return { text: esc(d ? d.floor : String(hb.min).replace(/^2-min floor:\s*/i, "")), why: "The smallest version of " + esc(lmHabitName(h)) + " counts.",
+      btn: "I did it", gm: "gmHabitDone", arg: h };
+  }
+  window.gmHabitDone = function (id) {
+    var i = HABITS.map(function (h) { return h.id; }).indexOf(id);
+    if (i >= 0 && todayChecks().indexOf(id) < 0) tgHabit(i);
+  };
   function lmHeavyHTML(urgent, rest) {
-    var one = urgent || lmCand() || { text: "You could drink some water and take three slow breaths.", why: "That is enough to begin.", btn: "" };
+    var one = urgent || lmSmall() || { text: "You could drink some water and take three slow breaths.", why: "That is enough to begin.", btn: "" };
     return '<div class="gm-mood gm-mood-on"><p>Some days are heavy. One small thing is enough today.</p>'
       + '<button type="button" data-gm="gmTalk">Talk to someone you trust</button>'
       + '<button type="button" class="gm-link" data-gm="gmHelpNow">I need help now</button></div>'
@@ -12783,6 +13345,16 @@
       + ".gm-lm-go{min-height:48px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}"
       + ".gm-lm-when{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--muted);margin-top:8px}.gm-lm-when>div{display:flex;flex-wrap:wrap;gap:8px}"
       + ".gm-lm-ref{display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.5;border-top:1px solid var(--border);padding-top:12px}"
+      + ".gm-lm-sys{font-size:14px;line-height:1.4;color:var(--muted);margin:0 0 4px}.gm-lm-sys b{color:var(--text)}"
+      + ".gm-t2 .gm-lm-sys{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:8px}.gm-lm-see{min-height:44px;margin:-10px 0;padding:0 2px;font-size:14px}"
+      + ".gm-step-why{margin:2px 0 12px 44px;font-size:13px;line-height:1.5;color:var(--muted)}.gm-step-more{margin-top:-8px}"
+      + ".gm-lm-built,.gm-lm-loop{margin-top:8px}.gm-lm-loop .gm-link{min-height:44px;padding:0 4px}.gm-lm-again{color:var(--text)}"
+      + "html body #sections .gm-t2 .gm-link{box-shadow:none}"
+      + ".gm-lm-here{outline:2px solid var(--gold);outline-offset:4px;border-radius:8px}"
+      + ".gm-t2-card .gm-lm-when{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.gm-t2-card .gm-lm-when>div{display:grid;grid-template-columns:repeat(3,1fr);flex:1;gap:6px}"
+      + "#sections .gm-t2 .gm-t2-card.gm-lm-card{padding:12px 14px}#sections .gm-t2 .gm-lm-card .gm-t2-k{margin:0}#sections .gm-t2 .gm-lm-card .gm-t2-t{margin:0}"
+      + "#sections .gm-t2 .gm-lm-card .gm-t2-acts{margin-top:8px}.gm-lm-card .gm-lm-loop .gm-link{margin:-8px 0}.gm-lm-card .gm-lm-again{font-size:14px}"
+      + ".gm-t2-card .gm-lm-when button{padding:8px 4px}.gm-t2-card .gm-lm-again{flex-basis:100%}.gm-t2-card .gm-lm-loop{margin:4px 0 0}"
       + ".gm-lm-ref input{min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);padding:8px 12px}";
     lmcss.textContent += "#gmMoreSheet .gm-arr{width:100%;min-height:44px;margin-top:8px}";
     document.head.appendChild(lmcss);
@@ -13536,6 +14108,27 @@
     if (saved && typeof gmToast === "function") gmToast("Saved to Notes");
     if (typeof renderAll === "function") renderAll();
   };
+  // Today, with a step to do: the round + steps aside while it would sit on words or a button, and comes back when clear.
+  window.gmFabClear = function () {
+    var f = document.getElementById("gmNoteFab"); if (!f) return;
+    f.classList.remove("gm-fab-under");
+    var box = document.getElementById("sections");
+    if (!box || !box.querySelector(".gm-t2 .gm-lm-when")) return;
+    var q = f.getBoundingClientRect(); if (!q.width) return;
+    var hit = function (r) { return r.width && r.right > q.left && r.left < q.right && r.bottom > q.top && r.top < q.bottom; };
+    var walk = document.createTreeWalker(box, 4), n, range = document.createRange(), under = false;
+    while (!under && (n = walk.nextNode())) {
+      if (!n.nodeValue.trim() || !range.getClientRects) continue;
+      range.selectNodeContents(n); under = [].some.call(range.getClientRects(), hit);
+    }
+    if (under || [].some.call(box.querySelectorAll("button, input, a[href]"), function (el) { return hit(el.getBoundingClientRect()); })) f.classList.add("gm-fab-under");
+  };
+  var _fabRender = window.renderAll;
+  if (typeof _fabRender === "function") window.renderAll = function () {
+    var out = _fabRender.apply(this, arguments);
+    setTimeout(function () { try { window.gmFabClear(); } catch (e) {} }, 0);
+    return out;
+  };
   (function () {
     var lastY = 0, ticking = false;
     window.addEventListener("scroll", function () {
@@ -13545,6 +14138,7 @@
         var y = window.scrollY || 0, f = document.getElementById("gmNoteFab"); if (!f) { lastY = y; return; }
         if (y > lastY + 6 && y > 120) f.classList.add("gm-fab-away"); else if (y < lastY - 6 || y < 120) f.classList.remove("gm-fab-away");
         lastY = y;
+        try { window.gmFabClear(); } catch (e) {}
       });
     }, { passive: true });
   })();
@@ -14405,14 +14999,15 @@
     var c = t2Cands(), one = c[0];
     if (!one) return '<div class="gm-one gm-t2-next gm-t2-card"><div class="gm-t2-k">Your next step</div><div class="gm-t2-t">Every layer of your foundations is done.</div>'
       + '<div class="gm-t2-why">Keep the rhythm: the habits below are enough today.</div></div>';
-    var h = '<div class="gm-one gm-t2-next gm-t2-card' + (one.unsaved ? " gm-unsaved" : "") + '"'
+    if (one.built) lmSaid(one.built);
+    var h = '<div class="gm-one gm-t2-next gm-t2-card' + (one.goal && one.sys ? " gm-lm-card" : "") + (one.unsaved ? " gm-unsaved" : "") + '"'
       + (one.unsaved ? ' style="border-color:var(--amber);background:var(--amberBg)"' : "") + '>'
       + '<div class="gm-t2-k">' + (one.goal ? lmLabel(one.goal) : "Your next step" + (one.stack ? "" : " · the biggest risk first")) + '</div>'
-      + '<div class="gm-t2-t">' + one.text + '</div>'
+      + (one.head || "") + '<div class="gm-t2-t">' + one.text + '</div>'
       + '<div class="gm-t2-why">' + one.why + '</div>'
       + '<div class="gm-t2-acts">' + t2Act(one, "btn btn-p") + (one.sec ? t2Act(one.sec, "gm-quiet") : "")
       + (one.unsaved ? '<button type="button" class="gm-quiet" aria-label="Hide this for 30 days" data-gm="gmUnsavedDismiss">Not now</button>' : "")
-      + '</div>' + (one.goal ? lmWhenHTML(one.goal) : !one.sec && !one.unsaved && !one.how ? t2FocusFold(one) : "")
+      + '</div>' + (one.goal ? lmWhenHTML(one.goal) + (one.sys ? lmLoopHTML(one.sys) : "") : !one.sec && !one.unsaved && !one.how ? t2FocusFold(one) : "")
       + t2HowHTML(one.how) + '</div>';
     var rest = c.slice(1), also = one.goal ? rest.filter(function (x) { return x.stack; })[0] : null;
     if (also) {   // the foundations step keeps one quiet line under the card: never folded away
@@ -14978,7 +15573,7 @@
     var d = (typeof window !== "undefined" && window.GM_SYSTEMS) ? window.GM_SYSTEMS : null;
     return d && d.systems ? d : { systems: [], facts: [], events: [], projects: [], sources: {} };
   }
-  function sysLocal() { var r = G("gm_region", null); return r === null || r === undefined || r === "local"; }
+  function sysLocal() { return !window.gmAway(); }
   function sysExplicit(id) { var f = G("gm_facts", {}) || {}; return Object.prototype.hasOwnProperty.call(f, id); }
   function sysDerived(id) {
     if (id === "partner") return !!(window.P && P.pdob);
@@ -15056,7 +15651,7 @@
   function sysSourcesHTML(s) {
     var src = sysData().sources || {}, h = "";
     sysSourceIds(s).forEach(function (id) {
-      var x = src[id]; if (!x) return;
+      var x = src[id]; if (!x || (!sysLocal() && /India|UIDAI|IRDAI|UDGAM|APAAR|e-Shram|Aadhaar|Ayushman|DigiLocker|NPS Trust|\.gov\.in/.test(x.name))) return;
       h += "Source: " + esc(x.name) + ", checked " + esc(x.checked) + "<br>";
     });
     return h ? '<div style="margin-top:8px;font-size:11px;color:var(--muted)">' + h + '</div>' : "";
@@ -16787,7 +17382,7 @@
   }
   function levHas(f, k) { return Object.prototype.hasOwnProperty.call(f, k); }
   function levById(id) { return levData().levers.filter(function (x) { return x.id === id; })[0] || null; }
-  function levLocal() { return G("gm_region", "local") !== "global"; }   // this closure's G gives the default for a null default, so a null default always read Local (Global mode showed India-only levers)
+  function levLocal() { return !window.gmAway(); }   // this closure's G gives the default for a null default, so a null default always read Local (Global mode showed India-only levers)
   function levStages(f) {
     var v = f && f.stages, out = [];
     if (Array.isArray(v)) v.forEach(function (x) { if (typeof x === "string" && out.indexOf(x) < 0) out.push(x); });
@@ -17697,8 +18292,8 @@
   function callItemHTML(c) {
     var due = callDue(c), judged = !!c.outcome;
     var h = '<div class="road-col gm-call" data-call="' + esc(c.id) + '" style="margin-bottom:8px' + (due ? ";border-left:3px solid var(--gold)" : "") + '">'
-      + '<div style="font-weight:700;font-size:13px">' + esc(c.text) + '</div>'
-      + '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + esc(c.conf) + '% confident \u00b7 by ' + esc(c.date)
+      + '<div style="font-weight:700;font-size:14px">' + esc(c.text) + '</div>'
+      + '<div style="font-size:14px;color:var(--muted);margin-top:2px">' + esc(c.conf) + '% confident \u00b7 by ' + esc(c.date)
       + (judged ? " \u00b7 " + (c.outcome === "yes" ? "it happened" : "it did not") : due ? " \u00b7 did it happen?" : "") + '</div>';
     if (due) h += '<div style="display:flex;gap:8px;margin-top:8px">'
       + '<button type="button" class="btn-sm" data-call-yes="' + esc(c.id) + '" onclick="gmCallSet(\'' + esc(c.id) + '\',\'yes\')">Yes</button>'
@@ -17728,12 +18323,12 @@
     var def = new Date(); def.setDate(def.getDate() + 90);
     var h = callsStyle() + '<div class="gm-calls" role="region" aria-label="Calls journal">'
       + '<div class="cat-t" style="margin-top:0">Your calls</div>'
-      + '<div class="info">A call is one sentence: \u201cI expect X by this date\u201d, with how sure you are. When the date comes, one tap says whether it happened, so you can see how good your judgement is.</div>';
-    if (!a.length) h += '<div class="info" style="margin:8px 0">No calls yet. Try the first one: \u201cI expect a new client by 31 March\u201d at 70% \u2014 one tap will judge it when the date comes.</div>';
+      + '<div class="info">Write what you expect, and by when. Later, say if it happened.</div>';
+    if (!a.length) h += '<div class="info" style="margin:8px 0">No calls yet. Try the first one: \u201cI expect a pay rise by 31 March\u201d.</div>';
     // One open action: a call that is due is judged first; the form for a new call folds away until then.
-    var SUM = '<summary style="cursor:pointer;font-weight:800;font-size:13px">';
+    var SUM = '<summary style="cursor:pointer;font-weight:800;font-size:14px">';
     var form = '<label class="f-label" for="gmCallText">I expect\u2026</label>'
-      + '<input id="gmCallText" maxlength="200" placeholder="a new client" aria-label="What you expect">'
+      + '<input id="gmCallText" maxlength="200" placeholder="a pay rise" aria-label="What you expect">'
       + '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap" role="group" aria-label="How confident">'
       + CALL_CONFS.map(function (v) { return '<button type="button" class="btn-sm gm-call-chip' + (v === 70 ? " on" : "") + '" data-call-conf="' + v + '" aria-pressed="' + (v === 70 ? "true" : "false") + '" onclick="gmCallConf(this)">' + v + '% sure</button>'; }).join("")
       + '</div><input type="hidden" id="gmCallConf" value="70">'
@@ -17744,14 +18339,20 @@
     h += due.length
       ? list + '<details class="road-col gm-call-new" style="margin-top:8px">' + SUM + 'Make another call</summary>' + form + '</details>'
       : '<div class="road-col gm-call-new" style="margin-top:8px">' + form + '</div>' + list;
-    if (later.length) h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + later.length + ')</summary>' + later.map(callItemHTML).join("") + '</details>';
+    if (later.length) h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:14px">Later (' + later.length + ')</summary>' + later.map(callItemHTML).join("") + '</details>';
     h += callScoreHTML(a);
-    if (done.length) h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Answered (' + done.length + ')</summary>' + done.map(callItemHTML).join("") + '</details>';
+    if (done.length) h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:14px">Answered (' + done.length + ')</summary>' + done.map(callItemHTML).join("") + '</details>';
     return h + '</div>';
   };
-  // The calls card sits at the top of the Plan view, directly below its hero (and before the focus moves).
+  // On the Plan tab a call whose date has come sits open near the top, under the hero; otherwise the journal is folded
+  // under one line below the next 12 months.
   if (typeof renderPlan === "function") { var _rmCalls = renderPlan; renderPlan = function (E) {
-    var h = _rmCalls(E), m = /<div class="section[^"]*"[^>]*>/.exec(h), from = m ? m.index + m[0].length : 0, k = h.indexOf('<div class="cat-t"', from);
+    var h = _rmCalls(E), due = callsLoad().some(function (c) { return !c.outcome && callDue(c); });
+    if (!due) return h.replace("<!--gm-calls-->", function () {
+      return '<details class="gm-plan-fold gm-judge"' + (window._gmJudge ? " open" : "") + ' ontoggle="window._gmJudge=this.open"><summary>Test your judgement</summary>' + gmCallsHTML() + '</details>';
+    });
+    h = h.replace("<!--gm-calls-->", "");
+    var k = h.indexOf('<div class="cat-t"');
     return k > -1 ? h.slice(0, k) + gmCallsHTML() + h.slice(k) : h.replace(/<\/div>\s*$/, gmCallsHTML() + '</div>');
   }; }
   // Today: a call whose date has come sits as one calm line above the daily three, judged in one tap where the person
@@ -18314,6 +18915,23 @@
     try { decorate(); } catch (e) {}
   };
 
+  // The plain "why" sits right under its step (added after the doers, so theirs follow it).
+  var _lmModal = window.renderModalBody;
+  if (typeof _lmModal === "function") window.renderModalBody = function () {
+    _lmModal.apply(this, arguments);
+    var item = window.actType === "k" ? (window.KPIs || [])[window.actIdx] : (window.RISKS || [])[window.actIdx];
+    if (!item || !item.plain) return;
+    var steps = document.querySelectorAll("#m_sys .step");
+    for (var i = 0; i < steps.length; i++) {
+      var say = [item.stepLater[i] ? "For later, when there is money to spare." : "", item.stepWhy[i] || ""].join(" ").trim();
+      var hint = (item.stepMore || [])[i]; if (!say && !hint) continue;
+      var p = document.createElement("p"); p.className = "gm-step-why"; p.textContent = say || hint; if (!say) hint = "";
+      var at = steps[i];   // after the step's own buttons (a reminder, a calendar), which belong right under it
+      while (at.nextElementSibling && /(^|\s)step-do(\s|$)/.test(at.nextElementSibling.className)) at = at.nextElementSibling;
+      at.parentNode.insertBefore(p, at.nextSibling);
+      if (hint) { var q = document.createElement("p"); q.className = "gm-step-why gm-step-more"; q.textContent = hint; p.parentNode.insertBefore(q, p.nextSibling); }
+    }
+  };
   // The Wednesday call (queue step-doers, slice 4): on Wednesday one calm line above the daily three names tonight's
   // call — the friend from the 5 names called longest ago (never called counts as oldest), with the last note that
   // mentions them. Called keeps the date in gm_stepdo under friends:calls, so the next render names the next friend.
@@ -18882,7 +19500,7 @@
   function isDay(s) { return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s); }
   function dayOf(s) { if (!isDay(s)) return null; var p = s.split("-"); var d = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(d) ? null : d; }
   function obj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
-  function local() { var r = G("gm_region", null); return r === null || r === undefined || r === "local"; }
+  function local() { return !window.gmAway(); }
   function full(n) { return typeof window.gmRs === "function" ? window.gmRs(Math.round(n)) : "\u20b9" + Math.round(n).toLocaleString("en-IN"); }
   function short(n) {   // the overview's compact money: lakh and crore in rupees, else the profile currency by Intl
     n = Math.round(+n || 0); var neg = n < 0; n = Math.abs(n);
@@ -18997,7 +19615,7 @@
         impact: function () { return { rupeesPerMonth: null, headline: "Your family inherits by your choice, not by a court's", note: "Two witnesses who inherit nothing; a lawyer makes it sound if anything is unusual.", how: "The will item is not marked as signed." }; },
         doIt: function () { return { kind: "call", label: "Signed", js: "gmEstateMark('will')" }; } }),
       fix("will-register", { title: "Register it at the sub-registrar (optional)", effort: "one form", time: "after it is signed", risk: "low", where: "IN", source: EST_SRC.will,
-        impact: function () { return { rupeesPerMonth: null, headline: "Harder to dispute, and a copy kept by the registrar", note: "Optional in India; ask your lawyer whether it helps in your case.", how: "Registration is optional under the Registration Act, 1908." }; } }),
+        impact: function () { return { rupeesPerMonth: null, headline: "Harder to dispute, and a copy kept by the registrar", note: "Optional; ask your lawyer whether it helps in your case.", how: "Registration is optional under the Registration Act, 1908." }; } }),
       fix("will-review", { title: "Review it after any big change", effort: "one call", time: "once a year, in the annual overhaul", risk: "low", source: EST_SRC.will,
         preconditions: function (c) { return !!c.will; },
         impact: function () { return { rupeesPerMonth: null, headline: "A child born, a home bought or sold, a marriage: the will keeps up", note: "Tap Reviewed today once you have read it again.", how: "The last review is over three years ago." }; },
@@ -19981,7 +20599,7 @@
 
   // The profile-shaped facts the engine reads, from what this device already holds (ask once: nothing new is asked).
   window.gmVitalProfile = function () {
-    var P = window.P || {}, f = G("gm_facts", {}) || {}, l = G("gm_life", {}) || {}, r = G("gm_region", null);
+    var P = window.P || {}, f = G("gm_facts", {}) || {}, l = G("gm_life", {}) || {}, r = window.gmAway() ? "global" : "local";
     var work = P.work && typeof P.work === "object" ? P.work.kind : "", pwork = P.pwork && typeof P.pwork === "object" ? P.pwork.kind : "";
     var pol = (G("gm_mhealth", {}) || {}).policies, fx = G("gm_fixed", []);
     var page = +l.page > 0 ? +l.page : f.parents70 ? 70 : 0, parents = [];

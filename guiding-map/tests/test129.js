@@ -53,7 +53,7 @@ setTimeout(() => {
 
   const si = w.KPIs.findIndex((k) => k.id === "savings");
   if (si >= 0) w.openK(si);
-  const mon = stepBy(/Monthly 15-min Money Date, 1st Sunday/);
+  const mon = stepBy(/Monthly on the 1st Sunday/);
   ok("the monthly 1st-Sunday step is shown", !!mon, "no step");
   ok("it shows Add to calendar under it", !!calOf(mon), "no button");
   if (si >= 0) {
