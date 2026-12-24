@@ -12511,8 +12511,8 @@
   function lmMoodHTML(busy) {
     // someone who has not met the question gets one line: answer, or dismiss for good. One ask at a time: it waits while
     // an Undo is on offer, which keeps Today inside its control budget (test316).
-    if (!lm().asked && !busy && (G("gm_mine_done", false) || mineFacts().stage)) return '<div class="gm-mood gm-mind-ask"><span>What\u2019s on your mind?</span><div>'
-      + '<button type="button" data-gm="gmMindOpen">Make this yours</button>'
+    if (!lm().asked && !busy && (G("gm_mine_done", false) || mineFacts().stage)) return '<div class="gm-mood gm-mind-ask">'
+      + '<button type="button" class="gm-mind-go" data-gm="gmMindOpen">What\u2019s on your mind? <b>Make this yours</b></button><div>'
       + '<button type="button" aria-label="Dismiss" data-gm="gmMindLater">\u00d7</button></div></div>';
     if (!lmGoals().length || lmMood()) return "";
     return '<div class="gm-mood"><span>How are you today?</span><div>'
@@ -12609,6 +12609,7 @@
     lmcss.textContent = ""
       + ".gm-mood{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:16px;color:var(--text)}"
       + ".gm-mood>div{display:flex;gap:8px;margin-left:auto}"
+      + ".gm-mind-ask{flex-wrap:nowrap}.gm-mood .gm-mind-go{flex:1;text-align:left;font-weight:500}.gm-mind-go b{white-space:nowrap}"
       + ".gm-also{display:flex;align-items:center;gap:8px;margin:-4px 0 12px;padding:0 4px;font-size:14px;line-height:1.45;color:var(--muted)}.gm-also>span{flex:1}.gm-also>button{min-height:44px;min-width:44px;flex:none}"
       + ".gm-mood button,.gm-lm-when button,.gm-lm-b{min-height:44px;min-width:56px;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:none}"
       + ".gm-mood-on{flex-direction:column;align-items:stretch}.gm-mood-on p{margin:0;line-height:1.55}"
@@ -14256,7 +14257,8 @@
       h += '<div class="gm-also"><span>Also worth doing: ' + also.text + '</span>' + t2Act(also, "gm-quiet") + '</div>';
       rest = rest.filter(function (x) { return x !== also; });
     }
-    return h + t2LaterHTML(rest);
+    // the one ask (the question, or how today is) sits under the card, so it never pushes the next step down a small phone
+    return h + lmMoodHTML(!!t2Plain(undoBar())) + t2LaterHTML(rest);
   }
   // The focus block, folded one tap away (clutter budget, 2026-12-17): used sparingly by design (test68), so the card shows one
   // action in plain sight and the block waits under a quiet line for the moment starting is hard. Nothing renders when it is off.
@@ -14390,8 +14392,7 @@
       var urgent = t2Cands().filter(function (x) { return /^(ib|cu)-/.test(String(x.id)); })[0];
       return '<div class="section active gm-t2">' + greetHTML() + undoBar() + lmHeavyHTML(urgent, day + moreHTML) + '</div>';
     }
-    var undo = undoBar();
-    return '<div class="section active gm-t2">' + greetHTML() + lmMoodHTML(!!t2Plain(undo)) + undo + day + moreHTML + '</div>';
+    return '<div class="section active gm-t2">' + greetHTML() + undoBar() + day + moreHTML + '</div>';
   }
   // Energy and a note: optional, one tap, folded with the rest (they were the check-in's second half)
   function t2EnergyHTML() {

@@ -150,6 +150,7 @@ setTimeout(() => {
     const x = E.window, dx = x.document; x.goTab("today"); x.renderAll();
     const line = () => dx.querySelectorAll("#sections .gm-mind-ask");
     ok("someone who never met the question sees one line, with answer and dismiss", line().length === 1 && /What\u2019s on your mind\?/.test(line()[0].textContent) && line()[0].querySelectorAll("button").length === 2);
+    ok("…under the next step card, so it never pushes it down", !!(dx.querySelector("#sections .gm-t2-next").compareDocumentPosition(line()[0]) & 4));
     line()[0].querySelector('[data-gm="gmMindLater"]').click();
     ok("dismissed for good: no line, and no mood line without a chosen answer", !line().length && !dx.querySelector("#sections .gm-mood"));
     const n = N.window; n.goTab("today"); n.renderAll();
