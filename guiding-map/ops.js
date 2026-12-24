@@ -7889,6 +7889,7 @@
     if (!el) return;
     for (var a = el; a; a = a.parentElement) if (a.tagName === "DETAILS") a.open = true;
     if (el.id === "loanList") el = el.querySelector("input, select") || el.parentElement.querySelector('button[onclick^="addLoan"]') || el;
+    if (window.gmOneShow) el = window.gmOneShow(el);    // one fact at a time: put that one question on screen
     if (el.scrollIntoView) el.scrollIntoView({ block: "center" });
     el.focus();
   };
@@ -15663,10 +15664,28 @@
   // A page started by an unlock (the store handed over open) is open; otherwise the lock record, or a sealed store, locks it.
   var locked = vOpen() ? false : (!!rec() || vLocked());
   window.gmIsLocked = function () { return locked; };
+  // Open and untouched for the idle time: locked, not only on the way back from the background. One timer, armed only
+  // while the lock is on and open; a touch or key moves the start, and one that comes too late (a slept device) locks.
+  var lastTouch = Date.now(), idleTimer = 0;
+  function idleArm() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = 0;
+    var r = rec(); if (!r || locked) return;
+    var left = lastTouch + (r.idle || 300) * 1000 - Date.now();
+    if (left <= 0) { window.gmLockNow(); return; }
+    idleTimer = setTimeout(idleArm, left);
+  }
+  function touched() {
+    var r = locked ? null : rec();
+    if (r && idleTimer && Date.now() - lastTouch >= (r.idle || 300) * 1000) { idleArm(); return; }
+    lastTouch = Date.now();
+    if (r && !idleTimer) idleArm();
+  }
+  ["pointerdown", "keydown", "input", "wheel", "touchstart", "scroll"].forEach(function (ev) { document.addEventListener(ev, touched, { capture: true, passive: true }); });
   function paint() {
     var el = document.getElementById("gmLock");
     document.documentElement.classList.toggle("gm-locked", locked);
-    if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) el.remove(); return; }
+    if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) el.remove(); idleArm(); return; }
     if (el) return;
     el = document.createElement("div"); el.id = "gmLock"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Life OS is locked");
     el.innerHTML = '<div class="gm-lock-card sx-glass sx-lock-card">' + (window.SXSky ? SXSky.seal() : '') + '<h2 class="sx-lock-title">Locked</h2>'
@@ -15683,7 +15702,7 @@
     try { var go = el.querySelector(".gm-lock-go"); if (go) go.focus({ preventScroll: true }); } catch (e) {}   // a dialog takes the focus: one Enter opens it
   }
   function say(t) { var m = document.querySelector("#gmLock .gm-lock-msg"); if (m) m.textContent = t; }
-  function opened() { locked = false; hiddenAt = 0; paint(); try { if (window.renderAll) renderAll(); } catch (e) {} }
+  function opened() { locked = false; hiddenAt = 0; lastTouch = Date.now(); paint(); try { if (window.renderAll) renderAll(); } catch (e) {} }
   window.gmUnlock = function () {
     var r = rec(); if (!r) { if (vLocked()) { say("Use your recovery code to open your sealed data."); return Promise.resolve(false); } opened(); return Promise.resolve(true); }
     return getCred(r, vLocked())
@@ -15734,12 +15753,12 @@
     }).then(function (id) {
       if (kept) {
         kept.id = id; delete kept.off; kept.at = Date.now(); put(kept);
-        window._gmLockCode = null; window._gmLockBack = true; locked = false; if (window.renderAll) renderAll(); return null;
+        window._gmLockCode = null; window._gmLockBack = true; locked = false; lastTouch = Date.now(); idleArm(); if (window.renderAll) renderAll(); return null;
       }
       var code = codeGen(), salt = rnd(16);
       return hashCode(code, salt).then(function (h) {
         var r = { id: id, salt: b64(salt), hash: h, idle: 300, at: Date.now() };
-        put(r);
+        put(r); lastTouch = Date.now(); idleArm();
         // Sealed by default (lifeos-vault) where this device's authenticator gives a PRF output; else plain, said in plain words.
         var prf = firstPrf ? Promise.resolve(firstPrf) : getCred(r, psalt).then(prfOut, function () { return null; });
         return prf.then(function (out) { return out && V && V.state() === "plain" ? V.seal(code, out, psalt) : false; }).catch(function () { return false; });
@@ -15796,7 +15815,7 @@
       });
     });
   };
-  window.gmLockIdle = function (sec) { var r = rec(); if (!r) return; window._gmLockBack = false; r.idle = sec; put(r); if (window.renderAll) renderAll(); };
+  window.gmLockIdle = function (sec) { var r = rec(); if (!r) return; window._gmLockBack = false; r.idle = sec; put(r); idleArm(); if (window.renderAll) renderAll(); };
   // Sealed or plain, said in plain words (lifeos-vault): sealed shows one quiet undo; plain offers sealing with the code.
   function vaultHTML() {
     if (!V) return '<p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">The lock guards the screen. Your data on this device is protected by the phone’s own lock and encryption, and your backups are encrypted.</p>';
@@ -18638,7 +18657,7 @@
         var dm = kr.dueMs || q.end, left = Math.ceil((dm - now) / DAY), where = kr.b !== undefined ? "now " + kr.c + ", aiming for " + kr.g + (kr.due ? " by " + kr.due : "") : "";
         if (left < 0) {
           out.push({ id: "over-" + oi + "-" + ki, risk: 80 + Math.min(10, Math.floor(-left / 7)), title: "“" + short(kr.t, 70) + "” is " + (-left) + (left === -1 ? " day" : " days") + " past its date",
-            why: "Say where it really is, then keep it with a new date or make it smaller." + (where ? " It is " + where + "." : ""), act: { label: "Update where it is", gm: "gmGoalNow", arg: oi + ":" + ki },
+            why: "Say where it really is, then keep it with a new date or make it smaller." + (where ? " It is " + where + "." : ""), act: { label: "Update it", gm: "gmGoalNow", arg: oi + ":" + ki },
             alt: { label: "Make it smaller", gm: "gmOkrRescope", arg: oi } });
           return;
         }
@@ -18646,7 +18665,7 @@
         if (gap < 0.15) return;
         out.push({ id: "behind-" + oi + "-" + ki, risk: Math.round(30 + 40 * gap + (left <= 30 ? 10 : 0)), title: "Move “" + short(kr.t, 70) + "” this week",
           why: cap(share(el)) + " of its time is gone (" + left + (left === 1 ? " day" : " days") + " left) and it has " + (f > 0 ? "moved " + share(f) + " of the way" : "not moved yet") + (where ? ": " + where : "") + ".",
-          act: { label: "Update where it is", gm: "gmGoalNow", arg: oi + ":" + ki } });
+          act: { label: "Update it", gm: "gmGoalNow", arg: oi + ":" + ki } });
       });
     });
     if (!out.length) out.push({ id: "pace", risk: 5, title: "Every goal is on pace", why: "Keep it honest: one tap per result, once a month.", act: { label: "Update progress", gm: "gmQuarterGrade" } });
@@ -18736,7 +18755,7 @@
     if (x.income > 0) {
       rows.push(rowHTML("Comes in each month", rs(x.income)));
       rows.push(rowHTML("Goes out each month", rs(x.spend)));
-      rows.push(rowHTML(x.surplus >= 0 ? "Left over each month" : "Short each month", rs(Math.abs(x.surplus))));
+      rows.push(rowHTML(x.surplus >= 0 ? "Left over each month" : "Short each month", rs(Math.abs(x.surplus))).replace('gm-calm-row', 'gm-calm-row gm-money-total'));   // the one total
     }
     var L = (P && Array.isArray(P.loans) ? P.loans : []).filter(function (l) { return l && (+l.remaining > 0 || +l.emi > 0); });
     if (L.length) rows.push(rowHTML(L.length === 1 ? "One loan" : L.length + " loans", rs(L.reduce(function (s, l) { return s + (+l.remaining || 0); }, 0)) + " owed",
@@ -18746,8 +18765,8 @@
     var parts = partsIn(inner, [["gm-money-top", "where it goes"], ["gm-levers", "ways to save"], ["gm-nums", "my numbers"], ["gm-rs", "real spending"], ["gm-two", "two of you"],
       ["gm-members", "who earns"], ["gm-mh", "health"], ["gm-pd-list", "plan"], ["gm-csp", "budget"], ["gm-fo", "family office"]]);
     if (!parts.length) parts = ["the full money view"];
-    return '<div class="section active gm-t2 gm-calm-tab" data-calm="money">' + hero + window.gmCalmNextHTML(next)
-      + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your month">' + rows.join("") + '</div>' : "") + upd
+    return '<div class="section active gm-t2 gm-calm-tab" data-calm="money">' + hero
+      + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your month">' + rows.join("") + '</div>' : "") + window.gmCalmNextHTML(next) + upd
       + window.gmCalmFoldHTML("money", parts, inner) + '</div>';
   }
 
@@ -18778,6 +18797,7 @@
       + ".gm-calm-rows{margin:4px 0 6px}"
       + ".gm-calm-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 2px;border:0;border-top:1px solid var(--border);background:none;width:100%;font:inherit;font-size:16px;color:var(--text);text-align:start}"
       + ".gm-calm-row b{font-weight:800;white-space:nowrap}"
+      + ".gm-calm-row.gm-money-total{font-weight:800}.gm-calm-row.gm-money-total b{font-size:22px}"
       + "button.gm-calm-row{cursor:pointer}"
       + ".gm-calm-rl{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}"
       + ".gm-calm-rl small{font-size:13px;color:var(--muted);margin-top:2px}"
@@ -20129,4 +20149,167 @@
     if (mq && mq.addEventListener) mq.addEventListener("change", again); else if (mq && mq.addListener) mq.addListener(again);
   } catch (e) {}
   window.addEventListener("load", function () { if (wide() && typeof curTab !== "undefined" && curTab === "today") { landed = false; window.renderAll(); } });
+})();
+
+/* ── One fact at a time on the set-up and Edit profile screen (queue one-fact, owner 2026-12-02: filling forms is
+   friction). The fields stay where they are, so saving works as before; only one question shows at a time. A choice is
+   one tap. Editing shows each fact as a line, and tapping one asks only that one. test_one_fact holds it. ── */
+(function () {
+  "use strict";
+  var cur = null, editing = false;
+  var AMOUNTS = { w_net: "net", w_exp: "exp", w_sav: "sav", w_nw: "nw" };
+  function $(id) { return document.getElementById(id); }
+  function body() { return document.querySelector("#wiz .wiz-body"); }
+  function steps() {
+    var two = $("w_earners") && $("w_earners").value === "2";
+    return [].slice.call(body().querySelectorAll("input, select, .btn-add, #w_bal_s")).filter(function (el) {
+      if (!two && el.closest("#w_pmoney, #w_pbal")) return false;
+      var bal = el.closest("#w_bal");
+      return !bal || el.id === "w_bal_s" || bal.open;
+    });
+  }
+  function labelOf(el) {
+    var l = el.previousElementSibling;
+    return l && l.classList.contains("f-label") ? l : null;
+  }
+  function nameOf(el) {
+    if (el.id === "w_bal_s") return "Your balances";
+    if (el.classList.contains("btn-add")) return el.textContent.replace(/^\+\s*/, "");
+    var l = labelOf(el), row = el.closest(".loan-row, .kid-row"), who = el.closest("#w_pbal") ? "Partner " : "";
+    var n = who + (l ? l.textContent : el.id);
+    if (row) n = (row.className === "loan-row" ? "Loan " : "Child ") + (+row.id.slice(1) + 1) + ": " + n;
+    return n;
+  }
+  function valueOf(el) {
+    if (el.tagName === "SELECT") return el.options[el.selectedIndex] ? el.options[el.selectedIndex].text : "";
+    return el.tagName === "INPUT" ? el.value : "";
+  }
+  function btn(id, text, cls, fn) {
+    var b = document.createElement("button");
+    b.type = "button"; if (id) b.id = id; b.className = cls; b.textContent = text; b.style.minHeight = "44px";
+    b.onclick = fn; return b;
+  }
+  // hide everything in the screen except the things in `keep` (and the boxes that hold them)
+  function only(keep) {
+    (function walk(node) {
+      [].forEach.call(node.children, function (c) {
+        var self = keep.indexOf(c) >= 0, holds = keep.some(function (k) { return k !== c && c.contains(k); });
+        c.classList.toggle("gm-off", !self && !holds);
+        if (holds && !self) walk(c);
+      });
+    })(body());
+  }
+  function panel() {
+    var p = $("gmOne");
+    if (!p) { p = document.createElement("div"); p.id = "gmOne"; body().insertBefore(p, $("w_go")); }
+    p.textContent = ""; return p;
+  }
+  function show(el) {
+    cur = el;
+    var all = steps(), i = all.indexOf(el), p = panel(), last = i === all.length - 1, go = $("w_go");
+    for (var a = el.parentElement; a && a !== body(); a = a.parentElement) if (a.tagName === "DETAILS") a.open = true;
+    var keep = [p, el], l = labelOf(el);
+    if (l) keep.push(l);
+    if (el.tagName === "SELECT") {
+      var box = document.createElement("div"); box.id = "gmOneChoices"; box.style.cssText = "display:flex;flex-wrap:wrap;gap:8px";
+      [].forEach.call(el.options, function (o) {
+        var c = btn("", o.text, "sx-b-tone", function () { el.value = o.value; el.dispatchEvent(new Event("change")); forward(); });
+        c.setAttribute("aria-pressed", String(el.value === o.value)); box.appendChild(c);
+      });
+      p.appendChild(box); keep = [p].concat(l ? [l] : []);
+    }
+    var info = body().querySelector(".info");
+    if (!editing && i === 0 && info) keep.push(info);
+    var row = document.createElement("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;margin:12px 0";
+    if (editing) {
+      row.appendChild(btn("gmOneNext", "Save", "sx-b-fill", function () { window.buildDash(); }));
+      row.appendChild(btn("gmOneBack", "Back", "sx-b-text", list));
+    } else {
+      if (!last) row.appendChild(btn("gmOneNext", "Next", "sx-b-fill", forward));
+      if (i > 0) row.appendChild(btn("gmOneBack", "Back", "sx-b-text", function () { show(steps()[i - 1]); }));
+      if (last || i > 0) keep.push(go);
+      go.className = last ? "btn btn-p" : "sx-b-text";
+      go.textContent = "Build My Command Center \u2192";
+    }
+    p.appendChild(row);
+    if (!editing) {
+      var n = document.createElement("div"); n.style.cssText = "font-size:14px;color:var(--muted)";
+      n.textContent = (i + 1) + " of " + all.length + ". Leave any blank."; p.appendChild(n);
+    }
+    only(keep);
+    if (el.tagName === "INPUT") try { el.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function forward() {
+    if (editing) { window.buildDash(); return; }
+    var all = steps(), i = all.indexOf(cur);
+    show(all[Math.min(i + 1, all.length - 1)]);
+  }
+  function list() {
+    cur = null;
+    var p = panel(), box = document.createElement("div"), go = $("w_go");
+    box.id = "gmOneList"; box.style.cssText = "display:flex;flex-direction:column;gap:8px;margin-bottom:12px";
+    steps().forEach(function (el) {
+      var v = valueOf(el);
+      var b = btn("", nameOf(el) + (v ? ": " + v : ""), "sx-b-tone", function () {
+        if (el.classList.contains("btn-add")) { var had = steps(); el.click(); show(steps().filter(function (x) { return had.indexOf(x) < 0; })[0] || el); }
+        else if (el.id === "w_bal_s") { $("w_bal").open = true; list(); }
+        else show(el);
+      });
+      b.style.textAlign = "left"; b.style.justifyContent = "flex-start";
+      var age = el.parentNode.querySelector("#gmAge_" + String(el.id).slice(2));
+      if (age) b.textContent += " (" + age.textContent + ")";
+      box.appendChild(b);
+    });
+    p.appendChild(box);
+    go.className = "btn btn-p";
+    var ess = $("gmEssentials");                        // the missing count and the one next prompt stay on top of the list
+    only(ess ? [ess, p, go] : [p, go]);
+  }
+  window.gmOneShow = function (el) {
+    if (el.classList.contains("btn-add")) { var had = steps(); el.click(); el = steps().filter(function (x) { return had.indexOf(x) < 0; })[0] || el; }
+    show(el);
+    return el;
+  };
+  window.gmOneFact = function (isEdit) {
+    if (!body() || !$("w_go")) return;
+    editing = !!isEdit;
+    if (editing) list(); else show(steps()[0]);
+  };
+  var wiz = $("wiz");
+  if (!wiz) return;
+  var st = document.createElement("style"); st.textContent = "#wiz .gm-off{display:none!important}"; document.head.appendChild(st);
+  wiz.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && cur && e.target === cur) { e.preventDefault(); forward(); }
+  });
+  wiz.addEventListener("click", function (e) {
+    if (!cur || editing || e.target !== cur) return;
+    if (cur.classList.contains("btn-add") || cur.id === "w_bal_s") {
+      var at = cur; setTimeout(function () { if (cur === at) show(at); }, 0);
+    }
+  });
+  var edit = window.editProfile;
+  window.editProfile = function () {
+    edit.apply(this, arguments);
+    // over the worked example the questions start empty: nobody should confirm someone else's numbers
+    if (window.P && window.P.example) {
+      [].forEach.call(body().querySelectorAll("#loanList .x-btn, #kidList .x-btn"), function (x) { x.click(); });
+      [].forEach.call(body().querySelectorAll("input"), function (i) { i.value = ""; });
+    }
+    window.gmOneFact(!!window.P && !window.P.example);
+  };
+  // an amount left blank is filled by a stand-in: never call it the person's own, so Today still asks for it
+  var build = window.buildDash;
+  window.buildDash = function () {
+    var blank = editing ? [] : Object.keys(AMOUNTS).filter(function (id) { return $(id) && !String($(id).value).trim(); }).map(function (id) { return AMOUNTS[id]; });
+    build.apply(this, arguments);
+    if (!blank.length || !window.gmMarkExample) return;
+    try {
+      var at = JSON.parse(localStorage.getItem("gm_fact_at") || "{}");
+      blank.forEach(function (k) { delete at[k]; });
+      localStorage.setItem("gm_fact_at", JSON.stringify(at));
+    } catch (e) {}
+    window.gmMarkExample(blank);
+    window.renderAll();
+  };
+  if (!window.P && wiz.style.display !== "none") window.gmOneFact(false);
 })();
