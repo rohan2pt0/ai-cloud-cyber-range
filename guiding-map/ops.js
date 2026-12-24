@@ -5983,6 +5983,18 @@
   window.gmMsClock = function (e) { return e && e.allDay ? "all day" : e && typeof e.ms === "number" ? msClock(e.ms) : String((e && e.t) || ""); };
   function msLegacy(c) { return !!(c && Array.isArray(c.events) && c.events.some(function (e) { return e && e.t !== "all day" && typeof e.ms !== "number"; })); }
 
+  // Cached events may be shown only when the calendar was read today (local date) and each event keeps its instant: a list
+  // from another day, or from before the time-zone fix, is never printed as today's (owner 2026-12-24).
+  function msCalFresh(c) { return !!(c && c.at && ymd(new Date(c.at)) === ymd() && !msLegacy(c)); }
+  // A date the person reads on Today: "12 Dec", with the year only when it is not this year (never an ISO string).
+  function gmShortDay(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(typeof v === "string" ? v : "");
+    var d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(v);
+    if (isNaN(d.getTime())) return String(v == null ? "" : v);
+    var o = { day: "numeric", month: "short" }; if (d.getFullYear() !== new Date().getFullYear()) o.year = "numeric";
+    return d.toLocaleDateString("en-IN", o);
+  }
+
   /* --- pull calendar + tasks into a cache the Today tab can render --- */
   window.gmMsPull = function () {
     if (!msTok()) return Promise.resolve();
@@ -5994,10 +6006,11 @@
       gq(cal).catch(function () { return null; }),
       gmTodoFlush().catch(function () { return 0; }).then(tdPull).catch(function () { return null; })
     ]).then(function (r) {
-      var prev = G("gm_ms_cache", null);
+      var prev = G("gm_ms_cache", null), read = !!(r[0] && Array.isArray(r[0].value));
       S_("gm_ms_cache", {
-        at: nowSrv(),
-        events: (r[0] && r[0].value) ? r[0].value.map(msEvent) : [],
+        // a calendar that could not be read keeps the earlier events and their time: a failure never looks like a free day
+        at: read ? nowSrv() : ((prev && prev.at) || 0),
+        events: read ? r[0].value.map(msEvent) : ((prev && Array.isArray(prev.events)) ? prev.events : []),
         tasks: Array.isArray(r[1]) ? r[1] : ((prev && Array.isArray(prev.tasks)) ? prev.tasks : [])   // offline: keep what was shown
       });
       renderAll();
@@ -6763,25 +6776,26 @@
   };
 
   /* --- the strip that appears on Today --- */
-  function msTodayHTML() {
+  function msTodayHTML(noSignin) {
     var c = G("gm_ms_cache", null);
-    var si = tdSigninHTML();
-    if (!c || (!c.events.length && !c.tasks.length)) return si ? '<div style="margin-bottom:12px">' + si + '</div>' : "";
+    var si = noSignin === true ? "" : tdSigninHTML();
+    var events = msCalFresh(c) && Array.isArray(c.events) ? c.events : [], tasks = c && Array.isArray(c.tasks) ? c.tasks : [];
+    if (!events.length && !tasks.length) return si ? '<div style="margin-bottom:12px">' + si + '</div>' : "";
     var h = '<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:12px">';
-    if (c.events.length) {
+    if (events.length) {
       h += '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Today\u2019s calendar</div>';
-      c.events.forEach(function (e) {
+      events.forEach(function (e) {
         h += '<div style="font-size:13px;color:var(--text);margin-top:5px"><b style="color:var(--gold)">' + esc(window.gmMsClock(e)) + '</b> &nbsp;' + esc(e.s) + '</div>';
       });
     }
-    if (c.tasks.length) {
-      h += '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-top:' + (c.events.length ? "11px" : "0") + '">Open tasks</div>';
-      c.tasks.forEach(function (t) {
+    if (tasks.length) {
+      h += '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-top:' + (events.length ? "11px" : "0") + '">Open tasks</div>';
+      tasks.forEach(function (t) {
         if (typeof t === "string") { h += '<div style="font-size:12.5px;color:var(--text);margin-top:4px"><span style="color:var(--green)">\u25b8</span> ' + esc(t) + '</div>'; return; }
         h += '<div class="td-row" style="display:flex;align-items:center;gap:10px;margin-top:2px">'
           + '<button type="button" class="td-tick" style="min-width:44px;min-height:44px;border-radius:50%;border:0;background:none;color:var(--text);font-size:20px;cursor:pointer" '
           + 'aria-label="Done: ' + esc(t.t) + ' (completes it in To Do too)" data-td-tick="' + tdSafe(t.list) + '|' + tdSafe(t.id) + '">\u25cb</button>'
-          + '<span style="font-size:13px;color:var(--text)">' + esc(t.t) + (t.due ? ' <span style="color:var(--muted)">\u00b7 due ' + esc(t.due) + '</span>' : '') + '</span></div>';
+          + '<span style="font-size:13px;color:var(--text)">' + esc(t.t) + (t.due ? ' <span style="color:var(--muted)">\u00b7 due ' + esc(gmShortDay(t.due)) + '</span>' : '') + '</span></div>';
       });
       var nq = tdQ().length;
       if (nq && !(msTok() || {}).stale) h += '<div style="font-size:12px;color:var(--muted);margin-top:6px">' + nq + ' change(s) on their way to To Do.</div>';
@@ -8070,7 +8084,7 @@
     for (var i = 0; i < q.length; i++) {
       if (q[i].due <= today && q[i].txt) {
         return '<div style="background:var(--card);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:12px">'
-          + '<div style="font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:800">\u21ba Lesson from ' + esc(q[i].d) + ' \u2014 still true?</div>'
+          + '<div style="font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:800">\u21ba Lesson from ' + esc(gmShortDay(q[i].d)) + ' \u2014 still true?</div>'
           + '<div style="font-size:12.5px;line-height:1.6;margin:7px 0;color:var(--text)">\u201c' + esc(q[i].txt) + '\u201d</div>'
           + '<div style="display:flex;gap:8px"><button class="btn-sm" style="flex:1;background:var(--gold);color:#0d1f35" onclick="gmResAns(' + i + ',true)">Still holds</button>'
           + '<button class="btn-sm" style="flex:1;background:var(--cardAlt);color:var(--text)" onclick="gmResAns(' + i + ',false)">Needs revisiting</button></div></div>';
@@ -9403,7 +9417,19 @@
     ["ask", navIco('<path d="M4 5h16v11H9l-5 4z"/>'), "Ask"]];
   var _navMore = false;
   function phone() { try { return window.matchMedia("(max-width: 700px)").matches; } catch (e) { return false; } }
-  window.gmMoreToday = function (o) { S_("gm_more_today", !!o); };
+  // More for today starts closed on each app open, whatever was stored; it stays as the person left it within the visit.
+  var _t2More = false, _t2Sec = "", _t2Done = {};
+  window.gmMoreToday = function (o) { _t2More = !!o; S_("gm_more_today", !!o); };
+  window.gmT2Open = function (key) { window.gmMoreToday(true); _t2Sec = key; };   // a way in from elsewhere: the fold and the row
+  if (typeof document !== "undefined") document.addEventListener("toggle", function (ev) {
+    var d = ev.target; if (!d || !d.classList) return;
+    var key = d.getAttribute("data-sec");
+    if (d.classList.contains("gm-t2-done")) _t2Done[key] = !!d.open;
+    if (!d.classList.contains("gm-t2-sec")) return;
+    if (!d.open) { if (_t2Sec === key) _t2Sec = ""; return; }
+    _t2Sec = key;   // one row at a time, also where the browser does not know details name=
+    [].forEach.call(document.querySelectorAll("details.gm-t2-sec[open]"), function (x) { if (x !== d) x.open = false; });
+  }, true);
   window.gmNavMore = function (on) {
     var was = _navMore;
     _navMore = on === undefined ? !_navMore : !!on;
@@ -9902,7 +9928,7 @@
     var f = _feed;
     if (!f || !f.items || !f.items.length) return "";
     var h = '<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px">'
-      + '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:5px">From your estate · ' + esc(String(f.generated || "").slice(0, 16).replace("T", " ")) + '</div>';
+      + '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:5px">From your estate · ' + esc(f.generated ? gmShortDay(String(f.generated)) : "") + '</div>';
     f.items.slice(0, 4).forEach(function (it) {
       var col = it.level === "act" ? "var(--amber)" : it.level === "ok" ? "var(--green)" : "var(--text)";
       h += '<div style="font-size:12.5px;line-height:1.6;margin:5px 0;color:' + col + '">' + esc(it.icon || "•") + ' ' + esc(it.text)
@@ -11403,7 +11429,7 @@
     var due = careerDue(7).slice(0, 2); if (!due.length) return "";
     return due.map(function (p) {
       var over = p.due < new Date();
-      return '<div style="display:flex;align-items:center;gap:8px;margin:7px 0"><div style="flex:1;font-size:12.5px;color:var(--text)">\u{1F4BC} <b>' + esc(p.t) + '</b> <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late " : "by ") + ymd(p.due) + '</span></div>'
+      return '<div style="display:flex;align-items:center;gap:8px;margin:7px 0"><div style="flex:1;font-size:12.5px;color:var(--text)">\u{1F4BC} <b>' + esc(p.t) + '</b> <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late " : "by ") + gmShortDay(p.due) + '</span></div>'
         + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="goTab(\'career\')">Open</button>'
         + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmCarDone(\'' + p.id + '\')">Done</button></div>';
     }).join("");
@@ -13643,7 +13669,7 @@
       .sort(function (p, q) { return (q.vital ? 1 : 0) - (p.vital ? 1 : 0) || (p.due < q.due ? -1 : 1); })
       .forEach(function (x) {
         var late = x.due < today;
-        c.push({ id: "ib-" + ibSafe(x.id), score: (late ? 86 : 70) + (x.vital ? 6 : 0), text: esc(x.next || x.t), why: (late ? "Late since " + esc(x.due) : "Due today") + (x.area ? " · " + esc(x.area) : "") + ".", btn: "Done", act: "gmInboxDone('" + ibSafe(x.id) + "')" });
+        c.push({ id: "ib-" + ibSafe(x.id), score: (late ? 86 : 70) + (x.vital ? 6 : 0), text: esc(x.next || x.t), why: (late ? "Late since " + esc(gmShortDay(x.due)) : "Due today") + (x.area ? " · " + esc(x.area) : "") + ".", btn: "Done", act: "gmInboxDone('" + ibSafe(x.id) + "')" });
       });
     var a = theOneAction();
     if (a) c.push({ id: "stack", score: (STACK_RISK[a.layer.id] || 40) + (a.vital ? 4 : 0), stack: true, text: esc(a.text), why: a.layer.id + " " + esc(a.layer.name) + ": the lowest unfinished layer of your stack.", btn: "Mark this done", act: "gmStackTg('" + a.layer.id + "'," + a.idx + ")" });
@@ -13788,24 +13814,31 @@
         return '<div class="gm-t2-row' + (x.unsaved ? " gm-unsaved" : "") + '"><div class="gm-t2-rt">' + x.text + '<div class="gm-t2-why">' + x.why + '</div>' + t2HowHTML(x.how) + '</div>' + t2Act(x, "btn-sm gm-t2-rb") + '</div>';
       }).join("") + '</div></details>';
   }
+  // A block that is all done shrinks to one line; a tap opens it again (un-ticking stays possible).
+  function t2DoneFold(key, title, body) {
+    return '<details class="gm-t2-done" data-sec="' + key + '"' + (_t2Done[key] ? " open" : "") + '><summary>' + title + '</summary>' + body + '</details>';
+  }
   // One habit list. The daily three (the moonstone tiles, a signature) count for the ring; the other habits are rows below,
   // one tap each. A slip is one gentle line; every detail (the IF-THEN, the week, the strength in words) waits under How.
   function t2HabitsHTML() {
     var done = todayChecks(), d3 = DAILY3.map(function (d) { return d.id; }), rec = inRecovery(), broken = brokenHabits();
-    var h = '<div class="gm-t2-habits">' + daily3HTML(true, true);
+    var three = daily3HTML(true, true);
+    if (d3.every(function (id) { return done.indexOf(id) >= 0; })) three = t2DoneFold("three", "Three small things: done", three);
+    var h = '<div class="gm-t2-habits">' + three;
     var rows = [];
     HABITS.forEach(function (hb, i) { if (d3.indexOf(hb.id) < 0) rows.push({ id: hb.id, name: hb.name, icon: hb.icon, min: hb.min, tap: "tgHabit(" + i + ")" }); });
     myThree().forEach(function (hb) { rows.push({ id: hb.id, name: hb.name, icon: hb.icon, min: hb.min, tap: "tgMyHabit('" + esc(hb.id) + "')" }); });
     h += '<div class="gm-t2-also">';
     if (rows.length) {
-      h += '<div class="gm-t2-k">Also today, if there is time</div>';
+      var also = '<div class="gm-t2-k">Also today, if there is time</div>';
       rows.forEach(function (r) {
         var on = done.indexOf(r.id) >= 0;
-        h += '<div class="gm-t2-hab' + (on ? " on" : "") + '"><button type="button" class="gm-t2-chk" aria-pressed="' + on + '" aria-label="' + esc(r.name) + '" onclick="' + r.tap + '">' + (on ? "✓" : "") + '</button>'
+        also += '<div class="gm-t2-hab' + (on ? " on" : "") + '"><button type="button" class="gm-t2-chk" aria-pressed="' + on + '" aria-label="' + esc(r.name) + '" onclick="' + r.tap + '">' + (on ? "✓" : "") + '</button>'
           + '<div class="gm-t2-hn"><div>' + esc(r.name) + '</div><div class="gm-t2-why">' + esc(String(r.min || "").replace(/^2-min floor:\s*/i, "Smallest version: ")) + '</div></div></div>';
       });
+      h += rows.every(function (r) { return done.indexOf(r.id) >= 0; }) ? t2DoneFold("also", "Also today: done", also) : also;
     }
-    if (rec) h += '<div class="gm-t2-rec">Resting until ' + esc(rec.until.slice(0, 10)) + '. Nothing is stacking up. <button type="button" class="gm-link" data-gm="gmRecoveryOff">End early</button></div>';
+    if (rec) h += '<div class="gm-t2-rec">Resting until ' + esc(gmShortDay(rec.until)) + '. Nothing is stacking up. <button type="button" class="gm-link" data-gm="gmRecoveryOff">End early</button></div>';
     else if (broken.length) h += '<div class="gm-t2-rec">Recovery day: the smallest version counts today. Doing it keeps the habit alive.</div>';
     // How: per habit, the IF-THEN, the last seven days and the strength in words, then the golden repairs and the science
     var st = emaUpdate(), words = function (v) { return v >= 0.7 ? "strong" : v >= 0.4 ? "growing" : "just starting"; };
@@ -13825,9 +13858,19 @@
     return h + '</div></div>';   // the card, then the habit block
   }
   // Next up: the next events from now, in the person's own time zone; the whole day and the To Do items under See all.
+  // Not read today: one quiet line with one button, never yesterday's events. Someone who never connected Microsoft (no
+  // sign-in, no own app id, nothing cached) sees nothing; the app's built-in id alone is not a set-up.
+  function t2CalOldHTML(c) {
+    var t = msTok();
+    if (!c && !t && !(G("gm_ms_cfg", null) || {}).id) return "";
+    var good = !!(t && !t.stale);
+    return '<div class="gm-t2-cal gm-t2-stale gm-t2-card"><span class="gm-t2-why">' + (c && c.at ? "Calendar last read " + esc(gmShortDay(c.at)) + "." : "Calendar not read yet.") + '</span>'
+      + '<button type="button" class="btn-sm gm-t2-rb" ' + (good ? 'data-gm="gmMsPull">Refresh' : 'data-td-signin="1">Sign in again') + '</button></div>';
+  }
   function t2CalHTML() {
     var c = G("gm_ms_cache", null);
-    if (!c || !Array.isArray(c.events) || !c.events.length) return "";
+    if (!msCalFresh(c)) return t2CalOldHTML(c);
+    if (!Array.isArray(c.events) || !c.events.length) return "";
     var now = Date.now(), up = c.events.filter(function (e) { return e && (e.allDay || e.t === "all day" || (typeof e.ms === "number" && (e.end || e.ms) >= now)); });
     if (!up.length) return "";
     var shown = up.slice(0, 3);
@@ -13851,15 +13894,27 @@
   }
   function t2TodayHTML() {
     var more = [];
-    var add = function (h) { if (h && t2Plain(h)) more.push('<div class="gm-t2-m">' + h + '</div>'); };
-    add(gmNextFactHTML()); add(interruptHTML()); add(window.gmStillWorthLine ? gmStillWorthLine() : "");
-    add(window.gmAskOneHTML ? gmAskOneHTML() : ""); add(window.gmAwayHTML ? gmAwayHTML() : ""); add(window.gmMonthAARHTML ? gmMonthAARHTML() : "");
-    add(window.gmComingUpHTML ? gmComingUpHTML() : ""); add(window.gmUsTodayHTML ? gmUsTodayHTML() : ""); add(window.gmWhatIfHTML ? gmWhatIfHTML() : "");
-    add(window.gmMatrixHTML ? gmMatrixHTML() : ""); add(t2EnergyHTML()); add(window.gmTimeEnergyHTML ? gmTimeEnergyHTML() : ""); add(dueNowHTML(true)); add(inRecovery() ? "" : resHTML());
-    var cal = t2CalHTML(); if (!cal) add(msTodayHTML());
-    add(insightHTML()); add(estateHTML()); add(window.gmStartHereHTML ? gmStartHereHTML() : "");
+    // Each part is one calm closed row with a plain title, one open at a time; a part without a title is already one line.
+    var add = function (h, key, title) {
+      if (!h || !t2Plain(h)) return;
+      more.push(key ? '<details class="gm-t2-m gm-t2-sec" name="gm-t2-sec" data-sec="' + key + '"' + (_t2Sec === key ? " open" : "") + '><summary>' + title + '</summary><div class="gm-t2-in">' + h + '</div></details>'
+        : '<div class="gm-t2-m">' + h + '</div>');
+    };
+    add(gmNextFactHTML(), "fact", "A fact about you"); add(interruptHTML(), "heavy", "A heavy week"); add(window.gmStillWorthLine ? gmStillWorthLine() : "");
+    var ask = window.gmAskOneHTML ? gmAskOneHTML() : "";
+    if (ask.indexOf("gm-ask-done") >= 0) add(ask); else add(ask, "ask", "Today’s question");
+    add(window.gmAwayHTML ? gmAwayHTML() : "", "away", "While you were away"); add(window.gmMonthAARHTML ? gmMonthAARHTML() : "", "month", "Last month");
+    add(window.gmComingUpHTML ? gmComingUpHTML() : "", "coming", "Coming up"); add(window.gmUsTodayHTML ? gmUsTodayHTML() : "", "us", "You two");
+    add(window.gmWhatIfHTML ? gmWhatIfHTML() : "", "whatif", "What if");
+    add(window.gmMatrixHTML ? gmMatrixHTML() : "", "matrix", "What to do first"); add(t2EnergyHTML(), "energy", "Energy today");
+    add(window.gmTimeEnergyHTML ? gmTimeEnergyHTML() : "", "time", "Time and energy");
+    var dueN = dueRituals().length + (quarterDue() ? 1 : 0) + Math.min(careerDue(7).length, 2);
+    add(dueNowHTML(true), "due", "Due now (" + dueN + ")"); add(inRecovery() ? "" : resHTML(), "lesson", "A lesson to check");
+    var cal = t2CalHTML();   // the whole day is under See all; otherwise the tasks (and a sign-in not already offered) wait here
+    if (cal.indexOf("gm-t2-all") < 0) add(msTodayHTML(cal.indexOf("data-td-signin") >= 0), "tasks", "Calendar and tasks");
+    add(insightHTML(), "week", "This week"); add(estateHTML(), "estate", "From your estate"); add(window.gmStartHereHTML ? gmStartHereHTML() : "", "start", "Start here");
     add('<div class="gm-t2-show"><button type="button" class="gm-quiet" data-gm="gmCalmOff">Show everything (all tabs, all cards)</button></div>');
-    var open = G("gm_more_today", false) === true;
+    var open = _t2More;
     return '<div class="section active gm-t2">' + greetHTML() + undoBar() + t2NumbersHTML() + t2NextHTML() + t2HabitsHTML() + setupStripHTML() + wheelPulseLine() + cal + winsHTML() + gmThoughtHTML()
       + '<details class="gm-simple-more gm-more-today gm-t2-more"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)"><summary>More for today (' + more.length + ')</summary>' + more.join("") + '</details></div>';
   }
@@ -13908,6 +13963,11 @@
       + "#sections .gm-t2 .gm-t2-ev span{min-width:0;overflow-wrap:anywhere}"
       + "#sections .gm-t2 .gm-t2-m{margin:0 0 10px}"
       + "#sections .gm-t2 .gm-t2-show{text-align:center}"
+      + "#sections .gm-t2 .gm-t2-stale{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-block:8px}"
+      + "#sections .gm-t2 .gm-t2-sec{margin:0;border-top:1px solid var(--border)}"
+      + "#sections .gm-t2 .gm-t2-sec > summary,#sections .gm-t2 .gm-t2-done > summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:15px;font-weight:600;color:var(--text)}"
+      + "#sections .gm-t2 .gm-t2-in{padding:4px 0 8px}"
+      + "#sections .gm-t2 .gm-t2-habits > .gm-t2-done{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:0 16px}"
       + "@media (max-width:700px){#sections .gm-t2 .gm-t2-why,#sections .gm-t2 .gm-t2-rec{font-size:15px}#sections .gm-t2 .gm-t2-row{font-size:16px}}";
     document.head.appendChild(t2css);
   } catch (e) {}
@@ -13919,16 +13979,16 @@
     var later = sec.querySelector(".gm-t2-later"), rows = later && later.querySelector(".gm-t2-rows"), hab = sec.querySelector(".gm-t2-habits");
     if (!rows) return;
     var moved = 0, take = function (n) { n.classList.add("gm-t2-row", "gm-t2-moved"); rows.appendChild(n); moved++; };
+    var asked = !!sec.querySelector(".gm-t2-stale [data-td-signin]");
     [].slice.call(box.children).forEach(function (n) {
       if (n === sec) return;
       if (n.id === "gmVitals") { n.parentNode.removeChild(n); return; }
+      if (asked && n.querySelector(".gm-ms-again")) { n.parentNode.removeChild(n); return; }   // one sign-in prompt, not two
       take(n);
     });
-    if (hab) [].slice.call(hab.children).forEach(function (n) {
-      if (n.matches(".gm-sign-today, .gm-call-today, .gm-friend-today")) {
-        if (n.matches(".gm-sign-today") && /Habits slipping/i.test(n.textContent)) { n.parentNode.removeChild(n); return; }   // the habit card says it
-        take(n);
-      }
+    if (hab) [].slice.call(hab.querySelectorAll(".gm-sign-today, .gm-call-today, .gm-friend-today")).forEach(function (n) {
+      if (n.matches(".gm-sign-today") && /Habits slipping/i.test(n.textContent)) { n.parentNode.removeChild(n); return; }   // the habit card says it
+      take(n);
     });
     var n = rows.children.length, cnt = later.querySelector(".gm-t2-n");
     if (cnt) cnt.textContent = "Later (" + n + ")";
@@ -15450,6 +15510,12 @@
       + "@media (min-width:1024px){html body #sections .section.active:has(.gm-money-top,>.gm-vitals-flower,>.gm-week,>.wheel-wrap){display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}}"
       + "@media (min-width:1024px){html body #sections .section.active>.gm-money-top,html body #sections .section.active>.gm-vitals-flower,html body #sections .section.active>.gm-week,html body #sections .section.active>.wheel-wrap{grid-column:1}}"
       + "@media (min-width:1024px){html body #sections .section.active>:not(.gm-money-top):not(.gm-vitals-flower):not(.gm-week):not(.wheel-wrap){grid-column:2}}"
+      // iPad held sideways (owner 2026-12-23): under 1280px the two columns left half the screen blank, so one full
+      // column; rows and notes fill it too (a note's words keep their reading width inside the wider box).
+      + "@media (max-width:1279px){html body.gm-wide #sections .section.active:has(.gm-money-top,.gm-vitals-flower,.gm-week,.wheel-wrap){display:block}}"
+      + "html body.gm-wide #sections .gm-calm-row{max-width:none}"
+      + "html body.gm-wide #sections .section.active>.info{max-width:none;padding-inline-end:max(16px,calc(100% - 34em))}"
+      + "html body.gm-wide #sections .section.active>.info,html body.gm-wide #sections .section.active>.info>div:not(:has(div)),html body.gm-wide #sections .section.active .gm-ret-how>div:not(:has(div)),html body.gm-wide #sections .section.active>.info p,html body.gm-wide #sections .section.active>.info li{max-width:58ch}"
       // Offer scores reuse the Wheel's keycaps (one visual language); must-have status is a small round mark, not a box.
       + "html body .gm-scale{margin-top:6px;max-width:360px}html body .gm-key{display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}"
       + ".gm-gate{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;border:1.8px solid currentColor;font-weight:800;font-size:13px;background:var(--card)}"
@@ -19790,7 +19856,7 @@
     }).join("") + '</div><button type="button" class="gm-quiet gm-mx-b" data-gm="gmMxView" data-arg="do">See the steps</button></div>';
   };
   window.gmMxOpen = function () {
-    S("gm_more_today", true);
+    window.gmT2Open("matrix");
     try { if (typeof window.gmNavGo === "function") window.gmNavGo("today"); else if (typeof goTab === "function") goTab("today"); } catch (e) {}
     setTimeout(function () { var el = document.querySelector("#sections .gm-mx"); if (el && el.scrollIntoView) try { el.scrollIntoView({ block: "start" }); } catch (e) {} }, 60);
   };
@@ -19989,7 +20055,7 @@
     if (k === "tl") {
       var T = window.gmOverview ? window.gmOverview().timeline : [], x = T[+v]; if (!x) { ovNav("deadlines"); return true; }
       if (x.from === "Goal") ovNav("okr"); else if (x.from === "Career") ovNav("career");
-      else if (x.from === "Your world") { S("gm_more_today", true); ovNav("today"); ovAfter(function () { ovFocusEl(document.querySelector("#sections .gm-cu")); }); }
+      else if (x.from === "Your world") { window.gmT2Open("coming"); ovNav("today"); ovAfter(function () { ovFocusEl(document.querySelector("#sections .gm-cu")); }); }
       else ovNav("deadlines");
       return true;
     }
