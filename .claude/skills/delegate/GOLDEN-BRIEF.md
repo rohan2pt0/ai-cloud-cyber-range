@@ -47,4 +47,5 @@ Out of scope (a later slice): rent seen in bank messages, the calendar.
 ## What the model does with it (so you do not repeat it in the brief)
 
 The agent's own prompt already tells it to: write the test and see it fail; run only that test while it works; run the fast gates
-(`ruff`, `diffcheck`, `forge gate`); run `./securax verify` once, last; never commit, push, install or run a browser audit.
+(`ruff`, `diffcheck`, `forge gate`); run `./securax verify` once, last; keep temp files, logs and screenshots in `.claude/scratch/` and write nothing outside
+the checkout; never commit, push, install or run a browser audit.
