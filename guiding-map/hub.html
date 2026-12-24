@@ -38,6 +38,7 @@
   button,.btn{font:inherit;font-size:15px;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;border:1px solid var(--edge);background:transparent;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;transition:transform 150ms var(--ease),background-color 200ms var(--ease)}
   button:active,.btn:active{transform:scale(.97)}
   button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  #aikeys button:disabled{opacity:1;color:var(--mut);border-style:dashed}
   @media (prefers-contrast:more){:root{--mut:#3f3c37;--line:#6f695f}}@media (prefers-contrast:more) and (prefers-color-scheme:dark){:root{--mut:#d6d1c8;--line:#8f8b84}}@media (forced-colors:active){button,.btn,a.card,.card,details.fold{border:1px solid ButtonText}:focus-visible{outline:2px solid Highlight}}@supports (corner-shape:squircle){a.card,.need,.calm,details.fold,.card,.btn,button{corner-shape:squircle}}.skip{position:absolute;left:-9999px;top:8px;z-index:10000;background:var(--action);color:var(--on-action);padding:8px 16px;border-radius:999px}.skip:focus{left:16px}
   button.primary{background:var(--action);border-color:var(--action);color:var(--on-action);font-weight:600;box-shadow:inset 0 0 0 1px var(--leaf)}
   
@@ -67,6 +68,8 @@
   code{background:rgba(127,127,127,.15);padding:1px 6px;border-radius:6px;font-size:14px;color:var(--ink)}
   ul.health{list-style:none;margin:0;padding:0} ul.health li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)} ul.health li:last-child{border:0}
   ul.health .k{flex:1;color:var(--ink)} ul.health .v{color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+  .akey{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0} .akey label{flex-basis:100%;font-weight:600;color:var(--ink)}
+  .akey input{flex:1 1 12em;min-width:0;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px} .akey .where{flex-basis:100%}
   input[type=search]{width:100%;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px;margin-bottom:10px}
   .fgroup{font-size:14px;font-weight:650;margin:16px 0 8px;color:var(--ink)}
   .fcard{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -163,10 +166,29 @@
     </ol></div>
   </details>
 
-  <details class="fold">
+  <details class="fold" id="aiBox">
     <summary>Faster answers and AI providers</summary>
     <div class="fbody">
-      <p>Run <code>./securax setup</code> and paste a free Google AI Studio key for fast answers; without it the private local model answers. Sensitive data always stays local.</p>
+      <p>Paste a key to use it here. It is locked away on this machine, and only its last 4 characters are ever shown. Without one, the private local model answers. Sensitive data always stays local.</p>
+      <div id="aikeys">
+        <div class="akey"><label for="k-gocode">OpenCode Go (builds, monthly plan)</label>
+          <input id="k-gocode" type="password" data-provider="gocode" autocomplete="off" spellcheck="false" autocapitalize="off" disabled>
+          <button type="button" data-save="gocode" disabled>Save key</button>
+          <span class="where" data-where="gocode">Get it at <a href="https://opencode.ai/auth" target="_blank" rel="noopener">opencode.ai</a></span></div>
+        <div class="akey"><label for="k-openrouter">OpenRouter (many models, some free)</label>
+          <input id="k-openrouter" type="password" data-provider="openrouter" autocomplete="off" spellcheck="false" autocapitalize="off" disabled>
+          <button type="button" data-save="openrouter" disabled>Save key</button>
+          <span class="where" data-where="openrouter">Get it at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai</a></span></div>
+        <div class="akey"><label for="k-gemini">Google AI Studio, Gemini (free)</label>
+          <input id="k-gemini" type="password" data-provider="gemini" autocomplete="off" spellcheck="false" autocapitalize="off" disabled>
+          <button type="button" data-save="gemini" disabled>Save key</button>
+          <span class="where" data-where="gemini">Get it at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a></span></div>
+        <div class="akey"><label for="k-deepseek">DeepSeek (pay as you go)</label>
+          <input id="k-deepseek" type="password" data-provider="deepseek" autocomplete="off" spellcheck="false" autocapitalize="off" disabled>
+          <button type="button" data-save="deepseek" disabled>Save key</button>
+          <span class="where" data-where="deepseek">Get it at <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com</a></span></div>
+        <p id="keymsg" role="status">Open this page on the machine that runs SecuRAX to paste a key.</p>
+      </div>
       <p>Add OpenAI, Anthropic, DeepSeek, Mistral, Grok, Perplexity, Azure AI Foundry, AWS Bedrock or OpenRouter with <code>./securax providers add</code>; every call still goes through the security gateway.</p>
       <p>Models live now: <span id="models">checking…</span></p>
     </div>
@@ -181,6 +203,38 @@
   </details>
   </details>
 </div>
+
+<script>
+/* AI keys (queue keys-in-command-center): write-only, sent to the door on this machine (governance/keys_door.py). Asked only when opened. */
+(function(){
+  var box=document.getElementById("aiBox"), msg=document.getElementById("keymsg"), door="http://127.0.0.1:8137/keys";
+  /* the door's session token arrives after the # from ./securax open: keep it for this tab only and take it off the address */
+  var t=/^#door=([0-9a-f]{64})$/.exec(location.hash);
+  if(t){ sessionStorage.setItem("sx_door",t[1]); history.replaceState(null,"",location.pathname+location.search); }
+  function auth(h){ h["X-SecuRAX-Door"]=sessionStorage.getItem("sx_door")||""; return h; }
+  function field(p){ return box.querySelector('input[data-provider="'+p+'"]'); }
+  function shown(p,last4){ if(last4) field(p).placeholder="Saved, ends "+last4+". Paste to replace"; }
+  box.addEventListener("toggle", function(){
+    if(!box.open) return;
+    fetch(door,{cache:"no-store",headers:auth({})}).then(function(r){ return r.json().then(function(j){
+      if(!r.ok) throw new Error(j.error);
+      box.querySelectorAll("#aikeys input,#aikeys button").forEach(function(e){ e.disabled=false; });
+      msg.textContent=""; Object.keys(j.providers).forEach(function(p){ shown(p,j.providers[p]); });
+    }); }).catch(function(e){ msg.textContent=(e instanceof TypeError)?"Open this page on the machine that runs SecuRAX to paste a key.":e.message; });
+  });
+  function save(p){
+    var f=field(p), key=f.value.trim();
+    if(!key){ msg.textContent="Paste the key first."; f.focus(); return; }
+    msg.textContent="Saving…";
+    fetch(door,{method:"POST",headers:auth({"Content-Type":"application/json"}),body:JSON.stringify({provider:p,key:key})}).then(function(r){ return r.json().then(function(j){
+      if(!r.ok) throw new Error(j.error);
+      f.value=""; shown(p,j.last4); msg.textContent="Saved. The model router is restarting with it; allow a minute.";
+    }); }).catch(function(e){ msg.textContent=(e instanceof TypeError)?"Not saved: SecuRAX did not answer.":e.message; });
+  }
+  box.querySelectorAll("[data-save]").forEach(function(b){ b.addEventListener("click", function(){ save(b.getAttribute("data-save")); }); });
+  box.querySelectorAll("input[data-provider]").forEach(function(f){ f.addEventListener("keydown", function(e){ if(e.key==="Enter") save(f.getAttribute("data-provider")); }); });
+})();
+</script>
 
 <script src="features.js"></script>
 <script>
