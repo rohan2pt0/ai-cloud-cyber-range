@@ -21,6 +21,11 @@ updates:
     open-pull-requests-limit: 5
     labels: ["dependencies", "javascript"]
     commit-message: { prefix: "deps" }
+  - package-ecosystem: "npm"      # the minifier for the published apps (tools/pwa_protect.py)
+    directory: "/tools/minify"
+    schedule: { interval: "weekly" }
+    labels: ["dependencies", "javascript"]
+    commit-message: { prefix: "deps" }
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule: { interval: "weekly" }

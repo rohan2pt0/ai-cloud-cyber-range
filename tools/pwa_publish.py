@@ -10,7 +10,11 @@ Cloudflare Pages, Netlify, S3) serves them with HTTPS, so they install on every 
                                               OUTDIR/command/ (the Command Center door, doc 131)
 
 `website/build.sh` runs it, so the Pages deploy carries the apps with no extra step. It writes build.json from the real commit,
-so the service worker's cache is renamed on every release and a device picks up the new build by itself. Nothing personal is
+so the service worker's cache is renamed on every release and a device picks up the new build by itself. The command then
+protects the published copies (tools/pwa_protect.py: minified, and marked with the licence and build). Copying a web app
+cannot be prevented; a copy is only harder to read and recognisable.
+
+Nothing personal is
 published: the apps are already public in this repository, and a person's data never leaves their device unencrypted.
 Standard library only.
 """
@@ -18,12 +22,14 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import pathlib
 import shutil
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import pages_csp  # noqa: E402  (a sibling module: tools/ is not a package)
+import pwa_protect  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GM = ROOT / "guiding-map"
@@ -72,8 +78,9 @@ def _copy(src_dir: pathlib.Path, dst: pathlib.Path, files: list[str], dirs: list
     return missing
 
 
-def publish(out: pathlib.Path) -> dict:
-    """Copy both apps under `out` and return {"app": [...missing], "vantage": [...missing], "build": {...}}."""
+def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> dict:
+    """Copy both apps under `out` and return {"app": [...missing], "vantage": [...missing], "build": {...}}.
+    `protect` (what the command does) also minifies and marks the copies; `strict` fails instead of publishing them readable."""
     info = dict(_buildinfo(), second_host=_second_host())
     result = {"app": _copy(GM, out / "app", LIFE_OS_FILES, LIFE_OS_DIRS),
               "vantage": _copy(GM / "vantage", out / "vantage", VANTAGE_FILES, []),
@@ -105,6 +112,8 @@ def publish(out: pathlib.Path) -> dict:
         amap.build(out / "app" / "map.html", info)
     except Exception as e:  # noqa: BLE001 - the apps still publish; the missing page is reported, never silent
         result["app"].append(f"map.html ({e})")
+    if protect:   # before the policy: its hashes must be of the bytes the browser gets
+        result["protect"] = pwa_protect.protect(out, info, strict)
     result["csp"] = pages_csp.stamp_tree(out)   # Pages sends no headers: each page carries its own policy (tools/pages_csp.py)
     return result
 
@@ -165,12 +174,19 @@ def main(argv: list[str]) -> int:
         print("GitHub Pages copy: " + (f"moved {', '.join(moved)} to {_second_host()}" if moved else "no second host, copied unchanged"))
         return 0
     out = pathlib.Path(argv[0]) if argv else ROOT / "website"
-    res = publish(out)
+    try:
+        res = publish(out, protect=True, strict=os.environ.get("SECURAX_REQUIRE_MINIFY") == "1")
+    except RuntimeError as e:
+        print(f"✘ {e}")
+        return 1
     bad = {k: v for k, v in res.items() if k in ("app", "vantage", "command") and v}
     if bad:
         print(f"✘ the app build is incomplete (run `node build.js` in guiding-map/): missing {bad}")
         return 1
     print(f"published the Life OS to {out / 'app'}, Vantage to {out / 'vantage'} and the Command Center door to {out / 'command'}  (build {res['build']['label']})")
+    p = res["protect"]
+    print(f"minified the published copies: {p['before']:,} -> {p['after']:,} bytes" if p["minified"]
+          else f"⚠ the published code is READABLE (not minified): {p['why']}")
     return 0
 
 
