@@ -94,8 +94,45 @@ if ("$uid0".Trim() -eq "0") {
 $name = "$(wsl -d $distro -e id -un)".Trim()
 # a locked password means sudo cannot ask for one: install Docker as root from here instead
 if ("$(wsl -d $distro -u root -e passwd -S $name)" -match "^\S+ L ") {
-  $root = "cd /root && curl -fsSLO https://raw.githubusercontent.com/$Repo/main/install.sh && SUDO_USER=$name SECURAX_REPO=$Repo bash install.sh --docker"
-  wsl -d $distro -u root -e bash -lc $root
+  # Nothing downloaded is run as root: these are the steps of 'install.sh --docker', written out here.
+  # No double quotes inside these scripts: Windows PowerShell drops them on the way to wsl.
+  $dockerPrep = @'
+set -e
+. /etc/os-release
+case $ID in ubuntu|debian) ;; *) echo 'Automatic Docker install supports Ubuntu and Debian only.'; exit 1 ;; esac
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq ca-certificates curl gnupg >/dev/null
+'@
+  # the signing key is downloaded as the ordinary user; root trusts it only if its fingerprint is Docker's
+  $dockerKey = @'
+. /etc/os-release && curl -fsSL https://download.docker.com/linux/$ID/gpg -o ~/securax-docker.asc
+'@
+  $dockerInstall = @'
+set -e
+. /etc/os-release
+export DEBIAN_FRONTEND=noninteractive
+install -m 0755 -d /etc/apt/keyrings
+k=/etc/apt/keyrings/docker.asc
+install -m 0644 $(getent passwd $1 | cut -d: -f6)/securax-docker.asc $k.new
+[ $(gpg --show-keys --with-colons $k.new | grep -c '^pub:') = 1 ]
+gpg --show-keys --with-colons $k.new | grep -q '^fpr:::::::::9DC858229FC7DD38854AE2D88D81803C0EBFCD88:' || { echo 'The Docker signing key is not the expected one.'; exit 1; }
+mv $k.new $k
+echo deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/$ID $VERSION_CODENAME stable > /etc/apt/sources.list.d/docker.list
+apt-get update -qq
+# judged by the result: without systemd the package's start-up step fails though Docker is installed
+apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin >/dev/null || true
+command -v docker >/dev/null && docker compose version >/dev/null
+getent group docker >/dev/null || groupadd docker
+usermod -aG docker $1
+systemctl enable --now docker >/dev/null 2>&1 || service docker start >/dev/null 2>&1 || true
+grep -qs '^systemd=true' /etc/wsl.conf || printf '[boot]\nsystemd=true\n' >> /etc/wsl.conf
+'@
+  Say "Installing Docker Engine inside $distro, from Docker's own signed repository (the steps of install.sh --docker, written out here)."
+  $dockerPrep = $dockerPrep -replace "`r", ""
+  wsl -d $distro -u root -e bash -lc $dockerPrep
+  if ($LASTEXITCODE -eq 0) { wsl -d $distro -e bash -lc ($dockerKey -replace "`r", "") }
+  if ($LASTEXITCODE -eq 0) { $dockerInstall = $dockerInstall -replace "`r", ""; wsl -d $distro -u root -e bash -lc $dockerInstall securax $name }
   if ($LASTEXITCODE -ne 0) { Stop-Here "Docker did not install inside $distro. The message above says why." "run this same command again: it carries on from where it stopped." $LASTEXITCODE }
   wsl --terminate $distro | Out-Null
   Say "To use sudo yourself later, set a password once:  wsl -d $distro -u root passwd $name"
