@@ -5,6 +5,185 @@
    self-score, per-key sync (no blob overwrite), auto-backup nudge.
    Nothing here rewrites your existing logic. It only adds.
    ═══════════════════════════════════════════════════════════════════ */
+/* ── Smart folds (owner, 2026-12-24: "after I tap three tabs it must fold by itself"): ONE helper every screen uses.
+   1. A block finished just now stays open about a second so the win is seen, then folds to one line. A tap inside stops that.
+   2. A finished block opened by hand stays open while it is looked at; leaving the tab or the app, or a new day, folds it.
+   3. A form that saved folds and says what it saved in one line. Typed words not yet saved are never folded away or lost
+      to a redraw.
+   4. The page does not jump: nothing moves under a finger or a typing hand, and the folded line is never left off screen.
+   Fold state lives in memory only: never stored, never synced. */
+(function () {
+  "use strict";
+  var PAUSE = 1200, S = {}, timers = {}, drafts = {}, fingers = 0, shownTab = null, fresh = [];
+  var FIELD = /^(INPUT|TEXTAREA|SELECT)$/, NOTEXT = /^(checkbox|radio|button|submit|file|range|hidden)$/;
+  function today() { var d = new Date(); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); }
+  function rec(k) {
+    var r = S[k] || (S[k] = { day: today() });
+    if (r.day !== today()) { r.day = today(); r.open = r.pending = r.held = false; r.line = ""; }
+    return r;
+  }
+  function text(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function calm() { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
+  function isField(el) { return !!el && FIELD.test(el.tagName || "") && !NOTEXT.test(el.type || ""); }
+  function saved0(el) {   // what the field showed when the screen was drawn
+    if (el.tagName !== "SELECT") return el.defaultValue;
+    for (var i = 0; i < el.options.length; i++) if (el.options[i].defaultSelected) return el.options[i].value;
+    return el.options.length ? el.options[0].value : "";
+  }
+  function typed(el) { return el.id in drafts && el.value !== saved0(el); }
+  function unsaved(box) { return [].some.call(box.querySelectorAll("input,textarea,select"), typed); }
+  function find(k) { var all = document.querySelectorAll("details[data-fold]"); for (var i = 0; i < all.length; i++) if (all[i].getAttribute("data-fold") === k) return all[i]; return null; }
+
+  // The attributes of a <details> that is finished or not: "" while there is something left to do.
+  function state(k, done) {
+    var r = rec(k);
+    if (!done) { r.was = false; r.open = r.pending = r.held = false; clearTimeout(timers[k]); return ""; }
+    if (r.was === false) { r.pending = true; r.open = false; clearTimeout(timers[k]); timers[k] = setTimeout(function () { fire(k); }, PAUSE); }
+    r.was = true;
+    var win = r.pending || r.held;   // just finished: still open, to be seen
+    return ' data-fold="' + text(k) + '"' + (win ? " data-win" : "") + (win || r.open ? " open" : "");
+  }
+  // A block with no fold of its own: as it is while unfinished, one line once finished.
+  function done(k, isDone, title, body) {
+    var a = state(k, isDone);
+    return a ? '<details class="gm-t2-done gm-fold-wrap"' + a + ' data-sec="' + text(k) + '"><summary>' + title + '</summary>' + body + '</details>' : body;
+  }
+  function fire(k) {
+    var r = S[k]; if (!r || !r.pending) return;
+    var el = find(k);
+    if (!el) { r.pending = false; return; }
+    if (fingers > 0 || isField(document.activeElement) || unsaved(el)) { timers[k] = setTimeout(function () { fire(k); }, 300); return; }
+    r.pending = false;
+    fold(el);
+  }
+  // The lowest edge of whatever is pinned across the top of the screen, so a folded line lands below it.
+  function headerEdge() {
+    var x = (window.innerWidth || 0) / 2, edge = 0;
+    for (var y = 1; document.elementFromPoint && y < 160; y += 8) {
+      var el = document.elementFromPoint(x, y);
+      for (; el && el !== document.body && el.nodeType === 1; el = el.parentElement) {
+        var p = getComputedStyle(el).position;
+        if (p === "fixed" || p === "sticky") { var b = el.getBoundingClientRect(); if (b.height < 200) edge = Math.max(edge, b.bottom); break; }
+      }
+    }
+    return edge;
+  }
+  function after(el) { for (var n = el; n && n.id !== "sections" && n !== document.body; n = n.parentElement) for (var s = n.nextElementSibling; s; s = s.nextElementSibling) if (s.getBoundingClientRect().height) return s; return null; }
+  function by(dy) { if (Math.abs(dy) > 1) try { window.scrollBy({ top: dy, left: 0, behavior: "instant" }); } catch (e) {} }
+  function fold(el) {
+    var sum = el.querySelector(":scope > summary"), had = el.contains(document.activeElement) && document.activeElement !== sum;
+    var box = el.getBoundingClientRect(), edge = headerEdge(), next = after(el), at = next ? next.getBoundingClientRect().top : 0;
+    var inPage = !!el.closest("#sections");
+    var end = function () {
+      el.style.height = el.style.overflow = "";
+      el.open = false;
+      if (had && sum && sum.focus) sum.focus({ preventScroll: true });
+      if (!inPage || !box.height) return;
+      if (box.bottom <= edge) { if (next) by(next.getBoundingClientRect().top - at); return; }   // it was above: what is read stays put
+      if (box.top < edge && sum) { var s = sum.getBoundingClientRect(); if (s.top < edge || s.bottom > window.innerHeight) by(s.top - edge - 8); }
+    };
+    el.removeAttribute("data-win");
+    if (calm() || !el.animate || !sum || (box.height && box.bottom <= edge) || box.top >= window.innerHeight) { end(); return; }
+    var h = sum.getBoundingClientRect().height + (el.offsetHeight - el.clientHeight);
+    el.style.overflow = "hidden";
+    var a = el.animate([{ height: box.height + "px" }, { height: h + "px" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" });
+    a.onfinish = function () { end(); a.cancel(); };
+  }
+  // Leaving the tab or the app: every look is over, so what is finished is one line again.
+  function leave() {
+    Object.keys(S).forEach(function (k) { var r = S[k]; r.open = r.pending = r.held = false; clearTimeout(timers[k]); });
+    [].forEach.call(document.querySelectorAll("details[data-fold][open]"), function (d) { if (!unsaved(d)) { d.removeAttribute("data-win"); d.open = false; } });
+  }
+
+  // Saved: one short line stands for the form until the person leaves the tab. Call it after a save that worked.
+  function saved(k, line) {
+    var r = rec(k); r.line = line; r.open = false; fresh.push(k);
+    var a = document.activeElement; if (isField(a)) a.blur();   // the redraw waits while a field has the keyboard
+  }
+  function line(k) { return rec(k).line || ""; }
+  function attrs(k) { var r = rec(k); return r.line ? ' data-fold="' + k + '" data-saved' + (r.open ? " open" : "") : ""; }
+  function form(k, body) {
+    var l = line(k);
+    return l ? '<details class="gm-t2-done gm-fold-form"' + attrs(k) + '><summary>' + text(l) + '</summary>' + body + '</details>' : body;
+  }
+
+  /* Typed, not yet saved: kept across every redraw of the same screen. Pressing a button of its own form (or Enter) hands
+     it to that handler; if the handler redraws, the form is new, and if it does not (a failed save), it is still typed. */
+  function note(ev) {
+    var el = ev.target;
+    if (!isField(el) || !el.id || !el.closest("#sections")) return;
+    if (ev.type === "change" && el.getAttribute("onchange")) delete drafts[el.id];   // saved as it changes
+    else drafts[el.id] = 1;
+  }
+  function handOver(from) {
+    Object.keys(drafts).forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      var box = el.parentElement; while (box && !box.querySelector("button")) box = box.parentElement;
+      if (!box || !box.contains(from)) return;
+      delete drafts[id];
+      setTimeout(function () { if (el.isConnected) drafts[id] = 1; }, 0);
+    });
+  }
+  function hold(el) {
+    var d = el && el.closest && el.closest("details[data-win]"); if (!d) return;
+    var r = S[d.getAttribute("data-fold")];
+    if (r && r.pending) { r.pending = false; r.held = true; }
+  }
+  if (typeof document !== "undefined") {
+    var on = function (t, f) { document.addEventListener(t, f, true); };
+    on("input", note); on("change", note);
+    on("click", function (ev) {
+      var t = ev.target; hold(t);
+      var b = t && t.closest && t.closest("button,[data-gm],[onclick],[role=button]"); if (b) handOver(b);
+    });
+    on("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") hold(ev.target);
+      if (ev.key === "Enter" && ev.target && ev.target.tagName === "INPUT") handOver(ev.target);
+    });
+    // a finger on the glass (touch events: a pointer event is cancelled as soon as the finger scrolls)
+    var down = function (ev) { fingers = ev.touches ? ev.touches.length : 1; }, up = function (ev) { fingers = ev.touches ? ev.touches.length : 0; };
+    on("touchstart", down); on("touchend", up); on("touchcancel", up);
+    on("mousedown", function () { fingers = 1; }); on("mouseup", function () { fingers = 0; });
+    on("toggle", function (ev) {
+      var d = ev.target; if (!d || !d.getAttribute || !d.getAttribute("data-fold") || d.hasAttribute("data-win")) return;
+      rec(d.getAttribute("data-fold")).open = !!d.open;
+    });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) { fingers = 0; leave(); } });
+    var css = document.createElement("style"); css.id = "gmFolds";
+    css.textContent = "details.gm-fold-wrap[data-win]>summary{display:none!important}"
+      + "#sections details.gm-fold-form{margin:0 0 12px}"
+      // where the fold stands for a whole card (a contract form, a finished goal), the line keeps the card
+      + '#sections details[data-fold="commit"],#sections details[data-fold^="okr:"]:not([data-win]){background:var(--card);border:1px solid var(--border);border-radius:16px;padding:0 16px;margin:0 0 12px}'
+      + "#sections details.gm-t2-done>summary,#m_sys details.gm-t2-done>summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:16px;font-weight:600;color:var(--text);overflow-wrap:anywhere}"
+      + ".gm-said{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:16px;color:var(--text)}"
+      + ".gm-said .gm-link{min-height:44px;min-width:44px}";
+    (document.head || document.documentElement).appendChild(css);
+  }
+  // Around every redraw: a new tab ends the look; typed words go back in; a form just saved keeps its line in view.
+  function wrap() {
+    var inner = window.renderAll; if (typeof inner !== "function") return;
+    window.renderAll = function () {
+      var tab = typeof curTab !== "undefined" ? curTab : "";
+      if (shownTab !== null && tab !== shownTab) { leave(); drafts = {}; Object.keys(S).forEach(function (k) { S[k].line = ""; }); }
+      var keep = {}; Object.keys(drafts).forEach(function (id) { var el = document.getElementById(id); if (el) keep[id] = el.value; });
+      var out = inner.apply(this, arguments);
+      shownTab = tab;
+      Object.keys(keep).forEach(function (id) { var el = document.getElementById(id); if (!el) delete drafts[id]; else if (el.value !== keep[id]) el.value = keep[id]; });
+      var k = fresh.length && fresh[fresh.length - 1], d = k && find(k);
+      if (d) {
+        fresh = [];
+        var sum = d.querySelector(":scope > summary");
+        if (sum) {
+          var a = document.activeElement; if (!a || a === document.body) sum.focus({ preventScroll: true });
+          var s = sum.getBoundingClientRect(), edge = headerEdge();
+          if (s.height && (s.top < edge || s.bottom > window.innerHeight)) by(s.top - edge - 8);
+        }
+      }
+      return out;
+    };
+  }
+  window.gmFold = { state: state, done: done, saved: saved, line: line, attrs: attrs, form: form, leave: leave, wrap: wrap };
+})();
 (function () {
   "use strict";
   // A move link from the person's laptop (#sxmove=CODE): take the code and drop it from the address bar first, before sync or
@@ -269,12 +448,12 @@
     var log = G("gm_aar", []);
     var h = '<div class="cat-t">\u{1F5C2} After-Action Review \u2014 monthly (four questions the army uses to debrief)</div>'
       + '<div class="info">Four questions, unchanged since they were designed for units debriefing under fire. They work because they separate intent from outcome before assigning cause.</div>'
-      + '<div class="road-col">'
+      + window.gmFold.form("aar", '<div class="road-col">'
       + '<label class="f-label">1. What was supposed to happen?</label><textarea rows="2" id="aar1"></textarea>'
       + '<label class="f-label">2. What actually happened?</label><textarea rows="2" id="aar2"></textarea>'
       + '<label class="f-label">3. Why the difference?</label><textarea rows="2" id="aar3"></textarea>'
       + '<label class="f-label">4. What will you do differently \u2014 one thing?</label><textarea rows="2" id="aar4"></textarea>'
-      + '<button class="btn btn-p" style="margin-top:6px" data-gm="gmAarSave">Save this month\u2019s review</button></div>';
+      + '<button class="btn btn-p" style="margin-top:6px" data-gm="gmAarSave">Save this month\u2019s review</button></div>');
     if (log.length) {
       h += '<div class="cat-t" style="margin-top:14px">Past reviews</div>';
       log.slice(-6).reverse().forEach(function (e) {
@@ -306,7 +485,7 @@
       if (!confirm("You have 24 saved reviews \u2014 two years' worth. Saving this one drops the oldest.\n\nExport a backup first if you want to keep it (Ops \u2192 System health).\n\nSave anyway?")) return;
       log = log.slice(-24);
     }
-    S_("gm_aar", log); renderAll();
+    S_("gm_aar", log); window.gmFold.saved("aar", "Saved: this month\u2019s review"); renderAll();
   };
 
   /* ── 7. NIST CSF 2.0 self-score for the Security pillar ─────────── */
@@ -1296,7 +1475,7 @@
       var status = pct === 100 ? statusHTML("Done", "var(--green)")
         : li === nextIdx ? statusHTML("Next", "var(--gold)")
         : statusHTML("Locked", "var(--muted)");
-      h += '<details class="road-col"' + (li === nextIdx ? " open" : "") + ' style="margin-bottom:10px;border-left:4px solid ' + col + '">'
+      h += '<details class="road-col"' + (li === nextIdx ? " open" : "") + window.gmFold.state("stack:" + L.id, pct === 100) + ' style="margin-bottom:10px;border-left:4px solid ' + col + '">'
         + '<summary style="cursor:pointer;font-weight:800;font-size:13.5px">' + L.id + ' \u00b7 ' + esc(L.name)
         + ' <span style="float:right">' + status + ' ' + pct + '%</span></summary>'
         + '<div class="road-i" style="margin:8px 0 10px;font-style:italic">' + esc(L.why) + '</div>';
@@ -3997,7 +4176,8 @@
   window.gmPeopleDel = function (i) { var a = gmPeople(); a.splice(i, 1); S_("gm_people", a); if (typeof renderAll === "function") renderAll(); };
   window.gmPeopleSave = function () {
     var v = function (id) { var e = document.getElementById(id); return e ? e.value : ""; };
-    if (gmPeopleAdd(v("gmPplN"), v("gmPplM"), v("gmPplD"))) { if (window.gmToast) gmToast("Saved. Their birthday will come up here."); renderAll(); }
+    var who = String(v("gmPplN")).trim().slice(0, 40);
+    if (gmPeopleAdd(v("gmPplN"), v("gmPplM"), v("gmPplD"))) { window.gmFold.saved("people", "Added: " + who); if (window.gmToast) gmToast("Saved. Their birthday will come up here."); renderAll(); }
     else if (window.gmToast) gmToast("A name and a real day, please.");
   };
   function gmPeopleFormHTML() {
@@ -4005,7 +4185,7 @@
     for (var m = 1; m <= 12; m++) mo += '<option value="' + m + '">' + new Date(2024, m - 1, 1).toLocaleDateString(undefined, { month: "short" }) + '</option>';
     for (var d = 1; d <= 31; d++) dy += '<option value="' + d + '">' + d + '</option>';
     var list = gmPeople().map(function (x, i) { return '<span style="white-space:nowrap">' + esc(x.n) + ' <a href="#" class="gm-inl" aria-label="Remove ' + esc(x.n) + '" onclick="gmPeopleDel(' + i + ');return false">×</a></span>'; }).join(" · ");
-    return '<details class="gm-ppl" style="margin-top:6px"><summary class="gm-inl" style="cursor:pointer;font-size:12.5px">+ Someone who matters</summary>'
+    return '<details class="gm-ppl"' + window.gmFold.attrs("people") + ' style="margin-top:6px"><summary class="gm-inl" style="cursor:pointer;font-size:12.5px">' + esc(window.gmFold.line("people") || "+ Someone who matters") + '</summary>'
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px"><input id="gmPplN" aria-label="Name" placeholder="Name" maxlength="40" style="flex:1 1 140px;min-width:0">'
       + '<select id="gmPplD" aria-label="Day">' + dy + '</select><select id="gmPplM" aria-label="Month">' + mo + '</select>'
       + '<button type="button" class="btn-sm" data-gm="gmPeopleSave">Save</button></div>'
@@ -9443,13 +9623,12 @@
   var _navMore = false;
   function phone() { try { return window.matchMedia("(max-width: 700px)").matches; } catch (e) { return false; } }
   // More for today starts closed on each app open, whatever was stored; it stays as the person left it within the visit.
-  var _t2More = false, _t2Sec = "", _t2Done = {};
+  var _t2More = false, _t2Sec = "";
   window.gmMoreToday = function (o) { _t2More = !!o; S_("gm_more_today", !!o); };
   window.gmT2Open = function (key) { window.gmMoreToday(true); _t2Sec = key; };   // a way in from elsewhere: the fold and the row
   if (typeof document !== "undefined") document.addEventListener("toggle", function (ev) {
     var d = ev.target; if (!d || !d.classList) return;
     var key = d.getAttribute("data-sec");
-    if (d.classList.contains("gm-t2-done")) _t2Done[key] = !!d.open;
     if (!d.classList.contains("gm-t2-sec")) return;
     if (d.open && window.gmUse) window.gmUse("row:" + key);
     if (!d.open) { if (_t2Sec === key) _t2Sec = ""; return; }
@@ -10818,13 +10997,14 @@
   window.gmKidAdd = function () {
     var n = (document.getElementById("gmKidN") || {}).value, d = (document.getElementById("gmKidD") || {}).value;
     if (!n || !d) { gmToast("Name and date of birth, please."); return; }
-    gmSnap("added a child"); P.kids = P.kids || []; P.kids.push({ name: n.trim().slice(0, 40), dob: d }); store("sovP", P); renderAll();
+    gmSnap("added a child"); P.kids = P.kids || []; P.kids.push({ name: n.trim().slice(0, 40), dob: d }); store("sovP", P); window.gmFold.saved("kid", "Added: " + n.trim().slice(0, 40)); renderAll();
   };
   function kidAddHTML(first) {
     // Children live in the profile (P.kids), the same list Setup edits. No children: one line and a folded form, never an open
     // empty form that reads as "asked again" (owner, 2026-11-11). With children: "Add another child", folded too.
-    return '<details class="road-col gm-kid-add" style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:800;font-size:13px">'
-      + (first ? 'No children in your profile. <span style="font-weight:500;color:var(--muted)">Add a child</span>' : "Add another child") + '</summary>'
+    var said = window.gmFold.line("kid");
+    return '<details class="road-col gm-kid-add"' + window.gmFold.attrs("kid") + ' style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:800;font-size:13px">'
+      + (said ? esc(said) : first ? 'No children in your profile. <span style="font-weight:500;color:var(--muted)">Add a child</span>' : "Add another child") + '</summary>'
       + '<div class="f-row" style="margin-top:8px"><div><label class="f-label">First name</label><input id="gmKidN" type="text"></div><div><label class="f-label">Date of birth</label><input id="gmKidD" type="date"></div></div>'
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800;margin-top:8px" data-gm="gmKidAdd">Add</button>'
       + '<div style="font-size:11px;color:var(--muted);margin-top:6px">Saved in your profile, the same list Setup shows. The stage plan, health-calendar items and the education-fund schedule appear automatically. Stays on this device.</div></details>';
@@ -10853,12 +11033,13 @@
     var st = ""; stages.forEach(function (x) { if (!st && ka <= x[0]) st = x[1]; });
     var done = G("gm_kid_done", {}), q = qKeyNow(), h = '<div class="kid-stage"><div class="ks-t">' + esc(k.name) + ' — age ' + ka + '</div><div class="ks-s">' + st + '</div>'
       + '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:9px 0 5px">This quarter (' + q + ')</div>';
+    var three = "", all = list.every(function (t, i) { return !!done[k.name + "|" + q + "|" + i]; });
     list.forEach(function (t, i) {
       var key = k.name + "|" + q + "|" + i, on = !!done[key];
-      h += '<div role="button" tabindex="0" onclick="gmKidTick(decodeURIComponent(\'' + encodeURIComponent(key).replace(/'/g, "%27") + '\'))" style="display:flex;gap:9px;align-items:flex-start;cursor:pointer;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5">'
+      three += '<div role="button" tabindex="0" onclick="gmKidTick(decodeURIComponent(\'' + encodeURIComponent(key).replace(/'/g, "%27") + '\'))" style="display:flex;gap:9px;align-items:flex-start;cursor:pointer;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5">'
         + '<span class="gm-tap gm-chk' + (on ? " on" : "") + '" style="min-width:26px;min-height:26px;border-radius:8px;font-size:12px">' + (on ? "✓" : "") + '</span><span' + (on ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(t) + '</span></div>';
     });
-    return h + kidFund(ka) + '</div>';
+    return h + window.gmFold.done("kid:" + k.name + ":" + q, all, "This quarter: all done", three) + kidFund(ka) + '</div>';
   };
 
   /* -- 7. Ops in three parts: what is due (and the calendar), your connections, then advanced tools folded away -- */
@@ -11625,11 +11806,13 @@
     // the dated plan
     var pl = hd("The plan for a move (it shows up in Due now)", c.cfg.noticeStart || c.cfg.join ? "Dates count from your notice, last day and joining day." : "Add a notice or joining date above to date these.");
     var today = new Date();
-    planItems(c).forEach(function (p) {
+    var steps = planItems(c), rows = "";
+    steps.forEach(function (p) {
       var over = p.due && !p.done && p.due < today;
-      pl += '<div style="display:flex;gap:9px;align-items:flex-start;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5"><button type="button" class="gm-tap gm-chk' + (p.done ? " on" : "") + '" aria-pressed="' + (p.done ? "true" : "false") + '" aria-label="' + esc((p.done ? "Mark not done: " : "Mark done: ") + p.t) + '" style="min-width:26px;min-height:26px;border-radius:8px;font-size:12px;padding:0" onclick="gmCarDone(\'' + p.id + '\')">' + (p.done ? "✓" : "") + '</button>'
+      rows += '<div style="display:flex;gap:9px;align-items:flex-start;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5"><button type="button" class="gm-tap gm-chk' + (p.done ? " on" : "") + '" aria-pressed="' + (p.done ? "true" : "false") + '" aria-label="' + esc((p.done ? "Mark not done: " : "Mark done: ") + p.t) + '" style="min-width:26px;min-height:26px;border-radius:8px;font-size:12px;padding:0" onclick="gmCarDone(\'' + p.id + '\')">' + (p.done ? "✓" : "") + '</button>'
         + '<span' + (p.done ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(p.t) + (p.due ? ' <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late, " : "by ") + gmShortDay(p.due) + '</span>' : '') + '</span></div>';
     });
+    pl += window.gmFold.done("car-plan", steps.length > 0 && steps.every(function (p) { return p.done; }), "The plan for a move: done", rows);
     if (datedCount("career")) pl += '<button class="btn-sm" data-haptic="success" style="margin-top:8px;background:var(--cardAlt);color:var(--text)" data-gm="gmCalendarDated" data-arg="career">Add the plan to my calendar</button>';
     h += box(pl, null, "gm-car-plan") + fileHTML(c);
     h += '<div style="font-size:11px;color:var(--muted);margin:10px 2px;line-height:1.5">' + (IN ? "Tax: new regime FY 2026-27 slabs, ₹75,000 standard deduction, rebate to ₹12L. Fee income: 44ADA applies only to notified professions, so confirm with a CA before ticking it; GST may apply above ₹20L of fees. " : "")
@@ -12835,13 +13018,16 @@
   window.gmMindLater = function () { lmSave({ asked: ymd() }); gmClose(); renderAll(); };
   function lmMood() { var m = lm().mood; return m && m.d === ymd() ? m.v : ""; }
   window.gmMood = function (v) { if (!/^(good|okay|heavy)$/.test(String(v))) return; lmSave({ mood: { d: ymd(), v: v } }); renderAll(); };
+  var LM_MOOD_SAID = { good: "Today feels good.", okay: "Today feels okay.", heavy: "Today feels heavy." };
+  window.gmMoodAgain = function () { lmSave({ mood: { d: "", v: "" } }); renderAll(); };
   function lmMoodHTML(busy) {
     // someone who has not met the question gets one line: answer, or dismiss for good. One ask at a time: it waits while
     // an Undo is on offer, which keeps Today inside its control budget (test316).
     if (!lm().asked && !busy && (G("gm_mine_done", false) || mineFacts().stage)) return '<div class="gm-mood gm-mind-ask">'
       + '<button type="button" class="gm-mind-go" data-gm="gmMindOpen">What\u2019s on your mind? <b>Make this yours</b></button><div>'
       + '<button type="button" aria-label="Dismiss" data-gm="gmMindLater"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>';
-    if (!lmGoals().length || lmMood()) return "";
+    if (!lmGoals().length) return "";
+    if (lmMood()) return '<div class="gm-said"><span>' + LM_MOOD_SAID[lmMood()] + '</span><button type="button" class="gm-link" data-gm="gmMoodAgain">Change</button></div>';
     return '<div class="gm-mood"><span>How are you today?</span><div>'
       + [["good", "Good"], ["okay", "Okay"], ["heavy", "Heavy"]].map(function (m) {
         return '<button type="button" data-gm="gmMood" data-arg="' + m[0] + '">' + m[1] + '</button>'; }).join("") + '</div></div>';
@@ -13200,19 +13386,23 @@
     var el = s.next === undefined ? null : document.querySelectorAll("#m_sys .step")[s.next];
     if (el) { el.classList.add("gm-lm-here"); if (el.scrollIntoView) el.scrollIntoView({ block: "center" }); }
   };
+  var _whenOpen = "";   // the one "When?" the person asked to change
+  window.gmStepWhenAgain = function (g) { _whenOpen = g; renderAll(); };
   function lmWhenHTML(g) {
     var w = lmObj("when")[g], on = lmObj("at")[g], back = lmObj("back"), today = ymd(), again = "";
     if (w && on && on < today && (!back[g] || back[g] === today)) {   // comes back once, kindly
       again = '<span class="gm-lm-again">This one is still waiting, and that is fine. Today, or another time?</span>';
       if (!back[g]) { back[g] = today; lmSave({ back: back }); }
     }
+    var picked = !again && _whenOpen !== g && LM_WHEN.filter(function (x) { return x[0] === w; })[0];
+    if (picked) return '<div class="gm-said"><span>When: ' + picked[1] + '</span><button type="button" class="gm-link" data-gm="gmStepWhenAgain" data-arg="' + g + '">Change</button></div>';
     return '<div class="gm-lm-when">' + again + '<span>When?</span><div>' + LM_WHEN.map(function (x) {
       return '<button type="button" aria-pressed="' + (w === x[0]) + '" data-gm="gmStepWhen" data-arg="' + g + ':' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div></div>';
   }
   window.gmStepWhen = function (arg) {
     var p = String(arg).split(":"), w = lmObj("when"), at = lmObj("at"), back = lmObj("back");
     if (!LM_STEPS[p[0]] || !LM_WHEN.some(function (x) { return x[0] === p[1]; })) return;
-    w[p[0]] = p[1]; at[p[0]] = ymd(); delete back[p[0]]; lmSave({ when: w, at: at, back: back }); renderAll();
+    w[p[0]] = p[1]; at[p[0]] = ymd(); delete back[p[0]]; _whenOpen = ""; lmSave({ when: w, at: at, back: back }); renderAll();
   };
   window.gmStepDone = function (g) {
     if (!LM_STEPS[g]) return;
@@ -13273,7 +13463,7 @@
       var built = lmState(goals[0]);
       h += lmBuiltHTML(built) || '<p class="gm-lm-p">You have walked all these steps. When something else is on your mind, choose it below.</p>';
     }
-    return '<div class="gm-lm">' + h + '</div>';
+    return window.gmFold.done("goal", lm().done === ymd(), "Your step for today: done", '<div class="gm-lm">' + h + '</div>');
   }
   // One line in This week: the chosen answer, what is built, the habit and the one next thing.
   function lmWeekLine() {
@@ -13292,9 +13482,9 @@
   function lmReflectHTML() {
     var goals = lmGoals(); if (!goals.length) return "";
     var first = goals[0], note = lmObj("notes")[lmWeek()];
-    return '<div class="gm-lm"><div class="gm-lm-ref"><label for="gmReflect">' + LM_ASK[first] + '</label>'
+    return '<div class="gm-lm">' + window.gmFold.form("reflect", '<div class="gm-lm-ref"><label for="gmReflect">' + LM_ASK[first] + '</label>'
       + '<input id="gmReflect" type="text" maxlength="200" autocomplete="off" placeholder="One line, only for you" value="' + esc(note || "") + '">'
-      + '<button type="button" class="gm-lm-b" data-gm="gmReflectSave">Keep it</button></div>'
+      + '<button type="button" class="gm-lm-b" data-gm="gmReflectSave">Keep it</button></div>')
       + (lmCanBack(first) || lmAt(first) > 0 ? '<button type="button" class="gm-quiet" data-gm="gmStepBack" data-arg="' + first + '">Go back one step</button>' : "")
       + '<button type="button" class="gm-quiet" data-gm="gmMindOpen">Change what\u2019s on my mind</button></div>';
   }
@@ -13303,7 +13493,9 @@
     var t = String(el.value || "").trim().slice(0, 200), wk = lmWeek();
     if (t) n[wk] = t; else delete n[wk];
     Object.keys(n).sort().slice(0, -52).forEach(function (k) { delete n[k]; });
-    lmSave({ notes: n }); if (typeof gmToast === "function") gmToast("Kept on this device.");
+    lmSave({ notes: n });
+    if (t) { window.gmFold.saved("reflect", "Kept: " + t); renderAll(); }
+    if (typeof gmToast === "function") gmToast("Kept on this device.");
   };
   // A heavy day: one kind line, one tiny step, everything else folded. Nothing is diagnosed or asked.
   function lmSmall() {
@@ -15029,16 +15221,13 @@
         return '<div class="gm-t2-row' + (x.unsaved ? " gm-unsaved" : "") + '"><div class="gm-t2-rt">' + x.text + '<div class="gm-t2-why">' + x.why + '</div>' + t2HowHTML(x.how) + '</div>' + t2Act(x, "btn-sm gm-t2-rb") + '</div>';
       }).join("") + '</div></details>';
   }
-  // A block that is all done shrinks to one line; a tap opens it again (un-ticking stays possible).
-  function t2DoneFold(key, title, body) {
-    return '<details class="gm-t2-done" data-sec="' + key + '"' + (_t2Done[key] ? " open" : "") + '><summary>' + title + '</summary>' + body + '</details>';
-  }
   // One habit list. The daily three (the moonstone tiles, a signature) count for the ring; the other habits are rows below,
   // one tap each. A slip is one gentle line; every detail (the IF-THEN, the week, the strength in words) waits under How.
   function t2HabitsHTML() {
     var done = todayChecks(), d3 = DAILY3.map(function (d) { return d.id; }), rec = inRecovery(), broken = brokenHabits();
     var three = daily3HTML(true, true);
-    if (d3.every(function (id) { return done.indexOf(id) >= 0; })) three = t2DoneFold("three", "Three small things: done", three);
+    // all done: seen for a moment, then one line (gmFold); a tap opens it again, so un-ticking stays possible
+    three = window.gmFold.done("three", d3.every(function (id) { return done.indexOf(id) >= 0; }), "Three small things: done", three);
     var h = '<div class="gm-t2-habits">' + three;
     var rows = [];
     HABITS.forEach(function (hb, i) { if (d3.indexOf(hb.id) < 0) rows.push({ id: hb.id, name: hb.name, icon: hb.icon, min: hb.min, tap: "tgHabit(" + i + ")" }); });
@@ -15051,7 +15240,7 @@
         also += '<div class="gm-t2-hab' + (on ? " on" : "") + '"><button type="button" class="gm-t2-chk" aria-pressed="' + on + '" aria-label="' + esc(r.name) + '" onclick="' + r.tap + '">' + (on ? "✓" : "") + '</button>'
           + '<div class="gm-t2-hn"><div>' + esc(r.name) + '</div><div class="gm-t2-why">' + esc(String(r.min || "").replace(/^2-min floor:\s*/i, "Smallest version: ")) + '</div></div></div>';
       });
-      h += rows.every(function (r) { return done.indexOf(r.id) >= 0; }) ? t2DoneFold("also", "Also today: done", also) : also;
+      h += window.gmFold.done("also", rows.every(function (r) { return done.indexOf(r.id) >= 0; }), "Also today: done", also);
     }
     if (rec) h += '<div class="gm-t2-rec">Resting until ' + esc(gmShortDay(rec.until)) + '. Nothing is stacking up. <button type="button" class="gm-link" data-gm="gmRecoveryOff">End early</button></div>';
     else if (broken.length) h += '<div class="gm-t2-rec">Recovery day: the smallest version counts today. Doing it keeps the habit alive.</div>';
@@ -15201,6 +15390,7 @@
       + "#sections .gm-t2 .gm-t2-sec > summary,#sections .gm-t2 .gm-t2-done > summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:15px;font-weight:600;color:var(--text)}"
       + "#sections .gm-t2 .gm-t2-in{padding:4px 0 8px}"
       + "#sections .gm-t2 .gm-t2-habits > .gm-t2-done{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:0 16px}"
+      + "#sections .gm-t2 .gm-t2-habits > .gm-t2-done[data-win]{background:none;border:0;padding:0}"   // just finished: looks exactly as before
       + "@media (max-width:700px){#sections .gm-t2 .gm-t2-why,#sections .gm-t2 .gm-t2-rec{font-size:15px}#sections .gm-t2 .gm-t2-row{font-size:16px}}";
     document.head.appendChild(t2css);
   } catch (e) {}
@@ -15897,7 +16087,7 @@
     for (var i = 0; i < ds.length; i++) {
       var s = ds[i].querySelector("summary"), t = s ? s.textContent.replace(/\s+/g, " ").trim().slice(0, 80) : "";
       seen[t] = (seen[t] || 0) + 1;
-      if (ds[i].open) out.push(t + "#" + seen[t]);
+      if (ds[i].open && !ds[i].hasAttribute("data-fold")) out.push(t + "#" + seen[t]);
     }
     return out;
   }
@@ -15942,7 +16132,7 @@
       for (var i = 0; i < ds.length; i++) {
         var s = ds[i].querySelector("summary"), t = s ? s.textContent.replace(/\s+/g, " ").trim().slice(0, 80) : "";
         seen[t] = (seen[t] || 0) + 1;
-        if (keys.indexOf(t + "#" + seen[t]) >= 0) ds[i].open = true;
+        if (keys.indexOf(t + "#" + seen[t]) >= 0 && !ds[i].hasAttribute("data-fold")) ds[i].open = true;
       }
     }
     if (y && Math.abs((window.scrollY || 0) - y) > 2) { try { window.scrollTo(0, y); } catch (e) {} }
@@ -18272,13 +18462,13 @@
     if (CALL_CONFS.indexOf(conf) < 0) conf = 70;
     var a = callsLoad();
     a.push({ id: "c" + Date.now() + Math.random().toString(36).slice(2, 6), text: text.slice(0, 200), conf: conf, date: date, outcome: null, ts: Date.now() });
-    callStore(a); renderAll();
+    callStore(a); window.gmFold.saved("call", "Added: " + text.slice(0, 80)); renderAll();
   };
   window.gmCallSet = function (id, outcome) {
     if (outcome !== "yes" && outcome !== "no") return;
     var a = callsLoad(), hit = false;
     a.forEach(function (c) { if (c.id === id) { c.outcome = outcome; c.ts = c.ts || Date.now(); hit = true; } });
-    if (hit) { callStore(a); renderAll(); }
+    if (hit) { if (typeof curTab !== "undefined" && curTab === "plan") window._gmJudge = true; callStore(a); renderAll(); }
   };
   function callsStyle() {
     if (!document.getElementById("gmCallsCss")) {
@@ -18336,9 +18526,9 @@
       + '<input type="date" id="gmCallDate" value="' + callYmd(def) + '" aria-label="Judge it by">'
       + '<div style="margin-top:8px"><button type="button" class="btn-sm" data-call-add="1" data-gm="gmCallAdd">Add this call</button></div>';
     var list = shown.length ? '<div style="margin-top:12px">' + shown.map(callItemHTML).join("") + '</div>' : "";
-    h += due.length
-      ? list + '<details class="road-col gm-call-new" style="margin-top:8px">' + SUM + 'Make another call</summary>' + form + '</details>'
-      : '<div class="road-col gm-call-new" style="margin-top:8px">' + form + '</div>' + list;
+    var said = window.gmFold.line("call");   // just added: the form folds to one line, the new call shows in the list
+    var more = '<details class="road-col gm-call-new"' + window.gmFold.attrs("call") + ' style="margin-top:8px">' + SUM + (said ? esc(said) : "Make another call") + '</summary>' + form + '</details>';
+    h += due.length ? list + more : (said ? more : '<div class="road-col gm-call-new" style="margin-top:8px">' + form + '</div>') + list;
     if (later.length) h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:14px">Later (' + later.length + ')</summary>' + later.map(callItemHTML).join("") + '</details>';
     h += callScoreHTML(a);
     if (done.length) h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:14px">Answered (' + done.length + ')</summary>' + done.map(callItemHTML).join("") + '</details>';
@@ -18573,8 +18763,9 @@
   }
   function renewFormHTML(openNow) {
     var opts = '<option value="">Pick one: a licence or certificate, a policy, a paper</option>' + renewData().renewals.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.title) + '</option>'; }).join("");
-    return '<details class="road-col gm-renew-add" style="margin-top:10px"' + (openNow ? " open" : "") + '>'
-      + '<summary style="cursor:pointer;font-weight:800;font-size:13px">Add something that expires</summary>'
+    var said = window.gmFold.line("renew");
+    return '<details class="road-col gm-renew-add" style="margin-top:10px"' + (said ? window.gmFold.attrs("renew") : openNow ? " open" : "") + '>'
+      + '<summary style="cursor:pointer;font-weight:800;font-size:13px">' + esc(said || "Add something that expires") + '</summary>'
       + '<label class="f-label" for="gmRenewPick" style="margin-top:8px">What expires?</label>'
       + '<select id="gmRenewPick">' + opts + '</select>'
       + '<label class="f-label" for="gmRenewLabel">Which one? (optional: Car, Bike, Parents)</label>'
@@ -18596,7 +18787,7 @@
     var rec = { uid: uid, id: id, label: label, date: day };
     if (at >= 0) a[at] = rec;
     else { if (a.length >= RENEW_MAX) { if (typeof gmToast === "function") gmToast("That is enough renewals for now (" + RENEW_MAX + ")."); return; } a.push(rec); }
-    S_("gm_renewals", a); renderAll();
+    S_("gm_renewals", a); window.gmFold.saved("renew", "Added: " + t.title + (label ? " \u00b7 " + label : "")); renderAll();
     if (typeof gmToast === "function") gmToast("Added: " + t.title + (label ? " \u00b7 " + label : ""));
   };
   window.gmRenewed = function (uid) {
@@ -21707,3 +21898,4 @@
   };
   if (!window.P && wiz.style.display !== "none") window.gmOneFact(false);
 })();
+if (window.gmFold) window.gmFold.wrap();   // smart folds: the outermost part of every redraw in this file

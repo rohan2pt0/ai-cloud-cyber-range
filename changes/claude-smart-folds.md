@@ -1,0 +1,1 @@
+Life OS: a finished block now folds to one line after a moment (the page does not jump), a saved form folds to what it saved, an answered question shrinks to its answer, and typed words are kept when the screen redraws.
