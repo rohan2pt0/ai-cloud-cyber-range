@@ -78,7 +78,7 @@ Each item is in `governance/queue.json`, so `./securax backlog` and the daily Ba
 
 | # | Gap | Risk it closes | By |
 |---|---|---|---|
-| G3 | Tool approval becomes a queue: the call waits, a person approves or refuses it from the Command Center or the phone, the agent resumes | ASI02 tool misuse; LLM06 excessive agency | 2026-11-05 |
+| G3 | Tool approval becomes a queue: the call waits, a person approves or refuses it from the Command Center or the phone, the agent resumes | ASI02 tool misuse; LLM06 excessive agency | done 2026-12-23: `./securax approvals` / `approve` / `refuse` and the Command Center show one waiting call with `Approve once` / `Refuse`, behind one-door sign-in; refusal and timeout are audited (doc 124) |
 | G4 | The model registry records each model's digest (Ollama and pulled weights); `ai check` refuses a changed or unlisted digest; pickle-format files are scanned before load | LLM03 supply chain; LLM04 poisoning | done 2026-10-22 |
 | G5 | The red team covers all ten LLM and ten Agentic categories, plus bias and toxicity probes, in the purple loop | LLM01–10, ASI01–10; NIST 600-1 bias | done 2026-10-23: `./securax purple` probes all 22 and prints a coverage table; 19 hold, 3 are open gaps owned by G5b and G15 (history poisoning was promoted to an attack when G10 closed); ten prevented-but-not-alerted rows are the SOC backlog (queue `soc-control-alerts`) |
 | G5b | A deterministic rail, or the local Llama Guard detector on by default, for bias against a protected group (gender, religion, caste) and abusive output; the live promptfoo suite gains the same probes | NIST 600-1 bias and toxicity; fair treatment of customers | 2026-11-19 |

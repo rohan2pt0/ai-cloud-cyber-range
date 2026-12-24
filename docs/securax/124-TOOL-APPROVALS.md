@@ -1,7 +1,7 @@
 # Human-in-command tool approvals — the AI asks before it acts
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
-> **Status: 🟢 Built.** Human-in-command approvals for agent tool calls (LLM06/ASI02): the gateway holds a consequential tool call (transfer/wire/email) for a human — ./securax approvals lists them, ./securax approve <id> grants a single-use, 10-minute approval scoped to that exact tool+args; a different arg, a second use or an expired grant is blocked again, and 3 blocked calls in a row stop the agent. Dangerous tools stay denied. Every grant/use/stop is on the tamper-evident audit chain; grant is operator-only (authenticated or loopback). Tests: test_approvals.py. [What the lights mean](../index.md#the-status-lights)
+> **Status: 🟢 Built.** Human-in-command approvals for agent tool calls (LLM06/ASI02): the gateway holds a consequential tool call (transfer/wire/email) for a human — ./securax approvals or the Command Center lists them, and ./securax approve <id> / refuse <id> or the Command Center's Approve once / Refuse buttons answer one call. Approval grants a single-use, 10-minute yes scoped to that exact tool+args; a different arg, a second use or an expired grant is blocked again, and 3 blocked calls in a row stop the agent. Dangerous tools stay denied. Grants, refused calls, expired pending calls and expiries of unused grants are on the tamper-evident audit chain; approval is operator-only (signed in through one-door sign-in, or loopback). Tests: test_approvals.py, test369.js. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
 Borrowed from the way Mattermost's agent asks you to approve a tool call — but made sovereign and auditable. When an AI
@@ -20,21 +20,27 @@ The gateway already **denies** the dangerous tools outright (`shell`, `bash`, `e
 
 1. The agent asks to call an approval-required tool. The gateway **withholds** the call and records it as **pending**,
    keyed to the exact tool name and a hash of its arguments. The reply names the pending id.
-2. You review it and grant it:
+2. You review it and answer it — from the terminal or the Command Center (and the phone when it reaches the Command Center):
 
    ```bash
    ./securax approvals          # what is waiting, with each id, tool and arguments
    ./securax approve <id>       # grant ONE: a single-use, 10-minute approval for that exact call
+   ./securax refuse <id>        # refuse ONE: remove it, so the agent may not make that call
    ```
 
-3. The next time the agent emits **that exact call**, the gateway **consumes the approval once** and lets it through.
+   The Command Center shows **one waiting call at a time**: what it will do, and two buttons, **Approve once** and
+   **Refuse**. A second waiting call is counted until you answer the first.
+
+3. The next time the agent emits **that exact call**, the gateway **consumes the approval once** and lets it through. A
+   refused call is gone and can never be granted.
 
 A **different argument**, a **second** attempt on the same approval, or a call **after the ten minutes** is blocked again.
 And if an agent keeps hitting the wall — **three blocked tool calls in a row** in one conversation — the gateway
 **stops** and tells you a human should step in, instead of letting it flail.
 
 Every grant is written to the gateway's **tamper-evident audit chain** (`tool_approval_granted`, with who and when), and
-so is every approved use (`tool_approved`) and every stop (`tool_calls_stopped`). `./securax audit verify` checks the chain.
+so is every refusal (`tool_approval_refused`), every expired pending call and unused grant (`tool_approval_expired`), every
+approved use (`tool_approved`) and every stop (`tool_calls_stopped`). `./securax audit verify` checks the chain.
 
 ## Who may approve
 
@@ -44,6 +50,11 @@ request. The requester is identified in every mode, from the sign-in token or ke
 with neither cannot be approved by anyone (send one, and ask again once the pending request has expired or the gateway has
 restarted). With no sign-in set up, nothing can be approved: set `OIDC_ISSUER`, `OIDC_AUDIENCE` and `OIDC_JWKS_URL` first. The refusal is audited and the call stays pending. `./securax approve` sends `SECURAX_APPROVER_TOKEN` when set. The policy itself (what is denied, what needs approval) is
 data in `TOOL_POLICY_FILE`; the defaults are above.
+
+Listing and refusing are open to a little more, because neither lets a call run: a caller signed in through **one-door
+sign-in** (`user`, `analyst`, `admin` or `service` role for the `approvals` endpoint), or you on **loopback**, never an
+anonymous caller from off the machine. In the Command Center, **Approve once** works only for an `admin` person who did not
+ask for the call; anyone else is told why and the call stays pending.
 
 ## Why this matters
 

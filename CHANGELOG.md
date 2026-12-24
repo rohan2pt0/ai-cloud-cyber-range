@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- Tool approvals are now a queue a person can answer from the Command Center or phone: one waiting call at a time, with `Approve once` and `Refuse`, behind one-door sign-in; `./securax refuse <id>` and refused/expired audits complete the loop, and doc 105 marks AI gap G3 closed (queue ai-gap-g3). test369 and test_approvals hold it.
 - Life OS `npm test` now runs every listed test file even after a failure: the India-clock tests no longer sit behind `&&`, where one red file hid them.
 - Life OS on an iPad held sideways: Life balance, Money and Guides now fill the width beside the sidebar instead of a narrow column (`guiding-map/tests/test_wide_fill.py`).
 - `./securax restore` now reliably refuses a backup whose private folder would write outside vault/ (including large vault archives and `..` paths) and refuses an unreadable vault archive; test_cli_restore_and_stop holds it.

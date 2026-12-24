@@ -1501,13 +1501,13 @@ EOF2
     shift; exec python3 "$ROOT/governance/evolve.py" "$@"
     ;;
   approvals)
-    # Tool calls waiting for a human to approve, before the AI may act (doc 124). Approve one with  ./securax approve <id>.
+    # Tool calls waiting for a human to approve or refuse, before the AI may act (doc 124). Answer one with approve <id> or refuse <id>.
     _k="${GATEWAY_API_KEY:-}"
     gcurl -fsS ${_k:+-H "Authorization: Bearer $_k"} "$(gw_url)/v1/approvals" 2>/dev/null | python3 -c 'import json,sys
 d=json.load(sys.stdin); p=d.get("pending",[])
 print("No tool calls are waiting for approval." if not p else f"{len(p)} waiting for your approval:")
 for a in p: print(f"  {a[\"id\"]}  {a[\"tool\"]}   {a[\"args_preview\"][:120]}")
-print("\nApprove one:  ./securax approve <id>   (a single-use, 10-minute approval for that exact call)" if p else "")' \
+print("\nApprove one:  ./securax approve <id>   (single-use, 10 minutes, that exact call)\nRefuse one:   ./securax refuse <id>    (the AI may not make that call)" if p else "")' \
       || C "Gateway not reachable — is it up?  ./securax up"
     ;;
   approve)
@@ -1517,6 +1517,14 @@ print("\nApprove one:  ./securax approve <id>   (a single-use, 10-minute approva
     if gcurl -fsS -X POST ${_k:+-H "Authorization: Bearer $_k"} "$(gw_url)/v1/approvals/$_id/approve" 2>/dev/null | python3 -c 'import json,sys
 g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",\"\")} (id {g.get(\"id\",\"\")}). The AI may make that exact call once, in the next 10 minutes.")' ; then :
     else C "Could not approve '$_id'. Is it still pending (./securax approvals)? Only a signed-in person other than the requester can approve: set SECURAX_APPROVER_TOKEN to your sign-in token."; exit 1; fi
+    ;;
+  refuse)
+    # Refuse ONE pending agent tool call by id (doc 124): it is removed and can never be granted. Audited.
+    _id="${2:?usage: ./securax refuse <id>   (see the ids in  ./securax approvals)}"
+    _k="${GATEWAY_API_KEY:-}"
+    if gcurl -fsS -X POST ${_k:+-H "Authorization: Bearer $_k"} "$(gw_url)/v1/approvals/$_id/refuse" 2>/dev/null | python3 -c 'import json,sys
+r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"\")} (id {r.get(\"id\",\"\")}). The AI may not make that call.")' ; then :
+    else C "Could not refuse '$_id' — is it still pending?  ./securax approvals"; exit 1; fi
     ;;
   gateway-auth)
     # Who may call the gateway: AUTH_MODE, hashed service keys, token checker for your identity provider (any OIDC provider).
@@ -2590,7 +2598,7 @@ DEFEND, RESPOND, PRACTISE
   wargame ...    rehearse crisis coordination as a timed tabletop & score it: a scenario of timed injects, respond to each, the estate scores who-did-what-in-time and writes the after-action report (doc 126)
   hunt ...       enterprise threat hunting & post-crisis DFIR: drive Velociraptor as an offline collector (minimal/pipeline mode) or a fleet, score the output into findings, response actions behind approve (doc 127)
   evolve ...     the estate's growth map: what runs as an amoeba, what is ready to grow into its enterprise form as conditions scale, and the one step (doc 128)
-  approvals      agent tool calls waiting for a human to approve before the AI may act    approve <id>   grant ONE, single-use, 10 min (doc 124)
+  approvals      agent tool calls waiting for a human to approve or refuse before the AI may act    approve <id> / refuse <id>   single-use, 10 min (doc 124)
   findings ...   every scan and VAPT finding once, with a fix-by date    repairs   everything that needs fixing, each with its fix
   purple         attack your own AI rails and report what held       inspect        look inside third-party software before you trust it
   adversary      the bounty/red-team ledger: every finding turned into a permanent probe + lesson, proven still closed
