@@ -2140,14 +2140,16 @@ function combinedPct(k){ return Math.round(kPct(k)*0.5 + sysPct(k,"k")*0.5); }
 function statusOf(p){return p>=70?"on":p>=40?"caution":"behind";}
 function isArchived(t,id){return S.archived.indexOf(key(t,id))>=0;}
 function lvlName(l){var n=["Initiate","Builder","Strategist","Operator","Sovereign"];return n[Math.min(n.length-1,l-1)];}
-function tg(t,i,si){
+function tg(t,i,si){ gmStepTick(t,i,si); renderModalBody(); renderAll(); }
+// The one place a system step is ticked or unticked: the system screen and Today's card both use it.
+function gmStepTick(t,i,si){
   var item = t==="k"?KPIs[i]:RISKS[i];
   var kk=key(t,item.id);
   var arr=S.checked[kk]||(S.checked[kk]=[]);
   var pos=arr.indexOf(si);
   if(pos>=0){arr.splice(pos,1);S.pts=Math.max(0,S.pts-10);} else {arr.push(si);S.pts+=10;}
   if(t==="k"&&countsItself(item)) S.vals[item.id]=arr.length;
-  store("sovS",S); stamp(); renderModalBody(); renderAll();
+  store("sovS",S); stamp();
 }
 function archiveItem(){
   var item = actType==="k"?KPIs[actIdx]:RISKS[actIdx];
@@ -15844,6 +15846,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (isExample(f.key)) return false;                // this one field is still an example
     return !gmFactMissing(f);
   }
+  // A money number that is really theirs: saved by them, never the worked example left behind by a shorter set-up.
+  var FACT_EXAMPLE = { net: [95000, 80000], exp: [60000], sav: [35000, 100000] };
+  window.gmFactOwn = function (key) {
+    var f = FACTS.filter(function (x) { return x.key === key; })[0];
+    if (!f || !window.P || P.example || isExample(key) || gmFactMissing(f)) return false;
+    return !!factAt()[key] || (FACT_EXAMPLE[key] || []).indexOf(num(P[key])) < 0;
+  };
   function gmDaysSince(v) {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || "")); if (!m) return null;
     var t = new Date(+m[1], +m[2] - 1, +m[3]).getTime(); if (isNaN(t)) return null;
@@ -18029,7 +18038,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var ws = weekSummary(), rv = G("gm_week_review", {})[weekKey()];
     var h = '<div style="background:var(--card);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:14px;padding:13px;margin-bottom:14px">'
       + '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px">This week, worked out for you</div>';
-    ws.lines.forEach(function (t) { h += '<div style="font-size:12.5px;color:var(--text);line-height:1.6">• ' + esc(t) + '</div>'; });
+    ws.lines.concat(lmWeekLine() || []).forEach(function (t) { h += '<div style="font-size:12.5px;color:var(--text);line-height:1.6">• ' + esc(t) + '</div>'; });
     if (rv) h += '<div style="font-size:12.5px;color:' + (rv.err ? "var(--muted)" : "var(--text)") + ';line-height:1.65;margin-top:9px;white-space:pre-wrap">' + esc(rv.text) + '</div>';
     h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmWeekReview">' + (rv && !rv.err ? "Review again" : "Review my week with my estate AI") + '</button>'
@@ -18396,7 +18405,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function rhythmEvents(group) {
     var url = location.origin && /^https?:/.test(location.protocol) ? location.origin + "/" : "";
     var glob = G("gm_region", null) === "global";   // Global: no item true in one country only
-    return CALENDAR.filter(function (e) { return (!group || e.group === group) && !(glob && e.where); })
+    return CALENDAR.filter(function (e) { return (!group || e.group === group || e.id === group) && !(glob && e.where); })
       .map(function (e) { var o = Object.assign({}, e); o.start = calFirst(e); o.url = url; return o; });
   }
   window.gmCalendarRegistry = function () { return CALENDAR.map(function (e) { return { id: e.id, group: e.group, v: e.v, retired: e.retired || "" }; }); };
@@ -20622,43 +20631,245 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<a class="btn btn-p gm-lm-go" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">Open findahelpline.com</a></div>', { label: "Help now" });
   };
 
-  /* -- Guide: one next step for the first chosen answer -- */
+  /* -- Guide: the chosen answer runs one of the systems the app already has (build-the-system) -- */
+  // Goal -> systems by id: a measure (KPIs) or a risk checklist (RISKS). No step is written here: every line and tick is the
+  // system screen's own. One constraint at a time: the lowest progress times the highest risk leads.
+  var LM_GOALSYS = { job: ["skills", "network"], safety: ["emergency", "debt", "savings"], home: ["savings", "emergency"],
+    kids: ["family", "r_legal"], parents: ["family", "checkups", "r_health"], health: ["exercise", "sleep", "checkups"] };
+  // order: the smallest step first. any: the steps that hold outside India (the others name a local scheme, product or a
+  // fixed local price). needs: the step quotes a number, so it waits until that number is the person's own. open: real work,
+  // so the button opens the system at that step.
+  var LM_SYS = {
+    emergency: { name: "Emergency fund", risk: 3, order: [0, 1, 2, 3, 4], any: [0, 4], needs: { 0: "exp" }, review: "money" },
+    debt: { name: "Paying off loans", risk: 2, order: [0, 1, 2, 3, 4, 5], any: [0], review: "money" },
+    savings: { name: "Saving regularly", risk: 1, order: [0, 1, 2, 3, 4, 5], any: [0, 1, 2, 3, 4, 5], needs: { 1: "net", 2: "exp" }, review: "money" },
+    skills: { name: "New skills", risk: 3, order: [0, 1, 2, 3, 4], any: [0], habit: "rd", review: "week", open: [1, 2, 3] },
+    network: { name: "Work contacts", risk: 2, order: [3, 1, 0, 2], any: [0, 1, 2, 3], review: "week" },
+    exercise: { name: "Weekly exercise", risk: 3, order: [2, 4, 1, 5, 3, 0], any: [1, 2, 3, 4, 5], habit: "ex", review: "week", open: [1, 3] },
+    sleep: { name: "Better sleep", risk: 2, order: [0, 1, 2, 3, 4, 5], any: [0, 1, 2, 3, 5], habit: "sl", review: "week" },
+    checkups: { name: "Health checks", risk: 2, order: [0, 1, 2, 3], any: [1, 2, 3], review: "family", open: [0, 1, 2, 3] },
+    family: { name: "Family time", risk: 3, order: [5, 1, 3, 2, 0, 4], any: [1, 2, 3, 5], habit: "fm", review: "week" },
+    r_legal: { name: "Will and papers", risk: 2, order: [3, 6, 0, 1, 2, 5, 4, 7], any: [1, 2, 3, 6], review: "money" },
+    r_health: { name: "Health cover", risk: 2, order: [6, 0, 1, 2, 3, 4, 5], any: [], review: "money", open: [0, 1, 2, 3, 4, 5, 6] }
+  };
+  var LM_REVIEW = { money: { cal: "spend-monthly", say: "the month-end money check-in" }, week: { cal: "weekly", say: "the Sunday Pulse" },
+    family: { cal: "family", say: "the family health dates" } };
+  window.gmLmMap = function () { return JSON.parse(JSON.stringify({ goals: LM_GOALSYS, sys: LM_SYS, review: LM_REVIEW })); };
+  function lmIndia() {
+    var r = G("gm_region", null);
+    if (!profOK()) return r === "local";
+    return r !== "global" && /^\s*india\s*$/i.test(P.country || "");
+  }
+  function lmFind(id) {
+    var t = id.indexOf("r_") === 0 ? "r" : "k", list = t === "r" ? RISKS : KPIs;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return { t: t, i: i, item: list[i] };
+    return null;
+  }
+  function lmHasKids() { return !!(profOK() && (P.kids || []).filter(function (k) { return k && k.name; }).length); }
+  // One system as this person can walk it for this goal, or null when it does not fit them.
+  function lmSys(goal, id) {
+    var m = LM_SYS[id], f = m && lmFind(id); if (!f || isArchived(f.t, id)) return null;
+    var age = lmAge(), young = age !== null && age < 18, named = !!(profOK() && P.pname);
+    if (young && !/^(exercise|sleep|family)$/.test(id)) return null;
+    if (id === "debt" && !(profOK() && (P.loans || []).length)) return null;
+    var india = lmIndia(), rules = taskSteps(f.item), order = m.order;
+    if (id === "checkups" && goal === "parents") order = profOK() && P.parents ? [2] : [];
+    if (id === "family" && goal === "parents") order = [2, 3, 5, 1];
+    var steps = order.filter(function (i) {
+      if (rules.indexOf(i) < 0 || (!india && m.any.indexOf(i) < 0)) return false;
+      if (m.needs && m.needs[i] && !window.gmFactOwn(m.needs[i])) return false;
+      if (young && stackSkip(f.item.steps[i])) return false;
+      if (id === "exercise" && age !== null && age >= 60 && (i === 3 || i === 0)) return false;
+      if (id === "family" && i === 3 && lmHasKids() !== (goal === "kids")) return false;
+      if (id === "family" && i === 2 && named) return false;
+      if (id === "r_legal" && ((i === 3 && !lmHasKids()) || (i === 6 && named))) return false;
+      return true;
+    });
+    if (!steps.length) return null;
+    var ticked = checkedArr(f.t, id), done = steps.filter(function (i) { return ticked.indexOf(i) >= 0; });
+    var share = done.length / steps.length, met = false, k = f.item, pct = null;
+    if (f.t === "k" && (k.auto || !countsItself(k))) {
+      var known = id === "emergency" ? window.gmFactOwn("sav") && window.gmFactOwn("exp")
+        : id === "savings" ? !k.unknown && window.gmFactOwn("net") && k.val > 0
+        : id === "debt" ? true : S.vals[id] !== undefined;
+      if (known) { pct = kPct(k) / 100; met = pct >= 1; }
+    }
+    var risk = m.risk;
+    if (id === "debt" && (P.loans || []).some(function (l) { return +l.rate >= 12; })) risk = 3;
+    if (id === "checkups" && age !== null && age >= 50) risk = 3;
+    if (id === "savings" && goal === "home") risk = 3;
+    if (id === "emergency" && goal === "home") risk = 2;   // saving for the home itself comes first there
+    return { id: id, m: m, f: f, steps: steps, done: done, next: steps.filter(function (i) { return ticked.indexOf(i) < 0; })[0],
+      built: done.length === steps.length, met: met, score: (1 - Math.max(share, pct || 0)) * risk };
+  }
+  function lmThin(s) { return s.id === "skills" && s.steps.length < 2 ? 1 : 0; }   // most skills steps name a local price
+  // Where a goal stands: the system that leads it now, or (when none fits) the plain lines in LM_STEPS.
+  function lmState(g) {
+    var all = (LM_GOALSYS[g] || []).map(function (id) { return lmSys(g, id); }).filter(Boolean);
+    if (!all.length) return { g: g, sys: null, built: [], open: lmAt(g) < LM_STEPS[g].length };
+    var todo = all.filter(function (s) { return !s.built && !s.met; });
+    var keep = lmObj("sys")[g], sys = todo.filter(function (s) { return s.id === keep && s.done.length; })[0];
+    if (!sys) sys = todo.slice().sort(function (a, b) { return lmThin(a) - lmThin(b) || b.score - a.score; })[0] || null;
+    if (sys && sys.id !== keep) { var v = lmObj("sys"); v[g] = sys.id; lmSave({ sys: v }); }
+    return { g: g, sys: sys, built: all.filter(function (s) { return s.built; }), all: all, open: !!sys };
+  }
   function lmAt(g) { var n = +lmObj("step")[g] || 0; return n < 0 ? 0 : n; }
-  function lmStepGoal() { return lmGoals().filter(function (g) { return lmAt(g) < LM_STEPS[g].length; })[0] || ""; }
+  function lmLead() {
+    var goals = lmGoals();
+    for (var i = 0; i < goals.length; i++) { var st = lmState(goals[i]); if (st.open) return st; }
+    return null;
+  }
+  // A long step shows its first sentence or clause; the whole of it is one tap away. Never cut inside brackets or a word.
+  function lmClause(t) {
+    t = String(t).replace(/^Q\d done \u2014 (.)/, function (m, c) { return c.toUpperCase(); });
+    if (t.length <= 80) return t;
+    var re = /(\. |; | \u2014 |\): )/g, m;
+    while ((m = re.exec(t))) {
+      var head = t.slice(0, m.index + (m[0].charAt(0) === ")" ? 1 : 0));
+      if (head.length < 20 || head.split("(").length !== head.split(")").length) continue;
+      return head + (m[0].charAt(0) === "." ? "." : "");
+    }
+    return t;
+  }
+  function lmMore(t) {
+    var c = lmClause(t);
+    return String(t).toLowerCase().slice(-c.length) === c.toLowerCase() ? "" : '<details class="gm-t2-how gm-lm-more"><summary>The whole step</summary><p>' + esc(t) + '</p></details>';
+  }
+  function lmCount(s) { return s.done.length + " of " + s.steps.length + (s.steps.length === 1 ? " step" : " steps") + " built"; }
+  // A finished system is said once (the first day the card shows it), with what now keeps it running.
+  function lmFresh(st) {
+    var said = lmObj("said"), today = ymd();
+    return st.built.filter(function (s) { return !said[s.id] || said[s.id] === today; });
+  }
+  function lmSaid(list) {
+    var said = lmObj("said"), news = list.filter(function (s) { return !said[s.id]; });
+    if (!news.length) return;
+    news.forEach(function (s) { said[s.id] = ymd(); }); lmSave({ said: said });
+  }
+  function lmBuiltHTML(st) {
+    return lmFresh(st).map(function (s) {
+      var hb = s.m.habit ? lmHabitName(s.m.habit) : "", say = LM_REVIEW[s.m.review].say;
+      return '<p class="gm-lm-p gm-lm-built">' + s.m.name + ": every step is built. "
+        + (hb ? "Your daily habit, " + hb + ", and " + say + " now keep it running." : say.charAt(0).toUpperCase() + say.slice(1) + " now keeps it running.") + "</p>";
+    }).join("");
+  }
+  function lmHabit(id) { return HABITS.filter(function (h) { return h.id === id; })[0]; }
+  function lmHabitName(id) {
+    var d = DAILY3.filter(function (x) { return x.id === id; })[0], h = lmHabit(id);
+    return d ? d.label : h ? h.name : "";
+  }
+  function lmNextReview(r) {
+    if (r === "week") return nextOn(null, 0, 0, 19);
+    if (r === "family") return nextOn([0, 3, 6, 9], 1, 1, 9);
+    var d = new Date(), first = d.getDate() === 1 && d.getHours() < 9;
+    return new Date(d.getFullYear(), d.getMonth() + (first ? 0 : 1), 1);
+  }
+  // The loop in one quiet line: today's habit (already on this screen, so it is pointed to), else the next review.
+  function lmLoopHTML(s) {
+    var h = s.m.habit;
+    if (h && todayChecks().indexOf(h) < 0) return '<p class="gm-lm-p gm-lm-loop">Daily habit: ' + lmHabitName(h) + ", in "
+      + (DAILY3.some(function (d) { return d.id === h; }) ? "the three small things below." : "the list below.") + "</p>";
+    var r = LM_REVIEW[s.m.review], added = [r.cal, "rhythm", ""].some(function (k) {
+      return (k !== "rhythm" || r.cal === "weekly") && !!G("gm_cal_exported" + (k ? "_" + k : ""), ""); });
+    return '<p class="gm-lm-p gm-lm-loop">Next review: ' + esc(gmShortDay(ymd(lmNextReview(s.m.review))))
+      + (added ? "" : ' <button type="button" class="gm-link" data-gm="gmSysCal" data-arg="' + r.cal + '">Add to calendar</button>') + "</p>";
+  }
+  window.gmSysCal = function (id) { window.gmCalendar(id); renderAll(); };
+  window.gmSysSee = function (g) {
+    var st = lmState(g), s = st.sys || (st.all && st.all[st.all.length - 1]); if (!s) return;
+    (s.f.t === "r" ? window.openR : window.openK)(s.f.i);
+    var el = s.next === undefined ? null : document.querySelectorAll("#m_sys .step")[s.next];
+    if (el) { el.classList.add("gm-lm-here"); if (el.scrollIntoView) el.scrollIntoView({ block: "center" }); }
+  };
   function lmWhenHTML(g) {
-    var w = lmObj("when")[g];
-    return '<div class="gm-lm-when"><span>When will you do it?</span><div>' + LM_WHEN.map(function (x) {
+    var w = lmObj("when")[g], on = lmObj("at")[g], back = lmObj("back"), today = ymd(), again = "";
+    if (w && on && on < today && (!back[g] || back[g] === today)) {   // comes back once, kindly
+      again = '<span class="gm-lm-again">This one is still waiting, and that is fine. Today, or another time?</span>';
+      if (!back[g]) { back[g] = today; lmSave({ back: back }); }
+    }
+    return '<div class="gm-lm-when">' + again + '<span>When will you do it?</span><div>' + LM_WHEN.map(function (x) {
       return '<button type="button" aria-pressed="' + (w === x[0]) + '" data-gm="gmStepWhen" data-arg="' + g + ':' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div></div>';
   }
   window.gmStepWhen = function (arg) {
-    var p = String(arg).split(":"), w = lmObj("when");
+    var p = String(arg).split(":"), w = lmObj("when"), at = lmObj("at"), back = lmObj("back");
     if (!LM_STEPS[p[0]] || !LM_WHEN.some(function (x) { return x[0] === p[1]; })) return;
-    w[p[0]] = p[1]; lmSave({ when: w }); renderAll();
+    w[p[0]] = p[1]; at[p[0]] = ymd(); delete back[p[0]]; lmSave({ when: w, at: at, back: back }); renderAll();
   };
   window.gmStepDone = function (g) {
     if (!LM_STEPS[g]) return;
-    var s = lmObj("step"), w = lmObj("when"); s[g] = Math.min(LM_STEPS[g].length, lmAt(g) + 1); delete w[g];
-    lmSave({ step: s, when: w, done: ymd() }); renderAll();
-    if (typeof gmToast === "function") gmToast("Done. That counts.");
+    var st = lmState(g), s = st.sys, w = lmObj("when"), say = "Done. That counts.";
+    if (s) {
+      gmStepTick(s.f.t, s.f.i, s.next);
+      var last = lmObj("last"); last[g] = [s.id, s.next]; lmSave({ last: last });
+      var now = lmSys(g, s.id);
+      say = now && now.built ? s.m.name + " is built. " + LM_REVIEW[s.m.review].say.replace(/^t/, "T") + " keeps it running."
+        : now ? "Done. " + lmCount(now) + "." : say;
+    } else if (!st.built.length) {
+      var at = lmObj("step"); at[g] = Math.min(LM_STEPS[g].length, lmAt(g) + 1); lmSave({ step: at });
+    } else return;
+    delete w[g]; lmSave({ when: w, done: ymd() }); renderAll();
+    if (typeof gmToast === "function") gmToast(say);
   };
-  window.gmStepBack = function (g) { if (!LM_STEPS[g]) return; var s = lmObj("step"); s[g] = Math.max(0, lmAt(g) - 1); lmSave({ step: s, done: "" }); renderAll(); };
+  function lmCanBack(g) {
+    var l = lmObj("last")[g], f = l && lmFind(l[0]);
+    return f && checkedArr(f.t, l[0]).indexOf(l[1]) >= 0 ? { f: f, i: l[1] } : null;
+  }
+  window.gmStepBack = function (g) {
+    if (!LM_STEPS[g]) return;
+    var b = lmCanBack(g);
+    if (b) gmStepTick(b.f.t, b.f.i, b.i);
+    else { var s = lmObj("step"); s[g] = Math.max(0, lmAt(g) - 1); lmSave({ step: s }); }
+    lmSave({ done: "" }); renderAll();
+  };
   // The step as a candidate for Today's one next step. None once a step is done today: there is no rush.
   function lmCand() {
-    var g = lmStepGoal(); if (!g || lm().done === ymd()) return null;
-    var st = LM_STEPS[g][lmAt(g)], w = LM_WHEN.filter(function (x) { return x[0] === lmObj("when")[g]; })[0];
-    return { id: "goal-" + g, goal: g, score: 0, text: esc(st[0]), why: esc(st[1]) + (w ? " You chose: " + w[1].toLowerCase() + "." : ""), btn: "I did it", gm: "gmStepDone", arg: g };
+    var st = lmLead(); if (!st || lm().done === ymd()) return null;
+    var g = st.g, s = st.sys, c = { id: "goal-" + g, goal: g, score: 0, btn: "I did it", gm: "gmStepDone", arg: g };
+    if (!s) {
+      var line = LM_STEPS[g][lmAt(g)];
+      c.text = esc(line[0]); c.why = esc(line[1]); return c;
+    }
+    var raw = s.f.item.steps[s.next];
+    c.sys = s; c.text = esc(lmClause(raw)); c.why = lmMore(raw);
+    c.head = '<div class="gm-lm-sys"><b>' + s.m.name + ":</b> " + lmCount(s) + "</div>" + lmBuiltHTML(st); c.built = lmFresh(st);
+    c.sec = { btn: "See my system", gm: "gmSysSee", arg: g };
+    if ((s.m.open || []).indexOf(s.next) >= 0) { c.btn = "Open this step"; c.gm = "gmSysSee"; c.sec = null; }
+    return c;
   }
   // What will not wait: something overdue, due today or nearly so, and changes that live only on this phone.
   function lmUrgent(x) { return /^(ib|cu)-|^unsaved$/.test(String(x.id)); }
   function lmGoalRowHTML() {
     var goals = lmGoals(); if (!goals.length) return "";
-    var g = lmStepGoal(), h = "";
-    if (g) {
-      var i = lmAt(g), st = LM_STEPS[g][i];
-      h += '<div class="gm-t2-k">' + lmLabel(g) + ' \u00b7 step ' + (i + 1) + ' of ' + LM_STEPS[g].length + '</div><p class="gm-lm-q">' + st[0] + '</p><p class="gm-lm-p">' + st[1] + '</p>'
-        + lmWhenHTML(g) + '<button type="button" class="gm-lm-b" data-gm="gmStepDone" data-arg="' + g + '">I did it</button>';
-    } else h += '<p class="gm-lm-p">You have walked all these steps. When something else is on your mind, choose it below.</p>';
+    var st = lmLead(), h = "";
+    if (st && st.sys) {
+      var s = st.sys, raw = s.f.item.steps[s.next], opens = (s.m.open || []).indexOf(s.next) >= 0;
+      h += '<div class="gm-t2-k">' + lmLabel(st.g) + '</div><div class="gm-lm-sys"><b>' + s.m.name + ":</b> " + lmCount(s) + "</div>" + lmBuiltHTML(st)
+        + '<p class="gm-lm-q">' + esc(lmClause(raw)) + '</p>' + lmMore(raw) + lmWhenHTML(st.g)
+        + (opens ? "" : '<button type="button" class="gm-lm-b" data-gm="gmStepDone" data-arg="' + st.g + '">I did it</button>')
+        + '<button type="button" class="gm-quiet" data-gm="gmSysSee" data-arg="' + st.g + '">' + (opens ? "Open this step" : "See my system") + '</button>' + lmLoopHTML(s);
+    } else if (st) {
+      var i = lmAt(st.g), line = LM_STEPS[st.g][i];
+      h += '<div class="gm-t2-k">' + lmLabel(st.g) + ' \u00b7 step ' + (i + 1) + ' of ' + LM_STEPS[st.g].length + '</div><p class="gm-lm-q">' + line[0] + '</p><p class="gm-lm-p">' + line[1] + '</p>'
+        + lmWhenHTML(st.g) + '<button type="button" class="gm-lm-b" data-gm="gmStepDone" data-arg="' + st.g + '">I did it</button>';
+    } else {
+      var built = lmState(goals[0]);
+      h += lmBuiltHTML(built) || '<p class="gm-lm-p">You have walked all these steps. When something else is on your mind, choose it below.</p>';
+    }
     return '<div class="gm-lm">' + h + '</div>';
+  }
+  // One line in This week: the chosen answer, what is built, the habit and the one next thing.
+  function lmWeekLine() {
+    var goals = lmGoals(); if (!goals.length) return "";
+    var st = lmLead() || lmState(goals[0]), s = st.sys, label = lmLabel(st.g) + ": ";
+    if (!s) return st.open ? label + "step " + (lmAt(st.g) + 1) + " of " + LM_STEPS[st.g].length + ". Next: " + LM_STEPS[st.g][lmAt(st.g)][0]
+      : label + "every step is walked.";
+    var line = label + lmCount(s) + ".";
+    if (s.m.habit) {
+      var n = 0;
+      for (var i = 0; i < 7; i++) if ((S.daily[dayK(i)] || []).indexOf(s.m.habit) >= 0) n++;
+      line += " " + lmHabitName(s.m.habit) + " on " + n + (n === 1 ? " day." : " days.");
+    }
+    return line + " Next: " + lmClause(s.f.item.steps[s.next]);
   }
   function lmReflectHTML() {
     var goals = lmGoals(); if (!goals.length) return "";
@@ -20666,7 +20877,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return '<div class="gm-lm"><div class="gm-lm-ref"><label for="gmReflect">' + LM_ASK[first] + '</label>'
       + '<input id="gmReflect" type="text" maxlength="200" autocomplete="off" placeholder="One line, only for you" value="' + esc(note || "") + '">'
       + '<button type="button" class="gm-lm-b" data-gm="gmReflectSave">Keep it</button></div>'
-      + (lmAt(first) > 0 ? '<button type="button" class="gm-quiet" data-gm="gmStepBack" data-arg="' + first + '">Go back one step</button>' : "")
+      + (lmCanBack(first) || lmAt(first) > 0 ? '<button type="button" class="gm-quiet" data-gm="gmStepBack" data-arg="' + first + '">Go back one step</button>' : "")
       + '<button type="button" class="gm-quiet" data-gm="gmMindOpen">Change what\u2019s on my mind</button></div>';
   }
   window.gmReflectSave = function () {
@@ -20677,8 +20888,19 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     lmSave({ notes: n }); if (typeof gmToast === "function") gmToast("Kept on this device.");
   };
   // A heavy day: one kind line, one tiny step, everything else folded. Nothing is diagnosed or asked.
+  function lmSmall() {
+    var c = lmCand(); if (!c) return null;
+    var h = c.sys && c.sys.m.habit, d = DAILY3.filter(function (x) { return x.id === h; })[0], hb = h && lmHabit(h);
+    if (!hb || todayChecks().indexOf(h) >= 0) return { text: c.text, why: c.sys ? "" : c.why, btn: c.btn, gm: c.gm, arg: c.arg };
+    return { text: esc(d ? d.floor : String(hb.min).replace(/^2-min floor:\s*/i, "")), why: "The smallest version of " + esc(lmHabitName(h)) + " counts.",
+      btn: "I did it", gm: "gmHabitDone", arg: h };
+  }
+  window.gmHabitDone = function (id) {
+    var i = HABITS.map(function (h) { return h.id; }).indexOf(id);
+    if (i >= 0 && todayChecks().indexOf(id) < 0) tgHabit(i);
+  };
   function lmHeavyHTML(urgent, rest) {
-    var one = urgent || lmCand() || { text: "You could drink some water and take three slow breaths.", why: "That is enough to begin.", btn: "" };
+    var one = urgent || lmSmall() || { text: "You could drink some water and take three slow breaths.", why: "That is enough to begin.", btn: "" };
     return '<div class="gm-mood gm-mood-on"><p>Some days are heavy. One small thing is enough today.</p>'
       + '<button type="button" data-gm="gmTalk">Talk to someone you trust</button>'
       + '<button type="button" class="gm-link" data-gm="gmHelpNow">I need help now</button></div>'
@@ -20705,6 +20927,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ".gm-lm-go{min-height:48px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}"
       + ".gm-lm-when{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--muted);margin-top:8px}.gm-lm-when>div{display:flex;flex-wrap:wrap;gap:8px}"
       + ".gm-lm-ref{display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.5;border-top:1px solid var(--border);padding-top:12px}"
+      + ".gm-lm-sys{font-size:15px;line-height:1.5;color:var(--muted);margin:2px 0 8px}.gm-lm-sys b{color:var(--text)}"
+      + ".gm-lm-built,.gm-lm-loop{margin-top:8px}.gm-lm-loop .gm-link{min-height:44px;padding:0 4px}.gm-lm-again{color:var(--text)}"
+      + ".gm-t2 .gm-lm-more.gm-t2-how>summary,.gm-lm-more>summary{min-height:44px;display:flex;align-items:center;font-size:15px;font-weight:500;color:var(--muted)}.gm-lm-here{outline:2px solid var(--gold);outline-offset:4px;border-radius:8px}"
       + ".gm-lm-ref input{min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);padding:8px 12px}";
     lmcss.textContent += "#gmMoreSheet .gm-arr{width:100%;min-height:44px;margin-top:8px}";
     document.head.appendChild(lmcss);
@@ -22327,14 +22552,15 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var c = t2Cands(), one = c[0];
     if (!one) return '<div class="gm-one gm-t2-next gm-t2-card"><div class="gm-t2-k">Your next step</div><div class="gm-t2-t">Every layer of your foundations is done.</div>'
       + '<div class="gm-t2-why">Keep the rhythm: the habits below are enough today.</div></div>';
+    if (one.built) lmSaid(one.built);
     var h = '<div class="gm-one gm-t2-next gm-t2-card' + (one.unsaved ? " gm-unsaved" : "") + '"'
       + (one.unsaved ? ' style="border-color:var(--amber);background:var(--amberBg)"' : "") + '>'
       + '<div class="gm-t2-k">' + (one.goal ? lmLabel(one.goal) : "Your next step" + (one.stack ? "" : " · the biggest risk first")) + '</div>'
-      + '<div class="gm-t2-t">' + one.text + '</div>'
+      + (one.head || "") + '<div class="gm-t2-t">' + one.text + '</div>'
       + '<div class="gm-t2-why">' + one.why + '</div>'
       + '<div class="gm-t2-acts">' + t2Act(one, "btn btn-p") + (one.sec ? t2Act(one.sec, "gm-quiet") : "")
       + (one.unsaved ? '<button type="button" class="gm-quiet" aria-label="Hide this for 30 days" data-gm="gmUnsavedDismiss">Not now</button>' : "")
-      + '</div>' + (one.goal ? lmWhenHTML(one.goal) : !one.sec && !one.unsaved && !one.how ? t2FocusFold(one) : "")
+      + '</div>' + (one.goal ? lmWhenHTML(one.goal) + (one.sys ? lmLoopHTML(one.sys) : "") : !one.sec && !one.unsaved && !one.how ? t2FocusFold(one) : "")
       + t2HowHTML(one.how) + '</div>';
     var rest = c.slice(1), also = one.goal ? rest.filter(function (x) { return x.stack; })[0] : null;
     if (also) {   // the foundations step keeps one quiet line under the card: never folded away

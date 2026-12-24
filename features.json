@@ -1046,14 +1046,14 @@
    "icon": "gem",
    "name": "What's on your mind, in the Life OS",
    "added": "2026-12-24",
-   "what": "Choose up to three things on your mind (first job or career, money safety, a home, your children, ageing parents, your health) and Today leads with one small next step for it, unless something is overdue or due. There is a weekly question, and a heavy-day view that shows just one step and a way to get help. More keeps your six most useful screens in front, from your choices and your own use, with pin, hide and why; all on your device, with no AI.",
+   "what": "Choose up to three things on your mind (first job or career, money safety, a home, your children, ageing parents, your health) and Today runs one of your own systems for it: the next step (ticked in the system itself), its daily habit or next review, and a weekly progress line; unless something is overdue or due. There is a weekly question, and a heavy-day view that shows just one step and a way to get help. More keeps your six most useful screens in front, from your choices and your own use, with pin, hide and why; all on your device, with no AI.",
    "open": {
     "cmd": "./securax open",
     "path": "/index.html"
    },
    "command": "lifeos",
    "doc": "securax/14-GUIDING-MAP.md",
-   "outcome": "You see one next step for what is actually on your mind, the screens you need come first, and on a heavy day the app asks less of you.",
+   "outcome": "What is on your mind becomes a small system that runs: you see the next step and how much is built, the screens you need come first, and on a heavy day the app asks less of you.",
    "shows": "the Life OS: Menu (What's on your mind?), Today and More"
   }
  ]
