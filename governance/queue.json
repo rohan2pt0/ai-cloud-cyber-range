@@ -488,9 +488,8 @@
       "ask": "Owner 2026-12-04: go full mode to finish the most open items before 2026-12-31, brutally 80/20, within Rs 5,000 of provider top-ups and no Claude Max",
       "added": "2026-12-04",
       "due": "2026-12-31",
-      "state": "done",
-      "next": "done 2026-12-04: three builds at once (budget.json), openrouter capped at 6 runs a day; building: brief-writer. Next sessions in order: (1) review and merge brief-writer, run it on the top 30 items; (2) triage: merge duplicates, close obsolete, tag owner/outside items; (3) daily scoreboard issue (done, left, forecast); (4) owner-only list with dates. Claude only for strong tier and review; one topic per session",
-      "result": "closed on 2026-12-23: its own note says done"
+      "state": "open",
+      "next": "done 2026-12-04: three builds at once (budget.json), openrouter capped at 6 runs a day; building: brief-writer. Next sessions in order: (1) review and merge brief-writer, run it on the top 30 items; (2) triage: merge duplicates, close obsolete, tag owner/outside items; (3) daily scoreboard issue (done, left, forecast); (4) owner-only list with dates. Claude only for strong tier and review; one topic per session"
     },
     {
       "id": "brief-writer",
@@ -505,9 +504,8 @@
       "ask": "Owner 2026-12-04: adopt Chrome's 2026-12-03 advice: no CA key on ECDSA P-256 by 2027-03-15, hybrid ML-KEM key exchange, Merkle Tree Certificates when available",
       "added": "2026-12-04",
       "due": "2027-02-15",
-      "state": "done",
-      "next": "done in code: new authorities and certificates are P-384/SHA-384, tls status warns on an old P-256 authority, hybrid X25519MLKEM768 already first. Left: (1) from a normal network, check the chains of the GitHub and GitLab Pages sites (openssl s_client -showcerts) for any P-256 CA key; (2) owner replaces any estate CA made before 2026-12-04 (./securax tls on --new-ca, then trust on each device); (3) when Cloudflare hosts the own domain, pick a P-384 or RSA chain; (4) Merkle Tree Certificates when CAs offer them early 2027",
-      "result": "closed on 2026-12-23: its own note says done"
+      "state": "open",
+      "next": "done in code: new authorities and certificates are P-384/SHA-384, tls status warns on an old P-256 authority, hybrid X25519MLKEM768 already first. Left: (1) from a normal network, check the chains of the GitHub and GitLab Pages sites (openssl s_client -showcerts) for any P-256 CA key; (2) owner replaces any estate CA made before 2026-12-04 (./securax tls on --new-ca, then trust on each device); (3) when Cloudflare hosts the own domain, pick a P-384 or RSA chain; (4) Merkle Tree Certificates when CAs offer them early 2027"
     },
     {
       "id": "picture-vitals",
@@ -1079,7 +1077,7 @@
       "ask": "Owner, 2026-11-24 (real Android phone): turning the privacy lock off and on again always made a new recovery code, impractical to save each time",
       "added": "2026-11-24",
       "due": "2026-12-08",
-      "state": "open",
+      "state": "done",
       "tier": "strong",
       "next": "Life OS done 2026-11-24 (off keeps the code hash and credential id, back on reuses them, a new code only on a typed NEW CODE; test93; threats lk-i2, lk-s2, lk-e2, lk-t2). The kit (guiding-map/kit/core.js K.lockDisable/K.lockEnable, encrypted mode) has the same friction but its own design: the recovery phrase wraps a data key. Next: on off, keep rsalt and rwrapped (and the PRF salt and id) marked off; on back on, unwrap the old data key with one PRF touch, re-encrypt with it, so the phrase stays; a new phrase only by a typed confirmation; extend threat model kit-lock and kit6.js. Strong tier, Claude."
     },
@@ -1201,14 +1199,13 @@
       "ask": "Owner, 2026-11-15: input validation everywhere (age 200, minus salary impossible)",
       "added": "2026-11-15",
       "due": "2026-12-06",
-      "state": "done",
+      "state": "open",
       "next": "Done: the profile (guardP), Property and Career (gmFieldGuard). Left: the money cards, Kids (birth dates), Commit (stake, deadline), OKR key results (from, to, current), Inbox amounts, the Life Map flow fields: route each through gmFieldGuard with a rule",
       "rre": [
         3,
         4,
         2
-      ],
-      "result": "closed on 2026-12-23: its own note says done"
+      ]
     },
     {
       "id": "landlord-desk",
@@ -1301,15 +1298,14 @@
       "ask": "Owner, 2026-11-15: anyone can use the open-source Life OS (student, salaried, business owner, retired, UHNWI, a mix of these), so a first-run questionnaire shows only what applies and can be changed; contradictory answers are caught; impossible numbers can never be saved anywhere (age 200, minus salary); prove with automated sandbox testing that it is useful, easy to set up and easy to monitor; and make the biggest card on every tab the best",
       "added": "2026-11-15",
       "due": "2027-03-31",
-      "state": "done",
+      "state": "open",
       "next": "Done on the branch claude/queue-calm-and-real-zero-setup-3jgb9b: Make it yours (several roles at once, gentle sense checks, change any time from the Menu, test106); the profile rulebook guardP in the one door cleanP (ages 14-110, no minus money, take-home at most gross, retirement 35-90 and above today's age, loan rate 0-60, child births after the parent's, a plain-words note for each fix, test108); persona_audit.py (six personas making real mistakes on a phone, every tab, first win in 2 taps) in the sandbox journey guiding_map_full_use; the Wheel folds rated areas. Career step 4 fold delegated (test109). Next: the same rulebook for property (gm_props), Career fields and the money cards; more personas (a business-only owner, an NRI, a 17-year-old); the Risk and Ops cards (the largest left)",
       "rre": [
         3,
         4,
         3
       ],
-      "horizon": "2027-Q1",
-      "result": "closed on 2026-12-23: its own note says done"
+      "horizon": "2027-Q1"
     },
     {
       "id": "audit-round-1",
@@ -2403,8 +2399,9 @@
       "ask": "Close AI architecture gap G14 (doc 105): Audit chain survives restarts and is anchored daily to the off-site backup",
       "added": "2026-10-22",
       "due": "2026-11-27",
-      "state": "open",
-      "next": "slice 4 done 2026-12-10: rotated files verified as one chain (auditchain.py files PATH) and ./securax audit verify checks the newest off-site anchor (test_audit_rotated_set.py). slice 3 done 2026-12-09: every backup with an off-site folder leaves an anchor (boot, seq, last hash, time) in OFFDIR/audit-anchors/, at most 400; auditchain.py check-anchor proves the log still holds it (test_audit_anchor.py). Slice 4 (next, local tier): make auditchain.py --rotated link a rotated file to its predecessor and check the newest anchor in ./securax audit verify. Slice 2 done 2026-12-09: AUDIT_LOG_FILE=/var/lib/securax/audit.log in compose, rotating at AUDIT_LOG_MAX_BYTES (20 MB) keeping AUDIT_LOG_BACKUPS (3) (test_audit_log_bounded.py). Slice 3 (next, local tier): copy audit-head.json (seq, hash, time only) daily to SECURAX_OFFSITE_DIR/audit-anchors/, bounded to 400 files, from ./securax backup, and a verifier step that the newest anchor is a prefix of the live chain; also make auditchain.py --rotated link a rotated file to its predecessor. Earlier: slice 1 merged (head file, continue across boots, verifier, tests, threat model). Original plan: anchor the chain head daily to the off-site backup, and set AUDIT_LOG_FILE (bounded) in compose so the gateway can compare head and log at boot",
+      "state": "done",
+      "next": "done 2026-12-10: the chain survives restarts (head file, audit_gap on disagreement), the log rotates bounded in compose (AUDIT_LOG_MAX_BYTES/AUDIT_LOG_BACKUPS), every backup with an off-site folder leaves an anchor (boot, seq, last hash, time; at most 400) in OFFDIR/audit-anchors/, ./securax audit verify checks the newest anchor, and auditchain.py files PATH verifies the rotated set as one chain",
+      "evidence": "apps/llm-gateway/tests/test_audit_chain_restart.py, apps/llm-gateway/tests/test_audit_log_bounded.py, governance/tests/test_audit_anchor.py, governance/tests/test_audit_rotated_set.py",
       "rre": [
         5,
         4,
@@ -3572,15 +3569,14 @@
       "ask": "Owner 2026-11-23: revise the Life OS features with the immersion and realism principles the best open-world game studios use (no copying of any game)",
       "added": "2026-11-23",
       "due": "2027-06-30",
-      "state": "done",
+      "state": "open",
       "next": "Done 2026-11-23 (2): Coming up in your world on Today: birthdays of the people at home, a loan's last EMI and what it frees up, a let-out home's rent, tax, renewal and papers, and the month-end check-in, each with a moon that waxes as the day nears; nothing to type (test155). Owner: the sky glow is fine; more realism wanted, friction-free, from nature; add birthdays of the other important people. Research cues to apply (open-world games and other work people remember): a world that runs on its own schedule even when you are away (show what happened while you were gone); nature as signal (the moon, the season, the light tell you something true); information inside the world, not on top of it (diegetic); a place that remembers (what you did last month is visible); one landmark that pulls you forward (one open action, seen from far). Next slices: (a) important people beyond home (parents, siblings, close friends) asked once with a birthday month only, shown in Coming up; (b) While you were away: on opening after 3 days or more, one calm line of what moved (rent received, a bill paid, net worth); (c) the season and Indian festivals in the greeting, where IN. Done earlier 2026-11-23: consequences you can see (a money change says what moved in the buffer, saving rate and net worth) and a living sky (the header follows the real time of day). Next, one slice each to the open models: (1) Coming up in your world: one strip on Today with the next three real events from data already held (an EMI that ends, a lease renewal, a bill or premium due, a check-in day), each with its countdown in days; (2) a what-if preview: before saving a money change, show the ripple it would cause, so the person sees the consequence first; (3) seasons: the Today greeting and the sky's accent follow the Indian season and festivals tagged where IN, calm and optional; (4) a monthly after-action review card (what went to plan, what did not, one change) built from the check-ins, like the wargame's report.",
       "rre": [
         2,
         3,
         5
       ],
-      "horizon": "2027-Q2",
-      "result": "closed on 2026-12-23: its own note says done"
+      "horizon": "2027-Q2"
     },
     {
       "id": "lifeos-blueprint",
@@ -3601,15 +3597,14 @@
       "ask": "Owner 2026-11-20: the Property and Career tabs (and other tabs) feel heavy, hard to read and to navigate; values are cut off on his phone, and a verdict like weak gives no target",
       "added": "2026-11-20",
       "due": "2027-03-31",
-      "state": "done",
+      "state": "open",
       "next": "Done 2026-11-20 (#369): every Property verdict shows its target and values wrap on a phone. Next, one slice each to the open models: (1) Property: show only the three worst measures per property, the rest under Later (n), and fold the seven inputs under Edit numbers once a value exists; (2) Career: one next step on top, inputs folded; (3) a device_audit pass at 360 px on every tab for cut-off values and any verdict without a target, fixing the worst three.",
       "rre": [
         3,
         4,
         3
       ],
-      "horizon": "2027-Q1",
-      "result": "closed on 2026-12-23: its own note says done"
+      "horizon": "2027-Q1"
     },
     {
       "id": "bank-holidays",
@@ -3630,15 +3625,14 @@
       "ask": "Owner 2026-11-20: research this space yourself, incorporate the vital research 80/20, and closely watch the fast-growing startups backed by the giants, since the numbers do not lie",
       "added": "2026-11-20",
       "due": "2027-06-30",
-      "state": "done",
+      "state": "open",
       "next": "Done 2026-11-20: research sections 4-6 in docs/specs/model-factory.md (prompt-injection patterns, routing numbers and the judge trap, the funding watch list, the range as an RL environment). Next: a monthly AI radar on the kit's threat-news engine (arXiv keywords, company blogs, funding news) that writes one note with the three items that change a SecuRAX decision; runs on the estate, never on the owner's Claude quota. Write the private invention note for the range-as-RL-environment idea before any public commit about it.",
       "rre": [
         2,
         3,
         4
       ],
-      "horizon": "2027-Q2",
-      "result": "closed on 2026-12-23: its own note says done"
+      "horizon": "2027-Q2"
     },
     {
       "id": "breath-sound",
@@ -3685,29 +3679,27 @@
       "ask": "Owner 2026-11-19: when both partners work, the Life OS must hold each one's salary, gross, EPF, mutual funds and the rest, or the financial review is incomplete; and a property's papers (rent agreement, tax, loan) follow whose name is on the documents. A 360 review.",
       "added": "2026-11-19",
       "due": "2027-03-31",
-      "state": "done",
+      "state": "open",
       "next": "Done 2026-11-19 (slices 1-2): per-person pay, balances and cover with a Two of you table on Money (test147); per property, owner, share and borrower with Papers for this home and gmRentByPerson (test148). Slice 3: tax regime per earner (old vs new, each on their own income plus their rent share from gmRentByPerson); term-cover need per earner; emergency fund sized for one income stopping; nominations per person and per policy; Career reads partner take-home; loans with a borrower (whose EMI, whose tax claim); the profile rent1/rent2 fields replaced by the Property list (ask once). No section numbers (Income-tax Act 2025 renumbered them); confirm with your CA on tax lines.",
       "rre": [
         3,
         3,
         3
       ],
-      "horizon": "2027-Q1",
-      "result": "closed on 2026-12-23: its own note says done"
+      "horizon": "2027-Q1"
     },
     {
       "id": "open-model-budget",
       "ask": "Owner 2026-11-18 (screenshots: the OpenCode Go plan hit 100% of its monthly limit in one day, 874 requests, 50.7M tokens, 429s since; resets in 19 days): do something about it",
       "added": "2026-11-18",
       "due": "2026-12-04",
-      "state": "done",
+      "state": "open",
       "next": "Done 2026-11-18: builders never open the generated index.html and read big files by line ranges; the AI review leaves generated files out and runs once per PR. Until the plan resets: build with Claude Sonnet subagents (worked today: figures v2, calm Today, Watch), no paid top-up without the owner. Next: a daily token budget in autobuild (stop and say so at 80% of a day's share), cache the probe answer, and the second provider (docs/specs/open-model-second-provider.md) so one cap never stops all building. End of 2026-11-18: the token diet and the empty-green gate fix merged together (finalize-1118). The OpenCode Go plan is at its cap until about 2026-12-07: dispatch nothing to Actions or delegate_here until then; build with Claude Sonnet subagents in a worktree.",
       "rre": [
         4,
         4,
         2
-      ],
-      "result": "closed on 2026-12-23: its own note says done"
+      ]
     },
     {
       "id": "experience-v3",
@@ -4082,15 +4074,14 @@
       "ask": "Owner 2026-11-23 (a vendor reference architecture for supervised AI security investigations, read in full and kept private): accommodate it in SecuRAX",
       "added": "2026-11-23",
       "due": "2027-06-30",
-      "state": "done",
+      "state": "open",
       "next": "Done 2026-11-23: the Supervised investigation console in the range portal (exercise/investigation.py, white team; test_investigation.py; the portal UI audit covers it) shows the whole pattern on synthetic data. Next: make it live (slices 1-4 below). The pattern, in our own words: an analyst sets the scope, an AI agent works on a separate disposable machine as a non-admin user, a sandbox limits what it can read and write, two layers limit where it can connect (its own allowlist and a network rule it cannot change), sensitive steps wait for review, and every tool call and every request the target saw lands in a log store the agent cannot edit. A preflight proves each control before the run; the analyst can stop it from outside; the end-of-run checks that nothing keeps running and revokes the short-lived credentials. Already built: the cyber range's isolated lite range (internal-only networks, a red bot, scoring), the inspect sandbox (no network, read-only disk, not root), the gateway's tamper-evident audit chain and kill switch, the crisis wargame's after-action report, and the agent privilege contract queued in model-trust-routing. Threat model first (it crosses a trust boundary). Then one slice each to the open models: (1) `./securax investigate scope`: one file naming the target, the hosts allowed, the permitted actions, the time window, the stop condition and the evidence wanted, refused without an authorised-by line; (2) `investigate preflight` inside the lite range: a write inside the workspace works and one outside is refused, the approved host answers and an unlisted one is refused, and the tool call appears in the audit chain; any failure stops the run; (3) supervise: a stop that works from outside the agent (disconnect its network, stop its container), the window enforced by the clock, and a pause when the agent meets a new host, data the PII rails flag, or asks for more rights; (4) end of run: no job left running, the credential revoked, the agent's request table matched line by line against the target's access log, and an after-action report. A sandbox journey runs all four on the sample scenario with synthetic data. Show it in the range portal as an Investigation view. Never point it at a system without written authorisation.",
       "rre": [
         2,
         2,
         5
       ],
-      "horizon": "2027-Q2",
-      "result": "closed on 2026-12-23: its own note says done"
+      "horizon": "2027-Q2"
     },
     {
       "id": "builder-actions-secrets",
@@ -4122,7 +4113,7 @@
       "ask": "Owner 2026-11-23: absolutely no single point of failure anywhere; the open-model builders all stopped when Go hit its monthly cap and the OpenRouter account had no credit; fix it permanently",
       "added": "2026-11-23",
       "due": "2026-12-04",
-      "state": "done",
+      "state": "open",
       "next": "Done 2026-11-23: allowance asks every provider with a real-sized request; Google AI Studio (Gemini, free, its own account) is the third rung (Go, OpenRouter paid, Gemini, OpenRouter free), tried model by model since its free quota is per model; ./securax progress and the daily backlog issue carry one builders line, red after 24 h out with the one fix, amber a week before OpenRouter credit runs out. Next: builder-actions-secrets (owner), builder-rung-share, builder-local-rung; the owner decides on OpenRouter credit (recommended: $10) and Go Extra Usage (recommended: no; Go resets about 2026-12-07).",
       "rre": [
         5,
@@ -4130,8 +4121,7 @@
         3
       ],
       "gate": "spof",
-      "needs": "owner",
-      "result": "closed on 2026-12-23: its own note says done"
+      "needs": "owner"
     },
     {
       "id": "lux-real-polish",
@@ -4466,9 +4456,8 @@
       "ask": "Owner 2026-12-02: revamp the whole app's design from design.google research, 80/20, starting with the bulky + button",
       "added": "2026-12-02",
       "due": "2026-12-12",
-      "state": "done",
-      "next": "Done and merged: lighter + (474), daily thought first (475); in the merge queue: chosen states never gold + Menu by need + aura on every card (476), button order (477). Still running at session end, delegated: bottom bar to Material 3 (brief47) and tonal card surfaces (brief48); review each in a real browser, run kit_audit.py locally, merge. Then: buttons that set their own colour inline (Later, Focus, Start) to the filled/tonal/text kinds; one type scale; the light-theme header; the same look in the hub and kits. Owner 2026-12-02: Claude builds by hand until 60% of its limits, then delegates; more fallback models coming.",
-      "result": "closed on 2026-12-23: its own note says done"
+      "state": "open",
+      "next": "Done and merged: lighter + (474), daily thought first (475); in the merge queue: chosen states never gold + Menu by need + aura on every card (476), button order (477). Still running at session end, delegated: bottom bar to Material 3 (brief47) and tonal card surfaces (brief48); review each in a real browser, run kit_audit.py locally, merge. Then: buttons that set their own colour inline (Later, Focus, Start) to the filled/tonal/text kinds; one type scale; the light-theme header; the same look in the hub and kits. Owner 2026-12-02: Claude builds by hand until 60% of its limits, then delegates; more fallback models coming."
     },
     {
       "id": "one-fact",
@@ -5044,10 +5033,9 @@
       "ask": "Owner 2026-12-22: adopt the best of Doot (citizen AI agents on India's public rails) with the Life OS, bottom up meets top down",
       "added": "2026-12-22",
       "due": "2026-12-26",
-      "state": "done",
+      "state": "open",
       "next": "gmTicket in guiding-map/ops.js: make, hash, check (allow/ask/deny), revoke; T0-T4 table; fail closed; a test first. Delegate to the open models.",
-      "spec": "docs/specs/doot-adoption.md",
-      "result": "merged in PR 745 (2026-12-22), slice 1 with the signed ticket"
+      "spec": "docs/specs/doot-adoption.md"
     },
     {
       "id": "ticket-builders",
@@ -5125,11 +5113,10 @@
       "ask": "Owner 2026-12-22 (Doot whitepaper, section 4.1): an agent ticket must be unforgeable before any agent uses it",
       "added": "2026-12-22",
       "due": "2026-12-24",
-      "state": "done",
+      "state": "open",
       "gate": "security",
       "next": "sign each ticket with a device-held key (HMAC-SHA256) so an edited ticket fails closed; replace the unkeyed hash of PR 745; a test first. Strong tier: Claude writes it and Claude reviews it.",
-      "spec": "docs/specs/agent-one-adoption.md",
-      "result": "merged in PR 745 (2026-12-22): HMAC-SHA256 under the device key, counter included"
+      "spec": "docs/specs/agent-one-adoption.md"
     },
     {
       "id": "agent-stack-action",
@@ -5209,10 +5196,9 @@
       "ask": "Owner 2026-12-22: on the wide overview, pure transparent liquid glass over a realistic sky and land (as in the private reference picture, its look only): the scene shows through every card, the sidebar and the top bar; text still reads at 4.5:1 in both themes.",
       "added": "2026-12-22",
       "due": "2027-01-15",
-      "state": "done",
+      "state": "open",
       "tier": "strong",
-      "next": "Done 2026-12-22 (claude/lifeos-liquid-glass): .sx-glass primitive in lux.css; SXSky.vista full page (ridges, a lake with the sun's path, stars), the moment by theme; per-panel adaptive scrim (SXSky.glassAlpha, pixel-proved 4.5:1 in four scenes); SXMat.glass refraction shared per shape; the dated exception in glass-and-clarity (rule 3 of lifecycle/clarity.py). Open: scroll p95 is 42-45 ms vs 30 ms without glass in GPU-less headless Chromium (median 16 ms both): measure on a real laptop GPU and, if it shows, drop the blur on the eight area tiles first; then reuse .sx-glass for the Family Office tile.",
-      "result": "closed on 2026-12-23: its own note says done"
+      "next": "Done 2026-12-22 (claude/lifeos-liquid-glass): .sx-glass primitive in lux.css; SXSky.vista full page (ridges, a lake with the sun's path, stars), the moment by theme; per-panel adaptive scrim (SXSky.glassAlpha, pixel-proved 4.5:1 in four scenes); SXMat.glass refraction shared per shape; the dated exception in glass-and-clarity (rule 3 of lifecycle/clarity.py). Open: scroll p95 is 42-45 ms vs 30 ms without glass in GPU-less headless Chromium (median 16 ms both): measure on a real laptop GPU and, if it shows, drop the blur on the eight area tiles first; then reuse .sx-glass for the Family Office tile."
     },
     {
       "id": "model-table",
