@@ -1419,14 +1419,14 @@ function primeSteps(E){
      return {t:"Step 1 — Set aside one month of spending", d:"Target "+money(tgt)+(V&&V.emi>0?" (a month of spending, EMIs included)":"")+". You hold "+money(have)+". It keeps a bad month from becoming a loan.", done:have>=tgt}; })(),
    (gmBizIncome()
     ? {t:"Step 2 — Pay yourself first (founder salary + tax reserve)", d:"A fixed monthly salary from the business into your personal account, and a set share of every receipt moved to a separate tax-reserve account. Business and personal money never mix. Tap to mark set up.", done:S.pdMatch, manual:true}
-    : {t:"Step 2 — Take all the money your employer adds", d:"Many employers add to your retirement savings (EPF, NPS or a company plan) when you do. Check that yours is on, and that you get the full amount. Tap when checked.", done:S.pdMatch, manual:true}),
+    : {t:"Step 2 — Take all your employer adds", d:"Your employer may add to your EPF, NPS or company plan when you do. Check you get the full amount, then tap.", done:S.pdMatch, manual:true}),
    {t:"Step 3 — Clear costly loans (above 10% interest)", d:hiDebt.length?("Remaining: "+money(hiSum)+" across "+hiDebt.length+" loan(s). Pay the highest rate first; your Debt measure shows the order."):"No loans above 10% \u2014 clear.", done:hiDebt.length===0},
-   {t:"Step 4 — Set aside "+E.emGoal+" months"+(E.emGoal>6?", as your income varies":"")+" of spending", d:"Target "+money(E.emTarget)+". Keep about 30% in savings, 30% in fixed deposits and 40% in liquid funds, so you can reach it fast.", done:E.emMonths>=E.emGoal},
+   {t:"Step 4 — Set aside "+E.emGoal+" months"+(E.emGoal>6?", as your income varies":"")+" of spending", d:"Target "+money(E.emTarget)+". Keep about 30% in savings, 30% in fixed deposits, 40% in liquid funds.", done:E.emMonths>=E.emGoal},
    (function(){ var V=E.mv;   // only the saving the person has named counts (audit F2)
-     if(V && !V.known) return {t:"Step 5 — Invest 15 to 20% for retirement", d:"A fixed amount each month, by itself, into low-cost index funds. Your saving rate is not known yet: "+money(V.unknown)+" a month is not tracked. Say where it goes under Where the money goes.", done:false};
+     if(V && !V.known) return {t:"Step 5 — Invest 15 to 20% for retirement", d:"A fixed monthly amount into low-cost index funds. Your saving rate is not known yet: "+money(V.unknown)+" a month is not tracked. Say where it goes under Where the money goes.", done:false};
      var r=V?V.savePct:E.savRate, amt=V?V.save:Math.max(0,E.surplus), b=V?V.base:P.net;
-     return {t:"Step 5 — Invest 15 to 20% for retirement", d:"A fixed amount each month, by itself, into low-cost index funds. Your saving rate: "+money(amt)+" a month, "+r+"% of "+money(b)+" take-home, vs your "+gmTsav()+"% target.", done:r>=15}; })(),
-   {t:"Step 6 — Invest for other goals", d:"Education funds, "+(P.dream?String(P.dream)+" move, ":"your big move, ")+"reaching the day work is a choice. It opens when the steps above are done.", done:false}
+     return {t:"Step 5 — Invest 15 to 20% for retirement", d:"A fixed monthly amount into low-cost index funds. Your saving rate: "+money(amt)+" a month, "+r+"% of "+money(b)+" take-home, vs your "+gmTsav()+"% target.", done:r>=15}; })(),
+   {t:"Step 6 — Invest for other goals", d:"Education funds, "+(P.dream?String(P.dream)+" move, ":"your big move, ")+"reaching the day work is a choice. It opens after the steps above.", done:false}
   ];
 }
 function togglePdMatch(){ S.pdMatch=!S.pdMatch; if(S.pdMatch)S.pts+=10; store("sovS",S); renderAll(); }
