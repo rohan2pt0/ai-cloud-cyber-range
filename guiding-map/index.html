@@ -273,7 +273,7 @@ html[data-theme="dark"] .road-h{color:var(--text);}
 .gm-plan summary{cursor:pointer;min-height:44px;display:flex;align-items:center;}
 .gm-plan-fold{margin-top:10px;} .gm-plan-fold>summary{font-size:16px;font-weight:700;}
 .gm-plan-sum>summary{font-size:14px;color:var(--muted);}
-.gm-plan .f-label{font-size:14px;}
+.gm-plan .f-label{font-size:14px;} .gm-plan .road-more{font-size:14px;color:var(--muted);margin-top:2px;}
 .routine-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;}
 .routine-t{font-size:15px;font-weight:800;color:var(--text);}
 .routine-cue{font-size:12.5px;color:var(--text);margin-top:7px;line-height:1.5;}
@@ -2685,7 +2685,7 @@ function renderPlan(E){
     h+='<div class="cat-t">\uD83D\uDDFA Your next 12 months</div><div class="road">';
     sug.stages.forEach(function(st){
       h+='<div class="road-col"><div class="road-h">'+st.h+'</div>';
-      st.lines.forEach(function(x){ h+='<div class="road-i">'+esc(x)+'</div>'; });
+      st.lines.forEach(function(x){ h+='<div class="road-i">'+esc(x.t)+(x.more?'<div class="road-more">'+esc(x.more)+'</div>':'')+'</div>'; });
       h+='</div>';
     });
     h+='</div>';
@@ -21166,22 +21166,20 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     }).filter(open).sort(best).forEach(add);
     return out;
   }
-  // India first: the useful names people hear there, each explained in the same sentence. Shown only when gmPlace() is "IN".
-  // [stage, words, costs money, the system step it says again, shown when]
-  var LM_IN = [
-    [0, "If others need your pay, check you have term cover (life insurance).", false, null, "working"],
-    [0, "Open a liquid fund, a low-risk fund you can withdraw from quickly.", true, ["emergency", 2]],
-    [1, "Check each account names a nominee, the person who gets the money.", false, null],
-    [1, "Start one small monthly index fund investment (SIP).", true, null, "invest"],
-    [2, "Aim for about \u20B910 lakh of family health cover.", true, ["r_health", 5]]
-  ];
-  function lmIndiaLines() {
-    var age = lmAge(), free = lmBand() === "now", out = [];
-    if (!lmIndia() || (age !== null && age < 18)) return out;
-    LM_IN.forEach(function (l) {
-      if ((free && l[2]) || (l[4] && age !== null && age >= 60) || (l[4] === "invest" && lmCostly())) return;
-      if (l[3] && checkedArr(l[3][0].indexOf("r_") ? "k" : "r", l[3][0]).indexOf(l[3][1]) >= 0) return;
-      out.push({ stage: l[0], t: l[1], step: l[3] });
+  // The exact local name or figure behind a step (item.stepMore, ops.js SYS_MORE_LOCAL) is what a person there would ask
+  // for, so the plan keeps those steps in view with it. Only life cover has no system yet, so it has its one line here.
+  // [stage, system, step, show its stepMore]
+  var LM_KEEP = { IN: { own: [0, "If others need your pay, check you have term cover (life insurance)."],
+    steps: [[1, "emergency", 2, true], [1, "r_legal", 7, true], [2, "r_health", 5, false], [2, "emergency", 3, true]] } };
+  function lmKeepLines() {
+    var K = LM_KEEP[lmPlace()], age = lmAge(), older = age !== null && age >= 60, out = [];
+    if (!K || (age !== null && age < 18)) return out;
+    if (!older) out.push({ stage: K.own[0], t: K.own[1], more: "" });
+    K.steps.forEach(function (k) {
+      var id = k[1], i = k[2], s = lmSys(id === "r_legal" ? "kids" : "safety", id);
+      if (!s || s.steps.indexOf(i) < 0 || s.done.indexOf(i) >= 0) return;
+      if (id === "emergency" && i === 3 && (older || lmCostly())) return;   // no new investing advice over costly debt
+      out.push({ stage: k[0], t: s.f.item.steps[i], more: k[3] ? (s.f.item.stepMore || [])[i] || "" : "", step: [id, i] });
     });
     return out;
   }
@@ -21192,23 +21190,23 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       return { id: s.id, t: s.f.item.sysT, kr: (free && d[1]) || d[0] };
     });
     // the steps still to do, one from each of the three leading systems in turn, then the others
-    var local = lmIndiaLines(), room = 12 - local.length;
+    var local = lmKeepLines(), room = 12 - local.length;
     var lines = [], queue = function (list) {
       var todo = list.map(function (s) {
         var left = s.steps.filter(function (i) { return s.done.indexOf(i) < 0 && !local.some(function (l) { return l.step && l.step[0] === s.id && l.step[1] === i; }); });
         if (s.id === "checkups") left.sort(function (a, b) { return (a - q + 4) % 4 - (b - q + 4) % 4; });   // this season's first
         return left.map(function (i) { return s.f.item.steps[i]; });
       });
-      for (var k = 0; k < 8; k++) todo.forEach(function (t) { if (t[k] && lines.length < room) lines.push(t[k]); });
+      for (var k = 0; k < 8; k++) todo.forEach(function (t) { if (t[k] && lines.length < room) lines.push({ t: t[k], more: "" }); });
     };
     queue(rank.slice(0, 3)); queue(rank.slice(3));
-    // three lines a stage: the India lines keep their place, the system steps share out the rest
-    var own = [0, 1, 2, 3].map(function (i) { return local.filter(function (l) { return l.stage === i; }).map(function (l) { return l.t; }); });
+    // three lines a stage: the kept local lines have their place, the other system steps share out the rest
+    var own = [0, 1, 2, 3].map(function (i) { return local.filter(function (l) { return l.stage === i; }); });
     var take = [0, 0, 0, 0], left = lines.length;
     for (var r = 0; r < 3; r++) for (var i = 0; i < 4; i++) if (left && own[i].length + take[i] < 3) { take[i]++; left--; }
     var stages = [], at = 0;
     ["30 days", "60 days", "90 days", "1 year"].forEach(function (h, i) {
-      var list = own[i].concat(lines.slice(at, at + take[i]));
+      var list = lines.slice(at, at + take[i]).concat(own[i]);
       if (list.length) stages.push({ h: h, lines: list });
       at += take[i];
     });

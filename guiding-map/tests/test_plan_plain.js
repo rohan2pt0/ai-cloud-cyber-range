@@ -28,7 +28,7 @@ const PEOPLE = {
 };
 const JARGON = /antifragil|optionality|redundancy|\blevers?\b|liquid fund|\bSIPs?\b|\bAPR\b|key results?|\bOKRs?\b|second.residency|passport|timezone|hard.currency|foreign.currency|multi.currency|North star/i;
 const INDIA = /\u20B9|rupee|lakh|crore|\b(EPF|PPF|NPS|FD|UPI|PAN|Aadhaar)\b|provident|India|sub-registrar/;
-const INDIA_HELP = [/liquid fund/, /term cover/, /nominee/, /\(SIP\)/, /\u20B910 lakh/];
+const INDIA_HELP = [/liquid fund/, /term cover/, /nominee/, /\bSIP\b/, /\u20B910 lakh/];
 const COSTS = /open a savings account|to savings before|enjoy, and spend|extra money comes|low-risk|six months of costs|earn one certificate|deeper course|stretch strap|cover of at least|family cover/i;
 // what a person reads without tapping: closed folds show their summary only
 function visible(root) {
@@ -43,7 +43,7 @@ function visible(root) {
   return out.join("").replace(/[ \t]+/g, " ").replace(/\s*\n\s*/g, "\n").trim();
 }
 const plan = (w) => { w.goTab("plan"); return w.document.querySelector("#sections .gm-plan") || w.document.querySelector("#sections .section"); };
-const lineText = (x) => { const c = x.cloneNode(true); c.querySelectorAll("*").forEach((b) => { if (b.textContent === "?") b.remove(); }); return c.textContent; };   // without the "?" word help
+const lineText = (x) => { const c = x.cloneNode(true); c.querySelectorAll("*").forEach((b) => { if (b.textContent === "?" || b.className === "road-more") b.remove(); }); return c.textContent; };   // without the "?" word help
 const doms = {}; Object.keys(PEOPLE).forEach((k) => { doms[k] = boot(PEOPLE[k].prof, lm(PEOPLE[k].goals)); });
 const oldGoal = { o: "Build emergency fund to 6 months", at: 5, krs: [{ t: "Liquid buffer \u2265 6\u00D7 monthly expenses", v: 0.5, at: 5 }] };
 const held = boot(PEOPLE.in.prof, Object.assign({ sovS: { okrs: [oldGoal] } }, lm(["safety"])));
@@ -55,11 +55,11 @@ setTimeout(() => {
     Object.keys(PEOPLE).forEach((k) => {
       const w = doms[k].window, sec = plan(w), t = visible(sec);
       if (process.env.SHOW) console.log("=== " + k + " ===\n" + t);
-      const plain = k === "in" ? t.replace(/\(SIP\)|liquid fund, a low-risk fund/g, "") : t;   // in India, these names are allowed where the sentence explains them
+      const plain = k === "in" ? t.replace(/\bSIP\b|liquid fund/g, "") : t;   // the local names a person there would ask for
       ok(k + ": no jargon by default", !JARGON.test(plain), (plain.match(JARGON) || [""])[0]);
       if (k !== "in") ok(k + ": nothing true only in India", !INDIA.test(t), (t.match(INDIA) || [""])[0]);
       // the tab's own words: the 12 months repeat the system screens' steps, worded (and tested) there
-      const mine = sec.cloneNode(true); w.eval("[].concat.apply([], KPIs.concat(RISKS).map(function (x) { return x.steps || []; }))").forEach((s) => mine.querySelectorAll(".road-i").forEach((x) => { if (lineText(x) === s) x.remove(); }));
+      const mine = sec.cloneNode(true); mine.querySelectorAll(".road-more").forEach((x) => x.remove()); w.eval("[].concat.apply([], KPIs.concat(RISKS).map(function (x) { return x.steps || []; }))").forEach((s) => mine.querySelectorAll(".road-i").forEach((x) => { if (lineText(x) === s) x.remove(); }));
       const long = visible(mine).split(/\n|[.;?!](?:\s|$)|: /).filter((x) => x.trim().split(/\s+/).length > 15);
       ok(k + ": sentences of 15 words or fewer", !long.length, long.join(" | "));
       ok(k + ": no percentage", !/\d\s*%/.test(t), t.match(/.{0,30}\d\s*%/) + "");
@@ -70,8 +70,9 @@ setTimeout(() => {
       ok(k + ": the four stages", cols.join() === "30 days,60 days,90 days,1 year", cols.join());
       const steps = new Set(w.eval("[].concat.apply([], KPIs.concat(RISKS).map(function (x) { return x.steps || []; }))"));
       const road = [...sec.querySelectorAll(".road .road-i")].map(lineText);
-      ok(k + ": every line is a step the app already has, 2 or 3 a stage", road.length >= 8 && road.length <= 12 && road.every((x) => steps.has(x) || (k === "in" && INDIA_HELP.some((r) => r.test(x)))), road.length + " " + road.filter((x) => !steps.has(x)).join(" | "));
-      const help = INDIA_HELP.filter((r) => r.test(road.join(" ")));
+      ok(k + ": every line is a step the app already has, 2 or 3 a stage", road.length >= 8 && road.length <= 12 && road.every((x) => steps.has(x) || (k === "in" && /term cover/.test(x))), road.length + " " + road.filter((x) => !steps.has(x)).join(" | "));
+      const help = INDIA_HELP.filter((r) => r.test([...sec.querySelectorAll(".road")].map((x) => x.textContent.replace(/\?/g, "")).join(" ")));
+      ok(k + ": no country is named as a label", !/\bin India\b/i.test(t));
       ok(k + (k === "in" ? ": keeps the India help" : ": sees none of the India help"), help.length === (k === "in" ? INDIA_HELP.length : 0), help.join(" "));
       ok(k + ": order is goals, suggestions, 12 months, judgement, quarter", /Goals for this quarter[\s\S]*Good goals to start with[\s\S]*Your next 12 months[\s\S]*Test your judgement[\s\S]*Your quarter on one page/.test(t), t.slice(0, 300));
       const judge = sec.querySelector("details.gm-judge"), q = sec.querySelector("details.gm-quarter");
@@ -83,7 +84,7 @@ setTimeout(() => {
     const now = visible(plan(doms.now.window));
     ok("under a month: nothing that costs money", !COSTS.test(now), (now.match(COSTS) || [""])[0]);
     { const t = visible(plan(inNow.window));
-      ok("India under a month: the free help only", /term cover/.test(t) && /nominee/.test(t) && !/liquid fund|\(SIP\)|lakh/.test(t), t.slice(0, 600)); }
+      ok("India under a month: the free help only", /term cover/.test(t) && /nominee/.test(t) && !/liquid fund|\bSIP\b|lakh/.test(t), t.slice(0, 600)); }
     { const w = doms.uk.window, sec = plan(w), title = sec.querySelector(".grid .kc .kl").textContent;
       w.adoptOKR(0);
       ok("adopting adds the goal with its done line", w.S.okrs.length === 1 && w.S.okrs[0].o === title && /^Done when /.test(w.S.okrs[0].krs[0].t), JSON.stringify(w.S.okrs));
@@ -97,7 +98,7 @@ setTimeout(() => {
       w.__sugCache = { picks: [{ id: "emergency", t: "Money for a bad month", kr: "Done when x." }] }; w.adoptOKR(0);
       ok("and is not added twice", w.S.okrs.length === 1, w.S.okrs.length);
       ok("the saved goal is untouched", w.S.okrs[0].o === oldGoal.o && w.S.okrs[0].krs[0].t === oldGoal.krs[0].t && w.S.okrs[0].krs[0].v === 0.5); }
-    { const w = doms.in.window; const first = [...plan(w).querySelectorAll(".road .road-i")].map(lineText).filter((x) => !INDIA_HELP.some((r) => r.test(x)))[0];
+    { const w = doms.in.window; const first = [...plan(w).querySelectorAll(".road .road-i")].map(lineText).filter((x) => !/term cover/.test(x))[0];
       const it = w.eval("KPIs.concat(RISKS)").filter((x) => (x.steps || []).indexOf(first) >= 0)[0];
       w.gmStepTick(w.eval("RISKS").indexOf(it) >= 0 ? "r" : "k", w.eval(w.eval("RISKS").indexOf(it) >= 0 ? "RISKS" : "KPIs").indexOf(it), it.steps.indexOf(first));
       ok("a ticked step leaves the 12 months", [...plan(w).querySelectorAll(".road .road-i")].every((x) => lineText(x) !== first), first); }
