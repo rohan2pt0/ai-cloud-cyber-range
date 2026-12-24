@@ -51,7 +51,8 @@ def _gc(now: float | None = None) -> None:
 
 
 def record_pending(tool: str, args, conversation: str = "", now: float | None = None, reasons: list[str] | None = None,
-                   preview: str | None = None) -> str:
+                   preview: str | None = None,
+                   requester: str = "") -> str:
     """Note that this exact tool call is waiting for a human. Idempotent: the same (tool, args) reuses its pending id.
     `reasons` (the decision gate's, app/gate.py) say why a person is asked; `preview` replaces the raw arguments in the list
     (the action pipeline passes them after the PII rails redact them)."""
@@ -60,12 +61,15 @@ def record_pending(tool: str, args, conversation: str = "", now: float | None = 
     h = args_hash(tool, args)
     for p in _pending.values():
         if p["args_hash"] == h:
+            if requester and requester not in p["requesters"]:
+                p["requesters"].append(requester)      # everyone who asked for it is barred from approving it
             return p["id"]
     pid = "ap_" + secrets.token_hex(5)
     if preview is None:
         preview = args if isinstance(args, str) else json.dumps(args, default=str)
     _pending[pid] = {"id": pid, "tool": str(tool), "args_hash": h, "args_preview": preview[:400],
-                     "created": now, "conversation": conversation, "reasons": list(reasons or [])[:10]}
+                     "created": now, "conversation": conversation, "reasons": list(reasons or [])[:10],
+                     "requesters": [requester] if requester else []}
     return pid
 
 
@@ -74,12 +78,29 @@ def pending(now: float | None = None) -> list[dict]:
     return sorted(_pending.values(), key=lambda p: p["created"])
 
 
-def grant(pid: str, by: str = "", now: float | None = None) -> dict:
-    """A human approves a pending request. Mints a single-use, TTL-bound approval for its exact (tool, args). Raises KeyError."""
+def refusal(p: dict, approver, open_door: bool) -> str:
+    """Why this caller (an identity.Identity) may not sign off this pending call, or "" if they may. The approver must be a
+    person who did not ask for it. `open_door` is True only when gateway sign-in is off: there are no identities then, and the
+    credential-less caller is the person on the box (the endpoint has already refused anyone off it)."""
+    if approver.method == "none":
+        return "" if open_door else "sign in as a person to approve"
+    if approver.method != "jwt" or "service" in approver.roles:
+        return "a service key cannot approve: a person must sign in"
+    if approver.subject in p["requesters"]:
+        return "you asked for this call: someone else must approve it"
+    return ""
+
+
+def grant(pid: str, by: str = "", now: float | None = None, approver=None, open_door: bool = False) -> dict:
+    """A human approves a pending request. Mints a single-use, TTL-bound approval for its exact (tool, args). Raises KeyError, or PermissionError
+    (the call stays pending). The gateway always passes `approver`; None is an in-process caller, not a request."""
     now = now or time.time()
     p = _pending.get(pid)
     if not p:
         raise KeyError(f"no pending approval '{pid}'")
+    why = refusal(p, approver, open_door) if approver is not None else ""
+    if why:
+        raise PermissionError(why)
     _approved[p["args_hash"]] = {"tool": p["tool"], "token": secrets.token_hex(16), "expires": now + TTL_SECONDS,
                                  "used": False, "by": by or "operator", "granted_at": now}
     _pending.pop(pid, None)

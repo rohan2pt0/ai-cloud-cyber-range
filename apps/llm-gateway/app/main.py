@@ -763,12 +763,16 @@ async def approvals_list(request: Request) -> dict:
 @app.post("/v1/approvals/{pid}/approve")
 async def approvals_grant(pid: str, request: Request) -> dict:
     """A human grants ONE pending tool call (doc 124): a single-use, TTL-bound approval scoped to its exact (tool, args).
-    `./securax approve <id>` calls this. Audited. Operator-only."""
+    `./securax approve <id>` calls this. Audited. Operator-only, and the approval queue refuses a service key or the requester."""
     ident = await _authn(request, "metrics")
     _operator(ident, request)
     by = ident.subject if ident.method != "none" else "loopback-operator"
     try:
-        granted = approvals.grant(pid, by=by)
+        granted = approvals.grant(pid, by=by, approver=ident, open_door=AUTH.cfg.mode == "off")
+    except PermissionError as e:
+        _emit({"decision": "tool_approval_refused", "approval_id": pid, "by": by, "reason": str(e), "category": "LLM06"})
+        raise HTTPException(403, detail={"error": {"type": "authorization_error", "code": "not_an_approver",
+                                                   "message": str(e)}}) from None
     except KeyError:
         raise HTTPException(404, detail={"error": {"type": "not_found", "code": "no_such_approval",
                                                    "message": f"no pending approval '{pid}'"}}) from None
@@ -795,7 +799,8 @@ async def actions_propose(request: Request) -> JSONResponse:
         proposal = await request.json()
     except ValueError:
         proposal = None
-    out = actions.submit(proposal, emit=_emit, principal=principal)
+    out = actions.submit(proposal, emit=_emit, principal=principal,
+                         requester=ident.subject if ident.method != "none" else "")
     _metrics[f"action_{out['status']}"] += 1
     code = {"executed": 200, "ask": 202, "rejected": 422, "failed": 409}[out["status"]]
     return JSONResponse(status_code=code, content=out)
@@ -1058,7 +1063,8 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
                 choice["message"]["content"] = v.text
             tcs = choice.get("message", {}).get("tool_calls")
             if tcs:                                              # the model wants to ACT: check the tool and its arguments
-                tcs, tf = guardrails.inspect_tool_calls(tcs, TOOL_POLICY, CANARIES, approver=approvals)
+                tcs, tf = guardrails.inspect_tool_calls(tcs, TOOL_POLICY, CANARIES, approver=approvals,
+                                                          requester=ident.subject if ident.method != "none" else "")
                 out_findings.extend(tf)
                 if any(f.rule == "TOOL-004-approved" for f in tf):
                     _emit({"req_id": req_id, **who, "decision": "tool_approved", "category": "LLM06",

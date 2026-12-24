@@ -1502,10 +1502,10 @@ print("\nApprove one:  ./securax approve <id>   (a single-use, 10-minute approva
   approve)
     # Approve ONE pending agent tool call by id (doc 124): a single-use, 10-minute approval scoped to that exact tool + arguments. Audited.
     _id="${2:?usage: ./securax approve <id>   (see the ids in  ./securax approvals)}"
-    _k="${GATEWAY_API_KEY:-}"
+    _k="${SECURAX_APPROVER_TOKEN:-${GATEWAY_API_KEY:-}}"      # with sign-in on, only a person's token approves, never a service key
     if gcurl -fsS -X POST ${_k:+-H "Authorization: Bearer $_k"} "$(gw_url)/v1/approvals/$_id/approve" 2>/dev/null | python3 -c 'import json,sys
 g=json.load(sys.stdin).get("approved",{}); print(f"✔ approved {g.get(\"tool\",\"\")} (id {g.get(\"id\",\"\")}). The AI may make that exact call once, in the next 10 minutes.")' ; then :
-    else C "Could not approve '$_id' — is it still pending?  ./securax approvals"; exit 1; fi
+    else C "Could not approve '$_id'. Is it still pending (./securax approvals)? With sign-in on, a person other than the requester must approve: set SECURAX_APPROVER_TOKEN to your sign-in token."; exit 1; fi
     ;;
   gateway-auth)
     # Who may call the gateway: AUTH_MODE, hashed service keys, token checker for your identity provider (any OIDC provider).

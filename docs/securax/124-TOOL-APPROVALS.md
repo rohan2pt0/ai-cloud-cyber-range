@@ -39,7 +39,9 @@ so is every approved use (`tool_approved`) and every stop (`tool_calls_stopped`)
 ## Who may approve
 
 Approving is an **operator** action: allowed to an authenticated caller when gateway sign-in is on, or on **loopback** (you,
-on the box) — never to an anonymous caller from off the machine. The policy itself (what is denied, what needs approval) is
+on the box) — never to an anonymous caller from off the machine. With sign-in on, the approver must be a **person** (an
+identity-provider token) who did **not** ask for the call: a service key can never approve, and nobody approves their own
+request. The refusal is audited and the call stays pending. `./securax approve` sends `SECURAX_APPROVER_TOKEN` when set. The policy itself (what is denied, what needs approval) is
 data in `TOOL_POLICY_FILE`; the defaults are above.
 
 ## Why this matters
