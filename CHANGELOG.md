@@ -9,8 +9,10 @@ for the versioning and release policy.
 
 ## [Unreleased]
 - Tool approvals are now a queue a person can answer from the Command Center or phone: one waiting call at a time, with `Approve once` and `Refuse`, behind one-door sign-in; `./securax refuse <id>` and refused/expired audits complete the loop, and doc 105 marks AI gap G3 closed (queue ai-gap-g3). test369 and test_approvals hold it.
+- AI gateway audit chain is closed (doc 105 G14): `governance/auditchain.py files PATH` verifies the rotated log files as one chain so a deleted or edited rotated file is named, and `./securax audit verify` checks the newest off-site anchor when SECURAX_OFFSITE_DIR is set (owner 2026-12-10; queue ai-gap-g14, slice 4 of 4). test_audit_rotated_set holds it.
 - Cockpit and OS kit: the Command Center shows one "Do next" control with the rest folded under "Later (n)", and Vantage OKRs focus the key result furthest behind pace with one "Update it" action (queue one-open-action-2 slice 1).
 
+- Life OS set-up and Edit profile ask one fact at a time: one input on screen, one tap per choice, and editing lists each fact as a line (test_one_fact).
 - Life OS: ticking "six months of spending funded" is now refused when your savings and monthly spending cover fewer months; it names both amounts and offers to correct them (queue contradiction-guard, first rule).
 - Life OS: the Life balance tab now opens on your three lowest areas with one small step each; the pictures and the 1-10 taps wait under "Show all areas".
 - Edit profile opens with how many essential values are still missing and one to enter next; the rest wait under Later.

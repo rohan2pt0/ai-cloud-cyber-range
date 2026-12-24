@@ -91,18 +91,32 @@ def run() -> int:
             if form:
                 pg.evaluate("editProfile()")
                 pg.wait_for_timeout(300)
-                for fid, val in form.items():
-                    el = pg.query_selector("#" + fid)
-                    if not el:
-                        continue
-                    try:
-                        el.fill("")
-                        el.fill(val) if fid != "w_dob" else pg.evaluate(f"document.getElementById('w_dob').value={json.dumps(val)}")
-                    except Exception:                                   # a number field refuses letters, as a phone keyboard would
-                        pass
-                if pg.query_selector("#w_go"):
-                    pg.click("#w_go")
+                # one fact per screen (test_one_fact): answer what is asked, tap Next, and build from the last step
+                typed: set[str] = set()
+                for _ in range(80):
+                    for el in pg.query_selector_all("#wiz input"):
+                        fid = el.get_attribute("id")
+                        if fid not in form or not el.is_visible():
+                            continue
+                        val = form[fid]
+                        try:
+                            el.fill("")
+                            el.fill(val) if fid != "w_dob" else pg.evaluate(f"document.getElementById('w_dob').value={json.dumps(val)}")
+                        except Exception:                               # a number field refuses letters, as a phone keyboard would
+                            pass
+                        typed.add(fid)
+                    nxt = pg.query_selector("#gmOneNext")
+                    if not nxt or not nxt.is_visible():
+                        break
+                    nxt.click()
+                for fid in form:
+                    if fid not in typed and pg.query_selector("#" + fid):
+                        problems.append(f"{pid}: the set-up never asked for {fid}")
+                go = pg.query_selector("#w_go")
+                if go and go.is_visible():
+                    go.click()
                 else:
+                    problems.append(f"{pid}: the set-up never offered Build My Command Center")
                     pg.evaluate("buildDash()")
                 pg.wait_for_timeout(600)
             # First win: ticking one habit from Today must take at most three taps
