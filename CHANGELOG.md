@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- AI gateway audit chain is closed (doc 105 G14): `governance/auditchain.py files PATH` verifies the rotated log files as one chain so a deleted or edited rotated file is named, and `./securax audit verify` checks the newest off-site anchor when SECURAX_OFFSITE_DIR is set (owner 2026-12-10; queue ai-gap-g14, slice 4 of 4). test_audit_rotated_set holds it.
 - Cockpit and OS kit: the Command Center shows one "Do next" control with the rest folded under "Later (n)", and Vantage OKRs focus the key result furthest behind pace with one "Update it" action (queue one-open-action-2 slice 1).
 
 - Life OS set-up and Edit profile ask one fact at a time: one input on screen, one tap per choice, and editing lists each fact as a line (test_one_fact).
