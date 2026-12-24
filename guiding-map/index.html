@@ -20606,7 +20606,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       tip: "Keep your policy papers where your family can find them.", s: [
       ["Check that your cover puts no limit on the price of your hospital room.", "No cover? Ask a health office what care is free."],
       ["Check that your cover fills up again after a big claim in the same year.", "A second illness can follow."],
-      ["Check how soon it pays for an illness you already have: three years at most.", "Some wait much longer."],
+      ["Check how soon it pays for an illness you already have.", "Some make you wait for years."],
       ["Check that it has no small limit for any one illness.", "Small limits leave you to pay."],
       ["Check that it pays for care before and after a hospital stay, and day treatment.", "Much of the cost is there."],
       ["Check that it pays enough for a large hospital bill where you live.", "A base plan with extra on top can cost less.", { c: 1 }],
@@ -20629,11 +20629,12 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         5: ["Never keep this money in shares, provident fund or investment-linked insurance.", ""] } },
       debt: { s: { 2: ["Card debt costs a lot: pause investing, except your provident fund match.", "Clear the costly debt first."],
         3: ["Home loan above 8.5 percent? Ask two banks for a lower rate.", "A small cut adds up to lakhs."] } },
-      r_health: { s: { 4: ["Check it pays for day treatment and care before and after a hospital stay.", "Look for 60 days before and 90 after."],
+      r_health: { s: { 2: ["Check how soon it pays for an illness you already have: three years at most.", "Many plans pay sooner."],
+        4: ["Check it pays for day treatment and care before and after a hospital stay.", "Look for 60 days before and 90 after."],
         5: ["Aim for family cover of at least ₹10 lakh; a base plan plus top-up costs less.", "Big city bills are high.", { c: 1 }],
         6: ["Ask whether your parents need a separate policy of their own.", "No cover? Ask a government hospital what is free."] } },
       r_legal: { s: { 0: ["Write one list: money, home, land, policies, shares, provident fund, online accounts.", "Your family can then find it."],
-        5: ["Register your will at the sub-registrar office, or have it notarised.", "It is harder to dispute.", { c: 1 }] } }
+        5: ["Register your will at the sub-registrar office; this is optional.", "It is harder to dispute.", { c: 1 }] } }
     }
   };
   /* ── Life moments: a friend, a thinking partner and a guide ────────────
@@ -21314,6 +21315,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ".gm-t2 .gm-lm-sys{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:8px}.gm-lm-see{min-height:44px;margin:-10px 0;padding:0 2px;font-size:14px}"
       + ".gm-step-why{margin:2px 0 12px 44px;font-size:13px;line-height:1.5;color:var(--muted)}"
       + ".gm-lm-built,.gm-lm-loop{margin-top:8px}.gm-lm-loop .gm-link{min-height:44px;padding:0 4px}.gm-lm-again{color:var(--text)}"
+      + "html body #sections .gm-t2 .gm-link{box-shadow:none}"
       + ".gm-lm-here{outline:2px solid var(--gold);outline-offset:4px;border-radius:8px}"
       + ".gm-t2-card .gm-lm-when{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.gm-t2-card .gm-lm-when>div{display:grid;grid-template-columns:repeat(3,1fr);flex:1;gap:6px}"
       + "#sections .gm-t2 .gm-t2-card.gm-lm-card{padding:12px 14px}#sections .gm-t2 .gm-lm-card .gm-t2-k{margin:0}#sections .gm-t2 .gm-lm-card .gm-t2-t{margin:0}"
