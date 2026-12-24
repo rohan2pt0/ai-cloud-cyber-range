@@ -15663,10 +15663,28 @@
   // A page started by an unlock (the store handed over open) is open; otherwise the lock record, or a sealed store, locks it.
   var locked = vOpen() ? false : (!!rec() || vLocked());
   window.gmIsLocked = function () { return locked; };
+  // Open and untouched for the idle time: locked, not only on the way back from the background. One timer, armed only
+  // while the lock is on and open; a touch or key moves the start, and one that comes too late (a slept device) locks.
+  var lastTouch = Date.now(), idleTimer = 0;
+  function idleArm() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = 0;
+    var r = rec(); if (!r || locked) return;
+    var left = lastTouch + (r.idle || 300) * 1000 - Date.now();
+    if (left <= 0) { window.gmLockNow(); return; }
+    idleTimer = setTimeout(idleArm, left);
+  }
+  function touched() {
+    var r = locked ? null : rec();
+    if (r && idleTimer && Date.now() - lastTouch >= (r.idle || 300) * 1000) { idleArm(); return; }
+    lastTouch = Date.now();
+    if (r && !idleTimer) idleArm();
+  }
+  ["pointerdown", "keydown", "input", "wheel", "touchstart", "scroll"].forEach(function (ev) { document.addEventListener(ev, touched, { capture: true, passive: true }); });
   function paint() {
     var el = document.getElementById("gmLock");
     document.documentElement.classList.toggle("gm-locked", locked);
-    if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) el.remove(); return; }
+    if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) el.remove(); idleArm(); return; }
     if (el) return;
     el = document.createElement("div"); el.id = "gmLock"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Life OS is locked");
     el.innerHTML = '<div class="gm-lock-card sx-glass sx-lock-card">' + (window.SXSky ? SXSky.seal() : '') + '<h2 class="sx-lock-title">Locked</h2>'
@@ -15683,7 +15701,7 @@
     try { var go = el.querySelector(".gm-lock-go"); if (go) go.focus({ preventScroll: true }); } catch (e) {}   // a dialog takes the focus: one Enter opens it
   }
   function say(t) { var m = document.querySelector("#gmLock .gm-lock-msg"); if (m) m.textContent = t; }
-  function opened() { locked = false; hiddenAt = 0; paint(); try { if (window.renderAll) renderAll(); } catch (e) {} }
+  function opened() { locked = false; hiddenAt = 0; lastTouch = Date.now(); paint(); try { if (window.renderAll) renderAll(); } catch (e) {} }
   window.gmUnlock = function () {
     var r = rec(); if (!r) { if (vLocked()) { say("Use your recovery code to open your sealed data."); return Promise.resolve(false); } opened(); return Promise.resolve(true); }
     return getCred(r, vLocked())
@@ -15734,12 +15752,12 @@
     }).then(function (id) {
       if (kept) {
         kept.id = id; delete kept.off; kept.at = Date.now(); put(kept);
-        window._gmLockCode = null; window._gmLockBack = true; locked = false; if (window.renderAll) renderAll(); return null;
+        window._gmLockCode = null; window._gmLockBack = true; locked = false; lastTouch = Date.now(); idleArm(); if (window.renderAll) renderAll(); return null;
       }
       var code = codeGen(), salt = rnd(16);
       return hashCode(code, salt).then(function (h) {
         var r = { id: id, salt: b64(salt), hash: h, idle: 300, at: Date.now() };
-        put(r);
+        put(r); lastTouch = Date.now(); idleArm();
         // Sealed by default (lifeos-vault) where this device's authenticator gives a PRF output; else plain, said in plain words.
         var prf = firstPrf ? Promise.resolve(firstPrf) : getCred(r, psalt).then(prfOut, function () { return null; });
         return prf.then(function (out) { return out && V && V.state() === "plain" ? V.seal(code, out, psalt) : false; }).catch(function () { return false; });
@@ -15796,7 +15814,7 @@
       });
     });
   };
-  window.gmLockIdle = function (sec) { var r = rec(); if (!r) return; window._gmLockBack = false; r.idle = sec; put(r); if (window.renderAll) renderAll(); };
+  window.gmLockIdle = function (sec) { var r = rec(); if (!r) return; window._gmLockBack = false; r.idle = sec; put(r); idleArm(); if (window.renderAll) renderAll(); };
   // Sealed or plain, said in plain words (lifeos-vault): sealed shows one quiet undo; plain offers sealing with the code.
   function vaultHTML() {
     if (!V) return '<p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">The lock guards the screen. Your data on this device is protected by the phone’s own lock and encryption, and your backups are encrypted.</p>';
@@ -18638,7 +18656,7 @@
         var dm = kr.dueMs || q.end, left = Math.ceil((dm - now) / DAY), where = kr.b !== undefined ? "now " + kr.c + ", aiming for " + kr.g + (kr.due ? " by " + kr.due : "") : "";
         if (left < 0) {
           out.push({ id: "over-" + oi + "-" + ki, risk: 80 + Math.min(10, Math.floor(-left / 7)), title: "“" + short(kr.t, 70) + "” is " + (-left) + (left === -1 ? " day" : " days") + " past its date",
-            why: "Say where it really is, then keep it with a new date or make it smaller." + (where ? " It is " + where + "." : ""), act: { label: "Update where it is", gm: "gmGoalNow", arg: oi + ":" + ki },
+            why: "Say where it really is, then keep it with a new date or make it smaller." + (where ? " It is " + where + "." : ""), act: { label: "Update it", gm: "gmGoalNow", arg: oi + ":" + ki },
             alt: { label: "Make it smaller", gm: "gmOkrRescope", arg: oi } });
           return;
         }
@@ -18646,7 +18664,7 @@
         if (gap < 0.15) return;
         out.push({ id: "behind-" + oi + "-" + ki, risk: Math.round(30 + 40 * gap + (left <= 30 ? 10 : 0)), title: "Move “" + short(kr.t, 70) + "” this week",
           why: cap(share(el)) + " of its time is gone (" + left + (left === 1 ? " day" : " days") + " left) and it has " + (f > 0 ? "moved " + share(f) + " of the way" : "not moved yet") + (where ? ": " + where : "") + ".",
-          act: { label: "Update where it is", gm: "gmGoalNow", arg: oi + ":" + ki } });
+          act: { label: "Update it", gm: "gmGoalNow", arg: oi + ":" + ki } });
       });
     });
     if (!out.length) out.push({ id: "pace", risk: 5, title: "Every goal is on pace", why: "Keep it honest: one tap per result, once a month.", act: { label: "Update progress", gm: "gmQuarterGrade" } });
@@ -18736,7 +18754,7 @@
     if (x.income > 0) {
       rows.push(rowHTML("Comes in each month", rs(x.income)));
       rows.push(rowHTML("Goes out each month", rs(x.spend)));
-      rows.push(rowHTML(x.surplus >= 0 ? "Left over each month" : "Short each month", rs(Math.abs(x.surplus))));
+      rows.push(rowHTML(x.surplus >= 0 ? "Left over each month" : "Short each month", rs(Math.abs(x.surplus))).replace('gm-calm-row', 'gm-calm-row gm-money-total'));   // the one total
     }
     var L = (P && Array.isArray(P.loans) ? P.loans : []).filter(function (l) { return l && (+l.remaining > 0 || +l.emi > 0); });
     if (L.length) rows.push(rowHTML(L.length === 1 ? "One loan" : L.length + " loans", rs(L.reduce(function (s, l) { return s + (+l.remaining || 0); }, 0)) + " owed",
@@ -18746,8 +18764,8 @@
     var parts = partsIn(inner, [["gm-money-top", "where it goes"], ["gm-levers", "ways to save"], ["gm-nums", "my numbers"], ["gm-rs", "real spending"], ["gm-two", "two of you"],
       ["gm-members", "who earns"], ["gm-mh", "health"], ["gm-pd-list", "plan"], ["gm-csp", "budget"], ["gm-fo", "family office"]]);
     if (!parts.length) parts = ["the full money view"];
-    return '<div class="section active gm-t2 gm-calm-tab" data-calm="money">' + hero + window.gmCalmNextHTML(next)
-      + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your month">' + rows.join("") + '</div>' : "") + upd
+    return '<div class="section active gm-t2 gm-calm-tab" data-calm="money">' + hero
+      + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your month">' + rows.join("") + '</div>' : "") + window.gmCalmNextHTML(next) + upd
       + window.gmCalmFoldHTML("money", parts, inner) + '</div>';
   }
 
@@ -18778,6 +18796,7 @@
       + ".gm-calm-rows{margin:4px 0 6px}"
       + ".gm-calm-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 2px;border:0;border-top:1px solid var(--border);background:none;width:100%;font:inherit;font-size:16px;color:var(--text);text-align:start}"
       + ".gm-calm-row b{font-weight:800;white-space:nowrap}"
+      + ".gm-calm-row.gm-money-total{font-weight:800}.gm-calm-row.gm-money-total b{font-size:22px}"
       + "button.gm-calm-row{cursor:pointer}"
       + ".gm-calm-rl{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}"
       + ".gm-calm-rl small{font-size:13px;color:var(--muted);margin-top:2px}"
