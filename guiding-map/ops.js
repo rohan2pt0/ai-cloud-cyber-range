@@ -15510,6 +15510,12 @@
       + "@media (min-width:1024px){html body #sections .section.active:has(.gm-money-top,>.gm-vitals-flower,>.gm-week,>.wheel-wrap){display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}}"
       + "@media (min-width:1024px){html body #sections .section.active>.gm-money-top,html body #sections .section.active>.gm-vitals-flower,html body #sections .section.active>.gm-week,html body #sections .section.active>.wheel-wrap{grid-column:1}}"
       + "@media (min-width:1024px){html body #sections .section.active>:not(.gm-money-top):not(.gm-vitals-flower):not(.gm-week):not(.wheel-wrap){grid-column:2}}"
+      // iPad held sideways (owner 2026-12-23): under 1280px the two columns left half the screen blank, so one full
+      // column; rows and notes fill it too (a note's words keep their reading width inside the wider box).
+      + "@media (max-width:1279px){html body.gm-wide #sections .section.active:has(.gm-money-top,.gm-vitals-flower,.gm-week,.wheel-wrap){display:block}}"
+      + "html body.gm-wide #sections .gm-calm-row{max-width:none}"
+      + "html body.gm-wide #sections .section.active>.info{max-width:none;padding-inline-end:max(16px,calc(100% - 34em))}"
+      + "html body.gm-wide #sections .section.active>.info,html body.gm-wide #sections .section.active>.info>div:not(:has(div)),html body.gm-wide #sections .section.active .gm-ret-how>div:not(:has(div)),html body.gm-wide #sections .section.active>.info p,html body.gm-wide #sections .section.active>.info li{max-width:58ch}"
       // Offer scores reuse the Wheel's keycaps (one visual language); must-have status is a small round mark, not a box.
       + "html body .gm-scale{margin-top:6px;max-width:360px}html body .gm-key{display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}"
       + ".gm-gate{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:50%;border:1.8px solid currentColor;font-weight:800;font-size:13px;background:var(--card)}"
