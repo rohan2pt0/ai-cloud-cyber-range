@@ -3827,8 +3827,10 @@
       "ask": "Found 2026-11-18 while closing the duplicates of #327: PR #321 (review ledger slice 4: stopping one part really stops it; a restore is harder to get hurt by) is not a duplicate; it changes securax stop and restore and adds lifecycle/tests/test_cli_restore_and_stop.py",
       "added": "2026-11-18",
       "due": "2026-12-16",
-      "state": "open",
+      "state": "done",
       "next": "merge main into it, run the full pytest, review the securax diff at strong tier (restore), merge when green",
+      "done": "2026-12-23",
+      "result": "PR #321 was already merged into main (2968555c). Strong-tier review found its vault.tgz check failed open under pipefail and accepted vault/../ traversal; fixed in a follow-up with a test in lifecycle/tests/test_cli_restore_and_stop.py.",
       "rre": [
         2,
         2,
