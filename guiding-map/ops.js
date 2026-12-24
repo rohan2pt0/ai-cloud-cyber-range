@@ -12513,7 +12513,7 @@
     // an Undo is on offer, which keeps Today inside its control budget (test316).
     if (!lm().asked && !busy && (G("gm_mine_done", false) || mineFacts().stage)) return '<div class="gm-mood gm-mind-ask">'
       + '<button type="button" class="gm-mind-go" data-gm="gmMindOpen">What\u2019s on your mind? <b>Make this yours</b></button><div>'
-      + '<button type="button" aria-label="Dismiss" data-gm="gmMindLater">\u00d7</button></div></div>';
+      + '<button type="button" aria-label="Dismiss" data-gm="gmMindLater"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>';
     if (!lmGoals().length || lmMood()) return "";
     return '<div class="gm-mood"><span>How are you today?</span><div>'
       + [["good", "Good"], ["okay", "Okay"], ["heavy", "Heavy"]].map(function (m) {
