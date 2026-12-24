@@ -2,6 +2,10 @@
 const fs=require('fs'),{JSDOM}=require('jsdom');
 let P=0,F=0,e=[];const ok=(n,c,d)=>{c?P++:(F++,e.push(n+(d?" :: "+d:"")));};
 let oldChecked=false;
+// Waits for the app, not the clock: a page takes 1 to 3 s here and longer on a busy runner, so a fixed 300 ms failed at random.
+// Nothing checked is changed: past LIMIT the same assertions run on whatever happened, so a real fault still fails.
+const LIMIT=30000;
+const when=(c,f,t0=Date.now())=>{ if(c()||Date.now()-t0>LIMIT) return f(); setTimeout(()=>when(c,f,t0),50); };
 const finish=()=>{ if(!oldChecked){ setTimeout(finish,50); return; } console.log("PASS",P,"  FAIL",F); if(F){console.log(e.join("\n"));process.exit(1);} process.exit(0); };
 const b64=o=>Buffer.from(JSON.stringify(o)).toString('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function boot(hash, confirms, seed){
@@ -15,25 +19,25 @@ const SAME={url:"https://hub.securax.localhost/sync",key:"tok-abc",user:"me"};
 setTimeout(()=>{
  // 1. accepted link sets sync up, the secret leaves the address bar, and the user was told WHERE data goes
  let t=boot("#sync="+link,[true]);
- setTimeout(()=>{
+ when(()=>t.dom.window.location.hash===""&&t.dom.window.localStorage.getItem("gm_sync_cfg")!==null,()=>{
   const w=t.dom.window, c=JSON.parse(w.localStorage.getItem("gm_sync_cfg")||"null");
   ok("accepted link turns sync on", c&&c.url==="https://hub.securax.localhost/sync"&&c.key==="tok-abc"&&c.user==="me", JSON.stringify(c));
   ok("the fragment is removed from the address bar immediately", w.location.hash==="");
   // a device paired before 2026-10-22 was given sync.<domain>, another origin it may not call: it is moved to the hub's own /sync
   const old=boot("",[true],{url:"https://sync.securax.localhost/sync",key:"tok-old",user:"me"});
   // Wait for the migration, not a fixed 400 ms: under load the app can take longer (it failed about 1 run in 3).
-  // A real failure still fails: after 4 s the same assertion runs on whatever happened.
+  // A real failure still fails: after LIMIT the same assertion runs on whatever happened.
   const oldCfg=()=>JSON.parse(old.dom.window.localStorage.getItem("gm_sync_cfg")||"null");
   const oldOk=oc=>oc&&oc.url==="https://hub.securax.localhost/sync"&&oc.key==="tok-old";
   const checkOld=(t0=Date.now())=>{ const oc=oldCfg();
-    if(!oldOk(oc)&&Date.now()-t0<4000) return setTimeout(()=>checkOld(t0),50);
+    if(!oldOk(oc)&&Date.now()-t0<LIMIT) return setTimeout(()=>checkOld(t0),50);
     ok("an old cross-origin sync address is moved to the same origin, token kept", oldOk(oc), JSON.stringify(oc)); oldChecked=true; };
   checkOld();
   ok("the destination host is shown before saving", t.prompts.length>=1 && t.prompts[0].includes("hub.securax.localhost"), t.prompts[0]);
 
   // 2. declined link changes nothing
   let d=boot("#sync="+link,[false]);
-  setTimeout(()=>{
+  when(()=>d.dom.window.location.hash==="",()=>{
    ok("declined link sets nothing", d.dom.window.localStorage.getItem("gm_sync_cfg")===null);
    ok("declined link still clears the address bar", d.dom.window.location.hash==="");
 
@@ -55,9 +59,9 @@ setTimeout(()=>{
    const r1=boot("#sync="+link,[true,false],old), r2=boot("#sync="+link,[true,true],old);
    const same=boot("#sync="+link,[true],SAME);
    // Wait for the event, not a fixed 250 ms: three copies of the app start at once and a busy runner can take longer
-   // (it failed about 1 run in 3). A real failure still fails: after 4 s the same assertions run on whatever happened.
+   // (it failed about 1 run in 3). A real failure still fails: after LIMIT the same assertions run on whatever happened.
    const settled=()=>r1.prompts.length>=2 && r2.prompts.length>=2 && JSON.parse(r2.dom.window.localStorage.getItem("gm_sync_cfg")||"{}").key==="tok-abc";
-   const waitFor=(c,f,t0=Date.now())=>{ if(c()||Date.now()-t0>4000) return f(); setTimeout(()=>waitFor(c,f,t0),50); };
+   const waitFor=(c,f,t0=Date.now())=>{ if(c()||Date.now()-t0>LIMIT) return f(); setTimeout(()=>waitFor(c,f,t0),50); };
    setTimeout(()=>waitFor(settled,()=>{
    ok("the SAME setup again (./securax go re-opens the link): no question at all", same.prompts.length===0 && same.alerts.length===0, JSON.stringify(same.prompts));
    ok("existing setup: a second confirmation is asked", r1.prompts.length===2 && r1.prompts[1].includes("already syncing"), JSON.stringify(r1.prompts.map(x=>x.slice(0,40))));
@@ -78,6 +82,6 @@ setTimeout(()=>{
     ok("'never backed up' is not shown while snapshots exist", !txt.includes("No local backup has ever been taken"));
     finish();
    },700);
-  },300);
- },300);
+  });
+ });
 },400);
