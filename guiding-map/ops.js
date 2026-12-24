@@ -12218,7 +12218,6 @@
     var o2 = document.getElementById("gmMineSheet"); if (o2) o2.parentNode.removeChild(o2);
     if (typeof gmToast === "function") gmToast("Your Life OS now fits you. Change it any time in the Menu.");
     if (typeof renderAll === "function") renderAll();
-    if (!lm().asked) window.gmMindOpen();
   };
   window.gmMineSkip = function () {
     S_("gm_mine_done", true);
