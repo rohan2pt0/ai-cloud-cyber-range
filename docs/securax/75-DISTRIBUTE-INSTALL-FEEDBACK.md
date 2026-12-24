@@ -45,10 +45,12 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 
 **No network (an air-gapped site, a bank's lab):**
 
-1. Download `securax-X.Y.Z.tar.gz` and `SHA256SUMS` from the same release.
+1. Download `securax-X.Y.Z.tar.gz`, `SHA256SUMS` and `SHA256SUMS.sigstore.json` from the same release.
 2. Copy both across, then run `bash install.sh --offline securax-X.Y.Z.tar.gz`.
 
-The installer refuses an archive whose checksum does not match. You can also check where the file came from with `gh attestation verify securax-X.Y.Z.tar.gz --repo rohan2pt0/ai-cloud-cyber-range`.
+The installer refuses an archive whose checksum does not match, and a signature file that fails its check (GitHub CLI 2.49 or newer). Without the signature file it says so and checks the checksum only.
+
+**Signature check.** `--stable`, `--version` and `install.ps1` run nothing from a release until `gh attestation verify` passes on its `SHA256SUMS`. This needs GitHub CLI, signed in (`gh auth login`). The rolling channel follows main, which is not signed. You can also check where the file came from with `gh attestation verify securax-X.Y.Z.tar.gz --repo rohan2pt0/ai-cloud-cyber-range`.
 
 ## The channels
 

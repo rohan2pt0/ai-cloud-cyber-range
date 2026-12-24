@@ -4,7 +4,7 @@
 #   curl -fsSLO https://github.com/{{REPO_SLUG}}/releases/latest/download/install.sh
 #   less install.sh                  # read it first: it is short
 #   bash install.sh                  # the rolling channel (main): what the nightly update follows
-#   bash install.sh --stable         # the newest release tag instead
+#   bash install.sh --stable         # the newest release tag instead (its signature is checked first; needs GitHub CLI, signed in)
 #   bash install.sh --version v0.2.0 # one exact release
 #   bash install.sh --offline FILE   # no network: a release .tar.gz plus its SHA256SUMS next to it
 #   bash install.sh --restore BACKUP # a new or replacement machine: install, then bring back your data from a ./securax backup
@@ -30,6 +30,22 @@ case "$REPO" in *"{{"*|"")
   [ -n "$REPO" ] || die "Which repository? Run:  SECURAX_REPO=owner/repo bash install.sh" ;;
 esac
 DIR="${SECURAX_DIR:-$HOME/securax}"
+
+# A release's SHA256SUMS is signed by its release workflow (GitHub artifact attestation, Sigstore). Nothing from a release is
+# run before that signature and the checksum pass. A signature file next to it is used instead of asking GitHub for one.
+check_signature(){   # $1 = SHA256SUMS
+  local b more=()
+  b="$(dirname "$1")/SHA256SUMS.sigstore.json"; [ -f "$b" ] && more+=(--bundle "$b")
+  gh attestation verify "$1" --repo "$REPO" --signer-workflow "$REPO/.github/workflows/release.yml" ${more[@]+"${more[@]}"} >/dev/null 2>&1 \
+    || die "The release signature could not be checked, so nothing was run. Next step: install GitHub CLI 2.49 or newer (https://cli.github.com), run  gh auth login , then run this installer again."
+  say "  ✔ signature: published by $REPO's release workflow"
+}
+check_sum(){         # $1 = the archive, with SHA256SUMS next to it
+  local h="sha256sum"; command -v sha256sum >/dev/null 2>&1 || h="shasum -a 256"
+  ( cd "$(dirname "$1")" && grep " $(basename "$1")\$" SHA256SUMS | $h -c - >/dev/null ) \
+    || die "Checksum mismatch: $1 is not the file the release published. Do not use it."
+  say "  ✔ checksum matches the release"
+}
 MODE=rolling; WANT=""; ARCHIVE=""; RESTORE=""; KEYFILE=""; SERVER=0; DOCKER_ONLY=0; NOSTART=0; YES=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -215,18 +231,31 @@ case "$MODE" in
   stable)
     if [ -z "$WANT" ]; then   # the newest release: GitHub redirects /releases/latest to /releases/tag/<tag>, no API token needed
       WANT="$(curl -fsSIL -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" 2>/dev/null | sed -n 's#.*/tag/##p' || true)"   # || true: a failed curl must reach the plain reason below, not end the script here
+      # /latest skips pre-releases (every 0.x): then ask for the newest release of any kind
+      [ -n "$WANT" ] || WANT="$(gh api "repos/$REPO/releases?per_page=1" --jq '.[0].tag_name' 2>/dev/null)" || WANT=""
       [ -n "$WANT" ] || die "Could not find the newest release (no network, or no release yet). Try the rolling channel:  bash install.sh"
     fi
+    _tmp="$(mktemp -d)"; trap 'rm -rf "$_tmp"' EXIT
+    _arc="securax-${WANT#v}.tar.gz"
+    for _f in SHA256SUMS "$_arc"; do
+      curl -fsSL -o "$_tmp/$_f" "https://github.com/$REPO/releases/download/$WANT/$_f" \
+        || die "Release $WANT: $_f did not download, so nothing was run. Check the network and the tag, then run this again."
+    done
+    check_signature "$_tmp/SHA256SUMS"
+    check_sum "$_tmp/$_arc"
     git clone --quiet --branch "$WANT" "https://github.com/$REPO.git" "$DIR" \
-      || die "Could not download the release $WANT from github.com/$REPO (git's own message is above). Check the network and the tag, then run this again." ;;
+      || die "Could not download the release $WANT from github.com/$REPO (git's own message is above). Check the network and the tag, then run this again."
+    # the clone keeps history for ./securax update; it must be the very commit inside the signed archive
+    if [ "$(gzip -dc "$_tmp/$_arc" | git get-tar-commit-id 2>/dev/null || true)" != "$(git -C "$DIR" rev-parse HEAD)" ]; then
+      rm -rf "$DIR"; die "The tag $WANT is not the code the release signed, so it was removed. Do not use it; report it on the project's Security page."
+    fi ;;
   offline)
     [ -f "$ARCHIVE" ] || die "Not found: $ARCHIVE"
     SUMS="$(dirname "$ARCHIVE")/SHA256SUMS"
     [ -f "$SUMS" ] || die "SHA256SUMS must sit next to $ARCHIVE (download both from the same release)."
-    if need sha256sum; then H="sha256sum"; else H="shasum -a 256"; fi
-    ( cd "$(dirname "$ARCHIVE")" && grep " $(basename "$ARCHIVE")\$" SHA256SUMS | $H -c - >/dev/null ) \
-      || die "Checksum mismatch: $ARCHIVE is not the file the release published. Do not use it."
-    say "  ✔ checksum matches the release"
+    if [ -f "$(dirname "$ARCHIVE")/SHA256SUMS.sigstore.json" ]; then check_signature "$SUMS"
+    else say "  ⚠ no SHA256SUMS.sigstore.json next to it: only the checksum is checked, not who published it"; fi
+    check_sum "$ARCHIVE"
     mkdir -p "$DIR" && tar -xzf "$ARCHIVE" -C "$DIR" --strip-components=1
     say "  (an offline copy has no git history, so ./securax update cannot pull: install a newer archive the same way)" ;;
 esac
