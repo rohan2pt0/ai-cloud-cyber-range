@@ -301,7 +301,7 @@ def _match(name: str, patterns: list[str]) -> bool:
 
 
 def inspect_tool_calls(tool_calls: list[dict], policy: dict | None = None, canaries: set[str] | None = None,
-                       approver=None) -> tuple[list[dict], list[Finding]]:
+                       approver=None, requester: str = "") -> tuple[list[dict], list[Finding]]:
     """Check every tool call a model returned. Denied, unlisted or approval-requiring tools and destructive arguments are
     BLOCKING findings; personal data in arguments is redacted in place (data leaving through a tool is still data leaving).
 
@@ -325,7 +325,7 @@ def inspect_tool_calls(tool_calls: list[dict], policy: dict | None = None, canar
             if approver is not None and approver.consume(name, args):
                 findings.append(Finding("TOOL-004-approved", "LLM06/ASI02", "low", f"{name}: human-approved, used once"))
             else:
-                pid = approver.record_pending(name, args) if approver is not None else ""
+                pid = approver.record_pending(name, args, requester=requester) if approver is not None else ""
                 findings.append(Finding("TOOL-003-needs-approval", "LLM06/ASI02", "high",
                                         f"{name} needs a human approval" + (f" — approve: ./securax approve {pid}" if pid else "")))
         if _DESTRUCTIVE.search(args):
