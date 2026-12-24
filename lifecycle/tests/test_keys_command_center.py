@@ -44,7 +44,7 @@ def door(tmp_path, monkeypatch):
 
 
 def call(srv, body=None, **headers):
-    h = {"Origin": ORIGIN, "Content-Type": "application/json", **headers}
+    h = {"Origin": ORIGIN, "Content-Type": "application/json", "X-SecuRAX-Door": srv.token, **headers}
     req = urllib.request.Request(f"http://127.0.0.1:{srv.server_port}/keys", headers={k: v for k, v in h.items() if v},
                                  data=None if body is None else json.dumps(body).encode())
     try:
@@ -87,3 +87,39 @@ def test_a_bad_value_or_provider_is_refused_without_echo(door):
                  {"provider": "gemini", "key": "x\nexport A=1"}, {"provider": "gemini", "key": ""}):
         code, text = call(srv, body)
         assert code == 400 and FAKE not in text and "export A" not in text
+
+
+def test_reading_and_writing_need_this_runs_session_token(door):
+    srv, tmp, _ = door
+    body = {"provider": "gemini", "key": FAKE}
+    for bad in ("", "0" * 64, "caf\u00e9"):
+        assert call(srv, body, **{"X-SecuRAX-Door": bad})[0] == 403
+        assert call(srv, **{"X-SecuRAX-Door": bad})[0] == 403
+    assert not (tmp / "keys.sealed").exists()
+    token = tmp / "keys-door.token"
+    assert token.read_text().strip() == srv.token and len(srv.token) == 64
+    assert stat.S_IMODE(token.stat().st_mode) == 0o600
+    from governance import keys_door
+    assert keys_door.page_url("http://x/hub.html") == f"http://x/hub.html#door={srv.token}"
+    with pytest.raises(OSError):                        # a second start keeps the running door's token
+        keys_door.make_server(port=srv.server_port, apply=None)
+    assert token.read_text().strip() == srv.token
+
+
+def test_the_door_listens_on_loopback_only(door):
+    assert door[0].server_address[0] == "127.0.0.1"
+
+
+def test_a_value_of_the_wrong_type_is_refused_in_words(door):
+    srv = door[0]
+    for body in ({"provider": ["gemini"], "key": FAKE}, {"provider": {}, "key": FAKE},
+                 {"provider": "gemini", "key": 123456789012}, {"provider": "gemini", "key": [FAKE]}):
+        code, text = call(srv, body)
+        assert code == 400 and FAKE not in text
+    assert not (door[1] / "keys.sealed").exists()
+
+
+def test_the_page_sends_the_token_that_securax_open_hands_it():
+    page = (ROOT / "guiding-map" / "hub.html").read_text("utf-8")
+    assert "#door=" in page and "replaceState" in page and page.count("headers:auth(") == 2
+    assert 'keys_door.py" url' in (ROOT / "securax").read_text("utf-8")

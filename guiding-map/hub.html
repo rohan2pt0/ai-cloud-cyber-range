@@ -207,11 +207,15 @@
 /* AI keys (queue keys-in-command-center): write-only, sent to the door on this machine (governance/keys_door.py). Asked only when opened. */
 (function(){
   var box=document.getElementById("aiBox"), msg=document.getElementById("keymsg"), door="http://127.0.0.1:8137/keys";
+  /* the door's session token arrives after the # from ./securax open: keep it for this tab only and take it off the address */
+  var t=/^#door=([0-9a-f]{64})$/.exec(location.hash);
+  if(t){ sessionStorage.setItem("sx_door",t[1]); history.replaceState(null,"",location.pathname+location.search); }
+  function auth(h){ h["X-SecuRAX-Door"]=sessionStorage.getItem("sx_door")||""; return h; }
   function field(p){ return box.querySelector('input[data-provider="'+p+'"]'); }
   function shown(p,last4){ if(last4) field(p).placeholder="Saved, ends "+last4+". Paste to replace"; }
   box.addEventListener("toggle", function(){
     if(!box.open) return;
-    fetch(door,{cache:"no-store"}).then(function(r){ return r.json().then(function(j){
+    fetch(door,{cache:"no-store",headers:auth({})}).then(function(r){ return r.json().then(function(j){
       if(!r.ok) throw new Error(j.error);
       box.querySelectorAll("#aikeys input,#aikeys button").forEach(function(e){ e.disabled=false; });
       msg.textContent=""; Object.keys(j.providers).forEach(function(p){ shown(p,j.providers[p]); });
@@ -221,7 +225,7 @@
     var f=field(p), key=f.value.trim();
     if(!key){ msg.textContent="Paste the key first."; f.focus(); return; }
     msg.textContent="Saving…";
-    fetch(door,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:p,key:key})}).then(function(r){ return r.json().then(function(j){
+    fetch(door,{method:"POST",headers:auth({"Content-Type":"application/json"}),body:JSON.stringify({provider:p,key:key})}).then(function(r){ return r.json().then(function(j){
       if(!r.ok) throw new Error(j.error);
       f.value=""; shown(p,j.last4); msg.textContent="Saved. The model router is restarting with it; allow a minute.";
     }); }).catch(function(e){ msg.textContent=(e instanceof TypeError)?"Not saved: SecuRAX did not answer.":e.message; });

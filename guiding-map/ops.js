@@ -13860,7 +13860,8 @@
       take(n);
     });
     if (hab) [].slice.call(hab.children).forEach(function (n) {
-      if (n.matches(".gm-sign-today, .gm-call-today, .gm-friend-today")) {
+      // A call that is due stays in sight above the daily three: its Yes and No are one tap, never folded under Later.
+      if (n.matches(".gm-sign-today, .gm-friend-today")) {
         if (n.matches(".gm-sign-today") && /Habits slipping/i.test(n.textContent)) { n.parentNode.removeChild(n); return; }   // the habit card says it
         take(n);
       }

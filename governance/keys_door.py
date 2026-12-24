@@ -3,18 +3,22 @@
 A small write-only door on this machine only (127.0.0.1). The Command Center posts one key; it is sealed with the existing
 store (governance/keystore.py) and the router is restarted with it (`./securax keys apply`). No answer and no log ever
 carries a key: the page only learns the last 4 characters. `./securax up` starts it, `./securax down` stops it.
+Every read and write needs this run's session token (an owner-only file), which `./securax open` hands to the page.
 
     python3 governance/keys_door.py serve      what `./securax up` runs in the background
+    python3 governance/keys_door.py url PAGE   PAGE with the running door's token after the #, for `./securax open`
 """
 from __future__ import annotations
 
 import argparse
 import contextlib
+import hmac
 import io
 import json
 import os
 import pathlib
 import re
+import secrets
 import subprocess
 import sys
 import threading
@@ -40,6 +44,19 @@ def origin_ok(origin: str) -> bool:
     host = (o.hostname or "").lower()
     dom = (os.environ.get("SECURAX_DOMAIN") or "securax.localhost").strip().lower()
     return o.scheme in ("http", "https") and (host in _LOCAL or host == dom or host.endswith("." + dom))
+
+
+def token_path() -> pathlib.Path:
+    """The session token sits beside the sealed store, readable by the owner only."""
+    return keystore.store_path().with_name("keys-door.token")
+
+
+def page_url(page: str) -> str:
+    """The token rides after the #, which a browser never sends to any server."""
+    try:
+        return f"{page}#door={token_path().read_text().strip()}"
+    except OSError:
+        return page
 
 
 def hints() -> dict[str, str]:
@@ -76,7 +93,7 @@ def make_server(port: int = PORT, env_file: pathlib.Path = keystore.DEFAULT_ENV,
             if origin:
                 self.send_header("Access-Control-Allow-Origin", origin)
                 self.send_header("Access-Control-Allow-Methods", "GET, POST")
-                self.send_header("Access-Control-Allow-Headers", "Content-Type")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type, X-SecuRAX-Door")
                 self.send_header("Access-Control-Allow-Private-Network", "true")
                 self.send_header("Vary", "Origin")
             self.send_header("Cache-Control", "no-store")
@@ -94,26 +111,36 @@ def make_server(port: int = PORT, env_file: pathlib.Path = keystore.DEFAULT_ENV,
                 return ""
             return origin
 
+        def _owner(self, origin: str) -> bool:
+            """True when the request carries this run's session token (else 403 is already sent)."""
+            sent = self.headers.get("X-SecuRAX-Door", "").encode("latin-1", "replace")
+            if hmac.compare_digest(sent, self.server.token.encode()):
+                return True
+            self._send(403, {"error": "To paste a key, open this page with ./securax open on the machine that runs SecuRAX."}, origin)
+            return False
+
         def do_OPTIONS(self):
             if origin := self._caller():
                 self._send(204, None, origin)
 
         def do_GET(self):
-            if origin := self._caller():
+            if (origin := self._caller()) and self._owner(origin):
                 try:
                     self._send(200, {"providers": hints()}, origin)
                 except keystore.Locked:
                     self._send(503, {"error": "The saved keys are locked. Plug in the stick that holds the key file."}, origin)
 
         def do_POST(self):
-            if not (origin := self._caller()):
+            if not (origin := self._caller()) or not self._owner(origin):
                 return
             if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
                 return self._send(415, {"error": "Send JSON."}, origin)
             try:
                 length = int(self.headers.get("Content-Length", "0"))
                 doc = json.loads(self.rfile.read(length)) if 0 < length <= 2048 else {}
-                provider, key = doc.get("provider"), str(doc.get("key", "")).strip()
+                provider, key = doc.get("provider"), doc.get("key")
+                provider = provider if isinstance(provider, str) else None
+                key = key.strip() if isinstance(key, str) else ""
             except (ValueError, AttributeError):
                 provider, key = None, ""
             if provider not in NAMES or not _KEY.fullmatch(key):
@@ -135,13 +162,24 @@ def make_server(port: int = PORT, env_file: pathlib.Path = keystore.DEFAULT_ENV,
             if not (ROOT / "securax").exists():
                 raise SystemExit(0)
 
-    return Server(("127.0.0.1", port), Door)
+    srv = Server(("127.0.0.1", port), Door)        # bind first: a second start must not replace the running door's token
+    srv.token = secrets.token_hex(32)
+    try:
+        keystore._write_private(token_path(), srv.token + "\n")
+    except OSError:
+        srv.server_close()
+        raise
+    return srv
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["serve"])
-    ap.parse_args(argv)
+    ap.add_argument("cmd", choices=["serve", "url"])
+    ap.add_argument("page", nargs="?", default="")
+    args = ap.parse_args(argv)
+    if args.cmd == "url":
+        print(page_url(args.page))
+        return 0
     try:
         srv = make_server()
     except OSError:
