@@ -35,12 +35,17 @@ def test_the_build_and_its_temp_files_stay_inside_the_repository(tmp_path):
     for name in ("opencode",):
         (bin_ / name).write_text("#!/bin/sh\nexit 0\n")
         (bin_ / name).chmod(0o755)
+    # the gate's packages count as installed, so the script never reaches for the network here (the CI job has no ruff module)
+    mods = tmp_path / "mods"
+    mods.mkdir()
+    for name in ("fastapi", "httpx", "ruff"):
+        (mods / f"{name}.py").write_text("")
     git("init", "-q", "-b", "main", cwd=repo)
     git("add", "-A", cwd=repo)
     git("commit", "-qm", "base", cwd=repo)
     git("remote", "add", "origin", str(repo), cwd=repo)
     env = {k: v for k, v in os.environ.items() if k not in ("TMPDIR", "DELEGATE_BASE")}
-    env.update(PATH=f"{bin_}{os.pathsep}{env['PATH']}", SEEN=str(seen), DELEGATE_FORCE="1")
+    env.update(PATH=f"{bin_}{os.pathsep}{env['PATH']}", SEEN=str(seen), DELEGATE_FORCE="1", PYTHONPATH=str(mods))
 
     run = subprocess.run(["bash", "lifecycle/delegate_here.sh", "a task", "1"], cwd=repo, env=env, capture_output=True, text=True)
 
