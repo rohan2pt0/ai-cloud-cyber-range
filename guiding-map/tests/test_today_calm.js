@@ -78,6 +78,7 @@ setTimeout(async () => {
     A.window.eval("(function(){ S.daily[dKey(new Date())] = HABITS.map(function (h) { return h.id; }); store('sovS', S); })()");
     box = today(A);
     const done = [...box.querySelectorAll("details.gm-t2-done")];
+    for (let i = 0; i < 100 && done.some((x) => x.open); i++) await tick(50);   // seen for a moment, then folded (owner 2026-12-24)
     ok("all done: two one-line blocks, closed", done.length === 2 && done.every((x) => !x.open) && /Three small things: done/.test(done[0].textContent) && /Also today/.test(done[1].querySelector("summary").textContent), done.length);
     ok("…and every tick is still there to undo", done.length === 2 && done[0].querySelectorAll(".gm-d3 .tile").length === 3 && done[1].querySelectorAll(".gm-t2-chk").length === 2);
 

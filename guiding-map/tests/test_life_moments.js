@@ -344,7 +344,7 @@ if (!PART) gather(); else setTimeout(() => {
 
     // when will you do it: kept, and brought back kindly once
     ex.gmStepWhen("health:evening");
-    ok("the chosen time is shown", cardOf(ex).querySelector('[data-gm="gmStepWhen"][aria-pressed="true"]').textContent === "Evening");
+    ok("the chosen time is shown", /When: Evening/.test(cardOf(ex).textContent) && !!cardOf(ex).querySelector('[data-gm="gmStepWhenAgain"]'));
     ex.__at = START + DAY;
     ok("not done: it comes back kindly", /still waiting, and that is fine/.test(cardOf(ex).textContent));
     ex.__at = START + 2 * DAY;
