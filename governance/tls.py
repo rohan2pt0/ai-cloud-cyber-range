@@ -392,6 +392,12 @@ def _probes(internal: bool) -> str:
     return "".join(out)
 
 
+def _feed_location(up: str, extra: str) -> str:
+    """The private calendar link carries its token in the path: pass it to estate-sync and never write it to the edge's log."""
+    return (f"    location ^~ /sync/calendar/ {{\n        access_log off;\n        set $cf {up};\n{extra.replace('    ', '        ')}"
+            "        proxy_pass $cf;\n    }\n")
+
+
 def _down_page(label: str, name: str) -> str:
     """What a person sees when a service is not running: a sentence and the exact command, not a bare nginx 502."""
     cmd = f"./securax start {OPTIONAL[name][1]}" if name in OPTIONAL else "./securax up"
@@ -420,6 +426,7 @@ def render_device_ports(internal: bool = False) -> str:
     for path, name in (("/v1/", "api"), ("= /healthz", "api"), ("= /version", "api"), ("/sync", "sync")):
         u, extra = up[name]
         same_origin += f"    location {path} {{\n        set $so {u};\n{extra.replace('    ', '        ')}        proxy_pass $so;\n    }}\n"
+    same_origin += _feed_location(*up["sync"])
     chat_up, chat_extra = up["chat"]
     return f"""
 # Device port: the app for phones over Tailscale (tailscale serve -> https+insecure://127.0.0.1:{DEVICE_PORTS['hub']})
@@ -475,6 +482,7 @@ server {{
         names = f"{name}.{dom}" + (" localhost 127.0.0.1" if (internal and svc == "gateway") else "")
         probes = _probes(internal) if name == "hub" else ""
         down = ""
+        feed = _feed_location(up, extra) if name in ("hub", "sync") else ""
         if name != "hub" and name != "api":
             page = _down_page(label, name).replace("{dom}", dom)
             down = f"    error_page 502 503 504 /_down;\n    location = /_down {{ internal; default_type text/html; return 502 '{page}'; }}\n"
@@ -485,7 +493,7 @@ server {{
     http2 on;
     server_name {names};
     set $up {up};
-{extra}{probes}{down}    location / {{ proxy_pass $up; }}
+{extra}{probes}{down}{feed}    location / {{ proxy_pass $up; }}
 }}
 """)
     out.append(render_device_ports(internal))

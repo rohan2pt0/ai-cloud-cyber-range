@@ -1,0 +1,111 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//SecuRAX//Life OS calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Life OS rhythm
+BEGIN:VEVENT
+UID:securax-gm-quarter@local
+SEQUENCE:1
+DTSTAMP:20260101T000000
+DTSTART:20260103T100000
+DTEND:20260103T110000
+RRULE:FREQ=YEARLY;BYMONTH=1,4,7,10;BYDAY=1SA
+STATUS:CONFIRMED
+SUMMARY:Quarterly check-in (Life OS)
+DESCRIPTION:Open the Life OS > Today > Quarterly check-in: grade last quar
+ ter\, rate 8 areas (taps)\, pick up to 3 goals.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Quarterly check-in (Life OS)
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:securax-gm-monthly@local
+SEQUENCE:1
+DTSTAMP:20260101T000000
+DTSTART:20260104T100000
+DTEND:20260104T104500
+RRULE:FREQ=MONTHLY;BYDAY=1SU
+STATUS:CONFIRMED
+SUMMARY:Monthly review: money + After-Action Review
+DESCRIPTION:Money Date numbers\, then four questions: what did I plan\, wh
+ at happened\, why\, what will I change. Update goal progress (one tap per
+  result).
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Monthly review: money + After-Action Review
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:securax-gm-weekly@local
+SEQUENCE:1
+DTSTAMP:20260101T000000
+DTSTART:20260104T190000
+DTEND:20260104T192000
+RRULE:FREQ=WEEKLY;BYDAY=SU
+STATUS:CONFIRMED
+SUMMARY:Sunday Pulse (20 min)
+DESCRIPTION:Open Today: read 'This week\, worked out for you' and pick the
+  one change for next week.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Sunday Pulse (20 min)
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:securax-gm-tax@local
+SEQUENCE:1
+DTSTAMP:20260101T000000
+DTSTART:20260404T110000
+DTEND:20260404T123000
+RRULE:FREQ=YEARLY;BYMONTH=4;BYDAY=1SA
+STATUS:CONFIRMED
+SUMMARY:April tax lock-in
+DESCRIPTION:Choose the tax regime for the year\, plan the year's tax-savin
+ g investments\, collect Form 16 and AIS.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:April tax lock-in
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:securax-gm-annual@local
+SEQUENCE:1
+DTSTAMP:20260101T000000
+DTSTART:20260801T100000
+DTEND:20260801T140000
+RRULE:FREQ=YEARLY;BYMONTH=8;BYDAY=1SA
+STATUS:CONFIRMED
+SUMMARY:Annual overhaul
+DESCRIPTION:Insurance re-quote\, will and nominations\, property checks\, 
+ the hit-by-a-bus test with your partner.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Annual overhaul
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:securax-gm-holiday-list@local
+SEQUENCE:1
+DTSTAMP:20260101T000000
+DTSTART:20261212T100000
+DTEND:20261212T101500
+RRULE:FREQ=YEARLY;BYMONTH=12;BYDAY=2SA
+STATUS:CONFIRMED
+SUMMARY:Paste next year's holiday list
+DESCRIPTION:Your office's list for next year is usually out by now. Life O
+ S > Breaks > Your work calendars > paste it once\; every break recomputes
+ .
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Paste next year's holiday list
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
