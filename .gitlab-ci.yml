@@ -3,11 +3,13 @@
 # A private project needs Pages visibility set to "Everyone" (Deploy > Pages) so people can open it without signing in.
 variables:
   GIT_DEPTH: "0"          # the build info reads the commit history
+  SECURAX_REQUIRE_MINIFY: "1"   # never publish the readable code
 
 pages:
   image: python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
   script:
-    - apt-get update -qq && apt-get install -y --no-install-recommends git
+    - apt-get update -qq && apt-get install -y --no-install-recommends git nodejs npm
+    - npm ci --ignore-scripts --no-audit --no-fund --prefix tools/minify
     - pip install -r docs/requirements.txt
     - bash website/build.sh
     - rm -rf public && cp -r website public
