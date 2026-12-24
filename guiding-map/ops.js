@@ -525,6 +525,7 @@
           return;
         }
         S_("gm_sync_last", ymd() + " " + new Date().toTimeString().slice(0, 5));
+        gmPersonalFeedPublish();
         S_("gm_sync_fails", 0); S_("gm_sync_lastfail", ""); gmTouch("Synced (a copy went to the laptop)", "your estate");
         // The estate keeps a snapshot of the merged state for every day (so nobody has to remember to export a backup).
         return r.json().then(function (j) { if (j && j.snapshots) S_("gm_sync_snaps", { n: j.snapshots, latest: j.latest_snapshot }); }).catch(function () {});
@@ -9279,6 +9280,7 @@
     h += '<div class="gm-ops-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);font-weight:700" data-gm="gmQuarter">Quarterly check-in</button>'
       + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalendar" data-arg="rhythm">Add the rhythm to my calendar</button>'
       + subscribeHTML()
+      + personalFeedHTML()
       + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + gmHapticsOn() + '" data-gm="gmToggleHaptics">Haptics (a light tap feel): ' + (gmHapticsOn() ? "on" : "off") + '</button></div>';
     var cad = "";
     RITUALS.forEach(function (r) {
@@ -10271,6 +10273,55 @@
     var href = "webcal://" + location.host + location.pathname.replace(/[^\/]*$/, "") + "calendar.ics";
     return '<a class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-decoration:none;display:inline-flex;align-items:center;min-height:44px" href="' + esc(href) + '">Subscribe: dates stay current</a>';
   }
+  /* The private feed: the personal dates (renewals, the career plan, every dated item) on the person's own estate, read only
+     with a random token made here. It is kept under gm_private_ (never synced) and leaves only in the link the person copies. */
+  var FEED_K = "gm_private_cal_feed";
+  function feedCfg() { var c = cfg(); return c && c.url && (c.key || c.access) ? c : null; }
+  function feedURL(c) { return String(c.url).replace(/\/+$/, "") + "/calendar?user=" + encodeURIComponent(c.user); }
+  function personalFeedHTML() {
+    if (!feedCfg()) return "";
+    var b = '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" data-gm=';
+    return b + '"gmPersonalFeed">Copy my private dates link</button>' + (G(FEED_K, null) ? b + '"gmPersonalFeedOff">Turn the private link off</button>' : "");
+  }
+  window.gmPersonalFeedPublish = function () {
+    var c = feedCfg(), token = G(FEED_K, null); if (!c || !token) return Promise.resolve(false);
+    var plan = datedPlan(), ics = gmCalendarDatedICS();
+    return fetch(feedURL(c), { method: "PUT", headers: syncHeaders(c), body: JSON.stringify({ token: token, ics: ics }) }).then(function (r) {
+      if (!r.ok) return false;
+      // remember what each UID last said, so the next change raises SEQUENCE; written only when something differs (a write syncs)
+      var led = G("gm_cal_seq", {}), was = JSON.stringify(led);
+      datedRecord(led, plan, "", false);
+      if (JSON.stringify(led) !== was) S_("gm_cal_seq", led);
+      return true;
+    }).catch(function () { return false; });
+  };
+  window.gmPersonalFeed = function () {
+    var c = feedCfg(); if (!c) return;
+    var token = G(FEED_K, null);
+    if (!token) {
+      var raw = new Uint8Array(32); window.crypto.getRandomValues(raw);
+      token = btoa(String.fromCharCode.apply(null, raw)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      S_(FEED_K, token);
+    }
+    var base = new URL(c.url, location.href);
+    var link = "webcal://" + base.host + base.pathname.replace(/\/+$/, "") + "/calendar/" + token + ".ics";
+    gmPersonalFeedPublish().then(function (sent) {
+      if (!sent) { gmToast("Your estate did not answer, so no link was copied. Try again when it is on."); return; }
+      renderAll();
+      var shown = function () { window.prompt("Copy this private link into your calendar app (Add subscribed calendar). Anyone who has it can read your dates.", link); };
+      if (!navigator.clipboard) return shown();
+      navigator.clipboard.writeText(link).then(function () {
+        gmToast("Private link copied. In your calendar app, add it as a subscribed calendar. Anyone who has it can read your dates.");
+      }, shown);
+    });
+  };
+  window.gmPersonalFeedOff = function () {
+    var c = feedCfg(); if (!c) return;
+    fetch(feedURL(c), { method: "DELETE", headers: syncHeaders(c) }).then(function (r) {
+      if (!r.ok) throw new Error("refused");
+      localStorage.removeItem(FEED_K); renderAll(); gmToast("Private link turned off. The old link no longer works.");
+    }).catch(function () { gmToast("Your estate did not answer, so the link is still on. Try again when it is on."); });
+  };
   window.gmCalendar = function (group) {
     var ics = gmCalendarICS(group), n = rhythmEvents(group).length;
     try {
@@ -10429,7 +10480,7 @@
     });
     Object.keys(led).forEach(function (k) {                    // gone from the list: cancel it, once more, with its last words
       var o = led[k]; if (seen[k] || (group && o.g !== group) || o.x) return;
-      ev.push({ k: k, v: o.v + 1, s: "gone", e: { date: o.d, name: o.n, desc: "No longer on your list.", group: o.g }, cancel: true, gone: true });
+      ev.push({ k: k, v: o.s === "gone" ? o.v : o.v + 1, s: "gone", e: { date: o.d, name: o.n, desc: "No longer on your list.", group: o.g }, cancel: true, gone: true });
     });
     return ev.sort(function (a, b) { return a.k < b.k ? -1 : 1; });
   }
@@ -10447,9 +10498,14 @@
     L.push("END:VCALENDAR");
     return L.join("\r\n") + "\r\n";
   };
+  // A downloaded file sends a gone item once (sent); the subscribed feed keeps cancelling it, at the same SEQUENCE.
+  function datedRecord(led, plan, group, sent) {
+    var today = ymd();
+    plan.forEach(function (x) { led[x.k] = { s: x.s, v: x.v, d: x.e.date, n: String(x.e.name).slice(0, 120), g: x.e.group || group || "", x: x.gone && sent ? today : "" }; });
+  }
   window.gmCalendarDated = function (group) {
     var ics = gmCalendarDatedICS(group), plan = datedPlan(group), led = G("gm_cal_seq", {}), today = ymd();
-    plan.forEach(function (x) { led[x.k] = { s: x.s, v: x.v, d: x.e.date, n: String(x.e.name).slice(0, 120), g: x.e.group || group || "", x: x.gone ? today : "" }; });
+    datedRecord(led, plan, group, true);
     var keys = Object.keys(led);                                // bounded: forget what has been gone for over a year, and keep at most 500
     keys.forEach(function (k) { if (led[k].x && led[k].x < ymd(new Date(Date.now() - 365 * 864e5))) delete led[k]; });
     keys = Object.keys(led); if (keys.length > 500) keys.sort(function (a, b) { return (led[a].d || "") < (led[b].d || "") ? -1 : 1; }).slice(0, keys.length - 500).forEach(function (k) { delete led[k]; });

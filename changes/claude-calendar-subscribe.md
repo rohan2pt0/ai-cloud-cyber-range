@@ -1,1 +1,1 @@
-**Calendar subscribe link:** beside the rhythm download, "Subscribe: dates stay current" adds the same events (same UIDs) once from calendar.ics, served with the app.
+**Calendar subscribe link:** beside the rhythm download, "Subscribe: dates stay current" adds the same events (same UIDs) once from calendar.ics, served with the app. A paired device can also copy a private link with your own dates (renewals, career plan): read only with a random token made on the device, never logged, and turned off with one tap.

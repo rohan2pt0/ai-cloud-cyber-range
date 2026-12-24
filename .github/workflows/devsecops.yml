@@ -66,6 +66,8 @@ jobs:
       - name: Install jsdom
         working-directory: guiding-map
         run: npm ci || npm install
+      - name: Install estate-sync (the private calendar feed test runs against the real service)
+        run: pip install -r apps/estate-sync/requirements.txt
       - name: Build drift guard (index.html must equal `node build.js`)
         working-directory: guiding-map
         run: |

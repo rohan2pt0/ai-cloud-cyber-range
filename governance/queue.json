@@ -3257,7 +3257,7 @@
       "added": "2026-11-10",
       "due": "2026-12-08",
       "state": "open",
-      "next": "slice 1 done 2026-12-23: Subscribe link (webcal) to a public calendar.ics of the rhythm group, built by build.js, nothing personal. Next: per-person dated items or other groups need a tokened feed at the hub; threat model first",
+      "next": "slice 1 done 2026-12-23: Subscribe link (webcal) to a public calendar.ics of the rhythm group, built by build.js, nothing personal. Slice 2 2026-12-24: private tokened feed of the dated items at estate-sync /sync/calendar (threat model private-calendar-feed). Next: try it in a real calendar app on the phone (online behind Cloudflare Access a calendar app cannot reach it)",
       "merged": [
         "deadlines-in-calendar"
       ],
