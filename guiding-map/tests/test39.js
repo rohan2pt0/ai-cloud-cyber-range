@@ -36,11 +36,17 @@ const life = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'),
 
 // ── Vantage (OS kit) ───────────────────────────────────────────────────────
 const PFX = "osk:vantage:";
+const qnow = (() => { const n = new Date(); return n.getFullYear() + "-Q" + (Math.floor(n.getMonth() / 3) + 1); })();
+const vgoals = [{ id: "fg1", o: "Fake goal with results", area: "Risk", q: qnow, at: day(-30), krs: [
+  { t: "Fake result ahead", b: 0, g: 100, c: 80, u: "%", by: day(30), at: day(-1) },
+  { t: "Fake result behind", b: 0, g: 100, c: 10, u: "%", by: day(30), at: day(-1) }
+] }];
 const risks = [];
 for (let i = 1; i <= 10; i++) risks.push({ id: "fr" + i, risk: "Fake risk " + i, likelihood: String(1 + (i % 5)), impact: String(1 + ((i * 2) % 5)), status: "Open", due: day(30) });
 const van = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'vantage', 'index.html'), 'utf8'), { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/vantage/",
   beforeParse(w) { w.scrollTo = () => {}; w.fetch = () => Promise.resolve({ ok: false, status: 404, json: () => Promise.resolve({}) });
     w.localStorage.setItem(PFX + "profile", JSON.stringify({ name: "Fake", at: day(-10) }));
+    w.localStorage.setItem(PFX + "goals", JSON.stringify(vgoals));
     w.localStorage.setItem(PFX + "reg.risks", JSON.stringify(risks)); } });
 
 setTimeout(() => {
@@ -88,6 +94,15 @@ setTimeout(() => {
   const cl = main().querySelector("details.later");
   ok("Vantage Rhythm: reviews not yet due wait under 'Later (n)'", cl && !cl.open && /Later \(\d+\)/.test(cl.querySelector("summary").textContent));
   ok("Vantage Rhythm: one primary in view", primaries(vw, main(), "button.primary").length === 1);
+  K.go("goals");
+  const gp = primaries(vw, main(), "button.primary"), gf = main().querySelector(".card.hero");
+  ok("Vantage OKRs: exactly one primary in view", gp.length === 1 && /Update it/.test(gp[0].textContent), gp.map(b => b.textContent).join("|"));
+  ok("Vantage OKRs: the key result furthest behind its pace is in focus", gf && /Fake result behind/.test(gf.textContent) && !/Fake result ahead/.test(gf.textContent), gf && gf.textContent.slice(0, 200));
+  if (gp[0]) gp[0].click();
+  const gi = vw.document.activeElement;
+  ok("Vantage OKRs: 'Update it' puts the cursor on that key result", gi && gi.getAttribute("data-c") === "krSet" && gi.getAttribute("data-x") === "fg1|1", gi && gi.outerHTML.slice(0, 140));
+  const gl = main().querySelector("details.later");
+  ok("Vantage OKRs: the rest wait under 'Later (n)', closed", gl && !gl.open && /Later \(\d+\)/.test(gl.querySelector("summary").textContent));
   K.go("registers:risks");
   const vb = main().querySelector('[data-a="regVital"]');
   ok("Vantage register: a long list offers 'Show only the vital few (80/20)'", vb && /vital few/.test(vb.textContent));
