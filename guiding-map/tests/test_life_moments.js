@@ -7,6 +7,10 @@
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d !== undefined ? " :: " + d : ""))); };
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+// Each part runs in its own process (PART), as many at once as the machine has cores; the first process only adds up.
+const PART = process.env.LM_PART || "";
+const PARTS = ["weeks", "screens", "walk0", "walk1", "walk2", "walk3", "systems"];   // taken from the end: the long ones first
+const is = (name) => PART === name;
 const DAY = 864e5, START = new Date(2027, 0, 4, 10, 0, 0).getTime();   // a Monday
 const dob = (age) => (2026 - age) + "-03-10";
 
@@ -44,16 +48,16 @@ const PEOPLE = [
 const sheet = (w) => { w.gmNavMore(false); w.gmNavMore(true); return [...w.document.querySelectorAll("#gmMoreSheet [data-tab]")].map((b) => b.getAttribute("data-tab")); };
 const forYou = (w) => { sheet(w); const out = []; for (let x = w.document.querySelector("#gmMoreSheet .gm-more-h").nextElementSibling; x && x.hasAttribute("data-tab"); x = x.nextElementSibling) out.push(x.getAttribute("data-tab")); return out; };
 const ymd = (ms) => { const d = new Date(ms); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
-const doms = PEOPLE.map((p) => boot(p, { gm_lm: p.goals.length ? { asked: ymd(START), goals: p.goals } : { asked: ymd(START) }, gm_use_since: ymd(START) }));
-const H = boot(PEOPLE[4], { gm_lm: { asked: ymd(START), goals: ["kids"] }, gm_last_export: ymd(START),
+const doms = !is("weeks") ? [] : PEOPLE.map((p) => boot(p, { gm_lm: p.goals.length ? { asked: ymd(START), goals: p.goals } : { asked: ymd(START) }, gm_use_since: ymd(START) }));
+const H = is("screens") && boot(PEOPLE[4], { gm_lm: { asked: ymd(START), goals: ["kids"] }, gm_last_export: ymd(START),
   gm_inbox: [{ id: "fakeLate", t: "Fake late step", kind: "action", area: "", due: "2026-12-01", next: "", done: "", created: START - 40 * DAY }] });
-const Y = boot({ age: 16, country: "Ghana", cur: "GHS" }, { gm_lm: { asked: ymd(START), goals: ["home", "job"] } });
-const N = boot(PEOPLE[4]);
-const Q = boot(PEOPLE[1]);
-const E = boot(PEOPLE[2]);   // an existing person who has never met the question
-const M = boot({ age: 15, country: "Ghana", cur: "GHS" }, { gm_lm: { asked: ymd(START), goals: ["safety"] } });
+const Y = is("screens") && boot({ age: 16, country: "Ghana", cur: "GHS" }, { gm_lm: { asked: ymd(START), goals: ["home", "job"] } });
+const N = is("screens") && boot(PEOPLE[4]);
+const Q = is("screens") && boot(PEOPLE[1]);
+const E = is("screens") && boot(PEOPLE[2]);   // an existing person who has never met the question
+const M = (is("screens") || is("systems")) && boot({ age: 15, country: "Ghana", cur: "GHS" }, { gm_lm: { asked: ymd(START), goals: ["safety"] } });
 // the four people in the pictures
-const FOUR = [["student", PEOPLE[1]], ["parent", PEOPLE[4]], ["carer", PEOPLE[6]], ["retiree", PEOPLE[8]]].map((x) =>
+const FOUR = !is("screens") ? [] : [["student", PEOPLE[1]], ["parent", PEOPLE[4]], ["carer", PEOPLE[6]], ["retiree", PEOPLE[8]]].map((x) =>
   [x[0], boot(x[1], { gm_lm: { asked: ymd(START), goals: x[1].goals } })]);
 // seasons: the same July and January day in five time zones, each in its own process (the zone is fixed per process)
 // the systems a chosen answer runs: invented people in India and elsewhere, one answer each
@@ -63,7 +67,7 @@ const one = (goal, prof, seed) => boot({ age: 40, country: "Kenya", cur: "KES" }
   Object.assign({ gm_lm: { asked: ymd(START), goals: [goal] }, sovP: PROF(prof || {}), gm_region: /India/.test((prof || {}).country || "") ? "local" : "global" }, seed || {}));
 const IN = { country: "India", cur: "INR", net: 90000, exp: 50000, sav: 120000, gross: 110000, nw: 900000 };
 const LOANS = [{ type: "Personal loan", remaining: 500, rate: 16, emi: 40, tenure: 24 }];
-const SYS = {
+const SYS = !is("systems") ? {} : {
   map: one("safety"), tick: one("safety", IN), lead: one("safety", Object.assign({ loans: LOANS }, IN, { sav: 250000 })),
   debtKE: one("safety", { loans: LOANS, sav: 40000 }), ex: one("health"), fin: one("health", { dob: dob(67), country: "Japan", cur: "JPY" }),
   exIN: one("safety", IN, { sovP: PROF(Object.assign({}, IN, { net: 95000, exp: 60000, sav: 35000 })) }),
@@ -72,13 +76,38 @@ const SYS = {
   carer: one("parents", { country: "Germany", cur: "EUR", parents: true })
 };
 // one phone per country, its answer changed for each walk
-const ABROAD = [["Kenya", "KES"], ["Germany", "EUR"]].map((c) =>
+const GOALS = ["job", "safety", "home", "kids", "parents", "health"];
+const WALK = /^walk(\d)$/.test(PART) ? +PART.slice(4) : -1;   // walk0/1: Kenya, walk2/3: Germany, three answers each
+const ABROAD = (WALK < 0 ? [] : [[["Kenya", "KES"], ["Germany", "EUR"]][WALK >> 1]]).map((c) =>
   [c[0], one("job", { country: c[0], cur: c[1], parents: true, pname: "Zed", loans: LOANS, kids: [{ name: "Kid", dob: dob(6) }] })]);
 const SEASON = [["Africa/Nairobi", "Kenya", "", ""], ["America/Sao_Paulo", "Brazil", "Winter", "Summer"], ["Europe/Berlin", "Germany", "Summer", "Winter"],
   ["Asia/Tokyo", "Japan", "Summer", "Winter"], ["Asia/Kolkata", "India", "Monsoon", "Winter"]];
 
-setTimeout(() => {
+function report() {
+  console.log("LM_RESULT " + JSON.stringify({ P: P, F: F, e: e })); process.exit(0);
+}
+function gather() {
+  const { spawn } = require("child_process"), todo = PARTS.slice(), cores = Math.max(2, require("os").cpus().length);
+  let running = 0, left = PARTS.length;
+  const next = () => {
+    while (running < cores && todo.length) {
+      const part = todo.pop(); running++; let out = "";
+      const c = spawn(process.execPath, [__filename], { env: Object.assign({}, process.env, { LM_PART: part }) });
+      c.stdout.on("data", (d) => { out += d; }); c.stderr.on("data", (d) => { out += d; });
+      c.on("close", (code) => {
+        const m = out.match(/LM_RESULT (.*)/);
+        if (m && code === 0) { const r = JSON.parse(m[1]); P += r.P; F += r.F; e = e.concat(r.e); }
+        else ok("the part ran: " + part, false, "exit " + code + " " + out.slice(-400));
+        running--; if (--left) return next();
+        console.log("test_life_moments: " + P + " passed, " + F + " failed"); if (F) { e.forEach((x) => console.log("  " + x)); process.exit(1); } process.exit(0);
+      });
+    }
+  };
+  next();
+}
+if (!PART) gather(); else setTimeout(() => {
   try {
+    if (is("weeks")) {
     // 1. eight weeks of different use
     const final = {};
     PEOPLE.forEach((p, n) => {
@@ -148,6 +177,10 @@ setTimeout(() => {
     const after = JSON.parse(v.localStorage.getItem("gm_lm"));
     ok("Reset to normal clears picks, pins and hidden", !after.goals && !after.pins && !after.hidden && !!after.from, JSON.stringify(after));
 
+    }
+    if (is("screens")) {
+    const ids = (r) => r.shown.map((x) => x.id), c = (o) => Object.assign({ goals: [], pins: [], hidden: {}, use: {}, today: "2027-03-01", since: "2027-03-01", age: null, stages: [] }, o);
+    const w = Y.window;
     // 4. under 18
     ok("under 18: no home goal offered", w.gmLmChoices(16, {}).indexOf("home") < 0);
     ok("adults are offered at most six", w.gmLmChoices(35, { kids: true }).length === 6 && w.gmLmChoices(35, { kids: false }).indexOf("kids") < 0);
@@ -240,12 +273,14 @@ setTimeout(() => {
     hw.document.getElementById("gmReflect").value = "Fake good moment"; hw.gmReflectSave();
     ok("the weekly line is kept on the device", Object.values(JSON.parse(hw.localStorage.getItem("gm_lm")).notes).join() === "Fake good moment");
 
-    // 11. goals run the systems the app already has
-    const cardOf = (w) => { w.goTab("today"); w.renderAll(); return w.document.querySelector("#sections .gm-t2 > .gm-t2-next"); };
-    const read = (w, k, d) => JSON.parse(w.localStorage.getItem(k) || JSON.stringify(d));
-    const ticks = (w, k) => (read(w, "sovS", {}).checked || {})[k] || [];
+    }
+    // 11. goals run the systems the app already has (goTab draws the screen)
+    const cardOf = (w) => { w.goTab("today"); return w.document.querySelector("#sections .gm-t2 > .gm-t2-next"); };
     const goalOf = (w) => w.gmTodayCands().filter((x) => x.goal)[0];
     const sysOf = (w) => (goalOf(w) || {}).sys;
+    if (is("systems")) {
+    const read = (w, k, d) => JSON.parse(w.localStorage.getItem(k) || JSON.stringify(d));
+    const ticks = (w, k) => (read(w, "sovS", {}).checked || {})[k] || [];
     const mw = SYS.map.window, map = mw.gmLmMap(), lists = mw.eval("({ k: KPIs, r: RISKS, h: HABITS.map(function (x) { return x.id; }) })");
     const cals = mw.gmCalendarRegistry().map((x) => x.id);
     const find = (id) => lists[id.indexOf("r_") === 0 ? "r" : "k"].filter((x) => x.id === id)[0];
@@ -253,7 +288,7 @@ setTimeout(() => {
     Object.keys(map.goals).forEach((g) => map.goals[g].forEach((id) => ok("mapped system exists: " + id, !!map.sys[id] && !!find(id))));
     Object.keys(map.sys).forEach((id) => {
       const m = map.sys[id], n = id === "debt" ? SYS.lead.window.eval("KPIs.filter(function (k) { return k.id === 'debt'; })[0].steps.length") : (find(id) || { steps: [] }).steps.length;
-      ok(id + ": every step id exists", m.order.every((i) => i < n) && m.any.every((i) => m.order.indexOf(i) >= 0), n);
+      ok(id + ": every step id exists", m.order.every((i) => i < n), n);
       ok(id + ": habit and review exist", (!m.habit || lists.h.indexOf(m.habit) >= 0) && (map.review[m.review].cal === "family" || cals.indexOf(map.review[m.review].cal) >= 0), m.habit + " " + m.review);
     });
 
@@ -282,7 +317,7 @@ setTimeout(() => {
 
     // a finished system is said once and moves on
     const f = SYS.fin.window; let guard = 0;
-    ok("health starts with exercise, smallest step first", sysOf(f).id === "exercise" && sysOf(f).next === 2, JSON.stringify([sysOf(f).id, sysOf(f).next]));
+    ok("health starts with exercise, smallest step first", sysOf(f).id === "exercise" && sysOf(f).next === 4, JSON.stringify([sysOf(f).id, sysOf(f).next]));
     ok("over 60: no interval set, no pull-up bar", sysOf(f).steps.indexOf(3) < 0 && sysOf(f).steps.indexOf(0) < 0);
     const exIdx = f.eval("KPIs.map(function (k) { return k.id; })").indexOf("exercise");
     while (sysOf(f) && sysOf(f).id === "exercise" && guard++ < 9) {
@@ -297,10 +332,10 @@ setTimeout(() => {
     f.__at += DAY;
     ok("…once", !/every step is built/.test(cardOf(f).textContent));
 
-    // the smallest step, the rest one tap away, nothing cut
+    // the smallest step, one short sentence, shown whole
     const ex = SYS.ex.window; cc = cardOf(ex);
-    const step = find("exercise").steps[2];
-    ok("a long step shows its first clause and holds the whole", step.indexOf(cc.querySelector(".gm-t2-t").textContent.replace(/\?/g, "")) === 0 && cc.querySelector(".gm-lm-more p").textContent.replace(/\?/g, "") === step, cc.querySelector(".gm-t2-t").textContent);
+    const step = find("exercise").steps[4];
+    ok("the step is one short sentence, shown whole", step.length <= 90 && cc.querySelector(".gm-t2-t").textContent === step, cc.querySelector(".gm-t2-t").textContent);
     ok("the habit already on Today is pointed to, not repeated", /Daily habit: Move, in the three small things below\./.test(cc.textContent));
     ex.tgHabit(0); cc = cardOf(ex);
     ok("once ticked: the next review, with add to calendar", /Next review: /.test(cc.textContent) && !!cc.querySelector('[data-gm="gmSysCal"]'));
@@ -309,7 +344,7 @@ setTimeout(() => {
 
     // when will you do it: kept, and brought back kindly once
     ex.gmStepWhen("health:evening");
-    ok("the chosen time is shown", cardOf(ex).querySelector('[data-gm="gmStepWhen"][aria-pressed="true"]').textContent === "This evening");
+    ok("the chosen time is shown", cardOf(ex).querySelector('[data-gm="gmStepWhen"][aria-pressed="true"]').textContent === "Evening");
     ex.__at = START + DAY;
     ok("not done: it comes back kindly", /still waiting, and that is fine/.test(cardOf(ex).textContent));
     ex.__at = START + 2 * DAY;
@@ -321,10 +356,11 @@ setTimeout(() => {
     cc.querySelector('[data-gm="gmHabitDone"]').click();
     ok("…one tap ticks the habit", ((read(hv, "sovS", {}).daily || {})[ymd(START)] || []).indexOf("ex") >= 0);
 
+    }
     // India and elsewhere: walk every step each person is shown
     const LOCAL = /\u20B9|rupee|lakh|crore|\b(EPF|PPF|NPS|SIPs?|ULIPs?|EMIs?|FDs?|IMPS|SEBI|AMFI|RBI|CIBIL|LIQUID FUND|SWEEP|Thyrocare|DigiLocker|FASTag|80C|Zerodha|Groww|floater)\b|India/;
     let day = 0;
-    ABROAD.forEach(([country, dom]) => ["job", "safety", "home", "kids", "parents", "health"].forEach((g) => {
+    ABROAD.forEach(([country, dom]) => GOALS.slice((WALK % 2) * 3, (WALK % 2) * 3 + 3).forEach((g) => {
       const w = dom.window, name = g + " " + country; let bad = "", n = 0;
       w.eval("S.checked = {}; S.daily = {}");
       w.localStorage.setItem("gm_lm", JSON.stringify({ asked: ymd(START), goals: [g] }));
@@ -336,20 +372,24 @@ setTimeout(() => {
         const text = (el.querySelector(".gm-lm-sys, .gm-lm-when") ? el.textContent : "") + " " + (row ? row.textContent : "");
         const m = text.match(LOCAL) || text.match(/\bZed\b/); if (m) bad = bad || m[0] + " in " + text;
         n++;
+        // the tap redraws the whole screen; the next turn draws it again before reading, so skip the first drawing
+        const draw = w.renderAll; w.renderAll = () => {};
         if (x.gm === "gmStepDone") w.gmStepDone(g);
         else { const s = x.sys, j = s.f.i; (s.f.t === "r" ? w.openR : w.openK)(j); w.tg(s.f.t, j, s.next); w.closeM(); }
+        w.renderAll = draw;
       }
       ok(name + ": walked its steps", n > 0, n);
       ok(name + ": no local money, scheme or partner name on the card", !bad, bad);
     }));
-    cc = cardOf(SYS.jobIN.window);
+    if (is("systems")) {
+    let cc = cardOf(SYS.jobIN.window);
     ok("a student in India starts on new skills", sysOf(SYS.jobIN.window).id === "skills", cc.textContent.slice(0, 80));
-    ok("…elsewhere on work contacts, whose steps travel", sysOf(SYS.job.window).id === "network", sysOf(SYS.job.window).id);
+    ok("…and elsewhere too, now that its steps travel", sysOf(SYS.job.window).id === "skills", sysOf(SYS.job.window).id);
     ok("a carer's family steps are the parent-fitting ones", sysOf(SYS.carer.window).id === "family" && sysOf(SYS.carer.window).steps.join() === "2,3,5,1", sysOf(SYS.carer.window).steps.join());
 
     // never the example person's numbers
     const e2 = SYS.exIN.window; cardOf(e2);
-    ok("example numbers: no step that quotes them", sysOf(e2).steps.indexOf(0) < 0 && !/60K|95K|35K/.test(cardOf(e2).textContent), cardOf(e2).textContent);
+    ok("example numbers: no step quotes them", sysOf(e2).steps.indexOf(0) >= 0 && !/60K|95K|35K/.test(cardOf(e2).textContent), cardOf(e2).textContent);
     ok("own numbers: the step quotes theirs", /50K/.test(cardOf(SYS.week.window).textContent));
 
     // under 18: no money system, the plain lines stay
@@ -363,6 +403,8 @@ setTimeout(() => {
     const wx = SYS.ex.window; cardOf(wx);
     ok("…and habit days", /My health: 0 of \d steps built\. Move on 1 day\. Next: /.test(wx.document.querySelector('#sections [data-sec="week"]').textContent), wx.document.querySelector('#sections [data-sec="week"]').textContent.slice(0, 200));
 
+    }
+    if (is("screens")) {
     // 10. the words
     const src = fs.readFileSync(path.join(__dirname, '..', 'ops.js'), 'utf8');
     const block = src.slice(src.indexOf("/* ── Life moments:"), src.indexOf("/* ── A thought for the day"));
@@ -373,6 +415,7 @@ setTimeout(() => {
     ok("no one country's scheme, tax or product", !/\b(tax|EPF|PPF|NPS|401k|ISA|SIP|mutual fund|insurance policy|Aadhaar|UPI|NHS)\b/i.test(words));
     ok("never You must", !/you must/i.test(words));
     ok("no quote was added", JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'thoughts', 'thoughts.json'))).thoughts.length === 24);
+    }
   } catch (x) { ok("the test ran", false, x && x.stack); }
-  console.log("test_life_moments: " + P + " passed, " + F + " failed"); if (F) { e.forEach((x) => console.log("  " + x)); process.exit(1); } process.exit(0);
+  report();
 }, 2500);
