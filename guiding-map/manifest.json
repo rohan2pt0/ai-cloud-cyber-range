@@ -1,23 +1,23 @@
 {
-  "name": "The Guiding Map",
+  "name": "Guiding Map",
   "short_name": "Guiding Map",
-  "description": "Personal operating system: eight pillars, antifragility index, daily habits, risk shield.",
+  "description": "One calm place for your day, your goals, your money and your family. It stays on your device.",
   "start_url": "./",
   "scope": "./",
   "share_target": { "action": "./share-in", "method": "GET", "params": { "title": "st", "text": "sx", "url": "su" } },
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b1a2e",
-  "theme_color": "#0d1f35",
+  "background_color": "#2a1aa0",
+  "theme_color": "#2a1aa0",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "path-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "path-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
@@ -30,7 +30,7 @@
       "url": "./?do=ex",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "path-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -42,7 +42,7 @@
       "url": "./?do=mf",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "path-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -54,7 +54,7 @@
       "url": "./?do=fm",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "path-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -66,7 +66,7 @@
       "url": "./?do=note",
       "icons": [
         {
-          "src": "icon-192.png",
+          "src": "path-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }

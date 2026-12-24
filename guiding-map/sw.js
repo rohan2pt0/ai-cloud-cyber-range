@@ -10,8 +10,9 @@ const SHELL = [
   "./features.js",
   "./manifest.json",
   "./hub.webmanifest",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./path-192.png",
+  "./path-512.png",
+  "./path-badge.png"
 ];
 
 // ---- Access-aware install: never let a redirect poison the precache ----
@@ -131,8 +132,8 @@ self.addEventListener("push", e => {
   try { if (e.data) d = Object.assign(d, e.data.json()); } catch (err) {}
   e.waitUntil(self.registration.showNotification(d.title, {
     body: d.body,
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
+    icon: "./path-192.png",
+    badge: "./path-badge.png",
     tag: d.tag || "gm-nudge",
     renotify: false,
     data: { url: d.url || "./" }
