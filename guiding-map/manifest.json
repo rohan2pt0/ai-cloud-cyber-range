@@ -7,8 +7,8 @@
   "share_target": { "action": "./share-in", "method": "GET", "params": { "title": "st", "text": "sx", "url": "su" } },
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#090809",
-  "theme_color": "#090809",
+  "background_color": "#05070e",
+  "theme_color": "#05070e",
   "icons": [
     {
       "src": "light-192.png",

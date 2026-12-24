@@ -24,18 +24,18 @@ ok("it comes before the app's own styles and code", from > 0 && from < 30000, fr
 ok("it names no person and fetches only its own picture", !/fetch\(|https?:|sovP|url\((?!data:image\/webp|first-light\.webp)/.test(scene));
 ok("only transform and opacity move, so it is smooth while the app loads", !/@keyframes[^}]*\{[^}]*(width|height|top|left|dashoffset|filter)/.test(scene));
 ok("it is still for a person who asks for less motion", /prefers-reduced-motion:reduce\)\{#gmOpen/.test(scene));
-ok("night comes first, then the sun", !!el(open({})).querySelector(".night + .dawn"));
+ok("it starts from the icon's own picture, which flies to the sun of the full view", !!el(open({})).querySelector("img.orb + .v .dawn") && /px$/.test(el(open({})).style.getPropertyValue("--x")));
 ok("no point is lit before anything is done", lit(open({})) === 0);
 ok("a point for each small thing done today, other habits not counted", lit(open({ done: ["ex", "fm", "read"] })) === 2);
 ok("a locked app shows no point lit", lit(open({ done: ["ex", "mf", "fm"], lock: { v: 1 } })) === 0);
 ok("a lock that is off does not hide them", lit(open({ done: ["ex"], lock: { off: true } })) === 1);
 ok("damaged saved data still opens", !!el(open({ raw: "{not json" })));
-ok("the home-screen colour and the first frame are the same", JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).background_color === "#090809" && /background:#090809/.test(scene));
+ok("the home-screen colour and the first frame are the same", JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).background_color === "#05070e" && /background:#05070e/.test(scene));
 const ready = (w) => { const n = w.document.createElement("div"); n.id = "gmNav"; w.document.body.appendChild(n); w.document.documentElement.classList.remove("gm-booting"); };
 const first = open({}), stale = open({ seen: "2026-12-24" });
 ok("the first open of a day plays the sunrise, and the day is remembered", !el(first).classList.contains("again") && JSON.parse(first.localStorage.getItem("gm_open_day")) === "2026-12-25");
 ok("yesterday's does not count", !el(stale).classList.contains("again"));
-ok("a later open that day has the sun up from the first frame", el(open({ seen: "2026-12-25" })).classList.contains("again") && /\.again \.dawn[^{]*\{animation:none;opacity:1/.test(scene));
+ok("a later open that day has the sun up from the first frame", el(open({ seen: "2026-12-25" })).classList.contains("again") && /\.again \.orb\{animation:none\}#gmOpen\.again \.v[^{]*\{animation:gmoIn \.22s/.test(scene));
 ok("less motion: the sun is simply up", el(open({ calm: true })).classList.contains("again"));
 ready(first);
 const w = open({ seen: "2026-12-25" }), tap = open({});
@@ -44,7 +44,7 @@ ok("a tap lets the person in", el(tap).classList.contains("out"));
 setTimeout(() => {
   ok("it waits while the first screen is not ready", !!el(w) && !el(w).classList.contains("out"));
   ok("the first open waits for the sun even when the app is ready", !!el(first) && !el(first).classList.contains("out"));
-  el(first).querySelector(".dawn").dispatchEvent(new first.Event("animationend"));
+  el(first).querySelector(".name").dispatchEvent(new first.Event("animationend"));
   ready(w);
   until(() => !el(w), () => {
     ok("a later open leaves as soon as the first screen is ready", !el(w));

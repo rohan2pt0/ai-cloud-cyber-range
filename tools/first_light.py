@@ -8,7 +8,7 @@ a photographer's choice, not physics: the city lights and moonlight are brighten
 
 Run it only to change the picture (needs numpy, scipy and Pillow; none is needed to build or run the app):
     python3 tools/first_light.py fetch WORKDIR      the maps (about 20 MB)
-    python3 tools/first_light.py draw WORKDIR       dawn.png, night.png and icon.png (several minutes)
+    python3 tools/first_light.py draw WORKDIR       dawn.png, icon-raw.png and icon.png (several minutes)
 """
 import sys
 from multiprocessing import Pool
@@ -144,14 +144,25 @@ def fetch():
     fine.save("hi.png")
 
 
+def melt(name, out, bg=(5, 7, 14), a=.25, b=.425):
+    """Dissolve the icon into the app's opening colour (#05070e) before any phone's icon mask cuts it, so its splash shows no edge."""
+    x = np.asarray(Image.open(name).convert("RGB")).astype(float)
+    n = x.shape[0]
+    Y, X = np.mgrid[0:n, 0:n] / (n - 1.)
+    t = np.clip((np.hypot(X - .5, Y - .5) - a) / (b - a), 0, 1)
+    k = (1 - t * t * (3 - 2 * t))[..., None]
+    noise = (np.random.default_rng(1).random((n, n, 1)) - .5) * (k > 0)
+    Image.fromarray(np.clip(np.array(bg) + (x - bg) * k + noise, 0, 255).round().astype("uint8")).save(out)
+
+
 def draw():
-    for name, air, sun, w, h in (("dawn", 3., 1., 1440, 3120), ("night", .10, 0., 720, 1560)):
-        C = cam(w, h, 17.5, 64.5, 1150, 84, 50, .545, sun_up=.42)
-        C.city, C.moon, C.air = 1.15, .022, air
-        save(render(C, 2, exposure=1.7, sun=sun, stars=sun), name + ".png")
+    C = cam(1440, 3120, 17.5, 64.5, 1150, 84, 50, .545, sun_up=.42)
+    C.city, C.moon, C.air = 1.15, .022, 3.
+    save(render(C, 2, exposure=1.7), "dawn.png")
     C = cam(1024, 1024, 20, 70, 2600, 85, 70, .40, sun_x=9, sun_up=.85, roll=-18)
     C.city, C.moon, C.air = 2.2, .036, 7.
-    save(render(C, 2, exposure=2.0, stars=0, bloom=1.7, sun=1.5), "icon.png")
+    save(render(C, 2, exposure=2.0, stars=0, bloom=1.7, sun=1.5), "icon-raw.png")
+    melt("icon-raw.png", "icon.png")
 
 
 if __name__ == "__main__":
