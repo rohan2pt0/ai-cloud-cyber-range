@@ -164,7 +164,7 @@
       "added": "2026-12-05",
       "due": "2026-12-20",
       "state": "open",
-      "next": "owner reads the offer letter and code of conduct for outside business, IP assignment and conflict clauses; asks HR or a lawyer if unsure before 2027-01-01; decide public repo, product and patent plans accordingly (private, owner only)"
+      "next": "owner checks any work agreements for outside business, IP assignment and conflict clauses; asks a lawyer if unsure; decide public repo, product and patent plans accordingly (private, owner only)"
     },
     {
       "id": "maintenance-mode",
