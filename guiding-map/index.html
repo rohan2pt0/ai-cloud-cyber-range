@@ -2573,6 +2573,31 @@ function renderMap(E){
   // top KAI not done today
   var pend=HABITS.filter(function(h){return todayChecks().indexOf(h.id)<0;});
   var h='<div class="section active">';
+  // ONE NEXT ACTION leads the Map (queue calm-map, one-open-action); any other waits under Later (n).
+  var moves=[];
+  if(topKRI){
+    // Life cover per person (owner 2026-12-16, after #712): each earner's own need and cover from gmLifeCover, the one source the
+    // Money hero reads; the biggest gap is the larger personal gap, never the household's cover against one person's need.
+    var lives=topKRI.id==="r_life"&&window.gmLifeCover?gmLifeCover(P):[];
+    if(lives.length){
+      var esc1=function(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); };
+      var big=lives.slice().sort(function(x,y){return y.gap-x.gap;})[0], me=function(x){return x.key==="me";};
+      var head=big.gap>0?(me(big)?"Your":esc1(big.name)+"’s")+" life cover is "+money(big.gap)+" short":"Each of you has the life cover you need";
+      var rows=lives.map(function(x){ return '<div class="gm-pl-who" data-who="'+x.key+'">'+(me(x)?"You need ":esc1(x.name)+" needs ")+money(x.need)+(me(x)?" and have ":" and has ")+money(x.have)+(x.gap>0?" · "+money(x.gap)+" short":" · covered")+'</div>'; }).join("");
+      var how=lives.map(function(x){ return '<div data-who="'+x.key+'">'+(me(x)?"You":esc1(x.name))+": "+(window.GM_TERM_YEARS||10)+" years of pay before tax "+money(x.base)+(x.loans>0?" + loans "+money(x.loans):"")+" = "+money(x.need)+"; cover held "+money(x.have)+".</div>"; }).join("")
+        +'<div>A loan the partner pays sits on the partner’s need; every other loan stays on the first earner’s. A policy counts for the person it covers.</div>';
+      moves.push('<div class="kc behind gm-pl-life"><div class="ab"></div><div class="kl">\uD83D\uDEE1 Close your biggest gap</div><div class="sys-prog" style="margin-top:6px"><b>'+head+'</b></div>'
+        +'<div class="sys-prog" style="margin-top:4px">'+rows+'</div>'
+        +'<details class="gm-pl-how" style="margin-top:6px"><summary>How we worked this out</summary><div class="sys-prog" style="margin-top:4px">'+how+'</div></details>'
+        +'<button type="button" class="btn-sm" style="margin-top:8px" data-gm="gmNavGo" data-arg="risk">Open the Shield</button></div>');
+    } else {
+    var coverTxt='only '+sysPct(topKRI,"r")+'% covered';
+    moves.push('<div class="kc behind" onclick="curTab=\'risk\';renderAll();window.scrollTo(0,0)"><div class="ab"></div><div class="kl">\uD83D\uDEE1 Close your biggest gap (risk signal)</div><div class="sys-prog" style="margin-top:6px">'+topKRI.label+' — '+coverTxt+'. Tap to open the Shield.</div></div>');
+    }
+  }
+  if(pend.length) moves.push('<div class="kc caution" onclick="curTab=\'today\';renderAll();window.scrollTo(0,0)"><div class="ab"></div><div class="kl">\u2600 Do today (activity)</div><div class="sys-prog" style="margin-top:6px">'+pend.length+' leading action(s) pending: '+pend.map(function(h){return h.name;}).slice(0,3).join(", ")+'. Tap for Today.</div></div>');
+  if(moves.length) h+='<div class="cat-t">\u26A1 Your next move</div><div class="grid">'+moves[0]+'</div>';
+  if(moves.length>1) h+='<details class="gm-later" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:800;font-size:13px;min-height:44px;display:flex;align-items:center">Later ('+(moves.length-1)+')</summary><div class="grid">'+moves.slice(1).join("")+'</div></details>';
   // NORTH STAR HERO
   // The North Star (owner 2026-11-15: the signature tile people remember). A watch-bezel dial: the score's arc cut in its
   // band's gemstone (ruby, amber resin, emerald), the north star glowing at the arc's tip, two gold ticks where fragile turns
@@ -2606,35 +2631,12 @@ function renderMap(E){
     +subRow("Recovery · bounce back",AF.recovery,"25% of the score"+(AF.savUnknown?" · saving not known yet":""))
     +'</div></div>';
   // the metric stack
-  h+='<div class="cat-t">\uD83D\uDCD0 The instrument panel — how every metric connects</div><div class="stack">';
+  h+='<details class="gm-numbers" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:800;font-size:13px;min-height:44px;display:flex;align-items:center">How the numbers come about</summary><div class="stack">';
   METRIC_STACK.forEach(function(m){ h+='<div class="stk"><div class="stk-k">'+m[0]+'</div><div class="stk-w"><b>'+m[1]+'</b><span>'+m[2]+'</span></div></div>'; });
-  h+='</div>';
+  h+='</div></details>';
   // pillar life score
   h+='<div class="cat-t">\u2696 Life Score — seven pillars in balance (finance is just one)</div><div class="afp-wrap">'+pill+'</div>';
-  // next moves
-  h+='<div class="cat-t">\u26A1 Your two highest-leverage moves right now</div><div class="grid">';
-  if(topKRI){
-    // Life cover per person (owner 2026-12-16, after #712): each earner's own need and cover from gmLifeCover, the one source the
-    // Money hero reads; the biggest gap is the larger personal gap, never the household's cover against one person's need.
-    var lives=topKRI.id==="r_life"&&window.gmLifeCover?gmLifeCover(P):[];
-    if(lives.length){
-      var esc1=function(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); };
-      var big=lives.slice().sort(function(x,y){return y.gap-x.gap;})[0], me=function(x){return x.key==="me";};
-      var head=big.gap>0?(me(big)?"Your":esc1(big.name)+"’s")+" life cover is "+money(big.gap)+" short":"Each of you has the life cover you need";
-      var rows=lives.map(function(x){ return '<div class="gm-pl-who" data-who="'+x.key+'">'+(me(x)?"You need ":esc1(x.name)+" needs ")+money(x.need)+(me(x)?" and have ":" and has ")+money(x.have)+(x.gap>0?" · "+money(x.gap)+" short":" · covered")+'</div>'; }).join("");
-      var how=lives.map(function(x){ return '<div data-who="'+x.key+'">'+(me(x)?"You":esc1(x.name))+": "+(window.GM_TERM_YEARS||10)+" years of pay before tax "+money(x.base)+(x.loans>0?" + loans "+money(x.loans):"")+" = "+money(x.need)+"; cover held "+money(x.have)+".</div>"; }).join("")
-        +'<div>A loan the partner pays sits on the partner’s need; every other loan stays on the first earner’s. A policy counts for the person it covers.</div>';
-      h+='<div class="kc behind gm-pl-life"><div class="ab"></div><div class="kl">\uD83D\uDEE1 Close your biggest gap</div><div class="sys-prog" style="margin-top:6px"><b>'+head+'</b></div>'
-        +'<div class="sys-prog" style="margin-top:4px">'+rows+'</div>'
-        +'<details class="gm-pl-how" style="margin-top:6px"><summary>How we worked this out</summary><div class="sys-prog" style="margin-top:4px">'+how+'</div></details>'
-        +'<button type="button" class="btn-sm" style="margin-top:8px" data-gm="gmNavGo" data-arg="risk">Open the Shield</button></div>';
-    } else {
-    var coverTxt='only '+sysPct(topKRI,"r")+'% covered';
-    h+='<div class="kc behind" onclick="curTab=\'risk\';renderAll();window.scrollTo(0,0)"><div class="ab"></div><div class="kl">\uD83D\uDEE1 Close your biggest gap (risk signal)</div><div class="sys-prog" style="margin-top:6px">'+topKRI.label+' — '+coverTxt+'. Tap to open the Shield.</div></div>';
-    }
-  }
-  if(pend.length) h+='<div class="kc caution" onclick="curTab=\'today\';renderAll();window.scrollTo(0,0)"><div class="ab"></div><div class="kl">\u2600 Do today (activity)</div><div class="sys-prog" style="margin-top:6px">'+pend.length+' leading action(s) pending: '+pend.map(function(h){return h.name;}).slice(0,3).join(", ")+'. Tap for Today.</div></div>';
-  h+='</div></div>';
+  h+='</div>';
   return h;
 }
 function renderScore(E){
@@ -23746,10 +23748,28 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // A page started by an unlock (the store handed over open) is open; otherwise the lock record, or a sealed store, locks it.
   var locked = vOpen() ? false : (!!rec() || vLocked());
   window.gmIsLocked = function () { return locked; };
+  // Open and untouched for the idle time: locked, not only on the way back from the background. One timer, armed only
+  // while the lock is on and open; a touch or key moves the start, and one that comes too late (a slept device) locks.
+  var lastTouch = Date.now(), idleTimer = 0;
+  function idleArm() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = 0;
+    var r = rec(); if (!r || locked) return;
+    var left = lastTouch + (r.idle || 300) * 1000 - Date.now();
+    if (left <= 0) { window.gmLockNow(); return; }
+    idleTimer = setTimeout(idleArm, left);
+  }
+  function touched() {
+    var r = locked ? null : rec();
+    if (r && idleTimer && Date.now() - lastTouch >= (r.idle || 300) * 1000) { idleArm(); return; }
+    lastTouch = Date.now();
+    if (r && !idleTimer) idleArm();
+  }
+  ["pointerdown", "keydown", "input", "wheel", "touchstart", "scroll"].forEach(function (ev) { document.addEventListener(ev, touched, { capture: true, passive: true }); });
   function paint() {
     var el = document.getElementById("gmLock");
     document.documentElement.classList.toggle("gm-locked", locked);
-    if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) el.remove(); return; }
+    if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) el.remove(); idleArm(); return; }
     if (el) return;
     el = document.createElement("div"); el.id = "gmLock"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Life OS is locked");
     el.innerHTML = '<div class="gm-lock-card sx-glass sx-lock-card">' + (window.SXSky ? SXSky.seal() : '') + '<h2 class="sx-lock-title">Locked</h2>'
@@ -23766,7 +23786,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     try { var go = el.querySelector(".gm-lock-go"); if (go) go.focus({ preventScroll: true }); } catch (e) {}   // a dialog takes the focus: one Enter opens it
   }
   function say(t) { var m = document.querySelector("#gmLock .gm-lock-msg"); if (m) m.textContent = t; }
-  function opened() { locked = false; hiddenAt = 0; paint(); try { if (window.renderAll) renderAll(); } catch (e) {} }
+  function opened() { locked = false; hiddenAt = 0; lastTouch = Date.now(); paint(); try { if (window.renderAll) renderAll(); } catch (e) {} }
   window.gmUnlock = function () {
     var r = rec(); if (!r) { if (vLocked()) { say("Use your recovery code to open your sealed data."); return Promise.resolve(false); } opened(); return Promise.resolve(true); }
     return getCred(r, vLocked())
@@ -23817,12 +23837,12 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     }).then(function (id) {
       if (kept) {
         kept.id = id; delete kept.off; kept.at = Date.now(); put(kept);
-        window._gmLockCode = null; window._gmLockBack = true; locked = false; if (window.renderAll) renderAll(); return null;
+        window._gmLockCode = null; window._gmLockBack = true; locked = false; lastTouch = Date.now(); idleArm(); if (window.renderAll) renderAll(); return null;
       }
       var code = codeGen(), salt = rnd(16);
       return hashCode(code, salt).then(function (h) {
         var r = { id: id, salt: b64(salt), hash: h, idle: 300, at: Date.now() };
-        put(r);
+        put(r); lastTouch = Date.now(); idleArm();
         // Sealed by default (lifeos-vault) where this device's authenticator gives a PRF output; else plain, said in plain words.
         var prf = firstPrf ? Promise.resolve(firstPrf) : getCred(r, psalt).then(prfOut, function () { return null; });
         return prf.then(function (out) { return out && V && V.state() === "plain" ? V.seal(code, out, psalt) : false; }).catch(function () { return false; });
@@ -23879,7 +23899,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       });
     });
   };
-  window.gmLockIdle = function (sec) { var r = rec(); if (!r) return; window._gmLockBack = false; r.idle = sec; put(r); if (window.renderAll) renderAll(); };
+  window.gmLockIdle = function (sec) { var r = rec(); if (!r) return; window._gmLockBack = false; r.idle = sec; put(r); idleArm(); if (window.renderAll) renderAll(); };
   // Sealed or plain, said in plain words (lifeos-vault): sealed shows one quiet undo; plain offers sealing with the code.
   function vaultHTML() {
     if (!V) return '<p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">The lock guards the screen. Your data on this device is protected by the phone’s own lock and encryption, and your backups are encrypted.</p>';
@@ -26721,7 +26741,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         var dm = kr.dueMs || q.end, left = Math.ceil((dm - now) / DAY), where = kr.b !== undefined ? "now " + kr.c + ", aiming for " + kr.g + (kr.due ? " by " + kr.due : "") : "";
         if (left < 0) {
           out.push({ id: "over-" + oi + "-" + ki, risk: 80 + Math.min(10, Math.floor(-left / 7)), title: "“" + short(kr.t, 70) + "” is " + (-left) + (left === -1 ? " day" : " days") + " past its date",
-            why: "Say where it really is, then keep it with a new date or make it smaller." + (where ? " It is " + where + "." : ""), act: { label: "Update where it is", gm: "gmGoalNow", arg: oi + ":" + ki },
+            why: "Say where it really is, then keep it with a new date or make it smaller." + (where ? " It is " + where + "." : ""), act: { label: "Update it", gm: "gmGoalNow", arg: oi + ":" + ki },
             alt: { label: "Make it smaller", gm: "gmOkrRescope", arg: oi } });
           return;
         }
@@ -26729,7 +26749,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         if (gap < 0.15) return;
         out.push({ id: "behind-" + oi + "-" + ki, risk: Math.round(30 + 40 * gap + (left <= 30 ? 10 : 0)), title: "Move “" + short(kr.t, 70) + "” this week",
           why: cap(share(el)) + " of its time is gone (" + left + (left === 1 ? " day" : " days") + " left) and it has " + (f > 0 ? "moved " + share(f) + " of the way" : "not moved yet") + (where ? ": " + where : "") + ".",
-          act: { label: "Update where it is", gm: "gmGoalNow", arg: oi + ":" + ki } });
+          act: { label: "Update it", gm: "gmGoalNow", arg: oi + ":" + ki } });
       });
     });
     if (!out.length) out.push({ id: "pace", risk: 5, title: "Every goal is on pace", why: "Keep it honest: one tap per result, once a month.", act: { label: "Update progress", gm: "gmQuarterGrade" } });
@@ -26819,7 +26839,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (x.income > 0) {
       rows.push(rowHTML("Comes in each month", rs(x.income)));
       rows.push(rowHTML("Goes out each month", rs(x.spend)));
-      rows.push(rowHTML(x.surplus >= 0 ? "Left over each month" : "Short each month", rs(Math.abs(x.surplus))));
+      rows.push(rowHTML(x.surplus >= 0 ? "Left over each month" : "Short each month", rs(Math.abs(x.surplus))).replace('gm-calm-row', 'gm-calm-row gm-money-total'));   // the one total
     }
     var L = (P && Array.isArray(P.loans) ? P.loans : []).filter(function (l) { return l && (+l.remaining > 0 || +l.emi > 0); });
     if (L.length) rows.push(rowHTML(L.length === 1 ? "One loan" : L.length + " loans", rs(L.reduce(function (s, l) { return s + (+l.remaining || 0); }, 0)) + " owed",
@@ -26829,8 +26849,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var parts = partsIn(inner, [["gm-money-top", "where it goes"], ["gm-levers", "ways to save"], ["gm-nums", "my numbers"], ["gm-rs", "real spending"], ["gm-two", "two of you"],
       ["gm-members", "who earns"], ["gm-mh", "health"], ["gm-pd-list", "plan"], ["gm-csp", "budget"], ["gm-fo", "family office"]]);
     if (!parts.length) parts = ["the full money view"];
-    return '<div class="section active gm-t2 gm-calm-tab" data-calm="money">' + hero + window.gmCalmNextHTML(next)
-      + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your month">' + rows.join("") + '</div>' : "") + upd
+    return '<div class="section active gm-t2 gm-calm-tab" data-calm="money">' + hero
+      + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your month">' + rows.join("") + '</div>' : "") + window.gmCalmNextHTML(next) + upd
       + window.gmCalmFoldHTML("money", parts, inner) + '</div>';
   }
 
@@ -26861,6 +26881,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + ".gm-calm-rows{margin:4px 0 6px}"
       + ".gm-calm-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 2px;border:0;border-top:1px solid var(--border);background:none;width:100%;font:inherit;font-size:16px;color:var(--text);text-align:start}"
       + ".gm-calm-row b{font-weight:800;white-space:nowrap}"
+      + ".gm-calm-row.gm-money-total{font-weight:800}.gm-calm-row.gm-money-total b{font-size:22px}"
       + "button.gm-calm-row{cursor:pointer}"
       + ".gm-calm-rl{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}"
       + ".gm-calm-rl small{font-size:13px;color:var(--muted);margin-top:2px}"
