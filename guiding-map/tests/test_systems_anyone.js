@@ -126,6 +126,17 @@ function main() {
 
       const k = kept.window;
       ok("a stored India stays India", JSON.parse(k.localStorage.getItem("sovP")).country === "India" && k.gmPlace() === "IN" && !k.gmAway());
+      // Plain words must never cost an Indian person the useful detail (owner 2026-12-24: "I don't want to miss any good
+      // functionality which was there specifically customized for the Indian person"). This list only grows.
+      const parentIN = doms[3].window, KEEP = { emergency: [/sweep-in/, /liquid fund.*\u20B950,000/, /index fund SIP/, /PPF, EPF and ULIPs/],
+        savings: [/standing instruction/, /Freedom Fund/], skills: [/SWAYAM/, /AWS/, /Coursera/, /Toastmasters/], checkups: [/HbA1c.*Thyrocare/, /gynaecologist/],
+        r_health: [/room rent limit/, /restoration/, /36 months/, /sub-limits/, /\u20B95 lakh family floater.*\u20B920 lakh super top-up/, /oldest person/, /TPA/],
+        r_legal: [/demat, EPF, PPF/, /executor/, /two witnesses/, /sub-registrar/, /nominee on bank/] };
+      Object.keys(KEEP).forEach((id) => { const t = screen(parentIN, id); KEEP[id].forEach((rx) => ok("India keeps its detail: " + id + " " + rx, rx.test(t), t.slice(0, 200))); });
+      ok("a person elsewhere sees none of India's detail", IDS.every((id) => !/sweep-in|SWAYAM|super top-up|GST|room rent|demat|36 months/.test(screen(doms[4].window, id) + screen(doms[7].window, id))));
+      // it speaks as a local would: the country is never announced (owner 2026-12-24)
+      ok("no line says \"in India\"", IDS.every((id) => !/\bin India\b|Indian law/i.test(screen(parentIN, id))));
+      ok("Today keeps the plain sentence alone", !card(parentIN).querySelector(".gm-step-more"));
       const src = fs.readFileSync(path.join(__dirname, '..', 'ops.js'), 'utf8');
       ok("India's words sit in their own table, apart from the words true anywhere",
         !INDIA.test(src.slice(src.indexOf("var SYS_WORDS = {"), src.indexOf("var SYS_LOCAL = {"))));

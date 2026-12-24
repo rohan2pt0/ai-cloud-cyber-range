@@ -5604,6 +5604,14 @@
       "state": "done",
       "ip": "candidate",
       "next": "Done 2026-12-24 in the Life OS: up to three chosen things on the person's mind lead Today with one next step, More keeps six tiles of their own, a heavy-day view, all on the device; age only orders the choices; test_life_moments."
+    },
+    {
+      "id": "country-packs",
+      "ask": "Owner 2026-12-24: India first and in full; later the app fits itself to the country a person is in, and offers their language, 80/20",
+      "added": "2026-12-24",
+      "due": "2027-06-30",
+      "state": "open",
+      "next": "The rail exists: gmPlace() (their choice, then the country they gave, then the device's time zone) and SYS_LOCAL / SYS_MORE_LOCAL, one table per country. Order: (1) complete the Hindi, Marathi and Gujarati words of the goal systems, checked by a native reader; (2) offer a language in one line, once, and never switch by itself; (3) a second country only when ten real people there use the app, chosen by where they are, with a local reader checking every line. A move or a holiday asks before anything changes; the app never says 'in India'."
     }
   ]
 }
