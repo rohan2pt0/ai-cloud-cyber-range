@@ -320,14 +320,14 @@ flowchart LR
 |---|---|---|---|---|---|
 | 1 · device storage | lifeos-lock, lifeos-vault, kit-lock, lifeos-share-in, hosted-apps | 50 | 38 | 11 | 1 |
 | 2 · share path | lifeos-backup, move-phone | 20 | 17 | 3 | 0 |
-| 3 · cloud account | life-os-bank-mail, sync-mailbox, life-os-todo-sync, life-os-onenote, sync-join | 38 | 25 | 13 | 0 |
+| 3 · cloud account | life-os-bank-mail, sync-mailbox, life-os-todo-sync, life-os-onenote, sync-join, identity-registry | 52 | 32 | 20 | 0 |
 | 4 · between screens | (the pairing code: move-phone, sync-mailbox, sync-join, counted in rows 2 and 3) | | | | |
 | 5 · private network | estate-sms-inbox, estate-web-push, govern-on-device | 24 | 21 | 3 | 0 |
 | 6 · model output | deterministic-backbone | 9 | 9 | 0 | 0 |
 | 7 · static host, public internet | command-door, threat-news, scheme-watch, wind-flag, ci-mirror-and-second-host | 37 | 29 | 6 | 2 |
 | 8 · the build pipeline (CI token, AI-written code) | dispatcher | 8 | 7 | 1 | 0 |
 
-Totals: **26 threat models, 221 threats**: 177 mitigated with proof, 41 accepted with a review date, 3 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
+Totals: **27 threat models, 235 threats**: 184 mitigated with proof, 48 accepted with a review date, 3 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
 The six `sync-mailbox` threats are accepted for the design stage only, with the mitigation each build must ship, review 2026-12-20.
 
 ## 8. Deployment by scenario: what is on in each
