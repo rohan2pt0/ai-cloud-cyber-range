@@ -1,12 +1,17 @@
 """Human-in-command tool-call approvals (doc 124): a require-approval tool is BLOCKED and recorded pending; a human grant
 makes that EXACT (tool, args) pass exactly ONCE; a different argument, a second use, or an expired grant is blocked again;
 three blocked calls in a row STOP and ask for a human. The grant endpoint is operator-only and audited. LLM06/ASI02."""
+import base64
+import hashlib
+import hmac
 import json
 import logging
+import time
 
 import pytest
 from app import approvals as ap
 from app import guardrails as g
+from app import identity as idn
 from fastapi.testclient import TestClient
 
 
@@ -83,18 +88,33 @@ def m():
     return main
 
 
-def test_list_and_grant_endpoints_and_audit(m, caplog):
+def _human(monkeypatch, main) -> dict:
+    """Set up a sign-in (AUTH_MODE as it ships) and return the headers of a signed-in person."""
+    secret = "test-hs256-secret-not-real"
+    monkeypatch.setattr(main, "AUTH", idn.Authenticator(idn.Config(algs=frozenset({"HS256"}), hs256_secret=secret)))
+
+    def b64(data: bytes) -> str:
+        return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+    head = b64(json.dumps({"alg": "HS256"}).encode())
+    body = b64(json.dumps({"sub": "asha", "exp": time.time() + 600, "roles": ["admin"], "amr": ["pwd", "otp"]}).encode())
+    sig = b64(hmac.new(secret.encode(), f"{head}.{body}".encode(), hashlib.sha256).digest())
+    return {"Authorization": f"Bearer {head}.{body}.{sig}"}
+
+
+def test_list_and_grant_endpoints_and_audit(m, caplog, monkeypatch):
+    human = _human(monkeypatch, m)
     caplog.set_level(logging.INFO, logger="audit")
     c = TestClient(_Loopback(m.app))
     pid = m.approvals.record_pending("wire_transfer", '{"amt":9}')
     r = c.get("/v1/approvals")
     assert r.status_code == 200 and any(p["id"] == pid for p in r.json()["pending"])
-    r = c.post(f"/v1/approvals/{pid}/approve")
+    assert c.post(f"/v1/approvals/{pid}/approve").status_code == 403     # being on the box is not enough
+    r = c.post(f"/v1/approvals/{pid}/approve", headers=human)
     assert r.status_code == 200 and r.json()["approved"]["tool"] == "wire_transfer"
     assert m.approvals.consume("wire_transfer", '{"amt":9}') is True      # the grant really landed
     lines = [json.loads(x.getMessage()) for x in caplog.records if x.name == "audit"]
     assert any(e.get("decision") == "tool_approval_granted" and e.get("approval_id") == pid for e in lines)
-    assert c.post("/v1/approvals/ap_missing/approve").status_code == 404
+    assert c.post("/v1/approvals/ap_missing/approve", headers=human).status_code == 404
 
 
 def test_grant_is_refused_to_an_anonymous_off_box_caller(m):
