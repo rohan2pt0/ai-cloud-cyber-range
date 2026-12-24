@@ -3257,7 +3257,7 @@
       "added": "2026-11-10",
       "due": "2026-12-08",
       "state": "open",
-      "next": "amoeba first: keep the one-tap file; when the estate is up, serve the same ICS at hub /calendar.ics with the same UIDs; threat model (it crosses a trust boundary) before building",
+      "next": "slice 1 done 2026-12-23: Subscribe link (webcal) to a public calendar.ics of the rhythm group, built by build.js, nothing personal. Next: per-person dated items or other groups need a tokened feed at the hub; threat model first",
       "merged": [
         "deadlines-in-calendar"
       ],

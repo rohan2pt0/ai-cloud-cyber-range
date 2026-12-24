@@ -17360,6 +17360,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + (broken ? broken + " habit(s) need a recovery rep." : "") + '</div>';
     h += '<div class="gm-ops-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);font-weight:700" data-gm="gmQuarter">Quarterly check-in</button>'
       + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalendar" data-arg="rhythm">Add the rhythm to my calendar</button>'
+      + subscribeHTML()
       + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + gmHapticsOn() + '" data-gm="gmToggleHaptics">Haptics (a light tap feel): ' + (gmHapticsOn() ? "on" : "off") + '</button></div>';
     var cad = "";
     RITUALS.forEach(function (r) {
@@ -18345,6 +18346,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     L.push("END:VCALENDAR");
     return L.join("\r\n") + "\r\n";
   };
+  // Subscribe once: build.js writes calendar.ics (the rhythm, from the registry above, nothing personal) next to the app,
+  // so a later version reaches the calendar by itself. Only when served: a file opened from disk has no feed to point at.
+  function subscribeHTML() {
+    if (!/^https?:/.test(location.protocol)) return "";
+    var href = "webcal://" + location.host + location.pathname.replace(/[^\/]*$/, "") + "calendar.ics";
+    return '<a class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-decoration:none;display:inline-flex;align-items:center;min-height:44px" href="' + esc(href) + '">Subscribe: dates stay current</a>';
+  }
   window.gmCalendar = function (group) {
     var ics = gmCalendarICS(group), n = rhythmEvents(group).length;
     try {
