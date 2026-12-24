@@ -66,15 +66,21 @@ fetch_signed(){      # $1 = a release file: download it with SHA256SUMS into $_t
   check_signature "$_tmp/SHA256SUMS"
   check_sum "$_tmp/$1"
 }
+person_sign_in(){    # under sudo, the check uses the GitHub sign-in of the person who ran it, when they have one
+  if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ] && sudo -u "$SUDO_USER" -H gh auth status >/dev/null 2>&1; then GH_AS="$SUDO_USER"; fi
+}
 # The rolling channel too (the default): a downloaded installer first checks the newest release's signature, and anything run
-# as root afterwards is that signed install.sh. A copy inside a git checkout is the code you already have, so it is not asked.
+# as root afterwards is that signed install.sh. A copy inside a git checkout is the code you already have, so it is not asked,
+# except with --server: its securax user cannot ask GitHub, so it is given only the signed install.sh checked here.
 verify_default(){
   [ "$MODE" = rolling ] && [ "$DOCKER_ONLY" = 0 ] || return 0
   [ "${SECURAX_PARENT_VERIFIED:-0}" != 1 ] || return 0      # --server: root checked it before starting the securax user's part
-  local here; here="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
-  [ ! -e "$here/.git" ] || [ ! -f "$here/brand.env" ] || return 0
+  local here checkout=0; here="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
+  if [ -e "$here/.git" ] && [ -f "$here/brand.env" ]; then checkout=1; fi
+  if [ "$SERVER" = 1 ]; then person_sign_in; elif [ "$checkout" = 1 ]; then return 0; fi
   command -v gh >/dev/null 2>&1 || check_signature SHA256SUMS      # stops here, before any download
   newest_release
+  [ -n "$WANT" ] || [ "$checkout" = 0 ] || die "This copy of the code cannot be checked, because no signed release was found, so nothing was run. Next step: run the published installer from https://github.com/$REPO/releases/latest, or publish a release first."
   [ -n "$WANT" ] || die "Could not find a signed release, so nothing was run. Next step: sign in with  gh auth login , check the network, then run this installer again."
   fetch_signed install.sh
   SIGNED="$_tmp/install.sh"; WANT=""
@@ -83,7 +89,7 @@ verify_default(){
 # that has one, and securax is given only the verified archive.
 verify_server_stable(){
   [ "$MODE" = stable ] || return 0
-  if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ] && sudo -u "$SUDO_USER" -H gh auth status >/dev/null 2>&1; then GH_AS="$SUDO_USER"; fi
+  person_sign_in
   command -v gh >/dev/null 2>&1 || check_signature SHA256SUMS      # stops here, before any download
   [ -n "$WANT" ] || newest_release
   [ -n "$WANT" ] || die "Could not find a signed release, so nothing was run. Next step: sign in with  gh auth login , check the network, then run this installer again."
@@ -218,7 +224,7 @@ if [ "$SERVER" = 1 ]; then
   _args=(); [ "$MODE" = stable ] && _args+=(--stable); [ -n "$WANT" ] && _args+=(--version "$WANT")
   if [ -n "$RESTORE" ]; then _r="/home/securax/$(basename "$RESTORE")"; run install -o securax -m 600 "$RESTORE" "$_r"; _args+=(--restore "$_r"); fi
   if [ -n "$KEYFILE" ]; then _k="/home/securax/$(basename "$KEYFILE")"; run install -o securax -m 600 "$KEYFILE" "$_k"; _args+=(--keyfile "$_k"); fi
-  if [ "$DRY" = 1 ]; then echo "  [would run] as securax: bash install.sh ${_args[*]:-}, then ./securax up, then ./securax online setup${VERIFIED_ARC:+ (release already verified: $VERIFIED_ARC)}"; rm -f "$_me"; exit 0; fi
+  if [ "$DRY" = 1 ]; then echo "  [would run] as securax: bash install.sh ${_args[*]:-}, then ./securax up, then ./securax online setup${VERIFIED_ARC:+ (release already verified: $VERIFIED_ARC)}${SIGNED:+ (release already verified: $SIGNED)}"; rm -f "$_me"; exit 0; fi
   [ -e /home/securax/securax ] || sudo -iu securax env SECURAX_REPO="$REPO" SECURAX_PARENT_VERIFIED="$([ -n "$SIGNED" ] && echo 1 || echo 0)" SECURAX_VERIFIED_ARCHIVE="$VERIFIED_ARC" bash "$_me" ${_args[@]+"${_args[@]}"}
   rm -f "$_me"
   # A small cloud server (under 2500 MB, e.g. the free tier) runs SEED mode: only the AI gateway, its router, the home
