@@ -5595,6 +5595,15 @@
       "state": "open",
       "ask": "Owner 2026-12-23: complete the 80/20 of the Life OS by 30.12.26, then use it from 01.01.27 to change his life within a year. Reading taken: the vital few (ranked by risk x reach / effort) merged and working by 30.12; everything else dated. Freeze new features from 27.12; fixes and daily use only (build-freeze-live-first).",
       "next": "In this order, one brief each on path B (open models), the review and merge by Claude: 1 focus-sheet-feedback (brief in scratchpad, running); 2 goals-mobile-chips (PR #754, merge when green); 3 npm-test-continues (stop at first failure); 4 ipad-landscape-width (re-brief, the 23 Dec build pushed no code); 5 review-pushed-slices (merge held PRs, owner approved); 6 one-fact and essentials-first (onboarding asks one fact at a time); 7 life-balance-value (cut to one useful view); 8 calm-map and soft-outlines. Strong tier by Claude or a Sonnet subagent, not open models: app-lock, ai-gap-g14 audit chain. Owner decided 23 Dec: privacy-notice text, TOGETHER_API_KEY and DPI route wait until after 27 Jan 2027; skip them for the 30 Dec launch."
+    },
+    {
+      "id": "life-moments",
+      "ask": "Owner 2026-12-24: for anyone in the world, recognise the stage of life they are in and what they are likely to be planning (study, first job, partner, home, children, parents, retirement), and fit the app to it by itself, with the right choices, brutal 80/20. Approach first: build only after he approves it",
+      "added": "2026-12-24",
+      "due": "2027-01-31",
+      "state": "open",
+      "ip": "candidate",
+      "next": "WAIT for the owner's approval of the approach given in chat on 2026-12-24. Builds on fits-the-person (Make it yours) and global-ready-rail (needed first for anything true in one country only). Rules: age only orders the suggestions, the person chooses; never infer from gender; everything stays on the device; under 18 gets no money or partner suggestions. Before the first public commit of the mechanism: the private invention note (ip-first)"
     }
   ]
 }

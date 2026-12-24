@@ -1,0 +1,1 @@
+The published apps are now minified and start with a copyright and licence notice with the build; this makes a copy harder to read and recognisable but cannot prevent copying (esbuild 0.28.2, pinned in tools/minify, chosen because one tool with no dependencies of its own handles both scripts and styles).

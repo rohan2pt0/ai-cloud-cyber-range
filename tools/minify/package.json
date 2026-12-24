@@ -1,0 +1,9 @@
+{
+  "name": "securax-publish-minify",
+  "private": true,
+  "description": "The minifier tools/pwa_publish.py uses on the published apps only: esbuild, one pinned version, no dependencies of its own.",
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
