@@ -2573,6 +2573,31 @@ function renderMap(E){
   // top KAI not done today
   var pend=HABITS.filter(function(h){return todayChecks().indexOf(h.id)<0;});
   var h='<div class="section active">';
+  // ONE NEXT ACTION leads the Map (queue calm-map, one-open-action); any other waits under Later (n).
+  var moves=[];
+  if(topKRI){
+    // Life cover per person (owner 2026-12-16, after #712): each earner's own need and cover from gmLifeCover, the one source the
+    // Money hero reads; the biggest gap is the larger personal gap, never the household's cover against one person's need.
+    var lives=topKRI.id==="r_life"&&window.gmLifeCover?gmLifeCover(P):[];
+    if(lives.length){
+      var esc1=function(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); };
+      var big=lives.slice().sort(function(x,y){return y.gap-x.gap;})[0], me=function(x){return x.key==="me";};
+      var head=big.gap>0?(me(big)?"Your":esc1(big.name)+"’s")+" life cover is "+money(big.gap)+" short":"Each of you has the life cover you need";
+      var rows=lives.map(function(x){ return '<div class="gm-pl-who" data-who="'+x.key+'">'+(me(x)?"You need ":esc1(x.name)+" needs ")+money(x.need)+(me(x)?" and have ":" and has ")+money(x.have)+(x.gap>0?" · "+money(x.gap)+" short":" · covered")+'</div>'; }).join("");
+      var how=lives.map(function(x){ return '<div data-who="'+x.key+'">'+(me(x)?"You":esc1(x.name))+": "+(window.GM_TERM_YEARS||10)+" years of pay before tax "+money(x.base)+(x.loans>0?" + loans "+money(x.loans):"")+" = "+money(x.need)+"; cover held "+money(x.have)+".</div>"; }).join("")
+        +'<div>A loan the partner pays sits on the partner’s need; every other loan stays on the first earner’s. A policy counts for the person it covers.</div>';
+      moves.push('<div class="kc behind gm-pl-life"><div class="ab"></div><div class="kl">\uD83D\uDEE1 Close your biggest gap</div><div class="sys-prog" style="margin-top:6px"><b>'+head+'</b></div>'
+        +'<div class="sys-prog" style="margin-top:4px">'+rows+'</div>'
+        +'<details class="gm-pl-how" style="margin-top:6px"><summary>How we worked this out</summary><div class="sys-prog" style="margin-top:4px">'+how+'</div></details>'
+        +'<button type="button" class="btn-sm" style="margin-top:8px" data-gm="gmNavGo" data-arg="risk">Open the Shield</button></div>');
+    } else {
+    var coverTxt='only '+sysPct(topKRI,"r")+'% covered';
+    moves.push('<div class="kc behind" onclick="curTab=\'risk\';renderAll();window.scrollTo(0,0)"><div class="ab"></div><div class="kl">\uD83D\uDEE1 Close your biggest gap (risk signal)</div><div class="sys-prog" style="margin-top:6px">'+topKRI.label+' — '+coverTxt+'. Tap to open the Shield.</div></div>');
+    }
+  }
+  if(pend.length) moves.push('<div class="kc caution" onclick="curTab=\'today\';renderAll();window.scrollTo(0,0)"><div class="ab"></div><div class="kl">\u2600 Do today (activity)</div><div class="sys-prog" style="margin-top:6px">'+pend.length+' leading action(s) pending: '+pend.map(function(h){return h.name;}).slice(0,3).join(", ")+'. Tap for Today.</div></div>');
+  if(moves.length) h+='<div class="cat-t">\u26A1 Your next move</div><div class="grid">'+moves[0]+'</div>';
+  if(moves.length>1) h+='<details class="gm-later" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:800;font-size:13px;min-height:44px;display:flex;align-items:center">Later ('+(moves.length-1)+')</summary><div class="grid">'+moves.slice(1).join("")+'</div></details>';
   // NORTH STAR HERO
   // The North Star (owner 2026-11-15: the signature tile people remember). A watch-bezel dial: the score's arc cut in its
   // band's gemstone (ruby, amber resin, emerald), the north star glowing at the arc's tip, two gold ticks where fragile turns
@@ -2606,35 +2631,12 @@ function renderMap(E){
     +subRow("Recovery · bounce back",AF.recovery,"25% of the score"+(AF.savUnknown?" · saving not known yet":""))
     +'</div></div>';
   // the metric stack
-  h+='<div class="cat-t">\uD83D\uDCD0 The instrument panel — how every metric connects</div><div class="stack">';
+  h+='<details class="gm-numbers" style="margin-bottom:14px"><summary style="cursor:pointer;font-weight:800;font-size:13px;min-height:44px;display:flex;align-items:center">How the numbers come about</summary><div class="stack">';
   METRIC_STACK.forEach(function(m){ h+='<div class="stk"><div class="stk-k">'+m[0]+'</div><div class="stk-w"><b>'+m[1]+'</b><span>'+m[2]+'</span></div></div>'; });
-  h+='</div>';
+  h+='</div></details>';
   // pillar life score
   h+='<div class="cat-t">\u2696 Life Score — seven pillars in balance (finance is just one)</div><div class="afp-wrap">'+pill+'</div>';
-  // next moves
-  h+='<div class="cat-t">\u26A1 Your two highest-leverage moves right now</div><div class="grid">';
-  if(topKRI){
-    // Life cover per person (owner 2026-12-16, after #712): each earner's own need and cover from gmLifeCover, the one source the
-    // Money hero reads; the biggest gap is the larger personal gap, never the household's cover against one person's need.
-    var lives=topKRI.id==="r_life"&&window.gmLifeCover?gmLifeCover(P):[];
-    if(lives.length){
-      var esc1=function(t){ return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); };
-      var big=lives.slice().sort(function(x,y){return y.gap-x.gap;})[0], me=function(x){return x.key==="me";};
-      var head=big.gap>0?(me(big)?"Your":esc1(big.name)+"’s")+" life cover is "+money(big.gap)+" short":"Each of you has the life cover you need";
-      var rows=lives.map(function(x){ return '<div class="gm-pl-who" data-who="'+x.key+'">'+(me(x)?"You need ":esc1(x.name)+" needs ")+money(x.need)+(me(x)?" and have ":" and has ")+money(x.have)+(x.gap>0?" · "+money(x.gap)+" short":" · covered")+'</div>'; }).join("");
-      var how=lives.map(function(x){ return '<div data-who="'+x.key+'">'+(me(x)?"You":esc1(x.name))+": "+(window.GM_TERM_YEARS||10)+" years of pay before tax "+money(x.base)+(x.loans>0?" + loans "+money(x.loans):"")+" = "+money(x.need)+"; cover held "+money(x.have)+".</div>"; }).join("")
-        +'<div>A loan the partner pays sits on the partner’s need; every other loan stays on the first earner’s. A policy counts for the person it covers.</div>';
-      h+='<div class="kc behind gm-pl-life"><div class="ab"></div><div class="kl">\uD83D\uDEE1 Close your biggest gap</div><div class="sys-prog" style="margin-top:6px"><b>'+head+'</b></div>'
-        +'<div class="sys-prog" style="margin-top:4px">'+rows+'</div>'
-        +'<details class="gm-pl-how" style="margin-top:6px"><summary>How we worked this out</summary><div class="sys-prog" style="margin-top:4px">'+how+'</div></details>'
-        +'<button type="button" class="btn-sm" style="margin-top:8px" data-gm="gmNavGo" data-arg="risk">Open the Shield</button></div>';
-    } else {
-    var coverTxt='only '+sysPct(topKRI,"r")+'% covered';
-    h+='<div class="kc behind" onclick="curTab=\'risk\';renderAll();window.scrollTo(0,0)"><div class="ab"></div><div class="kl">\uD83D\uDEE1 Close your biggest gap (risk signal)</div><div class="sys-prog" style="margin-top:6px">'+topKRI.label+' — '+coverTxt+'. Tap to open the Shield.</div></div>';
-    }
-  }
-  if(pend.length) h+='<div class="kc caution" onclick="curTab=\'today\';renderAll();window.scrollTo(0,0)"><div class="ab"></div><div class="kl">\u2600 Do today (activity)</div><div class="sys-prog" style="margin-top:6px">'+pend.length+' leading action(s) pending: '+pend.map(function(h){return h.name;}).slice(0,3).join(", ")+'. Tap for Today.</div></div>';
-  h+='</div></div>';
+  h+='</div>';
   return h;
 }
 function renderScore(E){
