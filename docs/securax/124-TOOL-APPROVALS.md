@@ -44,12 +44,17 @@ approved use (`tool_approved`) and every stop (`tool_calls_stopped`). `./securax
 
 ## Who may approve
 
-Approving is an **operator** action: allowed to a caller signed in through **one-door sign-in** (`user`, `analyst`, `admin`
-or `service` role for the `approvals` endpoint), or on **loopback** (you, on the box) — never to an anonymous caller from off
-the machine. The hosted Command Center sends the Cloudflare Access sign-in token through its own gateway proxy; locally, if
-the web front door cannot be identified as loopback and sign-in is off, it says plainly to use `./securax approve <id>` or
-`./securax refuse <id>`. The policy itself (what is denied, what needs approval) is data in `TOOL_POLICY_FILE`; the defaults
-are above.
+Approving always needs a **person** signed in (an identity-provider token) who did **not** ask for the call, even with
+gateway sign-in off and even on the box. A service key or an auditor token can never approve, and nobody approves their own
+request. The requester is identified in every mode, from the sign-in token or key sent with the request; a call asked for
+with neither cannot be approved by anyone (send one, and ask again once the pending request has expired or the gateway has
+restarted). With no sign-in set up, nothing can be approved: set `OIDC_ISSUER`, `OIDC_AUDIENCE` and `OIDC_JWKS_URL` first. The refusal is audited and the call stays pending. `./securax approve` sends `SECURAX_APPROVER_TOKEN` when set. The policy itself (what is denied, what needs approval) is
+data in `TOOL_POLICY_FILE`; the defaults are above.
+
+Listing and refusing are open to a little more, because neither lets a call run: a caller signed in through **one-door
+sign-in** (`user`, `analyst`, `admin` or `service` role for the `approvals` endpoint), or you on **loopback**, never an
+anonymous caller from off the machine. In the Command Center, **Approve once** works only for an `admin` person who did not
+ask for the call; anyone else is told why and the call stays pending.
 
 ## Why this matters
 

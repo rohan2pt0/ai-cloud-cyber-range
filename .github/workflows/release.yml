@@ -96,9 +96,15 @@ jobs:
           cp "sbom-source-${TAG}.cdx.json" dist/
           (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
       - name: Build provenance (signed, verifiable)
+        id: attest
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
         with:
           subject-path: "dist/*"
+      # the installers check this before they run anything; attached so an offline copy carries its own signature
+      - name: "The signature, next to the checksums"
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+        run: cp "$BUNDLE" dist/SHA256SUMS.sigstore.json
       - name: "Draft the GitHub Release with every file attached"
         uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5  # v3
         with:

@@ -445,12 +445,12 @@ async def _fetch_json(url: str) -> dict:
     return r.json()
 
 
-async def _authn(request: Request, endpoint: str) -> identity.Identity:
+async def _authn(request: Request, endpoint: str, verify: bool = False) -> identity.Identity:
     """Authenticate + authorise the caller for `endpoint`; a refusal is audited (who, from where, why) and returned as 401/403/429."""
     ip = request.client.host if request.client else "unknown"
     try:
-        ident = await AUTH.authenticate(request.headers, ip, _fetch_json)
-        AUTH.authorize(ident, endpoint)
+        ident = await AUTH.authenticate(request.headers, ip, _fetch_json, verify=verify)
+        AUTH.authorize(ident, endpoint, verify=verify)
         return ident
     except identity.AuthError as e:
         _metrics["auth_denied"] += 1
@@ -758,6 +758,13 @@ def _audit_approval_timeouts() -> None:
                "tool": ev["tool"], "args_hash": ev["args_hash"][:16], "category": "LLM06"})
 
 
+async def _requester(ident: identity.Identity, request: Request) -> str:
+    """Who asked for a call that may need approval, identified even with AUTH_MODE=off."""
+    if ident.method == "none":
+        ident = await AUTH.identify(request.headers, _fetch_json)
+    return ident.subject if ident.method != "none" else approvals.UNIDENTIFIED
+
+
 @app.get("/v1/approvals")
 async def approvals_list(request: Request) -> dict:
     """Tool calls waiting for a human to approve or refuse (doc 124). `./securax approvals` and the Command Center read this."""
@@ -770,13 +777,26 @@ async def approvals_list(request: Request) -> dict:
 @app.post("/v1/approvals/{pid}/approve")
 async def approvals_grant(pid: str, request: Request) -> dict:
     """A human grants ONE pending tool call (doc 124): a single-use, TTL-bound approval scoped to its exact (tool, args).
-    `./securax approve <id>` or the Command Center calls this. Audited. Operator-only."""
-    ident = await _authn(request, "approvals")
+    `./securax approve <id>` or the Command Center calls this. Audited. Operator-only, and the approval queue refuses a service key or the requester."""
+    local = request.client is not None and request.client.host in ("127.0.0.1", "::1")
+    _audit_approval_timeouts()                                        # before pending(), which drops expired ones unaudited
+    if local and all(p["id"] != pid for p in approvals.pending()):   # refused, used or never asked for: nothing to approve
+        raise HTTPException(404, detail={"error": {"type": "not_found", "code": "no_such_approval",
+                                                   "message": f"no pending approval '{pid}'"}})
+    if not (AUTH.cfg.jwks or AUTH.cfg.jwks_url or AUTH.cfg.hs256_secret):
+        _emit({"decision": "tool_approval_refused", "approval_id": pid, "reason": "no_sign_in_set_up", "category": "LLM06"})
+        raise HTTPException(403, detail={"error": {"type": "authorization_error", "code": "no_sign_in", "message":
+                            "Nobody can approve yet: no sign-in is set up. Next: add your sign-in provider's OIDC_ISSUER, "
+                            "OIDC_AUDIENCE and OIDC_JWKS_URL to local/compose/.env, then restart."}})
+    ident = await _authn(request, "metrics", verify=True)
     _operator(ident, request)
-    _audit_approval_timeouts()
     by = ident.subject if ident.method != "none" else "loopback-operator"
     try:
-        granted = approvals.grant(pid, by=by)
+        granted = approvals.grant(pid, by=by, approver=ident)
+    except PermissionError as e:
+        _emit({"decision": "tool_approval_refused", "approval_id": pid, "by": by, "reason": str(e), "category": "LLM06"})
+        raise HTTPException(403, detail={"error": {"type": "authorization_error", "code": "not_an_approver",
+                                                   "message": str(e)}}) from None
     except KeyError:
         raise HTTPException(404, detail={"error": {"type": "not_found", "code": "no_such_approval",
                                                    "message": f"no pending approval '{pid}'"}}) from None
@@ -823,7 +843,8 @@ async def actions_propose(request: Request) -> JSONResponse:
         proposal = await request.json()
     except ValueError:
         proposal = None
-    out = actions.submit(proposal, emit=_emit, principal=principal)
+    out = actions.submit(proposal, emit=_emit, principal=principal,
+                         requester=await _requester(ident, request))
     _metrics[f"action_{out['status']}"] += 1
     code = {"executed": 200, "ask": 202, "rejected": 422, "failed": 409}[out["status"]]
     return JSONResponse(status_code=code, content=out)
@@ -1087,7 +1108,8 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
             tcs = choice.get("message", {}).get("tool_calls")
             if tcs:                                              # the model wants to ACT: check the tool and its arguments
                 _audit_approval_timeouts()
-                tcs, tf = guardrails.inspect_tool_calls(tcs, TOOL_POLICY, CANARIES, approver=approvals)
+                tcs, tf = guardrails.inspect_tool_calls(tcs, TOOL_POLICY, CANARIES, approver=approvals,
+                                                          requester=await _requester(ident, request))
                 out_findings.extend(tf)
                 if any(f.rule == "TOOL-004-approved" for f in tf):
                     _emit({"req_id": req_id, **who, "decision": "tool_approved", "category": "LLM06",
