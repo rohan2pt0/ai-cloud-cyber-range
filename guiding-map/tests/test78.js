@@ -10,7 +10,7 @@ function boot(pre, reduced) {
 }
 const a = boot();
 setTimeout(() => {
-  ok(!a.document.getElementById("gmIntro") && !a.document.getElementById("gmOpen"), "no second intro: the opening scene has left once the first screen is ready");
+  ok(!a.document.getElementById("gmIntro"), "no second intro after the opening scene (test_opening_scene holds the scene itself)");
   const b = boot((w) => { w.localStorage.setItem("gm_intro_seen", "true"); w.__unveil = false;
     w.addEventListener("DOMContentLoaded", () => { new w.MutationObserver(() => { if (w.document.querySelector(".logo-ring.gm-unveil")) w.__unveil = true; }).observe(w.document.body, { subtree: true, attributes: true, attributeFilter: ["class"] }); }); });
   const c = boot(null, true);

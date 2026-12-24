@@ -220,8 +220,9 @@
 <style>html.gm-booting body{opacity:0;pointer-events:none}html.gm-booting{background:#0b111c}@media (prefers-color-scheme:light){html.gm-booting{background:#f6f3ee}}</style>
 <!-- The opening scene, First light (owner 2026-12-24: the first seconds showed a still logo). Android draws the icon on
      background_color until the page paints. A small night view is inside the page, so it paints at once; the sharp sunrise
-     (first-light.webp, kept on the device by sw.js) comes into focus over it while the app starts. It never adds a wait: it leaves
-     the moment the first screen is ready, and a tap skips it; without the sunrise file the night view stands alone. The three points
+     (first-light.webp, kept on the device by sw.js) comes into focus over it while the app starts. The first open of a day lets the
+     sun finish rising (about a second and a half); every later open that day shows it risen at once and leaves the moment the first
+     screen is ready. A tap always skips it; without the sunrise file the night view stands alone. The three points
      under the name are today's three small things. Only opacity and transform move. It sits outside the body, above both veils,
      shows no private word, and lights no point when the app is locked. Drawn by tools/first_light.py from NASA's public maps. -->
 <link rel="preload" as="image" href="first-light.webp" fetchpriority="high">
@@ -235,6 +236,7 @@
 #gmOpen .pts{display:flex;justify-content:center;gap:12px;margin-top:20px}
 #gmOpen .lamp{width:5px;height:5px;border-radius:50%;background:#f5f5f7;opacity:.26}
 #gmOpen .lamp.on{background:#ffd9a0;opacity:1;box-shadow:0 0 10px 2px rgba(255,190,110,.6)}
+#gmOpen.again .dawn,#gmOpen.again .name{animation:none;opacity:1}#gmOpen.again .v{animation:none;transform:none}
 @keyframes gmoIn{to{opacity:1}}@keyframes gmoMove{to{transform:none}}
 @media (prefers-reduced-motion:reduce){#gmOpen,#gmOpen *{animation:none!important;transition:none!important;transform:none!important}#gmOpen .dawn,#gmOpen .name{opacity:1}}</style>
 <script>(function(){var d=document.documentElement;d.classList.add("gm-booting");var t0=Date.now();function lift(){d.classList.remove("gm-booting")}function ready(){return document.getElementById("gmNav")||document.querySelector("#gmLock,.gm-lock")}function tick(){if(ready()||Date.now()-t0>5000){requestAnimationFrame(lift);return}requestAnimationFrame(tick)}setTimeout(lift,5000);requestAnimationFrame(tick)})();
@@ -245,10 +247,13 @@ if(!lk||lk.indexOf('"off":true')>=0)lit=["ex","mf","fm"].filter(function(x){retu
 for(i=0;i<3;i++)p+='<span class="lamp'+(i<lit?" on":"")+'"></span>';
 var d=document.createElement("div");d.id="gmOpen";d.setAttribute("role","img");d.setAttribute("aria-label","Guiding Map is opening");
 d.innerHTML='<div class="v"><i class="night"></i><i class="dawn"></i></div><div class="name">Guiding Map<div class="pts">'+p+'</div></div>';
-var R=document.documentElement,gone=false;R.appendChild(d);
+var R=document.documentElement,gone=false,day='"'+now.getFullYear()+"-"+z(now.getMonth()+1)+"-"+z(now.getDate())+'"',risen=true,still=false;
+try{still=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
+try{if(localStorage.getItem("gm_open_day")===day||still)d.className="again";else{risen=false;localStorage.setItem("gm_open_day",day)}}catch(e){d.className="again"}
+R.appendChild(d);d.querySelector(".dawn").addEventListener("animationend",function(){setTimeout(function(){risen=true},350)});setTimeout(function(){risen=true},2800);
 function out(){if(gone)return;gone=true;d.classList.add("out");setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},380)}
 d.addEventListener("click",out);setTimeout(out,5200);
-(function w(){if(gone)return;if(document.body&&!R.classList.contains("gm-booting")&&(document.getElementById("gmNav")||document.querySelector("#gmLock,.gm-lock")))return out();setTimeout(w,60)})()})();</script>
+(function w(){if(gone)return;if(risen&&document.body&&!R.classList.contains("gm-booting")&&(document.getElementById("gmNav")||document.querySelector("#gmLock,.gm-lock")))return out();setTimeout(w,60)})()})();</script>
 <!-- Boot veil (owner 2026-11-15: the app froze on the old legacy screen before the lock showed). Nothing of the page is shown
      until the Life OS has drawn its own first screen; a locked app is locked from the very first frame. A 4-second release
      means a script error can never leave a blank page. -->
