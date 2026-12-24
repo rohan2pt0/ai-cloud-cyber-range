@@ -1090,15 +1090,23 @@
     L.items.forEach(function (_, i) { if (st[i] || autoTicked(L.id, i)) n++; });
     return Math.round(n / L.items.length * 100);
   }
+  // Under 18 (from a known birth date) no investing, loan or insurance step is ever offered as something to do
+  // (test_life_moments holds it). The Stack tab still lists every item.
+  var MINOR_NOT = /\b(SIP|invest\w*|corpus|loans?|debts?|EMI|insur\w*|cover|policy|term life|floater|top-up|credit cards?|marriage|registered wills?)\b/i;
+  function gmMinor() {
+    var a = typeof P !== "undefined" && P && !P.example && P.dob ? gmYearsSince(P.dob) : null;
+    return a !== null && a >= 0 && a < 18;
+  }
+  function stackSkip(text) { return gmMinor() && MINOR_NOT.test(text); }
   function theOneAction() {
     var i, j, L, st;
     for (i = 0; i < STACK.length; i++) {            // vital few first
       L = STACK[i]; st = stackState()[L.id] || {};
-      for (j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j) && isVital(L.id, j)) return { layer: L, idx: j, text: L.items[j], vital: true };
+      for (j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j) && isVital(L.id, j) && !stackSkip(L.items[j])) return { layer: L, idx: j, text: L.items[j], vital: true };
     }
     for (i = 0; i < STACK.length; i++) {
       L = STACK[i]; st = stackState()[L.id] || {};
-      for (j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j)) return { layer: L, idx: j, text: L.items[j] };
+      for (j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j) && !stackSkip(L.items[j])) return { layer: L, idx: j, text: L.items[j] };
     }
     return null;
   }
@@ -1108,7 +1116,7 @@
     var all = !!(opts && opts.all), out = [], one = theOneAction();
     for (var i = 0; i < STACK.length; i++) {
       var L = STACK[i], st = stackState()[L.id] || {}, open = [];
-      for (var j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j)) {
+      for (var j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j) && !stackSkip(L.items[j])) {
         var v = !!isVital(L.id, j);
         open.push({ layer: L.id, layerName: L.name, idx: j, text: L.items[j], vital: v, score: (STACK_RISK[L.id] || 40) + (v ? 4 : 0),
           now: !!(one && one.layer.id === L.id && one.idx === j) });
@@ -9426,6 +9434,7 @@
     var key = d.getAttribute("data-sec");
     if (d.classList.contains("gm-t2-done")) _t2Done[key] = !!d.open;
     if (!d.classList.contains("gm-t2-sec")) return;
+    if (d.open && window.gmUse) window.gmUse("row:" + key);
     if (!d.open) { if (_t2Sec === key) _t2Sec = ""; return; }
     _t2Sec = key;   // one row at a time, also where the browser does not know details name=
     [].forEach.call(document.querySelectorAll("details.gm-t2-sec[open]"), function (x) { if (x !== d) x.open = false; });
@@ -9636,21 +9645,44 @@
     }
     // A tab that cannot apply (the person answered No to its fact) is not shown at all: no clutter for a life that is not theirs.
     function fits(t) { return fitsFact(t[0]); }
+    var personal = lmOn(), pctx = personal ? lmCtx() : null, off = personal ? pctx.hidden : {};
+    function isOff(t) { return !!off[t[0]] && !LM_SAFE[t[0]]; }
     var unlocked = [];
     if (SIMPLE) UNLOCK.slice(0, weeks).forEach(function (id) {
       if (main.indexOf(id) >= 0 || FIRST.indexOf(id) >= 0) return;
       TABS.forEach(function (t) { if (t[0] === id && fits(t)) unlocked.push(t); });
     });
     var shownIds = FIRST.concat(unlocked.map(function (t) { return t[0]; }));
-    var rest = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && shownIds.indexOf(t[0]) < 0 && fits(t); });
+    // For you: the usual doors, plus the person's own (chosen answers, pins, what they use), in their order, kept a week.
+    var mine = [];
+    if (personal) {
+      var open = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && fits(t) && !isOff(t); });
+      var ranked = gmPersonalOrder(open.map(function (t) { return { id: t[0] }; }), pctx).shown.map(function (x) { return x.id; });
+      var want = G("gm_lm", null) ? lmForYou(ranked, shownIds, pctx) : ranked.filter(function (id) { return shownIds.indexOf(id) >= 0; });
+      var froze = G("gm_more_order", {}), sig = lmSig();
+      if (froze && froze.w === lmWeek() && (froze.s || "") === sig && Array.isArray(froze.f))
+        mine = froze.f.filter(function (id) { return ranked.indexOf(id) >= 0; })
+          .concat(G("gm_lm", null) ? [] : want.filter(function (id) { return froze.f.indexOf(id) < 0; }));
+      else mine = want;
+    } else {
+      mine = FIRST.filter(function (id) { return main.indexOf(id) < 0; }).concat(unlocked.map(function (t) { return t[0]; }));
+    }
+    var rest = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && mine.indexOf(t[0]) < 0 && fits(t) && !isOff(t); });
+    var gone = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && fits(t) && isOff(t); });
     sh += '<div class="gm-more-h">For you</div>';
-    FIRST.forEach(function (id) { TABS.forEach(function (t) { if (t[0] === id && main.indexOf(id) < 0 && fits(t)) sh += tile(t); }); });
-    unlocked.forEach(function (t) {
-      var i = UNLOCK.indexOf(t[0]);
-      sh += tile(t, i >= 0 && days >= (i + 1) * 7 && days < (i + 2) * 7);
+    mine.forEach(function (id) {
+      TABS.forEach(function (t) {
+        if (t[0] !== id || !fits(t)) return;
+        var i = unlocked.some(function (u) { return u[0] === id; }) ? UNLOCK.indexOf(id) : -1;
+        sh += tile(t, i >= 0 && days >= (i + 1) * 7 && days < (i + 2) * 7);
+      });
     });
+    var tools = (gone.length ? '<details class="gm-more-rest"><summary>Hidden (' + gone.length + ')</summary><div class="gm-more-g">' + gone.map(function (t) { return tile(t); }).join("") + '</div></details>' : "")
+      + (personal ? '<button type="button" class="gm-arr" aria-pressed="' + _lmArrange + '" data-gm="gmArrange">' + (_lmArrange ? "Tap a screen to pin or hide it \u00b7 Done" : "Pin or hide") + '</button>' : "");
+    function keep() { if (personal) S_("gm_more_order", { w: lmWeek(), s: lmSig(), f: mine, o: (G("gm_more_order", {}) || {}).o || [] }); }
     if (SIMPLE) {
-      sh += '<button role="menuitem" class="gm-show-all" onclick="gmSimple(false)">Show everything (' + rest.length + ' more)</button></div></div>';
+      sh += '<button role="menuitem" class="gm-show-all" onclick="gmSimple(false)">Show everything (' + rest.length + ' more)</button>' + tools + '</div></div>';
+      keep();
     } else {
       var restOpen = G("gm_more_all", true) !== false || rest.some(function (t) { return t[0] === curTab; });   // open: one tap each (2026-12-10)
       // Doors the person uses come first; a door not opened for 45 days, or never used, rests at the end by itself
@@ -9663,8 +9695,10 @@
         if (!/^\d{4}-\d{2}-\d{2}$/.test(l)) return Infinity;
         var p = l.split("-"), t0 = new Date(+p[0], +p[1] - 1, +p[2]).getTime();
         if (isNaN(t0)) return Infinity;
-        return (new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - t0) / 86400000;
+        return (restFrom - t0) / 86400000;
       }
+      // Once the order is personal, what rests is judged from Monday, so it moves with the week and never mid-week.
+      var restFrom = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (personal ? (now.getDay() + 6) % 7 : 0)).getTime();
       var learned = agoDays(G("gm_use_since", "")), active = [], resting = [];
       if (!isFinite(learned)) learned = 0;
       rest.forEach(function (t) {
@@ -9676,8 +9710,14 @@
       var wk = (function () { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate()); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); })();
       var frozen = G("gm_more_order", {}), known = (frozen && frozen.w === wk && Array.isArray(frozen.o)) ? frozen.o : null;
       var byUse = function (a, b) { var ua = useOf(a), ub = useOf(b); return (ub.d.length - ua.d.length) || (ua.l < ub.l ? 1 : ua.l > ub.l ? -1 : 0); };
+      if (known && (frozen.s || "") !== (personal ? lmSig() : "")) known = null;
       if (known) active.sort(function (a, b) { var ia = known.indexOf(a[0]), ib = known.indexOf(b[0]); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || byUse(a, b); });
-      else { active.sort(byUse); S_("gm_more_order", { w: wk, o: active.map(function (t) { return t[0]; }) }); }
+      else {
+        active.sort(byUse);
+        if (personal) { var rank = gmPersonalOrder(active.map(function (t) { return { id: t[0] }; }), pctx).shown.map(function (x) { return x.id; }); active.sort(function (a, b) { return rank.indexOf(a[0]) - rank.indexOf(b[0]); }); }
+      }
+      if (personal) S_("gm_more_order", { w: wk, s: lmSig(), f: mine, o: known ? known : active.map(function (t) { return t[0]; }) });
+      else if (!known) S_("gm_more_order", { w: wk, o: active.map(function (t) { return t[0]; }) });
       resting.sort(function (a, b) { var ua = useOf(a), ub = useOf(b); return ua.l < ub.l ? 1 : ua.l > ub.l ? -1 : 0; });
       sh += '<details class="gm-more-all"' + (restOpen ? " open" : "") + ' ontoggle="gmMoreAll(this.open)"><summary>Everything else (' + rest.length + ')</summary>';
       // Grouped by life area, each under a short plain heading; inside a group the doors keep their order of use.
@@ -9697,7 +9737,7 @@
         sh += '</div></details>';
       }
       // All apps lives once, in the Menu (owner 2026-12-01 and again 2026-12-09: it showed twice)
-      sh += '<button role="menuitem" onclick="gmSimple(true)">Back to simple</button></div></details></div></div>';
+      sh += '<button role="menuitem" onclick="gmSimple(true)">Back to simple</button></div></details>' + tools + '</div></div>';
     }
     h += noteFabHTML();
     document.body.insertAdjacentHTML("beforeend", sh + h);
@@ -11946,17 +11986,32 @@
     }).join("") + '</div>';
     g.insertAdjacentHTML("afterend", h);
   };
-  /* The season and a festival near (owner 2026-11-23): India's seasons and the gazetted and restricted holidays when the region is
-     Local, the four temperate seasons (northern) when Global; a festival is named from three days before. Nothing to enter. */
+  /* The season and a festival near (owner 2026-11-23): India keeps its seasons and holidays (temperate seasons when Global);
+     elsewhere the four temperate seasons, flipped south of the equator, from the device's time zone, else the profile's
+     country. In the tropics, or when the place is unknown, no season word at all: never a wrong one. Nothing to enter. */
+  var SEASON_SOUTH = /^(America\/(Sao_Paulo|Argentina\/.+|Buenos_Aires|Montevideo|Santiago|Asuncion)|Africa\/(Johannesburg|Maseru|Mbabane|Windhoek)|Australia\/(Sydney|Melbourne|Adelaide|Perth|Hobart|Brisbane|Canberra|ACT|NSW|Victoria|Tasmania|South|West|Queensland|Currie|Broken_Hill)|Pacific\/(Auckland|Chatham))$/;
+  var SEASON_NORTH = /^(Europe\/.+|America\/(New_York|Chicago|Denver|Los_Angeles|Toronto|Vancouver|Montreal|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Anchorage|Juneau|Detroit|Boise|Phoenix|Tijuana|Indiana\/.+|Kentucky\/.+)|Asia\/(Tokyo|Seoul|Pyongyang|Shanghai|Chongqing|Urumqi|Ulaanbaatar|Vladivostok|Irkutsk|Krasnoyarsk|Novosibirsk|Omsk|Yekaterinburg|Almaty|Qyzylorda|Tashkent|Samarkand|Bishkek|Dushanbe|Ashgabat|Kabul|Tehran|Baghdad|Amman|Beirut|Damascus|Jerusalem|Istanbul|Nicosia|Tbilisi|Yerevan|Baku)|Africa\/(Casablanca|Algiers|Tunis|Tripoli|Cairo))$/;
+  function seasonPlace() {
+    var z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    if (/^Asia\/(Kolkata|Calcutta)$/.test(z)) return "in";
+    if (z && !/^(Etc\/|UTC$|GMT)/.test(z)) return SEASON_SOUTH.test(z) ? "south" : SEASON_NORTH.test(z) ? "north" : "";
+    var c = String((typeof P !== "undefined" && P && P.country) || "").trim();
+    if (/^india$/i.test(c)) return "in";
+    if (/^(argentina|australia|chile|new zealand|south africa|uruguay)$/i.test(c)) return "south";
+    return /^(canada|france|germany|italy|japan|netherlands|norway|poland|south korea|spain|sweden|uk|united kingdom)$/i.test(c) ? "north" : "";
+  }
   window.gmSeasonLine = function (now) {
-    now = now || new Date(); var m = now.getMonth(), r = G("gm_region", null), local = r === null || r === undefined || r === "local";
-    var season = m === 11 || m <= 1 ? "Winter" : local ? (m <= 4 ? "Summer" : m <= 8 ? "Monsoon" : "Post-monsoon") : (m <= 4 ? "Spring" : m <= 7 ? "Summer" : "Autumn");
+    now = now || new Date(); var m = now.getMonth(), r = G("gm_region", null), at = seasonPlace();
+    var local = at === "in" && (r === null || r === undefined || r === "local");
+    var north = ["Winter", "Winter", "Spring", "Spring", "Spring", "Summer", "Summer", "Summer", "Autumn", "Autumn", "Autumn", "Winter"];
+    var season = !at ? "" : local ? (m === 11 || m <= 1 ? "Winter" : m <= 4 ? "Summer" : m <= 8 ? "Monsoon" : "Post-monsoon") : north[at === "south" ? (m + 6) % 12 : m];
     var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), best = null;
     if (local) (window.gmHolidayLists || []).forEach(function (l) {
       if (l.where !== "IN") return;
       (l.dates || []).forEach(function (x) { var p = String(x[0]).split("-"), d = Math.round((new Date(+p[0], +p[1] - 1, +p[2]) - t0) / 864e5);
         if (d >= 0 && d <= 3 && (!best || d < best.d)) best = { d: d, n: x[1] }; });
     });
+    if (!season) return "";
     return season + (best ? " · " + best.n + (best.d === 0 ? " today" : best.d === 1 ? " tomorrow" : " in " + best.d + " days") : "");
   };
   function greetHTML() {
@@ -11987,7 +12042,7 @@
       + '<linearGradient id="gmRgVel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset=".6" stop-color="#0f9f8a"/><stop offset="1" stop-color="#d4af37"/></linearGradient></defs>'
       + ring(28, Math.round(n / 3 * 100), "gmRgGold", "gm-a1") + ring(20.5, stp, "gmRgTeal", "gm-a2") + ring(13, shp, "gmRgVel", "gm-a3")
       + '<text x="34" y="37.2" text-anchor="middle">' + n + '/3</text></svg>'
-      + '<div><h2>' + esc(part + (fn ? ", " + fn : "")) + '</h2><p>' + esc(date) + ' · ' + (n === 3 ? "today is already a win" : n ? (3 - n) + " left for a win today" : "three small things make today a win") + '</p><p class="gm-season" style="font-size:12px;opacity:.8;margin:2px 0 0">' + esc(window.gmSeasonLine ? gmSeasonLine() : "") + '</p></div></div>';
+      + '<div><h2>' + esc(part + (fn ? ", " + fn : "")) + '</h2><p>' + esc(date) + ' · ' + (lmMood() === "heavy" && lmGoals().length ? "go gently today" : n === 3 ? "today is already a win" : n ? (3 - n) + " left for a win today" : "three small things make today a win") + '</p><p class="gm-season" style="font-size:12px;opacity:.8;margin:2px 0 0">' + esc(window.gmSeasonLine ? gmSeasonLine() : "") + '</p></div></div>';
   }
 
   /* ── Welcome back: the return is the hardest moment, so reward it ──────────────────────────────────────
@@ -12186,6 +12241,390 @@
     try { mineMaybe(); } catch (e) {}
     return out;
   };
+  /* ── Life moments: a friend, a thinking partner and a guide ────────────
+     One question ("What's on your mind?", up to three answers), one mood line, one next step per answer, and a personal
+     order for the More sheet and the rows under More for today. All of it is rules on this device: no network, no AI.
+     Stored in gm_lm (a gm_ key, so backup and erase already carry it). Age and the Make it yours facts only start the
+     guess; gender is never read; nothing about partners is asked or guessed. test_life_moments.js holds it. */
+  var LM_GOALS = [["job", "First job or career"], ["safety", "Money safety"], ["home", "A home"], ["kids", "My children"],
+    ["parents", "Ageing parents"], ["health", "My health"]];
+  var LM_TABS = { job: ["career", "plan", "growth"], safety: ["money", "risk", "deadlines"], home: ["prop", "money"],
+    kids: ["kids", "breaks"], parents: ["breaks", "deadlines", "systems"], health: ["cal", "wheel"] };
+  var LM_GROWN = { money: 1, growth: 1, prop: 1 };   // money screens a person under 18 is never steered to
+  var LM_WHEN = [["breakfast", "After breakfast"], ["evening", "This evening"], ["weekend", "At the weekend"]];
+  var LM_ASK = { job: "What did you enjoy doing this week, even a little?", safety: "What helped you feel a bit more secure this week?",
+    home: "What would make a place feel like home to you?", kids: "What was a good moment with your children this week?",
+    parents: "What made caring a little easier this week, or what would?", health: "What helped you feel even a little better this week?" };
+  var LM_STEPS = {
+    job: [["You could write down three things people thank you for.", "They point to work you may be good at."],
+      ["You could ask one person who does work you like how they started.", "Real paths are often not written in any advert."],
+      ["You could put what you have done on one page, study and unpaid work included.", "It is easier to write before a deadline than during one."],
+      ["You could practise one small skill that the work you want asks for.", "Something you can show says more than something you say."],
+      ["You could send one application or one message this week.", "Each one teaches you something, whatever the answer."]],
+    safety: [["You could write down what comes in and what goes out in one ordinary week.", "It is easier to steer what you can see."],
+      ["You could put a very small amount where you will not spend it by chance.", "A little set aside can soften a surprise."],
+      ["You could list your regular payments and stop one you no longer use.", "Small leaks add up quietly."],
+      ["You could give your most important account its own password and a second check.", "Keeping what you have comes first."],
+      ["You could tell one person you trust where your important papers are.", "In a hard week, someone else may need to find them."]],
+    home: [["You could write down what a home must have, and what would only be nice.", "A clear list makes choosing calmer."],
+      ["You could note what living in such a home costs each month, bills and travel included.", "The running cost matters as much as the price."],
+      ["You could set aside a little toward the cost of moving.", "Moving tends to ask for money all at once."],
+      ["You could keep your identity, income and address papers in one place.", "Papers are often asked for at short notice."],
+      ["You could visit an area you like at a different time of day.", "A street at night can differ from the same street at noon."]],
+    kids: [["You could give a child ten minutes with no phone, doing what they choose.", "Full attention is a gift, even when it is short."],
+      ["You could write health visits and school dates where you will see them.", "What is written down need not be carried in your head."],
+      ["You could ask what was good and what was hard today.", "Asking often makes it easier to tell you the big things."],
+      ["You could note who to call and where the papers are if you cannot be there.", "It protects your children on a bad day."],
+      ["You could ask someone you trust for one hour of help this week.", "Raising a child is more than one person's work."]],
+    parents: [["You could call or sit with a parent and mostly listen.", "What matters to them may not be what you expect."],
+      ["You could write down their medicines, doctors and allergies, if they agree.", "In a hurry, this saves time."],
+      ["You could ask where their important papers are and whom they would want to decide for them.", "It is gentler to ask on a calm day."],
+      ["You could look at one room for things that could make someone fall.", "A loose rug or a dim step is easy to fix now."],
+      ["You could agree with family or friends who does what.", "Shared care tends to last longer."]],
+    health: [["You could walk, or move in any way that suits you, for ten minutes.", "A little on most days counts."],
+      ["You could pick a time to put screens away and rest.", "Rest helps with much else."],
+      ["You could write down one thing about your body to ask a health worker about.", "Small things are easier to look at early."],
+      ["You could find out which routine checks are advised at your age where you live.", "Checks can find things early."],
+      ["You could share one meal or drink with someone.", "Company is good for you too."]]
+  };
+  var LM_SAFE = { risk: 1, deadlines: 1, "row:due": 1, "row:coming": 1, "row:heavy": 1 };
+
+  function lm() { var v = G("gm_lm", null); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
+  function lmSave(patch) { var v = lm(); Object.keys(patch).forEach(function (k) { v[k] = patch[k]; }); S_("gm_lm", v); return v; }
+  function lmObj(k) { var o = lm()[k]; return o && typeof o === "object" && !Array.isArray(o) ? o : {}; }
+  function lmAge() {
+    if (!profOK() || !P.dob) return null;
+    var a = parseInt(yrsSince(P.dob), 10);
+    return a >= 0 && a < 130 ? a : null;
+  }
+  // The answers that can apply, in the order a person of this stage is likeliest to want them. A starting guess only.
+  function lmChoices(age, facts) {
+    facts = facts || {};
+    var st = mineStagesOf(facts), a = age === undefined ? null : age;
+    var o = a === null ? ["safety", "health", "job", "home", "kids", "parents"]
+      : a < 23 ? ["job", "health", "safety", "home", "parents", "kids"]
+      : a < 35 ? ["job", "safety", "home", "health", "kids", "parents"]
+      : a < 50 ? ["kids", "safety", "parents", "home", "health", "job"]
+      : a < 65 ? ["parents", "health", "safety", "kids", "job", "home"]
+      : ["health", "safety", "kids", "home", "parents", "job"];
+    var first = [];
+    if (facts.kids === true) first.push("kids");
+    if (facts.parents === true) first.push("parents");
+    if (st.indexOf("student") >= 0) first.push("job");
+    if (st.indexOf("retired") >= 0) first.push("health");
+    o = first.concat(o.filter(function (x) { return first.indexOf(x) < 0; }));
+    return o.filter(function (id) {
+      if (id === "kids" && (facts.kids === false || (a !== null && a < 18 && facts.kids !== true))) return false;
+      if (id === "home" && (facts.home === true || (a !== null && a < 18))) return false;
+      return true;
+    });
+  }
+  window.gmLmChoices = lmChoices;
+  function lmGoals() {
+    var can = lmChoices(lmAge(), mineFacts()), g = lm().goals;
+    return Array.isArray(g) ? g.filter(function (x) { return can.indexOf(x) >= 0; }).slice(0, 3) : [];
+  }
+  function lmLabel(id) { var r = LM_GOALS.filter(function (g) { return g[0] === id; })[0]; return r ? r[1] : ""; }
+
+  /* ── The personal order: one pure function for the More sheet and the rows under More for today ──
+     items: [{ id }] ("money" for a screen, "row:due" for a Today row). Strongest first: safety and deadlines (never
+     hidden), pins, the chosen answers, days of real use in the last four weeks, and last a stage guess that fades to
+     nothing over those four weeks. Ties keep the order given. */
+  function lmDaysBetween(a, b) {
+    var x = /^\d{4}-\d{2}-\d{2}$/;
+    return x.test(a) && x.test(b) ? Math.round((Date.parse(b) - Date.parse(a)) / 864e5) : null;
+  }
+  function lmUseDays(id, ctx) {
+    var e = (ctx.use || {})[id.indexOf("row:") === 0 ? id : "tab:" + id];
+    return e && e.d ? e.d.filter(function (d) { var n = lmDaysBetween(d, ctx.today); return n !== null && n >= 0 && n < 28 && !(ctx.from && d < ctx.from); }).length : 0;
+  }
+  function lmGoalRank(id, ctx) {
+    var goals = ctx.goals || [], under = ctx.age !== null && ctx.age !== undefined && ctx.age < 18;
+    if (id === "row:goal") return goals.length ? 0 : -1;
+    if (under && LM_GROWN[id]) return -1;
+    for (var i = 0; i < goals.length; i++) { var j = (LM_TABS[goals[i]] || []).indexOf(id); if (j >= 0) return i * 4 + j; }
+    return -1;
+  }
+  function lmStageRank(id, ctx) {
+    var a = ctx.age, st = ctx.stages || [], l;
+    if (a === null || a === undefined) l = st.indexOf("student") >= 0 ? ["career", "guide"] : st.indexOf("retired") >= 0 ? ["cal", "breaks"] : [];
+    else l = a < 23 ? ["career", "guide", "plan", "wheel"] : a < 35 ? ["career", "money", "plan"] : a < 50 ? ["money", "kids", "prop"]
+      : a < 65 ? ["cal", "breaks", "money"] : ["cal", "breaks", "wheel"];
+    if (a !== null && a !== undefined && a < 18) l = l.filter(function (x) { return !LM_GROWN[x]; });
+    var i = l.indexOf(id);
+    return i < 0 ? 0 : l.length - i;
+  }
+  function lmStageWeight(ctx) { var n = lmDaysBetween(ctx.since || ctx.today, ctx.today); return Math.max(0, 1 - Math.max(0, n || 0) / 28); }
+  function lmScore(id, ctx) {
+    if (LM_SAFE[id]) return 100000;
+    var s = 0, g = lmGoalRank(id, ctx);
+    if ((ctx.pins || []).indexOf(id) >= 0) s += 8000;
+    if (g >= 0) s += 4000 - 20 * g;
+    s += 100 * lmUseDays(id, ctx);
+    return s + 20 * lmStageRank(id, ctx) * lmStageWeight(ctx);
+  }
+  function gmPersonalOrder(items, ctx) {
+    var shown = [], hidden = [], off = ctx.hidden || {};
+    items.forEach(function (it, i) { if (off[it.id] && !LM_SAFE[it.id]) hidden.push(it); else shown.push({ it: it, i: i, s: lmScore(it.id, ctx) }); });
+    shown.sort(function (a, b) { return b.s - a.s || a.i - b.i; });
+    return { shown: shown.map(function (x) { return x.it; }), hidden: hidden };
+  }
+  window.gmPersonalOrder = gmPersonalOrder;
+  // For you, at most six: pins and the chosen answers' screens, then real use, with Deadlines and Protection always among
+  // them; what is left of the six is the usual doors. open: screen ids in personal order; usual: the usual doors.
+  function lmForYou(open, usual, ctx) {
+    var safe = ["deadlines", "risk"].filter(function (id) { return open.indexOf(id) >= 0; });
+    var free = function (l) { var seen = {}; return l.filter(function (id) { if (seen[id] || safe.indexOf(id) >= 0 || open.indexOf(id) < 0) return false; seen[id] = 1; return true; }); };
+    var goal = [], room = 6 - safe.length;
+    for (var i = 0; i < 2; i++) ctx.goals.forEach(function (g) {
+      var t = (LM_TABS[g] || []).filter(function (id) { return safe.indexOf(id) < 0 && !(ctx.age !== null && ctx.age < 18 && LM_GROWN[id]); })[i];
+      if (t) goal.push(t);
+    });
+    var used = open.filter(function (id) { return lmUseDays(id, ctx) >= 3; }).sort(function (a, b) { return lmUseDays(b, ctx) - lmUseDays(a, ctx); });
+    var mine = free(ctx.pins.concat(goal)).slice(0, used.length ? room - 1 : room);
+    mine = free(mine.concat(used, goal)).slice(0, room);
+    return mine.concat(safe, free(mine.concat(open.filter(function (id) { return usual.indexOf(id) >= 0; }))).slice(mine.length, room));
+  }
+  function lmWhy(id, ctx) {
+    if (LM_SAFE[id]) return "It helps keep you safe and on time, so it is always shown.";
+    if ((ctx.pins || []).indexOf(id) >= 0) return "You pinned it.";
+    if (lmGoalRank(id, ctx) >= 0) {
+      var g = id === "row:goal" ? ctx.goals[0] : ctx.goals.filter(function (x) { return (LM_TABS[x] || []).indexOf(id) >= 0; })[0];
+      return "You chose \u201c" + lmLabel(g) + "\u201d.";
+    }
+    var n = lmUseDays(id, ctx);
+    if (n) return "You opened it on " + n + " day" + (n === 1 ? "" : "s") + " in the last four weeks.";
+    if (lmStageRank(id, ctx) && lmStageWeight(ctx) > 0) return "A first guess for your stage of life. What you use takes over within four weeks.";
+    return "It is in its usual place.";
+  }
+  window.gmWhyHere = lmWhy;
+  function lmCtx() {
+    var v = lm(), since = G("gm_use_since", "");
+    if (v.from && v.from > since) since = v.from;
+    return { goals: lmGoals(), pins: Array.isArray(v.pins) ? v.pins : [], hidden: lmObj("hidden"), use: window.gmUsage ? window.gmUsage() : {},
+      today: ymd(), since: since, from: v.from || "", age: lmAge(), stages: mineStagesOf(mineFacts()) };
+  }
+  // Personal once the person has answered or pinned something, or after a week of use; before that nothing moves.
+  function lmOn() { if (G("gm_lm", null)) return true; var n = lmDaysBetween(G("gm_use_since", ""), ymd()); return n !== null && n >= 7; }
+  function lmToday() { var v = lm(); return !!(lmGoals().length || (v.pins || []).length || Object.keys(lmObj("hidden")).length); }
+  function lmSig() { var v = lm(); return G("gm_lm", null) ? JSON.stringify([lmGoals(), v.pins || [], Object.keys(lmObj("hidden")).sort()]) : ""; }
+  function lmWeek() { var d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); }
+  // The order of the rows under More for today, worked out once a week (or when the person changes a choice).
+  function lmRows(keys) {
+    var v = lm(), f = v.rows, sig = lmSig(), res = gmPersonalOrder(keys.map(function (k) { return { id: "row:" + k }; }), lmCtx());
+    var order = res.shown.map(function (x) { return x.id.slice(4); });
+    if (f && f.w === lmWeek() && f.s === sig && Array.isArray(f.o))
+      order.sort(function (a, b) { var i = f.o.indexOf(a), j = f.o.indexOf(b); return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); });
+    else if (G("gm_lm", null)) lmSave({ rows: { w: lmWeek(), s: sig, o: order } });
+    return { order: order, hidden: res.hidden.map(function (x) { return x.id.slice(4); }) };
+  }
+
+  /* -- Pin, Hide, Why: one small sheet, from a long press or from "Pin or hide" -- */
+  var _lmArrange = false, _lmHeld = 0;
+  function lmName(id) {
+    if (id === "row:goal") return "Your next small step";
+    var el = id.indexOf("row:") === 0 ? document.querySelector('.gm-t2-sec[data-sec="' + id.slice(4) + '"] > summary') : null;
+    if (el) return el.textContent;
+    var t = (typeof TABS !== "undefined" ? TABS : []).filter(function (x) { return x[0] === id; })[0];
+    return t ? t[1] : "This item";
+  }
+  window.gmArrange = function () { _lmArrange = !_lmArrange; navRender(); };
+  window.gmItemMenu = function (id) {
+    if (!/^(row:)?[a-z]{2,20}$/.test(String(id))) return;
+    var name = lmName(id), v = lm(), pinned = (v.pins || []).indexOf(id) >= 0, off = !!lmObj("hidden")[id];
+    if (window.gmNavMore) { _lmArrange = false; window.gmNavMore(false); }
+    gmSheet('<div class="sx-sheet-t">' + esc(name) + '</div><div class="gm-lm">'
+      + '<p class="gm-lm-p"><b>Why is this here?</b> ' + esc(lmWhy(id, lmCtx())) + '</p>'
+      + '<button type="button" class="gm-lm-b" data-gm="gmPin" data-arg="' + id + '">' + (pinned ? "Unpin" : "Pin it near the top") + '</button>'
+      + (LM_SAFE[id] ? "" : '<button type="button" class="gm-lm-b" data-gm="gmHide" data-arg="' + id + '">' + (off ? "Show it again" : "Hide it") + '</button>'
+        + '<p class="gm-lm-p">Hidden things stay in More and in search. Opening one brings it back.</p>')
+      + '</div>', { label: name });
+  };
+  window.gmPin = function (id) {
+    var pins = (lm().pins || []).slice(), i = pins.indexOf(id), off = lmObj("hidden");
+    if (i >= 0) pins.splice(i, 1); else { pins.push(id); delete off[id]; }
+    lmSave({ pins: pins, hidden: off }); gmClose(); renderAll();
+  };
+  window.gmHide = function (id) {
+    var off = lmObj("hidden"), pins = (lm().pins || []).filter(function (x) { return x !== id; });
+    if (off[id]) delete off[id]; else if (!LM_SAFE[id]) off[id] = ymd();
+    lmSave({ pins: pins, hidden: off }); gmClose(); renderAll();
+  };
+  function lmUsed(key) {   // one use brings a hidden thing straight back
+    var id = String(key).indexOf("tab:") === 0 ? key.slice(4) : key, off = lmObj("hidden");
+    if (off[id]) { delete off[id]; lmSave({ hidden: off }); }
+  }
+  window.gmLmUsed = lmUsed;
+  window.gmLmReset = function () {
+    var v = lm();
+    delete v.goals; delete v.pins; delete v.hidden; delete v.rows; v.from = ymd();
+    S_("gm_lm", v); S_("gm_more_order", {}); gmClose(); renderAll();
+    if (typeof gmToast === "function") gmToast("Back to the normal order.");
+  };
+  if (typeof document !== "undefined") (function () {
+    function target(e) {
+      var t = e.target && e.target.closest ? e.target.closest("#gmMoreSheet [data-tab], .gm-t2-sec > summary") : null;
+      if (!t) return null;
+      return t.getAttribute("data-tab") || "row:" + t.parentNode.getAttribute("data-sec");
+    }
+    var timer = 0, at = null;
+    function stop() { clearTimeout(timer); timer = 0; }
+    function open(id) { stop(); _lmHeld = Date.now(); window.gmItemMenu(id); }
+    document.addEventListener("pointerdown", function (e) {
+      stop(); var id = target(e); if (!id) return;
+      at = [e.clientX, e.clientY]; timer = setTimeout(function () { open(id); }, 600);
+    }, true);
+    document.addEventListener("pointermove", function (e) { if (timer && Math.abs(e.clientX - at[0]) + Math.abs(e.clientY - at[1]) > 10) stop(); }, true);
+    ["pointerup", "pointercancel", "scroll"].forEach(function (n) { document.addEventListener(n, stop, true); });
+    document.addEventListener("contextmenu", function (e) { var id = target(e); if (!id) return; e.preventDefault(); if (Date.now() - _lmHeld > 1000) open(id); }, true);
+    document.addEventListener("click", function (e) {
+      if (_lmHeld && Date.now() - _lmHeld < 700) { _lmHeld = 0; e.preventDefault(); e.stopPropagation(); return; }
+      var id = _lmArrange ? target(e) : null;
+      if (id) { e.preventDefault(); e.stopPropagation(); window.gmItemMenu(id); }
+    }, true);
+  })();
+
+  /* -- Friend: what is on your mind, and how today is -- */
+  var _mindPick = [];
+  window.gmMindOpen = function () {
+    _mindPick = lmGoals();
+    var ids = lmChoices(lmAge(), mineFacts());
+    gmSheet('<div class="sx-sheet-t">What\u2019s on your mind?</div><div class="gm-lm"><p class="gm-lm-p">Pick up to three. It stays on this device.</p><div class="gm-lm-grid">'
+      + ids.map(function (id) { return '<button type="button" class="gm-lm-b" data-gm="gmMindPick" data-arg="' + id + '" aria-pressed="' + (_mindPick.indexOf(id) >= 0) + '">' + lmLabel(id) + '</button>'; }).join("")
+      + '</div><p class="gm-lm-p" id="gmMindSay" aria-live="polite"></p><button type="button" class="btn btn-p gm-lm-go" data-gm="gmMindSave">Done</button>'
+      + '<button type="button" class="gm-quiet" data-gm="gmMindLater">Not now</button></div>', { label: "What\u2019s on your mind?" });
+  };
+  window.gmMindPick = function (id) {
+    var i = _mindPick.indexOf(id), say = document.getElementById("gmMindSay");
+    if (say) say.textContent = "";
+    if (i >= 0) _mindPick.splice(i, 1);
+    else if (_mindPick.length >= 3) { if (say) say.textContent = "Three at a time is plenty. Tap one to swap it out."; return; }
+    else _mindPick.push(id);
+    var b = document.querySelector('#gmOverlay [data-gm="gmMindPick"][data-arg="' + id + '"]');
+    if (b) b.setAttribute("aria-pressed", _mindPick.indexOf(id) >= 0 ? "true" : "false");
+  };
+  window.gmMindSave = function () { lmSave({ asked: ymd(), goals: _mindPick.slice(0, 3) }); gmClose(); renderAll(); };
+  window.gmMindLater = function () { lmSave({ asked: ymd() }); gmClose(); renderAll(); };
+  function lmMood() { var m = lm().mood; return m && m.d === ymd() ? m.v : ""; }
+  window.gmMood = function (v) { if (!/^(good|okay|heavy)$/.test(String(v))) return; lmSave({ mood: { d: ymd(), v: v } }); renderAll(); };
+  function lmMoodHTML(busy) {
+    // someone who has not met the question gets one line: answer, or dismiss for good. One ask at a time: it waits while
+    // an Undo is on offer, which keeps Today inside its control budget (test316).
+    if (!lm().asked && !busy && (G("gm_mine_done", false) || mineFacts().stage)) return '<div class="gm-mood gm-mind-ask">'
+      + '<button type="button" class="gm-mind-go" data-gm="gmMindOpen">What\u2019s on your mind? <b>Make this yours</b></button><div>'
+      + '<button type="button" aria-label="Dismiss" data-gm="gmMindLater"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>';
+    if (!lmGoals().length || lmMood()) return "";
+    return '<div class="gm-mood"><span>How are you today?</span><div>'
+      + [["good", "Good"], ["okay", "Okay"], ["heavy", "Heavy"]].map(function (m) {
+        return '<button type="button" data-gm="gmMood" data-arg="' + m[0] + '">' + m[1] + '</button>'; }).join("") + '</div></div>';
+  }
+  window.gmTalk = function () {
+    gmSheet('<div class="sx-sheet-t">Talk to someone you trust</div><div class="gm-lm"><p class="gm-lm-p">Think of one person who is kind to you. A few words are enough, for example:</p>'
+      + '<p class="gm-lm-q">\u201cToday is a heavy day. Could we talk for a bit?\u201d</p>'
+      + '<button type="button" class="btn btn-p gm-lm-go" data-gm="gmTalkSend">Copy or share these words</button>'
+      + '<button type="button" class="gm-quiet" data-gm="gmHelpNow">I need help now</button></div>', { label: "Talk to someone you trust" });
+  };
+  window.gmTalkSend = function () {
+    var t = "Today is a heavy day. Could we talk for a bit?";
+    try {
+      if (navigator.share) { navigator.share({ text: t }).catch(function () {}); return; }
+      navigator.clipboard.writeText(t).then(function () { gmToast("Copied."); }, function () {});
+    } catch (e) {}
+  };
+  window.gmHelpNow = function () {
+    gmSheet('<div class="sx-sheet-t">Help now</div><div class="gm-lm"><p class="gm-lm-p">If you or someone near you may be in danger, call your local emergency number now, or go to someone near you.</p>'
+      + '<p class="gm-lm-p">Find a Helpline lists free helplines in many countries. It opens a website outside this app.</p>'
+      + '<a class="btn btn-p gm-lm-go" href="https://findahelpline.com" target="_blank" rel="noopener noreferrer">Open findahelpline.com</a></div>', { label: "Help now" });
+  };
+
+  /* -- Guide: one next step for the first chosen answer -- */
+  function lmAt(g) { var n = +lmObj("step")[g] || 0; return n < 0 ? 0 : n; }
+  function lmStepGoal() { return lmGoals().filter(function (g) { return lmAt(g) < LM_STEPS[g].length; })[0] || ""; }
+  function lmWhenHTML(g) {
+    var w = lmObj("when")[g];
+    return '<div class="gm-lm-when"><span>When will you do it?</span><div>' + LM_WHEN.map(function (x) {
+      return '<button type="button" aria-pressed="' + (w === x[0]) + '" data-gm="gmStepWhen" data-arg="' + g + ':' + x[0] + '">' + x[1] + '</button>'; }).join("") + '</div></div>';
+  }
+  window.gmStepWhen = function (arg) {
+    var p = String(arg).split(":"), w = lmObj("when");
+    if (!LM_STEPS[p[0]] || !LM_WHEN.some(function (x) { return x[0] === p[1]; })) return;
+    w[p[0]] = p[1]; lmSave({ when: w }); renderAll();
+  };
+  window.gmStepDone = function (g) {
+    if (!LM_STEPS[g]) return;
+    var s = lmObj("step"), w = lmObj("when"); s[g] = Math.min(LM_STEPS[g].length, lmAt(g) + 1); delete w[g];
+    lmSave({ step: s, when: w, done: ymd() }); renderAll();
+    if (typeof gmToast === "function") gmToast("Done. That counts.");
+  };
+  window.gmStepBack = function (g) { if (!LM_STEPS[g]) return; var s = lmObj("step"); s[g] = Math.max(0, lmAt(g) - 1); lmSave({ step: s, done: "" }); renderAll(); };
+  // The step as a candidate for Today's one next step. None once a step is done today: there is no rush.
+  function lmCand() {
+    var g = lmStepGoal(); if (!g || lm().done === ymd()) return null;
+    var st = LM_STEPS[g][lmAt(g)], w = LM_WHEN.filter(function (x) { return x[0] === lmObj("when")[g]; })[0];
+    return { id: "goal-" + g, goal: g, score: 0, text: esc(st[0]), why: esc(st[1]) + (w ? " You chose: " + w[1].toLowerCase() + "." : ""), btn: "I did it", gm: "gmStepDone", arg: g };
+  }
+  // What will not wait: something overdue, due today or nearly so, and changes that live only on this phone.
+  function lmUrgent(x) { return /^(ib|cu)-|^unsaved$/.test(String(x.id)); }
+  function lmGoalRowHTML() {
+    var goals = lmGoals(); if (!goals.length) return "";
+    var g = lmStepGoal(), h = "";
+    if (g) {
+      var i = lmAt(g), st = LM_STEPS[g][i];
+      h += '<div class="gm-t2-k">' + lmLabel(g) + ' \u00b7 step ' + (i + 1) + ' of ' + LM_STEPS[g].length + '</div><p class="gm-lm-q">' + st[0] + '</p><p class="gm-lm-p">' + st[1] + '</p>'
+        + lmWhenHTML(g) + '<button type="button" class="gm-lm-b" data-gm="gmStepDone" data-arg="' + g + '">I did it</button>';
+    } else h += '<p class="gm-lm-p">You have walked all these steps. When something else is on your mind, choose it below.</p>';
+    return '<div class="gm-lm">' + h + '</div>';
+  }
+  function lmReflectHTML() {
+    var goals = lmGoals(); if (!goals.length) return "";
+    var first = goals[0], note = lmObj("notes")[lmWeek()];
+    return '<div class="gm-lm"><div class="gm-lm-ref"><label for="gmReflect">' + LM_ASK[first] + '</label>'
+      + '<input id="gmReflect" type="text" maxlength="200" autocomplete="off" placeholder="One line, only for you" value="' + esc(note || "") + '">'
+      + '<button type="button" class="gm-lm-b" data-gm="gmReflectSave">Keep it</button></div>'
+      + (lmAt(first) > 0 ? '<button type="button" class="gm-quiet" data-gm="gmStepBack" data-arg="' + first + '">Go back one step</button>' : "")
+      + '<button type="button" class="gm-quiet" data-gm="gmMindOpen">Change what\u2019s on my mind</button></div>';
+  }
+  window.gmReflectSave = function () {
+    var el = document.getElementById("gmReflect"), n = lmObj("notes"); if (!el) return;
+    var t = String(el.value || "").trim().slice(0, 200), wk = lmWeek();
+    if (t) n[wk] = t; else delete n[wk];
+    Object.keys(n).sort().slice(0, -52).forEach(function (k) { delete n[k]; });
+    lmSave({ notes: n }); if (typeof gmToast === "function") gmToast("Kept on this device.");
+  };
+  // A heavy day: one kind line, one tiny step, everything else folded. Nothing is diagnosed or asked.
+  function lmHeavyHTML(urgent, rest) {
+    var one = urgent || lmCand() || { text: "You could drink some water and take three slow breaths.", why: "That is enough to begin.", btn: "" };
+    return '<div class="gm-mood gm-mood-on"><p>Some days are heavy. One small thing is enough today.</p>'
+      + '<button type="button" data-gm="gmTalk">Talk to someone you trust</button>'
+      + '<button type="button" class="gm-link" data-gm="gmHelpNow">I need help now</button></div>'
+      + '<div class="gm-one gm-t2-next gm-t2-card"><div class="gm-t2-k">' + (urgent ? "One thing that will not wait" : "One small step, if you like") + '</div>'
+      + '<div class="gm-t2-t">' + one.text + '</div><div class="gm-t2-why">' + one.why + '</div>'
+      + (one.btn ? '<div class="gm-t2-acts">' + t2Act(one, "btn btn-p") + '</div>' : "") + '</div>'
+      + '<details class="gm-simple-more gm-heavy-rest"><summary>Everything else can wait</summary>' + rest + '</details>'
+      + '<button type="button" class="gm-quiet" data-gm="gmMood" data-arg="okay">Show the whole day</button>';
+  }
+  try {
+    var lmcss = document.createElement("style"); lmcss.id = "gmLifeMoments";
+    lmcss.textContent = ""
+      + ".gm-mood{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:16px;color:var(--text)}"
+      + ".gm-mood>div{display:flex;gap:8px;margin-left:auto}"
+      + ".gm-mind-ask{flex-wrap:nowrap}.gm-mood .gm-mind-go{flex:1;text-align:left;font-weight:500}.gm-mind-go b{white-space:nowrap}"
+      + ".gm-also{display:flex;align-items:center;gap:8px;margin:-4px 0 12px;padding:0 4px;font-size:14px;line-height:1.45;color:var(--muted)}.gm-also>span{flex:1}.gm-also>button{min-height:44px;min-width:44px;flex:none}"
+      + ".gm-mood button,.gm-lm-when button,.gm-lm-b{min-height:44px;min-width:56px;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:none}"
+      + ".gm-mood-on{flex-direction:column;align-items:stretch}.gm-mood-on p{margin:0;line-height:1.55}"
+      + ".gm-lm{display:flex;flex-direction:column;gap:10px;padding:4px 0}"
+      + ".gm-lm-p{margin:0;font-size:15px;line-height:1.55;color:var(--muted)}"
+      + ".gm-lm-q{margin:0;font-size:17px;line-height:1.5;color:var(--text);font-weight:600}"
+      + ".gm-lm-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gm-lm-grid .gm-lm-b{min-height:56px}"
+      + ".gm-lm button[aria-pressed=true],.gm-lm-when button[aria-pressed=true]{background:var(--sx-sel-bg);border-color:transparent}"
+      + ".gm-lm-go{min-height:48px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center}"
+      + ".gm-lm-when{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--muted);margin-top:8px}.gm-lm-when>div{display:flex;flex-wrap:wrap;gap:8px}"
+      + ".gm-lm-ref{display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.5;border-top:1px solid var(--border);padding-top:12px}"
+      + ".gm-lm-ref input{min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);padding:8px 12px}";
+    lmcss.textContent += "#gmMoreSheet .gm-arr{width:100%;min-height:44px;margin-top:8px}";
+    document.head.appendChild(lmcss);
+  } catch (e) {}
+
   /* ── A thought for the day (queue daily-thought): one quiet line of old, public-domain wisdom, chosen from the
      person's lowest-scored wheel area so it meets them where they are. The seed lines live in
      guiding-map/thoughts/thoughts.json (window.GM_THOUGHTS, inlined by build.js). The same day gives the same line
@@ -12199,6 +12638,10 @@
     var start = new Date(d.getFullYear(), 0, 0);
     var doy = Math.floor((d - start) / 864e5);                       // 1..365, so the same day keeps the same line
     var pool = all;
+    // a heavy day first, then what is on the person's mind, then the lowest wheel area
+    var goals = lmGoals(), fit = lmMood() === "heavy" ? all.filter(function (t) { return t.mood === "heavy"; })
+      : all.filter(function (t) { return (t.goals || []).some(function (g) { return goals.indexOf(g) >= 0; }); });
+    if (fit.length) return fit[((doy - 1) % fit.length + fit.length) % fit.length];
     var w = (typeof S !== "undefined" && S && S.wheel && typeof S.wheel === "object") ? S.wheel : null;
     var dims = (typeof WHEEL_DIMS !== "undefined") ? WHEEL_DIMS : [];
     if (w && dims.length) {
@@ -12288,6 +12731,8 @@
       + '<div class="sx-rows sx-group">'
       + row(SXI.person, "Edit profile", "", "gmClose();editProfile()")
       + row(SXI.life, "Your life", "", "gmClose();gmMineSheet()")
+      + row(SXI.life, "What\u2019s on your mind?", "", "gmClose();gmMindOpen()")
+      + (G("gm_lm", null) ? row(SXI.gear, "Reset to normal", "order", "gmClose();gmLmReset()") : "")
       + (bkDue ? "" : row(SXI.save, "Save a copy", bkAge.replace(/^last /, ""), "gmClose();gmExportNow()"))
       + '</div>'
       + '<div class="sx-head">Preferences</div><div class="sx-rows sx-group">'
@@ -12305,6 +12750,7 @@
       + '</div>'
       + '<div class="sx-head">Help</div><div class="sx-rows sx-group">'
       + row(SXI.list, "How SecuRAX is built", "", "gmClose();location.href='map.html'")
+      + row(SXI.person, "I need help now", "", "gmClose();gmHelpNow()")
       + row(SXI.report, "Report a problem", "", "gmClose();gmReport()")
       + '</div>'
       // Irreversible last, away from the safe rows (friction-by-consequence): a door to the Danger zone, never the erase
@@ -13722,6 +14168,7 @@
   function t2Cands() {
     var c = focusCands().filter(function (x) { return String(x.id).indexOf("habit-") !== 0; });
     var LAYER = { L0: "your identity and accounts", L1: "insurance and safety nets", L2: "money that moves by itself", L3: "investing", L4: "more options" };
+    if (gmMinor()) { LAYER.L1 = "safety nets"; LAYER.L3 = "habits that build over the years"; }
     c.forEach(function (x) { if (x.stack) x.why = x.why.replace(/^(L\d) [^:]*: the lowest unfinished layer of your stack\./, function (m, id) {
       return "The lowest unfinished layer of your foundations: " + (LAYER[id] || "the next layer") + ". Safety comes before growth."; }); });
     // a copy not saved: one tap closes it and losing the phone would lose everything, so it ranks just under a late vital date
@@ -13747,7 +14194,7 @@
     // the costliest loan first (the avalanche order, said plainly)
     try {
       var E = engine();
-      if (E && E.totalDebt > 0 && E.av && E.av[0] && !/home/i.test(E.av[0].type || "") && +E.av[0].rate >= 12)
+      if (!gmMinor() && E && E.totalDebt > 0 && E.av && E.av[0] && !/home/i.test(E.av[0].type || "") && +E.av[0].rate >= 12)
         c.push({ id: "debt", score: +E.av[0].rate >= 24 ? 64 : 50, text: "Pay the costliest loan first: " + esc(E.av[0].type),
           why: "It costs " + E.av[0].rate + "% of what you owe every year, more than any other loan; every extra rupee there saves the most.",
           btn: "See the plan", act: "gmNavGo('money')" });
@@ -13766,7 +14213,11 @@
       });
     } catch (e) {}
     var order = {}; c.forEach(function (x, i) { order[x.id] = i; });
-    return c.sort(function (p, q) { return q.score - p.score || order[p.id] - order[q.id]; });
+    c.sort(function (p, q) { return q.score - p.score || order[p.id] - order[q.id]; });
+    if (gmMinor()) c = c.filter(function (x) { return /^(ib|cu)-/.test(String(x.id)) || !MINOR_NOT.test(t2Plain(x.text) + " " + x.btn); });
+    var step = lmCand();
+    if (step) c = c.filter(lmUrgent).concat(step, c.filter(function (x) { return !lmUrgent(x); }));
+    return c;
   }
   window.gmTodayCands = t2Cands;
   function t2UnsavedDays() {
@@ -13793,14 +14244,20 @@
       + '<div class="gm-t2-why">Keep the rhythm: the habits below are enough today.</div></div>';
     var h = '<div class="gm-one gm-t2-next gm-t2-card' + (one.unsaved ? " gm-unsaved" : "") + '"'
       + (one.unsaved ? ' style="border-color:var(--amber);background:var(--amberBg)"' : "") + '>'
-      + '<div class="gm-t2-k">Your next step' + (one.stack ? "" : " · the biggest risk first") + '</div>'
+      + '<div class="gm-t2-k">' + (one.goal ? lmLabel(one.goal) : "Your next step" + (one.stack ? "" : " · the biggest risk first")) + '</div>'
       + '<div class="gm-t2-t">' + one.text + '</div>'
       + '<div class="gm-t2-why">' + one.why + '</div>'
       + '<div class="gm-t2-acts">' + t2Act(one, "btn btn-p") + (one.sec ? t2Act(one.sec, "gm-quiet") : "")
       + (one.unsaved ? '<button type="button" class="gm-quiet" aria-label="Hide this for 30 days" data-gm="gmUnsavedDismiss">Not now</button>' : "")
-      + '</div>' + (!one.sec && !one.unsaved && !one.how ? t2FocusFold(one) : "")
+      + '</div>' + (one.goal ? lmWhenHTML(one.goal) : !one.sec && !one.unsaved && !one.how ? t2FocusFold(one) : "")
       + t2HowHTML(one.how) + '</div>';
-    return h + t2LaterHTML(c.slice(1));
+    var rest = c.slice(1), also = one.goal ? rest.filter(function (x) { return x.stack; })[0] : null;
+    if (also) {   // the foundations step keeps one quiet line under the card: never folded away
+      h += '<div class="gm-also"><span>Also worth doing: ' + also.text + '</span>' + t2Act(also, "gm-quiet") + '</div>';
+      rest = rest.filter(function (x) { return x !== also; });
+    }
+    // the one ask (the question, or how today is) sits under the card, so it never pushes the next step down a small phone
+    return h + lmMoodHTML(!!t2Plain(undoBar())) + t2LaterHTML(rest);
   }
   // The focus block, folded one tap away (clutter budget, 2026-12-17): used sparingly by design (test68), so the card shows one
   // action in plain sight and the block waits under a quiet line for the moment starting is hard. Nothing renders when it is off.
@@ -13895,11 +14352,17 @@
   function t2TodayHTML() {
     var more = [];
     // Each part is one calm closed row with a plain title, one open at a time; a part without a title is already one line.
+    var keys = [];
     var add = function (h, key, title) {
       if (!h || !t2Plain(h)) return;
+      keys.push(key || "");
+      if (key && lmToday()) h += '<button type="button" class="gm-quiet" data-gm="gmItemMenu" data-arg="row:' + key + '">Pin or hide this</button>';
       more.push(key ? '<details class="gm-t2-m gm-t2-sec" name="gm-t2-sec" data-sec="' + key + '"' + (_t2Sec === key ? " open" : "") + '><summary>' + title + '</summary><div class="gm-t2-in">' + h + '</div></details>'
         : '<div class="gm-t2-m">' + h + '</div>');
     };
+    var lead = t2Cands()[0];
+    if (!(lead && lead.goal)) add(lmGoalRowHTML(), "goal", "Your next small step");
+    add(lmReflectHTML(), "reflect", "This week\u2019s question");
     add(gmNextFactHTML(), "fact", "A fact about you"); add(interruptHTML(), "heavy", "A heavy week"); add(window.gmStillWorthLine ? gmStillWorthLine() : "");
     var ask = window.gmAskOneHTML ? gmAskOneHTML() : "";
     if (ask.indexOf("gm-ask-done") >= 0) add(ask); else add(ask, "ask", "Today’s question");
@@ -13915,8 +14378,20 @@
     add(insightHTML(), "week", "This week"); add(estateHTML(), "estate", "From your estate"); add(window.gmStartHereHTML ? gmStartHereHTML() : "", "start", "Start here");
     add('<div class="gm-t2-show"><button type="button" class="gm-quiet" data-gm="gmCalmOff">Show everything (all tabs, all cards)</button></div>');
     var open = _t2More;
-    return '<div class="section active gm-t2">' + greetHTML() + undoBar() + t2NumbersHTML() + t2NextHTML() + t2HabitsHTML() + setupStripHTML() + wheelPulseLine() + cal + winsHTML() + gmThoughtHTML()
-      + '<details class="gm-simple-more gm-more-today gm-t2-more"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)"><summary>More for today (' + more.length + ')</summary>' + more.join("") + '</details></div>';
+    if (lmToday()) {   // the titled rows take the person's order; one-line parts stay where they are
+      var r = lmRows(keys.filter(Boolean)), by = {}, next = 0, off = [];
+      keys.forEach(function (k, i) { if (k) by[k] = more[i]; });
+      more = keys.map(function (k, i) { return k ? by[r.order[next++]] || "" : more[i]; }).filter(Boolean);
+      r.hidden.forEach(function (k) { off.push(by[k]); });
+      if (off.length) more.push('<details class="gm-t2-m gm-t2-off"><summary>Hidden (' + off.length + ')</summary>' + off.join("") + '</details>');
+    }
+    var moreHTML = '<details class="gm-simple-more gm-more-today gm-t2-more"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)"><summary>More for today (' + more.length + ')</summary>' + more.join("") + '</details>';
+    var day = t2NumbersHTML() + t2NextHTML() + t2HabitsHTML() + setupStripHTML() + wheelPulseLine() + cal + winsHTML() + gmThoughtHTML();
+    if (lmMood() === "heavy" && lmGoals().length) {
+      var urgent = t2Cands().filter(function (x) { return /^(ib|cu)-/.test(String(x.id)); })[0];
+      return '<div class="section active gm-t2">' + greetHTML() + undoBar() + lmHeavyHTML(urgent, day + moreHTML) + '</div>';
+    }
+    return '<div class="section active gm-t2">' + greetHTML() + undoBar() + day + moreHTML + '</div>';
   }
   // Energy and a note: optional, one tap, folded with the rest (they were the check-in's second half)
   function t2EnergyHTML() {
@@ -17771,6 +18246,7 @@
     var ids = Object.keys(map);
     while (ids.length > GM_USE_IDS) delete map[ids.shift()];
     S_("gm_use", map);
+    try { window.gmLmUsed(id); } catch (e) {}
     return map;
   };
 

@@ -5598,12 +5598,12 @@
     },
     {
       "id": "life-moments",
-      "ask": "Owner 2026-12-24: for anyone in the world, recognise the stage of life they are in and what they are likely to be planning (study, first job, partner, home, children, parents, retirement), and fit the app to it by itself, with the right choices, brutal 80/20. Approach first: build only after he approves it",
+      "ask": "Owner 2026-12-24: for anyone in the world, recognise the stage of life they are in and what they are likely to be planning (study, first job, home, children, parents, retirement), and fit the app to it by itself, with the right choices, brutal 80/20. Approach first: build only after he approves it",
       "added": "2026-12-24",
       "due": "2027-01-31",
-      "state": "open",
+      "state": "done",
       "ip": "candidate",
-      "next": "WAIT for the owner's approval of the approach given in chat on 2026-12-24. Builds on fits-the-person (Make it yours) and global-ready-rail (needed first for anything true in one country only). Rules: age only orders the suggestions, the person chooses; never infer from gender; everything stays on the device; under 18 gets no money or partner suggestions. Before the first public commit of the mechanism: the private invention note (ip-first)"
+      "next": "Done 2026-12-24 in the Life OS: up to three chosen things on the person's mind lead Today with one next step, More keeps six tiles of their own, a heavy-day view, all on the device; age only orders the choices; test_life_moments."
     }
   ]
 }

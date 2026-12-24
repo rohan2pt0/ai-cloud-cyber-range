@@ -1079,6 +1079,22 @@ window.SECURAX_FEATURES = {
    "shows": "the Life OS Money tab (More, Family Office), the Life map (More, Legacy & Impact) and the overview's two tiles on a screen 1024 px or wider",
    "light": "green",
    "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
+  },
+  {
+   "id": "lifeos-life-moments",
+   "group": "Your own tools",
+   "icon": "gem",
+   "name": "What's on your mind, in the Life OS",
+   "what": "Choose up to three things on your mind (first job or career, money safety, a home, your children, ageing parents, your health) and Today leads with one small next step for it, unless something is overdue or due. There is a weekly question, and a heavy-day view that shows just one step and a way to get help. More keeps your six most useful screens in front, from your choices and your own use, with pin, hide and why; all on your device, with no AI.",
+   "cmd": "./securax open",
+   "path": "/index.html",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-24",
+   "outcome": "You see one next step for what is actually on your mind, the screens you need come first, and on a heavy day the app asks less of you.",
+   "shows": "the Life OS: Menu (What's on your mind?), Today and More",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
   }
  ]
 };
