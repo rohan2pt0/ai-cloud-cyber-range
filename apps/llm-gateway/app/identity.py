@@ -279,15 +279,17 @@ class Authenticator:
         except Exception:  # noqa: BLE001 - keep serving with the keys we have; the failure shows up as 'unknown_key'
             pass
 
-    async def authenticate(self, headers, client_ip: str, fetch=None, now: float | None = None) -> Identity:
+    async def authenticate(self, headers, client_ip: str, fetch=None, now: float | None = None,
+                           verify: bool = False) -> Identity:
         """Return the caller's Identity. In `off` mode everyone is anonymous. In `optional`, a bad credential is still refused
-        (a wrong key is never silently downgraded to anonymous) but a missing one is allowed. In `required`, missing = 401."""
+        (a wrong key is never silently downgraded to anonymous) but a missing one is allowed. In `required`, missing = 401.
+        `verify` checks a credential even in `off` mode (approvals always need to know who is asking)."""
         now = time.time() if now is None else now
-        if self.cfg.mode == "off":
+        if self.cfg.mode == "off" and not verify:
             return Identity()
         cred = self.credential(headers)
         if not cred:
-            if self.cfg.mode == "optional":
+            if self.cfg.mode in ("off", "optional"):
                 return Identity()
             raise AuthError(401, "no_credentials", "authentication required")
         if self.locked(client_ip, now):
@@ -314,9 +316,9 @@ class Authenticator:
             self.record_failure(client_ip, now)
             raise
 
-    def authorize(self, ident: Identity, endpoint: str) -> None:
+    def authorize(self, ident: Identity, endpoint: str, verify: bool = False) -> None:
         """Role check + MFA for privileged roles. Raises AuthError(403)."""
-        if endpoint in PUBLIC or self.cfg.mode == "off" or (self.cfg.mode == "optional" and ident.method == "none"):
+        if endpoint in PUBLIC or (self.cfg.mode == "off" and not verify) or (self.cfg.mode == "optional" and ident.method == "none"):
             return
         allowed = ENDPOINT_ROLES.get(endpoint, frozenset({"admin"}))
         roles = set(ident.roles)

@@ -1,1 +1,1 @@
-AI gateway: a service key can no longer approve a held tool call, and nobody can approve their own request; with sign-in on, a person must approve (threat gw-e2).
+AI gateway: approving a held tool call now always needs a signed-in person; a service key, an auditor, someone merely on the box, or the requester cannot approve (threat gw-e2).

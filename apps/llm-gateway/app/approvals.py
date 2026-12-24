@@ -78,12 +78,13 @@ def pending(now: float | None = None) -> list[dict]:
     return sorted(_pending.values(), key=lambda p: p["created"])
 
 
-def refusal(p: dict, approver, open_door: bool) -> str:
+def refusal(p: dict, approver) -> str:
     """Why this caller (an identity.Identity) may not sign off this pending call, or "" if they may. The approver must be a
-    person who did not ask for it. `open_door` is True only when gateway sign-in is off: there are no identities then, and the
-    credential-less caller is the person on the box (the endpoint has already refused anyone off it)."""
+    person who did not ask for it, signed in with their own token: being on the box is not enough."""
     if approver.method == "none":
-        return "" if open_door else "sign in as a person to approve"
+        return "sign in as a person to approve: set SECURAX_APPROVER_TOKEN to your sign-in token"
+    if "auditor" in approver.roles:
+        return "an auditor cannot approve: auditors check decisions, they do not make them"
     if approver.method != "jwt" or "service" in approver.roles:
         return "a service key cannot approve: a person must sign in"
     if approver.subject in p["requesters"]:
@@ -91,14 +92,14 @@ def refusal(p: dict, approver, open_door: bool) -> str:
     return ""
 
 
-def grant(pid: str, by: str = "", now: float | None = None, approver=None, open_door: bool = False) -> dict:
+def grant(pid: str, by: str = "", now: float | None = None, approver=None) -> dict:
     """A human approves a pending request. Mints a single-use, TTL-bound approval for its exact (tool, args). Raises KeyError, or PermissionError
     (the call stays pending). The gateway always passes `approver`; None is an in-process caller, not a request."""
     now = now or time.time()
     p = _pending.get(pid)
     if not p:
         raise KeyError(f"no pending approval '{pid}'")
-    why = refusal(p, approver, open_door) if approver is not None else ""
+    why = refusal(p, approver) if approver is not None else ""
     if why:
         raise PermissionError(why)
     _approved[p["args_hash"]] = {"tool": p["tool"], "token": secrets.token_hex(16), "expires": now + TTL_SECONDS,

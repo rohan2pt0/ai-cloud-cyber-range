@@ -445,12 +445,12 @@ async def _fetch_json(url: str) -> dict:
     return r.json()
 
 
-async def _authn(request: Request, endpoint: str) -> identity.Identity:
+async def _authn(request: Request, endpoint: str, verify: bool = False) -> identity.Identity:
     """Authenticate + authorise the caller for `endpoint`; a refusal is audited (who, from where, why) and returned as 401/403/429."""
     ip = request.client.host if request.client else "unknown"
     try:
-        ident = await AUTH.authenticate(request.headers, ip, _fetch_json)
-        AUTH.authorize(ident, endpoint)
+        ident = await AUTH.authenticate(request.headers, ip, _fetch_json, verify=verify)
+        AUTH.authorize(ident, endpoint, verify=verify)
         return ident
     except identity.AuthError as e:
         _metrics["auth_denied"] += 1
@@ -764,11 +764,16 @@ async def approvals_list(request: Request) -> dict:
 async def approvals_grant(pid: str, request: Request) -> dict:
     """A human grants ONE pending tool call (doc 124): a single-use, TTL-bound approval scoped to its exact (tool, args).
     `./securax approve <id>` calls this. Audited. Operator-only, and the approval queue refuses a service key or the requester."""
-    ident = await _authn(request, "metrics")
+    if not (AUTH.cfg.jwks or AUTH.cfg.jwks_url or AUTH.cfg.hs256_secret):
+        _emit({"decision": "tool_approval_refused", "approval_id": pid, "reason": "no_sign_in_set_up", "category": "LLM06"})
+        raise HTTPException(403, detail={"error": {"type": "authorization_error", "code": "no_sign_in", "message":
+                            "Nobody can approve yet: no sign-in is set up. Next: add your sign-in provider's OIDC_ISSUER, "
+                            "OIDC_AUDIENCE and OIDC_JWKS_URL to local/compose/.env, then restart."}})
+    ident = await _authn(request, "metrics", verify=True)
     _operator(ident, request)
     by = ident.subject if ident.method != "none" else "loopback-operator"
     try:
-        granted = approvals.grant(pid, by=by, approver=ident, open_door=AUTH.cfg.mode == "off")
+        granted = approvals.grant(pid, by=by, approver=ident)
     except PermissionError as e:
         _emit({"decision": "tool_approval_refused", "approval_id": pid, "by": by, "reason": str(e), "category": "LLM06"})
         raise HTTPException(403, detail={"error": {"type": "authorization_error", "code": "not_an_approver",
