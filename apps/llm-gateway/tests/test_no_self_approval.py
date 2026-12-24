@@ -118,3 +118,27 @@ def test_dropping_the_key_does_not_help_when_sign_in_is_optional(m):
     pid = _request_call(c, SERVICE)
     assert _approve(c, pid, {}).status_code == 403
     assert _pending_ids(c) == [pid]
+
+
+@pytest.mark.parametrize("path", ["chat", "action"])
+def test_nobody_approves_their_own_call_with_auth_off(m, path):
+    m.AUTH.cfg.mode = "off"
+    c = TestClient(m.app)
+    if path == "chat":
+        pid = _request_call(c, _human("ravi"))
+    else:
+        pid = c.post("/v1/actions/propose", json=PAY, headers=_human("ravi")).json()["approval_id"]
+    assert _approve(c, pid, _human("ravi")).status_code == 403
+    assert _pending_ids(c) == [pid]
+    assert _approve(c, pid, _human("asha")).status_code == 200
+
+
+@pytest.mark.parametrize("headers", [{}, {"Authorization": "Bearer not-a-known-key"}])
+def test_an_unidentified_requester_means_nobody_can_approve(m, headers):
+    m.AUTH.cfg.mode = "off"
+    c = TestClient(m.app)
+    for _ in range(m.AUTH.cfg.max_failures + 1):                # a dummy laptop key is never counted towards a lockout
+        pid = _request_call(c, headers)
+    r = _approve(c, pid, _human("asha"))
+    assert r.status_code == 403 and "not identified" in r.json()["detail"]["error"]["message"]
+    assert _pending_ids(c) == [pid]

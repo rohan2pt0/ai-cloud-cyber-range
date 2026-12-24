@@ -752,6 +752,13 @@ def _operator(ident: identity.Identity, request: Request) -> None:
                                                    "message": "approvals are operator-only (authenticated, or on loopback)"}})
 
 
+async def _requester(ident: identity.Identity, request: Request) -> str:
+    """Who asked for a call that may need approval, identified even with AUTH_MODE=off."""
+    if ident.method == "none":
+        ident = await AUTH.identify(request.headers, _fetch_json)
+    return ident.subject if ident.method != "none" else approvals.UNIDENTIFIED
+
+
 @app.get("/v1/approvals")
 async def approvals_list(request: Request) -> dict:
     """Tool calls waiting for a human to approve (doc 124). `./securax approvals` reads this."""
@@ -805,7 +812,7 @@ async def actions_propose(request: Request) -> JSONResponse:
     except ValueError:
         proposal = None
     out = actions.submit(proposal, emit=_emit, principal=principal,
-                         requester=ident.subject if ident.method != "none" else "")
+                         requester=await _requester(ident, request))
     _metrics[f"action_{out['status']}"] += 1
     code = {"executed": 200, "ask": 202, "rejected": 422, "failed": 409}[out["status"]]
     return JSONResponse(status_code=code, content=out)
@@ -1069,7 +1076,7 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
             tcs = choice.get("message", {}).get("tool_calls")
             if tcs:                                              # the model wants to ACT: check the tool and its arguments
                 tcs, tf = guardrails.inspect_tool_calls(tcs, TOOL_POLICY, CANARIES, approver=approvals,
-                                                          requester=ident.subject if ident.method != "none" else "")
+                                                          requester=await _requester(ident, request))
                 out_findings.extend(tf)
                 if any(f.rule == "TOOL-004-approved" for f in tf):
                     _emit({"req_id": req_id, **who, "decision": "tool_approved", "category": "LLM06",

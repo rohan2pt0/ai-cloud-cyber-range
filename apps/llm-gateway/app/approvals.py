@@ -23,6 +23,7 @@ import time
 
 TTL_SECONDS = 600            # a granted approval is usable for 10 minutes, once
 PENDING_TTL_SECONDS = 86400  # a pending request is forgotten after a day if never granted
+UNIDENTIFIED = "(unidentified)"   # the requester sent no credential we know: nobody can be shown to be someone else
 
 _pending: dict[str, dict] = {}    # id       -> {id, tool, args_hash, args_preview, created, conversation}
 _approved: dict[str, dict] = {}   # args_hash -> {tool, token, expires, used, by, granted_at}
@@ -87,6 +88,8 @@ def refusal(p: dict, approver) -> str:
         return "an auditor cannot approve: auditors check decisions, they do not make them"
     if approver.method != "jwt" or "service" in approver.roles:
         return "a service key cannot approve: a person must sign in"
+    if UNIDENTIFIED in p["requesters"]:
+        return "the requester was not identified: send a sign-in token or key with the request that asks for the call"
     if approver.subject in p["requesters"]:
         return "you asked for this call: someone else must approve it"
     return ""

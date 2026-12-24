@@ -1,1 +1,1 @@
-AI gateway: approving a held tool call now always needs a signed-in person; a service key, an auditor, someone merely on the box, or the requester cannot approve (threat gw-e2).
+AI gateway: approving a held tool call now always needs a signed-in person; a service key, an auditor, someone merely on the box, or the requester cannot approve (threat gw-e2). This holds with AUTH_MODE=off too; a call whose requester sent no token or key cannot be approved.

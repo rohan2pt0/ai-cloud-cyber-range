@@ -316,6 +316,19 @@ class Authenticator:
             self.record_failure(client_ip, now)
             raise
 
+    async def identify(self, headers, fetch=None) -> Identity:
+        """Name the requester of a risky call, in every mode, so they cannot approve it. It grants and refuses nothing and
+        counts no failure (a laptop client's dummy key must not lock anyone out); an unknown credential is anonymous."""
+        cred = self.credential(headers)
+        try:
+            if cred.count(".") == 2 and (self.cfg.jwks or self.cfg.jwks_url or self.cfg.hs256_secret):
+                if fetch and self.cfg.jwks_url and not self.cfg.jwks:
+                    await self.refresh_jwks(fetch)
+                return verify_jwt(cred, self.cfg)
+            return (cred and verify_api_key(cred, self.cfg, time.time())) or Identity()
+        except AuthError:
+            return Identity()
+
     def authorize(self, ident: Identity, endpoint: str, verify: bool = False) -> None:
         """Role check + MFA for privileged roles. Raises AuthError(403)."""
         if endpoint in PUBLIC or (self.cfg.mode == "off" and not verify) or (self.cfg.mode == "optional" and ident.method == "none"):
