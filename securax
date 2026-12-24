@@ -219,7 +219,7 @@ keys_unlock(){ PROVIDER_KEYS_STATE=none; _kq="${1:-}"; local ENVF="${ENVF:-$ROOT
 
 # keys_door start|stop -> the loopback door the Command Center posts an AI key to (governance/keys_door.py). SECURAX_KEYS_DOOR=0: off.
 keys_door(){ local pidf="$HOME/.securax/keys-door.pid"
-  if [ "$1" = stop ]; then [ -f "$pidf" ] && kill "$(cat "$pidf")" 2>/dev/null; rm -f "$pidf" "$HOME/.securax/keys-door.token"; return 0; fi
+  if [ "$1" = stop ]; then [ -f "$pidf" ] && { kill "$(cat "$pidf")" 2>/dev/null || true; }; rm -f "$pidf" "$HOME/.securax/keys-door.token"; return 0; fi
   [ "${SECURAX_KEYS_DOOR:-1}" != 0 ] && command -v python3 >/dev/null 2>&1 || return 0
   keys_door stop; mkdir -p "$HOME/.securax"
   nohup python3 "$ROOT/governance/keys_door.py" serve </dev/null >/dev/null 2>&1 &
