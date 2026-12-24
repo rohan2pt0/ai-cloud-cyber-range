@@ -92,7 +92,7 @@ or two, **L** more.
 | F13 | B | Global mode | Shows "Capture free money (EPF/NPS)", "Investments (EPF, NPS, PPF, funds)", 22K gold in grams. | Tag these `where: IN` and show neutral words in Global mode. | Global | M |
 | F35 | A | Money "What if… A 10% raise" (`ops.js` 1686) | It adds 10% to **take-home**. A 10% raise in gross at a 30% slab adds about 6.9% to take-home. | Apply the raise to gross and run it through `taxNew`. | most | S |
 | C5 | C | Profile set-up | It asks for gross and take-home separately; either one gives a good first guess of the other (`taxNew`, 75,000 standard deduction, 12% PF on basic). | Pre-fill the second from the first, marked as an estimate. | all | M |
-| D3 | D | Career "The ladder" | CISO and BFSI rungs with Mumbai pay bands appear for every user. | Show the ladder only when the person picked that path, or make the rungs a template. | Career users | S |
+| D3 | D | Career "The ladder" | A fixed ladder appears for every user. | The Career screen starts from the person's own answers (done). | Career users | S |
 | F36 | B | Life map "Children" | "Every year of delay raises this by roughly 10–15%": with the target date fixed, waiting one year raises the monthly figure by about 18% (132 → 120 months). | Compute the delay cost from the person's own numbers. | parents | S |
 | F37 | B | Life map "Net worth" | It is called "the net-worth benchmark for your age", but 2.6× pay is Fidelity's ladder for retirement savings. | Call it a savings benchmark, or compare it with retirement savings only. | all | S |
 | F38 | A | Old-regime slabs (`taxOld`) | Under-60 slabs only; people aged 60 to 79 and 80 and over have higher basic exemptions in the old regime. | Use the age-band slabs when the profile age is 60 or more. | 60+ | S |

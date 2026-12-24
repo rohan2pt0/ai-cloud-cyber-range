@@ -597,7 +597,7 @@
    ],
    "once": [
     {
-     "t": "On joining a new employer: get in writing your role, reporting line, probation terms, leave rules, staff-loan eligibility and the criteria for your first review."
+     "t": "On joining a new employer: get in writing your role, reporting line, probation terms, leave rules, any employer loan or benefit and the criteria for your first review."
     },
     {
      "t": "Confirm in writing: within 24 hours of a verbal instruction, a short e-mail: 'As discussed: 1. ... 2. ... Action: who, what, by when. Please tell me if anything differs.'"
@@ -780,7 +780,7 @@
     {
      "from": 0,
      "at": -30,
-     "t": "Staff-rate loans: ask how they change when you leave (rate, repayment, or transfer)."
+     "t": "Loans or benefits tied to the job: ask how they change when you leave (rate, repayment, or transfer)."
     },
     {
      "from": 0,

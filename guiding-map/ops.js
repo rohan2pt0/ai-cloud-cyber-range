@@ -132,7 +132,7 @@
       steps: [
         "Money: re-order your priority list, update progress toward financial independence, check the equity/debt/gold split",
         "Rentals: rent vs 3 current listings per property; local market check",
-        "Career: resume refresh + 1-2 recon interviews",
+        "Career: note one thing you did well, and talk to one person doing work you would like",
         "Venture: 15-min review; notes from any site visits",
         "Health: are the 4 preventive slots booked?",
         "Relationship: couple check-in booked (fortnightly 90-min slot)",
@@ -1707,7 +1707,7 @@
     if (!window.P) return;
     var k = who === "partner" ? "pwork" : "work";
     kind = WORK_KINDS[kind] ? kind : "salaried";
-    P[k] = { kind: kind, from: "2027-01-01" };
+    P[k] = { kind: kind, from: ymd() };
     if (profOK()) store("sovP", P);
     renderAll();
     // say what changed, so a tap never looks like nothing happened (owner 2026-11-19)
@@ -1720,11 +1720,11 @@
     var wb = function (who, cur, set) { return Object.keys(WORK_KINDS).map(function (k) { var on = set && cur === k;
       return '<button type="button" class="btn-sm" aria-pressed="' + on + '" style="margin:3px 4px 0 0;' + (on ? "background:var(--gold);color:#0d1f35" : "background:var(--cardAlt);color:var(--text)") + '" onclick="gmWorkSet(\'' + who + '\',\'' + k + '\')">' + WORK_KINDS[k] + '</button>'; }).join(""); };
     var row = function (who, label, cur, set) { return '<div style="margin-top:6px"><span style="color:var(--muted)">' + label + '</span><div>' + wb(who, cur, set) + '</div></div>'; };
-    var rows = row("me", first(nm.me) + "’s work from 1 Jan 2027", w.me, w.meSet) + (two ? row("partner", first(nm.partner) + "’s work from 1 Jan 2027", w.partner, w.partnerSet) : "");
+    var rows = row("me", first(nm.me) + "’s kind of work", w.me, w.meSet) + (two ? row("partner", first(nm.partner) + "’s kind of work", w.partner, w.partnerSet) : "");
     var done = w.meSet && (!two || w.partnerSet);
     var line = first(nm.me) + ": " + WORK_KINDS[w.me] + (two ? " · " + first(nm.partner) + ": " + WORK_KINDS[w.partner] : "");
-    return done ? '<details class="gm-work" style="margin-top:8px;font-size:12.5px"><summary style="cursor:pointer">Work from 1 Jan 2027: <b>' + line + '</b> · change</summary>' + rows + '</details>'
-      : '<div class="gm-work" style="margin-top:10px;font-size:12.5px;font-weight:600">What sets the aim: your work from 1 Jan 2027' + rows + '</div>';
+    return done ? '<details class="gm-work" style="margin-top:8px;font-size:12.5px"><summary style="cursor:pointer">Kind of work: <b>' + line + '</b> · change</summary>' + rows + '</details>'
+      : '<div class="gm-work" style="margin-top:10px;font-size:12.5px;font-weight:600">What sets the aim: your kind of work' + rows + '</div>';
   }
   // stop "me" (Career, audit F6): the same spend (EMIs included), savings and rent, but only YOUR pay stops; the partner's keeps coming.
   window.gmRunway = function (stop) {
@@ -8895,7 +8895,7 @@
      unless you point it elsewhere. Keep the contract/roster in sync with
      assistant/enhance.py and agents/personas.py (those are the source of truth). */
   var ASK_CONTRACT =
-    "You are a precise, trustworthy advisor for a user in India (BFSI context by default). "
+    "You are a precise, trustworthy advisor for a user in India by default. "
     + "Answer the question first in one line, then the key reasons. Use ONLY facts you are "
     + "confident about or that the user provided; if unsure, say 'I'm not certain' and state what "
     + "you'd need — never guess. Never invent numbers, names, dates, citations, prices or links; "
@@ -10108,7 +10108,7 @@
 
   /* -- 1. Quarterly check-in: grade last quarter (one tap per result) -> wheel (8 taps) -> pick up to 3 goals (taps) -- */
   var QSUG = {
-    career: { o: "Make my next career move visible", krs: ["One certification exam booked or passed (./securax certs next)", "Three conversations with people already in the role I want"] },
+    career: { o: "Make my next career move visible", krs: ["One skill practised, with something to show for it", "Three conversations with people already in the role I want"] },
     money: { o: "Make my money unshakeable", krs: ["Emergency fund up by one month of expenses", "Salary-day auto-transfer ran in all three months"] },
     health: { o: "Feel fit and rested again", krs: ["Move habit on 60 of 90 days", "Annual health check-up done and results read"] },
     family: { o: "Be present at home", krs: ["Family-presence habit on 60 of 90 days", "One planned family outing every month (3)"] },
@@ -10483,7 +10483,7 @@
     if (!group || group === "career") {
       var c = car();
       if (c.cfg.noticeStart || c.cfg.join) planItems(c).forEach(function (p) {
-        if (p.due) add({ uid: "car-" + p.id, date: ymd(p.due), name: "Career: " + p.t, desc: "Your move plan in the Life OS (Career, step 7). Tick it there when it is done.", done: p.done, group: "career" });
+        if (p.due) add({ uid: "car-" + p.id, date: ymd(p.due), name: "Career: " + p.t, desc: "Your move plan in the Life OS (Career). Tick it there when it is done.", done: p.done, group: "career" });
       });
     }
     if (!group || group === "pack") {
@@ -10523,6 +10523,7 @@
       var mx = G("gm_matrix", {}) || {}, sc = mx.sched && typeof mx.sched === "object" ? mx.sched : {};
       Object.keys(sc).forEach(function (id) {
         var s0 = sc[id]; if (!s0 || !/^\d{4}-\d{2}-\d{2}$/.test(s0.d)) return;
+        if (id.indexOf("dt-car-") === 0 && !planDef(car()).some(function (p) { return id === "dt-car-" + p[0]; })) return;   // a plan line that is gone
         add({ uid: "mx-" + String(id).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80), date: s0.d, name: String(s0.n || "").slice(0, 200),
           desc: "Planned from What to do first in the Life OS (Today). Mark it done there.", done: !!((mx.done || {})[id] || (mx.drop || {})[id]), group: "matrix" });
       });
@@ -10546,7 +10547,8 @@
     });
     Object.keys(led).forEach(function (k) {                    // gone from the list: cancel it, once more, with its last words
       var o = led[k]; if (seen[k] || (group && o.g !== group) || o.x) return;
-      ev.push({ k: k, v: o.s === "gone" ? o.v : o.v + 1, s: "gone", e: { date: o.d, name: o.n, desc: "No longer on your list.", group: o.g }, cancel: true, gone: true });
+      var last = o.g === "career" ? "Career: a step no longer on your plan" : o.n;   // a retired plan line is never repeated
+      ev.push({ k: k, v: o.s === "gone" ? o.v : o.v + 1, s: "gone", e: { date: o.d, name: last, desc: "No longer on your list.", group: o.g }, cancel: true, gone: true });
     });
     return ev.sort(function (a, b) { return a.k < b.k ? -1 : 1; });
   }
@@ -10847,11 +10849,11 @@
       + (sub ? ' <span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 ' + sub + '</span>' : '') + '</summary><div style="margin-top:10px">' + inner + '</div></details>';
   }
 
-  /* ── 9c. Career compass (v19): choose the next job without betting the house ─────────── */
-  // One screen: your floor (never go backwards), the 30% target, what financial independence (FI) needs, every offer through
-  // must-have gates then good-to-haves, the worst cases, the ladder worked backwards from the top, and a dated plan that
-  // shows up in "Due now". All arithmetic runs on this device from numbers you type or load from your own career file.
-  // Nothing personal ships in this file: every default is zero and the ladder is the generic BFSI security ladder.
+  /* ── 9c. Career compass (v19): a path from the person's own answers, and a job decision without betting the house ── */
+  // The screen starts from at most three optional questions (what you do now, what you would like next, what matters most)
+  // and builds now -> next step -> after that in the person's own words, with plain proofs of readiness chosen by a few
+  // general patterns. Offers, notice dates and the dated plan work in the person's own currency. A person may load their
+  // own ladder from a private file, which stays on the device. Nothing about any one person's career ships in this file.
   var CAR_K = "gm_career";
   // Ask once (owner, 2026-11-11): these career fields are the same facts the profile (setup, P) holds. The profile is the one
   // source: Career reads it first and writes an edit back to it, so a fact is typed once and changed in one place.
@@ -10901,13 +10903,23 @@
   function carPut(c) { c.at = Date.now(); S_(CAR_K, c); }
   function cfgv(c, k, d) { var v = c.cfg[k]; return v === undefined || v === "" ? d : num(v); }
   function rs(n) { return gmRsX(Math.round(num(n))); }
-  function rl(n) { if (gmIntl()) return gmRsShort(num(n)); var x = num(n) / 1e5; return "₹" + (x >= 100 ? (x / 100).toFixed(2) + " Cr" : x.toFixed(1) + "L"); }
+  // Rules and words true only in India (tax regime, provident fund, pension scheme, gratuity) show only for India: the
+  // profile's country; with no country yet, the device's own place, unless the region switch says Global.
+  function carIN() {
+    var c = profOK() ? String(P.country || "").trim() : "";
+    if (c) return /^(india|bharat)$/i.test(c);
+    var z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    return G("gm_region", null) !== "global" && /^Asia\/(Kolkata|Calcutta)$/.test(z);
+  }
+  function healthCost(c) { return cfgv(c, "health", gmIntl() ? 0 : 3000); }   // a rupee default only where the money is in rupees
+  function termCost(c) { return cfgv(c, "term", gmIntl() ? 0 : 1500); }
+  function rl(n) { if (!carIN()) return rs(n); if (gmIntl()) return gmRsShort(num(n)); var x = num(n) / 1e5; return "₹" + (x >= 100 ? (x / 100).toFixed(2) + " Cr" : x.toFixed(1) + "L"); }
   function carProfileText(path, unit) {
     var k = CAR_FROM_P[path];
     if (!k || !profOK()) return "";
     var v = carProfVal(k);
     if (v === undefined || v === null || v === "" || num(v) === 0) return "";
-    return k === "dob" ? String(v).slice(0, 7) : (unit && unit.indexOf("\u20b9") >= 0 ? rs(v) : String(v));
+    return k === "dob" ? String(v).slice(0, 7) : (unit && unit.indexOf(gmCurSign()) >= 0 ? rs(v) : String(v));
   }
 
   // New tax regime, FY 2026-27 (unchanged from FY 2025-26 per Budget 2026): nil to 4L, then 5/10/15/20/25/30%; rebate up to
@@ -10948,16 +10960,21 @@
     if (o.mode === "abroad") {
       var fx = num(o.fx), lp = num(o.lpay), ltax = Math.min(Math.max(num(o.ltax), 0), 60) / 100;
       var net = lp * (1 - ltax) + num(o.lallow) - num(o.lrent) - num(o.lliving);
-      var inhA = Math.round(net * fx), ownA = o.health ? 0 : cfgv(c, "health", 3000);
+      var inhA = Math.round(net * fx), ownA = o.health ? 0 : healthCost(c);
       return { inh: inhA, tax: Math.round(lp * ltax * 12 * fx), usable: inhA - ownA, wealth: inhA - ownA, varYr: 0, ctc: Math.round(lp * 12 * fx), abroad: true,
                gross: Math.round(lp * fx), costs: Math.round((num(o.lrent) + num(o.lliving)) * fx) };
+    }
+    if (!carIN()) {             // no country's tax rules are assumed: what reaches the person, less what the job costs them
+      var rate = Math.min(Math.max(num(o.ltax), 0), 60) / 100, year = num(o.ctc) || num(o.take) * 12;
+      var take = Math.round(num(o.take) || num(o.ctc) * (1 - rate) / 12), left = take - Math.round(num(o.lliving)) - (o.health ? 0 : healthCost(c));
+      return { inh: take, tax: Math.round(num(o.ctc) * rate), usable: left, wealth: left, varYr: 0, ctc: Math.round(year), own: true };
     }
     var ctc = num(o.ctc), vr = Math.min(Math.max(num(o.varPct), 0), 60) / 100, fixed = ctc * (1 - vr);
     var basic = fixed * (num(o.basicPct) || 40) / 100, pf = o.pf ? 0.12 * basic : 0, grat = o.grat ? 0.0481 * basic : 0;
     var inh, tax;
     if (o.mode === "fee") { tax = taxNew(o.p44 ? fixed * 0.5 : fixed); inh = (fixed - tax) / 12; pf = 0; grat = 0; }
     else { var cash = fixed - pf - grat; tax = taxNew(Math.max(cash - 75000, 0)); inh = (cash - tax) / 12 - 208 - pf / 12; }
-    var own = (o.health ? 0 : cfgv(c, "health", 3000));
+    var own = o.health ? 0 : healthCost(c);
     return { inh: Math.round(inh), tax: tax, usable: Math.round(inh - own), wealth: Math.round(inh - own + (pf * 2) / 12), varYr: Math.round(ctc * vr), ctc: ctc };
   }
   window.gmOfferPay = function (o) { return offerPay(o, car()); };
@@ -10972,7 +10989,7 @@
   function addDays(d, n) { var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
   function addMonths(d, n) { var x = new Date(d.getTime()); x.setMonth(x.getMonth() + n); return x; }
   function pd(s) { if (!s) return null; var p = String(s).split("-"); var d = new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1); return isNaN(d) ? null : d; }
-  function lastDay(c) { var s = pd(c.cfg.noticeStart); return s ? addDays(addMonths(s, cfgv(c, "noticeMonths", 3)), -1) : null; }
+  function lastDay(c) { var s = pd(c.cfg.noticeStart); return s ? addDays(addMonths(s, cfgv(c, "noticeMonths", 1)), -1) : null; }
   function joinDay(c) { return pd(c.cfg.join) || (lastDay(c) ? addDays(lastDay(c), 1) : null); }
   // Age by the calendar day (age-everywhere): Career keeps only the birth month, so the profile's full birth date is used when it
   // is the same month; a month alone counts from its first day.
@@ -10999,76 +11016,134 @@
       fiInhand: Math.max(spend + sip - partner, 0) };
   }
 
-  /* gates: the 20% that decides 80% of the outcome. Any ✗ rejects the offer; any ? means "not decidable yet". */
-  var GATES = [
-    ["pay", "Pays at least today's real value (computed)", "auto"],
-    ["rung", "A rung up the ladder, or clearly sets up the next rung", ""],
-    ["survive", "You survive it ending early (runway: 12 months for a contract, 6 for permanent; computed)", "auto"],
-    ["field", "Keeps you in regulated BFSI / critical infrastructure with board or regulator exposure", ""],
-    ["commute", "Door-to-door 75 min or less, or hybrid", ""],
-    ["paper", "In writing: CTC breakdown, reporting line, notice period (contracts: tenure and renewal)", ""]];
-  var GOODS = [["next", "Next-move value (title, brand)", 3], ["stable", "Stability (permanent beats contract)", 2], ["team", "Team and budget you own", 2],
-    ["ai", "AI-security mandate (your edge)", 2], ["learn", "Learning and certification budget", 1], ["perks", "Insurance, PF / NPS, gratuity", 1], ["flex", "Hybrid / flexible hours", 1]];
+  /* gates: the 20% that decides 80% of the outcome. Any ✗ rejects the offer; any ? means "not decidable yet". The ids are
+     kept from earlier versions, so a tick already made still counts. */
+  function gates() {
+    return [["pay", "Pays at least what you get today (computed)", "auto"],
+      ["rung", "A step up, or clearly leads to the next step", ""],
+      ["survive", "You survive it ending early (savings: 12 months for a contract, 6 for permanent; computed)", "auto"],
+      ["field", "Fits what matters most to you", ""],
+      ["commute", "A journey you can keep up every day", ""],
+      ["paper", carIN() ? "In writing: CTC breakdown, reporting line, notice period" : "In writing: pay, hours and notice", ""]];
+  }
+  function goods() {
+    return [["next", "Opens the next door", 3], ["stable", "Steady work", 2], ["team", "The people and the boss", 2],
+      ["life", "Fits your home, family and health", 2], ["learn", "You learn something that pays later", 1],
+      ["perks", carIN() ? "Insurance, PF / NPS, gratuity" : "Health cover, pension, paid leave", 1], ["flex", "Hours that suit you", 1]];
+  }
 
   function gateState(o, c, k) {
     var n = needs(c);
-    if (k === "pay") { if (!num(o.ctc) || !curWealth(c)) return "?"; return offerPay(o, c).wealth >= curWealth(c) ? "y" : "n"; }
+    if (k === "pay") { if (!offerPay(o, c).ctc || !curWealth(c)) return "?"; return offerPay(o, c).wealth >= curWealth(c) ? "y" : "n"; }
     if (k === "survive") { if (!n.gap) return "?"; return n.runway >= (o.contract ? 12 : 6) ? "y" : "n"; }
     return (o.gates || {})[k] || "?";
   }
   function carVerdict(o, c) {
     var fail = [], unk = [];
-    GATES.forEach(function (g) { var s = gateState(o, c, g[0]); if (s === "n") fail.push(g[1]); if (s === "?") unk.push(g[1]); });
+    gates().forEach(function (g) { var s = gateState(o, c, g[0]); if (s === "n") fail.push(g[1]); if (s === "?") unk.push(g[1]); });
     var sc = o.scores || {}, w = 0, t = 0;
-    GOODS.forEach(function (g) { if (sc[g[0]]) { t += sc[g[0]] * g[2]; w += g[2]; } });
+    goods().forEach(function (g) { if (sc[g[0]]) { t += sc[g[0]] * g[2]; w += g[2]; } });
     var score = w ? Math.round(t / w * 20) : 0;
     return { fail: fail, unk: unk, score: score, st: fail.length ? "reject" : unk.length ? "unknown" : "go" };
   }
   window.gmCareerVerdict = function (i) { var c = car(); return carVerdict(c.offers[i], c); };
 
-  // 30 months at a 30% step is about 11% a year compounded, roughly 2 points a year above the 9% India Inc average
-  // increment for 2026, and well above ~6% inflation. Projects each offer's CTC to the ages that matter.
-  function project(o, c, toAge) {
-    var age = ageNow(c), ctc = num(o.ctc), step = cfgv(c, "stepPct", 30) / 100, every = cfgv(c, "stepMonths", 30) / 12, first = (num(o.nextPct) || 30) / 100;
-    if (!ctc || !age) return 0;
-    var yrs = toAge - age; if (yrs < every) return ctc;
-    var v = ctc * (1 + first), y = every;
-    while (y + every <= yrs) { v *= 1 + step; y += every; }
-    return v;
+  /* ---- the path: now -> next step -> after that, from the person's own answers ---- */
+  var CAR_KINDS = [["employed", "I work for someone"], ["looking", "Looking for work"], ["studying", "Studying"],
+    ["self", "My own or daily work"], ["lead", "I lead people"], ["retired", "Retired, still working"]];
+  var CAR_MATTERS = [["income", "More income"], ["steady", "Steadier work"], ["hours", "Better hours"],
+    ["meaning", "More meaning"], ["own", "My own business"]];
+  // Three plain proofs for the next step, free or nearly free, none needing an office, a degree, a computer or a payslip.
+  var CAR_PROOFS = {
+    explore: ["Write down three things people ask you to help with", "Talk to one person whose work you like", "Try one new kind of work for a few hours"],
+    employed: ["Ask one person who does that work what it takes", "Note one thing you did well this month", "Practise one skill it needs, a little each week"],
+    looking: ["Tell three people you trust what work you want", "Say in five lines what you can do and have done", "Find one person who will say you are reliable"],
+    studying: ["Try that work for one day: watch or help", "Finish one small piece of work you can show", "Ask two people who do it how they started"],
+    self: ["Write down money in and money out for a month", "Ask three customers what they would pay more for", "Keep one photo or message from a happy customer"],
+    lead: ["Write one result your people delivered, with a number", "Hand one task to someone and help them do it", "Ask someone a level above what the next step needs"],
+    retired: ["Choose the work you enjoy and hours that suit your health", "Tell three people what you can help with", "Agree pay and days before you start, by message or on paper"]
+  };
+  var CAR_AFTER = {
+    income: ["Earning more from that work", "Ask three people what this work pays near you"],
+    steady: ["Steady work you can count on", "Put a little aside, so a gap does not force a bad choice"],
+    hours: ["Work that fits your hours", "Say clearly which days and hours you can work"],
+    meaning: ["Work that means more to you", "Note which parts of the work you would gladly do again"],
+    own: ["Something of your own", "Test your idea with three real customers before spending"],
+    "": ["One step further", "Ask someone who trusts you what you do well"]
+  };
+  function carPick(list, k) { return list.filter(function (x) { return x[0] === k; })[0] || null; }
+  function carClip(v, n) { return typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n || 80) : ""; }
+  function carWho(c) {
+    var w = c.who && typeof c.who === "object" && !Array.isArray(c.who) ? c.who : {};
+    return { at: Math.max(0, Math.min(3, Math.round(num(w.at)))), kind: carPick(CAR_KINDS, w.kind) ? w.kind : "", now: carClip(w.now), next: carClip(w.next),
+      unsure: !!w.unsure, matter: carPick(CAR_MATTERS, w.matter) ? w.matter : "", aim: carClip(w.aim, 120), by: /^\d{4}-\d{2}-\d{2}$/.test(String(w.by || "")) ? w.by : "" };
+  }
+  function carPath(c) {
+    var w = carWho(c), unsure = w.unsure || (!w.next && w.at >= 2), kind = w.kind || "employed";
+    var pat = unsure ? "explore" : kind, after = CAR_AFTER[w.matter] || CAR_AFTER[""];
+    var proofs = function (key, list) { return list.map(function (t, i) { return ["p-" + key + "-" + (i + 1), t]; }); };
+    return [
+      { step: "Now", title: w.now || (w.kind ? carPick(CAR_KINDS, w.kind)[1] : "Where you are today"), proof: [] },
+      { step: "Next step", title: w.next || (unsure ? "Look around before choosing" : "A better step from here"), proof: proofs(pat, CAR_PROOFS[pat]) },
+      { step: "After that", title: unsure ? "Pick one direction and try it for a month" : after[0],
+        proof: [["p-after-1", "Do the next step well for a few months"], ["p-after-2", "Keep proof: a note, a photo or a message of good work"], ["p-after-" + (w.matter || "any"), after[1]]] }
+    ];
   }
 
-  // The ladder, worked back from the top. Bands are rough Mumbai market ranges in ₹ lakh fixed (Oct 2026: one public
-  // Group CISO contract advert up to 250; aggregator tables 55-150 for Deputy CISO / CISO). Check with 2-3 search firms.
-  var RUNGS = [
-    { r: "Rung 1", role: "Senior Manager / head of one security function (SOC, GRC, AppSec)", band: "30-45", by: 38,
-      proof: ["A team you lead and a budget you own, stated in numbers", "One regulator inspection or audit cycle run end to end", "Outcomes, not percentages: findings closed, detection and response times, zero penalties"] },
-    { r: "Rung 2", role: "CISO of a smaller regulated entity, or Deputy CISO of a large bank", band: "45-75", by: 41,
-      proof: ["Quarterly board / risk-committee reporting", "Private-sector delivery (pace, budgets, vendors)", "Two talks or articles a year; known to 5 search-firm partners"] },
-    { r: "Rung 3", role: "CISO of a mid-size bank, insurer, large NBFC or payments company", band: "75-120", by: 46,
-      proof: ["CISO title held 24+ months", "A security programme with measured results over 2+ years", "An AI-security programme others copy (your edge)"] },
-    { r: "Rung 4", role: "CISO of a large bank or a BFSI group (Group CISO)", band: "120-250", by: 52,
-      proof: ["Multi-entity scope", "A crisis or inspection handled well, on record", "A successor you built"] },
-    { r: "Rung 5", role: "Work optional: board, advisory, own practice", band: "", by: 55, proof: ["Financial independence corpus reached", "Board-ready reputation"] }];
+  /* ---- a person's own career file: kept on this device, data only, never run ---- */
+  var CAR_FILE_MAX = 64000;
+  function carFileClean(o) {
+    var bad = function (m) { throw new Error(m); };
+    var obj = function (v) { return !!v && typeof v === "object" && !Array.isArray(v); };
+    var only = function (v, keys) { Object.keys(v).forEach(function (k) { if (keys.indexOf(k) < 0) bad("unknown entry: " + k.slice(0, 30)); }); };
+    var text = function (v, n, what) { if (typeof v !== "string" || !v.trim() || v.length > n) bad(what + " must be text of 1 to " + n + " letters"); return v; };
+    var list = function (v, n, what) { if (!Array.isArray(v) || v.length > n) bad(what + " must be a list of at most " + n); return v; };
+    if (!obj(o) || o.kind !== "securax-career" || o.v !== 1) bad("not a career file (kind securax-career, v 1)");
+    only(o, ["kind", "v", "unit", "ladder", "plan", "gaps"]);
+    var ids = function () {
+      var seen = {};
+      return function (id) {
+        if (typeof id !== "string" || !/^[a-z0-9][a-z0-9-]{0,39}$/.test(id) || id === "constructor" || id === "prototype" || seen[id]) bad("each id must be its own short word (a-z, 0-9, -)");
+        seen[id] = 1; return id;
+      };
+    };
+    var out = { kind: "securax-career", v: 1, unit: o.unit === undefined || o.unit === "" ? "" : text(o.unit, 60, "unit") };
+    out.ladder = list(o.ladder, 12, "ladder").map(function (r) {
+      if (!obj(r)) bad("each ladder step must be an entry");
+      only(r, ["role", "band", "by", "proof"]);
+      var x = { role: text(r.role, 160, "role"), proof: list(r.proof === undefined ? [] : r.proof, 8, "proof").map(function (p) { return text(p, 200, "proof"); }) };
+      if (r.band !== undefined && r.band !== "") x.band = text(r.band, 40, "band");
+      if (r.by !== undefined && r.by !== "") x.by = typeof r.by === "number" && r.by > 0 && r.by < 10000 ? r.by : text(r.by, 20, "by");
+      return x;
+    });
+    if (!out.ladder.length) bad("the ladder has no steps");
+    var pid = ids(), gid = ids();
+    out.plan = list(o.plan === undefined ? [] : o.plan, 40, "plan").map(function (p) {
+      if (!Array.isArray(p) || p.length !== 3 || !Array.isArray(p[2]) || p[2].length !== 2 || ["N", "L", "J"].indexOf(p[2][0]) < 0
+        || typeof p[2][1] !== "number" || p[2][1] % 1 !== 0 || Math.abs(p[2][1]) > 3650) bad("each plan line is [id, text, [N, L or J, days]]");
+      return [pid(p[0]), text(p[1], 200, "plan text"), [p[2][0], p[2][1]]];
+    });
+    out.gaps = list(o.gaps === undefined ? [] : o.gaps, 40, "gaps").map(function (g) {
+      if (!Array.isArray(g) || g.length !== 2) bad("each gap is [id, text]");
+      return [gid(g[0]), text(g[1], 200, "gap text")];
+    });
+    return out;
+  }
+  window.gmCareerFileClean = carFileClean;
+  function ownFile(c) { try { return c.file ? carFileClean(c.file) : null; } catch (e) { return null; } }
 
-  // The dated plan. d: [anchor, days]. Anchors: notice start (N), last day (L), joining day (J).
+  // The generic dated plan. d: [anchor, days]. Anchors: notice start (N), last day (L), joining day (J). Ids are permanent
+  // (they name calendar events): never reuse one for another meaning.
   var CAR_PLAN = [
-    ["offer-paper", "Get every offer's CTC breakdown, reporting line and notice terms in writing", ["N", 14]],
-    ["hr-asks", "Ask HR in writing: leave encashment, NPS shift, staff-loan closure or conversion, accommodation hand-over date", ["N", 21]],
-    ["decide", "Run every offer through this screen; accept one in writing, decline the rest politely", ["L", -45]],
-    ["health", "Buy a family health floater and a super top-up while the group cover still runs (waiting periods start now)", ["L", -30]],
-    ["term", "Buy term life cover while a salaried payslip still proves income (about 10x annual income)", ["L", -30]],
-    ["papers", "Collect relieving letter, experience certificate, Form 16 and the last 3 payslips", ["L", 0]],
-    ["nps", "Keep the same NPS account (PRAN): shift it to the new employer's corporate NPS or to All-Citizen", ["J", 30]],
-    ["ef12", "If the new role is a contract: emergency fund to 12 months of (expenses minus spouse income)", ["J", 60]],
-    ["d90", "Agree 3 measurable outcomes for your first 90 days with your boss", ["J", 30]],
-    ["first-board", "First leadership or committee update with numbers", ["J", 90]],
-    ["m12", "Month 12: rewrite the resume with this role's numbers (team, budget, outcomes)", ["J", 365]],
-    ["m18", "Month 18: two talks or articles; coffee with 5 search-firm partners", ["J", 548]],
-    ["m24", "Month 24: the move window opens; test the market with 3 real conversations", ["J", 730]],
-    ["m30", "Month 30: switch only for a rung up or 30%+; otherwise renegotiate and reset the clock", ["J", 913]]];
+    ["offer-paper", "Get the offer in writing: pay, hours, place and start date", ["N", 14]],
+    ["notice", "Know your notice: how long it is and your last working day", ["N", 1]],
+    ["health", "Keep health and life cover without a gap between the two", ["L", -30]],
+    ["papers", "Collect proof of your work: a reference, a note or a photo", ["L", 0]],
+    ["d90", "Agree what good work looks like in your first 90 days", ["J", 30]]];
+  function planDef(c) { var f = ownFile(c); return f && f.plan.length ? f.plan : CAR_PLAN; }
   function planItems(c) {
     var A = { N: pd(c.cfg.noticeStart), L: lastDay(c), J: joinDay(c) };
-    return CAR_PLAN.map(function (p) { var b = A[p[2][0]]; return { id: p[0], t: p[1], due: b ? addDays(b, p[2][1]) : null, done: !!c.done[p[0]] }; });
+    return planDef(c).map(function (p) { var b = A[p[2][0]]; return { id: p[0], t: p[1], due: b ? addDays(b, p[2][1]) : null, done: !!c.done[p[0]] }; });
   }
   function careerDue(days) {
     var c = car(); if (!c.cfg.noticeStart && !c.cfg.join) return [];
@@ -11076,16 +11151,13 @@
     return planItems(c).filter(function (p) { return !p.done && p.due && p.due <= lim; });
   }
   window.gmCareerDue = careerDue;
-
-  var GAPS = [
-    ["nums", "Resume states team size, budget and outcomes in numbers (not \"posture improved 45%\")"],
-    ["board", "Board / risk-committee reporting is on the resume"],
-    ["pvt", "At least one private-sector role (hiring panels for private CISO roles look for it)"],
-    ["head", "A \"Head\" or \"CISO\" title held, not only Senior Manager"],
-    ["two", "A 2-page leadership resume (the keyword list moves to LinkedIn)"],
-    ["aigov", "One AI-governance credential to back the AI-security edge (e.g. ISO/IEC 42001 Lead Auditor or IAPP AIGP)"],
-    ["voice", "Visible: talks, articles, or a chapter role (ISACA / DSCI / OWASP)"],
-    ["firms", "Known to 5 executive-search partners who place BFSI CISOs"]];
+  // the one small step to do next: the first proof not yet ticked (the file's own gaps when there is a file)
+  function nextProof(c) {
+    var f = ownFile(c), w = carWho(c);
+    var list = f ? f.gaps : w.at > 0 ? carPath(c)[1].proof : [];
+    var p = list.filter(function (x) { return !c.gaps[x[0]]; })[0];
+    return p ? { id: p[0], t: p[1] } : null;
+  }
 
   /* ---- actions ---- */
   function setPath(o, path, v) { var p = path.split("."), x = o; for (var i = 0; i < p.length - 1; i++) { x[p[i]] = x[p[i]] || {}; x = x[p[i]]; } x[p[p.length - 1]] = v; }
@@ -11098,7 +11170,7 @@
       "cfg.noticeMonths": { min: 0, max: 12 }, "cfg.fiAge": { min: 30, max: 90, int: true },
       "cfg.infl": { min: 0, max: 20 }, "cfg.ret": { min: 0, max: 30 },
       "cfg.health": { min: 0, max: 1000000 }, "cfg.term": { min: 0, max: 1000000 },
-      "cfg.stepPct": { min: 0, max: 200 }, "cfg.stepMonths": { min: 6, max: 120, int: true },
+      "cfg.stepPct": { min: 0, max: 200 },
       "cfg.noticeStart": { date: true }, "cfg.join": { date: true }, "cfg.birth": { month: true }
     };
     return R[path] || null;
@@ -11119,27 +11191,60 @@
   window.gmCarOffer = function (i, k, v) { var c = car(); if (!c.offers[i]) return; c.offers[i][k] = v; carPut(c); renderAll(); };
   window.gmCarGate = function (i, k) { var c = car(), o = c.offers[i]; if (!o) return; o.gates = o.gates || {}; var s = o.gates[k] || "?"; o.gates[k] = s === "?" ? "y" : s === "y" ? "n" : "?"; carPut(c); renderAll(); };
   window.gmCarScore = function (i, k, v) { var c = car(), o = c.offers[i]; if (!o) return; o.scores = o.scores || {}; o.scores[k] = o.scores[k] === v ? 0 : v; carPut(c); renderAll(); };
-  window.gmCarAdd = function () { var c = car(); c.offers.push({ name: "New option", ctc: 0, varPct: 0, basicPct: 40, pf: true, grat: true, health: true, mode: "salary", nextPct: 30, gates: {}, scores: {} }); carPut(c); renderAll(); };
+  window.gmCarAdd = function () { var c = car(), IN = carIN(); c.offers.push({ name: "New option", ctc: 0, varPct: 0, basicPct: 40, pf: IN, grat: IN, health: true, mode: "salary", gates: {}, scores: {} }); carPut(c); renderAll(); };
   window.gmCarDel = function (i) {
     var c = car(), o = c.offers[i]; if (!o) return;
     gmConfirm("Remove <b>" + esc(o.name || "this option") + "</b> from the comparison?", function () { var c2 = car(); c2.offers.splice(i, 1); carPut(c2); renderAll(); });
   };
   window.gmCarDone = function (id) { var c = car(); if (c.done[id]) delete c.done[id]; else c.done[id] = ymd(); carPut(c); renderAll(); };
   window.gmCarGap = function (id) { var c = car(); c.gaps[id] = !c.gaps[id]; carPut(c); renderAll(); };
+  // one answer at a time; each is optional and each is kept with the career numbers (so backup, move, erase and sync cover it)
+  function setWho(patch, at) {
+    var c = car(), w = carWho(c);
+    Object.keys(patch).forEach(function (k) { w[k] = patch[k]; });
+    if (at) w.at = Math.max(w.at, at);
+    c.who = w; carPut(c); renderAll();
+  }
+  function typed(id) { var el = document.getElementById(id); return el ? carClip(el.value) : null; }
+  window.gmCarKind = function (k) { var t = typed("gmCarNowW"); setWho(t === null ? { kind: k } : { kind: k, now: t }, 1); };
+  window.gmCarNextSave = function () { var t = typed("gmCarNextW"); setWho({ next: t || "", unsure: !t }, 2); };
+  window.gmCarUnsure = function () { setWho({ next: "", unsure: true }, 2); };
+  window.gmCarMatter = function (k) { setWho({ matter: k }, 3); };
+  window.gmCarSkip = function (q) { var t = +q === 1 ? typed("gmCarNowW") : null; setWho(t === null ? {} : { now: t }, +q); };
+  window.gmCarAgain = function () { var c = car(), w = carWho(c); w.at = 0; c.who = w; carPut(c); renderAll(); };
+  window.gmCarAim = function (k, v) { var p = {}; p[k === "by" ? "by" : "aim"] = carClip(v, 120); setWho(p); };
+
+  window.gmCarImport = function (textIn) {
+    try {
+      if (String(textIn).length > CAR_FILE_MAX) throw new Error("the file is too large");
+      var j = JSON.parse(textIn);
+      if (j && j.gm_career) j = j.gm_career;
+      if (typeof j === "string") j = JSON.parse(j);
+      var c = car();
+      if (j && j.kind === "securax-career") c.file = carFileClean(j);
+      else {                                                     // a file of the person's own numbers, as before
+        if (!j || typeof j !== "object" || !(j.cur || j.offers)) throw new Error("not a career file");
+        ["cur", "house", "cfg"].forEach(function (k) { if (j[k]) Object.keys(j[k]).forEach(function (x) { if (j[k][x] !== "" && j[k][x] !== null) c[k][x] = j[k][x]; }); });
+        if (Array.isArray(j.offers) && j.offers.length) c.offers = j.offers.slice(0, 20);
+      }
+      carPut(c); renderAll(); gmToast("Career file loaded. It stays on this device and in your backups.");
+      return true;
+    } catch (e) { gmToast("That file did not load: " + e.message); return false; }
+  };
   window.gmCarLoad = function () {
     var inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
     inp.onchange = function () {
-      var f = inp.files[0]; if (!f) return; var r = new FileReader();
-      r.onload = function () {
-        try { var j = JSON.parse(r.result); if (j && j.gm_career) j = j.gm_career; if (typeof j === "string") j = JSON.parse(j);
-          if (!j || typeof j !== "object" || !(j.cur || j.offers)) throw new Error("not a career file");
-          var c = car(); ["cur", "house", "cfg"].forEach(function (k) { if (j[k]) Object.keys(j[k]).forEach(function (x) { if (j[k][x] !== "" && j[k][x] !== null) c[k][x] = j[k][x]; }); });
-          if (j.offers && j.offers.length) c.offers = j.offers; carPut(c); renderAll(); gmToast("Career file loaded. It stays on this device and in your backups.");
-        } catch (e) { gmToast("That file did not load: " + e.message); }
-      };
+      var f = inp.files[0]; if (!f) return;
+      if (f.size > CAR_FILE_MAX) { gmToast("That file did not load: it is too large."); return; }
+      var r = new FileReader();
+      r.onload = function () { window.gmCarImport(String(r.result)); };
       r.readAsText(f);
     };
     inp.click();
+  };
+  window.gmCarFileSave = function () { var el = document.getElementById("gmCarFileEdit"); if (el) window.gmCarImport(el.value); };
+  window.gmCarFileRemove = function () {
+    gmConfirm("Remove your career file from this device? Your ticks stay.", function () { var c = car(); delete c.file; carPut(c); renderAll(); });
   };
 
   /* ---- view ---- */
@@ -11155,42 +11260,44 @@
 
   function offerHTML(o, i, c) {
     var p = offerPay(o, c), v = carVerdict(o, c), cw = curWealth(c);
-    var vt = v.st === "reject" ? ["Reject", "var(--red)", "fails: " + v.fail.join("; ")] : v.st === "unknown" ? ["Not decidable yet", "var(--amber)", "find out: " + v.unk.join("; ")] : ["Passes every must-have", "var(--green)", "good-to-have score " + v.score + "/100"];
+    var IN = carIN(), vt = v.st === "reject" ? ["Reject", "var(--red)", "fails: " + v.fail.join("; ")] : v.st === "unknown" ? ["Not decidable yet", "var(--amber)", "find out: " + v.unk.join("; ")] : ["Passes every must-have", "var(--green)", "good-to-have score " + v.score + "/100"];
     var h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><input value="' + esc(o.name || "") + '" onchange="gmCarOffer(' + i + ',\'name\',this.value)" style="flex:1;font-weight:800;font-size:14px;padding:6px;border-radius:8px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text)">'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmCarDel(' + i + ')" aria-label="Remove">✕</button></div>'
       + '<div style="margin:8px 0;padding:8px;border-radius:10px;border:1px solid ' + vt[1] + '"><b style="color:' + vt[1] + '">' + vt[0] + '</b><div style="font-size:11.5px;color:var(--text);margin-top:2px">' + esc(vt[2]) + '</div></div>';
+    var inMoney = IN ? "rupees" : "your money";
     if (p.ctc) {
-      if (p.abroad) h += carRow("Pay there, in rupees each month (before rent and living costs)", rs(p.gross)) + carRow("…minus rent and extra living costs there", "\u2212" + rs(p.costs));
-      h += carRow((p.abroad ? "Left each month, in rupees, after tax, rent and living costs there" : "In-hand each month (after tax") + (p.abroad ? "" : "") + (o.mode === "fee" ? (o.p44 ? ", 44ADA presumptive" : ", whole fee taxed") : "") + ")", rs(p.inh))
-        + (o.health ? "" : carRow("…minus health cover you now buy yourself", "−" + rs(cfgv(c, "health", 3000))))
-        + carRow("Real value / month (vs today " + rs(cw) + ")", rs(p.wealth) + (cw ? " (" + (p.wealth >= cw ? "+" : "") + Math.round((p.wealth / cw - 1) * 100) + "%)" : ""), p.wealth >= cw ? "var(--green)" : "var(--red)")
+      if (p.abroad) h += carRow("Pay there, in " + inMoney + " each month (before rent and living costs)", rs(p.gross)) + carRow("…minus rent and extra living costs there", "\u2212" + rs(p.costs));
+      h += carRow(p.abroad ? "Left each month, in " + inMoney + ", after tax, rent and living costs there" : p.own ? "Reaches you each month" : "In-hand each month (after tax" + (o.mode === "fee" ? (o.p44 ? ", 44ADA presumptive" : ", whole fee taxed") : "") + ")", rs(p.inh))
+        + (p.own && num(o.lliving) ? carRow("…minus what this job costs you", "−" + rs(o.lliving)) : "")
+        + (o.health || !healthCost(c) ? "" : carRow("…minus health cover you now buy yourself", "−" + rs(healthCost(c))))
+        + carRow("Real value / month" + (cw ? " (today " + rs(cw) + ")" : ""), rs(p.wealth) + (cw ? " (" + (p.wealth >= cw ? "+" : "") + Math.round((p.wealth / cw - 1) * 100) + "%)" : ""), p.wealth >= cw ? "var(--green)" : "var(--red)")
         + (p.varYr ? carRow("Variable, paid yearly (not counted above)", rs(p.varYr)) : "")
-        + carRow("CTC vs your honest current CTC", rl(p.ctc) + (honestCtc(c) ? " (" + (p.ctc >= honestCtc(c) ? "+" : "") + Math.round((p.ctc / honestCtc(c) - 1) * 100) + "%)" : ""));
-      var a45 = project(o, c, 45), a50 = project(o, c, 50);
-      if (a45) h += carRow("If you keep the 30-month rhythm from here: CTC at 45 / 50", rl(a45) + " / " + rl(a50));
-    } else h += '<div style="font-size:12px;color:var(--amber);margin:6px 0">Enter the CTC to see in-hand, real value and the projection.</div>';
-    if (cw && o.mode !== "abroad") { var mc = minCtc(o, c, cw), tc = minCtc(o, c, cw * (1 + cfgv(c, "stepPct", 30) / 100));
-      h += carRow("With this pay structure: CTC needed to match today / to beat it by " + cfgv(c, "stepPct", 30) + "%", rl(mc) + " / " + rl(tc), "var(--gold)"); }
+        + (IN ? carRow("CTC vs your honest current CTC", rl(p.ctc) + (honestCtc(c) ? " (" + (p.ctc >= honestCtc(c) ? "+" : "") + Math.round((p.ctc / honestCtc(c) - 1) * 100) + "%)" : "")) : "");
+    } else h += '<div style="font-size:12px;color:var(--amber);margin:6px 0">' + (IN ? "Enter the CTC to see in-hand and real value." : "Enter what would reach you each month to compare it.") + '</div>';
+    if (IN && cw && o.mode !== "abroad") {
+      var up = cfgv(c, "stepPct", 0), mc = minCtc(o, c, cw);
+      h += carRow("With this pay structure: CTC needed to match today" + (up ? " / to beat it by " + up + "%" : ""), rl(mc) + (up ? " / " + rl(minCtc(o, c, cw * (1 + up / 100))) : ""), "var(--gold)");
+    }
     h += '<details style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text)">Numbers for this option</summary>'
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">' + tog(i, "mode", o.mode === "abroad", "Abroad: paid in another currency", "abroad", "salary") + '</div>'
       + (o.mode === "abroad"
-        ? offFld(i, "Monthly pay there (in that currency)", "lpay", o.lpay, "") + offFld(i, "Rupees for 1 unit of that currency (check today)", "fx", o.fx, "₹")
+        ? offFld(i, "Monthly pay there (in that currency)", "lpay", o.lpay, "") + offFld(i, (IN ? "Rupees" : "Your money") + " for 1 unit of that currency (check today)", "fx", o.fx, gmCurSign())
           + offFld(i, "Income tax there", "ltax", o.ltax, "%") + offFld(i, "Rent you would pay there each month (0 if housing is given)", "lrent", o.lrent, "")
-          + offFld(i, "Extra living costs there each month (schools, car, help)", "lliving", o.lliving, "") + offFld(i, "Allowances paid each month (tickets, transport)", "lallow", o.lallow, "")
-        : offFld(i, "Annual CTC", "ctc", o.ctc, "₹") + offFld(i, "Variable share of CTC", "varPct", o.varPct, "%") + offFld(i, "Basic as share of fixed (drives PF, gratuity)", "basicPct", o.basicPct || 40, "%"))
-      + offFld(i, "Expected hike at the move after this one", "nextPct", o.nextPct || 30, "%")
-      + '<label style="display:block;font-size:12px;margin:6px 0;color:var(--text)">Where this leads in ~30 months<input value="' + esc(o.nextRole || "") + '" onchange="gmCarOffer(' + i + ',\'nextRole\',this.value)" style="display:block;width:100%;margin-top:3px;padding:8px;border-radius:9px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text)"></label>'
+          + offFld(i, "Extra living costs there each month (schools, travel, help)", "lliving", o.lliving, "") + offFld(i, "Allowances paid each month (tickets, transport)", "lallow", o.lallow, "")
+        : IN ? offFld(i, "Annual CTC", "ctc", o.ctc, gmCurSign()) + offFld(i, "Variable share of CTC", "varPct", o.varPct, "%") + offFld(i, "Basic as share of fixed (drives PF, gratuity)", "basicPct", o.basicPct || 40, "%")
+          : offFld(i, "What would reach you each month, after tax", "take", o.take || "", gmCurSign()) + offFld(i, "What this job would cost you each month (travel, rent, care)", "lliving", o.lliving, gmCurSign()))
+      + '<label style="display:block;font-size:12px;margin:6px 0;color:var(--text)">Where this could lead<input value="' + esc(o.nextRole || "") + '" onchange="gmCarOffer(' + i + ',\'nextRole\',this.value)" style="display:block;width:100%;margin-top:3px;padding:8px;border-radius:9px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text)"></label>'
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">'
-      + tog(i, "mode", o.mode === "fee", "Paid as a professional fee", "fee", "salary") + tog(i, "p44", o.p44, "44ADA (only after a CA confirms)") + tog(i, "contract", o.contract, "Contract role")
-      + tog(i, "pf", o.pf, "PF inside CTC") + tog(i, "grat", o.grat, "Gratuity inside CTC") + tog(i, "health", o.health, "Health cover included") + '</div></details>';
+      + (IN ? tog(i, "mode", o.mode === "fee", "Paid as a professional fee", "fee", "salary") + tog(i, "p44", o.p44, "44ADA (only after a CA confirms)") : "") + tog(i, "contract", o.contract, "Contract role")
+      + (IN ? tog(i, "pf", o.pf, "PF inside CTC") + tog(i, "grat", o.grat, "Gratuity inside CTC") : "") + tog(i, "health", o.health, "Health cover included") + '</div></details>';
     h += '<div style="margin-top:8px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Must-haves (tap to set)</div>';
-    GATES.forEach(function (g) {
+    gates().forEach(function (g) {
       var s = gateState(o, c, g[0]), t = CAR_ST[s], auto = g[2] === "auto";
       h += '<div ' + (auto ? '' : 'role="button" tabindex="0" onclick="gmCarGate(' + i + ',\'' + g[0] + '\')" ') + 'style="display:flex;gap:9px;align-items:center;margin:5px 0;font-size:12.5px;color:var(--text);' + (auto ? '' : 'cursor:pointer') + '">'
         + '<span class="gm-gate" style="color:' + t[1] + '">' + t[0] + '</span><span>' + esc(g[1]) + (auto ? ' <span style="color:var(--muted)">· auto</span>' : '') + '</span></div>';
     });
     h += '<div style="margin-top:8px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Good-to-haves (1 poor … 5 great)</div>';
-    GOODS.forEach(function (g) {
+    goods().forEach(function (g) {
       var cur = (o.scores || {})[g[0]] || 0, b = "";
       for (var n = 1; n <= 5; n++) b += '<span class="ws-tap gm-key' + (cur === n ? " on" : "") + '" role="button" tabindex="0" aria-pressed="' + (cur === n) + '" onclick="gmCarScore(' + i + ',\'' + g[0] + '\',' + n + ')">' + n + '</span>';
       h += '<div style="margin:6px 0;font-size:12.5px;color:var(--text)">' + esc(g[1]) + ' <span style="color:var(--muted)">×' + g[2] + '</span><div class="ws-taps gm-scale">' + b + '</div></div>';
@@ -11335,116 +11442,170 @@
       + '<button class="btn-sm" style="margin-top:6px" data-gm="gmPackRemove">Remove this pack</button></details></div>';
     return h;
   };
+  var CAR_IN_STYLE = "display:block;width:100%;min-height:44px;margin:6px 0;padding:8px 10px;border-radius:9px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);font-size:16px";
+  function carChip(gm, arg, label, on) {
+    return '<button type="button" class="gm-tap' + (on ? " on" : "") + '" aria-pressed="' + !!on + '" style="min-height:44px;padding:4px 12px;margin:3px 6px 3px 0;font-size:14px;font-weight:700" data-gm="' + gm + '" data-arg="' + arg + '">' + esc(label) + '</button>';
+  }
+  function quietBtn(gm, label, arg) {
+    return '<button type="button" class="btn-sm" style="min-height:44px;margin:6px 6px 0 0;background:var(--cardAlt);color:var(--text)" data-gm="' + gm + '"' + (arg !== undefined ? ' data-arg="' + arg + '"' : "") + '>' + label + '</button>';
+  }
+  // one question at a time
+  function carAskHTML(c) {
+    var w = carWho(c), q = w.at + 1, h = '<div style="font-size:11.5px;color:var(--muted)">Question ' + q + ' of 3 · all optional · stays on this device</div>';
+    if (q === 1) h += hd("What do you do now?", "") + CAR_KINDS.map(function (k) { return carChip("gmCarKind", k[0], k[1], w.kind === k[0]); }).join("")
+      + '<details style="margin-top:4px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12.5px;color:var(--muted)">Say it in your own words first</summary>'
+      + '<input id="gmCarNowW" maxlength="80" aria-label="What you do now, in your own words" placeholder="I cook in a family home" value="' + esc(w.now) + '" style="' + CAR_IN_STYLE + '"></details>';
+    else if (q === 2) h += hd("What would you like next?", "") + '<input id="gmCarNextW" maxlength="80" aria-label="What you would like next" placeholder="In your own words" value="' + esc(w.next) + '" style="' + CAR_IN_STYLE + '">'
+      + carChip("gmCarNextSave", "", "Save", false) + carChip("gmCarUnsure", "", "I\u2019m not sure", w.unsure);
+    else h += hd("What matters most?", "") + CAR_MATTERS.map(function (k) { return carChip("gmCarMatter", k[0], k[1], w.matter === k[0]); }).join("");
+    return h + '<div>' + quietBtn("gmCarSkip", "Skip", q) + '</div>';
+  }
+  function proofRow(c, p) {
+    var on = !!c.gaps[p[0]];
+    return '<div role="button" tabindex="0" aria-pressed="' + on + '" onclick="gmCarGap(\'' + p[0] + '\')" style="display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer;font-size:13.5px;color:var(--text);line-height:1.4"><span class="gm-tap gm-chk' + (on ? " on" : "") + '" style="flex:none;min-width:26px;min-height:26px;border-radius:8px;font-size:12px">' + (on ? "✓" : "") + '</span><span>' + esc(p[1]) + '</span></div>';
+  }
+  function stepBox(label, title, body) {
+    return '<div style="margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--cardAlt)"><div style="font-size:11.5px;color:var(--muted)">' + label + '</div>'
+      + '<div style="font-size:14px;font-weight:800;color:var(--text)">' + esc(title) + '</div>' + body + '</div>';
+  }
+  // the person's own ladder when they loaded a file; otherwise now -> next step -> after that from their answers
+  function ladderHTML(c) {
+    var f = ownFile(c), h = "";
+    if (f) {
+      var age = ageNow(c);
+      h += hd("Your ladder", "From your own file" + (f.unit ? " · " + esc(f.unit) : ""));
+      f.ladder.forEach(function (r, i) {
+        var late = age && typeof r.by === "number" && r.by < 120 && age > r.by;
+        h += stepBox("Step " + (i + 1) + (r.by ? " · by " + esc(r.by) : "") + (r.band ? " · " + esc(r.band) : "") + (late ? ' <span style="color:var(--amber)">· past this age</span>' : ""), r.role,
+          r.proof.map(function (p) { return '<div style="font-size:12px;color:var(--text)"><span style="color:var(--green)">▸</span> ' + esc(p) + '</div>'; }).join(""));
+      });
+      return h;
+    }
+    var w = carWho(c), path = carPath(c);
+    h += hd("Your path", "") + stepBox(path[0].step, path[0].title, "")
+      + stepBox(path[1].step + (w.by ? " · by " + esc(gmShortDay(pd(w.by))) : ""), path[1].title,
+        (w.aim ? '<div style="font-size:12.5px;color:var(--text)">Your target: ' + esc(w.aim) + '</div>' : "")
+        + '<div style="font-size:11.5px;color:var(--muted);margin-top:4px">Ready when:</div>' + path[1].proof.map(function (p) { return proofRow(c, p); }).join(""))
+      + stepBox(path[2].step, path[2].title, '<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12.5px;color:var(--muted)">Ready when…</summary>' + path[2].proof.map(function (p) { return proofRow(c, p); }).join("") + '</details>');
+    if (w.at >= 3) h += '<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12.5px;color:var(--muted)">Your own target and date (optional)</summary>'
+      + '<label style="font-size:12px;color:var(--text)">Target, in your words<input maxlength="120" value="' + esc(w.aim) + '" onchange="gmCarAim(\'aim\',this.value)" style="' + CAR_IN_STYLE + '"></label>'
+      + '<label style="font-size:12px;color:var(--text)">By when<input type="date" value="' + esc(w.by) + '" onchange="gmCarAim(\'by\',this.value)" style="' + CAR_IN_STYLE + '"></label></details>'
+      + quietBtn("gmCarAgain", "Change my answers");
+    return h;
+  }
+  function fileHTML(c) {
+    var f = ownFile(c);
+    var h = '<details class="gm-car-file" style="margin:10px 0"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12.5px;font-weight:700;color:var(--text)">' + (f ? "Your career file" : "Have your own career file?") + '</summary>'
+      + '<div style="font-size:12px;color:var(--muted)">A file you keep yourself: your own ladder or numbers. It stays on this device.</div>'
+      + quietBtn("gmCarLoad", "Load my career file");
+    if (f) h += quietBtn("gmCarFileRemove", "Remove my file")
+      + '<details style="margin-top:6px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12.5px;color:var(--text)">Edit my file</summary>'
+      + '<textarea id="gmCarFileEdit" rows="10" aria-label="Your career file" style="' + CAR_IN_STYLE + ';font-family:monospace;font-size:13px">' + esc(JSON.stringify(f, null, 1)) + '</textarea>'
+      + quietBtn("gmCarFileSave", "Save changes") + '</details>';
+    return h + '</details>';
+  }
   function careerHTML() {
-    var c = car(), n = needs(c), cw = curWealth(c), hc = honestCtc(c), cost = cfgv(c, "health", 3000) + cfgv(c, "term", 1500);
-    var h = '<div class="section active">'
-      + window.gmPackHTML()
-      + heroHTML(hc ? rs(hc / 12) : "\u2014", hc ? "/mo" : "", "Your honest monthly package", "")
+    var c = car(), n = needs(c), cw = curWealth(c), hc = honestCtc(c), IN = carIN(), cost = healthCost(c) + termCost(c);
+    var f = ownFile(c), w = carWho(c), lead = !cw && !c.offers.length && !f && w.at < 3;
+    // the path card: the questions until they are answered or skipped; a worker already known by their pay also sees a path
+    var path = (w.at < 3 && !f ? carAskHTML(c) : "") + (f || w.at > 0 || cw ? ladderHTML(c) : "");
+    var card = box(path, null, "gm-car-ladder" + (lead ? " gm-car-lead" : "") + (f || w.at > 0 ? " gm-car-mine" : ""));
+    var h = '<div class="section active">' + window.gmPackHTML() + (lead ? card : "")
+      + (hc ? heroHTML(rs(hc / 12), "/mo", "Your honest monthly package", "") : cw ? heroHTML(rs(cw), "/mo", "What reaches you each month", "") : "")
       + '<div class="sec-t">\u{1F4BC} Career compass</div>'
-      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmCarAdd">+ Add an offer</button></div>';
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn-sm" style="min-height:44px;' + (lead ? "background:var(--cardAlt);color:var(--text)" : "background:var(--gold);color:#0d1f35") + '" data-gm="gmCarAdd">+ Add an offer</button></div>';
 
-    // 2. offers
-    h += '<div style="font-weight:800;font-size:14px;margin:14px 0 2px;color:var(--text)">1 · Your options</div>';
-    if (!c.offers.length) h += box('<div style="font-size:12.5px;color:var(--text)">No offers yet. Tap <b>+ Add an offer</b>.</div>');
+    // offers: no table until there is an offer
+    h += '<div style="font-weight:800;font-size:14px;margin:14px 0 2px;color:var(--text)">Your options</div>';
+    if (!c.offers.length) h += '<div style="font-size:12.5px;color:var(--muted);margin:2px 0 6px">No offer yet. Add one when it comes.</div>';
     var best = null;
     c.offers.forEach(function (o, i) { h += offerHTML(o, i, c); var v = carVerdict(o, c); if (v.st === "go" && (!best || v.score > best.v.score)) best = { o: o, v: v }; });
     if (c.offers.length > 1) h += box(hd("The call", "") + '<div style="font-size:12.5px;color:var(--text);line-height:1.6">' + (best ? "<b>" + esc(best.o.name) + "</b> passes every must-have and scores highest (" + best.v.score + "/100)."
       : "No option passes every must-have yet. Settle the <b style=\"color:var(--amber)\">?</b> items first; never decide on a ?.") + '</div>');
+    if (!lead) h += card;
 
-    // 1. the numbers that matter
-    var walk = cw + cost, tgtCtc = hc * (1 + cfgv(c, "stepPct", 30) / 100);
-    var nums = hd("2 · Your numbers", "");
-    if (!cw) nums += '<div style="font-size:12.5px;color:var(--amber)">Fill in today\'s job below (or load your career file) to see your floor.</div>';
+    // the numbers that matter
+    var up = cfgv(c, "stepPct", 0), walk = cw + cost;
+    var nums = hd("Your numbers", "");
+    if (!cw) nums += '<div style="font-size:12.5px;color:var(--amber)">Add what your work brings in below to see your floor.</div>';
     else nums += carRow("Today's real value / month", rs(cw))
-      + carRow("Floor: minimum in-hand at a job with no PF, NPS or health cover", rs(walk), "var(--red)")
-      + carRow("Honest current CTC (cash, rent, perks; no loan subsidies, no unvested gratuity)", rl(hc))
-      + carRow("Target CTC (+" + cfgv(c, "stepPct", 30) + "% on the honest number)", rl(tgtCtc), "var(--green)");
-    var why = '<div style="font-size:11.5px;color:var(--muted);margin:6px 0">Never accept less than the floor. Aim for the target. Financial independence tells you whether the target is enough.</div>'
-      + howHTML('Pick the next job on the 20% that decides 80% of the outcome: never go backwards, a rung up, survive the worst case. Everything is computed here, on this device.');
+      + carRow(IN ? "Floor: minimum in-hand at a job with no PF, NPS or health cover" : "Floor: the least to accept at a job with no pension or health cover", rs(walk), "var(--red)")
+      + (hc ? carRow(IN ? "Honest current CTC (cash, rent, perks; only what you really receive)" : "What your work is worth a year (only what you really receive)", rl(hc)) : "")
+      + (hc && up ? carRow((IN ? "Target CTC" : "Your target a year") + " (+" + up + "%)", rl(hc * (1 + up / 100)), "var(--green)") : "");
+    var why = '<div style="font-size:11.5px;color:var(--muted);margin:6px 0">Never accept less than the floor. Financial independence tells you whether that is enough.</div>'
+      + howHTML('Compare work on the few things that decide most: never go backwards, a step up, survive the worst case. Everything is computed here, on this device.');
     if (n.plan.ok) why += carRow("Retirement at " + n.fiAge + ": the pot needed, at the prices then", rs(n.corpus))
-      + '<div class="gm-car-ret">' + carRow("SIP needed every month from now, " + n.plan.whoSay, rs(n.sip)) + '</div>'
-      + '<div style="font-size:11.5px;color:var(--muted)">' + esc(n.plan.base) + '</div>'
-      + '<details class="gm-ret-fold" style="margin-top:4px"><summary style="cursor:pointer;font-size:11.5px;color:var(--muted)">How we worked this out</summary>' + window.gmRetireHowHTML(n.plan) + '</details>'
-      + carRow("So your in-hand must be at least (expenses + EMIs + SIP − spouse income)", rs(n.fiInhand), cw && n.fiInhand > walk ? "var(--amber)" : "var(--green)")
-      + (cw && n.fiInhand > walk ? '<div style="font-size:11.5px;color:var(--amber)">Financial independence needs more than the floor, so the floor alone is not enough: use the higher number as your real walk-away.</div>' : '');
+      + '<div class="gm-car-ret">' + carRow((IN ? "SIP" : "Saving") + " needed every month from now, " + n.plan.whoSay, rs(n.sip)) + '</div>'
+      + '<div style="font-size:11.5px;color:var(--muted)">' + esc(IN ? n.plan.base : n.plan.base.replace(/your balances \([^)]*\)/, "your savings")) + '</div>'
+      + (IN ? '<details class="gm-ret-fold" style="margin-top:4px"><summary style="cursor:pointer;font-size:11.5px;color:var(--muted)">How we worked this out</summary>' + window.gmRetireHowHTML(n.plan) + '</details>' : "")
+      + carRow("So what reaches you must be at least (spending + saving − partner\u2019s pay)", rs(n.fiInhand), cw && n.fiInhand > walk ? "var(--amber)" : "var(--green)")
+      + (cw && n.fiInhand > walk ? '<div style="font-size:11.5px;color:var(--amber)">Financial independence needs more than the floor, so use the higher number as your real walk-away.</div>' : '');
     else why += '<div class="gm-car-ret" style="font-size:12px;color:var(--amber);margin-top:6px">' + esc(n.plan.say) + '</div>';
     nums += '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text)">Why these numbers?</summary>' + why + '</details>';
     h += box(nums, null, "gm-car-nums");
 
-    // 3. worst cases
-    var lw = lastDay(c);
-    var wc = hd("3 · Worst cases (are you ready?)", "Your household's worst case is not zero income: it is your spouse's income plus your emergency fund.");
-    if (!n.gap && !n.exp) wc += '<div style="font-size:12.5px;color:var(--amber)">Add expenses, partner take-home and emergency fund in step 4.</div>';
+    // worst cases
+    var wc = hd("Worst cases (are you ready?)", "If your pay stops, what keeps coming and what you saved carry the home.");
+    if (!n.gap && !n.exp) wc += '<div style="font-size:12.5px;color:var(--amber)">Add what your home spends and what you have saved, below.</div>';
     else {
       var rcol = n.runway >= 12 ? "var(--green)" : n.runway >= 6 ? "var(--amber)" : "var(--red)";
       // plain words with the base shown (audit F6): the same gap and months as gmRunway("me"), EMIs from the profile's loans
       var base = function (t) { return '<div class="gm-car-base" style="font-size:11.5px;color:var(--muted);margin:-2px 0 6px">' + t + '</div>'; };
+      var covered = c.done.health;
       wc += carRow("If your pay stops, the home needs each month", rs(n.gap))
         + base(rs(n.spend) + " spending" + (n.emi > 0 ? ", with " + rs(n.emi) + " of EMIs" : "") + (n.partner > 0 ? ", less " + rs(n.partner) + " that keeps coming" : ""))
         + carRow("Your savings last", (n.runway >= 99 ? "no gap" : n.runway.toFixed(1) + " months"), rcol)
-        + (n.runway >= 99 ? "" : base(rs(n.ef) + " in savings and FDs, at " + rs(n.gap) + " a month"))
-        + carRow("No job for 6 months after your last day: cash needed", rs(n.gap * 6), n.ef >= n.gap * 6 ? "var(--green)" : "var(--red)")
-        + carRow("A contract ends at month 12, 6-month search", rs(n.gap * 6) + " from the fund", n.ef >= n.gap * 6 ? "var(--green)" : "var(--red)")
-        + carRow("Medical bill of ₹5L with no group cover", c.done.health ? "covered by your own policy" : "from the fund: buy cover (plan item)", c.done.health ? "var(--green)" : "var(--red)")
-        + '<div style="font-size:11.5px;color:var(--text);margin-top:6px;line-height:1.55"><b>One-way door:</b> leaving a government or PSU post is usually final (re-entry means fresh recruitment, and age limits apply). The only undo is withdrawing the resignation before you are relieved' + (lw ? " (" + ymd(lw) + ")" : "") + ", if your service rules allow it. Decide before then.</div>";
+        + (n.runway >= 99 ? "" : base(rs(n.ef) + " in savings" + (IN ? " and FDs" : "") + ", at " + rs(n.gap) + " a month"))
+        + carRow("No work for 6 months: cash needed", rs(n.gap * 6), n.ef >= n.gap * 6 ? "var(--green)" : "var(--red)")
+        + carRow("A big medical bill with no cover from work", covered ? "covered by your own cover" : "from your savings: keep cover", covered ? "var(--green)" : "var(--red)")
+        + '<div style="font-size:11.5px;color:var(--text);margin-top:6px;line-height:1.55">Before you leave any work, have the next one agreed, or know how many months your savings last.</div>';
     }
     h += box(wc, null, "gm-car-worst");
 
-    // 4. inputs
-    var partnerOK = G("gm_facts", {}).partner !== false;
+    // inputs
+    var partnerOK = G("gm_facts", {}).partner !== false, m = gmCurSign() + "/mo", y = gmCurSign() + "/yr", all = gmCurSign();
     var carFields = [
-      ["Payslip gross (incl. employer NPS)", "cur.gross", c.cur.gross, "₹/mo"],
-      ["Payslip net (credited)", "cur.inhand", c.cur.inhand, "₹/mo"],
-      ["Rent the employer pays for you", "cur.rent", c.cur.rent, "₹/mo"],
-      ["Cash-like perks (fuel, phone, paper)", "cur.perks", c.cur.perks, "₹/mo"],
-      ["Employer NPS / PF", "cur.empRet", c.cur.empRet, "₹/mo"],
-      ["Your own NPS / PF deduction", "cur.empDed", c.cur.empDed, "₹/mo"],
-      ["Other yearly benefits you really get (insurance, medical, LFC, leave encashment, incentive)", "cur.otherYr", c.cur.otherYr, "₹/yr"],
-      [profOK() ? "Household essentials incl. rent you will pay" : "Household essentials incl. rent and EMIs you will pay", "house.exp", c.house.exp, "₹/mo"],
-      ["Partner take-home", "house.partner", c.house.partner, "₹/mo"],
-      ["Emergency fund (cash, liquid funds)", "house.ef", c.house.ef, "₹"],
-      ["Investments towards financial independence (MF, stocks, NPS, PPF, EPF)", "house.nw", c.house.nw, "₹"]
+      [IN ? "Payslip gross (incl. employer NPS)" : "Pay before tax", "cur.gross", c.cur.gross, m],
+      [IN ? "Payslip net (credited)" : "What reaches you", "cur.inhand", c.cur.inhand, m],
+      [IN ? "Rent the employer pays for you" : "Housing your work pays for", "cur.rent", c.cur.rent, m],
+      [IN ? "Cash-like perks (fuel, phone, paper)" : "Other things you get (meals, phone, travel)", "cur.perks", c.cur.perks, m],
+      [IN ? "Employer NPS / PF" : "What your work puts into your pension", "cur.empRet", c.cur.empRet, m],
+      [IN ? "Your own NPS / PF deduction" : "Your own saving taken from pay", "cur.empDed", c.cur.empDed, m],
+      [IN ? "Other yearly benefits you really get (insurance, medical, LFC, leave encashment, incentive)" : "Other yearly benefits you really get (bonus, cover)", "cur.otherYr", c.cur.otherYr, y],
+      [IN ? (profOK() ? "Household essentials incl. rent you will pay" : "Household essentials incl. rent and EMIs you will pay") : "What your home spends", "house.exp", c.house.exp, m],
+      ["Partner take-home", "house.partner", c.house.partner, m],
+      [IN ? "Emergency fund (cash, liquid funds)" : "Money you can use at once", "house.ef", c.house.ef, all],
+      [IN ? "Investments towards financial independence (MF, stocks, NPS, PPF, EPF)" : "Savings and investments for later", "house.nw", c.house.nw, all]
     ];
     if (!partnerOK) carFields = carFields.filter(function (f) { return f[1] !== "house.partner"; });
-    if (profOK() && lastingEmi() > 0) carFields.splice(8, 0, ["EMIs, from your loans", "loans", lastingEmi(), "₹/mo"]);   // read, never asked here
+    if (profOK() && lastingEmi() > 0) carFields.splice(8, 0, ["EMIs, from your loans", "loans", lastingEmi(), m]);   // read, never asked here
     var filledF = [], emptyF = [];
     carFields.forEach(function (f) { var v = f[2]; (v === undefined || v === null || v === "" || v === 0) ? emptyF.push(f) : filledF.push(f); });
     var frow = function (f) { if (f[1] === "loans") return fromProfileLine(f[0], rs(f[2])); var pt = carProfileText(f[1], f[3]); return pt ? fromProfileLine(f[0], pt) : fld(f[0], f[1], f[2], f[3]); };
     var fldP = function (label, path, val, unit) { var pt = carProfileText(path, unit); return pt ? fromProfileLine(label, pt) : fld(label, path, val, unit); };
     var detStyle = ' style="margin-top:6px"', sumStyle = ' style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text)"';
-    var inp = hd("4 · Today's job and household", "From your payslip and bank app. Monthly ₹ unless marked.")
-      + '<div style="margin:4px 0 8px"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmCarLoad">Load my career file</button></div>';
+    var inp = hd("Today's work and home", "Rough figures are fine. Each is optional.");
     if (filledF.length) inp += '<details class="car-filled"' + detStyle + (_carTyped ? ' open' : '') + '><summary' + sumStyle + '>Your figures (' + filledF.length + ' filled) · tap to change</summary>' + filledF.map(frow).join("") + '</details>';
     inp += emptyF.slice(0, 3).map(frow).join("");
     if (emptyF.length > 3) inp += '<details class="car-more"' + detStyle + '><summary' + sumStyle + '>Add more (' + (emptyF.length - 3) + ')</summary>' + emptyF.slice(3).map(frow).join("") + '</details>';
     inp += '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text)">Dates and assumptions</summary>'
-      + fld("Notice period started", "cfg.noticeStart", c.cfg.noticeStart, "YYYY-MM-DD") + fld("Notice length", "cfg.noticeMonths", c.cfg.noticeMonths || 3, "months")
+      + fld("You gave notice on", "cfg.noticeStart", c.cfg.noticeStart, "YYYY-MM-DD") + fld("Notice length", "cfg.noticeMonths", c.cfg.noticeMonths === undefined ? 1 : c.cfg.noticeMonths, "months")
       + fld("Joining date (blank: day after last day)", "cfg.join", c.cfg.join, "YYYY-MM-DD") + fldP("Birth month", "cfg.birth", c.cfg.birth, "YYYY-MM")
-      + fldP("Financial independence target age", "cfg.fiAge", c.cfg.fiAge || 50, "years") + (function () { var A = window.gmRetireAssume(); return fld("Inflation", "ra.infl", A.infl, "%/yr") + fld("Investment return until you retire", "ra.pre", A.pre, "%/yr")
+      + fldP("Financial independence target age", "cfg.fiAge", c.cfg.fiAge, "years") + (function () { var A = window.gmRetireAssume(); return fld("Inflation", "ra.infl", A.infl, "%/yr") + fld("Investment return until you retire", "ra.pre", A.pre, "%/yr")
         + fld("Investment return after you retire", "ra.post", A.post, "%/yr") + fld("The money lasts until age", "ra.life", A.life, "years"); })()
-      + fld("Your own health cover", "cfg.health", c.cfg.health || 3000, "₹/mo") + fld("Term life cover", "cfg.term", c.cfg.term || 1500, "₹/mo")
-      + fld("Move rhythm: step", "cfg.stepPct", c.cfg.stepPct || 30, "%") + fld("Move rhythm: every", "cfg.stepMonths", c.cfg.stepMonths || 30, "months") + '</details>';
+      + fld("Your own health cover", "cfg.health", healthCost(c) || "", m) + fld("Term life cover", "cfg.term", termCost(c) || "", m)
+      + fld("The rise you want from a move", "cfg.stepPct", c.cfg.stepPct, "%") + '</details>';
     h += box(inp, null, "gm-car-in");
 
-    // 5. the ladder, worked backwards
-    var age = ageNow(c), lad = hd("5 · The ladder, worked backwards", "Each rung needs proof, not just years. Bands: rough Mumbai fixed pay, ₹ lakh, Oct 2026; check with search firms.");
-    RUNGS.forEach(function (r) {
-      var late = age && age > r.by;
-      lad += '<div style="margin:8px 0;padding:8px;border-radius:10px;background:var(--cardAlt)"><div style="font-size:12.5px;color:var(--text)"><b>' + r.r + ' · by ' + r.by + '</b>' + (r.band ? ' · ₹' + r.band + 'L' : '') + (late ? ' <span style="color:var(--amber)">· past this age</span>' : '') + '</div>'
-        + '<div style="font-size:12.5px;color:var(--text);margin:2px 0 4px">' + esc(r.role) + '</div>'
-        + r.proof.map(function (p) { return '<div style="font-size:11.5px;color:var(--text)"><span style="color:var(--green)">▸</span> ' + esc(p) + '</div>'; }).join("") + '</div>';
-    });
-    h += box(lad, null, "gm-car-ladder");
+    // the person's own gap list, only from their file
+    if (f && f.gaps.length) {
+      var gd = f.gaps.filter(function (g) { return !!c.gaps[g[0]]; }).length;
+      h += box(hd("What the next step needs", "Tick what is already true.") + f.gaps.map(function (g) { return proofRow(c, g); }).join("")
+        + '<div style="font-size:12px;color:var(--muted)">' + gd + ' of ' + f.gaps.length + ' in place</div>', null, "gm-car-gaps");
+    }
 
-    // 6. gap check
-    var gp = hd("6 · CISO-readiness gaps", "Tick what is already true. The rest is the plan for your next role.");
-    var gd = 0;
-    GAPS.forEach(function (g) { var on = !!c.gaps[g[0]]; if (on) gd++;
-      gp += '<div role="button" tabindex="0" onclick="gmCarGap(\'' + g[0] + '\')" style="display:flex;gap:9px;align-items:flex-start;cursor:pointer;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5"><span class="gm-tap gm-chk' + (on ? " on" : "") + '" style="min-width:26px;min-height:26px;border-radius:8px;font-size:12px">' + (on ? "✓" : "") + '</span><span>' + esc(g[1]) + '</span></div>'; });
-    h += box(gp + '<div style="font-size:12px;color:var(--muted)">' + gd + ' of ' + GAPS.length + ' in place</div>', null, "gm-car-gaps");
-
-    // 7. the plan
-    var pl = hd("7 · The plan (it shows up in Due now)", c.cfg.noticeStart ? "Dates count from your notice start, last day and joining day." : "Set your notice start date in step 4 to date the plan.");
+    // the dated plan
+    var pl = hd("The plan for a move (it shows up in Due now)", c.cfg.noticeStart || c.cfg.join ? "Dates count from your notice, last day and joining day." : "Add a notice or joining date above to date these.");
     var today = new Date();
     planItems(c).forEach(function (p) {
       var over = p.due && !p.done && p.due < today;
@@ -11452,17 +11613,19 @@
         + '<span' + (p.done ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(p.t) + (p.due ? ' <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late " : "by ") + ymd(p.due) + '</span>' : '') + '</span></div>';
     });
     if (datedCount("career")) pl += '<button class="btn-sm" data-haptic="success" style="margin-top:8px;background:var(--cardAlt);color:var(--text)" data-gm="gmCalendarDated" data-arg="career">Add the plan to my calendar</button>';
-    h += box(pl, null, "gm-car-plan");
-    h += '<div style="font-size:11px;color:var(--muted);margin:10px 2px;line-height:1.5">Tax: new regime FY 2026-27 slabs, ₹75,000 standard deduction, rebate to ₹12L. Fee income: 44ADA applies only to notified professions, so confirm with a CA before ticking it; GST may apply above ₹20L of fees. Market bands are estimates, not quotes. This screen is a decision aid, not financial or legal advice.</div>';
+    h += box(pl, null, "gm-car-plan") + fileHTML(c);
+    h += '<div style="font-size:11px;color:var(--muted);margin:10px 2px;line-height:1.5">' + (IN ? "Tax: new regime FY 2026-27 slabs, ₹75,000 standard deduction, rebate to ₹12L. Fee income: 44ADA applies only to notified professions, so confirm with a CA before ticking it; GST may apply above ₹20L of fees. " : "")
+      + 'This screen is a decision aid, not financial or legal advice.</div>';
     return h + '</div>';
   }
   window.gmCareerHTML = careerHTML;
   // The few facts the calm Career tab needs (gmCareerNext), from the same sums the tab shows. Pure: nothing is written.
   window.gmCareerFacts = function () {
-    var c = car(), n = needs(c), cw = curWealth(c), cost = cfgv(c, "health", 3000) + cfgv(c, "term", 1500), due = [];
+    var c = car(), n = needs(c), cw = curWealth(c), cost = healthCost(c) + termCost(c), due = [], w = carWho(c), step = nextProof(c);
     try { due = careerDue(7); } catch (e) {}
     return { offers: c.offers.length, cw: cw, floor: cw ? cw + cost : 0, hc: honestCtc(c), exp: +n.exp || 0, gap: +n.gap || 0, runway: +n.runway || 0,
-      ef: +n.ef || 0, health: !!c.done.health, due: due.length, dueT: due.length ? due[0].t : "", dueId: due.length ? due[0].id : "" };
+      ef: +n.ef || 0, health: !!c.done.health, due: due.length, dueT: due.length ? due[0].t : "", dueId: due.length ? due[0].id : "",
+      ask: !w.at && !ownFile(c), stepId: step ? step.id : "", stepT: step ? step.t : "", stepFor: step ? (ownFile(c) ? "" : carPath(c)[1].title) : "" };
   };
 
   function careerDueHTML() {
@@ -17808,7 +17971,7 @@
       + '<div style="margin-top:10px"><button type="button" class="btn-sm" data-renew-done="' + esc(r.uid) + '" onclick="gmRenewed(\'' + esc(r.uid) + '\')">Renewed</button></div></div></details>';
   }
   function renewFormHTML(openNow) {
-    var opts = renewData().renewals.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.title) + '</option>'; }).join("");
+    var opts = '<option value="">Pick one: a licence or certificate, a policy, a paper</option>' + renewData().renewals.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.title) + '</option>'; }).join("");
     return '<details class="road-col gm-renew-add" style="margin-top:10px"' + (openNow ? " open" : "") + '>'
       + '<summary style="cursor:pointer;font-weight:800;font-size:13px">Add something that expires</summary>'
       + '<label class="f-label" for="gmRenewPick" style="margin-top:8px">What expires?</label>'
@@ -19548,7 +19711,11 @@
   // ── Career: what to do next, by risk ──
   window.gmCareerNext = function (f) {
     f = f || {}; var out = [];
-    if (!f.cw) out.push({ id: "job", risk: 80, title: "Fill in today's job", why: "Your payslip gives the floor: the least you should ever accept for a move. Two minutes, from the payslip.",
+    if (f.stepId) out.push({ id: "step", risk: 82, title: f.stepT, why: f.stepFor ? "One small step towards: " + f.stepFor : "One small step from your own list.",
+      act: { label: "Done", gm: "gmCarGap", arg: f.stepId }, alt: { label: "See my path", gm: "gmCalmGo", arg: ".gm-car-ladder" } });
+    if (f.ask && f.cw) out.push({ id: "who", risk: 45, title: "Say what you would like next", why: "Three short questions turn this into your own path. All optional.",
+      act: { label: "Answer", gm: "gmCalmGo", arg: ".gm-car-ladder" } });
+    if (!f.cw) out.push({ id: "job", risk: 80, title: "Add what you earn now", why: "It sets your floor: the least to accept for a move. Rough figures are fine.",
       act: { label: "Fill it in", gm: "gmCalmGo", arg: ".gm-car-in" } });
     if (f.cw && !f.exp) out.push({ id: "costs", risk: 55, title: "Add your household costs", why: "Then the tab can show your worst case, and what you need before any move.",
       act: { label: "Add them", gm: "gmCalmGo", arg: ".gm-car-in" } });
@@ -19565,7 +19732,7 @@
   function careerCalmHTML(html) {
     var sec = parse(html); if (!sec) return html;
     var f = call("gmCareerFacts", {}) || {}, next = window.gmCareerNext(f)[0], rows = [];
-    var hero = take(sec, ".gm-hero");
+    var hero = take(sec, ".gm-hero"), lead = take(sec, ".gm-car-lead"), mine = lead ? null : take(sec, ".gm-car-mine");
     if (f.cw) {
       rows.push(rowHTML("Today's job is worth", rs(f.cw), "each month, in cash and benefits"));
       rows.push(rowHTML("Never take less than", rs(f.floor), "in hand, at a job with no pension or health cover"));
@@ -19573,12 +19740,12 @@
     if (+f.gap > 0) rows.push(rowHTML("If pay stops, savings last", f.runway >= 99 ? "no gap" : one(f.runway) + " months"));
     if (+f.offers) rows.push(rowHTML(f.offers === 1 ? "One offer to weigh" : f.offers + " offers to weigh", ""));
     var inner = sec.innerHTML.replace(/^\s+/, "");
-    var add = next.act.gm === "gmCarAdd" ? "" : quiet("gmCarAdd", "Add an offer");
-    var ps = parts(inner, [["gm-car-nums", "your numbers"], ["gm-car-worst", "worst cases"], ["gm-car-in", "today's job"], ["gm-car-ladder", "the ladder"],
-      ["gm-car-gaps", "what the next role needs"], ["gm-car-plan", "the plan"]]);
+    var add = !lead && next.act.gm === "gmCarAdd" ? "" : quiet("gmCarAdd", "Add an offer");
+    var ps = parts(inner, [["gm-car-ladder", "your path"], ["gm-car-nums", "your numbers"], ["gm-car-worst", "worst cases"], ["gm-car-in", "today's work"],
+      ["gm-car-gaps", "what the next step needs"], ["gm-car-plan", "the plan"]]);
     if (!ps.length) ps = ["the full compass"];
-    return '<div class="section active gm-t2 gm-calm-tab" data-calm="career">' + (hero ? hero.outerHTML : "") + window.gmCalmNextHTML(next)
-      + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your work, in plain numbers">' + rows.join("") + '</div>' : "") + add
+    return '<div class="section active gm-t2 gm-calm-tab" data-calm="career">' + (hero ? hero.outerHTML : "") + (lead ? lead.outerHTML : window.gmCalmNextHTML(next))
+      + (rows.length ? '<div class="gm-calm-rows" role="list" aria-label="Your work, in plain numbers">' + rows.join("") + '</div>' : "") + (mine ? mine.outerHTML : "") + add
       + window.gmCalmFoldHTML("career", ps, inner) + '</div>';
   }
 
