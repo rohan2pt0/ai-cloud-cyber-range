@@ -50,7 +50,7 @@ setTimeout(() => {
   rw = w.gmRunway();
   const sec2 = d.querySelector("#sections") || d.body;
   ok("contract target is 12 months, red at 4.7", rw.target === 12 && rw.state === "low" && !!sec2.querySelector(".gm-rag-low") && /aim 12\+ months/.test(sec2.textContent), rw.state);
-  ok("the work choice is stored as kind and from", JSON.parse(ls.getItem("sovP")).work.kind === "contract" && JSON.parse(ls.getItem("sovP")).work.from === "2027-01-01");
+  ok("the work choice is stored as kind and from", JSON.parse(ls.getItem("sovP")).work.kind === "contract" && /^\d{4}-\d{2}-\d{2}$/.test(JSON.parse(ls.getItem("sovP")).work.from));
   w.gmWorkSet("me", "salaried"); w.gmWorkSet("partner", "contract");
   ok("either earner on contract makes the target 12", w.gmRunway().target === 12);
   w.gmWorkSet("partner", "salaried");

@@ -19,7 +19,7 @@ const strip = s => s.replace(/DTSTAMP:[0-9T]+/g, "DTSTAMP:x");
 setTimeout(() => {
   const w = dom.window, d = w.document, G = k => JSON.parse(w.localStorage.getItem(k) || "null");
   let car = w.gmCalendarDatedICS("career"), ren = w.gmCalendarDatedICS("renewals");
-  ok("career: every dated plan step is an all-day event with a permanent UID", /UID:securax-gm-car-offer-paper@local/.test(car) && /DTSTART;VALUE=DATE:\d{8}/.test(ev(car, "car-offer-paper")) && (car.match(/BEGIN:VEVENT/g) || []).length === 14, (car.match(/BEGIN:VEVENT/g) || []).length);
+  ok("career: every dated plan step is an all-day event with a permanent UID", /UID:securax-gm-car-offer-paper@local/.test(car) && /DTSTART;VALUE=DATE:\d{8}/.test(ev(car, "car-offer-paper")) && (car.match(/BEGIN:VEVENT/g) || []).length === 5, (car.match(/BEGIN:VEVENT/g) || []).length);
   ok("career: the date is the plan's own date (notice start + 14 days)", ev(car, "car-offer-paper").includes("DTSTART;VALUE=DATE:" + plus(4).replace(/-/g, "")));
   ok("renewals: renewal and premium items are in, a plain action is not", /securax-gm-ib-fakeRenew1@local/.test(ren) && /securax-gm-ib-fakePrem1@local/.test(ren) && !/fakePlain/.test(ren));
   ok("the same data always gives the same file (only the stamp differs)", strip(car) === strip(w.gmCalendarDatedICS("career")));

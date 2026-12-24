@@ -1,4 +1,5 @@
 // v19: Career compass. Floor, honest CTC, new-regime tax, offers through must-have gates, worst cases, ladder, dated plan in Due now.
+process.env.TZ="Asia/Kolkata"; // the India tax and rupee checks: the app reads India from the device when no profile says where
 const fs=require('fs'),{JSDOM}=require('jsdom');
 let P=0,F=0,e=[];const ok=(n,c,d)=>{c?P++:(F++,e.push(n+(d?" :: "+d:"")));};
 const iso=d=>d.toISOString().slice(0,10), ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return iso(d);};
@@ -26,14 +27,16 @@ setTimeout(()=>{
  ok("today's real value counts rent, perks and retirement (1,64,000)", t.includes("1,64,000"), t.slice(0,400));
  ok("floor adds the health and term cover you will buy (1,68,500)", t.includes("1,68,500"));
  ok("honest CTC excludes brochure items (22.5L)", t.includes("₹22.5L"));
- ok("target is +30% on the honest number (29.2-29.3L)", /Target CTC[^₹]*₹29\.[23]L/.test(t));
+ ok("no target is assumed", !/Target CTC/.test(t));
+ w.gmCarSet("cfg.stepPct","30");
+ ok("a typed rise of 30% gives the target on the honest number (29.2-29.3L)", /Target CTC[^₹]*₹29\.[23]L/.test(txt()));
  // One retirement engine (audit F5, test345): it reads the profile only; with no profile it says what is missing, not a number
  ok("retirement says which profile facts it lacks", /date of birth/.test(t) && /spends each month/.test(t) && !/SIP\??\s*needed every month/.test(t));
  ok("an unknown CTC means not decidable yet", w.gmCareerVerdict(1).st==="unknown");
  ok("an offer without a CTC asks for it", t.includes("Enter the CTC"));
  ok("worst case: runway is (fund / (expenses + EMIs - spouse))", t.includes("10.9 months"));
- ok("the one-way-door warning names the last day", /One-way door/.test(t) && /withdrawing the resignation before you are relieved/.test(t));
- ok("ladder worked backwards with proof per rung", t.includes("Rung 4") && t.includes("A successor you built"));
+ ok("the worst cases ask for the next work to be lined up first", /Before you leave any work/.test(t));
+ ok("the path has a next step with proofs", /Next step/.test(t) && /Ready when/.test(t));
  // enter the CISO offer's CTC: pay gate turns green on its own; runway 10.9 < 12 fails the contract, passes permanent
  w.gmCarOffer(1,"ctc",3000000);
  ok("30L with PF, gratuity and 15% variable clears today's value", w.gmCareerVerdict(1).st==="go", JSON.stringify(w.gmCareerVerdict(1)));
@@ -47,12 +50,12 @@ setTimeout(()=>{
  const due=w.gmCareerDue(7);
  ok("first plan item (offers in writing) is due within a week of notice day 10", due.some(p=>p.id==="offer-paper"), JSON.stringify(due.map(p=>p.id)));
  w.goTab("today");
- ok("Due now shows the career item", txt().includes("CTC breakdown") || d.body.textContent.includes("CTC breakdown"));
+ ok("Due now shows the career item", txt().includes("Get the offer in writing"));
  w.gmCarDone("offer-paper");
  ok("ticking it removes it from Due now", !w.gmCareerDue(7).some(p=>p.id==="offer-paper"));
  // gap check toggles
- w.goTab("career"); w.gmCarGap("nums");
- ok("gap tick saves", JSON.parse(w.localStorage.getItem("gm_career")).gaps.nums===true && txt().includes("1 of 8 in place"));
+ w.goTab("career"); w.gmCarGap("p-employed-1");
+ ok("a proof tick saves", JSON.parse(w.localStorage.getItem("gm_career")).gaps["p-employed-1"]===true && !!d.querySelector('#sections [onclick*="p-employed-1"][aria-pressed="true"]'));
  // add and remove an offer (remove asks first)
  w.gmCarAdd(); const n=JSON.parse(w.localStorage.getItem("gm_career")).offers.length;
  w.gmCarDel(n-1);
@@ -61,6 +64,6 @@ setTimeout(()=>{
  ok("…and removes after confirming", JSON.parse(w.localStorage.getItem("gm_career")).offers.length===n-1);
  // empty state never throws
  w.localStorage.removeItem("gm_career"); w.goTab("career");
- ok("empty career screen renders with guidance", txt().includes("Fill in today's job") && txt().includes("No offers yet"));
+ ok("empty career screen renders with guidance", txt().includes("What do you do now?") && txt().includes("No offer yet"));
  console.log(`test19: ${P} passed, ${F} failed`); if(F){console.log(e.join("\n")); process.exit(1);}
 },1500);

@@ -63,9 +63,9 @@ setTimeout(() => {
       ok(label + ": Coming up, the kid turns " + turns + " on 16 March", !!cu && cu.t.indexOf("turns " + turns) >= 0 && cu.d.getMonth() === 2 && cu.d.getDate() === 16,
         cu ? cu.t + " " + cu.d : "none");
     });
-    // Career's ladder: rung 1 is "by 38", so it is past only from the 39th birthday itself (the old month count aged you on 1 March).
+    // Career's ladder (a fake career file): step 1 is "by 38", so it is past only from the 39th birthday itself (the old month count aged you on 1 March).
     [0, 1, 2, 3].forEach((i) => {
-      const w = doms[i].window; w.goTab("career"); const lad = w.document.querySelector(".gm-car-ladder");
+      const w = doms[i].window; w.gmCarImport(JSON.stringify({ kind: "securax-career", v: 1, ladder: [{ role: "Head baker", by: 38 }] })); w.goTab("career"); const lad = w.document.querySelector(".gm-car-ladder");
       const past = lad ? (lad.textContent.match(/past this age/g) || []).length : -1;
       ok(CASES[i][0] + ": Career ladder ages you on the day", past === (CASES[i][2] > 38 ? 1 : 0), past);
     });

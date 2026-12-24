@@ -19,7 +19,7 @@ const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 
 setTimeout(() => {
   const w = dom.window, d = w.document, sec = () => d.getElementById("sections");
   w.goTab("career");
-  const title = "Get every offer's CTC breakdown";
+  const title = "Get the offer in writing";
   const btn = [...sec().querySelectorAll("button.gm-chk")].find(b => (b.getAttribute("aria-label") || "").includes(title));
   const row = btn && btn.parentElement;
   ok("the late career plan step renders", !!row, "no row with the offer-paper step");
