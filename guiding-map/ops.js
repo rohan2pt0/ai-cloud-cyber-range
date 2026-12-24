@@ -618,14 +618,20 @@
     }
   }
   var pushTimer = null, odTimer = null;
+  // Every save passes here. Hook the prototype, never localStorage.setItem itself: by the web standard that assignment only
+  // stores a key named "setItem" in some browsers, so there sync would stop without a word (2026-12-24).
   try {
-    localStorage.setItem = function (k, v) {
+    var _proto0 = Storage.prototype.setItem, _store = localStorage;
+    Storage.prototype.setItem = function (k, v) {
+      if (this !== _store) return _proto0.call(this, k, v);
+      k = String(k);
       _set(k, v);
       if (k.indexOf("gm_meta") !== 0 && k.indexOf("gm_sync") !== 0) { try { touch(k); } catch (e) {} }
       bustDerived();
       if (cfg()) { clearTimeout(pushTimer); pushTimer = setTimeout(gmPush, 1200); }
       if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_meta") !== 0 && k.indexOf("gm_ms_") !== 0 && odOn()) { clearTimeout(odTimer); odTimer = setTimeout(gmOdSync, 4000); }
     };
+    if (_store.getItem("setItem") !== null) _store.removeItem("setItem");   // the stray key the old way left behind
   } catch (e) { console.log("[sync] setItem not writable; sync will push on tab change only"); }
   // \u2500\u2500 Transport: the SecuRAX estate sync endpoint (sovereign, over Tailscale).
   //    A drop-in for the old cloud REST calls \u2014 SAME per-key-merge semantics,

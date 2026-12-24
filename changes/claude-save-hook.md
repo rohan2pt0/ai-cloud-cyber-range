@@ -1,0 +1,1 @@
+Every save in Guiding Map now passes one hook that works in every browser: before, a browser that follows the web standard strictly could skip the sync stamp and the "out of storage, not saved" warning. The money steps are in everyday words, and the header says Guiding Map.

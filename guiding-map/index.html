@@ -859,7 +859,7 @@ html[data-theme="light"] [style*="background:var(--green);color:#fff"]{color:#ff
   <button class="hdr-btn" onclick="toggleTheme()" id="themeBtn" style="margin-left:6px">\u263E Theme</button>
 </header>
 <div class="hero">
-  <h1 id="d_head">My Life OS</h1>
+  <h1 id="d_head">My Guiding Map</h1>
   <p id="d_goal"></p>
   <div class="gam">
     <div class="gam-lvl" id="g_lvl">Lv 1</div>
@@ -1414,19 +1414,19 @@ function primeSteps(E){
   var hiDebt = P.loans.filter(function(l){return l.rate>=GM_DEBT_HI;});
   var hiSum = hiDebt.reduce(function(s,l){return s+l.remaining;},0);
   return [
-   {t:"Step 0 — Positive monthly budget", d:"Spend less than you earn. Your surplus: "+money(E.surplus)+"/mo "+(E.surplus>0?"\u2713":"\u2014 fix this first: the Conscious Spending Plan below shows where."), done:E.surplus>0},
+   {t:"Step 0 — Spend less than you earn", d:"Left over each month: "+money(E.surplus)+"/mo "+(E.surplus>0?"\u2713":"\u2014 fix this first. Where the money goes, below, shows where to cut."), done:E.surplus>0},
    (function(){ var V=E.mv, tgt=V&&V.starter>0?V.starter:P.exp, have=V?V.liquid:P.sav;   // one month of the one buffer, EMIs included
-     return {t:"Step 1 — Starter emergency fund (1 month)", d:"Target "+money(tgt)+(V&&V.emi>0?" (a month of spending, EMIs included)":"")+". You hold "+money(have)+". The buffer that stops new debt.", done:have>=tgt}; })(),
+     return {t:"Step 1 — Set aside one month of spending", d:"Target "+money(tgt)+(V&&V.emi>0?" (a month of spending, EMIs included)":"")+". You hold "+money(have)+". It keeps a bad month from becoming a loan.", done:have>=tgt}; })(),
    (gmBizIncome()
     ? {t:"Step 2 — Pay yourself first (founder salary + tax reserve)", d:"A fixed monthly salary from the business into your personal account, and a set share of every receipt moved to a separate tax-reserve account. Business and personal money never mix. Tap to mark set up.", done:S.pdMatch, manual:true}
-    : {t:"Step 2 — Capture free money (EPF/employer match)", d:"Confirm your EPF/NPS or employer match is active and maxed to the match limit — a guaranteed 100% return. Tap to mark confirmed.", done:S.pdMatch, manual:true}),
-   {t:"Step 3 — Kill high-interest debt (>10%)", d:hiDebt.length?("Remaining: "+money(hiSum)+" across "+hiDebt.length+" loan(s). Avalanche order is in your Debt measure."):"No loans above 10% \u2014 clear.", done:hiDebt.length===0},
-   {t:"Step 4 — Full emergency fund ("+E.emGoal+" months"+(E.emGoal>6?", for irregular income":"")+")", d:"Target "+money(E.emTarget)+" parked in sweep-in FD + liquid funds (mix \u2248 30% savings / 30% FD / 40% liquid).", done:E.emMonths>=E.emGoal},
+    : {t:"Step 2 — Take all the money your employer adds", d:"Many employers add to your retirement savings (EPF, NPS or a company plan) when you do. Check that yours is on, and that you get the full amount. Tap when checked.", done:S.pdMatch, manual:true}),
+   {t:"Step 3 — Clear costly loans (above 10% interest)", d:hiDebt.length?("Remaining: "+money(hiSum)+" across "+hiDebt.length+" loan(s). Pay the highest rate first; your Debt measure shows the order."):"No loans above 10% \u2014 clear.", done:hiDebt.length===0},
+   {t:"Step 4 — Set aside "+E.emGoal+" months"+(E.emGoal>6?", as your income varies":"")+" of spending", d:"Target "+money(E.emTarget)+". Keep about 30% in savings, 30% in fixed deposits and 40% in liquid funds, so you can reach it fast.", done:E.emMonths>=E.emGoal},
    (function(){ var V=E.mv;   // only the saving the person has named counts (audit F2)
-     if(V && !V.known) return {t:"Step 5 — Invest 15-20%+ for retirement", d:"Automated SIPs into index funds (Bogleheads three-fund). Your saving rate is not known yet: "+money(V.unknown)+" a month is not tracked. Say where it goes under Where the money goes.", done:false};
+     if(V && !V.known) return {t:"Step 5 — Invest 15 to 20% for retirement", d:"A fixed amount each month, by itself, into low-cost index funds. Your saving rate is not known yet: "+money(V.unknown)+" a month is not tracked. Say where it goes under Where the money goes.", done:false};
      var r=V?V.savePct:E.savRate, amt=V?V.save:Math.max(0,E.surplus), b=V?V.base:P.net;
-     return {t:"Step 5 — Invest 15-20%+ for retirement", d:"Automated SIPs into index funds (Bogleheads three-fund). Your saving rate: "+money(amt)+" a month, "+r+"% of "+money(b)+" take-home, vs your "+gmTsav()+"% target.", done:r>=15}; })(),
-   {t:"Step 6 — Invest for other goals", d:"Education funds, "+(P.dream?String(P.dream)+" move, ":"your big move, ")+"financial independence acceleration. You earn this step by finishing the five above.", done:false}
+     return {t:"Step 5 — Invest 15 to 20% for retirement", d:"A fixed amount each month, by itself, into low-cost index funds. Your saving rate: "+money(amt)+" a month, "+r+"% of "+money(b)+" take-home, vs your "+gmTsav()+"% target.", done:r>=15}; })(),
+   {t:"Step 6 — Invest for other goals", d:"Education funds, "+(P.dream?String(P.dream)+" move, ":"your big move, ")+"reaching the day work is a choice. It opens when the steps above are done.", done:false}
   ];
 }
 function togglePdMatch(){ S.pdMatch=!S.pdMatch; if(S.pdMatch)S.pts+=10; store("sovS",S); renderAll(); }
@@ -2518,8 +2518,8 @@ var pillarFilter=null;
 function goTab(id,filter){ curTab=id; pillarFilter=filter||null; renderAll(); window.scrollTo(0,0);
   var lab=id, say=window.gmT||function(s){return s;};
   if(typeof TABS!=="undefined")for(var i=0;i<TABS.length;i++)if(TABS[i][0]===id){ lab=TABS[i][1]; break; }
-  lab=String(lab==null?"":lab).replace(/^[^A-Za-z0-9]+/,"")||"Life OS";
-  document.title=say(lab)+" · "+say("Life OS");
+  lab=String(lab==null?"":lab).replace(/^[^A-Za-z0-9]+/,"")||"Guiding Map";
+  document.title=say(lab)+" · "+say("Guiding Map");
 }
 
 /* The shared calm hero tile: one number, a short unit, one meaning, room for one button. */
@@ -2848,7 +2848,7 @@ function renderMoney(E){
   var html='<div class="section active">'+heroHTML(stepNo,"of "+steps.length,"Your step in the money sequence",stepBtn)
     +(typeof window.gmMoneyTopHTML==="function"?window.gmMoneyTopHTML():"")
    +'<div class="cat-t">\uD83D\uDCB0 Prime Directive Waterfall</div>'
-   +howHTML('The Prime Directive is a sequence: the earliest unfinished step is the one to work on. Later steps pay off only after it is done.')
+   +howHTML('Work on the first unfinished step. The later ones pay off only after it is done.')
    +(window.gmNumbersCard?gmNumbersCard():"")
    +(window.gmDataChecksHTML?gmDataChecksHTML():"")+(window.gmSpendCard?gmSpendCard():"")
    +gmTwoOfYouHTML();
@@ -3042,10 +3042,10 @@ function renderAll(){
   var E=engine();
   snapshot(E);
   var fn=(P.name||"").trim().split(" ")[0];
-  var poss=fn?fn+"'s":"My";   // a fresh profile has no name yet: "My Life OS", never "'s Life OS"
+  var poss=fn?fn+"'s":"My";   // a fresh profile has no name yet: "My Guiding Map", never "'s Guiding Map"
   document.getElementById("d_init").textContent=(fn||"M").charAt(0).toUpperCase();
-  document.getElementById("d_name").textContent=poss+" Life OS";
-  document.getElementById("d_head").textContent=poss+" Life Operating System";
+  document.getElementById("d_name").textContent=poss+" Guiding Map";
+  document.getElementById("d_head").textContent=poss+" Guiding Map";
   document.getElementById("d_goal").textContent=P.goal;
   var lvl=Math.floor(S.pts/200)+1;
   document.getElementById("g_lvl").textContent="Lv "+lvl+" "+lvlName(lvl);
@@ -8725,14 +8725,20 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     }
   }
   var pushTimer = null, odTimer = null;
+  // Every save passes here. Hook the prototype, never localStorage.setItem itself: by the web standard that assignment only
+  // stores a key named "setItem" in some browsers, so there sync would stop without a word (2026-12-24).
   try {
-    localStorage.setItem = function (k, v) {
+    var _proto0 = Storage.prototype.setItem, _store = localStorage;
+    Storage.prototype.setItem = function (k, v) {
+      if (this !== _store) return _proto0.call(this, k, v);
+      k = String(k);
       _set(k, v);
       if (k.indexOf("gm_meta") !== 0 && k.indexOf("gm_sync") !== 0) { try { touch(k); } catch (e) {} }
       bustDerived();
       if (cfg()) { clearTimeout(pushTimer); pushTimer = setTimeout(gmPush, 1200); }
       if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_meta") !== 0 && k.indexOf("gm_ms_") !== 0 && odOn()) { clearTimeout(odTimer); odTimer = setTimeout(gmOdSync, 4000); }
     };
+    if (_store.getItem("setItem") !== null) _store.removeItem("setItem");   // the stray key the old way left behind
   } catch (e) { console.log("[sync] setItem not writable; sync will push on tab change only"); }
   // \u2500\u2500 Transport: the SecuRAX estate sync endpoint (sovereign, over Tailscale).
   //    A drop-in for the old cloud REST calls \u2014 SAME per-key-merge semantics,
