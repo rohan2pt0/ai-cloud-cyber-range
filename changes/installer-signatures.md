@@ -1,0 +1,1 @@
+The installers now check a release's signature (GitHub artifact attestation) before they run anything from it: the default install, `--stable`, `--version` and `install.ps1` need GitHub CLI, signed in. `--server` run from a git checkout now checks the newest signed release before handing over to the `securax` user, and stops when there is none.

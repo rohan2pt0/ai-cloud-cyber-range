@@ -234,6 +234,15 @@
    ],
    "threats": [
     {
+     "id": "kl-i4",
+     "stride": "I",
+     "element": "lock-record",
+     "threat": "Turning the lock off keeps its record, so the next turn-on can reuse the key; a kept record that could open data by itself would outlive the lock.",
+     "status": "mitigated",
+     "mitigation": "the kept record holds the data key only wrapped (biometric and phrase), never syncs, and turning on again needs one user-verified touch; a new phrase replaces it only after typed words",
+     "evidence": "guiding-map/tests/test_lock_keep.js"
+    },
+    {
      "id": "kl-s1",
      "stride": "S",
      "element": "authenticator",

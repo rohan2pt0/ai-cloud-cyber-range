@@ -45,10 +45,12 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 
 **No network (an air-gapped site, a bank's lab):**
 
-1. Download `securax-X.Y.Z.tar.gz` and `SHA256SUMS` from the same release.
+1. Download `securax-X.Y.Z.tar.gz`, `SHA256SUMS` and `SHA256SUMS.sigstore.json` from the same release.
 2. Copy both across, then run `bash install.sh --offline securax-X.Y.Z.tar.gz`.
 
-The installer refuses an archive whose checksum does not match. You can also check where the file came from with `gh attestation verify securax-X.Y.Z.tar.gz --repo rohan2pt0/ai-cloud-cyber-range`.
+The installer refuses an archive whose checksum does not match, and a signature file that fails its check (GitHub CLI 2.49 or newer). Without the signature file it says so and checks the checksum only.
+
+**Signature check.** `--stable`, `--version` and `install.ps1` run nothing from a release until `gh attestation verify` passes on its `SHA256SUMS`. This needs GitHub CLI, signed in (`gh auth login`). With `--server --stable` the check runs before the handover to the `securax` user, with your sign-in (also under `sudo`), and that user gets only the verified archive, so it needs no sign-in. The default (rolling) install, run from a downloaded `install.sh`, checks the newest release's signature the same way before it fetches anything, and runs only that signed installer as root. The code it then fetches follows main, which is not signed. A copy of `install.sh` inside a git checkout skips this check, except with `--server`: there the check still runs before the handover to `securax`, and with no signed release it stops. You can also check where the file came from with `gh attestation verify securax-X.Y.Z.tar.gz --repo rohan2pt0/ai-cloud-cyber-range`.
 
 ## The channels
 
