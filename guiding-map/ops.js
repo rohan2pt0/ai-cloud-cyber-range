@@ -13986,10 +13986,13 @@
       if (asked && n.querySelector(".gm-ms-again")) { n.parentNode.removeChild(n); return; }   // one sign-in prompt, not two
       take(n);
     });
-    if (hab) [].slice.call(hab.querySelectorAll(".gm-sign-today, .gm-call-today, .gm-friend-today")).forEach(function (n) {
+    if (hab) [].slice.call(hab.querySelectorAll(".gm-sign-today, .gm-friend-today")).forEach(function (n) {
       if (n.matches(".gm-sign-today") && /Habits slipping/i.test(n.textContent)) { n.parentNode.removeChild(n); return; }   // the habit card says it
       take(n);
     });
+    // A call that is due stays in sight above the daily three (its Yes and No are one tap): never under Later, nor inside
+    // the block that folds once the three are done.
+    if (hab) [].slice.call(hab.querySelectorAll(".gm-t2-done .gm-call-today")).forEach(function (n) { hab.insertBefore(n, hab.firstChild); });
     var n = rows.children.length, cnt = later.querySelector(".gm-t2-n");
     if (cnt) cnt.textContent = "Later (" + n + ")";
     if (n) later.hidden = false;

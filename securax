@@ -217,6 +217,14 @@ keys_unlock(){ PROVIDER_KEYS_STATE=none; _kq="${1:-}"; local ENVF="${ENVF:-$ROOT
   esac
   export PROVIDER_KEYS_STATE; }
 
+# keys_door start|stop -> the loopback door the Command Center posts an AI key to (governance/keys_door.py). SECURAX_KEYS_DOOR=0: off.
+keys_door(){ local pidf="$HOME/.securax/keys-door.pid"
+  if [ "$1" = stop ]; then [ -f "$pidf" ] && { kill "$(cat "$pidf")" 2>/dev/null || true; }; rm -f "$pidf" "$HOME/.securax/keys-door.token"; return 0; fi
+  [ "${SECURAX_KEYS_DOOR:-1}" != 0 ] && command -v python3 >/dev/null 2>&1 || return 0
+  keys_door stop; mkdir -p "$HOME/.securax"
+  nohup python3 "$ROOT/governance/keys_door.py" serve </dev/null >/dev/null 2>&1 &
+  echo $! > "$pidf"; }
+
 # backup_key DIR new|open [KEYFILE]  -> sets BKEY to a file holding the key. Order: explicit key file, SECURAX_BACKUP_KEYFILE, then a typed passphrase.
 backup_key(){ _kf="${3:-}"; [ -z "$_kf" ] && [ "${FORCE_PROMPT:-0}" != 1 ] && _kf="$(ev SECURAX_BACKUP_KEYFILE)"
   if [ -n "$_kf" ]; then _kf="${_kf/#\~/$HOME}"
@@ -278,6 +286,7 @@ case "$cmd" in
     preflight || exit 1
     autosize
     keys_unlock
+    keys_door start
     LITE=0; { [ "${2:-}" = "--lite" ] || [ "$(ev SECURAX_LITE)" = "1" ]; } && LITE=1
     SVCS=""; [ "$LITE" = 1 ] && SVCS="gateway litellm ollama open-webui guiding-map estate-sync" \
       && C "LITE mode: starting the core path only (Private Docs / n8n skipped to save RAM)."
@@ -547,8 +556,10 @@ URLS
     ;;
   open)
     # The single front door: the Command Center hub (links every app, no URLs to remember).
-    URL="$(web_url hub 8088 /hub.html)"
-    ( command -v xdg-open >/dev/null && xdg-open "$URL" ) || ( command -v open >/dev/null && open "$URL" ) ||       ( command -v cmd.exe >/dev/null && cmd.exe /c start "$URL" ) || C "Open $URL in your browser."
+    URL="$(web_url hub 8088 /hub.html)"; _plain="$URL"
+    # the keys door's session token rides after the #, so only a page the owner opened from here can paste a key
+    URL="$(python3 "$ROOT/governance/keys_door.py" url "$URL" 2>/dev/null || echo "$_plain")"
+    ( command -v xdg-open >/dev/null && xdg-open "$URL" ) || ( command -v open >/dev/null && open "$URL" ) ||       ( command -v cmd.exe >/dev/null && cmd.exe /c start "$URL" ) || { [ -t 1 ] || URL="$_plain"; C "Open $URL in your browser."; }
     ;;
   setup)
     # Friendly first-run wizard — writes local/compose/.env so you never hand-edit it.
@@ -2265,6 +2276,10 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     case "${2:-}" in
       seal) python3 "$ROOT/governance/keystore.py" migrate --env-file "$ENVF"; exit $? ;;
       status) python3 "$ROOT/governance/keystore.py" status --env-file "$ENVF"; exit $? ;;
+      apply)  # restart the router and gateway with the sealed keys: what the Command Center's door runs after a save
+        keys_unlock quiet; python3 "$ROOT/local/compose/gen_litellm_config.py" --write --env-file "$ENVF" >/dev/null || exit 1
+        ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 ) || exit 1
+        docker compose --project-directory "$ROOT/local/compose" --profile ai restart litellm >/dev/null 2>&1; exit $? ;;
     esac
     C "Free API keys — each takes ~1 minute. Press Enter at any key prompt to skip that one."
     echo "  Order matters: the router tries them top-down, then falls back to your private local model."
@@ -2495,7 +2510,7 @@ print(" ".join(p.get("env",[]))); print(p.get("get_key","")); print(p.get("note"
     ENVF="$ROOT/local/compose/.env"; _cur=" $(ev SECURAX_OPTIONAL) "; for _t in $_tok; do _cur="${_cur// $_t / }"; done
     skv "$ENVF" SECURAX_OPTIONAL "$(echo $_cur)"; C "Stopped: $_tok. Its data is kept. Start it again:  ./securax start ${2}"
     ;;
-  down)  ( cd "$ROOT/local/compose" && docker compose --profile ai down ) ; C "stopped." ;;
+  down)  keys_door stop; ( cd "$ROOT/local/compose" && docker compose --profile ai down ) ; C "stopped." ;;
   studio)
     # ./securax studio [up|open|down|status] — VS Code + the Cline AI coding agent in your browser, on YOUR own models
     # through the gateway (doc 119). Build SecuRAX from a GUI, no Claude, no terminal. Opt-in add-on: NEVER part of `up`,
@@ -2559,7 +2574,7 @@ THE 20% YOU USE 80% OF THE TIME
   studio         VS Code + the Cline AI agent in your browser, on your own models (doc 119): build SecuRAX with no Claude, no terminal
   capacity       what to switch on as more people join (1 to 100,000)
   protect        encrypt your backups (one guided step)              crypto         plain-English protection check (--full: the CBOM)
-  keys seal      lock the AI provider keys out of .env (status: how they stand)
+  keys seal      lock the AI provider keys out of .env (status: how they stand; apply: restart the router with them)
 
 AI & CHAT
   keys / providers add|list|chain  AI keys; build-chain order         models         check which models your keys can use today
