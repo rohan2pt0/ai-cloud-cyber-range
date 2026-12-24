@@ -66,6 +66,8 @@ jobs:
       - name: Install jsdom
         working-directory: guiding-map
         run: npm ci || npm install
+      - name: Install estate-sync (the private calendar feed test runs against the real service)
+        run: pip install -r apps/estate-sync/requirements.txt
       - name: Build drift guard (index.html must equal `node build.js`)
         working-directory: guiding-map
         run: |
@@ -81,9 +83,21 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with: { fetch-depth: 0 }
-      - name: Gitleaks (secret scanning)
+      - name: Gitleaks (secret scanning, whole history)
+        if: github.ref == 'refs/heads/main'
         uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e  # v3
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      # On a branch (a PR, or a run started by hand on a bot's branch) scan only the commits it adds: the action has no
+      # range for a hand-started run and reads every branch, so old fake test keys fail it. Same gitleaks version.
+      - name: Gitleaks (secret scanning, this branch's commits)
+        if: github.ref != 'refs/heads/main'
+        env: { BASE_REF: "${{ github.base_ref || 'main' }}" }
+        run: |
+          url=https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
+          curl -sSfL --retry 5 --retry-all-errors --retry-delay 3 -o "$RUNNER_TEMP/gitleaks.tar.gz" "$url"
+          echo "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" git --redact -v --exit-code=2 --log-opts="--no-merges origin/${BASE_REF}..HEAD" .
       - name: Semgrep (SAST, OWASP + security-audit rulesets)
         uses: semgrep/semgrep-action@713efdd345f3035192eaa63f56867b88e63e4e5d  # v1
         with: { config: "p/security-audit p/python p/dockerfile p/owasp-top-ten" }
