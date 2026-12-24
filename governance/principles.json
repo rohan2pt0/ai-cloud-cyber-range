@@ -265,6 +265,12 @@
    "core": true,
    "name": "Borrow the best, by the numbers",
    "text": "Before designing an interaction, use the matching proven pattern from governance/patterns.json: the best features of the world's most-used apps and suites, each kept only with a number and a source (filings, peer-reviewed research, platform data) and ranked 80/20 by evidence x reach / effort (owner, 2026-12-10; research in docs/specs/borrow-the-best.md). Adapt the mechanism, never a product's name, art or brand. Every pattern carries its guardrail: it serves the person's own goal, never time in the app; the calm default stays and any surprise or game layer has an off switch; no variable-reward loop on a core path, no guilt, no fake urgency, no hidden cost. A new pattern enters only with a source and a number."
+  },
+  {
+   "id": "effort-by-numbers",
+   "core": false,
+   "name": "Effort by the numbers",
+   "text": "Before building anything, name the group it helps and size the effort to how many they are, how that is changing and what it is worth to them, from published figures or the app's own use, then common sense (owner, 2026-12-24). governance/effort.json holds the split, its sources and what would earn a group more. A rare group is scaled down with a trigger, never dropped; a common one is never crowded out by it. Usefulness in the first week comes before new features. A guess is labelled a guess."
   }
  ]
 }

@@ -98,6 +98,7 @@ setTimeout(() => {
       ["bad anchor", JSON.stringify(Object.assign({}, BAKER, { plan: [["a", "x", ["Z", 1]]] }))], ["bad id", JSON.stringify(Object.assign({}, BAKER, { gaps: [["a')&&x('", "x"]] }))],
       ["reserved id", JSON.stringify(Object.assign({}, BAKER, { gaps: [["constructor", "x"]] }))], ["twice the same id", JSON.stringify(Object.assign({}, BAKER, { gaps: [["a", "x"], ["a", "y"]] }))],
       ["long text", JSON.stringify(Object.assign({}, BAKER, { ladder: [{ role: "x".repeat(500), proof: [] }] }))], ["too big", " ".repeat(70000) + JSON.stringify(BAKER)]];
+    ok("a note to oneself does not stop the file, and is not kept", w.gmCarImport(JSON.stringify(Object.assign({}, BAKER, { note: "mine" }))) === true && JSON.stringify(G(w).file) === kept);
     bad.forEach(([n, f]) => ok("refused: " + n, w.gmCarImport(f) === false && JSON.stringify(G(w).file) === kept));
     w.gmCarFileRemove(); w.document.getElementById("gmYes").click();
     ok("removing the file brings their own path back, ticks kept", !G(w).file && G(w).gaps.nums === true && /Look around before choosing/.test(text(w)));

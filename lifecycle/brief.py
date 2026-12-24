@@ -48,6 +48,10 @@ PATTERNS = ("Patterns (principle `borrow-the-best`, governance/patterns.json): b
 UI_FILES = r"^(guiding-map|website|portal|exercise/web|docs/stylesheets)/.*\.(html|css|js)$|\.css$"
 UI_WORDS = set("screen screens page pages look looks design visual css style colour color colours colors theme dark light glass "
                "glow blur card cards button buttons tab tabs sheet layout font text readable reading zoom map chart icon".split())
+# who it is for and how much effort they earn, before anything is built (principle effort-by-numbers, owner 2026-12-24)
+EFFORT = ("Effort first (principle `effort-by-numbers`, governance/effort.json): say which group this helps and size the work to it: "
+          "everyday working people 75%, people short of savings 15%, the wealthy 10% until their trigger is met; "
+          "first-week usefulness before new features; a guess is labelled a guess")
 ALWAYS = ["`ruff check .` now; `./securax verify` once, last, into a file (it holds the full pytest; about 10 minutes, silent)",
           "`git add -A`, then `python3 -m lifecycle.fitness` (untracked files are invisible to it)",
           "a line in CHANGELOG.md under [Unreleased]; `python3 tools/readme_sync.py`",
@@ -135,7 +139,7 @@ def checks(files: list[str], task: str = "") -> list[str]:
     if any(re.search(UI_FILES, f) for f in files) or words(task) & UI_WORDS:
         seen.append(LOOK)
         seen.append(PATTERNS)
-    return seen + ALWAYS
+    return [EFFORT] + seen + ALWAYS
 
 
 def build(task: str) -> dict:

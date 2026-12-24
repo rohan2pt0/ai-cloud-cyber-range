@@ -1,0 +1,34 @@
+{
+ "about": "Who we build for and how much effort each group gets (principle effort-by-numbers, owner 2026-12-24). The sizes are published figures; the split is a judgement made from them. Read this before building anything; refresh it by the review date, or sooner when the app's own users say otherwise.",
+ "updated": "2026-12-24",
+ "review_by": "2027-06-30",
+ "groups": [
+  {
+   "id": "everyday",
+   "who": "Ordinary working people and parents, about 22 to 55: a phone, a regular income, little time",
+   "effort": 75,
+   "number": "41.1% of adults hold USD 10,000 to 100,000 and 15.3% hold 100,000 to 1 million",
+   "trend": "UBS expects the 10,000 to 100,000 band to be the largest before 2030",
+   "source": "https://www.ubs.com/content/dam/assets/wm/static/gwr/global-wealth-report-en-2026.pdf",
+   "more_when": "always first: a change that helps this group in their first week goes ahead of everything else"
+  },
+  {
+   "id": "tight-money",
+   "who": "People short of savings, in any country",
+   "effort": 15,
+   "number": "Only 55% of adults in the United States have three months of expenses put aside",
+   "trend": "flat since 2024, below the 59% of 2021",
+   "source": "https://www.federalreserve.gov/publications/2026-economic-well-being-of-us-households-in-2025-savings-investments.htm",
+   "more_when": "the app's own users show more than a third with under three months of savings"
+  },
+  {
+   "id": "wealthy",
+   "who": "The wealthy, up to families with more than USD 30 million",
+   "effort": 10,
+   "number": "1.5% of adults hold more than USD 1 million; 713,626 people hold more than USD 30 million",
+   "trend": "the USD 30 million group grew 29% in five years",
+   "source": "https://www.knightfrank.com/research/article/2026/4/wealth-sizing-model-2026-results",
+   "more_when": "three such families ask, or one pays (queue item sovereign-tier)"
+  }
+ ]
+}
