@@ -13,7 +13,7 @@ const fs = require("fs"), path = require("path"), { spawnSync } = require("child
 const FAILED_COUNT = /\b[1-9]\d*\s+failed\b|\bFAIL\s+[1-9]\d*\b/;
 
 // Tests written for the India clock: they run with this TZ whatever the caller's is.
-const ZONES = Object.fromEntries(["test317", "test353", "test354", "test356", "test365", "test366", "test367", "test_essentials_first", "test_life_balance_value"].map(n => [n, "Asia/Kolkata"]));
+const ZONES = Object.fromEntries(["test317", "test353", "test354", "test356", "test365", "test366", "test367", "test_essentials_first", "test_life_balance_value", "test_app_lock_idle", "test_lock_keep", "test_calm_map", "test_one_fact"].map(n => [n, "Asia/Kolkata"]));
 
 function runOne(dir, name) {
   const file = path.join(dir, name + ".js");
