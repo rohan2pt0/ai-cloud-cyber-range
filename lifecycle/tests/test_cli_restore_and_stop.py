@@ -73,11 +73,13 @@ def _tgz(member_names):
     return blob.getvalue()
 
 
-def _backup_file(tmp_path, volume_names, vault_members=None):
+def _backup_file(tmp_path, volume_names, vault_members=None, vault_raw=None):
     """A pretend backup: one small archive per volume name, and the checksums `restore` asks for."""
     inner = {}
     if vault_members:
         inner["vault.tgz"] = _tgz(vault_members)
+    if vault_raw is not None:
+        inner["vault.tgz"] = vault_raw
     for name in volume_names:
         blob = io.BytesIO()
         with tarfile.open(fileobj=blob, mode="w:gz"):
@@ -161,6 +163,26 @@ def test_restore_refuses_a_file_that_would_write_into_the_code_folder(tmp_path):
     assert "Nothing was changed" in done.stdout
     assert "docker run" not in log and " down" not in log
     assert (home / "securax").read_bytes() == before
+
+
+def test_restore_refuses_an_archive_that_escapes_or_is_buried_in_a_large_vault(tmp_path):
+    """Every vault member must be inside vault/: 6,000 members, `vault/../` or a broken archive are all refused."""
+    cases = {
+        "bad_member_first_in_a_large_vault": {"vault_members": ["securax"] + [f"vault/f{i}.json" for i in range(6000)]},
+        "vault_escape_path": {"vault_members": ["vault/ok.json", "vault/../evil"]},
+        "vault_not_a_tar": {"vault_raw": b"not a tar archive\n"},
+    }
+    for name, vault in cases.items():
+        case_dir = tmp_path / name
+        case_dir.mkdir()
+        home, bindir, calls = _estate(case_dir)
+        bad = _backup_file(case_dir, ["fine_data"], **vault)
+        before = (home / "securax").read_bytes()
+        done, log = _run(home, bindir, calls, "restore", str(bad), "--yes")
+        assert done.returncode == 1, done.stdout + done.stderr
+        assert "Nothing was changed" in done.stdout
+        assert "docker run" not in log and " down" not in log
+        assert (home / "securax").read_bytes() == before
 
 
 def test_restore_never_empties_a_volume_a_running_part_still_holds(tmp_path):

@@ -5,6 +5,8 @@ call is priced in rupees and charged to the provider that really answered (a lad
 another); at 80% of a provider's monthly cap the gateway warns once, and at the cap a paid call is answered by the local
 model instead, with a header and an audit event saying so. Nothing fails silently and no bill grows past the line.
 
+    AI_SPEND_LIMIT_INR            the person's monthly limit across all paid providers, in rupees (default 3000; 0 = none):
+                                  a request whose estimated cost would pass it is refused before anything is sent
     AI_SPEND_CAP_INR              monthly cap per paid provider, in rupees (default 1000; 0 = no cap)
     AI_SPEND_CAP_INR_<PROVIDER>   a different cap for one provider, e.g. AI_SPEND_CAP_INR_GEMINI=500
     AI_INR_PER_USD                the rate for costs LiteLLM reports in dollars (default 95: the rupee traded about 93.7-94.9
@@ -52,6 +54,28 @@ def cap(provider: str) -> float:
     if provider in FREE:
         return 0.0
     return _env_float("AI_SPEND_CAP_INR_" + provider.upper().replace("-", "_"), _env_float("AI_SPEND_CAP_INR", 1000.0))
+
+
+def limit() -> float:
+    return _env_float("AI_SPEND_LIMIT_INR", 3000.0)
+
+
+def estimate(model: str, payload: dict) -> float:
+    """Rupees a request may cost, before it is sent: about 4 characters a token in, and the reply it allows (else 1,024
+    tokens) out, priced from AI_PRICES_INR or the high unknown rate."""
+    try:
+        out = int(payload.get("max_completion_tokens") or payload.get("max_tokens") or 1024)
+        replies = int(payload.get("n") or 1)
+    except (TypeError, ValueError):
+        out, replies = 1024, 1
+    tin = len(json.dumps([payload.get("messages"), payload.get("tools")], ensure_ascii=False, default=str)) // 4
+    return price(model, {"prompt_tokens": tin, "completion_tokens": max(out, 0) * max(replies, 1)}, None)[0]
+
+
+def total_spent() -> float:
+    with _lock:
+        _roll()
+        return float(sum(_led["inr"].values()))
 
 
 def fallback_model() -> str:
