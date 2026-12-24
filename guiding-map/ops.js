@@ -11099,7 +11099,7 @@
     var text = function (v, n, what) { if (typeof v !== "string" || !v.trim() || v.length > n) bad(what + " must be text of 1 to " + n + " letters"); return v; };
     var list = function (v, n, what) { if (!Array.isArray(v) || v.length > n) bad(what + " must be a list of at most " + n); return v; };
     if (!obj(o) || o.kind !== "securax-career" || o.v !== 1) bad("not a career file (kind securax-career, v 1)");
-    only(o, ["kind", "v", "unit", "ladder", "plan", "gaps"]);
+    only(o, ["kind", "v", "unit", "ladder", "plan", "gaps", "note"]);   // a note to oneself is allowed and not kept
     var ids = function () {
       var seen = {};
       return function (id) {
@@ -11229,7 +11229,7 @@
       }
       carPut(c); renderAll(); gmToast("Career file loaded. It stays on this device and in your backups.");
       return true;
-    } catch (e) { gmToast("That file did not load: " + e.message); return false; }
+    } catch (e) { gmToast("That file did not load, and nothing was changed. Check that you picked your career file (" + e.message + ")."); return false; }
   };
   window.gmCarLoad = function () {
     var inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
@@ -11610,7 +11610,7 @@
     planItems(c).forEach(function (p) {
       var over = p.due && !p.done && p.due < today;
       pl += '<div style="display:flex;gap:9px;align-items:flex-start;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5"><button type="button" class="gm-tap gm-chk' + (p.done ? " on" : "") + '" aria-pressed="' + (p.done ? "true" : "false") + '" aria-label="' + esc((p.done ? "Mark not done: " : "Mark done: ") + p.t) + '" style="min-width:26px;min-height:26px;border-radius:8px;font-size:12px;padding:0" onclick="gmCarDone(\'' + p.id + '\')">' + (p.done ? "✓" : "") + '</button>'
-        + '<span' + (p.done ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(p.t) + (p.due ? ' <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late " : "by ") + ymd(p.due) + '</span>' : '') + '</span></div>';
+        + '<span' + (p.done ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(p.t) + (p.due ? ' <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late, " : "by ") + gmShortDay(p.due) + '</span>' : '') + '</span></div>';
     });
     if (datedCount("career")) pl += '<button class="btn-sm" data-haptic="success" style="margin-top:8px;background:var(--cardAlt);color:var(--text)" data-gm="gmCalendarDated" data-arg="career">Add the plan to my calendar</button>';
     h += box(pl, null, "gm-car-plan") + fileHTML(c);

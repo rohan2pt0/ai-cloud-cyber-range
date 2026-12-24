@@ -17,6 +17,11 @@ Before you build, answer three questions in the PR:
    will not use it, and it will not help.
 3. **How does it get them to use the estate more fully?** One clear next step, never a manual to read.
 
+**First, size the effort (`effort-by-numbers`, owner 2026-12-24).** Before building anything, name the group it helps and check
+`governance/effort.json`: everyday working people 75%, people short of savings 15%, the wealthy 10% until their trigger is met. Use
+published figures, trends and the app's own use, then common sense. Scale a rare group down, never drop it; usefulness in the first
+week beats a new feature. Held by `governance/tests/test_effort_by_numbers.py` and named first in every `./securax brief`.
+
 The principles behind it:
 - **Purpose (ikigai):** what they love, are good at, are valued for and the world needs. The Life OS wheel, OKRs and career
   compass carry it; never bury it under tooling.

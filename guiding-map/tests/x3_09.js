@@ -4,6 +4,7 @@
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d ? " :: " + d : ""))); };
 const ymd = (d) => d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+const dm = (d) => d.getDate() + " " + "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[d.getMonth()];   // dates read "17 Dec", as people write them
 const notice = new Date(); notice.setDate(notice.getDate() - 21);
 const due = new Date(notice.getTime()); due.setDate(due.getDate() + 14);
 const career = { cfg: { noticeStart: ymd(notice) } };
@@ -26,7 +27,7 @@ setTimeout(() => {
   if (row) {
     ok("it says late", /\blate\b/.test(row.textContent), row.textContent.slice(0, 160));
     ok("it never says overdue", !/overdue/.test(row.textContent), row.textContent.slice(0, 160));
-    ok("its date is the one dated last week", row.textContent.includes(ymd(due)), row.textContent.slice(0, 160));
+    ok("its date is the one dated last week", row.textContent.trim().endsWith(", " + dm(due)), row.textContent.slice(0, 160));
     ok("its date uses amber, not red", /var\(--amber\)/.test(row.innerHTML) && !/var\(--red\)/.test(row.innerHTML), row.innerHTML.slice(0, 200));
   }
   console.log("x3_09 late is amber: " + P + " passed, " + F + " failed");
