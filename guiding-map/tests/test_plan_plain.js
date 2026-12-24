@@ -52,6 +52,13 @@ const calls = boot(PEOPLE.uk.prof, Object.assign({ gm_calls: [{ id: "c1", text: 
 const due = boot(PEOPLE.uk.prof, Object.assign({ gm_calls: [{ id: "c2", text: "Fake due call", conf: 70, date: "2027-01-01", outcome: null, ts: 1 }] }, lm(["safety"])));
 setTimeout(() => {
   try {
+    // a step never points at something the plan has not reached yet
+    const before = (w, x, y) => { const s = visible(plan(w)), i = s.search(x), j = s.search(y); return j < 0 || (i >= 0 && i < j); };
+    ok("India: the savings account is opened before pay is moved to it", before(doms.in.window, /Open a savings account/, /On pay day, move/) && /Open a savings account/.test(visible(plan(doms.in.window))));
+    ok("India: pay day saving starts before the last stage", before(doms.in.window, /On pay day, move/, /1 year/));
+    ok("India: the nominee check waits for the last stage", before(doms.in.window, /1 year/, /matches your will/));
+    ok("UK: the list comes before who gets each thing, and before where the papers are", before(doms.uk.window, /Write one list/, /Beside each thing/) && before(doms.uk.window, /Write one list/, /where these papers are/));
+    ok("uneven pay is not a step for everyone", !/pay changes from month to month/.test(visible(plan(doms.in.window))));
     Object.keys(PEOPLE).forEach((k) => {
       const w = doms[k].window, sec = plan(w), t = visible(sec);
       if (process.env.SHOW) console.log("=== " + k + " ===\n" + t);
