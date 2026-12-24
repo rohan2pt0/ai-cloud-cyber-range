@@ -12,7 +12,8 @@ const SHELL = [
   "./hub.webmanifest",
   "./light-192.png",
   "./light-512.png",
-  "./light-badge.png"
+  "./light-badge.png",
+  "./first-light.webp"
 ];
 
 // ---- Access-aware install: never let a redirect poison the precache ----

@@ -6,7 +6,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const from = html.indexOf("<style>#gmOpen"), scene = html.slice(from, html.indexOf("</script>", from) + 9);
 const day = (h) => new Date(2026, 11, 25, h, 5).getTime();
 function open(o) {   // the scene alone, as it is before the app has started
-  return new JSDOM('<!doctype html><html class="gm-booting"><head>' + scene + "</head><body></body></html>", { runScripts: "dangerously", url: "https://hub.securax.localhost/",
+  return new JSDOM('<!doctype html><html class="gm-booting"><head>' + scene + "</head><body></body></html>", { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
     beforeParse(w) {
       const R = w.Date, t = day(o.h || 10); let left = o.left || 0;
       w.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(t); } static now() { return t; } };
@@ -17,9 +17,9 @@ function open(o) {   // the scene alone, as it is before the app has started
 }
 const el = (w) => w.document.getElementById("gmOpen"), lit = (w) => w.document.querySelectorAll("#gmOpen .lamp.on").length;
 const until = (f, then, n) => { if (f() || (n || 0) > 200) return then(); setTimeout(() => until(f, then, (n || 0) + 1), 50); };
-ok("it is small enough to paint at once", scene.length < 80000, scene.length);
+ok("it is small enough to paint at once", scene.length < 60000, scene.length);
 ok("it comes before the app's own styles and code", from > 0 && from < 30000, from);
-ok("it names no person and fetches nothing", !/fetch\(|https?:|sovP|url\((?!data:image\/webp)/.test(scene));
+ok("it names no person and fetches only its own picture", !/fetch\(|https?:|sovP|url\((?!data:image\/webp|first-light\.webp)/.test(scene));
 ok("only transform and opacity move, so it is smooth while the app loads", !/@keyframes[^}]*\{[^}]*(width|height|top|left|dashoffset|filter)/.test(scene));
 ok("it is still for a person who asks for less motion", /prefers-reduced-motion:reduce\)\{#gmOpen/.test(scene));
 ok("night comes first, then the sun", !!el(open({})).querySelector(".night + .dawn"));
@@ -28,7 +28,7 @@ ok("a point for each small thing done today, other habits not counted", lit(open
 ok("a locked app shows no point lit", lit(open({ done: ["ex", "mf", "fm"], lock: { v: 1 } })) === 0);
 ok("a lock that is off does not hide them", lit(open({ done: ["ex"], lock: { off: true } })) === 1);
 ok("damaged saved data still opens", !!el(open({ raw: "{not json" })));
-ok("the home-screen colour and the first frame are the same", JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).background_color === "#090c15" && /background:#090c15/.test(scene));
+ok("the home-screen colour and the first frame are the same", JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).background_color === "#090809" && /background:#090809/.test(scene));
 const w = open({}), tap = open({});
 tap.document.getElementById("gmOpen").click();
 ok("a tap lets the person in", el(tap).classList.contains("out"));

@@ -28,3 +28,12 @@ Parts of SecuRAX made by someone else, with their licences. Each licence text tr
 - **Licence:** SIL Open Font License, Version 1.1 — the full text of each sits beside the font file it covers
 - **Upstream:** https://github.com/indestructible-type/Jost and https://github.com/Instrument/instrument-serif
 - **Where it is used:** every screen of the Life OS (`guiding-map/`) and the product site (`website/`, copied there as `sans.woff2` and `serif.woff2` at build time), self-hosted; no font is fetched from the network.
+
+## NASA maps in the opening picture
+
+- **What:** the city lights, ground and clouds in the picture the Life OS opens on, and in its icon.
+- **Files:** `guiding-map/first-light.webp`, `guiding-map/light-192.png`, `guiding-map/light-512.png`, drawn by `tools/first_light.py`
+- **Name and version:** Black Marble (2016), Blue Marble Next Generation, and MODIS Corrected Reflectance (20 and 21 December 2024)
+- **Credit:** NASA Earth Observatory; NASA EOSDIS Global Imagery Browse Services (GIBS). NASA does not endorse this product.
+- **Licence:** NASA material, free to reuse with credit (https://earthobservatory.nasa.gov/ImageUse)
+- **Where it is used:** the opening scene and the home-screen icon of the Life OS (`guiding-map/`), self-hosted.
