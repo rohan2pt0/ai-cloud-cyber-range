@@ -1085,7 +1085,7 @@ window.SECURAX_FEATURES = {
    "group": "Your own tools",
    "icon": "gem",
    "name": "What's on your mind, in the Life OS",
-   "what": "Choose up to three things on your mind (first job or career, money safety, a home, your children, ageing parents, your health) and get one small next step at a time, a weekly question, and a heavy-day view that shows just one step and a way to get help. The More sheet and Today's rows order themselves for you from your choices and your own use, with pin, hide and why; all on your device, with no AI.",
+   "what": "Choose up to three things on your mind (first job or career, money safety, a home, your children, ageing parents, your health) and Today leads with one small next step for it, unless something is overdue or due. There is a weekly question, and a heavy-day view that shows just one step and a way to get help. More keeps your six most useful screens in front, from your choices and your own use, with pin, hide and why; all on your device, with no AI.",
    "cmd": "./securax open",
    "path": "/index.html",
    "port": 0,

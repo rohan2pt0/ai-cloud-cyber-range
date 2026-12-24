@@ -42,6 +42,7 @@ const PEOPLE = [
   { id: "p12", age: 45, country: "Indonesia", cur: "IDR", facts: { stage: "business", kids: true }, goals: ["safety"], uses: ["life", "ops"], simple: true }
 ];
 const sheet = (w) => { w.gmNavMore(false); w.gmNavMore(true); return [...w.document.querySelectorAll("#gmMoreSheet [data-tab]")].map((b) => b.getAttribute("data-tab")); };
+const forYou = (w) => { sheet(w); const out = []; for (let x = w.document.querySelector("#gmMoreSheet .gm-more-h").nextElementSibling; x && x.hasAttribute("data-tab"); x = x.nextElementSibling) out.push(x.getAttribute("data-tab")); return out; };
 const ymd = (ms) => { const d = new Date(ms); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
 const doms = PEOPLE.map((p) => boot(p, { gm_lm: p.goals.length ? { asked: ymd(START), goals: p.goals } : { asked: ymd(START) }, gm_use_since: ymd(START) }));
 const H = boot(PEOPLE[4], { gm_lm: { asked: ymd(START), goals: ["kids"] }, gm_last_export: ymd(START),
@@ -49,6 +50,14 @@ const H = boot(PEOPLE[4], { gm_lm: { asked: ymd(START), goals: ["kids"] }, gm_la
 const Y = boot({ age: 16, country: "Ghana", cur: "GHS" }, { gm_lm: { asked: ymd(START), goals: ["home", "job"] } });
 const N = boot(PEOPLE[4]);
 const Q = boot(PEOPLE[1]);
+const E = boot(PEOPLE[2]);   // an existing person who has never met the question
+const M = boot({ age: 15, country: "Ghana", cur: "GHS" }, { gm_lm: { asked: ymd(START), goals: ["safety"] } });
+// the four people in the pictures
+const FOUR = [["student", PEOPLE[1]], ["parent", PEOPLE[4]], ["carer", PEOPLE[6]], ["retiree", PEOPLE[8]]].map((x) =>
+  [x[0], boot(x[1], { gm_lm: { asked: ymd(START), goals: x[1].goals } })]);
+// seasons: the same July and January day in five time zones, each in its own process (the zone is fixed per process)
+const SEASON = [["Africa/Nairobi", "Kenya", "", ""], ["America/Sao_Paulo", "Brazil", "Winter", "Summer"], ["Europe/Berlin", "Germany", "Summer", "Winter"],
+  ["Asia/Tokyo", "Japan", "Summer", "Winter"], ["Asia/Kolkata", "India", "Monsoon", "Winter"]];
 
 setTimeout(() => {
   try {
@@ -72,7 +81,9 @@ setTimeout(() => {
       if (!p.simple) {
         const miss = all.filter((t) => bar.indexOf(t) < 0 && final[p.id].indexOf(t) < 0 && !(t === "kids" && p.facts.kids === false) && t !== "prop");
         ok(p.id + ": every screen is still in More", !miss.length, miss.join(" "));
-        ok(p.id + ": safety and deadlines are at the top", final[p.id].slice(0, 2).sort().join() === "deadlines,risk", final[p.id].slice(0, 4).join());
+        const six = forYou(w);
+        ok(p.id + ": at most six under For you, safety among them", six.length <= 6 && six.indexOf("deadlines") >= 0 && six.indexOf("risk") >= 0, six.join());
+        if (p.goals.length) ok(p.id + ": safety does not lead a person with something on their mind", six[0] !== "deadlines" && six[0] !== "risk", six.join());
       }
       ok(p.id + ": no screen twice", new Set(final[p.id]).size === final[p.id].length, final[p.id].join());
     });
@@ -123,8 +134,8 @@ setTimeout(() => {
     ok("under 18: no home goal offered", w.gmLmChoices(16, {}).indexOf("home") < 0);
     ok("adults are offered at most six", w.gmLmChoices(35, { kids: true }).length === 6 && w.gmLmChoices(35, { kids: false }).indexOf("kids") < 0);
     const y = Y.window; y.goTab("today"); y.renderAll();
-    const goalRow = y.document.querySelector('[data-sec="goal"]');
-    ok("under 18: a stored home goal is not shown", !!goalRow && !/A home/.test(goalRow.textContent) && /First job/.test(goalRow.textContent));
+    const card = y.document.querySelector("#sections .gm-t2-next");
+    ok("under 18: a stored home goal is not shown", !!card && !/A home/.test(y.document.getElementById("sections").textContent) && card.querySelector(".gm-t2-k").textContent === "First job or career");
     ok("under 18: no money screen is pushed by a guess", ids(y.gmPersonalOrder([{ id: "map" }, { id: "money" }, { id: "growth" }], c({ age: 16, goals: ["home"] })))[0] === "map");
 
     // 5. the question, the mood line, the heavy day
@@ -136,8 +147,14 @@ setTimeout(() => {
     ok("three at most", dq.querySelectorAll('#gmOverlay [aria-pressed="true"]').length === 3);
     dq.querySelector('#gmOverlay [data-gm="gmMindSave"]').click();
     ok("saved on the device", JSON.parse(q.localStorage.getItem("gm_lm")).goals.length === 3 && !dq.getElementById("gmOverlay"));
+    const x = E.window, dx = x.document; x.goTab("today"); x.renderAll();
+    const line = () => dx.querySelectorAll("#sections .gm-mind-ask");
+    ok("someone who never met the question sees one line, with answer and dismiss", line().length === 1 && /What\u2019s on your mind\?/.test(line()[0].textContent) && line()[0].querySelectorAll("button").length === 2);
+    line()[0].querySelector('[data-gm="gmMindLater"]').click();
+    ok("dismissed for good: no line, and no mood line without a chosen answer", !line().length && !dx.querySelector("#sections .gm-mood"));
     const n = N.window; n.goTab("today"); n.renderAll();
-    ok("before anyone is asked, Today has no new line", !n.document.querySelector("#sections .gm-mood"));
+    n.document.querySelector('#sections .gm-mind-ask [data-gm="gmMindOpen"]').click();
+    ok("one tap opens the question", !!n.document.querySelector('#gmOverlay [data-gm="gmMindPick"]'));
     q.goTab("today"); q.renderAll();
     const sec = () => dq.getElementById("sections");
     ok("then one line: How are you today?", sec().querySelectorAll(".gm-mood").length === 1 && sec().querySelectorAll(".gm-mood button").length === 3);
@@ -162,7 +179,41 @@ setTimeout(() => {
     ok("help: local emergency number and a directory, no invented number", /local emergency number/.test(help) && !!hw.document.querySelector('#gmOverlay a[href="https://findahelpline.com"]') && !/\d{3}/.test(help));
     hw.gmClose(); hw.gmMood("okay");
 
-    // 6. the guide: steps, when, done, weekly question
+    // 6. Today differs per person: the chosen answer's step is the main card, the foundations step one line under it
+    const titles = FOUR.map(([name, dom]) => {
+      const w4 = dom.window; w4.goTab("today"); w4.renderAll();
+      const s = w4.document.getElementById("sections"), card = s.querySelector(".gm-t2 > .gm-t2-next");
+      const also = s.querySelector(".gm-t2 > .gm-also");
+      ok(name + ": the card holds the step, when, and I did it", !!card && card.querySelectorAll('[data-gm="gmStepWhen"]').length === 3 && !!card.querySelector('[data-gm="gmStepDone"]'));
+      ok(name + ": the foundations step stays in sight with its action", !!also && /^Also worth doing: /.test(also.textContent) && !!also.querySelector("button") && !also.closest("details"));
+      ok(name + ": not listed twice", !s.querySelector('[data-sec="goal"]') && !!s.querySelector('[data-sec="reflect"]'));
+      return card.querySelector(".gm-t2-k").textContent + " | " + card.querySelector(".gm-t2-t").textContent;
+    });
+    ok("the four picture people have different main cards", new Set(titles).size === 4, titles.join(" / "));
+    hw.goTab("today"); hw.renderAll();
+    ok("an overdue item takes the card back", /Fake late step/.test(hw.document.querySelector("#sections .gm-t2 > .gm-t2-next").textContent) && !hw.document.querySelector("#sections .gm-also") && !!hw.document.querySelector('#sections [data-sec="goal"]'));
+    const st = FOUR[1][1].window;
+    st.localStorage.setItem("gm_first_open", JSON.stringify("2026-11-01")); st.localStorage.removeItem("gm_last_export"); st.renderAll();
+    ok("so does a copy never saved", /live only on this phone/.test(st.document.querySelector("#sections .gm-t2-next").textContent));
+
+    // 7. under 18: no investing, loan or insurance step, the existing ones included
+    const m = M.window, BAD = /\b(SIP|invest\w*|loans?|insur\w*|cover|policy|top-up|credit cards?)\b/i;
+    const stack = JSON.parse(JSON.stringify(m.gmStackOpen({ all: true }))).map((x) => x.text);
+    ok("under 18: none is offered from the foundations", stack.length > 3 && !stack.some((t) => BAD.test(t)), stack.filter((t) => BAD.test(t)).join(" | "));
+    m.goTab("today"); m.renderAll();
+    const today = [...m.document.querySelectorAll("#sections .gm-t2-next, #sections .gm-also, #sections .gm-t2-later")].map((el) => el.textContent).join(" ");
+    ok("under 18: none in the next step, Later or the foundations line", today.length > 40 && !BAD.test(today), (today.match(BAD) || [""])[0]);
+
+    // 8. the season is never wrong
+    const code = "const {JSDOM}=require('jsdom'),fs=require('fs');const d=new JSDOM(fs.readFileSync('index.html','utf8'),{runScripts:'dangerously',pretendToBeVisual:true,url:'https://hub.securax.localhost/',"
+      + "beforeParse(w){w.Intl=Intl;w.localStorage.setItem('sovP',JSON.stringify({name:'Fake',country:process.argv[1],example:false,dob:'1990-01-01'}));w.localStorage.setItem('gm_region',JSON.stringify('local'));w.scrollTo=()=>{};w.matchMedia=()=>({matches:false,addListener(){},addEventListener(){}});w.fetch=()=>Promise.reject(1)}});"
+      + "setTimeout(()=>{const w=d.window;console.log('SEASON:'+[new w.Date(2027,6,15),new w.Date(2027,0,15)].map(x=>w.gmSeasonLine(x).split(' \\u00b7 ')[0]).join(','));process.exit(0)},1200)";
+    SEASON.forEach(([tz, country, jul, jan]) => {
+      const out = require("child_process").spawnSync(process.execPath, ["-e", code, country], { cwd: path.join(__dirname, ".."), env: Object.assign({}, process.env, { TZ: tz }), encoding: "utf8" }).stdout || "";
+      ok("season in " + tz, (out.match(/SEASON:(.*)/) || [])[1] === jul + "," + jan, out.slice(-80));
+    });
+
+    // 9. the guide: steps, when, done, weekly question
     hw.gmStepWhen("kids:evening");
     ok("an if-then choice is kept", JSON.parse(hw.localStorage.getItem("gm_lm")).when.kids === "evening");
     hw.gmStepDone("kids");
@@ -170,7 +221,7 @@ setTimeout(() => {
     hw.document.getElementById("gmReflect").value = "Fake good moment"; hw.gmReflectSave();
     ok("the weekly line is kept on the device", Object.values(JSON.parse(hw.localStorage.getItem("gm_lm")).notes).join() === "Fake good moment");
 
-    // 7. the words
+    // 10. the words
     const src = fs.readFileSync(path.join(__dirname, '..', 'ops.js'), 'utf8');
     const block = src.slice(src.indexOf("/* ── Life moments:"), src.indexOf("/* ── A thought for the day"));
     const words = (block.replace(/\/\/[^\n"']*$/gm, "").match(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g) || []).join("\n");

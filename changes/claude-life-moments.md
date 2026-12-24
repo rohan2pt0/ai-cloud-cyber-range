@@ -1,1 +1,1 @@
-Life OS: say what is on your mind (up to three), get one small next step at a time, a gentler Today on a heavy day, and a More sheet that orders itself for you on your device, with pin, hide and why.
+Life OS: say what is on your mind and Today leads with one small next step for it; a gentler view on a heavy day; six screens of your own at the top of More; the season is right for where you are, and under 18 no investing, loan or insurance step is suggested.

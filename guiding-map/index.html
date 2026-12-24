@@ -9175,15 +9175,23 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     L.items.forEach(function (_, i) { if (st[i] || autoTicked(L.id, i)) n++; });
     return Math.round(n / L.items.length * 100);
   }
+  // Under 18 (from a known birth date) no investing, loan or insurance step is ever offered as something to do
+  // (test_life_moments holds it). The Stack tab still lists every item.
+  var MINOR_NOT = /\b(SIP|invest\w*|corpus|loans?|debts?|EMI|insur\w*|cover|policy|term life|floater|top-up|credit cards?|marriage|registered wills?)\b/i;
+  function gmMinor() {
+    var a = typeof P !== "undefined" && P && !P.example && P.dob ? gmYearsSince(P.dob) : null;
+    return a !== null && a >= 0 && a < 18;
+  }
+  function stackSkip(text) { return gmMinor() && MINOR_NOT.test(text); }
   function theOneAction() {
     var i, j, L, st;
     for (i = 0; i < STACK.length; i++) {            // vital few first
       L = STACK[i]; st = stackState()[L.id] || {};
-      for (j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j) && isVital(L.id, j)) return { layer: L, idx: j, text: L.items[j], vital: true };
+      for (j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j) && isVital(L.id, j) && !stackSkip(L.items[j])) return { layer: L, idx: j, text: L.items[j], vital: true };
     }
     for (i = 0; i < STACK.length; i++) {
       L = STACK[i]; st = stackState()[L.id] || {};
-      for (j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j)) return { layer: L, idx: j, text: L.items[j] };
+      for (j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j) && !stackSkip(L.items[j])) return { layer: L, idx: j, text: L.items[j] };
     }
     return null;
   }
@@ -9193,7 +9201,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var all = !!(opts && opts.all), out = [], one = theOneAction();
     for (var i = 0; i < STACK.length; i++) {
       var L = STACK[i], st = stackState()[L.id] || {}, open = [];
-      for (var j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j)) {
+      for (var j = 0; j < L.items.length; j++) if (!st[j] && !autoTicked(L.id, j) && !stackSkip(L.items[j])) {
         var v = !!isVital(L.id, j);
         open.push({ layer: L.id, layerName: L.name, idx: j, text: L.items[j], vital: v, score: (STACK_RISK[L.id] || 40) + (v ? 4 : 0),
           now: !!(one && one.layer.id === L.id && one.idx === j) });
@@ -17735,20 +17743,16 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (personal) {
       var open = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && fits(t) && !isOff(t); });
       var ranked = gmPersonalOrder(open.map(function (t) { return { id: t[0] }; }), pctx).shown.map(function (x) { return x.id; });
-      var used = ranked.filter(function (id) { return G("gm_lm", null) && lmUseDays(id, pctx) >= 3 && shownIds.indexOf(id) < 0; }).slice(0, 2);
-      var want = ranked.filter(function (id) {
-        var g = lmGoalRank(id, pctx);
-        return pctx.pins.indexOf(id) >= 0 || (g >= 0 && g % 4 < 2) || used.indexOf(id) >= 0 || shownIds.indexOf(id) >= 0;
-      });
+      var want = G("gm_lm", null) ? lmForYou(ranked, shownIds, pctx) : ranked.filter(function (id) { return shownIds.indexOf(id) >= 0; });
       var froze = G("gm_more_order", {}), sig = lmSig();
       if (froze && froze.w === lmWeek() && (froze.s || "") === sig && Array.isArray(froze.f))
         mine = froze.f.filter(function (id) { return ranked.indexOf(id) >= 0; })
-          .concat(want.filter(function (id) { return froze.f.indexOf(id) < 0 && shownIds.indexOf(id) >= 0; }));
+          .concat(G("gm_lm", null) ? [] : want.filter(function (id) { return froze.f.indexOf(id) < 0; }));
       else mine = want;
     } else {
       mine = FIRST.filter(function (id) { return main.indexOf(id) < 0; }).concat(unlocked.map(function (t) { return t[0]; }));
     }
-    var rest = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && shownIds.indexOf(t[0]) < 0 && mine.indexOf(t[0]) < 0 && fits(t) && !isOff(t); });
+    var rest = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && mine.indexOf(t[0]) < 0 && fits(t) && !isOff(t); });
     var gone = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && fits(t) && isOff(t); });
     sh += '<div class="gm-more-h">For you</div>';
     mine.forEach(function (id) {
@@ -20067,17 +20071,32 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     }).join("") + '</div>';
     g.insertAdjacentHTML("afterend", h);
   };
-  /* The season and a festival near (owner 2026-11-23): India's seasons and the gazetted and restricted holidays when the region is
-     Local, the four temperate seasons (northern) when Global; a festival is named from three days before. Nothing to enter. */
+  /* The season and a festival near (owner 2026-11-23): India keeps its seasons and holidays (temperate seasons when Global);
+     elsewhere the four temperate seasons, flipped south of the equator, from the device's time zone, else the profile's
+     country. In the tropics, or when the place is unknown, no season word at all: never a wrong one. Nothing to enter. */
+  var SEASON_SOUTH = /^(America\/(Sao_Paulo|Argentina\/.+|Buenos_Aires|Montevideo|Santiago|Asuncion)|Africa\/(Johannesburg|Maseru|Mbabane|Windhoek)|Australia\/(Sydney|Melbourne|Adelaide|Perth|Hobart|Brisbane|Canberra|ACT|NSW|Victoria|Tasmania|South|West|Queensland|Currie|Broken_Hill)|Pacific\/(Auckland|Chatham))$/;
+  var SEASON_NORTH = /^(Europe\/.+|America\/(New_York|Chicago|Denver|Los_Angeles|Toronto|Vancouver|Montreal|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Anchorage|Juneau|Detroit|Boise|Phoenix|Tijuana|Indiana\/.+|Kentucky\/.+)|Asia\/(Tokyo|Seoul|Pyongyang|Shanghai|Chongqing|Urumqi|Ulaanbaatar|Vladivostok|Irkutsk|Krasnoyarsk|Novosibirsk|Omsk|Yekaterinburg|Almaty|Qyzylorda|Tashkent|Samarkand|Bishkek|Dushanbe|Ashgabat|Kabul|Tehran|Baghdad|Amman|Beirut|Damascus|Jerusalem|Istanbul|Nicosia|Tbilisi|Yerevan|Baku)|Africa\/(Casablanca|Algiers|Tunis|Tripoli|Cairo))$/;
+  function seasonPlace() {
+    var z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    if (/^Asia\/(Kolkata|Calcutta)$/.test(z)) return "in";
+    if (z && !/^(Etc\/|UTC$|GMT)/.test(z)) return SEASON_SOUTH.test(z) ? "south" : SEASON_NORTH.test(z) ? "north" : "";
+    var c = String((typeof P !== "undefined" && P && P.country) || "").trim();
+    if (/^india$/i.test(c)) return "in";
+    if (/^(argentina|australia|chile|new zealand|south africa|uruguay)$/i.test(c)) return "south";
+    return /^(canada|france|germany|italy|japan|netherlands|norway|poland|south korea|spain|sweden|uk|united kingdom)$/i.test(c) ? "north" : "";
+  }
   window.gmSeasonLine = function (now) {
-    now = now || new Date(); var m = now.getMonth(), r = G("gm_region", null), local = r === null || r === undefined || r === "local";
-    var season = m === 11 || m <= 1 ? "Winter" : local ? (m <= 4 ? "Summer" : m <= 8 ? "Monsoon" : "Post-monsoon") : (m <= 4 ? "Spring" : m <= 7 ? "Summer" : "Autumn");
+    now = now || new Date(); var m = now.getMonth(), r = G("gm_region", null), at = seasonPlace();
+    var local = at === "in" && (r === null || r === undefined || r === "local");
+    var north = ["Winter", "Winter", "Spring", "Spring", "Spring", "Summer", "Summer", "Summer", "Autumn", "Autumn", "Autumn", "Winter"];
+    var season = !at ? "" : local ? (m === 11 || m <= 1 ? "Winter" : m <= 4 ? "Summer" : m <= 8 ? "Monsoon" : "Post-monsoon") : north[at === "south" ? (m + 6) % 12 : m];
     var t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), best = null;
     if (local) (window.gmHolidayLists || []).forEach(function (l) {
       if (l.where !== "IN") return;
       (l.dates || []).forEach(function (x) { var p = String(x[0]).split("-"), d = Math.round((new Date(+p[0], +p[1] - 1, +p[2]) - t0) / 864e5);
         if (d >= 0 && d <= 3 && (!best || d < best.d)) best = { d: d, n: x[1] }; });
     });
+    if (!season) return "";
     return season + (best ? " · " + best.n + (best.d === 0 ? " today" : best.d === 1 ? " tomorrow" : " in " + best.d + " days") : "");
   };
   function greetHTML() {
@@ -20108,7 +20127,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<linearGradient id="gmRgVel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset=".6" stop-color="#0f9f8a"/><stop offset="1" stop-color="#d4af37"/></linearGradient></defs>'
       + ring(28, Math.round(n / 3 * 100), "gmRgGold", "gm-a1") + ring(20.5, stp, "gmRgTeal", "gm-a2") + ring(13, shp, "gmRgVel", "gm-a3")
       + '<text x="34" y="37.2" text-anchor="middle">' + n + '/3</text></svg>'
-      + '<div><h2>' + esc(part + (fn ? ", " + fn : "")) + '</h2><p>' + esc(date) + ' · ' + (lmMood() === "heavy" ? "go gently today" : n === 3 ? "today is already a win" : n ? (3 - n) + " left for a win today" : "three small things make today a win") + '</p><p class="gm-season" style="font-size:12px;opacity:.8;margin:2px 0 0">' + esc(window.gmSeasonLine ? gmSeasonLine() : "") + '</p></div></div>';
+      + '<div><h2>' + esc(part + (fn ? ", " + fn : "")) + '</h2><p>' + esc(date) + ' · ' + (lmMood() === "heavy" && lmGoals().length ? "go gently today" : n === 3 ? "today is already a win" : n ? (3 - n) + " left for a win today" : "three small things make today a win") + '</p><p class="gm-season" style="font-size:12px;opacity:.8;margin:2px 0 0">' + esc(window.gmSeasonLine ? gmSeasonLine() : "") + '</p></div></div>';
   }
 
   /* ── Welcome back: the return is the hardest moment, so reward it ──────────────────────────────────────
@@ -20437,6 +20456,21 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return { shown: shown.map(function (x) { return x.it; }), hidden: hidden };
   }
   window.gmPersonalOrder = gmPersonalOrder;
+  // For you, at most six: pins and the chosen answers' screens, then real use, with Deadlines and Protection always among
+  // them; what is left of the six is the usual doors. open: screen ids in personal order; usual: the usual doors.
+  function lmForYou(open, usual, ctx) {
+    var safe = ["deadlines", "risk"].filter(function (id) { return open.indexOf(id) >= 0; });
+    var free = function (l) { var seen = {}; return l.filter(function (id) { if (seen[id] || safe.indexOf(id) >= 0 || open.indexOf(id) < 0) return false; seen[id] = 1; return true; }); };
+    var goal = [], room = 6 - safe.length;
+    for (var i = 0; i < 2; i++) ctx.goals.forEach(function (g) {
+      var t = (LM_TABS[g] || []).filter(function (id) { return safe.indexOf(id) < 0 && !(ctx.age !== null && ctx.age < 18 && LM_GROWN[id]); })[i];
+      if (t) goal.push(t);
+    });
+    var used = open.filter(function (id) { return lmUseDays(id, ctx) >= 3; }).sort(function (a, b) { return lmUseDays(b, ctx) - lmUseDays(a, ctx); });
+    var mine = free(ctx.pins.concat(goal)).slice(0, used.length ? room - 1 : room);
+    mine = free(mine.concat(used, goal)).slice(0, room);
+    return mine.concat(safe, free(mine.concat(open.filter(function (id) { return usual.indexOf(id) >= 0; }))).slice(mine.length, room));
+  }
   function lmWhy(id, ctx) {
     if (LM_SAFE[id]) return "It helps keep you safe and on time, so it is always shown.";
     if ((ctx.pins || []).indexOf(id) >= 0) return "You pinned it.";
@@ -20458,6 +20492,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   }
   // Personal once the person has answered or pinned something, or after a week of use; before that nothing moves.
   function lmOn() { if (G("gm_lm", null)) return true; var n = lmDaysBetween(G("gm_use_since", ""), ymd()); return n !== null && n >= 7; }
+  function lmToday() { var v = lm(); return !!(lmGoals().length || (v.pins || []).length || Object.keys(lmObj("hidden")).length); }
   function lmSig() { var v = lm(); return G("gm_lm", null) ? JSON.stringify([lmGoals(), v.pins || [], Object.keys(lmObj("hidden")).sort()]) : ""; }
   function lmWeek() { var d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); }
   // The order of the rows under More for today, worked out once a week (or when the person changes a choice).
@@ -20558,8 +20593,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   window.gmMindLater = function () { lmSave({ asked: ymd() }); gmClose(); renderAll(); };
   function lmMood() { var m = lm().mood; return m && m.d === ymd() ? m.v : ""; }
   window.gmMood = function (v) { if (!/^(good|okay|heavy)$/.test(String(v))) return; lmSave({ mood: { d: ymd(), v: v } }); renderAll(); };
-  function lmMoodHTML() {
-    if (!G("gm_lm", null) || lmMood()) return "";
+  function lmMoodHTML(busy) {
+    // someone who has not met the question gets one line: answer, or dismiss for good. One ask at a time: it waits while
+    // an Undo is on offer, which keeps Today inside its control budget (test316).
+    if (!lm().asked && !busy && (G("gm_mine_done", false) || mineFacts().stage)) return '<div class="gm-mood gm-mind-ask"><span>What\u2019s on your mind?</span><div>'
+      + '<button type="button" data-gm="gmMindOpen">Make this yours</button>'
+      + '<button type="button" aria-label="Dismiss" data-gm="gmMindLater">\u00d7</button></div></div>';
+    if (!lmGoals().length || lmMood()) return "";
     return '<div class="gm-mood"><span>How are you today?</span><div>'
       + [["good", "Good"], ["okay", "Okay"], ["heavy", "Heavy"]].map(function (m) {
         return '<button type="button" data-gm="gmMood" data-arg="' + m[0] + '">' + m[1] + '</button>'; }).join("") + '</div></div>';
@@ -20609,11 +20649,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var st = LM_STEPS[g][lmAt(g)], w = LM_WHEN.filter(function (x) { return x[0] === lmObj("when")[g]; })[0];
     return { id: "goal-" + g, goal: g, score: 0, text: esc(st[0]), why: esc(st[1]) + (w ? " You chose: " + w[1].toLowerCase() + "." : ""), btn: "I did it", gm: "gmStepDone", arg: g };
   }
-  // It goes ahead of open-ended growth only: safety, anything dated or overdue, money drift and costly debt stay in front.
-  function lmAhead(x) {
-    var id = String(x.id);
-    return x.stack ? /L[01] /.test(x.why) || /identity|insurance/.test(x.why) : id !== "measure";
-  }
+  // What will not wait: something overdue, due today or nearly so, and changes that live only on this phone.
+  function lmUrgent(x) { return /^(ib|cu)-|^unsaved$/.test(String(x.id)); }
   function lmGoalRowHTML() {
     var goals = lmGoals(); if (!goals.length) return "";
     var g = lmStepGoal(), h = "";
@@ -20622,13 +20659,16 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       h += '<div class="gm-t2-k">' + lmLabel(g) + ' \u00b7 step ' + (i + 1) + ' of ' + LM_STEPS[g].length + '</div><p class="gm-lm-q">' + st[0] + '</p><p class="gm-lm-p">' + st[1] + '</p>'
         + lmWhenHTML(g) + '<button type="button" class="gm-lm-b" data-gm="gmStepDone" data-arg="' + g + '">I did it</button>';
     } else h += '<p class="gm-lm-p">You have walked all these steps. When something else is on your mind, choose it below.</p>';
-    var first = goals[0], wk = lmWeek(), note = lmObj("notes")[wk];
-    if (lmAt(first) > 0) h += '<button type="button" class="gm-quiet" data-gm="gmStepBack" data-arg="' + first + '">Go back one step</button>';
-    h += '<div class="gm-lm-ref"><label for="gmReflect"><b>This week:</b> ' + LM_ASK[first] + '</label>'
+    return '<div class="gm-lm">' + h + '</div>';
+  }
+  function lmReflectHTML() {
+    var goals = lmGoals(); if (!goals.length) return "";
+    var first = goals[0], note = lmObj("notes")[lmWeek()];
+    return '<div class="gm-lm"><div class="gm-lm-ref"><label for="gmReflect">' + LM_ASK[first] + '</label>'
       + '<input id="gmReflect" type="text" maxlength="200" autocomplete="off" placeholder="One line, only for you" value="' + esc(note || "") + '">'
       + '<button type="button" class="gm-lm-b" data-gm="gmReflectSave">Keep it</button></div>'
-      + '<button type="button" class="gm-quiet" data-gm="gmMindOpen">Change what\u2019s on my mind</button>';
-    return '<div class="gm-lm">' + h + '</div>';
+      + (lmAt(first) > 0 ? '<button type="button" class="gm-quiet" data-gm="gmStepBack" data-arg="' + first + '">Go back one step</button>' : "")
+      + '<button type="button" class="gm-quiet" data-gm="gmMindOpen">Change what\u2019s on my mind</button></div>';
   }
   window.gmReflectSave = function () {
     var el = document.getElementById("gmReflect"), n = lmObj("notes"); if (!el) return;
@@ -20654,6 +20694,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     lmcss.textContent = ""
       + ".gm-mood{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:16px;color:var(--text)}"
       + ".gm-mood>div{display:flex;gap:8px;margin-left:auto}"
+      + ".gm-also{display:flex;align-items:center;gap:8px;margin:-4px 0 12px;padding:0 4px;font-size:14px;line-height:1.45;color:var(--muted)}.gm-also>span{flex:1}.gm-also>button{min-height:44px;min-width:44px;flex:none}"
       + ".gm-mood button,.gm-lm-when button,.gm-lm-b{min-height:44px;min-width:56px;padding:10px 14px;border-radius:14px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer;box-shadow:none}"
       + ".gm-mood-on{flex-direction:column;align-items:stretch}.gm-mood-on p{margin:0;line-height:1.55}"
       + ".gm-lm{display:flex;flex-direction:column;gap:10px;padding:4px 0}"
@@ -22212,6 +22253,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function t2Cands() {
     var c = focusCands().filter(function (x) { return String(x.id).indexOf("habit-") !== 0; });
     var LAYER = { L0: "your identity and accounts", L1: "insurance and safety nets", L2: "money that moves by itself", L3: "investing", L4: "more options" };
+    if (gmMinor()) { LAYER.L1 = "safety nets"; LAYER.L3 = "habits that build over the years"; }
     c.forEach(function (x) { if (x.stack) x.why = x.why.replace(/^(L\d) [^:]*: the lowest unfinished layer of your stack\./, function (m, id) {
       return "The lowest unfinished layer of your foundations: " + (LAYER[id] || "the next layer") + ". Safety comes before growth."; }); });
     // a copy not saved: one tap closes it and losing the phone would lose everything, so it ranks just under a late vital date
@@ -22237,7 +22279,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     // the costliest loan first (the avalanche order, said plainly)
     try {
       var E = engine();
-      if (E && E.totalDebt > 0 && E.av && E.av[0] && !/home/i.test(E.av[0].type || "") && +E.av[0].rate >= 12)
+      if (!gmMinor() && E && E.totalDebt > 0 && E.av && E.av[0] && !/home/i.test(E.av[0].type || "") && +E.av[0].rate >= 12)
         c.push({ id: "debt", score: +E.av[0].rate >= 24 ? 64 : 50, text: "Pay the costliest loan first: " + esc(E.av[0].type),
           why: "It costs " + E.av[0].rate + "% of what you owe every year, more than any other loan; every extra rupee there saves the most.",
           btn: "See the plan", act: "gmNavGo('money')" });
@@ -22257,8 +22299,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     } catch (e) {}
     var order = {}; c.forEach(function (x, i) { order[x.id] = i; });
     c.sort(function (p, q) { return q.score - p.score || order[p.id] - order[q.id]; });
+    if (gmMinor()) c = c.filter(function (x) { return /^(ib|cu)-/.test(String(x.id)) || !MINOR_NOT.test(t2Plain(x.text) + " " + x.btn); });
     var step = lmCand();
-    if (step) { var at = 0; c.forEach(function (x, i) { if (lmAhead(x)) at = i + 1; }); c.splice(at, 0, step); }
+    if (step) c = c.filter(lmUrgent).concat(step, c.filter(function (x) { return !lmUrgent(x); }));
     return c;
   }
   window.gmTodayCands = t2Cands;
@@ -22286,14 +22329,19 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<div class="gm-t2-why">Keep the rhythm: the habits below are enough today.</div></div>';
     var h = '<div class="gm-one gm-t2-next gm-t2-card' + (one.unsaved ? " gm-unsaved" : "") + '"'
       + (one.unsaved ? ' style="border-color:var(--amber);background:var(--amberBg)"' : "") + '>'
-      + '<div class="gm-t2-k">Your next step' + (one.stack ? "" : " · the biggest risk first") + '</div>'
+      + '<div class="gm-t2-k">' + (one.goal ? lmLabel(one.goal) : "Your next step" + (one.stack ? "" : " · the biggest risk first")) + '</div>'
       + '<div class="gm-t2-t">' + one.text + '</div>'
       + '<div class="gm-t2-why">' + one.why + '</div>'
       + '<div class="gm-t2-acts">' + t2Act(one, "btn btn-p") + (one.sec ? t2Act(one.sec, "gm-quiet") : "")
       + (one.unsaved ? '<button type="button" class="gm-quiet" aria-label="Hide this for 30 days" data-gm="gmUnsavedDismiss">Not now</button>' : "")
       + '</div>' + (one.goal ? lmWhenHTML(one.goal) : !one.sec && !one.unsaved && !one.how ? t2FocusFold(one) : "")
       + t2HowHTML(one.how) + '</div>';
-    return h + t2LaterHTML(c.slice(1));
+    var rest = c.slice(1), also = one.goal ? rest.filter(function (x) { return x.stack; })[0] : null;
+    if (also) {   // the foundations step keeps one quiet line under the card: never folded away
+      h += '<div class="gm-also"><span>Also worth doing: ' + also.text + '</span>' + t2Act(also, "gm-quiet") + '</div>';
+      rest = rest.filter(function (x) { return x !== also; });
+    }
+    return h + t2LaterHTML(rest);
   }
   // The focus block, folded one tap away (clutter budget, 2026-12-17): used sparingly by design (test68), so the card shows one
   // action in plain sight and the block waits under a quiet line for the moment starting is hard. Nothing renders when it is off.
@@ -22392,12 +22440,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var add = function (h, key, title) {
       if (!h || !t2Plain(h)) return;
       keys.push(key || "");
-      if (key && lmOn()) h += '<button type="button" class="gm-quiet" data-gm="gmItemMenu" data-arg="row:' + key + '">Pin or hide this</button>';
+      if (key && lmToday()) h += '<button type="button" class="gm-quiet" data-gm="gmItemMenu" data-arg="row:' + key + '">Pin or hide this</button>';
       more.push(key ? '<details class="gm-t2-m gm-t2-sec" name="gm-t2-sec" data-sec="' + key + '"' + (_t2Sec === key ? " open" : "") + '><summary>' + title + '</summary><div class="gm-t2-in">' + h + '</div></details>'
         : '<div class="gm-t2-m">' + h + '</div>');
     };
-    add(lmGoalRowHTML(), "goal", "Your next small step");
-    if (G("gm_lm", null) === null && G("gm_mine_done", false) && lmOn()) add('<button type="button" class="gm-quiet" data-gm="gmMindOpen">What\u2019s on your mind?</button>');
+    var lead = t2Cands()[0];
+    if (!(lead && lead.goal)) add(lmGoalRowHTML(), "goal", "Your next small step");
+    add(lmReflectHTML(), "reflect", "This week\u2019s question");
     add(gmNextFactHTML(), "fact", "A fact about you"); add(interruptHTML(), "heavy", "A heavy week"); add(window.gmStillWorthLine ? gmStillWorthLine() : "");
     var ask = window.gmAskOneHTML ? gmAskOneHTML() : "";
     if (ask.indexOf("gm-ask-done") >= 0) add(ask); else add(ask, "ask", "Today’s question");
@@ -22413,7 +22462,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     add(insightHTML(), "week", "This week"); add(estateHTML(), "estate", "From your estate"); add(window.gmStartHereHTML ? gmStartHereHTML() : "", "start", "Start here");
     add('<div class="gm-t2-show"><button type="button" class="gm-quiet" data-gm="gmCalmOff">Show everything (all tabs, all cards)</button></div>');
     var open = _t2More;
-    if (lmOn()) {   // the titled rows take the person's order; one-line parts stay where they are
+    if (lmToday()) {   // the titled rows take the person's order; one-line parts stay where they are
       var r = lmRows(keys.filter(Boolean)), by = {}, next = 0, off = [];
       keys.forEach(function (k, i) { if (k) by[k] = more[i]; });
       more = keys.map(function (k, i) { return k ? by[r.order[next++]] || "" : more[i]; }).filter(Boolean);
@@ -22422,11 +22471,12 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     }
     var moreHTML = '<details class="gm-simple-more gm-more-today gm-t2-more"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)"><summary>More for today (' + more.length + ')</summary>' + more.join("") + '</details>';
     var day = t2NumbersHTML() + t2NextHTML() + t2HabitsHTML() + setupStripHTML() + wheelPulseLine() + cal + winsHTML() + gmThoughtHTML();
-    if (lmMood() === "heavy") {
+    if (lmMood() === "heavy" && lmGoals().length) {
       var urgent = t2Cands().filter(function (x) { return /^(ib|cu)-/.test(String(x.id)); })[0];
       return '<div class="section active gm-t2">' + greetHTML() + undoBar() + lmHeavyHTML(urgent, day + moreHTML) + '</div>';
     }
-    return '<div class="section active gm-t2">' + greetHTML() + lmMoodHTML() + undoBar() + day + moreHTML + '</div>';
+    var undo = undoBar();
+    return '<div class="section active gm-t2">' + greetHTML() + lmMoodHTML(!!t2Plain(undo)) + undo + day + moreHTML + '</div>';
   }
   // Energy and a note: optional, one tap, folded with the rest (they were the check-in's second half)
   function t2EnergyHTML() {
