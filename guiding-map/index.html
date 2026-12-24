@@ -8156,7 +8156,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (c) return /^(india|bharat)$/i.test(c) ? "IN" : "";
     if (r === "local") return "IN";
     var z = typeof gmZone === "function" ? gmZone() : "";
-    return /^Asia\/(Kolkata|Calcutta)$/.test(z) || (!z && !real) ? "IN" : "";
+    // a profile never asked for a country (no such field) keeps what it showed; one left blank does not
+    return /^Asia\/(Kolkata|Calcutta)$/.test(z) || (!z && (!real || p.country === undefined)) ? "IN" : "";
   };
   window.gmAway = function () { var r = G("gm_region", null); return r === "global" || r === "local" ? r === "global" : window.gmPlace() !== "IN"; };
   /* ── 1. PWA: service worker + install ───────────────────────────── */
@@ -8434,11 +8435,11 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     { id: "incident-plan", label: "Written incident plan", csf: "RS" },
     { id: "account-alerts", label: "Bank and credit alerts", csf: "DE" },
     { id: "will", label: "A signed will",
-      stack: /wills with a guardianship/i, shield: { risk: "r_legal", i: 4 }, csf: "" },
+      stack: /wills with a guardianship/i, shield: { risk: "r_legal", rx: /Sign your will in front of two|Signed with 2 non-beneficiary witnesses/i }, csf: "" },
     { id: "term-cover", label: "Term life cover",
       stack: /pure term life/i, shield: { risk: "r_life", rx: /pure TERM for the full amount/i }, csf: "" },
     { id: "health-cover", label: "Health insurance",
-      stack: /health cover:/i, shield: { risk: "r_health", i: 5 }, csf: "" },
+      stack: /health cover:/i, shield: { risk: "r_health", rx: /large hospital bill|family cover of at least|Floater/i }, csf: "" },
     { id: "vehicle-cover", label: "Third-party vehicle cover",
       shield: { risk: "r_vehicle", rx: /Third-party cover valid/i }, csf: "" }
   ];
@@ -13816,7 +13817,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (!risk || !risk.steps || risk.steps[si] == null) return null;
     txt = risk.steps[si];
     for (var j = 0; j < LINKS.length; j++)
-      if (LINKS[j].shield && LINKS[j].shield.risk === riskId && (LINKS[j].shield.i === si || rxTest(LINKS[j].shield.rx, txt))) return LINKS[j];
+      if (LINKS[j].shield && LINKS[j].shield.risk === riskId && rxTest(LINKS[j].shield.rx, txt)) return LINKS[j];
     return null;
   }
   /* contradiction-guard (owner 2026-11-15): a tick that claims a buffer the entered numbers do not hold is never saved.
@@ -13864,7 +13865,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       if (!cur || typeof cur.done !== "boolean") return;
       (window.RISKS || []).forEach(function (r) {
         if (r.id !== id || !r.steps) return;
-        r.steps.forEach(function (s, i) { if (idx < 0 && (f.shield.i === i || rxTest(f.shield.rx, s))) idx = i; });
+        r.steps.forEach(function (s, i) { if (idx < 0 && rxTest(f.shield.rx, s)) idx = i; });
       });
       if (idx < 0) return;
       var pos = arr.indexOf(idx);
@@ -20388,7 +20389,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       ["Take no new loan while you are still paying these.", "Be careful of anyone who asks a fee to fix your debt.", { fw: "Never pay a fee to fix debt. Short of food? Ask a welfare office." }]] },
     savings: { sysT: "Save first, spend the rest", sysD: "Saving on pay day is easier than saving what is left.",
       tip: "Set it up once, so you do not have to decide every month.", s: [
-      ["Keep savings apart from daily money, in their own account.", "Money in sight gets spent.", { c: 1 }],
+      ["Open a savings account just for saving, apart from the money you spend.", "Money in sight gets spent.", { c: 1 }],
       ["On pay day, move {set} to savings before you spend.", "A standing order can do it for you.", { c: 1 }],
       ["Write down what rent and bills cost; if it is most of your money, trim two wants.", "See where money goes first.", { f: ["Write down what rent, bills and food cost you in a month.", "See where money goes first."] }],
       ["Set aside some money to enjoy, and spend it without guilt.", "A plan with no joy is hard to keep.", { c: 1 }],
@@ -20862,6 +20863,11 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       ["label", "sysT", "sysD", "tip"].forEach(function (k) { if (L[k] || W[k]) item[k] = L[k] || W[k]; });
       if (item.id === "emergency" && window.gmFactOwn("sav") && window.gmFactOwn("exp"))
         item.sysD = W.sysD + " You have " + money(+P.sav) + "; your basic costs are " + money(+P.exp) + " a month.";
+      if (item.id === "savings" && profOK() && window.gmMoneyView) {
+        var MV = window.gmMoneyView("household");
+        if (MV && MV.base > 0) item.sysD = W.sysD + (MV.known ? " You save " + money(MV.save) + " a month, " + MV.savePct + "% of " + money(MV.base) + " that reaches you."
+          : " How much you save is not known yet: say where the rest of your money goes.");
+      }
       item.principle = ""; item.plain = true; item.stepWhy = []; item.stepLater = [];
       var steps = item.id === "debt" && !(profOK() && (P.loans || []).length) ? null : item.steps;
       if (!steps) {
@@ -26715,7 +26721,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var say = [item.stepLater[i] ? "For later, when there is money to spare." : "", item.stepWhy[i] || ""].join(" ").trim();
       if (!say) continue;
       var p = document.createElement("p"); p.className = "gm-step-why"; p.textContent = say;
-      steps[i].parentNode.insertBefore(p, steps[i].nextSibling);
+      var at = steps[i];   // after the step's own buttons (a reminder, a calendar), which belong right under it
+      while (at.nextElementSibling && /(^|\s)step-do(\s|$)/.test(at.nextElementSibling.className)) at = at.nextElementSibling;
+      at.parentNode.insertBefore(p, at.nextSibling);
     }
   };
   // The Wednesday call (queue step-doers, slice 4): on Wednesday one calm line above the daily three names tonight's

@@ -25,7 +25,7 @@ setTimeout(() => {
   ok("the savings system exists", si >= 0, "index " + si);
   if (si >= 0) w.openK(si);
 
-  const open = stepBy(/Open a separate online savings account/);
+  const open = stepBy(/Open a savings account just for saving/);
   ok("opening it shows the Open step", !!open, "no step");
   const first = reminderOf(open);
   ok("the Open step shows Remind me Saturday under it", !!first && /Remind me Saturday/i.test(first.textContent), first ? first.textContent : (open ? "no reminder button" : "no step"));
