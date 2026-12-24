@@ -30,8 +30,10 @@ device that hasn't seen them. This is strictly safer than a last-writer-wins blo
 store and is fully compatible with the PWA's own client-side merge.
 """
 import asyncio
+import hashlib
 import hmac
 import json as _json
+import logging
 import math
 import os
 import re
@@ -67,6 +69,17 @@ def _tokens() -> set[str]:
     return {t.strip() for t in raw.split(",") if t.strip()}
 
 
+class _HideFeedToken(logging.Filter):
+    """The private calendar link carries its token in the path (a calendar app can send nothing else): never write it to the log."""
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(re.sub(r"(/sync/calendar/)[^?\s]+", r"\1[hidden]", a) if isinstance(a, str) else a for a in record.args)
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(_HideFeedToken())
+
+
 def _db() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH, timeout=10)
     conn.execute("PRAGMA journal_mode=WAL")       # concurrent reads during a write
@@ -88,6 +101,9 @@ def _init_db() -> None:
             "CREATE TABLE IF NOT EXISTS snapshots ("
             " user_id TEXT NOT NULL, day TEXT NOT NULL, payload TEXT NOT NULL, meta TEXT NOT NULL, taken_at TEXT,"
             " PRIMARY KEY (user_id, day))"
+        )
+        conn.execute(                      # the private calendar feeds: only the SHA-256 of each link's token is kept
+            "CREATE TABLE IF NOT EXISTS calendar_feed (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, ics TEXT NOT NULL, updated REAL NOT NULL)"
         )
         conn.commit()
 
@@ -559,6 +575,65 @@ def push_unsubscribe(user: str = Query(..., min_length=1, max_length=256),
     _auth(authorization, cf_access_jwt_assertion, user)
     from . import push
     return {"ok": True, "removed": push.unsubscribe(user, endpoint)}
+
+
+# ── The private calendar feed (personal dates) ────────────────────────────────
+# The device makes a random token, sends its own dates here (signed in as for any sync), and the person copies one link into
+# their calendar app. A calendar app cannot sign in, so the token IS the key: unknown or missing means 404.
+FEED_TOKEN = re.compile(r"[A-Za-z0-9_-]{43,128}")
+FEED_MAX = 512 * 1024
+FEEDS_PER_USER = 5
+
+
+def _feed_hash(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+@app.put("/sync/calendar")
+async def put_calendar(request: Request,
+                       user: str = Query(..., min_length=1, max_length=256),
+                       authorization: str | None = Header(default=None),
+                       cf_access_jwt_assertion: str | None = Header(default=None)) -> dict:
+    await asyncio.to_thread(_auth, authorization, cf_access_jwt_assertion, user)
+    raw = await request.body()
+    if len(raw) > FEED_MAX:
+        raise HTTPException(413, "a calendar feed is at most 512 KB")
+    try:
+        body = _json.loads(raw)
+        token, ics = str(body["token"]), str(body["ics"])
+    except (ValueError, KeyError, TypeError):
+        raise HTTPException(400, "body must be JSON with token and ics")
+    if not FEED_TOKEN.fullmatch(token) or not ics.startswith("BEGIN:VCALENDAR"):
+        raise HTTPException(400, "token or calendar not accepted")
+    with closing(_db()) as conn, conn:
+        conn.execute("INSERT INTO calendar_feed VALUES (?,?,?,?) ON CONFLICT(token_hash) DO UPDATE SET ics=excluded.ics, updated=excluded.updated"
+                     " WHERE calendar_feed.user_id=excluded.user_id", (_feed_hash(token), user, ics, time.time()))
+        conn.execute("DELETE FROM calendar_feed WHERE user_id=? AND token_hash NOT IN"
+                     " (SELECT token_hash FROM calendar_feed WHERE user_id=? ORDER BY updated DESC LIMIT ?)", (user, user, FEEDS_PER_USER))
+    return {"ok": True}
+
+
+@app.delete("/sync/calendar")
+def delete_calendar(user: str = Query(..., min_length=1, max_length=256),
+                    authorization: str | None = Header(default=None),
+                    cf_access_jwt_assertion: str | None = Header(default=None)) -> dict:
+    """Turn every private link of this person off."""
+    _auth(authorization, cf_access_jwt_assertion, user)
+    with closing(_db()) as conn, conn:
+        n = conn.execute("DELETE FROM calendar_feed WHERE user_id=?", (user,)).rowcount
+    return {"ok": True, "removed": n}
+
+
+@app.api_route("/sync/calendar/{token}.ics", methods=["GET", "HEAD"])
+def read_calendar(token: str, request: Request) -> Response:
+    _limit("c:" + _client(request))
+    row = None
+    if FEED_TOKEN.fullmatch(token):
+        with closing(_db()) as conn:
+            row = conn.execute("SELECT ics FROM calendar_feed WHERE token_hash=?", (_feed_hash(token),)).fetchone()
+    if not row:
+        raise HTTPException(404, "not found")
+    return Response(row[0], media_type="text/calendar; charset=utf-8", headers={"Cache-Control": "private, no-store"})
 
 
 @app.get("/sync/snapshots")
