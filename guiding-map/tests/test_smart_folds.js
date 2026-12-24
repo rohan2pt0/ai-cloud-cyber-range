@@ -168,6 +168,26 @@ const finish = (A) => { for (let i = 0; i < 3; i++) if (tile(A, i).getAttribute(
     f = A.q("details.gm-fold-form");
     ok("signed: one line saying what", !!f && !f.open && /Signed: Fake goal by March/.test(f.querySelector("summary").textContent));
     ok("…the contract is listed and the fields are empty", /Fake goal by March/.test(A.q(".cmt-card").textContent) && A.d.getElementById("c_goal").value === "");
+    // ── the other saved forms ──
+    A = await app(); A.go("risk");
+    A.d.getElementById("gmRenewPick").selectedIndex = 1; A.type("gmRenewDate", "2030-01-15");
+    A.click(A.q('[data-gm="gmRenewAdd"]'));
+    f = A.q("details.gm-renew-add");
+    ok("a renewal added: one line saying what", !!f && !f.open && /^Added: /.test(f.querySelector("summary").textContent), f && f.querySelector("summary").textContent);
+    A = await app(); A.go("today");
+    A.type("gmPplN", "Fake Friend"); A.click(A.q('[data-gm="gmPeopleSave"]'));
+    f = A.q("details.gm-ppl");
+    ok("a person added: one line saying who", !!f && !f.open && /Added: Fake Friend/.test(f.querySelector("summary").textContent), f && f.querySelector("summary").textContent);
+    A = await app(); A.go("ops");
+    A.type("aar4", "one fake change"); A.click(A.q('[data-gm="gmAarSave"]'));
+    f = A.q('details[data-fold="aar"]');
+    ok("the monthly review saved: one line", !!f && !f.open && /Saved: this month/.test(f.querySelector("summary").textContent));
+    A = await app(); A.go("career");
+    const plan = () => A.q(".gm-car-plan");
+    const todo = () => [...plan().querySelectorAll('[onclick^="gmCarDone"][aria-pressed="false"]')];
+    for (let i = 0; i < 40 && todo().length; i++) A.click(todo()[0]);
+    f = A.q('details[data-fold="car-plan"]');
+    ok("the career plan all ticked: seen, then one line", !!f && f.open && await until(() => !A.q('details[data-fold="car-plan"]').open));
   } catch (x) { ok("the test ran", false, x && x.stack); }
   console.log("test_smart_folds: " + P + " passed, " + F + " failed");
   if (F) { bad.forEach((x) => console.log("  " + x)); process.exit(1); }
