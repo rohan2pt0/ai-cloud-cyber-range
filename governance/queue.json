@@ -3896,8 +3896,10 @@
       "ask": "Owner 2026-11-17 (LifeOS cue): install SecuRAX by pasting one sentence into the AI agent the person already uses, as frictionless as LifeOS; and a README as professional as theirs",
       "added": "2026-11-17",
       "due": "2026-12-17",
-      "state": "open",
+      "state": "done",
       "next": "slice 1 done 2026-11-17 (install.txt written for the AI, the copy box in the homepage hero, test_install_prompt.py; built by the open models, review fixed the missing cd after clone, a double slash, Windows, the run-nothing-else fence and the copy feedback; threat ha-t2). Slice 2: the same copy box at the top of README with a short badge row, link row and demo image",
+      "done": "2026-12-24",
+      "result": "README now opens with a short badge row, a link row, the same one-sentence install copy box as the homepage and a demo image; readme_sync.py fills the site address and link row from config, and test_install_prompt.py holds it (slice 2 built by the open models)",
       "rre": [
         3,
         4,
