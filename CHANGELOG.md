@@ -8,7 +8,11 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+<<<<<<< HEAD
 - Tool approvals are now a queue a person can answer from the Command Center or phone: one waiting call at a time, with `Approve once` and `Refuse`, behind one-door sign-in; `./securax refuse <id>` and refused/expired audits complete the loop, and doc 105 marks AI gap G3 closed (queue ai-gap-g3). test369 and test_approvals hold it.
+=======
+- `./securax restore` now reliably refuses a backup whose private folder would write outside vault/ (including large vault archives and `..` paths) and refuses an unreadable vault archive; test_cli_restore_and_stop holds it.
+>>>>>>> origin/main
 - AI gateway audit chain is closed (doc 105 G14): `governance/auditchain.py files PATH` verifies the rotated log files as one chain so a deleted or edited rotated file is named, and `./securax audit verify` checks the newest off-site anchor when SECURAX_OFFSITE_DIR is set (owner 2026-12-10; queue ai-gap-g14, slice 4 of 4). test_audit_rotated_set holds it.
 - Cockpit and OS kit: the Command Center shows one "Do next" control with the rest folded under "Later (n)", and Vantage OKRs focus the key result furthest behind pace with one "Update it" action (queue one-open-action-2 slice 1).
 

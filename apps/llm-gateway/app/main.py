@@ -1048,6 +1048,19 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
     if ruled:
         _metrics["answer_rules"] += 1
 
+    # The person's monthly rupee limit (app/spend.py): a paid request whose estimated cost would pass it is not sent.
+    model = str(payload.get("model") or "")
+    if spend.limit() and spend.provider_of(model, RES.model_zone(model) == "local") not in spend.FREE:
+        estimate = spend.estimate(model, payload) * (3 if do_careful else 1)     # careful mode makes up to three calls
+        spent = spend.total_spent()
+        if spent + estimate > spend.limit():
+            _metrics["spend_limit_refused"] += 1
+            _emit({"req_id": req_id, **who, "decision": "spend_limit_refused", "estimate_inr": round(estimate, 2),
+                   "spent_inr": round(spent, 2), "limit_inr": spend.limit(), "category": "LLM10/cost"})
+            return JSONResponse(status_code=402, content={"error": {"type": "spend_limit", "req_id": req_id, "message": (
+                f"Not sent: this could cost about Rs {estimate:,.0f}, and Rs {spent:,.0f} is already spent of your monthly "
+                f"limit of Rs {spend.limit():,.0f}. Next: ask the free private model, {spend.fallback_model()}.")}})
+
     want_stream = bool(payload.get("stream"))
     payload["stream"] = False            # always take the reply WHOLE so the output rails can inspect it
     payload.pop("stream_options", None)  # only valid on streaming calls; upstreams reject it otherwise
