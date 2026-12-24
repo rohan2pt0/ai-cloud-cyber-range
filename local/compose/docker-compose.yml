@@ -162,7 +162,7 @@ services:
     logging: *default-logging
 
   ollama:
-    image: ollama/ollama:0.40.23
+    image: ollama/ollama:0.40.25
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     # Sized to YOUR machine by `./securax profile` (writes OLLAMA_MEM / OLLAMA_CPUS to .env).
     mem_limit: ${OLLAMA_MEM:-5g}
@@ -313,7 +313,7 @@ services:
   # The password manager (doc 84): Vaultwarden, a small server for the Bitwarden apps (browser extension, phone, desktop). Your vault is
   # encrypted on your own device before it reaches this server. Off until `./securax start passwords`; sign-ups close after your account.
   vaultwarden:
-    image: ghcr.io/dani-garcia/vaultwarden:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
+    image: ghcr.io/dani-garcia/vaultwarden:1.38.0@sha256:56a42f2a8c00a9cdc4ba9e4bcbbe752799d2fa602544b380aa487ca1013ff950
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     mem_limit: 128m
     cpus: 0.5
@@ -334,7 +334,7 @@ services:
   # Online (doc 85, ./securax online setup): an outbound-only Cloudflare Tunnel to hub.<domain> and chat.<domain>, behind Cloudflare
   # Access (your sign-in). No port is published and nothing listens on the internet; it starts only when CF_TUNNEL_TOKEN is set.
   cloudflared:
-    image: cloudflare/cloudflared:2026.12.1@sha256:f982e967f083fdb1c6da08954f21e839e117c269f914ec84bfb364f944788cc7
+    image: cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
     mem_limit: 128m
     cpus: 0.25
     profiles: ["online"]
@@ -353,7 +353,7 @@ services:
   n8n:
     # n8n 3 migrates its database forward on first start, so 2.x cannot read it afterwards. If an update has to roll back,
     # ./securax update puts n8n's data back from its safety backup by itself (governance/n8n_major.py); else ./securax restore latest.
-    image: n8nio/n8n:3.6.6@sha256:fa684c10c77035ade488097fb854fbe172685c4274471f10226b28ee46a6c2ec
+    image: n8nio/n8n:3.7.4@sha256:4081c664e5529bf7c67ef82a95c843a3d2ab7e338f710e8ce6c69d4719e0105c
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     mem_limit: 768m
     cpus: 1.0
