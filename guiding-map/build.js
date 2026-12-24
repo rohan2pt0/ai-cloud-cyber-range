@@ -101,6 +101,13 @@ if (!BADGE.test(built)) { console.error('Version badge (id="app_ver") not found 
 const out = built.replace(BADGE, (_m, open, close) => open + "v" + VERSION + close);   // fn replacer: $-safe
 
 fs.writeFileSync("index.html", out);
+// The subscribe feed (calendar.ics): the same writer and registry as the download, taken from ops.js, so the UIDs and
+// SEQUENCE numbers can never differ. A fixed DTSTAMP keeps the committed file unchanged until the registry changes.
+const icsFrom = ops.indexOf("  function icsDate("), icsTo = ops.indexOf("  // Subscribe once:");
+if (icsFrom < 0 || icsTo < icsFrom) { console.error("Calendar writer not found in ops.js — aborting."); process.exit(1); }
+const feedWin = {};
+require("vm").runInNewContext(ops.slice(icsFrom, icsTo), { window: feedWin, location: { origin: "", protocol: "file:" }, G: () => null });
+fs.writeFileSync("calendar.ics", feedWin.gmCalendarICS("rhythm").replace(/DTSTAMP:\w+/g, "DTSTAMP:20260101T000000"));
 console.log("index.html rebuilt with current ops.js (" + ops.length + " chars).");
 
 // The Command Center (hub.html) wears the same shared look: write the one SX_JS block between its
