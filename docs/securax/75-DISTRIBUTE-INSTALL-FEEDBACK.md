@@ -50,7 +50,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1
 
 The installer refuses an archive whose checksum does not match, and a signature file that fails its check (GitHub CLI 2.49 or newer). Without the signature file it says so and checks the checksum only.
 
-**Signature check.** `--stable`, `--version` and `install.ps1` run nothing from a release until `gh attestation verify` passes on its `SHA256SUMS`. This needs GitHub CLI, signed in (`gh auth login`). The rolling channel follows main, which is not signed. You can also check where the file came from with `gh attestation verify securax-X.Y.Z.tar.gz --repo rohan2pt0/ai-cloud-cyber-range`.
+**Signature check.** `--stable`, `--version` and `install.ps1` run nothing from a release until `gh attestation verify` passes on its `SHA256SUMS`. This needs GitHub CLI, signed in (`gh auth login`). The default (rolling) install, run from a downloaded `install.sh`, checks the newest release's signature the same way before it fetches anything, and runs only that signed installer as root. The code it then fetches follows main, which is not signed. A copy of `install.sh` inside a git checkout skips this check. You can also check where the file came from with `gh attestation verify securax-X.Y.Z.tar.gz --repo rohan2pt0/ai-cloud-cyber-range`.
 
 ## The channels
 

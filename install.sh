@@ -35,6 +35,7 @@ DIR="${SECURAX_DIR:-$HOME/securax}"
 # run before that signature and the checksum pass. A signature file next to it is used instead of asking GitHub for one.
 check_signature(){   # $1 = SHA256SUMS
   local b more=()
+  command -v gh >/dev/null 2>&1 || die "GitHub CLI is not installed, so this download cannot be checked and nothing was run. Next step: install GitHub CLI 2.49 or newer (https://cli.github.com) and sign in with  gh auth login , then run this installer again."
   b="$(dirname "$1")/SHA256SUMS.sigstore.json"; [ -f "$b" ] && more+=(--bundle "$b")
   gh attestation verify "$1" --repo "$REPO" --signer-workflow "$REPO/.github/workflows/release.yml" ${more[@]+"${more[@]}"} >/dev/null 2>&1 \
     || die "The release signature could not be checked, so nothing was run. Next step: install GitHub CLI 2.49 or newer (https://cli.github.com), run  gh auth login , then run this installer again."
@@ -46,6 +47,36 @@ check_sum(){         # $1 = the archive, with SHA256SUMS next to it
     || die "Checksum mismatch: $1 is not the file the release published. Do not use it."
   say "  ✔ checksum matches the release"
 }
+newest_release(){    # sets WANT to the newest release tag, or leaves it empty
+  # GitHub redirects /releases/latest to /releases/tag/<tag>, no API token needed
+  WANT="$(curl -fsSIL -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" 2>/dev/null | sed -n 's#.*/tag/##p' || true)"   # || true: a failed curl must reach the plain reason, not end the script here
+  # /latest skips pre-releases (every 0.x): then ask for the newest release of any kind
+  [ -n "$WANT" ] || WANT="$(gh api "repos/$REPO/releases?per_page=1" --jq '.[0].tag_name' 2>/dev/null)" || WANT=""
+}
+fetch_signed(){      # $1 = a release file: download it with SHA256SUMS into $_tmp; signature, then checksum
+  local f
+  _tmp="$(mktemp -d)"; trap 'rm -rf "$_tmp"' EXIT
+  for f in SHA256SUMS "$1"; do
+    curl -fsSL -o "$_tmp/$f" "https://github.com/$REPO/releases/download/$WANT/$f" \
+      || die "Release $WANT: $f did not download, so nothing was run. Check the network and the tag, then run this again."
+  done
+  check_signature "$_tmp/SHA256SUMS"
+  check_sum "$_tmp/$1"
+}
+# The rolling channel too (the default): a downloaded installer first checks the newest release's signature, and anything run
+# as root afterwards is that signed install.sh. A copy inside a git checkout is the code you already have, so it is not asked.
+verify_default(){
+  [ "$MODE" = rolling ] && [ "$DOCKER_ONLY" = 0 ] || return 0
+  [ "${SECURAX_PARENT_VERIFIED:-0}" != 1 ] || return 0      # --server: root checked it before starting the securax user's part
+  local here; here="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
+  [ ! -e "$here/.git" ] || [ ! -f "$here/brand.env" ] || return 0
+  command -v gh >/dev/null 2>&1 || check_signature SHA256SUMS      # stops here, before any download
+  newest_release
+  [ -n "$WANT" ] || die "Could not find a signed release, so nothing was run. Next step: sign in with  gh auth login , check the network, then run this installer again."
+  fetch_signed install.sh
+  SIGNED="$_tmp/install.sh"; WANT=""
+}
+SIGNED=""
 MODE=rolling; WANT=""; ARCHIVE=""; RESTORE=""; KEYFILE=""; SERVER=0; DOCKER_ONLY=0; NOSTART=0; YES=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -114,6 +145,7 @@ if [ "$SERVER" = 1 ]; then
   [ -z "$KEYFILE" ] || [ -f "$KEYFILE" ] || die "Key file not found: $KEYFILE"
   . /etc/os-release 2>/dev/null || true
   case "${ID:-}" in ubuntu|debian) ;; *) die "--server supports Ubuntu (22.04 or 24.04) and Debian. This is ${PRETTY_NAME:-unknown}." ;; esac
+  verify_default
   DRY="${SECURAX_SERVER_DRYRUN:-0}"                       # 1 = say every step, change nothing (the tests use it)
   run(){ if [ "$DRY" = 1 ]; then echo "  [would run] $*"; else "$@"; fi; }
   export DEBIAN_FRONTEND=noninteractive
@@ -167,12 +199,12 @@ if [ "$SERVER" = 1 ]; then
   run usermod -aG docker securax
   run systemctl enable --now docker >/dev/null 2>&1 || true
   say "6/6 SecuRAX itself, as that user"
-  _me="$(mktemp /tmp/securax-install.XXXXXX.sh)"; cp "${BASH_SOURCE[0]:-$0}" "$_me"; chmod 755 "$_me"
+  _me="$(mktemp /tmp/securax-install.XXXXXX.sh)"; cp "${SIGNED:-${BASH_SOURCE[0]:-$0}}" "$_me"; chmod 755 "$_me"
   _args=(); [ "$MODE" = stable ] && _args+=(--stable); [ -n "$WANT" ] && _args+=(--version "$WANT")
   if [ -n "$RESTORE" ]; then _r="/home/securax/$(basename "$RESTORE")"; run install -o securax -m 600 "$RESTORE" "$_r"; _args+=(--restore "$_r"); fi
   if [ -n "$KEYFILE" ]; then _k="/home/securax/$(basename "$KEYFILE")"; run install -o securax -m 600 "$KEYFILE" "$_k"; _args+=(--keyfile "$_k"); fi
   if [ "$DRY" = 1 ]; then echo "  [would run] as securax: bash install.sh ${_args[*]:-}, then ./securax up, then ./securax online setup"; rm -f "$_me"; exit 0; fi
-  [ -e /home/securax/securax ] || sudo -iu securax env SECURAX_REPO="$REPO" bash "$_me" ${_args[@]+"${_args[@]}"}
+  [ -e /home/securax/securax ] || sudo -iu securax env SECURAX_REPO="$REPO" SECURAX_PARENT_VERIFIED="$([ -n "$SIGNED" ] && echo 1 || echo 0)" bash "$_me" ${_args[@]+"${_args[@]}"}
   rm -f "$_me"
   # A small cloud server (under 2500 MB, e.g. the free tier) runs SEED mode: only the AI gateway, its router, the home
   # screen and estate-sync, so this node keeps the data synced with almost no RAM (doc 86). Written to .env so it stays.
@@ -224,25 +256,18 @@ python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' || die "Python 3.1
 need docker || say "  ⚠ Docker is not installed yet. The CLI and the Life OS work without it; the full estate needs it (doc 75 says how)."
 
 # 2) The code
+verify_default
 case "$MODE" in
   rolling)
     git clone --quiet "https://github.com/$REPO.git" "$DIR" \
       || die "Could not download the code from github.com/$REPO (git's own message is above). Check the network and the name, then run this again." ;;
   stable)
-    if [ -z "$WANT" ]; then   # the newest release: GitHub redirects /releases/latest to /releases/tag/<tag>, no API token needed
-      WANT="$(curl -fsSIL -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" 2>/dev/null | sed -n 's#.*/tag/##p' || true)"   # || true: a failed curl must reach the plain reason below, not end the script here
-      # /latest skips pre-releases (every 0.x): then ask for the newest release of any kind
-      [ -n "$WANT" ] || WANT="$(gh api "repos/$REPO/releases?per_page=1" --jq '.[0].tag_name' 2>/dev/null)" || WANT=""
+    if [ -z "$WANT" ]; then
+      newest_release
       [ -n "$WANT" ] || die "Could not find the newest release (no network, or no release yet). Try the rolling channel:  bash install.sh"
     fi
-    _tmp="$(mktemp -d)"; trap 'rm -rf "$_tmp"' EXIT
     _arc="securax-${WANT#v}.tar.gz"
-    for _f in SHA256SUMS "$_arc"; do
-      curl -fsSL -o "$_tmp/$_f" "https://github.com/$REPO/releases/download/$WANT/$_f" \
-        || die "Release $WANT: $_f did not download, so nothing was run. Check the network and the tag, then run this again."
-    done
-    check_signature "$_tmp/SHA256SUMS"
-    check_sum "$_tmp/$_arc"
+    fetch_signed "$_arc"
     git clone --quiet --branch "$WANT" "https://github.com/$REPO.git" "$DIR" \
       || die "Could not download the release $WANT from github.com/$REPO (git's own message is above). Check the network and the tag, then run this again."
     # the clone keeps history for ./securax update; it must be the very commit inside the signed archive
@@ -260,6 +285,8 @@ case "$MODE" in
     say "  (an offline copy has no git history, so ./securax update cannot pull: install a newer archive the same way)" ;;
 esac
 chmod +x "$DIR/securax"
+INSTALLER="$DIR/install.sh"          # what runs as root below; a signed install keeps the verified copy for it
+if [ -n "$SIGNED" ]; then INSTALLER="$DIR/.git/signed-install.sh"; cp "$SIGNED" "$INSTALLER"; fi
 say "  ✔ code in $DIR ($( [ "$MODE" = rolling ] && echo "rolling: main" || echo "release ${WANT:-from archive}"))"
 
 # 3) The shortcut, so `securax` works from any folder
@@ -286,8 +313,8 @@ if ! { need docker && docker compose version >/dev/null 2>&1; }; then
       printf "Docker Engine runs the estate and is not installed. Install it now from Docker's own repository (asks for your password once)? [Y/n] "
       read -r _a < /dev/tty || _a=n; case "${_a:-y}" in [Yy]*) _go=1 ;; esac
     fi
-    if [ "$_go" = 1 ]; then sudo SECURAX_REPO="$REPO" bash "$DIR/install.sh" --docker || die "Docker did not install; the messages above say why. Then run:  cd \"$DIR\" && ./securax up"
-    else say "  Docker is needed for the full estate. When ready:  sudo bash \"$DIR/install.sh\" --docker   then  securax up"; _next; exit 0; fi
+    if [ "$_go" = 1 ]; then sudo SECURAX_REPO="$REPO" bash "$INSTALLER" --docker || die "Docker did not install; the messages above say why. Then run:  cd \"$DIR\" && ./securax up"
+    else say "  Docker is needed for the full estate. When ready:  sudo bash \"$INSTALLER\" --docker   then  securax up"; _next; exit 0; fi
   else
     say "  ⚠ Install Docker for this system (macOS: Docker Desktop or colima), then run:  cd \"$DIR\" && ./securax up"; exit 0
   fi
