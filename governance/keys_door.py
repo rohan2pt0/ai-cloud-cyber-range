@@ -15,7 +15,6 @@ import contextlib
 import hmac
 import io
 import json
-import os
 import pathlib
 import re
 import secrets
@@ -28,7 +27,7 @@ from urllib.parse import urlsplit
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))                         # so it also runs as a script
 
-from governance import keystore  # noqa: E402
+from governance import keystore, tls  # noqa: E402
 
 PORT = 8137                                           # guiding-map/hub.html calls the same number
 # provider (as governance/budget.json names it) -> the name the router reads
@@ -42,7 +41,7 @@ def origin_ok(origin: str) -> bool:
     """Only this estate's own pages: this device, or the estate's one domain. Never another site, never "null"."""
     o = urlsplit(origin)
     host = (o.hostname or "").lower()
-    dom = (os.environ.get("SECURAX_DOMAIN") or "securax.localhost").strip().lower()
+    dom = tls.domain()                                # the environment, then .env, as the rest of the estate reads it
     return o.scheme in ("http", "https") and (host in _LOCAL or host == dom or host.endswith("." + dom))
 
 
