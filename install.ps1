@@ -66,8 +66,14 @@ if (-not $distro) {
 }
 Say "SecuRAX installer: installing inside $distro (the fast WSL disk, not C:)"
 $opt = if ($Version) { "--version $Version" } elseif ($Stable) { "--stable" } else { "" }
-# install.sh from main: it has no version-specific logic, and main exists before the first release is tagged
-$cmd = "cd ~ && curl -fsSLO https://raw.githubusercontent.com/$Repo/main/install.sh && SECURAX_REPO=$Repo bash install.sh $opt"
+# install.sh comes from a release, and runs only after the release's signature and its checksum pass (GitHub CLI, signed in).
+# No double quotes inside: Windows PowerShell drops them on the way to wsl. 0.x releases are pre-releases, so not /latest.
+$tag = if ($Version) { $Version } else { "`$(gh api repos/$Repo/releases --jq '.[0].tag_name')" }
+$get = "https://github.com/$Repo/releases/download/`$t"
+$check = "rm -rf ~/.securax-install && mkdir ~/.securax-install && cd ~/.securax-install && t=$tag && curl -fsSL -O $get/install.sh -O $get/SHA256SUMS && gh attestation verify SHA256SUMS --repo $Repo --signer-workflow $Repo/.github/workflows/release.yml && grep ' install.sh`$' SHA256SUMS | sha256sum -c -"
+wsl -d $distro -e bash -lc $check
+if ($LASTEXITCODE -ne 0) { Stop-Here "The installer's signature could not be checked, so nothing was run." "in $distro, install GitHub CLI 2.49 or newer (https://cli.github.com), run  gh auth login , then run this same command again." }
+$cmd = "cd ~ && SECURAX_REPO=$Repo bash ~/.securax-install/install.sh $opt"
 wsl -d $distro -e bash -lc $cmd
 if ($LASTEXITCODE -ne 0) { Stop-Here "The install inside $distro stopped (code $LASTEXITCODE). The message above says why." "fix what it names and run this same command again: it carries on from where it stopped." $LASTEXITCODE }
 Say ""

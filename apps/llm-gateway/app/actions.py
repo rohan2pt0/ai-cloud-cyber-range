@@ -222,7 +222,8 @@ def _count_reject(stage: str) -> None:
     _COUNTS[f"rejected_{stage}"] += 1
 
 
-def submit(proposal, *, emit, executor=None, principal: str = "", now: float | None = None) -> dict:
+def submit(proposal, *, emit, executor=None, principal: str = "", now: float | None = None,
+           requester: str = "") -> dict:
     """Run one proposal through every stage. Returns {"status": "executed"|"ask"|"rejected", ...}; never raises for a bad
     proposal. `emit` appends to the audit chain (main._emit); `executor(entry)` does the write (default: the action ledger)."""
     now = now if now is not None else time.time()
@@ -309,7 +310,7 @@ def submit(proposal, *, emit, executor=None, principal: str = "", now: float | N
             if approvals.consume(tool, body):
                 reasons.append("approved: a person granted this exact action once")
             else:
-                return _ask(d, reasons, atype, tool, body, h, payload, origin, principal, emit, now)
+                return _ask(d, reasons, atype, tool, body, h, payload, origin, principal, emit, now, requester)
         undo_s = d["undo_s"] if d["route"] == "auto" else (0 if facts["irreversible"] else gate.undo_window_s())
         aid = "act_" + secrets.token_hex(6)
         entry = {"id": aid, "type": atype, "payload": copy.deepcopy(payload), "route": d["route"], "reasons": reasons,
@@ -338,7 +339,7 @@ def submit(proposal, *, emit, executor=None, principal: str = "", now: float | N
         return copy.deepcopy(result)
 
 
-def _ask(d, reasons, atype, tool, body, h, payload, origin, principal, emit, now) -> dict:
+def _ask(d, reasons, atype, tool, body, h, payload, origin, principal, emit, now, requester) -> dict:
     """Record a pending approval with the gate's reasons (called under _LOCK). At the queue's cap, fall back instead."""
     listed = {p["args_hash"] for p in approvals.pending()}
     if approvals.args_hash(tool, body) not in listed and len(listed) >= MAX_PENDING:
@@ -353,7 +354,8 @@ def _ask(d, reasons, atype, tool, body, h, payload, origin, principal, emit, now
         except Exception:  # noqa: BLE001
             pass
         return r.as_dict()
-    pid = approvals.record_pending(tool, body, now=now, reasons=reasons, preview=_redacted(payload))
+    pid = approvals.record_pending(tool, body, now=now, reasons=reasons, preview=_redacted(payload),
+                                   requester=requester)
     try:
         emit({"decision": "action_ask", "action_type": atype, "approval_id": pid, "reasons": reasons,
               "payload_hash": h[:16], "origin": origin, "principal": principal, "category": "LLM06"})
