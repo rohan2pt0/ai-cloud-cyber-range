@@ -10,6 +10,7 @@ for the versioning and release policy.
 ## [Unreleased]
 - Cockpit and OS kit: the Command Center shows one "Do next" control with the rest folded under "Later (n)", and Vantage OKRs focus the key result furthest behind pace with one "Update it" action (queue one-open-action-2 slice 1).
 
+- Life OS set-up and Edit profile ask one fact at a time: one input on screen, one tap per choice, and editing lists each fact as a line (test_one_fact).
 - Life OS: ticking "six months of spending funded" is now refused when your savings and monthly spending cover fewer months; it names both amounts and offers to correct them (queue contradiction-guard, first rule).
 - Life OS: the Life balance tab now opens on your three lowest areas with one small step each; the pictures and the 1-10 taps wait under "Show all areas".
 - Edit profile opens with how many essential values are still missing and one to enter next; the rest wait under Later.
