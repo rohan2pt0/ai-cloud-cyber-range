@@ -1,5 +1,9 @@
 # Plain words for the systems, and how to add a country
 
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟡 Partly built.** The words true anywhere and the full Indian detail are in, held by test_systems_anyone; a native reading of the Hindi, Marathi and Gujarati words is next. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
 The goals a person picks run systems the Life OS already has: safety money, loans, saving, skills, contacts, family,
 exercise, sleep, health checks, health cover and the will list. Their words live as data in `guiding-map/ops.js`:
 
