@@ -9,6 +9,12 @@ for the versioning and release policy.
 
 ## [Unreleased]
 - Tool approvals are now a queue a person can answer from the Command Center or phone: one waiting call at a time, with `Approve once` and `Refuse`, behind one-door sign-in; `./securax refuse <id>` and refused/expired audits complete the loop, and doc 105 marks AI gap G3 closed (queue ai-gap-g3). test369 and test_approvals hold it.
+- Cockpit and OS kit: the Command Center shows one "Do next" control with the rest folded under "Later (n)", and Vantage OKRs focus the key result furthest behind pace with one "Update it" action (queue one-open-action-2 slice 1).
+
+- Life OS: ticking "six months of spending funded" is now refused when your savings and monthly spending cover fewer months; it names both amounts and offers to correct them (queue contradiction-guard, first rule).
+- Life OS: the Life balance tab now opens on your three lowest areas with one small step each; the pictures and the 1-10 taps wait under "Show all areas".
+- Edit profile opens with how many essential values are still missing and one to enter next; the rest wait under Later.
+- Focus sheet: "Start one now" closes the sheet so the running focus bar shows, and the energy 1-5 row is now tappable keys with a lit chosen one.
 - Goals tab on a phone: a key result's status chips wrap instead of running into each other, and the note button no longer covers the "Last saved" line (queue goals-mobile-chips).
 - Money tab: Family office sits in its own closed fold inside More, so Money with More open fits 2.39 screens (was 3.17; limit 2.40), held by guiding-map/tests/test_scroll_perf.py.
 
