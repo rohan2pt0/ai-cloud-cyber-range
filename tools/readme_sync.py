@@ -78,11 +78,15 @@ def proofs() -> str:
             "and every night; pull requests run the ones their change can affect ([doc 68](docs/securax/68-CI-AT-AGENT-SCALE.md)).")
 
 
-def site() -> str:
-    """The site and docs links, from the one site address (doc 99): your domain once live, GitHub Pages until then."""
+def _site_url() -> str:
     sys.path.insert(0, str(ROOT / "governance"))
     import config
-    url = config.values()["SITE_URL"]
+    return config.values()["SITE_URL"]
+
+
+def site() -> str:
+    """The site and docs links, from the one site address (doc 99): your domain once live, GitHub Pages until then."""
+    url = _site_url()
     if not url:
         return "> 📘 **Documentation:** in [`docs/`](docs/index.md). Every page is listed under [All documentation](#all-documentation) below."
     shown = url.split("://", 1)[1].rstrip("/")
@@ -90,7 +94,27 @@ def site() -> str:
             "built by `mkdocs.yml`). Every page is listed under [All documentation](#all-documentation) below.")
 
 
-PARTS = {"badge": badge, "site": site, "whats-new": whats_new, "docs": docs_index, "proofs": proofs}
+def install() -> str:
+    """The same one-sentence install box as the site, for the AI agent a person already uses (queue ai-install)."""
+    url = _site_url()
+    sentence = (f"Read {url.rstrip('/')}/install.txt and install SecuRAX for me" if url
+                else "Read website/install.txt and install SecuRAX for me")
+    return ("**Install by pasting one sentence into the AI you already use:**\n\n"
+            f"```text\n{sentence}\n```")
+
+
+def links() -> str:
+    """The short row of ways in: the site, docs and tour at the live address, and the repo's own guides."""
+    url = _site_url()
+    if not url:
+        return ("[Documentation](docs/index.md) · [Visual tour](website/explainer/index.html) · "
+                "[Deploy](DEPLOY.md) · [Getting started](GETTING-STARTED.md)")
+    return (f"[Website]({url}) · [Documentation]({url}docs/) · [Visual tour]({url}explainer/) · "
+            "[Deploy](DEPLOY.md) · [Getting started](GETTING-STARTED.md)")
+
+
+PARTS = {"badge": badge, "site": site, "install": install, "links": links, "whats-new": whats_new, "docs": docs_index,
+         "proofs": proofs}
 
 
 def render(text: str) -> str:

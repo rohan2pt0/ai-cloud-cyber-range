@@ -1,5 +1,7 @@
 # SecuRAX — Robust · Adaptive · eXcellence-driven
 
+**A sovereign AI firewall and life OS on your own machine.**
+
 [![License: FSL-1.1-MIT](https://img.shields.io/badge/License-FSL--1.1--MIT-blue.svg)](LICENSING.md)
 [![CI](https://github.com/rohan2pt0/ai-cloud-cyber-range/actions/workflows/devsecops.yml/badge.svg)](https://github.com/rohan2pt0/ai-cloud-cyber-range/actions/workflows/devsecops.yml)
 <!-- readme:badge:start -->
@@ -8,6 +10,20 @@
 ![AI red-team defence](https://img.shields.io/badge/red--team%20defence-100%25%2F0%20FP-blue)
 ![Cost to start](https://img.shields.io/badge/cost%20to%20start-%E2%82%B90-success)
 ![Frameworks](https://img.shields.io/badge/mapped%20to-NIST%20%7C%20ISO%20%7C%20RBI%20FREE--AI%20%7C%20DPDP-informational)
+
+<!-- readme:links:start -->
+[Website](https://rohan2pt0.github.io/ai-cloud-cyber-range/) · [Documentation](https://rohan2pt0.github.io/ai-cloud-cyber-range/docs/) · [Visual tour](https://rohan2pt0.github.io/ai-cloud-cyber-range/explainer/) · [Deploy](DEPLOY.md) · [Getting started](GETTING-STARTED.md)
+<!-- readme:links:end -->
+
+<!-- readme:install:start -->
+**Install by pasting one sentence into the AI you already use:**
+
+```text
+Read https://rohan2pt0.github.io/ai-cloud-cyber-range/install.txt and install SecuRAX for me
+```
+<!-- readme:install:end -->
+
+![The Life OS in SecuRAX: goals, inbox and the vital few](website/img/products/personal.png)
 
 
 ## ▶ Start here (one step)

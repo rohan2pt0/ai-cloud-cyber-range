@@ -2,13 +2,27 @@
 agent that does the install, stops and hands the person the deploy guide's steps when it cannot run shell commands, asks
 before installing Docker, names only the real commands and never asks for a key or password; the site build fills its
 address, and the homepage's first step (How it works) shows the sentence with a Copy button."""
+import importlib.util
 import pathlib
 import re
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 INSTALL = ROOT / "website" / "install.txt"
 HERO = ROOT / "website" / "index.html"
 BUILD = ROOT / "website" / "build.sh"
+README = ROOT / "README.md"
+README_SYNC = ROOT / "tools" / "readme_sync.py"
+
+
+def _readme_top():
+    return README.read_text("utf-8").split("\n## ", 1)[0]
+
+
+def _site_url():
+    sys.path.insert(0, str(ROOT / "governance"))
+    import config
+    return config.values()["SITE_URL"]
 
 ASKED = re.compile(r"(paste|enter|type|provide|send|share|copy|asks? for)\s+(your|a|the|their)?\s*"
                    r"(api[\s-]?key|key|token|password|secret)", re.I)
@@ -79,3 +93,41 @@ def test_the_ai_is_told_to_run_nothing_else_and_clone_only_this_repository():
 def test_windows_is_sent_to_the_launcher_that_exists():
     text = INSTALL.read_text("utf-8")
     assert "START-HERE-Windows.bat" in text and (ROOT / "START-HERE-Windows.bat").exists()
+
+
+def test_the_readme_opens_with_the_same_copy_box_filled_by_readme_sync():
+    top = _readme_top()
+    url = _site_url()
+    assert url, "brand.env has no site address"
+    prompt = f"Read {url}install.txt and install SecuRAX for me"
+    assert re.search(r"```[^\n]*\n" + re.escape(prompt) + r"\n```", top), top
+    assert "<!-- readme:install:start -->" in top and "<!-- readme:install:end -->" in top
+    spec = importlib.util.spec_from_file_location("readme_sync_install_t", README_SYNC)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert prompt in mod.install()
+    assert f"[Website]({url})" in mod.links()
+    saved = mod._site_url
+    try:
+        mod._site_url = lambda: ""
+        assert "website/install.txt" in mod.install()
+        assert "[Documentation](docs/index.md)" in mod.links()
+    finally:
+        mod._site_url = saved
+
+
+def test_the_readme_has_a_short_badge_row_and_a_link_row_across_the_top():
+    top = _readme_top()
+    badges = [ln for ln in top.splitlines() if "img.shields.io" in ln]
+    assert 3 <= len(badges) <= 6, badges
+    row = next((ln for ln in top.splitlines() if "[Website]" in ln), "")
+    for label in ("Website", "Documentation", "Visual tour"):
+        assert f"[{label}](" in row, row
+    assert "<!-- readme:links:start -->" in top and "<!-- readme:links:end -->" in top
+
+
+def test_the_readme_shows_a_demo_image_at_the_top():
+    imgs = re.findall(r"^!\[([^\]]+)\]\((website/[^)]+)\)\s*$", _readme_top(), re.M)
+    assert imgs, "no local demo image at the top of the README"
+    for alt, src in imgs:
+        assert alt.strip() and (ROOT / src).is_file(), src
