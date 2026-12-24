@@ -13011,6 +13011,99 @@
     for (var i = 0; i < goals.length; i++) { var st = lmState(goals[i]); if (st.open) return st; }
     return null;
   }
+  /* -- The Plan tab: goals to start with, and the next 12 months, from the same systems and the same steps -- */
+  // How they will know it is done. [the words, the free words when savings cover under a month]
+  var LM_DONE = {
+    emergency: ["Done when one month of basic costs is put by.", "Done when you know where spare money is kept."],
+    debt: ["Done when one loan is paid off.", "Done when you know what each loan costs you."],
+    savings: ["Done when saving happens by itself on pay day.", "Done when you know where your money goes."],
+    skills: ["Done when you finish one short lesson and use it."],
+    network: ["Done when you have talked with four people about work."],
+    family: ["Done when you have had time together most weeks."],
+    exercise: ["Done when you have moved on most days for a month."],
+    sleep: ["Done when you get up at one time for a month."],
+    checkups: ["Done when this season\u2019s health check is done.", "Done when you have asked which checks are free."],
+    r_health: ["Done when you know what your health cover pays.", "Done when you know what care is free for you."],
+    r_legal: ["Done when your wishes are written and signed.", "Done when your list and wishes are written down."]
+  };
+  // the titles an earlier version adopted under: the same goal, never added twice
+  var LM_OLD = { emergency: ["Build emergency fund to 6 months"], debt: ["Eliminate high-interest debt"], savings: ["Lift your savings rate"],
+    r_health: ["Close the health cover gap"], skills: ["Deepen a rare, portable skill"], family: ["Deepen close relationships"],
+    network: ["Build a timezone-split network", "Reinforce your support circle"] };
+  window.gmPlanHas = function (id) {
+    if (!id || !LM_SYS[id]) return false;
+    var f = lmFind(id), names = (LM_OLD[id] || []).concat((f && f.item.sysT) || [], (SYS_WORDS[id] || {}).sysT || []);
+    return ((window.S && S.okrs) || []).some(function (o) { return o.sys === id || names.indexOf(o.o) >= 0; });
+  };
+  // Every system that fits this person and is not yet built: the chosen goals' first, then where they are furthest behind.
+  function lmPlanRank() {
+    var goals = lmGoals(), band = lmBand(), seen = {}, out = [];
+    var open = function (s) { return s && !s.built && !s.met; };
+    var best = function (a, b) { return b.score - a.score; };
+    var add = function (s) { if (open(s) && !seen[s.id]) { seen[s.id] = 1; out.push(s); } };
+    var lists = goals.map(function (g) {
+      var keep = lmObj("sys")[g];
+      return ((g === "safety" && LM_SAFETY[band]) || LM_GOALSYS[g] || []).map(function (id) { return lmSys(g === "parents" && id === "checkups" ? "health" : g, id); })
+        .filter(open).sort(function (a, b) { return (b.id === keep) - (a.id === keep) || best(a, b); });
+    });
+    for (var i = 0; i < 6; i++) lists.forEach(function (l) { add(l[i]); });
+    var retired = mineStagesOf(mineFacts()).indexOf("retired") >= 0 || lmAge() >= 67;
+    Object.keys(LM_SYS).map(function (id) {
+      if (retired && (id === "skills" || id === "network")) return null;
+      var g = id === "family" ? (lmHasKids() ? "kids" : "home") : /^(emergency|debt|savings|r_health)$/.test(id) ? "safety"
+        : /^(skills|network)$/.test(id) ? "job" : id === "r_legal" ? "kids" : "health";
+      return lmSys(g, id);
+    }).filter(open).sort(best).forEach(add);
+    return out;
+  }
+  // India first: the useful names people hear there, each explained in the same sentence. Shown only when gmPlace() is "IN".
+  // [stage, words, costs money, the system step it says again, shown when]
+  var LM_IN = [
+    [0, "If others need your pay, check you have term cover (life insurance).", false, null, "working"],
+    [0, "Open a liquid fund, a low-risk fund you can withdraw from quickly.", true, ["emergency", 2]],
+    [1, "Check each account names a nominee, the person who gets the money.", false, null],
+    [1, "Start one small monthly index fund investment (SIP).", true, null, "invest"],
+    [2, "Aim for about \u20B910 lakh of family health cover.", true, ["r_health", 5]]
+  ];
+  function lmIndiaLines() {
+    var age = lmAge(), free = lmBand() === "now", out = [];
+    if (!lmIndia() || (age !== null && age < 18)) return out;
+    LM_IN.forEach(function (l) {
+      if ((free && l[2]) || (l[4] && age !== null && age >= 60) || (l[4] === "invest" && lmCostly())) return;
+      if (l[3] && checkedArr(l[3][0].indexOf("r_") ? "k" : "r", l[3][0]).indexOf(l[3][1]) >= 0) return;
+      out.push({ stage: l[0], t: l[1], step: l[3] });
+    });
+    return out;
+  }
+  window.gmPlanView = function () {
+    var rank = lmPlanRank(), free = lmBand() === "now", q = Math.floor(new Date().getMonth() / 3);
+    var picks = rank.filter(function (s) { return !window.gmPlanHas(s.id); }).slice(0, 3).map(function (s) {
+      var d = LM_DONE[s.id];
+      return { id: s.id, t: s.f.item.sysT, kr: (free && d[1]) || d[0] };
+    });
+    // the steps still to do, one from each of the three leading systems in turn, then the others
+    var local = lmIndiaLines(), room = 12 - local.length;
+    var lines = [], queue = function (list) {
+      var todo = list.map(function (s) {
+        var left = s.steps.filter(function (i) { return s.done.indexOf(i) < 0 && !local.some(function (l) { return l.step && l.step[0] === s.id && l.step[1] === i; }); });
+        if (s.id === "checkups") left.sort(function (a, b) { return (a - q + 4) % 4 - (b - q + 4) % 4; });   // this season's first
+        return left.map(function (i) { return s.f.item.steps[i]; });
+      });
+      for (var k = 0; k < 8; k++) todo.forEach(function (t) { if (t[k] && lines.length < room) lines.push(t[k]); });
+    };
+    queue(rank.slice(0, 3)); queue(rank.slice(3));
+    // three lines a stage: the India lines keep their place, the system steps share out the rest
+    var own = [0, 1, 2, 3].map(function (i) { return local.filter(function (l) { return l.stage === i; }).map(function (l) { return l.t; }); });
+    var take = [0, 0, 0, 0], left = lines.length;
+    for (var r = 0; r < 3; r++) for (var i = 0; i < 4; i++) if (left && own[i].length + take[i] < 3) { take[i]++; left--; }
+    var stages = [], at = 0;
+    ["30 days", "60 days", "90 days", "1 year"].forEach(function (h, i) {
+      var list = own[i].concat(lines.slice(at, at + take[i]));
+      if (list.length) stages.push({ h: h, lines: list });
+      at += take[i];
+    });
+    return { picks: picks, stages: stages, top: rank.length ? rank[0].f.item.sysT : "" };
+  };
   // Every system step is one short sentence; its why is one quiet line under it.
   function lmClause(t) { return String(t); }
   function lmStepWhy(s) { var w = (s.f.item.stepWhy || [])[s.next]; return w ? '<p class="gm-lm-p">' + esc(w) + '</p>' : ""; }
@@ -18154,8 +18247,8 @@
   function callItemHTML(c) {
     var due = callDue(c), judged = !!c.outcome;
     var h = '<div class="road-col gm-call" data-call="' + esc(c.id) + '" style="margin-bottom:8px' + (due ? ";border-left:3px solid var(--gold)" : "") + '">'
-      + '<div style="font-weight:700;font-size:13px">' + esc(c.text) + '</div>'
-      + '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + esc(c.conf) + '% confident \u00b7 by ' + esc(c.date)
+      + '<div style="font-weight:700;font-size:14px">' + esc(c.text) + '</div>'
+      + '<div style="font-size:14px;color:var(--muted);margin-top:2px">' + esc(c.conf) + '% confident \u00b7 by ' + esc(c.date)
       + (judged ? " \u00b7 " + (c.outcome === "yes" ? "it happened" : "it did not") : due ? " \u00b7 did it happen?" : "") + '</div>';
     if (due) h += '<div style="display:flex;gap:8px;margin-top:8px">'
       + '<button type="button" class="btn-sm" data-call-yes="' + esc(c.id) + '" onclick="gmCallSet(\'' + esc(c.id) + '\',\'yes\')">Yes</button>'
@@ -18185,12 +18278,12 @@
     var def = new Date(); def.setDate(def.getDate() + 90);
     var h = callsStyle() + '<div class="gm-calls" role="region" aria-label="Calls journal">'
       + '<div class="cat-t" style="margin-top:0">Your calls</div>'
-      + '<div class="info">A call is one sentence: \u201cI expect X by this date\u201d, with how sure you are. When the date comes, one tap says whether it happened, so you can see how good your judgement is.</div>';
-    if (!a.length) h += '<div class="info" style="margin:8px 0">No calls yet. Try the first one: \u201cI expect a new client by 31 March\u201d at 70% \u2014 one tap will judge it when the date comes.</div>';
+      + '<div class="info">Write what you expect, and by when. Later, say if it happened.</div>';
+    if (!a.length) h += '<div class="info" style="margin:8px 0">No calls yet. Try the first one: \u201cI expect a pay rise by 31 March\u201d.</div>';
     // One open action: a call that is due is judged first; the form for a new call folds away until then.
-    var SUM = '<summary style="cursor:pointer;font-weight:800;font-size:13px">';
+    var SUM = '<summary style="cursor:pointer;font-weight:800;font-size:14px">';
     var form = '<label class="f-label" for="gmCallText">I expect\u2026</label>'
-      + '<input id="gmCallText" maxlength="200" placeholder="a new client" aria-label="What you expect">'
+      + '<input id="gmCallText" maxlength="200" placeholder="a pay rise" aria-label="What you expect">'
       + '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap" role="group" aria-label="How confident">'
       + CALL_CONFS.map(function (v) { return '<button type="button" class="btn-sm gm-call-chip' + (v === 70 ? " on" : "") + '" data-call-conf="' + v + '" aria-pressed="' + (v === 70 ? "true" : "false") + '" onclick="gmCallConf(this)">' + v + '% sure</button>'; }).join("")
       + '</div><input type="hidden" id="gmCallConf" value="70">'
@@ -18201,14 +18294,20 @@
     h += due.length
       ? list + '<details class="road-col gm-call-new" style="margin-top:8px">' + SUM + 'Make another call</summary>' + form + '</details>'
       : '<div class="road-col gm-call-new" style="margin-top:8px">' + form + '</div>' + list;
-    if (later.length) h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + later.length + ')</summary>' + later.map(callItemHTML).join("") + '</details>';
+    if (later.length) h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:14px">Later (' + later.length + ')</summary>' + later.map(callItemHTML).join("") + '</details>';
     h += callScoreHTML(a);
-    if (done.length) h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Answered (' + done.length + ')</summary>' + done.map(callItemHTML).join("") + '</details>';
+    if (done.length) h += '<details class="road-col" style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;font-size:14px">Answered (' + done.length + ')</summary>' + done.map(callItemHTML).join("") + '</details>';
     return h + '</div>';
   };
-  // The calls card sits at the top of the Plan view, directly below its hero (and before the focus moves).
+  // On the Plan tab a call whose date has come sits open near the top, under the hero; otherwise the journal is folded
+  // under one line below the next 12 months.
   if (typeof renderPlan === "function") { var _rmCalls = renderPlan; renderPlan = function (E) {
-    var h = _rmCalls(E), m = /<div class="section[^"]*"[^>]*>/.exec(h), from = m ? m.index + m[0].length : 0, k = h.indexOf('<div class="cat-t"', from);
+    var h = _rmCalls(E), due = callsLoad().some(function (c) { return !c.outcome && callDue(c); });
+    if (!due) return h.replace("<!--gm-calls-->", function () {
+      return '<details class="gm-plan-fold gm-judge"' + (window._gmJudge ? " open" : "") + ' ontoggle="window._gmJudge=this.open"><summary>Test your judgement</summary>' + gmCallsHTML() + '</details>';
+    });
+    h = h.replace("<!--gm-calls-->", "");
+    var k = h.indexOf('<div class="cat-t"');
     return k > -1 ? h.slice(0, k) + gmCallsHTML() + h.slice(k) : h.replace(/<\/div>\s*$/, gmCallsHTML() + '</div>');
   }; }
   // Today: a call whose date has come sits as one calm line above the daily three, judged in one tap where the person
