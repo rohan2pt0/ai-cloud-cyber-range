@@ -2631,7 +2631,7 @@
     var out = [];
     if (r.netYield && r.netYield < 2.5) out.push(["Yield is thin", "var(--red)",
       "Net yield under 2.5% means the flat is a leveraged bet on price appreciation, not an income asset. That is a legitimate position \u2014 but hold it deliberately, not by accident.", "yield-thin"]);
-    else if (r.netYield >= 3.5) out.push(["Yield is healthy for India", "var(--green)",
+    else if (r.netYield >= 3.5) out.push(["The rent is healthy for the price", "var(--green)",
       "Indian residential net yields cluster around 2\u20133%. Above 3.5% is genuinely good."]);
     if (r.dscr && r.dscr < 1 && (r.emiFrom || num(p.emi))) out.push(["Rent does not cover the EMI", "var(--amber)",
       "Every month you are topping up from salary. That is fine while the shortfall is small and the interest is tax-shielded \u2014 dangerous the moment income stops.", "dscr-low"]);
@@ -12525,12 +12525,48 @@
         5: ["Never keep this money in shares, provident fund or investment-linked insurance.", ""] } },
       debt: { s: { 2: ["Card debt costs a lot: pause investing, except your provident fund match.", "Clear the costly debt first."],
         3: ["Home loan above 8.5 percent? Ask two banks for a lower rate.", "A small cut adds up to lakhs."] } },
-      r_health: { s: { 2: ["Check how soon it pays for an illness you already have: three years at most.", "Many plans pay sooner."],
+      r_health: { tip: "Keep the policy, the card, the insurer's app and the claims (TPA) number in one shared folder.", s: { 2: ["Check how soon it pays for an illness you already have: three years at most.", "Many plans pay sooner."],
         4: ["Check it pays for day treatment and care before and after a hospital stay.", "Look for 60 days before and 90 after."],
         5: ["Aim for family cover of at least ₹10 lakh; a base plan plus top-up costs less.", "Big city bills are high.", { c: 1 }],
         6: ["Ask whether your parents need a separate policy of their own.", "No cover? Ask a government hospital what is free."] } },
-      r_legal: { s: { 0: ["Write one list: money, home, land, policies, shares, provident fund, online accounts.", "Your family can then find it."],
+      r_legal: { tip: "About two hours, with an online template or a local lawyer. Read it again after any big change in your family.", s: { 0: ["Write one list: money, home, land, policies, shares, provident fund, online accounts.", "Your family can then find it."],
         5: ["Register your will at the sub-registrar office; this is optional.", "It is harder to dispute.", { c: 1 }] } }
+    }
+  };
+  /* The exact name, figure or trick behind a plain step, shown under it on the system's own screen, never on Today
+     (owner 2026-12-24: plain words must not cost an Indian person the useful detail). SYS_MORE is true anywhere;
+     SYS_MORE_LOCAL[country] is used there instead of it. Same index as the step. Rules checked 2026-12-24. */
+  var SYS_MORE = {
+    savings: { 3: "About 20 to 35 of every 100 you bring home is a common share.", 5: "If the month felt comfortable, raise the amount a little." },
+    skills: { 0: "DeepLearning.AI has short courses on this.", 1: "In technology, AWS Solutions Architect Associate is one that many employers ask for.",
+      2: "Google Data Analytics on Coursera is one choice; ask Coursera for financial aid.", 3: "If you lead a team, a Scrum certificate such as PSM I is one choice.",
+      4: "Toastmasters has clubs in many cities." },
+    network: { 0: "On LinkedIn: three requests with a one-line note, and two real comments. About 15 minutes.",
+      3: "Note what they care about too, and get in touch every 60 to 90 days." },
+    exercise: { 1: "Three rounds: push-ups, 12 band pulls, 15 squats, then hold a plank for 45 seconds.", 5: "Add more once three rounds of 15 feel easy." },
+    sleep: { 4: "About 18 to 20 degrees suits most people.", 5: "Twenty minutes awake is long enough. A dull book helps." }
+  };
+  var SYS_MORE_LOCAL = {
+    IN: {
+      emergency: { 1: "Ask for a sweep-in (auto-sweep) FD. It earns the deposit rate and comes back when you need it.",
+        2: "Ask for a liquid fund. Many pay up to \u20B950,000 the same day, or 90 percent of what you hold if that is less.",
+        3: "After that, point the same monthly transfer at an index fund SIP.", 5: "That means PPF, EPF and ULIPs too." },
+      debt: { 2: "Keep putting in enough EPF to get your employer's full share.", 3: "Ask for a balance transfer quote, and count the fees too.",
+        4: "Move its full EMI to the next loan.", 5: "That includes no-cost EMI offers and buy now, pay later." },
+      savings: { 0: "Many banks let you open one on your phone. Give it a name, such as Freedom Fund.",
+        1: "Set a standing instruction for the day after your salary.", 4: "Bonus, increment, tax refund: send it on before you see it." },
+      skills: { 0: "SWAYAM, the government's site, has free courses. DeepLearning.AI has short ones.",
+        1: "In technology, AWS Solutions Architect Associate is one that many employers ask for. In accounts, Tally and GST." },
+      sleep: { 2: "A 4 pm chai can still be at work at midnight." },
+      checkups: { 0: "Ask for blood count, cholesterol, HbA1c (sugar), thyroid, vitamins D and B12, liver and kidney. Labs such as Thyrocare or Healthians can collect at home.",
+        3: "Women: add a yearly visit to a gynaecologist." },
+      r_health: { 0: "Ask for no room rent limit. A limit can cut the whole claim, not only the room bill.", 1: "It is called restoration or refill.",
+        2: "Since April 2024, insurers may make you wait 36 months at most.", 3: "Policies call these disease-wise sub-limits.",
+        5: "One way: a \u20B95 lakh family floater with a \u20B920 lakh super top-up. Compare its price with one big policy. Your own family's policy carries no GST.",
+        6: "A shared floater is priced on the oldest person, so parents on it raise the cost for all." },
+      r_legal: { 0: "Include demat, EPF, PPF and lockers.", 2: "The will calls this person the executor.",
+        4: "For most people, the law asks for two witnesses.", 5: "Registering costs little. A notary's stamp is not a must.",
+        7: "Check the nominee on bank, mutual fund, demat, EPF, PPF and insurance. A nominee often only holds the money for your heirs." }
     }
   };
   /* ── Life moments: a friend, a thinking partner and a guide ────────────
@@ -12928,7 +12964,7 @@
         if (MV && MV.base > 0) item.sysD = W.sysD + (MV.known ? " You save " + money(MV.save) + " a month, " + MV.savePct + "% of " + money(MV.base) + " that reaches you."
           : " How much you save is not known yet: say where the rest of your money goes.");
       }
-      item.principle = ""; item.plain = true; item.stepWhy = []; item.stepLater = [];
+      item.principle = ""; item.plain = true; item.stepWhy = []; item.stepLater = []; item.stepMore = [];
       var steps = item.id === "debt" && !(profOK() && (P.loans || []).length) ? null : item.steps;
       if (!steps) {
         item.steps = ["Keep away from costly debt.", "Borrow only for things likely to grow in value, not for daily spending."];
@@ -12943,10 +12979,17 @@
           if (more.fw) item.stepHelp = i;
         }
         item.stepWhy[i] = lmFill(w, c);
+        item.stepMore[i] = item.stepLater[i] || (band === "now" && more.f) || (parent && more.p) ? "" : lmMore(item.id, i, place);
         return lmFill(t, c);
       });
     });
   };
+  function lmMore(id, i, place) {
+    var local = ((SYS_MORE_LOCAL[place] || {})[id] || {})[i], any = (SYS_MORE[id] || {})[i] || "";
+    if (id === "savings" && i === 2 && window.gmFactOwn("net") && window.gmFactOwn("exp") && +P.net > 0 && +P.exp > 0)
+      return "Your costs are " + money(+P.exp) + " of the " + money(+P.net) + " that reaches you. Aim for " + money(Math.round(P.net * 0.6)) + " or less.";
+    return local || any;
+  }
   function lmFind(id) {
     var t = id.indexOf("r_") === 0 ? "r" : "k", list = t === "r" ? RISKS : KPIs;
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return { t: t, i: i, item: list[i] };
@@ -13209,7 +13252,7 @@
       + ".gm-lm-ref{display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.5;border-top:1px solid var(--border);padding-top:12px}"
       + ".gm-lm-sys{font-size:14px;line-height:1.4;color:var(--muted);margin:0 0 4px}.gm-lm-sys b{color:var(--text)}"
       + ".gm-t2 .gm-lm-sys{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:8px}.gm-lm-see{min-height:44px;margin:-10px 0;padding:0 2px;font-size:14px}"
-      + ".gm-step-why{margin:2px 0 12px 44px;font-size:13px;line-height:1.5;color:var(--muted)}"
+      + ".gm-step-why{margin:2px 0 12px 44px;font-size:13px;line-height:1.5;color:var(--muted)}.gm-step-more{margin-top:-8px}"
       + ".gm-lm-built,.gm-lm-loop{margin-top:8px}.gm-lm-loop .gm-link{min-height:44px;padding:0 4px}.gm-lm-again{color:var(--text)}"
       + "html body #sections .gm-t2 .gm-link{box-shadow:none}"
       + ".gm-lm-here{outline:2px solid var(--gold);outline-offset:4px;border-radius:8px}"
@@ -18780,11 +18823,12 @@
     var steps = document.querySelectorAll("#m_sys .step");
     for (var i = 0; i < steps.length; i++) {
       var say = [item.stepLater[i] ? "For later, when there is money to spare." : "", item.stepWhy[i] || ""].join(" ").trim();
-      if (!say) continue;
-      var p = document.createElement("p"); p.className = "gm-step-why"; p.textContent = say;
+      var hint = (item.stepMore || [])[i]; if (!say && !hint) continue;
+      var p = document.createElement("p"); p.className = "gm-step-why"; p.textContent = say || hint; if (!say) hint = "";
       var at = steps[i];   // after the step's own buttons (a reminder, a calendar), which belong right under it
       while (at.nextElementSibling && /(^|\s)step-do(\s|$)/.test(at.nextElementSibling.className)) at = at.nextElementSibling;
       at.parentNode.insertBefore(p, at.nextSibling);
+      if (hint) { var q = document.createElement("p"); q.className = "gm-step-why gm-step-more"; q.textContent = hint; p.parentNode.insertBefore(q, p.nextSibling); }
     }
   };
   // The Wednesday call (queue step-doers, slice 4): on Wednesday one calm line above the daily three names tonight's
@@ -19470,7 +19514,7 @@
         impact: function () { return { rupeesPerMonth: null, headline: "Your family inherits by your choice, not by a court's", note: "Two witnesses who inherit nothing; a lawyer makes it sound if anything is unusual.", how: "The will item is not marked as signed." }; },
         doIt: function () { return { kind: "call", label: "Signed", js: "gmEstateMark('will')" }; } }),
       fix("will-register", { title: "Register it at the sub-registrar (optional)", effort: "one form", time: "after it is signed", risk: "low", where: "IN", source: EST_SRC.will,
-        impact: function () { return { rupeesPerMonth: null, headline: "Harder to dispute, and a copy kept by the registrar", note: "Optional in India; ask your lawyer whether it helps in your case.", how: "Registration is optional under the Registration Act, 1908." }; } }),
+        impact: function () { return { rupeesPerMonth: null, headline: "Harder to dispute, and a copy kept by the registrar", note: "Optional; ask your lawyer whether it helps in your case.", how: "Registration is optional under the Registration Act, 1908." }; } }),
       fix("will-review", { title: "Review it after any big change", effort: "one call", time: "once a year, in the annual overhaul", risk: "low", source: EST_SRC.will,
         preconditions: function (c) { return !!c.will; },
         impact: function () { return { rupeesPerMonth: null, headline: "A child born, a home bought or sold, a marriage: the will keeps up", note: "Tap Reviewed today once you have read it again.", how: "The last review is over three years ago." }; },

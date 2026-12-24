@@ -6,6 +6,10 @@ exercise, sleep, health checks, health cover and the will list. Their words live
 - `SYS_WORDS`: true anywhere. Every step is one short sentence (at most 90 characters) with a short "why".
 - `SYS_LOCAL`: what differs in one country. Today only `IN` (India).
 
+- `SYS_MORE` and `SYS_MORE_LOCAL`: the exact name, figure or trick behind a step (in India: sweep-in FD, liquid fund,
+  super top-up, SWAYAM), shown small under it on the system's own screen and never on Today. When a step is made plainer,
+  its useful detail moves here; it is never dropped. `test_systems_anyone.js` lists India's, and that list only grows.
+
 ## Rules for a line
 
 1. A verb, one action, doable today or this week. No jargon, abbreviation, brand or symbol shorthand.
