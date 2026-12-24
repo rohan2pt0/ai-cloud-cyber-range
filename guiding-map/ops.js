@@ -6800,12 +6800,20 @@
       });
     });
   }
+  // gm_meta (the change times) names every key ever saved: a copy that leaves this device drops the names of what stays on it.
+  function trimMeta(blob) {
+    try {
+      var m = JSON.parse(blob.gm_meta || "null"); if (!m || typeof m !== "object") return;
+      Object.keys(m).forEach(function (k) { if (/^(gm_bk_escrow$|gm_ms_tok|gm_sync|gm_undo|gm_private_)/.test(k)) delete m[k]; }); blob.gm_meta = JSON.stringify(m);
+    } catch (e) {}
+  }
   function odBlob() {
     var blob = {};
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
       if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_ms_tok") !== 0 && k !== "gm_bk_escrow" && k.indexOf("gm_private_") !== 0) blob[k] = localStorage.getItem(k);   // the escrowed phrase goes to the estate only
     }
+    trimMeta(blob);
     return blob;
   }
   var odBusy = false, odAgain = false;
@@ -7247,6 +7255,7 @@
       var k = localStorage.key(i);
       if (k !== BK_ESC && k.indexOf("gm_ms_tok") !== 0 && k.indexOf("gm_sync_od") !== 0 && k.indexOf("gm_undo") !== 0) blob[k] = localStorage.getItem(k);   // a file never carries its own key
     }
+    trimMeta(blob);
     return blob;
   }
   window.gmExportNow = function () {

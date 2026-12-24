@@ -1,5 +1,5 @@
 // x3_10: the title names the view (owner 2026-11-18; queue experience-v3, fix 10 of 20). The browser tab, history and
-// a screen reader should hear the tab, not a fixed "The Guiding Map": after goTab('today') the title is "Today · Life OS",
+// a screen reader should hear the tab, not a fixed "The Guiding Map": after goTab('today') the title is "Today · Guiding Map",
 // and after goTab('okr') it starts with that tab's label from TABS. A chosen language uses its translated label.
 // jsdom, fake data only.
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
@@ -15,13 +15,13 @@ const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 
 setTimeout(() => {
   const w = dom.window, d = w.document;
   w.goTab("today");
-  ok("the title names Today and the app", d.title === "Today · Life OS", JSON.stringify(d.title));
+  ok("the title names Today and the app", d.title === "Today · Guiding Map", JSON.stringify(d.title));
   w.goTab("okr");
   const label = ((w.TABS || []).filter(t => t[0] === "okr")[0] || [])[1] || "";
   ok("the title starts with the tab's label from TABS", label && d.title.indexOf(label) === 0, JSON.stringify(d.title) + " vs " + JSON.stringify(label));
   w.gmSetLang("hi");
   w.goTab("today");
-  ok("a chosen language uses the translated label", d.title === "आज · Life OS", JSON.stringify(d.title));
+  ok("a chosen language uses the translated label", d.title === "आज · Guiding Map", JSON.stringify(d.title));
   console.log("x3_10 title names the view: " + P + " passed, " + F + " failed");
   if (F) { e.forEach(x => console.log("  " + x)); process.exit(1); }
   process.exit(0);

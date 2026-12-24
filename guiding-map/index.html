@@ -1414,12 +1414,12 @@ function primeSteps(E){
   var hiDebt = P.loans.filter(function(l){return l.rate>=GM_DEBT_HI;});
   var hiSum = hiDebt.reduce(function(s,l){return s+l.remaining;},0);
   return [
-   {t:"Step 0 — Spend less than you earn", d:"Left over each month: "+money(E.surplus)+"/mo "+(E.surplus>0?"\u2713":"\u2014 fix this first. Where the money goes, below, shows where to cut."), done:E.surplus>0},
+   {t:"Step 0 — Spend less than you earn", d:"Your surplus: "+money(E.surplus)+"/mo "+(E.surplus>0?"\u2713":"\u2014 fix this first. Where the money goes, below, shows where to cut."), done:E.surplus>0},
    (function(){ var V=E.mv, tgt=V&&V.starter>0?V.starter:P.exp, have=V?V.liquid:P.sav;   // one month of the one buffer, EMIs included
      return {t:"Step 1 — Set aside one month of spending", d:"Target "+money(tgt)+(V&&V.emi>0?" (a month of spending, EMIs included)":"")+". You hold "+money(have)+". It keeps a bad month from becoming a loan.", done:have>=tgt}; })(),
    (gmBizIncome()
     ? {t:"Step 2 — Pay yourself first (founder salary + tax reserve)", d:"A fixed monthly salary from the business into your personal account, and a set share of every receipt moved to a separate tax-reserve account. Business and personal money never mix. Tap to mark set up.", done:S.pdMatch, manual:true}
-    : {t:"Step 2 — Take all your employer adds", d:"Your employer may add to your EPF, NPS or company plan when you do. Check you get the full amount, then tap.", done:S.pdMatch, manual:true}),
+    : {t:"Step 2 — Take all your employer adds (EPF)", d:"Your employer may add to your EPF, NPS or company plan when you do. Check you get the full amount, then tap.", done:S.pdMatch, manual:true}),
    {t:"Step 3 — Clear costly loans (above 10% interest)", d:hiDebt.length?("Remaining: "+money(hiSum)+" across "+hiDebt.length+" loan(s). Pay the highest rate first; your Debt measure shows the order."):"No loans above 10% \u2014 clear.", done:hiDebt.length===0},
    {t:"Step 4 — Set aside "+E.emGoal+" months"+(E.emGoal>6?", as your income varies":"")+" of spending", d:"Target "+money(E.emTarget)+". Keep about 30% in savings, 30% in fixed deposits, 40% in liquid funds.", done:E.emMonths>=E.emGoal},
    (function(){ var V=E.mv;   // only the saving the person has named counts (audit F2)
@@ -14907,12 +14907,20 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       });
     });
   }
+  // gm_meta (the change times) names every key ever saved: a copy that leaves this device drops the names of what stays on it.
+  function trimMeta(blob) {
+    try {
+      var m = JSON.parse(blob.gm_meta || "null"); if (!m || typeof m !== "object") return;
+      Object.keys(m).forEach(function (k) { if (/^(gm_bk_escrow$|gm_ms_tok|gm_sync|gm_undo|gm_private_)/.test(k)) delete m[k]; }); blob.gm_meta = JSON.stringify(m);
+    } catch (e) {}
+  }
   function odBlob() {
     var blob = {};
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
       if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_ms_tok") !== 0 && k !== "gm_bk_escrow" && k.indexOf("gm_private_") !== 0) blob[k] = localStorage.getItem(k);   // the escrowed phrase goes to the estate only
     }
+    trimMeta(blob);
     return blob;
   }
   var odBusy = false, odAgain = false;
@@ -15354,6 +15362,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var k = localStorage.key(i);
       if (k !== BK_ESC && k.indexOf("gm_ms_tok") !== 0 && k.indexOf("gm_sync_od") !== 0 && k.indexOf("gm_undo") !== 0) blob[k] = localStorage.getItem(k);   // a file never carries its own key
     }
+    trimMeta(blob);
     return blob;
   }
   window.gmExportNow = function () {
