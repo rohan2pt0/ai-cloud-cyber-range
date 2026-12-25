@@ -3,14 +3,26 @@
 # a read-only disk; the job goes RED when a person should look. Static triage by heuristics, not a verdict: see docs/securax/43.
 name: supply-chain-watch
 on:
-  schedule: [{ cron: "41 5 * * 1" }]
+  schedule:
+    - cron: "41 5 * * 1"     # Mondays: the full watch
+    - cron: "23 5 * * *"     # daily: known holes in what we pin (under a minute; red when one is high or critical)
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  holes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with: { persist-credentials: false }
+      - run: python3 tools/vuln_check.py | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash        # with pipefail, so a hole turns the job red
+
   watch:
+    if: github.event.schedule != '23 5 * * *'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
