@@ -30,12 +30,17 @@ const Fb = boot({ gm_facts: { stage: "retired" }, gm_mine_done: true }), Gb = bo
 setTimeout(() => {
   // A: a new person sees one sheet with all five questions, and finishes with Student + four No.
   const wa = A.window, da = wa.document, sheet = () => da.getElementById("gmMineSheet");
-  ok("a new person sees Make it yours", !!sheet() && /Make it yours/.test(sheet().textContent) && /Five taps/.test(sheet().textContent), sheet() ? sheet().textContent.slice(0, 120) : "no sheet");
-  ok("it asks all five things on one screen", !!sheet() && sheet().querySelectorAll("[data-mine]").length === 5);
+  ok("a new person sees Make it yours", !!sheet() && /Make it yours/.test(sheet().textContent) && /1 of 5/.test(sheet().textContent), sheet() ? sheet().textContent.slice(0, 120) : "no sheet");
+  // One question at a time since 2026-12-25 (owner: usable before 30 Dec): a short sheet, and Yes or No moves on by itself.
+  const shown = (doc) => [...doc.querySelectorAll("#gmMineSheet [data-mine]")].filter(x => !x.hidden).map(x => x.getAttribute("data-mine")).join();
+  ok("it asks one thing at a time, of five", !!sheet() && sheet().querySelectorAll("[data-mine]").length === 5 && shown(da) === "stage", shown(da));
   ok("the role question invites more than one", !!sheet() && /What describes you\? Pick all that apply/.test(sheet().textContent) && /You can pick more than one/.test(sheet().textContent));
   ok("tapping Student works", tap(wa, "stage", "student"));
-  ["partner", "kids", "home", "parents"].forEach(k => ok("tapping No for " + k + " works", tap(wa, k, "no")));
   da.querySelector("#gmMineSheet .gm-mine-done").click();
+  ok("Next brings the second question", shown(da) === "partner" && /2 of 5/.test(sheet().textContent), shown(da));
+  tap(wa, "partner", "yes"); da.querySelector("#gmMineSheet .gm-mine-back").click();
+  ok("Back returns to the question before, with its answer", shown(da) === "partner" && da.querySelector('#gmMineSheet [data-mine="partner"] [data-v="yes"]').getAttribute("aria-pressed") === "true", shown(da));
+  ["partner", "kids", "home", "parents"].forEach(k => { ok("only " + k + " is asked now", shown(da) === k, shown(da)); ok("tapping No for " + k + " works and moves on", tap(wa, k, "no")); });
   const fa = facts(wa);
   ok("finishing saves the stage and every answer", fa.stage === "student" && fa.salaried === false && fa.business === false
     && fa.partner === false && fa.kids === false && fa.home === false && fa.parents === false, JSON.stringify(fa));
@@ -102,12 +107,13 @@ setTimeout(() => {
   const wc = C.window, dc = wc.document;
   ok("a second new person sees the sheet", !!dc.getElementById("gmMineSheet"));
   tap(wc, "stage", "salaried"); tap(wc, "partner", "yes");
-  dc.querySelector("#gmMineSheet .gm-mine-done").click();
+  dc.querySelector("#gmMineSheet .gm-mine-done2").click();
+  ok("the rest can wait: That's enough opens the day", !dc.getElementById("gmMineSheet"));
   wc.gmMenu();
   const yourLife = [...dc.querySelectorAll("#gmOverlay button")].find(b => /Your life/.test(b.textContent));
   ok("the Menu offers Your life", !!yourLife);
   if (yourLife) yourLife.click();
-  ok("Your life reopens the same sheet", !!dc.getElementById("gmMineSheet"));
+  ok("Your life reopens the same sheet, all five in view", !!dc.getElementById("gmMineSheet") && shown(dc).split(",").length === 5);
   const st = dc.querySelector('#gmMineSheet [data-mine="stage"] [data-v="salaried"]');
   const pa = dc.querySelector('#gmMineSheet [data-mine="partner"] [data-v="yes"]');
   ok("it remembers the stage", st && st.getAttribute("aria-pressed") === "true");

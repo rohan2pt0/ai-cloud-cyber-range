@@ -1,0 +1,1 @@
+Usable every day: a phone's first screen now holds the greeting, the one next step and the daily three; the first start asks one thing at a time over the app (six taps, no scrolling); Money takes Ask's place on the bottom bar, because Ask answers only while a laptop is on; logging a spend brings you back where you were (test_daily_use).
