@@ -19845,7 +19845,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var h = '<div class="section active">' + window.gmPackHTML() + (lead ? card : "")
       + (hc ? heroHTML(rs(hc / 12), "/mo", "Your honest monthly package", "") : cw ? heroHTML(rs(cw), "/mo", "What reaches you each month", "") : "")
       + '<div class="sec-t">\u{1F4BC} Career compass</div>'
-      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn-sm" style="min-height:44px;' + (lead ? "background:var(--cardAlt);color:var(--text)" : "background:var(--gold);color:#0d1f35") + '" data-gm="gmCarAdd">+ Add an offer</button></div>';
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn-sm" style="min-height:44px;' + (lead ? "background:var(--cardAlt);color:var(--text)" : "background:var(--gold);color:#0d1f35") + '" data-gm="gmCarAdd">+ Add an offer</button><button class="btn-sm" style="min-height:44px;background:var(--cardAlt);color:var(--text)" data-gm="gmWorkTab">Find work</button></div>';
 
     // offers: no table until there is an offer
     h += '<div style="font-weight:800;font-size:14px;margin:14px 0 2px;color:var(--text)">Your options</div>';
@@ -28696,7 +28696,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (+f.gap > 0) rows.push(rowHTML("If pay stops, savings last", f.runway >= 99 ? "no gap" : one(f.runway) + " months"));
     if (+f.offers) rows.push(rowHTML(f.offers === 1 ? "One offer to weigh" : f.offers + " offers to weigh", ""));
     var inner = sec.innerHTML.replace(/^\s+/, "");
-    var add = (!lead && next.act.gm === "gmCarAdd" ? "" : quiet("gmCarAdd", "Add an offer")) + quiet("gmWorkTab", "Find work");
+    var add = !lead && next.act.gm === "gmCarAdd" ? "" : quiet("gmCarAdd", "Add an offer");
     var ps = parts(inner, [["gm-car-ladder", "your path"], ["gm-car-nums", "your numbers"], ["gm-car-worst", "worst cases"], ["gm-car-in", "today's work"],
       ["gm-car-gaps", "what the next step needs"], ["gm-car-plan", "the plan"]]);
     if (!ps.length) ps = ["the full compass"];

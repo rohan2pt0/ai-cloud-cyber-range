@@ -50,7 +50,7 @@ Plan anchors: `N` notice given, `L` last day, `J` joining day; the number is day
 
 ## Find work
 
-**More, then Find work** (or the button on Career) takes a person from a resume to an offer, one next step at a time.
+**More, then Find work** (or the button inside Career) takes a person from a resume to an offer, one next step at a time.
 
 1. **Say where you are now.** No job, on contract, permanent, own work or studying. The same offer is judged differently for each.
 2. **Bring your resume once.** Paste it or choose a Word file. Nine plain checks say what employers' software may not read, and the fix. Save it as a clean PDF or a LaTeX file.
