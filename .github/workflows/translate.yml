@@ -1,0 +1,93 @@
+# Every word of the app in every language, without a person copying text by hand (owner 2026-12-25). Once a day, and by hand:
+# list the app's English in a real browser, let Gemini translate only what is new or missing, keep only what code accepts
+# (tools/translate_ui.py), and open ONE pull request. The full test suite then decides, as for any change.
+#
+# How it stays safe: only the app's public English is sent, never a person's data. The job that holds the Gemini key has no
+# write token; the job that can write has no key. Words a person reviewed are locked (guiding-map/i18n/reviewed.json).
+name: translate
+on:
+  workflow_dispatch:
+    inputs:
+      lang: { description: "Languages, comma-separated (empty = all)", required: false, default: "" }
+      limit: { description: "At most this many texts per language", required: false, default: "600" }
+  schedule: [{ cron: "37 21 * * *" }]     # 03:07 IST
+
+permissions:
+  contents: read
+
+concurrency:
+  group: translate
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      changed: ${{ steps.out.outputs.changed }}
+    steps:
+      - name: "One translation at a time: is a pull request still open?"
+        id: open
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          n="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" -q '[.[] | select(.head.ref | startswith("translate/"))] | length')"
+          echo "n=$n" >> "$GITHUB_OUTPUT"; [ "$n" = 0 ] || echo "A translation is still waiting to merge: nothing to do." >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.open.outputs.n == '0'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with: { persist-credentials: false }
+      - if: steps.open.outputs.n == '0'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: { python-version: "3.12" }
+      - name: "List the app's English"
+        if: steps.open.outputs.n == '0'
+        run: |
+          python3 -m pip install --quiet playwright && python3 -m playwright install --with-deps chromium >/dev/null
+          python3 tools/translate_ui.py scan && python3 tools/translate_ui.py plan
+      - name: "Translate what is missing"
+        if: steps.open.outputs.n == '0'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LANGS: ${{ inputs.lang || 'mr,hi,gu' }}
+          LIMIT: ${{ inputs.limit || '600' }}
+        run: |
+          set -o pipefail
+          python3 tools/translate_ui.py run --lang "$LANGS" --limit "$LIMIT" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: "Build the app and pack the change"
+        id: out
+        if: steps.open.outputs.n == '0'
+        run: |
+          node guiding-map/build.js >/dev/null
+          if git diff --quiet -- 'guiding-map/i18n/lifeos.??.json'; then echo "changed=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+          git diff --binary -- guiding-map > "$RUNNER_TEMP/words.patch"
+      - if: steps.out.outputs.changed == '1'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with: { name: words, path: "${{ runner.temp }}/words.patch" }
+
+  publish:
+    needs: draft
+    if: needs.draft.outputs.changed == '1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with: { name: words, path: "${{ runner.temp }}" }
+      - name: "Open the pull request and start its checks"
+        run: |
+          git config user.name "SecuRAX translate"; git config user.email "translate@securax.local"
+          br="translate/$GITHUB_RUN_ID"; git checkout -q -b "$br" && git apply "$RUNNER_TEMP/words.patch"
+          echo "More of Guiding Map reads in Marathi, Hindi and Gujarati (machine drafts, checked by code)." > "changes/translate-$GITHUB_RUN_ID.md"
+          git add guiding-map changes && git commit -q -m "translate: new words in Marathi, Hindi and Gujarati" -m "Assisted-by: SecuRAX open models" && git push -q -u origin "$br"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" -f title="translate: new words in Marathi, Hindi and Gujarati" -f head="$br" -f base=main \
+            -f body="Drafted by Gemini from the app's public English and kept only where code accepted it (tools/translate_ui.py). Reviewed words are untouched. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -q .html_url >> "$GITHUB_STEP_SUMMARY"
+          for wf in devsecops.yml e2e.yml; do gh workflow run "$wf" --ref "$br" || true; done
