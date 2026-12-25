@@ -61,11 +61,11 @@ jobs:
           helm lint gitops/charts/tenant
           for tier in small medium large; do
             helm template t gitops/charts/tenant --set tenant.id=acme --set tier=$tier --set oidcGroup=acme-staff \
-              | kubeconform -strict -summary -ignore-missing-schemas
+              | lifecycle/kube_check.sh          # tries again if a schema's download fails, never if a manifest is wrong
           done
       - name: Shared router + Argo applications are schema-valid; router manifest matches the shipped baseline
         run: |
-          kubeconform -strict -summary -ignore-missing-schemas gitops/core gitops/platform gitops/bootstrap gitops/metering gitops/root-app.yaml
+          lifecycle/kube_check.sh gitops/core gitops/platform gitops/bootstrap gitops/metering gitops/root-app.yaml
           python3 lifecycle/render_core.py --check
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with: { python-version: "3.12" }
