@@ -4330,8 +4330,8 @@
       "ask": "Owner 2026-11-30: the Money tab, like Property, must be calm at a glance; it is about 5,000 px on a phone, three blocks alone 3,400 px",
       "added": "2026-11-30",
       "due": "2026-12-10",
-      "state": "open",
-      "next": "Slice 1 with the open models: Where your money went, What you really spend and Two of you each show one summary line with its key rupee figure and fold the rest; test194."
+      "state": "done",
+      "next": "Done: measured 2026-12-24 at 412 px, the tab is one screen (one number, one action, the rest under More); its money steps are now in everyday words. Slice 1 with the open models: Where your money went, What you really spend and Two of you each show one summary line with its key rupee figure and fold the rest; test194."
     },
     {
       "id": "native-reminders",
@@ -5612,6 +5612,19 @@
       "due": "2027-06-30",
       "state": "open",
       "next": "The rail exists: gmPlace() (their choice, then the country they gave, then the device's time zone) and SYS_LOCAL / SYS_MORE_LOCAL, one table per country. Order: (1) complete the Hindi, Marathi and Gujarati words of the goal systems, checked by a native reader; (2) offer a language in one line, once, and never switch by itself; (3) a second country only when ten real people there use the app, chosen by where they are, with a local reader checking every line. A move or a holiday asks before anything changes; the app never says 'in India'."
+    },
+    {
+      "id": "private-repo-minutes",
+      "ask": "Owner 2026-12-23: the repository will be made private later. Private repositories have a monthly allowance of build minutes, so the builds must fit before the switch",
+      "added": "2026-12-24",
+      "due": "2027-01-31",
+      "state": "open",
+      "next": "Measured 2026-12-24, minutes per release on main: e2e 76, devsecops 44, lifecycle 6, docs 4, webkit 2, after about the same again on the pull request. First cut, only when the switch is near: drop the push trigger from e2e.yml (the nightly run keeps main covered). Then merge-green's 10-minute schedule and the hourly dispatch, since each run is billed as at least one minute. Free while public, so nothing is cut today.",
+      "rre": [
+        2,
+        3,
+        4
+      ]
     }
   ]
 }
