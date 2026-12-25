@@ -14935,7 +14935,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       return bkGraph(a0, "/me/drive/special/approot:/" + name + ":/content", { method: "PUT", headers: { "Content-Type": "application/json" }, body: x[1] })
         .then(function (r) { if (!r.ok) throw new Error(r.status === 507 ? "your OneDrive is full" : "OneDrive answered " + r.status); return x[1].length; });
     }).then(function (size) {
-      var s = { at: nowSrv(), fp: fp, name: name, size: size, kept: st.kept || 1, phrase: (made || st.phrase === "new") && !G("gm_bk_confirmed", null) ? "new" : "ok", proven: st.proven, provenAt: st.provenAt };
+      var s = { at: nowSrv(), fp: fp, name: name, size: size, kept: st.kept || 1, phrase: (made || st.phrase === "new") && !G("gm_bk_confirmed", null) ? "new" : "ok", provenAt: st.provenAt };
+      if (st.proofErr || st.proofDue) s.proofDue = true;   // the last test failed: this fresh copy is tested at once
       S_("gm_ms_bk", s); S_("gm_ms_backup", ymd()); localStorage.removeItem("gm_ms_backup_fail");
       gmTouch("Backup saved, encrypted", "your OneDrive");
       return bkPrune(a0, name).then(function (n) { s.kept = n; S_("gm_ms_bk", s); }, function () {});
@@ -14943,6 +14944,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       bkBusy = false; localStorage.removeItem("gm_ms_bk_lease");
       if (why === "now") gmToast("Backed up to your OneDrive, encrypted.");
       if (window.renderAll) renderAll();
+      if (why !== "hidden") gmBkProve();     // a page being put away may be frozen part-way: the test waits for the next opening
       return true;
     }, function (e) {
       bkBusy = false; localStorage.removeItem("gm_ms_bk_lease");
@@ -14951,6 +14953,44 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       return false;
     });
   };
+  /* The monthly restore test (slice 3, queue backup-restore-drill): a backup nobody has opened is a hope, not a backup. Once a
+     month, and again after a failed test, the newest copy is fetched back from OneDrive and opened with this device's phrase, in
+     memory only: nothing on the device is replaced and nobody is asked anything. No network, or OneDrive not answering, proves
+     nothing either way, so it stays silent and tries at the next opening. A copy that will not open, or that lacks the person's
+     own profile, is told plainly, with the one thing that fixes it: a fresh backup, which is then tested at once. */
+  var BK_PROVE = 30 * 864e5, bkProving = false;
+  window.gmBkProve = function () {
+    var t = msTok(), st = bkState(), phrase = G(BK_PH, null);
+    if (bkProving || bkBusy || !t || t.stale || !msCfg() || !st.at || !phrase || !(window.crypto && crypto.subtle)) return Promise.resolve(null);
+    if (typeof window.gmIsLocked === "function" && window.gmIsLocked()) return Promise.resolve(null);
+    if (st.provenAt && !st.proofErr && !st.proofDue && nowSrv() - st.provenAt < BK_PROVE) return Promise.resolve(null);
+    bkProving = true;
+    var name = "", bad = "";
+    return msToken().then(function (a) {
+      return bkList(a).then(function (fs) {
+        if (!fs.length) { bad = "there is no backup in your OneDrive any more"; return; }
+        name = fs[0].name;
+        return bkGraph(a, "/me/drive/items/" + encodeURIComponent(fs[0].id) + "/content").then(function (r) {
+          if (!r.ok) throw new Error("OneDrive answered " + r.status);
+          return r.text();
+        }).then(function (text) {
+          var env = null; try { env = JSON.parse(text); } catch (e) {}
+          if (!env || env.kind !== "securax-life-os-backup" || !env.salt || !env.ct) { bad = "the file is damaged"; return; }
+          return gmBackupOpen(env, phrase).then(function (blob) {
+            if (!gmBkRestorePlan(blob).keys.length || (localStorage.getItem("sovP") && typeof blob.sovP !== "string")) bad = "your own details are missing from it";
+          }, function () { bad = "it does not open with the backup phrase on this device"; });
+        });
+      });
+    }).then(function () {
+      bkProving = false;
+      var s = bkState(); delete s.proofErr; delete s.proofDue;
+      if (bad) s.proofErr = bad; else { s.provenAt = nowSrv(); gmTouch("Tested that the backup from " + bkNameDay(name) + " opens", "your OneDrive"); }
+      S_("gm_ms_bk", s);
+      if (window.renderAll) renderAll();
+      return !bad;
+    }, function () { bkProving = false; return null; });
+  };
+
   // the old name, kept for the buttons and panels that call it
   window.gmMsBackup = function (silent) { return gmBkAuto(silent ? "open" : "now"); };
   function bkWire() {
@@ -14985,6 +15025,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (G("gm_ms_needs_signin", false) === true || t.stale) return { s: "signin", st: st };
     if (st.phrase === "new" && !G("gm_bk_confirmed", null)) return { s: "phrase", st: st };
     if (st.err && (!st.at || (st.errAt || 0) > st.at)) return { s: "err", st: st };
+    if (st.at && st.proofErr) return { s: "proof", st: st };
     return { s: st.at ? "ok" : "none", st: st };
   };
   // tone: true = healthy (green), null = needs a look soon (amber), false = needs you now (red); always with a word too
@@ -15002,12 +15043,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       line: last + " A new phone needs this phrase to open them.", btn: "Save your backup phrase", fn: "gmBkPhraseDlg()" };
     else if (b.s === "err") v = { tone: age === null || age > 3 ? false : null, word: "Needs a look", title: "The last backup did not go through",
       line: "OneDrive said: " + esc(String(st.err).slice(0, 120)) + ". " + (good || "No backup yet."), btn: "Back up now", fn: "gmBkAuto('now')" };
+    else if (b.s === "proof") v = { tone: false, word: "Needs a fresh copy", title: "Your newest backup did not pass its test",
+      line: "A new phone could not use it: " + esc(String(st.proofErr).slice(0, 120)) + ". Your data on this device is safe. One tap makes a fresh copy and tests it.", btn: "Back up now", fn: "gmBkAuto('now')" };
     else if (b.s === "none") v = { tone: null, word: "Starting", title: "The first backup is on its way",
       line: "It runs by itself in a moment, or now if you like.", btn: "Back up now", fn: "gmBkAuto('now')" };
     else v = { tone: age > 3 ? null : true, word: age > 3 ? "Behind" : "Healthy", title: age > 3 ? "Backups have fallen behind" : "Backed up to your OneDrive",
       line: last + " Sealed on this device: Microsoft holds only scrambled data.", btn: "Back up now", fn: "gmBkAuto('now')" };
     v.s = b.s;
-    if (st.provenAt) v.proven = "Last proven restore: " + bkDay(st.provenAt) + ".";
+    if (st.provenAt) v.proven = v.s === "proof" ? "It last passed on " + bkDay(st.provenAt) + "." : "Tested on " + bkDay(st.provenAt) + ": it opens.";
     return v;
   };
   function bkCol(tone) { return tone === true ? "var(--green)" : tone === false ? "var(--red)" : "var(--amber)"; }
@@ -15027,11 +15070,17 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   }
   // Today hears about backups only when the person is needed: the phrase to save, a failure with no good copy for days,
   // or a stale sign-in the Microsoft line above does not already cover. Never a scare: one calm line and one button.
+  function bkNeeds(v) { return v.s === "phrase" || v.s === "proof" || (v.s === "err" && v.tone === false) || (v.s === "signin" && G("gm_ms_needs_signin", false) !== true); }
+  // the same need as a candidate for calm Today's one next step (it never showed there before 2026-12-25); null when all is well
+  window.gmBkCand = function () {
+    if (!msCfg()) return null;
+    var v = gmBkView(); if (!bkNeeds(v)) return null;
+    return { id: "backup", score: v.tone === false ? 87 : 70, text: v.title, why: v.line, btn: v.btn, act: v.fn };
+  };
   function bkTodayHTML() {
     if (!msCfg()) return "";
     var v = gmBkView();
-    var need = v.s === "phrase" || (v.s === "err" && v.tone === false) || (v.s === "signin" && G("gm_ms_needs_signin", false) !== true);
-    if (!need) return "";
+    if (!bkNeeds(v)) return "";
     return '<div class="gm-bk-today" style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
       + '<div style="flex:1;font-size:13px;line-height:1.5"><b>' + v.title + '.</b> ' + v.line + '</div>' + bkBtn(v) + '</div>';
   }
@@ -21855,7 +21904,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return c;
   }
   // What will not wait: something overdue, due today or nearly so, and changes that live only on this phone.
-  function lmUrgent(x) { return /^(ib|cu)-|^unsaved$/.test(String(x.id)); }
+  function lmUrgent(x) { return /^(ib|cu)-|^(unsaved|backup)$/.test(String(x.id)); }
   function lmGoalRowHTML() {
     var goals = lmGoals(); if (!goals.length) return "";
     var st = lmLead(), h = "";
@@ -23534,6 +23583,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var days = t2UnsavedDays();
     if (days !== null) c.push({ id: "unsaved", score: 88, text: days + " days of changes live only on this phone.", why: "One tap saves a copy you can restore on any device.",
       btn: "Save a copy", gm: "gmExportNow", unsaved: days });
+    try { var bk = gmBkCand(); if (bk) c.push(bk); } catch (e) {}   // a backup that failed, or its phrase not saved yet
     // a money drift, said in rupees-free plain words; the diagnosis waits under How we worked this out
     try {
       if (!inRecovery()) {
@@ -24732,7 +24782,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     gmAccessPair();
     gmOdSync();
     // The daily OneDrive backup takes itself (the old text said "automatically" but it only ran on a button press)
-    if (msTok()) setTimeout(function () { gmBkAuto("open"); }, 8000);   // when due: data changed and 6 hours or a new day
+    if (msTok()) setTimeout(function () { gmBkAuto("open").then(function () { return gmBkProve(); }); }, 8000);   // when due: data changed and 6 hours or a new day
     if (window.renderAll) renderAll();
     // A home-screen shortcut (?do=ex|mf|fm|note): act once, then drop it from the address so a reload does not repeat it
     // A move link from the person's laptop (gmMoveInvite): ask first, seal only on Yes (mv-s3; review 2026-12-03).

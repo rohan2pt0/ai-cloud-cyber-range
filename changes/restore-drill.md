@@ -1,0 +1,1 @@
+Once a month the Life OS fetches the newest OneDrive backup and really opens it, as a new phone would, without changing anything; the Backups card says when it last passed, and a copy that does not open is told plainly with one tap to make and test a fresh one, and backup trouble can now be calm Today's one next step, which it never was (test_restore_drill).
