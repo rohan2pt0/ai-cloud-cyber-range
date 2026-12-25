@@ -1760,7 +1760,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     upgrade(doc.body);
     try { new MutationObserver(function (ms) { ms.forEach(function (m) { for (var k = 0; k < m.addedNodes.length; k++) if (m.addedNodes[k].nodeType === 1) upgrade(m.addedNodes[k]); }); }).observe(doc.body, { childList: true, subtree: true }); } catch (e) {}
   }
-  if (doc.body) watch(); else doc.addEventListener("DOMContentLoaded", watch);
+  (window.gmAfterOpen || function (f) { f(); })(function () { if (doc.body) watch(); else doc.addEventListener("DOMContentLoaded", watch); });   /* not while the opening film plays (index.html) */
 
   window.SXGold = { stack: stack, shade: shade, lightDir: lightDir, upgrade: upgrade };
 })();
@@ -2056,7 +2056,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     new MutationObserver(function () { soon(); }).observe(doc.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
   if (/jsdom/i.test(navigator.userAgent || "")) return;   // a test DOM: the CSS look stays, nothing to light
-  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0);
+  (window.gmAfterOpen || function (f) { f(); })(function () { if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0); });   /* not while the opening film plays (index.html) */
 })();
 /* SXQR: a small QR code encoder, built into every SecuRAX app (reuse-first). No dependency and no network: a pairing code is
    drawn on the device that made it, never sent to a QR web service. Byte mode, error correction M, versions 1 to 10 (up to
@@ -2363,7 +2363,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     doc.addEventListener("pointerdown", kick, { passive: true });
     window.addEventListener("resize", function () { live.forEach(function (st) { layout(st); draw(st, performance.now()); }); });
   }
-  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0);
+  (window.gmAfterOpen || function (f) { f(); })(function () { if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0); });   /* not while the opening film plays (index.html) */
 })();
 /* SecuRAX shared sea (reuse-first; natures-design, signature-perfect; owner 2026-11-24: "breathe with the ocean").
    One engine behind the box-breathing pacer: a live sea whose long swell rises with the in-breath, holds, falls with the
@@ -4156,7 +4156,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     return { az0: S.az0, a0: S.a0, vfov: S.vfov, sun: sunInView(S, st), gw: gw, gh: gh, mask: S.mask, px: S.limg.data, state: st, caption: caption(st) };
   };
   API.sunColour = sunColour; API.preetham = preetham; API.mountLive = liveMount;
-  if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0); }
+  if (typeof document !== "undefined") { (window.gmAfterOpen || function (f) { f(); })(function () { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0); });   /* not while the opening film plays (index.html) */ }
 
   // The gold seal for a lock or a hero: a polished turning ring, a breathing glow, a line-drawn padlock with a glowing
   // keyhole. Its look is .sx-seal in shared/lux.css. Decoration only (aria-hidden).
@@ -5314,7 +5314,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
       new MutationObserver(function () { if (!pending) pending = setTimeout(go, 40); }).observe(document.documentElement, { childList: true, subtree: true });
       document.addEventListener("visibilitychange", function () { if (!document.hidden) loopStart(); });
       new MutationObserver(function () { vessels.forEach(function (x) { readTheme(x); render(x); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else setTimeout(go, 0);
+      (window.gmAfterOpen || function (f) { f(); })(function () { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else setTimeout(go, 0); });   /* not while the opening film plays (index.html) */
     }
   } catch (e) {}
 })();

@@ -228,15 +228,20 @@
      lighter on a phone than on a wide screen; a tap skips it. A soft sound of our own (tools/first_light_sound.py) opens as the sun
      breaks, where the browser allows it (an installed app); Settings turns it off, and it is silent when less motion is asked for. If the film has not started
      within 1.1 s (2 s once the app is on the device; an old browser, a data saver, a first visit on a slow line), three pictures of the same place play the
-     sunrise instead; the first is inside the page. A point shows under the name for each of today's three small things done.
+     sunrise instead; the first is inside the page. Three points under the name are today's three small things (gold when done); they
+     light on the three glass notes, then one after another while the app gets ready.
+     The film has the phone to itself (owner 2026-12-25: "lagging a lot"): until the sun is up the page behind is not drawn, its
+     animation frames wait, and its skies and metals start afterwards (gmAfterOpen). The scene then melts into the app once the
+     app answers quickly again. A phone that still drops frames gets a lighter film the next time.
      In the page only opacity and transform move. The scene sits outside the body, above both veils, shows no private word, and
-     shows no point when the app is locked. --x, --y: where the sun of the picture lands on this screen. -->
-<style>#gmOpen{--k:1s;--d:1.1s;--u:max(100vw/1440,100vh/3120);--x:calc(50% - 2*var(--u));--y:calc(55% - 26*var(--u));position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#05070e}
-#gmOpen.again{--k:.62s}
+     lights no point when the app is locked. --x, --y: where the sun of the picture lands on this screen. -->
+<style>#gmOpen{--k:1.25s;--d:1.1s;--u:max(100vw/1440,100vh/3120);--x:calc(50% - 2*var(--u));--y:calc(55% - 26*var(--u));position:fixed;inset:0;z-index:2147483000;overflow:hidden;background:#05070e}
+html.gm-film body>*{visibility:hidden!important}
 html.gm-opening{overflow:hidden!important;scrollbar-width:none;background:#05070e}
-#gmOpen.out{pointer-events:none;animation:gmoOut .5s ease-in forwards}
+#gmOpen.out{pointer-events:none;animation:gmoOut 1.15s cubic-bezier(.45,0,.3,1) forwards}
 #gmOpen .v,#gmOpen .v>i{position:absolute;inset:0}
-#gmOpen .film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+#gmOpen .film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;transform-origin:var(--x) var(--y)}
+#gmOpen.kept .v>i{display:none}#gmOpen.on{--y:calc(55% - 77*var(--u))}
 #gmOpen .v{transform-origin:var(--x) var(--y);transform:scale(1.8);animation:gmoMove calc(2.2*var(--k)) cubic-bezier(.4,.1,.2,1) var(--d) forwards}
 #gmOpen .v>i{opacity:0;background:50% 55%/cover no-repeat;animation:gmoIn calc(.55*var(--k)) ease-out calc(.12*var(--k) + var(--d)) forwards}
 #gmOpen .night{background-image:url(first-night.webp),url(data:image/webp;base64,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)!important}
@@ -245,57 +250,68 @@ html.gm-opening{overflow:hidden!important;scrollbar-width:none;background:#05070
 #gmOpen .sun{position:absolute;left:var(--x);top:var(--y);width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;opacity:0;transform:scale(.05);background:radial-gradient(closest-side,#fff 0,rgba(255,244,222,.95) 7%,rgba(255,214,150,.5) 20%,rgba(255,178,104,.2) 42%,rgba(255,160,90,.06) 70%,transparent);animation:gmoRise calc(1.5*var(--k)) cubic-bezier(.3,.6,.3,1) calc(.75*var(--k) + var(--d)) forwards}
 #gmOpen .ray{position:absolute;left:var(--x);top:var(--y);width:150vmin;height:3px;margin:-1.5px 0 0 -75vmin;opacity:0;transform:scaleX(.02);background:radial-gradient(closest-side,rgba(255,250,240,.95),rgba(150,190,255,.5) 45%,transparent);animation:gmoRay calc(1.4*var(--k)) ease-out calc(.72*var(--k) + var(--d)) forwards}
 #gmOpen .name{position:absolute;left:0;right:0;top:25%;text-align:center;color:#f5f5f7;font:300 clamp(34px,5vmin,54px)/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.02em;opacity:0;transform:translateY(14px);text-shadow:0 1px 14px rgba(5,7,14,.8)}
-#gmOpen .name{animation:gmoName calc(.8*var(--k)) cubic-bezier(.2,.7,.3,1) calc(1.2*var(--k) + var(--d)) forwards}#gmOpen.on .name{animation:gmoTitle .8s cubic-bezier(.2,.7,.3,1) 1.35s forwards}
+#gmOpen .name{animation:gmoName calc(.8*var(--k)) cubic-bezier(.2,.7,.3,1) calc(1.2*var(--k) + var(--d)) forwards}#gmOpen.on .name{animation:gmoTitle 1.1s cubic-bezier(.2,.6,.3,1) 1.35s forwards}
 #gmOpen .v,#gmOpen .sun,#gmOpen .name{will-change:transform,opacity}
-#gmOpen.pics{--d:0s}#gmOpen.on .v{animation:none;transform:none;z-index:1}#gmOpen.on .v>*{animation:none}#gmOpen .name{z-index:2}
+#gmOpen.pics{--d:0s}#gmOpen.on .v{animation:none;transform:none;z-index:1}#gmOpen.on .v>*{animation:none}#gmOpen.on .sun{animation:gmoBreathe 2.6s ease-in-out 3.9s infinite alternate}#gmOpen .name{z-index:2}
 #gmOpen .hi{display:block;margin-top:10px;font-size:max(17px,.5em);font-weight:400;letter-spacing:0;color:#ffe2b8}
 #gmOpen .pts{display:flex;justify-content:center;gap:12px;margin-top:18px}
-#gmOpen .lamp{width:6px;height:6px;border-radius:50%;background:#ffd9a0;box-shadow:0 0 10px 2px rgba(255,190,110,.6)}
-#gmOpen.out .sun{opacity:1;animation:gmoFlood .5s ease-in forwards}
+#gmOpen .lamp{width:7px;height:7px;border-radius:50%;background:#fff;opacity:0;animation:gmoLamp 1.8s ease-in-out infinite}
+#gmOpen .lamp.on{background:#ffd9a0;box-shadow:0 0 12px 3px rgba(255,190,110,.65)}
+#gmOpen .lamp:nth-child(1){animation-delay:var(--n,2.03s)}#gmOpen .lamp:nth-child(2){animation-delay:calc(var(--n,2.03s) + .3s)}#gmOpen .lamp:nth-child(3){animation-delay:calc(var(--n,2.03s) + .6s)}
+#gmOpen.out .sun{animation:gmoFlood 1.15s cubic-bezier(.45,0,.3,1) forwards}#gmOpen.out .film{animation:gmoNear 1.15s cubic-bezier(.45,0,.3,1) forwards}#gmOpen.out .name{opacity:1;transform:none;animation:gmoGone .55s ease-in-out forwards}
+@keyframes gmoLamp{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1.35)}55%,100%{opacity:.4;transform:scale(1)}}
+@keyframes gmoBreathe{from{opacity:0;transform:scale(.9)}to{opacity:.4;transform:scale(1.25)}}@keyframes gmoNear{to{transform:scale(1.08)}}@keyframes gmoGone{to{opacity:0;transform:translateY(-8px)}}
 @keyframes gmoIn{to{opacity:1}}@keyframes gmoMove{to{transform:scale(1)}}@keyframes gmoName{to{opacity:1;transform:none}}@keyframes gmoTitle{to{opacity:1;transform:none}}
 @keyframes gmoRise{25%{opacity:1}55%{opacity:1;transform:scale(1.5)}to{opacity:.55;transform:scale(1)}}@keyframes gmoRay{30%{opacity:1}to{opacity:0;transform:scaleX(1)}}
-@keyframes gmoFlood{from{opacity:.6;transform:scale(1)}to{opacity:1;transform:scale(14)}}@keyframes gmoOut{45%{opacity:1}to{opacity:0}}
-@media (prefers-reduced-motion:reduce){#gmOpen,#gmOpen *{animation:none!important;transform:none!important}#gmOpen .v>i,#gmOpen .name{opacity:1}#gmOpen.out{opacity:0}}</style>
+@keyframes gmoFlood{from{opacity:.3;transform:scale(1.1)}55%{opacity:.85}to{opacity:.7;transform:scale(5)}}@keyframes gmoOut{25%{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){#gmOpen,#gmOpen *{animation:none!important;transform:none!important}#gmOpen .v>i,#gmOpen .name{opacity:1}#gmOpen .lamp{opacity:.4}#gmOpen .lamp.on{opacity:1}#gmOpen.out{opacity:0}}</style>
 <script>(function(){var d=document.documentElement;d.classList.add("gm-booting");var t0=Date.now();function lift(){d.classList.remove("gm-booting")}function ready(){return document.getElementById("gmNav")||document.querySelector("#gmLock,.gm-lock")}function tick(){if(ready()||Date.now()-t0>5000){requestAnimationFrame(lift);return}requestAnimationFrame(tick)}setTimeout(lift,5000);requestAnimationFrame(tick)})();
 (function(){try{if(navigator.webdriver&&!window.__gmShowOpen)return}catch(e){}
 var now=new Date(),lit=0,z=function(n){return("0"+n).slice(-2)},p="",i,day=now.getFullYear()+"-"+z(now.getMonth()+1)+"-"+z(now.getDate());
 try{var lk=localStorage.getItem("gm_lock"),s=JSON.parse(localStorage.getItem("sovS")||"null"),a=s&&s.daily&&s.daily[day]||[];
 if(!lk||lk.indexOf('"off":true')>=0)lit=["ex","mf","fm"].filter(function(x){return a.indexOf(x)>=0}).length}catch(e){}
-for(i=0;i<lit;i++)p+='<span class="lamp on"></span>';
+for(i=0;i<3;i++)p+='<span class="lamp'+(i<lit?" on":"")+'"></span>';
 // a greeting for the hour, in the app's language where we know the word; no name, nothing private
 var h=now.getHours(),lang="";try{lang=JSON.parse(localStorage.getItem("gm_lang"))||""}catch(e){}
 lang=String(lang||navigator.language||"en").slice(0,2);
 var hi=lang==="en"?(h>=4&&h<12?"Good morning":h>=12&&h<17?"Good afternoon":"Good evening"):lang==="hi"?"\u0928\u092e\u0938\u094d\u0924\u0947":lang==="mr"?"\u0928\u092e\u0938\u094d\u0915\u093e\u0930":lang==="gu"?"\u0aa8\u0aae\u0ab8\u0acd\u0aa4\u0ac7":"";
 var d=document.createElement("div");d.id="gmOpen";d.setAttribute("role","img");d.setAttribute("aria-label","Guiding Map is opening");
 d.innerHTML='<div class="v"><i class="night"></i><i class="glow"></i><i class="dawn"></i><b class="ray"></b><b class="sun"></b></div><video class="film" muted playsinline disablepictureinpicture tabindex="-1" preload="auto"></video><div class="name">Guiding Map<span class="hi">'+hi+'</span><div class="pts">'+p+'</div></div>';
-var R=document.documentElement,gone=false,risen=false,still=false,again=false;
+var R=document.documentElement,gone=false,risen=false,still=false;
 try{still=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
-try{again=localStorage.getItem("gm_open_day")==='"'+day+'"';if(!again)localStorage.setItem("gm_open_day",'"'+day+'"')}catch(e){again=true}
-if(again)d.className="again";
 // the phone's bars take the colour of the night while the scene plays
 var bar=document.createElement("meta");bar.name="theme-color";bar.content="#05070e";document.head.insertBefore(bar,document.head.firstChild);
 R.classList.add("gm-opening");R.appendChild(d);
+// the film first, the app's own drawing after it: frames asked for meanwhile are kept and handed back when the sun is up
+var raf=window.requestAnimationFrame,caf=window.cancelAnimationFrame,held=[],after=[],free=false,freeAt=0;
+window.gmAfterOpen=function(f){if(free)setTimeout(f,0);else after.push(f)};
+if(!still){R.classList.add("gm-film");window.requestAnimationFrame=function(f){if(free)return raf.call(window,f);held.push(f);return -held.length};window.cancelAnimationFrame=function(n){if(n<0)held[-n-1]=null;else caf.call(window,n)}}
+function letGo(){if(free)return;free=true;freeAt=Date.now();R.classList.remove("gm-film");window.requestAnimationFrame=raf;held.forEach(function(f){if(f)raf.call(window,f)});after.forEach(function(f,n){setTimeout(f,n*25)});after=[]}
+function rise(){risen=true;letGo()}
 var film=d.querySelector(".film"),pick=false,t0=Date.now(),wait=1100;
 // once the app is on the device the film is too: a slow phone gets a little longer to start it
-try{if(navigator.serviceWorker&&navigator.serviceWorker.controller){wait=2000;d.style.setProperty("--d","2s")}}catch(e){}
+try{if(navigator.serviceWorker&&navigator.serviceWorker.controller){wait=2000;d.style.setProperty("--d","2s");d.classList.add("kept")}}catch(e){}
 // the pictures wait for the film by style alone, so they still play when the app keeps this script waiting
-function pics(now){if(pick||gone)return;pick=true;if(film.parentNode)film.parentNode.removeChild(film);if(now)d.classList.add("pics");if(now)d.style.removeProperty("--d");var late=now?0:wait;if(!still)sing((again?1.2:.8)+Math.max(0,Date.now()-t0-late)/1000);
-d.querySelector(".name").addEventListener("animationend",function(){setTimeout(function(){risen=true},again?60:350)});setTimeout(function(){risen=true},Math.max(0,t0+late+(again?1700:2900)-Date.now()))}
+function pics(now){if(pick||gone)return;pick=true;if(film.parentNode)film.parentNode.removeChild(film);d.classList.remove("kept");if(now||wait>1100)d.classList.add("pics");if(now)d.style.removeProperty("--d");var late=now?0:wait;if(!still)sing(.5+Math.max(0,Date.now()-t0-late)/1000);
+d.querySelector(".name").addEventListener("animationend",function(){setTimeout(rise,900)});setTimeout(rise,Math.max(0,t0+late+3600-Date.now()))}
 // the sound: asked for ahead, started with the sunrise (from = how far into it), and faded if the person taps through
 var snd=null;try{if(!still&&localStorage.getItem("gm_open_sound")!=="false"){if(navigator.audioSession)navigator.audioSession.type="ambient";snd=new Audio();snd.preload="auto";snd.volume=.6;snd.src="first-light.mp3";
 document.addEventListener("visibilitychange",function(){if(document.hidden&&snd)snd.pause()})}}catch(e){snd=null}
 function sing(from){if(!snd||document.hidden)return;try{if(from)snd.currentTime=from;var q=snd.play();if(q&&q.catch)q.catch(function(){})}catch(e){}}
 function hush(){if(!snd)return;var n=0,v=snd.volume,h=setInterval(function(){n++;snd.volume=Math.max(0,v*(1-n/8));if(n>=8){clearInterval(h);snd.pause()}},40)}
 function fail(){pics(Date.now()-t0<wait)}
-if(still){pics(true);risen=true}else{film.muted=true;
+if(still){pics(true);rise()}else{film.muted=true;
 film.addEventListener("loadeddata",function(){if(Date.now()-t0>wait)pics(false)});
-film.addEventListener("playing",function(){if(pick)return;if(Date.now()-t0>wait)return pics(false);pick=true;d.classList.add("on");sing(0);setTimeout(function(){risen=true},3200)});
-film.addEventListener("ended",function(){setTimeout(function(){risen=true},again?0:400)});film.addEventListener("error",fail);
-try{film.src=innerWidth>700?"first-light.webm":"first-light-phone.webm";var go=film.play();if(go&&go.catch)go.catch(fail)}catch(e){fail()}setTimeout(function(){pics(false)},wait)}
+film.addEventListener("playing",function(){if(pick)return;if(Date.now()-t0>wait)return pics(false);pick=true;d.classList.add("on");sing(0);setTimeout(rise,5000)});
+film.addEventListener("ended",function(){try{var q=film.getVideoPlaybackQuality(),n=q.totalVideoFrames,x=q.droppedVideoFrames;if(n){localStorage.setItem("gm_open_q",JSON.stringify([n-x,n]));if(x/n>.1)localStorage.setItem("gm_open_lite","1")}}catch(e){}rise()});film.addEventListener("error",fail);
+try{var small=innerWidth<=700,h264=film.canPlayType('video/mp4; codecs="avc1.64002a"'),lite=false;try{lite=localStorage.getItem("gm_open_lite")==="1"}catch(e){}   // every phone has a chip for H.264, so the processor stays free
+film.src=!small?"first-light.webm":h264?(lite?"first-light-lite.mp4":"first-light-phone.mp4"):"first-light-phone.webm";var go=film.play();if(go&&go.catch)go.catch(fail)}catch(e){fail()}setTimeout(function(){pics(false)},wait)}
 function clear(){R.classList.remove("gm-opening");if(bar.parentNode)bar.parentNode.removeChild(bar)}
-function out(){if(gone)return;gone=true;clear();d.classList.add("out");setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},520)}
-d.addEventListener("click",function(){hush();out()});setTimeout(out,7000);
-(function w(){if(gone)return;if(risen&&document.body&&!R.classList.contains("gm-booting")&&(document.getElementById("gmNav")||document.querySelector("#gmLock,.gm-lock")))return out();setTimeout(w,60)})()})();</script>
+function out(){if(gone)return;gone=true;letGo();clear();d.classList.add("out");setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},1180)}
+d.addEventListener("click",function(){hush();out()});setTimeout(out,8500);
+// leave when the app is there and answers quickly again (three quick turns in a row), so the melt itself never stutters; 2.5 s after sunrise at the latest
+var last=Date.now(),easy=0;(function w(){if(gone)return;var n=Date.now(),gap=n-last;last=n;
+if(risen&&document.body&&!R.classList.contains("gm-booting")&&(document.getElementById("gmNav")||document.querySelector("#gmLock,.gm-lock"))){easy=gap<110?easy+1:0;if(still||(easy>=3&&n-freeAt>450)||n-freeAt>2500)return out()}setTimeout(w,60)})()})();</script>
 <!-- Boot veil (owner 2026-11-15: the app froze on the old legacy screen before the lock showed). Nothing of the page is shown
      until the Life OS has drawn its own first screen; a locked app is locked from the very first frame. A 4-second release
      means a script error can never leave a blank page. -->
@@ -4493,7 +4509,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     upgrade(doc.body);
     try { new MutationObserver(function (ms) { ms.forEach(function (m) { for (var k = 0; k < m.addedNodes.length; k++) if (m.addedNodes[k].nodeType === 1) upgrade(m.addedNodes[k]); }); }).observe(doc.body, { childList: true, subtree: true }); } catch (e) {}
   }
-  if (doc.body) watch(); else doc.addEventListener("DOMContentLoaded", watch);
+  (window.gmAfterOpen || function (f) { f(); })(function () { if (doc.body) watch(); else doc.addEventListener("DOMContentLoaded", watch); });   /* not while the opening film plays (index.html) */
 
   window.SXGold = { stack: stack, shade: shade, lightDir: lightDir, upgrade: upgrade };
 })();
@@ -4790,7 +4806,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     new MutationObserver(function () { soon(); }).observe(doc.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
   if (/jsdom/i.test(navigator.userAgent || "")) return;   // a test DOM: the CSS look stays, nothing to light
-  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0);
+  (window.gmAfterOpen || function (f) { f(); })(function () { if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0); });   /* not while the opening film plays (index.html) */
 })();
 
 /* SXQR: a small QR code encoder, built into every SecuRAX app (reuse-first). No dependency and no network: a pairing code is
@@ -5099,7 +5115,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     doc.addEventListener("pointerdown", kick, { passive: true });
     window.addEventListener("resize", function () { live.forEach(function (st) { layout(st); draw(st, performance.now()); }); });
   }
-  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0);
+  (window.gmAfterOpen || function (f) { f(); })(function () { if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0); });   /* not while the opening film plays (index.html) */
 })();
 
 /* SecuRAX shared sea (reuse-first; natures-design, signature-perfect; owner 2026-11-24: "breathe with the ocean").
@@ -6827,7 +6843,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     return { az0: S.az0, a0: S.a0, vfov: S.vfov, sun: sunInView(S, st), gw: gw, gh: gh, mask: S.mask, px: S.limg.data, state: st, caption: caption(st) };
   };
   API.sunColour = sunColour; API.preetham = preetham; API.mountLive = liveMount;
-  if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0); }
+  if (typeof document !== "undefined") { (window.gmAfterOpen || function (f) { f(); })(function () { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0); });   /* not while the opening film plays (index.html) */ }
 
   // The gold seal for a lock or a hero: a polished turning ring, a breathing glow, a line-drawn padlock with a glowing
   // keyhole. Its look is .sx-seal in shared/lux.css. Decoration only (aria-hidden).
@@ -7988,7 +8004,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
       new MutationObserver(function () { if (!pending) pending = setTimeout(go, 40); }).observe(document.documentElement, { childList: true, subtree: true });
       document.addEventListener("visibilitychange", function () { if (!document.hidden) loopStart(); });
       new MutationObserver(function () { vessels.forEach(function (x) { readTheme(x); render(x); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else setTimeout(go, 0);
+      (window.gmAfterOpen || function (f) { f(); })(function () { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else setTimeout(go, 0); });   /* not while the opening film plays (index.html) */
     }
   } catch (e) {}
 })();
@@ -8402,10 +8418,17 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     // controller already existed (a genuine update), never on first install.
     var _swHadController = !!navigator.serviceWorker.controller;
     var _swReloaded = false;
+    // Never while the person is looking (owner 2026-12-25: the opening broke off and began again): the fresh app is put in
+    // place when they next look away, unless something is half typed or open; then at the time after that.
     navigator.serviceWorker.addEventListener("controllerchange", function () {
       if (_swReloaded || !_swHadController) return;
       _swReloaded = true;
-      window.location.reload();
+      function busy() {
+        var a = document.activeElement;
+        return !!document.getElementById("gmOverlay") || !!(a && (/^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName === "INPUT" && a.value)));
+      }
+      function fresh() { if (document.hidden && !busy()) window.location.reload(); }
+      document.addEventListener("visibilitychange", fresh); fresh();
     });
     // The worker is registered per BUILD (sw.js?b=<commit>): a new build is a new worker, so the update and the cache
     // refresh happen by themselves, with no version to bump by hand.
@@ -17684,7 +17707,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + subscribeHTML()
       + personalFeedHTML()
       + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + gmHapticsOn() + '" data-gm="gmToggleHaptics">Haptics (a light tap feel): ' + (gmHapticsOn() ? "on" : "off") + '</button></div>'
-      + '<div style="margin-top:8px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (G("gm_open_sound", true) !== false) + '" data-gm="gmToggleOpenSound">Opening sound: ' + (G("gm_open_sound", true) !== false ? "On" : "Off") + '</button></div>';
+      + '<div style="margin-top:8px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (G("gm_open_sound", true) !== false) + '" data-gm="gmToggleOpenSound">Opening sound: ' + (G("gm_open_sound", true) !== false ? "On" : "Off") + '</button>'
+      + (Array.isArray(G("gm_open_q", null)) ? '<div class="muted" style="font-size:14px;margin-top:4px">Last opening: ' + (+G("gm_open_q")[0] || 0) + " of " + (+G("gm_open_q")[1] || 0) + ' pictures shown</div>' : "") + '</div>';
     var cad = "";
     RITUALS.forEach(function (r) {
       var log = cadenceLog(), done = log[r.id] === r.key(new Date());
@@ -27036,7 +27060,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
 // so the first paint the person sees is the finished one.
 (function () {
   function off() { document.documentElement.classList.remove("gm-boot"); }
-  try { (window.requestAnimationFrame || setTimeout)(function () { (window.requestAnimationFrame || setTimeout)(off); }); } catch (e) { off(); }
+  // while the opening film plays it holds animation frames back, and covers the page itself: the veil need not wait for it
+  if (document.documentElement.classList.contains("gm-film")) setTimeout(off, 0);
+  else try { (window.requestAnimationFrame || setTimeout)(function () { (window.requestAnimationFrame || setTimeout)(off); }); } catch (e) { off(); }
 })();
 
 // A step that asks for names or a note gets its own place to do it, right under the step (owner, 2026-11-17):

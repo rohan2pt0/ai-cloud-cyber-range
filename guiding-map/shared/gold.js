@@ -319,7 +319,7 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     upgrade(doc.body);
     try { new MutationObserver(function (ms) { ms.forEach(function (m) { for (var k = 0; k < m.addedNodes.length; k++) if (m.addedNodes[k].nodeType === 1) upgrade(m.addedNodes[k]); }); }).observe(doc.body, { childList: true, subtree: true }); } catch (e) {}
   }
-  if (doc.body) watch(); else doc.addEventListener("DOMContentLoaded", watch);
+  (window.gmAfterOpen || function (f) { f(); })(function () { if (doc.body) watch(); else doc.addEventListener("DOMContentLoaded", watch); });   /* not while the opening film plays (index.html) */
 
   window.SXGold = { stack: stack, shade: shade, lightDir: lightDir, upgrade: upgrade };
 })();

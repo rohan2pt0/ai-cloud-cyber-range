@@ -151,5 +151,5 @@
     doc.addEventListener("pointerdown", kick, { passive: true });
     window.addEventListener("resize", function () { live.forEach(function (st) { layout(st); draw(st, performance.now()); }); });
   }
-  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0);
+  (window.gmAfterOpen || function (f) { f(); })(function () { if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0); });   /* not while the opening film plays (index.html) */
 })();

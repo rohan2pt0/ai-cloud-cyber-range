@@ -717,7 +717,7 @@
       new MutationObserver(function () { if (!pending) pending = setTimeout(go, 40); }).observe(document.documentElement, { childList: true, subtree: true });
       document.addEventListener("visibilitychange", function () { if (!document.hidden) loopStart(); });
       new MutationObserver(function () { vessels.forEach(function (x) { readTheme(x); render(x); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else setTimeout(go, 0);
+      (window.gmAfterOpen || function (f) { f(); })(function () { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else setTimeout(go, 0); });   /* not while the opening film plays (index.html) */
     }
   } catch (e) {}
 })();

@@ -28,15 +28,15 @@ ok("it names no person and fetches only its own picture", !/fetch\(|https?:|sovP
 ok("only transform and opacity move, so it is smooth while the app loads", !/@keyframes[^}]*\{[^}]*(width|height|top|left|dashoffset|filter)/.test(scene));
 ok("it is still for a person who asks for less motion", /prefers-reduced-motion:reduce\)\{#gmOpen/.test(scene));
 { const w = open({}), v = el(w).querySelector("video.film"), go = (n) => v.dispatchEvent(new w.Event(n));
-  ok("the film is the opening: silent, inside the page, from our own files", !!v && v.muted && v.hasAttribute("playsinline") && /\/first-light(-phone)?\.webm$/.test(v.src) && !v.hasAttribute("controls"));
+  ok("the film is the opening: silent, inside the page, from our own files", !!v && v.muted && v.hasAttribute("playsinline") && /\/first-light(-phone|-lite)?\.(webm|mp4)$/.test(v.src) && !v.hasAttribute("controls"));
   ok("nothing else moves until the film starts", !/\b(on|pics)\b/.test(el(w).className)); go("playing");
   ok("when it plays, the pictures stay away", el(w).classList.contains("on") && !el(w).classList.contains("pics")); go("error");
   ok("a late hiccup does not start a second sunrise", !el(w).classList.contains("pics")); }
 { const w = open({}); el(w).querySelector("video").dispatchEvent(new w.Event("error"));
   ok("a phone that cannot play it gets the sunrise in pictures", el(w).classList.contains("pics") && !el(w).querySelector("video")); }
 { const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8"), size = (n) => fs.statSync(path.join(__dirname, "..", n)).size;
-  ok("the film is kept on the device and served from there first", /"\.\/first-light-phone\.webm", "\.\/first-light\.mp3"/.test(sw) && /first-\(light\|light-phone\|night\|glow\)/.test(sw) && /status: 206/.test(sw));
-  ok("film and sound are light: 1.6 MB on a phone, 3 MB on a wide screen, 80 KB of sound at most", size("first-light-phone.webm") < 1.6e6 && size("first-light.webm") < 3e6 && size("first-light.mp3") < 8e4, size("first-light-phone.webm"));
+  ok("the film is kept on the device and served from there first", /"\.\/first-light-phone\.mp4", "\.\/first-light-lite\.mp4", "\.\/first-light\.mp3"/.test(sw) && /first-\(light\|light-phone\|light-lite\|night\|glow\)/.test(sw) && /status: 206/.test(sw));
+  ok("film and sound are light: 2.4 MB on a phone, 1 MB for the lighter one, 3 MB on a wide screen, 80 KB of sound at most", size("first-light-phone.mp4") < 2.4e6 && size("first-light-phone.webm") < 2.4e6 && size("first-light-lite.mp4") < 1e6 && size("first-light.webm") < 3e6 && size("first-light.mp3") < 8e4, size("first-light-phone.webm"));
   ok("the film plays at its own pace, never sped up", !/playbackRate/.test(scene)); }
 { const heard = (o) => { const plays = []; const w = open(Object.assign({ sound: plays }, o)), v = el(w).querySelector("video"); if (v) v.dispatchEvent(new w.Event("playing")); return plays.filter((x) => /mp3/.test(x)).length; };
   ok("the sound starts with the film", heard({}) === 1);
@@ -50,17 +50,22 @@ ok("it greets by the hour", hello(8) === "Good morning" && hello(14) === "Good a
 ok("and in the app's language", hello(8, "mr") === "\u0928\u092e\u0938\u094d\u0915\u093e\u0930" && hello(8, "gu") === "\u0aa8\u0aae\u0ab8\u0acd\u0aa4\u0ac7");
 { const w = open({}), bar = () => w.document.querySelector("meta[name=theme-color]"); ok("the phone's bars are dark while it plays", bar() && bar().content === "#05070e" && w.document.documentElement.classList.contains("gm-opening"));
   el(w).click(); ok("and are given back when it ends", !bar() && !w.document.documentElement.classList.contains("gm-opening")); }
-ok("no point shows before anything is done, so it never looks like a loader", el(open({})).querySelectorAll(".lamp").length === 0);
+ok("three points always, none gold before anything is done", el(open({})).querySelectorAll(".lamp").length === 3 && lit(open({})) === 0);
 ok("a point for each small thing done today, other habits not counted", lit(open({ done: ["ex", "fm", "read"] })) === 2);
 ok("a locked app shows no point lit", lit(open({ done: ["ex", "mf", "fm"], lock: { v: 1 } })) === 0);
 ok("a lock that is off does not hide them", lit(open({ done: ["ex"], lock: { off: true } })) === 1);
 ok("damaged saved data still opens", !!el(open({ raw: "{not json" })));
 ok("the home-screen colour and the first frame are the same", JSON.parse(fs.readFileSync(path.join(__dirname, "..", "manifest.json"), "utf8")).background_color === "#05070e" && /background:#05070e/.test(scene));
 const ready = (w) => { const n = w.document.createElement("div"); n.id = "gmNav"; w.document.body.appendChild(n); w.document.documentElement.classList.remove("gm-booting"); };
-const first = open({}), stale = open({ seen: "2026-12-24" });
-ok("the first open of a day plays the sunrise, and the day is remembered", !el(first).classList.contains("again") && JSON.parse(first.localStorage.getItem("gm_open_day")) === "2026-12-25");
-ok("yesterday's does not count", !el(stale).classList.contains("again"));
-ok("a later open that day plays the same sunrise, shorter", el(open({ seen: "2026-12-25" })).classList.contains("again") && /#gmOpen\.again\{--k:\.\d+s\}/.test(scene) && !/\.again[^{]*\{[^}]*animation:none/.test(scene));
+const first = open({});
+ok("every open plays the same sunrise", el(open({ seen: "2026-12-25" })).className === el(open({})).className && !/\.again/.test(scene));
+{ const w = open({}), R = w.document.documentElement; let drew = 0, sky = 0; w.requestAnimationFrame(() => drew++); w.gmAfterOpen(() => sky++);
+  ok("while the film plays the page behind is not drawn", R.classList.contains("gm-film") && /html\.gm-film body>\*\{visibility:hidden!important\}/.test(scene));
+  setTimeout(() => { ok("and the app's own drawing waits", drew === 0 && sky === 0, drew + "/" + sky); el(w).querySelector("video").dispatchEvent(new w.Event("ended"));
+    ok("the page is drawn again once the sun is up", !R.classList.contains("gm-film")); setTimeout(() => ok("and everything that waited runs, once", drew === 1 && sky === 1, drew + "/" + sky), 120); }, 150); }
+for (const f of ["materials", "sky", "gold", "rings", "water"]) ok(f + " starts after the film", /window\.gmAfterOpen \|\| function \(f\) \{ f\(\); \}\)\(function/.test(fs.readFileSync(path.join(__dirname, "..", "shared", f + ".js"), "utf8")));
+ok("the points light on the three notes and then take turns, calmly", /\.lamp\{[^}]*animation:gmoLamp 1\.8s ease-in-out infinite/.test(scene) && /nth-child\(3\)/.test(scene));
+ok("it melts into the app in over a second, never a cut", /#gmOpen\.out\{[^}]*gmoOut 1\.15s/.test(scene));
 ok("less motion: no film, the sun is simply up", !el(open({ calm: true })).querySelector("video") && /prefers-reduced-motion:reduce\)\{#gmOpen,#gmOpen \*\{animation:none!important[^}]*\}#gmOpen \.v>i,#gmOpen \.name\{opacity:1\}/.test(scene));
 ready(first);
 const w = open({ seen: "2026-12-25" }), tap = open({});
