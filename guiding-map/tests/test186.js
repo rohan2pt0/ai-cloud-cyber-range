@@ -8,7 +8,7 @@ let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (
 const mixed = { name: "Fake", dob: "1990-05-15", country: "India", cur: "INR", gross: 300000, net: 200000, exp: 90000, sav: 100000,
   nw: 2500000, kids: [], loans: [], ret: 50, tsav: 20, example: false };
 const good = { name: "Fake", dob: "1990-05-15", country: "India", cur: "INR", gross: 300000, net: 200000, exp: 90000, sav: 1000000,
-  nw: 50000000, kids: [], loans: [], ret: 50, tsav: 20, example: false };
+  nw: 50000000, kids: [], loans: [], ret: 50, tsav: 20, example: false, mine: { health: 2000000 } };   // recorded cover: with none, Today now asks about it (test_biggest_risk), so all would not be fine
 function dkey(d) { const p = (x) => (x < 10 ? "0" + x : "" + x); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
 function boot(pr, extra) {
   return new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/",
