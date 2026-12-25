@@ -30,7 +30,9 @@ const boot = (over, stages, more) => new Promise((r) => {
     w.scrollTo = () => {}; w.innerWidth = 390;
     Object.entries(Object.assign({ sovP: Object.assign({}, base, over), gm_facts: { stages }, gm_mine_done: true, gm_quick_done: true, gm_life: {}, gm_props: [] }, more || {})).forEach(([k, v]) => w.localStorage.setItem(k, JSON.stringify(v)));
   } });
-  setTimeout(() => r(d.window), 3500);
+  // until the step is drawn (a busy machine draws late), at most 15 seconds
+  const t0 = Date.now(), see = () => (d.window.gmTodayCands && d.window.document.querySelector(".gm-one .gm-t2-t")) || Date.now() - t0 > 15000 ? setTimeout(() => r(d.window), 500) : setTimeout(see, 200);
+  setTimeout(see, 2500);
 });
 (async () => {
   for (let i = 0; i < who.length; i += 4) await Promise.all(who.slice(i, i + 4).map(async ([n, o, s, re]) => {

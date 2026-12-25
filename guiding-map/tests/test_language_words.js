@@ -11,7 +11,7 @@ async function app(lang, name) {
   const w = new JSDOM(HTML, { runScripts: "dangerously", pretendToBeVisual: true, url: "https://hub.securax.localhost/", beforeParse(w) {
     const set = (k, v) => w.localStorage.setItem(k, JSON.stringify(v));
     set("gm_lang", lang); set("gm_mine_done", true); set("gm_quick_done", true);
-    set("sovP", { name: name || "Fake", dob: "1990-05-15", country: "India", cur: "INR", gross: 90000, net: 90000, exp: 50000, sav: 120000, nw: 0, kids: [], loans: [], example: false });
+    set("sovP", { name: name || "Fake", dob: "1990-05-15", country: "India", cur: "INR", gross: 90000, net: 90000, exp: 50000, sav: 120000, nw: 0, kids: [], loans: [], mine: { health: 1000000 }, example: false });
     w.matchMedia = () => ({ matches: false, addListener() {}, addEventListener() {} });
     w.alert = () => {}; w.confirm = () => false; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline")); } }).window;
   for (let i = 0; i < 200 && typeof w.goTab !== "function"; i++) await sleep(30);

@@ -13671,7 +13671,7 @@
     return c;
   }
   // What will not wait: something overdue, due today or nearly so, and changes that live only on this phone.
-  function lmUrgent(x) { return /^(ib|cu|life)-|^(unsaved|backup)$/.test(String(x.id)); }
+  function lmUrgent(x) { return /^(ib|cu)-|^(unsaved|backup)$/.test(String(x.id)); }
   function lmGoalRowHTML() {
     var goals = lmGoals(); if (!goals.length) return "";
     var st = lmLead(), h = "";
@@ -15385,7 +15385,8 @@
           var cx = /^mh-(life-cover-gap|health-below-floor)/.test(mn.id) && window.gmMhCtx ? gmMhCtx() : null, isL = /life/.test(mn.id), none = cx && !(isL ? cx.lifeHave : cx.hHave);
           // one short line on the card; the reasoning waits under Hard to start? (clutter budget, held by clutter_audit.py)
           var full = none ? (isL ? mn.why : "One hospital stay can take years of savings, and cover from work ends with the job.") + " If you have a policy, add it and this goes." : mn.why;
-          c.push({ id: "life-" + mn.id, score: 89, text: none ? (isL ? "No life cover is recorded, and people live on this pay" : "No health cover of your own is recorded") : esc(mn.title),
+          c.forEach(function (x) { if (x.stack) x.score = Math.min(x.score, 84); });   // a late date (86) and an unsaved copy (88) still come first, then this, then the groundwork
+          c.push({ id: "life-" + mn.id, score: 85, text: none ? (isL ? "No life cover is recorded, and people live on this pay" : "No health cover of your own is recorded") : esc(mn.title),
             why: esc(LIFE_SAY[mn.id.replace(/-\d+$/, "")] || "The biggest risk in your own numbers."), full: esc(full),
             btn: mn.act.label, gm: mn.act.gm === "gmCalmGo" ? "gmLifeGo" : mn.act.gm, arg: mn.act.arg, own: none }); }
       }
@@ -15463,7 +15464,7 @@
       + (!one.goal && !one.sec && !one.unsaved && !one.how ? t2FocusFold(one) : "")
       + '</div>' + (one.goal ? lmWhenHTML(one.goal) + (one.sys ? lmLoopHTML(one.sys) : "") : "")
       + t2HowHTML(one.how) + '</div>';
-    var rest = c.slice(1), also = one.goal ? rest.filter(function (x) { return x.stack; })[0] : null;
+    var rest = c.slice(1), also = one.goal ? rest.filter(function (x) { return /^life-/.test(x.id); })[0] || rest.filter(function (x) { return x.stack; })[0] : null;   // under their own goal: the biggest risk, else the groundwork
     if (also) {   // the foundations step keeps one quiet line under the card: never folded away
       h += '<div class="gm-also"><span>Also worth doing: ' + also.text + '</span>' + t2Act(also, "gm-quiet") + '</div>';
       rest = rest.filter(function (x) { return x !== also; });
