@@ -24,6 +24,16 @@ def gh(*a: str) -> str:
     return r.stdout
 
 
+def log(ask, path: str) -> str:
+    """A job's log. Newer gh refuses text with colour codes unless told (it stopped this job on 2026-12-25); older gh lacks the flag."""
+    try:
+        return ask(path, "--allow-escape-sequences")
+    except RuntimeError as e:
+        if "unknown flag" not in str(e):
+            raise
+        return ask(path)
+
+
 def outage(logs: dict[str, str]) -> bool:
     return bool(logs) and all(forge.classify(t)["verdict"] == "infra" for t in logs.values())
 
@@ -35,7 +45,7 @@ def main(ask=gh, sleep=time.sleep) -> int:
         return 1
     base = f"repos/{repo}/actions"
     jobs = [x.split("\t") for x in ask(f"{base}/runs/{run}/jobs?per_page=100", "-q", '.jobs[]|select(.conclusion=="failure")|[.id,.name]|@tsv').splitlines()]
-    logs = {name: ask(f"{base}/jobs/{i}/logs") for i, name in jobs}
+    logs = {name: log(ask, f"{base}/jobs/{i}/logs") for i, name in jobs}
     if not outage(logs):
         print("Not an outage (or not only one): " + (", ".join(logs) or "no failed job") + ". It stays red for a person.")
         return 0
