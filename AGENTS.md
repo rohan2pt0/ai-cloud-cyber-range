@@ -10,6 +10,11 @@ SecuRAX exists for one reason: **the person or team using it must be visibly bet
 decisions, a calmer and more purposeful life, risks really reduced. A feature that is secure, resilient and compliant but
 unused, or that changes nothing a person can see, is paper: it does not count.
 
+**The ultimate goal (`decide-for-life`, owner 2026-12-25):** the calm adviser that helps any person do well in every area of life, however tight
+their limits. Every life plan is ONE decision, never a menu, and carries: the route (80/20, on their own facts, seen from all sides), a safety net on
+the same effort, the worst case (its early sign, and what to do that day), the best case (how a win compounds), what the world learned (a named
+source), and a feed or a review date. Lawful means only; say how sure; promise nothing. Held by `guiding-map/tests/test_decide_for_life.js`.
+
 Before you build, answer three questions in the PR:
 1. **What gets better for the person this week?** Name the outcome in their words (time saved, a risk closed, a goal moved,
    a decision made easier), not the mechanism.

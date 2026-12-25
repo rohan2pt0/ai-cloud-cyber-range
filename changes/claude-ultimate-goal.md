@@ -1,0 +1,1 @@
+The ultimate goal is now a guiding principle that a test holds: every life plan is one decision with a safety net, an early warning sign and what to do that day, what to do with luck, a named source and a review date. Beat the odds shows it for every route.
