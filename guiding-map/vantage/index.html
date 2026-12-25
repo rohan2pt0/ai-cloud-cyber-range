@@ -753,9 +753,11 @@ html:root body #gmSide .sx-side-b.on{background:var(--sx-nav-chosen-bg);color:va
 body.gm-wide #dash{padding-inline-start:var(--sx-side-w)}
 html body.gm-wide #sections{box-sizing:border-box;padding-inline:16px}
 body.gm-wide #dash>header .logo,body.gm-wide #tabBar,body.gm-wide #dash .hero,body.gm-wide #stageBar,body.gm-wide #gmNav{display:none!important}
-/* the + (new note) moves into the sidebar's foot on a wide screen, so it never covers a card */
-html body.gm-wide #gmNoteFab{right:auto!important;inset-inline-end:auto!important;inset-inline-start:calc(var(--sx-side-w) - 72px)!important;bottom:24px!important;z-index:470!important}
-body.gm-wide .sx-side{padding-bottom:96px}
+/* the + (new note) stands at the top right beside Search on a wide screen (owner 2026-12-25: "why the plus sign still at left side"): where the hand looks for it, always in
+   view, and never over a card, as it was in the corner below */
+html body.gm-wide #gmNoteFab{right:auto!important;left:auto!important;bottom:auto!important;inset-inline-end:118px!important;top:10px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border-radius:50%!important;z-index:470!important}
+html body.gm-wide.gm-glass #gmNoteFab{inset-inline-end:135px!important;top:21px!important}
+html body.gm-wide #gmNoteFab:is(.gm-fab-away,.gm-fab-under){transform:none;opacity:1;visibility:visible;pointer-events:auto}
 body.gm-wide #gmVitals{inset-inline-start:var(--sx-side-w)!important;padding-inline:16px!important}
 body.gm-wide.gm-ov #gmVitals,body.gm-wide.gm-ov #dash .iw{display:none!important}
 /* the overview grid: 12 columns from 1280 px, 6 between 1024 and 1279 */
@@ -915,7 +917,7 @@ body.gm-glass .sx-ov-hero.sx-glass-clear::before{content:"";display:block;positi
 @media (min-width:1500px){html body.gm-wide.gm-ov #sections{max-width:1500px}}
 .sx-ov :is(small,p,.sx-ov-t){text-wrap:pretty}
 body.gm-glass .sx-ov-hello{font-size:clamp(34px,3vw,46px);font-weight:600;letter-spacing:-.02em}
-body.gm-glass .sx-glass-clear .sx-ov-date.sx-glass{margin-inline-end:112px}
+body.gm-glass .sx-glass-clear .sx-ov-date.sx-glass{margin-inline-end:172px;margin-top:-23px}
 /* a tappable glass panel shows it: a light lift and a brighter rim on hover, a small press on touch (no motion when asked) */
 body.gm-glass .sx-glass:is(button,a,[role=button],[data-gm],[tabindex="0"]){cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,border-color .2s ease}
 body.gm-glass .sx-glass:is(button,a,[role=button],[data-gm],[tabindex="0"]):hover{transform:translateY(-2px);border-color:var(--sx-glass-rim);box-shadow:inset 0 1px 0 var(--sx-glass-rim),inset 0 0 32px var(--sx-glass-inner),0 26px 50px -22px rgba(0,0,0,.5)}

@@ -2676,7 +2676,7 @@
       "added": "2026-10-20",
       "due": "2026-12-02",
       "state": "waiting-owner",
-      "next": "built 2026-11-24: .github/workflows/mirror.yml pushes every branch and tag daily and on each push to main; the owner makes a blank private GitLab project, a token with write_repository and adds the secrets GITLAB_MIRROR_TOKEN and GITLAB_MIRROR_PATH (doc 131); the laptop mirror (doc 74) stays the fallback",
+      "next": "2026-12-25: GitLab refuses the token since today (it worked to 24 December), so it expired, as every token does. End the yearly chore: when the owner next has ten minutes, use an SSH deploy key with write access instead (it does not expire): the workflow pushes over SSH when GITLAB_MIRROR_KEY is set. Until then the second copy is one day old and ageing. Before: built 2026-11-24: .github/workflows/mirror.yml pushes every branch and tag daily and on each push to main; the owner makes a blank private GitLab project, a token with write_repository and adds the secrets GITLAB_MIRROR_TOKEN and GITLAB_MIRROR_PATH (doc 131); the laptop mirror (doc 74) stays the fallback",
       "rre": [
         5,
         4,

@@ -160,7 +160,7 @@ setTimeout(() => {
     ok("half or more known: the average of the known areas only, with its base", uw.gmLifeScore().score === want && txt(ud.querySelector(".sx-ov-life .sx-ov-rn b")) === String(want)
       && new RegExp("From " + kv.length + " of 8 areas").test(txt(ud.querySelector(".sx-ov-life .sx-ov-base"))), want + " / " + txt(ud.querySelector(".sx-ov-life")));
     ok("an unknown area says not scored, never 0", [...ud.querySelectorAll(".sx-ov-area")].every((x) => /Not scored/.test(txt(x)) || / [1-9]\d? of 10/.test(txt(x))), [...ud.querySelectorAll(".sx-ov-area")].map(txt).join("|"));
-    ok("on a wide screen the + moves into the sidebar's foot, clear of the cards", /html body\.gm-wide #gmNoteFab\{[^}]*inset-inline-start:calc\(var\(--sx-side-w\)/.test(html));
+    ok("on a wide screen the + stands at the top right beside Search, clear of the cards, and stays there on scroll", /html body\.gm-wide #gmNoteFab\{[^}]*bottom:auto!important;inset-inline-end:118px[^}]*top:10px/.test(html) && /html body\.gm-wide #gmNoteFab:is\(\.gm-fab-away,\.gm-fab-under\)\{transform:none;opacity:1;visibility:visible/.test(html));
     const um = ud.querySelector(".sx-ov-money");
     ok("no history: no change line and no sparkline", !um.querySelector(".sx-ov-since") && !um.querySelector(".sx-ov-spark"), txt(um));
     ok("no history: invested says not known yet", /Invested since 1 April\s*not known yet/.test(txt(um)), txt(um));
