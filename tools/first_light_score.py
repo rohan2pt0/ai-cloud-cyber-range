@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
-"""FIRST LIGHT, the score: the sound of the opening, played by recorded instruments (grand piano, strings, choir, horns, trombones, harp, timpani, tanpura drone and a flute).
-The notes are ours. The instruments are MuseScore_General (S. Christian Collins, from FluidR3 by Frank Wen and others; MIT, with a public
-domain Splendid grand piano), Debian package musescore-general-soundfont-lossless: any use is allowed. It is timed to the film
-(tools/first_light_film.py): the phrase settles as the sun breaks (SUN seconds), three harp notes light the three points, and the last of it rings on into the app.
+"""FIRST LIGHT, the score: the sound of the opening. One gesture, not a tune: a resting heart, one wide chord that opens like light, and a few voices.
+
+It is drawn from the film (tools/first_light_film.py). The heart beats 65 times a minute, a resting pulse, so that one beat falls as the sun breaks (SUN)
+and one as the app arrives (HOME). The brightness of the sound follows the light measured in the film's own frames (LIGHT). The three points under the
+name each light on a soft note, from left to right. The page's light beats with the heart (gmoBeat in guiding-map/index.html).
+Why one gesture: the openings people love are one (two knocks and a bloom; one wide chord), and little of this lies between 2 and 5 kHz, where sounds grate.
+
+The notes are ours; heart, chord and bass are made here from sine waves. The recorded piano, strings and voices are MuseScore_General (S. Christian
+Collins, from FluidR3 by Frank Wen and others; MIT, with a public domain Splendid grand piano), Debian package musescore-general-soundfont-lossless.
 
     python3 tools/first_light_score.py SOUNDFONT.sf2 OUTDIR     needs fluidsynth, mido, numpy, scipy
-Then: ffmpeg -i OUTDIR/homage.wav -c:a libmp3lame -b:a 112k first-light.mp3
+Then: ffmpeg -i OUTDIR/first_light.wav -t 7.4 -c:a libmp3lame -b:a 112k first-light.mp3
 """
 import pathlib
 import subprocess
 import sys
 import tempfile
 import wave
+from concurrent.futures import ThreadPoolExecutor
 
 import mido
 import numpy as np
@@ -19,11 +25,13 @@ from scipy.ndimage import maximum_filter1d, minimum_filter1d, uniform_filter1d
 from scipy.signal import butter, fftconvolve, sosfilt
 
 R, SUN, LONG = 44100, 1.35, 7.8
-GRAND, HARP, STRINGS, SLOW, CHOIR, HUM, TROMBONE, HORN, TIMPANI, CELLO, BASSES = 0, 46, 48, 49, 52, 53, 57, 60, 47, 42, 43
-FLUTE, SITAR, TRUMPET, TUBA = 73, 104, 56, 58
-KIT = 48                                                                           # the orchestra's own drums and cymbals
+PULSE = .92                                                                        # one heartbeat to the next: 65 a minute
+HOME = SUN + 2 * PULSE                                                             # the app arrives
+GRAND, SLOW, CHOIR, HUM = 0, 49, 52, 53
 t = np.arange(int(R * LONG)) / R
 rng = np.random.default_rng(4)
+# (second, mean light of the picture 0-255): measured in the film's frames to 2.8 s, then the flood of light as the scene melts into the app
+LIGHT = ((0, 7), (.6, 8), (1.0, 10), (1.3, 11), (1.4, 18), (1.5, 27), (1.7, 29.5), (2.1, 32.5), (2.8, 35), (HOME, 36), (HOME + .45, 50), (HOME + 1.4, 34), (HOME + 2.6, 17), (LONG, 7))
 
 
 def play(font, program, notes, swell=(), channel=0):
@@ -102,118 +110,116 @@ def master(x):
     return x / np.abs(x).max() * .75                                                # 2.5 dB of air above the loudest instant
 
 
-S = SUN - .10                                                                      # bows and breath speak a moment late: they start a moment early
-TURN, HOME = SUN + .92, SUN + 1.84                                                 # the harmony moves on twice after the sunrise: away, and home
-
-
 def level(x, db):
     """A fader: each section is first brought to the same strength (its loudest third of a second), then set where the conductor wants it."""
-    p = np.convolve((x ** 2).mean(0), np.ones(R // 3) / (R // 3), "same").max() ** .5
+    p = uniform_filter1d((x ** 2).mean(0), R // 3, mode="constant").max() ** .5
     return x * (10 ** (db / 20) / (p + 1e-9)) * .1
 
 
-def chorale(f, program, voices, loud, swell, lead=.10, hold=.10):
-    """A section sings three chords; every voice moves by the smallest step it can, as in a hymn."""
-    notes = []
-    for a, b, c in voices:
-        ends = ((SUN, TURN), (TURN, HOME), (HOME, LONG))
-        line = [(k, *e) for k, e in zip((a, b, c), ends)]
-        while line:                                                                # a note that stays is held, not struck again
-            k, start, end = line.pop(0)
-            while line and line[0][0] == k:
-                end = line.pop(0)[2]
-            notes.append((k, start - lead, end - start + hold, loud))
-    return play(f, program, notes, swell)
+def slow(*points):
+    """An envelope without corners."""
+    return uniform_filter1d(np.interp(t, *zip(*points)), int(R * .05), mode="nearest")
 
 
-def mix(x):
-    x = narrow(x, .5)
-    return master(x + .46 * narrow(hall(x, 4.0), .8))
+def glow(low, high):
+    """How far a voice's overtones are open, in Hz, second by second: the light of the picture."""
+    return low + (high - low) * (slow(*LIGHT) - 7) / 28
 
 
-def symphony(f, full=True):
-    return mix(symphony_dry(f, full))
+def warm(key, amp, cut, voices=5, spread=7., glide=0.):
+    """A warm, slowly drifting voice: a few copies a hair apart, their overtones opened and closed by one gentle filter. No digital edge."""
+    out, base = np.zeros((2, t.size)), 440 * 2 ** ((key - 69) / 12)
+    on = np.flatnonzero(amp > 1e-4)
+    part = slice(on[0], on[-1] + 1)
+    now, open_to = t[part], cut[part] * 1.7
+    for v in range(voices):
+        place = v / (voices - 1) * 2 - 1
+        cents = place * spread + 1.6 * np.sin(2 * np.pi * (.11 + .05 * v) * now + rng.uniform(0, 6)) + 100 * (glide[part] if np.ndim(glide) else glide)
+        turn = 2 * np.pi * np.cumsum(base * 2 ** (cents / 1200)) / R + rng.uniform(0, 6)
+        s = sum(np.sin(n * turn + rng.uniform(0, .6)) / n ** 1.15 / (1 + (n * base / open_to) ** 2.2) for n in range(1, int(min(28, 5200 / base)) + 1)) * amp[part]
+        side = (.5 + .32 * place) * np.pi / 2
+        out[:, part] += np.array([s * np.cos(side), s * np.sin(side)])
+    return out / voices
 
 
-def symphony_dry(f, full=True):
-    """Owner 2026-12-25: the grand piano, the voices and the last quiet version together, as a great symphony orchestra would do it, with the dignity of
-    an anthem (its qualities, never its tune). A piano climbs D, A, E over humming voices; the sun breaks and everyone enters on D major; the
-    harmony moves on to G and comes home, while violins and voices carry one simple line: F sharp, up to B, and down to A."""
-    grow = ((0, 10), (.7, 36), (SUN - .08, 112), (SUN + .1, 30))
-    arc = ((0, 80), (SUN, 104), (SUN + .28, 112), (TURN - .05, 84), (HOME - .1, 100), (HOME + .3, 127), (HOME + .8, 108), (HOME + 1.7, 60), (LONG, 20))
-    # night
-    x = level(soften(play(f, GRAND, [(62, .08, 5, 60), (69, .50, 5, 66), (76, .92, SUN - .93, 72)]), 6000), -9)
-    x += level(soften(play(f, HUM, [(43, 0, SUN + .05, 80), (50, 0, SUN + .05, 80), (59, .2, SUN - .15, 76)], grow), 2600), -9)
-    x += level(soften(play(f, SLOW, [(43, 0, SUN + .05, 80), (50, 0, SUN + .05, 80), (62, .3, SUN - .25, 76)], grow), 3000), -9)
-    # sunrise: the ground
-    x += level(soften(soften(play(f, GRAND, [(26, SUN, 5, 96), (38, SUN, 5, 100), (31, TURN, 5, 76), (43, TURN, 5, 80), (26, HOME, 5, 100), (38, HOME, 5, 104)]), 900), 1600), -5)
-    x += level(soften(play(f, GRAND, [(57, SUN, 5, 86), (62, SUN, 5, 80), (66, SUN, 5, 82), (78, SUN, 5, 92), (83, TURN, 5, 84), (74, TURN, 5, 74), (69, HOME, 5, 84), (81, HOME, 5, 92)]), 6000), -7)
-    x += level(soften(chorale(f, BASSES, [(38, 43, 38)], 100, arc), 900), -6)
-    x += level(soften(chorale(f, CELLO, [(50, 55, 50)], 96, arc), 2200), -8)
-    # strings: warm in the middle, one line on top
-    x += level(soften(chorale(f, SLOW, [(57, 59, 57), (62, 62, 62), (66, 67, 66)], 92, arc), 3600), -4)
-    x += level(soften(chorale(f, STRINGS, [(66, 71, 69), (78, 83, 81)], 100, arc, .05), 5200), -3)
-    # voices and brass: a chorale
-    x += level(soften(chorale(f, CHOIR, [(50, 50, 50), (57, 59, 57), (62, 62, 62), (66, 71, 69)], 104, arc, .12), 4200), -3)
-    x += level(soften(chorale(f, HORN, [(50, 55, 50), (57, 59, 57), (62, 62, 66)], 92, arc, .03), 2400), -6 if full else -10)
-    if full:
-        x += level(soften(chorale(f, TROMBONE, [(38, 43, 38), (45, 50, 45)], 84, arc, .02), 1500), -9)
-        roll = [(38, at, .3, int(20 + 62 * ((at - .55) / (SUN - .55)) ** 1.6)) for at in np.arange(.55, SUN - .06, .062)]
-        x += level(soften(play(f, TIMPANI, roll + [(38, SUN, 2, 108), (43, TURN, 2, 60), (45, HOME - .23, .22, 54), (38, HOME, 3, 100)]), 2400), -7)
-        x += level(soften(play(f, KIT, [(49, SUN, 3, 60), (49, HOME, 4, 72)], channel=9), 5000), -17)
-    # the three points
-    x += level(play(f, HARP, [(81, SUN + .16, 3, 70), (86, SUN + .46, 3, 66), (90, SUN + .76, 3, 62)]), -13)
-    return x
+def beat(at, size):
+    """A heartbeat: felt in the chest on headphones; its warm skin, above 140 Hz, lets a phone's small speaker tell it too."""
+    s, on = np.clip(t - at, 0, None), t >= at
+    turn, start = 2 * np.pi * np.cumsum((47 + 52 * np.exp(-s * 26)) * on) / R, 1 - np.exp(-s * 400)
+    x = sum(a * np.sin(n * turn) * np.exp(-s * fade) for n, a, fade in ((1, 1., 6.5), (2, .5, 10), (4, .6, 14), (6, .3, 18)))
+    skin = sosfilt(butter(2, (140, 520), btype="band", fs=R, output="sos"), rng.normal(size=t.size)) * np.exp(-s * 34)
+    return np.tile((x + 1.6 * skin) * start * on * size, (2, 1))
 
 
-def tanpura(f):
-    """The drone under all Indian music: Pa, Sa, Sa, low Sa, plucked softly and left to ring."""
-    return play(f, SITAR, [(k, at, 4, v) for k, at, v in ((45, .02, 52), (50, .36, 54), (50, .70, 56), (38, 1.02, 60), (45, SUN + .5, 44), (50, SUN + .95, 44), (50, SUN + 1.4, 42), (38, SUN + 1.84, 50))])
+def bloom(x, end, length):
+    """The room heard backwards: a chord's own echo, reversed, so that it gathers out of silence and arrives exactly at end."""
+    wet, n, e, y = hall(x, length * 1.5), int(R * length), int(R * end), np.zeros_like(x)
+    first = int(np.argmax(np.abs(x).max(0) > np.abs(x).max() * .02)) + int(.05 * R)
+    m = min(n, e)
+    y[:, e - m:e] = wet[:, first:first + n][:, ::-1][:, n - m:] * np.linspace(0, 1, m) ** 1.3
+    y[:, e - 60:e] *= np.linspace(1, 0, 60)
+    return y
 
 
-def grander(f):
-    """The full width of the stage, for the way home to the last chord: violins an octave higher, high voices, a warm row of trumpets, the tuba below,
-    and a roll and a cymbal that rise like a wave and break exactly on the chord. Wider and taller, not louder."""
-    late = ((0, 20), (SUN, 60), (TURN, 72), (HOME - .1, 104), (HOME + .35, 127), (HOME + .9, 106), (HOME + 1.7, 56), (LONG, 10))
-    x = level(soften(chorale(f, STRINGS, [(90, 95, 93), (81, 86, 86)], 92, late, .06), 5600), -9)
-    x += level(soften(chorale(f, CHOIR, [(74, 74, 78), (78, 79, 81)], 96, late, .12), 4600), -7)
-    x += level(soften(play(f, TRUMPET, [(k, HOME, 2.2, 82) for k in (62, 66, 69, 74)], late), 2300), -11)
-    x += level(soften(chorale(f, TUBA, [(38, 43, 38)], 92, late, .03), 900), -9)
-    start = HOME - .72
-    roll = [(38, at, .3, int(16 + 74 * ((at - start) / .72) ** 1.7)) for at in np.arange(start, HOME - .05, .058)]
-    x += level(soften(play(f, TIMPANI, roll), 2400), -10)
-    crash = play(f, KIT, [(49, .05, 3, 84)], channel=9)
-    n, end = int(R * .95), int(R * HOME)
-    wave_in = np.zeros_like(crash)
-    wave_in[:, end - n:end] = crash[:, int(R * .05):int(R * .05) + n][:, ::-1] * np.linspace(0, 1, n) ** 1.5      # the same cymbal, played backwards: a wave drawing in
-    x += level(soften(wave_in, 4200), -21) + level(soften(play(f, KIT, [(49, HOME, 4, 78)], channel=9), 4600), -18)
-    return x
+def pan(x, place):
+    """Set a sound where its picture is: -1 left, 0 middle, 1 right."""
+    return x.mean(0) * np.array([[1 - .5 * max(0, place)], [1 + .5 * min(0, place)]])
 
 
-def homage(f):
-    """Owner 2026-12-25: something of India's anthem, subtly. Its tune may not be used in a product, nor cut short, so none of it is here. What is here is
-    the family it comes from: raga Alhaiya Bilawal, a drone, and a bamboo flute that turns once through the raga's own colour (Pa Dha ni Dha
-    Pa, with the softened ni) far behind the orchestra. The turn is a common phrase of the raga, not a line of the anthem."""
-    x = symphony_dry(f) + grander(f)
-    t = np.arange(x.shape[1]) / R
-    x = x * 10 ** (np.interp(t, (0, SUN + .3, TURN, HOME - .25, HOME + .02, HOME + 1.2, LONG), (-1, -1, -3.5, -3, 1, 0, 0)) / 20)      # the conductor holds back, so the last chord opens
-    x += level(soften(tanpura(f), 3800), -17)
-    a = HOME + .62                                                                 # after the last chord has landed, as the app appears
-    turn = [(81, a, .34, 62), (83, a + .30, .30, 66), (84, a + .56, .40, 70), (83, a + .92, .34, 64), (81, a + 1.22, 2.2, 62)]
-    x += level(soften(play(f, FLUTE, turn, ((0, 60), (a, 70), (a + .7, 112), (a + 1.3, 90), (LONG, 10))), 3600), -11.5)
-    return mix(x)
-
-
-def symphony_soft(f):
-    return symphony(f, full=False)
+def first_light(f):
+    """Owner 2026-12-25: the heartbeat, the one wide chord and the voices together, mapped to the animation."""
+    arc = ((0, 0), (.15, 10), (SUN - .05, 84), (SUN + .3, 104), (HOME - .2, 104), (HOME + .45, 124), (HOME + 1.4, 92), (HOME + 2.8, 18), (LONG, 0))
+    late = HOME + 2.7
+    both = [(50, SUN - .1, late - SUN, 98), (62, SUN - .1, late - SUN, 92)]                                                   # D holds through both chords
+    parts = dict(
+        gather=(GRAND, [(k, .05, 4, 90) for k in (50, 55, 62, 67, 74)]),
+        # the sun: both hands as wide as they reach, struck once. Home: the same reach, the third on top
+        struck=(GRAND, [(k, SUN, 5, v) for k, v in ((31, 96), (38, 100), (50, 80), (59, 76), (62, 74), (69, 76), (74, 88))]
+                + [(k, HOME, 5, v) for k, v in ((26, 100), (38, 104), (50, 82), (57, 80), (66, 78), (69, 76), (78, 94))]),
+        points=(GRAND, [(69, SUN + .16, 3, 62), (74, SUN + .46, 3, 60), (78, SUN + .76, 3, 58)]),
+        # a person hums a sunrise: A, up to D, up to F sharp; others join when the light comes
+        hum=(HUM, [(57, .15, SUN - .25, 96), (62, SUN - .12, 1.86, 104), (66, HOME - .12, 3, 112)], arc),
+        choir=(CHOIR, both + [(k, SUN - .1, 1.9, v) for k, v in ((55, 90), (59, 84), (74, 98))] + [(k, HOME - .12, late - HOME, v) for k, v in ((57, 96), (66, 92), (69, 84), (78, 104))], arc),
+        strings=(SLOW, both + [(k, SUN - .1, 1.9, 88) for k in (55, 67, 71)] + [(k, HOME - .1, late - HOME, 92) for k in (57, 66, 69, 74)], arc))
+    with ThreadPoolExecutor(4) as pool:
+        p = dict(zip(parts, pool.map(lambda a: play(f, *a), parts.values())))
+    pulse = ((SUN - PULSE - .30, .34), (SUN - PULSE, .52), (SUN - .30, .62), (SUN, 1.), (SUN + PULSE - .30, .42), (SUN + PULSE, .60), (HOME - .30, .66), (HOME, 1.), (HOME + PULSE - .30, .20), (HOME + PULSE, .30))
+    heart = level(sum(beat(at, size) for at, size in pulse), -1.5)
+    x = np.zeros((2, t.size))
+    # the wide chord: leaning (G over D) while the sun climbs, at rest (D) when the app is there
+    lean = slow((0, 0), (SUN - .03, 0), (SUN + .07, 1), (HOME - .1, 1), (HOME + .25, 0), (LONG, 0))
+    rest = slow((0, 0), (HOME - .14, 0), (HOME + .10, 1), (HOME + .8, .95), (HOME + 2.2, .4), (HOME + 4, 0), (LONG, 0))
+    x += level(sum(warm(k, lean * w, glow(320, 2100)) for k, w in ((38, 1), (45, .8), (50, .8), (55, .7), (59, .6), (62, .5), (67, .42), (69, .3), (74, .26))), -3)
+    x += level(sum(warm(k, rest * w, glow(320, 2100), spread=8.) for k, w in ((26, .7), (38, 1), (45, .8), (50, .8), (57, .7), (62, .55), (66, .55), (69, .4), (74, .3), (78, .28))), 0)
+    x += level(warm(38, slow((0, 0), (.3, .12), (SUN - .1, .8), (SUN + .1, 0), (LONG, 0)), glow(250, 900), glide=slow((0, -5), (.55, -5), (SUN - .05, 0), (LONG, 0))), -9)      # the ground rises to meet it
+    x += level(bloom(soften(soften(p["gather"], 3800), 8400), SUN, 1.25), -7)
+    x += level(soften(soften(p["struck"], 4600), 9500), -4)
+    first = int(R * (SUN + .02))
+    for place, at in ((-1, SUN + .16), (0, SUN + .46), (1, SUN + .76)):                                                    # each point's note, where the point is
+        gate = np.clip((t - at + .01) / .01, 0, 1) * np.clip((at + .29 - t) / .03, 0, 1) if place < 1 else np.clip((t - at + .01) / .01, 0, 1)
+        note = soften(soften(p["points"], 3600), 7000) * gate
+        x += pan(note, place * .6) * 10 ** (-15 / 20) * .1 / (np.sqrt((p["points"][:, first:first + R // 2] ** 2).mean()) + 1e-9)
+    # the ray across the horizon: a breath of air that opens to both sides
+    air = np.array([sosfilt(butter(2, (700, 2600), btype="band", fs=R, output="sos"), rng.normal(size=t.size)) for _ in range(2)])
+    x += level(air * slow((0, 0), (SUN - .5, 0), (SUN - .02, .5), (SUN + .35, 1), (SUN + 1.4, 0), (LONG, 0)), -21)
+    x += level(soften(p["hum"], 4200), -5) + level(soften(p["choir"], 4600), -3) + level(soften(p["strings"], 3000), -9)
+    x = x * 10 ** (slow((0, 0), (SUN + .3, 0), (SUN + PULSE, -1.5), (HOME - .1, -2), (HOME + .05, .5), (HOME + .45, 2), (LONG, 1)) / 20)                 # held back a little, so that arriving feels like arriving
+    x = narrow(x, .7)
+    x += .55 * narrow(hall(x, 5.2), .9)
+    for at, size in pulse:                                                             # everyone breathes with the heart, the room too; not where all strike together
+        if size == 1:
+            continue
+        s = t - at
+        x *= 1 - .5 * size ** .5 * np.where(s < 0, np.clip(1 + s / .05, 0, 1), np.exp(-np.clip(s - .02, 0, None) / .13))
+    x = band(band(band(x + heart + .2 * narrow(hall(heart, 2.5), .9), 3200, -1.5, .8), 1500, 3., .5), 130, -4, .6)
+    return master(sosfilt(butter(2, 9000, fs=R, output="sos"), x))
 
 
 if __name__ == "__main__":
     out = pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    for make in (homage, symphony, symphony_soft):
-        with wave.open(str(out / (make.__name__ + ".wav")), "wb") as w:
-            w.setnchannels(2)
-            w.setsampwidth(2)
-            w.setframerate(R)
-            w.writeframes((make(sys.argv[1]).T * 32767).astype("<i2").tobytes())
+    with wave.open(str(out / "first_light.wav"), "wb") as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(R)
+        w.writeframes((first_light(sys.argv[1]).T * 32767).astype("<i2").tobytes())

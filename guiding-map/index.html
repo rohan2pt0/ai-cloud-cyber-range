@@ -225,11 +225,11 @@
      then its light carries the person into the app. It is computed by tools/first_light_film.py from NASA's public maps with the
      true geometry, and kept on the device by sw.js, so it starts at once and works offline. It begins in the dark that the phone's
      icon screen ends in. It plays at its own 60 frames a second in 2.9 seconds, never sped up (that made it judder),
-     lighter on a phone than on a wide screen; a tap skips it. A short score of our own, on recorded instruments (tools/first_light_score.py) opens as the sun
-     breaks, where the browser allows it (an installed app); Settings turns it off, and it is silent when less motion is asked for. If the film has not started
+     lighter on a phone than on a wide screen; a tap skips it. A short score of our own (tools/first_light_score.py) opens as the sun
+     breaks (its heart beats 65 times a minute and the light of the horizon beats with it: gmoBeat), where the browser allows it (an installed app); Settings turns it off, and it is silent when less motion is asked for. If the film has not started
      within 1.1 s (2 s once the app is on the device; an old browser, a data saver, a first visit on a slow line), three pictures of the same place play the
      sunrise instead; the first is inside the page. Three points under the name are today's three small things (gold when done); they
-     light on the three glass notes, then one after another while the app gets ready.
+     light on three soft notes, then one after another while the app gets ready.
      The film has the phone to itself (owner 2026-12-25: "lagging a lot"): until the sun is up the page behind is not drawn, its
      animation frames wait, and its skies and metals start afterwards (gmAfterOpen). The scene then melts into the app once the
      app answers quickly again. A phone that still drops frames gets a lighter film the next time.
@@ -249,6 +249,8 @@ html.gm-opening{overflow:hidden!important;scrollbar-width:none;background:#05070
 #gmOpen .v>.dawn{background-image:url(first-light.webp);animation-duration:calc(.75*var(--k));animation-delay:calc(1*var(--k) + var(--d))}
 #gmOpen .sun{position:absolute;left:var(--x);top:var(--y);width:60vmin;height:60vmin;margin:-30vmin 0 0 -30vmin;border-radius:50%;opacity:0;transform:scale(.05);background:radial-gradient(closest-side,#fff 0,rgba(255,244,222,.95) 7%,rgba(255,214,150,.5) 20%,rgba(255,178,104,.2) 42%,rgba(255,160,90,.06) 70%,transparent);animation:gmoRise calc(1.5*var(--k)) cubic-bezier(.3,.6,.3,1) calc(.75*var(--k) + var(--d)) forwards}
 #gmOpen .ray{position:absolute;left:var(--x);top:var(--y);width:150vmin;height:3px;margin:-1.5px 0 0 -75vmin;opacity:0;transform:scaleX(.02);background:radial-gradient(closest-side,rgba(255,250,240,.95),rgba(150,190,255,.5) 45%,transparent);animation:gmoRay calc(1.4*var(--k)) ease-out calc(.72*var(--k) + var(--d)) forwards}
+#gmOpen .beat{position:absolute;left:var(--x);top:calc(55% - 20*var(--u));width:150vmin;height:46vmin;margin:-24vmin 0 0 -75vmin;opacity:0;background:radial-gradient(closest-side,rgba(255,238,212,.8),rgba(255,206,150,.5) 14%,rgba(196,170,214,.27) 38%,rgba(96,140,255,.13) 66%,transparent);will-change:transform,opacity}
+#gmOpen.on .v>.beat{animation:gmoBeat 3.2s linear forwards}
 #gmOpen .name{position:absolute;left:0;right:0;top:25%;text-align:center;color:#f5f5f7;font:300 clamp(34px,5vmin,54px)/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.02em;opacity:0;transform:translateY(14px);text-shadow:0 1px 14px rgba(5,7,14,.8)}
 #gmOpen .name{animation:gmoName calc(.8*var(--k)) cubic-bezier(.2,.7,.3,1) calc(1.2*var(--k) + var(--d)) forwards}#gmOpen.on .name{animation:gmoTitle .9s cubic-bezier(.2,.6,.3,1) 1.15s forwards}
 #gmOpen .v,#gmOpen .sun,#gmOpen .name{will-change:transform,opacity}
@@ -261,6 +263,7 @@ html.gm-opening{overflow:hidden!important;scrollbar-width:none;background:#05070
 #gmOpen.out .sun{animation:gmoFlood .95s cubic-bezier(.45,0,.3,1) forwards}#gmOpen.out .film{animation:gmoNear .95s cubic-bezier(.45,0,.3,1) forwards}#gmOpen.out .name{opacity:1;transform:none;animation:gmoGone .45s ease-in-out forwards}
 @keyframes gmoLamp{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1.35)}55%,100%{opacity:.4;transform:scale(1)}}
 @keyframes gmoBreathe{from{opacity:0;transform:scale(.9)}to{opacity:.4;transform:scale(1.25)}}@keyframes gmoNear{to{transform:scale(1.08)}}@keyframes gmoGone{to{opacity:0;transform:translateY(-8px)}}
+@keyframes gmoBeat{0%{opacity:0;transform:scale(.8)}4.1%{opacity:0;transform:scale(0.8)}6.2%{opacity:0.5;transform:scale(1.0)}13.4%{opacity:0.15;transform:scale(0.8)}15.6%{opacity:0.82;transform:scale(1.05)}24.1%{opacity:0.18;transform:scale(0.9)}32.8%{opacity:0.1;transform:scale(0.8)}35.0%{opacity:0.62;transform:scale(1.0)}42.2%{opacity:0.19;transform:scale(0.95)}44.4%{opacity:1.0;transform:scale(1.15)}52.8%{opacity:0.22;transform:scale(0.98)}61.6%{opacity:0.12;transform:scale(0.95)}63.7%{opacity:0.42;transform:scale(1.05)}70.9%{opacity:0.13;transform:scale(0.95)}73.1%{opacity:0.62;transform:scale(1.1)}81.6%{opacity:0.14;transform:scale(0.98)}90.3%{opacity:0.07;transform:scale(0.95)}92.5%{opacity:0.6;transform:scale(1.1)}100%{opacity:.35;transform:scale(1.1)}}
 @keyframes gmoIn{to{opacity:1}}@keyframes gmoMove{to{transform:scale(1)}}@keyframes gmoName{to{opacity:1;transform:none}}@keyframes gmoTitle{to{opacity:1;transform:none}}
 @keyframes gmoRise{25%{opacity:1}55%{opacity:1;transform:scale(1.5)}to{opacity:.55;transform:scale(1)}}@keyframes gmoRay{30%{opacity:1}to{opacity:0;transform:scaleX(1)}}
 @keyframes gmoFlood{from{opacity:.3;transform:scale(1.1)}55%{opacity:.85}to{opacity:.7;transform:scale(5)}}@keyframes gmoOut{25%{opacity:1}to{opacity:0}}
@@ -276,7 +279,7 @@ var h=now.getHours(),lang="";try{lang=JSON.parse(localStorage.getItem("gm_lang")
 lang=String(lang||navigator.language||"en").slice(0,2);
 var hi=lang==="en"?(h>=4&&h<12?"Good morning":h>=12&&h<17?"Good afternoon":"Good evening"):lang==="hi"?"\u0928\u092e\u0938\u094d\u0924\u0947":lang==="mr"?"\u0928\u092e\u0938\u094d\u0915\u093e\u0930":lang==="gu"?"\u0aa8\u0aae\u0ab8\u0acd\u0aa4\u0ac7":"";
 var d=document.createElement("div");d.id="gmOpen";d.setAttribute("role","img");d.setAttribute("aria-label","Guiding Map is opening");
-d.innerHTML='<div class="v"><i class="night"></i><i class="glow"></i><i class="dawn"></i><b class="ray"></b><b class="sun"></b></div><video class="film" muted playsinline disablepictureinpicture tabindex="-1" preload="auto"></video><div class="name">Guiding Map<span class="hi">'+hi+'</span><div class="pts">'+p+'</div></div>';
+d.innerHTML='<div class="v"><i class="night"></i><i class="glow"></i><i class="dawn"></i><b class="ray"></b><b class="beat"></b><b class="sun"></b></div><video class="film" muted playsinline disablepictureinpicture tabindex="-1" preload="auto"></video><div class="name">Guiding Map<span class="hi">'+hi+'</span><div class="pts">'+p+'</div></div>';
 var R=document.documentElement,gone=false,risen=false,still=false;
 try{still=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
 // the phone's bars take the colour of the night while the scene plays
