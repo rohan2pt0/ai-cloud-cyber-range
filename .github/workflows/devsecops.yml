@@ -4,6 +4,7 @@ name: devsecops
 on:
   push: { branches: [main] }      # a branch with a PR is checked by pull_request; checking its pushes too ran everything twice
   pull_request:
+  schedule: [{ cron: "30 21 * * 0" }]   # weekly on main, whatever changed: it keeps main covered when pushes are not tested twice
   workflow_dispatch:
 
 # A newer push to the same pull request replaces its older run; runs on main, schedules and dispatches are never cancelled.
@@ -16,8 +17,11 @@ permissions:
   security-events: write   # upload SARIF to the Security tab
   id-token: write          # OIDC to cloud (keyless), used only on main
 
+# On a private repository every minute counts against the plan: the pull request just tested this code, so a push to main is not
+# tested again; the weekly run covers main. While the repository is public nothing changes.
 jobs:
   lint:
+    if: github.event_name != 'push' || github.event.repository.private != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
@@ -27,6 +31,7 @@ jobs:
         run: ruff check .
 
   app-tests:
+    if: github.event_name != 'push' || github.event.repository.private != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
@@ -60,6 +65,7 @@ jobs:
             docs/board-brief.md
 
   guiding-map:
+    if: github.event_name != 'push' || github.event.repository.private != true
     # The life-OS cockpit: verify the single-file build is in sync with its source,
     # then run the jsdom behaviour suite (boot, every tab renders, XSS-escaping,
     # no NaN/Infinity, undo, habit EMA, drift alarms, dynamic playbook).
@@ -67,24 +73,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      # Private repository, and the change touches nothing these tests read: the 25 minutes are saved. In doubt, the tests run.
+      - name: Does this change need the app's tests?
+        id: need
+        if: github.event_name == 'pull_request' && github.event.repository.private == true
+        run: |
+          git fetch -q --depth=1 origin "${{ github.base_ref }}"
+          if F="$(git diff --name-only FETCH_HEAD HEAD)" && [ -n "$F" ] && ! printf '%s\n' "$F" | grep -qvE '^(infra|local|k8s|redteam|soc|changes|sandbox|\.github)/|^[A-Z-]+\.md$'; then
+            echo "app=no" >> "$GITHUB_OUTPUT"; echo "No file here is read by the app's tests." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        if: steps.need.outputs.app != 'no'
         with: { node-version: "22" }
       - name: Install jsdom
+        if: steps.need.outputs.app != 'no'
         working-directory: guiding-map
         run: npm ci || npm install
       - name: Install estate-sync (the private calendar feed test runs against the real service)
+        if: steps.need.outputs.app != 'no'
         run: pip install -r apps/estate-sync/requirements.txt
       - name: Build drift guard (index.html must equal `node build.js`)
+        if: steps.need.outputs.app != 'no'
         working-directory: guiding-map
         run: |
           node build.js
           git diff --exit-code index.html \
             || { echo "::error::index.html is out of sync with ops.js — run 'node build.js' and commit"; exit 1; }
       - name: "Behaviour suite (jsdom): every test file, the same list as npm test"
+        if: steps.need.outputs.app != 'no'
         working-directory: guiding-map
         run: npm test
 
   sast-and-secrets:
+    if: github.event_name != 'push' || github.event.repository.private != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
@@ -109,6 +130,7 @@ jobs:
         with: { config: "p/security-audit p/python p/dockerfile p/owasp-top-ten" }
 
   iac-scan:
+    if: github.event_name != 'push' || github.event.repository.private != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
@@ -141,6 +163,7 @@ jobs:
           conftest verify --policy policies/opa || true
 
   container-scan:
+    if: github.event_name != 'push' || github.event.repository.private != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7

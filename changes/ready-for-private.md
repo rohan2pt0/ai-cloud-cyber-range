@@ -1,0 +1,1 @@
+Ready to go private: on a private repository main is no longer tested a second time after its pull request, the full sandbox runs weekly instead of nightly, and the app's tests run only for changes they read; while the repository is public nothing changes (test_ready_for_private).
