@@ -162,6 +162,10 @@ The principles behind it:
   each is perfected in every aspect, not just made to work: meaning at a glance and one tap that explains it; a material true
   to nature; motion from physics that settles; every device, theme and state (empty, partial, complete) finished; accessible;
   light on the device; and a test that holds it. They are listed, with that bar, in `governance/signatures.json`.
+- **A masterpiece people feel (`masterpiece`, owner 2026-12-25):** a moment that matters is made as a work of art, as the opening was: one
+  gesture; one clock for light, motion, sound, words and touch, measured; one element of nature with a true meaning, by its real physics;
+  earned and rare (at most once a day a kind, never on an ordinary tap); silent and never in the way; shown to the person until they love it.
+  Reuse `guiding-map/shared/moment.js` (`SXMoment`); add a new moment there with its meaning and a test (`test_earned_moments.js`).
 - **Designed with nature (`natures-design`, owner 2026-11-14):** people have always revered nature (sunrise and sunset, water,
   rain, rainbows, the northern lights, fire, emeralds and rare metals, snow, natural symmetry, a peacock's feather, rare birds'
   colours, many living things in one cohesive whole). Borrow from it so the apps feel priceless, calm and soothing: palettes,

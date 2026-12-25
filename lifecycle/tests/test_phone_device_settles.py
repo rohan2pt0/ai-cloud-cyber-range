@@ -36,7 +36,7 @@ def test_the_wait_is_bounded_and_waits_for_the_active_section():
 
 def test_a_phone_that_never_shows_its_section_fails_with_its_cause():
     assert "page.locator(ACTIVE_SECTION).count() >= 1 and not errors" in SETTLE
-    assert "errors.append(str(e)[:200])" in SETTLE, "a timeout must be recorded so the check fails and names the cause"
+    assert "errors.append(str(cause)[:200])" in SETTLE, "a timeout must be recorded so the check fails and names the cause"
     assert 'return ok, f"{page.url} | {errors[:3]} | {(notes or [])[:3]}"' in SETTLE, "the failure must name the page, the first errors and the console notes"
 
 
@@ -59,3 +59,42 @@ def test_every_existing_check_and_the_network_retry_stay():
                   "an entry made on the phone reaches the estate",
                   "the laptop, paired with the same link, shows the entry made on the phone"):
         assert label in body, f"a check was removed: {label}"
+
+
+class _Page:
+    """A stand-in page: how many times it fails to show, and what the console says when it does."""
+    url = "https://hub.example/"
+
+    def __init__(self, fails, says, notes):
+        self.fails, self.says, self.notes, self.reloads = fails, says, notes, 0
+
+    def wait_for_load_state(self, _state):
+        pass
+
+    def wait_for_selector(self, _what, timeout):
+        if self.fails:
+            self.fails -= 1
+            self.notes.append(self.says)
+            raise TimeoutError("not shown")
+
+    def reload(self):
+        self.reloads += 1
+
+    def locator(self, _what):
+        return type("L", (), {"count": lambda _self, n=self.fails: 1})()
+
+
+def _wait(fails, says):
+    from sandbox import settle
+    notes, errors = [], []
+    page = _Page(fails, says, notes)
+    return settle.wait_for_app(page, errors, notes), page
+
+
+def test_a_network_change_while_loading_opens_the_page_once_more_and_only_that():
+    (ok, _), page = _wait(1, "console: net::ERR_NETWORK_CHANGED")
+    assert ok and page.reloads == 1
+    (ok, why), page = _wait(2, "console: net::ERR_NETWORK_CHANGED")
+    assert not ok and page.reloads == 1 and "not shown" in why, "it is opened once more, never again and again"
+    (ok, _), page = _wait(1, "console: some other error")
+    assert not ok and page.reloads == 0, "any other failure fails at once"

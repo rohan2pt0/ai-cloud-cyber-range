@@ -104,7 +104,7 @@ setTimeout(() => {
     const Ov = wl.gmOverview(), ia = Ov.areas.find((a) => a.key === "impact");
     ok("Impact joins the overview's areas once known (5 of 10)", !!ia && ia.v === 5 && ia.name === "Impact", JSON.stringify(ia));
     const ovh = wl.gmOverviewHTML(), od2 = new dL.window.DOMParser().parseFromString(ovh, "text/html");
-    ok("and the life score card's bars", !!od2.querySelector('.sx-ov-lbars li[data-area="impact"]') && od2.querySelector('.sx-ov-areas[data-n="9"]'));
+    ok("and has its tile there", !!od2.querySelector('.sx-ov-area[data-area="impact"]') && od2.querySelector('.sx-ov-areas[data-n="9"]'));
 
     // 4. a new person: example data, labelled, one action; Impact not known yet, never 0
     const wn = dNew.window, nh = wn.gmLegacyHTML(), nd = new wn.DOMParser().parseFromString(nh, "text/html");

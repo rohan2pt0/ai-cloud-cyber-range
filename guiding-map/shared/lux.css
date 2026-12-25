@@ -649,18 +649,32 @@ html:root body #gmSide .sx-side-b.on{background:var(--sx-nav-chosen-bg);color:va
 body.gm-wide #dash{padding-inline-start:var(--sx-side-w)}
 html body.gm-wide #sections{box-sizing:border-box;padding-inline:16px}
 body.gm-wide #dash>header .logo,body.gm-wide #tabBar,body.gm-wide #dash .hero,body.gm-wide #stageBar,body.gm-wide #gmNav{display:none!important}
-/* the + (new note) moves into the sidebar's foot on a wide screen, so it never covers a card */
-html body.gm-wide #gmNoteFab{right:auto!important;inset-inline-end:auto!important;inset-inline-start:calc(var(--sx-side-w) - 72px)!important;bottom:24px!important;z-index:470!important}
-body.gm-wide .sx-side{padding-bottom:96px}
+/* the + (new note) stands at the top right beside Search on a wide screen (owner 2026-12-25: "why the plus sign still at left side"): where the hand looks for it, always in
+   view, and never over a card, as it was in the corner below */
+html body.gm-wide #gmNoteFab{right:auto!important;left:auto!important;bottom:auto!important;inset-inline-end:118px!important;top:10px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border-radius:50%!important;z-index:470!important}
+html body.gm-wide.gm-glass #gmNoteFab{inset-inline-end:135px!important;top:21px!important}
+html body.gm-wide #gmNoteFab:is(.gm-fab-away,.gm-fab-under){transform:none;opacity:1;visibility:visible;pointer-events:auto}
 body.gm-wide #gmVitals{inset-inline-start:var(--sx-side-w)!important;padding-inline:16px!important}
 body.gm-wide.gm-ov #gmVitals,body.gm-wide.gm-ov #dash .iw{display:none!important}
 /* the overview grid: 12 columns from 1280 px, 6 between 1024 and 1279 */
 html body #sections .section.active.sx-ov{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch;padding:16px 0 32px}
 html body #sections .section.active.sx-ov>:not(#sxOvNone){grid-column:span var(--sx-ov-span,12);min-width:0}
 .sx-ov-card{box-sizing:border-box;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(180deg,var(--sx-ov-edge),var(--border) 40%) border-box;border:1px solid transparent;box-shadow:0 14px 34px -22px var(--sx-ov-glow),0 0 0 1px var(--sx-ov-glow);border-radius:18px;padding:18px 20px;color:var(--text);font-size:16px;line-height:1.5}
-.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas{--sx-ov-span:12}.sx-ov .sx-ov-focus{--sx-ov-span:4}.sx-ov .sx-ov-life{--sx-ov-span:5}.sx-ov .sx-ov-week{--sx-ov-span:3}.sx-ov .sx-ov-time{--sx-ov-span:7}.sx-ov .sx-ov-cap{--sx-ov-span:5}
+.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas,.sx-ov .sx-ov-cap{--sx-ov-span:12}.sx-ov .sx-ov-focus{--sx-ov-span:5}.sx-ov .sx-ov-life{--sx-ov-span:3}.sx-ov .sx-ov-week,.sx-ov .sx-ov-time{--sx-ov-span:4}
+/* the first row: the next step, how life stands, and beside them the week and what is coming (owner 2026-12-26: the vital few first) */
+.sx-ov .sx-ov-focus,.sx-ov .sx-ov-life{grid-row:span 2}
+.sx-ov-life{display:flex;flex-direction:column}.sx-ov-life .sx-ov-lifeg{flex:1;flex-direction:column;justify-content:center;gap:16px;width:100%}.sx-ov-life .sx-ov-base{text-align:center}
+.sx-ov-life .sx-ov-ringbox{width:148px;height:148px}.sx-ov-life .sx-ov-rn b:not(.sx-ov-unk-t){font-size:42px;letter-spacing:-.02em}
+.sx-ov-low{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 16px 4px 6px;border-radius:999px;background:color-mix(in srgb,var(--sx-ov-c) 12%,transparent);font-size:15px;color:var(--text);cursor:pointer}
+.sx-ov-low .sx-ov-ai{width:36px;height:36px;margin:0;flex:none}.sx-ov-low:focus-visible{outline:2px solid var(--sx-sel-solid);outline-offset:2px}
+/* the rest, one tap away */
+.sx-ov-more{--sx-ov-span:12}.sx-ov-more>summary{list-style:none;display:flex;justify-content:center;cursor:pointer}.sx-ov-more>summary::-webkit-details-marker{display:none}
+.sx-ov-more>summary>span{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border-radius:999px;font-size:15px;font-weight:600;color:var(--sx-glass-ink);background:var(--sx-glass-solid);border:1px solid var(--sx-glass-hair)}
+.sx-ov-more>summary>span::after{content:"";width:8px;height:8px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.sx-ov-more[open]>summary>span::after{margin-top:4px;transform:rotate(225deg)}
+.sx-ov-more>summary:focus-visible{outline:none}.sx-ov-more>summary:focus-visible>span{outline:2px solid var(--sx-sel-solid);outline-offset:2px}
+.sx-ov-more-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
 .sx-ov .sx-ov-money{--sx-ov-span:5}.sx-ov .sx-ov-fi{--sx-ov-span:3}.sx-ov .sx-ov-goalc{--sx-ov-span:4}
-@media (max-width:1279px){html body #sections .section.active.sx-ov{grid-template-columns:repeat(6,minmax(0,1fr))}.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas,.sx-ov .sx-ov-focus,.sx-ov .sx-ov-life,.sx-ov .sx-ov-week,.sx-ov .sx-ov-time,.sx-ov .sx-ov-cap,.sx-ov .sx-ov-money{--sx-ov-span:6}.sx-ov .sx-ov-fi,.sx-ov .sx-ov-goalc{--sx-ov-span:3}}
+@media (max-width:1279px){html body #sections .section.active.sx-ov{grid-template-columns:repeat(6,minmax(0,1fr))}.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas,.sx-ov .sx-ov-more{--sx-ov-span:6}.sx-ov .sx-ov-focus,.sx-ov .sx-ov-life,.sx-ov .sx-ov-week,.sx-ov .sx-ov-time,.sx-ov .sx-ov-cap,.sx-ov .sx-ov-goalc{--sx-ov-span:3}.sx-ov .sx-ov-life{grid-row:auto}.sx-ov .sx-ov-money{--sx-ov-span:4}.sx-ov .sx-ov-fi{--sx-ov-span:2}}
 .sx-ov-h{margin:0 0 12px;font-size:17px;font-weight:700;color:var(--text);line-height:1.3}
 .sx-ov-k{font-size:14px;font-weight:700;color:var(--muted);margin:0 0 4px}
 .sx-ov-k2{margin-top:16px}
@@ -709,13 +723,8 @@ html body #sections .sx-ov .sx-check{background:transparent;border:0;box-shadow:
 .sx-ov-lifeg{display:flex;gap:24px;align-items:center}
 .sx-ov-lifer{flex:none;text-align:center}
 .sx-ov-chg{margin-top:6px;font-weight:600}
-.sx-ov-lbars{flex:1;min-width:0;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:7px 12px;font-size:15px}
-.sx-ov-lbars li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center}
-.sx-ov-ln{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sx-ov-lb{height:8px;border-radius:4px;background:var(--border);overflow:hidden}.sx-ov-lb i{display:block;height:100%;border-radius:4px}
-.sx-ov-lbars b{min-width:2ch;text-align:end;font-size:15px;font-variant-numeric:tabular-nums}
 .sx-ov-unk{position:relative;height:auto;min-height:20px;display:flex;align-items:center;background:none;overflow:visible}.sx-ov-unk::before{content:"";position:absolute;inset-inline:0;top:50%;height:2px;background:repeating-linear-gradient(90deg,var(--border) 0 6px,transparent 6px 10px)}.sx-ov-unk em{position:relative;font-style:normal;font-size:14px;color:var(--muted);background:var(--card);padding-inline-end:8px}
-.sx-ov-unk-t,.sx-ov-lbars b.sx-ov-unk-t{font-size:14px;font-weight:400;color:var(--muted);white-space:nowrap}
+.sx-ov-unk-t{font-size:14px;font-weight:400;color:var(--muted);white-space:nowrap}
 .sx-ov-since{margin:4px 0 0;font-size:15px;font-weight:600}
 .sx-ov-spark{display:block;margin:12px 0 4px}
 .sx-ov-nwl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border)}
@@ -737,14 +746,16 @@ html body #sections .sx-ov .sx-check{background:transparent;border:0;box-shadow:
 .sx-ov-gr{display:flex;justify-content:space-between;gap:10px;font-size:15px}.sx-ov-gr span{min-width:0;overflow-wrap:anywhere}.sx-ov-gr b{flex:none;font-size:14px;font-weight:600;color:var(--muted)}
 .sx-ov-bar{height:8px;border-radius:4px;background:var(--border);margin-top:6px;overflow:hidden}
 .sx-ov-bar i{display:block;height:100%;border-radius:4px;background:var(--flow1)}
-/* the life timeline: now, then the next dated milestones */
-.sx-ov-tl{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;position:relative}
-.sx-ov-tl::before{content:"";position:absolute;inset-inline:7%;top:9px;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--sx-area-env),var(--flow1) 30%,var(--border))}
-.sx-ov-tl li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding-top:28px;min-width:0}
-.sx-ov-tl li i{position:absolute;top:2px;inset-inline-start:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--flow1);box-sizing:border-box}
+/* the life timeline: now, then the next dated milestones, down one line; the date stands at the end of its row */
+.sx-ov-time .sx-ov-h{margin-bottom:4px}
+.sx-ov-tl{list-style:none;margin:0;padding:0;position:relative}
+.sx-ov-tl::before{content:"";position:absolute;inset-inline-start:7px;top:16px;bottom:22px;width:2px;border-radius:1px;background:linear-gradient(180deg,var(--sx-area-env),var(--flow1) 30%,var(--border))}
+.sx-ov-tl li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding-inline-start:30px;max-width:none!important}
+.sx-ov-tl li.sx-ov-now{min-height:32px}
+.sx-ov-tl li i{position:absolute;inset-inline-start:0;top:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:var(--sx-glass-solid);border:2px solid var(--flow1);box-sizing:border-box}
 .sx-ov-tl li.sx-ov-now i{background:var(--sx-area-env);border-color:var(--sx-area-env);box-shadow:0 0 0 5px color-mix(in srgb,var(--sx-area-env) 25%,transparent)}
-.sx-ov-tl li.sx-ov-end i{border:0;background:none;width:22px;height:22px;top:-4px;inset-inline-start:calc(50% - 6px);color:var(--sx-area-fun)}
-.sx-ov-tl b{font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.sx-ov-tl span{font-size:14px;color:var(--muted)}
+.sx-ov-tl li.sx-ov-end i{border:0;background:none;width:22px;height:22px;top:calc(50% - 11px);inset-inline-start:-3px;color:var(--sx-area-fun)}
+.sx-ov-tl b{font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.sx-ov-tl span{flex:none;font-size:14px;color:var(--muted);white-space:nowrap}
 /* quick capture */
 .sx-ov-caps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 html:root body #sections .sx-ov-capb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:10px 4px;border:1px solid var(--border);border-radius:14px;background:var(--cardAlt);box-shadow:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
@@ -788,6 +799,21 @@ html body.gm-glass #dash>header.sx-glass .hdr-btn{color:var(--sx-glass-ink)!impo
 @media (prefers-reduced-transparency: reduce){html body.gm-glass #dash>header.sx-glass.sx-glass{background-color:var(--sx-glass-solid)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
 html body.gm-glass #dash>header.sx-glass>:is(div:not(.logo),.sx-live-cv){display:none!important}
 body.gm-glass #sxAura{display:none!important}
+/* the page opens on the place itself: no bar across the sky, only its two round buttons; the words stand on the sky with a soft light behind them, no box */
+html body.gm-glass #dash>header.sx-glass.sx-glass{background:none!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none}
+html body.gm-glass #dash>header.sx-glass::before{display:none}
+html body.gm-glass #dash>header.sx-glass .hdr-btn{pointer-events:auto;background:var(--sx-glass-solid)!important;border:1px solid var(--sx-glass-hair)!important;box-shadow:0 8px 24px -12px rgba(10,16,32,.5)!important}
+html body.gm-glass #sections .section.active.sx-ov{margin-top:-72px}
+body.gm-glass .sx-ov-hero{min-height:272px;padding:28px 12px 0}
+body.gm-glass .sx-glass-clear :is(.sx-ov-hi,.sx-ov-date).sx-glass{border:0;box-shadow:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0;background:none}
+body.gm-glass .sx-glass-clear :is(.sx-ov-hi,.sx-ov-date).sx-glass::before{display:none}
+/* the light behind the words is the sky's own haze: one soft veil across the whole top, so no shape ever shows */
+body.gm-glass .sx-ov-hero.sx-glass-clear::before{content:"";display:block;position:fixed;inset:0 0 auto 0;width:auto;height:300px;z-index:-1;opacity:1;clip-path:none;pointer-events:none;background:linear-gradient(180deg,rgb(var(--sx-glass-scrim) / var(--sx-veil,0)) 0 44%,rgb(var(--sx-glass-scrim) / 0))}
+.sx-ov-more>summary::after,.sx-ov-more>summary::before{content:none!important;display:none!important}
+@media (min-width:1500px){html body.gm-wide.gm-ov #sections{max-width:1500px}}
+.sx-ov :is(small,p,.sx-ov-t){text-wrap:pretty}
+body.gm-glass .sx-ov-hello{font-size:clamp(34px,3vw,46px);font-weight:600;letter-spacing:-.02em}
+body.gm-glass .sx-glass-clear .sx-ov-date.sx-glass{margin-inline-end:172px;margin-top:-23px}
 /* a tappable glass panel shows it: a light lift and a brighter rim on hover, a small press on touch (no motion when asked) */
 body.gm-glass .sx-glass:is(button,a,[role=button],[data-gm],[tabindex="0"]){cursor:pointer;transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,border-color .2s ease}
 body.gm-glass .sx-glass:is(button,a,[role=button],[data-gm],[tabindex="0"]):hover{transform:translateY(-2px);border-color:var(--sx-glass-rim);box-shadow:inset 0 1px 0 var(--sx-glass-rim),inset 0 0 32px var(--sx-glass-inner),0 26px 50px -22px rgba(0,0,0,.5)}

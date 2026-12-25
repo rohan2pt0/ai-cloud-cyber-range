@@ -1,0 +1,1 @@
+The opening moves as one: film, light, sound and the name share one clock. The name rises out of the sunrise letter by letter and lands on a heartbeat, the app arrives on one, and on an Android phone one touch lets you feel the heart in your hand (a second one skips). Unlocking answers with a heartbeat too.

@@ -38,3 +38,18 @@ def test_a_high_hole_or_no_answer_is_red(monkeypatch, capsys):
         raise OSError
     monkeypatch.setattr(V, "holes", dead)
     assert V.main() == 1 and "nothing was checked" in capsys.readouterr().out
+
+
+def test_every_folder_with_pinned_packages_is_kept_up_to_date_by_itself():
+    """docs/ and integrations/rea were missing from the weekly updater, so the owner had to read out an alert (2026-12-25)."""
+    import subprocess
+
+    import yaml
+
+    root = V.ROOT
+    watched = {(u["package-ecosystem"], d) for u in yaml.safe_load((root / ".github/dependabot.yml").read_text())["updates"] for d in u.get("directories") or [u["directory"]]}
+    files = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, check=True).stdout.split()
+    for f in files:
+        folder, _, base = f.rpartition("/")
+        eco = "npm" if base == "package-lock.json" else "pip" if base.startswith("requirements") and base.endswith(".txt") else None
+        assert not eco or (eco, "/" + folder) in watched, f"{f}: add /{folder} to .github/dependabot.yml"

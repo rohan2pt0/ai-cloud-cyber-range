@@ -4,7 +4,7 @@
 version: 2
 updates:
   - package-ecosystem: "pip"
-    directories: ["/apps/llm-gateway", "/apps/estate-sync", "/agents/web_research", "/design"]
+    directories: ["/apps/llm-gateway", "/apps/estate-sync", "/agents/web_research", "/design", "/docs"]
     schedule: { interval: "weekly" }
     groups:                         # one PR a week for the safe bumps; each major stays its own PR (it needs a decision)
       pip-minor-and-patch:
@@ -24,6 +24,14 @@ updates:
   - package-ecosystem: "npm"      # the minifier for the published apps (tools/pwa_protect.py)
     directory: "/tools/minify"
     schedule: { interval: "weekly" }
+    labels: ["dependencies", "javascript"]
+    commit-message: { prefix: "deps" }
+  - package-ecosystem: "npm"      # the REA sandbox
+    directory: "/integrations/rea"
+    schedule: { interval: "weekly" }
+    groups:                         # one PR a week for the safe bumps; each major stays its own PR (it needs a decision)
+      rea-minor-and-patch:
+        update-types: ["minor", "patch"]
     labels: ["dependencies", "javascript"]
     commit-message: { prefix: "deps" }
   - package-ecosystem: "github-actions"

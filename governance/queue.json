@@ -707,7 +707,7 @@
       "ask": "Found 2026-11-25 while capturing the website product screens: on the Life OS Today screen the moon glyph sits over the header text (Still up, All Apps)",
       "added": "2026-11-25",
       "due": "2026-12-05",
-      "state": "open",
+      "state": "done",
       "next": "reproduce at 390 px in guiding-map (ui_audit), give the moon its own space in the header, re-capture website/img/life-today.webp",
       "rre": [
         2,
@@ -2676,7 +2676,7 @@
       "added": "2026-10-20",
       "due": "2026-12-02",
       "state": "waiting-owner",
-      "next": "built 2026-11-24: .github/workflows/mirror.yml pushes every branch and tag daily and on each push to main; the owner makes a blank private GitLab project, a token with write_repository and adds the secrets GITLAB_MIRROR_TOKEN and GITLAB_MIRROR_PATH (doc 131); the laptop mirror (doc 74) stays the fallback",
+      "next": "2026-12-25: GitLab refuses the token since today (it worked to 24 December), so it expired, as every token does. End the yearly chore: when the owner next has ten minutes, use an SSH deploy key with write access instead (it does not expire): the workflow pushes over SSH when GITLAB_MIRROR_KEY is set. Until then the second copy is one day old and ageing. Before: built 2026-11-24: .github/workflows/mirror.yml pushes every branch and tag daily and on each push to main; the owner makes a blank private GitLab project, a token with write_repository and adds the secrets GITLAB_MIRROR_TOKEN and GITLAB_MIRROR_PATH (doc 131); the laptop mirror (doc 74) stays the fallback",
       "rre": [
         5,
         4,
@@ -3029,6 +3029,19 @@
         1
       ],
       "gate": "spof"
+    },
+    {
+      "id": "earned-moments-2",
+      "ask": "Owner 2026-12-25: reuse the opening's gesture across the estate where it fits, without losing its importance",
+      "added": "2026-12-25",
+      "due": "2027-01-10",
+      "state": "open",
+      "next": "after ten days of real use, ask which moments moved the owner; then at most three more, each with its own meaning in shared/moment.js: water rising to the line when the emergency fund is full, a moonrise when the sleep wind-down is kept seven nights, a sunrise in Vantage when a board report is finished",
+      "rre": [
+        2,
+        3,
+        2
+      ]
     },
     {
       "id": "ci-download-resilience",
