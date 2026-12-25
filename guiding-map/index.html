@@ -30034,17 +30034,20 @@ if (window.gmFold) window.gmFold.wrap();   // smart folds: the outermost part of
 <script>
 /* Failsafe: if the app did not finish starting (the ops layer missing, or on a phone the bottom bar never drawn), say so calmly,
    offer Reload, and let the person copy what broke (the error, the build, which stored keys exist; never their values), so the
-   cause gets fixed instead of the old layout showing silently (owner 2026-12-10). */
-window.addEventListener("load", function () { setTimeout(function () {
+   cause gets fixed instead of the old layout showing silently (owner 2026-12-10). It speaks after half a second when a start-up
+   error is already known, else after a second and a half; a slow start that finishes late takes the card away by itself. */
+window.addEventListener("load", function () { var look = function () {
   try {
     var phone = (window.innerWidth || 0) <= 700, opsOk = typeof window.gmSyncInit === "function";
     var navOk = !phone || !!document.getElementById("gmNav");
-    if (opsOk && navOk) return;
-    if (document.getElementById("gmBootFail")) return;
+    var shown = document.getElementById("gmBootFail");
+    if (opsOk && navOk) { if (shown) shown.remove(); return; }
+    setTimeout(look, 1000);
+    if (shown) return;
     var errs = (window.gmBootErrors || []).slice(0, 3);
     var keys = []; try { for (var i = 0; i < localStorage.length && i < 200; i++) keys.push(localStorage.key(i)); } catch (e) {}
     var build = ""; try { build = (document.querySelector('script[src*="sw.js"]') || {}).src || ""; } catch (e) {}
-    var details = "Life OS did not finish starting\n" + (errs.length ? errs.join("\n") : "no error caught") + "\nops: " + opsOk + " · nav: " + navOk
+    var details = "Guiding Map did not finish starting\n" + (errs.length ? errs.join("\n") : "no error caught") + "\nops: " + opsOk + " · nav: " + navOk
       + "\nwidth: " + window.innerWidth + " · " + navigator.userAgent + "\nkeys: " + keys.sort().join(", ");
     var b = document.createElement("div"); b.id = "gmBootFail"; b.setAttribute("role", "alert");
     b.style.cssText = "position:sticky;top:0;z-index:600;margin:8px;padding:14px 16px;border-radius:16px;background:var(--card,#fff);color:var(--text,#111);border:1px solid var(--border,#ccc);font:16px/1.5 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.18)";
@@ -30059,7 +30062,7 @@ window.addEventListener("load", function () { setTimeout(function () {
       try { navigator.clipboard.writeText(details).then(done, function () { prompt("Copy these details:", details); }); } catch (e) { prompt("Copy these details:", details); }
     };
   } catch (e) {}
-}, 1500); });
+}; setTimeout(look, (window.gmBootErrors || []).length ? 500 : 1500); });
 </script>
 </body>
 </html>
