@@ -1,1 +1,1 @@
-The opening is two seconds shorter and has a symphonic score of its own on recorded instruments: a grand piano climbs over humming voices, the whole orchestra and choir enter as the sun breaks, and the last chord arrives with the app.
+The opening is two seconds shorter and has a symphonic score of its own on recorded instruments: a grand piano climbs over humming voices, the whole orchestra and choir enter as the sun breaks, the last chord arrives with the app, and a bamboo flute answers softly in a morning raga.

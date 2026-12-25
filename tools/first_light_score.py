@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""FIRST LIGHT, the score: the sound of the opening, played by recorded instruments (grand piano, strings, choir, horns, trombones, harp, timpani).
+"""FIRST LIGHT, the score: the sound of the opening, played by recorded instruments (grand piano, strings, choir, horns, trombones, harp, timpani, tanpura drone and a flute).
 The notes are ours. The instruments are MuseScore_General (S. Christian Collins, from FluidR3 by Frank Wen and others; MIT, with a public
 domain Splendid grand piano), Debian package musescore-general-soundfont-lossless: any use is allowed. It is timed to the film
 (tools/first_light_film.py): the phrase settles as the sun breaks (SUN seconds), three harp notes light the three points, and the last of it rings on into the app.
 
     python3 tools/first_light_score.py SOUNDFONT.sf2 OUTDIR     needs fluidsynth, mido, numpy, scipy
-Then: ffmpeg -i OUTDIR/symphony.wav -c:a libmp3lame -b:a 112k first-light.mp3
+Then: ffmpeg -i OUTDIR/homage.wav -c:a libmp3lame -b:a 112k first-light.mp3
 """
 import pathlib
 import subprocess
@@ -18,8 +18,9 @@ import numpy as np
 from scipy.ndimage import maximum_filter1d, minimum_filter1d, uniform_filter1d
 from scipy.signal import butter, fftconvolve, sosfilt
 
-R, SUN, LONG = 44100, 1.35, 7.4
+R, SUN, LONG = 44100, 1.35, 7.8
 GRAND, HARP, STRINGS, SLOW, CHOIR, HUM, TROMBONE, HORN, TIMPANI, CELLO, BASSES = 0, 46, 48, 49, 52, 53, 57, 60, 47, 42, 43
+FLUTE, SITAR = 73, 104
 KIT = 48                                                                           # the orchestra's own drums and cymbals
 t = np.arange(int(R * LONG)) / R
 rng = np.random.default_rng(4)
@@ -125,7 +126,16 @@ def chorale(f, program, voices, loud, swell, lead=.10, hold=.10):
     return play(f, program, notes, swell)
 
 
+def mix(x):
+    x = narrow(x, .5)
+    return master(x + .42 * narrow(hall(x, 3.4), .8))
+
+
 def symphony(f, full=True):
+    return mix(symphony_dry(f, full))
+
+
+def symphony_dry(f, full=True):
     """Owner 2026-12-25: the grand piano, the voices and the last quiet version together, as a great symphony orchestra would do it, with the dignity of
     an anthem (its qualities, never its tune). A piano climbs D, A, E over humming voices; the sun breaks and everyone enters on D major; the
     harmony moves on to G and comes home, while violins and voices carry one simple line: F sharp, up to B, and down to A."""
@@ -153,8 +163,24 @@ def symphony(f, full=True):
         x += level(soften(play(f, KIT, [(49, SUN, 3, 60), (49, HOME, 4, 72)], channel=9), 5000), -17)
     # the three points
     x += level(play(f, HARP, [(81, SUN + .16, 3, 70), (86, SUN + .46, 3, 66), (90, SUN + .76, 3, 62)]), -13)
-    x = narrow(x, .5)
-    return master(x + .42 * narrow(hall(x, 3.4), .8))
+    return x
+
+
+def tanpura(f):
+    """The drone under all Indian music: Pa, Sa, Sa, low Sa, plucked softly and left to ring."""
+    return play(f, SITAR, [(k, at, 4, v) for k, at, v in ((45, .02, 52), (50, .36, 54), (50, .70, 56), (38, 1.02, 60), (45, SUN + .5, 44), (50, SUN + .95, 44), (50, SUN + 1.4, 42), (38, SUN + 1.84, 50))])
+
+
+def homage(f):
+    """Owner 2026-12-25: something of India's anthem, subtly. Its tune may not be used in a product, nor cut short, so none of it is here. What is here is
+    the family it comes from: raga Alhaiya Bilawal, a drone, and a bamboo flute that turns once through the raga's own colour (Pa Dha ni Dha
+    Pa, with the softened ni) far behind the orchestra. The turn is a common phrase of the raga, not a line of the anthem."""
+    x = symphony_dry(f)
+    x += level(soften(tanpura(f), 3800), -17)
+    a = HOME + .62                                                                 # after the last chord has landed, as the app appears
+    turn = [(81, a, .34, 62), (83, a + .30, .30, 66), (84, a + .56, .40, 70), (83, a + .92, .34, 64), (81, a + 1.22, 2.2, 62)]
+    x += level(soften(play(f, FLUTE, turn, ((0, 60), (a, 70), (a + .7, 112), (a + 1.3, 90), (LONG, 10))), 3600), -11.5)
+    return mix(x)
 
 
 def symphony_soft(f):
@@ -164,7 +190,7 @@ def symphony_soft(f):
 if __name__ == "__main__":
     out = pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    for make in (symphony, symphony_soft):
+    for make in (homage, symphony, symphony_soft):
         with wave.open(str(out / (make.__name__ + ".wav")), "wb") as w:
             w.setnchannels(2)
             w.setsampwidth(2)
