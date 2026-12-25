@@ -325,7 +325,7 @@
       "added": "2026-12-05",
       "due": "2026-12-23",
       "state": "open",
-      "next": "measure time to first useful screen on a mid-range Android profile; load rarely used parts only when opened",
+      "next": "Slice 1 done 2026-12-25: at a quarter of the processor speed the app was ready in 3.1 s, now 2.5 s (the glossary walked the page once per word). Left, largest first: 0.25 s to read the code, of which the three translations are a fifth (parse only the chosen one); 0.3 s for the first drawing of the sky, which could wait until the opening ends. Then: measure time to first useful screen on a mid-range Android profile; load rarely used parts only when opened",
       "spec": "docs/specs/less-app-more-life.md"
     },
     {

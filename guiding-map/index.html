@@ -17207,18 +17207,20 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function gmAnnotate(root) {
     if (!root || typeof document.createTreeWalker !== "function") return;
     ensureGloss();
-    var used = {};
+    // This runs after every draw, so the cheap question comes first: is the word on the page at all? Then, in each piece of text:
+    // is it here? Only then the slower ones (is the sentence translated, is it inside a button).
+    var used = {}, page = String(root.textContent || "").toLowerCase();
     GLOSSARY._terms.forEach(function (term) {
-      if (used[term.i]) return;
-      var rx = new RegExp("\\b(" + escRx(term.t) + ")\\b", "i");
+      if (used[term.i] || page.indexOf(term.lo || (term.lo = term.t.toLowerCase())) < 0) return;
+      var rx = term.rx || (term.rx = new RegExp("\\b(" + escRx(term.t) + ")\\b", "i"));
       var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), node;
       while ((node = w.nextNode())) {
         if (used[term.i]) break;
         if (!node.nodeValue || node.nodeValue.length < term.t.length) continue;
-        if (whole(node.nodeValue)) continue;   // this language has the whole sentence: never cut a word out of it
-        if (gmSkip(node)) continue;
         var m = rx.exec(node.nodeValue);
         if (!m) continue;
+        if (whole(node.nodeValue)) continue;   // this language has the whole sentence: never cut a word out of it
+        if (gmSkip(node)) continue;
         var mid = node.splitText(m.index);          // mid starts at the term
         mid.splitText(m[0].length);                 // mid is now exactly the term
         var span = document.createElement("span");
