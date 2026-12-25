@@ -20,7 +20,7 @@ from scipy.signal import butter, fftconvolve, sosfilt
 
 R, SUN, LONG = 44100, 1.35, 7.8
 GRAND, HARP, STRINGS, SLOW, CHOIR, HUM, TROMBONE, HORN, TIMPANI, CELLO, BASSES = 0, 46, 48, 49, 52, 53, 57, 60, 47, 42, 43
-FLUTE, SITAR = 73, 104
+FLUTE, SITAR, TRUMPET, TUBA = 73, 104, 56, 58
 KIT = 48                                                                           # the orchestra's own drums and cymbals
 t = np.arange(int(R * LONG)) / R
 rng = np.random.default_rng(4)
@@ -128,7 +128,7 @@ def chorale(f, program, voices, loud, swell, lead=.10, hold=.10):
 
 def mix(x):
     x = narrow(x, .5)
-    return master(x + .42 * narrow(hall(x, 3.4), .8))
+    return master(x + .46 * narrow(hall(x, 4.0), .8))
 
 
 def symphony(f, full=True):
@@ -171,11 +171,32 @@ def tanpura(f):
     return play(f, SITAR, [(k, at, 4, v) for k, at, v in ((45, .02, 52), (50, .36, 54), (50, .70, 56), (38, 1.02, 60), (45, SUN + .5, 44), (50, SUN + .95, 44), (50, SUN + 1.4, 42), (38, SUN + 1.84, 50))])
 
 
+def grander(f):
+    """The full width of the stage, for the way home to the last chord: violins an octave higher, high voices, a warm row of trumpets, the tuba below,
+    and a roll and a cymbal that rise like a wave and break exactly on the chord. Wider and taller, not louder."""
+    late = ((0, 20), (SUN, 60), (TURN, 72), (HOME - .1, 104), (HOME + .35, 127), (HOME + .9, 106), (HOME + 1.7, 56), (LONG, 10))
+    x = level(soften(chorale(f, STRINGS, [(90, 95, 93), (81, 86, 86)], 92, late, .06), 5600), -9)
+    x += level(soften(chorale(f, CHOIR, [(74, 74, 78), (78, 79, 81)], 96, late, .12), 4600), -7)
+    x += level(soften(play(f, TRUMPET, [(k, HOME, 2.2, 82) for k in (62, 66, 69, 74)], late), 2300), -11)
+    x += level(soften(chorale(f, TUBA, [(38, 43, 38)], 92, late, .03), 900), -9)
+    start = HOME - .72
+    roll = [(38, at, .3, int(16 + 74 * ((at - start) / .72) ** 1.7)) for at in np.arange(start, HOME - .05, .058)]
+    x += level(soften(play(f, TIMPANI, roll), 2400), -10)
+    crash = play(f, KIT, [(49, .05, 3, 84)], channel=9)
+    n, end = int(R * .95), int(R * HOME)
+    wave_in = np.zeros_like(crash)
+    wave_in[:, end - n:end] = crash[:, int(R * .05):int(R * .05) + n][:, ::-1] * np.linspace(0, 1, n) ** 1.5      # the same cymbal, played backwards: a wave drawing in
+    x += level(soften(wave_in, 4200), -21) + level(soften(play(f, KIT, [(49, HOME, 4, 78)], channel=9), 4600), -18)
+    return x
+
+
 def homage(f):
     """Owner 2026-12-25: something of India's anthem, subtly. Its tune may not be used in a product, nor cut short, so none of it is here. What is here is
     the family it comes from: raga Alhaiya Bilawal, a drone, and a bamboo flute that turns once through the raga's own colour (Pa Dha ni Dha
     Pa, with the softened ni) far behind the orchestra. The turn is a common phrase of the raga, not a line of the anthem."""
-    x = symphony_dry(f)
+    x = symphony_dry(f) + grander(f)
+    t = np.arange(x.shape[1]) / R
+    x = x * 10 ** (np.interp(t, (0, SUN + .3, TURN, HOME - .25, HOME + .02, HOME + 1.2, LONG), (-1, -1, -3.5, -3, 1, 0, 0)) / 20)      # the conductor holds back, so the last chord opens
     x += level(soften(tanpura(f), 3800), -17)
     a = HOME + .62                                                                 # after the last chord has landed, as the app appears
     turn = [(81, a, .34, 62), (83, a + .30, .30, 66), (84, a + .56, .40, 70), (83, a + .92, .34, 64), (81, a + 1.22, 2.2, 62)]
