@@ -112,6 +112,7 @@ def frame(i, w=W, h=H, ss=SS):
     down = lambda z, n: z.reshape(n, ss, w, ss, 3).mean((1, 3))
     oo = C.o @ C.o
     st = 45
+    sun_y, disc = h / 2 - C.f * (C.s @ C.u) / (C.s @ C.d), C.f * F.SUN * 1.5 + 2
     for y in range(0, h, st):
         n = min(st, h - y)
         ys = (np.arange(y * ss, (y + n) * ss) + .5) / ss
@@ -124,8 +125,7 @@ def frame(i, w=W, h=H, ss=SS):
         if g.all():
             lin[y:y + n] = down(ground(C, X, Y, near > 900), n)
             clear[y:y + n] = 0
-        elif g.any() or a.any():
-            F.G = F.G
+        elif g.any() or a.any() or y - disc < sun_y < y + n + disc:   # the sun climbs clear of the air: its strip counts too
             keep = C.w, C.h
             _, o, s, k = F.rows((C, y, y + n, ss))
             C.w, C.h = keep
