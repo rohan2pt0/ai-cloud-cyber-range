@@ -1,15 +1,17 @@
 # Every word of the app in every language, without a person copying text by hand (owner 2026-12-25). Once a day, and by hand:
-# list the app's English in a real browser, let Gemini translate only what is new or missing, keep only what code accepts
+# list the app's English in a real browser, let a model translate only what is new or missing, keep only what code accepts
 # (tools/translate_ui.py), and open ONE pull request. The full test suite then decides, as for any change.
 #
-# How it stays safe: only the app's public English is sent, never a person's data. The job that holds the Gemini key has no
+# What it can cost: at most 100 new texts per language a night, and a refused text is never sent twice (i18n/skipped.json).
+#
+# How it stays safe: only the app's public English is sent, never a person's data. The job that holds the model key has no
 # write token; the job that can write has no key. Words a person reviewed are locked (guiding-map/i18n/reviewed.json).
 name: translate
 on:
   workflow_dispatch:
     inputs:
       lang: { description: "Languages, comma-separated (empty = all)", required: false, default: "" }
-      limit: { description: "At most this many texts per language", required: false, default: "600" }
+      limit: { description: "At most this many texts per language", required: false, default: "100" }
   schedule: [{ cron: "37 21 * * *" }]     # 03:07 IST
 
 permissions:
@@ -50,9 +52,10 @@ jobs:
       - name: "Translate what is missing"
         if: steps.open.outputs.n == '0'
         env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LANGS: ${{ inputs.lang || 'mr,hi,gu' }}
-          LIMIT: ${{ inputs.limit || '600' }}
+          LIMIT: ${{ inputs.limit || '100' }}
         run: |
           set -o pipefail
           python3 tools/translate_ui.py run --lang "$LANGS" --limit "$LIMIT" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
@@ -61,7 +64,7 @@ jobs:
         if: steps.open.outputs.n == '0'
         run: |
           node guiding-map/build.js >/dev/null
-          if git diff --quiet -- 'guiding-map/i18n/lifeos.??.json'; then echo "changed=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --quiet -- 'guiding-map/i18n/lifeos.??.json' guiding-map/i18n/skipped.json; then echo "changed=" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "changed=1" >> "$GITHUB_OUTPUT"
           git diff --binary -- guiding-map > "$RUNNER_TEMP/words.patch"
       - if: steps.out.outputs.changed == '1'
@@ -89,5 +92,5 @@ jobs:
           echo "More of Guiding Map reads in Marathi, Hindi and Gujarati (machine drafts, checked by code)." > "changes/translate-$GITHUB_RUN_ID.md"
           git add guiding-map changes && git commit -q -m "translate: new words in Marathi, Hindi and Gujarati" -m "Assisted-by: SecuRAX open models" && git push -q -u origin "$br"
           gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" -f title="translate: new words in Marathi, Hindi and Gujarati" -f head="$br" -f base=main \
-            -f body="Drafted by Gemini from the app's public English and kept only where code accepted it (tools/translate_ui.py). Reviewed words are untouched. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -q .html_url >> "$GITHUB_STEP_SUMMARY"
+            -f body="Drafted by a model from the app's public English and kept only where code accepted it (tools/translate_ui.py). Reviewed words are untouched. Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" -q .html_url >> "$GITHUB_STEP_SUMMARY"
           for wf in devsecops.yml e2e.yml; do gh workflow run "$wf" --ref "$br" || true; done

@@ -36,6 +36,17 @@ def test_a_refused_answer_is_asked_once_more_with_the_reason():
     assert kept == {"Save it zz": "जतन करा"} and not refused and len(calls) == 2 and "was refused" in calls[1]
 
 
+def test_the_scripts_own_digits_are_the_same_number():
+    kept, refused = T.translate("mr", ["Focus 25 min on zz"], "k", lambda p, i, k: {x: "यावर २५ मिनिटे लक्ष द्या" for x in i})
+    assert kept == {"Focus 25 min on zz": "यावर 25 मिनिटे लक्ष द्या"} and not refused
+
+
+def test_a_refused_text_is_not_paid_for_twice(monkeypatch):
+    src = T.missing("mr", redo=True)[0]
+    monkeypatch.setattr(T, "skipped", lambda: {"mr": {src: "too long"}})
+    assert src not in T.missing("mr") and src in T.missing("mr", redo=True)
+
+
 def test_a_provider_that_stops_loses_nothing(capsys):
     n = []
 
@@ -47,6 +58,18 @@ def test_a_provider_that_stops_loses_nothing(capsys):
 
     kept, _ = T.translate("hi", [f"word {chr(97 + i // 26)}{chr(97 + i % 26)}" for i in range(T.BATCH + 5)], "k", fake)
     assert len(kept) == T.BATCH
+
+
+def test_a_second_model_finds_wrong_meanings_and_silence_is_not_approval():
+    def fake(prompt, items, key, look=False):
+        assert look and all(set(v) == {"en", "tr"} for v in items.values())
+        return {k: "gym exercise, not calculated" for k, v in items.items() if v["en"] == "worked out for you"} | {"s999": "invented"}
+
+    assert T.second_look("hi", {"worked out for you": "कसरत", "Save": "सहेजें"}, "k", fake) == {"worked out for you": "gym exercise, not calculated"}
+
+    def dead(*a, **k):
+        raise RuntimeError("HTTP 402")
+    assert T.second_look("hi", {"Save": "सहेजें"}, "k", dead) == {"Save": "it could not be checked"}
 
 
 def test_reviewed_words_are_locked_and_shown_as_the_example():

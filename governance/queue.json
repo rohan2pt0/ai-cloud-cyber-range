@@ -5625,6 +5625,19 @@
         3,
         4
       ]
+    },
+    {
+      "id": "sentences-with-amounts",
+      "ask": "Owner 2026-12-25: every word in every available language, natively",
+      "added": "2026-12-25",
+      "due": "2027-01-15",
+      "state": "open",
+      "next": "Done: the app's fixed words (Hindi 97%, Gujarati 93%, Marathi 89%), by tools/translate_ui.py and the nightly translate job. Next: a sentence with the person's own amounts or two numbers stays English (\"Your life cover is ... short\"). Teach look() in ops.js and the scanner one pattern with {1}, {2} for each amount, then let the job translate those patterns. The provider's credit was used up on 2026-12-25; the job stops quietly without it.",
+      "rre": [
+        3,
+        4,
+        3
+      ]
     }
   ]
 }
