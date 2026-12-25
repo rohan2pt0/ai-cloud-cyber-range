@@ -12376,7 +12376,8 @@
         if (d >= 0 && d <= 3 && (!best || d < best.d)) best = { d: d, n: x[1] }; });
     });
     if (!season) return "";
-    return season + (best ? " · " + best.n + (best.d === 0 ? " today" : best.d === 1 ? " tomorrow" : " in " + best.d + " days") : "");
+    var say = window.gmT || String;
+    return say(season) + (best ? " · " + say(best.n) + " " + say(best.d === 0 ? "today" : best.d === 1 ? "tomorrow" : "in " + best.d + " days") : "");
   };
   function greetHTML() {
     var hr = new Date().getHours(), part = hr < 5 ? "Still up" : hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
@@ -12384,7 +12385,7 @@
     var done = (typeof todayChecks === "function") ? todayChecks() : [];
     var n = DAILY3.filter(function (d) { return done.indexOf(d.id) >= 0; }).length;
     var r = 22, c = 2 * Math.PI * r, off = c * (1 - n / 3);
-    var date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    var date = new Date().toLocaleDateString(window.gmLocale ? gmLocale() : undefined, { weekday: "long", day: "numeric", month: "long" });
     // Three rings, after the activity rings people close every day (owner, 2026-11-12): the daily three in gold, the Stack in
     // teal, the Shield in red velvet. Closing a loop is a strong pull; each ring sweeps in on open and glows when closed.
     var stp = 0, shp = 0;
@@ -12406,7 +12407,7 @@
       + '<linearGradient id="gmRgVel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset=".6" stop-color="#0f9f8a"/><stop offset="1" stop-color="#d4af37"/></linearGradient></defs>'
       + ring(28, Math.round(n / 3 * 100), "gmRgGold", "gm-a1") + ring(20.5, stp, "gmRgTeal", "gm-a2") + ring(13, shp, "gmRgVel", "gm-a3")
       + '<text x="34" y="37.2" text-anchor="middle">' + n + '/3</text></svg>'
-      + '<div><h2>' + esc(part + (fn ? ", " + fn : "")) + '</h2><p>' + esc(date) + ' · ' + (lmMood() === "heavy" && lmGoals().length ? "go gently today" : n === 3 ? "today is already a win" : n ? (3 - n) + " left for a win today" : "three small things make today a win") + '</p><p class="gm-season" style="font-size:12px;opacity:.8;margin:2px 0 0">' + esc(window.gmSeasonLine ? gmSeasonLine() : "") + '</p></div></div>';
+      + '<div><h2>' + esc(part + (fn ? ", " + fn : "")) + '</h2><p>' + esc(date) + ' · ' + (window.gmT || String)(lmMood() === "heavy" && lmGoals().length ? "go gently today" : n === 3 ? "today is already a win" : n ? (3 - n) + " left for a win today" : "three small things make today a win") + '</p><p class="gm-season" style="font-size:12px;opacity:.8;margin:2px 0 0">' + esc(window.gmSeasonLine ? gmSeasonLine() : "") + '</p></div></div>';
   }
 
   /* ── Welcome back: the return is the hardest moment, so reward it ──────────────────────────────────────
@@ -16696,18 +16697,46 @@
   };
   window.gmPlain = PLAIN;
   function table() { return lang === "en" ? PLAIN : ((CAT[lang] || {}).strings || {}); }
-  window.gmT = function (s) { var T = lang === "en" ? null : table(); return (T && T[s]) || s; };
-  function swapText(n, T) {
+  // One lookup for every language: the plain English name first ("Wheel" is Life balance), so no language translates the
+  // insider word; then the text as written; then its pattern, one number as {n} ("Later (3)") and the person's name as {name};
+  // last, the plain English. The number is written the way the language writes it.
+  function tag() { var m = (CAT[lang] || {})._meta || {}; return (m.locale || lang) + (m.digits ? "-u-nu-" + m.digits : ""); }   // digits: the script's own
+  function look(s) {
+    var plain = Object.prototype.hasOwnProperty.call(PLAIN, s) ? PLAIN[s] : "";
+    if (lang === "en") return plain || "";
+    var T = table(), has = function (k) { return k && Object.prototype.hasOwnProperty.call(T, k) ? T[k] : ""; };
+    var hit = has(plain) || has(s); if (hit) return hit;
+    var num = s.match(/^([^0-9]*)([0-9]{1,4})([^0-9]*)$/);
+    if (num && (hit = has(num[1] + "{n}" + num[3]))) {
+      var n = num[2]; try { n = new Intl.NumberFormat(tag(), { useGrouping: false }).format(+num[2]); } catch (e) {}
+      return hit.replace("{n}", n);
+    }
+    var fn = ""; try { fn = String((typeof P !== "undefined" && P.name) || "").trim().split(" ")[0]; } catch (e) {}
+    if (fn && s.slice(-fn.length - 2) === ", " + fn && (hit = has(s.slice(0, -fn.length) + "{name}"))) return hit.replace("{name}", function () { return fn; });
+    return plain || "";
+  }
+  window.gmT = function (s) { return (lang !== "en" && look(String(s))) || s; };   // English: the text as written; the swap shows its plain name
+  window.gmLocale = function () { return lang === "en" ? undefined : tag(); };
+  // A glossary word inside a sentence follows its sentence: one Hindi word in an English line reads worse than either.
+  function stranded(n) {
+    var e = n.parentElement; if (!e || !e.classList.contains("gm-term")) return false;
+    return [e.previousSibling, e.nextSibling].some(function (x) {
+      if (!x || x.nodeType !== 3) return false;
+      var en = (x[ORIG] !== undefined ? x[ORIG] : x.textContent).replace(/\s+/g, " ").trim();
+      return /[A-Za-z]{2}/.test(en) && !look(en);
+    });
+  }
+  function swapText(n) {
     var en = n[ORIG] !== undefined ? n[ORIG] : n.textContent, key = en.replace(/\s+/g, " ").trim();
     if (!key) return;
-    var tr = T && T[key];
+    var tr = look(key); if (tr && lang !== "en" && stranded(n)) tr = "";
     if (tr) { if (n[ORIG] === undefined) n[ORIG] = en; var want = en.replace(key, tr); if (n.textContent !== want) n.textContent = want; }
     else if (n[ORIG] !== undefined) { if (n.textContent !== n[ORIG]) n.textContent = n[ORIG]; }
   }
-  function swapAttrs(el, T) {
+  function swapAttrs(el) {
     ATTRS.forEach(function (a) {
       if (!el.hasAttribute(a)) return;
-      var store = "__gmEn_" + a, en = el[store] !== undefined ? el[store] : el.getAttribute(a), tr = T && T[en.trim()];
+      var store = "__gmEn_" + a, en = el[store] !== undefined ? el[store] : el.getAttribute(a), tr = look(en.trim());
       if (tr) { if (el[store] === undefined) el[store] = en; if (el.getAttribute(a) !== tr) el.setAttribute(a, tr); }
       else if (el[store] !== undefined && el.getAttribute(a) !== el[store]) el.setAttribute(a, el[store]);
     });
@@ -16716,9 +16745,9 @@
     if (busy) { queued = true; return; }
     busy = true;
     try {
-      var T = table(), w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT), n;
-      while ((n = w.nextNode())) { var p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName) || p.isContentEditable) continue; swapText(n, T); }
-      (root || document.body).querySelectorAll("[placeholder],[aria-label],[title]").forEach(function (el) { swapAttrs(el, T); });
+      var w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) { var p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName) || p.isContentEditable) continue; swapText(n); }
+      (root || document.body).querySelectorAll("[placeholder],[aria-label],[title]").forEach(function (el) { swapAttrs(el); });
       document.documentElement.lang = lang;
     } catch (e) {}
     busy = false;
