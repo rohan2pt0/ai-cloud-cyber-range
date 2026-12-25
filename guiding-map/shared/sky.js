@@ -1012,13 +1012,17 @@
     S.geoAz = null; S.skyAt = 0;
     S.real = !!(S.nightOpts || !S.art); S.nv = null;           // the real night sky (renderNight), not invented stars
   }
+  // Where the moon stands on a surface that carries words (it used to stand in the middle, right behind them): at the right edge of a
+  // card, near its top when the moon is high enough; in a low bar, in the gap between the name and the buttons.
+  function moonSpot(W, H) { return H < 100 ? [.62, .3] : [1 - Math.min(24 / W, .2), Math.min(24 / H, .3)]; }
   function facing(S, st) {                                  // the direction this surface looks: the sun, away from it, or the moon
     var h = st.sun.alt, m = st.moon;
     if (S.lock && h > -1.2) return lockView(S, st);           // the lock by day looks at the sun itself (lockView)
     // by day a high sun is above the view, so the window looks across it, where the sky is bluest (90 deg from the sun);
     // as the sun nears the horizon the window turns to face it (and the hero, away from it: the Earth's shadow, the Belt of Venus)
     if (h > -10) return [n360(st.sun.az + (S.face === "anti" ? 180 : 90 * sstep(8, 20, h))), 0];
-    if (m.alt > 2) return [m.az, Math.max(0, m.alt + (S.lock ? .14 : .3) * S.vfov - S.vfov)];   // the lock's card fills the middle   // at night the view lifts to keep the moon in it
+    if (m.alt > 2 && S.lock) return [m.az, Math.max(0, m.alt + .14 * S.vfov - S.vfov)];   // the lock's card fills the middle; the view lifts to keep the moon in it
+    if (m.alt > 2) { var q = moonSpot(S.W, S.H); return [n360(m.az - (q[0] - .5) * S.hfov), Math.max(0, m.alt + q[1] * S.vfov - S.vfov)]; }
     return [st.place.lat >= 0 ? 180 : 0, 0];
   }
   /* The lock by day (owner 2026-11-24: "Live sky is gone from lock screen"). The lock looked 90 deg away from the sun and held
@@ -1369,6 +1373,10 @@
   API.bvRGB = bvRGB; API.planets = planetsAt; API.comets = COMETS; API.cometsAt = cometsAt; API.showers = SHOWERS; API.meteorRate = meteorRate;
   API.limitMag = limitMag; API.nightLine = nightLine; API.nightAt = nightAt;
   API.meteorsNow = function () { var ms = Date.now(), st = solve(ms); return meteorRate(ms, st.place.lat, st.place.lon, limitMag(st)).total; };
+  API.moonOn = function (ms, W, H) {                         // where the moon stands on a card or a bar of this size, for the tests: [x, y] or null
+    var st = solve(ms), Q = { W: W, H: H, hfov: 110, vfov: clamp(110 * H / W, 12, 84), face: "sun" }, fa = facing(Q, st); Q.az0 = fa[0]; Q.a0 = fa[1];
+    return st.moon.alt > 2 && st.sun.alt <= -10 ? toScreen(Q, st.moon.alt, st.moon.az) : null;
+  };
   API.sun = sunAt; API.moon = moonAt; API.band = band; API.place = place; API.zones = ZONES; API.solve = solve; API.describe = describe;
   API.daypart = daypart; API.weatherKind = weatherKind; API.cloudThreshold = cloudThreshold; API.cloudShare = cloudShare;
   API.skyColour = function (alt, az, ms) { var c = skyAt(alt, az, look(solve(ms || Date.now())), [0, 0, 0]); return [enc(c[0]), enc(c[1]), enc(c[2])]; };

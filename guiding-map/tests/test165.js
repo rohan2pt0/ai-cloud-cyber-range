@@ -77,6 +77,14 @@ setTimeout(() => {
   ok("the scrim is soft and local: full behind the card, none in the open sky", X.scrimWeight(195, 400, card) === 1 && X.scrimWeight(195, 20, card) === 0 && X.scrimWeight(195, card.b + 30, card) > 0 && X.scrimWeight(195, card.b + 30, card) < 1);
   const night = X.lockFrame(t("2026-11-24T22:00:00+05:30"), 390, 844, card);
   ok("the night lock keeps its own sky (south or the moon, the horizon at the bottom)", night.a0 >= 0 && night.sun.inView === false);
+  // the aura is laid over the greeting's sky and lightens it: by day the words read 3.5:1 until the sky itself was held lower (measured 2026-12-25)
+  { const cap = +(/class="gm-greet" data-sx-sky data-sx-cap="([\d.]+)"/.exec(require("fs").readFileSync(require("path").join(__dirname, "..", "ops.js"), "utf8")) || [])[1];
+    ok("the greeting's sky leaves room for the aura, so its words stay readable by day", cap > 0 && cap <= .08, cap); }
+  // the moon never stands behind the words of a card (found 2026-11-25: it sat on the greeting), at any hour of a whole month
+  { let seen = 0, bad = []; for (let h = 0; h < 30 * 24; h++) for (const [W, H] of [[294, 260], [364, 188], [404, 146], [900, 150], [390, 64], [320, 64]]) {
+      const q = X.moonOn(t("2026-12-10T00:20:00+05:30") + h * 3600e3, W, H); if (!q) continue; seen++;
+      const [x] = q; if (H < 100 ? x < W * .6 || x > W * .64 : x < W - 27 || x > W - 21) bad.push([W, H, Math.round(x)]); }
+    ok("the moon stands at a card's edge, clear of the words, and in a bar's free gap", seen > 500 && !bad.length, seen + " " + JSON.stringify(bad.slice(0, 3))); }
   ok("no clouds are drawn when cloud_cover is unknown (no consent yet): a clear sky, never invented clouds", X.weatherSource() === null && X.cloudPlan(X.solve(Date.now()).w, 3).draw === false
     && X.cloudPlan({ real: true, cloud: 40, kind: "clear" }, 3.4).draw === true && X.cloudPlan({ real: false, cloud: 70, kind: "rain" }, 5).draw === false);
   // the caption: a city, or whole degrees; never the rounded place itself

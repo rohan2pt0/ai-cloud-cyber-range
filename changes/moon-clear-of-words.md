@@ -1,0 +1,1 @@
+On Today, the moon no longer sits behind the greeting: at night the sky turns so that it stands at the card's edge, clear of the words. By day the greeting is easier to read: its contrast rose from about 3.5:1 to at least 4.7:1.

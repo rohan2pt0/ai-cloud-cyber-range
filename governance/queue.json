@@ -707,7 +707,7 @@
       "ask": "Found 2026-11-25 while capturing the website product screens: on the Life OS Today screen the moon glyph sits over the header text (Still up, All Apps)",
       "added": "2026-11-25",
       "due": "2026-12-05",
-      "state": "open",
+      "state": "done",
       "next": "reproduce at 390 px in guiding-map (ui_audit), give the moon its own space in the header, re-capture website/img/life-today.webp",
       "rre": [
         2,
