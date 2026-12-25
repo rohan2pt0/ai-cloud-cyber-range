@@ -113,11 +113,13 @@ setTimeout(() => {
   ok("each habit's detail waits under How", !!habits.querySelector("details.gm-hab-how") && !habits.querySelector("details.gm-hab-how").open && habits.querySelectorAll("details.gm-hab-how .hab-anchor").length === 5);
   // 7. the next step is the highest risk
   const one = sec.querySelector(".gm-one");
-  ok("the next step is the Stack's identity step", one && /Password manager/.test(one.textContent), one && one.textContent.slice(0, 120));
+  // Since 2026-12-26 the biggest risk in the person's own numbers leads (test_biggest_risk): this home pays 45% on a card, so that comes
+  // before the groundwork everyone shares, which waits right under it.
+  ok("the next step is the person's own biggest risk, in rupees", one && /Clear the credit card first: about ₹[\d,]+ a month goes in interest/.test(one.textContent), one && one.textContent.slice(0, 120));
   const c = w.gmTodayCands(), ix = (id) => c.findIndex((x) => x.id === id);
   ok("candidates are sorted by risk", c.every((x, i) => i === 0 || c[i - 1].score >= x.score), c.map((x) => x.id + ":" + x.score).join(" "));
   ok("the Stack step beats 'invest a little every month'", ix("stack") >= 0 && ix("measure") > ix("stack"), c.map((x) => x.id).join(" "));
-  ok("the drift and the costly loan wait under Later, plainly", later && /saving less/i.test(later.textContent) && /costliest loan first/.test(later.textContent) && !/Avalanche|MECE/i.test(later.textContent));
+  ok("the drift and the groundwork wait under Later, plainly", later && /saving less/i.test(later.textContent) && /Password manager/.test(later.textContent) && !/Avalanche|MECE/i.test(later.textContent));
   ok("the drift's diagnosis waits under How we worked this out", later && [...later.querySelectorAll("details.gm-t2-how > summary")].some((s) => /How we worked this out/.test(s.textContent)));
   ok("one sentence of why, no stack code", one && !!one.querySelector(".gm-t2-why") && !/\bL[0-4]\b/.test(one.textContent));
   // 8. plain words on the default view

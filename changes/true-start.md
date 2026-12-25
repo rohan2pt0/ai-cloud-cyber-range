@@ -1,0 +1,1 @@
+A true start: the example household leaves the moment a real profile arrives (a newcomer's net worth read 88 lakh too high, with 27,500 a month of rent nobody pays), a blank answer stays blank instead of becoming an invented figure, and an entry that cannot be right is asked about when it is saved (test_true_start).

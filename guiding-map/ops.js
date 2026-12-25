@@ -1748,7 +1748,7 @@
         say: exp <= 0 ? "Add your monthly spending to see how many months this cash covers."
           : cGap > 0 ? "Cash is " + rs(cash) + ", about " + r1(months) + " months of spending. " + rs(cGap) + " more brings it to 6 months."
             : cash > cHi ? "Cash is " + rs(cash) + ", over 12 months of spending; move the excess to funds."
-              : "Cash is " + rs(cash) + ", about " + r1(months) + " months of spending: healthy (6 to 12 months)." });
+              : "Cash is " + rs(cash) + ", about " + r1(months) + " months of spending if no money came in at all: healthy (6 to 12 months)." });
     }
     if (gold > 0) {
       var gLo = tot * 0.05, gHi = tot * 0.10, gGap = gold < gLo ? gLo - gold : gold > gHi ? gold - gHi : 0;
@@ -2063,7 +2063,42 @@
     if (L.needVal) out.push({ w: 80, t: "You have a home loan, but no owned flat with a value. Add the flat it bought in Property (with its value), so the loan and the flat count together.", b: [["Open Property", "goTab('prop')"]] });
     if (typeof gmEarners === "function" && gmEarners(P) === 2 && !(gmPartner(P).net > 0)) out.push({ w: 75, t: "Two earners, but your partner’s take-home is empty, so income reads low.", b: [["Add it", "editProfile()"]] });
     if (num(P.exp) > 0 && fixedTotals().list > num(P.exp) * 1.05) out.push({ w: 40, t: "Monthly spending (" + rs(P.exp) + ") is less than your fixed bills alone (" + rs(fixedTotals().list) + "). Spending should not count loan EMIs, but it does include the bills.", b: [["Fix spending", "gmOpenNums()"]] });
+    slipChecks(P).forEach(function (t) { out.push({ w: 95, t: t, b: [["Correct it", "editProfile()"]] }); });
     return out.sort(function (a, b) { return b.w - a.w; });
+  };
+  // Slips the profile guard (guardP: dates, ages, take-home above gross, rates) cannot see, because each number alone is possible:
+  // asked about in plain words, never changed (2026-12-26). Judged in rupees only; "It is right" is kept and believed.
+  function slipChecks(p) {
+    var out = [], net = num(p.net), exp = num(p.exp), inr = !p.cur || p.cur === "INR";
+    if (inr) [["take-home", net], ["monthly spending", exp], ["savings", num(p.sav)], ["investments", num(p.nw)]].forEach(function (x) {
+      if (x[1] > 0 && x[1] < 1000) out.push("Your " + x[0] + " reads as <b>" + rs(x[1]) + "</b>. Did you mean " + rs(x[1] * 1e5) + " (" + x[1] + " lakh)?"); });
+    if (exp > 0 && net >= 1000 && typeof gmHouseholdIncome === "function" && exp > gmHouseholdIncome(p) * 2) out.push("The home spends <b>" + rs(exp) + "</b> a month, more than twice what comes in. Is that a year\u2019s figure?");
+    (p.loans || []).forEach(function (x) { if (!x) return; var r = num(x.rate), left = num(x.remaining), emi = num(x.emi), due = Math.round(left * r / 1200);
+      if (emi > 0 && left > 0 && r > 0 && emi < due) out.push("<b>" + esc(x.type || "A loan") + "</b>: an EMI of " + rs(emi) + " does not even cover the interest (" + rs(due) + " a month), so it would never end. Check the EMI, the rate and the amount left."); });
+    var okd = G("gm_slip_ok", []) || [];
+    return out.filter(function (t) { return okd.indexOf(t) < 0; });
+  }
+  // Asked on the page the person lands on after saving, while the figure is still in mind; never a pop-up in the way of the next tap
+  // (persona audit). What the guard had to change is said here too: its toast was gone in seconds, and a take-home or a retirement
+  // age had quietly become another number.
+  window.gmSlipAsk = function (fixed) {
+    if (!profOK()) return;
+    S_("gm_slip_note", (fixed || []).slice(0, 3).map(esc).join("<br>"));
+    if (slipNow()) renderAll();
+  };
+  function slipNow() { if (!profOK()) return ""; return G("gm_slip_note", "") || slipChecks(P)[0] || ""; }
+  window.gmSlipBar = function () {
+    var t = slipNow(); if (!t) return "";
+    return '<div class="gm-slipbar" role="status" style="background:var(--card);border:1px solid var(--border);border-inline-start:4px solid var(--amber);border-radius:12px;padding:10px 6px 4px 14px;margin-bottom:10px">'
+      + '<div style="font-size:15px;color:var(--text);line-height:1.45"><b>Check this entry.</b> <span class="gm-slip">' + t + '</span></div>'
+      + '<button type="button" style="background:none;border:0;box-shadow:none;color:var(--sx-sel-solid);font-size:15px;font-weight:700;min-height:44px;padding:0 14px 0 0;cursor:pointer" data-gm="gmSlipFix">Correct it</button>'
+      + '<button type="button" style="background:none;border:0;box-shadow:none;color:var(--muted);font-size:15px;min-height:44px;padding:0 10px;cursor:pointer" data-gm="gmSlipOk">It is right</button></div>';
+  };
+  window.gmSlipFix = function () { S_("gm_slip_note", ""); editProfile(); };
+  window.gmSlipOk = function () {
+    if (G("gm_slip_note", "")) S_("gm_slip_note", "");
+    else { var s = slipChecks(P), o = G("gm_slip_ok", []) || []; if (s.length) { o.push(s[0]); S_("gm_slip_ok", o.slice(-20)); } }
+    renderAll();
   };
   window.gmDataChecksHTML = function () {
     var c = gmDataChecks(); if (!c.length) return "";
@@ -2746,7 +2781,26 @@
   function keep0(x) { return x === undefined || x === null ? "" : x; }
   // A home the family rents is not theirs (owner 2026-11-20: the rented flat was entered as owned). It stays listed, so the
   // person sees where it went, and every figure (net worth, rent, loans, property costs) reads only the homes they own.
-  function ownedProps() { return props().filter(function (p) { return p && p.use !== "rented"; }); }
+  function ownedProps() { var mine = profOK(); return props().filter(function (p) { return p && p.use !== "rented" && !(mine && exampleProp(p)); }); }
+  // The two example flats, exactly as they ship: once a real profile exists they are nobody's, so they never count and then go.
+  // One the person has edited is theirs and stays (gmDataChecks asks about its name). Seen 2026-12-26: a newcomer's net worth
+  // read 88 lakh too high, with 27,500 a month of rent nobody pays.
+  var EX_PROPS = [["75", "18000", "32", "7.25", "26000", "48000"], ["45", "12000", "", "", "", "24000"]];
+  function exampleProp(p) {
+    if (!p || !/^example\b/i.test(String(p.n || ""))) return false;
+    var v = [p.val, p.rent, p.loan, p.rate, p.emi, p.out].map(function (x) { return x === undefined || x === null ? "" : String(x); }).join("|");
+    return EX_PROPS.some(function (e) { return e.join("|") === v; });
+  }
+  window.gmExampleGone = function () {
+    if (!profOK()) return 0;
+    var all = props(), keep = all.filter(function (p) { return !exampleProp(p); }), n = all.length - keep.length;
+    if (n) S_("gm_props", keep);
+    var ex = G("gm_example_fields", {}) || {}, l = G("gm_life", {}) || {}, k = Object.keys(ex).filter(function (x) { return ex[x] && l[x] !== undefined; });
+    // only what leaves loses its mark: an old Career copy still reads the marks to know an example figure from the person's (test343)
+    if (k.length) { k.forEach(function (x) { delete l[x]; delete ex[x]; }); S_("gm_life", l); S_("gm_example_fields", ex); }
+    if (n || k.length) bustDerived();
+    return n + k.length;
+  };
   window.gmPropAdd = function () {
     var p = props(); p.push({ n: "Property " + (p.length + 1), use: "letout", val: "", rent: "", trend: "", loan: "", rate: "", emi: "", out: "", vac: "1", owner: "me" });
     S_("gm_props", p); renderAll();
@@ -3538,11 +3592,13 @@
   // Where freed money goes, in this order: the buffer, term cover, health cover, costly debt, then goals.
   window.gmMhWaterfall = function (amount, c) {
     var left = mhN(amount), out = [];
+    // debt at 24% a year or more (a card) comes before everything: Today says the same (gmMoneyNext, 2026-12-26)
+    var high = (c.loans || []).reduce(function (t, l) { return +l.rate >= 24 ? t + mhN(l.bal) : t; }, 0);
     // a cover gap with no researched premium (null) shows as its step, "get quotes", and takes no money (audit F14)
-    [["buffer", "Emergency fund to " + (c.bufTarget || 6) + " months", c.bufGap],
+    [["card", "The card or loan at 24% or more", high], ["buffer", "Emergency fund to " + (c.bufTarget || 6) + " months", c.bufGap],
       ["term", c.termGapPrem === null ? "Term cover for each earner (get quotes)" : "Term cover for the gap (the first year's premium)", c.termGapPrem === null ? (c.lifeGap > 0 ? null : 0) : c.termGapPrem],
       ["health", c.healthGapPrem === null ? (c.hBase === false ? "Health cover: a base family floater (get quotes)" : "Health cover: a super top-up (get quotes)") : "Health cover: a super top-up (the first year's premium)", c.healthGapPrem === null ? (c.hGap > 0 ? null : 0) : c.healthGapPrem],
-      ["debt", "Costly debt, the highest rate first", c.costlyDebt]]
+      ["debt", "Costly debt, the highest rate first", Math.max(0, mhN(c.costlyDebt) - high)]]
       .forEach(function (x) { if (x[2] === null) { if (left > 0) out.push({ k: x[0], label: x[1], amt: null }); return; }
         var take = Math.min(left, mhN(x[2])); if (take > 0) { out.push({ k: x[0], label: x[1], amt: take }); left -= take; } });
     if (left > 0) out.push({ k: "goals", label: "Your goals and investments", amt: left });
@@ -3613,7 +3669,8 @@
       // no premium for a cover gap: insurance prices were not researched (audit F14), so these stay null and the plan says "get quotes"
       termGapPrem: null, healthGapPrem: null, costlyDebt: loans.reduce(function (t, x) { return t + x.bal; }, 0), loans: loans,
       liquid: liquid, gapM: gapM, bufTarget: target, bufNeed: bufNeed, bufGap: Math.max(0, bufNeed - liquid), buffer: gapM > 0 ? liquid / gapM : null, idle: idle,
-      savBal: Math.max(0, num(PP.sav)), surplus: M && isFinite(M.left) ? Math.max(0, M.left) : 0,
+      savBal: Math.max(0, num(PP.sav)), surplus: M && isFinite(M.left) ? Math.max(0, M.left) : 0, free: !!(M && M.spend > 0 && invest >= 300 * M.spend),
+      alone: (function (f) { return !kids && !partner && !PP.parents && !f.partner && !f.kids && !f.parents; })(G("gm_facts", {}) || {}),
       irr: bv("irr"), infl: bv("infl"), alt: alt, savRate: bv("sav"), drag: bv("drag"), eq: eq, debt: debt, macro: macro,
       override: s.alloc.target, alloc: s.alloc, policies: pol, funds: s.funds, today: llIso(llDay(new Date())),
       benchSet: { irr: mhSet(b.irr), infl: mhSet(b.infl), alt: mhSet(b.alt), cpk: mhSet(b.cpk), stu: mhSet(b.stu), drag: mhSet(b.drag), tier: mhSet(b.tier), floor: mhSet(b.floor) },
@@ -3621,12 +3678,22 @@
   }
   window.gmMhCtx = function () { return mhCtx(); };
 
+  // Months until a card-like debt (24% or more) is gone when the month's spare money joins its EMI; 0 when there is none to spare.
+  function mhClear(c) {
+    if (!c || !c.L || !(+c.L.rate >= 24) || !(c.surplus > 0)) return 0;
+    var b = mhN(c.L.bal), pay = mhN(c.L.emi) + c.surplus, i = c.L.rate / 1200, n = 0;
+    if (pay <= b * i) return 0;
+    while (b > 0 && n < 240) { b = b * (1 + i) - pay; n++; }
+    return n;
+  }
   // The scan: pure. Each finding names its issue (a REMEDIES id), the rupees a year it frees, the cover it adds and why.
   window.gmMhScan = function (c) {
     var out = [], add = function (o) { if (o.where && c.local === false) return; o.freedYear = isFinite(o.freedYear) ? Math.max(0, o.freedYear) : 0;
       o.coverGain = isFinite(o.coverGain) ? Math.max(0, o.coverGain) : 0; out.push(o); };
     // F1: one line per person, each need on its own; never the two added into one policy
-    var short = (c.lives || []).filter(function (x) { return x.need > 0 && x.gap > x.need * 0.1; });
+    // a home whose investments already pay 25 years of its spending needs no pay cover: none is suggested (2026-12-26)
+    var short = (c.lives || []).filter(function (x) { return x.need > 0 && x.gap > x.need * 0.1 && !c.free
+      && !(c.alone && x.loans <= x.have); });   // nobody lives on this pay: only the loans need cover
     if (short.length) {
       var lines = mhLifeLines(c.lives.filter(function (x) { return x.gap > 0; }));
       add({ issue: "life-cover-gap", tier: 1, where: "", coverGain: c.lifeGap, freedYear: 0, lines: lines,
@@ -3809,13 +3876,13 @@
         return { rupeesPerMonth: fy > 0 ? fy / 12 : null, freedYear: fy, coverGain: 0, headline: mhHead(fy, 0) + " in better returns",
           note: w.map(function (x) { return x.amt === null ? x.label : x.label + ": " + mhRs(x.amt); }).join(" · "), how: "Above the buffer = savings and FDs " + mhRs(c.liquid) + " − " + c.bufTarget + " × " + mhRs(c.gapM) + ". Gain ≈ the part in savings × (" + c.alt + "% − " + c.savRate + "%)." }; },
       assumes: function (c) { return c.benchSet.alt ? [] : [["alt", c.alt + "% on money you invest instead"]]; } },
-    "debt-avalanche": { title: function (c) { return "Prepay the " + c.L.type.toLowerCase() + " first"; }, effort: "one form", time: "from the next EMI", risk: "low", reversible: false, where: "",
+    "debt-avalanche": { title: function (c) { var n = mhClear(c); return n ? "Put the spare " + mhRs(c.surplus) + " a month here: clear in about " + n + (n === 1 ? " month" : " months") : "Prepay the " + c.L.type.toLowerCase() + " first"; }, effort: "one form", time: "from the next EMI", risk: "low", reversible: false, where: "",
       source: "The avalanche method: repay the highest rate first; a rupee repaid saves the loan's full rate, with no tax and no risk.",
-      preconditions: function (c) { if (!c.L) return false; return c.idle > 0 || c.freed > 0 ? true : "unknown"; },
+      preconditions: function (c) { if (!c.L) return false; return c.idle > 0 || c.freed > 0 || mhClear(c) ? true : "unknown"; },
       preNote: function () { return "No cash above the buffer yet: money freed by the other fixes comes here once the buffer and cover are done."; },
-      guard: function (c) { return c.buffer !== null && c.buffer < 6 ? "Do not prepay from your buffer: it holds " + c.buffer.toFixed(1) + " months, under the 6 to keep first." : ""; },
+      guard: function (c) { return mhClear(c) ? "" : +c.L.rate >= 24 ? "Do not wait for a full cushion, and stop using this card until it is clear: at this rate it grows faster than savings. Keep one week of spending at hand." : c.buffer !== null && c.buffer < 6 ? "Do not prepay from your buffer: it holds " + c.buffer.toFixed(1) + " months, under the 6 to keep first." : ""; },
       impact: function (c) { var A = Math.min(c.L.bal, c.idle > 0 ? c.idle : c.L.bal), fy = A * c.L.rate / 100;
-        return { rupeesPerMonth: fy / 12, freedYear: fy, coverGain: 0, headline: mhHead(fy, 0) + " of interest", note: "Ask the lender to keep the EMI and shorten the loan.",
+        return { rupeesPerMonth: fy / 12, freedYear: fy, coverGain: 0, headline: mhHead(fy, 0) + " of interest", note: mhClear(c) ? "Do not wait for a full cushion, and stop using this card until it is clear. Keep one week of spending at hand." : "Ask the lender to keep the EMI and shorten the loan.",
           how: "Interest saved a year ≈ amount repaid " + mhRs(A) + " × " + c.L.rate + "%." }; },
       doIt: function (c) { return { kind: "copy", label: "Copy a message to the lender", text: "Dear Sir or Madam,\n\nI would like to make a part-prepayment on my " + c.L.type.toLowerCase() + ". Please confirm any charge and send the revised schedule, keeping the EMI the same and shortening the tenure.\n\nThank you." }; } },
     "fund-direct": { title: "Start new monthly investments in the direct plan; move the old units once their gains are long-term", effort: "one form", time: "from the next monthly investment", risk: "low: the same fund, a lower cost", reversible: true, where: "IN",
@@ -7912,7 +7979,8 @@
     bustDerived();
     renderAll();
   };
-  function undoBar() {
+  function undoBar() { return (window.gmSlipBar ? gmSlipBar() : "") + undoLine(); }   // an entry to check comes before the undo line
+  function undoLine() {
     var u = undoFresh(); if (!u) return "";
     var mins = Math.round((Date.now() - u.at) / 60000), lab = String(u.label || "");
     var when = mins < 1 ? "just now" : mins + " min ago";
@@ -10113,6 +10181,7 @@
     S_("gm_life", l);
     // every invented money figure goes with the example: its rent, balances and second earner would count as yours (owner 2026-11-20)
     if (window.P) { if (wasExample) { P.country = ""; P.city = ""; P.cur = gmDeviceCur() || "XXX"; P.loans = []; P.sav = 0; P.rent1 = 0; P.rent2 = 0; P.mine = {}; P.partner = {}; P.psal = 0; P.earners = 1; } P.example = false; try { store("sovP", P); } catch (e) {} }
+    gmExampleGone();
     S_("gm_quick_done", true);
     gmSnap("answered the quick setup");
     bustDerived(); renderAll();
@@ -15276,6 +15345,8 @@
   function t2Plain(s) { return String(s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(); }
   // The candidates for the one next step. focusCands() already ranks the Stack, the Inbox, rituals and the quarter by
   // risk x reach / effort; Today adds what it alone can see. A slipping habit is not a candidate here: the habit card says it.
+  var LIFE_SAY = { "debt-high": "It grows faster than any savings can.", overspend: "Every month like this eats your savings.", buffer: "One missed pay would hurt today.", lasts: "Small changes now buy years.",
+    "ask-exp": "A rough figure is enough.", "mh-life-cover-gap": "One policy closes this.", "mh-health-below-floor": "One hospital stay can take years of savings." };
   function t2Cands() {
     var c = focusCands().filter(function (x) { return String(x.id).indexOf("habit-") !== 0; });
     var LAYER = { L0: "your identity and accounts", L1: "insurance and safety nets", L2: "money that moves by itself", L3: "investing", L4: "more options" };
@@ -15303,10 +15374,27 @@
         }
       }
     } catch (e) {}
+    // The biggest risk in the person's own numbers comes before groundwork that is the same for everyone (2026-12-26: ten very
+    // different people, from 42% card debt to a pension running out, were all told "Password manager installed").
+    var life1 = null;
+    try {
+      if (profOK() && !gmMinor() && window.gmMoneyNext) {
+        var mn = gmMoneyNext(engine())[0];
+        if (mn && mn.risk >= 80) { life1 = mn.id; 
+          // nothing recorded is not the same as no cover: it asks, and one tap adds the policy (2026-12-26)
+          var cx = /^mh-(life-cover-gap|health-below-floor)/.test(mn.id) && window.gmMhCtx ? gmMhCtx() : null, isL = /life/.test(mn.id), none = cx && !(isL ? cx.lifeHave : cx.hHave);
+          // one short line on the card; the reasoning waits under Hard to start? (clutter budget, held by clutter_audit.py)
+          var full = none ? (isL ? mn.why : "One hospital stay can take years of savings, and cover from work ends with the job.") + " If you have a policy, add it and this goes." : mn.why;
+          c.forEach(function (x) { if (x.stack) x.score = Math.min(x.score, 84); });   // a late date (86) and an unsaved copy (88) still come first, then this, then the groundwork
+          c.push({ id: "life-" + mn.id, score: 85, text: none ? (isL ? "No life cover is recorded, and people live on this pay" : "No health cover of your own is recorded") : esc(mn.title),
+            why: esc(LIFE_SAY[mn.id.replace(/-\d+$/, "")] || "The biggest risk in your own numbers."), full: esc(full),
+            btn: mn.act.label, gm: mn.act.gm === "gmCalmGo" ? "gmLifeGo" : mn.act.gm, arg: mn.act.arg, own: none }); }
+      }
+    } catch (e) {}
     // the costliest loan first (the avalanche order, said plainly)
     try {
       var E = engine();
-      if (!gmMinor() && E && E.totalDebt > 0 && E.av && E.av[0] && !/home/i.test(E.av[0].type || "") && +E.av[0].rate >= 12)
+      if (life1 !== "debt-high" && !gmMinor() && E && E.totalDebt > 0 && E.av && E.av[0] && !/home/i.test(E.av[0].type || "") && +E.av[0].rate >= 12)
         c.push({ id: "debt", score: +E.av[0].rate >= 24 ? 64 : 50, text: "Pay the costliest loan first: " + esc(E.av[0].type),
           why: "It costs " + E.av[0].rate + "% of what you owe every year, more than any other loan; every extra rupee there saves the most.",
           btn: "See the plan", act: "gmNavGo('money')" });
@@ -15327,11 +15415,22 @@
     var order = {}; c.forEach(function (x, i) { order[x.id] = i; });
     c.sort(function (p, q) { return q.score - p.score || order[p.id] - order[q.id]; });
     if (gmMinor()) c = c.filter(function (x) { return /^(ib|cu)-/.test(String(x.id)) || !MINOR_NOT.test(t2Plain(x.text) + " " + x.btn); });
+    var park = G("gm_step_park", {}) || {}, today0 = ymd();
+    c.forEach(function (x) { if (x.stack) x.pk = "stack:" + x.act; else if (/^life-/.test(x.id)) x.pk = x.id; });
+    c = c.filter(function (x) { return !x.pk || !(park[x.pk] > today0); });
     var step = lmCand();
     if (step) c = c.filter(lmUrgent).concat(step, c.filter(function (x) { return !lmUrgent(x); }));
     return c;
   }
   window.gmTodayCands = t2Cands;
+  window.gmLifeGo = function (sel) { gmNavGo("money"); setTimeout(function () { gmCalmGo(sel); }, 350); };
+  // "Not now" is an answer: the step rests for 30 days, the next one moves up, and it comes back once. Nothing is marked done.
+  window.gmStepPark = function (k) {
+    if (!k) return; var o = G("gm_step_park", {}) || {}, d = new Date(), t0 = ymd();
+    Object.keys(o).forEach(function (x) { if (o[x] <= t0) delete o[x]; });
+    d.setDate(d.getDate() + 30); o[k] = ymd(d); S_("gm_step_park", o);
+    if (typeof gmToast === "function") gmToast("Parked for 30 days. The next one moves up."); renderAll();
+  };
   function t2UnsavedDays() {
     if (!profOK()) return null;
     var quiet = gmBkAgeDays(G("gm_unsaved_dismiss", ""));
@@ -15365,7 +15464,7 @@
       + (!one.goal && !one.sec && !one.unsaved && !one.how ? t2FocusFold(one) : "")
       + '</div>' + (one.goal ? lmWhenHTML(one.goal) + (one.sys ? lmLoopHTML(one.sys) : "") : "")
       + t2HowHTML(one.how) + '</div>';
-    var rest = c.slice(1), also = one.goal ? rest.filter(function (x) { return x.stack; })[0] : null;
+    var rest = c.slice(1), also = one.goal ? rest.filter(function (x) { return /^life-/.test(x.id); })[0] || rest.filter(function (x) { return x.stack; })[0] : null;   // under their own goal: the biggest risk, else the groundwork
     if (also) {   // the foundations step keeps one quiet line under the card: never folded away
       h += '<div class="gm-also"><span>Also worth doing: ' + also.text + '</span>' + t2Act(also, "gm-quiet") + '</div>';
       rest = rest.filter(function (x) { return x !== also; });
@@ -15379,8 +15478,10 @@
   // The focus block, folded one tap away (clutter budget, 2026-12-17): used sparingly by design (test68), so the card shows one
   // action in plain sight and the block waits under a quiet line for the moment starting is hard. Nothing renders when it is off.
   function t2FocusFold(one) {
-    var b = focusBtnHTML(focusUnesc(one.text)); if (!b) return "";
-    return '<details class="gm-t2-how gm-t2-focus"><summary>Hard to start?</summary><p>A 25-minute block on this step, with a quiet timer at the top.</p>' + b + '</details>';
+    var b = focusBtnHTML(focusUnesc(one.text)); if (!b && !one.pk) return "";
+    var park = one.pk ? '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (one.own ? '<button type="button" class="gm-quiet" onclick="editProfile()">I have a policy</button>' : "")
+      + '<button type="button" class="gm-quiet" data-gm="gmStepPark" data-arg="' + esc(one.pk) + '">Not now: rest it for 30 days</button></div>' : "";
+    return '<details class="gm-t2-how gm-t2-focus"><summary>' + (one.full ? "Why this, or not now" : "Hard to start?") + '</summary>' + (one.full ? '<p>' + one.full + '</p>' : "") + park + (b ? '<p>A 25-minute block on this step, with a quiet timer at the top.</p>' + b : "") + '</details>';
   }
   function t2LaterHTML(rest) {
     return '<details class="gm-later gm-t2-later"' + (rest.length ? "" : " hidden") + '><summary><span class="gm-t2-n">Later (' + rest.length + ')</span> <span class="gm-t2-sub">· ranked by risk</span></summary><div class="gm-t2-rows">'
@@ -15460,7 +15561,7 @@
     var risk = tiles.filter(function (t) { var s = t.getAttribute("data-state"); return s === "low" || s === "watch"; })
       .sort(function (a, b) { return rank[a.getAttribute("data-state")] - rank[b.getAttribute("data-state")]; });
     var att = risk.length && simple ? '<div class="gm-vitals-attn gm-inline">' + risk.map(function (t) { var o = t.outerHTML; t.parentNode.removeChild(t); return o; }).join("") + '</div>' : "";
-    return '<details class="gm-numbers"><summary>Your numbers <span class="gm-t2-sub">· ' + (risk.length ? risk.length + (risk.length === 1 ? " needs" : " need") + " a look" : "all fine today") + '</span></summary>'
+    return '<details class="gm-numbers"><summary>Your numbers <span class="gm-t2-sub">· ' + (risk.length ? risk.length + (risk.length === 1 ? " needs" : " need") + " a look" : t2Cands().some(function (x) { return /^life-/.test(x.id); }) ? "one risk, in your next step" : "all fine today") + '</span></summary>'
       + att + (vit.children.length ? vit.outerHTML : "") + '</details>';
   }
   function t2TodayHTML() {
@@ -16481,9 +16582,10 @@
       var mc = G("gm_ms_cache", null);
       if (!mc || nowSrv() - mc.at > 1800000 || msLegacy(mc)) gmMsPull();   // a cache from before the time-zone fix is read again
     }
-    // Auto-fill Life Map on first visit (no age + no income = never filled)
+    gmExampleGone();   // a profile made before 2026-12-26 may still carry the example household
+    // Auto-fill Life Map on first visit (no age + no income = never filled); never for a real profile with blanks
     var l = life();
-    if (!l.age && !l.inc) {
+    if (!l.age && !l.inc && !profOK()) {
       gmTplLife();
     }
     // Auto-fill example properties on first visit so the Property tab is explorable
@@ -20508,7 +20610,7 @@
     var spend = M && M.spend > 0 ? M.spend : +(P && P.exp) || 0, buf = M && M.buffer ? M.buffer : null;
     var monthly = buf && buf.gapM > 0 ? buf.gapM : spend, have = buf ? +buf.liquid || 0 : Math.max(0, +(P && P.sav) || 0);
     var save = M && M.save !== null && M.save !== undefined ? M.save : E.savRate === null || E.savRate === undefined ? null : +E.savRate || 0;
-    return { M: M, unknown: M && !M.saveKnown ? +M.unknown || 0 : 0, months: +E.emMonths || 0, goal: +E.emGoal || 6, monthly: monthly, have: have, save: save, surplus: +E.surplus || 0,
+    return { M: M, unknown: M && !M.saveKnown ? +M.unknown || 0 : 0, months: +E.emMonths || 0, goal: +E.emGoal || 6, monthly: monthly, have: have, save: save, surplus: M && M.income > 0 ? M.left : +E.surplus || 0, invest: M ? +M.invest || 0 : 0,
       income: M ? M.income : +(P && P.net) || 0, spend: spend };
   }
   var MH_RISK = { "life-cover-gap": 90, "health-below-floor": 85, "debt-costly": 55 };
@@ -20516,9 +20618,28 @@
   window.gmMoneyNext = function (E) {
     var out = []; if (!E || typeof P === "undefined" || !P) return out;
     var x = moneyFacts(E);
-    if (x.surplus <= 0 && x.spend > 0) out.push({ id: "overspend", risk: 92, title: "More goes out than comes in", why: "About " + rs(-x.surplus) + " more leaves each month than arrives. The two biggest regular bills are the place to start.",
+    var f0 = G("gm_facts", {}) || {}, age0 = P.dob ? gmYearsSince(P.dob) : null;
+    var retired = [].concat(f0.stages || f0.stage || []).indexOf("retired") >= 0 && [].concat(f0.stages || []).length < 2;
+    // Living off savings is the plan in retirement, so the question is how long they last, not that more goes out than comes in.
+    if (retired && x.surplus < 0 && age0 !== null) {
+      var pot = x.invest + Math.max(0, +(P.sav) || 0), yrs = pot / (-x.surplus * 12);
+      if (age0 + yrs < 90) out.push({ id: "lasts", risk: 97, title: "Your money lasts about " + (yrs < 1 ? "a few months" : Math.round(yrs) + (Math.round(yrs) === 1 ? " year" : " years")) + " at this spending",
+        why: rs(pot) + " with " + rs(-x.surplus) + " a month going out, to about age " + Math.floor(age0 + yrs) + " before any growth. The two biggest bills, and any pension or rent you can add, move it most.",
+        act: { label: "Show me how", gm: "gmCalmGo", arg: ".gm-csp" } });
+    }
+    // income of nothing is not known yet, never an overspend
+    if (!retired && x.surplus < 0 && x.spend > 0 && x.income > 0) out.push({ id: "overspend", risk: 97, title: "More goes out than comes in", why: "About " + rs(-x.surplus) + " more leaves each month than arrives. The two biggest regular bills are the place to start.",
       act: { label: "Show me how", gm: "gmCalmGo", arg: ".gm-csp" } });
-    if (x.goal > 0 && x.months < x.goal && x.monthly > 0) out.push({ id: "buffer", risk: Math.round(x.months < 1 ? 95 : 40 + 45 * (1 - x.months / x.goal)),
+    // Card-like debt (24% a year or more) grows faster than any cushion can: it comes before the months of savings.
+    var worst = (P.loans || []).filter(function (l) { return l && !/home/i.test(String(l.type || "")) && +l.rate >= 24 && +l.remaining > 0; }).sort(function (a, b) { return b.rate - a.rate; })[0];
+    if (worst) out.push({ id: "debt-high", risk: 96, title: "Clear the " + String(worst.type || "loan").toLowerCase() + " first: about " + rs(Math.round(worst.remaining * worst.rate / 1200)) + " a month goes in interest",
+      why: "It grows faster than any savings can. Keep one week of spending aside, then send every spare rupee here.",
+      act: { label: "Show me how", gm: "gmCalmGo", arg: '.gm-mh [data-issue="debt-costly"]' } });
+    // Without the spending nothing can be judged, so the one missing fact is asked for, with what it unlocks.
+    if (!P.example && !(+P.exp > 0)) out.push({ id: "ask-exp", risk: 95.5, title: "What does your home spend in a month?",
+      why: "A rough figure is enough. With it, the app can tell how long your savings last and what to do first.", act: { label: "Add it", gm: "gmOpenNums" } });
+    var free = x.spend > 0 && x.invest >= 300 * x.spend;   // investments that already pay 25 years of spending: cash at hand is a detail
+    if ((P.example || +P.exp > 0) && x.goal > 0 && x.months < x.goal && x.monthly > 0) out.push({ id: "buffer", risk: Math.round(free ? 40 : x.months < 1 ? 95 : 40 + 45 * (1 - x.months / x.goal)),
       title: x.months < 1 ? "Build a one-month safety cushion first" : "Grow your safety cushion to " + x.goal + " months",
       why: rs(x.have) + " covers " + one(x.months) + " of " + x.goal + " months of spending. " + rs(Math.max(0, x.goal * x.monthly - x.have)) + " more makes it whole, so the bills stay paid if pay stops.",
       act: { label: "Show me how", gm: "gmCalmGo", arg: ".gm-pd-list .pd-step.current" }, alt: { label: "I have saved more", gm: "gmOpenNums" } });
