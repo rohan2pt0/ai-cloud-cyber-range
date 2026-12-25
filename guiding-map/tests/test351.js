@@ -52,7 +52,11 @@ setTimeout(() => {
     ok("the Today runway tile shows 3.9", !tile || /3\.9/.test(txt(tile)), txt(tile));
     // the calm Money hero, after the count-up has had its time
     const wc = dCalm.window; wc.goTab("money");
-    setTimeout(() => {
+    // wait until the number has stopped moving (it was read mid-count on a busy machine: 0.3 and 3.4 on the way to 3.9), 10 s at most;
+    // a number that settles on the wrong value still fails
+    const read = () => txt(wc.document.querySelector("#sections .gm-hero"));
+    const settled = (last, same, left, go) => setTimeout(() => { const v = read(), n = v && v === last ? same + 1 : 0; n >= 3 || left <= 0 ? go() : settled(v, n, left - 1, go); }, 200);
+    settled("", 0, 50, () => {
       try {
         const hero = wc.document.querySelector("#sections .gm-hero");
         ok("the Money hero says 3.9 of 6 months", /3\.9 of 6 months/.test(txt(hero)), txt(hero));
@@ -78,7 +82,7 @@ setTimeout(() => {
       } catch (err) { ok("no exception", false, err && err.stack); }
       console.log("test351 one cushion, resilience and loan end: " + P + " passed, " + F + " failed"); e.forEach((x) => console.log("  " + x));
       [dFull, dCalm, dEnd].forEach((d) => d.window.close()); process.exit(F ? 1 : 0);
-    }, 900);
+    });
   } catch (err) {
     ok("no exception", false, err && err.stack);
     console.log("test351 one cushion, resilience and loan end: " + P + " passed, " + F + " failed"); e.forEach((x) => console.log("  " + x));

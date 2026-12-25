@@ -306,7 +306,7 @@ def watch(own: str, ask, n: int = 8, seed: str = "", pause: float = 7.0) -> dict
 
 
 def _commits() -> list[str]:
-    return subprocess.run(["git", "-C", str(ROOT), "log", "-3000", "--format=%H"], capture_output=True, text=True, check=False).stdout.split()
+    return subprocess.run(["git", "-C", str(ROOT), "log", "--all", "-3000", "--format=%H"], capture_output=True, text=True, check=False).stdout.split()
 
 
 def _marks_cli(a: argparse.Namespace) -> int:
