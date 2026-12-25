@@ -618,14 +618,20 @@
     }
   }
   var pushTimer = null, odTimer = null;
+  // Every save passes here. Hook the prototype, never localStorage.setItem itself: by the web standard that assignment only
+  // stores a key named "setItem" in some browsers, so there sync would stop without a word (2026-12-24).
   try {
-    localStorage.setItem = function (k, v) {
+    var _proto0 = Storage.prototype.setItem, _store = localStorage;
+    Storage.prototype.setItem = function (k, v) {
+      if (this !== _store) return _proto0.call(this, k, v);
+      k = String(k);
       _set(k, v);
       if (k.indexOf("gm_meta") !== 0 && k.indexOf("gm_sync") !== 0) { try { touch(k); } catch (e) {} }
       bustDerived();
       if (cfg()) { clearTimeout(pushTimer); pushTimer = setTimeout(gmPush, 1200); }
       if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_meta") !== 0 && k.indexOf("gm_ms_") !== 0 && odOn()) { clearTimeout(odTimer); odTimer = setTimeout(gmOdSync, 4000); }
     };
+    if (_store.getItem("setItem") !== null) _store.removeItem("setItem");   // the stray key the old way left behind
   } catch (e) { console.log("[sync] setItem not writable; sync will push on tab change only"); }
   // \u2500\u2500 Transport: the SecuRAX estate sync endpoint (sovereign, over Tailscale).
   //    A drop-in for the old cloud REST calls \u2014 SAME per-key-merge semantics,
@@ -6794,12 +6800,20 @@
       });
     });
   }
+  // gm_meta (the change times) names every key ever saved: a copy that leaves this device drops the names of what stays on it.
+  function trimMeta(blob) {
+    try {
+      var m = JSON.parse(blob.gm_meta || "null"); if (!m || typeof m !== "object") return;
+      Object.keys(m).forEach(function (k) { if (/^(gm_bk_escrow$|gm_ms_tok|gm_sync|gm_undo|gm_private_)/.test(k)) delete m[k]; }); blob.gm_meta = JSON.stringify(m);
+    } catch (e) {}
+  }
   function odBlob() {
     var blob = {};
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
       if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_ms_tok") !== 0 && k !== "gm_bk_escrow" && k.indexOf("gm_private_") !== 0) blob[k] = localStorage.getItem(k);   // the escrowed phrase goes to the estate only
     }
+    trimMeta(blob);
     return blob;
   }
   var odBusy = false, odAgain = false;
@@ -7241,6 +7255,7 @@
       var k = localStorage.key(i);
       if (k !== BK_ESC && k.indexOf("gm_ms_tok") !== 0 && k.indexOf("gm_sync_od") !== 0 && k.indexOf("gm_undo") !== 0) blob[k] = localStorage.getItem(k);   // a file never carries its own key
     }
+    trimMeta(blob);
     return blob;
   }
   window.gmExportNow = function () {
