@@ -15,6 +15,8 @@ mkdocs build --strict -d website/docs
 python3 tools/pwa_publish.py website                  # the Life OS and Vantage, hosted off any one machine (doc 130)
 # Threats in the news, next to the hosted Life OS: drills always; live headlines when THREAT_FETCH=1 (the daily build on main).
 python3 intel/threatwatch.py pack ${THREAT_FETCH:+--fetch} --state "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/threatwatch.json" --out website/app/intel.json || echo "threat pack skipped: the app still carries every drill"
+# The newest official notices for Beat the odds (JoSAA, NTA, UPSC, the medical cells); the app works without them.
+if [ -n "${THREAT_FETCH:-}" ]; then python3 intel/oddswatch.py --out website/app/odds.json || echo "official notices skipped: every plan still works"; fi
 cp guiding-map/fonts/InstrumentSerif-Regular.woff2 website/serif.woff2   # the site's display serif, next to site.css (one copy in the repo)
 mkdir -p website/shared && cp guiding-map/shared/lux.css guiding-map/shared/sky.js website/shared/   # the shared look and night sky (reuse-first; one copy in the repo)
 cp guiding-map/fonts/Jost-Variable.woff2 website/sans.woff2   # the text face (SIL OFL 1.1, guiding-map/fonts/Jost-OFL.txt), the one the Life OS embeds

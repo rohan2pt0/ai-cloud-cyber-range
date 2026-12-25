@@ -22573,8 +22573,10 @@
   } catch (e) {}
 })();
 /* ── Beat the odds (owner 2026-12-25): the lawful ways round the worst of a crowd, worked out from official numbers ─────────
-   Two questions families lose years to: "can we get a medical seat, and what is our best route?" and "which sport is worth it
-   for my child?". Code compares the person's own facts with what really happened; no AI, nothing leaves the device.
+   Two taps (who it is for, what pulls them) and the app decides: ONE main route, ONE safety net that uses the same preparation,
+   and one step for this week; never a menu of careers. Code decides from what really happened last year; no AI, nothing leaves
+   the device. Once a day the hosted app carries the newest notices from the official pages (intel/oddswatch.py), so a changed
+   date or round shows up by itself; without it every plan still works.
    - The closing ranks are counted from the State CET Cell's own 2026 allotment lists (MBBS, Maharashtra; rounds 1 and 3, and
      the later stray rounds). The row totals match the Cell's: 10,509 and 11,340. Only totals are kept, no candidate's data.
    - A route is shown only when the rule behind it is written down officially, with the papers it needs. Each one is a right the
@@ -22655,9 +22657,80 @@
   }
   function ageOf(dob) { var t = Date.parse(dob); return isNaN(t) ? null : Math.max(0, Math.floor((Date.now() - t) / 315576e5 * 10) / 10); }
 
+  // ── The plan: one route and one net for each person. Facts are dated; each has its source. ──
+  // facts of 2026: IIT and NIT ranks counted from JoSAA's round 5 list (B.Tech seats, gender-neutral unless said)
+  window.GM_IIT = { year: 2026, src: "https://josaa.nic.in", seats: 18160, sat: 179694, open: [15934, 18637], girls: 29824, vnit: { home: 53933, other: 45437 } };
+  var WHO = [["school", "Class 8 to 10"], ["plus", "Class 11 or 12, or a repeat year"], ["grad", "In college, or just finished"], ["work", "Working"]];
+  var PULL = [["build", "Maths, machines, computers"], ["heal", "Biology and healing people"], ["serve", "Serving the public"], ["earn", "Earning soon"], ["unsure", "Not sure yet"]];
+  var PLANS = {
+    eng: { t: "One preparation, three doors: JEE Main, JEE Advanced and the state exam", why: "The same study serves all three, so no month is wasted. In 2026, 18,160 IIT seats went to the 1,79,694 who sat JEE Advanced: about 1 in 10.",
+      net: "A good state engineering college, then a tuition-free master\u2019s in Germany. The same life by another door.",
+      way: [["Now", "Clear the basics", "NCERT first, then past papers by chapter."], ["January, April", "JEE Main, both tries", "The better score counts."], ["May", "JEE Advanced and the state exam", "Two chances from one preparation."], ["June, July", "Stay for all rounds", "The last IIT seat moved from rank 15,934 to 18,637."]],
+      edge: ["A girl has her own IIT seats: the last one went at rank 29,824, against 18,637 on the general list.", "Your home-state NIT is easier for you: at Nagpur the last seat went at 53,933 for Maharashtra and 45,437 for others.", "An EWS, OBC, SC or ST candidate has a separate rank list. Get this year\u2019s certificate before the form opens."],
+      week: ["Sit one past JEE Main paper, timed", "https://nta.ac.in"], src: [["JoSAA, official ranks", "https://josaa.nic.in"], ["JEE Advanced", "https://jeeadv.ac.in"]] },
+    med: { t: "Aim for any government medical seat, not one famous name", why: "About 20 lakh sat NEET in 2026 for about 2,257 AIIMS seats: 1 in nearly 900. All government colleges together are the real target, and the degree is the same.",
+      net: "Decide now on one health course you would be glad to do. Then the result day holds no fear.",
+      way: [["Now", "Biology from NCERT, twice", "It is half the paper."], ["Each week", "One full mock", "Redo the three worst chapters."], ["May", "NEET", "One day, one paper."], ["July to November", "National and state rounds, both", "Seats open until the last one."]],
+      edge: ["Register for the national list and the state list. They are separate chances.", "Claim every seat type that is true for your family. See what each is worth below.", "Stay registered to the last round: that is when seats are given up."],
+      week: ["Sit one free full mock on SATHEE", "https://sathee.prutor.ai"], src: [["Medical Counselling Committee", "https://mcc.nic.in"], ["State CET Cell", "https://cetcell.mahacet.org"]] },
+    civ: { t: "One syllabus, two services: prepare for UPSC and sit the state exam too", why: "In 2024, 5.83 lakh sat the first UPSC paper and 1,009 were chosen: 1 in 578. The state exam shares much of the syllabus, so a second real chance costs little.",
+      net: "A job or a degree that stands on its own. Agree a stop date before you start: two full tries.",
+      way: [["Months 1 to 6", "The basics and a daily paper", "NCERT books, one newspaper, notes in your own words."], ["Months 4 to 12", "Write answers every day", "The second stage is nearly all writing."], ["May, June", "UPSC and state first papers", "Sit both."], ["After two tries", "Keep it or change", "Decide with the marks, not with hope."]],
+      edge: ["Choose the optional subject you studied in college, unless you disliked it.", "The age limits are 21 to 32 and six tries (35 and nine for OBC; 37 and no limit on tries for SC and ST). Spend tries only when ready.", "Reached the interview and missed? UPSC\u2019s own PRATIBHA Setu can show your name to employers."],
+      week: ["Read last year\u2019s first paper, untimed", "https://upsc.gov.in/examinations/previous-question-papers"], src: [["UPSC", "https://upsc.gov.in"], ["UPSC results of 2024, official", "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2123422&reg=48&lang=2"]] },
+    civ0: { t: "Pick a degree you enjoy, and grow into the service exams", why: "UPSC opens at 21 with any degree. Starting coaching in school wins nothing; reading widely and writing well does.",
+      net: "The degree itself. Choose one that leads to a job even if you never sit the exam.",
+      way: [["Now", "Read one newspaper page a day", "Tell someone what it said, in a minute."], ["Class 11, 12", "Any stream you do well in", "Every stream has produced officers."], ["Degree", "A subject you like", "It can be your optional paper."], ["Final year", "Begin in earnest", "UPSC and the state exam together."]],
+      edge: ["Good English and Marathi or Hindi writing is a head start few build early.", "NDA after class 12 is a second way to serve, with training paid.", "Play a sport or lead a team: the interview looks for the person."],
+      week: ["Read one editorial and say it back in three lines", ""], src: [["UPSC", "https://upsc.gov.in"]] },
+    abr: { t: "A tuition-free master\u2019s in Germany, with 18 months to find work after it", why: "Most public universities there charge no tuition. A graduate may stay up to 18 months to find a job, and a recent graduate\u2019s Blue Card needs a salary of \u20ac45,934 a year (2026).",
+      net: "Apply for jobs here in the same field at the same time. Either answer is a good one.",
+      way: [["12 months before", "Start German, and the APS check", "Both take longer than people expect."], ["8 months before", "Five courses from the official list", "Two safe, two right, one dream."], ["4 months before", "Money and visa", "\u20ac11,904 for a year must be shown in a blocked account."], ["After the degree", "Up to 18 months to find work", "An internship during the course is the best door."]],
+      edge: ["Use the official DAAD list yourself. Ask any agent who pays them.", "Reach B1 German: it widens the jobs open to you there.", "A few states and universities do charge: check the fee line before you apply."],
+      week: ["Shortlist five courses", "https://www.daad.de/en/studying-in-germany/universities/all-degree-programmes/"], src: [["Make it in Germany, official", "https://www.make-it-in-germany.com/en/study-training/study/prospects/seeking-employment"], ["DAAD", "https://www.daad.de/en/"]] },
+    job: { t: "Work first, then climb: a job now, a better one in 18 to 24 months", why: "Pay and proof of work open more doors than one more certificate. Find work reads employers\u2019 own lists and gets your answers ready.",
+      net: "One evening skill that the jobs you want keep asking for.",
+      way: [["This week", "Your resume, read and fixed", "Ten minutes in Find work."], ["Each day", "Three good applications", "Then a quick wave."], ["Each month", "One new proof", "A result with a number in it."], ["18 to 24 months", "The next step up", "Weigh it against your goals."]],
+      edge: ["Ask someone inside before you apply: referred people reach interviews far more often.", "A paid apprenticeship counts as work and as training.", "Under 32? Government exams can run beside a job."],
+      week: ["Open Find work", "gm:gmSeekTab"], src: [["National apprenticeship portal", "https://www.apprenticeshipindia.gov.in"]] },
+    open: { t: "Keep maths and science open, and test two real jobs", why: "Nobody can choose well from a list. The stream with maths keeps the most doors open, and a day beside someone at work teaches more than any test.",
+      net: "Whichever subject you score best in without being pushed.",
+      way: [["This month", "Two short visits to people at work", "Ask what a bad day looks like."], ["This term", "Notice what you do unasked", "That is the best signal there is."], ["Class 10", "Choose the stream", "Marks and liking together."], ["Class 11", "Come back here", "Two taps, a sharper plan."]],
+      edge: ["Do not pay for entrance coaching before class 11 without a clear goal.", "Marks move with sleep and sport more than with a third class."],
+      week: ["Ask one relative to take you to work for two hours", ""], src: [["National Career Service", "https://www.ncs.gov.in"]] }
+  };
+  // Which plan. Pure: { who, pull, broke } in, { main, id } out. The app decides; the person can always change an answer.
+  window.gmOddsPlan = function (f) {
+    var w = f.who, p = f.pull, id = w === "school" ? (p === "build" ? "eng" : p === "heal" ? "med" : p === "serve" ? "civ0" : "open")
+      : w === "plus" ? (p === "build" ? "eng" : p === "heal" ? "med" : p === "serve" ? "civ0" : p === "earn" ? "job" : "eng")
+      : p === "serve" ? "civ" : p === "build" || (p === "unsure" && w === "grad") ? (f.tight ? "job" : "abr") : "job";
+    if (!f.local && ["eng", "med", "civ", "civ0", "open"].indexOf(id) >= 0) id = "job";   // these rules are one country's
+    return { id: id, plan: PLANS[id] };
+  };
+  function whyNot(s, id) {
+    var o = { eng: "Medicine needs biology all day; choose it only if that is a joy. Civil services open later, after any degree. Study abroad at 18 costs many times more than at 22.",
+      med: "Private seats bought early cost many times a government one. Going abroad for MBBS adds a hard licensing exam on return. Repeat years help once, rarely twice.",
+      civ: "Leaving a job to study full time raises the risk more than the odds. A third exam splits your attention.", civ0: "Coaching from school costs years of childhood and has no proven gain. The degree is what you fall back on.",
+      abr: "The same degree in countries that charge full fees often means a large loan first. An MBA straight after college pays best after some years at work.", job: "Another degree without a clear job at its end costs both fees and pay.",
+      open: "Every early choice closes doors. At this age an open door is worth more than a head start." }[id]; return o || "";
+  }
+
+  // ── The daily word from the official pages: titles and links only, from their own sites (intel/oddswatch.py) ──
+  var _feed = null, _asked = false, HOSTS = /(^|\.)(nic\.in|gov\.in|ac\.in|mahacet\.org|daad\.de|make-it-in-germany\.com|amazonaws\.com)$/;
+  function feed() {
+    if (_asked || !/^https?:$/.test(location.protocol)) return; _asked = true;
+    try { fetch("odds.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.goals && typeof j.goals === "object") { _feed = j; if (typeof curTab !== "undefined" && curTab === "odds" && window.renderAll) renderAll(); } }).catch(function () {}); } catch (e) {}
+  }
+  window.gmOddsNews = function (j, id) {
+    var l = j && j.goals && j.goals[id === "civ0" ? "civ" : id]; if (!Array.isArray(l)) return [];
+    return l.filter(function (x) { try { var u = new URL(x.link); return u.protocol === "https:" && HOSTS.test(u.hostname) && typeof x.title === "string" && x.title.length > 8; } catch (e) { return false; } }).slice(0, 2).map(function (x) { return { title: x.title.slice(0, 140), link: x.link, from: String(x.from || "").slice(0, 40) }; });
+  };
+
   // ── Acts ──
+  window.gmOddsWho = function (k) { if (k === "kid" || WHO.some(function (x) { return x[0] === k; })) { var s = state(); s.who = k; save(s); } };
+  window.gmOddsPull = function (k) { if (PULL.some(function (x) { return x[0] === k; })) { var s = state(); s.pull = k; save(s); } };
+  window.gmOddsAgain = function () { var s = state(); delete s.who; delete s.pull; save(s); };
   window.gmOddsTab = function () { window.goTab("odds"); };
-  window.gmOddsMode = function (m) { var s = state(); s.mode = m === "sport" ? "sport" : "seat"; save(s); };
   window.gmOddsCat = function (c) { var s = state(); if (window.GM_MBBS_MH.g[c]) { s.cat = c; if (c !== "OPEN") delete s.is.ews; } save(s); };
   window.gmOddsIs = function (k) { if (FACTS.some(function (x) { return x[0] === k; })) { var s = state(); if (s.is[k]) delete s.is[k]; else s.is[k] = 1; save(s); } };
   window.gmOddsSet = function (k, v) {
@@ -22685,7 +22758,7 @@
       private: ["Private colleges were open at this rank from round 1", "About " + Math.max(1, gap) + " marks short of a government seat. The state fixes private fees too, but they are many times higher."],
       late: ["Private seats opened up only in later rounds", "In 2026 private seats open to all went to rank " + n0(D.p[0]) + " in round 1, " + n0(D.p[1]) + " by round 3 and " + n0(D.p[2]) + " after the stray rounds. Stay registered to the end."],
       out: ["Not this year\u2019s MBBS on these figures", "About " + Math.max(1, gap) + " marks short. Decide between one well-planned repeat year and a health course you would be glad to do."] }[r.st];
-    h += card(r.st ? "Where you stand, on 2026 figures" : "Start here", say[0], say[1], scale(r) + '<label class="gm-wk-l">NEET marks, or your all-India rank<input inputmode="numeric" data-odds="score" value="' + esc(s.marks || s.rank || "") + '" placeholder="for example 505"></label>');
+    h += card(r.st ? "Where you stand in Maharashtra, on 2026 figures" : "Your marks against Maharashtra, 2026", say[0], say[1], scale(r) + '<label class="gm-wk-l">NEET marks, or your all-India rank<input inputmode="numeric" data-odds="score" value="' + esc(s.marks || s.rank || "") + '" placeholder="for example 505"></label>');
     h += '<div class="gm-wk-l">Category on the certificate</div><div class="gm-wk-row" role="group" aria-label="Category">' + CATS.map(function (c) { return chip("gmOddsCat", c[0], c[1], (s.cat || "OPEN") === c[0]); }).join("") + '</div>';
     h += '<div class="gm-wk-l">True for us</div><div class="gm-wk-row" role="group" aria-label="True for us">' + FACTS.filter(function (x) { return x[0] !== "ews" || (s.cat || "OPEN") === "OPEN"; }).map(function (x) { return chip("gmOddsIs", x[0], x[1], s.is[x[0]]); }).join("") + '</div>';
     if (r.routes.length) h += '<h4>Your extra routes, the strongest first</h4>' + r.routes.map(function (x) { return '<div class="gm-od-r"><b>' + esc(x.t) + '</b><span class="gm-od-g">worth about ' + x.gain + (x.gain === 1 ? " mark" : " marks") + '</span><p>' + esc(x.why) + '</p><p class="gm-wk-m">Papers: ' + esc(x.papers) + ' In 2026: ' + x.seats + ' seats, last rank ' + n0(x.last) + '. <a href="' + esc(x.src) + '" target="_blank" rel="noopener noreferrer">Official page</a></p></div>'; }).join("");
@@ -22710,18 +22783,32 @@
     h += fold("What parents can do", "the part that matters most", '<ol class="gm-wk-ul"><li>Ask after practice \u201cDid you have fun?\u201d, not \u201cDid you win?\u201d.</li><li>Keep organised hours a week below the child\u2019s age, with one free day.</li><li>Choose the coach, not the building: watch one full session, and see how mistakes are treated.</li><li>Keep studies going. A sports post still needs the school or college pass.</li><li>If he or she wants to stop, finish the month, then let it go.</li></ol><p class="gm-wk-m">Most sports show better results after several sports in childhood, and early specialising is linked with more injuries. <a href="https://pubmed.ncbi.nlm.nih.gov/36353394/" target="_blank" rel="noopener noreferrer">The review</a>. By the fourth birthday most children are ready for swimming lessons. <a href="https://www.healthychildren.org/English/safety-prevention/at-play/Pages/Swim-Lessons.aspx" target="_blank" rel="noopener noreferrer">American Academy of Pediatrics</a></p>');
     return h + '<p class="gm-wk-m">The order is a rule of thumb from crowd, jobs seen in 2026 notices, cost and age. The child\u2019s own liking beats every number here.</p>';
   }
+  function track(way) { return '<div class="gm-od-t">' + way.map(function (x) { return '<div><i></i><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '<small>' + esc(x[2]) + '</small></span></div>'; }).join("") + '</div>'; }
+  function planHTML(s, IN) {
+    var P = window.P && !window.P.example ? window.P : null, F = homeFacts(), r = window.gmOddsPlan({ who: s.who, pull: s.pull, local: IN, tight: !!P && F.known && F.months < 3 }), p = r.plan, W = p.week, news = window.gmOddsNews(_feed, r.id);
+    var act = !W[1] ? "" : W[1].indexOf("gm:") === 0 ? '<button type="button" class="btn btn-p" data-gm="' + esc(W[1].slice(3)) + '">' + esc(W[0]) + '</button>' : '<a class="btn btn-p gm-wk-a" href="' + esc(W[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(W[0]) + '</a>';
+    var h = card("Your best route", p.t, p.why, track(p.way) + '<div class="gm-od-n"><b>Safety net:</b> ' + esc(p.net) + '</div><div class="gm-t2-k" style="margin-top:14px">This week, one thing</div>' + (act || '<div class="gm-t2-why">' + esc(W[0]) + '.</div>'));
+    if (news.length) h += '<h4>New on the official pages</h4>' + news.map(function (n) { return '<div class="gm-od-r"><a href="' + esc(n.link) + '" target="_blank" rel="noopener noreferrer">' + esc(n.title) + '</a><p class="gm-wk-m">' + esc(n.from) + '</p></div>'; }).join("");
+    h += '<h4>The smart moves most people miss</h4><ol class="gm-wk-ul">' + p.edge.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + '</ol>';
+    if (r.id === "med") h += seatHTML(s);
+    h += fold("Why this and not the others", "the short answer", '<p>' + esc(whyNot(s, r.id)) + '</p>') + fold("Where the facts come from", "official pages", p.src.map(function (x) { return '<p><a href="' + esc(x[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(x[0]) + '</a></p>'; }).join("") + '<p class="gm-wk-m">Figures are for 2024 to 2026 and will move. Read the new notice before you act. Nobody can promise a seat or a post; this only puts your effort where it counts most.</p>');
+    return h;
+  }
   window.gmOddsHTML = function () {
-    var s = state(), IN = local(), mode = IN ? s.mode || "" : "sport", h = '<div class="section active gm-t2 gm-calm-tab gm-wk gm-od" data-calm="odds"><div class="sec-t">Beat the odds</div>';
-    if (IN && !mode) return h + card("One question first", "What are you planning for?", "Lawful, smart routes, worked out from what really happened last year.", '<div class="gm-wk-row">' + chip("gmOddsMode", "seat", "A medical seat (Maharashtra)") + chip("gmOddsMode", "sport", "A sport for my child") + '</div>') + '</div>';
-    if (IN) h += '<div class="gm-wk-row" role="group" aria-label="Planning for">' + chip("gmOddsMode", "seat", "Medical seat", mode === "seat") + chip("gmOddsMode", "sport", "Sport for my child", mode === "sport") + '</div>';
-    return h + (mode === "seat" ? seatHTML(s) : sportHTML(s)) + '</div>';
+    var s = state(), IN = local(), kids = (window.P && !window.P.example && Array.isArray(window.P.kids) ? window.P.kids : []).map(function (k) { return ageOf(k.dob); }).filter(function (a) { return a !== null && a < 13; }), who = s.who, h = '<div class="section active gm-t2 gm-calm-tab gm-wk gm-od" data-calm="odds"><div class="sec-t">Beat the odds</div>';
+    feed();
+    if (!who) return h + card("First of two questions", "Who is this for?", "Two taps, then one clear plan.", '<div class="gm-wk-row">' + chip("gmOddsWho", "kid", kids.length ? "My child, " + Math.floor(Math.min.apply(null, kids)) : "A child under 13") + WHO.map(function (x) { return chip("gmOddsWho", x[0], x[1]); }).join("") + '</div>') + '</div>';
+    if (who !== "kid" && !s.pull) return h + card("Last question", "What pulls you most?", "Go by what you do without being asked.", '<div class="gm-wk-row">' + PULL.map(function (x) { return chip("gmOddsPull", x[0], x[1]); }).join("") + '</div>') + '</div>';
+    var name = who === "kid" ? "A child under 13" : WHO.filter(function (x) { return x[0] === who; })[0][1] + " \u00b7 " + PULL.filter(function (x) { return x[0] === s.pull; })[0][1];
+    return h + '<div class="gm-od-w"><span>' + esc(name) + '</span><button type="button" class="gm-quiet" data-gm="gmOddsAgain">Change</button></div>' + (who === "kid" ? sportHTML(s) : planHTML(s, IN)) + '</div>';
   };
   try {
     var st = document.createElement("style"); st.id = "gmOddsCss";
     st.textContent = "html body #sections .gm-wk .gm-chip-q[aria-pressed=true],html body .gm-wk-sh .gm-chip-q[aria-pressed=true]{background:var(--sx-sel-solid);color:var(--sx-sel-ink);border-color:transparent;font-weight:700}"
+      + ".gm-od-w{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);margin:2px 0 8px}html body .gm-od-w .gm-quiet{width:auto;margin:0;min-height:44px}.gm-od-n{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--cardAlt);font-size:15px;line-height:1.45;color:var(--text)}"
       + ".gm-od-sc{margin:14px 0 4px}.gm-od-b{position:relative;height:14px;border-radius:7px;background:var(--cardAlt);border:1px solid var(--border)}.gm-od-b i{position:absolute;top:0;bottom:0;border-radius:7px}.gm-od-b i[data-k=in]{background:var(--green)}.gm-od-b i[data-k=mid]{background:var(--amber)}.gm-od-b b{position:absolute;top:-6px;width:4px;height:26px;margin-inline-start:-2px;border-radius:2px;background:var(--text)}.gm-od-l{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:8px}"
       + ".gm-od h4{margin:18px 0 6px}.gm-od-r{padding:12px 14px;margin:8px 0;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font-size:15px;line-height:1.5}.gm-od-r p{margin:6px 0 0}.gm-od-g{display:block;font-size:14px;font-weight:700;color:var(--green)}.gm-od a:not(.btn){color:inherit;text-decoration:underline;padding:4px 0}.gm-od .gm-calm-in p,.gm-od .gm-calm-in li{font-size:15px;line-height:1.5;color:var(--text)}.gm-od .gm-calm-in p.gm-wk-m{color:var(--muted);font-size:14px}"
-      + ".gm-od-m{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:14px;color:var(--muted)}.gm-od-m i{font-style:normal;margin-inline-start:6px;letter-spacing:1px;color:var(--text)}.gm-od-t{margin:14px 0 4px}.gm-od-t>div{display:grid;grid-template-columns:14px 74px 1fr;gap:10px;align-items:start;padding:7px 0;position:relative;font-size:15px;color:var(--text)}.gm-od-t i{width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--border)}.gm-od-t>div:first-child i{background:var(--green)}.gm-od-t>div:not(:last-child)::after{content:\"\";position:absolute;inset-inline-start:5px;top:26px;bottom:-8px;width:2px;background:var(--border)}.gm-od-t small{display:block;font-size:14px;color:var(--muted)}";
+      + ".gm-od-m{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:14px;color:var(--muted)}.gm-od-m i{font-style:normal;margin-inline-start:6px;letter-spacing:1px;color:var(--text)}.gm-od-t{margin:14px 0 4px}.gm-od-t>div{display:grid;grid-template-columns:14px 92px 1fr;gap:10px;align-items:start;padding:7px 0;position:relative;font-size:15px;color:var(--text)}.gm-od-t i{width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--border)}.gm-od-t>div:first-child i{background:var(--green)}.gm-od-t>div:not(:last-child)::after{content:\"\";position:absolute;inset-inline-start:5px;top:26px;bottom:-8px;width:2px;background:var(--border)}.gm-od-t small{display:block;font-size:14px;color:var(--muted)}";
     document.head.appendChild(st);
   } catch (e) {}
 })();

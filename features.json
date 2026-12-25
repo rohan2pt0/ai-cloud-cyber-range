@@ -1078,14 +1078,14 @@
    "icon": "compass",
    "name": "Beat the odds, in the Life OS",
    "added": "2026-12-25",
-   "what": "Lawful routes past a crowd, from official numbers: for a medical seat in Maharashtra, where your marks stood in 2026, every extra seat your family is truly entitled to and how many marks it is worth, where your mock tests are heading, and how to choose a class; for a child, which sport to try now and next, worked back from the job rules, the crowd, the cost and your home's budget. All worked out on your device.",
+   "what": "Two taps and one clear plan for a goal with heavy competition: engineering (IIT, NIT and state together), medicine, civil services (central and state), a tuition-free master's abroad, or work first. Each plan has a safety net, one step for this week and the lawful moves most people miss, from official figures; the newest official notices arrive daily. For a child, which sport to try now and next. All worked out on your device.",
    "open": {
     "cmd": "./securax open",
     "path": "/index.html"
    },
    "command": "lifeos",
    "doc": "securax/49-CAREER-COMPASS.md",
-   "outcome": "You stop guessing: you see which claims and choices really move the odds, which popular tricks do not, and the one plan to follow.",
+   "outcome": "You stop guessing and comparing: one route, one safety net and one thing to do this week, with the moves that really shift the odds.",
    "shows": "the Life OS: More, Beat the odds"
   }
  ]

@@ -63,7 +63,11 @@ What it does not do: sign in to a portal, press Submit, pay, or fetch from DigiL
 
 ## Beat the odds
 
-**More, then Beat the odds** answers two questions with official numbers and code, not AI.
+**More, then Beat the odds** asks two things, who it is for and what pulls them, and then decides: one main route, one safety net that uses the same preparation, and one step for this week. It never shows a list of careers. The routes today are engineering (IIT, NIT and the state exam as one preparation), medicine, civil services (central and state together), a tuition-free master's abroad, work first, and for a school child, keeping doors open.
+
+Each route carries two or three lawful moves most people miss, from official figures. From JoSAA's round 5 list of 2026: the last IIT B.Tech seat went at rank 18,637, and at 29,824 for girls; at NIT Nagpur the last open seat went at 53,933 for home-state students and 45,437 for others.
+
+**The daily word.** The site's daily build reads the notice pages of JoSAA, NTA, UPSC and the medical admission cells (`intel/oddswatch.py`) and the app shows at most two new notices for the person's own goal. A notice is a link; it never changes a plan or a number by itself. DigiLocker is not needed: when the partner route opens (queue `dpi-partner-route`), certificates can fill the "True for us" answers.
 
 **A medical seat in Maharashtra.** The closing ranks are counted from the State CET Cell's own 2026 allotment lists for government-run colleges (rounds 1 and 3) and private ones (to stray round 2). The app places a score or rank on them, then shows only the extra claims the family says are true (EWS, defence, hilly area, Karnataka border), each with its papers and what it was worth. In 2026, for an Open candidate:
 
@@ -82,7 +86,8 @@ A route is shown only when an official rule supports it, and the screen says pla
 
 ## Proof
 
-- `guiding-map/tests/test_best_odds.js`: the ranks, each route's worth, the mock line, the child's plan, and no Indian rule shown elsewhere.
+- `guiding-map/tests/test_best_odds.js`: the ranks, each route's worth, the mock line, one whole plan for each of twenty people, the child's plan, and no Indian rule shown elsewhere.
+- `lifecycle/tests/test_oddswatch.py`: only real notices, on the source's own hosts.
 - `guiding-map/tests/test_find_work.js`: the resume, the match, hostile job lists, the form filler, the tracker and each situation's verdict.
 
 - `guiding-map/tests/test_career_anyone.js`: six very different people, nothing India-only elsewhere, the file loads and bad files are refused, ticks are kept, and no ladder can be hard-coded.

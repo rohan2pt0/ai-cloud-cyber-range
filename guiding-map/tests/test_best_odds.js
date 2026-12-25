@@ -27,16 +27,31 @@ const open = (store, zone) => new Promise((yes) => { const dom = new JSDOM(page,
   ok(kid.find((x) => x.s.id === "swim").wait === 0 && kid.find((x) => x.s.id === "shoot").wait === 5.5 && at("shoot") > at("swim") && at("shoot") > at("fence"), "at 4 and a half: swimming now, shooting waits, and the crowded costly one is not on top: " + kid.map((x) => x.s.id));
   ok(w.GM_SPORTS.every((s) => s.why && s.know), "every sport says what to know first");
   ok(kid[0].s.id === "swim" && kid.find((x) => x.s.crowd <= 2 && x.s.start > 5).s.id === "fence", "swimming first, with fencing as the uncrowded bet");
+  // one plan for every person: never a menu
+  const who = ["school", "plus", "grad", "work"], pull = ["build", "heal", "serve", "earn", "unsure"], all = [];
+  who.forEach((a) => pull.forEach((b) => { const r = w.gmOddsPlan({ who: a, pull: b, local: true }); all.push(r); if (!(r.plan && r.plan.t && r.plan.net && r.plan.way.length === 4 && r.plan.edge.length >= 2 && r.plan.edge.length <= 3 && r.plan.week[0] && r.plan.src.length)) ok(false, a + " " + b + " has no whole plan"); }));
+  ok(all.length === 20 && new Set(all.map((r) => r.id)).size === 7, "twenty people, twenty whole plans: " + [...new Set(all.map((r) => r.id))]);
+  const id = (a, b, x) => w.gmOddsPlan(Object.assign({ who: a, pull: b, local: true }, x)).id;
+  ok(id("plus", "build") === "eng" && id("plus", "heal") === "med" && id("grad", "serve") === "civ" && id("school", "serve") === "civ0" && id("grad", "build") === "abr" && id("work", "earn") === "job", "the route follows the pull and the stage");
+  ok(id("grad", "build", { tight: true }) === "job", "with savings for under three months, work comes before a course abroad");
+  ok(who.every((a) => pull.every((b) => ["job", "abr"].includes(id(a, b, { local: false })))), "elsewhere no Indian exam is offered");
+  // the daily word can add a link, never change a plan
+  const N = w.gmOddsNews({ goals: { eng: [{ title: "Round 2 schedule <img src=x>", link: "https://josaa.nic.in/a.pdf", from: "JoSAA" }, { title: "Fake result today", link: "https://josaa.nic.in.evil.com/a" }, { title: "Another fake", link: "javascript:alert(1)" }, { title: "Round 3 schedule", link: "https://josaa.nic.in/b.pdf" }, { title: "Round 4 schedule", link: "https://josaa.nic.in/c.pdf" }] } }, "eng");
+  ok(N.length === 2 && N.every((x) => /^https:\/\/josaa\.nic\.in\//.test(x.link)) && !w.gmOddsNews({ goals: { eng: "x" } }, "eng").length && !w.gmOddsNews(null, "eng").length, "only links on official hosts are shown, two at most");
+
   // the screen
-  w.goTab("odds"); ok(/What are you planning for/.test(q("#sections").textContent), "one question first");
-  q('[data-gm="gmOddsMode"][data-arg="seat"]').click(); const box = q('[data-odds="score"]'); box.value = "520"; box.dispatchEvent(new w.Event("change", { bubbles: true })); q('[data-gm="gmOddsIs"][data-arg="ews"]').click();
-  const t = q("#sections").textContent; ok(/at the edge/.test(t) && /Claim the EWS seats/.test(t) && /Use only what is true/.test(t) && /can be a crime/.test(t), "it shows the route, the papers and the warning");
+  w.goTab("odds"); ok(/Who is this for/.test(q("#sections").textContent) && !q("#sections input"), "one question first");
+  q('[data-gm="gmOddsWho"][data-arg="plus"]').click(); ok(/What pulls you most/.test(q("#sections").textContent), "then one more");
+  q('[data-gm="gmOddsPull"][data-arg="build"]').click(); let t = q("#sections").textContent;
+  ok(/Your best route/.test(t) && /JEE Advanced/.test(t) && /Safety net/.test(t) && !/NEET/.test(t.replace(/Why this and not[\s\S]*/, "")) && d.querySelectorAll("#sections .gm-od .btn-p").length === 1, "one route, one net, one button");
+  w.gmOddsPull("heal"); const box = q('[data-odds="score"]'); box.value = "520"; box.dispatchEvent(new w.Event("change", { bubbles: true })); q('[data-gm="gmOddsIs"][data-arg="ews"]').click();
+  t = q("#sections").textContent; ok(/at the edge/.test(t) && /Claim the EWS seats/.test(t) && /Use only what is true/.test(t) && /can be a crime/.test(t), "for medicine it adds your marks, the routes, the papers and the warning");
   ok(/nothing for SEBC, NT-B and NT-C/.test(t), "the hilly-area note names who gains nothing: " + (t.match(/on 27 seats, and .{0,40}/) || [""])[0]);
   ok([...d.querySelectorAll("#sections .gm-od a")].every((a) => /^https:/.test(a.href) && /noopener/.test(a.rel)) && !/ on(change|click|toggle)=/.test(w.gmOddsHTML()), "links are safe and no script sits in the markup");
-  q('[data-gm="gmOddsMode"][data-arg="sport"]').click(); const a = q('[data-odds="age"]'); a.value = "4.5"; a.dispatchEvent(new w.Event("change", { bubbles: true }));
+  q('[data-gm="gmOddsAgain"]').click(); q('[data-gm="gmOddsWho"][data-arg="kid"]').click(); const a = q('[data-odds="age"]'); a.value = "4.5"; a.dispatchEvent(new w.Event("change", { bubbles: true }));
   const u = q("#sections").textContent; ok(/The best plan at 4/.test(u) && /under-17 ones do not/.test(u) && /Did you have fun/.test(u), "the child\u2019s plan, the job rule and what parents can do");
   // elsewhere in the world: no Indian rule is shown
-  const g = abroad.window; g.goTab("odds"); g.gmOddsSet("age", "6"); const gt = g.document.querySelector("#sections").textContent; ok(!/Maharashtra|NEET|quota/.test(gt) && /The best plan at 6/.test(gt), "abroad it is the sport plan only");
+  const g = abroad.window; g.goTab("odds"); g.gmOddsWho("kid"); g.gmOddsSet("age", "6"); let gt = g.document.querySelector("#sections").textContent; g.gmOddsWho("plus"); g.gmOddsPull("heal"); gt += g.document.querySelector("#sections").textContent; ok(!/Maharashtra|NEET|quota|JEE|UPSC/.test(gt) && /The best plan at 6/.test(gt) && /Work first/.test(gt), "abroad no Indian exam or rule appears");
   // names and store are its own
   const src = fs.readFileSync(path.join(__dirname, "..", "ops.js"), "utf8"), i0 = src.indexOf("/* \u2500\u2500 Beat the odds"), i1 = src.indexOf("if (window.gmFold) window.gmFold.wrap();"), own = src.slice(i0, i1), rest = src.slice(0, i0) + src.slice(i1), names = [...new Set([...own.matchAll(/window\.(gm\w+|GM_\w+) = /g)].map((m) => m[1]))], clash = names.filter((n) => new RegExp("window\\." + n + " = |function " + n + "\\b").test(rest));
   ok(i0 > 0 && names.length > 10 && !clash.length && !/"gm_odds"/.test(rest), "no name is shared with another feature: " + clash);
