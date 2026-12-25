@@ -1385,7 +1385,7 @@
     return { az0: S.az0, a0: S.a0, vfov: S.vfov, sun: sunInView(S, st), gw: gw, gh: gh, mask: S.mask, px: S.limg.data, state: st, caption: caption(st) };
   };
   API.sunColour = sunColour; API.preetham = preetham; API.mountLive = liveMount;
-  if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0); }
+  if (typeof document !== "undefined") { (window.gmAfterOpen || function (f) { f(); })(function () { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0); });   /* not while the opening film plays (index.html) */ }
 
   // The gold seal for a lock or a hero: a polished turning ring, a breathing glow, a line-drawn padlock with a glowing
   // keyhole. Its look is .sx-seal in shared/lux.css. Decoration only (aria-hidden).

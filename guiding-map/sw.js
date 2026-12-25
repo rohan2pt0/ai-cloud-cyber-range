@@ -3,6 +3,7 @@
    `./securax up`), so a new build installs a new worker and drops the old cache by itself. Nothing to bump by hand. */
 const BUILD = new URL(self.location.href).searchParams.get("b") || "dev";
 const CACHE = "guiding-map-securax-" + BUILD;
+let signedOut = false;   // the Access session has run out: see the page-opening rule below
 const SHELL = [
   "./",
   "./hub.html",
@@ -13,7 +14,7 @@ const SHELL = [
   "./light-192.png",
   "./light-512.png",
   "./light-badge.png",
-  "./first-light.webp", "./first-night.webp", "./first-glow.webp", "./first-light-phone.webm", "./first-light.mp3"
+  "./first-light.webp", "./first-night.webp", "./first-glow.webp", "./first-light-phone.mp4", "./first-light-lite.mp4", "./first-light.mp3"
 ];
 
 // ---- Access-aware install: never let a redirect poison the precache ----
@@ -112,12 +113,13 @@ self.addEventListener("fetch", e => {
 
   // The opening film, its pictures and its sound: from the device first, so the sunrise starts at once and never waits for a network. Each
   // build has its own cache, so a new film arrives with a new build.
-  if (/\/first-(light|light-phone|night|glow)\.(web[mp]|mp3)$/.test(url.pathname)) { e.respondWith(opening(url.href, req.headers.get("range"))); return; }
+  if (/\/first-(light|light-phone|light-lite|night|glow)\.(web[mp]|mp[34])$/.test(url.pathname)) { e.respondWith(opening(url.href, req.headers.get("range"))); return; }
 
-  e.respondWith(
+  const net = () =>
     fetch(new Request(req, { credentials: "same-origin", redirect: "follow", cache: "no-cache" }))   // revalidate: skip the browser's heuristic freshness
       .then(res => {
         if (isAccessRedirect(res)) {
+          signedOut = true;
           // The Access session is gone. A service worker cannot complete an
           // interactive email-OTP login, so hand it back to the page.
           tellClients({ type: "AUTH_EXPIRED" });
@@ -137,13 +139,27 @@ self.addEventListener("fetch", e => {
           return Response.redirect(res.url, 302);
         }
         if (cacheable(res)) {
+          if (req.mode === "navigate") signedOut = false;
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(req).then(r => r || caches.match("./")))
-  );
+      .catch(() => caches.match(req).then(r => r || caches.match("./")));
+  // Opening the app: the network has a quarter of a second to answer, then the copy on this device opens (the phone's icon screen
+  // used to stay for as long as the network took, owner 2026-12-25). The answer still arrives and is kept for the next open; a new
+  // build brings its own worker and cache. While the sign-in has run out, only the network may answer, so the sign-in page can show.
+  if (req.mode === "navigate" && !signedOut) {
+    e.respondWith((async () => {
+      const kept = await (await caches.open(CACHE)).match(req, { ignoreSearch: true });
+      const live = net();
+      if (!kept) return live;
+      e.waitUntil(live.catch(() => {}));
+      return Promise.race([live, new Promise(r => setTimeout(() => r(kept), 250))]);
+    })());
+    return;
+  }
+  e.respondWith(net());
 });
 
 

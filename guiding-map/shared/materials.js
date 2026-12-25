@@ -290,5 +290,5 @@
     new MutationObserver(function () { soon(); }).observe(doc.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
   if (/jsdom/i.test(navigator.userAgent || "")) return;   // a test DOM: the CSS look stays, nothing to light
-  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0);
+  (window.gmAfterOpen || function (f) { f(); })(function () { if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0); });   /* not while the opening film plays (index.html) */
 })();

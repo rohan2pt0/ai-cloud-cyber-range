@@ -5,8 +5,10 @@ moves along its orbit, as from a space station (faster than life). Same maps, li
 
     python3 tools/first_light_film.py WORKDIR frame N          one frame, to look at
     python3 tools/first_light_film.py WORKDIR film A B         frames A to B (of FRAMES), as WORKDIR/film/NNN.png
-Then, at 60 frames a second: first-light.webm for wide screens, and at half the points (720 wide) first-light-phone.webm:
-    ffmpeg -framerate 60 -i film/%03d.png -vf scale=720:-2:flags=lanczos -c:v libvpx-vp9 -crf 33 -b:v 0 -pix_fmt yuv420p first-light-phone.webm
+Then, at 60 frames a second, four files: first-light.webm for wide screens; for phones first-light-phone.mp4 (H.264, 720 wide, which
+every phone decodes on its own chip), first-light-lite.mp4 (30 a second, 540 wide, for a phone that dropped frames) and first-light-phone.webm
+(a browser without H.264):
+    ffmpeg -framerate 60 -i film/%03d.png -vf scale=720:1560:flags=lanczos -c:v libx264 -profile:v high -crf 21 -bf 0 -pix_fmt yuv420p -movflags +faststart first-light-phone.mp4
 """
 import os
 import sys
@@ -16,9 +18,9 @@ import first_light as F
 import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates, zoom
 
-FRAMES, W, H, SS = 144, 1080, 2340, 2
+FRAMES, W, H, SS = 252, 900, 1950, 2              # 4.2 seconds at 60 frames a second
 GLOW = 1.5
-END, START = .55, -12.5                    # degrees of the sun above the solid horizon, last and first frame
+END, START = 3.2, -8.8                    # degrees of the sun above the solid horizon, last and first frame
 f4 = np.float32
 
 
@@ -30,16 +32,16 @@ def turn(v, axis, deg):
 def camera(w, h, i):
     C = F.cam(w, h, 17.5, 64.5, 1150, 84, 50, .545, sun_up=END)
     s = i / (FRAMES - 1)
-    back = (END - START) * (.45 * (1 - s) ** 1.6 + .55 * (1 - s) ** 3)   # degrees still to travel along the orbit: quick, then settling
+    back = (END - START) * (1 - s) ** 2.28                     # degrees still to travel: the sun breaks at 1.87 s, on the chord, then climbs ever more slowly
     up = F.unit(C.o)
     axis = F.unit(np.cross(C.d, up))                            # turning about it moves the camera away from the sun
     if turn(up, axis, 1) @ C.s > up @ C.s:
         axis = -axis
     for k in ("o", "d", "r", "u"):
         setattr(C, k, turn(getattr(C, k), axis, back))
-    bank = -13 * (1 - s) ** 2                                  # the craft levels out as the sun comes
+    bank = -11 * (1 - s) ** 2                                  # the craft levels out as the sun comes
     C.r, C.u = turn(C.r, C.d, bank), turn(C.u, C.d, bank)
-    C.city, C.moon, C.air = 1.3, .045, 3.
+    C.city, C.moon, C.air, C.back = 1.3, .045, 3., back
     return C
 
 
@@ -153,12 +155,13 @@ def frame(i, w=W, h=H, ss=SS):
         lo = gaussian_filter(lo, (s * u / q, s * u / q, 0), truncate=4)
         return zoom(lo, (h / lo.shape[0], w / lo.shape[1], 1), order=1)
     if total > 0:
+        rise = np.clip(1 - C.back / END, 0, 1)                     # the light grows as the sun climbs clear of the air
         HD = S * 900
         V = HD.mean(-1, keepdims=True) * np.ones(3)
         lin += HD * .05
         for s, k, c, q in ((5, .16, (1, 1, 1), 2), (15, .10, (1., .93, .80), 4), (42, .10, (1., .80, .52), 10), (110, .10, (1., .66, .36), 20),
                            (260, .11, (.50, .62, 1.), 30), (520, .10, (.16, .40, 1.25), 60)):
-            lin += blur(V, s, q) * k * np.array(c) * GLOW
+            lin += blur(V, s, q) * k * np.array(c) * GLOW * (1 + .75 * rise * (s > 20))
     hot = np.maximum(lin - .35, 0)
     lin += blur(hot, 7, 2) * .16 + blur(hot, 30, 6) * .05
     o = np.clip(F.aces(lin * 1.7) ** (1 / 2.2), 0, 1)

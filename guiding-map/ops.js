@@ -256,10 +256,17 @@
     // controller already existed (a genuine update), never on first install.
     var _swHadController = !!navigator.serviceWorker.controller;
     var _swReloaded = false;
+    // Never while the person is looking (owner 2026-12-25: the opening broke off and began again): the fresh app is put in
+    // place when they next look away, unless something is half typed or open; then at the time after that.
     navigator.serviceWorker.addEventListener("controllerchange", function () {
       if (_swReloaded || !_swHadController) return;
       _swReloaded = true;
-      window.location.reload();
+      function busy() {
+        var a = document.activeElement;
+        return !!document.getElementById("gmOverlay") || !!(a && (/^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName === "INPUT" && a.value)));
+      }
+      function fresh() { if (document.hidden && !busy()) window.location.reload(); }
+      document.addEventListener("visibilitychange", fresh); fresh();
     });
     // The worker is registered per BUILD (sw.js?b=<commit>): a new build is a new worker, so the update and the cache
     // refresh happen by themselves, with no version to bump by hand.
@@ -9538,7 +9545,8 @@
       + subscribeHTML()
       + personalFeedHTML()
       + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + gmHapticsOn() + '" data-gm="gmToggleHaptics">Haptics (a light tap feel): ' + (gmHapticsOn() ? "on" : "off") + '</button></div>'
-      + '<div style="margin-top:8px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (G("gm_open_sound", true) !== false) + '" data-gm="gmToggleOpenSound">Opening sound: ' + (G("gm_open_sound", true) !== false ? "On" : "Off") + '</button></div>';
+      + '<div style="margin-top:8px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (G("gm_open_sound", true) !== false) + '" data-gm="gmToggleOpenSound">Opening sound: ' + (G("gm_open_sound", true) !== false ? "On" : "Off") + '</button>'
+      + (Array.isArray(G("gm_open_q", null)) ? '<div class="muted" style="font-size:14px;margin-top:4px">Last opening: ' + (+G("gm_open_q")[0] || 0) + " of " + (+G("gm_open_q")[1] || 0) + ' pictures shown</div>' : "") + '</div>';
     var cad = "";
     RITUALS.forEach(function (r) {
       var log = cadenceLog(), done = log[r.id] === r.key(new Date());
