@@ -67,6 +67,8 @@ What it does not do: sign in to a portal, press Submit, pay, or fetch from DigiL
 
 Each route carries two or three lawful moves most people miss, from official figures. From JoSAA's round 5 list of 2026: the last IIT B.Tech seat went at rank 18,637, and at 29,824 for girls; at NIT Nagpur the last open seat went at 53,933 for home-state students and 45,437 for others.
 
+Every route also says, while the person is calm, the early sign that it is going badly and what to do that day, what to do if it goes better than planned, and when the plan is looked at again (principle `decide-for-life`, held by `guiding-map/tests/test_decide_for_life.js`).
+
 **The daily word.** The site's daily build reads the notice pages of JoSAA, NTA, UPSC and the medical admission cells (`intel/oddswatch.py`) and the app shows at most two new notices for the person's own goal. A notice is a link; it never changes a plan or a number by itself. DigiLocker is not needed: when the partner route opens (queue `dpi-partner-route`), certificates can fill the "True for us" answers.
 
 **A medical seat in Maharashtra.** The closing ranks are counted from the State CET Cell's own 2026 allotment lists for government-run colleges (rounds 1 and 3) and private ones (to stray round 2). The app places a score or rank on them, then shows only the extra claims the family says are true (EWS, defence, hilly area, Karnataka border), each with its papers and what it was worth. In 2026, for an Open candidate:
