@@ -3,7 +3,7 @@
   "private": true,
   "description": "Pinned REA (Reverse Engineer Anything, MIT) for the sandboxed `./securax inspect`. Official sources only: npm package rea-agents, github.com/morluto/rea, rea.tools.",
   "dependencies": {
-    "rea-agents": "6.5.0"
+    "rea-agents": "7.2.0"
   },
   "overrides": {
     "ws": "^8.23.0",
