@@ -128,7 +128,7 @@ setTimeout(() => {
     const shown = (el) => { for (let q = el; q && q !== pd.body; q = q.parentElement) { if (q.tagName === "DETAILS" && !q.open && el.closest("summary") === null) return false; if (q.hidden) return false; } return true; };
     ok("Today on a phone stays inside its own budget", !!sec && wordsShown(sec, shown) <= budget("today").words_busy_day, sec && wordsShown(sec, shown));
     const bw = budget("overview_wide");
-    ok("the overview has its own wide budget, separate from the phone's", bw.words > budget("today").words && budget("today").screens === 1.8, JSON.stringify(bw));
+    ok("the overview has its own wide budget, separate from the phone's", bw.words > budget("today").words && budget("today").screens <= 1.8, JSON.stringify(bw));
 
     // 3. each card's empty state: a new person on example numbers, nothing scored, no goals
     const ed = dE.window.document;

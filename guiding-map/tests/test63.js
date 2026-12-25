@@ -31,7 +31,7 @@ setTimeout(() => {
   w.gmSimple(false); w.gmNavMore(true);
   const sheet = doc.getElementById("gmMoreSheet");
   ok(sheet && sheet.classList.contains("on"), "the More sheet opens");
-  const main = ["today", "inbox", "okr", "ask"];
+  const main = ["today", "inbox", "okr", "money"];
   const tiles = w.TABS.filter((t) => main.indexOf(t[0]) < 0);
   const buttons = Array.from(sheet.querySelectorAll(".sh button"));
   ok(buttons.length === tiles.length + 1, "one tile per other tab, plus Back to simple (All apps lives once, in the Menu)");

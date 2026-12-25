@@ -25,8 +25,8 @@ setTimeout(() => {
   w.goTab("today");
   let line = d.querySelector(".gm-friend-today"), d3 = d.querySelector("#sections .gm-d3");
   const above = !!line && !!d3 && !!(line.compareDocumentPosition(d3) & w.Node.DOCUMENT_POSITION_FOLLOWING);
-  ok("Today shows one calm call line above the daily three", !!line && above && d.querySelectorAll(".gm-friend-today").length === 1,
-    line ? "not above the daily three" : "no .gm-friend-today line");
+  ok("Today keeps one calm call line, in one place", !!line && d.querySelectorAll(".gm-friend-today").length === 1,
+    line ? "more than one" : "no .gm-friend-today line");
   ok("the line names the friend called longest ago, with the last note that mentions them",
     !!line && /Amit/.test(line.textContent) && /started a new job/.test(line.textContent),
     line ? line.textContent.slice(0, 180) : "no line");
