@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""FIRST LIGHT, the score: the sound of the opening, played by recorded instruments (grand piano, strings, basses, harp).
+"""FIRST LIGHT, the score: the sound of the opening, played by recorded instruments (grand piano, strings, choir, horns, trombones, harp, timpani).
 The notes are ours. The instruments are MuseScore_General (S. Christian Collins, from FluidR3 by Frank Wen and others; MIT, with a public
 domain Splendid grand piano), Debian package musescore-general-soundfont-lossless: any use is allowed. It is timed to the film
 (tools/first_light_film.py): the phrase settles as the sun breaks (SUN seconds), three harp notes light the three points, and the last of it rings on into the app.
 
     python3 tools/first_light_score.py SOUNDFONT.sf2 OUTDIR     needs fluidsynth, mido, numpy, scipy
-Then: ffmpeg -i OUTDIR/first_light.wav -c:a libmp3lame -b:a 96k first-light.mp3
+Then: ffmpeg -i OUTDIR/symphony.wav -c:a libmp3lame -b:a 112k first-light.mp3
 """
 import pathlib
 import subprocess
@@ -15,20 +15,22 @@ import wave
 
 import mido
 import numpy as np
+from scipy.ndimage import maximum_filter1d, minimum_filter1d, uniform_filter1d
 from scipy.signal import butter, fftconvolve, sosfilt
 
-R, SUN, LONG = 44100, 1.35, 6.4
-GRAND, HARP, SLOW, HORN, BASSES = 0, 46, 49, 60, 43
+R, SUN, LONG = 44100, 1.35, 7.4
+GRAND, HARP, STRINGS, SLOW, CHOIR, HUM, TROMBONE, HORN, TIMPANI, CELLO, BASSES = 0, 46, 48, 49, 52, 53, 57, 60, 47, 42, 43
+KIT = 48                                                                           # the orchestra's own drums and cymbals
 t = np.arange(int(R * LONG)) / R
 rng = np.random.default_rng(4)
 
 
-def play(font, program, notes, swell=()):
+def play(font, program, notes, swell=(), channel=0):
     """One player: notes are (key, start, length, loudness 1-127); swell is (second, 0-127) for how the bow or breath grows."""
-    ev = [(0., mido.Message("program_change", program=program)), (0., mido.Message("control_change", control=7, value=110))]
-    ev += [(at, mido.Message("control_change", control=11, value=int(v))) for at, v in curve(swell)] if swell else []
+    ev = [(0., mido.Message("program_change", program=program, channel=channel)), (0., mido.Message("control_change", control=7, value=110, channel=channel))]
+    ev += [(at, mido.Message("control_change", control=11, value=int(v), channel=channel)) for at, v in curve(swell)] if swell else []
     for key, at, length, loud in notes:
-        ev += [(at, mido.Message("note_on", note=key, velocity=loud)), (at + length, mido.Message("note_off", note=key, velocity=30))]
+        ev += [(at, mido.Message("note_on", note=key, velocity=loud, channel=channel)), (at + length, mido.Message("note_off", note=key, velocity=30, channel=channel))]
     ev.sort(key=lambda e: e[0])
     mid, track, now = mido.MidiFile(ticks_per_beat=1000), mido.MidiTrack(), 0
     track.append(mido.MetaMessage("set_tempo", tempo=1000000))           # one beat a second: a tick is a thousandth
@@ -87,43 +89,82 @@ def hall(x, secs=3.6):
 
 
 def master(x):
-    """No loudness tricks: nothing is squeezed or pushed, so the quiet stays quiet and the arrival has room."""
+    """Nothing is distorted: only the few loudest instants (a drum stroke) are eased down, a hair before they come, so the body can be full."""
     x = sosfilt(butter(2, 38, btype="high", fs=R, output="sos"), x)
     x = band(band(band(x, 330, -2.5, .8), 2900, -2.5, .9), 7500, 4., .6)
     x = x * (np.cos(np.clip((t - (LONG - 2.6)) / 2.6, 0, 1) * np.pi) * .5 + .5)
-    return x / np.abs(x).max() * .71                                                # 3 dB of air above the loudest instant
+    x = x / np.abs(x).max()
+    top = np.abs(x).max(0)
+    want = np.minimum(1, .74 / np.maximum(maximum_filter1d(top, int(R * .012)), 1e-6))
+    ease = uniform_filter1d(minimum_filter1d(want, int(R * .09)), int(R * .09))
+    x = x * ease
+    return x / np.abs(x).max() * .75                                                # 2.5 dB of air above the loudest instant
 
 
-S = SUN - .10                                                                      # bows speak a moment late: they start a moment early
+S = SUN - .10                                                                      # bows and breath speak a moment late: they start a moment early
+TURN, HOME = SUN + .92, SUN + 1.84                                                 # the harmony moves on twice after the sunrise: away, and home
 
 
-def first_light(f, solo=False):
-    """Few players and a great deal of room. A felt piano climbs in wide, open steps (D, A, E); the E leans, and as the sun breaks it settles one step
-    up on F sharp, with one deep note beneath and the strings opening slowly around it. Three quiet harp notes light the points."""
-    tune = play(f, GRAND, [(62, .08, 5, 58), (69, .50, 5, 62), (76, .92, SUN - .93, 64)])      # the leaning note is lifted as it settles: it must not rub
-    land = play(f, GRAND, [(78, SUN, 5, 68), (74, SUN + .01, 5, 48)])
-    deep = play(f, GRAND, [(26, SUN, 5, 66), (38, SUN, 5, 82), (45, SUN + .012, 5, 62)])
-    warm = play(f, GRAND, [(57, SUN + .02, 5, 60), (62, SUN + .03, 5, 48)])
-    x = 1.15 * soften(tune, 6000) + 2.2 * soften(land, 6500) + 2.3 * soften(soften(deep, 420), 420) + 1.3 * soften(warm, 2200)      # a deep string's own overtones jangle: only its warmth stays
-    night = play(f, SLOW, [(43, 0, SUN + .05, 70), (50, 0, SUN + .05, 64)], ((0, 8), (.6, 34), (SUN - .1, 74), (SUN + .1, 40)))
-    day = play(f, SLOW, [(50, S, 4, 72), (57, S, 4, 70), (66, S, 4, 66), (74, S + .1, 4, 54)], ((0, 30), (SUN, 62), (SUN + .75, 104), (SUN + 1.9, 70), (LONG, 24)))
-    x += 1.0 * soften(night, 2600) + 2.0 * soften(day, 4200)
-    x += .7 * soften(play(f, BASSES, [(38, S, 4, 70)], ((0, 40), (SUN + .5, 96), (LONG, 30))), 700)
-    x += 1.7 * soften(play(f, HARP, [(81, SUN + .16, 3, 44), (86, SUN + .46, 3, 40), (90, SUN + .76, 3, 36)]), 5200)
-    if solo:                                                                       # one horn, far away, answers from the horizon
-        x += .6 * soften(play(f, HORN, [(57, SUN + .05, .62, 60), (62, SUN + .62, 3, 66)], ((0, 40), (SUN + .5, 84), (SUN + 1.3, 96), (LONG, 20))), 1700)
-    x = narrow(x, .42)
-    return master(x + .36 * narrow(hall(x), .8))
+def level(x, db):
+    """A fader: each section is first brought to the same strength (its loudest third of a second), then set where the conductor wants it."""
+    p = np.convolve((x ** 2).mean(0), np.ones(R // 3) / (R // 3), "same").max() ** .5
+    return x * (10 ** (db / 20) / (p + 1e-9)) * .1
 
 
-def with_horn(f):
-    return first_light(f, solo=True)
+def chorale(f, program, voices, loud, swell, lead=.10, hold=.10):
+    """A section sings three chords; every voice moves by the smallest step it can, as in a hymn."""
+    notes = []
+    for a, b, c in voices:
+        ends = ((SUN, TURN), (TURN, HOME), (HOME, LONG))
+        line = [(k, *e) for k, e in zip((a, b, c), ends)]
+        while line:                                                                # a note that stays is held, not struck again
+            k, start, end = line.pop(0)
+            while line and line[0][0] == k:
+                end = line.pop(0)[2]
+            notes.append((k, start - lead, end - start + hold, loud))
+    return play(f, program, notes, swell)
+
+
+def symphony(f, full=True):
+    """Owner 2026-12-25: the grand piano, the voices and the last quiet version together, as a great symphony orchestra would do it, with the dignity of
+    an anthem (its qualities, never its tune). A piano climbs D, A, E over humming voices; the sun breaks and everyone enters on D major; the
+    harmony moves on to G and comes home, while violins and voices carry one simple line: F sharp, up to B, and down to A."""
+    grow = ((0, 10), (.7, 36), (SUN - .08, 112), (SUN + .1, 30))
+    arc = ((0, 80), (SUN, 104), (SUN + .28, 112), (TURN - .05, 84), (HOME - .1, 100), (HOME + .3, 127), (HOME + .8, 108), (HOME + 1.7, 60), (LONG, 20))
+    # night
+    x = level(soften(play(f, GRAND, [(62, .08, 5, 60), (69, .50, 5, 66), (76, .92, SUN - .93, 72)]), 6000), -9)
+    x += level(soften(play(f, HUM, [(43, 0, SUN + .05, 80), (50, 0, SUN + .05, 80), (59, .2, SUN - .15, 76)], grow), 2600), -9)
+    x += level(soften(play(f, SLOW, [(43, 0, SUN + .05, 80), (50, 0, SUN + .05, 80), (62, .3, SUN - .25, 76)], grow), 3000), -9)
+    # sunrise: the ground
+    x += level(soften(soften(play(f, GRAND, [(26, SUN, 5, 96), (38, SUN, 5, 100), (31, TURN, 5, 76), (43, TURN, 5, 80), (26, HOME, 5, 100), (38, HOME, 5, 104)]), 900), 1600), -5)
+    x += level(soften(play(f, GRAND, [(57, SUN, 5, 86), (62, SUN, 5, 80), (66, SUN, 5, 82), (78, SUN, 5, 92), (83, TURN, 5, 84), (74, TURN, 5, 74), (69, HOME, 5, 84), (81, HOME, 5, 92)]), 6000), -7)
+    x += level(soften(chorale(f, BASSES, [(38, 43, 38)], 100, arc), 900), -6)
+    x += level(soften(chorale(f, CELLO, [(50, 55, 50)], 96, arc), 2200), -8)
+    # strings: warm in the middle, one line on top
+    x += level(soften(chorale(f, SLOW, [(57, 59, 57), (62, 62, 62), (66, 67, 66)], 92, arc), 3600), -4)
+    x += level(soften(chorale(f, STRINGS, [(66, 71, 69), (78, 83, 81)], 100, arc, .05), 5200), -3)
+    # voices and brass: a chorale
+    x += level(soften(chorale(f, CHOIR, [(50, 50, 50), (57, 59, 57), (62, 62, 62), (66, 71, 69)], 104, arc, .12), 4200), -3)
+    x += level(soften(chorale(f, HORN, [(50, 55, 50), (57, 59, 57), (62, 62, 66)], 92, arc, .03), 2400), -6 if full else -10)
+    if full:
+        x += level(soften(chorale(f, TROMBONE, [(38, 43, 38), (45, 50, 45)], 84, arc, .02), 1500), -9)
+        roll = [(38, at, .3, int(20 + 62 * ((at - .55) / (SUN - .55)) ** 1.6)) for at in np.arange(.55, SUN - .06, .062)]
+        x += level(soften(play(f, TIMPANI, roll + [(38, SUN, 2, 108), (43, TURN, 2, 60), (45, HOME - .23, .22, 54), (38, HOME, 3, 100)]), 2400), -7)
+        x += level(soften(play(f, KIT, [(49, SUN, 3, 60), (49, HOME, 4, 72)], channel=9), 5000), -17)
+    # the three points
+    x += level(play(f, HARP, [(81, SUN + .16, 3, 70), (86, SUN + .46, 3, 66), (90, SUN + .76, 3, 62)]), -13)
+    x = narrow(x, .5)
+    return master(x + .42 * narrow(hall(x, 3.4), .8))
+
+
+def symphony_soft(f):
+    return symphony(f, full=False)
 
 
 if __name__ == "__main__":
     out = pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    for make in (first_light, with_horn):
+    for make in (symphony, symphony_soft):
         with wave.open(str(out / (make.__name__ + ".wav")), "wb") as w:
             w.setnchannels(2)
             w.setsampwidth(2)

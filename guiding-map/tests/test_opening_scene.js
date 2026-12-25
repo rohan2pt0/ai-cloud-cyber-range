@@ -36,7 +36,7 @@ ok("it is still for a person who asks for less motion", /prefers-reduced-motion:
   ok("a phone that cannot play it gets the sunrise in pictures", el(w).classList.contains("pics") && !el(w).querySelector("video")); }
 { const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8"), size = (n) => fs.statSync(path.join(__dirname, "..", n)).size;
   ok("the film is kept on the device and served from there first", /"\.\/first-light-phone\.mp4", "\.\/first-light-lite\.mp4", "\.\/first-light\.mp3"/.test(sw) && /first-\(light\|light-phone\|light-lite\|night\|glow\)/.test(sw) && /status: 206/.test(sw));
-  ok("film and sound are light: 2.4 MB on a phone, 1 MB for the lighter one, 3 MB on a wide screen, 80 KB of sound at most", size("first-light-phone.mp4") < 2.4e6 && size("first-light-phone.webm") < 2.4e6 && size("first-light-lite.mp4") < 1e6 && size("first-light.webm") < 3e6 && size("first-light.mp3") < 8e4, size("first-light-phone.webm"));
+  ok("film and sound are light: 2.4 MB on a phone, 1 MB for the lighter one, 3 MB on a wide screen, 110 KB of sound at most", size("first-light-phone.mp4") < 2.4e6 && size("first-light-phone.webm") < 2.4e6 && size("first-light-lite.mp4") < 1e6 && size("first-light.webm") < 3e6 && size("first-light.mp3") < 1.1e5, size("first-light-phone.webm"));
   ok("the film plays at its own pace, never sped up", !/playbackRate/.test(scene)); }
 { const heard = (o) => { const plays = []; const w = open(Object.assign({ sound: plays }, o)), v = el(w).querySelector("video"); if (v) v.dispatchEvent(new w.Event("playing")); return plays.filter((x) => /mp3/.test(x)).length; };
   ok("the sound starts with the film", heard({}) === 1);
