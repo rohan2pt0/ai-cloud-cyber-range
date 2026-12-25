@@ -60,7 +60,7 @@ Found by asking what really happened this week, not what was designed. Worst fir
 | **Your phone** | The Life OS on it | An encrypted copy in your OneDrive, opened as a test every month; moving by a code | No, once Backups says "Healthy" |
 | **GitHub** (account locked, or down) | Code, builds, releases | `code-copy.yml`: every branch and tag, encrypted, on Cloudflare, restored as a test every day | No |
 | **Cloudflare** | The live app's address, the copy above, two keys | Installed apps work offline; GitHub holds the code; a page there says what is down | Partly: a new visitor waits |
-| **Claude** (limit, price, outage) | Most of the building: 60 of this month's 64 commits | Open models on GitHub, green changes merge by themselves, outages retried by themselves | **Yes in practice:** GitHub holds keys for two providers and both are out; adding the free Gemini key closes it |
+| **Claude** (limit, price, outage) | Most of the building: 92% of this month's commits (`./securax ai share`) | Open models on GitHub, green changes merge by themselves, outages retried by themselves | **Yes in practice:** GitHub holds keys for two providers and both are out; adding the free Gemini key closes it |
 | **One AI provider** | A build | The next one on the ladder, which now also reads a key's own cap | No, with three or more keys |
 | **A download server** (npm, PyPI, a schema host) | A check fails though the code is right | `retry-outage.yml` asks once more; pinned versions | No |
 | **Internet at home** | Sign-in and sync | The Life OS works offline; the phone's own data | No |
