@@ -1095,6 +1095,38 @@ window.SECURAX_FEATURES = {
    "shows": "the Life OS: Menu (What's on your mind?), Today and More",
    "light": "green",
    "guide": "https://securax.pages.dev/docs/securax/14-GUIDING-MAP/"
+  },
+  {
+   "id": "lifeos-find-work",
+   "group": "Your own tools",
+   "icon": "compass",
+   "name": "Find work, in the Life OS",
+   "what": "From a resume to a signed offer: your resume read once and checked, open jobs from employers' own public lists matched on your phone with the reasons shown, official government job pages one tap away, answers and the right photo size ready for any form, every application tracked, preparation for the next round, and an offer weighed for where you are now. You press Submit; nothing about you is sent.",
+   "cmd": "./securax open",
+   "path": "/index.html",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-25",
+   "outcome": "Less typing and guessing: you see the few jobs that fit you, apply with answers ready, and always know which application needs you next.",
+   "shows": "the Life OS: More, Find work, and Career",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/49-CAREER-COMPASS/"
+  },
+  {
+   "id": "lifeos-best-odds",
+   "group": "Your own tools",
+   "icon": "compass",
+   "name": "Beat the odds, in the Life OS",
+   "what": "Two taps and one clear plan for a goal with heavy competition: engineering (IIT, NIT and state together), medicine, civil services (central and state), a tuition-free master's abroad, or work first. Each plan has a safety net, one step for this week and the lawful moves most people miss, from official figures; the newest official notices arrive daily. For a child, which sport to try now and next. All worked out on your device.",
+   "cmd": "./securax open",
+   "path": "/index.html",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-25",
+   "outcome": "You stop guessing and comparing: one route, one safety net and one thing to do this week, with the moves that really shift the odds.",
+   "shows": "the Life OS: More, Beat the odds",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/49-CAREER-COMPASS/"
   }
  ]
 };
