@@ -10040,7 +10040,7 @@
     var rest = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && mine.indexOf(t[0]) < 0 && fits(t) && !isOff(t); });
     var gone = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && fits(t) && isOff(t); });
     // the way back from "everything" is the first thing here, not the last of nineteen doors (2026-12-26: the owner was in it, overwhelmed, without knowing)
-    if (G("gm_simple", true) === false) sh += '<button role="menuitem" class="gm-show-all gm-back-simple" onclick="gmSimple(true)">Back to simple: hide what I do not need</button>';
+    if (G("gm_simple", true) === false) sh += '<div class="gm-back-simple" style="grid-column:1/-1"><button role="menuitem" class="gm-show-all" style="width:100%" onclick="gmSimple(true)">Back to simple</button></div>';
     sh += '<div class="gm-more-h">For you</div>';
     mine.forEach(function (id) {
       TABS.forEach(function (t) {
@@ -15581,7 +15581,7 @@
     var b = 'style="background:none;border:0;box-shadow:none;font-size:15px;min-height:44px;padding:0 10px 0 0;cursor:pointer;';
     return '<div class="gm-helped" role="status" style="background:var(--card);border:1px solid var(--border);border-inline-start:4px solid ' + (r.d > 0 ? "var(--green)" : "var(--muted)") + ';border-radius:12px;padding:10px 6px 4px 14px;margin-bottom:10px">'
       + '<div style="font-size:15px;color:var(--text);line-height:1.45">' + say + '</div>'
-      + (r.d > 0 ? "" : '<button type="button" ' + b + 'color:var(--sx-sel-solid);font-weight:700" onclick="editProfile()">Update it</button>')
+      + (r.d > 0 ? "" : '<button type="button" ' + b + 'color:var(--sx-sel-solid);font-weight:700" data-gm="editProfile">Update it</button>')
       + '<button type="button" ' + b + 'color:var(--muted)" data-gm="gmHelpSeen" data-arg="' + esc(r.k) + '">' + (r.d > 0 ? "Good" : "Not yet") + '</button></div>';
   };
   // Seen: a win is kept in the record; "Not yet" starts another month from the same figure, with no blame.
@@ -15648,7 +15648,7 @@
   // action in plain sight and the block waits under a quiet line for the moment starting is hard. Nothing renders when it is off.
   function t2FocusFold(one) {
     var b = focusBtnHTML(focusUnesc(one.text)); if (!b && !one.pk) return "";
-    var park = one.pk ? '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (one.own ? '<button type="button" class="gm-quiet" onclick="editProfile()">I have a policy</button>' : "")
+    var park = one.pk ? '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (one.own ? '<button type="button" class="gm-quiet" data-gm="editProfile">I have a policy</button>' : "")
       + '<button type="button" class="gm-quiet" data-gm="gmStepPark" data-arg="' + esc(one.pk) + '">Not now: rest it for 30 days</button></div>' : "";
     return '<details class="gm-t2-how gm-t2-focus"><summary>' + (one.full ? "Why this, or not now" : "Hard to start?") + '</summary>' + (one.full ? '<p>' + one.full + '</p>' : "") + park + (b ? '<p>A 25-minute block on this step, with a quiet timer at the top.</p>' + b : "") + '</details>';
   }
