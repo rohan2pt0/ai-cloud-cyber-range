@@ -1860,7 +1860,7 @@
       "added": "2026-10-23",
       "due": "2027-03-31",
       "state": "open",
-      "next": "the principle: a feature that needs typing, a decision or config to give value excludes the people who most need it. Build each remaining item as a default path, keeping the manual controls folded away. (2) and (3) are the highest leverage next; (4) is copy + streak logic; (5) waits on on-device speech behind gmLensRegister",
+      "next": "OWNER APPROVED 2026-12-26 (first-time-user test: about 250 fields, 26,000 words, 200 phone screens): (a) true start, done in changes/true-start.md; (b) five questions (age, take-home, spending, savings, investments), the rest worked out and marked estimated, then three gaps and one step; (c) sections appear only when they apply, at most one fact asked a day with what it unlocks; Show everything stays. NEXT FILL WITHOUT TYPING: a screenshot of any money app's net-worth screen (INDmoney, Kuvera, a bank) shared to the app or picked in it, read by the OCR already on the device (proved on made-up screens: about 1 second; the rupee sign can be read as a 2, so rows are checked against the total and the person confirms before anything is saved); then a CAS PDF, payslip and loan letter through the pdf reader already here. No app login is ever asked for or scraped. the principle: a feature that needs typing, a decision or config to give value excludes the people who most need it. Build each remaining item as a default path, keeping the manual controls folded away. (2) and (3) are the highest leverage next; (4) is copy + streak logic; (5) waits on on-device speech behind gmLensRegister",
       "rre": [
         3,
         4,

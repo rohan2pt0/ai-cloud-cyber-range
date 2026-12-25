@@ -1748,7 +1748,7 @@
         say: exp <= 0 ? "Add your monthly spending to see how many months this cash covers."
           : cGap > 0 ? "Cash is " + rs(cash) + ", about " + r1(months) + " months of spending. " + rs(cGap) + " more brings it to 6 months."
             : cash > cHi ? "Cash is " + rs(cash) + ", over 12 months of spending; move the excess to funds."
-              : "Cash is " + rs(cash) + ", about " + r1(months) + " months of spending: healthy (6 to 12 months)." });
+              : "Cash is " + rs(cash) + ", about " + r1(months) + " months of spending if no money came in at all: healthy (6 to 12 months)." });
     }
     if (gold > 0) {
       var gLo = tot * 0.05, gHi = tot * 0.10, gGap = gold < gLo ? gLo - gold : gold > gHi ? gold - gHi : 0;
@@ -2063,8 +2063,33 @@
     if (L.needVal) out.push({ w: 80, t: "You have a home loan, but no owned flat with a value. Add the flat it bought in Property (with its value), so the loan and the flat count together.", b: [["Open Property", "goTab('prop')"]] });
     if (typeof gmEarners === "function" && gmEarners(P) === 2 && !(gmPartner(P).net > 0)) out.push({ w: 75, t: "Two earners, but your partner’s take-home is empty, so income reads low.", b: [["Add it", "editProfile()"]] });
     if (num(P.exp) > 0 && fixedTotals().list > num(P.exp) * 1.05) out.push({ w: 40, t: "Monthly spending (" + rs(P.exp) + ") is less than your fixed bills alone (" + rs(fixedTotals().list) + "). Spending should not count loan EMIs, but it does include the bills.", b: [["Fix spending", "gmOpenNums()"]] });
+    slipChecks(P).forEach(function (t) { out.push({ w: 95, t: t, b: [["Correct it", "editProfile()"]] }); });
     return out.sort(function (a, b) { return b.w - a.w; });
   };
+  // Slips the profile guard (guardP: dates, ages, take-home above gross, rates) cannot see, because each number alone is possible:
+  // asked about in plain words, never changed (2026-12-26). Judged in rupees only; "It is right" is kept and believed.
+  function slipChecks(p) {
+    var out = [], net = num(p.net), exp = num(p.exp), inr = !p.cur || p.cur === "INR";
+    if (inr) [["take-home", net], ["monthly spending", exp], ["savings", num(p.sav)], ["investments", num(p.nw)]].forEach(function (x) {
+      if (x[1] > 0 && x[1] < 1000) out.push("Your " + x[0] + " reads as <b>" + rs(x[1]) + "</b>. Did you mean " + rs(x[1] * 1e5) + " (" + x[1] + " lakh)?"); });
+    if (exp > 0 && net >= 1000 && typeof gmHouseholdIncome === "function" && exp > gmHouseholdIncome(p) * 2) out.push("The home spends <b>" + rs(exp) + "</b> a month, more than twice what comes in. Is that a year\u2019s figure?");
+    (p.loans || []).forEach(function (x) { if (!x) return; var r = num(x.rate), left = num(x.remaining), emi = num(x.emi), due = Math.round(left * r / 1200);
+      if (emi > 0 && left > 0 && r > 0 && emi < due) out.push("<b>" + esc(x.type || "A loan") + "</b>: an EMI of " + rs(emi) + " does not even cover the interest (" + rs(due) + " a month), so it would never end. Check the EMI, the rate and the amount left."); });
+    var okd = G("gm_slip_ok", []) || [];
+    return out.filter(function (t) { return okd.indexOf(t) < 0; });
+  }
+  // Asked once the form is saved, while the figure is still in mind. What the guard had to change is said here too: its toast was
+  // gone in seconds, and a take-home or a retirement age had quietly become another number.
+  window.gmSlipAsk = function (fixed) {
+    if (!profOK()) return;
+    var note = (fixed || []).map(esc).join("<br>"), s = note ? [note] : slipChecks(P); if (!s.length) return;
+    gmDlg('<div style="font-weight:800;font-size:17px;margin-bottom:8px">Check this entry</div><div class="gm-slip" style="font-size:15px;line-height:1.5;margin-bottom:14px">' + s[0] + '</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-sm gm-action gm-secondary" data-gm="gmSlipFix" style="flex:1;min-height:44px">Correct it</button>'
+      + '<button type="button" class="btn-sm" data-gm="' + (note ? "gmSlipNext" : "gmSlipOk") + '" style="min-height:44px;background:var(--cardAlt);color:var(--text)">' + (note ? "Leave it" : "It is right") + '</button></div>');
+  };
+  window.gmSlipFix = function () { gmClose(); editProfile(); };
+  window.gmSlipNext = function () { gmClose(); gmSlipAsk(); };
+  window.gmSlipOk = function () { var s = slipChecks(P), o = G("gm_slip_ok", []) || []; if (s.length) { o.push(s[0]); S_("gm_slip_ok", o.slice(-20)); } gmClose(); renderAll(); gmSlipAsk(); };
   window.gmDataChecksHTML = function () {
     var c = gmDataChecks(); if (!c.length) return "";
     var one = function (x) { return '<div style="font-size:13px;line-height:1.5">' + x.t + '</div><div style="margin-top:6px">' + x.b.map(function (b) {
@@ -2746,7 +2771,25 @@
   function keep0(x) { return x === undefined || x === null ? "" : x; }
   // A home the family rents is not theirs (owner 2026-11-20: the rented flat was entered as owned). It stays listed, so the
   // person sees where it went, and every figure (net worth, rent, loans, property costs) reads only the homes they own.
-  function ownedProps() { return props().filter(function (p) { return p && p.use !== "rented"; }); }
+  function ownedProps() { var mine = profOK(); return props().filter(function (p) { return p && p.use !== "rented" && !(mine && exampleProp(p)); }); }
+  // The two example flats, exactly as they ship: once a real profile exists they are nobody's, so they never count and then go.
+  // One the person has edited is theirs and stays (gmDataChecks asks about its name). Seen 2026-12-26: a newcomer's net worth
+  // read 88 lakh too high, with 27,500 a month of rent nobody pays.
+  var EX_PROPS = [["75", "18000", "32", "7.25", "26000", "48000"], ["45", "12000", "", "", "", "24000"]];
+  function exampleProp(p) {
+    if (!p || !/^example\b/i.test(String(p.n || ""))) return false;
+    var v = [p.val, p.rent, p.loan, p.rate, p.emi, p.out].map(function (x) { return x === undefined || x === null ? "" : String(x); }).join("|");
+    return EX_PROPS.some(function (e) { return e.join("|") === v; });
+  }
+  window.gmExampleGone = function () {
+    if (!profOK()) return 0;
+    var all = props(), keep = all.filter(function (p) { return !exampleProp(p); }), n = all.length - keep.length;
+    if (n) S_("gm_props", keep);
+    var ex = G("gm_example_fields", {}) || {}, l = G("gm_life", {}) || {}, k = Object.keys(ex).filter(function (x) { return ex[x]; });
+    if (k.length) { k.forEach(function (x) { delete l[x]; }); S_("gm_life", l); S_("gm_example_fields", {}); }
+    if (n || k.length) bustDerived();
+    return n + k.length;
+  };
   window.gmPropAdd = function () {
     var p = props(); p.push({ n: "Property " + (p.length + 1), use: "letout", val: "", rent: "", trend: "", loan: "", rate: "", emi: "", out: "", vac: "1", owner: "me" });
     S_("gm_props", p); renderAll();
@@ -10113,6 +10156,7 @@
     S_("gm_life", l);
     // every invented money figure goes with the example: its rent, balances and second earner would count as yours (owner 2026-11-20)
     if (window.P) { if (wasExample) { P.country = ""; P.city = ""; P.cur = gmDeviceCur() || "XXX"; P.loans = []; P.sav = 0; P.rent1 = 0; P.rent2 = 0; P.mine = {}; P.partner = {}; P.psal = 0; P.earners = 1; } P.example = false; try { store("sovP", P); } catch (e) {} }
+    gmExampleGone();
     S_("gm_quick_done", true);
     gmSnap("answered the quick setup");
     bustDerived(); renderAll();
@@ -16479,9 +16523,10 @@
       var mc = G("gm_ms_cache", null);
       if (!mc || nowSrv() - mc.at > 1800000 || msLegacy(mc)) gmMsPull();   // a cache from before the time-zone fix is read again
     }
-    // Auto-fill Life Map on first visit (no age + no income = never filled)
+    gmExampleGone();   // a profile made before 2026-12-26 may still carry the example household
+    // Auto-fill Life Map on first visit (no age + no income = never filled); never for a real profile with blanks
     var l = life();
-    if (!l.age && !l.inc) {
+    if (!l.age && !l.inc && !profOK()) {
       gmTplLife();
     }
     // Auto-fill example properties on first visit so the Property tab is explorable
