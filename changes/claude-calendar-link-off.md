@@ -1,0 +1,1 @@
+Turning the private calendar link off now always wins: a sync that was still sending your dates could land after the removal and bring the old link back while the app said it was off. Sends and removals now go one at a time, and a removal cut short can be finished later.

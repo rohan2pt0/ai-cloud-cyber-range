@@ -10555,15 +10555,19 @@
   }
   /* The private feed: the personal dates (renewals, the career plan, every dated item) on the person's own estate, read only
      with a random token made here. It is kept under gm_private_ (never synced) and leaves only in the link the person copies. */
-  var FEED_K = "gm_private_cal_feed";
+  var FEED_K = "gm_private_cal_feed", FEED_OFF_K = "gm_private_cal_feed_off";
+  /* One at a time, in the order asked: a sync still sending the dates can never land after the removal and bring the link back. */
+  var feedLast = Promise.resolve();
+  function feedNext(step) { var p = feedLast.then(step); feedLast = p.catch(function () {}); return p; }
   function feedCfg() { var c = cfg(); return c && c.url && (c.key || c.access) ? c : null; }
   function feedURL(c) { return String(c.url).replace(/\/+$/, "") + "/calendar?user=" + encodeURIComponent(c.user); }
   function personalFeedHTML() {
     if (!feedCfg()) return "";
     var b = '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" data-gm=';
-    return b + '"gmPersonalFeed">Copy my private dates link</button>' + (G(FEED_K, null) ? b + '"gmPersonalFeedOff">Turn the private link off</button>' : "");
+    return b + '"gmPersonalFeed">Copy my private dates link</button>' + (G(FEED_K, null) || G(FEED_OFF_K, null) ? b + '"gmPersonalFeedOff">Turn the private link off</button>' : "");
   }
-  window.gmPersonalFeedPublish = function () {
+  window.gmPersonalFeedPublish = function () { return feedNext(feedPublish); };
+  function feedPublish() {
     var c = feedCfg(), token = G(FEED_K, null); if (!c || !token) return Promise.resolve(false);
     var plan = datedPlan(), ics = gmCalendarDatedICS();
     return fetch(feedURL(c), { method: "PUT", headers: syncHeaders(c), body: JSON.stringify({ token: token, ics: ics }) }).then(function (r) {
@@ -10574,7 +10578,7 @@
       if (JSON.stringify(led) !== was) S_("gm_cal_seq", led);
       return true;
     }).catch(function () { return false; });
-  };
+  }
   window.gmPersonalFeed = function () {
     var c = feedCfg(); if (!c) return;
     var token = G(FEED_K, null);
@@ -10597,10 +10601,13 @@
   };
   window.gmPersonalFeedOff = function () {
     var c = feedCfg(); if (!c) return;
-    fetch(feedURL(c), { method: "DELETE", headers: syncHeaders(c) }).then(function (r) {
+    // the token is set aside at once, so nothing publishes from here on; it comes back only if the estate did not answer
+    var token = G(FEED_K, null) || G(FEED_OFF_K, null);
+    S_(FEED_OFF_K, token); localStorage.removeItem(FEED_K);
+    feedNext(function () { return fetch(feedURL(c), { method: "DELETE", headers: syncHeaders(c) }); }).then(function (r) {
       if (!r.ok) throw new Error("refused");
-      localStorage.removeItem(FEED_K); renderAll(); gmToast("Private link turned off. The old link no longer works.");
-    }).catch(function () { gmToast("Your estate did not answer, so the link is still on. Try again when it is on."); });
+      localStorage.removeItem(FEED_OFF_K); renderAll(); gmToast("Private link turned off. The old link no longer works.");
+    }).catch(function () { if (!G(FEED_K, null)) S_(FEED_K, token); localStorage.removeItem(FEED_OFF_K); gmToast("Your estate did not answer, so the link is still on. Try again when it is on."); });
   };
   window.gmCalendar = function (group) {
     var ics = gmCalendarICS(group), n = rhythmEvents(group).length;
@@ -16718,6 +16725,7 @@
   // One lookup for every language: the plain English name first ("Wheel" is Life balance), so no language translates the
   // insider word; then the text as written; then its pattern, one number as {n} ("Later (3)") and the person's name as {name};
   // last, the plain English. The number is written the way the language writes it.
+  var AMOUNT = /[\u20b9$\u20ac\u00a3]?\d+(?:,\d+)*(?:\.\d+)?(?:(?:Cr|K|L|M)\b|\s(?:crore|lakh)\b)?/g;   // the same pattern as tools/translate_ui.py
   function tag() { var m = (CAT[lang] || {})._meta || {}; return (m.locale || lang) + (m.digits ? "-u-nu-" + m.digits : ""); }   // digits: the script's own
   function look(s) {
     var plain = Object.prototype.hasOwnProperty.call(PLAIN, s) ? PLAIN[s] : "";
@@ -16728,6 +16736,12 @@
     if (num && (hit = has(num[1] + "{n}" + num[3]))) {
       var n = num[2]; try { n = new Intl.NumberFormat(tag(), { useGrouping: false }).format(+num[2]); } catch (e) {}
       return hit.replace("{n}", n);
+    }
+    // a sentence with the person's own amounts: every amount becomes {1}, {2}..., so one translation serves everyone's figures
+    var am = [], key = s.replace(AMOUNT, function (a) { am.push(a); return "{" + am.length + "}"; });
+    if (am.length && am.length < 9 && (hit = has(key))) {
+      var U = ((CAT[lang] || {})._meta || {}).units || {};
+      return hit.replace(/\{(\d)\}/g, function (all, i) { return am[i - 1] === undefined ? all : am[i - 1].replace(/(crore|lakh)$/, function (u) { return U[u] || u; }); });
     }
     var fn = ""; try { fn = String((typeof P !== "undefined" && P.name) || "").trim().split(" ")[0]; } catch (e) {}
     if (fn && s.slice(-fn.length - 2) === ", " + fn && (hit = has(s.slice(0, -fn.length) + "{name}"))) return hit.replace("{name}", function () { return fn; });

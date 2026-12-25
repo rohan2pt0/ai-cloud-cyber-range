@@ -42,6 +42,11 @@ async function app(lang, name) {
   ok("the made-up person meets that step", card(e).includes(EN) && !!e.document.querySelector("#sections .gm-t2-t .gm-term"), card(e));
   m.GM_I18N.mr.strings[EN] = MRS; m.goTab("today"); await sleep(400);
   ok("a translated sentence is never cut by a glossary word", card(m).includes(MRS) && !m.document.querySelector("#sections .gm-t2-t .gm-term"), card(m));
+  // the person's own amounts: one translation serves everyone's figures, and an amount is never changed or lost
+  ok("a sentence with an amount is translated, crore and all", m.gmT("Your life cover is \u20b91.08 crore short") === "तुमचं जीवन विमा कवच \u20b91.08 कोटी ने कमी आहे", m.gmT("Your life cover is \u20b91.08 crore short"));
+  ok("two amounts may change places, each keeps its value", h.gmT("You need \u20b98,40,000 a month take-home to cover essentials, EMIs and a 20% saving.").includes("20% बचत के लिए हर महीने हाथ में \u20b98,40,000"), h.gmT("You need \u20b98,40,000 a month take-home to cover essentials, EMIs and a 20% saving."));
+  ok("a comma after an amount is not swallowed", /\u20b99,00,000 हैं;.*\u20b959,46,225 होने/.test(h.gmT("You have \u20b99,00,000; on track for your age is \u20b959,46,225, for you. What you save each month closes the gap, not chasing returns.")));
+  ok("an unknown sentence with amounts, and the person's own words, stay as they are", g.gmT("Paid Ravi 4500 on 12 March") === "Paid Ravi 4500 on 12 March");
   const x = await app("mr", "$& <b>A</b>");
   ok("a name with odd characters is shown as text", !x.document.querySelector("#sections h2 b"));
   const mixed = [m, h, g].map((w) => [...w.document.querySelectorAll("#sections .gm-term")].filter((e) => /[^\x00-\x7F\u2010-\u2122]/.test(e.firstChild.textContent)
