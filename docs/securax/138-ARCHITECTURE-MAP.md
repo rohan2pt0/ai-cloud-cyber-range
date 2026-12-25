@@ -324,10 +324,10 @@ flowchart LR
 | 4 · between screens | (the pairing code: move-phone, sync-mailbox, sync-join, counted in rows 2 and 3) | | | | |
 | 5 · private network | estate-sms-inbox, estate-web-push, govern-on-device | 24 | 21 | 3 | 0 |
 | 6 · model output | deterministic-backbone | 9 | 9 | 0 | 0 |
-| 7 · static host, public internet | command-door, threat-news, scheme-watch, wind-flag, ci-mirror-and-second-host | 37 | 29 | 6 | 2 |
+| 7 · static host, public internet | command-door, threat-news, scheme-watch, wind-flag, find-work, ci-mirror-and-second-host | 44 | 35 | 7 | 2 |
 | 8 · the build pipeline (CI token, AI-written code) | dispatcher | 8 | 7 | 1 | 0 |
 
-Totals: **29 threat models, 249 threats**: 194 mitigated with proof, 52 accepted with a review date, 3 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
+Totals: **30 threat models, 256 threats**: 200 mitigated with proof, 53 accepted with a review date, 3 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
 The six `sync-mailbox` threats are accepted for the design stage only, with the mitigation each build must ship, review 2026-12-20.
 
 ## 8. Deployment by scenario: what is on in each

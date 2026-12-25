@@ -1055,6 +1055,22 @@
    "doc": "securax/14-GUIDING-MAP.md",
    "outcome": "What is on your mind becomes a small system that runs: you see the next step and how much is built, the screens you need come first, and on a heavy day the app asks less of you.",
    "shows": "the Life OS: Menu (What's on your mind?), Today and More"
+  },
+  {
+   "id": "lifeos-find-work",
+   "group": "Your own tools",
+   "icon": "compass",
+   "name": "Find work, in the Life OS",
+   "added": "2026-12-25",
+   "what": "From a resume to a signed offer: your resume read once and checked, open jobs from employers' own public lists matched on your phone with the reasons shown, official government job pages one tap away, answers and the right photo size ready for any form, every application tracked, preparation for the next round, and an offer weighed for where you are now. You press Submit; nothing about you is sent.",
+   "open": {
+    "cmd": "./securax open",
+    "path": "/index.html"
+   },
+   "command": "lifeos",
+   "doc": "securax/49-CAREER-COMPASS.md",
+   "outcome": "Less typing and guessing: you see the few jobs that fit you, apply with answers ready, and always know which application needs you next.",
+   "shows": "the Life OS: More, Find work, and Career"
   }
  ]
 }

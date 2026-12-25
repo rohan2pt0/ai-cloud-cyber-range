@@ -5651,6 +5651,19 @@
         4,
         3
       ]
+    },
+    {
+      "id": "find-work",
+      "ask": "Owner 2026-12-25: an agent that finds the right jobs from official sources, prepares the resume and the forms, tracks each application, prepares for each round and weighs the offer, with the least friction",
+      "added": "2026-12-25",
+      "due": "2027-01-15",
+      "state": "open",
+      "next": "Slice 1 built 2026-12-25 (branch claude/find-work, tests/test_find_work.js). Next: (1) read a PDF resume on the device; (2) interview dates in the calendar through gmCalendarDated; (3) a job link shared from any app lands in the list; (4) a daily public file of official government notices, built by a GitHub workflow from the official sites, so the app can match them by age, degree and last date; (5) more employers outside technology",
+      "rre": [
+        3,
+        4,
+        3
+      ]
     }
   ]
 }

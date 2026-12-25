@@ -48,7 +48,21 @@ Under **Have your own career file?** you can load a file that stays on your devi
 
 Plan anchors: `N` notice given, `L` last day, `J` joining day; the number is days from it. Keep each id for good: it keeps your ticks and calendar entries.
 
+## Find work
+
+**More, then Find work** (or the button on Career) takes a person from a resume to an offer, one next step at a time.
+
+1. **Say where you are now.** No job, on contract, permanent, own work or studying. The same offer is judged differently for each.
+2. **Bring your resume once.** Paste it or choose a Word file. Nine plain checks say what employers' software may not read, and the fix. Save it as a clean PDF or a LaTeX file.
+3. **See what fits.** The app reads employers' own public job lists (Greenhouse, Lever, Ashby) and matches them on the device, with the reasons. Official government pages and the big portals open with the search filled in.
+4. **Apply with answers ready.** Each answer is one tap to copy, and a photo or signature is made the usual size. On a computer, a bookmark fills the boxes it knows. The person checks, presses Submit and makes any payment.
+5. **Know what needs you.** Each application is tracked, with one follow-up after a week, preparation for the next round and a verdict on the offer.
+
+What it does not do: sign in to a portal, press Submit, pay, or fetch from DigiLocker (that needs a registered partner organisation; queue `dpi-partner-route`). The job lists are mostly technology and finance employers. The threat model is `find-work`.
+
 ## Proof
+
+- `guiding-map/tests/test_find_work.js`: the resume, the match, hostile job lists, the form filler, the tracker and each situation's verdict.
 
 - `guiding-map/tests/test_career_anyone.js`: six very different people, nothing India-only elsewhere, the file loads and bad files are refused, ticks are kept, and no ladder can be hard-coded.
 - `guiding-map/tests/test19.js`: tax, floor, gates, verdicts, plan in Due now.
