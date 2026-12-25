@@ -26,7 +26,7 @@ jobs:
   copies:
     if: github.event.schedule != '23 5 * * *'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 40   # it waits as long as the search asks it to
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with: { persist-credentials: false }

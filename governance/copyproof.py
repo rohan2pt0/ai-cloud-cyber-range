@@ -259,7 +259,22 @@ def _github(phrase: str, token: str) -> list[str]:
         return sorted({x["repository"]["full_name"] for x in json.load(r).get("items", [])})
 
 
-def watch(own: str, ask, n: int = 8, seed: str = "", pause: float = 7.0) -> dict:
+def patient(ask, tries: int = 6, sleep=time.sleep):
+    """Ask again when the search says "too many questions" (it did on the first real run, 2026-12-25), after as long as it asks for."""
+    def again(phrase: str) -> list[str]:
+        for i in range(tries):
+            try:
+                return ask(phrase)
+            except urllib.error.HTTPError as e:
+                if e.code not in (403, 429) or i == tries - 1:
+                    raise
+                wait = e.headers.get("Retry-After", "") if e.headers else ""
+                sleep(min(180, int(wait) + 1 if wait.isdigit() else 30 * (i + 1)))
+        return []
+    return again
+
+
+def watch(own: str, ask, n: int = 8, seed: str = "", pause: float = 10.0) -> dict:
     """Someone else's repositories holding our sentences. Our own repository must be found too, or the search did not really look."""
     found: dict[str, int] = {}
     control = 0
@@ -334,7 +349,7 @@ def _search_cli(a: argparse.Namespace) -> int:
         print("NOT CHECKED: watch runs in the repository's weekly job. Here, use: ./securax copyproof search")
         return 1
     try:
-        r = watch(own, lambda s: _github(s, token), seed="%d-%d" % dt.datetime.now(dt.timezone.utc).isocalendar()[:2])
+        r = watch(own, patient(lambda s: _github(s, token)), seed="%d-%d" % dt.datetime.now(dt.timezone.utc).isocalendar()[:2])
     except (urllib.error.URLError, OSError, ValueError) as e:
         print(f"NOT CHECKED: GitHub's search did not answer ({e}).")
         return 1

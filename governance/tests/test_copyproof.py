@@ -115,6 +115,25 @@ def test_the_weekly_search_never_calls_silence_an_all_clear():
     assert len(a) == 8 and set(a) != set(b) and all(s.count(" ") >= 7 for s in a)
 
 
+def test_the_search_waits_when_asked_to_and_still_never_guesses():
+    import email.message
+    import urllib.error
+    slept, left = [], [2]
+
+    def busy(_):
+        if left[0]:
+            left[0] -= 1
+            h = email.message.Message()
+            if left[0]:
+                h["Retry-After"] = "42"
+            raise urllib.error.HTTPError("u", 429, "Too Many Requests", h, None)
+        return ["me/mine"]
+    assert cp.patient(busy, sleep=slept.append)("x") == ["me/mine"] and slept == [43, 60]
+    left[0] = 99
+    with pytest.raises(urllib.error.HTTPError):
+        cp.patient(busy, tries=3, sleep=slept.append)("x")
+
+
 def test_the_marks_stay_out_of_the_repository_and_nothing_calls_home():
     docs = (ROOT / ".github" / "workflows" / "docs.yml").read_text("utf-8")
     assert docs.index("copyproof.py mark") < docs.index("pages deploy website") and "secrets.COPY_MARK_KEY" in docs
