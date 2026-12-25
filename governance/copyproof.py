@@ -4,6 +4,11 @@
     ./securax copyproof seal [--out FILE]        one seal for the whole code: a sha256 of every file and one root over them all
     ./securax copyproof verify FILE              does this checkout still match a seal? (what changed, if anything)
     ./securax copyproof compare PATH [--json]    how much of PATH (a file, or a folder you unpacked) matches our code, and where
+    ./securax copyproof newkey [--out FILE]      make the owner's secret mark key (kept in vault/ip/, never in the repository)
+    ./securax copyproof mark FILE...             hide the owner's marks in a built page (the publish step does this; no key: no change)
+    ./securax copyproof check PATH               does PATH carry the owner's marks, and from which version was it taken?
+    ./securax copyproof search [--n 8]           ready-made searches (OSINT) for our own sentences on the public web
+    ./securax copyproof watch                    the same on GitHub's code search, by itself every week; red when someone else has them
 
 What it can and cannot do. It PROVES; it does not PREVENT: anyone who can read a public repository can copy it. A seal alone shows
 that the files are unchanged; the date comes from whoever signs it (each release's seal gets GitHub's signed, public-log attestation).
@@ -13,18 +18,32 @@ Three signals, from easy to hard to disguise:
   same words    runs of 30 tokens as written, comments and spacing ignored: a plain copy
   same shape    runs of 60 tokens with every name and value blanked: a copy with the names changed
   same phrases  our own sentences (40 characters or more inside the code): these survive renaming, reformatting and minifying
-Standard library only, offline, reads files as text and never runs them. Limits: 5 MB a file, 20,000 files.
-Exit codes: 0 done (compare: nothing notable), 1 seal does not match, 2 usage, 3 compare: worth a person's look.
+Marks: the last, invisible digits of some see-through colours (.18 becomes .1847: under 1%, no eye can tell). Which digits is decided by
+the secret key, so only its holder can show that they are not chance. They carry nothing about a person, and nothing ever calls home: a
+hidden beacon would spy on the people who trust the app. They survive minifying, not a rewrite of every colour. The public repository
+shows how marks work, never which: they are added when the site is published.
+Canaries: our own unusual sentences, a different handful each week, so there is no list to strip.
+Standard library only, reads files as text and never runs them; only `watch` uses the network. Limits: 5 MB a file, 20,000 files.
+Exit codes: 0 done (compare: nothing notable), 1 seal does not match, 2 usage, 3 compare, check or watch: worth a person's look.
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import hashlib
+import hmac
 import json
+import math
+import os
 import pathlib
 import re
+import secrets
 import subprocess
 import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CODE = {".py", ".js", ".mjs", ".ts", ".tsx", ".jsx", ".sh", ".css", ".html", ".ps1"}
@@ -149,6 +168,188 @@ def compare(path: pathlib.Path, root: pathlib.Path = ROOT) -> dict:
             "notable": notable, "where": [{"theirs": a, "ours": b, "matches": n} for (a, b), n in top]}
 
 
+# ---- marks: the owner's hidden signature in the published page ----
+COLOUR = re.compile(r"rgba\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*0?\.(\d{1,2})\s*\)")
+MARKED = re.compile(r"rgba\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*0?\.(\d{4})\s*\)")
+MARKS, CHANCE = 48, 1 / 81          # how many colours carry one; two digits, neither of them zero
+SURE = 1e-6                         # call it a mark only when chance would do this less than once in a million
+
+
+def key_file() -> pathlib.Path:
+    return pathlib.Path(os.environ.get("SECURAX_VAULT_DIR") or ROOT / "vault") / "ip" / "copy-mark.key"
+
+
+def load_key() -> bytes:
+    k = os.environ.get("COPY_MARK_KEY", "").strip()
+    if not k and key_file().is_file():
+        k = key_file().read_text("utf-8").strip()
+    if k and not re.fullmatch(r"[0-9a-f]{64}", k):
+        raise ValueError("the mark key is not one that newkey made (64 hex characters)")
+    return bytes.fromhex(k)
+
+
+def _digits(key: bytes, what: str) -> str:
+    n = int.from_bytes(hmac.new(key, what.encode(), hashlib.sha256).digest()[:8], "big") % 81
+    return f"{n // 9 + 1}{n % 9 + 1}"
+
+
+def _base(m: re.Match, alpha: str) -> str:
+    return f"{int(m[1])},{int(m[2])},{int(m[3])},{alpha}"
+
+
+def mark(text: str, key: bytes, commit: str) -> tuple[str, int]:
+    """Two marks in three name the owner, one names the version. The same colour is changed everywhere, so nothing disagrees."""
+    bases = sorted({_base(m, m[4].ljust(2, "0")) for m in COLOUR.finditer(text)},
+                   key=lambda b: hmac.new(key, ("pick|" + b).encode(), hashlib.sha256).digest())[:MARKS]
+    chosen = {b: _digits(key, (f"version|{commit[:12]}|" if i % 3 == 2 else "owner|") + b) for i, b in enumerate(bases)}
+
+    def put(m: re.Match) -> str:
+        b = _base(m, m[4].ljust(2, "0"))
+        return f"rgba({m[1]},{m[2]},{m[3]},.{b.rsplit(',', 1)[1]}{chosen[b]})" if b in chosen else m[0]
+    return COLOUR.sub(put, text), len(chosen)
+
+
+def _odds(hits: int, n: int) -> float:
+    """The chance of at least this many matches by luck alone."""
+    return min(1.0, sum(math.comb(n, i) * CHANCE ** i * (1 - CHANCE) ** (n - i) for i in range(hits, n + 1))) if hits else 1.0
+
+
+def check(path: pathlib.Path, key: bytes, commits: list[str]) -> dict:
+    seen = {_base(m, m[4][:2]) + "|" + m[4][2:] for p in suspects(path) for m in MARKED.finditer(_read(p))}
+    pairs = [s.rsplit("|", 1) for s in sorted(seen)]
+    hits = sum(_digits(key, "owner|" + b) == d for b, d in pairs)
+    best, version = 0, ""
+    for c in commits:
+        h = sum(_digits(key, f"version|{c[:12]}|" + b) == d for b, d in pairs)
+        if h > best:
+            best, version = h, c[:12]
+    chance = _odds(hits, len(pairs))
+    known = bool(version) and _odds(best, len(pairs)) * max(1, len(commits)) < SURE
+    return {"looked_at": len(pairs), "owner_marks": hits, "chance": chance, "ours": chance < SURE, "version": version if known else ""}
+
+
+# ---- canaries: our own sentences, looked for on the public web ----
+GITHUB_MAX = 350_000        # GitHub's code search does not index larger files
+
+
+def canaries(n: int, seed: str, small: bool, root: pathlib.Path = ROOT) -> list[str]:
+    count: dict[str, int] = {}
+    for f in our_files(root):
+        p = root / f
+        if "/tests/" in f or f.startswith("sandbox/") or (small and p.stat().st_size > GITHUB_MAX):
+            continue
+        for s in {re.sub(r"\s+", " ", x).strip() for x in re.findall(r"[A-Za-z][A-Za-z ,]{44,88}(?=[^A-Za-z ,])", _read(p))}:
+            if s.count(" ") >= 7:
+                count[s] = count.get(s, 0) + 1
+    once = [s for s, c in count.items() if c == 1]
+    return sorted(once, key=lambda s: hashlib.sha256((seed + s).encode()).digest())[:n]
+
+
+def search_links(phrase: str) -> dict[str, str]:
+    q = urllib.parse.quote(f'"{phrase}"')
+    return {"Google": "https://www.google.com/search?q=" + q, "Bing": "https://www.bing.com/search?q=" + q,
+            "GitHub": "https://github.com/search?type=code&q=" + q, "Live sites": "https://publicwww.com/websites/" + q + "/",
+            "Public code": "https://sourcegraph.com/search?q=" + q}
+
+
+def _github(phrase: str, token: str) -> list[str]:
+    req = urllib.request.Request("https://api.github.com/search/code?per_page=50&q=" + urllib.parse.quote(f'"{phrase}"'),
+                                 headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json", "User-Agent": "copyproof"})
+    with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 - a fixed https address
+        return sorted({x["repository"]["full_name"] for x in json.load(r).get("items", [])})
+
+
+def watch(own: str, ask, n: int = 8, seed: str = "", pause: float = 7.0) -> dict:
+    """Someone else's repositories holding our sentences. Our own repository must be found too, or the search did not really look."""
+    found: dict[str, int] = {}
+    control = 0
+    for i, s in enumerate(canaries(n, seed, small=True)):
+        if i:
+            time.sleep(pause)       # the search allows ten questions a minute
+        for repo in ask(s):
+            if repo.lower() == own.lower():
+                control += 1
+            else:
+                found[repo] = found.get(repo, 0) + 1
+    return {"looked": n, "control": control, "found": dict(sorted(found.items(), key=lambda x: -x[1]))}
+
+
+def _commits() -> list[str]:
+    return subprocess.run(["git", "-C", str(ROOT), "log", "-3000", "--format=%H"], capture_output=True, text=True, check=False).stdout.split()
+
+
+def _marks_cli(a: argparse.Namespace) -> int:
+    if a.cmd == "newkey":
+        out = pathlib.Path(a.out) if a.out else key_file()
+        if out.exists():
+            print(f"A key is already at {out}. It is kept: a new one could not recognise the marks made with it.")
+            return 1
+        out.parent.mkdir(parents=True, exist_ok=True)
+        with open(os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as f:
+            f.write(secrets.token_hex(32) + "\n")
+        print(f"Mark key made: {out} (readable by you only). Keep a second copy with your other secrets; without it the marks prove nothing.")
+        return 0
+    try:
+        key = load_key()
+    except ValueError as e:
+        print(f"Cannot use the mark key: {e}.")
+        return 1
+    if a.cmd == "mark":
+        if not key:
+            print("No mark key: the page is published unmarked.")
+            return 0
+        commit = (os.environ.get("GITHUB_SHA") or (_commits() or [""])[0])
+        for f in a.files:
+            p = pathlib.Path(f)
+            text, n = mark(p.read_text("utf-8"), key, commit)
+            p.write_text(text, "utf-8")
+            print(f"{p.name}: marked." if n >= 12 else f"{p.name}: too few places for a mark that proves anything ({n}).")
+        return 0
+    if not key:
+        print(f"No mark key here. It belongs at {key_file()}.")
+        return 1
+    p = pathlib.Path(a.path).expanduser()
+    if not p.exists():
+        print(f"Nothing at {p}. Give a file, or a folder you unpacked.")
+        return 2
+    r = check(p, key, _commits())
+    if r["ours"]:
+        print(f"It carries your marks: {r['owner_marks']} match. The chance of that by luck is about 1 in {1 / max(r['chance'], 1e-300):.0e}.")
+        print(f"It was taken from version {r['version']}." if r["version"] else "The version could not be told.")
+        return 3
+    print(f"No marks found ({r['looked_at']} places looked at). That does not prove it is separate work: run compare as well.")
+    return 0
+
+
+def _search_cli(a: argparse.Namespace) -> int:
+    if a.cmd == "search":
+        for s in canaries(a.n, secrets.token_hex(8), small=False):
+            print(f'"{s}"')
+            for name, url in search_links(s).items():
+                print(f"    {name}: {url}")
+        print("A page that is not yours and holds one of these: save it (web.archive.org keeps a dated copy), then run compare and check on it.")
+        return 0
+    token, own = os.environ.get("GITHUB_TOKEN", ""), os.environ.get("GITHUB_REPOSITORY", "")
+    if not (token and own):
+        print("NOT CHECKED: watch runs in the repository's weekly job. Here, use: ./securax copyproof search")
+        return 1
+    try:
+        r = watch(own, lambda s: _github(s, token), seed="%d-%d" % dt.datetime.now(dt.timezone.utc).isocalendar()[:2])
+    except (urllib.error.URLError, OSError, ValueError) as e:
+        print(f"NOT CHECKED: GitHub's search did not answer ({e}).")
+        return 1
+    if r["found"]:
+        print("Our sentences are in other repositories. Read them before acting; the licence allows many uses:")
+        for repo, n in r["found"].items():
+            print(f"  https://github.com/{repo}  ({n} of {r['looked']} sentences)")
+        return 3
+    if not r["control"]:
+        print("NOT CHECKED: the search did not find even our own repository, so finding nobody else means nothing.")
+        return 1
+    print(f"Looked for {r['looked']} of our sentences: found only in our own repository.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="./securax copyproof", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -159,7 +360,16 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("compare")
     c.add_argument("path")
     c.add_argument("--json", action="store_true")
+    sub.add_parser("newkey").add_argument("--out")
+    sub.add_parser("mark").add_argument("files", nargs="+")
+    sub.add_parser("check").add_argument("path")
+    sub.add_parser("search").add_argument("--n", type=int, default=8)
+    sub.add_parser("watch")
     a = ap.parse_args(argv)
+    if a.cmd in ("newkey", "mark", "check"):
+        return _marks_cli(a)
+    if a.cmd in ("search", "watch"):
+        return _search_cli(a)
     if a.cmd == "seal":
         r = seal()
         if a.out:

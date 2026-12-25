@@ -1,0 +1,1 @@
+Hidden owner's marks and canaries for the code: the published app can carry invisible marks that only the owner's key can read (and that name the version a copy was taken from), and a weekly search looks for our own sentences in other people's public repositories; nothing about a person is in them and nothing calls home (test_copyproof).

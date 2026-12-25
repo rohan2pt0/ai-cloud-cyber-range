@@ -58,10 +58,70 @@ def test_a_seal_shows_every_change_and_an_edited_seal_is_refused(tmp_path):
         cp.verify({"kind": "x"})
 
 
-def test_it_only_reads_and_never_overclaims():
+KEY, OTHER = bytes(range(32)), bytes(range(1, 33))
+PAGE = "".join(f"a{i}{{color:rgba({i},{i * 3 % 256}, 9,.{i % 80 + 10})}}\n" for i in range(120)) + 'b{color:rgba(5,15,9,.15)}'
+
+
+def test_marks_are_read_by_their_owner_only_and_name_the_version(tmp_path):
+    text, n = cp.mark(PAGE, KEY, "a" * 40)
+    assert n == cp.MARKS
+    f = tmp_path / "copy.html"
+    f.write_text(re.sub(r"rgba\((\d+),(\d+),(\d+),\.", r"rgba(\1, \2, \3, 0.", text), "utf-8")      # reformatted
+    r = cp.check(f, KEY, ["b" * 40, "a" * 40])
+    assert r["ours"] and r["owner_marks"] == 32 and r["version"] == "a" * 12
+    assert not cp.check(f, OTHER, ["a" * 40])["ours"], "another key proves nothing"
+    f.write_text(PAGE, "utf-8")
+    assert not cp.check(f, KEY, ["a" * 40])["ours"], "an unmarked page is not claimed"
+    half = "\n".join(text.splitlines()[::3])
+    f.write_text(half, "utf-8")
+    assert cp.check(f, KEY, [])["ours"], "a third of the page is enough"
+
+
+def test_a_mark_changes_nothing_a_person_can_see():
+    text, _ = cp.mark(PAGE, KEY, "a" * 40)
+    old = [float("." + m[4]) for m in cp.COLOUR.finditer(PAGE)]
+    new = [float("0." + x) for x in re.findall(r"rgba\([^)]*,\s*\.(\d+)\)", text)]
+    assert len(old) == len(new) and max(abs(a - b) for a, b in zip(old, new)) < 0.01
+    assert cp.mark(text, KEY, "a" * 40)[0].count("rgba") == PAGE.count("rgba")
+
+
+def test_chance_is_never_called_a_mark(tmp_path):
+    """Pages full of four-digit colours that nobody marked."""
+    import random
+    rnd = random.Random(7)
+    f = tmp_path / "x.css"
+    for _ in range(30):
+        f.write_text("".join(f"rgba({rnd.randrange(256)},{rnd.randrange(256)},9,.{rnd.randrange(1000, 9999)})" for _ in range(300)), "utf-8")
+        assert not cp.check(f, KEY, ["%040x" % i for i in range(200)])["ours"]
+
+
+def test_without_a_key_the_page_is_published_unchanged(tmp_path, monkeypatch):
+    monkeypatch.setenv("SECURAX_VAULT_DIR", str(tmp_path))
+    monkeypatch.delenv("COPY_MARK_KEY", raising=False)
+    f = tmp_path / "p.html"
+    f.write_text(PAGE, "utf-8")
+    assert cp.main(["mark", str(f)]) == 0 and f.read_text("utf-8") == PAGE
+    assert cp.main(["newkey"]) == 0 and cp.key_file().stat().st_mode & 0o077 == 0
+    assert cp.main(["newkey"]) == 1, "a key is never overwritten: its marks would be lost"
+
+
+def test_the_weekly_search_never_calls_silence_an_all_clear():
+    own = "me/mine"
+    quiet = cp.watch(own, lambda s: [], n=3, seed="w", pause=0)
+    assert quiet["control"] == 0 and not quiet["found"], "our own repository missing means the search did not look"
+    hit = cp.watch(own, lambda s: [own, "you/copy"], n=3, seed="w", pause=0)
+    assert hit["found"] == {"you/copy": 3} and hit["control"] == 3
+    a, b = cp.canaries(8, "week 1", True), cp.canaries(8, "week 2", True)
+    assert len(a) == 8 and set(a) != set(b) and all(s.count(" ") >= 7 for s in a)
+
+
+def test_the_marks_stay_out_of_the_repository_and_nothing_calls_home():
+    docs = (ROOT / ".github" / "workflows" / "docs.yml").read_text("utf-8")
+    assert docs.index("copyproof.py mark") < docs.index("pages deploy website") and "secrets.COPY_MARK_KEY" in docs
+    assert not cp.MARKED.search((ROOT / "guiding-map" / "ops.js").read_text("utf-8")), "a marked colour was committed"
     src = (ROOT / "governance" / "copyproof.py").read_text("utf-8")
-    assert not re.search(r"^\s*(import|from) (urllib|socket|requests|http)\b|\beval\(|\bexec\(", src, re.M), "offline, and suspect code never runs"
-    assert "It PROVES; it does not PREVENT" in cp.__doc__ and "never a verdict" in cp.__doc__
+    assert not re.search(r"\beval\(|\bexec\(", src), "suspect code never runs"
+    assert re.findall(r"urlopen\(", src) == ["urlopen("] and "It PROVES; it does not PREVENT" in cp.__doc__ and "never a verdict" in cp.__doc__
 
 
 def test_every_release_carries_its_seal_and_signs_it():
