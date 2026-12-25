@@ -53,10 +53,11 @@ Plan anchors: `N` notice given, `L` last day, `J` joining day; the number is day
 **More, then Find work** (or the button inside Career) takes a person from a resume to an offer, one next step at a time.
 
 1. **Say where you are now.** No job, on contract, permanent, own work or studying. The same offer is judged differently for each.
-2. **Bring your resume once.** Paste it or choose a Word file. Nine plain checks say what employers' software may not read, and the fix. Save it as a clean PDF or a LaTeX file.
+2. **Bring your resume once.** Choose a PDF or Word file, or paste it. Nine plain checks say what employers' software may not read, and the fix. Save it as a clean PDF or a LaTeX file.
 3. **See what fits.** The app reads employers' own public job lists (Greenhouse, Lever, Ashby) and matches them on the device, with the reasons. Official government pages and the big portals open with the search filled in.
-4. **Apply with answers ready.** Each answer is one tap to copy, and a photo or signature is made the usual size. On a computer, a bookmark fills the boxes it knows. The person checks, presses Submit and makes any payment.
-5. **Know what needs you.** Each application is tracked, with one follow-up after a week, preparation for the next round and a verdict on the offer.
+4. **Apply with answers ready.** Each answer is one tap to copy, and it first suggests asking someone inside for a referral. Paste the form's own line ("JPG, 20 to 50 KB, 200 x 230 pixels") and any photo, signature or paper comes out at that type, size and shape; several photos become one PDF. On a computer, a bookmark fills the boxes it knows. The person checks, presses Submit and makes any payment.
+5. **The best few first, then more.** Three good applications a day, never more than two in a row from one employer, then a quick wave of five for anyone who wants more chances.
+6. **Know what needs you.** Each application is tracked, with one follow-up after a week, a one-page cheat sheet for the next round (what they want against what you have, your first 60 seconds, your proofs, likely questions, free lessons for the gap) and a verdict on the offer.
 
 What it does not do: sign in to a portal, press Submit, pay, or fetch from DigiLocker (that needs a registered partner organisation; queue `dpi-partner-route`). The job lists are mostly technology and finance employers. The threat model is `find-work`.
 

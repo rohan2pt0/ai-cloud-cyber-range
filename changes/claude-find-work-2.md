@@ -1,0 +1,1 @@
+Find work: paste a form's own rule and any photo, signature or paper comes out at that type, size and shape; PDF resumes are read; three best jobs a day and then a quick wave of more; and a one-page cheat sheet to prepare for each round.

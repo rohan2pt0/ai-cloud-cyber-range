@@ -22102,7 +22102,8 @@
   window.gmWorkRank = function (w, jobs) {
     var me = meFor(w), seen = {}, gone = {}; w.apps.forEach(function (a) { gone[a.id] = 1; }); w.hide.forEach(function (i) { gone[i] = 1; });
     return jobs.map(function (j) { var m = gone[j.id] ? null : window.gmWorkMatch(me, j); return m && { job: j, m: m }; }).filter(Boolean).sort(function (a, b) { return b.m.score - a.m.score; })
-      .filter(function (x) { var k = (x.job.org + x.job.title).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+      .filter(function (x) { var k = (x.job.org + x.job.title).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; })
+      .map(function (x) { var o = "@" + x.job.org; seen[o] = (seen[o] || 0) + 1; return { x: x, late: seen[o] > 2 ? 1 : 0 }; }).sort(function (a, b) { return a.late - b.late; }).map(function (y) { return y.x; });   // two from one employer, then the others: spread the chances
   };
   var busy = false;
   window.gmWorkFind = function () {
@@ -22159,7 +22160,7 @@
     if (a.stage === "offer") return { risk: 90, t: "Weigh the offer from " + a.org, why: "See what reaches you each month and whether it fits where you are now.", label: "Weigh it" };
     if (a.stage === "applied" && n >= 7 && n < 30 && !a.nudged) return { risk: 50, t: "Follow up once with " + a.org, why: "You applied " + n + " days ago. One short, polite message is enough.", label: "Copy a message" };
     if (a.stage === "applied" && n >= 30) return { risk: 30, t: "Close " + a.org + "?", why: "No answer in " + n + " days. Most silent ones stay silent; closing it clears your list.", label: "Update it" };
-    if (a.stage === "saved") return { risk: 60, t: "Apply: " + a.title + ", " + a.org, why: "Your answers are ready to copy. You press Submit.", label: "Open and apply" };
+    if (a.stage === "saved") return { risk: 68, t: "Apply: " + a.title + ", " + a.org, why: "Your answers are ready to copy. You press Submit.", label: "Open and apply" };
     return null;
   };
 
@@ -22226,13 +22227,14 @@
       + sec("Experience", (cv.jobs || []).map(function (j) { return "\\textbf{" + tx([j.title, j.org].filter(Boolean).join(", ")) + "}\\hfill " + tx(j.from + " - " + j.to) + "\n" + li(j.points); }).join("\n\n")) + sec("Education", li(cv.edu)) + sec("Certifications", li(cv.certs)) + sec("Other", li(cv.other)) + "\\end{document}\n";
   };
   function file(name, text, type) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: type || "text/plain" })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000); }
-  window.gmCvPrint = function (id) {
-    var w = work(); if (!w.cv) return; var job = id ? w.apps.filter(function (a) { return a.id === id; })[0] : null, old = document.getElementById("gmCvPrint"); if (old) old.remove();
-    var d = document.createElement("div"); d.id = "gmCvPrint"; d.innerHTML = window.gmCvHTML(w.cv, job); document.body.appendChild(d);
+  function printPage(html, title) {
+    var old = document.getElementById("gmCvPrint"); if (old) old.remove();
+    var d = document.createElement("div"); d.id = "gmCvPrint"; d.innerHTML = html; document.body.appendChild(d);
     var root = document.documentElement, was = document.title, end = function () { root.classList.remove("gm-cvp"); d.remove(); document.title = was; window.removeEventListener("afterprint", end); };
-    root.classList.add("gm-cvp"); document.title = clip(w.cv.name || "Resume", 60).replace(/[^\w -]/g, "") + " Resume"; window.addEventListener("afterprint", end);
+    root.classList.add("gm-cvp"); document.title = clip(title, 60).replace(/[^\w -]/g, ""); window.addEventListener("afterprint", end);
     toast("Choose Save as PDF."); setTimeout(function () { try { window.print(); } catch (e) { end(); } }, 300);
-  };
+  }
+  window.gmCvPrint = function (id) { var w = work(); if (w.cv) printPage(window.gmCvHTML(w.cv, id ? w.apps.filter(function (a) { return a.id === id; })[0] : null), (w.cv.name || "") + " Resume"); };
   window.gmCvTexSave = function () { var w = work(); if (w.cv) file("resume.tex", window.gmCvTex(w.cv)); };
 
   // ── Taking a resume in: pasted text, a Word file or a text file, read on this device ──
@@ -22264,25 +22266,172 @@
   window.gmCvFile = function (inp) {
     var f = inp && inp.files && inp.files[0]; if (!f) return; if (f.size > 8e6) return toast("That file is larger than 8 MB.");
     if (/\.docx$/i.test(f.name)) f.arrayBuffer().then(window.gmDocxText).then(takeCv, function () { toast("That Word file could not be read. Open it, copy all the text and paste it."); });
-    else if (/\.(txt|md)$/i.test(f.name)) f.text().then(takeCv); else toast("Use a Word (.docx) or text file. For a PDF: open it, select all, copy, and paste here.");
+    else if (/\.pdf$/i.test(f.name)) { toast("Reading your PDF\u2026"); f.arrayBuffer().then(window.gmPdfText).then(function (t) { if (t.replace(/\s/g, "").length < 80) { toast("That PDF is a picture, so employers\u2019 software cannot read it either. Use the Word file, or paste the text."); return; } takeCv(t); }, function () { toast("That PDF could not be read here. Open it, copy all the text and paste it."); }); }
+    else if (/\.(txt|md)$/i.test(f.name)) f.text().then(takeCv); else toast("Use a PDF, a Word file (.docx) or a text file.");
   };
 
-  // ── Photo and signature at the size a form allows. Made in memory, saved to the person's files, never kept by the app. ──
-  window.gmWorkPic = function (inp, kind) {
-    var f = inp && inp.files && inp.files[0]; if (!f || !/^image\//.test(f.type)) return;
-    var S = kind === "sign" ? { w: 420, h: 180, lo: 10, hi: 20, n: "signature" } : { w: 413, h: 531, lo: 20, hi: 50, n: "photo" }, u = URL.createObjectURL(f), im = new Image();
-    im.onerror = function () { URL.revokeObjectURL(u); toast("That picture could not be opened."); };
-    im.onload = function () {
-      var c = document.createElement("canvas"), x = c.getContext("2d"), r = Math.max(S.w / im.width, S.h / im.height); if (kind === "sign") r = Math.min(S.w / im.width, S.h / im.height);
-      c.width = S.w; c.height = S.h; x.fillStyle = "#fff"; x.fillRect(0, 0, S.w, S.h); x.drawImage(im, (S.w - im.width * r) / 2, kind === "sign" ? (S.h - im.height * r) / 2 : Math.min(0, (S.h - im.height * r) / 3), im.width * r, im.height * r); URL.revokeObjectURL(u);
-      var q = 0.95, go = function () { c.toBlob(function (b) {
-        if (!b) return toast("That picture could not be saved."); if (b.size > S.hi * 1024 && q > 0.15) { q -= 0.08; return go(); }
-        var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = S.n + ".jpg"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        var kb = Math.max(1, Math.round(b.size / 1024)); toast("Saved " + S.n + ".jpg, " + kb + " KB." + (kb < S.lo ? " Some forms want at least " + S.lo + " KB: use a sharper picture there." : ""));
-      }, "image/jpeg", q); }; go();
-    };
-    im.src = u; inp.value = "";
+  // ── Any paper, at exactly what a form asks (owner 2026-12-25). The form's own sentence is the rule; code reads it. ──
+  window.gmFileRule = function (text) {
+    var t = " " + String(text || "").toLowerCase().replace(/,/g, " ").replace(/[\u2013\u2014]/g, "-") + " ", r = { type: "", lo: 0, hi: 0, w: 0, h: 0, dpi: 0 }, m, N = "(\\d+(?:\\.\\d+)?)";
+    r.type = /jpe?g/.test(t) ? "jpg" : /\bpng\b/.test(t) ? "png" : /\bpdf\b/.test(t) ? "pdf" : "";
+    if ((m = t.match(/(\d{2,3})\s*dpi/))) r.dpi = Math.max(72, Math.min(600, +m[1]));
+    if ((m = t.match(new RegExp(N + "\\s*(px|pixels?|cms?|mm)?\\s*(?:\\([^)]*\\)\\s*)?(?:width\\s*)?(?:x|\u00d7|\\*|by)\\s*" + N + "\\s*(px|pixels?|cms?|mm)?")))) {
+      var u = m[4] || m[2] || "px", k = /^cm/.test(u) ? (r.dpi || 200) / 2.54 : u === "mm" ? (r.dpi || 200) / 25.4 : 1, flip = /height\s*(x|\u00d7|by)\s*width/.test(t);
+      r.w = Math.round((flip ? m[3] : m[1]) * k); r.h = Math.round((flip ? m[1] : m[3]) * k); if (/^cm|mm/.test(u) && !r.dpi) r.dpi = 200; if (r.w < 20 || r.h < 20 || r.w > 6000 || r.h > 6000) r.w = r.h = 0;
+    }
+    var KB = function (n, unit) { return Math.round(n * (/^m/.test(unit) ? 1024 : 1)); };
+    if ((m = t.match(new RegExp(N + "\\s*(kb|mb)?\\s*(?:-|to|and)\\s*" + N + "\\s*(kb|mb)")))) { r.lo = KB(+m[1], m[2] || m[4]); r.hi = KB(+m[3], m[4]); }
+    else { var re = new RegExp(N + "\\s*(kb|mb)", "g"), from = 0; while ((m = re.exec(t))) { if (/(min(imum)?|at least|not less than|more than|above|larger than)[^\d]*$/.test(t.slice(from, m.index)) && !/not more than[^\d]*$/.test(t.slice(from, m.index))) r.lo = KB(+m[1], m[2]); else r.hi = r.hi || KB(+m[1], m[2]); from = re.lastIndex; } }
+    if (r.hi && r.lo > r.hi) { var s = r.lo; r.lo = r.hi; r.hi = s; }
+    return r;
   };
+  window.gmRuleSay = function (r) { return [r.type ? r.type.toUpperCase() : "", r.lo && r.hi ? r.lo + " to " + r.hi + " KB" : r.hi ? "up to " + r.hi + " KB" : r.lo ? "at least " + r.lo + " KB" : "", r.w ? r.w + " \u00d7 " + r.h + " pixels" : ""].filter(Boolean).join(", "); };
+  /* A JPEG made a little larger without changing one pixel: some forms refuse a file for being too small, so a comment block
+     of spaces fills it to the least they accept. The print density a form asks for is written in the header too. */
+  window.gmJpegFit = function (bytes, lo, dpi) {
+    var b = new Uint8Array(bytes); if (b[0] !== 0xff || b[1] !== 0xd8) return b;
+    if (dpi && b[2] === 0xff && b[3] === 0xe0 && b[6] === 0x4a && b[7] === 0x46) { b = b.slice(); b[13] = 1; b[14] = dpi >> 8; b[15] = dpi & 255; b[16] = dpi >> 8; b[17] = dpi & 255; }
+    var need = lo * 1024 + 64 - b.length; if (need <= 0) return b;
+    var seg = []; while (need > 0) { var n = Math.min(65000, Math.max(8, need)), s = new Uint8Array(n + 4); s.fill(32); s[0] = 0xff; s[1] = 0xfe; s[2] = (n + 2) >> 8; s[3] = (n + 2) & 255; seg.push(s); need -= n + 4; }
+    var len = b.length + seg.reduce(function (a, x) { return a + x.length; }, 0), out = new Uint8Array(len), at = 2, head = b[2] === 0xff && b[3] === 0xe0 ? 4 + ((b[4] << 8) | b[5]) : 2;
+    out.set(b.subarray(0, head)); at = head; seg.forEach(function (x) { out.set(x, at); at += x.length; }); out.set(b.subarray(head), at); return out;
+  };
+  // A PDF of pictures, one a page on A4: the smallest file every portal opens. Pure: JPEG bytes in, PDF bytes out.
+  window.gmPdfOf = function (pages) {
+    var enc = new TextEncoder(), parts = [], len = 0, off = [], add = function (x) { var u = typeof x === "string" ? enc.encode(x) : x; parts.push(u); len += u.length; }, obj = function (n, head, body) { off[n] = len; add(n + " 0 obj\n" + head); if (body) { add("\nstream\n"); add(body); add("\nendstream"); } add("\nendobj\n"); };
+    add("%PDF-1.4\n"); obj(1, "<</Type/Catalog/Pages 2 0 R>>"); obj(2, "<</Type/Pages/Count " + pages.length + "/Kids[" + pages.map(function (p, i) { return (3 + i * 3) + " 0 R"; }).join(" ") + "]>>");
+    pages.forEach(function (p, i) {
+      var land = p.w > p.h, W = land ? 842 : 595, H = land ? 595 : 842, k = Math.min(W / p.w, H / p.h), w = p.w * k, h = p.h * k, n = 3 + i * 3, c = enc.encode("q " + w.toFixed(2) + " 0 0 " + h.toFixed(2) + " " + ((W - w) / 2).toFixed(2) + " " + ((H - h) / 2).toFixed(2) + " cm /I Do Q");
+      obj(n, "<</Type/Page/Parent 2 0 R/MediaBox[0 0 " + W + " " + H + "]/Contents " + (n + 1) + " 0 R/Resources<</XObject<</I " + (n + 2) + " 0 R>>>>>>"); obj(n + 1, "<</Length " + c.length + ">>", c);
+      obj(n + 2, "<</Type/XObject/Subtype/Image/Width " + p.w + "/Height " + p.h + "/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length " + p.jpg.length + ">>", p.jpg);
+    });
+    var x = len; add("xref\n0 " + off.length + "\n0000000000 65535 f \n" + off.slice(1).map(function (o) { return ("0000000000" + o).slice(-10) + " 00000 n \n"; }).join("") + "trailer\n<</Size " + off.length + "/Root 1 0 R>>\nstartxref\n" + x + "\n%%EOF");
+    var out = new Uint8Array(len), at = 0; parts.forEach(function (u) { out.set(u, at); at += u.length; }); return out;
+  };
+  // The PDF reader (Mozilla's pdf.js, kept beside the app) is fetched only when a PDF is chosen. It reads on this device.
+  var _pdf = null;
+  function pdfDoc(buf) {
+    if (!_pdf) { var base = new URL("pdf/", document.baseURI).href; _pdf = import(base + "pdf.min.mjs").then(function (m) { m.GlobalWorkerOptions.workerSrc = base + "pdf.worker.min.mjs"; return m; }); _pdf.catch(function () { _pdf = null; }); }
+    return _pdf.then(function (m) { return m.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, enableXfa: false }).promise; });
+  }
+  window.gmPdfText = function (buf) {
+    return pdfDoc(buf).then(function (d) {
+      var out = [], next = function (i) { if (i > Math.min(d.numPages, 12)) return out.join("\n"); return d.getPage(i).then(function (p) { return p.getTextContent(); }).then(function (c) {
+        var ls = [], cur = null, y = null; c.items.forEach(function (it) { if (typeof it.str !== "string") return; var ny = it.transform[5], x = it.transform[4]; if (!cur || Math.abs(ny - y) > 3) { cur = { t: "", x: x, e: x }; ls.push(cur); } else if (cur.t && x - cur.e > 12) cur.t += "  "; if (!cur.t.trim()) cur.x = x; cur.t += it.str; y = ny; cur.e = x + (it.width || 0); });
+        ls = ls.filter(function (l) { return l.t.trim(); }); var left = Math.min.apply(null, ls.map(function (l) { return l.x; })), right = Math.max.apply(null, ls.map(function (l) { return l.e; }));
+        ls.forEach(function (l, n) { var p = ls[n - 1], inset = l.x > left + 6 && l.x < left + 60; out.push((inset && !BUL.test(l.t) && (!p || p.x <= left + 6 || p.e < right - 70) ? "\u2022 " : "") + l.t); });   // a drawn bullet is not text: an inset line that starts afresh is one
+        return next(i + 1); }); };
+      return next(1);
+    });
+  };
+  function bitmap(f) { return new Promise(function (yes, no) { var u = URL.createObjectURL(f), im = new Image(); im.onload = function () { URL.revokeObjectURL(u); var k = Math.min(1, 3000 / Math.max(im.width, im.height)), c = canvas(im.width * k, im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); yes(c); }; im.onerror = function () { URL.revokeObjectURL(u); no(new Error("picture")); }; im.src = u; }); }
+  function canvas(w, h) { var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); return c; }
+  function pdfPages(buf) { return pdfDoc(buf).then(function (d) { if (d.numPages > 20) throw new Error("long"); var out = [], next = function (i) { if (i > d.numPages) return out; return d.getPage(i).then(function (p) { var v = p.getViewport({ scale: 1 }), s = Math.min(3, 1650 / Math.min(v.width, v.height)), w = p.getViewport({ scale: s }), c = canvas(w.width, w.height); return p.render({ canvasContext: c.getContext("2d"), canvas: c, viewport: w }).promise.then(function () { out.push(c); return next(i + 1); }); }); }; return next(1); }); }
+  function inkOnly(c) {   // a signature photographed on a page: keep the ink, drop the empty paper around it
+    var x = c.getContext("2d"), d = x.getImageData(0, 0, c.width, c.height).data, st = Math.max(1, Math.floor(Math.max(c.width, c.height) / 600)), sum = 0, n = 0, L = c.width, R = 0, T = c.height, B = 0, i, j, v;
+    var at = function (i, j) { var k = (j * c.width + i) * 4; return (d[k] + d[k + 1] + d[k + 2]) / 3; };
+    for (j = 0; j < c.height; j += st) for (i = 0; i < c.width; i += st) { sum += at(i, j); n++; }
+    var cut = sum / n * 0.62; for (j = 0; j < c.height; j += st) for (i = 0; i < c.width; i += st) { v = at(i, j); if (v < cut) { if (i < L) L = i; if (i > R) R = i; if (j < T) T = j; if (j > B) B = j; } }
+    if (R - L < 20 || B - T < 8) return c; var p = Math.round((R - L) * 0.05), a = Math.max(0, L - p), b = Math.max(0, T - p), w = Math.min(c.width, R + p) - a, h = Math.min(c.height, B + p) - b, o = canvas(w, h), y = o.getContext("2d"); y.drawImage(c, a, b, w, h, 0, 0, w, h);
+    var im = y.getImageData(0, 0, w, h), q = im.data, top = sum / n * 0.85, k; for (i = 0; i < q.length; i += 4) { k = Math.min(1, ((q[i] + q[i + 1] + q[i + 2]) / 3) / top); if (k >= 1) q[i] = q[i + 1] = q[i + 2] = 255; else for (j = 0; j < 3; j++) q[i + j] = Math.min(255, q[i + j] * (0.7 + 0.5 * k)); } y.putImageData(im, 0, 0); return o;   // the paper turns white, the ink stays
+  }
+  function fitTo(c, w, h, whole) { if (!w) return c; var o = canvas(w, h), k = whole ? Math.min(w / c.width, h / c.height) : Math.max(w / c.width, h / c.height), cw = c.width * k, ch = c.height * k; var x = o.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(c, (w - cw) / 2, whole ? (h - ch) / 2 : Math.min(0, (h - ch) / 3), cw, ch); return o; }
+  function shrink(c, k) { return fitTo(c, Math.round(c.width * k), Math.round(c.height * k), true); }
+  function bytesOf(c, type, q) { return new Promise(function (yes, no) { c.toBlob(function (b) { if (!b) return no(new Error("picture")); b.arrayBuffer().then(function (a) { yes(new Uint8Array(a)); }, no); }, type, q); }); }
+  // the best quality that still fits: halving, eight looks; the size changes only when the form fixes none and quality alone cannot do it
+  function under(make, hi, canShrink, k) {
+    k = k || 1; var lo = 0.2, up = 0.97, best = null, i = 0;
+    var look = function () { if (i++ > 7) return best; var q = (lo + up) / 2; return make(q, k).then(function (b) { if (!hi || b.length <= hi * 1024) { best = b; lo = q; } else up = q; return look(); }); };
+    return make(0.97, k).then(function (b) { return !hi || b.length <= hi * 1024 ? b : look(); }).then(function (b) { return b || (canShrink && k > 0.15 ? under(make, hi, canShrink, k * 0.75) : null); });
+  }
+  window.gmFileMake = function (files, rule, kind) {   // [File] and a rule in, {name, bytes, type, w, h} out; throws a plain word when it cannot be done
+    var first = files[0], isPdf = function (f) { return f.type === "application/pdf" || /\.pdf$/i.test(f.name || ""); }, type = rule.type || (kind === "paper" ? "pdf" : "jpg"), nm = kind === "paper" ? "document" : kind;
+    if (type === "pdf" && files.length === 1 && isPdf(first) && (!rule.hi || first.size <= rule.hi * 1024) && first.size >= rule.lo * 1024) return first.arrayBuffer().then(function (b) { return { name: nm + ".pdf", bytes: new Uint8Array(b), type: "application/pdf", same: true }; });
+    return files.reduce(function (p, f) { return p.then(function (all) { return (isPdf(f) ? f.arrayBuffer().then(pdfPages) : bitmap(f).then(function (c) { return [c]; })).then(function (c) { return all.concat(c); }); }); }, Promise.resolve([])).then(function (cs) {
+      if (type === "pdf") return under(function (q, k) { return Promise.all(cs.map(function (c) { var s = k < 1 ? shrink(c, k) : c; return bytesOf(s, "image/jpeg", q).then(function (j) { return { jpg: j, w: s.width, h: s.height }; }); })).then(window.gmPdfOf); }, rule.hi, true).then(function (b) { if (!b) throw new Error("small"); return { name: nm + ".pdf", bytes: b, type: "application/pdf", pages: cs.length }; });
+      var c = kind === "signature" ? inkOnly(cs[0]) : cs[0], fixed = fitTo(c, rule.w, rule.h, kind !== "photo");
+      if (type === "png") { var go = function (k) { var s = k < 1 ? shrink(fixed, k) : fixed; return bytesOf(s, "image/png").then(function (b) { if (!rule.hi || b.length <= rule.hi * 1024) return { name: nm + ".png", bytes: b, type: "image/png", w: s.width, h: s.height }; if (rule.w || k < 0.15) throw new Error("small"); return go(k * 0.8); }); }; return go(1); }
+      var W = fixed.width, H = fixed.height; return under(function (q, k) { var s = k < 1 ? shrink(fixed, k) : fixed; W = s.width; H = s.height; return bytesOf(s, "image/jpeg", q); }, rule.hi, !rule.w).then(function (b) { if (!b) throw new Error("small"); return { name: nm + ".jpg", bytes: window.gmJpegFit(b, rule.lo, rule.dpi), type: "image/jpeg", w: W, h: H }; });
+    });
+  };
+  var KINDS = { photo: ["Photo", "JPG, 20 to 50 KB, 200 x 230 pixels"], signature: ["Signature", "JPG, 10 to 20 KB, 140 x 60 pixels"], paper: ["Certificate or other paper", "PDF, up to 500 KB"] }, _said = "", _kind = "photo";
+  window.gmFileKind = function (k) { if (!KINDS[k]) return; _kind = k; _said = ""; if (window.renderAll) renderAll(); };
+  window.gmFileRuleSet = function (v) { var w = work(); w.rules = w.rules || {}; w.rules[_kind] = clip(v, 200); save(w); };
+  window.gmFileGo = function (inp) {
+    var fs = [].slice.call((inp && inp.files) || [], 0, 10), w = work(), text = (w.rules || {})[_kind] || KINDS[_kind][1], rule = window.gmFileRule(text), kind = _kind; if (!fs.length) return Promise.resolve(null);
+    if (fs.some(function (f) { return f.size > 3e7; })) { toast("That file is larger than 30 MB."); return Promise.resolve(null); }
+    toast("Making it fit\u2026");
+    return window.gmFileMake(fs, rule, kind).then(function (o) {
+      var a = document.createElement("a"), kb = Math.ceil(o.bytes.length / 1024), fits = (!rule.hi || o.bytes.length <= rule.hi * 1024) && o.bytes.length >= rule.lo * 1024;
+      a.href = URL.createObjectURL(new Blob([o.bytes], { type: o.type })); a.download = o.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 8000);
+      _said = o.name + " is saved: " + [o.type.split("/")[1].replace("jpeg", "JPG").toUpperCase(), kb + " KB", o.w ? o.w + " \u00d7 " + o.h + " pixels" : "", o.pages > 1 ? o.pages + " pages" : ""].filter(Boolean).join(", ") + (fits ? ". It meets the rule." : ". It is smaller than the form asks: use a sharper scan."); if (window.renderAll) renderAll(); toast(fits ? "Done. It meets the rule." : "Saved, but check its size."); return o;
+    }, function (e) { _said = e && e.message === "small" ? "It cannot be read at that size. Use fewer pages, or a plainer scan." : e && e.message === "long" ? "That PDF has more than 20 pages. Send only the pages the form asks for." : "That file could not be opened. Try a photo of it (JPG), or a PDF without a password."; if (window.renderAll) renderAll(); return null; });
+  };
+  function filesHTML(w) {
+    var text = (w.rules || {})[_kind] || KINDS[_kind][1], say = window.gmRuleSay(window.gmFileRule(text));
+    return '<h4>Photo, signature and papers, made to fit</h4><div class="gm-wk-row" role="group" aria-label="What is it?">' + Object.keys(KINDS).map(function (k) { return '<button type="button" class="gm-chip-q" aria-pressed="' + (k === _kind) + '" data-gm="gmFileKind" data-arg="' + k + '">' + esc(KINDS[k][0]) + '</button>'; }).join("") + '</div>'
+      + '<label class="gm-wk-l">What the form says (paste its line)<input id="gmRuleIn" value="' + esc(text) + '" data-wkc="gmFileRuleSet"></label><p class="gm-wk-m">' + (say ? "Understood: " + esc(say) + "." : "No size found in that line. Try: JPG, 20 to 50 KB, 200 x 230 pixels.") + '</p>'
+      + '<div class="gm-wk-row"><label class="btn btn-p gm-wk-f">Choose the file<input type="file" id="gmFileIn" accept="image/*,application/pdf"' + (_kind === "paper" ? " multiple" : "") + ' data-wkc="gmFileGo"></label></div>' + (_said ? '<div class="gm-wk-st" data-st="' + (/meets the rule/.test(_said) ? "yes" : "ask") + '" role="status">' + esc(_said) + '</div>' : "")
+      + '<p class="gm-wk-m">Any photo or PDF in; the right type, size and pixels out. Several photos become one PDF. It is done on this phone and not kept here. Some forms now take the photo live: follow the form.</p>';
+  }
+
+  // ── The best few first, then more: three good applications a day, then a quick wave ──
+  var DAILY = 3, WAVE = 5;
+  function doneToday(w) { return w.apps.filter(function (a) { return a.sent === day(); }).length; }
+  function doneWeek(w) { return w.apps.filter(function (a) { return a.sent && ago(a.sent) < 7; }).length; }
+  window.gmWorkWave = function () {
+    var w = work(), c = G(JOBS_K, {}), r = window.gmWorkRank(w, Array.isArray(c.list) ? c.list : []).slice(0, WAVE); if (!r.length) { toast("No more matches today. Look again tomorrow, or widen what you want."); return; }
+    r.forEach(function (x) { w.apps.push(asApp(x.job)); }); save(w); toast(r.length + " more are ready, one after another.");
+  };
+  function asApp(j) { return { id: j.id, title: j.title, org: j.org, place: j.place, url: j.url, text: clip(j.text, 4000), pay: j.pay, stage: "saved", at: day() }; }
+  // the post itself, when its list gave only a title: read from the same public board
+  function readPost(id) {
+    var m = /^g:([\w-]+):(\d+)$/.exec(id); if (!m) return Promise.resolve(false);
+    return fetch(URLS.g(m[1]) + "/" + m[2], { credentials: "omit", referrerPolicy: "no-referrer" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+      var raw = String(d.content || "").slice(0, 60000), once = new DOMParser().parseFromString(raw, "text/html").documentElement.textContent, t = new DOMParser().parseFromString(once.replace(/<\/(p|li|h\d|div)>/gi, " . $&"), "text/html").documentElement.textContent;   // parsed apart from the page: nothing in it runs
+      setApp(id, function (a) { a.text = clip(t, 4000); }); return true;
+    }).catch(function () { return false; });
+  }
+
+  // ── One page to prepare from: what they want, your proof, what they will ask, what to learn ──
+  var TERMS = "project management,stakeholder management,risk assessment,risk management,incident response,vulnerability management,penetration testing,threat modeling,threat intelligence,cloud security,network security,application security,identity and access management,iso 27001,nist,pci dss,soc 2,gdpr,siem,compliance,governance,internal audit,audit,python,java,javascript,typescript,react,sql,aws,azure,gcp,kubernetes,docker,linux,terraform,ci/cd,machine learning,data analysis,data science,statistics,power bi,tableau,excel,sap,tally,gst,payroll,accounting,taxation,financial reporting,forecasting,budgeting,reconciliation,credit risk,kyc,aml,fraud,underwriting,collections,sales,lead generation,negotiation,crm,salesforce,customer success,customer service,marketing,seo,content,design,figma,ux,user research,product management,roadmap,agile,scrum,operations,supply chain,logistics,inventory,procurement,vendor management,quality,six sigma,lean,safety,recruitment,training,coaching,people management,leadership,communication,presentation,writing,research,teaching,nursing,patient care,maintenance,electrical,mechanical,civil,driving".split(",");
+  window.gmWorkWants = function (a, cv) {
+    var hay = ((a.title || "") + " . " + (a.text || "")).toLowerCase(), mine = (cv.skills || []).concat(cv.certs || []).map(function (s) { return s.toLowerCase(); }), all = mine.concat(TERMS), seen = {}, body = [cv.summary].concat([].concat.apply([], (cv.jobs || []).map(function (j) { return [j.title].concat(j.points || []); }))).join(" . ").toLowerCase();
+    return all.map(function (t) {
+      if (seen[t] || !has(hay, t)) return null; seen[t] = 1; var n = hay.split(t).length - 1, have = mine.some(function (m) { return m === t || has(m, t); }) || has(body, t);
+      return { t: t, n: Math.min(n, 9), have: have };
+    }).filter(Boolean).sort(function (x, y) { return y.n - x.n || y.have - x.have; }).slice(0, 7);
+  };
+  function learn(w, a) {
+    var IN = local(), role = encodeURIComponent(String(a.title || "").replace(/\b(senior|sr|junior|jr|lead|staff|principal)\b\.?/gi, "").split(/[,(\-|]/)[0].trim()), t = (a.title + " " + a.text).toLowerCase(), out = [["The STAR way to answer, in 5 minutes", "MIT", "https://capd.mit.edu/resources/the-star-method-for-behavioral-interviews/"], ["What this job really does, day to day", "O*NET, US Department of Labor", "https://www.onetonline.org/find/quick?s=" + role]];
+    if (/\b(upsc|ssc|psc|civil service|government|railway)\b/.test(t) && IN) out.push(["Past question papers", "UPSC", "https://upsc.gov.in/examinations/previous-question-papers"]);
+    if (/\b(cloud|azure|security|data|software|developer|engineer|devops|python|sql|ai)\b/.test(t)) out.push(["Free hands-on lessons", "Microsoft Learn", "https://learn.microsoft.com/training/"]);
+    out.push(IN ? ["Free courses from the IITs, with a certificate exam", "NPTEL", "https://nptel.ac.in"] : ["Free university courses", "MIT OpenCourseWare", "https://ocw.mit.edu"]); out.push(["How to prepare, and good questions to ask", "Harvard", "https://careerservices.fas.harvard.edu/resources/interviewing/"]);
+    return out.slice(0, 5);
+  }
+  window.gmWorkSheet = function (a, w) {
+    var cv = w.cv || {}, want = window.gmWorkWants(a, cv), jobs = cv.jobs || [], pts = [].concat.apply([], jobs.map(function (j) { return (j.points || []).map(function (p) { return { p: p, at: j.org || j.title }; }); })), max = Math.max.apply(null, [1].concat(want.map(function (x) { return x.n; }))), gap = want.filter(function (x) { return !x.have; }).slice(0, 2);
+    var rank = pts.map(function (x) { return { x: x, s: (/\d/.test(x.p) ? 3 : 0) + want.filter(function (t) { return has(x.p.toLowerCase(), t.t); }).length * 2 }; }).sort(function (m, n) { return n.s - m.s; }).filter(function (x) { return x.s > 0; }).slice(0, 3).map(function (x) { return x.x; });
+    var y0 = Math.min.apply(null, jobs.map(function (j) { return +((String(j.from).match(/(19|20)\d{2}/) || [9999])[0]); }).concat([9999])), yrs = y0 < 9999 ? new Date().getFullYear() - y0 : 0, title = (jobs[0] || {}).title || cv.title || "";
+    var open = [title ? "I am " + (/^[aeiou]/i.test(title) ? "an " : "a ") + title + (yrs > 0 ? " with about " + yrs + " years of work behind me." : ".") : "", rank[0] ? "One result I am proud of: " + rank[0].p.replace(/\.$/, "") + "." : "", "This role caught my eye because it needs " + (want.filter(function (x) { return x.have; }).slice(0, 2).map(function (x) { return x.t; }).join(" and ") || "what I do best") + ", which is work I already do."].filter(Boolean);
+    var ask = ["Tell me about yourself.", "Why this job, and why us?"].concat(want.slice(0, 2).map(function (x) { return "Tell me about a time your " + x.t + " work made a difference."; }), gap[0] ? ["You have less experience in " + gap[0].t + ". How would you close that?"] : ["Tell me about something that went wrong, and what you changed."], ["What pay do you expect?"]);
+    var sec = function (n, t, b) { return '<section><h4><i>' + n + '</i>' + esc(t) + '</h4>' + b + '</section>'; };
+    return '<div class="gm-cs"><h3>' + esc(a.title) + '</h3><p class="gm-wk-m">' + esc(a.org + (a.when ? " \u00b7 " + stageName(a.stage) + " on " + a.when : "")) + '</p>'
+      + sec(1, "What they want most", want.length ? '<div class="gm-cs-w">' + want.map(function (x) { return '<div data-have="' + x.have + '"><span>' + (x.have ? "\u2713 " : "\u25cb ") + esc(x.t) + '</span><b><i style="width:' + Math.round(20 + 80 * x.n / max) + '%"></i></b></div>'; }).join("") + '</div><p class="gm-wk-m">\u2713 in your resume. \u25cb not there yet. Longer bar: the post says it more often.</p>' : '<p class="gm-wk-m">Paste the job post below and this fills itself.</p>')
+      + sec(2, "Your first 60 seconds", '<p>' + open.map(esc).join(" ") + '</p>')
+      + sec(3, "Your three proofs", rank.length ? '<ol>' + rank.map(function (x) { return '<li><b>' + esc(x.p) + '</b><br><span class="gm-wk-m">' + esc(x.at) + '. Say: the problem, what you did, this result.</span></li>'; }).join("") + '</ol>' : '<p class="gm-wk-m">Add three results with numbers to your resume; they appear here.</p>')
+      + sec(4, "What they will likely ask", '<ul>' + ask.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + '</ul><p class="gm-wk-m">Say each answer aloud once, today and again tomorrow. Saying it beats reading it.</p>')
+      + sec(5, "What you ask them", '<ul><li>What must this person get done in the first 90 days?</li><li>What separates the good from the great in this team?</li></ul>')
+      + sec(6, gap.length ? "Learn next: " + gap.map(function (x) { return x.t; }).join(", ") : "Learn next", '<div class="gm-cs-l">' + learn(w, a).map(function (l) { return '<a href="' + esc(l[2]) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(l[0]) + '</b><span class="gm-wk-m">' + esc(l[1]) + '</span></a>'; }).join("") + '</div>') + '</div>';
+  };
+  window.gmWorkCheat = function (id) {
+    var w = work(), a = w.apps.filter(function (x) { return x.id === id; })[0]; if (!a || !window.gmSheet) return;
+    var show = function () { var w2 = work(), b = w2.apps.filter(function (x) { return x.id === id; })[0]; if (!b) return; window.gmSheet('<div class="gm-wk-sh">' + window.gmWorkSheet(b, w2) + (b.text ? "" : '<label class="gm-wk-l">Paste the job post<textarea rows="4" data-wkc="gmWorkPost" data-wka="' + esc(id) + '"></textarea></label>') + '<div class="gm-wk-row">' + B("gmWorkCheatPrint", id, "Save as PDF", true) + '</div></div>', { label: "Prepare: " + b.title }); };
+    show(); if (!a.text) readPost(id).then(function (ok) { if (ok && document.querySelector("#gmOverlay .gm-cs")) show(); });
+  };
+  window.gmWorkPost = function (id, v) { setApp(id, function (a) { a.text = clip(v, 4000); }); window.gmWorkCheat(id); };
+  window.gmWorkCheatPrint = function (id) { var w = work(), a = w.apps.filter(function (x) { return x.id === id; })[0]; if (a) printPage(window.gmWorkSheet(a, w), "Prepare " + a.org); };
+  window.gmWorkRefer = function (id) { var a = work().apps.filter(function (x) { return x.id === id; })[0], cv = work().cv || {}; if (a) copy("Hello, I am applying for the " + a.title + " role at " + a.org + ". You know the team, so may I ask two quick questions about it? If you feel I would be a good fit, a referral would mean a lot. Thank you." + (cv.name ? "\n" + cv.name : ""), "Message copied. Send it to one person who knows you."); };
 
   // ── Acts ──
   function setApp(id, fn) { var w = work(), a = w.apps.filter(function (x) { return x.id === id; })[0]; if (!a) return null; fn(a, w); save(w); return a; }
@@ -22298,20 +22447,22 @@
   window.gmWorkSave = function (id) {
     var c = G(JOBS_K, {}), j = (c.list || []).filter(function (x) { return x.id === id; })[0], w = work(); if (!j || w.apps.some(function (a) { return a.id === id; })) return;
     if (w.apps.length >= 200) w.apps = w.apps.filter(function (a) { return a.stage !== "closed"; }).slice(-199);
-    w.apps.push({ id: j.id, title: j.title, org: j.org, place: j.place, url: j.url, text: clip(j.text, 1500), pay: j.pay, stage: "saved", at: day() }); save(w); window.gmWorkOpen(id);
+    w.apps.push(asApp(j)); save(w); window.gmWorkOpen(id); if (!j.text) readPost(id);
   };
   window.gmWorkHide = function (id) { var w = work(); w.hide = w.hide.concat([id]).slice(-300); save(w); };
   window.gmWorkOwn = function () {   // any job from any other place: a title, an employer and, if there is one, its link
     var v = function (i) { var e = document.getElementById(i); return e ? e.value : ""; }, t = clip(v("gmWkT"), 140), o = clip(v("gmWkO"), 80), u = safeUrl(v("gmWkU")); if (!t || !o) { toast("Add the job title and the employer."); return; }
     var w = work(), id = "own:" + Date.now().toString(36); w.apps.push({ id: id, title: t, org: o, place: "", url: u, text: "", pay: "", stage: "saved", at: day() }); if (window.gmFold) window.gmFold.saved("work-own", "Added: " + t); save(w);
   };
-  window.gmWorkStage = function (id, s) { if (!stageName(s)) return; if (window.gmClose) gmClose(); setApp(id, function (a) { a.stage = s; a.at = day(); a.when = ""; delete a.nudged; }); if (["test", "interview", "hr", "offer"].indexOf(s) >= 0) window.gmWorkOpen(id); };
+  window.gmWorkStage = function (id, s) { if (!stageName(s)) return; if (window.gmClose) gmClose(); setApp(id, function (a) { a.stage = s; a.at = day(); if (s === "applied") a.sent = day(); a.when = ""; delete a.nudged; }); if (["test", "interview", "hr", "offer"].indexOf(s) >= 0) window.gmWorkOpen(id); };
   window.gmWorkStageAt = function (x) { var i = String(x).lastIndexOf("|"); window.gmWorkStage(x.slice(0, i), x.slice(i + 1)); };
   window.gmWorkWhen = function (id, v) { setApp(id, function (a) { a.when = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; }); toast("Saved. It shows here when it is near."); };
   window.gmWorkKind = function (id, v) { setApp(id, function (a) { a.contract = v === "contract"; }); };
+  window.gmWorkKindAt = function (x) { var i = String(x).lastIndexOf("|"); window.gmWorkKind(x.slice(0, i), x.slice(i + 1)); window.gmWorkOpen(x.slice(0, i)); };
   window.gmWorkPay = function (id, v) { setApp(id, function (a) { a.inhand = Math.max(0, Math.min(1e10, +String(v).replace(/[^\d.]/g, "") || 0)); }); if (window.gmClose) gmClose(); window.gmWorkOpen(id); };
   window.gmWorkNudge = function (id) { var a = setApp(id, function (x) { x.nudged = day(); }), n = (work().cv || {}).name || ""; if (a) copy("Hello, I applied for the " + a.title + " role at " + a.org + " and remain very interested. Is there an update on the next step? Thank you." + (n ? "\n" + n : ""), "Message copied. Send it to the recruiter once."); };
-  window.gmWorkAct = function (id) { var a = work().apps.filter(function (x) { return x.id === id; })[0]; if (!a) return; if (a.stage === "applied" && !a.nudged && ago(a.at) < 30) return window.gmWorkNudge(id); window.gmWorkOpen(id); };
+  window.gmWorkAct = function (id) { var z = work().apps.filter(function (x) { return x.id === id; })[0]; if (z && z.when && ago(z.when) <= 0 && ["test", "interview", "hr"].indexOf(z.stage) >= 0) return window.gmWorkCheat(id);
+    var a = work().apps.filter(function (x) { return x.id === id; })[0]; if (!a) return; if (a.stage === "applied" && !a.nudged && ago(a.at) < 30) return window.gmWorkNudge(id); window.gmWorkOpen(id); };
   window.gmWorkGo = function (sel) { var el = document.querySelector("#sections " + sel); if (!el) return; if (el.tagName === "DETAILS") { el.open = true; _open[el.getAttribute("data-wk")] = true; } if (el.scrollIntoView) el.scrollIntoView({ block: "start" }); var f = el.querySelector("textarea,input:not([type=file])"); if (f) f.focus({ preventScroll: true }); };
 
   var B = function (gm, arg, label, main) { return '<button type="button" class="' + (main ? "btn btn-p" : "gm-quiet") + '" data-gm="' + gm + '"' + (arg !== undefined && arg !== null ? ' data-arg="' + esc(arg) + '"' : "") + '>' + esc(label) + '</button>'; };
@@ -22323,15 +22474,17 @@
     if (L && !L.ok) h += '<p class="gm-wk-warn"><b>Careful.</b> ' + esc(L.why) + '</p>';
     if (a.stage === "saved") {
       h += (a.url && L.ok ? '<a class="btn btn-p gm-wk-a" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">Open the form (' + esc(L.host) + ')</a>' : "") + '<div class="gm-wk-row">' + (w.cv ? B("gmCvPrint", id, "Resume for this job (PDF)") : "") + B("gmWorkStageAt", id + "|applied", "I have applied") + '</div>'
+        + '<div class="gm-wk-st" data-st="yes"><b>Know anyone there? Ask first.</b><br>In 38 million applications, about 40 in 100 referred people reached an interview, against 3 in 100 others.<div class="gm-wk-row">' + B("gmWorkRefer", id, "Copy a message") + '<a class="gm-quiet" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(a.org) + '">Find people there</a><a class="gm-quiet" target="_blank" rel="noopener noreferrer" href="https://huntr.co/blog/why-linkedin-applications-go-nowhere">The source</a></div></div>'
         + (w.cv ? packHTML(w) : '<p class="gm-wk-m">Add your resume first and each answer here is one tap.</p>') + '<p class="gm-wk-m">A real employer never asks for money to hire you. Official exam fees are paid only on the official site, by you.</p>';
     } else {
+      if (["applied", "test", "interview", "hr"].indexOf(a.stage) >= 0) h += '<div class="gm-wk-row">' + B("gmWorkCheat", id, "My one-page cheat sheet", true) + '</div>';
       if (prep.length) h += '<h4>' + (a.stage === "offer" ? "Before you say yes" : a.stage === "joined" ? "Your first weeks" : "Prepare") + '</h4><ul class="gm-wk-ul">' + prep.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + '</ul>';
       if (a.stage === "offer" || a.stage === "hr") {
         var st = window.gmWorkStance(w.now, { contract: a.contract, pay: a.inhand, today: f.cw, need: f.gap || f.exp, months: f.runway });
-        h += '<label class="gm-wk-l">What would reach you each month<input inputmode="numeric" value="' + esc(a.inhand || "") + '" onchange="gmWorkPay(\'' + esc(id) + '\',this.value)"></label><div class="gm-wk-row" role="group" aria-label="Kind of job"><button type="button" class="gm-chip-q" aria-pressed="' + !a.contract + '" onclick="gmWorkKind(\'' + esc(id) + '\',\'perm\');gmWorkOpen(\'' + esc(id) + '\')">Permanent</button><button type="button" class="gm-chip-q" aria-pressed="' + !!a.contract + '" onclick="gmWorkKind(\'' + esc(id) + '\',\'contract\');gmWorkOpen(\'' + esc(id) + '\')">Contract</button></div>'
+        h += '<label class="gm-wk-l">What would reach you each month<input inputmode="numeric" value="' + esc(a.inhand || "") + '" data-wkc="gmWorkPay" data-wka="' + esc(id) + '"></label><div class="gm-wk-row" role="group" aria-label="Kind of job"><button type="button" class="gm-chip-q" aria-pressed="' + !a.contract + '" data-gm="gmWorkKindAt" data-arg="' + esc(id) + '|perm">Permanent</button><button type="button" class="gm-chip-q" aria-pressed="' + !!a.contract + '" data-gm="gmWorkKindAt" data-arg="' + esc(id) + '|contract">Contract</button></div>'
           + '<div class="gm-wk-st" data-st="' + st.st + '"><b>' + esc(st.t) + '</b><br>' + esc(st.why) + (f.floor ? '<br>Your least to accept: ' + esc(money(f.floor)) + ' a month.' : "") + '</div>' + (a.stage === "offer" ? B("gmWorkWeigh", id, "Compare it fully in Career", true) : "");
       }
-      if (["applied", "test", "interview", "hr"].indexOf(a.stage) >= 0) h += '<label class="gm-wk-l">Date of the next round<input type="date" value="' + esc(a.when || "") + '" onchange="gmWorkWhen(\'' + esc(id) + '\',this.value)"></label>';
+      if (["applied", "test", "interview", "hr"].indexOf(a.stage) >= 0) h += '<label class="gm-wk-l">Date of the next round<input type="date" value="' + esc(a.when || "") + '" data-wkc="gmWorkWhen" data-wka="' + esc(id) + '"></label>';
     }
     h += '<h4>Where is it now?</h4><div class="gm-wk-row">' + STAGES.map(function (s) { return s[0] === a.stage ? "" : B("gmWorkStageAt", id + "|" + s[0], s[1]); }).join("") + '</div></div>';
     window.gmSheet(h, { label: a.title });
@@ -22356,12 +22509,13 @@
   // ── What to do next, by risk. Pure over the facts. ──
   window.gmWorkNext = function (w, jobs) {
     var out = []; w.apps.forEach(function (a) { var d = window.gmWorkDue(a); if (d) out.push({ id: "app", risk: d.risk, title: d.t, why: d.why, act: { label: d.label, gm: "gmWorkAct", arg: a.id } }); });
-    if (!w.cv) out.push({ id: "cv", risk: 80, title: "Bring your resume, once", why: "Paste it or choose the Word file. It fills every form after this, and stays on your devices.", act: { label: "Add my resume", gm: "gmWorkGo", arg: ".gm-wk-cv" } });
+    if (!w.cv) out.push({ id: "cv", risk: 80, title: "Bring your resume, once", why: "Choose the PDF or Word file, or paste it. It fills every form after this, and stays on your devices.", act: { label: "Add my resume", gm: "gmWorkGo", arg: ".gm-wk-cv" } });
     else if (!w.aim) out.push({ id: "aim", risk: 78, title: "Say what work you want", why: "A few words, for example: accounts manager, payroll lead.", act: { label: "Say it", gm: "gmWorkGo", arg: ".gm-wk-aim" } });
     else {
       var bad = window.gmCvCheck(w.cv).filter(function (c) { return !c.ok; });
       if (bad.length > 3) out.push({ id: "fix", risk: 70, title: "Fix your resume first: " + bad[0].fix, why: bad.length + " of 9 checks need you. Employers’ software may skip a resume it cannot read.", act: { label: "Show me", gm: "gmWorkGo", arg: ".gm-wk-cv" } });
-      if (jobs.at && jobs.list.length && ago(jobs.at) < 7) { var r = window.gmWorkRank(w, jobs.list)[0]; if (r) out.push({ id: "job", risk: 65, title: r.job.title + ", " + r.job.org, why: "Your best match: " + r.m.why.slice(0, 3).join("; ") + ".", act: { label: "Prepare to apply", gm: "gmWorkSave", arg: r.job.id }, alt: { label: "Not for me", gm: "gmWorkHide", arg: r.job.id } }); }
+      if (jobs.at && jobs.list.length && ago(jobs.at) < 7) { var r = window.gmWorkRank(w, jobs.list)[0], n = doneToday(w); if (r && n >= DAILY) out.push({ id: "wave", risk: 40, title: "Your best " + DAILY + " are done today. Want more chances?", why: n + " sent today, " + doneWeek(w) + " in seven days. A quick wave lines up the next " + WAVE + ": same resume, answers ready.", act: { label: "Line up " + WAVE + " more", gm: "gmWorkWave" } });
+        else if (r) out.push({ id: "job", risk: 65, title: r.job.title + ", " + r.job.org, why: "Best match " + (n + 1) + " of " + DAILY + " for today: " + r.m.why.slice(0, 3).join("; ") + ".", act: { label: "Prepare to apply", gm: "gmWorkSave", arg: r.job.id }, alt: { label: "Not for me", gm: "gmWorkHide", arg: r.job.id } }); }
       else out.push({ id: "find", risk: 66, title: "See the open jobs that fit you", why: "Reads employers’ public lists and matches them on this phone. Nothing about you is sent.", act: { label: "Find jobs", gm: "gmWorkFind" } });
     }
     if (!out.length) out.push({ id: "wait", risk: 5, title: "Nothing needs you today", why: "Your applications are with the employers. Look again in a week.", act: { label: "Look for new jobs", gm: "gmWorkFind" } });
@@ -22370,7 +22524,7 @@
 
   var _open = {};
   window.gmWorkTog = function (k, o) { _open[k] = !!o; };
-  function fold(k, title, line, body) { return '<details class="gm-calm-grp gm-wk-' + k + '" data-wk="' + k + '"' + (_open[k] ? " open" : "") + ' ontoggle="gmWorkTog(\'' + k + '\',this.open)"><summary>' + esc(title) + ' <span class="gm-calm-sum">\u00b7 ' + esc(line) + '</span></summary><div class="gm-calm-in">' + body + '</div></details>'; }
+  function fold(k, title, line, body) { return '<details class="gm-calm-grp gm-wk-' + k + '" data-wk="' + k + '"' + (_open[k] ? " open" : "") + '><summary>' + esc(title) + ' <span class="gm-calm-sum">\u00b7 ' + esc(line) + '</span></summary><div class="gm-calm-in">' + body + '</div></details>'; }
   function jobHTML(x) {
     return '<div class="gm-wk-job"><b>' + esc(x.job.title) + '</b><span class="gm-wk-m">' + esc(x.job.org + " \u00b7 " + (x.job.place || "place not given")) + '</span><span>Fits: ' + esc(x.m.why.join("; ")) + '.</span>' + (x.m.miss.length ? '<span class="gm-wk-m">Know first: ' + esc(x.m.miss.join("; ")) + '.</span>' : "") + '<div class="gm-wk-row">' + B("gmWorkSave", x.job.id, "Prepare to apply") + B("gmWorkHide", x.job.id, "Not for me") + '</div></div>';
   }
@@ -22382,19 +22536,26 @@
     else h += window.gmCalmNextHTML ? window.gmCalmNextHTML(next).replace(/Do this next \u00b7 the biggest risk first/, "Do this next") : "";
     if (!w.now) return h + '</div>';
     if (live.length) h += fold("apps", "Your applications", live.length + " open", live.sort(function (a, b) { return ((window.gmWorkDue(b) || {}).risk || 0) - ((window.gmWorkDue(a) || {}).risk || 0); }).map(function (a) { return '<button type="button" class="gm-wk-app" data-gm="gmWorkOpen" data-arg="' + esc(a.id) + '"><b>' + esc(a.title) + '</b><span class="gm-wk-m">' + esc(a.org + " \u00b7 " + stageName(a.stage) + (a.when ? " \u00b7 " + a.when : "")) + '</span></button>'; }).join(""));
-    h += fold("aim", "What you want", w.aim || "a few words", '<label class="gm-wk-l">Work you want (commas between choices)<input value="' + esc(w.aim || "") + '" placeholder="accounts manager, payroll lead" onchange="gmWorkSet(\'aim\',this.value)"></label><label class="gm-wk-l">Where<input value="' + esc(w.place || "") + '" placeholder="' + (IN ? "Mumbai, Pune" : "London, Dubai") + '" onchange="gmWorkSet(\'place\',this.value)"></label>'
-      + (IN ? "" : '<label class="gm-wk-l">Country<input value="' + esc(w.country || "") + '" onchange="gmWorkSet(\'country\',this.value)"></label>') + '<div class="gm-wk-row" role="group" aria-label="How far"><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach !== "world") + '" data-gm="gmWorkReach" data-arg="home">My country</button><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach === "world") + '" data-gm="gmWorkReach" data-arg="world">Anywhere in the world</button></div>');
+    h += fold("aim", "What you want", w.aim || "a few words", '<label class="gm-wk-l">Work you want (commas between choices)<input value="' + esc(w.aim || "") + '" placeholder="accounts manager, payroll lead" data-wkc="gmWorkSet" data-wka="aim"></label><label class="gm-wk-l">Where<input value="' + esc(w.place || "") + '" placeholder="' + (IN ? "Mumbai, Pune" : "London, Dubai") + '" data-wkc="gmWorkSet" data-wka="place"></label>'
+      + (IN ? "" : '<label class="gm-wk-l">Country<input value="' + esc(w.country || "") + '" data-wkc="gmWorkSet" data-wka="country"></label>') + '<div class="gm-wk-row" role="group" aria-label="How far"><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach !== "world") + '" data-gm="gmWorkReach" data-arg="home">My country</button><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach === "world") + '" data-gm="gmWorkReach" data-arg="world">Anywhere in the world</button></div>');
     h += fold("cv", "Your resume", w.cv ? ok + " of " + ck.length + " checks pass" : "add it once", (bad.length ? '<ul class="gm-wk-ul">' + bad.slice(0, 3).map(function (c) { return "<li>" + esc(c.fix) + "</li>"; }).join("") + '</ul>' + (bad.length > 3 ? '<p class="gm-wk-m">Later: ' + (bad.length - 3) + ' more.</p>' : "") : "")
       + (w.cv ? '<div class="gm-wk-row">' + B("gmCvPrint", null, "Save as PDF", true) + B("gmCvTexSave", null, "LaTeX file") + '</div>' : "")
-      + (w.cv ? '<details><summary>Bring a newer one</summary>' : "") + '<label class="gm-wk-l">Paste all of its text' + '<textarea id="gmCvIn" rows="5" placeholder="Name, summary, experience, education, skills"></textarea></label><div class="gm-wk-row">' + B("gmCvPaste", null, "Read it", !w.cv) + '<label class="gm-quiet gm-wk-f">Choose a Word file<input type="file" accept=".docx,.txt,.md" onchange="gmCvFile(this)"></label></div>' + (w.cv ? '</details>' : "") + '<p class="gm-wk-m">One column, plain headings and real text: the shape employers’ software reads best. Only your own words are used.</p>');
+      + (w.cv ? '<details><summary>Bring a newer one</summary>' : "") + '<label class="gm-wk-l">Paste all of its text' + '<textarea id="gmCvIn" rows="5" placeholder="Name, summary, experience, education, skills"></textarea></label><div class="gm-wk-row">' + B("gmCvPaste", null, "Read it", !w.cv) + '<label class="gm-quiet gm-wk-f">Choose the file (PDF or Word)<input type="file" accept=".pdf,.docx,.txt,.md" data-wkc="gmCvFile"></label></div>' + (w.cv ? '</details>' : "") + '<p class="gm-wk-m">One column, plain headings and real text: the shape employers’ software reads best. Only your own words are used.</p>');
     if (rank.length) h += fold("jobs", "Jobs that fit", rank.length + " found" + (jobs.at ? ", " + (ago(jobs.at) ? ago(jobs.at) + " days ago" : "today") : ""), rank.slice(0, 3).map(jobHTML).join("") + (rank.length > 3 ? '<details><summary>Later (' + (rank.length - 3) + ')</summary>' + rank.slice(3, 20).map(jobHTML).join("") + '</details>' : "") + '<div class="gm-wk-row">' + B("gmWorkFind", null, "Look again") + '</div><p class="gm-wk-m">From ' + (cache.boards || 0) + ' employers’ own lists, mostly technology and finance. For everyone else use the places below.</p>');
     h += fold("else", IN ? "Government jobs and other portals" : "Official sites and other portals", "your search filled in", pl.gov.map(function (g) { return '<a class="gm-wk-app" href="' + esc(g[2]) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(g[0]) + '</b><span class="gm-wk-m">' + esc(g[1]) + '</span></a>'; }).join("") + '<div class="gm-wk-row">' + pl.por.map(function (g) { return '<a class="gm-quiet" href="' + esc(g[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(g[0]) + '</a>'; }).join("") + '</div>'
       + (window.gmFold ? window.gmFold.form : function (k, b) { return b; })("work-own", '<div><label class="gm-wk-l">Found one? The job title<input id="gmWkT"></label><label class="gm-wk-l">Employer<input id="gmWkO"></label><label class="gm-wk-l">Link, if there is one<input id="gmWkU" inputmode="url"></label>' + B("gmWorkOwn", null, "Add it to my list") + '</div>'));
-    if (w.cv) h += fold("form", "Answers for any form", window.gmWorkPack(w).length + " ready", packHTML(w) + '<details><summary>Add what forms also ask</summary>' + MORE.filter(function (x) { return IN || !x[3]; }).map(function (x) { return '<label class="gm-wk-l">' + esc(x[1]) + '<input value="' + esc(w.more[x[0]] || "") + '" placeholder="' + esc(x[2]) + '" onchange="gmWorkMore(\'' + x[0] + '\',this.value)"></label>'; }).join("") + '<p class="gm-wk-m">Never keep an Aadhaar, PAN, card or bank number here. Type those only on the official site.</p></details>'
-      + '<h4>Photo and signature at the right size</h4><div class="gm-wk-row"><label class="gm-quiet gm-wk-f">Photo, up to 50 KB<input type="file" accept="image/*" onchange="gmWorkPic(this,\'photo\')"></label><label class="gm-quiet gm-wk-f">Signature, up to 20 KB<input type="file" accept="image/*" onchange="gmWorkPic(this,\'sign\')"></label></div><p class="gm-wk-m">Common sizes. Each notice has its own: check it. Some now take the photo live.</p>'
+    if (w.cv) h += fold("form", "Answers for any form", window.gmWorkPack(w).length + " ready", packHTML(w) + '<details><summary>Add what forms also ask</summary>' + MORE.filter(function (x) { return IN || !x[3]; }).map(function (x) { return '<label class="gm-wk-l">' + esc(x[1]) + '<input value="' + esc(w.more[x[0]] || "") + '" placeholder="' + esc(x[2]) + '" data-wkc="gmWorkMore" data-wka="' + x[0] + '"></label>'; }).join("") + '<p class="gm-wk-m">Never keep an Aadhaar, PAN, card or bank number here. Type those only on the official site.</p></details>'
+      + filesHTML(w)
       + '<details><summary>Fill forms by itself, on a computer</summary><ol class="gm-wk-ul"><li>Once: copy the helper, make a new bookmark named Fill, and paste it as the address.</li><li>Each time: copy your answers here, open the form, and press Fill.</li></ol><div class="gm-wk-row">' + B("gmWorkFillCopy", null, "Copy the helper") + B("gmWorkCopyAll", null, "Copy my answers for a form") + '</div><p class="gm-wk-m">It fills only empty boxes it knows and outlines them. It never submits, pays, or fills an ID, bank or password box. It does nothing on LinkedIn, whose rules forbid it.</p></details>');
     return h + '</div>';
   };
+  // One listener each, no script in the page's own markup: data-wkc names the act for a changed field, data-wka its first word.
+  var ACTS = ["gmFileRuleSet", "gmFileGo", "gmWorkPost", "gmWorkPay", "gmWorkWhen", "gmWorkSet", "gmCvFile", "gmWorkMore"];
+  document.addEventListener("change", function (e) {
+    var el = e.target, fn = el && el.getAttribute && el.getAttribute("data-wkc"); if (!fn || ACTS.indexOf(fn) < 0) return;
+    var v = el.type === "file" ? el : el.value, a = el.getAttribute("data-wka"); a === null ? window[fn](v) : window[fn](a, v);
+  });
+  document.addEventListener("toggle", function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute("data-wk"); if (k) window.gmWorkTog(k, e.target.open); }, true);
   try {
     var st = document.createElement("style"); st.id = "gmWorkCss";
     st.textContent = "#sections details.gm-calm-grp>summary{min-height:44px}.gm-wk-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}.gm-wk-l{display:block;font-size:14px;font-weight:600;color:var(--text);margin:10px 0}.gm-wk-l input,.gm-wk-l textarea{display:block;width:100%;box-sizing:border-box;min-height:44px;margin-top:4px;padding:10px 12px;font:400 16px/1.4 inherit;font-size:16px;color:var(--text);background:var(--cardAlt);border:1px solid var(--border);border-radius:12px}"
@@ -22402,7 +22563,9 @@
       + ".gm-wk-app,.gm-wk-job{display:flex;flex-direction:column;gap:3px;width:100%;box-sizing:border-box;min-height:52px;padding:10px 0;text-align:start;text-decoration:none;font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:none;border:0;border-bottom:1px solid var(--border)}"
       + ".gm-wk-pack{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.gm-wk-pack button{min-height:52px;padding:8px 10px;text-align:start;font:inherit;font-size:14px;overflow-wrap:anywhere;color:var(--text);background:var(--cardAlt);border:1px solid var(--border);border-radius:12px}.gm-wk-pack small{display:block;color:var(--muted);font-size:12px}"
       + ".gm-wk-f{position:relative;display:inline-flex;align-items:center;min-height:44px;cursor:pointer}.gm-wk-f input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.gm-wk-a{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:48px;margin:10px 0}.gm-wk-warn,.gm-wk-st{padding:10px 12px;border-radius:12px;background:var(--cardAlt);border-inline-start:4px solid var(--amber);font-size:15px;line-height:1.45;color:var(--text);margin:10px 0}.gm-wk-st[data-st=yes]{border-color:var(--green)}.gm-wk-st[data-st=no]{border-color:var(--red)}html body .gm-wk-row .gm-quiet{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:44px;margin:0;padding:8px 16px;font-size:15px;font-weight:600;text-decoration:none;color:var(--text);background:var(--cardAlt);border:1px solid var(--border);border-radius:22px}html body .gm-wk-row .btn{width:auto;margin:0;min-height:44px;padding:8px 20px}"
-      + "#gmCvPrint{display:none}@media print{html.gm-cvp body>*:not(#gmCvPrint){display:none!important}html.gm-cvp,html.gm-cvp body{background:#fff!important;height:auto!important;overflow:visible!important}html.gm-cvp #gmCvPrint{display:block;color:#000;font:10.5pt/1.4 Arial,Helvetica,sans-serif}#gmCvPrint h1{font-size:18pt;margin:0}#gmCvPrint h2{font-size:12pt;margin:10pt 0 3pt;border-bottom:1px solid #000}#gmCvPrint h3{font-size:10.5pt;margin:6pt 0 0;break-after:avoid}#gmCvPrint p{margin:2pt 0}#gmCvPrint ul{margin:2pt 0;padding-left:14pt}@page{size:A4;margin:16mm}}";
+      + ".gm-cs section{margin:12px 0;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font-size:15px;line-height:1.5}.gm-cs h4{display:flex;align-items:center;gap:8px;margin:0 0 6px!important}.gm-cs h4 i{flex:0 0 24px;height:24px;border-radius:50%;background:var(--text);color:var(--card);font:700 13px/24px inherit;font-size:13px;font-style:normal;text-align:center}.gm-cs p{margin:4px 0}.gm-cs ul,.gm-cs ol{margin:4px 0;padding-inline-start:20px}.gm-cs li{margin:5px 0}"
+      + ".gm-cs-w>div{display:grid;grid-template-columns:minmax(0,1fr) 42%;gap:10px;align-items:center;margin:7px 0}.gm-cs-w b{display:block;height:10px;border-radius:5px;background:var(--cardAlt);overflow:hidden}.gm-cs-w b i{display:block;height:100%;border-radius:5px;background:var(--amber)}.gm-cs-w [data-have=true] b i{background:var(--green)}.gm-cs-l a{display:flex;flex-direction:column;justify-content:center;min-height:48px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--border)}"
+      + "#gmCvPrint{display:none}@media print{#gmCvPrint .gm-cs{columns:2;column-gap:8mm}#gmCvPrint .gm-cs h3,#gmCvPrint .gm-cs h3+p{column-span:all}#gmCvPrint .gm-cs section{break-inside:avoid;background:#fff;color:#000;border-color:#999;margin:0 0 4mm;font-size:9.5pt}#gmCvPrint .gm-cs *{color:#000;print-color-adjust:exact;-webkit-print-color-adjust:exact}#gmCvPrint .gm-cs h4 i{background:#000;color:#fff}html.gm-cvp body>*:not(#gmCvPrint){display:none!important}html.gm-cvp,html.gm-cvp body{background:#fff!important;height:auto!important;overflow:visible!important}html.gm-cvp #gmCvPrint{display:block;color:#000;font:10.5pt/1.4 Arial,Helvetica,sans-serif}#gmCvPrint h1{font-size:18pt;margin:0}#gmCvPrint h2{font-size:12pt;margin:10pt 0 3pt;border-bottom:1px solid #000}#gmCvPrint h3{font-size:10.5pt;margin:6pt 0 0;break-after:avoid}#gmCvPrint p{margin:2pt 0}#gmCvPrint ul{margin:2pt 0;padding-left:14pt}@page{size:A4;margin:16mm}}";
     document.head.appendChild(st);
   } catch (e) {}
 })();
