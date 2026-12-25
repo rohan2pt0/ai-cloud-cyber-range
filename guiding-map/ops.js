@@ -16169,8 +16169,8 @@
     if (y && Math.abs((window.scrollY || 0) - y) > 2) { try { window.scrollTo(0, y); } catch (e) {} }
   };
 
-  /* ── Signature moments (luxury slice 6, owner 2026-11-12): never a wait, never a forced splash.
-     1. Every open: the opening scene (index.html, #gmOpen) paints at once and leaves when the first screen is ready.
+  /* ── Signature moments (luxury slice 6, owner 2026-11-12): a tap always skips.
+     1. Every open: the opening scene (index.html, #gmOpen) plays its short sunrise while the app loads, then lets the person in.
      2. Then the header ring unveils in 0.45 s while the page is already usable.
      3. Achievement: when the daily three are all done, a gold shimmer crosses the card and the phone pulses once.
      All of it is off for a person who asks for reduced motion. */

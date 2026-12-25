@@ -1,0 +1,1 @@
+Opening the Life OS now shows a real sunrise every time, not once a day: city lights from orbit, the first bead of sun, sunrise and a greeting for the hour, then its light carries you into the app; the picture no longer sits off-centre on phones, the phone's bars go dark with it, and the old grey dots are gone.

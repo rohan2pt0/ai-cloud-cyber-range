@@ -8,7 +8,7 @@ a photographer's choice, not physics: the city lights and moonlight are brighten
 
 Run it only to change the picture (needs numpy, scipy and Pillow; none is needed to build or run the app):
     python3 tools/first_light.py fetch WORKDIR      the maps (about 20 MB)
-    python3 tools/first_light.py draw WORKDIR       dawn.png, icon-raw.png and icon.png (several minutes)
+    python3 tools/first_light.py draw WORKDIR       dawn.png, night.png, glow.png, icon-raw.png and icon.png (several minutes)
 """
 import sys
 from multiprocessing import Pool
@@ -116,7 +116,7 @@ def render(C,ss=1,exposure=1.,sun=1.,bloom=1.,seed=3,stars=1.):
     u=C.w/1440; rng=np.random.default_rng(seed)
     if stars:
         n=int(1500*C.w*C.h/(1440*3200)); m=np.zeros_like(lin); x=rng.integers(1,C.w-1,n); y=rng.integers(1,C.h-1,n); b=.012*(rng.random(n)+.004)**-.95; k=rng.random(n)[:,None]
-        m[y,x]=np.minimum(b,2.2)[:,None]*(np.array([1.,.86,.70])*k+np.array([.72,.84,1.])*(1-k)); m=gaussian_filter(m,(.62*u,.62*u,0))*2.0; yy,xx=np.mgrid[0:C.h,0:C.w]; j=S.sum(-1); sy,sx=((yy*j).sum()/j.sum(),(xx*j).sum()/j.sum()); lin+=m*((clear**3)*(1-np.exp(-(np.hypot(yy-sy,xx-sx)/(330*u))**2)))[...,None]*stars   # the glare hides the stars near the sun
+        m[y,x]=np.minimum(b,2.2)[:,None]*(np.array([1.,.86,.70])*k+np.array([.72,.84,1.])*(1-k)); m=gaussian_filter(m,(.62*u,.62*u,0))*2.0; yy,xx=np.mgrid[0:C.h,0:C.w]; j=S.sum(-1); sy,sx=((yy*j).sum()/j.sum(),(xx*j).sum()/j.sum()) if j.any() else (-1e6,-1e6); lin+=m*((clear**3)*(1-np.exp(-(np.hypot(yy-sy,xx-sx)/(330*u))**2)))[...,None]*stars   # the glare hides the stars near the sun
     # a camera's eye: the sun is thousands of times brighter than the Earth, so the lens spreads a little of it
     HD=S*900*sun; g=lambda a,s:gaussian_filter(a,(s*u,s*u,0),truncate=5)
     W=HD.mean(-1,keepdims=True)*np.ones(3); halo=(g(W,5)*.16+g(W,15)*.10*np.array([1.,.93,.80])+g(W,42)*.10*np.array([1.,.80,.52])+g(W,110)*.10*np.array([1.,.66,.36])+g(W,260)*.11*np.array([.50,.62,1.])+g(W,520)*.10*np.array([.16,.40,1.25]))*HD.sum()/max(W.sum(),1e-9)
@@ -158,7 +158,12 @@ def melt(name, out, bg=(5, 7, 14), a=.25, b=.425):
 def draw():
     C = cam(1440, 3120, 17.5, 64.5, 1150, 84, 50, .545, sun_up=.42)
     C.city, C.moon, C.air = 1.15, .022, 3.
-    save(render(C, 2, exposure=1.7), "dawn.png")
+    save(render(C, 2, exposure=1.7), "dawn.png")             # first-light.webp
+    # the same place before sunrise: night (first-night.webp), then the first bead of sun (first-glow.webp)
+    for up, sun, name in ((-7, 0, "night.png"), (-.05, 1, "glow.png")):
+        C = cam(1440, 3120, 17.5, 64.5, 1150, 84, 50, .545, sun_up=up)
+        C.city, C.moon, C.air = 1.15, .022, 3.
+        save(render(C, 1, exposure=1.7, sun=sun, bloom=sun), name)
     C = cam(1024, 1024, 20, 70, 2600, 85, 70, .40, sun_x=9, sun_up=.85, roll=-18)
     C.city, C.moon, C.air = 2.2, .036, 7.
     save(render(C, 2, exposure=2.0, stars=0, bloom=1.7, sun=1.5), "icon-raw.png")

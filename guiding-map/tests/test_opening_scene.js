@@ -1,5 +1,5 @@
 // test_opening_scene (owner 2026-12-24: the first seconds showed a still logo): the scene paints before the app exists, lets the
-// sun rise once a day and adds no wait after that, lights a point for each small thing done today, tells nothing when the app is locked, and always leaves.
+// sun rise on every open (slower on the first of a day; owner 2026-12-25: "without any graphics or animation as expected"), lights a point for each small thing done today, tells nothing when the app is locked, and always leaves.
 const fs = require("fs"), path = require("path"), { JSDOM } = require("jsdom");
 let P = 0, F = 0; const ok = (n, c, d) => { if (c) P++; else { F++; console.log("FAIL " + n + (d !== undefined ? " :: " + d : "")); } };
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
@@ -13,6 +13,7 @@ function open(o) {   // the scene alone, as it is before the app has started
       if (o.done) w.localStorage.setItem("sovS", JSON.stringify({ daily: { "2026-12-25": o.done, "2026-12-24": ["ex", "mf", "fm"] } }));
       if (o.raw) w.localStorage.setItem("sovS", o.raw);
       if (o.seen) w.localStorage.setItem("gm_open_day", JSON.stringify(o.seen));
+      if (o.lang) w.localStorage.setItem("gm_lang", JSON.stringify(o.lang));
       if (o.calm) w.matchMedia = () => ({ matches: true });
       if (o.lock) w.localStorage.setItem("gm_lock", JSON.stringify(o.lock));
     } }).window;
@@ -21,11 +22,18 @@ const el = (w) => w.document.getElementById("gmOpen"), lit = (w) => w.document.q
 const until = (f, then, n) => { if (f() || (n || 0) > 200) return then(); setTimeout(() => until(f, then, (n || 0) + 1), 50); };
 ok("it is small enough to paint at once", scene.length < 61000, scene.length);
 ok("it comes before the app's own styles and code", from > 0 && from < 30000, from);
-ok("it names no person and fetches only its own picture", !/fetch\(|https?:|sovP|url\((?!data:image\/webp|first-light\.webp)/.test(scene));
+ok("it names no person and fetches only its own picture", !/fetch\(|https?:|sovP|url\((?!data:image\/webp|first-(night|glow|light)\.webp)/.test(scene));
 ok("only transform and opacity move, so it is smooth while the app loads", !/@keyframes[^}]*\{[^}]*(width|height|top|left|dashoffset|filter)/.test(scene));
 ok("it is still for a person who asks for less motion", /prefers-reduced-motion:reduce\)\{#gmOpen/.test(scene));
-ok("it starts from the icon's own picture, which flies to the sun of the full view", !!el(open({})).querySelector("img.orb + .v .dawn") && /px$/.test(el(open({})).style.getPropertyValue("--x")));
-ok("no point is lit before anything is done", lit(open({})) === 0);
+ok("it starts in the dark the phone's icon screen ends in, then night, first bead, sunrise: one place, one shot", [...el(open({})).querySelectorAll(".v > i")].map((x) => x.className).join() === "night,glow,dawn" && /#gmOpen \.v>i\{opacity:0/.test(scene) && !el(open({})).querySelector("img"));
+ok("a small night picture is in the page itself, so there is something to see before any file is read", /\.night\{background-image:url\(first-night\.webp\),url\(data:image\/webp/.test(scene));
+ok("the screen size is set before the scene, so the sun lands in the right place on a phone", html.indexOf('name="viewport"') > 0 && html.indexOf('name="viewport"') < from && html.split('name="viewport"').length === 2);
+const hello = (h, l) => { const w = open({ h, lang: l }); return el(w).querySelector(".hi").textContent; };
+ok("it greets by the hour", hello(8) === "Good morning" && hello(14) === "Good afternoon" && hello(21) === "Good evening", hello(8));
+ok("and in the app's language", hello(8, "mr") === "\u0928\u092e\u0938\u094d\u0915\u093e\u0930" && hello(8, "gu") === "\u0aa8\u0aae\u0ab8\u0acd\u0aa4\u0ac7");
+{ const w = open({}), bar = () => w.document.querySelector("meta[name=theme-color]"); ok("the phone's bars are dark while it plays", bar() && bar().content === "#05070e" && w.document.documentElement.classList.contains("gm-opening"));
+  el(w).click(); ok("and are given back when it ends", !bar() && !w.document.documentElement.classList.contains("gm-opening")); }
+ok("no point shows before anything is done, so it never looks like a loader", el(open({})).querySelectorAll(".lamp").length === 0);
 ok("a point for each small thing done today, other habits not counted", lit(open({ done: ["ex", "fm", "read"] })) === 2);
 ok("a locked app shows no point lit", lit(open({ done: ["ex", "mf", "fm"], lock: { v: 1 } })) === 0);
 ok("a lock that is off does not hide them", lit(open({ done: ["ex"], lock: { off: true } })) === 1);
@@ -35,8 +43,8 @@ const ready = (w) => { const n = w.document.createElement("div"); n.id = "gmNav"
 const first = open({}), stale = open({ seen: "2026-12-24" });
 ok("the first open of a day plays the sunrise, and the day is remembered", !el(first).classList.contains("again") && JSON.parse(first.localStorage.getItem("gm_open_day")) === "2026-12-25");
 ok("yesterday's does not count", !el(stale).classList.contains("again"));
-ok("a later open that day has the sun up from the first frame", el(open({ seen: "2026-12-25" })).classList.contains("again") && /\.again \.orb\{animation:none\}#gmOpen\.again \.v[^{]*\{animation:gmoIn \.22s/.test(scene));
-ok("less motion: the sun is simply up", el(open({ calm: true })).classList.contains("again"));
+ok("a later open that day plays the same sunrise, shorter", el(open({ seen: "2026-12-25" })).classList.contains("again") && /#gmOpen\.again\{--k:\.\d+s\}/.test(scene) && !/\.again[^{]*\{[^}]*animation:none/.test(scene));
+ok("less motion: the sun is simply up", /prefers-reduced-motion:reduce\)\{#gmOpen,#gmOpen \*\{animation:none!important[^}]*\}#gmOpen \.v>i,#gmOpen \.name\{opacity:1\}/.test(scene));
 ready(first);
 const w = open({ seen: "2026-12-25" }), tap = open({});
 tap.document.getElementById("gmOpen").click();
@@ -47,7 +55,7 @@ setTimeout(() => {
   el(first).querySelector(".name").dispatchEvent(new first.Event("animationend"));
   ready(w);
   until(() => !el(w), () => {
-    ok("a later open leaves as soon as the first screen is ready", !el(w));
+    ok("a later open leaves once its short sunrise is over and the first screen is ready", !el(w));
     until(() => !el(first), () => ok("the first open leaves once the sun is up", !el(first)));
     const stuck = open({});   // the app never starts: the scene must not hide the boot guard's own message
     until(() => !el(stuck), () => { ok("it always leaves, even when the app cannot start", !el(stuck));

@@ -13,7 +13,7 @@ const SHELL = [
   "./light-192.png",
   "./light-512.png",
   "./light-badge.png",
-  "./first-light.webp"
+  "./first-light.webp", "./first-night.webp", "./first-glow.webp"
 ];
 
 // ---- Access-aware install: never let a redirect poison the precache ----
