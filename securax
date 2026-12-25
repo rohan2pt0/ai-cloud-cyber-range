@@ -1354,6 +1354,11 @@ EOF2
     #   ./securax privacy check | add "Name"
     shift; exec python3 "$ROOT/governance/private_names.py" "${@:-check}"
     ;;
+  copyproof)
+    # Proof that code is ours, and a fair test of whether other code was copied from it (LICENSING.md). Offline; proves, does not prevent.
+    #   ./securax copyproof seal [--out FILE] | verify FILE | compare PATH | newkey | check PATH | search [--n 8]
+    shift; exec python3 "$ROOT/governance/copyproof.py" "${@:-seal}"
+    ;;
   dispatch)
     # What runs next, on the cheapest rung that can do it, within the budgets; GitHub runs it every hour (doc 140).
     #   ./securax dispatch [plan|status] [--json]
@@ -2631,6 +2636,7 @@ BUILD & KEEP IT HEALTHY
   verify         run every check                      fitness / gameday   measured promises; real failure drills
   impact         what a change can affect             diffcheck / forge / autobench   catch cheating; prove the tests test; measure models
   lessons        what earlier work taught             config / privacy   brand values in one file; names that must never be published
+  copyproof      proof that this code is ours, and whether other code was copied from it
   ready          READY when the estate answers        support-packet     one scrubbed zip for a bug report
   jewels         the crown jewels: what SecuRAX cannot lose, how exposed each is today, and the next step, worst first
   environment    set your phone and accounts so the good path is the default, then forget it (grayscale at night, autopay, pay-yourself-first)

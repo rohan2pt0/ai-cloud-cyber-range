@@ -77,6 +77,14 @@ jobs:
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && (vars.SITE_PAGES == 'true' || vars.DOCS_PAGES == 'true')
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf  # v5
         with: { path: _ghpages }
+      # The owner's hidden marks (governance/copyproof.py): added to the published pages only, so they are never in this repository.
+      # Without the secret COPY_MARK_KEY nothing changes. Never blocks a publish: an unmarked page is better than none.
+      - name: "Owner's marks in the published apps"
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          COPY_MARK_KEY: ${{ secrets.COPY_MARK_KEY }}
+        run: python3 governance/copyproof.py mark website/app/index.html
       # Second static host (queue second-static-host): the SAME built website/ folder also goes to Cloudflare Pages, so
       # GitHub Pages is not the only place the site lives. Without both secrets it logs one line and succeeds; a failure
       # here never fails the docs job (continue-on-error). Needs CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages > Edit)

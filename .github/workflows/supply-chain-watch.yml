@@ -21,6 +21,20 @@ jobs:
       - run: python3 tools/vuln_check.py | tee -a "$GITHUB_STEP_SUMMARY"
         shell: bash        # with pipefail, so a hole turns the job red
 
+  # Are our own sentences in someone else's public repository? A different handful each week (governance/copyproof.py). Red when a
+  # person should look, and red too when the search did not really answer.
+  copies:
+    if: github.event.schedule != '23 5 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with: { persist-credentials: false }
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 governance/copyproof.py watch | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
   watch:
     if: github.event.schedule != '23 5 * * *'
     runs-on: ubuntu-latest

@@ -94,6 +94,7 @@ jobs:
           if grep -l '{{REPO_SLUG}}' dist/install.sh dist/install.ps1; then echo "::error::installer not rendered"; exit 1; fi
           cp "sbom-${TAG}.cdx.json" dist/
           cp "sbom-source-${TAG}.cdx.json" dist/
+          python3 governance/copyproof.py seal --out "dist/code-seal-${TAG}.json"   # signed below: dated proof that this code was ours
           (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
       - name: Build provenance (signed, verifiable)
         id: attest
