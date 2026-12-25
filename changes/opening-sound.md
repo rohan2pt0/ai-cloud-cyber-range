@@ -1,0 +1,1 @@
+The opening is smoother and has a sound: the film plays at 60 frames a second at its own pace, lighter on a phone, and a soft chord of our own opens as the sun breaks (Settings, Opening sound, turns it off).

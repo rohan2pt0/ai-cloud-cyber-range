@@ -14,6 +14,8 @@ function open(o) {   // the scene alone, as it is before the app has started
       if (o.raw) w.localStorage.setItem("sovS", o.raw);
       if (o.seen) w.localStorage.setItem("gm_open_day", JSON.stringify(o.seen));
       if (o.lang) w.localStorage.setItem("gm_lang", JSON.stringify(o.lang));
+      if (o.mute) w.localStorage.setItem("gm_open_sound", "false");
+      if (o.sound) w.HTMLMediaElement.prototype.play = function () { o.sound.push(this.src); };
       if (o.calm) w.matchMedia = () => ({ matches: true });
       if (o.lock) w.localStorage.setItem("gm_lock", JSON.stringify(o.lock));
     } }).window;
@@ -22,19 +24,24 @@ const el = (w) => w.document.getElementById("gmOpen"), lit = (w) => w.document.q
 const until = (f, then, n) => { if (f() || (n || 0) > 200) return then(); setTimeout(() => until(f, then, (n || 0) + 1), 50); };
 ok("it is small enough to paint at once", scene.length < 61000, scene.length);
 ok("it comes before the app's own styles and code", from > 0 && from < 30000, from);
-ok("it names no person and fetches only its own picture", !/fetch\(|https?:|sovP|url\((?!data:image\/webp|first-(night|glow|light)\.webp)|\.src="(?!first-light\.webm)/.test(scene));
+ok("it names no person and fetches only its own picture", !/fetch\(|https?:|sovP|url\((?!data:image\/webp|first-(night|glow|light)\.webp)|\.src="(?!first-light\.mp3)/.test(scene));
 ok("only transform and opacity move, so it is smooth while the app loads", !/@keyframes[^}]*\{[^}]*(width|height|top|left|dashoffset|filter)/.test(scene));
 ok("it is still for a person who asks for less motion", /prefers-reduced-motion:reduce\)\{#gmOpen/.test(scene));
 { const w = open({}), v = el(w).querySelector("video.film"), go = (n) => v.dispatchEvent(new w.Event(n));
-  ok("the film is the opening: silent, inside the page, from our own files", !!v && v.muted && v.hasAttribute("playsinline") && /\/first-light\.webm$/.test(v.src) && !v.hasAttribute("controls"));
+  ok("the film is the opening: silent, inside the page, from our own files", !!v && v.muted && v.hasAttribute("playsinline") && /\/first-light(-phone)?\.webm$/.test(v.src) && !v.hasAttribute("controls"));
   ok("nothing else moves until the film starts", !/\b(on|pics)\b/.test(el(w).className)); go("playing");
   ok("when it plays, the pictures stay away", el(w).classList.contains("on") && !el(w).classList.contains("pics")); go("error");
   ok("a late hiccup does not start a second sunrise", !el(w).classList.contains("pics")); }
 { const w = open({}); el(w).querySelector("video").dispatchEvent(new w.Event("error"));
   ok("a phone that cannot play it gets the sunrise in pictures", el(w).classList.contains("pics") && !el(w).querySelector("video")); }
-{ const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8"), file = fs.readFileSync(path.join(__dirname, "..", "first-light.webm"));
-  ok("the film is kept on the device and served from there first", /"\.\/first-light\.webm"/.test(sw) && /first-\(light\|night\|glow\)/.test(sw) && /status: 206/.test(sw));
-  ok("the film is light enough for a phone (2.5 MB at most)", file.length < 2.5e6 && file.length > 1e5, file.length); }
+{ const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8"), size = (n) => fs.statSync(path.join(__dirname, "..", n)).size;
+  ok("the film is kept on the device and served from there first", /"\.\/first-light-phone\.webm", "\.\/first-light\.mp3"/.test(sw) && /first-\(light\|light-phone\|night\|glow\)/.test(sw) && /status: 206/.test(sw));
+  ok("film and sound are light: 1.6 MB on a phone, 3 MB on a wide screen, 80 KB of sound at most", size("first-light-phone.webm") < 1.6e6 && size("first-light.webm") < 3e6 && size("first-light.mp3") < 8e4, size("first-light-phone.webm"));
+  ok("the film plays at its own pace, never sped up", !/playbackRate/.test(scene)); }
+{ const heard = (o) => { const plays = []; const w = open(Object.assign({ sound: plays }, o)), v = el(w).querySelector("video"); if (v) v.dispatchEvent(new w.Event("playing")); return plays.filter((x) => /mp3/.test(x)).length; };
+  ok("the sound starts with the film", heard({}) === 1);
+  ok("off in Settings is silent", heard({ mute: true }) === 0);
+  ok("less motion is silent too", heard({ calm: true }) === 0); }
 ok("it starts in the dark the phone's icon screen ends in, then night, first bead, sunrise: one place, one shot", [...el(open({})).querySelectorAll(".v > i")].map((x) => x.className).join() === "night,glow,dawn" && /#gmOpen \.v>i\{opacity:0/.test(scene) && !el(open({})).querySelector("img"));
 ok("a small night picture is in the page itself, so there is something to see before any file is read", /\.night\{background-image:url\(first-night\.webp\),url\(data:image\/webp/.test(scene));
 ok("the screen size is set before the scene, so the sun lands in the right place on a phone", html.indexOf('name="viewport"') > 0 && html.indexOf('name="viewport"') < from && html.split('name="viewport"').length === 2);

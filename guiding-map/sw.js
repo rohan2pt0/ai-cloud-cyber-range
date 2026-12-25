@@ -13,7 +13,7 @@ const SHELL = [
   "./light-192.png",
   "./light-512.png",
   "./light-badge.png",
-  "./first-light.webp", "./first-night.webp", "./first-glow.webp", "./first-light.webm"
+  "./first-light.webp", "./first-night.webp", "./first-glow.webp", "./first-light-phone.webm", "./first-light.mp3"
 ];
 
 // ---- Access-aware install: never let a redirect poison the precache ----
@@ -110,9 +110,9 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // The opening film and its pictures: from the device first, so the sunrise starts at once and never waits for a network. Each
+  // The opening film, its pictures and its sound: from the device first, so the sunrise starts at once and never waits for a network. Each
   // build has its own cache, so a new film arrives with a new build.
-  if (/\/first-(light|night|glow)\.web[mp]$/.test(url.pathname)) { e.respondWith(opening(url.href, req.headers.get("range"))); return; }
+  if (/\/first-(light|light-phone|night|glow)\.(web[mp]|mp3)$/.test(url.pathname)) { e.respondWith(opening(url.href, req.headers.get("range"))); return; }
 
   e.respondWith(
     fetch(new Request(req, { credentials: "same-origin", redirect: "follow", cache: "no-cache" }))   // revalidate: skip the browser's heuristic freshness

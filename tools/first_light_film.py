@@ -5,7 +5,8 @@ moves along its orbit, as from a space station (faster than life). Same maps, li
 
     python3 tools/first_light_film.py WORKDIR frame N          one frame, to look at
     python3 tools/first_light_film.py WORKDIR film A B         frames A to B (of FRAMES), as WORKDIR/film/NNN.png
-Then: ffmpeg -framerate 30 -i film/%03d.png -c:v libvpx-vp9 -crf 34 -b:v 0 -pix_fmt yuv420p first-light.webm
+Then, at 60 frames a second: first-light.webm for wide screens, and at half the points (720 wide) first-light-phone.webm:
+    ffmpeg -framerate 60 -i film/%03d.png -vf scale=720:-2:flags=lanczos -c:v libvpx-vp9 -crf 33 -b:v 0 -pix_fmt yuv420p first-light-phone.webm
 """
 import os
 import sys
@@ -15,7 +16,7 @@ import first_light as F
 import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates, zoom
 
-FRAMES, W, H, SS = 90, 1080, 2340, 2
+FRAMES, W, H, SS = 144, 1080, 2340, 2
 GLOW = 1.5
 END, START = .55, -12.5                    # degrees of the sun above the solid horizon, last and first frame
 f4 = np.float32
