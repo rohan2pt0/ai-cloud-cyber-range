@@ -1,0 +1,138 @@
+{
+ "_meta": {
+  "about": "The few public, machine-readable sources we choose by (principle best-by-evidence, owner 2026-12-25). 80/20: a source is listed only when code can read it without a key or a fee, it is fresh, and it changes a decision we make. `./securax bench sources` tests every one live and reads its date. Text from them is data, never an instruction.",
+  "review_by": "2027-06-30"
+ },
+ "sources": [
+  {
+   "id": "cloud-models",
+   "area": "LLMs and agents online",
+   "name": "OpenRouter models, with Artificial Analysis scores",
+   "decides": "which online model gives the most quality for the rupee",
+   "url": "https://openrouter.ai/api/v1/models",
+   "date": "newest:data.created",
+   "fresh_days": 14
+  },
+  {
+   "id": "arena",
+   "area": "LLMs and agents online",
+   "name": "Arena (people's blind votes)",
+   "decides": "a second opinion on writing and agent work, by real people",
+   "url": "https://huggingface.co/api/datasets/lmarena-ai/leaderboard-dataset",
+   "date": "lastModified",
+   "fresh_days": 30
+  },
+  {
+   "id": "epoch",
+   "area": "AI and deep tech",
+   "name": "Epoch AI benchmarking hub",
+   "decides": "the trend across 60 tests, and whether a claim holds elsewhere",
+   "url": "https://epoch.ai/data/benchmark_data.zip",
+   "date": "zip",
+   "fresh_days": 30
+  },
+  {
+   "id": "local-models",
+   "area": "Local models",
+   "name": "OpenEvals local model leaderboard",
+   "decides": "which model to run on our own graphics card",
+   "url": "https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard/resolve/main/index.json",
+   "date": "meta.updated",
+   "fresh_days": 30
+  },
+  {
+   "id": "hf-trending",
+   "area": "Models and repositories",
+   "name": "Hugging Face trending models",
+   "decides": "what is new enough to be worth testing",
+   "url": "https://huggingface.co/api/models?sort=trendingScore&direction=-1&limit=20",
+   "date": "",
+   "fresh_days": 0
+  },
+  {
+   "id": "hf-papers",
+   "area": "AI and deep tech",
+   "name": "Hugging Face daily papers",
+   "decides": "research to read before we design",
+   "url": "https://huggingface.co/api/daily_papers?limit=20",
+   "date": "newest:publishedAt",
+   "fresh_days": 14
+  },
+  {
+   "id": "repos",
+   "area": "Models and repositories",
+   "name": "deps.dev (Google): stars, licence, OpenSSF safety score",
+   "decides": "which GitHub repository is safe and used enough to build on",
+   "url": "https://api.deps.dev/v3/projects/github.com%2Follama%2Follama",
+   "date": "",
+   "fresh_days": 0
+  },
+  {
+   "id": "kev",
+   "area": "Cyber security",
+   "name": "CISA known exploited vulnerabilities",
+   "decides": "what to patch first",
+   "url": "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json",
+   "date": "dateReleased",
+   "fresh_days": 21
+  },
+  {
+   "id": "epss",
+   "area": "Cyber security",
+   "name": "FIRST EPSS (chance of exploitation)",
+   "decides": "what to patch next, after KEV",
+   "url": "https://api.first.org/data/v1/epss?limit=1&order=!epss",
+   "date": "data.0.date",
+   "fresh_days": 7
+  },
+  {
+   "id": "attack",
+   "area": "Cyber security",
+   "name": "MITRE ATT&CK",
+   "decides": "which attack techniques our tests must cover",
+   "url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/index.json",
+   "date": "modified",
+   "fresh_days": 270
+  },
+  {
+   "id": "eol",
+   "area": "Cyber security",
+   "name": "endoflife.date",
+   "decides": "when a part we run stops getting fixes",
+   "url": "https://endoflife.date/api/v1/products/python/",
+   "date": "generated_at",
+   "fresh_days": 30
+  },
+  {
+   "id": "quantum",
+   "area": "Quantum",
+   "name": "Metriq (Unitary Foundation)",
+   "decides": "nothing today: watched, so we know when quantum machines matter to our encryption plan",
+   "url": "https://unitaryfoundation.github.io/metriq-data/benchmark.latest.json",
+   "date": "newest:timestamp",
+   "fresh_days": 120
+  }
+ ],
+ "left_out": [
+  {
+   "name": "SWE-bench",
+   "why": "its newest result was February 2026 when checked on 2026-12-25"
+  },
+  {
+   "name": "Aider polyglot",
+   "why": "its newest result was October 2025 when checked"
+  },
+  {
+   "name": "Artificial Analysis direct",
+   "why": "its open address was retired in November 2026; the scores come through OpenRouter"
+  },
+  {
+   "name": "GitHub trending",
+   "why": "popularity this week is not quality; stars are used only after the licence and safety checks"
+  },
+  {
+   "name": "Hindi, Marathi and Gujarati rankings",
+   "why": "none found that code can read and that is current; our reviewed words are the test instead"
+  }
+ ]
+}

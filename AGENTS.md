@@ -24,7 +24,8 @@ week beats a new feature. Held by `governance/tests/test_effort_by_numbers.py` a
 
 **Then, pick by evidence (`best-by-evidence`, owner 2026-12-25).** Any choice with a published measure (a model, a tool, a plan) goes
 through one rule, `governance/best_fit.py`: keep only what nothing else beats on both gain and cost, drop what does not fit our limit,
-take the best of the rest, the cheapest inside its margin of error, then prove it on our own work. Held by `governance/tests/test_best_fit.py`.
+take the best of the rest, the cheapest inside its margin of error, then prove it on our own work. The sources are in
+`governance/evidence.json` (`./securax bench best sources` tests them live); a repository passes licence and safety before stars. Held by `governance/tests/test_best_fit.py`.
 
 The principles behind it:
 - **Purpose (ikigai):** what they love, are good at, are valued for and the world needs. The Life OS wheel, OKRs and career

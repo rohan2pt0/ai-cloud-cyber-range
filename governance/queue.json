@@ -5625,6 +5625,19 @@
         3,
         4
       ]
+    },
+    {
+      "id": "best-weekly",
+      "ask": "Owner 2026-12-25: always use the best, from live leaderboards and the best repositories",
+      "added": "2026-12-25",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "The rule and the sources are built (governance/best_fit.py, governance/evidence.json). Next: once a week the supply-chain-watch workflow runs `best_fit sources` and the picks for each need, compares them with last week's, and says something only when a pick changed or a source went stale; a switch still needs a pass on our own tasks. Then the builders' ladder in governance/budget.json reads its order from `cloud --need coding` (queue model-table).",
+      "rre": [
+        2,
+        3,
+        4
+      ]
     }
   ]
 }

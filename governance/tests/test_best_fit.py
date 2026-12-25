@@ -67,3 +67,59 @@ def test_the_rule_is_written_down_and_named_in_every_brief():
     assert "best-by-evidence" in ids and "`best-by-evidence`" in (ROOT / "AGENTS.md").read_text(encoding="utf-8")
     src = (ROOT / "lifecycle" / "brief.py").read_text(encoding="utf-8")
     assert src.count("EVIDENCE") >= 2
+
+
+def online(name, score, usd, **more):
+    return {"id": name, "pricing": {"prompt": str(usd / 1e6), "completion": str(usd / 1e6)}, "is_open_weight": False,
+            "benchmarks": {"artificial_analysis": {"cyber_index": score}}, **more}
+
+
+def test_online_models_are_compared_on_the_need_and_the_price():
+    data = {"data": [online("fake/dear", 65, 4), online("fake/close", 64, 1), online("fake/weak", 40, 0.1), online("fake/free", 90, 0),
+                     online("fake/gone", 99, 1, expiration_date="2026-12-01"), online("fake/bulk:batch", 80, 0.5),
+                     online("fake/unscored", None, 1), {"id": "fake/broken", "pricing": None}]}
+    rows = B.cloud(data, "cyber", today="2026-12-25")
+    assert sorted(names(rows)) == ["fake/close", "fake/dear", "fake/weak"]
+    assert B.pick(rows, 99)["name"] == "fake/close"                     # one point better is a tie: the cheaper one
+    assert "fake/bulk:batch" in names(B.cloud(data, "cyber", batch=True, today="2026-12-25"))
+    assert B.cloud(data, "cyber", only_open=True, today="2026-12-25") == []
+
+
+def test_a_repository_passes_licence_and_safety_before_stars():
+    good = {"starsCount": 900, "license": "MIT", "scorecard": {"overallScore": 7.1}}
+    assert B.repo("a/b", good)["why"] == []
+    assert B.repo("a/b", {**good, "license": "", "starsCount": 90000})["why"] == ["no clear open licence"]
+    assert "weak safety" in B.repo("a/b", {**good, "scorecard": {"overallScore": 2.0}})["why"][0]
+    assert B.repo("a/b", {**good, "starsCount": 12})["why"]
+
+
+def test_a_source_tells_its_own_date():
+    raw = json.dumps({"dateReleased": "2026-12-23T10:00", "data": [{"date": "2026-12-24", "created": 1798070400}], "meta": [{"label": "updated", "value": "2026-12-25 00:50"}]}).encode()
+    assert B.when({"date": "dateReleased"}, raw) == "2026-12-23"
+    assert B.when({"date": "data.0.date"}, raw) == "2026-12-24"
+    assert B.when({"date": "meta.updated"}, raw) == "2026-12-25"
+    assert B.when({"date": "newest:data.created"}, raw) == "2026-12-24"
+    assert B.when({"date": ""}, raw) == ""
+
+
+def test_a_stale_or_dead_source_is_said(monkeypatch, tmp_path, capsys):
+    one = {"name": "Fake board", "decides": "nothing", "url": "https://x.example", "date": "d", "fresh_days": 30}
+    (tmp_path / "e.json").write_text(json.dumps({"sources": [one]}))
+    monkeypatch.setattr(B, "EVIDENCE", tmp_path / "e.json")
+    monkeypatch.setattr(B, "fetch", lambda url: b'{"d": "2025-01-01"}')
+    assert B.sources() == 1 and "old: 2025-01-01" in capsys.readouterr().out
+
+    def dead(url):
+        raise OSError("gone")
+    monkeypatch.setattr(B, "fetch", dead)
+    assert B.sources() == 1 and "down" in capsys.readouterr().out
+
+
+def test_every_source_earns_its_place():
+    d = json.loads((ROOT / "governance" / "evidence.json").read_text(encoding="utf-8"))
+    ids = [s["id"] for s in d["sources"]]
+    assert len(ids) == len(set(ids)) <= 15                              # the vital few
+    for s in d["sources"]:
+        assert s["url"].startswith("https://") and s["decides"] and s["area"] and (s["date"] or not s["fresh_days"])
+        assert not any(w in s["url"].lower() for w in ("key=", "token="))
+    assert all(x["why"] for x in d["left_out"])
