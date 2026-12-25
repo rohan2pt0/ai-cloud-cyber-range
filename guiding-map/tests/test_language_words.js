@@ -32,10 +32,16 @@ async function app(lang, name) {
   const h = await app("hi"), g = await app("gu"), e = await app("en");
   const same = (w, l, want) => { const o = Object.keys(want).filter((k) => w.gmT(k) !== want[k]); ok(l + ": the hub and the bar say the reviewed words", !o.length, o.map((k) => k + "=" + w.gmT(k)).join(", "));
     ok(l + ": the bottom bar has no English left", !/[A-Za-z]/.test(w.document.getElementById("gmNav").textContent), w.document.getElementById("gmNav").textContent); };
-  same(h, "Hindi", { Move: "हलचल", Wheel: "जीवन संतुलन", Shield: "सुरक्षा", Commit: "वादे", "Health Cal": "जाँच", Home: "घर", Ops: "संचालन", Notes: "नोट्स", "Later (12)": "बाद में (१२)" });
+  same(h, "Hindi", { Move: "व्यायाम", Wheel: "जीवन संतुलन", Shield: "सुरक्षा", Commit: "वादे", "Health Cal": "जाँच", Home: "घर", Ops: "संचालन", Notes: "नोट्स", "Later (12)": "बाद में (१२)" });
   same(g, "Gujarati", { Move: "હલનચલન", Wheel: "જીવન સંતુલન", Shield: "રક્ષણ", Commit: "વચનો", "Health Cal": "તપાસ", Home: "ઘર", Ops: "કામકાજ", Notes: "નોંધો", "Later (12)": "પછી (૧૨)" });
   ok("an insider word with no translation shows its plain English name, never itself", h.gmT("Exposed") === "Not covered" || /[\u0900-\u097F]/.test(h.gmT("Exposed")), h.gmT("Exposed"));
   ok("English is as it was", e.gmT("Later (12)") === "Later (12)" && e.gmLocale() === undefined && /Three small things today/.test(e.document.body.textContent));
+  // a sentence the language has is shown whole: the next step on Today is not cut by its glossary word
+  const EN = "Password manager installed, every password unique and 16+ characters", MRS = "पासवर्ड मॅनेजर लावला, प्रत्येक पासवर्ड वेगळा आणि 16+ अक्षरांचा";
+  const card = (w) => [...w.document.querySelectorAll("#sections .gm-t2-t")].map((e) => e.textContent.replace("?", "")).join("|");
+  ok("the made-up person meets that step", card(e).includes(EN) && !!e.document.querySelector("#sections .gm-t2-t .gm-term"), card(e));
+  m.GM_I18N.mr.strings[EN] = MRS; m.goTab("today"); await sleep(400);
+  ok("a translated sentence is never cut by a glossary word", card(m).includes(MRS) && !m.document.querySelector("#sections .gm-t2-t .gm-term"), card(m));
   const x = await app("mr", "$& <b>A</b>");
   ok("a name with odd characters is shown as text", !x.document.querySelector("#sections h2 b"));
   const mixed = [m, h, g].map((w) => [...w.document.querySelectorAll("#sections .gm-term")].filter((e) => /[^\x00-\x7F\u2010-\u2122]/.test(e.firstChild.textContent)

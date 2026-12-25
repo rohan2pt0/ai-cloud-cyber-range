@@ -40,7 +40,7 @@ setTimeout(() => {
   ok("finishing saves the stage and every answer", fa.stage === "student" && fa.salaried === false && fa.business === false
     && fa.partner === false && fa.kids === false && fa.home === false && fa.parents === false, JSON.stringify(fa));
   ok("finishing closes the sheet and marks it done", !sheet() && JSON.parse(wa.localStorage.getItem("gm_mine_done")) === true);
-  ok("finishing shows the one next step", /Your Life OS now fits you/.test((da.getElementById("gmToast") || {}).textContent || ""), (da.getElementById("gmToast") || {}).textContent);
+  ok("finishing shows the one next step", /Your Guiding Map now fits you/.test((da.getElementById("gmToast") || {}).textContent || ""), (da.getElementById("gmToast") || {}).textContent);
   wa.gmNavMore(true);
   const moreText = (da.getElementById("gmMoreSheet") || {}).textContent || "";
   ok("the More sheet no longer lists the Kids door", !/Kids/.test(moreText), moreText);

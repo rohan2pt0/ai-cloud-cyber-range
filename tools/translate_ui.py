@@ -141,6 +141,7 @@ SCAN_JS = r"""() => { const own = /Zzfake/, out = new Set();
   const norm = (t) => { t = t.replace(/\s+/g, ' ').trim(); const m = t.match(/^([^0-9]*)([0-9]{1,4})([^0-9]*)$/);
     return m && /\(\d+\)|^\d+ |more\)/.test(t) ? m[1] + '{n}' + m[3] : t; };
   const add = (t) => { t = norm(t); if (/[A-Za-z]{2}/.test(t) && !own.test(t) && t.length <= 400 && !/https?:|[₹$€£]\s?\d/.test(t) && (t.match(/\d/g) || []).length < 5) out.add(t); };
+  document.querySelectorAll('.gm-term').forEach((e) => { const p = e.parentNode; p.replaceChild(document.createTextNode(e.firstChild ? e.firstChild.textContent : ''), e); p.normalize(); });   // whole sentences
   const w = document.createTreeWalker(document.body, 4); let n;
   while ((n = w.nextNode())) { const p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA|OPTION|CODE|PRE)$/.test(p.tagName)) continue;
     const beside = [n.previousSibling, n.nextSibling].some((s) => s && (s.nodeType === 3 || /^(B|I|EM|STRONG|A|SPAN|SUP|SMALL)$/.test(s.nodeName)) && /[A-Za-z]{2}/.test(s.textContent));
