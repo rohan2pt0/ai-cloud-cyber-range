@@ -122,3 +122,21 @@ def test_nothing_here_reaches_the_network(monkeypatch):
     monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(AssertionError("network")))
     with pytest.raises(ValueError):
         cc.restore("http://plain.example", ROOT / "does-not-exist-here", KEY)
+
+
+def test_a_log_with_colour_codes_is_read_by_old_and_new_gh():
+    def new(path, *flags):
+        if "--allow-escape-sequences" not in flags:
+            raise RuntimeError("the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway")
+        return "log"
+
+    def old(path, *flags):
+        if flags:
+            raise RuntimeError("unknown flag: --allow-escape-sequences")
+        return "log"
+    assert ro.log(new, "x") == ro.log(old, "x") == "log"
+
+
+def test_the_outage_that_stopped_the_lint_twice_is_known():
+    assert ro.outage({"lint": "Fetching manifest data from https://raw.githubusercontent.com/x ...\n##[error]Failed to fetch manifest data: 503 Backend.max_conn reached"})
+    assert "ruff-action" not in "".join(p.read_text("utf-8") for p in WF.glob("*.yml")).replace("the ruff action", "")

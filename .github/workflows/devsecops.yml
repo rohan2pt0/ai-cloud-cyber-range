@@ -25,8 +25,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
-      - uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89  # v4.1.0
-        with: { version: "0.16.8" }
+      # From PyPI, which pip asks again by itself: the ruff action reads a list from another host first, and that host's
+      # "503, too busy" turned good changes red twice on 25 December 2026.
+      - run: python3 -m pip install --quiet --retries 8 "ruff==0.16.8"
       - name: Ruff lint (config in pyproject.toml)
         run: ruff check .
 
