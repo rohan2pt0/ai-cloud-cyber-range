@@ -1,0 +1,1 @@
+Nearly all of Guiding Map now reads in Marathi, Hindi and Gujarati. A model drafts the words, code checks numbers, script and the agreed glossary, and a second model checks the meaning; anything doubtful stays in English.

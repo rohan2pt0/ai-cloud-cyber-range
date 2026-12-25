@@ -52,6 +52,9 @@ UI_WORDS = set("screen screens page pages look looks design visual css style col
 EFFORT = ("Effort first (principle `effort-by-numbers`, governance/effort.json): say which group this helps and size the work to it: "
           "everyday working people 75%, people short of savings 15%, the wealthy 10% until their trigger is met; "
           "first-week usefulness before new features; a guess is labelled a guess")
+# a choice with a published measure is made by one rule, not by hype (principle best-by-evidence, owner 2026-12-25)
+EVIDENCE = ("Choosing a model, tool or plan? Principle `best-by-evidence` (governance/best_fit.py): the frontier of gain against cost from a "
+            "dated source, what fits our limit, the cheapest inside the margin of error, then proof on our own work")
 ALWAYS = ["`ruff check .` now; `./securax verify` once, last, into a file (it holds the full pytest; about 10 minutes, silent)",
           "`git add -A`, then `python3 -m lifecycle.fitness` (untracked files are invisible to it)",
           "a line in CHANGELOG.md under [Unreleased]; `python3 tools/readme_sync.py`",
@@ -139,7 +142,7 @@ def checks(files: list[str], task: str = "") -> list[str]:
     if any(re.search(UI_FILES, f) for f in files) or words(task) & UI_WORDS:
         seen.append(LOOK)
         seen.append(PATTERNS)
-    return [EFFORT] + seen + ALWAYS
+    return [EFFORT, EVIDENCE] + seen + ALWAYS
 
 
 def build(task: str) -> dict:

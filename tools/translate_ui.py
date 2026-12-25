@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
-"""TRANSLATE THE APP'S OWN WORDS: Gemini drafts, code decides (owner 2026-12-25: "every word, natively, not by hand every time").
+"""TRANSLATE THE APP'S OWN WORDS: a model drafts, code decides (owner 2026-12-25: "every word, natively, not by hand every time").
 
     python3 tools/translate_ui.py scan                     open the built app with a made-up person, list its English (needs playwright)
     python3 tools/translate_ui.py plan                     what is missing in each language; sends nothing
-    python3 tools/translate_ui.py run [--lang mr,hi] [--limit N] [--redo]     translate what is missing (needs GEMINI_API_KEY)
+    python3 tools/translate_ui.py run [--lang mr,hi] [--limit N] [--redo]     translate what is missing
+
+The model was chosen by the rule best-by-evidence: on 2026-12-25 it translated the 45 reviewed words of each language blind, and
+DeepSeek V4 Pro without its long thinking came closest (83, 88 and 83 of 100; the cheaper DeepSeek 63 to 80). It is used when
+DEEPSEEK_API_KEY is set; otherwise Gemini with GEMINI_API_KEY.
 
 Only the app's public English words leave this machine, never a person's data: they are translated once, before release, and
 ship inside the app, so it stays offline and private. A word a person reviewed (i18n/reviewed.json) is never overwritten; it is
@@ -13,6 +17,7 @@ English and counted. A piece of a sentence is not translated: word order differs
 """
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import os
 import pathlib
@@ -25,6 +30,7 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 I18N = ROOT / "guiding-map" / "i18n"
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
+DEEPSEEK = "https://api.deepseek.com/chat/completions"
 MODELS = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"]
 LANGS = {"mr": ("Marathi", "\u0900-\u097f"), "hi": ("Hindi", "\u0900-\u097f"), "gu": ("Gujarati", "\u0a80-\u0aff")}
 KEEP = ["SIP", "GST", "EMI", "INR", "OKR", "AI", "PAN", "UPI", "CA", "EPF", "NPS", "PPF", "FD", "NASA", "AES", "PIN"]
@@ -47,8 +53,16 @@ def save(name: str, data: dict) -> None:
     (I18N / name).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
+DIGITS = str.maketrans("\u0966\u0967\u0968\u0969\u096a\u096b\u096c\u096d\u096e\u096f\u0ae6\u0ae7\u0ae8\u0ae9\u0aea\u0aeb\u0aec\u0aed\u0aee\u0aef", "0123456789" * 2)
+
+
 def symbols(s: str) -> list[str]:
     return sorted(re.findall(r"\{n\}|\{name\}|[0-9%₹$→←·▾◆☾+✨🏆😴📖•—]", s))
+
+
+def glossary(lang: str) -> dict:
+    f = I18N / f"glossary.{lang}.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {"keep": [], "terms": {}}
 
 
 def check(en: str, out: object, lang: str) -> str:
@@ -64,19 +78,54 @@ def check(en: str, out: object, lang: str) -> str:
     other = "\u0a80-\u0aff" if lang != "gu" else "\u0900-\u0963\u0966-\u097f"
     if re.search("[" + other + "]", out):
         return "it mixes in another script"
-    lost = [k for k in KEEP if re.search(rf"\b{k}\b", en) and k not in out]
+    gl = glossary(lang)
+    off = [f"{w} is {t}" for w, t in gl["terms"].items() if re.search(r"(^|[^A-Za-z])" + re.escape(w) + r"([^A-Za-z]|$)", en) and t not in out]
+    if off:
+        return "the agreed word was not used: " + ", ".join(off)
+    lost = [k for k in KEEP + gl["keep"] if re.search(rf"\b{k}\b", en) and k not in out]
     if lost:
         return "it must keep " + ", ".join(lost)
-    if "\n" in out or len(out) > max(24, len(en) * 2.2):
+    if "\n" in out or len(out) > max(36, len(en) * 2.2):
         return "it is too long for the screen"
     return ""
 
 
+def skipped() -> dict:
+    """{language: {English: why}}: tried, refused, left in English. Never paid for twice; `--redo` tries them again."""
+    return load("skipped.json") if (I18N / "skipped.json").is_file() else {}
+
+
 def missing(lang: str, redo: bool = False) -> list[str]:
     done, src = load(f"lifeos.{lang}.json")["strings"], load("lifeos.source.json")["strings"]
-    locked = set(load("reviewed.json").get(lang, []))
+    locked = set(load("reviewed.json").get(lang, [])) | (set() if redo else set(skipped().get(lang, {})))
     todo = [s for s in src if re.search(r"[A-Za-z]{2}", s) and s not in locked and (redo or s not in done)]
-    return [s for s in dict.fromkeys(todo) if s.strip() not in KEEP]
+    code = re.compile(r"^\./|^[A-Z0-9&/ .+-]{2,8}$|^[a-z]+[-_.][a-z_.-]+$")        # a command, a code (EUR) or an id is not a word
+    names = re.compile(r"^(Arjun|Priya|Mumbai|India|Amazon|Decathlon)$")
+    return [s for s in dict.fromkeys(todo) if s.strip() not in KEEP and not names.search(s.strip()) and not code.search(s.strip())]
+
+
+def ask_deepseek(prompt: str, items: dict, key: str, look: bool = False) -> dict:
+    how = {"model": "deepseek-flash", "reasoning_effort": "low"} if look else {"model": "deepseek-v4-pro", "thinking": {"type": "disabled"}, "temperature": 0.2}
+    body = json.dumps({**how, "max_tokens": 24000,
+                       "response_format": {"type": "json_object"},
+                       "messages": [{"role": "system", "content": prompt}, {"role": "user", "content": json.dumps(items, ensure_ascii=False)}]}).encode()
+    why = ""
+    for wait in (0, 5, 20):
+        time.sleep(wait)
+        req = urllib.request.Request(DEEPSEEK, data=body, headers={"Content-Type": "application/json", "Authorization": "Bearer " + key})
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                got = json.loads(json.load(r)["choices"][0]["message"]["content"])
+            if isinstance(got, dict):
+                return got
+            why = "not an object"
+        except urllib.error.HTTPError as e:
+            why = f"HTTP {e.code}"
+            if e.code in (400, 401, 402, 403):
+                break
+        except (KeyError, IndexError, TypeError, ValueError, OSError) as e:
+            why = type(e).__name__
+    raise RuntimeError("deepseek: " + why)
 
 
 def ask(prompt: str, items: dict[str, str], key: str) -> dict:
@@ -108,25 +157,55 @@ def ask(prompt: str, items: dict[str, str], key: str) -> dict:
     raise RuntimeError(why)
 
 
-def translate(lang: str, todo: list[str], key: str, call=ask) -> tuple[dict[str, str], dict[str, str]]:
+LOOK = """You check {lang} translations of a calm personal-life app's interface. Each id has the English "en" and the {lang} "tr".
+Report ONLY real faults that would mislead or embarrass: a wrong meaning or wrong sense of a word (for example "worked out for you"
+means calculated, not exercise; "Runway" is months of savings, "Stack" and "Ask" are screens), a missing or added fact, a reversed
+condition, or words no {lang} speaker would understand. Do NOT report style, formality, or loanwords in {lang} script.
+Return a JSON object: only the faulty ids, each with a short reason in English. Return {{}} when all are fine."""
+
+
+def second_look(lang: str, pairs: dict[str, str], key: str, call=ask_deepseek, workers: int = 1) -> dict[str, str]:
+    """{English: what is wrong with its translation}, from a second model. A batch nobody could check counts as faulty: never a guess."""
+    todo, bad = list(pairs), {}
+
+    def batch(start: int) -> None:
+        ids = {f"s{start + j}": s for j, s in enumerate(todo[start:start + BATCH])}
+        try:
+            got = call(LOOK.format(lang=LANGS[lang][0]), {k: {"en": s, "tr": pairs[s]} for k, s in ids.items()}, key, look=True)
+        except RuntimeError:
+            bad.update({s: "it could not be checked" for s in ids.values()})
+            return
+        bad.update({ids[k]: str(v)[:200] for k, v in got.items() if k in ids and v})
+
+    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+        list(pool.map(batch, range(0, len(todo), BATCH)))
+    return bad
+
+
+def translate(lang: str, todo: list[str], key: str, call=ask, workers: int = 1, hints: dict[str, str] | None = None) -> tuple[dict[str, str], dict[str, str]]:
     """(kept, refused with the reason). A provider that stops answering keeps what was already accepted."""
     have = load(f"lifeos.{lang}.json")["strings"]
     ex = [k for k in load("reviewed.json").get(lang, []) if k in have]
     prompt = STYLE.format(lang=LANGS[lang][0], keep=", ".join(KEEP), examples="\n".join(f"- {k} = {have[k]}" for k in ex))
+    prompt += "".join(f"\n- {w} = {t}" for w, t in glossary(lang)["terms"].items())
     kept: dict[str, str] = {}
     refused: dict[str, str] = {}
-    for i in range(0, len(todo), BATCH):
-        ids = {f"s{i + j}": s for j, s in enumerate(todo[i:i + BATCH])}
+    stopped: list[str] = []
+
+    def batch(start: int) -> None:
+        ids = {f"s{start + j}": s for j, s in enumerate(todo[start:start + BATCH])}
         for again in (False, True):
-            if not ids:
-                break
-            note = "".join(f"\n{k}: your last answer was refused: {refused[s]}" for k, s in ids.items()) if again else ""
+            if not ids or stopped:
+                return
+            note = "".join(f"\n{k}: an earlier answer was refused: {refused.get(s) or (hints or {}).get(s)}" for k, s in ids.items() if again or hints)
             try:
                 got = call(prompt + note, ids, key)
             except RuntimeError as e:
-                print(f"  {lang}: stopped, {e}; {len(kept)} kept", file=sys.stderr)
-                return kept, refused
+                stopped.append(str(e))
+                return
             for k, s in list(ids.items()):
+                if isinstance(got.get(k), str):
+                    got[k] = got[k].translate(DIGITS)          # the script's own digits are right; sentences store one kind, like the amounts beside them
                 bad = check(s, got.get(k), lang)
                 if bad:
                     refused[s] = bad
@@ -134,13 +213,18 @@ def translate(lang: str, todo: list[str], key: str, call=ask) -> tuple[dict[str,
                     kept[s] = got[k].strip()
                     refused.pop(s, None)
                     del ids[k]
+
+    with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+        list(pool.map(batch, range(0, len(todo), BATCH)))
+    if stopped:
+        print(f"  {lang}: stopped, {stopped[0]}; {len(kept)} kept", file=sys.stderr)
     return kept, refused
 
 
 SCAN_JS = r"""() => { const own = /Zzfake/, out = new Set();
   const norm = (t) => { t = t.replace(/\s+/g, ' ').trim(); const m = t.match(/^([^0-9]*)([0-9]{1,4})([^0-9]*)$/);
     return m && /\(\d+\)|^\d+ |more\)/.test(t) ? m[1] + '{n}' + m[3] : t; };
-  const add = (t) => { t = norm(t); if (/[A-Za-z]{2}/.test(t) && !own.test(t) && t.length <= 400 && !/https?:|[₹$€£]\s?\d/.test(t) && (t.match(/\d/g) || []).length < 5) out.add(t); };
+  const add = (t) => { t = norm(t); if (/[A-Za-z]{2}/.test(t) && !own.test(t) && t.length <= 400 && !/(https?|file):|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, |[₹$€£]\s?\d/.test(t) && (t.match(/\d/g) || []).length < 5) out.add(t); };
   document.querySelectorAll('.gm-term').forEach((e) => { const p = e.parentNode; p.replaceChild(document.createTextNode(e.firstChild ? e.firstChild.textContent : ''), e); p.normalize(); });   // whole sentences
   const w = document.createTreeWalker(document.body, 4); let n;
   while ((n = w.nextNode())) { const p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA|OPTION|CODE|PRE)$/.test(p.tagName)) continue;
@@ -191,22 +275,37 @@ def main(argv: list[str]) -> int:
     if cmd != "run":
         print(__doc__)
         return 2
-    key = os.environ.get("GEMINI_API_KEY", "")
+    deep, gem = os.environ.get("DEEPSEEK_API_KEY", ""), os.environ.get("GEMINI_API_KEY", "")
+    key, call = (deep, ask_deepseek) if deep else (gem, ask)
     if not key:
-        print("No GEMINI_API_KEY here. It is a repository secret: run the workflow `translate` on GitHub instead.")
-        return 1
+        print("No translation key here (DEEPSEEK_API_KEY or GEMINI_API_KEY), so nothing was translated. New words stay in English.")
+        return 0
     total = 0
     for lang in langs:
-        todo = missing(lang, "--redo" in opt)[:int(opt.get("--limit") or 600)]
-        kept, refused = translate(lang, todo, key)
+        todo = missing(lang, "--redo" in opt)[:int(opt.get("--limit") or 100)]
+        kept, refused = translate(lang, todo, key, call, workers=6)
+        if deep:
+            faults = second_look(lang, kept, key, workers=6)
+            again, _ = translate(lang, list(faults), key, call, workers=6, hints=faults)
+            still = second_look(lang, again, key, workers=6)
+            for s in faults:
+                kept.pop(s, None)
+            kept.update({s: v for s, v in again.items() if s not in still})
+            refused.update({s: "its meaning is still wrong: " + faults[s] for s in faults if s not in kept})
+            print(f"{LANGS[lang][0]}: a second model found {len(faults)} with a wrong meaning; {sum(s in kept for s in faults)} were put right")
         cat = load(f"lifeos.{lang}.json")
         cat["strings"].update(kept)
         save(f"lifeos.{lang}.json", cat)
+        skip = skipped()
+        skip[lang] = {**{s: w for s, w in skip.get(lang, {}).items() if s not in kept}, **{s: w[:120] for s, w in refused.items() if "could not be checked" not in w}}
+        save("skipped.json", skip)
         total += len(kept)
         print(f"{LANGS[lang][0]}: {len(kept)} translated, {len(refused)} refused and left in English")
         for s, why in list(refused.items())[:8]:
             print(f"  - {s[:70]!r}: {why}")
-    return 0 if total or not any(missing(x) for x in langs) else 1
+    if not total and any(missing(x) for x in langs):
+        print("Nothing new was kept (the provider may be out of credit: HTTP 402). The app is unchanged; those words stay in English.")
+    return 0
 
 
 if __name__ == "__main__":

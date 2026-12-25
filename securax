@@ -1556,6 +1556,8 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     # Which of YOUR installed local models should this machine use? Measures fit-in-RAM, accuracy on 8 security tasks, tokens/second.
     #   ./securax bench [--apply] [--models a,b] [--min-tps N]     --apply writes LOCAL_MODEL to local/compose/.env
     #   ./securax bench --url http://host:11434 ...                  talk to an Ollama you can reach directly (no Docker)
+    #   ./securax bench best [--gb 24]                               which model to install; also: best cloud --need cyber, best repos a/b c/d, best sources
+    if [ "${2:-}" = "best" ]; then shift 2; cd "$ROOT" && case "${1:-}" in cloud|repos|sources) ;; *) set -- models "$@" ;; esac; exec python3 -m governance.best_fit "$@"; fi
     shift; ENVF="$ROOT/local/compose/.env"; BM="$ROOT/local/compose/model_bench.py"
     command -v python3 >/dev/null 2>&1 || { C "python3 is needed."; exit 1; }
     case " $* " in *" --url "*) exec python3 "$BM" --env-file "$ENVF" "$@" ;; esac
@@ -2579,7 +2581,7 @@ THE 20% YOU USE 80% OF THE TIME
 AI & CHAT
   keys / providers add|list|chain  AI keys; build-chain order         models         check which models your keys can use today
   pull           download the private local model                   profile        size everything to THIS machine
-  guard [on|off] strict or relaxed safety rails                      bench          which installed model fits this machine best
+  guard [on|off] strict or relaxed safety rails                      bench [best]   which installed model fits best; best: which to install
   ai stop|resume|budget|share   stop AI at once (one model or all), the allowance, who did this month's work
   ai spend       this month's AI spend per provider, in rupees, against each cap
   ai honesty     does the AI refuse to guess? 8 questions that catch made-up answers, scored
