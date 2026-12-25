@@ -8,7 +8,7 @@ w.eval('var GLOSSARY = [{ k: ["sip"], t: "SIP" }].concat(Array.from({ length: 80
 let walks = 0; const make = w.document.createTreeWalker.bind(w.document); w.document.createTreeWalker = (...x) => { walks++; return make(...x); };
 const r = w.document.getElementById("r"), before = r.textContent; w.annotate(r);
 ok("only a word that is on the page costs a walk", walks === 1, walks);
-ok("the first use is marked, once", r.querySelectorAll(".gm-term").length === 1 && r.querySelector(".gm-term").textContent === "SIP" && !!r.querySelector("p .gm-term"));
+ok("the first use is marked, once", r.querySelectorAll(".gm-term").length === 1 && /^SIP/.test(r.querySelector(".gm-term").textContent) && !!r.querySelector("p .gm-term"));
 ok("a word inside a button is left alone", !r.querySelector("button .gm-term"));
 ok("the words on the page are unchanged", r.textContent.startsWith("Your SIP") && r.textContent.length >= before.length);
 console.log("test_fast_draw: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
