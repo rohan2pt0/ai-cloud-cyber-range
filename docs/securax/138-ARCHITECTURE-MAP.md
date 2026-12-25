@@ -200,7 +200,7 @@ flowchart LR
   MAIN --> BUILD["website/build.sh<br/>(MkDocs + pwa_publish)"]
   BUILD --> PAGES["GitHub Pages + second static host<br/>⚠ R2 shared origin · R8"]
   PAGES --> DEV2["Every device: Life OS, Vantage,<br/>door, site, docs (service worker caches them)"]
-  MAIN --> MIR["GitLab mirror (copy of the code)"]
+  MAIN --> MIR["Encrypted copy of the code on Cloudflare"]
   classDef crit fill:#fde2e1,stroke:#c62828,stroke-width:3px,color:#000
   classDef high fill:#fff3cd,stroke:#b26a00,stroke-width:2px,color:#000
   classDef med fill:#e8f0fe,stroke:#1a5fb4,stroke-width:1px,stroke-dasharray:4 3,color:#000
@@ -324,10 +324,10 @@ flowchart LR
 | 4 · between screens | (the pairing code: move-phone, sync-mailbox, sync-join, counted in rows 2 and 3) | | | | |
 | 5 · private network | estate-sms-inbox, estate-web-push, govern-on-device | 24 | 21 | 3 | 0 |
 | 6 · model output | deterministic-backbone | 9 | 9 | 0 | 0 |
-| 7 · static host, public internet | command-door, threat-news, scheme-watch, wind-flag, find-work, best-odds, ci-mirror-and-second-host | 52 | 42 | 7 | 3 |
+| 7 · static host, public internet | command-door, threat-news, scheme-watch, wind-flag, find-work, best-odds, ci-mirror-and-second-host | 55 | 44 | 8 | 3 |
 | 8 · the build pipeline (CI token, AI-written code) | dispatcher | 8 | 7 | 1 | 0 |
 
-Totals: **31 threat models, 265 threats**: 208 mitigated with proof, 53 accepted with a review date, 4 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
+Totals: **31 threat models, 268 threats**: 210 mitigated with proof, 54 accepted with a review date, 4 ruled out with a reason (`governance/tests/test_architecture_risks.py` holds these numbers to the register).
 The six `sync-mailbox` threats are accepted for the design stage only, with the mitigation each build must ship, review 2026-12-20.
 
 ## 8. Deployment by scenario: what is on in each
