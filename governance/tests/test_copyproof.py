@@ -115,13 +115,70 @@ def test_the_weekly_search_never_calls_silence_an_all_clear():
     assert len(a) == 8 and set(a) != set(b) and all(s.count(" ") >= 7 for s in a)
 
 
+class _Store:
+    """A stand-in for the owner's Cloudflare project settings."""
+    def __init__(self, have=None, keeps=True):
+        self.vars, self.keeps, self.writes = dict(have or {}), keeps, 0
+
+    def __call__(self, body=None):
+        if body:
+            self.writes += 1
+            if self.keeps:
+                self.vars.update(body["deployment_configs"]["production"]["env_vars"])
+        return self.vars
+
+
+def test_the_key_makes_itself_once_and_is_used_only_when_it_was_really_kept():
+    s = _Store()
+    assert cp.cloud_key(False, s) == "" and s.writes == 0, "looking never makes one"
+    k = cp.cloud_key(True, s)
+    assert re.fullmatch(r"[0-9a-f]{64}", k) and s.writes == 1
+    assert cp.cloud_key(True, s) == k and s.writes == 1, "the same key for ever: a new one could not read the old marks"
+    assert cp.cloud_key(True, _Store(keeps=False)) == "", "a key that was not kept is never used"
+
+
+def test_a_key_store_that_does_not_answer_leaves_the_page_as_it_was(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("SECURAX_VAULT_DIR", str(tmp_path))
+    monkeypatch.delenv("COPY_MARK_KEY", raising=False)
+    monkeypatch.setenv("CF_TOKEN", "fake-token-value")
+    monkeypatch.setenv("CF_ACCOUNT", "fake")
+    monkeypatch.setattr(cp, "cloud_key", lambda create: (_ for _ in ()).throw(OSError("fake-token-value")))
+    f = tmp_path / "p.html"
+    f.write_text(PAGE, "utf-8")
+    assert cp.main(["mark", str(f)]) == 1 and f.read_text("utf-8") == PAGE
+    assert "fake-token-value" not in capsys.readouterr().out
+
+
+def test_a_website_is_read_with_its_own_scripts_only(tmp_path):
+    got = []
+
+    def get(u):
+        got.append(u)
+        return u, '<script src="/a.js"></script><script src="https://cdn.example/x.js"></script><link href="s.css" rel=stylesheet>' if u.endswith("/") else "x"
+    assert cp.fetch_site("https://site.example/", tmp_path, get) == 3
+    assert got == ["https://site.example/", "https://site.example/a.js", "https://site.example/s.css"]
+
+
+@pytest.mark.parametrize("bad", ["http://example.com/", "https://127.0.0.1/", "https://10.0.0.8/", "https://169.254.169.254/latest", "file:///etc/passwd", "https://u:p@example.com/", ""])
+def test_only_public_https_addresses_are_read(bad):
+    with pytest.raises((ValueError, OSError)):
+        cp._public(bad)
+
+
+def test_the_phone_check_never_prints_the_address():
+    y = (ROOT / ".github" / "workflows" / "copy-check.yml").read_text("utf-8")
+    assert "inputs.url" not in y and "github.event.inputs" not in y and "copyproof.py check-url" in y
+
+
 def test_the_marks_stay_out_of_the_repository_and_nothing_calls_home():
     docs = (ROOT / ".github" / "workflows" / "docs.yml").read_text("utf-8")
     assert docs.index("copyproof.py mark") < docs.index("pages deploy website") and "secrets.COPY_MARK_KEY" in docs
     assert not cp.MARKED.search((ROOT / "guiding-map" / "ops.js").read_text("utf-8")), "a marked colour was committed"
     src = (ROOT / "governance" / "copyproof.py").read_text("utf-8")
     assert not re.search(r"\beval\(|\bexec\(", src), "suspect code never runs"
-    assert re.findall(r"urlopen\(", src) == ["urlopen("] and "It PROVES; it does not PREVENT" in cp.__doc__ and "never a verdict" in cp.__doc__
+    assert set(re.findall(r"https://[a-z.]+", src)) - {"https://"} <= {"https://api.github.com", "https://api.cloudflare.com", "https://github.com",
+                                                                       "https://www.google.com", "https://www.bing.com", "https://publicwww.com", "https://sourcegraph.com"}
+    assert "It PROVES; it does not PREVENT" in cp.__doc__ and "never a verdict" in cp.__doc__
 
 
 def test_every_release_carries_its_seal_and_signs_it():

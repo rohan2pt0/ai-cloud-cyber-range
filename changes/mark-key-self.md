@@ -1,0 +1,1 @@
+The hidden marks need nothing from the owner: the publish step makes the secret key itself and keeps it in the owner's own Cloudflare project, and a suspect website can be checked from a phone (Actions, copy-check) (test_copyproof).
