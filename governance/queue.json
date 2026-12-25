@@ -522,7 +522,7 @@
       "added": "2026-12-04",
       "due": "2026-12-20",
       "state": "open",
-      "next": "step 1: route every non-strong task to open models and measure (ai share to 20%); step 2: rent an Indian GPU by the hour (spot first) to run an open-weight coder privately and compare on our own evals; step 3: only then decide on buying a box (owner decides: costs money)"
+      "next": "step 1: route every non-strong task to open models and measure (ai share to 20%); step 2: rent an Indian GPU by the hour (spot first) to run an open-weight coder privately and compare on our own evals; step 3: only then decide on buying a box (owner decides: costs money) Before renting or buying, read doc 57, When a GPU arrives (owner's note 2026-12-25): pick the model that day with `bench best --gb N`, weight two cards by measured speed, eight numbers per card in Grafana, rupees per hour and an idle stop."
     },
     {
       "id": "efficiency-ledger",
