@@ -65,7 +65,12 @@ ok("every open plays the same sunrise", el(open({ seen: "2026-12-25" })).classNa
     ok("the page is drawn again once the sun is up", !R.classList.contains("gm-film")); setTimeout(() => ok("and everything that waited runs, once", drew === 1 && sky === 1, drew + "/" + sky), 120); }, 150); }
 for (const f of ["materials", "sky", "gold", "rings", "water"]) ok(f + " starts after the film", /window\.gmAfterOpen \|\| function \(f\) \{ f\(\); \}\)\(function/.test(fs.readFileSync(path.join(__dirname, "..", "shared", f + ".js"), "utf8")));
 ok("the points light on the three notes and then take turns, calmly", /\.lamp\{[^}]*animation:gmoLamp 1\.8s ease-in-out infinite/.test(scene) && /nth-child\(3\)/.test(scene));
-ok("it melts into the app in over a second, never a cut", /#gmOpen\.out\{[^}]*gmoOut 1\.15s/.test(scene));
+ok("it melts into the app in about a second, never a cut", /#gmOpen\.out\{[^}]*gmoOut \.95s/.test(scene));
+{ const snd = fs.readFileSync(path.join(__dirname, "..", "..", "tools", "first_light_score.py"), "utf8"), film = fs.readFileSync(path.join(__dirname, "..", "..", "tools", "first_light_film.py"), "utf8");
+  const at = +(/R, SUN, LONG = 44100, ([\d.]+)/.exec(snd) || [])[1], n = +(/^FRAMES, W, H, SS = (\d+)/m.exec(film) || [])[1], [, end, start] = /^END, START = ([\d.]+), (-[\d.]+)/m.exec(film).map(Number), p = +(/\(1 - s\) \*\* ([\d.]+)/.exec(film) || [])[1];
+  const sun = (n - 1) / 60 * (1 - Math.pow(end / (end - start), 1 / p));   // when the film's sun stands on the horizon
+  ok("the orchestra comes in as the sun breaks", Math.abs(sun - at) < 0.03, sun.toFixed(3) + " / " + at);
+  const dot = +(/var\(--n,([\d.]+)s\)/.exec(scene) || [])[1]; ok("the first point lights on the first celesta note", Math.abs(dot - at - 0.16) < 0.01 && /\(\(86, \.16\), \(90, \.46\), \(93, \.76\)\)/.test(snd), dot); }
 ok("less motion: no film, the sun is simply up", !el(open({ calm: true })).querySelector("video") && /prefers-reduced-motion:reduce\)\{#gmOpen,#gmOpen \*\{animation:none!important[^}]*\}#gmOpen \.v>i,#gmOpen \.name\{opacity:1\}/.test(scene));
 ready(first);
 const w = open({ seen: "2026-12-25" }), tap = open({});
