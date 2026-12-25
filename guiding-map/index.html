@@ -8792,6 +8792,10 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     return a.length - i > b.length - j;
   }
   window.gmCpAfter = cpAfter;
+  // The app lock is tied to this device's own fingerprint chip, so it never leaves the device: a copy of it would lock a new
+  // phone, or the laptop, behind a key that is not there (lost-phone drill, 2026-12-25). It is in no backup and no sync, and
+  // one that arrives from an older copy is ignored, so nothing from outside can lock this device or take its lock off.
+  window.gmStaysHere = function (k) { return k === "gm_lock"; };
   // ONE merge rule for every transport (estate sync and OneDrive sync), so devices converge whichever path a change took.
   function mergeRemote(remote, rmeta) {
     var m = meta(), changed = false;
@@ -8803,6 +8807,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     if (localN > 10 && remoteN < localN / 2) { S_("gm_sync_anomaly", ymd() + ": remote had " + remoteN + " keys vs " + localN + " local \u2014 merge refused"); return false; }
     Object.keys(remote).forEach(function (k) {
       if (k.indexOf("gm_sync") === 0 || k.indexOf("gm_ms_tok") === 0) return;   // per-device settings never arrive from another device
+      if (gmStaysHere(k)) return;
       if (k.indexOf("gm_private_") === 0) return;   // nor does a private key (the letter to the family stays on its own device)
       if (k.indexOf("osk:") === 0) return;   // an OS kit app on this address (doc 95) syncs its own keys itself
       var rt = rmeta[k] || 0;
@@ -8845,7 +8850,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var blob = {}, m = meta();
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k.indexOf("gm_sync") !== 0 && k.indexOf("osk:") !== 0 && k.indexOf("gm_private_") !== 0) blob[k] = localStorage.getItem(k);   // gm_private_: on this device only (the letter to the family)   // kit apps push their own keys
+      if (!gmStaysHere(k) && k.indexOf("gm_sync") !== 0 && k.indexOf("osk:") !== 0 && k.indexOf("gm_private_") !== 0) blob[k] = localStorage.getItem(k);   // gm_private_: on this device only (the letter to the family)   // kit apps push their own keys
     }
     fetch(stateURL(c), { method: "PUT", headers: syncHeaders(c),
         body: JSON.stringify({ payload: blob, meta: m, updated_at: new Date(nowSrv()).toISOString(), device: devId }) })
@@ -9099,7 +9104,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
           .then(function (ok) {
             if (!ok) return;
             gmSnap("before restoring the " + day + " snapshot");
-            keys.forEach(function (k) { if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_undo") !== 0) _set0(k, b.payload[k]); });
+            keys.forEach(function (k) { if (!gmStaysHere(k) && k.indexOf("gm_sync") !== 0 && k.indexOf("gm_undo") !== 0) _set0(k, b.payload[k]); });
             location.reload();
           });
       }).catch(function (e) { alert("Could not restore that snapshot: " + e.message); });
@@ -14853,11 +14858,22 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   // what a restore would do, worked out before anything changes: the keys it writes, and how many of them hold something
   // different here now (that work would be lost). Device-only keys (tokens, the phrase, the undo slot, this device's backup
   // state) are never written. A key name the app would never make is ignored.
-  function bkSkip(k) { return /^(gm_sync_od|gm_ms_tok|gm_undo|gm_ms_bk)/.test(k) || k === BK_ESC || !/^[A-Za-z0-9_.:-]{1,80}$/.test(k); }
+  function bkSkip(k) { return gmStaysHere(k) || /^(gm_sync_od|gm_ms_tok|gm_undo|gm_ms_bk)/.test(k) || k === BK_ESC || !/^[A-Za-z0-9_.:-]{1,80}$/.test(k); }
   window.gmBkRestorePlan = function (blob) {
     var keys = Object.keys(blob || {}).filter(function (k) { return !bkSkip(k) && typeof blob[k] === "string"; });
     var lost = keys.filter(function (k) { var v = localStorage.getItem(k); return !BK_VOL.test(k) && v !== null && v !== blob[k]; }).length;
     return { keys: keys, lost: lost };
+  };
+  // All or nothing: if the device runs out of room part-way, every item goes back to what it was, so a restore never leaves a mix.
+  window.gmBkApply = function (blob, keys) {
+    var was = {};
+    keys.forEach(function (k) { was[k] = localStorage.getItem(k); });
+    try { keys.forEach(function (k) { localStorage.setItem(k, blob[k]); }); }
+    catch (e) {
+      keys.forEach(function (k) { localStorage.removeItem(k); });
+      keys.forEach(function (k) { if (was[k] !== null) localStorage.setItem(k, was[k]); });
+      throw new Error("this device has no room for it");
+    }
   };
   function bkOpenEnv(env) {
     if (!env || env.kind !== "securax-life-os-backup" || !env.salt || !env.ct) return Promise.reject(new Error("that file is not a sealed backup"));
@@ -14892,7 +14908,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         return gmTypedConfirm("RESTORE", msg, function () { gmBkAuto("now"); }).then(function (yes) {
           if (!yes) return false;
           gmSnap("before restoring the backup from " + day);
-          plan.keys.forEach(function (k) { localStorage.setItem(k, blob[k]); });
+          gmBkApply(blob, plan.keys);
           gmTouch("Restored the backup from " + day, "your OneDrive");
           gmToast("Restored. You can undo it for 30 minutes.");
           setTimeout(function () { try { location.reload(); } catch (e) {} }, 700);
@@ -14942,14 +14958,14 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function trimMeta(blob) {
     try {
       var m = JSON.parse(blob.gm_meta || "null"); if (!m || typeof m !== "object") return;
-      Object.keys(m).forEach(function (k) { if (/^(gm_bk_escrow$|gm_ms_tok|gm_sync|gm_undo|gm_private_)/.test(k)) delete m[k]; }); blob.gm_meta = JSON.stringify(m);
+      Object.keys(m).forEach(function (k) { if (/^(gm_bk_escrow$|gm_lock$|gm_ms_tok|gm_sync|gm_undo|gm_private_)/.test(k)) delete m[k]; }); blob.gm_meta = JSON.stringify(m);
     } catch (e) {}
   }
   function odBlob() {
     var blob = {};
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_ms_tok") !== 0 && k !== "gm_bk_escrow" && k.indexOf("gm_private_") !== 0) blob[k] = localStorage.getItem(k);   // the escrowed phrase goes to the estate only
+      if (!gmStaysHere(k) && k.indexOf("gm_sync") !== 0 && k.indexOf("gm_ms_tok") !== 0 && k !== "gm_bk_escrow" && k.indexOf("gm_private_") !== 0) blob[k] = localStorage.getItem(k);   // the escrowed phrase goes to the estate only
     }
     trimMeta(blob);
     return blob;
@@ -15391,7 +15407,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     var blob = {};
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k !== BK_ESC && k.indexOf("gm_ms_tok") !== 0 && k.indexOf("gm_sync_od") !== 0 && k.indexOf("gm_undo") !== 0) blob[k] = localStorage.getItem(k);   // a file never carries its own key
+      if (k !== BK_ESC && !gmStaysHere(k) && k.indexOf("gm_ms_tok") !== 0 && k.indexOf("gm_sync_od") !== 0 && k.indexOf("gm_undo") !== 0) blob[k] = localStorage.getItem(k);   // a file never carries its own key
     }
     trimMeta(blob);
     return blob;
@@ -15502,11 +15518,13 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var f = inp.files[0]; if (!f) return;
       var r = new FileReader();
       function restore(o) {
-        var n = 0;
-        if (!confirm("Restore " + Object.keys(o).length + " items from this backup? Anything newer on this device will be overwritten. You can undo this for 30 minutes.")) return;
+        var keys = gmBkRestorePlan(o).keys;
+        if (!keys.length) { alert("That file is not a Life OS backup. Nothing was changed."); return; }
+        if (!confirm("Restore " + keys.length + " items from this backup? Anything newer on this device will be overwritten. You can undo this for 30 minutes.")) return;
         gmSnap("before restoring a backup file");
-        Object.keys(o).forEach(function (k) { if (k.indexOf("gm_sync_od") !== 0 && k.indexOf("gm_undo") !== 0) { localStorage.setItem(k, o[k]); n++; } });
-        alert("Restored " + n + " keys."); location.reload();
+        try { gmBkApply(o, keys); } catch (e) { alert("Nothing was restored: " + e.message + ". Your data here is unchanged."); return; }
+        alert("Restored " + keys.length + " items." + (G("gm_lock", null) ? "" : " If you lock the app, turn the lock on again on this device: it uses this device's own fingerprint or face."));
+        location.reload();
       }
       r.onload = function () {
         try {
@@ -15516,15 +15534,15 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
             var mine = G(BK_PH, null), tryOpen = function (p) {
               return gmBackupOpen(o, p).then(function (blob) {
                 if (!mine) S_(BK_PH, bkNorm(p).replace(/(.{4})(?!$)/g, "$1-"));   // a new device keeps the phrase for its own backups
-                restore(blob);
+                return blob;
               });
             };
             var ask = function () {
               gmPrompt("This backup is encrypted. Type its backup phrase", "XXXX-XXXX-XXXX-XXXX-XXXX", function (p) {
-                if (!p) return; tryOpen(p).catch(function () { alert("That phrase does not open this backup. Check it in your password manager."); });
+                if (!p) return; tryOpen(p).then(restore, function () { alert("That phrase does not open this backup. Check it in your password manager."); });
               });
             };
-            if (mine) tryOpen(mine).catch(ask); else ask();
+            if (mine) tryOpen(mine).then(restore, ask); else ask();
             return;
           }
           restore(o);

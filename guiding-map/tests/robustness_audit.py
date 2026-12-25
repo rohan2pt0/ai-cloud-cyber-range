@@ -18,6 +18,8 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
+EXE = next((str(x) for x in [pathlib.Path("/opt/pw-browsers/chromium")] if x.is_file()), None)   # a cloud session's own browser; CI uses playwright's
+
 GM = pathlib.Path(__file__).resolve().parents[1]
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path("/tmp/gm-robustness")
 _s = importlib.util.spec_from_file_location("gm_ui_audit_for_robustness", GM / "tests" / "ui_audit.py")
@@ -73,7 +75,7 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     findings = []
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(executable_path=EXE)
         data = realistic(b)
         keys = sorted(k for k in data if k != "gm_lock")
         print(f"seeded {len(keys)} storage keys")

@@ -1,0 +1,1 @@
+A backup restored on a new phone now opens there: the app lock stays on the device that made it, so it no longer travels in backups or sync and locks a new phone or the laptop behind the old phone's fingerprint; a file that is not a backup changes nothing, and a restore that runs out of room puts everything back.
