@@ -10555,15 +10555,19 @@
   }
   /* The private feed: the personal dates (renewals, the career plan, every dated item) on the person's own estate, read only
      with a random token made here. It is kept under gm_private_ (never synced) and leaves only in the link the person copies. */
-  var FEED_K = "gm_private_cal_feed";
+  var FEED_K = "gm_private_cal_feed", FEED_OFF_K = "gm_private_cal_feed_off";
+  /* One at a time, in the order asked: a sync still sending the dates can never land after the removal and bring the link back. */
+  var feedLast = Promise.resolve();
+  function feedNext(step) { var p = feedLast.then(step); feedLast = p.catch(function () {}); return p; }
   function feedCfg() { var c = cfg(); return c && c.url && (c.key || c.access) ? c : null; }
   function feedURL(c) { return String(c.url).replace(/\/+$/, "") + "/calendar?user=" + encodeURIComponent(c.user); }
   function personalFeedHTML() {
     if (!feedCfg()) return "";
     var b = '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" data-gm=';
-    return b + '"gmPersonalFeed">Copy my private dates link</button>' + (G(FEED_K, null) ? b + '"gmPersonalFeedOff">Turn the private link off</button>' : "");
+    return b + '"gmPersonalFeed">Copy my private dates link</button>' + (G(FEED_K, null) || G(FEED_OFF_K, null) ? b + '"gmPersonalFeedOff">Turn the private link off</button>' : "");
   }
-  window.gmPersonalFeedPublish = function () {
+  window.gmPersonalFeedPublish = function () { return feedNext(feedPublish); };
+  function feedPublish() {
     var c = feedCfg(), token = G(FEED_K, null); if (!c || !token) return Promise.resolve(false);
     var plan = datedPlan(), ics = gmCalendarDatedICS();
     return fetch(feedURL(c), { method: "PUT", headers: syncHeaders(c), body: JSON.stringify({ token: token, ics: ics }) }).then(function (r) {
@@ -10574,7 +10578,7 @@
       if (JSON.stringify(led) !== was) S_("gm_cal_seq", led);
       return true;
     }).catch(function () { return false; });
-  };
+  }
   window.gmPersonalFeed = function () {
     var c = feedCfg(); if (!c) return;
     var token = G(FEED_K, null);
@@ -10597,10 +10601,13 @@
   };
   window.gmPersonalFeedOff = function () {
     var c = feedCfg(); if (!c) return;
-    fetch(feedURL(c), { method: "DELETE", headers: syncHeaders(c) }).then(function (r) {
+    // the token is set aside at once, so nothing publishes from here on; it comes back only if the estate did not answer
+    var token = G(FEED_K, null) || G(FEED_OFF_K, null);
+    S_(FEED_OFF_K, token); localStorage.removeItem(FEED_K);
+    feedNext(function () { return fetch(feedURL(c), { method: "DELETE", headers: syncHeaders(c) }); }).then(function (r) {
       if (!r.ok) throw new Error("refused");
-      localStorage.removeItem(FEED_K); renderAll(); gmToast("Private link turned off. The old link no longer works.");
-    }).catch(function () { gmToast("Your estate did not answer, so the link is still on. Try again when it is on."); });
+      localStorage.removeItem(FEED_OFF_K); renderAll(); gmToast("Private link turned off. The old link no longer works.");
+    }).catch(function () { if (!G(FEED_K, null)) S_(FEED_K, token); localStorage.removeItem(FEED_OFF_K); gmToast("Your estate did not answer, so the link is still on. Try again when it is on."); });
   };
   window.gmCalendar = function (group) {
     var ics = gmCalendarICS(group), n = rhythmEvents(group).length;
