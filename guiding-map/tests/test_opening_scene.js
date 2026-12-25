@@ -36,7 +36,7 @@ ok("it is still for a person who asks for less motion", /prefers-reduced-motion:
   ok("a phone that cannot play it gets the sunrise in pictures", el(w).classList.contains("pics") && !el(w).querySelector("video")); }
 { const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8"), size = (n) => fs.statSync(path.join(__dirname, "..", n)).size;
   ok("the film is kept on the device and served from there first", /"\.\/first-light-phone\.mp4", "\.\/first-light-lite\.mp4", "\.\/first-light\.mp3"/.test(sw) && /first-\(light\|light-phone\|light-lite\|night\|glow\)/.test(sw) && /status: 206/.test(sw));
-  ok("film and sound are light: 2.4 MB on a phone, 1 MB for the lighter one, 3 MB on a wide screen, 80 KB of sound at most", size("first-light-phone.mp4") < 2.4e6 && size("first-light-phone.webm") < 2.4e6 && size("first-light-lite.mp4") < 1e6 && size("first-light.webm") < 3e6 && size("first-light.mp3") < 8e4, size("first-light-phone.webm"));
+  ok("film and sound are light: 2.4 MB on a phone, 1 MB for the lighter one, 3 MB on a wide screen, 110 KB of sound at most", size("first-light-phone.mp4") < 2.4e6 && size("first-light-phone.webm") < 2.4e6 && size("first-light-lite.mp4") < 1e6 && size("first-light.webm") < 3e6 && size("first-light.mp3") < 1.1e5, size("first-light-phone.webm"));
   ok("the film plays at its own pace, never sped up", !/playbackRate/.test(scene)); }
 { const heard = (o) => { const plays = []; const w = open(Object.assign({ sound: plays }, o)), v = el(w).querySelector("video"); if (v) v.dispatchEvent(new w.Event("playing")); return plays.filter((x) => /mp3/.test(x)).length; };
   ok("the sound starts with the film", heard({}) === 1);
@@ -65,7 +65,17 @@ ok("every open plays the same sunrise", el(open({ seen: "2026-12-25" })).classNa
     ok("the page is drawn again once the sun is up", !R.classList.contains("gm-film")); setTimeout(() => ok("and everything that waited runs, once", drew === 1 && sky === 1, drew + "/" + sky), 120); }, 150); }
 for (const f of ["materials", "sky", "gold", "rings", "water"]) ok(f + " starts after the film", /window\.gmAfterOpen \|\| function \(f\) \{ f\(\); \}\)\(function/.test(fs.readFileSync(path.join(__dirname, "..", "shared", f + ".js"), "utf8")));
 ok("the points light on the three notes and then take turns, calmly", /\.lamp\{[^}]*animation:gmoLamp 1\.8s ease-in-out infinite/.test(scene) && /nth-child\(3\)/.test(scene));
-ok("it melts into the app in over a second, never a cut", /#gmOpen\.out\{[^}]*gmoOut 1\.15s/.test(scene));
+ok("it melts into the app in about a second, never a cut", /#gmOpen\.out\{[^}]*gmoOut \.95s/.test(scene));
+{ const snd = fs.readFileSync(path.join(__dirname, "..", "..", "tools", "first_light_score.py"), "utf8"), film = fs.readFileSync(path.join(__dirname, "..", "..", "tools", "first_light_film.py"), "utf8");
+  const at = +(/R, SUN, LONG = 44100, ([\d.]+)/.exec(snd) || [])[1], n = +(/^FRAMES, W, H, SS = (\d+)/m.exec(film) || [])[1], [, end, start] = /^END, START = ([\d.]+), (-[\d.]+)/m.exec(film).map(Number), p = +(/\(1 - s\) \*\* ([\d.]+)/.exec(film) || [])[1];
+  const sun = (n - 1) / 60 * (1 - Math.pow(end / (end - start), 1 / p));   // when the film's sun stands on the horizon
+  ok("the orchestra comes in as the sun breaks", Math.abs(sun - at) < 0.03, sun.toFixed(3) + " / " + at);
+  const dot = +(/var\(--n,([\d.]+)s\)/.exec(scene) || [])[1]; ok("the first point lights on its soft note", Math.abs(dot - at - 0.16) < 0.01 && /\(69, SUN \+ \.16, [^)]*\), \(74, SUN \+ \.46, [^)]*\), \(78, SUN \+ \.76, /.test(snd), dot);
+  const pulse = +(/^PULSE = ([\d.]+)/m.exec(snd) || [])[1], kf = (/@keyframes gmoBeat\{(.*)\}\n/.exec(scene) || [])[1] || "", long = +(/gmoBeat ([\d.]+)s/.exec(scene) || [])[1];
+  const steps = [...kf.matchAll(/([\d.]+)%\{opacity:([\d.]+)/g)].map((m) => [m[1] / 100 * long, +m[2]]), peaks = steps.filter((q, i) => i && i < steps.length - 1 && q[1] > steps[i - 1][1] && q[1] > steps[i + 1][1]).map((q) => q[0]);
+  const heart = [at - pulse - .3, at - pulse, at - .3, at, at + pulse - .3, at + pulse, at + 2 * pulse - .3];
+  ok("the light of the horizon beats with the heart in the sound", peaks.length === heart.length && heart.every((b, i) => peaks[i] > b && peaks[i] - b < 0.1), peaks.map((q) => q.toFixed(2)).join(" "));
+  ok("a resting heart, and one beat is the sunrise", Math.round(60 / pulse) >= 55 && Math.round(60 / pulse) <= 70 && /\(SUN, 1\.\)/.test(snd)); }
 ok("less motion: no film, the sun is simply up", !el(open({ calm: true })).querySelector("video") && /prefers-reduced-motion:reduce\)\{#gmOpen,#gmOpen \*\{animation:none!important[^}]*\}#gmOpen \.v>i,#gmOpen \.name\{opacity:1\}/.test(scene));
 ready(first);
 const w = open({ seen: "2026-12-25" }), tap = open({});

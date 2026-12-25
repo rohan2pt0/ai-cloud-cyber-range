@@ -18,7 +18,7 @@ import first_light as F
 import numpy as np
 from scipy.ndimage import gaussian_filter, map_coordinates, zoom
 
-FRAMES, W, H, SS = 252, 900, 1950, 2              # 4.2 seconds at 60 frames a second
+FRAMES, W, H, SS = 174, 900, 1950, 2              # 2.9 seconds at 60 frames a second
 GLOW = 1.5
 END, START = 3.2, -8.8                    # degrees of the sun above the solid horizon, last and first frame
 f4 = np.float32
@@ -32,7 +32,7 @@ def turn(v, axis, deg):
 def camera(w, h, i):
     C = F.cam(w, h, 17.5, 64.5, 1150, 84, 50, .545, sun_up=END)
     s = i / (FRAMES - 1)
-    back = (END - START) * (1 - s) ** 2.28                     # degrees still to travel: the sun breaks at 1.87 s, on the chord, then climbs ever more slowly
+    back = (END - START) * (1 - s) ** 2.11                     # degrees still to travel: the sun breaks at 1.35 s, on the chord, then climbs ever more slowly
     up = F.unit(C.o)
     axis = F.unit(np.cross(C.d, up))                            # turning about it moves the camera away from the sun
     if turn(up, axis, 1) @ C.s > up @ C.s:

@@ -1,0 +1,1 @@
+The opening is two seconds shorter and has a sound of its own, drawn from its film: a resting heart beats 65 times a minute and the light of the horizon beats with it, one wide chord opens exactly as the sun breaks, each of the three points lights on its own soft note, and a few voices rise to rest as the app arrives.
