@@ -522,7 +522,7 @@
       "added": "2026-12-04",
       "due": "2026-12-20",
       "state": "open",
-      "next": "step 1: route every non-strong task to open models and measure (ai share to 20%); step 2: rent an Indian GPU by the hour (spot first) to run an open-weight coder privately and compare on our own evals; step 3: only then decide on buying a box (owner decides: costs money)"
+      "next": "step 1: route every non-strong task to open models and measure (ai share to 20%); step 2: rent an Indian GPU by the hour (spot first) to run an open-weight coder privately and compare on our own evals; step 3: only then decide on buying a box (owner decides: costs money) Before renting or buying, read doc 57, When a GPU arrives (owner's note 2026-12-25): pick the model that day with `bench best --gb N`, weight two cards by measured speed, eight numbers per card in Grafana, rupees per hour and an idle stop."
     },
     {
       "id": "efficiency-ledger",
@@ -5208,7 +5208,7 @@
       "added": "2026-12-23",
       "due": "2027-01-15",
       "state": "open",
-      "next": "make the fallback ladder in governance/budget.json a table: one row per model with tier, price per million tokens, daily cap and context size; the dispatcher picks the cheapest healthy row that meets the task's tier; a test holds the choice. Code decides; no model picks. Build with the delegate skill, test first."
+      "next": "Done 2026-12-25: the rule itself, governance/best_fit.py (frontier, limit, margin of error), run on the public local-model leaderboard for the machine's own graphics memory. Next, with the same frontier() and pick(): make the fallback ladder in governance/budget.json a table: one row per model with tier, price per million tokens, daily cap and context size; the dispatcher picks the cheapest healthy row that meets the task's tier; a test holds the choice. Code decides; no model picks. Build with the delegate skill, test first."
     },
     {
       "id": "provider-together",
@@ -5620,6 +5620,19 @@
       "due": "2027-01-31",
       "state": "open",
       "next": "Measured 2026-12-24, minutes per release on main: e2e 76, devsecops 44, lifecycle 6, docs 4, webkit 2, after about the same again on the pull request. First cut, only when the switch is near: drop the push trigger from e2e.yml (the nightly run keeps main covered). Then merge-green's 10-minute schedule and the hourly dispatch, since each run is billed as at least one minute. Free while public, so nothing is cut today.",
+      "rre": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "best-weekly",
+      "ask": "Owner 2026-12-25: always use the best, from live leaderboards and the best repositories",
+      "added": "2026-12-25",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "The rule and the sources are built (governance/best_fit.py, governance/evidence.json). Next: once a week the supply-chain-watch workflow runs `best_fit sources` and the picks for each need, compares them with last week's, and says something only when a pick changed or a source went stale; a switch still needs a pass on our own tasks. Then the builders' ladder in governance/budget.json reads its order from `cloud --need coding` (queue model-table).",
       "rre": [
         2,
         3,

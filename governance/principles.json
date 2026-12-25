@@ -271,6 +271,12 @@
    "core": false,
    "name": "Effort by the numbers",
    "text": "Before building anything, name the group it helps and size the effort to how many they are, how that is changing and what it is worth to them, from published figures or the app's own use, then common sense (owner, 2026-12-24). governance/effort.json holds the split, its sources and what would earn a group more. A rare group is scaled down with a trigger, never dropped; a common one is never crowded out by it. Usefulness in the first week comes before new features. A guess is labelled a guess."
+  },
+  {
+   "id": "best-by-evidence",
+   "core": false,
+   "name": "Best by evidence, never by hype",
+   "text": "Every choice that has a published measure (a model, a tool, a plan, a provider) is made by one rule, in code: governance/best_fit.py (owner, 2026-12-25). The sources are the few in governance/evidence.json that code can read, that are fresh and that change a decision; a famous but stale board is left out, and GitHub or Hugging Face repositories pass licence and safety before stars count. Compare the options on what we gain and what they cost us, from a dated public source; drop every option another beats on both (the Pareto frontier); drop what does not fit our own limit of memory, rupees or time; take the best of the rest, and inside its margin of error the cheapest. Prove it on our own work before switching, and look again by a review date. With no measure, say it is a judgement."
   }
  ]
 }

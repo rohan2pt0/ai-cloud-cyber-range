@@ -62,6 +62,21 @@ requests stay in India. Until E2E confirms it in writing, `e2e-in` is treated as
 | **Model splitting across devices** (RAMDeck / llama.cpp RPC) | see doc 56 |
 | **Google TRC (free TPUs)** | for academic or open research by application; TPUs suit training, not this estate's inference |
 
+### When a GPU arrives, bought or rented by the hour (noted 2026-12-25)
+
+A home setup shared publicly runs one model on two unequal cards: about 181 tokens a second on an RTX 5090 (32 GB, 435 W) and
+about 92 on an RTX 5070 Ti (16 GB, 176 W), at the moment shown. A load balancer sends them work 9 to 4. What to take from it:
+
+1. **Pick the model on the day**, with `./securax bench best --gb N`. On 2026-12-25 a 30B model that needs about 15 GB scored 70.4;
+   the 125B model in that setup scored 65.7 to 67.4 in the sizes measured (its exact size there was not). The bigger one is not the better one.
+2. **Try streaming only if a model does not fit.** Strata (reported MIT licence) keeps the busiest parts of a large model on the card and
+   the rest in memory and on the SSD, so it wants 64 GB of memory and a fast SSD. It is new, and our repository check could not find
+   it, so it passes that check and a test on our own tasks before use. llama.cpp or vLLM come first.
+3. **Two cards: share work by measured speed**, not equally. The gateway we already run can weight its routes; no HAProxy needed.
+4. **Watch eight numbers per card** in the Prometheus and Grafana we already run: writing speed, reading speed, card load, card memory,
+   temperature, power, processor load, disk reads. For a rented card add rupees per hour and an automatic stop when idle.
+5. **Private data stays off a rented card** (`./securax residency enable`).
+
 ## 3. Worst cases, and what protects you
 
 | Worst case | Protection |
