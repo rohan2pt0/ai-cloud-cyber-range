@@ -24,5 +24,13 @@ function worker(net, kept) {
   a = await out.go(); ok("and stays with the network until it is renewed", a.r.status === 401, a.r.status);
   const ops = fs.readFileSync(path.join(__dirname, "..", "ops.js"), "utf8"), i = ops.indexOf('addEventListener("controllerchange"'), up = ops.slice(i, i + 900);
   ok("an update waits until the person looks away and nothing is half typed", /document\.hidden && !busy\(\)\) window\.location\.reload\(\)/.test(up) && /visibilitychange/.test(up) && (up.match(/reload\(\)/g) || []).length === 1);
+  // a network that changes while the app first opens must not leave it without its offline part (found 2026-12-25)
+  { const k = ops.indexOf("var _swAsk = function"), code = ops.slice(k, ops.indexOf("_swAsk(0);", k) + 10);
+    const run = async (fails) => { let asked = 0; const waits = []; vm.runInNewContext(code, { gmBuild: Promise.resolve({ commit: "t" }), encodeURIComponent, Math, setTimeout: (f, ms) => { waits.push(ms); setTimeout(f, 0); },
+      navigator: { serviceWorker: { register: () => { asked++; return asked <= fails ? Promise.reject(new Error("network changed")) : Promise.resolve({ update() {} }); } } } }); await wait(60); return { asked, waits }; };
+    const twice = await run(2), never = await run(99), once = await run(0);
+    ok("the offline part is asked for again when the network fails", twice.asked === 3 && twice.waits.join() === "2000,4000", JSON.stringify(twice));
+    ok("a few times, each later than the last, never for ever", never.asked === 5 && never.waits.join() === "2000,4000,8000,16000", JSON.stringify(never));
+    ok("and once is enough when it works", once.asked === 1 && !once.waits.length); }
   console.log("test_open_from_device: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
 })().catch((x) => { console.log("crashed: " + (x && x.stack || x)); process.exit(1); });

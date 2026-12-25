@@ -270,11 +270,16 @@
     });
     // The worker is registered per BUILD (sw.js?b=<commit>): a new build is a new worker, so the update and the cache
     // refresh happen by themselves, with no version to bump by hand.
-    gmBuild.then(function (b) {
-      return navigator.serviceWorker.register("sw.js?b=" + encodeURIComponent((b && b.commit) || "dev"));
-    }).then(function (reg) {
-      if (reg) { try { reg.update(); } catch (e) {} }   // check for a newer SW now
-    }).catch(function () {});
+    // A network that changes at that moment (Wi-Fi to mobile data) used to leave the app without its offline part until the next
+    // open (found 2026-12-25): it is asked for again after 2, 4, 8 and 16 seconds, then at the next open.
+    var _swAsk = function (n) {
+      gmBuild.then(function (b) {
+        return navigator.serviceWorker.register("sw.js?b=" + encodeURIComponent((b && b.commit) || "dev"));
+      }).then(function (reg) {
+        if (reg) { try { reg.update(); } catch (e) {} }   // check for a newer SW now
+      }).catch(function () { if (n < 4) setTimeout(function () { _swAsk(n + 1); }, 2000 * Math.pow(2, n)); });
+    };
+    _swAsk(0);
   }
   var deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; });
