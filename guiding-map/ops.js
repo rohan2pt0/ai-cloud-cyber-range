@@ -16718,6 +16718,7 @@
   // One lookup for every language: the plain English name first ("Wheel" is Life balance), so no language translates the
   // insider word; then the text as written; then its pattern, one number as {n} ("Later (3)") and the person's name as {name};
   // last, the plain English. The number is written the way the language writes it.
+  var AMOUNT = /[\u20b9$\u20ac\u00a3]?\d+(?:,\d+)*(?:\.\d+)?(?:(?:Cr|K|L|M)\b|\s(?:crore|lakh)\b)?/g;   // the same pattern as tools/translate_ui.py
   function tag() { var m = (CAT[lang] || {})._meta || {}; return (m.locale || lang) + (m.digits ? "-u-nu-" + m.digits : ""); }   // digits: the script's own
   function look(s) {
     var plain = Object.prototype.hasOwnProperty.call(PLAIN, s) ? PLAIN[s] : "";
@@ -16728,6 +16729,12 @@
     if (num && (hit = has(num[1] + "{n}" + num[3]))) {
       var n = num[2]; try { n = new Intl.NumberFormat(tag(), { useGrouping: false }).format(+num[2]); } catch (e) {}
       return hit.replace("{n}", n);
+    }
+    // a sentence with the person's own amounts: every amount becomes {1}, {2}..., so one translation serves everyone's figures
+    var am = [], key = s.replace(AMOUNT, function (a) { am.push(a); return "{" + am.length + "}"; });
+    if (am.length && am.length < 9 && (hit = has(key))) {
+      var U = ((CAT[lang] || {})._meta || {}).units || {};
+      return hit.replace(/\{(\d)\}/g, function (all, i) { return am[i - 1] === undefined ? all : am[i - 1].replace(/(crore|lakh)$/, function (u) { return U[u] || u; }); });
     }
     var fn = ""; try { fn = String((typeof P !== "undefined" && P.name) || "").trim().split(" ")[0]; } catch (e) {}
     if (fn && s.slice(-fn.length - 2) === ", " + fn && (hit = has(s.slice(0, -fn.length) + "{name}"))) return hit.replace("{name}", function () { return fn; });

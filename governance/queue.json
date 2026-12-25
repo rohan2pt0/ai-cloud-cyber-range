@@ -5645,7 +5645,7 @@
       "added": "2026-12-25",
       "due": "2027-01-15",
       "state": "open",
-      "next": "Done: the app's fixed words (Hindi 97%, Gujarati 93%, Marathi 89%), by tools/translate_ui.py and the nightly translate job. Next: a sentence with the person's own amounts or two numbers stays English (\"Your life cover is ... short\"). Teach look() in ops.js and the scanner one pattern with {1}, {2} for each amount, then let the job translate those patterns. The provider's credit was used up on 2026-12-25; the job stops quietly without it.",
+      "next": "Done 2026-12-25: look() in ops.js and the scanner share one pattern, {1} {2} for each amount, crore and lakh in each language; the sentences visible without opening a fold are translated by hand. Next: the nightly job drafts the ones inside folds (about 300) once the DeepSeek account has credit. Then close.",
       "rre": [
         3,
         4,

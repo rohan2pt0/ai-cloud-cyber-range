@@ -39,7 +39,8 @@ STYLE = """You translate the interface of a calm personal-life app from English 
 Write what a friendly, educated {lang} speaker would say aloud today: short, warm, natural. Never literal, never bookish or
 heavily Sanskritised; use the English loanword in {lang} script where people really say it. Labels stay nouns, buttons are
 actions. Mind the sense: "Move" is physical exercise, "Home" a house, "Stack" and "Ask" are screens, "win" a small success.
-Keep every number, symbol, arrow, emoji, {{n}} and {{name}} exactly. Keep these as written: {keep}. Do not add punctuation the
+Keep every number, symbol, arrow, emoji, {{n}}, {{name}} and {{1}}, {{2}} (amounts of money or numbers) exactly once each, wherever
+the sentence needs them. Keep these as written: {keep}. Do not add punctuation the
 English lacks. Match the tone and the word choices of these examples, approved by a native speaker:
 {examples}
 Return a JSON object only: every id below with its {lang} text."""
@@ -57,7 +58,7 @@ DIGITS = str.maketrans("\u0966\u0967\u0968\u0969\u096a\u096b\u096c\u096d\u096e\u
 
 
 def symbols(s: str) -> list[str]:
-    return sorted(re.findall(r"\{n\}|\{name\}|[0-9%₹$→←·▾◆☾+✨🏆😴📖•—]", s))
+    return sorted(re.findall(r"\{n\}|\{name\}|\{\d\}|[0-9%₹$→←·▾◆☾+✨🏆😴📖•—]", s))
 
 
 def glossary(lang: str) -> dict:
@@ -221,10 +222,11 @@ def translate(lang: str, todo: list[str], key: str, call=ask, workers: int = 1, 
     return kept, refused
 
 
-SCAN_JS = r"""() => { const own = /Zzfake/, out = new Set();
+SCAN_JS = r"""(list) => { const known = new Set(list); const own = /Zzfake/, out = new Set();
   const norm = (t) => { t = t.replace(/\s+/g, ' ').trim(); const m = t.match(/^([^0-9]*)([0-9]{1,4})([^0-9]*)$/);
-    return m && /\(\d+\)|^\d+ |more\)/.test(t) ? m[1] + '{n}' + m[3] : t; };
-  const add = (t) => { t = norm(t); if (/[A-Za-z]{2}/.test(t) && !own.test(t) && t.length <= 400 && !/(https?|file):|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, |[₹$€£]\s?\d/.test(t) && (t.match(/\d/g) || []).length < 5) out.add(t); };
+    if (m && /\(\d+\)|^\d+ |more\)/.test(t)) return m[1] + '{n}' + m[3];
+    let i = 0; return /\d/.test(t) && !known.has(t) ? t.replace(/[\u20b9$\u20ac\u00a3]?\d+(?:,\d+)*(?:\.\d+)?(?:(?:Cr|K|L|M)\b|\s(?:crore|lakh)\b)?/g, () => '{' + (++i) + '}') : t; };
+  const add = (t) => { t = norm(t); if (/[A-Za-z]{2}/.test(t) && !own.test(t) && t.length <= 400 && !/(https?|file):|(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, /.test(t) && (t.match(/\{\d/g) || []).length < 9 && (t.replace(/\{\d\}/g, '').match(/\d/g) || []).length < 5) out.add(t); };
   document.querySelectorAll('.gm-term').forEach((e) => { const p = e.parentNode; p.replaceChild(document.createTextNode(e.firstChild ? e.firstChild.textContent : ''), e); p.normalize(); });   // whole sentences
   const w = document.createTreeWalker(document.body, 4); let n;
   while ((n = w.nextNode())) { const p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA|OPTION|CODE|PRE)$/.test(p.tagName)) continue;
@@ -251,7 +253,7 @@ def scan() -> int:
         for tab in pg.evaluate("TABS.map(t => t[0])"):
             pg.evaluate("t => { goTab(t); document.querySelectorAll('#sections details').forEach(d => d.open = true); }", tab)
             pg.wait_for_timeout(350)
-            found += pg.evaluate(SCAN_JS)
+            found += pg.evaluate(SCAN_JS, load("lifeos.source.json")["strings"])
         b.close()
     src = load("lifeos.source.json")
     new = [s for s in dict.fromkeys(found) if s not in set(src["strings"])]
