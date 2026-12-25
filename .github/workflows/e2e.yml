@@ -34,6 +34,8 @@ jobs:
   # shard (lifecycle/tests/test_sandbox_shards.py). The `sandbox` job below is the one check to read: it fails unless every
   # shard passed.
   shard:
+    # On a private repository every minute counts against the plan: the pull request just tested this code, so main does not test it again.
+    if: github.event_name != 'push' || github.event.repository.private != true
     name: sandbox (${{ matrix.shard }}/${{ matrix.total }})
     runs-on: ubuntu-latest
     timeout-minutes: 45   # the heaviest shard takes ~17 min of journeys (guiding_map_full_use alone ~13); 45 leaves room for a slow registry
@@ -49,10 +51,13 @@ jobs:
         with: { python-version: "3.12" }
       - name: Pick the journeys this change needs, then this shard's share
         id: pick
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           if [ "${{ github.event_name }}" = pull_request ]; then
             J="$(python3 lifecycle/impact.py --base "origin/${{ github.base_ref }}" --journeys)"
           elif [ -n "${{ github.event.inputs.journeys }}" ]; then J="${{ github.event.inputs.journeys }}"
+          elif [ "${{ github.event_name }}" = schedule ] && [ "$(date -u +%u)" != 7 ] && [ "$(gh api "repos/$GITHUB_REPOSITORY" -q .private)" = true ]; then
+            J=""     # private: the full sandbox runs once a week (Sunday night), not every night
           else J=ALL; fi
           MINE=""; SAVES=false
           if [ -n "$J" ]; then
