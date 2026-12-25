@@ -137,6 +137,9 @@
       glc = doc.createElement("canvas"); glc.width = glc.height = 256;
       gl = glc.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false });
       if (!gl) return ok;
+      // No graphics chip (the processor would draw every pixel: 0.3 s a surface, measured 2026-12-25): the painted look stays.
+      var dbg = gl.getExtension("WEBGL_debug_renderer_info"), chip = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || "");
+      if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(chip) && !window.SXWaterNoGuard) return ok;
       var hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
       if (!hp || hp.precision < 16 || gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS) < 96) return ok;
       function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }

@@ -1,5 +1,6 @@
 // v132: a resting door wakes by itself when the person's own data says it is needed (queue friction-meter, slice 3 of 5).
 // A child's birthday in the next 7 days wakes Kids; tax season (January to March, India) wakes Money. A woken door says why.
+// Money left More for the bottom bar on 2026-12-25 (owner: usable every day), and Life Map took its door here.
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom');
 let P = 0, F = 0, e = []; const ok = (n, c, d) => { c ? P++ : (F++, e.push(n + (d ? " :: " + d : ""))); };
 const pad = n => ("0" + n).slice(-2);
@@ -37,8 +38,8 @@ setTimeout(() => {
     activeIds().indexOf("kids") > -1 && restingIds().indexOf("kids") < 0,
     "active " + activeIds().join(",") + " resting " + restingIds().join(","));
   ok("the woken Kids door says why: Birthday soon", note("kids") === "Birthday soon", JSON.stringify(note("kids")));
-  ok("tax season keeps Money open", !!tile("money") && restingIds().indexOf("money") < 0, restingIds().join(","));
-  ok("the woken Money door says why: Tax season", note("money") === "Tax season", JSON.stringify(note("money")));
+  ok("tax season keeps Money open: it is always on the bottom bar now", /Money/.test(d.getElementById("gmNav").textContent) && restingIds().indexOf("money") < 0, restingIds().join(","));
+  ok("so More never lists Money twice", !tile("money"));
 
   // The same day with the region set to Global: a country's tax season does not wake it.
   w.localStorage.setItem("gm_region", JSON.stringify("global"));

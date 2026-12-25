@@ -669,7 +669,7 @@
   // The app lock is tied to this device's own fingerprint chip, so it never leaves the device: a copy of it would lock a new
   // phone, or the laptop, behind a key that is not there (lost-phone drill, 2026-12-25). It is in no backup and no sync, and
   // one that arrives from an older copy is ignored, so nothing from outside can lock this device or take its lock off.
-  window.gmStaysHere = function (k) { return k === "gm_lock"; };
+  window.gmStaysHere = function (k) { return k === "gm_lock" || k === "sx_water_2d"; };   // the lock, and this device's own drawing speed
   // ONE merge rule for every transport (estate sync and OneDrive sync), so devices converge whichever path a change took.
   function mergeRemote(remote, rmeta) {
     var m = meta(), changed = false;

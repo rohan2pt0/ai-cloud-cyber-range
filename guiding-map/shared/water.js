@@ -294,11 +294,17 @@
     }
     return g.lvl;
   }
+  // The first frame is a promise too (2026-12-25: on a machine with no graphics chip it froze Money for 14 s, and the guard above
+  // only counts frames after it). So the tracer first draws a stamp-sized frame, twice: once to warm up, once against the clock.
+  // From that the full frame's time is worked out; over TRIAL_2D ms the painted water stays, and no large frame is ever tried.
+  var TRIAL_2D = 250, TRIAL_WARM = 1500, TRIAL_S = 1 / 16;
+  function trial(warm, ms, share) { var full = ms / share; return full > TRIAL_2D ? Math.round(full) : warm > TRIAL_WARM ? Math.round(warm) : 0; }
+  function software(name) { return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(name || "")); }   // no graphics chip at all
   function guardLate(g) { if (g.lvl < 1) { g.lvl = 1; g.ms = []; } return g.lvl; }
   // Why the 2D water shows, in words a person can read (pure).
   function why2d(code, detail) {
     var t = { nogl: "this browser gave no WebGL", precision: "the GPU has no high-precision floats for the tracer", link: "the traced shader did not compile",
-      lost: "the GPU context was lost", slow: "the traced water was too slow", off: "the lit materials are switched off", studio: "the studio light did not load" }[code] || String(code || "unknown");
+      lost: "the GPU context was lost", slow: "the traced water was too slow", off: "the lit materials are switched off", studio: "the studio light did not load", first: "the first traced frame would take too long", soft: "this device draws without a graphics chip" }[code] || String(code || "unknown");
     if (code === "slow" && detail != null) t += " (" + detail + " ms a frame at half resolution)";
     else if (detail) t += " (" + String(detail).slice(0, 80) + ")";
     return t;
@@ -309,7 +315,7 @@
       : st.ok === "pending" ? "Drawn with: 2D while the traced water compiles" : "Drawn with: 2D because " + (st.why || "the tracer has not started");
     return st.gpu ? t + ". GPU: " + st.gpu : t;
   }
-  // The session remembers a fall to 2D with its reason and the version that decided it; a new version tries again (pure).
+  // The device remembers (from one opening to the next) a fall to 2D with its reason and the version that decided it; a new version tries again (pure).
   function storedWhy(raw, ver) {
     if (!raw) return null;
     try { var o = JSON.parse(raw); return o && o.v === ver && o.why ? String(o.why) : null; } catch (e) { return null; }
@@ -318,9 +324,9 @@
   function noGuard() { return !!window.SXWaterNoGuard; }   // for the proof screenshots on a machine without a GPU
   function idle(f) { if (window.requestIdleCallback) requestIdleCallback(f, { timeout: 1200 }); else setTimeout(f, 120); }
   function redrawAll() { all = all.filter(function (x) { return x.el.isConnected; }); all.forEach(function (x) { render(x); }); }
-  function fall(why, keep) {   // the 2D water from now on (for the session when keep), and why
+  function fall(why, keep) {   // the 2D water from now on (for this version when keep), and why
     GL.ok = false; GL.why = why;
-    if (keep && !noGuard()) { try { sessionStorage.setItem(GUARD_KEY, JSON.stringify({ v: waterVer(), why: why })); } catch (e) {} }
+    if (keep && !noGuard()) { try { localStorage.setItem(GUARD_KEY, JSON.stringify({ v: waterVer(), why: why })); } catch (e) {} }
     if (window.console && console.warn) console.warn("SXWater: the 2D water, because " + why);
     redrawAll(); return false;
   }
@@ -339,14 +345,15 @@
       if (window.SXWaterForce2D) { GL.why = String(window.SXWaterForce2D); return false; }
       if (document.documentElement.hasAttribute("data-sx-mat-off")) { GL.why = why2d("off"); return false; }
       if (!window.SXMat || !SXMat.STUDIO) { GL.why = why2d("studio"); return false; }
-      var raw = null; try { raw = sessionStorage.getItem(GUARD_KEY); } catch (e) {}
+      var raw = null; try { raw = localStorage.getItem(GUARD_KEY); } catch (e) {}
       var was = storedWhy(raw, waterVer());
       if (was && !noGuard()) { GL.why = was; return false; }
-      if (raw && !was) { try { sessionStorage.removeItem(GUARD_KEY); } catch (e) {} }   // an older version decided it: try again
+      if (raw && !was) { try { localStorage.removeItem(GUARD_KEY); } catch (e) {} }   // an older version decided it: try again
       var cv = document.createElement("canvas"); cv.width = 300; cv.height = 340;
       var gl = cv.getContext("webgl", { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: false });
       if (!gl) { GL.why = why2d("nogl"); return false; }
       GL.gpu = gpuName(gl);
+      if (software(GL.gpu) && !noGuard()) { GL.why = why2d("soft"); return false; }
       var hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
       if (!hp || hp.precision < 16) { GL.why = why2d("precision"); return false; }
       GL.ht = !!gl.getExtension("OES_texture_float");
@@ -382,6 +389,12 @@
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
         gl.uniform1i(GL.U.uH, 0);
       }
+      var v0 = all.filter(function (x) { return x.el.isConnected; })[0];
+      if (v0 && !noGuard()) {
+        var one = function () { var a = performance.now(); GL.trial = TRIAL_S; try { glRender(v0, null, false); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } finally { GL.trial = 0; } return performance.now() - a; };
+        var warm = one(), slow = trial(warm, one(), TRIAL_S * TRIAL_S);
+        if (slow) { fall(why2d("first"), true); return; }
+      }
       GL.ok = true; GL.why = "";
       all.forEach(function (x) { x.gl = true; }); redrawAll();
     } catch (e) { fall(why2d("link", e && e.message), true); }
@@ -409,7 +422,7 @@
   var TINT = { good: [1, 1, 1], watch: [1, 1 - 0.15 * 0.25, 1 - 0.15 * 0.65], low: [1 - 0.15 * 0.15, 1 - 0.15 * 0.55, 1 - 0.15 * 0.7] };
   function glRender(v, bands, anim) {
     if (bands && !v.lastS) bands = null;
-    var gl = GL.gl, U = GL.U, s = v.s, S = bands ? v.lastS : v.S * GL.Q, W = Math.round(VW * S), H = Math.round(VH * S), t0 = performance.now(), i, A = new Float32Array(24), B = new Float32Array(32), amp = 0, mf = 0;
+    var gl = GL.gl, U = GL.U, s = v.s, S = GL.trial ? v.S * GL.trial : bands ? v.lastS : v.S * GL.Q, W = Math.round(VW * S), H = Math.round(VH * S), t0 = performance.now(), i, A = new Float32Array(24), B = new Float32Array(32), amp = 0, mf = 0;
     if (GL.cv.width < W || GL.cv.height < H) { GL.cv.width = Math.max(GL.cv.width, W); GL.cv.height = Math.max(GL.cv.height, H); }
     if (v.cv.width !== W || v.cv.height !== H) { v.cv.width = W; v.cv.height = H; }
     for (i = 0; i < M; i++) { A[i] = s.a[i]; amp += Math.abs(s.a[i]); mf += s.a[i] * DISC[i]; }
@@ -449,6 +462,7 @@
       c.clearRect(0, y0, W, bh); c.drawImage(GL.cv, 0, GL.cv.height - H + y0, W, bh, 0, y0, W, bh);
     }
     if (bands) { v.ms = performance.now() - t0; SXWater.msBand = v.ms; if (!noGuard()) { guard(GL.g, v.ms, !!anim); guardApply(); } return; }
+    if (GL.trial) return;
     v.lastS = S;
     var lp = project([RO, BT + DEPTH1, 0]);
     c.setTransform(S, 0, 0, S, 0, 0); c.fillStyle = v.ink; c.globalAlpha = 0.78; c.font = "10px " + v.font; c.textBaseline = "alphabetic"; c.fillText(v.aim, lp[0] + 6, lp[1] + 3.5); c.globalAlpha = 1;
@@ -704,7 +718,7 @@
   }
 
   window.SXWater = { make: make, depth: depth, step: step, splash: splash, energy: energy, mean: mean, vessel: vessel, scan: scan,
-    guard: guard, guardLate: guardLate, GUARD_HALF: GUARD_HALF, GUARD_2D: GUARD_2D, GUARD_N: GUARD_N, GUARD_KEY: GUARD_KEY,
+    guard: guard, guardLate: guardLate, trial: trial, software: software, TRIAL_2D: TRIAL_2D, GUARD_HALF: GUARD_HALF, GUARD_2D: GUARD_2D, GUARD_N: GUARD_N, GUARD_KEY: GUARD_KEY,
     why2d: why2d, drawnLine: drawnLine, storedWhy: storedWhy, median: median, drawn: function () { return drawn(); }, ell: ell,
     omega: omega, kSlosh: kOf(1), slosh: slosh, stokes: stokes, rise: rise, eta: eta, project: project, render: render,
     LC: LC, MEN: MEN, G: G, MU: MU, NW: 1.333, NG: 1.52, RO: RO, RI: RI, ms: 0, vessels: function () { return vessels; } };
