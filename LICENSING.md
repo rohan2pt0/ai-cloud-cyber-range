@@ -21,6 +21,12 @@ with it, or offers the same or substantially similar functionality (the licence 
 Two years after a version is released, that version is also available under the MIT licence. A two-year-old release is fully
 open source. The newest work funds the people who build it.
 
+## How a copy is recognised
+
+Each release carries a **code seal**: a fingerprint of every code file, signed and dated in a public log. `./securax copyproof compare
+PATH` shows how much of other code matches this code, even when names were changed or the file was minified. It finds evidence for
+a person to read; it is not a verdict, and use the licence allows is welcome.
+
 ## Why
 
 - **Free where it matters:** everything a person or a team needs to be safe stays free to use, and the code stays readable and

@@ -1,0 +1,1 @@
+Proof that the code is ours: every release now carries a signed, dated seal of all code files, and `./securax copyproof compare PATH` shows whether other code was copied from it, even renamed or minified, without accusing separate work (test_copyproof).

@@ -85,3 +85,14 @@ Three more guards keep linked information from drifting apart. Each runs in CI a
 | **Configuration as data for the rest** | regulators, feeds, residency zones and tool policies change more often than code | done: `governance/regulators/`, `regwatch-feeds.json`, `governance/residency/`, `TOOL_POLICY_FILE` |
 | **Next: one config schema across the estate** | today `.env`, `brand.env` and the JSON files are checked separately | build a single `securax config check` that also validates `.env` keys and the JSON data files against a schema |
 | **Next: service discovery for more than one machine** | the estate is one laptop today | when a second node joins, register services in DNS or Tailscale tags instead of fixed names in compose |
+
+## Proof that the code is ours
+
+| Command | What it does |
+|---|---|
+| `./securax copyproof seal` | One fingerprint over every code file. Each release carries this seal, signed and dated in a public log |
+| `./securax copyproof verify FILE` | Says what changed since a seal, and refuses a seal that was edited |
+| `./securax copyproof compare PATH` | Shows how much of other code (a file, or a folder you unpacked) matches ours, even when it was renamed or minified |
+
+It proves; it does not prevent. Anyone who can read a public repository can copy it, and the [licence](../../LICENSING.md) allows many
+uses. A match is evidence for a person to read, never a verdict: check for a shared open-source ancestor first.
