@@ -803,7 +803,7 @@
     var link = window.gmSyncLink(); if (!link) return Promise.resolve(false);
     var done = function (how) { if (window.gmToast) gmToast(how); return true; };
     if (navigator.share) {
-      return navigator.share({ title: "Open my Life OS", text: "Open this on my own device to sync it. Not for anyone else.", url: link })
+      return navigator.share({ title: "Open my Guiding Map", text: "Open this on my own device to sync it. Not for anyone else.", url: link })
         .then(function () { return done("Sent. Open it on the other device: sync turns on there."); })
         .catch(function () { return false; });
     }
@@ -7447,7 +7447,7 @@
     var B64 = /^[A-Za-z0-9+\/]+={0,2}$/;
     if (!env || typeof env !== "object" || Array.isArray(env) || env.kind !== MV_KIND || env.v !== 1
         || typeof env.salt !== "string" || env.salt.length > 40 || !B64.test(env.salt) || typeof env.iv !== "string" || env.iv.length > 40 || !B64.test(env.iv)
-        || typeof env.ct !== "string" || !B64.test(env.ct)) return Promise.reject(new Error("This is not a move file from the Life OS. Nothing was changed."));
+        || typeof env.ct !== "string" || !B64.test(env.ct)) return Promise.reject(new Error("This is not a move file from Guiding Map. Nothing was changed."));
     if (!code) return Promise.reject(new Error("That code is not complete: it is four groups of four letters and digits."));
     return odDerive(code, unb64(env.salt)).then(function (key) { return odOpen(key, env); })
       .catch(function () { throw new Error("That code does not open this file. Use the code on the phone that made it."); })
@@ -7504,7 +7504,7 @@
       }
       gmDlg('<div class="gm-mv" role="group" aria-label="Move to another phone or laptop">'
         + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Move to another phone or laptop</div>'
-        + '<div style="font-size:13px;line-height:1.5;margin-bottom:10px">Your life is sealed in one file. Send it to yourself, then on the new phone or laptop open the Life OS, tap <b>Bring my life here</b> and scan or type this code.</div>'
+        + '<div style="font-size:13px;line-height:1.5;margin-bottom:10px">Your life is sealed in one file. Send it to yourself, then on the new phone or laptop open Guiding Map, tap <b>Bring my life here</b> and scan or type this code.</div>'
         + '<button class="btn btn-p" id="gmMvShare" style="width:100%;margin-bottom:10px" data-gm="gmMoveShare">Share the file</button>'
         + '<div class="gm-mv-qr" style="max-width:180px;margin:0 auto 6px">' + (window.SXQR ? SXQR.svg(MV_QR + c, "The one-time code for this move, as a QR code") : "") + '</div>'
         + '<div style="font-size:12px;color:var(--muted);text-align:center">No camera there? Type this instead:</div>'
@@ -7526,7 +7526,7 @@
   };
   window.gmMoveShare = function () {
     if (!mvText) return Promise.resolve(false);
-    return shareFile(mvText, mvName, "My Life OS, for my new phone").then(function (how) {
+    return shareFile(mvText, mvName, "My Guiding Map, for my new phone").then(function (how) {
       gmToast(how === "shared" ? "Sent. Now scan the code from the new phone." : "Saved on this phone. Send it to the new one, then scan the code.");
       return how;
     });
@@ -7580,7 +7580,7 @@
     var rd = new FileReader();
     rd.onload = function () {
       var text = String(rd.result);
-      if (!mvIsMove(text)) { gmToast("This is not a move file from the Life OS. Nothing was changed."); return; }
+      if (!mvIsMove(text)) { gmToast("This is not a move file from Guiding Map. Nothing was changed."); return; }
       mvText = text;
       if (mvInvite) { if (ready) ready.textContent = "File ready. Opening it with the code this device made…"; gmMoveCode(mvInvite); return; }
       if (ready) ready.textContent = "File ready: " + (f.name || "the move file") + ". Now type its code.";
@@ -7593,7 +7593,7 @@
   };
   // kept from the four-step move (test168): a move file opens the same dialog; a file that is not one opens nothing
   window.gmMoveAsk = function (text) {
-    if (!mvIsMove(text)) { gmToast("This is not a move file from the Life OS. Nothing was changed."); return false; }
+    if (!mvIsMove(text)) { gmToast("This is not a move file from Guiding Map. Nothing was changed."); return false; }
     mvText = text;
     mvInDlg();
     return true;
@@ -9039,6 +9039,7 @@
     }
     return false;
   }
+  function whole(s) { s = s.replace(/\s+/g, " ").trim(); return !!(window.gmLang && gmLang() !== "en" && / /.test(s) && window.gmT && gmT(s) !== s); }
   function gmAnnotate(root) {
     if (!root || typeof document.createTreeWalker !== "function") return;
     ensureGloss();
@@ -9050,6 +9051,7 @@
       while ((node = w.nextNode())) {
         if (used[term.i]) break;
         if (!node.nodeValue || node.nodeValue.length < term.t.length) continue;
+        if (whole(node.nodeValue)) continue;   // this language has the whole sentence: never cut a word out of it
         if (gmSkip(node)) continue;
         var m = rx.exec(node.nodeValue);
         if (!m) continue;
@@ -12391,7 +12393,8 @@
         if (d >= 0 && d <= 3 && (!best || d < best.d)) best = { d: d, n: x[1] }; });
     });
     if (!season) return "";
-    return season + (best ? " · " + best.n + (best.d === 0 ? " today" : best.d === 1 ? " tomorrow" : " in " + best.d + " days") : "");
+    var say = window.gmT || String;
+    return say(season) + (best ? " · " + say(best.n) + " " + say(best.d === 0 ? "today" : best.d === 1 ? "tomorrow" : "in " + best.d + " days") : "");
   };
   function greetHTML() {
     var hr = new Date().getHours(), part = hr < 5 ? "Still up" : hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
@@ -12399,7 +12402,7 @@
     var done = (typeof todayChecks === "function") ? todayChecks() : [];
     var n = DAILY3.filter(function (d) { return done.indexOf(d.id) >= 0; }).length;
     var r = 22, c = 2 * Math.PI * r, off = c * (1 - n / 3);
-    var date = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    var date = new Date().toLocaleDateString(window.gmLocale ? gmLocale() : undefined, { weekday: "long", day: "numeric", month: "long" });
     // Three rings, after the activity rings people close every day (owner, 2026-11-12): the daily three in gold, the Stack in
     // teal, the Shield in red velvet. Closing a loop is a strong pull; each ring sweeps in on open and glows when closed.
     var stp = 0, shp = 0;
@@ -12421,7 +12424,7 @@
       + '<linearGradient id="gmRgVel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset=".6" stop-color="#0f9f8a"/><stop offset="1" stop-color="#d4af37"/></linearGradient></defs>'
       + ring(28, Math.round(n / 3 * 100), "gmRgGold", "gm-a1") + ring(20.5, stp, "gmRgTeal", "gm-a2") + ring(13, shp, "gmRgVel", "gm-a3")
       + '<text x="34" y="37.2" text-anchor="middle">' + n + '/3</text></svg>'
-      + '<div><h2>' + esc(part + (fn ? ", " + fn : "")) + '</h2><p>' + esc(date) + ' · ' + (lmMood() === "heavy" && lmGoals().length ? "go gently today" : n === 3 ? "today is already a win" : n ? (3 - n) + " left for a win today" : "three small things make today a win") + '</p><p class="gm-season" style="font-size:12px;opacity:.8;margin:2px 0 0">' + esc(window.gmSeasonLine ? gmSeasonLine() : "") + '</p></div></div>';
+      + '<div><h2>' + esc(part + (fn ? ", " + fn : "")) + '</h2><p>' + esc(date) + ' · ' + (window.gmT || String)(lmMood() === "heavy" && lmGoals().length ? "go gently today" : n === 3 ? "today is already a win" : n ? (3 - n) + " left for a win today" : "three small things make today a win") + '</p><p class="gm-season" style="font-size:12px;opacity:.8;margin:2px 0 0">' + esc(window.gmSeasonLine ? gmSeasonLine() : "") + '</p></div></div>';
   }
 
   /* ── Welcome back: the return is the hardest moment, so reward it ──────────────────────────────────────
@@ -12554,7 +12557,7 @@
     var o = document.createElement("div");
     o.id = "gmMineSheet"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Make it yours");
     o.innerHTML = '<div class="gm-mine-card"><div class="gm-mine-k">Five taps</div><div class="gm-mine-h" tabindex="-1">Make it yours</div>'
-      + '<div class="gm-mine-p">Answer five things once. The Life OS hides what does not apply and keeps the rest; change it any time in the Menu.</div>'
+      + '<div class="gm-mine-p">Answer five things once. Guiding Map hides what does not apply and keeps the rest; change it any time in the Menu.</div>'
       + mineQHTML("stage", "What describes you? Pick all that apply", false)
       + MINE_QS.map(function (q) { return mineQHTML(q[0], q[1], true); }).join("")
       + '<div class="gm-mine-foot"><button type="button" class="gm-mine-done" data-gm="gmMineFinish">That\u2019s me \u2014 make it fit</button>'
@@ -12595,7 +12598,7 @@
     }
     S_("gm_mine_done", true);
     var o2 = document.getElementById("gmMineSheet"); if (o2) o2.parentNode.removeChild(o2);
-    if (typeof gmToast === "function") gmToast("Your Life OS now fits you. Change it any time in the Menu.");
+    if (typeof gmToast === "function") gmToast("Your Guiding Map now fits you. Change it any time in the Menu.");
     if (typeof renderAll === "function") renderAll();
   };
   window.gmMineSkip = function () {
@@ -13699,7 +13702,7 @@
       // itself, which still asks for the typed word there (test46).
       + '<div class="sx-head">Danger zone</div><div class="sx-rows sx-group">'
       + row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>', "Erase this device", "", "gmClose();gmMenuDanger()", "sx-danger")
-      + '</div><div class="sx-foot">Life OS ' + esc(ver) + ' · your data stays on your devices</div>', { label: "Menu" });
+      + '</div><div class="sx-foot">Guiding Map ' + esc(ver) + ' · your data stays on your devices</div>', { label: "Menu" });
   };
 
 
@@ -16297,7 +16300,8 @@
   }
 
   window.addEventListener("load", function () {
-    try { curTab = "today"; } catch (e) {}
+    // the app opens on Today, unless the person already went somewhere while it was loading (2026-12-25: Notes jumped back)
+    try { if (!window.gmWent) curTab = "today"; } catch (e) {}
     var qc = new URLSearchParams(location.search).get("code");
     // A declined Mail.Read consent comes back with no code: forget the ask, so a refresh never requests a scope not granted.
     if (!qc) { try { sessionStorage.removeItem("gm_ms_mail_ask"); sessionStorage.removeItem("gm_ms_notes_ask"); } catch (e) {} }
@@ -16702,7 +16706,7 @@
     "Runway": "Buffer", "Runway: — (low). Open the tab that changes this.": "Buffer: — (low). Open the tab that changes this.",
     "is the only tab you need daily — three tiles and one open action.": "is the only tab you need daily: three small things and your next step.",
     "Prime Directive Waterfall": "Your money steps, in order", "Conscious Spending Plan": "Where your money goes", "Antifragile": "Bounces back stronger",
-    "Sovereignty Command Center": "My Life OS", "Sovereignty Command Center · Setup": "My Life OS · Set-up", "Build Your Life Operating System": "Set up your Life OS",
+    "Sovereignty Command Center": "My Guiding Map", "Sovereignty Command Center · Setup": "My Guiding Map · Set-up", "Build Your Life Operating System": "Set up your Guiding Map",
     "Playbook": "Stage plan", "Pillars": "All areas", "Scorecard": "Scores", "Money Map": "Money", "Shield": "Protection", "Risk Shield": "Protection",
     "Wheel": "Life balance", "Commit": "Promises", "Health Cal": "Check-ups", "OKRs": "Goals", "Growth": "Progress",
     "Generic sequence — where it conflicts with your Playbook stage gates, the Playbook wins.": "General order. Where your stage plan says otherwise, follow the stage plan.",
@@ -16711,18 +16715,46 @@
   };
   window.gmPlain = PLAIN;
   function table() { return lang === "en" ? PLAIN : ((CAT[lang] || {}).strings || {}); }
-  window.gmT = function (s) { var T = lang === "en" ? null : table(); return (T && T[s]) || s; };
-  function swapText(n, T) {
+  // One lookup for every language: the plain English name first ("Wheel" is Life balance), so no language translates the
+  // insider word; then the text as written; then its pattern, one number as {n} ("Later (3)") and the person's name as {name};
+  // last, the plain English. The number is written the way the language writes it.
+  function tag() { var m = (CAT[lang] || {})._meta || {}; return (m.locale || lang) + (m.digits ? "-u-nu-" + m.digits : ""); }   // digits: the script's own
+  function look(s) {
+    var plain = Object.prototype.hasOwnProperty.call(PLAIN, s) ? PLAIN[s] : "";
+    if (lang === "en") return plain || "";
+    var T = table(), has = function (k) { return k && Object.prototype.hasOwnProperty.call(T, k) ? T[k] : ""; };
+    var hit = has(plain) || has(s); if (hit) return hit;
+    var num = s.match(/^([^0-9]*)([0-9]{1,4})([^0-9]*)$/);
+    if (num && (hit = has(num[1] + "{n}" + num[3]))) {
+      var n = num[2]; try { n = new Intl.NumberFormat(tag(), { useGrouping: false }).format(+num[2]); } catch (e) {}
+      return hit.replace("{n}", n);
+    }
+    var fn = ""; try { fn = String((typeof P !== "undefined" && P.name) || "").trim().split(" ")[0]; } catch (e) {}
+    if (fn && s.slice(-fn.length - 2) === ", " + fn && (hit = has(s.slice(0, -fn.length) + "{name}"))) return hit.replace("{name}", function () { return fn; });
+    return plain || "";
+  }
+  window.gmT = function (s) { return (lang !== "en" && look(String(s))) || s; };   // English: the text as written; the swap shows its plain name
+  window.gmLocale = function () { return lang === "en" ? undefined : tag(); };
+  // A glossary word inside a sentence follows its sentence: one Hindi word in an English line reads worse than either.
+  function stranded(n) {
+    var e = n.parentElement; if (!e || !e.classList.contains("gm-term")) return false;
+    return [e.previousSibling, e.nextSibling].some(function (x) {
+      if (!x || x.nodeType !== 3) return false;
+      var en = (x[ORIG] !== undefined ? x[ORIG] : x.textContent).replace(/\s+/g, " ").trim();
+      return /[A-Za-z]{2}/.test(en) && !look(en);
+    });
+  }
+  function swapText(n) {
     var en = n[ORIG] !== undefined ? n[ORIG] : n.textContent, key = en.replace(/\s+/g, " ").trim();
     if (!key) return;
-    var tr = T && T[key];
+    var tr = look(key); if (tr && lang !== "en" && stranded(n)) tr = "";
     if (tr) { if (n[ORIG] === undefined) n[ORIG] = en; var want = en.replace(key, tr); if (n.textContent !== want) n.textContent = want; }
     else if (n[ORIG] !== undefined) { if (n.textContent !== n[ORIG]) n.textContent = n[ORIG]; }
   }
-  function swapAttrs(el, T) {
+  function swapAttrs(el) {
     ATTRS.forEach(function (a) {
       if (!el.hasAttribute(a)) return;
-      var store = "__gmEn_" + a, en = el[store] !== undefined ? el[store] : el.getAttribute(a), tr = T && T[en.trim()];
+      var store = "__gmEn_" + a, en = el[store] !== undefined ? el[store] : el.getAttribute(a), tr = look(en.trim());
       if (tr) { if (el[store] === undefined) el[store] = en; if (el.getAttribute(a) !== tr) el.setAttribute(a, tr); }
       else if (el[store] !== undefined && el.getAttribute(a) !== el[store]) el.setAttribute(a, el[store]);
     });
@@ -16731,9 +16763,9 @@
     if (busy) { queued = true; return; }
     busy = true;
     try {
-      var T = table(), w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT), n;
-      while ((n = w.nextNode())) { var p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName) || p.isContentEditable) continue; swapText(n, T); }
-      (root || document.body).querySelectorAll("[placeholder],[aria-label],[title]").forEach(function (el) { swapAttrs(el, T); });
+      var w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) { var p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName) || p.isContentEditable) continue; swapText(n); }
+      (root || document.body).querySelectorAll("[placeholder],[aria-label],[title]").forEach(function (el) { swapAttrs(el); });
       document.documentElement.lang = lang;
     } catch (e) {}
     busy = false;
@@ -17125,7 +17157,7 @@
     } else { var f = facts(); f[id] = !!v; S1("gm_facts", f); }
     S1("gm_ask_day", day());
     var pr = gmAskProgress();
-    if (typeof gmToast === "function") gmToast("Saved. Your Life OS now knows " + pr.known + " of " + pr.total + " things about your life.");
+    if (typeof gmToast === "function") gmToast("Saved. Your Guiding Map now knows " + pr.known + " of " + pr.total + " things about your life.");
     if (typeof renderAll === "function") renderAll();
   };
   window.gmAskLater = function () { S1("gm_ask_day", day()); S1("gm_ask_more", false); if (typeof renderAll === "function") renderAll(); };
@@ -17234,7 +17266,7 @@
     document.documentElement.classList.toggle("gm-locked", locked);
     if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) el.remove(); idleArm(); return; }
     if (el) return;
-    el = document.createElement("div"); el.id = "gmLock"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Life OS is locked");
+    el = document.createElement("div"); el.id = "gmLock"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Guiding Map is locked");
     el.innerHTML = '<div class="gm-lock-card sx-glass sx-lock-card">' + (window.SXSky ? SXSky.seal() : '') + '<h2 class="sx-lock-title">Locked</h2>'
       + '<p class="sx-lock-sub">' + (/Windows/.test(navigator.userAgent || "") ? 'Unlock with Windows Hello, your fingerprint or face.' : 'Unlock with your fingerprint or face.') + '</p>'
       + '<button type="button" class="gm-lock-go sx-lock-key" data-gm="gmUnlock">Unlock</button>'
@@ -17321,7 +17353,7 @@
   };
   window.gmLockDisable = function () {
     var r = rec(); if (locked || !r) return Promise.resolve(false);
-    if (!confirm("Turn off the privacy lock? Anyone holding this device could then open your Life OS. Your recovery code stays the same if you turn it back on.")) return Promise.resolve(false);
+    if (!confirm("Turn off the privacy lock? Anyone holding this device could then open your Guiding Map. Your recovery code stays the same if you turn it back on.")) return Promise.resolve(false);
     return present(r, "turn the lock off").then(function (yes) {
       if (!yes) { done("Not turned off: it needs your fingerprint, face or recovery code."); return false; }
       return (vOpen() ? V.unseal() : Promise.resolve()).then(function () {
@@ -17401,7 +17433,7 @@
       + '<span class="pill ' + (r ? "pill-g" : "pill-t") + '" style="margin-inline-start:auto">' + (r ? "On" : "Off") + '</span></div>'
       + sceneHTML();
     if (window._gmLockCode) {
-      return h + '<p style="font-size:13px;margin:8px 0">Your recovery code. If this device’s fingerprint or face ever changes, this code opens your Life OS. Keep it somewhere safe, away from this phone.</p>'
+      return h + '<p style="font-size:13px;margin:8px 0">Your recovery code. If this device’s fingerprint or face ever changes, this code opens your Guiding Map. Keep it somewhere safe, away from this phone.</p>'
         + '<div class="gm-lock-code">' + e(window._gmLockCode) + '</div><button class="btn-sm" style="background:var(--gold);color:#0d1f35;margin-top:8px" data-gm="gmLockSaved">I have saved it</button></div>';
     }
     if (r) {
@@ -17418,7 +17450,7 @@
     if (SUP === false) return h + '<p style="font-size:13px;margin:8px 0">This browser cannot use your fingerprint or face here. Your phone’s own screen lock protects the app; your backups are encrypted.</p></div>';
     if (stored()) return h + '<p style="font-size:13px;margin:8px 0">Off. Turn it back on with one touch of your fingerprint or face. Your recovery code stays the same one you saved.</p>'
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmLockStart">Turn the lock back on</button></div>';
-    return h + '<p style="font-size:13px;margin:8px 0">Open your Life OS with your fingerprint or face, like your bank app. No new password. It locks when you step away.</p>'
+    return h + '<p style="font-size:13px;margin:8px 0">Open your Guiding Map with your fingerprint or face, like your bank app. No new password. It locks when you step away.</p>'
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmLockStart">Turn on the lock</button></div>';
   };
   // Away too long: lock. Hidden: veil, so the app switcher and a glance show nothing.
@@ -17493,7 +17525,7 @@
       + '<p class="gm-card-note">Only the name and the statement day. Never a card number, CVV or expiry date: no app needs them to help you here.</p>';
     // kaizen-1: before any card is known this is one line and one tap, not a form on the money page (pasted bank messages
     // add cards by themselves, so typing them is the rarer path)
-    if (!c.length) return h + '<details class="gm-card-more gm-card-add"><summary>Add your cards once <span style="font-weight:500;color:var(--muted)">\u00b7 the Life OS then says which one to use, and when</span></summary>' + form + '</details></div>';
+    if (!c.length) return h + '<details class="gm-card-more gm-card-add"><summary>Add your cards once <span style="font-weight:500;color:var(--muted)">\u00b7 Guiding Map then says which one to use, and when</span></summary>' + form + '</details></div>';
     var best = gmCardBest(), picks = [];
     RULES.forEach(function (r) {
       var hit = c.filter(function (x) { return r.re.test(x.name); })[0];
@@ -18019,7 +18051,7 @@
   window.gmReaderHTML = function () {
     var a = assets(), rows = [["bank", "Bank"], ["epf", "EPF"], ["nps", "NPS"], ["mf", "Funds"], ["due", "Card bills due"]].filter(function (k) { return a[k[0]]; });
     return '<div class="kc gm-reader"><b>Numbers from your messages, not guesses</b>'
-      + '<p>Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to the Life OS (Share, then Life OS), or paste it here. It is read on this phone and never leaves it.</p>'
+      + '<p>Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to Guiding Map (Share, then Guiding Map), or paste it here. It is read on this phone and never leaves it.</p>'
       + '<textarea id="gmReadIn" rows="2" placeholder="Paste a balance or bill message"></textarea>'
       + '<button type="button" class="btn-sm" onclick="gmReadOpen(document.getElementById(\'gmReadIn\').value)">Read it</button>'
       + (rows.length ? '<ul class="gm-assets">' + rows.map(function (k) { return '<li>' + k[1] + ': <b>' + inr(a[k[0]].v) + '</b> <small>updated ' + ago(a[k[0]].at) + '</small></li>'; }).join("") + '</ul>' : '')
@@ -19466,7 +19498,7 @@
       });
       if (!haveTab["prop"]) add(0, "Property", "Open the screen", "prop", null, SCREEN_WORDS.prop);
       add(0, "Save a copy (backup)", "Download an encrypted copy of everything", "ops", function () { if (typeof window.gmExportNow === "function") window.gmExportNow(); });
-      add(0, "Lock the app", "Keep the Life OS behind your fingerprint or face", "ops", function () { if (typeof window.gmIsLocked === "function" && window.gmIsLocked() && typeof window.gmLockNow === "function") window.gmLockNow(); else if (typeof window.gmLockStart === "function") window.gmLockStart(); });
+      add(0, "Lock the app", "Keep Guiding Map behind your fingerprint or face", "ops", function () { if (typeof window.gmIsLocked === "function" && window.gmIsLocked() && typeof window.gmLockNow === "function") window.gmLockNow(); else if (typeof window.gmLockStart === "function") window.gmLockStart(); });
       add(0, "Theme dark or light", "Switch between the light and the dark look", "ops", function () { if (typeof window.toggleTheme === "function") window.toggleTheme(); });
     } catch (e) {}
     try {   // goals: the quarter's objectives and their key results (sovS)
@@ -21591,7 +21623,7 @@
     var rest = tabs.filter(function (t) { return ids.indexOf(t[0]) < 0 && fits(t); });
     var open = rest.some(function (t) { return t[0] === cur; });
     var nm = document.getElementById("d_name"), ini = document.getElementById("d_init");
-    var brand = '<div class="sx-side-brand"><span class="sx-crest" aria-hidden="true">' + esc(ini ? ini.textContent : "") + '</span><span>' + esc(nm ? nm.textContent : "Life OS") + '</span></div>';
+    var brand = '<div class="sx-side-brand"><span class="sx-crest" aria-hidden="true">' + esc(ini ? ini.textContent : "") + '</span><span>' + esc(nm ? nm.textContent : "Guiding Map") + '</span></div>';
     return '<nav id="gmSide" class="sx-side" aria-label="Main">' + brand + MAIN.filter(function (m) { return m[0] === "home" || tabs.some(function (t) { return t[0] === m[0]; }); }).map(function (m) { return btn(m[0], m[1]); }).join("")
       + (rest.length ? '<details class="sx-side-more"' + (open ? " open" : "") + '><summary>All screens (' + rest.length + ')</summary>' + rest.map(function (t) { return btn(t[0], t[1]); }).join("") + '</details>' : "")
       + '</nav>';
@@ -21688,7 +21720,7 @@
   try { new MutationObserver(function () { var t = document.documentElement.getAttribute("data-theme"); if (t === lastTheme) return; lastTheme = t; if (document.body.classList.contains("gm-glass") && typeof window.renderAll === "function") window.renderAll(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); } catch (e) {}
   window.gmSideGo = function (id) {
     if (typeof window.gmNavGo === "function") window.gmNavGo(id); else if (typeof goTab === "function") goTab(id);
-    if (id === "home") { try { document.title = "Overview \u00b7 " + ((window.gmT || function (s) { return s; })("Life OS")); } catch (e) {} }
+    if (id === "home") { try { document.title = "Overview \u00b7 " + ((window.gmT || function (s) { return s; })("Guiding Map")); } catch (e) {} }
     var b = document.querySelector('#gmSide [aria-current="page"]'); if (b && b.focus) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
   };
   // Up and Down move through the sidebar, Home and End jump to its ends (a keyboard never has to Tab through every door)

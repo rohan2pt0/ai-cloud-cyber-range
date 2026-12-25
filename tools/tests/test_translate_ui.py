@@ -1,0 +1,74 @@
+"""The translator keeps only what code accepts, never touches a reviewed word, and sends only the app's own English."""
+import json
+import re
+
+import pytest
+
+from tools import translate_ui as T
+
+
+@pytest.mark.parametrize("en,out,lang,ok", [
+    ("Later ({n})", "नंतर ({n})", "mr", True),
+    ("Later ({n})", "नंतर", "mr", False),                       # the count was lost
+    ("Save 10% now", "आता 20% वाचवा", "mr", False),             # a number changed
+    ("Save", "Save", "hi", False),                              # not translated
+    ("Save", "સાચવો", "gu", True),
+    ("Save", "सहेजें", "gu", False),                            # the wrong script
+    ("Your SIP", "तुमची एसआयपी", "mr", False),                  # a kept term was rewritten
+    ("Save", "<b>जतन करा</b>", "mr", False),
+    ("Save", "जतन करा https://x.example", "mr", False),
+    ("Save", "जतन करा " * 20, "mr", False),
+    ("Save", None, "mr", False),
+    ("Save", {"a": 1}, "mr", False),
+])
+def test_only_a_sound_answer_is_kept(en, out, lang, ok):
+    assert (T.check(en, out, lang) == "") is ok
+
+
+def test_a_refused_answer_is_asked_once_more_with_the_reason():
+    calls = []
+
+    def fake(prompt, items, key):
+        calls.append(prompt)
+        return {k: ("जतन करा" if len(calls) > 1 else "Save") for k in items}
+
+    kept, refused = T.translate("mr", ["Save it zz"], "k", fake)
+    assert kept == {"Save it zz": "जतन करा"} and not refused and len(calls) == 2 and "was refused" in calls[1]
+
+
+def test_a_provider_that_stops_loses_nothing(capsys):
+    n = []
+
+    def fake(prompt, items, key):
+        n.append(1)
+        if len(n) > 1:
+            raise RuntimeError("HTTP 429")
+        return {k: "ठीक" for k in items}
+
+    kept, _ = T.translate("hi", [f"word {chr(97 + i // 26)}{chr(97 + i % 26)}" for i in range(T.BATCH + 5)], "k", fake)
+    assert len(kept) == T.BATCH
+
+
+def test_reviewed_words_are_locked_and_shown_as_the_example():
+    rev = T.load("reviewed.json")
+    for lang in T.LANGS:
+        have = T.load(f"lifeos.{lang}.json")["strings"]
+        assert len(rev[lang]) >= 40 and all(k in have for k in rev[lang])
+        assert not set(rev[lang]) & set(T.missing(lang, redo=True))
+    seen = []
+    T.translate("mr", ["Save it zz"], "k", lambda p, i, k: seen.append(p) or {})
+    assert "Move = हालचाल" in seen[0]
+
+
+def test_no_personal_or_made_up_person_text_is_in_the_list():
+    src = T.load("lifeos.source.json")["strings"]
+    assert not [s for s in src if re.search(r"Zzfake|[a-z0-9]@[a-z]+\.", s)]
+    assert len(src) == len(set(src))
+
+
+def test_the_job_with_the_key_cannot_write():
+    y = (T.ROOT / ".github/workflows/translate.yml").read_text(encoding="utf-8")
+    draft, publish = y.split("\n  publish:\n")
+    assert "GEMINI_API_KEY" in draft and "contents: write" not in draft and "persist-credentials: false" in draft
+    assert "GEMINI_API_KEY" not in publish and "secrets." not in publish
+    assert json.dumps(sorted(T.LANGS)) == json.dumps(["gu", "hi", "mr"])

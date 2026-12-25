@@ -1,0 +1,1 @@
+The app's words can now translate themselves: once a day Gemini drafts what is new or missing in Marathi, Hindi and Gujarati, code checks every answer, and words a person reviewed are locked. Only the app's public English is sent, never a person's data.

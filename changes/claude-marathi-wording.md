@@ -1,0 +1,1 @@
+Marathi, Hindi and Gujarati read the way people speak: the daily screens, the bottom bar and the More hub follow a wording review, "Move" no longer says the wrong word, and counts and dates use each language's own digits.
