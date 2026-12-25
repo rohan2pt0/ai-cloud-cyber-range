@@ -13,7 +13,7 @@ const SHELL = [
   "./light-192.png",
   "./light-512.png",
   "./light-badge.png",
-  "./first-light.webp", "./first-night.webp", "./first-glow.webp"
+  "./first-light.webp", "./first-night.webp", "./first-glow.webp", "./first-light.webm"
 ];
 
 // ---- Access-aware install: never let a redirect poison the precache ----
@@ -75,6 +75,22 @@ function tellClients(msg) {
     .then(cs => cs.forEach(c => c.postMessage(msg)));
 }
 
+async function opening(href, range) {
+  const c = await caches.open(CACHE);
+  let res = await c.match(href);
+  if (!res) {
+    res = await fetch(new Request(href, { credentials: "same-origin" }));
+    if (!cacheable(res)) return res;
+    await c.put(href, res.clone()).catch(() => {});
+  }
+  const m = /^bytes=(\d+)-(\d*)$/.exec(range || "");   // a film is asked for in parts; Safari refuses a whole one
+  if (!m) return res;
+  const all = await res.arrayBuffer(), from = +m[1], to = Math.min(m[2] ? +m[2] : all.byteLength - 1, all.byteLength - 1);
+  if (from > to) return new Response("", { status: 416, headers: { "Content-Range": "bytes */" + all.byteLength } });
+  return new Response(all.slice(from, to + 1), { status: 206, headers: { "Content-Type": res.headers.get("Content-Type") || "video/webm",
+    "Accept-Ranges": "bytes", "Content-Range": "bytes " + from + "-" + to + "/" + all.byteLength } });
+}
+
 // Network-first for the app shell so a redeploy lands immediately;
 // cache is the fallback, so a dead connection still opens the app.
 self.addEventListener("fetch", e => {
@@ -93,6 +109,10 @@ self.addEventListener("fetch", e => {
     })());
     return;
   }
+
+  // The opening film and its pictures: from the device first, so the sunrise starts at once and never waits for a network. Each
+  // build has its own cache, so a new film arrives with a new build.
+  if (/\/first-(light|night|glow)\.web[mp]$/.test(url.pathname)) { e.respondWith(opening(url.href, req.headers.get("range"))); return; }
 
   e.respondWith(
     fetch(new Request(req, { credentials: "same-origin", redirect: "follow", cache: "no-cache" }))   // revalidate: skip the browser's heuristic freshness

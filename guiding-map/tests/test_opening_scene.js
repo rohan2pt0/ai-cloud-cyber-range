@@ -22,9 +22,19 @@ const el = (w) => w.document.getElementById("gmOpen"), lit = (w) => w.document.q
 const until = (f, then, n) => { if (f() || (n || 0) > 200) return then(); setTimeout(() => until(f, then, (n || 0) + 1), 50); };
 ok("it is small enough to paint at once", scene.length < 61000, scene.length);
 ok("it comes before the app's own styles and code", from > 0 && from < 30000, from);
-ok("it names no person and fetches only its own picture", !/fetch\(|https?:|sovP|url\((?!data:image\/webp|first-(night|glow|light)\.webp)/.test(scene));
+ok("it names no person and fetches only its own picture", !/fetch\(|https?:|sovP|url\((?!data:image\/webp|first-(night|glow|light)\.webp)|\.src="(?!first-light\.webm)/.test(scene));
 ok("only transform and opacity move, so it is smooth while the app loads", !/@keyframes[^}]*\{[^}]*(width|height|top|left|dashoffset|filter)/.test(scene));
 ok("it is still for a person who asks for less motion", /prefers-reduced-motion:reduce\)\{#gmOpen/.test(scene));
+{ const w = open({}), v = el(w).querySelector("video.film"), go = (n) => v.dispatchEvent(new w.Event(n));
+  ok("the film is the opening: silent, inside the page, from our own files", !!v && v.muted && v.hasAttribute("playsinline") && /\/first-light\.webm$/.test(v.src) && !v.hasAttribute("controls"));
+  ok("nothing else moves until the film starts", !/\b(on|pics)\b/.test(el(w).className)); go("playing");
+  ok("when it plays, the pictures stay away", el(w).classList.contains("on") && !el(w).classList.contains("pics")); go("error");
+  ok("a late hiccup does not start a second sunrise", !el(w).classList.contains("pics")); }
+{ const w = open({}); el(w).querySelector("video").dispatchEvent(new w.Event("error"));
+  ok("a phone that cannot play it gets the sunrise in pictures", el(w).classList.contains("pics") && !el(w).querySelector("video")); }
+{ const sw = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8"), file = fs.readFileSync(path.join(__dirname, "..", "first-light.webm"));
+  ok("the film is kept on the device and served from there first", /"\.\/first-light\.webm"/.test(sw) && /first-\(light\|night\|glow\)/.test(sw) && /status: 206/.test(sw));
+  ok("the film is light enough for a phone (2.5 MB at most)", file.length < 2.5e6 && file.length > 1e5, file.length); }
 ok("it starts in the dark the phone's icon screen ends in, then night, first bead, sunrise: one place, one shot", [...el(open({})).querySelectorAll(".v > i")].map((x) => x.className).join() === "night,glow,dawn" && /#gmOpen \.v>i\{opacity:0/.test(scene) && !el(open({})).querySelector("img"));
 ok("a small night picture is in the page itself, so there is something to see before any file is read", /\.night\{background-image:url\(first-night\.webp\),url\(data:image\/webp/.test(scene));
 ok("the screen size is set before the scene, so the sun lands in the right place on a phone", html.indexOf('name="viewport"') > 0 && html.indexOf('name="viewport"') < from && html.split('name="viewport"').length === 2);
@@ -44,7 +54,7 @@ const first = open({}), stale = open({ seen: "2026-12-24" });
 ok("the first open of a day plays the sunrise, and the day is remembered", !el(first).classList.contains("again") && JSON.parse(first.localStorage.getItem("gm_open_day")) === "2026-12-25");
 ok("yesterday's does not count", !el(stale).classList.contains("again"));
 ok("a later open that day plays the same sunrise, shorter", el(open({ seen: "2026-12-25" })).classList.contains("again") && /#gmOpen\.again\{--k:\.\d+s\}/.test(scene) && !/\.again[^{]*\{[^}]*animation:none/.test(scene));
-ok("less motion: the sun is simply up", /prefers-reduced-motion:reduce\)\{#gmOpen,#gmOpen \*\{animation:none!important[^}]*\}#gmOpen \.v>i,#gmOpen \.name\{opacity:1\}/.test(scene));
+ok("less motion: no film, the sun is simply up", !el(open({ calm: true })).querySelector("video") && /prefers-reduced-motion:reduce\)\{#gmOpen,#gmOpen \*\{animation:none!important[^}]*\}#gmOpen \.v>i,#gmOpen \.name\{opacity:1\}/.test(scene));
 ready(first);
 const w = open({ seen: "2026-12-25" }), tap = open({});
 tap.document.getElementById("gmOpen").click();
@@ -52,7 +62,7 @@ ok("a tap lets the person in", el(tap).classList.contains("out"));
 setTimeout(() => {
   ok("it waits while the first screen is not ready", !!el(w) && !el(w).classList.contains("out"));
   ok("the first open waits for the sun even when the app is ready", !!el(first) && !el(first).classList.contains("out"));
-  el(first).querySelector(".name").dispatchEvent(new first.Event("animationend"));
+  el(first).querySelector("video").dispatchEvent(new first.Event("ended"));
   ready(w);
   until(() => !el(w), () => {
     ok("a later open leaves once its short sunrise is over and the first screen is ready", !el(w));
