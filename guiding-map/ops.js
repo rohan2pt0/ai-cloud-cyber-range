@@ -11739,11 +11739,12 @@
     var h = '<div class="section active">' + window.gmPackHTML() + (lead ? card : "")
       + (hc ? heroHTML(rs(hc / 12), "/mo", "Your honest monthly package", "") : cw ? heroHTML(rs(cw), "/mo", "What reaches you each month", "") : "")
       + '<div class="sec-t">\u{1F4BC} Career compass</div>'
-      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn-sm" style="min-height:44px;' + (lead ? "background:var(--cardAlt);color:var(--text)" : "background:var(--gold);color:#0d1f35") + '" data-gm="gmCarAdd">+ Add an offer</button><button class="btn-sm" style="min-height:44px;background:var(--cardAlt);color:var(--text)" data-gm="gmSeekTab">Find work</button></div>';
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn-sm" style="min-height:44px;' + (lead ? "background:var(--cardAlt);color:var(--text)" : "background:var(--gold);color:#0d1f35") + '" data-gm="gmCarAdd">+ Add an offer</button></div>';
 
     // offers: no table until there is an offer
     h += '<div style="font-weight:800;font-size:14px;margin:14px 0 2px;color:var(--text)">Your options</div>';
     if (!c.offers.length) h += '<div style="font-size:12.5px;color:var(--muted);margin:2px 0 6px">No offer yet. Add one when it comes.</div>';
+    h += '<div style="margin:2px 0 6px"><button class="btn-sm" style="min-height:44px;background:var(--cardAlt);color:var(--text)" data-gm="gmSeekTab">Find work</button></div>';
     var best = null;
     c.offers.forEach(function (o, i) { h += offerHTML(o, i, c); var v = carVerdict(o, c); if (v.st === "go" && (!best || v.score > best.v.score)) best = { o: o, v: v }; });
     if (c.offers.length > 1) h += box(hd("The call", "") + '<div style="font-size:12.5px;color:var(--text);line-height:1.6">' + (best ? "<b>" + esc(best.o.name) + "</b> passes every must-have and scores highest (" + best.v.score + "/100)."
