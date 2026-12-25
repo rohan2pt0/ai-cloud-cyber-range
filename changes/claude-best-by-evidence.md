@@ -1,0 +1,1 @@
+One rule now picks models, tools and plans by evidence: `./securax bench best` reads the public local-model leaderboard, keeps only what nothing else beats, drops what does not fit your graphics card, and recommends; nothing switches until your own machine proves it.

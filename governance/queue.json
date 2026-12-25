@@ -5208,7 +5208,7 @@
       "added": "2026-12-23",
       "due": "2027-01-15",
       "state": "open",
-      "next": "make the fallback ladder in governance/budget.json a table: one row per model with tier, price per million tokens, daily cap and context size; the dispatcher picks the cheapest healthy row that meets the task's tier; a test holds the choice. Code decides; no model picks. Build with the delegate skill, test first."
+      "next": "Done 2026-12-25: the rule itself, governance/best_fit.py (frontier, limit, margin of error), run on the public local-model leaderboard for the machine's own graphics memory. Next, with the same frontier() and pick(): make the fallback ladder in governance/budget.json a table: one row per model with tier, price per million tokens, daily cap and context size; the dispatcher picks the cheapest healthy row that meets the task's tier; a test holds the choice. Code decides; no model picks. Build with the delegate skill, test first."
     },
     {
       "id": "provider-together",
