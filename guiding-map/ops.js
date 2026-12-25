@@ -15531,6 +15531,8 @@
       + "#sections .gm-t2 > details{margin:0 0 12px}"
       + "#sections .gm-t2 .gm-t2-sub{font-weight:400;color:var(--muted);font-size:14px}"
       + "#sections .gm-t2 .gm-numbers{margin:-4px 0 10px}#sections .gm-t2 .gm-numbers > summary{font-size:14px;color:var(--muted)}"
+      // one row per number: the name and what it means on the left, the number and its state on the right (never squeezed boxes; owner 2026-12-26)
+      + "html body #sections .gm-t2 .gm-numbers[open]{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2px 16px;margin:12px 0 14px}html body #sections .gm-numbers :is(#gmVitals,.gm-vitals-attn){display:block;margin:0;padding:0}html body #sections .gm-numbers :is(#gmVitals,.gm-vitals-attn)>div{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,auto);column-gap:16px;align-items:baseline;align-content:center;text-align:start;min-height:52px;margin:0!important;padding:7px 0!important;background:none!important;background-image:none!important;border:0!important;border-top:1px solid var(--border)!important;border-radius:0!important;box-shadow:none!important}html body #sections .gm-numbers :is(#gmVitals,.gm-vitals-attn)>div>*{margin:0!important;text-shadow:none!important;min-width:0;white-space:normal!important;overflow-wrap:break-word}html body #sections .gm-numbers :is(#gmVitals,.gm-vitals-attn)>div>.gm-vv{grid-area:1/2;color:var(--text)!important;justify-self:end;font-size:18px!important;white-space:nowrap!important}html body #sections .gm-numbers :is(#gmVitals,.gm-vitals-attn)>div>.gm-vl{grid-area:2/1;color:var(--muted)!important;font-size:13px!important;line-height:1.35!important}html body #sections .gm-numbers :is(#gmVitals,.gm-vitals-attn)>div>.gm-vv+.gm-vl{grid-area:1/1;font-size:15px!important;color:var(--text)!important}html body #sections .gm-numbers :is(#gmVitals,.gm-vitals-attn)>div>div:not(.gm-vv):not(.gm-vl){grid-area:2/2;justify-self:end;justify-content:flex-end;text-align:end;color:var(--text)!important;font-size:13px!important;gap:8px!important}html body #sections .gm-numbers :is(#gmVitals,.gm-vitals-attn)>div[data-state=building]>div:not(.gm-vv):not(.gm-vl){grid-area:3/1/4/3;justify-self:start;text-align:start}"
       + "#sections .gm-t2 .gm-later{margin:-4px 0 14px}"
       + "#sections .gm-t2 .gm-t2-row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--border);font-size:15px;color:var(--text)}"
       + "#sections .gm-t2 .gm-t2-rt{flex:1;min-width:0;overflow-wrap:anywhere}"
@@ -17283,13 +17285,13 @@
     document.querySelectorAll(".gm-hero, .gm-greet").forEach(function (h) {
       var b = h.querySelector(":scope > .gm-say");
       if (!can) { if (b) b.remove(); return; }
-      if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "gm-say"; b.textContent = "\uD83D\uDD0A"; b.setAttribute("onclick", "gmSay(this)"); h.appendChild(b); }
+      if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "gm-say"; b.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/></svg>'; b.setAttribute("onclick", "gmSay(this)"); h.appendChild(b); }
       b.setAttribute("aria-label", WORD[l] || WORD.en); b.title = WORD[l] || WORD.en;
     });
   };
   try {
     var st = document.createElement("style");
-    st.textContent = ".gm-hero,.gm-greet{position:relative}.gm-greet{padding-inline-end:52px}html body .gm-hero>.gm-say,html body .gm-greet>.gm-say{position:absolute;top:10px;inset-inline-end:10px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(217,183,90,.6);background:rgba(255,255,255,.08);color:#fff;font-size:18px;line-height:1;cursor:pointer;z-index:2}";
+    st.textContent = ".gm-hero,.gm-greet{position:relative}.gm-greet{padding-inline-end:52px}html body .gm-hero>.gm-say,html body .gm-greet>.gm-say{position:absolute;bottom:8px;inset-inline-end:8px;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:50%;border:0;background:none;box-shadow:none;color:rgba(255,255,255,.88);line-height:1;cursor:pointer;z-index:2}";
     document.head.appendChild(st);
   } catch (e) {}
   var _r = window.renderAll;
