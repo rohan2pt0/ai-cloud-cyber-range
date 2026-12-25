@@ -17681,8 +17681,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalendar" data-arg="rhythm">Add the rhythm to my calendar</button>'
       + subscribeHTML()
       + personalFeedHTML()
-      + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (G("gm_open_sound", true) !== false) + '" data-gm="gmToggleOpenSound">Opening sound: ' + (G("gm_open_sound", true) !== false ? "On" : "Off") + '</button>'
-      + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + gmHapticsOn() + '" data-gm="gmToggleHaptics">Haptics (a light tap feel): ' + (gmHapticsOn() ? "on" : "off") + '</button></div>';
+      + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + gmHapticsOn() + '" data-gm="gmToggleHaptics">Haptics (a light tap feel): ' + (gmHapticsOn() ? "on" : "off") + '</button></div>'
+      + '<div style="margin-top:8px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);text-align:left" role="switch" aria-checked="' + (G("gm_open_sound", true) !== false) + '" data-gm="gmToggleOpenSound">Opening sound: ' + (G("gm_open_sound", true) !== false ? "On" : "Off") + '</button></div>';
     var cad = "";
     RITUALS.forEach(function (r) {
       var log = cadenceLog(), done = log[r.id] === r.key(new Date());
