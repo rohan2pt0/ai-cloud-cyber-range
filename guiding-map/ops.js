@@ -12331,7 +12331,7 @@
   }
   // Haptics on the moments that matter only (premium.buttons.haptic_on): a daily-three tick, marking something done, a
   // confirmation. Never under reduced motion or the in-app "still" switch, and nothing where the phone cannot vibrate.
-  var HAPTIC = { tap: [8], success: [10, 40, 10], warn: [24] };
+  var HAPTIC = { tap: [8], success: [10, 40, 10], warn: [24], heart: [16, 284, 34] };   // heart: one beat of the opening's sound, as the app unlocks
   function gmHapticsOn() { return G("gm_haptics", true) !== false; }
   window.gmToggleOpenSound = function () { S_("gm_open_sound", G("gm_open_sound", true) === false); renderAll(); };   // read by the opening scene (index.html)
   window.gmToggleHaptics = function () { S_("gm_haptics", !gmHapticsOn()); renderAll(); };
@@ -17319,7 +17319,7 @@
   function paint() {
     var el = document.getElementById("gmLock");
     document.documentElement.classList.toggle("gm-locked", locked);
-    if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) el.remove(); idleArm(); return; }
+    if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) { el.remove(); if (window.gmHaptic) gmHaptic("heart"); } idleArm(); return; }
     if (el) return;
     el = document.createElement("div"); el.id = "gmLock"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Guiding Map is locked");
     el.innerHTML = '<div class="gm-lock-card sx-glass sx-lock-card">' + (window.SXSky ? SXSky.seal() : '') + '<h2 class="sx-lock-title">Locked</h2>'

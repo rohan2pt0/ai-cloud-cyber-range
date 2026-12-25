@@ -252,7 +252,12 @@ html.gm-opening{overflow:hidden!important;scrollbar-width:none;background:#05070
 #gmOpen .beat{position:absolute;left:var(--x);top:calc(55% - 20*var(--u));width:150vmin;height:46vmin;margin:-24vmin 0 0 -75vmin;opacity:0;background:radial-gradient(closest-side,rgba(255,238,212,.8),rgba(255,206,150,.5) 14%,rgba(196,170,214,.27) 38%,rgba(96,140,255,.13) 66%,transparent);will-change:transform,opacity}
 #gmOpen.on .v>.beat{animation:gmoBeat 3.2s linear forwards}
 #gmOpen .name{position:absolute;left:0;right:0;top:25%;text-align:center;color:#f5f5f7;font:300 clamp(34px,5vmin,54px)/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.02em;opacity:0;transform:translateY(14px);text-shadow:0 1px 14px rgba(5,7,14,.8)}
-#gmOpen .name{animation:gmoName calc(.8*var(--k)) cubic-bezier(.2,.7,.3,1) calc(1.2*var(--k) + var(--d)) forwards}#gmOpen.on .name{animation:gmoTitle .9s cubic-bezier(.2,.6,.3,1) 1.15s forwards}
+#gmOpen .name{animation:gmoName calc(.8*var(--k)) cubic-bezier(.2,.7,.3,1) calc(1.2*var(--k) + var(--d)) forwards}#gmOpen.on .name{animation:none;opacity:1;transform:none}
+#gmOpen .word{display:block;white-space:pre}#gmOpen .word i{display:inline-block;font-style:normal}
+#gmOpen.on .word i{opacity:0;will-change:transform,opacity;animation:gmoLetter calc(.92s - var(--a)*.3s) cubic-bezier(.25,.46,.45,.94) calc(1.35s + var(--a)*.3s) forwards}
+#gmOpen.on .word{animation:gmoSwell .5s ease-out 2.27s}
+#gmOpen.on .hi{opacity:0;animation:gmoTitle .5s cubic-bezier(.25,.46,.45,.94) 1.97s forwards}
+#gmOpen .touch{position:absolute;width:44vmin;height:44vmin;margin:-22vmin 0 0 -22vmin;border-radius:50%;opacity:0;z-index:2;pointer-events:none;background:radial-gradient(closest-side,rgba(255,226,184,.5),rgba(255,190,120,.16) 55%,transparent);animation:gmoTouch .92s ease-out}
 #gmOpen .v,#gmOpen .sun,#gmOpen .name{will-change:transform,opacity}
 #gmOpen.pics{--d:0s}#gmOpen.on .v{animation:none;transform:none;z-index:1}#gmOpen.on .v>*{animation:none}#gmOpen.on .sun{animation:gmoBreathe 2.6s ease-in-out 2.7s infinite alternate}#gmOpen.on .ray{top:calc(55% - 30*var(--u));animation:gmoRay 1.5s cubic-bezier(.1,.7,.3,1) 1.33s forwards}#gmOpen .name{z-index:2}
 #gmOpen .hi{display:block;margin-top:10px;font-size:max(17px,.5em);font-weight:400;letter-spacing:0;color:#ffe2b8}
@@ -261,13 +266,14 @@ html.gm-opening{overflow:hidden!important;scrollbar-width:none;background:#05070
 #gmOpen .lamp.on{background:#ffd9a0;box-shadow:0 0 12px 3px rgba(255,190,110,.65)}
 #gmOpen .lamp:nth-child(1){animation-delay:var(--n,1.51s)}#gmOpen .lamp:nth-child(2){animation-delay:calc(var(--n,1.51s) + .3s)}#gmOpen .lamp:nth-child(3){animation-delay:calc(var(--n,1.51s) + .6s)}
 #gmOpen.out .sun{animation:gmoFlood .95s cubic-bezier(.45,0,.3,1) forwards}#gmOpen.out .film{animation:gmoNear .95s cubic-bezier(.45,0,.3,1) forwards}#gmOpen.out .name{opacity:1;transform:none;animation:gmoGone .45s ease-in-out forwards}
-@keyframes gmoLamp{0%{opacity:0;transform:scale(.7)}18%{opacity:1;transform:scale(1.35)}55%,100%{opacity:.4;transform:scale(1)}}
+@keyframes gmoLamp{0%{opacity:0;transform:scale(.7)}3%{opacity:1;transform:scale(1.35)}55%,100%{opacity:.4;transform:scale(1)}}
 @keyframes gmoBreathe{from{opacity:0;transform:scale(.9)}to{opacity:.4;transform:scale(1.25)}}@keyframes gmoNear{to{transform:scale(1.08)}}@keyframes gmoGone{to{opacity:0;transform:translateY(-8px)}}
-@keyframes gmoBeat{0%{opacity:0;transform:scale(.8)}4.1%{opacity:0;transform:scale(0.8)}6.2%{opacity:0.5;transform:scale(1.0)}13.4%{opacity:0.15;transform:scale(0.8)}15.6%{opacity:0.82;transform:scale(1.05)}24.1%{opacity:0.18;transform:scale(0.9)}32.8%{opacity:0.1;transform:scale(0.8)}35.0%{opacity:0.62;transform:scale(1.0)}42.2%{opacity:0.19;transform:scale(0.95)}44.4%{opacity:1.0;transform:scale(1.15)}52.8%{opacity:0.22;transform:scale(0.98)}61.6%{opacity:0.12;transform:scale(0.95)}63.7%{opacity:0.42;transform:scale(1.05)}70.9%{opacity:0.13;transform:scale(0.95)}73.1%{opacity:0.62;transform:scale(1.1)}81.6%{opacity:0.14;transform:scale(0.98)}90.3%{opacity:0.07;transform:scale(0.95)}92.5%{opacity:0.6;transform:scale(1.1)}100%{opacity:.35;transform:scale(1.1)}}
+@keyframes gmoBeat{0%{opacity:0;transform:scale(.8)}4.1%{opacity:0;transform:scale(0.8)}5.3%{opacity:0.5;transform:scale(1.0)}13.4%{opacity:0.15;transform:scale(0.8)}14.7%{opacity:0.82;transform:scale(1.05)}24.1%{opacity:0.18;transform:scale(0.9)}32.8%{opacity:0.1;transform:scale(0.8)}34.1%{opacity:0.62;transform:scale(1.0)}42.2%{opacity:0.19;transform:scale(0.95)}43.4%{opacity:1.0;transform:scale(1.15)}52.8%{opacity:0.22;transform:scale(0.98)}61.6%{opacity:0.12;transform:scale(0.95)}62.8%{opacity:0.42;transform:scale(1.05)}70.9%{opacity:0.13;transform:scale(0.95)}72.2%{opacity:0.62;transform:scale(1.1)}81.6%{opacity:0.14;transform:scale(0.98)}90.3%{opacity:0.07;transform:scale(0.95)}91.6%{opacity:0.6;transform:scale(1.1)}100%{opacity:.35;transform:scale(1.1)}}
+@keyframes gmoLetter{from{opacity:0;transform:translate(calc(var(--o)*-.34em),.3em)}to{opacity:1;transform:none}}@keyframes gmoSwell{16%{transform:scale(1.022)}}@keyframes gmoTouch{from{opacity:1;transform:scale(.15)}to{opacity:0;transform:scale(1)}}
 @keyframes gmoIn{to{opacity:1}}@keyframes gmoMove{to{transform:scale(1)}}@keyframes gmoName{to{opacity:1;transform:none}}@keyframes gmoTitle{to{opacity:1;transform:none}}
 @keyframes gmoRise{25%{opacity:1}55%{opacity:1;transform:scale(1.5)}to{opacity:.55;transform:scale(1)}}@keyframes gmoRay{30%{opacity:1}to{opacity:0;transform:scaleX(1)}}
-@keyframes gmoFlood{from{opacity:.3;transform:scale(1.1)}55%{opacity:.85}to{opacity:.7;transform:scale(5)}}@keyframes gmoOut{25%{opacity:1}to{opacity:0}}
-@media (prefers-reduced-motion:reduce){#gmOpen,#gmOpen *{animation:none!important;transform:none!important}#gmOpen .v>i,#gmOpen .name{opacity:1}#gmOpen .lamp{opacity:.4}#gmOpen .lamp.on{opacity:1}#gmOpen.out{opacity:0}}</style>
+@keyframes gmoFlood{from{opacity:.3;transform:scale(1.1)}47%{opacity:.85}to{opacity:.7;transform:scale(5)}}@keyframes gmoOut{25%{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){#gmOpen,#gmOpen *{animation:none!important;transform:none!important}#gmOpen .v>i,#gmOpen .name{opacity:1}#gmOpen .lamp{opacity:.4}#gmOpen .word i,#gmOpen .hi{opacity:1!important}#gmOpen .lamp.on{opacity:1}#gmOpen.out{opacity:0}}</style>
 <script>(function(){var d=document.documentElement;d.classList.add("gm-booting");var t0=Date.now();function lift(){d.classList.remove("gm-booting")}function ready(){return document.getElementById("gmNav")||document.querySelector("#gmLock,.gm-lock")}function tick(){if(ready()||Date.now()-t0>5000){requestAnimationFrame(lift);return}requestAnimationFrame(tick)}setTimeout(lift,5000);requestAnimationFrame(tick)})();
 (function(){try{if(navigator.webdriver&&!window.__gmShowOpen)return}catch(e){}
 var now=new Date(),lit=0,z=function(n){return("0"+n).slice(-2)},p="",i,day=now.getFullYear()+"-"+z(now.getMonth()+1)+"-"+z(now.getDate());
@@ -279,7 +285,9 @@ var h=now.getHours(),lang="";try{lang=JSON.parse(localStorage.getItem("gm_lang")
 lang=String(lang||navigator.language||"en").slice(0,2);
 var hi=lang==="en"?(h>=4&&h<12?"Good morning":h>=12&&h<17?"Good afternoon":"Good evening"):lang==="hi"?"\u0928\u092e\u0938\u094d\u0924\u0947":lang==="mr"?"\u0928\u092e\u0938\u094d\u0915\u093e\u0930":lang==="gu"?"\u0aa8\u0aae\u0ab8\u0acd\u0aa4\u0ac7":"";
 var d=document.createElement("div");d.id="gmOpen";d.setAttribute("role","img");d.setAttribute("aria-label","Guiding Map is opening");
-d.innerHTML='<div class="v"><i class="night"></i><i class="glow"></i><i class="dawn"></i><b class="ray"></b><b class="beat"></b><b class="sun"></b></div><video class="film" muted playsinline disablepictureinpicture tabindex="-1" preload="auto"></video><div class="name">Guiding Map<span class="hi">'+hi+'</span><div class="pts">'+p+'</div></div>';
+// the name, letter by letter: --o is where a letter stands (-1 left, 1 right), --a how far that is from the middle, where the light begins
+var word="Guiding Map".split("").map(function(c,n,all){var o=(n/(all.length-1)*2-1).toFixed(2);return'<i style="--o:'+o+";--a:"+Math.abs(o)+'">'+c+"</i>"}).join("");
+d.innerHTML='<div class="v"><i class="night"></i><i class="glow"></i><i class="dawn"></i><b class="ray"></b><b class="beat"></b><b class="sun"></b></div><video class="film" muted playsinline disablepictureinpicture tabindex="-1" preload="auto"></video><div class="name"><span class="word">'+word+'</span><span class="hi">'+hi+'</span><div class="pts">'+p+'</div></div>';
 var R=document.documentElement,gone=false,risen=false,still=false;
 try{still=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
 // the phone's bars take the colour of the night while the scene plays
@@ -295,26 +303,48 @@ var film=d.querySelector(".film"),pick=false,t0=Date.now(),wait=1100;
 // once the app is on the device the film is too: a slow phone gets a little longer to start it
 try{if(navigator.serviceWorker&&navigator.serviceWorker.controller){wait=2000;d.style.setProperty("--d","2s");d.classList.add("kept")}}catch(e){}
 // the pictures wait for the film by style alone, so they still play when the app keeps this script waiting
-function pics(now){if(pick||gone)return;pick=true;if(film.parentNode)film.parentNode.removeChild(film);d.classList.remove("kept");if(now||wait>1100)d.classList.add("pics");if(now)d.style.removeProperty("--d");var late=now?0:wait;if(!still)sing(.3+Math.max(0,Date.now()-t0-late)/1000);
+function pics(now){if(pick||gone)return;pick=true;if(ctx){ctx.close();ctx=null}if(film.parentNode)film.parentNode.removeChild(film);d.classList.remove("kept");if(now||wait>1100)d.classList.add("pics");if(now)d.style.removeProperty("--d");var late=now?0:wait;if(!still)sing(.3+Math.max(0,Date.now()-t0-late)/1000);
 d.querySelector(".name").addEventListener("animationend",function(){setTimeout(rise,400)});setTimeout(rise,Math.max(0,t0+late+2700-Date.now()))}
 // the sound: asked for ahead, started with the sunrise (from = how far into it), and faded if the person taps through
 var snd=null;try{if(!still&&localStorage.getItem("gm_open_sound")!=="false"){if(navigator.audioSession)navigator.audioSession.type="ambient";snd=new Audio();snd.preload="auto";snd.volume=.8;snd.src="first-light.mp3";
-document.addEventListener("visibilitychange",function(){if(document.hidden&&snd)snd.pause()})}}catch(e){snd=null}
+document.addEventListener("visibilitychange",function(){if(document.hidden){if(snd)snd.pause();if(ctx&&ctx.state==="running")ctx.suspend()}})}}catch(e){snd=null}
+// ONE CLOCK (owner 2026-12-25: "nanometer precise"). zero = the moment, in the page's own time, when the film's first picture was shown. The light, the
+// letters and the points are pinned to it; the sound is started against the sound card's own clock, its delay included, so ear and eye agree.
+var BEATS=[.13,.43,1.05,1.35,1.97,2.27,2.89,3.19,3.81,4.11],HOME=3.19,zero=0,ctx=null,tune=null,part=null,off=0,moved=0;
+try{var AC=window.AudioContext||window.webkitAudioContext;if(snd&&AC){ctx=new AC({latencyHint:"interactive"});var x=new XMLHttpRequest();x.open("GET","first-light.mp3");x.responseType="arraybuffer";
+x.onload=function(){try{var q=ctx.decodeAudioData(x.response,function(b){tune=b;if(zero&&!part&&play())snd.pause()},function(){});if(q&&q.catch)q.catch(function(){})}catch(e){}};x.send()}}catch(e){ctx=null}
+function heard(){var o=ctx.getOutputTimestamp&&ctx.getOutputTimestamp();return o&&o.performanceTime>0&&o.contextTime>0?o.contextTime+(performance.now()-o.performanceTime)/1000:ctx.currentTime-(ctx.outputLatency||ctx.baseLatency||0)}
+function play(){if(!ctx||!tune||!zero||ctx.state!=="running"||document.hidden||gone&&!part)return false;
+var at=heard()-(performance.now()-zero)/1000,go=Math.max(at,ctx.currentTime+.012),skip=go-at,n={s:ctx.createBufferSource(),g:ctx.createGain()};if(skip>tune.duration)return false;
+n.s.buffer=tune;n.s.connect(n.g);n.g.connect(ctx.destination);n.g.gain.setValueAtTime(skip>.02?0:.8,go);n.g.gain.linearRampToValueAtTime(.8,go+.02);n.s.start(go,skip);
+if(part){part.g.gain.setValueAtTime(.8,go);part.g.gain.linearRampToValueAtTime(0,go+.02);part.s.stop(go+.03)}
+part=n;n.s.onended=function(){if(part===n)ctx.close()};return true}
+function pin(){if(!d.getAnimations)return;d.getAnimations({subtree:true}).forEach(function(a){if(a.effect&&a.effect.target&&a.effect.target.className!=="touch"&&!d.classList.contains("out"))a.startTime=zero})}
+// every picture tells the time; if a slow phone shows the film late, light and sound wait for it
+function watch(now,m){if(gone||pick&&!d.classList.contains("on"))return;var z=(m.expectedDisplayTime||now)-m.mediaTime*1000;
+if(!zero){zero=z;pin();if(!play())sing(Math.max(0,performance.now()-zero)/1000);feel()}
+else{off=Math.abs(z-zero)>12?off+1:0;if(off>=4&&m.mediaTime<2.7){var by=z-zero;zero=z;off=0;pin();moved+=Math.abs(by);if(moved>30){moved=0;if(part)play()}feel()}}
+if(m.mediaTime<2.85)film.requestVideoFrameCallback(watch)}
+// the heart in the hand: a phone may only vibrate once it has been touched, so the first touch joins the heartbeat and the second one skips
+var hand=[],felt=false;function mayFeel(){try{return!still&&navigator.vibrate&&localStorage.getItem("gm_haptics")!=="false"&&localStorage.getItem("gm_still")!=="true"}catch(e){return false}}
+function feel(){hand.forEach(clearTimeout);hand=[];if(!felt||!zero||!mayFeel())return;var now=performance.now();BEATS.forEach(function(b,n){var w=zero+b*1000-now-15;if(w>0)hand.push(setTimeout(function(){if(!document.hidden)navigator.vibrate(b===1.35?55:b===HOME?45:n%2?30:16)},w))})}
 function sing(from){if(!snd||document.hidden)return;try{if(from)snd.currentTime=from;var q=snd.play();if(q&&q.catch)q.catch(function(){})}catch(e){}}
-function hush(){if(!snd)return;var n=0,v=snd.volume,h=setInterval(function(){n++;snd.volume=Math.max(0,v*(1-n/8));if(n>=8){clearInterval(h);snd.pause()}},40)}
+function hush(){hand.forEach(clearTimeout);if(part){part.g.gain.cancelScheduledValues(0);part.g.gain.setTargetAtTime(0,ctx.currentTime,.09);part.s.stop(ctx.currentTime+.6)}if(!snd)return;var n=0,v=snd.volume,h=setInterval(function(){n++;snd.volume=Math.max(0,v*(1-n/8));if(n>=8){clearInterval(h);snd.pause()}},40)}
 function fail(){pics(Date.now()-t0<wait)}
 if(still){pics(true);rise()}else{film.muted=true;
 film.addEventListener("loadeddata",function(){if(Date.now()-t0>wait)pics(false)});
-film.addEventListener("playing",function(){if(pick)return;if(Date.now()-t0>wait)return pics(false);pick=true;d.classList.add("on");sing(0);setTimeout(letGo,2600);setTimeout(rise,3600)});
+film.addEventListener("playing",function(){if(pick)return;if(Date.now()-t0>wait)return pics(false);pick=true;d.classList.add("on");if(film.requestVideoFrameCallback&&window.performance)film.requestVideoFrameCallback(watch);else sing(0);setTimeout(letGo,2600);setTimeout(rise,3600)});
 film.addEventListener("ended",function(){try{var q=film.getVideoPlaybackQuality(),n=q.totalVideoFrames,x=q.droppedVideoFrames;if(n){localStorage.setItem("gm_open_q",JSON.stringify([n-x,n]));if(x/n>.1)localStorage.setItem("gm_open_lite","1")}}catch(e){}rise()});film.addEventListener("error",fail);
 try{var small=innerWidth<=700,h264=film.canPlayType('video/mp4; codecs="avc1.64002a"'),lite=false;try{lite=localStorage.getItem("gm_open_lite")==="1"}catch(e){}   // every phone has a chip for H.264, so the processor stays free
 film.src=!small?"first-light.webm":h264?(lite?"first-light-lite.mp4":"first-light-phone.mp4"):"first-light-phone.webm";var go=film.play();if(go&&go.catch)go.catch(fail)}catch(e){fail()}setTimeout(function(){pics(false)},wait)}
 function clear(){R.classList.remove("gm-opening");if(bar.parentNode)bar.parentNode.removeChild(bar)}
 function out(){if(gone)return;gone=true;letGo();clear();d.classList.add("out");setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},980)}
-d.addEventListener("click",function(){hush();out()});setTimeout(out,8500);
+d.addEventListener("click",function(e){if(!felt&&e.pointerType==="touch"&&zero&&performance.now()-zero<2700&&mayFeel()){felt=true;try{navigator.vibrate(12)}catch(x){}
+var b=document.createElement("b");b.className="touch";b.style.left=e.clientX+"px";b.style.top=e.clientY+"px";d.appendChild(b);return feel()}hush();out()});setTimeout(out,8500);
 // leave when the app is there and answers quickly again (two quick turns in a row), so the melt itself never stutters; 2.5 s after sunrise at the latest
 var last=Date.now(),easy=0;(function w(){if(gone)return;var n=Date.now(),gap=n-last;last=n;
-if(risen&&document.body&&!R.classList.contains("gm-booting")&&(document.getElementById("gmNav")||document.querySelector("#gmLock,.gm-lock"))){easy=gap<110?easy+1:0;if(still||(easy>=2&&n-freeAt>300)||n-freeAt>2500)return out()}setTimeout(w,60)})()})();</script>
+if(risen&&document.body&&!R.classList.contains("gm-booting")&&(document.getElementById("gmNav")||document.querySelector("#gmLock,.gm-lock"))){easy=gap<110?easy+1:0;if(still||(easy>=2&&n-freeAt>300)||n-freeAt>2500){var home=zero?zero+HOME*1000-performance.now():0;   // the app arrives on the heartbeat, when it is ready in time
+return home>0&&home<700?setTimeout(out,home):out()}}setTimeout(w,60)})()})();</script>
 <!-- Boot veil (owner 2026-11-15: the app froze on the old legacy screen before the lock showed). Nothing of the page is shown
      until the Life OS has drawn its own first screen; a locked app is locked from the very first frame. A 4-second release
      means a script error can never leave a blank page. -->
@@ -20504,7 +20534,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   }
   // Haptics on the moments that matter only (premium.buttons.haptic_on): a daily-three tick, marking something done, a
   // confirmation. Never under reduced motion or the in-app "still" switch, and nothing where the phone cannot vibrate.
-  var HAPTIC = { tap: [8], success: [10, 40, 10], warn: [24] };
+  var HAPTIC = { tap: [8], success: [10, 40, 10], warn: [24], heart: [16, 284, 34] };   // heart: one beat of the opening's sound, as the app unlocks
   function gmHapticsOn() { return G("gm_haptics", true) !== false; }
   window.gmToggleOpenSound = function () { S_("gm_open_sound", G("gm_open_sound", true) === false); renderAll(); };   // read by the opening scene (index.html)
   window.gmToggleHaptics = function () { S_("gm_haptics", !gmHapticsOn()); renderAll(); };
@@ -25492,7 +25522,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   function paint() {
     var el = document.getElementById("gmLock");
     document.documentElement.classList.toggle("gm-locked", locked);
-    if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) el.remove(); idleArm(); return; }
+    if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) { el.remove(); if (window.gmHaptic) gmHaptic("heart"); } idleArm(); return; }
     if (el) return;
     el = document.createElement("div"); el.id = "gmLock"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Guiding Map is locked");
     el.innerHTML = '<div class="gm-lock-card sx-glass sx-lock-card">' + (window.SXSky ? SXSky.seal() : '') + '<h2 class="sx-lock-title">Locked</h2>'
