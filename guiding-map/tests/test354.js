@@ -51,10 +51,17 @@ setTimeout(() => {
     ok("an area with no history shows no change", !/vs last month/.test(txt(d.querySelector('.sx-ov-area[data-area="health"]'))), txt(d.querySelector('.sx-ov-area[data-area="health"]')));
     const nw = w.gmMoney().netWorth, x = nw / 1e5, nwTxt = "₹" + (x >= 100 ? (x / 100).toFixed(2) + " Cr" : x.toFixed(1) + "L");
     ok("net worth is gmMoney's, in the money format", txt(d.querySelector(".sx-ov-money .sx-ov-big")) === nwTxt, txt(d.querySelector(".sx-ov-money .sx-ov-big")) + " vs " + nwTxt);
-    // the life score card: a bar per area from the same engine as the tiles; an unknown area says so, never 0
-    const lb = [...d.querySelectorAll(".sx-ov-lbars li")];
-    ok("the life score card has a bar per area", lb.length === 8 && lb.every((li) => { const a = w.gmOverview().areas.find((x) => x.key === li.getAttribute("data-area")); return a && txt(li.querySelector("b")) === String(a.v); }), lb.map(txt).join(" | "));
-    ok("a bar's length is its score", d.querySelector('.sx-ov-lbars li[data-area="health"] i').style.width === "80%");
+    // the life score card says what the eight numbers above it mean, and does not print them again (owner 2026-12-26: 80/20)
+    const known = w.gmOverview().areas.filter((a) => a.v !== null), least = Math.min(...known.map((a) => a.v)), low = d.querySelector(".sx-ov-life .sx-ov-low");
+    ok("the life score names the area that needs the person most, one tap from it", !!low && known.some((a) => a.v === least && txt(low) === a.name + " needs you most" && low.getAttribute("data-arg") === "area:" + a.key), txt(low));
+    ok("each area's score is shown once on the page, on its tile", !d.querySelector(".sx-ov-lbars") && d.querySelectorAll(".sx-ov-area").length === known.length);
+    // the vital few first, the four opened now and then under one line, nothing lost
+    const seq = [...d.querySelectorAll("#sections .sx-ov > *")].map((x) => (/sx-ov-(hero|areas|focus|life|week|cap|money|fi|goalc|time|more)\b/.exec(x.className) || [])[1]).filter(Boolean).join();
+    ok("the first screen holds the next step, the life score, the week and the capture, in that order", seq === "hero,areas,focus,life,week,cap,money,fi,goalc,time,more", seq);
+    const more = d.querySelector("details.sx-ov-more");
+    ok("priorities, energy, family office and legacy fold under one line", !!more && !more.open && more.querySelectorAll(".sx-ov-more-g > section").length === 4 && !!more.querySelector(".sx-ov-mx") && !!more.querySelector(".sx-ov-te"), more && more.querySelectorAll("section").length);
+    more.open = true; more.dispatchEvent(new w.Event("toggle")); w.renderAll();
+    ok("opened once, it stays open", d.querySelector("details.sx-ov-more").open === true); w.localStorage.setItem("gm_ov_more", "false"); w.renderAll();
     // the net worth card: the year so far from gm_trail, owned and owed from the one money model
     const mn = w.gmMoneyNow(), nwc = d.querySelector(".sx-ov-money");
     ok("owned and owed come from the money model (owned less owed is net worth)", mn.assets - mn.liab === w.gmMoney().netWorth && txt(nwc.querySelector(".sx-ov-nwl div:first-child dd")) === rlx(mn.assets), txt(nwc.querySelector(".sx-ov-nwl")));
@@ -152,7 +159,7 @@ setTimeout(() => {
     const kv = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => uw.wheelScore(i)).filter(Boolean).map((x) => x.v), want = Math.round(kv.reduce((a, b) => a + b, 0) / kv.length * 10);
     ok("half or more known: the average of the known areas only, with its base", uw.gmLifeScore().score === want && txt(ud.querySelector(".sx-ov-life .sx-ov-rn b")) === String(want)
       && new RegExp("From " + kv.length + " of 8 areas").test(txt(ud.querySelector(".sx-ov-life .sx-ov-base"))), want + " / " + txt(ud.querySelector(".sx-ov-life")));
-    ok("an unknown area's bar says not known yet, never 0", [...ud.querySelectorAll(".sx-ov-lbars li")].every((li) => /not known yet/.test(txt(li)) || /\d$/.test(txt(li))) && !/ 0$/.test([...ud.querySelectorAll(".sx-ov-lbars li")].map(txt).join("|")));
+    ok("an unknown area says not scored, never 0", [...ud.querySelectorAll(".sx-ov-area")].every((x) => /Not scored/.test(txt(x)) || / [1-9]\d? of 10/.test(txt(x))), [...ud.querySelectorAll(".sx-ov-area")].map(txt).join("|"));
     ok("on a wide screen the + moves into the sidebar's foot, clear of the cards", /html body\.gm-wide #gmNoteFab\{[^}]*inset-inline-start:calc\(var\(--sx-side-w\)/.test(html));
     const um = ud.querySelector(".sx-ov-money");
     ok("no history: no change line and no sparkline", !um.querySelector(".sx-ov-since") && !um.querySelector(".sx-ov-spark"), txt(um));

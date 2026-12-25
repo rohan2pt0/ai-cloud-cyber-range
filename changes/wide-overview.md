@@ -1,0 +1,1 @@
+The wide overview on a laptop or iPad is remade: your real sky over misty mountain ranges and a still lake that mirrors them (the sun's or the moon's path on the water), the vital few cards first, each number shown once, and the rest one tap away. A quarter fewer words and numbers, and every word reads at 5.5:1 or more at any hour.

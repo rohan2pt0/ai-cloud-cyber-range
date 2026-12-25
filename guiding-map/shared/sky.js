@@ -1419,8 +1419,80 @@
      the lighter and bluer), with a mist in the valleys; a few stars come out as the sky darkens. The words sit on the left,
      where each pixel is held under the same ceiling as the lock's scrim (capped), so white text reads at 4.5:1 or more.
      Use: SXSky.vista(W, H, { ms, text }) -> a canvas, or null without a canvas (a test DOM keeps its CSS fallback). */
+  /* The page scene (owner 2026-12-26: "more natural and pleasing"): the same real sky, over mountain ranges and a still lake, one picture painted once.
+     What makes it look like a place and not a drawing is the air: every range is seen through its own distance of it (Koschmieder: the light of the land
+     fades as exp(-d/L) and the horizon's light takes its place), thicker toward the valley floors, where mist lies. The ranges are ridged fractal noise,
+     as eroded rock is; their slopes are lit from the sun's side. The lake mirrors all of it, a little darker and broken by small ripples, clearer toward the far
+     shore (Fresnel), with the sun's or the moon's path on it. The cards stand over the lake, so by day they rest on light. */
+  function noise1(seed) { var r = rng(seed), v = []; for (var i = 0; i < 512; i++) v.push(r()); return function (x) { var i = Math.floor(x), f = x - i; f = f * f * (3 - 2 * f); return v[i & 511] * (1 - f) + v[(i + 1) & 511] * f; }; }
+  function noise2(seed) { var r = rng(seed), v = new Float32Array(4096); for (var i = 0; i < 4096; i++) v[i] = r(); return function (x, y) { var i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g);
+    var a = v[(j & 63) * 64 + (i & 63)], b = v[(j & 63) * 64 + ((i + 1) & 63)], c = v[((j + 1) & 63) * 64 + (i & 63)], d = v[((j + 1) & 63) * 64 + ((i + 1) & 63)]; return (a + (b - a) * f) * (1 - g) + (c + (d - c) * f) * g; }; }
+  // the ranges, far to near: distance in km, how high the crest stands and how rough it is (shares of the page), how wide its forms are
+  var RANGES = [[62, .125, .30, 1.5], [43, .108, .42, 2.0], [30, .086, .5, 2.6], [20, .062, .56, 3.3], [12.5, .040, .6, 4.3], [6.5, .022, .66, 6]], AIRL = 24;
+  // thin haze and a camera's film: a strong yellow or orange turns to peach and honey, never to lemon or neon
+  function soften(c) { var y = Math.max(0, Math.min(c[0], c[1]) - c[2]), o = Math.max(0, c[0] - c[1]), l = .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; c[1] -= y * .13; c[2] += y * .46 + o * .035; c[0] -= o * .07; c[1] += o * .045; for (var n = 0; n < 3; n++) c[n] += (l - c[n]) * .14; }
+  function pageScene(W, H, o) {
+    var doc = typeof document !== "undefined" ? document : null; if (!doc) return null;
+    var cv = doc.createElement("canvas"), ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return null;
+    W = Math.max(2, Math.round(W)); H = Math.max(2, Math.round(H));
+    var k = Math.min(1, Math.sqrt(9e5 / (W * H))), w = Math.round(W * k), h = Math.round(H * k); cv.width = w; cv.height = h;   // it lies behind glass: one picture point a pixel is plenty
+    var ms = o.ms || Date.now(), st = solve(ms), L = look(st), hfov = 78, shore = Math.round(h * .40), hy = h * .355, top = 46, ex = o.exposure || .8;
+    var night = st.sun.alt < -8 && st.moon.alt > 4, lamp = night ? st.moon : st.sun, az0 = n360(lamp.az - hfov * .2), lx = (adiff(lamp.az, az0) / hfov + .5) * w;   // the light stands right of the middle
+    var img = ctx.createImageData(w, h), px = img.data, c = [0, 0, 0], q = [0, 0, 0], sky = new Float32Array(w * shore * 3), i, j, n, x, y;
+    var altAt = function (yy) { var t = (hy - yy) / hy; return t <= 0 ? 0 : top * Math.pow(t, 1.45); }, yAt = function (alt) { return hy - Math.pow(clamp(alt, 0, top * 2) / top, 1 / 1.45) * hy; };
+    // 1. the sky on a coarse grid (smooth by nature)
+    var gw = Math.ceil(w / 8) + 2, gh = Math.ceil(shore / 6) + 2, G = new Float32Array(gw * gh * 3);
+    for (j = 0; j < gh; j++) for (i = 0; i < gw; i++) { skyAt(Math.max(altAt(j * 6), .6), az0 + (i * 8 / w - .5) * hfov, L, c); grade(c, 1); c[0] *= ex; c[1] *= ex; c[2] *= ex; shoulder(c); soften(c); n = (j * gw + i) * 3; G[n] = c[0]; G[n + 1] = c[1]; G[n + 2] = c[2]; }
+    var skyPx = function (xx, yy, out) { var u = xx / 8, v = yy / 6, a = Math.min(gw - 2, u | 0), b = Math.min(gh - 2, v | 0), f = u - a, g = v - b, m = (b * gw + a) * 3, r = m + gw * 3;
+      for (var z = 0; z < 3; z++) out[z] = (G[m + z] * (1 - f) + G[m + 3 + z] * f) * (1 - g) + (G[r + z] * (1 - f) + G[r + 3 + z] * f) * g; };
+    // 2. the crests, and each column's own horizon light
+    var day = sstep(-6, 8, st.sun.alt), warm = sunColour(Math.max(st.sun.alt, .5), 3), wm = Math.max(warm[0], warm[1], warm[2]) || 1, moonl = night ? .16 * st.moon.illum : .012;
+    var lit = [warm[0] / wm * day + moonl, warm[1] / wm * day + moonl * 1.1, warm[2] / wm * day + moonl * 1.35], land = [.050, .072, .056], amb = .35;
+    var crest = RANGES.map(function (R, li) { var f = noise1(li * 131 + 17), a = new Float32Array(w + 2); for (var xx = 0; xx < w + 2; xx++) {
+        var u = xx / w * R[3] + li * 7.3, s = 0, amp = 1, fr = 1, tot = 0; for (var oc = 0; oc < 8; oc++) { var v = f(u * fr + oc * 31.7), r = oc < 5 ? 1 - Math.abs(2 * v - 1) : v; s += r * amp; tot += amp; amp *= oc < 4 ? .47 : .56; fr *= 2.03; }
+        s = s / tot; var open = 1 - .55 * Math.exp(-Math.pow((xx - lx) / (w * .13), 2)) * (li < 5 ? 1 : .4);                                        // the ranges part under the light
+        a[xx] = shore - (R[1] * .3 + R[1] * 2.1 * Math.pow(s, 1.7) * open) * h; } return a; });
+    var tex = noise2(5), grain = rng(9), disc = Math.max(5, h * (night ? .013 : .017)), ly = yAt(lamp.alt), show = lamp.alt > -1 && (night || st.sun.alt > -1), bl = night ? .10 * st.moon.illum : .5 * sstep(40, 6, st.sun.alt) + .12;
+    var put = function (m, r, g, b) { var e = (grain() - .5) * 1.4; px[m] = enc(r) + e; px[m + 1] = enc(g) + e; px[m + 2] = enc(b) + e; px[m + 3] = 255; };
+    for (i = 0; i < w; i++) {
+      var hz = [0, 0, 0], un = [0, 0, 0]; skyPx(i, hy - 2, un); skyPx(i, hy * .70, hz); for (n = 0; n < 3; n++) hz[n] = Math.min(hz[n] * 1.08, hz[n] * .7 + un[n] * .3);   // the air's own light: that of the sky just over the crests, never brighter
+      for (j = 0; j < shore; j++) {
+        skyPx(i, Math.min(j, hy - 1), c);
+        if (show) { var dx = i - lx, dy = j - ly, d = Math.sqrt(dx * dx + dy * dy), gl = bl * (Math.exp(-d / (disc * 2.6)) + .35 * Math.exp(-d / (disc * 11))), on = sstep(disc + .8, disc - .8, d); for (n = 0; n < 3; n++) { c[n] += gl * (night ? [.8, .88, 1][n] : warm[n] / wm); un[n] = c[n]; c[n] += (([1, .985, .93][n]) * (night ? .8 : 1) - c[n]) * on; } }
+        var front = RANGES.length - 1; while (front > 0 && j - crest[front][i] < .5) front--;                      // what a nearer range hides is not worked out
+        for (var li = front; li < RANGES.length; li++) {
+          var cr = crest[li][i], cov = clamp(j - cr + .5, 0, 1); if (cov <= 0) continue;
+          var R2 = RANGES[li], below = (j - cr) / (h * .06), slope = clamp((crest[li][i + 1] - cr) * (i < lx ? 1 : -1) * .5, -1, 1);
+          var ts = tex(i * (.05 + li * .02) + li * 9, (j - cr * .35) * (.07 + li * .02)) * .65 + tex(i * (.17 + li * .05), (j - cr * .2) * (.2 + li * .05)) * .35;
+          var T = Math.exp(-R2[0] / AIRL) * (1 - .62 * sstep(.15, 1.5, below) * (li < 5 ? 1 : .5)), sh = amb + (.55 + .5 * slope) * (.35 + 1.1 * ts);
+          for (n = 0; n < 3; n++) { q[n] = land[n] * (lit[n] * sh * 1.9 + hz[n] * .5) * T + hz[n] * (1 - T) * (.97 - .03 * li) * (1 + (n - 1) * .05 * day); c[n] += (q[n] - c[n]) * cov; }
+        }
+        n = (j * w + i) * 3; { var dk = show && d < disc + 1 && j < crest[0][i] - 1; for (var z = 0; z < 3; z++) sky[n + z] = dk ? un[z] : c[z]; } put((j * w + i) * 4, c[0], c[1], c[2]);
+      }
+    }
+    // 3. the lake: a mirror, softer and a little darker toward us, its ripples long and thin
+    var deep = [.018 + .10 * day, .035 + .17 * day, .06 + .22 * day];
+    for (j = shore; j < h; j++) { var t = (j - shore) / (h - shore), F = .93 - .34 * Math.pow(t, .8), sq = shore / (h - shore) * .985, sp = 1 + t * 5;
+      for (i = 0; i < w; i++) {
+        var per = 1 / (.05 + t), rp = tex(i * .012 * (1 + per * .3), (j - shore) * .5 * per * .35 + 11) - .5, r2 = tex(i * .05, j * .9 + 40) - .5, my = shore - 1 - (j - shore) * sq + rp * (3 + 26 * t) + r2 * 2.5;
+        q[0] = q[1] = q[2] = 0; for (var b2 = -1; b2 <= 1; b2++) { var yy = clamp(Math.round(my + b2 * sp), 0, shore - 1), xx2 = clamp(Math.round(i + rp * 8 * t), 0, w - 1); n = (yy * w + xx2) * 3; q[0] += sky[n] / 3; q[1] += sky[n + 1] / 3; q[2] += sky[n + 2] / 3; }
+        var wv = 1 + rp * .16;
+        for (n = 0; n < 3; n++) c[n] = (q[n] * F + deep[n] * (1 - F)) * wv;
+        if (show && lamp.alt > 0) { var wd = w * (.010 + .05 * t), gp = Math.exp(-Math.pow((i - lx) / wd, 2)) * sstep(.46, .92, tex(i * .05 / k, j * (.95 - .45 * t) / k + 7) * .7 + tex(i * .13 / k, j * .8 / k + 23) * .42) * (night ? .42 * st.moon.illum : .7) * (1 - .72 * t); for (n = 0; n < 3; n++) c[n] += gp * (night ? [.55, .62, .75][n] : warm[n] / wm * .8); }
+        if (j === shore) { c[0] *= .82; c[1] *= .84; c[2] *= .88; }
+        put((j * w + i) * 4, c[0], c[1], c[2]);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    // 4. the stars, each with its twin in the water
+    if (L.stars > .05) { var r0 = rng(((ms / 864e5) | 0) * 7 + 3); for (n = 0; n < 340; n++) { var sx = r0() * w, sy = Math.pow(r0(), 1.2) * hy * .93, a = L.stars * (.18 + .82 * Math.pow(r0(), 4)), z = r0() < .06 ? 1.7 : 1; if (sy > Math.min.apply(null, crest.map(function (cr) { return cr[sx | 0]; })) - 3) continue;
+        ctx.fillStyle = "rgba(232,238,255," + a.toFixed(3) + ")"; ctx.fillRect(sx, sy, z, z); ctx.fillStyle = "rgba(210,222,255," + (a * .28).toFixed(3) + ")"; ctx.fillRect(sx, shore + (shore - sy) * (h - shore) / shore, z, z * 2.2); } }
+    cv.setAttribute("aria-hidden", "true"); cv.__sx = { sunAlt: st.sun.alt, part: daypart(ms), sunX: lx / w, scale: k };
+    return cv;
+  }
   function vista(W, H, o) {
     o = o || {};
+    if (o.full) return pageScene(W, H, o);
     var doc = typeof document !== "undefined" ? document : null; if (!doc) return null;
     var cv = doc.createElement("canvas"), ctx = cv.getContext && cv.getContext("2d"); if (!ctx) return null;
     var D = Math.min(2, (typeof window !== "undefined" && window.devicePixelRatio) || 1);
@@ -1544,7 +1616,7 @@
       var gw = 120, gh = Math.max(2, Math.round(120 * cv.height / cv.width)), t = document.createElement("canvas"); t.width = gw; t.height = gh;
       var tx = t.getContext("2d"); if (!tx) return []; tx.imageSmoothingEnabled = true; tx.imageSmoothingQuality = "high";   // an area average, as the blur is
       tx.drawImage(cv, 0, 0, gw, gh);
-      g = cv.__grid = { w: gw, h: gh, d: tx.getImageData(0, 0, gw, gh).data, cw: cv.width / (Math.min(2, window.devicePixelRatio || 1)) };
+      g = cv.__grid = { w: gw, h: gh, d: tx.getImageData(0, 0, gw, gh).data, cw: cv.width / (cv.__sx && cv.__sx.scale || Math.min(2, window.devicePixelRatio || 1)) };
     }
     var sc = g.w / g.cw, out = [];
     for (var j = Math.max(0, Math.floor(y * sc)); j <= Math.min(g.h - 1, Math.floor((y + h) * sc)); j++)
