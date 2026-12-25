@@ -36,7 +36,7 @@ def test_the_wait_is_bounded_and_waits_for_the_active_section():
 
 def test_a_phone_that_never_shows_its_section_fails_with_its_cause():
     assert "page.locator(ACTIVE_SECTION).count() >= 1 and not errors" in SETTLE
-    assert "errors.append(str(e)[:200])" in SETTLE, "a timeout must be recorded so the check fails and names the cause"
+    assert "errors.append(str(cause)[:200])" in SETTLE, "a timeout must be recorded so the check fails and names the cause"
     assert 'return ok, f"{page.url} | {errors[:3]} | {(notes or [])[:3]}"' in SETTLE, "the failure must name the page, the first errors and the console notes"
 
 

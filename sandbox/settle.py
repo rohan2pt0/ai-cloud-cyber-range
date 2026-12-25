@@ -28,7 +28,8 @@ def wait_for_app(page, errors, notes=None):
             page.wait_for_load_state("networkidle")
             page.wait_for_selector(ACTIVE_SECTION, timeout=SETTLE_TIMEOUT_MS)
             break
-        except Exception:  # noqa: BLE001 - reported by the check below, not raised
+        except Exception as e:  # noqa: BLE001 - reported by the check below, not raised
+            cause = e
             # The runner's own network changed while the page was loading, so its files were cut off: open it ONCE more, as a
             # person would. Only for that one error; a page that still does not show fails, with its cause.
             if again and any("ERR_NETWORK_CHANGED" in n for n in notes or []):
@@ -38,8 +39,8 @@ def wait_for_app(page, errors, notes=None):
                     page.reload()
                     continue
                 except Exception as again_e:  # noqa: BLE001 - reported by the check below
-                    e = again_e
-            errors.append(str(e)[:200])
+                    cause = again_e
+            errors.append(str(cause)[:200])
             break
     ok = page.locator(ACTIVE_SECTION).count() >= 1 and not errors
     return ok, f"{page.url} | {errors[:3]} | {(notes or [])[:3]}"
