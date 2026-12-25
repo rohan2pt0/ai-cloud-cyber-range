@@ -16,6 +16,7 @@ function open(o) {   // the scene alone, as it is before the app has started
       if (o.lang) w.localStorage.setItem("gm_lang", JSON.stringify(o.lang));
       if (o.mute) w.localStorage.setItem("gm_open_sound", "false");
       if (o.sound) w.HTMLMediaElement.prototype.play = function () { o.sound.push(this.src); };
+      if (o.early) o.early(w);
       if (o.calm) w.matchMedia = () => ({ matches: true });
       if (o.lock) w.localStorage.setItem("gm_lock", JSON.stringify(o.lock));
     } }).window;
@@ -76,6 +77,10 @@ ok("it melts into the app in about a second, never a cut", /#gmOpen\.out\{[^}]*g
   const heart = [at - pulse - .3, at - pulse, at - .3, at, at + pulse - .3, at + pulse, at + 2 * pulse - .3];
   ok("the light of the horizon beats with the heart in the sound", peaks.length === heart.length && heart.every((b, i) => peaks[i] > b && peaks[i] - b < 0.1), peaks.map((q) => q.toFixed(2)).join(" "));
   ok("a resting heart, and one beat is the sunrise", Math.round(60 / pulse) >= 55 && Math.round(60 / pulse) <= 70 && /\(SUN, 1\.\)/.test(snd)); }
+{ // no sound engine is made before the film plays, one at most, and none is left behind (test169 holds the same promise for the whole app)
+  let made = 0, shut = 0; const w = open({ early: (x) => { x.AudioContext = function () { made++; this.state = "suspended"; this.close = () => { shut++; }; }; x.OfflineAudioContext = function () { this.decodeAudioData = () => {}; }; } });
+  ok("no sound engine before the film plays", made === 0); el(w).querySelector("video").dispatchEvent(new w.Event("playing")); ok("one when it does", made === 1);
+  el(w).click(); setTimeout(() => ok("and it is closed when the scene has gone", shut === 1, shut), 1200); }
 { // one clock: light and letters are pinned to the film's own pictures; the first touch joins the heartbeat, the second skips
   const w = open({}), D = el(w), v = D.querySelector("video"), buzz = [], pins = []; let cb = null;
   v.requestVideoFrameCallback = (f) => { cb = f; }; w.navigator.vibrate = (x) => { buzz.push(x); return true; };
