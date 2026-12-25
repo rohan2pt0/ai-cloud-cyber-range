@@ -16300,7 +16300,8 @@
   }
 
   window.addEventListener("load", function () {
-    try { curTab = "today"; } catch (e) {}
+    // the app opens on Today, unless the person already went somewhere while it was loading (2026-12-25: Notes jumped back)
+    try { if (!window.gmWent) curTab = "today"; } catch (e) {}
     var qc = new URLSearchParams(location.search).get("code");
     // A declined Mail.Read consent comes back with no code: forget the ask, so a refresh never requests a scope not granted.
     if (!qc) { try { sessionStorage.removeItem("gm_ms_mail_ask"); sessionStorage.removeItem("gm_ms_notes_ask"); } catch (e) {} }

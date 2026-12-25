@@ -2515,7 +2515,7 @@ function applyTheme(){ var t=curTheme(); document.documentElement.setAttribute("
 function toggleTheme(){ S.theme=(curTheme()==="dark")?"light":"dark"; S.themeChosen=true; store("sovS",S); applyTheme(); }
 try{ if(window.matchMedia){ var _tmq=matchMedia("(prefers-color-scheme: dark)"); var _tf=function(){ if(S.theme!=="dark"&&S.theme!=="light") applyTheme(); }; if(_tmq.addEventListener) _tmq.addEventListener("change",_tf); else if(_tmq.addListener) _tmq.addListener(_tf); } }catch(e){}
 var pillarFilter=null;
-function goTab(id,filter){ curTab=id; pillarFilter=filter||null; renderAll(); window.scrollTo(0,0);
+function goTab(id,filter){ window.gmWent=true; curTab=id; pillarFilter=filter||null; renderAll(); window.scrollTo(0,0);
   var lab=id, say=window.gmT||function(s){return s;};
   if(typeof TABS!=="undefined")for(var i=0;i<TABS.length;i++)if(TABS[i][0]===id){ lab=TABS[i][1]; break; }
   lab=String(lab==null?"":lab).replace(/^[^A-Za-z0-9]+/,"")||"Guiding Map";
@@ -24407,7 +24407,8 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   }
 
   window.addEventListener("load", function () {
-    try { curTab = "today"; } catch (e) {}
+    // the app opens on Today, unless the person already went somewhere while it was loading (2026-12-25: Notes jumped back)
+    try { if (!window.gmWent) curTab = "today"; } catch (e) {}
     var qc = new URLSearchParams(location.search).get("code");
     // A declined Mail.Read consent comes back with no code: forget the ask, so a refresh never requests a scope not granted.
     if (!qc) { try { sessionStorage.removeItem("gm_ms_mail_ask"); sessionStorage.removeItem("gm_ms_notes_ask"); } catch (e) {} }
