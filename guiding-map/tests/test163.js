@@ -62,6 +62,7 @@ setTimeout(() => {
   ok("a fast device passes the trial", W.trial(80, 0.4, 1 / 256) === 0);
   ok("a slow one is known from the stamp, with the full frame's time", W.trial(80, 57, 1 / 256) === 14592);
   ok("a shader that takes too long to warm up is not tried again", W.trial(1600, 0.4, 1 / 256) === 1600);
+  ok("the note is written before the trial and removed when it passes, so a wait never repeats", /setItem\(GUARD_KEY[^\n]*why2d\("first"\)[\s\S]{0,260}removeItem\(GUARD_KEY\)/.test(wsrc0));
   ok("a machine with no graphics chip keeps the painted water", W.software("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device))") && W.software("llvmpipe") && !W.software("Adreno (TM) 740") && !W.software("Apple GPU") && !W.software(""));
   ok("a new app version clears the old decision (and the old bare '1' flag)", W.storedWhy(JSON.stringify({ v: "2|v1", why: "slow" }), "2|v2") === null && W.storedWhy("1", "2|v1") === null && W.storedWhy("{bad", "2|v1") === null && W.GUARD_KEY === "sx_water_2d");
   // the diagnosis line a long press shows

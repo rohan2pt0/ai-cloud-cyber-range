@@ -5060,8 +5060,10 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     return g.lvl;
   }
   // The first frame is a promise too (2026-12-25: on a machine with no graphics chip it froze Money for 14 s, and the guard above
-  // only counts frames after it). So the tracer first draws a stamp-sized frame, twice: once to warm up, once against the clock.
-  // From that the full frame's time is worked out; over TRIAL_2D ms the painted water stays, and no large frame is ever tried.
+  // only counts frames after it). No chip: the tracer never starts. A chip: it first draws a stamp-sized frame twice, once to warm
+  // up (a slow driver prepares the shader here, whatever the size, so this can still cost a wait ONCE) and once against the clock.
+  // Too slow either way means the painted water, remembered on the device, so it never waits again; the note is written before the
+  // trial and removed when it passes, so an app closed in the middle of a wait does not repeat it.
   var TRIAL_2D = 250, TRIAL_WARM = 1500, TRIAL_S = 1 / 16;
   function trial(warm, ms, share) { var full = ms / share; return full > TRIAL_2D ? Math.round(full) : warm > TRIAL_WARM ? Math.round(warm) : 0; }
   function software(name) { return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(name || "")); }   // no graphics chip at all
@@ -5143,7 +5145,8 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
     var gl = GL.gl, pr = GL.pr;
     try {
       if (gl.isContextLost()) return;
-      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { fall(why2d("link", gl.getProgramInfoLog(pr) || "link"), true); return; }
+      var t0 = performance.now(), linked = gl.getProgramParameter(pr, gl.LINK_STATUS), wait = performance.now() - t0;   // without the extension the wait is here
+      if (!linked) { fall(why2d("link", gl.getProgramInfoLog(pr) || "link"), true); return; }
       gl.useProgram(pr);
       var bf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       var a = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
@@ -5157,8 +5160,10 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
       var v0 = all.filter(function (x) { return x.el.isConnected; })[0];
       if (v0 && !noGuard()) {
         var one = function () { var a = performance.now(); GL.trial = TRIAL_S; try { glRender(v0, null, false); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); } finally { GL.trial = 0; } return performance.now() - a; };
-        var warm = one(), slow = trial(warm, one(), TRIAL_S * TRIAL_S);
+        try { localStorage.setItem(GUARD_KEY, JSON.stringify({ v: waterVer(), why: why2d("first") })); } catch (e) {}
+        var warm = one() + wait, slow = trial(warm, one(), TRIAL_S * TRIAL_S);
         if (slow) { fall(why2d("first"), true); return; }
+        try { localStorage.removeItem(GUARD_KEY); } catch (e) {}
       }
       GL.ok = true; GL.why = "";
       all.forEach(function (x) { x.gl = true; }); redrawAll();
