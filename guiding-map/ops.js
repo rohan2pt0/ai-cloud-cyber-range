@@ -7980,7 +7980,7 @@
     bustDerived();
     renderAll();
   };
-  function undoBar() { return (window.gmSlipBar ? gmSlipBar() : "") + undoLine(); }   // an entry to check comes before the undo line
+  function undoBar() { var s = window.gmSlipBar ? gmSlipBar() : ""; return (s || (window.gmHelpBar ? gmHelpBar() : "")) + undoLine(); }   // an entry to check comes before the undo line
   function undoLine() {
     var u = undoFresh(); if (!u) return "";
     var mins = Math.round((Date.now() - u.at) / 60000), lab = String(u.label || "");
@@ -15541,7 +15541,58 @@
     return c;
   }
   window.gmTodayCands = t2Cands;
-  window.gmLifeGo = function (sel) { gmNavGo("money"); setTimeout(function () { gmCalmGo(sel); }, 350); };
+  /* ── Did it help? (owner 2026-12-26: "make it happen, rather than just ticking the checkboxes") ─────────────────────────────
+     When a person acts on the biggest risk, the figure that risk is about is kept with its date. A month later, or as soon as the risk is
+     gone, Today says in one line what really moved, from their own numbers. No change is said plainly and kindly, with one way on. */
+  function lifeFigure(k) {
+    var M = gmMoney(); if (!M) return null;
+    if (k === "debt-high") return (P.loans || []).reduce(function (t, l) { return l && !/home/i.test(String(l.type || "")) && +l.rate >= 24 ? t + num(l.remaining) : t; }, 0);
+    if (k === "buffer") return M.buffer ? Math.round(+M.buffer.liquid || 0) : Math.max(0, num(P.sav));
+    if (k === "overspend" || k === "lasts") return Math.round(M.left);
+    var c = window.gmMhCtx ? gmMhCtx() : null; if (!c) return null;
+    return /^mh-life-cover-gap/.test(k) ? c.lifeHave : /^mh-health-below-floor/.test(k) ? c.hHave : null;
+  }
+  // what the figure is called, and whether less of it is better
+  var HELP_SAY = { "debt-high": ["costly debt", 1], buffer: ["money set aside", 0], overspend: ["left at the end of a month", 0], lasts: ["left at the end of a month", 0], "mh-life-cover-gap": ["life cover", 0], "mh-health-below-floor": ["health cover", 0] };
+  window.gmLifeStart = function (k) {
+    k = String(k || "").replace(/^life-/, ""); if (!profOK() || !HELP_SAY[k.replace(/-\d+$/, "")]) return;
+    var o = G("gm_life_acts", {}) || {}, v = lifeFigure(k); if (v === null || (o[k] && !o[k].said)) return;   // the first start counts until it has been answered
+    o[k] = { at: ymd(), v: v }; S_("gm_life_acts", o);
+  };
+  // Pure reading: the one act whose result is ready to be told, or null.
+  window.gmLifeHelped = function () {
+    if (!profOK()) return null;
+    var o = G("gm_life_acts", {}) || {}, top = null; try { top = (gmMoneyNext(engine())[0] || {}).id; } catch (e) {}
+    var out = null;
+    Object.keys(o).forEach(function (k) {
+      var a = o[k], s = HELP_SAY[k.replace(/-\d+$/, "")]; if (!a || a.said || !s) return;
+      var days = Math.round((Date.parse(ymd()) - Date.parse(a.at)) / 864e5), now = lifeFigure(k); if (now === null || !(days >= 0)) return;
+      var d = s[1] ? a.v - now : now - a.v, gone = top !== k && d > 0;
+      if (days < 28 && !gone) return;
+      if (!out || d > out.d) out = { k: k, name: s[0], from: a.v, to: now, d: d, days: days, less: s[1] };
+    });
+    return out;
+  };
+  window.gmHelpBar = function () {
+    var r = gmLifeHelped(); if (!r) return "";
+    var when = r.days < 1 ? "today" : r.days < 14 ? r.days + (r.days === 1 ? " day ago" : " days ago") : Math.round(r.days / 7) + " weeks ago";
+    var say = r.d > 0 ? "<b>It helped.</b> " + r.name.charAt(0).toUpperCase() + r.name.slice(1) + ": " + rs(r.from) + " " + when + ", " + rs(r.to) + " now."
+      : "You started on your " + r.name + " " + when + (r.d < 0 ? ": it was " + rs(r.from) + " and reads " + rs(r.to) + " now. Is that right?" : ", and it still reads " + rs(r.to) + ". Has it changed?");
+    var b = 'style="background:none;border:0;box-shadow:none;font-size:15px;min-height:44px;padding:0 10px 0 0;cursor:pointer;';
+    return '<div class="gm-helped" role="status" style="background:var(--card);border:1px solid var(--border);border-inline-start:4px solid ' + (r.d > 0 ? "var(--green)" : "var(--muted)") + ';border-radius:12px;padding:10px 6px 4px 14px;margin-bottom:10px">'
+      + '<div style="font-size:15px;color:var(--text);line-height:1.45">' + say + '</div>'
+      + (r.d > 0 ? "" : '<button type="button" ' + b + 'color:var(--sx-sel-solid);font-weight:700" onclick="editProfile()">Update it</button>')
+      + '<button type="button" ' + b + 'color:var(--muted)" data-gm="gmHelpSeen" data-arg="' + esc(r.k) + '">' + (r.d > 0 ? "Good" : "Not yet") + '</button></div>';
+  };
+  // Seen: a win is kept in the record; "Not yet" starts another month from the same figure, with no blame.
+  window.gmHelpSeen = function (k) {
+    var o = G("gm_life_acts", {}) || {}, r = gmLifeHelped(); if (!o[k]) return;
+    if (r && r.k === k && r.d > 0) { var w = G("gm_life_wins", []) || []; w.push({ k: k, name: r.name, from: r.from, to: r.to, at: ymd(), days: r.days }); S_("gm_life_wins", w.slice(-60)); o[k].said = ymd(); }
+    else o[k].at = ymd();
+    S_("gm_life_acts", o); renderAll();
+  };
+  window.gmLifeGo = function (sel) { try { var c0 = t2Cands().filter(function (x) { return /^life-/.test(x.id); })[0]; if (c0) gmLifeStart(c0.id); } catch (e) {}
+    gmNavGo("money"); setTimeout(function () { gmCalmGo(sel); }, 350); };
   // "Not now" is an answer: the step rests for 30 days, the next one moves up, and it comes back once. Nothing is marked done.
   window.gmStepPark = function (k) {
     if (!k) return; var o = G("gm_step_park", {}) || {}, d = new Date(), t0 = ymd();
