@@ -22,7 +22,7 @@ setTimeout(()=>{
   const vis=[...d.querySelectorAll("#tabBar .tab")].filter(x=>x.style.display!=="none").map(x=>x.textContent);
   ok("only 5 tabs + More are shown", vis.length===6 && vis[vis.length-1].startsWith("More"), vis.join("|"));
   ok("no daily duplicate: the 5-habit list with anchors and science text is not repeated", !txt().includes("The science:") && !txt().includes("daily check-in (5 pts each)"));
-  ok("one setup strip replaces the three example banners", txt().includes("Four quick questions") && !txt().includes("fields still hold example numbers"));
+  ok("one setup strip replaces the three example banners", txt().includes("Five quick questions") && !txt().includes("fields still hold example numbers"));
   ok("from your estate: the feed is shown with its commands, no typing", txt().includes("From your estate") && txt().includes("./securax certs next"), txt().slice(-500));
   ok("the feed is fetched same-origin", t.calls.some(c=>c[0]==="/portal/estate-feed.json"));
 
@@ -33,20 +33,21 @@ setTimeout(()=>{
   w.gmEnergy(4);
   ok("tapping the same value again clears it", !(k in JSON.parse(w.localStorage.getItem("gm_energy"))));
 
-  // quick setup: four questions, one at a time, written into BOTH models, example markers cleared
+  // quick setup: five questions, one at a time, written into BOTH models, example markers cleared
   w.gmQuickSetup();
   const answer=(v)=>{const i=d.getElementById("gmQin"); i.value=v; d.getElementById("gmQok").click();};
-  ok("question 1 of 4 is a single field", d.querySelectorAll("#gmOverlay input").length===1 && d.getElementById("gmOverlay").textContent.includes("1 of 4"));
+  ok("question 1 of 5 is a single field", d.querySelectorAll("#gmOverlay input").length===1 && d.getElementById("gmOverlay").textContent.includes("1 of 5"));
   answer("38"); answer("180000");
   d.getElementById("gmQskip").click();         // skip spending
+  d.getElementById("gmQskip").click();         // skip cash at hand
   answer("2500000");
   const L=JSON.parse(w.localStorage.getItem("gm_life")), Pp=JSON.parse(w.localStorage.getItem("sovP")), ex=JSON.parse(w.localStorage.getItem("gm_example_fields")||"{}");
   ok("age and take-home land in the Life Map", L.age==="38" && L.minc==="180000", JSON.stringify(L));
   ok("take-home and net worth land in the profile too (asked once, used twice)", Pp.net===180000 && Pp.nw===2500000 && Pp.example===false, JSON.stringify(Pp));
   ok("net worth is converted to the Life Map's lakh unit", L.nw==="25", L.nw);
   ok("the answered fields are no longer marked EXAMPLE", !ex.age && !ex.minc && !ex.nw, JSON.stringify(ex));
-  ok("a skipped question changes nothing", Pp.exp===60000, String(Pp.exp));
-  ok("after setup the strip is gone for good", !txt().includes("Four quick questions"));
+  ok("a skipped question is unknown, never the example's ₹60,000 kept as theirs (2026-12-26)", !Pp.exp && !Pp.sav, String(Pp.exp)+"/"+Pp.sav);
+  ok("after setup the strip is gone for good", !txt().includes("Five quick questions"));
   ok("invented example people and loans no longer steer YOUR insights", !("sage" in L) && !("k1" in L) && !("page" in L) && Pp.loans.length===0 && Object.keys(ex).length===0, JSON.stringify(ex));
   ok("household income is estimated from take-home (editable, not example)", L.inc==="21.6", L.inc);
 

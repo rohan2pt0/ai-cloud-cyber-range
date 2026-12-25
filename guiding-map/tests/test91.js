@@ -11,7 +11,7 @@ setTimeout(() => {
     w.goTab("today");
     ok(!ask(), "while the four-tap set-up waits, that is the only ask (one ask at a time)");
     ok(!!d.querySelector(".gm-daily, .gm-d3, .tile") || /Three small things|daily three/i.test(d.body.innerHTML), "Today is fully usable before any question is answered");
-    w.gmQuickSetup(); for (let i = 0; i < 4; i++) d.querySelectorAll(".gm-qtap")[2].click();
+    w.gmQuickSetup(); for (let i = 0; i < 5; i++) if (i === 3) d.getElementById("gmQskip").click(); else d.querySelectorAll(".gm-qtap")[2].click();   // cash at hand is put off, so the daily question still asks it
     w.renderAll();
     const q1 = ask();
     ok(q1 && /Money in your bank accounts and FDs/.test(q1.textContent) && q1.querySelectorAll(".gm-qtap").length === 5, "the first daily question is the riskiest gap: cash on hand, five taps");

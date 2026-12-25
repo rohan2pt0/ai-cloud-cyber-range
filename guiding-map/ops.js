@@ -1664,7 +1664,8 @@
     if (!profOK()) return "";
     var ag = gmNumsAge(), days = ag.days, when = ag.when;
     var h = '<details class="road-col gm-nums"' + (days !== null && days > 31 ? " open" : "") + '><summary style="cursor:pointer;font-weight:800;font-size:13px">My numbers \u00b7 <span style="font-weight:500;color:var(--muted)">'
-      + when + '</span></summary><div class="info" style="margin:6px 0 8px">The numbers that change. Update them here once a month; every screen uses them.</div>';
+      + when + '</span></summary><div class="info" style="margin:6px 0 8px">The numbers that change. Update them here once a month; every screen uses them.</div>'
+      + '<button type="button" class="btn-sm gm-shot-btn" data-gm="gmShotPick" style="width:100%;min-height:44px;margin-bottom:8px;background:var(--sx-sel-bg);color:var(--text)">Fill from a screenshot</button>';
     NUMS.forEach(function (f) {
       if (f[0] === "exp" && realExists()) {   // derived from the check-ins: shown, never asked again
         h += '<div class="f-label gm-fromp" style="margin:10px 0">Monthly spending: <b style="color:var(--text)">' + rs(realExists().total) + '</b> <span style="text-transform:none;letter-spacing:0">from your month-end check-ins</span></div>';
@@ -10162,25 +10163,30 @@
     return { lines: lines, a: a, b: b };
   }
 
-  /* -- 1. setup: four questions, one at a time, written once into BOTH models -- */
+  /* -- 1. setup: five questions (or one screenshot), one at a time, written once into BOTH models -- */
   var QUICK = [
     { k: "age", q: "How old are you?", unit: "years", ph: "36", taps: [["Under 30", 27], ["30s", 35], ["40s", 45], ["50s", 55], ["60+", 65]] },
     { k: "net", q: "Money that reaches you each month", unit: "₹ a month", ph: "120000", inr: 1, taps: [["Under ₹50k", 35000], ["₹50k–1 lakh", 75000], ["₹1–2 lakh", 150000], ["₹2–5 lakh", 350000], ["Above ₹5 lakh", 750000]] },
     { k: "exp", q: "What the home spends each month", unit: "₹ a month", ph: "80000", inr: 1, taps: [["Under ₹30k", 20000], ["₹30–60k", 45000], ["₹60k–1 lakh", 80000], ["₹1–3 lakh", 200000], ["Above ₹3 lakh", 500000]] },
-    { k: "nw", q: "All your savings and investments (not your home)", unit: "₹ total", ph: "1500000", inr: 1, taps: [["Under ₹5 lakh", 250000], ["₹5–25 lakh", 1500000], ["₹25 lakh–1 crore", 6000000], ["₹1–10 crore", 40000000], ["Above ₹10 crore", 150000000]] }
+    { k: "sav", q: "Money you could use tomorrow (bank and savings)", unit: "₹ total", ph: "200000", inr: 1, taps: [["Under ₹50k", 25000], ["₹50k–2 lakh", 100000], ["₹2–5 lakh", 350000], ["₹5–20 lakh", 1000000], ["Above ₹20 lakh", 3000000]] },
+    { k: "nw", q: "Your investments (funds, EPF, NPS, deposits; not your home)", unit: "₹ total", ph: "1500000", inr: 1, taps: [["Under ₹5 lakh", 250000], ["₹5–25 lakh", 1500000], ["₹25 lakh–1 crore", 6000000], ["₹1–10 crore", 40000000], ["Above ₹10 crore", 150000000]] }
   ];
   function quickApply(ans) {
     var l = life(), wasExample = window.P && P.example;
     if (ans.age) { l.age = String(ans.age); gmClearExample("age"); }
     if (ans.net) { l.minc = String(ans.net); gmClearExample("minc"); if (window.P) { P.net = ans.net; if (P.example || !P.gross) P.gross = ans.net; } }
     if (ans.exp && window.P) { P.exp = ans.exp; }
+    if (ans.sav && window.P) P.sav = ans.sav;
     if (ans.nw) { l.nw = String(Math.round(ans.nw / 1e4) / 10); gmClearExample("nw"); if (window.P) P.nw = ans.nw; }
     if (ans.net && (isExample("inc") || !num(l.inc))) { l.inc = String(Math.round(ans.net * 12 / 1e4) / 10); gmClearExample("inc"); }   // from take-home; editable
     // An invented spouse, child, parent or loan would keep steering YOUR insights. Example-only values go; real ones stay.
     ["sage", "k1", "page", "edu", "fFixed", "fLoan", "fEF", "fSip", "ef"].forEach(function (k) { if (isExample(k)) { delete l[k]; gmClearExample(k); } });
     S_("gm_life", l);
     // every invented money figure goes with the example: its rent, balances and second earner would count as yours (owner 2026-11-20)
-    if (window.P) { if (wasExample) { P.country = ""; P.city = ""; P.cur = gmDeviceCur() || "XXX"; P.loans = []; P.sav = 0; P.rent1 = 0; P.rent2 = 0; P.mine = {}; P.partner = {}; P.psal = 0; P.earners = 1; } P.example = false; try { store("sovP", P); } catch (e) {} }
+    if (window.P) { if (wasExample) {
+      // a skipped question is unknown, never the example's figure kept as the person's (2026-12-26)
+      ["net", "exp", "nw"].forEach(function (k) { if (!ans[k]) P[k] = 0; }); if (!ans.net) P.gross = 0; if (!ans.sav) P.sav = 0; P.dream = ""; P.goal = ""; P.pname = ""; P.pdob = ""; P.ret = ""; P.tsav = "";
+      P.country = ""; P.city = ""; P.cur = gmDeviceCur() || "XXX"; P.loans = []; P.rent1 = 0; P.rent2 = 0; P.mine = {}; P.partner = {}; P.psal = 0; P.earners = 1; } P.example = false; try { store("sovP", P); } catch (e) {} }
     gmExampleGone();
     S_("gm_quick_done", true);
     gmSnap("answered the quick setup");
@@ -10193,6 +10199,7 @@
       var q = QUICK[i];
       gmDlg('<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Question ' + (i + 1) + ' of ' + QUICK.length + '</div>'
         + '<div style="font-weight:800;font-size:17px;margin:6px 0 12px">' + q.q + '</div>'
+        + ((q.k === "sav" || q.k === "nw") && window.gmShotPick ? '<button type="button" class="btn-sm gm-shot-btn" id="gmQshot" style="width:100%;min-height:48px;margin-bottom:10px;background:var(--sx-sel-bg);color:var(--text);font-size:14px">Fill it from a screenshot of INDmoney, Kuvera or your bank</button>' : "")
         + (q.taps && (!q.inr || !window.P || !P.cur || P.cur === "INR") ? '<div class="gm-qtaps">' + q.taps.map(function (t) { return '<button type="button" class="gm-qtap" data-v="' + t[1] + '">' + t[0] + '</button>'; }).join("") + '</div>'
           + '<div style="font-size:11.5px;color:var(--muted);margin:10px 0 4px">Tap the closest. Rough is fine; change it any time. Or type the exact number:</div>' : "")
         + '<input id="gmQin" inputmode="decimal" placeholder="' + q.ph + '" style="font-size:18px">'
@@ -10203,6 +10210,7 @@
       function next(skip) { var v = skip ? 0 : num(inp.value); if (v > 0) ans[q.k] = v; i++; step(); }
       document.getElementById("gmQok").addEventListener("click", function () { next(false); });
       document.getElementById("gmQskip").addEventListener("click", function () { next(true); });
+      var sh = document.getElementById("gmQshot"); if (sh) sh.addEventListener("click", function () { gmShotPick(function () { quickApply(ans); }); });
       [].forEach.call(document.querySelectorAll(".gm-qtap"), function (b) { b.addEventListener("click", function () { inp.value = b.getAttribute("data-v"); next(false); }); });
       inp.addEventListener("keydown", function (e) { if (e.key === "Enter") next(false); });
     }
@@ -10213,7 +10221,7 @@
     var example = (window.P && P.example) || exampleCount() > 0;
     if (!example || G("gm_quick_done", false) || G("gm_quick_snooze", "") > ymd()) return "";
     return '<div class="gm-setup" style="background:var(--card);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:16px;padding:16px;margin-bottom:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
-      + '<div style="flex:1;min-width:180px;font-size:12px;color:var(--text);line-height:1.5"><b>Example numbers.</b> Four quick questions, all taps, make it yours.</div>'
+      + '<div style="flex:1;min-width:180px;font-size:12px;color:var(--text);line-height:1.5"><b>Example numbers.</b> Five quick questions, all taps, make it yours.</div>'
       + '<button class="btn-sm gm-action gm-secondary" data-gm="gmQuickSetup">Make it mine</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--muted)" data-gm="gmQuickLater">Later</button></div>';
   }
@@ -14908,6 +14916,114 @@
     });
     return _ocrLoading;
   }
+  /* ── One screenshot fills the money numbers (owner 2026-12-26: "many apps in my mobile like indmoney ... see if we can do some tricks to
+     do it automatically"). The person takes a screenshot of any money app's net-worth screen and picks it here. It is read on this
+     device by the same reader as a photographed paper, never uploaded, and no other app's sign-in is ever asked for. The rupee sign can
+     be read as a digit (24.55L became 224.55L on trial), so rows are added up against the screen's own total, and nothing is saved
+     before the person has seen the rows and tapped Save. The picture is not kept. */
+  var SHOT = [["skip", /net\s*worth|total|current value|invested|portfolio|returns|gain/i], ["loan", /loan|credit card|outstanding|dues|emi\b/i], ["gold", /\bgold\b/i], ["epf", /\bepf\b|provident|\bpf\b/i], ["nps", /\bnps\b|pension/i],
+    ["ppf", /\bppf\b|public provident/i], ["fd", /\bfixed\b|\bfds?\b|recurring|\brds?\b|eposits?\b/i], ["mf", /mutual|\bfunds?\b|stocks?\b|equit|shares|\betfs?\b|\bsips?\b|bonds?\b/i], ["sav", /bank|savings?\b|cash|balance|wallet/i]];
+  var SHOT_L = { epf: "EPF", nps: "NPS", ppf: "PPF", fd: "Fixed deposits", mf: "Funds and stocks", sav: "Bank and savings", loan: "Loans", gold: "Gold" };
+  function shotKind(s) { if (/public provident|\bppf\b/i.test(s)) return "ppf"; for (var i = 0; i < SHOT.length; i++) if (SHOT[i][1].test(s)) return SHOT[i][0]; return ""; }
+  // the amounts on one line: Indian or plain commas, or a number with L, lakh, Cr or K; a percent, a count and a date are not money
+  function shotAmts(s) {
+    var out = [], re = /([-\u2212]?\s*)([^\s\w.,+-]|\bRs\.?\s*|\bINR\s*)?\s*(\d[\d,]*(?:\.\d+)?)\s*(crores?|cr|lakhs?|lacs?|l|k)?(?![\w%])(?!\s*%)/gi, m;
+    while ((m = re.exec(s))) {
+      var raw = m[3], u = (m[4] || "").toLowerCase(), n = parseFloat(raw.replace(/,/g, "")); if (!isFinite(n)) continue;
+      if (!u && !/,\d/.test(raw) && !(m[2] && n >= 100)) continue;
+      out.push({ v: Math.round(n * (/^c/.test(u) ? 1e7 : /^l/.test(u) ? 1e5 : u === "k" ? 1e3 : 1)), raw: raw, u: u, sign: !!(m[2] && /\S/.test(m[2])) });
+    }
+    return out;
+  }
+  // The same amount when its first digit was really the rupee sign; 0 when that cannot be.
+  function shotLess(a) { var r = a.raw.replace(/^\d,?/, ""); if (!/^\d/.test(r) || a.sign) return 0; var n = parseFloat(r.replace(/,/g, "")); return isFinite(n) ? Math.round(n * a.v / parseFloat(a.raw.replace(/,/g, ""))) : 0; }
+  // Pure: the words on a screenshot in; the rows, the total the screen shows and whether they agree out.
+  window.gmShotParse = function (text) {
+    var rows = [], total = null, wait = "", prev = "";
+    String(text || "").split(/\r?\n/).forEach(function (ln) {
+      ln = ln.replace(/\s+/g, " ").trim(); if (!ln) return;
+      var am = shotAmts(ln), k = shotKind(ln.replace(/[\d,.%+-]+/g, " ")) || (am.length && prev ? shotKind(prev + ln.replace(/[^a-z ]/gi, "")) : "");
+      if (!am.length) { if (k) wait = k; prev = ln.length < 4 ? ln : ""; return; }
+      prev = "";
+      if (!k) { k = wait; }
+      wait = "";
+      if (k === "skip" || (!k && !rows.length)) { if (!total || (k === "skip" && /net\s*worth|total/i.test(ln) && !total.named)) total = { a: am[0], named: /net\s*worth|total/i.test(ln) }; return; }
+      if (k) rows.push({ k: k, a: am[0], v: am[0].v, label: ln.replace(/[^A-Za-z ]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 40) });
+    });
+    var sum = function () { return rows.reduce(function (t, r) { return t + (r.k === "loan" ? -r.v : r.v); }, 0); }, near = function (x, y) { return y > 0 && Math.abs(x - y) <= Math.max(y * 0.015, 1); };
+    var T = total ? total.a.v : 0, gross = function () { return rows.reduce(function (t, r) { return t + (r.k === "loan" ? 0 : r.v); }, 0); }, agree = function (t) { return near(sum(), t) || near(gross(), t); }, ok = T > 0 && agree(T), fixed = false;
+    if (T > 0 && !ok && rows.length) {
+      var tl = shotLess(total.a); if (tl && agree(tl)) { T = tl; ok = fixed = true; }
+      // one or two figures, the total among them, whose first digit was the rupee sign
+      var opt = rows.map(function (r) { return { r: r, v0: r.v, l: shotLess(r.a) }; }).filter(function (o) { return o.l; }), i, j;
+      for (i = 0; !ok && i < opt.length; i++) { opt[i].r.v = opt[i].l;
+        if (agree(T)) ok = fixed = true; else if (tl && agree(tl)) { T = tl; ok = fixed = true; }
+        for (j = i + 1; !ok && j < opt.length; j++) { opt[j].r.v = opt[j].l; if (agree(T)) ok = fixed = true; else opt[j].r.v = opt[j].v0; }
+        if (!ok) opt[i].r.v = opt[i].v0; }
+    }
+    var by = {}; rows.forEach(function (r) { by[r.k] = (by[r.k] || 0) + r.v; });
+    return { rows: rows.map(function (r) { return { k: r.k, v: r.v, label: r.label }; }), by: by, total: T, sum: gross(), ok: ok, fixed: fixed };
+  };
+  // A clear black-on-white picture for the reader: grey, dark screens turned light, and never larger than it needs.
+  function shotCanvas(b, size) {
+    return Promise.resolve().then(function () {
+      var s = Math.min(1.5, size / Math.max(b.width, b.height)), c = document.createElement("canvas"); c.width = Math.round(b.width * s); c.height = Math.round(b.height * s);
+      var g = c.getContext("2d"); g.drawImage(b, 0, 0, c.width, c.height); var im = g.getImageData(0, 0, c.width, c.height), a = im.data, t = 0, i;
+      for (i = 0; i < a.length; i += 4) { var y = a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11; t += y; a[i] = a[i + 1] = a[i + 2] = y; }
+      if (t / (a.length / 4) < 110) for (i = 0; i < a.length; i += 4) a[i] = a[i + 1] = a[i + 2] = 255 - a[i];
+      g.putImageData(im, 0, 0); return c;
+    });
+  }
+  var _shotFirst = null, _shotKeys = [];
+  window.gmShotPick = function (first) {
+    _shotFirst = typeof first === "function" ? first : null;
+    var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.id = "gmShotIn"; inp.style.display = "none";
+    inp.addEventListener("change", function () { var f = inp.files && inp.files[0]; if (inp.parentNode) inp.parentNode.removeChild(inp); if (f) gmShotRead(f); });
+    var old = document.getElementById("gmShotIn"); if (old) old.parentNode.removeChild(old);
+    document.body.appendChild(inp); inp.click();
+  };
+  window.gmShotRead = function (file) {
+    gmDlg('<div style="font-weight:800;font-size:17px">Reading your screenshot</div><p role="status" style="font-size:15px;line-height:1.5;color:var(--muted)">On this device. Nothing is uploaded, and the picture is not kept.</p>');
+    var dir = new URL("ocr/", document.baseURI).href;
+    return Promise.all([loadTesseract(), createImageBitmap(file)]).then(function (r) {
+      return r[0].createWorker("eng", 1, { workerPath: dir + "worker.min.js", corePath: dir + "tesseract-core-simd-lstm.wasm.js", langPath: dir.replace(/\/$/, "") }).then(function (w) {
+        var end = function (x) { try { w.terminate(); } catch (e) {} return x; };
+        return w.setParameters({ tessedit_pageseg_mode: "6" }).then(function () { return shotCanvas(r[1], 1600); }).then(function (c) { return w.recognize(c); }).then(function (o) {
+          var a = gmShotParse(o && o.data && o.data.text); if (a.ok) return a;
+          // the sums do not agree: one more look at another size, and the better of the two readings
+          return shotCanvas(r[1], 1300).then(function (c) { return w.recognize(c); }).then(function (o2) { var b = gmShotParse(o2 && o2.data && o2.data.text); return b.ok || b.rows.length > a.rows.length ? b : a; }, function () { return a; });
+        }).then(end, function (e) { end(); throw e; });
+      });
+    }).then(gmShotShow).catch(function () { gmShotShow(null); });
+  };
+  window.gmShotShow = function (r) {
+    var keys = r ? ["mf", "epf", "nps", "ppf", "fd", "sav"].filter(function (k) { return r.by[k] > 0; }) : [];
+    _shotKeys = keys;
+    if (!keys.length) { gmDlg('<div style="font-weight:800;font-size:17px">No amounts found</div><p style="font-size:15px;line-height:1.5">Open the screen that lists your funds, EPF and bank with their amounts, take the screenshot there, and try again. Hidden amounts (dots or stars) cannot be read.</p>'
+      + '<div style="display:flex;gap:8px"><button type="button" class="btn-sm gm-action gm-secondary" data-gm="gmShotAgain" style="flex:1;min-height:44px">Try another</button><button type="button" class="btn-sm" data-gm="gmClose" style="min-height:44px">Close</button></div>'); return; }
+    var other = ["loan", "gold"].filter(function (k) { return r.by[k] > 0; }).map(function (k) { return SHOT_L[k] + " " + rs(r.by[k]); });
+    gmDlg('<div style="font-weight:800;font-size:17px">Is this right?</div>'
+      + '<p class="gm-shot-say" style="font-size:14px;line-height:1.5;margin:6px 0 10px">' + (r.ok ? "The rows add up to the total on the screen, " + rs(r.total) + "." + (r.fixed ? " One figure was misread and put right; look it over." : "")
+        : r.total ? "<b>Look closely:</b> the rows add up to " + rs(r.sum) + ", but the screen says " + rs(r.total) + ". Correct any figure below." : "<b>Look closely:</b> the screen shows no total to check against.") + '</p>'
+      + keys.map(function (k) { return '<label style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;font-size:15px"><span>' + SHOT_L[k] + '</span><input inputmode="numeric" id="gmShot_' + k + '" value="' + r.by[k].toLocaleString("en-IN") + '" style="width:150px;text-align:end;font-size:16px;margin:0"></label>'; }).join("")
+      + (other.length ? '<p style="font-size:13px;color:var(--muted);line-height:1.45;margin:8px 0 0">Seen, not saved here: ' + other.join(", ") + '. A loan also needs its rate and EMI.</p>' : "")
+      + '<div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="btn-sm gm-action gm-secondary" data-gm="gmShotSave" style="flex:1;min-height:48px">Save ' + (keys.length === 1 ? "it" : "these " + keys.length) + '</button><button type="button" class="btn-sm" data-gm="gmShotAgain" style="min-height:48px">Try another</button></div>');
+  };
+  window.gmShotAgain = function () { gmClose(); gmShotPick(_shotFirst); };
+  window.gmShotSave = function () {
+    var got = {}; _shotKeys.forEach(function (k) { var e = document.getElementById("gmShot_" + k), v = e ? Math.round(num(e.value)) : 0; if (v > 0) got[k] = v; });
+    var n = Object.keys(got).length; if (!n) { gmClose(); return; }
+    var first = _shotFirst; _shotFirst = null; gmClose();
+    if (first) first(); else if (P && P.example) quickApply({});
+    gmSnap("filled your numbers from a screenshot");
+    var typed = num(P.nw), was = gmBalSum(gmMine(P)) + (gmEarners(P) === 2 ? gmBalSum(gmPartner(P)) : 0);
+    P.mine = P.mine && typeof P.mine === "object" ? P.mine : {};
+    Object.keys(got).forEach(function (k) { if (k === "sav") P.sav = got.sav; else P.mine[k] = got[k]; });
+    // a total that was only these balances follows them; a larger one the person typed may hold more, and stays
+    if (!typed || typed === was) P.nw = gmBalSum(gmMine(P)) + (gmEarners(P) === 2 ? gmBalSum(gmPartner(P)) : 0);
+    P.balAt = Date.now(); P.numsAt = ymd(); store("sovP", P); bustDerived(); renderAll();
+    if (typeof gmToast === "function") gmToast(n + (n === 1 ? " number" : " numbers") + " saved from your screenshot.");
+  };
   window.gmScanFill = function (text) {              // drop read text into the one-line capture box (an <input> keeps no newlines)
     var el = document.getElementById("ibText"); if (!el) return;
     var t = (text || "").replace(/\s+/g, " ").trim();
