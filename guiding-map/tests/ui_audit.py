@@ -86,7 +86,7 @@ def main():
         pg.goto((GM / "index.html").as_uri()); pg.wait_for_timeout(1200)
         # 1. quick setup with realistic numbers
         pg.evaluate("gmQuickSetup()")
-        for v in ["37", "220000", "120000", "4500000"]:
+        for v in ["37", "220000", "120000", "300000", "4500000"]:   # five questions since 2026-12-26: cash at hand is the fourth
             pg.fill("#gmQin", v); pg.click("#gmQok"); pg.wait_for_timeout(120)
         seed(pg); chk("the reloaded page keeps what the person stored", reload_keeping_storage(pg)); pg.wait_for_timeout(1000)
         # life map fields a user would type, one in rupees by mistake (the runway bug)

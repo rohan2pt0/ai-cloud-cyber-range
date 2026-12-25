@@ -1,0 +1,1 @@
+One screenshot of a money app's net-worth screen (INDmoney, Kuvera, a bank) fills funds, EPF, NPS, PPF, deposits and bank balance: read on the device in about two seconds, checked against the screen's own total, saved only after the person has seen it; the quick start is five questions and offers it (test_fill_by_photo).

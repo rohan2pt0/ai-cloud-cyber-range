@@ -35,7 +35,7 @@ const exFlat = { n: "Example \u2014 rename me", use: "letout", val: "75", rent: 
   w.editProfile(); ok("the form shows a blank as blank, not 0", ["w_net", "w_exp", "w_sav", "w_ret"].every((k) => w.document.getElementById(k).value === ""));
 
   w = await boot(); w.gmQuickSetup();
-  for (const v of ["40", "150000", "70000", "4100000"]) { w.document.getElementById("gmQin").value = v; w.document.getElementById("gmQok").click(); }
+  for (const v of ["40", "150000", "70000", "0", "4100000"]) { w.document.getElementById("gmQin").value = v; w.document.getElementById("gmQok").click(); }
   ok("the quick questions clear the example flats too", (get(w, "gm_props") || []).length === 0 && w.gmMoney().netWorth === 4100000, w.gmMoney().netWorth);
 
   // a profile made before this change heals by itself; a flat the person edited is theirs and stays

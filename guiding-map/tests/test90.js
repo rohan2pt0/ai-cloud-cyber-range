@@ -24,12 +24,12 @@ setTimeout(() => {
       ok(/Do the smallest version/.test(JSON.stringify(Object.keys(w.gmPlain))), "the plain layer is keyed on the original words (the research text is unchanged underneath)");
       // Gujarati keeps working: its catalog is keyed on the original English, not on the plain layer.
       ok(g.gmLang() === "gu" && g.document.getElementById("gmNav").textContent.includes("આજે"), "Gujarati is unaffected by plain English");
-      // Four taps finish set-up.
+      // Five taps finish set-up (cash at hand joined on 2026-12-26; put off here, so its unknown is still shown calmly).
       w.gmQuickSetup();
       let taps = 0;
-      for (let i = 0; i < 4; i++) { const b = d.querySelectorAll(".gm-qtap"); if (b.length >= 5) { taps++; b[2].click(); } }
-      ok(taps === 4, "every question can be answered with one tap: " + taps);
-      ok(JSON.parse(w.localStorage.getItem("gm_quick_done")) === true, "four taps complete the set-up");
+      for (let i = 0; i < 5; i++) { const b = d.querySelectorAll(".gm-qtap"); if (b.length >= 5) { taps++; if (i === 3) d.getElementById("gmQskip").click(); else b[2].click(); } }
+      ok(taps === 5, "every question can be answered with one tap: " + taps);
+      ok(JSON.parse(w.localStorage.getItem("gm_quick_done")) === true, "five taps complete the set-up");
       w.renderAll();
       const buf = [...d.querySelectorAll("#gmVitals > div")].find(x => /Buffer|Runway/.test(x.textContent));
       ok(buf && !/low/.test(buf.getAttribute("aria-label") || "") && /—/.test(buf.textContent), (buf ? buf.textContent + " | " + JSON.stringify(w.gmRunway && w.gmRunway()) + " | " : "") + "an unknown buffer is a calm dash, never 'low'");
