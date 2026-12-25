@@ -1,0 +1,1 @@
+Beat the odds now says it plainly: Maharashtra pays back all tuition and exam fees for eligible girls in MBBS, private colleges too; and the sports job rule follows the revised order (no under-17 contest counts, five more years on the age limit).

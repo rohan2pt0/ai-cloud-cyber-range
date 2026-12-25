@@ -11,8 +11,9 @@ def test_every_icon_named_is_shipped_cached_and_published():
     assert names == {"light-192.png", "light-512.png"} and MAN["short_name"] == "Guiding Map"
     sw, page = (GM / "sw.js").read_text(), (GM / "index.html").read_text()
     publish = (GM.parent / "tools" / "pwa_publish.py").read_text()
-    for n in names | {"light-badge.png", "first-light.webp", "first-night.webp", "first-glow.webp", "first-light.webm"}:
+    for n in names | {"light-badge.png", "first-light.webp", "first-night.webp", "first-glow.webp", "first-light-phone.webm", "first-light.mp3"}:
         assert (GM / n).exists() and n in sw and f'"{n}"' in publish, n
+    assert (GM / "first-light.webm").exists() and '"first-light.webm"' in publish   # the wide-screen film: kept on first use, so a phone never downloads it
     assert '<link rel="apple-touch-icon" href="light-192.png">' in page
 
 

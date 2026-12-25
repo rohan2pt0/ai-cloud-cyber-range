@@ -114,6 +114,14 @@ Tally, GST returns, Excel, SAP, Bank reconciliation, Payroll`;
   w.localStorage.setItem("gm_private_jobs", JSON.stringify({ at: t0, boards: 2, list: pool })); const w0 = { cv, aim: "accounts manager", place: "Mumbai", now: "none", apps: [], hide: [] };
   ok(new Set(w.gmSeekRank(w0, pool).slice(0, 6).map((x) => x.job.org)).size === 5, "one employer never fills the list");
   ok(/1 of 3/.test(w.gmSeekNext(w0, { at: t0, list: pool })[0].why), "it counts three good ones a day");
+  { const keep = w.localStorage.getItem("gm_seek"), it = (stage, when) => w.localStorage.setItem("gm_seek", JSON.stringify(Object.assign({}, w0, { apps: [{ id: "own:cal1", title: "Chief Clerk", org: "Fake Employer", stage, at: t0, when }] })));
+    it("interview", "2027-01-12"); const one = w.gmCalendarDatedICS("work");
+    ok(/UID:securax-gm-seek-owncal1@local/.test(one) && /DTSTART;VALUE=DATE:20270112/.test(one) && /STATUS:CONFIRMED/.test(one), "the next round goes into the calendar on its day");
+    ok(/SUMMARY:Personal appointment/.test(one) && !/Fake Employer|Chief Clerk|interview|job/i.test(one), "and the calendar never tells anyone about the job search");
+    w.gmCalendarDated("work"); it("interview", "2027-01-14"); const two = w.gmCalendarDatedICS("work");
+    ok(/SEQUENCE:2/.test(two) && /20270114/.test(two) && two.split("BEGIN:VEVENT").length === 2, "a new date moves the same event");
+    it("closed", "2027-01-14"); ok(/STATUS:CANCELLED/.test(w.gmCalendarDatedICS("work")), "a closed application takes it away");
+    w.localStorage.removeItem("gm_cal_seq"); if (keep) w.localStorage.setItem("gm_seek", keep); else w.localStorage.removeItem("gm_seek"); }
   const three = [1, 2, 3].map((i) => ({ id: "own:" + i, title: "x", org: "y", stage: "applied", at: t0, sent: t0 })); ok(w.gmSeekNext(Object.assign({}, w0, { apps: three }), { at: t0, list: pool }).some((x) => x.id === "wave"), "after three it offers a quick wave");
   w.localStorage.setItem("gm_seek", JSON.stringify(Object.assign({}, w0, { apps: three }))); w.gmSeekWave(); ok(work().apps.filter((a) => a.stage === "saved").length === 5, "the wave lines up five");
 
