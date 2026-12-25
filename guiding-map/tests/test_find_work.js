@@ -36,7 +36,7 @@ Tally, GST returns, Excel, SAP, Bank reconciliation, Payroll`;
         throw new Error("down"); };
     } });
   await sleep(1200);
-  const w = dom.window, d = w.document, q = (s) => d.querySelector(s), work = () => JSON.parse(w.localStorage.getItem("gm_work") || "{}");
+  const w = dom.window, d = w.document, q = (s) => d.querySelector(s), work = () => JSON.parse(w.localStorage.getItem("gm_seek") || "{}");
 
   // the resume: only the person's own words
   const cv = w.gmCvParse(CV);
@@ -51,10 +51,10 @@ Tally, GST returns, Excel, SAP, Bank reconciliation, Payroll`;
 
   // the screen: one question, then one next step at a time
   w.goTab("work"); ok(/Where are you now/.test(q("#sections").textContent) && !q("#sections textarea"), "it starts with one question");
-  q('[data-gm="gmWorkNow"][data-arg="contract"]').click(); ok(work().now === "contract" && /Bring your resume/.test(q("#sections .gm-calm-next").textContent), "then the resume");
+  q('[data-gm="gmSeekNow"][data-arg="contract"]').click(); ok(work().now === "contract" && /Bring your resume/.test(q("#sections .gm-calm-next").textContent), "then the resume");
   q("#gmCvIn").value = CV; w.gmCvPaste(); ok(work().cv && work().aim === "Senior Accounts Officer", "the last job is the first guess at what is wanted");
-  w.gmWorkSet("aim", "accounts manager, accounts lead"); w.gmWorkSet("place", "Mumbai");
-  await w.gmWorkFind(); await sleep(50);
+  w.gmSeekSet("aim", "accounts manager, accounts lead"); w.gmSeekSet("place", "Mumbai");
+  await w.gmSeekFind(); await sleep(50);
   ok(asked.length === w.GM_BOARDS.filter((b) => b[3]).length && !asked.some((u) => /asha|accounts|mumbai/i.test(u)), "only public lists are asked for, with nothing about the person");
   ok(opts.every((o) => o.credentials === "omit" && o.referrerPolicy === "no-referrer" && !o.body), "no cookie, referrer or body goes with it");
   const list = JSON.parse(w.localStorage.getItem("gm_private_jobs")).list;
@@ -64,29 +64,34 @@ Tally, GST returns, Excel, SAP, Bank reconciliation, Payroll`;
   ok(/pay shown: INR 1500000/.test(q("#sections").textContent) && /ask for the range/.test(q("#sections").textContent), "pay is shown when given, and asked for when not");
 
   // apply, follow up, prepare, weigh
-  const id = list[0].id; w.gmWorkSave(id);
+  const id = list[0].id; w.gmSeekSave(id);
   let sh = q("#gmOverlay"); const link = sh && sh.querySelector("a.gm-wk-a"); ok(link && link.href === "https://jobs.example.com/L1" && /noopener/.test(link.rel), "the employer's own form opens");
-  ok(sh.querySelectorAll('[data-gm="gmWorkCopy"]').length >= 8 && /never asks for money/.test(sh.textContent), "each answer is one tap, with the warning about fees");
-  w.gmWorkStage(id, "applied"); ok(work().apps[0].stage === "applied", "it is tracked");
+  ok(sh.querySelectorAll('[data-gm="gmSeekCopy"]').length >= 8 && /never asks for money/.test(sh.textContent), "each answer is one tap, with the warning about fees");
+  w.gmSeekStage(id, "applied"); ok(work().apps[0].stage === "applied", "it is tracked");
   const back = (n) => { const x = new Date(); x.setDate(x.getDate() - n); return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2); };
-  ok(!w.gmWorkDue({ stage: "applied", at: back(3), org: "X" }) && /Follow up once/.test(w.gmWorkDue({ stage: "applied", at: back(8), org: "X" }).t) && !w.gmWorkDue({ stage: "applied", at: back(8), org: "X", nudged: back(1) }), "one follow-up after a week, never two");
-  ok(/tomorrow/.test(w.gmWorkDue({ stage: "interview", at: back(3), when: back(-1), org: "X" }).t), "a round tomorrow comes first");
-  ok(w.gmWorkPrep({ stage: "interview", title: "x" }, { cv }).some((p) => /4 days/.test(p)), "interview practice starts from the person's own results");
-  const S = w.gmWorkStance;
+  ok(!w.gmSeekDue({ stage: "applied", at: back(3), org: "X" }) && /Follow up once/.test(w.gmSeekDue({ stage: "applied", at: back(8), org: "X" }).t) && !w.gmSeekDue({ stage: "applied", at: back(8), org: "X", nudged: back(1) }), "one follow-up after a week, never two");
+  ok(/tomorrow/.test(w.gmSeekDue({ stage: "interview", at: back(3), when: back(-1), org: "X" }).t), "a round tomorrow comes first");
+  ok(w.gmSeekPrep({ stage: "interview", title: "x" }, { cv }).some((p) => /4 days/.test(p)), "interview practice starts from the person's own results");
+  const S = w.gmSeekStance;
   ok(S("none", { pay: 30000, need: 20000 }).st === "yes" && S("none", { pay: 10000, need: 20000 }).st === "maybe", "with no job, any fair job that covers the home is a yes");
   ok(S("contract", { pay: 50000, today: 50000 }).st === "yes" && S("contract", { pay: 40000, today: 50000 }).st === "maybe", "contract to permanent is a yes at similar pay");
   ok(S("permanent", { contract: true, pay: 60000, today: 50000, months: 20 }).st === "no" && S("permanent", { contract: true, pay: 70000, today: 50000, months: 14 }).st === "maybe" && S("permanent", { contract: true, pay: 70000, today: 50000, months: 3 }).st === "no", "permanent to contract needs much more pay and savings");
   ok(S("permanent", { pay: 45000, today: 50000 }).st === "no" && S("permanent", { pay: 60000, today: 50000 }).st === "yes" && S("permanent", {}).st === "ask", "a permanent job is compared with today");
-  w.gmWorkStage(id, "offer"); sh = q("#gmOverlay"); ok(/contract to permanent/.test(sh.textContent), "the offer is judged for where the person is now");
-  w.gmWorkWeigh(id); ok(JSON.parse(w.localStorage.getItem("gm_career")).offers.some((o) => /CRED/.test(o.name)), "and goes to the full comparison in Career");
+  w.gmSeekStage(id, "offer"); sh = q("#gmOverlay"); ok(/contract to permanent/.test(sh.textContent), "the offer is judged for where the person is now");
+  w.gmSeekWeigh(id); ok(JSON.parse(w.localStorage.getItem("gm_career")).offers.some((o) => /CRED/.test(o.name)), "and goes to the full comparison in Career");
 
   // the page's own fields act through one listener, with no script written into the markup
-  w.goTab("work"); const place = q('[data-wka="place"]'); place.value = "Pune"; place.dispatchEvent(new w.Event("change", { bubbles: true })); ok(work().place === "Pune", "a changed field is saved"); w.gmWorkSet("place", "Mumbai");
-  w.gmWorkOpen(id); q('#gmOverlay [data-arg$="|contract"]').click(); ok(work().apps[0].contract === true && /Contract/.test(q("#gmOverlay [aria-pressed=true]").textContent), "the kind of job is one tap"); w.gmClose();
-  ok(!/ on(change|click|toggle)=/.test(w.gmWorkHTML()), "no inline handler in the screen");
+  w.goTab("work"); const place = q('[data-wka="place"]'); place.value = "Pune"; place.dispatchEvent(new w.Event("change", { bubbles: true })); ok(work().place === "Pune", "a changed field is saved"); w.gmSeekSet("place", "Mumbai");
+  w.gmSeekOpen(id); q('#gmOverlay [data-arg$="|contract"]').click(); ok(work().apps[0].contract === true && /Contract/.test(q("#gmOverlay [aria-pressed=true]").textContent), "the kind of job is one tap"); w.gmClose();
+  ok(!/ on(change|click|toggle)=/.test(w.gmSeekHTML()), "no inline handler in the screen");
+
+  // two features never share a name: a second window.gmX = function would silently replace the first (it happened here, 2026-12-25)
+  const src = fs.readFileSync(path.join(__dirname, "..", "ops.js"), "utf8"), at0 = src.indexOf("/* \u2500\u2500 Find work (owner"), at1 = src.indexOf("if (window.gmFold) window.gmFold.wrap();"), own = src.slice(at0, at1), rest = src.slice(0, at0) + src.slice(at1);
+  const names = [...new Set([...own.matchAll(/window\.(gm\w+|GM_\w+) = /g)].map((m) => m[1]))], clash = names.filter((n) => new RegExp("window\\." + n + " = |function " + n + "\\b").test(rest));
+  ok(at0 > 0 && names.length > 40 && !clash.length && !/gm_seek|gm_private_jobs/.test(rest), "every name and store of this screen is its own: " + clash);
 
   // look-alike government sites
-  const L = w.gmWorkLink; ok(L("https://ssc.gov.in/x").ok && !L("https://ssc-online-form.com/pay").ok && !L("https://upsc.gov.in.apply-now.com").ok && !L("http://ssc.gov.in").ok && L("https://www.usajobs.gov").ok && L("https://jobs.lever.co/a").ok, "a look-alike government address is called out");
+  const L = w.gmSeekLink; ok(L("https://ssc.gov.in/x").ok && !L("https://ssc-online-form.com/pay").ok && !L("https://upsc.gov.in.apply-now.com").ok && !L("http://ssc.gov.in").ok && L("https://www.usajobs.gov").ok && L("https://jobs.lever.co/a").ok, "a look-alike government address is called out");
 
   // the form filler: empty boxes it knows, nothing else
   const F = new JSDOM(`<form onsubmit="window.sent=1"><label for=a>First name *</label><input id=a><label>E-mail <input name=x></label><input name=candidate_mobile><input aria-label="Aadhaar number"><input type=password name=email_password><input name=city value=Kept><input type=checkbox name=declaration><textarea aria-label="Address"></textarea><input name="fathers name" id=f><input placeholder="Account number"><button>Submit</button></form>`, { url: "https://forms.example.com/" });
@@ -107,13 +112,13 @@ Tally, GST returns, Excel, SAP, Bank reconciliation, Payroll`;
   const J = (i, org) => ({ id: "g:x:" + i, title: "Accounts Manager " + i, org, place: "Mumbai", url: "https://jobs.example.com/" + i, text: "" });
   const pool = [1, 2, 3, 4].map((i) => J(i, "One")).concat([5, 6, 7, 8].map((i) => J(i, "O" + i))), t0 = back(0);
   w.localStorage.setItem("gm_private_jobs", JSON.stringify({ at: t0, boards: 2, list: pool })); const w0 = { cv, aim: "accounts manager", place: "Mumbai", now: "none", apps: [], hide: [] };
-  ok(new Set(w.gmWorkRank(w0, pool).slice(0, 6).map((x) => x.job.org)).size === 5, "one employer never fills the list");
-  ok(/1 of 3/.test(w.gmWorkNext(w0, { at: t0, list: pool })[0].why), "it counts three good ones a day");
-  const three = [1, 2, 3].map((i) => ({ id: "own:" + i, title: "x", org: "y", stage: "applied", at: t0, sent: t0 })); ok(w.gmWorkNext(Object.assign({}, w0, { apps: three }), { at: t0, list: pool }).some((x) => x.id === "wave"), "after three it offers a quick wave");
-  w.localStorage.setItem("gm_work", JSON.stringify(Object.assign({}, w0, { apps: three }))); w.gmWorkWave(); ok(work().apps.filter((a) => a.stage === "saved").length === 5, "the wave lines up five");
+  ok(new Set(w.gmSeekRank(w0, pool).slice(0, 6).map((x) => x.job.org)).size === 5, "one employer never fills the list");
+  ok(/1 of 3/.test(w.gmSeekNext(w0, { at: t0, list: pool })[0].why), "it counts three good ones a day");
+  const three = [1, 2, 3].map((i) => ({ id: "own:" + i, title: "x", org: "y", stage: "applied", at: t0, sent: t0 })); ok(w.gmSeekNext(Object.assign({}, w0, { apps: three }), { at: t0, list: pool }).some((x) => x.id === "wave"), "after three it offers a quick wave");
+  w.localStorage.setItem("gm_seek", JSON.stringify(Object.assign({}, w0, { apps: three }))); w.gmSeekWave(); ok(work().apps.filter((a) => a.stage === "saved").length === 5, "the wave lines up five");
 
   // the one page to prepare from
-  const app = { id: "own:z", title: "Accounts Manager", org: "<b>Z</b>", stage: "interview", text: "Payroll and Tally daily. Payroll audits. Forecasting. <img src=x onerror=pwned=1>" }, page = w.gmWorkSheet(app, { cv });
+  const app = { id: "own:z", title: "Accounts Manager", org: "<b>Z</b>", stage: "interview", text: "Payroll and Tally daily. Payroll audits. Forecasting. <img src=x onerror=pwned=1>" }, page = w.gmSeekSheet(app, { cv });
   ok(/data-have="true"><span>\u2713 payroll/.test(page) && /data-have="false"><span>\u25cb forecasting/.test(page), "it shows what they want, and which of it you have");
   ok(/4 days/.test(page) && /would you close that/.test(page) && !/<b>Z/.test(page) && !/<img/.test(page), "it uses your own results, names the gap, and stays escaped");
   console.log("test_find_work: " + pass + " passed, " + fail + " failed"); dom.window.close(); process.exit(fail ? 1 : 0);

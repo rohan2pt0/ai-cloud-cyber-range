@@ -11738,7 +11738,7 @@
     var h = '<div class="section active">' + window.gmPackHTML() + (lead ? card : "")
       + (hc ? heroHTML(rs(hc / 12), "/mo", "Your honest monthly package", "") : cw ? heroHTML(rs(cw), "/mo", "What reaches you each month", "") : "")
       + '<div class="sec-t">\u{1F4BC} Career compass</div>'
-      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn-sm" style="min-height:44px;' + (lead ? "background:var(--cardAlt);color:var(--text)" : "background:var(--gold);color:#0d1f35") + '" data-gm="gmCarAdd">+ Add an offer</button><button class="btn-sm" style="min-height:44px;background:var(--cardAlt);color:var(--text)" data-gm="gmWorkTab">Find work</button></div>';
+      + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"><button class="btn-sm" style="min-height:44px;' + (lead ? "background:var(--cardAlt);color:var(--text)" : "background:var(--gold);color:#0d1f35") + '" data-gm="gmCarAdd">+ Add an offer</button><button class="btn-sm" style="min-height:44px;background:var(--cardAlt);color:var(--text)" data-gm="gmSeekTab">Find work</button></div>';
 
     // offers: no table until there is an offer
     h += '<div style="font-weight:800;font-size:14px;margin:14px 0 2px;color:var(--text)">Your options</div>';
@@ -16075,7 +16075,7 @@
     else if (curTab === "life") { box.innerHTML = window.gmCalmTabHTML ? window.gmCalmTabHTML("life", lifeMapHTML()) : lifeMapHTML(); }
     else if (curTab === "breaks") { box.innerHTML = breaksHTML(); }
     else if (curTab === "career") { box.innerHTML = window.gmCalmTabHTML ? window.gmCalmTabHTML("career", careerHTML()) : careerHTML(); }
-    else if (curTab === "work") { box.innerHTML = window.gmWorkHTML(); }
+    else if (curTab === "work") { box.innerHTML = window.gmSeekHTML(); }
     else if (curTab === "prop") { box.innerHTML = propHTML(); }
     else if (curTab === "today" && calmOn()) { box.innerHTML = calmTodayHTML(); }
     else if (curTab === "okr" || curTab === "wheel") { if (!box.querySelector(".gm-calm-tab")) box.insertAdjacentHTML("afterbegin", quarterCardHTML(curTab)); }   // the calm Goals tab carries the card in its fold
@@ -21946,11 +21946,11 @@
    - Official government pages and the big portals are opened with the search filled in. Portals forbid robots, so the app
      never signs in, never presses Submit and never pays: the person does (threat model `find-work`).
    - What a job board sends is text from outside: every word is escaped, every link must be https, every list is capped.
-   Everything is in gm_work; a photo is resized in memory and never stored. Held by tests/test_find_work.js. */
+   Everything is in gm_seek; a photo is resized in memory and never stored. Held by tests/test_find_work.js. */
 (function () {
   "use strict";
   if (typeof window === "undefined" || typeof document === "undefined") return;
-  var KEY = "gm_work", JOBS_K = "gm_private_jobs";   // the fetched list is a cache on this device only
+  var KEY = "gm_seek", JOBS_K = "gm_private_jobs";   // the fetched list is a cache on this device only
   function G(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined || typeof v !== typeof d ? d : v; } catch (e) { return d; } }
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function clip(t, n) { return String(t == null ? "" : t).replace(/\s+/g, " ").trim().slice(0, n || 200); }
@@ -22036,7 +22036,7 @@
   // ── Matching: by code, on this device, with the reasons shown ──
   var STOP = /^(and|of|the|for|a|an|in|to|with|at|on|senior|sr|junior|jr|lead|head|chief|manager|director|vice|president|associate|assistant|principal|staff|i|ii|iii)$/;
   function stems(t) { return String(t || "").toLowerCase().replace(/[^a-z0-9+#.\u0900-\u097f ]+/g, " ").split(/\s+/).filter(Boolean).map(function (w) { return w.replace(/\.+$/, "").replace(/(?:ies|ing|ers|er|s|y)$/, "") || w; }); }
-  window.gmWorkLevel = function (t) {
+  window.gmSeekLevel = function (t) {
     t = " " + String(t || "").toLowerCase().replace(/[^a-z ]+/g, " ") + " ";
     if (/ (intern|trainee|apprentice|internship) /.test(t)) return 0;
     if (/ (chief|c[eitfos]o|ciso|president) /.test(t) && !/ vice /.test(t)) return 7;
@@ -22047,7 +22047,7 @@
     return / (junior|jr|associate|assistant|entry|graduate) /.test(t) ? 1 : 2;
   };
   function has(hay, needle) { needle = String(needle || "").toLowerCase().trim(); if (needle.length < 2) return false; return new RegExp("(^|[^a-z0-9])" + needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z0-9])").test(hay); }
-  window.gmWorkMatch = function (me, job) {
+  window.gmSeekMatch = function (me, job) {
     var why = [], miss = [], score = 0, tt = stems(job.title), hay = (job.title + " " + (job.text || "")).toLowerCase(), best = 0;
     String(me.aim || "").split(/[,;/]|\bor\b/).forEach(function (a) {
       var w = stems(a), key = w.filter(function (x) { return !STOP.test(x) && !/^(manag|lead|direct)$/.test(x); }), use = key.length ? key : w; if (!use.length) return;
@@ -22065,7 +22065,7 @@
     var home = me.country && (has(pl, me.country) || (me.country === "india" && /mumbai|bengaluru|bangalore|pune|gurgaon|gurugram|hyderabad|delhi|noida|chennai|kolkata|ahmedabad|jaipur/.test(pl)));
     if (near) { score += 20; why.push("in " + clip(place, 40)); } else if (remote && (home || !me.country || !/[a-z]/.test(pl.replace(/remote|[^a-z]/g, "")))) { score += 16; why.push("remote"); }
     else if (home) { score += 10; why.push("in " + clip(place, 40) + ", a move for you"); } else if (me.reach === "world") { score += 6; why.push("in " + clip(place, 40) + ": ask about a visa first"); } else if (mine.length || me.country) return null;
-    var mylv = me.level === undefined ? window.gmWorkLevel(me.title) : me.level, lv = window.gmWorkLevel(job.title), step = lv - mylv;
+    var mylv = me.level === undefined ? window.gmSeekLevel(me.title) : me.level, lv = window.gmSeekLevel(job.title), step = lv - mylv;
     if (me.title) {
       if (step === 1 || step === 0) { score += 10; why.push(step ? "one step up" : "your level"); }
       else if (step > 1) { score -= step * 5; miss.push("it may ask for more experience than you have"); }
@@ -22099,14 +22099,14 @@
     var cv = w.cv || {}, IN = local();
     return { aim: w.aim || "", place: w.place || "", reach: w.reach || "home", country: IN ? "india" : clip(w.country, 40).toLowerCase(), title: (cv.jobs && cv.jobs[0] && cv.jobs[0].title) || cv.title || "", skills: (cv.skills || []).concat(cv.certs || []), now: w.now || "" };
   }
-  window.gmWorkRank = function (w, jobs) {
+  window.gmSeekRank = function (w, jobs) {
     var me = meFor(w), seen = {}, gone = {}; w.apps.forEach(function (a) { gone[a.id] = 1; }); w.hide.forEach(function (i) { gone[i] = 1; });
-    return jobs.map(function (j) { var m = gone[j.id] ? null : window.gmWorkMatch(me, j); return m && { job: j, m: m }; }).filter(Boolean).sort(function (a, b) { return b.m.score - a.m.score; })
+    return jobs.map(function (j) { var m = gone[j.id] ? null : window.gmSeekMatch(me, j); return m && { job: j, m: m }; }).filter(Boolean).sort(function (a, b) { return b.m.score - a.m.score; })
       .filter(function (x) { var k = (x.job.org + x.job.title).toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; })
       .map(function (x) { var o = "@" + x.job.org; seen[o] = (seen[o] || 0) + 1; return { x: x, late: seen[o] > 2 ? 1 : 0 }; }).sort(function (a, b) { return a.late - b.late; }).map(function (y) { return y.x; });   // two from one employer, then the others: spread the chances
   };
   var busy = false;
-  window.gmWorkFind = function () {
+  window.gmSeekFind = function () {
     if (busy) return Promise.resolve(false);
     var w = work(); if (!w.aim) { toast("First say what work you want."); return Promise.resolve(false); }
     var all = window.GM_BOARDS.filter(function (b) { return w.reach === "world" || !local() || b[3]; }), next = 0, got = [], ok = 0;
@@ -22115,7 +22115,7 @@
       var b = all[next++]; if (!b) return Promise.resolve();
       var ctl = window.AbortController ? new AbortController() : null, t = ctl && setTimeout(function () { ctl.abort(); }, 15000);
       return fetch(URLS[b[0]](b[1]), { credentials: "omit", referrerPolicy: "no-referrer", signal: ctl ? ctl.signal : undefined }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
-        .then(function (d) { ok++; got = got.concat(window.gmWorkRank(work(), window.gmBoardRead(b[0], b[1], b[2], d)).slice(0, 12)); }).catch(function () {}).then(function () { clearTimeout(t); return one(); });
+        .then(function (d) { ok++; got = got.concat(window.gmSeekRank(work(), window.gmBoardRead(b[0], b[1], b[2], d)).slice(0, 12)); }).catch(function () {}).then(function () { clearTimeout(t); return one(); });
     };
     return Promise.all([one(), one(), one(), one(), one(), one()]).then(function () {
       busy = false;
@@ -22129,8 +22129,8 @@
   };
 
   // ── What your situation changes: the same offer is good for one person and wrong for another. Pure. ──
-  window.GM_WORK_NOW = [["none", "No job right now"], ["contract", "On contract or through an agency"], ["permanent", "In a permanent job"], ["own", "My own work"], ["study", "Studying"]];
-  window.gmWorkStance = function (now, o) {
+  window.GM_SEEK_NOW = [["none", "No job right now"], ["contract", "On contract or through an agency"], ["permanent", "In a permanent job"], ["own", "My own work"], ["study", "Studying"]];
+  window.gmSeekStance = function (now, o) {
     o = o || {}; var up = o.pay && o.today ? o.pay / o.today - 1 : null, covers = o.pay && o.need ? o.pay >= o.need : null, months = o.months, pct = up === null ? "" : Math.round(Math.abs(up) * 100) + "%";
     var keep = "Give notice only after you have the signed letter.";
     if (now === "none") return covers === false ? { st: "maybe", t: "Take it if nothing better is close, and keep looking", why: "Some pay beats none, but it does not yet cover your home’s needs." } : { st: "yes", t: "A fair, safe job is a good job now", why: "It ends the gap and you search from a stronger place. Keep looking for the better one." };
@@ -22145,7 +22145,7 @@
   // ── The steps after you apply, and how to prepare for each ──
   var STAGES = [["saved", "To apply"], ["applied", "Applied"], ["test", "Test or first call"], ["interview", "Interview"], ["hr", "HR round"], ["offer", "Offer"], ["joined", "Joined"], ["closed", "Closed"]];
   function stageName(s) { return (STAGES.filter(function (x) { return x[0] === s; })[0] || ["", ""])[1]; }
-  window.gmWorkPrep = function (a, w) {
+  window.gmSeekPrep = function (a, w) {
     var cv = (w && w.cv) || {}, pts = [].concat.apply([], (cv.jobs || []).map(function (j) { return j.points || []; })).filter(function (p) { return /\d/.test(p); }).slice(0, 3), hay = ((a.title || "") + " " + (a.text || "")).toLowerCase(), sk = (cv.skills || []).filter(function (s) { return has(hay, s); }).slice(0, 5);
     if (a.stage === "test") return ["Say in one minute: who you are, your best result, why this job.", "Ask for the pay range now, before you spend more time.", sk.length ? "Refresh these: " + sk.join(", ") + "." : "Refresh the three skills the post names first.", "If it is a written test, do one past paper or sample against the clock."];
     if (a.stage === "interview") return ["Prepare three stories: the problem, what you did, the result with a number." + (pts.length ? " Start from your own lines:" : "")].concat(pts, ["For each skill in the post, have one true example ready.", "Read the employer’s last two announcements and note one honest question about each.", "Ask: what must this person get done in the first 90 days?"]);
@@ -22154,7 +22154,7 @@
     if (a.stage === "joined") return ["In week one, agree what good work looks like at 90 days.", "Keep your health cover without a gap.", local() ? "Move your PF to the new employer and collect your relieving letter." : "Move your pension if it helps, and keep your leaving papers."];
     return [];
   };
-  window.gmWorkDue = function (a) {   // the one thing this application needs today, or nothing
+  window.gmSeekDue = function (a) {   // the one thing this application needs today, or nothing
     var n = ago(a.at || day());
     if (a.when && a.stage !== "closed" && a.stage !== "joined") { var d = -ago(a.when); if (d >= 0 && d <= 3) return { risk: 95 - d, t: stageName(a.stage) + (d === 0 ? " today: " : d === 1 ? " tomorrow: " : " in " + d + " days: ") + a.org, why: "Ten minutes of preparation now is worth more than an hour of worry.", label: "Prepare" }; if (d < 0) return { risk: 75, t: "How did it go with " + a.org + "?", why: "Set the next step, or close it. Either way it leaves your mind.", label: "Update it" }; }
     if (a.stage === "offer") return { risk: 90, t: "Weigh the offer from " + a.org, why: "See what reaches you each month and whether it fits where you are now.", label: "Weigh it" };
@@ -22165,7 +22165,7 @@
   };
 
   // ── A link that asks for money, or only looks official ──
-  window.gmWorkLink = function (u) {
+  window.gmSeekLink = function (u) {
     var s = safeUrl(u); if (!s) return { ok: false, why: "This is not a safe web address (https). Do not type anything there." };
     var h = new URL(s).hostname.toLowerCase(), gov = /(^|\.)(gov|nic|res|ac|edu)\.in$/.test(h);
     if (gov) return { ok: true, host: h, why: "An official Indian government or institute address." };
@@ -22176,7 +22176,7 @@
   // ── The answers most forms ask for ──
   var MORE = [["dob", "Date of birth", "DD/MM/YYYY"], ["father", "Father’s name", "as on your certificates", 1], ["mother", "Mother’s name", "as on your certificates", 1], ["address", "Address", "house, street, area"], ["city", "City", ""], ["state", "State", ""], ["pin", "PIN or postcode", ""],
     ["nation", "Nationality", ""], ["notice", "Notice period", "for example 60 days"], ["ctc", "Pay today, a year", ""], ["want", "Pay you want, a year", ""], ["marks", "Marks or grade, highest course", ""]];
-  window.gmWorkPack = function (w) {
+  window.gmSeekPack = function (w) {
     var cv = w.cv || {}, m = w.more || {}, n = String(cv.name || "").split(" "), j = (cv.jobs || [])[0] || {}, IN = local();
     return [["first", "First name", n[0] || ""], ["last", "Last name", n.length > 1 ? n[n.length - 1] : ""], ["name", "Full name", cv.name || ""], ["email", "E-mail", cv.email || ""], ["phone", "Phone", cv.phone || ""], ["linkedin", "LinkedIn", (cv.links || []).filter(function (l) { return /linkedin/i.test(l); })[0] || ""],
       ["org", "Employer now", w.now === "none" ? "" : j.org || ""], ["title", "Job title now", w.now === "none" ? "" : j.title || ""], ["edu", "Highest education", (cv.edu || [])[0] || ""], ["summary", "About you", cv.summary || ""]]
@@ -22379,8 +22379,8 @@
   var DAILY = 3, WAVE = 5;
   function doneToday(w) { return w.apps.filter(function (a) { return a.sent === day(); }).length; }
   function doneWeek(w) { return w.apps.filter(function (a) { return a.sent && ago(a.sent) < 7; }).length; }
-  window.gmWorkWave = function () {
-    var w = work(), c = G(JOBS_K, {}), r = window.gmWorkRank(w, Array.isArray(c.list) ? c.list : []).slice(0, WAVE); if (!r.length) { toast("No more matches today. Look again tomorrow, or widen what you want."); return; }
+  window.gmSeekWave = function () {
+    var w = work(), c = G(JOBS_K, {}), r = window.gmSeekRank(w, Array.isArray(c.list) ? c.list : []).slice(0, WAVE); if (!r.length) { toast("No more matches today. Look again tomorrow, or widen what you want."); return; }
     r.forEach(function (x) { w.apps.push(asApp(x.job)); }); save(w); toast(r.length + " more are ready, one after another.");
   };
   function asApp(j) { return { id: j.id, title: j.title, org: j.org, place: j.place, url: j.url, text: clip(j.text, 4000), pay: j.pay, stage: "saved", at: day() }; }
@@ -22395,7 +22395,7 @@
 
   // ── One page to prepare from: what they want, your proof, what they will ask, what to learn ──
   var TERMS = "project management,stakeholder management,risk assessment,risk management,incident response,vulnerability management,penetration testing,threat modeling,threat intelligence,cloud security,network security,application security,identity and access management,iso 27001,nist,pci dss,soc 2,gdpr,siem,compliance,governance,internal audit,audit,python,java,javascript,typescript,react,sql,aws,azure,gcp,kubernetes,docker,linux,terraform,ci/cd,machine learning,data analysis,data science,statistics,power bi,tableau,excel,sap,tally,gst,payroll,accounting,taxation,financial reporting,forecasting,budgeting,reconciliation,credit risk,kyc,aml,fraud,underwriting,collections,sales,lead generation,negotiation,crm,salesforce,customer success,customer service,marketing,seo,content,design,figma,ux,user research,product management,roadmap,agile,scrum,operations,supply chain,logistics,inventory,procurement,vendor management,quality,six sigma,lean,safety,recruitment,training,coaching,people management,leadership,communication,presentation,writing,research,teaching,nursing,patient care,maintenance,electrical,mechanical,civil,driving".split(",");
-  window.gmWorkWants = function (a, cv) {
+  window.gmSeekWants = function (a, cv) {
     var hay = ((a.title || "") + " . " + (a.text || "")).toLowerCase(), mine = (cv.skills || []).concat(cv.certs || []).map(function (s) { return s.toLowerCase(); }), all = mine.concat(TERMS), seen = {}, body = [cv.summary].concat([].concat.apply([], (cv.jobs || []).map(function (j) { return [j.title].concat(j.points || []); }))).join(" . ").toLowerCase();
     return all.map(function (t) {
       if (seen[t] || !has(hay, t)) return null; seen[t] = 1; var n = hay.split(t).length - 1, have = mine.some(function (m) { return m === t || has(m, t); }) || has(body, t);
@@ -22409,8 +22409,8 @@
     out.push(IN ? ["Free courses from the IITs, with a certificate exam", "NPTEL", "https://nptel.ac.in"] : ["Free university courses", "MIT OpenCourseWare", "https://ocw.mit.edu"]); out.push(["How to prepare, and good questions to ask", "Harvard", "https://careerservices.fas.harvard.edu/resources/interviewing/"]);
     return out.slice(0, 5);
   }
-  window.gmWorkSheet = function (a, w) {
-    var cv = w.cv || {}, want = window.gmWorkWants(a, cv), jobs = cv.jobs || [], pts = [].concat.apply([], jobs.map(function (j) { return (j.points || []).map(function (p) { return { p: p, at: j.org || j.title }; }); })), max = Math.max.apply(null, [1].concat(want.map(function (x) { return x.n; }))), gap = want.filter(function (x) { return !x.have; }).slice(0, 2);
+  window.gmSeekSheet = function (a, w) {
+    var cv = w.cv || {}, want = window.gmSeekWants(a, cv), jobs = cv.jobs || [], pts = [].concat.apply([], jobs.map(function (j) { return (j.points || []).map(function (p) { return { p: p, at: j.org || j.title }; }); })), max = Math.max.apply(null, [1].concat(want.map(function (x) { return x.n; }))), gap = want.filter(function (x) { return !x.have; }).slice(0, 2);
     var rank = pts.map(function (x) { return { x: x, s: (/\d/.test(x.p) ? 3 : 0) + want.filter(function (t) { return has(x.p.toLowerCase(), t.t); }).length * 2 }; }).sort(function (m, n) { return n.s - m.s; }).filter(function (x) { return x.s > 0; }).slice(0, 3).map(function (x) { return x.x; });
     var y0 = Math.min.apply(null, jobs.map(function (j) { return +((String(j.from).match(/(19|20)\d{2}/) || [9999])[0]); }).concat([9999])), yrs = y0 < 9999 ? new Date().getFullYear() - y0 : 0, title = (jobs[0] || {}).title || cv.title || "";
     var open = [title ? "I am " + (/^[aeiou]/i.test(title) ? "an " : "a ") + title + (yrs > 0 ? " with about " + yrs + " years of work behind me." : ".") : "", rank[0] ? "One result I am proud of: " + rank[0].p.replace(/\.$/, "") + "." : "", "This role caught my eye because it needs " + (want.filter(function (x) { return x.have; }).slice(0, 2).map(function (x) { return x.t; }).join(" and ") || "what I do best") + ", which is work I already do."].filter(Boolean);
@@ -22424,77 +22424,77 @@
       + sec(5, "What you ask them", '<ul><li>What must this person get done in the first 90 days?</li><li>What separates the good from the great in this team?</li></ul>')
       + sec(6, gap.length ? "Learn next: " + gap.map(function (x) { return x.t; }).join(", ") : "Learn next", '<div class="gm-cs-l">' + learn(w, a).map(function (l) { return '<a href="' + esc(l[2]) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(l[0]) + '</b><span class="gm-wk-m">' + esc(l[1]) + '</span></a>'; }).join("") + '</div>') + '</div>';
   };
-  window.gmWorkCheat = function (id) {
+  window.gmSeekCheat = function (id) {
     var w = work(), a = w.apps.filter(function (x) { return x.id === id; })[0]; if (!a || !window.gmSheet) return;
-    var show = function () { var w2 = work(), b = w2.apps.filter(function (x) { return x.id === id; })[0]; if (!b) return; window.gmSheet('<div class="gm-wk-sh">' + window.gmWorkSheet(b, w2) + (b.text ? "" : '<label class="gm-wk-l">Paste the job post<textarea rows="4" data-wkc="gmWorkPost" data-wka="' + esc(id) + '"></textarea></label>') + '<div class="gm-wk-row">' + B("gmWorkCheatPrint", id, "Save as PDF", true) + '</div></div>', { label: "Prepare: " + b.title }); };
+    var show = function () { var w2 = work(), b = w2.apps.filter(function (x) { return x.id === id; })[0]; if (!b) return; window.gmSheet('<div class="gm-wk-sh">' + window.gmSeekSheet(b, w2) + (b.text ? "" : '<label class="gm-wk-l">Paste the job post<textarea rows="4" data-wkc="gmSeekPost" data-wka="' + esc(id) + '"></textarea></label>') + '<div class="gm-wk-row">' + B("gmSeekCheatPrint", id, "Save as PDF", true) + '</div></div>', { label: "Prepare: " + b.title }); };
     show(); if (!a.text) readPost(id).then(function (ok) { if (ok && document.querySelector("#gmOverlay .gm-cs")) show(); });
   };
-  window.gmWorkPost = function (id, v) { setApp(id, function (a) { a.text = clip(v, 4000); }); window.gmWorkCheat(id); };
-  window.gmWorkCheatPrint = function (id) { var w = work(), a = w.apps.filter(function (x) { return x.id === id; })[0]; if (a) printPage(window.gmWorkSheet(a, w), "Prepare " + a.org); };
-  window.gmWorkRefer = function (id) { var a = work().apps.filter(function (x) { return x.id === id; })[0], cv = work().cv || {}; if (a) copy("Hello, I am applying for the " + a.title + " role at " + a.org + ". You know the team, so may I ask two quick questions about it? If you feel I would be a good fit, a referral would mean a lot. Thank you." + (cv.name ? "\n" + cv.name : ""), "Message copied. Send it to one person who knows you."); };
+  window.gmSeekPost = function (id, v) { setApp(id, function (a) { a.text = clip(v, 4000); }); window.gmSeekCheat(id); };
+  window.gmSeekCheatPrint = function (id) { var w = work(), a = w.apps.filter(function (x) { return x.id === id; })[0]; if (a) printPage(window.gmSeekSheet(a, w), "Prepare " + a.org); };
+  window.gmSeekRefer = function (id) { var a = work().apps.filter(function (x) { return x.id === id; })[0], cv = work().cv || {}; if (a) copy("Hello, I am applying for the " + a.title + " role at " + a.org + ". You know the team, so may I ask two quick questions about it? If you feel I would be a good fit, a referral would mean a lot. Thank you." + (cv.name ? "\n" + cv.name : ""), "Message copied. Send it to one person who knows you."); };
 
   // ── Acts ──
   function setApp(id, fn) { var w = work(), a = w.apps.filter(function (x) { return x.id === id; })[0]; if (!a) return null; fn(a, w); save(w); return a; }
-  window.gmWorkSet = function (k, v) { if (["now", "aim", "place", "reach", "country"].indexOf(k) < 0) return; var w = work(); w[k] = clip(v, 120); save(w); };
-  window.gmWorkTab = function () { window.goTab("work"); };
-  window.gmWorkNow = function (v) { window.gmWorkSet("now", v); };
-  window.gmWorkReach = function (v) { window.gmWorkSet("reach", v); };
-  window.gmWorkMore = function (k, v) { if (!MORE.some(function (x) { return x[0] === k; })) return; var w = work(); w.more[k] = clip(v, 200); save(w); };
+  window.gmSeekSet = function (k, v) { if (["now", "aim", "place", "reach", "country"].indexOf(k) < 0) return; var w = work(); w[k] = clip(v, 120); save(w); };
+  window.gmSeekTab = function () { window.goTab("work"); };
+  window.gmSeekNow = function (v) { window.gmSeekSet("now", v); };
+  window.gmSeekReach = function (v) { window.gmSeekSet("reach", v); };
+  window.gmSeekMore = function (k, v) { if (!MORE.some(function (x) { return x[0] === k; })) return; var w = work(); w.more[k] = clip(v, 200); save(w); };
   function copy(t, said) { try { return navigator.clipboard.writeText(t).then(function () { toast(said || "Copied."); }, function () { toast("Copying is blocked here."); }); } catch (e) { toast("Copying is blocked here."); } }
-  window.gmWorkCopy = function (k) { var x = window.gmWorkPack(work()).filter(function (p) { return p[0] === k; })[0]; if (x) copy(x[2], x[1] + " copied."); };
-  window.gmWorkCopyAll = function () { var o = { kind: "securax-answers" }; window.gmWorkPack(work()).forEach(function (p) { o[p[0]] = p[2]; }); copy(JSON.stringify(o), "Answers copied. On the form, tap your Fill bookmark."); };
-  window.gmWorkFillCopy = function () { copy(window.gmFillLink(), "Copied. Make a new bookmark and paste this as its address."); };
-  window.gmWorkSave = function (id) {
+  window.gmSeekCopy = function (k) { var x = window.gmSeekPack(work()).filter(function (p) { return p[0] === k; })[0]; if (x) copy(x[2], x[1] + " copied."); };
+  window.gmSeekCopyAll = function () { var o = { kind: "securax-answers" }; window.gmSeekPack(work()).forEach(function (p) { o[p[0]] = p[2]; }); copy(JSON.stringify(o), "Answers copied. On the form, tap your Fill bookmark."); };
+  window.gmSeekFillCopy = function () { copy(window.gmFillLink(), "Copied. Make a new bookmark and paste this as its address."); };
+  window.gmSeekSave = function (id) {
     var c = G(JOBS_K, {}), j = (c.list || []).filter(function (x) { return x.id === id; })[0], w = work(); if (!j || w.apps.some(function (a) { return a.id === id; })) return;
     if (w.apps.length >= 200) w.apps = w.apps.filter(function (a) { return a.stage !== "closed"; }).slice(-199);
-    w.apps.push(asApp(j)); save(w); window.gmWorkOpen(id); if (!j.text) readPost(id);
+    w.apps.push(asApp(j)); save(w); window.gmSeekOpen(id); if (!j.text) readPost(id);
   };
-  window.gmWorkHide = function (id) { var w = work(); w.hide = w.hide.concat([id]).slice(-300); save(w); };
-  window.gmWorkOwn = function () {   // any job from any other place: a title, an employer and, if there is one, its link
+  window.gmSeekHide = function (id) { var w = work(); w.hide = w.hide.concat([id]).slice(-300); save(w); };
+  window.gmSeekOwn = function () {   // any job from any other place: a title, an employer and, if there is one, its link
     var v = function (i) { var e = document.getElementById(i); return e ? e.value : ""; }, t = clip(v("gmWkT"), 140), o = clip(v("gmWkO"), 80), u = safeUrl(v("gmWkU")); if (!t || !o) { toast("Add the job title and the employer."); return; }
     var w = work(), id = "own:" + Date.now().toString(36); w.apps.push({ id: id, title: t, org: o, place: "", url: u, text: "", pay: "", stage: "saved", at: day() }); if (window.gmFold) window.gmFold.saved("work-own", "Added: " + t); save(w);
   };
-  window.gmWorkStage = function (id, s) { if (!stageName(s)) return; if (window.gmClose) gmClose(); setApp(id, function (a) { a.stage = s; a.at = day(); if (s === "applied") a.sent = day(); a.when = ""; delete a.nudged; }); if (["test", "interview", "hr", "offer"].indexOf(s) >= 0) window.gmWorkOpen(id); };
-  window.gmWorkStageAt = function (x) { var i = String(x).lastIndexOf("|"); window.gmWorkStage(x.slice(0, i), x.slice(i + 1)); };
-  window.gmWorkWhen = function (id, v) { setApp(id, function (a) { a.when = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; }); toast("Saved. It shows here when it is near."); };
-  window.gmWorkKind = function (id, v) { setApp(id, function (a) { a.contract = v === "contract"; }); };
-  window.gmWorkKindAt = function (x) { var i = String(x).lastIndexOf("|"); window.gmWorkKind(x.slice(0, i), x.slice(i + 1)); window.gmWorkOpen(x.slice(0, i)); };
-  window.gmWorkPay = function (id, v) { setApp(id, function (a) { a.inhand = Math.max(0, Math.min(1e10, +String(v).replace(/[^\d.]/g, "") || 0)); }); if (window.gmClose) gmClose(); window.gmWorkOpen(id); };
-  window.gmWorkNudge = function (id) { var a = setApp(id, function (x) { x.nudged = day(); }), n = (work().cv || {}).name || ""; if (a) copy("Hello, I applied for the " + a.title + " role at " + a.org + " and remain very interested. Is there an update on the next step? Thank you." + (n ? "\n" + n : ""), "Message copied. Send it to the recruiter once."); };
-  window.gmWorkAct = function (id) { var z = work().apps.filter(function (x) { return x.id === id; })[0]; if (z && z.when && ago(z.when) <= 0 && ["test", "interview", "hr"].indexOf(z.stage) >= 0) return window.gmWorkCheat(id);
-    var a = work().apps.filter(function (x) { return x.id === id; })[0]; if (!a) return; if (a.stage === "applied" && !a.nudged && ago(a.at) < 30) return window.gmWorkNudge(id); window.gmWorkOpen(id); };
-  window.gmWorkGo = function (sel) { var el = document.querySelector("#sections " + sel); if (!el) return; if (el.tagName === "DETAILS") { el.open = true; _open[el.getAttribute("data-wk")] = true; } if (el.scrollIntoView) el.scrollIntoView({ block: "start" }); var f = el.querySelector("textarea,input:not([type=file])"); if (f) f.focus({ preventScroll: true }); };
+  window.gmSeekStage = function (id, s) { if (!stageName(s)) return; if (window.gmClose) gmClose(); setApp(id, function (a) { a.stage = s; a.at = day(); if (s === "applied") a.sent = day(); a.when = ""; delete a.nudged; }); if (["test", "interview", "hr", "offer"].indexOf(s) >= 0) window.gmSeekOpen(id); };
+  window.gmSeekStageAt = function (x) { var i = String(x).lastIndexOf("|"); window.gmSeekStage(x.slice(0, i), x.slice(i + 1)); };
+  window.gmSeekWhen = function (id, v) { setApp(id, function (a) { a.when = /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; }); toast("Saved. It shows here when it is near."); };
+  window.gmSeekKind = function (id, v) { setApp(id, function (a) { a.contract = v === "contract"; }); };
+  window.gmSeekKindAt = function (x) { var i = String(x).lastIndexOf("|"); window.gmSeekKind(x.slice(0, i), x.slice(i + 1)); window.gmSeekOpen(x.slice(0, i)); };
+  window.gmSeekPay = function (id, v) { setApp(id, function (a) { a.inhand = Math.max(0, Math.min(1e10, +String(v).replace(/[^\d.]/g, "") || 0)); }); if (window.gmClose) gmClose(); window.gmSeekOpen(id); };
+  window.gmSeekNudge = function (id) { var a = setApp(id, function (x) { x.nudged = day(); }), n = (work().cv || {}).name || ""; if (a) copy("Hello, I applied for the " + a.title + " role at " + a.org + " and remain very interested. Is there an update on the next step? Thank you." + (n ? "\n" + n : ""), "Message copied. Send it to the recruiter once."); };
+  window.gmSeekAct = function (id) { var z = work().apps.filter(function (x) { return x.id === id; })[0]; if (z && z.when && ago(z.when) <= 0 && ["test", "interview", "hr"].indexOf(z.stage) >= 0) return window.gmSeekCheat(id);
+    var a = work().apps.filter(function (x) { return x.id === id; })[0]; if (!a) return; if (a.stage === "applied" && !a.nudged && ago(a.at) < 30) return window.gmSeekNudge(id); window.gmSeekOpen(id); };
+  window.gmSeekGo = function (sel) { var el = document.querySelector("#sections " + sel); if (!el) return; if (el.tagName === "DETAILS") { el.open = true; _open[el.getAttribute("data-wk")] = true; } if (el.scrollIntoView) el.scrollIntoView({ block: "start" }); var f = el.querySelector("textarea,input:not([type=file])"); if (f) f.focus({ preventScroll: true }); };
 
   var B = function (gm, arg, label, main) { return '<button type="button" class="' + (main ? "btn btn-p" : "gm-quiet") + '" data-gm="' + gm + '"' + (arg !== undefined && arg !== null ? ' data-arg="' + esc(arg) + '"' : "") + '>' + esc(label) + '</button>'; };
   function facts() { var f = {}; try { f = window.gmCareerFacts ? window.gmCareerFacts() || {} : {}; } catch (e) {} return f; }
   function money(n) { return typeof window.gmRs === "function" ? window.gmRs(n) : String(n); }
-  window.gmWorkOpen = function (id) {
+  window.gmSeekOpen = function (id) {
     var w = work(), a = w.apps.filter(function (x) { return x.id === id; })[0]; if (!a || !window.gmSheet) return;
-    var L = a.url ? window.gmWorkLink(a.url) : null, prep = window.gmWorkPrep(a, w), f = facts(), h = '<div class="gm-wk-sh"><h3>' + esc(a.title) + '</h3><p class="gm-wk-m">' + esc([a.org, a.place, stageName(a.stage)].filter(Boolean).join(" \u00b7 ")) + '</p>';
+    var L = a.url ? window.gmSeekLink(a.url) : null, prep = window.gmSeekPrep(a, w), f = facts(), h = '<div class="gm-wk-sh"><h3>' + esc(a.title) + '</h3><p class="gm-wk-m">' + esc([a.org, a.place, stageName(a.stage)].filter(Boolean).join(" \u00b7 ")) + '</p>';
     if (L && !L.ok) h += '<p class="gm-wk-warn"><b>Careful.</b> ' + esc(L.why) + '</p>';
     if (a.stage === "saved") {
-      h += (a.url && L.ok ? '<a class="btn btn-p gm-wk-a" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">Open the form (' + esc(L.host) + ')</a>' : "") + '<div class="gm-wk-row">' + (w.cv ? B("gmCvPrint", id, "Resume for this job (PDF)") : "") + B("gmWorkStageAt", id + "|applied", "I have applied") + '</div>'
-        + '<div class="gm-wk-st" data-st="yes"><b>Know anyone there? Ask first.</b><br>In 38 million applications, about 40 in 100 referred people reached an interview, against 3 in 100 others.<div class="gm-wk-row">' + B("gmWorkRefer", id, "Copy a message") + '<a class="gm-quiet" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(a.org) + '">Find people there</a><a class="gm-quiet" target="_blank" rel="noopener noreferrer" href="https://huntr.co/blog/why-linkedin-applications-go-nowhere">The source</a></div></div>'
+      h += (a.url && L.ok ? '<a class="btn btn-p gm-wk-a" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">Open the form (' + esc(L.host) + ')</a>' : "") + '<div class="gm-wk-row">' + (w.cv ? B("gmCvPrint", id, "Resume for this job (PDF)") : "") + B("gmSeekStageAt", id + "|applied", "I have applied") + '</div>'
+        + '<div class="gm-wk-st" data-st="yes"><b>Know anyone there? Ask first.</b><br>In 38 million applications, about 40 in 100 referred people reached an interview, against 3 in 100 others.<div class="gm-wk-row">' + B("gmSeekRefer", id, "Copy a message") + '<a class="gm-quiet" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/search/results/people/?keywords=' + encodeURIComponent(a.org) + '">Find people there</a><a class="gm-quiet" target="_blank" rel="noopener noreferrer" href="https://huntr.co/blog/why-linkedin-applications-go-nowhere">The source</a></div></div>'
         + (w.cv ? packHTML(w) : '<p class="gm-wk-m">Add your resume first and each answer here is one tap.</p>') + '<p class="gm-wk-m">A real employer never asks for money to hire you. Official exam fees are paid only on the official site, by you.</p>';
     } else {
-      if (["applied", "test", "interview", "hr"].indexOf(a.stage) >= 0) h += '<div class="gm-wk-row">' + B("gmWorkCheat", id, "My one-page cheat sheet", true) + '</div>';
+      if (["applied", "test", "interview", "hr"].indexOf(a.stage) >= 0) h += '<div class="gm-wk-row">' + B("gmSeekCheat", id, "My one-page cheat sheet", true) + '</div>';
       if (prep.length) h += '<h4>' + (a.stage === "offer" ? "Before you say yes" : a.stage === "joined" ? "Your first weeks" : "Prepare") + '</h4><ul class="gm-wk-ul">' + prep.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + '</ul>';
       if (a.stage === "offer" || a.stage === "hr") {
-        var st = window.gmWorkStance(w.now, { contract: a.contract, pay: a.inhand, today: f.cw, need: f.gap || f.exp, months: f.runway });
-        h += '<label class="gm-wk-l">What would reach you each month<input inputmode="numeric" value="' + esc(a.inhand || "") + '" data-wkc="gmWorkPay" data-wka="' + esc(id) + '"></label><div class="gm-wk-row" role="group" aria-label="Kind of job"><button type="button" class="gm-chip-q" aria-pressed="' + !a.contract + '" data-gm="gmWorkKindAt" data-arg="' + esc(id) + '|perm">Permanent</button><button type="button" class="gm-chip-q" aria-pressed="' + !!a.contract + '" data-gm="gmWorkKindAt" data-arg="' + esc(id) + '|contract">Contract</button></div>'
-          + '<div class="gm-wk-st" data-st="' + st.st + '"><b>' + esc(st.t) + '</b><br>' + esc(st.why) + (f.floor ? '<br>Your least to accept: ' + esc(money(f.floor)) + ' a month.' : "") + '</div>' + (a.stage === "offer" ? B("gmWorkWeigh", id, "Compare it fully in Career", true) : "");
+        var st = window.gmSeekStance(w.now, { contract: a.contract, pay: a.inhand, today: f.cw, need: f.gap || f.exp, months: f.runway });
+        h += '<label class="gm-wk-l">What would reach you each month<input inputmode="numeric" value="' + esc(a.inhand || "") + '" data-wkc="gmSeekPay" data-wka="' + esc(id) + '"></label><div class="gm-wk-row" role="group" aria-label="Kind of job"><button type="button" class="gm-chip-q" aria-pressed="' + !a.contract + '" data-gm="gmSeekKindAt" data-arg="' + esc(id) + '|perm">Permanent</button><button type="button" class="gm-chip-q" aria-pressed="' + !!a.contract + '" data-gm="gmSeekKindAt" data-arg="' + esc(id) + '|contract">Contract</button></div>'
+          + '<div class="gm-wk-st" data-st="' + st.st + '"><b>' + esc(st.t) + '</b><br>' + esc(st.why) + (f.floor ? '<br>Your least to accept: ' + esc(money(f.floor)) + ' a month.' : "") + '</div>' + (a.stage === "offer" ? B("gmSeekWeigh", id, "Compare it fully in Career", true) : "");
       }
-      if (["applied", "test", "interview", "hr"].indexOf(a.stage) >= 0) h += '<label class="gm-wk-l">Date of the next round<input type="date" value="' + esc(a.when || "") + '" data-wkc="gmWorkWhen" data-wka="' + esc(id) + '"></label>';
+      if (["applied", "test", "interview", "hr"].indexOf(a.stage) >= 0) h += '<label class="gm-wk-l">Date of the next round<input type="date" value="' + esc(a.when || "") + '" data-wkc="gmSeekWhen" data-wka="' + esc(id) + '"></label>';
     }
-    h += '<h4>Where is it now?</h4><div class="gm-wk-row">' + STAGES.map(function (s) { return s[0] === a.stage ? "" : B("gmWorkStageAt", id + "|" + s[0], s[1]); }).join("") + '</div></div>';
+    h += '<h4>Where is it now?</h4><div class="gm-wk-row">' + STAGES.map(function (s) { return s[0] === a.stage ? "" : B("gmSeekStageAt", id + "|" + s[0], s[1]); }).join("") + '</div></div>';
     window.gmSheet(h, { label: a.title });
   };
-  window.gmWorkWeigh = function (id) {
+  window.gmSeekWeigh = function (id) {
     var a = work().apps.filter(function (x) { return x.id === id; })[0]; if (!a || !window.gmCarAdd) return; if (window.gmClose) gmClose();
     window.gmCarAdd(); var c = G("gm_career", {}), i = (c.offers || []).length - 1; window.gmCarOffer(i, "name", clip(a.org + ": " + a.title, 80)); if (a.contract) window.gmCarOffer(i, "contract", true); window.goTab("career"); setTimeout(function () { if (window.gmCalmGo) gmCalmGo(".gm-car-nums"); }, 60);
   };
   function packHTML(w) {
-    return '<h4>Tap an answer to copy it</h4><div class="gm-wk-pack">' + window.gmWorkPack(w).map(function (p) { return '<button type="button" data-gm="gmWorkCopy" data-arg="' + p[0] + '"><small>' + esc(p[1]) + '</small>' + esc(clip(p[2], 90)) + '</button>'; }).join("") + '</div>';
+    return '<h4>Tap an answer to copy it</h4><div class="gm-wk-pack">' + window.gmSeekPack(w).map(function (p) { return '<button type="button" data-gm="gmSeekCopy" data-arg="' + p[0] + '"><small>' + esc(p[1]) + '</small>' + esc(clip(p[2], 90)) + '</button>'; }).join("") + '</div>';
   }
 
   // ── Official pages and portals, with the search filled in ──
@@ -22507,57 +22507,57 @@
   }
 
   // ── What to do next, by risk. Pure over the facts. ──
-  window.gmWorkNext = function (w, jobs) {
-    var out = []; w.apps.forEach(function (a) { var d = window.gmWorkDue(a); if (d) out.push({ id: "app", risk: d.risk, title: d.t, why: d.why, act: { label: d.label, gm: "gmWorkAct", arg: a.id } }); });
-    if (!w.cv) out.push({ id: "cv", risk: 80, title: "Bring your resume, once", why: "Choose the PDF or Word file, or paste it. It fills every form after this, and stays on your devices.", act: { label: "Add my resume", gm: "gmWorkGo", arg: ".gm-wk-cv" } });
-    else if (!w.aim) out.push({ id: "aim", risk: 78, title: "Say what work you want", why: "A few words, for example: accounts manager, payroll lead.", act: { label: "Say it", gm: "gmWorkGo", arg: ".gm-wk-aim" } });
+  window.gmSeekNext = function (w, jobs) {
+    var out = []; w.apps.forEach(function (a) { var d = window.gmSeekDue(a); if (d) out.push({ id: "app", risk: d.risk, title: d.t, why: d.why, act: { label: d.label, gm: "gmSeekAct", arg: a.id } }); });
+    if (!w.cv) out.push({ id: "cv", risk: 80, title: "Bring your resume, once", why: "Choose the PDF or Word file, or paste it. It fills every form after this, and stays on your devices.", act: { label: "Add my resume", gm: "gmSeekGo", arg: ".gm-wk-cv" } });
+    else if (!w.aim) out.push({ id: "aim", risk: 78, title: "Say what work you want", why: "A few words, for example: accounts manager, payroll lead.", act: { label: "Say it", gm: "gmSeekGo", arg: ".gm-wk-aim" } });
     else {
       var bad = window.gmCvCheck(w.cv).filter(function (c) { return !c.ok; });
-      if (bad.length > 3) out.push({ id: "fix", risk: 70, title: "Fix your resume first: " + bad[0].fix, why: bad.length + " of 9 checks need you. Employers’ software may skip a resume it cannot read.", act: { label: "Show me", gm: "gmWorkGo", arg: ".gm-wk-cv" } });
-      if (jobs.at && jobs.list.length && ago(jobs.at) < 7) { var r = window.gmWorkRank(w, jobs.list)[0], n = doneToday(w); if (r && n >= DAILY) out.push({ id: "wave", risk: 40, title: "Your best " + DAILY + " are done today. Want more chances?", why: n + " sent today, " + doneWeek(w) + " in seven days. A quick wave lines up the next " + WAVE + ": same resume, answers ready.", act: { label: "Line up " + WAVE + " more", gm: "gmWorkWave" } });
-        else if (r) out.push({ id: "job", risk: 65, title: r.job.title + ", " + r.job.org, why: "Best match " + (n + 1) + " of " + DAILY + " for today: " + r.m.why.slice(0, 3).join("; ") + ".", act: { label: "Prepare to apply", gm: "gmWorkSave", arg: r.job.id }, alt: { label: "Not for me", gm: "gmWorkHide", arg: r.job.id } }); }
-      else out.push({ id: "find", risk: 66, title: "See the open jobs that fit you", why: "Reads employers’ public lists and matches them on this phone. Nothing about you is sent.", act: { label: "Find jobs", gm: "gmWorkFind" } });
+      if (bad.length > 3) out.push({ id: "fix", risk: 70, title: "Fix your resume first: " + bad[0].fix, why: bad.length + " of 9 checks need you. Employers’ software may skip a resume it cannot read.", act: { label: "Show me", gm: "gmSeekGo", arg: ".gm-wk-cv" } });
+      if (jobs.at && jobs.list.length && ago(jobs.at) < 7) { var r = window.gmSeekRank(w, jobs.list)[0], n = doneToday(w); if (r && n >= DAILY) out.push({ id: "wave", risk: 40, title: "Your best " + DAILY + " are done today. Want more chances?", why: n + " sent today, " + doneWeek(w) + " in seven days. A quick wave lines up the next " + WAVE + ": same resume, answers ready.", act: { label: "Line up " + WAVE + " more", gm: "gmSeekWave" } });
+        else if (r) out.push({ id: "job", risk: 65, title: r.job.title + ", " + r.job.org, why: "Best match " + (n + 1) + " of " + DAILY + " for today: " + r.m.why.slice(0, 3).join("; ") + ".", act: { label: "Prepare to apply", gm: "gmSeekSave", arg: r.job.id }, alt: { label: "Not for me", gm: "gmSeekHide", arg: r.job.id } }); }
+      else out.push({ id: "find", risk: 66, title: "See the open jobs that fit you", why: "Reads employers’ public lists and matches them on this phone. Nothing about you is sent.", act: { label: "Find jobs", gm: "gmSeekFind" } });
     }
-    if (!out.length) out.push({ id: "wait", risk: 5, title: "Nothing needs you today", why: "Your applications are with the employers. Look again in a week.", act: { label: "Look for new jobs", gm: "gmWorkFind" } });
+    if (!out.length) out.push({ id: "wait", risk: 5, title: "Nothing needs you today", why: "Your applications are with the employers. Look again in a week.", act: { label: "Look for new jobs", gm: "gmSeekFind" } });
     return out.sort(function (a, b) { return b.risk - a.risk; });
   };
 
   var _open = {};
-  window.gmWorkTog = function (k, o) { _open[k] = !!o; };
+  window.gmSeekTog = function (k, o) { _open[k] = !!o; };
   function fold(k, title, line, body) { return '<details class="gm-calm-grp gm-wk-' + k + '" data-wk="' + k + '"' + (_open[k] ? " open" : "") + '><summary>' + esc(title) + ' <span class="gm-calm-sum">\u00b7 ' + esc(line) + '</span></summary><div class="gm-calm-in">' + body + '</div></details>'; }
   function jobHTML(x) {
-    return '<div class="gm-wk-job"><b>' + esc(x.job.title) + '</b><span class="gm-wk-m">' + esc(x.job.org + " \u00b7 " + (x.job.place || "place not given")) + '</span><span>Fits: ' + esc(x.m.why.join("; ")) + '.</span>' + (x.m.miss.length ? '<span class="gm-wk-m">Know first: ' + esc(x.m.miss.join("; ")) + '.</span>' : "") + '<div class="gm-wk-row">' + B("gmWorkSave", x.job.id, "Prepare to apply") + B("gmWorkHide", x.job.id, "Not for me") + '</div></div>';
+    return '<div class="gm-wk-job"><b>' + esc(x.job.title) + '</b><span class="gm-wk-m">' + esc(x.job.org + " \u00b7 " + (x.job.place || "place not given")) + '</span><span>Fits: ' + esc(x.m.why.join("; ")) + '.</span>' + (x.m.miss.length ? '<span class="gm-wk-m">Know first: ' + esc(x.m.miss.join("; ")) + '.</span>' : "") + '<div class="gm-wk-row">' + B("gmSeekSave", x.job.id, "Prepare to apply") + B("gmSeekHide", x.job.id, "Not for me") + '</div></div>';
   }
-  window.gmWorkHTML = function () {
-    var w = work(), cache = G(JOBS_K, {}), jobs = { at: cache.at || "", list: Array.isArray(cache.list) ? cache.list : [] }, IN = local(), next = window.gmWorkNext(w, jobs)[0], ck = w.cv ? window.gmCvCheck(w.cv) : [], ok = ck.filter(function (c) { return c.ok; }).length, bad = ck.filter(function (c) { return !c.ok; }), pl = places(w);
-    if (busy) next = { id: "busy", risk: 66, title: "Reading employers’ job lists…", why: "About ten seconds. You can leave this screen.", act: { label: "One moment", gm: "gmWorkFind" } };
-    var live = w.apps.filter(function (a) { return a.stage !== "closed" && a.stage !== "joined"; }), rank = window.gmWorkRank(w, jobs.list), h = '<div class="section active gm-t2 gm-calm-tab gm-wk" data-calm="work"><div class="sec-t">Find work</div>';
-    if (!w.now) h += '<div class="gm-calm-next gm-t2-card"><div class="gm-t2-k">One question first</div><div class="gm-t2-t">Where are you now?</div><div class="gm-t2-why">The same offer is right for one person and wrong for another.</div><div class="gm-wk-row">' + window.GM_WORK_NOW.map(function (n) { return '<button type="button" class="gm-chip-q" data-gm="gmWorkNow" data-arg="' + n[0] + '">' + esc(n[1]) + '</button>'; }).join("") + '</div></div>';
+  window.gmSeekHTML = function () {
+    var w = work(), cache = G(JOBS_K, {}), jobs = { at: cache.at || "", list: Array.isArray(cache.list) ? cache.list : [] }, IN = local(), next = window.gmSeekNext(w, jobs)[0], ck = w.cv ? window.gmCvCheck(w.cv) : [], ok = ck.filter(function (c) { return c.ok; }).length, bad = ck.filter(function (c) { return !c.ok; }), pl = places(w);
+    if (busy) next = { id: "busy", risk: 66, title: "Reading employers’ job lists…", why: "About ten seconds. You can leave this screen.", act: { label: "One moment", gm: "gmSeekFind" } };
+    var live = w.apps.filter(function (a) { return a.stage !== "closed" && a.stage !== "joined"; }), rank = window.gmSeekRank(w, jobs.list), h = '<div class="section active gm-t2 gm-calm-tab gm-wk" data-calm="work"><div class="sec-t">Find work</div>';
+    if (!w.now) h += '<div class="gm-calm-next gm-t2-card"><div class="gm-t2-k">One question first</div><div class="gm-t2-t">Where are you now?</div><div class="gm-t2-why">The same offer is right for one person and wrong for another.</div><div class="gm-wk-row">' + window.GM_SEEK_NOW.map(function (n) { return '<button type="button" class="gm-chip-q" data-gm="gmSeekNow" data-arg="' + n[0] + '">' + esc(n[1]) + '</button>'; }).join("") + '</div></div>';
     else h += window.gmCalmNextHTML ? window.gmCalmNextHTML(next).replace(/Do this next \u00b7 the biggest risk first/, "Do this next") : "";
     if (!w.now) return h + '</div>';
-    if (live.length) h += fold("apps", "Your applications", live.length + " open", live.sort(function (a, b) { return ((window.gmWorkDue(b) || {}).risk || 0) - ((window.gmWorkDue(a) || {}).risk || 0); }).map(function (a) { return '<button type="button" class="gm-wk-app" data-gm="gmWorkOpen" data-arg="' + esc(a.id) + '"><b>' + esc(a.title) + '</b><span class="gm-wk-m">' + esc(a.org + " \u00b7 " + stageName(a.stage) + (a.when ? " \u00b7 " + a.when : "")) + '</span></button>'; }).join(""));
-    h += fold("aim", "What you want", w.aim || "a few words", '<label class="gm-wk-l">Work you want (commas between choices)<input value="' + esc(w.aim || "") + '" placeholder="accounts manager, payroll lead" data-wkc="gmWorkSet" data-wka="aim"></label><label class="gm-wk-l">Where<input value="' + esc(w.place || "") + '" placeholder="' + (IN ? "Mumbai, Pune" : "London, Dubai") + '" data-wkc="gmWorkSet" data-wka="place"></label>'
-      + (IN ? "" : '<label class="gm-wk-l">Country<input value="' + esc(w.country || "") + '" data-wkc="gmWorkSet" data-wka="country"></label>') + '<div class="gm-wk-row" role="group" aria-label="How far"><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach !== "world") + '" data-gm="gmWorkReach" data-arg="home">My country</button><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach === "world") + '" data-gm="gmWorkReach" data-arg="world">Anywhere in the world</button></div>');
+    if (live.length) h += fold("apps", "Your applications", live.length + " open", live.sort(function (a, b) { return ((window.gmSeekDue(b) || {}).risk || 0) - ((window.gmSeekDue(a) || {}).risk || 0); }).map(function (a) { return '<button type="button" class="gm-wk-app" data-gm="gmSeekOpen" data-arg="' + esc(a.id) + '"><b>' + esc(a.title) + '</b><span class="gm-wk-m">' + esc(a.org + " \u00b7 " + stageName(a.stage) + (a.when ? " \u00b7 " + a.when : "")) + '</span></button>'; }).join(""));
+    h += fold("aim", "What you want", w.aim || "a few words", '<label class="gm-wk-l">Work you want (commas between choices)<input value="' + esc(w.aim || "") + '" placeholder="accounts manager, payroll lead" data-wkc="gmSeekSet" data-wka="aim"></label><label class="gm-wk-l">Where<input value="' + esc(w.place || "") + '" placeholder="' + (IN ? "Mumbai, Pune" : "London, Dubai") + '" data-wkc="gmSeekSet" data-wka="place"></label>'
+      + (IN ? "" : '<label class="gm-wk-l">Country<input value="' + esc(w.country || "") + '" data-wkc="gmSeekSet" data-wka="country"></label>') + '<div class="gm-wk-row" role="group" aria-label="How far"><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach !== "world") + '" data-gm="gmSeekReach" data-arg="home">My country</button><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach === "world") + '" data-gm="gmSeekReach" data-arg="world">Anywhere in the world</button></div>');
     h += fold("cv", "Your resume", w.cv ? ok + " of " + ck.length + " checks pass" : "add it once", (bad.length ? '<ul class="gm-wk-ul">' + bad.slice(0, 3).map(function (c) { return "<li>" + esc(c.fix) + "</li>"; }).join("") + '</ul>' + (bad.length > 3 ? '<p class="gm-wk-m">Later: ' + (bad.length - 3) + ' more.</p>' : "") : "")
       + (w.cv ? '<div class="gm-wk-row">' + B("gmCvPrint", null, "Save as PDF", true) + B("gmCvTexSave", null, "LaTeX file") + '</div>' : "")
       + (w.cv ? '<details><summary>Bring a newer one</summary>' : "") + '<label class="gm-wk-l">Paste all of its text' + '<textarea id="gmCvIn" rows="5" placeholder="Name, summary, experience, education, skills"></textarea></label><div class="gm-wk-row">' + B("gmCvPaste", null, "Read it", !w.cv) + '<label class="gm-quiet gm-wk-f">Choose the file (PDF or Word)<input type="file" accept=".pdf,.docx,.txt,.md" data-wkc="gmCvFile"></label></div>' + (w.cv ? '</details>' : "") + '<p class="gm-wk-m">One column, plain headings and real text: the shape employers’ software reads best. Only your own words are used.</p>');
-    if (rank.length) h += fold("jobs", "Jobs that fit", rank.length + " found" + (jobs.at ? ", " + (ago(jobs.at) ? ago(jobs.at) + " days ago" : "today") : ""), rank.slice(0, 3).map(jobHTML).join("") + (rank.length > 3 ? '<details><summary>Later (' + (rank.length - 3) + ')</summary>' + rank.slice(3, 20).map(jobHTML).join("") + '</details>' : "") + '<div class="gm-wk-row">' + B("gmWorkFind", null, "Look again") + '</div><p class="gm-wk-m">From ' + (cache.boards || 0) + ' employers’ own lists, mostly technology and finance. For everyone else use the places below.</p>');
+    if (rank.length) h += fold("jobs", "Jobs that fit", rank.length + " found" + (jobs.at ? ", " + (ago(jobs.at) ? ago(jobs.at) + " days ago" : "today") : ""), rank.slice(0, 3).map(jobHTML).join("") + (rank.length > 3 ? '<details><summary>Later (' + (rank.length - 3) + ')</summary>' + rank.slice(3, 20).map(jobHTML).join("") + '</details>' : "") + '<div class="gm-wk-row">' + B("gmSeekFind", null, "Look again") + '</div><p class="gm-wk-m">From ' + (cache.boards || 0) + ' employers’ own lists, mostly technology and finance. For everyone else use the places below.</p>');
     h += fold("else", IN ? "Government jobs and other portals" : "Official sites and other portals", "your search filled in", pl.gov.map(function (g) { return '<a class="gm-wk-app" href="' + esc(g[2]) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(g[0]) + '</b><span class="gm-wk-m">' + esc(g[1]) + '</span></a>'; }).join("") + '<div class="gm-wk-row">' + pl.por.map(function (g) { return '<a class="gm-quiet" href="' + esc(g[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(g[0]) + '</a>'; }).join("") + '</div>'
-      + (window.gmFold ? window.gmFold.form : function (k, b) { return b; })("work-own", '<div><label class="gm-wk-l">Found one? The job title<input id="gmWkT"></label><label class="gm-wk-l">Employer<input id="gmWkO"></label><label class="gm-wk-l">Link, if there is one<input id="gmWkU" inputmode="url"></label>' + B("gmWorkOwn", null, "Add it to my list") + '</div>'));
-    if (w.cv) h += fold("form", "Answers for any form", window.gmWorkPack(w).length + " ready", packHTML(w) + '<details><summary>Add what forms also ask</summary>' + MORE.filter(function (x) { return IN || !x[3]; }).map(function (x) { return '<label class="gm-wk-l">' + esc(x[1]) + '<input value="' + esc(w.more[x[0]] || "") + '" placeholder="' + esc(x[2]) + '" data-wkc="gmWorkMore" data-wka="' + x[0] + '"></label>'; }).join("") + '<p class="gm-wk-m">Never keep an Aadhaar, PAN, card or bank number here. Type those only on the official site.</p></details>'
+      + (window.gmFold ? window.gmFold.form : function (k, b) { return b; })("work-own", '<div><label class="gm-wk-l">Found one? The job title<input id="gmWkT"></label><label class="gm-wk-l">Employer<input id="gmWkO"></label><label class="gm-wk-l">Link, if there is one<input id="gmWkU" inputmode="url"></label>' + B("gmSeekOwn", null, "Add it to my list") + '</div>'));
+    if (w.cv) h += fold("form", "Answers for any form", window.gmSeekPack(w).length + " ready", packHTML(w) + '<details><summary>Add what forms also ask</summary>' + MORE.filter(function (x) { return IN || !x[3]; }).map(function (x) { return '<label class="gm-wk-l">' + esc(x[1]) + '<input value="' + esc(w.more[x[0]] || "") + '" placeholder="' + esc(x[2]) + '" data-wkc="gmSeekMore" data-wka="' + x[0] + '"></label>'; }).join("") + '<p class="gm-wk-m">Never keep an Aadhaar, PAN, card or bank number here. Type those only on the official site.</p></details>'
       + filesHTML(w)
-      + '<details><summary>Fill forms by itself, on a computer</summary><ol class="gm-wk-ul"><li>Once: copy the helper, make a new bookmark named Fill, and paste it as the address.</li><li>Each time: copy your answers here, open the form, and press Fill.</li></ol><div class="gm-wk-row">' + B("gmWorkFillCopy", null, "Copy the helper") + B("gmWorkCopyAll", null, "Copy my answers for a form") + '</div><p class="gm-wk-m">It fills only empty boxes it knows and outlines them. It never submits, pays, or fills an ID, bank or password box. It does nothing on LinkedIn, whose rules forbid it.</p></details>');
+      + '<details><summary>Fill forms by itself, on a computer</summary><ol class="gm-wk-ul"><li>Once: copy the helper, make a new bookmark named Fill, and paste it as the address.</li><li>Each time: copy your answers here, open the form, and press Fill.</li></ol><div class="gm-wk-row">' + B("gmSeekFillCopy", null, "Copy the helper") + B("gmSeekCopyAll", null, "Copy my answers for a form") + '</div><p class="gm-wk-m">It fills only empty boxes it knows and outlines them. It never submits, pays, or fills an ID, bank or password box. It does nothing on LinkedIn, whose rules forbid it.</p></details>');
     return h + '</div>';
   };
   // One listener each, no script in the page's own markup: data-wkc names the act for a changed field, data-wka its first word.
-  var ACTS = ["gmFileRuleSet", "gmFileGo", "gmWorkPost", "gmWorkPay", "gmWorkWhen", "gmWorkSet", "gmCvFile", "gmWorkMore"];
+  var ACTS = ["gmFileRuleSet", "gmFileGo", "gmSeekPost", "gmSeekPay", "gmSeekWhen", "gmSeekSet", "gmCvFile", "gmSeekMore"];
   document.addEventListener("change", function (e) {
     var el = e.target, fn = el && el.getAttribute && el.getAttribute("data-wkc"); if (!fn || ACTS.indexOf(fn) < 0) return;
     var v = el.type === "file" ? el : el.value, a = el.getAttribute("data-wka"); a === null ? window[fn](v) : window[fn](a, v);
   });
-  document.addEventListener("toggle", function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute("data-wk"); if (k) window.gmWorkTog(k, e.target.open); }, true);
+  document.addEventListener("toggle", function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute("data-wk"); if (k) window.gmSeekTog(k, e.target.open); }, true);
   try {
-    var st = document.createElement("style"); st.id = "gmWorkCss";
+    var st = document.createElement("style"); st.id = "gmSeekCss";
     st.textContent = "#sections details.gm-calm-grp>summary{min-height:44px}.gm-wk-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}.gm-wk-l{display:block;font-size:14px;font-weight:600;color:var(--text);margin:10px 0}.gm-wk-l input,.gm-wk-l textarea{display:block;width:100%;box-sizing:border-box;min-height:44px;margin-top:4px;padding:10px 12px;font:400 16px/1.4 inherit;font-size:16px;color:var(--text);background:var(--cardAlt);border:1px solid var(--border);border-radius:12px}"
       + ".gm-wk-m{font-size:14px;line-height:1.45;color:var(--muted);margin:4px 0}.gm-wk h4,.gm-wk-sh h4{font-size:15px;margin:14px 0 4px;color:var(--text)}.gm-wk-sh h3{margin:4px 0;color:var(--text)}.gm-wk-ul{margin:6px 0;padding-inline-start:20px;font-size:15px;line-height:1.5;color:var(--text)}.gm-wk-ul li{margin:5px 0}"
       + ".gm-wk-app,.gm-wk-job{display:flex;flex-direction:column;gap:3px;width:100%;box-sizing:border-box;min-height:52px;padding:10px 0;text-align:start;text-decoration:none;font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:none;border:0;border-bottom:1px solid var(--border)}"
