@@ -187,8 +187,8 @@
       "ask": "Owner 2026-12-05: something vital is missing around the Life OS; queue the critical gaps",
       "added": "2026-12-05",
       "due": "2026-12-15",
-      "state": "open",
-      "next": "slice 1 done 2026-12-09 (automatic sealed OneDrive backups on a 7/4/12 ladder, test302); slice 2 done 2026-12-09 (the Backups card on Ops, the System health row and a Today line only when needed; restore from a version list with a preview, typed RESTORE and a 30-minute undo, test303); next: slice 3 the monthly restore drill that opens the newest copy without applying it"
+      "state": "done",
+      "next": "slice 1 done 2026-12-09 (automatic sealed OneDrive backups on a 7/4/12 ladder, test302); slice 2 done 2026-12-09 (the Backups card on Ops, the System health row and a Today line only when needed; restore from a version list with a preview, typed RESTORE and a 30-minute undo, test303); slice 3 done 2026-12-25 (once a month the newest copy is fetched back and opened in memory, nothing replaced; a failed test shows on the card and Today with one fix, test_restore_drill)"
     },
     {
       "id": "baseline-and-goals",

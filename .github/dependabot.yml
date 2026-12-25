@@ -32,6 +32,9 @@ updates:
     groups:                         # one PR a week for the safe bumps; each major stays its own PR (it needs a decision)
       rea-minor-and-patch:
         update-types: ["minor", "patch"]
+    ignore:                         # REA 7 breaks the sealed sandbox (6 of 9 checks, #816): its move is planned by hand. Security fixes still come.
+      - dependency-name: "rea-agents"
+        update-types: ["version-update:semver-major"]
     labels: ["dependencies", "javascript"]
     commit-message: { prefix: "deps" }
   - package-ecosystem: "github-actions"
