@@ -11,6 +11,8 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
+EXE = next((str(x) for x in [pathlib.Path("/opt/pw-browsers/chromium")] if x.is_file()), None)   # a cloud session's own browser; CI uses playwright's
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "folds-audit")
 SEED = {
@@ -56,7 +58,7 @@ def tap_three(pg, upto: int = 3) -> None:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(executable_path=EXE)
         errors: list[str] = []
         for theme in ("light", "dark"):
             ctx, pg, er = page(browser, color_scheme=theme)
