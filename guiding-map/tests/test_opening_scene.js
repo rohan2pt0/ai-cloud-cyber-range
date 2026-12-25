@@ -70,7 +70,7 @@ ok("it melts into the app in about a second, never a cut", /#gmOpen\.out\{[^}]*g
   const at = +(/R, SUN, LONG = 44100, ([\d.]+)/.exec(snd) || [])[1], n = +(/^FRAMES, W, H, SS = (\d+)/m.exec(film) || [])[1], [, end, start] = /^END, START = ([\d.]+), (-[\d.]+)/m.exec(film).map(Number), p = +(/\(1 - s\) \*\* ([\d.]+)/.exec(film) || [])[1];
   const sun = (n - 1) / 60 * (1 - Math.pow(end / (end - start), 1 / p));   // when the film's sun stands on the horizon
   ok("the orchestra comes in as the sun breaks", Math.abs(sun - at) < 0.03, sun.toFixed(3) + " / " + at);
-  const dot = +(/var\(--n,([\d.]+)s\)/.exec(scene) || [])[1]; ok("the first point lights on the first celesta note", Math.abs(dot - at - 0.16) < 0.01 && /\(\(86, \.16\), \(90, \.46\), \(93, \.76\)\)/.test(snd), dot); }
+  const dot = +(/var\(--n,([\d.]+)s\)/.exec(scene) || [])[1]; ok("the first point lights on the first harp note", Math.abs(dot - at - 0.16) < 0.01 && /\(81, SUN \+ \.16, [^)]*\), \(86, SUN \+ \.46, [^)]*\), \(90, SUN \+ \.76, /.test(snd), dot); }
 ok("less motion: no film, the sun is simply up", !el(open({ calm: true })).querySelector("video") && /prefers-reduced-motion:reduce\)\{#gmOpen,#gmOpen \*\{animation:none!important[^}]*\}#gmOpen \.v>i,#gmOpen \.name\{opacity:1\}/.test(scene));
 ready(first);
 const w = open({ seen: "2026-12-25" }), tap = open({});

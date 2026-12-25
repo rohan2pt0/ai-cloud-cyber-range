@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""FIRST LIGHT, the score: the sound of the opening, played by recorded instruments (grand piano, strings, choir, horns, harp, celesta, timpani).
+"""FIRST LIGHT, the score: the sound of the opening, played by recorded instruments (grand piano, strings, basses, harp).
 The notes are ours. The instruments are MuseScore_General (S. Christian Collins, from FluidR3 by Frank Wen and others; MIT, with a public
 domain Splendid grand piano), Debian package musescore-general-soundfont-lossless: any use is allowed. It is timed to the film
-(tools/first_light_film.py): the orchestra opens as the sun breaks (SUN seconds), and three celesta notes light the three points.
+(tools/first_light_film.py): the phrase settles as the sun breaks (SUN seconds), three harp notes light the three points, and the last of it rings on into the app.
 
     python3 tools/first_light_score.py SOUNDFONT.sf2 OUTDIR     needs fluidsynth, mido, numpy, scipy
-Then: ffmpeg -i OUTDIR/sunrise.wav -c:a libmp3lame -b:a 128k first-light.mp3
+Then: ffmpeg -i OUTDIR/first_light.wav -c:a libmp3lame -b:a 96k first-light.mp3
 """
 import pathlib
 import subprocess
@@ -17,8 +17,8 @@ import mido
 import numpy as np
 from scipy.signal import butter, fftconvolve, sosfilt
 
-R, SUN, LONG = 44100, 1.35, 4.4
-GRAND, CELESTA, HARP, TREMOLO, STRINGS, SLOW, CHOIR, HORN, TIMPANI, CELLO, BASSES = 0, 8, 46, 44, 48, 49, 52, 60, 47, 42, 43
+R, SUN, LONG = 44100, 1.35, 6.4
+GRAND, HARP, SLOW, HORN, BASSES = 0, 46, 49, 60, 43
 t = np.arange(int(R * LONG)) / R
 rng = np.random.default_rng(4)
 
@@ -54,74 +54,76 @@ def curve(points):
     return list(zip(at, np.clip(np.interp(at, *zip(*points)), 0, 127)))
 
 
-def hall(x, secs=2.9, bright=5200, wet=.4):
-    """A concert hall: a few early walls, then a long soft tail that loses its brightness first."""
+def band(x, f, db, q=1.):
+    """A gentle bell at f: up or down by db."""
+    a, w = 10 ** (db / 40), 2 * np.pi * f / R
+    al = np.sin(w) / (2 * q)
+    c = np.array([1 + al * a, -2 * np.cos(w), 1 - al * a, 1 + al / a, -2 * np.cos(w), 1 - al / a])
+    return sosfilt((c / c[3])[None], x)
+
+
+def soften(x, f):
+    """Felt on the hammers, a player at the back of the room: the top rolls off slowly."""
+    return sosfilt(butter(1, f, fs=R, output="sos"), x)
+
+
+def narrow(x, width):
+    """Phones have one small speaker: what differs between left and right would vanish there, so little of it is allowed."""
+    mid, side = x.mean(0), (x[0] - x[1]) / 2 * width
+    return np.array([mid + side, mid - side])
+
+
+def hall(x, secs=3.6):
+    """A large, warm hall, mostly the same in both ears, with the low notes kept dry so that it never turns to mud."""
     n = np.arange(int(R * secs)) / R
-    out = []
+    same, out = rng.normal(size=n.size), []
+    send = sosfilt(butter(1, 220, btype="high", fs=R, output="sos"), x.mean(0))
     for side in range(2):
-        tail = np.zeros(n.size)
-        for lo, hi, life in ((120, 500, 1.), (500, 1800, .85), (1800, bright, .55)):
-            tail += sosfilt(butter(2, (lo, hi), btype="band", fs=R, output="sos"), rng.normal(size=n.size)) * np.exp(-n * 6.9 / (secs * life))
-        tail *= np.clip((n - .018) / .05, 0, 1)
-        h = tail / np.sqrt((tail ** 2).sum())
-        for ms, g in ((13, .30), (21, .24), (34, .20), (47, .15), (61, .11)):
-            h[int(R * (ms + side * 3.1) / 1000)] += g
-        out.append(fftconvolve(x[side] * .75 + x[1 - side] * .25, h)[:t.size])
-    return x + np.array(out) * wet
+        noise = same * .9 + rng.normal(size=n.size) * .45
+        tail = sum(sosfilt(butter(1, (lo, hi), btype="band", fs=R, output="sos"), noise) * np.exp(-n * 6.9 / (secs * life)) for lo, hi, life in ((200, 700, 1.), (700, 1800, .8), (1800, 4200, .5)))
+        tail *= np.clip((n - .025) / .09, 0, 1)
+        out.append(fftconvolve(send, tail / np.sqrt((tail ** 2).sum()))[:t.size])
+    return np.array(out)
 
 
-def master(x, end=1.5):
-    x = sosfilt(butter(2, 45, btype="high", fs=R, output="sos"), x)
-    x = x + .55 * sosfilt(butter(1, 2500, btype="high", fs=R, output="sos"), x)      # air
-    x = x * (np.cos(np.clip((t - (LONG - end)) / end, 0, 1) * np.pi) * .5 + .5)
-    x = x / np.abs(x).max()
-    return np.tanh(x * 1.5) / np.tanh(1.5) * .84
+def master(x):
+    """No loudness tricks: nothing is squeezed or pushed, so the quiet stays quiet and the arrival has room."""
+    x = sosfilt(butter(2, 38, btype="high", fs=R, output="sos"), x)
+    x = band(band(band(x, 330, -2.5, .8), 2900, -2.5, .9), 7500, 4., .6)
+    x = x * (np.cos(np.clip((t - (LONG - 2.6)) / 2.6, 0, 1) * np.pi) * .5 + .5)
+    return x / np.abs(x).max() * .71                                                # 3 dB of air above the loudest instant
 
 
-def three(font, loud=(88, 80, 72)):
-    """The three points of light."""
-    return play(font, CELESTA, [(k, SUN + d, 1.8, v) for (k, d), v in zip(((86, .16), (90, .46), (93, .76)), loud)])
+S = SUN - .10                                                                      # bows speak a moment late: they start a moment early
 
 
-S = SUN - .04                                                                      # bows speak a moment late: they start a moment early
+def first_light(f, solo=False):
+    """Few players and a great deal of room. A felt piano climbs in wide, open steps (D, A, E); the E leans, and as the sun breaks it settles one step
+    up on F sharp, with one deep note beneath and the strings opening slowly around it. Three quiet harp notes light the points."""
+    tune = play(f, GRAND, [(62, .08, 5, 58), (69, .50, 5, 62), (76, .92, SUN - .93, 64)])      # the leaning note is lifted as it settles: it must not rub
+    land = play(f, GRAND, [(78, SUN, 5, 68), (74, SUN + .01, 5, 48)])
+    deep = play(f, GRAND, [(26, SUN, 5, 66), (38, SUN, 5, 82), (45, SUN + .012, 5, 62)])
+    warm = play(f, GRAND, [(57, SUN + .02, 5, 60), (62, SUN + .03, 5, 48)])
+    x = 1.15 * soften(tune, 6000) + 2.2 * soften(land, 6500) + 2.3 * soften(soften(deep, 420), 420) + 1.3 * soften(warm, 2200)      # a deep string's own overtones jangle: only its warmth stays
+    night = play(f, SLOW, [(43, 0, SUN + .05, 70), (50, 0, SUN + .05, 64)], ((0, 8), (.6, 34), (SUN - .1, 74), (SUN + .1, 40)))
+    day = play(f, SLOW, [(50, S, 4, 72), (57, S, 4, 70), (66, S, 4, 66), (74, S + .1, 4, 54)], ((0, 30), (SUN, 62), (SUN + .75, 104), (SUN + 1.9, 70), (LONG, 24)))
+    x += 1.0 * soften(night, 2600) + 2.0 * soften(day, 4200)
+    x += .7 * soften(play(f, BASSES, [(38, S, 4, 70)], ((0, 40), (SUN + .5, 96), (LONG, 30))), 700)
+    x += 1.7 * soften(play(f, HARP, [(81, SUN + .16, 3, 44), (86, SUN + .46, 3, 40), (90, SUN + .76, 3, 36)]), 5200)
+    if solo:                                                                       # one horn, far away, answers from the horizon
+        x += .6 * soften(play(f, HORN, [(57, SUN + .05, .62, 60), (62, SUN + .62, 3, 66)], ((0, 40), (SUN + .5, 84), (SUN + 1.3, 96), (LONG, 20))), 1700)
+    x = narrow(x, .42)
+    return master(x + .36 * narrow(hall(x), .8))
 
 
-def sunrise(f):
-    """The whole orchestra breathes in and opens; the grand piano says where."""
-    x = 1.1 * play(f, TREMOLO, [(55, 0, S + .1, 70), (62, 0, S + .1, 70), (66, 0, S + .1, 66), (71, .3, S - .2, 64)], ((0, 18), (.7, 48), (SUN, 118), (SUN + .1, 60)))
-    x += .8 * play(f, CHOIR, [(59, .1, S, 74), (62, .1, S, 74), (66, .1, S, 70)], ((0, 10), (SUN, 100), (SUN + .1, 80)))
-    x += .9 * play(f, HARP, [(k, .62 + q * .092, 1.6, 62 + 6 * q) for q, k in enumerate((50, 55, 59, 62, 66, 69, 74, 78))])
-    x += 1.5 * play(f, GRAND, [(26, SUN, 3, 112), (38, SUN, 3, 112), (50, SUN, 3, 92), (57, SUN, 3, 84), (66, SUN, 3, 88), (74, SUN, 3, 96), (78, SUN, 3, 84)])
-    x += 1.0 * play(f, TIMPANI, [(38, SUN, 2, 88)])
-    x += 1.5 * play(f, STRINGS, [(50, S, 2.6, 100), (57, S, 2.6, 96), (62, S, 2.6, 100), (66, S, 2.6, 104), (69, S, 2.6, 100), (74, S, 2.6, 108), (78, S, 2.6, 96), (81, S, 2.6, 88)], ((0, 90), (SUN, 118), (SUN + .7, 104), (3.6, 64)))
-    x += 1.0 * play(f, BASSES, [(38, S, 2.6, 96)]) + 1.0 * play(f, HORN, [(50, SUN, 2.2, 92), (57, SUN, 2.2, 88), (62, SUN, 2.2, 92), (66, SUN, 2.2, 84)], ((0, 100), (SUN + .1, 112), (SUN + 1.6, 60)))
-    x += 1.2 * play(f, CHOIR, [(62, S, 2.6, 92), (66, S, 2.6, 92), (69, S, 2.6, 92), (74, S, 2.6, 88), (76, S, 2.6, 60)], ((0, 90), (SUN + .3, 112), (3.7, 60)))
-    return master(hall(x + 1.1 * three(f), wet=.38))
-
-
-def grand(f):
-    """A concert grand and one cello: a question of three notes, and the answer, low and wide, as the sun breaks."""
-    x = 1.5 * play(f, GRAND, [(62, .16, 3, 62), (69, .52, 3, 70), (67, .90, 3, 74)] + [(26, SUN, 3, 104), (38, SUN, 3, 104), (45, SUN, 3, 82), (54, SUN, 3, 78), (62, SUN, 3, 80), (69, SUN, 3, 82), (78, SUN, 3, 106), (81, SUN + .46, 2.6, 74), (90, SUN + .76, 2.4, 60)])
-    x += 1.2 * play(f, CELLO, [(43, .1, S, 80), (50, S, 2.7, 100)], ((0, 20), (SUN, 104), (SUN + .8, 108), (3.8, 60)))
-    x += 1.0 * play(f, SLOW, [(59, .1, S, 70), (62, .1, S, 70), (57, S - .1, 2.8, 86), (62, S - .1, 2.8, 86), (66, S - .1, 2.8, 86), (69, S - .1, 2.8, 80), (76, S - .1, 2.8, 58)], ((0, 14), (SUN, 86), (SUN + .7, 104), (3.8, 60)))
-    return master(hall(x, wet=.36))
-
-
-def voices(f):
-    """A choir and horns, as light through a cathedral window."""
-    x = 1.3 * play(f, CHOIR, [(55, 0, S + .1, 84), (59, 0, S + .1, 84), (62, 0, S + .1, 84), (66, .4, S - .3, 80)], ((0, 26), (SUN, 110)))
-    x += .8 * play(f, SLOW, [(43, 0, S + .1, 80), (50, 0, S + .1, 80)], ((0, 20), (SUN, 100)))
-    x += 1.6 * play(f, CHOIR, [(50, S - .12, 2.8, 100), (57, S - .12, 2.8, 100), (62, S - .12, 2.8, 104), (66, S - .12, 2.8, 104), (69, S - .12, 2.8, 104), (74, S - .12, 2.8, 104), (78, S - .12, 2.8, 90)], ((0, 100), (SUN + .3, 122), (3.7, 60)))
-    x += 1.1 * play(f, HORN, [(38, SUN, 2.4, 92), (50, SUN, 2.4, 96), (57, SUN, 2.4, 96), (62, SUN, 2.4, 92)], ((0, 90), (SUN + .25, 118), (3.4, 50)))
-    x += 1.2 * play(f, STRINGS, [(38, S, 2.7, 96), (62, S, 2.7, 92), (69, S, 2.7, 92), (74, S, 2.7, 92), (81, S, 2.7, 78)], ((0, 80), (SUN + .4, 112), (3.7, 60)))
-    x += 1.0 * play(f, GRAND, [(26, SUN, 3, 96), (38, SUN, 3, 96)]) + .8 * play(f, TIMPANI, [(38, SUN, 2, 74)])
-    return master(hall(x + 1.2 * three(f), 3.6, wet=.5))
+def with_horn(f):
+    return first_light(f, solo=True)
 
 
 if __name__ == "__main__":
     out = pathlib.Path(sys.argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    for make in (sunrise, grand, voices):
+    for make in (first_light, with_horn):
         with wave.open(str(out / (make.__name__ + ".wav")), "wb") as w:
             w.setnchannels(2)
             w.setsampwidth(2)

@@ -1,1 +1,1 @@
-The opening is two seconds shorter and has a score of its own, played by recorded instruments: the orchestra breathes in through the night and opens as the sun breaks, three celesta notes light the three points, and a flash of light runs along the horizon.
+The opening is two seconds shorter and has a score of its own on recorded instruments: a felt piano climbs in three open steps, settles as the sun breaks with one deep note and the strings opening around it, and three quiet harp notes light the three points.
