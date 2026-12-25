@@ -16683,10 +16683,12 @@
       + stat('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>', "--sx-area-env", W.need, "need you", "steps on Today") + '</div>'
       + (quiet ? '<p class="sx-ov-sm">A fresh week: one tick on the daily three starts it.</p>' : ""), quiet, "", "week:done");
     h += weekCard;
-    // 7. quick capture: one tap opens the capture each kind already has
-    h += ovCard("sx-ov-cap", "Quick capture", '<div class="sx-ov-caps">' + OV_CAP.map(function (c) {
-      return '<button type="button" class="sx-ov-capb" data-gm="gmOvCap" data-arg="' + c[0] + '">' + ovIco(c[2], 24) + '<span>' + c[1] + '</span></button>';
-    }).join("") + '</div>' + '<p class="sx-ov-sm">' + (O.decide ? O.decide + (O.decide === 1 ? " capture waits" : " captures wait") + " in Notes for a decision." : "Everything lands in Notes, to decide when you are ready.") + '</p>', false);
+    // 6. the life timeline: now, then the next dated milestones from goals, the calendar and the person's own dates
+    var when = function (x) { var y = x.d.getFullYear() !== new Date().getFullYear(); return x.d.toLocaleDateString(undefined, y ? { month: "short", year: "numeric" } : { day: "numeric", month: "short" }); };
+    var flag = ovIco('<path d="M6 21V4"/><path d="M6 4.5h11l-2.5 4 2.5 4H6"/>', 20);
+    var tl = '<ol class="sx-ov-tl"><li class="sx-ov-now"><i aria-hidden="true"></i><b>Now</b><span>' + esc(new Date().toLocaleDateString(undefined, { month: "short", year: "numeric" })) + '</span></li>'
+      + O.timeline.map(function (x, k) { return '<li' + (k === O.timeline.length - 1 ? ' class="sx-ov-end"' : "") + ovTap("tl:" + k, x.t + ", " + when(x) + ": open it") + '><i aria-hidden="true">' + (k === O.timeline.length - 1 ? flag : "") + '</i><b>' + esc(x.t) + '</b><span>' + esc(when(x)) + '</span></li>'; }).join("") + '</ol>';
+    h += ovCard("sx-ov-time", "Life timeline", O.timeline.length ? tl : ovEmpty("Nothing dated yet. A goal with a date, a renewal or a birthday shows here."), !O.timeline.length, "", "deadlines");
     // 8. net worth (gmMoney) and the year so far (gm_trail), then the way to financial independence (gmRetirePlan), in the person's currency
     var M = O.money, mb = "", fb = "";
     if (!M) mb = ovEmpty("Add your money once, in the profile, and your net worth shows here.", '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvProfile">Add my numbers</button>');
@@ -16719,12 +16721,10 @@
     }).join("") + '</ul>' + (O.goalsAll > O.goals.length ? '<p class="sx-ov-sm">and ' + (O.goalsAll - O.goals.length) + ' more in Goals</p>' : '<p class="sx-ov-sm">Results on track, of each goal\u2019s results.</p>')
       : ovEmpty("No goals yet. Five minutes of taps picks up to three from the areas that need you.", '<button type="button" class="gm-quiet sx-ov-q" data-gm="gmOvGoal">Set my first goal</button>');
     h += ovCard("sx-ov-goalc", "Goals", gb, !O.goals.length, "", "okr");
-    // 6. the life timeline: now, then the next dated milestones from goals, the calendar and the person's own dates
-    var when = function (x) { var y = x.d.getFullYear() !== new Date().getFullYear(); return x.d.toLocaleDateString(undefined, y ? { month: "short", year: "numeric" } : { day: "numeric", month: "short" }); };
-    var flag = ovIco('<path d="M6 21V4"/><path d="M6 4.5h11l-2.5 4 2.5 4H6"/>', 20);
-    var tl = '<ol class="sx-ov-tl"><li class="sx-ov-now"><i aria-hidden="true"></i><b>Now</b><span>' + esc(new Date().toLocaleDateString(undefined, { month: "short", year: "numeric" })) + '</span></li>'
-      + O.timeline.map(function (x, k) { return '<li' + (k === O.timeline.length - 1 ? ' class="sx-ov-end"' : "") + ovTap("tl:" + k, x.t + ", " + when(x) + ": open it") + '><i aria-hidden="true">' + (k === O.timeline.length - 1 ? flag : "") + '</i><b>' + esc(x.t) + '</b><span>' + esc(when(x)) + '</span></li>'; }).join("") + '</ol>';
-    h += ovCard("sx-ov-time", "Life timeline", O.timeline.length ? tl : ovEmpty("Nothing dated yet. A goal with a date, a renewal or a birthday shows here."), !O.timeline.length, "", "deadlines");
+    // 7. quick capture: one tap opens the capture each kind already has
+    h += ovCard("sx-ov-cap", "Quick capture", '<div class="sx-ov-caps">' + OV_CAP.map(function (c) {
+      return '<button type="button" class="sx-ov-capb" data-gm="gmOvCap" data-arg="' + c[0] + '">' + ovIco(c[2], 24) + '<span>' + c[1] + '</span></button>';
+    }).join("") + '</div>' + '<p class="sx-ov-sm">' + (O.decide ? O.decide + (O.decide === 1 ? " capture waits" : " captures wait") + " in Notes for a decision." : "Everything lands in Notes, to decide when you are ready.") + '</p>', false);
     // 10. what to do first and time and energy, compact (owner 2026-12-22): the four counts and the donut; the full cards live on Today
     // the vital few stay in view; these four, opened now and then, fold under one line (owner 2026-12-26: 80/20), and stay open once opened
     var top = h; h = "";

@@ -659,8 +659,8 @@ body.gm-wide.gm-ov #gmVitals,body.gm-wide.gm-ov #dash .iw{display:none!important
 html body #sections .section.active.sx-ov{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch;padding:16px 0 32px}
 html body #sections .section.active.sx-ov>:not(#sxOvNone){grid-column:span var(--sx-ov-span,12);min-width:0}
 .sx-ov-card{box-sizing:border-box;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(180deg,var(--sx-ov-edge),var(--border) 40%) border-box;border:1px solid transparent;box-shadow:0 14px 34px -22px var(--sx-ov-glow),0 0 0 1px var(--sx-ov-glow);border-radius:18px;padding:18px 20px;color:var(--text);font-size:16px;line-height:1.5}
-.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas,.sx-ov .sx-ov-time{--sx-ov-span:12}.sx-ov .sx-ov-focus{--sx-ov-span:5}.sx-ov .sx-ov-life{--sx-ov-span:3}.sx-ov .sx-ov-week,.sx-ov .sx-ov-cap{--sx-ov-span:4}
-/* the first row: the next step, how life stands, and beside them the week over the capture (owner 2026-12-26: the vital few first) */
+.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas,.sx-ov .sx-ov-cap{--sx-ov-span:12}.sx-ov .sx-ov-focus{--sx-ov-span:5}.sx-ov .sx-ov-life{--sx-ov-span:3}.sx-ov .sx-ov-week,.sx-ov .sx-ov-time{--sx-ov-span:4}
+/* the first row: the next step, how life stands, and beside them the week and what is coming (owner 2026-12-26: the vital few first) */
 .sx-ov .sx-ov-focus,.sx-ov .sx-ov-life{grid-row:span 2}
 .sx-ov-life{display:flex;flex-direction:column}.sx-ov-life .sx-ov-lifeg{flex:1;flex-direction:column;justify-content:center;gap:16px;width:100%}.sx-ov-life .sx-ov-base{text-align:center}
 .sx-ov-life .sx-ov-ringbox{width:148px;height:148px}.sx-ov-life .sx-ov-rn b:not(.sx-ov-unk-t){font-size:42px;letter-spacing:-.02em}
@@ -673,7 +673,7 @@ html body #sections .section.active.sx-ov>:not(#sxOvNone){grid-column:span var(-
 .sx-ov-more>summary:focus-visible{outline:none}.sx-ov-more>summary:focus-visible>span{outline:2px solid var(--sx-sel-solid);outline-offset:2px}
 .sx-ov-more-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
 .sx-ov .sx-ov-money{--sx-ov-span:5}.sx-ov .sx-ov-fi{--sx-ov-span:3}.sx-ov .sx-ov-goalc{--sx-ov-span:4}
-@media (max-width:1279px){html body #sections .section.active.sx-ov{grid-template-columns:repeat(6,minmax(0,1fr))}.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas,.sx-ov .sx-ov-time,.sx-ov .sx-ov-more{--sx-ov-span:6}.sx-ov .sx-ov-focus,.sx-ov .sx-ov-life,.sx-ov .sx-ov-week,.sx-ov .sx-ov-cap,.sx-ov .sx-ov-goalc{--sx-ov-span:3}.sx-ov .sx-ov-life{grid-row:auto}.sx-ov .sx-ov-money{--sx-ov-span:4}.sx-ov .sx-ov-fi{--sx-ov-span:2}}
+@media (max-width:1279px){html body #sections .section.active.sx-ov{grid-template-columns:repeat(6,minmax(0,1fr))}.sx-ov .sx-ov-hero,.sx-ov .sx-ov-areas,.sx-ov .sx-ov-more{--sx-ov-span:6}.sx-ov .sx-ov-focus,.sx-ov .sx-ov-life,.sx-ov .sx-ov-week,.sx-ov .sx-ov-time,.sx-ov .sx-ov-cap,.sx-ov .sx-ov-goalc{--sx-ov-span:3}.sx-ov .sx-ov-life{grid-row:auto}.sx-ov .sx-ov-money{--sx-ov-span:4}.sx-ov .sx-ov-fi{--sx-ov-span:2}}
 .sx-ov-h{margin:0 0 12px;font-size:17px;font-weight:700;color:var(--text);line-height:1.3}
 .sx-ov-k{font-size:14px;font-weight:700;color:var(--muted);margin:0 0 4px}
 .sx-ov-k2{margin-top:16px}
@@ -745,14 +745,16 @@ html body #sections .sx-ov .sx-check{background:transparent;border:0;box-shadow:
 .sx-ov-gr{display:flex;justify-content:space-between;gap:10px;font-size:15px}.sx-ov-gr span{min-width:0;overflow-wrap:anywhere}.sx-ov-gr b{flex:none;font-size:14px;font-weight:600;color:var(--muted)}
 .sx-ov-bar{height:8px;border-radius:4px;background:var(--border);margin-top:6px;overflow:hidden}
 .sx-ov-bar i{display:block;height:100%;border-radius:4px;background:var(--flow1)}
-/* the life timeline: now, then the next dated milestones */
-.sx-ov-tl{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;position:relative}
-.sx-ov-tl::before{content:"";position:absolute;inset-inline:7%;top:9px;height:2px;border-radius:1px;background:linear-gradient(90deg,var(--sx-area-env),var(--flow1) 30%,var(--border))}
-.sx-ov-tl li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding-top:28px;min-width:0}
-.sx-ov-tl li i{position:absolute;top:2px;inset-inline-start:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:var(--card);border:2px solid var(--flow1);box-sizing:border-box}
+/* the life timeline: now, then the next dated milestones, down one line; the date stands at the end of its row */
+.sx-ov-time .sx-ov-h{margin-bottom:4px}
+.sx-ov-tl{list-style:none;margin:0;padding:0;position:relative}
+.sx-ov-tl::before{content:"";position:absolute;inset-inline-start:7px;top:16px;bottom:22px;width:2px;border-radius:1px;background:linear-gradient(180deg,var(--sx-area-env),var(--flow1) 30%,var(--border))}
+.sx-ov-tl li{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding-inline-start:30px;max-width:none!important}
+.sx-ov-tl li.sx-ov-now{min-height:32px}
+.sx-ov-tl li i{position:absolute;inset-inline-start:0;top:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:var(--sx-glass-solid);border:2px solid var(--flow1);box-sizing:border-box}
 .sx-ov-tl li.sx-ov-now i{background:var(--sx-area-env);border-color:var(--sx-area-env);box-shadow:0 0 0 5px color-mix(in srgb,var(--sx-area-env) 25%,transparent)}
-.sx-ov-tl li.sx-ov-end i{border:0;background:none;width:22px;height:22px;top:-4px;inset-inline-start:calc(50% - 6px);color:var(--sx-area-fun)}
-.sx-ov-tl b{font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.sx-ov-tl span{font-size:14px;color:var(--muted)}
+.sx-ov-tl li.sx-ov-end i{border:0;background:none;width:22px;height:22px;top:calc(50% - 11px);inset-inline-start:-3px;color:var(--sx-area-fun)}
+.sx-ov-tl b{font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.sx-ov-tl span{flex:none;font-size:14px;color:var(--muted);white-space:nowrap}
 /* quick capture */
 .sx-ov-caps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 html:root body #sections .sx-ov-capb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:10px 4px;border:1px solid var(--border);border-radius:14px;background:var(--cardAlt);box-shadow:none;color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
@@ -801,7 +803,7 @@ html body.gm-glass #dash>header.sx-glass.sx-glass{background:none!important;bord
 html body.gm-glass #dash>header.sx-glass::before{display:none}
 html body.gm-glass #dash>header.sx-glass .hdr-btn{pointer-events:auto;background:var(--sx-glass-solid)!important;border:1px solid var(--sx-glass-hair)!important;box-shadow:0 8px 24px -12px rgba(10,16,32,.5)!important}
 html body.gm-glass #sections .section.active.sx-ov{margin-top:-72px}
-body.gm-glass .sx-ov-hero{min-height:300px;padding:28px 12px 0}
+body.gm-glass .sx-ov-hero{min-height:272px;padding:28px 12px 0}
 body.gm-glass .sx-glass-clear :is(.sx-ov-hi,.sx-ov-date).sx-glass{border:0;box-shadow:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0;background:none}
 body.gm-glass .sx-glass-clear :is(.sx-ov-hi,.sx-ov-date).sx-glass::before{display:none}
 /* the light behind the words is the sky's own haze: one soft veil across the whole top, so no shape ever shows */

@@ -57,7 +57,7 @@ setTimeout(() => {
     ok("each area's score is shown once on the page, on its tile", !d.querySelector(".sx-ov-lbars") && d.querySelectorAll(".sx-ov-area").length === known.length);
     // the vital few first, the four opened now and then under one line, nothing lost
     const seq = [...d.querySelectorAll("#sections .sx-ov > *")].map((x) => (/sx-ov-(hero|areas|focus|life|week|cap|money|fi|goalc|time|more)\b/.exec(x.className) || [])[1]).filter(Boolean).join();
-    ok("the first screen holds the next step, the life score, the week and the capture, in that order", seq === "hero,areas,focus,life,week,cap,money,fi,goalc,time,more", seq);
+    ok("the first screen holds the next step, the life score, the week and what is coming, in that order", seq === "hero,areas,focus,life,week,time,money,fi,goalc,cap,more", seq);
     const more = d.querySelector("details.sx-ov-more");
     ok("priorities, energy, family office and legacy fold under one line", !!more && !more.open && more.querySelectorAll(".sx-ov-more-g > section").length === 4 && !!more.querySelector(".sx-ov-mx") && !!more.querySelector(".sx-ov-te"), more && more.querySelectorAll("section").length);
     more.open = true; more.dispatchEvent(new w.Event("toggle")); w.renderAll();
