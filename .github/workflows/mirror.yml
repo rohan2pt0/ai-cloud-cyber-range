@@ -4,10 +4,7 @@
 # and GITLAB_MIRROR_PATH (a secret or a repository variable, for example user/securax). Without both: one line, success.
 name: mirror
 on:
-  push:
-    branches: [main]
-  schedule:
-    - cron: "37 2 * * *"
+  # by hand only since 2026-12-25: its token expires and must be renewed by a person; code-copy.yml is the second home that needs nobody
   workflow_dispatch:
 permissions:
   contents: read

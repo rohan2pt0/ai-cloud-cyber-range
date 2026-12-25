@@ -48,11 +48,36 @@ machine only when it says the exact sentence. It carries no cookie and no data, 
 - A machine reachable only over **Tailscale** looks down from a device that is not on your tailnet. That is correct: you could
   not use it from there either.
 
+## 1b. The whole picture: people, accounts, machines, software (measured 2026-12-25)
+
+Found by asking what really happened this week, not what was designed. Worst first: what is lost × how likely.
+
+| If this is gone | What stops | Second way | Still one? |
+|---|---|---|---|
+| **Your main e-mail account and phone number** | Everything: GitHub, Microsoft, Cloudflare and the bank all reset through them | A second passkey or security key, printed recovery codes, a recovery contact | **Yes, the largest one. Only you can close it** |
+| **You** (ill, travelling, or worse) | Decisions, payments, renewals; your family cannot find the policies | The emergency page in the Life OS, given to one trusted person | **Yes, until it is filled in and handed over** |
+| **Your laptop** (down today) | The estate, and whatever is only in its `vault/` | The Life OS needs no laptop; a second node for the estate | **Yes** for the vault, until `./securax backup offsite` has run |
+| **Your phone** | The Life OS on it | An encrypted copy in your OneDrive, opened as a test every month; moving by a code | No, once Backups says "Healthy" |
+| **GitHub** (account locked, or down) | Code, builds, releases | `code-copy.yml`: every branch and tag, encrypted, on Cloudflare, restored as a test every day | No |
+| **Cloudflare** | The live app's address, the copy above, two keys | Installed apps work offline; GitHub holds the code; a page there says what is down | Partly: a new visitor waits |
+| **Claude** (limit, price, outage) | Most of the building: 60 of this month's 64 commits | Open models on GitHub, green changes merge by themselves, outages retried by themselves | **Yes in practice:** GitHub holds keys for two providers and both are out; adding the free Gemini key closes it |
+| **One AI provider** | A build | The next one on the ladder, which now also reads a key's own cap | No, with three or more keys |
+| **A download server** (npm, PyPI, a schema host) | A check fails though the code is right | `retry-outage.yml` asks once more; pinned versions | No |
+| **Internet at home** | Sign-in and sync | The Life OS works offline; the phone's own data | No |
+| **Database, operating system, browser** | One node's chats and registers | The Life OS uses none of the estate's databases; it runs in any current browser | Chat history only (below) |
+
+**Only you can do these, in this order, about 20 minutes, from a phone:**
+
+1. **Your e-mail account:** add a second passkey or security key, and print the recovery codes. Do the same for GitHub, Microsoft and Cloudflare.
+2. **A Gemini key for the builders:** GitHub, Settings, Secrets and variables, Actions, new secret `GEMINI_API_KEY`. It is free, and it lets building go on without Claude.
+3. **The emergency page:** fill it in and give it to one person you trust.
+4. **When the laptop is back:** `./securax backup offsite`, once.
+
 ## 2. The register: every layer, what it was, what it is, what is still one
 
 | Layer | Was | Now | Still one? | Next |
 |---|---|---|---|---|
-| **Command Center page** | Served by one machine | Hosted with the site; each device keeps a copy; the door finds a live machine | The static host (GitHub Pages). A device that has opened it once still has its copy | A second static host: the Cloudflare Pages steps in docs.yml, live once the two Cloudflare secrets are set |
+| **Command Center page** | Served by one machine | Hosted on GitHub Pages and Cloudflare Pages; each device keeps a copy; the door finds a live machine | No | — |
 | **Life OS and Vantage** | One laptop | Hosted, on-device copy, your encrypted OneDrive copy, and node-to-node sync | No | — |
 | **Gateway (the AI front)** | One machine | Stateless: any node answers (active-active) | No, once you have two nodes | — |
 | **Chat history** | One node's database | Per node | **Yes**: a conversation lives on the node it started on | A shared database with a standby (doc 86) |
@@ -62,9 +87,9 @@ machine only when it says the exact sentence. It carries no cookie and no data, 
 | **The way in** | One tunnel | Cloudflare tunnel **and** Tailscale, independent of each other | No | — |
 | **Passwords** | One vault | One vault on the always-on machine; the apps keep an offline copy | **Yes, accepted** (review 2027-01-31) | A standby |
 | **Backups** | The laptop | Each node, your OneDrive, and the dormant cloud seed banks | The cloud banks are not applied yet (doc 29) | First live apply, dated in the queue |
-| **The code and releases** | GitHub | GitHub, plus a private GitLab mirror pushed by CI (`mirror.yml`) once you add its secrets | **Yes** until the mirror is on | In the queue, waiting for you |
+| **The code and releases** | GitHub | GitHub, and an encrypted copy of every branch and tag on Cloudflare, made and restored as a test every day (`code-copy.yml`). To open it: `python3 code_copy.py restore ADDRESS FOLDER` with `CODE_COPY_KEY` from your Cloudflare project settings | No | — |
 | **The domain** | github.io | github.io today; your own domain not live | Adding a domain adds a DNS dependency; keep both | — |
-| **Where the apps live in the browser** | One shared origin (`rohan2pt0.github.io`), with no security headers (GitHub Pages ignores `_headers`) | Header rules for the apps are written (`website/_headers`) | **Yes**: every Pages site on the account shares this origin's storage | An origin of their own on a host that reads the headers, dated in the queue |
+| **Where the apps live in the browser** | One shared origin, with no security headers | Their own origin on Cloudflare Pages, with headers | No | — |
 | **You, and the assistant** | You, and one paid assistant | A runbook, `./securax why`, `./securax next`, `./securax ask` on free keys | **Yes** for decisions only you can make | The emergency sheet in the Life OS |
 
 **Be careful with one claim.** The reference estate (a laptop, a server, a cloud instance) has no unaccepted critical single
@@ -102,7 +127,7 @@ Both are built and sleep until you add their secrets; without them each run logs
 - **The site** also goes to **Cloudflare Pages** (project `securax`, made by the workflow on its first run) from the same built folder as GitHub Pages (`.github/workflows/docs.yml`).
 - **The site, a second time, with no secret:** the GitLab mirror builds it again on **GitLab Pages** (`.gitlab-ci.yml`, job `pages`: the same `bash website/build.sh`, the same files as GitHub Pages). Its address is `https://<namespace>.gitlab.io/<project>/`; put it in `brand.env` as `SECOND_HOST_URL`, and the Command Center door and the Life OS Menu offer it. **One owner step:** the GitLab project is private, so set Settings > General > Visibility > Pages to **Everyone**, or the second address asks for a GitLab login.
 - **Drill, GitHub unreachable:** open the second address; the installed apps keep working from their cache.
-- **The code** goes to a private **GitLab** project, all branches and tags, on every push to main and once a day (`.github/workflows/mirror.yml`). This is the always-on path. The laptop mirror (`./securax continuity mirror setup`, doc 84) is the fallback.
+- **The code** goes to Cloudflare, encrypted, once a day (`code-copy.yml`); nothing to set up. The older **GitLab** mirror (`.github/workflows/mirror.yml`) runs only by hand since its token expired on 2026-12-25: a second home that needs a person every year is not a second home. The laptop mirror (`./securax continuity mirror setup`, doc 84) is the fallback.
 
 Your four steps, about ten minutes:
 

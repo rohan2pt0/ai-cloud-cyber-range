@@ -2675,8 +2675,8 @@
       "ask": "The second home for the code (private GitLab mirror)",
       "added": "2026-10-20",
       "due": "2026-12-02",
-      "state": "waiting-owner",
-      "next": "2026-12-25: GitLab refuses the token since today (it worked to 24 December), so it expired, as every token does. End the yearly chore: when the owner next has ten minutes, use an SSH deploy key with write access instead (it does not expire): the workflow pushes over SSH when GITLAB_MIRROR_KEY is set. Until then the second copy is one day old and ageing. Before: built 2026-11-24: .github/workflows/mirror.yml pushes every branch and tag daily and on each push to main; the owner makes a blank private GitLab project, a token with write_repository and adds the secrets GITLAB_MIRROR_TOKEN and GITLAB_MIRROR_PATH (doc 131); the laptop mirror (doc 74) stays the fallback",
+      "state": "done",
+      "next": "superseded 2026-12-25 by code-copy.yml (encrypted, on Cloudflare, restored as a test every day, no token to renew). Earlier: 2026-12-25: GitLab refuses the token since today (it worked to 24 December), so it expired, as every token does. End the yearly chore: when the owner next has ten minutes, use an SSH deploy key with write access instead (it does not expire): the workflow pushes over SSH when GITLAB_MIRROR_KEY is set. Until then the second copy is one day old and ageing. Before: built 2026-11-24: .github/workflows/mirror.yml pushes every branch and tag daily and on each push to main; the owner makes a blank private GitLab project, a token with write_repository and adds the secrets GITLAB_MIRROR_TOKEN and GITLAB_MIRROR_PATH (doc 131); the laptop mirror (doc 74) stays the fallback",
       "rre": [
         5,
         4,
@@ -4104,7 +4104,7 @@
       "added": "2026-11-23",
       "due": "2026-11-30",
       "state": "waiting-owner",
-      "next": "The owner adds two free repository secrets, GEMINI_API_KEY (the same free Google AI Studio key) and OPENROUTER_API_KEY, under Settings, Secrets and variables, Actions; then autobuild.yml passes all three keys to the ladder (slice 3 of builder-no-money-spof)"
+      "next": "MEASURED 2026-12-25: GitHub has only the Go and DeepSeek keys and both are out (Go until its weekly reset, DeepSeek at minus 6 cents), so no open model has built anything since 24 December 08:03 UTC. Gemini answers with the key used in cloud sessions: adding GEMINI_API_KEY as a repository secret starts the builders again, free. The owner adds two free repository secrets, GEMINI_API_KEY (the same free Google AI Studio key) and OPENROUTER_API_KEY, under Settings, Secrets and variables, Actions; then autobuild.yml passes all three keys to the ladder (slice 3 of builder-no-money-spof)"
     },
     {
       "id": "builder-rung-share",

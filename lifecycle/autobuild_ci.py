@@ -403,8 +403,13 @@ def allowance(env: dict | None = None, http=_http) -> dict:
         d = json.loads(cr)["data"]
         left = float(d.get("total_credits") or 0) - float(d.get("total_usage") or 0)
         out[OR_PROVIDER] = {"ok": left >= 0.5, "why": f"credit left: ${left:.2f}" + ("" if left >= 0.5 else " (buy credit, or only free models answer)")}
+        # credit on the account is not enough: the key has its own monthly cap (2026-12-25: $7 of credit, $0 left on the key)
+        k = {} if left < 0.5 else json.loads(http(OR_BASE + "/key", env, None, {"Authorization": "Bearer " + env.get("OPENROUTER_API_KEY", "placeholder")}))["data"]
+        if k.get("limit_remaining") is not None and float(k["limit_remaining"]) < 0.5:
+            out[OR_PROVIDER] = {"ok": False, "why": f"the key's own cap is used up: ${float(k['limit_remaining']):.2f} of ${float(k.get('limit') or 0):.2f} left ({k.get('limit_reset') or 'no'} reset)"}
     except (ValueError, KeyError, TypeError):
-        out[OR_PROVIDER] = {"ok": False, "why": "no answer about credit: " + cr[:120]}
+        if OR_PROVIDER not in out:
+            out[OR_PROVIDER] = {"ok": False, "why": "no answer about credit: " + cr[:120]}
     out[GEMINI_PROVIDER] = _gemini_allowance(env, http)
     out[DS_PROVIDER] = _deepseek_allowance(env, http)
     return out
