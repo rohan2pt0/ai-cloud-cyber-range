@@ -1111,6 +1111,22 @@ window.SECURAX_FEATURES = {
    "shows": "the Life OS: More, Find work, and Career",
    "light": "green",
    "guide": "https://securax.pages.dev/docs/securax/49-CAREER-COMPASS/"
+  },
+  {
+   "id": "lifeos-best-odds",
+   "group": "Your own tools",
+   "icon": "compass",
+   "name": "Beat the odds, in the Life OS",
+   "what": "Lawful routes past a crowd, from official numbers: for a medical seat in Maharashtra, where your marks stood in 2026, every extra seat your family is truly entitled to and how many marks it is worth, where your mock tests are heading, and how to choose a class; for a child, which sport to try now and next, worked back from the job rules, the crowd, the cost and your home's budget. All worked out on your device.",
+   "cmd": "./securax open",
+   "path": "/index.html",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-25",
+   "outcome": "You stop guessing: you see which claims and choices really move the odds, which popular tricks do not, and the one plan to follow.",
+   "shows": "the Life OS: More, Beat the odds",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/49-CAREER-COMPASS/"
   }
  ]
 };

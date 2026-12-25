@@ -61,8 +61,28 @@ Plan anchors: `N` notice given, `L` last day, `J` joining day; the number is day
 
 What it does not do: sign in to a portal, press Submit, pay, or fetch from DigiLocker (that needs a registered partner organisation; queue `dpi-partner-route`). The job lists are mostly technology and finance employers. The threat model is `find-work`.
 
+## Beat the odds
+
+**More, then Beat the odds** answers two questions with official numbers and code, not AI.
+
+**A medical seat in Maharashtra.** The closing ranks are counted from the State CET Cell's own 2026 allotment lists for government-run colleges (rounds 1 and 3) and private ones (to stray round 2). The app places a score or rank on them, then shows only the extra claims the family says are true (EWS, defence, hilly area, Karnataka border), each with its papers and what it was worth. In 2026, for an Open candidate:
+
+| Claim | Last rank after round 3 | Worth about |
+|---|---|---|
+| Open, no extra claim | 51,356 | |
+| Hilly area | 57,884 | 6 marks |
+| EWS | 77,272 | 24 marks |
+| Parent ex-defence (D1) | 1,16,420 | 40 marks |
+
+Marks are estimates: the official lists give ranks only. A mock-test line shows where the scores are heading, at half the present pace and with a range.
+
+**A sport for a child.** Six sports are ordered by age, crowd, posts seen in 2026 notices, cost and what they give for life. The weights are a rule of thumb. Spending is held to a tenth of what the home has left each month, or a twentieth until savings cover six months.
+
+A route is shown only when an official rule supports it, and the screen says plainly that a false certificate loses the seat and can be a crime.
+
 ## Proof
 
+- `guiding-map/tests/test_best_odds.js`: the ranks, each route's worth, the mock line, the child's plan, and no Indian rule shown elsewhere.
 - `guiding-map/tests/test_find_work.js`: the resume, the match, hostile job lists, the form filler, the tracker and each situation's verdict.
 
 - `guiding-map/tests/test_career_anyone.js`: six very different people, nothing India-only elsewhere, the file loads and bad files are refused, ticks are kept, and no ladder can be hard-coded.

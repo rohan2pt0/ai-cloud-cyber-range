@@ -9611,6 +9611,7 @@
     stack: '<path d="M12 4l8 4-8 4-8-4z"/><path d="M4 12l8 4 8-4"/><path d="M4 16l8 4 8-4"/>',
     life: '<path d="M12 20s-7-4.5-7-9a4 4 0 017-2 4 4 0 017 2c0 4.5-7 9-7 9z"/>',
     career: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>',
+    odds: '<path d="M4 20l5-7 4 4 7-11"/><path d="M15 6h5v5"/>',
     work: '<rect x="3" y="7" width="13" height="11" rx="2"/><path d="M7 7V5h5v2"/><circle cx="16.5" cy="16" r="3.5"/><path d="M19 18.5L21.5 21"/>',
     prop: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-6h4v6"/>',
     ops: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
@@ -9772,7 +9773,7 @@
   // Life areas for the More sheet (2026-12-10): short plain headings, every other screen in exactly one.
   var MORE_GROUPS = [["Money", ["money", "growth", "career", "work"]], ["Protection", ["risk", "deadlines", "cal"]],
     ["Goals & growth", ["wheel", "plan", "score", "all", "commit", "systems", "stack", "guide", "book", "map", "life"]],
-    ["Family", ["kids", "breaks"]], ["Home", ["prop"]], ["Settings & data", ["ops", "arch"]]];
+    ["Family", ["kids", "odds", "breaks"]], ["Home", ["prop"]], ["Settings & data", ["ops", "arch"]]];
   var _mfShown = [];
   window.gmMoreFind = function (q) {
     var sh = document.querySelector("#gmMoreSheet .sh"), out = document.getElementById("gmMoreHits");
@@ -16040,7 +16041,7 @@
     var today = TABS.filter(function (t) { return t[0] === "today"; });
     var map = TABS.filter(function (t) { return t[0] === "map"; });
     TABS.length = 0;
-    today.concat([["inbox", "Inbox"], ["deadlines", "Deadlines"], ["ask", "Ask"], ["guide", "Guides"], ["stack", "Stack"], ["systems", "Systems"], ["life", "Life Map"], ["breaks", "Breaks"], ["career", "Career"], ["work", "Find work"],
+    today.concat([["inbox", "Inbox"], ["deadlines", "Deadlines"], ["ask", "Ask"], ["guide", "Guides"], ["stack", "Stack"], ["systems", "Systems"], ["life", "Life Map"], ["breaks", "Breaks"], ["career", "Career"], ["work", "Find work"], ["odds", "Beat the odds"],
       ["prop", "Property"], ["ops", "Ops"]]).concat(map).concat(keep)
       .forEach(function (t) { TABS.push([t[0], t[1].replace(/^[^A-Za-z0-9]+/, "")]); });   // plain words in the tab bar: no emoji
   }
@@ -16075,6 +16076,7 @@
     else if (curTab === "life") { box.innerHTML = window.gmCalmTabHTML ? window.gmCalmTabHTML("life", lifeMapHTML()) : lifeMapHTML(); }
     else if (curTab === "breaks") { box.innerHTML = breaksHTML(); }
     else if (curTab === "career") { box.innerHTML = window.gmCalmTabHTML ? window.gmCalmTabHTML("career", careerHTML()) : careerHTML(); }
+    else if (curTab === "odds") { box.innerHTML = window.gmOddsHTML(); }
     else if (curTab === "work") { box.innerHTML = window.gmSeekHTML(); }
     else if (curTab === "prop") { box.innerHTML = propHTML(); }
     else if (curTab === "today" && calmOn()) { box.innerHTML = calmTodayHTML(); }
@@ -22566,6 +22568,159 @@
       + ".gm-cs section{margin:12px 0;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font-size:15px;line-height:1.5}.gm-cs h4{display:flex;align-items:center;gap:8px;margin:0 0 6px!important}.gm-cs h4 i{flex:0 0 24px;height:24px;border-radius:50%;background:var(--text);color:var(--card);font:700 13px/24px inherit;font-size:13px;font-style:normal;text-align:center}.gm-cs p{margin:4px 0}.gm-cs ul,.gm-cs ol{margin:4px 0;padding-inline-start:20px}.gm-cs li{margin:5px 0}"
       + ".gm-cs-w>div{display:grid;grid-template-columns:minmax(0,1fr) 42%;gap:10px;align-items:center;margin:7px 0}.gm-cs-w b{display:block;height:10px;border-radius:5px;background:var(--cardAlt);overflow:hidden}.gm-cs-w b i{display:block;height:100%;border-radius:5px;background:var(--amber)}.gm-cs-w [data-have=true] b i{background:var(--green)}.gm-cs-l a{display:flex;flex-direction:column;justify-content:center;min-height:48px;color:var(--text);text-decoration:none;border-bottom:1px solid var(--border)}"
       + "#gmCvPrint{display:none}@media print{#gmCvPrint .gm-cs{columns:2;column-gap:8mm}#gmCvPrint .gm-cs h3,#gmCvPrint .gm-cs h3+p{column-span:all}#gmCvPrint .gm-cs section{break-inside:avoid;background:#fff;color:#000;border-color:#999;margin:0 0 4mm;font-size:9.5pt}#gmCvPrint .gm-cs *{color:#000;print-color-adjust:exact;-webkit-print-color-adjust:exact}#gmCvPrint .gm-cs h4 i{background:#000;color:#fff}html.gm-cvp body>*:not(#gmCvPrint){display:none!important}html.gm-cvp,html.gm-cvp body{background:#fff!important;height:auto!important;overflow:visible!important}html.gm-cvp #gmCvPrint{display:block;color:#000;font:10.5pt/1.4 Arial,Helvetica,sans-serif}#gmCvPrint h1{font-size:18pt;margin:0}#gmCvPrint h2{font-size:12pt;margin:10pt 0 3pt;border-bottom:1px solid #000}#gmCvPrint h3{font-size:10.5pt;margin:6pt 0 0;break-after:avoid}#gmCvPrint p{margin:2pt 0}#gmCvPrint ul{margin:2pt 0;padding-left:14pt}@page{size:A4;margin:16mm}}";
+    document.head.appendChild(st);
+  } catch (e) {}
+})();
+/* ── Beat the odds (owner 2026-12-25): the lawful ways round the worst of a crowd, worked out from official numbers ─────────
+   Two questions families lose years to: "can we get a medical seat, and what is our best route?" and "which sport is worth it
+   for my child?". Code compares the person's own facts with what really happened; no AI, nothing leaves the device.
+   - The closing ranks are counted from the State CET Cell's own 2026 allotment lists (MBBS, Maharashtra; rounds 1 and 3, and
+     the later stray rounds). The row totals match the Cell's: 10,509 and 11,340. Only totals are kept, no candidate's data.
+   - A route is shown only when the rule behind it is written down officially, with the papers it needs. Each one is a right the
+     rules give to people it is true for. A false certificate loses the seat and can be a crime: the screen says so.
+   - Next year moves. Every figure is dated, and the answer is a range, never a promise.
+   Stored in gm_odds. Held by tests/test_best_odds.js. */
+(function () {
+  "use strict";
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  var KEY = "gm_odds";
+  function G(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined || typeof v !== typeof d ? d : v; } catch (e) { return d; } }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function num(v) { v = +String(v == null ? "" : v).replace(/[^\d.]/g, ""); return isFinite(v) ? v : 0; }
+  function state() { var s = G(KEY, {}); s.is = s.is && typeof s.is === "object" ? s.is : {}; return s; }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} if (window.renderAll) renderAll(); }
+  function local() { try { return window.gmRegionIN ? window.gmRegionIN() : false; } catch (e) { return false; } }
+  function money(n) { return typeof window.gmRs === "function" ? window.gmRs(n) : String(Math.round(n)); }
+  function n0(n) { return Math.round(n).toLocaleString(local() ? "en-IN" : undefined); }
+
+  // Last rank to get a government-run MBBS seat in Maharashtra, NEET UG 2026: [round 1, round 3, seats after round 3]. w: seats for women.
+  window.GM_MBBS_MH = { year: 2026, src: "https://medical2026.mahacet.org/NEET-UG-2026/login",
+    g: { OPEN: [47413, 51356, 714], OBC: [52299, 53341, 505], SEBC: [52002, 57212, 277], EWS: [74455, 77272, 308], SC: [143965, 150946, 401], ST: [313452, 317343, 215], VJA: [82570, 84296, 91], NTB: [105853, 126748, 76], NTC: [61430, 65905, 105], NTD: [49390, 51891, 54] },
+    w: { OPEN: [46354, 51030, 349], OBC: [52023, 56572, 252], SEBC: [56470, 63953, 135], EWS: [74250, 76558, 145], SC: [143523, 150583, 188], ST: [311553, 316311, 102] },
+    h: { OPEN: [50803, 57884, 27], OBC: [50476, 56512, 16], SEBC: [44203, 50768, 11], EWS: [82607, 82607, 11], SC: [166957, 166957, 13], ST: [313025, 319077, 7], VJA: [103071, 103071, 4], NTB: [98134, 98134, 3], NTC: [51152, 51152, 3], NTD: [16634, 32841, 1] },
+    d: { D1: [109209, 116420, 84], D2: [116692, 130609, 28], D3: [82844, 93665, 28] }, mkb: [50051, 79814, 6],
+    p: [112307, 172724, 299199] };   // private colleges, seats open to all: the rank by which 99 in 100 such seats had gone, in rounds 1 and 3 and after stray round 2
+  // NEET 2026 marks beside ranks, from reported cutoffs matched to the official ranks. About, never exact.
+  var MARKS = [[720, 1], [538, 47413], [534, 51356], [529, 56572], [522, 63953], [510, 77272], [459, 150946], [383, 317343], [114, 1200000]];
+  window.gmOddsRank = function (marks) { var i; marks = Math.max(114, Math.min(720, marks)); for (i = 1; i < MARKS.length; i++) if (marks >= MARKS[i][0]) { var a = MARKS[i - 1], b = MARKS[i], t = (a[0] - marks) / (a[0] - b[0]); return Math.round(a[1] + (b[1] - a[1]) * t); } return 1200000; };
+  window.gmOddsMarks = function (rank) { var i; for (i = 1; i < MARKS.length; i++) if (rank <= MARKS[i][1]) { var a = MARKS[i - 1], b = MARKS[i], t = (rank - a[1]) / (b[1] - a[1]); return Math.round(a[0] - (a[0] - b[0]) * t); } return 114; };
+  var CATS = [["OPEN", "Open"], ["EWS", "EWS"], ["OBC", "OBC"], ["SEBC", "SEBC"], ["SC", "SC"], ["ST", "ST"], ["VJA", "VJ-A"], ["NTB", "NT-B"], ["NTC", "NT-C"], ["NTD", "NT-D"]];
+  function catName(c) { return (CATS.filter(function (x) { return x[0] === c; })[0] || ["", c])[1]; }
+
+  // ── Where you stand, and every lawful route that is really open to you, by how many marks it is worth. Pure. ──
+  window.gmOddsMbbs = function (f) {
+    var D = window.GM_MBBS_MH, cat = D.g[f.cat] ? f.cat : "OPEN", is = f.is || {}, best = function (c) { return Math.max(D.g[c][1], is.girl && D.w[c] ? D.w[c][1] : 0); };
+    var base = Math.max(best("OPEN"), best(cat)), rank = f.rank || (f.marks ? window.gmOddsRank(f.marks) : 0), out = [];
+    var add = function (id, last, seats, t, why, papers, src, small) { out.push({ id: id, last: last, seats: seats, gain: window.gmOddsMarks(base) - window.gmOddsMarks(last), t: t, why: why, papers: papers, src: src, small: !!small }); };
+    if (cat === "OPEN" && is.ews) add("ews", best("EWS"), D.g.EWS[2], "Claim the EWS seats", "For families outside SC, ST, OBC, SEBC and NT with a yearly income under \u20b98 lakh and within the asset limits. It is easy to miss.", "EWS certificate for this year from the Tehsildar, before registration.", D.src);
+    [["d1", "D1", "A parent who served in the defence forces"], ["d2", "D2", "A parent serving in the defence forces"], ["d3", "D3", "A parent in defence, posted or transferred here"]].forEach(function (x) { if (is[x[0]]) add(x[0], D.d[x[1]][1], D.d[x[1]][2], "Claim the defence seats (" + x[1] + ")", x[2] + ". The exact class is in the brochure, Annexure C.", "The defence certificate in the brochure\u2019s own format.", D.src); });
+    if (is.hilly) { var hl = Math.max(D.h.OPEN[1], D.h[cat][1]); add("hilly", hl, D.h.OPEN[2] + (cat === "OPEN" ? 0 : D.h[cat][2]), "Claim the hilly-area seats", "3% of government seats. True for you only if a parent is domiciled in a village on the official hilly list, and the SSC or HSC is passed from a school in that hilly area, or at the most in that taluka.", "Hilly-area (Dongari) certificate, the parent\u2019s domicile for that village, and the school papers.", "https://medical2026.mahacet.org/NEET-UG-2026/instructions-downloadFile/Notice%20No.02_Required%20Document%20for%20Admission%20(1).pdf", true); }
+    if (is.mkb) add("mkb", D.mkb[1], D.mkb[2], "Claim the border-area seats", "For Marathi speakers from the listed villages on the Karnataka border.", "Domicile for that village from Karnataka, and a school certificate that the mother tongue is Marathi.", D.src, true);
+    out = out.filter(function (r) { return r.last > base && r.gain >= 1; }).sort(function (a, b) { return b.last - a.last; });
+    var top = out[0] ? Math.max(base, out[0].last) : base, st = !rank ? "" : rank <= D.g[cat][0] || rank <= D.g.OPEN[0] ? "in" : rank <= base * 0.97 ? "likely" : rank <= top ? "edge" : rank <= D.p[0] ? "private" : rank <= D.p[2] ? "late" : "out";
+    return { rank: rank, base: base, top: top, routes: out, st: st, need: window.gmOddsMarks(base), needTop: window.gmOddsMarks(top), have: rank ? (f.marks || window.gmOddsMarks(rank)) : 0, cat: cat };
+  };
+  // A line through the person's own mock scores: where it points by the exam, held back, because gains slow down near the top. Pure.
+  window.gmOddsTrend = function (scores, weeks) {
+    var y = scores.filter(function (v) { return v >= 0 && v <= 720; }), n = y.length; if (n < 4) return null;
+    var mx = (n - 1) / 2, my = y.reduce(function (a, b) { return a + b; }, 0) / n, sxy = 0, sxx = 0; y.forEach(function (v, i) { sxy += (i - mx) * (v - my); sxx += (i - mx) * (i - mx); });
+    var m = sxy / sxx, sd = Math.sqrt(y.reduce(function (a, v, i) { var e = v - (my + m * (i - mx)); return a + e * e; }, 0) / Math.max(1, n - 2)), last = my + m * mx, w = Math.min(52, Math.max(0, weeks || 0)), at = last + m * w * 0.5;   // one mock a week; half the pace
+    var c = function (v) { return Math.round(Math.max(0, Math.min(720, v))); }, wide = Math.max(12, 1.5 * sd) + w * 0.6; return { now: c(last), pace: Math.round(m * 10) / 10, at: c(at), lo: c(at - wide), hi: c(at + wide) };
+  };
+
+  // ── A sport for a child: what is worth it, worked back from the job rule ──
+  // start: a sensible age to begin; first: the first age that can count in contests; crowd: 1 empty .. 5 full; cost: 1 low .. 5 high; jobs: posts seen in 2026 notices; life: how much it gives a child for life (2: it can save one)
+  window.GM_SPORTS = [
+    { id: "swim", n: "Swimming", start: 4, first: 9, crowd: 3, cost: 2, jobs: 2, life: 2, why: "Many events, so many chances: four strokes, medley and relays at different distances. It also keeps a child safe in water for life.", know: "A few minutes of pool time a week is not enough later: ask how near a 25 or 50 m pool with a coach is." },
+    { id: "fence", n: "Fencing (talwarbaji)", start: 7, first: 10, crowd: 1, cost: 3, jobs: 2, life: 0, why: "Small field and three weapons (foil, \u00e9p\u00e9e, sabre). About 600 fencers were expected at a recent senior nationals, against 16,000 at shooting\u2019s. SSB alone listed 10 fencing posts in 2026.", know: "Fewer employers list it than athletics or hockey, and good coaches are few: check for a club within 30 minutes before buying a kit (about \u20b910,000)." },
+    { id: "gym", n: "Gymnastics", start: 4, first: 8, crowd: 3, cost: 2, jobs: 3, life: 1, why: "The best base for every other sport at this age: balance, strength and courage. Income Tax Gujarat listed 6 posts in 2026.", know: "The top level starts early and is hard on the body. As a base, once or twice a week is plenty." },
+    { id: "ath", n: "Running, jumping, throwing", start: 5, first: 10, crowd: 5, cost: 1, jobs: 4, life: 1, why: "Costs almost nothing, and has the most posts: 8 in the same notice.", know: "Very crowded in running. Throws, hurdles, walks and pole vault are far less so." },
+    { id: "shoot", n: "Rifle or pistol shooting", start: 10, first: 10, crowd: 5, cost: 5, jobs: 2, life: 0, why: "India is strong at it, and it rewards calm more than size.", know: "The crowd is no longer small: a record 16,000 and more at the 2025 nationals. The national body allows contests in air weapons only from age 10. An own rifle can cost \u20b92.5 to 4 lakh; coaching about \u20b95,000 to 9,000 a month." },
+    { id: "row", n: "Rowing, kayaking and canoeing", start: 11, first: 13, crowd: 2, cost: 3, jobs: 1, life: 0, why: "A natural next step for a child who swims well and lives near water.", know: "Only where there is a lake or a river club. We found no 2026 count of players or posts, so check both." }
+  ];
+  window.gmOddsSport = function (f) {
+    var age = f.age, cap = f.budget;
+    return window.GM_SPORTS.map(function (s) {
+      var wait = Math.max(0, s.start - age), late = Math.max(0, age - s.start - 6), cost = [0, 1000, 2500, 4000, 6000, 9000][s.cost], over = cap > 0 && cost > cap, sc = (6 - s.crowd) * 9 + s.jobs * 7 + s.life * 8 - s.cost * 4 - late * 5 - (over ? 18 : 0) - (f.both && s.cost > 3 ? 4 : 0);
+      return { s: s, wait: wait, score: sc, over: over, cost: cost };
+    }).sort(function (a, b) { return b.score - a.score; });
+  };
+  // What a family can spend on it without strain: never from savings or a loan, a tenth of what is left over at most.
+  function homeFacts() {
+    var P = window.P && !window.P.example ? window.P : null, o = { known: false, both: false, budget: 0, months: 0 }, c = {}; if (!P) return o;
+    try { c = window.gmCareerFacts ? window.gmCareerFacts() || {} : {}; } catch (e) {}
+    var left = 0, pay = 0; try { var r = window.gmRunway ? window.gmRunway("me") : null; if (r) o.months = r.gapM > 0 ? r.liquid / r.gapM : 99; pay = num(P.inc) + (typeof window.gmPartner === "function" ? num(window.gmPartner(P).net) : 0); left = pay - (r && r.real ? num(r.real.total) : num(P.exp)); o.both = typeof window.gmPartner === "function" && num(window.gmPartner(P).net) > 0; } catch (e) {}
+    if (pay > 0) { o.known = true; o.budget = Math.max(0, Math.round(left * (o.months >= 6 ? 0.1 : 0.05) / 100) * 100); } return o;
+  }
+  function ageOf(dob) { var t = Date.parse(dob); return isNaN(t) ? null : Math.max(0, Math.floor((Date.now() - t) / 315576e5 * 10) / 10); }
+
+  // ── Acts ──
+  window.gmOddsTab = function () { window.goTab("odds"); };
+  window.gmOddsMode = function (m) { var s = state(); s.mode = m === "sport" ? "sport" : "seat"; save(s); };
+  window.gmOddsCat = function (c) { var s = state(); if (window.GM_MBBS_MH.g[c]) { s.cat = c; if (c !== "OPEN") delete s.is.ews; } save(s); };
+  window.gmOddsIs = function (k) { if (FACTS.some(function (x) { return x[0] === k; })) { var s = state(); if (s.is[k]) delete s.is[k]; else s.is[k] = 1; save(s); } };
+  window.gmOddsSet = function (k, v) {
+    var s = state(); if (k === "score") { var n = num(v); s.marks = n > 0 && n <= 720 ? n : 0; s.rank = n > 720 ? Math.min(2500000, n) : 0; }
+    else if (k === "mocks") s.mocks = String(v).split(/[^\d]+/).map(Number).filter(function (x) { return x > 0 && x <= 720; }).slice(-30);
+    else if (k === "weeks") s.weeks = Math.min(150, num(v)); else if (k === "age") s.age = Math.min(25, num(v)); else if (k === "budget") s.budget = Math.min(1e6, num(v)); else return; save(s);
+  };
+  document.addEventListener("change", function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute("data-odds"); if (k) window.gmOddsSet(k, e.target.value); });
+  var FACTS = [["girl", "The candidate is a girl"], ["ews", "Family income under \u20b98 lakh, no other category"], ["d1", "A parent is ex-defence"], ["d2", "A parent is serving in defence"], ["hilly", "A parent\u2019s home village is on the hilly list"], ["mkb", "From a listed village on the Karnataka border"]];
+
+  // ── The screen ──
+  var chip = function (gm, arg, label, on) { return '<button type="button" class="gm-chip-q" aria-pressed="' + !!on + '" data-gm="' + gm + '" data-arg="' + esc(arg) + '">' + esc(label) + '</button>'; };
+  function fold(t, line, body) { return '<details class="gm-calm-grp"><summary>' + esc(t) + ' <span class="gm-calm-sum">\u00b7 ' + esc(line) + '</span></summary><div class="gm-calm-in">' + body + '</div></details>'; }
+  function card(k, t, why, more) { return '<div class="gm-calm-next gm-t2-card"><div class="gm-t2-k">' + esc(k) + '</div><div class="gm-t2-t">' + esc(t) + '</div><div class="gm-t2-why">' + esc(why) + '</div>' + (more || "") + '</div>'; }
+  function scale(r) {   // one picture: marks from left to right, the doors, and where you stand
+    var lo = 350, hi = 600, at = function (m) { return Math.max(0, Math.min(100, (m - lo) / (hi - lo) * 100)).toFixed(1); }, a = at(r.needTop), b = at(r.need);
+    return '<div class="gm-od-sc" role="img" aria-label="' + esc("Your seats closed at about " + r.need + " marks" + (r.needTop < r.need ? ", and at about " + r.needTop + " with your best extra claim" : "") + (r.have ? ". You are at about " + r.have : "") + ".") + '"><div class="gm-od-b"><i style="inset-inline-start:' + a + '%;width:' + (b - a).toFixed(1) + '%" data-k="mid"></i><i style="inset-inline-start:' + b + '%;width:' + (100 - b).toFixed(1) + '%" data-k="in"></i>' + (r.have ? '<b style="inset-inline-start:' + at(r.have) + '%"></b>' : "") + '</div><div class="gm-od-l"><span>' + lo + '</span><span>' + (r.have ? "you: about " + r.have : "marks out of 720") + '</span><span>' + hi + '</span></div></div>';
+  }
+  function seatHTML(s) {
+    var D = window.GM_MBBS_MH, r = window.gmOddsMbbs({ cat: s.cat, is: s.is, marks: s.marks, rank: s.rank }), T = s.mocks && s.mocks.length ? window.gmOddsTrend(s.mocks, s.weeks) : null, top = r.routes[0], gap = r.have ? r.needTop - r.have : 0, h = "";
+    var say = { "": ["Add a score to see where you stand", "In 2026 your seats closed at about " + r.need + " marks (rank " + n0(r.base) + ")."],
+      in: ["A government seat was within reach from round 1", "Your rank is inside last year\u2019s first list. Put the colleges you truly want in order and hold your nerve."],
+      likely: ["You were in by round 3", "Do not settle after round 1: the last rank moved from " + n0(D.g[r.cat][0]) + " to " + n0(D.g[r.cat][1]) + " by round 3."],
+      edge: ["You are at the edge: every claim and every choice counts", top ? "Your best extra route here: " + top.t.charAt(0).toLowerCase() + top.t.slice(1) + ". It is worth about " + top.gain + " marks." : "List every government college. The newest and farthest ones close last."],
+      private: ["Private colleges were open at this rank from round 1", "About " + Math.max(1, gap) + " marks short of a government seat. The state fixes private fees too, but they are many times higher."],
+      late: ["Private seats opened up only in later rounds", "In 2026 private seats open to all went to rank " + n0(D.p[0]) + " in round 1, " + n0(D.p[1]) + " by round 3 and " + n0(D.p[2]) + " after the stray rounds. Stay registered to the end."],
+      out: ["Not this year\u2019s MBBS on these figures", "About " + Math.max(1, gap) + " marks short. Decide between one well-planned repeat year and a health course you would be glad to do."] }[r.st];
+    h += card(r.st ? "Where you stand, on 2026 figures" : "Start here", say[0], say[1], scale(r) + '<label class="gm-wk-l">NEET marks, or your all-India rank<input inputmode="numeric" data-odds="score" value="' + esc(s.marks || s.rank || "") + '" placeholder="for example 505"></label>');
+    h += '<div class="gm-wk-l">Category on the certificate</div><div class="gm-wk-row" role="group" aria-label="Category">' + CATS.map(function (c) { return chip("gmOddsCat", c[0], c[1], (s.cat || "OPEN") === c[0]); }).join("") + '</div>';
+    h += '<div class="gm-wk-l">True for us</div><div class="gm-wk-row" role="group" aria-label="True for us">' + FACTS.filter(function (x) { return x[0] !== "ews" || (s.cat || "OPEN") === "OPEN"; }).map(function (x) { return chip("gmOddsIs", x[0], x[1], s.is[x[0]]); }).join("") + '</div>';
+    if (r.routes.length) h += '<h4>Your extra routes, the strongest first</h4>' + r.routes.map(function (x) { return '<div class="gm-od-r"><b>' + esc(x.t) + '</b><span class="gm-od-g">worth about ' + x.gain + (x.gain === 1 ? " mark" : " marks") + '</span><p>' + esc(x.why) + '</p><p class="gm-wk-m">Papers: ' + esc(x.papers) + ' In 2026: ' + x.seats + ' seats, last rank ' + n0(x.last) + '. <a href="' + esc(x.src) + '" target="_blank" rel="noopener noreferrer">Official page</a></p></div>'; }).join("");
+    else if (s.is.hilly || s.is.mkb) h += '<p class="gm-wk-m">What you ticked did not close later than your own category in 2026, so it adds a second chance but no marks. Still claim it.</p>';
+    h += '<p class="gm-wk-warn"><b>Use only what is true.</b> These are rights the rules give to the people they are meant for. A false domicile, caste or income paper loses the seat, even years later, and can be a crime.</p>';
+    h += fold("What works for everyone", "four moves nobody can question", '<ol class="gm-wk-ul"><li><b>Stay for every round.</b> Open government seats moved from rank ' + n0(D.g.OPEN[0]) + ' to ' + n0(D.g.OPEN[1]) + '; private ones from ' + n0(D.p[0]) + ' to ' + n0(D.p[2]) + '.</li><li><b>List every government college.</b> The degree is the same. In 2026 an open seat closed at 4,246 at Seth GS, Mumbai and at 51,356 at Gadchiroli.</li><li><b>Get papers before the result.</b> Validity, non-creamy-layer, EWS and domicile take weeks. A missing paper can cost the seat.</li><li><b>Check fee help first.</b> The state pays back part or all of the fees for many families under \u20b98 lakh, with extra help for girls. Confirm yours on <a href="https://mahadbt.maharashtra.gov.in" target="_blank" rel="noopener noreferrer">MahaDBT</a> before you refuse a private seat.</li></ol>');
+    h += fold("Moving to a hilly area for class 11 and 12", "smaller than people think", '<p>It helps only when a parent is already domiciled in a village on the official list. A new address for the child alone does not meet the rule. In 2026 it was worth about ' + (window.gmOddsMarks(D.g.OPEN[1]) - window.gmOddsMarks(D.h.OPEN[1])) + ' marks for Open, on 27 seats, and nothing for ' + CATS.filter(function (c) { return !window.gmOddsMbbs({ cat: c[0], is: { hilly: 1 } }).routes.some(function (x) { return x.gain > 0; }); }).map(function (c) { return c[1]; }).join(", ").replace(/, ([^,]*)$/, " and $1") + ', whose own seats closed later. A weaker school can cost more than that.</p><p class="gm-wk-m">The notice says \u201cSSC/HSC\u201d. Ask the CET Cell in writing whether both are needed, before choosing a school.</p>');
+    h += fold("Your mock tests", T ? "heading for about " + T.at : "see where they are heading", '<label class="gm-wk-l">Last mock scores, oldest first<input inputmode="numeric" data-odds="mocks" value="' + esc((s.mocks || []).join(", ")) + '" placeholder="420, 436, 431, 455"></label><label class="gm-wk-l">Weeks to the exam<input inputmode="numeric" data-odds="weeks" value="' + esc(s.weeks || "") + '"></label>'
+      + (T ? '<div class="gm-wk-st" data-st="' + (T.lo >= r.needTop ? "yes" : T.hi < r.needTop ? "no" : "ask") + '"><b>' + (T.lo >= r.needTop ? "On course" : T.hi < r.needTop ? "Not yet: change something now" : "It could go either way") + '</b><br>You are near ' + T.now + ', moving ' + (T.pace >= 0 ? "up " : "down ") + Math.abs(T.pace) + ' a test. At half that pace you reach ' + T.lo + ' to ' + T.hi + '. You need about ' + r.needTop + '.</div>' : '<p class="gm-wk-m">Four scores or more draw the line.</p>') + '<p class="gm-wk-m">The cheapest marks are the ones you lose twice. After each mock, list every wrong answer by chapter and redo the top three chapters before the next one.</p>');
+    h += fold("Which classes to join", "how to choose, without the hoardings", '<ol class="gm-wk-ul"><li>Try free first: NCERT for Biology, and the government\u2019s <a href="https://sathee.prutor.ai" target="_blank" rel="noopener noreferrer">SATHEE</a> lessons and tests from IIT Kanpur.</li><li>Join a class only for the subject where your mocks lose the most.</li><li>Ask for the middle score of last year\u2019s whole batch, not the toppers on the poster.</li><li>Sit in on three classes with the teacher you will really have.</li><li>Get the refund rule in writing. The central guidelines of 2024 ask for a part refund on leaving, no rank promises, and no enrolment under 16.</li></ol><p class="gm-wk-m">We name no coaching brand: we found no honest, checked results to compare them by.</p>');
+    return h + '<p class="gm-wk-m">Counted on this device from the State CET Cell\u2019s 2026 allotment lists. Marks beside ranks are estimates. Next year will differ: use this to plan, and the new brochure to decide. <a href="' + esc(D.src) + '" target="_blank" rel="noopener noreferrer">Official lists</a></p>';
+  }
+  function sportHTML(s) {
+    var kids = (window.P && !window.P.example && Array.isArray(window.P.kids) ? window.P.kids : []).map(function (k) { return ageOf(k.dob); }).filter(function (a) { return a !== null && a < 18; }).sort(function (a, b) { return a - b; });
+    var F = homeFacts(), age = s.age || (kids.length ? kids[0] : 0), budget = s.budget || F.budget; if (!age) return card("Start here", "How old is your child?", "The right sport at 5 is not the right one at 12.", '<label class="gm-wk-l">Age in years<input inputmode="decimal" data-odds="age" value=""></label>');
+    var R = window.gmOddsSport({ age: age, budget: budget, both: F.both }), now = R.filter(function (x) { return !x.wait; })[0], bet = R.filter(function (x) { return x !== now && x.s.crowd <= 2 && x.s.start > 5; })[0] || R[1];
+    var h = card("The best plan at " + Math.floor(age), (now ? now.s.n + " now" : "Free play now") + ", " + bet.s.n.replace(/ \(.*/, "").toLowerCase() + (bet.wait ? " from about " + bet.s.start : " beside it"), now ? now.s.why : "", '<div class="gm-od-t">' + [[Math.floor(age) + " to 7", "Play and one skill", "Fun first. No medals, no private coach."], ["7 to 11", "Try two sports", "Add " + bet.s.n.replace(/ \(.*/, "").toLowerCase() + ". Let the child say what stays."], ["12 to 14", "Choose one", "The one he or she asks to go to, with a coach near by."], ["15 to 21", "Medals that count", "State and national contests from under-19 upward."]].filter(function (x, i) { return i || age < 7; }).map(function (x) { return '<div><i></i><b>' + esc(x[0]) + '</b><span>' + esc(x[1]) + '<small>' + esc(x[2]) + '</small></span></div>'; }).join("") + '</div>');
+    h += '<h4>Why this order</h4>' + R.slice(0, 3).map(function (x) { return '<div class="gm-od-r"><b>' + esc(x.s.n) + '</b><span class="gm-od-g">' + (x.wait ? "from about " + x.s.start : "can start now") + '</span><div class="gm-od-m">' + [["Room to win", 6 - x.s.crowd], ["Jobs seen", x.s.jobs + 1], ["Easy on money", 6 - x.s.cost]].map(function (m) { return '<span>' + m[0] + '<i>' + "\u25cf".repeat(m[1]) + "\u25cb".repeat(5 - m[1]) + '</i></span>'; }).join("") + '</div><p>' + esc(x.s.why) + '</p><p class="gm-wk-m">Know first: ' + esc(x.s.know) + '</p></div>'; }).join("");
+    h += fold("Later (" + (R.length - 3) + ")", R.slice(3).map(function (x) { return x.s.n; }).join(", ").toLowerCase(), R.slice(3).map(function (x) { return '<div class="gm-od-r"><b>' + esc(x.s.n) + '</b><p>' + esc(x.s.why) + '</p><p class="gm-wk-m">Know first: ' + esc(x.s.know) + '</p></div>'; }).join(""));
+    if (local()) h += fold("The job rule, worked backwards", "what a medal is worth", '<ol class="gm-wk-ul"><li><b>State medal:</b> can open Group C posts under Maharashtra\u2019s 5% sports quota, revised in September 2026. Under-19 state school contests were reported to count; <b>under-17 ones do not</b>.</li><li><b>National medal:</b> can open non-gazetted Group B posts there, and Group C posts in the central government.</li><li><b>World or Asian medal:</b> can open Group A and gazetted Group B.</li></ol><p>So medals at 8 or 12 are for joy. What counts is being good between 17 and 25, with every certificate entered in the state\u2019s online system.</p><p class="gm-wk-m">All six sports here are on the central list. A quota lets a player compete for a post; it is not a job by itself, and age and study rules still apply. The state\u2019s final order had not been published when we checked: read it before relying on it. <a href="https://www.freepressjournal.in/mumbai/maharashtra-approves-revised-5-sports-quota-policy-mandates-digital-verification-of-certificates" target="_blank" rel="noopener noreferrer">Report</a></p>');
+    h += fold("What to spend", budget ? "up to about " + money(budget) + " a month" : "a safe limit", (F.known ? '<p>' + (F.months >= 6 ? "A tenth" : "A twentieth, until savings cover six months,") + " of what your home has left over each month" + (F.both ? ". With two of you working, a club near home or school matters more than a famous one" : "") + '.</p>' : '<p class="gm-wk-m">Add your income on Money and this works itself out.</p>') + '<label class="gm-wk-l">Or your own monthly limit<input inputmode="numeric" data-odds="budget" value="' + esc(s.budget || "") + '"></label><label class="gm-wk-l">Child\u2019s age<input inputmode="decimal" data-odds="age" value="' + esc(s.age || age) + '"></label><p class="gm-wk-m">Never a loan, and never the education fund. Borrow or hire kit for the first year.</p>');
+    h += fold("What parents can do", "the part that matters most", '<ol class="gm-wk-ul"><li>Ask after practice \u201cDid you have fun?\u201d, not \u201cDid you win?\u201d.</li><li>Keep organised hours a week below the child\u2019s age, with one free day.</li><li>Choose the coach, not the building: watch one full session, and see how mistakes are treated.</li><li>Keep studies going. A sports post still needs the school or college pass.</li><li>If he or she wants to stop, finish the month, then let it go.</li></ol><p class="gm-wk-m">Most sports show better results after several sports in childhood, and early specialising is linked with more injuries. <a href="https://pubmed.ncbi.nlm.nih.gov/36353394/" target="_blank" rel="noopener noreferrer">The review</a>. By the fourth birthday most children are ready for swimming lessons. <a href="https://www.healthychildren.org/English/safety-prevention/at-play/Pages/Swim-Lessons.aspx" target="_blank" rel="noopener noreferrer">American Academy of Pediatrics</a></p>');
+    return h + '<p class="gm-wk-m">The order is a rule of thumb from crowd, jobs seen in 2026 notices, cost and age. The child\u2019s own liking beats every number here.</p>';
+  }
+  window.gmOddsHTML = function () {
+    var s = state(), IN = local(), mode = IN ? s.mode || "" : "sport", h = '<div class="section active gm-t2 gm-calm-tab gm-wk gm-od" data-calm="odds"><div class="sec-t">Beat the odds</div>';
+    if (IN && !mode) return h + card("One question first", "What are you planning for?", "Lawful, smart routes, worked out from what really happened last year.", '<div class="gm-wk-row">' + chip("gmOddsMode", "seat", "A medical seat (Maharashtra)") + chip("gmOddsMode", "sport", "A sport for my child") + '</div>') + '</div>';
+    if (IN) h += '<div class="gm-wk-row" role="group" aria-label="Planning for">' + chip("gmOddsMode", "seat", "Medical seat", mode === "seat") + chip("gmOddsMode", "sport", "Sport for my child", mode === "sport") + '</div>';
+    return h + (mode === "seat" ? seatHTML(s) : sportHTML(s)) + '</div>';
+  };
+  try {
+    var st = document.createElement("style"); st.id = "gmOddsCss";
+    st.textContent = "html body #sections .gm-wk .gm-chip-q[aria-pressed=true],html body .gm-wk-sh .gm-chip-q[aria-pressed=true]{background:var(--sx-sel-solid);color:var(--sx-sel-ink);border-color:transparent;font-weight:700}"
+      + ".gm-od-sc{margin:14px 0 4px}.gm-od-b{position:relative;height:14px;border-radius:7px;background:var(--cardAlt);border:1px solid var(--border)}.gm-od-b i{position:absolute;top:0;bottom:0;border-radius:7px}.gm-od-b i[data-k=in]{background:var(--green)}.gm-od-b i[data-k=mid]{background:var(--amber)}.gm-od-b b{position:absolute;top:-6px;width:4px;height:26px;margin-inline-start:-2px;border-radius:2px;background:var(--text)}.gm-od-l{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:8px}"
+      + ".gm-od h4{margin:18px 0 6px}.gm-od-r{padding:12px 14px;margin:8px 0;border:1px solid var(--border);border-radius:14px;background:var(--card);color:var(--text);font-size:15px;line-height:1.5}.gm-od-r p{margin:6px 0 0}.gm-od-g{display:block;font-size:14px;font-weight:700;color:var(--green)}.gm-od a:not(.btn){color:inherit;text-decoration:underline;padding:4px 0}.gm-od .gm-calm-in p,.gm-od .gm-calm-in li{font-size:15px;line-height:1.5;color:var(--text)}.gm-od .gm-calm-in p.gm-wk-m{color:var(--muted);font-size:14px}"
+      + ".gm-od-m{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:14px;color:var(--muted)}.gm-od-m i{font-style:normal;margin-inline-start:6px;letter-spacing:1px;color:var(--text)}.gm-od-t{margin:14px 0 4px}.gm-od-t>div{display:grid;grid-template-columns:14px 74px 1fr;gap:10px;align-items:start;padding:7px 0;position:relative;font-size:15px;color:var(--text)}.gm-od-t i{width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--border)}.gm-od-t>div:first-child i{background:var(--green)}.gm-od-t>div:not(:last-child)::after{content:\"\";position:absolute;inset-inline-start:5px;top:26px;bottom:-8px;width:2px;background:var(--border)}.gm-od-t small{display:block;font-size:14px;color:var(--muted)}";
     document.head.appendChild(st);
   } catch (e) {}
 })();
