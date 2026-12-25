@@ -1356,7 +1356,7 @@ EOF2
     ;;
   copyproof)
     # Proof that code is ours, and a fair test of whether other code was copied from it (LICENSING.md). Offline; proves, does not prevent.
-    #   ./securax copyproof seal [--out FILE] | verify FILE | compare PATH | newkey | check PATH | search [--n 8]
+    #   ./securax copyproof seal [--out FILE] | verify FILE | compare PATH | newkey | check PATH | check-url URL | search [--n 8]
     shift; exec python3 "$ROOT/governance/copyproof.py" "${@:-seal}"
     ;;
   dispatch)

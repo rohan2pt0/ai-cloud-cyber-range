@@ -7,6 +7,7 @@
     ./securax copyproof newkey [--out FILE]      make the owner's secret mark key (kept in vault/ip/, never in the repository)
     ./securax copyproof mark FILE...             hide the owner's marks in a built page (the publish step does this; no key: no change)
     ./securax copyproof check PATH               does PATH carry the owner's marks, and from which version was it taken?
+    ./securax copyproof check-url URL            the same for a website: fetch the page and its scripts, then check and compare
     ./securax copyproof search [--n 8]           ready-made searches (OSINT) for our own sentences on the public web
     ./securax copyproof watch                    the same on GitHub's code search, by itself every week; red when someone else has them
 
@@ -22,8 +23,11 @@ Marks: the last, invisible digits of some see-through colours (.18 becomes .1847
 the secret key, so only its holder can show that they are not chance. They carry nothing about a person, and nothing ever calls home: a
 hidden beacon would spy on the people who trust the app. They survive minifying, not a rewrite of every colour. The public repository
 shows how marks work, never which: they are added when the site is published.
+The key makes itself (owner 2026-12-25: no laptop, no script): the first publish creates it and keeps it in the private settings of the
+owner's own Cloudflare project, where only the account's owner and its publish step can read it. A key in COPY_MARK_KEY or in
+vault/ip/ wins over that one.
 Canaries: our own unusual sentences, a different handful each week, so there is no list to strip.
-Standard library only, reads files as text and never runs them; only `watch` uses the network. Limits: 5 MB a file, 20,000 files.
+Standard library only, reads files as text and never runs them; only `watch`, `check-url` and the key store use the network. Limits: 5 MB a file, 20,000 files.
 Exit codes: 0 done (compare: nothing notable), 1 seal does not match, 2 usage, 3 compare, check or watch: worth a person's look.
 """
 from __future__ import annotations
@@ -32,14 +36,17 @@ import argparse
 import datetime as dt
 import hashlib
 import hmac
+import ipaddress
 import json
 import math
 import os
 import pathlib
 import re
 import secrets
+import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -179,10 +186,34 @@ def key_file() -> pathlib.Path:
     return pathlib.Path(os.environ.get("SECURAX_VAULT_DIR") or ROOT / "vault") / "ip" / "copy-mark.key"
 
 
-def load_key() -> bytes:
+def _cloudflare(body: dict | None = None) -> dict:
+    """The production variables of the owner's own Pages project (or change them)."""
+    url = f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT']}/pages/projects/{os.environ.get('CF_PROJECT', 'securax')}"
+    req = urllib.request.Request(url, method="PATCH" if body else "GET", data=json.dumps(body).encode() if body else None,
+                                 headers={"Authorization": f"Bearer {os.environ['CF_TOKEN']}", "Content-Type": "application/json", "User-Agent": "copyproof"})
+    with urllib.request.urlopen(req, timeout=30) as r:  # noqa: S310 - a fixed https address
+        d = json.load(r)
+    if not d.get("success"):
+        raise ValueError("the key store refused")
+    return ((d["result"].get("deployment_configs") or {}).get("production") or {}).get("env_vars") or {}
+
+
+def cloud_key(create: bool, store=_cloudflare) -> str:
+    """The key kept in the owner's Cloudflare project. Made only when the store answered and has none, and used only once read back."""
+    have = (store().get("COPY_MARK_KEY") or {}).get("value") or ""
+    if have or not create:
+        return have
+    new = secrets.token_hex(32)
+    store({"deployment_configs": {"production": {"env_vars": {"COPY_MARK_KEY": {"type": "plain_text", "value": new}}}}})
+    return new if (store().get("COPY_MARK_KEY") or {}).get("value") == new else ""
+
+
+def load_key(create: bool = False) -> bytes:
     k = os.environ.get("COPY_MARK_KEY", "").strip()
     if not k and key_file().is_file():
         k = key_file().read_text("utf-8").strip()
+    if not k and os.environ.get("CF_TOKEN") and os.environ.get("CF_ACCOUNT"):
+        k = cloud_key(create)
     if k and not re.fullmatch(r"[0-9a-f]{64}", k):
         raise ValueError("the mark key is not one that newkey made (64 hex characters)")
     return bytes.fromhex(k)
@@ -305,9 +336,9 @@ def _marks_cli(a: argparse.Namespace) -> int:
         print(f"Mark key made: {out} (readable by you only). Keep a second copy with your other secrets; without it the marks prove nothing.")
         return 0
     try:
-        key = load_key()
-    except ValueError as e:
-        print(f"Cannot use the mark key: {e}.")
+        key = load_key(create=a.cmd == "mark")
+    except (OSError, ValueError, KeyError) as e:      # never the key itself in a message
+        print(f"Cannot use the mark key ({type(e).__name__}). Nothing was changed.")
         return 1
     if a.cmd == "mark":
         if not key:
@@ -320,9 +351,11 @@ def _marks_cli(a: argparse.Namespace) -> int:
             p.write_text(text, "utf-8")
             print(f"{p.name}: marked." if n >= 12 else f"{p.name}: too few places for a mark that proves anything ({n}).")
         return 0
-    if not key:
+    if not key and a.cmd != "check-url":
         print(f"No mark key here. It belongs at {key_file()}.")
         return 1
+    if a.cmd == "check-url":
+        return _site_cli(a, key)
     p = pathlib.Path(a.path).expanduser()
     if not p.exists():
         print(f"Nothing at {p}. Give a file, or a folder you unpacked.")
@@ -334,6 +367,65 @@ def _marks_cli(a: argparse.Namespace) -> int:
         return 3
     print(f"No marks found ({r['looked_at']} places looked at). That does not prove it is separate work: run compare as well.")
     return 0
+
+
+# ---- a suspect website ----
+def _public(url: str) -> str:
+    """The address, if it is a public https one; never something inside a private network."""
+    u = urllib.parse.urlsplit(url)
+    if u.scheme != "https" or not u.hostname or u.username or u.port not in (None, 443):
+        raise ValueError("give a normal https:// address")
+    for x in socket.getaddrinfo(u.hostname, 443, type=socket.SOCK_STREAM):
+        if not ipaddress.ip_address(x[4][0]).is_global:
+            raise ValueError("that address is not on the public internet")
+    return url
+
+
+class _PublicOnly(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _public(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _get(url: str) -> tuple[str, str]:
+    op = urllib.request.build_opener(_PublicOnly)
+    with op.open(urllib.request.Request(_public(url), headers={"User-Agent": "Mozilla/5.0 (compatible; copyproof)"}), timeout=30) as r:
+        return r.geturl(), r.read(MAX_BYTES).decode("utf-8", "replace")
+
+
+def fetch_site(url: str, out: pathlib.Path, get=_get) -> int:
+    """The page, and up to 20 scripts and styles from the same site. Saved as text; nothing in them is run."""
+    home, page = get(url)
+    (out / "page.html").write_text(page, "utf-8")
+    n = 1
+    links = re.findall(r"""<script[^>]+src=["']?([^"' >]+)|<link[^>]+href=["']?([^"' >]+\.css[^"' >]*)""", page, re.I)
+    for a, b in links[:20]:
+        full = urllib.parse.urljoin(home, a or b)
+        if urllib.parse.urlsplit(full).hostname != urllib.parse.urlsplit(home).hostname:
+            continue
+        try:
+            (out / f"part{n}{'.js' if a else '.css'}").write_text(get(full)[1], "utf-8")
+            n += 1
+        except (OSError, ValueError):
+            continue
+    return n
+
+
+def _site_cli(a: argparse.Namespace, key: bytes) -> int:
+    with tempfile.TemporaryDirectory() as d:
+        try:
+            n = fetch_site(a.url.strip(), pathlib.Path(d))
+        except (OSError, ValueError) as e:
+            print(f"NOT CHECKED: the site could not be read ({e if isinstance(e, ValueError) else type(e).__name__}).")
+            return 1
+        m, c = check(pathlib.Path(d), key, _commits()) if key else None, compare(pathlib.Path(d))
+    print(f"Read {n} file(s) from the site.")
+    print("Hidden marks: not checked, there is no key yet." if m is None else
+          f"Hidden marks: YOURS, taken from version {m['version'] or 'unknown'}." if m["ours"] else "Hidden marks: none found.")
+    print(f"Same words {c['same_words_pct']}%, same shape {c['same_shape_pct']}%, same phrases {c['same_phrases']}.")
+    ours = c["notable"] or bool(m and m["ours"])
+    print("This looks like your code. Save a dated copy (web.archive.org) before you write to anyone." if ours else "This looks like separate work.")
+    return 3 if ours else 0
 
 
 def _search_cli(a: argparse.Namespace) -> int:
@@ -378,10 +470,11 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("newkey").add_argument("--out")
     sub.add_parser("mark").add_argument("files", nargs="+")
     sub.add_parser("check").add_argument("path")
+    sub.add_parser("check-url").add_argument("url")
     sub.add_parser("search").add_argument("--n", type=int, default=8)
     sub.add_parser("watch")
     a = ap.parse_args(argv)
-    if a.cmd in ("newkey", "mark", "check"):
+    if a.cmd in ("newkey", "mark", "check", "check-url"):
         return _marks_cli(a)
     if a.cmd in ("search", "watch"):
         return _search_cli(a)
