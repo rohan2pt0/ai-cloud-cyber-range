@@ -165,11 +165,6 @@ def test_only_public_https_addresses_are_read(bad):
         cp._public(bad)
 
 
-def test_the_phone_check_never_prints_the_address():
-    y = (ROOT / ".github" / "workflows" / "copy-check.yml").read_text("utf-8")
-    assert "inputs.url" not in y and "github.event.inputs" not in y and "copyproof.py check-url" in y
-
-
 def test_the_marks_stay_out_of_the_repository_and_nothing_calls_home():
     docs = (ROOT / ".github" / "workflows" / "docs.yml").read_text("utf-8")
     assert docs.index("copyproof.py mark") < docs.index("pages deploy website") and "secrets.COPY_MARK_KEY" in docs

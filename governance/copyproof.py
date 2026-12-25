@@ -7,7 +7,7 @@
     ./securax copyproof newkey [--out FILE]      make the owner's secret mark key (kept in vault/ip/, never in the repository)
     ./securax copyproof mark FILE...             hide the owner's marks in a built page (the publish step does this; no key: no change)
     ./securax copyproof check PATH               does PATH carry the owner's marks, and from which version was it taken?
-    ./securax copyproof check-url [URL]          the same for a website: fetch the page and its scripts, then check and compare
+    ./securax copyproof check-url URL            the same for a website: fetch the page and its scripts, then check and compare
     ./securax copyproof search [--n 8]           ready-made searches (OSINT) for our own sentences on the public web
     ./securax copyproof watch                    the same on GitHub's code search, by itself every week; red when someone else has them
 
@@ -354,7 +354,7 @@ def _marks_cli(a: argparse.Namespace) -> int:
     return 0
 
 
-# ---- a suspect website, from a phone (the copy-check workflow) ----
+# ---- a suspect website ----
 def _public(url: str) -> str:
     """The address, if it is a public https one; never something inside a private network."""
     u = urllib.parse.urlsplit(url)
@@ -397,12 +397,9 @@ def fetch_site(url: str, out: pathlib.Path, get=_get) -> int:
 
 
 def _site_cli(a: argparse.Namespace, key: bytes) -> int:
-    url = a.url
-    if not url and os.environ.get("GITHUB_EVENT_PATH"):       # read here, so the address is never printed in a log others can read
-        url = str((json.loads(pathlib.Path(os.environ["GITHUB_EVENT_PATH"]).read_text("utf-8")).get("inputs") or {}).get("url") or "")
     with tempfile.TemporaryDirectory() as d:
         try:
-            n = fetch_site((url or "").strip(), pathlib.Path(d))
+            n = fetch_site(a.url.strip(), pathlib.Path(d))
         except (OSError, ValueError) as e:
             print(f"NOT CHECKED: the site could not be read ({e if isinstance(e, ValueError) else type(e).__name__}).")
             return 1
@@ -458,7 +455,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("newkey").add_argument("--out")
     sub.add_parser("mark").add_argument("files", nargs="+")
     sub.add_parser("check").add_argument("path")
-    sub.add_parser("check-url").add_argument("url", nargs="?")
+    sub.add_parser("check-url").add_argument("url")
     sub.add_parser("search").add_argument("--n", type=int, default=8)
     sub.add_parser("watch")
     a = ap.parse_args(argv)

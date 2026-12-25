@@ -101,7 +101,7 @@ Three more guards keep linked information from drifting apart. Each runs in CI a
 **Hidden marks** are the invisible last digits of some colours, chosen by the secret key. They are added when the app is published, so
 they are never in the repository. The key makes itself: the first publish creates it and keeps it in the private settings of your own
 Cloudflare project (Workers & Pages, securax, Settings, Variables), so there is nothing to run. Keep a second copy of it there.
-**From a phone:** on GitHub, open Actions, copy-check, Run workflow, and paste the address of a suspect site. **Canaries**
+There is nothing for you to do each week: the search runs by itself, and GitHub mails you only when it finds something or could not look. **Canaries**
 are our own unusual sentences: the weekly watch looks for a different handful each time, so there is no list to strip out. Neither
 holds anything about a person, and nothing calls home: a hidden beacon would spy on the people who trust the app.
 
