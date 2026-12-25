@@ -24,7 +24,7 @@ This is what a review from the user's chair found, and what changed.
 
 Today is now, top to bottom:
 
-1. **Four quick questions, once** (age, take-home, spending, savings + investments), one per screen, each skippable. Each answer is written into
+1. **Five quick questions, once** (age, take-home, spending, cash at hand, investments; one screenshot of a money app can answer the last two), one per screen, each skippable. Each answer is written into
    **both** data models. When you finish, example-only values (people, loans) are removed so they stop steering your insights.
 2. **Check in with taps**: the Daily Three, the other habits as one-tap chips, an optional energy tap (1 to 5), an optional one-line note. No form.
 3. **Your one open action** (unchanged: the stack still decides what is next).

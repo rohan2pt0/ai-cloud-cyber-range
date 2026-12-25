@@ -32,7 +32,7 @@ every line is green or dated in the queue.
 
 1. Laptop: the one command in `WINDOWS-QUICKSTART.md`.
 2. Phone: open the Life OS, **Add to Home Screen**, turn on the lock (one tap, Face ID or fingerprint).
-3. Drop your papers into the Inbox (policy schedules, Form 16, statements). Answer the four quick questions.
+3. Drop your papers into the Inbox (policy schedules, Form 16, statements). Answer the five quick questions, or let one screenshot answer the last two.
 4. Add the calendar (Today → calendar), so the reviews and renewals come to you.
 
 ## Every day after that
