@@ -10039,6 +10039,8 @@
     }
     var rest = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && mine.indexOf(t[0]) < 0 && fits(t) && !isOff(t); });
     var gone = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && fits(t) && isOff(t); });
+    // the way back from "everything" is the first thing here, not the last of nineteen doors (2026-12-26: the owner was in it, overwhelmed, without knowing)
+    if (G("gm_simple", true) === false) sh += '<button role="menuitem" class="gm-show-all gm-back-simple" onclick="gmSimple(true)">Back to simple: hide what I do not need</button>';
     sh += '<div class="gm-more-h">For you</div>';
     mine.forEach(function (id) {
       TABS.forEach(function (t) {
@@ -10107,7 +10109,7 @@
         sh += '</div></details>';
       }
       // All apps lives once, in the Menu (owner 2026-12-01 and again 2026-12-09: it showed twice)
-      sh += '<button role="menuitem" onclick="gmSimple(true)">Back to simple</button></div></details>' + tools + '</div></div>';
+      sh += '</div></details>' + tools + '</div></div>';
     }
     h += noteFabHTML();
     document.body.insertAdjacentHTML("beforeend", sh + h);
