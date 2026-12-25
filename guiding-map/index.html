@@ -27060,7 +27060,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
 // so the first paint the person sees is the finished one.
 (function () {
   function off() { document.documentElement.classList.remove("gm-boot"); }
-  try { (window.requestAnimationFrame || setTimeout)(function () { (window.requestAnimationFrame || setTimeout)(off); }); } catch (e) { off(); }
+  // while the opening film plays it holds animation frames back, and covers the page itself: the veil need not wait for it
+  if (document.documentElement.classList.contains("gm-film")) setTimeout(off, 0);
+  else try { (window.requestAnimationFrame || setTimeout)(function () { (window.requestAnimationFrame || setTimeout)(off); }); } catch (e) { off(); }
 })();
 
 // A step that asks for names or a note gets its own place to do it, right under the step (owner, 2026-11-17):
