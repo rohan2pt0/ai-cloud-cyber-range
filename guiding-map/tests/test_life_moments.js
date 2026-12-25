@@ -124,7 +124,7 @@ if (!PART) gather(); else setTimeout(() => {
       }
       ok(p.id + ": the order changes at most once a week", seen === null, seen);
       final[p.id] = sheet(w);
-      const all = w.eval("TABS.map(function (t) { return t[0]; })"), bar = ["today", "inbox", "okr", "ask"];
+      const all = w.eval("TABS.map(function (t) { return t[0]; })"), bar = ["today", "inbox", "okr", "money"];
       if (!p.simple) {
         const miss = all.filter((t) => bar.indexOf(t) < 0 && final[p.id].indexOf(t) < 0 && !(t === "kids" && p.facts.kids === false) && t !== "prop");
         ok(p.id + ": every screen is still in More", !miss.length, miss.join(" "));
@@ -171,7 +171,7 @@ if (!PART) gather(); else setTimeout(() => {
     v.gmPin("map");
     ok("a pinned screen comes up", sheet(v).indexOf("map") < 5, sheet(v).slice(0, 6).join());
     v.document.querySelector("#gmMoreSheet .gm-arr").click();
-    v.document.querySelector('#gmMoreSheet [data-tab="money"]').click();
+    v.document.querySelector('#gmMoreSheet [data-tab="life"]').click();   // Money moved to the bottom bar (2026-12-25)
     ok("Pin or hide: a tap on a screen opens its menu, not the screen", /Why is this here/.test((dv.getElementById("gmOverlay") || {}).textContent || ""));
     v.gmLmReset();
     const after = JSON.parse(v.localStorage.getItem("gm_lm"));

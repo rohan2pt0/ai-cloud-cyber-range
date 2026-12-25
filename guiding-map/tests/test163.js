@@ -58,6 +58,12 @@ setTimeout(() => {
   // the reason, stored with the version that decided it; a new version tries the traced water again
   ok("every fall to 2D has a reason a person can read", /no WebGL/.test(W.why2d("nogl")) && /high-precision/.test(W.why2d("precision")) && /context was lost/.test(W.why2d("lost")) && /did not compile \(ERROR: x\)/.test(W.why2d("link", "ERROR: x")));
   ok("the session key keeps the reason and the version", W.storedWhy(JSON.stringify({ v: "2|v1", why: "the GPU context was lost" }), "2|v1") === "the GPU context was lost");
+  // the first frame is timed on a stamp before a large one is ever drawn (2026-12-25: it froze Money for 14 s without a graphics chip)
+  ok("a fast device passes the trial", W.trial(80, 0.4, 1 / 256) === 0);
+  ok("a slow one is known from the stamp, with the full frame's time", W.trial(80, 57, 1 / 256) === 14592);
+  ok("a shader that takes too long to warm up is not tried again", W.trial(1600, 0.4, 1 / 256) === 1600);
+  ok("the note is written before the trial and removed when it passes, so a wait never repeats", /setItem\(GUARD_KEY[^\n]*why2d\("first"\)[\s\S]{0,260}removeItem\(GUARD_KEY\)/.test(wsrc0));
+  ok("a machine with no graphics chip keeps the painted water", W.software("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device))") && W.software("llvmpipe") && !W.software("Adreno (TM) 740") && !W.software("Apple GPU") && !W.software(""));
   ok("a new app version clears the old decision (and the old bare '1' flag)", W.storedWhy(JSON.stringify({ v: "2|v1", why: "slow" }), "2|v2") === null && W.storedWhy("1", "2|v1") === null && W.storedWhy("{bad", "2|v1") === null && W.GUARD_KEY === "sx_water_2d");
   // the diagnosis line a long press shows
   ok("the long press says what drew the water: traced full or half", W.drawnLine({ ok: true, lvl: 0 }) === "Drawn with: traced water (full)" && W.drawnLine({ ok: true, lvl: 1, gpu: "Adreno (TM) 610" }) === "Drawn with: traced water (half). GPU: Adreno (TM) 610");
@@ -65,7 +71,7 @@ setTimeout(() => {
   // the compile: in the background with the extension, else at the first idle moment after the first paint; never 2D for good
   const ws = fs.readFileSync(path.join(__dirname, '..', 'shared', 'water.js'), 'utf8');
   ok("no parallel-compile extension still compiles, in an idle callback after the first paint", /KHR_parallel_shader_compile/.test(ws) && /requestIdleCallback\(f/.test(ws) && /else idle\(function \(\) \{ if \(GL\.ok !== "pending"\) return; glCompile\(\); glReady\(\); \}\)/.test(ws) && !/if \(!GL\.ext && !noGuard\(\)\) \{ GL\.ok = false/.test(ws));
-  ok("the session key stores the reason and the version, and a long press explains it", /sessionStorage\.setItem\(GUARD_KEY, JSON\.stringify\(\{ v: waterVer\(\), why: why \}\)\)/.test(ws) && /"contextmenu"/.test(ws) && /WEBGL_debug_renderer_info/.test(ws) && /render\(v, full \? null[^\n]*, true\)/.test(ws));
+  ok("the device keeps it between openings (2026-12-25), and it stores the reason and the version, and a long press explains it", /localStorage\.setItem\(GUARD_KEY, JSON\.stringify\(\{ v: waterVer\(\), why: why \}\)\)/.test(ws) && /"contextmenu"/.test(ws) && /WEBGL_debug_renderer_info/.test(ws) && /render\(v, full \? null[^\n]*, true\)/.test(ws));
   ok("the 2D water uses the tracer's camera: the lip and the base are ellipses seen from above", (() => { const t = W.ell(138, 45), b = W.ell(0, 45); return t.ry > 3 && b.ry > t.ry && Math.abs(t.x - 75) < 1e-9 && t.rx > 40; })());
   // no loop, no canvas in tests: the SVG with its words remains
   const r0 = rafs; W.scan(w.document); W.step(W.make(d), 1 / 60, 0);

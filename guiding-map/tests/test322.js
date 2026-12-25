@@ -2,6 +2,7 @@
 // settings: a search box first (any screen or action by name, from the one Find engine), then the vital few doors (the
 // FIRST, UNLOCK and wake-by-need logic, unchanged), then every other screen grouped by life area under short plain
 // headings, one tap each. No explanations in the sheet. Every screen the sheet reached on origin/main is still reachable.
+// Money left More for the bottom bar on 2026-12-25 (owner: usable every day), and Life Map took its door here.
 const { JSDOM } = require("jsdom");
 const fs = require("fs"), path = require("path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
@@ -9,7 +10,7 @@ const { budget } = require("./visual_budget"), BUD = budget("more");   // the li
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL", m); } };
 // The screens the More sheet reached on origin/main (everything shown), collected from the rendered sheet.
-const REACH = ["risk", "deadlines", "systems", "money", "breaks", "wheel", "guide", "stack", "life", "career", "prop", "ops", "map",
+const REACH = ["risk", "deadlines", "systems", "life", "breaks", "wheel", "guide", "stack", "ask", "career", "prop", "ops", "map",
   "book", "all", "score", "plan", "growth", "commit", "cal", "kids", "arch"];
 const HEADS = ["Money", "Protection", "Goals & growth", "Family", "Home", "Settings & data"];
 function boot(simple) {
@@ -37,7 +38,7 @@ setTimeout(() => {
     ok(missing.filter((id) => resting.indexOf(id) < 0).length === 0, "every screen from before is one tap away (missing: " + missing.join(", ") + ")");
     // the vital few first, in their order (FIRST, unchanged)
     const first = [...sh.querySelectorAll(":scope > button")].map(idOf);
-    ok(first.join() === "risk,deadlines,systems,money,breaks,wheel", "the vital few come first, unchanged: " + first.join());
+    ok(first.join() === "risk,deadlines,systems,life,breaks,wheel", "the vital few come first, unchanged: " + first.join());
     // grouped by life area under short plain headings
     const heads = [...sh.querySelectorAll(".gm-more-all > .gm-more-h")].map((h) => h.textContent.trim());
     ok(HEADS.every((h) => heads.indexOf(h) >= 0), "every life-area heading is there (got " + heads.join(" | ") + ")");
@@ -77,7 +78,7 @@ setTimeout(() => {
     sw.gmNavGo("today"); sw.gmNavMore(true);
     const ssh = sd.querySelector("#gmMoreSheet .sh");
     ok(ssh.querySelector("button,input").id === "gmMoreFind", "start simple: search first too");
-    ok([...ssh.querySelectorAll(":scope > button[role=menuitem]")].map(idOf).filter(Boolean).join() === "money,breaks,wheel" && /Show everything/.test(ssh.textContent), "start simple: the three doors and Show everything stay");
+    ok([...ssh.querySelectorAll(":scope > button[role=menuitem]")].map(idOf).filter(Boolean).join() === "life,breaks,wheel" && /Show everything/.test(ssh.textContent), "start simple: the three doors and Show everything stay");
     ok(sw.gmMoreFind("children") >= 1 && /Kids/.test(sd.getElementById("gmMoreHits").textContent), "start simple: search reaches a screen not shown as a door");
   } catch (e) { fail++; console.log("FAIL threw", e && e.stack); }
   console.log("test322 more sheet calm: " + pass + " passed, " + fail + " failed");

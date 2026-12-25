@@ -1,4 +1,4 @@
-// Phone navigation: four fixed bottom tabs (Today, Notes, Goals, Ask) + More, which holds Ops and the rest (no tab hidden off-screen), Today shows the Daily Three and the one open
+// Phone navigation: four fixed bottom tabs (Today, Notes, Goals, Money; Money took the place of Ask on 2026-12-25, which answers only while a laptop is on) + More, which holds Ops and the rest (no tab hidden off-screen), Today shows the Daily Three and the one open
 // action first with the rest folded, the vitals sit at the top of Today, and the header shrinks once you scroll.
 const { JSDOM } = require("jsdom");
 const fs = require("fs"), path = require("path");
@@ -14,16 +14,18 @@ setTimeout(() => {
   w.goTab("today");
   const nav = doc.getElementById("gmNav");
   ok(nav && nav.querySelectorAll("button").length === 5, "five bottom buttons");
-  ok(["Today", "Notes", "Goals", "Ask", "More"].every((t) => nav.textContent.indexOf(t) >= 0), "Today, Notes, Goals, Ask, More");
+  ok(["Today", "Notes", "Goals", "Money", "More"].every((t) => nav.textContent.indexOf(t) >= 0), "Today, Notes, Goals, Money, More");
+  ok(!/Ask/.test(nav.textContent), "no door on the bar that needs a laptop to be on");
   ok(/#tabBar\{display:none!important\}/.test(doc.getElementById("gmNavCss").textContent), "the sideways strip is hidden on a phone");
   const sheet = doc.getElementById("gmMoreSheet");
-  const others = w.TABS.filter((t) => ["today", "inbox", "okr", "ask"].indexOf(t[0]) < 0).length;
+  const others = w.TABS.filter((t) => ["today", "inbox", "okr", "money"].indexOf(t[0]) < 0).length;
   // Start simple (owner, 2026-11-14): three doors and "Show everything" by default; everything, plus "Back to simple",
   // once the person asks for it. All apps lives once, in the Menu (owner 2026-12-01 and 2026-12-09), never here as well.
   ok(sheet.querySelectorAll("button").length === 4 && /Show everything/.test(sheet.textContent), "simple: More shows three doors and Show everything");
   w.gmSimple(false);
   const all = doc.getElementById("gmMoreSheet");
   ok(all.querySelectorAll("button").length === others + 1, "everything: More lists every other tab, plus Back to simple");
+  ok(/Ask/.test(all.textContent), "Ask is still one tap away, under More");
   ok(!/All apps/.test(all.textContent), "everything: All apps is not repeated in More (it is in the Menu)");
   w.gmSimple(true);
   ok(doc.querySelector("#sections #gmVitals.gm-inline"), "vitals at the top of Today, not a second bottom bar");

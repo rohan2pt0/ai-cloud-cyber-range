@@ -86,11 +86,14 @@ setTimeout(() => {
   ok("More for today, Later and Your numbers start closed", more && !more.open && later && !later.open && nums && !nums.open);
   ok("More for today counts what it holds", more && +((more.querySelector("summary").textContent.match(/\((\d+)\)/) || [])[1]) === [...more.children].filter((x) => x.tagName !== "SUMMARY").length);
   ok("Later counts what it holds", later && +((later.querySelector("summary").textContent.match(/\((\d+)\)/) || [])[1]) === later.querySelectorAll(".gm-t2-row").length);
-  // 4. a budget of controls: at most 8 in view before the Later fold, at most 20 on the whole default view on this busy day
+  // 4. a budget of controls: at most 8 in view before the daily three (Later sits below them since 2026-12-25, so the step
+  //    and the three fit one phone screen; clutter_audit.py holds the real first screen), at most 20 on the whole default view on this busy day
   //    (the full view had 26 and no fold; the calm view before had 15 but no next step in view)
   const vis = [...box.querySelectorAll(CTRL)].filter(shown);
-  const before = vis.filter((c) => later && (c.compareDocumentPosition(later) & 4) && !later.contains(c));
-  ok("at most " + BUD.controls + " controls in view before Later (budget)", before.length <= BUD.controls, before.length + ": " + before.map((c) => (c.textContent || c.getAttribute("aria-label") || "").trim().slice(0, 24)).join(" | "));
+  const three = sec.querySelector(".gm-t2-habits");
+  const before = vis.filter((c) => three && (c.compareDocumentPosition(three) & 4) && !three.contains(c));
+  ok("the step and the three come before Later", !!three && !!(three.compareDocumentPosition(later) & 4));
+  ok("at most " + BUD.controls + " controls in view before the daily three (budget)", before.length <= BUD.controls, before.length + ": " + before.map((c) => (c.textContent || c.getAttribute("aria-label") || "").trim().slice(0, 24)).join(" | "));
   ok("at most " + BUD.controls_all + " controls on the whole default view, on a busy day (an undo, the weekly question, five habits) (budget)", vis.length <= BUD.controls_all, vis.length + ": " + vis.map((c) => (c.textContent || c.getAttribute("aria-label") || c.tagName).trim().slice(0, 24)).join(" | "));
   // 5. the 5 vital tiles are not on the default view; they wait under Your numbers
   const tiles = [...d.querySelectorAll("#gmVitals > div, .gm-vitals-attn > div")];
