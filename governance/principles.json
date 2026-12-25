@@ -219,6 +219,12 @@
    "text": "The distinctive features (the three rings, the night-sky lock, the seal, the lit materials, the keycaps, and each new one) are what people remember and come back for, so each is perfected in every aspect, not just made to work: its meaning is clear at a glance and one tap explains it; its material is true to nature; its motion follows physics and settles; every device, theme and state (empty, partial, complete) is finished; it is accessible; it is light on the device; and a test holds it. They are listed in governance/signatures.json with the bar they must meet."
   },
   {
+   "id": "masterpiece",
+   "core": true,
+   "name": "A masterpiece people feel",
+   "text": "Owner, 2026-12-25, on the opening: \"I really loved it as a human being\"; build so for all humanity. A moment that matters (the first seconds, something finished, something hard reached, a safe return) is made as a work of art. What made the opening one: (1) one gesture, not many; (2) one clock: light, movement, sound, words and touch agree so closely that no one can feel a gap, and it is measured; (3) one element of nature with a true meaning (sunrise for a beginning or a day's work done, a rainbow for something hard that is reached, water for safety, shadow and night for rest), drawn by its real physics; (4) earned and rare: what plays everywhere means nothing anywhere, so a kind shows at most once a day and never on an ordinary tap; (5) the person first: never in the way, silent unless they opened the app or asked, one touch passes it, still for those who want less motion, and useful work is never delayed for it; (6) shown to the person and made again until they love it. Reuse the shared piece (guiding-map/shared/moment.js); a new moment is added there, with its meaning and a test."
+  },
+  {
    "id": "natures-design",
    "core": true,
    "name": "Designed with nature",

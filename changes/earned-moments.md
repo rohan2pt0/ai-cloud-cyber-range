@@ -1,0 +1,1 @@
+Two earned moments, from the same craft as the opening: a small sunrise in the card, with one heartbeat in the hand, when your three small things are done, and a true double rainbow when a goal is reached in full. Rare, silent and never in the way; a new principle (masterpiece) holds the bar.

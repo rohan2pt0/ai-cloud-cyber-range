@@ -16311,11 +16311,19 @@
     };
     setTimeout(gmComet, 6000 + Math.random() * 6000);
   }
-  // The daily three just became complete: one gold shimmer and one soft pulse, once per day.
+  // A goal just reached in full (every key result): a rainbow, once for each goal. What was reached before this was built is noted quietly.
+  function gmGoalReached() {
+    var full = (S.okrs || []).filter(function (o) { return (o.krs || []).length && o.krs.every(function (k) { return krFrac(k) >= 1; }); }).map(function (o) { return String(o.o || ""); });
+    var seen = G("gm_goals_reached", null); if (!seen) { S_("gm_goals_reached", full); return; }
+    var fresh = full.filter(function (x) { return seen.indexOf(x) < 0; });
+    if (fresh.length) { S_("gm_goals_reached", seen.concat(fresh).slice(-60)); if (window.SXMoment) SXMoment.play("rainbow"); gmHaptic("heart"); }
+  }
+  // The daily three just became complete: a small sunrise and one heartbeat, once per day.
   var _sigRender = window.renderAll;
   window.renderAll = function () {
     _sigRender.apply(this, arguments);
     try { gmStars(); } catch (e) {}
+    try { gmGoalReached(); } catch (e) {}
     try {
       var card = document.querySelector(".gm-d3"); if (!card) return;
       var tiles = card.querySelectorAll(".tile"), on = card.querySelectorAll(".tile.on");
@@ -16323,8 +16331,9 @@
       var was = G("gm_d3_celebrated", "");
       if (done && was !== day) {
         S_("gm_d3_celebrated", day);
-        if (!gmCalmMotion()) { card.classList.add("gm-shine"); setTimeout(function () { card.classList.remove("gm-shine"); }, 1200); }
-        if (G("gm_haptics", true) !== false) try { navigator.vibrate && navigator.vibrate([8, 60, 14]); } catch (x) {}
+        // an earned moment (shared/moment.js): the sun rises in the card, with the opening's heartbeat in the hand; the gold shimmer where it cannot
+        if (!(window.SXMoment && SXMoment.play("sunrise", card)) && !gmCalmMotion()) { card.classList.add("gm-shine"); setTimeout(function () { card.classList.remove("gm-shine"); }, 1200); }
+        gmHaptic("heart");
       }
     } catch (e) {}
   };

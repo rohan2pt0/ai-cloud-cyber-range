@@ -3031,6 +3031,19 @@
       "gate": "spof"
     },
     {
+      "id": "earned-moments-2",
+      "ask": "Owner 2026-12-25: reuse the opening's gesture across the estate where it fits, without losing its importance",
+      "added": "2026-12-25",
+      "due": "2027-01-10",
+      "state": "open",
+      "next": "after ten days of real use, ask which moments moved the owner; then at most three more, each with its own meaning in shared/moment.js: water rising to the line when the emergency fund is full, a moonrise when the sleep wind-down is kept seven nights, a sunrise in Vantage when a board report is finished; also show the daily-three sunrise on the wide overview, which has no gm-d3 card",
+      "rre": [
+        2,
+        3,
+        2
+      ]
+    },
+    {
       "id": "ci-download-resilience",
       "ask": "CI fails when GitHub Releases answers 504: gitops (kubeconform) and container-scan (syft) went red twice on 2026-11-08 for reasons outside the code",
       "added": "2026-11-08",

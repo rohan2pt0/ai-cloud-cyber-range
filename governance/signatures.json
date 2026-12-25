@@ -15,6 +15,31 @@
   {"id": "ambient-light", "name": "Ambient light in dark", "where": ["guiding-map/ops.js"], "nature": "a luxury cabin at night: champagne light lines, halos and a pool of light under the chosen tab", "proof": ["guiding-map/tests/test110.js"]},
   {"id": "living-world", "name": "The living world: moon, gold bars, water, tree rings and a cloth flag", "where": ["guiding-map/shared/world.js", "guiding-map/shared/cloth.js", "guiding-map/ops.js"], "nature": "the waxing moon, polished gold, water in glass, a tree's growth rings, a polyester flag in the real local wind (XPBD cloth in SI units, aerodynamic drag, gusts and the pole's wake; WebGL fabric with sheen and translucency)", "proof": ["guiding-map/tests/test159.js", "guiding-map/tests/test155.js", "guiding-map/tests/test158.js", "guiding-map/tests/test163.js"]},
   {"id": "breath-sea", "name": "The breathing sea: box breathing with the ocean's swell", "where": ["guiding-map/shared/sea.js", "guiding-map/shared/lux.css", "guiding-map/ops.js"], "nature": "a calm sea at dusk or under the moon: Gerstner waves from the Pierson-Moskowitz spectrum, a 16 s swell that rises and falls with the breath, Fresnel water (n 1.333), glitter, subsurface glow and foam", "proof": ["guiding-map/tests/test167.js", "guiding-map/tests/test159.js"]},
+  {
+    "id": "first-light",
+    "name": "First light: the opening, where a sunrise from space, a heartbeat and the name share one clock",
+    "where": [
+      "guiding-map/index.html",
+      "tools/first_light_film.py",
+      "tools/first_light_score.py"
+    ],
+    "nature": "a sunrise seen from orbit, computed with the true geometry from NASA's public maps, and a resting heart at 65 beats a minute",
+    "proof": [
+      "guiding-map/tests/test_opening_scene.js"
+    ]
+  },
+  {
+    "id": "earned-moments",
+    "name": "Earned moments: a small sunrise when the daily three are done, a rainbow when a goal is reached",
+    "where": [
+      "guiding-map/shared/moment.js",
+      "guiding-map/ops.js"
+    ],
+    "nature": "the sun over the horizon; a double rainbow at its true angles (red outside at 42 degrees, the second bow at 51 with its colours reversed)",
+    "proof": [
+      "guiding-map/tests/test_earned_moments.js"
+    ]
+  },
   {"id": "living-aura", "name": "The living aura: light that follows the day and answers the person", "where": ["guiding-map/shared/lux.css", "guiding-map/ops.js"], "nature": "the sky at first light: a soft bloom that opens from the header and settles as calm blue, its colour following the sun through dawn, day, dusk and night", "proof": ["guiding-map/tests/test239.js"]}
  ]
 }
