@@ -34,7 +34,7 @@ const boot = (over, stages, more) => new Promise((r) => {
 });
 (async () => {
   for (let i = 0; i < who.length; i += 4) await Promise.all(who.slice(i, i + 4).map(async ([n, o, s, re]) => {
-    const w = await boot(o, s), top = w.gmTodayCands()[0], t = top.text + " " + top.why, card = (w.document.querySelector(".gm-one .gm-t2-t") || {}).textContent || "";
+    const w = await boot(o, s), top = w.gmTodayCands()[0], t = top.text + " " + top.why + " " + (top.full || ""), card = (w.document.querySelector(".gm-one .gm-t2-t") || {}).textContent || "";
     ok(n, re.test(t) && card.length > 0, t.slice(0, 120));
     const strip = (w.document.querySelector(".gm-numbers summary") || {}).textContent || "";
     if (/^life-/.test(top.id)) ok(n + ": the strip never says all is fine above a real risk", !/all fine/.test(strip), strip);
@@ -48,6 +48,7 @@ const boot = (over, stages, more) => new Promise((r) => {
     ok("the fix does not contradict the step", /Do not wait for a full cushion/.test(JSON.stringify(g)) && !/6 to keep first/.test(JSON.stringify(g)), JSON.stringify(g).slice(0, 300)); }
   // it learns: Not now rests the step 30 days, the next moves up, it returns, and nothing is ticked for the person
   const w = await boot(who[1][1], who[1][2]), a = w.gmTodayCands()[0];
+  ok("the reasoning and Not now wait one tap away, so the card stays one line and one button", (() => { const f = w.document.querySelector(".gm-one details.gm-t2-focus"); return !!f && !f.open && !!f.querySelector('[data-gm="gmStepPark"]') && /1\.44 crore/.test(f.textContent); })());
   ok("Not now is offered on the step", !!w.document.querySelector('.gm-one [data-gm="gmStepPark"]'));
   w.gmStepPark(a.pk); const b = w.gmTodayCands()[0];
   ok("Not now: the next one moves up", b.id !== a.id, b.id);

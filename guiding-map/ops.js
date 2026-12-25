@@ -15345,6 +15345,8 @@
   function t2Plain(s) { return String(s || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(); }
   // The candidates for the one next step. focusCands() already ranks the Stack, the Inbox, rituals and the quarter by
   // risk x reach / effort; Today adds what it alone can see. A slipping habit is not a candidate here: the habit card says it.
+  var LIFE_SAY = { "debt-high": "It grows faster than any savings can.", overspend: "Every month like this eats your savings.", buffer: "One missed pay would hurt today.", lasts: "Small changes now buy years.",
+    "ask-exp": "A rough figure is enough.", "mh-life-cover-gap": "One policy closes this.", "mh-health-below-floor": "One hospital stay can take years of savings." };
   function t2Cands() {
     var c = focusCands().filter(function (x) { return String(x.id).indexOf("habit-") !== 0; });
     var LAYER = { L0: "your identity and accounts", L1: "insurance and safety nets", L2: "money that moves by itself", L3: "investing", L4: "more options" };
@@ -15381,9 +15383,11 @@
         if (mn && mn.risk >= 80) { life1 = mn.id; 
           // nothing recorded is not the same as no cover: it asks, and one tap adds the policy (2026-12-26)
           var cx = /^mh-(life-cover-gap|health-below-floor)/.test(mn.id) && window.gmMhCtx ? gmMhCtx() : null, isL = /life/.test(mn.id), none = cx && !(isL ? cx.lifeHave : cx.hHave);
+          // one short line on the card; the reasoning waits under Hard to start? (clutter budget, held by clutter_audit.py)
+          var full = none ? (isL ? mn.why : "One hospital stay can take years of savings, and cover from work ends with the job.") + " If you have a policy, add it and this goes." : mn.why;
           c.push({ id: "life-" + mn.id, score: 89, text: none ? (isL ? "No life cover is recorded, and people live on this pay" : "No health cover of your own is recorded") : esc(mn.title),
-            why: none ? (isL ? esc(mn.why) : "One hospital stay can take years of savings, and cover from work ends with the job.") + " If you have a policy, add it and this goes." : esc(mn.why),
-            btn: mn.act.label, gm: mn.act.gm === "gmCalmGo" ? "gmLifeGo" : mn.act.gm, arg: mn.act.arg, sec: none ? { btn: "I have one", act: "editProfile()" } : null }); }
+            why: esc(LIFE_SAY[mn.id.replace(/-\d+$/, "")] || "The biggest risk in your own numbers."), full: esc(full),
+            btn: mn.act.label, gm: mn.act.gm === "gmCalmGo" ? "gmLifeGo" : mn.act.gm, arg: mn.act.arg, own: none }); }
       }
     } catch (e) {}
     // the costliest loan first (the avalanche order, said plainly)
@@ -15456,7 +15460,6 @@
       + '<div class="gm-t2-why">' + one.why + '</div>'
       + '<div class="gm-t2-acts">' + t2Act(one, "btn btn-p") + (one.sec ? t2Act(one.sec, "gm-quiet") : "")
       + (one.unsaved ? '<button type="button" class="gm-quiet" aria-label="Hide this for 30 days" data-gm="gmUnsavedDismiss">Not now</button>' : "")
-      + (one.pk ? '<button type="button" class="gm-quiet" data-gm="gmStepPark" data-arg="' + esc(one.pk) + '">Not now</button>' : "")
       + (!one.goal && !one.sec && !one.unsaved && !one.how ? t2FocusFold(one) : "")
       + '</div>' + (one.goal ? lmWhenHTML(one.goal) + (one.sys ? lmLoopHTML(one.sys) : "") : "")
       + t2HowHTML(one.how) + '</div>';
@@ -15474,8 +15477,10 @@
   // The focus block, folded one tap away (clutter budget, 2026-12-17): used sparingly by design (test68), so the card shows one
   // action in plain sight and the block waits under a quiet line for the moment starting is hard. Nothing renders when it is off.
   function t2FocusFold(one) {
-    var b = focusBtnHTML(focusUnesc(one.text)); if (!b) return "";
-    return '<details class="gm-t2-how gm-t2-focus"><summary>Hard to start?</summary><p>A 25-minute block on this step, with a quiet timer at the top.</p>' + b + '</details>';
+    var b = focusBtnHTML(focusUnesc(one.text)); if (!b && !one.pk) return "";
+    var park = one.pk ? '<div style="display:flex;gap:6px;flex-wrap:wrap">' + (one.own ? '<button type="button" class="gm-quiet" onclick="editProfile()">I have a policy</button>' : "")
+      + '<button type="button" class="gm-quiet" data-gm="gmStepPark" data-arg="' + esc(one.pk) + '">Not now: rest it for 30 days</button></div>' : "";
+    return '<details class="gm-t2-how gm-t2-focus"><summary>' + (one.full ? "Why this, or not now" : "Hard to start?") + '</summary>' + (one.full ? '<p>' + one.full + '</p>' : "") + park + (b ? '<p>A 25-minute block on this step, with a quiet timer at the top.</p>' + b : "") + '</details>';
   }
   function t2LaterHTML(rest) {
     return '<details class="gm-later gm-t2-later"' + (rest.length ? "" : " hidden") + '><summary><span class="gm-t2-n">Later (' + rest.length + ')</span> <span class="gm-t2-sub">· ranked by risk</span></summary><div class="gm-t2-rows">'
