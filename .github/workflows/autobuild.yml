@@ -46,7 +46,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: autobuild
+  # one build per item, side by side: one shared group kept a single build waiting and dropped every other within ten seconds, so 27 of
+  # 30 runs were cancelled (2026-12-25). The dispatcher limits how many run at once (doc 140).
+  group: autobuild-${{ inputs.item || github.event.issue.number || github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -55,7 +57,7 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event.label.name == 'autobuild' && github.event.issue.user.login == github.repository_owner)
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 150   # 60 killed builds at the last test and lost the work
     outputs:
       green: ${{ steps.run.outputs.green }}
       slug: ${{ steps.run.outputs.slug }}

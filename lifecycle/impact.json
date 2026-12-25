@@ -204,7 +204,7 @@
     "tools/all_green.py",
     "tools/mutate.json",
     "tools/mutate-baseline.json",
-    "tools/changelog_fold.py",
+    "tools/changelog_fold.py", "tools/code_copy.py", "tools/code_copy_key.py", "tools/retry_outage.py",
     "tools/dispatcher.py",
     "governance/budget.json",
     "infra/**",

@@ -363,7 +363,8 @@ def test_a_provider_that_cannot_pay_is_seen_before_any_work():
     a = ci.allowance({}, http=fake)
     assert not a[ci.PROVIDER]["ok"] and "usage limit" in a[ci.PROVIDER]["why"]
     assert not a[ci.OR_PROVIDER]["ok"] and "$-0.20" in a[ci.OR_PROVIDER]["why"]
-    answers.update({"/chat/completions": '{"choices":[{"message":{"content":"OK"}}]}', "/credits": '{"data":{"total_credits":10,"total_usage":1}}'})
+    answers.update({"/chat/completions": '{"choices":[{"message":{"content":"OK"}}]}', "/credits": '{"data":{"total_credits":10,"total_usage":1}}',
+                    "/key": '{"data":{"limit":null,"limit_remaining":null}}'})   # a key without a cap of its own
     b = ci.allowance({}, http=fake)
     assert b[ci.PROVIDER]["ok"] and b[ci.OR_PROVIDER]["ok"]
 

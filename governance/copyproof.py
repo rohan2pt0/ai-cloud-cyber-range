@@ -198,14 +198,19 @@ def _cloudflare(body: dict | None = None) -> dict:
     return ((d["result"].get("deployment_configs") or {}).get("production") or {}).get("env_vars") or {}
 
 
-def cloud_key(create: bool, store=_cloudflare) -> str:
-    """The key kept in the owner's Cloudflare project. Made only when the store answered and has none, and used only once read back."""
-    have = (store().get("COPY_MARK_KEY") or {}).get("value") or ""
+def cloud_key(create: bool, store=_cloudflare, name: str = "COPY_MARK_KEY") -> str:
+    """A key kept in the owner's Cloudflare project. Made only when the store answered and has none, and used only once read back.
+    The variables already there are sent along unchanged, so making one can never lose another."""
+    now = store()
+    have = (now.get(name) or {}).get("value") or ""
     if have or not create:
         return have
     new = secrets.token_hex(32)
-    store({"deployment_configs": {"production": {"env_vars": {"COPY_MARK_KEY": {"type": "plain_text", "value": new}}}}})
-    return new if (store().get("COPY_MARK_KEY") or {}).get("value") == new else ""
+    store({"deployment_configs": {"production": {"env_vars": {**{k: v for k, v in now.items() if v and v.get("type") == "plain_text"},
+                                                                 name: {"type": "plain_text", "value": new}}}}})
+    after = store()
+    kept = all((after.get(k) or {}).get("value") == v.get("value") for k, v in now.items() if v and v.get("type") == "plain_text")
+    return new if kept and (after.get(name) or {}).get("value") == new else ""
 
 
 def load_key(create: bool = False) -> bytes:

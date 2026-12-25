@@ -1,0 +1,1 @@
+No single point of failure, measured rather than designed (doc 131, section 1b): an encrypted copy of all code on Cloudflare is made and restored as a test every day with nothing to renew, a check stopped by an outage is retried by itself, open-model builds are no longer dropped or killed at one hour, and the ladder sees a key at its own cap (test_no_spof).

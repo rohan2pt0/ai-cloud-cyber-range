@@ -299,6 +299,7 @@ INFRA = [
     r"Could not resolve host", r"Connection (reset|refused|timed out)", r"TLS handshake timeout", r"no space left on device",
     r"toomanyrequests", r"rate limit", r"\b50[234]\b (Bad Gateway|Service Unavailable|Gateway Time-out)", r"context deadline exceeded",
     r"pull access denied", r"net/http: request canceled", r"Read timed out", r"i/o timeout",
+    r"\b50[234] (Backend|upstream)", r"Failed to fetch (manifest|version) data", r"failed downloading schema", r"HTTP Error (429|50[234])",
 ]
 KINDS = [
     ("diffcheck", re.compile(r"^\s*BLOCK\s+\S+", re.M)),
