@@ -18587,6 +18587,21 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
 
   /* -- 4. one insight, written for you; the estate AI can turn it into a review -- */
   function weekKey() { var d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); }
+  // The review itself, from the person's own ticks (2026-12-25): what worked, what slipped, ONE small change. No laptop, no AI. The
+  // estate AI writes a longer one when it can be reached; when it cannot, this is the review, not an error.
+  window.gmWeekPlain = function (ws) {
+    var a = ws.a, hs = (typeof HABITS !== "undefined" ? HABITS : []).slice(), name = function (h) { return h.name + " (" + (a.per[h.id] || 0) + " of " + a.days + " days)"; };
+    if (!a.days || !hs.length) return "Nothing to review yet. Tick one of the three small things today; that is enough to start.";
+    hs.sort(function (x, y) { return (a.per[y.id] || 0) - (a.per[x.id] || 0); });
+    var best = hs[0], low = hs[hs.length - 1], out = [];
+    if ((a.per[best.id] || 0) > 0) out.push("What worked: " + name(best) + ".");
+    if ((a.per[low.id] || 0) >= a.days) return out.concat("Nothing slipped. Next week, keep exactly this.").join("\n");
+    out.push("What slipped: " + name(low) + ".");
+    var small = String(low.min || "").replace(/^2-min floor:\s*/i, "").replace(/\s*Nothing else required\.?$/i, "").trim();
+    out.push("One small change next week: " + (small ? "for " + low.name + ", only this counts: " + small.replace(/\.$/, "") + "." : "do the smallest version of " + low.name + "."));
+    return out.join("\n");
+  };
+  window.gmWeekOpen = function () { window.gmT2Open("week"); window.gmNavGo("today"); window.gmWeekReview(); var c = document.querySelector('#sections [data-sec="week"]'); if (c) { c.open = true; try { c.scrollIntoView({ block: "start" }); } catch (e) {} } };
   window.gmWeekReview = function () {
     var ws = weekSummary(), notes = G("gm_notes", {}), said = [];
     for (var i = 0; i < 7; i++) { var t = notes[dayK(i)]; if (t && !ASK_RED.test(t)) said.push(t); }
@@ -18595,25 +18610,26 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       + "3) ONE small change for next week (smallest version that still counts). Plain English, at most 90 words, no lecturing.\n\n"
       + ws.lines.join("\n") + (said.length ? "\nMy one-line notes: " + said.join(" | ") : "")
       + "\nCurrent one open action: " + ((theOneAction() || {}).text || "none");
-    var out = G("gm_week_review", {});
+    var out = G("gm_week_review", {}), plain = window.gmWeekPlain(ws);
+    if (!askGw()) { out[weekKey()] = { at: Date.now(), text: plain, here: true }; S_("gm_week_review", out); renderAll(); return; }
     out[weekKey()] = { at: Date.now(), text: "Asking your estate AI…" }; S_("gm_week_review", out); gmTouch("Your week summary went to AI", "your estate AI gateway"); renderAll();
     (askGw() ? fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(),
       body: JSON.stringify({ model: "bank-assistant", messages: [{ role: "user", content: prompt }] }) }) : Promise.reject(new Error("no laptop")))
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (j) { var t = (((j.choices || [])[0] || {}).message || {}).content || ""; out[weekKey()] = { at: Date.now(), text: t.trim() || "(empty answer)" }; })
-      .catch(function (e) { out[weekKey()] = { at: Date.now(), err: true, text: "Your estate AI is not reachable from this device (" + e.message + "). The summary above is computed here, on the device." }; })
+      .catch(function (e) { out[weekKey()] = { at: Date.now(), text: plain, here: true, why: e.message }; })
       .then(function () { S_("gm_week_review", out); renderAll(); });
   };
   function insightHTML() {
     var ws = weekSummary(), rv = G("gm_week_review", {})[weekKey()];
     var h = '<div style="background:var(--card);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:14px;padding:13px;margin-bottom:14px">'
       + '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px">This week, worked out for you</div>';
-    ws.lines.concat(lmWeekLine() || []).forEach(function (t) { h += '<div style="font-size:12.5px;color:var(--text);line-height:1.6">• ' + esc(t) + '</div>'; });
+    (rv && rv.here ? ws.lines.slice(0, 1) : ws.lines).concat(lmWeekLine() || []).forEach(function (t) { h += '<div style="font-size:12.5px;color:var(--text);line-height:1.6">• ' + esc(t) + '</div>'; });
     if (rv) h += '<div style="font-size:12.5px;color:' + (rv.err ? "var(--muted)" : "var(--text)") + ';line-height:1.65;margin-top:9px;white-space:pre-wrap">' + esc(rv.text) + '</div>';
     h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
-      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmWeekReview">' + (rv && !rv.err ? "Review again" : "Review my week with my estate AI") + '</button>'
+      + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmWeekReview">' + (rv && !rv.err ? "Review again" : "Review my week") + '</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalmInsights">' + (_calmAllInsights ? "Hide other insights" : "Other insights") + '</button></div>'
-      + '<div style="font-size:10.5px;color:var(--muted);margin-top:7px">The review is written by YOUR estate gateway (rails on); notes containing ID numbers are never sent.</div>';
+      + '<div style="font-size:10.5px;color:var(--muted);margin-top:7px">' + (rv && rv.here && rv.why ? "Worked out on this device: your estate AI is not reachable just now." : !askGw() ? "Worked out on this device; nothing is sent to anyone." : "Written by YOUR own estate gateway (rails on); notes containing ID numbers are never sent.") + '</div>';
     return h + '</div>';
   }
 
@@ -22964,6 +22980,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     label();
     try { amt.focus(); amt.scrollIntoView({ block: "nearest" }); } catch (e) {}
   };
+  window.gmSpendQuick = function () { window.gmNoteEditor(); window.gmNoteSpend(); };
   window.gmNoteSpendLog = function () {
     var amt = document.getElementById("gmSpAmt"); if (!amt) return false;
     var a = parseFloat(String(amt.value).replace(/[^\d.]/g, ""));
@@ -27975,7 +27992,9 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
     wheel: "wheel balance areas", commit: "commit commitments promise", cal: "health doctor check-up calendar", kids: "children school kids", arch: "archive old past"
   };
   var FALLBACK_SCREENS = ["today", "money", "prop", "okr"];   // the four a newcomer is likeliest to need, when there is no use to learn from yet
+  var PLAIN_TAB = { inbox: "Notes", okr: "Goals", ops: "Settings (Ops)" };   // the names on the buttons, not the older tab names
   function screenLabel(id) {
+    if (PLAIN_TAB[id]) return PLAIN_TAB[id];
     var tabs = (typeof TABS !== "undefined" && Array.isArray(TABS)) ? TABS : [];
     for (var i = 0; i < tabs.length; i++) if (tabs[i] && tabs[i][0] === id) return words(tabs[i][1]).replace(/^[^A-Za-z0-9]+/, "");
     return id === "prop" ? "Property" : id;
@@ -28001,10 +28020,16 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
   window.gmFind = function (q) {
     var nq = norm(q).trim();
     if (nq.length < 2) return [];
+    var nw = nq.split(/[^a-z0-9\u0900-\u0dff]+/).filter(function (w) { return w.length > 1 && !/^(my|the|to|an|of|for|on|in|is|it|how|do|can|want|me|and|with|from|please|new|add|get|see|show|open)$/.test(w); });
+    if (nw.length === 1 && nw[0] !== nq) nw.push(nw[0]);   // "my backup" asks for backup
     var kinds = [["Screens", []], ["Goals", []], ["Homes", []], ["People", []], ["Policies", []], ["Coming up", []]];
     var seen = {};
     var add = function (gi, t, sub, go, run, also) {   // also: hidden words that match but are never shown
-      var sc = Math.max(scoreField(norm(t), nq), scoreField(norm(sub), nq), also ? scoreField(norm(also), nq) : 0);
+      var fs = [norm(t), norm(sub), also ? norm(also) : ""], best = function (w) { return Math.max(scoreField(fs[0], w), scoreField(fs[1], w), scoreField(fs[2], w)); };
+      var sc = best(nq);
+      if (!sc && nw.length > 1) {   // a few words together ("lost my phone"): every one that carries meaning must be found
+        var each = nw.map(best); sc = Math.min.apply(null, each) ? Math.min.apply(null, each) - 0.5 : 0;
+      }
       if (!sc) return;
       var key = gi + "|" + t + "|" + sub; if (seen[key]) return; seen[key] = 1;
       kinds[gi][1].push({ t: t, sub: sub, go: go, sc: sc, run: run });
@@ -28014,10 +28039,20 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
       var haveTab = {};
       tabs.forEach(function (t) {
         if (!t || !t[0] || haveTab[t[0]]) return; haveTab[t[0]] = 1;
-        add(0, words(t[1]).replace(/^[^A-Za-z0-9]+/, ""), "Open the screen", t[0], null, SCREEN_WORDS[t[0]] || "");
+        var old = words(t[1]).replace(/^[^A-Za-z0-9]+/, "");
+        add(0, PLAIN_TAB[t[0]] || old, "Open the screen", t[0], null, (PLAIN_TAB[t[0]] ? old + " " : "") + (SCREEN_WORDS[t[0]] || ""));
       });
       if (!haveTab["prop"]) add(0, "Property", "Open the screen", "prop", null, SCREEN_WORDS.prop);
       add(0, "Save a copy (backup)", "Download an encrypted copy of everything", "ops", function () { if (typeof window.gmExportNow === "function") window.gmExportNow(); });
+      // The jobs people come for, by the words they would use (2026-12-25: "new phone" found nothing).
+      var act = function (t, sub, fn, also) { add(0, t, sub, "today", function () { var f = window[fn]; if (typeof f === "function") f(); }, also); };
+      act("Move to another phone", "Your whole life in one sealed file, opened by a code", "gmMoveOut", "new phone laptop tablet transfer change switch upgrade migrate shift copy data device ipad");
+      act("Bring my life here", "Open the file from your old phone", "gmMoveIn", "new phone receive import transfer move data device");
+      act("Restore from a backup", "Pick a copy from your OneDrive", "gmMsRestore", "lost stolen broken phone recover recovery get back data restore onedrive deleted");
+      act("Backup phrase", "The words that open your backups on a new phone", "gmBkShow", "password key code backup phrase recovery");
+      act("Log a spend", "Amount, kind, done", "gmSpendQuick", "expense spent spending paid bought money cost record");
+      act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list");
+      act("Review my week", "What worked, what slipped, one small change", "gmWeekOpen", "weekly review week reflect sunday summary retrospective");
       add(0, "Lock the app", "Keep Guiding Map behind your fingerprint or face", "ops", function () { if (typeof window.gmIsLocked === "function" && window.gmIsLocked() && typeof window.gmLockNow === "function") window.gmLockNow(); else if (typeof window.gmLockStart === "function") window.gmLockStart(); });
       add(0, "Theme dark or light", "Switch between the light and the dark look", "ops", function () { if (typeof window.toggleTheme === "function") window.toggleTheme(); });
     } catch (e) {}
