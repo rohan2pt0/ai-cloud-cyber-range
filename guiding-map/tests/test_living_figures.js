@@ -17,6 +17,13 @@ function size(b) { const k = b.toString("latin1", 12, 16); return k === "VP8X" ?
     else ok(id + ": counts down", w.gmMoveAt(id, 10).label === T.secs - 10 + " s");
   }
   ok("all five together stay under 2.5 MB", all < 2.5e6, all);
+  // The workout coach's views: the second camera and the walk between the two, in the ordinary size and the sharper one
+  let std = 0, hi = 0;
+  for (const id of ["pushup", "row", "squat", "press", "plank"]) for (const v of ["", "-b", "-turn"]) {
+    const rows = Math.ceil((v === "-turn" ? 10 : M[id].n) / 4), one = (dir, k) => { const f = path.join(GM, "moves", dir, id + v + ".webp"); if (!fs.existsSync(f)) return ok(dir + id + v + ": there", false); const b = fs.readFileSync(f), [W, H] = size(b), r = (x) => Math.round(x * k / 4) * 4; ok(dir + id + v + ": every frame is in the picture", W === r(M[id].w) * 4 && H === r(M[id].h) * rows, [W, H]); ok(dir + id + v + ": light enough", b.length < (dir ? 1.2e6 : 700e3), b.length); return b.length; };
+    std += one("", 1) || 0; hi += one("hi/", 1.4) || 0;
+  }
+  ok("a whole workout in the ordinary size stays under 5.5 MB", std < 5.5e6, std); ok("and in the sharper size under 11 MB", hi < 11e6, hi);
   w.goTab("guide"); d.querySelectorAll("#sections details").forEach((x) => { x.open = true; }); await new Promise((r) => setTimeout(r, 80));
   const st = [...d.querySelectorAll(".gm-stage[data-mv]")]; ok("five stages, and the drawing is there until the picture is", st.length === 5 && st.every((s) => s.querySelector("svg.gm-fig")));
   ok("no picture is asked for before its card is on screen", !d.querySelector('img[src*="moves/"]') && !/moves\/\w+\.webp/.test(d.getElementById("sections").innerHTML));

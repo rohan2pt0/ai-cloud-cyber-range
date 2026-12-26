@@ -9087,13 +9087,246 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmBreathe = gmBreathe;
 
+  /* ── The workout coach (owner 2026-12-26: "full screen with all instructions, slow paced, so that I could follow it", like the box breathing) ──
+     Prop the phone up, tap Start, and follow: the athlete moves at a slow count, a voice says what to do, and a soft tone rises with the effort
+     and falls with the return, so nobody has to watch the screen from the floor. What people ask of such apps, and what this does about it:
+     - Cues must not stop their music, so the sound is ambient where the phone allows it, and there is a tones-only and a silent choice.
+     - The screen must not sleep: it is kept awake, and leaving the app pauses the set.
+     - They want to know what is next: every rest shows and says it, and the camera walks round the athlete meanwhile.
+     Two camera angles, not free spinning: hands are busy and one more useful view (the back in a row, the knees in a squat) is what form needs.
+     ONE pure clock: gmCoachPlan(kind, adj) makes the whole session and gmCoachAt(plan, seconds) says everything about a moment of it, so pause,
+     skip and back can never drift from the words. The pictures come in the size this device can carry (gmCoachTier), and drawing eases off by
+     itself if frames run late. Held by tests/test_coach.js. */
+  (function () {
+    "use strict";
+    if (typeof window === "undefined" || typeof document === "undefined") return;
+    var KEY = "gm_workout", ORDER = ["pushup", "row", "squat", "press", "plank"], HOLD = 0.5;
+    // a and b: seconds from the start pose to the end pose, and back. The slow half is the one that returns the load.
+    var MV = {
+      pushup: { name: "Push-ups", a: 3, b: 2, reps: 12, cue: ["Lower slowly", "Push up"], tips: ["Body in one straight line", "Elbows a little back, not wide", "Breathe out as you push"], easy: "On your knees is fine", view2: "From the side" },
+      row: { name: "Band rows", a: 2, b: 3, reps: 12, cue: ["Pull to your waist", "Let it back slowly"], tips: ["Sit tall, chest open", "Squeeze your shoulder blades", "Breathe out as you pull"], easy: "Move closer to your feet for a lighter band", view2: "From behind" },
+      squat: { name: "Squats", a: 3, b: 2, reps: 15, cue: ["Sit back and down", "Stand up"], tips: ["Weight on your whole foot", "Knees over your toes, not inward", "Go only as low as is comfortable"], easy: "Sit back to a chair and stand again", view2: "From the front" },
+      press: { name: "Band press", a: 2, b: 3, reps: 12, cue: ["Press forward", "Back slowly"], tips: ["Stomach tight, do not arch", "Shoulders down, away from your ears", "Breathe out as you press"], easy: "Stand closer to the anchor", view2: "From the side" },
+      plank: { name: "Plank", secs: 45, cue: ["Hold still", "Hold still"], tips: ["One straight line, head to heels", "Squeeze your stomach and seat", "Keep breathing"], easy: "Drop your knees to the floor", view2: "From the side" }
+    };
+    window.GM_COACH = MV;
+    function G(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v === null || v === undefined || typeof v !== typeof d ? d : v; } catch (e) { return d; } }
+    function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function clampAdj(a) { a = Math.round(+a || 0); return a < -4 ? -4 : a > 6 ? 6 : a; }
+    function per(m) { return m.a + m.b + 2 * HOLD; }
+
+    // ── The session. kind: "two" (one move: the floor that still counts), "one" (one round), "full" (three rounds). Pure. ──
+    window.gmCoachPlan = function (kind, adj, day) {
+      adj = clampAdj(adj); day = Math.abs(Math.floor(+day || 0));
+      var rounds = kind === "full" ? 3 : 1, ids = kind === "two" ? [ORDER[day % ORDER.length]] : ORDER, rest = kind === "full" ? 45 : 30, st = [], ev = [], t = 0, say = function (at, w) { ev.push({ t: at, say: w }); }, snd = function (at, s, d) { ev.push({ t: at, snd: s, d: d || 0 }); };
+      for (var r = 1; r <= rounds; r++) ids.forEach(function (id, i) {
+        var m = MV[id], first = r === 1, lead = st.length ? rest : 14, reps = m.reps ? Math.max(4, m.reps + 2 * adj) : 0, secs = m.reps ? reps * per(m) : Math.max(15, m.secs + 5 * adj);
+        // before each move: rest, and meanwhile show, say and explain what comes
+        st.push({ k: st.length ? "rest" : "ready", at: t, s: lead, id: id, round: r, n: i + 1 });
+        say(t + (st.length > 1 ? 0.3 : 1.6), (st.length > 1 ? "Rest. Next: " : "First: ") + m.name + ".");
+        if (first) { say(t + 4, m.tips[0] + "."); if (lead > 20) { say(t + 10, m.tips[1] + "."); say(t + 16, "Too hard? " + m.easy + "."); } } else say(t + 6, m.tips[(r + i) % 3] + ".");
+        for (var c = 3; c > 0; c--) snd(t + lead - c, "tick"); t += lead; snd(t, "go");
+        st.push({ k: "work", at: t, s: secs, id: id, round: r, n: i + 1, reps: reps });
+        if (reps) for (var q = 0; q < reps; q++) {
+          var b = t + q * per(m), slowFirst = m.a >= m.b;
+          snd(b, slowFirst ? "down" : "up", m.a); snd(b + m.a + HOLD, slowFirst ? "up" : "down", m.b);
+          if (q < 2) { say(b + 0.05, m.cue[0]); say(b + m.a + HOLD, m.cue[1]); }
+          else say(b + 0.05, q === reps - 1 ? "Last one" : q === Math.floor(reps / 2) ? "Halfway" : String(q + 1));
+        } else { say(t + 0.4, "Hold, and keep breathing."); if (secs >= 30) say(t + Math.floor(secs / 2), "Halfway"); if (secs >= 20) say(t + secs - 10, "Ten seconds"); for (c = 3; c > 0; c--) snd(t + secs - c, "tick"); }
+        t += secs;
+      });
+      st.push({ k: "done", at: t, s: 0 }); snd(t, "done");
+      return { kind: kind, steps: st, events: ev.sort(function (x, y) { return x.t - y.t; }), total: t, rounds: rounds, moves: ids.length };
+    };
+    function ease(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
+    // Everything about one moment: which step, how far, where the body is (u), the big number, the words. Pure.
+    window.gmCoachAt = function (P, t) {
+      var i = 0, S = P.steps; while (i < S.length - 1 && t >= S[i + 1].at) i++;
+      var s = S[i], x = Math.max(0, t - s.at), m = MV[s.id], o = { i: i, k: s.k, id: s.id, round: s.round, n: s.n, left: Math.max(0, Math.ceil(s.s - x)), into: x, u: 0, big: "", cue: "", tip: "" };
+      if (s.k === "done") { o.cue = "Done"; return o; }
+      if (s.k !== "work") { o.big = String(o.left); o.cue = m.name; var tt = m.tips.concat("Too hard? " + m.easy); o.tip = tt[Math.min(tt.length - 1, Math.floor(x / Math.max(3.4, s.s / tt.length)))]; return o; }
+      o.tip = m.tips[Math.floor(x / 9) % 3];
+      if (!s.reps) { o.big = String(o.left); o.of = "seconds"; o.cue = Math.floor(x / 4) % 2 ? "Breathe out" : "Breathe in"; o.u = 0.5 - 0.5 * Math.cos(x * Math.PI / 4); return o; }
+      var p = per(m), rep = Math.min(s.reps - 1, Math.floor(x / p)), y = x - rep * p, up = y >= m.a + HOLD;
+      o.rep = rep + 1; o.big = String(rep + 1); o.of = "of " + s.reps; o.cue = m.cue[up ? 1 : 0];
+      o.u = !up ? ease(y / m.a) : 1 - ease((y - m.a - HOLD) / m.b);
+      o.ph = !up ? Math.min(1, y / m.a) : Math.min(1, (y - m.a - HOLD) / m.b); return o;
+    };
+    // How much picture this device can carry: "lite" halves it in memory, "hi" fetches the sharper one. Pure.
+    window.gmCoachTier = function (d) {
+      d = d || {}; if (d.save || /(^|-)2g|^3g/.test(d.net || "")) return d.mem && d.mem <= 2 ? "lite" : "std";
+      if ((d.mem && d.mem <= 2) || (d.cores && d.cores <= 2)) return "lite";
+      if ((d.mem ? d.mem >= 6 : true) && d.cores >= 6 && (d.px || 0) >= 800) return "hi"; return "std";
+    };
+    function device() { var c = navigator.connection || {}; return { mem: navigator.deviceMemory, cores: navigator.hardwareConcurrency, save: !!c.saveData, net: c.effectiveType, px: Math.min(innerWidth, innerHeight) * (window.devicePixelRatio || 1) }; }
+    var driven = /jsdom/i.test(navigator.userAgent || "") || !!navigator.webdriver;
+
+    // ── Pictures: at most the ones in use, freed when a move is over ──
+    var HI = 1.4, shots = {};
+    function dims(id, tier) { var M = window.gmMoves[id], k = tier === "hi" ? HI : tier === "lite" ? 0.5 : 1; return { w: tier === "hi" ? Math.round(M.w * k / 4) * 4 : M.w * k, h: tier === "hi" ? Math.round(M.h * k / 4) * 4 : M.h * k, n: M.n }; }
+    function url(id, v, tier) { return "moves/" + (tier === "hi" ? "hi/" : "") + id + (v === "a" ? "" : "-" + v) + ".webp"; }
+    function free(k) { var s = shots[k]; if (!s) return; delete shots[k]; s.dead = true; if (s.im && s.im.close) s.im.close(); s.im = null; }
+    function shot(id, v, tier) {
+      var k = id + v; if (shots[k]) return shots[k]; var D = dims(id, tier), n = v === "turn" ? 10 : D.n, s = shots[k] = { id: id, v: v, w: D.w, h: D.h, n: n, im: null, t: Date.now() };
+      if (driven || !/^http/.test(location.protocol)) return s;
+      var ok = function (im) { if (s.dead) { if (im.close) im.close(); return; } s.im = im; }, plain = function (u, last) { var im = new Image(); im.decoding = "async"; im.onload = function () { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { ok(im); }); }; im.onerror = function () { if (last || tier !== "hi") { s.bad = true; return; } var d = dims(id, "std"); s.w = d.w; s.h = d.h; plain(url(id, v, "std"), true); }; im.src = u; };
+      if (tier === "lite" && window.createImageBitmap) fetch(url(id, v, "std")).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b, { resizeWidth: D.w * 4, resizeHeight: D.h * Math.ceil(n / 4), resizeQuality: "medium" }); }).then(ok).catch(function () { var d = dims(id, "std"); s.w = d.w; s.h = d.h; plain(url(id, v, "std"), true); });
+      else plain(url(id, v, tier)); return s;
+    }
+
+    // ── Sound: made on the device; no files. The tone follows the effort for as long as the phase lasts. ──
+    function Sound(mode) {
+      var ac = null, me = { mode: mode };
+      function on() { if (me.mode === "off" || driven) return null; try { if (!ac) { if (navigator.audioSession) navigator.audioSession.type = "ambient"; ac = new (window.AudioContext || window.webkitAudioContext)(); } if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; } return ac; }
+      function tone(f1, f2, d, g, type) { var a = on(); if (!a) return; var o = a.createOscillator(), v = a.createGain(), t = a.currentTime; o.type = type || "sine"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + Math.min(0.18, d / 4)); v.gain.setValueAtTime(g, t + d * 0.7); v.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(v); v.connect(a.destination); o.start(t); o.stop(t + d + 0.05); o.onended = function () { o.disconnect(); v.disconnect(); }; }
+      me.wake = on;
+      me.play = function (k, d) { if (k === "tick") tone(660, 660, 0.14, 0.16); else if (k === "go") { tone(880, 880, 0.35, 0.2); } else if (k === "up") tone(196, 294, d, 0.07, "triangle"); else if (k === "down") tone(294, 196, d, 0.05, "triangle"); else if (k === "done") [523, 659, 784].forEach(function (f, i) { setTimeout(function () { tone(f, f, 0.6, 0.14); }, i * 170); }); };
+      me.say = function (w) { if (me.mode !== "voice" || driven) return; try { var y = window.speechSynthesis; if (!y) return; if (y.speaking || y.pending) y.cancel(); var u = new SpeechSynthesisUtterance(w), vs = y.getVoices() || [], en = vs.filter(function (v) { return /^en/i.test(v.lang) && v.localService; }), v = en.filter(function (v) { return /en[-_]IN/i.test(v.lang); })[0] || en[0]; if (v) u.voice = v; u.lang = v ? v.lang : "en-IN"; u.rate = 0.95; u.volume = 1; y.speak(u); } catch (e) {} };
+      me.hush = function () { try { if (window.speechSynthesis && !driven) speechSynthesis.cancel(); } catch (e) {} };
+      me.end = function () { me.hush(); if (ac) { try { ac.close(); } catch (e) {} ac = null; } try { if (navigator.audioSession) navigator.audioSession.type = "auto"; } catch (e) {} };
+      return me;
+    }
+
+    var IC = { x: "M6 6l12 12M18 6L6 18", pause: "M8 5v14M16 5v14", play: "M8 5l11 7-11 7z", next: "M6 5l9 7-9 7zM18 5v14", prev: "M18 5l-9 7 9 7zM6 5v14", turn: "M4 12a8 4 0 0 1 16 0M20 12a8 4 0 0 1-9 4M14 13l-3 3 3 3", voice: "M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6", tones: "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z", off: "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4" };
+    function ic(k) { return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="' + (k === "play" || k === "next" || k === "prev" ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + IC[k] + '"/></svg>'; }
+    var SND = { voice: "Voice", tones: "Tones", off: "Silent" }, KIND = { two: ["One move", "The smallest version. It counts."], one: ["One round", "All five moves"], full: ["Three rounds", "The whole workout"] };
+    function css() {
+      if (document.getElementById("gmCoachCss")) return; var st = document.createElement("style"); st.id = "gmCoachCss";
+      st.textContent = "#gmCoach{position:fixed;inset:0;z-index:9998;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(90% 55% at 50% 34%,#4d5a73 0%,#262d3d 48%,#0f131c 100%);color:#fff;font-family:var(--font-ui,inherit);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}"
+        + "#gmCoach *{box-sizing:border-box}#gmCoach [hidden]{display:none!important}#gmCoach button{font:inherit;color:#fff;box-shadow:none;background:rgba(255,255,255,.13);border:0;border-radius:28px;min-height:52px;min-width:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}#gmCoach button:active{background:rgba(255,255,255,.26)}#gmCoach button:focus-visible{outline:3px solid #fff;outline-offset:2px}"
+        + "#gmCoach .co-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}#gmCoach .co-ttl{text-align:center;min-width:0}#gmCoach .co-ttl b{display:block;font-size:20px;font-weight:600;line-height:1.2}#gmCoach .co-ttl span{font-size:15px;color:rgba(255,255,255,.8)}#gmCoach .co-bars{grid-column:1/-1;display:flex;gap:4px;height:5px}#gmCoach .co-bars i{flex:1;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}#gmCoach .co-bars i::after{content:'';display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--p,0));background:#fff}[dir=rtl] #gmCoach .co-bars i::after{transform-origin:100% 50%}"
+        + "#gmCoach .co-st{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y}#gmCoach canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}#gmCoach .co-turn,#gmCoach .co-more{position:absolute;z-index:1;top:12px;font-size:15px;padding:0 16px;min-height:48px}#gmCoach .co-turn{inset-inline-end:0}#gmCoach .co-more{inset-inline-start:0}#gmCoach .co-load{position:absolute;max-width:260px;text-align:center;font-size:16px;color:rgba(255,255,255,.8)}"
+        + "#gmCoach .co-say{text-align:center;min-height:216px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}#gmCoach .co-cue{font-size:clamp(26px,7.4vw,40px);font-weight:600;line-height:1.15}#gmCoach .co-big{font-size:clamp(68px,21vw,120px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}#gmCoach .co-big small{font-size:22px;font-weight:500;color:rgba(255,255,255,.8);margin-inline-start:8px}#gmCoach .co-tip{font-size:18px;line-height:1.35;color:rgba(255,255,255,.9);min-height:49px;display:flex;align-items:center}"
+        + "#gmCoach .co-ph{width:min(260px,62vw);height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;margin:6px 0}#gmCoach .co-ph i{display:block;height:100%;background:#ff9a4d;transform-origin:0 50%;transform:scaleX(0)}"
+        + "#gmCoach .co-ctl{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:12px}#gmCoach .co-ctl button{min-width:60px;min-height:60px;border-radius:50%}#gmCoach .co-ctl .co-main{min-width:84px;min-height:84px;background:#fff;color:#141924}"
+        + "#gmCoach .co-home{grid-row:2/4;overflow:auto;display:flex;flex-direction:column;gap:12px;max-width:520px;width:100%;margin:0 auto;text-align:start}#gmCoach .co-home .co-st{flex:1 1 auto;min-height:150px}#gmCoach .co-home h2{font-size:28px;font-weight:600;line-height:1.15;margin:0;color:#fff}#gmCoach .co-home p{font-size:16px;line-height:1.45;margin:0;color:rgba(255,255,255,.88)}#gmCoach .co-pick{display:grid;gap:2px}#gmCoach .co-pick button{justify-content:space-between;text-align:start;min-height:60px;padding:8px 18px;border-radius:5px;font-size:17px}#gmCoach .co-pick button:first-child{border-radius:20px 20px 5px 5px}#gmCoach .co-pick button:last-child{border-radius:5px 5px 20px 20px}#gmCoach .co-pick small{display:block;font-size:14px;color:rgba(255,255,255,.8)}#gmCoach .co-pick [aria-checked=true]{background:#fff;color:#141924}#gmCoach .co-pick [aria-checked=true] small{color:#4a5262}"
+        + "#gmCoach .co-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#gmCoach .co-seg button{border-radius:5px;font-size:16px}#gmCoach .co-seg button:first-child{border-start-start-radius:26px;border-end-start-radius:26px}#gmCoach .co-seg button:last-child{border-start-end-radius:26px;border-end-end-radius:26px}#gmCoach .co-seg [aria-checked=true]{background:#fff;color:#141924}#gmCoach .co-go{min-height:60px!important;font-size:19px!important;font-weight:600!important;background:#fff!important;color:#141924!important;width:100%;flex:0 0 auto;position:sticky;bottom:0}"
+        + "@media (orientation:portrait) and (max-width:600px){#gmCoach canvas.co-wide{transform:scale(1.16)}}"
+      + "@media (max-width:379px){#gmCoach .co-turn span{display:none}}"
+      + "@media (max-height:640px){#gmCoach .co-home .co-st{display:none}#gmCoach .co-say{min-height:0}#gmCoach .co-ctl .co-main{min-width:72px;min-height:72px}}"
+      + "@media (min-width:700px) and (orientation:portrait){#gmCoach .co-cue{font-size:44px}#gmCoach .co-big{font-size:140px}#gmCoach .co-tip{font-size:22px}}"
+      + "@media (orientation:landscape){#gmCoach{grid-template-columns:1.5fr 1fr;column-gap:24px}#gmCoach .co-top{grid-column:1/-1}#gmCoach .co-st{grid-row:2/4}#gmCoach .co-say{grid-row:2/4;justify-content:center}#gmCoach .co-cue{font-size:clamp(26px,3.4vw,52px)}#gmCoach .co-big{font-size:clamp(64px,10vw,160px)}#gmCoach .co-home{grid-column:1/-1}#gmCoach .co-home .co-st{grid-row:auto}}"
+      + "@media (orientation:landscape) and (max-height:560px){#gmCoach .co-tip{font-size:16px;min-height:0}#gmCoach .co-ctl{margin-top:4px}#gmCoach .co-ctl .co-main{min-width:64px;min-height:64px}#gmCoach .co-home{display:grid;grid-template-columns:1fr 1.2fr;grid-template-rows:auto auto auto 1fr;max-width:760px;column-gap:24px;align-content:start}#gmCoach .co-home .co-pick{grid-column:2;grid-row:1/5;align-self:start}#gmCoach .co-go{align-self:start}#gmCoach .co-seg button svg{display:none}}";
+      document.head.appendChild(st);
+    }
+
+    var C = null;   // the one open session
+    window.gmCoach = function () {
+      if (C) C.close(); css();
+      var w = G(KEY, {}), kind = KIND[w.kind] ? w.kind : "one", snd = Sound(SND[w.snd] ? w.snd : "voice"), adj = clampAdj(w.adj), day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), tier = gmCoachTier(device()), still = false; try { still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+      var o = document.createElement("div"); o.id = "gmCoach"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Workout"); o.tabIndex = -1; document.body.appendChild(o);
+      var back = document.activeElement, P = null, t = 0, evi = 0, run = false, raf = 0, last = 0, view = "a", drag = null, turnAt = 0, lock = null, pushed = false, slow = 0, frames = 0, late = 0, q = function (s) { return o.querySelector(s); }, seen = {}, cv = null, cx = null;
+      function keep() { w = G(KEY, {}); w.kind = kind; w.snd = snd.mode; w.adj = adj; put(KEY, w); }
+      function awake(on) { try { if (!on) { if (lock) lock.release(); lock = null; } else if (navigator.wakeLock && !lock && !document.hidden) navigator.wakeLock.request("screen").then(function (l) { if (!run) { l.release(); return; } lock = l; l.addEventListener("release", function () { if (lock === l) lock = null; }); }, function () {}); } catch (e) {} }
+      function mins(k) { return Math.max(1, Math.round(gmCoachPlan(k, adj, day).total / 60)); }
+      function home() {
+        run = false; P = null;
+        o.innerHTML = '<div class="co-top"><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button><div class="co-ttl"></div><span style="width:52px"></span></div><div class="co-home"><div class="co-st"><canvas aria-hidden="true"></canvas></div><h2>Follow along</h2><p>Stand your phone where you can hear it. The voice tells you what to do. Stop if something hurts.' + (/iPhone/.test(navigator.userAgent) ? ' No sound? Turn off silent mode.' : '') + '</p>'
+          + '<div class="co-pick" role="radiogroup" aria-label="How long">' + Object.keys(KIND).map(function (k) { return '<button type="button" role="radio" data-kind="' + k + '" aria-checked="' + (k === kind) + '"><span>' + KIND[k][0] + '<small>' + KIND[k][1] + '</small></span><span>' + mins(k) + ' min</span></button>'; }).join("") + '</div>'
+          + '<div class="co-seg" role="radiogroup" aria-label="Sound">' + Object.keys(SND).map(function (k) { return '<button type="button" role="radio" data-snd="' + k + '" aria-checked="' + (k === snd.mode) + '">' + ic(k) + SND[k] + '</button>'; }).join("") + '</div><button type="button" class="co-go" data-co="start">Start</button></div>';
+        cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; use(gmCoachPlan(kind, adj, day).steps[0].id); loop();
+      }
+      function start() {
+        snd.wake(); snd.say("Get ready."); /* said inside the tap: an iPhone lets the voice speak later only then */ keep(); P = gmCoachPlan(kind, adj, day); t = 0; evi = 0; seen = {}; view = "a";
+        o.innerHTML = '<div class="co-top"><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button><div class="co-ttl"><b></b><span></span></div><button type="button" data-co="snd"></button><div class="co-bars" aria-hidden="true">' + P.steps.filter(function (s) { return s.k === "work"; }).map(function () { return "<i></i>"; }).join("") + '</div></div>'
+          + '<div class="co-st"><canvas role="img"></canvas><span class="co-load" hidden>Getting the picture\u2026</span><button type="button" class="co-turn" data-co="turn">' + ic("turn") + '<span></span></button><button type="button" class="co-more" data-co="more" hidden>+15 s rest</button></div>'
+          + '<div class="co-say"><div class="co-cue"></div><div class="co-big"></div><div class="co-ph" aria-hidden="true"><i></i></div><div class="co-tip"></div><div class="co-ctl"><button type="button" data-co="prev" aria-label="Back to the start of this move">' + ic("prev") + '</button><button type="button" class="co-main" data-co="pause"></button><button type="button" data-co="next" aria-label="Skip to the next">' + ic("next") + '</button></div><div class="sr-only" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div></div>';
+        cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; sndBtn(); go(true); o.focus();
+      }
+      function sndBtn() { var b = q('[data-co="snd"]'); if (b) { b.innerHTML = ic(snd.mode); b.setAttribute("aria-label", "Sound: " + SND[snd.mode] + ". Tap to change"); } }
+      function go(on) { if (run === on && !on) return; run = on; last = 0; var b = q('[data-co="pause"]'); if (b) { b.innerHTML = ic(on ? "pause" : "play"); b.setAttribute("aria-label", on ? "Pause" : "Go on"); } if (!on) snd.hush(); awake(on); if (P) paint(); loop(); }
+      // Keep the pictures of this move and, in a rest, of nothing else: memory is the first thing a small phone runs out of.
+      function use(id) { Object.keys(shots).forEach(function (k) { if (shots[k].id !== id) free(k); }); shot(id, "a", tier); }
+      function draw(s, f) {
+        if (!cx || !s || !s.im) return false; if (cv.width !== s.w || cv.height !== s.h) { cv.width = s.w; cv.height = s.h; cv.classList.toggle("co-wide", s.w > s.h * 1.3); }
+        var i = Math.floor(f), k = f - i, cut = function (j, a) { cx.globalAlpha = a; cx.drawImage(s.im, (j % 4) * s.w, Math.floor(j / 4) * s.h, s.w, s.h, 0, 0, s.w, s.h); };
+        cx.globalCompositeOperation = "source-over"; cx.clearRect(0, 0, s.w, s.h);
+        if (slow || k < 0.03 || i + 1 >= s.n) cut(Math.min(s.n - 1, Math.round(f)), 1); else { cut(i, 1 - k); cx.globalCompositeOperation = "lighter"; cut(i + 1, k); } cx.globalAlpha = 1; return true;
+      }
+      function figure(A) {
+        var id = A.id, resting = A.k !== "work" || !run, tn = null;
+        if (resting && !still || turnAt) tn = shot(id, "turn", tier);
+        if (view === "b") shot(id, "b", tier);
+        var goal = view === "b" ? 1 : 0; if (drag) goal = drag.at; else if (A.k !== "work" && !still && run && A.into > 2 && A.into < 12) goal = 0.5 - 0.5 * Math.cos((A.into - 2) / 10 * 2 * Math.PI);   // one slow walk round, and back
+        turnAt += (goal - turnAt) * (drag ? 1 : 0.16); if (Math.abs(goal - turnAt) < 0.004) turnAt = goal;
+        var turning = turnAt > 0.004 && turnAt < 0.996, u = still ? (A.u > 0.5 ? 1 : 0) : A.u, main = shots[id + (turnAt > 0.5 ? "b" : "a")], ok = false;
+        if (turning && tn && tn.im && A.u < 0.02) ok = draw(tn, turnAt * (tn.n - 1));
+        if (!ok) ok = draw(main && main.im ? main : shots[id + "a"], u * ((main && main.im ? main.n : shots[id + "a"].n) - 1));
+        var l = q(".co-load"); if (l) { l.hidden = ok || driven; if (!ok && shots[id + "a"].bad && !l.bad) { l.bad = true; l.textContent = "No picture without a signal the first time. Follow the voice and the count."; } } return ok;
+      }
+      function set(s, v) { if (seen[s] !== v) { seen[s] = v; var e = q(s); if (e) e.textContent = v; } }
+      function paint() {
+        var A = gmCoachAt(P, t); if (A.k === "done") return finish(true);
+        if (seen.step !== A.i) { seen.step = A.i; use(A.id); if (A.k === "work") free(A.id + "turn"); view = "a"; turnAt = 0; var m = MV[A.id]; cv.setAttribute("aria-label", m.name + ", shown by the athlete"); q('[data-co="more"]').hidden = A.k === "work" || A.i === 0; q(".co-turn span").textContent = m.view2; q(".co-turn").setAttribute("aria-label", "Turn the athlete: " + m.view2); q('[role="status"]').textContent = (A.k === "work" ? m.name : "Next: " + m.name); }
+        set(".co-ttl b", A.k === "work" ? MV[A.id].name : A.k === "ready" ? "Get ready" : "Rest"); set(".co-ttl span", "Move " + A.n + " of " + P.moves + (P.rounds > 1 ? " \u00b7 round " + A.round + " of " + P.rounds : ""));
+        set(".co-cue", !run ? "Paused" : A.k === "work" ? A.cue : "Next: " + A.cue); set(".co-tip", A.tip);
+        var bk = A.big + "|" + (A.of || (A.k === "work" ? "" : "seconds")); if (seen.big !== bk) { seen.big = bk; q(".co-big").innerHTML = esc(A.big) + "<small>" + esc(bk.split("|")[1]) + "</small>"; }
+        q(".co-ph").style.visibility = A.ph === undefined ? "hidden" : "visible"; if (A.ph !== undefined) q(".co-ph i").style.transform = "scaleX(" + (A.u).toFixed(3) + ")";
+        var W = P.steps.filter(function (s) { return s.k === "work"; }), bars = o.querySelectorAll(".co-bars i"); W.forEach(function (s, i) { var p = Math.max(0, Math.min(1, (t - s.at) / s.s)).toFixed(2); if (seen["b" + i] !== p) { seen["b" + i] = p; bars[i].style.setProperty("--p", p); } });
+        figure(A);
+      }
+      function events() { while (P && evi < P.events.length && P.events[evi].t <= t) { var e = P.events[evi++]; if (t - e.t > 1.2) continue; if (e.say) snd.say(e.say); else snd.play(e.snd, e.d); if (e.snd === "go" && navigator.vibrate) try { navigator.vibrate(60); } catch (x) {} } }
+      function tick(dt) { if (!P || !run) return; t = Math.min(P.total, t + dt); events(); paint(); }
+      function loop() {
+        if (raf || driven || !cv) return; raf = requestAnimationFrame(function f(now) {
+          raf = 0; if (!o.isConnected) return; var dt = last ? (now - last) / 1000 : 0; last = now;
+          if (dt > 0 && dt < 0.5 && run) { frames++; if (dt > 0.03) late++; if (frames >= 90) { if (late > 40 && slow < 2) slow++; frames = late = 0; } }   // running late: first no blending, then every other frame
+          if (P) { if (run) { t = Math.min(P.total, t + Math.min(dt, 1)); events(); } if (slow < 2 || Math.floor(now / 33) !== seen.f) { seen.f = Math.floor(now / 33); paint(); } }
+          else { var id = Object.keys(shots)[0] && shots[Object.keys(shots)[0]].id, A = id && shots[id + "a"]; if (A) draw(A, still ? 0 : ease(0.5 - 0.5 * Math.cos(now / 1400)) * (A.n - 1)); }
+          if (o.isConnected && !raf) raf = requestAnimationFrame(f);
+        });
+      }
+      function seek(to) { t = Math.max(0, Math.min(P.total, to)); evi = 0; while (evi < P.events.length && P.events[evi].t < t - 0.01) evi++; snd.hush(); seen.step = undefined; last = 0; events(); paint(); }
+      function skip(d) { var A = gmCoachAt(P, t), S = P.steps; if (d > 0) return seek(S[Math.min(S.length - 1, A.i + 1)].at); seek(A.into > 3 || !A.i ? S[A.i].at : S[A.i - 1].at); }
+      function more() { var A = gmCoachAt(P, t), s = P.steps[A.i], mark = s.at + s.s - 3.01; if (s.k === "work" || s.s > 150) return; s.s += 15; P.steps.forEach(function (x, i) { if (i > A.i) x.at += 15; }); P.events.forEach(function (e) { if (e.t >= Math.max(mark, t)) e.t += 15; }); P.events.sort(function (x, y) { return x.t - y.t; }); P.total += 15; evi = P.events.filter(function (e) { return e.t <= t; }).length; seen.big = ""; paint(); }
+      function tally() { var m = 0, r = 0; if (P) P.steps.forEach(function (s) { if (s.k === "work" && t >= s.at + s.s * 0.6) { m++; r += s.reps || 0; } }); return { m: m, r: r }; }
+      function count(n) {   // any one move done is the day's Move: the floor counts
+        if (!n.m) return; w = G(KEY, {}); w.n = (+w.n || 0) + 1; w.last = { at: new Date().toISOString().slice(0, 10), moves: n.m, reps: n.r, secs: Math.round(t) }; put(KEY, w);
+        try { var i = HABITS.findIndex(function (h) { return h.id === "ex"; }); if (i >= 0 && todayChecks().indexOf("ex") < 0) tgHabit(i); } catch (e) {}
+      }
+      var counted = false;
+      function finish() {
+        if (counted) return; counted = true; setTimeout(function () { if (C) snd.say("Done. Well done."); }, 900); var n = tally(), mm = Math.max(1, Math.round(t / 60)); run = false; awake(false); count(n); P = null; Object.keys(shots).forEach(free);
+        o.innerHTML = '<div class="co-top"><span style="width:52px;height:52px"></span><div class="co-ttl"></div><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button></div><div class="co-home" style="justify-content:center"><h2>Done. That is your Move for today.</h2><p>' + n.m + (n.m === 1 ? " move" : " moves") + (n.r ? ", " + n.r + " repetitions" : "") + ", " + mm + (mm === 1 ? " minute" : " minutes") + '.</p><p>How was it? The next one follows your answer.</p><div class="co-pick" role="group" aria-label="How was it"><button type="button" data-feel="1"><span>Easy<small>Two more of each next time</small></span></button><button type="button" data-feel="0"><span>Just right<small>The same next time</small></span></button><button type="button" data-feel="-1"><span>Too hard<small>Two fewer of each next time</small></span></button></div></div>';
+        var f = q('[data-feel="0"]'); if (f) f.focus();
+      }
+      function close() {
+        if (!C) return; C = null; var n = counted ? { m: 0 } : tally(); if (n.m) { counted = true; count(n); if (window.gmToast) gmToast(n.m + (n.m === 1 ? " move" : " moves") + " done. That counts for today."); }
+        run = false; if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); snd.end(); Object.keys(shots).forEach(free);
+        document.removeEventListener("keydown", key, true); document.removeEventListener("visibilitychange", vis); window.removeEventListener("popstate", pop); o.remove(); if (pushed) { pushed = false; try { history.back(); } catch (e) {} } if (back && back.focus) try { back.focus(); } catch (e) {}
+      }
+      function pop() { pushed = false; close(); }
+      function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } else if (P && e.key === " " && e.target === o) { e.preventDefault(); go(!run); } else if (e.key === "Tab") { var f = [].filter.call(o.querySelectorAll("button"), function (b) { return !b.hidden; }), a = document.activeElement; if (e.shiftKey && (a === f[0] || a === o)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
+      function vis() { if (document.hidden && run) go(false); }
+      o.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return; var a = b.getAttribute("data-co"), k = b.getAttribute("data-kind"), s = b.getAttribute("data-snd"), f = b.getAttribute("data-feel");
+        if (k) { kind = k; keep(); o.querySelectorAll("[data-kind]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); use(gmCoachPlan(kind, adj, day).steps[0].id); return; }
+        if (s) { snd.mode = s; keep(); o.querySelectorAll("[data-snd]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); snd.wake(); if (s === "voice") snd.say("I will tell you what to do."); else if (s === "tones") snd.play("up", 1.2); return; }
+        if (f !== null) { adj = clampAdj(adj + +f); keep(); if (window.gmToast) gmToast(+f ? "Noted. The next workout is a little " + (+f > 0 ? "longer." : "shorter.") : "Good. The same next time."); return close(); }
+        if (a === "close") close(); else if (a === "start") start(); else if (a === "pause") go(!run); else if (a === "next") skip(1); else if (a === "prev") skip(-1); else if (a === "more") more(); else if (a === "turn") { view = view === "a" ? "b" : "a"; paint(); }
+        else if (a === "snd") { snd.hush(); snd.mode = snd.mode === "voice" ? "tones" : snd.mode === "tones" ? "off" : "voice"; keep(); sndBtn(); if (window.gmToast) gmToast("Sound: " + SND[snd.mode]); }
+      });
+      // A sideways drag on the athlete turns him: freely while he holds still, to the other view while he moves; a tap anywhere on him pauses
+      o.addEventListener("pointerdown", function (e) { if (!P || !e.target.closest(".co-st") || e.target.closest("button")) return; drag = { x: e.clientX, from: view === "b" ? 1 : 0, at: view === "b" ? 1 : 0, id: e.pointerId }; });
+      o.addEventListener("pointermove", function (e) { if (!drag || e.pointerId !== drag.id) return; drag.at = Math.max(0, Math.min(1, drag.from + (drag.x - e.clientX) / Math.max(160, innerWidth * 0.5))); if (Math.abs(drag.x - e.clientX) > 8) { drag.moved = true; shot(gmCoachAt(P, t).id, "b", tier); shot(gmCoachAt(P, t).id, "turn", tier); } });
+      var up = function (ev) { if (!drag) return; if (drag.moved) view = drag.at > 0.5 ? "b" : "a"; else if (P && ev.type === "pointerup") go(!run); drag = null; }; o.addEventListener("pointerup", up); o.addEventListener("pointercancel", up);
+      document.addEventListener("keydown", key, true); document.addEventListener("visibilitychange", vis); window.addEventListener("popstate", pop);
+      try { history.pushState({ gmCoach: 1 }, ""); pushed = true; } catch (e) {}
+      C = window.gmCoach.now = { close: close, start: start, tick: tick, at: function () { return P ? gmCoachAt(P, t) : null; }, plan: function () { return P; }, seek: seek, tier: tier, slow: function () { return slow; }, time: function () { return t; } };
+      home(); o.focus();
+    };
+    try { if (/^#workout\b/.test(location.hash)) setTimeout(function () { history.replaceState(null, "", location.pathname + location.search); gmCoach(); }, 900); } catch (e) {}
+  })();
+
   function guideCard(g) {
     var h = '<details class="guide-card road-col" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800;font-size:13px">'
       + '<span class="gm-glyph" aria-hidden="true"><i>' + g.icon + '</i></span><span class="gm-gt"><b>' + esc(g.title) + '</b><small>' + esc(g.tag) + '</small></span></summary>'
       + '<div style="font-size:12.5px;line-height:1.75;margin-top:8px">'
       + '<div class="info" style="margin-bottom:8px">' + esc(g.what) + '</div>'
       + (g.viz || "")
-      + (g.id === "breathing" ? '<button type="button" class="btn btn-p" style="margin:8px 0" onclick="gmBreathe()">Start breathing</button>' : "");
+      + (g.id === "breathing" ? '<button type="button" class="btn btn-p" style="margin:8px 0" onclick="gmBreathe()">Start breathing</button>' : "")
+      + (g.id === "strength" ? '<button type="button" class="btn btn-p" style="margin:8px 0" data-gm="gmCoach">Start workout</button>' : "");
     function stepHTML(s, fig) {
       var m = /^([^—:]{2,60}?)\s*(?:—|:)\s+(.+)$/.exec(s);
       var body = m && /[A-Z]{2,}/.test(m[1]) ? '<div class="gs-k">' + esc(m[1]) + '</div><div class="gs-v">' + esc(m[2]) + '</div>'
@@ -15727,6 +15960,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // all done: seen for a moment, then one line (gmFold); a tap opens it again, so un-ticking stays possible
     three = window.gmFold.done("three", d3.every(function (id) { return done.indexOf(id) >= 0; }), "Three small things: done", three);
     var h = '<div class="gm-t2-habits">' + three;
+    if (done.indexOf("ex") < 0) h += '<button type="button" class="gm-link gm-t2-coach" data-gm="gmCoach">Move with me: a guided workout, from one minute</button>';
     var rows = [];
     HABITS.forEach(function (hb, i) { if (d3.indexOf(hb.id) < 0) rows.push({ id: hb.id, name: hb.name, icon: hb.icon, min: hb.min, tap: "tgHabit(" + i + ")" }); });
     myThree().forEach(function (hb) { rows.push({ id: hb.id, name: hb.name, icon: hb.icon, min: hb.min, tap: "tgMyHabit('" + esc(hb.id) + "')" }); });

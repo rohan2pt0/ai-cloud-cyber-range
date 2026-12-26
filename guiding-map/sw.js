@@ -115,6 +115,9 @@ self.addEventListener("fetch", e => {
   // build has its own cache, so a new film arrives with a new build.
   if (/\/first-(light|light-phone|light-lite|night|glow)\.(web[mp]|mp[34])$/.test(url.pathname)) { e.respondWith(opening(url.href, req.headers.get("range"))); return; }
 
+  // The workout's athlete: the same, so a workout starts at once and runs with no signal after the first time.
+  if (/\/moves\/(hi\/)?[a-z-]+\.webp$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
+
   const net = () =>
     fetch(new Request(req, { credentials: "same-origin", redirect: "follow", cache: "no-cache" }))   // revalidate: skip the browser's heuristic freshness
       .then(res => {
