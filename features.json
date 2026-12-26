@@ -1087,6 +1087,22 @@
    "doc": "securax/49-CAREER-COMPASS.md",
    "outcome": "You stop guessing and comparing: one route, one safety net and one thing to do this week, with the moves that really shift the odds.",
    "shows": "the Life OS: More, Beat the odds"
+  },
+  {
+   "id": "lifeos-rest",
+   "group": "Your own tools",
+   "icon": "moon",
+   "name": "Rest and sounds, in the Life OS",
+   "added": "2026-12-26",
+   "what": "Rain, sea, a fan or a low hum to sleep or focus, with a timer, and a spoken body scan or a two-minute way to calm down. Made on your device: no other app, no video site, no network, no advert.",
+   "open": {
+    "cmd": "./securax open",
+    "path": "/index.html"
+   },
+   "command": "lifeos",
+   "doc": "specs/body-and-immersive-engine.md",
+   "outcome": "You fall asleep, focus or settle down with one tap, without installing or paying for another app.",
+   "shows": "the Life OS: Find, Rest and sounds; the calm guide; the focus timer"
   }
  ]
 }
