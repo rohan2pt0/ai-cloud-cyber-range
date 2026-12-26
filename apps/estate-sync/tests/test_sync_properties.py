@@ -100,3 +100,20 @@ def test_tie_break_matches_the_pwa(m):
             s, mt = m._merge({}, {}, {"k": first}, {"k": 1000})
             s, mt = m._merge(s, mt, {"k": second}, {"k": 1000})
             assert s["k"] == a
+
+
+def test_a_save_over_a_copy_not_seen_is_refused_and_nothing_is_lost(m):
+    """Two devices read the same copy, then both save. The second is refused (409), reads again, and both people's work lives."""
+    c, h, u = TestClient(m.app), {"Authorization": f"Bearer {TOK}"}, "/sync/state?user=me"
+    first = c.put(u, headers=h, json={"payload": {"g": "0"}, "meta": {"g": 1}, "seen": ""}).json()["version"]
+    assert c.get(u, headers=h).json()["version"] == first
+    assert c.put(u, headers=h, json={"payload": {"g": "0"}, "meta": {"g": 1}, "seen": ""}).status_code == 409, "it is not the first any more"
+    second = c.put(u, headers=h, json={"payload": {"g": "phone"}, "meta": {"g": 5}, "seen": first}).json()["version"]
+    assert second != first
+    for ts in (3, 9):   # older or newer, a save that has not seen the phone's work never lands
+        assert c.put(u, headers=h, json={"payload": {"g": "tablet"}, "meta": {"g": ts}, "seen": first}).status_code == 409
+    assert c.get(u, headers=h).json()["payload"] == {"g": "phone"}
+    assert c.put(u, headers=h, json={"payload": {"g": "phone+tablet"}, "meta": {"g": 9}, "seen": second}).status_code == 200
+    assert c.put(u, headers=h, json={"payload": {"g": "old app"}, "meta": {"g": 2}}).status_code == 200, "an older app still works"
+    assert c.get(u, headers=h).json()["payload"] == {"g": "phone+tablet"}
+    assert c.put(u, headers=h, json={"payload": {}, "meta": {}, "seen": 3}).status_code == 400
