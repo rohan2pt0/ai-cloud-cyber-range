@@ -60,7 +60,11 @@ jobs:
             for i in 1 2 3 4; do sleep 28; "$A" exec-out screencap -p > "$RUNNER_TEMP/android-$i.png" || true; done
             if "$A" shell pidof "$ID"; then
               # alive is not enough: read the words on the screen, and refuse the app's own "did not finish starting" notice
-              "$A" shell uiautomator dump /sdcard/w.xml > /dev/null || true; "$A" pull /sdcard/w.xml "$RUNNER_TEMP/words.xml" > /dev/null || true
+              for i in 1 2 3 4 5 6; do   # a simulated phone is slow: give the workout up to two minutes more
+                "$A" shell uiautomator dump /sdcard/w.xml > /dev/null || true; "$A" pull /sdcard/w.xml "$RUNNER_TEMP/words.xml" > /dev/null || true
+                grep -q "Squats" "$RUNNER_TEMP/words.xml" && break; sleep 20
+              done
+              "$A" exec-out screencap -p > "$RUNNER_TEMP/android-5.png" || true
               if grep -q "did not finish starting" "$RUNNER_TEMP/words.xml"; then echo "::error::the app opened but did not finish starting"; exit 1; fi
               grep -q "Squats" "$RUNNER_TEMP/words.xml" || { echo "::error::the workout did not open"; exit 1; }
               exit 0
