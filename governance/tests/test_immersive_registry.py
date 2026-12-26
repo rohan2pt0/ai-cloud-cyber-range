@@ -56,3 +56,11 @@ def test_every_safety_rule_has_a_source_and_no_medical_claim():
     for r in REG["rules"]:
         assert r["source"].startswith(("https://", "our own careful default")), r["rule"]
     assert "does not diagnose" in REG["not_a_medical_device"]
+
+
+def test_the_athlete_keeps_his_skin_under_the_published_policy():
+    """2026-12-26: live, he was a white statue. The page's policy allows a blob: picture but not a blob: fetch, and only the published page has it."""
+    policy = (ROOT / "tools" / "pages_csp.py").read_text("utf-8")
+    assert "blob:" in policy.split('"img-src')[1].split("\n")[0]
+    for f in ("tools/figures/view3d.js", "guiding-map/moves/3d/view.js"):
+        assert ".textureLoader=new" in (ROOT / f).read_text("utf-8").replace(" ", ""), f

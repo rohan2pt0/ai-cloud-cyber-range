@@ -4,7 +4,7 @@
 //   npm i three@0.188.0 esbuild && npx esbuild view3d.js --bundle --minify --format=iife --legal-comments=eof --outfile=../../guiding-map/moves/3d/view.js
 // One picture surface for the whole session: moves are loaded into it ahead of time and swapped, so there is no gap and no second graphics context.
 // It draws what it is told: which move, how many seconds into it, and from where. The clock, the words and the safety rules stay with the coach.
-import { ACESFilmicToneMapping, AnimationMixer, Box3, CanvasTexture, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Scene, ShadowMaterial, SRGBColorSpace, Vector3, WebGLRenderer } from "three";
+import { ACESFilmicToneMapping, AnimationMixer, Box3, CanvasTexture, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Scene, ShadowMaterial, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
@@ -34,7 +34,11 @@ window.SXView3D = function (canvas, tier) {
   function drop(m) { m.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.skeleton) o.skeleton.dispose(); const t = o.material; if (t) { if (t.map) t.map.dispose(); t.dispose(); } }); }
 
   async function fetchMove(id, url) {
-    const g = await new GLTFLoader().loadAsync(url), root = g.scene, mix = new AnimationMixer(root), bones = {}, body = [], m = { root, mix, bones, base: new Map(), end: 0 };
+    const loader = new GLTFLoader();
+    // The published page's policy lets a picture made in memory be shown, not fetched. The loader fetches by default, which left him a white statue on
+    // the live site (2026-12-26), so his skin is read as an ordinary picture and the policy stays as tight as it was.
+    loader.register(p => { p.textureLoader = new TextureLoader(p.options.manager); return { name: "skin" }; });
+    const g = await loader.loadAsync(url), root = g.scene, mix = new AnimationMixer(root), bones = {}, body = [], m = { root, mix, bones, base: new Map(), end: 0 };
     if (gone) { drop(m); return null; }
     g.animations.forEach(a => { mix.clipAction(a).play(); m.end = Math.max(m.end, a.duration - 0.001); });
     root.traverse(o => {
