@@ -6,7 +6,9 @@ Open standards only: glTF 2.0 and USD, metres, Y up in the file, life size. The 
 same motion and this body can do another's. The band is its own part, shaped at nine moments of the pull and blended between them (glTF morph targets);
 Apple's viewer does not take that from this exporter, so the two band moves have no .usdz.
 """
+import json
 import os
+import struct
 import sys
 
 sys.path.insert(0, ".")
@@ -24,6 +26,24 @@ for c, side in (("l", "left"), ("r", "right")):
     for f, to in (("index", "Index"), ("middle", "Middle"), ("ring", "Ring"), ("pinky", "Little")):
         VRM |= {f"{f}_0{i}_{c}": side + to + n for i, n in ((1, "Proximal"), (2, "Intermediate"), (3, "Distal"))}
     VRM |= {f"thumb_0{i}_{c}": side + "Thumb" + n for i, n in ((1, "Metacarpal"), (2, "Proximal"), (3, "Distal"))}
+
+
+def one_clip(path):
+    """His body and the band come out as two clips, and a phone's viewer plays only the first: make them one."""
+    b = open(path, "rb").read()
+    n = struct.unpack("<I", b[12:16])[0]
+    doc, rest = json.loads(b[20 : 20 + n]), b[20 + n :]
+    first, *more = doc["animations"]
+    for a in more:
+        base = len(first["samplers"])
+        first["samplers"] += a["samplers"]
+        first["channels"] += [c | {"sampler": c["sampler"] + base} for c in a["channels"]]
+    doc["animations"] = [first]
+    j = json.dumps(doc, separators=(",", ":")).encode()
+    j += b" " * (-len(j) % 4)
+    with open(path, "wb") as f:
+        f.write(struct.pack("<4sIIII", b"glTF", 2, 20 + len(j) + len(rest), len(j), 0x4E4F534A) + j + rest)
+
 
 # seconds down, held, up, held: the coach's own slow count
 PACE = {"pushup": (3, 0.5, 2, 0.5), "squat": (3, 0.5, 2, 0.5), "plank": (4, 0, 4, 0), "row": (2, 0.5, 3, 0.5), "press": (2, 0.5, 3, 0.5)}
@@ -144,6 +164,8 @@ name = os.path.abspath(f"{out}/athlete-{ex}")
 bpy.ops.export_scene.gltf(filepath=name + ".glb", export_format="GLB", use_selection=True, export_image_format="JPEG", export_jpeg_quality=82, export_optimize_animation_size=True, export_attributes=False)  # fmt: skip
 if not band:
     bpy.ops.wm.usd_export(filepath=name + ".usdz", selected_objects_only=True, export_animation=True, export_armatures=True, export_materials=True, generate_preview_surface=True, convert_orientation=True, export_global_forward_selection="NEGATIVE_Z", export_global_up_selection="Y")  # fmt: skip
+if band:
+    one_clip(name + ".glb")
 os.remove(img.filepath_raw)
 for e in ("glb",) if band else ("glb", "usdz"):
     print(name, e, os.path.getsize(f"{name}.{e}") // 1024, "KB")

@@ -28,7 +28,7 @@ setTimeout(() => {
   ok("five cards", cards.length === 5, cards.length);
   cards.forEach((c, i) => {
     const b = c.querySelectorAll("button.gm-watch");
-    ok("card " + (i + 1) + ": one Watch button, aria-pressed false", b.length === 1 && b[0].type === "button" && b[0].getAttribute("aria-pressed") === "false" && /▶ Watch/.test(b[0].textContent), b.length);
+    ok("card " + (i + 1) + ": one Watch button, which says it opens a screen", b.length === 1 && b[0].type === "button" && b[0].getAttribute("aria-haspopup") === "dialog" && /▶ Watch/.test(b[0].textContent), b.length);
   });
   ok("gmFigureFrame is a function", typeof w.gmFigureFrame === "function");
   ok("tempo table exposed", !!w.gmTempo && IDS.every(id => w.gmTempo[id] && w.gmTempo[id].down > 0));

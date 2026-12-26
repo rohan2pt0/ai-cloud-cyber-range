@@ -9334,7 +9334,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       function set(s, v) { if (seen[s] !== v) { seen[s] = v; var e = q(s); if (e) e.textContent = v; } }
       function paint() {
-        var A = gmCoachAt(P, t); if (A.k === "done") { if (only) return seek(0); return finish(true); } if (gone[A.id] && /^(rest|ready|work)$/.test(A.k)) return seek(P.steps[A.i + 1].at);
+        var A = gmCoachAt(P, t); if (only && t >= P.total - 0.001) return seek(P.steps[1].at); if (A.k === "done") return finish(true); if (gone[A.id] && /^(rest|ready|work)$/.test(A.k)) return seek(P.steps[A.i + 1].at);
         if (seen.step !== A.i) { seen.step = A.i; use(A.id); if (A.k === "work") free(A.id + "turn"); view = "a"; turnAt = 0; var nx = P.steps[A.i + 1]; bring(A.id, nx && nx.k !== "done" && !gone[nx.id] ? nx.id : ""); buttons(); var m = MV[A.id]; cv.setAttribute("aria-label", m.name + ", shown by the athlete"); q('[data-co="more"]').hidden = A.k !== "rest"; q('[data-co="hurt"]').hidden = A.k === "rest" || !!only; q(".co-turn span").textContent = m.view2; q(".co-turn").setAttribute("aria-label", "Turn the athlete: " + m.view2); q('[role="status"]').textContent = (A.k === "work" ? m.name : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Next: " + m.name); }
         set(".co-ttl b", A.k === "work" ? MV[A.id].name : A.k === "ready" ? (only ? "How to do it" : "Get ready") : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Rest"); set(".co-ttl span", only ? "Watch first" : !A.n || A.k === "cool" ? "" : "Move " + A.n + " of " + P.moves + (P.rounds > 1 ? " \u00b7 round " + A.round + " of " + P.rounds : ""));
         set(".co-cue", !run ? "Paused" : /^(work|warm|cool)$/.test(A.k) ? A.cue : "Next: " + A.cue); set(".co-tip", A.tip);
@@ -9433,7 +9433,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div class="gs-list gs-cards">' + g.ex.map(function (x) {
           return '<div class="gs gs-card">'
             + '<div class="gs-fig"><div class="gm-stage" data-mv="' + esc(x.fig) + '">' + gmFigure(x.fig) + '</div>'
-            + (gmWatchAllowed() && TEMPO[x.fig] ? '<button type="button" class="gm-watch" data-fig="' + esc(x.fig) + '" onclick="gmWatch(this)">\u25b6 Watch</button>' : '') + (SXImmersive.MODELS[x.fig] ? '<button type="button" class="gm-room" data-gm="gmInYourRoom" data-arg="' + esc(x.fig) + '">In your room</button>' : '') + '</div>'
+            + (gmWatchAllowed() && TEMPO[x.fig] ? '<button type="button" class="gm-watch" aria-haspopup="dialog" data-fig="' + esc(x.fig) + '" onclick="gmWatch(this)">\u25b6 Watch</button>' : '') + (SXImmersive.MODELS[x.fig] ? '<button type="button" class="gm-room" data-gm="gmInYourRoom" data-arg="' + esc(x.fig) + '">In your room</button>' : '') + '</div>'
             + '<div class="gs-body gs-v">'
             + '<div class="gs-head"><span class="gs-num">' + x.n + '</span><span class="gs-name">' + esc(x.name) + '</span>'
             + '<span class="gs-dose">' + esc(x.dose) + '</span></div>'
