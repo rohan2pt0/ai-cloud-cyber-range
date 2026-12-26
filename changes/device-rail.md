@@ -1,0 +1,1 @@
+**Ready for the devices to come, across the whole estate:** a TV remote, clicker or pedal now runs a workout, and one list (`./securax things`) says what a smart mirror, Home Assistant (and Samsung, Matter or Alexa through it), hand gestures or a home-built device may see and ask for. A device can pause, or stop the AI; only a person can start or approve.

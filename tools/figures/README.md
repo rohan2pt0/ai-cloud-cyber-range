@@ -11,8 +11,10 @@ To make them again, or add a move:
     python3 -m venv v && v/bin/pip install bpy numpy pillow
     # install the MPFB add-on from extensions.blender.org into BLENDER_USER_RESOURCES once (bpy.ops.extensions.package_install_files)
     v/bin/python body.py                          # the body and its skeleton: body0.blend
-    v/bin/python shot.py squat 22 f/squat 1 24    # 22 frames of one move
-    v/bin/python pack.py f ../../guiding-map/moves
+    v/bin/python shot.py squat a 22 f/squat-a 1.4 10       # 22 frames of one move
+    v/bin/python shot.py squat b 22 f/squat-b 1.4 10       # the same from the second camera
+    v/bin/python shot.py squat turn 10 f/squat-turn 1.4 10 # the camera walking from one to the other
+    v/bin/python pack.py f ../../guiding-map/moves         # the ordinary size, and the sharper one in hi/
 
-A new move is one branch in `pose()` (where the hands, feet and hips are at 0 and at 1), one camera in `CAM`, one glow mask in `paint()`,
+A new move is one branch in `pose()` (where the hands, feet and hips are at 0 and at 1), one camera in `CAM`, a second in `SECOND` in `shot.py`, one glow mask in `paint()`,
 and one line in `MOVES` in `guiding-map/ops.js`. `ground()` measures that hands, feet and seat touch the floor.

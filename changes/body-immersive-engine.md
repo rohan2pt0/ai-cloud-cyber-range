@@ -1,0 +1,1 @@
+**Safe before it starts, ready for what comes:** a shared body engine asks five health questions, makes the mat compulsory for floor moves and says when to stop and whom to call; the athlete can stand life size in your room on an iPhone or Android phone; and every workout is kept in one record that Apple Health, Health Connect, a clinic or a headset can take later.

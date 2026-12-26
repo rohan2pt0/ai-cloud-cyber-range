@@ -25,6 +25,9 @@ import re
 import shutil
 import sys
 
+# Shared engines an edition does not carry until it has a use for them: no edition has a workout, so none carries the body engine.
+LIFE_ONLY = {"body.js"}
+
 
 def _addr():
     """governance/addr.py, loaded by path (this module is itself loaded by path in tests): the address a person opens."""
@@ -261,7 +264,7 @@ def render(e: dict) -> dict[str, bytes]:
     """The app's files, in memory: index.html, manifest.json and sw.js."""
     e = resolve(e)
     # The shared scripts (shared/*.js: the night sky, touch and light), the same engines the Life OS builds in (reuse-first).
-    shared = "".join(f.read_text(encoding="utf-8").rstrip() + "\n" for f in sorted((GM / "shared").glob("*.js")))
+    shared = "".join(f.read_text(encoding="utf-8").rstrip() + "\n" for f in sorted((GM / "shared").glob("*.js")) if f.name not in LIFE_ONLY)
     js = shared + (KIT / "core.js").read_text(encoding="utf-8").rstrip() + "\n" + "\n".join((KIT / "modules" / f"{m}.js").read_text(encoding="utf-8").rstrip() for m in MODULES)
     css = (KIT / "kit.css").read_text(encoding="utf-8")
     # The SecuRAX shared look (reuse-first): the same file the Life OS builds in, after the kit's own sheet.

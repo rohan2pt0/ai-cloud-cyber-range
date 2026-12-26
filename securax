@@ -1396,6 +1396,10 @@ EOF2
     #   ./securax adversary [list] | add --title "..." --class ASI06 --severity high --probe ID [--lesson "..."] | verify | status [--json]
     shift; exec python3 "$ROOT/redteam/adversary.py" "$@"
     ;;
+  things)
+    # What a mirror, a home hub or a home-built device may see and ask for: only ever the safer side.   ./securax things [state|describe|home|ask] ID
+    shift; exec python3 "$ROOT/governance/things.py" "$@"
+    ;;
   repairs)
     # Everything that needs fixing, in one list, each with its fix (doc 76).   ./securax repairs   (exit 1 when something needs action today)
     shift; exec python3 "$ROOT/governance/repairs.py" "$@"
@@ -2606,6 +2610,7 @@ DEFEND, RESPOND, PRACTISE
   hunt ...       enterprise threat hunting & post-crisis DFIR: drive Velociraptor as an offline collector (minimal/pipeline mode) or a fleet, score the output into findings, response actions behind approve (doc 127)
   evolve ...     the estate's growth map: what runs as an amoeba, what is ready to grow into its enterprise form as conditions scale, and the one step (doc 128)
   approvals      agent tool calls waiting for a human to approve or refuse before the AI may act    approve <id> / refuse <id>   single-use, 10 min (doc 124)
+  things ...     what a smart mirror, a home hub or a home-built device may see and ask for; ready messages for Home Assistant and Web of Things
   findings ...   every scan and VAPT finding once, with a fix-by date    repairs   everything that needs fixing, each with its fix
   purple         attack your own AI rails and report what held       inspect        look inside third-party software before you trust it
   adversary      the bounty/red-team ledger: every finding turned into a permanent probe + lesson, proven still closed

@@ -80,8 +80,8 @@ def skin(o):
     noarm = ma("LESS_THAN", at("arm").outputs["Fac"], 0.02)
     ax = ma("ABSOLUTE", sep.outputs[0], 0)
     near = ma("LESS_THAN", ax, 0.34)
-    sh = ma("MULTIPLY", ma("MULTIPLY", ma("GREATER_THAN", z, 0.655), ma("LESS_THAN", z, 1.005)), ma("MULTIPLY", noarm, near))
-    band = ma("MULTIPLY", sh, ma("GREATER_THAN", z, 0.985))
+    sh = ma("MULTIPLY", ma("MULTIPLY", ma("GREATER_THAN", z, 0.655), ma("LESS_THAN", z, 1.075)), ma("MULTIPLY", noarm, near))
+    band = ma("MULTIPLY", sh, ma("GREATER_THAN", z, 1.053))
     hem = ma("MULTIPLY", sh, ma("LESS_THAN", z, 0.664))
     trim = ma("ADD", band, hem, True)
 

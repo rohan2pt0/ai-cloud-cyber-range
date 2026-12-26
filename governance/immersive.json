@@ -1,0 +1,242 @@
+{
+ "about": "The one list behind shared/body.js, shared/immersive.js and shared/things.js: what is built, which open standard each rail speaks, which open-source part to add when a measured condition calls for it (never before), and the source of every safety rule. Held by governance/tests/test_immersive_registry.py.",
+ "checked": "2026-12-26",
+ "not_a_medical_device": "General wellness guidance. It does not diagnose, treat, monitor or clear anyone. In India the intended use decides whether software is a medical device (Medical Devices Rules 2017; CDSCO guidance CDSCO/MD/GD/MDSW/01/2026, July 2026). Any medical claim needs clinical validation and that route first.",
+ "assets": [
+  {
+   "id": "athlete-squat",
+   "files": [
+    "guiding-map/moves/3d/athlete-squat.glb",
+    "guiding-map/moves/3d/athlete-squat.usdz"
+   ],
+   "licence": "CC0-1.0 body (MakeHuman), our own motion",
+   "made_by": "tools/figures/export3d.py",
+   "standard": [
+    "glTF 2.0",
+    "USD",
+    "VRM 1.0 bone names"
+   ]
+  },
+  {
+   "id": "athlete-pushup",
+   "files": [
+    "guiding-map/moves/3d/athlete-pushup.glb",
+    "guiding-map/moves/3d/athlete-pushup.usdz"
+   ],
+   "licence": "CC0-1.0 body (MakeHuman), our own motion",
+   "made_by": "tools/figures/export3d.py",
+   "standard": [
+    "glTF 2.0",
+    "USD",
+    "VRM 1.0 bone names"
+   ]
+  },
+  {
+   "id": "athlete-plank",
+   "files": [
+    "guiding-map/moves/3d/athlete-plank.glb",
+    "guiding-map/moves/3d/athlete-plank.usdz"
+   ],
+   "licence": "CC0-1.0 body (MakeHuman), our own motion",
+   "made_by": "tools/figures/export3d.py",
+   "standard": [
+    "glTF 2.0",
+    "USD",
+    "VRM 1.0 bone names"
+   ]
+  }
+ ],
+ "rails": [
+  {
+   "id": "apple-health",
+   "speaks": "HealthKit HKWorkout",
+   "now": "SXBody.toHealthKit gives the exact fields; every workout is already kept",
+   "needs": "a native shell (a web app cannot reach HealthKit), the store rules and the threat model",
+   "when": "the iPhone app shell is built",
+   "queue": "wearables-health"
+  },
+  {
+   "id": "health-connect",
+   "speaks": "Android ExerciseSessionRecord with segments",
+   "now": "SXBody.toHealthConnect",
+   "needs": "a native shell, and declared data use",
+   "when": "the Android app shell is built",
+   "queue": "wearables-health"
+  },
+  {
+   "id": "clinic",
+   "speaks": "HL7 FHIR R4 Observation with LOINC, Physical Activity guide STU1",
+   "now": "SXBody.toFHIR",
+   "needs": "a consent step, and a clinic that accepts it",
+   "when": "a doctor or hospital asks for it",
+   "queue": "wearables-health"
+  },
+  {
+   "id": "ar",
+   "speaks": "AR Quick Look (.usdz) and Scene Viewer (.glb)",
+   "now": "live: In your room, in the strength guide",
+   "needs": "nothing",
+   "when": "now",
+   "queue": null
+  },
+  {
+   "id": "headset",
+   "speaks": "WebXR",
+   "now": "SXImmersive.frame gives any 3D scene the same clock, words and safety rules; SXImmersive.xr asks the browser",
+   "needs": "a scene file that loads only in a headset, with three.js",
+   "when": "the owner or a tester has a headset",
+   "queue": "xr-workout-scene"
+  },
+  {
+   "id": "digital-twin",
+   "speaks": "our session record; OpenSim for the skeleton and muscles",
+   "now": "SXBody.state: strength days and each muscle's last work, from the person's own record",
+   "needs": "measured data (heart rate, sleep, body measures) and a named clinical reviewer",
+   "when": "three months of records and a wearable are connected",
+   "queue": "digital-twin-body"
+  },
+  {
+   "id": "remote-and-clicker",
+   "speaks": "keyboard keys, which TV remotes, presenter clickers and page-turner pedals send",
+   "now": "live: pause, next and back in a workout",
+   "needs": "nothing",
+   "when": "now",
+   "queue": null
+  },
+  {
+   "id": "smart-mirror",
+   "speaks": "the app itself in a full-screen browser on the mirror's own computer",
+   "now": "the workout and the breathing already fit any screen; the rail tells a second window what to show",
+   "needs": "a mirror. Open the app as its own page: it refuses to be put inside another page, on purpose, so a MagicMirror module shows it in its own window",
+   "when": "the mirror exists",
+   "queue": "home-device-bridge"
+  },
+  {
+   "id": "home-assistant",
+   "speaks": "MQTT device discovery",
+   "now": "SXThings.homeAssistant writes the message that makes the device and its buttons appear by themselves",
+   "needs": "a small bridge on the home network, a broker with a password, the person's yes, and the threat model",
+   "when": "a home hub runs at home",
+   "queue": "home-device-bridge"
+  },
+  {
+   "id": "smartthings-matter-alexa",
+   "speaks": "whatever the home hub speaks",
+   "now": "through Home Assistant, not one by one",
+   "needs": "the Home Assistant rail",
+   "when": "after Home Assistant",
+   "queue": "home-device-bridge"
+  },
+  {
+   "id": "hand-gestures",
+   "speaks": "the gesture names of MediaPipe, for a camera in a mirror or a SixthSense-style wearable",
+   "now": "SXThings.gesture turns a sure, held gesture into a safe action",
+   "needs": "the camera permission, asked only when used, and the pictures never leaving the device",
+   "when": "a device with a camera is built",
+   "queue": "home-device-bridge"
+  },
+  {
+   "id": "own-device",
+   "speaks": "W3C Web of Things, Thing Description 1.1",
+   "now": "SXThings.describe lists what can be read and asked",
+   "needs": "the same bridge",
+   "when": "the first home-built device",
+   "queue": "home-device-bridge"
+  }
+ ],
+ "libraries": [
+  {
+   "name": "three",
+   "licence": "MIT",
+   "use": "the headset scene",
+   "ships": false
+  },
+  {
+   "name": "@pixiv/three-vrm",
+   "licence": "MIT",
+   "use": "another avatar doing the same motion",
+   "ships": false
+  },
+  {
+   "name": "@google/model-viewer",
+   "licence": "Apache-2.0",
+   "use": "a 3D viewer inside the page, if the phone's own is not enough",
+   "ships": false
+  },
+  {
+   "name": "iwer",
+   "licence": "MIT",
+   "use": "testing WebXR without a headset",
+   "ships": false
+  },
+  {
+   "name": "OpenSim",
+   "licence": "Apache-2.0",
+   "use": "muscle and joint loads for the twin; each body model has its own licence, check it",
+   "ships": false
+  },
+  {
+   "name": "free-exercise-db",
+   "licence": "Unlicense",
+   "use": "names and muscles for more exercises; its pictures' licence is unsettled, so never the pictures",
+   "ships": false
+  },
+  {
+   "name": "mqtt",
+   "licence": "MIT",
+   "use": "the bridge to a home hub",
+   "ships": false
+  },
+  {
+   "name": "@mediapipe/tasks-vision",
+   "licence": "Apache-2.0",
+   "use": "reading a hand from a camera, on the device",
+   "ships": false
+  },
+  {
+   "name": "magicmirror",
+   "licence": "MIT",
+   "use": "the mirror's own software; each add-on has its own licence, check it",
+   "ships": false
+  }
+ ],
+ "rules": [
+  {
+   "rule": "a sign (chest pain, fainting, dizziness, unusual breathlessness) stops it; a known heart, kidney or metabolic condition asks a doctor; not active now starts gently",
+   "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7059860"
+  },
+  {
+   "rule": "uncontrolled high blood pressure and unstable heart disease are reasons not to train with resistance until a doctor agrees",
+   "source": "https://professional.heart.org/en/science-news/resistance-exercise-training-in-individuals-with-and-without-cardiovascular-disease-2023-update/top-things-to-know"
+  },
+  {
+   "rule": "stop at once for chest pain, jaw or arm pain, light-headedness or breath that does not settle, and call for help",
+   "source": "https://everybody.movingmedicine.ac.uk/symptom/chest-pain/"
+  },
+  {
+   "rule": "check the band before each use, keep it away from the eyes, not with a latex allergy, anchor it firmly",
+   "source": "https://westhertshospitals.nhs.uk/patients-and-visitors/patient-information-leaflets/resistance-bands"
+  },
+  {
+   "rule": "pregnancy: ask a professional first; not flat on the back for long (no move here is); moves done face down are left out, our own careful default",
+   "source": "https://www.nhs.uk/pregnancy/keeping-well/exercise/"
+  },
+  {
+   "rule": "strength work for all major muscles at least two days a week; bands and body weight at home work; failure is not needed",
+   "source": "https://acsm.org/resistance-training-guidelines-update-2026/"
+  },
+  {
+   "rule": "energy cost: body-weight work 3.0, several exercises 3.5, circuit 5.8 (MET)",
+   "source": "https://pacompendium.com/conditioning-exercise"
+  },
+  {
+   "rule": "a mat for every floor move, a clear dry floor, a warm-up and a cool-down every time, the careful plan for the first three workouts",
+   "source": "our own careful default: stricter than the sources ask"
+  }
+ ],
+ "device_rules": [
+  "a device may pause, move on, go back or stop; it never starts a workout and never ticks a safety check",
+  "only the fields in SXThings.SAFE leave: no name, no health answer, no history, no money",
+  "nothing leaves by itself: a bridge is chosen by the person and has its threat model first"
+ ]
+}

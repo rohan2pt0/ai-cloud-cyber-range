@@ -4320,7 +4320,7 @@
       "added": "2026-11-30",
       "due": "2027-02-28",
       "state": "open",
-      "next": "Threat model first in governance/threat-models.json (sensitive personal data under DPDP; the store rules for HealthKit and Health Connect; no server copy), then read steps, sleep and heart rate on the device only, behind one consent tap."
+      "next": "Threat model first in governance/threat-models.json (sensitive personal data under DPDP; the store rules for HealthKit and Health Connect; no server copy), then read steps, sleep and heart rate on the device only, behind one consent tap. The data shape is ready (2026-12-26): SXBody.record keeps every workout, and toHealthKit, toHealthConnect and toFHIR in guiding-map/shared/body.js give each system its own fields; governance/immersive.json lists what each still needs."
     },
     {
       "id": "sovereign-tier",
@@ -5691,7 +5691,48 @@
         3
       ]
     },
-    {"id": "best-odds", "ask": "Owner 2026-12-25: find the lawful routes that beat heavy competition (medical seats in Maharashtra by category, trend of the person's scores, which classes) and the sport for a child that can also lead to a job, sized to the family's means", "added": "2026-12-25", "due": "2027-01-31", "state": "open", "next": "Slice 1 built 2026-12-25 (branch claude/best-odds, tests/test_best_odds.js; numbers counted from the State CET Cell's 2026 allotment lists). Next: (1) done 2026-12-25 from a report of the published order; read the order itself when it is found on gr.maharashtra.gov.in; (2) done 2026-12-25: MahaDBT lists 100% tuition and exam fees for girls in MBBS, private unaided colleges included; the income limit is blank on its page; (3) a score line for engineering like the medical one; (4) a small tool that recounts the medical and JoSAA tables after the 2027 rounds; (5) count entries at the fencing and swimming nationals", "rre": [3, 4, 3]},
-    {"id": "decide-for-life-everywhere", "ask": "Owner 2026-12-25: the ultimate goal as a guiding principle: autonomous, wise systems for every area of life, ready for the worst and the best, learning from the world", "added": "2026-12-25", "due": "2027-02-28", "state": "open", "next": "Principle, AGENTS.md line and test done 2026-12-25; held on the seven routes of Beat the odds. Next, one area a week, highest risk first: health, money, safety, family. Each area's main plan gets the same six parts and joins GM_LIFE_PLANS, so the same test holds it.", "rre": [4, 4, 3]}
+    {
+      "id": "best-odds",
+      "ask": "Owner 2026-12-25: find the lawful routes that beat heavy competition (medical seats in Maharashtra by category, trend of the person's scores, which classes) and the sport for a child that can also lead to a job, sized to the family's means",
+      "added": "2026-12-25",
+      "due": "2027-01-31",
+      "state": "open",
+      "next": "Slice 1 built 2026-12-25 (branch claude/best-odds, tests/test_best_odds.js; numbers counted from the State CET Cell's 2026 allotment lists). Next: (1) done 2026-12-25 from a report of the published order; read the order itself when it is found on gr.maharashtra.gov.in; (2) done 2026-12-25: MahaDBT lists 100% tuition and exam fees for girls in MBBS, private unaided colleges included; the income limit is blank on its page; (3) a score line for engineering like the medical one; (4) a small tool that recounts the medical and JoSAA tables after the 2027 rounds; (5) count entries at the fencing and swimming nationals",
+      "rre": [
+        3,
+        4,
+        3
+      ]
+    },
+    {
+      "id": "decide-for-life-everywhere",
+      "ask": "Owner 2026-12-25: the ultimate goal as a guiding principle: autonomous, wise systems for every area of life, ready for the worst and the best, learning from the world",
+      "added": "2026-12-25",
+      "due": "2027-02-28",
+      "state": "open",
+      "next": "Principle, AGENTS.md line and test done 2026-12-25; held on the seven routes of Beat the odds. Next, one area a week, highest risk first: health, money, safety, family. Each area's main plan gets the same six parts and joins GM_LIFE_PLANS, so the same test holds it.",
+      "rre": [
+        4,
+        4,
+        3
+      ]
+    },
+    {
+      "id": "xr-workout-scene",
+      "ask": "Owner 2026-12-26: the workout must be ready for VR, AR and XR",
+      "added": "2026-12-26",
+      "due": "2027-06-30",
+      "state": "open",
+      "next": "Starts when someone has a headset to test on. One page that loads three.js (MIT) only inside a headset, draws SXImmersive.frame(gmCoachAt(plan, t)) with the .glb athlete, and keeps shared/body.js in charge: in VR the person cannot see the floor, so standing moves only and a clear space check first."
+    },
+    {
+      "id": "digital-twin-body",
+      "ask": "Owner 2026-12-26: a digital twin of the body one day, on sound physiology, with worst, average and best cases",
+      "added": "2026-12-26",
+      "due": "2027-09-30",
+      "state": "open",
+      "next": "Starts when three months of records and a wearable are connected. Grow SXBody.state from measured data, always as three cases; OpenSim (Apache-2.0) for loads; a named clinical reviewer and the CDSCO route before any medical claim."
+    },
+    {"id": "home-device-bridge", "ask": "Owner 2026-12-26: whatever we build must connect to future devices with very little work: Home Assistant, a smart mirror, Samsung, a SixthSense-style device", "added": "2026-12-26", "due": "2027-06-30", "state": "open", "next": "Starts when the first device is at home. Threat model first (who may ask, a stolen token, a noisy network). Then one small bridge on the home network: it opens the app, listens to the securax.things/1 channel, publishes SXThings.homeAssistant and the state by MQTT, and passes back only the five safe actions."}
   ]
 }

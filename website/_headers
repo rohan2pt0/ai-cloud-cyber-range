@@ -25,6 +25,11 @@
   ! Cross-Origin-Opener-Policy
   Cross-Origin-Opener-Policy: same-origin-allow-popups
   Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
+# The 3D athlete: a phone's own viewer opens these only under their right names
+/app/moves/3d/*.usdz
+  Content-Type: model/vnd.usdz+zip
+/app/moves/3d/*.glb
+  Content-Type: model/gltf-binary
 /vantage/*
   ! Cross-Origin-Opener-Policy
   Cross-Origin-Opener-Policy: same-origin-allow-popups
