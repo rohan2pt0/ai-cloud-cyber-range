@@ -1,13 +1,18 @@
 # First Light, the film
 
-A one-minute film about SecuRAX and the Life OS, made entirely from code: no footage, no stock music, no paid tool. It plays on
+A two-minute film about SecuRAX and the Life OS, made entirely from code: no footage, no stock music, no paid tool. It plays on
 `guiding-map/story.html` and is free to use as a teaser.
 
-**The idea.** A person made of light. The light is drawn off them, a little every day. Then it comes home, is guarded, becomes a living body
-with people around it, and ends in a sunrise.
+**The idea.** A person made of light. The light is drawn off them, a little every day. It comes home and is guarded. Then, in one unbroken shot, it
+becomes what the app does: a mind at home, a coach, a calm night, a tree, a family's house, a mountain, a stranger's mask that breaks, a world that
+goes quiet. One life, then everyone, then a sunrise.
+
+**Why two minutes.** There is no fixed attention span: people stay while each part earns the next. So it opens on a question, turns every five to
+fifteen seconds, comes faster towards the middle, falls silent before each peak, and ends on one clear name. A 30-second cut is for feeds.
 
 | File | What it makes |
 |---|---|
+| `shapes.js` | the eight things the light becomes |
 | `film.js` | every picture, from its time alone (three.js): 90,000 points of light, the shield, the athlete, the glass phones, the lens and the grain |
 | `plate.py` | the last shot: a sunrise over the real earth, by the same physics as the app's opening |
 | `score.py` | the music and every sound effect, in stereo and 5.1 surround, on the same 64 beats a minute as the picture |

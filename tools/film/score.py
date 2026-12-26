@@ -2,7 +2,8 @@
 """FIRST LIGHT, the film's score: an original piece for orchestra, choir, piano and drums, with every sound effect made here from noise and sine waves.
 
 It is written to the picture (tools/film/film.js uses the same beats): 64 beats a minute, a resting heart. D minor in the dark, D major at the sunrise.
-One theme, five notes, heard four ways: alone on a piano, on the horns when the light comes home, warm on a piano when he turns real, and by everyone at dawn.
+One theme, five notes, carries it: alone on a piano, on the horns when the light comes home, warm when he turns real, in a new colour for each thing the
+light becomes, and by everyone at dawn. When the signal goes, the music goes with it, and one note stays.
 
     python3 tools/film/score.py SOUNDFONT.sf2 OUTDIR      writes first-light-51.wav (5.1 surround) and first-light.wav (stereo), 48 kHz, 24 bit
 The recorded instruments are MuseScore_General (S. Christian Collins, from FluidR3 by Frank Wen and others; MIT), Debian package
@@ -20,7 +21,8 @@ from scipy.ndimage import maximum_filter1d, minimum_filter1d, uniform_filter1d
 from scipy.signal import butter, fftconvolve, sosfilt
 
 R, BEAT = 48000, 60 / 64
-LONG = 72 * BEAT
+LONG = 128 * BEAT
+LANDS = (45.3, 51, 57, 64, 69, 75, 80, 84)                                             # when the light becomes each thing (POWERS in film.js)
 t = np.arange(int(R * LONG)) / R
 rng = np.random.default_rng(12)
 b = lambda n: n * BEAT  # noqa: E731
@@ -239,6 +241,59 @@ def parts():
     P["sun harp"] = HARP, [(k, 57.5 + i * .055, 2, 70 + 4 * i) for i, k in enumerate((50, 54, 57, 62, 66, 69, 74, 78, 81, 86))] + ostinato(58, 63.5, ((58, (62, 69, 74, 78)), (60, (62, 67, 71, 79)), (62, (61, 69, 76, 81))), 74, .25), None, -18, .6
     P["sun low"] = BASSES, [(c[0] - 12 * j, a, d, 118) for a, d, c in sun for j in (0, 1)], full, -9.5, .25
     P["last keys"] = PIANO, [(78, 65.5, 2, 58), (73 + 1, 66.5, 2, 52), (69, 67.5, 3, 48), (50, 65.5, 5, 46), (38, 67.5, 4, 42)], None, -17, .7
+    app, sun_ = ("harp", "pluck", "app keys", "app bow"), ("wait", "wait low", "last keys")
+    for k, (prog_, notes, swell, *more) in list(P.items()):                                # the closing scenes were written on a shorter clock
+        off = 44 if k in app else 56 if k in sun_ or k.startswith("sun") else 0
+        go = (lambda a: a + 56 if a > 50 else a) if k == "timpani" else (lambda a, off=off: a + off)
+        P[k] = (prog_, [(n, go(a), d, v) for n, a, d, v in notes], [(a + off, v) for a, v in swell] if swell else None, *more)
+    P.update(becoming())
+    return P
+
+
+def becoming():
+    """Eight scenes in one breath, each its own colour, each landing on the beat, coming faster and faster; then one life, then everyone."""
+    P = {}
+    pulse = [(44, (50, 57, 65, 69)), (48, (46, 58, 62, 69)), (51, (50, 57, 62, 65)), (54, (48, 55, 60, 64))]
+    P["mind"] = PIANO, ostinato(44.5, 51, [(a, [k + 12 for k in ks]) for a, ks in pulse], 58, .25, 14), None, -17, .7
+    P["mind glass"] = GLOCK, [(86 + d, a, 1, 58) for a, d in ((45.3, 0), (46.5, 7), (47.25, 3), (48, 8), (49.5, 5), (50.25, 0))], None, -23, .9
+    P["mind air"] = OOHS, chord((62, 65, 69, 76), 44.5, 3.6, 70) + chord((62, 65, 70, 74), 48, 3.2, 74), ((44.2, 0), (46, 90), (50, 110), (51.4, 0)), -18, .8
+    run_ = [(51, (50, 57, 62, 57, 65, 57, 62, 57)), (54, (48, 55, 60, 55, 64, 55, 60, 55))]
+    P["body strings"] = STRINGS, ostinato(51, 57, run_, 92, .25, 16), None, -14, .35
+    P["body low"] = BASSES, [(38, a, .4, 108) for a in (51, 51.75, 52.5, 53, 53.75)] + [(36, a, .4, 110) for a in (54, 54.75, 55.5, 56, 56.5)], None, -13, .25
+    P["body horns"] = HORN, [(62, 52, 1.5, 104), (69, 53.5, .5, 104), (67, 54, 2.8, 110)], None, -15, .55
+    P["body drums"] = TAIKO, [(k, a, .2, v) for a in np.arange(51, 57, .5) for k, v in (((36, 112), (43, 90)) if a % 1 == 0 else ((41, 78),))], None, -14, .4
+    P["night"] = SLOW, chord((41, 53, 60, 64, 69), 57, 3.6, 72) + chord((43, 55, 58, 65, 70), 60.5, 3.4, 74), ((56.9, 30), (58.5, 92), (60.5, 80), (62, 104), (64, 40)), -14, .8
+    P["night voices"] = OOHS, chord((69, 72, 76), 57.5, 3, 72) + chord((70, 74, 77), 60.5, 3.4, 78), ((57.3, 0), (59, 96), (62.5, 112), (64.2, 0)), -17, .9
+    P["night harp"] = HARP, [(k, 57 + i * .5, 2, 62) for i, k in enumerate((53, 60, 64, 69, 72, 76, 72, 55, 62, 65, 70, 74, 77, 74))], None, -16, .7
+    P["night keys"] = PIANO, theme(58, 84, 60, .5), None, -17, .8
+    grow = (65, 69, 72, 76, 77, 81, 84, 88, 89, 93)
+    P["tree harp"] = HARP, [(k - 12, 63.7 + i * .16, 2, 66 + 4 * i) for i, k in enumerate(grow)] + ostinato(65.5, 69, ((65.5, (65, 72, 77, 81)), (67, (64, 72, 76, 79))), 78, .25, 10), None, -15.5, .6
+    P["tree bow"] = STRINGS, chord((53, 60, 65, 69), 64, 3, 78) + chord((48, 60, 64, 67, 72), 67, 2, 90), ((63.8, 20), (66.5, 104), (69, 122), (69.3, 0)), -14, .6
+    P["tree wood"] = PIZZ, ostinato(64, 69, ((64, (53, 60, 65, 60)), (67, (48, 55, 64, 55))), 78, .5, 12), None, -17, .4
+    P["home cello"] = CELLO, [(65, 69, 2, 88), (69, 71, 1, 90), (67, 72, 1.5, 90), (65, 73.5, 1.4, 86)], ((68.9, 60), (71, 118), (74.5, 80), (75, 30)), -13, .6
+    P["home piano"] = PIANO, theme(69.5, 82, 68, .5) + [(k, a, 2.8, 58) for a, ks in ((69, (46, 53, 62, 65)), (72, (45, 53, 60, 65))) for k in ks], None, -14, .6
+    P["home bow"] = SLOW, chord((46, 58, 62, 65), 69, 3, 70) + chord((45, 57, 60, 65), 72, 3, 72), ((68.9, 30), (71, 90), (74.6, 70), (75.1, 20)), -15.5, .7
+    P["climb"] = STRINGS, ostinato(75, 80, ((75, (55, 62, 67, 62, 70, 67, 62, 67)), (77.5, (57, 64, 69, 64, 73, 69, 64, 69))), 94, .25, 24), None, -13, .4
+    P["climb horns"] = HORN, theme(75, 79, 112, .5, 4) + [(76, 77.5, 1, 114), (81, 78.5, 1.6, 122)], None, -12.5, .6
+    P["climb brass"] = BRASS, chord((43, 55, 62, 67, 70), 75, 2.4, 96) + chord((45, 57, 64, 69, 73), 77.5, 2.4, 108), ((75, 90), (77.4, 96), (79.8, 127), (80, 0)), -14.5, .5
+    P["climb drums"] = TAIKO, [(36 if a % 1 == 0 else 41, a, .2, 84 + 8 * (a - 75)) for a in np.arange(75, 80, .25 if False else .5)] + [(43, a, .15, 80 + 9 * (a - 79) * 5) for a in np.arange(79, 80, .125)], None, -12, .4
+    P["stranger"] = TREM, chord((61, 62, 68), 80, 2.1, 96) + chord((85, 86), 80, 2.1, 70), ((80, 50), (82, 124), (82.12, 0)), -15, .5
+    P["stranger low"] = CELLO, [(38, 80, 2.1, 110), (39, 80, 2.1, 104)], None, -14, .4
+    P["freed"] = CHOIR, chord((62, 69, 74, 77), 82.1, 1.7, 116), ((82.1, 120), (84, 0)), -14, .9
+    P["world"] = STRINGS, ostinato(84, 86.6, ((84, (58, 65, 70, 74)), (85.5, (57, 64, 69, 73))), 86, .25), ((84, 120), (85.2, 110), (86.7, 0)), -14.5, .5
+    P["world bow"] = SLOW, chord((46, 58, 62, 69), 84, 2.6, 90), ((84, 110), (85.2, 100), (86.7, 0)), -14.5, .7
+    P["still here"] = PIANO, [(74, 86.75, 3, 64), (81, 87.5, 3, 54)], None, -19, .9
+    # one life; now imagine everyone
+    P["one"] = PIANO, theme(98.5, 78, 60, .5) + [(k, a, 2.8, 52) for a, ks in ((98.5, (50, 57, 66)), (101, (47, 54, 62))) for k in ks], None, -15, .7
+    ch = ((100, 3, (47, 54, 59, 62, 66)), (103, 2, (43, 50, 55, 59, 67)), (105, 2, (40, 52, 55, 59, 64, 71)), (107, 2.95, (45, 52, 57, 61, 64, 69, 73)))
+    up = ((99.8, 0), (101, 44), (103, 72), (106, 100), (109.6, 127), (109.95, 0))
+    P["all bow"] = STRINGS, [n for a, d, c in ch for n in chord(c, a, d * 1.03, 108)], up, -11.5, .6
+    P["all run"] = STRINGS, ostinato(103, 109.9, [(a, (c[-1] + 12, c[-2] + 12, c[-3] + 12, c[-2] + 12)) for a, _, c in ch], 82, .25, 34), up, -15.5, .5
+    P["all voices"] = CHOIR, [n for a, d, c in ch for n in chord([k + 12 for k in c[1:5]], a, d * 1.03, 114)], up, -11, .85
+    P["all horns"] = HORN, [(74, 103, 1, 104), (71, 104, 1, 104), (76, 105, 2, 112), (78, 107, 1, 116), (81, 108, 1.9, 124)], up, -12, .6
+    P["all brass"] = BRASS, [n for a, d, c in ch[1:] for n in chord(c[1:], a, d, 104)], up, -14, .5
+    P["all drums"] = TAIKO, [(36, a, .3, 70 + 6 * (a - 102)) for a in np.arange(103, 109.9, 1)] + [(41, a, .2, 50 + 8 * (a - 102)) for a in np.arange(105, 109.9, .5)] + [(43, a, .1, 70 + 50 * (a - 108.9)) for a in np.arange(108.9, 109.9, .125)], None, -12, .45
+    P["all low"] = TUBA, [(c[0] - 12, a, d, 112) for a, d, c in ch], up, -13.5, .3
     return P
 
 
@@ -247,7 +302,7 @@ def made():
     hits = ((28, .4), (28.5, -.75), (29, .1), (29.75, .8), (30, -.3), (30.5, -.85), (31, .6), (31.5, 0))
     hot = [62, 65, 69, 74, 77]
     return {
-        "heart": lambda: (sum(heart(a, s) for a, s in [(i, .5 + .06 * i) for i in range(0, 8)] + [(i, .7) for i in range(8, 12)] + [(16, 1.), (17, 1.), (18, 1.), (19, 1.1)] + [(68, .75), (69, .6), (70, .42)]), -9, .12, .05),
+        "heart": lambda: (sum(heart(a if a < 60 else a + 56, s) for a, s in [(i, .5 + .06 * i) for i in range(0, 8)] + [(i, .7) for i in range(8, 12)] + [(16, 1.), (17, 1.), (18, 1.), (19, 1.1)] + [(68, .75), (69, .6), (70, .42)]), -9, .12, .05),
         "gather": lambda: (shimmer(((0, .05), (3, .5), (6, .5), (7.5, .1), (72, 0)), 1, hot, 70), -23, .8, .6),
         "taken away": lambda: (shimmer(((7, 0), (8, .4), (14, 1), (15.8, .8), (16, 0), (72, 0)), 1, [61, 64, 68, 70, 73], 120, True), -20, .7, .8),
         "wind": lambda: (sweep(7.5, 15.95, 1, 180, 2600, 1.6, .02, (-.4, .5)), -15, .3, .7),
@@ -261,11 +316,50 @@ def made():
         "braams": lambda: (braam(20, 1.7, 38, 1) + braam(22, 1.6, 34, .9) + braam(24, 2.6, 41, 1), -11.5, .4, .3),
         "thrown": lambda: (sum(clang(a, 1, p) for a, p in hits), -10.5, .4, .45),
         "real": lambda: (shimmer(((37.3, 0), (38, .5), (40.4, .6), (41.5, 0), (72, 0)), 1, [66, 69, 74, 78, 81], 90), -23, .8, .6),
-        "swing": lambda: (sum(sweep(44 + i * .23, 44.9 + i * .23, .8, 300, 2200, 1.4, .12, (-.8 + i * .4, .6 - i * .3)) for i in range(5)), -24, .4, .4),
-        "breath in": lambda: (sweep(55, 57.96, 1, 160, 6800, 2.8, .02), -13, .6, .6),
-        "sun": lambda: (boom(58, 1.4, 36.7, 5) + boom(60, .8, 36.7, 3.4) + boom(62, .5, 41, 2.6) + boom(63.5, .8, 36.7, 5), -5.5, .4, .25),
-        "light": lambda: (shimmer(((57.9, 0), (58, 1), (61, .7), (66, .3), (70, 0), (72, 0)), 1, [62, 66, 69, 74, 78, 81], 130), -20, .8, .8),
-        "sky": lambda: (f("band", (500, 5200), rng.normal(size=(2, t.size)), 1) * env((57.8, 0), (58.1, .8), (61, .3), (68, .1), (71, 0)), -27, .4, .8)}
+        "swing": lambda: (sum(sweep(88 + i * .23, 88.9 + i * .23, .8, 300, 2200, 1.4, .12, (-.8 + i * .4, .6 - i * .3)) for i in range(5)), -24, .4, .4),
+        "breath in": lambda: (sweep(111, 113.96, 1, 160, 6800, 2.8, .02), -13, .6, .6),
+        "sun": lambda: (boom(114, 1.4, 36.7, 5) + boom(116, .8, 36.7, 3.4) + boom(118, .5, 41, 2.6) + boom(119.5, .8, 36.7, 5), -5.5, .4, .25),
+        "light": lambda: (shimmer(((113.9, 0), (114, 1), (117, .7), (122, .3), (126, 0), (128, 0)), 1, [62, 66, 69, 74, 78, 81], 130), -20, .8, .8),
+        "sky": lambda: (f("band", (500, 5200), rng.normal(size=(2, t.size)), 1) * env((113.8, 0), (114.1, .8), (117, .3), (124, .1), (127, 0)), -27, .4, .8),
+        # each thing the light becomes: it gathers, it lands, and it has a voice of its own
+        "gathers": lambda: (sum(sweep(a - 1.05, a - .02, .8 + .05 * i, 380, 6200, 2.2, .05, (-.7 + 1.4 * (i % 2), .7 - 1.4 * (i % 2))) for i, a in enumerate(LANDS)), -14, .5, .7),
+        "lands": lambda: (sum(boom(a, k, h, 2.2) for a, k, h in zip(LANDS, (.8, 1., .55, .7, .7, 1.05, .9, .9), (37, 33, 29, 41, 39, 33, 31, 35))), -8.5, .35, .25),
+        "grains": lambda: (shimmer(((44, 0), (45, .7), (50, .4), (50.6, 1), (51.3, .2), (56.3, .9), (57.3, .2), (63.3, .9), (66, .8), (69, .5), (74.3, .8), (75.4, .1), (82, 0), (82.1, 1), (84, .5), (85.5, .1), (87, 0), (128, 0)), 1, [62, 65, 69, 74, 77, 81], 110), -20.5, .7, .75),
+        "sparks of thought": lambda: (sum(shimmer(((a - .02, 0), (a, 1), (a + .3, 0), (128, 0)), 1, [81, 86, 88, 93], 60) for a in (46, 46.75, 47.5, 48.5, 49.25, 50)), -25, .4, .5),
+        "waves": lambda: (f("band", (160, 2600), rng.normal(size=(2, t.size)), 1) * env((56.4, 0), (57.4, .5), (58.6, 1), (59.8, .4), (61.2, 1), (62.6, .45), (63.6, .8), (64.4, 0)), -19, .3, .6),
+        "call from a stranger": lambda: (ring(80.05) + ring(81.25), -15, .35, .3),
+        "stranger's braam": lambda: (braam(80, 1.5, 37, 1), -11.5, .35, .35),
+        "shatter": lambda: (boom(82.1, 1.2, 34, 3) + glass(82.1), -7.5, .5, .5),
+        "signal lost": lambda: (static(84.6, 86.7), -21, .1, .4),
+        "one light": lambda: (heart(86.75, .8) + heart(87.6, .7), -11, .15, .05),
+        "they light up": lambda: (shimmer(((99.8, 0), (101, .5), (104, .9), (109, 1), (109.9, .9), (110, 0), (128, 0)), 1, [62, 66, 69, 71, 74, 78], 190), -18, .7, .85),
+        "all of them": lambda: (sweep(103, 109.95, 1, 140, 7600, 2.4, .02), -13, .6, .7)}
+
+
+def ring(at):
+    """A telephone in the dark: two tones, a hard edge, cut short."""
+    q, on = np.clip(t - b(at), 0, None), (t >= b(at)) & (t < b(at) + .78)
+    y = (np.sin(2 * np.pi * 440 * q) + np.sin(2 * np.pi * 480 * q)) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 21 * q))) * on * (1 - np.exp(-q * 200))
+    return np.tile(np.tanh(f("band", (350, 3200), y, 1) * 1.6), (2, 1))
+
+
+def glass(at):
+    """The mask breaks: a thousand small edges."""
+    out, i0 = np.zeros((2, t.size)), int(R * b(at))
+    for _ in range(420):
+        i, n = i0 + int(R * rng.exponential(.16)), int(R * rng.uniform(.04, .34))
+        q = np.arange(n) / R
+        g = np.sin(2 * np.pi * rng.uniform(1500, 8200) * q) * np.exp(-q * rng.uniform(14, 60)) * rng.uniform(.1, 1) ** 2
+        p = rng.random()
+        out[:, i:i + n] += g * np.array([[np.sqrt(p)], [np.sqrt(1 - p)]])
+    return out * .22
+
+
+def static(start, end):
+    """The network goes: crackle that thins to nothing."""
+    e = env((start - .01, 0), (start, .3), ((start + end) / 2, 1), (end, 0))
+    gate = np.repeat(rng.random(t.size // 900 + 1) > .45, 900)[:t.size]
+    return np.array([f("band", (900, 7000), rng.normal(size=t.size), 1) for _ in range(2)]) * e * gate
 
 
 def limit(x, top):
@@ -311,13 +405,13 @@ def main(font, out):
             print(k, flush=True)
         wets = list(pool.map(lambda q: hall(q[1] * q[0], 2.2 + 2.6 * q[0]), rooms.items()))
     # when the music stops, the hall must stop too: silence is the loudest moment of the film
-    hush = env((0, 1), (15.9, 1), (16.02, .10), (16.5, .5), (19.9, .5), (19.955, .03), (19.985, .03), (20, 1), (72, 1))
+    hush = env((0, 1), (15.9, 1), (16.02, .10), (16.5, .5), (19.9, .5), (19.955, .03), (19.985, .03), (20, 1), (81.95, 1), (82.05, .15), (82.1, 1), (86.4, 1), (86.8, .45), (88, 1), (109.9, 1), (110.1, .4), (111, 1), (128, 1))
     wet = sum(wets) * hush
     front, back, sub = front + wet * .62, back + wet[::-1] * .66, sub
-    out_ = env((0, 1), (69.2, 1), (71.7, 0), (72, 0))
+    out_ = env((0, 1), (125.2, 1), (127.7, 0), (128, 0))
     front, back = f("high", 26, front * out_), f("high", 60, back * out_)
     front = front - .28 * f("band", (240, 480), front, 1) + .55 * f("high", 5200, front, 1)          # less mud, more air
-    ride = env((0, .9), (8, .85), (15.9, .72), (16, .85), (19.9, .85), (20, 1.08), (32, 1.05), (32.5, 1.5), (43, 1.35), (45, 1.6), (53, 1.35), (54, 1.1), (57.9, .9), (58, 1.12), (66, 1.1), (72, 1.1))   # the conductor: the build held back, the quiet brought near
+    ride = env((0, .9), (8, .85), (15.9, .72), (16, .85), (19.9, .85), (20, 1.08), (32, 1.05), (32.5, 1.5), (43, 1.35), (45, 1.25), (51, 1.05), (56.8, 1.0), (57.5, 1.35), (63.5, 1.3), (69, 1.2), (74.5, 1.25), (75, 1.0), (82, 1.0), (84, 1.05), (86.7, 1.2), (89, 1.6), (97, 1.35), (99, 1.4), (103, 1.05), (109.9, 1.0), (110, 1.1), (113.9, .9), (114, 1.12), (122, 1.1), (128, 1.1))   # the conductor: the build held back, the quiet brought near
     front, back, sub = front * ride, back * ride, sub * ride
     stereo = front + .62 * back
     k = 10 ** (float(sys.argv[3]) / 20) if len(sys.argv) > 3 else 1.45 / np.abs(stereo).max()

@@ -1,6 +1,6 @@
 <div align="center">
 
-[![First Light: watch the one-minute film](docs/assets/first-light.webp)](https://securax.pages.dev/app/story.html)
+[![First Light: watch the film](docs/assets/first-light.webp)](https://securax.pages.dev/app/story.html)
 
 # SecuRAX
 
