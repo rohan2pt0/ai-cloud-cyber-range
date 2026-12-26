@@ -225,7 +225,7 @@ if (!PART) gather(); else setTimeout(() => {
     ok("…one step, and the overdue one stays in sight", hs().querySelectorAll(":scope .gm-t2 > .gm-t2-next").length === 1 && /Fake late step/.test(hs().querySelector(".gm-t2 > .gm-t2-next").textContent));
     ok("…everything else folded, with a kind line and a way to help", !hs().querySelector(".gm-heavy-rest").open && !!hs().querySelector('[data-gm="gmTalk"]') && !!hs().querySelector('.gm-mood-on [data-gm="gmHelpNow"]'));
     ok("…and nothing is lost", !!hs().querySelector(".gm-heavy-rest .gm-t2-habits") && !!hs().querySelector(".gm-heavy-rest .gm-t2-more"));
-    ok("the thought fits the day", /Some things are yours|quiet room|one step|do less/.test(hs().querySelector(".gm-thought blockquote").textContent));
+    ok("the thought fits the day", JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "..", "thoughts", "thoughts.json"), "utf8")).thoughts.some((x) => x.mood === "heavy" && x.text === hs().querySelector(".gm-thought blockquote").textContent), hs().querySelector(".gm-thought blockquote").textContent);
     hw.gmHelpNow();
     const help = hw.document.getElementById("gmOverlay").textContent;
     ok("help: local emergency number and a directory, no invented number", /local emergency number/.test(help) && !!hw.document.querySelector('#gmOverlay a[href="https://findahelpline.com"]') && !/\d{3}/.test(help));

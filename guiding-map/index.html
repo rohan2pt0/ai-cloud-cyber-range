@@ -23202,7 +23202,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + (gmSecondOk() ? row(SXI.apps, "Second address", "", "location.href=window.gmSecondHost.replace(/\\/?$/,'/')+'app/'") : "")
       + '</div>'
       + '<div class="sx-head">Help</div><div class="sx-rows sx-group">'
-      + row(SXI.list, "How SecuRAX is built", "", "gmGoPage('story.html')")
+      + row(SXI.moon || SXI.list, "Watch the film", "", "gmGoPage('story.html')")
+      + row(SXI.list, "How SecuRAX is built", "", "gmGoPage('map.html')")
       + row(SXI.person, "I need help now", "", "gmClose();gmHelpNow()")
       + row(SXI.report, "Report a problem", "", "gmClose();gmReport()")
       + '</div>'
