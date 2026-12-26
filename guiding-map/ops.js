@@ -2153,9 +2153,11 @@
     if (typeof gmToast === "function") gmToast(l ? "Saved. Last month, about " + rs(l.v) + " went on things beyond your fixed bills." : "Saved. After next month’s check-in you see your real spend.");
   };
   window.gmCheckinSaveForm = function () { var c = document.getElementById("gmCkMsg"); gmCheckinSave(c && c.checked ? c.value : undefined); };
+  // An empty box is never a dead button: it says what it needs and puts the cursor there.
+  window.gmNeed = function (id, say) { var e = document.getElementById(id); if (e) { try { e.focus(); } catch (x) {} } if (typeof gmToast === "function") gmToast(say); };
   window.gmFixedAdd = function (i) {
     var s = FIXED_SUG[+i], name = s ? s[0] : String((document.getElementById("gmFxOwn") || {}).value || "").trim().slice(0, 60);
-    if (!name) return;
+    if (!name) { gmNeed("gmFxOwn", "Type the bill\u2019s name first, such as Gym."); return; }
     var l = fixedList(); if (l.length >= 60) return;
     l.push({ id: "f" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), name: name, amt: 0, every: s ? s[1] : "month", who: "joint", kind: s ? s[2] : "need" });
     S_("gm_fixed", l); bustDerived(); renderAll();
@@ -7233,7 +7235,7 @@
     var w = (document.getElementById("pushUrl") || {}).value;
     if (w) S_("gm_push_cfg", { url: w.trim().replace(/\/+$/, "") });
     var c = pushCfg();
-    if (!c) { alert("Paste your Worker URL first."); return; }
+    if (!c) { gmNeed("pushUrl", "Paste your sender\u2019s address first, or use your calendar above."); return; }
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
       alert("This browser cannot receive push. On iPhone/iPad the app must be installed to the Home Screen from Safari first."); return;
     }
@@ -7291,7 +7293,11 @@
         + '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--muted);font-size:12px">Other ways (for engineers)</summary>'
         + other + '</details>';
     } else {
-      h += other;
+      // what everyone already has comes first: the phone's own calendar reminds with this app closed (2026-12-26: this card
+      // offered only a terminal and a "Worker URL")
+      h += '<div class="info">Your phone\u2019s own calendar can remind you, even with this app closed. One tap adds the daily and weekly rhythm; import it into the same calendar each time.</div>'
+        + '<button class="btn btn-p" data-gm="gmCalendar" data-arg="rhythm">Remind me from my calendar</button>'
+        + '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--muted);font-size:12px">With a computer or a server of your own</summary>' + other + '</details>';
     }
     return h;
   }
@@ -20762,7 +20768,7 @@
         + '<small>' + k + ' of ' + n + (n === 1 ? ' result' : ' results') + ' on track</small></span><span class="gm-calm-bar" aria-hidden="true"><i style="width:' + Math.round(okrGrade(oi) * 100) + '%"></i></span></button>');
     });
     var left = Math.max(0, Math.ceil((q.end - now) / DAY) + 1);
-    return { hero: heroHTML(on, " of " + all, "Key results on track this quarter · " + left + " days left"), rows: rows };
+    return { hero: heroHTML(on, " of " + all, "Key results on track this quarter · " + left + (left === 1 ? " day left" : " days left")), rows: rows };
   }
   function goalsCalmHTML(h) {
     var inner = body(h); if (inner === null) return h;

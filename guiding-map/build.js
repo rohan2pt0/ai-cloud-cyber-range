@@ -7,6 +7,7 @@
 // `$`, which previously caused the ops block to be duplicated and leak as raw page text.
 // This version is $-safe and self-heals a previously corrupted index.html.
 const fs = require("fs");
+process.chdir(__dirname);   // works from any folder, as the docs print it (the nightly translation failed two nights on this)
 // The sealed store (vault.js; threat model lifeos-vault) must be the page's FIRST script: the app reads its state when it
 // starts, so the storage layer is in place before any read. Re-running the build replaces the block, never stacks it.
 // The estate's one crypto helper (shared/seal.js, SXSeal) goes just before it, so the store seals with the same code as the kit apps.
