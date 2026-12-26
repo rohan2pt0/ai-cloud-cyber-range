@@ -34,7 +34,7 @@ def main() -> int:
         exe = "/opt/pw-browsers/chromium"
         b = p.chromium.launch(**({"executable_path": exe} if pathlib.Path(exe).exists() else {}))
         cx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, reduced_motion="reduce", service_workers="block",
-                           color_scheme=sys.argv[1] if len(sys.argv) > 1 else "light")
+                           color_scheme="dark" if "dark" in sys.argv[1:] else "light")
         pg = cx.new_page()
         pg.on("pageerror", lambda e: print("page error:", e))
         pg.add_init_script("localStorage.setItem('gm_region','\"local\"')")

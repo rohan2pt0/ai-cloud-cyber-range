@@ -10,7 +10,7 @@ const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL", m); } }
 setTimeout(() => {
   const w = d.window, doc = w.document;
   w.goTab("ops"); w.renderAll();
-  const status = [...doc.querySelectorAll("#sections .info")].find((e) => /Nothing due today|ritual\(s\) due now/.test(e.textContent));
+  const status = [...doc.querySelectorAll("#sections .info")].find((e) => /Nothing due today|rituals? due now/.test(e.textContent));
   ok(!!status, "the Ops status card is on the page");
   if (status) {
     const cs = w.getComputedStyle(status);

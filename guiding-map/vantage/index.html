@@ -925,6 +925,41 @@ body.gm-glass .sx-glass:is(button,a,[role=button],[data-gm],[tabindex="0"]):acti
 body.gm-glass .sx-glass:is(button,a,[role=button],[data-gm],[tabindex="0"]):focus-visible{outline:2px solid var(--sx-sel-solid);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){body.gm-glass .sx-glass:is(button,a,[role=button],[data-gm],[tabindex="0"]){transition:none}body.gm-glass .sx-glass:is(button,a,[role=button],[data-gm],[tabindex="0"]):is(:hover,:active){transform:none}}
 
+/* ── Grouped rows (owner 2026-12-26, from the settings lists people now know best): every fold is one row of a calm list.
+   Rows that follow each other are one group: big corners outside, small inside, a hair of space between. The words are on the
+   left, the arrow always on the far right. Opened, a fold holds plain content: never a box in a box, never its own title twice.
+   Nothing a person reads is under 14px. Held by guiding-map/tests/test_grouped_rows.js. */
+#sections :is(details.road-col,details.gm-calm-grp,details.okr-card){--sx-out:20px;--sx-in:5px;margin:12px 0 0!important;padding:0 16px!important;border:0!important;border-radius:var(--sx-out)!important;background:var(--card)!important;box-shadow:none!important}
+#sections :is(details.road-col,details.gm-calm-grp,details.okr-card)+:is(details.road-col,details.gm-calm-grp,details.okr-card){margin-top:2px!important;border-start-start-radius:var(--sx-in)!important;border-start-end-radius:var(--sx-in)!important}
+#sections :is(details.road-col,details.gm-calm-grp,details.okr-card):has(+:is(details.road-col,details.gm-calm-grp,details.okr-card)){border-end-start-radius:var(--sx-in)!important;border-end-end-radius:var(--sx-in)!important}
+#sections :is(details.road-col,details.gm-calm-grp,details.okr-card)[open]{padding-bottom:16px!important}
+#sections details:not(.sx-fold):not(.gm-nums)>summary{position:relative;padding-inline-end:32px!important;font-size:16px!important;line-height:1.4;font-weight:500!important;letter-spacing:0}
+#sections :is(details.road-col,details.gm-calm-grp,details.okr-card)>summary{min-height:56px;padding-block:10px!important;box-sizing:border-box}
+#sections details:not(.sx-fold):not(.gm-nums)>summary::after{position:absolute;inset-inline-end:4px;top:50%;margin:-8px 0 0!important}
+#sections summary :is(span,small):not(.gm-term):not(.pill):not(.gm-status){font-size:14px!important;font-weight:400!important}
+#sections .gm-th-row>summary>span:first-child{font-size:16px!important;font-weight:500!important}
+/* opened: flat inside. A second level of folds is a list with hairlines, not cards */
+#sections details[open] :is(details.road-col,details.gm-calm-grp,details.okr-card){margin:0!important;padding:0!important;border-radius:0!important;background:none!important;border-top:1px solid var(--border)!important}
+#sections :is(details.road-col,details.gm-calm-grp)[open] :is(.road-col,.kc,.card,.info,.gm-alert.note):not(details):not(button):not([data-gm]):not([onclick]){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:8px 0!important;margin-inline:0!important}
+#sections .gm-mfold-in>.cat-t:first-child:not(:has(.pill,button)),#sections .gm-mfold-in>:first-child>.cat-t:first-child:not(:has(.pill,button)){position:absolute!important;width:1px;height:1px;margin:0!important;overflow:hidden;clip-path:inset(50%)}
+#sections .sx-steps{margin:4px 0 12px;padding-inline-start:20px;font-size:16px;line-height:1.5;color:var(--text)}#sections .sx-steps li{margin:6px 0}
+/* a count or a state is quiet words on a soft tint; red is kept for danger the words name */
+#sections .pill:is(.pill-r,.pill-g,.pill-a){font-size:13px!important;line-height:1.3!important;font-weight:500!important;letter-spacing:0!important;text-shadow:none!important;box-shadow:none!important;border:0!important;padding:3px 10px!important;color:var(--text)!important;background:color-mix(in srgb,var(--text) 9%,transparent)!important}
+/* the floor: 14px for anything read (drawings and the tab bar keep their own) */
+#sections :is([style*="font-size:8px"],[style*="font-size:8.5px"],[style*="font-size:9px"],[style*="font-size:9.5px"],[style*="font-size:10px"],[style*="font-size:10.5px"],[style*="font-size:11px"],[style*="font-size:11.5px"],[style*="font-size:12px"],[style*="font-size:12.5px"]):not(svg *):not([aria-hidden=true]){font-size:14px!important;line-height:1.5}
+#sections :is(.f-label,.gm-fo-src,.ws-hint,.gm-quiet,.stk-k,.afp-l,.afp-v,.gm-status,.kl,.pd-b,.pd-t,.road-i,.ku,.ns-sl,.hab-min,.hab-anchor,.chip,.gm-notice,.stage-b,.gs-k,.gm-vital-b,.in-t,.in-b,.info,.gm-fromp,.muted,small){font-size:14px!important;line-height:1.45}
+#sections :is(.pd-t,.in-t,.stk-k){font-size:15px!important}
+#sections .gm-term{font-size:inherit!important}
+#sections :is(.sys-prog,.gm-how,.gm-how strong,.gs-v,.gs-dose,.gs-easier,.gs-check,.gs-h,.gs-meta,.gs-how li,.gm-watch,.btn-sm,.btn,.gm-th-drill span,.gm-th-drill b,.gm-hero-m,.gm-fo-w,.ibsub,.stk-w,.stk-w b,.ws-l,.ws-chip,.ws-lead-src,.gm-week-edit span,.routine-row span,.routine-cue,.routine-floor,.gm-lev-t,.gm-spof-open,.cal-qt,.cal-qb,.fl,.gm-vital-opt,.csp-band,.today-date,.gm-start,.gm-card-note,.gm-t2-k,.gm-at,.ns-ey,.ns-bd,.ns-sub,.road-h){font-size:14px!important;line-height:1.45}
+#sections :is(.gm-th-drill span,.gm-th-drill b,.gs-how li,.gm-lev-t,.gm-spof-open li,.gm-spof li,.road-i,.hab-t,.road-h){font-size:15px!important}
+#sections .road-i{color:var(--text)!important}
+#sections :is(.sx-state-low,.sx-state-good,.sx-state-mid,.sx-state-watch){background-image:none!important;box-shadow:none!important;text-shadow:none!important;border:0!important;font-size:14px!important;font-weight:600!important;background-color:color-mix(in srgb,currentColor 10%,transparent)!important}
+#sections .sx-state-low{color:var(--red)!important}#sections .sx-state-good{color:var(--green)!important}#sections :is(.sx-state-mid,.sx-state-watch){color:var(--amber)!important}
+html body #sections .gm-how>div,html body #sections .gm-how>div *{font-size:14px!important}
+html body #sections .stk-w,html body #sections .stk-w *,html body #sections .ns-sub,html body #sections .csp-l,html body #sections .pill.pill-t{font-size:13px!important}
+html body #sections :is(.stage-bar .stage-t,.gm-atelier .gm-at-h,.ns-subs .ns-sub,.ns-subs .ns-sub *,button.btn-add){font-size:13px!important}
+html body #sections .gm-atelier *{font-size:max(13px,1em)}
+
 </style>
 </head>
 <body>

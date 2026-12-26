@@ -13,7 +13,7 @@ ok("a row is finger-tall", /min-height:56px/.test(block));
   await new Promise((r) => setTimeout(r, 900));
   const w = dom.window, d = w.document; w.buildDash(); w.gmCalmOff();
   ok("one ritual, two rituals, two entries, two searches", w.gmN(1, "ritual") === "1 ritual" && w.gmN(2, "ritual") === "2 rituals" && w.gmN(0, "entry") === "0 entries" && w.gmN(2, "search") === "2 searches");
-  ok("a date reads like a date, and anything else is left alone", w.gmDay("2026-11-15") === "15 Nov 2026" && w.gmDay("soon") === "soon" && w.gmDay(null) === "");
+  ok("a date reads like a date, and anything else is left alone", w.gmDayWords("2026-11-15") === "15 Nov 2026" && w.gmDayWords("soon") === "soon" && w.gmDayWords(null) === "");
   const odd = [], iso = [], holes = [];
   for (const t of w.eval("TABS").map((x) => x[0])) {
     w.goTab(t); d.querySelectorAll("#sections details").forEach((x) => { x.open = true; }); await new Promise((r) => setTimeout(r, 15));
