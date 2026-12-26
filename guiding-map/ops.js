@@ -1403,10 +1403,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (f) {
       var mins = Math.max(0, Math.ceil(focusLeft(f) / 60000));
       msg.textContent = focusUnesc(f.task || "Focus block") + " \u00b7 " + mins + " min left";
+      var hum = document.createElement("button"), hp = SXRest.player(); hum.className = "btn-sm"; hum.textContent = hp.playing ? "Sound off" : "Sound"; hum.style.cssText = "background:var(--cardAlt);color:var(--text);min-height:44px";   // covers the noise for this block and stops with it
+      hum.onclick = function () { if (hp.playing) hp.stop(); else hp.play(G("gm_rest", {}).kind || "rain", Math.max(1, mins)); focusPaint(); };
       stop = document.createElement("button"); stop.className = "btn-sm"; stop.textContent = "Stop";
       stop.style.cssText = "background:var(--cardAlt);color:var(--text);min-height:44px";
       stop.onclick = function () { window.gmFocusStop(); };
-      el.appendChild(msg); el.appendChild(stop);
+      el.appendChild(msg); el.appendChild(hum); el.appendChild(stop);
     } else {
       msg.textContent = "Done. Stand up, water, look far away for 5 minutes." + (_focusDone.task ? " \u00b7 " + focusUnesc(_focusDone.task) : "");
       var done = document.createElement("button"); done.className = "btn-sm"; done.textContent = "Mark the action done";
@@ -5700,7 +5702,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     ["\u{1F634} Sleep", [
       ["Blackout curtains", "\u20b92\u20135k", "The highest-return sleep purchase there is, and nobody buys it.", "Local tailor with blackout fabric beats retail"],
       ["A cheap alarm clock", "\u20b9300\u20131k", "The entire point: the phone charges in another room. This one purchase fixes more than any tracker.", "Any shop"],
-      ["White-noise fan or app", "\u20b90\u20132k", "Masks corridor and street noise.", "You may already own the fan"]
+      ["Sleep sounds", "\u20b90", "Masks corridor and street noise. Built in: rain, sea, a fan or a low hum, with a timer.", "Here: More, search Rest and sounds"]
     ], "Under \u20b98k fixes sleep more reliably than \u20b930k of wearables."],
     ["\u{1F510} Digital security", [
       ["Password manager subscription", "\u20b90\u2013900/yr", "Bitwarden's free tier is genuinely sufficient. Paid adds emergency access, which is what lets your spouse in if something happens to you.", "bitwarden.com"],
@@ -8965,7 +8967,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       viz: BOX_SVG,
       steps: ["WEEKS 1–2 — Box breathing: inhale 4s, hold 4s, exhale 4s, hold 4s. Breathe with the sea above. 5–10 min.",
         "WEEKS 3–4 — Breath counting: inhale, mentally say “1”; exhale, “2”; up to 10, then restart. Mind wanders? Gently return to 1. 10 min.",
-        "MONTH 2 — Body scan / Yoga Nidra: lie down, move attention slowly from toes to head, notice sensations without judgement. 10–20 min.",
+        "MONTH 2 — Body scan / Yoga Nidra: lie down, move attention slowly from toes to head, notice sensations without judgement. Rest and sounds reads it to you, 10 min.",
         "MONTH 3 — Open awareness: sit, let sounds/thoughts/sensations come and go without controlling them. Just observe. 10–15 min."],
       check: "One rung at a time. If a level feels hard, stay on the one below another week." },
     { id: "zone2", icon: "🚶", title: "Tue/Sat — Zone 2 cardio (the talk test)", tag: "cardio · 2×/week",
@@ -9204,7 +9206,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var SND = { voice: "Voice", tones: "Tones", off: "Silent" }, KIND = { two: ["One move", "The smallest version. It counts."], one: ["One round", "All five moves"], full: ["Three rounds", "The whole workout"] };
     function css() {
       if (document.getElementById("gmCoachCss")) return; var st = document.createElement("style"); st.id = "gmCoachCss";
-      st.textContent = "#gmCoach{position:fixed;inset:0;z-index:9998;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(90% 55% at 50% 34%,#4d5a73 0%,#262d3d 48%,#0f131c 100%);color:#fff;font-family:var(--font-ui,inherit);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}"
+      st.textContent = "#gmCoach{position:fixed;inset:0;z-index:9998;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);background:radial-gradient(90% 55% at 50% 34%,#4d5a73 0%,#262d3d 48%,#0f131c 100%);color:#fff;font-family:var(--font-ui,inherit);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}"
         + "#gmCoach *{box-sizing:border-box}#gmCoach [hidden]{display:none!important}#gmCoach button{font:inherit;color:#fff;box-shadow:none;background:rgba(255,255,255,.13);border:0;border-radius:28px;min-height:52px;min-width:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}#gmCoach button:active{background:rgba(255,255,255,.26)}#gmCoach button:focus-visible{outline:3px solid #fff;outline-offset:2px}"
         + "#gmCoach .co-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}#gmCoach .co-ttl{text-align:center;min-width:0}#gmCoach .co-ttl b{display:block;font-size:20px;font-weight:600;line-height:1.2}#gmCoach .co-ttl span{font-size:15px;color:rgba(255,255,255,.8)}#gmCoach .co-bars{grid-column:1/-1;display:flex;gap:4px;height:5px}#gmCoach .co-bars i{flex:1;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}#gmCoach .co-bars i::after{content:'';display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--p,0));background:#fff}[dir=rtl] #gmCoach .co-bars i::after{transform-origin:100% 50%}"
         + "#gmCoach .co-st{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}#gmCoach canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}#gmCoach .co-turn,#gmCoach .co-more{position:absolute;z-index:1;top:12px;font-size:15px;padding:0 16px;min-height:48px}#gmCoach .co-turn{inset-inline-end:0}#gmCoach .co-more{inset-inline-start:0}#gmCoach .co-do{background:#fff;color:#141924;font-weight:600}#gmCoach canvas.co-live{position:absolute;inset:0 -14px;width:calc(100% + 28px);height:100%;max-width:none;max-height:none;touch-action:none}#gmCoach .co-place{position:absolute;z-index:1;top:68px;inset-inline-end:0;padding:0 16px;font-size:15px;min-height:48px}#gmCoach .co-note{position:absolute;z-index:1;bottom:0;left:8px;right:8px;margin:auto;width:fit-content;max-width:min(420px,calc(100% - 16px));background:rgba(15,19,28,.86);border-radius:18px;padding:12px 18px;font-size:16px;line-height:1.4;text-align:center}#gmCoach .co-load{position:absolute;max-width:260px;text-align:center;font-size:16px;color:rgba(255,255,255,.8)}"
@@ -9215,6 +9217,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + "#gmCoach .co-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#gmCoach .co-seg button{border-radius:5px;font-size:16px}#gmCoach .co-seg button:first-child{border-start-start-radius:26px;border-end-start-radius:26px}#gmCoach .co-seg button:last-child{border-start-end-radius:26px;border-end-end-radius:26px}#gmCoach .co-seg [aria-checked=true]{background:#fff;color:#141924}#gmCoach .co-go{min-height:60px!important;font-size:19px!important;font-weight:600!important;background:#fff!important;color:#141924!important;width:100%;flex:0 0 auto;position:sticky;bottom:0}"
         + "#gmCoach .co-box{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:2px solid currentColor;margin-inline-start:12px}#gmCoach [aria-checked=true] .co-box{background:#141924 url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E\")}#gmCoach .co-go:disabled{opacity:.4;cursor:default}#gmCoach .co-home>button:not(.co-go){width:100%;min-height:56px;flex:0 0 auto}#gmCoach .co-call{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:30px;background:#ffb4ab;color:#410002;font-size:19px;font-weight:600;text-decoration:none;flex:0 0 auto}"
         + "#gmCoach .co-hurt{position:absolute;inset:0;z-index:3;background:#141924;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(24px + env(safe-area-inset-top)) max(24px,calc(50vw - 260px)) calc(24px + env(safe-area-inset-bottom));overflow:auto}#gmCoach .co-hurt h2{font-size:28px;margin:0;color:#fff}#gmCoach .co-hurt p{font-size:18px;line-height:1.45;margin:0;color:#fff}#gmCoach .co-hurt button{min-height:56px;padding:8px 18px}"
+        + "#gmCoach.co-room{background:none}#gmCoach.co-room canvas{visibility:hidden!important}#gmCoach.co-room .co-top,#gmCoach.co-room .co-say{background:rgba(15,19,28,.62);border-radius:24px;padding:8px 12px}#gmCoach.co-room .co-say{min-height:0}#gmCoach.co-room .co-big{font-size:56px}#gmCoach.co-room .co-tip{display:none}#gmCoach.co-room .co-st button:not(.co-do){background:rgba(15,19,28,.72)}#gmCoach.co-room .co-do,#gmCoach.co-room .co-turn{display:none}#gmCoach.co-room .co-place{top:12px}#gmCoach.co-room .co-note{background:rgba(15,19,28,.92)}"
         + "@media (orientation:landscape){#gmCoach canvas.co-live{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}"
         + "@media (orientation:portrait) and (max-width:600px){#gmCoach canvas.co-wide{transform:scale(1.16)}}"
       + "@media (max-width:379px){#gmCoach .co-turn span,#gmCoach .co-place span{display:none}}"
@@ -9289,8 +9292,21 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       // In the person's own room, by their phone's viewer; where there is none he is still here, and they are told why
       function room() {
-        var id = gmCoachAt(P, t).id, stay = "You can turn him here with a finger."; hinted = true; if (!SXImmersive.canPlace(id)) return note((SXImmersive.ar() ? "This move cannot stand in your room yet. " : "This device cannot place him in your room. ") + stay, 7000);
-        note("Opening your phone's room viewer\u2026", 5000); go(false); SXImmersive.place(id, MV[id].name, function () { if (!P) return; go(true); note("Your phone did not open its room viewer. " + (SXImmersive.ar() === "scene" ? "It needs the Google app and Google Play Services for AR. " : "") + stay, 9000); });
+        var id = gmCoachAt(P, t).id, stay = "You can turn him here with a finger."; hinted = true;
+        if (inRoom) { if (view3) view3.again(); putDown = false; go(false); return note("Point at the floor and move the phone slowly"); }   // the same button moves him
+        if (!SXImmersive.canPlace(id)) return note((SXImmersive.ar() ? "This move cannot stand in your room yet. " : "This device cannot show him in your room. ") + stay, 7000);
+        if (SXImmersive.ar() === "quicklook") { note("Opening your room\u2026", 5000); go(false); SXImmersive.place(id, MV[id].name, function () { if (P) { go(true); note("Your phone did not open the room view. " + stay, 9000); } }); return; }
+        var was = run; go(false); note("Opening your room\u2026");
+        SXImmersive.openRoom(o).then(function (ses) {
+          inRoom = ses; putDown = false; o.classList.add("co-room"); note("Point at the floor and move the phone slowly"); buttons();
+          var nav = function (e) { if (e.target.closest && e.target.closest("button,a")) e.preventDefault(); }; o.addEventListener("beforexrselect", nav);   // a button is a button, not a tap on the floor
+          var out = function () { o.removeEventListener("beforexrselect", nav); inRoom = null; o.classList.remove("co-room"); note(""); last = 0; if (P && o.isConnected) { buttons(); go(true); } }, tries = 0;
+          (function begin() {   // his figure may still be on its way: the room waits for him, never the other way round
+            if (!o.isConnected || no3d || ++tries > 200) { ses.end().catch(function () {}); out(); return no3d ? note(stay, 6000) : undefined; }
+            if (!view3 || !live) return setTimeout(begin, 100);
+            view3.room(ses, { frame: beat, found: function () { note("Tap to put him there"); }, placed: function () { putDown = true; note("Walk round him. Drag to turn him.", 5000); buttons(); last = 0; go(true); }, end: out }).catch(function () { ses.end().catch(function () {}); note("The room view did not start. " + stay, 8000); });
+          })();
+        }, function (e) { if (!P) return; if (was) go(true); note((e && e.name === "NotAllowedError" ? "The room view was not allowed. Tap the cube to try again. " : "Your phone did not open the room view. It needs Google Play Services for AR, from the Play Store. ") + stay, 9000); });
       }
       function sndBtn() { var b = q('[data-co="snd"]'); if (b) { b.innerHTML = ic(snd.mode); b.setAttribute("aria-label", "Sound: " + SND[snd.mode] + ". Tap to change"); } }
       function go(on) { if (run === on && !on) return; run = on; last = 0; var b = q('[data-co="pause"]'); if (b) { b.innerHTML = ic(on ? "pause" : "play"); b.setAttribute("aria-label", on ? "Pause" : "Go on"); } if (!on) snd.hush(); awake(on); if (P) paint(); loop(); }
@@ -9303,9 +9319,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         cut(Math.min(s.n - 1, Math.round(f))); return true;   // one clear picture: two blended ones look blurred (owner 2026-12-26)
       }
       // ── The athlete himself: a live 3D figure, worked out afresh for every frame the screen shows. The pictures stand in only where 3D cannot run ──
-      var view3 = null, live = null, no3d = driven || !SXImmersive.can3D(), getting = "", two = {}, spread = 0, held = 0, orbit = 0, hinted = false;
+      var view3 = null, live = null, inRoom = null, putDown = false, no3d = driven || !SXImmersive.can3D(), getting = "", two = {}, spread = 0, held = 0, orbit = 0, hinted = false;
       function note(t, ms) { var n = q(".co-note"); if (n) { n.textContent = t || ""; n.hidden = !t; clearTimeout(note.off); if (ms) note.off = setTimeout(note, ms); } }
-      function buttons() { var A = P && gmCoachAt(P, t), b = q(".co-place"); if (b) b.hidden = !(A && SXImmersive.canPlace(A.id)); }
+      function buttons() { var A = P && gmCoachAt(P, t), b = q(".co-place"); if (b) { b.hidden = !(A && SXImmersive.canPlace(A.id)); b.querySelector("span").textContent = inRoom ? "Move him" : "In my room"; b.setAttribute("aria-label", inRoom ? "Put him somewhere else" : "Place him in my room"); } }
       function plain() { no3d = true; live = null; getting = ""; held = 0; if (view3) { try { view3.end(); } catch (e) {} } view3 = null; stage.hidden = true; if (cv) cv.style.visibility = ""; if (P) { seen.step = undefined; paint(); } }
       // Bring a move on to the stage; the next one is made ready while this one plays, so there is no wait between them
       function bring(id, next) {
@@ -9345,7 +9361,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       function set(s, v) { if (seen[s] !== v) { seen[s] = v; var e = q(s); if (e) e.textContent = v; } }
       function paint() {
         var A = gmCoachAt(P, t); if (only && t >= P.total - 0.001) return seek(P.steps[1].at); if (A.k === "done") return finish(true); if (gone[A.id] && /^(rest|ready|work)$/.test(A.k)) return seek(P.steps[A.i + 1].at);
-        if (seen.step !== A.i) { seen.step = A.i; use(A.id); if (A.k === "work") free(A.id + "turn"); view = "a"; turnAt = 0; var nx = P.steps[A.i + 1]; bring(A.id, nx && nx.k !== "done" && !gone[nx.id] ? nx.id : ""); buttons(); var m = MV[A.id]; cv.setAttribute("aria-label", m.name + ", shown by the athlete"); q('[data-co="more"]').hidden = A.k !== "rest"; q('[data-co="hurt"]').hidden = A.k === "rest" || !!only; q(".co-turn span").textContent = m.view2; q(".co-turn").setAttribute("aria-label", "Turn the athlete: " + m.view2); q('[role="status"]').textContent = (A.k === "work" ? m.name : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Next: " + m.name); }
+        if (seen.step !== A.i) { seen.step = A.i; use(A.id); if (A.k === "work") free(A.id + "turn"); view = "a"; turnAt = 0; var nx = P.steps[A.i + 1]; bring(A.id, nx && nx.k !== "done" && !gone[nx.id] ? nx.id : ""); buttons(); var m = MV[A.id]; cv.setAttribute("aria-label", m.name + ", shown by the athlete"); q('[data-co="more"]').hidden = A.k !== "rest"; q('[data-co="hurt"]').hidden = A.k === "rest" || !!only; q(".co-turn span").textContent = m.view2; q(".co-turn").setAttribute("aria-label", "Turn the athlete: " + m.view2); q('.sr-only[role="status"]').textContent = (A.k === "work" ? m.name : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Next: " + m.name); }
         set(".co-ttl b", A.k === "work" ? MV[A.id].name : A.k === "ready" ? (only ? "How to do it" : "Get ready") : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Rest"); set(".co-ttl span", only ? "Watch first" : !A.n || A.k === "cool" ? "" : "Move " + A.n + " of " + P.moves + (P.rounds > 1 ? " \u00b7 round " + A.round + " of " + P.rounds : ""));
         set(".co-cue", !run ? "Paused" : /^(work|warm|cool)$/.test(A.k) ? A.cue : "Next: " + A.cue); set(".co-tip", A.tip);
         var bk = A.big + "|" + (A.of || (A.k === "work" ? "" : "seconds")); if (seen.big !== bk) { seen.big = bk; q(".co-big").innerHTML = esc(A.big) + "<small>" + esc(bk.split("|")[1]) + "</small>"; }
@@ -9355,13 +9371,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       function events() { while (P && evi < P.events.length && P.events[evi].t <= t) { var e = P.events[evi++]; if (t - e.t > 1.2) continue; if (e.say) snd.say(e.say); else snd.play(e.snd, e.d); if (e.snd === "go" && navigator.vibrate) try { navigator.vibrate(60); } catch (x) {} } }
       function tick(dt) { if (!P || !run) return; t = Math.min(P.total, t + dt); events(); paint(); }
+      // One picture's worth of time. The screen drives it, or, in the person's room, the room does: a page's own clock stops there.
+      function beat(now) {
+        var dt = last ? (now - last) / 1000 : 0; last = now;
+        if (dt > 0 && !inRoom) keepUp(dt);
+        if (P) { if (inRoom && !putDown) figure(gmCoachAt(P, t)); else if (getting && !live && held < 5) { held += Math.min(dt, 0.1); if (held > 1.5) paint(); } else if (run) { t = Math.min(P.total, t + Math.min(dt, 1)); events(); paint(); } else paint(); }   // the count waits for him, up to five seconds, the first time only
+        else if (live) figure({ id: live.id, k: "home", u: ease(0.5 - 0.5 * Math.cos(now / 1000 * Math.PI / 3)) });
+        else if (no3d) { var id = Object.keys(shots)[0] && shots[Object.keys(shots)[0]].id, A = id && shots[id + "a"]; if (A) draw(A, still ? 0 : ease(0.5 - 0.5 * Math.cos(now / 1400)) * (A.n - 1)); }
+      }
       function loop() {
         if (raf || driven || !cv) return; raf = requestAnimationFrame(function f(now) {
-          raf = 0; if (!o.isConnected) return; var dt = last ? (now - last) / 1000 : 0; last = now;
-          if (dt > 0) keepUp(dt);
-          if (P) { if (getting && !live && held < 5) { held += Math.min(dt, 0.1); if (held > 1.5) paint(); } else if (run) { t = Math.min(P.total, t + Math.min(dt, 1)); events(); paint(); } else paint(); }   // the count waits for him, up to five seconds, the first time only
-          else if (live) figure({ id: live.id, k: "home", u: ease(0.5 - 0.5 * Math.cos(now / 1000 * Math.PI / 3)) });
-          else if (no3d) { var id = Object.keys(shots)[0] && shots[Object.keys(shots)[0]].id, A = id && shots[id + "a"]; if (A) draw(A, still ? 0 : ease(0.5 - 0.5 * Math.cos(now / 1400)) * (A.n - 1)); }
+          raf = 0; if (!o.isConnected) return; if (!inRoom) beat(now);
           if (o.isConnected && !raf) raf = requestAnimationFrame(f);
         });
       }
@@ -9382,12 +9402,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       function close() {
         if (!C) return; C = null; var n = counted ? { m: 0 } : tally(); if (n.m) { counted = true; count(n); if (window.gmToast) gmToast(n.m + (n.m === 1 ? " move" : " moves") + " done. That counts for today."); }
-        run = false; SXThings.withdraw("workout"); if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); no3d = true; if (view3) try { view3.end(); } catch (e) {} view3 = live = null; snd.end(); Object.keys(shots).forEach(free);
+        run = false; SXThings.withdraw("workout"); if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); no3d = true; if (inRoom) try { inRoom.end(); } catch (e) {} if (view3) try { view3.end(); } catch (e) {} view3 = live = null; snd.end(); Object.keys(shots).forEach(free);
         document.removeEventListener("keydown", key, true); document.removeEventListener("visibilitychange", vis); window.removeEventListener("popstate", pop); o.remove(); if (pushed) { pushed = false; try { history.back(); } catch (e) {} } if (back && back.focus) try { back.focus(); } catch (e) {}
       }
-      function pop(e) { if (location.hash === "#no-ar" || (e && e.state && e.state.gmCoach)) return; pushed = false; close(); }   // the room viewer's "could not open" mark is not the Back button
+      function pop(e) { if (e && e.state && e.state.gmCoach) return; pushed = false; close(); }
       function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } else if (P && SXThings.key(e) && !(e.key === " " && e.target.closest && e.target.closest("button,a"))) { e.preventDefault(); if (!e.repeat) SXThings.ask("workout", SXThings.key(e)); } else if (e.key === "Tab") { var f = [].filter.call((o.querySelector(".co-hurt") || o).querySelectorAll("button,a"), function (b) { return !b.hidden && !b.disabled; }), a = document.activeElement; if (e.shiftKey && (a === f[0] || a === o)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
-      function vis() { if (document.hidden && run) go(false); }
+      function vis() { if (document.hidden && run && !inRoom) go(false); }
       o.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return; var hv = b.getAttribute("data-have"), as = b.getAttribute("data-ask");
         if (hv || as) { var on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", on); if (hv) { have = have.filter(function (x) { return x !== hv; }); if (on) have.push(hv); today(); } else q('[data-co="asked"]').textContent = q('[data-ask][aria-checked="true"]') ? "Continue" : "None of these"; return; }
@@ -9395,7 +9415,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         if (k) { kind = k; keep(); o.querySelectorAll("[data-kind]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); use(planOf(kind).steps[1].id); bring(planOf(kind).steps[1].id); return; }
         if (s) { snd.mode = s; keep(); o.querySelectorAll("[data-snd]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); snd.wake(); if (s === "voice") snd.say("I will tell you what to do."); else if (s === "tones") snd.play("up", 1.2); return; }
         if (f !== null) { adj = clampAdj(adj + +f); keep(); if (w.log && w.log.length) { w.log[w.log.length - 1].feel = +f; put(KEY, w); } if (window.gmToast) gmToast(+f ? "Noted. The next workout is a little " + (+f > 0 ? "longer." : "shorter.") : "Good. The same next time."); return close(); }
-        if (a === "close") close(); else if (a === "start") (SXBody.screenOld(scr, Date.now()) ? health : ready)(); else if (a === "asked") asked(); else if (a === "cleared") { scr.at = Date.now(); put("gm_private_body", scr); ready(); } else if (a === "begin") start(); else if (a === "hurt") hurt(); else if (a === "skipmove") { gone[gmCoachAt(P, t).id] = 1; b.parentNode.remove(); if (gmCoachAt(P, t).k === "warm") { close(); return; } go(true); } else if (a === "pause") go(!run); else if (a === "next") skip(1); else if (a === "prev") skip(-1); else if (a === "more") more(); else if (a === "place") room();
+        if (a === "close") { if (inRoom) inRoom.end(); else close(); } else if (a === "start") (SXBody.screenOld(scr, Date.now()) ? health : ready)(); else if (a === "asked") asked(); else if (a === "cleared") { scr.at = Date.now(); put("gm_private_body", scr); ready(); } else if (a === "begin") start(); else if (a === "hurt") hurt(); else if (a === "skipmove") { gone[gmCoachAt(P, t).id] = 1; b.parentNode.remove(); if (gmCoachAt(P, t).k === "warm") { close(); return; } go(true); } else if (a === "pause") go(!run); else if (a === "next") skip(1); else if (a === "prev") skip(-1); else if (a === "more") more(); else if (a === "place") room();
         else if (a === "do") { only = null; live = null; getting = ""; stage.hidden = true; snd.hush(); run = false; awake(false); SXThings.withdraw("workout"); P = null; (SXBody.screenOld(scr, Date.now()) ? health : ready)(); }
         else if (a === "turn") { view = view === "a" ? "b" : "a"; q(".co-turn span").textContent = view === "b" ? "Turn back" : MV[gmCoachAt(P, t).id].view2; paint(); }
         else if (a === "snd") { snd.hush(); snd.mode = snd.mode === "voice" ? "tones" : snd.mode === "tones" ? "off" : "voice"; keep(); sndBtn(); if (window.gmToast) gmToast("Sound: " + SND[snd.mode]); }
@@ -9408,17 +9428,67 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         if (!drag || e.pointerId !== drag.id) return; if (Math.abs(drag.x - e.clientX) + Math.abs(drag.y - e.clientY) > 8) drag.moved = true;
         if (live) { view3.turn(e.clientX - drag.lx, e.clientY - drag.ly); if (drag.moved && !w.turned) { w.turned = 1; keep(); note(""); } if (!run) paint(); } else { drag.at = Math.max(0, Math.min(1, drag.from + (drag.x - e.clientX) / Math.max(160, innerWidth * 0.5))); if (drag.moved) { shot(gmCoachAt(P, t).id, "b", tier); shot(gmCoachAt(P, t).id, "turn", tier); } } drag.lx = e.clientX; drag.ly = e.clientY;
       });
-      var up = function (ev) { delete two[ev.pointerId]; spread = 0; if (!drag || ev.pointerId !== drag.id) return; if (drag.moved) { if (!live) view = drag.at > 0.5 ? "b" : "a"; } else if (P && ev.type === "pointerup") go(!run); drag = null; }; o.addEventListener("pointerup", up); o.addEventListener("pointercancel", up);
+      var up = function (ev) { delete two[ev.pointerId]; spread = 0; if (!drag || ev.pointerId !== drag.id) return; if (drag.moved) { if (!live) view = drag.at > 0.5 ? "b" : "a"; } else if (P && ev.type === "pointerup" && !inRoom) go(!run); drag = null; }; o.addEventListener("pointerup", up); o.addEventListener("pointercancel", up);
       o.addEventListener("wheel", function (e) { if (live && e.target.closest(".co-st")) { e.preventDefault(); view3.zoom(e.deltaY > 0 ? 1.06 : 0.94); if (!run) paint(); } }, { passive: false });
       document.addEventListener("keydown", key, true); document.addEventListener("visibilitychange", vis); window.addEventListener("popstate", pop);
       try { history.pushState({ gmCoach: 1 }, ""); pushed = true; } catch (e) {}
       C = window.gmCoach.now = { close: close, start: start, tick: tick, at: function () { return P ? gmCoachAt(P, t) : null; }, plan: function () { return P; }, seek: seek, tier: tier, slow: function () { return slow; }, time: function () { return t; } };
+      SXImmersive.askRoom().then(function () { if (o.isConnected) buttons(); });
       if (only) start(); else home(); o.focus();
     };
     try { if (/^#workout\b/.test(location.hash)) setTimeout(function () { history.replaceState(null, "", location.pathname + location.search); gmCoach(); }, 900); } catch (e) {}
   })();
 
+  /* ── Rest and sounds, full screen (owner 2026-12-26): the app sent people to a white-noise app and to a video site; now it is one tap here ──
+     The sound goes on with the screen off or while they use the app (shared/rest.js); a guided rest is spoken and shown. Held by tests/test_rest.js. */
+  window.gmRest = function () {
+    var old = document.getElementById("gmRest"); if (old) return; var P = SXRest.player(), w = G("gm_rest", {}), mins = [30, 60, 0].indexOf(w.mins) >= 0 ? w.mins : 30, back = document.activeElement, driven = /jsdom/i.test(navigator.userAgent || "") || !!navigator.webdriver;
+    if (!document.getElementById("gmRestCss")) {
+      var st = document.createElement("style"); st.id = "gmRestCss";
+      st.textContent = "#gmRest{position:fixed;inset:0;z-index:9998;overflow:auto;overscroll-behavior:contain;background:#0a0e16;color:#f3f6fa;font-family:var(--font-ui,inherit);padding:calc(12px + env(safe-area-inset-top)) max(16px,calc(50vw - 280px)) calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}"
+        + "#gmRest *{box-sizing:border-box}#gmRest button{font:inherit;color:#f3f6fa;background:rgba(255,255,255,.11);border:0;box-shadow:none;border-radius:20px;min-height:52px;padding:0 18px;cursor:pointer;-webkit-tap-highlight-color:transparent}#gmRest button:active{background:rgba(255,255,255,.2)}#gmRest button:focus-visible{outline:3px solid #fff;outline-offset:2px}#gmRest [aria-checked=true],#gmRest .rs-main{background:#f3f6fa;color:#0a0e16}#gmRest [aria-checked=true] small{color:#4a5262}"
+        + "#gmRest .rs-top{display:flex;align-items:center;gap:12px}#gmRest .rs-top button{width:52px;padding:0;border-radius:50%;flex:0 0 52px;font-size:22px}#gmRest h2{font-size:26px;font-weight:600;margin:0;color:#f3f6fa}#gmRest h3{font-size:17px;font-weight:600;margin:8px 0 0;color:#f3f6fa}#gmRest p{font-size:16px;line-height:1.45;margin:0;color:rgba(243,246,250,.86)}"
+        + "#gmRest .rs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#gmRest .rs-grid button{min-height:76px;text-align:start;padding:12px 18px;font-size:18px;font-weight:600}#gmRest small{display:block;font-size:14px;font-weight:400;color:rgba(243,246,250,.8);margin-top:2px}"
+        + "#gmRest .rs-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#gmRest .rs-seg button{border-radius:5px;padding:0 6px;font-size:16px}#gmRest .rs-seg button:first-child{border-start-start-radius:26px;border-end-start-radius:26px}#gmRest .rs-seg button:last-child{border-start-end-radius:26px;border-end-end-radius:26px}"
+        + "#gmRest .rs-line{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(24px,6.6vw,38px);line-height:1.3;font-weight:500;min-height:220px;padding:0 8px}#gmRest .rs-left{text-align:center;font-size:18px;font-variant-numeric:tabular-nums}#gmRest .rs-main{width:100%;font-size:18px;font-weight:600;border-radius:28px;min-height:58px}"; document.head.appendChild(st);
+    }
+    var o = document.createElement("div"); o.id = "gmRest"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Rest and sounds"); o.tabIndex = -1; document.body.appendChild(o);
+    var guide = "", t = 0, last = 0, iv = 0, said = -1, voice = SXImmersive.sound("voice", driven), lock = null;
+    function top(h) { return '<div class="rs-top"><button type="button" data-rs="close" aria-label="Close">\u2715</button><h2>' + h + '</h2></div>'; }
+    function clock(s) { return s >= 3600 ? Math.floor(s / 3600) + " h " + Math.round(s % 3600 / 60) + " min left" : s >= 60 ? Math.ceil(s / 60) + " min left" : s + " s left"; }
+    function keep() { S_("gm_rest", { kind: P.kind || w.kind || "", mins: mins }); w = G("gm_rest", {}); }
+    function home() {
+      var K = SXRest.KINDS, on = P.kind;
+      o.innerHTML = top("Rest and sounds") + '<h3>To sleep, or to cover noise while you work</h3><div class="rs-grid" role="radiogroup" aria-label="Sound">' + Object.keys(K).map(function (k) { return '<button type="button" role="radio" data-kind="' + k + '" aria-checked="' + (on === k) + '">' + K[k][0] + "<small>" + K[k][1] + "</small></button>"; }).join("") + "</div>"
+        + '<div class="rs-seg" role="radiogroup" aria-label="Stop after">' + [[30, "30 min"], [60, "1 hour"], [0, "Until I stop"]].map(function (m) { return '<button type="button" role="radio" data-mins="' + m[0] + '" aria-checked="' + (mins === m[0]) + '">' + m[1] + "</button>"; }).join("") + "</div>"
+        + (on ? '<p class="rs-left" role="status"></p><button type="button" class="rs-main" data-rs="toggle"></button><button type="button" data-rs="leave">Keep it playing and go back to the app</button>' : "<p>Keep it only as loud as it must be. It goes on with the screen off.</p>")
+        + '<h3>Guided rest, spoken</h3><div class="rs-grid">' + Object.keys(SXRest.GUIDES).map(function (g) { var x = SXRest.GUIDES[g]; return '<button type="button" data-guide="' + g + '">' + x.t + "<small>" + x.d + "</small></button>"; }).join("") + "</div>"; paint();
+    }
+    function paint() { var l = o.querySelector(".rs-left"), b = o.querySelector('[data-rs="toggle"]'); if (guide || !l || !b) return; var s = (P.playing ? "Playing" : "Paused") + (P.until ? " \u00b7 " + clock(P.left()) : ""); if (l.textContent !== s) l.textContent = s; b.textContent = P.playing ? "Pause" : "Play"; }
+    P.on = function () { if (!o.isConnected) return; if (!guide && !!P.kind !== !!o.querySelector(".rs-left")) home(); else paint(); };
+    function step(dt) {   // the guided rest's own clock; a test drives it by hand
+      if (!guide) return; t += dt; var A = SXRest.at(guide, t); if (A.i !== said) { said = A.i; o.querySelector(".rs-line").textContent = A.line; voice.say(A.line); } o.querySelector(".rs-left").textContent = clock(A.left); if (A.done) end(true);
+    }
+    function begin(g) {
+      guide = g; t = 0; said = -1; voice.wake(); P.play("sea", 0, 0.25); o.innerHTML = top(SXRest.GUIDES[g].t) + '<div class="rs-line" aria-live="polite">Get comfortable.</div><p class="rs-left"></p><button type="button" class="rs-main" data-rs="end">End</button>'; voice.say("Get comfortable."); last = Date.now();
+      try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { if (guide) lock = l; else l.release(); }, function () {}); } catch (e) {}
+      if (!driven) iv = setInterval(function () { var n = Date.now(); step((n - last) / 1000); last = n; }, 250); step(0);
+    }
+    function end(ok) { clearInterval(iv); guide = ""; voice.hush(); if (lock) { try { lock.release(); } catch (e) {} lock = null; } P.stop(); home(); if (ok && window.gmToast) gmToast("Well rested. Get up slowly."); }
+    function close(stay) { clearInterval(iv); if (guide) { guide = ""; P.stop(); } else if (!stay) P.stop(); voice.end(); if (lock) try { lock.release(); } catch (e) {} P.on = null; document.removeEventListener("keydown", key, true); window.removeEventListener("popstate", pop); o.remove(); if (pushed) { pushed = false; try { history.back(); } catch (e) {} } if (back && back.focus) try { back.focus({ preventScroll: true }); } catch (e) {} if (stay && window.gmToast) gmToast("Still playing. Open Rest and sounds to stop it."); }
+    function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(P.playing && !guide); } }
+    function pop(e) { if (e && e.state && e.state.gmRest) return; pushed = false; close(P.playing && !guide); }   // Back leaves the screen; a sound that is playing goes on
+    o.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return; var k = b.getAttribute("data-kind"), m = b.getAttribute("data-mins"), g = b.getAttribute("data-guide"), a = b.getAttribute("data-rs");
+      if (k) { P.play(k, mins).then(function (ok) { if (!ok && P.kind && !driven && window.gmToast) gmToast("The sound did not start. Tap it once more."); }); keep(); home(); } else if (m !== null) { mins = +m; if (P.kind) P.timer(mins); keep(); home(); } else if (g) begin(g);
+      else if (a === "toggle") { if (P.playing) P.pause(); else P.resume(); } else if (a === "leave") close(true); else if (a === "end") end(false); else if (a === "close") close(false);
+    });
+    var pushed = false; document.addEventListener("keydown", key, true); window.addEventListener("popstate", pop); try { history.pushState({ gmRest: 1 }, ""); pushed = true; } catch (e) {}
+    window.gmRest.now = { step: step, close: close, player: P, guide: function () { return guide; } }; home(); o.focus();
+  };
+
   // The live figure, full screen; placing him in the room is one tap further, where the phone can do it (shared/immersive.js)
+  try { if (navigator.xr) SXImmersive.askRoom(); } catch (e) {}   // asked once, early and silently, so the first tap already knows
   window.gmInYourRoom = function (id) { if (window.gmCoachShow) gmCoachShow(id, true); };
 
   function guideCard(g) {
@@ -9427,7 +9497,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div style="font-size:12.5px;line-height:1.75;margin-top:8px">'
       + '<div class="info" style="margin-bottom:8px">' + esc(g.what) + '</div>'
       + (g.viz || "")
-      + (g.id === "breathing" ? '<button type="button" class="btn btn-p" style="margin:8px 0" onclick="gmBreathe()">Start breathing</button>' : "")
+      + (g.id === "breathing" ? '<button type="button" class="btn btn-p" style="margin:8px 0" onclick="gmBreathe()">Start breathing</button> <button type="button" class="btn" style="margin:8px 0" data-gm="gmRest">Rest and sounds</button>' : "")
       + (g.id === "strength" ? '<button type="button" class="btn btn-p" style="margin:8px 0" data-gm="gmCoach">Start workout</button>' : "");
     function stepHTML(s, fig) {
       var m = /^([^—:]{2,60}?)\s*(?:—|:)\s+(.+)$/.exec(s);
@@ -20358,6 +20428,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Restore from a backup", "Pick a copy from your OneDrive", "gmMsRestore", "lost stolen broken phone recover recovery get back data restore onedrive deleted");
       act("Backup phrase", "The words that open your backups on a new phone", "gmBkShow", "password key code backup phrase recovery");
       act("Log a spend", "Amount, kind, done", "gmSpendQuick", "expense spent spending paid bought money cost record");
+      act("Rest and sounds", "Rain, sea or a fan to sleep or focus, and a spoken body scan", "gmRest", "white noise sleep sound rain sea fan yoga nidra nsdr body scan relax calm anxiety grounding meditation neend");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list");
       act("Review my week", "What worked, what slipped, one small change", "gmWeekOpen", "weekly review week reflect sunday summary retrospective");

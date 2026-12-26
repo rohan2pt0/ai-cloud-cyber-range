@@ -4,7 +4,7 @@
 //   npm i three@0.188.0 esbuild && npx esbuild view3d.js --bundle --minify --format=iife --legal-comments=eof --outfile=../../guiding-map/moves/3d/view.js
 // One picture surface for the whole session: moves are loaded into it ahead of time and swapped, so there is no gap and no second graphics context.
 // It draws what it is told: which move, how many seconds into it, and from where. The clock, the words and the safety rules stay with the coach.
-import { ACESFilmicToneMapping, AnimationMixer, Box3, CanvasTexture, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Scene, ShadowMaterial, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer } from "three";
+import { ACESFilmicToneMapping, AnimationMixer, Box3, CanvasTexture, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, RingGeometry, Scene, ShadowMaterial, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
@@ -15,7 +15,9 @@ window.SXView3D = function (canvas, tier) {
   r.outputColorSpace = SRGBColorSpace; r.toneMapping = ACESFilmicToneMapping; r.toneMappingExposure = 0.92; r.shadowMap.enabled = !lite; r.shadowMap.type = PCFSoftShadowMap;
   const scene = new Scene(), pm = new PMREMGenerator(r); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.5; pm.dispose();
   const key = new DirectionalLight(0xfff0dc, 3.2), rim = new DirectionalLight(0x9fc0ff, 2.6);
-  key.position.set(2.2, 4, 2.6); rim.position.set(-2.5, 2.6, -3); scene.add(key, rim, new HemisphereLight(0xbfd0ff, 0x20242e, 0.5));
+  key.position.set(2.2, 4, 2.6); rim.position.set(-2.5, 2.6, -3); 
+  // Everything that stands on the floor moves as one, so in a room his light and his shadow go with him
+  const set = new Group(); set.add(key, key.target, rim, rim.target); scene.add(set, new HemisphereLight(0xbfd0ff, 0x20242e, 0.5));
   let floor;
   if (!lite) {
     key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 2.2, bottom: -1.6, near: 0.5, far: 9 });
@@ -26,10 +28,11 @@ window.SXView3D = function (canvas, tier) {
     g.addColorStop(0, "rgba(0,0,0,.5)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
     floor = new Mesh(new PlaneGeometry(2.4, 2.4), new MeshBasicMaterial({ map: new CanvasTexture(c), transparent: true, depthWrite: false })); floor.position.y = 0.002;
   }
-  floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  floor.rotation.x = -Math.PI / 2; set.add(floor);
+  const ring = new Mesh(new RingGeometry(0.22, 0.27, 48).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0x2f7bf6, transparent: true, opacity: 0.95 })); ring.visible = false; scene.add(ring);
 
   const cam = new PerspectiveCamera(30, 1, 0.1, 40), all = new Map(), q1 = new Quaternion(), q2 = new Quaternion(), q3 = new Quaternion();
-  let gone = false, now = null, w = 0, h = 0, yaw = 0.75, up = 0.16, far = 1, sharp = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : tier === "hi" ? 2.5 : 2);
+  let gone = false, now = null, rm = null, w = 0, h = 0, yaw = 0.75, up = 0.16, far = 1; const tmp = new Vector3(); let sharp = Math.min(window.devicePixelRatio || 1, lite ? 1.5 : tier === "hi" ? 2.5 : 2);
 
   function drop(m) { m.root.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.skeleton) o.skeleton.dispose(); const t = o.material; if (t) { if (t.map) t.map.dispose(); t.dispose(); } }); }
 
@@ -52,12 +55,12 @@ window.SXView3D = function (canvas, tier) {
     m.mid = box.getCenter(new Vector3()); m.size = box.getSize(new Vector3()); m.wide = Math.hypot(m.size.x, m.size.z);
     // made ready out of sight, on its own, so the first frame of a new move does not stall
     m.id = id; try { await r.compileAsync(root, cam, scene); } catch (e) { /* it is made ready on the first frame instead */ } if (gone) { drop(m); return null; }
-    root.visible = false; scene.add(root); return m;
+    root.visible = false; set.add(root); return m;
   }
 
   // Turn a bone about the line from his left to his right, whatever way the bone itself points: forward is positive
   function swing(m, name, a) {
-    const b = m.bones[name]; if (!b || !a) return; b.parent.getWorldQuaternion(q1); q2.setFromAxisAngle(SIDE, -a); q3.copy(q1).invert().multiply(q2).multiply(q1);
+    const b = m.bones[name]; if (!b || !a) return; b.parent.getWorldQuaternion(q1); q2.setFromAxisAngle(tmp.copy(SIDE).applyQuaternion(set.quaternion), -a); q3.copy(q1).invert().multiply(q2).multiply(q1);
     b.quaternion.premultiply(q3); b.updateMatrixWorld(true);
   }
   // What the coach asks for without a clip of its own, and the breath that keeps him alive while he holds still
@@ -72,28 +75,49 @@ window.SXView3D = function (canvas, tier) {
     if (a && o.act === "roll") for (const side of ["left", "right"]) { const b = B[side + "Shoulder"]; if (b) { const p = s * 1.7; lift(b, a * 0.022 * (1 - Math.cos(p)), a * 0.016 * Math.sin(p)); } }
     if (o.breath) { const c = B.upperChest, k = 1 + 0.018 * o.breath; if (c) { c.scale.setScalar(k); c.children.forEach(x => { if (x.isBone) x.scale.setScalar(1 / k); }); } }
   }
-  const tmp = new Vector3();
-  function lift(b, y, z) { b.parent.getWorldQuaternion(q1); tmp.set(0, y, z).applyQuaternion(q1.invert()); b.position.add(tmp); }
+  function lift(b, y, z) { b.parent.getWorldQuaternion(q1); tmp.set(0, y, z).applyQuaternion(set.quaternion).applyQuaternion(q1.invert()); b.position.add(tmp); }
 
   return {
     load(id, url) {
       if (all.has(id)) { const p = all.get(id); all.delete(id); all.set(id, p); return p; }
       const p = fetchMove(id, url); all.set(id, p); p.catch(() => all.delete(id));
-      for (const [k, old] of all) { if (all.size <= KEEP) break; if (k === id || (now && now.id === k)) continue; all.delete(k); old.then(m => { if (m) { scene.remove(m.root); drop(m); } }, () => {}); }
+      for (const [k, old] of all) { if (all.size <= KEEP) break; if (k === id || (now && now.id === k)) continue; all.delete(k); old.then(m => { if (m) { set.remove(m.root); drop(m); } }, () => {}); }
       return p;
     },
     show(m) { if (now) now.root.visible = false; now = m; m.root.visible = true; yaw = 0.75; up = 0.16; far = 1; },
     draw(time, o) {
-      const cw = canvas.clientWidth, ch = canvas.clientHeight; if (!now || !cw || !ch) return false; o = o || {};
-      if (cw !== w || ch !== h) { w = cw; h = ch; r.setPixelRatio(sharp); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+      const cw = canvas.clientWidth, ch = canvas.clientHeight; if (!now || (!rm && (!cw || !ch))) return false; o = o || {};
+      if (!rm && (cw !== w || ch !== h)) { w = cw; h = ch; r.setPixelRatio(sharp); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
       // undo what the last frame added by hand: the mixer writes a bone only when its own value has changed
       now.base.forEach((v, b) => { b.quaternion.copy(v.q); b.position.copy(v.p); }); now.base.clear();
       now.mix.setTime(Math.max(0, Math.min(now.end, time)));
       if (o.act || o.breath) { for (const n in now.bones) { const b = now.bones[n]; now.base.set(b, { q: b.quaternion.clone(), p: b.position.clone() }); } now.root.updateMatrixWorld(true); live(now, o); }
+      if (rm) { rm.drawn = true; r.render(scene, cam); return true; }
       const v = Math.tan(Math.PI / 12), m = now.mid, y = yaw + (o.orbit || 0), d = (Math.max(now.size.y / 2 / v, now.wide / 2 / (v * cam.aspect)) * 1.19 + now.wide * 0.25) * far;
       cam.position.set(m.x + d * Math.cos(up) * Math.sin(y), Math.max(0.08, m.y + d * Math.sin(up)), m.z + d * Math.cos(up) * Math.cos(y)); tmp.copy(m); tmp.y += now.size.y * 0.04; cam.lookAt(tmp); r.render(scene, cam); return true;
     },
-    turn(dx, dy) { yaw -= dx * 0.009; up = Math.max(-0.05, Math.min(1.35, up + dy * 0.007)); }, zoom(k) { far = Math.max(0.45, Math.min(1.6, far * k)); }, yaw: () => yaw,
+    // In the person's own room (WebXR): the phone finds the floor, a tap puts him there life size, and he stays while they walk round him. The page
+    // never sees the camera's picture: the browser lays it behind him. on: {frame(now), found(), placed(), end()}
+    async room(session, on) {
+      const me = rm = { placed: false, hit: false, drawn: false }; set.visible = false;
+      session.addEventListener("end", () => setTimeout(() => { if (rm !== me) return; rm = null; r.setAnimationLoop(null); r.xr.enabled = false; ring.visible = false; set.visible = true; set.position.set(0, 0, 0); set.rotation.set(0, 0, 0); w = 0; on.end(); }, 0));
+      r.xr.enabled = true; r.xr.setReferenceSpaceType("local"); await r.xr.setSession(session);
+      const src = await session.requestHitTestSource({ space: await session.requestReferenceSpace("viewer") });
+      session.addEventListener("select", () => {
+        if (me.placed || !me.hit) return; me.placed = true; ring.visible = false; set.visible = true; set.position.copy(ring.position);
+        r.xr.getCamera().getWorldPosition(tmp); set.rotation.y = Math.atan2(tmp.x - set.position.x, tmp.z - set.position.z) - 0.6; on.placed();   // three quarters to the person, the view that shows a move best
+      });
+      r.setAnimationLoop((t, frame) => {
+        if (rm !== me) return;
+        if (!me.placed && frame) {
+          const h = frame.getHitTestResults(src)[0], p = h && h.getPose(r.xr.getReferenceSpace()), M = p && p.transform.matrix;
+          if (M && M[5] > 0.9) { ring.position.set(M[12], M[13], M[14]); ring.visible = true; if (!me.hit) { me.hit = true; on.found(); } }   // a floor or a table top, never a wall
+        }
+        me.drawn = false; on.frame(t); if (!me.drawn) r.render(scene, cam);
+      });
+    },
+    again() { if (rm) { rm.placed = rm.hit = false; set.visible = false; } },
+    turn(dx, dy) { if (rm) { set.rotation.y += dx * 0.009; return; } yaw -= dx * 0.009; up = Math.max(-0.05, Math.min(1.35, up + dy * 0.007)); }, zoom(k) { far = Math.max(0.45, Math.min(1.6, far * k)); }, yaw: () => yaw,
     where(bone) { const b = now && now.bones[bone]; return b ? b.getWorldPosition(new Vector3()).toArray() : null; },   // for the test that he moves without a jump
     // How many dots it draws: fewer when the device runs late, never below one for one
     sharp(k) { if (k) { sharp = Math.max(1, k); w = 0; } return sharp; },

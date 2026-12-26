@@ -83,6 +83,7 @@ def test_the_interim_page_is_named_and_only_gets_better(pages):
         d = _directives(CSP.search(pages[rel]).group(1))
         assert not any(s.startswith("'sha256-") for s in d["script-src"]), "a hash would switch 'unsafe-inline' off"
         assert d["default-src"] == ["'self'"] and d["img-src"] == ["'self'", "data:", "blob:"]
+        assert d["media-src"] == ["'self'", "blob:"]   # sound made on the device; never from another site
 
 
 def test_stamping_twice_gives_one_policy():

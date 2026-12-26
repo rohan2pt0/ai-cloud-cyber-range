@@ -97,8 +97,8 @@
   },
   {
    "id": "ar",
-   "speaks": "AR Quick Look (.usdz) and Scene Viewer (.glb)",
-   "now": "live: In your room, in the strength guide and the full-screen view; where a device has no viewer he still turns under a finger",
+   "speaks": "WebXR immersive-ar with hit-test and dom-overlay (.glb), and AR Quick Look (.usdz)",
+   "now": "live: in the full-screen workout and the strength guide. On Android he stands in the room inside the app, with the count and the voice; an iPhone opens Apple's viewer. Google's Scene Viewer was dropped: the Google app closes it as it opens (google-ar/arcore-android-sdk issue 1797)",
    "needs": "nothing",
    "when": "now",
    "queue": null
