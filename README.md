@@ -4,7 +4,7 @@
 
 # SecuRAX
 
-**A private AI, on your own machine. And a calm app for the life around it.**
+**Private artificial intelligence, on your own machine. And a calm app for the life around it.**
 
 [**▶ Watch the film**](https://securax.pages.dev/app/story.html) &nbsp;·&nbsp; [**Open the app**](https://securax.pages.dev/app/) &nbsp;·&nbsp; [**The site**](https://rohan2pt0.github.io/ai-cloud-cyber-range/) &nbsp;·&nbsp; [**Read the docs**](https://rohan2pt0.github.io/ai-cloud-cyber-range/docs/)
 
@@ -16,11 +16,14 @@
 
 </div>
 
-Every clever AI wants your life in its cloud. SecuRAX began with one question: **what if nothing had to leave home?**
+Every clever machine wants your life on somebody else's computer. SecuRAX began with one question: **what if nothing had to leave home?**
+
+**Built on trust, and trust is proven, not promised.** Nothing is unbreakable, so SecuRAX is built to heal: it keeps second copies, goes back
+by itself when an update fails, and turns every mistake into a check, so it comes back stronger. Made in India, for the world.
 
 | For you | For a firm that handles other people's data |
 |---|---|
-| **The Life OS.** One next step a day for your health, money, family and goals. It opens in a browser, works with no signal, and what you write stays on your own device. | **The AI firewall.** It sits between your people and every AI model, removes personal data, refuses attacks and keeps the evidence an auditor asks for. |
+| **The Life OS.** One next step a day for your health, money, family and goals. It opens in a browser, works with no signal, and what you write stays on your own device. | **The artificial intelligence firewall.** It sits between your people and every model, removes personal data, refuses attacks and keeps the evidence an auditor asks for. |
 | [Open it now](https://securax.pages.dev/app/): free, no account | [See how it works](https://rohan2pt0.github.io/ai-cloud-cyber-range/) |
 
 <p align="center">
@@ -29,8 +32,8 @@ Every clever AI wants your life in its cloud. SecuRAX began with one question: *
 <img src="website/img/life-move.webp" width="30%" alt="A lifelike coach shows a squat and counts it">
 </p>
 
-**How it was built.** One person, an ordinary laptop, and AI models that write the code. Four rules held it together: the few things that
-matter first; every change must pass the checks; code decides and AI only suggests; every mistake becomes a check, so it is caught next time.
+**How it was built.** One person, an ordinary laptop, and artificial intelligence models that write the code. Four rules held it together: the few things that
+matter first; every change must pass the checks; code decides and artificial intelligence only suggests; every mistake becomes a check, so it is caught next time.
 
 ## ▶ Start here (one step)
 
