@@ -4755,27 +4755,28 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
   };
   I.device = function () { var c = navigator.connection || {}; return { mem: navigator.deviceMemory, cores: navigator.hardwareConcurrency, save: !!c.saveData, net: c.effectiveType, px: Math.min(innerWidth, innerHeight) * (window.devicePixelRatio || 1) }; };
 
-  // A real 3D model in the person's own room, by the viewer the phone already has: "quicklook" (iPhone, iPad), "scene" (Android), or "" (none).
-  I.ar = function (nav, doc) {
-    nav = nav || navigator; doc = doc || document; var ua = nav.userAgent || "";
+  // Him in the person's own room: "webxr" (Android: the browser's own room view, inside this app, so the voice and the count go on),
+  // "quicklook" (iPhone, iPad: Apple's viewer), or "" (none). Google's Scene Viewer is not used: in 2026 the Google app closes it as it opens.
+  var room = false;
+  I.ar = function (doc) {
+    doc = doc || document;
     try { var a = doc.createElement("a"); if (a.relList && a.relList.supports && a.relList.supports("ar")) return "quicklook"; } catch (e) {}
-    return /Android/.test(ua) && /Chrome\/\d/.test(ua) && !/; wv\)/.test(ua) ? "scene" : "";
+    return room ? "webxr" : "";
   };
+  I.askRoom = function () { return I.xr().then(function (r) { room = r.ar; return I.ar(); }); };
+  // Must be called inside the tap. root: the part of the page that stays on top (words, count, buttons).
+  I.openRoom = function (root) { return navigator.xr.requestSession("immersive-ar", { requiredFeatures: ["hit-test"], optionalFeatures: ["dom-overlay"], domOverlay: { root: root } }); };
   I.MODELS = { squat: "moves/3d/athlete-squat", pushup: "moves/3d/athlete-pushup", plank: "moves/3d/athlete-plank", row: "moves/3d/athlete-row", press: "moves/3d/athlete-press" };
   I.NO_USDZ = ["row", "press"];   // the band is a shape that changes, and Apple's viewer has no file for it yet
-  // The address each viewer opens. Only a public model file is named: no person, no data, no question mark of ours. Pure.
-  I.arLink = function (kind, base, title, back) {
-    if (kind === "quicklook") return base + ".usdz#allowsContentScaling=0";
-    if (kind === "scene") return "intent://arvr.google.com/scene-viewer/1.2?file=" + encodeURIComponent(base + ".glb") + "&mode=ar_preferred&resizable=false&title=" + encodeURIComponent(title || "") + "#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;" + (back ? "S.browser_fallback_url=" + encodeURIComponent(back) + ";" : "") + "end;";
-    return "";
-  };
+  // The address Apple's viewer opens. Only a public model file is named: no person, no data, no question mark of ours. Pure.
+  I.arLink = function (base) { return base + ".usdz#allowsContentScaling=0"; };
   I.canPlace = function (id) { var k = I.ar(); return !!(k && I.MODELS[id] && !(k === "quicklook" && I.NO_USDZ.indexOf(id) >= 0)); };
   // failed(): the viewer did not take over within a moment, so the person is told and never left looking at nothing.
   I.place = function (id, title, failed) {
-    if (!I.canPlace(id)) return false; var k = I.ar(), m = I.MODELS[id], page = location.origin + location.pathname, a = document.createElement("a"), left = false, away = function () { left = true; };
-    a.href = I.arLink(k, new URL(m, page).href, title, page + "#no-ar"); if (k === "quicklook") { a.rel = "ar"; a.appendChild(document.createElement("img")); }   // Safari opens the viewer only for a link that holds a picture
+    if (!I.canPlace(id) || I.ar() !== "quicklook") return false; var m = I.MODELS[id], page = location.origin + location.pathname, a = document.createElement("a"), left = false, away = function () { left = true; };
+    a.href = I.arLink(new URL(m, page).href); a.rel = "ar"; a.title = title || ""; a.appendChild(document.createElement("img"));   // Safari opens the viewer only for a link that holds a picture
     document.addEventListener("visibilitychange", away); window.addEventListener("blur", away); a.click();
-    setTimeout(function () { document.removeEventListener("visibilitychange", away); window.removeEventListener("blur", away); var sent = location.hash === "#no-ar"; if (sent) try { history.back(); } catch (e) {} if (failed && (sent || (!left && !document.hidden))) failed(k); }, 3500); return true;
+    setTimeout(function () { document.removeEventListener("visibilitychange", away); window.removeEventListener("blur", away); if (failed && !left && !document.hidden) failed(); }, 3500); return true;
   };
   // The live figure: one drawing surface for a whole session (tools/figures/view3d.js), fetched once. Resolves to null where it cannot run.
   var lib = null;
@@ -17910,7 +17911,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var SND = { voice: "Voice", tones: "Tones", off: "Silent" }, KIND = { two: ["One move", "The smallest version. It counts."], one: ["One round", "All five moves"], full: ["Three rounds", "The whole workout"] };
     function css() {
       if (document.getElementById("gmCoachCss")) return; var st = document.createElement("style"); st.id = "gmCoachCss";
-      st.textContent = "#gmCoach{position:fixed;inset:0;z-index:9998;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(90% 55% at 50% 34%,#4d5a73 0%,#262d3d 48%,#0f131c 100%);color:#fff;font-family:var(--font-ui,inherit);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}"
+      st.textContent = "#gmCoach{position:fixed;inset:0;z-index:9998;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);background:radial-gradient(90% 55% at 50% 34%,#4d5a73 0%,#262d3d 48%,#0f131c 100%);color:#fff;font-family:var(--font-ui,inherit);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}"
         + "#gmCoach *{box-sizing:border-box}#gmCoach [hidden]{display:none!important}#gmCoach button{font:inherit;color:#fff;box-shadow:none;background:rgba(255,255,255,.13);border:0;border-radius:28px;min-height:52px;min-width:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}#gmCoach button:active{background:rgba(255,255,255,.26)}#gmCoach button:focus-visible{outline:3px solid #fff;outline-offset:2px}"
         + "#gmCoach .co-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}#gmCoach .co-ttl{text-align:center;min-width:0}#gmCoach .co-ttl b{display:block;font-size:20px;font-weight:600;line-height:1.2}#gmCoach .co-ttl span{font-size:15px;color:rgba(255,255,255,.8)}#gmCoach .co-bars{grid-column:1/-1;display:flex;gap:4px;height:5px}#gmCoach .co-bars i{flex:1;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}#gmCoach .co-bars i::after{content:'';display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--p,0));background:#fff}[dir=rtl] #gmCoach .co-bars i::after{transform-origin:100% 50%}"
         + "#gmCoach .co-st{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}#gmCoach canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}#gmCoach .co-turn,#gmCoach .co-more{position:absolute;z-index:1;top:12px;font-size:15px;padding:0 16px;min-height:48px}#gmCoach .co-turn{inset-inline-end:0}#gmCoach .co-more{inset-inline-start:0}#gmCoach .co-do{background:#fff;color:#141924;font-weight:600}#gmCoach canvas.co-live{position:absolute;inset:0 -14px;width:calc(100% + 28px);height:100%;max-width:none;max-height:none;touch-action:none}#gmCoach .co-place{position:absolute;z-index:1;top:68px;inset-inline-end:0;padding:0 16px;font-size:15px;min-height:48px}#gmCoach .co-note{position:absolute;z-index:1;bottom:0;left:8px;right:8px;margin:auto;width:fit-content;max-width:min(420px,calc(100% - 16px));background:rgba(15,19,28,.86);border-radius:18px;padding:12px 18px;font-size:16px;line-height:1.4;text-align:center}#gmCoach .co-load{position:absolute;max-width:260px;text-align:center;font-size:16px;color:rgba(255,255,255,.8)}"
@@ -17921,6 +17922,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + "#gmCoach .co-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#gmCoach .co-seg button{border-radius:5px;font-size:16px}#gmCoach .co-seg button:first-child{border-start-start-radius:26px;border-end-start-radius:26px}#gmCoach .co-seg button:last-child{border-start-end-radius:26px;border-end-end-radius:26px}#gmCoach .co-seg [aria-checked=true]{background:#fff;color:#141924}#gmCoach .co-go{min-height:60px!important;font-size:19px!important;font-weight:600!important;background:#fff!important;color:#141924!important;width:100%;flex:0 0 auto;position:sticky;bottom:0}"
         + "#gmCoach .co-box{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:2px solid currentColor;margin-inline-start:12px}#gmCoach [aria-checked=true] .co-box{background:#141924 url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E\")}#gmCoach .co-go:disabled{opacity:.4;cursor:default}#gmCoach .co-home>button:not(.co-go){width:100%;min-height:56px;flex:0 0 auto}#gmCoach .co-call{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:30px;background:#ffb4ab;color:#410002;font-size:19px;font-weight:600;text-decoration:none;flex:0 0 auto}"
         + "#gmCoach .co-hurt{position:absolute;inset:0;z-index:3;background:#141924;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(24px + env(safe-area-inset-top)) max(24px,calc(50vw - 260px)) calc(24px + env(safe-area-inset-bottom));overflow:auto}#gmCoach .co-hurt h2{font-size:28px;margin:0;color:#fff}#gmCoach .co-hurt p{font-size:18px;line-height:1.45;margin:0;color:#fff}#gmCoach .co-hurt button{min-height:56px;padding:8px 18px}"
+        + "#gmCoach.co-room{background:none}#gmCoach.co-room canvas{visibility:hidden!important}#gmCoach.co-room .co-top,#gmCoach.co-room .co-say{background:rgba(15,19,28,.62);border-radius:24px;padding:8px 12px}#gmCoach.co-room .co-say{min-height:0}#gmCoach.co-room .co-big{font-size:56px}#gmCoach.co-room .co-tip{display:none}#gmCoach.co-room .co-st button:not(.co-do){background:rgba(15,19,28,.72)}#gmCoach.co-room .co-do,#gmCoach.co-room .co-turn{display:none}#gmCoach.co-room .co-place{top:12px}#gmCoach.co-room .co-note{background:rgba(15,19,28,.92)}"
         + "@media (orientation:landscape){#gmCoach canvas.co-live{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}"
         + "@media (orientation:portrait) and (max-width:600px){#gmCoach canvas.co-wide{transform:scale(1.16)}}"
       + "@media (max-width:379px){#gmCoach .co-turn span,#gmCoach .co-place span{display:none}}"
@@ -17995,8 +17997,21 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       // In the person's own room, by their phone's viewer; where there is none he is still here, and they are told why
       function room() {
-        var id = gmCoachAt(P, t).id, stay = "You can turn him here with a finger."; hinted = true; if (!SXImmersive.canPlace(id)) return note((SXImmersive.ar() ? "This move cannot stand in your room yet. " : "This device cannot place him in your room. ") + stay, 7000);
-        note("Opening your phone's room viewer\u2026", 5000); go(false); SXImmersive.place(id, MV[id].name, function () { if (!P) return; go(true); note("Your phone did not open its room viewer. " + (SXImmersive.ar() === "scene" ? "It needs the Google app and Google Play Services for AR. " : "") + stay, 9000); });
+        var id = gmCoachAt(P, t).id, stay = "You can turn him here with a finger."; hinted = true;
+        if (inRoom) { if (view3) view3.again(); putDown = false; go(false); return note("Point at the floor and move the phone slowly"); }   // the same button moves him
+        if (!SXImmersive.canPlace(id)) return note((SXImmersive.ar() ? "This move cannot stand in your room yet. " : "This device cannot show him in your room. ") + stay, 7000);
+        if (SXImmersive.ar() === "quicklook") { note("Opening your room\u2026", 5000); go(false); SXImmersive.place(id, MV[id].name, function () { if (P) { go(true); note("Your phone did not open the room view. " + stay, 9000); } }); return; }
+        var was = run; go(false); note("Opening your room\u2026");
+        SXImmersive.openRoom(o).then(function (ses) {
+          inRoom = ses; putDown = false; o.classList.add("co-room"); note("Point at the floor and move the phone slowly"); buttons();
+          var nav = function (e) { if (e.target.closest && e.target.closest("button,a")) e.preventDefault(); }; o.addEventListener("beforexrselect", nav);   // a button is a button, not a tap on the floor
+          var out = function () { o.removeEventListener("beforexrselect", nav); inRoom = null; o.classList.remove("co-room"); note(""); last = 0; if (P && o.isConnected) { buttons(); go(true); } }, tries = 0;
+          (function begin() {   // his figure may still be on its way: the room waits for him, never the other way round
+            if (!o.isConnected || no3d || ++tries > 200) { ses.end().catch(function () {}); out(); return no3d ? note(stay, 6000) : undefined; }
+            if (!view3 || !live) return setTimeout(begin, 100);
+            view3.room(ses, { frame: beat, found: function () { note("Tap to put him there"); }, placed: function () { putDown = true; note("Walk round him. Drag to turn him.", 5000); buttons(); last = 0; go(true); }, end: out }).catch(function () { ses.end().catch(function () {}); note("The room view did not start. " + stay, 8000); });
+          })();
+        }, function (e) { if (!P) return; if (was) go(true); note((e && e.name === "NotAllowedError" ? "The room view was not allowed. Tap the cube to try again. " : "Your phone did not open the room view. It needs Google Play Services for AR, from the Play Store. ") + stay, 9000); });
       }
       function sndBtn() { var b = q('[data-co="snd"]'); if (b) { b.innerHTML = ic(snd.mode); b.setAttribute("aria-label", "Sound: " + SND[snd.mode] + ". Tap to change"); } }
       function go(on) { if (run === on && !on) return; run = on; last = 0; var b = q('[data-co="pause"]'); if (b) { b.innerHTML = ic(on ? "pause" : "play"); b.setAttribute("aria-label", on ? "Pause" : "Go on"); } if (!on) snd.hush(); awake(on); if (P) paint(); loop(); }
@@ -18009,9 +18024,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         cut(Math.min(s.n - 1, Math.round(f))); return true;   // one clear picture: two blended ones look blurred (owner 2026-12-26)
       }
       // ── The athlete himself: a live 3D figure, worked out afresh for every frame the screen shows. The pictures stand in only where 3D cannot run ──
-      var view3 = null, live = null, no3d = driven || !SXImmersive.can3D(), getting = "", two = {}, spread = 0, held = 0, orbit = 0, hinted = false;
+      var view3 = null, live = null, inRoom = null, putDown = false, no3d = driven || !SXImmersive.can3D(), getting = "", two = {}, spread = 0, held = 0, orbit = 0, hinted = false;
       function note(t, ms) { var n = q(".co-note"); if (n) { n.textContent = t || ""; n.hidden = !t; clearTimeout(note.off); if (ms) note.off = setTimeout(note, ms); } }
-      function buttons() { var A = P && gmCoachAt(P, t), b = q(".co-place"); if (b) b.hidden = !(A && SXImmersive.canPlace(A.id)); }
+      function buttons() { var A = P && gmCoachAt(P, t), b = q(".co-place"); if (b) { b.hidden = !(A && SXImmersive.canPlace(A.id)); b.querySelector("span").textContent = inRoom ? "Move him" : "In my room"; b.setAttribute("aria-label", inRoom ? "Put him somewhere else" : "Place him in my room"); } }
       function plain() { no3d = true; live = null; getting = ""; held = 0; if (view3) { try { view3.end(); } catch (e) {} } view3 = null; stage.hidden = true; if (cv) cv.style.visibility = ""; if (P) { seen.step = undefined; paint(); } }
       // Bring a move on to the stage; the next one is made ready while this one plays, so there is no wait between them
       function bring(id, next) {
@@ -18051,7 +18066,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       function set(s, v) { if (seen[s] !== v) { seen[s] = v; var e = q(s); if (e) e.textContent = v; } }
       function paint() {
         var A = gmCoachAt(P, t); if (only && t >= P.total - 0.001) return seek(P.steps[1].at); if (A.k === "done") return finish(true); if (gone[A.id] && /^(rest|ready|work)$/.test(A.k)) return seek(P.steps[A.i + 1].at);
-        if (seen.step !== A.i) { seen.step = A.i; use(A.id); if (A.k === "work") free(A.id + "turn"); view = "a"; turnAt = 0; var nx = P.steps[A.i + 1]; bring(A.id, nx && nx.k !== "done" && !gone[nx.id] ? nx.id : ""); buttons(); var m = MV[A.id]; cv.setAttribute("aria-label", m.name + ", shown by the athlete"); q('[data-co="more"]').hidden = A.k !== "rest"; q('[data-co="hurt"]').hidden = A.k === "rest" || !!only; q(".co-turn span").textContent = m.view2; q(".co-turn").setAttribute("aria-label", "Turn the athlete: " + m.view2); q('[role="status"]').textContent = (A.k === "work" ? m.name : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Next: " + m.name); }
+        if (seen.step !== A.i) { seen.step = A.i; use(A.id); if (A.k === "work") free(A.id + "turn"); view = "a"; turnAt = 0; var nx = P.steps[A.i + 1]; bring(A.id, nx && nx.k !== "done" && !gone[nx.id] ? nx.id : ""); buttons(); var m = MV[A.id]; cv.setAttribute("aria-label", m.name + ", shown by the athlete"); q('[data-co="more"]').hidden = A.k !== "rest"; q('[data-co="hurt"]').hidden = A.k === "rest" || !!only; q(".co-turn span").textContent = m.view2; q(".co-turn").setAttribute("aria-label", "Turn the athlete: " + m.view2); q('.sr-only[role="status"]').textContent = (A.k === "work" ? m.name : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Next: " + m.name); }
         set(".co-ttl b", A.k === "work" ? MV[A.id].name : A.k === "ready" ? (only ? "How to do it" : "Get ready") : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Rest"); set(".co-ttl span", only ? "Watch first" : !A.n || A.k === "cool" ? "" : "Move " + A.n + " of " + P.moves + (P.rounds > 1 ? " \u00b7 round " + A.round + " of " + P.rounds : ""));
         set(".co-cue", !run ? "Paused" : /^(work|warm|cool)$/.test(A.k) ? A.cue : "Next: " + A.cue); set(".co-tip", A.tip);
         var bk = A.big + "|" + (A.of || (A.k === "work" ? "" : "seconds")); if (seen.big !== bk) { seen.big = bk; q(".co-big").innerHTML = esc(A.big) + "<small>" + esc(bk.split("|")[1]) + "</small>"; }
@@ -18061,13 +18076,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       function events() { while (P && evi < P.events.length && P.events[evi].t <= t) { var e = P.events[evi++]; if (t - e.t > 1.2) continue; if (e.say) snd.say(e.say); else snd.play(e.snd, e.d); if (e.snd === "go" && navigator.vibrate) try { navigator.vibrate(60); } catch (x) {} } }
       function tick(dt) { if (!P || !run) return; t = Math.min(P.total, t + dt); events(); paint(); }
+      // One picture's worth of time. The screen drives it, or, in the person's room, the room does: a page's own clock stops there.
+      function beat(now) {
+        var dt = last ? (now - last) / 1000 : 0; last = now;
+        if (dt > 0 && !inRoom) keepUp(dt);
+        if (P) { if (inRoom && !putDown) figure(gmCoachAt(P, t)); else if (getting && !live && held < 5) { held += Math.min(dt, 0.1); if (held > 1.5) paint(); } else if (run) { t = Math.min(P.total, t + Math.min(dt, 1)); events(); paint(); } else paint(); }   // the count waits for him, up to five seconds, the first time only
+        else if (live) figure({ id: live.id, k: "home", u: ease(0.5 - 0.5 * Math.cos(now / 1000 * Math.PI / 3)) });
+        else if (no3d) { var id = Object.keys(shots)[0] && shots[Object.keys(shots)[0]].id, A = id && shots[id + "a"]; if (A) draw(A, still ? 0 : ease(0.5 - 0.5 * Math.cos(now / 1400)) * (A.n - 1)); }
+      }
       function loop() {
         if (raf || driven || !cv) return; raf = requestAnimationFrame(function f(now) {
-          raf = 0; if (!o.isConnected) return; var dt = last ? (now - last) / 1000 : 0; last = now;
-          if (dt > 0) keepUp(dt);
-          if (P) { if (getting && !live && held < 5) { held += Math.min(dt, 0.1); if (held > 1.5) paint(); } else if (run) { t = Math.min(P.total, t + Math.min(dt, 1)); events(); paint(); } else paint(); }   // the count waits for him, up to five seconds, the first time only
-          else if (live) figure({ id: live.id, k: "home", u: ease(0.5 - 0.5 * Math.cos(now / 1000 * Math.PI / 3)) });
-          else if (no3d) { var id = Object.keys(shots)[0] && shots[Object.keys(shots)[0]].id, A = id && shots[id + "a"]; if (A) draw(A, still ? 0 : ease(0.5 - 0.5 * Math.cos(now / 1400)) * (A.n - 1)); }
+          raf = 0; if (!o.isConnected) return; if (!inRoom) beat(now);
           if (o.isConnected && !raf) raf = requestAnimationFrame(f);
         });
       }
@@ -18088,12 +18107,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       function close() {
         if (!C) return; C = null; var n = counted ? { m: 0 } : tally(); if (n.m) { counted = true; count(n); if (window.gmToast) gmToast(n.m + (n.m === 1 ? " move" : " moves") + " done. That counts for today."); }
-        run = false; SXThings.withdraw("workout"); if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); no3d = true; if (view3) try { view3.end(); } catch (e) {} view3 = live = null; snd.end(); Object.keys(shots).forEach(free);
+        run = false; SXThings.withdraw("workout"); if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); no3d = true; if (inRoom) try { inRoom.end(); } catch (e) {} if (view3) try { view3.end(); } catch (e) {} view3 = live = null; snd.end(); Object.keys(shots).forEach(free);
         document.removeEventListener("keydown", key, true); document.removeEventListener("visibilitychange", vis); window.removeEventListener("popstate", pop); o.remove(); if (pushed) { pushed = false; try { history.back(); } catch (e) {} } if (back && back.focus) try { back.focus(); } catch (e) {}
       }
-      function pop(e) { if (location.hash === "#no-ar" || (e && e.state && e.state.gmCoach)) return; pushed = false; close(); }   // the room viewer's "could not open" mark is not the Back button
+      function pop(e) { if (e && e.state && e.state.gmCoach) return; pushed = false; close(); }
       function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } else if (P && SXThings.key(e) && !(e.key === " " && e.target.closest && e.target.closest("button,a"))) { e.preventDefault(); if (!e.repeat) SXThings.ask("workout", SXThings.key(e)); } else if (e.key === "Tab") { var f = [].filter.call((o.querySelector(".co-hurt") || o).querySelectorAll("button,a"), function (b) { return !b.hidden && !b.disabled; }), a = document.activeElement; if (e.shiftKey && (a === f[0] || a === o)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
-      function vis() { if (document.hidden && run) go(false); }
+      function vis() { if (document.hidden && run && !inRoom) go(false); }
       o.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return; var hv = b.getAttribute("data-have"), as = b.getAttribute("data-ask");
         if (hv || as) { var on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", on); if (hv) { have = have.filter(function (x) { return x !== hv; }); if (on) have.push(hv); today(); } else q('[data-co="asked"]').textContent = q('[data-ask][aria-checked="true"]') ? "Continue" : "None of these"; return; }
@@ -18101,7 +18120,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         if (k) { kind = k; keep(); o.querySelectorAll("[data-kind]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); use(planOf(kind).steps[1].id); bring(planOf(kind).steps[1].id); return; }
         if (s) { snd.mode = s; keep(); o.querySelectorAll("[data-snd]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); snd.wake(); if (s === "voice") snd.say("I will tell you what to do."); else if (s === "tones") snd.play("up", 1.2); return; }
         if (f !== null) { adj = clampAdj(adj + +f); keep(); if (w.log && w.log.length) { w.log[w.log.length - 1].feel = +f; put(KEY, w); } if (window.gmToast) gmToast(+f ? "Noted. The next workout is a little " + (+f > 0 ? "longer." : "shorter.") : "Good. The same next time."); return close(); }
-        if (a === "close") close(); else if (a === "start") (SXBody.screenOld(scr, Date.now()) ? health : ready)(); else if (a === "asked") asked(); else if (a === "cleared") { scr.at = Date.now(); put("gm_private_body", scr); ready(); } else if (a === "begin") start(); else if (a === "hurt") hurt(); else if (a === "skipmove") { gone[gmCoachAt(P, t).id] = 1; b.parentNode.remove(); if (gmCoachAt(P, t).k === "warm") { close(); return; } go(true); } else if (a === "pause") go(!run); else if (a === "next") skip(1); else if (a === "prev") skip(-1); else if (a === "more") more(); else if (a === "place") room();
+        if (a === "close") { if (inRoom) inRoom.end(); else close(); } else if (a === "start") (SXBody.screenOld(scr, Date.now()) ? health : ready)(); else if (a === "asked") asked(); else if (a === "cleared") { scr.at = Date.now(); put("gm_private_body", scr); ready(); } else if (a === "begin") start(); else if (a === "hurt") hurt(); else if (a === "skipmove") { gone[gmCoachAt(P, t).id] = 1; b.parentNode.remove(); if (gmCoachAt(P, t).k === "warm") { close(); return; } go(true); } else if (a === "pause") go(!run); else if (a === "next") skip(1); else if (a === "prev") skip(-1); else if (a === "more") more(); else if (a === "place") room();
         else if (a === "do") { only = null; live = null; getting = ""; stage.hidden = true; snd.hush(); run = false; awake(false); SXThings.withdraw("workout"); P = null; (SXBody.screenOld(scr, Date.now()) ? health : ready)(); }
         else if (a === "turn") { view = view === "a" ? "b" : "a"; q(".co-turn span").textContent = view === "b" ? "Turn back" : MV[gmCoachAt(P, t).id].view2; paint(); }
         else if (a === "snd") { snd.hush(); snd.mode = snd.mode === "voice" ? "tones" : snd.mode === "tones" ? "off" : "voice"; keep(); sndBtn(); if (window.gmToast) gmToast("Sound: " + SND[snd.mode]); }
@@ -18114,17 +18133,19 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         if (!drag || e.pointerId !== drag.id) return; if (Math.abs(drag.x - e.clientX) + Math.abs(drag.y - e.clientY) > 8) drag.moved = true;
         if (live) { view3.turn(e.clientX - drag.lx, e.clientY - drag.ly); if (drag.moved && !w.turned) { w.turned = 1; keep(); note(""); } if (!run) paint(); } else { drag.at = Math.max(0, Math.min(1, drag.from + (drag.x - e.clientX) / Math.max(160, innerWidth * 0.5))); if (drag.moved) { shot(gmCoachAt(P, t).id, "b", tier); shot(gmCoachAt(P, t).id, "turn", tier); } } drag.lx = e.clientX; drag.ly = e.clientY;
       });
-      var up = function (ev) { delete two[ev.pointerId]; spread = 0; if (!drag || ev.pointerId !== drag.id) return; if (drag.moved) { if (!live) view = drag.at > 0.5 ? "b" : "a"; } else if (P && ev.type === "pointerup") go(!run); drag = null; }; o.addEventListener("pointerup", up); o.addEventListener("pointercancel", up);
+      var up = function (ev) { delete two[ev.pointerId]; spread = 0; if (!drag || ev.pointerId !== drag.id) return; if (drag.moved) { if (!live) view = drag.at > 0.5 ? "b" : "a"; } else if (P && ev.type === "pointerup" && !inRoom) go(!run); drag = null; }; o.addEventListener("pointerup", up); o.addEventListener("pointercancel", up);
       o.addEventListener("wheel", function (e) { if (live && e.target.closest(".co-st")) { e.preventDefault(); view3.zoom(e.deltaY > 0 ? 1.06 : 0.94); if (!run) paint(); } }, { passive: false });
       document.addEventListener("keydown", key, true); document.addEventListener("visibilitychange", vis); window.addEventListener("popstate", pop);
       try { history.pushState({ gmCoach: 1 }, ""); pushed = true; } catch (e) {}
       C = window.gmCoach.now = { close: close, start: start, tick: tick, at: function () { return P ? gmCoachAt(P, t) : null; }, plan: function () { return P; }, seek: seek, tier: tier, slow: function () { return slow; }, time: function () { return t; } };
+      SXImmersive.askRoom().then(function () { if (o.isConnected) buttons(); });
       if (only) start(); else home(); o.focus();
     };
     try { if (/^#workout\b/.test(location.hash)) setTimeout(function () { history.replaceState(null, "", location.pathname + location.search); gmCoach(); }, 900); } catch (e) {}
   })();
 
   // The live figure, full screen; placing him in the room is one tap further, where the phone can do it (shared/immersive.js)
+  try { if (navigator.xr) SXImmersive.askRoom(); } catch (e) {}   // asked once, early and silently, so the first tap already knows
   window.gmInYourRoom = function (id) { if (window.gmCoachShow) gmCoachShow(id, true); };
 
   function guideCard(g) {
