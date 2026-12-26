@@ -139,7 +139,7 @@ ends with queue item `own-origin-hosting`.
 | Environment variables with the product prefix | 74 names in 139 files | a person's `.env` must keep working |
 | The local host name `*.localhost`, container paths under `/etc` and `/var/lib`, image names | 113, 9 and 7 files | running estates, volumes and pins |
 | Storage keys and the service-worker cache name | `guiding-map/` | a changed key reads as lost data |
-| Store package id (from `SITE_DOMAIN`) and calendar UIDs | `governance/oskit.py`, `guiding-map/ops.js` | a new id is a new app; a new UID doubles every calendar entry |
+| Store package id (from `APP_ID_PREFIX`, neutral on purpose) and calendar UIDs | `governance/oskit.py`, `guiding-map/ops.js` | a new id is a new app; a new UID doubles every calendar entry |
 
 So the package id is chosen once, before the first store upload, and never follows a later rename.
 
