@@ -85,8 +85,8 @@ export async function make(canvas, W, H, base, scale = 1) {
    // out of the dark: each point drifts in from far away
    float g=clamp(uGather*1.7-rn.x*.7,0.,1.);g=1.-pow(1.-g,3.);float an=rn.y*6.283+uT*.05;vec3 far=vec3(cos(an)*(1.2+rn.w*5.),.1+rn.z*3.4,sin(an)*(1.2+rn.w*5.));far+=.25*vec3(sin(uT*.4+rn.x*20.),cos(uT*.33+rn.y*20.),sin(uT*.27+rn.z*20.));
    // what a person is made of: one cell that divides, then the long thread of life
-   vec3 q0=normalize(rn.zxw*2.-1.+.001),bt=step(.5,fract(rn.xyz*vec3(7.,11.,13.)))*2.-1.,dv=smoothstep(vec3(0.,1.,2.),vec3(1.,2.,3.),vec3(uCell));float cr=.128*pow(.80,dv.x+dv.y+dv.z)*(1.+.03*sin(uT*5.));float ca=uT*.5;
-   vec3 off=vec3(bt.x*dv.x,bt.y*dv.y,bt.z*dv.z)*.092;vec3 cell=off+q0*cr*(rn.x<.16?.34*rn.y:.96+.04*rn.y);cell.xz=mat2(cos(ca),-sin(ca),sin(ca),cos(ca))*cell.xz;cell+=vec3(0.,1.27,.06);
+   vec3 r2=fract(rn.wzy*vec3(191.7,157.3,173.1)+rn.yxz*13.7),bt=step(.5,fract(rn.wxy*vec3(229.,231.,237.)+r2.zxy*3.))*2.-1.;float cz=r2.x*2.-1.,ca0=r2.y*6.2832,nuc=step(r2.z,.13);vec3 q0=vec3(sqrt(max(0.,1.-cz*cz))*vec2(cos(ca0),sin(ca0)),cz).xzy;vec3 dv=smoothstep(vec3(0.,1.,2.),vec3(1.,2.,3.),vec3(uCell));float cr=.128*pow(.80,dv.x+dv.y+dv.z)*(1.+.03*sin(uT*5.));float ca=uT*.5;
+   vec3 off=vec3(bt.x*dv.x,bt.y*dv.y,bt.z*dv.z)*.092;vec3 cell=off+q0*cr*(nuc>.5?.30*pow(rn.y,.4):.96+.04*rn.y);cell.xz=mat2(cos(ca),-sin(ca),sin(ca),cos(ca))*cell.xz;cell+=vec3(0.,1.27,.06);
    float hy=rn.y*3.3-1.65,tw0=hy*4.1+uT*.9,rl=.30;vec3 dna;if(rn.x<.62){float sd=rn.x<.31?0.:3.14159;dna=vec3(cos(tw0+sd)*rl,hy,sin(tw0+sd)*rl)+q0*.022;}else{float ry=(floor(rn.y*30.)+.5)/30.*3.3-1.65,ta=ry*4.1+uT*.9,k=(rn.x-.62)/.38*2.-1.;dna=vec3(cos(ta)*rl*k,ry,sin(ta)*rl*k)+q0*.010;}dna.y+=1.22;dna.xy=mat2(.966,-.259,.259,.966)*(dna.xy-vec2(0.,1.22))+vec2(0.,1.22);
    float dd=clamp(uDna*1.6-.6*rn.z,0.,1.);dd=dd*dd*(3.-2.*dd);float loose=step(.90,rn.w);vec3 seed=mix(mix(cell,dna,dd)+sin(dd*3.14159)*.35*q0,far,loose);far=mix(seed,far,.55*sin(g*3.14159));
    vec3 p=mix(far,h,g);p.xz=mat2(cos((1.-g)*g*3.),-sin((1.-g)*g*3.),sin((1.-g)*g*3.),cos((1.-g)*g*3.))*p.xz;
@@ -96,7 +96,7 @@ export async function make(canvas, W, H, base, scale = 1) {
    vec3 ax=uHole-h,q=h+ax*a+vec3(0.,5.*sin(a*3.1416),4.*sin(a*3.1416));float tw=a*9.+rn.y*6.283+uT*.5,rad=(.12+1.5*rn.x*rn.x)*sin(min(a*1.25,1.)*3.1416)+a*a*(2.+3.*rn.x);q+=vec3(cos(tw),sin(tw)*.6,sin(tw))*rad;
    p=mix(p,q,step(1e-5,a));
    vec3 vd=normalize(cameraPosition-p);float fr=pow(1.-abs(dot(vd,nor)),2.2),lit=.10+1.25*fr+.35*max(0.,dot(nor,normalize(vec3(-.5,.7,-.6))));
-   lit=mix(lit,.55+rn.x,a*step(1e-5,a));lit=mix(lit,mix(rn.x<.16?.10:.05+.16*pow(1.-abs(dot(vd,q0)),2.),(rn.x<.62?.30:.20),dd)*(loose>.5?1.6:1.)*(.6+.8*rn.z),1.-g);float tk=.55+.45*sin(uT*(1.5+3.*rn.x)+rn.y*40.);
+   lit=mix(lit,.55+rn.x,a*step(1e-5,a));lit=mix(lit,mix(nuc>.5?.08:.03+.12*pow(1.-abs(dot(vd,q0)),2.),(rn.x<.62?.30:.20),dd)*(loose>.5?1.6:1.)*(.6+.8*rn.z),1.-g);float tk=.55+.45*sin(uT*(1.5+3.*rn.x)+rn.y*40.);
    vec3 warm=mix(vec3(1.,.46,.14),vec3(1.,.80,.50),fr*.8+rn.x*.2),cold=vec3(.30,.56,1.15);vec3 c=mix(warm,cold,smoothstep(.12,.7,a));c=mix(c,rn.x<.62?vec3(1.,.66,.32):(fract(floor(rn.y*30.)*.37)<.5?vec3(1.,.40,.16):vec3(.36,.72,1.1)),(1.-g)*dd*(1.-loose));
    float ch=exp(-dot(h-vec3(0.,1.27,.08),h-vec3(0.,1.27,.08))*16.);c+=warm*ch*uBeat*2.6;
    float gone=stay>.5?1.:1.;c*=lit*tk*uGain*uFade*gone*(.55+.45*g)*(a>.985?0.:1.)*(1.+2.2*sin(bk*3.1416)*step(1e-5,a));
