@@ -12582,6 +12582,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "html body .gm-thought-shuffle{display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;flex:0 0 44px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none!important;color:var(--muted);cursor:pointer;transition:background-color .15s ease,color .15s ease,transform .12s ease}"
       + "@media (hover:hover){html body .gm-thought-shuffle:hover{background:var(--cardAlt);color:var(--text)}}html body .gm-thought-shuffle:active{transform:rotate(-12deg) scale(.94)}"
       + ".gm-thought-shuffle:focus-visible{outline:2px solid currentColor;outline-offset:-4px;color:var(--text)}"
+      + "@media (max-height:700px) and (max-width:600px){.gm-thought{position:relative;padding:10px 16px!important;margin-bottom:8px!important}.gm-thought>div{position:absolute;top:4px;right:4px;margin:0!important}.gm-thought>div>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.gm-thought blockquote{padding-right:40px;line-height:1.42!important}.gm-thought figcaption{margin-top:4px!important}}"   // a short phone: the one action stays in view
       + ".gm-thought-in blockquote,.gm-thought-in figcaption{animation:gmrise .32s cubic-bezier(.2,.8,.2,1) both}"
       + "@media (prefers-reduced-motion:reduce){.gm-thought-in blockquote,.gm-thought-in figcaption{animation:none}.gm-thought-shuffle:active{transform:none}}"
       + ".gm-greet p{font-size:13px;color:var(--muted);margin-top:3px}"
@@ -17923,7 +17924,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + ".gs-cards{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0}"
       + ".gs-cards .gs{padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card)}"
       + ".gs-card .gs-fig{max-width:240px;margin-bottom:6px}.gs-card .gs-fig.gm-mv-box{max-width:420px;margin-inline:auto;width:100%}.gm-stage.gm-mv-on{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(75% 60% at 50% 38%,#56627a 0%,#2a3142 52%,#121620 100%)}.gm-mv{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain}.gm-mv-say{position:absolute;inset-inline-end:14px;top:12px;font-size:15px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}#sections .gm-mv-feel{margin:8px 0;font-size:14px;line-height:1.45;color:var(--muted)}"
-      + ".gm-watch,.gm-room{display:block;margin:4px auto 0;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}"
+      + ".gm-watch,.gm-room{display:block;margin:4px auto 0;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}"
       + ".gm-watch:hover,.gm-room:hover{color:var(--text)}.gm-watch[aria-pressed=true]{color:var(--text);border-color:rgba(138,180,248,.6)}.gm-watch:focus-visible,.gm-room:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + "@media (prefers-reduced-motion:reduce){.gm-watch{display:none}}"
       + ".gs-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}"
