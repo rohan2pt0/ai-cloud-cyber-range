@@ -44,6 +44,30 @@
     "USD",
     "VRM 1.0 bone names"
    ]
+  },
+  {
+   "id": "athlete-row",
+   "files": [
+    "guiding-map/moves/3d/athlete-row.glb"
+   ],
+   "licence": "CC0-1.0 body (MakeHuman), our own motion",
+   "made_by": "tools/figures/export3d.py",
+   "standard": [
+    "glTF 2.0",
+    "VRM 1.0 bone names"
+   ]
+  },
+  {
+   "id": "athlete-press",
+   "files": [
+    "guiding-map/moves/3d/athlete-press.glb"
+   ],
+   "licence": "CC0-1.0 body (MakeHuman), our own motion",
+   "made_by": "tools/figures/export3d.py",
+   "standard": [
+    "glTF 2.0",
+    "VRM 1.0 bone names"
+   ]
   }
  ],
  "rails": [
@@ -74,7 +98,7 @@
   {
    "id": "ar",
    "speaks": "AR Quick Look (.usdz) and Scene Viewer (.glb)",
-   "now": "live: In your room, in the strength guide",
+   "now": "live: In your room, in the strength guide and the full-screen view; where a device has no viewer he still turns under a finger",
    "needs": "nothing",
    "when": "now",
    "queue": null
@@ -148,8 +172,8 @@
   {
    "name": "three",
    "licence": "MIT",
-   "use": "the headset scene",
-   "ships": false
+   "use": "the live athlete (moves/3d/view.js, fetched only when a move is opened), and later the headset scene",
+   "ships": true
   },
   {
    "name": "@pixiv/three-vrm",

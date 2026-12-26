@@ -7,7 +7,7 @@
 Three shared parts, so nothing about a moving body or a 3D scene is written twice.
 
 - **`guiding-map/shared/body.js` (`SXBody`)**: what each exercise needs and loads, who should ask a doctor first, what to check before every workout, when to stop, and one record of what was done.
-- **`guiding-map/shared/immersive.js` (`SXImmersive`)**: what a device can show, sound that sits under the person's music, a real 3D model placed in their room, and the hand-over to a headset scene.
+- **`guiding-map/shared/immersive.js` (`SXImmersive`)**: what a device can show, sound that sits under the person's music, a real 3D model placed in their room, and the hand-over to a headset scene. The athlete on the screen is that same 3D model, drawn afresh for every frame (`tools/figures/view3d.js`), so he moves without a stutter and turns under a finger. It is fetched only when a move is opened; the pictures stand in where 3D cannot run.
 - **`guiding-map/shared/things.js` (`SXThings`)**: one way in and out for any other device: a remote, a mirror, a home hub, a camera that reads a hand, something built at home.
 - **`governance/immersive.json`**: the open standard behind each link, what each still needs, when to add which open-source part, and the source of every safety rule.
 

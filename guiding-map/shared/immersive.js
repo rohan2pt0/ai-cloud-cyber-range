@@ -1,6 +1,6 @@
 /* SecuRAX shared immersive engine (owner 2026-12-26: "a dedicated engine for immersive reality ... XR, VR, AR"; reuse-first, amoeba).
    One place for what every app needs to show something real: what this device can do, how much picture it can carry, sound that sits under the
-   person's music, and a real 3D model placed in their room by the viewer their phone already has. No library ships in the app for it.
+   person's music, and a real 3D model placed in their room by the viewer their phone already has. The one 3D library (three.js, in moves/3d/view.js) is fetched only when a move is opened.
 
    The rails for more, each on an open standard, so nothing is rebuilt when a headset arrives (governance/immersive.json says when, and which
    vetted open-source part to add then):
@@ -28,28 +28,40 @@
     try { var a = doc.createElement("a"); if (a.relList && a.relList.supports && a.relList.supports("ar")) return "quicklook"; } catch (e) {}
     return /Android/.test(ua) && /Chrome\/\d/.test(ua) && !/; wv\)/.test(ua) ? "scene" : "";
   };
-  I.MODELS = { squat: "moves/3d/athlete-squat", pushup: "moves/3d/athlete-pushup", plank: "moves/3d/athlete-plank" };
+  I.MODELS = { squat: "moves/3d/athlete-squat", pushup: "moves/3d/athlete-pushup", plank: "moves/3d/athlete-plank", row: "moves/3d/athlete-row", press: "moves/3d/athlete-press" };
+  I.NO_USDZ = ["row", "press"];   // the band is a shape that changes, and Apple's viewer has no file for it yet
   // The address each viewer opens. Only a public model file is named: no person, no data, no question mark of ours. Pure.
   I.arLink = function (kind, base, title, back) {
     if (kind === "quicklook") return base + ".usdz#allowsContentScaling=0";
-    if (kind === "scene") return "intent://arvr.google.com/scene-viewer/1.0?file=" + encodeURIComponent(base + ".glb") + "&mode=ar_preferred&resizable=false&title=" + encodeURIComponent(title || "") + "#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;" + (back ? "S.browser_fallback_url=" + encodeURIComponent(back) + ";" : "") + "end;";
+    if (kind === "scene") return "intent://arvr.google.com/scene-viewer/1.2?file=" + encodeURIComponent(base + ".glb") + "&mode=ar_preferred&resizable=false&title=" + encodeURIComponent(title || "") + "#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;" + (back ? "S.browser_fallback_url=" + encodeURIComponent(back) + ";" : "") + "end;";
     return "";
   };
-  I.place = function (id, title) {
-    var k = I.ar(), m = I.MODELS[id]; if (!k || !m) return false; var a = document.createElement("a"); a.href = I.arLink(k, new URL(m, location.origin + location.pathname).href, title, location.origin + location.pathname);
-    if (k === "quicklook") { a.rel = "ar"; a.appendChild(document.createElement("img")); }   // Safari opens the viewer only for a link that holds a picture
-    a.style.display = "none"; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1000); return true;
+  I.canPlace = function (id) { var k = I.ar(); return !!(k && I.MODELS[id] && !(k === "quicklook" && I.NO_USDZ.indexOf(id) >= 0)); };
+  // failed(): the viewer did not take over within a moment, so the person is told and never left looking at nothing.
+  I.place = function (id, title, failed) {
+    if (!I.canPlace(id)) return false; var k = I.ar(), m = I.MODELS[id], page = location.origin + location.pathname, a = document.createElement("a"), left = false, away = function () { left = true; };
+    a.href = I.arLink(k, new URL(m, page).href, title, page + "#no-ar"); if (k === "quicklook") { a.rel = "ar"; a.appendChild(document.createElement("img")); }   // Safari opens the viewer only for a link that holds a picture
+    document.addEventListener("visibilitychange", away); window.addEventListener("blur", away); a.click();
+    setTimeout(function () { document.removeEventListener("visibilitychange", away); window.removeEventListener("blur", away); var sent = location.hash === "#no-ar"; if (sent) try { history.back(); } catch (e) {} if (failed && (sent || (!left && !document.hidden))) failed(k); }, 3500); return true;
+  };
+  // The live figure: one drawing surface for a whole session (tools/figures/view3d.js), fetched once. Resolves to null where it cannot run.
+  var lib = null;
+  I.can3D = function () { try { return !!window.WebGL2RenderingContext && /^http/.test(location.protocol); } catch (e) { return false; } };
+  I.stage = function (canvas, tier) {
+    if (!I.can3D()) return Promise.resolve(null); if (canvas.sx3d) return Promise.resolve(canvas.sx3d);
+    lib = lib || new Promise(function (yes, no) { var s = document.createElement("script"); s.src = "moves/3d/view.js"; s.onload = yes; s.onerror = function () { lib = null; no(new Error("no 3D")); }; document.head.appendChild(s); });
+    return lib.then(function () { return canvas.sx3d || (canvas.sx3d = window.SXView3D(canvas, tier)); }).catch(function () { return null; });
   };
 
   // A headset or a see-through phone session, where the browser offers one. Never asks for permission by itself.
   I.xr = function () { var x = navigator.xr, ask = function (m) { return x && x.isSessionSupported ? x.isSessionSupported(m).catch(function () { return false; }) : Promise.resolve(false); }; return Promise.all([ask("immersive-vr"), ask("immersive-ar")]).then(function (r) { return { vr: !!r[0], ar: !!r[1] }; }); };
   // One moment of a workout (gmCoachAt) for any 3D scene: which file, which clip, how far into it, and what to say. Pure.
-  I.PACE = { squat: [3, 0.5, 2, 0.5], pushup: [3, 0.5, 2, 0.5], plank: [4, 0, 4, 0] };
+  I.PACE = { squat: [3, 0.5, 2, 0.5], pushup: [3, 0.5, 2, 0.5], plank: [4, 0, 4, 0], row: [2, 0.5, 3, 0.5], press: [2, 0.5, 3, 0.5] };
   I.frame = function (A) {
     var p = I.PACE[A.id], t = 0; if (!p || !I.MODELS[A.id]) return null;
     // u is where the body is: 0 at the start pose, 1 at the end; the clip eases the same way, so its time is the eased curve read backwards
     var u = Math.max(0, Math.min(1, A.u || 0)), lo = 0, hi = 1; for (var i = 0; i < 20; i++) { var x = (lo + hi) / 2; if (x * x * (3 - 2 * x) < u) lo = x; else hi = x; } t = lo * p[0];
-    return { model: I.MODELS[A.id] + ".glb", clip: A.id, time: Math.round(t * 1000) / 1000, step: A.k, words: A.cue, count: A.big, of: A.of || "", tip: A.tip };
+    return { model: I.MODELS[A.id] + ".glb", clip: A.id, time: Math.round(t * 1e5) / 1e5, act: A.act || "", amp: A.amp || 0, step: A.k, words: A.cue, count: A.big, of: A.of || "", tip: A.tip };
   };
 
   // Sound made on the device, no files. It is ambient, so the person's own music goes on; a tone follows an effort for as long as it lasts.

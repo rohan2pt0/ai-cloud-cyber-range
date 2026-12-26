@@ -3,15 +3,17 @@
     python export3d.py EXERCISE OUT       writes OUT/athlete-EXERCISE.glb (Android, WebXR, every engine) and .usdz (iPhone, iPad, Vision Pro)
 
 Open standards only: glTF 2.0 and USD, metres, Y up in the file, life size. The bones carry the VRM 1.0 humanoid names, so another avatar can do the
-same motion and this body can do another's. The moves that need a band are not exported yet: the band is drawn per picture, not a skinned part.
+same motion and this body can do another's. The band is its own part, shaped at nine moments of the pull and blended between them (glTF morph targets);
+Apple's viewer does not take that from this exporter, so the two band moves have no .usdz.
 """
 import os
 import sys
 
 sys.path.insert(0, ".")
 import bpy
-from pose import Rig, paint, pose, skin, use
+from pose import Rig, bandage, paint, pose, skin, use
 from scene import boot, prepare
+from scene import mat as stuff
 
 VRM = {"pelvis": "hips", "spine_01": "spine", "spine_02": "chest", "spine_03": "upperChest", "neck_01": "neck", "head": "head"}
 for c, side in (("l", "left"), ("r", "right")):
@@ -24,7 +26,7 @@ for c, side in (("l", "left"), ("r", "right")):
     VRM |= {f"thumb_0{i}_{c}": side + "Thumb" + n for i, n in ((1, "Metacarpal"), (2, "Proximal"), (3, "Distal"))}
 
 # seconds down, held, up, held: the coach's own slow count
-PACE = {"pushup": (3, 0.5, 2, 0.5), "squat": (3, 0.5, 2, 0.5), "plank": (4, 0, 4, 0)}
+PACE = {"pushup": (3, 0.5, 2, 0.5), "squat": (3, 0.5, 2, 0.5), "plank": (4, 0, 4, 0), "row": (2, 0.5, 3, 0.5), "press": (2, 0.5, 3, 0.5)}
 FPS, STEP, TEX = 24, 4, 1024
 ex, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
@@ -75,6 +77,36 @@ o.data.materials.append(plain)
 
 # One slow repetition, keyed bone by bone
 R = Rig(rig)
+band, SHAPES = None, 9
+if ex in ("row", "press"):
+    red, _ = stuff("band", (0.80, 0.16, 0.05), 0.45, 0, 0.3)
+    looks = []
+    for i in range(SHAPES):
+        pose(R, ex, i / (SHAPES - 1))
+        bandage(R, ex, red)
+        parts = [x for x in bpy.data.objects if x.type == "CURVE"]
+        verts, faces = [], []
+        for c in parts:
+            e = c.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            me = e.to_mesh()
+            faces += [[v + len(verts) for v in p.vertices] for p in me.polygons]
+            verts += [e.matrix_world @ v.co for v in me.vertices]
+            e.to_mesh_clear()
+        looks.append((verts, faces))
+    for c in [x for x in bpy.data.objects if x.type == "CURVE"]:
+        bpy.data.objects.remove(c)
+    me = bpy.data.meshes.new("band")
+    me.from_pydata(looks[0][0], [], looks[0][1])
+    me.materials.append(red)
+    for p in me.polygons:
+        p.use_smooth = True
+    band = bpy.data.objects.new("band", me)
+    bpy.context.collection.objects.link(band)
+    band.shape_key_add(name="rest")
+    for i, (vs, _) in enumerate(looks[1:], 1):
+        k = band.shape_key_add(name=f"pull{i}")
+        for d, v in zip(k.data, vs, strict=True):
+            d.co = v
 rig.rotation_mode = "QUATERNION"
 down, h1, up, h2 = PACE[ex]
 last, was = round((down + h1 + up + h2) * FPS), {}
@@ -91,6 +123,12 @@ for f in [*range(0, last, STEP), last]:
         was[b.name] = b.rotation_quaternion.copy()
         b.keyframe_insert("rotation_quaternion", frame=f)
         b.keyframe_insert("location", frame=f)
+    if band:
+        at = k * k * (3 - 2 * k) * (SHAPES - 1)
+        for i in range(1, SHAPES):
+            kb = band.data.shape_keys.key_blocks[f"pull{i}"]
+            kb.value = max(0.0, 1 - abs(at - i))
+            kb.keyframe_insert("value", frame=f)
     rig.keyframe_insert("location", frame=f)
     rig.keyframe_insert("rotation_quaternion", frame=f)
 for b in rig.data.bones:
@@ -99,11 +137,13 @@ for b in rig.data.bones:
 if rig.animation_data and rig.animation_data.action:
     rig.animation_data.action.name = ex
 bpy.ops.object.select_all(action="DESELECT")
-for ob in (o, rig):
-    ob.select_set(True)
+for ob in (o, rig, band):
+    if ob:
+        ob.select_set(True)
 name = os.path.abspath(f"{out}/athlete-{ex}")
 bpy.ops.export_scene.gltf(filepath=name + ".glb", export_format="GLB", use_selection=True, export_image_format="JPEG", export_jpeg_quality=82, export_optimize_animation_size=True, export_attributes=False)  # fmt: skip
-bpy.ops.wm.usd_export(filepath=name + ".usdz", selected_objects_only=True, export_animation=True, export_armatures=True, export_materials=True, generate_preview_surface=True, convert_orientation=True, export_global_forward_selection="NEGATIVE_Z", export_global_up_selection="Y")  # fmt: skip
+if not band:
+    bpy.ops.wm.usd_export(filepath=name + ".usdz", selected_objects_only=True, export_animation=True, export_armatures=True, export_materials=True, generate_preview_surface=True, convert_orientation=True, export_global_forward_selection="NEGATIVE_Z", export_global_up_selection="Y")  # fmt: skip
 os.remove(img.filepath_raw)
-for e in ("glb", "usdz"):
+for e in ("glb",) if band else ("glb", "usdz"):
     print(name, e, os.path.getsize(f"{name}.{e}") // 1024, "KB")

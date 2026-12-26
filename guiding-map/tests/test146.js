@@ -77,18 +77,16 @@ setTimeout(() => {
   }
   ok("plank breathes (moves 1-2 units)", Math.abs(J(frame("plank", 0).f).hip[1] - J(frame("plank", 1).f).hip[1]) > 0.2);
   ok("plank counts down", parseInt(txt("plank", 0)) === 45 && parseInt(txt("plank", 10)) === 35, txt("plank", 10));
-  // click behaviour
-  const c0 = cards[0], c1 = cards[1], b0 = c0.querySelector(".gm-watch"), b1 = c1.querySelector(".gm-watch");
-  const stage = c => c.querySelector(".gs-fig");
-  ok("before: the pair", stage(c0).querySelectorAll("g.gm-fig-frame").length === 2);
+  // Watch opens the full-screen coach on that move (owner 2026-12-26: "it doesn't open in full screen, no audio and instructions")
+  const c0 = cards[0], b0 = c0.querySelector(".gm-watch"), pair = c0.querySelector(".gs-fig").innerHTML, D = b0.ownerDocument, W = D.defaultView;
   b0.click();
-  ok("click: aria-pressed true and Stop label", b0.getAttribute("aria-pressed") === "true" && /■ Stop/.test(b0.textContent));
-  ok("click: single figure in place of the pair", stage(c0).querySelectorAll("g.gm-fig-frame").length === 1 && stage(c0).querySelectorAll("svg").length === 1);
-  b1.click();
-  ok("second card plays", b1.getAttribute("aria-pressed") === "true" && stage(c1).querySelectorAll("g.gm-fig-frame").length === 1);
-  ok("first card stopped, pair restored", b0.getAttribute("aria-pressed") === "false" && stage(c0).querySelectorAll("g.gm-fig-frame").length === 2);
-  b1.click();
-  ok("click again restores the pair", b1.getAttribute("aria-pressed") === "false" && stage(c1).querySelectorAll("g.gm-fig-frame").length === 2 && /▶ Watch/.test(b1.textContent));
+  const full = D.getElementById("gmCoach"), at = W.gmCoach.now.at();
+  ok("Watch opens full screen, on that move", !!full && full.getAttribute("role") === "dialog" && at.id === b0.getAttribute("data-fig"), at && at.id);
+  ok("it starts in the movement, with its instruction and its count", at.k === "work" && !!full.querySelector(".co-cue").textContent && /of \d+/.test(full.querySelector(".co-big").textContent), full.querySelector(".co-big").textContent);
+  ok("it offers to do it together", !!full.querySelector('[data-co="do"]'));
+  ok("the card behind keeps its pair of pictures", c0.querySelector(".gs-fig").innerHTML === pair);
+  W.gmCoach.now.close();
+  ok("it closes", !D.getElementById("gmCoach"));
   // reduced motion
   domR.window.goTab("guide");
   const cr = strengthCard(domR.window);

@@ -18,3 +18,7 @@ To make them again, or add a move:
 
 A new move is one branch in `pose()` (where the hands, feet and hips are at 0 and at 1), one camera in `CAM`, a second in `SECOND` in `shot.py`, one glow mask in `paint()`,
 and one line in `MOVES` in `guiding-map/ops.js`. `ground()` measures that hands, feet and seat touch the floor.
+
+## The live figure
+
+`view3d.js` is the source of `guiding-map/moves/3d/view.js`; its first lines hold the build command. `smooth.js` plays every move through the app's own clock in a real browser and reports the largest step any joint takes between two frames.

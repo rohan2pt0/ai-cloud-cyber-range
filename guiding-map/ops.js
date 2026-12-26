@@ -8866,35 +8866,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (T.secs) q.hip = [q.hip[0], q.hip[1] - 1.2 * (0.5 - 0.5 * Math.cos(t * Math.PI / 2))];   // a slow breath, 4 s round
     return gmFigSvg(P) + gmFigFrame(P, q, "play", 70, label) + '</svg>';
   };
-  var gmWatchNow = null;
-  function gmWatchStop() {
-    var s = gmWatchNow; if (!s) return; gmWatchNow = null;
-    if (s.raf) cancelAnimationFrame(s.raf);
-    if (s.io) s.io.disconnect();
-    if (s.vis) document.removeEventListener("visibilitychange", s.vis);
-    s.stage.innerHTML = s.pair; s.btn.setAttribute("aria-pressed", "false"); s.btn.textContent = "▶ Watch";
-  }
-  window.gmWatchStop = gmWatchStop;
-  window.gmWatch = function (btn) {
-    var was = gmWatchNow && gmWatchNow.btn === btn; gmWatchStop(); if (was) return;
-    var id = btn.getAttribute("data-fig"), stage = btn.parentNode && btn.parentNode.querySelector(".gm-stage");
-    if (!stage || !TEMPO[id]) return;
-    var mv = stage.querySelector("canvas.gm-mv");
-    if (mv) { var on = btn.getAttribute("aria-pressed") === "true"; document.querySelectorAll("canvas.gm-mv").forEach(function (c) { if (c._raf) { mvStop(c, true); mvLabel(c.parentNode, false); } }); if (!on) { mvLabel(stage, true); mvPlay(mv); } return; }
-    var s = gmWatchNow = { btn: btn, stage: stage, pair: stage.innerHTML, id: id };
-    btn.setAttribute("aria-pressed", "true"); btn.textContent = "■ Stop"; stage.innerHTML = gmFigureFrame(id, 0);
-    if (navigator.webdriver || /jsdom/i.test(navigator.userAgent || "")) return;   // automated pages get the still first frame; tests call gmFigureFrame
-    s.vis = function () { if (document.hidden) gmWatchStop(); }; document.addEventListener("visibilitychange", s.vis);
-    if (window.IntersectionObserver) { s.io = new IntersectionObserver(function (en) { if (en.length && !en[en.length - 1].isIntersecting) gmWatchStop(); }); s.io.observe(stage); }
-    var t0 = null;
-    var tick = function (now) {
-      if (gmWatchNow !== s) return;
-      if (t0 === null) t0 = now;
-      stage.innerHTML = gmFigureFrame(id, (now - t0) / 1000);
-      s.raf = requestAnimationFrame(tick);
-    };
-    s.raf = requestAnimationFrame(tick);
-  };
+  // Watch opens the move full screen, with the voice, the words and the turning (owner 2026-12-26: "after I click watch it doesn't open in full screen").
+  window.gmWatch = function (btn) { var id = btn.getAttribute("data-fig"); if (TEMPO[id] && window.gmCoachShow) gmCoachShow(id); };
   /* ── 48b-3. The living figure (owner 2026-12-26: "something realistic, a Hollywood style masterpiece"). A sculpted athlete does the move
      and the muscles it should be felt in glow as they work: the one thing a drawing could not teach. Each move is one picture of 22 film
      frames (moves/ID.webp, made by tools/figures/, body from MakeHuman's public-domain model), fetched only when its card is on screen and
@@ -8940,7 +8913,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         var stage = e.target, id = stage.getAttribute("data-mv"), c = stage.querySelector("canvas.gm-mv");
         if (!e.isIntersecting) { if (c && c._raf) { mvStop(c, true); mvLabel(stage, false); } return; }
         if (c || stage._asked) { return; } stage._asked = true;
-        var im = IMG[id] = IMG[id] || new Image(), go = function () { if (!stage.isConnected || stage.querySelector("canvas.gm-mv") || (gmWatchNow && gmWatchNow.stage === stage)) return; var k = gmMoveReady(stage, id, im), T = TEMPO[id]; if (k && gmWatchAllowed() && !navigator.webdriver) mvPlay(k, T.secs ? 4 : T.down + T.up + 2 * T.hold); };
+        var im = IMG[id] = IMG[id] || new Image(), go = function () { if (!stage.isConnected || stage.querySelector("canvas.gm-mv")) return; var k = gmMoveReady(stage, id, im), T = TEMPO[id]; if (k && gmWatchAllowed() && !navigator.webdriver) mvPlay(k, T.secs ? 4 : T.down + T.up + 2 * T.hold); };
         if (im.complete && im.naturalWidth) go(); else { im.addEventListener("load", go, { once: true }); if (!im.src) { im.decoding = "async"; im.src = "moves/" + id + ".webp"; } }
       });
     }, { threshold: 0.35 });
@@ -9189,8 +9162,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var i = 0, S = P.steps; while (i < S.length - 1 && t >= S[i + 1].at) i++;
       var s = S[i], x = Math.max(0, t - s.at), m = MV[s.id], o = { i: i, k: s.k, id: s.id, round: s.round, n: s.n, left: Math.max(0, Math.ceil(s.s - x)), into: x, u: 0, big: "", cue: "", tip: "" };
       if (s.k === "done") { o.cue = "Done"; return o; }
-      if (s.k === "warm") { var w3 = s.s > 30 ? Math.min(2, Math.floor(x / 15)) : 0; o.big = String(o.left); o.cue = ["Small, easy squats", "March on the spot", "Roll your shoulders"][w3]; o.tip = "Breathe easily. Never hold your breath"; o.u = w3 ? 0 : 0.3 * (0.5 - 0.5 * Math.cos(x * Math.PI * 2 / 5)) * Math.min(1, (w3 ? 0 : (s.s > 30 ? 15 : 20) - x)); return o; }
-      if (s.k === "cool") { o.big = String(o.left); o.cue = "Walk about slowly"; o.tip = x < 14 ? "Let each breath out go long" : "Sip some water"; return o; }
+      if (s.k === "warm") { var w3 = s.s > 30 ? Math.min(2, Math.floor(x / 15)) : 0; if (w3) { o.act = w3 === 1 ? "march" : "roll"; o.amp = ease(Math.min(x - 15 * w3, 15 * (w3 + 1) - x)); } o.big = String(o.left); o.cue = ["Small, easy squats", "March on the spot", "Roll your shoulders"][w3]; o.tip = "Breathe easily. Never hold your breath"; o.u = w3 ? 0 : 0.3 * (0.5 - 0.5 * Math.cos(x * Math.PI * 2 / 5)) * Math.min(1, (w3 ? 0 : (s.s > 30 ? 15 : 20) - x)); return o; }
+      if (s.k === "cool") { o.act = "march"; o.amp = 0.55 * ease(Math.min(x, s.s - x)); o.big = String(o.left); o.cue = "Walk about slowly"; o.tip = x < 14 ? "Let each breath out go long" : "Sip some water"; return o; }
       if (s.k !== "work") { o.big = String(o.left); o.cue = m.name; var tt = m.tips.concat("Too hard? " + m.easy); o.tip = tt[Math.min(tt.length - 1, Math.floor(x / Math.max(3.4, s.s / tt.length)))]; return o; }
       o.tip = m.tips[Math.floor(x / 9) % 3];
       if (!s.reps) { o.big = String(o.left); o.of = "seconds"; o.cue = Math.floor(x / 4) % 2 ? "Breathe out" : "Breathe in"; o.u = 0.5 - 0.5 * Math.cos(x * Math.PI / 4); return o; }
@@ -9216,7 +9189,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       else { if (tier === "lite") { var d0 = dims(id, "std"); s.w = d0.w; s.h = d0.h; } plain(url(id, v, tier)); } return s;
     }
 
-    var IC = { x: "M6 6l12 12M18 6L6 18", pause: "M8 5v14M16 5v14", play: "M8 5l11 7-11 7z", next: "M6 5l9 7-9 7zM18 5v14", prev: "M18 5l-9 7 9 7zM6 5v14", turn: "M4 12a8 4 0 0 1 16 0M20 12a8 4 0 0 1-9 4M14 13l-3 3 3 3", voice: "M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6", tones: "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z", off: "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4" };
+    var IC = { cube: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5", x: "M6 6l12 12M18 6L6 18", pause: "M8 5v14M16 5v14", play: "M8 5l11 7-11 7z", next: "M6 5l9 7-9 7zM18 5v14", prev: "M18 5l-9 7 9 7zM6 5v14", turn: "M4 12a8 4 0 0 1 16 0M20 12a8 4 0 0 1-9 4M14 13l-3 3 3 3", voice: "M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6", tones: "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z", off: "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4" };
     function ic(k) { return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="' + (k === "play" || k === "next" || k === "prev" ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + IC[k] + '"/></svg>'; }
     var SND = { voice: "Voice", tones: "Tones", off: "Silent" }, KIND = { two: ["One move", "The smallest version. It counts."], one: ["One round", "All five moves"], full: ["Three rounds", "The whole workout"] };
     function css() {
@@ -9224,7 +9197,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       st.textContent = "#gmCoach{position:fixed;inset:0;z-index:9998;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:radial-gradient(90% 55% at 50% 34%,#4d5a73 0%,#262d3d 48%,#0f131c 100%);color:#fff;font-family:var(--font-ui,inherit);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}"
         + "#gmCoach *{box-sizing:border-box}#gmCoach [hidden]{display:none!important}#gmCoach button{font:inherit;color:#fff;box-shadow:none;background:rgba(255,255,255,.13);border:0;border-radius:28px;min-height:52px;min-width:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}#gmCoach button:active{background:rgba(255,255,255,.26)}#gmCoach button:focus-visible{outline:3px solid #fff;outline-offset:2px}"
         + "#gmCoach .co-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}#gmCoach .co-ttl{text-align:center;min-width:0}#gmCoach .co-ttl b{display:block;font-size:20px;font-weight:600;line-height:1.2}#gmCoach .co-ttl span{font-size:15px;color:rgba(255,255,255,.8)}#gmCoach .co-bars{grid-column:1/-1;display:flex;gap:4px;height:5px}#gmCoach .co-bars i{flex:1;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}#gmCoach .co-bars i::after{content:'';display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--p,0));background:#fff}[dir=rtl] #gmCoach .co-bars i::after{transform-origin:100% 50%}"
-        + "#gmCoach .co-st{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:pan-y}#gmCoach canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}#gmCoach .co-turn,#gmCoach .co-more{position:absolute;z-index:1;top:12px;font-size:15px;padding:0 16px;min-height:48px}#gmCoach .co-turn{inset-inline-end:0}#gmCoach .co-more{inset-inline-start:0}#gmCoach .co-load{position:absolute;max-width:260px;text-align:center;font-size:16px;color:rgba(255,255,255,.8)}"
+        + "#gmCoach .co-st{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}#gmCoach canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}#gmCoach .co-turn,#gmCoach .co-more{position:absolute;z-index:1;top:12px;font-size:15px;padding:0 16px;min-height:48px}#gmCoach .co-turn{inset-inline-end:0}#gmCoach .co-more{inset-inline-start:0}#gmCoach .co-do{background:#fff;color:#141924;font-weight:600}#gmCoach canvas.co-live{position:absolute;inset:0 -14px;width:calc(100% + 28px);height:100%;max-width:none;max-height:none;touch-action:none}#gmCoach .co-place{position:absolute;z-index:1;top:68px;inset-inline-end:0;padding:0 16px;font-size:15px;min-height:48px}#gmCoach .co-note{position:absolute;z-index:1;bottom:0;left:8px;right:8px;margin:auto;width:fit-content;max-width:min(420px,calc(100% - 16px));background:rgba(15,19,28,.86);border-radius:18px;padding:12px 18px;font-size:16px;line-height:1.4;text-align:center}#gmCoach .co-load{position:absolute;max-width:260px;text-align:center;font-size:16px;color:rgba(255,255,255,.8)}"
         + "#gmCoach .co-say{text-align:center;min-height:216px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}#gmCoach .co-cue{font-size:clamp(26px,7.4vw,40px);font-weight:600;line-height:1.15}#gmCoach .co-big{font-size:clamp(68px,21vw,120px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}#gmCoach .co-big small{font-size:22px;font-weight:500;color:rgba(255,255,255,.8);margin-inline-start:8px}#gmCoach .co-tip{font-size:18px;line-height:1.35;color:rgba(255,255,255,.9);min-height:49px;display:flex;align-items:center}"
         + "#gmCoach .co-ph{width:min(260px,62vw);height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;margin:6px 0}#gmCoach .co-ph i{display:block;height:100%;background:#ff9a4d;transform-origin:0 50%;transform:scaleX(0)}"
         + "#gmCoach .co-ctl{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:12px}#gmCoach .co-ctl button{min-width:60px;min-height:60px;border-radius:50%}#gmCoach .co-ctl .co-main{min-width:84px;min-height:84px;background:#fff;color:#141924}"
@@ -9232,8 +9205,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + "#gmCoach .co-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#gmCoach .co-seg button{border-radius:5px;font-size:16px}#gmCoach .co-seg button:first-child{border-start-start-radius:26px;border-end-start-radius:26px}#gmCoach .co-seg button:last-child{border-start-end-radius:26px;border-end-end-radius:26px}#gmCoach .co-seg [aria-checked=true]{background:#fff;color:#141924}#gmCoach .co-go{min-height:60px!important;font-size:19px!important;font-weight:600!important;background:#fff!important;color:#141924!important;width:100%;flex:0 0 auto;position:sticky;bottom:0}"
         + "#gmCoach .co-box{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:2px solid currentColor;margin-inline-start:12px}#gmCoach [aria-checked=true] .co-box{background:#141924 url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E\")}#gmCoach .co-go:disabled{opacity:.4;cursor:default}#gmCoach .co-home>button:not(.co-go){width:100%;min-height:56px;flex:0 0 auto}#gmCoach .co-call{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:30px;background:#ffb4ab;color:#410002;font-size:19px;font-weight:600;text-decoration:none;flex:0 0 auto}"
         + "#gmCoach .co-hurt{position:absolute;inset:0;z-index:3;background:#141924;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(24px + env(safe-area-inset-top)) max(24px,calc(50vw - 260px)) calc(24px + env(safe-area-inset-bottom));overflow:auto}#gmCoach .co-hurt h2{font-size:28px;margin:0;color:#fff}#gmCoach .co-hurt p{font-size:18px;line-height:1.45;margin:0;color:#fff}#gmCoach .co-hurt button{min-height:56px;padding:8px 18px}"
+        + "@media (orientation:landscape){#gmCoach canvas.co-live{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}"
         + "@media (orientation:portrait) and (max-width:600px){#gmCoach canvas.co-wide{transform:scale(1.16)}}"
-      + "@media (max-width:379px){#gmCoach .co-turn span{display:none}}"
+      + "@media (max-width:379px){#gmCoach .co-turn span,#gmCoach .co-place span{display:none}}"
       + "@media (max-height:640px){#gmCoach .co-home .co-st{display:none}#gmCoach .co-say{min-height:0}#gmCoach .co-ctl .co-main{min-width:72px;min-height:72px}}"
       + "@media (min-width:700px) and (orientation:portrait){#gmCoach .co-cue{font-size:44px}#gmCoach .co-big{font-size:140px}#gmCoach .co-tip{font-size:22px}}"
       + "@media (orientation:landscape){#gmCoach{grid-template-columns:1.5fr 1fr;column-gap:24px}#gmCoach .co-top{grid-column:1/-1}#gmCoach .co-st{grid-row:2/4}#gmCoach .co-say{grid-row:2/4;justify-content:center}#gmCoach .co-cue{font-size:clamp(26px,3.4vw,52px)}#gmCoach .co-big{font-size:clamp(64px,10vw,160px)}#gmCoach .co-home{grid-column:1/-1}#gmCoach .co-home .co-st{grid-row:auto}}"
@@ -9242,12 +9216,21 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
 
     var C = null;   // the one open session
-    window.gmCoach = function () {
+    // One move, shown: no health questions and no mat, because nobody is asked to do it yet. It repeats until closed. Pure.
+  window.gmCoachDemo = function (id) {
+    var p = gmCoachPlan("two", 0, 0, { ids: [id] }); if (!p) return null; var from = p.steps[1].at, st = p.steps.filter(function (s) { return s.k === "ready" || s.k === "work"; }), end = st[1].at + st[1].s;
+    var ev = p.events.filter(function (e) { return e.t >= from - 0.01 && e.t < end - 0.01; }); ev.forEach(function (e) { e.t -= from; }); st.forEach(function (s) { s.at -= from; });
+    return { kind: "show", steps: st, events: ev, total: end - from, rounds: 1, moves: 1 };
+  };
+  window.gmCoachShow = function (id, in3d) { gmCoach(id, in3d); };
+  window.gmCoach = function (only, in3d) {
+    if (!MV[only]) only = null;
       if (C) C.close(); css();
       var w = G(KEY, {}), kind = KIND[w.kind] ? w.kind : "one", snd = SXImmersive.sound(SND[w.snd] ? w.snd : "voice", driven), adj = clampAdj(w.adj), day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), tier = SXImmersive.tier(SXImmersive.device()), still = false, scr = G("gm_private_body", {}), have = [], gone = {}, began = 0; try { still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
       var o = document.createElement("div"); o.id = "gmCoach"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Workout"); o.tabIndex = -1; document.body.appendChild(o);
-      var back = document.activeElement, P = null, t = 0, evi = 0, run = false, raf = 0, last = 0, view = "a", drag = null, turnAt = 0, lock = null, pushed = false, slow = 0, frames = 0, late = 0, q = function (s) { return o.querySelector(s); }, seen = {}, cv = null, cx = null;
-      function keep() { w = G(KEY, {}); w.kind = kind; w.snd = snd.mode; w.adj = adj; put(KEY, w); }
+      var back = document.activeElement, P = null, t = 0, evi = 0, run = false, raf = 0, last = 0, view = "a", drag = null, turnAt = 0, lock = null, pushed = false, slow = 0, stage = document.createElement("canvas"), q = function (s) { return o.querySelector(s); }, seen = {}, cv = null, cx = null;
+      stage.className = "co-live"; stage.hidden = true; stage.setAttribute("aria-hidden", "true");
+      function keep() { var tu = w.turned; w = G(KEY, {}); if (tu) w.turned = 1; w.kind = kind; w.snd = snd.mode; w.adj = adj; put(KEY, w); }
       function awake(on) { try { if (!on) { if (lock) lock.release(); lock = null; } else if (navigator.wakeLock && !lock && !document.hidden) navigator.wakeLock.request("screen").then(function (l) { if (!run) { l.release(); return; } lock = l; l.addEventListener("release", function () { if (lock === l) lock = null; }); }, function () {}); } catch (e) {} }
       function opts() { return { ids: have.length ? SXBody.allowed(have, scr.avoid) : ORDER.filter(function (x) { return (scr.avoid || []).indexOf(x) < 0; }), kase: SXBody.pick(w.n, scr.gentle) }; }
       function planOf(k) { return gmCoachPlan(k, adj, day, opts()); }
@@ -9257,7 +9240,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         o.innerHTML = '<div class="co-top"><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button><div class="co-ttl"></div><span style="width:52px"></span></div><div class="co-home"><div class="co-st"><canvas aria-hidden="true"></canvas></div><h2>Follow along</h2><p>Stand your phone where you can hear it. The voice tells you what to do. Stop if something hurts. This is general guidance, not medical advice.' + (/iPhone/.test(navigator.userAgent) ? ' No sound? Turn off silent mode.' : '') + '</p>'
           + '<div class="co-pick" role="radiogroup" aria-label="How long">' + Object.keys(KIND).map(function (k) { return '<button type="button" role="radio" data-kind="' + k + '" aria-checked="' + (k === kind) + '"><span>' + KIND[k][0] + '<small>' + KIND[k][1] + '</small></span><span>' + mins(k) + ' min</span></button>'; }).join("") + '</div>'
           + '<div class="co-seg" role="radiogroup" aria-label="Sound">' + Object.keys(SND).map(function (k) { return '<button type="button" role="radio" data-snd="' + k + '" aria-checked="' + (k === snd.mode) + '">' + ic(k) + SND[k] + '</button>'; }).join("") + '</div><button type="button" class="co-go" data-co="start">Start</button></div>';
-        cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; use(planOf(kind).steps[1].id); loop();
+        cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; cv.after(stage); use(planOf(kind).steps[1].id); bring(planOf(kind).steps[1].id, "squat"); loop();
       }
       // Before the first workout and every 90 days: five plain questions. The answers stay on this device (gm_private_), never synced.
       function head(t) { return '<div class="co-top"><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button><div class="co-ttl"><b>' + t + '</b></div><span style="width:52px"></span></div>'; }
@@ -9286,40 +9269,74 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         h.innerHTML = '<h2>Stop and sit down</h2><p>' + esc(SXBody.STOP.replace("Stop and sit down. ", "")) + '</p>' + call() + '<button type="button" data-co="skipmove">Only a muscle or joint: leave this move out</button><button type="button" data-co="close">End the workout</button>'; o.appendChild(h); var f = h.querySelector("a,button"); if (f) f.focus();
       }
       function start() {
-        snd.wake(); snd.say("Get ready."); /* said inside the tap: an iPhone lets the voice speak later only then */ keep(); P = planOf(kind); if (!P) return; began = Date.now(); gone = {}; t = 0; evi = 0; seen = {}; view = "a";
+        snd.wake(); snd.say(only ? MV[only].name + "." : "Get ready."); /* said inside the tap: an iPhone lets the voice speak later only then */ keep(); P = only ? gmCoachDemo(only) : planOf(kind); if (!P) return; began = Date.now(); gone = {}; t = 0; evi = 0; seen = {}; view = "a";
         o.innerHTML = '<div class="co-top"><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button><div class="co-ttl"><b></b><span></span></div><button type="button" data-co="snd"></button><div class="co-bars" aria-hidden="true">' + P.steps.filter(function (s) { return s.k === "work"; }).map(function () { return "<i></i>"; }).join("") + '</div></div>'
-          + '<div class="co-st"><canvas role="img"></canvas><span class="co-load" hidden>Getting the picture\u2026</span><button type="button" class="co-turn" data-co="turn">' + ic("turn") + '<span></span></button><button type="button" class="co-more" data-co="more" hidden>+15 s rest</button><button type="button" class="co-more" data-co="hurt" hidden>It hurts</button></div>'
+          + '<div class="co-st"><canvas role="img"></canvas><span class="co-load" hidden>Getting the picture\u2026</span><button type="button" class="co-turn" data-co="turn">' + ic("turn") + '<span></span></button><button type="button" class="co-place" data-co="place" aria-label="Place him in my room" hidden>' + ic("cube") + '<span>In my room</span></button><span class="co-note" role="status" hidden></span>' + (only ? '<button type="button" class="co-more co-do" data-co="do">Do it with me</button>' : "") + '<button type="button" class="co-more" data-co="more" hidden>+15 s rest</button><button type="button" class="co-more" data-co="hurt" hidden>It hurts</button></div>'
           + '<div class="co-say"><div class="co-cue"></div><div class="co-big"></div><div class="co-ph" aria-hidden="true"><i></i></div><div class="co-tip"></div><div class="co-ctl"><button type="button" data-co="prev" aria-label="Back to the start of this move">' + ic("prev") + '</button><button type="button" class="co-main" data-co="pause"></button><button type="button" data-co="next" aria-label="Skip to the next">' + ic("next") + '</button></div><div class="sr-only" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div></div>';
-        cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; sndBtn(); go(true); o.focus();
+        cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; live = null; getting = ""; stage.hidden = true; cv.after(stage); sndBtn(); if (only) { t = P.steps[1].at + 0.01; while (evi < P.events.length && P.events[evi].t < t) evi++; } go(true); o.focus(); if (in3d) { in3d = false; room(); }
         // A remote, a mirror or a home hub may do these, and only these: starting and the safety ticks stay with the person (shared/things.js)
         SXThings.offer("workout", { pause: function () { if (P && !q(".co-hurt")) go(!run); }, next: function () { if (P && !q(".co-hurt")) skip(1); }, back: function () { if (P && !q(".co-hurt")) skip(-1); }, hurt: function () { if (P && !q(".co-hurt")) hurt(); }, stop: close });
+      }
+      // In the person's own room, by their phone's viewer; where there is none he is still here, and they are told why
+      function room() {
+        var id = gmCoachAt(P, t).id, stay = "You can turn him here with a finger."; hinted = true; if (!SXImmersive.canPlace(id)) return note((SXImmersive.ar() ? "This move cannot stand in your room yet. " : "This device cannot place him in your room. ") + stay, 7000);
+        note("Opening your phone's room viewer\u2026", 5000); go(false); SXImmersive.place(id, MV[id].name, function () { if (!P) return; go(true); note("Your phone did not open its room viewer. " + (SXImmersive.ar() === "scene" ? "It needs the Google app and Google Play Services for AR. " : "") + stay, 9000); });
       }
       function sndBtn() { var b = q('[data-co="snd"]'); if (b) { b.innerHTML = ic(snd.mode); b.setAttribute("aria-label", "Sound: " + SND[snd.mode] + ". Tap to change"); } }
       function go(on) { if (run === on && !on) return; run = on; last = 0; var b = q('[data-co="pause"]'); if (b) { b.innerHTML = ic(on ? "pause" : "play"); b.setAttribute("aria-label", on ? "Pause" : "Go on"); } if (!on) snd.hush(); awake(on); if (P) paint(); loop(); }
       // Keep the pictures of this move and, in a rest, of nothing else: memory is the first thing a small phone runs out of.
-      function use(id) { Object.keys(shots).forEach(function (k) { if (shots[k].id !== id) free(k); }); shot(id, "a", tier); }
+      function use(id) { Object.keys(shots).forEach(function (k) { if (shots[k].id !== id) free(k); }); if (no3d) shot(id, "a", tier); }
       function draw(s, f) {
         if (!cx || !s || !s.im) return false; if (cv.width !== s.w || cv.height !== s.h) { cv.width = s.w; cv.height = s.h; cv.classList.toggle("co-wide", s.w > s.h * 1.3); }
-        var i = Math.floor(f), k = f - i, cut = function (j, a) { cx.globalAlpha = a; cx.drawImage(s.im, (j % 4) * s.w, Math.floor(j / 4) * s.h, s.w, s.h, 0, 0, s.w, s.h); };
-        cx.globalCompositeOperation = "source-over"; cx.clearRect(0, 0, s.w, s.h);
-        if (slow || k < 0.03 || i + 1 >= s.n) cut(Math.min(s.n - 1, Math.round(f)), 1); else { cut(i, 1 - k); cx.globalCompositeOperation = "lighter"; cut(i + 1, k); } cx.globalAlpha = 1; return true;
+        var cut = function (j) { cx.drawImage(s.im, (j % 4) * s.w, Math.floor(j / 4) * s.h, s.w, s.h, 0, 0, s.w, s.h); };
+        cx.clearRect(0, 0, s.w, s.h);
+        cut(Math.min(s.n - 1, Math.round(f))); return true;   // one clear picture: two blended ones look blurred (owner 2026-12-26)
       }
+      // ── The athlete himself: a live 3D figure, worked out afresh for every frame the screen shows. The pictures stand in only where 3D cannot run ──
+      var view3 = null, live = null, no3d = driven || !SXImmersive.can3D(), getting = "", two = {}, spread = 0, held = 0, orbit = 0, hinted = false;
+      function note(t, ms) { var n = q(".co-note"); if (n) { n.textContent = t || ""; n.hidden = !t; clearTimeout(note.off); if (ms) note.off = setTimeout(note, ms); } }
+      function buttons() { var A = P && gmCoachAt(P, t), b = q(".co-place"); if (b) b.hidden = !(A && SXImmersive.canPlace(A.id)); }
+      function plain() { no3d = true; live = null; getting = ""; held = 0; if (view3) { try { view3.end(); } catch (e) {} } view3 = null; stage.hidden = true; if (cv) cv.style.visibility = ""; if (P) { seen.step = undefined; paint(); } }
+      // Bring a move on to the stage; the next one is made ready while this one plays, so there is no wait between them
+      function bring(id, next) {
+        if (no3d || !cv) return; if (live && live.id === id) { if (next && next !== id) fetch3(next).catch(function () {}); return; } if (getting === id) return; getting = id; if (!live) stage.style.opacity = 0;
+        fetch3(id).then(function (m) {
+          if (getting !== id || !view3 || !m || !o.isConnected) return; getting = ""; view3.show(m); live = m; orbit = 0; stage.hidden = false; cv.style.visibility = "hidden"; Object.keys(shots).forEach(free); var ld = q(".co-load"); if (ld) ld.hidden = true;
+          if (figure(P ? gmCoachAt(P, t) : { id: id, u: 0, k: "home" }) && !still) { stage.style.transition = "none"; stage.style.opacity = 0; void stage.offsetWidth; stage.style.transition = "opacity .35s"; } stage.style.opacity = 1;
+          if (P && !hinted && !w.turned) { hinted = true; note("Drag to turn him", 4500); } if (next && next !== id) fetch3(next).catch(function () {});
+        }, function () { if (getting === id || !live) plain(); });
+      }
+      function fetch3(id) { return SXImmersive.stage(stage, tier).then(function (v) { if (!v) throw new Error("no 3D"); if (no3d || !o.isConnected) { v.end(); throw new Error("closed"); } view3 = v; return v.load(id, SXImmersive.MODELS[id] + ".glb"); }); }
       function figure(A) {
-        var id = A.id, resting = /^(rest|ready)$/.test(A.k) || !run, tn = null;
+        if (live && view3) {
+          if (live.id !== A.id) return true;   // the move before stays in view until the next one is ready
+          var fr = SXImmersive.frame(still ? { id: A.id, u: A.u > 0.5 ? 1 : 0 } : A), walk = /^(rest|ready)$/.test(A.k) && !still && run && A.into > 2 && A.into < 14 ? 0.5 - 0.5 * Math.cos((A.into - 2) / 12 * 2 * Math.PI) : 0, goal = view === "b" ? 1.5 : walk * 1.1;   // in a rest, one slow walk round him and back
+          orbit = Math.abs(goal - orbit) < 0.002 || still ? goal : orbit + (goal - orbit) * 0.09;
+          try { view3.draw(fr.time, { act: still ? "" : A.act, amp: A.amp, at: A.into, orbit: orbit, breath: still ? 0 : 0.5 - 0.5 * Math.cos(performance.now() / 1000 * Math.PI / 2.2) }); return true; } catch (e) { plain(); return false; }
+        }
+        if (!no3d && held < 1.5) return false;   // he is on his way: nothing half-drawn in the meantime
+        var id = A.id, resting = /^(rest|ready)$/.test(A.k) || !run, tn = null; shot(id, "a", tier);
         if (resting && !still || turnAt) tn = shot(id, "turn", tier);
         if (view === "b") shot(id, "b", tier);
-        var goal = view === "b" ? 1 : 0; if (drag) goal = drag.at; else if (/^(rest|ready)$/.test(A.k) && !still && run && A.into > 2 && A.into < 12) goal = 0.5 - 0.5 * Math.cos((A.into - 2) / 10 * 2 * Math.PI);   // one slow walk round, and back
-        turnAt += (goal - turnAt) * (drag ? 1 : 0.16); if (Math.abs(goal - turnAt) < 0.004) turnAt = goal;
+        var to = view === "b" ? 1 : 0; if (drag) to = drag.at; else if (/^(rest|ready)$/.test(A.k) && !still && run && A.into > 2 && A.into < 12) to = 0.5 - 0.5 * Math.cos((A.into - 2) / 10 * 2 * Math.PI);   // one slow walk round, and back
+        turnAt += (to - turnAt) * (drag ? 1 : 0.16); if (Math.abs(to - turnAt) < 0.004) turnAt = to;
         var turning = turnAt > 0.004 && turnAt < 0.996, u = still ? (A.u > 0.5 ? 1 : 0) : A.u, main = shots[id + (turnAt > 0.5 ? "b" : "a")], ok = false;
         if (turning && tn && tn.im && A.u < 0.02) ok = draw(tn, turnAt * (tn.n - 1));
         if (!ok) ok = draw(main && main.im ? main : shots[id + "a"], u * ((main && main.im ? main.n : shots[id + "a"].n) - 1));
         var l = q(".co-load"); if (l) { l.hidden = ok || driven; if (!ok && shots[id + "a"].bad && !l.bad) { l.bad = true; l.textContent = "No picture without a signal the first time. Follow the voice and the count."; } } return ok;
       }
+      // Running late: draw fewer dots, never fewer moments. If that did not help (a phone saving power), the full sharpness comes back.
+      var pace = { n: 0, sum: 0, was: 0, from: 0, done: false };
+      function keepUp(dt) {
+        if (!live || pace.done || dt > 0.25) return; pace.n++; pace.sum += dt; if (pace.n < 75) return; var avg = pace.sum / pace.n; pace.n = pace.sum = 0;
+        if (pace.from) { if (avg > pace.was * 0.85) { view3.sharp(pace.from); pace.done = true; return; } pace.from = 0; }
+        if (avg > 0.0215 && view3.sharp() > 1) { pace.was = avg; pace.from = view3.sharp(); view3.sharp(Math.max(1, pace.from * 0.7)); slow++; } 
+      }
       function set(s, v) { if (seen[s] !== v) { seen[s] = v; var e = q(s); if (e) e.textContent = v; } }
       function paint() {
-        var A = gmCoachAt(P, t); if (A.k === "done") return finish(true); if (gone[A.id] && /^(rest|ready|work)$/.test(A.k)) return seek(P.steps[A.i + 1].at);
-        if (seen.step !== A.i) { seen.step = A.i; use(A.id); if (A.k === "work") free(A.id + "turn"); view = "a"; turnAt = 0; var m = MV[A.id]; cv.setAttribute("aria-label", m.name + ", shown by the athlete"); q('[data-co="more"]').hidden = A.k !== "rest"; q('[data-co="hurt"]').hidden = A.k === "rest"; q(".co-turn span").textContent = m.view2; q(".co-turn").setAttribute("aria-label", "Turn the athlete: " + m.view2); q('[role="status"]').textContent = (A.k === "work" ? m.name : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Next: " + m.name); }
-        set(".co-ttl b", A.k === "work" ? MV[A.id].name : A.k === "ready" ? "Get ready" : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Rest"); set(".co-ttl span", !A.n || A.k === "cool" ? "" : "Move " + A.n + " of " + P.moves + (P.rounds > 1 ? " \u00b7 round " + A.round + " of " + P.rounds : ""));
+        var A = gmCoachAt(P, t); if (A.k === "done") { if (only) return seek(0); return finish(true); } if (gone[A.id] && /^(rest|ready|work)$/.test(A.k)) return seek(P.steps[A.i + 1].at);
+        if (seen.step !== A.i) { seen.step = A.i; use(A.id); if (A.k === "work") free(A.id + "turn"); view = "a"; turnAt = 0; var nx = P.steps[A.i + 1]; bring(A.id, nx && nx.k !== "done" && !gone[nx.id] ? nx.id : ""); buttons(); var m = MV[A.id]; cv.setAttribute("aria-label", m.name + ", shown by the athlete"); q('[data-co="more"]').hidden = A.k !== "rest"; q('[data-co="hurt"]').hidden = A.k === "rest" || !!only; q(".co-turn span").textContent = m.view2; q(".co-turn").setAttribute("aria-label", "Turn the athlete: " + m.view2); q('[role="status"]').textContent = (A.k === "work" ? m.name : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Next: " + m.name); }
+        set(".co-ttl b", A.k === "work" ? MV[A.id].name : A.k === "ready" ? (only ? "How to do it" : "Get ready") : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Rest"); set(".co-ttl span", only ? "Watch first" : !A.n || A.k === "cool" ? "" : "Move " + A.n + " of " + P.moves + (P.rounds > 1 ? " \u00b7 round " + A.round + " of " + P.rounds : ""));
         set(".co-cue", !run ? "Paused" : /^(work|warm|cool)$/.test(A.k) ? A.cue : "Next: " + A.cue); set(".co-tip", A.tip);
         var bk = A.big + "|" + (A.of || (A.k === "work" ? "" : "seconds")); if (seen.big !== bk) { seen.big = bk; q(".co-big").innerHTML = esc(A.big) + "<small>" + esc(bk.split("|")[1]) + "</small>"; }
         q(".co-ph").style.visibility = A.ph === undefined ? "hidden" : "visible"; if (A.ph !== undefined) q(".co-ph i").style.transform = "scaleX(" + (A.u).toFixed(3) + ")";
@@ -9331,16 +9348,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       function loop() {
         if (raf || driven || !cv) return; raf = requestAnimationFrame(function f(now) {
           raf = 0; if (!o.isConnected) return; var dt = last ? (now - last) / 1000 : 0; last = now;
-          if (dt > 0 && dt < 0.5 && run) { frames++; if (dt > 0.03) late++; if (frames >= 90) { if (late > 40 && slow < 2) slow++; frames = late = 0; } }   // running late: first no blending, then every other frame
-          if (P) { if (run) { t = Math.min(P.total, t + Math.min(dt, 1)); events(); } if (slow < 2 || Math.floor(now / 33) !== seen.f) { seen.f = Math.floor(now / 33); paint(); } }
-          else { var id = Object.keys(shots)[0] && shots[Object.keys(shots)[0]].id, A = id && shots[id + "a"]; if (A) draw(A, still ? 0 : ease(0.5 - 0.5 * Math.cos(now / 1400)) * (A.n - 1)); }
+          if (dt > 0) keepUp(dt);
+          if (P) { if (getting && !live && held < 5) { held += Math.min(dt, 0.1); if (held > 1.5) paint(); } else if (run) { t = Math.min(P.total, t + Math.min(dt, 1)); events(); paint(); } else paint(); }   // the count waits for him, up to five seconds, the first time only
+          else if (live) figure({ id: live.id, k: "home", u: ease(0.5 - 0.5 * Math.cos(now / 1000 * Math.PI / 3)) });
+          else if (no3d) { var id = Object.keys(shots)[0] && shots[Object.keys(shots)[0]].id, A = id && shots[id + "a"]; if (A) draw(A, still ? 0 : ease(0.5 - 0.5 * Math.cos(now / 1400)) * (A.n - 1)); }
           if (o.isConnected && !raf) raf = requestAnimationFrame(f);
         });
       }
       function seek(to) { t = Math.max(0, Math.min(P.total, to)); evi = 0; while (evi < P.events.length && P.events[evi].t < t - 0.01) evi++; snd.hush(); seen.step = undefined; last = 0; events(); paint(); }
       function skip(d) { var A = gmCoachAt(P, t), S = P.steps; if (d > 0) return seek(S[Math.min(S.length - 1, A.i + 1)].at); seek(A.into > 3 || !A.i ? S[A.i].at : S[A.i - 1].at); }
       function more() { var A = gmCoachAt(P, t), s = P.steps[A.i], mark = s.at + s.s - 3.01; if (s.k !== "rest" || s.s > 150) return; s.s += 15; P.steps.forEach(function (x, i) { if (i > A.i) x.at += 15; }); P.events.forEach(function (e) { if (e.t >= Math.max(mark, t)) e.t += 15; }); P.events.sort(function (x, y) { return x.t - y.t; }); P.total += 15; evi = P.events.filter(function (e) { return e.t <= t; }).length; seen.big = ""; paint(); }
-      function tally() { var m = 0, r = 0, l = []; if (P) P.steps.forEach(function (s) { if (s.k === "work" && !gone[s.id] && t >= s.at + s.s * 0.6) { m++; r += s.reps || 0; l.push({ id: s.id, reps: s.reps, secs: s.s }); } }); return { m: m, r: r, l: l }; }
+      function tally() { var m = 0, r = 0, l = []; if (P && !only) P.steps.forEach(function (s) { if (s.k === "work" && !gone[s.id] && t >= s.at + s.s * 0.6) { m++; r += s.reps || 0; l.push({ id: s.id, reps: s.reps, secs: s.s }); } }); return { m: m, r: r, l: l }; }
       function count(n) {   // any one move done is the day's Move: the floor counts
         if (!n.m) return; w = G(KEY, {}); w.n = (+w.n || 0) + 1; w.log = (Array.isArray(w.log) ? w.log : []).concat([SXBody.record({ id: "gm-" + began, start: began, end: Math.max(began, Date.now()), secs: t, moves: n.l })]).slice(-200); put(KEY, w);   // about a year of workouts, ready for a health app later
         try { var i = HABITS.findIndex(function (h) { return h.id === "ex"; }); if (i >= 0 && todayChecks().indexOf("ex") < 0) tgHabit(i); } catch (e) {}
@@ -9354,36 +9372,44 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       function close() {
         if (!C) return; C = null; var n = counted ? { m: 0 } : tally(); if (n.m) { counted = true; count(n); if (window.gmToast) gmToast(n.m + (n.m === 1 ? " move" : " moves") + " done. That counts for today."); }
-        run = false; SXThings.withdraw("workout"); if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); snd.end(); Object.keys(shots).forEach(free);
+        run = false; SXThings.withdraw("workout"); if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); no3d = true; if (view3) try { view3.end(); } catch (e) {} view3 = live = null; snd.end(); Object.keys(shots).forEach(free);
         document.removeEventListener("keydown", key, true); document.removeEventListener("visibilitychange", vis); window.removeEventListener("popstate", pop); o.remove(); if (pushed) { pushed = false; try { history.back(); } catch (e) {} } if (back && back.focus) try { back.focus(); } catch (e) {}
       }
-      function pop() { pushed = false; close(); }
+      function pop(e) { if (location.hash === "#no-ar" || (e && e.state && e.state.gmCoach)) return; pushed = false; close(); }   // the room viewer's "could not open" mark is not the Back button
       function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } else if (P && SXThings.key(e) && !(e.key === " " && e.target.closest && e.target.closest("button,a"))) { e.preventDefault(); if (!e.repeat) SXThings.ask("workout", SXThings.key(e)); } else if (e.key === "Tab") { var f = [].filter.call((o.querySelector(".co-hurt") || o).querySelectorAll("button,a"), function (b) { return !b.hidden && !b.disabled; }), a = document.activeElement; if (e.shiftKey && (a === f[0] || a === o)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
       function vis() { if (document.hidden && run) go(false); }
       o.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return; var hv = b.getAttribute("data-have"), as = b.getAttribute("data-ask");
         if (hv || as) { var on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", on); if (hv) { have = have.filter(function (x) { return x !== hv; }); if (on) have.push(hv); today(); } else q('[data-co="asked"]').textContent = q('[data-ask][aria-checked="true"]') ? "Continue" : "None of these"; return; }
         var a = b.getAttribute("data-co"), k = b.getAttribute("data-kind"), s = b.getAttribute("data-snd"), f = b.getAttribute("data-feel");
-        if (k) { kind = k; keep(); o.querySelectorAll("[data-kind]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); use(planOf(kind).steps[1].id); return; }
+        if (k) { kind = k; keep(); o.querySelectorAll("[data-kind]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); use(planOf(kind).steps[1].id); bring(planOf(kind).steps[1].id); return; }
         if (s) { snd.mode = s; keep(); o.querySelectorAll("[data-snd]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); snd.wake(); if (s === "voice") snd.say("I will tell you what to do."); else if (s === "tones") snd.play("up", 1.2); return; }
         if (f !== null) { adj = clampAdj(adj + +f); keep(); if (w.log && w.log.length) { w.log[w.log.length - 1].feel = +f; put(KEY, w); } if (window.gmToast) gmToast(+f ? "Noted. The next workout is a little " + (+f > 0 ? "longer." : "shorter.") : "Good. The same next time."); return close(); }
-        if (a === "close") close(); else if (a === "start") (SXBody.screenOld(scr, Date.now()) ? health : ready)(); else if (a === "asked") asked(); else if (a === "cleared") { scr.at = Date.now(); put("gm_private_body", scr); ready(); } else if (a === "begin") start(); else if (a === "hurt") hurt(); else if (a === "skipmove") { gone[gmCoachAt(P, t).id] = 1; b.parentNode.remove(); if (gmCoachAt(P, t).k === "warm") { close(); return; } go(true); } else if (a === "pause") go(!run); else if (a === "next") skip(1); else if (a === "prev") skip(-1); else if (a === "more") more(); else if (a === "turn") { view = view === "a" ? "b" : "a"; paint(); }
+        if (a === "close") close(); else if (a === "start") (SXBody.screenOld(scr, Date.now()) ? health : ready)(); else if (a === "asked") asked(); else if (a === "cleared") { scr.at = Date.now(); put("gm_private_body", scr); ready(); } else if (a === "begin") start(); else if (a === "hurt") hurt(); else if (a === "skipmove") { gone[gmCoachAt(P, t).id] = 1; b.parentNode.remove(); if (gmCoachAt(P, t).k === "warm") { close(); return; } go(true); } else if (a === "pause") go(!run); else if (a === "next") skip(1); else if (a === "prev") skip(-1); else if (a === "more") more(); else if (a === "place") room();
+        else if (a === "do") { only = null; live = null; getting = ""; stage.hidden = true; snd.hush(); run = false; awake(false); SXThings.withdraw("workout"); P = null; (SXBody.screenOld(scr, Date.now()) ? health : ready)(); }
+        else if (a === "turn") { view = view === "a" ? "b" : "a"; q(".co-turn span").textContent = view === "b" ? "Turn back" : MV[gmCoachAt(P, t).id].view2; paint(); }
         else if (a === "snd") { snd.hush(); snd.mode = snd.mode === "voice" ? "tones" : snd.mode === "tones" ? "off" : "voice"; keep(); sndBtn(); if (window.gmToast) gmToast("Sound: " + SND[snd.mode]); }
       });
-      // A sideways drag on the athlete turns him: freely while he holds still, to the other view while he moves; a tap anywhere on him pauses
-      o.addEventListener("pointerdown", function (e) { if (!P || !e.target.closest(".co-st") || e.target.closest("button")) return; drag = { x: e.clientX, from: view === "b" ? 1 : 0, at: view === "b" ? 1 : 0, id: e.pointerId }; });
-      o.addEventListener("pointermove", function (e) { if (!drag || e.pointerId !== drag.id) return; drag.at = Math.max(0, Math.min(1, drag.from + (drag.x - e.clientX) / Math.max(160, innerWidth * 0.5))); if (Math.abs(drag.x - e.clientX) > 8) { drag.moved = true; shot(gmCoachAt(P, t).id, "b", tier); shot(gmCoachAt(P, t).id, "turn", tier); } });
-      var up = function (ev) { if (!drag) return; if (drag.moved) view = drag.at > 0.5 ? "b" : "a"; else if (P && ev.type === "pointerup") go(!run); drag = null; }; o.addEventListener("pointerup", up); o.addEventListener("pointercancel", up);
+      // A sideways drag turns him: at once between the two views, and freely in 3D as soon as that figure is here. Two fingers bring him closer. A tap pauses.
+      o.addEventListener("pointerdown", function (e) { if (!P || !e.target.closest(".co-st") || e.target.closest("button")) return; two[e.pointerId] = [e.clientX, e.clientY]; if (Object.keys(two).length > 1) { drag = null; spread = 0; return; } var b = view === "b" ? 1 : 0; drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, from: b, at: b, id: e.pointerId }; try { e.target.setPointerCapture(e.pointerId); } catch (x) {} });
+      o.addEventListener("pointermove", function (e) {
+        if (!two[e.pointerId]) return; two[e.pointerId] = [e.clientX, e.clientY]; var ks = Object.keys(two);
+        if (ks.length > 1) { var d = Math.hypot(two[ks[0]][0] - two[ks[1]][0], two[ks[0]][1] - two[ks[1]][1]); if (live && spread) { view3.zoom(spread / Math.max(1, d)); if (!run) paint(); } spread = d; return; }
+        if (!drag || e.pointerId !== drag.id) return; if (Math.abs(drag.x - e.clientX) + Math.abs(drag.y - e.clientY) > 8) drag.moved = true;
+        if (live) { view3.turn(e.clientX - drag.lx, e.clientY - drag.ly); if (drag.moved && !w.turned) { w.turned = 1; keep(); note(""); } if (!run) paint(); } else { drag.at = Math.max(0, Math.min(1, drag.from + (drag.x - e.clientX) / Math.max(160, innerWidth * 0.5))); if (drag.moved) { shot(gmCoachAt(P, t).id, "b", tier); shot(gmCoachAt(P, t).id, "turn", tier); } } drag.lx = e.clientX; drag.ly = e.clientY;
+      });
+      var up = function (ev) { delete two[ev.pointerId]; spread = 0; if (!drag || ev.pointerId !== drag.id) return; if (drag.moved) { if (!live) view = drag.at > 0.5 ? "b" : "a"; } else if (P && ev.type === "pointerup") go(!run); drag = null; }; o.addEventListener("pointerup", up); o.addEventListener("pointercancel", up);
+      o.addEventListener("wheel", function (e) { if (live && e.target.closest(".co-st")) { e.preventDefault(); view3.zoom(e.deltaY > 0 ? 1.06 : 0.94); if (!run) paint(); } }, { passive: false });
       document.addEventListener("keydown", key, true); document.addEventListener("visibilitychange", vis); window.addEventListener("popstate", pop);
       try { history.pushState({ gmCoach: 1 }, ""); pushed = true; } catch (e) {}
       C = window.gmCoach.now = { close: close, start: start, tick: tick, at: function () { return P ? gmCoachAt(P, t) : null; }, plan: function () { return P; }, seek: seek, tier: tier, slow: function () { return slow; }, time: function () { return t; } };
-      home(); o.focus();
+      if (only) start(); else home(); o.focus();
     };
     try { if (/^#workout\b/.test(location.hash)) setTimeout(function () { history.replaceState(null, "", location.pathname + location.search); gmCoach(); }, 900); } catch (e) {}
   })();
 
-  // The athlete, life size, on the person's own floor: the phone's own viewer does it (shared/immersive.js)
-  window.gmInYourRoom = function (id) { SXImmersive.place(id, (window.GM_COACH[id] || {}).name || ""); };
+  // The live figure, full screen; placing him in the room is one tap further, where the phone can do it (shared/immersive.js)
+  window.gmInYourRoom = function (id) { if (window.gmCoachShow) gmCoachShow(id, true); };
 
   function guideCard(g) {
     var h = '<details class="guide-card road-col" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800;font-size:13px">'
@@ -9407,7 +9433,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div class="gs-list gs-cards">' + g.ex.map(function (x) {
           return '<div class="gs gs-card">'
             + '<div class="gs-fig"><div class="gm-stage" data-mv="' + esc(x.fig) + '">' + gmFigure(x.fig) + '</div>'
-            + (gmWatchAllowed() && TEMPO[x.fig] ? '<button type="button" class="gm-watch" aria-pressed="false" data-fig="' + esc(x.fig) + '" onclick="gmWatch(this)">\u25b6 Watch</button>' : '') + (SXImmersive.ar() && SXImmersive.MODELS[x.fig] ? '<button type="button" class="gm-watch" data-gm="gmInYourRoom" data-arg="' + esc(x.fig) + '">In your room</button>' : '') + '</div>'
+            + (gmWatchAllowed() && TEMPO[x.fig] ? '<button type="button" class="gm-watch" data-fig="' + esc(x.fig) + '" onclick="gmWatch(this)">\u25b6 Watch</button>' : '') + (SXImmersive.MODELS[x.fig] ? '<button type="button" class="gm-room" data-gm="gmInYourRoom" data-arg="' + esc(x.fig) + '">In your room</button>' : '') + '</div>'
             + '<div class="gs-body gs-v">'
             + '<div class="gs-head"><span class="gs-num">' + x.n + '</span><span class="gs-name">' + esc(x.name) + '</span>'
             + '<span class="gs-dose">' + esc(x.dose) + '</span></div>'
@@ -17789,8 +17815,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + ".gs-cards{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0}"
       + ".gs-cards .gs{padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card)}"
       + ".gs-card .gs-fig{max-width:240px;margin-bottom:6px}.gs-card .gs-fig.gm-mv-box{max-width:420px;margin-inline:auto;width:100%}.gm-stage.gm-mv-on{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(75% 60% at 50% 38%,#56627a 0%,#2a3142 52%,#121620 100%)}.gm-mv{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain}.gm-mv-say{position:absolute;inset-inline-end:14px;top:12px;font-size:15px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}#sections .gm-mv-feel{margin:8px 0;font-size:14px;line-height:1.45;color:var(--muted)}"
-      + ".gm-watch{display:block;margin:4px auto 0;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}"
-      + ".gm-watch:hover{color:var(--text)}.gm-watch[aria-pressed=true]{color:var(--text);border-color:rgba(138,180,248,.6)}.gm-watch:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
+      + ".gm-watch,.gm-room{display:block;margin:4px auto 0;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}"
+      + ".gm-watch:hover,.gm-room:hover{color:var(--text)}.gm-watch[aria-pressed=true]{color:var(--text);border-color:rgba(138,180,248,.6)}.gm-watch:focus-visible,.gm-room:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + "@media (prefers-reduced-motion:reduce){.gm-watch{display:none}}"
       + ".gs-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}"
       + ".gs-num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#1b1406;font-weight:900;font-size:13px;flex:none}"
