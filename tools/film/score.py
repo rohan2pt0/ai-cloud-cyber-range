@@ -493,7 +493,7 @@ def made():
         "808, made": lambda: (deep(((125, 1.4, 31), (126.5, 1.4, 31), (128, 1.4, 24), (129.5, 1.4, 24), (131, .9, 33), (132, .9, 33), (133, .9, 33), (134, 1.4, 26), (135.5, .9, 31), (136.5, 1.2, 26)), 1.), -13, .06, .05),
         "siege": lambda: (sum(clang(a, 1, p) for a, p in zip(TR_HITS, (.8, -.9, .2, .9, -.4, -.95, .6, -.1))), -9.5, .4, .45),
         "cracks": lambda: (sum(glass(a) * (.12 + .1 * i) for i, a in enumerate(TR_HITS)), -21, .4, .4),
-        "the break": lambda: (boom(BREAK, 1.5, 30, 4.5) + glass(BREAK) * 1.3 + glass(BREAK + .12) * .7, -5.5, .55, .5),
+        "the break": lambda: (boom(BREAK, 1.5, 30, 4.5) + glass(BREAK) * 1.3 + glass(BREAK + .12) * .7, -2.5, .55, .5),
         "still beating": lambda: (sum(heart(a, .8) for a in (110.4, 111.4, 112.4, 113.2)), -9.5, .12, .05),
         "pieces": lambda: (shimmer(((109.6, 0), (110, .5), (112, .25), (113.9, 1), (114, 0), (178, 0)), 1, [74, 78, 81, 86], 90), -23, .8, .8),
         "called home": lambda: (sweep(111.9, 113.97, 1, 300, 8200, 2.8, .012, (.8, -.6)), -11, .5, .6),
