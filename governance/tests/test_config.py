@@ -1,5 +1,6 @@
 import importlib.util
 import pathlib
+import re
 
 _s = importlib.util.spec_from_file_location("config", pathlib.Path(__file__).resolve().parent.parent / "config.py")
 cfg = importlib.util.module_from_spec(_s)
@@ -50,3 +51,21 @@ def test_the_real_repository_is_clean_and_the_site_renders_completely():
     for page in ["website/index.html", "website/personal/index.html", "website/assess/index.html", "website/assess/assess.js"]:
         out = cfg.render((ROOT / page).read_text("utf-8"), vals)
         assert "{{CONTACT_EMAIL}}" not in out and "{{SITE_DOMAIN}}" not in out and "{{BRAND_NAME}}" not in out, page
+
+
+def test_without_a_contact_address_the_site_offers_none_and_with_one_it_all_returns():
+    pages = [p for p in (ROOT / "website").glob("**/*") if p.suffix in (".html", ".js") and "docs" not in p.parts and "app" not in p.parts]
+    asked = 0
+    for p in pages:
+        raw = p.read_text("utf-8")
+        if "CONTACT_EMAIL" not in raw:
+            continue
+        asked += 1
+        none = cfg.render(raw, {"CONTACT_EMAIL": ""})
+        assert "mailto:" not in none and "contact -->" not in none and "design-partner place" not in none, p
+        assert not re.search(r'href="#pricing"', none) or 'id="pricing"' in none, p          # no link to a part that left
+        for tag in ("section", "div", "ul", "a", "li", "p"):
+            assert len(re.findall(rf"<{tag}\b", none)) == none.count(f"</{tag}>"), (p, tag)
+        some = cfg.render(raw, {"CONTACT_EMAIL": "team@example.invalid"})
+        assert some.count("mailto:team@example.invalid") == raw.count("mailto:{{CONTACT_EMAIL}}") and "contact -->" not in some, p
+    assert asked >= 5
