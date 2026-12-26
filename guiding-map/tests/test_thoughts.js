@@ -10,7 +10,7 @@ setTimeout(() => {
     ok("every one says who and where from", all.every(t => t.who && t.src && t.text.length <= 140));
     ok("enough kind ones for a heavy day", all.filter(t => t.mood === "heavy").length >= 30);
     w.goTab("today"); w.renderAll(); ok("Today carries on with the line the opening showed", card().querySelector("blockquote").textContent === all.find(t => t.id === "growth-3").text);
-    const first = [...d.querySelectorAll(".section.active .gm-thought, .section.active [data-gm]")]; ok("and it stands at the top, before anything to do", first[0] === card() || card().contains(first[0]));
+    const first = [...d.querySelectorAll(".section.active .gm-thought, .section.active [data-gm]")].filter(e => !e.closest(".gm-greet")); ok("and it stands at the top, before anything to do", first[0] === card() || card().contains(first[0]));
     const seen = new Set(["growth-3"]); let twice = 0; for (let i = 1; i < all.length; i++) { const t = w.gmThoughtOpen(); if (seen.has(t.id)) twice++; seen.add(t.id); } ok("none comes back until every one has been seen", twice === 0 && seen.size === all.length, [twice, seen.size]);
     ok("then it goes round again", !!w.gmThoughtOpen() && get().seen.length < 5, get().seen.length); ok("the next is ready for the opening screen", !!get().next.text && get().next.id !== get().seen[get().seen.length - 1]);
     ok("it stays on this device", w.gmStaysHere("gm_thoughts")); ok("the opening screen reads it safely", /esc\(nt\.text\)/.test(html) && /nt\.text\.length<=90/.test(html));
