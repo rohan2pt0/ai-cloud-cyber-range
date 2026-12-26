@@ -8,6 +8,7 @@
       the page (a damped spring), never under reduced motion. Reduced motion, a hidden tab or an automated browser get one still
       frame (each engine decides). Without the files, the hero keeps its plain night colour and the CSS seal. The seal goes
       wherever the page puts #seal (the hero, or the tour's guardian scene).
+      On the pages marked .film the hero is the app's own opening instead: the sunrise film over its still.
    4. One material per card, for its meaning (shared/world.js CATALOG): gold bars, water in glass and the breathing sea, each
       drawn by its own engine only when its card comes near the screen. The number is always in words beside it.
    5. Scroll reveals (.reveal): subtle, physics-damped, off under reduced motion and in automated browsers. */
@@ -116,12 +117,26 @@
       function () { if (live) { live.stop(); live = null; } });
   }
 
+  // the hero's film: the app's own first light, over its still, once. Not for reduced motion, data saver or a machine that only reads.
+  function film() {
+    var save = navigator.connection && navigator.connection.saveData; if (calm || save || navigator.webdriver) return;
+    var v = document.createElement("video"), app = base.replace(/shared\/$/, "app/");
+    v.className = "film-v"; v.muted = true; v.playsInline = true; v.setAttribute("aria-hidden", "true"); v.preload = "auto";
+    v.src = app + (innerWidth < 700 ? "first-light-phone.mp4" : v.canPlayType("video/webm") ? "first-light.webm" : "first-light-lite.mp4");
+    v.addEventListener("playing", function () { v.classList.add("on"); });
+    v.addEventListener("ended", function () { v.classList.remove("on"); });   // and rest on the still
+    hero.insertBefore(v, hero.firstChild); var p = v.play(); if (p) p.catch(function () { v.remove(); });
+  }
+
   function start() {
+    if (hero.classList.contains("film")) film();
     load("sky", function () {
       var sky = window.SXSky; if (!sky) return;
-      if (slot && sky.seal) slot.innerHTML = sky.seal();
-      skyOn(hero, { density: 1.15, galaxy: false });
-      parallax();
+      if (!hero.classList.contains("film")) {
+        if (slot && sky.seal) slot.innerHTML = sky.seal();
+        skyOn(hero, { density: 1.15, galaxy: false });
+        parallax();
+      }
       var closing = document.querySelector("section.closing");
       if (closing) skyOn(closing, { density: 0.7, galaxy: false, seed: 20261125 });
       // the seal and the gold call, lit with real optics; the CSS look stays underneath as the fallback

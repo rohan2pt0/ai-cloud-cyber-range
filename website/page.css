@@ -292,3 +292,26 @@ footer a:hover{color:#fff}
 .sx-rv .reveal.in{opacity:1;transform:none}
 .sx-rv .phones.reveal.in{transform:none}
 @media (prefers-reduced-motion:reduce){.sx-rv .reveal{opacity:1;transform:none;transition:none}}
+
+/* First light (owner 2026-12-26): the site wears the app's own look. The typeface is the app's (Google Sans Flex, SIL OFL 1.1), and the
+   first screen is the app's opening: the sun coming up over the earth. The still is always there; site.js plays the film over it once the
+   page has loaded, once, and never under reduced motion or data saver. One white action, like the app's. The tour keeps its own guardian. */
+@font-face{font-family:'Google Sans Flex';font-style:normal;font-weight:100 1000;font-display:swap;src:url(shared/flex.woff2) format('woff2')}
+html body,html h1,html h2,html h3,.proof b,.steps>li::before{font-family:'Google Sans Flex',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif}
+html h1{font-size:clamp(40px,min(6.2vw,9vh),82px);font-weight:500;line-height:1.05;letter-spacing:-.025em}
+html h2{font-size:clamp(32px,4vw,52px);font-weight:500;line-height:1.1;letter-spacing:-.02em}
+.closing h2{font-size:clamp(34px,4.8vw,64px)}
+.proof b{font-weight:500;color:#fff}
+.eyebrow{font-size:15px;letter-spacing:.01em;text-transform:none;color:#ffd9a0}
+.film .seal-slot{display:none}
+.hero.sx-sky.film{align-items:flex-start;min-height:min(calc(100svh - 64px),1000px);padding-block:clamp(44px,11vh,128px) 40vh;background:#05070e url(app/first-light.webp) 50% 100%/cover no-repeat}
+.hero.film .film-v{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;opacity:0;transition:opacity .9s}
+.hero.film .film-v.on{opacity:1}
+.hero.film::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,7,14,.82) 0%,rgba(5,7,14,.62) 48%,rgba(5,7,14,0) 78%)}
+.hero.film .lead{color:#e6ebf4}
+html .btn-gold,html .btn-gold.sx-gold{color:#0a0e16;background:#fff;border-color:transparent;box-shadow:0 10px 30px -10px rgba(0,0,0,.6);font-weight:600}
+html .btn-gold:hover{box-shadow:0 14px 34px -10px rgba(0,0,0,.7)}
+.btn-ghost,.nav .btn-ghost{color:#fff;background:rgba(255,255,255,.12);border-color:transparent}.btn-ghost:hover{background:rgba(255,255,255,.2);border-color:transparent}
+.card{border-radius:24px}
+@media (max-width:600px){.hero.sx-sky.film{min-height:calc(100svh - 60px);padding-block:40px 34vh}.hero.film .trust{display:none}.eyebrow{font-size:15px;letter-spacing:.01em}}
+@media (orientation:landscape) and (max-height:520px){.hero.sx-sky.film{padding-block:28px 48px}}
