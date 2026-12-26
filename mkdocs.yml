@@ -66,7 +66,8 @@ markdown_extensions:
 plugins:
   - search
 hooks:
-  - docs/hooks/repo_links.py   # links to repository files outside docs/ go to GitHub; included files keep their own links
+  - docs/hooks/repo_links.py   # (while brand.env says CODE_PUBLIC=no: no repository links and no owner name on the site)
+                               # links to repository files outside docs/ go to GitHub; included files keep their own links
 validation:
   # A link to a page or file that exists nowhere fails the strict build (doc 99). Anchors are checked too.
   links: { not_found: warn, anchors: warn, unrecognized_links: warn }

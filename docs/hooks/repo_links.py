@@ -16,7 +16,38 @@ import re
 
 LINK = re.compile(r"(\]\()([^)\s]+)((?:\s+\"[^\"]*\")?\))")
 SNIPPET = re.compile(r'^--8<-- "([^"]+)"\s*$', re.M)
+UNLINK = "\0"                                                    # marks a link that keeps its words and loses its address
+UNLINKED = re.compile(r"\[((?:[^\[\]]|\[[^\[\]]*\])*)\]" + UNLINK)
 FENCE = re.compile(r"^(```|~~~).*?^\1", re.M | re.S)
+
+
+def _private_words() -> list[str]:
+    """The owner's name while the code is private (governance/config.py owner_words): it goes on no page of the site."""
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location("_brand_config", os.path.join(here, "..", "..", "governance", "config.py"))
+    cfg = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cfg)
+    return cfg.owner_words(cfg.values())
+
+
+def on_config(config, **kw):
+    """While the code is private: no repository button, no edit pencil, no GitHub icon in the footer."""
+    config["extra"]["private_words"] = words = _private_words()
+    if words:
+        config["repo_url"] = config["repo_name"] = config["edit_uri"] = None
+        config["extra"]["social"] = [s for s in config["extra"].get("social") or [] if not any(w in str(s.get("link", "")).lower() for w in words)]
+    return config
+
+
+def _hide(text: str, words: list[str]) -> str:
+    if not words:
+        return text
+    at = rf"https?://github\.com/{re.escape(words[0])}\b"
+    text = re.sub(rf"(?im)^\[[^\]]+\]:\s*{at}\S*\s*$", "", text)                       # a link kept at the foot of a page
+    for w, plain in zip(words, ("your-account", "securax")):
+        text = re.sub(re.escape(w), plain, text, flags=re.I)
+    return text
 
 
 def _root(config) -> str:
@@ -30,8 +61,12 @@ def _blob(config, path: str, is_dir: bool) -> str:
 
 def rewrite(text: str, src_dir: str, page_dir: str, root: str, config) -> str:
     """src_dir: the repository folder the text was written in; page_dir: the repository folder of the page it lands in."""
+    words = (config.get("extra") or {}).get("private_words") or []
+
     def one(m: re.Match) -> str:
         url = m.group(2)
+        if any(f"//github.com/{w}/" in url.lower() for w in words):
+            return "]" + UNLINK
         if re.match(r"^[a-z][a-z0-9+.-]*:", url, re.I) or url.startswith(("#", "/", "<")):
             return m.group(0)
         path, frag = (url.split("#", 1) + [""])[:2]
@@ -44,6 +79,8 @@ def rewrite(text: str, src_dir: str, page_dir: str, root: str, config) -> str:
         anchor = f"#{frag}" if frag else ""
         if target == "docs" or target.startswith("docs/"):
             return f"{m.group(1)}{posixpath.relpath(target, page_dir)}{anchor}{m.group(3)}"
+        if not config["repo_url"]:                               # the code is private: say which file, link nowhere
+            return "]" + UNLINK
         return f"{m.group(1)}{_blob(config, target, os.path.isdir(full))}{anchor}{m.group(3)}"
 
     parts, last = [], 0
@@ -52,7 +89,7 @@ def rewrite(text: str, src_dir: str, page_dir: str, root: str, config) -> str:
         parts.append(f.group(0))
         last = f.end()
     parts.append(LINK.sub(one, text[last:]))
-    return "".join(parts)
+    return UNLINKED.sub(r"\1", "".join(parts))
 
 
 def on_page_markdown(markdown, page, config, files, **kw):
@@ -71,4 +108,4 @@ def on_page_markdown(markdown, page, config, files, **kw):
         return m.group(0)
 
     markdown = SNIPPET.sub(include, markdown)
-    return rewrite(markdown, page_dir, page_dir, root, config)
+    return _hide(rewrite(markdown, page_dir, page_dir, root, config), config["extra"].get("private_words") or [])

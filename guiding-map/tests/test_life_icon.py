@@ -1,4 +1,4 @@
-"""The home-screen icon (owner 2026-12-24): one picture, first light over the Earth, whole under any mask, and shipped wherever it is named."""
+"""The home-screen icon (owner 2026-12-24): one mark, the North Star Shield, whole under any mask, and shipped wherever it is named."""
 import json
 import pathlib
 

@@ -85,29 +85,29 @@ link once.
 
 ## 3. The website on your domain (once, about 30 minutes)
 
-Your brand, domain and contact address live in **`brand.env`** (today: CyberBaba, `cyberbaba.org`, and no contact address).
+Your brand, domain and contact address live in **`brand.env`** (today: no brand, no domain and no contact address).
 Change them there and the site, the docs and the scripts follow; `./securax config show` prints what is in use. The steps
 below use today's values as the example. The host (Cloudflare Pages) and the registrar (Namecheap) are your choices,
 not requirements: any static host and any registrar work, and `cloudflare-pages` can be removed from `integrations.txt`.
 
 Do these in order. Step 3.1 keeps your name off the public product.
 
-1. **Brand copy of the code.** On github.com create the organisation `cyberbaba` and an **empty** repository `securax`. Then:
+1. **Brand copy of the code.** On github.com create the organisation `your-organisation` and an **empty** repository `securax`. Then:
    ```bash
-   cd ~/securax && git pull && tools/publish-clean.sh cyberbaba securax
+   cd ~/securax && git pull && tools/publish-clean.sh your-organisation securax
    ```
    Run the two commands it prints. It refuses to publish if a personal identifier is left. In the organisation: People →
    your membership → **Private**.
-2. **Cloudflare Pages.** Workers & Pages → Create → Pages → Connect to Git → `cyberbaba/securax`, branch `main`. Build
+2. **Cloudflare Pages.** Workers & Pages → Create → Pages → Connect to Git → `your-organisation/securax`, branch `main`. Build
    command `bash website/build.sh`, output directory `website`, variable `PYTHON_VERSION` = `3.12`. Save and deploy.
-3. **Domain.** Custom domains → add `cyberbaba.org` and `www.cyberbaba.org`. SSL/TLS → **Full (strict)**, and turn on
+3. **Domain.** Custom domains → add `your-domain.example` and `www.your-domain.example`. SSL/TLS → **Full (strict)**, and turn on
    **Always Use HTTPS**.
 4. **Email.** Email → Email Routing → forward `hello@your-domain` to your own inbox. The site's "Talk to an expert"
    buttons use it.
-5. **Registrar privacy.** Your registrar (Namecheap today) → Domain List → cyberbaba.org → **WithheldForPrivacy: ON**. Leave the nameservers on
+5. **Registrar privacy.** Your registrar (Namecheap today) → Domain List → your-domain.example → **WithheldForPrivacy: ON**. Leave the nameservers on
    Cloudflare.
 6. Remove the GitHub environment named `DOCS_PAGES = true` (Settings → Environments). It is not used: Cloudflare serves
-   the docs at `cyberbaba.org/docs/`.
+   the docs at `your-domain.example/docs/`.
 
 The estate itself (chat, gateway, app) is **never** published on this domain. It stays on the laptop, behind Tailscale.
 

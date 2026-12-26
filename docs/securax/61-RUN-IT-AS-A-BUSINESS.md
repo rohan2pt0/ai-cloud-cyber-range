@@ -4,7 +4,7 @@
 > **Status: 🟡 Partly built.** The clean-publish script and the site are built; the entity, payments and the organisation move are your steps. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
-You sell **SecuRAX Shield** (the AI firewall for regulated companies) under the **CyberBaba** brand. The open-source core
+You sell **SecuRAX Shield** (the AI firewall for regulated companies) under the **SecuRAX** brand. The open-source core
 stays free and is the funnel. This page covers the identity, legal and payment set-up, so the brand is what customers see.
 
 !!! warning "Low profile, not invisible"
@@ -15,9 +15,9 @@ stays free and is the funnel. This page covers the identity, legal and payment s
 
 | Layer | Do this | Status |
 |---|---|---|
-| **Code** | Create the GitHub organisation `cyberbaba`. Publish a fresh copy with no history: `tools/publish-clean.sh cyberbaba securax` refuses to publish while any personal identifier remains. Then make the old repository **private**. | 🟢 script built and dry-run clean |
-| **Commits from now on** | In the new clone: `git config user.name "CyberBaba"` and `git config user.email "<id>+<user>@users.noreply.github.com"` (GitHub → Settings → Emails → keep my address private). Set your org membership to **private**. | you |
-| **Domain** | Your registrar (Namecheap today) → Domain List → cyberbaba.org → **WHOIS privacy on** (free). | you |
+| **Code** | Create the GitHub organisation `your-organisation`. Publish a fresh copy with no history: `tools/publish-clean.sh your-organisation securax` refuses to publish while any personal identifier remains. Then make the old repository **private**. | 🟢 script built and dry-run clean |
+| **Commits from now on** | In the new clone: `git config user.name "SecuRAX"` and `git config user.email "<id>+<user>@users.noreply.github.com"` (GitHub → Settings → Emails → keep my address private). Set your org membership to **private**. | you |
+| **Domain** | Your registrar (Namecheap today) → Domain List → your-domain.example → **WHOIS privacy on** (free). | you |
 | **E-mail** | Cloudflare Email Routing: `hello@your-domain` → your Gmail. To *send* as the brand, use a separate mailbox (for example Zoho Mail's free plan) instead of your personal Gmail. | you |
 | **Website** | No founder name, photo or employer anywhere. The site says "built to banking security habits", not who built it. | 🟢 done |
 | **Social** | Brand accounts only (LinkedIn page, X, YouTube). Never cross-post from personal accounts. | you |
@@ -56,6 +56,6 @@ the site deliberately sells **design-partner places** by e-mail, not card paymen
 ## 5. The first 90 days
 
 1. Set up the entity, GST and the current account (CA).
-2. Publish the clean repository under `cyberbaba` and make the old one private.
+2. Publish the clean repository under `your-organisation` and make the old one private.
 3. Five design partners from your network's *non-supervised* firms: deploy Shield, measure what it catches, collect two quotes.
 4. Set the price from what they say they would pay, then switch the button to the Razorpay page.

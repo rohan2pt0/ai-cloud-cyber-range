@@ -22,7 +22,19 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
+def _config():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("securax_config_portal", ROOT / "governance" / "config.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _repo_slug() -> str:
+    """The repository to link to, or "" while the code is private (brand.env CODE_PUBLIC=no)."""
+    cfg = _config()
+    if not cfg.code_public(cfg.values()):
+        return ""
     for line in (ROOT / "brand.env").read_text("utf-8").splitlines():
         if line.startswith("REPO_SLUG="):
             return line.split("=", 1)[1].strip().strip('"')
@@ -32,6 +44,8 @@ def _repo_slug() -> str:
 def rewrite(html: str, slug: str) -> str:
     """Make the portal's repository links work on the static site."""
     html = re.sub(r'href="\.\./docs/([^"#]+?)\.md(#[^"]*)?"', lambda m: f'href="../docs/{m.group(1)}/{m.group(2) or ""}"', html)
+    if not slug:                                             # the code is private: the words stay, the link goes
+        html = re.sub(r'<a\b[^>]*href="\.\./[A-Za-z0-9_.-]+\.md"[^>]*>(.*?)</a>', r"<span>\1</span>", html, flags=re.S)
     html = re.sub(r'href="\.\./([A-Za-z0-9_.-]+\.md)"', lambda m: f'href="https://github.com/{slug}/blob/main/{m.group(1)}"', html)
     return html.replace('href="/hub.html"', 'href="../app/hub.html"')
 

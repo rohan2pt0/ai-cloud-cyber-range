@@ -7,10 +7,11 @@ cd "$(dirname "$0")/.."
 eval "$(python3 governance/config.py env)"           # BRAND_NAME, SITE_DOMAIN, CONTACT_EMAIL ... from brand.env
 # {{SITE_DOMAIN}}, {{CONTACT_EMAIL}}, {{BRAND_NAME}} ... in the pages become your values (in this build checkout only).
 python3 governance/config.py render $(find website -maxdepth 2 \( -name '*.html' -o -name '*.js' -o -name '_headers' -o -name 'robots.txt' -o -name 'sitemap.xml' -o -name 'install.txt' \) -not -path 'website/docs/*')
+[ "${CODE_PUBLIC:-}" != no ] || rm -f website/install.txt   # it only says how to fetch the code
 pip install -q -r docs/requirements.txt
 python3 docs/gen_cli_reference.py
 export DOCS_SITE_URL="${DOCS_SITE_URL:-${SITE_URL:+${SITE_URL}docs/}}"   # your domain once live, else GitHub Pages (doc 99)
-export DOCS_COPYRIGHT="${PRODUCT_NAME}${BRAND_NAME:+ by $BRAND_NAME} · FSL-1.1-MIT (each release becomes MIT after two years) · no personal data in this repository"
+export DOCS_COPYRIGHT="${PRODUCT_NAME}${BRAND_NAME:+ by $BRAND_NAME} · FSL-1.1-MIT (each release becomes MIT after two years)"
 mkdocs build --strict -d website/docs
 python3 tools/pwa_publish.py website                  # the Life OS and Vantage, hosted off any one machine (doc 130)
 # Threats in the news, next to the hosted Life OS: drills always; live headlines when THREAT_FETCH=1 (the daily build on main).
@@ -30,4 +31,5 @@ python3 governance/cockpit.py --fast --static --quiet --out website/portal/cockp
 python3 tools/assurance_page.py website/assurance/index.html || echo "assurance results not ready: a calm page stands in (the site still builds)"   # the cyber range results, readable on a phone (queue assurance-on-pages)
 python3 tools/portal_publish.py website
 python3 tools/linkcheck.py website        # every internal link and image on the built site must exist (doc 99)
+python3 tools/owner_words.py website        # nobody's name on a public page while the code is private (stops the build)
 echo "built: website/ (site) + website/docs/ (documentation) for ${SITE_URL:-<no address: set REPO_SLUG or SITE_DOMAIN>}"
