@@ -22,6 +22,9 @@ fifteen seconds, comes faster towards the middle, falls silent before each peak,
 `tall`, bundle `film.js` with esbuild, run `render.js` (`1920 804` with scale 2 for 4K, `810 1440` with scale 1.33333333 for a phone held upright), run
 `score.py`, then join picture and sound with ffmpeg.
 
+**The maker's card.** Put `credit.json` (`{"line": "...", "name": "...", "letters": "..."}`) beside the bundle and it appears once, before the sunrise. It is
+not kept in this repository.
+
 **Surround, honestly.** The 4K master carries stereo and 5.1 surround (E-AC-3, which Dolby systems play). It is not a Dolby Atmos or Dolby Vision
 master: those need Dolby's own licensed tools.
 
