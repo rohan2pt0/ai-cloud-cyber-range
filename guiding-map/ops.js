@@ -12,6 +12,9 @@
       to a redraw.
    4. The page does not jump: nothing moves under a finger or a typing hand, and the folded line is never left off screen.
    Fold state lives in memory only: never stored, never synced. */
+// "1 ritual", "2 rituals": never "ritual(s)". And "15 Nov 2026", never a computer date. For words a person reads.
+window.gmN = function (n, word) { return n + " " + (Number(n) === 1 ? word : /(?:s|x|ch|sh)$/.test(word) ? word + "es" : /[^aeiou]y$/.test(word) ? word.slice(0, -1) + "ies" : word + "s"); };
+window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? +m[3] + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m[2] - 1] + " " + m[1] : String(s || ""); };
 (function () {
   "use strict";
   var PAUSE = 1200, S = {}, timers = {}, drafts = {}, fingers = 0, shownTab = null, fresh = [];
@@ -247,7 +250,7 @@
     window.gmSecondHost = (b && typeof b.second_host === "string") ? b.second_host : "";   // the same apps on a second host (Menu)
     if (!b || !b.label || !el) return;
     el.textContent = b.label;
-    el.title = "Release " + b.version + (b.changes ? ", plus " + b.changes + " change(s) since it" : "") + "; build " + b.commit + (b.date ? " of " + b.date : "");
+    el.title = "Release " + b.version + (b.changes ? ", plus " + gmN(b.changes, "change") + " since it" : "") + "; build " + b.commit + (b.date ? " of " + b.date : "");
   });
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
     // Self-healing updates: when a new service worker takes control after a
@@ -415,20 +418,15 @@
     if (broken.length) {
       // One calm card for every slipped habit (never one alarm per habit): attention, not danger; the floor is the whole ask.
       h += '<div class="gm-alert attention" role="status"><div class="t"><span class="ic" aria-hidden="true">\u25D0</span>'
-        + (broken.length === 1 ? "Recovery day for one habit" : "Recovery day for " + broken.length + " habits") + ' \u2014 the floor is enough</div><ul>';
-      broken.forEach(function (b) { h += "<li><b>" + esc(b.name) + "</b> \u2014 " + esc(String(b.min || "the 2-minute floor, nothing more").replace(/^2-min floor:\s*/, "")) + "</li>"; });
-      h += '</ul><div class="f">Yesterday slipped. One miss is an accident; doing the smallest version today keeps the habit alive.</div></div>';
+        + (broken.length === 1 ? "Recovery day for one habit" : "Recovery day for " + broken.length + " habits") + ': two minutes is enough</div>';
+      // the habits and their two-minute versions are listed just below; this names them once
+      h += '<div class="f">' + esc(broken.map(function (b) { return b.name; }).join(", ")) + '. One miss is an accident; doing the smallest version today keeps the habit alive.</div></div>';
     }
     if (due.length) {
       due.forEach(function (r) {
-        h += '<div class="gm-alert attention">'
-          + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'
-          + '<div style="font-weight:800;font-size:12.5px;color:var(--amber)">\u23f1 ' + esc(r.name) + '</div>'
-          + '<div style="font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)">' + esc(r.tag) + ' \u00b7 ' + r.mins + ' min</div></div>';
+        h += '<div class="gm-alert attention"><div class="t">' + esc(r.name) + '</div><div class="f" style="margin:0">' + esc(String(r.tag).charAt(0).toUpperCase() + String(r.tag).slice(1).toLowerCase()) + ' \u00b7 ' + r.mins + ' min</div>';
         if (r.id === "sunday") h += scqaHTML();
-        h += '<div style="font-size:12px;line-height:1.75;margin-top:8px;color:var(--text)">';
-        r.steps.forEach(function (s) { h += '<span style="color:var(--green)">\u25b8</span> ' + esc(s) + "<br>"; });
-        h += '</div><button class="btn-sm gm-secondary" data-haptic="success" style="margin-top:9px" onclick="gmRitualDone(\'' + r.id + '\')">Mark done</button></div>';
+        h += "<ul>" + r.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + '</ul><button class="btn-sm gm-secondary" data-haptic="success" style="margin-top:9px" onclick="gmRitualDone(\'' + r.id + '\')">Mark done</button></div>';
       });
     }
     return h;
@@ -2449,8 +2447,8 @@
     if (!all[now]) {
       var ins = null; try { ins = (G("gm_spend", []) || []).length >= 3 && window.gmSpendInsights ? gmSpendInsights() : null; } catch (e) {}
       h += '<div style="margin-top:12px;font-weight:700;font-size:13.5px">Month-end check-in · 2 minutes</div>'
-        + '<div class="gm-ck"><label class="f-label">Balance in ' + (two ? esc(nm.me) + "’s" : "your") + ' main account(s) today<input id="gmCkMe" inputmode="decimal" placeholder="₹ rough is fine"></label>'
-        + (two ? '<label class="f-label">Balance in ' + esc(nm.partner) + '’s main account(s) today<input id="gmCkPt" inputmode="decimal" placeholder="₹ rough is fine"></label>' : '') + '</div>'
+        + '<div class="gm-ck"><label class="f-label">Balance in ' + (two ? esc(nm.me) + "’s" : "your") + ' main account today<input id="gmCkMe" inputmode="decimal" placeholder="₹ rough is fine"></label>'
+        + (two ? '<label class="f-label">Balance in ' + esc(nm.partner) + '’s main account today<input id="gmCkPt" inputmode="decimal" placeholder="₹ rough is fine"></label>' : '') + '</div>'
         + (ins && ins.total > 0 ? '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px"><input type="checkbox" id="gmCkMsg" value="' + Math.round(ins.total) + '">Your messages show ' + rs(ins.total) + ' going out: use it as the variable figure</label>' : '')
         + '<button class="btn btn-p" type="button" data-haptic="success" style="margin-top:10px" data-gm="gmCheckinSaveForm">Save this month</button>'
         + '<div style="font-size:11.5px;color:var(--muted);margin-top:6px">Variable spend is what is left after money in, money saved, fixed bills and the rise in your balance. No receipts.</div>';
@@ -3463,7 +3461,7 @@
       + '<details style="margin-top:4px"><summary style="font-size:12px;cursor:pointer">See the message</summary><textarea readonly id="' + tid + '" rows="5" aria-label="' + esc(x.doIt.label) + '" style="width:100%;font-size:12px">' + esc(x.doIt.text) + '</textarea></details>';
     else if (x.doIt && x.doIt.kind === "call") h += '<div style="margin-top:6px"><button type="button" class="btn-sm" onclick="' + esc(x.doIt.js) + '">' + esc(x.doIt.label) + '</button></div>';
     h += '<details class="gm-fix-how" style="margin-top:4px"><summary style="font-size:11.5px;cursor:pointer;color:var(--muted)">How we worked this out</summary><div style="font-size:11.5px;line-height:1.5;color:var(--text)">'
-      + esc(im.how || "") + (c.plain && im.metric && im.metricBefore !== im.metricAfter ? '<br>' + esc(im.metric + ": " + im.metricBefore + " → " + im.metricAfter) : "") + '<br>Source: ' + esc(x.source || "") + '</div></details>';
+      + esc(im.how || "") + (c.plain && im.metric && im.metricBefore !== im.metricAfter ? '<br>' + esc(im.metric + ": " + im.metricBefore + " → " + im.metricAfter) : "") + '<br>Source: ' + esc(String(x.source || "").replace(/\d{4}-\d{2}-\d{2}/g, gmDayWords)) + '</div></details>';
     return h + '</div>';
   }
   function remBlockHTML(issueId, c, R, led) {
@@ -6480,7 +6478,7 @@
   function tdSigninHTML() {
     var t = msTok();
     if (!t || !t.stale) return "";
-    return '<div class="info" style="margin-top:8px">Microsoft asks you to sign in again (it does this once a day)' + (tdQ().length ? '; ' + tdQ().length + ' change(s) wait here and go when you do' : '') + '. '
+    return '<div class="info" style="margin-top:8px">Microsoft asks you to sign in again (it does this once a day)' + (tdQ().length ? '; ' + gmN(tdQ().length, "change") + ' wait here and go when you do' : '') + '. '
       + '<button type="button" class="gm-link" data-td-signin="1">Sign in again</button></div>';
   }
 
@@ -7150,14 +7148,14 @@
     if (tasks.length) {
       h += '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-top:' + (events.length ? "11px" : "0") + '">Open tasks</div>';
       tasks.forEach(function (t) {
-        if (typeof t === "string") { h += '<div style="font-size:12.5px;color:var(--text);margin-top:4px"><span style="color:var(--green)">\u25b8</span> ' + esc(t) + '</div>'; return; }
+        if (typeof t === "string") { h += '<div style="font-size:12.5px;color:var(--text);margin-top:4px">' + esc(t) + '</div>'; return; }
         h += '<div class="td-row" style="display:flex;align-items:center;gap:10px;margin-top:2px">'
           + '<button type="button" class="td-tick" style="min-width:44px;min-height:44px;border-radius:50%;border:0;background:none;color:var(--text);font-size:20px;cursor:pointer" '
           + 'aria-label="Done: ' + esc(t.t) + ' (completes it in To Do too)" data-td-tick="' + tdSafe(t.list) + '|' + tdSafe(t.id) + '">\u25cb</button>'
           + '<span style="font-size:13px;color:var(--text)">' + esc(t.t) + (t.due ? ' <span style="color:var(--muted)">\u00b7 due ' + esc(gmShortDay(t.due)) + '</span>' : '') + '</span></div>';
       });
       var nq = tdQ().length;
-      if (nq && !(msTok() || {}).stale) h += '<div style="font-size:12px;color:var(--muted);margin-top:6px">' + nq + ' change(s) on their way to To Do.</div>';
+      if (nq && !(msTok() || {}).stale) h += '<div style="font-size:12px;color:var(--muted);margin-top:6px">' + gmN(nq, "change") + ' on their way to To Do.</div>';
     }
     return h + si + '</div>';
   }
@@ -7176,7 +7174,7 @@
       if (G("gm_sync_od", null)) {
         var odl = G("gm_sync_od_last", null), odf = G("gm_sync_od_fails", 0);
         h += '<div class="info" style="margin-top:10px"><b>\u2601\ufe0f Syncing through OneDrive</b> \u2014 your devices stay in step over the internet, laptop on or off. Encrypted on this device; Microsoft sees ciphertext only. '
-          + (odl ? 'Last sync ' + esc(odl) + '.' : 'Not synced yet.') + (odf ? ' <b style="color:var(--red)">' + odf + ' failed attempt(s): ' + esc(G("gm_sync_od_err", "")) + '</b>' : '') + '</div>'
+          + (odl ? 'Last sync ' + esc(odl) + '.' : 'Not synced yet.') + (odf ? ' <b style="color:var(--red)">' + gmN(odf, "failed attempt") + ': ' + esc(G("gm_sync_od_err", "")) + '</b>' : '') + '</div>'
           + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmOdSync().then(renderAll)">Sync now</button>'
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-sync-add data-gm="gmSyncAddDevice">Add a device</button>'
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmOdSyncOff">Stop OneDrive sync on this device</button></div>';
@@ -7617,7 +7615,7 @@
           if (!mvKeyOk(k) || MV_SKIP.test(k) || typeof o.data[k] !== "string" || o.data[k].length > 5e6) { bad++; return; }
           data[k] = o.data[k]; var t = o.meta[k]; if (typeof t === "number" && isFinite(t) && t > 0 && t <= now + 10 * 60 * 1000) mt[k] = t;
         });
-        if (bad) throw new Error("This move file holds " + bad + " item(s) that are not Life OS data. Nothing was changed.");
+        if (bad) throw new Error("This move file holds " + gmN(bad, "item") + " that are not Life OS data. Nothing was changed.");
         return { id: o.id, made: o.made, from: String(o.from || "your other phone").slice(0, 40), data: data, meta: mt };
       });
   };
@@ -7772,7 +7770,7 @@
       var r = gmMoveApply(mv);
       mvText = null; mvInvite = ""; gmClose();
       if (!r.ok) { gmToast(r.why); return r; }
-      gmToast("Your life is here: " + r.n + " items from " + mv.from + (r.kept ? ". " + r.kept + " newer item(s) on this phone were kept" : "") + ". Undo is in Settings for 30 minutes.");
+      gmToast("Your life is here: " + r.n + " items from " + mv.from + (r.kept ? ". " + gmN(r.kept, "newer item") + " on this phone were kept" : "") + ". Undo is in Settings for 30 minutes.");
       if (window.renderAll) renderAll();
       return r;
     }).catch(function (e) { gmToast(e && e.message || String(e)); return false; });
@@ -8085,9 +8083,9 @@
   function exampleWarn() {
     var n = exampleCount();
     if (!n) return "";
-    return '<div style="background:var(--amberBg);border:1px solid var(--amber);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:11.5px;color:var(--text);line-height:1.55">'
-      + '<b>' + n + ' field' + (n > 1 ? "s" : "") + ' still hold example numbers.</b> Your vitals and every derived figure are being calculated from them. '
-      + 'Overwrite each one marked EXAMPLE with your own, and the badge clears itself.</div>';
+    return '<div class="gm-alert note">'
+      + '<b>' + n + ' field' + (n > 1 ? "s" : "") + ' still hold example numbers.</b> Everything worked out from them is an example too. '
+      + 'Put your own number in each one marked EXAMPLE.</div>';
   }
 
   /* ── 36b. One fact at a time (owner 2026-12-02: "he cannot see what to fill or recheck, and filling is too much
@@ -8842,6 +8840,8 @@
     var was = gmWatchNow && gmWatchNow.btn === btn; gmWatchStop(); if (was) return;
     var id = btn.getAttribute("data-fig"), stage = btn.parentNode && btn.parentNode.querySelector(".gm-stage");
     if (!stage || !TEMPO[id]) return;
+    var mv = stage.querySelector("canvas.gm-mv");
+    if (mv) { var on = btn.getAttribute("aria-pressed") === "true"; document.querySelectorAll("canvas.gm-mv").forEach(function (c) { if (c._raf) { mvStop(c, true); mvLabel(c.parentNode, false); } }); if (!on) { mvLabel(stage, true); mvPlay(mv); } return; }
     var s = gmWatchNow = { btn: btn, stage: stage, pair: stage.innerHTML, id: id };
     btn.setAttribute("aria-pressed", "true"); btn.textContent = "■ Stop"; stage.innerHTML = gmFigureFrame(id, 0);
     if (navigator.webdriver || /jsdom/i.test(navigator.userAgent || "")) return;   // automated pages get the still first frame; tests call gmFigureFrame
@@ -8856,6 +8856,59 @@
     };
     s.raf = requestAnimationFrame(tick);
   };
+  /* ── 48b-3. The living figure (owner 2026-12-26: "something realistic, a Hollywood style masterpiece"). A sculpted athlete does the move
+     and the muscles it should be felt in glow as they work: the one thing a drawing could not teach. Each move is one picture of 22 film
+     frames (moves/ID.webp, made by tools/figures/, body from MakeHuman's public-domain model), fetched only when its card is on screen and
+     kept for offline. The drawing above stays until the picture has arrived, and for good where it cannot (an old file, no network yet).
+     It does one repetition when it comes into view, then rests; Watch plays the whole set; under reduced motion it stands still. */
+  var MOVES = {
+    pushup: { w: 640, h: 400, n: 22, feel: "chest, front of the shoulders, back of the arms" }, row: { w: 640, h: 560, n: 22, feel: "upper back, sides of the back, front of the arms" },
+    squat: { w: 520, h: 720, n: 22, feel: "front of the thighs, glutes" }, press: { w: 520, h: 720, n: 22, feel: "chest, front of the shoulders, back of the arms" },
+    plank: { w: 640, h: 400, n: 6, feel: "stomach and sides" }
+  };
+  window.gmMoves = MOVES;
+  // Where the body is at t seconds: 0 at the start pose, 1 at the end pose, and what the counter says. Pure.
+  window.gmMoveAt = function (id, t) {
+    var T = TEMPO[id], per = T.down + T.up + 2 * T.hold, p = t % per, u;
+    if (T.secs) return { u: 0.5 - 0.5 * Math.cos(t * Math.PI / 2), label: (T.secs - Math.floor(t % T.secs)) + " s" };
+    u = p < T.down ? gmFigEase(p / T.down) : p < T.down + T.hold ? 1 : p < T.down + T.hold + T.up ? 1 - gmFigEase((p - T.down - T.hold) / T.up) : 0;
+    return { u: u, label: "rep " + ((Math.floor(t / per) % T.reps) + 1) + " / " + T.reps };
+  };
+  function mvDraw(c, u) {
+    var M = c._m, x = c.getContext("2d"), f = Math.max(0, Math.min(1, u)) * (M.n - 1), i = Math.floor(f), k = f - i, cut = function (j, a) { x.globalAlpha = a; x.drawImage(c._img, (j % 4) * M.w, Math.floor(j / 4) * M.h, M.w, M.h, 0, 0, M.w, M.h); };
+    x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, M.w, M.h);
+    if (k < 0.02 || i + 1 >= M.n) cut(i, 1); else { cut(i, 1 - k); x.globalCompositeOperation = "lighter"; cut(i + 1, k); }   // two neighbours blended: smooth between film frames
+    x.globalAlpha = 1;
+  }
+  function mvStop(c, rest) { if (c._raf) cancelAnimationFrame(c._raf); c._raf = 0; if (rest) { mvDraw(c, 0); c._say.textContent = ""; } }
+  function mvPlay(c, secs) {   // secs: stop after that long; none: until stopped
+    mvStop(c); var t0 = null, step = function (now) {
+      if (!c.isConnected || document.hidden) return mvStop(c, true);
+      if (t0 === null) t0 = now; var t = (now - t0) / 1000; if (secs && t >= secs) return mvStop(c, true);
+      var a = gmMoveAt(c._id, t); mvDraw(c, a.u); if (!secs && c._say.textContent !== a.label) c._say.textContent = a.label; c._raf = requestAnimationFrame(step);
+    }; c._raf = requestAnimationFrame(step);
+  }
+  window.gmMoveReady = function (stage, id, img) {
+    var M = MOVES[id], c = document.createElement("canvas"), say = document.createElement("span"), feel = document.createElement("p"), box = stage.closest(".gs-fig"); if (!M || !c.getContext || !c.getContext("2d")) return null;
+    c.className = "gm-mv"; c.width = M.w; c.height = M.h; c.setAttribute("role", "img"); c.setAttribute("aria-label", POSES[id].label + ". Felt in: " + M.feel + "."); say.className = "gm-mv-say"; say.setAttribute("aria-hidden", "true"); feel.className = "gm-mv-feel"; feel.textContent = "Glows where you should feel it: " + M.feel + ".";
+    c._id = id; c._m = M; c._img = img; c._say = say; stage.textContent = ""; stage.appendChild(c); stage.appendChild(say); stage.classList.add("gm-mv-on"); if (box) { box.classList.add("gm-mv-box"); stage.after(feel); }
+    mvDraw(c, 0); return c;
+  };
+  (function () {
+    if (typeof IntersectionObserver === "undefined" || !/^http/.test(location.protocol)) return;
+    var IMG = {}, io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var stage = e.target, id = stage.getAttribute("data-mv"), c = stage.querySelector("canvas.gm-mv");
+        if (!e.isIntersecting) { if (c && c._raf) { mvStop(c, true); mvLabel(stage, false); } return; }
+        if (c || stage._asked) { return; } stage._asked = true;
+        var im = IMG[id] = IMG[id] || new Image(), go = function () { if (!stage.isConnected || stage.querySelector("canvas.gm-mv") || (gmWatchNow && gmWatchNow.stage === stage)) return; var k = gmMoveReady(stage, id, im), T = TEMPO[id]; if (k && gmWatchAllowed() && !navigator.webdriver) mvPlay(k, T.secs ? 4 : T.down + T.up + 2 * T.hold); };
+        if (im.complete && im.naturalWidth) go(); else { im.addEventListener("load", go, { once: true }); if (!im.src) { im.decoding = "async"; im.src = "moves/" + id + ".webp"; } }
+      });
+    }, { threshold: 0.35 });
+    var seen = new WeakSet(), look = function () { document.querySelectorAll(".gm-stage[data-mv]").forEach(function (s) { if (!seen.has(s)) { seen.add(s); io.observe(s); } }); };
+    document.addEventListener("toggle", look, true); look();
+  })();
+  function mvLabel(stage, on) { var b = stage.parentNode && stage.parentNode.querySelector(".gm-watch"); if (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "■ Stop" : "▶ Watch"; } }
   function gmWatchAllowed() { try { return !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return true; } }
 
   var GUIDES = [
@@ -9054,7 +9107,7 @@
       h += '<div class="gs-meta">5 exercises · 3 rounds · rest 45–60 s · about 25 min</div>'
         + '<div class="gs-list gs-cards">' + g.ex.map(function (x) {
           return '<div class="gs gs-card">'
-            + '<div class="gs-fig"><div class="gm-stage">' + gmFigure(x.fig) + '</div>'
+            + '<div class="gs-fig"><div class="gm-stage" data-mv="' + esc(x.fig) + '">' + gmFigure(x.fig) + '</div>'
             + (gmWatchAllowed() && TEMPO[x.fig] ? '<button type="button" class="gm-watch" aria-pressed="false" data-fig="' + esc(x.fig) + '" onclick="gmWatch(this)">\u25b6 Watch</button>' : '') + '</div>'
             + '<div class="gs-body gs-v">'
             + '<div class="gs-head"><span class="gs-num">' + x.n + '</span><span class="gs-name">' + esc(x.name) + '</span>'
@@ -9667,8 +9720,8 @@
     var h = '<div class="section active">';
     h += '<div class="cat-t">\u2699 Ops</div>';
     h += (window.gmLockCardHTML ? gmLockCardHTML() : "");
-    h += '<div class="info gm-ops-status">' + (due.length ? due.length + " ritual(s) due now (they also show on Today). " : "Nothing due today. ")
-      + (broken ? broken + " habit(s) need a recovery rep." : "") + '</div>';
+    h += '<div class="info gm-ops-status">' + (due.length ? gmN(due.length, "ritual") + " due now (they also show on Today). " : "Nothing due today. ")
+      + (broken ? gmN(broken, "habit") + " need a recovery rep." : "") + '</div>';
     h += '<div class="gm-ops-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);font-weight:700" data-gm="gmQuarter">Quarterly check-in</button>'
       + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalendar" data-arg="rhythm">Add the rhythm to my calendar</button>'
       + subscribeHTML()
@@ -9681,8 +9734,7 @@
       var log = cadenceLog(), done = log[r.id] === r.key(new Date());
       cad += '<details class="road-col" style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">'
         + esc(r.name) + ' <span style="font-weight:500;color:var(--muted)">\u00b7 ' + esc(r.tag) + ' \u00b7 ' + r.mins + ' min'
-        + (done ? ' \u00b7 \u2713 done this cycle' : '') + '</span></summary><div style="font-size:12px;line-height:1.8;margin-top:8px">';
-      r.steps.forEach(function (s) { cad += '<span style="color:var(--green)">\u25b8</span> ' + esc(s) + "<br>"; });
+        + (done ? ' \u00b7 \u2713 done this cycle' : '') + '</span></summary><div><ul class="sx-steps">' + r.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>";
       if (r.id === "aar") cad += aarHTML();
       cad += '</div></details>';
     });
@@ -10617,7 +10669,7 @@
         var done = G("gm_quarter_done", {}); done[qKeyNow()] = ymd(); S_("gm_quarter_done", done);
         gmClose(); renderAll();
         gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:8px">Quarter saved</div><div style="font-size:12.5px;line-height:1.6;color:var(--text)">'
-          + (picks.length ? picks.length + " goal(s) set. Update progress once a month with one tap per result (Today \u2192 Due now, or the OKRs tab)." : "Wheel saved; your goals stay as they were.")
+          + (picks.length ? gmN(picks.length, "goal") + " set. Update progress once a month with one tap per result (Today \u2192 Due now, or the OKRs tab)." : "Wheel saved; your goals stay as they were.")
           + '<br><br>Make it a system: put the whole rhythm in your calendar once (quarterly, monthly, weekly).</div>'
           + '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn-sm" style="flex:1;background:var(--gold);color:#0d1f35;font-weight:800;padding:10px" onclick="gmCalendar();gmClose()">Add to my calendar</button>'
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:10px" onclick="gmClose()">Close</button></div>');
@@ -12414,7 +12466,7 @@
         // Red only for real danger; a missed habit is attention. The older .warn/.info/.ibread-risk boxes join the same family.
         + ":root{--al-note-bg:#fffdf9;--al-note-rim:#857e72;--al-attention-bg:#fbf3e2;--al-attention-rim:#9c7a18;--al-danger-bg:#fbeceb;--al-danger-rim:#a8261b;--al-success-bg:#edf4ee;--al-success-rim:#1f6b3a}html[data-theme=dark]{--al-note-bg:#222226;--al-note-rim:#7d7972;--al-attention-bg:#2b2620;--al-attention-rim:#e2c172;--al-danger-bg:#2e2020;--al-danger-rim:#f2958b;--al-success-bg:#1f2a22;--al-success-rim:#7fcf98}"
         + ".gm-alert,.warn,.info,.ibread-risk{background:var(--al-note-bg)!important;border:1px solid var(--border)!important;border-left:3px solid var(--al-note-rim)!important;border-radius:12px!important;padding:16px!important;color:var(--text)!important;font-size:14px!important;line-height:1.5!important;font-weight:400!important}"
-        + ".gm-alert.note{background:var(--al-note-bg)!important;border-left-color:var(--al-note-rim)!important}.gm-alert.attention{background:var(--al-attention-bg)!important;border-left-color:var(--al-attention-rim)!important}.gm-alert.danger{background:var(--al-danger-bg)!important;border-left-color:var(--al-danger-rim)!important}.gm-alert.success{background:var(--al-success-bg)!important;border-left-color:var(--al-success-rim)!important}"
+        + ".gm-alert.note{background:var(--card)!important;border:1px solid var(--border)!important;border-radius:16px!important;margin-bottom:12px}.gm-alert.attention{background:var(--card)!important;border:1px solid var(--border)!important;border-radius:16px!important}#sections>.gm-alert{margin-block:12px!important}@media(max-width:899px){body:not(.gm-calm) #sections:has(>.gm-greet)>:not(.section){margin-inline:13px!important;width:auto!important;max-width:none!important}}.gm-alert.danger{background:var(--al-danger-bg)!important;border-left-color:var(--al-danger-rim)!important}.gm-alert.success{background:var(--al-success-bg)!important;border-left-color:var(--al-success-rim)!important}"
         + ".warn,.ibread-risk{background:var(--al-danger-bg)!important;border-left-color:var(--al-danger-rim)!important}.ibread-risk.caution{background:var(--al-attention-bg)!important;border-left-color:var(--al-attention-rim)!important}"
         // The Ops status card reads as a plain card: a thin edge all round, no heavy side bar (owner 2026-12-01).
         + "#sections .info{border-left:1px solid var(--border)!important;border-radius:16px!important}"
@@ -15113,7 +15165,7 @@
     });
     var log = G("gm_reviews", {}); log[rid + ":" + ymd()] = made; S_("gm_reviews", log);
     S_("gm_review_open", "");
-    if (typeof gmToast === "function") gmToast(made ? made + " finding(s) are now actions, due in a week." : "Review done: nothing to fix.");
+    if (typeof gmToast === "function") gmToast(made ? gmN(made, "finding") + " are now actions, due in a week." : "Review done: nothing to fix.");
     renderAll();
     return made;
   };
@@ -15133,7 +15185,7 @@
       a.forEach(function (x) { if (gone[x.id] && !x.done && /^l[wd]-/.test(String(x.id))) { x.done = ymd(); closed++; } });
       if (added || closed) {
         ibSave(a);
-        if (typeof gmToast === "function") gmToast((added ? added + " imported item(s) are in your Inbox" : "") + (added && closed ? "; " : "") + (closed ? closed + " fixed at the source, ticked off" : "") + ".");
+        if (typeof gmToast === "function") gmToast((added ? gmN(added, "imported item") + " are in your Inbox" : "") + (added && closed ? "; " : "") + (closed ? closed + " fixed at the source, ticked off" : "") + ".");
         renderAll();
       }
     }).catch(function () {});
@@ -15367,7 +15419,7 @@
   function inboxNudgeHTML() {
     var st = gmInboxStats();
     if (!st.decide && !st.due) return "";
-    return '<div class="section active ibnudge" data-gm="gmNavGo" data-arg="inbox" style="cursor:pointer"><b>Inbox</b> · ' + (st.due ? st.due + " action(s) due today or late" : "") + (st.due && st.decide ? " · " : "") + (st.decide ? st.decide + " to decide" : "") + ' <span style="float:right">Open →</span></div>';
+    return '<div class="section active ibnudge" data-gm="gmNavGo" data-arg="inbox" style="cursor:pointer"><b>Inbox</b> · ' + (st.due ? st.due + (st.due === 1 ? " action" : " actions") + " due today or late" : "") + (st.due && st.decide ? " · " : "") + (st.decide ? st.decide + " to decide" : "") + ' <span style="float:right">Open →</span></div>';
   }
   (function ibStyle() {
     var css = ".ibcap{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.ibcap input{flex:1 1 220px;min-width:0}.ibrow{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;border-top:1px solid var(--line,#2a3446);padding:8px 0}"
@@ -16294,7 +16346,7 @@
     var src = sysData().sources || {}, h = "";
     sysSourceIds(s).forEach(function (id) {
       var x = src[id]; if (!x || (!sysLocal() && /India|UIDAI|IRDAI|UDGAM|APAAR|e-Shram|Aadhaar|Ayushman|DigiLocker|NPS Trust|\.gov\.in/.test(x.name))) return;
-      h += "Source: " + esc(x.name) + ", checked " + esc(x.checked) + "<br>";
+      h += "Source: " + esc(x.name) + ", checked " + esc(gmDayWords(x.checked)) + "<br>";
     });
     return h ? '<div style="margin-top:8px;font-size:11px;color:var(--muted)">' + h + '</div>' : "";
   }
@@ -17156,7 +17208,6 @@
     "Sovereignty Command Center": "My Guiding Map", "Sovereignty Command Center · Setup": "My Guiding Map · Set-up", "Build Your Life Operating System": "Set up your Guiding Map",
     "Playbook": "Stage plan", "Pillars": "All areas", "Scorecard": "Scores", "Money Map": "Money", "Shield": "Protection", "Risk Shield": "Protection",
     "Wheel": "Life balance", "Commit": "Promises", "Health Cal": "Check-ups", "OKRs": "Goals", "Growth": "Progress",
-    "Generic sequence — where it conflicts with your Playbook stage gates, the Playbook wins.": "General order. Where your stage plan says otherwise, follow the stage plan.",
     "Highest-leverage next action: Investing Consistently": "Best next step: invest a little every month",
     "vital few": "most important", "Exposed": "Not covered"
   };
@@ -17260,7 +17311,7 @@
     st.textContent = ".gm-th-drill{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;padding:8px 0;border-top:1px solid var(--border)}"
       + ".gm-th-drill input{margin-top:3px;flex:none}.gm-th-news{font-size:12.5px;margin:4px 0;line-height:1.4}.gm-th-news a{color:var(--text);text-decoration:underline;text-decoration-color:var(--gold,#c9a24a);text-underline-offset:3px}"
       + ".gm-th-top{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 18px rgba(0,0,0,.08)}"
-      + ".gm-th-row{padding:8px 0;border-top:1px solid var(--border)}.gm-th-row>summary{cursor:pointer;font-size:13px;font-weight:700}.gm-th-row .pill{margin-inline-start:6px}";
+      + ".gm-th-row{padding:8px 0;border-top:1px solid var(--border)}#sections .gm-th-row>summary{cursor:pointer;display:grid;grid-template-columns:1fr 20px;gap:2px 12px;align-items:center;font-size:16px;line-height:1.35;font-weight:600}.gm-th-row>summary>*{grid-column:1}.gm-th-row>summary::after{grid-column:2;grid-row:1/3;margin:0!important}.gm-th-n{font-size:14px;font-weight:400;color:var(--muted)}";
     document.head.appendChild(st);
   } catch (x) {}
   function e(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -17294,8 +17345,9 @@
     if (on && p && rehearsed(p, d) && typeof gmToast === "function") gmToast("Rehearsed. One less way to be caught off guard.");
     if (typeof renderAll === "function") renderAll();
   };
+  function niceDay(s) { var d = new Date(String(s) + "T00:00:00"); return isNaN(d) ? String(s) : d.toLocaleDateString(window.gmLocale ? undefined : "en-GB", { day: "numeric", month: "short" }); }   // "24 Dec", not a computer date
   function newsHTML(n) {
-    var u = safeUrl(n.link), t = e(n.title) + (n.outlet ? ' <span class="muted">· ' + e(n.outlet) + "</span>" : "") + (n.date ? ' <span class="muted">· ' + e(n.date) + "</span>" : "");
+    var u = safeUrl(n.link), t = e(n.title) + (n.outlet ? ' <span class="muted">· ' + e(n.outlet) + "</span>" : "") + (n.date ? ' <span class="muted">· ' + e(niceDay(n.date)) + "</span>" : "");
     return '<div class="gm-th-news">' + (u ? '<a href="' + e(u) + '" target="_blank" rel="noopener noreferrer">' + t + "</a>" : t) + "</div>";
   }
   function drillsHTML(p, d) {
@@ -17307,7 +17359,7 @@
     }).join("");
   }
   function heatTag(p, days) {
-    return p.heat ? '<span class="pill pill-r">In the news: ' + p.heat + " in " + days + " days</span>" : '<span class="pill pill-g">Evergreen</span>';
+    return '<span class="gm-th-n">' + (p.heat ? "In the news: " + p.heat + " in " + days + " days" : "Always around") + "</span>";
   }
   window.gmThreatsHTML = function () {
     var pk = pack(), d = done(), ps = pk.patterns;
@@ -17315,8 +17367,8 @@
     var ok = ps.filter(function (p) { return rehearsed(p, d); }).length;
     var open = ps.filter(function (p) { return !rehearsed(p, d); }), top = open[0];
     var h = '<div class="cat-t" id="gmThreats">📡 Threats in the news<span class="pill pill-g">' + ok + " of " + ps.length + " rehearsed</span></div>"
-      + '<div class="info" style="font-size:12.5px">Red-team your life from what is happening now: open sources, read daily, ranked by how often each threat is in the news and how much harm it does. Rehearse the top one; it takes five minutes.'
-      + (pk.generated ? ' <span class="muted">Updated ' + e(pk.generated) + ".</span>" : ' <span class="muted">Offline: the drills are here; headlines arrive when the app is opened online.</span>') + "</div>";
+      + '<div class="info" style="font-size:12.5px">What criminals are doing now, from public news read daily, the most common and harmful first. Practise the top one; it takes five minutes.'
+      + (pk.generated ? ' <span class="muted">Updated ' + e(niceDay(pk.generated)) + ".</span>" : ' <span class="muted">Offline: the drills are here; headlines arrive when the app is opened online.</span>') + "</div>";
     if (top) {
       h += '<div class="card gm-th-top"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><b>' + e(top.name) + "</b>" + heatTag(top, pk.days) + "</div>"
         + '<p style="font-size:13px;margin:6px 0">' + e(top.story) + "</p>"
@@ -17331,7 +17383,7 @@
     if (rest.length) {
       h += '<details class="gm-later"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + rest.length + ")</summary>"
         + rest.map(function (p) {
-          return '<details class="gm-th-row"><summary>' + (rehearsed(p, d) ? "✔ " : "") + e(p.name) + " " + heatTag(p, pk.days) + "</summary>"
+          return '<details class="gm-th-row"><summary>' + "<span>" + (rehearsed(p, d) ? "✔ " : "") + e(p.name) + "</span>" + heatTag(p, pk.days) + "</summary>"
             + '<p style="font-size:12.5px;margin:6px 0">' + e(p.story) + "</p>" + p.news.slice(0, 2).map(newsHTML).join("") + drillsHTML(p, d) + "</details>";
         }).join("") + "</details>";
     }
@@ -17436,7 +17488,7 @@
       + "html[data-theme=dark] .gs-meta{color:var(--gold)}"
       + ".gs-cards{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0}"
       + ".gs-cards .gs{padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card)}"
-      + ".gs-card .gs-fig{max-width:240px;margin-bottom:6px}"
+      + ".gs-card .gs-fig{max-width:240px;margin-bottom:6px}.gs-card .gs-fig.gm-mv-box{max-width:420px;margin-inline:auto;width:100%}.gm-stage.gm-mv-on{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(75% 60% at 50% 38%,#56627a 0%,#2a3142 52%,#121620 100%)}.gm-mv{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain}.gm-mv-say{position:absolute;inset-inline-end:14px;top:12px;font-size:15px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}#sections .gm-mv-feel{margin:8px 0;font-size:14px;line-height:1.45;color:var(--muted)}"
       + ".gm-watch{display:block;margin:4px auto 0;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}"
       + ".gm-watch:hover{color:var(--text)}.gm-watch[aria-pressed=true]{color:var(--text);border-color:rgba(138,180,248,.6)}.gm-watch:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + "@media (prefers-reduced-motion:reduce){.gm-watch{display:none}}"
@@ -18195,7 +18247,7 @@
     var steps = levSteps(lv.id), h = '<div style="font-size:12.5px;margin-top:4px">' + (cut > 0 ? esc(sv.slice(0, cut + 1))
       + ' <details class="gm-why" style="display:inline"><summary style="display:inline;cursor:pointer;color:var(--muted)">Why?</summary> ' + esc(sv.slice(cut + 2)) + '</details>' : esc(sv)) + '</div>'
       + '<div style="font-size:12px;color:var(--muted);margin-top:4px">about ' + esc(lv.effortMin) + ' minutes</div>';
-    if (lv.review && levPast(lv.review)) h += '<div class="info" style="color:var(--amber);margin:8px 0">Check before you act: last verified ' + esc(lv.verified || "") + '</div>';
+    if (lv.review && levPast(lv.review)) h += '<div class="info" style="color:var(--amber);margin:8px 0">Check before you act: last verified ' + esc(gmDayWords(lv.verified)) + '</div>';
     // money-calm (owner 2026-11-30): the steps are one tap away, open by themselves once one is ticked, so the card stays short
     var anyOn = (lv.steps || []).some(function (s, i) { return !!steps[i]; });
     h += '<details class="gm-lev-how"' + (anyOn ? " open" : "") + ' style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;min-height:44px;display:flex;align-items:center">How (' + (lv.steps || []).length + ' steps)</summary>';
@@ -18215,7 +18267,7 @@
     h += levTaxHTML(lv);
     if (lv.portal) h += '<div style="font-size:12px;margin-top:8px">Official site: ' + esc(lv.portal) + '</div>';
     h += '</details>';
-    h += '<div style="font-size:11px;color:var(--muted);margin-top:6px">Verified ' + esc(lv.verified || "") + ' \u00b7 ' + esc(lv.confidence || "") + '</div>';
+    h += '<div style="font-size:11px;color:var(--muted);margin-top:6px">Verified ' + esc(gmDayWords(lv.verified)) + ' \u00b7 ' + esc(lv.confidence || "") + '</div>';
     return h;
   }
   var LEV_CSS = ".gm-lev-step{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:44px;padding:9px 6px;background:none!important;border:0!important;box-shadow:none!important;text-align:start;color:var(--text)!important;font:inherit;font-size:13px;line-height:1.45;cursor:pointer;border-radius:10px}"
@@ -18246,7 +18298,7 @@
     var missing = rows.filter(function (r) { return r.ev.missing && !levClosed(r.lv.id); }).sort(function (a, b) { return levSort(a.lv, b.lv); })[0];
     var h = '<div class="gm-levers" role="region" aria-label="Savings levers">'
       + '<div class="cat-t" style="margin-top:0">Savings levers</div>'
-      + '<div class="info">' + esc(matched.length + (matched.length === 1 ? " way" : " ways") + " that fit you") + ' \u00b7 verified ' + esc(d.verified || "") + '</div>';
+      + '<div class="info">' + esc(matched.length + (matched.length === 1 ? " way" : " ways") + " that fit you") + ' \u00b7 verified ' + esc(gmDayWords(d.verified)) + '</div>';
     if (open) h += levOpenCard(open);
     else h += '<div class="info">You are through every lever that fits you. Re-check after a life change, or at each lever\u2019s review date.</div>';
     if (missing) h += levQuestionHTML(missing.ev.missing);
@@ -20393,7 +20445,7 @@
     if (!r.fixes.length) return "";
     return '<details class="gm-fo-how"><summary>' + r.fixes.length + ' ways to fix it, with sources</summary><ol class="gm-fo-fix">' + r.fixes.map(function (x) {
       return '<li><b>' + esc(x.title) + '</b> \u00b7 ' + esc(x.effort) + ', ' + esc(x.time) + '<div class="gm-fo-w">' + esc((x.impact && x.impact.headline) || "") + '. ' + esc((x.impact && x.impact.note) || "") + '</div>'
-        + '<div class="gm-fo-src">Source: ' + esc(x.source) + '</div></li>';
+        + '<div class="gm-fo-src">Source: ' + esc(String(x.source).replace(/\d{4}-\d{2}-\d{2}/g, gmDayWords)) + '</div></li>';
     }).join("") + '</ol><div class="gm-fo-src">Not legal advice: check with your lawyer or CA before you sign anything.</div></details>';
   }
   function actFor(x) {
@@ -20540,7 +20592,7 @@
 
   function src80() {   // the 80G line's source, from the one sources list (systems.json), with its checked date
     var x = obj(obj(obj(window.GM_SYSTEMS).sources)["80g"]);
-    return "Source: Income Tax Department, FAQs on section 80G (incometax.gov.in; section 133 of the Income-tax Act, 2025 from April 2026), checked " + (x.checked || "2026-12-21") + ".";
+    return "Source: Income Tax Department, FAQs on section 80G (incometax.gov.in; section 133 of the Income-tax Act, 2025 from April 2026), checked " + gmDayWords(x.checked || "2026-12-21") + ".";
   }
   window.gmLegacyHTML = function (X) {
     X = X || window.gmLegacy(); var g = X.giving, I = X.impact, d = X.data;
@@ -21131,7 +21183,7 @@
     var st = document.createElement("style"); st.id = "gmCalmGrpCss";
     st.textContent = "#sections details.gm-calm-grp{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:4px 14px;margin:10px 0 0}"
       + "#sections details.gm-calm-grp[open]{padding-bottom:12px}"
-      + "#sections .gm-calm-grps{margin-top:6px}"
+      + "#sections .gm-calm-grps{margin-top:10px}"
       + "#sections .gm-calm-tab[data-calm=ops] > .gm-ops-status{margin-bottom:10px}"
       // the calm Stack's picture: five bars built from the bottom up; done in green, the layer being built in the chosen blue
       + "#sections .gm-stack-pic{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:0 0 12px}"
@@ -22495,7 +22547,7 @@
     return cv;
   };
 
-  // What makes a resume readable by the software most employers use, and by a person in ten seconds. Facts only: no made-up score.
+  // What makes a resume readable by the software most employers use. The marks out of 100 are in gmCvReview below.
   window.gmCvCheck = function (cv) {
     cv = cv || {}; var jobs = cv.jobs || [], pts = [].concat.apply([], jobs.map(function (j) { return j.points || []; })), num = pts.filter(function (p) { return /\d/.test(p); }).length;
     var words = [cv.summary].concat(pts, cv.edu || [], cv.skills || [], cv.certs || []).join(" ").split(/\s+/).filter(Boolean).length;
@@ -22511,6 +22563,114 @@
       ["A good length", words >= 120 && words <= 1100, words < 120 ? "It is very short. Add what you did in each job." : "It is long. Keep the last ten years and your best lines, about two pages."]
     ].map(function (x) { return { t: x[0], ok: !!x[1], fix: x[2] }; });
   };
+
+  /* ── The review (owner 2026-12-26): marks out of 100, and for every loss the line, what to do and how, fixed right there ──
+     The marks are this app's own open list, not an employer's: most hiring software sorts resumes and people decide (25 recruiters,
+     Enhancv 2025). The weights follow what people look at first: name, current and last title, employer, dates (TheLadders eye
+     tracking), then proof, then fit to the job, then a voice of one's own (generic wording is the fault resume writers now see most,
+     Kickresume 2026). It never says "written by AI": detectors called 61% of essays by non-native English writers machine-made
+     (Liang and others, 2023), so it quotes the stock phrases and lets the person judge. Pure; nothing is sent; no words are invented. */
+  var STOCK = /\b(results?[- ](driven|oriented)|proven track record|track record of success|fast[- ]paced( environment)?|cutting[- ]edge|state[- ]of[- ]the[- ]art|leverag(?:e|es|ed|ing)|spearhead(?:ed|ing)?|operational excellence|synerg(?:y|ies|istic)|dynamic (professional|individual|leader)|highly motivated|self[- ]motivated|detail[- ]oriented|team player|hard[- ]?working|go[- ]getter|outside the box|seamless(?:ly)?|best[- ]in[- ]class|thought leader(?:ship)?|passionate about|strategic initiatives|drive (?:growth|innovation|excellence|success)|driving (?:growth|innovation|excellence|success)|delv(?:e|ed|ing)|pivotal role|testament to|holistic(?:ally)?|value[- ]add(?:ed)?|excellent communication skills|cross-functional initiatives|transformative|challenging (?:position|role|career|environment)|reputed (?:organi[sz]ation|company|firm)|utili[sz]e my (?:skills|knowledge|abilities)|grow with the (?:organi[sz]ation|company)|to the best of my (?:knowledge|ability)|quick learner)\b/gi;
+  var WEAK = /^(?:i\s+)?(?:was\s+|were\s+|been\s+)?(responsible for|in charge of|tasked with|accountable for|involved in|worked (?:on|with|in|as)|helped(?: (?:in|with|to))?|assist(?:ed|ing)(?: (?:in|with))?|participated in|part of|duties (?:include|included)|job role|roles? (?:and|&) responsibilit\w*)\b[\s:]*/i;
+  var DEED = { managing: "Managed", leading: "Led", handling: "Handled", overseeing: "Oversaw", maintaining: "Maintained", monitoring: "Monitored", developing: "Developed", building: "Built", conducting: "Conducted", implementing: "Implemented", preparing: "Prepared", reviewing: "Reviewed", performing: "Performed", creating: "Created", designing: "Designed", supporting: "Supported", coordinating: "Coordinated", planning: "Planned", running: "Ran", training: "Trained", testing: "Tested", reporting: "Reported", analysing: "Analysed", analyzing: "Analyzed", providing: "Provided", ensuring: "Ensured", delivering: "Delivered", driving: "Drove", defining: "Defined", setting: "Set", teaching: "Taught", selling: "Sold", processing: "Processed", supervising: "Supervised", administering: "Administered", configuring: "Configured", deploying: "Deployed", auditing: "Audited", improving: "Improved", reducing: "Reduced", writing: "Wrote", making: "Made" };
+  var MONTHS = /\b(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*)?(?:19|20)\d{2}\b/gi;
+  function hasNum(p) { return /\d/.test(String(p).replace(MONTHS, "").replace(/\b(?:ISO|SOC|PCI|NIST|SAP|ITIL|CEH|GSTR?|B2B|B2C|L[1-4]|24x7|24\/7|Office 365|M365|Section|Form)[\s-]*[\dv.x/:-]*/gi, "")) || /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|dozen|hundred|thousand|lakhs?|crores?|half|double[d]?|halved|twice)\b/i.test(p); }
+  function yearOf(d) { return /present|current|now|date|today|ongoing/i.test(String(d)) ? new Date().getFullYear() : +((String(d).match(/(?:19|20)\d{2}/) || [0])[0]); }
+  function oldJob(j) { var y = yearOf(j.to); return !!y && new Date().getFullYear() - y > 10; }
+  function shortCv(cv) { return cv && cv.short ? Object.assign({}, cv, { jobs: (cv.jobs || []).map(function (j) { return oldJob(j) ? Object.assign({}, j, { points: (j.points || []).slice(0, 2) }) : j; }) }) : cv; }
+  function cvWords(cv) { return [cv.summary].concat([].concat.apply([], (cv.jobs || []).map(function (j) { return j.points || []; })), cv.edu || [], cv.skills || [], cv.certs || []).join(" ").split(/\s+/).filter(Boolean).length; }
+  function stock(t) { var o = [], m = String(t || "").match(STOCK) || []; m.forEach(function (x) { x = x.toLowerCase(); if (o.indexOf(x) < 0) o.push(x); }); return o; }
+  // What a job post asks for: names and short forms (SIEM, Tally, ISO 27001) and what follows "experience in", "knowledge of". Pure.
+  window.gmCvAsks = function (text, skip) {
+    var n = {}, show = {}, no = " " + String(skip || "").toLowerCase() + " ";
+    function add(x) { x = clip(x, 40).replace(/^[\s,.;:()-]+|[\s,.;:()-]+$/g, ""); var k = x.toLowerCase(); if (x.length < 2 || x.split(" ").length > 4 || no.indexOf(" " + k + " ") >= 0 || /^(the|a|an|any|our|your|this|that|we|you|us|uk|usa|india|hr|ceo|eeo|lgbtq|pto|and|or|of|in|to|for|with|working|related|relevant|other|etc|years?|team|teams|role|job|work|must|strong|good|excellent|about|what|who|how|why|experience|knowledge|skills?|ability|responsibilities|requirements|qualifications?|bachelor'?s?|master'?s?|degree|monday|friday|equal opportunity)$/.test(k)) return; n[k] = (n[k] || 0) + 1; show[k] = show[k] || x; }
+    var s = String(text || "").slice(0, 9000).replace(/&nbsp;|<[^>]{1,200}>/g, " ");
+    (s.match(/\b(?:[A-Z][A-Z0-9]{1,8}(?:[ -]\d{3,5})?)\b/g) || []).forEach(add);
+    s.replace(/\b(?:experience|knowledge|expertise|proficien\w+|skilled|familiar\w*|understanding|background|hands[- ]on|command)\s+(?:in|with|of|on|using)\s+([^.;:\n\u2022]{3,140})/gi, function (m, l) { l.split(/,|\/|\band\b|\bor\b/).slice(0, 6).forEach(function (x) { add(x.replace(/^\s*(?:the|a|an|using|with|various|tools like|such as|like|including)\s+/i, "")); }); return m; });
+    return Object.keys(n).sort(function (a, b) { return n[b] - n[a]; }).map(function (k) { return show[k]; }).slice(0, 14);
+  };
+  window.gmCvReview = function (cv, o) {
+    cv = cv || {}; o = o || {};
+    var jobs = cv.jobs || [], fixes = [], P = { read: [0, 20, "Software can read it"], glance: [0, 20, "Clear in the first ten seconds"], proof: [0, 40, "Proof, not duties"], fit: [0, 10, "Fits the job you want"], voice: [0, 10, "Sounds like you"] };
+    function give(k, max, part, f) { part = Math.max(0, Math.min(1, part)); P[k][0] += max * part; if (part < 1 && f) { f.pts = max * (1 - part); fixes.push(f); } }
+    var bare = function (j) { return [!j.title && "the title", !j.org && "the employer", (!j.from || !j.to) && "the dates"].filter(Boolean); }, name = function (j) { return [j.title, j.org].filter(Boolean).join(", ") || "a job"; };
+    // 1. Read by software
+    give("read", 3, cv.name ? 1 : 0, { id: "name", where: "The first line", how: "Put your full name alone on it.", edit: "name", draft: "" });
+    give("read", 3, (cv.email ? 0.5 : 0) + (cv.phone ? 0.5 : 0), { id: "contact", where: "Under your name", how: "Add " + (cv.email ? "a phone number" : cv.phone ? "an e-mail" : "an e-mail and a phone number") + ", or nobody can call you.", edit: cv.email ? "phone" : "email", draft: "" });
+    if (!jobs.length) give("read", 10, 0, { id: "jobs", where: "The heading Experience", how: "No job could be read. Under the heading Experience, write each one as: Title | Employer | Jan 2022 - Present. Then bring the resume again. First job? List an internship, a project or college work the same way." });
+    else { jobs.forEach(function (j, i) { var b = bare(j); give("read", 7 / jobs.length, b.length ? 0 : 1, { id: "job" + i, where: "Job " + (i + 1) + ": " + name(j), now: [j.title || "(no title)", j.org || "(no employer)", (j.from || "?") + " - " + (j.to || "?")].join(" | "), how: "Software cannot find " + b.join(" and ") + ". Write it as: Title | Employer | Jan 2022 - Present.", edit: "job", at: [i], draft: [j.title || "Title", j.org || "Employer", (j.from || "Jan 2022") + " - " + (j.to || "Present")].join(" | ") }); });
+      var ys = jobs.map(function (j) { return yearOf(j.from); }); give("read", 3, ys.every(function (y, i) { return !i || !y || !ys[i - 1] || y <= ys[i - 1]; }) ? 1 : 0, { id: "order", where: "The order of your jobs", how: "People look for your work today first. Put the newest job at the top.", act: "Put the newest first" }); }
+    give("read", 2, (cv.edu || []).length ? 1 : 0, { id: "edu", where: "The heading Education", how: "Add your highest course, the place and the year.", edit: "edu", draft: "" });
+    give("read", 2, Math.min(1, (cv.skills || []).length / 6), { id: "skills", where: "The heading Skills", now: (cv.skills || []).join(", "), how: "List six or more, with commas between, in the words job posts use.", edit: "skills", draft: (cv.skills || []).join(", ") });
+    // 2. The first ten seconds
+    var j0 = jobs[0] || {}, sw = String(cv.summary || "").split(/\s+/).filter(Boolean).length, sst = stock(cv.summary), sumNum = hasNum(cv.summary || "");
+    give("glance", 8, jobs.length ? 1 - bare(j0).length / 3 : 0);
+    give("glance", 7, sw >= 15 && sw <= 80 ? (sst.length > 1 ? 0.4 : sumNum ? 1 : 0.7) : sw ? 0.4 : 0, { id: "sum", where: "Your summary", now: cv.summary || "", how: (sw < 15 ? "Write two or three lines: " : sw > 80 ? "Cut it to two or three lines: " : "Say only what is true of you: ") + "what you do, for how long, and your best result with its number." + (sst.length ? " Drop: " + sst.slice(0, 4).join(", ") + "." : ""), edit: "sum", draft: cv.summary || "" });
+    var words = cvWords(shortCv(cv)), old = jobs.filter(function (j) { return oldJob(j) && (j.points || []).length > 2; });
+    give("glance", 5, words < 120 ? words / 200 : words <= 1100 ? 1 : Math.max(0, 1 - (words - 1100) / 500), words < 120 ? { id: "len", where: "The whole resume", how: "It is very short (" + words + " words). Under your newest job, add three things you did and what came of each." }
+      : { id: "len", where: old.length ? "Jobs that ended over ten years ago: " + old.slice(0, 2).map(name).join("; ") : "Your oldest jobs", how: "It is " + words + " words; two pages hold about 900. " + (old.length ? "Two lines are enough for each old job." : "Keep three to five lines a job and drop the rest."), act: old.length && !cv.short ? "Shorten the old jobs" : "" });
+    // 3 and 5. Each line of the two newest jobs with lines in them (the ones people read): does it open with a deed, does it carry a number, is it anyone's?
+    var lines = []; jobs.map(function (j, i) { return [j, i]; }).filter(function (x) { return (x[0].points || []).length; }).slice(0, 2).forEach(function (x) { var j = x[0], i = x[1]; j.points.forEach(function (p, k) { lines.push({ i: i, k: k, p: p, j: j, n: hasNum(p), w: WEAK.exec(p), s: stock(p) }); }); });
+    var want = Math.max(3, Math.ceil(lines.length * 0.6)), nums = lines.filter(function (l) { return l.n; }).length, weak = lines.filter(function (l) { return l.w; }).length, say = lines.filter(function (l) { return l.s.length && !l.n; }), firsts = {};
+    lines.forEach(function (l) { var f = (l.p.match(/^[A-Za-z]+/) || [""])[0].toLowerCase(); if (f && !l.w) firsts[f] = (firsts[f] || 0) + 1; });
+    var worn = Object.keys(firsts).filter(function (f) { return firsts[f] >= 4; }).sort(function (a, b) { return firsts[b] - firsts[a]; })[0] || "";
+    give("proof", 27, lines.length ? nums / want : 0); give("proof", 13, lines.length ? (1 - weak / lines.length) * Math.min(1, lines.length / 4) : 0);   // one good line is not yet proof
+    var vl = (sst.length ? 1 : 0) + say.length; give("voice", 8, lines.length ? 1 - vl / 4 : 0); give("voice", 2, worn || !lines.length ? 0 : 1, !worn ? null : { id: "worn", where: "The first words of your lines", how: firsts[worn] + " lines open with \u201c" + worn + "\u201d. Change some, so each line says something different." });
+    if (sst.length) { var fs = fixes.filter(function (f) { return f.id === "sum"; })[0]; if (fs) fs.pts += Math.min(2, 8 / Math.max(4, vl)); }
+    var per = 27 / want, left = Math.max(0, want - nums);
+    if (jobs.length && !lines.length) fixes.push({ id: "none", pts: 40, where: "Job 1: " + name(j0), how: "No line says what you did there. Add three, one a line: what you did, then what came of it, with a number.", edit: "add", at: [0], draft: "" });
+    lines.filter(function (l) { return !l.n || l.w; }).map(function (l) {
+      var pts = (l.w ? 13 / lines.length : 0) + (!l.n ? (left ? per : 0) : 0) + (l.s.length && !l.n && vl <= 4 ? 2 : 0), d = l.p, how = [];
+      if (l.w) { var rest = l.p.slice(l.w[0].length), g = (rest.match(/^([a-z]+ing)\b\s*/i) || []), deed = /responsible|charge|tasked|accountable|duties/i.test(l.w[1]) && g[1] && DEED[g[1].toLowerCase()]; d = deed ? deed + " " + rest.slice(g[0].length) : l.p; how.push(deed ? "Open with what you did: \u201c" + deed + "\u201d says more than \u201c" + l.w[1].toLowerCase() + "\u201d." : "\u201c" + clip(l.w[1], 30) + "\u201d hides your part. Say what you did yourself."); }
+      if (l.s.length) how.push("\u201c" + l.s.slice(0, 2).join("\u201d and \u201c") + "\u201d could be on anyone\u2019s resume. Name the real thing.");
+      if (!l.n) how.push("Add one true number: how many, how much, or from what to what.");
+      return { id: "p" + l.i + "-" + l.k, pts: pts - (l.i * 0.2), where: "Job " + (l.i + 1) + ": " + name(l.j) + ", line " + (l.k + 1), now: l.p, how: how.join(" "), edit: "pt", at: [l.i, l.k], draft: d };
+    }).filter(function (f) { return f.pts > 0.5; }).forEach(function (f) { fixes.push(f); });
+    // 4. Fit: the work wanted is named near the top, and the words its posts use are there
+    var top = stems([cv.title, j0.title, cv.summary].join(" ")), aim = stems(String(o.aim || cv.title || j0.title || "").split(/[,;/]/)[0]).filter(function (x) { return x.length > 1; }), hit = aim.filter(function (x) { return top.indexOf(x) >= 0; }).length;
+    var all = [cv.title, cv.summary].concat(cv.skills || [], cv.certs || [], [].concat.apply([], jobs.map(function (j) { return [j.title].concat(j.points || []); }))).join(" ").toLowerCase(), asks = o.post ? window.gmCvAsks(o.post, o.skip) : [], miss = asks.filter(function (a) { return !has(all, a.toLowerCase()); });
+    give("fit", asks.length ? 3 : 10, aim.length ? hit / aim.length : 0, { id: "aim", where: "The line under your name", now: cv.title || "", how: o.aim ? "You want \u201c" + clip(String(o.aim).split(/[,;/]/)[0], 60) + "\u201d, but your title and summary do not say those words. If it is true of you, name that work at the top." : "Name the work you want at the top.", edit: "title", draft: cv.title || "" });
+    if (asks.length) give("fit", 7, 1 - miss.length / asks.length, { id: "asks", where: "Your skills, against that job post", now: (cv.skills || []).join(", "), how: "It asks for these and your resume does not say them: " + miss.slice(0, 8).join(", ") + ". Add only the ones that are true.", edit: "skills", draft: (cv.skills || []).join(", ") });
+    var score = Math.round(Object.keys(P).reduce(function (s, k) { return s + P[k][0]; }, 0));
+    fixes.sort(function (a, b) { return b.pts - a.pts; }); fixes.forEach(function (f) { f.pts = Math.max(1, Math.round(f.pts)); });
+    return { score: score, word: score >= 80 ? "strong" : score >= 70 ? "good, not yet strong" : "needs work", parts: Object.keys(P).map(function (k) { return { k: k, t: P[k][2], got: Math.round(P[k][0]), max: P[k][1] }; }), fixes: fixes, stock: vl, asks: asks, miss: miss };
+  };
+  function review(w) { return window.gmCvReview(w.cv, { aim: w.aim, post: w.post }); }
+  // One fix, saved into the resume itself; the marks move at once, and Save as PDF prints the new words.
+  window.gmCvFix = function (id) {
+    var w = work(), f = w.cv && review(w).fixes.filter(function (x) { return x.id === id; })[0], el = document.getElementById("gmCvFx-" + id); if (!f || !el) return;
+    var v = clip(el.value, f.edit === "sum" ? 1200 : f.edit === "skills" ? 3000 : 500), cv = w.cv, was = review(w).score, a = f.at || [];
+    if (!v) return toast("Write the new words first."); if (v === clip(f.now || "", 3000)) return toast("That is the same as before. Change the words first.");
+    if (f.edit === "pt") cv.jobs[a[0]].points[a[1]] = v;
+    else if (f.edit === "add") cv.jobs[a[0]].points = String(el.value).split(/\n/).map(function (x) { return clip(x.replace(BUL, ""), 400); }).filter(Boolean).slice(0, 8);
+    else if (f.edit === "job") { var b = String(v).split("|").map(function (x) { return x.trim(); }), d = String(b[2] || "").match(SPAN); if (b.length < 3 || !b[0] || !b[1] || !d) return toast("Write it as: Title | Employer | Jan 2022 - Present."); cv.jobs[a[0]].title = b[0]; cv.jobs[a[0]].org = b[1]; cv.jobs[a[0]].from = d[1]; cv.jobs[a[0]].to = d[2]; }
+    else if (f.edit === "skills") cv.skills = v.split(/\s*[,;|\n]\s*/).map(function (x) { return clip(x, 90); }).filter(function (x, i, l) { return x && l.indexOf(x) === i; }).slice(0, 60);
+    else if (f.edit === "edu") cv.edu = [v]; else cv[{ sum: "summary", name: "name", email: "email", phone: "phone", title: "title" }[f.edit]] = v;
+    el.blur(); _open.cv = true; save(w); moved(was);
+  };
+  window.gmCvAct = function (id) {
+    var w = work(); if (!w.cv) return; var was = review(w).score;
+    if (id === "order") w.cv.jobs = w.cv.jobs.map(function (j, i) { return [j, i]; }).sort(function (a, b) { return yearOf(b[0].from) - yearOf(a[0].from) || a[1] - b[1]; }).map(function (x) { return x[0]; });
+    else if (id === "len") w.cv.short = true; else if (id === "all") w.cv.short = false; else return;
+    _open.cv = true; save(w); moved(was);
+  };
+  function moved(was) { var n = review(work()).score; toast(n > was ? "Saved. " + was + " \u2192 " + n + " of 100." : "Saved. " + n + " of 100."); }
+  window.gmCvPost = function () { var el = document.getElementById("gmCvPost"), w = work(), v = el ? String(el.value).slice(0, 9000) : ""; if (v.trim().split(/\s+/).length < 25) return toast("Paste the whole job post, so there is enough to compare."); if (!window.gmCvAsks(v).length) return toast("No skills could be read in that. Paste the part that says what they ask for."); el.blur(); w.post = v; _open.cv = true; save(w); toast("Compared on this phone. Nothing was sent."); };
+  window.gmCvPostDrop = function () { var w = work(); delete w.post; _open.cv = true; save(w); };
+  function fixHTML(f, first) {
+    return '<div class="gm-cv-fix"><div class="gm-wk-m">' + esc(f.where) + '</div>' + (f.now && f.now !== f.draft ? '<blockquote>' + esc(clip(f.now, 320)) + '</blockquote>' : "") + '<p>' + esc(f.how) + '</p>'
+      + (f.edit ? '<label class="gm-wk-l">Your new words<textarea id="gmCvFx-' + esc(f.id) + '" rows="' + (f.edit === "sum" || f.edit === "add" || f.edit === "skills" ? 4 : 3) + '">' + esc(f.draft || "") + '</textarea></label><div class="gm-wk-row">' + B("gmCvFix", f.id, "Save this line", first) + '</div>' : f.act ? '<div class="gm-wk-row">' + B("gmCvAct", f.id, f.act, first) + '</div>' : "") + '</div>';
+  }
+  function reviewHTML(w) {
+    var r = review(w), f = r.fixes, gain = Math.min(100, r.score + f.slice(0, 3).reduce(function (s, x) { return s + x.pts; }, 0)), rest = f.slice(1, 9);
+    return '<div class="gm-cv-score"><b>' + r.score + '</b><span>of 100: ' + r.word + (f.length && gain > r.score ? '<br><small>About ' + gain + ' after the first ' + (f.length < 3 ? f.length === 1 ? "fix" : "two" : "three") + '</small>' : "") + '</span></div>'
+      + '<p class="gm-wk-m">' + (r.stock ? "Would it be taken for AI writing? It might: " + r.stock + (r.stock === 1 ? " place uses" : " places use") + " stock phrases. They are quoted in the fixes." : "Would it be taken for AI writing? No stock phrases found.") + '</p>'
+      + (f.length ? '<h4>Fix this first \u00b7 about +' + f[0].pts + '</h4>' + fixHTML(f[0], true) : '<p>Nothing left to fix here. Compare it with a job post below.</p>')
+      + (rest.length ? '<details><summary>Later (' + rest.length + ')</summary>' + rest.map(function (x) { return '<details class="gm-cv-l"><summary>' + esc(clip(x.where, 90)) + '</summary>' + fixHTML(x) + '</details>'; }).join("") + '</details>' : "")
+      + (w.cv.short ? '<div class="gm-wk-row"><span class="gm-wk-m">Old jobs are cut to two lines each.</span>' + B("gmCvAct", "all", "Show all lines") + '</div>' : "")
+      + '<details><summary>' + (w.post ? "Compared with your job post" : "Compare it with one job post") + '</summary>' + (w.post ? '<p>It says ' + (r.asks.length - r.miss.length) + " of the " + r.asks.length + " things the post asks for." + (r.miss.length ? " Not there: " + esc(r.miss.join(", ")) + "." : "") + '</p><div class="gm-wk-row">' + B("gmCvPostDrop", null, "Remove this post") + '</div>' : '<label class="gm-wk-l">Paste the job post<textarea id="gmCvPost" rows="4"></textarea></label><div class="gm-wk-row">' + B("gmCvPost", null, "Compare") + '</div>') + '</details>'
+      + '<details><summary>How we worked this out</summary><ul class="gm-cv-parts">' + r.parts.map(function (p) { return '<li><span>' + esc(p.t) + '</span><b>' + p.got + ' of ' + p.max + '</b></li>'; }).join("") + '</ul><p class="gm-wk-m">Our own open checklist, not an employer\u2019s score. In a survey of 25 recruiters, 23 said their software does not reject a resume by itself: it sorts, and people decide. They look first at your titles, employers and dates, so those weigh most, with proof. Nobody can tell AI writing for certain, so we only point to phrases that sound like everyone.</p></details>';
+  }
 
   // ── Matching: by code, on this device, with the reasons shown ──
   var STOP = /^(and|of|the|for|a|an|in|to|with|at|on|senior|sr|junior|jr|lead|head|chief|manager|director|vice|president|associate|assistant|principal|staff|i|ii|iii)$/;
@@ -22692,7 +22852,7 @@
     return { skills: sk };
   }
   window.gmCvHTML = function (cv, job) {
-    var p = parts(cv, job), h2 = function (t) { return "<h2>" + t + "</h2>"; }, ul = function (l) { return l.length ? "<ul>" + l.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : ""; };
+    cv = shortCv(cv); var p = parts(cv, job), h2 = function (t) { return "<h2>" + t + "</h2>"; }, ul = function (l) { return l.length ? "<ul>" + l.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : ""; };
     return "<h1>" + esc(cv.name) + "</h1>" + (cv.title ? "<p><b>" + esc(cv.title) + "</b></p>" : "") + "<p>" + [cv.phone, cv.email].concat(cv.links || []).filter(Boolean).map(esc).join(" | ") + "</p>"
       + (cv.summary ? h2("Summary") + "<p>" + esc(cv.summary) + "</p>" : "") + (p.skills.length ? h2("Skills") + "<p>" + p.skills.map(esc).join(", ") + "</p>" : "")
       + ((cv.jobs || []).length ? h2("Experience") + cv.jobs.map(function (j) { return "<h3>" + esc([j.title, j.org].filter(Boolean).join(", ")) + "</h3><p>" + esc(j.from) + " - " + esc(j.to) + "</p>" + ul(j.points || []); }).join("") : "")
@@ -22700,7 +22860,7 @@
   };
   function tx(t) { return String(t || "").replace(/[\\{}$&#^_%~]/g, function (c) { return { "\\": "\\textbackslash{}", "^": "\\textasciicircum{}", "~": "\\textasciitilde{}" }[c] || "\\" + c; }); }
   window.gmCvTex = function (cv, job) {
-    var p = parts(cv, job), sec = function (t, b) { return b ? "\\section*{" + t + "}\n" + b + "\n" : ""; }, li = function (l) { return l && l.length ? "\\begin{itemize}\n" + l.map(function (x) { return "\\item " + tx(x); }).join("\n") + "\n\\end{itemize}" : ""; };
+    cv = shortCv(cv); var p = parts(cv, job), sec = function (t, b) { return b ? "\\section*{" + t + "}\n" + b + "\n" : ""; }, li = function (l) { return l && l.length ? "\\begin{itemize}\n" + l.map(function (x) { return "\\item " + tx(x); }).join("\n") + "\n\\end{itemize}" : ""; };
     return "\\documentclass[10pt,a4paper]{article}\n\\usepackage[margin=18mm]{geometry}\n\\usepackage[T1]{fontenc}\n\\usepackage[utf8]{inputenc}\n\\usepackage{cmap}\n\\pagestyle{empty}\n\\setlength{\\parindent}{0pt}\n\\begin{document}\n{\\LARGE\\bfseries " + tx(cv.name) + "}\\\\[2pt]\n"
       + tx([cv.phone, cv.email].concat(cv.links || []).filter(Boolean).join(" | ")) + "\n" + sec("Summary", tx(cv.summary)) + sec("Skills", p.skills.map(tx).join(", "))
       + sec("Experience", (cv.jobs || []).map(function (j) { return "\\textbf{" + tx([j.title, j.org].filter(Boolean).join(", ")) + "}\\hfill " + tx(j.from + " - " + j.to) + "\n" + li(j.points); }).join("\n\n")) + sec("Education", li(cv.edu)) + sec("Certifications", li(cv.certs)) + sec("Other", li(cv.other)) + "\\end{document}\n";
@@ -22739,7 +22899,7 @@
     var cv = window.gmCvParse(text), w = work();
     if (!cv.jobs.length && !cv.edu.length && !cv.skills.length) { toast("That did not read as a resume. Copy all of its text, headings included, and paste it."); return false; }
     w.cv = cv; w.cvAt = day(); if (!w.aim && cv.jobs[0]) w.aim = clip(cv.jobs[0].title, 80);
-    save(w); toast("Resume read: " + cv.jobs.length + (cv.jobs.length === 1 ? " job, " : " jobs, ") + cv.skills.length + " skills. It stays on your devices."); return true;
+    _open.cv = true; save(w); toast("Resume read: " + review(w).score + " of 100. It stays on your devices."); setTimeout(function () { var el = document.querySelector("#sections .gm-wk-cv"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "start" }); }, 60); return true;
   }
   window.gmCvPaste = function () { var el = document.getElementById("gmCvIn"); var t = el ? el.value : ""; if (el) el.value = ""; if (takeCv(t)) return true; el = document.getElementById("gmCvIn"); if (el) el.value = t; return false; };
   window.gmCvFile = function (inp) {
@@ -22996,7 +23156,7 @@
     else if (!w.aim) out.push({ id: "aim", risk: 78, title: "Say what work you want", why: "A few words, for example: accounts manager, payroll lead.", act: { label: "Say it", gm: "gmSeekGo", arg: ".gm-wk-aim" } });
     else {
       var bad = window.gmCvCheck(w.cv).filter(function (c) { return !c.ok; });
-      if (bad.length > 3) out.push({ id: "fix", risk: 70, title: "Fix your resume first: " + bad[0].fix, why: bad.length + " of 9 checks need you. Employers’ software may skip a resume it cannot read.", act: { label: "Show me", gm: "gmSeekGo", arg: ".gm-wk-cv" } });
+      var rv = review(w); if (bad.length > 3 || rv.score < 70) out.push({ id: "fix", risk: 70, title: "Lift your resume first: " + rv.score + " of 100", why: "Every application uses it. Start with: " + rv.fixes[0].where + ".", act: { label: "Show me", gm: "gmSeekGo", arg: ".gm-wk-cv" } });
       if (jobs.at && jobs.list.length && ago(jobs.at) < 7) { var r = window.gmSeekRank(w, jobs.list)[0], n = doneToday(w); if (r && n >= DAILY) out.push({ id: "wave", risk: 40, title: "Your best " + DAILY + " are done today. Want more chances?", why: n + " sent today, " + doneWeek(w) + " in seven days. A quick wave lines up the next " + WAVE + ": same resume, answers ready.", act: { label: "Line up " + WAVE + " more", gm: "gmSeekWave" } });
         else if (r) out.push({ id: "job", risk: 65, title: r.job.title + ", " + r.job.org, why: "Best match " + (n + 1) + " of " + DAILY + " for today: " + r.m.why.slice(0, 3).join("; ") + ".", act: { label: "Prepare to apply", gm: "gmSeekSave", arg: r.job.id }, alt: { label: "Not for me", gm: "gmSeekHide", arg: r.job.id } }); }
       else out.push({ id: "find", risk: 66, title: "See the open jobs that fit you", why: "Reads employers’ public lists and matches them on this phone. Nothing about you is sent.", act: { label: "Find jobs", gm: "gmSeekFind" } });
@@ -23012,7 +23172,7 @@
     return '<div class="gm-wk-job"><b>' + esc(x.job.title) + '</b><span class="gm-wk-m">' + esc(x.job.org + " \u00b7 " + (x.job.place || "place not given")) + '</span><span>Fits: ' + esc(x.m.why.join("; ")) + '.</span>' + (x.m.miss.length ? '<span class="gm-wk-m">Know first: ' + esc(x.m.miss.join("; ")) + '.</span>' : "") + '<div class="gm-wk-row">' + B("gmSeekSave", x.job.id, "Prepare to apply") + B("gmSeekHide", x.job.id, "Not for me") + '</div></div>';
   }
   window.gmSeekHTML = function () {
-    var w = work(), cache = G(JOBS_K, {}), jobs = { at: cache.at || "", list: Array.isArray(cache.list) ? cache.list : [] }, IN = local(), next = window.gmSeekNext(w, jobs)[0], ck = w.cv ? window.gmCvCheck(w.cv) : [], ok = ck.filter(function (c) { return c.ok; }).length, bad = ck.filter(function (c) { return !c.ok; }), pl = places(w);
+    var w = work(), cache = G(JOBS_K, {}), jobs = { at: cache.at || "", list: Array.isArray(cache.list) ? cache.list : [] }, IN = local(), next = window.gmSeekNext(w, jobs)[0], pl = places(w);
     if (busy) next = { id: "busy", risk: 66, title: "Reading employers’ job lists…", why: "About ten seconds. You can leave this screen.", act: { label: "One moment", gm: "gmSeekFind" } };
     var live = w.apps.filter(function (a) { return a.stage !== "closed" && a.stage !== "joined"; }), rank = window.gmSeekRank(w, jobs.list), h = '<div class="section active gm-t2 gm-calm-tab gm-wk" data-calm="work"><div class="sec-t">Find work</div>';
     if (!w.now) h += '<div class="gm-calm-next gm-t2-card"><div class="gm-t2-k">One question first</div><div class="gm-t2-t">Where are you now?</div><div class="gm-t2-why">The same offer is right for one person and wrong for another.</div><div class="gm-wk-row">' + window.GM_SEEK_NOW.map(function (n) { return '<button type="button" class="gm-chip-q" data-gm="gmSeekNow" data-arg="' + n[0] + '">' + esc(n[1]) + '</button>'; }).join("") + '</div></div>';
@@ -23021,10 +23181,10 @@
     if (live.length) h += fold("apps", "Your applications", live.length + " open", live.sort(function (a, b) { return ((window.gmSeekDue(b) || {}).risk || 0) - ((window.gmSeekDue(a) || {}).risk || 0); }).map(function (a) { return '<button type="button" class="gm-wk-app" data-gm="gmSeekOpen" data-arg="' + esc(a.id) + '"><b>' + esc(a.title) + '</b><span class="gm-wk-m">' + esc(a.org + " \u00b7 " + stageName(a.stage) + (a.when ? " \u00b7 " + a.when : "")) + '</span></button>'; }).join(""));
     h += fold("aim", "What you want", w.aim || "a few words", '<label class="gm-wk-l">Work you want (commas between choices)<input value="' + esc(w.aim || "") + '" placeholder="accounts manager, payroll lead" data-wkc="gmSeekSet" data-wka="aim"></label><label class="gm-wk-l">Where<input value="' + esc(w.place || "") + '" placeholder="' + (IN ? "Mumbai, Pune" : "London, Dubai") + '" data-wkc="gmSeekSet" data-wka="place"></label>'
       + (IN ? "" : '<label class="gm-wk-l">Country<input value="' + esc(w.country || "") + '" data-wkc="gmSeekSet" data-wka="country"></label>') + '<div class="gm-wk-row" role="group" aria-label="How far"><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach !== "world") + '" data-gm="gmSeekReach" data-arg="home">My country</button><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach === "world") + '" data-gm="gmSeekReach" data-arg="world">Anywhere in the world</button></div>');
-    h += fold("cv", "Your resume", w.cv ? ok + " of " + ck.length + " checks pass" : "add it once", (bad.length ? '<ul class="gm-wk-ul">' + bad.slice(0, 3).map(function (c) { return "<li>" + esc(c.fix) + "</li>"; }).join("") + '</ul>' + (bad.length > 3 ? '<p class="gm-wk-m">Later: ' + (bad.length - 3) + ' more.</p>' : "") : "")
-      + (w.cv ? '<div class="gm-wk-row">' + B("gmCvPrint", null, "Save as PDF", true) + B("gmCvTexSave", null, "LaTeX file") + '</div>' : "")
+    h += fold("cv", "Your resume", w.cv ? review(w).score + " of 100" : "add it once", (w.cv ? reviewHTML(w) : "")
+      + (w.cv ? '<div class="gm-wk-row">' + B("gmCvPrint", null, "Save as PDF") + B("gmCvTexSave", null, "LaTeX file") + '</div>' : "")
       + (w.cv ? '<details><summary>Bring a newer one</summary>' : "") + '<label class="gm-wk-l">Paste all of its text' + '<textarea id="gmCvIn" rows="5" placeholder="Name, summary, experience, education, skills"></textarea></label><div class="gm-wk-row">' + B("gmCvPaste", null, "Read it", !w.cv) + '<label class="gm-quiet gm-wk-f">Choose the file (PDF or Word)<input type="file" accept=".pdf,.docx,.txt,.md" data-wkc="gmCvFile"></label></div>' + (w.cv ? '</details>' : "") + '<p class="gm-wk-m">One column, plain headings and real text: the shape employers’ software reads best. Only your own words are used.</p>');
-    if (rank.length) h += fold("jobs", "Jobs that fit", rank.length + " found" + (jobs.at ? ", " + (ago(jobs.at) ? ago(jobs.at) + " days ago" : "today") : ""), rank.slice(0, 3).map(jobHTML).join("") + (rank.length > 3 ? '<details><summary>Later (' + (rank.length - 3) + ')</summary>' + rank.slice(3, 20).map(jobHTML).join("") + '</details>' : "") + '<div class="gm-wk-row">' + B("gmSeekFind", null, "Look again") + '</div><p class="gm-wk-m">From ' + (cache.boards || 0) + ' employers’ own lists, mostly technology and finance. For everyone else use the places below.</p>');
+    if (rank.length) h += fold("jobs", "Jobs that fit", rank.length + " found" + (jobs.at ? ", " + (ago(jobs.at) ? ago(jobs.at) === 1 ? "yesterday" : ago(jobs.at) + " days ago" : "today") : ""), rank.slice(0, 3).map(jobHTML).join("") + (rank.length > 3 ? '<details><summary>Later (' + (rank.length - 3) + ')</summary>' + rank.slice(3, 20).map(jobHTML).join("") + '</details>' : "") + '<div class="gm-wk-row">' + B("gmSeekFind", null, "Look again") + '</div><p class="gm-wk-m">From ' + (cache.boards || 0) + ' employers’ own lists, mostly technology and finance. For everyone else use the places below.</p>');
     h += fold("else", IN ? "Government jobs and other portals" : "Official sites and other portals", "your search filled in", pl.gov.map(function (g) { return '<a class="gm-wk-app" href="' + esc(g[2]) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(g[0]) + '</b><span class="gm-wk-m">' + esc(g[1]) + '</span></a>'; }).join("") + '<div class="gm-wk-row">' + pl.por.map(function (g) { return '<a class="gm-quiet" href="' + esc(g[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(g[0]) + '</a>'; }).join("") + '</div>'
       + (window.gmFold ? window.gmFold.form : function (k, b) { return b; })("work-own", '<div><label class="gm-wk-l">Found one? The job title<input id="gmWkT"></label><label class="gm-wk-l">Employer<input id="gmWkO"></label><label class="gm-wk-l">Link, if there is one<input id="gmWkU" inputmode="url"></label>' + B("gmSeekOwn", null, "Add it to my list") + '</div>'));
     if (w.cv) h += fold("form", "Answers for any form", window.gmSeekPack(w).length + " ready", packHTML(w) + '<details><summary>Add what forms also ask</summary>' + MORE.filter(function (x) { return IN || !x[3]; }).map(function (x) { return '<label class="gm-wk-l">' + esc(x[1]) + '<input value="' + esc(w.more[x[0]] || "") + '" placeholder="' + esc(x[2]) + '" data-wkc="gmSeekMore" data-wka="' + x[0] + '"></label>'; }).join("") + '<p class="gm-wk-m">Never keep an Aadhaar, PAN, card or bank number here. Type those only on the official site.</p></details>'
@@ -23041,7 +23201,7 @@
   document.addEventListener("toggle", function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute("data-wk"); if (k) window.gmSeekTog(k, e.target.open); }, true);
   try {
     var st = document.createElement("style"); st.id = "gmSeekCss";
-    st.textContent = "#sections details.gm-calm-grp>summary{min-height:44px}.gm-wk-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}.gm-wk-l{display:block;font-size:14px;font-weight:600;color:var(--text);margin:10px 0}.gm-wk-l input,.gm-wk-l textarea{display:block;width:100%;box-sizing:border-box;min-height:44px;margin-top:4px;padding:10px 12px;font:400 16px/1.4 inherit;font-size:16px;color:var(--text);background:var(--cardAlt);border:1px solid var(--border);border-radius:12px}"
+    st.textContent = ".gm-cv-score{display:flex;align-items:center;gap:12px;margin:4px 0 10px;color:var(--text);font-size:16px;line-height:1.35}.gm-cv-score b{font-size:44px;line-height:1;font-weight:700}.gm-cv-score small{font-size:14px;color:var(--muted)}.gm-cv-fix{color:var(--text);font-size:16px;line-height:1.5}.gm-cv-fix p{margin:8px 0}.gm-cv-fix blockquote{margin:6px 0;padding:10px 12px;border-radius:12px;background:var(--cardAlt);color:var(--text);overflow-wrap:anywhere}.gm-cv-l{border-top:1px solid var(--border)}.gm-cv-parts{list-style:none;margin:4px 0;padding:0;font-size:15px;color:var(--text)}.gm-cv-parts li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}#sections details.gm-calm-grp>summary{min-height:44px}.gm-wk-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}.gm-wk-l{display:block;font-size:14px;font-weight:600;color:var(--text);margin:10px 0}.gm-wk-l input,.gm-wk-l textarea{display:block;width:100%;box-sizing:border-box;min-height:44px;margin-top:4px;padding:10px 12px;font:400 16px/1.4 inherit;font-size:16px;color:var(--text);background:var(--cardAlt);border:1px solid var(--border);border-radius:12px}"
       + ".gm-wk-m{font-size:14px;line-height:1.45;color:var(--muted);margin:4px 0}.gm-wk h4,.gm-wk-sh h4{font-size:15px;margin:14px 0 4px;color:var(--text)}.gm-wk-sh h3{margin:4px 0;color:var(--text)}.gm-wk-ul{margin:6px 0;padding-inline-start:20px;font-size:15px;line-height:1.5;color:var(--text)}.gm-wk-ul li{margin:5px 0}"
       + ".gm-wk-app,.gm-wk-job{display:flex;flex-direction:column;gap:3px;width:100%;box-sizing:border-box;min-height:52px;padding:10px 0;text-align:start;text-decoration:none;font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:none;border:0;border-bottom:1px solid var(--border)}"
       + ".gm-wk-pack{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.gm-wk-pack button{min-height:52px;padding:8px 10px;text-align:start;font:inherit;font-size:14px;overflow-wrap:anywhere;color:var(--text);background:var(--cardAlt);border:1px solid var(--border);border-radius:12px}.gm-wk-pack small{display:block;color:var(--muted);font-size:12px}"

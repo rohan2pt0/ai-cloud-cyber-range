@@ -36,7 +36,7 @@ GM = ROOT / "guiding-map"
 
 # What each app needs at run time (an allowlist: tests, node_modules and build sources are never published).
 LIFE_OS_FILES = ["index.html", "hub.html", "hub.webmanifest", "manifest.json", "sw.js", "features.js", "icon-192.png", "icon-512.png", "light-192.png", "light-512.png", "light-badge.png", "first-light.webp", "first-night.webp", "first-glow.webp", "first-light.webm", "first-light-phone.webm", "first-light-phone.mp4", "first-light-lite.mp4", "first-light.mp3", "calendar.ics"]
-LIFE_OS_DIRS = ["fonts", "ocr", "pdf"]                  # the font licence travels with the embedded font; ocr/ is the on-device document reader
+LIFE_OS_DIRS = ["fonts", "ocr", "pdf", "moves"]                  # the font licence travels with the embedded font; ocr/ is the on-device document reader
 VANTAGE_FILES = ["index.html", "manifest.json", "sw.js", "icon-192.png", "icon-512.png"]
 COMMAND_FILES = ["index.html", "lux.css", "sans.woff2", "door.css", "door-logic.js", "door.js", "manifest.json", "sw.js"]   # its icons are the Life OS's: one copy in the repo
 COMMAND_ICONS = ["icon-192.png", "icon-512.png"]
