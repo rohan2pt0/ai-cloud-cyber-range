@@ -85,7 +85,7 @@ link once.
 
 ## 3. The website on your domain (once, about 30 minutes)
 
-Your brand, domain and contact address live in **`brand.env`** (today: CyberBaba, `cyberbaba.org`, `hello@cyberbaba.org`).
+Your brand, domain and contact address live in **`brand.env`** (today: CyberBaba, `cyberbaba.org`, and no contact address).
 Change them there and the site, the docs and the scripts follow; `./securax config show` prints what is in use. The steps
 below use today's values as the example. The host (Cloudflare Pages) and the registrar (Namecheap) are your choices,
 not requirements: any static host and any registrar work, and `cloudflare-pages` can be removed from `integrations.txt`.
@@ -102,7 +102,7 @@ Do these in order. Step 3.1 keeps your name off the public product.
    command `bash website/build.sh`, output directory `website`, variable `PYTHON_VERSION` = `3.12`. Save and deploy.
 3. **Domain.** Custom domains → add `cyberbaba.org` and `www.cyberbaba.org`. SSL/TLS → **Full (strict)**, and turn on
    **Always Use HTTPS**.
-4. **Email.** Email → Email Routing → forward `hello@cyberbaba.org` to your own inbox. The site's "Talk to an expert"
+4. **Email.** Email → Email Routing → forward `hello@your-domain` to your own inbox. The site's "Talk to an expert"
    buttons use it.
 5. **Registrar privacy.** Your registrar (Namecheap today) → Domain List → cyberbaba.org → **WithheldForPrivacy: ON**. Leave the nameservers on
    Cloudflare.
