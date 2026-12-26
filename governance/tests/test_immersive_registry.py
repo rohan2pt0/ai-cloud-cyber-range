@@ -37,7 +37,10 @@ def test_nothing_ships_before_its_condition_and_licences_are_open():
     app = (ROOT / "guiding-map" / "index.html").read_text("utf-8")
     for x in REG["libraries"]:
         assert x["licence"] in OPEN and x["use"]
-        assert x["ships"] is False
+        assert x["ships"] is (x["name"] == "three"), x["name"]
+    view = (ROOT / "guiding-map" / "moves" / "3d" / "view.js").read_text("utf-8")
+    assert "SPDX-License-Identifier: MIT" in view and "Three.js Authors" in view  # its licence travels with it
+    assert len(view) < 700_000 and "moves/3d/view.js" in app  # fetched when a move is opened, never part of the first load
     assert "mqtt.connect(" not in app
     assert "THREE.WebGLRenderer" not in app and "<model-viewer" not in app
 

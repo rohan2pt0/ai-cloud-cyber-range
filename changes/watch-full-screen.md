@@ -1,0 +1,1 @@
+Watch now opens a move full screen with voice, tones and instructions; the athlete is a live 3D figure that moves without a stutter, turns under a finger, and marches and rolls his shoulders in the warm-up; "In your room" always answers

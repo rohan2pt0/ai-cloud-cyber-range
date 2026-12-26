@@ -88,6 +88,13 @@ setTimeout(async () => {
     w.gmCoach(); tap('[data-co="close"]'); ok("Close closes it", !co());
     w.gmCoach(); w.gmCoach(); ok("never two of them", d.querySelectorAll("#gmCoach").length === 1); c().close();
     // ── where a person finds it
+    w.gmCoachShow("row"); const n0 = (JSON.parse(w.localStorage.getItem("gm_workout") || "{}").n) || 0, end = c().plan().total;
+    ok("Watch: one move, moving at once, no health questions", c().at().id === "row" && c().at().k === "work" && !co().querySelector("[data-ask]"));
+    c().seek(end); ok("Watch goes round again instead of ending", !!co() && c().at().into < 1 && !!co().querySelector(".co-big"));
+    ok("watching is never counted as doing", ((JSON.parse(w.localStorage.getItem("gm_workout") || "{}").n) || 0) === n0);
+    tap('[data-co="do"]'); ok("Do it with me goes through the safety steps", !!co().querySelector("[data-ask],[data-have]")); c().close();
+    w.gmInYourRoom("squat"); ok("In your room always answers, even where a device has no viewer", !co().querySelector(".co-note").hidden && /cannot place|not stand/.test(co().querySelector(".co-note").textContent), co().querySelector(".co-note").textContent); c().close();
+    { const PP = w.gmCoachPlan("one", 0, 0, {}), at = x => w.gmCoachAt(PP, x); ok("the athlete marches and rolls his shoulders when he says so", at(22).act === "march" && at(37).act === "roll" && at(15.001).amp < 0.01 && at(5).act === undefined); }
     w.goTab("guide"); ok("the strength guide starts it", !!d.querySelector('.guide-card [data-gm="gmCoach"]'));
     w.goTab("today"); const how = d.querySelector('.gm-hab-how [data-gm="gmCoach"]'); ok("Today keeps it one tap away, under How, so the page stays calm", !!how && !how.closest("details").open);
     const css = d.getElementById("gmCoachCss").textContent; ok("safe areas and focus are handled", /safe-area-inset-top/.test(css) && /focus-visible/.test(css));
