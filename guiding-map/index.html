@@ -364,7 +364,7 @@ var hi=lang==="en"?(h>=4&&h<12?"Good morning":h>=12&&h<17?"Good afternoon":"Good
 var d=document.createElement("div");d.id="gmOpen";d.setAttribute("role","img");d.setAttribute("aria-label","Guiding Map is opening");
 // the name, letter by letter: --o is where a letter stands (-1 left, 1 right), --a how far that is from the middle, where the light begins
 var word="Guiding Map".split("").map(function(c,n,all){var o=(n/(all.length-1)*2-1).toFixed(2);return'<i style="--o:'+o+";--a:"+Math.abs(o)+'">'+c+"</i>"}).join("");
-d.innerHTML='<div class="v"><i class="night"></i><i class="glow"></i><i class="dawn"></i><b class="ray"></b><b class="beat"></b><b class="sun"></b></div><video class="film" muted playsinline disablepictureinpicture tabindex="-1" preload="auto"></video><div class="name"><span class="word">'+word+'</span><span class="hi">'+hi+'</span><div class="pts">'+p+'</div></div>';
+d.innerHTML='<div class="v"><i class="night"></i><i class="glow"></i><i class="dawn"></i><b class="ray"></b><b class="beat"></b><b class="sun"></b></div><video class="film" muted playsinline disablepictureinpicture tabindex="-1" preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><div class="name"><span class="word">'+word+'</span><span class="hi">'+hi+'</span><div class="pts">'+p+'</div></div>';
 var R=document.documentElement,gone=false,risen=false,still=false;
 try{still=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
 // the phone's bars take the colour of the night while the scene plays
@@ -32528,7 +32528,7 @@ window.addEventListener("load", function () { var look = function () {
     var details = "Guiding Map did not finish starting\n" + (errs.length ? errs.join("\n") : "no error caught") + "\nops: " + opsOk + " · nav: " + navOk
       + "\nwidth: " + window.innerWidth + " · " + navigator.userAgent + "\nkeys: " + keys.sort().join(", ");
     var b = document.createElement("div"); b.id = "gmBootFail"; b.setAttribute("role", "alert");
-    b.style.cssText = "position:sticky;top:0;z-index:600;margin:8px;padding:14px 16px;border-radius:16px;background:var(--card,#fff);color:var(--text,#111);border:1px solid var(--border,#ccc);font:16px/1.5 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.18)";
+    b.style.cssText = "position:sticky;top:0;z-index:600;margin:calc(8px + env(safe-area-inset-top,0px)) 8px 8px;padding:14px 16px;border-radius:16px;background:var(--card,#fff);color:var(--text,#111);border:1px solid var(--border,#ccc);font:16px/1.5 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.18)";
     b.innerHTML = '<div style="font-weight:700">The app did not finish starting on this device.</div>'
       + '<div style="font-size:14px;color:var(--muted,#555);margin:4px 0 10px">Your data is safe. Reload usually fixes it; if not, copy the details and send them to us.</div>'
       + '<button type="button" id="gmBootReload" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#1a56c4;color:#fff;font:inherit;font-weight:600;margin-right:8px">Reload</button>'

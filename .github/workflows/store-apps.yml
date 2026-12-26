@@ -33,7 +33,8 @@ jobs:
           p = sys.argv[1]
           t = open(p, encoding="utf-8").read()
           s = "<script>[[35,()=>{gmMineSkip()}],[37,()=>gmFindOpen()],[65,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));gmNavMore(true)}],[95,()=>{gmNavMore(false);gmCoachShow('squat')}]].forEach(x=>setTimeout(x[1],x[0]*1000))</script>"
-          open(p, "w", encoding="utf-8").write(t.replace("</body>", s + "</body>") if "</body>" in t else t + s)
+          a, end, z = t.rpartition("</body>")   # the last one only: the app's own code holds the same words inside a text
+          open(p, "w", encoding="utf-8").write(a + s + end + z)
           PY
           cd "$RUNNER_TEMP/app"
           npm install --no-audit --no-fund --ignore-scripts
@@ -57,7 +58,13 @@ jobs:
             timeout 300 "$A" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -5 "$RUNNER_TEMP/emulator.log"; pkill -f qemu-system || true; sleep 5; continue; }
             "$A" install -r "$RUNNER_TEMP/app/android/app/build/outputs/apk/debug/app-debug.apk" && "$A" shell am start -W -n "$ID/.MainActivity" || true
             for i in 1 2 3 4; do sleep 28; "$A" exec-out screencap -p > "$RUNNER_TEMP/android-$i.png" || true; done
-            "$A" shell pidof "$ID" && exit 0
+            if "$A" shell pidof "$ID"; then
+              # alive is not enough: read the words on the screen, and refuse the app's own "did not finish starting" notice
+              "$A" shell uiautomator dump /sdcard/w.xml > /dev/null || true; "$A" pull /sdcard/w.xml "$RUNNER_TEMP/words.xml" > /dev/null || true
+              if grep -q "did not finish starting" "$RUNNER_TEMP/words.xml"; then echo "::error::the app opened but did not finish starting"; exit 1; fi
+              grep -q "Squats" "$RUNNER_TEMP/words.xml" || { echo "::error::the workout did not open"; exit 1; }
+              exit 0
+            fi
             "$A" logcat -d -t 200 AndroidRuntime:E chromium:E "*:S" || true; pkill -f qemu-system || true; sleep 5
           done
           exit 1
@@ -81,7 +88,8 @@ jobs:
           p = sys.argv[1]
           t = open(p, encoding="utf-8").read()
           s = "<script>[[35,()=>{gmMineSkip()}],[37,()=>gmFindOpen()],[65,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));gmNavMore(true)}],[95,()=>{gmNavMore(false);gmCoachShow('squat')}]].forEach(x=>setTimeout(x[1],x[0]*1000))</script>"
-          open(p, "w", encoding="utf-8").write(t.replace("</body>", s + "</body>") if "</body>" in t else t + s)
+          a, end, z = t.rpartition("</body>")   # the last one only: the app's own code holds the same words inside a text
+          open(p, "w", encoding="utf-8").write(a + s + end + z)
           PY
           cd "$RUNNER_TEMP/app"
           npm install --no-audit --no-fund --ignore-scripts
