@@ -34,11 +34,11 @@ even offline. Your data stays on your device.
 
 The latest additions, newest first (the Command Center marks each one New for 30 days):
 
+- **2026-12-26** · [Rest and sounds, in the Life OS](docs/specs/body-and-immersive-engine.md): You fall asleep, focus or settle down with one tap, without installing or paying for another app. `./securax open`
 - **2026-12-25** · [Find work, in the Life OS](docs/securax/49-CAREER-COMPASS.md): Less typing and guessing: you see the few jobs that fit you, apply with answers ready, and always know which application needs you next. `./securax open`
 - **2026-12-25** · [Beat the odds, in the Life OS](docs/securax/49-CAREER-COMPASS.md): You stop guessing and comparing: one route, one safety net and one thing to do this week, with the moves that really shift the odds. `./securax open`
 - **2026-12-24** · [What's on your mind, in the Life OS](docs/securax/14-GUIDING-MAP.md): What is on your mind becomes a small system that runs: you see the next step and how much is built, the screens you need come first, and on a heavy day the app asks less of you. `./securax open`
 - **2026-12-22** · [Family Office and Legacy & Impact in the Life OS](docs/securax/14-GUIDING-MAP.md): You know how ready your family is if something happens to you, and the one step that closes the biggest gap, without a lawyer's questionnaire; and your giving and help add up to something you can see. `./securax open`
-- **2026-12-21** · [What to do first, and where your time went](docs/securax/14-GUIDING-MAP.md): You see the one step to do now and stop carrying the rest in your head, and you see whether deep work and the people and things you care about really got time this week. `./securax open`
 
 **Practise and defend**
 
@@ -134,6 +134,7 @@ The latest additions, newest first (the Command Center marks each one New for 30
 | 🟢 [What's on your mind, in the Life OS](docs/securax/14-GUIDING-MAP.md) | Choose up to three things on your mind (first job or career, money safety, a home, your children, ageing parents, your health) and Today runs one of your own systems for it: the next step (ticked in the system itself), its daily habit or next review, and a weekly progress line; unless something is overdue or due. There is a weekly question, and a heavy-day view that shows just one step and a way to get help. More keeps your six most useful screens in front, from your choices and your own use, with pin, hide and why; all on your device, with no AI. | `./securax open` |
 | 🟢 [Find work, in the Life OS](docs/securax/49-CAREER-COMPASS.md) | From a resume to a signed offer: your resume read once and checked, open jobs from employers' own public lists matched on your phone with the reasons shown, official government job pages one tap away, answers and the right photo size ready for any form, every application tracked, preparation for the next round, and an offer weighed for where you are now. You press Submit; nothing about you is sent. | `./securax open` |
 | 🟢 [Beat the odds, in the Life OS](docs/securax/49-CAREER-COMPASS.md) | Two taps and one clear plan for a goal with heavy competition: engineering (IIT, NIT and state together), medicine, civil services (central and state), a tuition-free master's abroad, or work first. Each plan has a safety net, one step for this week and the lawful moves most people miss, from official figures; the newest official notices arrive daily. For a child, which sport to try now and next. All worked out on your device. | `./securax open` |
+| 🟡 [Rest and sounds, in the Life OS](docs/specs/body-and-immersive-engine.md) | Rain, sea, a fan or a low hum to sleep or focus, with a timer, and a spoken body scan or a two-minute way to calm down. Made on your device: no other app, no video site, no network, no advert. | `./securax open` |
 
 This list is generated from [`features.json`](features.json); the Command Center, the website and the docs home page show the same one.
 <!-- features:end -->

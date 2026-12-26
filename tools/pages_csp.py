@@ -101,6 +101,7 @@ def policy(rel: str, html: str) -> str:
         # closed by img-src and font-src below.
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: blob:",
+        "media-src 'self' blob:",    # Rest and sounds makes its own sound on the device and plays it from memory; no outside sound is allowed
         "font-src 'self' data:",
         "connect-src " + " ".join(["'self'", *CONNECT_HOSTS, *CONNECT_OWN]),
         "worker-src 'self' blob:",   # the on-device document reader (ocr/) starts its worker from a blob that loads our own file

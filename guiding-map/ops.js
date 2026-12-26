@@ -1393,10 +1393,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (f) {
       var mins = Math.max(0, Math.ceil(focusLeft(f) / 60000));
       msg.textContent = focusUnesc(f.task || "Focus block") + " \u00b7 " + mins + " min left";
+      var hum = document.createElement("button"), hp = SXRest.player(); hum.className = "btn-sm"; hum.textContent = hp.playing ? "Sound off" : "Sound"; hum.style.cssText = "background:var(--cardAlt);color:var(--text);min-height:44px";   // covers the noise for this block and stops with it
+      hum.onclick = function () { if (hp.playing) hp.stop(); else hp.play(G("gm_rest", {}).kind || "rain", Math.max(1, mins)); focusPaint(); };
       stop = document.createElement("button"); stop.className = "btn-sm"; stop.textContent = "Stop";
       stop.style.cssText = "background:var(--cardAlt);color:var(--text);min-height:44px";
       stop.onclick = function () { window.gmFocusStop(); };
-      el.appendChild(msg); el.appendChild(stop);
+      el.appendChild(msg); el.appendChild(hum); el.appendChild(stop);
     } else {
       msg.textContent = "Done. Stand up, water, look far away for 5 minutes." + (_focusDone.task ? " \u00b7 " + focusUnesc(_focusDone.task) : "");
       var done = document.createElement("button"); done.className = "btn-sm"; done.textContent = "Mark the action done";
@@ -5690,7 +5692,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     ["\u{1F634} Sleep", [
       ["Blackout curtains", "\u20b92\u20135k", "The highest-return sleep purchase there is, and nobody buys it.", "Local tailor with blackout fabric beats retail"],
       ["A cheap alarm clock", "\u20b9300\u20131k", "The entire point: the phone charges in another room. This one purchase fixes more than any tracker.", "Any shop"],
-      ["White-noise fan or app", "\u20b90\u20132k", "Masks corridor and street noise.", "You may already own the fan"]
+      ["Sleep sounds", "\u20b90", "Masks corridor and street noise. Built in: rain, sea, a fan or a low hum, with a timer.", "Here: More, search Rest and sounds"]
     ], "Under \u20b98k fixes sleep more reliably than \u20b930k of wearables."],
     ["\u{1F510} Digital security", [
       ["Password manager subscription", "\u20b90\u2013900/yr", "Bitwarden's free tier is genuinely sufficient. Paid adds emergency access, which is what lets your spouse in if something happens to you.", "bitwarden.com"],
@@ -8955,7 +8957,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       viz: BOX_SVG,
       steps: ["WEEKS 1–2 — Box breathing: inhale 4s, hold 4s, exhale 4s, hold 4s. Breathe with the sea above. 5–10 min.",
         "WEEKS 3–4 — Breath counting: inhale, mentally say “1”; exhale, “2”; up to 10, then restart. Mind wanders? Gently return to 1. 10 min.",
-        "MONTH 2 — Body scan / Yoga Nidra: lie down, move attention slowly from toes to head, notice sensations without judgement. 10–20 min.",
+        "MONTH 2 — Body scan / Yoga Nidra: lie down, move attention slowly from toes to head, notice sensations without judgement. Rest and sounds reads it to you, 10 min.",
         "MONTH 3 — Open awareness: sit, let sounds/thoughts/sensations come and go without controlling them. Just observe. 10–15 min."],
       check: "One rung at a time. If a level feels hard, stay on the one below another week." },
     { id: "zone2", icon: "🚶", title: "Tue/Sat — Zone 2 cardio (the talk test)", tag: "cardio · 2×/week",
@@ -9427,6 +9429,54 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     try { if (/^#workout\b/.test(location.hash)) setTimeout(function () { history.replaceState(null, "", location.pathname + location.search); gmCoach(); }, 900); } catch (e) {}
   })();
 
+  /* ── Rest and sounds, full screen (owner 2026-12-26): the app sent people to a white-noise app and to a video site; now it is one tap here ──
+     The sound goes on with the screen off or while they use the app (shared/rest.js); a guided rest is spoken and shown. Held by tests/test_rest.js. */
+  window.gmRest = function () {
+    var old = document.getElementById("gmRest"); if (old) return; var P = SXRest.player(), w = G("gm_rest", {}), mins = [30, 60, 0].indexOf(w.mins) >= 0 ? w.mins : 30, back = document.activeElement, driven = /jsdom/i.test(navigator.userAgent || "") || !!navigator.webdriver;
+    if (!document.getElementById("gmRestCss")) {
+      var st = document.createElement("style"); st.id = "gmRestCss";
+      st.textContent = "#gmRest{position:fixed;inset:0;z-index:9998;overflow:auto;overscroll-behavior:contain;background:#0a0e16;color:#f3f6fa;font-family:var(--font-ui,inherit);padding:calc(12px + env(safe-area-inset-top)) max(16px,calc(50vw - 280px)) calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}"
+        + "#gmRest *{box-sizing:border-box}#gmRest button{font:inherit;color:#f3f6fa;background:rgba(255,255,255,.11);border:0;box-shadow:none;border-radius:20px;min-height:52px;padding:0 18px;cursor:pointer;-webkit-tap-highlight-color:transparent}#gmRest button:active{background:rgba(255,255,255,.2)}#gmRest button:focus-visible{outline:3px solid #fff;outline-offset:2px}#gmRest [aria-checked=true],#gmRest .rs-main{background:#f3f6fa;color:#0a0e16}#gmRest [aria-checked=true] small{color:#4a5262}"
+        + "#gmRest .rs-top{display:flex;align-items:center;gap:12px}#gmRest .rs-top button{width:52px;padding:0;border-radius:50%;flex:0 0 52px;font-size:22px}#gmRest h2{font-size:26px;font-weight:600;margin:0;color:#f3f6fa}#gmRest h3{font-size:17px;font-weight:600;margin:8px 0 0;color:#f3f6fa}#gmRest p{font-size:16px;line-height:1.45;margin:0;color:rgba(243,246,250,.86)}"
+        + "#gmRest .rs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}#gmRest .rs-grid button{min-height:76px;text-align:start;padding:12px 18px;font-size:18px;font-weight:600}#gmRest small{display:block;font-size:14px;font-weight:400;color:rgba(243,246,250,.8);margin-top:2px}"
+        + "#gmRest .rs-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#gmRest .rs-seg button{border-radius:5px;padding:0 6px;font-size:16px}#gmRest .rs-seg button:first-child{border-start-start-radius:26px;border-end-start-radius:26px}#gmRest .rs-seg button:last-child{border-start-end-radius:26px;border-end-end-radius:26px}"
+        + "#gmRest .rs-line{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(24px,6.6vw,38px);line-height:1.3;font-weight:500;min-height:220px;padding:0 8px}#gmRest .rs-left{text-align:center;font-size:18px;font-variant-numeric:tabular-nums}#gmRest .rs-main{width:100%;font-size:18px;font-weight:600;border-radius:28px;min-height:58px}"; document.head.appendChild(st);
+    }
+    var o = document.createElement("div"); o.id = "gmRest"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Rest and sounds"); o.tabIndex = -1; document.body.appendChild(o);
+    var guide = "", t = 0, last = 0, iv = 0, said = -1, voice = SXImmersive.sound("voice", driven), lock = null;
+    function top(h) { return '<div class="rs-top"><button type="button" data-rs="close" aria-label="Close">\u2715</button><h2>' + h + '</h2></div>'; }
+    function clock(s) { return s >= 3600 ? Math.floor(s / 3600) + " h " + Math.round(s % 3600 / 60) + " min left" : s >= 60 ? Math.ceil(s / 60) + " min left" : s + " s left"; }
+    function keep() { S_("gm_rest", { kind: P.kind || w.kind || "", mins: mins }); w = G("gm_rest", {}); }
+    function home() {
+      var K = SXRest.KINDS, on = P.kind;
+      o.innerHTML = top("Rest and sounds") + '<h3>To sleep, or to cover noise while you work</h3><div class="rs-grid" role="radiogroup" aria-label="Sound">' + Object.keys(K).map(function (k) { return '<button type="button" role="radio" data-kind="' + k + '" aria-checked="' + (on === k) + '">' + K[k][0] + "<small>" + K[k][1] + "</small></button>"; }).join("") + "</div>"
+        + '<div class="rs-seg" role="radiogroup" aria-label="Stop after">' + [[30, "30 min"], [60, "1 hour"], [0, "Until I stop"]].map(function (m) { return '<button type="button" role="radio" data-mins="' + m[0] + '" aria-checked="' + (mins === m[0]) + '">' + m[1] + "</button>"; }).join("") + "</div>"
+        + (on ? '<p class="rs-left" role="status"></p><button type="button" class="rs-main" data-rs="toggle"></button><button type="button" data-rs="leave">Keep it playing and go back to the app</button>' : "<p>Keep it only as loud as it must be. It goes on with the screen off.</p>")
+        + '<h3>Guided rest, spoken</h3><div class="rs-grid">' + Object.keys(SXRest.GUIDES).map(function (g) { var x = SXRest.GUIDES[g]; return '<button type="button" data-guide="' + g + '">' + x.t + "<small>" + x.d + "</small></button>"; }).join("") + "</div>"; paint();
+    }
+    function paint() { var l = o.querySelector(".rs-left"), b = o.querySelector('[data-rs="toggle"]'); if (guide || !l || !b) return; var s = (P.playing ? "Playing" : "Paused") + (P.until ? " \u00b7 " + clock(P.left()) : ""); if (l.textContent !== s) l.textContent = s; b.textContent = P.playing ? "Pause" : "Play"; }
+    P.on = function () { if (!o.isConnected) return; if (!guide && !!P.kind !== !!o.querySelector(".rs-left")) home(); else paint(); };
+    function step(dt) {   // the guided rest's own clock; a test drives it by hand
+      if (!guide) return; t += dt; var A = SXRest.at(guide, t); if (A.i !== said) { said = A.i; o.querySelector(".rs-line").textContent = A.line; voice.say(A.line); } o.querySelector(".rs-left").textContent = clock(A.left); if (A.done) end(true);
+    }
+    function begin(g) {
+      guide = g; t = 0; said = -1; voice.wake(); P.play("sea", 0, 0.25); o.innerHTML = top(SXRest.GUIDES[g].t) + '<div class="rs-line" aria-live="polite">Get comfortable.</div><p class="rs-left"></p><button type="button" class="rs-main" data-rs="end">End</button>'; voice.say("Get comfortable."); last = Date.now();
+      try { if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { if (guide) lock = l; else l.release(); }, function () {}); } catch (e) {}
+      if (!driven) iv = setInterval(function () { var n = Date.now(); step((n - last) / 1000); last = n; }, 250); step(0);
+    }
+    function end(ok) { clearInterval(iv); guide = ""; voice.hush(); if (lock) { try { lock.release(); } catch (e) {} lock = null; } P.stop(); home(); if (ok && window.gmToast) gmToast("Well rested. Get up slowly."); }
+    function close(stay) { clearInterval(iv); if (guide) { guide = ""; P.stop(); } else if (!stay) P.stop(); voice.end(); if (lock) try { lock.release(); } catch (e) {} P.on = null; document.removeEventListener("keydown", key, true); window.removeEventListener("popstate", pop); o.remove(); if (pushed) { pushed = false; try { history.back(); } catch (e) {} } if (back && back.focus) try { back.focus({ preventScroll: true }); } catch (e) {} if (stay && window.gmToast) gmToast("Still playing. Open Rest and sounds to stop it."); }
+    function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(P.playing && !guide); } }
+    function pop(e) { if (e && e.state && e.state.gmRest) return; pushed = false; close(P.playing && !guide); }   // Back leaves the screen; a sound that is playing goes on
+    o.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return; var k = b.getAttribute("data-kind"), m = b.getAttribute("data-mins"), g = b.getAttribute("data-guide"), a = b.getAttribute("data-rs");
+      if (k) { P.play(k, mins).then(function (ok) { if (!ok && P.kind && !driven && window.gmToast) gmToast("The sound did not start. Tap it once more."); }); keep(); home(); } else if (m !== null) { mins = +m; if (P.kind) P.timer(mins); keep(); home(); } else if (g) begin(g);
+      else if (a === "toggle") { if (P.playing) P.pause(); else P.resume(); } else if (a === "leave") close(true); else if (a === "end") end(false); else if (a === "close") close(false);
+    });
+    var pushed = false; document.addEventListener("keydown", key, true); window.addEventListener("popstate", pop); try { history.pushState({ gmRest: 1 }, ""); pushed = true; } catch (e) {}
+    window.gmRest.now = { step: step, close: close, player: P, guide: function () { return guide; } }; home(); o.focus();
+  };
+
   // The live figure, full screen; placing him in the room is one tap further, where the phone can do it (shared/immersive.js)
   try { if (navigator.xr) SXImmersive.askRoom(); } catch (e) {}   // asked once, early and silently, so the first tap already knows
   window.gmInYourRoom = function (id) { if (window.gmCoachShow) gmCoachShow(id, true); };
@@ -9437,7 +9487,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div style="font-size:12.5px;line-height:1.75;margin-top:8px">'
       + '<div class="info" style="margin-bottom:8px">' + esc(g.what) + '</div>'
       + (g.viz || "")
-      + (g.id === "breathing" ? '<button type="button" class="btn btn-p" style="margin:8px 0" onclick="gmBreathe()">Start breathing</button>' : "")
+      + (g.id === "breathing" ? '<button type="button" class="btn btn-p" style="margin:8px 0" onclick="gmBreathe()">Start breathing</button> <button type="button" class="btn" style="margin:8px 0" data-gm="gmRest">Rest and sounds</button>' : "")
       + (g.id === "strength" ? '<button type="button" class="btn btn-p" style="margin:8px 0" data-gm="gmCoach">Start workout</button>' : "");
     function stepHTML(s, fig) {
       var m = /^([^—:]{2,60}?)\s*(?:—|:)\s+(.+)$/.exec(s);
@@ -20368,6 +20418,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Restore from a backup", "Pick a copy from your OneDrive", "gmMsRestore", "lost stolen broken phone recover recovery get back data restore onedrive deleted");
       act("Backup phrase", "The words that open your backups on a new phone", "gmBkShow", "password key code backup phrase recovery");
       act("Log a spend", "Amount, kind, done", "gmSpendQuick", "expense spent spending paid bought money cost record");
+      act("Rest and sounds", "Rain, sea or a fan to sleep or focus, and a spoken body scan", "gmRest", "white noise sleep sound rain sea fan yoga nidra nsdr body scan relax calm anxiety grounding meditation neend");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list");
       act("Review my week", "What worked, what slipped, one small change", "gmWeekOpen", "weekly review week reflect sunday summary retrospective");
