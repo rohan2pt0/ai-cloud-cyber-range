@@ -8840,6 +8840,8 @@ window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s |
     var was = gmWatchNow && gmWatchNow.btn === btn; gmWatchStop(); if (was) return;
     var id = btn.getAttribute("data-fig"), stage = btn.parentNode && btn.parentNode.querySelector(".gm-stage");
     if (!stage || !TEMPO[id]) return;
+    var mv = stage.querySelector("canvas.gm-mv");
+    if (mv) { var on = btn.getAttribute("aria-pressed") === "true"; document.querySelectorAll("canvas.gm-mv").forEach(function (c) { if (c._raf) { mvStop(c, true); mvLabel(c.parentNode, false); } }); if (!on) { mvLabel(stage, true); mvPlay(mv); } return; }
     var s = gmWatchNow = { btn: btn, stage: stage, pair: stage.innerHTML, id: id };
     btn.setAttribute("aria-pressed", "true"); btn.textContent = "■ Stop"; stage.innerHTML = gmFigureFrame(id, 0);
     if (navigator.webdriver || /jsdom/i.test(navigator.userAgent || "")) return;   // automated pages get the still first frame; tests call gmFigureFrame
@@ -8854,6 +8856,59 @@ window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s |
     };
     s.raf = requestAnimationFrame(tick);
   };
+  /* ── 48b-3. The living figure (owner 2026-12-26: "something realistic, a Hollywood style masterpiece"). A sculpted athlete does the move
+     and the muscles it should be felt in glow as they work: the one thing a drawing could not teach. Each move is one picture of 22 film
+     frames (moves/ID.webp, made by tools/figures/, body from MakeHuman's public-domain model), fetched only when its card is on screen and
+     kept for offline. The drawing above stays until the picture has arrived, and for good where it cannot (an old file, no network yet).
+     It does one repetition when it comes into view, then rests; Watch plays the whole set; under reduced motion it stands still. */
+  var MOVES = {
+    pushup: { w: 640, h: 400, n: 22, feel: "chest, front of the shoulders, back of the arms" }, row: { w: 640, h: 560, n: 22, feel: "upper back, sides of the back, front of the arms" },
+    squat: { w: 520, h: 720, n: 22, feel: "front of the thighs, seat" }, press: { w: 520, h: 720, n: 22, feel: "chest, front of the shoulders, back of the arms" },
+    plank: { w: 640, h: 400, n: 6, feel: "stomach and sides" }
+  };
+  window.gmMoves = MOVES;
+  // Where the body is at t seconds: 0 at the start pose, 1 at the end pose, and what the counter says. Pure.
+  window.gmMoveAt = function (id, t) {
+    var T = TEMPO[id], per = T.down + T.up + 2 * T.hold, p = t % per, u;
+    if (T.secs) return { u: 0.5 - 0.5 * Math.cos(t * Math.PI / 2), label: (T.secs - Math.floor(t % T.secs)) + " s" };
+    u = p < T.down ? gmFigEase(p / T.down) : p < T.down + T.hold ? 1 : p < T.down + T.hold + T.up ? 1 - gmFigEase((p - T.down - T.hold) / T.up) : 0;
+    return { u: u, label: "rep " + ((Math.floor(t / per) % T.reps) + 1) + " / " + T.reps };
+  };
+  function mvDraw(c, u) {
+    var M = c._m, x = c.getContext("2d"), f = Math.max(0, Math.min(1, u)) * (M.n - 1), i = Math.floor(f), k = f - i, cut = function (j, a) { x.globalAlpha = a; x.drawImage(c._img, (j % 4) * M.w, Math.floor(j / 4) * M.h, M.w, M.h, 0, 0, M.w, M.h); };
+    x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, M.w, M.h);
+    if (k < 0.02 || i + 1 >= M.n) cut(i, 1); else { cut(i, 1 - k); x.globalCompositeOperation = "lighter"; cut(i + 1, k); }   // two neighbours blended: smooth between film frames
+    x.globalAlpha = 1;
+  }
+  function mvStop(c, rest) { if (c._raf) cancelAnimationFrame(c._raf); c._raf = 0; if (rest) { mvDraw(c, 0); c._say.textContent = ""; } }
+  function mvPlay(c, secs) {   // secs: stop after that long; none: until stopped
+    mvStop(c); var t0 = null, step = function (now) {
+      if (!c.isConnected || document.hidden) return mvStop(c, true);
+      if (t0 === null) t0 = now; var t = (now - t0) / 1000; if (secs && t >= secs) return mvStop(c, true);
+      var a = gmMoveAt(c._id, t); mvDraw(c, a.u); if (!secs && c._say.textContent !== a.label) c._say.textContent = a.label; c._raf = requestAnimationFrame(step);
+    }; c._raf = requestAnimationFrame(step);
+  }
+  window.gmMoveReady = function (stage, id, img) {
+    var M = MOVES[id], c = document.createElement("canvas"), say = document.createElement("span"), feel = document.createElement("p"), box = stage.closest(".gs-fig"); if (!M || !c.getContext || !c.getContext("2d")) return null;
+    c.className = "gm-mv"; c.width = M.w; c.height = M.h; c.setAttribute("role", "img"); c.setAttribute("aria-label", POSES[id].label + ". Felt in: " + M.feel + "."); say.className = "gm-mv-say"; say.setAttribute("aria-hidden", "true"); feel.className = "gm-mv-feel"; feel.textContent = "Glows where you should feel it: " + M.feel + ".";
+    c._id = id; c._m = M; c._img = img; c._say = say; stage.textContent = ""; stage.appendChild(c); stage.appendChild(say); stage.classList.add("gm-mv-on"); if (box) { box.classList.add("gm-mv-box"); stage.after(feel); }
+    mvDraw(c, 0); return c;
+  };
+  (function () {
+    if (typeof IntersectionObserver === "undefined" || !/^http/.test(location.protocol)) return;
+    var IMG = {}, io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        var stage = e.target, id = stage.getAttribute("data-mv"), c = stage.querySelector("canvas.gm-mv");
+        if (!e.isIntersecting) { if (c && c._raf) { mvStop(c, true); mvLabel(stage, false); } return; }
+        if (c || stage._asked) { return; } stage._asked = true;
+        var im = IMG[id] = IMG[id] || new Image(), go = function () { if (!stage.isConnected || stage.querySelector("canvas.gm-mv") || (gmWatchNow && gmWatchNow.stage === stage)) return; var k = gmMoveReady(stage, id, im), T = TEMPO[id]; if (k && gmWatchAllowed() && !navigator.webdriver) mvPlay(k, T.secs ? 4 : T.down + T.up + 2 * T.hold); };
+        if (im.complete && im.naturalWidth) go(); else { im.addEventListener("load", go, { once: true }); if (!im.src) { im.decoding = "async"; im.src = "moves/" + id + ".webp"; } }
+      });
+    }, { threshold: 0.35 });
+    var seen = new WeakSet(), look = function () { document.querySelectorAll(".gm-stage[data-mv]").forEach(function (s) { if (!seen.has(s)) { seen.add(s); io.observe(s); } }); };
+    document.addEventListener("toggle", look, true); look();
+  })();
+  function mvLabel(stage, on) { var b = stage.parentNode && stage.parentNode.querySelector(".gm-watch"); if (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "■ Stop" : "▶ Watch"; } }
   function gmWatchAllowed() { try { return !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) { return true; } }
 
   var GUIDES = [
@@ -9052,7 +9107,7 @@ window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s |
       h += '<div class="gs-meta">5 exercises · 3 rounds · rest 45–60 s · about 25 min</div>'
         + '<div class="gs-list gs-cards">' + g.ex.map(function (x) {
           return '<div class="gs gs-card">'
-            + '<div class="gs-fig"><div class="gm-stage">' + gmFigure(x.fig) + '</div>'
+            + '<div class="gs-fig"><div class="gm-stage" data-mv="' + esc(x.fig) + '">' + gmFigure(x.fig) + '</div>'
             + (gmWatchAllowed() && TEMPO[x.fig] ? '<button type="button" class="gm-watch" aria-pressed="false" data-fig="' + esc(x.fig) + '" onclick="gmWatch(this)">\u25b6 Watch</button>' : '') + '</div>'
             + '<div class="gs-body gs-v">'
             + '<div class="gs-head"><span class="gs-num">' + x.n + '</span><span class="gs-name">' + esc(x.name) + '</span>'
@@ -17433,7 +17488,7 @@ window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s |
       + "html[data-theme=dark] .gs-meta{color:var(--gold)}"
       + ".gs-cards{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0}"
       + ".gs-cards .gs{padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card)}"
-      + ".gs-card .gs-fig{max-width:240px;margin-bottom:6px}"
+      + ".gs-card .gs-fig{max-width:240px;margin-bottom:6px}.gs-card .gs-fig.gm-mv-box{max-width:420px;margin-inline:auto;width:100%}.gm-stage.gm-mv-on{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(75% 60% at 50% 38%,#56627a 0%,#2a3142 52%,#121620 100%)}.gm-mv{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain}.gm-mv-say{position:absolute;inset-inline-end:14px;top:12px;font-size:15px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}#sections .gm-mv-feel{margin:8px 0;font-size:14px;line-height:1.45;color:var(--muted)}"
       + ".gm-watch{display:block;margin:4px auto 0;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}"
       + ".gm-watch:hover{color:var(--text)}.gm-watch[aria-pressed=true]{color:var(--text);border-color:rgba(138,180,248,.6)}.gm-watch:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + "@media (prefers-reduced-motion:reduce){.gm-watch{display:none}}"

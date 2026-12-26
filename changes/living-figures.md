@@ -1,0 +1,1 @@
+The strength guide's stick figures are now a sculpted athlete in studio light: he does each exercise at the right tempo and the muscles you should feel glow as they work. The drawing stays where the pictures cannot load.
