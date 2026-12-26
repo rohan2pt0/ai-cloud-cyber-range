@@ -1,5 +1,9 @@
 # The body and immersive engines
 
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟡 Partly built.** The coach, its safety rules, the room view and the estate device contract are built; health apps, a headset, a home hub and the twin wait for their device. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
 Three shared parts, so nothing about a moving body or a 3D scene is written twice.
 
 - **`guiding-map/shared/body.js` (`SXBody`)**: what each exercise needs and loads, who should ask a doctor first, what to check before every workout, when to stop, and one record of what was done.
