@@ -25,8 +25,9 @@ import re
 import shutil
 import sys
 
-# Shared engines an edition does not carry until it has a use for them: no edition has a workout, so none carries the body engine.
-LIFE_ONLY = {"body.js"}
+# Shared engines an edition does not carry until it has a use for them: no edition has a workout, and
+# each keeps its own store, so none carries the body engine or the Life OS's storage guard and merge.
+LIFE_ONLY = {"body.js", "keep.js", "merge.js"}
 
 
 def _addr():

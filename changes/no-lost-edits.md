@@ -1,0 +1,1 @@
+**No edit is lost between your devices:** a habit ticked on the phone and a goal added on the tablet while they were apart now both live. Before, the later device won and the other's change vanished. A device that only redraws its screen no longer overrules the one you used. An undo now stays undone after a sync. Debts read "-₹50.0L", with the sign first.

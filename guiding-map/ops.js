@@ -620,13 +620,20 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function touch(k) { var m = meta(); m[k] = nowSrv(); S_("gm_meta", m); }
   var _set0 = localStorage.setItem.bind(localStorage);
   function _set(k, v) {
-    try { _set0(k, v); } catch (e) {
+    try { if (window.SXKeep) SXKeep.put(_set0, function (s) { localStorage.removeItem(s); }, function (s) { return localStorage.getItem(s) !== null; }, k, v); else _set0(k, v); } catch (e) {
       // Quota exhausted. Silent failure here would mean the user keeps
       // typing into a form that is no longer saving anything.
-      alert("This device is out of storage, so that change was NOT saved.\n\nOps tab \u2192 System health \u2192 Save encrypted backup, then remove old data.");
-      throw e;
+      gmNoRoom(); throw e;
     }
   }
+  var toldFull = 0;
+  function gmNoRoom() {   // once a minute at most: a warning on every key press is no warning
+    if (Date.now() - toldFull < 60000) return; toldFull = Date.now();
+    alert("This device is out of storage, so that change was NOT saved.\n\nOps tab \u2192 System health \u2192 Save encrypted backup, then remove old data.");
+  }
+  window.gmNoRoom = gmNoRoom;
+  // Once there is a life in it, ask the browser never to clear it by itself; and take the week's size reading.
+  setTimeout(function () { try { if (window.SXKeep && !SXKeep.blocked && ((window.P && !P.example) || Object.keys((S && S.daily) || {}).length)) { SXKeep.protect(); SXKeep.view(); } } catch (e) {} }, 8000);
   var pushTimer = null, odTimer = null;
   // Every save passes here. Hook the prototype, never localStorage.setItem itself: by the web standard that assignment only
   // stores a key named "setItem" in some browsers, so there sync would stop without a word (2026-12-24).
@@ -634,11 +641,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var _proto0 = Storage.prototype.setItem, _store = localStorage;
     Storage.prototype.setItem = function (k, v) {
       if (this !== _store) return _proto0.call(this, k, v);
-      k = String(k);
+      k = String(k); v = String(v); var was = _store.getItem(k);
+      if (was === v) return;   // nothing changed: a screen that only redraws must not look like the newest edit and win over another device
+      if (cfg() || odOn()) baseKeep(k, was);
       _set(k, v);
       if (k.indexOf("gm_meta") !== 0 && k.indexOf("gm_sync") !== 0) { try { touch(k); } catch (e) {} }
       bustDerived();
-      if (cfg()) { clearTimeout(pushTimer); pushTimer = setTimeout(gmPush, 1200); }
+      if (cfg()) { clearTimeout(pushTimer); pushTimer = setTimeout(function () { gmSyncInit(true); }, 1200); }   // read, merge, then write: never over what another device wrote meanwhile
       if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_meta") !== 0 && k.indexOf("gm_ms_") !== 0 && odOn()) { clearTimeout(odTimer); odTimer = setTimeout(gmOdSync, 4000); }
     };
     if (_store.getItem("setItem") !== null) _store.removeItem("setItem");   // the stray key the old way left behind
@@ -668,9 +677,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // phone, or the laptop, behind a key that is not there (lost-phone drill, 2026-12-25). It is in no backup and no sync, and
   // one that arrives from an older copy is ignored, so nothing from outside can lock this device or take its lock off.
   window.gmStaysHere = function (k) { return k === "gm_lock" || k === "sx_water_2d"; };   // the lock, and this device's own drawing speed
+  // The last copy both sides had, kept only for a record changed here since the last sync, so two devices' changes can be told apart (SXMerge).
+  var BASE = "gm_sync_base", baseNow = null;
+  function bases() { baseNow = G(BASE, {}); return baseNow; }   // read each time: a second tab writes it too
+  function baseSave() { try { _set0(BASE, JSON.stringify(baseNow || {})); } catch (e) {} }   // no room: the newer copy wins, as before
+  function baseKeep(k, was) { if (k.indexOf("gm_meta") === 0 || k.indexOf("gm_sync") === 0 || k.indexOf("gm_private_") === 0 || k.indexOf("osk:") === 0 || k.indexOf("gm_ms_") === 0 || k.indexOf("gm_bk_") === 0 || k === "gm_undo" || gmStaysHere(k)) return; var b = bases(); /* never a phrase, a key or a lock */ if (own(b, k)) return; b[k] = was; baseSave(); }
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  // Sent and accepted: what was sent is now the copy both have. Changed again while it travelled: that copy is the new base.
+  function baseSent(blob) { var b = bases(), n = 0; Object.keys(b).forEach(function (k) { if (!own(blob, k)) return; n++; if (localStorage.getItem(k) === blob[k]) delete b[k]; else b[k] = blob[k]; }); if (n) baseSave(); }
   // ONE merge rule for every transport (estate sync and OneDrive sync), so devices converge whichever path a change took.
   function mergeRemote(remote, rmeta) {
-    var m = meta(), changed = false;
+    var m = meta(), changed = false, touched = false, b = bases();
     // Integrity guard: a remote copy that is drastically smaller than local is
     // corruption or a wrong row, not a legitimate state. Refuse and flag.
     var localN = 0, remoteN = 0;
@@ -683,11 +700,18 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (k.indexOf("gm_private_") === 0) return;   // nor does a private key (the letter to the family stays on its own device)
       if (k.indexOf("osk:") === 0) return;   // an OS kit app on this address (doc 95) syncs its own keys itself
       var rt = rmeta[k] || 0;
+      // changed here AND there since both last agreed: keep both people's work (SXMerge), stamped newer than either so every device takes it
+      var here = localStorage.getItem(k), there = String(remote[k]);
+      if (own(b, k)) {
+        if (there === b[k]) return;   // only this device changed it: ours goes up next
+        var both = here === null || there === here ? null : SXMerge.text(b[k], here, there, rt > (m[k] || 0) ? "theirs" : "mine");
+        if (both !== null) { if (both !== here) { _set(k, both); changed = true; } if (both === there) { delete b[k]; m[k] = rt; } else { b[k] = there; m[k] = Math.max(nowSrv(), rt + 1, (m[k] || 0)); } touched = true; return; }
+      }
       // newer wins; on an exact tie the server's rule decides (larger value by code point), so every device converges on the same value
-      if (!m[k] || rt > m[k] || (rt === m[k] && cpAfter(String(remote[k]), String(localStorage.getItem(k))))) { _set(k, remote[k]); m[k] = rt || nowSrv(); changed = true; }
+      if (!m[k] || rt > m[k] || (rt === m[k] && cpAfter(String(remote[k]), String(localStorage.getItem(k))))) { _set(k, remote[k]); m[k] = rt || nowSrv(); changed = true; if (own(b, k)) { delete b[k]; touched = true; } }
     });
+    if (touched) baseSave(); if (changed || touched) S_("gm_meta", m);
     if (changed) {
-      S_("gm_meta", m);
       // Goals (sovS) and the profile (sovP) are also held in the app's in-memory S/P, and renderAll snapshots S
       // back into sovS, so a synced value would otherwise be overwritten by the stale in-memory copy and only
       // appear after a page reload. Reload them from storage first, so a value that arrived from another device
@@ -735,6 +759,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           S_("gm_sync_lastfail", (r && (r.status === 401 || r.status === 403)) ? "rejected" : "server");
           return;
         }
+        baseSent(blob);
         S_("gm_sync_last", ymd() + " " + new Date().toTimeString().slice(0, 5));
         gmPersonalFeedPublish();
         S_("gm_sync_fails", 0); S_("gm_sync_lastfail", ""); gmTouch("Synced (a copy went to the laptop)", "your estate");
@@ -4230,7 +4255,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // Which issue a weak measure belongs to, so a red number never stands alone
   var REM_KPI = { "Rent-to-EMI cover": "dscr-low", "Monthly cash flow": "dscr-low", "Break-even occupancy": "beocc-high", "Debt-to-rental-income": "debt-heavy",
     "Loan-to-value": "debt-heavy", "Net rental yield": "yield-thin", "Gross rental yield": "yield-thin", "Price-to-rent": "yield-thin" };
-  function fmtL(x) { if (gmIntl()) return gmRsShort(x); return "\u20b9" + (Math.round(x / 1000) / 100).toFixed(2) + "L"; }
+  function fmtL(x) { if (gmIntl()) return gmRsShort(x); return (x < 0 ? "-" : "") + "\u20b9" + (Math.round(Math.abs(x) / 1000) / 100).toFixed(2) + "L"; }
   /* ── The landlord desk (owner, 2026-11-15; queue landlord-desk) ──────────────────────────────────────────────────────
      For each let-out home, what is due next: rent, maintenance, property tax, the renewal two months ahead, registration
      and the tenant's details for the police. Words and ready messages come from guiding-map/levers/landlord.json
@@ -6966,7 +6991,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (!odOn() || !navigator.onLine) return Promise.resolve();
     if (odBusy) { odAgain = true; return Promise.resolve(); }
     odBusy = true;
-    var tries = 0;
+    var tries = 0, sent = {};
     function round() {
       tries++;
       return msToken().then(function (a) {
@@ -6975,7 +7000,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           return opened.then(function (body) {
             if (body) mergeRemote(body.payload || {}, body.meta || {});
             return odKey().then(function (k) {
-              return odSeal(k, { payload: odBlob(), meta: meta(), device: devId, at: new Date(nowSrv()).toISOString() }, unb64(G("gm_sync_odk", null).salt));
+              sent = odBlob();
+              return odSeal(k, { payload: sent, meta: meta(), device: devId, at: new Date(nowSrv()).toISOString() }, unb64(G("gm_sync_odk", null).salt));
             });
           }).then(function (sealed) {
             var h = { Authorization: "Bearer " + a, "Content-Type": "application/json" };
@@ -6986,6 +7012,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }).then(function (r) {
         if ((r.status === 412 || r.status === 409) && tries < 3) return round();   // another device wrote first: re-read, merge, retry
         if (!r.ok) throw new Error("OneDrive upload " + r.status);
+        baseSent(sent);
         S_("gm_sync_od_last", ymd() + " " + new Date().toTimeString().slice(0, 5)); S_("gm_sync_od_fails", 0);
         gmTouch("Synced, encrypted", "your OneDrive");
       });
@@ -7402,7 +7429,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var blob = {};
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k !== BK_ESC && !gmStaysHere(k) && k.indexOf("gm_ms_tok") !== 0 && k.indexOf("gm_sync_od") !== 0 && k.indexOf("gm_undo") !== 0) blob[k] = localStorage.getItem(k);   // a file never carries its own key
+      if (k !== BK_ESC && !gmStaysHere(k) && k.indexOf("gm_ms_tok") !== 0 && k.indexOf("gm_sync_od") !== 0 && k !== "gm_sync_base" && k.indexOf("gm_undo") !== 0) blob[k] = localStorage.getItem(k);   // a file never carries its own key
     }
     trimMeta(blob);
     return blob;
@@ -7503,7 +7530,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // a plain, readable file only when asked for by name (to move data into another tool), and the log says so
   window.gmExportPlain = function () {
     gmConfirm("Save a READABLE copy? Anyone who gets this file can read everything in it. The encrypted backup is the safe choice.", function (y) {
-      if (!y) return; gmTouch("Exported everything to a file (not encrypted)", "a file on this device"); bkSave(JSON.stringify(bkBlob(), null, 2), false);
+      if (!y) return; gmTouch("Exported everything to a file (not encrypted)", "a file on this device"); var open = bkBlob(); delete open.gm_sync_cfg; bkSave(JSON.stringify(open, null, 2), false);   // anyone can read this file, so not the key to the sync either
     });
   };
   window.gmImportNow = function () {
@@ -7860,9 +7887,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
 
     // Storage
-    if (kb > 4000) row(false, "Storage is nearly full (" + kb + " KB)",
-      "Browsers cap this around 5 MB. Export a backup, then trim the oldest After-Action Reviews.");
-    else row(true, "Storage " + kb + " KB used", "Comfortable. Browsers allow roughly 5,000 KB.");
+    var sz = window.SXKeep ? SXKeep.view() : { level: kb > 4000 ? "act" : "fine", pct: Math.round(kb / 50), days: null, learning: true };
+    var when = sz.days === null ? (sz.learning ? "It is still learning how fast yours grows." : "It is not growing.") : sz.days > 3650 ? "At this pace it lasts more than ten years." : "At this pace it is full in about " + (sz.days > 700 ? Math.round(sz.days / 365) + " years" : sz.days > 60 ? Math.round(sz.days / 30) + " months" : sz.days + " days") + ".";
+    if (window.SXKeep && SXKeep.blocked) row(false, "This browser is not letting the app save", "Allow site data for this page, then open it again. Until then nothing you enter is kept.");
+    else row(sz.level === "fine" ? true : sz.level === "soon" ? null : false, "Storage " + sz.pct + "% full (" + kb + " KB)", when + (sz.level === "fine" ? "" : " Save a backup, then trim the oldest After-Action Reviews.") + " When space runs out, copies the app can make again go first, never your own entries.");
+
+    // A record that could not be read was set aside, never deleted (load() in the app code). Say so, with the way back.
+    var qz = G("gm_quarantine", {}), qk = Object.keys(qz); if (qk.length) row(null, qk.length === 1 ? "One damaged record was set aside" : qk.length + " damaged records were set aside", "Nothing was deleted. Restore your last backup to get back what is missing, and keep the damaged copy in case it is needed.",
+      '<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" data-gm="gmImportNow">Restore a backup</button><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmDamagedSave">Save the damaged copy</button></div>');
 
     // OneDrive backups (slice 2): the same state as the Microsoft 365 card, so the two never disagree
     if (msCfg()) { var bv = gmBkView(); row(bv.tone, bv.title + " (" + bv.word.toLowerCase() + ")", bv.line + (bv.proven ? " " + bv.proven : ""), '<div style="margin-top:6px">' + bkBtn(bv) + '</div>'); }
@@ -7933,6 +7965,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + bkOpt("gmExportPlain()", "Readable copy", "To move data into another tool. Readable by anyone who gets the file.")
       + '</details>';
   }
+  window.gmDamagedSave = function () { var a = document.createElement("a"), u = URL.createObjectURL(new Blob([localStorage.getItem("gm_quarantine") || "{}"], { type: "application/json" })); a.href = u; a.download = "guiding-map-damaged-copy.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); };
   function bkOpt(fn, label, why) {
     return '<div style="padding:8px 0;border-bottom:1px solid var(--border)"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="' + fn + '">' + label + '</button>'
       + '<div style="font-size:11.5px;color:var(--muted);margin-top:4px">' + why + '</div></div>';
@@ -7955,7 +7988,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var o = {};
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k.indexOf("gm_undo") === 0) continue;      // never snapshot the snapshot
+      if (k.indexOf("gm_undo") === 0 || k === "gm_sync_base") continue;      // never snapshot the snapshot, nor what other devices last agreed: an undo is a new edit to them
       o[k] = localStorage.getItem(k);
     }
     return o;
@@ -7964,20 +7997,26 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     try { _set0("gm_undo", JSON.stringify({ at: Date.now(), label: label, data: snapKeys() })); }
     catch (e) { /* quota: an undo slot is a luxury, never block the action */ }
   };
+  // An undo is a new edit. It used to bring back the old time stamps too, so the next sync took the undone version for the newer one and put it back.
+  function gmUndoIsEdit(from, to) {
+    var on = cfg() || odOn(), m = {}, n = 0; try { m = JSON.parse(from.gm_meta || "{}") || {}; } catch (e) {}
+    Object.keys(from).concat(Object.keys(to).filter(function (k) { return !own(from, k); })).forEach(function (k) { if (k === "gm_meta" || k.indexOf("gm_sync") === 0 || from[k] === to[k]) return; if (on) baseKeep(k, own(from, k) ? from[k] : null); m[k] = nowSrv(); n++; });
+    S_("gm_meta", m); if (!n || !on) return; clearTimeout(pushTimer); pushTimer = setTimeout(function () { if (cfg()) gmSyncInit(true); if (odOn()) gmOdSync(); }, 1200);
+  }
   window.gmUndo = function () {
     var u = G("gm_undo", null); if (!u) return;
     if (Date.now() - u.at > 30 * 60 * 1000) { localStorage.removeItem("gm_undo"); renderAll(); return; }   // never roll back days of entries
     var redo = snapKeys();
-    Object.keys(localStorage).slice().forEach(function () {});
     // wipe then restore, so keys created by the undone action disappear too
     var kill = [];
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k.indexOf("gm_undo") !== 0) kill.push(k);
+      if (k.indexOf("gm_undo") !== 0 && k !== "gm_sync_base") kill.push(k);
     }
     kill.forEach(function (k) { localStorage.removeItem(k); });
     Object.keys(u.data).forEach(function (k) { _set0(k, u.data[k]); });
     _set0("gm_undo", JSON.stringify({ at: Date.now(), label: "redo \u2014 " + u.label, data: redo }));
+    gmUndoIsEdit(redo, u.data);
     // The goals live in memory (S) as well as storage, so restore S too, or the view keeps the undone action and
     // snapshot() writes it straight back. A remote pull reloads S the same way.
     try { var s = window.load ? window.load("sovS") : null; if (s) window.S = s; } catch (e) {}
@@ -11645,7 +11684,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   function healthCost(c) { return cfgv(c, "health", gmIntl() ? 0 : 3000); }   // a rupee default only where the money is in rupees
   function termCost(c) { return cfgv(c, "term", gmIntl() ? 0 : 1500); }
-  function rl(n) { if (!carIN()) return rs(n); if (gmIntl()) return gmRsShort(num(n)); var x = num(n) / 1e5; return "₹" + (x >= 100 ? (x / 100).toFixed(2) + " Cr" : x.toFixed(1) + "L"); }
+  function rl(n) { if (!carIN()) return rs(n); if (gmIntl()) return gmRsShort(num(n)); var x = Math.abs(num(n)) / 1e5; return (num(n) < 0 ? "-" : "") + "₹" + (x >= 100 ? (x / 100).toFixed(2) + " Cr" : x.toFixed(1) + "L"); }
   function carProfileText(path, unit) {
     var k = CAR_FROM_P[path];
     if (!k || !profOK()) return "";
@@ -14823,7 +14862,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return { a: Math.round(a * 100) / 100, cat: cat, m: words.slice(0, 40) };
   }
   window.gmSpendOf = spendOf;
-  function rupees(n) { if (gmIntl()) return gmRsX(n); try { return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 }); } catch (e) { return "₹" + n; } }
+  function rupees(n) { if (gmIntl()) return gmRsX(n); try { return (n < 0 ? "-" : "") + "₹" + Math.abs(Number(n)).toLocaleString("en-IN", { maximumFractionDigits: 2 }); } catch (e) { return "₹" + n; } }
   /* The full-screen notes editor (owner 2026-12-01, queue notes-keep). One note, one screen: a top bar with a Back arrow
      (save and close), a large Title and a Note body that grows, and a bottom toolbar of Checklist, Spend and Pin. It opens
      with the cursor in the body. Empty, it saves nothing. Tapping a note in the Notes tab reopens it here; Escape and the
