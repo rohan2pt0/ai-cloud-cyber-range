@@ -12,6 +12,9 @@
       to a redraw.
    4. The page does not jump: nothing moves under a finger or a typing hand, and the folded line is never left off screen.
    Fold state lives in memory only: never stored, never synced. */
+// "1 ritual", "2 rituals": never "ritual(s)". And "15 Nov 2026", never a computer date. For words a person reads.
+window.gmN = function (n, word) { return n + " " + (Number(n) === 1 ? word : /(?:s|x|ch|sh)$/.test(word) ? word + "es" : /[^aeiou]y$/.test(word) ? word.slice(0, -1) + "ies" : word + "s"); };
+window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? +m[3] + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m[2] - 1] + " " + m[1] : String(s || ""); };
 (function () {
   "use strict";
   var PAUSE = 1200, S = {}, timers = {}, drafts = {}, fingers = 0, shownTab = null, fresh = [];
@@ -247,7 +250,7 @@
     window.gmSecondHost = (b && typeof b.second_host === "string") ? b.second_host : "";   // the same apps on a second host (Menu)
     if (!b || !b.label || !el) return;
     el.textContent = b.label;
-    el.title = "Release " + b.version + (b.changes ? ", plus " + b.changes + " change(s) since it" : "") + "; build " + b.commit + (b.date ? " of " + b.date : "");
+    el.title = "Release " + b.version + (b.changes ? ", plus " + gmN(b.changes, "change") + " since it" : "") + "; build " + b.commit + (b.date ? " of " + b.date : "");
   });
   if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
     // Self-healing updates: when a new service worker takes control after a
@@ -2444,8 +2447,8 @@
     if (!all[now]) {
       var ins = null; try { ins = (G("gm_spend", []) || []).length >= 3 && window.gmSpendInsights ? gmSpendInsights() : null; } catch (e) {}
       h += '<div style="margin-top:12px;font-weight:700;font-size:13.5px">Month-end check-in · 2 minutes</div>'
-        + '<div class="gm-ck"><label class="f-label">Balance in ' + (two ? esc(nm.me) + "’s" : "your") + ' main account(s) today<input id="gmCkMe" inputmode="decimal" placeholder="₹ rough is fine"></label>'
-        + (two ? '<label class="f-label">Balance in ' + esc(nm.partner) + '’s main account(s) today<input id="gmCkPt" inputmode="decimal" placeholder="₹ rough is fine"></label>' : '') + '</div>'
+        + '<div class="gm-ck"><label class="f-label">Balance in ' + (two ? esc(nm.me) + "’s" : "your") + ' main account today<input id="gmCkMe" inputmode="decimal" placeholder="₹ rough is fine"></label>'
+        + (two ? '<label class="f-label">Balance in ' + esc(nm.partner) + '’s main account today<input id="gmCkPt" inputmode="decimal" placeholder="₹ rough is fine"></label>' : '') + '</div>'
         + (ins && ins.total > 0 ? '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px"><input type="checkbox" id="gmCkMsg" value="' + Math.round(ins.total) + '">Your messages show ' + rs(ins.total) + ' going out: use it as the variable figure</label>' : '')
         + '<button class="btn btn-p" type="button" data-haptic="success" style="margin-top:10px" data-gm="gmCheckinSaveForm">Save this month</button>'
         + '<div style="font-size:11.5px;color:var(--muted);margin-top:6px">Variable spend is what is left after money in, money saved, fixed bills and the rise in your balance. No receipts.</div>';
@@ -3458,7 +3461,7 @@
       + '<details style="margin-top:4px"><summary style="font-size:12px;cursor:pointer">See the message</summary><textarea readonly id="' + tid + '" rows="5" aria-label="' + esc(x.doIt.label) + '" style="width:100%;font-size:12px">' + esc(x.doIt.text) + '</textarea></details>';
     else if (x.doIt && x.doIt.kind === "call") h += '<div style="margin-top:6px"><button type="button" class="btn-sm" onclick="' + esc(x.doIt.js) + '">' + esc(x.doIt.label) + '</button></div>';
     h += '<details class="gm-fix-how" style="margin-top:4px"><summary style="font-size:11.5px;cursor:pointer;color:var(--muted)">How we worked this out</summary><div style="font-size:11.5px;line-height:1.5;color:var(--text)">'
-      + esc(im.how || "") + (c.plain && im.metric && im.metricBefore !== im.metricAfter ? '<br>' + esc(im.metric + ": " + im.metricBefore + " → " + im.metricAfter) : "") + '<br>Source: ' + esc(x.source || "") + '</div></details>';
+      + esc(im.how || "") + (c.plain && im.metric && im.metricBefore !== im.metricAfter ? '<br>' + esc(im.metric + ": " + im.metricBefore + " → " + im.metricAfter) : "") + '<br>Source: ' + esc(String(x.source || "").replace(/\d{4}-\d{2}-\d{2}/g, gmDay)) + '</div></details>';
     return h + '</div>';
   }
   function remBlockHTML(issueId, c, R, led) {
@@ -6475,7 +6478,7 @@
   function tdSigninHTML() {
     var t = msTok();
     if (!t || !t.stale) return "";
-    return '<div class="info" style="margin-top:8px">Microsoft asks you to sign in again (it does this once a day)' + (tdQ().length ? '; ' + tdQ().length + ' change(s) wait here and go when you do' : '') + '. '
+    return '<div class="info" style="margin-top:8px">Microsoft asks you to sign in again (it does this once a day)' + (tdQ().length ? '; ' + gmN(tdQ().length, "change") + ' wait here and go when you do' : '') + '. '
       + '<button type="button" class="gm-link" data-td-signin="1">Sign in again</button></div>';
   }
 
@@ -7145,14 +7148,14 @@
     if (tasks.length) {
       h += '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-top:' + (events.length ? "11px" : "0") + '">Open tasks</div>';
       tasks.forEach(function (t) {
-        if (typeof t === "string") { h += '<div style="font-size:12.5px;color:var(--text);margin-top:4px"><span style="color:var(--green)">\u25b8</span> ' + esc(t) + '</div>'; return; }
+        if (typeof t === "string") { h += '<div style="font-size:12.5px;color:var(--text);margin-top:4px">' + esc(t) + '</div>'; return; }
         h += '<div class="td-row" style="display:flex;align-items:center;gap:10px;margin-top:2px">'
           + '<button type="button" class="td-tick" style="min-width:44px;min-height:44px;border-radius:50%;border:0;background:none;color:var(--text);font-size:20px;cursor:pointer" '
           + 'aria-label="Done: ' + esc(t.t) + ' (completes it in To Do too)" data-td-tick="' + tdSafe(t.list) + '|' + tdSafe(t.id) + '">\u25cb</button>'
           + '<span style="font-size:13px;color:var(--text)">' + esc(t.t) + (t.due ? ' <span style="color:var(--muted)">\u00b7 due ' + esc(gmShortDay(t.due)) + '</span>' : '') + '</span></div>';
       });
       var nq = tdQ().length;
-      if (nq && !(msTok() || {}).stale) h += '<div style="font-size:12px;color:var(--muted);margin-top:6px">' + nq + ' change(s) on their way to To Do.</div>';
+      if (nq && !(msTok() || {}).stale) h += '<div style="font-size:12px;color:var(--muted);margin-top:6px">' + gmN(nq, "change") + ' on their way to To Do.</div>';
     }
     return h + si + '</div>';
   }
@@ -7171,7 +7174,7 @@
       if (G("gm_sync_od", null)) {
         var odl = G("gm_sync_od_last", null), odf = G("gm_sync_od_fails", 0);
         h += '<div class="info" style="margin-top:10px"><b>\u2601\ufe0f Syncing through OneDrive</b> \u2014 your devices stay in step over the internet, laptop on or off. Encrypted on this device; Microsoft sees ciphertext only. '
-          + (odl ? 'Last sync ' + esc(odl) + '.' : 'Not synced yet.') + (odf ? ' <b style="color:var(--red)">' + odf + ' failed attempt(s): ' + esc(G("gm_sync_od_err", "")) + '</b>' : '') + '</div>'
+          + (odl ? 'Last sync ' + esc(odl) + '.' : 'Not synced yet.') + (odf ? ' <b style="color:var(--red)">' + gmN(odf, "failed attempt") + ': ' + esc(G("gm_sync_od_err", "")) + '</b>' : '') + '</div>'
           + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmOdSync().then(renderAll)">Sync now</button>'
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-sync-add data-gm="gmSyncAddDevice">Add a device</button>'
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmOdSyncOff">Stop OneDrive sync on this device</button></div>';
@@ -7612,7 +7615,7 @@
           if (!mvKeyOk(k) || MV_SKIP.test(k) || typeof o.data[k] !== "string" || o.data[k].length > 5e6) { bad++; return; }
           data[k] = o.data[k]; var t = o.meta[k]; if (typeof t === "number" && isFinite(t) && t > 0 && t <= now + 10 * 60 * 1000) mt[k] = t;
         });
-        if (bad) throw new Error("This move file holds " + bad + " item(s) that are not Life OS data. Nothing was changed.");
+        if (bad) throw new Error("This move file holds " + gmN(bad, "item") + " that are not Life OS data. Nothing was changed.");
         return { id: o.id, made: o.made, from: String(o.from || "your other phone").slice(0, 40), data: data, meta: mt };
       });
   };
@@ -7767,7 +7770,7 @@
       var r = gmMoveApply(mv);
       mvText = null; mvInvite = ""; gmClose();
       if (!r.ok) { gmToast(r.why); return r; }
-      gmToast("Your life is here: " + r.n + " items from " + mv.from + (r.kept ? ". " + r.kept + " newer item(s) on this phone were kept" : "") + ". Undo is in Settings for 30 minutes.");
+      gmToast("Your life is here: " + r.n + " items from " + mv.from + (r.kept ? ". " + gmN(r.kept, "newer item") + " on this phone were kept" : "") + ". Undo is in Settings for 30 minutes.");
       if (window.renderAll) renderAll();
       return r;
     }).catch(function (e) { gmToast(e && e.message || String(e)); return false; });
@@ -9662,8 +9665,8 @@
     var h = '<div class="section active">';
     h += '<div class="cat-t">\u2699 Ops</div>';
     h += (window.gmLockCardHTML ? gmLockCardHTML() : "");
-    h += '<div class="info gm-ops-status">' + (due.length ? due.length + " ritual(s) due now (they also show on Today). " : "Nothing due today. ")
-      + (broken ? broken + " habit(s) need a recovery rep." : "") + '</div>';
+    h += '<div class="info gm-ops-status">' + (due.length ? gmN(due.length, "ritual") + " due now (they also show on Today). " : "Nothing due today. ")
+      + (broken ? gmN(broken, "habit") + " need a recovery rep." : "") + '</div>';
     h += '<div class="gm-ops-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);font-weight:700" data-gm="gmQuarter">Quarterly check-in</button>'
       + '<button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalendar" data-arg="rhythm">Add the rhythm to my calendar</button>'
       + subscribeHTML()
@@ -9676,8 +9679,7 @@
       var log = cadenceLog(), done = log[r.id] === r.key(new Date());
       cad += '<details class="road-col" style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">'
         + esc(r.name) + ' <span style="font-weight:500;color:var(--muted)">\u00b7 ' + esc(r.tag) + ' \u00b7 ' + r.mins + ' min'
-        + (done ? ' \u00b7 \u2713 done this cycle' : '') + '</span></summary><div style="font-size:12px;line-height:1.8;margin-top:8px">';
-      r.steps.forEach(function (s) { cad += '<span style="color:var(--green)">\u25b8</span> ' + esc(s) + "<br>"; });
+        + (done ? ' \u00b7 \u2713 done this cycle' : '') + '</span></summary><div><ul class="sx-steps">' + r.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>";
       if (r.id === "aar") cad += aarHTML();
       cad += '</div></details>';
     });
@@ -9822,7 +9824,10 @@
     }
   };
   window.gmNavGo = function (id) { _navMore = false; goTab(id); };
-  window.gmMoreAll = function (o) { if ((G("gm_more_all", true) !== false) !== !!o) S_("gm_more_all", !!o); };   // drawing it open also reports a toggle: only a real change is kept
+  window.gmMoreAll = function (o, el) {   // drawn open, the browser reports a toggle nobody made: that first one is not a choice, so it is not saved
+    var drawn = el && el.getAttribute("data-drawn"); if (el) el.removeAttribute("data-drawn");
+    if (!(drawn && o)) S_("gm_more_all", !!o);
+  };
   // One switch, kept, and reversible from the menu: simple (three doors, a short Today) or everything.
   window.gmSimple = function (on) { S_("gm_simple", !!on); _navMore = false; renderAll(); if (typeof gmToast === "function") gmToast(on ? "Back to simple: the essentials only." : "Everything is shown. Menu \u2192 More \u2192 Back to simple returns to the essentials."); };
   function navCSS() {
@@ -10092,7 +10097,7 @@
       if (personal) S_("gm_more_order", { w: wk, s: lmSig(), f: mine, o: known ? known : active.map(function (t) { return t[0]; }) });
       else if (!known) S_("gm_more_order", { w: wk, o: active.map(function (t) { return t[0]; }) });
       resting.sort(function (a, b) { var ua = useOf(a), ub = useOf(b); return ua.l < ub.l ? 1 : ua.l > ub.l ? -1 : 0; });
-      sh += '<details class="gm-more-all"' + (restOpen ? " open" : "") + ' ontoggle="gmMoreAll(this.open)"><summary>Everything else (' + rest.length + ')</summary>';
+      sh += '<details class="gm-more-all"' + (restOpen ? ' open data-drawn="1"' : "") + ' ontoggle="gmMoreAll(this.open,this)"><summary>Everything else (' + rest.length + ')</summary>';
       // Grouped by life area, each under a short plain heading; inside a group the doors keep their order of use.
       var grouped = {};
       MORE_GROUPS.forEach(function (g) {
@@ -10609,7 +10614,7 @@
         var done = G("gm_quarter_done", {}); done[qKeyNow()] = ymd(); S_("gm_quarter_done", done);
         gmClose(); renderAll();
         gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:8px">Quarter saved</div><div style="font-size:12.5px;line-height:1.6;color:var(--text)">'
-          + (picks.length ? picks.length + " goal(s) set. Update progress once a month with one tap per result (Today \u2192 Due now, or the OKRs tab)." : "Wheel saved; your goals stay as they were.")
+          + (picks.length ? gmN(picks.length, "goal") + " set. Update progress once a month with one tap per result (Today \u2192 Due now, or the OKRs tab)." : "Wheel saved; your goals stay as they were.")
           + '<br><br>Make it a system: put the whole rhythm in your calendar once (quarterly, monthly, weekly).</div>'
           + '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn-sm" style="flex:1;background:var(--gold);color:#0d1f35;font-weight:800;padding:10px" onclick="gmCalendar();gmClose()">Add to my calendar</button>'
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:10px" onclick="gmClose()">Close</button></div>');
@@ -15105,7 +15110,7 @@
     });
     var log = G("gm_reviews", {}); log[rid + ":" + ymd()] = made; S_("gm_reviews", log);
     S_("gm_review_open", "");
-    if (typeof gmToast === "function") gmToast(made ? made + " finding(s) are now actions, due in a week." : "Review done: nothing to fix.");
+    if (typeof gmToast === "function") gmToast(made ? gmN(made, "finding") + " are now actions, due in a week." : "Review done: nothing to fix.");
     renderAll();
     return made;
   };
@@ -15125,7 +15130,7 @@
       a.forEach(function (x) { if (gone[x.id] && !x.done && /^l[wd]-/.test(String(x.id))) { x.done = ymd(); closed++; } });
       if (added || closed) {
         ibSave(a);
-        if (typeof gmToast === "function") gmToast((added ? added + " imported item(s) are in your Inbox" : "") + (added && closed ? "; " : "") + (closed ? closed + " fixed at the source, ticked off" : "") + ".");
+        if (typeof gmToast === "function") gmToast((added ? gmN(added, "imported item") + " are in your Inbox" : "") + (added && closed ? "; " : "") + (closed ? closed + " fixed at the source, ticked off" : "") + ".");
         renderAll();
       }
     }).catch(function () {});
@@ -16286,7 +16291,7 @@
     var src = sysData().sources || {}, h = "";
     sysSourceIds(s).forEach(function (id) {
       var x = src[id]; if (!x || (!sysLocal() && /India|UIDAI|IRDAI|UDGAM|APAAR|e-Shram|Aadhaar|Ayushman|DigiLocker|NPS Trust|\.gov\.in/.test(x.name))) return;
-      h += "Source: " + esc(x.name) + ", checked " + esc(x.checked) + "<br>";
+      h += "Source: " + esc(x.name) + ", checked " + esc(gmDay(x.checked)) + "<br>";
     });
     return h ? '<div style="margin-top:8px;font-size:11px;color:var(--muted)">' + h + '</div>' : "";
   }
@@ -18187,7 +18192,7 @@
     var steps = levSteps(lv.id), h = '<div style="font-size:12.5px;margin-top:4px">' + (cut > 0 ? esc(sv.slice(0, cut + 1))
       + ' <details class="gm-why" style="display:inline"><summary style="display:inline;cursor:pointer;color:var(--muted)">Why?</summary> ' + esc(sv.slice(cut + 2)) + '</details>' : esc(sv)) + '</div>'
       + '<div style="font-size:12px;color:var(--muted);margin-top:4px">about ' + esc(lv.effortMin) + ' minutes</div>';
-    if (lv.review && levPast(lv.review)) h += '<div class="info" style="color:var(--amber);margin:8px 0">Check before you act: last verified ' + esc(lv.verified || "") + '</div>';
+    if (lv.review && levPast(lv.review)) h += '<div class="info" style="color:var(--amber);margin:8px 0">Check before you act: last verified ' + esc(gmDay(lv.verified)) + '</div>';
     // money-calm (owner 2026-11-30): the steps are one tap away, open by themselves once one is ticked, so the card stays short
     var anyOn = (lv.steps || []).some(function (s, i) { return !!steps[i]; });
     h += '<details class="gm-lev-how"' + (anyOn ? " open" : "") + ' style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;min-height:44px;display:flex;align-items:center">How (' + (lv.steps || []).length + ' steps)</summary>';
@@ -18207,7 +18212,7 @@
     h += levTaxHTML(lv);
     if (lv.portal) h += '<div style="font-size:12px;margin-top:8px">Official site: ' + esc(lv.portal) + '</div>';
     h += '</details>';
-    h += '<div style="font-size:11px;color:var(--muted);margin-top:6px">Verified ' + esc(lv.verified || "") + ' \u00b7 ' + esc(lv.confidence || "") + '</div>';
+    h += '<div style="font-size:11px;color:var(--muted);margin-top:6px">Verified ' + esc(gmDay(lv.verified)) + ' \u00b7 ' + esc(lv.confidence || "") + '</div>';
     return h;
   }
   var LEV_CSS = ".gm-lev-step{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:44px;padding:9px 6px;background:none!important;border:0!important;box-shadow:none!important;text-align:start;color:var(--text)!important;font:inherit;font-size:13px;line-height:1.45;cursor:pointer;border-radius:10px}"
@@ -18238,7 +18243,7 @@
     var missing = rows.filter(function (r) { return r.ev.missing && !levClosed(r.lv.id); }).sort(function (a, b) { return levSort(a.lv, b.lv); })[0];
     var h = '<div class="gm-levers" role="region" aria-label="Savings levers">'
       + '<div class="cat-t" style="margin-top:0">Savings levers</div>'
-      + '<div class="info">' + esc(matched.length + (matched.length === 1 ? " way" : " ways") + " that fit you") + ' \u00b7 verified ' + esc(d.verified || "") + '</div>';
+      + '<div class="info">' + esc(matched.length + (matched.length === 1 ? " way" : " ways") + " that fit you") + ' \u00b7 verified ' + esc(gmDay(d.verified)) + '</div>';
     if (open) h += levOpenCard(open);
     else h += '<div class="info">You are through every lever that fits you. Re-check after a life change, or at each lever\u2019s review date.</div>';
     if (missing) h += levQuestionHTML(missing.ev.missing);
@@ -20385,7 +20390,7 @@
     if (!r.fixes.length) return "";
     return '<details class="gm-fo-how"><summary>' + r.fixes.length + ' ways to fix it, with sources</summary><ol class="gm-fo-fix">' + r.fixes.map(function (x) {
       return '<li><b>' + esc(x.title) + '</b> \u00b7 ' + esc(x.effort) + ', ' + esc(x.time) + '<div class="gm-fo-w">' + esc((x.impact && x.impact.headline) || "") + '. ' + esc((x.impact && x.impact.note) || "") + '</div>'
-        + '<div class="gm-fo-src">Source: ' + esc(x.source) + '</div></li>';
+        + '<div class="gm-fo-src">Source: ' + esc(String(x.source).replace(/\d{4}-\d{2}-\d{2}/g, gmDay)) + '</div></li>';
     }).join("") + '</ol><div class="gm-fo-src">Not legal advice: check with your lawyer or CA before you sign anything.</div></details>';
   }
   function actFor(x) {
@@ -20532,7 +20537,7 @@
 
   function src80() {   // the 80G line's source, from the one sources list (systems.json), with its checked date
     var x = obj(obj(obj(window.GM_SYSTEMS).sources)["80g"]);
-    return "Source: Income Tax Department, FAQs on section 80G (incometax.gov.in; section 133 of the Income-tax Act, 2025 from April 2026), checked " + (x.checked || "2026-12-21") + ".";
+    return "Source: Income Tax Department, FAQs on section 80G (incometax.gov.in; section 133 of the Income-tax Act, 2025 from April 2026), checked " + gmDay(x.checked || "2026-12-21") + ".";
   }
   window.gmLegacyHTML = function (X) {
     X = X || window.gmLegacy(); var g = X.giving, I = X.impact, d = X.data;
@@ -21123,7 +21128,7 @@
     var st = document.createElement("style"); st.id = "gmCalmGrpCss";
     st.textContent = "#sections details.gm-calm-grp{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:4px 14px;margin:10px 0 0}"
       + "#sections details.gm-calm-grp[open]{padding-bottom:12px}"
-      + "#sections .gm-calm-grps{margin-top:6px}"
+      + "#sections .gm-calm-grps{margin-top:10px}"
       + "#sections .gm-calm-tab[data-calm=ops] > .gm-ops-status{margin-bottom:10px}"
       // the calm Stack's picture: five bars built from the bottom up; done in green, the layer being built in the chosen blue
       + "#sections .gm-stack-pic{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:0 0 12px}"
@@ -22510,7 +22515,7 @@
      tracking), then proof, then fit to the job, then a voice of one's own (generic wording is the fault resume writers now see most,
      Kickresume 2026). It never says "written by AI": detectors called 61% of essays by non-native English writers machine-made
      (Liang and others, 2023), so it quotes the stock phrases and lets the person judge. Pure; nothing is sent; no words are invented. */
-  var STOCK = /\b(results?[- ](driven|oriented)|proven track record|track record of success|fast[- ]paced( environment)?|cutting[- ]edge|state[- ]of[- ]the[- ]art|leverag(?:e|es|ed|ing)|spearhead(?:ed|ing)?|operational excellence|synerg(?:y|ies|istic)|dynamic (professional|individual|leader)|highly motivated|self[- ]motivated|detail[- ]oriented|team player|hard[- ]?working|go[- ]getter|outside the box|seamless(?:ly)?|best[- ]in[- ]class|thought leader(?:ship)?|passionate about|strategic initiatives|drive (?:growth|innovation|excellence|success)|driving (?:growth|innovation|excellence|success)|delv(?:e|ed|ing)|pivotal role|testament to|holistic(?:ally)?|value[- ]add(?:ed)?|excellent communication skills|cross-functional initiatives|transformative)\b/gi;
+  var STOCK = /\b(results?[- ](driven|oriented)|proven track record|track record of success|fast[- ]paced( environment)?|cutting[- ]edge|state[- ]of[- ]the[- ]art|leverag(?:e|es|ed|ing)|spearhead(?:ed|ing)?|operational excellence|synerg(?:y|ies|istic)|dynamic (professional|individual|leader)|highly motivated|self[- ]motivated|detail[- ]oriented|team player|hard[- ]?working|go[- ]getter|outside the box|seamless(?:ly)?|best[- ]in[- ]class|thought leader(?:ship)?|passionate about|strategic initiatives|drive (?:growth|innovation|excellence|success)|driving (?:growth|innovation|excellence|success)|delv(?:e|ed|ing)|pivotal role|testament to|holistic(?:ally)?|value[- ]add(?:ed)?|excellent communication skills|cross-functional initiatives|transformative|challenging (?:position|role|career|environment)|reputed (?:organi[sz]ation|company|firm)|utili[sz]e my (?:skills|knowledge|abilities)|grow with the (?:organi[sz]ation|company)|to the best of my (?:knowledge|ability)|quick learner)\b/gi;
   var WEAK = /^(?:i\s+)?(?:was\s+|were\s+|been\s+)?(responsible for|in charge of|tasked with|accountable for|involved in|worked (?:on|with|in|as)|helped(?: (?:in|with|to))?|assist(?:ed|ing)(?: (?:in|with))?|participated in|part of|duties (?:include|included)|job role|roles? (?:and|&) responsibilit\w*)\b[\s:]*/i;
   var DEED = { managing: "Managed", leading: "Led", handling: "Handled", overseeing: "Oversaw", maintaining: "Maintained", monitoring: "Monitored", developing: "Developed", building: "Built", conducting: "Conducted", implementing: "Implemented", preparing: "Prepared", reviewing: "Reviewed", performing: "Performed", creating: "Created", designing: "Designed", supporting: "Supported", coordinating: "Coordinated", planning: "Planned", running: "Ran", training: "Trained", testing: "Tested", reporting: "Reported", analysing: "Analysed", analyzing: "Analyzed", providing: "Provided", ensuring: "Ensured", delivering: "Delivered", driving: "Drove", defining: "Defined", setting: "Set", teaching: "Taught", selling: "Sold", processing: "Processed", supervising: "Supervised", administering: "Administered", configuring: "Configured", deploying: "Deployed", auditing: "Audited", improving: "Improved", reducing: "Reduced", writing: "Wrote", making: "Made" };
   var MONTHS = /\b(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s*)?(?:19|20)\d{2}\b/gi;
@@ -22537,7 +22542,7 @@
     // 1. Read by software
     give("read", 3, cv.name ? 1 : 0, { id: "name", where: "The first line", how: "Put your full name alone on it.", edit: "name", draft: "" });
     give("read", 3, (cv.email ? 0.5 : 0) + (cv.phone ? 0.5 : 0), { id: "contact", where: "Under your name", how: "Add " + (cv.email ? "a phone number" : cv.phone ? "an e-mail" : "an e-mail and a phone number") + ", or nobody can call you.", edit: cv.email ? "phone" : "email", draft: "" });
-    if (!jobs.length) give("read", 10, 0, { id: "jobs", where: "The heading Experience", how: "No job could be read. Under the heading Experience, write each one as: Title | Employer | Jan 2022 - Present. Then bring the resume again." });
+    if (!jobs.length) give("read", 10, 0, { id: "jobs", where: "The heading Experience", how: "No job could be read. Under the heading Experience, write each one as: Title | Employer | Jan 2022 - Present. Then bring the resume again. First job? List an internship, a project or college work the same way." });
     else { jobs.forEach(function (j, i) { var b = bare(j); give("read", 7 / jobs.length, b.length ? 0 : 1, { id: "job" + i, where: "Job " + (i + 1) + ": " + name(j), now: [j.title || "(no title)", j.org || "(no employer)", (j.from || "?") + " - " + (j.to || "?")].join(" | "), how: "Software cannot find " + b.join(" and ") + ". Write it as: Title | Employer | Jan 2022 - Present.", edit: "job", at: [i], draft: [j.title || "Title", j.org || "Employer", (j.from || "Jan 2022") + " - " + (j.to || "Present")].join(" | ") }); });
       var ys = jobs.map(function (j) { return yearOf(j.from); }); give("read", 3, ys.every(function (y, i) { return !i || !y || !ys[i - 1] || y <= ys[i - 1]; }) ? 1 : 0, { id: "order", where: "The order of your jobs", how: "People look for your work today first. Put the newest job at the top.", act: "Put the newest first" }); }
     give("read", 2, (cv.edu || []).length ? 1 : 0, { id: "edu", where: "The heading Education", how: "Add your highest course, the place and the year.", edit: "edu", draft: "" });
@@ -22551,10 +22556,10 @@
       : { id: "len", where: old.length ? "Jobs that ended over ten years ago: " + old.slice(0, 2).map(name).join("; ") : "Your oldest jobs", how: "It is " + words + " words; two pages hold about 900. " + (old.length ? "Two lines are enough for each old job." : "Keep three to five lines a job and drop the rest."), act: old.length && !cv.short ? "Shorten the old jobs" : "" });
     // 3 and 5. Each line of the two newest jobs with lines in them (the ones people read): does it open with a deed, does it carry a number, is it anyone's?
     var lines = []; jobs.map(function (j, i) { return [j, i]; }).filter(function (x) { return (x[0].points || []).length; }).slice(0, 2).forEach(function (x) { var j = x[0], i = x[1]; j.points.forEach(function (p, k) { lines.push({ i: i, k: k, p: p, j: j, n: hasNum(p), w: WEAK.exec(p), s: stock(p) }); }); });
-    var want = Math.max(2, Math.ceil(lines.length * 0.6)), nums = lines.filter(function (l) { return l.n; }).length, weak = lines.filter(function (l) { return l.w; }).length, say = lines.filter(function (l) { return l.s.length && !l.n; }), firsts = {};
+    var want = Math.max(3, Math.ceil(lines.length * 0.6)), nums = lines.filter(function (l) { return l.n; }).length, weak = lines.filter(function (l) { return l.w; }).length, say = lines.filter(function (l) { return l.s.length && !l.n; }), firsts = {};
     lines.forEach(function (l) { var f = (l.p.match(/^[A-Za-z]+/) || [""])[0].toLowerCase(); if (f && !l.w) firsts[f] = (firsts[f] || 0) + 1; });
     var worn = Object.keys(firsts).filter(function (f) { return firsts[f] >= 4; }).sort(function (a, b) { return firsts[b] - firsts[a]; })[0] || "";
-    give("proof", 27, lines.length ? nums / want : 0); give("proof", 13, lines.length ? 1 - weak / lines.length : 0);
+    give("proof", 27, lines.length ? nums / want : 0); give("proof", 13, lines.length ? (1 - weak / lines.length) * Math.min(1, lines.length / 4) : 0);   // one good line is not yet proof
     var vl = (sst.length ? 1 : 0) + say.length; give("voice", 8, lines.length ? 1 - vl / 4 : 0); give("voice", 2, worn || !lines.length ? 0 : 1, !worn ? null : { id: "worn", where: "The first words of your lines", how: firsts[worn] + " lines open with \u201c" + worn + "\u201d. Change some, so each line says something different." });
     if (sst.length) { var fs = fixes.filter(function (f) { return f.id === "sum"; })[0]; if (fs) fs.pts += Math.min(2, 8 / Math.max(4, vl)); }
     var per = 27 / want, left = Math.max(0, want - nums);

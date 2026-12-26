@@ -15,7 +15,6 @@
   {"id": "weather-sky", "hosts": ["api.open-meteo.com"], "what": "a rough place (latitude and longitude rounded to about 10 km) to ask the current wind and weather", "when": "only after the person taps once to allow their location; without it nothing is sent", "to": "Open-Meteo, a free weather service; it receives no account, cookie or name", "protection": "the place is rounded on the device; only five range-checked numbers come back and stay on the device", "model": "wind-flag"}
  ],
  "advice_wording_reviewed": [
-  {"phrase": "a guaranteed, tax-free return", "why": "the interest no longer paid after a loan is repaid, which is arithmetic, not a market return"},
   {"phrase": "Sell vested stock on a fixed rule", "why": "a general rule against holding one's income and savings in one employer; it names no security and no price"}
  ],
  "gates": [
