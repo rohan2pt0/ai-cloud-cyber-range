@@ -1,13 +1,13 @@
 # First Light, the film
 
-A two-minute film about SecuRAX and the Life OS, made entirely from code: no footage, no stock music, no paid tool. It plays on
+A three-minute film about SecuRAX and the Life OS, made entirely from code: no footage, no stock music, no paid tool. It plays on
 `guiding-map/story.html` and is free to use as a teaser.
 
 **The idea.** A person made of light. The light is drawn off them, a little every day. It comes home and is guarded. Then, in one unbroken shot, it
 becomes what the app does: a mind at home, a coach, a calm night, a tree, a family's house, a mountain, a stranger's mask that breaks, a world that
 goes quiet. One life, then everyone, then a sunrise.
 
-**Why two minutes.** There is no fixed attention span: people stay while each part earns the next. So it opens on a question, turns every five to
+**Why under three minutes.** There is no fixed attention span: people stay while each part earns the next. So it opens on a question, turns every five to
 fifteen seconds, comes faster towards the middle, falls silent before each peak, and ends on one clear name. A 30-second cut is for feeds.
 
 | File | What it makes |
@@ -30,3 +30,5 @@ master: those need Dolby's own licensed tools.
 
 **Credits.** three.js (MIT). Typeface Google Sans Flex (SIL OFL 1.1). Recorded instruments: MuseScore_General by S. Christian Collins, from FluidR3 by
 Frank Wen and others (MIT). Earth: NASA Blue Marble, Black Marble and MODIS clouds, by way of NASA GIBS. The athlete and the screens are the app's own.
+
+The film closes on the logo: `python3 tools/film/card.py EMBLEM.png FONT.ttf OUT.mkv WIDTH HEIGHT` draws those last 5.5 seconds, joined on after the last piece while the final chord rings on.

@@ -8,13 +8,13 @@
 <meta property="og:title" content="SecuRAX Shield · Let your people use AI. Keep your data out of it.">
 <meta property="og:description" content="The AI firewall for regulated companies: redaction, prompt-attack blocking, data residency and audit evidence, on your own hardware.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="{{SITE_URL}}">
-<link rel="canonical" href="{{SITE_URL}}">
+<meta property="og:url" content="https://securax.pages.dev/">
+<link rel="canonical" href="https://securax.pages.dev/">
 <meta name="robots" content="index,follow">
-<meta property="og:site_name" content="{{PRODUCT_NAME}}">
+<meta property="og:site_name" content="SecuRAX">
 <meta name="twitter:card" content="summary">
 <meta name="color-scheme" content="light dark">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SecuRAX Shield","applicationCategory":"SecurityApplication","operatingSystem":"Linux, Windows (WSL), macOS","description":"The AI firewall for regulated companies: redaction, prompt-attack blocking, data residency and audit evidence, on your own hardware.","url":"{{SITE_URL}}","publisher":{"@type":"Organization","name":"SecuRAX","url":"{{SITE_URL}}"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SecuRAX Shield","applicationCategory":"SecurityApplication","operatingSystem":"Linux, Windows (WSL), macOS","description":"The AI firewall for regulated companies: redaction, prompt-attack blocking, data residency and audit evidence, on your own hardware.","url":"https://securax.pages.dev/","publisher":{"@type":"Organization","name":"SecuRAX","url":"https://securax.pages.dev/"}}</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="site.css">
 <!-- The shared look (guiding-map/shared/lux.css: the night sky, the gold seal, the gold primary), copied in by website/build.sh -->
@@ -84,7 +84,6 @@
     <ul>
       <li><a href="#how">How it works</a></li>
       <li><a href="#capabilities">Capabilities</a></li>
-      <li><a href="#pricing">Pricing</a></li>
       <li><a href="docs/">Docs</a></li>
     </ul>
     <details class="menu"><summary aria-label="Menu">Menu</summary><ul>
@@ -93,12 +92,10 @@
       <li><a href="#editions">Editions</a></li>
       <li><a href="#products">Products</a></li>
       <li><a href="#readiness">Readiness</a></li>
-      <li><a href="#pricing">Pricing</a></li>
       <li><a href="assess/">Risk check</a></li>
       <li><a href="docs/">Docs</a></li>
-      <li><a href="mailto:{{CONTACT_EMAIL}}?subject=SecuRAX%20Shield%20design%20partner">Become a design partner</a></li>
     </ul></details>
-    <a class="btn btn-ghost" href="mailto:{{CONTACT_EMAIL}}?subject=SecuRAX%20Shield%20design%20partner">Become a design partner</a>
+    
   </div>
 </header>
 
@@ -108,7 +105,7 @@
     <div>
       <span class="eyebrow">A private artificial intelligence firewall</span>
       <h1>Let your people use artificial intelligence. Keep your data out of it.</h1>
-      <p class="lead">Shield sits between your staff and every AI model, on your own servers. It removes customer data, stops
+      <p class="lead">Shield sits between your staff and every artificial intelligence model, on your own servers. It removes customer data, stops
         prompt attacks and keeps the evidence your auditor will ask for.</p>
       <div class="act">
         <a class="btn btn-gold sx-gold" href="assess/">Take the 2-minute risk check</a>
@@ -116,7 +113,7 @@
       </div>
       <ul class="trust" aria-label="Why security teams trust it">
         <li>Runs on your own servers</li>
-        <!-- code --><li>Code you can read: FSL-1.1-MIT</li><!-- /code --><!-- private --><li>Your data stays on your own servers</li><!-- /private -->
+<li>Your data stays on your own servers</li>
         <li>An evidence trail for every request</li>
       </ul>
     </div>
@@ -143,16 +140,10 @@
   <div class="wrap">
     <div class="center">
       <span class="kicker">How it works</span>
-      <h2><!-- code -->Live in an afternoon, in three steps.<!-- /code --><!-- private -->Live in an afternoon, in two steps.<!-- /private --></h2>
+      <h2>Live in an afternoon, in two steps.</h2>
       <p class="sub">Nothing changes for your staff. Shield applies your policy to every prompt and every answer, then sends each one to the right model.</p>
     </div>
     <ol class="steps">
-      <!-- code --><li><h3>Install with the AI you already use</h3>
-        <p>Paste this sentence into your AI assistant. It installs SecuRAX on your server and asks you before it installs anything else.</p>
-        <div class="term">
-          <textarea id="install-prompt" readonly rows="2" aria-label="Install prompt to paste into your AI agent">Read {{SITE_URL}}install.txt and install SecuRAX for me</textarea>
-          <button class="btn btn-gold" id="copy-install" type="button">Copy</button>
-        </div></li><!-- /code -->
       <li><h3>Point your apps at one address</h3>
         <p>Chat tools, scripts and agents use one OpenAI-compatible endpoint. Use Gemini, Groq, NVIDIA NIM, DeepSeek, Llama or Qwen, or no outside model at all.</p></li>
       <li><h3>Every request is checked, cleaned and logged</h3>
@@ -438,37 +429,23 @@
     <details><summary>Does it replace our DLP?</summary><p>No. It adds the AI-specific layer DLP does not see: prompt attacks, model routing and an audit trail of every AI request and answer.</p></details>
     <details><summary>Which models can our people use?</summary><p>Any provider with an OpenAI-compatible API, plus local models on your own servers. You decide which data classes each model may see.</p></details>
     <details><summary>Is it certified?</summary><p>Not yet. It is mapped to RBI, SEBI CSCRF, NIST AI 600-1 and CCSP with linked evidence, but it has not been independently audited. Design partners can review every test themselves.</p></details>
-    <details><summary>What will it cost after the design-partner period?</summary><p>A per-user subscription with a founding discount for design partners. The free core stays free to use.<!-- code --> Its code stays open to read; each version becomes MIT-licensed after two years.<!-- /code --></p></details>
+    <details><summary>What will it cost after the design-partner period?</summary><p>A per-user subscription with a founding discount for design partners. The free core stays free to use.</p></details>
   </div>
 </section>
 </details>
 </section>
 
-<!-- contact -->
-<section class="closing" id="pricing">
-  <div class="wrap">
-    <span class="kicker">Design-partner programme</span>
-    <h2>Five places. Free for 90 days, a founding price for life.</h2>
-    <p>We deploy Shield on your hardware, measure what it catches with you, and shape the roadmap around your needs. In return: a
-      30-minute call every two weeks.</p>
-    <div class="act">
-      <a class="btn btn-gold sx-gold" href="mailto:{{CONTACT_EMAIL}}?subject=SecuRAX%20Shield%20design%20partner">Apply as a design partner</a>
-      <a class="quiet" href="docs/get-started/quickstart/">Or start free with the quickstart</a>
-    </div>
-  </div>
-</section>
-<!-- /contact -->
 </main>
 
 <footer>
   <div class="wrap">
     <div class="cols">
-      <div><h4>SecuRAX</h4><p>Shield: the artificial intelligence firewall for regulated companies.<!-- code --> The code is public and free to use: FSL-1.1-MIT, each release MIT after two years.<!-- /code --></p></div>
-      <div><h4>Products</h4><ul><li><a href="#top">SecuRAX Shield</a></li><li><a href="#readiness">SecuRAX Readiness</a></li><li><a href="nbfc/">Readiness for NBFCs</a></li><li><a href="personal/">SecuRAX Personal</a></li><li><a href="#pricing">Design partners</a></li></ul></div>
+      <div><h4>SecuRAX</h4><p>Shield: the artificial intelligence firewall for regulated companies.</p></div>
+      <div><h4>Products</h4><ul><li><a href="#top">SecuRAX Shield</a></li><li><a href="#readiness">SecuRAX Readiness</a></li><li><a href="nbfc/">Readiness for NBFCs</a></li><li><a href="personal/">SecuRAX Personal</a></li></ul></div>
       <div><h4>Learn</h4><ul><li><a href="docs/">Documentation</a></li><li><a href="docs/get-started/quickstart/">Quickstart</a></li><li><a href="explainer/">Visual tour</a></li><li><a href="docs/securax/59-END-STATE-ARCHITECTURE/">Roadmap and status</a></li><li><a href="docs/securax/55-ENGINEERING-STANDARD/">What we do not claim</a></li></ul></div>
-      <div><h4>Company</h4><ul><!-- code --><li><a href="https://github.com/{{REPO_SLUG}}">GitHub</a></li><!-- /code --><li><a href="mailto:{{CONTACT_EMAIL}}">Contact</a></li><!-- code --><li><a href="https://github.com/{{REPO_SLUG}}/blob/main/LICENSING.md">Licence</a></li><!-- /code --><!-- private --><li><a href="app/">Open the app</a></li><!-- /private --></ul></div>
+      <div><h4>Company</h4><ul><li><a href="app/">Open the app</a></li></ul></div>
     </div>
-    <div class="fine"><span>© 2026 SecuRAX. <!-- code -->Source available, free to use (FSL-1.1-MIT).<!-- /code --><!-- private -->Free to use.<!-- /private --></span><span>Made in India.</span></div>
+    <div class="fine"><span>© 2026 SecuRAX.Free to use.</span><span>Made in India.</span></div>
   </div>
 </footer>
 <script src="site.js" defer></script>

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>{{SITE_URL}}</loc></url>
-  <url><loc>{{SITE_URL}}nbfc/</loc></url>
-  <url><loc>{{SITE_URL}}assess/</loc></url>
-  <url><loc>{{SITE_URL}}personal/</loc></url>
-  <url><loc>{{SITE_URL}}explainer/</loc></url>
-  <url><loc>{{SITE_URL}}docs/</loc></url>
-  <url><loc>{{SITE_URL}}docs/sitemap.xml</loc></url>
+  <url><loc>https://securax.pages.dev/</loc></url>
+  <url><loc>https://securax.pages.dev/nbfc/</loc></url>
+  <url><loc>https://securax.pages.dev/assess/</loc></url>
+  <url><loc>https://securax.pages.dev/personal/</loc></url>
+  <url><loc>https://securax.pages.dev/explainer/</loc></url>
+  <url><loc>https://securax.pages.dev/docs/</loc></url>
+  <url><loc>https://securax.pages.dev/docs/sitemap.xml</loc></url>
 </urlset>

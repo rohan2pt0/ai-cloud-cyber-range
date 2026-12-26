@@ -1,1 +1,1 @@
-First Light, a two-minute film made entirely from code (its own score, in stereo and surround), opens How SecuRAX is built and is ready to share; the website and the GitHub page now wear the app's own look, with fresh pictures and the film up front
+First Light, a three-minute film made entirely from code (its own score, in stereo and surround), opens How SecuRAX is built and is ready to share; the website and the GitHub page now wear the app's own look, with fresh pictures and the film up front
