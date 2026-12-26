@@ -1,0 +1,1 @@
+The live app keeps updating after the repository goes private: GitHub's own hosting, which the free plan refuses to a private repository, can no longer stop the publish to Cloudflare, and every publish now checks that the live app really is the new build.

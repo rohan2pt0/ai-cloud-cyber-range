@@ -44,3 +44,19 @@ def test_the_apps_tests_are_skipped_only_when_no_file_they_read_changed():
     for f in ("guiding-map/ops.js", "docs/a.md", "website/404.html",   # test306 reads these two
                "governance/visual_budget.json", "apps/estate-sync/main.py", "features.json", "lifecycle/x.py", "tools/a.py", "brand.env"):
         assert outside(["infra/a.tf", f]), f
+
+
+def test_a_private_repository_still_publishes_the_live_app():
+    """GitHub Pages is refused to a private repository on the free plan; that must never stop the Cloudflare deploy after it."""
+    jobs = yaml.safe_load((WF / "docs.yml").read_text("utf-8"))["jobs"]
+    steps = jobs["build"]["steps"]
+    pages = [s for s in steps if "configure-pages" in s.get("uses", "") or "upload-pages-artifact" in s.get("uses", "") or "ghpages" in s.get("run", "")]
+    assert len(pages) == 3 and all(s["if"] == "steps.pages.outputs.go == 'yes'" for s in pages)
+    ask = next(s for s in steps if s.get("id") == "pages")
+    assert ".private" in ask["run"] and '= false ]' in ask["run"], "only a clear 'not private' asks GitHub for pages"
+    assert jobs["publish"]["if"] == "needs.build.outputs.pages == 'yes'"
+    deploy = next(i for i, s in enumerate(steps) if "pages deploy website" in str(s.get("with", {})))
+    assert "'yes'" in steps[deploy]["if"] and "steps.cf" in steps[deploy]["if"], "the live app does not depend on GitHub's hosting"
+    check = steps[deploy + 1]
+    assert check["name"] == "The live app is this build" and "exit 1" in check["run"]
+    assert check["continue-on-error"] == "${{ steps.pages.outputs.go == 'yes' }}", "a failed publish shows when Cloudflare is the only host"
