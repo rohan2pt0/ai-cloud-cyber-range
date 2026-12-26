@@ -78,8 +78,8 @@ setTimeout(() => {
   // 2. one primary action in view
   const prim = [...box.querySelectorAll(".btn-p, .btn.primary")].filter(shown);
   ok("exactly one primary action in view", prim.length === 1, prim.map((b) => b.textContent).join(" | "));
-  // 3. the order: greeting, numbers line, next step, habits, next up, thought, More
-  const order = [".gm-greet", "details.gm-numbers", ".gm-one", ".gm-t2-habits", ".gm-t2-cal", ".gm-thought", "details.gm-t2-more"].map((s) => sec.querySelector(s));
+  // 3. the order: greeting, the thought (owner 2026-12-26: inspiration first, whenever the app opens), numbers line, next step, habits, next up, More
+  const order = [".gm-greet", ".gm-thought", "details.gm-numbers", ".gm-one", ".gm-t2-habits", ".gm-t2-cal", "details.gm-t2-more"].map((s) => sec.querySelector(s));
   ok("each part is there", order.every(Boolean), order.map((x, i) => i + ":" + !!x).join(" "));
   ok("…in that order", order.every((x, i) => i === 0 || (x && order[i - 1] && (order[i - 1].compareDocumentPosition(x) & 4))));
   const more = sec.querySelector("details.gm-t2-more"), later = sec.querySelector("details.gm-later"), nums = sec.querySelector("details.gm-numbers");
