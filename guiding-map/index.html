@@ -29132,7 +29132,7 @@ window.GM_INTEL = {"version":1,"generated":"","heat_days":30,"patterns":[{"id":"
         + '<small>' + k + ' of ' + n + (n === 1 ? ' result' : ' results') + ' on track</small></span><span class="gm-calm-bar" aria-hidden="true"><i style="width:' + Math.round(okrGrade(oi) * 100) + '%"></i></span></button>');
     });
     var left = Math.max(0, Math.ceil((q.end - now) / DAY) + 1);
-    return { hero: heroHTML(on, " of " + all, "Key results on track this quarter · " + left + " days left"), rows: rows };
+    return { hero: heroHTML(on, " of " + all, "Key results on track this quarter · " + left + (left === 1 ? " day left" : " days left")), rows: rows };
   }
   function goalsCalmHTML(h) {
     var inner = body(h); if (inner === null) return h;
