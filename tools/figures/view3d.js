@@ -22,7 +22,9 @@ window.SXView3D = function (canvas, tier) {
   if (!lite) {
     key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 2.2, bottom: -1.6, near: 0.5, far: 9 });
     key.shadow.radius = 6; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
-    floor = new Mesh(new PlaneGeometry(8, 8), new ShadowMaterial({ opacity: 0.42 })); floor.receiveShadow = true;
+    const soft = new ShadowMaterial({ opacity: 0.42 });   // the shadow fades out round him: an iPhone darkened the whole floor, and its straight edges showed (2026-12-26)
+    soft.onBeforeCompile = q => { q.vertexShader = q.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vFar;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvFar = position.xy;"); q.fragmentShader = q.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vFar;").replace("#include <fog_fragment>", "gl_FragColor.a *= smoothstep(1.9, 0.5, length(vFar));\n#include <fog_fragment>"); };
+    floor = new Mesh(new PlaneGeometry(8, 8), soft); floor.receiveShadow = true;
   } else {
     const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 4, 64, 64, 62);
     g.addColorStop(0, "rgba(0,0,0,.5)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128);

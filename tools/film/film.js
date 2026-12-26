@@ -1,4 +1,4 @@
-// FIRST LIGHT, the film: how SecuRAX and the Life OS came to be, in one minute. One idea carries it: a person made of light. The light is drawn off them,
+// FIRST LIGHT, the film: how SecuRAX and the Life OS came to be, in two minutes. One idea carries it: a person made of light. The light is drawn off them,
 // comes home, is guarded, turns into a living body, and ends in a sunrise. Every frame is worked out from its time alone, so it can be drawn in any
 // order, on any machine, at any size (tools/film/render.js). three.js (MIT); the athlete and the screens are the app's own. The clock is the music's:
 // 64 beats a minute, a resting heart (tools/film/score.py uses the same numbers).

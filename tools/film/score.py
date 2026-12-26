@@ -384,24 +384,30 @@ def main(font, out):
     front, back, sub = np.zeros((2, t.size)), np.zeros((2, t.size)), np.zeros(t.size)
     with ThreadPoolExecutor(3) as pool:
         P = parts()
-        played = {k: pool.submit(play, font, v[0], v[1], v[2]) for k, v in P.items()}
-        fx = {k: pool.submit(v) for k, v in made().items()}
         rooms = {}
-        for k, v in P.items():
-            x = level(played[k].result(), v[3])
+
+        def room(wet, x):
+            q = round(wet, 1)
+            rooms[q] = rooms[q] + x if q in rooms else x.astype(np.float32)
+
+        def few(jobs, n=3):
+            """A few at a time: two minutes of every player at once would not fit in the memory."""
+            jobs = list(jobs)
+            for i in range(0, len(jobs), n):
+                yield from [(k, job.result()) for k, job in [(k, pool.submit(*job)) for k, job in jobs[i:i + n]]]
+        for k, x in few((k, (play, font, v[0], v[1], v[2])) for k, v in P.items()):
+            v = P[k]
+            x = level(x, v[3])
             front += x * (1 - .35 * v[4])
             back += x[::-1] * .10 * v[4]
-            rooms.setdefault(round(v[4], 1), np.zeros((2, t.size)))
-            rooms[round(v[4], 1)] += x
+            room(v[4], x)
             print(k, flush=True)
-        for k, job in fx.items():
-            x, db, wet, behind = job.result()
+        for k, (x, db, wet, behind) in few((k, (v,)) for k, v in made().items()):
             x = level(x, db)
             front += x * (1 - .45 * behind)
             back += x * .85 * behind
-            sub += f("low", 90, x.mean(0), 4) * (1.1 if k in ("home", "sun", "drop", "heart", "thrown", "braams", "call") else .3)
-            rooms.setdefault(round(wet, 1), np.zeros((2, t.size)))
-            rooms[round(wet, 1)] += x
+            sub += f("low", 90, x.mean(0), 4) * (1.1 if k in ("home", "sun", "drop", "heart", "thrown", "braams", "call", "lands", "shatter") else .3)
+            room(wet, x)
             print(k, flush=True)
         wets = list(pool.map(lambda q: hall(q[1] * q[0], 2.2 + 2.6 * q[0]), rooms.items()))
     # when the music stops, the hall must stop too: silence is the loudest moment of the film

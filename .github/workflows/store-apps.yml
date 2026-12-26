@@ -1,0 +1,116 @@
+name: store-apps
+# Can the Life OS become a real Android and iPhone app today? (owner 2026-12-26: "be prepared".) It builds both from the same files the live site
+# serves, opens each on a simulated phone and keeps a picture of what came up. Nothing is signed or sent to a store, and it needs no secret.
+# It runs when the packaging changes and once a month, so the day the apps are wanted is not the day we learn that they no longer build.
+on:
+  pull_request:
+    paths: ["governance/oskit.py", "tools/pwa_publish.py", ".github/workflows/store-apps.yml"]
+  schedule:
+    - cron: "23 5 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-apps-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with: { node-version: "22" }
+      - name: make the project and build the app
+        run: |
+          ./securax os mobile lifeos --out "$RUNNER_TEMP/app"
+          # the test copy only: close the first question, then open Find, More and the workout by themselves, so the pictures show each
+          python3 - "$RUNNER_TEMP/app/www/index.html" <<'PY'
+          import sys
+          p = sys.argv[1]
+          t = open(p, encoding="utf-8").read()
+          s = "<script>[[35,()=>{gmMineSkip()}],[37,()=>gmFindOpen()],[65,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));gmNavMore(true)}],[95,()=>{gmNavMore(false);gmCoachShow('squat')}]].forEach(x=>setTimeout(x[1],x[0]*1000));setInterval(()=>{document.title='SCREEN '+document.body.innerText.replace(/\\s+/g,' ').slice(-1500)},10000)</script>"
+          a, end, z = t.rpartition("</body>")   # the last one only: the app's own code holds the same words inside a text
+          open(p, "w", encoding="utf-8").write(a + s + end + z)
+          PY
+          cd "$RUNNER_TEMP/app"
+          npm install --no-audit --no-fund --ignore-scripts
+          npx cap add android
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          cd android && ./gradlew --no-daemon -q assembleDebug
+          ls -l app/build/outputs/apk/debug/app-debug.apk
+      - name: open it on a simulated phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          T="$ANDROID_HOME/cmdline-tools/latest/bin"; IMG="system-images;android-35;google_apis;x86_64"
+          "$T/sdkmanager" --install "$IMG" emulator platform-tools > /dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"   # both tools must look in one place, or the phone is never found
+          echo no | "$T/avdmanager" create avd -n p -k "$IMG" -d pixel_6 > /dev/null
+          A="$ANDROID_HOME/platform-tools/adb"
+          ID=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"] + "/app/capacitor.config.json"))["appId"])')
+          # The simulator's own graphics can crash under a page this rich, so the next way of drawing is tried; the app itself must be alive at the end
+          for G in swangle_indirect guest swiftshader_indirect; do
+            echo "graphics: $G"; "$ANDROID_HOME/emulator/emulator" -avd p -memory 4096 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu $G > "$RUNNER_TEMP/emulator.log" 2>&1 &
+            timeout 300 "$A" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -5 "$RUNNER_TEMP/emulator.log"; pkill -f qemu-system || true; sleep 5; continue; }
+            "$A" install -r "$RUNNER_TEMP/app/android/app/build/outputs/apk/debug/app-debug.apk" && "$A" shell am start -W -n "$ID/.MainActivity" || true
+            for i in 1 2 3 4; do sleep 28; "$A" exec-out screencap -p > "$RUNNER_TEMP/android-$i.png" || true; done
+            if "$A" shell pidof "$ID"; then
+              # alive is not enough: read the words on the screen, and refuse the app's own "did not finish starting" notice
+              for i in 1 2 3 4 5 6; do   # a simulated phone is slow: give the workout up to two minutes more
+                # the page's own words, from its title: Android's screen reader waits for the picture to stand still, and a live figure never does
+                "$A" forward tcp:9333 "localabstract:webview_devtools_remote_$("$A" shell pidof "$ID" | tr -d '\r')" > /dev/null || true
+                curl -sm 10 http://127.0.0.1:9333/json > "$RUNNER_TEMP/words.xml" || true
+                grep -q "Squats" "$RUNNER_TEMP/words.xml" && break; sleep 20
+              done
+              "$A" exec-out screencap -p > "$RUNNER_TEMP/android-5.png" || true
+              if grep -q "did not finish starting" "$RUNNER_TEMP/words.xml"; then echo "::error::the app opened but did not finish starting"; exit 1; fi
+              grep -q "Squats" "$RUNNER_TEMP/words.xml" || { echo "::error::the workout did not open"; head -c 600 "$RUNNER_TEMP/words.xml"; exit 1; }
+              exit 0
+            fi
+            "$A" logcat -d -t 200 AndroidRuntime:E chromium:E "*:S" || true; pkill -f qemu-system || true; sleep 5
+          done
+          exit 1
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with: { name: android-picture, path: "${{ runner.temp }}/android-*.png", retention-days: 14 }
+
+  ios:
+    runs-on: macos-15   # a named version: "macos-latest" waited 15 minutes for a Mac and gave up (2026-12-26)
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with: { node-version: "22" }
+      - name: make the project and build the app
+        run: |
+          ./securax os mobile lifeos --out "$RUNNER_TEMP/app"
+          # the test copy only: close the first question, then open Find, More and the workout by themselves, so the pictures show each
+          python3 - "$RUNNER_TEMP/app/www/index.html" <<'PY'
+          import sys
+          p = sys.argv[1]
+          t = open(p, encoding="utf-8").read()
+          s = "<script>[[35,()=>{gmMineSkip()}],[37,()=>gmFindOpen()],[65,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));gmNavMore(true)}],[95,()=>{gmNavMore(false);gmCoachShow('squat')}]].forEach(x=>setTimeout(x[1],x[0]*1000))</script>"
+          a, end, z = t.rpartition("</body>")   # the last one only: the app's own code holds the same words inside a text
+          open(p, "w", encoding="utf-8").write(a + s + end + z)
+          PY
+          cd "$RUNNER_TEMP/app"
+          npm install --no-audit --no-fund --ignore-scripts
+          npx cap add ios
+          cd ios/App && xcodebuild -version
+          xcodebuild -quiet -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build
+      - name: open it on a simulated iPhone
+        run: |
+          ID=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"] + "/app/capacitor.config.json"))["appId"])')
+          P=$(xcrun simctl list devices available | grep -E "^ +iPhone" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$P"; xcrun simctl bootstatus "$P"
+          xcrun simctl install "$P" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$P" "$ID"
+          for i in 1 2 3 4; do sleep 29; xcrun simctl io "$P" screenshot "$RUNNER_TEMP/ios-$i.png"; done
+          xcrun simctl spawn "$P" launchctl list | grep "$ID"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with: { name: ios-picture, path: "${{ runner.temp }}/ios-*.png", retention-days: 14 }

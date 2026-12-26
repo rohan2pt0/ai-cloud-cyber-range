@@ -8919,7 +8919,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     mvDraw(c, 0); return c;
   };
   (function () {
-    if (typeof IntersectionObserver === "undefined" || !/^http/.test(location.protocol)) return;
+    if (typeof IntersectionObserver === "undefined" || /^(file|about):/.test(location.protocol)) return;
     var IMG = {}, io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var stage = e.target, id = stage.getAttribute("data-mv"), c = stage.querySelector("canvas.gm-mv");
@@ -9194,7 +9194,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     function free(k) { var s = shots[k]; if (!s) return; delete shots[k]; s.dead = true; if (s.im && s.im.close) s.im.close(); s.im = null; }
     function shot(id, v, tier) {
       var k = id + v; if (shots[k]) return shots[k]; var D = dims(id, tier), n = v === "turn" ? 10 : D.n, s = shots[k] = { id: id, v: v, w: D.w, h: D.h, n: n, im: null, t: Date.now() };
-      if (driven || !/^http/.test(location.protocol)) return s;
+      if (driven || /^(file|about):/.test(location.protocol)) return s;
       var ok = function (im) { if (s.dead) { if (im.close) im.close(); return; } s.im = im; }, plain = function (u, last) { var im = new Image(); im.decoding = "async"; im.onload = function () { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { ok(im); }); }; im.onerror = function () { if (last || tier !== "hi") { s.bad = true; return; } var d = dims(id, "std"); s.w = d.w; s.h = d.h; plain(url(id, v, "std"), true); }; im.src = u; };
 // Unpacked once, off the main thread, and kept: drawing a frame is then a plain copy, even on a weak phone
       if (window.createImageBitmap) fetch(url(id, v, tier)).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return tier === "lite" ? createImageBitmap(b, { resizeWidth: D.w * 4, resizeHeight: D.h * Math.ceil(n / 4), resizeQuality: "medium" }) : createImageBitmap(b); }).then(ok).catch(function () { if (s.dead) return; var d = dims(id, tier === "lite" ? "std" : tier); s.w = d.w; s.h = d.h; plain(url(id, v, tier)); });
@@ -12532,7 +12532,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "body{font-family:var(--font-ui);font-size:15px;line-height:1.5;letter-spacing:-.011em;font-feature-settings:'kern' 1,'liga' 1;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}"
       // clarity-next slice 1: on a phone the body reads at the 16 px floor (a laptop keeps 15 px)
       + "@media (max-width:700px){body{font-size:16px}}"
-      + "header{padding:10px 14px}header .lt2,#app_ver{display:none}header .lt1{font-family:inherit;font-weight:700;font-size:16px;letter-spacing:-.01em}"
+      + "header{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}header .lt2,#app_ver{display:none}header .lt1{font-family:inherit;font-weight:700;font-size:16px;letter-spacing:-.01em}"
       + "header .hdr-btn{font-size:12.5px;padding:7px 12px}#themeBtn,header .gm-hide-hdr{display:none}"
       + ".gm-menu-btn{font-size:18px!important;line-height:1;padding:4px 12px!important;margin-left:6px}"
       + "header .gm-find-btn{margin-inline-start:auto!important}header .gm-menu-btn{margin-inline-start:8px!important}"
@@ -17924,7 +17924,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + ".gs-cards{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0}"
       + ".gs-cards .gs{padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--card)}"
       + ".gs-card .gs-fig{max-width:240px;margin-bottom:6px}.gs-card .gs-fig.gm-mv-box{max-width:420px;margin-inline:auto;width:100%}.gm-stage.gm-mv-on{position:relative;border-radius:18px;overflow:hidden;background:radial-gradient(75% 60% at 50% 38%,#56627a 0%,#2a3142 52%,#121620 100%)}.gm-mv{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain}.gm-mv-say{position:absolute;inset-inline-end:14px;top:12px;font-size:15px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}#sections .gm-mv-feel{margin:8px 0;font-size:14px;line-height:1.45;color:var(--muted)}"
-      + ".gm-watch,.gm-room{display:block;margin:4px auto 0;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}"
+      + ".gm-watch,.gm-room{display:block;margin:4px auto 0;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer}"
       + ".gm-watch:hover,.gm-room:hover{color:var(--text)}.gm-watch[aria-pressed=true]{color:var(--text);border-color:rgba(138,180,248,.6)}.gm-watch:focus-visible,.gm-room:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + "@media (prefers-reduced-motion:reduce){.gm-watch{display:none}}"
       + ".gs-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}"

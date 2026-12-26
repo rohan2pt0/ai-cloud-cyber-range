@@ -94,6 +94,10 @@ CHECK = """([lock, touch, phone]) => {
 }"""
 
 
+NOTCH = """() => { const h = [...document.querySelectorAll('#dash > header, body > header')].find(e => e.offsetHeight); if (!h || h.getBoundingClientRect().top > 0) return [];
+  return [...h.querySelectorAll('*')].filter(e => e.offsetHeight && (e.innerText || '').trim() && e.getBoundingClientRect().top < 59).slice(0, 3).map(e => 'notch: the clock covers "' + e.innerText.trim().slice(0, 30) + '"'); }"""
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     fails = 0
@@ -121,7 +125,17 @@ def main() -> int:
                     pg.evaluate(f"document.documentElement.setAttribute('data-theme','{theme}')")
                     pg.wait_for_timeout(200)
                 phone = bool(desc.get("is_mobile")) and desc["viewport"]["width"] < 600
-                issues = pg.evaluate(CHECK, [bool(lock), bool(desc.get("has_touch")), phone]) + ["page error: " + e for e in errs]
+                if ENGINE == "chromium" and phone and not lock:   # as an installed iPhone app: the clock and the notch take the top 59 pixels
+                    ctx.new_cdp_session(pg).send("Emulation.setSafeAreaInsetsOverride", {"insets": {"top": 59, "bottom": 34}})
+                    try:   # the page has the insets when its own style says so, however busy the machine is
+                        pg.wait_for_function("() => { const e = document.createElement('i'); e.style.cssText = 'position:fixed;padding-top:env(safe-area-inset-top)'; document.body.append(e); const v = parseFloat(getComputedStyle(e).paddingTop); e.remove(); return v === 59; }", timeout=5000)
+                    except Exception:
+                        errs.append("the safe area was never applied, so the notch was not checked")
+                    under = pg.evaluate(NOTCH)
+                    ctx.new_cdp_session(pg).send("Emulation.setSafeAreaInsetsOverride", {"insets": {}})
+                    pg.wait_for_timeout(80)
+                    errs += under
+                issues = pg.evaluate(CHECK, [bool(lock), bool(desc.get("has_touch")), phone]) + [e if e.startswith("notch:") else "page error: " + e for e in errs]
                 slug = dname.replace(" ", "-").lower() + "--" + vname
                 pg.screenshot(path=str(OUT / f"{slug}.png"))
                 ctx.close()

@@ -8,6 +8,7 @@ setTimeout(() => {
     const all = w.GM_THOUGHTS.thoughts, get = () => JSON.parse(w.localStorage.getItem("gm_thoughts")), card = () => d.querySelector(".gm-thought");
     ok("five hundred or more, none twice", all.length >= 500 && new Set(all.map(t => t.text.toLowerCase())).size === all.length, all.length);
     ok("every one says who and where from", all.every(t => t.who && t.src && t.text.length <= 140));
+    ok("the opening screen carries the line it was given", /d\.innerHTML='<div class="v">[^\n]*'\+say\+'/.test(fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8")));   // a merge once dropped it without a word
     ok("enough kind ones for a heavy day", all.filter(t => t.mood === "heavy").length >= 30);
     w.goTab("today"); w.renderAll(); ok("Today carries on with the line the opening showed", card().querySelector("blockquote").textContent === all.find(t => t.id === "growth-3").text);
     const first = [...d.querySelectorAll(".section.active .gm-thought, .section.active [data-gm]")].filter(e => !e.closest(".gm-greet")); ok("and it stands at the top, before anything to do", first[0] === card() || card().contains(first[0]));

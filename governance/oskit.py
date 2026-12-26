@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html as _h
+import importlib.util
 import json
 import os
 import pathlib
@@ -356,7 +357,7 @@ def check() -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ store apps (doc 98)
-CAPACITOR = "8.0.0"   # pinned: a store build must be reproducible; raise it on purpose, after reading the upgrade notes
+CAPACITOR = "8.7.2"   # targets Android 16 (API 36), which Google Play asks of a new app since 31 August 2026. Pinned: a store build must be reproducible; raise it on purpose, after reading the upgrade notes
 MOBILE_OUT = ROOT / "build" / "mobile"
 
 
@@ -367,8 +368,8 @@ def _brand(key: str, default: str = "") -> str:
 
 
 def app_id(eid: str) -> str:
-    """A store package id from the brand's own domain: example.org + vantage -> org.example.vantage."""
-    parts = [p for p in _brand("SITE_DOMAIN", "example.org").lower().split(".") if p][::-1]
+    """A store app's permanent id: a neutral prefix (APP_ID_PREFIX in brand.env) and the app. Never the domain or the brand: both may change or lapse."""
+    parts = [p for p in _brand("APP_ID_PREFIX", "life.guiding").lower().split(".") if p]
     parts.append(re.sub(r"[^a-z0-9]", "", eid) or "app")
     return ".".join(p if p[0].isalpha() else "a" + p for p in parts)
 
@@ -377,7 +378,13 @@ def mobile_source(eid: str) -> tuple[dict, dict[str, bytes]]:
     """The app's own files and its edition (the Life OS is the one app not built from the kit)."""
     if eid == "lifeos":
         man = json.loads((GM / "manifest.json").read_text("utf-8"))
-        files = {n: (GM / n).read_bytes() for n in ("index.html", "manifest.json", "sw.js")}
+        # The same list the live site is published from: a store app that lacks the athlete, the document reader or the opening is not the same app
+        listing = importlib.util.spec_from_file_location("pwa_publish", ROOT / "tools" / "pwa_publish.py")
+        pub = importlib.util.module_from_spec(listing)
+        listing.loader.exec_module(pub)
+        paths = [GM / n for n in pub.LIFE_OS_FILES if (GM / n).exists()]
+        paths += [p for x in pub.LIFE_OS_DIRS for p in sorted((GM / x).rglob("*")) if p.is_file() and p.suffix != ".map" and p.name != ".DS_Store"]
+        files = {p.relative_to(GM).as_posix(): p.read_bytes() for p in paths}
         return {"id": "lifeos", "name": man.get("short_name", "Life OS"), "tagline": man.get("description", ""), "theme": {"bg": man.get("theme_color", "#18181b")}}, files
     E = editions()
     if eid not in E or E[eid].get("template"):
@@ -420,6 +427,7 @@ def mobile(eid: str, out: pathlib.Path | None = None, host: str = "") -> pathlib
         raise ValueError(f"{d} exists and is not a project this kit made: choose --out")
     (d / "www").mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
+        (d / "www" / name).parent.mkdir(parents=True, exist_ok=True)
         (d / "www" / name).write_bytes(data)
     for sz in (192, 512):
         own = EDITIONS / f"{eid}-icon-{sz}.png"
@@ -456,7 +464,7 @@ Made by `./securax os mobile {eid}` from the same files the estate serves. Chang
 3. Sync on the phone: in the app's Settings, pair it by itself with your estate's full address (https://your-estate/sync),
    your user name and a device key. Cookie sign-in does not reach a store app; a device key does.
 
-Package id: `{aid}` (from SITE_DOMAIN in brand.env). Capacitor {CAPACITOR}, pinned.
+Package id: `{aid}` (from APP_ID_PREFIX in brand.env; permanent once published, and tied to no domain or brand). Capacitor {CAPACITOR}, pinned.
 Before you submit: `./securax os mobile-check {eid}`.
 """
     (d / "README.md").write_text(readme, "utf-8")
