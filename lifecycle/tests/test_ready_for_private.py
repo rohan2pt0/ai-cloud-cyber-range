@@ -76,3 +76,11 @@ def test_scan_uploads_a_private_repository_is_refused_never_block_a_pull_request
                 assert s["if"] == "always() && github.event.repository.private != true", (path.name, name)
                 kept = job["steps"][i + 1]
                 assert "upload-artifact" in kept["uses"] and kept["with"]["path"] == s["with"]["sarif_file"], (path.name, name)
+
+
+def test_a_private_repository_never_ends_up_with_half_a_release():
+    """Approving a release while private would have pushed the tag, then failed at the signature (found 2026-12-26)."""
+    for name, job in (("release-tag.yml", "tag"), ("release.yml", "verify")):
+        first = yaml.safe_load((WF / name).read_text("utf-8"))["jobs"][job]["steps"][0]
+        assert ".private" in first["run"] and "exit 1" in first["run"], name
+        assert "Nothing was tagged or published" in first["run"], "it says what happened"
