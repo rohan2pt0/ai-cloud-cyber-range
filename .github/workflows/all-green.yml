@@ -15,7 +15,81 @@ permissions:
   contents: read
 
 jobs:
+  # The waiting, in short shifts on the smallest runner (a third of the price; GitHub ends its jobs at 15 minutes). The next shift starts
+  # only when the last one ended with checks still running. They judge nothing: the gate below does, whatever happens to them.
+  wait1:
+    name: wait 1
+    runs-on: ubuntu-slim
+    timeout-minutes: 14
+    continue-on-error: true
+    outputs: { done: "${{ steps.look.outputs.done }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          sparse-checkout: tools/all_green.py
+          sparse-checkout-cone-mode: false
+      - id: look
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ALL_GREEN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 tools/all_green.py --wait-only --self all-green --timeout 760
+  wait2:
+    name: wait 2
+    needs: wait1
+    if: needs.wait1.outputs.done == 'no'
+    runs-on: ubuntu-slim
+    timeout-minutes: 14
+    continue-on-error: true
+    outputs: { done: "${{ steps.look.outputs.done }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          sparse-checkout: tools/all_green.py
+          sparse-checkout-cone-mode: false
+      - id: look
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ALL_GREEN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 tools/all_green.py --wait-only --self all-green --timeout 760 --settle 45
+  wait3:
+    name: wait 3
+    needs: wait2
+    if: needs.wait2.outputs.done == 'no'
+    runs-on: ubuntu-slim
+    timeout-minutes: 14
+    continue-on-error: true
+    outputs: { done: "${{ steps.look.outputs.done }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          sparse-checkout: tools/all_green.py
+          sparse-checkout-cone-mode: false
+      - id: look
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ALL_GREEN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 tools/all_green.py --wait-only --self all-green --timeout 760 --settle 45
+  wait4:
+    name: wait 4
+    needs: wait3
+    if: needs.wait3.outputs.done == 'no'
+    runs-on: ubuntu-slim
+    timeout-minutes: 14
+    continue-on-error: true
+    outputs: { done: "${{ steps.look.outputs.done }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          sparse-checkout: tools/all_green.py
+          sparse-checkout-cone-mode: false
+      - id: look
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ALL_GREEN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 tools/all_green.py --wait-only --self all-green --timeout 760 --settle 45
   all-green:
+    needs: [wait1, wait2, wait3, wait4]
+    if: always()          # a waiter that failed or was skipped must never let the gate be skipped: a skipped check counts as passed
     runs-on: ubuntu-latest
     timeout-minutes: 95
     steps:
@@ -27,4 +101,4 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           ALL_GREEN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-        run: python3 tools/all_green.py --self all-green --timeout 5400
+        run: python3 tools/all_green.py --self all-green --timeout 5400 --settle ${{ needs.wait1.outputs.done && 45 || 180 }}
