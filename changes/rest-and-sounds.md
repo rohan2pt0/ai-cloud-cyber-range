@@ -1,0 +1,1 @@
+Rest and sounds is built in: rain, sea, a fan or a low hum with a timer that goes on with the screen off, and a spoken body scan or a two-minute way to calm down; the app no longer sends you to a white-noise app or a video site

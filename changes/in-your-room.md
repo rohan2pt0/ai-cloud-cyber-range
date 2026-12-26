@@ -1,0 +1,1 @@
+In your room works on Android inside the app itself: he stands life size on your floor while the voice and the count go on, and one button moves him; Google's viewer, which closes as it opens, is no longer used

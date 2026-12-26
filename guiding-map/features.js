@@ -1127,6 +1127,22 @@ window.SECURAX_FEATURES = {
    "shows": "the Life OS: More, Beat the odds",
    "light": "green",
    "guide": "https://securax.pages.dev/docs/securax/49-CAREER-COMPASS/"
+  },
+  {
+   "id": "lifeos-rest",
+   "group": "Your own tools",
+   "icon": "moon",
+   "name": "Rest and sounds, in the Life OS",
+   "what": "Rain, sea, a fan or a low hum to sleep or focus, with a timer, and a spoken body scan or a two-minute way to calm down. Made on your device: no other app, no video site, no network, no advert.",
+   "cmd": "./securax open",
+   "path": "/index.html",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-26",
+   "outcome": "You fall asleep, focus or settle down with one tap, without installing or paying for another app.",
+   "shows": "the Life OS: Find, Rest and sounds; the calm guide; the focus timer",
+   "light": "amber",
+   "guide": "https://securax.pages.dev/docs/specs/body-and-immersive-engine/"
   }
  ]
 };
