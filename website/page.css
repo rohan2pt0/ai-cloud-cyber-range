@@ -304,10 +304,10 @@ html h2{font-size:clamp(32px,4vw,52px);font-weight:500;line-height:1.1;letter-sp
 .proof b{font-weight:500;color:#fff}
 .eyebrow{font-size:15px;letter-spacing:.01em;text-transform:none;color:#ffd9a0}
 .film .seal-slot{display:none}
-.hero.sx-sky.film{align-items:flex-start;min-height:min(calc(100svh - 64px),1000px);padding-block:clamp(44px,11vh,128px) 40vh;background:#05070e url(app/first-light.webp) 50% 100%/cover no-repeat}
-.hero.film .film-v{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;opacity:0;transition:opacity .9s}
+.hero.sx-sky.film{align-items:flex-start;min-height:min(calc(100svh - 64px),1000px);padding-block:clamp(40px,8vh,96px) 44vh;background:#05070e url(img/dawn.webp) 50% 100%/auto 60% no-repeat}
+.hero.film .film-v{position:absolute;inset:0;z-index:0;top:auto;bottom:0;width:100%;height:60%;object-fit:cover;object-position:50% 100%;opacity:0;transition:opacity .9s}
 .hero.film .film-v.on{opacity:1}
-.hero.film::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,7,14,.82) 0%,rgba(5,7,14,.62) 48%,rgba(5,7,14,0) 78%)}
+.hero.film::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#05070e 0%,#05070e 40%,rgba(5,7,14,.35) 52%,rgba(5,7,14,0) 64%)}
 .hero.film .lead{color:#e6ebf4}
 html .btn-gold,html .btn-gold.sx-gold{color:#0a0e16;background:#fff;border-color:transparent;box-shadow:0 10px 30px -10px rgba(0,0,0,.6);font-weight:600}
 html .btn-gold:hover{box-shadow:0 14px 34px -10px rgba(0,0,0,.7)}
@@ -315,3 +315,5 @@ html .btn-gold:hover{box-shadow:0 14px 34px -10px rgba(0,0,0,.7)}
 .card{border-radius:24px}
 @media (max-width:600px){.hero.sx-sky.film{min-height:calc(100svh - 60px);padding-block:40px 34vh}.hero.film .trust{display:none}.eyebrow{font-size:15px;letter-spacing:.01em}}
 @media (orientation:landscape) and (max-height:520px){.hero.sx-sky.film{padding-block:28px 48px}}
+.hero.film .trust{display:none}
+@media (min-aspect-ratio:3/2){.hero.sx-sky.film{background-size:cover;background-position:50% 27vh}.hero.film::before{background:linear-gradient(180deg,#05070e 0%,#05070e 20%,rgba(5,7,14,.5) 46%,rgba(5,7,14,0) 72%)}.hero.film .film-v{top:27vh;bottom:auto;height:100%}}

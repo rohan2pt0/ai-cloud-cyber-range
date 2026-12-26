@@ -1,14 +1,36 @@
-# SecuRAX — Robust · Adaptive · eXcellence-driven
+<div align="center">
+
+[![First Light: watch the one-minute film](docs/assets/first-light.webp)](https://securax.pages.dev/app/story.html)
+
+# SecuRAX
+
+**A private AI, on your own machine. And a calm app for the life around it.**
+
+[**▶ Watch the film**](https://securax.pages.dev/app/story.html) &nbsp;·&nbsp; [**Open the app**](https://securax.pages.dev/app/) &nbsp;·&nbsp; [**The site**](https://rohan2pt0.github.io/ai-cloud-cyber-range/) &nbsp;·&nbsp; [**Read the docs**](https://rohan2pt0.github.io/ai-cloud-cyber-range/docs/)
 
 [![License: FSL-1.1-MIT](https://img.shields.io/badge/License-FSL--1.1--MIT-blue.svg)](LICENSING.md)
 [![CI](https://github.com/rohan2pt0/ai-cloud-cyber-range/actions/workflows/devsecops.yml/badge.svg)](https://github.com/rohan2pt0/ai-cloud-cyber-range/actions/workflows/devsecops.yml)
 <!-- readme:badge:start -->
 [![Version](https://img.shields.io/badge/version-0.4.0-blue)](CHANGELOG.md)
 <!-- readme:badge:end -->
-![AI red-team defence](https://img.shields.io/badge/red--team%20defence-100%25%2F0%20FP-blue)
-![Cost to start](https://img.shields.io/badge/cost%20to%20start-%E2%82%B90-success)
-![Frameworks](https://img.shields.io/badge/mapped%20to-NIST%20%7C%20ISO%20%7C%20RBI%20FREE--AI%20%7C%20DPDP-informational)
 
+</div>
+
+Every clever AI wants your life in its cloud. SecuRAX began with one question: **what if nothing had to leave home?**
+
+| For you | For a firm that handles other people's data |
+|---|---|
+| **The Life OS.** One next step a day for your health, money, family and goals. It opens in a browser, works with no signal, and what you write stays on your own device. | **The AI firewall.** It sits between your people and every AI model, removes personal data, refuses attacks and keeps the evidence an auditor asks for. |
+| [Open it now](https://securax.pages.dev/app/): free, no account | [See how it works](https://rohan2pt0.github.io/ai-cloud-cyber-range/) |
+
+<p align="center">
+<img src="website/img/life-open.webp" width="30%" alt="The Life OS opening: the sun coming up over the earth">
+<img src="website/img/life-today.webp" width="30%" alt="Today: a thought, one next step and three small things">
+<img src="website/img/life-move.webp" width="30%" alt="A lifelike coach shows a squat and counts it">
+</p>
+
+**How it was built.** One person, an ordinary laptop, and AI models that write the code. Four rules held it together: the few things that
+matter first; every change must pass the checks; code decides and AI only suggests; every mistake becomes a check, so it is caught next time.
 
 ## ▶ Start here (one step)
 
@@ -26,6 +48,11 @@ even offline. Your data stays on your device.
 
 > Something not right: `./securax doctor` · `./securax why` · Which build am I on: `./securax version` · Stop AI at once:
 > `./securax ai stop all --reason "..."` · AI allowance: `./securax ai budget` · Stop and free RAM: `./securax down`
+
+## Look closer
+
+<details>
+<summary><b>Everything it can do, and how to open it</b></summary>
 
 <!-- features:start -->
 ## What you can do
@@ -139,6 +166,11 @@ The latest additions, newest first (the Command Center marks each one New for 30
 This list is generated from [`features.json`](features.json); the Command Center, the website and the docs home page show the same one.
 <!-- features:end -->
 
+</details>
+
+<details>
+<summary><b>What's new</b></summary>
+
 <!-- readme:whats-new:start -->
 ## What's new
 
@@ -169,28 +201,10 @@ This list is generated from [`features.json`](features.json); the Command Center
 Everything, with details: [`CHANGELOG.md`](CHANGELOG.md).
 <!-- readme:whats-new:end -->
 
----
+</details>
 
-> **SecuRAX** is the umbrella: one lifelong, **zero-investment-to-start**, vendor-agnostic,
-> antifragile foundation that unifies AI security, AI-for-security (SecOps), a hybrid-AI brain,
-> a life-OS, and governance/compliance — starting on one laptop and scaling to an MSSP, never
-> rebuilt from scratch. This repository is **Pillar 1 (the AI Security Range)** and the home of
-> the shared foundation.
->
-> **Start here:** open [`portal/index.html`](portal/index.html) (the self-documenting command
-> center — no install, just open it) and read the foundation in [`docs/securax/`](docs/securax/):
-> [Overview](docs/securax/00-OVERVIEW.md) · [Principles](docs/securax/01-PRINCIPLES.md) ·
-> [Architecture](docs/securax/02-ARCHITECTURE.md) ·
-> [Capability Catalog](docs/securax/03-CAPABILITY-CATALOG.md) ·
-<!-- readme:site:start -->
-> 🌐 **Product site:** [rohan2pt0.github.io/ai-cloud-cyber-range](https://rohan2pt0.github.io/ai-cloud-cyber-range/) · 📘 **Documentation:** [rohan2pt0.github.io/ai-cloud-cyber-range/docs](https://rohan2pt0.github.io/ai-cloud-cyber-range/docs/) (source in `docs/`, built by `mkdocs.yml`). Every page is listed under [All documentation](#all-documentation) below.
-<!-- readme:site:end -->
->
-> **Deploy it in 3 steps:** [`DEPLOY.md`](DEPLOY.md) (install Docker → `git clone` → one command) · **Start using it:** [`GETTING-STARTED.md`](GETTING-STARTED.md) · **See it visually:** [the two-minute tour](https://rohan2pt0.github.io/ai-cloud-cyber-range/explainer/) (source `website/explainer/index.html`).
-
----
-
-# AI Cloud Cyber Range (SecuRAX · Pillar 1)
+<details>
+<summary><b>The cyber range: what this repository teaches</b></summary>
 
 A multi-cloud, defence-in-depth **AI security cyber range** for hands-on mastery of secure-AI
 engineering, **AI-for-security (Agentic SOC)**, adversarial ML / red teaming, AI-SPM
@@ -201,14 +215,6 @@ Runs on a Powerful laptop by default (Ollama + Docker + kind), and bursts into
 **AWS + GCP + Azure** free tiers under a hard **₹2,500/month** ceiling with automated
 kill-switches. Everything is code, tested, and mapped to **NIST AI RMF, ISO/IEC 42001, CSA
 AICM/MAESTRO, Google SAIF, OWASP LLM & Agentic Top 10, and MITRE ATLAS**.
-
-## What it claims, and what it does not
-
-Every capability SecuRAX claims has a written envelope (the conditions it holds under) and a proof: a test, or a journey that runs the
-real estate in CI. `./securax fitness` fails if a proof goes missing ([`governance/claims.json`](governance/claims.json), [doc 55](docs/securax/55-ENGINEERING-STANDARD.md)).
-
-It is a **single-host** estate for one person or a small team. It is not a Slack, not highly available, not multi-region, not
-load-tested beyond its measured budgets, and not independently audited. The full "not claimed" list is in the same file.
 
 ## Quick start (laptop, zero cost)
 ```bash
@@ -221,6 +227,11 @@ WITH_AI=1 ./local/scripts/bootstrap-laptop.sh # also pull local models + Llama G
 python3 redteam/run_attacks.py --fail-under 0.9   # adversarial-ML scorecard
 ./local/scripts/teardown.sh                   # stop everything (costs nothing overnight)
 ```
+
+</details>
+
+<details>
+<summary><b>How it is put together</b></summary>
 
 ## Architecture at a glance
 Three tiers, by what each needs to run. Everything a person uses daily works with **every machine off**; the rest adds power
@@ -266,15 +277,35 @@ flowchart LR
 Secure-by-design · privacy-by-design · zero-trust · **fail-closed** · everything-as-code ·
 **no single point of failure** (see `docs/architecture.md` §5).
 
+</details>
+
+
+## What it claims, and what it does not
+
+Every capability SecuRAX claims has a written envelope (the conditions it holds under) and a proof: a test, or a journey that runs the
+real estate in CI. `./securax fitness` fails if a proof goes missing ([`governance/claims.json`](governance/claims.json), [doc 55](docs/securax/55-ENGINEERING-STANDARD.md)).
+
+It is a **single-host** estate for one person or a small team. It is not a Slack, not highly available, not multi-region, not
+load-tested beyond its measured budgets, and not independently audited. The full "not claimed" list is in the same file.
+
+<!-- readme:proofs:start -->
+> **Proof, not claims:** 51 end-to-end journeys run the real estate (real containers, a real browser) on every merge and every night; pull requests run the ones their change can affect ([doc 68](docs/securax/68-CI-AT-AGENT-SCALE.md)).
+<!-- readme:proofs:end -->
+
+<!-- readme:site:start -->
+> 🌐 **Product site:** [rohan2pt0.github.io/ai-cloud-cyber-range](https://rohan2pt0.github.io/ai-cloud-cyber-range/) · 📘 **Documentation:** [rohan2pt0.github.io/ai-cloud-cyber-range/docs](https://rohan2pt0.github.io/ai-cloud-cyber-range/docs/) (source in `docs/`, built by `mkdocs.yml`). Every page is listed under [All documentation](#all-documentation) below.
+<!-- readme:site:end -->
+>
+> **Deploy it in 3 steps:** [`DEPLOY.md`](DEPLOY.md) · **Start using it:** [`GETTING-STARTED.md`](GETTING-STARTED.md) · **See it visually:** [the two-minute tour](https://rohan2pt0.github.io/ai-cloud-cyber-range/explainer/) · **The foundation:** [Overview](docs/securax/00-OVERVIEW.md), [Principles](docs/securax/01-PRINCIPLES.md), [Architecture](docs/securax/02-ARCHITECTURE.md), [Capability Catalog](docs/securax/03-CAPABILITY-CATALOG.md)
+
+<details>
+<summary><b>Every document, with its status</b></summary>
+
 ## Documentation
 - `docs/architecture.md` — reference architecture, control catalogue, resilience, threat model
 - `docs/compliance-matrix.md` — NIST AI RMF / ISO 42001 / SAIF / CSA / OWASP / DPDP / RBI crosswalk
 - `docs/cost-controls.md` — how it stays under ₹2,500/month
 - `docs/demo-runbook.md` — a 15-minute guided walkthrough
-
-<!-- readme:proofs:start -->
-> **Proof, not claims:** 51 end-to-end journeys run the real estate (real containers, a real browser) on every merge and every night; pull requests run the ones their change can affect ([doc 68](docs/securax/68-CI-AT-AGENT-SCALE.md)).
-<!-- readme:proofs:end -->
 
 <!-- readme:docs:start -->
 ## All documentation
@@ -283,3 +314,5 @@ Secure-by-design · privacy-by-design · zero-trust · **fail-closed** · everyt
 
 🟢 built · 🟡 partly built · 🔴 not built yet ([what the lights mean](docs/index.md#the-status-lights))
 <!-- readme:docs:end -->
+
+</details>

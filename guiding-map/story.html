@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>How it was built: a private AI, and a life around it</title>
-<meta name="description" content="One minute: how one person, an ordinary laptop and a crew of AI builders made a private AI, and then a calm app for a whole life.">
-<meta property="og:title" content="A private AI, and a life around it"><meta property="og:description" content="How it was built, in one minute."><meta property="og:image" content="first-light.webp">
+<title>First Light: a film about SecuRAX and the Life OS</title>
+<meta name="description" content="A one-minute film: everything you are, taken a little every day, and what happens when it all comes home. And how it was built.">
+<meta property="og:title" content="First Light"><meta property="og:description" content="A one-minute film: what if it all came home?"><meta property="og:image" content="story/film-wide.webp">
 <meta name="theme-color" content="#05070e"><link rel="icon" href="light-192.png">
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%;background:#05070e;color:#fff;font-family:"Google Sans Flex",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -17,6 +17,8 @@
 button,a.b{font:inherit;font-size:18px;font-weight:600;min-height:56px;padding:0 28px;border-radius:28px;border:0;background:#fff;color:#0a0e16;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}button.q,a.q{background:rgba(255,255,255,.16);color:#fff}button:focus-visible,a:focus-visible{outline:3px solid #ffd9a0;outline-offset:3px}
 #x{position:absolute;z-index:6;top:calc(22px + env(safe-area-inset-top));right:12px;width:48px;min-height:48px;padding:0;background:none;color:#fff;font-size:24px}
 .go{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px!important}
+/* the film itself: nothing on the screen but the film; a tap pauses it, the cross leaves it */
+#cine{position:absolute;inset:0;z-index:5;background:#000}#cine video{width:100%;height:100%;object-fit:contain}#cine i{position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff;opacity:.55;transform:scaleX(0);transform-origin:0 50%}
 /* 1: what leaves the house, and then does not */
 .dot{fill:#ffb45e;opacity:0}.on .dot{animation:leave 2.6s linear infinite}.on .dot.k{animation:keep 6s linear infinite}@keyframes leave{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(210px,-150px)}}
 .on .out{animation:gone .6s 3.3s forwards}@keyframes gone{to{opacity:0}}.dome{fill:rgba(255,190,110,.10);stroke:#ffd9a0;stroke-width:2.5;stroke-dasharray:640;stroke-dashoffset:640}.on .dome{animation:draw 1.6s 3s ease-out forwards}@keyframes draw{to{stroke-dashoffset:0}}@keyframes keep{to{transform:rotate(360deg)}}
@@ -37,7 +39,7 @@ button,a.b{font:inherit;font-size:18px;font-weight:600;min-height:56px;padding:0
 <main id="stage" class="lit" aria-label="How it was built, in one minute">
  <div class="sky" aria-hidden="true"><video muted playsinline preload="auto" poster="first-night.webp"></video></div>
  <div class="bars" aria-hidden="true"></div><button id="x" type="button" aria-label="Close">&#10005;</button>
- <section class="sc solo on" data-lit><div></div><div class="words"><h2>A private AI, and a life around it.</h2><p>How one person, an ordinary laptop and a crew of AI builders made it. One minute.</p><p class="go"><button type="button" id="play">Play</button><button type="button" id="quiet" class="q">Play without sound</button></p></div></section>
+ <section class="sc solo on" data-lit><div></div><div class="words"><h2>First Light</h2><p>A one-minute film. Best with the sound on.</p><p class="go"><button type="button" id="play">Play the film</button><button type="button" id="quiet" class="q">See how it was built</button></p></div></section>
  <section class="sc"><div class="art"><svg viewBox="0 0 560 420" aria-hidden="true"><g class="out" fill="none" stroke="#9fb3d1" stroke-width="3"><path d="M388 118a40 40 0 0 1 14-78 54 54 0 0 1 100 14 34 34 0 0 1 2 64z"/></g><g class="out" id="dots"></g><path d="M190 250l90-74 90 74v110H190z" fill="#131b2b" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M258 360v-56h44v56z" fill="#ffcf8a"/><path class="dome" d="M130 362a150 172 0 0 1 300 0z"/><g id="kept" style="transform-origin:280px 285px"></g></svg></div><div class="words"><h2>It began with a worry.</h2><p>Every clever AI wants your life in its cloud. What if nothing had to leave home?</p></div></section>
  <section class="sc"><div class="art"><svg viewBox="0 0 560 420" aria-hidden="true" id="parts"></svg></div><div class="words"><h2>So SecuRAX was built.</h2><p>A whole private AI estate, on a laptop you already own.</p></div></section>
  <section class="sc"><div class="art"><p class="gate">&ldquo;Write to <b style="--i:0"><span>Asha Rao</span><em>[a person]</em></b> about card <b style="--i:1"><span>4000 1234</span><em>[a card]</em></b> and her <b style="--i:2"><span>blood test</span><em>[health]</em></b>.&rdquo;</p></div><div class="words"><h2>A guard at the door.</h2><p>Private details are taken out before a cloud AI reads a word. Attacks are turned away in under <!-- fact:refuse_ms -->50<!-- /fact --> milliseconds.</p></div></section>
@@ -45,7 +47,8 @@ button,a.b{font:inherit;font-size:18px;font-weight:600;min-height:56px;padding:0
  <section class="sc"><div class="art"><div class="ph"><img src="story/today.webp" alt="Today, in the app"><img src="story/goals.webp" alt="" style="--i:1"><img src="story/rest.webp" alt="" style="--i:2"></div></div><div class="words"><h2>So it became the Life OS.</h2><p>One next step a day. Health, money, family and goals, kept on your own phone.</p></div></section>
  <section class="sc" data-him><div class="art"><canvas id="him" aria-hidden="true"></canvas></div><div class="words"><h2>With a coach who shows you how.</h2><p>Life size in your own room, if you like. Turn him with a finger.</p></div></section>
  <section class="sc"><div class="art"><div class="rules"><div style="--i:0"><b>80 / 20</b><span>The few things that matter, first</span></div><div style="--i:1"><b><!-- fact:tests -->2100+<!-- /fact --></b><span>checks before any change goes live</span></div><div style="--i:2"><b>Code decides</b><span>AI only suggests</span></div><div style="--i:3"><b>0</b><span>of your data sold, because we never have it</span></div></div></div><div class="words"><h2>Four rules held it together.</h2><p>And every mistake became a check, so it is caught next time.</p></div></section>
- <section class="sc solo" data-lit data-end><div></div><div class="words"><h2>Now it is your turn.</h2><p>Free, private, and it works with no signal.</p><p class="go"><a class="b" href="./">Open the app</a><button type="button" class="q" id="share">Share this</button><button type="button" class="q" id="again">Play again</button><a class="b q" id="map" href="map.html" hidden>See every part</a></p></div></section>
+ <section class="sc solo" data-lit data-end><div></div><div class="words"><h2>Now it is your turn.</h2><p>Free, private, and it works with no signal.</p><p class="go"><a class="b" href="./">Open the app</a><button type="button" class="q" id="share">Share this</button><button type="button" class="q" id="again">Play the film again</button><button type="button" class="q" id="how">See how it was built</button><a class="b q" id="map" href="map.html" hidden>See every part</a></p></div></section>
+ <div id="cine" hidden><video id="movie" playsinline preload="none"></video><i aria-hidden="true"></i></div>
 </main>
 <script>
 (function(){
@@ -71,15 +74,19 @@ function hold(){if(!playing||!T[at])return;clearTimeout(timer);left-=Date.now()-
 function on(){if(!playing||!T[at]||!stage.classList.contains("held"))return;stage.classList.remove("held");go()}
 function fade(){var s=song,v=s.volume,k=setInterval(function(){v-=.04;try{s.volume=Math.max(0,v)}catch(e){}if(v<=0){clearInterval(k);s.pause()}},90)}
 function start(sound){playing=true;if(sound){song=song||new Audio("first-light.mp3");song.loop=true;song.currentTime=0;try{song.volume=.7}catch(e){}song.play().catch(function(){})}show(1)}
-$("#play").onclick=function(){start(true)};$("#quiet").onclick=function(){start(false)};$("#again").onclick=function(){start(!!song)};
-$("#x").onclick=function(){if(song)song.pause();if(history.length>1&&D.referrer.indexOf(location.origin)===0)history.back();else location.href="./"};
+var cine=$("#cine"),movie=$("#movie"),line=$("#cine i");
+function roll(){var k=innerHeight>innerWidth?"tall":"wide";if(song)song.pause();playing=false;clearTimeout(timer);movie.poster="story/film-"+k+".webp";if(movie.getAttribute("src")!=="story/film-"+k+".mp4")movie.src="story/film-"+k+".mp4";movie.currentTime=0;cine.hidden=false;var p=movie.play();if(p)p.catch(function(){if(!cine.hidden&&movie.error)cut()})}
+function cut(){movie.pause();cine.hidden=true;show(S.length-1)}
+movie.onended=cut;movie.onerror=function(){if(!cine.hidden){cine.hidden=true;start(false)}};movie.ontimeupdate=function(){line.style.transform="scaleX("+(movie.currentTime/(movie.duration||1))+")"};cine.onclick=function(){movie.paused?movie.play():movie.pause()};
+$("#play").onclick=$("#again").onclick=roll;$("#quiet").onclick=$("#how").onclick=function(){start(true)};
+$("#x").onclick=function(){if(!cine.hidden)return cut();if(song)song.pause();if(history.length>1&&D.referrer.indexOf(location.origin)===0)history.back();else location.href="./"};
 $("#share").onclick=function(){var u=location.origin+location.pathname,b=this;if(navigator.share)navigator.share({title:D.title,url:u}).catch(function(){});else if(navigator.clipboard)navigator.clipboard.writeText(u).then(function(){b.textContent="Link copied"})};
 // a tap on the right goes on, on the left goes back; press and hold to look longer; a drag turns the coach
-var d=null;stage.addEventListener("pointerdown",function(e){if(e.target.closest("button,a"))return;d={x:e.clientX,y:e.clientY,t:Date.now(),l:e.clientX};hold()});
+var d=null;stage.addEventListener("pointerdown",function(e){if(e.target.closest("button,a,#cine"))return;d={x:e.clientX,y:e.clientY,t:Date.now(),l:e.clientX};hold()});
 stage.addEventListener("pointermove",function(e){if(d&&view&&S[at].hasAttribute("data-him")){view.turn(e.clientX-d.l,0);d.l=e.clientX}});
 addEventListener("pointerup",function(e){if(!d)return;var q=d,m=e.clientX-q.x;d=null;if(!playing||!T[at])return;if(!S[at].hasAttribute("data-him")&&Math.abs(m)>50)return show(at+(m<0?1:-1));if(Date.now()-q.t<350&&Math.abs(m)<12)return show(at+(e.clientX<innerWidth*.3?-1:1));on()});addEventListener("pointercancel",function(){d=null;on()});
-addEventListener("keydown",function(e){if(e.key==="Escape")$("#x").click();else if(e.key==="ArrowRight")at?show(at+1):start(false);else if(e.key==="ArrowLeft"&&at>1)show(at-1);else if(e.key===" "&&T[at]){e.preventDefault();stage.classList.contains("held")?on():hold()}});
-D.addEventListener("visibilitychange",function(){if(D.hidden){hold();if(song)song.pause()}else{on();if(song&&playing&&at<S.length-1)song.play().catch(function(){})}});
+addEventListener("keydown",function(e){if(e.key==="Escape")$("#x").click();else if(!cine.hidden){if(e.key===" "){e.preventDefault();cine.click()}}else if(e.key==="ArrowRight")at?show(at+1):start(false);else if(e.key==="ArrowLeft"&&at>1)show(at-1);else if(e.key===" "&&T[at]){e.preventDefault();stage.classList.contains("held")?on():hold()}});
+D.addEventListener("visibilitychange",function(){if(D.hidden){hold();if(song)song.pause();movie.pause()}else{on();if(song&&playing&&at<S.length-1)song.play().catch(function(){})}});
 fetch("map.html",{method:"HEAD"}).then(function(r){if(r.ok)$("#map").hidden=false}).catch(function(){});
 show(0);
 })();
