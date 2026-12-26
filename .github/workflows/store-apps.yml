@@ -19,7 +19,7 @@ concurrency:
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
@@ -27,6 +27,14 @@ jobs:
       - name: make the project and build the app
         run: |
           ./securax os mobile lifeos --out "$RUNNER_TEMP/app"
+          # the test copy only: close the first question, then open Find, More and the workout by themselves, so the pictures show each
+          python3 - "$RUNNER_TEMP/app/www/index.html" <<'PY'
+          import sys
+          p = sys.argv[1]
+          t = open(p, encoding="utf-8").read()
+          s = "<script>[[35,()=>{gmMineSkip()}],[37,()=>gmFindOpen()],[65,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));gmNavMore(true)}],[95,()=>{gmNavMore(false);gmCoachShow('squat')}]].forEach(x=>setTimeout(x[1],x[0]*1000))</script>"
+          open(p, "w", encoding="utf-8").write(t.replace("</body>", s + "</body>") if "</body>" in t else t + s)
+          PY
           cd "$RUNNER_TEMP/app"
           npm install --no-audit --no-fund --ignore-scripts
           npx cap add android
@@ -41,16 +49,21 @@ jobs:
           "$T/sdkmanager" --install "$IMG" emulator platform-tools > /dev/null
           export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"   # both tools must look in one place, or the phone is never found
           echo no | "$T/avdmanager" create avd -n p -k "$IMG" -d pixel_6 > /dev/null
-          "$ANDROID_HOME/emulator/emulator" -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          A="$ANDROID_HOME/platform-tools/adb"; timeout 420 "$A" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; }
+          A="$ANDROID_HOME/platform-tools/adb"
           ID=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"] + "/app/capacitor.config.json"))["appId"])')
-          "$A" install -r "$RUNNER_TEMP/app/android/app/build/outputs/apk/debug/app-debug.apk"
-          "$A" shell am start -W -n "$ID/.MainActivity"; sleep 40
-          "$A" exec-out screencap -p > "$RUNNER_TEMP/android.png"
-          "$A" shell pidof "$ID"
+          # The simulator's own graphics can crash under a page this rich, so the next way of drawing is tried; the app itself must be alive at the end
+          for G in swangle_indirect guest swiftshader_indirect; do
+            echo "graphics: $G"; "$ANDROID_HOME/emulator/emulator" -avd p -memory 4096 -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -gpu $G > "$RUNNER_TEMP/emulator.log" 2>&1 &
+            timeout 300 "$A" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -5 "$RUNNER_TEMP/emulator.log"; pkill -f qemu-system || true; sleep 5; continue; }
+            "$A" install -r "$RUNNER_TEMP/app/android/app/build/outputs/apk/debug/app-debug.apk" && "$A" shell am start -W -n "$ID/.MainActivity" || true
+            for i in 1 2 3 4; do sleep 28; "$A" exec-out screencap -p > "$RUNNER_TEMP/android-$i.png" || true; done
+            "$A" shell pidof "$ID" && exit 0
+            "$A" logcat -d -t 200 AndroidRuntime:E chromium:E "*:S" || true; pkill -f qemu-system || true; sleep 5
+          done
+          exit 1
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
-        with: { name: android-picture, path: "${{ runner.temp }}/android.png", retention-days: 14 }
+        with: { name: android-picture, path: "${{ runner.temp }}/android-*.png", retention-days: 14 }
 
   ios:
     runs-on: macos-latest
@@ -62,6 +75,14 @@ jobs:
       - name: make the project and build the app
         run: |
           ./securax os mobile lifeos --out "$RUNNER_TEMP/app"
+          # the test copy only: close the first question, then open Find, More and the workout by themselves, so the pictures show each
+          python3 - "$RUNNER_TEMP/app/www/index.html" <<'PY'
+          import sys
+          p = sys.argv[1]
+          t = open(p, encoding="utf-8").read()
+          s = "<script>[[35,()=>{gmMineSkip()}],[37,()=>gmFindOpen()],[65,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));gmNavMore(true)}],[95,()=>{gmNavMore(false);gmCoachShow('squat')}]].forEach(x=>setTimeout(x[1],x[0]*1000))</script>"
+          open(p, "w", encoding="utf-8").write(t.replace("</body>", s + "</body>") if "</body>" in t else t + s)
+          PY
           cd "$RUNNER_TEMP/app"
           npm install --no-audit --no-fund --ignore-scripts
           npx cap add ios
@@ -74,7 +95,7 @@ jobs:
           xcrun simctl boot "$P"; xcrun simctl bootstatus "$P"
           xcrun simctl install "$P" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
           xcrun simctl launch "$P" "$ID"
-          for i in 1 2 3; do sleep 30; xcrun simctl io "$P" screenshot "$RUNNER_TEMP/ios-$i.png"; done
+          for i in 1 2 3 4; do sleep 29; xcrun simctl io "$P" screenshot "$RUNNER_TEMP/ios-$i.png"; done
           xcrun simctl spawn "$P" launchctl list | grep "$ID"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7

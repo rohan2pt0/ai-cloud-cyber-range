@@ -566,6 +566,12 @@ html:not([data-theme="dark"]) .sx-sheet::before,html:not([data-theme="dark"]) #g
 .sx-tile.sx-tile-due{background:radial-gradient(90% 90% at 20% 0%,rgba(66,133,244,.28),transparent 70%),radial-gradient(80% 80% at 90% 10%,rgba(155,114,203,.24),transparent 70%),var(--sx-tile-bg,rgba(128,128,128,.12))}
 html.gm-hidden .sx-sheet::before,html.gm-hidden #gmOverlay>div::before,html.gm-hidden .gm-mine-card::before{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.sx-sheet::before,#gmOverlay>div::before,.gm-mine-card::before{animation:none}}
+/* iPhone and iPad: a moving layer behind the words of a scrolling panel leaves the panel blank in Apple's engine (seen on a simulated iPhone,
+   2026-12-26: the first sheet a newcomer meets had no words). There the same light is part of the panel's own background and stands still. */
+@supports (-webkit-touch-callout:none){
+.sx-sheet::before,#gmOverlay>div::before,.gm-mine-card::before{content:none!important}
+.sx-sheet,#gmOverlay>div,#gmMineSheet .gm-mine-card{background-image:radial-gradient(60% 80% at 22% 0%,rgba(66,133,244,.24),transparent 70%),radial-gradient(50% 70% at 62% 0%,rgba(155,114,203,.18),transparent 70%),radial-gradient(45% 65% at 96% 4%,rgba(13,148,136,.17),transparent 70%)!important;background-size:100% 190px!important;background-repeat:no-repeat!important}
+}
 /* The aura you can see (owner 2026-12-02: "when will I see the dynamic colourful aura like Gemini?"; it was there but faint:
    the light theme's header cover and a 60% page glow hid it, and the greeting card had none). The greeting card is now
    a living Gemini gradient (blue, violet, rose, teal) drifting over its sky in screen blend, so white words stay white; the header lets its colours through and
