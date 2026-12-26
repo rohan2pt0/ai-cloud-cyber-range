@@ -1,4 +1,4 @@
-# AI Cloud Cyber Range — Reference Architecture
+# SecuRAX Cyber Range — Reference Architecture
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
 > **Status: 🟡 Partly built.** The original cyber-range lab; superseded by the SecuRAX docs. [What the lights mean](index.md#the-status-lights)

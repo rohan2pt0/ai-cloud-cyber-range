@@ -138,7 +138,7 @@ def test_the_permanent_app_id_holds_no_brand_and_no_domain(monkeypatch):
     aid = ok.app_id("lifeos")
     assert re.fullmatch(r"[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}", aid) and "lapsed" not in aid
     for k in ("BRAND_NAME", "PRODUCT_NAME"):
-        assert ok._brand(k).lower() not in aid
+        assert not ok._brand(k) or ok._brand(k).lower() not in aid   # every brand value is optional
 
 
 def test_the_life_os_app_carries_everything_the_live_site_does(tmp_path):

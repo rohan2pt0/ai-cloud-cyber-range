@@ -49,7 +49,8 @@ def repo_slug(root: pathlib.Path = ROOT) -> str:
     cfg = importlib.util.module_from_spec(spec)
     try:
         spec.loader.exec_module(cfg)
-        return cfg.values(path=root / "brand.env").get("REPO_SLUG", "")
+        vals = cfg.values(path=root / "brand.env")
+        return vals.get("REPO_SLUG", "") if cfg.code_public(vals) else ""      # a private repository is named in no published file
     except Exception:  # noqa: BLE001 - no brand file: the app simply hides the bug-report link
         return ""
 

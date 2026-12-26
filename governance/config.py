@@ -25,7 +25,7 @@ BRAND_FILE = ROOT / "brand.env"
 INTEGRATIONS_FILE = ROOT / "integrations.txt"
 KNOWN = {"tailscale", "ntfy", "webhook", "cron", "regwatch", "backup", "cloudflare-pages", "github", "tls"}
 NEUTRAL = {"BRAND_NAME": "", "PRODUCT_NAME": "SecuRAX", "SITE_DOMAIN": "", "SITE_LIVE": "", "CONTACT_EMAIL": "", "REPO_SLUG": "",
-           "IMAGE_REGISTRY": "", "SECOND_HOST_URL": "", "MS_CLIENT_ID": ""}
+           "IMAGE_REGISTRY": "", "CODE_PUBLIC": "", "SECOND_HOST_URL": "", "MS_CLIENT_ID": ""}
 # Values that must never be written into code: the brand-specific ones (PRODUCT_NAME is the product, so it may appear).
 GUARDED = ("BRAND_NAME", "SITE_DOMAIN", "CONTACT_EMAIL")
 # Vendor names that must stay "good to have": they may be named in docs and in brand/integration files, not in code paths.
@@ -54,6 +54,17 @@ def load(path: pathlib.Path | None = None, environ: dict | None = None) -> dict[
     return out
 
 
+def code_public(vals: dict[str, str]) -> bool:
+    """May a public page link to the repository? Yes unless brand.env says CODE_PUBLIC=no."""
+    return vals.get("CODE_PUBLIC", "").strip().lower() not in ("no", "false", "0")
+
+
+def owner_words(vals: dict[str, str]) -> list[str]:
+    """What must be on no public page while the code is private: the repository's owner, and its name (a search for that finds the owner)."""
+    slug = vals.get("REPO_SLUG", "").strip()
+    return [] if code_public(vals) or "/" not in slug else slug.lower().split("/")
+
+
 def site_url(vals: dict[str, str]) -> str:
     """Where the public site really answers (doc 99). Your domain only once it is live (SITE_LIVE=yes, which
     ./securax site live sets after checking DNS and HTTPS); until then the GitHub Pages address, which always works.
@@ -61,6 +72,9 @@ def site_url(vals: dict[str, str]) -> str:
     dom = vals.get("SITE_DOMAIN", "").strip().lower()
     if dom and vals.get("SITE_LIVE", "").strip().lower() in ("yes", "true", "1"):
         return f"https://{dom}/"
+    second = vals.get("SECOND_HOST_URL", "").strip()
+    if not code_public(vals):                                  # the GitHub Pages address carries the owner's name
+        return second.rstrip("/") + "/" if second.startswith("https://") else ""
     slug = vals.get("REPO_SLUG", "").strip()
     if re.fullmatch(r"[\w.-]+/[\w.-]+", slug):
         owner, repo = slug.split("/")
@@ -101,6 +115,12 @@ def render(text: str, vals: dict[str, str]) -> str:
         text = re.sub(link, "", text)
     else:
         text = re.sub(r"[ \t]*<!-- /?contact -->\n?", "", text)
+    # Marks for the code: a part between <!-- code --> marks shows only while the code is public, one between <!-- private --> marks only while it is not.
+    shown, hidden = ("code", "private") if code_public(vals) else ("private", "code")
+    text = re.sub(rf"[ \t]*<!-- {hidden} -->.*?<!-- /{hidden} -->\n?", "", text, flags=re.S)
+    text = re.sub(rf"<!-- /?{shown} -->", "", text)
+    if not code_public(vals):
+        vals = {**vals, "REPO_SLUG": ""}
     return re.sub(r"\{\{\s*([A-Z][A-Z0-9_]*)\s*\}\}", lambda m: vals.get(m.group(1), m.group(0)), text)
 
 

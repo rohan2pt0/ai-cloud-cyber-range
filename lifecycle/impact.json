@@ -66,6 +66,7 @@
     "local/compose/stage-sprout.yml",
     "local/compose/digest-pins.json",
     "tools/digest_check.py",
+    "tools/owner_words.py",
     "local/compose/tests/**",
     "local/scripts/**",
     "START-HERE*",
