@@ -453,7 +453,7 @@ html:not([data-theme="dark"]){--sx-sel-bg:#d3e3fd;--sx-sel-solid:#0b57d0;--sx-se
 /* Every pop-up card carries the aura (owner 2026-12-02: "all such cards must show gemini dynamic gradient aura"): the
    Menu and every sheet, each dialog and the Make it yours card get the same living light along their top edge, behind
    the words (isolation keeps it under the content), drifting as the header's does. A due backup tile glows the same way. */
-.sx-sheet,#gmOverlay>div,.gm-mine-card{isolation:isolate}
+.sx-sheet,#gmOverlay>div,.gm-mine-card{isolation:isolate;overflow-x:hidden!important}   /* the glow is wider than the panel: without this the whole panel slid sideways under a thumb (owner 2026-12-26) */
 #gmMineSheet .gm-mine-card{position:relative}
 .sx-sheet::before,#gmOverlay>div::before,.gm-mine-card::before{content:"";position:absolute;left:-12%;right:-12%;top:-40px;height:230px;z-index:-1;pointer-events:none;
   background:radial-gradient(55% 70% at 22% 20%,rgba(66,133,244,.30),transparent 70%),radial-gradient(50% 65% at 62% 8%,rgba(155,114,203,.24),transparent 70%),radial-gradient(45% 60% at 92% 22%,rgba(13,148,136,.22),transparent 70%);

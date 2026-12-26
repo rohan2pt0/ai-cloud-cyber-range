@@ -21,8 +21,8 @@ setTimeout(() => {
   w.goTab("today"); w.renderAll();
   const card = () => d.querySelector(".gm-thought");
   const text = () => (card() && card().querySelector("blockquote") || {}).textContent || "";
-  const daily = w.gmThought();
-  ok("the daily thought shows first", card() && text() === daily.text, text());
+  const st0 = JSON.parse(w.localStorage.getItem("gm_thoughts"));
+  ok("this opening's thought shows first", card() && w.GM_THOUGHTS.thoughts.find(t => t.id === st0.seen[st0.seen.length - 1]).text === text(), text());
   const b = card() && card().querySelector("button.gm-thought-shuffle");
   ok("the card has one shuffle button", !!b && card().querySelectorAll("button").length === 1);
   ok("it is named for a screen reader", b && b.getAttribute("aria-label") === "Another thought");
@@ -47,9 +47,8 @@ setTimeout(() => {
   // a re-render keeps the dealt line for today
   const dealt = text(); w.renderAll();
   ok("a re-render keeps today's dealt line", text() === dealt);
-  // guardrail: nothing stored
-  const keys = Object.keys(w.localStorage).filter(k => /thought/i.test(k) && k !== "gm_thought_off");
-  ok("nothing about the shuffle is stored", keys.length === 0, keys.join(","));
+  // guardrail: a shuffle is never counted; only the openings are remembered, so none repeats (owner 2026-12-26)
+  ok("nothing about the shuffle is stored", w.localStorage.getItem("gm_thoughts") === JSON.stringify(st0));
   // the Menu switch still hides the whole card
   w.localStorage.setItem("gm_thought_off", "true"); w.renderAll();
   ok("the switch (gm_thought_off) still hides it", !card());
@@ -59,7 +58,7 @@ setTimeout(() => {
   setTimeout(() => {
     const w2 = dom2.window; w2.goTab("today"); w2.renderAll();
     const t2 = (w2.document.querySelector(".gm-thought blockquote") || {}).textContent;
-    ok("after a reload the daily line is back", t2 === w2.gmThought().text, t2);
+    const s2 = JSON.parse(w2.localStorage.getItem("gm_thoughts")); ok("after a reload, that opening's own thought", t2 === w2.GM_THOUGHTS.thoughts.find(t => t.id === s2.seen[s2.seen.length - 1]).text, t2);
     // the button is finger-sized and uses tokens only
     const css = html.match(/\.gm-thought-shuffle\{[^}]*\}/);
     ok("the button is 44 px", css && /width:44px/.test(css[0]) && /height:44px/.test(css[0]));

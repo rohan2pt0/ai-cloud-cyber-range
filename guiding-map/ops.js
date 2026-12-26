@@ -676,7 +676,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // The app lock is tied to this device's own fingerprint chip, so it never leaves the device: a copy of it would lock a new
   // phone, or the laptop, behind a key that is not there (lost-phone drill, 2026-12-25). It is in no backup and no sync, and
   // one that arrives from an older copy is ignored, so nothing from outside can lock this device or take its lock off.
-  window.gmStaysHere = function (k) { return k === "gm_lock" || k === "sx_water_2d"; };   // the lock, and this device's own drawing speed
+  window.gmStaysHere = function (k) { return k === "gm_lock" || k === "sx_water_2d" || k === "gm_thoughts"; };   // the lock, and this device's own drawing speed
   // The last copy both sides had, kept only for a record changed here since the last sync, so two devices' changes can be told apart (SXMerge).
   var BASE = "gm_sync_base", baseNow = null;
   function bases() { baseNow = G(BASE, {}); return baseNow; }   // read each time: a second tab writes it too
@@ -12582,6 +12582,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "html body .gm-thought-shuffle{display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;flex:0 0 44px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none!important;color:var(--muted);cursor:pointer;transition:background-color .15s ease,color .15s ease,transform .12s ease}"
       + "@media (hover:hover){html body .gm-thought-shuffle:hover{background:var(--cardAlt);color:var(--text)}}html body .gm-thought-shuffle:active{transform:rotate(-12deg) scale(.94)}"
       + ".gm-thought-shuffle:focus-visible{outline:2px solid currentColor;outline-offset:-4px;color:var(--text)}"
+      + "@media (max-height:700px) and (max-width:600px){.gm-thought{position:relative;padding:10px 16px!important;margin-bottom:8px!important}.gm-thought>div{position:absolute;top:4px;right:4px;margin:0!important}.gm-thought>div>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.gm-thought blockquote{padding-right:40px;line-height:1.42!important}.gm-thought figcaption{margin-top:4px!important}}"   // a short phone: the one action stays in view
       + ".gm-thought-in blockquote,.gm-thought-in figcaption{animation:gmrise .32s cubic-bezier(.2,.8,.2,1) both}"
       + "@media (prefers-reduced-motion:reduce){.gm-thought-in blockquote,.gm-thought-in figcaption{animation:none}.gm-thought-shuffle:active{transform:none}}"
       + ".gm-greet p{font-size:13px;color:var(--muted);margin-top:3px}"
@@ -14256,8 +14257,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
 
   /* ── A thought for the day (queue daily-thought): one quiet line of old, public-domain wisdom, chosen from the
      person's lowest-scored wheel area so it meets them where they are. The seed lines live in
-     guiding-map/thoughts/thoughts.json (window.GM_THOUGHTS, inlined by build.js). The same day gives the same line
-     on every device, because it is indexed by the day of the year. The Menu switch (gm_thought_off) hides it. ── */
+     guiding-map/thoughts/thoughts.json (window.GM_THOUGHTS, inlined by build.js). gmThought(date) gives one
+     line for a day; gmThoughtOpen deals a new one at every opening. The Menu switch (gm_thought_off) hides it. ── */
   function thoughtOn() { return G("gm_thought_off", false) !== true; }
   function gmThought(date) {
     var all = (typeof window !== "undefined" && window.GM_THOUGHTS && Array.isArray(window.GM_THOUGHTS.thoughts)) ? window.GM_THOUGHTS.thoughts : [];
@@ -14297,8 +14298,32 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       for (var i = 0; i < all.length; i++) if (all[i].id === _thoughtDeal.id) return all[i];
     }
     _thoughtDeal = null;
+    for (i = 0; i < all.length; i++) if (_openThought && all[i].id === _openThought) return lmMood() === "heavy" && all[i].mood !== "heavy" ? gmThoughtOpen() || all[i] : all[i];   // a day that turned heavy: a kind one, at once
     return gmThought();
   }
+  /* A new thought at every opening (owner 2026-12-26: "whenever I open an app ... it will keep the momentum always"). None comes back until all
+     have been seen. A heavy day draws from the kind ones; otherwise every other one meets the area that needs it most. The next one is chosen now
+     and kept, so the opening screen can show it at once and Today carries on with the same line. It stays on this device. */
+  var _openThought = "";
+  window.gmThoughtOpen = function (rand) {
+    var all = (window.GM_THOUGHTS && Array.isArray(window.GM_THOUGHTS.thoughts)) ? window.GM_THOUGHTS.thoughts : [], st = G("gm_thoughts", {}), r = rand || Math.random; if (!all.length) return null;
+    var by = {}; all.forEach(function (t) { by[t.id] = t; }); var seen = (Array.isArray(st.seen) ? st.seen : []).filter(function (x) { return by[x]; });
+    function pick(not) {
+      var left = all.filter(function (t) { return seen.indexOf(t.id) < 0 && t.id !== not; }); if (!left.length) { seen = []; left = all.filter(function (t) { return t.id !== not; }); }
+      var day = gmThought(), pool = lmMood() === "heavy" ? left.filter(function (t) { return t.mood === "heavy"; }) : seen.length % 2 && day ? left.filter(function (t) { return t.area === day.area; }) : left;
+      if (!pool.length) pool = left; return pool[Math.min(pool.length - 1, Math.floor(r() * pool.length))];
+    }
+    var now = (st.next && by[st.next.id]) || pick(""), heavy = lmMood() === "heavy"; if (heavy && now.mood !== "heavy") now = pick(now.id);   // a heavy day since: the kind ones first
+    seen.push(now.id); var nx = pick(now.id); S_("gm_thoughts", { seen: seen, next: { id: nx.id, text: nx.text, who: nx.who }, at: Date.now() }); _openThought = now.id; _thoughtDeal = null; return now;
+  };
+  try { if (thoughtOn()) gmThoughtOpen(); } catch (e) {}
+  // Coming back after a while is an opening too
+  (function () {
+    var away = 0; document.addEventListener("visibilitychange", function () {
+      if (document.hidden) { away = Date.now(); return; } if (!away || Date.now() - away < 20 * 60000 || !thoughtOn()) return; away = 0; gmThoughtOpen();
+      var old = document.querySelector(".gm-thought"); if (old) { var b = document.createElement("div"); b.innerHTML = gmThoughtHTML(); if (b.firstChild) { b.firstChild.classList.add("gm-thought-in"); old.parentNode.replaceChild(b.firstChild, old); } }
+    });
+  })();
   window.gmThoughtShuffle = function () {
     var all = (window.GM_THOUGHTS && Array.isArray(window.GM_THOUGHTS.thoughts)) ? window.GM_THOUGHTS.thoughts : [];
     var cur = thoughtNow();
@@ -14328,6 +14353,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<figcaption style="font-size:12.5px;color:var(--muted);margin-top:8px">' + esc(t.who) + ' \u00b7 ' + esc(t.src) + '</figcaption></figure>';
   }
   window.gmThoughtHTML = gmThoughtHTML;
+  // To another page of the app from an open sheet. Closing the sheet first also steps Back, and that step cancelled the jump (owner 2026-12-26:
+  // "How SecuRAX is built doesn't yield anything"), so the page takes the sheet's own place in the history instead.
+  window.gmGoPage = function (u) { if (/^[a-z-]+\.html(#[\w-]*)?$/.test(u)) location.replace(u); };
   window.gmToggleThought = function () { S_("gm_thought_off", thoughtOn()); try { renderAll(); } catch (e) {} try { gmMenu(); } catch (e) {} };
   window.gmMenu = function () {
     var ver = (document.getElementById("app_ver") || {}).textContent || "";
@@ -14378,7 +14406,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + (gmSecondOk() ? row(SXI.apps, "Second address", "", "location.href=window.gmSecondHost.replace(/\\/?$/,'/')+'app/'") : "")
       + '</div>'
       + '<div class="sx-head">Help</div><div class="sx-rows sx-group">'
-      + row(SXI.list, "How SecuRAX is built", "", "gmClose();location.href='map.html'")
+      + row(SXI.moon || SXI.list, "Watch the film", "", "gmGoPage('story.html')")
+      + row(SXI.list, "How SecuRAX is built", "", "gmGoPage('map.html')")
       + row(SXI.person, "I need help now", "", "gmClose();gmHelpNow()")
       + row(SXI.report, "Report a problem", "", "gmClose();gmReport()")
       + '</div>'
@@ -16237,7 +16266,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (off.length) more.push('<details class="gm-t2-m gm-t2-off"><summary>Hidden (' + off.length + ')</summary>' + off.join("") + '</details>');
     }
     var moreHTML = '<details class="gm-simple-more gm-more-today gm-t2-more"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)"><summary>More for today (' + more.length + ')</summary>' + more.join("") + '</details>';
-    var day = t2NumbersHTML() + t2NextHTML() + t2HabitsHTML() + _t2After + setupStripHTML() + wheelPulseLine() + cal + winsHTML() + gmThoughtHTML();
+    var day = gmThoughtHTML() + t2NumbersHTML() + t2NextHTML() + t2HabitsHTML() + _t2After + setupStripHTML() + wheelPulseLine() + cal + winsHTML();
     if (lmMood() === "heavy" && lmGoals().length) {
       var urgent = t2Cands().filter(function (x) { return /^(ib|cu)-/.test(String(x.id)); })[0];
       return '<div class="section active gm-t2">' + greetHTML() + undoBar() + lmHeavyHTML(urgent, day + moreHTML) + '</div>';

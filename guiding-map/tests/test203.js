@@ -15,9 +15,9 @@ setTimeout(() => {
   const w = dom.window;
   // 1. the seed thoughts ship inlined, 3 for each of the 8 wheel areas
   const all = (w.GM_THOUGHTS && Array.isArray(w.GM_THOUGHTS.thoughts)) ? w.GM_THOUGHTS.thoughts : [];
-  ok("the seed thoughts are inlined", all.length === 24, String(all.length));
+  ok("a large catalogue is inlined", all.length >= 500, String(all.length));
   const areas = {}; all.forEach(t => { areas[t.area] = (areas[t.area] || 0) + 1; });
-  ok("every wheel area has three thoughts", w.WHEEL_DIMS.every(d => areas[d[0]] === 3), JSON.stringify(areas));
+  ok("every area of life has at least forty", w.WHEEL_DIMS.every(d => areas[d[0]] >= 40), JSON.stringify(areas));
   const sources = all.every(t => t.id && t.who && t.src && t.text && t.text.length < 140);
   ok("every thought has an id, who, src and a short text", sources);
   // 2. the same date gives the same thought; the next day gives another

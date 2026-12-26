@@ -1,0 +1,1 @@
+How SecuRAX is built is now a one-minute film you can share: nine short scenes from a private AI to the Life OS, with music, live 3D and your finger in charge; 507 thoughts on all sides of life, with who said each, a new one on the opening screen every time; and the menu no longer slides sideways
