@@ -83,7 +83,7 @@ What still needs a person: product decisions, and a red check that two rounds of
 ./securax os mobile lifeos                               # the Life OS too
 ```
 
-The package id comes from your own domain in `brand.env`, for example `org.example.vantage`. Capacitor is pinned to version 8.0.0 ([upgrade notes](https://capawesome.io/blog/how-to-upgrade-your-capacitor-app-to-capacitor-8)). Raise it on purpose, never by accident.
+The package id comes from `APP_ID_PREFIX` in `brand.env`, for example `life.guiding.vantage`. It names no brand and no domain, because it can never change after the first release. Capacitor is pinned to version 8.0.0 ([upgrade notes](https://capawesome.io/blog/how-to-upgrade-your-capacitor-app-to-capacitor-8)). Raise it on purpose, never by accident.
 
 **Sync on a phone:**
 - A store app runs from its own origin: `capacitor://localhost` on iOS, `https://localhost` on Android.

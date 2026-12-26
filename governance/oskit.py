@@ -368,8 +368,8 @@ def _brand(key: str, default: str = "") -> str:
 
 
 def app_id(eid: str) -> str:
-    """A store package id from the brand's own domain: example.org + vantage -> org.example.vantage."""
-    parts = [p for p in _brand("SITE_DOMAIN", "example.org").lower().split(".") if p][::-1]
+    """A store app's permanent id: a neutral prefix (APP_ID_PREFIX in brand.env) and the app. Never the domain or the brand: both may change or lapse."""
+    parts = [p for p in _brand("APP_ID_PREFIX", "life.guiding").lower().split(".") if p]
     parts.append(re.sub(r"[^a-z0-9]", "", eid) or "app")
     return ".".join(p if p[0].isalpha() else "a" + p for p in parts)
 
@@ -464,7 +464,7 @@ Made by `./securax os mobile {eid}` from the same files the estate serves. Chang
 3. Sync on the phone: in the app's Settings, pair it by itself with your estate's full address (https://your-estate/sync),
    your user name and a device key. Cookie sign-in does not reach a store app; a device key does.
 
-Package id: `{aid}` (from SITE_DOMAIN in brand.env). Capacitor {CAPACITOR}, pinned.
+Package id: `{aid}` (from APP_ID_PREFIX in brand.env; permanent once published, and tied to no domain or brand). Capacitor {CAPACITOR}, pinned.
 Before you submit: `./securax os mobile-check {eid}`.
 """
     (d / "README.md").write_text(readme, "utf-8")
