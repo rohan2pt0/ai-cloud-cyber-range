@@ -1,0 +1,1 @@
+The Android and iPhone app projects now carry everything the live app does (they held three files), aim at the Android version Google Play asks for, and are built and opened on simulated phones whenever the packaging changes and once a month

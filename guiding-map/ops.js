@@ -8907,7 +8907,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     mvDraw(c, 0); return c;
   };
   (function () {
-    if (typeof IntersectionObserver === "undefined" || !/^http/.test(location.protocol)) return;
+    if (typeof IntersectionObserver === "undefined" || /^(file|about):/.test(location.protocol)) return;
     var IMG = {}, io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var stage = e.target, id = stage.getAttribute("data-mv"), c = stage.querySelector("canvas.gm-mv");
@@ -9182,7 +9182,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     function free(k) { var s = shots[k]; if (!s) return; delete shots[k]; s.dead = true; if (s.im && s.im.close) s.im.close(); s.im = null; }
     function shot(id, v, tier) {
       var k = id + v; if (shots[k]) return shots[k]; var D = dims(id, tier), n = v === "turn" ? 10 : D.n, s = shots[k] = { id: id, v: v, w: D.w, h: D.h, n: n, im: null, t: Date.now() };
-      if (driven || !/^http/.test(location.protocol)) return s;
+      if (driven || /^(file|about):/.test(location.protocol)) return s;
       var ok = function (im) { if (s.dead) { if (im.close) im.close(); return; } s.im = im; }, plain = function (u, last) { var im = new Image(); im.decoding = "async"; im.onload = function () { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { ok(im); }); }; im.onerror = function () { if (last || tier !== "hi") { s.bad = true; return; } var d = dims(id, "std"); s.w = d.w; s.h = d.h; plain(url(id, v, "std"), true); }; im.src = u; };
 // Unpacked once, off the main thread, and kept: drawing a frame is then a plain copy, even on a weak phone
       if (window.createImageBitmap) fetch(url(id, v, tier)).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return tier === "lite" ? createImageBitmap(b, { resizeWidth: D.w * 4, resizeHeight: D.h * Math.ceil(n / 4), resizeQuality: "medium" }) : createImageBitmap(b); }).then(ok).catch(function () { if (s.dead) return; var d = dims(id, tier === "lite" ? "std" : tier); s.w = d.w; s.h = d.h; plain(url(id, v, tier)); });

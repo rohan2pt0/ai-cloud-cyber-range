@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html as _h
+import importlib.util
 import json
 import os
 import pathlib
@@ -356,7 +357,7 @@ def check() -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------ store apps (doc 98)
-CAPACITOR = "8.0.0"   # pinned: a store build must be reproducible; raise it on purpose, after reading the upgrade notes
+CAPACITOR = "8.7.2"   # targets Android 16 (API 36), which Google Play asks of a new app since 31 August 2026. Pinned: a store build must be reproducible; raise it on purpose, after reading the upgrade notes
 MOBILE_OUT = ROOT / "build" / "mobile"
 
 
@@ -377,7 +378,13 @@ def mobile_source(eid: str) -> tuple[dict, dict[str, bytes]]:
     """The app's own files and its edition (the Life OS is the one app not built from the kit)."""
     if eid == "lifeos":
         man = json.loads((GM / "manifest.json").read_text("utf-8"))
-        files = {n: (GM / n).read_bytes() for n in ("index.html", "manifest.json", "sw.js")}
+        # The same list the live site is published from: a store app that lacks the athlete, the document reader or the opening is not the same app
+        listing = importlib.util.spec_from_file_location("pwa_publish", ROOT / "tools" / "pwa_publish.py")
+        pub = importlib.util.module_from_spec(listing)
+        listing.loader.exec_module(pub)
+        paths = [GM / n for n in pub.LIFE_OS_FILES if (GM / n).exists()]
+        paths += [p for x in pub.LIFE_OS_DIRS for p in sorted((GM / x).rglob("*")) if p.is_file() and p.suffix != ".map" and p.name != ".DS_Store"]
+        files = {p.relative_to(GM).as_posix(): p.read_bytes() for p in paths}
         return {"id": "lifeos", "name": man.get("short_name", "Life OS"), "tagline": man.get("description", ""), "theme": {"bg": man.get("theme_color", "#18181b")}}, files
     E = editions()
     if eid not in E or E[eid].get("template"):
@@ -420,6 +427,7 @@ def mobile(eid: str, out: pathlib.Path | None = None, host: str = "") -> pathlib
         raise ValueError(f"{d} exists and is not a project this kit made: choose --out")
     (d / "www").mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
+        (d / "www" / name).parent.mkdir(parents=True, exist_ok=True)
         (d / "www" / name).write_bytes(data)
     for sz in (192, 512):
         own = EDITIONS / f"{eid}-icon-{sz}.png"

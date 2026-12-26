@@ -131,6 +131,14 @@ def test_a_store_project_is_one_command(tmp_path, monkeypatch):
         ok.mobile("vantage", tmp_path / "other")
 
 
+def test_the_life_os_app_carries_everything_the_live_site_does(tmp_path):
+    """2026-12-26: the store project held three files, so the athlete, the document reader and the opening were all missing."""
+    d = ok.mobile("lifeos", tmp_path / "m") / "www"
+    for f in ("index.html", "moves/squat.webp", "moves/3d/view.js", "moves/3d/athlete-squat.glb", "ocr/tesseract.min.js", "pdf/pdf.min.mjs", "features.js", "light-512.png"):
+        assert (d / f).stat().st_size > 0, f
+    assert int(ok.CAPACITOR.split(".")[0]) >= 8
+
+
 def test_store_readiness_blocks_what_would_fail(monkeypatch):
     assert not [p for p in ok.mobile_problems("vantage") if p[0] == "fail"]
     assert any("4.2" in p[1] for p in ok.mobile_problems("vantage"))           # Apple's rule is named, honestly

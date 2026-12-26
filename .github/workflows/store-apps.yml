@@ -1,0 +1,80 @@
+name: store-apps
+# Can the Life OS become a real Android and iPhone app today? (owner 2026-12-26: "be prepared".) It builds both from the same files the live site
+# serves, opens each on a simulated phone and keeps a picture of what came up. Nothing is signed or sent to a store, and it needs no secret.
+# It runs when the packaging changes and once a month, so the day the apps are wanted is not the day we learn that they no longer build.
+on:
+  pull_request:
+    paths: ["governance/oskit.py", "tools/pwa_publish.py", ".github/workflows/store-apps.yml"]
+  schedule:
+    - cron: "23 5 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-apps-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with: { node-version: "22" }
+      - name: make the project and build the app
+        run: |
+          ./securax os mobile lifeos --out "$RUNNER_TEMP/app"
+          cd "$RUNNER_TEMP/app"
+          npm install --no-audit --no-fund --ignore-scripts
+          npx cap add android
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          cd android && ./gradlew --no-daemon -q assembleDebug
+          ls -l app/build/outputs/apk/debug/app-debug.apk
+      - name: open it on a simulated phone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          T="$ANDROID_HOME/cmdline-tools/latest/bin"; IMG="system-images;android-35;google_apis;x86_64"
+          "$T/sdkmanager" --install "$IMG" emulator platform-tools > /dev/null
+          echo no | "$T/avdmanager" create avd -n p -k "$IMG" -d pixel_6 > /dev/null
+          "$ANDROID_HOME/emulator/emulator" -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /dev/null 2>&1 &
+          A="$ANDROID_HOME/platform-tools/adb"; timeout 420 "$A" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          ID=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"] + "/app/capacitor.config.json"))["appId"])')
+          "$A" install -r "$RUNNER_TEMP/app/android/app/build/outputs/apk/debug/app-debug.apk"
+          "$A" shell am start -W -n "$ID/.MainActivity"; sleep 40
+          "$A" exec-out screencap -p > "$RUNNER_TEMP/android.png"
+          "$A" shell pidof "$ID"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with: { name: android-picture, path: "${{ runner.temp }}/android.png", retention-days: 14 }
+
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with: { node-version: "22" }
+      - name: make the project and build the app
+        run: |
+          ./securax os mobile lifeos --out "$RUNNER_TEMP/app"
+          cd "$RUNNER_TEMP/app"
+          npm install --no-audit --no-fund --ignore-scripts
+          npx cap add ios
+          cd ios/App && xcodebuild -version
+          xcodebuild -quiet -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO build
+      - name: open it on a simulated iPhone
+        run: |
+          ID=$(python3 -c 'import json,os; print(json.load(open(os.environ["RUNNER_TEMP"] + "/app/capacitor.config.json"))["appId"])')
+          P=$(xcrun simctl list devices available | grep -E "^ +iPhone" | head -1 | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$P"; xcrun simctl bootstatus "$P"
+          xcrun simctl install "$P" "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          xcrun simctl launch "$P" "$ID"; sleep 40
+          xcrun simctl io "$P" screenshot "$RUNNER_TEMP/ios.png"
+          xcrun simctl spawn "$P" launchctl list | grep "$ID"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with: { name: ios-picture, path: "${{ runner.temp }}/ios.png", retention-days: 14 }
