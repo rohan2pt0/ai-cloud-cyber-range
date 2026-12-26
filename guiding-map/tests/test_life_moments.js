@@ -414,7 +414,7 @@ if (!PART) gather(); else setTimeout(() => {
     ok("no money sign", !/[₹€£¥]|\$\d|rupee|dollar/i.test(words));
     ok("no one country's scheme, tax or product", !/\b(tax|EPF|PPF|NPS|401k|ISA|SIP|mutual fund|insurance policy|Aadhaar|UPI|NHS)\b/i.test(words));
     ok("never You must", !/you must/i.test(words));
-    ok("no quote was added", JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'thoughts', 'thoughts.json'))).thoughts.length === 24);
+    ok("the thoughts live in their one catalogue, not here (owner 2026-12-26: a huge catalogue; tests/test_thoughts.js holds it)", JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'thoughts', 'thoughts.json'))).thoughts.length >= 500);
     }
   } catch (x) { ok("the test ran", false, x && x.stack); }
   report();

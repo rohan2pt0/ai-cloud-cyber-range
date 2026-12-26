@@ -14298,7 +14298,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       for (var i = 0; i < all.length; i++) if (all[i].id === _thoughtDeal.id) return all[i];
     }
     _thoughtDeal = null;
-    for (i = 0; i < all.length; i++) if (_openThought && all[i].id === _openThought) return all[i];
+    for (i = 0; i < all.length; i++) if (_openThought && all[i].id === _openThought) return lmMood() === "heavy" && all[i].mood !== "heavy" ? gmThoughtOpen() || all[i] : all[i];   // a day that turned heavy: a kind one, at once
     return gmThought();
   }
   /* A new thought at every opening (owner 2026-12-26: "whenever I open an app ... it will keep the momentum always"). None comes back until all
