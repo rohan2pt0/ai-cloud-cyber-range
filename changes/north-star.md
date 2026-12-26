@@ -1,0 +1,1 @@
+**The logo:** SecuRAX has its official mark, the North Star Shield: four guarded parts held together by one star. It is the phone icon, the notification badge, the mark in every app's header and side bar, and the website's icon
