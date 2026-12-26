@@ -46,7 +46,7 @@ setTimeout(() => {
   ok("farmland shows Make it earn", !!farm && /Make it earn/.test(farm.textContent));
   ok("farmland shows If the land is acquired", !!farm && /If the land is acquired/.test(farm.textContent));
   ok("farmland shows Buying land later", !!farm && /Buying land later/.test(farm.textContent));
-  ok("farmland names a source with its checked date", !!farm && /Source: .+, checked \d{4}-\d{2}-\d{2}/.test(farm.textContent));
+  ok("farmland names a source with its checked date", !!farm && /Source: .+, checked \d{1,2} [A-Z][a-z]{2} \d{4}/.test(farm.textContent));
   ok("the hero count rises with the new system", +(h.querySelector(".gm-hero-n") || {}).textContent === count + 1);
 
   w.localStorage.setItem("gm_region", JSON.stringify("global"));

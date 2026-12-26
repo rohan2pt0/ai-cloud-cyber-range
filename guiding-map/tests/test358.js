@@ -88,7 +88,7 @@ setTimeout(() => {
     const wl = dL.window, X = wl.gmLegacy();
     ok("giving this year: two gifts, ₹5,000 (last year's apart)", X.giving.total === 5000 && X.giving.count === 2 && X.giving.g80 === 3000, JSON.stringify(X.giving));
     const lh = wl.gmLegacyHTML();
-    ok("Local: the 80G line with its source and checked date", /80G receipt/.test(lh) && /FAQs on section 80G/.test(lh) && /checked 2026-12-21/.test(lh) && /Form 10BE/.test(lh) && /data-where="IN"/.test(lh));
+    ok("Local: the 80G line with its source and checked date", /80G receipt/.test(lh) && /FAQs on section 80G/.test(lh) && /checked 21 Dec 2026/.test(lh) && /Form 10BE/.test(lh) && /data-where="IN"/.test(lh));
     ok("the source is the one in systems.json", wl.GM_SYSTEMS.sources["80g"].checked === "2026-12-21" && /incometax\.gov\.in/.test(wl.GM_SYSTEMS.sources["80g"].url));
     ok("new regime chosen: says gifts give no deduction", /give no tax deduction/.test(dLN.window.gmLegacyHTML()));
     ok("Global: no 80G line at all", !/80G/.test(dLG.window.gmLegacyHTML()) && dLG.window.gmLegacy().giving.g80 === 0);

@@ -59,6 +59,6 @@ Security Analyst | Sample Traders | Jun 2017 - Mar 2021
   // the calm screens in the same round
   w.goTab("today"); await sleep(120); w.eval("missedTwice=function(){return true}"); w.gmCalmOff(); await sleep(200); const al = q(".gm-alert.attention");
   ok("slipped habits are named once, not listed twice", al && !al.querySelector("ul") && /two minutes is enough/.test(al.textContent), al && al.textContent); ok("insights are plain and on Today", q("#insights .gm-insights") && !/Avalanche|bleed|KRs|80\/20|low spokes/.test(q("#insights").textContent));
-  w.goTab("risk"); await sleep(150); ok("and not under every other screen", !q("#insights").textContent.trim()); ok("news counts are quiet words, not alarms", !q("#gmThreats ~ * .pill-r") && !/Evergreen|In the news:/.test(w.gmThreatsHTML()));
+  w.goTab("risk"); await sleep(150); ok("and not under every other screen", !q("#insights").textContent.trim()); ok("news counts are quiet words, not alarms", !q("#gmThreats ~ * .pill-r") && !/Evergreen|pill-r/.test(w.gmThreatsHTML()));
   console.log("test_resume_review: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
 })();

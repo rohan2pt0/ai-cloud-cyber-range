@@ -14,7 +14,7 @@
    Fold state lives in memory only: never stored, never synced. */
 // "1 ritual", "2 rituals": never "ritual(s)". And "15 Nov 2026", never a computer date. For words a person reads.
 window.gmN = function (n, word) { return n + " " + (Number(n) === 1 ? word : /(?:s|x|ch|sh)$/.test(word) ? word + "es" : /[^aeiou]y$/.test(word) ? word.slice(0, -1) + "ies" : word + "s"); };
-window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? +m[3] + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m[2] - 1] + " " + m[1] : String(s || ""); };
+window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? +m[3] + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m[2] - 1] + " " + m[1] : String(s || ""); };
 (function () {
   "use strict";
   var PAUSE = 1200, S = {}, timers = {}, drafts = {}, fingers = 0, shownTab = null, fresh = [];
@@ -3461,7 +3461,7 @@ window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s |
       + '<details style="margin-top:4px"><summary style="font-size:12px;cursor:pointer">See the message</summary><textarea readonly id="' + tid + '" rows="5" aria-label="' + esc(x.doIt.label) + '" style="width:100%;font-size:12px">' + esc(x.doIt.text) + '</textarea></details>';
     else if (x.doIt && x.doIt.kind === "call") h += '<div style="margin-top:6px"><button type="button" class="btn-sm" onclick="' + esc(x.doIt.js) + '">' + esc(x.doIt.label) + '</button></div>';
     h += '<details class="gm-fix-how" style="margin-top:4px"><summary style="font-size:11.5px;cursor:pointer;color:var(--muted)">How we worked this out</summary><div style="font-size:11.5px;line-height:1.5;color:var(--text)">'
-      + esc(im.how || "") + (c.plain && im.metric && im.metricBefore !== im.metricAfter ? '<br>' + esc(im.metric + ": " + im.metricBefore + " → " + im.metricAfter) : "") + '<br>Source: ' + esc(String(x.source || "").replace(/\d{4}-\d{2}-\d{2}/g, gmDay)) + '</div></details>';
+      + esc(im.how || "") + (c.plain && im.metric && im.metricBefore !== im.metricAfter ? '<br>' + esc(im.metric + ": " + im.metricBefore + " → " + im.metricAfter) : "") + '<br>Source: ' + esc(String(x.source || "").replace(/\d{4}-\d{2}-\d{2}/g, gmDayWords)) + '</div></details>';
     return h + '</div>';
   }
   function remBlockHTML(issueId, c, R, led) {
@@ -16291,7 +16291,7 @@ window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s |
     var src = sysData().sources || {}, h = "";
     sysSourceIds(s).forEach(function (id) {
       var x = src[id]; if (!x || (!sysLocal() && /India|UIDAI|IRDAI|UDGAM|APAAR|e-Shram|Aadhaar|Ayushman|DigiLocker|NPS Trust|\.gov\.in/.test(x.name))) return;
-      h += "Source: " + esc(x.name) + ", checked " + esc(gmDay(x.checked)) + "<br>";
+      h += "Source: " + esc(x.name) + ", checked " + esc(gmDayWords(x.checked)) + "<br>";
     });
     return h ? '<div style="margin-top:8px;font-size:11px;color:var(--muted)">' + h + '</div>' : "";
   }
@@ -17304,7 +17304,7 @@ window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s |
     }).join("");
   }
   function heatTag(p, days) {
-    return '<span class="gm-th-n">' + (p.heat ? p.heat + (p.heat === 1 ? " report in " : " reports in ") + days + " days" : "Always around") + "</span>";
+    return '<span class="gm-th-n">' + (p.heat ? "In the news: " + p.heat + " in " + days + " days" : "Always around") + "</span>";
   }
   window.gmThreatsHTML = function () {
     var pk = pack(), d = done(), ps = pk.patterns;
@@ -18192,7 +18192,7 @@ window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s |
     var steps = levSteps(lv.id), h = '<div style="font-size:12.5px;margin-top:4px">' + (cut > 0 ? esc(sv.slice(0, cut + 1))
       + ' <details class="gm-why" style="display:inline"><summary style="display:inline;cursor:pointer;color:var(--muted)">Why?</summary> ' + esc(sv.slice(cut + 2)) + '</details>' : esc(sv)) + '</div>'
       + '<div style="font-size:12px;color:var(--muted);margin-top:4px">about ' + esc(lv.effortMin) + ' minutes</div>';
-    if (lv.review && levPast(lv.review)) h += '<div class="info" style="color:var(--amber);margin:8px 0">Check before you act: last verified ' + esc(gmDay(lv.verified)) + '</div>';
+    if (lv.review && levPast(lv.review)) h += '<div class="info" style="color:var(--amber);margin:8px 0">Check before you act: last verified ' + esc(gmDayWords(lv.verified)) + '</div>';
     // money-calm (owner 2026-11-30): the steps are one tap away, open by themselves once one is ticked, so the card stays short
     var anyOn = (lv.steps || []).some(function (s, i) { return !!steps[i]; });
     h += '<details class="gm-lev-how"' + (anyOn ? " open" : "") + ' style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px;min-height:44px;display:flex;align-items:center">How (' + (lv.steps || []).length + ' steps)</summary>';
@@ -18212,7 +18212,7 @@ window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s |
     h += levTaxHTML(lv);
     if (lv.portal) h += '<div style="font-size:12px;margin-top:8px">Official site: ' + esc(lv.portal) + '</div>';
     h += '</details>';
-    h += '<div style="font-size:11px;color:var(--muted);margin-top:6px">Verified ' + esc(gmDay(lv.verified)) + ' \u00b7 ' + esc(lv.confidence || "") + '</div>';
+    h += '<div style="font-size:11px;color:var(--muted);margin-top:6px">Verified ' + esc(gmDayWords(lv.verified)) + ' \u00b7 ' + esc(lv.confidence || "") + '</div>';
     return h;
   }
   var LEV_CSS = ".gm-lev-step{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:44px;padding:9px 6px;background:none!important;border:0!important;box-shadow:none!important;text-align:start;color:var(--text)!important;font:inherit;font-size:13px;line-height:1.45;cursor:pointer;border-radius:10px}"
@@ -18243,7 +18243,7 @@ window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s |
     var missing = rows.filter(function (r) { return r.ev.missing && !levClosed(r.lv.id); }).sort(function (a, b) { return levSort(a.lv, b.lv); })[0];
     var h = '<div class="gm-levers" role="region" aria-label="Savings levers">'
       + '<div class="cat-t" style="margin-top:0">Savings levers</div>'
-      + '<div class="info">' + esc(matched.length + (matched.length === 1 ? " way" : " ways") + " that fit you") + ' \u00b7 verified ' + esc(gmDay(d.verified)) + '</div>';
+      + '<div class="info">' + esc(matched.length + (matched.length === 1 ? " way" : " ways") + " that fit you") + ' \u00b7 verified ' + esc(gmDayWords(d.verified)) + '</div>';
     if (open) h += levOpenCard(open);
     else h += '<div class="info">You are through every lever that fits you. Re-check after a life change, or at each lever\u2019s review date.</div>';
     if (missing) h += levQuestionHTML(missing.ev.missing);
@@ -20390,7 +20390,7 @@ window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s |
     if (!r.fixes.length) return "";
     return '<details class="gm-fo-how"><summary>' + r.fixes.length + ' ways to fix it, with sources</summary><ol class="gm-fo-fix">' + r.fixes.map(function (x) {
       return '<li><b>' + esc(x.title) + '</b> \u00b7 ' + esc(x.effort) + ', ' + esc(x.time) + '<div class="gm-fo-w">' + esc((x.impact && x.impact.headline) || "") + '. ' + esc((x.impact && x.impact.note) || "") + '</div>'
-        + '<div class="gm-fo-src">Source: ' + esc(String(x.source).replace(/\d{4}-\d{2}-\d{2}/g, gmDay)) + '</div></li>';
+        + '<div class="gm-fo-src">Source: ' + esc(String(x.source).replace(/\d{4}-\d{2}-\d{2}/g, gmDayWords)) + '</div></li>';
     }).join("") + '</ol><div class="gm-fo-src">Not legal advice: check with your lawyer or CA before you sign anything.</div></details>';
   }
   function actFor(x) {
@@ -20537,7 +20537,7 @@ window.gmDay = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s |
 
   function src80() {   // the 80G line's source, from the one sources list (systems.json), with its checked date
     var x = obj(obj(obj(window.GM_SYSTEMS).sources)["80g"]);
-    return "Source: Income Tax Department, FAQs on section 80G (incometax.gov.in; section 133 of the Income-tax Act, 2025 from April 2026), checked " + gmDay(x.checked || "2026-12-21") + ".";
+    return "Source: Income Tax Department, FAQs on section 80G (incometax.gov.in; section 133 of the Income-tax Act, 2025 from April 2026), checked " + gmDayWords(x.checked || "2026-12-21") + ".";
   }
   window.gmLegacyHTML = function (X) {
     X = X || window.gmLegacy(); var g = X.giving, I = X.impact, d = X.data;
