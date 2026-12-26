@@ -1,0 +1,1 @@
+The repository can go private without breaking the live app or the checks: publishing to Cloudflare no longer depends on GitHub's own hosting, every publish checks that the live app really is the new build, and scan results the Security tab refuses are kept with the run instead of turning every pull request red.
