@@ -22,13 +22,13 @@ def soft(f):
     return Image.fromarray(a.astype("uint8"))
 
 
-def sheet(frames, size, to, quality):
+def sheet(frames, size, to, quality, alpha=80):
     w, h = size
     s = Image.new("RGBA", (w * 4, h * ((len(frames) + 3) // 4)))
     for i, f in enumerate(frames):
         # shrink with the colour weighed by its transparency, so no dark rim appears
         s.paste(f if f.size == size else f.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA"), ((i % 4) * w, (i // 4) * h))
-    s.save(to, quality=quality, method=6, alpha_quality=80)
+    s.save(to, quality=quality, method=6, alpha_quality=alpha)
     print(to.name, len(frames), s.size, to.stat().st_size // 1024, "KB")
 
 
@@ -37,5 +37,5 @@ for ex, size in SIZE.items():
         fs = [soft(f) for f in sorted(src.glob(f"{ex}-{view}_*.png"))]
         if fs:
             name = ex + ("" if view == "a" else "-" + view) + ".webp"
-            sheet(fs, size, out / name, 58)
+            sheet(fs, size, out / name, 50, 60)
             sheet(fs, fs[0].size, out / "hi" / name, 74)
