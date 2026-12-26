@@ -38,6 +38,7 @@ def test_nothing_ships_before_its_condition_and_licences_are_open():
     for x in REG["libraries"]:
         assert x["licence"] in OPEN and x["use"]
         assert x["ships"] is False
+    assert "mqtt.connect(" not in app
     assert "THREE.WebGLRenderer" not in app and "<model-viewer" not in app
 
 

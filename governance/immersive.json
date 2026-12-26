@@ -1,5 +1,5 @@
 {
- "about": "The one list behind shared/body.js and shared/immersive.js: what is built, which open standard each rail speaks, which open-source part to add when a measured condition calls for it (never before), and the source of every safety rule. Held by governance/tests/test_immersive_registry.py.",
+ "about": "The one list behind shared/body.js, shared/immersive.js and shared/things.js: what is built, which open standard each rail speaks, which open-source part to add when a measured condition calls for it (never before), and the source of every safety rule. Held by governance/tests/test_immersive_registry.py.",
  "checked": "2026-12-26",
  "not_a_medical_device": "General wellness guidance. It does not diagnose, treat, monitor or clear anyone. In India the intended use decides whether software is a medical device (Medical Devices Rules 2017; CDSCO guidance CDSCO/MD/GD/MDSW/01/2026, July 2026). Any medical claim needs clinical validation and that route first.",
  "assets": [
@@ -94,6 +94,54 @@
    "needs": "measured data (heart rate, sleep, body measures) and a named clinical reviewer",
    "when": "three months of records and a wearable are connected",
    "queue": "digital-twin-body"
+  },
+  {
+   "id": "remote-and-clicker",
+   "speaks": "keyboard keys, which TV remotes, presenter clickers and page-turner pedals send",
+   "now": "live: pause, next and back in a workout",
+   "needs": "nothing",
+   "when": "now",
+   "queue": null
+  },
+  {
+   "id": "smart-mirror",
+   "speaks": "the app itself in a full-screen browser on the mirror's own computer",
+   "now": "the workout and the breathing already fit any screen; the rail tells a second window what to show",
+   "needs": "a mirror. Open the app as its own page: it refuses to be put inside another page, on purpose, so a MagicMirror module shows it in its own window",
+   "when": "the mirror exists",
+   "queue": "home-device-bridge"
+  },
+  {
+   "id": "home-assistant",
+   "speaks": "MQTT device discovery",
+   "now": "SXThings.homeAssistant writes the message that makes the device and its buttons appear by themselves",
+   "needs": "a small bridge on the home network, a broker with a password, the person's yes, and the threat model",
+   "when": "a home hub runs at home",
+   "queue": "home-device-bridge"
+  },
+  {
+   "id": "smartthings-matter-alexa",
+   "speaks": "whatever the home hub speaks",
+   "now": "through Home Assistant, not one by one",
+   "needs": "the Home Assistant rail",
+   "when": "after Home Assistant",
+   "queue": "home-device-bridge"
+  },
+  {
+   "id": "hand-gestures",
+   "speaks": "the gesture names of MediaPipe, for a camera in a mirror or a SixthSense-style wearable",
+   "now": "SXThings.gesture turns a sure, held gesture into a safe action",
+   "needs": "the camera permission, asked only when used, and the pictures never leaving the device",
+   "when": "a device with a camera is built",
+   "queue": "home-device-bridge"
+  },
+  {
+   "id": "own-device",
+   "speaks": "W3C Web of Things, Thing Description 1.1",
+   "now": "SXThings.describe lists what can be read and asked",
+   "needs": "the same bridge",
+   "when": "the first home-built device",
+   "queue": "home-device-bridge"
   }
  ],
  "libraries": [
@@ -132,6 +180,24 @@
    "licence": "Unlicense",
    "use": "names and muscles for more exercises; its pictures' licence is unsettled, so never the pictures",
    "ships": false
+  },
+  {
+   "name": "mqtt",
+   "licence": "MIT",
+   "use": "the bridge to a home hub",
+   "ships": false
+  },
+  {
+   "name": "@mediapipe/tasks-vision",
+   "licence": "Apache-2.0",
+   "use": "reading a hand from a camera, on the device",
+   "ships": false
+  },
+  {
+   "name": "magicmirror",
+   "licence": "MIT",
+   "use": "the mirror's own software; each add-on has its own licence, check it",
+   "ships": false
   }
  ],
  "rules": [
@@ -167,5 +233,10 @@
    "rule": "a mat for every floor move, a clear dry floor, a warm-up and a cool-down every time, the careful plan for the first three workouts",
    "source": "our own careful default: stricter than the sources ask"
   }
+ ],
+ "device_rules": [
+  "a device may pause, move on, go back or stop; it never starts a workout and never ticks a safety check",
+  "only the fields in SXThings.SAFE leave: no name, no health answer, no history, no money",
+  "nothing leaves by itself: a bridge is chosen by the person and has its threat model first"
  ]
 }

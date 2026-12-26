@@ -1,0 +1,1 @@
+**Ready for the devices to come:** a TV remote, clicker or pedal now runs a workout, and one shared device rail lets a smart mirror, Home Assistant (and Samsung, Matter or Alexa through it), hand gestures or a home-built device connect with one thin adapter. A device can pause or stop; only the person can start.

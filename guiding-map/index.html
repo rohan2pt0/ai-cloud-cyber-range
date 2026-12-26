@@ -7571,6 +7571,60 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
       ["Lep","Lepus","BhCLBhDrDrDSCLDSBhEvCLFDFDGaGaEv"]] };
 })();
 
+/* SecuRAX shared device rail (owner 2026-12-26: "compatible with the future devices ... Home Assistant, a smart mirror, SixthSense, Samsung ... very
+   little work to connect"). One small, neutral way in and out for anything that is not this screen: a remote, a clicker, a smart mirror, a home
+   hub, a camera that reads a hand, a device built at home. A feature speaks to this rail once; each kind of device needs one thin adapter.
+
+     out  SXThings.tell(thing, state)   what is happening now, in plain fields a lamp, a speaker or a mirror can show
+     in   SXThings.ask(thing, action)   what a person at a device wants: only the actions the feature offered with offer()
+
+   Rules that do not bend:
+   - A device may pause, move on, go back or stop. It can NEVER start a workout or say the mat is down: a person says that, on a screen.
+   - The state names no person and carries no health answer, no history, no money. SAFE is the whole list of fields that may leave.
+   - Nothing leaves this device by itself. The rail lives inside the browser on one device and one address (same origin). A bridge to a home hub is a
+     separate, chosen connection, with its own threat model first (governance/immersive.json says what each still needs).
+   Open standards: W3C Web of Things for the description, Home Assistant's MQTT device discovery for the home. Samsung SmartThings, Matter, Alexa and
+   Google Home are reached through the home hub, not one by one. Held by tests/test_things.js. */
+(function () {
+  "use strict";
+  if (typeof window === "undefined" || window.SXThings) return;
+  var T = window.SXThings = {}, offers = {}, last = {}, listeners = [], chan = null, NAME = "securax.things/1";
+
+  T.SAFE = ["thing", "running", "step", "title", "words", "count", "of", "tip", "progress"];
+  T.ACTIONS = { pause: "Pause, or go on", next: "Skip to the next part", back: "Back to the start of this part", hurt: "Something hurts: stop everything", stop: "End it" };
+  // Only the listed fields, as short text or numbers. Whatever else a feature passes by mistake stays here. Pure.
+  T.clean = function (s) { var o = {}; T.SAFE.forEach(function (k) { var v = s && s[k]; if (typeof v === "boolean" || (typeof v === "number" && isFinite(v))) o[k] = v; else if (typeof v === "string") o[k] = v.slice(0, 120); }); return o; };
+
+  // ── In the page and between this device's own windows (a mirror's second screen, a small local bridge) ──
+  function open() { if (chan || typeof BroadcastChannel === "undefined") return; try { chan = new BroadcastChannel(NAME); chan.onmessage = function (e) { var d = e.data || {}; if (d.ask && typeof d.thing === "string") T.ask(d.thing, d.ask); else if (d.hello) Object.keys(last).forEach(function (k) { chan.postMessage({ state: last[k] }); }); }; if (chan.unref) chan.unref(); } catch (e) { chan = null; } }
+  T.offer = function (thing, fns) { offers[thing] = fns || {}; open(); };
+  T.withdraw = function (thing) { if (last[thing]) T.tell(thing, { running: false, step: "off" }); delete offers[thing]; delete last[thing]; if (!Object.keys(offers).length && chan) { chan.close(); chan = null; } };
+  // Said only when something changed, so a lamp or a slow bridge is never flooded.
+  T.tell = function (thing, state) { var s = T.clean(state); s.thing = String(thing); if (JSON.stringify(last[thing]) === JSON.stringify(s)) return false; last[thing] = s; listeners.slice().forEach(function (f) { try { f(s); } catch (e) {} }); if (chan) try { chan.postMessage({ state: s }); } catch (e) {} return true; };
+  T.listen = function (f) { listeners.push(f); return function () { listeners = listeners.filter(function (x) { return x !== f; }); }; };
+  T.ask = function (thing, action) { var o = Object.prototype.hasOwnProperty.call(offers, thing) && offers[thing]; if (!o || !Object.prototype.hasOwnProperty.call(T.ACTIONS, action) || typeof o[action] !== "function") return false; o[action](); return true; };
+
+  // ── Ready-made ways in ──
+  // A TV remote, a presenter's clicker, a page-turner pedal, a keyboard: they all arrive as keys. Not the headphone button: it runs the person's music.
+  T.key = function (e) { if (!e || e.ctrlKey || e.altKey || e.metaKey) return ""; return { ArrowRight: "next", PageDown: "next", ArrowLeft: "back", PageUp: "back", MediaPlayPause: "pause", " ": "pause", k: "pause", ".": "pause" }[e.key] || ""; };
+  // A hand seen by a camera (a mirror, a SixthSense-style wearable): the names Google's open MediaPipe gives. Sure and held, or it is not a wish.
+  // A flat palm stops first and asks later. Nothing here can end or start a workout by a stray wave.
+  T.gesture = function (name, score, heldMs) { return score >= 0.7 && heldMs >= 600 ? { Open_Palm: "pause", Thumb_Up: "next", Thumb_Down: "hurt" }[name] || "" : ""; };
+
+  // ── Ready-made descriptions for the other side. Pure: they send nothing. ──
+  T.describe = function (thing, title) {   // W3C Web of Things, Thing Description 1.1
+    var p = {}, a = {}; T.SAFE.forEach(function (k) { p[k] = { type: { running: "boolean", progress: "number" }[k] || "string", readOnly: true, observable: true, forms: [{ href: "state", op: ["readproperty", "observeproperty"] }] }; }); Object.keys(T.ACTIONS).forEach(function (k) { a[k] = { title: T.ACTIONS[k], safe: false, idempotent: k !== "pause", forms: [{ href: "ask/" + k, op: "invokeaction" }] }; });
+    return { "@context": "https://www.w3.org/2022/wot/td/v1.1", id: "urn:securax:" + thing, title: title, securityDefinitions: { token: { scheme: "bearer" } }, security: "token", properties: p, actions: a };
+  };
+  T.homeAssistant = function (thing, title, id) {   // one retained message on the topic makes the device and its buttons appear by themselves
+    id = String(id).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40); var base = "securax/" + id + "/" + thing, u = "securax_" + id + "_" + thing + "_", c = {};
+    c[u + "running"] = { p: "binary_sensor", name: "Running", unique_id: u + "running", value_template: "{{ 'ON' if value_json.running else 'OFF' }}" };
+    [["words", "Say"], ["count", "Count"], ["title", "Now"]].forEach(function (x) { c[u + x[0]] = { p: "sensor", name: x[1], unique_id: u + x[0], value_template: "{{ value_json." + x[0] + " | default('') }}" }; });
+    Object.keys(T.ACTIONS).forEach(function (k) { c[u + k] = { p: "button", name: T.ACTIONS[k], unique_id: u + k, command_topic: base + "/ask", payload_press: k }; });
+    return { topic: "homeassistant/device/securax_" + id + "_" + thing + "/config", retain: true, state_topic: base + "/state", payload: { dev: { ids: ["securax_" + id + "_" + thing], name: title, mf: "SecuRAX" }, o: { name: "SecuRAX" }, state_topic: base + "/state", cmps: c } };
+  };
+})();
+
 /* SecuRAX shared touch and light (reuse-first, owner 2026-11-14: "real world physics and motion"). Two small things that
    make a screen feel like an object in the hand:
    - a ripple of light that spreads from the finger on any button or key (the press and its spring-back are CSS in lux.css);
@@ -17579,7 +17633,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     [].forEach.call(o.querySelectorAll("[data-snd]"), function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-snd")); }); });
 
     function paint() {
-      wd.textContent = PH[phase]; cd.textContent = count;
+      wd.textContent = PH[phase]; cd.textContent = count; SXThings.tell("breath", { running: true, step: "breath" + phase, title: "Box breathing", words: PH[phase], count: String(count) });   // a lamp or a mirror can breathe along
       var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (calm) return;
       var sc = phase === 0 ? 0.86 + (4 - count) * 0.045 : phase === 2 ? 1 - (4 - count) * 0.045 : (phase === 1 ? 1 : 0.86);
@@ -17600,7 +17654,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       document.removeEventListener("keydown", key, true);
       document.removeEventListener("visibilitychange", vis);
       var el = document.getElementById("gmBreathe"); if (el && el === o) el.parentNode.removeChild(el);
-      gmBreathe.close = null;
+      gmBreathe.close = null; SXThings.withdraw("breath");
       // a card's sea that this guide put to sleep wakes again
       try { var card = document.querySelector("details[open] [data-sx-sea]"); if (card && S && !driven) S.mount(card); } catch (e) {}
     }
@@ -17609,6 +17663,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (document.hidden) sndStop();
       else if (mode !== "off" && navigator.userActivation && navigator.userActivation.hasBeenActive) sndApply();
     }
+    SXThings.offer("breath", { stop: close });
     gmBreathe.timer = null; gmBreathe.step = step; gmBreathe.close = close; gmBreathe.audio = null; gmBreathe.clock = clock; gmBreathe.sound = sndTick;
     document.addEventListener("keydown", key, true);
     document.addEventListener("visibilitychange", vis);
@@ -17784,6 +17839,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           + '<div class="co-st"><canvas role="img"></canvas><span class="co-load" hidden>Getting the picture\u2026</span><button type="button" class="co-turn" data-co="turn">' + ic("turn") + '<span></span></button><button type="button" class="co-more" data-co="more" hidden>+15 s rest</button><button type="button" class="co-more" data-co="hurt" hidden>It hurts</button></div>'
           + '<div class="co-say"><div class="co-cue"></div><div class="co-big"></div><div class="co-ph" aria-hidden="true"><i></i></div><div class="co-tip"></div><div class="co-ctl"><button type="button" data-co="prev" aria-label="Back to the start of this move">' + ic("prev") + '</button><button type="button" class="co-main" data-co="pause"></button><button type="button" data-co="next" aria-label="Skip to the next">' + ic("next") + '</button></div><div class="sr-only" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div></div>';
         cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; sndBtn(); go(true); o.focus();
+        // A remote, a mirror or a home hub may do these, and only these: starting and the safety ticks stay with the person (shared/things.js)
+        SXThings.offer("workout", { pause: function () { if (P && !q(".co-hurt")) go(!run); }, next: function () { if (P && !q(".co-hurt")) skip(1); }, back: function () { if (P && !q(".co-hurt")) skip(-1); }, hurt: function () { if (P && !q(".co-hurt")) hurt(); }, stop: close });
       }
       function sndBtn() { var b = q('[data-co="snd"]'); if (b) { b.innerHTML = ic(snd.mode); b.setAttribute("aria-label", "Sound: " + SND[snd.mode] + ". Tap to change"); } }
       function go(on) { if (run === on && !on) return; run = on; last = 0; var b = q('[data-co="pause"]'); if (b) { b.innerHTML = ic(on ? "pause" : "play"); b.setAttribute("aria-label", on ? "Pause" : "Go on"); } if (!on) snd.hush(); awake(on); if (P) paint(); loop(); }
@@ -17815,7 +17872,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         var bk = A.big + "|" + (A.of || (A.k === "work" ? "" : "seconds")); if (seen.big !== bk) { seen.big = bk; q(".co-big").innerHTML = esc(A.big) + "<small>" + esc(bk.split("|")[1]) + "</small>"; }
         q(".co-ph").style.visibility = A.ph === undefined ? "hidden" : "visible"; if (A.ph !== undefined) q(".co-ph i").style.transform = "scaleX(" + (A.u).toFixed(3) + ")";
         if (!seen.bars) seen.bars = [].slice.call(o.querySelectorAll(".co-bars i")); P.steps.filter(function (s) { return s.k === "work"; }).forEach(function (s, i) { var p = Math.max(0, Math.min(1, (t - s.at) / s.s)).toFixed(2); if (seen["b" + i] !== p) { seen["b" + i] = p; seen.bars[i].style.setProperty("--p", p); } });
-        figure(A);
+        figure(A); SXThings.tell("workout", { running: run, step: A.k, title: seen[".co-ttl b"], words: seen[".co-cue"], count: A.big, of: A.of || "", tip: A.tip, progress: Math.round(t / P.total * 100) });
       }
       function events() { while (P && evi < P.events.length && P.events[evi].t <= t) { var e = P.events[evi++]; if (t - e.t > 1.2) continue; if (e.say) snd.say(e.say); else snd.play(e.snd, e.d); if (e.snd === "go" && navigator.vibrate) try { navigator.vibrate(60); } catch (x) {} } }
       function tick(dt) { if (!P || !run) return; t = Math.min(P.total, t + dt); events(); paint(); }
@@ -17839,17 +17896,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       function week() { var d = SXBody.state((G(KEY, {}).log) || [], Date.now()); return d.days >= d.aim ? "Strength days this week: " + d.days + ". That is the week done; leave a day between them." : "Strength days this week: " + d.days + " of 2. Leave a day before the next."; }
       var counted = false;
       function finish() {
-        if (counted) return; counted = true; setTimeout(function () { if (C) snd.say("Done. Well done."); }, 900); var n = tally(), mm = Math.max(1, Math.round(t / 60)); run = false; awake(false); count(n); P = null; Object.keys(shots).forEach(free);
+        if (counted) return; counted = true; SXThings.withdraw("workout"); setTimeout(function () { if (C) snd.say("Done. Well done."); }, 900); var n = tally(), mm = Math.max(1, Math.round(t / 60)); run = false; awake(false); count(n); P = null; Object.keys(shots).forEach(free);
         o.innerHTML = '<div class="co-top"><span style="width:52px;height:52px"></span><div class="co-ttl"></div><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button></div><div class="co-home" style="justify-content:center"><h2>Done. That is your Move for today.</h2><p>' + n.m + (n.m === 1 ? " move" : " moves") + (n.r ? ", " + n.r + " repetitions" : "") + ", " + mm + (mm === 1 ? " minute" : " minutes") + '.</p><p>' + week() + '</p><p>How was it? The next one follows your answer.</p><div class="co-pick" role="group" aria-label="How was it"><button type="button" data-feel="1"><span>Easy<small>Two more of each next time</small></span></button><button type="button" data-feel="0"><span>Just right<small>The same next time</small></span></button><button type="button" data-feel="-1"><span>Too hard<small>Two fewer of each next time</small></span></button></div></div>';
         var f = q('[data-feel="0"]'); if (f) f.focus();
       }
       function close() {
         if (!C) return; C = null; var n = counted ? { m: 0 } : tally(); if (n.m) { counted = true; count(n); if (window.gmToast) gmToast(n.m + (n.m === 1 ? " move" : " moves") + " done. That counts for today."); }
-        run = false; if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); snd.end(); Object.keys(shots).forEach(free);
+        run = false; SXThings.withdraw("workout"); if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); snd.end(); Object.keys(shots).forEach(free);
         document.removeEventListener("keydown", key, true); document.removeEventListener("visibilitychange", vis); window.removeEventListener("popstate", pop); o.remove(); if (pushed) { pushed = false; try { history.back(); } catch (e) {} } if (back && back.focus) try { back.focus(); } catch (e) {}
       }
       function pop() { pushed = false; close(); }
-      function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } else if (P && e.key === " " && e.target === o) { e.preventDefault(); go(!run); } else if (e.key === "Tab") { var f = [].filter.call((o.querySelector(".co-hurt") || o).querySelectorAll("button,a"), function (b) { return !b.hidden && !b.disabled; }), a = document.activeElement; if (e.shiftKey && (a === f[0] || a === o)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
+      function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } else if (P && SXThings.key(e) && !(e.key === " " && e.target.closest && e.target.closest("button,a"))) { e.preventDefault(); if (!e.repeat) SXThings.ask("workout", SXThings.key(e)); } else if (e.key === "Tab") { var f = [].filter.call((o.querySelector(".co-hurt") || o).querySelectorAll("button,a"), function (b) { return !b.hidden && !b.disabled; }), a = document.activeElement; if (e.shiftKey && (a === f[0] || a === o)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
       function vis() { if (document.hidden && run) go(false); }
       o.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return; var hv = b.getAttribute("data-have"), as = b.getAttribute("data-ask");

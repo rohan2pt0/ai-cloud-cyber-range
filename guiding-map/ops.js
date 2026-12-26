@@ -9046,7 +9046,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     [].forEach.call(o.querySelectorAll("[data-snd]"), function (b) { b.addEventListener("click", function () { pick(b.getAttribute("data-snd")); }); });
 
     function paint() {
-      wd.textContent = PH[phase]; cd.textContent = count;
+      wd.textContent = PH[phase]; cd.textContent = count; SXThings.tell("breath", { running: true, step: "breath" + phase, title: "Box breathing", words: PH[phase], count: String(count) });   // a lamp or a mirror can breathe along
       var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (calm) return;
       var sc = phase === 0 ? 0.86 + (4 - count) * 0.045 : phase === 2 ? 1 - (4 - count) * 0.045 : (phase === 1 ? 1 : 0.86);
@@ -9067,7 +9067,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       document.removeEventListener("keydown", key, true);
       document.removeEventListener("visibilitychange", vis);
       var el = document.getElementById("gmBreathe"); if (el && el === o) el.parentNode.removeChild(el);
-      gmBreathe.close = null;
+      gmBreathe.close = null; SXThings.withdraw("breath");
       // a card's sea that this guide put to sleep wakes again
       try { var card = document.querySelector("details[open] [data-sx-sea]"); if (card && S && !driven) S.mount(card); } catch (e) {}
     }
@@ -9076,6 +9076,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (document.hidden) sndStop();
       else if (mode !== "off" && navigator.userActivation && navigator.userActivation.hasBeenActive) sndApply();
     }
+    SXThings.offer("breath", { stop: close });
     gmBreathe.timer = null; gmBreathe.step = step; gmBreathe.close = close; gmBreathe.audio = null; gmBreathe.clock = clock; gmBreathe.sound = sndTick;
     document.addEventListener("keydown", key, true);
     document.addEventListener("visibilitychange", vis);
@@ -9251,6 +9252,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           + '<div class="co-st"><canvas role="img"></canvas><span class="co-load" hidden>Getting the picture\u2026</span><button type="button" class="co-turn" data-co="turn">' + ic("turn") + '<span></span></button><button type="button" class="co-more" data-co="more" hidden>+15 s rest</button><button type="button" class="co-more" data-co="hurt" hidden>It hurts</button></div>'
           + '<div class="co-say"><div class="co-cue"></div><div class="co-big"></div><div class="co-ph" aria-hidden="true"><i></i></div><div class="co-tip"></div><div class="co-ctl"><button type="button" data-co="prev" aria-label="Back to the start of this move">' + ic("prev") + '</button><button type="button" class="co-main" data-co="pause"></button><button type="button" data-co="next" aria-label="Skip to the next">' + ic("next") + '</button></div><div class="sr-only" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div></div>';
         cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; sndBtn(); go(true); o.focus();
+        // A remote, a mirror or a home hub may do these, and only these: starting and the safety ticks stay with the person (shared/things.js)
+        SXThings.offer("workout", { pause: function () { if (P && !q(".co-hurt")) go(!run); }, next: function () { if (P && !q(".co-hurt")) skip(1); }, back: function () { if (P && !q(".co-hurt")) skip(-1); }, hurt: function () { if (P && !q(".co-hurt")) hurt(); }, stop: close });
       }
       function sndBtn() { var b = q('[data-co="snd"]'); if (b) { b.innerHTML = ic(snd.mode); b.setAttribute("aria-label", "Sound: " + SND[snd.mode] + ". Tap to change"); } }
       function go(on) { if (run === on && !on) return; run = on; last = 0; var b = q('[data-co="pause"]'); if (b) { b.innerHTML = ic(on ? "pause" : "play"); b.setAttribute("aria-label", on ? "Pause" : "Go on"); } if (!on) snd.hush(); awake(on); if (P) paint(); loop(); }
@@ -9282,7 +9285,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         var bk = A.big + "|" + (A.of || (A.k === "work" ? "" : "seconds")); if (seen.big !== bk) { seen.big = bk; q(".co-big").innerHTML = esc(A.big) + "<small>" + esc(bk.split("|")[1]) + "</small>"; }
         q(".co-ph").style.visibility = A.ph === undefined ? "hidden" : "visible"; if (A.ph !== undefined) q(".co-ph i").style.transform = "scaleX(" + (A.u).toFixed(3) + ")";
         if (!seen.bars) seen.bars = [].slice.call(o.querySelectorAll(".co-bars i")); P.steps.filter(function (s) { return s.k === "work"; }).forEach(function (s, i) { var p = Math.max(0, Math.min(1, (t - s.at) / s.s)).toFixed(2); if (seen["b" + i] !== p) { seen["b" + i] = p; seen.bars[i].style.setProperty("--p", p); } });
-        figure(A);
+        figure(A); SXThings.tell("workout", { running: run, step: A.k, title: seen[".co-ttl b"], words: seen[".co-cue"], count: A.big, of: A.of || "", tip: A.tip, progress: Math.round(t / P.total * 100) });
       }
       function events() { while (P && evi < P.events.length && P.events[evi].t <= t) { var e = P.events[evi++]; if (t - e.t > 1.2) continue; if (e.say) snd.say(e.say); else snd.play(e.snd, e.d); if (e.snd === "go" && navigator.vibrate) try { navigator.vibrate(60); } catch (x) {} } }
       function tick(dt) { if (!P || !run) return; t = Math.min(P.total, t + dt); events(); paint(); }
@@ -9306,17 +9309,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       function week() { var d = SXBody.state((G(KEY, {}).log) || [], Date.now()); return d.days >= d.aim ? "Strength days this week: " + d.days + ". That is the week done; leave a day between them." : "Strength days this week: " + d.days + " of 2. Leave a day before the next."; }
       var counted = false;
       function finish() {
-        if (counted) return; counted = true; setTimeout(function () { if (C) snd.say("Done. Well done."); }, 900); var n = tally(), mm = Math.max(1, Math.round(t / 60)); run = false; awake(false); count(n); P = null; Object.keys(shots).forEach(free);
+        if (counted) return; counted = true; SXThings.withdraw("workout"); setTimeout(function () { if (C) snd.say("Done. Well done."); }, 900); var n = tally(), mm = Math.max(1, Math.round(t / 60)); run = false; awake(false); count(n); P = null; Object.keys(shots).forEach(free);
         o.innerHTML = '<div class="co-top"><span style="width:52px;height:52px"></span><div class="co-ttl"></div><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button></div><div class="co-home" style="justify-content:center"><h2>Done. That is your Move for today.</h2><p>' + n.m + (n.m === 1 ? " move" : " moves") + (n.r ? ", " + n.r + " repetitions" : "") + ", " + mm + (mm === 1 ? " minute" : " minutes") + '.</p><p>' + week() + '</p><p>How was it? The next one follows your answer.</p><div class="co-pick" role="group" aria-label="How was it"><button type="button" data-feel="1"><span>Easy<small>Two more of each next time</small></span></button><button type="button" data-feel="0"><span>Just right<small>The same next time</small></span></button><button type="button" data-feel="-1"><span>Too hard<small>Two fewer of each next time</small></span></button></div></div>';
         var f = q('[data-feel="0"]'); if (f) f.focus();
       }
       function close() {
         if (!C) return; C = null; var n = counted ? { m: 0 } : tally(); if (n.m) { counted = true; count(n); if (window.gmToast) gmToast(n.m + (n.m === 1 ? " move" : " moves") + " done. That counts for today."); }
-        run = false; if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); snd.end(); Object.keys(shots).forEach(free);
+        run = false; SXThings.withdraw("workout"); if (raf) cancelAnimationFrame(raf); raf = 0; awake(false); snd.end(); Object.keys(shots).forEach(free);
         document.removeEventListener("keydown", key, true); document.removeEventListener("visibilitychange", vis); window.removeEventListener("popstate", pop); o.remove(); if (pushed) { pushed = false; try { history.back(); } catch (e) {} } if (back && back.focus) try { back.focus(); } catch (e) {}
       }
       function pop() { pushed = false; close(); }
-      function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } else if (P && e.key === " " && e.target === o) { e.preventDefault(); go(!run); } else if (e.key === "Tab") { var f = [].filter.call((o.querySelector(".co-hurt") || o).querySelectorAll("button,a"), function (b) { return !b.hidden && !b.disabled; }), a = document.activeElement; if (e.shiftKey && (a === f[0] || a === o)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
+      function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } else if (P && SXThings.key(e) && !(e.key === " " && e.target.closest && e.target.closest("button,a"))) { e.preventDefault(); if (!e.repeat) SXThings.ask("workout", SXThings.key(e)); } else if (e.key === "Tab") { var f = [].filter.call((o.querySelector(".co-hurt") || o).querySelectorAll("button,a"), function (b) { return !b.hidden && !b.disabled; }), a = document.activeElement; if (e.shiftKey && (a === f[0] || a === o)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
       function vis() { if (document.hidden && run) go(false); }
       o.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return; var hv = b.getAttribute("data-have"), as = b.getAttribute("data-ask");
