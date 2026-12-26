@@ -936,7 +936,7 @@ for the versioning and release policy.
 - **Command Center over Tailscale:** opened at `https://<laptop>.<tailnet>.ts.net`, its cards linked to `https://chat.securax.localhost/` and similar names that only exist on the laptop. They now use the Tailscale name (Chat on `:10000`), hide Private Docs and Automation (not published over Tailscale), and read the gateway status from the same address (`/version` added to the app's proxy).
 - **`./securax sync-link` prints a laptop link and a phone link** (the Tailscale name, found automatically). Both use the app's own address for sync (`/sync`), so one tap per device restores your data after any update, new browser or new phone, with no forms. Previously the link pointed at port 8089, which phones cannot reach.
 ### Added
-- **Laptop runbook** (`docs/get-started/laptop-runbook.md`): one page for one-time setup, the daily commands, sync, which address to use where (and the NordVPN caveat), what Chat keeps across updates, the website on cyberbaba.org, the build loop, and the business steps.
+- **Laptop runbook** (`docs/get-started/laptop-runbook.md`): one page for one-time setup, the daily commands, sync, which address to use where (and the NordVPN caveat), what Chat keeps across updates, the website on your-domain.example, the build loop, and the business steps.
 ### Security
 - **`./securax up` now replaces an empty or placeholder sync token** (`change-me…` from older `.env` templates) with a strong random one. A known placeholder would have let anyone who can reach the sync service read and write your data; before, it also blocked setting up cross-device sync.
 ### Added
@@ -968,14 +968,14 @@ for the versioning and release policy.
   - The consumer page moved to `/personal/` (SecuRAX Personal).
 - **Low-profile publishing:** `tools/publish-clean.sh <org>` makes a fresh, history-free copy under a brand organisation, rewrites links and code owners, leaves itself out, and refuses to publish while personal identifiers remain. The sweep removed a personal e-mail from a Terraform example, owner tags, a sample user name and the laptop name.
 - **Doc 61:** run SecuRAX as a business. It covers identity layers, conflicts to avoid, the entity choice (OPC/LLP), GST and LUT, Razorpay for India, a merchant of record for global sales, and the first 90 days.
-- **Product site for cyberbaba.org** (`website/`), written for anyone with something worth protecting:
+- **Product site for your-domain.example** (`website/`), written for anyone with something worth protecting:
   - The promise: *"Your private superintelligence"*, for the 1% who own their AI, with the 1% club hook (1.01^365 ≈ 37.8).
   - Who it is for, person-agnostic: individuals and families, founders, creators and public figures, professionals, organisations, governments. Then three pillars (Private, Guarded, Provable).
   - A **real guardrail demo**: the actual output of SecuRAX's rails blocking a prompt injection (OWASP LLM01, MITRE ATLAS) and redacting PAN, card and mobile.
   - A product tour with real screenshots (Today on a phone, the Money Map, the status-light roadmap), three-step setup, who it is for, proof numbers, compliance stated as "mapped, not certified", Community / Professional / Enterprise pricing, and an executive FAQ.
   - Static and responsive (no horizontal scroll at 390 px), WebP screenshots of 58–77 KB, and security headers in `website/_headers`.
   - `website/build.sh` builds the site with the docs at `/docs/` for Cloudflare Pages.
-- **Doc 60:** how to go live on cyberbaba.org with Cloudflare Pages (custom domain, Full (strict) TLS, free Email Routing for hello@), and how to move all development to the SecuRAX build agent (`autobuild` / `opencode` with free models, the same gates, main protected by CI), with the next builds queued as ready tasks.
+- **Doc 60:** how to go live on your-domain.example with Cloudflare Pages (custom domain, Full (strict) TLS, free Email Routing for hello@), and how to move all development to the SecuRAX build agent (`autobuild` / `opencode` with free models, the same gates, main protected by CI), with the next builds queued as ready tasks.
 ### Fixed
 - **A broken workflow file ran no checks at all.** A step name with a colon made the main CI workflow invalid, so GitHub skipped it without a red mark. It is fixed, and a new test fails when any workflow does not parse.
 - **Life OS: the new Inbox tab crowded calm mode and the phone bar (six tabs).** Both are five again: Today, Inbox, Ask, Life Map, Money (phone: Today, Inbox, Goals, Ask) plus More, which now holds Ops. CI also ran only 6 of the 20 Life OS test files; it now runs them all.

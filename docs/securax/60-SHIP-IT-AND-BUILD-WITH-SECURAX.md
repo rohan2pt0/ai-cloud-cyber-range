@@ -1,4 +1,4 @@
-# 60 · Ship it on cyberbaba.org, and build SecuRAX with SecuRAX
+# 60 · Ship it on your-domain.example, and build SecuRAX with SecuRAX
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
 > **Status: 🟡 Partly built.** The site, its build, the build loop and the regulator watch exist; going live needs your Cloudflare Pages setup, and the other queued builds are not done. [What the lights mean](../index.md#the-status-lights)
@@ -7,15 +7,15 @@
 Two things happen in this guide. The product site and the documentation go live on **your own domain**. Then all further
 development moves to the **SecuRAX build agent on your laptop**, so you no longer need a paid coding subscription.
 
-## 1. The product site on cyberbaba.org
+## 1. The product site on your-domain.example
 
 **Approach: Cloudflare Pages.** Your domain's DNS is already on Cloudflare, so Pages is the shortest path: free, global,
 automatic HTTPS, rebuilt on every merge to `main`, and no server to patch. One project serves both:
 
 | Address | What | Source in the repo |
 |---|---|---|
-| `https://cyberbaba.org/` | the product site (Mattermost-style: hero, proof, platform, deploy, security, editions, FAQ) | `website/index.html` |
-| `https://cyberbaba.org/docs/` | this documentation | `docs/` + `mkdocs.yml` |
+| `https://your-domain.example/` | the product site (Mattermost-style: hero, proof, platform, deploy, security, editions, FAQ) | `website/index.html` |
+| `https://your-domain.example/docs/` | this documentation | `docs/` + `mkdocs.yml` |
 
 **Never publish the estate itself** (chat, gateway, app) on this domain. It stays on your machines, behind Tailscale.
 
@@ -33,7 +33,7 @@ automatic HTTPS, rebuilt on every merge to `main`, and no server to patch. One p
     | Environment variable | `PYTHON_VERSION` = `3.12` |
 
 3. **Save and Deploy.** The first build takes about 2 minutes. You get a `*.pages.dev` address to check first.
-4. **Custom domains → Set up a custom domain → `cyberbaba.org`**, then add `www.cyberbaba.org` too. Cloudflare creates the
+4. **Custom domains → Set up a custom domain → `your-domain.example`**, then add `www.your-domain.example` too. Cloudflare creates the
    DNS records itself, because the zone is already there.
 5. **SSL/TLS → Overview: Full (strict).** Under **Edge Certificates**, turn on **Always Use HTTPS** and **HSTS**. The site
    already sends HSTS, and other security headers, from `website/_headers`.

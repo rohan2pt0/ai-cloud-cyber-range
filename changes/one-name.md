@@ -1,0 +1,1 @@
+**A new mark, and no name in public.** The app, its phone icon, the website and the notifications carry one mark: the person of light under the golden shield. No public page links to the code or names its owner any more (`CODE_PUBLIC=no` in `brand.env`; `tools/owner_words.py` stops a build that would), and the site's address is securax.pages.dev
