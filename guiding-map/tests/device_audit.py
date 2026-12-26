@@ -127,7 +127,10 @@ def main() -> int:
                 phone = bool(desc.get("is_mobile")) and desc["viewport"]["width"] < 600
                 if ENGINE == "chromium" and phone and not lock:   # as an installed iPhone app: the clock and the notch take the top 59 pixels
                     ctx.new_cdp_session(pg).send("Emulation.setSafeAreaInsetsOverride", {"insets": {"top": 59, "bottom": 34}})
-                    pg.wait_for_timeout(80)
+                    try:   # the page has the insets when its own style says so, however busy the machine is
+                        pg.wait_for_function("() => { const e = document.createElement('i'); e.style.cssText = 'position:fixed;padding-top:env(safe-area-inset-top)'; document.body.append(e); const v = parseFloat(getComputedStyle(e).paddingTop); e.remove(); return v === 59; }", timeout=5000)
+                    except Exception:
+                        errs.append("the safe area was never applied, so the notch was not checked")
                     under = pg.evaluate(NOTCH)
                     ctx.new_cdp_session(pg).send("Emulation.setSafeAreaInsetsOverride", {"insets": {}})
                     pg.wait_for_timeout(80)
