@@ -50,3 +50,33 @@ def test_workflow_runs_on_every_pr_with_read_only_checks():
     assert wf["permissions"] == {"checks": "read", "contents": "read"}
     job = wf["jobs"]["all-green"]
     assert any("tools/all_green.py --self all-green" in (s.get("run") or "") for s in job["steps"])
+
+
+def test_the_gate_never_waits_for_its_own_waiters():
+    assert ag.verdict([run("wait 1"), run("wait 2", "in_progress", None), run("tests")], "all-green")[0] == "green"
+    assert ag.verdict([run("wait 1", conclusion="failure"), run("tests")], "all-green")[0] == "green"
+    assert ag.verdict([run("wait 1")], "all-green")[0] == "wait", "waiters alone are not a check"
+
+
+def test_a_waiter_judges_nothing_and_says_whether_the_rest_has_finished(monkeypatch, tmp_path):
+    for k, v in (("GITHUB_REPOSITORY", "o/r"), ("ALL_GREEN_SHA", "a"), ("GITHUB_TOKEN", "t"), ("GITHUB_OUTPUT", str(tmp_path / "o"))):
+        monkeypatch.setenv(k, v)
+    for runs, done in (([run("tests", conclusion="failure")], "yes"), ([run("tests", "in_progress", None)], "no"), ([run("tests")], "yes")):
+        (tmp_path / "o").write_text("")
+        monkeypatch.setattr(ag, "fetch", lambda *a, runs=runs: runs)
+        assert ag.main(["--wait-only", "--timeout", "1", "--every", "0", "--settle", "0"]) == 0
+        assert (tmp_path / "o").read_text() == f"done={done}\n"
+    assert ag.main(["--timeout", "1", "--every", "0", "--settle", "0"]) == 0
+    monkeypatch.setattr(ag, "fetch", lambda *a: [run("tests", conclusion="failure")])
+    assert ag.main(["--timeout", "1"]) == 1, "the gate itself still judges"
+
+
+def test_the_gate_always_runs_after_the_waiters():
+    jobs = yaml.safe_load((ROOT / ".github/workflows/all-green.yml").read_text())["jobs"]
+    waits = [j for j in jobs if j != "all-green"]
+    gate = jobs["all-green"]
+    assert gate["needs"] == waits and gate["if"] == "always()", "a skipped required check counts as passed"
+    for j in waits:
+        assert jobs[j]["name"].startswith(ag.WAITER) and jobs[j]["runs-on"] == "ubuntu-slim" and jobs[j]["timeout-minutes"] < 15
+        assert "--wait-only" in jobs[j]["steps"][-1]["run"]
+    assert "--wait-only" not in gate["steps"][-1]["run"] and "|| 180" in gate["steps"][-1]["run"], "no waiter, no shortcut"
