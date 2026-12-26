@@ -1,0 +1,1 @@
+Your resume now gets marks out of 100, and every loss names the line, says what to change and how, and is fixed right there; stock phrases that read like AI writing are quoted, and it can be compared with one job post. Today, Threats in the news and Insights lose the yellow boxes, the red labels and the jargon, and every card keeps the same margin.
