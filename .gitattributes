@@ -15,3 +15,4 @@
 *.traineddata.gz binary
 # The calendar feed keeps the CRLF line ends the iCalendar standard (RFC 5545) asks for.
 guiding-map/calendar.ics -text
+*.webp binary

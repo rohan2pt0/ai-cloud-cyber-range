@@ -8863,7 +8863,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
      It does one repetition when it comes into view, then rests; Watch plays the whole set; under reduced motion it stands still. */
   var MOVES = {
     pushup: { w: 640, h: 400, n: 22, feel: "chest, front of the shoulders, back of the arms" }, row: { w: 640, h: 560, n: 22, feel: "upper back, sides of the back, front of the arms" },
-    squat: { w: 520, h: 720, n: 22, feel: "front of the thighs, seat" }, press: { w: 520, h: 720, n: 22, feel: "chest, front of the shoulders, back of the arms" },
+    squat: { w: 520, h: 720, n: 22, feel: "front of the thighs, glutes" }, press: { w: 520, h: 720, n: 22, feel: "chest, front of the shoulders, back of the arms" },
     plank: { w: 640, h: 400, n: 6, feel: "stomach and sides" }
   };
   window.gmMoves = MOVES;

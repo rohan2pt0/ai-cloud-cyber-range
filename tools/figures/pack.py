@@ -23,5 +23,5 @@ for ex in ("pushup", "row", "squat", "press", "plank"):
         shadow = np.where(lum < 8, fade, 1)  # only the shadow fades; the body and the band stay whole
         a[..., 3] *= shadow
         sheet.paste(Image.fromarray(a.astype("uint8")), ((i % 4) * w, (i // 4) * h))
-    sheet.save(out / (ex + ".webp"), quality=80, method=6, alpha_quality=80)
+    sheet.save(out / (ex + ".webp"), quality=76, method=6, alpha_quality=75)
     print(ex, len(fs), sheet.size, (out / (ex + ".webp")).stat().st_size // 1024, "KB")
