@@ -9821,7 +9821,10 @@
     }
   };
   window.gmNavGo = function (id) { _navMore = false; goTab(id); };
-  window.gmMoreAll = function (o) { if ((G("gm_more_all", true) !== false) !== !!o) S_("gm_more_all", !!o); };   // drawing it open also reports a toggle: only a real change is kept
+  window.gmMoreAll = function (o, el) {   // drawn open, the browser reports a toggle nobody made: that first one is not a choice, so it is not saved
+    var drawn = el && el.getAttribute("data-drawn"); if (el) el.removeAttribute("data-drawn");
+    if (!(drawn && o)) S_("gm_more_all", !!o);
+  };
   // One switch, kept, and reversible from the menu: simple (three doors, a short Today) or everything.
   window.gmSimple = function (on) { S_("gm_simple", !!on); _navMore = false; renderAll(); if (typeof gmToast === "function") gmToast(on ? "Back to simple: the essentials only." : "Everything is shown. Menu \u2192 More \u2192 Back to simple returns to the essentials."); };
   function navCSS() {
@@ -10091,7 +10094,7 @@
       if (personal) S_("gm_more_order", { w: wk, s: lmSig(), f: mine, o: known ? known : active.map(function (t) { return t[0]; }) });
       else if (!known) S_("gm_more_order", { w: wk, o: active.map(function (t) { return t[0]; }) });
       resting.sort(function (a, b) { var ua = useOf(a), ub = useOf(b); return ua.l < ub.l ? 1 : ua.l > ub.l ? -1 : 0; });
-      sh += '<details class="gm-more-all"' + (restOpen ? " open" : "") + ' ontoggle="gmMoreAll(this.open)"><summary>Everything else (' + rest.length + ')</summary>';
+      sh += '<details class="gm-more-all"' + (restOpen ? ' open data-drawn="1"' : "") + ' ontoggle="gmMoreAll(this.open,this)"><summary>Everything else (' + rest.length + ')</summary>';
       // Grouped by life area, each under a short plain heading; inside a group the doors keep their order of use.
       var grouped = {};
       MORE_GROUPS.forEach(function (g) {
