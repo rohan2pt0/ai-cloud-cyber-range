@@ -11,6 +11,7 @@ on:
     types: [completed]
   schedule:
     - cron: "*/10 * * * *"
+    - cron: "7 3,9,15 * * *"     # the only times it runs on a private repository, where every run is billed as a whole minute
   workflow_dispatch:
     inputs:
       dry:
@@ -29,6 +30,7 @@ concurrency:
 
 jobs:
   merge:
+    if: github.event.repository.private != true || github.event.schedule == '7 3,9,15 * * *' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -36,6 +38,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
+      - run: echo "private=${{ github.event.repository.private }} schedule=${{ github.event.schedule }}"   # shows that a scheduled run knows it too
       - name: Merge every green PR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

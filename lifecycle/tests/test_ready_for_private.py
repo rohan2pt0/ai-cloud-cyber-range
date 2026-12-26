@@ -84,3 +84,16 @@ def test_a_private_repository_never_ends_up_with_half_a_release():
         first = yaml.safe_load((WF / name).read_text("utf-8"))["jobs"][job]["steps"][0]
         assert ".private" in first["run"] and "exit 1" in first["run"], name
         assert "Nothing was tagged or published" in first["run"], "it says what happened"
+
+
+def test_the_small_frequent_runs_rest_when_private_and_never_while_public():
+    """A run every ten minutes and one every hour are each billed as whole minutes: alone they would spend twice the month's allowance."""
+    for name, jobs, lean in (("merge-green.yml", ["merge"], "7 3,9,15 * * *"), ("dispatch.yml", ["health", "act", "rung0"], "47 4 * * *")):
+        w, on = _load(name)
+        assert lean in [c["cron"] for c in on["schedule"]] and len(on["schedule"]) == 2, name
+        for j in jobs:
+            cond = w["jobs"][j]["if"]
+            assert "github.event.repository.private != true || " in cond and f"github.event.schedule == '{lean}'" in cond, (name, j)
+            assert "github.event_name == 'workflow_dispatch'" in cond, "a build that just ended still starts the next one"
+    ios = _load("store-apps.yml")
+    assert "github.event.repository.private != true" in ios[0]["jobs"]["ios"]["if"] and ios[1]["schedule"], "the Mac build stays monthly"
