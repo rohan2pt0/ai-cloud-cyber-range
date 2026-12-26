@@ -15,6 +15,7 @@ name: dispatch
 on:
   schedule:
     - cron: "17 * * * *"
+    - cron: "47 4 * * *"         # the only time it runs on a private repository, where every run is billed
   workflow_run:
     workflows: [autobuild]
     types: [completed]
@@ -38,6 +39,7 @@ concurrency:
 
 jobs:
   health:
+    if: github.event.repository.private != true || github.event.schedule == '47 4 * * *' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -58,7 +60,7 @@ jobs:
 
   act:
     needs: health
-    if: always()
+    if: always() && (github.event.repository.private != true || github.event.schedule == '47 4 * * *' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -91,7 +93,7 @@ jobs:
           else gh api -X POST "repos/$GITHUB_REPOSITORY/issues" -f title="Claude round: strong tier, briefs and reviews" -f "labels[]=claude-round" -F body=@"${DISPATCH_OUT%.json}.md" >/dev/null; fi
 
   rung0:
-    if: github.event_name != 'workflow_run'      # the hourly run is enough for the sync scripts
+    if: github.event_name != 'workflow_run' && (github.event.repository.private != true || github.event.schedule == '47 4 * * *' || github.event_name == 'workflow_dispatch')      # the hourly run is enough for the sync scripts
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
