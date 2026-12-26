@@ -368,7 +368,7 @@ var d=document.createElement("div");d.id="gmOpen";d.setAttribute("role","img");d
 var say="",esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})};
 try{var nt=(JSON.parse(localStorage.getItem("gm_thoughts"))||{}).next;if(nt&&nt.text&&nt.text.length<=90&&localStorage.getItem("gm_thought_off")!=="true")say='<span class="say">'+esc(nt.text)+"<small>"+esc(nt.who)+"</small></span>"}catch(e){}
 var word="Guiding Map".split("").map(function(c,n,all){var o=(n/(all.length-1)*2-1).toFixed(2);return'<i style="--o:'+o+";--a:"+Math.abs(o)+'">'+c+"</i>"}).join("");
-d.innerHTML='<div class="v"><i class="night"></i><i class="glow"></i><i class="dawn"></i><b class="ray"></b><b class="beat"></b><b class="sun"></b></div><video class="film" muted playsinline disablepictureinpicture tabindex="-1" preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><div class="name"><span class="word">'+word+'</span><span class="hi">'+hi+'</span><div class="pts">'+p+'</div></div>';
+d.innerHTML='<div class="v"><i class="night"></i><i class="glow"></i><i class="dawn"></i><b class="ray"></b><b class="beat"></b><b class="sun"></b></div><video class="film" muted playsinline disablepictureinpicture tabindex="-1" preload="auto" poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video><div class="name"><span class="word">'+word+'</span><span class="hi">'+hi+'</span><div class="pts">'+p+'</div>'+say+'</div>';
 var R=document.documentElement,gone=false,risen=false,still=false;
 try{still=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
 // the phone's bars take the colour of the night while the scene plays
