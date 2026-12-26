@@ -3,6 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <script id="gmVaultJs">
+/* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
+   Runs before anything else in the page, because everything else assumes there is somewhere to write.
+
+   1. No storage at all (the browser blocks it for this site): the app used to be a blank page. It now runs on a copy in memory, and says so.
+   2. Storage full: what can be made again goes first, in the order of SPARE; the person's own entry is saved in the space. Only when that is
+      not enough does the app say "not saved" (ops.js), and with the app lock on it says it too, where it used to stay silent.
+   3. Storage kept: once there is a life in it, the browser is asked not to clear it.
+   4. Sizing: how full, how fast it grows, and when it would run out, in SXKeep.view(), from one reading a week.
+   Nothing here deletes a person's own entry. Held by tests/test_keep.js. */
+(function () {
+  "use strict";
+  if (typeof window === "undefined" || window.SXKeep) return;
+  var K = window.SXKeep = { blocked: false };
+  // Made again by itself, or a second copy: safe to lose, the largest and least useful first.
+  K.SPARE = ["gm_undo", "gm_estate_feed", "gm_on_cache", "gm_ms_cache"];
+
+  function Memory() {   // the same shape as localStorage, for this visit only
+    var m = {}, has = function (k) { return Object.prototype.hasOwnProperty.call(m, k); };
+    var api = { getItem: function (k) { k = String(k); return has(k) ? m[k] : null; }, setItem: function (k, v) { m[String(k)] = String(v); }, removeItem: function (k) { delete m[String(k)]; }, clear: function () { m = {}; }, key: function (i) { var a = Object.keys(m); return i >= 0 && i < a.length ? a[i] : null; } };
+    return new Proxy(api, {
+      get: function (t, k) { return k === "length" ? Object.keys(m).length : Object.prototype.hasOwnProperty.call(t, k) ? t[k] : has(k) ? m[k] : undefined; },
+      set: function (t, k, v) { m[String(k)] = String(v); return true; }, deleteProperty: function (t, k) { delete m[k]; return true; },
+      has: function (t, k) { return k in t || has(k); }, ownKeys: function () { return Object.keys(m); },
+      getOwnPropertyDescriptor: function (t, k) { return has(k) ? { value: m[k], writable: true, enumerable: true, configurable: true } : undefined; } });
+  }
+  function dead(name) { try { return !window[name]; } catch (e) { return true; } }
+  ["localStorage", "sessionStorage"].forEach(function (n) {
+    if (!dead(n)) return; if (n === "localStorage") K.blocked = true;
+    try { Object.defineProperty(window, n, { configurable: true, value: Memory() }); } catch (e) {}
+  });
+
+  K.isFull = function (e) { return !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22 || e.code === 1014); };
+  // Try; if there is no room, let go of one spare thing at a time and try again. Throws only when nothing spare is left.
+  K.put = function (set, remove, has, k, v) {
+    try { return set(k, v); } catch (e) {
+      if (!K.isFull(e)) throw e; var err = e;
+      for (var i = 0; i < K.SPARE.length; i++) { var s = K.SPARE[i]; if (s === k || !has(s)) continue; remove(s); K.freed = (K.freed || 0) + 1; try { return set(k, v); } catch (x) { err = x; } }
+      throw err;
+    }
+  };
+
+  // Asked once a visit, and only when there is something to protect. Firefox shows a question for this, so there only in the installed app.
+  K.protect = function () {
+    try { var st = navigator.storage; if (K.asked || K.blocked || !st || !st.persist) return Promise.resolve(false); K.asked = true;
+      var own = !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches); if (/Firefox\//.test(navigator.userAgent) && !own) return Promise.resolve(false);
+      return st.persisted().then(function (p) { return p || st.persist(); }).catch(function () { return false; }); } catch (e) { return Promise.resolve(false); }
+  };
+
+  // ── Sizing. Browsers count letters, about five million; Safari keeps two bytes for each, so about half as many. ──
+  K.limit = function (ua) { ua = ua || ""; return /Safari\//.test(ua) && !/Chrome|Chromium|Android/.test(ua) || /iPhone|iPad/.test(ua) ? 2600000 : 5200000; };
+  // points: [{d: day number, n: letters}] → what is used, and in how many days it is full. The middle slope, so one odd week cannot fool it. Pure.
+  K.forecast = function (points, used, limit) {
+    var s = []; points.forEach(function (a, i) { points.slice(i + 1).forEach(function (b) { if (b.d - a.d >= 7) s.push((b.n - a.n) / (b.d - a.d)); }); }); s.sort(function (x, y) { return x - y; });
+    var per = points.length >= 4 && s.length ? s[s.length >> 1] : null, days = per !== null && per > 0 ? Math.max(0, Math.floor((limit - used) / per)) : null;
+    return { used: used, limit: limit, pct: Math.min(100, Math.round(used / limit * 100)), perDay: per, days: days, learning: per === null, level: used / limit > 0.9 || (days !== null && days < 30) ? "act" : used / limit > 0.7 || (days !== null && days < 120) ? "soon" : "fine" };
+  };
+  K.view = function (now) {
+    var n = 0, ls = window.localStorage, d = Math.floor((now || Date.now()) / 864e5), h = []; for (var i = 0; i < ls.length; i++) { var k = ls.key(i); if (K.SPARE.indexOf(k) < 0) n += k.length + (ls.getItem(k) || "").length; }
+    try { h = JSON.parse(ls.getItem("gm_private_size")); } catch (e) {} if (!Array.isArray(h)) h = []; h = h.filter(function (x) { return x && x.d >= 0 && x.n >= 0 && x.d <= d; });
+    if (!h.length || d - h[h.length - 1].d >= 7) { h = h.concat([{ d: d, n: n }]).slice(-26); try { ls.setItem("gm_private_size", JSON.stringify(h)); } catch (e) {} }
+    return K.forecast(h, n, K.limit(navigator.userAgent));
+  };
+
+  // Said once, at the top, and it can be closed. Built by hand: at this moment nothing else may be working.
+  if (K.blocked && typeof document !== "undefined") {
+    var tell = function () {
+      if (document.getElementById("sxKeepBar") || !document.body) return; var b = document.createElement("div"), t = document.createElement("span"), x = document.createElement("button"); b.id = "sxKeepBar"; b.setAttribute("role", "alert");
+      b.style.cssText = "position:relative;z-index:9997;display:flex;gap:12px;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:#5c3b00;color:#fff;font-size:16px;line-height:1.4";
+      t.textContent = "This browser is not letting the app save. You can look around, but what you enter will be gone when you close it. Allow site data for this page, then open it again."; t.style.flex = "1"; x.type = "button"; x.textContent = "Close"; x.style.cssText = "min-height:44px;min-width:64px;border:0;border-radius:22px;background:#fff;color:#3a2500;font:inherit;font-weight:600"; x.addEventListener("click", function () { b.remove(); });
+      b.appendChild(t); b.appendChild(x); document.body.insertBefore(b, document.body.firstChild);
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tell); else tell();
+  }
+})();
 /* SXSeal: the estate's ONE crypto helper (reuse-first; queue app-lock (b); threat models lifeos-vault, kit-lock, kit-backup).
    The Life OS sealed store (vault.js) and every kit app (kit/core.js: its lock and its backup file) seal and open with these
    functions and keep no private copy. AES-GCM with a fresh random 12-byte IV for every seal; keys come from the device
@@ -86,7 +160,7 @@
 (function () {
   if (window.GMVault) return;
   var LS = null; try { LS = window.localStorage; } catch (e) { return; }
-  if (!LS || !window.Storage) return;
+  if (!LS || !window.Storage || (window.SXKeep && window.SXKeep.blocked)) return;   // nothing is kept on this visit, so there is nothing to seal
   var P = Storage.prototype, LEN = Object.getOwnPropertyDescriptor(P, "length");
   var raw = { get: P.getItem, set: P.setItem, rem: P.removeItem, key: P.key, clear: P.clear, len: LEN && LEN.get };
   var REC = "gm_vault", TAG = "gmv1:", HAND = "gmvault1:", INFO = "securax-lifeos-vault-v1";
@@ -127,7 +201,10 @@
   function later(k, v) {
     var n = VER[k] = (VER[k] || 0) + 1;
     WQ = WQ.then(function () { return DK; }).then(function (key) { return seal(key, v, k); }).then(function (c) {
-      if (VER[k] === n && mode === "open") { try { rset(k, c); } catch (e) {} }
+      if (VER[k] === n && mode === "open") {
+        var put = function () { rset(k, c); }, K = window.SXKeep;
+        try { if (K) K.put(put, rrem, function (s) { return rget(s) !== null; }, k, c); else put(); } catch (e) { if (window.gmNoRoom) window.gmNoRoom(); }   // the lock is on and the phone is full: say it, never lose it silently
+      }
     }).catch(function () {});
   }
   function visible() {
@@ -9207,13 +9284,20 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function touch(k) { var m = meta(); m[k] = nowSrv(); S_("gm_meta", m); }
   var _set0 = localStorage.setItem.bind(localStorage);
   function _set(k, v) {
-    try { _set0(k, v); } catch (e) {
+    try { if (window.SXKeep) SXKeep.put(_set0, function (s) { localStorage.removeItem(s); }, function (s) { return localStorage.getItem(s) !== null; }, k, v); else _set0(k, v); } catch (e) {
       // Quota exhausted. Silent failure here would mean the user keeps
       // typing into a form that is no longer saving anything.
-      alert("This device is out of storage, so that change was NOT saved.\n\nOps tab \u2192 System health \u2192 Save encrypted backup, then remove old data.");
-      throw e;
+      gmNoRoom(); throw e;
     }
   }
+  var toldFull = 0;
+  function gmNoRoom() {   // once a minute at most: a warning on every key press is no warning
+    if (Date.now() - toldFull < 60000) return; toldFull = Date.now();
+    alert("This device is out of storage, so that change was NOT saved.\n\nOps tab \u2192 System health \u2192 Save encrypted backup, then remove old data.");
+  }
+  window.gmNoRoom = gmNoRoom;
+  // Once there is a life in it, ask the browser never to clear it by itself; and take the week's size reading.
+  setTimeout(function () { try { if (window.SXKeep && !SXKeep.blocked && ((window.P && !P.example) || Object.keys((S && S.daily) || {}).length)) { SXKeep.protect(); SXKeep.view(); } } catch (e) {} }, 8000);
   var pushTimer = null, odTimer = null;
   // Every save passes here. Hook the prototype, never localStorage.setItem itself: by the web standard that assignment only
   // stores a key named "setItem" in some browsers, so there sync would stop without a word (2026-12-24).
@@ -16447,9 +16531,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
 
     // Storage
-    if (kb > 4000) row(false, "Storage is nearly full (" + kb + " KB)",
-      "Browsers cap this around 5 MB. Export a backup, then trim the oldest After-Action Reviews.");
-    else row(true, "Storage " + kb + " KB used", "Comfortable. Browsers allow roughly 5,000 KB.");
+    var sz = window.SXKeep ? SXKeep.view() : { level: kb > 4000 ? "act" : "fine", pct: Math.round(kb / 50), days: null, learning: true };
+    var when = sz.days === null ? (sz.learning ? "It is still learning how fast yours grows." : "It is not growing.") : sz.days > 3650 ? "At this pace it lasts more than ten years." : "At this pace it is full in about " + (sz.days > 700 ? Math.round(sz.days / 365) + " years" : sz.days > 60 ? Math.round(sz.days / 30) + " months" : sz.days + " days") + ".";
+    if (window.SXKeep && SXKeep.blocked) row(false, "This browser is not letting the app save", "Allow site data for this page, then open it again. Until then nothing you enter is kept.");
+    else row(sz.level === "fine" ? true : sz.level === "soon" ? null : false, "Storage " + sz.pct + "% full (" + kb + " KB)", when + (sz.level === "fine" ? "" : " Save a backup, then trim the oldest After-Action Reviews.") + " When space runs out, copies the app can make again go first, never your own entries.");
+
+    // A record that could not be read was set aside, never deleted (load() in the app code). Say so, with the way back.
+    var qz = G("gm_quarantine", {}), qk = Object.keys(qz); if (qk.length) row(null, qk.length === 1 ? "One damaged record was set aside" : qk.length + " damaged records were set aside", "Nothing was deleted. Restore your last backup to get back what is missing, and keep the damaged copy in case it is needed.",
+      '<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" data-gm="gmImportNow">Restore a backup</button><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmDamagedSave">Save the damaged copy</button></div>');
 
     // OneDrive backups (slice 2): the same state as the Microsoft 365 card, so the two never disagree
     if (msCfg()) { var bv = gmBkView(); row(bv.tone, bv.title + " (" + bv.word.toLowerCase() + ")", bv.line + (bv.proven ? " " + bv.proven : ""), '<div style="margin-top:6px">' + bkBtn(bv) + '</div>'); }
@@ -16520,6 +16609,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + bkOpt("gmExportPlain()", "Readable copy", "To move data into another tool. Readable by anyone who gets the file.")
       + '</details>';
   }
+  window.gmDamagedSave = function () { var a = document.createElement("a"), u = URL.createObjectURL(new Blob([localStorage.getItem("gm_quarantine") || "{}"], { type: "application/json" })); a.href = u; a.download = "guiding-map-damaged-copy.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); };
   function bkOpt(fn, label, why) {
     return '<div style="padding:8px 0;border-bottom:1px solid var(--border)"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="' + fn + '">' + label + '</button>'
       + '<div style="font-size:11.5px;color:var(--muted);margin-top:4px">' + why + '</div></div>';

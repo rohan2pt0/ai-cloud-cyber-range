@@ -3,13 +3,13 @@
  "conditions": {
   "about": "How the estate reads its own conditions, honestly and locally — no telemetry leaves the box.",
   "signals": {
-   "nodes": "how many reference/sync nodes are live (governance/resilience.py reference; 1 = a lone amoeba)",
+   "nodes": "this machine plus every other one that answered sync in the last two days (governance/resilience.py health record; 1 = a lone amoeba)",
    "gateway": "a model gateway is configured (GATEWAY_URL) — the estate can think, not only react",
    "fleet_server": "a Velociraptor/endpoint server is configured (a standing organism, not a one-off collector)",
    "internal_mirror": "an internal tool/registry mirror is set (SECURAX_HUNT_MIRROR) — mass deployment without vendor egress",
    "teams": "more than one team/tenant uses the estate (platform tenancy in use)", "users": "active installs of the public apps, read from the store consoles (no telemetry): over 100,000 calls for the population stage", "sovereign_tier": "a family has chosen the paid private node (their own hardware or a dedicated cloud account)",
-   "load": "sustained load or repeated incidents — a stress signal that the amoeba form is being outgrown",
-   "lost_node": "a node went down — fall back to the amoeba form (no-SPOF), then regrow when it returns"
+   "load": "measured here: under 8% memory free, over 1.5 jobs per core for 15 minutes, or under 5% disk free — a stress signal that the amoeba form is being outgrown",
+   "lost_node": "one of our machines answered in the last two days and is silent now — fall back to the amoeba form (no-SPOF), then regrow when it returns"
   }
  },
  "capabilities": {

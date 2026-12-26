@@ -14,7 +14,7 @@
 (function () {
   if (window.GMVault) return;
   var LS = null; try { LS = window.localStorage; } catch (e) { return; }
-  if (!LS || !window.Storage) return;
+  if (!LS || !window.Storage || (window.SXKeep && window.SXKeep.blocked)) return;   // nothing is kept on this visit, so there is nothing to seal
   var P = Storage.prototype, LEN = Object.getOwnPropertyDescriptor(P, "length");
   var raw = { get: P.getItem, set: P.setItem, rem: P.removeItem, key: P.key, clear: P.clear, len: LEN && LEN.get };
   var REC = "gm_vault", TAG = "gmv1:", HAND = "gmvault1:", INFO = "securax-lifeos-vault-v1";
@@ -55,7 +55,10 @@
   function later(k, v) {
     var n = VER[k] = (VER[k] || 0) + 1;
     WQ = WQ.then(function () { return DK; }).then(function (key) { return seal(key, v, k); }).then(function (c) {
-      if (VER[k] === n && mode === "open") { try { rset(k, c); } catch (e) {} }
+      if (VER[k] === n && mode === "open") {
+        var put = function () { rset(k, c); }, K = window.SXKeep;
+        try { if (K) K.put(put, rrem, function (s) { return rget(s) !== null; }, k, c); else put(); } catch (e) { if (window.gmNoRoom) window.gmNoRoom(); }   // the lock is on and the phone is full: say it, never lose it silently
+      }
     }).catch(function () {});
   }
   function visible() {

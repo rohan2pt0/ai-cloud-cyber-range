@@ -620,13 +620,20 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function touch(k) { var m = meta(); m[k] = nowSrv(); S_("gm_meta", m); }
   var _set0 = localStorage.setItem.bind(localStorage);
   function _set(k, v) {
-    try { _set0(k, v); } catch (e) {
+    try { if (window.SXKeep) SXKeep.put(_set0, function (s) { localStorage.removeItem(s); }, function (s) { return localStorage.getItem(s) !== null; }, k, v); else _set0(k, v); } catch (e) {
       // Quota exhausted. Silent failure here would mean the user keeps
       // typing into a form that is no longer saving anything.
-      alert("This device is out of storage, so that change was NOT saved.\n\nOps tab \u2192 System health \u2192 Save encrypted backup, then remove old data.");
-      throw e;
+      gmNoRoom(); throw e;
     }
   }
+  var toldFull = 0;
+  function gmNoRoom() {   // once a minute at most: a warning on every key press is no warning
+    if (Date.now() - toldFull < 60000) return; toldFull = Date.now();
+    alert("This device is out of storage, so that change was NOT saved.\n\nOps tab \u2192 System health \u2192 Save encrypted backup, then remove old data.");
+  }
+  window.gmNoRoom = gmNoRoom;
+  // Once there is a life in it, ask the browser never to clear it by itself; and take the week's size reading.
+  setTimeout(function () { try { if (window.SXKeep && !SXKeep.blocked && ((window.P && !P.example) || Object.keys((S && S.daily) || {}).length)) { SXKeep.protect(); SXKeep.view(); } } catch (e) {} }, 8000);
   var pushTimer = null, odTimer = null;
   // Every save passes here. Hook the prototype, never localStorage.setItem itself: by the web standard that assignment only
   // stores a key named "setItem" in some browsers, so there sync would stop without a word (2026-12-24).
@@ -7860,9 +7867,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
 
     // Storage
-    if (kb > 4000) row(false, "Storage is nearly full (" + kb + " KB)",
-      "Browsers cap this around 5 MB. Export a backup, then trim the oldest After-Action Reviews.");
-    else row(true, "Storage " + kb + " KB used", "Comfortable. Browsers allow roughly 5,000 KB.");
+    var sz = window.SXKeep ? SXKeep.view() : { level: kb > 4000 ? "act" : "fine", pct: Math.round(kb / 50), days: null, learning: true };
+    var when = sz.days === null ? (sz.learning ? "It is still learning how fast yours grows." : "It is not growing.") : sz.days > 3650 ? "At this pace it lasts more than ten years." : "At this pace it is full in about " + (sz.days > 700 ? Math.round(sz.days / 365) + " years" : sz.days > 60 ? Math.round(sz.days / 30) + " months" : sz.days + " days") + ".";
+    if (window.SXKeep && SXKeep.blocked) row(false, "This browser is not letting the app save", "Allow site data for this page, then open it again. Until then nothing you enter is kept.");
+    else row(sz.level === "fine" ? true : sz.level === "soon" ? null : false, "Storage " + sz.pct + "% full (" + kb + " KB)", when + (sz.level === "fine" ? "" : " Save a backup, then trim the oldest After-Action Reviews.") + " When space runs out, copies the app can make again go first, never your own entries.");
+
+    // A record that could not be read was set aside, never deleted (load() in the app code). Say so, with the way back.
+    var qz = G("gm_quarantine", {}), qk = Object.keys(qz); if (qk.length) row(null, qk.length === 1 ? "One damaged record was set aside" : qk.length + " damaged records were set aside", "Nothing was deleted. Restore your last backup to get back what is missing, and keep the damaged copy in case it is needed.",
+      '<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" data-gm="gmImportNow">Restore a backup</button><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmDamagedSave">Save the damaged copy</button></div>');
 
     // OneDrive backups (slice 2): the same state as the Microsoft 365 card, so the two never disagree
     if (msCfg()) { var bv = gmBkView(); row(bv.tone, bv.title + " (" + bv.word.toLowerCase() + ")", bv.line + (bv.proven ? " " + bv.proven : ""), '<div style="margin-top:6px">' + bkBtn(bv) + '</div>'); }
@@ -7933,6 +7945,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + bkOpt("gmExportPlain()", "Readable copy", "To move data into another tool. Readable by anyone who gets the file.")
       + '</details>';
   }
+  window.gmDamagedSave = function () { var a = document.createElement("a"), u = URL.createObjectURL(new Blob([localStorage.getItem("gm_quarantine") || "{}"], { type: "application/json" })); a.href = u; a.download = "guiding-map-damaged-copy.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); };
   function bkOpt(fn, label, why) {
     return '<div style="padding:8px 0;border-bottom:1px solid var(--border)"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="' + fn + '">' + label + '</button>'
       + '<div style="font-size:11.5px;color:var(--muted);margin-top:4px">' + why + '</div></div>';

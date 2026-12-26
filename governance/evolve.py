@@ -24,7 +24,9 @@ import importlib.util
 import json
 import os
 import pathlib
+import shutil
 import sys
+import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -35,30 +37,92 @@ def lib() -> dict:
     return json.loads(LIB.read_text("utf-8"))
 
 
-def _node_count() -> int:
-    """How many reference/sync nodes the estate knows — 1 is a lone amoeba. Best-effort, local, never fails the command."""
+PEER_FRESH = 2 * 86400  # a machine heard from within two days is one of ours; "lost" is one of ours that is silent now
+PEER_LOST = 1800
+
+
+def _peers(now: float | None = None) -> dict[str, tuple[float, float]]:
+    """Each other machine: when it last answered, and when it was last asked. From the estate's own sync record; empty when there is none."""
     try:
         spec = importlib.util.spec_from_file_location("resilience", HERE / "resilience.py")
         res = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(res)
-        m = res.model()
-        cards = m.get("reference", {}).get("cards", [])
-        return max(1, len(cards))
+        out: dict[str, tuple[float, float]] = {}
+        for line in res.health_path().read_text("utf-8").splitlines():
+            try:
+                x = json.loads(line)
+                ok, asked = out.get(x["peer"], (0.0, 0.0))
+                out[x["peer"]] = (max(ok, x["at"]) if x["ok"] else ok, max(asked, x["at"]))
+            except (ValueError, KeyError, TypeError):
+                continue
+        return out
+    except Exception:  # noqa: BLE001 (no record yet: a lone amoeba)
+        return {}
+
+
+def machine() -> dict:
+    """What this machine has and how hard it is working. A reading that cannot be taken is left out, never guessed."""
+    out: dict = {"cpus": os.cpu_count() or 1}
+    try:
+        mem = {ln.split(":")[0]: int(ln.split()[1]) for ln in pathlib.Path("/proc/meminfo").read_text("ascii").splitlines() if len(ln.split()) > 1}
+        out["memory_gb"] = round(mem["MemTotal"] / 1048576, 1)
+        out["memory_free_pct"] = round(mem["MemAvailable"] / mem["MemTotal"] * 100)
+    except (OSError, ValueError, KeyError):
+        pass
+    try:
+        out["busy"] = round(os.getloadavg()[2] / out["cpus"], 2)  # the last 15 minutes, so one busy moment is not a trend
+    except (OSError, AttributeError):
+        pass
+    du = shutil.disk_usage(ROOT)
+    out["disk_free_pct"] = round(du.free / du.total * 100) if du.total else 0
+    try:
+        spec = importlib.util.spec_from_file_location("best_fit", HERE / "best_fit.py")
+        bf = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bf)
+        out["graphics_gb"] = round(bf.card_gb(), 1)
     except Exception:  # noqa: BLE001
-        return 1
+        pass
+    return out
 
 
-def conditions() -> dict:
-    """What the estate senses about itself, right now, locally."""
-    nodes = _node_count()
+def strained(m: dict) -> list[str]:
+    """Why this machine is short of something, in plain words; empty when it is not."""
+    why = []
+    if m.get("memory_free_pct", 100) < 8:
+        why.append(f"memory: {m['memory_free_pct']}% free")
+    if m.get("busy", 0) > 1.5:
+        why.append(f"processor: {m['busy']} jobs waiting for each core over 15 minutes")
+    if m.get("disk_free_pct", 100) < 5:
+        why.append(f"disk: {m['disk_free_pct']}% free")
+    return why
+
+
+def advice(m: dict) -> str:
+    """The one step that fits this machine now: shed to the vital few when it is strained, use what it has when it is rich."""
+    why = strained(m)
+    if why:
+        what = "./securax storage --auto   frees disk space" if len(why) == 1 and why[0].startswith("disk") else "./securax up --safe   runs only the gateway and the home screen; plain ./securax up brings the rest back"
+        return f"short of {'; '.join(why)}.  {what}"
+    if m.get("graphics_gb", 0) >= 8 or m.get("memory_gb", 0) >= 40:
+        has = f"a {m['graphics_gb']:.0f} GB graphics card" if m.get("graphics_gb", 0) >= 8 else f"{m['memory_gb']:.0f} GB of memory"
+        return f"room to grow: {has} can carry a stronger model than the default.  ./securax ai best   names the best one that fits"
+    return ""
+
+
+def conditions(now: float | None = None, m: dict | None = None) -> dict:
+    """What the estate senses about itself, right now, locally: measured first, and a setting can still say yes (never no)."""
+    now = now or time.time()
+    peers = _peers(now)
+    ours = [p for p, (ok, asked) in peers.items() if now - ok < PEER_FRESH]
+    m = machine() if m is None else m
     return {
-        "nodes": nodes,
+        "nodes": 1 + len(ours),
         "gateway": bool(os.getenv("GATEWAY_URL")),
         "fleet_server": bool(os.getenv("VELOCIRAPTOR_SERVER") or os.getenv("SECURAX_FLEET_SERVER")),
         "internal_mirror": bool(os.getenv("SECURAX_HUNT_MIRROR")),
         "teams": bool(os.getenv("SECURAX_TEAMS") or os.getenv("SECURAX_TENANTS")),
-        "load": bool(os.getenv("SECURAX_LOAD_HIGH")),
-        "lost_node": bool(os.getenv("SECURAX_NODE_LOST")),
+        "load": bool(os.getenv("SECURAX_LOAD_HIGH")) or bool(strained(m)),
+        "lost_node": bool(os.getenv("SECURAX_NODE_LOST")) or any(peers[p][1] - peers[p][0] > PEER_LOST for p in ours),
     }
 
 
@@ -133,6 +197,12 @@ def _print_conditions(cond: dict, short: bool = False) -> None:
             "mirror" + ("✓" if cond["internal_mirror"] else "✗"),
             "multi-team" + ("✓" if cond["teams"] else "✗")]
     print("  conditions sensed: " + "  ".join(bits))
+    m = machine()
+    have = [f"{m['memory_gb']} GB memory ({m['memory_free_pct']}% free)" if "memory_gb" in m else "", f"{m['cpus']} processor cores" + (f" ({m['busy']} busy)" if "busy" in m else ""), f"disk {m['disk_free_pct']}% free", f"{m['graphics_gb']} GB graphics" if m.get("graphics_gb") else "no graphics card found"]  # fmt: skip
+    print("  this machine:      " + ", ".join(x for x in have if x))
+    tip = advice(m)
+    if tip:
+        print("  → " + tip)
     if not short:
         print("  stress signals: load " + ("HIGH" if cond["load"] else "normal")
               + ", lost-node " + ("YES → run in amoeba (no-server) mode" if cond["lost_node"] else "no"))
@@ -142,7 +212,7 @@ def cmd_conditions(a, cond: dict) -> int:
     print("▶ Conditions the estate senses right now (local, nothing leaves the box):\n")
     _print_conditions(cond, short=False)
     print("\n  Set a signal to let the estate see a change, e.g. SECURAX_HUNT_MIRROR=<url>, GATEWAY_URL=<url>,")
-    print("  SECURAX_TEAMS=1, SECURAX_FLEET_SERVER=<addr>. Node count comes from the resilience reference estate.")
+    print("  SECURAX_TEAMS=1, SECURAX_FLEET_SERVER=<addr>. Machines, load and a lost machine are measured.")
     return 0
 
 
