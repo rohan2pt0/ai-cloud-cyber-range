@@ -1,0 +1,1 @@
+Two devices that sync in the same second can no longer lose each other's work: a save names the copy it read, the estate refuses it if another device saved since, and the app reads again, merges and retries; a copy that cannot be read is never written over

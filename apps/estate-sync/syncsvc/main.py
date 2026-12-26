@@ -7,7 +7,7 @@ SaaS, no SDK, no CDN. The PWA talks to it with plain fetch (see guiding-map/ops.
     WS   /sync/ws                -> live "changed" pings (first message {"token","user"})
     HEAD /sync/            -> 200 (its Date header anchors the client clock)
     GET  /sync/state?user=<id>   -> { payload:{k:v}, meta:{k:ts}, updated_at }  (404 if none)
-    PUT  /sync/state?user=<id>   body { payload, meta, updated_at }             -> merged
+    PUT  /sync/state?user=<id>   body { payload, meta, updated_at, seen }       -> merged, or 409 when it changed since version `seen`
     GET  /sync/snapshots?user=<id>        -> [{day, keys, bytes, taken_at}]  (the last SYNC_SNAPSHOT_DAYS days, newest first)
     GET  /sync/snapshots/<YYYY-MM-DD>?user=<id>  -> { payload, meta, taken_at }  (to restore a day)
 
@@ -360,6 +360,15 @@ def _merge(stored: dict, s_meta: dict, inc: dict, i_meta: dict) -> tuple[dict, d
     return out, out_meta
 
 
+class Moved(Exception):
+    """Another device saved after this one read."""
+
+
+def _version(payload: str | None, meta: str | None) -> str:
+    """The name of exactly this stored copy ("" when there is none yet). A device sends back the one it read (`seen`)."""
+    return hashlib.sha256(f"{payload}\n{meta}".encode()).hexdigest()[:32] if payload is not None else ""
+
+
 def _bad_meta(i_meta: dict) -> str | None:
     """Timestamps are milliseconds since 1970: finite, non-negative numbers. Anything else is refused before it can break a comparison."""
     for k, ts in i_meta.items():
@@ -380,7 +389,8 @@ def get_state(user: str = Query(..., min_length=1, max_length=256),
         ).fetchone()
     if not row:
         raise HTTPException(404, "no state for this user yet")
-    return JSONResponse({"payload": json.loads(row[0]), "meta": json.loads(row[1]), "updated_at": row[2]})
+    return JSONResponse({"payload": json.loads(row[0]), "meta": json.loads(row[1]), "updated_at": row[2],
+                         "version": _version(row[0], row[1])})
 
 
 @app.put("/sync/state")
@@ -407,13 +417,22 @@ async def put_state(request: Request,
     if bad:
         raise HTTPException(400, bad)
 
-    merged, updated_at, snaps = merge_write(user, inc, i_meta, body.get("updated_at"))
+    seen = body.get("seen")
+    if seen is not None and not isinstance(seen, str):
+        raise HTTPException(400, "seen must be the version you read")
+    try:
+        merged, updated_at, snaps, version = merge_write(user, inc, i_meta, body.get("updated_at"), seen)
+    except Moved:
+        raise HTTPException(409, "another device saved since you read: read again, merge, then save")
     await _notify(user, updated_at, str(body.get("device") or "")[:64] or None)
-    return JSONResponse({"ok": True, "keys": len(merged), "updated_at": updated_at, "snapshots": snaps[0], "latest_snapshot": snaps[1]})
+    return JSONResponse({"ok": True, "keys": len(merged), "updated_at": updated_at, "snapshots": snaps[0], "latest_snapshot": snaps[1],
+                         "version": version})
 
 
-def merge_write(user: str, inc: dict, i_meta: dict, updated_at: str | None) -> tuple[dict, str, tuple]:
-    """Read, merge and write one user's state (and today's snapshot) atomically: safe with any number of workers or processes."""
+def merge_write(user: str, inc: dict, i_meta: dict, updated_at: str | None, seen: str | None = None) -> tuple[dict, str, tuple, str]:
+    """Read, merge and write one user's state (and today's snapshot) atomically: safe with any number of workers or processes.
+    With `seen` (the version the device read), a copy that moved on meanwhile raises Moved and nothing is written: "the newest wins" would
+    drop one device's work without a word. Without it (an older app, a peer), the per-key merge applies as before."""
     import json
     with closing(_db()) as conn:
         # One write lock around read -> merge -> write. Without it, two workers (or containers) that read the same row each wrote back
@@ -421,26 +440,30 @@ def merge_write(user: str, inc: dict, i_meta: dict, updated_at: str | None) -> t
         conn.isolation_level = None
         conn.execute("BEGIN IMMEDIATE")
         row = conn.execute("SELECT payload, meta FROM state WHERE user_id=?", (user,)).fetchone()
+        if seen is not None and seen != (_version(row[0], row[1]) if row else ""):
+            conn.execute("ROLLBACK")
+            raise Moved
         stored = json.loads(row[0]) if row else {}
         s_meta = json.loads(row[1]) if row else {}
         merged, merged_meta = _merge(stored, s_meta, inc, i_meta)
+        new = (json.dumps(merged), json.dumps(merged_meta))
         updated_at = updated_at or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         conn.execute(
             "INSERT INTO state(user_id, payload, meta, updated_at) VALUES(?,?,?,?) "
             "ON CONFLICT(user_id) DO UPDATE SET payload=excluded.payload, meta=excluded.meta, updated_at=excluded.updated_at",
-            (user, json.dumps(merged), json.dumps(merged_meta), updated_at),
+            (user, *new, updated_at),
         )
         day = time.strftime("%Y-%m-%d", time.gmtime())
         conn.execute(
             "INSERT INTO snapshots(user_id, day, payload, meta, taken_at) VALUES(?,?,?,?,?) "
             "ON CONFLICT(user_id, day) DO UPDATE SET payload=excluded.payload, meta=excluded.meta, taken_at=excluded.taken_at",
-            (user, day, json.dumps(merged), json.dumps(merged_meta), updated_at),
+            (user, day, *new, updated_at),
         )
         cutoff = time.strftime("%Y-%m-%d", time.gmtime(time.time() - SNAPSHOT_DAYS * 86400))
         conn.execute("DELETE FROM snapshots WHERE user_id=? AND day < ?", (user, cutoff))
         snaps = conn.execute("SELECT COUNT(*), MAX(day) FROM snapshots WHERE user_id=?", (user,)).fetchone()
         conn.execute("COMMIT")
-    return merged, updated_at, snaps
+    return merged, updated_at, snaps, _version(*new)
 
 
 

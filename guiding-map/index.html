@@ -9449,8 +9449,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   //    A drop-in for the old cloud REST calls \u2014 SAME per-key-merge semantics,
   //    but your data lives on YOUR gateway (Postgres), never a third-party SaaS.
   //    Contract (served by the estate gateway, see docs/securax/14):
-  //      GET {base}/state?user=<id>  -> { payload:{k:v}, meta:{k:ts} }  (404 if none yet)
-  //      PUT {base}/state?user=<id>  body { payload, meta }            (stores)
+  //      GET {base}/state?user=<id>  -> { payload:{k:v}, meta:{k:ts}, version }  (404 if none yet)
+  //      PUT {base}/state?user=<id>  body { payload, meta, seen }      (stores; 409 when another device saved since version "seen")
   //    Auth: Authorization: Bearer <device token>. No SDK, no CDN \u2014 plain fetch.
   // Paired by your sign-in (doc 85): no token; the browser's Cloudflare Access cookie goes with every same-origin request.
   function syncHeaders(c) { return c.access ? { "Content-Type": "application/json" } : { "Content-Type": "application/json", "Authorization": "Bearer " + c.key }; }
@@ -9496,7 +9496,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // changed here AND there since both last agreed: keep both people's work (SXMerge), stamped newer than either so every device takes it
       var here = localStorage.getItem(k), there = String(remote[k]);
       if (own(b, k)) {
-        if (there === b[k]) return;   // only this device changed it: ours goes up next
+        if (there === here) { delete b[k]; m[k] = Math.max(rt, m[k] || 0); touched = true; return; }   // it has arrived: this is the copy both have
+        if (there === b[k]) { if ((m[k] || 0) <= rt) { m[k] = rt + 1; touched = true; } return; }   // only this device changed it: ours goes up next, stamped so a slow clock cannot lose it
         var both = here === null || there === here ? null : SXMerge.text(b[k], here, there, rt > (m[k] || 0) ? "theirs" : "mine");
         if (both !== null) { if (both !== here) { _set(k, both); changed = true; } if (both === there) { delete b[k]; m[k] = rt; } else { b[k] = there; m[k] = Math.max(nowSrv(), rt + 1, (m[k] || 0)); } touched = true; return; }
       }
@@ -9518,23 +9519,30 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
     return changed;
   }
-  var lastPull = 0;
-  window.gmSyncInit = function (force) {
+  var lastPull = 0, syncRun = 0;
+  function syncFailed(why) { S_("gm_sync_fails", G("gm_sync_fails", 0) + 1); S_("gm_sync_lastfail", why === 401 || why === 403 ? "rejected" : why ? "server" : "unreachable"); }
+  // Read, merge, save. The save says which copy was read; if another device saved in between, the server refuses it and we read again, so
+  // no device can write over work it has not seen (2026-12-26: two devices syncing in the same second could lose a goal). Only the newest
+  // run counts: a slow answer from an earlier one is old news.
+  window.gmSyncInit = function (force, again) {
     var c = cfg(); if (!c || !c.url || !c.key || !navigator.onLine) return;
     if (!force && Date.now() - lastPull < 15000) return;   // app-switching must not hammer
     lastPull = Date.now();
-    gmLiveStart();
+    gmLiveStart(); var run = ++syncRun;
     syncClock(c.url).then(function () {
       return fetch(stateURL(c), { headers: syncHeaders(c) });
     }).then(function (r) {
-      if (!r || !r.ok) return gmPush();                    // 404 / first run / unreachable -> push local
+      if (run !== syncRun) return;
+      if (r && r.status === 404) return gmPush("", run, again);      // the first run: nothing there yet
+      if (!r || !r.ok) return syncFailed(r ? r.status || 500 : 0);   // never save over a copy we could not read
       return r.json().then(function (body) {
+        if (run !== syncRun) return;
         mergeRemote((body && body.payload) || {}, (body && body.meta) || {});
-        gmPush();
+        gmPush(body && body.version, run, again);
       });
     }).catch(function (e) { console.log("[sync]", e.message); });
   };
-  window.gmPush = function () {
+  window.gmPush = function (seen, run, again) {
     var c = cfg(); if (!c || !c.url || !c.key) return;
     var blob = {}, m = meta();
     for (var i = 0; i < localStorage.length; i++) {
@@ -9542,24 +9550,26 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (!gmStaysHere(k) && k.indexOf("gm_sync") !== 0 && k.indexOf("osk:") !== 0 && k.indexOf("gm_private_") !== 0) blob[k] = localStorage.getItem(k);   // gm_private_: on this device only (the letter to the family)   // kit apps push their own keys
     }
     fetch(stateURL(c), { method: "PUT", headers: syncHeaders(c),
-        body: JSON.stringify({ payload: blob, meta: m, updated_at: new Date(nowSrv()).toISOString(), device: devId }) })
+        body: JSON.stringify({ payload: blob, meta: m, updated_at: new Date(nowSrv()).toISOString(), device: devId, seen: typeof seen === "string" ? seen : undefined }) })
       .then(function (r) {
+        if (r && r.status === 409) {   // another device saved first: read, merge and save again
+          if (run !== syncRun) return; again = again || 0; if (again < 4) return gmSyncInit(true, again + 1);
+          clearTimeout(pushTimer); pushTimer = setTimeout(function () { gmSyncInit(true); }, 2000 + Math.random() * 4000); return;
+        }
         // Record WHY a push failed, so the health screen can tell "your estate is simply offline"
         // (the normal case on a phone away from home — calm, not an alarm) from "the estate is
         // reachable but refused us" (a real token/permission problem worth your attention).
-        if (!r || !r.ok) {
-          S_("gm_sync_fails", G("gm_sync_fails", 0) + 1);
-          S_("gm_sync_lastfail", (r && (r.status === 401 || r.status === 403)) ? "rejected" : "server");
-          return;
-        }
-        baseSent(blob);
+        if (!r || !r.ok) return syncFailed(r && r.status || 500);
         S_("gm_sync_last", ymd() + " " + new Date().toTimeString().slice(0, 5));
         gmPersonalFeedPublish();
         S_("gm_sync_fails", 0); S_("gm_sync_lastfail", ""); gmTouch("Synced (a copy went to the laptop)", "your estate");
         // The estate keeps a snapshot of the merged state for every day (so nobody has to remember to export a backup).
-        return r.json().then(function (j) { if (j && j.snapshots) S_("gm_sync_snaps", { n: j.snapshots, latest: j.latest_snapshot }); }).catch(function () {});
+        return r.json().then(function (j) {
+          // An older estate answers "saved" even when it kept another device's newer copy: there, work counts as sent only once a read shows it.
+          if (j && j.version && (run === undefined || run === syncRun)) baseSent(blob);
+          if (j && j.snapshots) S_("gm_sync_snaps", { n: j.snapshots, latest: j.latest_snapshot }); }).catch(function () {});
       })
-      .catch(function () { S_("gm_sync_fails", G("gm_sync_fails", 0) + 1); S_("gm_sync_lastfail", "unreachable"); });
+      .catch(function () { syncFailed(0); });
   };
   // Live push (WebSocket): the server only says "something changed"; we then pull through
   // the same per-key merge. If the socket cannot open or drops, the existing pull-on-open
