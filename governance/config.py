@@ -89,6 +89,18 @@ def enabled(name: str, path: pathlib.Path | None = None) -> bool:
 
 
 def render(text: str, vals: dict[str, str]) -> str:
+    """Fill the placeholders. With no contact address set, a link to write to us, and any part between contact marks (an offer that can only be
+    taken up by writing), leaves the page: a dead link or a stranger's mailbox is worse than none."""
+    if "CONTACT_EMAIL" in vals and not vals["CONTACT_EMAIL"].strip():
+        gone = "".join(re.findall(r"<!-- contact -->(.*?)<!-- /contact -->", text, flags=re.S))
+        text = re.sub(r"[ \t]*<!-- contact -->.*?<!-- /contact -->\n?", "", text, flags=re.S)
+        for part in re.findall(r'\bid="([\w-]+)"', gone):          # and so does a menu entry that led to that part
+            text = re.sub(rf'[ \t]*<li><a href="#{part}">[^<]*</a></li>\n?', "", text)
+        link = r'<a\b[^>]*href="mailto:\{\{\s*CONTACT_EMAIL\s*\}\}[^>]*>.*?</a>'
+        text = re.sub(rf"[ \t]*<li>{link}</li>\n?", "", text)
+        text = re.sub(link, "", text)
+    else:
+        text = re.sub(r"[ \t]*<!-- /?contact -->\n?", "", text)
     return re.sub(r"\{\{\s*([A-Z][A-Z0-9_]*)\s*\}\}", lambda m: vals.get(m.group(1), m.group(0)), text)
 
 

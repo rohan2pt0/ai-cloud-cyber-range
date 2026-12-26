@@ -37,7 +37,7 @@ automatic HTTPS, rebuilt on every merge to `main`, and no server to patch. One p
    DNS records itself, because the zone is already there.
 5. **SSL/TLS → Overview: Full (strict).** Under **Edge Certificates**, turn on **Always Use HTTPS** and **HSTS**. The site
    already sends HSTS, and other security headers, from `website/_headers`.
-6. **Contact address:** **Email → Email Routing → enable**, then route `hello@cyberbaba.org` to your Gmail. It is free,
+6. **Contact address:** **Email → Email Routing → enable**, then route `hello@your-domain` to your Gmail. It is free,
    and the site's "Talk to an expert" buttons use it.
 
 Your registrar (Namecheap today) stays the registrar. Do not change anything there while its nameservers point to Cloudflare. The domain itself is `SITE_DOMAIN` in `brand.env`.
