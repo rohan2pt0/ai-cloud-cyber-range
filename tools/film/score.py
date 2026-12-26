@@ -22,8 +22,8 @@ from scipy.ndimage import maximum_filter1d, minimum_filter1d, uniform_filter1d
 from scipy.signal import butter, fftconvolve, sosfilt
 
 R, BEAT = 48000, 60 / 64
-LONG = 160 * BEAT
-LANDS = (45.3, 51, 59, 65, 72, 77, 83, 88, 92)                                             # when the light becomes each thing (POWERS in film.js)
+LONG = 178 * BEAT
+LANDS = (45.3, 51, 59, 65, 72, 77, 83, 88, 92, 121, 125, 128, 131, 134)                                             # when the light becomes each thing (POWERS in film.js)
 t = np.arange(int(R * LONG)) / R
 rng = np.random.default_rng(12)
 b = lambda n: n * BEAT  # noqa: E731
@@ -315,8 +315,8 @@ def parts():
     P["last keys"] = PIANO, [(78, 65.5, 2, 58), (73 + 1, 66.5, 2, 52), (69, 67.5, 3, 48), (50, 65.5, 5, 46), (38, 67.5, 4, 42)], None, -17, .7
     app, sun_ = ("harp", "pluck", "app keys", "app bow"), ("wait", "wait low", "last keys")
     for k, (prog_, notes, swell, *more) in list(P.items()):                                # the closing scenes were written on a shorter clock
-        off = 76 if k in app else 88 if k in sun_ or k.startswith("sun") else 0
-        go = (lambda a: a + 88 if a > 50 else a) if k == "timpani" else (lambda a, off=off: a + off)
+        off = 94 if k in app else 106 if k in sun_ or k.startswith("sun") else 0
+        go = (lambda a: a + 106 if a > 50 else a) if k == "timpani" else (lambda a, off=off: a + off)
         P[k] = (prog_, [(n, go(a), d, v) for n, a, d, v in notes], [(a + off, v) for a, v in swell] if swell else None, *more)
     P.update(becoming())
     return P
@@ -369,6 +369,27 @@ def trust():
     return P
 
 
+def made_of():
+    """What is it made of? Five answers, each its own world, on one road that climbs: an organ for the stars, a pulse for the heart, glass for the lock, a march for those who stand guard, and the theme for everyone."""
+    P = {}
+    road = ((121, (38, 50, 57, 62, 65)), (123, (34, 46, 58, 62, 65)), (125, (31, 43, 55, 58, 62)), (128, (36, 48, 55, 60, 64)), (131, (33, 45, 52, 57, 61)))
+    ends = (123, 125, 128, 131, 133.95)
+    P["stars organ"] = ORGAN, [n for (a, c), z in zip(road, ends) for n in chord(c, a, z - a, 92)], ((120.8, 0), (121, 70), (124, 104), (128, 92), (133.9, 124), (134.4, 0)), -14.5, .85
+    P["stars run"] = ORGAN, ostinato(121, 134, [(a, (c[-1] + 12, c[-2] + 12, c[-3] + 12, c[-2] + 12, c[-1] + 12, c[-3] + 12)) for a, c in road], 70, .25, 24), ((121, 50), (126, 80), (134, 116)), -18.5, .7
+    P["heart strings"] = STRINGS, [n for (a, c), z in zip(road[2:], ends[2:]) for n in chord(c[1:], a, z - a, 90)], ((124.8, 0), (125.5, 76), (128, 92), (131, 104), (133.95, 127), (134, 60)), -14.5, .6
+    P["lock glass"] = GLOCK, [(k, 128 + i * .25, 1, 66) for i, k in enumerate((84, 88, 91, 96, 91, 88, 84, 91, 96, 88, 91, 84))], None, -21, .8
+    P["guard low"] = TROMB, [(k, a, .35, 112) for a, k in ((131, 45), (131.5, 45), (131.75, 45), (132, 45), (132.5, 46), (133, 45), (133.25, 45), (133.5, 49))], None, -14.5, .4
+    P["guard strings"] = STRINGS, ostinato(131, 134, ((131, (57, 57, 58, 57)), (133, (57, 61, 64, 69))), 90, .125, 28), None, -16.5, .4
+    P["guard guitar"] = GUITAR, [(k + n, a, .22, 108) for a, k in zip(np.arange(131, 134, .25), (45, 45, 45, 46, 45, 45, 49, 46, 45, 45, 46, 49)) for n in (0, 7, 12)], None, -18, .3
+    G = ((134, 1.5, (38, 50, 57, 62, 66)), (135.5, 1, (43, 50, 55, 59, 67)), (136.5, 1.4, (38, 50, 57, 62, 66, 69)))
+    big = ((134, 127), (135, 108), (135.5, 118), (136.5, 112), (137.4, 50), (137.95, 0))
+    P["all strings"] = STRINGS, [n for a, d, c in G for n in chord([*c, c[-1] + 12], a, d, 112)], big, -12.5, .6
+    P["all horn"] = HORN, theme(134, 78, 120, .5), big, -11.5, .6
+    P["all choirs"] = CHOIR, [n for a, d, c in G for n in chord([k + 12 for k in c[1:5]], a, d, 116)], big, -12, .85
+    P["all organ"] = ORGAN, [n for a, d, c in G for n in chord((c[0], c[2], c[0] + 12), a, d, 96)], big, -16, .7
+    return P
+
+
 def becoming():
     """Nine scenes in one breath, each its own colour, each landing on the beat, coming faster and faster; then one life, then everyone."""
     P = {}
@@ -404,6 +425,7 @@ def becoming():
         P[k] = shift(P[k], 8)
     P.update(risks())
     P.update(trust())
+    P.update(made_of())
     P["world"] = STRINGS, ostinato(92, 99.4, ((92, (58, 65, 70, 74)), (94, (60, 67, 72, 76)), (96, (57, 64, 69, 72)), (98, (58, 65, 70, 74))), 74, .25, 22), ((92, 90), (96, 112), (98.2, 122), (99.4, 0)), -15, .5
     P["world bow"] = SLOW, chord((46, 58, 62, 69), 92, 2, 84) + chord((48, 60, 64, 67), 94, 2, 88) + chord((45, 57, 60, 64, 72), 96, 2, 92) + chord((46, 58, 62, 65, 74), 98, 1.6, 96), ((92, 80), (96, 104), (98.2, 116), (99.6, 0)), -14, .7
     P["world flute"] = FLUTE, theme(92.5, 86, 84, .5) + [(84, 96, .75, 84), (86, 96.75, .25, 78), (81, 97, 1.6, 86)], ((92.4, 80), (95, 110), (98.6, 60), (99, 0)), -15, .8
@@ -421,7 +443,7 @@ def becoming():
     P["all drums"] = TAIKO, [(36, a, .3, 70 + 6 * (a - 102)) for a in np.arange(103, 109.9, 1)] + [(41, a, .2, 50 + 8 * (a - 102)) for a in np.arange(105, 109.9, .5)] + [(43, a, .1, 70 + 50 * (a - 108.9)) for a in np.arange(108.9, 109.9, .125)], None, -12, .45
     P["all low"] = TUBA, [(c[0] - 12, a, d, 112) for a, d, c in ch], up, -13.5, .3
     for k in set(P) - crowd:
-        P[k] = shift(P[k], 32)
+        P[k] = shift(P[k], 50)
     return P
 
 
@@ -430,7 +452,7 @@ def made():
     hits = ((28, .4), (28.5, -.75), (29, .1), (29.75, .8), (30, -.3), (30.5, -.85), (31, .6), (31.5, 0))
     hot = [62, 65, 69, 74, 77]
     return {
-        "heart": lambda: (sum(heart(a if a < 60 else a + 88, s) for a, s in [(i, .5 + .06 * i) for i in range(0, 8)] + [(i, .7) for i in range(8, 12)] + [(16, 1.), (17, 1.), (18, 1.), (19, 1.1)] + [(68, .75), (69, .6), (70, .42)]), -9, .12, .05),
+        "heart": lambda: (sum(heart(a if a < 60 else a + 106, s) for a, s in [(i, .5 + .06 * i) for i in range(0, 8)] + [(i, .7) for i in range(8, 12)] + [(16, 1.), (17, 1.), (18, 1.), (19, 1.1)] + [(68, .75), (69, .6), (70, .42)]), -9, .12, .05),
         "gather": lambda: (shimmer(((0, .05), (3, .5), (6, .5), (7.5, .1), (72, 0)), 1, hot, 70), -23, .8, .6),
         "taken away": lambda: (shimmer(((7, 0), (8, .4), (14, 1), (15.8, .8), (16, 0), (72, 0)), 1, [61, 64, 68, 70, 73], 120, True), -20, .7, .8),
         "wind": lambda: (sweep(7.5, 15.95, 1, 180, 2600, 1.6, .02, (-.4, .5)), -15, .3, .7),
@@ -444,38 +466,44 @@ def made():
         "braams": lambda: (braam(20, 1.7, 38, 1) + braam(22, 1.6, 34, .9) + braam(24, 2.6, 41, 1), -11.5, .4, .3),
         "thrown": lambda: (sum(clang(a, 1, p) for a, p in hits), -10.5, .4, .45),
         "real": lambda: (shimmer(((37.3, 0), (38, .5), (40.4, .6), (41.5, 0), (72, 0)), 1, [66, 69, 74, 78, 81], 90), -23, .8, .6),
-        "swing": lambda: (sum(sweep(120 + i * .23, 120.9 + i * .23, .8, 300, 2200, 1.4, .12, (-.8 + i * .4, .6 - i * .3)) for i in range(5)), -24, .4, .4),
-        "breath in": lambda: (sweep(143, 145.96, 1, 160, 6800, 2.8, .02), -13, .6, .6),
-        "sun": lambda: (boom(146, 1.4, 36.7, 5) + boom(148, .8, 36.7, 3.4) + boom(150, .5, 41, 2.6) + boom(151.5, .8, 36.7, 5), -5.5, .4, .25),
-        "light": lambda: (shimmer(((145.9, 0), (146, 1), (149, .7), (154, .3), (158, 0), (160, 0)), 1, [62, 66, 69, 74, 78, 81], 130), -20, .8, .8),
-        "sky": lambda: (f("band", (500, 5200), rng.normal(size=(2, t.size)), 1) * env((145.8, 0), (146.1, .8), (149, .3), (156, .1), (159, 0)), -27, .4, .8),
+        "swing": lambda: (sum(sweep(138 + i * .23, 138.9 + i * .23, .8, 300, 2200, 1.4, .12, (-.8 + i * .4, .6 - i * .3)) for i in range(5)), -24, .4, .4),
+        "breath in": lambda: (sweep(161, 163.96, 1, 160, 6800, 2.8, .02), -13, .6, .6),
+        "sun": lambda: (boom(164, 1.4, 36.7, 5) + boom(166, .8, 36.7, 3.4) + boom(168, .5, 41, 2.6) + boom(169.5, .8, 36.7, 5), -5.5, .4, .25),
+        "light": lambda: (shimmer(((163.9, 0), (164, 1), (167, .7), (172, .3), (176, 0), (178, 0)), 1, [62, 66, 69, 74, 78, 81], 130), -20, .8, .8),
+        "sky": lambda: (f("band", (500, 5200), rng.normal(size=(2, t.size)), 1) * env((163.8, 0), (164.1, .8), (167, .3), (174, .1), (177, 0)), -27, .4, .8),
         # each thing the light becomes: it gathers, it lands, and it has a voice of its own
-        "gathers": lambda: (sum(sweep(a - 1.05, a - .02, .8 + .05 * i, 380, 6200, 2.2, .05, (-.7 + 1.4 * (i % 2), .7 - 1.4 * (i % 2))) for i, a in enumerate(LANDS)), -14, .5, .7),
-        "lands": lambda: (sum(boom(a, k, h, 2.2) for a, k, h in zip(LANDS, (.8, 1.1, 1., .55, .7, .7, 1.05, .9, .8), (37, 31, 33, 29, 41, 39, 33, 31, 35))), -8.5, .35, .25),
-        "grains": lambda: (shimmer(((44, 0), (45, .7), (50, .4), (50.6, 1), (51.3, .2), (56, 0), (58.2, .1), (58.7, 1), (59.3, .2), (64.3, .9), (65.3, .2), (71.3, .9), (74, .8), (77, .5), (82.3, .8), (83.4, .1), (90, 0), (90.1, 1), (92, .6), (94, .4), (98.3, .5), (99.6, 0), (160, 0)), 1, [62, 65, 69, 74, 77, 81], 110), -20.5, .7, .75),
-        "sparks of thought": lambda: (sum(shimmer(((a - .02, 0), (a, 1), (a + .3, 0), (160, 0)), 1, [81, 86, 88, 93], 60) for a in (46, 46.75, 47.5, 48.5, 49.25, 50)), -25, .4, .5),
-        "waves": lambda: (f("band", (160, 2600), rng.normal(size=(2, t.size)), 1) * env((64.4, 0), (65.4, .5), (66.6, 1), (67.8, .4), (69.2, 1), (70.6, .45), (71.6, .8), (72.4, 0)), -19, .3, .6),
+        "gathers": lambda: (sum(sweep(a - 1.05, a - .02, .8 + .03 * i, 380, 6200, 2.2, .05, (-.7 + 1.4 * (i % 2), .7 - 1.4 * (i % 2))) for i, a in enumerate(LANDS)), -14, .5, .7),
+        "lands": lambda: (sum(boom(a, k, h, 2.2) for a, k, h in zip(LANDS, (.8, 1.1, 1., .55, .7, .7, 1.05, .9, .8, .9, .9, 1., 1.05, 1.15), (37, 31, 33, 29, 41, 39, 33, 31, 35, 29, 36, 33, 31, 36.7))), -8.5, .35, .25),
+        "grains": lambda: (shimmer(((44, 0), (45, .7), (50, .4), (50.6, 1), (51.3, .2), (56, 0), (58.2, .1), (58.7, 1), (59.3, .2), (64.3, .9), (65.3, .2), (71.3, .9), (74, .8), (77, .5), (82.3, .8), (83.4, .1), (90, 0), (90.1, 1), (92, .6), (94, .4), (98.3, .5), (99.6, 0), (178, 0)), 1, [62, 65, 69, 74, 77, 81], 110), -20.5, .7, .75),
+        "sparks of thought": lambda: (sum(shimmer(((a - .02, 0), (a, 1), (a + .3, 0), (178, 0)), 1, [81, 86, 88, 93], 60) for a in (46, 46.75, 47.5, 48.5, 49.25, 50)), -25, .4, .5),
+        "waves": lambda: (f("band", (178, 2600), rng.normal(size=(2, t.size)), 1) * env((64.4, 0), (65.4, .5), (66.6, 1), (67.8, .4), (69.2, 1), (70.6, .45), (71.6, .8), (72.4, 0)), -19, .3, .6),
         "call from a stranger": lambda: (ring(88.05) + ring(89.25), -15, .35, .3),
         "stranger's braam": lambda: (braam(88, 1.5, 37, 1), -11.5, .35, .35),
         "shatter": lambda: (boom(90.1, 1.2, 34, 3) + glass(90.1), -7.5, .5, .5),
         "signal lost": lambda: (static(98.2, 100), -21, .1, .4),
         "one light": lambda: (heart(100, .8) + heart(101, .7), -11, .15, .05),
-        "they light up": lambda: (shimmer(((131.8, 0), (133, .5), (136, .9), (141, 1), (141.9, .9), (142, 0), (160, 0)), 1, [62, 66, 69, 71, 74, 78], 190), -18, .7, .85),
-        "all of them": lambda: (sweep(135, 141.95, 1, 140, 7600, 2.4, .02), -13, .6, .7),
+        "they light up": lambda: (shimmer(((149.8, 0), (151, .5), (154, .9), (159, 1), (159.9, .9), (160, 0), (178, 0)), 1, [62, 66, 69, 71, 74, 78], 190), -18, .7, .85),
+        "all of them": lambda: (sweep(153, 159.95, 1, 140, 7600, 2.4, .02), -13, .6, .7),
         # India, in the ground of it: a tanpura under the shield and under the world, and hands on skin
+        "stars turn": lambda: (shimmer(((120.5, 0), (121, .7), (124, .6), (124.6, 1), (125.4, .1), (127.4, .9), (128.2, .3), (130.4, .9), (131.2, .1), (133.4, 1), (134.2, .5), (137, .1), (138, 0), (178, 0)), 1, [62, 65, 69, 74, 77, 81], 120), -20.5, .8, .8),
+        "one heart": lambda: (sum(heart(a, 1.) for a in (125, 126, 127)), -9, .15, .1),
+        "the bolt": lambda: (lock(129), -11, .35, .3),
+        "sweep of the ground": lambda: (sum(ping(a) for a in (131, 132.1, 133.2)), -21, .8, .6),
+        "drums, made": lambda: (groove(125, 128, "ge . . te . . ge .".split(), .7, .2) + groove(128, 131, "dha . te na ge . na te".split(), .8, .2) + groove(131, 133, "ta te ta ta ge te ta ta".split(), 1., .3) + tihai(134, .083333, "dha te na ta".split(), 1.15) + groove(134, 136.5, "dha . ta te ge na ta te".split(), .8, .1), -13, .3, .25),
+        "808, made": lambda: (deep(((125, 1.4, 31), (126.5, 1.4, 31), (128, 1.4, 24), (129.5, 1.4, 24), (131, .9, 33), (132, .9, 33), (133, .9, 33), (134, 1.4, 26), (135.5, .9, 31), (136.5, 1.2, 26)), 1.), -13, .06, .05),
         "siege": lambda: (sum(clang(a, 1, p) for a, p in zip(TR_HITS, (.8, -.9, .2, .9, -.4, -.95, .6, -.1))), -9.5, .4, .45),
         "cracks": lambda: (sum(glass(a) * (.12 + .1 * i) for i, a in enumerate(TR_HITS)), -21, .4, .4),
         "the break": lambda: (boom(BREAK, 1.5, 30, 4.5) + glass(BREAK) * 1.3 + glass(BREAK + .12) * .7, -5.5, .55, .5),
         "still beating": lambda: (sum(heart(a, .8) for a in (110.4, 111.4, 112.4, 113.2)), -9.5, .12, .05),
-        "pieces": lambda: (shimmer(((109.6, 0), (110, .5), (112, .25), (113.9, 1), (114, 0), (160, 0)), 1, [74, 78, 81, 86], 90), -23, .8, .8),
+        "pieces": lambda: (shimmer(((109.6, 0), (110, .5), (112, .25), (113.9, 1), (114, 0), (178, 0)), 1, [74, 78, 81, 86], 90), -23, .8, .8),
         "called home": lambda: (sweep(111.9, 113.97, 1, 300, 8200, 2.8, .012, (.8, -.6)), -11, .5, .6),
         "healed": lambda: (boom(HEAL, 1.5, 33, 4.5) + boom(HEAL + .35, .5, 41, 2) + boom(HEAL + .85, .6, 38, 2.2) + braam(HEAL, 1.4, 38, .5), -6, .4, .3),
         "they hold": lambda: (sum(clang(a, .8, p) for a, p in zip(TR_LATE, (-.6, .9, .1, -.9, .5, -.3, .8, 0))), -14, .5, .5),
         "drums, siege": lambda: (groove(106, 109, "dha te ta te ge ta na ta".split(), .95, .35) + tihai(BREAK, .0416667, "dha te na ta".split(), 1.1), -11, .25, .25),
         "drums, healed": lambda: (groove(114, 117.5, "dha . ta te ge na ta te".split(), .9, .2) + tihai(118.5, .083333, "dha te na ta".split(), 1.1), -13, .3, .25),
         "808, siege": lambda: (deep(((106, .9, 26), (107, .9, 27), (108, .9, 29), (109, .45, 25), (114, 1.4, 26), (115.5, 1.4, 31), (117, .9, 33), (118, 1.4, 26)), 1.), -12.5, .06, .05),
-        "tanpura": lambda: (tanpura(101.5, 105.5) * .8 + tanpura(22, 31.5) * env((22, 0), (24, 1), (28, .8), (32.5, 0), (160, 0)) + tanpura(33, 43) * .5 + tanpura(91.5, 99) * env((91.5, 0), (93, 1), (98, 1), (102.5, .5), (160, 0)), -20, .5, .4),
-        "cells": lambda: (sum(shimmer(((a - .02, 0), (a, 1), (a + .25, 0), (160, 0)), 1, [74, 81, 86], 90) for a in (.55, 1.13, 1.72)) + sum(boom(a, k, 44, .9) for a, k in ((.9, .25), (1.5, .3), (2.05, .35))), -21, .7, .5),
+        "tanpura": lambda: (tanpura(101.5, 105.5) * .8 + tanpura(22, 31.5) * env((22, 0), (24, 1), (28, .8), (32.5, 0), (178, 0)) + tanpura(33, 43) * .5 + tanpura(91.5, 99) * env((91.5, 0), (93, 1), (98, 1), (102.5, .5), (178, 0)), -20, .5, .4),
+        "cells": lambda: (sum(shimmer(((a - .02, 0), (a, 1), (a + .25, 0), (178, 0)), 1, [74, 81, 86], 90) for a in (.55, 1.13, 1.72)) + sum(boom(a, k, 44, .9) for a, k in ((.9, .25), (1.5, .3), (2.05, .35))), -21, .7, .5),
         "drums, shield": lambda: (groove(26, 28, "dha . te na ge . na te dha . te na ge na ta te".split(), .7, .3) + groove(28, 31, "dha te na te ge na ta te".split(), .95, .35) + tihai(32, .083333, "dha te na ta".split(), 1.1), -13.5, .3, .25),
         "drums, risk": lambda: (groove(51, 53, "dha . ta te ge na ta . dha te ta na ge ge ta ta".split(), .95, .2) + sum(drum(c, 1.35, "dha") + drum(c, 1.1, "ta") for c in CUTS) + sum(drum(a, .6, w) for a, w in ((53.25, "te"), (53.75, "na"), (54.75, "ge"), (54.875, "na"))) + tihai(56, .0625, "ta te . dha".split(), .9), -9.5, .25, .2),
         "808, risk": lambda: (deep(((51, 1.4, 26), (52.5, .45, 29), (53, .45, 26), (53.5, .45, 27), (54, .7, 26), (55, .45, 27), (55.5, .4, 30)), 1.), -11, .08, .05),
@@ -485,6 +513,21 @@ def made():
         "808, body": lambda: (deep(((59, .7, 26), (59.75, .7, 26), (60.5, .45, 26), (61, .7, 26), (62, .7, 24), (62.75, .7, 24), (63.5, .45, 24), (64, .8, 24)), 1.), -13.5, .06, .05),
         "drums, climb": lambda: (groove(83, 87, "dha te ta te ge na ta te".split(), .8, .4) + tihai(88, .083333, "dha te na ta".split(), 1.1), -12.5, .25, .25),
         "808, climb": lambda: (deep(((83, 1.2, 31), (84.25, 1.1, 31), (85.5, .45, 33), (86, .9, 33), (87, .9, 33)), 1.), -13.5, .06, .05)}
+
+
+def lock(at):
+    """A great lock closes: the bolt, the plate, and the room that hears it."""
+    q, on = np.clip(t - b(at), 0, None), t >= b(at)
+    y = sum(np.sin(2 * np.pi * hz * q) * np.exp(-q * k) * g for hz, k, g in ((187, 9, .8), (611, 14, .5), (1370, 22, .4), (2930, 38, .3))) * on + f("band", (700, 8000), rng.normal(size=t.size) * np.exp(-q * 70) * on, 1)
+    s = np.clip(t - b(at) + .085, 0, None)
+    y = y + .5 * f("band", (1200, 9000), rng.normal(size=t.size) * np.exp(-s * 120) * (s > 0), 1)
+    return np.tile(y, (2, 1)) + boom(at, .7, 46, 1.2)
+
+
+def ping(at):
+    """Something looks around in the dark."""
+    q, on = np.clip(t - b(at), 0, None), t >= b(at)
+    return np.tile(np.sin(2 * np.pi * (1174.7 * q - 14 * q ** 2)) * np.exp(-q * 3.4) * (1 - np.exp(-q * 200)) * on, (2, 1))
 
 
 def ring(at):
@@ -557,18 +600,18 @@ def main(font, out):
             x = level(x, db)
             front += x * (1 - .45 * behind)
             back += x * .85 * behind
-            sub += f("low", 90, x.mean(0), 4) * (1.1 if k in ("home", "sun", "drop", "heart", "thrown", "braams", "call", "lands", "shatter", "808, risk", "808, body", "808, climb", "808, siege", "blades", "the break", "still beating", "healed", "siege") else .3)
+            sub += f("low", 90, x.mean(0), 4) * (1.1 if k in ("home", "sun", "drop", "heart", "thrown", "braams", "call", "lands", "shatter", "808, risk", "808, body", "808, climb", "808, siege", "808, made", "one heart", "blades", "the break", "still beating", "healed", "siege") else .3)
             room(wet, x)
             print(k, flush=True)
         wets = list(pool.map(lambda q: hall(q[1] * q[0], 2.2 + 2.6 * q[0]), rooms.items()))
     # when the music stops, the hall must stop too: silence is the loudest moment of the film
-    hush = env((0, 1), (15.9, 1), (16.02, .10), (16.5, .5), (19.9, .5), (19.955, .03), (19.985, .03), (20, 1), (55.5, 1), (55.95, .9), (56.03, .22), (57.5, .5), (59, 1), (89.95, 1), (90.05, .15), (90.1, 1), (98.4, 1), (99.9, .4), (102, 1), (109.45, 1), (109.75, .6), (110.6, .12), (111.5, .5), (113.9, .6), (114, 1), (141.9, 1), (142.1, .4), (143, 1), (160, 1))
+    hush = env((0, 1), (15.9, 1), (16.02, .10), (16.5, .5), (19.9, .5), (19.955, .03), (19.985, .03), (20, 1), (55.5, 1), (55.95, .9), (56.03, .22), (57.5, .5), (59, 1), (89.95, 1), (90.05, .15), (90.1, 1), (98.4, 1), (99.9, .4), (102, 1), (109.45, 1), (109.75, .6), (110.6, .12), (111.5, .5), (113.9, .6), (114, 1), (159.9, 1), (160.1, .4), (161, 1), (178, 1))
     wet = sum(wets) * hush
     front, back, sub = front + wet * .62, back + wet[::-1] * .66, sub
-    out_ = env((0, 1), (157.2, 1), (159.7, 0), (160, 0))
+    out_ = env((0, 1), (175.2, 1), (177.7, 0), (178, 0))
     front, back = f("high", 26, front * out_), f("high", 60, back * out_)
     front = front - .28 * f("band", (240, 480), front, 1) + .55 * f("high", 5200, front, 1)          # less mud, more air
-    ride = env((0, 1.1), (8, .9), (15.9, .72), (16, .85), (19.9, .85), (20, 1.05), (32, 1.02), (32.5, 1.5), (43, 1.35), (45, 1.25), (50.5, 1.15), (51, .98), (55.9, 1.0), (56, 1.5), (58.7, 1.4), (59, 1.0), (64.8, 1.0), (65.5, 1.35), (71.5, 1.3), (77, 1.2), (82.5, 1.25), (83, .97), (90, .97), (92, 1.15), (98, 1.1), (100, 1.5), (105.5, 1.45), (106, .98), (109.6, 1.0), (110.4, 1.5), (113, 1.3), (113.9, .85), (114, 1.1), (119, 1.1), (121, 1.6), (129, 1.35), (131, 1.4), (135, 1.05), (141.9, 1.0), (142, 1.1), (145.9, .9), (146, 1.12), (154, 1.1), (160, 1.1))   # the conductor: the build held back, the quiet brought near
+    ride = env((0, 1.1), (8, .9), (15.9, .72), (16, .85), (19.9, .85), (20, 1.05), (32, 1.02), (32.5, 1.5), (43, 1.35), (45, 1.25), (50.5, 1.15), (51, .98), (55.9, 1.0), (56, 1.5), (58.7, 1.4), (59, 1.0), (64.8, 1.0), (65.5, 1.35), (71.5, 1.3), (77, 1.2), (82.5, 1.25), (83, .97), (90, .97), (92, 1.15), (98, 1.1), (100, 1.5), (105.5, 1.45), (106, .98), (109.6, 1.0), (110.4, 1.5), (113, 1.3), (113.9, .85), (114, 1.1), (119, 1.1), (120, 1.2), (124, 1.1), (128, 1.02), (134, 1.0), (134.1, 1.1), (137.5, 1.15), (139, 1.6), (147, 1.35), (149, 1.4), (153, 1.05), (159.9, 1.0), (160, 1.1), (163.9, .9), (164, 1.12), (172, 1.1), (178, 1.1))   # the conductor: the build held back, the quiet brought near
     front, back, sub = front * ride, back * ride, sub * ride
     stereo = front + .62 * back
     k = 10 ** (float(sys.argv[3]) / 20) if len(sys.argv) > 3 else 1.45 / np.abs(stereo).max()
