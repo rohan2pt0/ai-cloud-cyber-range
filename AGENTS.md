@@ -286,6 +286,8 @@ Before merging anything the router calls strong, get a second look: `./securax r
 - **Users are not experts.** Every command a user sees must work exactly as printed. Never print a placeholder such as `FILE.xlsx` without a fallback that finds the file.
 - **Never depend on a file the user may not have.** Ship a working default (like the starter control library) and let their own file improve it.
 - **Names, not ports (doc 99).** Never show a person `localhost:PORT`. Use `web_url` in the shell, or `governance/addr.py` in Python. Fitness `no-raw-addresses` fails a new one.
+- **Ready for any device (owner 2026-12-26).** A feature with a live state says in `governance/things.json` which thing shows it to a mirror, a home hub or a home-built device
+  (or `none: why`), and speaks through `SXThings` or `governance/things.py`, never its own link. A device only moves things to the safer side; starting, approving and paying stay with a person.
 - **Links never break (doc 99).**
   - A doc may link to any repository file: the build sends it to GitHub.
   - A link to something that exists nowhere fails `mkdocs build --strict`.

@@ -21,6 +21,13 @@ Three shared parts, so nothing about a moving body or a 3D scene is written twic
 | Hand gestures, a SixthSense-style device | sure, held gestures become safe actions | a camera device |
 | A digital twin of the body | strength days, and when each muscle last worked | measured data and a clinical reviewer |
 
+## The whole estate, not only the workout
+
+`governance/things.json` lists what SecuRAX offers any device: the estate's health (how many things need fixing, never what they are), whether the AI is
+running, the workout and the breathing. `./securax things` shows it, and prints the ready message for Home Assistant or the W3C Web of Things.
+A device may stop the AI; only a person starts it again. Every feature added from 27 December 2026 must say which thing shows it to a device, or why none
+does; a test holds that, so nothing new is built without its way out.
+
 ## Rules that do not bend
 
 1. **Nothing starts before it is safe.** A mat for every floor move, a clear dry floor, feeling well: said by the person each time, never assumed.

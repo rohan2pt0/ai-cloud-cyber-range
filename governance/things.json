@@ -1,0 +1,16 @@
+{
+ "about": "What the whole SecuRAX estate offers to any other device: a smart mirror, a home hub (Home Assistant, and through it Samsung SmartThings, Matter, Alexa, Google Home), a wearable, something built at home. One neutral contract, so a new feature is described once and a new kind of device needs one thin adapter. The app speaks it in guiding-map/shared/things.js, the estate in governance/things.py; both read their fields and actions against this file. Held by governance/tests/test_things_estate.py and guiding-map/tests/test_things.js.",
+ "contract": "securax.things/1",
+ "fields": ["thing", "running", "step", "title", "words", "count", "of", "tip", "progress"],
+ "actions": {"pause": "Pause, or go on", "next": "Skip to the next part", "back": "Back to the start of this part", "hurt": "Something hurts: stop everything", "stop": "End it"},
+ "rule": "A device may only move things to the safer side. It may show, pause and stop. It never starts, approves, resumes, unlocks, pays, sends or erases: a person does that, signed in, on a screen.",
+ "never_shown": ["a name", "money", "health answers", "family", "documents", "messages", "the title of a risk or a finding", "a secret"],
+ "things": [
+  {"id": "estate", "title": "SecuRAX estate", "side": "estate", "from": "governance/repairs.py", "shows": "all well, or how many things need fixing: the number, never what they are", "actions": []},
+  {"id": "ai", "title": "SecuRAX AI", "side": "estate", "from": "governance/aicontrol.py", "shows": "whether the AI is running or stopped", "actions": ["stop"]},
+  {"id": "workout", "title": "Workout", "side": "app", "from": "guiding-map/ops.js", "shows": "the move, the words and the count", "actions": ["pause", "next", "back", "hurt", "stop"]},
+  {"id": "breath", "title": "Box breathing", "side": "app", "from": "guiding-map/ops.js", "shows": "breathe in, hold, out, hold, and the count", "actions": ["stop"]}
+ ],
+ "new_features_since": "2026-12-27",
+ "features": {}
+}
