@@ -681,7 +681,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var BASE = "gm_sync_base", baseNow = null;
   function bases() { baseNow = G(BASE, {}); return baseNow; }   // read each time: a second tab writes it too
   function baseSave() { try { _set0(BASE, JSON.stringify(baseNow || {})); } catch (e) {} }   // no room: the newer copy wins, as before
-  function baseKeep(k, was) { if (k.indexOf("gm_meta") === 0 || k.indexOf("gm_sync") === 0 || k.indexOf("gm_private_") === 0 || k.indexOf("osk:") === 0 || k.indexOf("gm_ms_") === 0 || k === "gm_undo") return; var b = bases(); if (own(b, k)) return; b[k] = was; baseSave(); }
+  function baseKeep(k, was) { if (k.indexOf("gm_meta") === 0 || k.indexOf("gm_sync") === 0 || k.indexOf("gm_private_") === 0 || k.indexOf("osk:") === 0 || k.indexOf("gm_ms_") === 0 || k.indexOf("gm_bk_") === 0 || k === "gm_undo" || gmStaysHere(k)) return; var b = bases(); /* never a phrase, a key or a lock */ if (own(b, k)) return; b[k] = was; baseSave(); }
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   // Sent and accepted: what was sent is now the copy both have. Changed again while it travelled: that copy is the new base.
   function baseSent(blob) { var b = bases(), n = 0; Object.keys(b).forEach(function (k) { if (!own(blob, k)) return; n++; if (localStorage.getItem(k) === blob[k]) delete b[k]; else b[k] = blob[k]; }); if (n) baseSave(); }
@@ -7429,7 +7429,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var blob = {};
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k !== BK_ESC && !gmStaysHere(k) && k.indexOf("gm_ms_tok") !== 0 && k.indexOf("gm_sync_od") !== 0 && k.indexOf("gm_undo") !== 0) blob[k] = localStorage.getItem(k);   // a file never carries its own key
+      if (k !== BK_ESC && !gmStaysHere(k) && k.indexOf("gm_ms_tok") !== 0 && k.indexOf("gm_sync_od") !== 0 && k !== "gm_sync_base" && k.indexOf("gm_undo") !== 0) blob[k] = localStorage.getItem(k);   // a file never carries its own key
     }
     trimMeta(blob);
     return blob;
@@ -7530,7 +7530,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // a plain, readable file only when asked for by name (to move data into another tool), and the log says so
   window.gmExportPlain = function () {
     gmConfirm("Save a READABLE copy? Anyone who gets this file can read everything in it. The encrypted backup is the safe choice.", function (y) {
-      if (!y) return; gmTouch("Exported everything to a file (not encrypted)", "a file on this device"); bkSave(JSON.stringify(bkBlob(), null, 2), false);
+      if (!y) return; gmTouch("Exported everything to a file (not encrypted)", "a file on this device"); var open = bkBlob(); delete open.gm_sync_cfg; bkSave(JSON.stringify(open, null, 2), false);   // anyone can read this file, so not the key to the sync either
     });
   };
   window.gmImportNow = function () {
@@ -7988,7 +7988,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var o = {};
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k.indexOf("gm_undo") === 0) continue;      // never snapshot the snapshot
+      if (k.indexOf("gm_undo") === 0 || k === "gm_sync_base") continue;      // never snapshot the snapshot, nor what other devices last agreed: an undo is a new edit to them
       o[k] = localStorage.getItem(k);
     }
     return o;
@@ -7997,20 +7997,26 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     try { _set0("gm_undo", JSON.stringify({ at: Date.now(), label: label, data: snapKeys() })); }
     catch (e) { /* quota: an undo slot is a luxury, never block the action */ }
   };
+  // An undo is a new edit. It used to bring back the old time stamps too, so the next sync took the undone version for the newer one and put it back.
+  function gmUndoIsEdit(from, to) {
+    var on = cfg() || odOn(), m = {}, n = 0; try { m = JSON.parse(from.gm_meta || "{}") || {}; } catch (e) {}
+    Object.keys(from).concat(Object.keys(to).filter(function (k) { return !own(from, k); })).forEach(function (k) { if (k === "gm_meta" || k.indexOf("gm_sync") === 0 || from[k] === to[k]) return; if (on) baseKeep(k, own(from, k) ? from[k] : null); m[k] = nowSrv(); n++; });
+    S_("gm_meta", m); if (!n || !on) return; clearTimeout(pushTimer); pushTimer = setTimeout(function () { if (cfg()) gmSyncInit(true); if (odOn()) gmOdSync(); }, 1200);
+  }
   window.gmUndo = function () {
     var u = G("gm_undo", null); if (!u) return;
     if (Date.now() - u.at > 30 * 60 * 1000) { localStorage.removeItem("gm_undo"); renderAll(); return; }   // never roll back days of entries
     var redo = snapKeys();
-    Object.keys(localStorage).slice().forEach(function () {});
     // wipe then restore, so keys created by the undone action disappear too
     var kill = [];
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k.indexOf("gm_undo") !== 0) kill.push(k);
+      if (k.indexOf("gm_undo") !== 0 && k !== "gm_sync_base") kill.push(k);
     }
     kill.forEach(function (k) { localStorage.removeItem(k); });
     Object.keys(u.data).forEach(function (k) { _set0(k, u.data[k]); });
     _set0("gm_undo", JSON.stringify({ at: Date.now(), label: "redo \u2014 " + u.label, data: redo }));
+    gmUndoIsEdit(redo, u.data);
     // The goals live in memory (S) as well as storage, so restore S too, or the view keeps the undone action and
     // snapshot() writes it straight back. A remote pull reloads S the same way.
     try { var s = window.load ? window.load("sovS") : null; if (s) window.S = s; } catch (e) {}
