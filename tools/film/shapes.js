@@ -98,11 +98,11 @@ export const SHAPE_V = `attribute vec3 pB,cA,cB;attribute vec2 aA,aB;attribute v
    else if(g>9.5){float o=smoothstep(4.95,5.5,t),z=s*.35*(1.-o)+s*.05;vec3 m=vec3(0.,1.42,.3);vec2 q=mat2(cos(z),-sin(z),sin(z),cos(z))*(p.xy-m.xy);p=m+vec3(q*mix(3.2,1.55,o),0.);c*=o;}
    else{float o=smoothstep(4.9,5.6,t);vec3 m=vec3(0.,1.42,.3);p=m+(p-m)*mix(1.,2.5,o)*(1.+.05*sin(s*6.7));c=mix(c,vec3(1.05,.62,.25)*.55,o);}}
   else if(b==14.){float r=length(p.xz),q=s*.55/(.30+r);p.xz=mat2(cos(q),-sin(q),sin(q),cos(q))*p.xz;float t=.62;p.yz=mat2(cos(t),sin(t),-sin(t),cos(t))*p.yz;p.xy=mat2(.97,.24,-.24,.97)*p.xy;p.y+=1.45;c*=.75+.5*sin(s*(1.+3.*rn.x)+rn.y*40.);}
-  else if(b==15.){float q=fract(s/.9375),k=1.+.085*(exp(-q*9.)*smoothstep(0.,.05,q)*1.5+.55*exp(-pow((q-.30)*14.,2.)));p=vec3(0.,1.42,0.)+(p-vec3(0.,1.42,0.))*k;float y=s*.45;p.xz=mat2(cos(y*.5-.5),-sin(y*.5-.5),sin(y*.5-.5),cos(y*.5-.5))*p.xz;c*=.55+6.*(k-1.);}
+  else if(b==15.){float q=fract(s/.9375),k=1.+.085*(exp(-q*9.)*smoothstep(0.,.05,q)*1.5+.55*exp(-(q-.30)*(q-.30)*196.));p=vec3(0.,1.42,0.)+(p-vec3(0.,1.42,0.))*k;float y=s*.45;p.xz=mat2(cos(y*.5-.5),-sin(y*.5-.5),sin(y*.5-.5),cos(y*.5-.5))*p.xz;c*=.55+6.*(k-1.);}
   else if(b==16.){float h=clamp((s-.75)*.62,0.,1.2),q=h-a.x;c*=q>0.?.35+2.6*exp(-q*16.):0.;}
-  else if(b==17.||b==18.||b==19.){float y=s*.30+.45,cs=cos(y),sn=sin(y);if(b==18.)p.y+=.17*(1.-smoothstep(1.80,1.875,s));if(b!=17.){float g=exp(-max(0.,s-1.875)*3.)*step(1.875,s);p*=1.35;c*=.8+2.*g;y=s*-.22+.35;cs=cos(y);sn=sin(y);}else{float w=s-1.875;c*=.75+(w>0.?3.2*exp(-pow((a.x-w*1.1)*5.,2.))*exp(-w*.7):0.)+.3*sin(s*2.+rn.x*40.);}p.xz=mat2(cs,-sn,sn,cs)*p.xz;if(b==17.)p.yz=mat2(.94,.34,-.34,.94)*p.yz;p.y+=1.42;}
+  else if(b==17.||b==18.||b==19.){float y=s*.30+.45,cs=cos(y),sn=sin(y);if(b==18.)p.y+=.17*(1.-smoothstep(1.80,1.875,s));if(b!=17.){float g=exp(-max(0.,s-1.875)*3.)*step(1.875,s);p*=1.35;c*=.8+2.*g;y=s*-.22+.35;cs=cos(y);sn=sin(y);}else{float w=s-1.875;c*=.75+(w>0.?3.2*exp(-(a.x-w*1.1)*(a.x-w*1.1)*25.)*exp(-w*.7):0.)+.3*sin(s*2.+rn.x*40.);}p.xz=mat2(cs,-sn,sn,cs)*p.xz;if(b==17.)p.yz=mat2(.94,.34,-.34,.94)*p.yz;p.y+=1.42;}
   else if(b==20.||b==21.){float q=fract(a.x-s*.36);c*=(b==21.?.35:.04)+2.2*pow(q,7.);}
-  else if(b==22.)c*=.62+1.5*exp(-pow((p.y-mod(s*1.15,2.6)+.1)*7.,2.))+.10*sin(p.y*190.);
+  else if(b==22.)c*=.62+1.5*exp(-49.*(p.y-mod(s*1.15,2.6)+.1)*(p.y-mod(s*1.15,2.6)+.1))+.10*sin(p.y*190.);
   else if(b==23.){float f=clamp((s-.6)*.75,0.,1.3)-a.x;c*=smoothstep(0.,.10,f)*(1.+3.5*exp(-f*f*60.));}
   else if(b==10.)c*=.7+1.5*smoothstep(.72,.95,l)+.25*sin(s*6.7);
   return p;}
@@ -111,4 +111,4 @@ export const SHAPE_MAIN = `vec3 burst(vec3 p,float t,inout vec3 c){if(t<=0.)retu
  void main(){vec3 cA2=cA,cB2=cB;vec3 a=spin(act(position,aA,cA2,uSA,1.),uTurnA);a=burst(a,uShA,cA2);vec3 q=spin(act(pB,aB,cB2,uS,uL),uTurnB);q=burst(q,uSh,cB2);
   float d=rn.x*.42+.12*rn.w,m=clamp((uM-d)/.46,0.,1.);m=m*m*(3.-2.*m);float arc=sin(m*3.14159);float an=rn.y*6.283+m*4.;
   vec3 p=mix(a,q,m)+arc*vec3(cos(an)*(.25+1.3*rn.z),(.2+.9*rn.w)*.8,sin(an)*(.25+1.3*rn.z));
-  vec3 c=mix(cA2,cB2,m)+vec3(1.,.62,.28)*arc*.35;c*=(.75+.5*rn.z)*uFadeS;put((modelMatrix*vec4(p,1.)).xyz,.0074*(.55+rn.z*.9),c*2.3);}`;
+  vec3 c=mix(cA2,cB2,m)+vec3(1.,.62,.28)*arc*.35;c*=(.75+.5*rn.z)*uFadeS;if(!(c.r>=0.&&c.r<200.&&c.g>=0.&&c.g<200.&&c.b>=0.&&c.b<200.))c=vec3(0.);if(!(dot(p,p)<1e6)){p=vec3(0.,-9.,0.);c=vec3(0.);}put((modelMatrix*vec4(p,1.)).xyz,.0074*(.55+rn.z*.9),c*2.3);}`;
