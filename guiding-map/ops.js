@@ -9159,13 +9159,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       o.u = !up ? ease(y / m.a) : 1 - ease((y - m.a - HOLD) / m.b);
       o.ph = !up ? Math.min(1, y / m.a) : Math.min(1, (y - m.a - HOLD) / m.b); return o;
     };
-    // How much picture this device can carry: "lite" halves it in memory, "hi" fetches the sharper one. Pure.
-    window.gmCoachTier = function (d) {
-      d = d || {}; if (d.save || /(^|-)2g|^3g/.test(d.net || "")) return d.mem && d.mem <= 2 ? "lite" : "std";
-      if ((d.mem && d.mem <= 2) || (d.cores && d.cores <= 2)) return "lite";
-      if ((d.mem ? d.mem >= 6 : true) && d.cores >= 6 && (d.px || 0) >= 800) return "hi"; return "std";
-    };
-    function device() { var c = navigator.connection || {}; return { mem: navigator.deviceMemory, cores: navigator.hardwareConcurrency, save: !!c.saveData, net: c.effectiveType, px: Math.min(innerWidth, innerHeight) * (window.devicePixelRatio || 1) }; }
+    window.gmCoachTier = SXImmersive.tier;
     var driven = /jsdom/i.test(navigator.userAgent || "") || !!navigator.webdriver;
 
     // ── Pictures: at most the ones in use, freed when a move is over ──
@@ -9179,19 +9173,6 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var ok = function (im) { if (s.dead) { if (im.close) im.close(); return; } s.im = im; }, plain = function (u, last) { var im = new Image(); im.decoding = "async"; im.onload = function () { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { ok(im); }); }; im.onerror = function () { if (last || tier !== "hi") { s.bad = true; return; } var d = dims(id, "std"); s.w = d.w; s.h = d.h; plain(url(id, v, "std"), true); }; im.src = u; };
       if (tier === "lite" && window.createImageBitmap) fetch(url(id, v, "std")).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b, { resizeWidth: D.w * 4, resizeHeight: D.h * Math.ceil(n / 4), resizeQuality: "medium" }); }).then(ok).catch(function () { var d = dims(id, "std"); s.w = d.w; s.h = d.h; plain(url(id, v, "std"), true); });
       else plain(url(id, v, tier)); return s;
-    }
-
-    // ── Sound: made on the device; no files. The tone follows the effort for as long as the phase lasts. ──
-    function Sound(mode) {
-      var ac = null, me = { mode: mode };
-      function on() { if (me.mode === "off" || driven) return null; try { if (!ac) { if (navigator.audioSession) navigator.audioSession.type = "ambient"; ac = new (window.AudioContext || window.webkitAudioContext)(); } if (ac.state === "suspended") ac.resume(); } catch (e) { ac = null; } return ac; }
-      function tone(f1, f2, d, g, type) { var a = on(); if (!a) return; var o = a.createOscillator(), v = a.createGain(), t = a.currentTime; o.type = type || "sine"; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + Math.min(0.18, d / 4)); v.gain.setValueAtTime(g, t + d * 0.7); v.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(v); v.connect(a.destination); o.start(t); o.stop(t + d + 0.05); o.onended = function () { o.disconnect(); v.disconnect(); }; }
-      me.wake = on;
-      me.play = function (k, d) { if (k === "tick") tone(660, 660, 0.14, 0.16); else if (k === "go") { tone(880, 880, 0.35, 0.2); } else if (k === "up") tone(196, 294, d, 0.07, "triangle"); else if (k === "down") tone(294, 196, d, 0.05, "triangle"); else if (k === "done") [523, 659, 784].forEach(function (f, i) { setTimeout(function () { tone(f, f, 0.6, 0.14); }, i * 170); }); };
-      me.say = function (w) { if (me.mode !== "voice" || driven) return; try { var y = window.speechSynthesis; if (!y) return; if (y.speaking || y.pending) y.cancel(); var u = new SpeechSynthesisUtterance(w), vs = y.getVoices() || [], en = vs.filter(function (v) { return /^en/i.test(v.lang) && v.localService; }), v = en.filter(function (v) { return /en[-_]IN/i.test(v.lang); })[0] || en[0]; if (v) u.voice = v; u.lang = v ? v.lang : "en-IN"; u.rate = 0.95; u.volume = 1; y.speak(u); } catch (e) {} };
-      me.hush = function () { try { if (window.speechSynthesis && !driven) speechSynthesis.cancel(); } catch (e) {} };
-      me.end = function () { me.hush(); if (ac) { try { ac.close(); } catch (e) {} ac = null; } try { if (navigator.audioSession) navigator.audioSession.type = "auto"; } catch (e) {} };
-      return me;
     }
 
     var IC = { x: "M6 6l12 12M18 6L6 18", pause: "M8 5v14M16 5v14", play: "M8 5l11 7-11 7z", next: "M6 5l9 7-9 7zM18 5v14", prev: "M18 5l-9 7 9 7zM6 5v14", turn: "M4 12a8 4 0 0 1 16 0M20 12a8 4 0 0 1-9 4M14 13l-3 3 3 3", voice: "M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6", tones: "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z", off: "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4" };
@@ -9222,7 +9203,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var C = null;   // the one open session
     window.gmCoach = function () {
       if (C) C.close(); css();
-      var w = G(KEY, {}), kind = KIND[w.kind] ? w.kind : "one", snd = Sound(SND[w.snd] ? w.snd : "voice"), adj = clampAdj(w.adj), day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), tier = gmCoachTier(device()), still = false, scr = G("gm_private_body", {}), have = [], gone = {}, began = 0; try { still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+      var w = G(KEY, {}), kind = KIND[w.kind] ? w.kind : "one", snd = SXImmersive.sound(SND[w.snd] ? w.snd : "voice", driven), adj = clampAdj(w.adj), day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), tier = SXImmersive.tier(SXImmersive.device()), still = false, scr = G("gm_private_body", {}), have = [], gone = {}, began = 0; try { still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
       var o = document.createElement("div"); o.id = "gmCoach"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Workout"); o.tabIndex = -1; document.body.appendChild(o);
       var back = document.activeElement, P = null, t = 0, evi = 0, run = false, raf = 0, last = 0, view = "a", drag = null, turnAt = 0, lock = null, pushed = false, slow = 0, frames = 0, late = 0, q = function (s) { return o.querySelector(s); }, seen = {}, cv = null, cx = null;
       function keep() { w = G(KEY, {}); w.kind = kind; w.snd = snd.mode; w.adj = adj; put(KEY, w); }
@@ -9358,6 +9339,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     try { if (/^#workout\b/.test(location.hash)) setTimeout(function () { history.replaceState(null, "", location.pathname + location.search); gmCoach(); }, 900); } catch (e) {}
   })();
 
+  // The athlete, life size, on the person's own floor: the phone's own viewer does it (shared/immersive.js)
+  window.gmPlace = function (id) { SXImmersive.place(id, (window.GM_COACH[id] || {}).name || ""); };
+
   function guideCard(g) {
     var h = '<details class="guide-card road-col" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800;font-size:13px">'
       + '<span class="gm-glyph" aria-hidden="true"><i>' + g.icon + '</i></span><span class="gm-gt"><b>' + esc(g.title) + '</b><small>' + esc(g.tag) + '</small></span></summary>'
@@ -9380,7 +9364,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div class="gs-list gs-cards">' + g.ex.map(function (x) {
           return '<div class="gs gs-card">'
             + '<div class="gs-fig"><div class="gm-stage" data-mv="' + esc(x.fig) + '">' + gmFigure(x.fig) + '</div>'
-            + (gmWatchAllowed() && TEMPO[x.fig] ? '<button type="button" class="gm-watch" aria-pressed="false" data-fig="' + esc(x.fig) + '" onclick="gmWatch(this)">\u25b6 Watch</button>' : '') + '</div>'
+            + (gmWatchAllowed() && TEMPO[x.fig] ? '<button type="button" class="gm-watch" aria-pressed="false" data-fig="' + esc(x.fig) + '" onclick="gmWatch(this)">\u25b6 Watch</button>' : '') + (SXImmersive.ar() && SXImmersive.MODELS[x.fig] ? '<button type="button" class="gm-watch" data-gm="gmPlace" data-arg="' + esc(x.fig) + '">In your room</button>' : '') + '</div>'
             + '<div class="gs-body gs-v">'
             + '<div class="gs-head"><span class="gs-num">' + x.n + '</span><span class="gs-name">' + esc(x.name) + '</span>'
             + '<span class="gs-dose">' + esc(x.dose) + '</span></div>'
