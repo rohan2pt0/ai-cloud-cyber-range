@@ -47,7 +47,7 @@
   };
   // The live figure: one drawing surface for a whole session (tools/figures/view3d.js), fetched once. Resolves to null where it cannot run.
   var lib = null;
-  I.can3D = function () { try { return !!window.WebGL2RenderingContext && /^http/.test(location.protocol); } catch (e) { return false; } };
+  I.can3D = function () { try { return !!window.WebGL2RenderingContext && !/^(file|about):/.test(location.protocol); } catch (e) { return false; } };
   I.stage = function (canvas, tier) {
     if (!I.can3D()) return Promise.resolve(null); if (canvas.sx3d) return Promise.resolve(canvas.sx3d);
     lib = lib || new Promise(function (yes, no) { var s = document.createElement("script"); s.src = "moves/3d/view.js"; s.onload = yes; s.onerror = function () { lib = null; no(new Error("no 3D")); }; document.head.appendChild(s); });

@@ -4,6 +4,7 @@ writing markup or script into the page through an edition's text."""
 import importlib.util
 import json
 import pathlib
+import re
 
 import pytest
 
@@ -114,7 +115,7 @@ def test_kit_news_is_checked_and_reaches_the_right_apps(tmp_path, monkeypatch):
 
 
 def test_a_store_project_is_one_command(tmp_path, monkeypatch):
-    monkeypatch.setenv("SITE_DOMAIN", "example.org")
+    monkeypatch.setenv("APP_ID_PREFIX", "org.example")
     assert ok.app_id("vantage") == "org.example.vantage" and ok.app_id("founder-os") == "org.example.founderos"
     d = ok.mobile("vantage", tmp_path / "m", "https://example.invalid")
     cfg = json.loads((d / "capacitor.config.json").read_text())
@@ -129,6 +130,23 @@ def test_a_store_project_is_one_command(tmp_path, monkeypatch):
     (tmp_path / "other" / "x.txt").write_text("someone else's")
     with pytest.raises(ValueError, match="not a project"):
         ok.mobile("vantage", tmp_path / "other")
+
+
+def test_the_permanent_app_id_holds_no_brand_and_no_domain(monkeypatch):
+    """Owner 2026-12-26: the domain will lapse and no brand is decided, but a published id can never change."""
+    monkeypatch.setenv("SITE_DOMAIN", "lapsed.example")
+    aid = ok.app_id("lifeos")
+    assert re.fullmatch(r"[a-z][a-z0-9]*(\.[a-z][a-z0-9]*){2,}", aid) and "lapsed" not in aid
+    for k in ("BRAND_NAME", "PRODUCT_NAME"):
+        assert ok._brand(k).lower() not in aid
+
+
+def test_the_life_os_app_carries_everything_the_live_site_does(tmp_path):
+    """2026-12-26: the store project held three files, so the athlete, the document reader and the opening were all missing."""
+    d = ok.mobile("lifeos", tmp_path / "m") / "www"
+    for f in ("index.html", "moves/squat.webp", "moves/3d/view.js", "moves/3d/athlete-squat.glb", "ocr/tesseract.min.js", "pdf/pdf.min.mjs", "features.js", "light-512.png"):
+        assert (d / f).stat().st_size > 0, f
+    assert int(ok.CAPACITOR.split(".")[0]) >= 8
 
 
 def test_store_readiness_blocks_what_would_fail(monkeypatch):

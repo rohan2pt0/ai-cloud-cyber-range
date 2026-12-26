@@ -1,0 +1,1 @@
+The Android and iPhone app projects now carry everything the live app does (they held three files), aim at the Android version Google Play asks for, and are built and opened on simulated phones; on an iPhone the header no longer sits under the clock, and pop-ups no longer come up without their words The apps' permanent id is now neutral, tied to no brand or domain
