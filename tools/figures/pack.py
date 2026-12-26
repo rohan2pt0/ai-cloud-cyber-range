@@ -37,5 +37,5 @@ for ex, size in SIZE.items():
         fs = [soft(f) for f in sorted(src.glob(f"{ex}-{view}_*.png"))]
         if fs:
             name = ex + ("" if view == "a" else "-" + view) + ".webp"
-            sheet(fs, size, out / name, 80)
+            sheet(fs, size, out / name, 64)
             sheet(fs, fs[0].size, out / "hi" / name, 74)

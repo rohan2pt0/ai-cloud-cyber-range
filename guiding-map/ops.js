@@ -9171,8 +9171,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var k = id + v; if (shots[k]) return shots[k]; var D = dims(id, tier), n = v === "turn" ? 10 : D.n, s = shots[k] = { id: id, v: v, w: D.w, h: D.h, n: n, im: null, t: Date.now() };
       if (driven || !/^http/.test(location.protocol)) return s;
       var ok = function (im) { if (s.dead) { if (im.close) im.close(); return; } s.im = im; }, plain = function (u, last) { var im = new Image(); im.decoding = "async"; im.onload = function () { (im.decode ? im.decode().catch(function () {}) : Promise.resolve()).then(function () { ok(im); }); }; im.onerror = function () { if (last || tier !== "hi") { s.bad = true; return; } var d = dims(id, "std"); s.w = d.w; s.h = d.h; plain(url(id, v, "std"), true); }; im.src = u; };
-      if (tier === "lite" && window.createImageBitmap) fetch(url(id, v, "std")).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return createImageBitmap(b, { resizeWidth: D.w * 4, resizeHeight: D.h * Math.ceil(n / 4), resizeQuality: "medium" }); }).then(ok).catch(function () { var d = dims(id, "std"); s.w = d.w; s.h = d.h; plain(url(id, v, "std"), true); });
-      else plain(url(id, v, tier)); return s;
+// Unpacked once, off the main thread, and kept: drawing a frame is then a plain copy, even on a weak phone
+      if (window.createImageBitmap) fetch(url(id, v, tier)).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return tier === "lite" ? createImageBitmap(b, { resizeWidth: D.w * 4, resizeHeight: D.h * Math.ceil(n / 4), resizeQuality: "medium" }) : createImageBitmap(b); }).then(ok).catch(function () { if (s.dead) return; var d = dims(id, tier === "lite" ? "std" : tier); s.w = d.w; s.h = d.h; plain(url(id, v, tier)); });
+      else { if (tier === "lite") { var d0 = dims(id, "std"); s.w = d0.w; s.h = d0.h; } plain(url(id, v, tier)); } return s;
     }
 
     var IC = { x: "M6 6l12 12M18 6L6 18", pause: "M8 5v14M16 5v14", play: "M8 5l11 7-11 7z", next: "M6 5l9 7-9 7zM18 5v14", prev: "M18 5l-9 7 9 7zM6 5v14", turn: "M4 12a8 4 0 0 1 16 0M20 12a8 4 0 0 1-9 4M14 13l-3 3 3 3", voice: "M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6", tones: "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z", off: "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4" };
@@ -9280,7 +9281,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         set(".co-cue", !run ? "Paused" : /^(work|warm|cool)$/.test(A.k) ? A.cue : "Next: " + A.cue); set(".co-tip", A.tip);
         var bk = A.big + "|" + (A.of || (A.k === "work" ? "" : "seconds")); if (seen.big !== bk) { seen.big = bk; q(".co-big").innerHTML = esc(A.big) + "<small>" + esc(bk.split("|")[1]) + "</small>"; }
         q(".co-ph").style.visibility = A.ph === undefined ? "hidden" : "visible"; if (A.ph !== undefined) q(".co-ph i").style.transform = "scaleX(" + (A.u).toFixed(3) + ")";
-        var W = P.steps.filter(function (s) { return s.k === "work"; }), bars = o.querySelectorAll(".co-bars i"); W.forEach(function (s, i) { var p = Math.max(0, Math.min(1, (t - s.at) / s.s)).toFixed(2); if (seen["b" + i] !== p) { seen["b" + i] = p; bars[i].style.setProperty("--p", p); } });
+        if (!seen.bars) seen.bars = [].slice.call(o.querySelectorAll(".co-bars i")); P.steps.filter(function (s) { return s.k === "work"; }).forEach(function (s, i) { var p = Math.max(0, Math.min(1, (t - s.at) / s.s)).toFixed(2); if (seen["b" + i] !== p) { seen["b" + i] = p; seen.bars[i].style.setProperty("--p", p); } });
         figure(A);
       }
       function events() { while (P && evi < P.events.length && P.events[evi].t <= t) { var e = P.events[evi++]; if (t - e.t > 1.2) continue; if (e.say) snd.say(e.say); else snd.play(e.snd, e.d); if (e.snd === "go" && navigator.vibrate) try { navigator.vibrate(60); } catch (x) {} } }
@@ -9340,7 +9341,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   })();
 
   // The athlete, life size, on the person's own floor: the phone's own viewer does it (shared/immersive.js)
-  window.gmPlace = function (id) { SXImmersive.place(id, (window.GM_COACH[id] || {}).name || ""); };
+  window.gmInYourRoom = function (id) { SXImmersive.place(id, (window.GM_COACH[id] || {}).name || ""); };
 
   function guideCard(g) {
     var h = '<details class="guide-card road-col" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800;font-size:13px">'
@@ -9364,7 +9365,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div class="gs-list gs-cards">' + g.ex.map(function (x) {
           return '<div class="gs gs-card">'
             + '<div class="gs-fig"><div class="gm-stage" data-mv="' + esc(x.fig) + '">' + gmFigure(x.fig) + '</div>'
-            + (gmWatchAllowed() && TEMPO[x.fig] ? '<button type="button" class="gm-watch" aria-pressed="false" data-fig="' + esc(x.fig) + '" onclick="gmWatch(this)">\u25b6 Watch</button>' : '') + (SXImmersive.ar() && SXImmersive.MODELS[x.fig] ? '<button type="button" class="gm-watch" data-gm="gmPlace" data-arg="' + esc(x.fig) + '">In your room</button>' : '') + '</div>'
+            + (gmWatchAllowed() && TEMPO[x.fig] ? '<button type="button" class="gm-watch" aria-pressed="false" data-fig="' + esc(x.fig) + '" onclick="gmWatch(this)">\u25b6 Watch</button>' : '') + (SXImmersive.ar() && SXImmersive.MODELS[x.fig] ? '<button type="button" class="gm-watch" data-gm="gmInYourRoom" data-arg="' + esc(x.fig) + '">In your room</button>' : '') + '</div>'
             + '<div class="gs-body gs-v">'
             + '<div class="gs-head"><span class="gs-num">' + x.n + '</span><span class="gs-name">' + esc(x.name) + '</span>'
             + '<span class="gs-dose">' + esc(x.dose) + '</span></div>'
@@ -15983,7 +15984,6 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // all done: seen for a moment, then one line (gmFold); a tap opens it again, so un-ticking stays possible
     three = window.gmFold.done("three", d3.every(function (id) { return done.indexOf(id) >= 0; }), "Three small things: done", three);
     var h = '<div class="gm-t2-habits">' + three;
-    if (done.indexOf("ex") < 0) h += '<button type="button" class="gm-link gm-t2-coach" style="min-height:44px" data-gm="gmCoach">Move with me: a guided workout, from two minutes</button>';
     var rows = [];
     HABITS.forEach(function (hb, i) { if (d3.indexOf(hb.id) < 0) rows.push({ id: hb.id, name: hb.name, icon: hb.icon, min: hb.min, tap: "tgHabit(" + i + ")" }); });
     myThree().forEach(function (hb) { rows.push({ id: hb.id, name: hb.name, icon: hb.icon, min: hb.min, tap: "tgMyHabit('" + esc(hb.id) + "')" }); });
@@ -16006,6 +16006,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     HABITS.forEach(function (hb) {
       var s = st && st.s ? st.s[hb.id] : undefined, left = st && st.miss ? Math.max(0, MISS_BUDGET - (st.miss[hb.id] || 0)) : null;
       h += '<div class="gm-t2-hw"><b>' + esc(hb.name) + '</b><div class="hab-anchor">' + esc(hb.anchor) + '</div><div class="gm-t2-why">' + esc(floor[hb.id] ? "Smallest version: " + floor[hb.id] : String(hb.min || "").replace(/^2-min floor:\s*/i, "Smallest version: ")) + '</div>'
+        + (hb.id === "ex" ? '<button type="button" class="gm-link" style="min-height:44px" data-gm="gmCoach">Move with me: a guided workout, from two minutes</button>' : "")
         + '<div class="week-dots">' + weekDots(hb.id) + '</div>'
         + (s !== undefined ? '<div class="gm-t2-why">Your habit strength is ' + words(s) + (left !== null && d3.indexOf(hb.id) >= 0 ? " · " + (left ? left + " spare miss" + (left > 1 ? "es" : "") + " this month" : "no spare misses left: the smallest version is enough") : "") + '</div>' : "")
         + '</div>';
@@ -20279,6 +20280,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Restore from a backup", "Pick a copy from your OneDrive", "gmMsRestore", "lost stolen broken phone recover recovery get back data restore onedrive deleted");
       act("Backup phrase", "The words that open your backups on a new phone", "gmBkShow", "password key code backup phrase recovery");
       act("Log a spend", "Amount, kind, done", "gmSpendQuick", "expense spent spending paid bought money cost record");
+      act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list");
       act("Review my week", "What worked, what slipped, one small change", "gmWeekOpen", "weekly review week reflect sunday summary retrospective");
       add(0, "Lock the app", "Keep Guiding Map behind your fingerprint or face", "ops", function () { if (typeof window.gmIsLocked === "function" && window.gmIsLocked() && typeof window.gmLockNow === "function") window.gmLockNow(); else if (typeof window.gmLockStart === "function") window.gmLockStart(); });

@@ -89,6 +89,7 @@ setTimeout(async () => {
     w.gmCoach(); w.gmCoach(); ok("never two of them", d.querySelectorAll("#gmCoach").length === 1); c().close();
     // ── where a person finds it
     w.goTab("guide"); ok("the strength guide starts it", !!d.querySelector('.guide-card [data-gm="gmCoach"]'));
+    w.goTab("today"); const how = d.querySelector('.gm-hab-how [data-gm="gmCoach"]'); ok("Today keeps it one tap away, under How, so the page stays calm", !!how && !how.closest("details").open);
     const css = d.getElementById("gmCoachCss").textContent; ok("safe areas and focus are handled", /safe-area-inset-top/.test(css) && /focus-visible/.test(css));
   } catch (err) { F++; e.push("threw " + err.stack.slice(0, 400)); }
   console.log("test_coach: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x)); process.exit(F ? 1 : 0);
