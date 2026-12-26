@@ -32,7 +32,7 @@ jobs:
           import sys
           p = sys.argv[1]
           t = open(p, encoding="utf-8").read()
-          s = "<script>[[35,()=>{gmMineSkip()}],[37,()=>gmFindOpen()],[65,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));gmNavMore(true)}],[95,()=>{gmNavMore(false);gmCoachShow('squat')}]].forEach(x=>setTimeout(x[1],x[0]*1000))</script>"
+          s = "<script>[[35,()=>{gmMineSkip()}],[37,()=>gmFindOpen()],[65,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));gmNavMore(true)}],[95,()=>{gmNavMore(false);gmCoachShow('squat')}]].forEach(x=>setTimeout(x[1],x[0]*1000));setInterval(()=>{document.title='SCREEN '+document.body.innerText.replace(/\\s+/g,' ').slice(-1500)},10000)</script>"
           a, end, z = t.rpartition("</body>")   # the last one only: the app's own code holds the same words inside a text
           open(p, "w", encoding="utf-8").write(a + s + end + z)
           PY
@@ -61,12 +61,14 @@ jobs:
             if "$A" shell pidof "$ID"; then
               # alive is not enough: read the words on the screen, and refuse the app's own "did not finish starting" notice
               for i in 1 2 3 4 5 6; do   # a simulated phone is slow: give the workout up to two minutes more
-                "$A" shell uiautomator dump /sdcard/w.xml > /dev/null || true; "$A" pull /sdcard/w.xml "$RUNNER_TEMP/words.xml" > /dev/null || true
+                # the page's own words, from its title: Android's screen reader waits for the picture to stand still, and a live figure never does
+                "$A" forward tcp:9333 "localabstract:webview_devtools_remote_$("$A" shell pidof "$ID" | tr -d '\r')" > /dev/null || true
+                curl -sm 10 http://127.0.0.1:9333/json > "$RUNNER_TEMP/words.xml" || true
                 grep -q "Squats" "$RUNNER_TEMP/words.xml" && break; sleep 20
               done
               "$A" exec-out screencap -p > "$RUNNER_TEMP/android-5.png" || true
               if grep -q "did not finish starting" "$RUNNER_TEMP/words.xml"; then echo "::error::the app opened but did not finish starting"; exit 1; fi
-              grep -q "Squats" "$RUNNER_TEMP/words.xml" || { echo "::error::the workout did not open"; exit 1; }
+              grep -q "Squats" "$RUNNER_TEMP/words.xml" || { echo "::error::the workout did not open"; head -c 600 "$RUNNER_TEMP/words.xml"; exit 1; }
               exit 0
             fi
             "$A" logcat -d -t 200 AndroidRuntime:E chromium:E "*:S" || true; pkill -f qemu-system || true; sleep 5
@@ -77,7 +79,7 @@ jobs:
         with: { name: android-picture, path: "${{ runner.temp }}/android-*.png", retention-days: 14 }
 
   ios:
-    runs-on: macos-latest
+    runs-on: macos-15   # a named version: "macos-latest" waited 15 minutes for a Mac and gave up (2026-12-26)
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
