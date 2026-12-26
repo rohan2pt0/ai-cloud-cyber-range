@@ -9117,14 +9117,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     function per(m) { return m.a + m.b + 2 * HOLD; }
 
     // ── The session. kind: "two" (one move: the floor that still counts), "one" (one round), "full" (three rounds). Pure. ──
-    window.gmCoachPlan = function (kind, adj, day) {
+    window.gmCoachPlan = function (kind, adj, day, o) {
+      o = o || {}; var only = ORDER.filter(function (x) { return !o.ids || o.ids.indexOf(x) >= 0; }), kase = SXBody.CASES[o.kase || "average"]; if (!only.length) return null;
       adj = clampAdj(adj); day = Math.abs(Math.floor(+day || 0));
-      var rounds = kind === "full" ? 3 : 1, ids = kind === "two" ? [ORDER[day % ORDER.length]] : ORDER, rest = kind === "full" ? 45 : 30, st = [], ev = [], t = 0, say = function (at, w) { ev.push({ t: at, say: w }); }, snd = function (at, s, d) { ev.push({ t: at, snd: s, d: d || 0 }); };
+      var rounds = kind === "full" ? 3 : 1, ids = kind === "two" ? [only[day % only.length]] : only, rest = (kind === "full" ? 45 : 30) + kase.rest, two = kind === "two", st = [], ev = [], t = 0, say = function (at, w) { ev.push({ t: at, say: w }); }, snd = function (at, s, d) { ev.push({ t: at, snd: s, d: d || 0 }); };
+      // Cold muscles are where strains start: a warm-up comes first, always, even before one move
+      st.push({ k: "warm", at: 0, s: two ? 20 : 45, id: "squat", round: 1, n: 0 }); say(1.6, "Warm up. Small, easy squats."); if (!two) { say(16, "Now march on the spot."); say(31, "Roll your shoulders. Breathe easily."); } t = st[0].s;
       for (var r = 1; r <= rounds; r++) ids.forEach(function (id, i) {
-        var m = MV[id], first = r === 1, lead = st.length ? rest : 14, reps = m.reps ? Math.max(4, m.reps + 2 * adj) : 0, secs = m.reps ? reps * per(m) : Math.max(15, m.secs + 5 * adj);
+        var m = MV[id], first = r === 1, lead = st.length > 1 ? rest : 14, reps = m.reps ? Math.max(4, m.reps + 2 * adj + kase.reps) : 0, secs = m.reps ? reps * per(m) : Math.max(15, m.secs + 5 * adj + 3 * kase.reps);
         // before each move: rest, and meanwhile show, say and explain what comes
-        st.push({ k: st.length ? "rest" : "ready", at: t, s: lead, id: id, round: r, n: i + 1 });
-        say(t + (st.length > 1 ? 0.3 : 1.6), (st.length > 1 ? "Rest. Next: " : "First: ") + m.name + ".");
+        st.push({ k: st.length > 1 ? "rest" : "ready", at: t, s: lead, id: id, round: r, n: i + 1 });
+        say(t + 0.3, (st.length > 2 ? "Rest. Next: " : "First: ") + m.name + ".");
         if (first) { say(t + 4, m.tips[0] + "."); if (lead > 20) { say(t + 10, m.tips[1] + "."); say(t + 16, "Too hard? " + m.easy + "."); } } else say(t + 6, m.tips[(r + i) % 3] + ".");
         for (var c = 3; c > 0; c--) snd(t + lead - c, "tick"); t += lead; snd(t, "go");
         st.push({ k: "work", at: t, s: secs, id: id, round: r, n: i + 1, reps: reps });
@@ -9136,6 +9139,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         } else { say(t + 0.4, "Hold, and keep breathing."); if (secs >= 30) say(t + Math.floor(secs / 2), "Halfway"); if (secs >= 20) say(t + secs - 10, "Ten seconds"); for (c = 3; c > 0; c--) snd(t + secs - c, "tick"); }
         t += secs;
       });
+      st.push({ k: "cool", at: t, s: two ? 15 : 30, id: "squat", round: rounds, n: ids.length }); say(t + 0.6, "Slow down. Walk about, and let each breath out go long."); t += two ? 15 : 30;
       st.push({ k: "done", at: t, s: 0 }); snd(t, "done");
       return { kind: kind, steps: st, events: ev.sort(function (x, y) { return x.t - y.t; }), total: t, rounds: rounds, moves: ids.length };
     };
@@ -9145,6 +9149,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var i = 0, S = P.steps; while (i < S.length - 1 && t >= S[i + 1].at) i++;
       var s = S[i], x = Math.max(0, t - s.at), m = MV[s.id], o = { i: i, k: s.k, id: s.id, round: s.round, n: s.n, left: Math.max(0, Math.ceil(s.s - x)), into: x, u: 0, big: "", cue: "", tip: "" };
       if (s.k === "done") { o.cue = "Done"; return o; }
+      if (s.k === "warm") { var w3 = s.s > 30 ? Math.min(2, Math.floor(x / 15)) : 0; o.big = String(o.left); o.cue = ["Small, easy squats", "March on the spot", "Roll your shoulders"][w3]; o.tip = "Breathe easily. Never hold your breath"; o.u = w3 ? 0 : 0.3 * (0.5 - 0.5 * Math.cos(x * Math.PI * 2 / 5)) * Math.min(1, (w3 ? 0 : (s.s > 30 ? 15 : 20) - x)); return o; }
+      if (s.k === "cool") { o.big = String(o.left); o.cue = "Walk about slowly"; o.tip = x < 14 ? "Let each breath out go long" : "Sip some water"; return o; }
       if (s.k !== "work") { o.big = String(o.left); o.cue = m.name; var tt = m.tips.concat("Too hard? " + m.easy); o.tip = tt[Math.min(tt.length - 1, Math.floor(x / Math.max(3.4, s.s / tt.length)))]; return o; }
       o.tip = m.tips[Math.floor(x / 9) % 3];
       if (!s.reps) { o.big = String(o.left); o.of = "seconds"; o.cue = Math.floor(x / 4) % 2 ? "Breathe out" : "Breathe in"; o.u = 0.5 - 0.5 * Math.cos(x * Math.PI / 4); return o; }
@@ -9202,6 +9208,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + "#gmCoach .co-ctl{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:12px}#gmCoach .co-ctl button{min-width:60px;min-height:60px;border-radius:50%}#gmCoach .co-ctl .co-main{min-width:84px;min-height:84px;background:#fff;color:#141924}"
         + "#gmCoach .co-home{grid-row:2/4;overflow:auto;display:flex;flex-direction:column;gap:12px;max-width:520px;width:100%;margin:0 auto;text-align:start}#gmCoach .co-home .co-st{flex:1 1 auto;min-height:150px}#gmCoach .co-home h2{font-size:28px;font-weight:600;line-height:1.15;margin:0;color:#fff}#gmCoach .co-home p{font-size:16px;line-height:1.45;margin:0;color:rgba(255,255,255,.88)}#gmCoach .co-pick{display:grid;gap:2px}#gmCoach .co-pick button{justify-content:space-between;text-align:start;min-height:60px;padding:8px 18px;border-radius:5px;font-size:17px}#gmCoach .co-pick button:first-child{border-radius:20px 20px 5px 5px}#gmCoach .co-pick button:last-child{border-radius:5px 5px 20px 20px}#gmCoach .co-pick small{display:block;font-size:14px;color:rgba(255,255,255,.8)}#gmCoach .co-pick [aria-checked=true]{background:#fff;color:#141924}#gmCoach .co-pick [aria-checked=true] small{color:#4a5262}"
         + "#gmCoach .co-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}#gmCoach .co-seg button{border-radius:5px;font-size:16px}#gmCoach .co-seg button:first-child{border-start-start-radius:26px;border-end-start-radius:26px}#gmCoach .co-seg button:last-child{border-start-end-radius:26px;border-end-end-radius:26px}#gmCoach .co-seg [aria-checked=true]{background:#fff;color:#141924}#gmCoach .co-go{min-height:60px!important;font-size:19px!important;font-weight:600!important;background:#fff!important;color:#141924!important;width:100%;flex:0 0 auto;position:sticky;bottom:0}"
+        + "#gmCoach .co-box{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:2px solid currentColor;margin-inline-start:12px}#gmCoach [aria-checked=true] .co-box{background:#141924 url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E\")}#gmCoach .co-go:disabled{opacity:.4;cursor:default}#gmCoach .co-home>button:not(.co-go){width:100%;min-height:56px;flex:0 0 auto}#gmCoach .co-call{display:flex;align-items:center;justify-content:center;min-height:60px;border-radius:30px;background:#ffb4ab;color:#410002;font-size:19px;font-weight:600;text-decoration:none;flex:0 0 auto}"
+        + "#gmCoach .co-hurt{position:absolute;inset:0;z-index:3;background:#141924;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:calc(24px + env(safe-area-inset-top)) max(24px,calc(50vw - 260px)) calc(24px + env(safe-area-inset-bottom));overflow:auto}#gmCoach .co-hurt h2{font-size:28px;margin:0;color:#fff}#gmCoach .co-hurt p{font-size:18px;line-height:1.45;margin:0;color:#fff}#gmCoach .co-hurt button{min-height:56px;padding:8px 18px}"
         + "@media (orientation:portrait) and (max-width:600px){#gmCoach canvas.co-wide{transform:scale(1.16)}}"
       + "@media (max-width:379px){#gmCoach .co-turn span{display:none}}"
       + "@media (max-height:640px){#gmCoach .co-home .co-st{display:none}#gmCoach .co-say{min-height:0}#gmCoach .co-ctl .co-main{min-width:72px;min-height:72px}}"
@@ -9214,23 +9222,51 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var C = null;   // the one open session
     window.gmCoach = function () {
       if (C) C.close(); css();
-      var w = G(KEY, {}), kind = KIND[w.kind] ? w.kind : "one", snd = Sound(SND[w.snd] ? w.snd : "voice"), adj = clampAdj(w.adj), day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), tier = gmCoachTier(device()), still = false; try { still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
+      var w = G(KEY, {}), kind = KIND[w.kind] ? w.kind : "one", snd = Sound(SND[w.snd] ? w.snd : "voice"), adj = clampAdj(w.adj), day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), tier = gmCoachTier(device()), still = false, scr = G("gm_private_body", {}), have = [], gone = {}, began = 0; try { still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); } catch (e) {}
       var o = document.createElement("div"); o.id = "gmCoach"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Workout"); o.tabIndex = -1; document.body.appendChild(o);
       var back = document.activeElement, P = null, t = 0, evi = 0, run = false, raf = 0, last = 0, view = "a", drag = null, turnAt = 0, lock = null, pushed = false, slow = 0, frames = 0, late = 0, q = function (s) { return o.querySelector(s); }, seen = {}, cv = null, cx = null;
       function keep() { w = G(KEY, {}); w.kind = kind; w.snd = snd.mode; w.adj = adj; put(KEY, w); }
       function awake(on) { try { if (!on) { if (lock) lock.release(); lock = null; } else if (navigator.wakeLock && !lock && !document.hidden) navigator.wakeLock.request("screen").then(function (l) { if (!run) { l.release(); return; } lock = l; l.addEventListener("release", function () { if (lock === l) lock = null; }); }, function () {}); } catch (e) {} }
-      function mins(k) { return Math.max(1, Math.round(gmCoachPlan(k, adj, day).total / 60)); }
+      function opts() { return { ids: have.length ? SXBody.allowed(have, scr.avoid) : ORDER.filter(function (x) { return (scr.avoid || []).indexOf(x) < 0; }), kase: SXBody.pick(w.n, scr.gentle) }; }
+      function planOf(k) { return gmCoachPlan(k, adj, day, opts()); }
+      function mins(k) { return Math.max(1, Math.round(planOf(k).total / 60)); }
       function home() {
         run = false; P = null;
-        o.innerHTML = '<div class="co-top"><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button><div class="co-ttl"></div><span style="width:52px"></span></div><div class="co-home"><div class="co-st"><canvas aria-hidden="true"></canvas></div><h2>Follow along</h2><p>Stand your phone where you can hear it. The voice tells you what to do. Stop if something hurts.' + (/iPhone/.test(navigator.userAgent) ? ' No sound? Turn off silent mode.' : '') + '</p>'
+        o.innerHTML = '<div class="co-top"><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button><div class="co-ttl"></div><span style="width:52px"></span></div><div class="co-home"><div class="co-st"><canvas aria-hidden="true"></canvas></div><h2>Follow along</h2><p>Stand your phone where you can hear it. The voice tells you what to do. Stop if something hurts. This is general guidance, not medical advice.' + (/iPhone/.test(navigator.userAgent) ? ' No sound? Turn off silent mode.' : '') + '</p>'
           + '<div class="co-pick" role="radiogroup" aria-label="How long">' + Object.keys(KIND).map(function (k) { return '<button type="button" role="radio" data-kind="' + k + '" aria-checked="' + (k === kind) + '"><span>' + KIND[k][0] + '<small>' + KIND[k][1] + '</small></span><span>' + mins(k) + ' min</span></button>'; }).join("") + '</div>'
           + '<div class="co-seg" role="radiogroup" aria-label="Sound">' + Object.keys(SND).map(function (k) { return '<button type="button" role="radio" data-snd="' + k + '" aria-checked="' + (k === snd.mode) + '">' + ic(k) + SND[k] + '</button>'; }).join("") + '</div><button type="button" class="co-go" data-co="start">Start</button></div>';
-        cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; use(gmCoachPlan(kind, adj, day).steps[0].id); loop();
+        cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; use(planOf(kind).steps[1].id); loop();
+      }
+      // Before the first workout and every 90 days: five plain questions. The answers stay on this device (gm_private_), never synced.
+      function head(t) { return '<div class="co-top"><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button><div class="co-ttl"><b>' + t + '</b></div><span style="width:52px"></span></div>'; }
+      function row(at, id, on, t, d) { return '<button type="button" role="checkbox" ' + at + '="' + id + '" aria-checked="' + on + '"><span>' + esc(t) + (d ? '<small>' + esc(d) + '</small>' : '') + '</span><i class="co-box" aria-hidden="true"></i></button>'; }
+      function health() {
+        run = false; o.innerHTML = head("Is it safe for you today?") + '<div class="co-home"><p>Tap everything that is true for you. Your answers stay on this device.</p><div class="co-pick">' + SXBody.ASK.map(function (a) { return row("data-ask", a.id, false, a.t); }).join("") + '</div><button type="button" class="co-go" data-co="asked">None of these</button></div>'; o.focus();
+      }
+      function asked() {
+        var ids = [].map.call(o.querySelectorAll('[data-ask][aria-checked="true"]'), function (x) { return x.getAttribute("data-ask"); }), v = SXBody.screen(ids);
+        scr = { at: v.go === "yes" ? Date.now() : 0, gentle: v.gentle, avoid: v.avoid };
+        if (v.go === "yes") { put("gm_private_body", scr); return ready(); }
+        o.innerHTML = head(v.go === "stop" ? "Not today" : "Ask your doctor first") + '<div class="co-home" style="justify-content:center"><h2>' + (v.go === "stop" ? "See a doctor first" : "One check before you start") + '</h2><p>' + esc(v.why) + '</p>' + (v.go === "stop" ? '<p>' + esc(SXBody.STOP) + '</p>' + call() + '<button type="button" class="co-go" data-co="close">Close</button>' : '<p>When you go on, the workout is shorter and slower' + (v.avoid.length ? ', and leaves out the moves done face down' : '') + '.</p><button type="button" class="co-go" data-co="close">I will ask first</button><button type="button" data-co="cleared">My doctor has agreed</button>') + '</div>'; o.focus();
+      }
+      function call() { var n = ""; try { n = SXBody.emergency(Intl.DateTimeFormat().resolvedOptions().timeZone, window.gmRegionIN && gmRegionIN()); } catch (e) {} return n ? '<a class="co-call" href="tel:' + n + '">Call ' + n + '</a>' : '<p>Call your local emergency number.</p>'; }
+      // Before every workout: said, never assumed and never remembered. No mat, no floor moves.
+      function ready() {
+        have = []; run = false; o.innerHTML = head("Before you start") + '<div class="co-home"><p>Tick what is true right now.</p><div class="co-pick">' + SXBody.READY.map(function (a) { return row("data-have", a.id, false, a.t, a.d); }).join("") + '</div><p class="co-today" role="status"></p><button type="button" class="co-go" data-co="begin" disabled>Start</button></div>'; today(); o.focus();
+      }
+      function today() {
+        var ok = SXBody.allowed(have, scr.avoid), n = function (x) { return have.indexOf(x) >= 0; }, all = ORDER.filter(function (x) { return (scr.avoid || []).indexOf(x) < 0; });
+        q('[data-co="begin"]').disabled = !ok.length;
+        q(".co-today").textContent = !n("well") ? "If you do not feel well, rest today. Rest counts too." : !n("space") ? "Clear the space first: most falls at home are a rug or a wet floor." : ok.length === all.length ? "All " + ok.length + " moves are ready." : "Today: " + ok.map(function (x) { return MV[x].name.toLowerCase(); }).join(", ") + ". The others need " + (!n("mat") ? "a mat" : "") + (!n("mat") && !n("band") ? " or " : "") + (!n("band") ? "a band" : "") + ".";
+      }
+      function hurt() {
+        go(false); var h = document.createElement("div"); h.className = "co-hurt"; h.setAttribute("role", "alertdialog"); h.setAttribute("aria-label", "Something hurts");
+        h.innerHTML = '<h2>Stop and sit down</h2><p>' + esc(SXBody.STOP.replace("Stop and sit down. ", "")) + '</p>' + call() + '<button type="button" data-co="skipmove">Only a muscle or joint: leave this move out</button><button type="button" data-co="close">End the workout</button>'; o.appendChild(h); var f = h.querySelector("a,button"); if (f) f.focus();
       }
       function start() {
-        snd.wake(); snd.say("Get ready."); /* said inside the tap: an iPhone lets the voice speak later only then */ keep(); P = gmCoachPlan(kind, adj, day); t = 0; evi = 0; seen = {}; view = "a";
+        snd.wake(); snd.say("Get ready."); /* said inside the tap: an iPhone lets the voice speak later only then */ keep(); P = planOf(kind); if (!P) return; began = Date.now(); gone = {}; t = 0; evi = 0; seen = {}; view = "a";
         o.innerHTML = '<div class="co-top"><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button><div class="co-ttl"><b></b><span></span></div><button type="button" data-co="snd"></button><div class="co-bars" aria-hidden="true">' + P.steps.filter(function (s) { return s.k === "work"; }).map(function () { return "<i></i>"; }).join("") + '</div></div>'
-          + '<div class="co-st"><canvas role="img"></canvas><span class="co-load" hidden>Getting the picture\u2026</span><button type="button" class="co-turn" data-co="turn">' + ic("turn") + '<span></span></button><button type="button" class="co-more" data-co="more" hidden>+15 s rest</button></div>'
+          + '<div class="co-st"><canvas role="img"></canvas><span class="co-load" hidden>Getting the picture\u2026</span><button type="button" class="co-turn" data-co="turn">' + ic("turn") + '<span></span></button><button type="button" class="co-more" data-co="more" hidden>+15 s rest</button><button type="button" class="co-more" data-co="hurt" hidden>It hurts</button></div>'
           + '<div class="co-say"><div class="co-cue"></div><div class="co-big"></div><div class="co-ph" aria-hidden="true"><i></i></div><div class="co-tip"></div><div class="co-ctl"><button type="button" data-co="prev" aria-label="Back to the start of this move">' + ic("prev") + '</button><button type="button" class="co-main" data-co="pause"></button><button type="button" data-co="next" aria-label="Skip to the next">' + ic("next") + '</button></div><div class="sr-only" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div></div>';
         cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; sndBtn(); go(true); o.focus();
       }
@@ -9245,10 +9281,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         if (slow || k < 0.03 || i + 1 >= s.n) cut(Math.min(s.n - 1, Math.round(f)), 1); else { cut(i, 1 - k); cx.globalCompositeOperation = "lighter"; cut(i + 1, k); } cx.globalAlpha = 1; return true;
       }
       function figure(A) {
-        var id = A.id, resting = A.k !== "work" || !run, tn = null;
+        var id = A.id, resting = /^(rest|ready)$/.test(A.k) || !run, tn = null;
         if (resting && !still || turnAt) tn = shot(id, "turn", tier);
         if (view === "b") shot(id, "b", tier);
-        var goal = view === "b" ? 1 : 0; if (drag) goal = drag.at; else if (A.k !== "work" && !still && run && A.into > 2 && A.into < 12) goal = 0.5 - 0.5 * Math.cos((A.into - 2) / 10 * 2 * Math.PI);   // one slow walk round, and back
+        var goal = view === "b" ? 1 : 0; if (drag) goal = drag.at; else if (/^(rest|ready)$/.test(A.k) && !still && run && A.into > 2 && A.into < 12) goal = 0.5 - 0.5 * Math.cos((A.into - 2) / 10 * 2 * Math.PI);   // one slow walk round, and back
         turnAt += (goal - turnAt) * (drag ? 1 : 0.16); if (Math.abs(goal - turnAt) < 0.004) turnAt = goal;
         var turning = turnAt > 0.004 && turnAt < 0.996, u = still ? (A.u > 0.5 ? 1 : 0) : A.u, main = shots[id + (turnAt > 0.5 ? "b" : "a")], ok = false;
         if (turning && tn && tn.im && A.u < 0.02) ok = draw(tn, turnAt * (tn.n - 1));
@@ -9257,10 +9293,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       function set(s, v) { if (seen[s] !== v) { seen[s] = v; var e = q(s); if (e) e.textContent = v; } }
       function paint() {
-        var A = gmCoachAt(P, t); if (A.k === "done") return finish(true);
-        if (seen.step !== A.i) { seen.step = A.i; use(A.id); if (A.k === "work") free(A.id + "turn"); view = "a"; turnAt = 0; var m = MV[A.id]; cv.setAttribute("aria-label", m.name + ", shown by the athlete"); q('[data-co="more"]').hidden = A.k === "work" || A.i === 0; q(".co-turn span").textContent = m.view2; q(".co-turn").setAttribute("aria-label", "Turn the athlete: " + m.view2); q('[role="status"]').textContent = (A.k === "work" ? m.name : "Next: " + m.name); }
-        set(".co-ttl b", A.k === "work" ? MV[A.id].name : A.k === "ready" ? "Get ready" : "Rest"); set(".co-ttl span", "Move " + A.n + " of " + P.moves + (P.rounds > 1 ? " \u00b7 round " + A.round + " of " + P.rounds : ""));
-        set(".co-cue", !run ? "Paused" : A.k === "work" ? A.cue : "Next: " + A.cue); set(".co-tip", A.tip);
+        var A = gmCoachAt(P, t); if (A.k === "done") return finish(true); if (gone[A.id] && /^(rest|ready|work)$/.test(A.k)) return seek(P.steps[A.i + 1].at);
+        if (seen.step !== A.i) { seen.step = A.i; use(A.id); if (A.k === "work") free(A.id + "turn"); view = "a"; turnAt = 0; var m = MV[A.id]; cv.setAttribute("aria-label", m.name + ", shown by the athlete"); q('[data-co="more"]').hidden = A.k !== "rest"; q('[data-co="hurt"]').hidden = A.k === "rest"; q(".co-turn span").textContent = m.view2; q(".co-turn").setAttribute("aria-label", "Turn the athlete: " + m.view2); q('[role="status"]').textContent = (A.k === "work" ? m.name : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Next: " + m.name); }
+        set(".co-ttl b", A.k === "work" ? MV[A.id].name : A.k === "ready" ? "Get ready" : A.k === "warm" ? "Warm up" : A.k === "cool" ? "Cool down" : "Rest"); set(".co-ttl span", !A.n || A.k === "cool" ? "" : "Move " + A.n + " of " + P.moves + (P.rounds > 1 ? " \u00b7 round " + A.round + " of " + P.rounds : ""));
+        set(".co-cue", !run ? "Paused" : /^(work|warm|cool)$/.test(A.k) ? A.cue : "Next: " + A.cue); set(".co-tip", A.tip);
         var bk = A.big + "|" + (A.of || (A.k === "work" ? "" : "seconds")); if (seen.big !== bk) { seen.big = bk; q(".co-big").innerHTML = esc(A.big) + "<small>" + esc(bk.split("|")[1]) + "</small>"; }
         q(".co-ph").style.visibility = A.ph === undefined ? "hidden" : "visible"; if (A.ph !== undefined) q(".co-ph i").style.transform = "scaleX(" + (A.u).toFixed(3) + ")";
         var W = P.steps.filter(function (s) { return s.k === "work"; }), bars = o.querySelectorAll(".co-bars i"); W.forEach(function (s, i) { var p = Math.max(0, Math.min(1, (t - s.at) / s.s)).toFixed(2); if (seen["b" + i] !== p) { seen["b" + i] = p; bars[i].style.setProperty("--p", p); } });
@@ -9279,16 +9315,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       function seek(to) { t = Math.max(0, Math.min(P.total, to)); evi = 0; while (evi < P.events.length && P.events[evi].t < t - 0.01) evi++; snd.hush(); seen.step = undefined; last = 0; events(); paint(); }
       function skip(d) { var A = gmCoachAt(P, t), S = P.steps; if (d > 0) return seek(S[Math.min(S.length - 1, A.i + 1)].at); seek(A.into > 3 || !A.i ? S[A.i].at : S[A.i - 1].at); }
-      function more() { var A = gmCoachAt(P, t), s = P.steps[A.i], mark = s.at + s.s - 3.01; if (s.k === "work" || s.s > 150) return; s.s += 15; P.steps.forEach(function (x, i) { if (i > A.i) x.at += 15; }); P.events.forEach(function (e) { if (e.t >= Math.max(mark, t)) e.t += 15; }); P.events.sort(function (x, y) { return x.t - y.t; }); P.total += 15; evi = P.events.filter(function (e) { return e.t <= t; }).length; seen.big = ""; paint(); }
-      function tally() { var m = 0, r = 0; if (P) P.steps.forEach(function (s) { if (s.k === "work" && t >= s.at + s.s * 0.6) { m++; r += s.reps || 0; } }); return { m: m, r: r }; }
+      function more() { var A = gmCoachAt(P, t), s = P.steps[A.i], mark = s.at + s.s - 3.01; if (s.k !== "rest" || s.s > 150) return; s.s += 15; P.steps.forEach(function (x, i) { if (i > A.i) x.at += 15; }); P.events.forEach(function (e) { if (e.t >= Math.max(mark, t)) e.t += 15; }); P.events.sort(function (x, y) { return x.t - y.t; }); P.total += 15; evi = P.events.filter(function (e) { return e.t <= t; }).length; seen.big = ""; paint(); }
+      function tally() { var m = 0, r = 0, l = []; if (P) P.steps.forEach(function (s) { if (s.k === "work" && !gone[s.id] && t >= s.at + s.s * 0.6) { m++; r += s.reps || 0; l.push({ id: s.id, reps: s.reps, secs: s.s }); } }); return { m: m, r: r, l: l }; }
       function count(n) {   // any one move done is the day's Move: the floor counts
-        if (!n.m) return; w = G(KEY, {}); w.n = (+w.n || 0) + 1; w.last = { at: new Date().toISOString().slice(0, 10), moves: n.m, reps: n.r, secs: Math.round(t) }; put(KEY, w);
+        if (!n.m) return; w = G(KEY, {}); w.n = (+w.n || 0) + 1; w.log = (Array.isArray(w.log) ? w.log : []).concat([SXBody.record({ id: "gm-" + began, start: began, end: Math.max(began, Date.now()), secs: t, moves: n.l })]).slice(-200); put(KEY, w);   // about a year of workouts, ready for a health app later
         try { var i = HABITS.findIndex(function (h) { return h.id === "ex"; }); if (i >= 0 && todayChecks().indexOf("ex") < 0) tgHabit(i); } catch (e) {}
       }
+      function week() { var d = SXBody.state((G(KEY, {}).log) || [], Date.now()); return d.days >= d.aim ? "Strength days this week: " + d.days + ". That is the week done; leave a day between them." : "Strength days this week: " + d.days + " of 2. Leave a day before the next."; }
       var counted = false;
       function finish() {
         if (counted) return; counted = true; setTimeout(function () { if (C) snd.say("Done. Well done."); }, 900); var n = tally(), mm = Math.max(1, Math.round(t / 60)); run = false; awake(false); count(n); P = null; Object.keys(shots).forEach(free);
-        o.innerHTML = '<div class="co-top"><span style="width:52px;height:52px"></span><div class="co-ttl"></div><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button></div><div class="co-home" style="justify-content:center"><h2>Done. That is your Move for today.</h2><p>' + n.m + (n.m === 1 ? " move" : " moves") + (n.r ? ", " + n.r + " repetitions" : "") + ", " + mm + (mm === 1 ? " minute" : " minutes") + '.</p><p>How was it? The next one follows your answer.</p><div class="co-pick" role="group" aria-label="How was it"><button type="button" data-feel="1"><span>Easy<small>Two more of each next time</small></span></button><button type="button" data-feel="0"><span>Just right<small>The same next time</small></span></button><button type="button" data-feel="-1"><span>Too hard<small>Two fewer of each next time</small></span></button></div></div>';
+        o.innerHTML = '<div class="co-top"><span style="width:52px;height:52px"></span><div class="co-ttl"></div><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button></div><div class="co-home" style="justify-content:center"><h2>Done. That is your Move for today.</h2><p>' + n.m + (n.m === 1 ? " move" : " moves") + (n.r ? ", " + n.r + " repetitions" : "") + ", " + mm + (mm === 1 ? " minute" : " minutes") + '.</p><p>' + week() + '</p><p>How was it? The next one follows your answer.</p><div class="co-pick" role="group" aria-label="How was it"><button type="button" data-feel="1"><span>Easy<small>Two more of each next time</small></span></button><button type="button" data-feel="0"><span>Just right<small>The same next time</small></span></button><button type="button" data-feel="-1"><span>Too hard<small>Two fewer of each next time</small></span></button></div></div>';
         var f = q('[data-feel="0"]'); if (f) f.focus();
       }
       function close() {
@@ -9297,14 +9334,16 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         document.removeEventListener("keydown", key, true); document.removeEventListener("visibilitychange", vis); window.removeEventListener("popstate", pop); o.remove(); if (pushed) { pushed = false; try { history.back(); } catch (e) {} } if (back && back.focus) try { back.focus(); } catch (e) {}
       }
       function pop() { pushed = false; close(); }
-      function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } else if (P && e.key === " " && e.target === o) { e.preventDefault(); go(!run); } else if (e.key === "Tab") { var f = [].filter.call(o.querySelectorAll("button"), function (b) { return !b.hidden; }), a = document.activeElement; if (e.shiftKey && (a === f[0] || a === o)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
+      function key(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } else if (P && e.key === " " && e.target === o) { e.preventDefault(); go(!run); } else if (e.key === "Tab") { var f = [].filter.call((o.querySelector(".co-hurt") || o).querySelectorAll("button,a"), function (b) { return !b.hidden && !b.disabled; }), a = document.activeElement; if (e.shiftKey && (a === f[0] || a === o)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); } } }
       function vis() { if (document.hidden && run) go(false); }
       o.addEventListener("click", function (e) {
-        var b = e.target.closest("button"); if (!b) return; var a = b.getAttribute("data-co"), k = b.getAttribute("data-kind"), s = b.getAttribute("data-snd"), f = b.getAttribute("data-feel");
-        if (k) { kind = k; keep(); o.querySelectorAll("[data-kind]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); use(gmCoachPlan(kind, adj, day).steps[0].id); return; }
+        var b = e.target.closest("button"); if (!b) return; var hv = b.getAttribute("data-have"), as = b.getAttribute("data-ask");
+        if (hv || as) { var on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", on); if (hv) { have = have.filter(function (x) { return x !== hv; }); if (on) have.push(hv); today(); } else q('[data-co="asked"]').textContent = q('[data-ask][aria-checked="true"]') ? "Continue" : "None of these"; return; }
+        var a = b.getAttribute("data-co"), k = b.getAttribute("data-kind"), s = b.getAttribute("data-snd"), f = b.getAttribute("data-feel");
+        if (k) { kind = k; keep(); o.querySelectorAll("[data-kind]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); use(planOf(kind).steps[1].id); return; }
         if (s) { snd.mode = s; keep(); o.querySelectorAll("[data-snd]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); snd.wake(); if (s === "voice") snd.say("I will tell you what to do."); else if (s === "tones") snd.play("up", 1.2); return; }
-        if (f !== null) { adj = clampAdj(adj + +f); keep(); if (window.gmToast) gmToast(+f ? "Noted. The next workout is a little " + (+f > 0 ? "longer." : "shorter.") : "Good. The same next time."); return close(); }
-        if (a === "close") close(); else if (a === "start") start(); else if (a === "pause") go(!run); else if (a === "next") skip(1); else if (a === "prev") skip(-1); else if (a === "more") more(); else if (a === "turn") { view = view === "a" ? "b" : "a"; paint(); }
+        if (f !== null) { adj = clampAdj(adj + +f); keep(); if (w.log && w.log.length) { w.log[w.log.length - 1].feel = +f; put(KEY, w); } if (window.gmToast) gmToast(+f ? "Noted. The next workout is a little " + (+f > 0 ? "longer." : "shorter.") : "Good. The same next time."); return close(); }
+        if (a === "close") close(); else if (a === "start") (SXBody.screenOld(scr, Date.now()) ? health : ready)(); else if (a === "asked") asked(); else if (a === "cleared") { scr.at = Date.now(); put("gm_private_body", scr); ready(); } else if (a === "begin") start(); else if (a === "hurt") hurt(); else if (a === "skipmove") { gone[gmCoachAt(P, t).id] = 1; b.parentNode.remove(); if (gmCoachAt(P, t).k === "warm") { close(); return; } go(true); } else if (a === "pause") go(!run); else if (a === "next") skip(1); else if (a === "prev") skip(-1); else if (a === "more") more(); else if (a === "turn") { view = view === "a" ? "b" : "a"; paint(); }
         else if (a === "snd") { snd.hush(); snd.mode = snd.mode === "voice" ? "tones" : snd.mode === "tones" ? "off" : "voice"; keep(); sndBtn(); if (window.gmToast) gmToast("Sound: " + SND[snd.mode]); }
       });
       // A sideways drag on the athlete turns him: freely while he holds still, to the other view while he moves; a tap anywhere on him pauses
@@ -15960,7 +15999,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // all done: seen for a moment, then one line (gmFold); a tap opens it again, so un-ticking stays possible
     three = window.gmFold.done("three", d3.every(function (id) { return done.indexOf(id) >= 0; }), "Three small things: done", three);
     var h = '<div class="gm-t2-habits">' + three;
-    if (done.indexOf("ex") < 0) h += '<button type="button" class="gm-link gm-t2-coach" data-gm="gmCoach">Move with me: a guided workout, from one minute</button>';
+    if (done.indexOf("ex") < 0) h += '<button type="button" class="gm-link gm-t2-coach" style="min-height:44px" data-gm="gmCoach">Move with me: a guided workout, from two minutes</button>';
     var rows = [];
     HABITS.forEach(function (hb, i) { if (d3.indexOf(hb.id) < 0) rows.push({ id: hb.id, name: hb.name, icon: hb.icon, min: hb.min, tap: "tgHabit(" + i + ")" }); });
     myThree().forEach(function (hb) { rows.push({ id: hb.id, name: hb.name, icon: hb.icon, min: hb.min, tap: "tgMyHabit('" + esc(hb.id) + "')" }); });
