@@ -25,7 +25,6 @@ import re
 import shutil
 import sys
 
-
 # Shared engines an edition does not carry until it has a use for them: no edition has a workout, so none carries the body engine.
 LIFE_ONLY = {"body.js"}
 
