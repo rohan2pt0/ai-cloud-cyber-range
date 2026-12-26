@@ -9821,7 +9821,7 @@
     }
   };
   window.gmNavGo = function (id) { _navMore = false; goTab(id); };
-  window.gmMoreAll = function (o) { S_("gm_more_all", !!o); };
+  window.gmMoreAll = function (o) { if ((G("gm_more_all", true) !== false) !== !!o) S_("gm_more_all", !!o); };   // drawing it open also reports a toggle: only a real change is kept
   // One switch, kept, and reversible from the menu: simple (three doors, a short Today) or everything.
   window.gmSimple = function (on) { S_("gm_simple", !!on); _navMore = false; renderAll(); if (typeof gmToast === "function") gmToast(on ? "Back to simple: the essentials only." : "Everything is shown. Menu \u2192 More \u2192 Back to simple returns to the essentials."); };
   function navCSS() {
