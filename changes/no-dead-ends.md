@@ -1,0 +1,1 @@
+No dead ends: an empty Add says what it needs, reminders start with the phone's own calendar instead of a terminal, and the app builds from any folder (the nightly translation had failed two nights on that) (test_no_dead_ends).
