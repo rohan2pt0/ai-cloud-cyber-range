@@ -12,7 +12,7 @@
   if (typeof window === "undefined" || window.SXKeep) return;
   var K = window.SXKeep = { blocked: false };
   // Made again by itself, or a second copy: safe to lose, the largest and least useful first.
-  K.SPARE = ["gm_undo", "gm_estate_feed", "gm_on_cache", "gm_ms_cache"];
+  K.SPARE = ["gm_undo", "gm_estate_feed", "gm_on_cache", "gm_ms_cache", "gm_sync_base"];
 
   function Memory() {   // the same shape as localStorage, for this visit only
     var m = {}, has = function (k) { return Object.prototype.hasOwnProperty.call(m, k); };

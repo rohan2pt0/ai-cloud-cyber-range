@@ -17,7 +17,7 @@
   if (typeof window === "undefined" || window.SXKeep) return;
   var K = window.SXKeep = { blocked: false };
   // Made again by itself, or a second copy: safe to lose, the largest and least useful first.
-  K.SPARE = ["gm_undo", "gm_estate_feed", "gm_on_cache", "gm_ms_cache"];
+  K.SPARE = ["gm_undo", "gm_estate_feed", "gm_on_cache", "gm_ms_cache", "gm_sync_base"];
 
   function Memory() {   // the same shape as localStorage, for this visit only
     var m = {}, has = function (k) { return Object.prototype.hasOwnProperty.call(m, k); };
@@ -1264,14 +1264,14 @@ function gmCur(){ var p=(typeof P!=="undefined"&&P)?P:window.P; return (p&&p.cur
 function gmIntl(){ return gmCur()!=="INR"; }
 function gmMoneyLoc(){ if(!gmIntl())return"en-IN"; var l="en-US"; try{ l=(navigator.languages&&navigator.languages[0])||navigator.language||l; }catch(e){} return (/-IN$/i.test(l)||!/^[a-z]{2,3}(-[A-Za-z0-9]+)*$/.test(l))?"en-US":l; }
 function gmRsIntl(n,compact){ n=+n||0; if(Math.abs(n)<1000)compact=false; if(gmCur()==="XXX"){ try{ return new Intl.NumberFormat(gmMoneyLoc(),compact?{notation:"compact",maximumFractionDigits:1}:{maximumFractionDigits:0}).format(compact?n:Math.round(n)); }catch(e){ return String(Math.round(n)); } } try{ return new Intl.NumberFormat(gmMoneyLoc(),compact?{style:"currency",currency:gmCur(),notation:"compact",minimumFractionDigits:0,maximumFractionDigits:1}:{style:"currency",currency:gmCur(),maximumFractionDigits:0}).format(compact?n:Math.round(n)); }catch(e){ return gmCur()+" "+Math.round(n).toLocaleString("en-US"); } }
-function gmRsX(n){ return gmIntl()?gmRsIntl(n):"\u20B9"+Number(n).toLocaleString("en-IN"); }
+function gmRsX(n){ if(gmIntl())return gmRsIntl(n); var x=Number(n)||0; return (x<0?"-":"")+"\u20B9"+Math.abs(x).toLocaleString("en-IN"); }
 function gmCurSign(){ if(!gmIntl())return"\u20B9"; try{ var x=new Intl.NumberFormat(gmMoneyLoc(),{style:"currency",currency:gmCur()}).formatToParts(0).filter(function(t){return t.type==="currency";})[0]; return x?x.value:gmCur(); }catch(e){ return gmCur(); } }
 // The saving target as a percent: the person's own when above 0, else the 15% floor (audit F10: a goal of 0 made the savings measure divide by 0).
 function gmTsav(){ var t=(typeof P!=="undefined"&&P)?+P.tsav:0; return t>0?t:15; }
 function gmRsOr(n,indian){ return gmIntl()?gmRsShort(n):indian; }
 function gmRsShort(n){ return gmRsIntl(n,true); }
-function money(n){ if(!n&&n!==0)return"0"; var c=P?P.cur:"INR"; if(c&&c!=="INR")return gmRsShort(n);
-  if(c==="INR"){ if(n>=1e7)return"\u20B9"+(n/1e7).toFixed(2)+"Cr"; if(n>=1e5)return"\u20B9"+(n/1e5).toFixed(1)+"L"; if(n>=1e3)return"\u20B9"+(n/1e3).toFixed(0)+"K"; return"\u20B9"+Math.round(n); }
+function money(n){ if(!n&&n!==0)return"0"; var c=P?P.cur:"INR"; if(c&&c!=="INR")return gmRsShort(n); if(n<0)return"-"+money(-n);   // the sign goes before the rupee, and a debt is shortened like any amount
+  if(c==="INR"){ if(n>=9995000)return"\u20B9"+(n/1e7).toFixed(2)+"Cr"; if(n>=99500)return"\u20B9"+(n/1e5).toFixed(1)+"L"; if(n>=999.5)return"\u20B9"+(n/1e3).toFixed(0)+"K"; return"\u20B9"+Math.round(n); }
   if(n>=1e6)return(n/1e6).toFixed(1)+"M"; if(n>=1e3)return(n/1e3).toFixed(0)+"K"; return String(Math.round(n)); }
 function dKey(d){ var p=function(x){return x<10?"0"+x:""+x;}; return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
 
@@ -5096,6 +5096,46 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
   }
   if (/jsdom/i.test(navigator.userAgent || "")) return;   // a test DOM: the CSS look stays, nothing to light
   (window.gmAfterOpen || function (f) { f(); })(function () { if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else setTimeout(boot, 0); });   /* not while the opening film plays (index.html) */
+})();
+
+/* SecuRAX shared merge (owner 2026-12-26). Two devices changed the same record while apart. "The newest wins" throws one person's work away; this keeps
+   both. It is the three-way merge of version control, on data: each side is compared with the last copy both had (base).
+     changed on one side only   → that side
+     a field, day or item added → kept, from either side
+     taken away on one side     → stays away, unless the other side changed it since: work is never lost to a deletion
+     the same single value changed on both → the newer
+   Pure: no clock, no storage; the same three copies always give the same answer. Held by tests/test_merge.js and tests/test_two_devices.js. */
+(function () {
+  "use strict";
+  if (typeof window === "undefined" || window.SXMerge) return;
+  var own = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); }, s = JSON.stringify, same = function (a, b) { return a === b || s(a) === s(b); };
+  var isObj = function (x) { return x !== null && typeof x === "object" && !Array.isArray(x); };
+  function three(base, mine, theirs, newer) {
+    if (same(mine, theirs)) return mine; if (same(base, mine)) return theirs; if (same(base, theirs)) return mine;
+    if (isObj(mine) && isObj(theirs)) {
+      var b = isObj(base) ? base : {}, out = {};
+      Object.keys(mine).concat(Object.keys(theirs).filter(function (k) { return !own(mine, k); })).forEach(function (k) {
+        if (k === "__proto__") return; var m = own(mine, k), t = own(theirs, k), inB = own(b, k);
+        if (m && t) out[k] = three(inB ? b[k] : undefined, mine[k], theirs[k], newer);
+        else if (m) { if (!inB || !same(b[k], mine[k])) out[k] = mine[k]; } else if (!inB || !same(b[k], theirs[k])) out[k] = theirs[k];
+      }); return out;
+    }
+    if (Array.isArray(mine) && Array.isArray(theirs)) return list(Array.isArray(base) ? base : [], mine, theirs, newer);
+    return newer === "theirs" ? theirs : mine;
+  }
+  function list(base, mine, theirs, newer) {
+    var all = base.concat(mine, theirs), ids = all.length && all.every(function (x) { return isObj(x) && x.id !== undefined && x.id !== null; }), words = all.every(function (x) { return typeof x === "string"; }), objs = all.every(isObj);
+    var key = ids ? function (x) { return s(x.id); } : words || objs ? s : null, index = function (a) { var m = {}, twice = false; a.forEach(function (x) { var k = key(x); if (own(m, k)) twice = true; m[k] = x; }); return twice ? null : m; };
+    var B = key && index(base), M = key && index(mine), T = key && index(theirs);
+    if (!B || !M || !T) {   // places matter here (scores, a pair, a series), so go place by place, or take the newer list whole
+      if (mine.length === theirs.length && base.length === mine.length) return mine.map(function (x, i) { return three(base[i], x, theirs[i], newer); }); return newer === "theirs" ? theirs : mine;
+    }
+    var out = [], put = function (k) { var m = own(M, k), t = own(T, k), b = own(B, k); if (m && t) out.push(three(b ? B[k] : undefined, M[k], T[k], newer)); else if (m) { if (!b || !same(B[k], M[k])) out.push(M[k]); } else if (!b || !same(B[k], T[k])) out.push(T[k]); };
+    mine.forEach(function (x) { put(key(x)); }); theirs.forEach(function (x) { if (!own(M, key(x))) put(key(x)); }); return out;
+  }
+  window.SXMerge = { three: three,
+    // The stored text of a record on each side; null when it is not a record that can be merged (then the newer one is taken, as before).
+    text: function (base, mine, theirs, newer) { try { var m = JSON.parse(mine), t = JSON.parse(theirs); if (m === null || t === null || typeof m !== "object" || typeof t !== "object" || Array.isArray(m) !== Array.isArray(t)) return null; var b; try { b = JSON.parse(base); } catch (e) {} return s(three(b, m, t, newer)); } catch (e) { return null; } } };
 })();
 
 /* SecuRAX earned moments (principle masterpiece, owner 2026-12-25: "make such things a guiding principle"). The opening's gesture, small enough to
@@ -9305,11 +9345,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var _proto0 = Storage.prototype.setItem, _store = localStorage;
     Storage.prototype.setItem = function (k, v) {
       if (this !== _store) return _proto0.call(this, k, v);
-      k = String(k);
+      k = String(k); v = String(v); var was = _store.getItem(k);
+      if (was === v) return;   // nothing changed: a screen that only redraws must not look like the newest edit and win over another device
+      if (cfg() || odOn()) baseKeep(k, was);
       _set(k, v);
       if (k.indexOf("gm_meta") !== 0 && k.indexOf("gm_sync") !== 0) { try { touch(k); } catch (e) {} }
       bustDerived();
-      if (cfg()) { clearTimeout(pushTimer); pushTimer = setTimeout(gmPush, 1200); }
+      if (cfg()) { clearTimeout(pushTimer); pushTimer = setTimeout(function () { gmSyncInit(true); }, 1200); }   // read, merge, then write: never over what another device wrote meanwhile
       if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_meta") !== 0 && k.indexOf("gm_ms_") !== 0 && odOn()) { clearTimeout(odTimer); odTimer = setTimeout(gmOdSync, 4000); }
     };
     if (_store.getItem("setItem") !== null) _store.removeItem("setItem");   // the stray key the old way left behind
@@ -9339,9 +9381,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // phone, or the laptop, behind a key that is not there (lost-phone drill, 2026-12-25). It is in no backup and no sync, and
   // one that arrives from an older copy is ignored, so nothing from outside can lock this device or take its lock off.
   window.gmStaysHere = function (k) { return k === "gm_lock" || k === "sx_water_2d"; };   // the lock, and this device's own drawing speed
+  // The last copy both sides had, kept only for a record changed here since the last sync, so two devices' changes can be told apart (SXMerge).
+  var BASE = "gm_sync_base", baseNow = null;
+  function bases() { baseNow = G(BASE, {}); return baseNow; }   // read each time: a second tab writes it too
+  function baseSave() { try { _set0(BASE, JSON.stringify(baseNow || {})); } catch (e) {} }   // no room: the newer copy wins, as before
+  function baseKeep(k, was) { if (k.indexOf("gm_meta") === 0 || k.indexOf("gm_sync") === 0 || k.indexOf("gm_private_") === 0 || k.indexOf("osk:") === 0 || k.indexOf("gm_ms_") === 0 || k === "gm_undo") return; var b = bases(); if (own(b, k)) return; b[k] = was; baseSave(); }
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  // Sent and accepted: what was sent is now the copy both have. Changed again while it travelled: that copy is the new base.
+  function baseSent(blob) { var b = bases(), n = 0; Object.keys(b).forEach(function (k) { if (!own(blob, k)) return; n++; if (localStorage.getItem(k) === blob[k]) delete b[k]; else b[k] = blob[k]; }); if (n) baseSave(); }
   // ONE merge rule for every transport (estate sync and OneDrive sync), so devices converge whichever path a change took.
   function mergeRemote(remote, rmeta) {
-    var m = meta(), changed = false;
+    var m = meta(), changed = false, touched = false, b = bases();
     // Integrity guard: a remote copy that is drastically smaller than local is
     // corruption or a wrong row, not a legitimate state. Refuse and flag.
     var localN = 0, remoteN = 0;
@@ -9354,11 +9404,18 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (k.indexOf("gm_private_") === 0) return;   // nor does a private key (the letter to the family stays on its own device)
       if (k.indexOf("osk:") === 0) return;   // an OS kit app on this address (doc 95) syncs its own keys itself
       var rt = rmeta[k] || 0;
+      // changed here AND there since both last agreed: keep both people's work (SXMerge), stamped newer than either so every device takes it
+      var here = localStorage.getItem(k), there = String(remote[k]);
+      if (own(b, k)) {
+        if (there === b[k]) return;   // only this device changed it: ours goes up next
+        var both = here === null || there === here ? null : SXMerge.text(b[k], here, there, rt > (m[k] || 0) ? "theirs" : "mine");
+        if (both !== null) { if (both !== here) { _set(k, both); changed = true; } if (both === there) { delete b[k]; m[k] = rt; } else { b[k] = there; m[k] = Math.max(nowSrv(), rt + 1, (m[k] || 0)); } touched = true; return; }
+      }
       // newer wins; on an exact tie the server's rule decides (larger value by code point), so every device converges on the same value
-      if (!m[k] || rt > m[k] || (rt === m[k] && cpAfter(String(remote[k]), String(localStorage.getItem(k))))) { _set(k, remote[k]); m[k] = rt || nowSrv(); changed = true; }
+      if (!m[k] || rt > m[k] || (rt === m[k] && cpAfter(String(remote[k]), String(localStorage.getItem(k))))) { _set(k, remote[k]); m[k] = rt || nowSrv(); changed = true; if (own(b, k)) { delete b[k]; touched = true; } }
     });
+    if (touched) baseSave(); if (changed || touched) S_("gm_meta", m);
     if (changed) {
-      S_("gm_meta", m);
       // Goals (sovS) and the profile (sovP) are also held in the app's in-memory S/P, and renderAll snapshots S
       // back into sovS, so a synced value would otherwise be overwritten by the stale in-memory copy and only
       // appear after a page reload. Reload them from storage first, so a value that arrived from another device
@@ -9406,6 +9463,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           S_("gm_sync_lastfail", (r && (r.status === 401 || r.status === 403)) ? "rejected" : "server");
           return;
         }
+        baseSent(blob);
         S_("gm_sync_last", ymd() + " " + new Date().toTimeString().slice(0, 5));
         gmPersonalFeedPublish();
         S_("gm_sync_fails", 0); S_("gm_sync_lastfail", ""); gmTouch("Synced (a copy went to the laptop)", "your estate");
@@ -12901,7 +12959,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // Which issue a weak measure belongs to, so a red number never stands alone
   var REM_KPI = { "Rent-to-EMI cover": "dscr-low", "Monthly cash flow": "dscr-low", "Break-even occupancy": "beocc-high", "Debt-to-rental-income": "debt-heavy",
     "Loan-to-value": "debt-heavy", "Net rental yield": "yield-thin", "Gross rental yield": "yield-thin", "Price-to-rent": "yield-thin" };
-  function fmtL(x) { if (gmIntl()) return gmRsShort(x); return "\u20b9" + (Math.round(x / 1000) / 100).toFixed(2) + "L"; }
+  function fmtL(x) { if (gmIntl()) return gmRsShort(x); return (x < 0 ? "-" : "") + "\u20b9" + (Math.round(Math.abs(x) / 1000) / 100).toFixed(2) + "L"; }
   /* ── The landlord desk (owner, 2026-11-15; queue landlord-desk) ──────────────────────────────────────────────────────
      For each let-out home, what is due next: rent, maintenance, property tax, the renewal two months ahead, registration
      and the tenant's details for the police. Words and ready messages come from guiding-map/levers/landlord.json
@@ -15637,7 +15695,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (!odOn() || !navigator.onLine) return Promise.resolve();
     if (odBusy) { odAgain = true; return Promise.resolve(); }
     odBusy = true;
-    var tries = 0;
+    var tries = 0, sent = {};
     function round() {
       tries++;
       return msToken().then(function (a) {
@@ -15646,7 +15704,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           return opened.then(function (body) {
             if (body) mergeRemote(body.payload || {}, body.meta || {});
             return odKey().then(function (k) {
-              return odSeal(k, { payload: odBlob(), meta: meta(), device: devId, at: new Date(nowSrv()).toISOString() }, unb64(G("gm_sync_odk", null).salt));
+              sent = odBlob();
+              return odSeal(k, { payload: sent, meta: meta(), device: devId, at: new Date(nowSrv()).toISOString() }, unb64(G("gm_sync_odk", null).salt));
             });
           }).then(function (sealed) {
             var h = { Authorization: "Bearer " + a, "Content-Type": "application/json" };
@@ -15657,6 +15716,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }).then(function (r) {
         if ((r.status === 412 || r.status === 409) && tries < 3) return round();   // another device wrote first: re-read, merge, retry
         if (!r.ok) throw new Error("OneDrive upload " + r.status);
+        baseSent(sent);
         S_("gm_sync_od_last", ymd() + " " + new Date().toTimeString().slice(0, 5)); S_("gm_sync_od_fails", 0);
         gmTouch("Synced, encrypted", "your OneDrive");
       });
@@ -20322,7 +20382,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   function healthCost(c) { return cfgv(c, "health", gmIntl() ? 0 : 3000); }   // a rupee default only where the money is in rupees
   function termCost(c) { return cfgv(c, "term", gmIntl() ? 0 : 1500); }
-  function rl(n) { if (!carIN()) return rs(n); if (gmIntl()) return gmRsShort(num(n)); var x = num(n) / 1e5; return "₹" + (x >= 100 ? (x / 100).toFixed(2) + " Cr" : x.toFixed(1) + "L"); }
+  function rl(n) { if (!carIN()) return rs(n); if (gmIntl()) return gmRsShort(num(n)); var x = Math.abs(num(n)) / 1e5; return (num(n) < 0 ? "-" : "") + "₹" + (x >= 100 ? (x / 100).toFixed(2) + " Cr" : x.toFixed(1) + "L"); }
   function carProfileText(path, unit) {
     var k = CAR_FROM_P[path];
     if (!k || !profOK()) return "";
@@ -23500,7 +23560,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return { a: Math.round(a * 100) / 100, cat: cat, m: words.slice(0, 40) };
   }
   window.gmSpendOf = spendOf;
-  function rupees(n) { if (gmIntl()) return gmRsX(n); try { return "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 }); } catch (e) { return "₹" + n; } }
+  function rupees(n) { if (gmIntl()) return gmRsX(n); try { return (n < 0 ? "-" : "") + "₹" + Math.abs(Number(n)).toLocaleString("en-IN", { maximumFractionDigits: 2 }); } catch (e) { return "₹" + n; } }
   /* The full-screen notes editor (owner 2026-12-01, queue notes-keep). One note, one screen: a top bar with a Back arrow
      (save and close), a large Title and a Note body that grows, and a bottom toolbar of Checklist, Spend and Pin. It opens
      with the cursor in the body. Empty, it saves nothing. Tapping a note in the Notes tab reopens it here; Escape and the
