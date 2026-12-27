@@ -11,4 +11,9 @@ ok("only a word that is on the page costs a walk", walks === 1, walks);
 ok("the first use is marked, once", r.querySelectorAll(".gm-term").length === 1 && /^SIP/.test(r.querySelector(".gm-term").textContent) && !!r.querySelector("p .gm-term"));
 ok("a word inside a button is left alone", !r.querySelector("button .gm-term"));
 ok("the words on the page are unchanged", r.textContent.startsWith("Your SIP") && r.textContent.length >= before.length);
+// A term that is also an everyday word is marked only in capitals, and a quotation is left whole ("fire?" sat in a thought, 32x22, 2026-12-27).
+const v = new JSDOM('<body><div id="r"><figure class="gm-thought"><p>What is FIRE without wood? Take a SIP.</p></figure><p>Do your anchors still fire?</p><p id="big">Your FIRE number.</p></div></body>', { runScripts: "outside-only", virtualConsole: new VirtualConsole() }).window;
+v.eval('var GLOSSARY = [{ k: ["fire"], caps: 1, t: "FIRE" }, { k: ["sip"], t: "SIP" }];\n' + src.slice(a, b) + "\nwindow.annotate = gmAnnotate;"); v.annotate(v.document.getElementById("r"));
+ok("FIRE in capitals is marked; a fire is not; a quotation is left whole", v.document.querySelectorAll(".gm-term").length === 1 && !!v.document.querySelector("#big .gm-term"), v.document.body.innerHTML);
+ok("the everyday words in the real list are marked caps", ["fire", "pan", "opt"].every((i) => src.includes('{ id: "' + i + '", caps: 1,')));
 console.log("test_fast_draw: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);

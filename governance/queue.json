@@ -5830,6 +5830,22 @@
       "due": "2027-01-29",
       "state": "open",
       "next": "A two-minute practice scam call that ends in a score picture people share. A private first version works in English, Hindi and Marathi. Next: a native reader for Hindi and Marathi, the owner's yes, then a page on the website with no tracking. It goes live only when the owner says so"
-    }
-  ]
+    },
+  {
+   "id": "help-desk-reviews",
+   "ask": "Owner, 2026-12-27: public pages, such as account frozen, to send to someone already in trouble",
+   "added": "2026-12-27",
+   "due": "2027-01-10",
+   "state": "open",
+   "next": "Live: website/help/ (stolen, frozen). Next: a lawyer reads the letters, a native reader checks Hindi and Marathi; then set both in website/help/register.json. Then more languages through translate, and the next pages by need: a lost phone or SIM, a blackmail call, a wrong UPI transfer"
+  },
+  {
+   "id": "desks-and-delegation",
+   "ask": "Owner, 2026-12-27: one command centre for every admin dashboard, and every part ready to be handed to a hired team later",
+   "added": "2026-12-27",
+   "due": "2027-01-31",
+   "state": "open",
+   "next": "Slice 1: governance/desks.py and desks.json (a desk for each job: duties, what it may do alone, what needs a yes, handbook, measures; ./securax desks). Slice 2: the Command Center shows the desks and opens each one's dashboards; private links live only on the device or in vault/. Slice 3 (strong tier): sign-in and roles through one-door, so a person sees only their desk, every approval is audited, and one switch removes access the day they leave"
+  }
+ ]
 }
