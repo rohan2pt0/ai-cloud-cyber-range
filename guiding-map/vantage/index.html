@@ -971,6 +971,8 @@ html body #sections .gm-how>div,html body #sections .gm-how>div *{font-size:14px
 html body #sections .stk-w,html body #sections .stk-w *,html body #sections .ns-sub,html body #sections .csp-l,html body #sections .pill.pill-t{font-size:13px!important}
 html body #sections :is(.stage-bar .stage-t,.gm-atelier .gm-at-h,.ns-subs .ns-sub,.ns-subs .ns-sub *,button.btn-add){font-size:13px!important}
 html body #sections .gm-atelier *{font-size:max(13px,1em)}
+/* gentle: after the browser stopped a page (shared/guard.js), the costly effects rest for two weeks; every glass already reads without its blur */
+.sx-gentle *,.sx-gentle *::before,.sx-gentle *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto!important;animation-iteration-count:1!important}
 
 </style>
 </head>
@@ -1836,6 +1838,34 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
   (window.gmAfterOpen || function (f) { f(); })(function () { if (doc.body) watch(); else doc.addEventListener("DOMContentLoaded", watch); });   /* not while the opening film plays (index.html) */
 
   window.SXGold = { stack: stack, shade: shade, lightDir: lightDir, upgrade: upgrade };
+})();
+/* The guard (owner 2026-12-27: "Aw, Snap!" on All apps). When the browser itself kills a page, no code of ours can run: so each page says
+   it is open while a person looks at it and says goodbye when it closes or is put away. A page that never said goodbye was killed. The next
+   page notes it (which page, after how long; on this device only) and opens gentler for 14 days: no glass blur, no motion without end
+   (.sx-gentle in lux.css). A sure sign, the same tab again, is enough once; an old one (an empty battery looks the same) must come twice. */
+(function () {
+  "use strict";
+  if (window.SXGuard) return;
+  var OPEN = "sx-open-v1", LOG = "sx-stopped-v1", BEAT = 10000, DAY = 864e5, id = "", timer = 0, born = Date.now();
+  function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v && typeof v === "object" ? v : d; } catch (e) { return d; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* no room or no storage: the page works without the guard */ } }
+  try { id = sessionStorage.getItem("sx-tab") || ""; if (!id) { id = born.toString(36) + Math.random().toString(36).slice(2, 7); sessionStorage.setItem("sx-tab", id); } } catch (e) { id = "one"; }
+  function list() { var l = read(LOG, []); return Array.isArray(l) ? l.filter(function (x) { return x && x.at > 0 && born - x.at < 30 * DAY; }) : []; }
+  var open = read(OPEN, {}), log = list(), found = false;
+  Object.keys(open).forEach(function (k) {
+    var o = open[k] || {}, same = k === id;
+    if (!same && born - (o.beat || 0) < 4 * BEAT) return;                    // another tab, alive and well
+    delete open[k]; found = true;
+    if (o.beat > 0) log.push({ at: o.beat, page: String(o.page || "").slice(0, 60), after: Math.max(0, Math.round((o.beat - o.from) / 1000)), sure: same });
+  });
+  if (found) { log = log.slice(-10); write(LOG, log); write(OPEN, open); }
+  var late = log.filter(function (x) { return born - x.at < 14 * DAY; }), gentle = late.some(function (x) { return x.sure; }) || late.length > 1;
+  if (gentle) document.documentElement.classList.add("sx-gentle");
+  function here() { var o = read(OPEN, {}); o[id] = { page: location.pathname, from: born, beat: Date.now() }; write(OPEN, o); }
+  function gone() { clearInterval(timer); timer = 0; var o = read(OPEN, {}); if (o[id]) { delete o[id]; write(OPEN, o); } }
+  function look() { if (document.visibilityState === "hidden") return gone(); if (!timer) { here(); timer = setInterval(here, BEAT); } }
+  document.addEventListener("visibilitychange", look); addEventListener("pagehide", gone); addEventListener("pageshow", look); look();
+  window.SXGuard = { gentle: gentle, stopped: function () { return list().slice(); } };
 })();
 /* SecuRAX shared immersive engine (owner 2026-12-26: "a dedicated engine for immersive reality ... XR, VR, AR"; reuse-first, amoeba).
    One place for what every app needs to show something real: what this device can do, how much picture it can carry, sound that sits under the
