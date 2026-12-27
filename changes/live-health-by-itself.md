@@ -1,0 +1,1 @@
+**The hosted health page goes live by itself.** When your server or laptop answers, its real page takes over; the public copy no longer shows empty cards or alarms about a machine it cannot see. The list of your machines now travels with your own sync, a laptop running SecuRAX joins the list with nothing to tag, and the list of weaknesses attackers use is fetched every morning.

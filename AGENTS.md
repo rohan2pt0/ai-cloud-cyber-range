@@ -69,6 +69,12 @@ The principles behind it:
   background. Calm colour (tonal surfaces, one accent, status in colour and words); motion that settles; targets 44 px or more within a
   thumb's reach; 80/20. Held by `lifecycle/clarity.py` (fitness `glass-and-clarity`) and `guiding-map/tests/clarity_audit.py`; the research is
   `docs/specs/glass-and-clarity.md`.
+- **Ten out of ten, on every page and every phone (`ten-out-of-ten`, owner 2026-12-27):** every public page and app is as good as the best in the
+  world, and a build that makes one worse does not go out. Something true on the screen within 1.5 s on a mid-range phone and a slow line; the app
+  before its decoration; only what this person needs now (languages, diagrams and rare tools come when opened); never the same file twice; nothing
+  jumps; no request for what is not there; lighter never means visibly worse. Every page has its own title, description, address, main part and words
+  for its pictures. Measured on every build by `tools/web_quality.py` (our crawler, plus Google Lighthouse with `--speed`); the floors in
+  `governance/web_quality.json` only go up. The Android and iPhone apps are built from the same published files. Reference: doc 141.
 - **Borrow the best, by the numbers (`borrow-the-best`, owner 2026-12-10):** before designing an interaction, find the matching proven pattern in
   `governance/patterns.json` (the world's most-used apps' best features, each with a number and a source, ranked by evidence × reach ÷ effort:
   smart default, show the total, rings, endowed progress, streak with grace, undo instead of "Are you sure?", one-tap action, predict the input,

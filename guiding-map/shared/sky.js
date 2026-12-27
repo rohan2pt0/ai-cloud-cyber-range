@@ -490,7 +490,7 @@
     }
     var lo = 1e9, hi = -1e9; for (i = 0; i < f.length; i++) { lo = Math.min(lo, f[i]); hi = Math.max(hi, f[i]); }
     for (i = 0; i < f.length; i++) f[i] = (f[i] - lo) / (hi - lo);
-    CSORT = Array.prototype.slice.call(f).sort(function (a, b) { return a - b; });
+    CSORT = f.slice().sort();                               // a typed array sorts by number by itself, several times faster than through a function
     return (CLD = f);
   }
   function cloudThreshold(cover) {                          // the field value above which a texel is cloud, for this cover
@@ -1337,7 +1337,7 @@
   }
   function boot() {
     if (/jsdom/i.test(navigator.userAgent || "") || !document.body) return;   // a test DOM has no canvas: the surfaces keep their colour
-    scan();
+    setTimeout(scan, 0);                                     // the first sky in a turn of its own: the page can answer a finger before it
     try { MO = new MutationObserver(function () { if (!SCAN) SCAN = requestAnimationFrame(scan); }); MO.observe(document.body, { childList: true, subtree: true }); } catch (e) {}
     document.addEventListener("visibilitychange", function () { if (!document.hidden) { SURF.forEach(function (S) { S.skyAt = 0; }); if (isStill()) SURF.forEach(function (S) { paint(S, Date.now()); }); kick(); } });
     window.addEventListener("resize", function () { SURF.forEach(function (S) { S.W = -1; }); if (isStill()) SURF.forEach(function (S) { paint(S, Date.now()); }); });

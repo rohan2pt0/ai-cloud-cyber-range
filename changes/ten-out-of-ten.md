@@ -1,0 +1,1 @@
+**Every public page is held to ten out of ten.** The Life OS shows itself about four times sooner on a slow phone and is ready in under half the time, the documentation no longer waits for a 1 MB diagram program, pages stopped jumping and asking for missing files, and every build now measures all of it with Google Lighthouse and our own crawler (doc 141).

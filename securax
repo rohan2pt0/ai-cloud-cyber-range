@@ -247,6 +247,15 @@ media_door(){ local pidf="$HOME/.securax/media.pid"
   nohup nice -n 5 python3 "$ROOT/governance/media.py" serve </dev/null >/dev/null 2>&1 &
   echo $! > "$pidf"; }
 
+# doors_keep -> the two small programs outside Docker come back by themselves after a restart or a crash (found by a real reboot, 2026-12-27: the
+# containers returned, the Theatre and the key door did not). Every minute, from `routines run`. No pid file means: stopped on purpose, left alone.
+doors_keep(){ local d f p
+  for d in keys_door:keys-door.pid:keys_door.py media_door:media.pid:media.py; do
+    f="$HOME/.securax/$(echo "$d" | cut -d: -f2)"; [ -f "$f" ] || continue
+    p="$(cat "$f" 2>/dev/null)"
+    case "$(ps -p "${p:-0}" -o args= 2>/dev/null)" in *"${d##*:} serve"*) ;; *) "${d%%:*}" start ;; esac
+  done; }
+
 # vault_backup_key KEYFILE -> the backup key goes into the vault too, so two emergency codes bring back the keys AND the backups on a new
 # machine. Without it a lost machine takes the only key of its own backups with it. Quiet, and never stops a backup.
 vault_backup_key(){ [ -s "${1:-}" ] || return 0; mkdir -p "$(ev SECURAX_BACKUP_DIR "$ROOT/backups")"
@@ -794,6 +803,7 @@ URLS
     # Sovereign scheduled estate tasks (the local 'Claude Routines'). Drive 'run' from a
     # 1-minute cron:  * * * * * cd "$ROOT" && ./securax routines run >> routines/.log 2>&1
     shift
+    [ "${1:-}" != run ] || doors_keep
     if [ "${1:-}" = "install" ]; then
       # One command instead of pasting cron lines: exactly ONE schedule line, for THIS folder (lines for other or old
       # folders are removed), then cron is started, and enabled at boot when systemd runs.

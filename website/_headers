@@ -39,3 +39,26 @@
   Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'
 /command/*
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:* http://*.localhost:*; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+# How long a browser keeps what it has. A file named after its content never changes, so it is kept for a year and never asked for again; letters
+# and pictures are kept for a day and refreshed behind the scenes; pages are always asked for, so a new version is seen at once.
+/app/ops.*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/docs/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/docs/javascripts/mermaid-*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/app/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/img/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/serif.woff2
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/sans.woff2
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

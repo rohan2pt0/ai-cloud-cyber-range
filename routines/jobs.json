@@ -459,5 +459,17 @@
     "enabled": true,
     "once": true,
     "kind": "guard"
+  },
+  {
+    "id": "threat-data",
+    "cron": "35 5 * * *",
+    "command": [
+      "./securax",
+      "offline",
+      "sync"
+    ],
+    "description": "Every morning: fetch the public lists of weaknesses attackers use right now, so the estate can judge what matters with no network. A failed fetch keeps the last good copy.",
+    "enabled": true,
+    "kind": "guard"
   }
 ]

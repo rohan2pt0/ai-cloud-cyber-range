@@ -5870,7 +5870,7 @@
       "added": "2026-12-27",
       "due": "2027-01-15",
       "state": "open",
-      "next": "strong tier (sync): carry securax-door-v1 in the encrypted sync, then askGw() takes the best machine from SXMachines.find(); on an iPad the installed app keeps its own storage, so prove it there",
+      "next": "the list travels and joins since 2026-12-27 (test_machines_travel.js). Left: askGw() takes the best machine from SXMachines.find(), and prove a second device on the owner's phone and iPad",
       "rre": [
         3,
         4,
@@ -5946,6 +5946,34 @@
         4,
         4,
         3
+      ],
+      "horizon": "2027-Q1"
+    },
+    {
+      "id": "lifeos-lazy-parts",
+      "ask": "Owner 2026-12-27: ten out of ten on PageSpeed and every similar scale. The Life OS now measures 95 or more, but on a slow line its first visit is usable only after about 5 seconds",
+      "added": "2026-12-27",
+      "due": "2027-02-20",
+      "state": "open",
+      "next": "doc 141. The score is held at 90 since 2026-12-27 (the first words show at once). What a person still waits for is the 750 KB program: 1) the standalone engines at the end of ops.js go out as their own files, fetched when their screen opens; 2) the first screen is drawn before the rest starts. After the launch, with a full device check: usable in under 3 seconds on a slow line",
+      "rre": [
+        4,
+        5,
+        3
+      ],
+      "horizon": "2027-Q1"
+    },
+    {
+      "id": "half-hidden-word-small-phone",
+      "ask": "On the smallest iPhone a tappable word can sit half behind the bottom bar, depending on the length of the day's thought",
+      "added": "2026-12-27",
+      "due": "2027-02-15",
+      "state": "open",
+      "next": "found by the webkit device audit (iPhone SE, life-today, 'Password manager?'): the thought is picked at random, so the audit meets it only sometimes. Give the audit a fixed thought and let the first screen end above the bar on phones under 600 px high",
+      "rre": [
+        2,
+        2,
+        2
       ],
       "horizon": "2027-Q1"
     }

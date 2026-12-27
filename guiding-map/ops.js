@@ -676,7 +676,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // The app lock is tied to this device's own fingerprint chip, so it never leaves the device: a copy of it would lock a new
   // phone, or the laptop, behind a key that is not there (lost-phone drill, 2026-12-25). It is in no backup and no sync, and
   // one that arrives from an older copy is ignored, so nothing from outside can lock this device or take its lock off.
-  window.gmStaysHere = function (k) { return k === "gm_lock" || k === "sx_water_2d" || k === "gm_thoughts"; };   // the lock, and this device's own drawing speed
+  window.gmStaysHere = function (k) { return k === "gm_lock" || k === "securax-door-off-v1" || k === "securax-door-seen-v1" || k === "securax-last-health-v1" || k === "sx_water_2d" || k === "gm_thoughts"; };   // the lock, and this device's own drawing speed
   // The last copy both sides had, kept only for a record changed here since the last sync, so two devices' changes can be told apart (SXMerge).
   var BASE = "gm_sync_base", baseNow = null;
   function bases() { baseNow = G(BASE, {}); return baseNow; }   // read each time: a second tab writes it too
@@ -685,6 +685,23 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   // Sent and accepted: what was sent is now the copy both have. Changed again while it travelled: that copy is the new base.
   function baseSent(blob) { var b = bases(), n = 0; Object.keys(b).forEach(function (k) { if (!own(blob, k)) return; n++; if (localStorage.getItem(k) === blob[k]) delete b[k]; else b[k] = blob[k]; }); if (n) baseSave(); }
+  // A machine one device knows, every synced device knows: the two lists are joined, never swapped, so a new phone needs no setup link and
+  // no device loses a machine. Only an address on a private network comes in this way, and one removed on this device stays removed.
+  // True when this side has something new to say: a machine came in, or the other side lacks one of ours.
+  function doorJoin(text) {
+    function list(t) { try { var x = JSON.parse(t); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
+    function has(l, u) { return l.some(function (x) { return x && x.url === u; }); }
+    var LIST = "securax-door-v1", mine = list(localStorage.getItem(LIST)), there = list(text), off = list(localStorage.getItem("securax-door-off-v1")), came = 0;
+    var ahead = mine.some(function (x) { return x && x.url && !has(there, x.url); });
+    there.forEach(function (x) {
+      var u = x && x.url;
+      if (typeof u !== "string" || !/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net\/$/.test(u) || has(mine, u) || off.indexOf(u) >= 0 || mine.length >= 8) return;
+      came++; mine.push({ name: String(x.name || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, 40), url: u, role: x.role === "standby" ? "standby" : "primary" });
+    });
+    if (came) _set(LIST, JSON.stringify(mine));
+    return came > 0 || ahead;
+  }
+  window.gmDoorJoin = doorJoin;
   // ONE merge rule for every transport (estate sync and OneDrive sync), so devices converge whichever path a change took.
   function mergeRemote(remote, rmeta) {
     var m = meta(), changed = false, touched = false, b = bases();
@@ -700,6 +717,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (k.indexOf("gm_private_") === 0) return;   // nor does a private key (the letter to the family stays on its own device)
       if (k.indexOf("osk:") === 0) return;   // an OS kit app on this address (doc 95) syncs its own keys itself
       var rt = rmeta[k] || 0;
+      if (k === "securax-door-v1") { if (doorJoin(remote[k])) { m[k] = Math.max(nowSrv(), rt + 1); touched = true; } return; }
       // changed here AND there since both last agreed: keep both people's work (SXMerge), stamped newer than either so every device takes it
       var here = localStorage.getItem(k), there = String(remote[k]);
       if (own(b, k)) {
@@ -898,9 +916,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // Online (doc 85): opened at your own address behind Cloudflare Access, a device asks the estate who signed in and pairs itself.
   // The question goes to the same address that served this app, so the data can only go back where the app came from. Never replaces
   // a sync you set up yourself, and does nothing on localhost, on Tailscale names or without a sign-in (the answer is then 404).
+  // The public site has no machine of ours behind it (the publisher says so in the page): questions only a machine can answer are not asked there.
+  function gmStatic() { return !!document.querySelector('meta[name="securax-host"][content="static"]'); }
   window.gmAccessPair = function () {
     var h = location.hostname;
-    if (cfg() || location.protocol !== "https:" || h === "localhost" || /\.(localhost|ts\.net)$/i.test(h) || typeof fetch === "undefined") return Promise.resolve(false);
+    if (cfg() || location.protocol !== "https:" || h === "localhost" || /\.(localhost|ts\.net)$/i.test(h) || gmStatic() || typeof fetch === "undefined") return Promise.resolve(false);
     return fetch("/sync/whoami", { credentials: "same-origin" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (w) {
@@ -983,7 +1003,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   window.gmMoveInit = function () {
     if (gmMoveReceive()) return;
-    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined") return;
+    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined" || gmStatic()) return;
     fetch("estate-home.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j && j.home) gmMoveOffer(String(j.home)); }).catch(function () {});
   };
@@ -7838,7 +7858,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // readable here, saying exactly who it is (a 404, a Pages site or an error page never passes). Nothing is invented.
   var estateUp = false;
   window.gmEstateProbe = function () {
-    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined") return Promise.resolve(false);
+    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined" || gmStatic()) return Promise.resolve(false);
     return fetch(location.origin + "/_door.json", { cache: "no-store", credentials: "omit" })
       .then(function (r) { return r && r.ok ? r.json() : null; })
       .then(function (j) {
@@ -10832,7 +10852,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var _feed = null, _feedTried = false;
   function feedLoad() {
     if (_feedTried) return; _feedTried = true;
-    if (!/^https?:/.test(location.protocol) || typeof fetch !== "function") { _feed = G("gm_estate_feed", null); return; }
+    if (!/^https?:/.test(location.protocol) || typeof fetch !== "function" || gmStatic()) { _feed = G("gm_estate_feed", null); return; }
     fetch("/portal/estate-feed.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) { if (j && Array.isArray(j.items)) { _feed = j; S_("gm_estate_feed", j); renderAll(); } })
@@ -14402,6 +14422,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + row(SXI.person, "Edit profile", "", "gmClose();editProfile()")
       + row(SXI.life, "Your life", "", "gmClose();gmMineSheet()")
       + row(SXI.life, "What\u2019s on your mind?", "", "gmClose();gmMindOpen()")
+      + (gmTheatre() ? row(SXI.film, "Theatre", "", "gmGo(gmTheatre())") : "")
       + (G("gm_lm", null) ? row(SXI.gear, "Reset to normal", "order", "gmClose();gmLmReset()") : "")
       + (bkDue ? "" : row(SXI.save, "Save a copy", bkAge.replace(/^last /, ""), "gmClose();gmExportNow()"))
       + '</div>'
@@ -14514,6 +14535,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return ["Life OS " + ((b && b.label) || (document.getElementById("app_ver") || {}).textContent || "unknown build"),
       os + " · " + br + " · " + inst + " · " + window.innerWidth + "x" + window.innerHeight + " · " + (S.theme || "light") + " theme",
       "Tab: " + curTab + (typeof calmOn === "function" && calmOn() ? " (calm)" : "") + (inRecovery() ? " · recovery mode" : ""),
+      "Pages the browser stopped: " + (window.SXGuard && SXGuard.stopped().length ? SXGuard.stopped().map(function (x) { return x.page + " after " + x.after + " s"; }).join(", ") : "none") + (window.SXGuard && SXGuard.gentle ? " (opening gentler)" : ""),
       "Recent script errors: " + (GM_ERR.length ? "\n  " + GM_ERR.join("\n  ") : "none")].join("\n");
   }
   window.gmReport = function (known) {
@@ -14621,6 +14643,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return {
       note: ic('<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12.5h7M8.5 16h5"/>'),
       spend: ic('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>'),
+      film: ic('<path d="M4 5h16v14H4z"/><path d="M10 9l5 3-5 3z"/>'),
       list: ic('<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.4l1.2 1.2 2-2.3M3.8 11.9l1.2 1.2 2-2.3M3.8 17.4l1.2 1.2 2-2.3"/>'),
       save: ic('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>'),
       theme: ic('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>'),
@@ -14680,6 +14703,15 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function ovClose() { if (typeof window.gmClose === "function") window.gmClose(); }
   // Leave for another page from a pop-up (owner 2026-12-02: "All apps doesn't yield anything"): closing a pop-up steps
   // Back to undo its own history entry, and that Back cancelled the page we were going to. gmGo closes without it.
+  // The Theatre on the person's own machine (doc 139): the machine this page came from, else the first one this device was told about
+  // (the Command Center's list, same site). Opened straight away, never asked first: a browser may refuse the question, not the visit.
+  window.gmTheatre = function () {
+    var own = /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i, list = [], i, u;
+    if (own.test(location.hostname)) return "/watch/";
+    try { list = JSON.parse(localStorage.getItem("securax-door-v1")) || []; } catch (e) { /* none told */ }
+    for (i = 0; Array.isArray(list) && i < list.length; i++) { try { u = new URL(list[i].url); if (u.protocol === "https:" && !u.port && own.test(u.hostname)) return u.origin + "/watch/"; } catch (e) { /* not an address */ } }
+    return "";
+  };
   window.gmGo = function (url) { _ovBack = true; ovClose(); location.href = url; };   // the watcher clears _ovBack once it has seen the close
   function ovDress(o) {
     var box = o.firstElementChild; if (!box || box.querySelector(".gm-x")) return;
@@ -15620,7 +15652,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // Google Keep notes, your life workbooks and documents, as the estate imported them: portal/inbox-import.json, merged once by id
   // (only when served over http/https).
   function ibImport() {
-    if (!(window.fetch && location.protocol.indexOf("http") === 0)) return;
+    if (!(window.fetch && location.protocol.indexOf("http") === 0) || gmStatic()) return;
     fetch("portal/inbox-import.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j || !j.items) return;
       if (j.papers) { try { localStorage.setItem("gm_papers", JSON.stringify(j.papers)); } catch (e) {} }
@@ -17260,6 +17292,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var mc = G("gm_ms_cache", null);
       if (!mc || nowSrv() - mc.at > 1800000 || msLegacy(mc)) gmMsPull();   // a cache from before the time-zone fix is read again
     }
+    // One picture at the end, not one after each step: a first visit drew the whole app four times over (measured 2026-12-27).
+    var drawn = window.renderAll; window.renderAll = function () {};
+    try {
     gmExampleGone();   // a profile made before 2026-12-26 may still carry the example household
     // Auto-fill Life Map on first visit (no age + no income = never filled); never for a real profile with blanks
     var l = life();
@@ -17274,6 +17309,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     gmSyncInit();
     gmAccessPair();
     gmOdSync();
+    } finally { window.renderAll = drawn; }
     // The daily OneDrive backup takes itself (the old text said "automatically" but it only ran on a button press)
     if (msTok()) setTimeout(function () { gmBkAuto("open").then(function () { return gmBkProve(); }); }, 8000);   // when due: data changed and 6 hours or a new day
     if (window.renderAll) renderAll();

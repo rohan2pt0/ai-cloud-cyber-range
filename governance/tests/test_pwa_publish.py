@@ -29,7 +29,7 @@ def test_both_apps_are_published_with_everything_they_need(tmp_path):
     assert (tmp_path / "app" / "hub.html").is_file() and (tmp_path / "app" / "hub.webmanifest").is_file()
     assert (tmp_path / "app" / "fonts").is_dir() and (tmp_path / "app" / "ocr").is_dir()
     # the Command Center door (doc 131): its own files, the Life OS's icons, and a build.json
-    for name in ("index.html", "door.css", "door-logic.js", "door.js", "manifest.json", "sw.js", "icon-192.png", "icon-512.png", "build.json"):
+    for name in ("index.html", "door.css", "guard.js", "door-logic.js", "door.js", "manifest.json", "sw.js", "icon-192.png", "icon-512.png", "build.json"):
         assert (tmp_path / "command" / name).is_file(), f"command/{name}"
 
 
@@ -168,3 +168,12 @@ def test_kit_editions_start_at_the_folder_so_a_redirecting_host_cannot_break_the
     assert '"./index.html"' not in sw and 'caches.match("./")' in sw
     src = (ROOT / "governance" / "oskit.py").read_text("utf-8")
     assert '"start_url": "./"' in src and '"start_url": "./index.html"' not in src
+
+
+def test_the_public_copy_is_marked_before_its_first_script_and_greets_a_first_visit_at_once(tmp_path):
+    """2026-12-27: the mark sat under the title, below the opening's script, so every measuring tool met a dark empty screen."""
+    _publish(tmp_path)
+    page = (tmp_path / "app" / "index.html").read_text("utf-8")
+    assert page.index('<meta name="securax-host" content="static">') < page.index("<script")
+    assert 'class="first"' in page and "What you write stays on your own device." in page
+    assert ".first{" in page and "animation" not in page.split("#gmOpen .first{", 1)[1].split("}", 1)[0], "there from the first picture, never faded in"
