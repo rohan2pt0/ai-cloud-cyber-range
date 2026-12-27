@@ -5830,6 +5830,14 @@
       "due": "2027-01-29",
       "state": "open",
       "next": "A two-minute practice scam call that ends in a score picture people share. A private first version works in English, Hindi and Marathi. Next: a native reader for Hindi and Marathi, the owner's yes, then a page on the website with no tracking. It goes live only when the owner says so"
-    }
+    },
+  {
+   "id": "creative-studio",
+   "ask": "Owner, 2026-12-27: a creative studio engine of our own, built a little with every job, with no outside tool that can stop us",
+   "added": "2026-12-27",
+   "due": "2027-02-15",
+   "state": "open",
+   "next": "Done: picture, score and camera (governance/rails.json), used by the film under Help. Next slice: ./securax studio make SCENES.json: a small file of scenes (words, shape, colour, mood) gives the page, the score and the phone, wide and square videos; then subtitles in every language we hold; then one licensed open voice. First users: the launch clips of the marketing engine and the next product's film"
+  }
   ]
 }
