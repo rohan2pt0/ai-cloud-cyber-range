@@ -145,6 +145,10 @@ The principles behind it:
   the part that will be needed again as one small engine with a plain contract, used by a real product; never an engine nobody uses yet.
   `governance/rails.json` lists each engine, who uses it, which outside parts it leans on and what we do the day each is gone. Look there
   before a new job; after it, ask which part to keep. Sovereign means replaceable, not isolated. Held by `governance/tests/test_rails.py`.
+- **Fits by itself (`fits-by-itself`, owner 2026-12-27):** every film, picture, animation and sound takes the form of its device with nothing
+  to set: shape, reading size, sound mix (phone speaker or full), weight, and the person's own wishes. One sense of place serves all:
+  `guiding-map/studio/fit.js` (`SXFit()`); a new film or picture asks it, never its own guess. Prove it on six shapes: phone, phone sideways,
+  folding phone, tablet, laptop, television. Held by `guiding-map/tests/test_story_film.js`.
 - **Stunning on every screen, made for humans (`every-device`, owner 2026-11-14):** how it looks and feels is the most
   important feature, because the person is human. Every element must look stunning on every device people really hold
   (Android and iPhone, small and large; iPad upright and sideways; laptops and large monitors) and adapt to each display,

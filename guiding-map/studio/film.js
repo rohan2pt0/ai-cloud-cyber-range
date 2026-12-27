@@ -121,7 +121,7 @@
     if (!gl) return null;
     function prog(v, f) { var p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(function (x) { var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }); gl.linkProgram(p); return p; }
     var P, B; try { P = prog(VS, FS); B = prog(BV, BF); } catch (e) { if (window.console) console.warn("SXFilm", e.message); return null; }
-    var S = o.scenes, N = o.points || (Math.min(innerWidth, innerHeight) < 700 ? 9000 : 15000), starts = [], T = 0, u = {}, loc = {};
+    var S = o.scenes, fit = window.SXFit ? SXFit() : { quality: Math.min(innerWidth, innerHeight) < 700 ? 2 : 3 }, N = o.points || [0, 6000, 9000, 15000][fit.quality], starts = [], T = 0, u = {}, loc = {};
     S.forEach(function (s) { starts.push(T); T += s.secs; });
     function U(p, n) { var k = (p === P ? "p" : "b") + n; return k in u ? u[k] : (u[k] = gl.getUniformLocation(p, n)); }
     var made = {}, seeds = new Float32Array(N), q = rnd(11), i; for (i = 0; i < N; i++) seeds[i] = q();
@@ -134,9 +134,9 @@
     function A(name, size, stride, off) { var l = name in loc ? loc[name] : (loc[name] = gl.getAttribLocation(P, name)); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride * 4, off * 4); }
     var view = { D: 4, asp: [1, 1], off: [0, 0], w: 1, h: 1, rot: [0, 0] };
     function lens() {
-      var w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight, dpr = eased ? 1 : o.dpr || Math.min(window.devicePixelRatio || 1, w < 700 ? 2 : 1.5), W = Math.round(w * dpr), H = Math.round(h * dpr);
+      var w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight, dpr = eased ? 1 : o.dpr || Math.min(window.devicePixelRatio || 1, [0, 1.25, 2, 1.5][fit.quality]), W = Math.round(w * dpr), H = Math.round(h * dpr);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-      var side = h < 560 && w > h, tall = w < h, room = side ? w * .46 : w, high = side ? h * .86 : h * (tall ? .54 : .58), D = 4.2, f = Math.min(room / 2.5, high / 2.35) * D;   // the picture keeps inside its share of the screen
+      var side = h < 560 && w > h, tall = w < h * .85, room = side ? w * .46 : w, high = side ? h * .86 : h * (tall ? .54 : .58), D = 4.2, f = Math.min(room / 2.5, high / 2.35) * D;   // the picture keeps inside its share of the screen
       view = { D: D, asp: [2 * f / w, 2 * f / h], off: side ? [-.48, 0] : [0, tall ? .3 : .28], w: w, h: h, H: H };
     }
     var eased = false;

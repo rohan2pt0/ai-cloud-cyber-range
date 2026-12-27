@@ -2,14 +2,14 @@
 /* The studio's camera: turns a page of ours into a video file, one exact frame at a time, with its score. No editing program and no service.
    The page must answer window.SXStory = { secs, ready(), still(seconds) } when opened with ?export (guiding-map/story.html does).
 
-     node tools/studio_render.js PAGE_URL SCORE.mp3 OUT.mp4 [tall|wide] [--fps 30] [--secs 72] [--jobs 3]
+     node tools/studio_render.js PAGE_URL SCORE.mp3 OUT.mp4 [tall|wide|square|tv] [--fps 30] [--secs 72] [--jobs 3]
    Needs: node with playwright, and ffmpeg. A frame is a pure function of its time, so several cameras share the work and the parts join without a seam. */
 "use strict";
 const { chromium } = require("playwright"), { spawn, spawnSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
 const [url, score, out, form = "tall"] = process.argv.slice(2).filter((a, i, l) => !a.startsWith("--") && !(l[i - 1] || "").startsWith("--"));
 if (!out) { console.log(fs.readFileSync(__filename, "utf8").split("*/")[0].split("/*")[1]); process.exit(2); }
 const opt = (n, d) => { const i = process.argv.indexOf("--" + n); return i < 0 ? d : +process.argv[i + 1]; };
-const FPS = opt("fps", 30), JOBS = opt("jobs", 3), tall = form !== "wide", size = tall ? { width: 432, height: 768 } : { width: 1280, height: 720 }, dpr = tall ? 2.5 : 1.5;
+const FPS = opt("fps", 30), JOBS = opt("jobs", 3), SHAPE = { tall: [432, 768, 2.5], wide: [1280, 720, 1.5], square: [540, 540, 2], tv: [1920, 1080, 2] }[form], size = { width: SHAPE[0], height: SHAPE[1] }, dpr = SHAPE[2];
 const run = (args) => { const r = spawnSync("ffmpeg", ["-v", "error", "-y", ...args], { stdio: "inherit" }); if (r.status) process.exit(r.status || 1); };
 async function camera(browser, from, to, file) {
   const page = await browser.newPage({ viewport: size, deviceScaleFactor: dpr });

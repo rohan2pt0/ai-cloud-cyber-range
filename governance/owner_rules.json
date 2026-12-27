@@ -18,6 +18,7 @@
   {"id": "glass-and-clarity", "ask": "Glass, glow, zoom and clear, calm reading like the best platform designers, always serving the purpose; 80/20", "asked": 3, "state": "held", "check": "governance/tests/test_glass_and_clarity.py", "match": ["glass", "frosted", "glow", "zoom", "clear reading", "soothing", "readable"]},
   {"id": "laptop-fit", "ask": "On a laptop, pictures keep their size and the layout uses the width", "asked": 2, "state": "held", "check": "guiding-map/tests/test275.js", "match": ["laptop", "desktop"]},
   {"id": "research-first", "ask": "Research before product or price advice; cite sources; 80/20", "asked": 4, "state": "judgment", "why": "a judgment no test can hold; kept as one short rule in CLAUDE.md preferences", "match": ["research", "80/20"]},
-    {"id": "own-the-rails", "ask": "Build our own supply chain a little with every job: keep the reusable part as an engine, with no outside part that can stop us", "asked": 1, "state": "held", "check": "governance/tests/test_rails.py", "match": ["sovereign", "supply chain", "own engine", "SPOF"]}
+    {"id": "own-the-rails", "ask": "Build our own supply chain a little with every job: keep the reusable part as an engine, with no outside part that can stop us", "asked": 1, "state": "held", "check": "governance/tests/test_rails.py", "match": ["sovereign", "supply chain", "own engine", "SPOF"]},
+    {"id": "fits-by-itself", "ask": "Films, pictures, animations and sound adapt to the device by themselves", "asked": 1, "state": "held", "check": "guiding-map/tests/test_story_film.js", "match": ["form factor", "adapt", "sound settings", "every device"]}
  ]
 }
