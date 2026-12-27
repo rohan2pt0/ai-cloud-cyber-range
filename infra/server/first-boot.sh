@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# The first boot of an always-on SecuRAX server, with nobody at the keyboard (doc 85, section 2.2b).
+# A provider runs this once, as root, right after it installs Ubuntu 24.04 (Hostinger: "post-install script"; others: "user data").
+# It installs the estate, locks and proves the first backup, and joins your private network. No port is opened to the internet but SSH.
+#
+#   SECURAX_REPO     owner/repository to install from (needed)
+#   TS_AUTHKEY       a ONE-USE Tailscale key that expires within the hour; without it the server waits, unreachable, for you to join it
+#   SECURAX_NODE     the name of this machine on your private network (default securax-1)
+#
+# Safe to run again: each step looks first. It writes one plain status to /var/lib/securax/first-boot.json (no key is ever in it).
+set -uo pipefail
+[ "$(id -u)" = 0 ] || { echo "run as root"; exit 2; }
+: "${SECURAX_REPO:?owner/repository}"; NODE="${SECURAX_NODE:-securax-1}"; OUT=/var/lib/securax; LOG=$OUT/first-boot.log
+mkdir -p "$OUT"; chmod 700 "$OUT"; touch "$LOG"; chmod 600 "$LOG"
+export DEBIAN_FRONTEND=noninteractive HOME=/root
+FAILED=0; STEPS=""
+step() {                                      # step NAME COMMAND...: run it, keep going, remember the result
+  local n="$1" s=ok; shift; echo "== $n" | tee -a "$LOG"
+  "$@" >> "$LOG" 2>&1 < /dev/null || { s=failed; FAILED=1; }
+  STEPS="$STEPS${STEPS:+,}\"$n\":\"$s\""; echo "   $s" | tee -a "$LOG"
+}
+as_securax() { sudo -iu securax bash -lc "cd ~/securax && $1"; }
+wait_for() { local i; for i in $(seq 1 90); do curl -fsSk -m 4 -o /dev/null "$1" && return 0; sleep 4; done; return 1; }
+estate() {
+  local f; f="$(mktemp /tmp/install.XXXXXX.sh)"
+  curl -fsSL --retry 5 "https://raw.githubusercontent.com/$SECURAX_REPO/main/install.sh" -o "$f" && SECURAX_REPO="$SECURAX_REPO" bash "$f" --server; local rc=$?; rm -f "$f"; return $rc
+}
+network() {                                   # Tailscale from its own signed repository; the key is used once and never written down
+  command -v tailscale >/dev/null || { local c; c="$(. /etc/os-release; echo "$VERSION_CODENAME")"
+    curl -fsSL --retry 5 "https://pkgs.tailscale.com/stable/ubuntu/$c.noarmor.gpg" -o /usr/share/keyrings/tailscale-archive-keyring.gpg &&
+    curl -fsSL --retry 5 "https://pkgs.tailscale.com/stable/ubuntu/$c.tailscale-keyring.list" -o /etc/apt/sources.list.d/tailscale.list &&
+    apt-get update -qq && apt-get install -y -qq tailscale || return 1; }
+  [ -n "${TS_AUTHKEY:-}" ] || { echo "no key given: installed, not joined"; return 0; }
+  tailscale up --auth-key="$TS_AUTHKEY" --hostname="$NODE" --ssh && as_securax "./securax phones --apply"
+}
+step estate estate
+step gateway wait_for http://127.0.0.1:8080/healthz
+step home wait_for http://127.0.0.1:8088/
+step backup as_securax "./securax protect --yes"
+step network network
+unset TS_AUTHKEY
+printf '{"node":"%s","ready":%s,"steps":{%s},"at":"%s"}\n' "$NODE" "$([ $FAILED = 0 ] && echo true || echo false)" "$STEPS" "$(date -u +%FT%TZ)" > "$OUT/first-boot.json"
+cat "$OUT/first-boot.json"; exit $FAILED
