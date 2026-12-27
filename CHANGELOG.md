@@ -14,8 +14,12 @@ for the versioning and release policy.
 - **A machine you added never looks gone.** When the browser will not let a public page check it, the page says so, and Chat, Health, Vault and Theatre still open. If the browser clears the page, it says that too, and your history brings the list back with one tap.
 - **Ask connects by itself.** On a device that knows your machine there is nothing to type: your question opens in your own Chat. Typing an address is folded away.
 - **A new tablet or phone gets your data with one tap.** Open All apps on your own machine and tap Connect this device. What you already have always wins over an empty one, and anything you made on either is kept.
+- **One part can no longer take the whole machine down.** Every service now has a memory limit; the AI router had none.
+- `./securax backup status` answers, instead of making a backup in a folder called status.
 - The setup link works when the page is already open, and the Life OS's film player loads again on your own machine.
 ### Added
+- **Your own front door (not open to the internet yet).** One web address of your own, opened with your face, finger or device code: nothing to install, no password, and no other company in the way. Try it on your machine: `./securax door try`.
+- **A fleet of virtual devices tests every change:** one device or a full house at once, with the sync service killed in the middle of saves. Nothing it said it saved may be lost.
 - **A request can say where its AI may run.** The `X-Ticket-Where` header (`local`, `in` or `any`; anything unknown means `local`) keeps a person's ticket on their own machine or in India. It binds even when the estate has set no residency rules, and it can only narrow them.
 - **Life OS tickets are signed by a key that never leaves the device.** `gmTicket.decide` is the one door for acting on a ticket: it allows only what this device signed, and a revoked ticket cannot be signed back to life.
 

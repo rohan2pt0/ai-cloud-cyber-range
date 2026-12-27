@@ -145,4 +145,5 @@ def test_it_is_off_and_private_by_default():
     edge = text.split("  door-edge:\n")[1].split("\n\n")[0]
     svc = text.split("  front-door:\n")[1].split("  door-edge:\n")[0]
     assert 'profiles: ["door"]' in edge and 'profiles: ["door"]' in svc and "ports:" not in svc
-    assert "${DOOR_BIND:-127.0.0.1}" in edge and "DOOR_HOST: ${DOOR_HOST:-}" in svc and "networks: [door]" in svc
+    assert re.findall(r"ports:\n((?:\s+- .*\n)+)", edge) and [x.strip().split('"')[1] for x in edge.splitlines() if x.strip().startswith('- "')] == ["127.0.0.1:9445:9445"]
+    assert "DOOR_HOST: ${DOOR_HOST:-}" in svc and "networks: [door]" in svc

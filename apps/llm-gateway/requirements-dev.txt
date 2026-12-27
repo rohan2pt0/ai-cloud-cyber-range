@@ -2,3 +2,5 @@
 pytest==9.2.0
 # estate-sync web push (apps/estate-sync/tests/test_push.py): the same pin as apps/estate-sync/requirements.txt
 cryptography==51.0.1
+# the own front door (apps/front-door/tests): the same pin as apps/front-door/requirements.txt
+fido2==2.3.0

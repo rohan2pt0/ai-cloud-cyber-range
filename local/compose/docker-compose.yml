@@ -453,7 +453,7 @@ services:
     logging: *default-logging
 
   # ---- The own front door (doc 140): your own web address, opened with a passkey, nothing to install. OFF by default ----
-  # `./securax door try` starts both on this machine only. Opening it to the internet is a separate, explicit step (DOOR_BIND).
+  # `./securax door try` starts both, for this machine only.
   front-door:
     build: ../../apps/front-door
     image: securax/front-door:dev
@@ -485,7 +485,8 @@ services:
     volumes:
       - ./front-door.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ${DOOR_TLS_DIR:-../../vault/door-tls}:/etc/door:ro
-    ports: ["${DOOR_BIND:-127.0.0.1}:${DOOR_PORT:-9445}:9445"]     # this machine only, unless the owner opens it
+    ports:
+      - "127.0.0.1:9445:9445"                      # this machine only, and no setting changes that: opening it is a change to this file
     depends_on: [front-door]
     networks: [door, edge]
     logging: *default-logging

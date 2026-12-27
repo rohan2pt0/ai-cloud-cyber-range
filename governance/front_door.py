@@ -25,7 +25,7 @@ from governance import synclink  # noqa: E402
 COMPOSE = ROOT / "local" / "compose"
 TLS = ROOT / "vault" / "door-tls"
 PORT = "9445"
-TRY = {"DOOR_HOST": "localhost", "DOOR_TEST_PORT": PORT, "DOOR_BIND": "127.0.0.1", "DOOR_PORT": PORT, "DOOR_TLS_DIR": str(TLS)}
+TRY = {"DOOR_HOST": "localhost", "DOOR_TEST_PORT": PORT, "DOOR_TLS_DIR": str(TLS)}
 
 
 def make_cert(folder: pathlib.Path = TLS) -> None:

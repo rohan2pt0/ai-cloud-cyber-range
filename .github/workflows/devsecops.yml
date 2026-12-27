@@ -177,6 +177,8 @@ jobs:
         run: docker build -t vulnbank/llm-gateway:ci apps/llm-gateway
       - name: Build estate-sync image (sovereign cross-device state store)
         run: docker build -t securax/estate-sync:ci apps/estate-sync
+      - name: Build front-door image (passkey sign-in for the own front door)
+        run: docker build -t securax/front-door:ci apps/front-door
       - name: Trivy image scan (vuln + secret + misconfig)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.35.0 (SHA-pinned; CVE-2026-33634 tag hijack)
         with:

@@ -8,7 +8,7 @@ p{margin:0 0 20px;color:var(--soft)}#note{margin:16px 0 0;min-height:1.5em}
 button{font:inherit;font-weight:600;min-height:48px;padding:10px 18px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;width:100%;margin-top:10px}
 button.go{background:var(--go);border-color:var(--go);color:var(--on);margin-top:0}button:disabled{opacity:.6;cursor:default}
 button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--go);outline-offset:3px}
-ul{list-style:none;margin:0;padding:0}li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-li button{width:auto;margin:0;min-height:44px}li small{display:block;color:var(--soft);font-size:15px}#events li{font-size:16px;display:block}
+ul{list-style:none;margin:0;padding:0}li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}li span{flex:1 1 9em}
+li button{width:auto;margin:0;min-height:44px;flex:none;white-space:nowrap}li small{display:block;color:var(--soft);font-size:15px}#events li{font-size:16px;display:block}
 summary{min-height:44px;display:flex;align-items:center;margin-top:16px;cursor:pointer}input{width:100%;font:16px/1.4 ui-monospace,monospace;padding:12px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 label{display:block;margin-top:14px;color:var(--soft)}[hidden]{display:none!important}

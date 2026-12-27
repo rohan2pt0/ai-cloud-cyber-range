@@ -1,0 +1,53 @@
+# 140 · Your own front door
+
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟡 Partly built.** Built and proven on one machine with virtual devices; not opened to the internet, which needs a name, a certificate and the owner's yes. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
+**What it is for.** Today a phone reaches your machine through a private network, which needs an app on every device and one company's
+sign-in to add a device. The front door is a second way in: one web address of your own. You open it with your face, your finger or your
+device's code. There is nothing to install and no password.
+
+The private network stays. If one way is down, the other still works.
+
+## Try it now, on this machine only
+
+1. `./securax door try` starts it at `https://localhost:9445`. Nobody else can reach it.
+2. `./securax door code` prints a link. Open it and tap **Add this device**. The link works once, for ten minutes.
+3. The app opens, already connected to your data.
+
+To add another device, open the door's page on one you already use and tap **Add another device**.
+
+| To do this | Run |
+|---|---|
+| See your devices and what happened lately | `./securax door devices` |
+| Shut out a lost device | tap **Remove** on the door's page, or `./securax door remove ID` |
+| Sign every device out | `./securax door signout` |
+| Stop it | `./securax door off` |
+
+## What it lets through, and what it never does
+
+- **A stranger** sees the sign-in page and nothing else.
+- **You, signed in,** get the Life OS, your sync and the AI gateway.
+- **Never through this door,** signed in or not: the vault, the AI keys, the code editor, the Theatre and the lists of your machines. Those stay on the private network.
+- **You are signed out** after 12 hours without use, after a week, or at once when a device is removed.
+
+## Opening it to the internet
+
+This is not switched on, and no command does it yet. It needs three things from you, decided on purpose:
+1. A name (a domain) that does not point back to you, if that matters to you.
+2. A certificate for that name.
+3. Your yes to open one port on the server.
+
+A passkey belongs to one exact name, so choose the name once: changing it means adding each device again.
+
+**What stays a risk then:** the server becomes visible, so it will be scanned and tried all day. Every request is refused before it reaches
+your data, tries are slowed, and the door's web server holds nothing else. A flood big enough to fill the line would still make it slow;
+the private network would keep working.
+
+## How it is proven
+
+- `apps/front-door/tests/test_front_door.py`: a made-up passkey with real cryptography, and every way round it.
+- `apps/front-door/tests/test_door_web_server.py`: the real web server, path by path.
+- The sandbox journey `front_door`: a virtual owner, a virtual tablet and a virtual stranger in real browsers, from the first link to a lost device.
+- The threat model is `front-door` in `governance/threat-models.json`.

@@ -32,6 +32,7 @@
    "signed_in": "your own allowance and audit trail, as the signed-in person",
    "login": "primary", "revoke": "removing the person from Access ends their allowance; device and API keys are revoked in ./securax", "status": "built"
   },
+  "front-door": {"name": "Your own front door", "feature": "front-door", "provider": "passkey", "protocol": "webauthn", "scopes": [], "guest": "the app works on every device without it, and the private network is the other way in", "signed_in": "your own machine opens at one address of your own on any device", "login": "primary", "revoke": "Remove on the door's page, or ./securax door remove ID", "status": "partial"},
   "tailscale": {
    "name": "Private network between your machines", "provider": "tailscale", "protocol": "oidc", "scopes": [],
    "guest": "none: a private network needs a sign-in; sign in with the SAME account as the primary identity",

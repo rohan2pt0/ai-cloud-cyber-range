@@ -120,6 +120,18 @@
    ],
    "affects": []
   },
+  "front-door": {
+   "paths": [
+    "apps/front-door/**",
+    "governance/front_door.py",
+    "local/compose/front-door.conf.template",
+    "sandbox/door_people.py"
+   ],
+   "guarded_by": [
+    "front_door"
+   ],
+   "affects": []
+  },
   "estate-sync": {
    "paths": [
     "apps/estate-sync/**"

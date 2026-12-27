@@ -2509,6 +2509,34 @@ def j_studio(sb: H.Sandbox, c: Checks):
         shutil.rmtree(data, ignore_errors=True)                            # vault/ is git-ignored, but leave the clone as found
 
 
+@journey("front_door", "Your own front door (doc 140), the real containers and virtual people: a stranger sees only the door, an owner's phone and then a tablet are added with a passkey and fill themselves with the same data, nothing private opens, and a lost device is shut out at once")
+def j_front_door(sb: H.Sandbox, c: Checks):
+    import door_people
+    from playwright.sync_api import sync_playwright
+    sb.down()
+    if not _start(sb, c, SECURAX_LITE="1", SYNC_TOKENS="door-sbx-token"):
+        return
+    try:
+        rc, out = sb.securax("door", "try", timeout=600)
+        c.ok(rc == 0, "`./securax door try` exits 0", tail(out, 600))
+        url = "https://localhost:9445"
+        c.ok(sb.wait_until(lambda: H.sh(["curl", "-sk", "-m", "5", "-o", "/dev/null", "-w", "%{http_code}", url + "/door/"])[1].strip().endswith("200"), 90), "the door answers on this machine",
+             sb.compose("--profile", "door", "logs", "--tail", "30", "door-edge", "front-door")[1][-900:])
+        rc, ports = H.sh(["docker", "ps", "--filter", "publish=9445", "--format", "{{.Ports}}"])
+        c.ok("127.0.0.1:9445" in ports and "0.0.0.0" not in ports, "and only this machine can reach it", ports)
+        rc, out = sb.securax("door", "code", timeout=60)
+        link = next((w for w in out.split() if "#enrol=" in w), "")
+        c.ok(rc == 0 and link.startswith(url), "`./securax door code` prints a link for the first device", tail(out, 200))
+        if link:
+            with sync_playwright() as pw:
+                b = pw.chromium.launch(args=["--ignore-certificate-errors"])
+                for ok, what, detail in door_people.walk(b, url, link, H.shot):
+                    c.ok(ok, what, detail)
+                b.close()
+    finally:
+        sb.compose("--profile", "door", "rm", "-sf", "door-edge", "front-door")
+
+
 def _forge():
     import importlib.util
     spec = importlib.util.spec_from_file_location("securax_forge", pathlib.Path(__file__).resolve().parent.parent / "lifecycle" / "forge.py")

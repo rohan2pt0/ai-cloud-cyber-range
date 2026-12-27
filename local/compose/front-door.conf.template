@@ -2,7 +2,7 @@
 # port can never open the vault, Chat, Code Studio or any other name of the estate. Only ${DOOR_HOST} is filled in (NGINX_ENVSUBST_FILTER).
 map $http_upgrade $door_conn { default upgrade; "" ""; }
 map $http_sec_fetch_mode $door_nav { default 0; navigate 1; }
-limit_req_zone  $binary_remote_addr zone=door_try:1m rate=2r/s;
+limit_req_zone  $binary_remote_addr zone=door_try:1m rate=5r/s;
 limit_req_zone  $binary_remote_addr zone=door_all:4m rate=60r/s;
 limit_conn_zone $binary_remote_addr zone=door_conn:2m;
 log_format door '$time_iso8601 $remote_addr $request_method $uri $status $body_bytes_sent';      # never a query, a cookie or a code
@@ -69,7 +69,7 @@ server {
     # The door's own pages: the only thing a stranger can see.
     location = /door { return 302 /door/; }
     location ^~ /door/ {
-        limit_req zone=door_try burst=20 nodelay;
+        limit_req zone=door_try burst=60 nodelay;
         client_max_body_size 16k;
         proxy_set_header Host $http_host;               # a list of its own: here the door does need its cookie
         proxy_set_header X-Real-IP $remote_addr;
