@@ -26,7 +26,7 @@
   "/portal/index.html": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
   "/portal/cockpit.html": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
   "/app/map.html": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
-  "/app/": {"performance": 60, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/app/": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
   "/app/story.html": {"performance": 60, "accessibility": 100, "best-practices": 100, "seo": 100}
  }
 }

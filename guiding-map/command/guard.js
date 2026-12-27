@@ -22,7 +22,10 @@
   if (gentle) document.documentElement.classList.add("sx-gentle");
   function here() { var o = read(OPEN, {}); o[id] = { page: location.pathname, from: born, beat: Date.now() }; write(OPEN, o); }
   function gone() { clearInterval(timer); timer = 0; var o = read(OPEN, {}); if (o[id]) { delete o[id]; write(OPEN, o); } }
-  function look() { if (document.visibilityState === "hidden") return gone(); if (!timer) { here(); timer = setInterval(here, BEAT); } }
+  // It notes itself at once, so a crash while loading is seen; it ticks only once the page has really been drawn on a screen, and while it is shown.
+  function drawn() { try { return !window.performance || !!performance.getEntriesByType && performance.getEntriesByType("paint").length > 0; } catch (e) { return true; } }
+  function look() { if (document.visibilityState === "hidden") return gone(); here(); if (!timer && drawn()) timer = setInterval(here, BEAT); }
   document.addEventListener("visibilitychange", look); addEventListener("pagehide", gone); addEventListener("pageshow", look); look();
+  try { if (window.PerformanceObserver) new PerformanceObserver(function () { if (!timer) look(); }).observe({ type: "paint", buffered: true }); } catch (e) { /* the next look starts it */ }
   window.SXGuard = { gentle: gentle, stopped: function () { return list().slice(); } };
 })();

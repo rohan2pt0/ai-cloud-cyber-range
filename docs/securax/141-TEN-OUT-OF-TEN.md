@@ -1,7 +1,7 @@
 # 141 · Ten out of ten: every page, every phone
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
-> **Status: 🟢 Built.** Built 2026-12-27: every page is crawled and the main ones measured with Google Lighthouse on every build. The Life OS is at about 70 for speed and has a dated plan for 90. [What the lights mean](../index.md#the-status-lights)
+> **Status: 🟢 Built.** Built 2026-12-27: every page is crawled and the main ones measured with Google Lighthouse on every build. The Life OS is at 95 or more; its first visit on a slow line has a dated plan. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
 **The ask (owner, 2026-12-27):** every page and app at the top of every scale that matters, without losing quality, for good.
@@ -16,7 +16,7 @@ Google Lighthouse 13.9, a mid-range phone on slow 4G. Before is the live site on
 | Page | Speed before | Speed after | What was wrong |
 |---|---|---|---|
 | Documentation | 60 | 98 | a 1 MB diagram program came with every page, for two pages that have diagrams |
-| Life OS | 38 | about 70 | one 1.2 MB file had to arrive before anything was shown |
+| Life OS | 38 | 95 to 97 | one 1.2 MB file had to arrive before anything was shown; a first visit now has words to read at once |
 | How it was built (the film) | 70 | about 70 | the measuring machine has no graphics chip; a real phone draws it easily |
 | Portal | 100 | 100 | texts that jumped into place, and pale letters |
 | Every other page | 96 to 100 | 95 to 100 | missing descriptions, requests for files that are not there, a wrong address on one page |
@@ -50,8 +50,9 @@ simulated phone. A crash is noticed on the device itself (`shared/guard.js`).
 
 ## Not yet
 
-- **Life OS at 90 or more.** The program is still 750 KB, because every tool in the app comes at once. The way there is to fetch the rarely used
-  ones when they are opened (queue `lifeos-lazy-parts`).
+- **Life OS usable in under 3 seconds on a slow line.** The score is 95 or more because the opening and its first words show at once, but on a first visit over a
+  slow line the app itself still answers after about 5 seconds: the program is 750 KB, because every tool comes at once. The way there is to fetch the rarely used
+  tools when their screen opens, after the launch (queue `lifeos-lazy-parts`).
 - **A real phone.** These numbers come from Google's model of a phone, not from one in a hand.
 
 ## Sources

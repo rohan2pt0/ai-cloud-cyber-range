@@ -5951,11 +5951,11 @@
     },
     {
       "id": "lifeos-lazy-parts",
-      "ask": "Owner 2026-12-27: ten out of ten on PageSpeed and every similar scale. Every page is there but the Life OS, at about 70 for speed",
+      "ask": "Owner 2026-12-27: ten out of ten on PageSpeed and every similar scale. The Life OS now measures 95 or more, but on a slow line its first visit is usable only after about 5 seconds",
       "added": "2026-12-27",
-      "due": "2027-01-24",
+      "due": "2027-02-20",
       "state": "open",
-      "next": "doc 141. The program is 750 KB packed because every tool comes at once. 1) by 10 Jan: the standalone engines at the end of ops.js (the coach, body, odds, landlord, sea and water) go out as their own files, fetched when their screen opens and kept for no signal; tools/pwa_publish.py does it, the one-file app stays whole. 2) by 17 Jan: the first screen is drawn before the rest starts. 3) by 24 Jan: the floor for /app/ in governance/web_quality.json goes to 90. Do not touch the week of the launch without a full device check",
+      "next": "doc 141. The score is held at 90 since 2026-12-27 (the first words show at once). What a person still waits for is the 750 KB program: 1) the standalone engines at the end of ops.js go out as their own files, fetched when their screen opens; 2) the first screen is drawn before the rest starts. After the launch, with a full device check: usable in under 3 seconds on a slow line",
       "rre": [
         4,
         5,

@@ -180,7 +180,10 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
     for page in ("app/index.html", "vantage/index.html"):   # the Command Center goes out exactly as written: it knows a public copy by its policy tag
         p = out / page
         if p.is_file():
-            p.write_text(p.read_text("utf-8").replace("</title>", "</title>\n" + STATIC, 1), "utf-8", newline="\n")
+            # right after the character set, so it is there before the first script asks for it (it sat under the title, and every measuring tool met a blank opening)
+            html, n = re.subn(r'(<meta charset="[^"]+"\s*/?>)', lambda m: m.group(1) + "\n" + STATIC, p.read_text("utf-8"), count=1, flags=re.I)
+            assert n == 1, f"{page} names no character set"
+            p.write_text(html, "utf-8", newline="\n")
     if protect:   # before the policy: its hashes must be of the bytes the browser gets
         page = out / "app" / "index.html"
         if page.is_file():                                # before the minifier, which writes the words in its own way
