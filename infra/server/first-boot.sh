@@ -8,11 +8,48 @@
 #   SECURAX_INSTALLER  a local install.sh to use instead of the published one (the rehearsal tests the copy under review)
 #   SECURAX_NODE     the name of this machine on your private network (default securax-1)
 #
+# It runs as a service of its own (securax-first-boot), so nothing else on the machine can end it: a new Ubuntu installs a hundred security
+# updates in its first minutes and restarts what they touch, the provider's agent that started this script included. After a restart, a crash
+# or a power cut the service goes on by itself, and once everything is ready it never runs again.
 # Safe to run again: each step looks first. It writes one plain status to /var/lib/securax/first-boot.json (no key is ever in it).
 set -uo pipefail
 [ "$(id -u)" = 0 ] || { echo "run as root"; exit 2; }
 : "${SECURAX_REPO:?owner/repository}"; NODE="${SECURAX_NODE:-securax-1}"; OUT=/var/lib/securax; LOG=$OUT/first-boot.log
 mkdir -p "$OUT"; chmod 700 "$OUT"; touch "$LOG"; chmod 600 "$LOG"
+KEY=/run/securax-join.key                     # in memory only (/run), readable by root only, and gone once the machine has joined
+own_service() {
+  local me=/usr/local/sbin/securax-first-boot inst=""
+  [ "$(readlink -f "$0")" = "$me" ] || install -m 700 "$0" "$me"
+  [ -z "${SECURAX_INSTALLER:-}" ] || { inst="$OUT/install.sh"; [ "$(readlink -f "$SECURAX_INSTALLER")" = "$inst" ] || install -m 700 "$SECURAX_INSTALLER" "$inst"; }
+  [ -z "${TS_AUTHKEY:-}" ] || (umask 077; printf '%s' "$TS_AUTHKEY" > "$KEY")
+  # the updater restarts services whose libraries changed: never this one, and never the engine that is fetching the estate
+  mkdir -p /etc/needrestart/conf.d
+  printf '%s\n' '$nrconf{override_rc}{qr(^(securax-first-boot|docker|containerd)\.service$)} = 0;' > /etc/needrestart/conf.d/securax.conf
+  echo 'DPkg::Lock::Timeout "900";' > /etc/apt/apt.conf.d/90securax-wait      # the updater is at work: wait for it, do not fail
+  cat > /etc/systemd/system/securax-first-boot.service <<UNIT
+[Unit]
+Description=SecuRAX: finish setting up this server
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!$OUT/first-boot.done
+StartLimitIntervalSec=6h
+StartLimitBurst=6
+[Service]
+Type=oneshot
+Environment="SECURAX_REPO=$SECURAX_REPO" "SECURAX_NODE=$NODE" "SECURAX_INSTALLER=$inst"
+ExecStart=$me --service
+TimeoutStartSec=infinity
+Restart=on-failure
+RestartSec=60
+[Install]
+WantedBy=multi-user.target
+UNIT
+  rm -f "$OUT/first-boot.done"; systemctl daemon-reload && systemctl enable -q securax-first-boot && systemctl reset-failed securax-first-boot 2>/dev/null
+  systemctl start securax-first-boot; local rc=$?      # waits for the end, and the service lives on if this script is ended first
+  cat "$OUT/first-boot.json"; return $rc
+}
+if [ "${1:-}" != --service ] && [ -d /run/systemd/system ]; then own_service; exit $?; fi
+[ -s "$KEY" ] && TS_AUTHKEY="$(cat "$KEY")"
 export DEBIAN_FRONTEND=noninteractive HOME=/root
 FAILED=0; STEPS=""
 step() {                                      # step NAME COMMAND...: run it, keep going, remember the result
@@ -38,13 +75,14 @@ estate() {
       sleep "$i"; SECURAX_REPO="$SECURAX_REPO" timeout 3600 bash "$f" --server && rc=0 || rc=$?; [ $rc = 0 ] && break; echo "try again after a pause (it ended with $rc)"; done
     rm -f "$f"; return $rc; }
 }
-network() {                                   # Tailscale from its own signed repository; the key is used once and never written down
+network() {                                   # Tailscale from its own signed repository; the key is used once and never written to the disk
   command -v tailscale >/dev/null || { local c; c="$(. /etc/os-release; echo "$VERSION_CODENAME")"
     curl -fsSL --retry 5 "https://pkgs.tailscale.com/stable/ubuntu/$c.noarmor.gpg" -o /usr/share/keyrings/tailscale-archive-keyring.gpg &&
     curl -fsSL --retry 5 "https://pkgs.tailscale.com/stable/ubuntu/$c.tailscale-keyring.list" -o /etc/apt/sources.list.d/tailscale.list &&
     apt-get update -qq && apt-get install -y -qq tailscale || return 1; }
+  tailscale status >/dev/null 2>&1 && return 0          # already joined, on an earlier run
   [ -n "${TS_AUTHKEY:-}" ] || { echo "no key given: installed, not joined"; return 0; }
-  tailscale up --auth-key="$TS_AUTHKEY" --hostname="$NODE" --ssh
+  tailscale up --auth-key="$TS_AUTHKEY" --hostname="$NODE" --ssh && rm -f "$KEY"
 }
 publish() {                                   # the app itself, to your own devices only; nothing to do when the server has not joined
   tailscale status >/dev/null 2>&1 || { echo "not on a private network: nothing published"; return 0; }
@@ -66,5 +104,6 @@ if [ $FAILED = 0 ]; then                      # nothing to wait for when the est
   step publish publish
 fi
 [ "$NET" = 0 ] || FAILED=1
+[ $FAILED = 1 ] || touch "$OUT/first-boot.done"
 state "$([ $FAILED = 0 ] && echo true || echo false)"
 cat "$OUT/first-boot.json"; exit $FAILED

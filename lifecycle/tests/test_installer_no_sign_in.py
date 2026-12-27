@@ -66,3 +66,15 @@ def test_no_step_of_the_first_boot_can_hang_or_be_invisible():
     s = (ROOT / "infra" / "server" / "first-boot.sh").read_text("utf-8")
     assert s.index("step network network") < s.index("step checker checker"), "join the private network first, so the rest can be watched"
     assert "timeout 1800 sudo -iu securax" in s and "timeout 3600 bash" in s
+
+
+def test_the_first_boot_is_a_service_that_goes_on_after_it_is_ended():
+    """Found 2026-12-27 on a real server: Ubuntu's first security updates restarted the provider's agent, and the install died with it."""
+    s = (ROOT / "infra" / "server" / "first-boot.sh").read_text("utf-8")
+    for must in ("Restart=on-failure", "WantedBy=multi-user.target", "ConditionPathExists=!$OUT/first-boot.done", "TimeoutStartSec=infinity",
+                 "override_rc", "DPkg::Lock::Timeout", "tailscale status >/dev/null 2>&1 && return 0"):
+        assert must in s, must
+    assert "KEY=/run/" in s and 'rm -f "$KEY"' in s, "the join key stays in memory and goes once it is used"
+    unit = s.split("<<UNIT")[1].split("\nUNIT")[0]
+    assert "AUTHKEY" not in unit, "no key in the service's own file"
+    assert "systemctl kill -s KILL securax-first-boot" in (ROOT / ".github/workflows/server-rehearsal.yml").read_text("utf-8")
