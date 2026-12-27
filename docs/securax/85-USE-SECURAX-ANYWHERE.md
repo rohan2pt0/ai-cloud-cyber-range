@@ -63,6 +63,12 @@ It says each step as it goes:
 
 At the end it starts `./securax online setup` (section 2.3).
 
+**With nobody at the keyboard (2.2b).** A provider that runs a script on first boot (Hostinger: post-install script; others: user data) can
+do all of this by itself: `infra/server/first-boot.sh` installs the estate, locks and proves the first backup, and joins your private network
+with a one-use key. The `server-rehearsal` workflow runs it each month on a clean Ubuntu machine, then `infra/server/drill.sh` crashes each
+core part and restarts the engine. First pass, 2026-12-27: every part answered again within 10 seconds, on 4 processors and 16 GB, using
+about 3 GB of memory. Not yet measured: a rented 8 GB server, a full power-off, and joining the private network.
+
 **Bring your data from the laptop** instead of starting empty:
 1. On the laptop: `./securax backup`.
 2. Copy the backup and its key file to the server: `scp backups/securax-*.tar.gz.gpg <your key file> root@<server IP>:`.

@@ -1,0 +1,33 @@
+# A dress rehearsal of the always-on server (doc 85): a clean Ubuntu machine, the same first-boot script a rented server runs, then the
+# failure drill. It proves the install and the healing before any money is spent, and again each month so it never rots.
+name: server-rehearsal
+on:
+  workflow_dispatch:
+  schedule: [{cron: "17 21 3 * *"}]
+  pull_request:
+    paths: ["install.sh", "securax", "local/compose/**", "infra/server/**", ".github/workflows/server-rehearsal.yml"]
+permissions: {contents: read}
+concurrency:
+  group: server-rehearsal-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  server:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: Room, as on a new server
+        run: sudo apt-get remove -y -qq gh >/dev/null; sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; df -h / | tail -1; free -m | sed -n 2p
+      - name: The code under review stands in for the published one
+        run: |
+          git fetch -q --unshallow || true
+          sudo git clone -q --bare . /srv/review.git && sudo git -C /srv/review.git branch -f main HEAD && sudo git -C /srv/review.git symbolic-ref HEAD refs/heads/main
+          sudo git config --system "url.file:///srv/review.git.insteadOf" "https://github.com/$GITHUB_REPOSITORY.git"
+          sudo git config --system --add safe.directory '*'
+      - name: First boot, with nobody at the keyboard
+        run: sudo SECURAX_REPO="$GITHUB_REPOSITORY" SECURAX_INSTALLER="$PWD/install.sh" bash infra/server/first-boot.sh
+      - name: What the first boot said
+        if: always()
+        run: sudo grep -vE "Pull|Download|Extract|Waiting|Verifying|^\(Reading|^ *$" /var/lib/securax/first-boot.log | tail -n 120
+      - name: Break it on purpose
+        run: sudo bash infra/server/drill.sh

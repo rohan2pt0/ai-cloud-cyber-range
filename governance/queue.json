@@ -2646,7 +2646,7 @@
       "added": "2026-10-19",
       "due": "2027-01-05",
       "state": "waiting-owner",
-      "next": "owner chose the 8 GB India VPS named in doc 85 section 2.1; buy it early January from the India site, 12-month term (the 24-month renewal is the trap), then install.sh --server from the browser terminal and run the failover drill (docs 85, 86); Hetzner and Oracle sign-ups failed at identity and card checks",
+      "next": "Rehearsed 2026-12-27 on a clean Ubuntu machine (first-boot.sh, then drill.sh: every part back within 10 s). Owner buys the 8 GB server, 12 months; then run first-boot on it through the provider's API, join the private network with a one-use key, run the drill there, and copy the backups off it. The paid second server waits for the first sale; until then the repaired laptop is the standby",
       "rre": [
         5,
         5,
