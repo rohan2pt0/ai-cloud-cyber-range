@@ -217,6 +217,22 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/securax/96-ONE-PLATFORM-MANY-PRODUCTS/"
   },
   {
+   "id": "help-desk",
+   "group": "Practise and defend",
+   "icon": "lifebuoy",
+   "name": "Help after a cyber fraud",
+   "what": "Free public pages for a person in trouble: money stolen online, or a bank account frozen because of someone else's fraud. Each shows the official steps with real dates, writes ready letters to the bank, the police and the Reserve Bank ombudsman, and says what not to do. English, Hindi and Marathi. Nothing a person types leaves the page.",
+   "cmd": "./securax site",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-27",
+   "outcome": "A frightened person knows the next step in a minute, keeps every deadline, and pays nobody for a route that is free.",
+   "shows": "the help pages on the website: one link to send to someone in trouble",
+   "light": "amber",
+   "guide": "https://securax.pages.dev/docs/securax/96-ONE-PLATFORM-MANY-PRODUCTS/"
+  },
+  {
    "id": "payhub",
    "group": "Keep it running",
    "icon": "scale",
