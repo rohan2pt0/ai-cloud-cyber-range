@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The Theatre: your own films and music, streamed from your own machine to your own devices (doc 139).
+"""The Theatre: your own films, music, photos, audiobooks and books, streamed from your own machine to your own devices (doc 139).
 
     ./securax media                     where it is, what is in it, how much room is left
-    ./securax media add FILE [--title T] [--kind film|music] [--album A] [--artist A]
+    ./securax media add FILE [--title T] [--kind film|music|spoken|photo|book] [--album A] [--artist A]
                                         add a file that is already on this machine (from a phone or a laptop, use the page's Add button)
     ./securax media serve               what `./securax up` runs in the background
 
@@ -30,6 +30,7 @@ import tempfile
 import threading
 import time
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -42,11 +43,15 @@ SPARE = 10 << 30                                       # never fill the disk the
 PIECE = 16 << 20                                       # one part of an upload; a dropped line loses at most this much
 BIN_DAYS = 30
 FILM = {".mp4", ".m4v", ".mov", ".mkv", ".webm"}
-MUSIC = {".flac", ".wav", ".m4a", ".mp3", ".ogg", ".opus", ".aac"}
+MUSIC = {".flac", ".wav", ".m4a", ".mp3", ".ogg", ".opus", ".aac", ".m4b"}
+PHOTO = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}       # never .svg: it can carry a program
+BOOK = {".pdf", ".epub"}
+SOUND = ("music", "spoken")                            # a song, or something told: a podcast, an audiobook, a talk
+TOLD = 25 * 60                                         # sound this long is taken as told, until the owner says otherwise
 SUBS = {".srt", ".vtt"}
 TYPES = {".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/quicktime", ".mkv": "video/x-matroska", ".webm": "video/webm", ".flac": "audio/flac",
-         ".wav": "audio/wav", ".m4a": "audio/mp4", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".opus": "audio/ogg", ".aac": "audio/aac",
-         ".vtt": "text/vtt; charset=utf-8", ".jpg": "image/jpeg", ".webp": "image/webp", ".png": "image/png", ".js": "text/javascript; charset=utf-8",
+         ".wav": "audio/wav", ".m4a": "audio/mp4", ".m4b": "audio/mp4", ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".opus": "audio/ogg", ".aac": "audio/aac",
+         ".vtt": "text/vtt; charset=utf-8", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".avif": "image/avif", ".pdf": "application/pdf", ".epub": "application/epub+zip", ".webp": "image/webp", ".png": "image/png", ".js": "text/javascript; charset=utf-8",
          ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".woff2": "font/woff2"}
 ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,59}$")
 FILE = re.compile(r"^(subs/)?[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
@@ -81,6 +86,22 @@ def read(path: pathlib.Path, other):
         return json.loads(path.read_text("utf-8"))
     except (OSError, ValueError):
         return other
+
+
+def kind_of(ext: str) -> str:
+    return "film" if ext in FILM else "photo" if ext in PHOTO else "book" if ext in BOOK else "spoken" if ext == ".m4b" else "music" if ext in MUSIC else ""
+
+
+def looks_right(src: pathlib.Path, ext: str) -> bool:
+    """A picture or a book is what its name says: these are handed to the browser as they are."""
+    with src.open("rb") as f:
+        b = f.read(16)
+    return {".pdf": b[:5] == b"%PDF-", ".epub": b[:4] == b"PK\x03\x04", ".jpg": b[:3] == b"\xff\xd8\xff", ".jpeg": b[:3] == b"\xff\xd8\xff", ".png": b[:8] == b"\x89PNG\r\n\x1a\n",
+            ".gif": b[:4] == b"GIF8", ".webp": b[8:12] == b"WEBP", ".avif": b[4:8] == b"ftyp"}.get(ext, True)
+
+
+def finished(t: float, d: float) -> bool:
+    return bool(d and t > d - min(d * .05, 400))
 
 
 def slug(text: str, taken=()) -> str:
@@ -157,7 +178,7 @@ class Library:
                 t, d = float(doc.get("t", 0)), float(doc.get("d", 0))
                 if not (0 <= t <= 1e6 and 0 <= d <= 1e6):
                     raise ValueError("not a time")
-                m["at"][i] = {"t": round(t, 1), "d": round(d, 1), "w": int(time.time()), "done": bool(d and t > d * .95)}
+                m["at"][i] = {"t": round(t, 1), "d": round(d, 1), "w": int(time.time()), "done": finished(t, d)}
             elif doc.get("do") == "played":
                 m["plays"] = ([i] + [x for x in m["plays"] if x != i])[:50]
             elif doc.get("do") in ("list", "loved"):
@@ -184,26 +205,46 @@ class Library:
     def take(self, src: pathlib.Path, name: str, doc: dict, move: bool = True) -> str:
         """A new title from a file. The original is never changed."""
         ext = pathlib.PurePath(name).suffix.lower()
-        if ext not in FILM | MUSIC:
-            raise ValueError("That kind of file cannot be played here. Films: mp4, mov, mkv, webm. Music: flac, wav, m4a, mp3, ogg.")
+        if ext in (".heic", ".heif"):
+            raise ValueError("This kind of photo (HEIC) opens on few devices. On the iPhone, share it as a JPEG and add that.")
+        if not (own := kind_of(ext)):
+            raise ValueError("That kind of file cannot be opened here. Films: mp4, mov, mkv, webm. Sound: flac, wav, m4a, m4b, mp3, ogg. Photos: jpg, png, webp, gif, avif. Books: pdf, epub.")
+        if not looks_right(src, ext):
+            raise ValueError("That file is not what its name says, so it was not added.")
         info = clean(doc)
-        info["kind"] = doc.get("kind") if doc.get("kind") in ("film", "music") else "film" if ext in FILM else "music"
+        info["kind"] = doc["kind"] if own in SOUND and doc.get("kind") in SOUND else own
+        auto = not info.get("title")                    # until a person names it, the file's own words may
         info["title"] = info.get("title") or re.sub(r"[_\s]+", " ", pathlib.PurePath(name).stem).strip()[:120] or "Untitled"
+        when = doc.get("when")
+        info["when"] = int(when) if isinstance(when, (int, float)) and 0 < when < time.time() + 86400 else int(time.time())
+        if doc.get("kind") in SOUND:
+            info["said"] = True
         with _LOCK:
             i = slug(info["title"], {d.name for d in (self.dir / "titles").iterdir()})
             d = self.dir / "titles" / i
             d.mkdir()
         (shutil.move if move else shutil.copy2)(str(src), str(d / f"original{ext}"))
-        write(d / "title.json", {**info, "added": int(time.time()), "original": f"original{ext}"})
-        threading.Thread(target=self.prepare, args=(i,), daemon=True).start()
+        write(d / "title.json", {**info, "added": int(time.time()), "original": f"original{ext}", "auto": auto})
+        (FILMS if info["kind"] == "film" else QUICK).submit(self.prepare, i)
         return i
 
     def change(self, i: str, doc: dict) -> None:
         p = self.dir / "titles" / i / "title.json"
         if not ID.match(i) or not p.exists():
             raise ValueError("no such title")
+        new = clean(doc)
         with _LOCK:
-            write(p, {**read(p, {}), **clean(doc)})
+            was = read(p, {})
+            if was.get("kind") in SOUND and doc.get("kind") in SOUND:
+                new.update(kind=doc["kind"], said=True)
+            write(p, {**was, **new, **({"auto": False} if "title" in new else {})})
+
+    def change_all(self, ids, doc: dict) -> None:
+        """One change to many at once: an album for the photos just added."""
+        if not isinstance(ids, list) or not 0 < len(ids) <= 500 or "title" in doc or "kind" in doc:
+            raise ValueError("not a request")
+        for i in ids:
+            self.change(str(i), doc)
 
     def subtitle(self, i: str, lang: str, raw: bytes) -> None:
         d = self.dir / "titles" / i
@@ -261,9 +302,9 @@ class Library:
         d = self.dir / "titles" / i
         t = read(d / "title.json", {})
         src = d / str(t.get("original", ""))
-        if not (ff and fp and src.is_file()):
+        if not (ff and fp and src.is_file()) or t.get("kind") == "book" or (t.get("kind") == "photo" and (d / "small.jpg").exists()):
             return
-        with _WORK:                                         # one at a time, at the lowest priority: the estate comes first
+        with _WORK if t.get("kind") == "film" else _SOON:                                         # one at a time, at the lowest priority: the estate comes first
             def run(what: str, *args: str, limit: int = 6 * 3600) -> bool:
                 self.busy[i] = what
                 try:
@@ -272,17 +313,27 @@ class Library:
                     return False
             only = ["-protocol_whitelist", "file"]          # a file that names an address can make this machine open nothing
             try:
-                p = subprocess.run([fp, "-v", "error", *only, "-show_entries", "format=duration:stream=codec_type,codec_name,width,height,pix_fmt,sample_rate,bits_per_raw_sample", "-of", "json", str(src)], capture_output=True, text=True, timeout=60)
+                p = subprocess.run([fp, "-v", "error", *only, "-show_entries", "format=duration:format_tags:stream=codec_type,codec_name,width,height,pix_fmt,sample_rate,bits_per_raw_sample:stream_tags:chapter=start_time:chapter_tags=title", "-show_chapters", "-of", "json", str(src)], capture_output=True, text=True, timeout=60)
                 j = json.loads(p.stdout or "{}")
                 v = next((s for s in j.get("streams", []) if s.get("codec_type") == "video"), {})
                 a = next((s for s in j.get("streams", []) if s.get("codec_type") == "audio"), {})
                 secs = float(j.get("format", {}).get("duration", 0) or 0)
+                if t.get("kind") == "photo":
+                    return self._photo(ff, fp, only, d, src, v, run)
                 with _LOCK:
-                    write(d / "title.json", {**read(d / "title.json", t), "secs": round(secs, 1), "w": v.get("width", 0), "h": v.get("height", 0), "vcodec": v.get("codec_name", ""), "deep": "10" in str(v.get("pix_fmt", "")),
-                                             "acodec": a.get("codec_name", ""), "rate": int(a.get("sample_rate", 0) or 0)})
+                    now = read(d / "title.json", t)
+                    now.update(secs=round(secs, 1), w=v.get("width", 0), h=v.get("height", 0), vcodec=v.get("codec_name", ""), deep="10" in str(v.get("pix_fmt", "")),
+                               acodec=a.get("codec_name", ""), rate=int(a.get("sample_rate", 0) or 0))
+                    if now.get("kind") in SOUND:
+                        now = {**now, **words_in(j, now)}
+                        if not now.get("said"):
+                            now["kind"] = "spoken" if src.suffix == ".m4b" or secs > TOLD else "music"
+                    if len(j.get("chapters", [])) > 1 and not now.get("chapters"):
+                        now.update(clean({"chapters": [[c.get("start_time", 0), c.get("tags", {}).get("title") or f"Part {k + 1}"] for k, c in enumerate(j["chapters"])]}))
+                    write(d / "title.json", now)
                 inp = [ff, "-v", "error", "-y", *only, "-i", str(src)]
-                if t.get("kind") == "music":
-                    if not (d / "stream.m4a").exists() and src.suffix not in (".m4a", ".mp3", ".aac"):
+                if t.get("kind") in SOUND:
+                    if not (d / "stream.m4a").exists() and src.suffix not in (".m4a", ".m4b", ".mp3", ".aac"):
                         run("Making a lighter copy", *inp, "-vn", "-map_metadata", "-1", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", str(d / ".s.m4a")) and (d / ".s.m4a").rename(d / "stream.m4a")
                     if v and not (d / "cover.jpg").exists():
                         run("Taking the cover", *inp, "-an", "-frames:v", "1", "-vf", "scale=800:-2", str(d / "cover.jpg"), limit=120)
@@ -310,8 +361,42 @@ class Library:
             finally:
                 self.busy.pop(i, None)
 
+    def _photo(self, ff: str, fp: str, only: list, d: pathlib.Path, src: pathlib.Path, v: dict, run) -> None:
+        """A copy for the screen and a small one for the wall, turned the right way up and without the place it was taken."""
+        if not v or v.get("width", 0) * v.get("height", 0) > 200_000_000:       # a small file can unpack into a picture that fills the memory
+            return
+        p = subprocess.run([fp, "-v", "error", *only, "-read_intervals", "%+#1", "-show_entries", "frame_tags=DateTimeOriginal,DateTime", "-of", "json", str(src)], capture_output=True, text=True, timeout=60)
+        tags = next(iter(json.loads(p.stdout or "{}").get("frames", [])), {}).get("tags", {})
+        try:
+            taken = int(time.mktime(time.strptime(str(tags.get("DateTimeOriginal") or tags.get("DateTime") or "").strip(), "%Y:%m:%d %H:%M:%S")))
+        except (ValueError, OverflowError):
+            taken = 0
+        with _LOCK:
+            now = read(d / "title.json", {})
+            now.update(w=v["width"], h=v["height"], **({"when": taken} if taken > 0 else {}))
+            write(d / "title.json", now)
+        for name, box, q in (("view", 2560, "2"), ("small", 640, "4")):
+            if name == "view" and max(v["width"], v["height"]) <= box and src.stat().st_size < 3 << 20:
+                continue                                    # light enough to show as it is
+            if run("Making it ready", ff, "-v", "error", "-y", *only, "-i", str(src), "-frames:v", "1", "-map_metadata", "-1", "-vf", f"scale='min({box},iw)':'min({box},ih)':force_original_aspect_ratio=decrease", "-pix_fmt", "yuvj420p", "-q:v", q, str(d / f".{name}.jpg"), limit=120):
+                (d / f".{name}.jpg").rename(d / f"{name}.jpg")
 
-_WORK = threading.Lock()
+
+def words_in(j: dict, now: dict) -> dict:
+    """What a sound file says about itself, only where no person has said it."""
+    tags = {}
+    for part in (*j.get("streams", []), j.get("format", {})):
+        tags.update({str(k).lower(): x for k, x in (part.get("tags") or {}).items()})
+    found = {"artist": tags.get("artist") or tags.get("album_artist"), "album": tags.get("album"), "genre": tags.get("genre"), "year": str(tags.get("date") or "")[:4]}
+    if now.get("auto"):
+        found["title"] = tags.get("title")
+    if (n := re.match(r"\d+", str(tags.get("track") or ""))):
+        found["track"] = int(n.group())
+    return {k: x for k, x in clean({k: x for k, x in found.items() if x}).items() if x and (k == "title" or not now.get(k))}
+
+
+_WORK, _SOON = threading.Lock(), threading.Lock()       # a film's copies take hours: photos and songs never wait behind them
+FILMS, QUICK = ThreadPoolExecutor(1), ThreadPoolExecutor(1)
 
 
 def make_server(lib: Library, port: int = PORT, name=private_name) -> ThreadingHTTPServer:
@@ -328,7 +413,8 @@ def make_server(lib: Library, port: int = PORT, name=private_name) -> ThreadingH
             self.send_header("Content-Length", str(size))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
-            self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+            # a book opens in the browser's own reader, which some browsers block when objects are refused; it may still load nothing and run nothing here
+            self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'none'; frame-ancestors 'none'" if kind == "application/pdf" else "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
             for k, v in {"Cache-Control": "no-cache", **{k.replace("_", "-"): v for k, v in more.items()}}.items():
                 self.send_header(k, v)
             self.end_headers()
@@ -425,7 +511,7 @@ def make_server(lib: Library, port: int = PORT, name=private_name) -> ThreadingH
                 save = ""
                 if u.query == "dl=1":
                     t = read(f.parent / "title.json", {}) if f.parent.name != "subs" else {}
-                    save = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "", str(t.get("title", f.stem))).strip() + ("" if f.stem in ("original", "stream") else f" {f.stem}p" if f.stem.isdigit() else "") + f.suffix
+                    save = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "", str(t.get("title", f.stem))).strip() + ("" if f.stem in ("original", "stream", "view", "small") else f" {f.stem}p" if f.stem.isdigit() else "") + f.suffix
                 return self._file(f, "private, max-age=86400", save)
             page = "index.html" if path == "/watch/" else path[7:] if path.startswith("/watch/") else ""
             if re.fullmatch(r"[a-z0-9-]+\.(html|js|css|svg|webmanifest|png|woff2)", page) and (PAGES / page).is_file():
@@ -484,7 +570,7 @@ def make_server(lib: Library, port: int = PORT, name=private_name) -> ThreadingH
                         raise ValueError("The upload is not complete.")
                     return self._json(200, {"id": lib.take(f, str(doc.get("name", "")), doc)})
                 if self.path == "/watch/api/change":
-                    lib.change(i, doc)
+                    lib.change_all(doc["ids"], {k: v for k, v in doc.items() if k != "ids"}) if "ids" in doc else lib.change(i, doc)
                 elif self.path == "/watch/api/remove":
                     lib.remove(i)
                 elif self.path == "/watch/api/restore":
@@ -514,7 +600,7 @@ def main(argv: list[str]) -> int:
     if a.do == "serve":
         lib.tidy()
         for t in lib.titles():                              # a restart in the middle of a copy: pick it up again
-            threading.Thread(target=lib.prepare, args=(t["id"],), daemon=True).start()
+            (FILMS if t.get("kind") == "film" else QUICK).submit(lib.prepare, t["id"])
         make_server(lib).serve_forever()
     if a.do == "add":
         f = pathlib.Path(a.file or "").expanduser()
@@ -533,7 +619,8 @@ def main(argv: list[str]) -> int:
         print(f"✔ Added: {read(lib.dir / 'titles' / i / 'title.json', {}).get('title')}")
         return 0
     ts, own = lib.titles(), private_name()
-    print(f"The Theatre: {sum(t['kind'] == 'film' for t in ts)} films, {sum(t['kind'] == 'music' for t in ts)} songs, {lib.room() / 1e9:.0f} GB left to fill")
+    n = {k: sum(t.get("kind") == k for t in ts) for k in ("film", "music", "photo", "spoken", "book")}
+    print(f"The Theatre: {n['film']} films, {n['music']} songs, {n['photo']} photos, {n['spoken']} to listen to, {n['book']} books, {lib.room() / 1e9:.0f} GB left to fill")
     print(f"  Open it: https://{own}/watch/" if own else "  It opens on your devices once this machine is on your private network:  ./securax phones --apply")
     return 0
 
