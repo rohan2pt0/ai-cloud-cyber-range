@@ -1410,6 +1410,11 @@ EOF2
     # What a mirror, a home hub or a home-built device may see and ask for: only ever the safer side.   ./securax things [state|describe|home|ask] ID
     shift; exec python3 "$ROOT/governance/things.py" "$@"
     ;;
+  desks)
+    # The named desks of the estate: one per job, with its duties, limits, handbook and handover (no person's name in the public file).
+    #   ./securax desks | list | show ID | can ID ACTION | handover ID | check
+    shift; exec python3 "$ROOT/governance/desks.py" "${@:-list}"
+    ;;
   repairs)
     # Everything that needs fixing, in one list, each with its fix (doc 76).   ./securax repairs   (exit 1 when something needs action today)
     shift; exec python3 "$ROOT/governance/repairs.py" "$@"
@@ -2671,6 +2676,7 @@ BUILD & KEEP IT HEALTHY
   map            the estate map: an interactive picture of every component and the shared platform it is built on (one HTML file)
   venture        is it paying its way? break-even, payback, unit economics (your time counted); log, plan, ask; guards: the monthly failure checks
   pay            the payment hub: money in and out, home and abroad, budgets, bills due, and what you keep of a price on each route
+  desks          named desks for every job: duties, limits, handbook, handover and who decides each action
   translate      any public text into many languages, checked twice and read back in English: FILE or "text" --to hi,ta,es
   progress       is it making you better off? your rhythm, how much stronger the estate got, the one next step
   proofs         the claims the docs make that no journey proves yet, ranked, with the journey that could prove each
