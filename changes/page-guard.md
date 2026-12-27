@@ -1,0 +1,1 @@
+**A page the browser stops ("Aw, Snap!") no longer keeps happening unseen.** Updates arrive one file at a time (about 30 MB less memory while you use the app), the Life OS and the Command Center stopped deleting each other's offline copies, and after a stopped page the apps open gentler for two weeks. Report a problem names the page.

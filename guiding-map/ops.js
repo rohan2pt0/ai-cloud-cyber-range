@@ -14515,6 +14515,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return ["Life OS " + ((b && b.label) || (document.getElementById("app_ver") || {}).textContent || "unknown build"),
       os + " · " + br + " · " + inst + " · " + window.innerWidth + "x" + window.innerHeight + " · " + (S.theme || "light") + " theme",
       "Tab: " + curTab + (typeof calmOn === "function" && calmOn() ? " (calm)" : "") + (inRecovery() ? " · recovery mode" : ""),
+      "Pages the browser stopped: " + (window.SXGuard && SXGuard.stopped().length ? SXGuard.stopped().map(function (x) { return x.page + " after " + x.after + " s"; }).join(", ") : "none") + (window.SXGuard && SXGuard.gentle ? " (opening gentler)" : ""),
       "Recent script errors: " + (GM_ERR.length ? "\n  " + GM_ERR.join("\n  ") : "none")].join("\n");
   }
   window.gmReport = function (known) {

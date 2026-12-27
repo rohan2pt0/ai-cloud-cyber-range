@@ -3,10 +3,11 @@
    old cache by itself. Only this site's own files are touched: the probes to your machines are other sites and pass straight through. */
 const BUILD = new URL(self.location.href).searchParams.get("b") || "dev";
 const CACHE = "securax-door-" + BUILD;
-const SHELL = ["./", "./index.html", "./lux.css", "./sans.woff2", "./door.css", "./door-logic.js", "./door.js", "./health.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const SHELL = ["./", "./index.html", "./lux.css", "./sans.woff2", "./door.css", "./guard.js", "./door-logic.js", "./door.js", "./health.js", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(
+    // only our own old copies go: the store is shared by every app on this address (they wiped each other until 2026-12-27)
     caches.open(CACHE)
       .then(c => Promise.all(SHELL.map(u => fetch(u, { cache: "no-store" }).then(r => { if (r.ok) return c.put(u, r); }).catch(() => {}))))
       .then(() => self.skipWaiting())
@@ -14,7 +15,7 @@ self.addEventListener("install", e => {
 });
 
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf("securax-door-") === 0 && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener("fetch", e => {

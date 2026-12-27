@@ -22,15 +22,17 @@ const SHELL = [
 self.addEventListener("install", e => {
   e.waitUntil(
     caches.open(CACHE).then(c =>
-      Promise.all(SHELL.map(u =>
+      // One file at a time, handed straight to the store: all at once, each with a second copy kept in memory, added about 40 MB to the page
+      // a person was using whenever a new build arrived (measured 2026-12-27, after "Aw, Snap!" on a phone).
+      SHELL.reduce((before, u) => before.then(() =>
         fetch(new Request(u, { credentials: "same-origin", redirect: "follow" }))
           .then(res => {
-            if (sameOriginMove(res)) return c.put(u, cleanCopy(res));   // a host's clean address (hub.html -> hub)
+            if (sameOriginMove(res)) return c.put(u, new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers }));   // a host's clean address (hub.html -> hub)
             if (!cacheable(res)) return;            // 302 to Access, opaque, or error
-            return c.put(u, res.clone());
+            return c.put(u, res);
           })
           .catch(() => {})                          // one bad asset must not fail install
-      ))
+      ), Promise.resolve())
     ).then(() => self.skipWaiting())
   );
 });
@@ -38,7 +40,8 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.indexOf("guiding-map-") === 0 && k !== CACHE)      // the store is shared: another app's offline copy is never ours to delete
+       .map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
