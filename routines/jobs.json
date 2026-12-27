@@ -275,6 +275,19 @@
     "kind": "guard"
   },
   {
+    "id": "health-card",
+    "cron": "4-59/10 * * * *",
+    "command": [
+      "./securax",
+      "cockpit",
+      "--fast",
+      "--quiet"
+    ],
+    "description": "Every 10 minutes: refresh the health page and the short health card your phone remembers, so it always shows a true reading, even when every machine is off (doc 131).",
+    "enabled": true,
+    "kind": "guard"
+  },
+  {
     "id": "node-card",
     "cron": "*/10 * * * *",
     "command": [

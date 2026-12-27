@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en" data-aura="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SecuRAX Vault</title>
+<meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)">
+<!-- Secrets are typed here, so this page may talk to its own server and to nothing else. (The folder is not called vault/: git ignores
+     every folder of that name, because that is where private data lives.) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="stylesheet" href="../command/lux.css">
+<link rel="stylesheet" href="../command/door.css">
+<link rel="stylesheet" href="keysafe.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="sx-aura-h" aria-hidden="true"><i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i></div>
+    <h1>Vault</h1>
+    <p class="sub">Every key and secret, locked in one place on your own server.</p>
+  </header>
+
+  <section id="status" aria-live="polite"><p>Opening…</p></section>
+
+  <section id="codes" hidden>
+    <h2>Your three emergency codes</h2>
+    <p>Any two open the vault if this server is gone. They are shown only now. Keep each in a different place, never two together.</p>
+    <ol id="code-list" class="plain"></ol>
+    <button id="codes-done" class="btn" type="button">I have saved all three</button>
+  </section>
+
+  <section id="try" hidden>
+    <h2>Prove they work</h2>
+    <p>Bring any two codes from where you saved them. Nothing is changed.</p>
+    <form id="try-form" class="in0" autocomplete="off">
+      <label>First code <input id="t1" autocapitalize="characters" spellcheck="false" autocomplete="off" required></label>
+      <label>Second code <input id="t2" autocapitalize="characters" spellcheck="false" autocomplete="off" required></label>
+      <div class="row"><button class="btn" type="submit">Check</button><button id="try-no" class="btn quiet" type="button">Later</button></div>
+    </form>
+  </section>
+
+  <p id="say" class="say" role="status" hidden></p>
+
+  <div id="rest" hidden>
+  <h3 class="sx-head">Secrets</h3>
+  <div class="sx-group">
+    <div id="list"></div>
+    <details id="adding" class="sx-fold">
+      <summary class="sx-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><div><b>Add or replace a secret</b><span>Paste once; everything here uses it</span></div><svg class="sx-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+      <form id="add" class="in" autocomplete="off">
+        <label>What is it for?
+          <select id="a-kind">
+            <option value="OPENCODE_GO_API_KEY">OpenCode Go</option><option value="OPENROUTER_API_KEY">OpenRouter</option>
+            <option value="GEMINI_API_KEY">Google AI Studio</option><option value="DEEPSEEK_API_KEY">DeepSeek</option>
+            <option value="">Something else</option>
+          </select></label>
+        <label id="a-name-l" hidden>Its name <input id="a-name" maxlength="64" placeholder="GitHub token" spellcheck="false" autocomplete="off"></label>
+        <label>The secret <input id="a-value" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" required></label>
+        <button class="btn" type="submit">Lock it away</button>
+      </form>
+    </details>
+  </div>
+
+  <h3 class="sx-head">If this server is ever lost</h3>
+  <div class="sx-group">
+    <button id="go-codes" class="sx-row" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg><div><b>Emergency codes</b><span id="bg-say"></span></div><svg class="sx-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="go-copy" class="sx-row" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><div><b>Save a locked copy on this device</b><span>Useless to anyone without two codes</span></div><svg class="sx-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  </div>
+
+  <footer><p class="mut">Locked with AES-256. No page ever shows a saved secret, only its last 4 characters.</p></footer>
+</main>
+<script src="keysafe.js"></script>
+</body>
+</html>

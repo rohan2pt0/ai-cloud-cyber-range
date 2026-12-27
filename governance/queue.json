@@ -5877,6 +5877,76 @@
         2
       ],
       "horizon": "2027-Q1"
+    },
+    {
+      "id": "outside-watchman",
+      "ask": "Owner 2026-12-27: something must notice and act when the server itself is down, with nobody looking",
+      "added": "2026-12-27",
+      "due": "2027-01-03",
+      "state": "open",
+      "next": "strong tier: a watcher that is not on the server (a scheduled job) asks the provider whether the machine runs, restarts it once, then tells the owner's phone; its key may only restart, never delete; threat model first",
+      "rre": [
+        5,
+        4,
+        3
+      ],
+      "horizon": "2027-Q1"
+    },
+    {
+      "id": "offsite-from-server",
+      "ask": "Owner 2026-12-27: the server's locked backups and vault copy must also live with a second provider",
+      "added": "2026-12-27",
+      "due": "2027-01-03",
+      "state": "open",
+      "next": "an object store at another provider, write-only key from the server, monthly restore onto an empty machine; owner says yes to the provider first",
+      "rre": [
+        5,
+        4,
+        4
+      ],
+      "horizon": "2027-Q1"
+    },
+    {
+      "id": "vault-sends-keys-out",
+      "ask": "Owner 2026-12-27: paste a key once, not in three places",
+      "added": "2026-12-27",
+      "due": "2027-01-31",
+      "state": "open",
+      "next": "from the vault to the places that need it (repository secrets, a second node), with age and renewal reminders per secret",
+      "rre": [
+        3,
+        4,
+        3
+      ],
+      "horizon": "2027-Q1"
+    },
+    {
+      "id": "grow-on-load",
+      "ask": "Owner 2026-12-27: scale itself smartly when something happens",
+      "added": "2026-12-27",
+      "due": "2027-02-28",
+      "state": "open",
+      "next": "on one machine: shed the optional parts first, keep the vital few (governance/scale.py); a second machine is proposed with its price and needs one yes",
+      "rre": [
+        3,
+        3,
+        2
+      ],
+      "horizon": "2027-Q1"
+    },
+    {
+      "id": "compute-grid",
+      "ask": "Owner 2026-12-27: use old phones and laptops, the paid server and later AWS, Google Cloud and Azure as one balanced grid, like the power grid; every bit paid for is used; done gradually as maintenance, the paid server first",
+      "added": "2026-12-27",
+      "due": "2027-03-31",
+      "state": "open",
+      "next": "doc 86 section 5. Done: the server uses its memory. 1) 15 Jan: each machine reports free memory, processors, disk, power and trust in portal/machines.json. 2) 31 Jan: governance/grid.py decides in dry-run (pure code: privacy, then merit order, then reserve) and logs its reason. 3) 15 Feb: whole flexible jobs run on an old laptop, core parts fail over to it. 4) 28 Feb: a phone as watchman and third encrypted copy only. 5) 31 Mar: a cloud machine for one job, budget stop first, deleted when the queue is empty",
+      "rre": [
+        4,
+        4,
+        3
+      ],
+      "horizon": "2027-Q1"
     }
   ]
 }

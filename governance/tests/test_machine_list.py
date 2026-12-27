@@ -72,3 +72,11 @@ def test_a_machine_may_only_introduce_its_own_neighbours():
     assert r["evil"] == r["removed"] == r["junk"] == one and r["outside"] == ["https://c.example/"]
     assert r["parts"]["chat"] == "https://server-1.tail0000.ts.net:10000/" and r["parts"]["health"].endswith("/portal/cockpit.html")
     assert r["named"] == "https://chat.example.org/" and r["other"] == ""
+
+
+def test_the_app_is_compressed_and_private_answers_are_not():
+    """2026-12-27, a real server: 4.5 MB for every first open. The tls edge asks in HTTP/1.0, so without gzip_http_version nothing is compressed."""
+    conf = (ROOT / "local" / "compose" / "guiding-map.conf").read_text("utf-8")
+    app = conf.split("    location / {")[1].split("}")[0]
+    assert "gzip on;" in app and "gzip_http_version 1.0" in app and "gzip_proxied any" in app
+    assert conf.count("gzip on;") == 1, "only the app's public files"

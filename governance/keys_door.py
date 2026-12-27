@@ -5,6 +5,11 @@ store (governance/keystore.py) and the router is restarted with it (`./securax k
 carries a key: the page only learns the last 4 characters. `./securax up` starts it, `./securax down` stops it.
 Every read and write needs this run's session token (an owner-only file), which `./securax open` hands to the page.
 
+A server has no screen, so the owner's phone may use the same door over the private network: `tailscale serve` passes /keys on and adds
+the signed-in person's name, which it strips from anything a caller sends. The first person to use it is remembered as the owner, and
+nobody else is let in. The phone can add a secret, make and try the emergency codes and keep a locked copy; no answer ever carries a
+saved secret (the new emergency codes are the one thing shown, once, when they are made).
+
     python3 governance/keys_door.py serve      what `./securax up` runs in the background
     python3 governance/keys_door.py url PAGE   PAGE with the running door's token after the #, for `./securax open`
 """
@@ -21,6 +26,7 @@ import secrets
 import subprocess
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
@@ -35,6 +41,7 @@ NAMES = {"gocode": "OPENCODE_GO_API_KEY", "openrouter": "OPENROUTER_API_KEY", "g
 _KEY = re.compile(r"[!-~]{8,512}")                    # printable, no spaces or new lines
 _LOCAL = ("localhost", "127.0.0.1")
 _WRITE = threading.Lock()
+_TRIES: list[float] = []                              # wrong emergency codes lately: guessing is hopeless, and slowed anyway
 
 
 def origin_ok(origin: str) -> bool:
@@ -43,6 +50,25 @@ def origin_ok(origin: str) -> bool:
     host = (o.hostname or "").lower()
     dom = tls.domain()                                # the environment, then .env, as the rest of the estate reads it
     return o.scheme in ("http", "https") and (host in _LOCAL or host == dom or host.endswith("." + dom))
+
+
+def private_name() -> str:
+    """This machine's name on the private network, or "" when it has none."""
+    from governance import nodes
+    name = str((nodes.tailnet().get("Self") or {}).get("DNSName", "")).rstrip(".").lower()
+    return name if name.endswith(".ts.net") else ""
+
+
+def owner_ok(login: str) -> bool:
+    """The first signed-in person to use the door is its owner, for good. A machine (no name) and anyone else is refused."""
+    p = keystore.store_path().with_name("keys-door.owner")
+    login = login.strip().lower()
+    if not login or len(login) > 200 or login == "tagged-devices":
+        return False
+    with _WRITE:
+        if not p.exists():
+            keystore._write_private(p, login + "\n")
+        return hmac.compare_digest(p.read_text().strip().encode(), login.encode())
 
 
 def token_path() -> pathlib.Path:
@@ -74,12 +100,19 @@ def save(provider: str, key: str, env_file: pathlib.Path) -> None:
         keystore.seal({**keystore.unseal(), name: key})
 
 
+def overview() -> dict:
+    c = keystore.contents()
+    return {"secrets": [{"name": n, "last4": str(v)[-4:] if len(str(v)) >= 16 else "", "day": c["at"].get(n, "")}
+                        for n, v in sorted(c["k"].items()) if n != keystore.BACKUP_KEY],
+            "backupKey": keystore.BACKUP_KEY in c["k"], "breakglass": keystore.breakglass_state()}
+
+
 def _apply() -> None:
     subprocess.Popen([str(ROOT / "securax"), "keys", "apply"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                      stderr=subprocess.DEVNULL, start_new_session=True)
 
 
-def make_server(port: int = PORT, env_file: pathlib.Path = keystore.DEFAULT_ENV, apply=_apply) -> ThreadingHTTPServer:
+def make_server(port: int = PORT, env_file: pathlib.Path = keystore.DEFAULT_ENV, apply=_apply, name=private_name) -> ThreadingHTTPServer:
     class Door(BaseHTTPRequestHandler):
         timeout = 10
 
@@ -104,7 +137,18 @@ def make_server(port: int = PORT, env_file: pathlib.Path = keystore.DEFAULT_ENV,
         def _caller(self) -> str:
             """The page's origin when this request may be answered, else "" (and 403 is already sent)."""
             mine = {f"{h}:{self.server.server_port}" for h in _LOCAL}   # another Host name is DNS rebinding
-            origin = self.headers.get("Origin", "")
+            origin, host = self.headers.get("Origin", ""), self.headers.get("Host", "").lower()
+            self.phone = False
+            if self.headers.get("Tailscale-User-Login") and host.endswith(".ts.net"):
+                # From the owner's own device. A read from this same page carries no Origin; a write always does. The person's name
+                # comes from Tailscale; this door listens on this machine only, so nobody can reach it except through Tailscale.
+                own = name()
+                same = origin == f"https://{own}" or (not origin and self.command == "GET" and self.headers.get("Sec-Fetch-Site") == "same-origin")
+                if own and host == own and same and self.path == "/keys" and owner_ok(self.headers["Tailscale-User-Login"]):
+                    self.phone = True
+                    return f"https://{own}"
+                self._send(403, {"error": "Open this page on your own server, signed in to your private network."})
+                return ""
             if self.path != "/keys" or self.headers.get("Host", "").lower() not in mine or not origin_ok(origin):
                 self._send(403, {"error": "Open the Command Center on the machine that runs SecuRAX."})
                 return ""
@@ -112,6 +156,8 @@ def make_server(port: int = PORT, env_file: pathlib.Path = keystore.DEFAULT_ENV,
 
         def _owner(self, origin: str) -> bool:
             """True when the request carries this run's session token (else 403 is already sent)."""
+            if self.phone:
+                return True
             sent = self.headers.get("X-SecuRAX-Door", "").encode("latin-1", "replace")
             if hmac.compare_digest(sent, self.server.token.encode()):
                 return True
@@ -125,7 +171,7 @@ def make_server(port: int = PORT, env_file: pathlib.Path = keystore.DEFAULT_ENV,
         def do_GET(self):
             if (origin := self._caller()) and self._owner(origin):
                 try:
-                    self._send(200, {"providers": hints()}, origin)
+                    self._send(200, {"providers": hints(), **(overview() if self.phone else {})}, origin)
                 except keystore.Locked:
                     self._send(503, {"error": "The saved keys are locked. Plug in the stick that holds the key file."}, origin)
 
@@ -137,6 +183,8 @@ def make_server(port: int = PORT, env_file: pathlib.Path = keystore.DEFAULT_ENV,
             try:
                 length = int(self.headers.get("Content-Length", "0"))
                 doc = json.loads(self.rfile.read(length)) if 0 < length <= 2048 else {}
+                if self.phone and doc.get("do"):
+                    return self._vault(doc, origin)
                 provider, key = doc.get("provider"), doc.get("key")
                 provider = provider if isinstance(provider, str) else None
                 key = key.strip() if isinstance(key, str) else ""
@@ -151,6 +199,45 @@ def make_server(port: int = PORT, env_file: pathlib.Path = keystore.DEFAULT_ENV,
             if apply:
                 apply()
             self._send(200, {"saved": provider, "last4": key[-4:]}, origin)
+
+        def _vault(self, doc: dict, origin: str) -> None:
+            """What only the owner's own signed-in phone may do. Every refusal is plain words and never repeats what was sent."""
+            what = doc["do"]
+            try:
+                if what == "add":
+                    n, v = str(doc.get("name", "")).strip().upper().replace(" ", "_").replace("-", "_"), str(doc.get("value", "")).strip()
+                    if n == keystore.BACKUP_KEY or not _KEY.fullmatch(v):
+                        return self._send(400, {"error": "That does not look like a secret. Copy it again and paste it whole."}, origin)
+                    if keystore.is_provider_key(n):
+                        with _WRITE, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                            keystore.migrate(env_file)
+                    keystore.put(n, v)
+                    if apply and keystore.is_provider_key(n):
+                        apply()
+                    return self._send(200, {"saved": n}, origin)
+                if what == "remove":
+                    n = str(doc.get("name", ""))
+                    return self._send(200, {"removed": n if n != keystore.BACKUP_KEY and keystore.drop(n) else ""}, origin)
+                if what == "codes":
+                    if keystore.breakglass_state()["state"] != "none" and doc.get("sure") != "NEW":
+                        return self._send(409, {"error": "You already have codes. New ones make them stop working: type NEW to go on."}, origin)
+                    return self._send(200, {"codes": keystore.breakglass_make()}, origin)
+                if what == "try":
+                    now = time.monotonic()
+                    _TRIES[:] = [t for t in _TRIES if now - t < 600]
+                    if len(_TRIES) >= 10:
+                        return self._send(429, {"error": "Too many tries. Wait ten minutes."}, origin)
+                    _TRIES.append(now)
+                    n = keystore.breakglass_test([str(c) for c in (doc.get("codes") or [])][:2])
+                    _TRIES.clear()
+                    return self._send(200, {"opens": n}, origin)
+                if what == "copy":                    # locked: useless without two codes
+                    return self._send(200, {"file": keystore.store_path().read_text()}, origin)
+            except (keystore.Locked, ValueError) as e:
+                return self._send(400, {"error": str(e)[:1].upper() + str(e)[1:] + "."}, origin)
+            except OSError:
+                return self._send(503, {"error": "There is no vault here yet: add your first secret."}, origin)
+            self._send(400, {"error": "Unknown request."}, origin)
 
         do_PUT = do_DELETE = do_PATCH = lambda self: self._send(405, {"error": "Not allowed."})
 

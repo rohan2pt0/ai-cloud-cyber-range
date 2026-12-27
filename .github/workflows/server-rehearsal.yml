@@ -25,7 +25,12 @@ jobs:
           sudo git config --system "url.file:///srv/review.git.insteadOf" "https://github.com/$GITHUB_REPOSITORY.git"
           sudo git config --system --add safe.directory '*'
       - name: First boot, with nobody at the keyboard
-        run: sudo SECURAX_REPO="$GITHUB_REPOSITORY" SECURAX_INSTALLER="$PWD/install.sh" bash infra/server/first-boot.sh
+        # ended by force half-way, the way a new Ubuntu's own updates ended a real one on 2026-12-27: it must go on by itself
+        run: |
+          (sudo SECURAX_REPO="$GITHUB_REPOSITORY" SECURAX_INSTALLER="$PWD/install.sh" bash infra/server/first-boot.sh || true) & sleep 75
+          sudo systemctl kill -s KILL securax-first-boot; wait
+          for i in $(seq 1 180); do sudo test -f /var/lib/securax/first-boot.done && break; sleep 10; done
+          sudo cat /var/lib/securax/first-boot.json; sudo test -f /var/lib/securax/first-boot.done
       - name: What the first boot said
         if: always()
         run: sudo grep -vE "Pull|Download|Extract|Waiting|Verifying|^\(Reading|^ *$" /var/lib/securax/first-boot.log | tail -n 120

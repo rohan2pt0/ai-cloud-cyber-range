@@ -67,8 +67,17 @@
   // Where the parts live on a machine: Chat has its own port on the private network, its own name everywhere else.
   function parts(n) {
     var u = new URL(n.url), hub = /^(beta-)?hub\.(.+)$/i.exec(u.hostname);
-    return { center: n.url + "hub.html", health: n.url + "portal/cockpit.html",
+    return { center: n.url + "hub.html", health: n.url + "portal/cockpit.html", vault: n.url + "keysafe/",
              chat: network(n.url) ? "https://" + u.hostname + ":10000/" : hub ? u.protocol + "//" + (hub[1] || "") + "chat." + hub[2] + "/" : "" };
+  }
+
+  // The health lines a device remembers: rebuilt from validated parts, so nothing a machine sends is trusted as it came.
+  function cleanHealth(x) {
+    var h = x && x.h, ok = { red: 1, amber: 1, green: 1, unknown: 1 };
+    if (!h || h.v !== 1 || !(h.at > 0) || !ok[h.overall] || !Array.isArray(h.rows)) return null;
+    function t(s) { return String(s == null ? "" : s).slice(0, 80); }
+    return { name: cleanName(x.name), at: Number(h.at) * 1000, overall: h.overall, say: t(h.say),
+             rows: h.rows.slice(0, 8).filter(function (r) { return r && ok[r.status]; }).map(function (r) { return { label: t(r.label), status: r.status, value: t(r.value), action: t(r.action) }; }) };
   }
 
   function b64uEncode(str) {
@@ -96,5 +105,5 @@
   }
 
   return { MAX_NODES: MAX_NODES, cleanUrl: cleanUrl, validateNode: validateNode, sanitizeList: sanitizeList,
-           pickBest: pickBest, network: network, learn: learn, parts: parts, encodeSetup: encodeSetup, parseSetup: parseSetup };
+           pickBest: pickBest, network: network, learn: learn, parts: parts, cleanHealth: cleanHealth, encodeSetup: encodeSetup, parseSetup: parseSetup };
 });

@@ -347,6 +347,13 @@ class Collector:
         self.add("backup_enc", "Backups locked (encrypted)", "KRI", "Protect", "yes, AES-256" if locked else "no: plain files", "green" if locked else ("red" if regulated else "amber"),
                  "Anyone who gets a copy of a plain backup (USB stick, cloud drive) can read your API keys; a locked one is useless without your key file.",
                  "" if locked else "Protect your backups (2 minutes)", "./securax protect", urgent=regulated and not locked, importance=3 if regulated else 2)
+        bg = _load("securax_keystore_ck", "governance/keystore.py").breakglass_state()
+        val, st, act = {"none": ("no: this machine is the only way in", "red", "Make your three emergency codes"),
+                        "untested": ("made, never tried", "amber", "Try two of your codes"), "due": (f"last tried {bg.get('tested')}", "amber", "Try two of your codes again"),
+                        "ok": (f"working, tried {bg.get('tested')}", "green", "")}[bg["state"]]
+        self.add("breakglass", "Emergency codes", "KRI", "Recover", val, st,
+                 "If this machine is lost, two of your three codes bring back every key and open your backups. Without them the backups stay locked for ever.",
+                 act, "./securax keys breakglass" + ("" if bg["state"] == "none" else "-test"), urgent=st == "red", importance=3)
         k = by["edge-kex"]
         pq = k["quantum"] == cr.HYBRID
         self.add("pq_kex", "Quantum-resistant connections", "KRI", "Protect", "yes (hybrid ML-KEM)" if pq else "not yet", "green" if pq else "amber",
@@ -904,6 +911,7 @@ MACHINE_METRICS = [
     ("keys", "Service keys", "KRI", "Protect"),
     ("tls", "Encryption in transit", "KRI", "Protect"),
     ("backup_enc", "Backups locked (encrypted)", "KRI", "Protect"),
+    ("breakglass", "Emergency codes", "KRI", "Recover"),
     ("pq_kex", "Quantum-resistant connections", "KRI", "Protect"),
     ("backup", "Latest backup", "KRI", "Recover"),
     ("disk", "Free disk space", "KRI", "Run"),
@@ -919,6 +927,18 @@ MACHINE_METRICS = [
 STATIC_WHY = ("No machine is running here. This snapshot is built on GitHub's machines only, so it carries no live services, "
               "disk or backups; open the Command Center on your own machine for the real readings.")
 
+
+
+def health_card(data: dict) -> dict:
+    """The few lines a person's phone keeps from its last look, so the health page is never blank when this machine is off
+    (portal/health.json, served as /_health.json to the owner's own devices only). No command, no secret, at most eight lines."""
+    ms = data["metrics"]
+    pick = [m for m in ms if m["status"] in ("red", "amber")][:6]
+    pick += [m for m in ms if m["id"] in ("backup", "gateway", "disk", "services") and m not in pick]
+    n = len([m for m in ms if m["status"] == "red"])
+    say = {"red": f"{n} thing{'s' if n != 1 else ''} to act on", "amber": "Healthy, a few things to schedule", "green": "All clear"}.get(data["overall"], "Starting up")
+    return {"v": 1, "at": int(time.time()), "overall": data["overall"], "say": say,
+            "rows": [{"label": m["label"], "status": m["status"], "value": str(m["value"])[:80], "action": m["action"][:80]} for m in pick[:8]]}
 
 
 def instrument(m: dict) -> str:
@@ -1034,7 +1054,10 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     extra = lamps[3:]
     origin = " · Built on GitHub's machines" if static else ""
     apps = "../app/hub.html" if static else "/hub.html"     # on the static site the Command Center lives under /app/, not the root
-    h.append(f"<div class='card head {overall}'><div class='topbar'><span class='master {overall}'>{MASTER[overall]}</span>"
+    snap = " id='snapshot'" if static else ""
+    if static:                                               # filled by the person's own machine, or by what this device last saw of it
+        h.append("<section class='card head' id='live' hidden aria-live='polite'></section>")
+    h.append(f"<div class='card head {overall}'{snap}><div class='topbar'><span class='master {overall}'>{MASTER[overall]}</span>"
              f"<h1>{E(headline)}</h1><span class='muted meta'>{E(stamp)}{origin} · <a href='{apps}'>All apps</a>"
              + (" · <a href='/portal/navigator.html'>Controls</a>" if nav else "") + "</span></div>")
     h.append(do_next(nxt))
@@ -1125,7 +1148,7 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
              "<li>Compliance numbers are the share of <i>software-addressable</i> requirements that are demonstrated or partly met. Board, people, contracts and sites are the organisation’s and are never counted.</li>"
              "<li>Nothing on this page can be clicked to change the system: it adds no service, port, script or login. Actions are commands you run.</li>"
              "<li>Thresholds live in <code>governance/cockpit.json</code>; set <code>SECURAX_PROFILE=regulated</code> in <code>local/compose/.env</code> to make open authentication and residency count as red.</li></ul></details></div>")
-    h.append("</main></body></html>")
+    h.append("</main>" + ("".join(f"<script src='../command/{f}'></script>" for f in ("door-logic.js", "door.js", "health.js")) if static else "") + "</body></html>")
     data = {"ts": int(now), "overall": overall, "profile": c.profile, "metrics": ms, "radar": rows, "pareto": par,
             "eisenhower": {k: [i["title"] for i in v] for k, v in eis.items()}, "coverage": {k: v["pct"] for k, v in c.facts.get("coverage", {}).items()}}
     return "".join(h), data
@@ -1296,6 +1319,7 @@ def main(argv: list[str] | None = None) -> int:
         _report(out, data, a.quiet, a.json, a.open)
         return 0
     save_hist(data, c)
+    atomic_write(out.parent / "health.json", json.dumps(health_card(data)))
     try:                                   # the ready-reckoner pages the Govern boxes open (doc 94 §8), next to the cockpit
         _load("securax_reckoner", "governance/reckoner.py").build(out.parent / "reckoner")
     except Exception as e:  # noqa: BLE001 - the cockpit must render even if a page cannot

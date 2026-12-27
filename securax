@@ -128,6 +128,7 @@ EOF
   _lite=0; [ "$_mem" -lt 12000 ] && _lite=1
   if [ "$(ev LOCAL_MODEL_PIN 0)" != 1 ]; then
     if   [ "$_mem" -ge 20000 ]; then _lm="qwen2.5:7b"
+    elif [ "$_mem" -ge 7000 ] && [ "$(ev SECURAX_DEDICATED 0)" = 1 ]; then _lm="qwen2.5:3b"      # no desktop, no browser: measured on 2 CPUs, 8 GB (doc 86)
     elif [ "$_mem" -ge 7000 ];  then _lm="qwen2.5:1.5b"
     else                             _lm="qwen2.5:0.5b"; fi
     skv "$ROOT/local/compose/.env" LOCAL_MODEL "$_lm"
@@ -145,6 +146,8 @@ EOF2
   fi
   skv "$ROOT/local/compose/.env" OLLAMA_MEM "${_o}m"; skv "$ROOT/local/compose/.env" OLLAMA_CPUS "$_oc"
   [ "$(ev SECURAX_LITE_PIN 0)" = 1 ] || skv "$ROOT/local/compose/.env" SECURAX_LITE "$_lite"
+  # A machine that does nothing else keeps its model in memory: the first question after a pause is answered at once, not after 13 seconds.
+  if [ "$(ev SECURAX_DEDICATED 0)" = 1 ] && [ "$_mem" -ge 7000 ] && [ "$(ev OLLAMA_KEEP_ALIVE 30m)" = 30m ]; then skv "$ROOT/local/compose/.env" OLLAMA_KEEP_ALIVE "-1"; fi
   C "Sized to this machine: Docker sees ${_mem} MB / ${_cpu} CPUs → model $(ev LOCAL_MODEL), Ollama cap ${_o} MB$([ "$_lite" = 1 ] && echo ', lite mode')."
   [ "$_mem" -lt 6000 ] && echo "  (Low memory. Windows: raise it in %UserProfile%\\.wslconfig  memory=10GB  then  wsl --shutdown  — see WINDOWS-QUICKSTART.md)"
   return 0
@@ -233,8 +236,13 @@ keys_door(){ local pidf="$HOME/.securax/keys-door.pid"
   if [ "$1" = stop ]; then [ -f "$pidf" ] && { kill "$(cat "$pidf")" 2>/dev/null || true; }; rm -f "$pidf" "$HOME/.securax/keys-door.token"; return 0; fi
   [ "${SECURAX_KEYS_DOOR:-1}" != 0 ] && command -v python3 >/dev/null 2>&1 || return 0
   keys_door stop; mkdir -p "$HOME/.securax"
-  nohup python3 "$ROOT/governance/keys_door.py" serve </dev/null >/dev/null 2>&1 &
+  SECURAX_BACKUP_DIR="$(ev SECURAX_BACKUP_DIR "$ROOT/backups")" nohup python3 "$ROOT/governance/keys_door.py" serve </dev/null >/dev/null 2>&1 &
   echo $! > "$pidf"; }
+
+# vault_backup_key KEYFILE -> the backup key goes into the vault too, so two emergency codes bring back the keys AND the backups on a new
+# machine. Without it a lost machine takes the only key of its own backups with it. Quiet, and never stops a backup.
+vault_backup_key(){ [ -s "${1:-}" ] || return 0; mkdir -p "$(ev SECURAX_BACKUP_DIR "$ROOT/backups")"
+  SECURAX_BACKUP_DIR="$(ev SECURAX_BACKUP_DIR "$ROOT/backups")" python3 "$ROOT/governance/keystore.py" add-file SECURAX_BACKUP_KEY "$1" >/dev/null 2>&1 || true; }
 
 # backup_key DIR new|open [KEYFILE]  -> sets BKEY to a file holding the key. Order: explicit key file, SECURAX_BACKUP_KEYFILE, then a typed passphrase.
 backup_key(){ _kf="${3:-}"; [ -z "$_kf" ] && [ "${FORCE_PROMPT:-0}" != 1 ] && _kf="$(ev SECURAX_BACKUP_KEYFILE)"
@@ -1654,7 +1662,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     NAME="$("$TSX" status --json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))' 2>/dev/null || true)"
     [ -n "$NAME" ] && echo "  ✔ Tailscale is on: $NAME" || echo "  ⚠ Tailscale is installed but not signed in (open the Tailscale app and sign in)"
     if [ "${2:-}" = "--apply" ]; then
-      "$TSX" serve --bg "$APP_TO" && "$TSX" serve --bg --https=10000 "$CHAT_TO" && echo "  ✔ published to your tailnet only (never 'funnel')"
+      "$TSX" serve --bg "$APP_TO" && "$TSX" serve --bg --https=10000 "$CHAT_TO" && { "$TSX" serve --bg --set-path /keys http://127.0.0.1:8137/keys || true; } && echo "  ✔ published to your tailnet only (never 'funnel')"
       python3 "$ROOT/governance/nodes.py" list-machines || true      # your devices find this machine by itself (doc 131)
     else
       C "Publish to your own devices (Windows PowerShell, or here with  ./securax phones --apply):"
@@ -1841,13 +1849,15 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     elif [ "$RGRC" != 0 ]; then C "⚠ The ransomware check could not run (the backup goes ahead): $(printf '%s' "$RGOUT" | tail -c 300)"; fi
     STG="$(mktemp -d)"; PTMP="$(mktemp -d)"; trap 'rm -rf "$STG" "$PTMP"; gpg_cleanup' EXIT
     ENCRYPT=0; { [ "$FORCE_PROMPT" = 1 ] || [ -n "$(ev SECURAX_BACKUP_KEYFILE)" ]; } && ENCRYPT=1
-    if [ "$ENCRYPT" = 1 ]; then gpg_prepare && backup_key "$PTMP" new || { C "Not writing an UNENCRYPTED backup when encryption was asked for."; exit 1; }; PLAIN="$PTMP/plain.tar.gz"; else PLAIN="$OUTF"; fi
+    if [ "$ENCRYPT" = 1 ]; then gpg_prepare && backup_key "$PTMP" new || { C "Not writing an UNENCRYPTED backup when encryption was asked for."; exit 1; }; PLAIN="$PTMP/plain.tar.gz"; vault_backup_key "$(ev SECURAX_BACKUP_KEYFILE | sed "s#^~#$HOME#")"; else PLAIN="$OUTF"; fi
     IMG="vulnbank/llm-gateway:dev"; docker image inspect "$IMG" >/dev/null 2>&1 || IMG="alpine"
     VOLS="$(docker volume ls -q --filter label=com.docker.compose.project=vulnbank-range 2>/dev/null | grep -v '_ollama$' || true)"
     [ -n "$VOLS" ] || C "(no data volumes yet — backing up settings only)"
     : > "$STG/MANIFEST"; echo "securax $(cat "$ROOT/VERSION" 2>/dev/null) $(date -u +%FT%TZ)" >> "$STG/MANIFEST"
     for V in $VOLS; do
-      VOUT="$(docker run --rm --user 0 --entrypoint tar -v "$V":/v:ro -v "$STG":/out "$IMG" czf "/out/vol-$V.tgz" -C /v . 2>&1)" && RC=0 || RC=$?
+      # The chat's downloaded models (about 1 GB) are not your data: its image carries them. Without them a backup is under a megabyte
+      # instead of 250, so it leaves for another place, and comes back, in seconds.
+      VOUT="$(docker run --rm --user 0 --entrypoint tar -v "$V":/v:ro -v "$STG":/out "$IMG" czf "/out/vol-$V.tgz" --exclude=./cache/embedding/models --exclude=./cache/whisper/models -C /v . 2>&1)" && RC=0 || RC=$?
       # GNU tar exits 1 (not 2) when a file was written while it was read: on a RUNNING estate (Open WebUI 0.12 writes its data
       # folder constantly) that is normal; the archive is complete and is verified below, so it counts as a good copy.
       if [ "$RC" = 1 ] && printf '%s' "$VOUT" | grep -q "file changed as we read it" && tar tzf "$STG/vol-$V.tgz" >/dev/null 2>&1; then RC=0; fi
@@ -1915,6 +1925,8 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       else C "⚠ Could not write the off-site copy to $OFF (the local backup is fine). Is the folder still there?"; fi
     elif [ -n "$OFF" ]; then C "⚠ Off-site copy skipped: only ENCRYPTED backups leave this machine.  ./securax protect  (one guided step)"; fi
     if [ -n "$OFF" ]; then
+      # the locked vault travels with the backups: two emergency codes and this file open everything on a new machine
+      if [ -f "$DEST/securax-vault.sealed" ]; then cp "$DEST/securax-vault.sealed" "$OFF/securax-vault.sealed" || C "⚠ The locked vault was not copied off-site."; fi
       # Anchor the audit chain head off-site (doc 105, queue ai-gap-g14): a tiny copy of the gateway's boot, seq, last hash and
       # time — never log content — so someone who rewrites BOTH the log and the saved head on this machine is still caught
       # (governance/auditchain.py check-anchor OFFDIR). Any failure warns once and never fails the backup.
@@ -1993,6 +2005,10 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       docker volume create "$V" >/dev/null
       docker run --rm --user 0 --entrypoint sh -v "$V":/v -v "$STG":/in "$IMG" -c "find /v -mindepth 1 -delete; tar xzf /in/vol-$V.tgz -C /v" \
         || { C "Restore of $V failed — run ./securax restore again (data volumes may be partly restored)."; exit 1; }
+      case "$V" in *_openwebui)                        # its models come from the chat's own image, no download
+        _ow="$(docker images -q ghcr.io/open-webui/open-webui 2>/dev/null | head -1)"
+        [ -z "$_ow" ] || docker run --rm --user 0 --entrypoint sh -v "$V":/v "$_ow" -c '[ -d /v/cache/embedding/models ] || { mkdir -p /v/cache; cp -an /app/backend/data/cache/. /v/cache/; }' >/dev/null 2>&1 || true ;;
+      esac
       echo "  ✔ restored $V"
     done
     if [ -f "$STG/sprout-secrets.tgz" ]; then
@@ -2314,6 +2330,9 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     case "${2:-}" in
       seal) python3 "$ROOT/governance/keystore.py" migrate --env-file "$ENVF"; exit $? ;;
       status) python3 "$ROOT/governance/keystore.py" status --env-file "$ENVF"; exit $? ;;
+      # The vault (governance/keystore.py): any secret, one place; three emergency codes, any two of which open it when this machine is gone.
+      #   ./securax keys add NAME · show NAME · remove NAME     ./securax keys breakglass · breakglass-test · recover FILE
+      add|show|remove|breakglass|breakglass-test|recover) SECURAX_BACKUP_DIR="$(ev SECURAX_BACKUP_DIR "$ROOT/backups")" python3 "$ROOT/governance/keystore.py" "$2" ${3:+"$3"} --env-file "$ENVF"; exit $? ;;
       apply)  # restart the router and gateway with the sealed keys: what the Command Center's door runs after a save
         keys_unlock quiet; python3 "$ROOT/local/compose/gen_litellm_config.py" --write --env-file "$ENVF" >/dev/null || exit 1
         ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 ) || exit 1
@@ -2500,6 +2519,7 @@ print(" ".join(p.get("env",[]))); print(p.get("get_key","")); print(p.get("note"
     fi
     [ "$SAVED" = 1 ] || echo "  (no second copy was made - the only copy is $KEY: copy it somewhere safe yourself)"
     skv "$ENVF" SECURAX_BACKUP_KEYFILE "$KEY"
+    vault_backup_key "$KEY"
     echo "  Taking your first encrypted backup..."
     "$0" backup || { C "The backup did not finish. Encryption is switched on: run  ./securax backup  again once it is fixed (./securax doctor helps)."; exit 1; }
     DEST="$(ev SECURAX_BACKUP_DIR "$ROOT/backups")"; NEWEST="$(python3 "$ROOT/governance/ransomguard.py" pick "$DEST" --encrypted 2>/dev/null || true)"
@@ -2614,6 +2634,7 @@ THE 20% YOU USE 80% OF THE TIME
   capacity       what to switch on as more people join (1 to 100,000)
   protect        encrypt your backups (one guided step)              crypto         plain-English protection check (--full: the CBOM)
   keys seal      lock the AI provider keys out of .env (status: how they stand; apply: restart the router with them)
+  keys add NAME  keep any secret in the vault (show, remove); keys breakglass makes 3 emergency codes, any 2 open it on a new machine (breakglass-test, recover FILE)
 
 AI & CHAT
   keys / providers add|list|chain  AI keys; build-chain order         models         check which models your keys can use today

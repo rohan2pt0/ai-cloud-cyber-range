@@ -4,7 +4,7 @@
    Text is always set as text, never as markup. */
 (function () {
   "use strict";
-  var L = window.DoorLogic, LIST = "securax-door-v1", SEEN = "securax-door-seen-v1", OFF = "securax-door-off-v1", EVERY_MS = 15000, TIMEOUT_MS = 4000;
+  var L = window.DoorLogic, LIST = "securax-door-v1", SEEN = "securax-door-seen-v1", OFF = "securax-door-off-v1", LAST = "securax-last-health-v1", EVERY_MS = 15000, TIMEOUT_MS = 4000;
   var nodes = read(LIST, []), seen = read(SEEN, {}), state = {}, checkedAt = null, pending = null;
   nodes = L.sanitizeList(nodes);
 
@@ -31,11 +31,12 @@
       });
   }
   // Ask a machine that is up which others it knows (governance/nodes.py writes the list; only a device on the private network may read it).
-  function askOthers(n) {
+  function askOthers(n) { return ask(n, "_machines.json").then(function (j) { return j && j.v === 1 ? j.machines : []; }); }
+  function ask(n, path) {
     var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, TIMEOUT_MS);
-    return fetch(n.url + "_machines.json", { cache: "no-store", credentials: "omit", mode: "cors", referrerPolicy: "no-referrer", signal: ctl.signal })
+    return fetch(n.url + path, { cache: "no-store", credentials: "omit", mode: "cors", referrerPolicy: "no-referrer", signal: ctl.signal })
       .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
-      .then(function (j) { clearTimeout(timer); return j && j.v === 1 ? j.machines : []; });
+      .then(function (j) { clearTimeout(timer); return j; });
   }
   // Opened on the machine itself? Then it needs no introduction.
   function addSelf() {
@@ -55,10 +56,12 @@
       });
     }).then(function () {
       checkedAt = new Date(); write(SEEN, seen);
-      return { nodes: nodes, state: state, best: L.pickBest(nodes, state).node };
+      var best = L.pickBest(nodes, state).node, r = { nodes: nodes, state: state, best: best };
+      // Remember the few lines of its health on this device: with every machine off, the health page still says what was true, and when.
+      return best ? ask(best, "_health.json").then(function (j) { if (j && j.v === 1) write(LAST, { name: best.name, h: j }); return r; }) : r;
     });
   }
-  window.SXMachines = { find: find, parts: L.parts };
+  window.SXMachines = { find: find, parts: L.parts, last: function () { return L.cleanHealth(read(LAST, null)); } };
   if (!$("import")) return;                                    // another page is using the finder: the rest draws this page only
 
   function checkAll() {
@@ -109,7 +112,7 @@
   // Chat and Health open straight from the machine that is up; with none up they wait, and say so.
   function partsCard() {
     var pick = L.pickBest(nodes, state).node, p = pick ? L.parts(pick) : {};
-    [["go-chat", p.chat], ["go-health", p.health]].forEach(function (x) {
+    [["go-chat", p.chat], ["go-health", p.health], ["go-vault", p.vault]].forEach(function (x) {
       var a = $(x[0]);
       if (x[1]) { a.href = x[1]; a.removeAttribute("aria-disabled"); } else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
       a.querySelector(".sx-val").textContent = x[1] ? "" : nodes.length ? (checkedAt ? "Waiting for a machine" : "Checking") : "Needs a machine";

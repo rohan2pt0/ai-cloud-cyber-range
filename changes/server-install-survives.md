@@ -1,0 +1,1 @@
+**A new server finishes its own set-up, whatever interrupts it.** The first security updates of a new Ubuntu ended the install half-way on a real server; it is now a service of its own that waits for the updater, goes on after a crash or a power cut, and keeps its one-use join key in memory only. The rehearsal ends it by force every time

@@ -182,6 +182,7 @@
   <details class="fold" id="aiBox">
     <summary>Faster answers and AI providers</summary>
     <div class="fbody">
+      <p>On your phone, <a id="vaultLink">open the vault</a>: every key in one place, and the emergency codes that bring them back.</p>
       <p>Paste a key to use it here. It is locked away on this machine, and only its last 4 characters are ever shown. Without one, the private local model answers. Sensitive data always stays local.</p>
       <div id="aikeys">
         <div class="akey"><label for="k-gocode">OpenCode Go (builds, monthly plan)</label>
@@ -306,6 +307,7 @@
   render(CORE, "apps"); render(EXTRAS, "extras");
   // The health fold's cockpit link points at a node-only page: set it here so a static host never ships a dead href (linkcheck).
   var cockpitLink = document.getElementById("cockpitLink"); if(cockpitLink) cockpitLink.href = "portal/cockpit.html";
+  var vaultLink = document.getElementById("vaultLink"); if(vaultLink) vaultLink.href = "keysafe/";   // lives on your own machine only
   function render(list, id){
     var box = document.getElementById(id);
     list.forEach(function(a){
@@ -337,7 +339,8 @@
   ];
   var PHONE_NEEDS = [
     {t:"Chat", i:"chat", part:"chat", d:"Your own AI assistant, behind its rails"},
-    {t:"Health at a glance", i:"gauge", part:"health", d:"One-page health: what is at risk, what to do next"}
+    {t:"Health at a glance", i:"gauge", part:"health", d:"One-page health: what is at risk, what to do next"},
+    {t:"Vault", i:"lock", part:"vault", own:true, d:"Your keys, and the way back in"}
   ];
   function phoneCard(tag, a, note){
     var el = document.createElement(tag);
@@ -371,7 +374,7 @@
     var box = document.getElementById("mine"), best = r && r.best; if(!box) return;
     var p = best ? window.SXMachines.parts(best) : {}, wait = r && r.nodes.length ? "Your machine is not answering now" : "Needs your laptop or a VPS";
     box.textContent = "";
-    PHONE_NEEDS.forEach(function(a){ var u = p[a.part]; box.appendChild(phoneCard(u ? "a" : "div", {t:a.t, i:a.i, d:a.d, url:u}, u ? "" : wait)); });
+    PHONE_NEEDS.forEach(function(a){ var u = p[a.part]; if(!u && a.own && !(r && r.nodes.length)) return; box.appendChild(phoneCard(u ? "a" : "div", {t:a.t, i:a.i, d:a.d, url:u}, u ? "" : wait)); });
     if(!best && r && !mineUp) return;
     mineUp = !!best;
     if(!best) phoneWords(); else { setText("postureText", best.name + " is up"); setText("postureSub", "Chat and the live health check open from it. Everything else opens from this device."); }

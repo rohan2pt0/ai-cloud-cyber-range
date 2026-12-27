@@ -139,3 +139,20 @@ Your four steps, about ten minutes:
 4. **Run** the `mirror` workflow once (Actions > mirror > Run workflow) and read its last line.
 
 The queue holds a reminder (`gitlab-token-renewal`, due 2027-10-24) so the token never expires unnoticed. Threat model: `ci-mirror-and-second-host`.
+
+## The vault, and what happens when the machine is gone
+
+Every key and secret lives in one vault on your own server (the Vault row of the Command Center, or `./securax keys add NAME`). It is locked the way a cloud
+key service does it: one random data key locks the secrets, and that data key is locked once for each way in.
+
+| Way in | Where it is | If you lose it |
+|---|---|---|
+| This machine's key file | on the server | the codes below still open the vault |
+| Emergency codes, any 2 of 3 | password manager, paper at home, a person you trust | one lost code loses nothing; one stolen code opens nothing |
+
+- **Everything comes back:** the key of your encrypted backups is in the vault too. On a new machine: `./securax keys recover FILE` with the
+  locked copy (beside every backup, and on your phone from the vault page), then `./securax restore latest`.
+- **Proven, not hoped:** try two codes every 90 days (`./securax keys breakglass-test`, or the vault page). The cockpit is red with no codes.
+- **Why not a separate key server** (OpenBao, a cloud KMS): on one machine it becomes one more thing that must be up before anything else
+  can start. When there are three machines, a cluster of them earns its place.
+- **Strength:** AES-256-GCM, HKDF-SHA256 and Shamir's scheme. No public-key step, so nothing here waits for a quantum computer.

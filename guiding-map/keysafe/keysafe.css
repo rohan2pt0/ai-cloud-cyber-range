@@ -1,0 +1,16 @@
+/* The vault page: the Command Center's look (door.css), plus the few things only it has. */
+#codes,#try{padding:8px 18px 12px}
+.in0{display:grid;gap:16px}
+.say{margin:8px 18px;font-weight:600}
+.say.bad{color:var(--red)}
+#code-list{gap:12px}
+#code-list li{background:var(--card);border-radius:18px;padding:14px 16px}
+#code-list b{display:block}
+#code-list code{display:block;background:none;padding:6px 0;font-size:16px;line-height:1.6;word-break:break-all;user-select:all;-webkit-user-select:all}
+#code-list .btn{min-height:44px}
+button.sx-row{cursor:pointer}
+#list .sx-row+.sx-row,#list:not(:empty)+details{border-top:1px solid var(--sx-hair)}
+#list .sx-row{cursor:default}
+#list .sx-row:hover{background:none}
+#list .btn{padding:4px 14px}
+[hidden]{display:none!important}

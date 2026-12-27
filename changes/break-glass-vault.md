@@ -1,0 +1,1 @@
+**One vault, never one way in:** every key and secret goes into one locked vault, from your phone. Three emergency codes, any two of which bring back every key and open your backups if the machine is lost.
