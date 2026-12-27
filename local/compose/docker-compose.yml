@@ -353,7 +353,7 @@ services:
   n8n:
     # n8n 3 migrates its database forward on first start, so 2.x cannot read it afterwards. If an update has to roll back,
     # ./securax update puts n8n's data back from its safety backup by itself (governance/n8n_major.py); else ./securax restore latest.
-    image: n8nio/n8n:3.7.4@sha256:4081c664e5529bf7c67ef82a95c843a3d2ab7e338f710e8ce6c69d4719e0105c
+    image: n8nio/n8n:3.7.6@sha256:159f0a34add1ebc16dfc788997f2c2d7efafc505527ce735564245520df7d7b4
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     mem_limit: 768m
     cpus: 1.0
