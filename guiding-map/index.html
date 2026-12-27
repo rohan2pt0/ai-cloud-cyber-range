@@ -478,9 +478,9 @@ return home>0&&home<700?setTimeout(out,home):out()}}setTimeout(w,60)})()})();</s
    Remember the first errors while the app starts, so the failsafe can say what broke and the person can copy it to us.
    Only the error message and where it happened are kept: never a value from the person's data. */
 window.gmBootErrors = [];
+window.addEventListener("error", function (e) { try { if (window.gmBootErrors.length < 3) window.gmBootErrors.push(String((e && e.message) || "error").slice(0, 200) + " @" + ((e && e.lineno) || 0) + ":" + ((e && e.colno) || 0)); } catch (x) {} });
 /* One question to the offline worker, and its answer; null when there is no worker, or an older one that does not know the question. */
 window.gmSwSay = function (type) { var made = document.querySelector('meta[name="securax-build"]'); return new Promise(function (done) { try { var w = navigator.serviceWorker && navigator.serviceWorker.controller; if (!w) return done(null); var c = new MessageChannel(); c.port1.onmessage = function (e) { done(e.data); }; setTimeout(function () { done(null); }, 2500); w.postMessage({ type: type, build: made ? made.content : "" }, [c.port2]); } catch (e) { done(null); } }); };
-window.addEventListener("error", function (e) { try { if (window.gmBootErrors.length < 3) window.gmBootErrors.push(String((e && e.message) || "error").slice(0, 200) + " @" + ((e && e.lineno) || 0) + ":" + ((e && e.colno) || 0)); } catch (x) {} });
 (function(){var d=document.documentElement;d.classList.add("gm-boot");try{var lk=localStorage.getItem("gm_lock");if(lk&&lk.indexOf('"off":true')<0)d.classList.add("gm-locked");}catch(e){}setTimeout(function(){d.classList.remove("gm-boot");},4000);})();</script>
 <title>The Guiding Map</title>
 <meta name="description" content="Your goals, money, health and plans in one calm app that keeps everything on your own device. Works offline, with no account.">
@@ -33137,10 +33137,9 @@ window.addEventListener("load", function () { var look = function () {
     var shown = document.getElementById("gmBootFail");
     if (opsOk && navOk) { if (shown) shown.remove(); return; }
     setTimeout(look, 1000);
-    if (shown) return;
-    /* A version that will not start gives way to the last one that did, by itself, once (doc 141). Only if that is not here, or fails too, is it said. */
-    if (!window.gmWentBack) { window.gmWentBack = 1; window.gmSwSay("gm-bad-boot").then(function (ok) { if (ok) location.reload(); else window.gmWentBack = 2; }); return; }
-    if (window.gmWentBack === 1) return;
+    /* A version that will not start gives way to the last one that did, by itself (doc 141): only when something really broke while starting and
+       it is still not running three seconds later. A phone that is only slow never blames a good version. */
+    if (shown) { window.gmStuck = (window.gmStuck || 0) + 1; if (window.gmStuck === 3 && (window.gmBootErrors || []).length) window.gmSwSay("gm-bad-boot").then(function (ok) { if (ok) location.reload(); }); return; }
     var errs = (window.gmBootErrors || []).slice(0, 3);
     var keys = []; try { for (var i = 0; i < localStorage.length && i < 200; i++) keys.push(localStorage.key(i)); } catch (e) {}
     var build = ""; try { build = (document.querySelector('script[src*="sw.js"]') || {}).src || ""; } catch (e) {}

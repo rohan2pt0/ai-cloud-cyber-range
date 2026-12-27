@@ -49,5 +49,6 @@ const RealRequest = Request; global.Request = class extends RealRequest { constr
   { const h = host(); h.publish("one"); const d = phone(h); await d.worker("one"); h.files["build.json"] = "<html>busy"; ok("nonsense from the host: it still opens", /^page/.test(await d.open())); h.down = true; ok("no host at all: it still opens", await d.open() === "page one"); }
   // ── the page's half
   { const ops = fs.readFileSync(path.join(__dirname, "..", "ops.js"), "utf8"); ok("an outside service can be switched off for everyone", /gmIsOff\("weather"\)\) return;\s*fetch\("https:\/\/api\.open-meteo/.test(ops)); ok("and one that asks us to slow down is left alone for a day", /r\.status === 429[^\n]*Math\.random\(\) \* 24/.test(ops)); }
+  { const page = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8"), i = page.indexOf("window.gmStuck = "), part = page.slice(i, i + 260); ok("a phone that is only slow never blames a good version", /gmStuck === 3 && \(window\.gmBootErrors \|\| \[\]\)\.length\) window\.gmSwSay\("gm-bad-boot"\)/.test(part), part); }
   console.log("test_ready_for_many: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);
 })().catch(e => { console.log("FAIL crashed :: " + e.stack.slice(0, 500)); process.exit(1); });

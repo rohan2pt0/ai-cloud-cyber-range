@@ -18,7 +18,7 @@ A person who wants chat, sync or their own AI runs a machine of their own. One t
 | Danger | What it would look like | What holds it now |
 |---|---|---|
 | **A bad update reaches everybody at once** | The app will not start, everywhere, in the same hour | A new version goes to one device in a hundred, then faster and faster. One switch holds it (`governance/rollout.json`) |
-| **A device is stuck on a version that will not start** | An error card; people leave | The device goes back to the last version that worked, by itself, and takes the repaired one when it is out |
+| **A device is stuck on a version that will not start** | An error card; people leave | When something really broke, the device goes back to the last version that worked, within seconds and by itself, and takes the repaired one when it is out |
 | **Every update is a big download** | People's data plans, and a very large bill | A file that did not change is never fetched again |
 | **An outside service refuses us** | The sky or a job list goes blank for everybody | Each one is listed with its limit (`governance/at_scale.json`), stays quiet when refused, and the one with a small shared limit has an off switch |
 | **The web host is down** | New people cannot get in | The app opens from the device; a second host carries the public pages |
