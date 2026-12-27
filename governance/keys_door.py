@@ -8,7 +8,8 @@ Every read and write needs this run's session token (an owner-only file), which 
 A server has no screen, so the owner's phone may use the same door over the private network: `tailscale serve` passes /keys on and adds
 the signed-in person's name, which it strips from anything a caller sends. The first person to use it is remembered as the owner, and
 nobody else is let in. The phone can add a secret, make and try the emergency codes and keep a locked copy; no answer ever carries a
-saved secret (the new emergency codes are the one thing shown, once, when they are made).
+saved secret (the new emergency codes are the one thing shown, once, when they are made). It also hands the owner's own device its sync
+pairing (`pair`), so a new phone or tablet gets the person's data with nothing typed. That token opens the sync service only, never the vault.
 
     python3 governance/keys_door.py serve      what `./securax up` runs in the background
     python3 governance/keys_door.py url PAGE   PAGE with the running door's token after the #, for `./securax open`
@@ -59,14 +60,17 @@ def private_name() -> str:
     return name if name.endswith(".ts.net") else ""
 
 
-def owner_ok(login: str) -> bool:
-    """The first signed-in person to use the door is its owner, for good. A machine (no name) and anyone else is refused."""
+def owner_ok(login: str, claim: bool = True) -> bool:
+    """The first signed-in person to use the door is its owner, for good. A machine (no name) and anyone else is refused.
+    claim=False: a page asking by itself, with no tap, never makes anyone the owner."""
     p = keystore.store_path().with_name("keys-door.owner")
     login = login.strip().lower()
     if not login or len(login) > 200 or login == "tagged-devices":
         return False
     with _WRITE:
         if not p.exists():
+            if not claim:
+                return False
             keystore._write_private(p, login + "\n")
         return hmac.compare_digest(p.read_text().strip().encode(), login.encode())
 
@@ -82,6 +86,12 @@ def page_url(page: str) -> str:
         return f"{page}#door={token_path().read_text().strip()}"
     except OSError:
         return page
+
+
+def sync_token(env_file: pathlib.Path) -> str:
+    """The first device token of this machine's sync service, or "" when sync is not set up."""
+    from governance import synclink
+    return next((t.strip() for t in synclink.read_env(env_file).get("SYNC_TOKENS", "").split(",") if t.strip()), "")
 
 
 def hints() -> dict[str, str]:
@@ -144,7 +154,8 @@ def make_server(port: int = PORT, env_file: pathlib.Path = keystore.DEFAULT_ENV,
                 # comes from Tailscale; this door listens on this machine only, so nobody can reach it except through Tailscale.
                 own = name()
                 same = origin == f"https://{own}" or (not origin and self.command == "GET" and self.headers.get("Sec-Fetch-Site") == "same-origin")
-                if own and host == own and same and self.path == "/keys" and owner_ok(self.headers["Tailscale-User-Login"]):
+                if own and host == own and same and self.path == "/keys" \
+                        and owner_ok(self.headers["Tailscale-User-Login"], claim=not self.headers.get("X-SecuRAX-Quiet")):
                     self.phone = True
                     return f"https://{own}"
                 self._send(403, {"error": "Open this page on your own server, signed in to your private network."})
@@ -204,6 +215,11 @@ def make_server(port: int = PORT, env_file: pathlib.Path = keystore.DEFAULT_ENV,
             """What only the owner's own signed-in phone may do. Every refusal is plain words and never repeats what was sent."""
             what = doc["do"]
             try:
+                if what == "pair":
+                    key = sync_token(env_file)
+                    if not key:
+                        return self._send(404, {"error": "Sync is not set up on this machine yet."}, origin)
+                    return self._send(200, {"key": key, "user": "me"}, origin)
                 if what == "add":
                     n, v = str(doc.get("name", "")).strip().upper().replace(" ", "_").replace("-", "_"), str(doc.get("value", "")).strip()
                     if n == keystore.BACKUP_KEY or not _KEY.fullmatch(v):

@@ -40,3 +40,21 @@ def test_other_origins_and_other_paths_get_nothing(client):
     assert "access-control-allow-origin" not in r.headers
     r = client.get("/sync/users", headers={"Origin": "capacitor://localhost", "Authorization": f"Bearer {TOKEN}"})
     assert "access-control-allow-origin" not in r.headers
+
+
+def test_the_site_named_by_the_estate_may_sync_with_a_token_and_only_that(client, monkeypatch):
+    import syncsvc.main as m
+    site = "https://site.example.invalid"
+    monkeypatch.setattr(m, "APP_ORIGINS", [*m.APP_ORIGINS, site])
+    ok = client.get("/sync/state?user=me", headers={"Origin": site, "Authorization": f"Bearer {TOKEN}"})
+    assert ok.headers["access-control-allow-origin"] == site
+    assert client.get("/sync/state?user=me", headers={"Origin": site}).status_code == 401
+    assert "access-control-allow-origin" not in client.get("/sync/whoami", headers={"Origin": site}).headers
+
+
+def test_the_estate_names_the_product_site_and_no_wildcard():
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[3]
+    line = next(x for x in (root / "local/compose/docker-compose.yml").read_text().splitlines() if "SYNC_APP_ORIGINS:" in x)
+    host = next(x.split("=", 1)[1].strip().strip('"') for x in (root / "brand.env").read_text().splitlines() if x.startswith("SECOND_HOST_URL="))
+    assert "*" not in line and host.rstrip("/").split("/", 3)[2] in line

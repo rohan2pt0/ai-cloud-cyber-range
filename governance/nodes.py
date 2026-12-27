@@ -28,6 +28,7 @@ import urllib.error
 import urllib.request
 
 import addr
+import config
 import online
 import synclink
 
@@ -134,12 +135,18 @@ def machines(status: dict, answers=None) -> list[dict]:
     return [{"name": n.partition(".")[0], "url": f"https://{n}/", "role": "primary"} for n in out if n.partition(".")[2] == net][:8]
 
 
+def site() -> str:
+    """The public copy's own address (brand.env), so a machine can hand its list to a phone or tablet in one tap; "" when there is none."""
+    s = config.values().get("SECOND_HOST_URL", "").rstrip("/")
+    return s + "/" if s.startswith("https://") else ""
+
+
 def write_machines(status: dict | None = None, path: pathlib.Path = MACHINES) -> list[dict]:
     """Write the list whole or not at all. Off the private network the last good list stays: a blip must not make servers vanish."""
     found = machines(tailnet() if status is None else status, speaks if status is None else None)
     if found:
         tmp = path.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"v": 1, "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "machines": found}), "utf-8")
+        tmp.write_text(json.dumps({"v": 1, "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "site": site(), "machines": found}), "utf-8")
         tmp.chmod(0o644)                     # the web server in its container reads it
         os.replace(tmp, path)
     return found

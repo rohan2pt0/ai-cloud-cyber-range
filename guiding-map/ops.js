@@ -744,8 +744,35 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
     return changed;
   }
+  // A device's first meeting with the copy the others share (owner 2026-12-28: an iPad joined beside the phone that holds everything). "The newest
+  // wins" would be wrong here: a device set up a minute ago is newer than a year of real entries. So a device nobody has filled in yet only
+  // takes, and sends nothing of its example household; when both sides are real, both are kept and the fuller one settles a disagreement.
+  var JOIN = "gm_sync_joining";
+  function syncs(k) { return !gmStaysHere(k) && !/^(gm_sync|osk:|gm_private_|gm_meta|gm_ms_|gm_undo|gm_bk_)/.test(k) && k !== "securax-door-v1"; }
+  function blankHere() { return !window.P || !!window.P.example || localStorage.getItem("sovP") === null; }
+  window.gmFreshPage = function () { location.reload(); };
+  function joinFirst(remote, rmeta) {
+    var m = meta(), blank = blankHere(), mine = [], i, k, a = 0, b = 0;
+    for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (syncs(k)) { mine.push(k); a += localStorage.getItem(k).length; } }
+    Object.keys(remote).forEach(function (r) { if (syncs(r)) b += String(remote[r]).length; });
+    gmSnap("before joining your other devices");
+    mine.forEach(function (r) {
+      if (!own(remote, r)) { if (blank && /^(gm_|sov)/.test(r)) { localStorage.removeItem(r); delete m[r]; } return; }
+      if (blank) { delete m[r]; return; }
+      var here = localStorage.getItem(r), there = String(remote[r]), side = a >= b ? "mine" : "theirs"; if (here === there) return;
+      var both = SXMerge.text("", here, there, side); if (both === null) both = side === "mine" ? here : there;
+      _set(r, both); m[r] = Math.max(nowSrv(), (rmeta[r] || 0) + 1);
+    });
+    localStorage.removeItem(BASE); S_("gm_meta", m); return blank;
+  }
   var lastPull = 0, syncRun = 0;
-  function syncFailed(why) { S_("gm_sync_fails", G("gm_sync_fails", 0) + 1); S_("gm_sync_lastfail", why === 401 || why === 403 ? "rejected" : why ? "server" : "unreachable"); }
+  function syncFailed(why) { S_("gm_sync_fails", G("gm_sync_fails", 0) + 1); S_("gm_sync_lastfail", why === 401 || why === 403 ? "rejected" : why ? "server" : "unreachable");
+    // Chrome and Edge ask once before a public page may talk to a machine on your own network. A "no" looks like a machine that is off: say which.
+    if (!why && gmStatic() && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "local-network-access" }).then(function (p) {
+      if (p.state !== "denied") return; S_("gm_sync_lastfail", "blocked");
+      if (G(JOIN, 0) && window.gmToast) gmToast("This browser is blocking your own machine. Tap the icon beside the address, then Permissions, and allow Local network access.");
+    }).catch(function () {});
+  }
   // Read, merge, save. The save says which copy was read; if another device saved in between, the server refuses it and we read again, so
   // no device can write over work it has not seen (2026-12-26: two devices syncing in the same second could lose a goal). Only the newest
   // run counts: a slow answer from an earlier one is old news.
@@ -762,13 +789,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (!r || !r.ok) return syncFailed(r ? r.status || 500 : 0);   // never save over a copy we could not read
       return r.json().then(function (body) {
         if (run !== syncRun) return;
-        mergeRemote((body && body.payload) || {}, (body && body.meta) || {});
+        var took = false, first = !!G(JOIN, 0), theirs = (body && body.payload) || {}, when = (body && body.meta) || {};
+        if (first) took = joinFirst(theirs, when);
+        mergeRemote(theirs, when);
+        if (first) { localStorage.removeItem(JOIN); if (took) { S_("gm_sync_last", ymd() + " " + new Date().toTimeString().slice(0, 5)); setTimeout(function () { gmFreshPage(); }, 400); return; } }
         gmPush(body && body.version, run, again);
       });
     }).catch(function (e) { console.log("[sync]", e.message); });
   };
   window.gmPush = function (seen, run, again) {
     var c = cfg(); if (!c || !c.url || !c.key) return;
+    if (G(JOIN, 0) && blankHere()) return;   // nothing of the person's here yet: wait for the device that has it
     var blob = {}, m = meta();
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
@@ -786,7 +817,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         // reachable but refused us" (a real token/permission problem worth your attention).
         if (!r || !r.ok) return syncFailed(r && r.status || 500);
         S_("gm_sync_last", ymd() + " " + new Date().toTimeString().slice(0, 5));
-        gmPersonalFeedPublish();
+        gmPersonalFeedPublish(); localStorage.removeItem(JOIN);
         S_("gm_sync_fails", 0); S_("gm_sync_lastfail", ""); gmTouch("Synced (a copy went to the laptop)", "your estate");
         // The estate keeps a snapshot of the merged state for every day (so nobody has to remember to export a backup).
         return r.json().then(function (j) {
@@ -907,7 +938,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (cur && String(cur.url).replace(/\/+$/, "") === o.url.replace(/\/+$/, "") && cur.key === o.key && cur.user === user) { setTimeout(function () { gmSyncInit(true); }, 50); return true; }
       if (!confirm("Turn on cross-device sync?\n\nYour data will be stored on:\n" + host + "\n\nOnly continue if this link came from your own SecuRAX estate.")) return true;
       if (cfg() && !confirm("This device is already syncing to " + new URL(cfg().url).host + ". Replace it with " + host + "?")) return true;
+      if (!cur || String(cur.url).replace(/\/+$/, "") !== o.url.replace(/\/+$/, "")) S_(JOIN, 1);
       S_("gm_sync_cfg", { url: o.url.replace(/\/+$/, ""), key: o.key, user: user });
+      if (Array.isArray(o.doors)) doorJoin(JSON.stringify(o.doors.slice(0, 8)));   // the person's machines come with it
       alert("Sync is on. Your data will follow you across devices.");
       setTimeout(function () { gmSyncInit(true); renderAll(); }, 50);
     } catch (e) { alert("That setup link could not be read: " + e.message); }
@@ -928,6 +961,20 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         S_("gm_sync_cfg", { url: location.origin + "/sync", key: "access", user: w.user.slice(0, 256), access: true, email: String(w.email || "").slice(0, 256) });
         gmTouch("Paired by your sign-in", w.email || "your estate");
         gmSyncInit(true); if (window.renderAll) renderAll();
+        return true;
+      }).catch(function () { return false; });
+  };
+  // On your own machine's private address: the machine knows its owner by the name Tailscale puts on the request, and hands the pairing to the
+  // owner only (governance/keys_door.py). The data can only go back to the machine this page came from. A machine nobody owns yet refuses:
+  // opening a page must never make someone the owner.
+  window.gmHomePair = function () {
+    if (cfg() || location.protocol !== "https:" || !/\.ts\.net$/i.test(location.hostname) || typeof fetch === "undefined") return Promise.resolve(false);
+    return fetch("/keys", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-SecuRAX-Quiet": "1" }, body: '{"do":"pair"}' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (w) {
+        if (!w || typeof w.key !== "string" || !w.key || cfg()) return false;
+        S_(JOIN, 1); S_("gm_sync_cfg", { url: location.origin + "/sync", key: w.key, user: String(w.user || "me").slice(0, 256) });
+        gmTouch("Joined your other devices", "your own machine"); gmSyncInit(true); if (window.renderAll) renderAll();
         return true;
       }).catch(function () { return false; });
   };
@@ -8081,6 +8128,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // Only a genuine refusal (the estate is up but rejected us: a token/permission problem) is red.
       if (fails >= 3 && lastfail === "rejected") row(false, "Sync is being refused",
         "Your estate is reachable but rejected the last pushes \u2014 a device token or permission problem, not an outage. Re-pair this device from the link in ./securax sync-link. Your data on this device is safe and untouched.");
+      else if (fails && lastfail === "blocked") row(false, "This browser is blocking your own machine",
+        "Your data is safe on this device, but it cannot reach your machine. Tap the icon beside the address, then Permissions, and allow Local network access. Then open the app again.");
       else if (fails >= 3) row(null, "Working offline \u2014 will sync when your estate is reachable",
         "Your SecuRAX estate isn't reachable right now (it may be off, or this device isn't on its Tailscale network). Changes are saved on this device and sync automatically the next time you are on its network. Nothing is lost.");
       else if (idle >= 5) row(false, "No sync push for " + idle + " days",
@@ -9999,7 +10048,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // opens in its no-laptop layout, so the first tap always works; gmAskPing then switches Send on.
     h += '<div id="askStatus" class="info" role="status" style="margin-top:10px;display:flex;align-items:center;gap:7px">' + askStatusHTML("muted", ASK_SAY.checking) + '</div>';
     // A machine this device knows: its own Chat, one tap away. A visit always works; a call from this page the gateway refuses on purpose.
-    var own = gmMachine(); if (own && own !== location.origin) h += '<a class="btn btn-p" id="askOwn" style="display:block;text-align:center;text-decoration:none;margin:10px 0 4px" rel="noopener" href="' + esc(own) + ':10000/">Open your own AI</a>';
+    // So Send takes the question there, and nobody types an address (owner 2026-12-28: "have this added automatically").
 
     // Everything but the question waits under two lines (2026-12-10): More tools (the decision tool, the scan, recent
     // questions) and Connection. Inside More each tool is open, so every action is two taps away at most.
@@ -10031,12 +10080,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<a href="' + estateUrl("flows", 5678) + '" target="_blank" rel="noopener">Automations</a> · '
       + '<a href="' + estateUrl("api", 8080, "/healthz") + '" target="_blank" rel="noopener">Gateway health</a></div></details>';
 
+    if (HOSTED_ORIGIN) h += '<div id="askMine">' + askMineHTML() + '</div><details class="road-col" style="margin-top:10px"><summary>Type an address by hand</summary>';
     h += '<div class="info" style="margin-top:12px">Gateway URL (change only if your estate is on another machine/Tailscale): '
       + '<input id="askGwIn" aria-label="Estate address" value="' + esc(askGw()) + '" style="width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--line,#999);border-radius:8px;background:transparent;color:inherit">'
       + '<button class="btn btn-s" data-gm="gmAskGwSave" style="margin-top:6px">Save</button>'
       + '<div style="margin-top:8px">Gateway key <span style="color:var(--muted)">(only if sign-in is switched on for your estate; stays on this device)</span>: '
       + '<input id="askKeyIn" type="password" autocomplete="off" aria-label="Estate key" value="' + esc(G("gm_ask_key", "")) + '" style="width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--line,#999);border-radius:8px;background:transparent;color:inherit">'
       + '<button class="btn btn-s" data-gm="gmAskKeySave" style="margin-top:6px">Save key</button></div></div>';
+    if (HOSTED_ORIGIN) h += '</details>';
     h += '</div></details>';
     return h + '</div>';
   }
@@ -10109,7 +10160,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmAskReach = function (on) {
     on = on === true;   // not yet known counts as no laptop: Send is never the primary until a model answers
     var sb = document.getElementById("askBtn"); if (sb) sb.className = on ? "sx-b-fill" : "btn btn-s";
-    ["askPromise", "askQ", "askWhoLine", "askBtn", "askStarters"].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = on ? "" : "none"; });
+    var there = !on && !!askOwn(); if (there) { on = true; if (sb) sb.className = "sx-b-fill"; }   // this page may not call it, but Send can take the question there
+    ["askPromise", "askQ", "askWhoLine", "askBtn", "askStarters"].forEach(function (id) { var e = document.getElementById(id); if (e) e.style.display = on && !(there && id === "askWhoLine") ? "" : "none"; });
     var off = document.getElementById("askOff"); if (off) off.style.display = on ? "none" : "";
     // No laptop: the on-device tools open and lead, the decision tool first with its Keep as the one primary; a laptop:
     // they fold away as before (owner 2026-12-02; calm 2026-12-10).
@@ -10143,6 +10195,20 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmMdLite = mdLite;
   window.gmAskKeySave = function () { S_("gm_ask_key", (document.getElementById("askKeyIn").value || "").trim()); renderAll(); };
+  window.gmLeave = function (url) { location.href = url; };
+  // The machines this device knows (command/door.js keeps the list): a server, a laptop, any node. The first opens your AI; all of them show.
+  function askOwn() { var m = HOSTED_ORIGIN && !askGw() ? window.gmMachine() : ""; return m && m !== location.origin ? m : ""; }
+  function askOwnName() { var m = askOwn(); try { return m ? new URL(m).hostname.split(".")[0] : ""; } catch (e) { return ""; } }
+  function askMineHTML() {
+    var list = []; try { list = JSON.parse(localStorage.getItem("securax-door-v1")) || []; } catch (e) { /* none told */ }
+    list = (Array.isArray(list) ? list : []).filter(function (n) { return n && /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net\/$/i.test(n.url); });
+    if (!list.length) return '<div class="info" style="margin-top:8px"><b>No machine on this device yet.</b> On your server or laptop, open All apps and tap Connect this device. It arrives here by itself, with every other machine it knows.</div>'
+      + '<a class="btn btn-s" style="display:inline-flex;align-items:center;min-height:44px;margin-top:8px;text-decoration:none" href="../command/">See your machines</a>';
+    return '<div class="info" style="margin-top:8px"><b>Connected by itself.</b> Nothing to type.</div>' + list.map(function (n) {
+      return '<div class="road-i" style="display:flex;align-items:center;gap:10px"><b style="flex:1">' + esc(n.name) + '</b><a class="btn btn-s" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none" rel="noopener" href="' + esc(n.url.replace(/\/$/, "")) + ':10000/">Open its AI</a></div>'; }).join("");
+  }
+  // A machine that arrives while Ask is open shows at once, and a half-typed question stays.
+  window.addEventListener("storage", function (e) { if (e.key !== "securax-door-v1" || !HOSTED_ORIGIN) return; var b = document.getElementById("askMine"); if (b) { b.innerHTML = askMineHTML(); window.gmAskPing(); } });
   window.gmAskGwSave = function () { var v = (document.getElementById("askGwIn").value || "").trim(); if (v) S_("gm_ask_gw", v); renderAll(); };
   // "Set up once" opens the one Connection fold and brings it into view.
   window.gmAskShowConn = function () {
@@ -10181,7 +10247,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       .catch(function () {
         done = true;
         window.gmAskReach(false);
-        el.innerHTML = askStatusHTML("muted", document.getElementById("askOwn") ? "Your own AI opens on your machine. These work right here:" : ASK_SAY.off);
+        el.innerHTML = askStatusHTML("muted", askOwn() ? "Send opens your own AI on " + esc(askOwnName()) + ", with your question in it." : ASK_SAY.off);
       });
   };
   // An Ask error as an alert (premium.alerts): what happened as the title, why and the next step as the body.
@@ -10195,6 +10261,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmAsk = function () {
     var q = (document.getElementById("askQ").value || "").trim(); if (!q) return;
+    var there = askOwn();
+    if (there) { gmAskRemember(q); gmTouch("A question went to your own AI", askOwnName()); window.gmLeave(there + ":10000/?q=" + encodeURIComponent(q.slice(0, 4000))); return; }
     var out = document.getElementById("askOut"); out.style.display = "block"; out.className = "info ask-md"; out.textContent = "Thinking… (your local model)";
     var askBtn = document.querySelector('[data-gm="gmAsk"]');
     if (askBtn && window.MutationObserver) {                      // busy until the answer (or a plain-words error) arrives
@@ -17488,7 +17556,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     gmMoveInit();
     gmEstateProbe();
     gmSyncInit();
-    gmAccessPair();
+    gmAccessPair(); gmHomePair();
     gmOdSync();
     } finally { window.renderAll = drawn; }
     // The daily OneDrive backup takes itself (the old text said "automatically" but it only ran on a button press)

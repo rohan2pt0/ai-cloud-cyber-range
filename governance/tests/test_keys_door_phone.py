@@ -58,6 +58,25 @@ def test_nobody_else_gets_in(ask):
     assert ask({"do": "copy"}, Content_Type="text/plain")[0] == 415
 
 
+def test_the_owners_new_device_gets_the_sync_pairing_and_nobody_else_does(ask, tmp_path):
+    assert ask({"do": "pair"})[0] == 404                                                        # sync is not set up; and this tap made ME the owner
+    (tmp_path / ".env").write_text("SYNC_TOKENS=fake-device-token,second\n")
+    assert ask({"do": "pair"}) == (200, {"key": "fake-device-token", "user": "me"})
+    assert ask({"do": "pair"}, X_SecuRAX_Quiet="1")[0] == 200
+    for bad in ({"Tailscale_User_Login": "someone@example.test"}, {"Tailscale_User_Login": "tagged-devices"}, {"Tailscale_User_Login": None},
+                {"Origin": "https://securax.pages.dev"}, {"Origin": None}, {"Host": "evil.example"}):
+        code, body = ask({"do": "pair"}, **bad)
+        assert code == 403 and "fake-device-token" not in json.dumps(body)
+    assert "fake-device-token" not in json.dumps(ask()[1])                                       # the overview never lists it
+
+
+def test_a_page_that_asks_by_itself_never_makes_an_owner(ask, tmp_path):
+    (tmp_path / ".env").write_text("SYNC_TOKENS=fake-device-token\n")
+    assert ask({"do": "pair"}, X_SecuRAX_Quiet="1", Tailscale_User_Login="visitor@example.test")[0] == 403
+    assert ask({"do": "pair"})[0] == 200                                                        # the real owner can still be first
+    assert ask({"do": "pair"}, X_SecuRAX_Quiet="1", Tailscale_User_Login="visitor@example.test")[0] == 403
+
+
 def test_codes_are_made_once_proved_and_never_replaced_by_accident(ask):
     ask({"do": "add", "name": "GEMINI_API_KEY", "value": SECRET})
     assert ask()[1]["breakglass"]["state"] == "none"

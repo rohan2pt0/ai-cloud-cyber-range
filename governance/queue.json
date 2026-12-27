@@ -2,6 +2,14 @@
   "about": "Deferred asks (governance/backlog.py, doc 103): anything the owner asked for that was not finished in the session that heard it, in our own words, with a due date and the next step. A session can end at any time; this file is in git, so the next session, the weekly backlog issue and ./securax backlog all see it. Close an item by setting state to done and naming where it was finished. Replanned 2026-11-24 (docs/specs/queue-plan-2026-11.md): rre is risk x reach / effort (1-5 each), gate pins a hard gate first, needs owner marks an ask only the owner can finish, and horizon (2027-Q1, 2027-Q2, later) replaces a day date, with due set to that period's last day. Never put personal data, employer or bank names, or pasted document text here: the repository is public.",
   "items": [
     {
+      "id": "own-front-door",
+      "ask": "Owner 2026-12-28: installing the private-network app on every device is a pain, and it is a single point of failure; something built in and sovereign, just in case",
+      "added": "2026-12-28",
+      "due": "2027-01-10",
+      "state": "open",
+      "next": "Needs the owner's yes first (it opens a web port on the server). A second road beside the private network, never instead of it on day one: the server's own HTTPS address, a passkey as the only sign-in, nothing to install. Slices: 1. threat model and design; 2. the passkey door in front of the edge (everything refused until signed in; sessions short, revocable per device; rate limits); 3. the vault and SSH stay off it; 4. the app tries both roads and uses the one that answers; 5. a drill with the private network switched off. A self-hosted coordination server was considered: it removes the company, not the app on each device. The tunnel of doc 85 stays the fallback."
+    },
+    {
       "id": "no-html-in-svg",
       "ask": "Owner 2026-12-07: permanent fix so iPad and iPhone faults are caught before he sees them (the flag drifted on iPad: WebKit bug 23113, foreignObject ignores the SVG scale)",
       "added": "2026-12-07",

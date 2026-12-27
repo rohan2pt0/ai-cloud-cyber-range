@@ -151,6 +151,8 @@ This list is generated from [`features.json`](features.json); the Command Center
 
 - All apps no longer crashes a phone
 - A machine you added never looks gone
+- Ask connects by itself
+- A new tablet or phone gets your data with one tap
 - A request can say where its AI may run
 - Life OS tickets are signed by a key that never leaves the device
 

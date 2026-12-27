@@ -179,6 +179,7 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
   <div class="col">
   <h2>Open</h2>
   <div class="grid" id="apps"></div>
+  <p id="connect" hidden style="margin:14px 0 0"><a class="btn" id="connectGo" style="display:inline-flex;align-items:center;min-height:44px" rel="noopener">Connect this device</a> <span class="d" id="connectSay"></span></p>
 
   <details class="fold" id="more">
     <summary>More (6)</summary>
@@ -505,6 +506,27 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
       .then(function(j){document.getElementById("ver").textContent=j.build||("v"+(j.version||"?"));})
       .catch(function(){var e=document.getElementById("ver"); if(e) e.textContent = PHONE ? "hosted" : "offline";});
   }
+  // One tap hands every machine this one knows to the public copy on this device (owner 2026-12-28: a server, a laptop or any node, nothing to
+  // type). The list travels after the #, which no server sees, and the page there shows it and asks before it keeps anything.
+  if(TS) fetch("/_machines.json",{cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(j){
+    var m = (j && j.v === 1 && j.machines || []).slice(0, 8), me = location.origin + "/", site = j && j.site || "";
+    if(!/^https:\/\/[a-z0-9.-]+\/$/i.test(site)) return;
+    if(!m.some(function(x){ return x.url === me; })) m.unshift({name: location.hostname.split(".")[0], url: me, role: "primary"});
+    var b = ""; new TextEncoder().encode(JSON.stringify(m.map(function(x){ return {name: x.name, url: x.url, role: x.role}; }))).forEach(function(c){ b += String.fromCharCode(c); });
+    document.getElementById("connectGo").href = site + "command/#n=" + btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    setText("connectSay", "Your Life OS here gets " + (m.length === 1 ? "this machine" : "your " + m.length + " machines") + " and the same data as your other devices.");
+    // The machine gives its sync pairing to its owner alone (governance/keys_door.py). Refused, or no vault here: the link above still adds the machines.
+    document.getElementById("connectGo").onclick = function(ev){
+      ev.preventDefault(); var plain = this.href;
+      fetch("/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:'{"do":"pair"}'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(w){
+        if(!w || !w.key){ location.href = plain; return; }
+        var o = {url: location.origin + "/sync", key: w.key, user: w.user, doors: m.map(function(x){ return {name: x.name, url: x.url, role: x.role}; })};
+        location.href = site + "app/#sync=" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      });
+    };
+    document.getElementById("connect").hidden = false;
+    if(location.hash === "#connect") document.getElementById("connect").scrollIntoView({block:"center"});
+  });
   // "Everything SecuRAX can do": generated from features.json (tools/features_sync.py), so a new feature appears here by itself.
   var F = (typeof window !== "undefined" && window.SECURAX_FEATURES) || null, LT = {green:"built and proven", amber:"partly built", red:"not built yet"};
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return "&#"+c.charCodeAt(0)+";"; }); }
