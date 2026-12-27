@@ -55,6 +55,22 @@
     return q ? { node: q, tier: "standby" } : { node: null, tier: null };
   }
 
+  // One machine you trust may introduce the others, so nobody types an address twice. It may only name machines on ITS OWN private
+  // network (the same tailnet name), never an address from outside, so a machine that goes bad cannot send you to a look-alike site.
+  function network(url) { var h = new URL(url).hostname, m = /^[a-z0-9-]+\.([a-z0-9-]+\.ts\.net)$/i.exec(h); return m ? m[1].toLowerCase() : ""; }
+  function learn(nodes, from, found, removed) {
+    var net = network(from.url), off = {};
+    (Array.isArray(removed) ? removed : []).forEach(function (u) { off[u] = 1; });
+    if (!net) return nodes;
+    return sanitizeList(nodes.concat(sanitizeList(found).filter(function (n) { return n.url.indexOf("https:") === 0 && network(n.url) === net && !off[n.url]; })));
+  }
+  // Where the parts live on a machine: Chat has its own port on the private network, its own name everywhere else.
+  function parts(n) {
+    var u = new URL(n.url), hub = /^(beta-)?hub\.(.+)$/i.exec(u.hostname);
+    return { center: n.url + "hub.html", health: n.url + "portal/cockpit.html",
+             chat: network(n.url) ? "https://" + u.hostname + ":10000/" : hub ? u.protocol + "//" + (hub[1] || "") + "chat." + hub[2] + "/" : "" };
+  }
+
   function b64uEncode(str) {
     var bytes = new TextEncoder().encode(str), bin = "";
     for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
@@ -80,5 +96,5 @@
   }
 
   return { MAX_NODES: MAX_NODES, cleanUrl: cleanUrl, validateNode: validateNode, sanitizeList: sanitizeList,
-           pickBest: pickBest, encodeSetup: encodeSetup, parseSetup: parseSetup };
+           pickBest: pickBest, network: network, learn: learn, parts: parts, encodeSetup: encodeSetup, parseSetup: parseSetup };
 });

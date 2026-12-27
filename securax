@@ -1655,6 +1655,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     [ -n "$NAME" ] && echo "  ✔ Tailscale is on: $NAME" || echo "  ⚠ Tailscale is installed but not signed in (open the Tailscale app and sign in)"
     if [ "${2:-}" = "--apply" ]; then
       "$TSX" serve --bg "$APP_TO" && "$TSX" serve --bg --https=10000 "$CHAT_TO" && echo "  ✔ published to your tailnet only (never 'funnel')"
+      python3 "$ROOT/governance/nodes.py" list-machines || true      # your devices find this machine by itself (doc 131)
     else
       C "Publish to your own devices (Windows PowerShell, or here with  ./securax phones --apply):"
       echo "    tailscale serve --bg $APP_TO"; echo "    tailscale serve --bg --https=10000 $CHAT_TO"

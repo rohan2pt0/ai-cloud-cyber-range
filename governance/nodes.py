@@ -7,6 +7,8 @@
                                         sync with another node (its /sync address and one of its tokens; --pull-only for a beta node:
                                         it takes from that node and never sends back)
     ./securax nodes remove URL          stop syncing with it (both keep their data)
+    ./securax nodes list-machines       write the list of your servers that this machine can see (portal/machines.json), so your
+                                        devices find a new server by themselves (doc 131); it runs every 10 minutes on its own
 
 A node is any machine running the estate: this laptop, a VPS, a Mac mini, a cloud or private-cloud instance. Nodes reach each other
 privately over Tailscale (doc 58), through the same address the phones use, so nothing new is opened to the internet. Every node
@@ -15,7 +17,12 @@ local/compose/.env (mode 600). Standard library only. Exit codes: 0 done, 1 the 
 """
 from __future__ import annotations
 
+import datetime
 import json
+import os
+import pathlib
+import shutil
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -49,6 +56,43 @@ def get(url: str, tok: str, timeout: float = 10):
         return 0, None
 
 
+MACHINES = pathlib.Path(__file__).resolve().parents[1] / "portal" / "machines.json"
+SERVER_TAG = "tag:server"                    # only a machine an administrator tagged as a server is ever announced: never a phone or a person's laptop
+
+
+def tailnet() -> dict:
+    """What this machine sees on its private network; {} when it is not on one."""
+    for exe in ("tailscale.exe", "/mnt/c/Program Files/Tailscale/tailscale.exe", "tailscale"):
+        if shutil.which(exe) or pathlib.Path(exe).is_file():
+            try:
+                return json.loads(subprocess.run([exe, "status", "--json"], capture_output=True, text=True, timeout=10).stdout)
+            except (OSError, ValueError, subprocess.SubprocessError):
+                return {}
+    return {}
+
+
+def machines(status: dict) -> list[dict]:
+    """This machine and every other server on the same private network, as the machines page reads them. Names and addresses only."""
+    own = str((status.get("Self") or {}).get("DNSName", "")).rstrip(".").lower()
+    net = own.partition(".")[2]
+    if not net.endswith(".ts.net"):
+        return []
+    out = [own] + sorted({str(p.get("DNSName", "")).rstrip(".").lower() for p in (status.get("Peer") or {}).values()
+                          if SERVER_TAG in (p.get("Tags") or [])} - {own, ""})
+    return [{"name": n.partition(".")[0], "url": f"https://{n}/", "role": "primary"} for n in out if n.partition(".")[2] == net][:8]
+
+
+def write_machines(status: dict | None = None, path: pathlib.Path = MACHINES) -> list[dict]:
+    """Write the list whole or not at all. Off the private network the last good list stays: a blip must not make servers vanish."""
+    found = machines(tailnet() if status is None else status)
+    if found:
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"v": 1, "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "machines": found}), "utf-8")
+        tmp.chmod(0o644)                     # the web server in its container reads it
+        os.replace(tmp, path)
+    return found
+
+
 def main(argv: list[str] | None = None, say=print, fetch=get) -> int:
     argv = sys.argv[1:] if argv is None else argv
     cmd = argv[0] if argv else "status"
@@ -67,6 +111,10 @@ def main(argv: list[str] | None = None, say=print, fetch=get) -> int:
             state = ("✔ in step" if p.get("ok") else "✗ " + p.get("error", "")) if p else "· not tried yet"
             say(f"  {state:<40} {url}{mode}" + (f"   (last {p['at']}, pulled {p['pulled']}, sent {p['pushed']})" if p.get("ok") else ""))
         return 0 if all(last.get(u, {}).get("ok") for u, *_ in items) else 1
+    if cmd == "list-machines":
+        found = write_machines()
+        say(f"Your devices can now find: {', '.join(m['name'] for m in found)}" if found else "This machine is not on a private network yet, so there is nothing to announce.")
+        return 0
     if cmd == "invite":
         name, tok = synclink.tailscale_name(), token()
         if not tok:

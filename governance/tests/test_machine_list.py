@@ -1,0 +1,74 @@
+"""A new server appears on the person's devices by itself (owner 2026-12-27): one machine they trust names the others. Held here: what is
+announced (servers on the same private network, never a phone), who may read it, what a device accepts from it, and that a blip never
+empties it. No network, invented names."""
+import json
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "governance"))
+import nodes  # noqa: E402
+
+NET = "tail0000.ts.net"
+STATUS = {"Self": {"DNSName": f"server-1.{NET}.", "Tags": ["tag:server"]},
+          "Peer": {"a": {"DNSName": f"server-2.{NET}.", "Tags": ["tag:server"]},
+                   "b": {"DNSName": f"my-phone.{NET}."},
+                   "c": {"DNSName": "elsewhere.tail9999.ts.net.", "Tags": ["tag:server"]},
+                   "d": {"DNSName": f"runner.{NET}.", "Tags": ["tag:check"]}}}
+
+
+def test_only_servers_on_this_private_network_are_announced():
+    assert [m["name"] for m in nodes.machines(STATUS)] == ["server-1", "server-2"]
+    assert nodes.machines(STATUS)[1] == {"name": "server-2", "url": f"https://server-2.{NET}/", "role": "primary"}
+    assert nodes.machines({}) == [] and nodes.machines({"Self": {"DNSName": "laptop.local."}}) == []
+
+
+def test_a_blip_never_empties_the_list(tmp_path):
+    f = tmp_path / "machines.json"
+    nodes.write_machines(STATUS, f)
+    good = f.read_text("utf-8")
+    assert json.loads(good)["v"] == 1 and (f.stat().st_mode & 0o777) == 0o644
+    assert nodes.write_machines({}, f) == [] and f.read_text("utf-8") == good
+
+
+def test_the_schedule_and_the_first_publish_both_write_it():
+    jobs = {j["id"]: j for j in json.loads((ROOT / "routines" / "jobs.json").read_text("utf-8"))}
+    assert jobs["machine-list"]["command"] == ["./securax", "nodes", "list-machines"] and jobs["machine-list"]["enabled"]
+    assert 'nodes.py" list-machines' in (ROOT / "securax").read_text("utf-8")
+    assert "portal/machines.json" in (ROOT / ".gitignore").read_text("utf-8")
+
+
+def test_only_a_named_person_and_only_the_product_site_may_read_it():
+    conf = (ROOT / "local" / "compose" / "guiding-map.conf").read_text("utf-8")
+    block = re.search(r"location = /_machines\.json \{(.*?)\n    \}", conf, re.S).group(1)
+    assert 'if ($http_tailscale_user_login = "") { return 404; }' in block
+    assert "Access-Control-Allow-Origin $gm_site" in block and '"*"' not in block and "no-store" in block
+    site = re.search(r"^SECOND_HOST_URL=(\S+)", (ROOT / "brand.env").read_text("utf-8"), re.M).group(1).rstrip("/")
+    assert re.search(r"map \$http_origin \$gm_site \{([^}]*)\}", conf).group(1).split() == ["default", '"";', f'"{site}"', "$http_origin;"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is needed to run the door's logic")
+def test_a_machine_may_only_introduce_its_own_neighbours():
+    js = """const L=require(%s);
+      const me={name:'server-1',url:'https://server-1.tail0000.ts.net/',role:'primary'}, n=u=>({name:'x',url:u});
+      const names=(from,found,off)=>L.learn([from],from,found,off).map(x=>x.url);
+      console.log(JSON.stringify({
+        ok: names(me,[me,n('https://server-2.tail0000.ts.net/')]),
+        evil: names(me,[n('https://evil.example/'),n('https://server-2.tail9999.ts.net/'),n('https://tail0000.ts.net.evil.example/'),
+                        n('https://a.b.tail0000.ts.net/'),n('javascript:alert(1)'),n('http://server-2.tail0000.ts.net/'),null,'x']),
+        removed: names(me,[n('https://server-2.tail0000.ts.net/')],['https://server-2.tail0000.ts.net/']),
+        outside: names({name:'c',url:'https://c.example/',role:'primary'},[n('https://server-2.tail0000.ts.net/')]),
+        junk: names(me,'nonsense'),
+        parts: L.parts(me), named: L.parts(n('https://hub.example.org/')).chat, other: L.parts(n('https://c.example/')).chat}))""" % json.dumps(
+        str(ROOT / "guiding-map" / "command" / "door-logic.js"))
+    r = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30, check=True).stdout)
+    one = ["https://server-1.tail0000.ts.net/"]
+    assert r["ok"] == one + ["https://server-2.tail0000.ts.net/"]
+    assert r["evil"] == r["removed"] == r["junk"] == one and r["outside"] == ["https://c.example/"]
+    assert r["parts"]["chat"] == "https://server-1.tail0000.ts.net:10000/" and r["parts"]["health"].endswith("/portal/cockpit.html")
+    assert r["named"] == "https://chat.example.org/" and r["other"] == ""

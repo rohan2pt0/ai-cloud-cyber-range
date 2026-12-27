@@ -1,0 +1,1 @@
+**Your machines find you:** open one server once and every other server on your private network appears on the Command Center by itself; Chat and Health switch on the moment a machine answers. Both pages now use calm grouped rows with one button.
