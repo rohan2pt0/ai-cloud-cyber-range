@@ -20,7 +20,7 @@ step() {                                      # step NAME COMMAND...: run it, ke
   STEPS="$STEPS${STEPS:+,}\"$n\":\"$s\""; echo "   $s" | tee -a "$LOG"
 }
 as_securax() { sudo -iu securax bash -lc "cd ~/securax && $1"; }
-wait_for() { local i; for i in $(seq 1 90); do curl -fsSk -m 4 -o /dev/null "$1" && return 0; sleep 4; done; return 1; }
+wait_for() { local i; for i in $(seq 1 90); do curl -fsk -m 4 -o /dev/null "$1" && return 0; sleep 4; done; return 1; }
 estate() {
   local f; f="$(mktemp /tmp/install.XXXXXX.sh)"
   curl -fsSL --retry 5 "https://raw.githubusercontent.com/$SECURAX_REPO/main/install.sh" -o "$f" && SECURAX_REPO="$SECURAX_REPO" bash "$f" --server; local rc=$?; rm -f "$f"; return $rc
@@ -34,9 +34,11 @@ network() {                                   # Tailscale from its own signed re
   tailscale up --auth-key="$TS_AUTHKEY" --hostname="$NODE" --ssh && as_securax "./securax phones --apply"
 }
 step estate estate
-step gateway wait_for http://127.0.0.1:8080/healthz
-step home wait_for http://127.0.0.1:8088/
-step backup as_securax "./securax protect --yes"
+if [ $FAILED = 0 ]; then                      # nothing to wait for when the estate itself did not install: the log says why
+  step gateway wait_for http://127.0.0.1:8080/healthz
+  step home wait_for http://127.0.0.1:8088/
+  step backup as_securax "./securax protect --yes"
+fi
 step network network
 unset TS_AUTHKEY
 printf '{"node":"%s","ready":%s,"steps":{%s},"at":"%s"}\n' "$NODE" "$([ $FAILED = 0 ] && echo true || echo false)" "$STEPS" "$(date -u +%FT%TZ)" > "$OUT/first-boot.json"

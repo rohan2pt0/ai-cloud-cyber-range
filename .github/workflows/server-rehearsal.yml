@@ -20,6 +20,6 @@ jobs:
         run: sudo SECURAX_REPO="$GITHUB_REPOSITORY" bash infra/server/first-boot.sh
       - name: What the first boot said
         if: always()
-        run: sudo tail -n 60 /var/lib/securax/first-boot.log
+        run: sudo grep -vE "Pull|Download|Extract|Waiting|Verifying|^\(Reading|^ *$" /var/lib/securax/first-boot.log | tail -n 120
       - name: Break it on purpose
         run: sudo bash infra/server/drill.sh
