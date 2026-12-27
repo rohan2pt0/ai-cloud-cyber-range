@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+/* The studio's camera: turns a page of ours into a video file, one exact frame at a time, with its score. No editing program and no service.
+   The page must answer window.SXStory = { secs, ready(), still(seconds) } when opened with ?export (guiding-map/story.html does).
+
+     node tools/studio_render.js PAGE_URL SCORE.mp3 OUT.mp4 [tall|wide] [--fps 30] [--secs 72] [--jobs 3]
+   Needs: node with playwright, and ffmpeg. A frame is a pure function of its time, so several cameras share the work and the parts join without a seam. */
+"use strict";
+const { chromium } = require("playwright"), { spawn, spawnSync } = require("child_process"), fs = require("fs"), os = require("os"), path = require("path");
+const [url, score, out, form = "tall"] = process.argv.slice(2).filter((a, i, l) => !a.startsWith("--") && !(l[i - 1] || "").startsWith("--"));
+if (!out) { console.log(fs.readFileSync(__filename, "utf8").split("*/")[0].split("/*")[1]); process.exit(2); }
+const opt = (n, d) => { const i = process.argv.indexOf("--" + n); return i < 0 ? d : +process.argv[i + 1]; };
+const FPS = opt("fps", 30), JOBS = opt("jobs", 3), tall = form !== "wide", size = tall ? { width: 432, height: 768 } : { width: 1280, height: 720 }, dpr = tall ? 2.5 : 1.5;
+const run = (args) => { const r = spawnSync("ffmpeg", ["-v", "error", "-y", ...args], { stdio: "inherit" }); if (r.status) process.exit(r.status || 1); };
+async function camera(browser, from, to, file) {
+  const page = await browser.newPage({ viewport: size, deviceScaleFactor: dpr });
+  page.on("pageerror", (e) => { console.error("page error:", e.message); process.exitCode = 1; });
+  await page.goto(url + (url.includes("?") ? "&" : "?") + "export"); await page.evaluate(() => Promise.all([SXStory.ready(), document.fonts.ready]));
+  const film = spawn("ffmpeg", ["-v", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-r", String(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p", file], { stdio: ["pipe", "inherit", "inherit"] });
+  const done = new Promise((ok) => film.on("close", ok));
+  for (let i = from; i < to; i++) {
+    await page.evaluate((t) => SXStory.still(t), i / FPS);
+    if (!film.stdin.write(await page.screenshot({ type: "jpeg", quality: 96 }))) await new Promise((ok) => film.stdin.once("drain", ok));
+    if ((i - from) % 150 === 0) console.log(path.basename(file), i - from, "of", to - from);
+  }
+  film.stdin.end(); await done; await page.close();
+}
+(async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "studio-")), args = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
+  const probe = await chromium.launch({ args }), p = await probe.newPage(); await p.goto(url); const secs = opt("secs", await p.evaluate(() => SXStory.secs)); await probe.close();
+  const n = Math.round(secs * FPS), parts = [], work = [];
+  for (let j = 0; j < JOBS; j++) { const f = path.join(dir, "part" + j + ".mp4"); parts.push(f); work.push(chromium.launch({ args }).then(async (b) => { await camera(b, Math.round(n * j / JOBS), Math.round(n * (j + 1) / JOBS), f); await b.close(); })); }
+  await Promise.all(work);
+  fs.writeFileSync(path.join(dir, "list.txt"), parts.map((f) => "file '" + f + "'").join("\n"));
+  run(["-f", "concat", "-safe", "0", "-i", path.join(dir, "list.txt"), "-i", score, "-map", "0:v", "-map", "1:a", "-vf", `fade=t=in:st=0:d=0.6,fade=t=out:st=${(secs - 1.6).toFixed(2)}:d=1.6`, "-c:v", "libx264", "-profile:v", "high", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-t", String(secs), "-movflags", "+faststart", out]);
+  parts.concat(path.join(dir, "list.txt")).forEach((f) => fs.unlinkSync(f)); fs.rmdirSync(dir);
+  console.log("made", out, (fs.statSync(out).size / 1e6).toFixed(1) + " MB");
+})();

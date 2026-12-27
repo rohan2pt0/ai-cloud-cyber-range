@@ -40,6 +40,6 @@ Parts of SecuRAX made by someone else, with their licences. Each licence text tr
 
 ## The opening's score (guiding-map/first-light.mp3)
 
-Notes and mix are ours (`tools/first_light_score.py`). The recorded instruments are from the MuseScore_General SoundFont, © 2018-2021
+Notes and mix are ours (`tools/first_light_score.py`, and `tools/story_score.py` for `guiding-map/story/score.mp3`). The recorded instruments are from the MuseScore_General SoundFont, © 2018-2021
 S. Christian Collins, an adaptation of FluidR3 Mono (© 2014-2017 Michael Cowgill) and Fluid (R3) GM (© 2000-2002, 2008 Frank Wen), under
 the MIT licence, with some parts in the public domain or CC0, the Splendid grand piano among them. The SoundFont itself is not shipped.

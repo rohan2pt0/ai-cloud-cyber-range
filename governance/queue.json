@@ -5846,6 +5846,14 @@
    "due": "2027-01-31",
    "state": "open",
    "next": "Slice 1: governance/desks.py and desks.json (a desk for each job: duties, what it may do alone, what needs a yes, handbook, measures; ./securax desks). Slice 2: the Command Center shows the desks and opens each one's dashboards; private links live only on the device or in vault/. Slice 3 (strong tier): sign-in and roles through one-door, so a person sees only their desk, every approval is audited, and one switch removes access the day they leave"
+  },
+  {
+   "id": "creative-studio",
+   "ask": "Owner, 2026-12-27: a creative studio engine of our own, built a little with every job, with no outside tool that can stop us",
+   "added": "2026-12-27",
+   "due": "2027-02-15",
+   "state": "open",
+   "next": "Done: picture, score and camera (governance/rails.json), used by the film under Help. Next slice: ./securax studio make SCENES.json: a small file of scenes (words, shape, colour, mood) gives the page, the score and the phone, wide and square videos; then subtitles in every language we hold; then one licensed open voice. First users: the launch clips of the marketing engine and the next product's film"
   }
  ]
 }
