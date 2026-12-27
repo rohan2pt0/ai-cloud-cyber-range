@@ -20,11 +20,14 @@ Standard library only.
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import os
 import pathlib
+import re
 import shutil
+import struct
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -79,6 +82,61 @@ def _copy(src_dir: pathlib.Path, dst: pathlib.Path, files: list[str], dirs: list
     return missing
 
 
+STATIC = '<meta name="securax-host" content="static">'   # tells a page that no machine of ours is behind this address, so it does not ask for one
+SPLIT_FROM = 400_000                                      # an inline script larger than this goes out as its own file
+
+
+def _words_apart(code: str, folder: pathlib.Path) -> str:
+    """Hindi, Marathi and Gujarati travel inside the one-file app so it reads them with no server. On the web they were a third of what every
+    person fetched, whatever they read: there they become one file each, like the other languages, fetched by the person who reads them."""
+    m, more = re.search(r"window\.GM_I18N\s*=\s*", code), re.search(r"window\.GM_I18N_MORE\s*=\s*(\[[^\]]*\])", code)
+    if not m or not more:
+        return code
+    end = code.index("window.GM_I18N_MORE", m.end())
+    try:
+        words = json.loads(code[m.end():end].rstrip().rstrip(";,"))
+    except ValueError:                                    # written another way by the minifier: nothing is lost, only not lighter
+        return code
+    folder.mkdir(parents=True, exist_ok=True)
+    for lang, doc in words.items():
+        (folder / f"{lang}.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), "utf-8")
+    code = code[:more.start(1)] + json.dumps(sorted({*json.loads(more.group(1)), *words})) + code[more.end(1):]
+    return code[:m.end()] + "{}" + code[len(code[:end].rstrip().rstrip(";,")):]
+
+
+def split(out: pathlib.Path) -> str:
+    """The Life OS is one file on purpose (it opens from a disk, with no server). On the web that one file kept the screen empty until all of it
+    had arrived: 7 seconds on a slow phone (measured 2026-12-27). So the published copy, and only that one, sends its program as a second file
+    named after its content: the page shows at once, the program is kept for good and fetched again only when it changes. Returns its name."""
+    page, worker = out / "app" / "index.html", out / "app" / "sw.js"
+    if not page.is_file():
+        return ""
+    html = page.read_text("utf-8")
+    big = max(re.finditer(r"<script>(.*?)</script>", html, re.S), key=lambda m: len(m.group(1)), default=None)
+    if big is None or len(big.group(1)) < SPLIT_FROM:
+        return ""
+    code = big.group(1).replace("<\\/script", "</script")
+    name = f"ops.{hashlib.sha256(code.encode()).hexdigest()[:12]}.js"
+    for old in (out / "app").glob("ops.*.js"):
+        old.unlink()
+    (out / "app" / name).write_text(code, "utf-8", newline="\n")
+    # An old page can ask for a program the host no longer has, right after a new version: its kept copy goes and the page opens anew, once.
+    lost = ("<script>window.gmOpsLost=function(){try{if(sessionStorage.gmLost)return;sessionStorage.gmLost=1}catch(e){return}"
+            "var go=function(){location.reload()};window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n.indexOf('guiding-map-')===0})"
+            ".map(function(n){return caches.delete(n)}))}).then(go,go):go()};"
+            # the words of the language this device reads, asked for at once, so they are here when the program is
+            "(function(){var l;try{l=JSON.parse(localStorage.getItem('gm_lang'))}catch(e){}l=l||String(navigator.language||'en').slice(0,2).toLowerCase();"
+            f"if({json.dumps(sorted(x.stem for x in (out / 'app' / 'i18n' / 'more').glob('??.json')), separators=(',', ':'))}.indexOf(l)<0)return;"
+            "var k=document.createElement('link');k.rel='preload';k.as='fetch';k.crossOrigin='anonymous';k.href='i18n/more/'+l+'.json';document.head.appendChild(k)})()</script>")
+    html = html[:big.start()] + lost + f'<script src="{name}" onerror="gmOpsLost()"></script>' + html[big.end():]
+    page.write_text(html.replace("</title>", "</title>\n" + f'<link rel="preload" as="script" href="{name}" fetchpriority="low">', 1), "utf-8", newline="\n")
+    if worker.is_file():
+        w = worker.read_text("utf-8")
+        assert w.count('"./hub.html"') == 1, "sw.js no longer lists ./hub.html: the program would not be kept for offline use"
+        worker.write_text(w.replace('"./hub.html"', f'"./{name}","./hub.html"'), "utf-8", newline="\n")
+    return name
+
+
 def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> dict:
     """Copy both apps under `out` and return {"app": [...missing], "vantage": [...missing], "build": {...}}.
     `protect` (what the command does) also minifies and marks the copies; `strict` fails instead of publishing them readable."""
@@ -113,8 +171,18 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
         amap.build(out / "app" / "map.html", info)
     except Exception as e:  # noqa: BLE001 - the apps still publish; the missing page is reported, never silent
         result["app"].append(f"map.html ({e})")
+    icon = (GM / "icon-192.png").read_bytes()                # every page is asked for this name by some browser: one small file instead of an error
+    (out / "favicon.ico").write_bytes(struct.pack("<HHHBBBBHHII", 0, 1, 1, 192, 192, 0, 0, 1, 32, len(icon), 22) + icon)
+    for page in ("index.html", "hub.html"):
+        p = out / "app" / page
+        if p.is_file():
+            p.write_text(p.read_text("utf-8").replace("</title>", "</title>\n" + STATIC, 1), "utf-8", newline="\n")
     if protect:   # before the policy: its hashes must be of the bytes the browser gets
+        page = out / "app" / "index.html"
+        if page.is_file():                                # before the minifier, which writes the words in its own way
+            page.write_text(_words_apart(page.read_text("utf-8"), out / "app" / "i18n" / "more"), "utf-8", newline="\n")
         result["protect"] = pwa_protect.protect(out, info, strict)
+        result["program"] = split(out)
     result["csp"] = pages_csp.stamp_tree(out)   # Pages sends no headers: each page carries its own policy (tools/pages_csp.py)
     return result
 

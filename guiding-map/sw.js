@@ -33,6 +33,11 @@ self.addEventListener("install", e => {
           })
           .catch(() => {})                          // one bad asset must not fail install
       ), Promise.resolve())
+        // the languages this device has read before come along to the new version, so it still opens in them with no signal
+        .then(() => caches.keys()).then(ks => Promise.all(ks.filter(k => k.indexOf("guiding-map-") === 0 && k !== CACHE).map(k => caches.open(k).then(o => o.keys()))))
+        .then(all => [...new Set(all.flat().map(q => q.url).filter(u => /\/i18n\/more\/[a-z]{2}\.json$/.test(u)))]
+          .reduce((before, u) => before.then(() => fetch(u, { credentials: "same-origin" }).then(res => { if (cacheable(res)) return c.put(u, res); }).catch(() => {})), Promise.resolve()))
+        .catch(() => {})
     ).then(() => self.skipWaiting())
   );
 });
@@ -114,6 +119,10 @@ self.addEventListener("fetch", e => {
     })());
     return;
   }
+
+  // The program of a published page is named after its content (tools/pwa_publish.py): the kept copy is always the right one, so it never waits
+  // for a network. One that is neither kept nor on the host is an honest 404: the page then opens anew by itself.
+  if (/\/ops\.[0-9a-f]{12}\.js$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
 
   // The opening film, its pictures and its sound: from the device first, so the sunrise starts at once and never waits for a network. Each
   // build has its own cache, so a new film arrives with a new build.

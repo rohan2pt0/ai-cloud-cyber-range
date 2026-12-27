@@ -898,9 +898,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // Online (doc 85): opened at your own address behind Cloudflare Access, a device asks the estate who signed in and pairs itself.
   // The question goes to the same address that served this app, so the data can only go back where the app came from. Never replaces
   // a sync you set up yourself, and does nothing on localhost, on Tailscale names or without a sign-in (the answer is then 404).
+  // The public site has no machine of ours behind it (the publisher says so in the page): questions only a machine can answer are not asked there.
+  function gmStatic() { return !!document.querySelector('meta[name="securax-host"][content="static"]'); }
   window.gmAccessPair = function () {
     var h = location.hostname;
-    if (cfg() || location.protocol !== "https:" || h === "localhost" || /\.(localhost|ts\.net)$/i.test(h) || typeof fetch === "undefined") return Promise.resolve(false);
+    if (cfg() || location.protocol !== "https:" || h === "localhost" || /\.(localhost|ts\.net)$/i.test(h) || gmStatic() || typeof fetch === "undefined") return Promise.resolve(false);
     return fetch("/sync/whoami", { credentials: "same-origin" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (w) {
@@ -983,7 +985,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   window.gmMoveInit = function () {
     if (gmMoveReceive()) return;
-    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined") return;
+    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined" || gmStatic()) return;
     fetch("estate-home.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j && j.home) gmMoveOffer(String(j.home)); }).catch(function () {});
   };
@@ -7838,7 +7840,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // readable here, saying exactly who it is (a 404, a Pages site or an error page never passes). Nothing is invented.
   var estateUp = false;
   window.gmEstateProbe = function () {
-    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined") return Promise.resolve(false);
+    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined" || gmStatic()) return Promise.resolve(false);
     return fetch(location.origin + "/_door.json", { cache: "no-store", credentials: "omit" })
       .then(function (r) { return r && r.ok ? r.json() : null; })
       .then(function (j) {
@@ -10832,7 +10834,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var _feed = null, _feedTried = false;
   function feedLoad() {
     if (_feedTried) return; _feedTried = true;
-    if (!/^https?:/.test(location.protocol) || typeof fetch !== "function") { _feed = G("gm_estate_feed", null); return; }
+    if (!/^https?:/.test(location.protocol) || typeof fetch !== "function" || gmStatic()) { _feed = G("gm_estate_feed", null); return; }
     fetch("/portal/estate-feed.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) { if (j && Array.isArray(j.items)) { _feed = j; S_("gm_estate_feed", j); renderAll(); } })
@@ -15632,7 +15634,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // Google Keep notes, your life workbooks and documents, as the estate imported them: portal/inbox-import.json, merged once by id
   // (only when served over http/https).
   function ibImport() {
-    if (!(window.fetch && location.protocol.indexOf("http") === 0)) return;
+    if (!(window.fetch && location.protocol.indexOf("http") === 0) || gmStatic()) return;
     fetch("portal/inbox-import.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j || !j.items) return;
       if (j.papers) { try { localStorage.setItem("gm_papers", JSON.stringify(j.papers)); } catch (e) {} }

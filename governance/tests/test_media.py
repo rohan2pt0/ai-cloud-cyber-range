@@ -210,3 +210,29 @@ def test_the_theatre_shows_itself_only_where_the_app_already_is(monkeypatch):
 def test_it_starts_and_stops_with_the_estate():
     cli = (ROOT / "securax").read_text("utf-8")
     assert "media_door start" in cli and "media_door stop;" in cli and "--set-path /watch http://127.0.0.1:8138/watch" in cli
+
+
+def test_it_comes_back_after_a_restart_but_not_after_a_stop(tmp_path):
+    """A reboot of the real server (2026-12-27) brought back every container and neither of these two."""
+    import subprocess
+    cli = (ROOT / "securax").read_text("utf-8")
+    keep = cli[cli.index("doors_keep(){"):cli.index("# vault_backup_key KEYFILE")]
+    assert '[ "${1:-}" != run ] || doors_keep' in cli, "the job that runs every minute looks after them"
+    (tmp_path / ".securax").mkdir()
+
+    def look() -> str:
+        sh = "keys_door(){ echo keys $1; }; media_door(){ echo media $1; }\n" + keep + "\ndoors_keep"
+        return subprocess.run(["bash", "-c", sh], env={"HOME": str(tmp_path), "PATH": "/usr/bin:/bin"}, capture_output=True, text=True, check=True).stdout
+    assert look() == "", "stopped on purpose stays stopped"
+    (tmp_path / ".securax" / "media.pid").write_text("999999\n")
+    assert look() == "media start\n"
+    import os
+    (tmp_path / ".securax" / "media.pid").write_text(f"{os.getpid()}\n")
+    assert look() == "media start\n", "another program that got the same number is not the Theatre"
+    p = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", "governance/media.py", "serve"])
+    try:
+        (tmp_path / ".securax" / "media.pid").write_text(f"{p.pid}\n")
+        assert look() == "", "alive and well is left alone"
+    finally:
+        p.kill()
+        p.wait()

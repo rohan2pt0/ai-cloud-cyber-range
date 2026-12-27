@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SecuRAX — Command Center</title>
+<meta name="description" content="Every SecuRAX app in one place: your AI, your health check, your vault, your Life OS and the documentation.">
+<link rel="icon" href="icon-192.png">
+<script>/* on the public site the page is put together for a phone before it is shown, so nothing jumps; never hidden longer than a second and a half */
+if(document.querySelector('meta[name="securax-host"]')){document.documentElement.classList.add("sx-wait");setTimeout(function(){document.documentElement.classList.remove("sx-wait")},1500)}</script>
+<style>.sx-wait main{visibility:hidden}</style>
 <link rel="manifest" href="hub.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -139,7 +144,7 @@
 </head>
 <body>
 <a class="skip" href="#needsH">Skip to what needs you</a>
-<div class="wrap">
+<main class="wrap">
   <header>
     <div class="sx-aura-h" aria-hidden="true"><i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i></div>
     <div class="logo sx-diamond" aria-hidden="true">◆</div>
@@ -244,7 +249,7 @@
     </div>
   </details>
   </details>
-</div>
+</main>
 
 <script>
 /* AI keys (queue keys-in-command-center): write-only, sent to the door on this machine (governance/keys_door.py). Asked only when opened. */
@@ -420,7 +425,7 @@
   }
   function enterPhone(){ if(PHONE) return; PHONE = true;
     if(cockpitLink) cockpitLink.href = "../portal/cockpit.html";   // hosted: the daily snapshot the site build publishes, not the node-only page
-    try{ renderPhone(); loadFinder(); }catch(e){} }
+    try{ renderPhone(); }catch(e){} document.documentElement.classList.remove("sx-wait"); try{ loadFinder(); }catch(e){} }
   // green = running (confirmed) · amber = a core app still starting (first 3 min) · red = a core app not responding ·
   // grey filled = an optional add-on that isn't running (normal — e.g. lite mode) · grey ring = reachable but status
   // can't be verified from this address (open the https:// names for a live check). Re-checked every 5 s, so the page
@@ -680,7 +685,8 @@
     t.forEach(function(x){ box.appendChild(x); });
   }
   function getJson(u){ return fetch(u, {cache:"no-store"}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }); }
-  Promise.all([getJson("/portal/cockpit.json"), getJson("/portal/repairs.json"), getJson("/portal/setup.json")]).then(function(r){
+  var still = !!document.querySelector('meta[name="securax-host"][content="static"]');   // the public site: only a machine writes the other two
+  Promise.all([getJson("/portal/cockpit.json"), still ? null : getJson("/portal/repairs.json"), still ? null : getJson("/portal/setup.json")]).then(function(r){
     COCK = r[0] && r[0].metrics ? r[0] : null; REP = r[1]; SET = r[2]; LOADED = 1; drawNeeds();
   });
   // Explore: search as you type; a link to a feature (#f-...) or to #everything opens the library by itself.

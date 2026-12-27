@@ -212,7 +212,7 @@ section.stage{background-color:var(--night);background-image:radial-gradient(90%
 
 footer{background:#05080f;color:#98a3b6;font-size:15px;padding-block:72px 40px}
 footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;margin-block-end:48px}
-footer h4{color:#eef1f6;font-size:15px;font-weight:500;letter-spacing:.01em;margin-block-end:12px}
+footer h2{color:#eef1f6;font-size:15px;font-weight:500;letter-spacing:.01em;margin-block-end:12px}
 footer p{max-width:36ch;line-height:1.6}
 footer p a{color:var(--champagne)}
 footer ul{list-style:none;display:grid;gap:0}

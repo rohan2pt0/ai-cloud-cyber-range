@@ -381,7 +381,7 @@ html.gm-opening{overflow:hidden!important;scrollbar-width:none;background:#05070
 @keyframes gmoFlood{from{opacity:.3;transform:scale(1.1)}47%{opacity:.85}to{opacity:.7;transform:scale(5)}}@keyframes gmoOut{25%{opacity:1}to{opacity:0}}
 @media (prefers-reduced-motion:reduce){#gmOpen,#gmOpen *{animation:none!important;transform:none!important}#gmOpen .v>i,#gmOpen .name{opacity:1}#gmOpen .lamp{opacity:.4}#gmOpen .word i,#gmOpen .hi,#gmOpen .say{opacity:1!important}#gmOpen .lamp.on{opacity:1}#gmOpen.out{opacity:0}}</style>
 <script>(function(){var d=document.documentElement;d.classList.add("gm-booting");var t0=Date.now();function lift(){d.classList.remove("gm-booting")}function ready(){return document.getElementById("gmNav")||document.querySelector("#gmLock,.gm-lock")}function tick(){if(ready()||Date.now()-t0>5000){requestAnimationFrame(lift);return}requestAnimationFrame(tick)}setTimeout(lift,5000);requestAnimationFrame(tick)})();
-(function(){try{if(navigator.webdriver&&!window.__gmShowOpen)return}catch(e){}
+(function(){try{if(navigator.webdriver&&!window.__gmShowOpen&&!document.querySelector('meta[name="securax-host"]'))return}catch(e){}
 var now=new Date(),lit=0,z=function(n){return("0"+n).slice(-2)},p="",i,day=now.getFullYear()+"-"+z(now.getMonth()+1)+"-"+z(now.getDate());
 try{var lk=localStorage.getItem("gm_lock"),s=JSON.parse(localStorage.getItem("sovS")||"null"),a=s&&s.daily&&s.daily[day]||[];
 if(!lk||lk.indexOf('"off":true')>=0)lit=["ex","mf","fm"].filter(function(x){return a.indexOf(x)>=0}).length}catch(e){}
@@ -472,6 +472,7 @@ window.gmBootErrors = [];
 window.addEventListener("error", function (e) { try { if (window.gmBootErrors.length < 3) window.gmBootErrors.push(String((e && e.message) || "error").slice(0, 200) + " @" + ((e && e.lineno) || 0) + ":" + ((e && e.colno) || 0)); } catch (x) {} });
 (function(){var d=document.documentElement;d.classList.add("gm-boot");try{var lk=localStorage.getItem("gm_lock");if(lk&&lk.indexOf('"off":true')<0)d.classList.add("gm-locked");}catch(e){}setTimeout(function(){d.classList.remove("gm-boot");},4000);})();</script>
 <title>The Guiding Map</title>
+<meta name="description" content="Your goals, money, health and plans in one calm app that keeps everything on your own device. Works offline, with no account.">
 <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -9755,9 +9756,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // Online (doc 85): opened at your own address behind Cloudflare Access, a device asks the estate who signed in and pairs itself.
   // The question goes to the same address that served this app, so the data can only go back where the app came from. Never replaces
   // a sync you set up yourself, and does nothing on localhost, on Tailscale names or without a sign-in (the answer is then 404).
+  // The public site has no machine of ours behind it (the publisher says so in the page): questions only a machine can answer are not asked there.
+  function gmStatic() { return !!document.querySelector('meta[name="securax-host"][content="static"]'); }
   window.gmAccessPair = function () {
     var h = location.hostname;
-    if (cfg() || location.protocol !== "https:" || h === "localhost" || /\.(localhost|ts\.net)$/i.test(h) || typeof fetch === "undefined") return Promise.resolve(false);
+    if (cfg() || location.protocol !== "https:" || h === "localhost" || /\.(localhost|ts\.net)$/i.test(h) || gmStatic() || typeof fetch === "undefined") return Promise.resolve(false);
     return fetch("/sync/whoami", { credentials: "same-origin" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (w) {
@@ -9840,7 +9843,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   window.gmMoveInit = function () {
     if (gmMoveReceive()) return;
-    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined") return;
+    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined" || gmStatic()) return;
     fetch("estate-home.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j && j.home) gmMoveOffer(String(j.home)); }).catch(function () {});
   };
@@ -16695,7 +16698,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // readable here, saying exactly who it is (a 404, a Pages site or an error page never passes). Nothing is invented.
   var estateUp = false;
   window.gmEstateProbe = function () {
-    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined") return Promise.resolve(false);
+    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined" || gmStatic()) return Promise.resolve(false);
     return fetch(location.origin + "/_door.json", { cache: "no-store", credentials: "omit" })
       .then(function (r) { return r && r.ok ? r.json() : null; })
       .then(function (j) {
@@ -19689,7 +19692,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var _feed = null, _feedTried = false;
   function feedLoad() {
     if (_feedTried) return; _feedTried = true;
-    if (!/^https?:/.test(location.protocol) || typeof fetch !== "function") { _feed = G("gm_estate_feed", null); return; }
+    if (!/^https?:/.test(location.protocol) || typeof fetch !== "function" || gmStatic()) { _feed = G("gm_estate_feed", null); return; }
     fetch("/portal/estate-feed.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) { if (j && Array.isArray(j.items)) { _feed = j; S_("gm_estate_feed", j); renderAll(); } })
@@ -24489,7 +24492,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // Google Keep notes, your life workbooks and documents, as the estate imported them: portal/inbox-import.json, merged once by id
   // (only when served over http/https).
   function ibImport() {
-    if (!(window.fetch && location.protocol.indexOf("http") === 0)) return;
+    if (!(window.fetch && location.protocol.indexOf("http") === 0) || gmStatic()) return;
     fetch("portal/inbox-import.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j || !j.items) return;
       if (j.papers) { try { localStorage.setItem("gm_papers", JSON.stringify(j.papers)); } catch (e) {} }

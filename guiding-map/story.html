@@ -72,10 +72,12 @@ function use(m){mix=m;score=MIX[m];ear.setAttribute("aria-pressed",m==="full");e
 ear.onclick=function(){use(mix==="full"?"small":"full")};
 // where the film is, in seconds. With sound the score is the clock, smoothed; without it, or if it cannot play, the time of day is.
 var pos=0,last=0,idle=0,stuck=0;
-var slow=0,seen=0;
+var slow=0,seen=0,heavy=0;
 function tick(now){var d=Math.min(.1,(now-last)/1000||0);last=now;if(film&&seen<240){seen++;if(d>.03)slow++;if(seen===240&&slow>120)film.ease()}
  if(playing&&!held){pos+=d;if(song&&!song.paused&&!song.ended){var e=song.currentTime-pos;if(song.currentTime===0&&pos>0){stuck+=d;if(stuck<4)pos=0;else song=null}else pos+=Math.abs(e)>.25?e:e*.08}}else if(!playing)idle=(idle+d)%(IDLE-1);
- paint();requestAnimationFrame(tick)}
+ // before Play, a device that needs a tenth of a second for a picture gets one still sky: no heat, and the buttons answer at once
+ if(!playing&&heavy<5){heavy=d>=.1?heavy+1:0}
+ if(playing||heavy<5)paint();requestAnimationFrame(tick)}
 function paint(){var n=0;if(playing){n=1;while(n<S.length-1&&pos>=START[n+1])n++}show(n);
  if(film)film.draw(still?(n?IDLE+START[n]+LEN*.95:0):playing?IDLE+Math.min(pos,TOTAL+600):idle);if(n===2)label()}
 function seek(t){pos=Math.max(0,t);if(song)try{song.currentTime=Math.min(pos,song.duration||pos)}catch(e){}if(song&&song.paused&&!held&&playing&&!D.hidden)song.play().catch(function(){})}
