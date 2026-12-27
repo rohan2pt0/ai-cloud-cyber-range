@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The first boot of an always-on SecuRAX server, with nobody at the keyboard (doc 85, section 2.2b).
-# A provider runs this once, as root, right after it installs Ubuntu 24.04 (Hostinger: "post-install script"; others: "user data").
+# A provider runs this once, as root, right after it installs Ubuntu 24.04 (called "post-install script" or "user data").
 # It installs the estate, locks and proves the first backup, and joins your private network. No port is opened to the internet but SSH.
 #
 #   SECURAX_REPO     owner/repository to install from (needed)
