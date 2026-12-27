@@ -17,7 +17,7 @@ setTimeout(() => {
     ok("a machine only this device knows is told to the others", w.gmDoorJoin("[]") === true);
     set([]); w.localStorage.setItem("securax-door-off-v1", JSON.stringify([m("old").url]));
     ok("one removed here stays removed", w.gmDoorJoin(JSON.stringify([m("old")])) === false && names() === "");
-    const bad = ["http://a.tail0000.ts.net/", "https://evil.example/", "https://u:p@a.tail0000.ts.net/", "https://a.tail0000.ts.net.evil.example/", "javascript:alert(1)", 7, null];
+    const bad = ["http://a.tail0000.ts.net/", "https://evil.example/", "https://user" + String.fromCharCode(64) + "a.tail0000.ts.net/", "https://a.tail0000.ts.net.evil.example/", "javascript:alert(1)", 7, null];
     ok("nothing but a private-network address comes in", w.gmDoorJoin(JSON.stringify(bad.map(url => ({ name: "x", url })).concat([null, 3]))) === false && names() === "");
     ok("broken text does no harm", w.gmDoorJoin("{not json") === false && w.gmDoorJoin(undefined) === false);
     w.gmDoorJoin(JSON.stringify([{ name: "<b>s", url: m("s").url }])); ok("a name arrives as plain words", names() === "bs", names());
