@@ -1852,7 +1852,9 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     [ -n "$VOLS" ] || C "(no data volumes yet — backing up settings only)"
     : > "$STG/MANIFEST"; echo "securax $(cat "$ROOT/VERSION" 2>/dev/null) $(date -u +%FT%TZ)" >> "$STG/MANIFEST"
     for V in $VOLS; do
-      VOUT="$(docker run --rm --user 0 --entrypoint tar -v "$V":/v:ro -v "$STG":/out "$IMG" czf "/out/vol-$V.tgz" -C /v . 2>&1)" && RC=0 || RC=$?
+      # The chat's downloaded models (about 1 GB) are not your data: its image carries them. Without them a backup is under a megabyte
+      # instead of 250, so it leaves for another place, and comes back, in seconds.
+      VOUT="$(docker run --rm --user 0 --entrypoint tar -v "$V":/v:ro -v "$STG":/out "$IMG" czf "/out/vol-$V.tgz" --exclude=./cache/embedding/models --exclude=./cache/whisper/models -C /v . 2>&1)" && RC=0 || RC=$?
       # GNU tar exits 1 (not 2) when a file was written while it was read: on a RUNNING estate (Open WebUI 0.12 writes its data
       # folder constantly) that is normal; the archive is complete and is verified below, so it counts as a good copy.
       if [ "$RC" = 1 ] && printf '%s' "$VOUT" | grep -q "file changed as we read it" && tar tzf "$STG/vol-$V.tgz" >/dev/null 2>&1; then RC=0; fi
@@ -2000,6 +2002,10 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       docker volume create "$V" >/dev/null
       docker run --rm --user 0 --entrypoint sh -v "$V":/v -v "$STG":/in "$IMG" -c "find /v -mindepth 1 -delete; tar xzf /in/vol-$V.tgz -C /v" \
         || { C "Restore of $V failed — run ./securax restore again (data volumes may be partly restored)."; exit 1; }
+      case "$V" in *_openwebui)                        # its models come from the chat's own image, no download
+        _ow="$(docker images -q ghcr.io/open-webui/open-webui 2>/dev/null | head -1)"
+        [ -z "$_ow" ] || docker run --rm --user 0 --entrypoint sh -v "$V":/v "$_ow" -c '[ -d /v/cache/embedding/models ] || { mkdir -p /v/cache; cp -an /app/backend/data/cache/. /v/cache/; }' >/dev/null 2>&1 || true ;;
+      esac
       echo "  ✔ restored $V"
     done
     if [ -f "$STG/sprout-secrets.tgz" ]; then

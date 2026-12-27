@@ -67,7 +67,12 @@ At the end it starts `./securax online setup` (section 2.3).
 do all of this by itself: `infra/server/first-boot.sh` installs the estate, locks and proves the first backup, and joins your private network
 with a one-use key. The `server-rehearsal` workflow runs it each month on a clean Ubuntu machine, then `infra/server/drill.sh` crashes each
 core part and restarts the engine. First pass, 2026-12-27: every part answered again within 10 seconds, on 4 processors and 16 GB, using
-about 3 GB of memory. Not yet measured: a rented 8 GB server, a full power-off, and joining the private network.
+about 3 GB of memory. On a rented server (2 processors, 8 GB), the same day: each crashed part answered again within 19 seconds, the whole
+engine within 19, a full reboot within 48 with nobody at the keyboard, and a full restore from the locked backup, with the chat's volume wiped
+first, in 55 seconds. Not yet proven: a lost server rebuilt on another provider from an off-site copy.
+
+**It cannot be ended half-way.** The first security updates of a new Ubuntu restart the agent that started the script; on 2026-12-27 that killed
+an install. The set-up is now a service of its own (`systemctl status securax-first-boot`): it goes on after a crash, an update or a power cut.
 
 **Bring your data from the laptop** instead of starting empty:
 1. On the laptop: `./securax backup`.
