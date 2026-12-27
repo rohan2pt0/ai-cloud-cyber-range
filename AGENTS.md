@@ -141,6 +141,10 @@ The principles behind it:
   holds it. The real-world objects (the moon, gold bars, water in glass, tree rings, the cloth flag) live in ONE engine,
   `guiding-map/shared/world.js` (`SXWorld`), each with a fixed meaning in its `CATALOG`: use one per card, for that meaning only
   (`test159.js`).
+- **Own the rails (`own-the-rails`, owner 2026-12-27):** build our own supply chain a little with every job. Do the job first, then keep
+  the part that will be needed again as one small engine with a plain contract, used by a real product; never an engine nobody uses yet.
+  `governance/rails.json` lists each engine, who uses it, which outside parts it leans on and what we do the day each is gone. Look there
+  before a new job; after it, ask which part to keep. Sovereign means replaceable, not isolated. Held by `governance/tests/test_rails.py`.
 - **Stunning on every screen, made for humans (`every-device`, owner 2026-11-14):** how it looks and feels is the most
   important feature, because the person is human. Every element must look stunning on every device people really hold
   (Android and iPhone, small and large; iPad upright and sideways; laptops and large monitors) and adapt to each display,
