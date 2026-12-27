@@ -2807,11 +2807,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // A new day turns the page (flight test 2026-12-27: left open past midnight, the app still showed yesterday the next morning). Ticks always
   // went to the real day; only the screen was old. It turns at midnight and on every return, and waits while something is typed or open.
   (function () {
-    function dayNow() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+    function dayNow() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate() + " " + [5, 12, 17].filter(function (h) { return d.getHours() >= h; }).length; }   // the day, and which greeting
     var shown = dayNow();
     function busy() { var a = document.activeElement; return !!document.getElementById("gmOverlay") || !!(a && (/^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName === "INPUT" && a.value))); }
     function turn() { var n = dayNow(); if (n === shown || document.hidden || busy()) return; shown = n; try { gmDaypart(); } catch (e) {} try { renderAll(); } catch (e) {} }
-    document.addEventListener("visibilitychange", turn); window.addEventListener("pageshow", turn); window.addEventListener("focus", turn); setInterval(turn, 20000);
+    var clock = 0;                                                                // the clock runs only while someone is looking
+    function watch() { clearInterval(clock); if (!document.hidden) { turn(); clock = setInterval(turn, 20000); } }
+    document.addEventListener("visibilitychange", watch); window.addEventListener("pageshow", turn); window.addEventListener("focus", turn);
+    ["pointerdown", "scroll"].forEach(function (n) { window.addEventListener(n, function () { setTimeout(watch, 700); }, { once: true, passive: true }); });   // after the first touch, never under it
   })();
   // The live sky's surfaces in the Life OS (shared/sky.js): the greeting becomes a window on the sky, words in white on it in both
   // themes (the sky holds its brightness under the white text, so AA holds); the goal mountain stands in front of the real sky
