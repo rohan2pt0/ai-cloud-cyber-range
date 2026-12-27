@@ -182,6 +182,7 @@
   <details class="fold" id="aiBox">
     <summary>Faster answers and AI providers</summary>
     <div class="fbody">
+      <p>On your phone, <a id="vaultLink">open the vault</a>: every key in one place, and the emergency codes that bring them back.</p>
       <p>Paste a key to use it here. It is locked away on this machine, and only its last 4 characters are ever shown. Without one, the private local model answers. Sensitive data always stays local.</p>
       <div id="aikeys">
         <div class="akey"><label for="k-gocode">OpenCode Go (builds, monthly plan)</label>
@@ -295,8 +296,7 @@
   var CORE = [
     {t:"Guiding Map", i:"compass", d:"Your daily cockpit / life-OS — works offline, no AI needed", url:web("hub",8088), core:true},
     {t:"Chat", i:"chat", d:"Private ChatGPT-style assistant (guarded, local + cloud)", url:web("chat",3000), core:true},
-    {t:"Health at a glance", i:"gauge", d:"One-page health: what is at risk, what to do next, trends", url:HOSTED ? "../portal/cockpit.html" : web("hub",8088)+"portal/cockpit.html", core:false},
-    {t:"Vault", i:"lock", d:"Your keys in one locked place, and the emergency codes that bring them back", url:HOSTED ? "" : web("hub",8088)+"vault/", core:false}
+    {t:"Health at a glance", i:"gauge", d:"One-page health: what is at risk, what to do next, trends", url:HOSTED ? "../portal/cockpit.html" : web("hub",8088)+"portal/cockpit.html", core:false}
   ];
   // Optional = powerful, but each needs its own one-time setup — and may simply not be running (lite mode).
   var EXTRAS = [
@@ -307,6 +307,7 @@
   render(CORE, "apps"); render(EXTRAS, "extras");
   // The health fold's cockpit link points at a node-only page: set it here so a static host never ships a dead href (linkcheck).
   var cockpitLink = document.getElementById("cockpitLink"); if(cockpitLink) cockpitLink.href = "portal/cockpit.html";
+  var vaultLink = document.getElementById("vaultLink"); if(vaultLink) vaultLink.href = "vault/";   // lives on your own machine only
   function render(list, id){
     var box = document.getElementById(id);
     list.forEach(function(a){
