@@ -56,7 +56,11 @@ const quad0 = () => new T.PlaneGeometry(1, 1);
 export async function make(canvas, W, H, base, scale = 1) {
   const OW = Math.round(W * scale), OH = Math.round(H * scale);
   const tall = H > W, r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(OW, OH, false); r.autoClear = false; r.toneMapping = T.NoToneMapping; r.outputColorSpace = T.LinearSRGBColorSpace; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
-  const scene = new T.Scene(), world = new T.Group(), cam = new T.PerspectiveCamera(30, W / H, .05, 400); scene.add(world); scene.background = null;
+  const scene = new T.Scene(), world = new T.Group(), cam = new T.PerspectiveCamera(30, W / H, .05, 400);
+  // A screen between wide and upright (an iPad, 3:2 or 4:3): the wide picture with more sky and floor, the way a tall cinema screen shows it. The camera
+  // stays where it is and only sees further up and down, so every figure and every word keeps its place beside the other.
+  const pad = !tall && W / H < 1.7, open = pad ? 1.47 / (W / H / 1.523) : 1;
+  if (pad) { const as = cam.updateProjectionMatrix.bind(cam); cam.updateProjectionMatrix = () => { const f = cam.fov; cam.fov = Math.atan(Math.tan(f * Math.PI / 360) * open) * 360 / Math.PI; as(); cam.fov = f; }; } scene.add(world); scene.background = null;
   const pm = new T.PMREMGenerator(r), env = pm.fromScene(new RoomEnvironment(), .04).texture;
   const U = { uH: { value: H }, uPx: { value: Math.max(1, H / 1080) }, uFocus: { value: 4 }, uLens: { value: 1 }, uT: { value: 0 } }, R = rnd(7), N = 90000;
 
@@ -222,8 +226,8 @@ export async function make(canvas, W, H, base, scale = 1) {
 
   // ---- the words. The maker's card (small line, name, letters) comes from credit.json beside the bundle, so no name is kept in this repository
   const credit = await fetch("/credit.json").then(q => q.ok ? q.json() : null).catch(() => null);
-  const F = '"Google Sans Flex"', S0 = tall ? OW / 1080 : OH / 804; await document.fonts.load(`300 40px ${F}`); await document.fonts.load(`600 40px ${F}`);
-  function say(s, t, a, z, o = {}) { if (t < a || t > z) return; const i = so(a, a + (o.in || 1.1), t), q = 1 - sm(z - (o.out || .7), z, t), size = (o.size || 56) * S0 * (tall ? o.ts || 1.12 : 1), y = OH * (tall ? (o.ty || .84) : (o.y || .5)), cx = OW * (tall ? .5 : o.x || .70); x2.save(); x2.globalAlpha = i * q * (o.a || 1); x2.font = `${o.w || 400} ${size}px ${F}`; x2.textAlign = "center"; x2.textBaseline = "middle"; x2.fillStyle = o.c || "#fff"; if (i < 1) x2.filter = `blur(${((1 - i) * 7 * S0).toFixed(2)}px)`;
+  const F = '"Google Sans Flex"', S0 = tall ? OW / 1080 : OH / 804 / open * (pad ? 1.06 : 1); await document.fonts.load(`300 40px ${F}`); await document.fonts.load(`600 40px ${F}`);
+  function say(s, t, a, z, o = {}) { if (t < a || t > z) return; const i = so(a, a + (o.in || 1.1), t), q = 1 - sm(z - (o.out || .7), z, t), size = (o.size || 56) * S0 * (tall ? o.ts || 1.12 : 1), y = OH * (tall ? (o.ty || .84) : pad ? .5 + ((o.y || .5) - .5) / open : (o.y || .5)), cx = OW * (tall ? .5 : o.x || .70); x2.save(); x2.globalAlpha = i * q * (o.a || 1); x2.font = `${o.w || 400} ${size}px ${F}`; x2.textAlign = "center"; x2.textBaseline = "middle"; x2.fillStyle = o.c || "#fff"; if (i < 1) x2.filter = `blur(${((1 - i) * 7 * S0).toFixed(2)}px)`;
     const sp = (o.sp == null ? .035 : o.sp) * size * (1 + (o.open || .25) * (1 - i) + .06 * cl((t - a) / (z - a))); x2.letterSpacing = sp.toFixed(2) + "px"; const lines = o.t && (tall || !o.one) ? o.t : [].concat(s); lines.forEach((l, k) => x2.fillText(l, cx + sp / 2, y + (k - (lines.length - 1) / 2) * size * 1.32)); x2.restore(); }
   function type(T0) { x2.clearRect(0, 0, OW, OH); x2.fillStyle = "#000"; x2.fillRect(0, 0, OW, OH); const t = warp(T0);
     if (t === -1) { POWERS.forEach((p, i) => { const z = p.then ? p.then[0] - .5 : stopAt(i) + .1, o = { size: 62, x: p.x || .71, y: p.y || .5, in: .6, out: .3, open: .15 }; if (p.id === "risk") { say(p.say[0], T0, b(50.8), b(53.2), o); say(p.say[1], T0, b(56), b(58), o); } else say("", T0, b(p.ask ? 122.15 : p.at - .35), b(z), Object.assign({ t: p.say }, o)); if (p.ask) say(p.ask, T0, b(120.25), b(121.95), o); if (p.sub) say(p.sub, T0, b(p.at + .5), b(z), Object.assign({}, o, { size: 34, a: .8, sp: .04, y: .665, ty: .905 })); if (p.then) say("", T0, b(p.then[0]), b(101.6), Object.assign({ t: p.then[1] }, o)); }); tt.needsUpdate = true; return; }
@@ -293,7 +297,7 @@ say("What are you made of?", t, b(.55), b(3.1), { x: .5, y: .84, ty: .76, size: 
   function shootC(T0) { U.uT.value = T0; rest().forEach(o => { o.visible = false; }); hole.visible = false; HU.uGain.value = 0; powers.visible = false; crowd.visible = true; const n = T0 / BEAT, k = sm(148, 160.6, n), g = cl((n - 149.6) / 7.6); CU.uC.value = g; edge.material.uniforms.uG.value = .9 * sm(153, 159.5, n); AU.uGain.value = .5; AU.uCol.value.setRGB(1, .7, .42);
     P.set(mix(.9, 0, k), mix(1.25, 7.4, k * k * .55 + k * .45), mix(3.6, 11.5, k)); Q.set(0, mix(1.05, 2.0, k), mix(0, -22, k)); P.x += .015 * wob(T0, 1); P.y += .012 * wob(T0, 5); cam.position.copy(P); cam.up.set(0, 1, 0); cam.fov = (tall ? 50 : 38); cam.updateProjectionMatrix(); cam.lookAt(Q); U.uFocus.value = mix(3.6, 16, k); U.uLens.value = 1; sideP = [0, 0]; seaK = 0; }
 
-  async function dawn(t) { const n = Math.max(0, Math.min(249, Math.round((t - M.sun) * FPS + 90))); if (n !== plateN) { plate && plate.dispose(); plate = await tl.loadAsync(base + "film/plate/" + (tall ? "tall" : "wide") + "/" + String(n).padStart(3, "0") + ".png"); plate.colorSpace = T.NoColorSpace; plate.minFilter = T.LinearFilter; plate.generateMipmaps = false; plateN = n; } }
+  async function dawn(t) { const n = Math.max(0, Math.min(249, Math.round((t - M.sun) * FPS + 90))); if (n !== plateN) { plate && plate.dispose(); plate = await tl.loadAsync(base + "film/plate/" + (tall ? "tall" : pad ? "pad" : "wide") + "/" + String(n).padStart(3, "0") + ".png"); plate.colorSpace = T.NoColorSpace; plate.minFilter = T.LinearFilter; plate.generateMipmaps = false; plateN = n; } }
 
   async function draw(fr, K0) { const T0 = fr / FPS, t = warp(T0), fresh = t < 0; type(T0); r.setRenderTarget(acc[0]); r.setClearColor(0, 1); r.clear();
     const cuts = [0, M.hole, M.still, M.home, M.why, SEG.powers, SEG.trust, SEG.made, SEG.phones, SEG.crowd, SEG.dawn, END], from = Math.max(...cuts.filter(c => c <= T0 + 1e-6)), till = Math.min(...cuts.filter(c => c > T0 + 1e-6)) - 1e-3;

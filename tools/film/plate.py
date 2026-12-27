@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The film's last shot: the sun comes up over the real earth, drawn by the same physics as the app's opening (tools/first_light_film.py), slower and wider.
 
-    python3 tools/film/plate.py MAPS OUT wide|tall A B     frames A to B (of FRAMES, 24 a second); the sun breaks at frame SUN
+    python3 tools/film/plate.py MAPS OUT wide|tall|pad A B     frames A to B (of FRAMES, 24 a second); the sun breaks at frame SUN
 MAPS is the folder made by `tools/first_light.py fetch`."""
 import os
 import pathlib
@@ -14,7 +14,7 @@ import first_light_film as L  # noqa: E402
 import numpy as np  # noqa: E402
 
 FRAMES, SUN, END, START = 250, 90, 2.7, -5.2
-SHAPE = {"wide": (1920, 804, 58, .60), "tall": (1080, 1920, 34, .56)}
+SHAPE = {"wide": (1920, 804, 58, .60), "tall": (1080, 1920, 34, .56), "pad": (1700, 1116, 52, .58)}
 
 
 def camera(w, h, i):

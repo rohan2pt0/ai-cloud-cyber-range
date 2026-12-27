@@ -32,3 +32,5 @@ master: those need Dolby's own licensed tools.
 Frank Wen and others (MIT). Earth: NASA Blue Marble, Black Marble and MODIS clouds, by way of NASA GIBS. The athlete and the screens are the app's own.
 
 The film closes on the logo: `python3 tools/film/card.py EMBLEM.png FONT.ttf OUT.mkv WIDTH HEIGHT` draws those last 5.5 seconds, joined on after the last piece while the final chord rings on.
+
+**The iPad shape.** `node render-pad.js BUNDLE OUT.mkv 1133 744 FROM TO 1 0 2` draws the same film at 2266 by 1488, with no bars, on the `pad` plates (`python3 plate.py NASA OUT pad 0 249`). `credit.json` beside the bundle puts a name on the film: leave it out for the public cut, and look at 150 to 154 seconds before sharing.
