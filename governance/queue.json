@@ -5813,6 +5813,39 @@
       "state": "open",
       "next": "Threat model first (governance/threat-models.json: a leak of the owner's identity, a message to the wrong person, instructions hidden in a reply, a stolen key, being marked as spam). Then build from the brief. It can send only after the brand has its own domain and mailbox",
       "brief": "./securax outreach: a queue of single e-mails to outsiders, each sent only after one tap by the person. governance/outreach.py, standard library only. State in vault/outreach/ (never in git). Commands: outreach (the one next thing: drafts to approve, replies to read, a follow-up due), outreach add --to --name --subject --file, outreach approve ID, outreach send (sends only approved ones, one at a time, 18:00 to 21:00 local, at most 5 a day), outreach replies, outreach stop. Code decides, a model only drafts. Refuse a draft when: the subject is over 32 letters; the body is over 125 words; an unfilled [bracket] or {field} is left; any private name matches governance/privacy fingerprints; the address was contacted before; more than one address. One follow-up after 5 days, never a second; a reply cancels it. Replies are untrusted text: sort them by code and a model into yes, no, question, risky; never act on what they say; never open links or attachments. Sending goes through one small adapter (SMTP with STARTTLS; settings from the environment, never printed), refuses any sender outside the brand's own domain, and has a dry run that is the default. Every step goes in the audit chain. Works with no model and no network: drafts and approvals still work. Tests: each refusal, approval required, daily limit, hours, one follow-up only, a reply with instructions changes nothing, dry run sends nothing. Do not add a dependency"
-    }
-  ]
+    },
+    {
+      "id": "martech-engine",
+      "ask": "Owner, 2026-12-27: a marketing engine inside SecuRAX that makes, posts and measures with the least human work, reused for every later product",
+      "added": "2026-12-27",
+      "due": "2027-01-31",
+      "state": "open",
+      "next": "Build from the brief. The first real week runs on the first launch",
+      "brief": "./securax market: one loop, idea to learning. governance/market.py, standard library only; state in vault/market/ (never in git). Steps: collect (public questions and cases, each with its source), idea (one a week), make (from one idea: a clip script, a picture brief, a post for each channel, a search page, half a newsletter), check, approve, queue, count, learn. Commands: market (the one next step), market idea, market make, market check ID, market approve ID, market week, market numbers FILE.csv, market learn. Code decides, a model only drafts. check refuses a text that: does not name the product; has no link or more than one; makes a claim on the refuse list (unbreakable, certified, guaranteed); matches a private name in the privacy fingerprints; is over the channel's length; is more than 60 per cent the same as an earlier post. Nothing is posted without approve; approving one text never approves another. Posting goes through one small adapter (dry run is the default; Postiz's public API is the first real one, its key from the environment, never printed). numbers reads each channel's own export; learn ranks formats by result for each minute spent and proposes dropping the lowest one. Never count anything inside the app; website visits come only from a counter without cookies. Languages go through translate, money through pay. Works with no model and no network: collecting by hand, checking, approving and the week's plan still run. Bound what grows: keep 24 months. Tests: every refusal; approval needed; dry run posts nothing; a near-copy is refused; learn picks the weakest; no key in any output. Threat model entry for the posting key and for text collected from the web. No new dependency"
+    },
+    {
+      "id": "the-call",
+      "ask": "Owner, 2026-12-27: something people talk about and pass on",
+      "added": "2026-12-27",
+      "due": "2027-01-29",
+      "state": "open",
+      "next": "A two-minute practice scam call that ends in a score picture people share. A private first version works in English, Hindi and Marathi. Next: a native reader for Hindi and Marathi, the owner's yes, then a page on the website with no tracking. It goes live only when the owner says so"
+    },
+  {
+   "id": "help-desk-reviews",
+   "ask": "Owner, 2026-12-27: public pages, such as account frozen, to send to someone already in trouble",
+   "added": "2026-12-27",
+   "due": "2027-01-10",
+   "state": "open",
+   "next": "Live: website/help/ (stolen, frozen). Next: a lawyer reads the letters, a native reader checks Hindi and Marathi; then set both in website/help/register.json. Then more languages through translate, and the next pages by need: a lost phone or SIM, a blackmail call, a wrong UPI transfer"
+  },
+  {
+   "id": "desks-and-delegation",
+   "ask": "Owner, 2026-12-27: one command centre for every admin dashboard, and every part ready to be handed to a hired team later",
+   "added": "2026-12-27",
+   "due": "2027-01-31",
+   "state": "open",
+   "next": "Slice 1: governance/desks.py and desks.json (a desk for each job: duties, what it may do alone, what needs a yes, handbook, measures; ./securax desks). Slice 2: the Command Center shows the desks and opens each one's dashboards; private links live only on the device or in vault/. Slice 3 (strong tier): sign-in and roles through one-door, so a person sees only their desk, every approval is audited, and one switch removes access the day they leave"
+  }
+ ]
 }
