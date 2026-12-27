@@ -13,7 +13,7 @@ for the versioning and release policy.
 - **All apps no longer crashes a phone.** On your own machine the page read the whole Life OS again every five seconds and kept a copy each time. It now asks for one small answer, twice a minute, and only while you look at it.
 - **A machine you added never looks gone.** When the browser will not let a public page check it, the page says so, and Chat, Health, Vault and Theatre still open. If the browser clears the page, it says that too, and your history brings the list back with one tap.
 - **Ask connects by itself.** On a device that knows your machine there is nothing to type: your question opens in your own Chat. Typing an address is folded away.
-- **A new tablet or phone gets your data with one tap.** Open All apps on your own machine and tap Connect this device. The fuller copy always wins, so an empty tablet can never write over a full phone.
+- **A new tablet or phone gets your data with one tap.** Open All apps on your own machine and tap Connect this device. What you already have always wins over an empty one, and anything you made on either is kept.
 - The setup link works when the page is already open, and the Life OS's film player loads again on your own machine.
 ### Added
 - **A request can say where its AI may run.** The `X-Ticket-Where` header (`local`, `in` or `any`; anything unknown means `local`) keeps a person's ticket on their own machine or in India. It binds even when the estate has set no residency rules, and it can only narrow them.

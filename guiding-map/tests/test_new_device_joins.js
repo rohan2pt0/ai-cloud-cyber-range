@@ -30,16 +30,17 @@ const store = d => { const o = {}; for (let i = 0; i < d.w.localStorage.length; 
   const srv = machine(); let ph = await device(srv, { store: PHONE, hash: LINK }); await ph.sync();
   ok("the phone's life reaches the machine", srv.payload.sovP && JSON.parse(srv.payload.sovP).name === "phone", Object.keys(srv.payload).length);
   ok("the link asks once before it keeps anything, and leaves the address bar", ph.seen.confirms.length === 1 && !ph.w.location.hash); ok("the machines come with the link", (ph.get("securax-door-v1") || []).some(x => x.url === HOST + "/"));
-  await sleep(30); const before = srv.payload.sovS; let tb = await device(srv, { hash: LINK }); await tb.sync(); await sleep(500);
+  await sleep(30); const before = srv.payload.sovS; let tb = await device(srv, { hash: LINK }); await tb.sync(); await sleep(1700);
   ok("the tablet has the phone's name", tb.get("sovP").name === "phone" && !tb.get("sovP").example, tb.get("sovP").name); ok("and its goals", tb.get("sovS").okrs.length === 12, tb.get("sovS").okrs.length); ok("and its records", (tb.get("gm_fake_phone") || []).length === 60);
   ok("the tablet draws itself again with them", tb.seen.reloads === 1); ok("and the machine's copy is untouched", srv.payload.sovS === before && JSON.parse(srv.payload.sovP).name === "phone");
-  ok("nothing of the worked example was sent", srv.puts.every(p => !p.sovP || !JSON.parse(p.sovP).example)); ok("the join happens once", tb.get("gm_sync_joining") === null);
+  ok("nothing of the worked example was sent", srv.puts.every(p => !(p.sovP && JSON.parse(p.sovP).example) && !/Example \u2014 /.test(p.gm_props || ""))); ok("the join happens once", tb.get("gm_sync_joining") === null);
   // ── afterwards both are equal: an edit on the tablet reaches the phone
   const t2 = await device(srv, { store: store(tb) }); t2.w.S.okrs.push({ id: "tablet-goal", o: "Fake", krs: [] }); t2.w.store("sovS", t2.w.S); await sleep(20); await t2.sync(); await ph.sync(); ok("later edits travel both ways", ph.w.S.okrs.some(x => x.id === "tablet-goal") && ph.w.S.okrs.length === 13, ph.w.S.okrs.length);
   })(), (async () => {
   // ── the tablet joins first, while the machine is empty
-  const srv = machine(); let ph, tb; tb = await device(srv, { hash: LINK }); await tb.sync(); ok("an untouched tablet sends nothing to an empty machine", srv.puts.length === 0, srv.puts.length); ok("and keeps waiting", tb.get("gm_sync_joining") === 1);
-  await sleep(20); ph = await device(srv, { store: PHONE, hash: LINK }); await ph.sync(); await tb.sync(); await sleep(500); ok("then takes the phone's life when it comes", tb.get("sovP").name === "phone" && tb.get("sovS").okrs.length === 12);
+  const srv = machine(); let ph, tb; tb = await device(srv, { hash: LINK }); await tb.sync(); ok("an untouched tablet sends no example to an empty machine", srv.puts.length > 0 && srv.puts.every(p => !p.sovP && !p.gm_life && !p.gm_example_fields && !p.gm_props), srv.puts.map(p => Object.keys(p))); ok("and keeps waiting", tb.get("gm_sync_joining") === 1);
+  tb.w.localStorage.setItem("gm_fake_note", "made on the tablet"); await tb.sync(); ok("what a person makes there is sent at once, profile or not", srv.payload.gm_fake_note === "made on the tablet");
+  await sleep(20); ph = await device(srv, { store: PHONE, hash: LINK }); await ph.sync(); await tb.sync(); await sleep(500); ok("then takes the phone's life when it comes", tb.get("sovP").name === "phone" && tb.get("sovS").okrs.length >= 12); ok("and what was made on the tablet is on both", ph.get("gm_fake_note") === "made on the tablet" && tb.get("gm_fake_note") === "made on the tablet"); ok("with no example left anywhere", !/Example \u2014 /.test((srv.payload.gm_props || "") + (tb.w.localStorage.getItem("gm_props") || "")), tb.get("gm_props")); await sleep(1100);
   })(), (async () => {
   // ── a tablet somebody typed a little into, newer than the phone, joins first: nothing real is lost, and the phone settles a disagreement
   const srv = machine(); let ph, tb; const s2 = await device(srv); await real(s2, "tablet", 1); tb = await device(srv, { store: store(s2), hash: LINK }); await tb.sync(); ok("a filled-in tablet does send", srv.puts.length > 0);

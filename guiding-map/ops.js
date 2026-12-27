@@ -745,21 +745,29 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return changed;
   }
   // A device's first meeting with the copy the others share (owner 2026-12-28: an iPad joined beside the phone that holds everything). "The newest
-  // wins" would be wrong here: a device set up a minute ago is newer than a year of real entries. So a device nobody has filled in yet only
-  // takes, and sends nothing of its example household; when both sides are real, both are kept and the fuller one settles a disagreement.
+  // wins" would be wrong here: a device set up a minute ago is newer than a year of real entries. So the worked example a new device starts with
+  // never leaves it and gives way to a real profile, while anything a person made there is sent and kept. When both sides are real, both are
+  // kept and the fuller one settles a disagreement.
   var JOIN = "gm_sync_joining";
   function syncs(k) { return !gmStaysHere(k) && !/^(gm_sync|osk:|gm_private_|gm_meta|gm_ms_|gm_undo|gm_bk_)/.test(k) && k !== "securax-door-v1"; }
   function blankHere() { return !window.P || !!window.P.example || localStorage.getItem("sovP") === null; }
+  var EXAMPLE = { sovP: 1, gm_life: 1, gm_example_fields: 1 };
+  function exampleOnly(k) {   // the app wrote it, not the person (ask only when blankHere)
+    if (k !== "gm_props") return own(EXAMPLE, k);
+    var p = G("gm_props", null); return Array.isArray(p) && p.every(function (x) { return x && /^Example \u2014 /.test(x.n || ""); });
+  }
   window.gmFreshPage = function () { location.reload(); };
   function joinFirst(remote, rmeta) {
     var m = meta(), blank = blankHere(), mine = [], i, k, a = 0, b = 0;
+    if (blank && !own(remote, "sovP")) return false;   // nobody's profile is there yet: the ordinary merge is right, and we keep waiting for one
     for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (syncs(k)) { mine.push(k); a += localStorage.getItem(k).length; } }
     Object.keys(remote).forEach(function (r) { if (syncs(r)) b += String(remote[r]).length; });
     gmSnap("before joining your other devices");
     mine.forEach(function (r) {
-      if (!own(remote, r)) { if (blank && /^(gm_|sov)/.test(r)) { localStorage.removeItem(r); delete m[r]; } return; }
-      if (blank) { delete m[r]; return; }
-      var here = localStorage.getItem(r), there = String(remote[r]), side = a >= b ? "mine" : "theirs"; if (here === there) return;
+      if (blank && exampleOnly(r)) { if (!own(remote, r)) localStorage.removeItem(r); delete m[r]; return; }
+      if (!own(remote, r)) return;
+      var here = localStorage.getItem(r), there = String(remote[r]), side = !blank && a >= b ? "mine" : "theirs"; if (here === there) return;
+      if (blank && r === "sovS") try { var o = JSON.parse(here); o.snaps = JSON.parse(there).snaps || []; here = JSON.stringify(o); } catch (e) {}   // the day's score here came from the example
       var both = SXMerge.text("", here, there, side); if (both === null) both = side === "mine" ? here : there;
       _set(r, both); m[r] = Math.max(nowSrv(), (rmeta[r] || 0) + 1);
     });
@@ -793,18 +801,18 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         var took = false, first = !!G(JOIN, 0), theirs = (body && body.payload) || {}, when = (body && body.meta) || {};
         if (first) took = joinFirst(theirs, when);
         mergeRemote(theirs, when);
-        if (first) { localStorage.removeItem(JOIN); if (took) { S_("gm_sync_last", ymd() + " " + new Date().toTimeString().slice(0, 5)); setTimeout(function () { gmFreshPage(); }, 400); return; } }
+        if (first && !blankHere()) localStorage.removeItem(JOIN);
+        if (took) setTimeout(function () { gmFreshPage(); }, 1500);   // drawn again from the start with the person's own life
         gmPush(body && body.version, run, again);
       });
     }).catch(function (e) { console.log("[sync]", e.message); });
   };
   window.gmPush = function (seen, run, again) {
     var c = cfg(); if (!c || !c.url || !c.key) return;
-    if (G(JOIN, 0) && blankHere()) return;   // nothing of the person's here yet: wait for the device that has it
-    var blob = {}, m = meta();
+    var blob = {}, m = meta(), blank = blankHere();
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (!gmStaysHere(k) && k.indexOf("gm_sync") !== 0 && k.indexOf("osk:") !== 0 && k.indexOf("gm_private_") !== 0) blob[k] = localStorage.getItem(k);   // gm_private_: on this device only (the letter to the family)   // kit apps push their own keys
+      if (!gmStaysHere(k) && k.indexOf("gm_sync") !== 0 && k.indexOf("osk:") !== 0 && k.indexOf("gm_private_") !== 0 && !(blank && exampleOnly(k))) blob[k] = localStorage.getItem(k);   // gm_private_: on this device only (the letter to the family)   // kit apps push their own keys
     }
     fetch(stateURL(c), { method: "PUT", headers: syncHeaders(c),
         body: JSON.stringify({ payload: blob, meta: m, updated_at: new Date(nowSrv()).toISOString(), device: devId, seen: typeof seen === "string" ? seen : undefined }) })
@@ -818,7 +826,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         // reachable but refused us" (a real token/permission problem worth your attention).
         if (!r || !r.ok) return syncFailed(r && r.status || 500);
         S_("gm_sync_last", ymd() + " " + new Date().toTimeString().slice(0, 5));
-        gmPersonalFeedPublish(); localStorage.removeItem(JOIN);
+        gmPersonalFeedPublish(); if (!blankHere()) localStorage.removeItem(JOIN);
         S_("gm_sync_fails", 0); S_("gm_sync_lastfail", ""); gmTouch("Synced (a copy went to the laptop)", "your estate");
         // The estate keeps a snapshot of the merged state for every day (so nobody has to remember to export a backup).
         return r.json().then(function (j) {
