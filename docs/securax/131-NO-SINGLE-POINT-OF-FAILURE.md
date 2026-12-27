@@ -75,6 +75,11 @@ Found by asking what really happened this week, not what was designed. Worst fir
 3. **The emergency page:** fill it in and give it to one person you trust.
 4. **When the laptop is back:** `./securax backup offsite`, once.
 
+**A server's backups live with a second provider too** (`governance/offsite_r2.py`, Cloudflare R2). Each backup is locked first, sent, read
+back and compared; the key that opens it never leaves. The store keeps every copy for 30 days whatever the server asks, so an intruder there
+cannot delete them. On a new machine: `./securax backup offsite-r2 setup`, then `./securax backup offsite-r2 fetch ~/back`, then
+`./securax restore` with the newest file and your backup key.
+
 ## 2. The register: every layer, what it was, what it is, what is still one
 
 | Layer | Was | Now | Still one? | Next |

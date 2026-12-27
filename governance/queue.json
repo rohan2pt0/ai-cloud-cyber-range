@@ -5898,7 +5898,7 @@
       "added": "2026-12-27",
       "due": "2027-01-03",
       "state": "open",
-      "next": "an object store at another provider, write-only key from the server, monthly restore onto an empty machine; owner says yes to the provider first",
+      "next": "owner said yes to Cloudflare R2 (2026-12-27); the code and its tests are in. Left: the owner switches R2 on in the dashboard; then a bucket with a 30-day lock rule and a one-bucket key, first copy, a refused delete as proof, a restore on an empty machine, and threat or-d1 moves to mitigated",
       "rre": [
         5,
         4,
