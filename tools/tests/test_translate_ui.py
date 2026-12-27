@@ -1,5 +1,4 @@
 """The translator keeps only what code accepts, never touches a reviewed word, and sends only the app's own English."""
-import json
 import re
 
 import pytest
@@ -18,6 +17,10 @@ from tools import translate_ui as T
     ("Save", "<b>जतन करा</b>", "mr", False),
     ("Save", "जतन करा https://x.example", "mr", False),
     ("Save", "जतन करा " * 20, "mr", False),
+    ("Save", "সংরক্ষণ করুন", "bn", True),
+    ("Save", "सहेजें", "bn", False),                            # the wrong script
+    ("Save 10% now", "Ahorra un 10% ahora", "es", True),
+    ("Save this for later", "Save this for later", "es", False),  # not translated
     ("Save", None, "mr", False),
     ("Save", {"a": 1}, "mr", False),
 ])
@@ -74,7 +77,7 @@ def test_a_second_model_finds_wrong_meanings_and_silence_is_not_approval():
 
 def test_reviewed_words_are_locked_and_shown_as_the_example():
     rev = T.load("reviewed.json")
-    for lang in T.LANGS:
+    for lang in T.BUILT_IN:
         have = T.load(f"lifeos.{lang}.json")["strings"]
         assert len(rev[lang]) >= 40 and all(k in have for k in rev[lang])
         assert not set(rev[lang]) & set(T.missing(lang, redo=True))
@@ -94,4 +97,12 @@ def test_the_job_with_the_key_cannot_write():
     draft, publish = y.split("\n  publish:\n")
     assert "GEMINI_API_KEY" in draft and "contents: write" not in draft and "persist-credentials: false" in draft
     assert "GEMINI_API_KEY" not in publish and "secrets." not in publish
-    assert json.dumps(sorted(T.LANGS)) == json.dumps(["gu", "hi", "mr"])
+    assert sorted(T.BUILT_IN) == ["gu", "hi", "mr"]
+    assert "'" + ",".join(T.LANGS) + "'" in draft          # the nightly run tops up every language the app offers
+
+
+def test_a_downloaded_language_has_its_own_file_and_may_begin_empty(monkeypatch, tmp_path):
+    assert T.catalog("mr") == "lifeos.mr.json" and T.catalog("es") == "more/es.json"
+    monkeypatch.setattr(T, "I18N", tmp_path)
+    new = T.words("es")
+    assert new["strings"] == {} and new["_meta"]["locale"] == "es-ES" and "native Spanish" in new["_meta"]["note"]

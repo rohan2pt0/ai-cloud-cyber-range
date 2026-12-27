@@ -17624,14 +17624,31 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
    touched, because only exact catalog matches change. Machine drafts are beta until a native professional reviews them. */
 (function () {
   var CAT = window.GM_I18N || {}, ORIG = "__gmEn", ATTRS = ["placeholder", "aria-label", "title"];
-  var NAMES = { en: "English", hi: "\u0939\u093f\u0902\u0926\u0940", mr: "\u092e\u0930\u093e\u0920\u0940", gu: "\u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0" };
+  var NAMES = { en: "English", hi: "\u0939\u093f\u0902\u0926\u0940", mr: "\u092e\u0930\u093e\u0920\u0940", gu: "\u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0",
+    bn: "বাংলা", ta: "தமிழ்", te: "తెలుగు", kn: "ಕನ್ನಡ", ml: "മലയാളം", pa: "ਪੰਜਾਬੀ", es: "Español", fr: "Français", de: "Deutsch", pt: "Português", id: "Bahasa Indonesia", ja: "日本語", zh: "简体中文", ru: "Русский" };
+  // Languages that are one file each: fetched from this same address when a person chooses one (or their device speaks it), then
+  // kept by the service worker, so the app stays light and still opens in that language with no signal. Until the file is
+  // here, and whenever it cannot come, the app reads in English.
+  var MORE = Array.isArray(window.GM_I18N_MORE) ? window.GM_I18N_MORE : [], coming = "", failed = "";
+  function isMore(l) { return MORE.indexOf(l) >= 0 && !CAT[l]; }
+  function bring(l, then) {
+    coming = l; failed = "";
+    var end = function (ok) { if (coming !== l) return; coming = ""; failed = ok ? "" : l; then(ok); };
+    try {
+      fetch("i18n/more/" + l + ".json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+        if (!d || !d._meta || !d.strings || typeof d.strings !== "object") throw 0;
+        CAT[l] = d; end(true);
+      }).catch(function () { end(false); });
+    } catch (e) { end(false); }
+  }
   function get() { try { return JSON.parse(localStorage.getItem("gm_lang")); } catch (e) { return null; } }
   function pick() {
-    var saved = get(); if (saved && (saved === "en" || CAT[saved])) return saved;
-    var dev = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").slice(0, 2).toLowerCase();
-    return CAT[dev] ? dev : "en";
+    var saved = get(); if (saved && (saved === "en" || CAT[saved] || isMore(saved))) return saved;
+    var full = String((navigator.languages && navigator.languages[0]) || navigator.language || "en"), dev = full.slice(0, 2).toLowerCase();
+    if (/^zh-(TW|HK|MO|Hant)/i.test(full)) return "en";                    // the Chinese file is in simplified characters
+    return CAT[dev] || isMore(dev) ? dev : "en";
   }
-  var lang = pick(), busy = false, queued = false;
+  var lang = pick(), later = isMore(lang) ? lang : "", busy = false, queued = false;
   // Plain English (owner, 2026-11-13: "too many complex jargons"). The research names stay in How this works and the glossary.
   var PLAIN = {
     "The daily three · the floor is enough": "Three small things today · tiny counts",
@@ -17713,26 +17730,39 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   var timer = null;
   function soon() { clearTimeout(timer); timer = setTimeout(function () { run(); }, 30); }
+  if (later) lang = "en";
   window.gmLang = function () { return lang; };
-  window.gmLangs = function () { var o = { en: { name: NAMES.en, status: "reviewed" } }; Object.keys(CAT).forEach(function (k) { o[k] = { name: NAMES[k] || k, status: (CAT[k]._meta || {}).status || "beta" }; }); return o; };
+  window.gmLangs = function () { var o = { en: { name: NAMES.en, status: "reviewed" } }; Object.keys(CAT).forEach(function (k) { o[k] = { name: NAMES[k] || k, status: (CAT[k]._meta || {}).status || "beta" }; }); MORE.forEach(function (k) { if (!o[k]) o[k] = { name: NAMES[k] || k, status: "beta" }; }); return o; };
   window.gmSetLang = function (l) {
+    if (isMore(l)) {
+      bring(l, function (ok) { if (ok) gmSetLang(l); else redraw(); });
+      return redraw();
+    }
     if (l !== "en" && !CAT[l]) return;
+    coming = failed = "";
     lang = l; try { localStorage.setItem("gm_lang", JSON.stringify(l)); } catch (e) {}
     try { if (window.renderAll) renderAll(); } catch (e) {}
     run();
   };
+  // only the switch itself says that a language is on its way, or why it did not come
+  function redraw() { document.querySelectorAll(".gm-lang").forEach(function (n) { var open = n.querySelector("details[open]"), t = document.createElement("div"); t.innerHTML = gmLangHTML(); n.replaceWith(t.firstChild); if (open) { var d = document.querySelector(".gm-lang details"); if (d) d.open = true; } }); }
   // the language switch, in plain view at the top of Ops: one tap, each name in its own script
   window.gmLangHTML = function () {
     var L = gmLangs(), h = '<div class="road-col gm-lang" style="margin-bottom:12px"><div style="font-weight:800;font-size:13px;margin-bottom:6px">Language</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
-    Object.keys(L).forEach(function (k) {
+    var chip = function (k) {
       // The chosen language is a soft blue tint, not a dark fill; every chip is a thin 1px edge, 44px tall (owner 2026-12-01).
       var chipBg = k === lang ? "rgba(138,180,248,.18)" : "transparent";
-      h += '<button class="btn-sm" lang="' + k + '" aria-pressed="' + (k === lang) + '" style="background:' + chipBg + ';color:var(--text);border:1px solid var(--border);min-height:44px" onclick="gmSetLang(\'' + k + '\')">' + L[k].name + '</button>';
-    });
-    return h + '</div>' + (lang !== "en" ? '<div class="muted" style="font-size:11.5px;margin-top:6px">Beta: a machine draft, checked by a person before the global launch. Anything not translated yet stays in English.</div>' : '') + '</div>';
+      return '<button class="btn-sm" lang="' + k + '" aria-pressed="' + (k === lang) + '" style="background:' + chipBg + ';color:var(--text);border:1px solid var(--border);min-height:44px" onclick="gmSetLang(\'' + k + '\')">' + L[k].name + '</button>';
+    };
+    var near = Object.keys(L).filter(function (k) { return MORE.indexOf(k) < 0 || k === lang; }), far = MORE.filter(function (k) { return k !== lang; });
+    h += near.map(chip).join("") + '</div>';
+    if (far.length) h += '<details style="margin-top:8px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">More languages (' + far.length + ')</summary><div style="display:flex;gap:8px;flex-wrap:wrap">' + far.map(chip).join("") + '</div></details>';
+    if (coming || failed) h += '<div role="status" style="margin-top:8px">' + (coming ? 'Getting ' + NAMES[coming] + '…' : NAMES[failed] + ' needs the internet once. Connect, then tap it again.') + '</div>';
+    return h + (lang !== "en" ? '<div class="muted" style="font-size:11.5px;margin-top:6px">Beta: a machine draft, checked by a person before the global launch. Anything not translated yet stays in English.</div>' : '') + '</div>';
   };
   try { new MutationObserver(function () { if (!busy) soon(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { run(); }); else run();
+  if (later) bring(later, function (ok) { if (ok) { lang = later; try { if (window.renderAll) renderAll(); } catch (e) {} run(); } });
 })();
 
 // ── Threats in the news: red-team your life from what is happening in the world (owner, 2026-11-13) ──
@@ -21514,7 +21544,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var hl = f.healthLow;
     var groups = [
       ["ops-often", "Your rhythm", (f.due ? (f.due === 1 ? "one ritual due now" : f.due + " rituals due now") : "nothing due today") + (f.recovery ? ", paused for a bad week" : ""), often],
-      ["ops-you", "Lock, language and look", (lockOn ? "lock on" : "lock off") + " · " + (LANGS[lang] || lang) + " · " + (f.look || ""), you],
+      ["ops-you", "Lock, language and look", (lockOn ? "lock on" : "lock off") + " · " + (LANGS[lang] || ((window.gmLangs ? gmLangs() : {})[lang] || {}).name || lang) + " · " + (f.look || ""), you],
       ["ops-wrong", "If something goes wrong", hl ? (hl === 1 ? "one thing needs you" : hl + " things need you") : "everything is working", wrong],
       ["ops-rare", "Rarely needed", "advanced tools, glossary, erase this device", rare]];
     var g = groups.filter(function (x) { return x[3]; }).map(function (x) { return window.gmCalmFoldHTML(x[0], [], x[3], { t: x[1], line: x[2] }); }).join("");

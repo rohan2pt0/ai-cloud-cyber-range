@@ -144,3 +144,39 @@ The same rules keep the estate's own answers honest (doc 89). Paste the prompt i
   - The stress-test prompt carries the numbers.
   - The report shows leverage and dual use.
 - **`./securax os check`:** proves the "many products" half. Every edition builds from the same kit.
+
+## The payment hub: every way money comes in and goes out
+
+`./securax pay` is one private page for the commercial side, at home and abroad. It shares one ledger with Venture, so an entry is made once.
+
+- **What you keep:** `./securax pay keep 999` shows what is left of a price on each route after its fees. Add `USD --from abroad` for a sale abroad.
+- **In and out:** `pay in` and `pay out` take any currency at the rate you set with `pay rate`. Nothing is fetched.
+- **Budgets and bills:** `pay budget hosting=2000` and `pay due "Domain" 1200 2027-03-01 --every year`. A paid bill moves to its next date.
+- **One next step:** a late bill first, then the tax line, a budget that is over, and a single payment route that carries almost all income.
+- **It is a book-keeper, never a till:** it moves no money and holds no card, account or key. Customers pay on the provider's own page.
+- **The routes and their fees** are in `governance/payhub.json`, each with its source and the date it was read.
+
+## The translation engine: one text, many languages, checked
+
+`./securax translate FILE --to hi,ta,es` turns any public text into other languages. The steps for each language:
+
+1. A model writes it as a native editor would. With both keys, Gemini writes and DeepSeek checks.
+2. Code compares every number, link, placeholder and bullet, and the script.
+3. A second model looks only for a wrong meaning. One repair follows.
+4. The text is read back in plain English, so you can judge a language you cannot read.
+
+A doubtful result is marked CHECK, never hidden. Text with a phone number, an e-mail address or an identity number is refused before anything is sent.
+The results stay in `vault/translations/`. A native reader still looks before you publish.
+
+## The launch engines: what a launch taught us, kept
+
+A launch need met twice by hand becomes one command here, so the next launch starts from it. Each engine keeps private data in `vault/`,
+can be exported whole, works with a local model or none, and names one next step.
+
+| Engine | What it does | State |
+|---|---|---|
+| Payment hub | money in and out, budgets, bills, fees | built: `./securax pay` |
+| Translation engine | one text, many languages, checked | built: `./securax translate` |
+| Launch hub | steps, dates and texts for any product | planned: queue `launch-hub` |
+| Legal hub | names, copyright, privacy and consent, by place | planned: queue `legal-hub`; a lawyer reviews it |
+| Media hub | outlets, and what was sent to whom | planned: queue `media-hub` |
