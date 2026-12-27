@@ -13,6 +13,7 @@
   // A machine this device knows, though the check got no answer: the browser may have blocked the check, never the visit.
   function tryIt(n) {
     box.textContent = ""; box.className = "card head unknown"; box.hidden = false;
+    ["snapshot", "no-machine"].forEach(function (i) { var e = document.getElementById(i); if (e) e.hidden = true; });
     box.appendChild(el("h1", null, n.name + " did not answer a check from this page."));
     box.appendChild(el("p", null, "Your browser may have blocked the check. Opening the page itself still works while the machine is on and Tailscale is on."));
     box.appendChild(link(M.parts(n).health, "Open " + n.name + " now"));

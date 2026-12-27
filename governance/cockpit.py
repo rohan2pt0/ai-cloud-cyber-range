@@ -1029,7 +1029,7 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     nxt = [i for i in eis["do"] + eis["schedule"] if i["src"] == "vital sign"]
     headline = {"red": f"{len(reds)} thing{'s' if len(reds) != 1 else ''} need attention today.", "amber": f"Healthy, with {len(ambs)} thing{'s' if len(ambs) != 1 else ''} to schedule.",
                 "green": "All clear: nothing measured is wrong.",
-                "unknown": "Live readings show when your own machine is on." if static else "Not enough data yet: start the estate and refresh."}[overall]
+                "unknown": "Your live readings open here by themselves once this browser knows your machine." if static else "Not enough data yet: start the estate and refresh."}[overall]
     stamp = time.strftime("%d %b %Y %H:%M %Z", time.localtime(now))
     h = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'><title>SecuRAX Cockpit</title><meta name='description' content='The health of a SecuRAX estate on one page: what is at risk, what to do first, and what is already in hand.'><style>{CSS}</style></head><body><main>"]
     # Dark-cockpit rule (Airbus, mission control): when everything is normal nothing is lit. Only what is abnormal is shown;
@@ -1057,7 +1057,7 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     snap = " id='snapshot'" if static else ""
     if static:                                               # filled by the person's own machine, or by what this device last saw of it
         h.append("<section class='card head' id='live' hidden aria-live='polite'></section>")
-    h.append(f"<div class='card head {overall}'{snap}><div class='topbar'><span class='master {overall}'>{MASTER[overall]}</span>"
+    h.append(f"<div class='card head {overall}'{snap}><div class='topbar'><span class='master {overall}'>{'PUBLIC PAGE' if static else MASTER[overall]}</span>"
              f"<h1>{E(headline)}</h1><span class='muted meta'>{E(stamp)}{origin} · <a href='{apps}'>All apps</a>"
              + (" · <a href='/portal/navigator.html'>Controls</a>" if nav else "") + "</span></div>")
     h.append(do_next(nxt))
