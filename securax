@@ -2521,8 +2521,9 @@ print(" ".join(p.get("env",[]))); print(p.get("get_key","")); print(p.get("note"
     ENVF="$ROOT/local/compose/.env"; _cur=" $(ev SECURAX_OPTIONAL) "; for _t in $_tok; do case "$_cur" in *" $_t "*) ;; *) _cur="$_cur$_t " ;; esac; done
     skv "$ENVF" SECURAX_OPTIONAL "$(echo $_cur)"                     # remembered: `up` and `update` bring these back
     for _s in $_svc; do case "$_s" in anythingllm) _n=docs; _pt=3001 ;; vaultwarden) _n=pass; _pt=8222 ;; *) _n=flows; _pt=5678 ;; esac
-      _i=0; while [ "$_i" -lt 40 ] && ! web_up "$_n" "$_pt"; do sleep 4; _i=$((_i+1)); done
-      if web_up "$_n" "$_pt"; then C "$_n is running: $(web_url "$_n" "$_pt" /)"
+      # a first start can answer once, blink, and answer again: up means two answers in a row, and a blink only means wait on
+      _i=0; _ok=0; while [ "$_i" -lt 40 ]; do if web_up "$_n" "$_pt" && sleep 1 && web_up "$_n" "$_pt"; then _ok=1; break; fi; sleep 4; _i=$((_i+1)); done
+      if [ "$_ok" = 1 ]; then C "$_n is running: $(web_url "$_n" "$_pt" /)"
         if [ "$_n" = pass ]; then                                    # an if, not `[ ] &&`: a false test as the last command made start exit 1
           skv "$ENVF" PASSWORDS_ENABLED 1; C "  1. Open it and create YOUR account (one only). 2. Close sign-ups:  ./securax passwords lock"
           C "  3. Install the Bitwarden app or browser extension, and set its server to $(web_url pass 8222 "")"; fi
