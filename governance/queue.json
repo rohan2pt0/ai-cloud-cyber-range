@@ -5854,6 +5854,14 @@
    "due": "2027-02-15",
    "state": "open",
    "next": "Done: picture, score and camera (governance/rails.json), used by the film under Help. Next slice: ./securax studio make SCENES.json: a small file of scenes (words, shape, colour, mood) gives the page, the score and the phone, wide and square videos; then subtitles in every language we hold; then one licensed open voice. First users: the launch clips of the marketing engine and the next product's film"
+  },
+  {
+   "id": "flight-test",
+   "ask": "Owner, 2026-12-27: test everything as a space agency would before a launch, in rounds, and close every single point of failure",
+   "added": "2026-12-27",
+   "due": "2027-01-20",
+   "state": "open",
+   "next": "Round 1 done 2026-12-27 on the live app: 13 faults put in (corrupted and wrong-typed storage, storage full and blocked, no signal, two windows, New Year, a leap day, clock changes, the date line), 13 survived; found and fixed the page that stayed on yesterday. Round 2: the rented server (crash drill, a full power-off, a restore of its backup onto an empty machine, the firewall seen from outside). Round 3: a full journey by an outside person on their own phone. Keep the faults as a script in guiding-map/tests so each release runs them"
   }
  ]
 }

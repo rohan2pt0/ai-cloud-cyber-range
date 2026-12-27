@@ -2804,6 +2804,15 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function gmDaypart() { var h = new Date().getHours(), p = null; try { p = window.SXSky && SXSky.daypart ? SXSky.daypart() : null; } catch (e) {}
     document.documentElement.setAttribute("data-daypart", p || (h >= 5 && h < 8 ? "dawn" : h >= 8 && h < 17 ? "day" : h >= 17 && h < 20 ? "dusk" : "night")); }
   try { gmDaypart(); document.addEventListener("visibilitychange", function () { if (!document.hidden) gmDaypart(); }); } catch (e) {}
+  // A new day turns the page (flight test 2026-12-27: left open past midnight, the app still showed yesterday the next morning). Ticks always
+  // went to the real day; only the screen was old. It turns at midnight and on every return, and waits while something is typed or open.
+  (function () {
+    function dayNow() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+    var shown = dayNow();
+    function busy() { var a = document.activeElement; return !!document.getElementById("gmOverlay") || !!(a && (/^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName === "INPUT" && a.value))); }
+    function turn() { var n = dayNow(); if (n === shown || document.hidden || busy()) return; shown = n; try { gmDaypart(); } catch (e) {} try { renderAll(); } catch (e) {} }
+    document.addEventListener("visibilitychange", turn); window.addEventListener("pageshow", turn); window.addEventListener("focus", turn); setInterval(turn, 20000);
+  })();
   // The live sky's surfaces in the Life OS (shared/sky.js): the greeting becomes a window on the sky, words in white on it in both
   // themes (the sky holds its brightness under the white text, so AA holds); the goal mountain stands in front of the real sky
   // (its own painted sky gives way); the materials that are not a sky (cognac, marble, carbon) keep their look.
