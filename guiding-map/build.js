@@ -13,8 +13,11 @@ process.chdir(__dirname);   // works from any folder, as the docs print it (the 
 // The estate's one crypto helper (shared/seal.js, SXSeal) goes just before it, so the store seals with the same code as the kit apps.
 const SEAL_FILE = require("path").join(__dirname, "shared", "seal.js");
 if (!fs.existsSync(SEAL_FILE)) { console.error("The shared crypto helper (shared/seal.js) is missing — aborting."); process.exit(1); }
+// The guard notices a page the browser killed (shared/guard.js, SXGuard): in the head here, and on hub, govern and the command door too.
+const GUARD_JS = fs.readFileSync(require("path").join(__dirname, "shared", "guard.js"), "utf8");
+fs.writeFileSync(require("path").join(__dirname, "command", "guard.js"), GUARD_JS);
 // First of all: somewhere to write, whatever the browser allows (shared/keep.js, SXKeep).
-const VAULT_JS = (fs.readFileSync(require("path").join(__dirname, "shared", "keep.js"), "utf8") + fs.readFileSync(SEAL_FILE, "utf8") + fs.readFileSync("vault.js", "utf8")).replace(/<\/(script)/gi, "<\\/$1");
+const VAULT_JS = (fs.readFileSync(require("path").join(__dirname, "shared", "keep.js"), "utf8") + GUARD_JS + fs.readFileSync(SEAL_FILE, "utf8") + fs.readFileSync("vault.js", "utf8")).replace(/<\/(script)/gi, "<\\/$1");
 const VAULT_RE = /<script id="gmVaultJs">[\s\S]*?<\/script>\n/;
 const html0 = fs.readFileSync("index.html", "utf8");
 const VAULT_TAG = '<script id="gmVaultJs">\n' + VAULT_JS + '</script>\n';
@@ -123,7 +126,7 @@ if (SX_JS) {
   const hub = fs.readFileSync("hub.html", "utf8");
   const hs = hub.indexOf(HUB_START), he = hub.indexOf(HUB_END);
   if (hs < 0 || he < 0 || he < hs) { console.error("hub.html sx-lux markers not found — aborting, nothing changed."); process.exit(1); }
-  const hubOut = hub.slice(0, hs + HUB_START.length) + "\n<script>\n" + SX_JS + "</script>\n" + hub.slice(he);   // a script, never bare text in the page
+  const hubOut = hub.slice(0, hs + HUB_START.length) + "\n<script>\n" + SX_JS + GUARD_JS + "</script>\n" + hub.slice(he);   // a script, never bare text in the page
   fs.writeFileSync("hub.html", hubOut);
   console.log("hub.html shared look rebuilt (" + SX_JS.length + " chars).");
 }
@@ -142,7 +145,7 @@ if (SX_JS) {
   };
   let gov = fs.readFileSync("govern.html", "utf8");
   gov = fillBlock(gov, "<!-- sx-govern:start -->", "<!-- sx-govern:end -->", GOV_JS, "govern.html sx-govern");
-  gov = fillBlock(gov, "<!-- sx-lux:start -->", "<!-- sx-lux:end -->", SX_JS, "govern.html sx-lux");
+  gov = fillBlock(gov, "<!-- sx-lux:start -->", "<!-- sx-lux:end -->", GUARD_JS + SX_JS, "govern.html sx-lux");
   fs.writeFileSync("govern.html", gov);
   console.log("govern.html catalogue and shared look rebuilt.");
 }

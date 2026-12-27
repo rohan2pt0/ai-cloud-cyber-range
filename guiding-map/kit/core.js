@@ -328,7 +328,7 @@
       a.download = name; document.body.appendChild(a); a.click(); a.remove();
     } catch (e) { /* a browser without downloads still keeps the app working */ }
   };
-  K.card = function (title, body, extra) { return '<section class="card' + (extra ? " " + extra : "") + '">' + (title ? "<h3>" + title + "</h3>" : "") + body + "</section>"; };
+  K.card = function (title, body, extra) { return '<section class="card' + (extra ? " " + extra : "") + '">' + (title ? '<h3 aria-level="2">' + title + "</h3>" : "") + body + "</section>"; };
   K.bar = function (pct) { pct = Math.max(0, Math.min(100, Math.round(pct))); return '<div class="bar" role="img" aria-label="' + pct + ' percent"><i style="width:' + Math.max(pct, 2) + '%"></i></div>'; };
 
   /* ── modules ─────────────────────────────────────────────────────── */

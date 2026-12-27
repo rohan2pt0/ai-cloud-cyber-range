@@ -1,1 +1,0 @@
-The Career tab now leads with your honest monthly package and one action, shows your offers right after, and folds the long floor, target and financial-independence explanation under Why these numbers?.

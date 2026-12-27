@@ -46,6 +46,9 @@ except ImportError:  # pragma: no cover
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import addr  # noqa: E402
+
 REG_DIR = HERE / "regulators"
 AI_KINDS = HERE / "ai-incidents.json"
 UTC = timezone.utc
@@ -275,12 +278,12 @@ def _sync(method: str, body: dict | None = None, timeout: float = 4):
     tok = next((t.strip() for t in os.environ.get("SYNC_TOKENS", "").split(",") if t.strip()), "")
     if not tok:
         return None
-    url = f"{os.environ.get('SECURAX_SYNC_URL', 'http://127.0.0.1:8088/sync')}/state?user={SYNC_USER}"
+    url = f"{os.environ.get('SECURAX_SYNC_URL') or addr.own_url('/sync')}/state?user={SYNC_USER}"
     data = json.dumps(body).encode() if body is not None else None
     hdr = {"Authorization": f"Bearer {tok}", **({"Content-Type": "application/json"} if data else {})}
     try:
         req = urllib.request.Request(url, data=data, headers=hdr, method=method)  # noqa: S310
-        with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310
+        with addr.own_open(req, timeout=timeout) as r:
             return json.loads(r.read() or b"null")
     except Exception:  # noqa: BLE001
         return None

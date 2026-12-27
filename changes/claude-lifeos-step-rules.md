@@ -1,1 +1,0 @@
-Life OS system sheets show a rule such as Accept the asymmetry as a calm line with no checkbox and leave it out of done/total, so a sheet whose tasks are done reads complete (step-rule-as-task, test340).

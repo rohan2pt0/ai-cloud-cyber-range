@@ -201,6 +201,20 @@ class Collector:
                      f"This check failed to run ({type(exc).__name__}).", "Run ./securax doctor", "./securax doctor", importance=1)
 
     # -- running
+    def c_connections(self):
+        """What the last heartbeat found (governance/heartbeat.py, every minute). A heart that stopped is itself the finding."""
+        hb = _load("securax_heartbeat", "governance/heartbeat.py")
+        d, cmd = hb.load(), "./securax heartbeat"
+        if not d:
+            self.add("connections", "Connections between the parts", "KPI", "Run", "not checked yet", "unknown", "The heartbeat runs with the scheduled tasks.", "Start the schedule", "./securax routines install", importance=2)
+            return
+        old = self.now - d["at"] > hb.STALE_S
+        cut = [i for i, r in d["links"].items() if r["state"] == "cut" and i in hb.BY]
+        self.add("connections", "Connections between the parts", "KPI", "Run", "the heartbeat stopped" if old else d["say"], "red" if old or cut else "green",
+                 "Without it a cut connection is noticed by you, not by the estate." if old else
+                 (f"You lose: {hb.BY[cut[0]]['loses']}. " + d["links"][cut[0]].get("why", "It is being repaired.")) if cut else "Every part answers the next, checked every minute the way your phone asks.",
+                 "Start the schedule again" if old else ("See what was tried" if cut else ""), "./securax routines install" if old else cmd, urgent=bool(old or cut), importance=3)
+
     def c_services(self):
         out = sh(["docker", "ps", "--format", "{{.Names}}\t{{.Status}}"])
         if out is None:
@@ -634,7 +648,7 @@ class Collector:
             for mid, label, kind, area in MACHINE_METRICS:
                 self.add(mid, label, kind, area, "no data from a machine", "unknown", STATIC_WHY)
             return
-        for fn in (self.c_services, self.c_gateway, self.c_served, self.c_anomalies, self.c_auth_residency, self.c_tls, self.c_crypto, self.c_keys, self.c_storage, self.c_images, self.c_threat_data, self.c_incidents, self.c_findings, self.c_soc,
+        for fn in (self.c_connections, self.c_services, self.c_gateway, self.c_served, self.c_anomalies, self.c_auth_residency, self.c_tls, self.c_crypto, self.c_keys, self.c_storage, self.c_images, self.c_threat_data, self.c_incidents, self.c_findings, self.c_soc,
                    self.c_honesty, self.c_fitness, self.c_coverage, self.c_coding):
             self.safe(fn)
 
@@ -902,6 +916,7 @@ MASTER = {"red": "ACT", "amber": "WATCH", "green": "ALL CLEAR", "unknown": "NO D
 # What only a running estate can measure (id, label, kind, area). The static snapshot on the hosted site carries
 # each of these as unknown, so a health tile works with every laptop off and never shows a green it did not measure.
 MACHINE_METRICS = [
+    ("connections", "Connections between the parts", "KPI", "Run"),
     ("services", "Services running", "KPI", "Run"),
     ("gateway", "AI safety gateway", "KPI", "Protect"),
     ("served", "Which model answered", "KPI", "Run"),
@@ -934,7 +949,7 @@ def health_card(data: dict) -> dict:
     (portal/health.json, served as /_health.json to the owner's own devices only). No command, no secret, at most eight lines."""
     ms = data["metrics"]
     pick = [m for m in ms if m["status"] in ("red", "amber")][:6]
-    pick += [m for m in ms if m["id"] in ("backup", "gateway", "disk", "services") and m not in pick]
+    pick += [m for m in ms if m["id"] in ("connections", "backup", "gateway", "disk", "services") and m not in pick]
     n = len([m for m in ms if m["status"] == "red"])
     say = {"red": f"{n} thing{'s' if n != 1 else ''} to act on", "amber": "Healthy, a few things to schedule", "green": "All clear"}.get(data["overall"], "Starting up")
     return {"v": 1, "at": int(time.time()), "overall": data["overall"], "say": say,
@@ -1029,9 +1044,9 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     nxt = [i for i in eis["do"] + eis["schedule"] if i["src"] == "vital sign"]
     headline = {"red": f"{len(reds)} thing{'s' if len(reds) != 1 else ''} need attention today.", "amber": f"Healthy, with {len(ambs)} thing{'s' if len(ambs) != 1 else ''} to schedule.",
                 "green": "All clear: nothing measured is wrong.",
-                "unknown": "Live readings show when your own machine is on." if static else "Not enough data yet: start the estate and refresh."}[overall]
+                "unknown": "Your live readings open here by themselves once this browser knows your machine." if static else "Not enough data yet: start the estate and refresh."}[overall]
     stamp = time.strftime("%d %b %Y %H:%M %Z", time.localtime(now))
-    h = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'><title>SecuRAX Cockpit</title><style>{CSS}</style></head><body><main>"]
+    h = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'><title>SecuRAX Cockpit</title><meta name='description' content='The health of a SecuRAX estate on one page: what is at risk, what to do first, and what is already in hand.'><style>{CSS}</style></head><body><main>"]
     # Dark-cockpit rule (Airbus, mission control): when everything is normal nothing is lit. Only what is abnormal is shown;
     # the nominal readings and the planning views stay one click away, so the eye goes straight to what needs a decision.
     nav = (ROOT / "portal" / "navigator.html").exists()
@@ -1057,7 +1072,7 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     snap = " id='snapshot'" if static else ""
     if static:                                               # filled by the person's own machine, or by what this device last saw of it
         h.append("<section class='card head' id='live' hidden aria-live='polite'></section>")
-    h.append(f"<div class='card head {overall}'{snap}><div class='topbar'><span class='master {overall}'>{MASTER[overall]}</span>"
+    h.append(f"<div class='card head {overall}'{snap}><div class='topbar'><span class='master {overall}'>{'PUBLIC PAGE' if static else MASTER[overall]}</span>"
              f"<h1>{E(headline)}</h1><span class='muted meta'>{E(stamp)}{origin} · <a href='{apps}'>All apps</a>"
              + (" · <a href='/portal/navigator.html'>Controls</a>" if nav else "") + "</span></div>")
     h.append(do_next(nxt))
@@ -1087,26 +1102,28 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     abnormal = [m for m in ms if m["status"] in ("red", "amber")]
     nominal, unmeasured = [m for m in ms if m["status"] == "green"], [m for m in ms if m["status"] not in ("red", "amber", "green")]
     h.append(f"<details class='card panel' id='systems'><summary><b>Systems</b> <span class='muted'>· {len(reds)} to act on · {len(ambs)} to watch · "
-             f"{len(nominal)} nominal · {len(unmeasured)} no data</span></summary><div class='muted'>KPI = is it doing its job. KRI = is risk building up.</div>"
+             f"{len(nominal)} nominal{'' if static else f' · {len(unmeasured)} no data'}</span></summary><div class='muted'>KPI = is it doing its job. KRI = is risk building up.</div>"
              + (f"<div class='grid'>{''.join(tile(m) for m in abnormal)}</div>" if abnormal else "<p class='big'>All vital signs nominal.</p>")
-             + (f"<details><summary>{len(unmeasured)} not measured right now (a service is off or has no data yet)</summary><div class='grid'>{''.join(tile(m) for m in unmeasured)}</div></details>" if unmeasured else "")
+             + (f"<details><summary>{len(unmeasured)} not measured right now (a service is off or has no data yet)</summary><div class='grid'>{''.join(tile(m) for m in unmeasured)}</div></details>" if unmeasured and not static else "")
              + (f"<details><summary>{len(nominal)} nominal readings</summary><div class='grid'>{''.join(tile(m) for m in nominal)}</div></details>" if nominal else "")
              + "</details>")
     if gov:
         h.append(gov[0])
-    try:                                                          # the mission board (doc 102): the update's Go/No-Go and the rules firing, folded
-        h.append(_load("securax_mission", "governance/mission.py").html_card(ms))
-    except Exception:  # noqa: BLE001 - a convenience panel must never fail the cockpit
-        pass
+    if not static:                                                # GitHub's builder has no backups and no names of its own: there these two only ever raised false alarms
+        try:                                                      # the mission board (doc 102): the update's Go/No-Go and the rules firing, folded
+            h.append(_load("securax_mission", "governance/mission.py").html_card(ms))
+        except Exception:  # noqa: BLE001 - a convenience panel must never fail the cockpit
+            pass
     if not static:                                                # the checklist keeps its marks in vault/finish.json: private
         try:                                                          # what is left to set up (./securax finish), folded
             h.append(_load("securax_finish", "governance/finish.py").html_card(panel=True))
         except Exception:  # noqa: BLE001 - the checklist is a convenience; it must never fail the cockpit
             pass
-    try:                                                          # names, certificate and site, diagnosed (doc 99), folded
-        h.append(_load("securax_diagnose", "governance/diagnose.py").html_card())
-    except Exception:  # noqa: BLE001 - a diagnosis panel must never fail the cockpit
-        pass
+    if not static:
+        try:                                                      # names, certificate and site, diagnosed (doc 99), folded
+            h.append(_load("securax_diagnose", "governance/diagnose.py").html_card())
+        except Exception:  # noqa: BLE001 - a diagnosis panel must never fail the cockpit
+            pass
     if ai:
         h.append(f"<details class='card panel'><summary><b>AI briefing</b> <span class='muted'>· a draft from your local model, from the numbers on this page; it changes nothing</span></summary><p>{E(ai).replace(chr(10), '<br>')}</p></details>")
     h.append("<details class='card panel plan'><summary><b>Mission planning</b> <span class='muted'>· Eisenhower, 80/20, posture by area, AI risk, trends (open when you plan, not when you check)</span></summary>")

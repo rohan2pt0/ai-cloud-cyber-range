@@ -1,1 +1,0 @@
-A second static host: the GitLab mirror builds the same site on GitLab Pages (`.gitlab-ci.yml`, no secret), and the Command Center door and the Life OS Menu offer that address once `SECOND_HOST_URL` is set in `brand.env` (doc 131).

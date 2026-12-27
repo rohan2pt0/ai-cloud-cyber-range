@@ -1,1 +1,0 @@
-A new always-on server now installs itself with nobody at the keyboard (infra/server/first-boot.sh), and a monthly rehearsal on a clean Ubuntu machine crashes each core part and checks that it heals. It found and fixed two faults that stopped every brand-new server: the signature check needed a GitHub sign-in, and turning on HTTPS first left no database password.

@@ -37,13 +37,13 @@ def sections(text: str) -> dict[str, str]:
 
 def kinds(body: str) -> dict[str, int]:
     """How many top-level entries each '### Kind' has."""
-    out, cur = {}, None
+    out, cur = {}, "Changed"        # a line with no heading above it (a folded note) is a change; not counted, it kept 0.4.0 for six weeks (2026-12-27)
     for ln in body.splitlines():
         if ln.startswith("### "):
             cur = ln[4:].strip()
             out.setdefault(cur, 0)
-        elif cur and ln.startswith("- "):
-            out[cur] += 1
+        elif ln.startswith("- "):
+            out[cur] = out.get(cur, 0) + 1
     return {k: n for k, n in out.items() if n}
 
 
@@ -64,6 +64,8 @@ def plan(root: pathlib.Path = ROOT) -> dict:
     text = (root / "CHANGELOG.md").read_text("utf-8")
     cur = (root / "VERSION").read_text("utf-8").strip()
     body = sections(text).get("Unreleased", "")
+    waiting = [p.read_text("utf-8").strip() for p in sorted((root / "changes").glob("*.md"))]     # notes not folded yet are part of the next release
+    body = "\n".join([f"- {w}" for w in waiting if w] + [body]).strip("\n")
     try:
         nxt, kind = bump(cur, body)
     except ValueError:
@@ -77,6 +79,9 @@ def cut(root: pathlib.Path = ROOT, date: str | None = None, refresh: bool = True
     if not p["next"]:
         raise SystemExit("release: nothing under [Unreleased], so there is nothing to release.")
     date = date or dt.date.today().isoformat()
+    sys.path.insert(0, str(ROOT / "tools"))
+    import changelog_fold
+    changelog_fold.fold(root)
     cl = root / "CHANGELOG.md"
     text = cl.read_text("utf-8")
     text = text.replace("## [Unreleased]\n", f"## [Unreleased]\n\n## [{p['next']}] - {date}\n", 1)   # a textual edit: the rest stays as written

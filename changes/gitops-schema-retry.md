@@ -1,1 +1,0 @@
-The gitops check in CI no longer goes red because a Kubernetes schema could not be downloaded: it keeps what it has and tries again; a wrong manifest still fails at once, and a download that never works still fails.

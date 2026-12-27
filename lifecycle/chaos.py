@@ -29,7 +29,10 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 COMPOSE = ROOT / "local" / "compose"
 GATEWAY = "http://127.0.0.1:8080"
-HUB = "http://127.0.0.1:8088"
+sys.path.insert(0, str(ROOT / "governance"))
+import addr  # noqa: E402
+
+HUB = addr.own_url()
 
 
 # ----------------------------------------------------------------------------------------------------------- the catalog
@@ -53,7 +56,7 @@ def plan(seed: int, n: int, catalog: dict | None = None) -> list[str]:
 def _get(url: str, timeout: float = 5, data: bytes | None = None) -> bool:
     try:
         req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"} if data else {})
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with addr.own_open(req, timeout=timeout) as r:
             return 200 <= r.status < 300
     except Exception:  # noqa: BLE001 - any failure is "not normal", which is what is being measured
         return False

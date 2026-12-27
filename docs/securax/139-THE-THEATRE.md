@@ -7,7 +7,7 @@
 **The ask (owner, 2026-12-27):** a streaming app of one's own, for good: films and music in the best quality, subtitles, downloads, and nothing
 else to depend on.
 
-**Open it:** `https://YOUR-SERVER/watch/` on any device signed in to your private network. On a phone, add it to the home screen. The first person
+**Open it:** `https://YOUR-SERVER/watch/` on any device signed in to your private network. From the Life OS: the menu, then Theatre. On a phone, add it to the home screen. The first person
 to open it is its owner. `./securax media` says what is in it and how much room is left.
 
 ## What it does

@@ -351,6 +351,7 @@ details[open]:not(.sx-fold)>summary::after{transform:rotate(180deg)}
 .sx-ac-chip:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
 @media (prefers-reduced-motion:reduce){.sx-ac{animation:none}}
 .gm-x{position:absolute;top:8px;inset-inline-end:8px;z-index:3;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:22px;background:var(--sx-tile-bg);color:var(--text);cursor:pointer;box-shadow:none!important}
+.gm-x-room{float:inline-end;width:38px;height:36px}
 .gm-x:active{background:var(--sx-tile-press)}
 .gm-x:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .sx-sheet .gm-x{top:10px}
@@ -867,3 +868,5 @@ html body #sections .gm-how>div,html body #sections .gm-how>div *{font-size:14px
 html body #sections .stk-w,html body #sections .stk-w *,html body #sections .ns-sub,html body #sections .csp-l,html body #sections .pill.pill-t{font-size:13px!important}
 html body #sections :is(.stage-bar .stage-t,.gm-atelier .gm-at-h,.ns-subs .ns-sub,.ns-subs .ns-sub *,button.btn-add){font-size:13px!important}
 html body #sections .gm-atelier *{font-size:max(13px,1em)}
+/* gentle: after the browser stopped a page (shared/guard.js), the costly effects rest for two weeks; every glass already reads without its blur */
+.sx-gentle *,.sx-gentle *::before,.sx-gentle *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;will-change:auto!important;animation-iteration-count:1!important}

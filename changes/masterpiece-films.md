@@ -1,1 +1,0 @@
-**How it was built, the film, has a band in the room and a shield in the picture.** A new score with drums, guitars and the ray hook of First Light; every beat a ray strikes a dome and a person of light stands under it, in place of the squat; the wide overview stands beside the phone, so the landscape view is seen at last (`tools/film/story_live.py`)

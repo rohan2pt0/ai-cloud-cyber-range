@@ -1,1 +1,0 @@
-Every film, picture and sound now takes the form of its device by itself (principle fits-by-itself, `guiding-map/studio/fit.js`): Watch the film has a mix made for a phone's own speaker and a full one for headphones, laptops and televisions, bigger words on big screens, and a lighter picture on a weak phone.

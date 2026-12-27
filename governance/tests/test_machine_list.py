@@ -99,3 +99,37 @@ def test_a_new_door_is_published_by_itself_and_only_where_the_app_already_is(mon
     assert go(app + "|-- /keys proxy http://127.0.0.1:8137/keys\n") == (False, []), "already there"
     assert go("No serve config\n") == (False, []), "a machine that shows nothing stays closed"
     assert go(app.replace("tailnet only", "Funnel on")) == (False, []), "never on an address the internet can open"
+
+
+def _home(**laptop):
+    return {"Self": {"DNSName": f"server-1.{NET}.", "Tags": ["tag:server"], "UserID": 9},
+            "Peer": {"a": {"DNSName": f"my-laptop.{NET}.", "UserID": 1, "OS": "windows", "Online": True, **laptop},
+                     "b": {"DNSName": f"my-phone.{NET}.", "UserID": 1, "OS": "android", "Online": True},
+                     "c": {"DNSName": f"runner.{NET}.", "Tags": ["tag:check"], "UserID": 8, "OS": "linux", "Online": True}}}
+
+
+def test_your_own_laptop_joins_by_itself_once_it_answers_as_securax():
+    asked = []
+    yes = lambda n: asked.append(n) or True  # noqa: E731
+    assert [m["name"] for m in nodes.machines(_home(), yes)] == ["server-1", "my-laptop"]
+    assert asked == [f"my-laptop.{NET}"], "a phone and a test runner are never even asked"
+    assert [m["name"] for m in nodes.machines(_home(), lambda n: False)] == ["server-1"], "on, but not running SecuRAX"
+    assert [m["name"] for m in nodes.machines(_home(Online=False), yes)] == ["server-1"]
+    assert [m["name"] for m in nodes.machines(_home(ShareeNode=True), yes)] == ["server-1"], "a machine shared in from outside is not yours"
+
+
+def test_on_a_network_with_colleagues_no_laptop_is_announced():
+    s = _home()
+    s["Peer"]["d"] = {"DNSName": f"other-laptop.{NET}.", "UserID": 2, "OS": "macOS", "Online": True}
+    assert [m["name"] for m in nodes.machines(s, lambda n: True)] == ["server-1"]
+
+
+def test_only_the_exact_answer_counts(monkeypatch):
+    class R:
+        def __init__(self, b): self.b = b
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self, n=-1): return self.b
+    for body, want in ((b'{"ok":true,"service":"securax-command-center"}', True), (b'{"ok":true}', False), (b"<html>", False), (b"[]", False)):
+        monkeypatch.setattr(nodes.urllib.request, "urlopen", lambda *a, _b=body, **k: R(_b))
+        assert nodes.speaks("x." + NET) is want

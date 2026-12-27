@@ -11,8 +11,40 @@
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function read(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
-  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window: the list lasts for this visit */ } }
-  function save() { write(LIST, nodes); }
+  // No room? What can be made again goes first (the same order as shared/keep.js), so a full store never costs the person their machines.
+  function write(k, v) {
+    var t = JSON.stringify(v), spare = ["gm_undo", "gm_estate_feed", "gm_on_cache", "gm_ms_cache", "gm_sync_base"];
+    for (;;) { try { localStorage.setItem(k, t); return true; } catch (e) { var s = spare.shift(); if (!s) return false; try { localStorage.removeItem(s); } catch (x) { return false; } } }
+  }
+  /* The list is never lost (owner 2026-12-27: "even after adding the VPS it keeps on removing automatically"). A window that was open before
+     kept the list it had read at the start: it said "add a machine" and could write its old list over the new one. So the store is read again
+     before every use, a change is made to what is stored now, a second copy is kept in the browser's database and brings the first one back,
+     and the browser is asked not to clear either. Only "Remove", pressed by the person, takes a machine away. */
+  function gone(u) { return read(OFF, []).indexOf(u) >= 0; }
+  function join(a, b) { return L.sanitizeList(a.concat(b.filter(function (n) { return n && !gone(n.url) && !a.some(function (x) { return x.url === n.url; }); }))); }
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function reload() { var now = L.sanitizeList(read(LIST, [])); nodes = join(now, kept.concat(shy ? nodes : [])); if (!same(now, nodes)) shy = !write(LIST, nodes); }
+  function save() { shy = !write(LIST, nodes); kept = nodes.slice(); second(function (st) { st.put({ list: nodes, off: read(OFF, []) }, "door"); }); protect(); }
+  var kept = [], shy = false, asked = false;                      // the second copy; whether the first store refused us; asked to stay
+  function second(use, done) {
+    done = done || function () {};
+    try {
+      var q = indexedDB.open("sx-door", 1);
+      q.onupgradeneeded = function () { q.result.createObjectStore("s"); };
+      q.onerror = q.onblocked = function () { done(); };
+      q.onsuccess = function () { try { var t = q.result.transaction("s", "readwrite"); use(t.objectStore("s")); t.oncomplete = t.onerror = t.onabort = function () { q.result.close(); done(); }; } catch (e) { done(); } };
+    } catch (e) { done(); }
+  }
+  function protect() { try { if (!asked && nodes.length && navigator.storage && navigator.storage.persist && !/Firefox\//.test(navigator.userAgent)) { asked = true; navigator.storage.persist().catch(function () {}); } } catch (e) { /* the two copies still stand */ } }
+  var loaded = new Promise(function (ok) {
+    if (typeof indexedDB === "undefined") return ok();
+    var got = null; setTimeout(ok, 1500);                         // a stuck database never holds the page up
+    second(function (st) { var r = st.get("door"); r.onsuccess = function () { got = r.result; }; }, function () {
+      if (got) { if (localStorage.getItem(OFF) === null && Array.isArray(got.off) && got.off.length) write(OFF, got.off); kept = L.sanitizeList(got.list); }
+      reload(); if (nodes.length && !same(kept, nodes)) save(); else protect();
+      ok();
+    });
+  });
   function when(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }); }
 
   // The truth about a machine comes from the machine itself: it answers one path, readable from any site, with a fixed sentence. A dead
@@ -46,8 +78,8 @@
     return probe(n).then(function (s) { if (s.up) { nodes = L.sanitizeList(nodes.concat(n)); save(); } });
   }
   function find() {
-    return addSelf().then(function () { return Promise.all(nodes.map(probe)); }).then(function () {
-      var up = nodes.filter(function (n) { return state[n.url].up; }), known = nodes.length;
+    return loaded.then(function () { reload(); return addSelf(); }).then(function () { return Promise.all(nodes.map(probe)); }).then(function () {
+      var up = nodes.filter(function (n) { return (state[n.url] || {}).up; }), known = nodes.length;
       return Promise.all(up.map(askOthers)).then(function (lists) {
         lists.forEach(function (l, i) { nodes = L.learn(nodes, up[i], l, read(OFF, [])); });
         var fresh = nodes.slice(known);
@@ -98,11 +130,13 @@
       var d = el("h2"); d.appendChild(el("span", "dot down")); d.appendChild(el("span", null, "No machine is answering"));
       box.appendChild(d);
       box.appendChild(el("p", null, "Nothing is lost. The usual reason: Tailscale is off on this device. Turn it on, then check again."));
-      var again = el("button", "btn", "Check again"); again.type = "button"; again.addEventListener("click", checkAll);
+      var visit = el("a", "btn", "Open " + nodes[0].name + " anyway"); visit.href = L.parts(nodes[0]).center; visit.rel = "noopener"; box.appendChild(visit);   // the browser may block the check, never a visit
+      var again = el("button", "btn quiet", "Check again"); again.type = "button"; again.addEventListener("click", checkAll);
       box.appendChild(again);
       var more = el("details", "why"); more.appendChild(el("summary", null, "Still not answering?"));
       var ol = el("ol");
-      ["A machine behind a sign-in page (Cloudflare Access) looks down here, because this check sends no cookies. Its private-network address works.",
+      ["If the browser asks to reach devices on your local network, choose Allow: your private network may count as one.",
+       "A machine behind a sign-in page (Cloudflare Access) looks down here, because this check sends no cookies. Its private-network address works.",
        "On your laptop: ./securax up --safe. On a server: ./securax why says what stopped."].forEach(function (t) { ol.appendChild(el("li", null, t)); });
       more.appendChild(ol); box.appendChild(more);
     }
@@ -112,7 +146,7 @@
   // Chat and Health open straight from the machine that is up; with none up they wait, and say so.
   function partsCard() {
     var pick = L.pickBest(nodes, state).node, p = pick ? L.parts(pick) : {};
-    [["go-chat", p.chat], ["go-health", p.health], ["go-vault", p.vault]].forEach(function (x) {
+    [["go-chat", p.chat], ["go-health", p.health], ["go-vault", p.vault], ["go-theatre", p.theatre]].forEach(function (x) {
       var a = $(x[0]);
       if (x[1]) { a.href = x[1]; a.removeAttribute("aria-disabled"); } else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
       a.querySelector(".sx-val").textContent = x[1] ? "" : nodes.length ? (checkedAt ? "Waiting for a machine" : "Checking") : "Needs a machine";
@@ -130,18 +164,18 @@
       li.appendChild(el("span", "url", n.url));
       var ctl = el("div", "ctl"), sel = el("select"); sel.setAttribute("aria-label", "Role of " + n.name);
       [["primary", "Primary"], ["standby", "Standby"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; if (n.role === o[0]) op.selected = true; sel.appendChild(op); });
-      sel.addEventListener("change", function () { nodes[i].role = sel.value === "standby" ? "standby" : "primary"; save(); render(); });
+      sel.addEventListener("change", function () { reload(); nodes.forEach(function (x) { if (x.url === n.url) x.role = sel.value === "standby" ? "standby" : "primary"; }); save(); render(); });
       var rm = el("button", "btn quiet", "Remove"); rm.type = "button"; rm.setAttribute("aria-label", "Remove " + n.name);
-      rm.addEventListener("click", function () { write(OFF, read(OFF, []).concat(n.url).slice(-32)); nodes.splice(i, 1); save(); render(); });   // removed stays removed
+      rm.addEventListener("click", function () { write(OFF, read(OFF, []).concat(n.url).slice(-32)); reload(); nodes = nodes.filter(function (x) { return x.url !== n.url; }); save(); render(); });   // removed stays removed
       ctl.appendChild(sel); ctl.appendChild(rm); li.appendChild(ctl); ul.appendChild(li);
     });
   }
 
-  function welcome(list) { write(OFF, read(OFF, []).filter(function (u) { return !list.some(function (n) { return n.url === u; }); })); }   // added by hand or by link: wanted again
+  function welcome(list) { reload(); write(OFF, read(OFF, []).filter(function (u) { return !list.some(function (n) { return n.url === u; }); })); }   // added by hand or by link: wanted again
   function render() { statusCard(); partsCard(); listCard(); }
 
   $("add").addEventListener("submit", function (e) {
-    e.preventDefault();
+    e.preventDefault(); reload();
     var msg = $("msg"), v = L.validateNode({ name: $("f-name").value, url: $("f-url").value, role: $("f-role").value });
     if (!v) { msg.hidden = false; msg.textContent = "Use the https address where you open the Command Center on that machine. Plain http works only for this device."; return; }
     if (nodes.some(function (n) { return n.url === v.url; })) { msg.hidden = false; msg.textContent = "That machine is already in the list."; return; }
@@ -171,6 +205,7 @@
   checkAll();
   setInterval(function () { if (!document.hidden && !pending) checkAll(); }, EVERY_MS);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) checkAll(); });
+  window.addEventListener("storage", function (e) { if (e.key === LIST || e.key === OFF) checkAll(); });   // added or removed in another window: seen here at once
   window.addEventListener("online", checkAll);
   window.addEventListener("offline", render);
 

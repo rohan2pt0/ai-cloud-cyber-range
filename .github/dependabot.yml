@@ -26,6 +26,11 @@ updates:
     schedule: { interval: "weekly" }
     labels: ["dependencies", "javascript"]
     commit-message: { prefix: "deps" }
+  - package-ecosystem: "npm"      # Google Lighthouse, for tools/web_quality.py
+    directory: "/tools/lighthouse"
+    schedule: { interval: "weekly" }
+    labels: ["dependencies", "javascript"]
+    commit-message: { prefix: "deps" }
   - package-ecosystem: "npm"      # the REA sandbox
     directory: "/integrations/rea"
     schedule: { interval: "weekly" }

@@ -18,19 +18,40 @@ const SHELL = [
   "./story.html", "./studio/fit.js", "./studio/film.js", "./story/score.mp3", "./story/score-phone.mp3", "./story/today.webp", "./story/goals.webp", "./story/rest.webp", "./story/wide.webp", "./moves/3d/view.js", "./moves/3d/athlete-squat.glb"   // the film plays with no signal
 ];
 
+// The app first: it is ready for no signal as soon as its own pages are here. The films and the music follow on their own, once the new
+// version is in charge (waiting for them kept a slow phone from being ready for over 90 seconds, sandbox 2026-12-27).
+const LATER = /\.(mp4|mp3|glb)$|\/(story|studio|moves)\b/;
+function store(c, files) {
+  return files.reduce((before, u) => before.then(() =>
+    fetch(new Request(u, { credentials: "same-origin", redirect: "follow" }))
+      .then(res => {
+        if (sameOriginMove(res)) return c.put(u, new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers }));   // a host's clean address (hub.html -> hub)
+        if (!cacheable(res)) return;            // 302 to Access, opaque, or error
+        return c.put(u, res);
+      })
+      .catch(() => {})                          // one bad asset must not fail install
+  ), Promise.resolve());
+}
+let rest = null;   // once in this worker's life; what is here already is not fetched again
+function keepRest() {
+  return rest || (rest = caches.open(CACHE).then(c => c.keys().then(ks => {
+    const have = new Set(ks.map(q => q.url));
+    return store(c, SHELL.filter(u => LATER.test(u) && !have.has(new URL(u, self.location.href).href)));
+  })).catch(() => { rest = null; }));
+}
+
 // ---- Access-aware install: never let a redirect poison the precache ----
 self.addEventListener("install", e => {
   e.waitUntil(
     caches.open(CACHE).then(c =>
-      Promise.all(SHELL.map(u =>
-        fetch(new Request(u, { credentials: "same-origin", redirect: "follow" }))
-          .then(res => {
-            if (sameOriginMove(res)) return c.put(u, cleanCopy(res));   // a host's clean address (hub.html -> hub)
-            if (!cacheable(res)) return;            // 302 to Access, opaque, or error
-            return c.put(u, res.clone());
-          })
-          .catch(() => {})                          // one bad asset must not fail install
-      ))
+      // One file at a time, handed straight to the store: all at once, each with a second copy kept in memory, added about 40 MB to the page
+      // a person was using whenever a new build arrived (measured 2026-12-27, after "Aw, Snap!" on a phone).
+      store(c, SHELL.filter(u => !LATER.test(u)))
+        // the languages this device has read before come along to the new version, so it still opens in them with no signal
+        .then(() => caches.keys()).then(ks => Promise.all(ks.filter(k => k.indexOf("guiding-map-") === 0 && k !== CACHE).map(k => caches.open(k).then(o => o.keys()))))
+        .then(all => [...new Set(all.flat().map(q => q.url).filter(u => /\/i18n\/more\/[a-z]{2}\.json$/.test(u)))]
+          .reduce((before, u) => before.then(() => fetch(u, { credentials: "same-origin" }).then(res => { if (cacheable(res)) return c.put(u, res); }).catch(() => {})), Promise.resolve()))
+        .catch(() => {})
     ).then(() => self.skipWaiting())
   );
 });
@@ -38,7 +59,8 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.indexOf("guiding-map-") === 0 && k !== CACHE)      // the store is shared: another app's offline copy is never ours to delete
+       .map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -101,6 +123,7 @@ self.addEventListener("fetch", e => {
   let url;
   try { url = new URL(req.url); } catch (err) { return; }
   if (url.origin !== location.origin) return; // let fonts/CDN fail silently offline
+  if (!rest && e.waitUntil) e.waitUntil(new Promise(ok => setTimeout(ok, 4000)).then(keepRest));   // after the page has what it asked for
   // Shared from another app (Web Share Target): answered here, on the device. The text (a bank SMS, say) is never sent to
   // the web host: it goes to a local cache entry the app reads once and deletes (threat model lifeos-share-in).
   if (url.pathname.endsWith("/share-in")) {
@@ -111,6 +134,10 @@ self.addEventListener("fetch", e => {
     })());
     return;
   }
+
+  // The program of a published page is named after its content (tools/pwa_publish.py): the kept copy is always the right one, so it never waits
+  // for a network. One that is neither kept nor on the host is an honest 404: the page then opens anew by itself.
+  if (/\/ops\.[0-9a-f]{12}\.js$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
 
   // The opening film, its pictures and its sound: from the device first, so the sunrise starts at once and never waits for a network. Each
   // build has its own cache, so a new film arrives with a new build.

@@ -30,7 +30,9 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "governance"))
-HUB = os.environ.get("SECURAX_SYNC_URL", "http://127.0.0.1:8088/sync")
+import addr  # noqa: E402
+
+HUB = os.environ.get("SECURAX_SYNC_URL") or addr.own_url("/sync")
 DAY = 86400
 DATE_KEY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -52,7 +54,7 @@ def life_state(fetch=None) -> dict | None:
     user = os.environ.get("PROGRESS_USER") or "me"
     req = urllib.request.Request(f"{HUB}/state?user={user}", headers={"Authorization": f"Bearer {tok}"})
     try:
-        with urllib.request.urlopen(req, timeout=5) as r:                      # noqa: S310 (this machine's own sync service)
+        with addr.own_open(req, timeout=5) as r:                      # noqa: S310 (this machine's own sync service)
             return json.loads(r.read())
     except (OSError, ValueError, urllib.error.HTTPError):
         return None
