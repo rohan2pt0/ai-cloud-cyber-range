@@ -122,9 +122,11 @@ def split(out: pathlib.Path) -> str:
     for old in (out / "app").glob("ops.*.js"):
         old.unlink()
     (out / "app" / name).write_text(code, "utf-8", newline="\n")
-    # An old page can ask for a program the host no longer has, right after a new version: its kept copy goes and the page opens anew, once.
-    lost = ("<script>window.gmOpsLost=function(){try{if(sessionStorage.gmLost)return;sessionStorage.gmLost=1}catch(e){return}"
-            "var go=function(){location.reload()};window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n.indexOf('guiding-map-')===0})"
+    # An old page can ask for a program the host no longer has, right after a new version; and for some seconds after a release a new page can be
+    # served before its program has reached every place of the host (seen live 2026-12-28). The kept copy goes, and the page opens anew: at once, then
+    # after 3, 6 and 12 seconds, then no more.
+    lost = ("<script>window.gmOpsLost=function(){var n;try{n=+sessionStorage.gmLost||0;if(n>3)return;sessionStorage.gmLost=n+1}catch(e){return}"
+            "var go=function(){setTimeout(function(){location.reload()},[0,3000,6000,12000][n])};!n&&window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n.indexOf('guiding-map-')===0})"
             ".map(function(n){return caches.delete(n)}))}).then(go,go):go()};"
             # the words of the language this device reads, asked for at once, so they are here when the program is
             "(function(){var l;try{l=JSON.parse(localStorage.getItem('gm_lang'))}catch(e){}l=l||String(navigator.language||'en').slice(0,2).toLowerCase();"
