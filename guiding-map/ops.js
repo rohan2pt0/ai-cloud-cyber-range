@@ -14402,6 +14402,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + row(SXI.person, "Edit profile", "", "gmClose();editProfile()")
       + row(SXI.life, "Your life", "", "gmClose();gmMineSheet()")
       + row(SXI.life, "What\u2019s on your mind?", "", "gmClose();gmMindOpen()")
+      + (gmTheatre() ? row(SXI.film, "Theatre", "", "gmGo(gmTheatre())") : "")
       + (G("gm_lm", null) ? row(SXI.gear, "Reset to normal", "order", "gmClose();gmLmReset()") : "")
       + (bkDue ? "" : row(SXI.save, "Save a copy", bkAge.replace(/^last /, ""), "gmClose();gmExportNow()"))
       + '</div>'
@@ -14621,6 +14622,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return {
       note: ic('<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12.5h7M8.5 16h5"/>'),
       spend: ic('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>'),
+      film: ic('<path d="M4 5h16v14H4z"/><path d="M10 9l5 3-5 3z"/>'),
       list: ic('<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.4l1.2 1.2 2-2.3M3.8 11.9l1.2 1.2 2-2.3M3.8 17.4l1.2 1.2 2-2.3"/>'),
       save: ic('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>'),
       theme: ic('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>'),
@@ -14680,6 +14682,15 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function ovClose() { if (typeof window.gmClose === "function") window.gmClose(); }
   // Leave for another page from a pop-up (owner 2026-12-02: "All apps doesn't yield anything"): closing a pop-up steps
   // Back to undo its own history entry, and that Back cancelled the page we were going to. gmGo closes without it.
+  // The Theatre on the person's own machine (doc 139): the machine this page came from, else the first one this device was told about
+  // (the Command Center's list, same site). Opened straight away, never asked first: a browser may refuse the question, not the visit.
+  window.gmTheatre = function () {
+    var own = /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i, list = [], i, u;
+    if (own.test(location.hostname)) return "/watch/";
+    try { list = JSON.parse(localStorage.getItem("securax-door-v1")) || []; } catch (e) { /* none told */ }
+    for (i = 0; Array.isArray(list) && i < list.length; i++) { try { u = new URL(list[i].url); if (u.protocol === "https:" && !u.port && own.test(u.hostname)) return u.origin + "/watch/"; } catch (e) { /* not an address */ } }
+    return "";
+  };
   window.gmGo = function (url) { _ovBack = true; ovClose(); location.href = url; };   // the watcher clears _ovBack once it has seen the close
   function ovDress(o) {
     var box = o.firstElementChild; if (!box || box.querySelector(".gm-x")) return;

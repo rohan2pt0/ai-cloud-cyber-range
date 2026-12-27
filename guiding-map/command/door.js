@@ -112,7 +112,7 @@
   // Chat and Health open straight from the machine that is up; with none up they wait, and say so.
   function partsCard() {
     var pick = L.pickBest(nodes, state).node, p = pick ? L.parts(pick) : {};
-    [["go-chat", p.chat], ["go-health", p.health], ["go-vault", p.vault]].forEach(function (x) {
+    [["go-chat", p.chat], ["go-health", p.health], ["go-vault", p.vault], ["go-theatre", p.theatre]].forEach(function (x) {
       var a = $(x[0]);
       if (x[1]) { a.href = x[1]; a.removeAttribute("aria-disabled"); } else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
       a.querySelector(".sx-val").textContent = x[1] ? "" : nodes.length ? (checkedAt ? "Waiting for a machine" : "Checking") : "Needs a machine";
