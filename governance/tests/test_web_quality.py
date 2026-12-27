@@ -72,4 +72,6 @@ def test_the_app_comes_before_its_decoration():
     ops = (ROOT / "guiding-map" / "ops.js").read_text("utf-8")
     assert "window.renderAll = function () {};" in ops and "finally { window.renderAll = drawn; }" in ops
     docs = (ROOT / "mkdocs.yml").read_text("utf-8")
-    assert "javascripts/diagrams.js" in docs and "\n  - javascripts/mermaid" not in docs
+    stand_in = ROOT / "docs" / re.search(r"\n  - (javascripts/mermaid-[\d.]+\.min\.js)", docs).group(1)   # what every page loads
+    assert stand_in.stat().st_size < 4000 and "extra_javascript" in docs and ".full.js" not in docs.split("theme:")[0].split("\n  - ")[1].split("#")[0]
+    assert stand_in.with_name(stand_in.name.replace(".min.js", ".full.js")).stat().st_size > 500_000, "the real program, fetched by the first diagram"

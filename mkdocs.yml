@@ -14,7 +14,7 @@ extra_css:
 # Mermaid ships with the docs (pinned, MIT, docs/javascripts/mermaid-LICENSE.txt): the theme fetches it from unpkg.com only when
 # no copy is loaded, and the hosted site's script policy (script-src 'self') blocks that, so the diagrams never drew there.
 extra_javascript:
-  - javascripts/diagrams.js      # brings the 1 MB program only when a page draws a diagram
+  - javascripts/mermaid-11.17.2.min.js   # a small stand-in: brings the 1 MB program (.full.js) only when a page draws a diagram
 theme:
   name: material
   language: en
