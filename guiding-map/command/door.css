@@ -20,6 +20,7 @@ p{margin:4px 0 16px}
 .sub,.mut{color:var(--mut)}
 .sub{font-size:17px;max-width:60ch}
 #status,#import{padding:8px 18px 12px}
+#status{min-height:189px}   /* the room its answer needs, so nothing below moves when it comes */
 #status p,#import p{max-width:60ch}
 .sx-head{font-size:14px;margin:20px 18px 8px}
 .sx-group{margin:0 0 6px}

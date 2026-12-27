@@ -97,6 +97,7 @@ def main(out_html: str | pathlib.Path = DEFAULT_OUT) -> pathlib.Path:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI assurance at a glance</title>
+<meta name="description" content="How SecuRAX does when it is attacked on purpose: every test of its AI guard rails, and what each one showed.">
 <style>
 :root{{color-scheme:light dark;--bg:#f7f7f5;--card:#fff;--ink:#1c1c1e;--muted:#55555b;--line:#dcdcd8;--accent:#1f5f8b}}
 @media (prefers-color-scheme:dark){{:root{{--bg:#121417;--card:#1b1e23;--ink:#f2f3f5;--muted:#b7bcc4;--line:#333943;--accent:#8ab4f8}}}}
@@ -161,6 +162,7 @@ NOT_READY = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI assurance at a glance</title>
+<meta name="description" content="How SecuRAX does when it is attacked on purpose: every test of its AI guard rails, and what each one showed.">
 <style>
 :root{color-scheme:light dark;--bg:#f7f7f5;--ink:#1c1c1e;--muted:#55555b}
 @media (prefers-color-scheme:dark){:root{--bg:#121417;--ink:#f2f3f5;--muted:#b7bcc4}}

@@ -103,6 +103,7 @@ _TEMPLATE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>(function(){var r=document.documentElement,m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");function s(){r.setAttribute("data-theme",m&&m.matches?"dark":"light");}s();if(m&&m.addEventListener)m.addEventListener("change",s);})();</script>
 <title>SecuRAX estate map</title>
+<meta name="description" content="A map of every part of SecuRAX, the shared service it uses, and how the parts hold together.">
 <style>
 __LENS__
 /* Tokens: the premium language (governance/design.json) and the chosen soft blue (guiding-map/shared/lux.css). Dark first. */
@@ -189,14 +190,14 @@ h1 small{display:block;font-size:13px;font-weight:450;color:var(--mut);letter-sp
 <div class="bar"><input id="q" type="search" placeholder="Search parts and foundations" aria-label="Search"></div>
 <div class="chips" id="chips" role="group" aria-label="Show one area"></div>
 </div></details></header>
-<div id="stage">
+<main id="stage">
  <svg id="svg" role="img" aria-label="Estate map"><defs id="defs"></defs><g id="cam"></g></svg>
  <div class="zoom" role="group" aria-label="Zoom">
   <button class="zb sx-lens" id="zin" type="button" aria-label="Zoom in">+</button>
   <button class="zb sx-lens" id="zout" type="button" aria-label="Zoom out">&minus;</button>
   <button class="zb sx-lens" id="zfit" type="button" aria-label="Fit the whole map"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg></button>
  </div>
-</div>
+</main>
 <section id="sheet" class="sx-lens" role="dialog" aria-modal="false" aria-labelledby="sheetTitle" aria-hidden="true"><div class="grab"></div><button class="x" type="button" aria-label="Close">&times;</button><div id="sheetBody"></div></section>
 <script>__TOUCH__</script>
 <script id="data" type="application/json">__DATA__</script>

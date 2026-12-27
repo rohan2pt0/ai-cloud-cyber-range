@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>SecuRAX Architecture Map</title>
+<meta name="description" content="Every part of SecuRAX on one page: what each part does, what it talks to, and what it needs.">
 <style>
 /* Layout: an estate plan read like a site survey: three tier bands (static, light, heavy) plus outside services,
    a scenario switch that dims what is off, and a detail sheet for the component in hand. */
@@ -50,9 +51,9 @@ nav.tabs a:focus-visible,button:focus-visible{outline:2px solid var(--focus);out
 .comp b{font-weight:600;font-size:.92rem}
 .comp span{color:var(--mute);font-size:.78rem;font-family:var(--mono)}
 .comp[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
-.comp.off{opacity:.38}
+.comp.off{background:transparent;border-style:dashed}.comp.off b{color:var(--mute);font-weight:400}
 .comp .st{font-family:var(--body);font-size:.75rem;font-weight:600}
-.comp .st.on{color:var(--ok)} .comp .st.part{color:var(--warn)} .comp .st.offt{color:var(--bad)}
+.comp .st.on{color:var(--ok)} .comp .st.part{color:var(--warn)} .comp .st.offt{color:var(--mute)}
 aside.detail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);border:1px solid var(--rule);border-radius:12px;background:var(--sheet);padding:16px}
 @media (max-width:900px){aside.detail{position:static}}
 aside.detail h3{font-size:1.15rem;margin-bottom:2px}
@@ -109,7 +110,7 @@ table.heat{min-width:560px} .heat td.c{text-align:center;font-family:var(--mono)
 @media (prefers-reduced-motion:reduce){.comp{transition:none}}
 </style>
 
-<div class="wrap">
+<main class="wrap">
   <h1>SecuRAX Architecture Map</h1>
   <p class="lede">Every part of SecuRAX, where it runs, what it needs and what guards it. Pick a scenario to see what stays on when machines go down; tap any part for its port, network, data and threat models.</p>
 
@@ -189,7 +190,7 @@ table.heat{min-width:560px} .heat td.c{text-align:center;font-family:var(--mono)
 
   <p class="foot" id="stamp"></p>
   <p class="callout" id="diagwarn" hidden></p>
-</div>
+</main>
 
 <script>
 (function(){
@@ -229,7 +230,7 @@ table.heat{min-width:560px} .heat td.c{text-align:center;font-family:var(--mono)
     {k:"t3",tag:"Tier 3",h:"Heavy machine",why:"8 GB+ RAM, or cloud model keys for the light versions"},
     {k:"tx",tag:"Around it",h:"Your accounts and outside services",why:"Accounts you already have, and the services SecuRAX calls"}
   ];
-  var NOTES = {A:"Today's worst case: every machine off. Everything you use daily keeps working.", B:"A small always-on VPS removes the laptop as a single point of failure for sync, push and AI answers with free cloud models.", C:"Adds local models, the only part that truly needs RAM and CPU: sensitive prompts never leave the machine."};
+  var NOTES = {A:"If every machine is off: everything you use daily keeps working.", B:"A small always-on VPS removes the laptop as a single point of failure for sync, push and AI answers with free cloud models.", C:"Adds local models, the only part that truly needs RAM and CPU: sensitive prompts never leave the machine."};
   var sc = "A", sel = null;
   try { var s0 = localStorage.getItem("sx-map-sc"); if (s0 && NOTES[s0]) sc = s0; } catch (e) {}
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return "&#" + c.charCodeAt(0) + ";"; }); }

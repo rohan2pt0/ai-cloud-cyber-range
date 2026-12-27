@@ -1,1 +1,0 @@
-**After a restore onto a new machine, backups hold your chats again.** The restored volume had lost its label, so later backups skipped it and still said "verified"; found by breaking a real server on purpose

@@ -1,1 +1,0 @@
-**The Theatre opens photos, podcasts, audiobooks and books too.** Photos by month and in your own albums, full screen with swipe, pinch and a slide show; anything told keeps your place, with speed, chapters and 15 and 30 second jumps; PDFs open where you are. Add hundreds of files at once (doc 139).

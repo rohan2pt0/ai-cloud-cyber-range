@@ -953,6 +953,22 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/securax/91-ANY-MACHINE-CAN-CARRY-THE-ESTATE/"
   },
   {
+   "id": "heartbeat",
+   "group": "Keep it running",
+   "icon": "loop",
+   "name": "The heartbeat",
+   "what": "Every minute each part of the estate checks that the next one answers, the way your phone asks. A part that hangs is restarted; what that does not cure is told to you once, with the likely reason.",
+   "cmd": "./securax heartbeat",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-27",
+   "outcome": "A cut connection is found and repaired before you meet it.",
+   "shows": "The health page (Connections between the parts) and ./securax heartbeat",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/142-THE-HEARTBEAT/"
+  },
+  {
    "id": "autopilot",
    "group": "Keep it running",
    "icon": "loop",

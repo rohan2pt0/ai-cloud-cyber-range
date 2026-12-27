@@ -5870,7 +5870,7 @@
       "added": "2026-12-27",
       "due": "2027-01-15",
       "state": "open",
-      "next": "strong tier (sync): carry securax-door-v1 in the encrypted sync, then askGw() takes the best machine from SXMachines.find(); on an iPad the installed app keeps its own storage, so prove it there",
+      "next": "the list travels and joins since 2026-12-27 (test_machines_travel.js). Left: askGw() takes the best machine from SXMachines.find(), and prove a second device on the owner's phone and iPad",
       "rre": [
         3,
         4,
@@ -5944,6 +5944,48 @@
       "next": "doc 86 section 5. Done: the server uses its memory. 1) 15 Jan: each machine reports free memory, processors, disk, power and trust in portal/machines.json. 2) 31 Jan: governance/grid.py decides in dry-run (pure code: privacy, then merit order, then reserve) and logs its reason. 3) 15 Feb: whole flexible jobs run on an old laptop, core parts fail over to it. 4) 28 Feb: a phone as watchman and third encrypted copy only. 5) 31 Mar: a cloud machine for one job, budget stop first, deleted when the queue is empty",
       "rre": [
         4,
+        4,
+        3
+      ],
+      "horizon": "2027-Q1"
+    },
+    {
+      "id": "lifeos-lazy-parts",
+      "ask": "Owner 2026-12-27: ten out of ten on PageSpeed and every similar scale. The Life OS now measures 95 or more, but on a slow line its first visit is usable only after about 5 seconds",
+      "added": "2026-12-27",
+      "due": "2027-02-20",
+      "state": "open",
+      "next": "doc 141. The score is held at 90 since 2026-12-27 (the first words show at once). What a person still waits for is the 750 KB program: 1) the standalone engines at the end of ops.js go out as their own files, fetched when their screen opens; 2) the first screen is drawn before the rest starts. After the launch, with a full device check: usable in under 3 seconds on a slow line",
+      "rre": [
+        4,
+        5,
+        3
+      ],
+      "horizon": "2027-Q1"
+    },
+    {
+      "id": "half-hidden-word-small-phone",
+      "ask": "On the smallest iPhone a tappable word can sit half behind the bottom bar, depending on the length of the day's thought",
+      "added": "2026-12-27",
+      "due": "2027-02-15",
+      "state": "open",
+      "next": "found by the webkit device audit (iPhone SE, life-today, 'Password manager?'): the thought is picked at random, so the audit meets it only sometimes. Give the audit a fixed thought and let the first screen end above the bar on phones under 600 px high",
+      "rre": [
+        2,
+        2,
+        2
+      ],
+      "horizon": "2027-Q1"
+    },
+    {
+      "id": "screens-second-pass",
+      "ask": "Owner 2026-12-27: photograph the entire app and mend every flaw a person would see. Eighteen were mended that day; these need more than a line",
+      "added": "2026-12-27",
+      "due": "2027-01-17",
+      "state": "open",
+      "next": "worst first: 1) Risk is nine screens tall on a phone: one risk open, the rest folded; 2) Growth mixes a forecast, a routine and a paste-a-message box: give each its place; 3) Plan shows five time spans at once: open the nearest, fold four; 4) the Wealth Playbook's gate line and S1 to S5 tabs still speak in jargon; 5) two pages are both called Command Center (/command/ and All apps): make them one. Photograph again after each",
+      "rre": [
+        3,
         4,
         3
       ],

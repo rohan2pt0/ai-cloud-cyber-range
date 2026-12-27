@@ -1,1 +1,0 @@
-**A rented server is used, not idled.** On a machine of its own, SecuRAX runs a private model twice the size and keeps it ready, so the first question after a pause is answered at once; the plan to share work between old laptops, phones, the server and a cloud is in doc 86

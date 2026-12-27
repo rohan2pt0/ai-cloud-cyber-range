@@ -1097,6 +1097,7 @@
  "projects": [
   {
    "id": "first-car",
+   "when": ["vehicle"],
    "spoke": "money",
    "title": "Our first car",
    "where": "IN",
@@ -1126,6 +1127,7 @@
   },
   {
    "id": "parents-home",
+   "when": ["parents"],
    "spoke": "family",
    "title": "A good home for our parents, that also earns",
    "where": "IN",
@@ -1152,6 +1154,7 @@
   },
   {
    "id": "farm-progress",
+   "when": ["farmland"],
    "spoke": "money",
    "title": "A farm that runs itself and earns",
    "where": "IN-MH",
@@ -1160,7 +1163,7 @@
      "t": "Shield first: the land system above (records, boundary, Farmer ID, a written lease)."
     },
     {
-     "t": "Learn from people nearby who already succeed: the district's Krishi Vigyan Kendra, the ICAR research centre for the region's main fruit (pomegranate in Solapur), and the agriculture assistant (Krishi Sahayak). One visit saves a year of mistakes."
+     "t": "Learn from people nearby who already succeed: the district's Krishi Vigyan Kendra, the ICAR research centre for the region's main fruit, and the agriculture assistant (Krishi Sahayak). One visit saves a year of mistakes."
     },
     {
      "t": "Water before crops: a soil and water test (Soil Health Card), then drip irrigation with fertigation (the Israel model). Drip has a subsidy through MahaDBT, highest for small farmers and drought-prone districts; apply before buying anything.",
@@ -1183,6 +1186,7 @@
   },
   {
    "id": "community-hall",
+   "when": ["parents", "farmland"],
    "spoke": "fun",
    "title": "A hall or training centre at home town (someday)",
    "where": "IN",

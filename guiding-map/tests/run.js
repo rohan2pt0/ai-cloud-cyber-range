@@ -10,6 +10,7 @@
 "use strict";
 const fs = require("fs"), path = require("path"), { spawnSync } = require("child_process");
 
+const STUCK_MS = 300000;   // one that never ends fails by name, not after an hour of silence (2026-12-27)
 const FAILED_COUNT = /\b[1-9]\d*\s+failed\b|\bFAIL\s+[1-9]\d*\b/;
 
 // Tests written for the India clock: they run with this TZ whatever the caller's is.
@@ -18,9 +19,10 @@ const ZONES = Object.fromEntries(["test317", "test353", "test354", "test356", "t
 function runOne(dir, name) {
   const file = path.join(dir, name + ".js");
   if (!/^[\w-]+$/.test(name) || !fs.existsSync(file)) return { name, why: "no such test file: tests/" + name + ".js" };
-  const r = spawnSync(process.execPath, [file], { cwd: path.dirname(dir), env: ZONES[name] ? { ...process.env, TZ: ZONES[name] } : process.env, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync(process.execPath, [file], { cwd: path.dirname(dir), env: ZONES[name] ? { ...process.env, TZ: ZONES[name] } : process.env, encoding: "utf8", maxBuffer: 64 * 1024 * 1024, timeout: STUCK_MS, killSignal: "SIGKILL" });
   const out = (r.stdout || "") + (r.stderr || "");
   process.stdout.write(r.stdout || ""); process.stderr.write(r.stderr || "");
+  if (r.error && r.error.code === "ETIMEDOUT") return { name, why: "stuck: still running after " + STUCK_MS / 1000 + " s (a timer that never stops keeps the page open)" };
   if (r.error) return { name, why: "could not run: " + r.error.message };
   if (r.status !== 0) return { name, why: r.status === null ? "killed by " + r.signal : "exit code " + r.status };
   const m = FAILED_COUNT.exec(out);

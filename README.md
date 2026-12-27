@@ -3,7 +3,7 @@
 [![License: FSL-1.1-MIT](https://img.shields.io/badge/License-FSL--1.1--MIT-blue.svg)](LICENSING.md)
 [![CI](https://github.com/rohan2pt0/ai-cloud-cyber-range/actions/workflows/devsecops.yml/badge.svg)](https://github.com/rohan2pt0/ai-cloud-cyber-range/actions/workflows/devsecops.yml)
 <!-- readme:badge:start -->
-[![Version](https://img.shields.io/badge/version-0.4.0-blue)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.5.0-blue)](CHANGELOG.md)
 <!-- readme:badge:end -->
 ![AI red-team defence](https://img.shields.io/badge/red--team%20defence-100%25%2F0%20FP-blue)
 ![Cost to start](https://img.shields.io/badge/cost%20to%20start-%E2%82%B90-success)
@@ -37,8 +37,8 @@ The latest additions, newest first (the Command Center marks each one New for 30
 - **2026-12-27** · [Help after a cyber fraud](docs/securax/96-ONE-PLATFORM-MANY-PRODUCTS.md): A frightened person knows the next step in a minute, keeps every deadline, and pays nobody for a route that is free. `./securax site`
 - **2026-12-27** · [Payment hub](docs/securax/96-ONE-PLATFORM-MANY-PRODUCTS.md): You know what you really earn from each sale, no bill or budget surprises you, and one paused payment account never stops all income unseen. `./securax pay`
 - **2026-12-27** · [Translation engine](docs/securax/96-ONE-PLATFORM-MANY-PRODUCTS.md): A launch text is ready in many languages in minutes, and you can judge one you cannot read. `./securax translate languages`
+- **2026-12-27** · [The heartbeat](docs/securax/142-THE-HEARTBEAT.md): A cut connection is found and repaired before you meet it. `./securax heartbeat`
 - **2026-12-27** · [The Theatre: your own films, music, photos and books](docs/securax/139-THE-THEATRE.md): Your films, music, photos and books are in one place, in full quality, on any of your devices, and no company can take them away. `./securax media`
-- **2026-12-26** · [Rest and sounds, in the Life OS](docs/specs/body-and-immersive-engine.md): You fall asleep, focus or settle down with one tap, without installing or paying for another app. `./securax open`
 
 **Practise and defend**
 
@@ -105,6 +105,7 @@ The latest additions, newest first (the Command Center marks each one New for 30
 | 🟢 [Ransomware-proof backups and recovery drills](docs/securax/88-RANSOMWARE-AND-DISASTER-RECOVERY-PROVEN.md) | Every backup first checks that your data is still readable. If ransomware got there first, the copy is quarantined, nothing clean is deleted and you are alerted. `restore latest` picks the newest clean copy, a restore twin proves it opens, and tabletop exercises test the plan. | `./securax continuity tabletop ransomware` |
 | 🟡 [Many machines, one SecuRAX](docs/securax/86-MANY-NODES-AND-THE-ROAD-TO-SCALE.md) | Run it on the laptop, a VPS, a Mac mini or any cloud at once: every machine holds the same data, and any one of them can stop. Each machine is an extra, never a dependency: with every other one off, this one carries on by itself (doc 90). | `./securax nodes` |
 | 🟡 [The estate finds its own weak points](docs/securax/91-ANY-MACHINE-CAN-CARRY-THE-ESTATE.md) | Every combination of your machines being off is checked: what still works, what slows down, what stops, and the fix for each single point of failure. A new weak point is pushed to your phone. | `./securax resilience` |
+| 🟢 [The heartbeat](docs/securax/142-THE-HEARTBEAT.md) | Every minute each part of the estate checks that the next one answers, the way your phone asks. A part that hangs is restarted; what that does not cure is told to you once, with the likely reason. | `./securax heartbeat` |
 | 🟡 [The autopilot](docs/securax/92-THE-AUTOPILOT.md) | The estate learns from its own failures (a postmortem draft and an alert, escalated when one keeps coming back), drills itself every night where it most needs it, and warns days before disk space, backups or the AI allowance run out. | `./securax autopilot` |
 | 🟡 [Stable and beta versions](docs/securax/86-MANY-NODES-AND-THE-ROAD-TO-SCALE.md) | Keep the version you rely on (stable) while a new one is tried (beta), on its own address; switching is safe and never goes back. | `./securax channel` |
 
@@ -146,29 +147,18 @@ This list is generated from [`features.json`](features.json); the Command Center
 <!-- readme:whats-new:start -->
 ## What's new
 
-**On main, in the next release:**
+**Release 0.5.0 - 2026-12-27:**
 
-- Goals as a path up a mountain
-- Us on Today, one tap
-- Us
-- Saving as tree rings
-- Net worth as gold bars
-- Real materials for the numbers
-- Coming up in your world
-- Life OS, immersive and real
-
-**Release 0.4.0 - 2026-11-14:**
-
-- Every number shows its health
-- Alerts with one Allow tap
-- One card and the check-in
-- Start simple grows gently
-- Alerts with nothing to install
-- Calm and real
-- [Bank e-mails, nothing to install](docs/securax/137-AUTOMATION.md)
-- [Bank messages arrive by themselves](docs/securax/137-AUTOMATION.md)
-- Start simple
-- Where your money went
+- The estate repairs its own connections
+- Your server appears on your phone by itself
+- The Theatre
+- Help after a cyber fraud
+- Keys sealed at rest,
+- A Life OS made calmer
+- Your machines stay on your list
+- What is folded away is now as finished as what you see first
+- Nothing is guessed about you
+- Works when things run short, uses what it is given
 
 Everything, with details: [`CHANGELOG.md`](CHANGELOG.md).
 <!-- readme:whats-new:end -->

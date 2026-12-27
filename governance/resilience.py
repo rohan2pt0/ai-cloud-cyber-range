@@ -37,9 +37,12 @@ import urllib.error
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "governance"))
+import addr  # noqa: E402
+
 MODEL = ROOT / "governance" / "resilience.json"
 ENVF = ROOT / "local" / "compose" / ".env"
-HUB = os.environ.get("SECURAX_SYNC_URL", "http://127.0.0.1:8088/sync")
+HUB = os.environ.get("SECURAX_SYNC_URL") or addr.own_url("/sync")
 ESTATE_USER = "_estate"                       # the shared sync record that holds the nodes' cards
 FRESH_S = 25 * 60                             # a card newer than this means the node is up now
 KEEP_CARD_DAYS = 30                           # an older card is a node that is gone
@@ -107,7 +110,7 @@ def _req(method: str, url: str, body: dict | None = None, timeout: float = 5) ->
     data = json.dumps(body).encode() if body is not None else None
     hdr = {"Authorization": f"Bearer {tok}", **({"Content-Type": "application/json"} if data else {})}
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=hdr, method=method), timeout=timeout) as r:  # noqa: S310
+        with addr.own_open(urllib.request.Request(url, data=data, headers=hdr, method=method), timeout=timeout) as r:  # noqa: S310
             return r.status, json.loads(r.read() or b"null")
     except urllib.error.HTTPError as exc:
         return exc.code, None

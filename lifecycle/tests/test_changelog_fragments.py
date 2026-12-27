@@ -83,3 +83,9 @@ def test_help_names_the_tool(capsys):
         cf.main(["--help"])
     assert exit_code.value.code == 0
     assert "CHANGELOG FRAGMENTS" in capsys.readouterr().out
+
+
+def test_every_waiting_note_is_one_line_so_no_release_is_ever_blocked():
+    """Two notes of 323 had two lines, the fold refused them all, and the version stood still for six weeks (2026-12-27)."""
+    bad = [p.name for p in (ROOT / "changes").glob("*.md") if len(p.read_text("utf-8").strip().splitlines()) != 1]
+    assert not bad, f"one line each, please: {bad}"

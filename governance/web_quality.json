@@ -1,0 +1,33 @@
+{
+ "about": "The owner's rule ten-out-of-ten (2026-12-27): every public page is as good as the best, and stays so. tools/web_quality.py holds these on every build. Floors only go up and weights only go down.",
+ "main_drawn_by_the_program": ["app/index.html"],
+ "blocking_kb": 60,
+ "weight_kb": {
+  "*": 60,
+  "app/index.html": 130,
+  "app/hub.html": 110,
+  "vantage/index.html": 330,
+  "vantage/govern.html": 330,
+  "docs/reference/changelog/index.html": 170
+ },
+ "files_kb": {
+  "app/ops.*.js": 800
+ },
+ "lighthouse": {
+  "/": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/personal/": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/nbfc/": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/assess/": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/explainer/": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/help/start/": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/docs/": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/app/hub.html": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/command/": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/vantage/": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/portal/index.html": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/portal/cockpit.html": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/app/map.html": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/app/": {"performance": 90, "accessibility": 100, "best-practices": 100, "seo": 100},
+  "/app/story.html": {"performance": 60, "accessibility": 100, "best-practices": 100, "seo": 100}
+ }
+}

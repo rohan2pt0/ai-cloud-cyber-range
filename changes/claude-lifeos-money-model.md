@@ -1,1 +1,0 @@
-Life OS Money tab reads one money model (gmMoneyView): fixed costs and the emergency target include EMIs on every card, and money nobody has named is shown as not known instead of saved (audit F2, F3, F4; test342).

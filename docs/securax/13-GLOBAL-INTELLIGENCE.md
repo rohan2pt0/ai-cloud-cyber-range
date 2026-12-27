@@ -23,7 +23,7 @@ Copying "Top / All-time" is only right *half* the time. The engine makes you pic
 | What "Top / All-time" means | **gold** — time-tested, low variance | a **lagging** signal — by now you're *late* |
 | Evidence weighting | **older + still top = stronger** (Lindy) | **newer + rising = stronger**; stale is penalised |
 | Goal | **copy** the consensus | **beat** the consensus with your unfair advantage |
-| Example | CCSP: Pete Zerger + LEARNZAPP | a BFSI-cyber YouTube channel while the niche is still thin |
+| Example | CCSP: Pete Zerger + LEARNZAPP | a YouTube channel in a niche that is still thin |
 
 > This is why Warikoo / Luke Ahmad worked: they entered their niche in the **early-majority**
 > window. Copying them *today* in a saturated niche is the late-majority trap. The engine flags
@@ -34,7 +34,7 @@ Copying "Top / All-time" is only right *half* the time. The engine makes you pic
    results agree on, weighting each mention by rank × score × age (per the regime above), and
    reports a confidence level and how many independent sources back it.
 2. **Capability fit** — scores each opportunity against **your real profile** (skills, assets,
-   your *edge* — CISSP/CISM/CCSP/BFSI/RBI context — time, capital, risk), so advice stays
+   your *edge* — certificates, field and local rules — time, capital, risk), so advice stays
    realistically implementable. Out-of-domain, high-capital plays score low on purpose.
 3. **Timing (edge mode)** — estimates the diffusion-of-innovation stage (innovators → early
    adopters → … → laggard) so you enter in the rising window, not the commoditised tail.
