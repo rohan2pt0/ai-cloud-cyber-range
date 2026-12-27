@@ -1,0 +1,110 @@
+{
+ "about": "The named desks of SecuRAX: every job has one desk with its outcome, duties, tools, limits, handbook and measures, so the work can be handed to a team later. The public file holds no person's name; who holds a desk is kept only in vault/desks.json.",
+ "rule": "A desk may do its alone actions by itself. It asks a person first before anything that sends, signs, pays, deletes or changes a public promise, and it never does what its never list says. A shared action in alone and asks is a fault.",
+ "desks": [
+  {
+   "id": "launch",
+   "name": "Launch",
+   "outcome": "Each launch goes out on the planned date with the facts checked and one clear next step for the person.",
+   "duties": ["Keep the launch date and the go/no-go checklist", "Gather product facts and proof from the product desk", "Draft the announcement and the landing page words", "Record the decision and what changed after launch"],
+   "tools": ["launch checklist", "launch calendar", "shared handbook"],
+   "alone": ["plan-launch", "draft-announcement"],
+   "asks": ["schedule-post", "send-broadcast", "publish-landing-page", "contact-journalist"],
+   "never": ["sign-contract", "move-money", "delete-data"],
+   "handbook": ["Write the launch date and the one outcome at the top of the checklist", "Ask product for the facts, the limits and the proof", "Draft the announcement and have press read it once", "Run the go/no-go list and record the decision"],
+   "measures": ["the checklist is complete before the date", "the announcement is ready one week ahead"],
+   "backup": "product"
+  },
+  {
+   "id": "press",
+   "name": "Press",
+   "outcome": "Questions from journalists and the public get a true, calm answer from the press desk, and no outbound email goes out unchecked.",
+   "duties": ["Keep the list of journalists and outlets", "Draft replies to press and public questions", "Prepare statements for a person to approve", "Record each question and answer in the shared handbook"],
+   "tools": ["press list", "mail draft", "shared handbook"],
+   "alone": ["draft-reply", "prepare-statement", "update-press-list"],
+   "asks": ["send-email", "contact-journalist", "publish-statement"],
+   "never": ["sign-contract", "move-money", "delete-data"],
+   "handbook": ["Read the product facts and the legal limits before writing", "Draft the answer in plain words with one next step", "Send the draft to a person for approval before any outbound email", "Record the question and the answer in the shared handbook"],
+   "measures": ["no outbound email goes out without approval", "questions are answered within one working day"],
+   "backup": "content"
+  },
+  {
+   "id": "content",
+   "name": "Content",
+   "outcome": "Useful pieces are published every week, each with checked facts and one action for the person.",
+   "duties": ["Write posts, guides and pages", "Keep one content calendar", "Check facts, names and links before publishing", "Reuse answers from support and press"],
+   "tools": ["content calendar", "plain-language guide", "shared handbook"],
+   "alone": ["draft-post", "edit-post", "update-content-calendar"],
+   "asks": ["publish-post", "send-broadcast", "publish-paid-ad"],
+   "never": ["sign-contract", "move-money", "delete-data"],
+   "handbook": ["Pick one question people really ask", "Write one short piece with one action", "Check every name, number and link by code", "Publish and add it to the content calendar"],
+   "measures": ["one useful piece is published each week", "no published piece has a broken link"],
+   "backup": "press"
+  },
+  {
+   "id": "legal",
+   "name": "Legal",
+   "outcome": "The estate knows its legal limits, uses the standard papers, and never gives final legal advice without a qualified lawyer.",
+   "duties": ["Keep the register of legal limits and templates", "Check public claims and contracts", "Track renewals and filing dates", "Prepare questions for a qualified lawyer"],
+   "tools": ["legal register", "template library", "shared handbook"],
+   "alone": ["draft-clause", "update-legal-register", "prepare-brief"],
+   "asks": ["sign-contract", "file-document", "send-legal-notice"],
+   "never": ["move-money", "delete-data", "give-final-legal-advice"],
+   "handbook": ["Write the question and the facts on one page", "Use the standard template and never a side letter", "Mark anything a qualified lawyer must sign or send", "Record the limit and its review date in the legal register"],
+   "measures": ["every public claim has a source", "every renewal has a date before it is due"],
+   "backup": "launch"
+  },
+  {
+   "id": "money",
+   "name": "Money",
+   "outcome": "One ledger is right, budgets and bills are visible before they are due, and no money moves without a person.",
+   "duties": ["Keep budgets and bills current", "Record income and spending in one ledger", "Check fees and exchange rates", "Watch due dates and renewals"],
+   "tools": ["payment hub", "one ledger", "shared handbook"],
+   "alone": ["record-income", "record-spend", "update-budget", "draft-invoice"],
+   "asks": ["move-money", "pay-bill", "set-price", "refund-order"],
+   "never": ["sign-contract", "delete-data", "share-private-money-data"],
+   "handbook": ["Open the payment hub and read the one next step", "Record every sale and cost once in the one ledger", "Set a budget band before spending in a new area", "Check each bill's date and mark it paid when it clears"],
+   "measures": ["every bill has a due date", "no month closes with an unexplained gap"],
+   "backup": "sales"
+  },
+  {
+   "id": "sales",
+   "name": "Sales",
+   "outcome": "Buyers get a clear offer and a next step, with prices and promises that match what the estate can deliver.",
+   "duties": ["Answer buyer questions", "Draft offers and follow-up notes", "Keep the pipeline and prices current", "Hand delivery questions to support"],
+   "tools": ["offer sheet", "pipeline list", "shared handbook"],
+   "alone": ["draft-offer", "update-pipeline", "answer-pricing-question"],
+   "asks": ["send-email", "set-price", "sign-contract", "refund-order"],
+   "never": ["move-money", "delete-data", "promise-unpublished-feature"],
+   "handbook": ["Write the buyer's problem in their own words", "Offer one plan and the next step", "Check price, refund and delivery limits with money and legal", "Log the follow-up date in the pipeline"],
+   "measures": ["every open lead has a next date", "no offer promises a feature product has not shipped"],
+   "backup": "product"
+  },
+  {
+   "id": "support",
+   "name": "Support",
+   "outcome": "Users get a calm answer and one next step, and repeated problems reach the product desk with the facts.",
+   "duties": ["Answer user questions and problems", "Keep the common answers current", "Route bugs and risks to the product desk", "Close tickets with one next step"],
+   "tools": ["support inbox", "common answers", "shared handbook"],
+   "alone": ["answer-ticket", "close-ticket", "update-common-answer", "draft-bug-report"],
+   "asks": ["refund-order", "send-email", "delete-user-data"],
+   "never": ["move-money", "sign-contract", "share-private-data"],
+   "handbook": ["Read the ticket and say back the real problem", "Use the common answer if it fits", "Send bugs and risks to the product desk with the facts", "Close with the one next step and the date"],
+   "measures": ["every open ticket has a next step and a date", "common answers are updated when a question repeats"],
+   "backup": "content"
+  },
+  {
+   "id": "product",
+   "name": "Product",
+   "outcome": "Small tested changes reach the person each week, and the facts other desks quote are written down and true.",
+   "duties": ["Keep the plan and the priority list", "Turn user problems into small changes", "Check each change against tests and limits", "Write the facts other desks may quote"],
+   "tools": ["feature list", "test suite", "shared handbook"],
+   "alone": ["draft-plan", "write-test", "update-feature-facts", "ship-tested-change"],
+   "asks": ["publish-release", "change-public-promise", "delete-data"],
+   "never": ["move-money", "sign-contract", "send-email"],
+   "handbook": ["Write the user's problem and the outcome in one line", "Pick the smallest change that gives it this week", "Write the failing test first and then the change", "Ship when the gates are green and record it in the changelog"],
+   "measures": ["every change has a test that failed before it", "one useful change reaches the person each week"],
+   "backup": "launch"
+  }
+ ]
+}
