@@ -1192,6 +1192,11 @@ EOF2
     #   ./securax knowledge import [ZIP|FOLDER ...]  (no path = the inbox)  |  status
     shift; exec python3 "$ROOT/knowledge/importer.py" "${@:-status}"
     ;;
+  door)
+    # The own front door: your estate at one web address of your own, opened with a passkey, nothing to install (doc 140). Off by default.
+    #   ./securax door try | code | devices | remove ID | signout | off | status
+    shift; exec python3 "$ROOT/governance/front_door.py" "$@"
+    ;;
   storage)
     # Where the files are, how fast they grow, when the disk runs out, and what is safe to clean.   ./securax storage [--json] [--tidy [--yes]]
     shift; exec python3 "$ROOT/governance/storage.py" "$@"
@@ -1868,12 +1873,20 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       C "✔ Restore drill passed: $(basename "$NEW") from $WHERE $_how, matches every checksum ($(grep -c '' "$STG/MANIFEST") items) and opens as working data."
       exit 0
     fi
+    if [ "${2:-}" = status ]; then      # a question, never a backup (2026-12-28: it wrote one into a folder called "status")
+      _bd="$(ev SECURAX_BACKUP_DIR "$ROOT/backups")"; _bn="$(ls -t "$_bd"/securax-*.tar.gz* 2>/dev/null | head -1 || true)"
+      [ -n "$_bn" ] && C "✔ Newest backup: $(date -r "$_bn" '+%d %b %Y %H:%M'), $(du -h "$_bn" | cut -f1)" || C "✗ No backup yet. Take one:  ./securax backup"
+      _dr="$(tail -n 1 "${SECURAX_HOME_DIR:-$HOME/.securax}/drills.log" 2>/dev/null || true)"; [ -n "$_dr" ] && C "✔ Last restore test: $_dr" || C "✗ Never restored as a test. Do it now:  ./securax backup drill"
+      python3 "$ROOT/governance/offsite_r2.py" status || true
+      exit 0
+    fi
     # DR / 3-2-1: one verified file holding your data (chats, accounts, workflows, sync data) + your .env keys.
     # Models are NOT included (large, re-downloadable). Copy the file to a 2nd disk + a cloud drive for 3-2-1.
     #   ./securax backup [DIR]        default DIR = ./backups or $SECURAX_BACKUP_DIR   (keeps the newest $BACKUP_KEEP, default 7)
     #   ./securax backup --passphrase  encrypt with a passphrase you type; or set SECURAX_BACKUP_KEYFILE (./securax crypto keygen) to encrypt every backup, unattended
     umask 077                                          # the backup holds your keys: its folder and file are yours only from the first byte
     DESTARG=""; FORCE_PROMPT=0; for _a in "${@:2}"; do case "$_a" in --passphrase) FORCE_PROMPT=1 ;; *) DESTARG="$_a" ;; esac; done
+    case "$DESTARG" in ""|*/*) ;; *) [ -d "$DESTARG" ] || { C "There is no folder or command called '$DESTARG'. A new folder needs its path, like ./$DESTARG"; exit 2; };; esac
     DEST="${DESTARG:-$(ev SECURAX_BACKUP_DIR "$ROOT/backups")}"; mkdir -p "$DEST"; TS="$(date +%Y%m%d-%H%M%S)"; OUTF="$DEST/securax-$TS.tar.gz"
     # Ransomware guard (doc 88): when the data looks encrypted, this backup is still written (it may be evidence) but named
     # -SUSPECT; then no older backup is deleted, nothing goes off-site, and you are alerted. Restores skip suspect files.
@@ -2673,6 +2686,7 @@ THE 20% YOU USE 80% OF THE TIME
   notify         alerts to your phone (ntfy) or team chat            shortcut       type `securax <command>` from any folder
   tls            encrypt every web connection (HTTPS everywhere)     sync-link      one-tap sync setup for a phone / second computer
   start / stop docs|flows|passwords|all   Private Docs / Automation / the password manager (remembered across updates)
+  door           your own front door (doc 140): open SecuRAX with a passkey, nothing to install: door try | code | devices | off
   studio         VS Code + the Cline AI agent in your browser, on your own models (doc 119): build SecuRAX with no Claude, no terminal
   capacity       what to switch on as more people join (1 to 100,000)
   protect        encrypt your backups (one guided step)              crypto         plain-English protection check (--full: the CBOM)

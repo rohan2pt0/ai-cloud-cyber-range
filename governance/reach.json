@@ -287,6 +287,18 @@
    "reason": "VS Code in the browser edits a running machine's own files and needs a keyboard; on a phone, GitHub's web editor covers small edits"
   },
   {
+   "id": "front-door",
+   "name": "Your own front door",
+   "phone": "ready",
+   "form": "a web page at your own address, opened with a passkey",
+   "state": "built",
+   "where": "https://localhost:9445 after ./securax door try",
+   "covers": [
+    "compose:front-door",
+    "compose:door-edge"
+   ]
+  },
+  {
    "id": "estate-sync",
    "name": "Estate sync service",
    "phone": "none-by-design",

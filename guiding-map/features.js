@@ -1209,6 +1209,22 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/specs/body-and-immersive-engine/"
   },
   {
+   "id": "front-door",
+   "group": "Your own tools",
+   "icon": "key",
+   "name": "Your own front door: one address, a passkey, nothing to install",
+   "what": "A second way into your own machine beside the private network: your own web address, opened with your face, finger or device code. A lost device is shut out with one tap. It runs on your machine only until you choose to open it.",
+   "cmd": "./securax door try",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-28",
+   "outcome": "A new device opens your SecuRAX in one touch, and no single company's network stands between you and your data.",
+   "shows": "the door's own page: your devices, what happened lately, and one button to add another",
+   "light": "amber",
+   "guide": "https://securax.pages.dev/docs/securax/140-YOUR-OWN-FRONT-DOOR/"
+  },
+  {
    "id": "theatre",
    "group": "Your own tools",
    "icon": "film",

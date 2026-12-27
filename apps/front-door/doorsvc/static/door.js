@@ -1,0 +1,62 @@
+/* The front door's page: sign in with a passkey, add a device from a one-time link, see and remove devices. It keeps nothing on the device. */
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); }, enrol = (/^#enrol=([A-Za-z0-9_-]{20,100})$/.exec(location.hash) || [])[1] || "", inside = false;
+  if (location.hash) history.replaceState(null, "", location.pathname);   // the one-time code does not stay in the address or the history
+  function bytes(t) { t = t.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(t + "===".slice((t.length + 3) % 4)), function (c) { return c.charCodeAt(0); }); }
+  function text(b) { var s = ""; new Uint8Array(b).forEach(function (c) { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function say(t) { $("note").textContent = t || ""; }
+  function ask(path, body) {
+    return fetch("/door/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { if (r.ok) return j; var e = new Error(j.error || "The door did not answer. Try again in a minute."); e.code = r.status; e.ours = true; throw e; });
+    });
+  }
+  function ready(o) {
+    var k = o.publicKey; k.challenge = bytes(k.challenge); if (k.user) k.user.id = bytes(k.user.id);
+    ["excludeCredentials", "allowCredentials"].forEach(function (n) { (k[n] || []).forEach(function (c) { c.id = bytes(c.id); }); });
+    return { publicKey: k };
+  }
+  function answer(c) {
+    var r = c.response, out = { clientDataJSON: text(r.clientDataJSON) };
+    if (r.attestationObject) out.attestationObject = text(r.attestationObject);
+    else { out.authenticatorData = text(r.authenticatorData); out.signature = text(r.signature); if (r.userHandle) out.userHandle = text(r.userHandle); }
+    return { id: c.id, rawId: text(c.rawId), type: c.type, response: out, clientExtensionResults: {} };
+  }
+  function deviceName() { var u = navigator.userAgent; return /iPad|Macintosh/.test(u) && navigator.maxTouchPoints > 1 ? "iPad" : /iPhone/.test(u) ? "iPhone" : /Android/.test(u) ? "Android device" : /Windows/.test(u) ? "Windows computer" : /Mac/.test(u) ? "Mac" : "Computer"; }
+  function why(e) {
+    if (e.ours) return e.message;
+    if (e.name === "InvalidStateError") return "This device is already added. Sign in with it.";
+    if (e.name === "NotAllowedError") return enrol ? "Nothing was saved. Tap the button to try again." : "Not opened. Tap the button to try again. A new device needs a link from one you already use.";
+    return "This did not work. Check your connection and try again.";
+  }
+  function go() {
+    if (inside) { location.href = "/"; return; }
+    if (!window.PublicKeyCredential) { say("This browser is too old for passkeys. Update it, or use another one."); return; }
+    $("go").disabled = true; say("");
+    var kind = enrol ? "enrol" : "signin";
+    ask(kind + "/begin", enrol ? { code: enrol, name: deviceName() } : {}).then(function (o) { return enrol ? navigator.credentials.create(ready(o)) : navigator.credentials.get(ready(o)); })
+      .then(function (c) { return ask(kind + "/finish", answer(c)); }).then(function () { location.href = "/"; })
+      .catch(function (e) { $("go").disabled = false; say(why(e)); if (e.code === 409 && enrol || e.name === "InvalidStateError") { enrol = ""; draw(); } });
+  }
+  function draw() {
+    if (enrol) { $("title").textContent = "Add this device"; $("say").textContent = "It will open with your face, your finger or the device's code. No password, nothing to install."; $("go").textContent = "Add this device"; }
+    else { $("title").textContent = "Welcome back"; $("say").textContent = "Open it the way you unlock this device: your face, your finger or its code."; $("go").textContent = "Sign in"; }
+  }
+  function when(t) { return new Date(t * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); }
+  function again(e) { if (e.code === 403 || e.code === 401) { inside = false; $("mine").hidden = true; draw(); say("Sign in once more, so we know it is you."); } else say(why(e)); }
+  function show(me) {
+    inside = true; $("title").textContent = "You are signed in"; $("say").textContent = "This is " + me.name + "."; $("go").textContent = "Open SecuRAX"; $("mine").hidden = false; $("devices").textContent = "";
+    me.devices.forEach(function (d) {
+      var li = document.createElement("li"), t = document.createElement("span"), s = document.createElement("small"), b = document.createElement("button");
+      t.textContent = d.name + (d.id === me.device ? " (this one)" : ""); s.textContent = "Last used " + when(d.used); t.appendChild(s); b.type = "button"; b.textContent = "Remove"; b.setAttribute("aria-label", "Remove " + d.name);
+      b.onclick = function () { if (b.dataset.sure) ask("remove", { id: d.id }).then(load).catch(again); else { b.dataset.sure = "1"; b.textContent = "Tap again to remove"; } }; li.appendChild(t); li.appendChild(b); $("devices").appendChild(li);
+    });
+    $("events").textContent = ""; me.events.forEach(function (e) { var li = document.createElement("li"); li.textContent = when(e.at) + ": " + e.what; $("events").appendChild(li); });
+  }
+  function load() { return ask("me").then(show).catch(function () { inside = false; $("mine").hidden = true; draw(); }); }
+  $("go").onclick = go;
+  $("add").onclick = function () { ask("code", {}).then(function (j) { $("link").hidden = false; $("url").value = j.link; $("url").focus(); $("url").select(); }).catch(again); };
+  $("share").onclick = function () { var u = $("url").value; if (navigator.share) navigator.share({ url: u }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { say("Copied. Open it on the new device."); }); };
+  $("out").onclick = function () { ask("signout", {}).then(function () { location.reload(); }).catch(again); };
+  draw(); if (!enrol) load();
+})();

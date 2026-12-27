@@ -32,6 +32,7 @@ proxy only, a base image that trusts that CA. The product's own files are never 
 
 | Journey | The user experience it protects |
 |---|---|
+| `front_door` | Your own front door with no phone, no private network and no real person: a virtual owner adds a phone and a tablet, a stranger is refused, a lost tablet is shut out |
 | `fresh_install` | New user, no `.env`, no keys: `./securax up` works, pages and redirects serve, models are listed |
 | `local_model_answers` | Worst case (no keys, no cloud): the sovereign local model really answers |
 | `incident_stale_llama_guard` | The real incident: stale `.env` with Llama Guard on → harmless prompts blocked → `doctor` explains → `up` heals → answers, and real attacks are still blocked |

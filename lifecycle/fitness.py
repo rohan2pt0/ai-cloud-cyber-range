@@ -542,7 +542,7 @@ def identity_problems(reg: dict, known_ids: set, baseline: int, today=None) -> l
     problems: list[str] = []
     if reg.get("primary_idp") not in reg.get("idps", {}):
         problems.append("primary_idp must name one of the declared identity providers (idps)")
-    protocols = {"none", "oidc", "oauth2-pkce", "saml", "device-code", "api-key"}
+    protocols = {"none", "oidc", "oauth2-pkce", "saml", "device-code", "api-key", "webauthn"}      # webauthn: a passkey
     too_broad = {"*", "https://mail.google.com/", "https://www.googleapis.com/auth/drive", "Files.ReadWrite.All", "Mail.ReadWrite",
                  "Directory.ReadWrite.All", "User.ReadWrite.All", "Sites.FullControl.All"}
     separate = 0

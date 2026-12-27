@@ -18,6 +18,8 @@ x-logging: &default-logging
 
 networks:
   edge:       # client-facing
+  door:       # the own front door's sign-in service: only its web server can reach it
+    internal: true
   modelplane: # gateway <-> router <-> models. NOT internal: LiteLLM needs egress to reach cloud
               # models (Gemini etc.) and Ollama needs it to pull models on first run. No model
               # container publishes a host port, so they are still not reachable from outside;
@@ -35,6 +37,7 @@ volumes:
   anythingllm:  # AnythingLLM workspaces & vector index (private RAG)
   n8n:          # n8n automation workflows & credentials
   estatesync:   # sovereign cross-device life-OS state (SQLite, your box only)
+  frontdoor:    # the own front door: public halves of the owner's passkeys, who is signed in (hashes)
   passwords:    # the password manager (Vaultwarden): your vault, encrypted on your devices before it is stored
   gatewaystate: # the gateway's AI allowance ledger (tokens spent per caller today / this month)
 
@@ -115,6 +118,7 @@ services:
       litellm: { condition: service_healthy }
 
   litellm:
+    mem_limit: 1536m      # about 700 MB in use; without a limit one leak could take the whole machine down
     image: ghcr.io/berriai/litellm:v1.83.14-stable@sha256:c81eb79cd4333c6cfe374c0ec929110fd23f0ee5f7fd198855a6fbddc77b83ba
     profiles: ["core", "security", "ai"]
     restart: unless-stopped
@@ -188,6 +192,7 @@ services:
     logging: *default-logging
 
   postgres:
+    mem_limit: 512m
     image: postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     profiles: ["core", "security", "ai"]
     restart: unless-stopped
@@ -203,6 +208,8 @@ services:
 
   # ---- observability / SIEM-lite (maps to Wazuh+Sentinel+Chronicle in the cloud) ----
   loki:
+    restart: unless-stopped
+    mem_limit: 512m
     image: grafana/loki:3.7.11
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     profiles: ["security"]
@@ -212,6 +219,8 @@ services:
     logging: *default-logging
 
   grafana:
+    restart: unless-stopped
+    mem_limit: 512m
     image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     profiles: ["security"]
@@ -225,6 +234,7 @@ services:
 
   # ---- on-demand DevSecOps scanners (run once, then exit) ----
   trivy:
+    mem_limit: 2g
     image: aquasec/trivy:0.77.0
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     profiles: ["security"]
@@ -440,6 +450,45 @@ services:
     volumes: ["estatesync:/data"]
     ports: ["${SYNC_BIND:-127.0.0.1}:8089:8089"]
     networks: [edge]
+    logging: *default-logging
+
+  # ---- The own front door (doc 140): your own web address, opened with a passkey, nothing to install. OFF by default ----
+  # `./securax door try` starts both, for this machine only.
+  front-door:
+    build: ../../apps/front-door
+    image: securax/front-door:dev
+    profiles: ["door"]
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.25
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DOOR_HOST: ${DOOR_HOST:-}                    # empty: closed, every request is refused
+      DOOR_TEST_PORT: ${DOOR_TEST_PORT:-}          # counts only while DOOR_HOST is localhost
+      DOOR_SYNC_KEY: ${SYNC_TOKENS:-}
+    volumes: ["frontdoor:/data"]
+    networks: [door]                               # no published port: only door-edge can reach it
+    logging: *default-logging
+  door-edge:
+    image: nginx:1.31-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+    profiles: ["door"]
+    restart: unless-stopped
+    mem_limit: 64m
+    cpus: 0.25
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DOOR_HOST: ${DOOR_HOST:-door.invalid}
+      NGINX_ENVSUBST_FILTER: "^DOOR_HOST$$"
+    volumes:
+      - ./front-door.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${DOOR_TLS_DIR:-../../vault/door-tls}:/etc/door:ro
+    ports:
+      - "127.0.0.1:9445:9445"                      # this machine only, and no setting changes that: opening it is a change to this file
+    depends_on: [front-door]
+    networks: [door, edge]
     logging: *default-logging
 
   # ---- Guiding Map PWA (your local-first life OS) — tiny, always-on, private ----

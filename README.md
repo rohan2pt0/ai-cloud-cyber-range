@@ -34,11 +34,11 @@ even offline. Your data stays on your device.
 
 The latest additions, newest first (the Command Center marks each one New for 30 days):
 
+- **2026-12-28** · [Your own front door: one address, a passkey, nothing to install](docs/securax/140-YOUR-OWN-FRONT-DOOR.md): A new device opens your SecuRAX in one touch, and no single company's network stands between you and your data. `./securax door try`
 - **2026-12-27** · [Help after a cyber fraud](docs/securax/96-ONE-PLATFORM-MANY-PRODUCTS.md): A frightened person knows the next step in a minute, keeps every deadline, and pays nobody for a route that is free. `./securax site`
 - **2026-12-27** · [Payment hub](docs/securax/96-ONE-PLATFORM-MANY-PRODUCTS.md): You know what you really earn from each sale, no bill or budget surprises you, and one paused payment account never stops all income unseen. `./securax pay`
 - **2026-12-27** · [Translation engine](docs/securax/96-ONE-PLATFORM-MANY-PRODUCTS.md): A launch text is ready in many languages in minutes, and you can judge one you cannot read. `./securax translate languages`
 - **2026-12-27** · [The heartbeat](docs/securax/142-THE-HEARTBEAT.md): A cut connection is found and repaired before you meet it. `./securax heartbeat`
-- **2026-12-27** · [The Theatre: your own films, music, photos and books](docs/securax/139-THE-THEATRE.md): Your films, music, photos and books are in one place, in full quality, on any of your devices, and no company can take them away. `./securax media`
 
 **Practise and defend**
 
@@ -139,6 +139,7 @@ The latest additions, newest first (the Command Center marks each one New for 30
 | 🟢 [Find work, in the Life OS](docs/securax/49-CAREER-COMPASS.md) | From a resume to a signed offer: your resume read once and checked, open jobs from employers' own public lists matched on your phone with the reasons shown, official government job pages one tap away, answers and the right photo size ready for any form, every application tracked, preparation for the next round, and an offer weighed for where you are now. You press Submit; nothing about you is sent. | `./securax open` |
 | 🟢 [Beat the odds, in the Life OS](docs/securax/49-CAREER-COMPASS.md) | Two taps and one clear plan for a goal with heavy competition: engineering (IIT, NIT and state together), medicine, civil services (central and state), a tuition-free master's abroad, or work first. Each plan has a safety net, one step for this week and the lawful moves most people miss, from official figures; the newest official notices arrive daily. For a child, which sport to try now and next. All worked out on your device. | `./securax open` |
 | 🟡 [Rest and sounds, in the Life OS](docs/specs/body-and-immersive-engine.md) | Rain, sea, a fan or a low hum to sleep or focus, with a timer, and a spoken body scan or a two-minute way to calm down. Made on your device: no other app, no video site, no network, no advert. | `./securax open` |
+| 🟡 [Your own front door: one address, a passkey, nothing to install](docs/securax/140-YOUR-OWN-FRONT-DOOR.md) | A second way into your own machine beside the private network: your own web address, opened with your face, finger or device code. A lost device is shut out with one tap. It runs on your machine only until you choose to open it. | `./securax door try` |
 | 🟢 [The Theatre: your own films, music, photos and books](docs/securax/139-THE-THEATRE.md) | Your own streaming app on your own machine: films with subtitles, chapters and your place kept, music without losses, photos full screen, and podcasts, audiobooks and books on a shelf, on every device of yours. No account, no advert, nobody counting. | `./securax media` |
 
 This list is generated from [`features.json`](features.json); the Command Center, the website and the docs home page show the same one.
@@ -153,8 +154,10 @@ This list is generated from [`features.json`](features.json); the Command Center
 - A machine you added never looks gone
 - Ask connects by itself
 - A new tablet or phone gets your data with one tap
-- A request can say where its AI may run
-- Life OS tickets are signed by a key that never leaves the device
+- One part can no longer take the whole machine down
+- A version that will not start gives way to the last one that did
+- New versions can reach devices in turn
+- Your own front door (not open to the internet yet)
 
 **Release 0.5.0 - 2026-12-27:**
 
@@ -276,7 +279,7 @@ Secure-by-design · privacy-by-design · zero-trust · **fail-closed** · everyt
 - `docs/demo-runbook.md` — a 15-minute guided walkthrough
 
 <!-- readme:proofs:start -->
-> **Proof, not claims:** 51 end-to-end journeys run the real estate (real containers, a real browser) on every merge and every night; pull requests run the ones their change can affect ([doc 68](docs/securax/68-CI-AT-AGENT-SCALE.md)).
+> **Proof, not claims:** 52 end-to-end journeys run the real estate (real containers, a real browser) on every merge and every night; pull requests run the ones their change can affect ([doc 68](docs/securax/68-CI-AT-AGENT-SCALE.md)).
 <!-- readme:proofs:end -->
 
 <!-- readme:docs:start -->

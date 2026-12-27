@@ -16,6 +16,7 @@
     "help-desk": "none: a public page for a person in trouble; it keeps nothing and has no state for a device to read",
     "payhub": "none: income, costs and due dates are private money data, and no paired device needs them",
     "heartbeat": "none: the cockpit already shows the connections in words, and a paired light has the overall state",
+    "front-door": "none: who opened your door and when is private, and a device in a room must not show it",
     "theatre": "none: what a person watches or hears is private, and no paired device needs it",
     "translation-engine": "none: it works on a file at the desk and has no state for a device to read"
   }

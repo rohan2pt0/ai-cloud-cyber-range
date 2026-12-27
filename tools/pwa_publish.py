@@ -122,9 +122,11 @@ def split(out: pathlib.Path) -> str:
     for old in (out / "app").glob("ops.*.js"):
         old.unlink()
     (out / "app" / name).write_text(code, "utf-8", newline="\n")
-    # An old page can ask for a program the host no longer has, right after a new version: its kept copy goes and the page opens anew, once.
-    lost = ("<script>window.gmOpsLost=function(){try{if(sessionStorage.gmLost)return;sessionStorage.gmLost=1}catch(e){return}"
-            "var go=function(){location.reload()};window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n.indexOf('guiding-map-')===0})"
+    # An old page can ask for a program the host no longer has, right after a new version; and for some seconds after a release a new page can be
+    # served before its program has reached every place of the host (seen live 2026-12-28). The kept copy goes, and the page opens anew: at once, then
+    # after 3, 6 and 12 seconds, then no more.
+    lost = ("<script>window.gmOpsLost=function(){var n;try{n=+sessionStorage.gmLost||0;if(n>3)return;sessionStorage.gmLost=n+1}catch(e){return}"
+            "var go=function(){setTimeout(function(){location.reload()},[0,3000,6000,12000][n])};!n&&window.caches?caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n.indexOf('guiding-map-')===0})"
             ".map(function(n){return caches.delete(n)}))}).then(go,go):go()};"
             # the words of the language this device reads, asked for at once, so they are here when the program is
             "(function(){var l;try{l=JSON.parse(localStorage.getItem('gm_lang'))}catch(e){}l=l||String(navigator.language||'en').slice(0,2).toLowerCase();"
@@ -140,10 +142,29 @@ def split(out: pathlib.Path) -> str:
     return name
 
 
+def _rollout() -> dict:
+    """How this version reaches people (governance/rollout.json, doc 141), with the moment it was made."""
+    import subprocess
+    r = json.loads((ROOT / "governance" / "rollout.json").read_text("utf-8"))
+    try:
+        at = int(subprocess.run(["git", "log", "-1", "--format=%ct"], cwd=ROOT, capture_output=True, text=True, check=True).stdout) * 1000
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        at = 0                                               # no history here: nothing to spread over time
+    return {"rollout": {"hours": r["hours"], "hold": r["hold"], "at": at}, "off": r["off"]}
+
+
+def _name_contents(app: pathlib.Path) -> None:
+    """kept.json: each offline file and the name of its content, so a device fetches only what changed. Last: of the bytes people get."""
+    worker = (app / "sw.js").read_text("utf-8") if (app / "sw.js").is_file() else ""
+    files = re.findall(r'"(\./[^"]*)"', worker.split("const SHELL", 1)[-1].split("];", 1)[0])
+    names = {f: hashlib.sha256(p.read_bytes()).hexdigest()[:16] for f in files if (p := app / (f[2:] or "index.html")).is_file()}
+    (app / "kept.json").write_text(json.dumps(names, indent=0) + "\n", "utf-8")
+
+
 def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> dict:
     """Copy both apps under `out` and return {"app": [...missing], "vantage": [...missing], "build": {...}}.
     `protect` (what the command does) also minifies and marks the copies; `strict` fails instead of publishing them readable."""
-    info = dict(_buildinfo(), second_host=_second_host())
+    info = dict(_buildinfo(), second_host=_second_host(), **_rollout())
     result = {"app": _copy(GM, out / "app", LIFE_OS_FILES, LIFE_OS_DIRS),
               "vantage": _copy(GM / "vantage", out / "vantage", VANTAGE_FILES, []),
               "command": _copy(GM / "command", out / "command", COMMAND_FILES, []), "build": info}
@@ -181,7 +202,7 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
         p = out / page
         if p.is_file():
             # right after the character set, so it is there before the first script asks for it (it sat under the title, and every measuring tool met a blank opening)
-            html, n = re.subn(r'(<meta charset="[^"]+"\s*/?>)', lambda m: m.group(1) + "\n" + STATIC, p.read_text("utf-8"), count=1, flags=re.I)
+            html, n = re.subn(r'(<meta charset="[^"]+"\s*/?>)', lambda m: m.group(1) + "\n" + STATIC + f'<meta name="securax-build" content="{info["commit"]}">\n', p.read_text("utf-8"), count=1, flags=re.I)
             assert n == 1, f"{page} names no character set"
             p.write_text(html, "utf-8", newline="\n")
     if protect:   # before the policy: its hashes must be of the bytes the browser gets
@@ -191,6 +212,7 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
         result["protect"] = pwa_protect.protect(out, info, strict)
         result["program"] = split(out)
     result["csp"] = pages_csp.stamp_tree(out)   # Pages sends no headers: each page carries its own policy (tools/pages_csp.py)
+    _name_contents(out / "app")
     return result
 
 
