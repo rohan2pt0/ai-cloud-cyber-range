@@ -83,10 +83,19 @@ def deep(times):
     return np.array([x, x])
 
 
+def hush(x):
+    """The held breath before the last arrival: every player stops for a beat, only the hall is still ringing, then the light comes."""
+    a, b = at(20, 2.9), at(21) - .03
+    keep = np.ones(o.t.size)
+    keep[int(a * o.R):int(b * o.R)] = 0
+    edge = np.interp(o.t, [a - .05, a, b, b + .01], [1, 0, 0, 1])
+    return x * np.minimum(np.maximum(keep, edge), 1) if x.ndim == 1 else x * np.where((o.t > a - .05) & (o.t < b + .01), edge, 1)
+
+
 def parts(f):
     """Who plays what: (loudness in dB, how much of the hall, a function that plays it)."""
     hits = [(at(6, b), g) for b, g in ((2, .5), (4, .6), (6, .7))] + [(at(18, b), .7 + b * .03) for b in (0, 2, 4, 6)]
-    big = [(at(2), .5), (at(3), .45), (at(12), .8), (at(15), .8), (at(21), 1.), (at(22), .6), (at(23), .8)]
+    big = [(at(2), .5), (at(3), .45), (at(12), .8), (at(15), .8), (at(21), 1.25), (at(22), .6), (at(23), .8), (0.02, 1.15), (at(24), 1.3)]
     drums = [(38, at(b, x), .4, v) for b in (15, 16, 17) for x, v in ((0, 112), (1.5, 78), (2, 96), (3, 84), (3.5, 74))]
     drums += [(38, at(b, x), .4, v) for b in (18, 19) for x, v in ((0, 118), (.5, 72), (1, 80), (1.5, 74), (2, 118), (2.5, 74), (3, 84), (3.5, 80))]
     drums += [(38, at(20, i * .5), .3, 70 + i * 7) for i in range(8)] + [(38, at(b), 1, 120) for b in (21, 22, 23)]
@@ -100,6 +109,10 @@ def parts(f):
     broken = [(CHORDS[b][v] + 12, at(b, 1 + i), 1.8, 52) for b in (9, 10, 11) for i, v in enumerate((1, 2, 3))]
     basses = [(CHORDS[b][0] + (12 if CHORDS[b][0] < 36 else 0), at(b) - .06, BAR + (4 if b == 23 else .1), 88) for b in range(24) if b not in (0, 1, 9, 10)]
     grow = [(0, 45), (at(2), 80), (at(3), 62), (at(6), 84), (at(8, 3.5), 112), (at(9), 40), (at(11), 62), (at(12), 104), (at(15), 100), (at(18), 108), (at(20, 3.8), 124), (at(21), 124), (at(23), 118), (at(23, 5), 70), (SECS, 0)]
+    strike = [(k, .02, 3.6, 124) for k in (38, 45, 50, 53, 57)]
+    last = [(26, at(24), 1.1, 124), (38, at(24), 1.1, 124), (50, at(24), 1.1, 120), (57, at(24), 1.1, 116), (62, at(24), 1.1, 118), (66, at(24), 1.1, 116)]
+    sink = [(0, 127), (.7, 118), (1.6, 70), (3.6, 14), (3.8, 0), (SECS, 0)]
+    fall = [(0, 0), (at(23), 0), (at(24) - .05, 118), (at(24) + .3, 124), (at(24) + 1.2, 90), (SECS, 0)]
     P = o.play
     return {
         "piano": (0, .5, lambda: o.soften(P(f, PIANO, tune(ASK, 0, 0, 74) + tune(OPEN, 9, 12, 78) + piano_low + broken + [(50, at(23), 7, 84), (62, at(23), 7, 80), (74, at(23), 7, 84)]), 5200)),
@@ -114,10 +127,12 @@ def parts(f):
         "choir": (-6, .8, lambda: P(f, o.CHOIR, held((2,), 0, 70) + held((9, 10, 11), 0, 62) + held((18, 19, 20), 12, 84) + held((21, 22, 23), 12, 104), grow)),
         "harp": (-6, .7, lambda: P(f, HARP, run + rings + shine + [(CHORDS[b][v] + 12, at(b, i * .5), 1.5, 62) for b in (12, 13, 14) for i, v in enumerate((1, 2, 3, 2, 1, 2, 3, 2))])),
         "bells": (-12, .8, lambda: P(f, CELESTA, lights + rings) + P(f, GLOCK, changed + [(86, at(21), 4, 90), (93, at(2), 3, 60)]) * .6),
+        "first word": (5, .9, lambda: P(f, TROMBONE, strike, sink) + P(f, STRINGS, [(k + 12, *n) for k, *n in strike], sink) * .8 + P(f, HORN, strike, sink) + P(f, TAIKO, [(38, .02, 1, 127), (31, .02, 1, 127)]) * 1.5),
+        "last word": (1, .7, lambda: P(f, TROMBONE, last, fall) + P(f, STRINGS, [(k + 12, *n) for k, *n in last], fall) * .7),
         "drums": (-4, .4, lambda: P(f, TAIKO, drums)),
-        "timpani": (-6, .4, lambda: P(f, TIMPANI, beatheart + [(38, at(b), 1.4, 104) for b in (12, 15, 21, 23)] + [(45, at(20, i * .25), .2, 40 + i * 5) for i in range(16)])),
-        "cymbals": (-13, .5, lambda: P(f, KIT, [(49, at(b), 4, v) for b, v in ((12, 84), (15, 80), (18, 86), (21, 118))], channel=9)),
-        "air": (-15, .3, lambda: rise(2, 3) + rise(12) + rise(15, 2) + rise(21, 5)),
+        "timpani": (-6, .4, lambda: P(f, TIMPANI, beatheart + [(38, at(b), 1.4, 104) for b in (12, 15, 21, 23)] + [(38, .02, 2, 118), (38, at(24), 2, 124)] + [(45, at(20, i * .25), .2, 40 + i * 5) for i in range(16)])),
+        "cymbals": (-13, .5, lambda: P(f, KIT, [(49, at(b), 4, v) for b, v in ((12, 84), (15, 80), (18, 86), (21, 122), (24, 104))], channel=9)),
+        "air": (-15, .3, lambda: rise(2, 3) + rise(12) + rise(15, 2) + rise(21, 6)),
         "deep": (-7, .1, lambda: deep(hits + big)),
     }
 
@@ -129,6 +144,7 @@ def score(f):
     dry, wet = np.zeros((2, o.t.size)), np.zeros((2, o.t.size))
     for name, (db, room, _) in p.items():
         x = o.level(o.narrow(played[name], .7), db)
+        x = hush(x)
         dry, wet = dry + x, wet + x * room
     return o.master(dry + o.hall(wet, 3.2) * .55)
 

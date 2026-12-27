@@ -24,4 +24,8 @@ ok("a weak phone or a slow line gets a lighter picture", on(390, 844, true, "", 
 ok("a change of mix keeps its place in the music", /a\.currentTime=pos/.test(page) && Math.abs(fs.statSync(path.join(G, "story/score-phone.mp3")).size / 14000 - 72) < 1);
 ok("the engine asks the one sense of place", /SXFit\(\)/.test(eng) && page.indexOf("studio/fit.js") < page.indexOf("studio/film.js"));
 ok("it asks no permission and sends nothing", !/getUserMedia|enumerateDevices|fetch\(|localStorage|https?:/.test(fitSrc));
+// Open and close strong (owner, 2026-12-27): a strike at the first second, a held breath before the last arrival, one last word on the beat.
+ok("the first and the last beat are struck, in the music and in the light", /"first word"/.test(notes) && /"last word"/.test(notes) && /HIT=\[\];\[\[0,2\.4\]/.test(page) && /\[96,1\.9\]/.test(page));
+ok("sound and light hold one breath before the last arrival", /def hush\(x\)/.test(notes) && /at\(20, 2\.9\), at\(21\)/.test(notes) && /dark:\[\[IDLE\+82\.9\*BEAT,IDLE\+84\*BEAT/.test(page));
+ok("a television gets true 4K and a master without bands", /tv: \[1920, 1080, 2\]/.test(fs.readFileSync(path.join(G, "../tools/studio_render.js"), "utf8")) && /yuv420p10le/.test(fs.readFileSync(path.join(G, "../tools/studio_render.js"), "utf8")));
 console.log("test_story_film: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);

@@ -149,6 +149,10 @@ The principles behind it:
   to set: shape, reading size, sound mix (phone speaker or full), weight, and the person's own wishes. One sense of place serves all:
   `guiding-map/studio/fit.js` (`SXFit()`); a new film or picture asks it, never its own guess. Prove it on six shapes: phone, phone sideways,
   folding phone, tablet, laptop, television. Held by `guiding-map/tests/test_story_film.js`.
+- **Open and close strong (`open-and-close-strong`, owner 2026-12-27):** a film, a launch or a finished goal opens on one strike out of
+  silence, builds by adding players and height, takes everything away for one held breath, lands in a brighter harmony with the picture on
+  the same beat, and ends on one last word that rings into the dark. Borrow the mechanism of the great openings, never a melody. Daily
+  screens stay calm. Say a video's true resolution when you hand it over. Held by `guiding-map/tests/test_story_film.js`.
 - **Stunning on every screen, made for humans (`every-device`, owner 2026-11-14):** how it looks and feels is the most
   important feature, because the person is human. Every element must look stunning on every device people really hold
   (Android and iPhone, small and large; iPad upright and sideways; laptops and large monitors) and adapt to each display,
