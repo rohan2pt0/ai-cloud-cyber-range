@@ -129,7 +129,7 @@ def split(out: pathlib.Path) -> str:
             f"if({json.dumps(sorted(x.stem for x in (out / 'app' / 'i18n' / 'more').glob('??.json')), separators=(',', ':'))}.indexOf(l)<0)return;"
             "var k=document.createElement('link');k.rel='preload';k.as='fetch';k.crossOrigin='anonymous';k.href='i18n/more/'+l+'.json';document.head.appendChild(k)})()</script>")
     html = html[:big.start()] + lost + f'<script src="{name}" onerror="gmOpsLost()"></script>' + html[big.end():]
-    page.write_text(html.replace("</title>", "</title>\n" + f'<link rel="preload" as="script" href="{name}" fetchpriority="low">', 1), "utf-8", newline="\n")
+    page.write_text(html.replace("</title>", "</title>\n" + f'<link rel="preload" as="script" href="{name}" fetchpriority="high">', 1), "utf-8", newline="\n")
     if worker.is_file():
         w = worker.read_text("utf-8")
         assert w.count('"./hub.html"') == 1, "sw.js no longer lists ./hub.html: the program would not be kept for offline use"

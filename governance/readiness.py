@@ -234,7 +234,7 @@ def board_html(s: dict, now: dt.date | None = None) -> str:
                       + (f"<div class='mut'>SecuRAX can produce evidence: ./securax {_e(', ./securax '.join(r['helps']))}</div>" if r["helps"] else "")
                       + "</td></tr>" for r in s["rows"])
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Readiness</title><style>{_CSS}</style></head><body><main>
+<title>Readiness</title><meta name="description" content="How ready an organisation is, area by area, with the next steps that matter most."><style>{_CSS}</style></head><body><main>
 <h1>Readiness: {_e(s['title'])}</h1>
 <p class="mut">{_e(s['entity'])} · {_e(s['where'])} · as at {now.isoformat()}</p>{demo}
 <div class="kpis"><div class="card kpi"><b>{s['score']}%</b>readiness of what is in scope</div>

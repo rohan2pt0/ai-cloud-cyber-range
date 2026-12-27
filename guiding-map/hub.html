@@ -449,7 +449,7 @@ if(document.querySelector('meta[name="securax-host"]')){document.documentElement
   // A static host is known by its name too (owner 2026-12-09: the estate map and the other phone doors vanished): Cloudflare
   // Pages answers every unknown path, /_up/ included, with the home page and a 200, so the 404 below never came and the page
   // showed doors that need a machine. A home machine is never one of these names, so this cannot hide a real estate.
-  function staticHost(){ return /(^|\.)(pages\.dev|github\.io|gitlab\.io)$/i.test(location.hostname); }
+  function staticHost(){ return !!document.querySelector('meta[name="securax-host"]') || /(^|\.)(pages\.dev|github\.io|gitlab\.io)$/i.test(location.hostname); }
   function checkApps(){
     if(!PHONE && staticHost()){ enterPhone(); return; }
     if(PHONE) return;

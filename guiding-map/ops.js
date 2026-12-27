@@ -17274,6 +17274,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var mc = G("gm_ms_cache", null);
       if (!mc || nowSrv() - mc.at > 1800000 || msLegacy(mc)) gmMsPull();   // a cache from before the time-zone fix is read again
     }
+    // One picture at the end, not one after each step: a first visit drew the whole app four times over (measured 2026-12-27).
+    var drawn = window.renderAll; window.renderAll = function () {};
+    try {
     gmExampleGone();   // a profile made before 2026-12-26 may still carry the example household
     // Auto-fill Life Map on first visit (no age + no income = never filled); never for a real profile with blanks
     var l = life();
@@ -17288,6 +17291,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     gmSyncInit();
     gmAccessPair();
     gmOdSync();
+    } finally { window.renderAll = drawn; }
     // The daily OneDrive backup takes itself (the old text said "automatically" but it only ran on a button press)
     if (msTok()) setTimeout(function () { gmBkAuto("open").then(function () { return gmBkProve(); }); }, 8000);   // when due: data changed and 6 hours or a new day
     if (window.renderAll) renderAll();

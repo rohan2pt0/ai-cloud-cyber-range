@@ -1,0 +1,8 @@
+{
+ "about": "The owner's rule ten-out-of-ten (2026-12-27): every public page is as good as the best, and stays so. tools/web_quality.py holds these on every build. Floors only go up and weights only go down.",
+ "lighthouse_version": "13.9.1",
+ "blocking_kb": 60,
+ "weight_kb": {"*": 60, "app/index.html": 130, "app/hub.html": 110, "vantage/index.html": 330, "vantage/govern.html": 330, "docs/reference/changelog/index.html": 170},
+ "files_kb": {"app/ops.*.js": 800},
+ "lighthouse": {}
+}

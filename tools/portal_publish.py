@@ -70,8 +70,11 @@ def controls_navigator(dst: pathlib.Path) -> list[str]:
         print("controls navigator not built: the starter library did not load", file=sys.stderr)
         return []
     pages = mod.write_navigator(data, dst / "navigator.html")
+    first = (dst / "navigator.html").read_bytes()             # the first page is also kept under its own name: a search engine is told which is the one
     for p in pages:
         t = p.read_text("utf-8")
+        if p.name != "navigator.html" and p.read_bytes() == first:
+            t = t.replace("</title>", "</title><link rel='canonical' href='../navigator.html'>", 1)
         up = "../" * (len(p.relative_to(dst).parts) - 1)          # navigator/x.html sits one folder deeper
         for q in "\"'":                                           # the node-only hub becomes the hosted one
             t = t.replace(f"href={q}/hub.html{q}", f"href={q}{up}../app/hub.html{q}")
