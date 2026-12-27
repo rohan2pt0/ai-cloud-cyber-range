@@ -98,11 +98,13 @@
       var d = el("h2"); d.appendChild(el("span", "dot down")); d.appendChild(el("span", null, "No machine is answering"));
       box.appendChild(d);
       box.appendChild(el("p", null, "Nothing is lost. The usual reason: Tailscale is off on this device. Turn it on, then check again."));
-      var again = el("button", "btn", "Check again"); again.type = "button"; again.addEventListener("click", checkAll);
+      var visit = el("a", "btn", "Open " + nodes[0].name + " anyway"); visit.href = L.parts(nodes[0]).center; visit.rel = "noopener"; box.appendChild(visit);   // the browser may block the check, never a visit
+      var again = el("button", "btn quiet", "Check again"); again.type = "button"; again.addEventListener("click", checkAll);
       box.appendChild(again);
       var more = el("details", "why"); more.appendChild(el("summary", null, "Still not answering?"));
       var ol = el("ol");
-      ["A machine behind a sign-in page (Cloudflare Access) looks down here, because this check sends no cookies. Its private-network address works.",
+      ["If the browser asks to reach devices on your local network, choose Allow: your private network may count as one.",
+       "A machine behind a sign-in page (Cloudflare Access) looks down here, because this check sends no cookies. Its private-network address works.",
        "On your laptop: ./securax up --safe. On a server: ./securax why says what stopped."].forEach(function (t) { ol.appendChild(el("li", null, t)); });
       more.appendChild(ol); box.appendChild(more);
     }

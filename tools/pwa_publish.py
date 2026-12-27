@@ -116,6 +116,8 @@ def split(out: pathlib.Path) -> str:
     if big is None or len(big.group(1)) < SPLIT_FROM:
         return ""
     code = big.group(1).replace("<\\/script", "</script")
+    head = re.search(r"<!--!(.*?)-->", html[:2000], re.S)      # the licence notice travels with the program too
+    code = (f"/*!{head.group(1)}*/\n" if head else "") + code
     name = f"ops.{hashlib.sha256(code.encode()).hexdigest()[:12]}.js"
     for old in (out / "app").glob("ops.*.js"):
         old.unlink()
@@ -129,7 +131,8 @@ def split(out: pathlib.Path) -> str:
             f"if({json.dumps(sorted(x.stem for x in (out / 'app' / 'i18n' / 'more').glob('??.json')), separators=(',', ':'))}.indexOf(l)<0)return;"
             "var k=document.createElement('link');k.rel='preload';k.as='fetch';k.crossOrigin='anonymous';k.href='i18n/more/'+l+'.json';document.head.appendChild(k)})()</script>")
     html = html[:big.start()] + lost + f'<script src="{name}" onerror="gmOpsLost()"></script>' + html[big.end():]
-    page.write_text(html.replace("</title>", "</title>\n" + f'<link rel="preload" as="script" href="{name}" fetchpriority="high">', 1), "utf-8", newline="\n")
+    font = "" if "Open Font License" in html else "<!--! Google Sans Flex: SIL Open Font License 1.1 -->\n"
+    page.write_text(html.replace("</title>", "</title>\n" + font + f'<link rel="preload" as="script" href="{name}" fetchpriority="high">', 1), "utf-8", newline="\n")
     if worker.is_file():
         w = worker.read_text("utf-8")
         assert w.count('"./hub.html"') == 1, "sw.js no longer lists ./hub.html: the program would not be kept for offline use"
@@ -171,9 +174,10 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
         amap.build(out / "app" / "map.html", info)
     except Exception as e:  # noqa: BLE001 - the apps still publish; the missing page is reported, never silent
         result["app"].append(f"map.html ({e})")
-    icon = (GM / "icon-192.png").read_bytes()                # every page is asked for this name by some browser: one small file instead of an error
-    (out / "favicon.ico").write_bytes(struct.pack("<HHHBBBBHHII", 0, 1, 1, 192, 192, 0, 0, 1, 32, len(icon), 22) + icon)
-    for page in ("app/index.html", "app/hub.html", "vantage/index.html"):
+    if (GM / "icon-192.png").is_file():                      # every page is asked for this name by some browser: one small file instead of an error
+        icon = (GM / "icon-192.png").read_bytes()
+        (out / "favicon.ico").write_bytes(struct.pack("<HHHBBBBHHII", 0, 1, 1, 192, 192, 0, 0, 1, 32, len(icon), 22) + icon)
+    for page in ("app/index.html", "vantage/index.html"):   # the Command Center goes out exactly as written: it knows a public copy by its policy tag
         p = out / page
         if p.is_file():
             p.write_text(p.read_text("utf-8").replace("</title>", "</title>\n" + STATIC, 1), "utf-8", newline="\n")

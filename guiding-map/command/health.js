@@ -10,9 +10,17 @@
     var m = Math.max(0, Math.round((Date.now() - ms) / 60000));
     return m < 2 ? "just now" : m < 60 ? m + " minutes ago" : m < 2880 ? Math.round(m / 60) + " hours ago" : Math.round(m / 1440) + " days ago";
   }
-  function draw(best) {
+  // A machine this device knows, though the check got no answer: the browser may have blocked the check, never the visit.
+  function tryIt(n) {
+    box.textContent = ""; box.className = "card head unknown"; box.hidden = false;
+    box.appendChild(el("h1", null, n.name + " did not answer a check from this page."));
+    box.appendChild(el("p", null, "Your browser may have blocked the check. Opening the page itself still works while the machine is on and Tailscale is on."));
+    box.appendChild(link(M.parts(n).health, "Open " + n.name + " now"));
+  }
+  function link(href, words) { var a = el("a", null, words); a.href = href; a.rel = "noopener"; a.style.cssText = "display:inline-block;min-height:44px;line-height:44px;font-weight:700"; return a; }
+  function draw(best, told) {
     var h = M.last(); box.textContent = "";
-    if (!h) { box.hidden = true; return; }
+    if (!h) { if (told && !best) tryIt(told); else box.hidden = true; return; }
     var up = !!best, st = up ? h.overall : "unknown", top = el("div", "topbar");
     box.className = "card head " + st; box.hidden = false;
     var snap = document.getElementById("snapshot"), nm = document.getElementById("no-machine");
@@ -25,11 +33,17 @@
     var ul = el("ul");
     h.rows.forEach(function (r) { var li = el("li"); li.appendChild(el("b", null, r.label + ": ")); li.appendChild(document.createTextNode(r.value + (r.action && up ? " \u2192 " + r.action : ""))); ul.appendChild(li); });
     box.appendChild(ul);
-    var a = el("a", null, up ? "Open the full live page" : "See your machines");
-    a.href = up ? M.parts(best).health : "../command/"; a.rel = "noopener"; a.style.cssText = "display:inline-block;min-height:44px;line-height:44px;font-weight:700";
-    box.appendChild(a);
+    box.appendChild(up ? link(M.parts(best).health, "Open the full live page") : told ? link(M.parts(told).health, "Open " + told.name + " now") : link("../command/", "See your machines"));
   }
-  function look() { if (!document.hidden) M.find().then(function (r) { draw(r.best); }).catch(function () { draw(null); }); }
+  // This public copy can never read a machine by itself. When one of yours answers, its own live page takes over, once per visit.
+  var gone = false;
+  function look() {
+    if (document.hidden || gone) return;
+    M.find().then(function (r) {
+      draw(r.best, r.nodes[0]);
+      if (r.best && !gone) { gone = true; location.replace(M.parts(r.best).health); }
+    }).catch(function () { draw(null); });
+  }
   draw(null); look(); setInterval(look, 30000);
   document.addEventListener("visibilitychange", look); window.addEventListener("online", look);
 })();

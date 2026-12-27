@@ -5870,7 +5870,7 @@
       "added": "2026-12-27",
       "due": "2027-01-15",
       "state": "open",
-      "next": "strong tier (sync): carry securax-door-v1 in the encrypted sync, then askGw() takes the best machine from SXMachines.find(); on an iPad the installed app keeps its own storage, so prove it there",
+      "next": "the list travels and joins since 2026-12-27 (test_machines_travel.js). Left: askGw() takes the best machine from SXMachines.find(), and prove a second device on the owner's phone and iPad",
       "rre": [
         3,
         4,

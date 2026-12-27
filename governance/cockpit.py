@@ -1087,26 +1087,28 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
     abnormal = [m for m in ms if m["status"] in ("red", "amber")]
     nominal, unmeasured = [m for m in ms if m["status"] == "green"], [m for m in ms if m["status"] not in ("red", "amber", "green")]
     h.append(f"<details class='card panel' id='systems'><summary><b>Systems</b> <span class='muted'>· {len(reds)} to act on · {len(ambs)} to watch · "
-             f"{len(nominal)} nominal · {len(unmeasured)} no data</span></summary><div class='muted'>KPI = is it doing its job. KRI = is risk building up.</div>"
+             f"{len(nominal)} nominal{'' if static else f' · {len(unmeasured)} no data'}</span></summary><div class='muted'>KPI = is it doing its job. KRI = is risk building up.</div>"
              + (f"<div class='grid'>{''.join(tile(m) for m in abnormal)}</div>" if abnormal else "<p class='big'>All vital signs nominal.</p>")
-             + (f"<details><summary>{len(unmeasured)} not measured right now (a service is off or has no data yet)</summary><div class='grid'>{''.join(tile(m) for m in unmeasured)}</div></details>" if unmeasured else "")
+             + (f"<details><summary>{len(unmeasured)} not measured right now (a service is off or has no data yet)</summary><div class='grid'>{''.join(tile(m) for m in unmeasured)}</div></details>" if unmeasured and not static else "")
              + (f"<details><summary>{len(nominal)} nominal readings</summary><div class='grid'>{''.join(tile(m) for m in nominal)}</div></details>" if nominal else "")
              + "</details>")
     if gov:
         h.append(gov[0])
-    try:                                                          # the mission board (doc 102): the update's Go/No-Go and the rules firing, folded
-        h.append(_load("securax_mission", "governance/mission.py").html_card(ms))
-    except Exception:  # noqa: BLE001 - a convenience panel must never fail the cockpit
-        pass
+    if not static:                                                # GitHub's builder has no backups and no names of its own: there these two only ever raised false alarms
+        try:                                                      # the mission board (doc 102): the update's Go/No-Go and the rules firing, folded
+            h.append(_load("securax_mission", "governance/mission.py").html_card(ms))
+        except Exception:  # noqa: BLE001 - a convenience panel must never fail the cockpit
+            pass
     if not static:                                                # the checklist keeps its marks in vault/finish.json: private
         try:                                                          # what is left to set up (./securax finish), folded
             h.append(_load("securax_finish", "governance/finish.py").html_card(panel=True))
         except Exception:  # noqa: BLE001 - the checklist is a convenience; it must never fail the cockpit
             pass
-    try:                                                          # names, certificate and site, diagnosed (doc 99), folded
-        h.append(_load("securax_diagnose", "governance/diagnose.py").html_card())
-    except Exception:  # noqa: BLE001 - a diagnosis panel must never fail the cockpit
-        pass
+    if not static:
+        try:                                                      # names, certificate and site, diagnosed (doc 99), folded
+            h.append(_load("securax_diagnose", "governance/diagnose.py").html_card())
+        except Exception:  # noqa: BLE001 - a diagnosis panel must never fail the cockpit
+            pass
     if ai:
         h.append(f"<details class='card panel'><summary><b>AI briefing</b> <span class='muted'>· a draft from your local model, from the numbers on this page; it changes nothing</span></summary><p>{E(ai).replace(chr(10), '<br>')}</p></details>")
     h.append("<details class='card panel plan'><summary><b>Mission planning</b> <span class='muted'>· Eisenhower, 80/20, posture by area, AI risk, trends (open when you plan, not when you check)</span></summary>")

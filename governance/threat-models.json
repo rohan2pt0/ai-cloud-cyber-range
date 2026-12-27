@@ -115,6 +115,8 @@
      "mitigation": "a machine counts as up only on one exact sentence, readable cross-origin; both false-green cases are tested",
      "evidence": "governance/tests/test_command_door.py"
     },
+   {"id": "cd-s8", "stride": "S", "element": "machine-list", "threat": "Someone who can write to the person's sync slips in a machine of their own, and the hosted health page then opens it by itself.", "status": "mitigated", "mitigation": "a synced list may only add an address on a private network (ts.net), rebuilt from checked parts and capped at eight; the page opens a machine only after its exact answer; one removed stays removed", "evidence": "guiding-map/tests/test_machines_travel.js"},
+   {"id": "cd-s9", "stride": "S", "element": "machine-list", "threat": "A server announces a machine that is not the person's: a colleague's laptop, or one shared in from another network.", "status": "mitigated", "mitigation": "an untagged machine is announced only on a network with one person on it, when it is on, not shared in, not a phone, and answers as SecuRAX under its own certificate", "evidence": "governance/tests/test_machine_list.py"},
     {
      "id": "cd-t1",
      "stride": "T",

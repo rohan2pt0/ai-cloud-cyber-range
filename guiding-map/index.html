@@ -9537,7 +9537,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // The app lock is tied to this device's own fingerprint chip, so it never leaves the device: a copy of it would lock a new
   // phone, or the laptop, behind a key that is not there (lost-phone drill, 2026-12-25). It is in no backup and no sync, and
   // one that arrives from an older copy is ignored, so nothing from outside can lock this device or take its lock off.
-  window.gmStaysHere = function (k) { return k === "gm_lock" || k === "sx_water_2d" || k === "gm_thoughts"; };   // the lock, and this device's own drawing speed
+  window.gmStaysHere = function (k) { return k === "gm_lock" || k === "securax-door-off-v1" || k === "securax-door-seen-v1" || k === "securax-last-health-v1" || k === "sx_water_2d" || k === "gm_thoughts"; };   // the lock, and this device's own drawing speed
   // The last copy both sides had, kept only for a record changed here since the last sync, so two devices' changes can be told apart (SXMerge).
   var BASE = "gm_sync_base", baseNow = null;
   function bases() { baseNow = G(BASE, {}); return baseNow; }   // read each time: a second tab writes it too
@@ -9546,6 +9546,23 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   // Sent and accepted: what was sent is now the copy both have. Changed again while it travelled: that copy is the new base.
   function baseSent(blob) { var b = bases(), n = 0; Object.keys(b).forEach(function (k) { if (!own(blob, k)) return; n++; if (localStorage.getItem(k) === blob[k]) delete b[k]; else b[k] = blob[k]; }); if (n) baseSave(); }
+  // A machine one device knows, every synced device knows: the two lists are joined, never swapped, so a new phone needs no setup link and
+  // no device loses a machine. Only an address on a private network comes in this way, and one removed on this device stays removed.
+  // True when this side has something new to say: a machine came in, or the other side lacks one of ours.
+  function doorJoin(text) {
+    function list(t) { try { var x = JSON.parse(t); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
+    function has(l, u) { return l.some(function (x) { return x && x.url === u; }); }
+    var KEY = "securax-door-v1", mine = list(localStorage.getItem(KEY)), there = list(text), off = list(localStorage.getItem("securax-door-off-v1")), came = 0;
+    var ahead = mine.some(function (x) { return x && x.url && !has(there, x.url); });
+    there.forEach(function (x) {
+      var u = x && x.url;
+      if (typeof u !== "string" || !/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net\/$/.test(u) || has(mine, u) || off.indexOf(u) >= 0 || mine.length >= 8) return;
+      came++; mine.push({ name: String(x.name || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, 40), url: u, role: x.role === "standby" ? "standby" : "primary" });
+    });
+    if (came) _set(KEY, JSON.stringify(mine));
+    return came > 0 || ahead;
+  }
+  window.gmDoorJoin = doorJoin;
   // ONE merge rule for every transport (estate sync and OneDrive sync), so devices converge whichever path a change took.
   function mergeRemote(remote, rmeta) {
     var m = meta(), changed = false, touched = false, b = bases();
@@ -9561,6 +9578,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (k.indexOf("gm_private_") === 0) return;   // nor does a private key (the letter to the family stays on its own device)
       if (k.indexOf("osk:") === 0) return;   // an OS kit app on this address (doc 95) syncs its own keys itself
       var rt = rmeta[k] || 0;
+      if (k === "securax-door-v1") { if (doorJoin(remote[k])) { m[k] = Math.max(nowSrv(), rt + 1); touched = true; } return; }
       // changed here AND there since both last agreed: keep both people's work (SXMerge), stamped newer than either so every device takes it
       var here = localStorage.getItem(k), there = String(remote[k]);
       if (own(b, k)) {
