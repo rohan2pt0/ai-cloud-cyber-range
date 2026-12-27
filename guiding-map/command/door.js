@@ -24,7 +24,27 @@
   function join(a, b) { return L.sanitizeList(a.concat(b.filter(function (n) { return n && !gone(n.url) && !a.some(function (x) { return x.url === n.url; }); }))); }
   function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
   function reload() { var now = L.sanitizeList(read(LIST, [])); nodes = join(now, kept.concat(shy ? nodes : [])); if (!same(now, nodes)) shy = !write(LIST, nodes); }
-  function save() { shy = !write(LIST, nodes); kept = nodes.slice(); second(function (st) { st.put({ list: nodes, off: read(OFF, []) }, "door"); }); protect(); }
+  function save() { shy = !write(LIST, nodes); remember(); kept = nodes.slice(); second(function (st) { st.put({ list: nodes, off: read(OFF, []) }, "door"); }); protect(); }
+  /* Two more ways back (owner 2026-12-28, "servers gone again"). The page's own address carries the list after its #, which no server ever
+     sees, so the browser's history and a bookmark bring it back with one tap. And a small note, how many machines and since when, never which,
+     lets an empty page tell "this browser cleared your list" from "nothing was ever added here". */
+  function remember() {
+    if (!$("import")) return;
+    try { if (!incoming || $("import").hidden) history.replaceState(null, "", location.pathname + location.search + (nodes.length ? "#" + L.encodeSetup(nodes) : "")); } catch (e) { /* ignore */ }
+    try { document.cookie = "sx_had=" + (nodes.length ? nodes.length + "." + Date.now() : "") + ";path=" + location.pathname.replace(/[^/]*$/, "") + ";max-age=" + (nodes.length ? 34560000 : 0) + ";SameSite=Strict" + (location.protocol === "https:" ? ";Secure" : ""); } catch (e) { /* ignore */ }
+  }
+  function had() { var m = /(?:^|; )sx_had=(\d+)\.(\d+)/.exec(document.cookie || ""); return m ? { n: +m[1], at: +m[2] } : null; }
+  // A newer browser asks before a public page may reach a private address, and a "no" is for good. Then no answer says nothing about the machine.
+  var blocked = false;
+  function sight() {
+    if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve();
+    return Promise.all(["local-network", "local-network-access"].map(function (n) { return navigator.permissions.query({ name: n }).then(function (r) { return r.state; }, function () { return ""; }); }))
+      .then(function (a) { blocked = a.indexOf("denied") >= 0; }, function () { /* unknown */ });
+  }
+  // The machine to open when no check came back: the one seen last, else the first primary. A visit works even where a check does not.
+  function likely() {
+    return nodes.slice().sort(function (a, b) { return String(seen[b.url] || "").localeCompare(String(seen[a.url] || "")) || (a.role === "standby") - (b.role === "standby"); })[0] || null;
+  }
   var kept = [], shy = false, asked = false;                      // the second copy; whether the first store refused us; asked to stay
   function second(use, done) {
     done = done || function () {};
@@ -86,9 +106,9 @@
         if (fresh.length) save();
         return Promise.all(fresh.map(probe));
       });
-    }).then(function () {
+    }).then(sight).then(function () {
       checkedAt = new Date(); write(SEEN, seen);
-      var best = L.pickBest(nodes, state).node, r = { nodes: nodes, state: state, best: best };
+      var best = L.pickBest(nodes, state).node, r = { nodes: nodes, state: state, best: best, likely: best || likely() };
       // Remember the few lines of its health on this device: with every machine off, the health page still says what was true, and when.
       return best ? ask(best, "_health.json").then(function (j) { if (j && j.v === 1) write(LAST, { name: best.name, h: j }); return r; }) : r;
     });
@@ -105,7 +125,9 @@
     var box = $("status"); box.textContent = "";
     box.hidden = !$("import").hidden;                          // one question at a time: a link's machines first
     if (!nodes.length) {
-      box.appendChild(el("h2", null, "Add your first machine"));
+      var was = had();
+      box.appendChild(el("h2", null, was ? "This browser cleared your machines" : "Add your first machine"));
+      if (was) box.appendChild(el("p", null, "It held " + was.n + (was.n === 1 ? " machine" : " machines") + ", saved " + when(was.at) + ". A cleaner app, \u201cclear data on exit\u201d or low space does this. Type \u201ccommand\u201d in the address bar: your history has a copy with the machines in it."));
       box.appendChild(el("p", null, "Open your server's setup link on this device once. From then on, every machine you add appears here by itself."));
       var go = el("button", "btn quiet", "No link? Add a machine by hand"); go.type = "button";
       go.addEventListener("click", function () { $("machines").open = true; $("byhand").open = true; $("f-url").focus(); });
@@ -127,15 +149,15 @@
       var open = el("a", "btn", "Open Command Center"); open.href = L.parts(pick.node).center; open.rel = "noopener";
       box.appendChild(open);
     } else {
-      var d = el("h2"); d.appendChild(el("span", "dot down")); d.appendChild(el("span", null, "No machine is answering"));
+      var n = likely(), d = el("h2"); d.appendChild(el("span", "dot " + (blocked ? "checking" : "down"))); d.appendChild(el("span", null, n.name + (blocked ? " is saved here" : " did not answer")));
       box.appendChild(d);
-      box.appendChild(el("p", null, "Nothing is lost. The usual reason: Tailscale is off on this device. Turn it on, then check again."));
-      var visit = el("a", "btn", "Open " + nodes[0].name + " anyway"); visit.href = L.parts(nodes[0]).center; visit.rel = "noopener"; box.appendChild(visit);   // the browser may block the check, never a visit
+      box.appendChild(el("p", null, blocked ? "Your browser does not let this page check it, so its state is not known here. Opening it works." : "Your list is safe. Open it anyway; if it does not load, turn Tailscale on."));
+      var visit = el("a", "btn", "Open " + n.name); visit.href = L.parts(n).center; visit.rel = "noopener"; box.appendChild(visit);   // the browser may block the check, never a visit
       var again = el("button", "btn quiet", "Check again"); again.type = "button"; again.addEventListener("click", checkAll);
       box.appendChild(again);
-      var more = el("details", "why"); more.appendChild(el("summary", null, "Still not answering?"));
+      var more = el("details", "why"); more.appendChild(el("summary", null, blocked ? "See it live here" : "Still not answering?"));
       var ol = el("ol");
-      ["If the browser asks to reach devices on your local network, choose Allow: your private network may count as one.",
+      ["To see it live here, let this site reach your local network: the icon beside the address, Permissions, Local network, Allow. Your private network counts as one.",
        "A machine behind a sign-in page (Cloudflare Access) looks down here, because this check sends no cookies. Its private-network address works.",
        "On your laptop: ./securax up --safe. On a server: ./securax why says what stopped."].forEach(function (t) { ol.appendChild(el("li", null, t)); });
       more.appendChild(ol); box.appendChild(more);
@@ -145,11 +167,11 @@
 
   // Chat and Health open straight from the machine that is up; with none up they wait, and say so.
   function partsCard() {
-    var pick = L.pickBest(nodes, state).node, p = pick ? L.parts(pick) : {};
+    var pick = L.pickBest(nodes, state).node, to = pick || likely(), p = to ? L.parts(to) : {};   // known but unchecked still opens
     [["go-chat", p.chat], ["go-health", p.health], ["go-vault", p.vault], ["go-theatre", p.theatre]].forEach(function (x) {
       var a = $(x[0]);
       if (x[1]) { a.href = x[1]; a.removeAttribute("aria-disabled"); } else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
-      a.querySelector(".sx-val").textContent = x[1] ? "" : nodes.length ? (checkedAt ? "Waiting for a machine" : "Checking") : "Needs a machine";
+      a.querySelector(".sx-val").textContent = x[1] ? "" : "Needs a machine";
     });
   }
 
@@ -160,7 +182,7 @@
       var s = state[n.url], li = el("li", "node");
       li.appendChild(el("span", "dot " + (s ? (s.up ? "up" : "down") : "checking")));
       li.appendChild(el("strong", null, n.name));
-      li.appendChild(el("span", "state", s ? (s.up ? "up, " + s.ms + " ms" : "not answering" + (seen[n.url] ? " (last seen " + when(seen[n.url]) + ")" : "")) : "checking"));
+      li.appendChild(el("span", "state", s ? (s.up ? "up, " + s.ms + " ms" : (blocked ? "not checked from here" : "no answer") + (seen[n.url] ? " (last seen " + when(seen[n.url]) + ")" : "")) : "checking"));
       li.appendChild(el("span", "url", n.url));
       var ctl = el("div", "ctl"), sel = el("select"); sel.setAttribute("aria-label", "Role of " + n.name);
       [["primary", "Primary"], ["standby", "Standby"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; if (n.role === o[0]) op.selected = true; sel.appendChild(op); });
@@ -193,14 +215,17 @@
   // A setup link never changes anything by itself: it shows what it wants to add and waits for a yes.
   var incoming = L.parseSetup(location.hash);
   function clearHash() { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ } }
+  if (incoming && incoming.every(function (n) { return nodes.some(function (x) { return x.url === n.url; }); })) incoming = null;   // this page's own address: nothing to ask
   if (incoming) {
     var ul = $("import-list");
     incoming.forEach(function (n) { var li = el("li"); li.appendChild(el("strong", null, n.name + " ")); li.appendChild(el("code", null, n.url)); ul.appendChild(li); });
     $("import").hidden = false;
-    $("import-yes").addEventListener("click", function () { welcome(incoming); nodes = L.sanitizeList(nodes.concat(incoming)); save(); $("import").hidden = true; clearHash(); render(); checkAll(); });
+    $("import-yes").addEventListener("click", function () { welcome(incoming); nodes = L.sanitizeList(nodes.concat(incoming)); save(); $("import").hidden = true; remember(); render(); checkAll(); });
     $("import-no").addEventListener("click", function () { $("import").hidden = true; clearHash(); render(); });
   }
 
+  // The setup link tapped while this page was already open only changes the part after the #: open it properly, or the tap would do nothing.
+  window.addEventListener("hashchange", function () { var l = L.parseSetup(location.hash); if (l && l.some(function (n) { return !nodes.some(function (x) { return x.url === n.url; }); })) location.reload(); });
   render();
   checkAll();
   setInterval(function () { if (!document.hidden && !pending) checkAll(); }, EVERY_MS);

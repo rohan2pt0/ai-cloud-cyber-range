@@ -414,7 +414,7 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
   }
   function paintMine(r){
     var box = document.getElementById("mine"), best = r && r.best; if(!box) return;
-    var told = best || (r && r.nodes[0]), p = told ? window.SXMachines.parts(told) : {}, wait = told ? "Did not answer a check just now. Tap to try it" : "Needs your laptop or a VPS";   // a visit works even where the browser blocks the check
+    var told = best || (r && r.likely), p = told ? window.SXMachines.parts(told) : {}, wait = told ? "Not checked from here. Tap to open" : "Needs your laptop or a VPS";   // a visit works even where the browser blocks the check
     box.textContent = "";
     PHONE_NEEDS.forEach(function(a){ var u = p[a.part]; if(!u && a.own && !(r && r.nodes.length)) return; box.appendChild(phoneCard(u ? "a" : "div", {t:a.t, i:a.i, d:a.d, url:u}, best && u ? "" : wait)); });
     if(!best && r && !mineUp) return;
@@ -460,6 +460,7 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
   function checkApps(){
     if(!PHONE && staticHost()){ enterPhone(); return; }
     if(PHONE) return;
+    var door = null;
     ALL.forEach(function(a){
       if(a.skip) return;
       if(PROBE[a.t]){
@@ -471,7 +472,10 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
         }).catch(function(){paint(a,false);});
       } else if(sameOrigin(a.url)){
         // the hub / Command Center itself: a same-origin response IS readable, so a <500 is a real "running".
-        fetch(a.url,{cache:"no-store"}).then(function(r){paint(a, r.status<500);}).catch(function(){paint(a,false);});
+        // It asks for one 46-byte answer from the same server, never the page itself: reading the whole 4.5 MB Life OS again every five
+        // seconds filled a phone's memory until the browser stopped the page ("Aw, Snap!", owner 2026-12-28).
+        door = door || fetch("/_door.json",{cache:"no-store"}).then(function(r){return r.status<500;}).catch(function(){return false;});
+        door.then(function(up){paint(a, up);});
       } else {
         // cross-origin with no probe: the status cannot be read, so be honest — never a false green.
         fetch(a.url,{mode:"no-cors"}).then(function(){paint(a,null);}).catch(function(){paint(a,false);});
@@ -590,7 +594,13 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
       renderApprovals(false);
     }).catch(function(){});
   }
-  function tick(){ checkApps(); checkInfo(); checkApprovals(); }
+  // Every five seconds only while something is still starting; then every thirty, and never while nobody is looking.
+  var looked = 0;
+  function starting(){ return (Date.now()-started) < 180000 && CORE.some(function(a){ return a.core && !a.skip && APPST[a.t] !== "up"; }); }
+  function tick(){
+    if(looked && (document.hidden || (Date.now()-looked < 29000 && !starting()))) return;
+    looked = Date.now(); checkApps(); checkInfo(); checkApprovals();
+  }
   tick(); setInterval(tick, 5000);
 
   // ── The cockpit's question, answered first (doc 100): what needs me, why, and the one thing to do. Quiet when all is well;

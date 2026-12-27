@@ -149,6 +149,8 @@ This list is generated from [`features.json`](features.json); the Command Center
 
 **On main, in the next release:**
 
+- All apps no longer crashes a phone
+- A machine you added never looks gone
 - A request can say where its AI may run
 - Life OS tickets are signed by a key that never leaves the device
 
