@@ -217,6 +217,38 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/securax/96-ONE-PLATFORM-MANY-PRODUCTS/"
   },
   {
+   "id": "payhub",
+   "group": "Keep it running",
+   "icon": "scale",
+   "name": "Payment hub",
+   "what": "Every way money comes in and goes out, at home and abroad, on one private page: what you keep of a price on each payment route after its fees, monthly budgets, bills and renewals with their dates, and one next step. It shares one ledger with Venture, and it moves no money and holds no card or key.",
+   "cmd": "./securax pay",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-27",
+   "outcome": "You know what you really earn from each sale, no bill or budget surprises you, and one paused payment account never stops all income unseen.",
+   "shows": "./securax pay: in, out, budgets, the next bill and the one thing to do now",
+   "light": "amber",
+   "guide": "https://securax.pages.dev/docs/securax/96-ONE-PLATFORM-MANY-PRODUCTS/"
+  },
+  {
+   "id": "translation-engine",
+   "group": "Keep it running",
+   "icon": "globe",
+   "name": "Translation engine",
+   "what": "Any public text (an article, a post, a page, subtitles) into many languages in one command: written natively, checked by code so no number, link or name is lost, checked again by a second model for meaning, and read back in English. A doubtful one is marked, never hidden. Text with a phone number, an e-mail address or an identity number is never sent.",
+   "cmd": "./securax translate languages",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-27",
+   "outcome": "A launch text is ready in many languages in minutes, and you can judge one you cannot read.",
+   "shows": "./securax translate: each language marked ok or CHECK, with its read-back in vault/translations/",
+   "light": "amber",
+   "guide": "https://securax.pages.dev/docs/securax/96-ONE-PLATFORM-MANY-PRODUCTS/"
+  },
+  {
    "id": "map",
    "group": "Keep it running",
    "icon": "grid",

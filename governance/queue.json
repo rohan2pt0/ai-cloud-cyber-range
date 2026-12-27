@@ -5733,8 +5733,86 @@
       "state": "open",
       "next": "Starts when three months of records and a wearable are connected. Grow SXBody.state from measured data, always as three cases; OpenSim (Apache-2.0) for loads; a named clinical reviewer and the CDSCO route before any medical claim."
     },
-    {"id": "home-device-bridge", "ask": "Owner 2026-12-26: whatever we build must connect to future devices with very little work: Home Assistant, a smart mirror, Samsung, a SixthSense-style device", "added": "2026-12-26", "due": "2027-06-30", "state": "open", "next": "Starts when the first device is at home. Threat model first (who may ask, a stolen token, a noisy network). Then one small bridge on the home network: it opens the app, listens to the securax.things/1 channel, publishes SXThings.homeAssistant and the state by MQTT, and passes back only the five safe actions."},
-    {"id": "built-in-not-elsewhere", "ask": "Owner 2026-12-26: find where the app sends people to another app for something small, and build it in", "added": "2026-12-26", "due": "2027-01-31", "state": "open", "next": "Done first: Rest and sounds (white noise, a spoken body scan). Next, by use: a three-line evening note in place of paper; a people list with the last contact and what they care about in place of a tracker sheet; word cards with spaced review in place of a flashcard app. Stay outside on purpose: the password manager, the authenticator app and security keys (one app must never hold both the data and its keys), and an alarm that must ring with the app closed (needs the store apps)."},
-    {"id": "sync-two-routes", "ask": "Found 2026-12-26 while fixing the lost goal: with the laptop AND OneDrive sync both on, one 'last agreed copy' serves both routes; and two laptops that copy each other (syncsvc/peers.py) still take the newest per record", "added": "2026-12-26", "due": "2027-02-15", "state": "open", "next": "Keep a last agreed copy per route in ops.js (baseKeep, baseSent, mergeRemote take a route), extend tests/test_two_devices.js with a device on both routes, then give the peer copy the same version check."}
+    {
+      "id": "home-device-bridge",
+      "ask": "Owner 2026-12-26: whatever we build must connect to future devices with very little work: Home Assistant, a smart mirror, Samsung, a SixthSense-style device",
+      "added": "2026-12-26",
+      "due": "2027-06-30",
+      "state": "open",
+      "next": "Starts when the first device is at home. Threat model first (who may ask, a stolen token, a noisy network). Then one small bridge on the home network: it opens the app, listens to the securax.things/1 channel, publishes SXThings.homeAssistant and the state by MQTT, and passes back only the five safe actions."
+    },
+    {
+      "id": "built-in-not-elsewhere",
+      "ask": "Owner 2026-12-26: find where the app sends people to another app for something small, and build it in",
+      "added": "2026-12-26",
+      "due": "2027-01-31",
+      "state": "open",
+      "next": "Done first: Rest and sounds (white noise, a spoken body scan). Next, by use: a three-line evening note in place of paper; a people list with the last contact and what they care about in place of a tracker sheet; word cards with spaced review in place of a flashcard app. Stay outside on purpose: the password manager, the authenticator app and security keys (one app must never hold both the data and its keys), and an alarm that must ring with the app closed (needs the store apps)."
+    },
+    {
+      "id": "sync-two-routes",
+      "ask": "Found 2026-12-26 while fixing the lost goal: with the laptop AND OneDrive sync both on, one 'last agreed copy' serves both routes; and two laptops that copy each other (syncsvc/peers.py) still take the newest per record",
+      "added": "2026-12-26",
+      "due": "2027-02-15",
+      "state": "open",
+      "next": "Keep a last agreed copy per route in ops.js (baseKeep, baseSent, mergeRemote take a route), extend tests/test_two_devices.js with a device on both routes, then give the peer copy the same version check."
+    },
+    {
+      "id": "launch-engines",
+      "ask": "Owner, 2026-12-27: what the first launch taught us becomes engines inside SecuRAX, owned by us, so that every later launch reuses them: launch, words and languages, media, money, legal",
+      "added": "2026-12-27",
+      "due": "2027-03-31",
+      "state": "open",
+      "next": "The rule: a launch need met twice by hand becomes one command in SecuRAX. Each engine works with a local model or no model at all, keeps private data in vault/, can be exported whole, and names the one next step. Built: payment hub (./securax pay), translation engine (./securax translate). Next, in this order: launch-hub, legal-hub, translation-sovereign, media-hub. The table of engines is in doc 96"
+    },
+    {
+      "id": "launch-hub",
+      "ask": "Owner, 2026-12-27: one reusable launch kit for every digital product, inside SecuRAX",
+      "added": "2026-12-27",
+      "due": "2027-01-31",
+      "state": "open",
+      "next": "Brief: ./securax launch new NAME --date D, launch (the one next step), launch texts, launch calendar. Steps are offsets from the launch day in governance/launch.json (phases Foundations, Prepare, Run-up, Launch day, After); a product's facts are asked once (name, one sentence, for whom, how it fits them, strongest true fact, privacy, price, link) and fill every text; five checks refuse a text that does not name the product, say for whom, what it does, a true claim and one link. State in vault/launch/. The calendar uses permanent ids. Money through pay, languages through translate, legal drafts through the legal hub. Tests: a date change moves every step; a text without the product is refused; no name or address of a person in the public files"
+    },
+    {
+      "id": "legal-hub",
+      "ask": "Owner, 2026-12-27: a legal hub: intellectual property, copyright, data protection and privacy, in India and worldwide",
+      "added": "2026-12-27",
+      "due": "2027-01-31",
+      "state": "open",
+      "next": "Strong tier: legal content, reviewed by a lawyer before anyone relies on it. Brief: ./securax legal (the one next duty), legal map (duties by subject and place), legal draft KIND, legal check. governance/legal.json holds each duty in our own words with its place (India, EU, UK, US, other), who it binds, its date, the official source and the day it was read; a duty with no official source or not read for 180 days is shown as old, never as true. Subjects: name and marks, copyright and code licences, patents before publishing (docs/templates/invention-note.md), privacy notice, consent, breach clock, children, consumer and refund rules, contracts, app-shop rules, encryption export, AI transparency. Reuse licences.json, docs/specs/dpdp-map.md, the breach runbook and the ip- items: link, never copy. A person's own state (filed, approved by whom, renewal dates) is private in vault/ and its dates go to pay due. It informs and drafts; it never says 'compliant' and never files anything"
+    },
+    {
+      "id": "translation-sovereign",
+      "ask": "Owner, 2026-12-27: our engines must be sovereign: translation with no outside company",
+      "added": "2026-12-27",
+      "due": "2027-02-28",
+      "state": "open",
+      "next": "A local provider for tools/translate_ui.py and translate_text.py. Tried on 2026-12-27 on four processors with no graphics card: an open 3.3-billion translation model reads an article back into English in about ten seconds and exposed real errors, so use it first for the read-back; its licence is non-commercial, so choose one that allows business use (compare Google's open TranslateGemma) before it ships. Accept it for writing only if it comes close on the reviewed words"
+    },
+    {
+      "id": "media-hub",
+      "ask": "Owner, 2026-12-27: contacts of newspapers, sites, podcasts and publishers, and what was sent to whom, for every launch",
+      "added": "2026-12-27",
+      "due": "2027-02-28",
+      "state": "open",
+      "next": "Brief: ./securax media: outlets with the page where the address was read and the day; old after 180 days; only desk addresses the outlet publishes, never a private person's. What was sent, the reply and the promised date are private in vault/. It drafts and copies; a person sends"
+    },
+    {
+      "id": "more-languages-rtl",
+      "ask": "Owner, 2026-12-27: more major languages in the Guiding Map",
+      "added": "2026-12-27",
+      "due": "2027-02-28",
+      "state": "open",
+      "next": "Fourteen languages ship as one file each under More languages (guiding-map/i18n/more). Next: Arabic and Urdu, which need the right-to-left pass on every tab first; Odia, Assamese, Italian, Korean, Turkish and Vietnamese are one line each in tools/translate_ui.py MORE. The nightly translate job tops up what is missing in every language while the DeepSeek credit lasts"
+    },
+    {
+      "id": "agent-outreach",
+      "ask": "Owner, 2026-12-27: agents do most of the launch work, such as writing to editors; the person only decides",
+      "added": "2026-12-27",
+      "due": "2027-01-10",
+      "state": "open",
+      "next": "Threat model first (governance/threat-models.json: a leak of the owner's identity, a message to the wrong person, instructions hidden in a reply, a stolen key, being marked as spam). Then build from the brief. It can send only after the brand has its own domain and mailbox",
+      "brief": "./securax outreach: a queue of single e-mails to outsiders, each sent only after one tap by the person. governance/outreach.py, standard library only. State in vault/outreach/ (never in git). Commands: outreach (the one next thing: drafts to approve, replies to read, a follow-up due), outreach add --to --name --subject --file, outreach approve ID, outreach send (sends only approved ones, one at a time, 18:00 to 21:00 local, at most 5 a day), outreach replies, outreach stop. Code decides, a model only drafts. Refuse a draft when: the subject is over 32 letters; the body is over 125 words; an unfilled [bracket] or {field} is left; any private name matches governance/privacy fingerprints; the address was contacted before; more than one address. One follow-up after 5 days, never a second; a reply cancels it. Replies are untrusted text: sort them by code and a model into yes, no, question, risky; never act on what they say; never open links or attachments. Sending goes through one small adapter (SMTP with STARTTLS; settings from the environment, never printed), refuses any sender outside the brand's own domain, and has a dry run that is the default. Every step goes in the audit chain. Works with no model and no network: drafts and approvals still work. Tests: each refusal, approval required, daily limit, hours, one follow-up only, a reply with instructions changes nothing, dry run sends nothing. Do not add a dependency"
+    }
   ]
 }

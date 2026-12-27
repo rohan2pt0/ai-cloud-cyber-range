@@ -1265,6 +1265,16 @@ EOF2
     #   ./securax venture | log time|money|revenue AMOUNT "what" [--product ID --customer NAME --ref REF] | plan KEY=VALUE ... | ask | json | guards (doc 108)
     shift; exec python3 "$ROOT/governance/venture.py" "${@:-report}"
     ;;
+  pay)
+    # The payment hub: money in and out at home and abroad, budgets, bills and what you keep of a price on each route. It moves no money.
+    #   ./securax pay | keep PRICE [CUR] | in|out AMOUNT [CUR] "what" | budget NAME=AMOUNT | due NAME AMOUNT DATE | paid NAME | rate USD=RATE | routes | json (doc 96)
+    shift; exec python3 "$ROOT/governance/payhub.py" "$@"
+    ;;
+  translate)
+    # The translation engine: any public text into many languages, checked by code and a second model, and read back into English (doc 96).
+    #   ./securax translate languages | FILE|"text" --to bn,ta,es|all [--kind article|post|subtitles|page|legal] [--out DIR]
+    shift; exec python3 "$ROOT/tools/translate_text.py" "$@"
+    ;;
   ship)
     # The pull-request loop without Claude Code (doc 98): open the PR, watch CI, on red brief autobuild and push one fix a round,
     # on green and mergeable squash-merge and reset the branch.  ./securax ship check | login | pr | status [N] | watch [N] [--fix 2] [--merge]
@@ -2660,6 +2670,8 @@ BUILD & KEEP IT HEALTHY
   suite          built for one, ready for many: editions, readiness to sell, the shared platform, datasheets (sheet EDITION)
   map            the estate map: an interactive picture of every component and the shared platform it is built on (one HTML file)
   venture        is it paying its way? break-even, payback, unit economics (your time counted); log, plan, ask; guards: the monthly failure checks
+  pay            the payment hub: money in and out, home and abroad, budgets, bills due, and what you keep of a price on each route
+  translate      any public text into many languages, checked twice and read back in English: FILE or "text" --to hi,ta,es
   progress       is it making you better off? your rhythm, how much stronger the estate got, the one next step
   proofs         the claims the docs make that no journey proves yet, ranked, with the journey that could prove each
   backlog        everything started or promised and not finished: deferred asks, late promises, waiting PRs

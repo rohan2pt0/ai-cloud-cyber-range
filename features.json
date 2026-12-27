@@ -205,6 +205,36 @@
    "shows": "./securax venture: break-even month, payback month, what must be true"
   },
   {
+   "id": "payhub",
+   "group": "Keep it running",
+   "icon": "scale",
+   "name": "Payment hub",
+   "added": "2026-12-27",
+   "what": "Every way money comes in and goes out, at home and abroad, on one private page: what you keep of a price on each payment route after its fees, monthly budgets, bills and renewals with their dates, and one next step. It shares one ledger with Venture, and it moves no money and holds no card or key.",
+   "open": {
+    "cmd": "./securax pay"
+   },
+   "command": "pay",
+   "doc": "securax/96-ONE-PLATFORM-MANY-PRODUCTS.md",
+   "outcome": "You know what you really earn from each sale, no bill or budget surprises you, and one paused payment account never stops all income unseen.",
+   "shows": "./securax pay: in, out, budgets, the next bill and the one thing to do now"
+  },
+  {
+   "id": "translation-engine",
+   "group": "Keep it running",
+   "icon": "globe",
+   "name": "Translation engine",
+   "added": "2026-12-27",
+   "what": "Any public text (an article, a post, a page, subtitles) into many languages in one command: written natively, checked by code so no number, link or name is lost, checked again by a second model for meaning, and read back in English. A doubtful one is marked, never hidden. Text with a phone number, an e-mail address or an identity number is never sent.",
+   "open": {
+    "cmd": "./securax translate languages"
+   },
+   "command": "translate",
+   "doc": "securax/96-ONE-PLATFORM-MANY-PRODUCTS.md",
+   "outcome": "A launch text is ready in many languages in minutes, and you can judge one you cannot read.",
+   "shows": "./securax translate: each language marked ok or CHECK, with its read-back in vault/translations/"
+  },
+  {
    "id": "map",
    "group": "Keep it running",
    "icon": "grid",
@@ -927,7 +957,9 @@
    "name": "Calls journal",
    "added": "2026-11-17",
    "what": "Write a call in one line (\"I expect a new client by 31 March\") at 60, 70, 80 or 90% confidence. When its date comes, one tap says whether it happened, and the Plan tab shows how often you were right at each confidence. The idea comes from the predictions in the TELOS personal context file. It stays on your device.",
-   "open": {"cmd": "./securax open"},
+   "open": {
+    "cmd": "./securax open"
+   },
    "command": "open",
    "doc": "specs/calls-journal.md",
    "outcome": "You learn how good your judgement really is, so you trust it where it is good and check it where it is not.",

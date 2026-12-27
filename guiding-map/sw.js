@@ -118,6 +118,9 @@ self.addEventListener("fetch", e => {
   // The workout's athlete: the same, so a workout starts at once and runs with no signal after the first time.
   if (/\/moves\/((hi\/)?[a-z-]+\.webp|3d\/[a-z-]+\.(glb|js))$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
 
+  // A language the person chose: from the device first, so the app opens in it at once and with no signal. Each build brings its own copy.
+  if (/\/i18n\/more\/[a-z]{2}\.json$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
+
   const net = () =>
     fetch(new Request(req, { credentials: "same-origin", redirect: "follow", cache: "no-cache" }))   // revalidate: skip the browser's heuristic freshness
       .then(res => {

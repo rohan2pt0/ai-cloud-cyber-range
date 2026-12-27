@@ -40,7 +40,9 @@ const tail = html.slice(failsafeAt);                  // "<script>\n/* Failsafe 
 // Life OS languages: every guiding-map/i18n/lifeos.<lang>.json is inlined as window.GM_I18N, so they work offline and from file://.
 const I18N_DIR = require("path").join(__dirname, "i18n"), CATS = {};
 if (fs.existsSync(I18N_DIR)) fs.readdirSync(I18N_DIR).filter(f => /^lifeos\.[a-z]{2}\.json$/.test(f)).sort().forEach(f => { CATS[f.split(".")[1]] = JSON.parse(fs.readFileSync(require("path").join(I18N_DIR, f), "utf8")); });
-const I18N_JS = "window.GM_I18N = " + JSON.stringify(CATS).replace(/<\/(script)/gi, "<\\/$1") + ";\n";
+// The other languages are one file each (i18n/more/<lang>.json), fetched only by the person who chooses one, then kept offline.
+const MORE_DIR = require("path").join(I18N_DIR, "more"), MORE = fs.existsSync(MORE_DIR) ? fs.readdirSync(MORE_DIR).filter(f => /^[a-z]{2}\.json$/.test(f)).sort().map(f => f.slice(0, 2)) : [];
+const I18N_JS = "window.GM_I18N = " + JSON.stringify(CATS).replace(/<\/(script)/gi, "<\\/$1") + ";\nwindow.GM_I18N_MORE = " + JSON.stringify(MORE) + ";\n";
 // Life systems: the recipes (facts, systems, projects, sources) travel with the app as window.GM_SYSTEMS, so they work offline.
 const SYS_FILE = require("path").join(__dirname, "systems", "systems.json");
 const SYSTEMS = fs.existsSync(SYS_FILE) ? JSON.parse(fs.readFileSync(SYS_FILE, "utf8")) : { systems: [], events: [], facts: [], sources: {} };

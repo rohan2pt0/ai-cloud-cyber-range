@@ -33,6 +33,14 @@ URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateConten
 DEEPSEEK = "https://api.deepseek.com/chat/completions"
 MODELS = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"]
 LANGS = {"mr": ("Marathi", "\u0900-\u097f"), "hi": ("Hindi", "\u0900-\u097f"), "gu": ("Gujarati", "\u0a80-\u0aff")}
+# The languages a person downloads when they choose one (i18n/more/<lang>.json, a separate file: the app itself stays light).
+MORE = {"bn": ("Bengali", "\u0980-\u09ff", "bn-IN"), "ta": ("Tamil", "\u0b80-\u0bff", "ta-IN"), "te": ("Telugu", "\u0c00-\u0c7f", "te-IN"),
+        "kn": ("Kannada", "\u0c80-\u0cff", "kn-IN"), "ml": ("Malayalam", "\u0d00-\u0d7f", "ml-IN"), "pa": ("Punjabi", "\u0a00-\u0a7f", "pa-IN"),
+        "es": ("Spanish", "A-Za-z\u00c0-\u024f", "es-ES"), "fr": ("French", "A-Za-z\u00c0-\u024f", "fr-FR"), "de": ("German", "A-Za-z\u00c0-\u024f", "de-DE"),
+        "pt": ("Brazilian Portuguese", "A-Za-z\u00c0-\u024f", "pt-BR"), "id": ("Indonesian", "A-Za-z\u00c0-\u024f", "id-ID"),
+        "ja": ("Japanese", "\u3040-\u30ff\u4e00-\u9fff", "ja-JP"), "zh": ("Simplified Chinese", "\u4e00-\u9fff", "zh-CN"), "ru": ("Russian", "\u0400-\u04ff", "ru-RU")}
+BUILT_IN = tuple(LANGS)
+LANGS.update({k: v[:2] for k, v in MORE.items()})
 KEEP = ["SIP", "GST", "EMI", "INR", "OKR", "AI", "PAN", "UPI", "CA", "EPF", "NPS", "PPF", "FD", "NASA", "AES", "PIN"]
 BATCH = 40
 STYLE = """You translate the interface of a calm personal-life app from English to {lang}, for ordinary people on a phone.
@@ -50,11 +58,24 @@ def load(name: str) -> dict:
     return json.loads((I18N / name).read_text(encoding="utf-8"))
 
 
+def catalog(lang: str) -> str:
+    """Where a language's words live: built into the app, or one file a person downloads by choosing it."""
+    return f"lifeos.{lang}.json" if lang not in MORE else f"more/{lang}.json"
+
+
+def words(lang: str) -> dict:
+    """The catalog; a language nobody has started yet begins empty."""
+    if (I18N / catalog(lang)).is_file():
+        return load(catalog(lang))
+    note = f"machine draft; a native {LANGS[lang][0]} speaker reviews it before the global launch"
+    return {"_meta": {"locale": MORE[lang][2], "status": "beta", "note": note}, "strings": {}}
+
+
 def save(name: str, data: dict) -> None:
     (I18N / name).write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
-DIGITS = str.maketrans("\u0966\u0967\u0968\u0969\u096a\u096b\u096c\u096d\u096e\u096f\u0ae6\u0ae7\u0ae8\u0ae9\u0aea\u0aeb\u0aec\u0aed\u0aee\u0aef", "0123456789" * 2)
+DIGITS = {b + i: str(i) for b in (0x0966, 0x09E6, 0x0A66, 0x0AE6, 0x0BE6, 0x0C66, 0x0CE6, 0x0D66, 0xFF10) for i in range(10)}     # every script's own digits
 
 
 def symbols(s: str) -> list[str]:
@@ -76,7 +97,11 @@ def check(en: str, out: object, lang: str) -> str:
         return "a number, a symbol, {n} or {name} was lost or added"
     if not re.search("[" + LANGS[lang][1] + "]", out):
         return "it is not written in the script of the language"
-    other = "\u0a80-\u0aff" if lang != "gu" else "\u0900-\u0963\u0966-\u097f"
+    if "A-Za-z" in LANGS[lang][1] and out.strip().lower() == en.strip().lower() and len(en.split()) > 2:
+        return "it is still English"
+    other = "\u0a80-\u0aff" if lang != "gu" else "\u0900-\u0963\u0966-\u097f"      # Hindi's danda is used by its neighbours too
+    if lang in MORE:
+        other = "\u0900-\u0963\u0966-\u097f\u0a80-\u0aff"
     if re.search("[" + other + "]", out):
         return "it mixes in another script"
     gl = glossary(lang)
@@ -97,7 +122,7 @@ def skipped() -> dict:
 
 
 def missing(lang: str, redo: bool = False) -> list[str]:
-    done, src = load(f"lifeos.{lang}.json")["strings"], load("lifeos.source.json")["strings"]
+    done, src = words(lang)["strings"], load("lifeos.source.json")["strings"]
     locked = set(load("reviewed.json").get(lang, [])) | (set() if redo else set(skipped().get(lang, {})))
     todo = [s for s in src if re.search(r"[A-Za-z]{2}", s) and s not in locked and (redo or s not in done)]
     code = re.compile(r"^\./|^[A-Z0-9&/ .+-]{2,8}$|^[a-z]+[-_.][a-z_.-]+$")        # a command, a code (EUR) or an id is not a word
@@ -185,7 +210,7 @@ def second_look(lang: str, pairs: dict[str, str], key: str, call=ask_deepseek, w
 
 def translate(lang: str, todo: list[str], key: str, call=ask, workers: int = 1, hints: dict[str, str] | None = None) -> tuple[dict[str, str], dict[str, str]]:
     """(kept, refused with the reason). A provider that stops answering keeps what was already accepted."""
-    have = load(f"lifeos.{lang}.json")["strings"]
+    have = words(lang)["strings"]
     ex = [k for k in load("reviewed.json").get(lang, []) if k in have]
     prompt = STYLE.format(lang=LANGS[lang][0], keep=", ".join(KEEP), examples="\n".join(f"- {k} = {have[k]}" for k in ex))
     prompt += "".join(f"\n- {w} = {t}" for w, t in glossary(lang)["terms"].items())
@@ -266,7 +291,7 @@ def scan() -> int:
 def main(argv: list[str]) -> int:
     cmd = argv[0] if argv else ""
     opt = {a.split("=")[0]: (argv[i + 1] if i + 1 < len(argv) else "") for i, a in enumerate(argv) if a.startswith("--")}
-    langs = [x for x in (opt.get("--lang") or ",".join(LANGS)).split(",") if x in LANGS]
+    langs = [x for x in (opt.get("--lang") or ",".join(BUILT_IN)).split(",") if x in LANGS]
     if cmd == "scan":
         return scan()
     if cmd == "plan":
@@ -295,9 +320,10 @@ def main(argv: list[str]) -> int:
             kept.update({s: v for s, v in again.items() if s not in still})
             refused.update({s: "its meaning is still wrong: " + faults[s] for s in faults if s not in kept})
             print(f"{LANGS[lang][0]}: a second model found {len(faults)} with a wrong meaning; {sum(s in kept for s in faults)} were put right")
-        cat = load(f"lifeos.{lang}.json")
+        cat = words(lang)
         cat["strings"].update(kept)
-        save(f"lifeos.{lang}.json", cat)
+        (I18N / "more").mkdir(exist_ok=True)
+        save(catalog(lang), cat)
         skip = skipped()
         skip[lang] = {**{s: w for s, w in skip.get(lang, {}).items() if s not in kept}, **{s: w[:120] for s, w in refused.items() if "could not be checked" not in w}}
         save("skipped.json", skip)

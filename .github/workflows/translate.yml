@@ -54,7 +54,7 @@ jobs:
         env:
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          LANGS: ${{ inputs.lang || 'mr,hi,gu' }}
+          LANGS: ${{ inputs.lang || 'mr,hi,gu,bn,ta,te,kn,ml,pa,es,fr,de,pt,id,ja,zh,ru' }}
           LIMIT: ${{ inputs.limit || '100' }}
         run: |
           set -o pipefail
@@ -64,7 +64,7 @@ jobs:
         if: steps.open.outputs.n == '0'
         run: |
           node guiding-map/build.js >/dev/null
-          if git diff --quiet -- 'guiding-map/i18n/lifeos.??.json' guiding-map/i18n/skipped.json; then echo "changed=" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git diff --quiet -- 'guiding-map/i18n/lifeos.??.json' guiding-map/i18n/more guiding-map/i18n/skipped.json; then echo "changed=" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "changed=1" >> "$GITHUB_OUTPUT"
           git diff --binary -- guiding-map > "$RUNNER_TEMP/words.patch"
       - if: steps.out.outputs.changed == '1'
