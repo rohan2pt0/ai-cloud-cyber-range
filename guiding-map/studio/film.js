@@ -10,7 +10,10 @@
 (function () {
   "use strict";
   var TAU = Math.PI * 2, GOLD = [1, .72, .38], WARM = [1, .5, .28], BLUE = [.42, .66, 1], MINT = [.34, .86, .68], ICE = [.8, .9, 1], CORAL = [1, .46, .3];
-  // how a point lives: 0 rests, 1 circles, 2 leaves home, 3 arrives at its moment, 4 goes at its moment, 5 passes the gate, 6 is water, 8 bursts out
+  // how a point lives: 0 rests, 1 circles, 2 leaves home, 3 arrives at its moment, 4 goes at its moment, 5 passes the gate, 6 is water, 8 bursts out, 9 strikes the shield
+  // the person: head, trunk, hips, arms, legs, each from one point to another with two widths
+  var BODY = [[0, .66, 0, 0, .66, 0, .115, .115], [0, .5, 0, 0, .1, 0, .13, .125], [0, .44, 0, 0, .3, 0, .2, .17], [0, .1, 0, 0, -.16, 0, .125, .15], [-.2, .42, 0, -.33, .06, .03, .062, .05], [.2, .42, 0, .33, .06, .03, .062, .05],
+    [-.33, .06, .03, -.4, -.26, .1, .05, .032], [.33, .06, .03, .4, -.26, .1, .05, .032], [-.09, -.12, 0, -.14, -.52, .02, .1, .065], [.09, -.12, 0, .14, -.52, .02, .1, .065], [-.14, -.52, .02, -.17, -.93, 0, .066, .04], [.14, -.52, .02, .17, -.93, 0, .066, .04], [0, .56, 0, 0, .46, 0, .05, .07]];
   function rnd(seed) { var s = seed; return function () { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
   function gauss(r) { return (r() + r() + r() + r() - 2) * .7; }
   function mixc(a, b, u) { return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; }
@@ -59,6 +62,25 @@
       var o = i % 3, a = r(), q = r() * TAU, R = [.92, .7, .48][o], k = .06 * Math.sqrt(r()), c = [CORAL, MINT, BLUE][o], th = Math.PI / 2 - a * TAU;
       return [Math.cos(th) * (R + Math.cos(q) * k), Math.sin(th) * (R + Math.cos(q) * k), Math.sin(q) * k, c[0] * 1.15, c[1] * 1.15, c[2] * 1.15, .95, 3, r(), (s.marks ? s.marks[o] : 1 + o) + a * 1.5, .5];
     },
+    // a person of light under a dome, and a ray that strikes it at each mark: gold where it lands
+    shield: function (i, n, r, s) {
+      var u = i / n, a = r() * TAU, k, o, c, h, M = s.marks || [1, 2, 3];
+      if (u < .07) return star(r);
+      if (u < .17) return water(r);
+      if (u < .46) {
+        o = Math.floor(r() * 40); c = o < 4 ? BODY[0] : BODY[1 + o % 12]; h = r(); k = c[6] + (c[7] - c[6]) * h;                // along a limb, then round it
+        var b = o < 4 ? Math.acos(2 * r() - 1) : 0, q = o < 4 ? k * Math.sin(b) : k; if (o < 4) h = 0;
+        k = mixc(ICE, GOLD, .35 + .5 * r());
+        return [c[0] + (c[3] - c[0]) * h + Math.cos(a) * q, c[1] + (c[4] - c[1]) * h + (o < 4 ? .115 * Math.cos(b) * 1.15 : 0), c[2] + (c[5] - c[2]) * h + Math.sin(a) * q * .7, k[0], k[1], k[2], .9, 0, r(), 0, 0];
+      }
+      if (u < .48) return [gauss(r) * .035 + .02, .12 + gauss(r) * .04, .13, 1, .7, .36, 1.7, 0, r(), 0, 0];                   // the heart
+      if (u < .74) {                                                                                                            // the dome, on its own lines
+        h = r(); if (i % 2) h = Math.round(h * 9) / 9; else a = Math.round(a / TAU * 28) / 28 * TAU; h *= 1.52; c = mixc(GOLD, ICE, h * .4);
+        return [Math.sin(h) * Math.cos(a) * 1.2, -.98 + Math.cos(h) * 2.05, Math.sin(h) * Math.sin(a) * 1.2, c[0], c[1], c[2], .78, 3, r(), .15 + h * .5, .4];
+      }
+      o = i % M.length; a = [2.5, .7, 1.75, .35, 2.8, 1.2, 2.1, .95, 2.65, .5, 1.45, 1.9][o % 12]; k = .3 - .55 * ((o * 7) % 5) / 4; h = Math.cos(k);      // one ray
+      return [Math.cos(a) * h * 1.2, -.98 + Math.sin(a) * h * 2.05, -Math.sin(k) * 1.2, CORAL[0], CORAL[1], CORAL[2], 1.05, 9, r(), M[o], 0];
+    },
     halo: function (i, n, r) {
       if (i % 12 === 0) return star(r);
       if (i % 2) return water(r);
@@ -101,6 +123,8 @@
     "else if(n<5.5){float u=fract(t*.17+m.y),x=mix(-1.7,1.7,u),w=1.+x*x*.35;p=vec3(x,p.y*w,p.z*w);al=smoothstep(0.,.1,u)*(1.-smoothstep(.88,1.,u));" +
       "if(m.w>.5&&x>-.04){p.x=-x*.8;p.yz*=1.+x*1.5;al*=1.-smoothstep(.1,1.,x);c=vec3(1.,.25,.2);}else c=mix(c,vec3(.36,.95,.62),smoothstep(-.03,.06,x));al*=1.+2.*exp(-x*x*90.);}" +
     "else if(n<6.5){float d=length(p.xz+vec2(0.,.3));p.y+=.045*sin(p.x*2.6+t*1.2)+.04*sin(p.z*3.1-t*.9)+.05*hit*sin(d*9.-t*7.)*exp(-d);al=.42*exp(-d*.42)*(1.+hit*1.4*exp(-d));}" +
+    "else if(n>8.5){vec3 o=vec3(0.,-.98,0.),d=normalize(p-o);float f=(m.z-t)*3.6+m.y*1.1,g=max(0.,t-m.z-m.y*.3);vec3 j=vec3(sin(m.y*91.),cos(m.y*57.),sin(m.y*73.));j-=d*dot(j,d);" +
+      "p+=d*max(0.,f)+j*(1.-exp(-g*2.2))*.5*fract(m.y*37.)-vec3(0.,.12*g*g,0.);al=f>0.?1.5*smoothstep(2.6,.6,f):2.2*exp(-g*2.4);c=mix(vec3(1.,.3,.2),vec3(1.,.8,.45),smoothstep(0.,.12,g));}" +
     "else{float z=1.-exp(-max(0.,t-m.y*.5)*1.1);p=vec3(p.x,p.y+.2,p.z)*z-vec3(0.,.2,0.);al=z*(.55+.45*sin(t*1.4+m.y*30.));}" +
     "if(n<5.5||n>6.5){if(p.z>-1.15){p.xz=R(rot.x)*p.xz;p.yz=R(rot.y)*p.yz;}}return vec4(p,al);}" +
     "void main(){vec3 e=vec3(e0,e1,e2);float s=e.x,z=clamp(k*1.7-s*.7,0.,1.);z=z*z*(3.-2.*z);vec3 A=ca,B=cb;vec4 p=live(a,ma,ta,ra,A),q=live(b,mb,tb,rb,B);" +
