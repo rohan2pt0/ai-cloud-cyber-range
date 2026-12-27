@@ -26,6 +26,14 @@ setTimeout(() => {
     ok("a due backup has no second row", !rows(never.window.document).includes("Save a copy"));
     ok("All apps uses gmGo", (/onclick="gmGo\(\\'hub\.html\\'\)"/.test(ops) || /data-gm="gmGo" data-arg="hub\.html"/.test(ops)));
     ok("gmGo stops the closing Back step", /window\.gmGo = function \(url\) \{ _ovBack = true; ovClose\(\); location\.href = url; \}/.test(ops));
+    // The Theatre (owner 2026-12-27: "I can't access theatre"): one tap from the Menu once this device knows a machine, and never before.
+    const w = recent.window, list = v => { w.localStorage.setItem("securax-door-v1", v); return w.gmTheatre(); };
+    ok("no machine, no Theatre row", !rows(w.document).includes("Theatre") && w.gmTheatre() === "");
+    ok("a machine this device was told about opens its Theatre", list('[{"url":"https://hub.example.com/"},{"url":"https://box-1.tail0000.ts.net/"}]') === "https://box-1.tail0000.ts.net/watch/");
+    ok("a wrong or outside address never does", list('[{"url":"https://box.tail0000.ts.net.evil.example/"},{"url":"javascript:alert(1)"},{"url":"http://a.b.ts.net/"},null]') === "" && list("not json") === "" && list("{}") === "");
+    list('[{"url":"https://box-1.tail0000.ts.net/"}]'); w.gmMenu(); ok("then the Menu has it", rows(w.document).includes("Theatre"));
+    const door = fs.readFileSync(path.join(__dirname, "../command/door.js"), "utf8"), page = fs.readFileSync(path.join(__dirname, "../command/index.html"), "utf8");
+    ok("the Command Center page has it too", /"go-theatre", p\.theatre/.test(door) && /id="go-theatre"/.test(page));
     ok("the reminder skips a month with a recent copy", /!bkRecent && !inRecovery\(\)/.test(ops));
   } catch (x) { F++; e.push("threw " + x.message); }
   console.log("test231 menu by need: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));

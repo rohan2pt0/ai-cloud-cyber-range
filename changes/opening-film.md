@@ -1,1 +1,0 @@
-Opening the Life OS now plays a real shot from orbit: the Earth turns below, the stars climb, and the sun breaks over the horizon, computed from NASA's maps with the true geometry; it is kept on the device, so it starts at once and works offline.

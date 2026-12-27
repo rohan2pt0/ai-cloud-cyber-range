@@ -1,1 +1,0 @@
-The dispatcher waits for what an item builds on (after_main); every open Doot brief is a queue item (tk-*) the open models build without a Claude session; AGENTS.md: Claude is never the single point of failure.

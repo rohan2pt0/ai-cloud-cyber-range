@@ -1,1 +1,0 @@
-The Career screen now starts from the person's own answers: three optional questions, a path in their own words, offers and notice dates in their own currency, and their own ladder from a private file that stays on the device.

@@ -27,10 +27,11 @@ import sys
 import urllib.error
 import urllib.request
 
+import addr
 import online
 import synclink
 
-HUB = "http://127.0.0.1:8088/sync"           # this node's own sync service, through the Life OS front door
+HUB = addr.own_url("/sync")           # this node's own sync service, through the Life OS front door
 
 
 def peers() -> list[list[str]]:
@@ -48,7 +49,7 @@ def token() -> str:
 def get(url: str, tok: str, timeout: float = 10):
     req = urllib.request.Request(url, headers={"Authorization": f"Bearer {tok}"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:            # noqa: S310 (an address the person gave)
+        with addr.own_open(req, timeout=timeout) as r:
             return r.status, json.loads(r.read() or b"null")
     except urllib.error.HTTPError as exc:
         return exc.code, None
@@ -57,7 +58,7 @@ def get(url: str, tok: str, timeout: float = 10):
 
 
 MACHINES = pathlib.Path(__file__).resolve().parents[1] / "portal" / "machines.json"
-SERVER_TAG = "tag:server"                    # only a machine an administrator tagged as a server is ever announced: never a phone or a person's laptop
+SERVER_TAG = "tag:server"                    # a machine an administrator tagged as a server is always announced; see machines() for a laptop of your own
 
 
 def tailnet() -> dict:
@@ -100,20 +101,42 @@ def finish_theatre(run=subprocess.run) -> bool:
         return False
 
 
-def machines(status: dict) -> list[dict]:
-    """This machine and every other server on the same private network, as the machines page reads them. Names and addresses only."""
+def speaks(name: str) -> bool:
+    """Does the machine at this private name answer as a running SecuRAX estate? Its certificate is checked, so no other machine can pass for it."""
+    try:
+        with urllib.request.urlopen(f"https://{name}/_door.json", timeout=4) as r:            # noqa: S310 (a name from our own private network)
+            j = json.loads(r.read(400))
+        return j.get("ok") is True and j.get("service") == "securax-command-center"
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+PHONES = ("android", "ios", "tvos")
+
+
+def machines(status: dict, answers=None) -> list[dict]:
+    """This machine and every other one of yours that runs SecuRAX on the same private network. Names and addresses only.
+    A machine an administrator tagged as a server is always listed. With `answers`, so is a laptop that is on and answers as SecuRAX, with
+    nothing to tag or approve; but only on a network with one person on it, so in a company no colleague's laptop is ever announced."""
     own = str((status.get("Self") or {}).get("DNSName", "")).rstrip(".").lower()
     net = own.partition(".")[2]
     if not net.endswith(".ts.net"):
         return []
-    out = [own] + sorted({str(p.get("DNSName", "")).rstrip(".").lower() for p in (status.get("Peer") or {}).values()
-                          if SERVER_TAG in (p.get("Tags") or [])} - {own, ""})
+    peers = [(str(p.get("DNSName", "")).rstrip(".").lower(), p) for p in (status.get("Peer") or {}).values()]
+    found = {n for n, p in peers if SERVER_TAG in (p.get("Tags") or [])}
+    people = {p.get("UserID") for _, p in peers if not p.get("Tags")}
+    if not (status.get("Self") or {}).get("Tags"):
+        people.add((status.get("Self") or {}).get("UserID"))
+    if answers and len(people) == 1:
+        found |= {n for n, p in peers if n.partition(".")[2] == net and not p.get("Tags") and p.get("Online") and not p.get("ShareeNode")
+                  and str(p.get("OS", "")).lower() not in PHONES and answers(n)}
+    out = [own] + sorted(found - {own, ""})
     return [{"name": n.partition(".")[0], "url": f"https://{n}/", "role": "primary"} for n in out if n.partition(".")[2] == net][:8]
 
 
 def write_machines(status: dict | None = None, path: pathlib.Path = MACHINES) -> list[dict]:
     """Write the list whole or not at all. Off the private network the last good list stays: a blip must not make servers vanish."""
-    found = machines(tailnet() if status is None else status)
+    found = machines(tailnet() if status is None else status, speaks if status is None else None)
     if found:
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps({"v": 1, "at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "machines": found}), "utf-8")

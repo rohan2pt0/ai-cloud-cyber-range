@@ -247,6 +247,15 @@ media_door(){ local pidf="$HOME/.securax/media.pid"
   nohup nice -n 5 python3 "$ROOT/governance/media.py" serve </dev/null >/dev/null 2>&1 &
   echo $! > "$pidf"; }
 
+# doors_keep -> the two small programs outside Docker come back by themselves after a restart or a crash (found by a real reboot, 2026-12-27: the
+# containers returned, the Theatre and the key door did not). Every minute, from `routines run`. No pid file means: stopped on purpose, left alone.
+doors_keep(){ local d f p
+  for d in keys_door:keys-door.pid:keys_door.py media_door:media.pid:media.py; do
+    f="$HOME/.securax/$(echo "$d" | cut -d: -f2)"; [ -f "$f" ] || continue
+    p="$(cat "$f" 2>/dev/null)"
+    case "$(ps -p "${p:-0}" -o args= 2>/dev/null)" in *"${d##*:} serve"*) ;; *) "${d%%:*}" start ;; esac
+  done; }
+
 # vault_backup_key KEYFILE -> the backup key goes into the vault too, so two emergency codes bring back the keys AND the backups on a new
 # machine. Without it a lost machine takes the only key of its own backups with it. Quiet, and never stops a backup.
 vault_backup_key(){ [ -s "${1:-}" ] || return 0; mkdir -p "$(ev SECURAX_BACKUP_DIR "$ROOT/backups")"
@@ -794,6 +803,7 @@ URLS
     # Sovereign scheduled estate tasks (the local 'Claude Routines'). Drive 'run' from a
     # 1-minute cron:  * * * * * cd "$ROOT" && ./securax routines run >> routines/.log 2>&1
     shift
+    [ "${1:-}" != run ] || doors_keep
     if [ "${1:-}" = "install" ]; then
       # One command instead of pasting cron lines: exactly ONE schedule line, for THIS folder (lines for other or old
       # folders are removed), then cron is started, and enabled at boot when systemd runs.
@@ -1352,6 +1362,11 @@ EOF2
     # The estate learns from its own failures, drills itself nightly and forecasts trouble days ahead (doc 92).
     #   ./securax autopilot | learn | drill | forecast
     shift; exec python3 "$ROOT/governance/autopilot.py" "${@:-status}"
+    ;;
+  heartbeat)
+    # Every minute: is each part still connected to the next, and if not, put it right (doc 142).
+    #   ./securax heartbeat | beat | --json | on | off
+    shift; exec python3 "$ROOT/governance/heartbeat.py" "$@"
     ;;
   resilience)
     # Can the estate carry on with any machine off? Every combination of your machines, checked, with the fix for each
@@ -2749,6 +2764,7 @@ BUILD & KEEP IT HEALTHY
                  `release ready`: the go/no-go gates for the public launch and the paid edition, and what blocks each
   chaos          chaos experiments: break one real thing, check the estate heals in time (plan only; --run breaks things)
   mission        mission control: the board, the Go/No-Go poll before an update, the flight rules, and the AI crew (RACI)
+  heartbeat      every connection between the parts, checked every minute and repaired by itself; off | on
   autopilot      what the estate learned from its own failures, which drills it ran by itself, what it foresees running out
   names          https://hub.securax.localhost style addresses instead of localhost:port, in one guided step
   passwords      the estate's password manager (start passwords, then status | lock | open)

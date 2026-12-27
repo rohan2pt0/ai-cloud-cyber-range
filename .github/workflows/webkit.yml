@@ -4,6 +4,7 @@ name: webkit
 # bug 23113: foreignObject ignores the SVG scale) before the owner sees them. Free; a weekly real-Safari job is layer 3.
 # The same job runs the clutter audit in Chromium (2026-12-17): Today and Money had crept over governance/visual_budget.json
 # because no CI job measured them in a real browser. A tab over its budget now fails the check.
+# It also opens every fold and pop-up (inner_audit.py, 2026-12-27): what is folded away had never been looked at.
 on:
   pull_request:
     paths: ["guiding-map/**", "governance/visual_budget.json", ".github/workflows/webkit.yml"]
@@ -31,6 +32,8 @@ jobs:
           python3 -m playwright install --with-deps webkit chromium
       - name: clutter audit in Chromium (every Life OS tab within its visual budget on a phone)
         run: python3 guiding-map/tests/clutter_audit.py
+      - name: inner layers audit (every fold opened, every pop-up raised, on a phone)
+        run: python3 guiding-map/tests/inner_audit.py
       - name: device audit in WebKit (iPhone and iPad, both themes)
         run: AUDIT_ENGINE=webkit python3 guiding-map/tests/device_audit.py "$RUNNER_TEMP/webkit-audit"
       - if: failure()

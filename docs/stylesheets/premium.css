@@ -63,3 +63,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* the first button of a page is a button in the dark too (it had lost its ground, seen 2026-12-27) */
+[data-md-color-scheme="slate"] .md-typeset .md-button--primary { background: #f3efe7; border-color: #f3efe7; color: #1a1917; }

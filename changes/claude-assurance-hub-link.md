@@ -1,1 +1,0 @@
-Cyber range results open from the hosted Command Center in one tap, on both hosts; the docs build now installs what the page needs, so it is published at last, and a failed check leaves a calm not-ready page instead of a dead link.

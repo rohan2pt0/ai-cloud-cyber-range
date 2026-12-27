@@ -1,1 +1,0 @@
-**A backup is under a megabyte instead of 250, so a restore takes seconds.** The chat's downloaded models are left out of it (they come back from the chat's own image); every note, chat, setting and key is still in it

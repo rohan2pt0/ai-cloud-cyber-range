@@ -15,8 +15,8 @@
   /* ---- Design tokens (one place to retheme the whole portal) ---- */
   :root{
     --bg:#f7f8fa; --surface:#ffffff; --surface-2:#eef1f5; --border:#dfe3e8;
-    --text:#1b1f24; --muted:#5b6672; --accent:#2f6feb; --accent-weak:#e8f0fe;
-    --red:#e5484d; --amber:#f5a623; --green:#30a46c;
+    --text:#1b1f24; --muted:#5b6672; --accent:#255fd6; --accent-weak:#e8f0fe;
+    --red:#e5484d; --amber:#f5a623; --green:#30a46c; --amber-ink:#8a5200; --green-ink:#1c6e45;
     --radius:14px; --shadow:0 1px 3px rgba(20,30,50,.08),0 8px 24px rgba(20,30,50,.06);
     --maxw:1100px; --gutter:16px;
     --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
@@ -56,6 +56,8 @@
   .hero{padding:48px 0 28px}
   .hero h1{font-size:clamp(1.9rem,4.5vw,3rem);margin:.1em 0;line-height:1.1}
   .hero .exp{color:var(--muted);font-weight:600;letter-spacing:.4px}
+  .wait main{visibility:hidden}
+  .hero .tag a{text-decoration:underline}
   .hero .tag{font-size:1.1rem;margin:.6em 0 1em;max-width:62ch}
   .north{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);
          border-radius:var(--radius);padding:16px 18px;max-width:80ch;box-shadow:var(--shadow)}
@@ -97,7 +99,7 @@
   tbody tr:hover{background:var(--surface-2)}
   .grp{font-weight:800;color:var(--accent);padding-top:16px}
   .ph{font-family:var(--mono);font-weight:700;font-size:.78rem;padding:1px 7px;border-radius:6px;background:var(--surface-2)}
-  .ph0{color:var(--green)} .ph1{color:var(--amber)} .ph2{color:var(--accent)}
+  .ph0{color:var(--green-ink)} .ph1{color:var(--amber-ink)} .ph2{color:var(--accent)}
   .alt{color:var(--muted);font-size:.84rem}
 
   /* roadmap */
@@ -105,8 +107,8 @@
   .road .card{border-top:3px solid var(--accent)}
   .stage{font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--accent);letter-spacing:1px}
   .road ul{margin:.5em 0 0;padding-left:18px} .road li{font-size:.86rem;color:var(--muted);margin:.2em 0}
-  .trigger{margin-top:10px;font-size:.8rem;color:var(--text)} .trigger b{color:var(--amber)}
-  .cost{float:right;font-size:.74rem;font-weight:700;color:var(--green)}
+  .trigger{margin-top:10px;font-size:.8rem;color:var(--text)} .trigger b{color:var(--amber-ink)}
+  .cost{float:right;font-size:.74rem;font-weight:700;color:var(--green-ink)}
 
   /* compliance */
   .comp{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
@@ -116,6 +118,8 @@
   .docs a{display:inline-block;margin:4px 10px 4px 0;font-weight:600}
   @media (max-width:560px){ nav.links{display:none} .cost{float:none;display:block} }
 </style>
+<script>/* shown once it is put together, so nothing jumps; never hidden longer than a second and a half */
+document.documentElement.classList.add("wait");setTimeout(function(){document.documentElement.classList.remove("wait")},1500)</script>
 </head>
 <body>
 <header>
@@ -307,6 +311,7 @@
     c.appendChild(el("p",null,esc(f.how)));
     $("compGrid").appendChild(c);
   });
+document.documentElement.classList.remove("wait");
 </script>
 </body>
 </html>

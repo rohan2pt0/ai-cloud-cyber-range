@@ -258,6 +258,14 @@ def run_drill(kind: str, repo: pathlib.Path = ROOT) -> tuple[bool, str]:
         return rc == 0, out
     if kind == "passwords":
         rc, out = _securax("passwords", "status", timeout=60)
+        if rc:                                                   # no password manager on this machine: the estate's own vault and its emergency codes do that job
+            sys.path.insert(0, str(ROOT / "governance"))
+            import keystore
+            st = keystore.breakglass_state()["state"]
+            if st == "ok":
+                return True, "no password manager here, but your vault is, and any two of your three emergency codes were seen to open it"
+            if st in ("untested", "due"):
+                return False, "Your emergency codes have not been tried lately. Two minutes with two of your three codes:  ./securax keys breakglass test"
         return rc == 0, out
     return False, f"no drill called {kind}"
 

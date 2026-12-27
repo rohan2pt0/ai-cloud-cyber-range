@@ -1,1 +1,0 @@
-The automatic retry after an outage reads logs with colour codes (it had failed on its first real outage), and the lint tool comes from PyPI with retries instead of a host that answered 503 twice in a day.

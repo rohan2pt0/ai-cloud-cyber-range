@@ -327,7 +327,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         "Review the auto-transfer \u2014 raise it 1% if the month felt comfortable",
         "Check Conscious Spending bands (Fixed 50-60% \u00b7 Investments 10%+ \u00b7 Savings 5-10%)",
         "Pick the single highest-priority action for next month \u2014 one, not three",
-        "Export JSON backup \u2192 move to _archive/backups/"
+        "Save a backup"
       ]
     },
     {
@@ -365,7 +365,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       steps: [
         "Old-vs-new regime calculation for BOTH earners",
         "PPF top-up before 5 April (full-year interest)",
-        "Employer asset & liability filing from the xlsx",
+        "Asset and liability return, if your employer asks for one",
         "HRA hygiene: receipts, landlord PAN, bank trail, relationship disclosure",
         "Confirm the person claiming the home-loan interest deduction (Section 24(b)) and the 80C deductions is the same person your CA said should declare the rent"
       ]
@@ -572,8 +572,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var isManual = csfManual(sc, c[0]);
       // Four plain choices instead of a bare 0-5 slider (owner, 2026-11-12: a number with no meaning is not a decision).
       var LV = [[0, "Not yet"], [2, "Started"], [4, "Mostly"], [5, "Done and tested"]];
-      var tag = auto && !isManual ? ' <span style="font-size:10px;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:1px 6px;margin-left:6px">Auto</span>'
-        : auto && isManual ? ' <button class="chip" style="font-size:10px;min-height:28px;padding:1px 8px;margin-left:6px" onclick="gmCsfAuto(\'' + c[0] + '\')">Auto</button>' : '';
+      var tag = auto && !isManual ? ' <span style="font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:1px 6px;margin-left:6px">Auto</span>'
+        : auto && isManual ? ' <button class="chip" style="font-size:12px;min-height:28px;padding:1px 8px;margin-left:6px" onclick="gmCsfAuto(\'' + c[0] + '\')">Auto</button>' : '';
       h += '<div class="road-col" style="margin-bottom:8px"><div class="road-h">' + c[1] + tag
         + ' <span style="float:right;font-weight:700;color:' + (v >= 4 ? "var(--green)" : v >= 2 ? "var(--amber,#b26a00)" : "var(--muted)") + '">'
         + (LV.filter(function (l) { return l[0] === v; })[0] || [0, v + "/5"])[1] + '</span></div>'
@@ -676,7 +676,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // The app lock is tied to this device's own fingerprint chip, so it never leaves the device: a copy of it would lock a new
   // phone, or the laptop, behind a key that is not there (lost-phone drill, 2026-12-25). It is in no backup and no sync, and
   // one that arrives from an older copy is ignored, so nothing from outside can lock this device or take its lock off.
-  window.gmStaysHere = function (k) { return k === "gm_lock" || k === "sx_water_2d" || k === "gm_thoughts"; };   // the lock, and this device's own drawing speed
+  window.gmStaysHere = function (k) { return k === "gm_lock" || k === "securax-door-off-v1" || k === "securax-door-seen-v1" || k === "securax-last-health-v1" || k === "sx_water_2d" || k === "gm_thoughts"; };   // the lock, and this device's own drawing speed
   // The last copy both sides had, kept only for a record changed here since the last sync, so two devices' changes can be told apart (SXMerge).
   var BASE = "gm_sync_base", baseNow = null;
   function bases() { baseNow = G(BASE, {}); return baseNow; }   // read each time: a second tab writes it too
@@ -685,6 +685,23 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   // Sent and accepted: what was sent is now the copy both have. Changed again while it travelled: that copy is the new base.
   function baseSent(blob) { var b = bases(), n = 0; Object.keys(b).forEach(function (k) { if (!own(blob, k)) return; n++; if (localStorage.getItem(k) === blob[k]) delete b[k]; else b[k] = blob[k]; }); if (n) baseSave(); }
+  // A machine one device knows, every synced device knows: the two lists are joined, never swapped, so a new phone needs no setup link and
+  // no device loses a machine. Only an address on a private network comes in this way, and one removed on this device stays removed.
+  // True when this side has something new to say: a machine came in, or the other side lacks one of ours.
+  function doorJoin(text) {
+    function list(t) { try { var x = JSON.parse(t); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
+    function has(l, u) { return l.some(function (x) { return x && x.url === u; }); }
+    var LIST = "securax-door-v1", mine = list(localStorage.getItem(LIST)), there = list(text), off = list(localStorage.getItem("securax-door-off-v1")), came = 0;
+    var ahead = mine.some(function (x) { return x && x.url && !has(there, x.url); });
+    there.forEach(function (x) {
+      var u = x && x.url;
+      if (typeof u !== "string" || !/^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net\/$/.test(u) || has(mine, u) || off.indexOf(u) >= 0 || mine.length >= 8) return;
+      came++; mine.push({ name: String(x.name || "").replace(/[\u0000-\u001f<>]/g, "").slice(0, 40), url: u, role: x.role === "standby" ? "standby" : "primary" });
+    });
+    if (came) _set(LIST, JSON.stringify(mine));
+    return came > 0 || ahead;
+  }
+  window.gmDoorJoin = doorJoin;
   // ONE merge rule for every transport (estate sync and OneDrive sync), so devices converge whichever path a change took.
   function mergeRemote(remote, rmeta) {
     var m = meta(), changed = false, touched = false, b = bases();
@@ -700,6 +717,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (k.indexOf("gm_private_") === 0) return;   // nor does a private key (the letter to the family stays on its own device)
       if (k.indexOf("osk:") === 0) return;   // an OS kit app on this address (doc 95) syncs its own keys itself
       var rt = rmeta[k] || 0;
+      if (k === "securax-door-v1") { if (doorJoin(remote[k])) { m[k] = Math.max(nowSrv(), rt + 1); touched = true; } return; }
       // changed here AND there since both last agreed: keep both people's work (SXMerge), stamped newer than either so every device takes it
       var here = localStorage.getItem(k), there = String(remote[k]);
       if (own(b, k)) {
@@ -810,8 +828,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     rows.slice(0, 60).forEach(function (e) {
       var d = new Date(e.t), plain = /not encrypted/.test(e.w);
       h += '<div style="padding:8px 0;border-bottom:1px solid var(--border)"><div style="font-size:13px;font-weight:700;color:' + (plain ? "var(--red)" : "var(--text)") + '">' + esc(e.w) + '</div>'
-        + '<div style="font-size:11.5px;color:var(--muted)">' + esc(d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) + ", " + d.toTimeString().slice(0, 5)) + ' \u00b7 ' + esc(e.d || "") + ' \u2192 ' + esc(e.p) + '</div>'
-        + (plain ? '<div style="font-size:11.5px;color:var(--muted)">A readable copy. Delete it from Downloads (and anywhere it was shared) once you have an encrypted backup.</div>' : '') + '</div>';
+        + '<div style="font-size:12px;color:var(--muted)">' + esc(d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) + ", " + d.toTimeString().slice(0, 5)) + ' \u00b7 ' + esc(e.d || "") + ' \u2192 ' + esc(e.p) + '</div>'
+        + (plain ? '<div style="font-size:12px;color:var(--muted)">A readable copy. Delete it from Downloads (and anywhere it was shared) once you have an encrypted backup.</div>' : '') + '</div>';
     });
     return h + '</div>';
   }
@@ -898,9 +916,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // Online (doc 85): opened at your own address behind Cloudflare Access, a device asks the estate who signed in and pairs itself.
   // The question goes to the same address that served this app, so the data can only go back where the app came from. Never replaces
   // a sync you set up yourself, and does nothing on localhost, on Tailscale names or without a sign-in (the answer is then 404).
+  // The public site has no machine of ours behind it (the publisher says so in the page): questions only a machine can answer are not asked there.
+  function gmStatic() { return !!document.querySelector('meta[name="securax-host"][content="static"]'); }
   window.gmAccessPair = function () {
     var h = location.hostname;
-    if (cfg() || location.protocol !== "https:" || h === "localhost" || /\.(localhost|ts\.net)$/i.test(h) || typeof fetch === "undefined") return Promise.resolve(false);
+    if (cfg() || location.protocol !== "https:" || h === "localhost" || /\.(localhost|ts\.net)$/i.test(h) || gmStatic() || typeof fetch === "undefined") return Promise.resolve(false);
     return fetch("/sync/whoami", { credentials: "same-origin" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (w) {
@@ -983,7 +1003,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   window.gmMoveInit = function () {
     if (gmMoveReceive()) return;
-    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined") return;
+    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined" || gmStatic()) return;
     fetch("estate-home.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j && j.home) gmMoveOffer(String(j.home)); }).catch(function () {});
   };
@@ -1108,7 +1128,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
 
   /* ── 14. Completion checklist (Part 15) ────────────────────────── */
   var DONE_LIST = [
-    ["setup", "Dashboard built and every KPI card opened once"],
+    ["setup", "Every card opened once"],
     ["risks", "All 6 Risks reviewed in the Shield tab"],
     ["sec", "Security pillar completed \u2014 digital hygiene, OPSEC, social engineering, mental, physical"],
     ["para", "Notes app organised into four folders: Projects (has a deadline), Areas (ongoing, no end date), Resources (reference), Archive (done)"],
@@ -1120,8 +1140,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     ["will", "Two wills + all nominations completed"],
     ["docs", "Document queue cleared \u2014 certificates, Aadhaar, sale deeds, DigiLocker batch"],
     ["tax", "Tax regime checked; CA clubbing determination obtained"],
-    ["emp", "Employer property-intimation filed for both properties"],
-    ["backup", "Monthly backup exported to _archive/backups/"],
+    ["emp", "Each property declared, if your employer asks for it"],
+    ["backup", "A backup saved every month"],
     ["binder", "Emergency binder printed; password-manager emergency access granted"],
     ["cont", "Annual continuity test passed \u2014 the review ran without you"]
   ];
@@ -1274,7 +1294,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       items: [
         "Every family member has Aadhaar, and the birth certificate that backs it",
         "Marriage certificate registered",
-        "Both property sale deeds in hand + encumbrance certificate pulled",
+        "Every property\u2019s sale deed and encumbrance certificate in hand",
         "Passports, licences, degrees, vaccination records scanned into DigiLocker",
         "Password manager installed, every password unique and 16+ characters",
         "2FA on email, banking and broker \u2014 authenticator app, not SMS",
@@ -1486,9 +1506,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var a = theOneAction();
     if (!a) return '<div class="info">Every layer of the stack is complete. Maintenance mode: run the cadence, hold the line.</div>';
     return '<div class="gm-stack-one" style="background:var(--card);border:1px solid rgba(138,180,248,.42);border-radius:14px;padding:15px;margin-bottom:14px">'
-      + '<div style="font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step' + (a.vital ? ' \u00b7 \u2605 most important' : '') + '</div>'
+      + '<div style="font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step' + (a.vital ? ' \u00b7 \u2605 most important' : '') + '</div>'
       + '<div style="font-size:15px;font-weight:700;line-height:1.5;margin:8px 0 4px;color:var(--text)">' + esc(a.text) + '</div>'
-      + '<div style="font-size:11.5px;color:var(--muted);line-height:1.6">One thing at a time: this matters most for you right now. The rest waits below until this is done.</div>'
+      + '<div style="font-size:12px;color:var(--muted);line-height:1.6">One thing at a time: this matters most for you right now. The rest waits below until this is done.</div>'
       + '<button class="btn btn-p" data-haptic="success" style="margin-top:10px" onclick="gmStackTg(\'' + a.layer.id + '\',' + a.idx + ')">Mark this done</button>'
       + focusBtnHTML(a.text) + '</div>';
   }
@@ -1546,7 +1566,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           h += '<div class="road-i" style="cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:5px 0" onclick="gmStackTg(\'' + L.id + '\',' + i + ')">'
             + '<span style="color:' + (done ? "var(--green)" : "var(--muted)") + ';font-weight:800">' + (done ? "\u2611" : "\u2610") + '</span>'
             + '<span style="' + (done ? "opacity:.75" : "") + '">' + (isVital(L.id, i) ? '<span title="vital few" style="color:var(--gold)">\u2605 </span>' : "") + esc(it) + horizonTag(it)
-            + (done ? '<br><span style="color:var(--muted);font-size:10.5px">\u2699 Ticked in ' + esc(lk.src || "Stack") + '</span>' : "")
+            + (done ? '<br><span style="color:var(--muted);font-size:12px">\u2699 Ticked in ' + esc(lk.src || "Stack") + '</span>' : "")
             + '</span></div>';
           return;
         }
@@ -1555,7 +1575,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           h += '<div class="road-i" style="display:flex;gap:8px;align-items:flex-start;padding:5px 0" title="' + esc(auto) + '">'
             + '<span style="color:var(--green);font-weight:800">\u2611</span>'
             + '<span style="opacity:.75">' + (isVital(L.id, i) ? '<span style="color:var(--gold)">\u2605 </span>' : "") + esc(it)
-            + '<br><span style="color:var(--muted);font-size:10.5px">\u2699 ' + esc(auto) + '</span></span></div>';
+            + '<br><span style="color:var(--muted);font-size:12px">\u2699 ' + esc(auto) + '</span></span></div>';
           return;
         }
         h += '<div class="road-i" style="cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:5px 0" onclick="gmStackTg(\'' + L.id + '\',' + i + ')">'
@@ -1833,13 +1853,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       return '<div class="gm-mix-row" style="padding:7px 0;border-top:1px solid var(--border)">'
         + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-inline-end:6px;background:' + col(x[0]) + '"></i>' + x[0] + '</span><span><b>' + pct(x[1]) + '%</b> · ' + rs(x[1]) + '</span></div>'
         + band
-        + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + bandTxt + '</div>'
-        + '<div style="font-size:11.5px;line-height:1.45;margin-top:2px' + (b.gapRupees > 0 ? ';color:var(--text);border-inline-start:3px solid var(--amber);padding-inline-start:8px' : '') + '">' + b.say + '</div></div>';
+        + '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + bandTxt + '</div>'
+        + '<div style="font-size:12px;line-height:1.45;margin-top:2px' + (b.gapRupees > 0 ? ';color:var(--text);border-inline-start:3px solid var(--amber);padding-inline-start:8px' : '') + '">' + b.say + '</div></div>';
     }).join("");
     return '<div class="road-col gm-mix" style="margin:10px 0"><div style="font-weight:800;font-size:13.5px">Net worth · ' + rs(M.netWorth) + '</div>' + gmGoldBars(M.netWorth, bench)
       + '<div style="font-weight:800;font-size:13.5px;margin-top:10px">What you own, by kind · ' + rs(tot) + '</div>'
       + donut + rows
-      + '<div style="font-size:11.5px;color:var(--muted);margin-top:6px">What you own before loans. Net worth (after loans): ' + rs(M.netWorth) + '.</div></div>';
+      + '<div style="font-size:12px;color:var(--muted);margin-top:6px">What you own before loans. Net worth (after loans): ' + rs(M.netWorth) + '.</div></div>';
   };
   window.gmNumSet = function (k, v) {
     if (!profOK() || !NUMS.some(function (f) { return f[0] === k; })) return;
@@ -2067,7 +2087,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     box.innerHTML = row("Buffer", r.before.months, r.after.months, function (v) { return mo(v) + " months"; })
       + row("Left after spending", r.before.save, r.after.save, function (v) { return v + "% of what comes in"; })
       + row("Net worth in 12 months", r.before.nw12, r.after.nw12, rs)
-      + '<div style="font-size:11.5px;color:var(--muted)">Nothing was changed. Growth on investments is left out.</div>';
+      + '<div style="font-size:12px;color:var(--muted)">Nothing was changed. Growth on investments is left out.</div>';
     [].forEach.call(document.querySelectorAll(".gm-wi-chip"), function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-k") === k ? "true" : "false"); });
   };
   window.gmWhatIfHTML = function () {
@@ -2212,7 +2232,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   (function spendStyle() {
     var css = ".gm-rs{background:var(--card);border-radius:12px;padding:12px 14px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}.gm-rs .gm-rs-h{font-size:15px;font-weight:700;line-height:1.5}"
       + ".gm-rs-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 4px;background:var(--cardAlt,var(--border))}.gm-rs-bar i{display:block;min-width:0}"
-      + ".gm-rs-key{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}.gm-rs-key b{color:var(--text)}"
+      + ".gm-rs-key{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.gm-rs-key b{color:var(--text)}"
       + ".gm-rs-row{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:12.5px;padding:4px 0;border-bottom:1px solid var(--border)}"
       + ".gm-rs input,.gm-rs select{min-width:0;box-sizing:border-box}.gm-fx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}"
       + ".gm-fx b{flex:1 1 100%;font-size:13px}.gm-fx input{flex:1 1 110px;max-inline-size:150px}.gm-fx select{flex:0 1 auto;inline-size:auto}.gm-fx button{inline-size:auto;margin:0}"
@@ -2421,7 +2441,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px">Health basics</summary><div style="font-size:12.5px;line-height:1.55;margin-top:6px">'
       + 'A healthy sex life is part of physical and mental health, and it changes with stress, sleep, illness, medicines and age; all of these are normal to talk about with a doctor. '
       + 'Ask your doctor at the yearly check-up which sexual-health screenings suit your age. Talk openly with each other about wants and limits; consent is ongoing, for both of you.</div></details>'
-      + '<div style="margin-top:8px"><a href="#" class="gm-inl" onclick="gmUsOn(false);return false" style="font-size:12px">Turn Us off</a> <span style="font-size:11.5px;color:var(--muted)">(your check-ins stay on your own devices)</span></div></div>';
+      + '<div style="margin-top:8px"><a href="#" class="gm-inl" onclick="gmUsOn(false);return false" style="font-size:12px">Turn Us off</a> <span style="font-size:12px;color:var(--muted)">(your check-ins stay on your own devices)</span></div></div>';
   };
   /* Saving as tree rings (immersive-real, natures-design, owner 2026-11-23): a cross-section of a trunk, the way a forester reads
      a tree's good and lean years. One ring per month from the month-end check-ins (oldest at the heart); a ring's width is that
@@ -2477,7 +2497,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       h += gmVessel(rw.gapM > 0 ? rw.months : rw.target, rw.target, rw.state);
       h += gmTreeRings();
       h += '<div style="margin-top:10px;font-size:13px">Cover for ' + rw.target + ' months or more is the aim' + (rw.contract ? ' on contract work' : '') + ': '
-        + gmRag(rw.state, rw.gapM > 0 ? (rw.months > 120 ? "120+ months" : rw.months.toFixed(1) + " months") : "covered") + '<div class="gm-tgt" style="font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.3">aim ' + rw.target + '+ months · ' + rs(rw.target * rw.gapM)
+        + gmRag(rw.state, rw.gapM > 0 ? (rw.months > 120 ? "120+ months" : rw.months.toFixed(1) + " months") : "covered") + '<div class="gm-tgt" style="font-size:12px;color:var(--muted);margin-top:3px;line-height:1.3">aim ' + rw.target + '+ months · ' + rs(rw.target * rw.gapM)
         + ' · savings and FDs ' + rs(rw.liquid) + ' ÷ ' + rs(rw.gapM) + ' a month' + (rw.secure > 0 ? ' (spend ' + rs(rw.real.total) + ' less ' + rs(rw.secure) + ' that keeps coming: the permanent pay and the rent)' : '') + '</div><div style="margin-top:6px">' + rw.insight + '</div>' + workHTML() + '</div>';
     }
     // the system: one number per earner, on the 1st
@@ -2488,7 +2508,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + (two ? '<label class="f-label">Balance in ' + esc(nm.partner) + '’s main account today<input id="gmCkPt" inputmode="decimal" placeholder="₹ rough is fine"></label>' : '') + '</div>'
         + (ins && ins.total > 0 ? '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12.5px"><input type="checkbox" id="gmCkMsg" value="' + Math.round(ins.total) + '">Your messages show ' + rs(ins.total) + ' going out: use it as the variable figure</label>' : '')
         + '<button class="btn btn-p" type="button" data-haptic="success" style="margin-top:10px" data-gm="gmCheckinSaveForm">Save this month</button>'
-        + '<div style="font-size:11.5px;color:var(--muted);margin-top:6px">Variable spend is what is left after money in, money saved, fixed bills and the rise in your balance. No receipts.</div>';
+        + '<div style="font-size:12px;color:var(--muted);margin-top:6px">Variable spend is what is left after money in, money saved, fixed bills and the rise in your balance. No receipts.</div>';
     } else h += '<div style="margin-top:12px;font-size:12.5px;color:var(--muted)">Month-end check-in done on ' + esc(all[now].at || now) + '. Next one on the 1st.</div>';
     h += '<div style="margin-top:8px"><button class="btn-sm" type="button" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalendar" data-arg="money">Add to calendar</button></div>';
     var s = scSeries().slice(-3);
@@ -2572,7 +2592,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
 
   function lifeMapHTML() {
-    var l = life(), age = saneNum("age", l.age), inc = num(l.inc), nw = num(l.nw), sage = saneNum("sage", l.sage), k1 = l.k1 === "" || l.k1 === undefined ? null : num(l.k1), page = (l.page === "" || l.page === undefined || l.page === null) ? 0 : saneNum("page", l.page);
+    var l = life(), age = saneNum("age", l.age), inc = num(l.inc), nw = num(l.nw), sage = num(l.sage) > 0 ? saneNum("sage", l.sage) : 0, k1 = l.k1 === "" || l.k1 === undefined ? null : num(l.k1), page = (l.page === "" || l.page === undefined || l.page === null) ? 0 : saneNum("page", l.page);
     var partnerOK = G("gm_facts", {}).partner !== false, kidsOK = G("gm_facts", {}).kids !== false;
     /* Retirement savings on track for your age (audit F37): the one retirement engine's path (gmRetirePlan), never the
        age-by-pay ladder, which is a US rule of thumb for retirement savings and never a net-worth measure. */
@@ -2593,7 +2613,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     h += '<div class="cat-t" style="margin-top:16px">You \u00b7 age ' + age + '</div><div class="road-col gm-life-you">'
       + '<div class="road-h">Retirement savings on track for your age' + (rp.ok ? ' <span style="float:right;text-transform:none">' + statusHTML(b[0], b[1]) + '</span>' : '') + '</div>'
       + '<div class="road-i gm-life-ontrack">' + (rp.ok ? 'On track at ' + rp.age + ': <b>' + rs(rp.onTrackNow) + '</b>, ' + rp.whoSay + ', the savings that reach your target of ' + rs(rp.target) + ' at ' + rp.retAge + ', at the prices then. You hold ' + rs(rp.pot) + '.' : esc(rp.say)) + '</div>'
-      + '<details class="gm-ret-fold"><summary style="cursor:pointer;font-size:11.5px;color:var(--muted);min-height:44px;display:flex;align-items:center">How we worked this out</summary>' + window.gmRetireHowHTML(rp) + '</details>'
+      + '<details class="gm-ret-fold"><summary style="cursor:pointer;font-size:12px;color:var(--muted);min-height:44px;display:flex;align-items:center">How we worked this out</summary>' + window.gmRetireHowHTML(rp) + '</details>'
       + (!rp.ok ? '' : behind
         ? '<div class="road-i" style="color:var(--red)">Behind the band. The only lever that closes this reliably is the savings rate, not returns. Raise the auto-split by 1% every month that felt comfortable, and route half of every raise before lifestyle absorbs it.</div>'
         : '<div class="road-i" style="color:var(--green)">Inside the band. Hold the savings rate and let time do the rest.</div>')
@@ -2606,13 +2626,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '</div>';
 
     /* Spouse */
-    if (sage && partnerOK) {
-      h += '<div class="cat-t" style="margin-top:14px">Spouse \u00b7 age ' + sage + '</div><div class="road-col">'
-        + '<div class="road-i">Independent term cover in her own name if she earns \u2014 household cover is not a substitute.</div>'
-        + '<div class="road-i">Her own credit history: one card in her name, used and cleared monthly. This matters enormously and only takes months to build, never on the day it is needed.</div>'
-        + '<div class="road-i">Her own emergency access: a bank account she alone controls, plus emergency access to the password manager.</div>'
-        + '<div class="road-i">Her own retirement instrument \u2014 PPF or NPS \u2014 running in her name, not merged into yours.</div>'
-        + '<div class="road-i">She can run the annual review without you. If not, that is the highest-value gap in this entire system.</div>'
+    if (partnerOK) {   // the age only when it was given, never a guess
+      h += '<div class="cat-t" style="margin-top:14px">Spouse' + (sage ? ' \u00b7 age ' + sage : '') + '</div><div class="road-col">'
+        + '<div class="road-i">Independent term cover in their own name if they earn \u2014 household cover is not a substitute.</div>'
+        + '<div class="road-i">Their own credit history: one card in their name, used and cleared monthly. This matters enormously and only takes months to build, never on the day it is needed.</div>'
+        + '<div class="road-i">Their own emergency access: a bank account they alone control, plus emergency access to the password manager.</div>'
+        + '<div class="road-i">Their own retirement instrument \u2014 PPF or NPS \u2014 running in their name, not merged into yours.</div>'
+        + '<div class="road-i">They can run the annual review without you. If not, that is the highest-value gap in this entire system.</div>'
         + '</div>' + gmUsHTML();
     }
 
@@ -2745,13 +2765,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<label class="f-label">Who gets your monthly one-liner?</label>'
       + '<input value="' + esc(c.who || "") + '" placeholder="A name \u2014 not \u201csomeone\u201d" onchange="gmCommitSet(\'who\',this.value)">'
       + '<label class="f-label">What happens if you miss two months running?</label>'
-      + '<input value="' + esc(c.stake || "") + '" placeholder="A real, small, specific consequence you would rather avoid" onchange="gmCommitSet(\'stake\',this.value)">'
+      + '<input value="' + esc(c.stake || "") + '" placeholder="A small, real consequence" onchange="gmCommitSet(\'stake\',this.value)">'
       + '<div class="road-i" style="margin-top:8px;font-style:italic;color:var(--muted)">Make the stake small and certain rather than large and theatrical. Large stakes get renegotiated; small ones get paid.</div>'
-      + '</div>'
-      + '<div class="cat-t" style="margin-top:16px">\u{1F3F3} When it goes wrong</div>'
-      + '<div class="info">It will. Illness, a crisis at work, a bad month. The system does not fail then \u2014 it fails in the week after, when you decide it is broken and stop opening it. '
-      + 'Recovery mode exists for exactly that week: it pauses every ritual, keeps only the daily three, and lets nothing accumulate against you.</div>'
-      + recoveryHTML();
+      + '</div>';   // the pause lives in one place: the fold called When it goes wrong
   }
   window.gmCommitSet = function (k, v) { var c = G("gm_commit", {}); c[k] = v; S_("gm_commit", c); renderAll(); };
 
@@ -2986,7 +3002,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       source: "Common property-finance rules of thumb for Indian residential rents.", rows: ["Net rental yield", "Gross rental yield", "Price-to-rent"], val: function (r) { return r.netYield.toFixed(2) + "%"; } }
   };
   function plTechHTML(id, r, x, esc2) {
-    var t = PL_TECH[id], h = '<div style="font-size:11.5px;line-height:1.55;color:var(--text)">';
+    var t = PL_TECH[id], h = '<div style="font-size:12px;line-height:1.55;color:var(--text)">';
     if (t) h += '<div><b>' + esc2(t.name) + ':</b> ' + esc2(t.val(r)) + '</div><div>How it is worked out: ' + esc2(t.formula) + '</div><div>The aim: ' + esc2(t.aim) + '</div>';
     if (x) h += '<div style="margin-top:4px"><b>' + esc2(x[0]) + '.</b> ' + x[2] + '</div>';
     if (t) h += '<div style="margin-top:4px;color:var(--muted)">Source: ' + esc2(t.source) + '</div>';
@@ -3495,21 +3511,21 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function remFixHTML(c, R, x, best, brief) {
     if (brief) return '<div class="gm-fix-item gm-fix-best" data-rem="' + esc(x.id) + '"><div style="font-size:13.5px;font-weight:800;color:var(--text);overflow-wrap:anywhere">' + esc(x.title) + '</div>'
       + (remLine(c, x) ? '<div class="gm-fix-n" style="font-size:12.5px;font-weight:700;color:var(--text);margin-top:2px">' + esc(remLine(c, x)) + '</div>' : "")
-      + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">The same step as above: one action moves both numbers.</div></div>';
+      + '<div style="font-size:12px;color:var(--muted);margin-top:2px">The same step as above: one action moves both numbers.</div></div>';
     var tid = "gmFix-" + (c.key || c.pi) + "-" + R.issue + "-" + x.id, im = x.impact || {}, line = remLine(c, x);
     var h = '<div class="gm-fix-item' + (best ? " gm-fix-best" : "") + '" data-rem="' + esc(x.id) + '" style="' + (best ? "" : "padding:7px 0;border-top:1px solid var(--border)") + '">'
       + '<div style="font-size:' + (best ? "13.5" : "12.5") + 'px;font-weight:800;color:var(--text);overflow-wrap:anywhere">' + esc(x.title) + '</div>'
       + (line ? '<div class="gm-fix-n" style="font-size:12.5px;font-weight:700;color:var(--text);margin-top:2px;overflow-wrap:anywhere">' + esc(line) + '</div>' : "")
       + (im.note ? '<div style="font-size:12px;color:var(--text);line-height:1.5;margin-top:2px">' + esc(im.note) + '</div>' : "")
-      + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + esc(x.effort + " · " + x.time + " · risk " + x.risk + (x.reversible ? "" : " · hard to undo")) + '</div>'
-      + (x.preNote ? '<div style="font-size:11.5px;color:var(--text);margin-top:2px">' + esc(x.preNote) + '</div>' : "");
-    if (x.assumes && x.assumes.length) h += '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">Assumes ' + x.assumes.map(function (a) {
-      return a[0] ? '<a href="#" class="gm-fix-ask" style="font-size:11.5px;color:var(--text);text-decoration:underline" onclick="' + (c.askFn ? c.askFn + '(\'' + a[0] + '\')' : 'gmRemAsk(' + c.pi + ',\'' + a[0] + '\')') + ';return false">' + esc(a[1]) + '</a>' : esc(a[1]);
+      + '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + esc(x.effort + " · " + x.time + " · risk " + x.risk + (x.reversible ? "" : " · hard to undo")) + '</div>'
+      + (x.preNote ? '<div style="font-size:12px;color:var(--text);margin-top:2px">' + esc(x.preNote) + '</div>' : "");
+    if (x.assumes && x.assumes.length) h += '<div style="font-size:12px;color:var(--muted);margin-top:2px">Assumes ' + x.assumes.map(function (a) {
+      return a[0] ? '<a href="#" class="gm-fix-ask" style="font-size:12px;color:var(--text);text-decoration:underline" onclick="' + (c.askFn ? c.askFn + '(\'' + a[0] + '\')' : 'gmRemAsk(' + c.pi + ',\'' + a[0] + '\')') + ';return false">' + esc(a[1]) + '</a>' : esc(a[1]);
     }).join(", ") + '. Tap to change.</div>';
     if (x.doIt && x.doIt.kind === "copy") h += '<div style="margin-top:6px"><button type="button" class="btn-sm" onclick="gmLlCopy(\'' + tid + '\')">' + esc(x.doIt.label) + '</button></div>'
       + '<details style="margin-top:4px"><summary style="font-size:12px;cursor:pointer">See the message</summary><textarea readonly id="' + tid + '" rows="5" aria-label="' + esc(x.doIt.label) + '" style="width:100%;font-size:12px">' + esc(x.doIt.text) + '</textarea></details>';
     else if (x.doIt && x.doIt.kind === "call") h += '<div style="margin-top:6px"><button type="button" class="btn-sm" onclick="' + esc(x.doIt.js) + '">' + esc(x.doIt.label) + '</button></div>';
-    h += '<details class="gm-fix-how" style="margin-top:4px"><summary style="font-size:11.5px;cursor:pointer;color:var(--muted)">How we worked this out</summary><div style="font-size:11.5px;line-height:1.5;color:var(--text)">'
+    h += '<details class="gm-fix-how" style="margin-top:4px"><summary style="font-size:12px;cursor:pointer;color:var(--muted)">How we worked this out</summary><div style="font-size:12px;line-height:1.5;color:var(--text)">'
       + esc(im.how || "") + (c.plain && im.metric && im.metricBefore !== im.metricAfter ? '<br>' + esc(im.metric + ": " + im.metricBefore + " → " + im.metricAfter) : "") + '<br>Source: ' + esc(String(x.source || "").replace(/\d{4}-\d{2}-\d{2}/g, gmDayWords)) + '</div></details>';
     return h + '</div>';
   }
@@ -3518,12 +3534,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (!R.fixes.length && !R.notes.length && !R.guards.length && !R.warns.length) return "";
     var lead = R.fixes.filter(function (x) { return !x.foldOnly; })[0] || R.fixes[0], rest = R.fixes.filter(function (x) { return x !== lead; });
     var h = '<div class="gm-fix" data-issue="' + esc(issueId) + '" id="gmFix-' + esc(c.key || c.pi) + '-' + esc(issueId) + '" role="group" aria-label="How to fix it" style="margin:6px 0 2px;padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:var(--cardAlt)">'
-      + '<div style="font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px">How to fix it</div>';
+      + '<div style="font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:4px">How to fix it</div>';
     R.warns.forEach(function (w) { h += '<div class="gm-fix-warn" style="font-size:12px;line-height:1.5;border-inline-start:3px solid var(--amber);padding-inline-start:8px;margin:2px 0 6px;color:var(--text)">' + esc(w) + '</div>'; });
     if (lead) { h += remFixHTML(c, R, lead, true, !!(led && led[lead.id])); if (led) led[lead.id] = 1; }
     if (rest.length) h += '<details class="gm-fix-more" style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700">More ways (' + rest.length + ')</summary>' + rest.map(function (x) { return remFixHTML(c, R, x, false); }).join("") + '</details>';
     R.guards.forEach(function (g) { h += '<div class="gm-fix-not" style="font-size:12px;line-height:1.5;margin-top:6px;color:var(--text)"><b>What not to do:</b> ' + esc(g) + '</div>'; });
-    R.notes.forEach(function (n) { h += '<div class="gm-fix-note" style="font-size:11.5px;line-height:1.5;margin-top:6px;color:var(--muted)">' + n + '</div>'; });   // notes are code-written HTML (a where tag), never the person's text
+    R.notes.forEach(function (n) { h += '<div class="gm-fix-note" style="font-size:12px;line-height:1.5;margin-top:6px;color:var(--muted)">' + n + '</div>'; });   // notes are code-written HTML (a where tag), never the person's text
     return h + '</div>';
   }
   window.gmRemBlockHTML = function (issueId, c) { return remBlockHTML(issueId, c); };
@@ -4010,7 +4026,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   function mhRowHTML(p, i, local) {
     var t = MH_TYPES[p.type], isLife = MH_SAVINGS[p.type] || p.type === "ulip", f = function (k, lab, ph, help) {
-      return '<label class="f-label">' + lab + '</label><input ' + (k === "start" ? 'type="date"' : 'inputmode="decimal"') + ' data-mk="p' + i + k + '" value="' + esc(keep0(p[k])) + '" placeholder="' + ph + '" onchange="gmMhSetP(' + i + ',\'' + k + '\',this.value)">' + (help ? '<div style="font-size:11px;color:var(--muted)">' + help + '</div>' : "");
+      return '<label class="f-label">' + lab + '</label><input ' + (k === "start" ? 'type="date"' : 'inputmode="decimal"') + ' data-mk="p' + i + k + '" value="' + esc(keep0(p[k])) + '" placeholder="' + ph + '" onchange="gmMhSetP(' + i + ',\'' + k + '\',this.value)">' + (help ? '<div style="font-size:12px;color:var(--muted)">' + help + '</div>' : "");
     };
     var who = '<label class="f-label">Who it covers</label><select onchange="gmMhSetP(' + i + ',\'who\',this.value)">' + MH_WHO.map(function (w) { return '<option value="' + w[0] + '"' + ((p.who || "me") === w[0] ? " selected" : "") + '>' + w[1] + '</option>'; }).join("") + '</select>';
     var h = '<details class="gm-mh-row" style="padding:6px 0;border-top:1px solid var(--border)"><summary style="cursor:pointer;font-size:12.5px"><b>' + (i + 1) + '. ' + esc(t[0]) + '</b> · ' + esc(mhShort(mhN(p.sa))) + ' · ' + esc(mhRs(mhN(p.prem))) + ' a year'
@@ -4182,11 +4198,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     };
     var h = '<div class="gm-waves" style="margin-top:14px">'
       + '<div style="font-weight:800;font-size:13px">Ready for the big waves</div>'
-      + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">Six world risks, checked against your own numbers. Calm preparation, not a forecast.</div>';
+      + '<div style="font-size:12px;color:var(--muted);margin-top:2px">Six world risks, checked against your own numbers. Calm preparation, not a forecast.</div>';
     W.forEach(function (w) {
       var fx = fixesFor(w), step = w.step && w.status !== "ready" ? w.step : "";   // a step only when there is something to do
       h += '<div style="padding:6px 0;border-top:1px solid var(--border);margin-top:4px">'
-        + '<div style="font-size:12.5px"><b>' + esc(w.name) + '</b> <span style="font-size:11px;color:var(--muted)">' + esc(w.label) + '</span></div>'
+        + '<div style="font-size:12.5px"><b>' + esc(w.name) + '</b> <span style="font-size:12px;color:var(--muted)">' + esc(w.label) + '</span></div>'
         + '<div style="font-size:12px;line-height:1.5;margin-top:1px">' + esc(w.why) + '</div>'
         + (fx.length ? '<div style="font-size:12px;line-height:1.5;margin-top:1px">Next: ' + fx.join(" · ") + '</div>'
           : step ? '<div style="font-size:12px;line-height:1.5;margin-top:1px">Next: '
@@ -4194,7 +4210,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
               : esc(step)) + '</div>' : "") + '</div>';
     });
     h += '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12px">Why these waves</summary>'
-      + '<div style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:3px">The six are the long-running global risks that reach a household\'s money, safety and work. Each is checked only against your own figures, and a money step is offered only where your Money health scan already flags it.<br>Source: World Economic Forum Global Risks Report 2026, paraphrased.</div></details>'
+      + '<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px">The six are the long-running global risks that reach a household\'s money, safety and work. Each is checked only against your own figures, and a money step is offered only where your Money health scan already flags it.<br>Source: World Economic Forum Global Risks Report 2026, paraphrased.</div></details>'
       + '</div>';
     return h;
   }
@@ -4223,7 +4239,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<button type="button" class="btn-sm" style="margin-top:6px;background:var(--cardAlt);color:var(--text)" data-gm="gmMhAddFund">+ A fund</button>' : "") + '</details>';
     h += mhBenchHTML(c)
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px"><button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalendar" data-arg="mhealth">Add the quarterly review to calendar</button></div>'
-      + '<div class="gm-mh-edu" style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:8px">Education, not advice: your decision. These are general rules worked out on your own numbers by code, with no AI; for a recommendation on a product, ask a SEBI-registered investment adviser. Everything stays on this device.</div>';
+      + '<div class="gm-mh-edu" style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px">Education, not advice: your decision. These are general rules worked out on your own numbers by code, with no AI; for a recommendation on a product, ask a SEBI-registered investment adviser. Everything stays on this device.</div>';
     return h + '</div>';
   };
   // Writes: each one saves, re-renders and says what changed.
@@ -4291,7 +4307,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function llAddMonths(d, n) { var x = new Date(d.getFullYear(), d.getMonth() + n, d.getDate()); return x; }
   function llNum(v) { var n = parseFloat(String(v === undefined || v === null ? "" : v).replace(/[,\s₹]/g, "")); return isFinite(n) ? n : 0; }
   function llShow(d) { return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }   // 4 Jan 2026, never an ISO string
-  function llBadge(cls, word) { return '<span class="' + cls + '" style="font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap;color:' + (cls === "sx-state-watch" ? "#2a1703" : "#fff") + '">' + esc(word) + '</span>'; }
+  function llBadge(cls, word) { return '<span class="' + cls + '" style="font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap;color:' + (cls === "sx-state-watch" ? "#2a1703" : "#fff") + '">' + esc(word) + '</span>'; }
   /* A stored name tidied for showing, never for saving (owner, 2026-11-24): "101_SunriseCHS_Testville" reads "101 Sunrise CHS, Testville".
      Underscores become spaces, a lower-to-upper join gets a space, runs of spaces collapse, and the last part after two or more
      separators reads as the place. The stored value is never changed. */
@@ -4484,7 +4500,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function papersLines(p) {
     var nm = ownNames(), o = ownKind(p), s = ownMyShare(p), rent = num(p.rent), L = [];
     var owners = o === "joint" ? esc(nm.me) + " and " + esc(nm.partner) : o === "partner" ? esc(nm.partner) : esc(nm.me);
-    var tag = ' <span class="gm-ca-tag" style="font-size:11px;color:var(--muted);white-space:nowrap">confirm with your CA</span>';
+    var tag = ' <span class="gm-ca-tag" style="font-size:12px;color:var(--muted);white-space:nowrap">confirm with your CA</span>';
     L.push(o === "joint" ? "The rent agreement names every owner on the title (" + owners + ") as the landlord (licensor), and every owner signs."
       : "The rent agreement names " + owners + " as the landlord (licensor), and " + owners + " signs. It must match the name on the title papers.");
     L.push("The rent goes into the bank account of the owner" + (o === "joint" ? ", or in shares (" + esc(nm.me) + " " + s + "%, " + esc(nm.partner) + " " + (100 - s) + "%)" : "") + ". "
@@ -4607,7 +4623,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           + '<div class="gm-pa-fill" style="height:100%;width:' + pct + '%;background:var(--sx-sel-solid)"></div>'
           + '<div class="gm-pa-safe" style="position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--text);opacity:.6"></div>'
           + '</div>'
-          + '<div style="font-size:11px;color:var(--muted);margin-top:2px">the line is the safe 5% a deposit pays</div>'
+          + '<div style="font-size:12px;color:var(--muted);margin-top:2px">the line is the safe 5% a deposit pays</div>'
           + '</div>';
       });
       h += '<div class="gm-pa-steps" style="margin-top:10px;font-size:12.5px;line-height:1.6">';
@@ -4650,7 +4666,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           + '<span class="gm-pr-name" style="flex:1;min-width:0;font-weight:800;font-size:13.5px;overflow-wrap:anywhere">' + esc(name) + '</span>'
           + '<span class="gm-pr-res" style="font-size:12.5px;font-weight:800;color:var(--text);white-space:nowrap">' + res + '</span>'
           // the title says what the verdict below says (kz1-prop-title-vs-verdict): its word, and a dot in the verdict's own colour
-          + (status ? '<span class="gm-pr-state"' + (state ? ' data-state="' + state + '"' : "") + ' style="font-size:11.5px;font-weight:700;color:var(--text);white-space:nowrap">'
+          + (status ? '<span class="gm-pr-state"' + (state ? ' data-state="' + state + '"' : "") + ' style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap">'
             + (state ? '<span aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + (state === "good" ? "var(--green)" : state === "low" ? "var(--red)" : "var(--amber)") + ';margin-inline-end:5px"></span>' : "")
             + status + '</span>' : "")
           + '</div>'
@@ -4730,10 +4746,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           var vd = VERDICT[x[0]] || "";
           return '<div class="gm-metric" style="display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)">'
             + '<div style="flex:1"><div style="font-size:12.5px;font-weight:700;color:var(--text)">' + x[0] + '</div>'
-            + '<div style="font-size:10.5px;color:var(--muted);line-height:1.4">' + x[2] + '</div></div>'
+            + '<div style="font-size:12px;color:var(--muted);line-height:1.4">' + x[2] + '</div></div>'
             + '<div style="text-align:right;max-width:48%;overflow-wrap:anywhere"><div class="gm-num' + (vd ? " gm-v-" + vd : "") + '"' + (vd ? ' aria-label="' + x[1] + ', ' + WORD[vd] + '"' : "") + '>' + (vd ? '<span class="gm-dot" aria-hidden="true"></span>' : "") + x[1] + '</div>'
             + (vd ? '<div class="gm-vw gm-v-' + vd + '">' + WORD[vd] + '</div>' : "")
-            + (vd && AIM[x[0]] ? '<div class="gm-tgt" style="font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.3">' + AIM[x[0]] + '</div>' : "") + '</div></div>';
+            + (vd && AIM[x[0]] ? '<div class="gm-tgt" style="font-size:12px;color:var(--muted);margin-top:3px;line-height:1.3">' + AIM[x[0]] + '</div>' : "") + '</div></div>';
         };
         /* Plain first (owner, 2026-11-25): one card per problem. Its headline is a sentence from the person's own numbers, its
            state a calm word, its best fix one button, the others under More ways (n); the ratio, its name, formula, aim and
@@ -4757,8 +4773,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           return '<div class="gm-issue gm-pf" data-issue="' + esc(id) + '" style="border-left:3px solid ' + col + ';padding:8px 0 8px 10px;margin-bottom:9px">'
             + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">'
             + '<div class="gm-pf-head" style="flex:1 1 200px;min-width:0;overflow-wrap:anywhere;font-size:14px;font-weight:800;line-height:1.4;color:var(--text)">' + esc(head) + '</div>'
-            + '<span class="gm-pf-state" style="font-size:11.5px;font-weight:700;color:var(--text);white-space:nowrap"><span aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + col + ';margin-inline-end:5px"></span>' + (fine ? "Fine" : "Needs attention") + '</span></div>'
-            + (fine ? '<div style="font-size:11.5px;color:var(--text);line-height:1.6;margin-top:3px">' + pb.x[2] + '</div>' : remBlockHTML(id, rc, remOf(id), led) + fold) + '</div>';
+            + '<span class="gm-pf-state" style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap"><span aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + col + ';margin-inline-end:5px"></span>' + (fine ? "Fine" : "Needs attention") + '</span></div>'
+            + (fine ? '<div style="font-size:12px;color:var(--text);line-height:1.6;margin-top:3px">' + pb.x[2] + '</div>' : remBlockHTML(id, rc, remOf(id), led) + fold) + '</div>';
         };
         // the one line on top: what this flat costs a month, and the best next step
         var lead = null; probs.some(function (pb) { if (pb.id === "setoff-cap" || pb.id === "papers-open") return false; lead = remOf(pb.id).fixes.filter(function (f) { return !f.foldOnly && !f.hard && !f.question; })[0] || null; return !!lead; });
@@ -5206,8 +5222,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var ret = r.key === "retire";
       return '<div class="gm-vital-row" data-key="' + esc(r.key) + '" style="padding:7px 0;border-top:1px solid var(--border)">'
         + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px"><span>' + esc(r.label) + '</span><span><b>' + esc(r.amount) + '</b></span></div>'
-        + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + (r.band ? (/^Target /.test(r.band) ? "" : "Healthy: ") + esc(r.band) : "") + (r.gap ? (r.band ? ' \u00b7 ' : "") + esc(r.gap) : ' \u00b7 healthy') + '</div>'
-        + (ret ? '<details class="gm-ret-fold" style="margin-top:2px"><summary style="cursor:pointer;font-size:11.5px;color:var(--muted);min-height:44px;display:flex;align-items:center">How we worked this out</summary>' + window.gmRetireHowHTML(r.plan) + '</details>' : '')
+        + '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + (r.band ? (/^Target /.test(r.band) ? "" : "Healthy: ") + esc(r.band) : "") + (r.gap ? (r.band ? ' \u00b7 ' : "") + esc(r.gap) : ' \u00b7 healthy') + '</div>'
+        + (ret ? '<details class="gm-ret-fold" style="margin-top:2px"><summary style="cursor:pointer;font-size:12px;color:var(--muted);min-height:44px;display:flex;align-items:center">How we worked this out</summary>' + window.gmRetireHowHTML(r.plan) + '</details>' : '')
         + '</div>';
     };
     return '<div class="road-col gm-vitals" id="gmVitCard" data-view="' + view + '" style="margin:10px 0">'
@@ -5282,7 +5298,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return '<div class="road-col gm-vitals-flower" id="gmVitalsFlower" style="margin:10px 0">'
       + '<div style="font-weight:800;font-size:13.5px">Life vitals</div>'
       + '<div style="margin:6px 0">' + svg + '</div>'
-      + '<div style="font-size:11.5px;color:var(--muted);margin-top:-2px">The thin line marks healthy. Weakest first.</div>'
+      + '<div style="font-size:12px;color:var(--muted);margin-top:-2px">The thin line marks healthy. Weakest first.</div>'
       + '<div class="gm-vitals-line" style="font-size:12.5px;line-height:1.5">' + (short.score >= 1 ? "All seven are healthy this week. Keep the systems running." : esc(short.label) + ': ' + esc(short.system)) + '</div>'
       + (rows.some(function (r) { return r.key === "checkup" && r.score < 1; })
         ? '<button type="button" class="btn-sm" style="min-height:44px;margin-top:6px" data-gm="gmCheckupDone">I had my check-up this year</button>' : "")
@@ -5721,7 +5737,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       ["Two hardware security keys", "\u20b92\u20135k each", "Phishing-resistant in a way no OTP is. Buy two \u2014 one is a single point of failure. Register both, keep the spare elsewhere.", "Yubico direct, or Amazon for the FIDO2 models"],
       ["Authenticator app", "\u20b90", "Aegis on Android, with encrypted backups switched on. Never SMS for 2FA.", "Play Store"],
       ["Encrypted external drive, 1TB", "\u20b95\u20138k", "Local backup of documents and photos. Cloud is not a backup if one compromised login reaches it.", "Amazon"]
-    ], "Roughly \u20b915k covers the whole layer. This is your professional domain \u2014 the gap is usually not knowledge, it is that nobody buys the second key."],
+    ], "Roughly \u20b915k covers the whole layer."],
     ["\u{1F6E1} Home and physical", [
       ["Deadbolt on the main door", "\u20b92\u20135k fitted", "Builder-fitted locks are the cheapest part of the flat. This is the highest-return security spend in the house.", "Local locksmith"],
       ["Two indoor cameras", "\u20b93\u20136k", "Entry and living area. Choose local SD-card storage over subscription-only cloud.", "Amazon"],
@@ -5730,7 +5746,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       ["Home first-aid kit", "\u20b91\u20132k", "Stocked, in a known place, checked annually.", "Pharmacy"]
     ], "Under \u20b920k. Judged by expected loss avoided rather than by how it feels, this outperforms most insurance riders."],
     ["\u{1F373} Kitchen and daily friction", [
-      ["3\u20134 lunch containers, 800ml glass", "\u20b91.5\u20132k", "Your own office lunch only \u2014 not a household system. Box an extra portion of whatever is already being cooked, rather than batch-cooking separately. 800ml is a full adult portion; the 370ml sets are snack-sized.", "myborosil.com or Amazon"],
+      ["3\u20134 lunch containers, 800ml glass", "\u20b91.5\u20132k", "For your own lunch at work. Box an extra portion of whatever is already being cooked, rather than batch-cooking separately. 800ml is a full adult portion; the 370ml sets are snack-sized.", "myborosil.com or Amazon"],
       ["A large water bottle", "\u20b9500\u20131.5k", "Placed on the route you already walk. Behaviour follows placement, not intention.", "Anywhere"],
       ["Five identical work shirts", "\u20b93\u20138k", "The uniform. Ten minutes and one decision returned every morning, permanently.", "Whichever brand already fits you"]
     ], "Under \u20b912k buys back roughly an hour a week and a great deal of low-grade daily choosing."],
@@ -5755,9 +5771,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           + '<div style="display:flex;gap:8px;align-items:baseline">'
           + '<span style="color:' + (on ? "var(--green)" : "var(--muted)") + ';font-weight:800">' + (on ? "\u2611" : "\u2610") + '</span>'
           + '<span style="font-size:12.5px;font-weight:700;color:var(--text);' + (on ? "opacity:.5;text-decoration:line-through" : "") + '">' + esc(it[0]) + '</span>'
-          + '<span style="margin-left:auto;font-size:11.5px;font-weight:800;color:var(--gold);white-space:nowrap">' + esc(it[1]) + '</span></div>'
-          + '<div style="font-size:11px;color:var(--muted);line-height:1.55;margin-left:20px">' + esc(it[2]) + '</div>'
-          + '<div style="font-size:10.5px;color:var(--muted);margin-left:20px;margin-top:2px"><b>Where:</b> ' + esc(it[3]) + '</div></div>';
+          + '<span style="margin-left:auto;font-size:12px;font-weight:800;color:var(--gold);white-space:nowrap">' + esc(it[1]) + '</span></div>'
+          + '<div style="font-size:12px;color:var(--muted);line-height:1.55;margin-left:20px">' + esc(it[2]) + '</div>'
+          + '<div style="font-size:12px;color:var(--muted);margin-left:20px;margin-top:2px"><b>Where:</b> ' + esc(it[3]) + '</div></div>';
       });
       h += '<div class="info" style="margin-top:8px">' + esc(g[2]) + '</div></div></details>';
     });
@@ -5841,9 +5857,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + ' onclick="goTab(\'' + v.t + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goTab(\'' + v.t + '\');}"'
         + (st ? (st === "building" ? "" : ' class="sx-state-' + st + '"') + ' data-state="' + st + '"' : "") + '>'
         + '<div class="gm-vv" style="font-size:15px;white-space:nowrap;font-weight:600;color:var(--text);line-height:1.15;font-variant-numeric:tabular-nums">' + v.v + '</div>'
-        + '<div class="gm-vl" style="font-size:11px;color:var(--muted);font-weight:600;margin-top:3px;white-space:nowrap">' + v.l + '</div>'
-        + (v.u && (!empty || v.uAlways) ? '<div class="gm-vl" style="font-size:11px;color:var(--muted);line-height:1.25">' + esc(v.u) + '</div>' : "")
-        + (word ? '<div style="font-size:11px;font-weight:600;color:var(--text);margin-top:3px;display:flex;align-items:center;gap:5px"><span class="gm-dot" aria-hidden="true" style="background:' + (st === "good" ? "var(--green)" : st === "watch" ? "var(--amber)" : st === "low" ? "var(--red)" : "var(--muted)") + '"></span>' + word + '</div>' : "") + '</div>';
+        + '<div class="gm-vl" style="font-size:12px;color:var(--muted);font-weight:600;margin-top:3px;white-space:nowrap">' + v.l + '</div>'
+        + (v.u && (!empty || v.uAlways) ? '<div class="gm-vl" style="font-size:12px;color:var(--muted);line-height:1.25">' + esc(v.u) + '</div>' : "")
+        + (word ? '<div style="font-size:12px;font-weight:600;color:var(--text);margin-top:3px;display:flex;align-items:center;gap:5px"><span class="gm-dot" aria-hidden="true" style="background:' + (st === "good" ? "var(--green)" : st === "watch" ? "var(--amber)" : st === "low" ? "var(--red)" : "var(--muted)") + '"></span>' + word + '</div>' : "") + '</div>';
     });
     return h + '</div>';
   }
@@ -6131,9 +6147,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div style="font-size:14px;font-weight:800;color:var(--gold);white-space:nowrap">'
         + (x.u === "₹/mo" ? gmRsX(Number(x.v)) + "/mo" : x.u === "L" ? gmRsOr(x.v * 1e5, "₹" + x.v + "L") : x.v + " " + x.u)
         + '</div></div>'
-        + '<div style="font-size:10.5px;color:var(--muted);line-height:1.5;margin-top:2px">' + esc(x.src) + '</div>'
+        + '<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px">' + esc(x.src) + '</div>'
         + (field && !cur ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;margin-top:6px" onclick="gmAdopt(\'' + field + '\',' + x.v + ')">Use this value</button>' : "")
-        + (mismatch ? '<div style="font-size:10.5px;color:var(--amber);margin-top:5px">You have ' + cur + ' entered manually. '
+        + (mismatch ? '<div style="font-size:12px;color:var(--amber);margin-top:5px">You have ' + cur + ' entered manually. '
           + '<span style="text-decoration:underline;cursor:pointer" onclick="gmAdopt(\'' + field + '\',' + x.v + ')">Replace with ' + x.v + '</span> — or leave it, if your figure includes things this calculation cannot see.</div>' : "")
         + '</div>');
     }
@@ -6155,7 +6171,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     h = '<div class="cat-t">Derived — computed, not typed</div>'
       + '<div class="info">Every figure here comes from something you already entered elsewhere. Nothing is written over your own numbers without you tapping to accept it.</div>'
       + '<div class="road-col">' + rows.join("") + trajHTML() + '</div>'
-      + '<div class="info" style="margin-top:8px;font-size:10.5px">Assumptions, honestly: 12% SIP return is the long-run index headline \u2014 stress-test at 9\u201310% before betting a deadline on it. 10% education inflation is the higher-education figure, not CPI. The ' + window.GM_TERM_YEARS + '\u00d7 term-cover rule (years of pay before tax, for each earner) is a quick floor; a needs-based calculation (expenses \u00d7 years to independence + loans + education corpus \u2212 assets) is the better number. Age benchmarks are US-derived and directional only. ' + TAX2026.note + '</div>';
+      + '<div class="info" style="margin-top:8px;font-size:12px">Assumptions, honestly: 12% SIP return is the long-run index headline \u2014 stress-test at 9\u201310% before betting a deadline on it. 10% education inflation is the higher-education figure, not CPI. The ' + window.GM_TERM_YEARS + '\u00d7 term-cover rule (years of pay before tax, for each earner) is a quick floor; a needs-based calculation (expenses \u00d7 years to independence + loans + education corpus \u2212 assets) is the better number. Age benchmarks are US-derived and directional only. ' + TAX2026.note + '</div>';
 
     var ev = stackEvidence(), keys = Object.keys(ev);
     if (keys.length) {
@@ -6164,7 +6180,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         var lid = k.split("|")[0], i = parseInt(k.split("|")[1], 10), L = null;
         STACK.forEach(function (x) { if (x.id === lid) L = x; });
         if (L) h += '<div class="road-i"><span style="color:var(--green);font-weight:800">☑</span> '
-          + esc(L.items[i]) + '<br><span style="color:var(--muted);font-size:10.5px">' + esc(ev[k]) + '</span></div>';
+          + esc(L.items[i]) + '<br><span style="color:var(--muted);font-size:12px">' + esc(ev[k]) + '</span></div>';
       });
       h += '</div>';
     }
@@ -7191,13 +7207,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (!events.length && !tasks.length) return si ? '<div style="margin-bottom:12px">' + si + '</div>' : "";
     var h = '<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:12px">';
     if (events.length) {
-      h += '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Today\u2019s calendar</div>';
+      h += '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Today\u2019s calendar</div>';
       events.forEach(function (e) {
         h += '<div style="font-size:13px;color:var(--text);margin-top:5px"><b style="color:var(--gold)">' + esc(window.gmMsClock(e)) + '</b> &nbsp;' + esc(e.s) + '</div>';
       });
     }
     if (tasks.length) {
-      h += '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-top:' + (events.length ? "11px" : "0") + '">Open tasks</div>';
+      h += '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-top:' + (events.length ? "11px" : "0") + '">Open tasks</div>';
       tasks.forEach(function (t) {
         if (typeof t === "string") { h += '<div style="font-size:12.5px;color:var(--text);margin-top:4px">' + esc(t) + '</div>'; return; }
         h += '<div class="td-row" style="display:flex;align-items:center;gap:10px;margin-top:2px">'
@@ -7369,7 +7385,6 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     ["Sweep-in FD", "A fixed deposit linked to your savings account that auto-breaks in parts when you withdraw, so you keep FD interest without losing access."],
     ["DSCR", "Debt Service Coverage Ratio. Rent divided by EMI. Above 1.0 the tenant pays the bank; below, you top it up."],
     ["Break-even occupancy", "The share of the year a property must be rented just to cover its own EMI and costs. Above 85% is fragile \u2014 two vacant months sink the year."],
-    ["LDCE", "Limited Departmental Competitive Examination \u2014 the internal promotion exam route in government and PSU service."],
     ["SCSS", "Senior Citizens Savings Scheme. Government-backed, for age 60+, quarterly interest, five-year term."],
     ["PARA", "The four folders for a notes app: Projects (has a deadline), Areas (ongoing), Resources (reference), Archive (finished)."],
     ["WOOP", "Wish, Outcome, Obstacle, Plan. A four-box quarterly goal method \u2014 the obstacle and the pre-decided response are what make it work."],
@@ -7387,7 +7402,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     GLOSS.forEach(function (g) {
       h += '<div style="padding:7px 0;border-bottom:1px solid var(--border)">'
         + '<div style="font-size:12.5px;font-weight:800;color:var(--text)">' + esc(g[0]) + '</div>'
-        + '<div style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:2px">' + esc(g[1]) + '</div></div>';
+        + '<div style="font-size:12px;color:var(--muted);line-height:1.6;margin-top:2px">' + esc(g[1]) + '</div></div>';
     });
     return h + '</div>';
   }
@@ -7700,7 +7715,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Send your life to your laptop</div>'
           + '<div style="font-size:13px;line-height:1.5;margin-bottom:10px">Sealed with the code your laptop showed. Send the file to yourself (e-mail, a chat to yourself, Drive), then choose it on the laptop: it opens there by itself.</div>'
           + '<button class="btn btn-p" id="gmMvShare" style="width:100%;margin-bottom:10px" data-gm="gmMoveShare">Share the file</button>'
-          + '<div style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:10px">Only do this with a code your own laptop showed you just now. The file opens only with that code and stops working after two days. Code: ' + esc(groups) + '</div>'
+          + '<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">Only do this with a code your own laptop showed you just now. The file opens only with that code and stops working after two days. Code: ' + esc(groups) + '</div>'
           + '<button class="btn btn-s" style="width:100%" data-gm="gmMoveDone">Done</button></div>');
         return;
       }
@@ -7711,7 +7726,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div class="gm-mv-qr" style="max-width:180px;margin:0 auto 6px">' + (window.SXQR ? SXQR.svg(MV_QR + c, "The one-time code for this move, as a QR code") : "") + '</div>'
         + '<div style="font-size:12px;color:var(--muted);text-align:center">No camera there? Type this instead:</div>'
         + '<div class="gm-mv-code" style="font-family:monospace;font-size:17px;font-weight:800;letter-spacing:1px;text-align:center;margin:2px 0 8px">' + esc(groups) + '</div>'
-        + '<div style="font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:10px">The file opens only with this code, and the code never leaves this screen. Show it only to your own new phone. The file stops working after two days.</div>'
+        + '<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">The file opens only with this code, and the code never leaves this screen. Show it only to your own new phone. The file stops working after two days.</div>'
         + '<button class="btn btn-s" style="width:100%" data-gm="gmMoveDone">Done</button></div>');
     }).catch(function (e) { gmToast("Nothing was sealed: " + (e && e.message || e)); });
   };
@@ -7838,7 +7853,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // readable here, saying exactly who it is (a 404, a Pages site or an error page never passes). Nothing is invented.
   var estateUp = false;
   window.gmEstateProbe = function () {
-    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined") return Promise.resolve(false);
+    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined" || gmStatic()) return Promise.resolve(false);
     return fetch(location.origin + "/_door.json", { cache: "no-store", credentials: "omit" })
       .then(function (r) { return r && r.ok ? r.json() : null; })
       .then(function (j) {
@@ -7858,7 +7873,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<span style="color:' + (ok === true ? "var(--green)" : ok === false ? "var(--red)" : "var(--amber)")
         + ';font-weight:800;font-size:15px;line-height:1.3" title="' + (ok === true ? "healthy" : ok === false ? "needs attention" : "heads-up") + '">\u25cf</span>'
         + '<div style="flex:1"><div style="font-size:12.5px;font-weight:700;color:var(--text)">' + label + '</div>'
-        + '<div style="font-size:11px;color:var(--muted);line-height:1.55">' + detail + '</div>'
+        + '<div style="font-size:12px;color:var(--muted);line-height:1.55">' + detail + '</div>'
         + (action || "") + '</div></div>');
     }
 
@@ -7992,7 +8007,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmDamagedSave = function () { var a = document.createElement("a"), u = URL.createObjectURL(new Blob([localStorage.getItem("gm_quarantine") || "{}"], { type: "application/json" })); a.href = u; a.download = "guiding-map-damaged-copy.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); };
   function bkOpt(fn, label, why) {
     return '<div style="padding:8px 0;border-bottom:1px solid var(--border)"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="' + fn + '">' + label + '</button>'
-      + '<div style="font-size:11.5px;color:var(--muted);margin-top:4px">' + why + '</div></div>';
+      + '<div style="font-size:12px;color:var(--muted);margin-top:4px">' + why + '</div></div>';
   }
 
 
@@ -8112,7 +8127,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var guess = "";
       if (r[2].indexOf("lakh") >= 0 && v > 10000) guess = " Did you type rupees? \u20b9" + v.toLocaleString("en-IN") + " is \u20b9" + (v / 100000).toFixed(2) + " lakh.";
       if (r[2].indexOf("per month") >= 0 && v < 1000 && v > 0) guess = " Did you type lakh? \u20b9" + v + " lakh is \u20b9" + (v * 100000).toLocaleString("en-IN") + " per month.";
-      return '<div style="font-size:11px;color:var(--amber);line-height:1.5;margin:-6px 0 8px">'
+      return '<div style="font-size:12px;color:var(--amber);line-height:1.5;margin:-6px 0 8px">'
         + "That reads as " + v.toLocaleString("en-IN") + " " + r[2] + ", which is outside the usual range." + guess + '</div>';
     }
     return "";
@@ -8137,7 +8152,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   function exampleBadge(field) {
     return isExample(field)
-      ? '<span style="background:var(--amberBg);color:var(--amber);border:1px solid var(--amber);border-radius:5px;padding:0 5px;font-size:9.5px;font-weight:800;letter-spacing:.4px;margin-left:6px;vertical-align:middle">EXAMPLE</span>'
+      ? '<span style="background:var(--amberBg);color:var(--amber);border:1px solid var(--amber);border-radius:5px;padding:0 5px;font-size:12px;font-weight:800;letter-spacing:.4px;margin-left:6px;vertical-align:middle">EXAMPLE</span>'
       : "";
   }
   function exampleCount() {
@@ -8276,7 +8291,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
     var f = _gmWalk.list[_gmWalk.i], n = _gmWalk.i + 1, total = _gmWalk.list.length;
     var type = f.kind === "date" ? "date" : f.kind === "text" ? "text" : "number";
-    return '<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">Fill the rest \u00b7 ' + n + ' of ' + total + '</div>'
+    return '<div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">Fill the rest \u00b7 ' + n + ' of ' + total + '</div>'
       + '<div style="font-weight:800;font-size:16px;line-height:1.35;margin-bottom:4px;color:var(--text)">' + esc(f.label) + '</div>'
       + '<div style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:10px">Unlocks ' + esc(f.unlocks) + '.</div>'
       + '<input id="gmWalkIn" type="' + type + '"' + (type === "number" ? ' inputmode="decimal" step="any"' : "") + ' autocomplete="off" style="font-size:16px">'
@@ -8368,7 +8383,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var settled = gmFactDone(f) && !gmFactMissing(f);   // a real value, confirmed: ask "still right?" rather than for it again
     var body;
     if (!settled) {
-      body = '<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">One thing to make this yours</div>'
+      body = '<div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">One thing to make this yours</div>'
         + '<div style="font-weight:800;font-size:16px;line-height:1.35;margin-bottom:4px;color:var(--text)">' + esc(f.label) + '</div>'
         + '<div style="font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:10px">Unlocks ' + esc(f.unlocks) + '.</div>'
         + input
@@ -8377,7 +8392,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<button type="button" id="gmFactLater" class="sx-b-tone" data-gm="gmFactLater">Not now</button>'
         + '</div>';
     } else {
-      body = '<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">Still right?</div>'
+      body = '<div style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px">Still right?</div>'
         + '<div style="font-weight:800;font-size:16px;line-height:1.35;margin-bottom:4px;color:var(--text)">' + esc(f.label) + '</div>'
         + '<div id="gmFactStill"><div style="font-size:18px;font-weight:800;color:var(--text);margin-bottom:10px">Still ' + esc(gmFactValue(f)) + '?</div>'
         + '<div style="display:flex;gap:8px">'
@@ -8462,11 +8477,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       h += '<div style="flex:1;text-align:center">'
         + '<div style="height:4px;border-radius:2px;background:var(--border);overflow:hidden">'
         + '<div style="height:100%;width:' + v + '%;background:' + col + '"></div></div>'
-        + '<div style="font-size:11.5px;color:var(--muted);margin-top:4px">strength ' + v + '% \u00b7 '
+        + '<div style="font-size:12px;color:var(--muted);margin-top:4px">strength ' + v + '% \u00b7 '
         + (left ? left + " guilt-free miss" + (left > 1 ? "es" : "") + " left" : "budget used \u2014 today the floor is enough") + '</div></div>';
     });
     return h + '</div>'
-      + '<div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.45">Strength is a 20-day weighted average \u2014 one miss barely moves it, which is what the habit research actually shows. Two misses a month are budgeted on purpose; perfection is not the system.</div>';
+      + '<div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.45">Strength is a 20-day weighted average \u2014 one miss barely moves it, which is what the habit research actually shows. Two misses a month are budgeted on purpose; perfection is not the system.</div>';
   }
 
   /* ── 38. Drift alarms — speak only on a threshold cross ─────────── */
@@ -8500,7 +8515,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + treeHTML("fixed", "Diagnose it \u2014 exactly one branch is the cause"));
     if (!msgs.length) return "";
     return '<div style="background:var(--amberBg);border:1.5px solid var(--amber);border-radius:12px;padding:12px;margin-bottom:12px">'
-      + '<div style="font-weight:800;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--amber)">\u2696 Drift detected</div>'
+      + '<div style="font-weight:800;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--amber)">\u2696 Drift detected</div>'
       + msgs.map(function (m) { return '<div style="font-size:12px;line-height:1.65;margin-top:6px;color:var(--text)">' + m + '</div>'; }).join("")
       + '</div>';
   }
@@ -8519,7 +8534,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     for (var i = 0; i < q.length; i++) {
       if (q[i].due <= today && q[i].txt) {
         return '<div style="background:var(--card);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:12px">'
-          + '<div style="font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:800">\u21ba Lesson from ' + esc(gmShortDay(q[i].d)) + ' \u2014 still true?</div>'
+          + '<div style="font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:800">\u21ba Lesson from ' + esc(gmShortDay(q[i].d)) + ' \u2014 still true?</div>'
           + '<div style="font-size:12.5px;line-height:1.6;margin:7px 0;color:var(--text)">\u201c' + esc(q[i].txt) + '\u201d</div>'
           + '<div style="display:flex;gap:8px"><button class="btn-sm" style="flex:1;background:var(--gold);color:#0d1f35" onclick="gmResAns(' + i + ',true)">Still holds</button>'
           + '<button class="btn-sm" style="flex:1;background:var(--cardAlt);color:var(--text)" onclick="gmResAns(' + i + ',false)">Needs revisiting</button></div></div>';
@@ -8640,17 +8655,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function scqaHTML() {
     var x = scqa();
     function blk(lbl, body, tone) {
-      return '<div style="margin-top:7px"><span style="font-size:9px;letter-spacing:.7px;text-transform:uppercase;font-weight:800;color:'
+      return '<div style="margin-top:7px"><span style="font-size:12px;letter-spacing:.7px;text-transform:uppercase;font-weight:800;color:'
         + (tone || "var(--muted)") + '">' + lbl + '</span>'
-        + '<div style="font-size:11.5px;line-height:1.6;color:var(--text)">' + body + '</div></div>';
+        + '<div style="font-size:12px;line-height:1.6;color:var(--text)">' + body + '</div></div>';
     }
     return '<div style="background:rgba(138,180,248,.12);border-radius:8px;padding:9px 11px;margin-top:8px">'
-      + '<div style="font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:800">Auto-draft \u00b7 answer-first (Minto)</div>'
+      + '<div style="font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:800">Auto-draft \u00b7 answer-first (Minto)</div>'
       + blk("Situation", x.s.map(esc).join(" "))
       + (x.c.length ? blk("Complication", x.c.map(esc).join(" "), "var(--amber)") : "")
       + blk("Question", esc(x.q))
       + blk("Answer", "<b>" + esc(x.a) + "</b>", "var(--gold)")
-      + '<div style="font-size:9.5px;color:var(--muted);margin-top:6px">Confirm or overwrite the Answer \u2014 that line is the week\u2019s decision, not a summary of it.</div></div>';
+      + '<div style="font-size:12px;color:var(--muted);margin-top:6px">Confirm or overwrite the Answer \u2014 that line is the week\u2019s decision, not a summary of it.</div></div>';
   }
 
   /* ── 45. Issue tree — a drift alarm that decomposes itself ─────────
@@ -8670,8 +8685,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   function treeHTML(k, title) {
     var b = TREES[k]; if (!b) return "";
-    return '<details style="margin-top:7px"><summary style="cursor:pointer;font-size:11px;font-weight:800;color:var(--amber)">'
-      + esc(title) + '</summary><div style="font-size:11px;line-height:1.7;margin-top:5px;color:var(--text)">'
+    return '<details style="margin-top:7px"><summary style="cursor:pointer;font-size:12px;font-weight:800;color:var(--amber)">'
+      + esc(title) + '</summary><div style="font-size:12px;line-height:1.7;margin-top:5px;color:var(--text)">'
       + b.map(function (x) { return "\u2014 " + esc(x); }).join("<br>")
       + '<div style="color:var(--muted);margin-top:5px">Mutually exclusive, collectively exhaustive \u2014 exactly one of these is the cause. Eliminate downward, do not guess.</div></div></details>';
   }
@@ -8721,7 +8736,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var x = HORIZON[item]; if (!x) return "";
     var c = x[0] === "H1" ? "var(--green)" : x[0] === "H2" ? "var(--gold)" : "var(--amber)";
     var label = x[0] === "H1" ? "Now" : x[0] === "H2" ? "1-2 years" : "3-5 years";
-    return ' <span title="' + esc(x[1]) + '" style="font-size:9px;font-weight:800;color:' + c + ';border:1px solid ' + c + ';border-radius:4px;padding:0 4px">' + label + '</span>';
+    return ' <span title="' + esc(x[1]) + '" style="font-size:12px;font-weight:800;color:' + c + ';border:1px solid ' + c + ';border-radius:4px;padding:0 4px">' + label + '</span>';
   }
 
   /* ── 48. Which tool for which question ─────────────────────────────
@@ -8742,8 +8757,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     TOOLKIT.forEach(function (t) {
       h += '<div style="padding:7px 0;border-bottom:1px solid var(--border)">'
         + '<div style="font-size:12px;font-weight:800;color:var(--text)">' + esc(t[0]) + '</div>'
-        + '<div style="font-size:11px;color:var(--gold);font-weight:700;margin-top:1px">' + esc(t[1]) + '</div>'
-        + '<div style="font-size:11px;color:var(--muted);line-height:1.55;margin-top:2px">' + esc(t[2]) + '</div></div>';
+        + '<div style="font-size:12px;color:var(--gold);font-weight:700;margin-top:1px">' + esc(t[1]) + '</div>'
+        + '<div style="font-size:12px;color:var(--muted);line-height:1.55;margin-top:2px">' + esc(t[2]) + '</div></div>';
     });
     return h + '</div>';
   }
@@ -9546,7 +9561,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function guidesHTML() {
     var h = '<div class="section active">';
     h += heroHTML(GUIDES.length, "how-tos", "Plain steps for every instruction in the map", "");
-    h += '<input placeholder="Search guides… (e.g. breathing, band, password)" aria-label="Search guides" oninput="gmGuideFilter(this.value)" '
+    h += '<input placeholder="Search: breathing, password…" aria-label="Search guides" oninput="gmGuideFilter(this.value)" '
       + 'style="width:100%;min-height:44px;margin:0 0 10px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--ink)">';
     h += '<div class="cat-t">Guides — how to actually do it</div>';
     h += howHTML('Every instruction in the map, explained in plain steps with a visual where it helps — so you act now instead of researching. No internet needed.');
@@ -9811,6 +9826,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // The status sits above the action that works now (kz1-ask-without-laptop, 2026-12-15): until a model is known to answer, the tab
     // opens in its no-laptop layout, so the first tap always works; gmAskPing then switches Send on.
     h += '<div id="askStatus" class="info" role="status" style="margin-top:10px;display:flex;align-items:center;gap:7px">' + askStatusHTML("muted", ASK_SAY.checking) + '</div>';
+    // A machine this device knows: its own Chat, one tap away. A visit always works; a call from this page the gateway refuses on purpose.
+    var own = gmMachine(); if (own && own !== location.origin) h += '<a class="btn btn-p" id="askOwn" style="display:block;text-align:center;text-decoration:none;margin:10px 0 4px" rel="noopener" href="' + esc(own) + ':10000/">Open your own AI</a>';
 
     // Everything but the question waits under two lines (2026-12-10): More tools (the decision tool, the scan, recent
     // questions) and Connection. Inside More each tool is open, so every action is two taps away at most.
@@ -9823,7 +9840,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<details class="gm-intel-own" style="margin-top:10px"><summary>I have my own list</summary><div style="margin-top:8px">'
       + '<div class="info">Paste the top items you collected (Reddit Top/All-time, best-sellers, top videos) — one per line, best first. Get what the crowd agrees on. On-device.</div>'
       + '<textarea id="intelItems" placeholder="e.g.\nPassed CCSP! Pete Zerger videos + LEARNZAPP\nCCSP: Pete Zerger + LEARNZAPP, Sybex for depth" style="width:100%;min-height:60px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit"></textarea>'
-      + '<input id="intelVocab" placeholder="Names you saw repeating (comma-separated) — optional" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit">'
+      + '<input id="intelVocab" placeholder="Names that repeated (optional)" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid var(--line,#999);border-radius:10px;background:transparent;color:inherit">'
       + '<button class="btn btn-s" data-gm="gmIntelGo" style="margin-top:8px">Find the consensus</button><div id="intelOut" style="margin-top:8px"></div></div></details>'
       + '</div></div>';
     h += '<div id="askGuardCard" class="gm-ask-tool"><h4>Check before you share</h4><div style="margin-top:8px">'
@@ -9832,7 +9849,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<button class="btn btn-s" data-gm="gmGuardScan" style="margin-top:8px">Scan locally</button><div id="guardOut" style="margin-top:8px"></div></div></div>';
     // On a phone with no laptop the set-up shrinks to one quiet line; the on-device tools above lead (owner 2026-12-02); the Connection fold below.
     h += '<div id="askOff" style="display:none;margin-top:12px">'
-      + '<button type="button" class="gm-quiet" data-gm="gmAskShowConn">Have a SecuRAX laptop? Set up once</button></div>';
+      + '<button type="button" class="gm-quiet" data-gm="gmAskShowConn">Have a SecuRAX laptop? Set up once</button>' + '</div>';
     h += askHistHTML() + '</div></details>';
     h += '<details class="sx-fold gm-ask-more" id="askConn"><summary class="sx-row"><div><b>Connection (set once)</b></div><span class="sx-val">' + SXI.chev + '</span></summary><div class="gm-ask-in">';
     if (!HOSTED_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary>⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
@@ -9908,7 +9925,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var rest = all.filter(function (a) { return ASK_TOP.indexOf(a.k) < 0; });
     var pick = function (a) {
       var cl = askAgent === a.k ? "gm-ask-pick on" : "gm-ask-pick";
-      return '<button type="button" class="' + cl + '" data-k="' + a.k + '" aria-pressed="' + (askAgent === a.k) + '" style="display:block;width:100%;text-align:left;min-height:44px;margin:2px 0;padding:0 12px;border:0;border-radius:12px;background:' + (askAgent === a.k ? 'var(--sx-sel-bg)' : 'transparent') + ';color:' + (askAgent === a.k ? 'var(--sx-sel-ink)' : 'inherit') + ';font:inherit;font-size:14px;cursor:pointer" onclick="gmAskSet(\'' + a.k + '\');gmClose()">' + esc(a.n) + '</button>';
+      return '<button type="button" class="' + cl + '" data-k="' + a.k + '" aria-pressed="' + (askAgent === a.k) + '" style="display:block;width:100%;text-align:left;min-height:44px;margin:2px 0;padding:0 12px;border:0;border-radius:12px;background:' + (askAgent === a.k ? 'var(--sx-sel-bg)' : 'transparent') + ';color:' + (askAgent === a.k ? 'var(--text)' : 'inherit') + ';font:inherit;font-size:14px;cursor:pointer" onclick="gmAskSet(\'' + a.k + '\');gmClose()">' + esc(a.n) + '</button>';
     };
     h += top.map(pick).join("");
     // A folded advisor that is already chosen opens the fold, so the choice is always in sight.
@@ -9992,7 +10009,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       .catch(function () {
         done = true;
         window.gmAskReach(false);
-        el.innerHTML = askStatusHTML("muted", ASK_SAY.off);
+        el.innerHTML = askStatusHTML("muted", document.getElementById("askOwn") ? "Your own AI opens on your machine. These work right here:" : ASK_SAY.off);
       });
   };
   // An Ask error as an alert (premium.alerts): what happened as the title, why and the next step as the body.
@@ -10332,7 +10349,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "#gmMoreSheet .gm-more-rest summary{cursor:pointer;font-weight:800;font-size:12.5px;padding:10px 4px;min-height:44px;display:flex;align-items:center;color:var(--muted)}"
       + "#gmMoreSheet .gm-more-all summary{cursor:pointer;font-weight:800;font-size:13px;padding:10px 4px;min-height:44px;display:flex;align-items:center}"
       + "#gmMoreSheet .gm-more-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}"
-      + "#gmMoreSheet .sh button .gm-new{display:block;font-size:9px;font-weight:700;color:var(--muted);margin-top:2px}"
+      + "#gmMoreSheet .sh button .gm-new{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}"
       + "#gmMoreSheet .sh button .gi{display:flex;justify-content:center;margin-bottom:5px;color:var(--text)}"
       + "html[data-theme=dark] #gmMoreSheet .sh button .gi{color:var(--gold)}"
       + "#gmVitals.gm-inline{position:static;box-shadow:none;border:0;background:none;padding:0 0 10px}"
@@ -10678,13 +10695,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     function step() {
       if (i >= QUICK.length) { gmClose(); quickApply(ans); return; }
       var q = QUICK[i];
-      gmDlg('<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Question ' + (i + 1) + ' of ' + QUICK.length + '</div>'
+      gmDlg('<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Question ' + (i + 1) + ' of ' + QUICK.length + '</div>'
         + '<div style="font-weight:800;font-size:17px;margin:6px 0 12px">' + q.q + '</div>'
         + ((q.k === "sav" || q.k === "nw") && window.gmShotPick ? '<button type="button" class="btn-sm gm-shot-btn" id="gmQshot" style="width:100%;min-height:48px;margin-bottom:10px;background:var(--sx-sel-bg);color:var(--text);font-size:14px">Fill it from a screenshot of INDmoney, Kuvera or your bank</button>' : "")
         + (q.taps && (!q.inr || !window.P || !P.cur || P.cur === "INR") ? '<div class="gm-qtaps">' + q.taps.map(function (t) { return '<button type="button" class="gm-qtap" data-v="' + t[1] + '">' + t[0] + '</button>'; }).join("") + '</div>'
-          + '<div style="font-size:11.5px;color:var(--muted);margin:10px 0 4px">Tap the closest. Rough is fine; change it any time. Or type the exact number:</div>' : "")
+          + '<div style="font-size:12px;color:var(--muted);margin:10px 0 4px">Tap the closest. Rough is fine; change it any time. Or type the exact number:</div>' : "")
         + '<input id="gmQin" inputmode="decimal" placeholder="' + q.ph + '" style="font-size:18px">'
-        + '<div style="font-size:11px;color:var(--muted);margin:6px 0 12px">' + q.unit + '</div>'
+        + '<div style="font-size:12px;color:var(--muted);margin:6px 0 12px">' + q.unit + '</div>'
         + '<div style="display:flex;gap:8px"><button class="btn-sm" id="gmQok" style="flex:1;background:var(--gold);color:#0d1f35;font-weight:800;padding:10px">Next</button>'
         + '<button class="btn-sm" id="gmQskip" style="background:var(--cardAlt);color:var(--muted);padding:10px 14px">Skip</button></div>');
       var inp = document.getElementById("gmQin");
@@ -10736,17 +10753,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var en = G("gm_energy", {})[dayK(0)] || 0, note = G("gm_notes", {})[dayK(0)];
     h += '<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin:-4px 0 14px">';
     if (rest.length) {
-      h += '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:7px">Also today (tap)</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
+      h += '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:7px">Also today (tap)</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
       rest.forEach(function (r) {
         var on = done.indexOf(r[0].id) >= 0;
         h += '<button class="gm-tap gm-also' + (on ? " on" : "") + '" aria-pressed="' + on + '" onclick="tgHabit(' + r[1] + ')"><span class="gm-also-t" aria-hidden="true">' + (on ? "\u2713" : "") + '</span>' + esc(r[0].icon + " " + r[0].name) + '</button>';
       });
       h += '</div>';
     }
-    h += '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:11px 0 7px">Energy today (optional)</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="ws-taps gm-scale gm-energy">';
+    h += '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:11px 0 7px">Energy today (optional)</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="ws-taps gm-scale gm-energy">';
     for (var n = 1; n <= 5; n++) h += '<button class="ws-tap gm-key' + (en === n ? " on" : "") + '" aria-pressed="' + (en === n) + '" aria-label="energy ' + n + ' of 5" data-gm="gmEnergyTap" data-arg="' + n + '">' + n + '</button>';
-    h += '</div><span style="font-size:11.5px;color:var(--muted);margin-left:4px;cursor:pointer;text-decoration:underline" data-gm="gmNote">' + (note ? "edit note" : "+ note") + '</span></div>'
-      + (note ? '<div style="font-size:11.5px;color:var(--muted);margin-top:7px;font-style:italic">“' + esc(note) + '”</div>' : '')
+    h += '</div><span style="font-size:12px;color:var(--muted);margin-left:4px;cursor:pointer;text-decoration:underline" data-gm="gmNote">' + (note ? "edit note" : "+ note") + '</span></div>'
+      + (note ? '<div style="font-size:12px;color:var(--muted);margin-top:7px;font-style:italic">“' + esc(note) + '”</div>' : '')
       + '</div>';
     return h;
   }
@@ -10758,7 +10775,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var due = dueRituals(), broken = noHabits ? [] : brokenHabits(), qd = quarterDue(), cd = careerDueHTML();
     if (!due.length && !broken.length && !qd && !cd) return "";
     var h = '<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px">'
-      + '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:6px">Due now</div>';
+      + '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:6px">Due now</div>';
     if (qd) h += '<div style="display:flex;align-items:center;gap:8px;margin:7px 0"><div style="flex:1;font-size:12.5px;color:var(--text)">\u23f1 <b>Quarterly check-in</b> <span style="color:var(--muted)">\u00b7 5 min, all taps</span></div>'
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmQuarter">Start</button></div>';
     h += cd;
@@ -10818,13 +10835,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function insightHTML() {
     var ws = weekSummary(), rv = G("gm_week_review", {})[weekKey()];
     var h = '<div style="background:var(--card);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:14px;padding:13px;margin-bottom:14px">'
-      + '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px">This week, worked out for you</div>';
+      + '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px">This week, worked out for you</div>';
     (rv && rv.here ? ws.lines.slice(0, 1) : ws.lines).concat(lmWeekLine() || []).forEach(function (t) { h += '<div style="font-size:12.5px;color:var(--text);line-height:1.6">• ' + esc(t) + '</div>'; });
     if (rv) h += '<div style="font-size:12.5px;color:' + (rv.err ? "var(--muted)" : "var(--text)") + ';line-height:1.65;margin-top:9px;white-space:pre-wrap">' + esc(rv.text) + '</div>';
     h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmWeekReview">' + (rv && !rv.err ? "Review again" : "Review my week") + '</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmCalmInsights">' + (_calmAllInsights ? "Hide other insights" : "Other insights") + '</button></div>'
-      + '<div style="font-size:10.5px;color:var(--muted);margin-top:7px">' + (rv && rv.here && rv.why ? "Worked out on this device: your estate AI is not reachable just now." : !askGw() ? "Worked out on this device; nothing is sent to anyone." : "Written by YOUR own estate gateway (rails on); notes containing ID numbers are never sent.") + '</div>';
+      + '<div style="font-size:12px;color:var(--muted);margin-top:7px">' + (rv && rv.here && rv.why ? "Worked out on this device: your estate AI is not reachable just now." : !askGw() ? "Worked out on this device; nothing is sent to anyone." : "Written by YOUR own estate gateway (rails on); notes containing ID numbers are never sent.") + '</div>';
     return h + '</div>';
   }
 
@@ -10832,7 +10849,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var _feed = null, _feedTried = false;
   function feedLoad() {
     if (_feedTried) return; _feedTried = true;
-    if (!/^https?:/.test(location.protocol) || typeof fetch !== "function") { _feed = G("gm_estate_feed", null); return; }
+    if (!/^https?:/.test(location.protocol) || typeof fetch !== "function" || gmStatic()) { _feed = G("gm_estate_feed", null); return; }
     fetch("/portal/estate-feed.json", { cache: "no-cache" })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) { if (j && Array.isArray(j.items)) { _feed = j; S_("gm_estate_feed", j); renderAll(); } })
@@ -10843,11 +10860,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var f = _feed;
     if (!f || !f.items || !f.items.length) return "";
     var h = '<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:14px">'
-      + '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:5px">From your estate · ' + esc(f.generated ? gmShortDay(String(f.generated)) : "") + '</div>';
+      + '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:5px">From your estate · ' + esc(f.generated ? gmShortDay(String(f.generated)) : "") + '</div>';
     f.items.slice(0, 4).forEach(function (it) {
       var col = it.level === "act" ? "var(--amber)" : it.level === "ok" ? "var(--green)" : "var(--text)";
       h += '<div style="font-size:12.5px;line-height:1.6;margin:5px 0;color:' + col + '">' + esc(it.icon || "•") + ' ' + esc(it.text)
-        + (it.cmd ? ' <span style="color:var(--muted);font-family:monospace;font-size:11px">' + esc(it.cmd) + '</span>' : '') + '</div>';
+        + (it.cmd ? ' <span style="color:var(--muted);font-family:monospace;font-size:12px">' + esc(it.cmd) + '</span>' : '') + '</div>';
     });
     return h + '</div>';
   }
@@ -10858,12 +10875,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var f = _feed;
     if (!f || !Array.isArray(f.wins) || !f.wins.length) return "";
     var h = '<div class="road-col reveal" style="border-left:3px solid var(--green);margin-bottom:14px">'
-      + '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--green);font-weight:800;margin-bottom:7px">🛡 This week your estate had your back</div>';
+      + '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--green);font-weight:800;margin-bottom:7px">🛡 This week your estate had your back</div>';
     f.wins.slice(0, 4).forEach(function (it, i) {
       h += '<div class="reveal" style="font-size:12.5px;line-height:1.55;margin:6px 0;color:var(--text);animation-delay:' + (80 + i * 70) + 'ms">'
         + esc(it.icon || "✔") + ' ' + esc(it.text) + '</div>';
     });
-    return h + '<div style="font-size:10.5px;color:var(--muted);margin-top:7px">Only things that really happened · '
+    return h + '<div style="font-size:12px;color:var(--muted);margin-top:7px">Only things that really happened · '
       + '<span style="font-family:monospace">./securax progress</span></div></div>';
   }
 
@@ -10875,9 +10892,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var open = G("gm_more_today", false) === true;
     return '<div class="section active">' + greetHTML() + gmThoughtHTML() + gmNextFactHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + (window.gmStillWorthLine ? gmStillWorthLine() : "") + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
       + (more.replace(/<[^>]*>/g, "").trim() ? '<details class="road-col gm-more-today"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)">'
-        + '<summary style="cursor:pointer;font-weight:800;font-size:13px">More today <span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 what is due, your week, calendar, estate</span></summary>'
+        + '<summary style="cursor:pointer;font-weight:800;font-size:13px">More today <span style="font-weight:500;color:var(--muted);font-size:12px">\u00b7 what is due, your week, calendar, estate</span></summary>'
         + '<div style="margin-top:10px">' + more + '</div></details>' : "")
-      + '<div style="text-align:center;margin:6px 0 4px"><span style="font-size:11.5px;color:var(--muted);cursor:pointer;text-decoration:underline" onclick="gmCalm(false)">Show everything (all tabs, all cards)</span></div></div>';
+      + '<div style="text-align:center;margin:6px 0 4px"><span style="font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline" onclick="gmCalm(false)">Show everything (all tabs, all cards)</span></div></div>';
   }
   /* ── Unsaved days, said honestly on Today (queue experience-v3, fix 1): the age of the last backup belongs on the
      screen a person opens every day, not only inside Ops. Real data only: example numbers are nobody's to lose. Amber,
@@ -10965,7 +10982,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (on) calmTabs();
     else if (!document.getElementById("gmCalmBack") && document.getElementById("dash")) {
       var b = document.createElement("div"); b.id = "gmCalmBack";
-      b.style.cssText = "text-align:center;margin:8px 0;font-size:11.5px";
+      b.style.cssText = "text-align:center;margin:8px 0;font-size:12px";
       b.innerHTML = '<span style="color:var(--muted);cursor:pointer;text-decoration:underline" onclick="gmCalm(true)">Back to Calm mode (one screen)</span>';
       var sec = document.getElementById("sections"); if (sec) sec.parentNode.insertBefore(b, sec);
     }
@@ -11031,7 +11048,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   function okrAvg(o) { return o.krs.length ? o.krs.reduce(function (s, k) { return s + (+k.v || 0); }, 0) / o.krs.length : 0; }
   function qDlg(step, total, title, body, extra) {
-    gmDlg('<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Quarterly check-in \u00b7 step ' + step + ' of ' + total + '</div>'
+    gmDlg('<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Quarterly check-in \u00b7 step ' + step + ' of ' + total + '</div>'
       + '<div style="font-weight:800;font-size:15.5px;margin:6px 0 10px;line-height:1.45">' + title + '</div>' + body
       + '<div style="display:flex;gap:8px;margin-top:12px">' + (extra || "") + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:9px 12px" onclick="gmClose()">Stop (progress is saved)</button></div>');
   }
@@ -11066,7 +11083,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var b = '<div style="font-size:12px;color:var(--muted);margin-bottom:8px">Picked from your lowest scores. Tap up to 3; each comes with two measurable results.</div><div style="display:flex;flex-direction:column;gap:8px">';
       sug.forEach(function (x, i) {
         b += '<button class="gm-tap" style="justify-content:flex-start;text-align:left;padding:9px 12px;line-height:1.4;flex-direction:column;align-items:flex-start" data-i="' + i + '"><span>' + esc(x.o) + '</span>'
-          + '<span style="font-weight:500;font-size:11px;opacity:.8">' + esc(x.why) + ' \u00b7 ' + esc(x.krs.join(" \u00b7 ")) + '</span></button>';
+          + '<span style="font-weight:500;font-size:12px;opacity:.8">' + esc(x.why) + ' \u00b7 ' + esc(x.krs.join(" \u00b7 ")) + '</span></button>';
       });
       qDlg(3, total, "Your goals for this quarter", b + '</div>', '<button class="btn-sm" id="gmQfin" style="flex:1;background:var(--gold);color:#0d1f35;font-weight:800;padding:10px">Save my quarter</button>');
       [].forEach.call(document.querySelectorAll("#gmOverlay [data-i]"), function (el) {
@@ -11106,7 +11123,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (due ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmQuarter">Start</button>' : '')
       + (n && tab === "okr" ? '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmQuarter({gradeOnly:true})">Update progress (taps)</button>' : '')
       + (due ? '' : '<a href="#" class="gm-inl" style="font-size:12.5px" onclick="gmQuarter();return false">Redo</a>')
-      + '<a href="#" class="gm-inl" style="font-size:12.5px" onclick="gmCalendar(\'rhythm\');return false">Add to calendar</a></div></div>';
+      + '<a href="#" class="gm-inl" style="font-size:14px;color:var(--text);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px" onclick="gmCalendar(\'rhythm\');return false">Add to calendar</a></div></div>';
   }
 
   /* -- 2. The rhythm in your calendar: one .ics, recurring, with what to do written in each event -- */
@@ -11498,10 +11515,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var n = dlDays(e.date), late = n < 0, act = dlDone(e);
     var h = '<div style="display:flex;align-items:flex-start;gap:9px;margin:9px 0">'
       + '<div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--text);line-height:1.45">' + esc(e.name)
-      + ' <span style="display:inline-block;font-size:11px;font-weight:800;border-radius:20px;padding:1px 7px;white-space:nowrap;color:' + (late ? "var(--amber)" : "var(--muted)") + ';background:' + (late ? "var(--amberBg)" : "var(--cardAlt)") + '">' + esc(dlChip(n)) + '</span></div>'
-      + '<div style="font-size:10.5px;letter-spacing:.4px;color:var(--muted);margin-top:2px">' + esc(dlSource(e)) + '</div>';
+      + ' <span style="display:inline-block;font-size:12px;font-weight:800;border-radius:20px;padding:1px 7px;white-space:nowrap;color:' + (late ? "var(--amber)" : "var(--muted)") + ';background:' + (late ? "var(--amberBg)" : "var(--cardAlt)") + '">' + esc(dlChip(n)) + '</span></div>'
+      + '<div style="font-size:12px;letter-spacing:.4px;color:var(--muted);margin-top:2px">' + esc(dlSource(e)) + '</div>';
     if (move && late) {
-      h += '<div style="font-size:11.5px;color:var(--amber);margin-top:5px">Late. Pick a new date or let it go.</div>'
+      h += '<div style="font-size:12px;color:var(--amber);margin-top:5px">Late. Pick a new date or let it go.</div>'
         + '<input type="date" value="' + esc(e.date) + '" aria-label="Move ' + esc(e.name) + '" onchange="gmDeadlineMove(\'' + e.uid + '\',this.value)" style="margin-top:5px;max-width:170px">';
     }
     h += '</div>';
@@ -11512,11 +11529,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var open = datedItems().filter(function (e) { return !e.done; })
       .sort(function (p, q) { return p.date < q.date ? -1 : p.date > q.date ? 1 : (p.name < q.name ? -1 : 1); });
     var h = '<div class="section active">';
-    if (!open.length) h += heroHTML("\u2014", "", "Nothing due. Enjoy it.", "");
+    if (!open.length) return h + heroHTML("0", "due", "Nothing due. Enjoy it. Dates you add in Goals, Career and Renewals show here.", "") + "</div>";   // no button for an empty list
     else h += heroHTML(String(dlDays(open[0].date)), "days", esc(open[0].name) + " \u00b7 " + esc(open[0].date), "");
     h += '<div style="margin:2px 0 4px"><button class="btn btn-p" data-haptic="success" data-gm="gmCalendarDated">Put all of these in my calendar</button>'
-      + '<div style="font-size:11.5px;color:var(--muted);margin-top:7px">Import into the same calendar each time; changes update the same events.</div></div>';
-    if (!open.length) return h + '</div>';
+      + '<div style="font-size:12px;color:var(--muted);margin-top:7px">Import into the same calendar each time; changes update the same events.</div></div>';
     h += '<div class="road-col" style="padding:8px 12px;margin-bottom:10px">';
     open.slice(0, 3).forEach(function (e) { h += dlRow(e, true); });
     h += '</div>';
@@ -11697,7 +11713,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + (said ? esc(said) : first ? 'No children in your profile. <span style="font-weight:500;color:var(--muted)">Add a child</span>' : "Add another child") + '</summary>'
       + '<div class="f-row" style="margin-top:8px"><div><label class="f-label">First name</label><input id="gmKidN" type="text"></div><div><label class="f-label">Date of birth</label><input id="gmKidD" type="date"></div></div>'
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800;margin-top:8px" data-gm="gmKidAdd">Add</button>'
-      + '<div style="font-size:11px;color:var(--muted);margin-top:6px">Saved in your profile, the same list Setup shows. The stage plan, health-calendar items and the education-fund schedule appear automatically. Stays on this device.</div></details>';
+      + '<div style="font-size:12px;color:var(--muted);margin-top:6px">Saved in your profile, the same list Setup shows. The stage plan, health-calendar items and the education-fund schedule appear automatically. Stays on this device.</div></details>';
   }
 
 
@@ -11714,7 +11730,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (ka >= 18) return "";
     var g = gmEduGoal(ka);   // the one education goal (F20): the same figure as the Life map and the Derived panel
     return '<div style="font-size:12px;color:var(--text);margin-top:8px;line-height:1.55">\u{1F393} Education fund: about <b>' + rs(g.sip) + ' a month</b>, the same amount every month, reaches about ' + rs(g.future) + ' at 18.</div>'
-      + '<div style="font-size:10.5px;color:var(--muted)">' + (g.typed ? 'Your' : 'An example') + ' cost today of ' + rs(g.cost) + ' (edit "Degree you are planning for" in Life Map), ' + g.infl + '% a year education inflation and ' + g.ret + '% a year from equity funds, both our assumptions. A plan, not a promise.</div>';
+      + '<div style="font-size:12px;color:var(--muted)">' + (g.typed ? 'Your' : 'An example') + ' cost today of ' + rs(g.cost) + ' (edit "Degree you are planning for" in Life Map), ' + g.infl + '% a year education inflation and ' + g.ret + '% a year from equity funds, both our assumptions. A plan, not a promise.</div>';
   }
   window.kidStage = function (k) {
     var ka = age(k.dob), list = null;
@@ -11722,7 +11738,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var stages = [[2, "0-2: The 1000-day window"], [5, "3-5: Play-based learning"], [12, "6-12: Skills and character"], [17, "13-17: Direction years"], [99, "18+: Launch"]];
     var st = ""; stages.forEach(function (x) { if (!st && ka <= x[0]) st = x[1]; });
     var done = G("gm_kid_done", {}), q = qKeyNow(), h = '<div class="kid-stage"><div class="ks-t">' + esc(k.name) + ' — age ' + ka + '</div><div class="ks-s">' + st + '</div>'
-      + '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:9px 0 5px">This quarter (' + q + ')</div>';
+      + '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:9px 0 5px">This quarter (' + q + ')</div>';
     var three = "", all = list.every(function (t, i) { return !!done[k.name + "|" + q + "|" + i]; });
     list.forEach(function (t, i) {
       var key = k.name + "|" + q + "|" + i, on = !!done[key];
@@ -11735,7 +11751,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   /* -- 7. Ops in three parts: what is due (and the calendar), your connections, then advanced tools folded away -- */
   function foldHTML(title, sub, inner, open) {
     return '<details class="road-col" style="margin-top:12px"' + (open ? " open" : "") + '><summary style="cursor:pointer;font-weight:800;font-size:13px">' + title
-      + (sub ? ' <span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 ' + sub + '</span>' : '') + '</summary><div style="margin-top:10px">' + inner + '</div></details>';
+      + (sub ? ' <span style="font-weight:500;color:var(--muted);font-size:12px">\u00b7 ' + sub + '</span>' : '') + '</summary><div style="margin-top:10px">' + inner + '</div></details>';
   }
 
   /* ── 9c. Career compass (v19): a path from the person's own answers, and a job decision without betting the house ── */
@@ -12141,10 +12157,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function fld(label, path, val, unit, help) {
     return '<label style="display:block;margin:6px 0;font-size:12px;color:var(--text)">' + esc(label) + (unit ? ' <span style="color:var(--muted)">(' + unit + ')</span>' : '')
       + '<input inputmode="decimal" value="' + esc(val === undefined ? "" : val) + '" onchange="gmCarSet(\'' + path + '\',this.value)" style="display:block;width:100%;margin-top:3px;padding:8px;border-radius:9px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);font-size:13px">'
-      + (help ? '<span style="font-size:11px;color:var(--muted)">' + help + '</span>' : '') + '</label>';
+      + (help ? '<span style="font-size:12px;color:var(--muted)">' + help + '</span>' : '') + '</label>';
   }
   function box(inner, accent, cls) { return '<div' + (cls ? ' class="' + cls + '"' : '') + ' style="background:var(--card);border:1px solid ' + (accent || "var(--border)") + ';border-radius:14px;padding:12px;margin:10px 0">' + inner + '</div>'; }
-  function hd(t, s) { return '<div style="font-weight:800;font-size:14px;color:var(--text)">' + t + '</div>' + (s ? '<div style="font-size:11.5px;color:var(--muted);margin:2px 0 6px">' + s + '</div>' : ''); }
+  function hd(t, s) { return '<div style="font-weight:800;font-size:14px;color:var(--text)">' + t + '</div>' + (s ? '<div style="font-size:12px;color:var(--muted);margin:2px 0 6px">' + s + '</div>' : ''); }
   function carRow(k, v, col) { return '<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;margin:5px 0;color:var(--text)"><span>' + k + '</span><b style="color:' + (col || "var(--text)") + ';text-align:right">' + v + '</b></div>'; }
   var CAR_ST = { y: ["✓", "var(--green)"], n: ["✗", "var(--red)"], "?": ["?", "var(--amber)"] };
 
@@ -12153,7 +12169,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var IN = carIN(), vt = v.st === "reject" ? ["Reject", "var(--red)", "fails: " + v.fail.join("; ")] : v.st === "unknown" ? ["Not decidable yet", "var(--amber)", "find out: " + v.unk.join("; ")] : ["Passes every must-have", "var(--green)", "good-to-have score " + v.score + "/100"];
     var h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><input value="' + esc(o.name || "") + '" onchange="gmCarOffer(' + i + ',\'name\',this.value)" style="flex:1;font-weight:800;font-size:14px;padding:6px;border-radius:8px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text)">'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmCarDel(' + i + ')" aria-label="Remove">✕</button></div>'
-      + '<div style="margin:8px 0;padding:8px;border-radius:10px;border:1px solid ' + vt[1] + '"><b style="color:' + vt[1] + '">' + vt[0] + '</b><div style="font-size:11.5px;color:var(--text);margin-top:2px">' + esc(vt[2]) + '</div></div>';
+      + '<div style="margin:8px 0;padding:8px;border-radius:10px;border:1px solid ' + vt[1] + '"><b style="color:' + vt[1] + '">' + vt[0] + '</b><div style="font-size:12px;color:var(--text);margin-top:2px">' + esc(vt[2]) + '</div></div>';
     var inMoney = IN ? "rupees" : "your money";
     if (p.ctc) {
       if (p.abroad) h += carRow("Pay there, in " + inMoney + " each month (before rent and living costs)", rs(p.gross)) + carRow("…minus rent and extra living costs there", "\u2212" + rs(p.costs));
@@ -12180,13 +12196,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">'
       + (IN ? tog(i, "mode", o.mode === "fee", "Paid as a professional fee", "fee", "salary") + tog(i, "p44", o.p44, "44ADA (only after a CA confirms)") : "") + tog(i, "contract", o.contract, "Contract role")
       + (IN ? tog(i, "pf", o.pf, "PF inside CTC") + tog(i, "grat", o.grat, "Gratuity inside CTC") : "") + tog(i, "health", o.health, "Health cover included") + '</div></details>';
-    h += '<div style="margin-top:8px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Must-haves (tap to set)</div>';
+    h += '<div style="margin-top:8px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Must-haves (tap to set)</div>';
     gates().forEach(function (g) {
       var s = gateState(o, c, g[0]), t = CAR_ST[s], auto = g[2] === "auto";
       h += '<div ' + (auto ? '' : 'role="button" tabindex="0" onclick="gmCarGate(' + i + ',\'' + g[0] + '\')" ') + 'style="display:flex;gap:9px;align-items:center;margin:5px 0;font-size:12.5px;color:var(--text);' + (auto ? '' : 'cursor:pointer') + '">'
         + '<span class="gm-gate" style="color:' + t[1] + '">' + t[0] + '</span><span>' + esc(g[1]) + (auto ? ' <span style="color:var(--muted)">· auto</span>' : '') + '</span></div>';
     });
-    h += '<div style="margin-top:8px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Good-to-haves (1 poor … 5 great)</div>';
+    h += '<div style="margin-top:8px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Good-to-haves (1 poor … 5 great)</div>';
     goods().forEach(function (g) {
       var cur = (o.scores || {})[g[0]] || 0, b = "";
       for (var n = 1; n <= 5; n++) b += '<span class="ws-tap gm-key' + (cur === n ? " on" : "") + '" role="button" tabindex="0" aria-pressed="' + (cur === n) + '" onclick="gmCarScore(' + i + ',\'' + g[0] + '\',' + n + ')">' + n + '</span>';
@@ -12200,7 +12216,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   function tog(i, k, on, label, yes, no) {
     var val = yes ? (on ? "'" + no + "'" : "'" + yes + "'") : (on ? "false" : "true");
-    return '<span role="button" tabindex="0" class="gm-tap' + (on ? " on" : "") + '" style="min-height:32px;padding:0 10px;font-size:11.5px;font-weight:700" onclick="gmCarOffer(' + i + ',\'' + k + '\',' + val + ')">' + (on ? "✓ " : "") + esc(label) + '</span>';
+    return '<span role="button" tabindex="0" class="gm-tap' + (on ? " on" : "") + '" style="min-height:32px;padding:0 10px;font-size:12px;font-weight:700" onclick="gmCarOffer(' + i + ',\'' + k + '\',' + val + ')">' + (on ? "✓ " : "") + esc(label) + '</span>';
   }
 
 
@@ -12341,7 +12357,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   // one question at a time
   function carAskHTML(c) {
-    var w = carWho(c), q = w.at + 1, h = '<div style="font-size:11.5px;color:var(--muted)">Question ' + q + ' of 3 · all optional · stays on this device</div>';
+    var w = carWho(c), q = w.at + 1, h = '<div style="font-size:12px;color:var(--muted)">Question ' + q + ' of 3 · all optional · stays on this device</div>';
     if (q === 1) h += hd("What do you do now?", "") + CAR_KINDS.map(function (k) { return carChip("gmCarKind", k[0], k[1], w.kind === k[0]); }).join("")
       + '<details style="margin-top:4px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12.5px;color:var(--muted)">Say it in your own words first</summary>'
       + '<input id="gmCarNowW" maxlength="80" aria-label="What you do now, in your own words" placeholder="I cook in a family home" value="' + esc(w.now) + '" style="' + CAR_IN_STYLE + '"></details>';
@@ -12355,7 +12371,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return '<div role="button" tabindex="0" aria-pressed="' + on + '" onclick="gmCarGap(\'' + p[0] + '\')" style="display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer;font-size:13.5px;color:var(--text);line-height:1.4"><span class="gm-tap gm-chk' + (on ? " on" : "") + '" style="flex:none;min-width:26px;min-height:26px;border-radius:8px;font-size:12px">' + (on ? "✓" : "") + '</span><span>' + esc(p[1]) + '</span></div>';
   }
   function stepBox(label, title, body) {
-    return '<div style="margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--cardAlt)"><div style="font-size:11.5px;color:var(--muted)">' + label + '</div>'
+    return '<div style="margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--cardAlt)"><div style="font-size:12px;color:var(--muted)">' + label + '</div>'
       + '<div style="font-size:14px;font-weight:800;color:var(--text)">' + esc(title) + '</div>' + body + '</div>';
   }
   // the person's own ladder when they loaded a file; otherwise now -> next step -> after that from their answers
@@ -12375,7 +12391,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     h += hd("Your path", "") + stepBox(path[0].step, path[0].title, "")
       + stepBox(path[1].step + (w.by ? " · by " + esc(gmShortDay(pd(w.by))) : ""), path[1].title,
         (w.aim ? '<div style="font-size:12.5px;color:var(--text)">Your target: ' + esc(w.aim) + '</div>' : "")
-        + '<div style="font-size:11.5px;color:var(--muted);margin-top:4px">Ready when:</div>' + path[1].proof.map(function (p) { return proofRow(c, p); }).join(""))
+        + '<div style="font-size:12px;color:var(--muted);margin-top:4px">Ready when:</div>' + path[1].proof.map(function (p) { return proofRow(c, p); }).join(""))
       + stepBox(path[2].step, path[2].title, '<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12.5px;color:var(--muted)">Ready when…</summary>' + path[2].proof.map(function (p) { return proofRow(c, p); }).join("") + '</details>');
     if (w.at >= 3) h += '<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12.5px;color:var(--muted)">Your own target and date (optional)</summary>'
       + '<label style="font-size:12px;color:var(--text)">Target, in your words<input maxlength="120" value="' + esc(w.aim) + '" onchange="gmCarAim(\'aim\',this.value)" style="' + CAR_IN_STYLE + '"></label>'
@@ -12423,14 +12439,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + carRow(IN ? "Floor: minimum in-hand at a job with no PF, NPS or health cover" : "Floor: the least to accept at a job with no pension or health cover", rs(walk), "var(--red)")
       + (hc ? carRow(IN ? "Honest current CTC (cash, rent, perks; only what you really receive)" : "What your work is worth a year (only what you really receive)", rl(hc)) : "")
       + (hc && up ? carRow((IN ? "Target CTC" : "Your target a year") + " (+" + up + "%)", rl(hc * (1 + up / 100)), "var(--green)") : "");
-    var why = '<div style="font-size:11.5px;color:var(--muted);margin:6px 0">Never accept less than the floor. Financial independence tells you whether that is enough.</div>'
+    var why = '<div style="font-size:12px;color:var(--muted);margin:6px 0">Never accept less than the floor. Financial independence tells you whether that is enough.</div>'
       + howHTML('Compare work on the few things that decide most: never go backwards, a step up, survive the worst case. Everything is computed here, on this device.');
     if (n.plan.ok) why += carRow("Retirement at " + n.fiAge + ": the pot needed, at the prices then", rs(n.corpus))
       + '<div class="gm-car-ret">' + carRow((IN ? "SIP" : "Saving") + " needed every month from now, " + n.plan.whoSay, rs(n.sip)) + '</div>'
-      + '<div style="font-size:11.5px;color:var(--muted)">' + esc(IN ? n.plan.base : n.plan.base.replace(/your balances \([^)]*\)/, "your savings")) + '</div>'
-      + (IN ? '<details class="gm-ret-fold" style="margin-top:4px"><summary style="cursor:pointer;font-size:11.5px;color:var(--muted)">How we worked this out</summary>' + window.gmRetireHowHTML(n.plan) + '</details>' : "")
+      + '<div style="font-size:12px;color:var(--muted)">' + esc(IN ? n.plan.base : n.plan.base.replace(/your balances \([^)]*\)/, "your savings")) + '</div>'
+      + (IN ? '<details class="gm-ret-fold" style="margin-top:4px"><summary style="cursor:pointer;font-size:12px;color:var(--muted)">How we worked this out</summary>' + window.gmRetireHowHTML(n.plan) + '</details>' : "")
       + carRow("So what reaches you must be at least (spending + saving − partner\u2019s pay)", rs(n.fiInhand), cw && n.fiInhand > walk ? "var(--amber)" : "var(--green)")
-      + (cw && n.fiInhand > walk ? '<div style="font-size:11.5px;color:var(--amber)">Financial independence needs more than the floor, so use the higher number as your real walk-away.</div>' : '');
+      + (cw && n.fiInhand > walk ? '<div style="font-size:12px;color:var(--amber)">Financial independence needs more than the floor, so use the higher number as your real walk-away.</div>' : '');
     else why += '<div class="gm-car-ret" style="font-size:12px;color:var(--amber);margin-top:6px">' + esc(n.plan.say) + '</div>';
     nums += '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--text)">Why these numbers?</summary>' + why + '</details>';
     h += box(nums, null, "gm-car-nums");
@@ -12441,7 +12457,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     else {
       var rcol = n.runway >= 12 ? "var(--green)" : n.runway >= 6 ? "var(--amber)" : "var(--red)";
       // plain words with the base shown (audit F6): the same gap and months as gmRunway("me"), EMIs from the profile's loans
-      var base = function (t) { return '<div class="gm-car-base" style="font-size:11.5px;color:var(--muted);margin:-2px 0 6px">' + t + '</div>'; };
+      var base = function (t) { return '<div class="gm-car-base" style="font-size:12px;color:var(--muted);margin:-2px 0 6px">' + t + '</div>'; };
       var covered = c.done.health;
       wc += carRow("If your pay stops, the home needs each month", rs(n.gap))
         + base(rs(n.spend) + " spending" + (n.emi > 0 ? ", with " + rs(n.emi) + " of EMIs" : "") + (n.partner > 0 ? ", less " + rs(n.partner) + " that keeps coming" : ""))
@@ -12449,7 +12465,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + (n.runway >= 99 ? "" : base(rs(n.ef) + " in savings" + (IN ? " and FDs" : "") + ", at " + rs(n.gap) + " a month"))
         + carRow("No work for 6 months: cash needed", rs(n.gap * 6), n.ef >= n.gap * 6 ? "var(--green)" : "var(--red)")
         + carRow("A big medical bill with no cover from work", covered ? "covered by your own cover" : "from your savings: keep cover", covered ? "var(--green)" : "var(--red)")
-        + '<div style="font-size:11.5px;color:var(--text);margin-top:6px;line-height:1.55">Before you leave any work, have the next one agreed, or know how many months your savings last.</div>';
+        + '<div style="font-size:12px;color:var(--text);margin-top:6px;line-height:1.55">Before you leave any work, have the next one agreed, or know how many months your savings last.</div>';
     }
     h += box(wc, null, "gm-car-worst");
 
@@ -12507,7 +12523,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     pl += window.gmFold.done("car-plan", steps.length > 0 && steps.every(function (p) { return p.done; }), "The plan for a move: done", rows);
     if (datedCount("career")) pl += '<button class="btn-sm" data-haptic="success" style="margin-top:8px;background:var(--cardAlt);color:var(--text)" data-gm="gmCalendarDated" data-arg="career">Add the plan to my calendar</button>';
     h += box(pl, null, "gm-car-plan") + fileHTML(c);
-    h += '<div style="font-size:11px;color:var(--muted);margin:10px 2px;line-height:1.5">' + (IN ? "Tax: new regime FY 2026-27 slabs, ₹75,000 standard deduction, rebate to ₹12L. Fee income: 44ADA applies only to notified professions, so confirm with a CA before ticking it; GST may apply above ₹20L of fees. " : "")
+    h += '<div style="font-size:12px;color:var(--muted);margin:10px 2px;line-height:1.5">' + (IN ? "Tax: new regime FY 2026-27 slabs, ₹75,000 standard deduction, rebate to ₹12L. Fee income: 44ADA applies only to notified professions, so confirm with a CA before ticking it; GST may apply above ₹20L of fees. " : "")
       + 'This screen is a decision aid, not financial or legal advice.</div>';
     return h + '</div>';
   }
@@ -12574,16 +12590,20 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + ".gm-swipe-dot{min-height:44px;min-width:44px;padding:0 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--muted)!important;font:inherit;font-size:13px;font-weight:600;cursor:pointer}"
       + ".gm-swipe-dot.is-on{background:var(--card)!important;color:var(--text)!important;box-shadow:0 1px 2px rgba(0,0,0,.14)!important}"
       + "@media (prefers-reduced-motion:reduce){.gm-swipe{scroll-behavior:auto}}"
-      + ".flowfrom{font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap}"
+      + ".flowfrom{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}"
+      + "#sections .gm-proj{list-style:none;margin:8px 0 0;padding:0}#sections .gm-proj li{display:grid;grid-template-columns:44px 1fr;gap:4px;align-items:start;padding:4px 0;border-bottom:1px solid var(--border);line-height:1.5}#sections .gm-proj li:last-child{border-bottom:0}#sections .gm-proj li>span{padding:10px 0}#sections .gm-proj li.is-done>span{opacity:.6;text-decoration:line-through}"
+      + ".gm-proj-tick{width:44px;height:44px;border:0;background:none;color:var(--text);font-size:20px;line-height:1;cursor:pointer}"
+      + "#sections div.cat-t{display:block}#sections div.cat-t>*{vertical-align:middle}"   // a title is one sentence: its icon and its words never part on a small phone
+      + "#sections .kc .badges .cb:not(.cb-p){display:none}#sections details>summary+.gm-fix>div:first-child{display:none}"   // the same word on every card, and a heading said twice, tell nobody anything
       + ".flowlegend{margin-top:10px}.flowrow{display:flex;align-items:center;gap:9px;font-size:13px;padding:4px 0;border-top:1px solid var(--border)}"
-      + ".flowrow:first-child{border-top:0}.flowdot{width:11px;height:11px;border-radius:3px;flex:0 0 auto}.flowname{flex:1}.flowamt{color:var(--muted)}.flowpc{font-weight:800;width:42px;text-align:right}"
+      + ".flowrow:first-child{border-top:0}.flowdot{width:11px;height:11px;border-radius:3px;flex:0 0 auto}.flowname{flex:1}.flowamt{color:var(--text);font-weight:700}.flowrow{flex-wrap:wrap;row-gap:0}.flowpc{flex:0 0 100%;text-align:end;font-size:12px;color:var(--muted)}"
       + ".meter{margin:10px 0}.meter-top{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px}"
       + ".meter-val{font-weight:700}.meter-status{font-weight:800;margin-left:3px}"
       + ".meter-track{position:relative;height:11px;border-radius:7px;background:var(--bg);overflow:hidden}"
       + ".meter-band{position:absolute;top:0;bottom:0;background:var(--muted);opacity:.2}"
       + ".meter-dot{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:var(--text);transform:translate(-50%,-50%)}"
-      + ".meter-sub{font-size:11px;color:var(--muted);margin-top:1px}.meter-healthy{font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px}.meter-you[data-edge=start]{transform:none;left:-6px}.meter-you[data-edge=end]{transform:translateX(-100%);left:6px}.meter-gap{font-size:11.5px;font-weight:700;margin-top:3px}"
-      + ".meter-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}"
+      + ".meter-sub{font-size:12px;color:var(--muted);margin-top:1px}.meter-healthy{font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}.meter-you[data-edge=start]{transform:none;left:-6px}.meter-you[data-edge=end]{transform:translateX(-100%);left:6px}.meter-gap{font-size:12px;font-weight:700;margin-top:3px}"
+      + ".meter-note{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}"
       + ".reveal{animation:gmrise .5s cubic-bezier(.2,.8,.2,1) both}"
       + "@keyframes gmfade{to{opacity:1}}@keyframes gmgrowx{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes gmrise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"
       + "@media (prefers-reduced-motion:reduce){.reveal{animation:none!important;clip-path:none!important;opacity:1!important;transform:none!important}}"
@@ -12647,7 +12667,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // Verdict colours: refined, never alarm-red; a word as well as a colour, so it never depends on colour alone.
       + ".gm-num{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums lining-nums;display:inline-flex;align-items:center;gap:6px;color:var(--text)}"
       + ".gm-dot{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 18%,transparent)}"
-      + ".gm-vw{font-size:10px;font-weight:700;letter-spacing:.02em;margin-top:2px}"
+      + ".gm-vw{font-size:12px;font-weight:700;letter-spacing:.02em;margin-top:2px}"
       + ".gm-v-g{color:#0f7a5c}.gm-v-a{color:#a15c00}.gm-v-r{color:#b42318}"
       + "html[data-theme=dark] .gm-v-g{color:#34d399}html[data-theme=dark] .gm-v-a{color:#fbbf24}html[data-theme=dark] .gm-v-r{color:#fb7185}"
       // Real gold is metallic: shadow, highlight and depth, like light on a polished curve. Used sparingly.
@@ -12687,7 +12707,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + ".gm-rings text{font:600 9px var(--font-ui);fill:var(--text);letter-spacing:.02em}"
       + "html body svg.gm-rings{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-height:0!important}.gm-greet svg.gm-rings{width:80px;height:80px;flex:none;cursor:pointer;border-radius:50%}svg.gm-rings.sx-rings-on circle{visibility:hidden}"
       + ".gm-rings-info{display:grid;gap:6px;margin:-4px 0 14px}.gm-ri-row{display:flex;align-items:center;gap:12px;width:100%;text-align:start;min-height:52px;padding:8px 12px;border-radius:14px;border:1px solid var(--border);background:var(--card);color:var(--text)}"
-      + ".gm-ri-row span{flex:1;display:grid}.gm-ri-row b{font-weight:600;font-size:14px}.gm-ri-row small{font-size:12.5px;color:var(--muted)}.gm-ri-row em{font-style:normal;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text)}"
+      + ".gm-ri-row span{flex:1;display:grid}.gm-ri-row b{font-weight:600;font-size:14px}.gm-ri-row small{font-size:12.5px;color:var(--muted)}.gm-ri-row em{font-style:normal;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--text)}"
       + ".gm-ri-next{border-color:rgba(138,180,248,.7)}.gm-ri-dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(0,0,0,.06)}"
       + ".gm-ri-sunrise{background:conic-gradient(from 180deg,#e2475a,#f59e3b,#fbc94a,#e2475a)}.gm-ri-emerald{background:conic-gradient(from 180deg,#056b4f,#15b47b,#c6f6dd,#056b4f)}.gm-ri-peacock{background:conic-gradient(from 180deg,#1d4ed8,#0f9f8a,#d4af37,#1d4ed8)}"
       + "@keyframes gmsweep2{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:var(--o)}}"
@@ -12695,7 +12715,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + ".gm-closed{filter:drop-shadow(0 0 3px rgba(168,199,250,.7))}.gm-a2.gm-closed{filter:drop-shadow(0 0 3px rgba(45,212,191,.7))}.gm-a3.gm-closed{filter:drop-shadow(0 0 3px rgba(224,90,112,.7))}"
       + "@media (prefers-reduced-motion: reduce){.gm-arc{animation:none}}"
       + ".gm-kin{display:flex;justify-content:space-between;align-items:flex-start;margin:12px 4px 2px}"
-      + ".gm-kin .kd{display:flex;flex-direction:column;align-items:center;gap:4px}.gm-kin i{font-style:normal;font-size:10px;color:var(--muted);font-weight:600}"
+      + ".gm-kin .kd{display:flex;flex-direction:column;align-items:center;gap:4px}.gm-kin i{font-style:normal;font-size:13px;color:var(--text);font-weight:600}"
       + ".gm-kin .k{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}"
       + ".gm-kin .k-kept{background:var(--gold-metal);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 3px rgba(122,90,20,.3)}"
       + ".gm-kin .k-miss,.gm-kin .k-now{border:1.5px solid var(--ring-track,rgba(11,31,53,.12))}.gm-kin .k-now{border-style:dashed}"
@@ -12812,12 +12832,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + ".gm-d3 .nm{font-size:14.5px;font-weight:800;margin-top:8px;color:var(--text)}"
       + ".gm-d3 .fl{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}"
       + ".gm-d3 .foot{font-size:12.5px;color:var(--muted);margin-top:10px}"
-      + ".gm-link{background:none;border:0;padding:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}"
+      + ".gm-link{background:none;border:0;padding:0;min-height:44px;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}"
+      + "html body .gm-link{box-shadow:none!important}.kv .ku{margin-left:4px}"
+      + "@media(min-width:1024px){html body #sections .btn-p{max-width:360px}}"
       // Welcome-back hero: fixed navy→gold card (not token-driven) so its white/gold text passes AA in BOTH themes.
       + ".gm-wb{position:relative;background:linear-gradient(135deg,#0d1f35 0%,#15314f 55%,#1e4d3a 100%);background-color:#0d1f35;border:1.5px solid #8ab4f8;border-radius:18px;padding:18px 16px 16px;margin:4px 0 14px;color:#fff;box-shadow:0 6px 22px rgba(13,31,53,.28);overflow:hidden}"
       + ".gm-wb:before{content:'';position:absolute;top:-40px;right:-28px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(138,180,248,.26),transparent 70%);pointer-events:none}"
       + ".gm-wb-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}"
-      + ".gm-wb-eyebrow{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800;color:#a8c7fa}"
+      + ".gm-wb-eyebrow{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;font-weight:800;color:#a8c7fa}"
       + ".gm-wb-x{background:rgba(255,255,255,.14);border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}"
       // One brand moment in an elegant bundled serif (Instrument Serif, embedded as a data-URI @font-face in the
       // static head, so it never falls back to Times offline). Georgia is a decent universal serif if even that fails.
@@ -12868,7 +12890,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + "@keyframes gmspin{to{transform:rotate(360deg)}}"
         + ".gm-d3 .tile.on .chk{animation:gmpop 220ms cubic-bezier(.2,.8,.2,1)}@keyframes gmpop{from{transform:scale(.6)}to{transform:scale(1)}}"
         + ".gm-why ul{padding-left:20px;margin:4px 0}.gm-why{margin-top:6px;font-size:13px;color:var(--muted)}.gm-why summary{display:inline;cursor:pointer;text-decoration:underline;text-underline-offset:3px;min-height:0;padding:0}"
-        + ".gm-suggested{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--muted);border:1px solid var(--edge);border-radius:999px;padding:1px 8px;margin-right:6px}"
+        + ".gm-suggested{display:inline-block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--muted);border:1px solid var(--edge);border-radius:999px;padding:1px 8px;margin-right:6px}"
         + ".skip{position:absolute;left:-9999px;top:8px;z-index:10000;background:var(--text)!important;color:var(--bg)!important;padding:8px 16px;border-radius:999px}.skip:focus{left:16px}"
         + "html.gm-still *{animation:none!important;transition:none!important;scroll-behavior:auto!important}"
         + "@media (prefers-contrast:more){:root{--muted:#3f3c37;--border:#6f695f}html[data-theme=dark]{--muted:#d6d1c8;--border:#8f8b84}}"
@@ -12892,10 +12914,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + ".info strong,.info b{color:var(--text)}.gm-alert .t{display:flex;gap:8px;align-items:baseline;font-weight:600;font-size:15px;margin:0 0 6px;color:var(--text)}.gm-alert .ic{font-size:18px;line-height:1}.gm-alert.attention .ic{font-size:0;width:10px;height:10px;border-radius:50%;background:var(--al-attention-rim);display:inline-block;flex:0 0 auto;transform:translateY(-1px)}.gm-alert .ic{color:var(--al-attention-rim)}.gm-alert.danger .ic{color:var(--al-danger-rim)}.gm-alert.success .ic{color:var(--al-success-rim)}.gm-alert.note .ic{color:var(--muted)}"
         + ".gm-alert ul{margin:4px 0 0;padding-left:20px}.gm-alert li{margin:4px 0}.gm-alert .f{font-size:13px;color:var(--muted);margin-top:8px}"
         // The stats band on the obsidian title (full Today view): 40% white labels were 3.6:1 and dark-mode --goldL text 1.1:1.
-        + ".hs .l{color:rgba(246,243,238,.78)!important;font-size:10px!important;letter-spacing:.06em}.hs .n,.gam-lvl{color:#e2c172!important}html[data-theme=dark] .stage-t{color:#e2c172!important}"
+        + ".hs .l{color:rgba(246,243,238,.78)!important;font-size:12px!important;letter-spacing:.06em}.hs .n,.gam-lvl{color:#e2c172!important}html[data-theme=dark] .stage-t{color:#e2c172!important}"
         // Text set in the brand colour vanished in dark mode (obsidian on dark grey); in dark it reads as plain text instead.
         + "html[data-theme=dark] :is(.road-h,.h1,.stk-w b,.tab.active,.today-date,.okr-o,.mval,.cal-qt){color:var(--text)!important}"
-        + ".hab-floor{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text);border:1px solid var(--al-attention-rim);background:var(--al-attention-bg);border-radius:999px;padding:1px 8px;vertical-align:middle}"
+        + ".hab-floor{display:inline-block;margin-left:8px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text);border:1px solid var(--al-attention-rim);background:var(--al-attention-bg);border-radius:999px;padding:1px 8px;vertical-align:middle}"
         // Glass on the floating layers only (premium.material.glass): the sticky header, the tab bar, the More sheet and
         // dialogs. Solid where blur is unsupported or the person asks for less transparency.
         + "@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){"
@@ -13195,7 +13217,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     st.textContent = "#gmMineSheet{position:fixed;inset:0;z-index:9998;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,10,20,.58)}"
       + "#gmMineSheet .gm-mine-card{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:520px;max-height:calc(100vh - 16px);overflow:auto;box-shadow:0 -18px 50px rgba(0,0,0,.35)}"
       + "@media (min-width:600px){#gmMineSheet{align-items:center;padding:18px}#gmMineSheet .gm-mine-card{border-radius:20px}}"
-      + ".gm-mine-k{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}"
+      + ".gm-mine-k{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:800}"
       + ".gm-mine-h{font-size:22px;font-weight:800;line-height:1.15;margin-top:3px}"
       + ".gm-mine-p{font-size:13px;line-height:1.5;color:var(--muted);margin-top:5px}"
       + ".gm-mine-q{margin-top:14px}"
@@ -14402,6 +14424,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + row(SXI.person, "Edit profile", "", "gmClose();editProfile()")
       + row(SXI.life, "Your life", "", "gmClose();gmMineSheet()")
       + row(SXI.life, "What\u2019s on your mind?", "", "gmClose();gmMindOpen()")
+      + (gmTheatre() ? row(SXI.film, "Theatre", "", "gmGo(gmTheatre())") : "")
       + (G("gm_lm", null) ? row(SXI.gear, "Reset to normal", "order", "gmClose();gmLmReset()") : "")
       + (bkDue ? "" : row(SXI.save, "Save a copy", bkAge.replace(/^last /, ""), "gmClose();gmExportNow()"))
       + '</div>'
@@ -14514,6 +14537,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return ["Life OS " + ((b && b.label) || (document.getElementById("app_ver") || {}).textContent || "unknown build"),
       os + " · " + br + " · " + inst + " · " + window.innerWidth + "x" + window.innerHeight + " · " + (S.theme || "light") + " theme",
       "Tab: " + curTab + (typeof calmOn === "function" && calmOn() ? " (calm)" : "") + (inRecovery() ? " · recovery mode" : ""),
+      "Pages the browser stopped: " + (window.SXGuard && SXGuard.stopped().length ? SXGuard.stopped().map(function (x) { return x.page + " after " + x.after + " s"; }).join(", ") : "none") + (window.SXGuard && SXGuard.gentle ? " (opening gentler)" : ""),
       "Recent script errors: " + (GM_ERR.length ? "\n  " + GM_ERR.join("\n  ") : "none")].join("\n");
   }
   window.gmReport = function (known) {
@@ -14621,6 +14645,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return {
       note: ic('<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12.5h7M8.5 16h5"/>'),
       spend: ic('<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>'),
+      film: ic('<path d="M4 5h16v14H4z"/><path d="M10 9l5 3-5 3z"/>'),
       list: ic('<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M3.8 6.4l1.2 1.2 2-2.3M3.8 11.9l1.2 1.2 2-2.3M3.8 17.4l1.2 1.2 2-2.3"/>'),
       save: ic('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>'),
       theme: ic('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/>'),
@@ -14680,6 +14705,19 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function ovClose() { if (typeof window.gmClose === "function") window.gmClose(); }
   // Leave for another page from a pop-up (owner 2026-12-02: "All apps doesn't yield anything"): closing a pop-up steps
   // Back to undo its own history entry, and that Back cancelled the page we were going to. gmGo closes without it.
+  // The Theatre on the person's own machine (doc 139): the machine this page came from, else the first one this device was told about
+  // (the Command Center's list, same site). Opened straight away, never asked first: a browser may refuse the question, not the visit.
+  window.gmTheatre = function () {
+    if (/^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i.test(location.hostname)) return "/watch/";
+    var m = gmMachine(); return m ? m + "/watch/" : "";
+  };
+  window.gmMachine = function () {   // "https://name.network.ts.net", the machine this device knows; "" when none
+    var own = /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i, list = [], i, u;
+    if (own.test(location.hostname)) return location.origin;
+    try { list = JSON.parse(localStorage.getItem("securax-door-v1")) || []; } catch (e) { /* none told */ }
+    for (i = 0; Array.isArray(list) && i < list.length; i++) { try { u = new URL(list[i].url); if (u.protocol === "https:" && !u.port && own.test(u.hostname)) return u.origin; } catch (e) { /* not an address */ } }
+    return "";
+  };
   window.gmGo = function (url) { _ovBack = true; ovClose(); location.href = url; };   // the watcher clears _ovBack once it has seen the close
   function ovDress(o) {
     var box = o.firstElementChild; if (!box || box.querySelector(".gm-x")) return;
@@ -14691,6 +14729,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     x.addEventListener("click", ovClose);   // the keyboard (Enter, Space) and assistive tech
     if (getComputedStyle(box).position === "static") box.style.position = "relative";
     box.insertBefore(x, box.firstChild);
+    if (getComputedStyle(box).display === "block") {   // the words flow round the button and never run under it
+      var room = document.createElement("i"); room.className = "gm-x-room"; room.setAttribute("aria-hidden", "true"); box.insertBefore(room, x.nextSibling);
+    }
     try { if (!(history.state && history.state.gmOv)) history.pushState({ gmOv: 1 }, ""); } catch (e) {}
   }
   if (typeof MutationObserver === "function") {
@@ -15620,7 +15661,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // Google Keep notes, your life workbooks and documents, as the estate imported them: portal/inbox-import.json, merged once by id
   // (only when served over http/https).
   function ibImport() {
-    if (!(window.fetch && location.protocol.indexOf("http") === 0)) return;
+    if (!(window.fetch && location.protocol.indexOf("http") === 0) || gmStatic()) return;
     fetch("portal/inbox-import.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j || !j.items) return;
       if (j.papers) { try { localStorage.setItem("gm_papers", JSON.stringify(j.papers)); } catch (e) {} }
@@ -15748,7 +15789,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       h += nbFold("ibTodo", "To do", val, t);
     }
     // More: quick add with a type, scan, papers and what was let go, folded to one line.
-    var m = '<div class="ibcap"><input id="ibText" placeholder="What’s on your mind? One line is enough." onkeydown="if(event.key===\'Enter\')gmInboxCapture()" aria-label="Capture">'
+    var m = '<div class="ibcap"><input id="ibText" placeholder="One line is enough." onkeydown="if(event.key===\'Enter\')gmInboxCapture()" aria-label="Capture">'
       + '<select id="ibKind" aria-label="Kind">' + Object.keys(IB_KINDS).map(function (k) { return '<option value="' + k + '">' + IB_KINDS[k] + '</option>'; }).join("") + '</select>'
       + '<button class="btn" data-gm="gmInboxCapture">Add</button>'
       + '<button class="btn" id="ibScan" data-gm="gmScan" title="Photograph a document; the text is read on this device and dropped into the box above">Scan a document</button></div>'
@@ -15938,10 +15979,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function laterHTML(rest) {
     if (!rest.length) return "";
     return '<details class="road-col gm-later" style="margin:-6px 0 14px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + rest.length + ') '
-      + '<span style="font-weight:500;color:var(--muted);font-size:11.5px">· ranked by risk; the next one moves up when this is done</span></summary>'
+      + '<span style="font-weight:500;color:var(--muted);font-size:12px">· ranked by risk; the next one moves up when this is done</span></summary>'
       + rest.slice(0, 12).map(function (x) {
         return '<div style="display:flex;align-items:center;gap:8px;margin:8px 0"><div style="flex:1;font-size:12.5px;color:var(--text)">' + x.text
-          + '<div style="font-size:11px;color:var(--muted)">' + x.why + '</div></div>'
+          + '<div style="font-size:12px;color:var(--muted)">' + x.why + '</div></div>'
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="' + x.act + '">' + x.btn + '</button></div>';
       }).join("") + '</details>';
   }
@@ -15950,9 +15991,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (!one) return oneActionHTML();
     var h = one.stack ? oneActionHTML()
       : '<div class="gm-one" style="background:var(--card);border:1px solid rgba(138,180,248,.42);border-radius:14px;padding:15px;margin-bottom:14px">'
-        + '<div style="font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step · the biggest risk first</div>'
+        + '<div style="font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step · the biggest risk first</div>'
         + '<div style="font-size:15px;font-weight:700;line-height:1.5;margin:8px 0 4px;color:var(--text)">' + one.text + '</div>'
-        + '<div style="font-size:11.5px;color:var(--muted);line-height:1.6">' + one.why + ' Everything else waits below, folded.</div>'
+        + '<div style="font-size:12px;color:var(--muted);line-height:1.6">' + one.why + ' Everything else waits below, folded.</div>'
         + '<button class="btn btn-p" data-haptic="success" style="margin-top:10px" onclick="' + one.act + '">' + one.btn + '</button>'
         + focusBtnHTML(focusUnesc(one.text)) + '</div>';
     return h + laterHTML(c.slice(1));
@@ -16593,7 +16634,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         return '<label style="display:block;font-size:12px;margin-top:6px"><input type="checkbox" class="gmw-extra-' + who + '-' + i + '" value="' + x.id + '"'
           + (on ? " checked" : "") + "> " + esc(x.name) + "</label>";
       }).join("")
-      + '<div style="font-size:11.5px;color:var(--muted);margin:8px 0 4px">Restricted holidays (pick two):</div>'
+      + '<div style="font-size:12px;color:var(--muted);margin:8px 0 4px">Restricted holidays (pick two):</div>'
       + Object.keys(rh).sort().map(function (k) {
         return '<label style="display:inline-block;margin:0 12px 4px 0;font-size:12px"><input type="checkbox" class="gmw-rh-' + who + '-' + i + '" value="' + k + '"'
           + ((p.rh || []).indexOf(k) >= 0 ? " checked" : "") + "> " + esc(rh[k]) + ", " + gmWorkFmt(k) + "</label>";
@@ -16666,7 +16707,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var rest = wins.slice(1);
     if (!rest.length) return "";
     return '<details class="gm-later" style="margin:10px 0 14px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + rest.length + ') '
-      + '<span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 the next best windows</span></summary>'
+      + '<span style="font-weight:500;color:var(--muted);font-size:12px">\u00b7 the next best windows</span></summary>'
       + rest.map(function (x) {
         var same = x.leaveMe.length === x.leavePartner.length;
         return '<div style="font-size:12.5px;color:var(--text);margin:8px 0">' + gmWorkFmt(x.start) + " \u2013 " + gmWorkFmt(x.end)
@@ -16692,7 +16733,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
     var showPartner = w.two || (window.P && P.pdob);
     var fold = '<details class="road-col gm-work" style="margin:10px 0 14px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Your work calendars '
-      + '<span style="font-weight:500;color:var(--muted);font-size:11.5px">\u00b7 one edit here replans everything below</span></summary>'
+      + '<span style="font-weight:500;color:var(--muted);font-size:12px">\u00b7 one edit here replans everything below</span></summary>'
       + '<div style="margin-top:10px">'
       + (!window.P || !P.pdob ? '<label style="font-size:12.5px"><input type="checkbox" id="gmw_two"' + (w.two ? " checked" : "") + '> Plan for two</label>' : "")
       + gmWorkPersonHTML("me", "Me", w.me)
@@ -16796,7 +16837,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var x = src[id]; if (!x || (!sysLocal() && /India|UIDAI|IRDAI|UDGAM|APAAR|e-Shram|Aadhaar|Ayushman|DigiLocker|NPS Trust|\.gov\.in/.test(x.name))) return;
       h += "Source: " + esc(x.name) + ", checked " + esc(gmDayWords(x.checked)) + "<br>";
     });
-    return h ? '<div style="margin-top:8px;font-size:11px;color:var(--muted)">' + h + '</div>' : "";
+    return h ? '<div style="margin-top:8px;font-size:12px;color:var(--muted)">' + h + '</div>' : "";
   }
   function sysListBlock(title, list) {
     if (!list || !list.length) return "";
@@ -16849,12 +16890,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     (p.phases || []).forEach(function (ph, i) { if (first < 0 && ticks.indexOf(i) < 0) first = i; });
     var h = '<details class="road-col" style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:800;font-size:13.5px">'
       + esc(p.title) + ' <span style="font-weight:500;color:var(--muted)">\u00b7 ' + esc(sysSpokeLabel(p.spoke)) + '</span></summary>'
-      + '<ol style="margin:8px 0 0;padding-left:20px">';
+      + '<ol class="gm-proj">';
     (p.phases || []).forEach(function (ph, i) {
       var on = ticks.indexOf(i) >= 0;
-      h += '<li style="padding:3px 0;' + (on ? "opacity:.5;text-decoration:line-through" : "") + '">'
-        + '<button class="btn-sm" style="min-height:44px;margin-right:6px" data-haptic="success" onclick="gmProjTg(\'' + esc(p.id) + '\',' + i + ')">' + (on ? "\u2611" : "\u2610") + '</button>'
-        + (i === first ? '<b>Next:</b> ' : "") + esc(ph.t) + '</li>';
+      h += '<li class="' + (on ? "is-done" : "") + '">'
+        + '<button type="button" class="gm-proj-tick" aria-label="Step ' + (i + 1) + (on ? ', done' : ', not done') + '" data-haptic="success" onclick="gmProjTg(\'' + esc(p.id) + '\',' + i + ')">' + (on ? "\u2611" : "\u2610") + '</button>'
+        + '<span>' + (i === first ? '<b>Next:</b> ' : "") + esc(ph.t) + '</span></li>';
     });
     h += '</ol></details>';
     return h;
@@ -16898,7 +16939,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
     var nx = sysNextItem();
     h += '<div id="gmSysNext" style="background:var(--card);border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.05)">'
-      + '<div style="font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted);text-transform:uppercase">Next</div>';
+      + '<div style="font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--muted);text-transform:uppercase">Next</div>';
     if (nx) {
       h += '<div style="font-size:13px;margin:4px 0">' + esc(nx.it.t) + '</div>'
         + (nx.it.who ? '<div style="font-size:12px;color:var(--muted)">Ask: ' + esc(nx.it.who) + '</div>' : "")
@@ -16916,7 +16957,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       h += '<div class="cat-t">' + esc(g.label) + '</div>';
       list.forEach(function (s) { h += sysCardHTML(s, openId); });
     });
-    var projects = d.projects || [];
+    var projects = (d.projects || []).filter(function (p) { return (p.when || []).every(sysFactOn); });   // a project appears only where the person's own facts call for it
     if (projects.length) {
       h += '<div class="cat-t">Projects</div>';
       projects.forEach(function (p) { h += sysProjectCard(p); });
@@ -17260,6 +17301,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var mc = G("gm_ms_cache", null);
       if (!mc || nowSrv() - mc.at > 1800000 || msLegacy(mc)) gmMsPull();   // a cache from before the time-zone fix is read again
     }
+    // One picture at the end, not one after each step: a first visit drew the whole app four times over (measured 2026-12-27).
+    var drawn = window.renderAll; window.renderAll = function () {};
+    try {
     gmExampleGone();   // a profile made before 2026-12-26 may still carry the example household
     // Auto-fill Life Map on first visit (no age + no income = never filled); never for a real profile with blanks
     var l = life();
@@ -17274,6 +17318,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     gmSyncInit();
     gmAccessPair();
     gmOdSync();
+    } finally { window.renderAll = drawn; }
     // The daily OneDrive backup takes itself (the old text said "automatically" but it only ran on a button press)
     if (msTok()) setTimeout(function () { gmBkAuto("open").then(function () { return gmBkProve(); }); }, 8000);   // when due: data changed and 6 hours or a new day
     if (window.renderAll) renderAll();
@@ -17771,7 +17816,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     h += near.map(chip).join("") + '</div>';
     if (far.length) h += '<details style="margin-top:8px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center">More languages (' + far.length + ')</summary><div style="display:flex;gap:8px;flex-wrap:wrap">' + far.map(chip).join("") + '</div></details>';
     if (coming || failed) h += '<div role="status" style="margin-top:8px">' + (coming ? 'Getting ' + NAMES[coming] + '…' : NAMES[failed] + ' needs the internet once. Connect, then tap it again.') + '</div>';
-    return h + (lang !== "en" ? '<div class="muted" style="font-size:11.5px;margin-top:6px">Beta: a machine draft, checked by a person before the global launch. Anything not translated yet stays in English.</div>' : '') + '</div>';
+    return h + (lang !== "en" ? '<div class="muted" style="font-size:12px;margin-top:6px">Beta: a machine draft, checked by a person before the global launch. Anything not translated yet stays in English.</div>' : '') + '</div>';
   };
   try { new MutationObserver(function () { if (!busy) soon(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { run(); }); else run();
@@ -17901,7 +17946,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "html[data-theme=dark] .gm-glyph{background:radial-gradient(120% 120% at 30% 25%,#2a3a5c 0%,#18233f 60%,#0f1830 100%);box-shadow:inset 0 0 0 1px rgba(138,180,248,.65),0 1px 3px rgba(0,0,0,.4)}"
       + "html[data-theme=dark] .gm-glyph>i{filter:grayscale(1) sepia(1) saturate(2.2) hue-rotate(-12deg) brightness(1.05) contrast(1.1)}"
       + ".cat-t .gm-glyph{width:1.15em;height:1.15em}.cat-t .gm-glyph>i{font-size:.62em}"
-      + "html body .cat-t .pill{font-family:var(--font-ui);font-weight:600;letter-spacing:.1px;font-size:11px;line-height:1.3}"
+      + "html body .cat-t .pill{font-family:var(--font-ui);font-weight:600;letter-spacing:.1px;font-size:12px;line-height:1.3}"
       // Risk cards: a gold hairline for all; the vital-few mark is a small gold star, not a button; one card says where to begin.
       + "html body .kc.riskc .ab{background:linear-gradient(90deg,transparent,var(--gold) 20%,#e8c96a 50%,var(--gold) 80%,transparent);height:2px;opacity:.85}"
       + "html body .kc.riskc .kv{display:flex;align-items:center;gap:6px}html body .kc.riskc .kv .gm-glyph{width:1.25em;height:1.25em;margin:0}"
@@ -17927,10 +17972,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // Controls in a row size to their content (LESSONS 2026-11-11): a full-width button beside text crushed it to one word a line.
       + "html body [style*='display:flex'] > button.btn,html body [style*='display:flex'] > .btn-sm{width:auto;flex:0 0 auto;max-width:60%}"
       // The metric map's labels: a small engraved tag, not a slab of gold.
-      + "html body .stk-k{background:none!important;background-image:none!important;box-shadow:none!important;border:0!important;color:#0b57d0!important;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border-radius:0;padding:0;margin-bottom:4px;display:block;min-height:0}"
+      + "html body .stk-k{background:none!important;background-image:none!important;box-shadow:none!important;border:0!important;color:#0b57d0!important;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-radius:0;padding:0;margin-bottom:4px;display:block;min-height:0}"
       + "html[data-theme=dark] body .stk-k{color:var(--muted)!important}"
       + "html body .guide-card>summary{display:flex;align-items:center;gap:10px;min-height:48px}html body .guide-card>summary .gm-glyph{font-size:22px}"
-      + ".gm-gt{display:flex;flex-direction:column;gap:2px;min-width:0}.gm-gt small{font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:.02em}"
+      + ".gm-gt{display:flex;flex-direction:column;gap:2px;min-width:0}.gm-gt small{font-weight:500;font-size:12px;color:var(--muted);letter-spacing:.02em}"
       // On a laptop: one centred reading column, like a well-set book, instead of cards stretched across the whole screen.
       // 900-1023px keeps the book measure; from 1024px the column uses more of the screen, and its own bottom padding
       // clears the fixed vitals strip so the last card is never hidden under it.
@@ -17956,7 +18001,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // at all); they now mean the app's own palette.
       + ":root{--accent:#b8902f;--ok:var(--green);--line:var(--border);--q1:#c2410c}"
       + ".gs-list{display:flex;flex-direction:column;margin:6px 0}.gs{padding:9px 0;border-top:1px solid var(--border)}.gs:first-child{border-top:0}"
-      + ".gs-k{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#0b57d0;margin-bottom:2px}html[data-theme=dark] .gs-k{color:var(--gold)}"
+      + ".gs-k{font-size:12px;font-weight:800;letter-spacing:.08em;color:#0b57d0;margin-bottom:2px}html[data-theme=dark] .gs-k{color:var(--gold)}"
       + ".gs-v{font-size:13.5px;line-height:1.55;color:var(--text)}.gs-h{margin-top:10px;font-weight:800;font-size:13px}"
       + ".gs.gs-with-fig{display:flex;align-items:flex-start;gap:12px}.gs-fig{flex:0 0 auto}.gs-body{flex:1;min-width:0}"
       + ".gs-check{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(30,122,82,.08);border:1px solid rgba(30,122,82,.25);font-size:13px;line-height:1.5}"
@@ -17973,7 +18018,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + ".gs-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px}"
       + ".gs-num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#1b1406;font-weight:900;font-size:13px;flex:none}"
       + ".gs-name{font-weight:800;font-size:14px;color:var(--text)}"
-      + ".gs-dose{margin-inline-start:auto;font-size:11.5px;font-weight:800;color:#0b57d0;background:rgba(138,180,248,.14);border:1px solid rgba(138,180,248,.4);border-radius:999px;padding:2px 8px;white-space:nowrap}"
+      + ".gs-dose{margin-inline-start:auto;font-size:12px;font-weight:800;color:#0b57d0;background:rgba(138,180,248,.14);border:1px solid rgba(138,180,248,.4);border-radius:999px;padding:2px 8px;white-space:nowrap}"
       + "html[data-theme=dark] .gs-dose{color:var(--gold)}"
       + ".gs-how{margin:2px 0 0;padding-inline-start:17px}.gs-how li{margin:2px 0;line-height:1.45;font-size:13px}.gs-how li::marker{color:#b8902f}"
       + ".gs-easier{margin-top:8px;font-size:12.5px;line-height:1.45;color:var(--muted)}.gs-easier b{color:var(--text)}"
@@ -17984,11 +18029,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // Money meters: the healthy zone and your value are labelled on the track, with a scale beneath.
       + "html body .meter-track{position:relative;height:10px;border-radius:99px;background:var(--cardAlt);margin:30px 0 4px;overflow:visible}"
       + "html body .meter-band{position:absolute;top:0;bottom:0;opacity:1;border-radius:99px;background:rgba(30,122,82,.22);border:1px solid rgba(30,122,82,.45)}"
-      + ".meter-band-l{position:absolute;top:13px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:800;color:#0f4d33;background:var(--card);padding:0 5px;border-radius:5px;white-space:nowrap}"
+      + ".meter-band-l{position:absolute;top:13px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;color:#0f4d33;background:var(--card);padding:0 5px;border-radius:5px;white-space:nowrap}"
       + "html body .meter-dot{position:absolute;top:50%;width:16px;height:16px;margin-left:-8px;transform:translateY(-50%);border-radius:50%;background:#fff;border:3px solid #b8902f;box-shadow:0 1px 4px rgba(0,0,0,.25)}"
       + "html[data-theme=dark] .meter-band-l{color:var(--green)}"
-      + ".meter-you{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;white-space:nowrap;color:var(--text);background:var(--card);border:1px solid rgba(138,180,248,.6);border-radius:999px;padding:1px 7px}"
-      + ".meter-scale{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin:16px 0 4px}"
+      + ".meter-you{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:800;white-space:nowrap;color:var(--text);background:var(--card);border:1px solid rgba(138,180,248,.6);border-radius:999px;padding:1px 7px}"
+      + ".meter-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin:16px 0 4px}"
       + "html body .gm-energy{margin-top:0;max-width:300px;flex:1 1 220px}"
       + "html body .gm-tap.gm-also{gap:8px;padding:0 14px 0 8px;min-height:44px;border-radius:999px;background:var(--card);border:1px solid rgba(138,180,248,.45);color:var(--text);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.06)}"
       + ".gm-also-t{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.6px solid rgba(150,118,48,.6);font-size:13px;font-weight:900;color:#f4fffa;background:transparent}"
@@ -18165,8 +18210,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   try {
     var st = document.createElement("style");
-    st.textContent = ".gm-ask{background:var(--card);border:1px solid var(--border);border-inline-start:3px solid var(--gold);border-radius:16px;padding:14px 16px;margin-bottom:16px}"
-      + ".gm-ask-k{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}"
+    st.textContent = ".gm-ask{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:16px}"
+      + ".gm-ask-k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}"
       + "#ibText{font-size:16px;min-height:48px}#ibKind{max-width:120px;font-size:13px;color:var(--muted)}.ib-fold>summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:14px;cursor:pointer}"
       + ".gm-ask-q{font-weight:800;font-size:16px;line-height:1.35;margin-bottom:10px}.gm-ask-yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}"
       + ".gm-ask-done{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);padding:6px 16px}";
@@ -18381,7 +18426,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmLockIdle = function (sec) { var r = rec(); if (!r) return; window._gmLockBack = false; r.idle = sec; put(r); idleArm(); if (window.renderAll) renderAll(); };
   // Sealed or plain, said in plain words (lifeos-vault): sealed shows one quiet undo; plain offers sealing with the code.
   function vaultHTML() {
-    if (!V) return '<p style="font-size:11.5px;color:var(--muted);margin:8px 0 0">The lock guards the screen. Your data on this device is protected by the phone’s own lock and encryption, and your backups are encrypted.</p>';
+    if (!V) return '<p style="font-size:12px;color:var(--muted);margin:8px 0 0">The lock guards the screen. Your data on this device is protected by the phone’s own lock and encryption, and your backups are encrypted.</p>';
     if (vOpen()) return '<p class="gm-vault-on" style="font-size:13px;margin:8px 0 0">Your data on this device is sealed: unreadable without your '
       + (V.hasPrf() ? 'fingerprint, face or recovery code.' : 'recovery code, which you type to open it.') + '</p>'
       + '<button class="gm-quiet gm-vault-undo" data-gm="gmVaultUndo">Stop sealing…</button>';
@@ -18704,14 +18749,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<input inputmode="decimal" value="' + esc(ded || "") + '" onchange="gmLevTaxDed(this.value)" aria-label="Old-regime deductions a year">'
         + '<div style="font-size:13px;margin-top:6px">New regime: <b>' + fmt(nw) + '</b> \u00b7 old regime: <b>' + fmt(od) + '</b></div>'
         + '<div style="font-size:13px;margin-top:2px">' + (diff < 1000 ? "About the same either way." : (nw <= od ? "The new regime saves " : "The old regime saves ") + "<b>" + fmt(diff) + "</b> a year.") + '</div>'
-        + '<div style="font-size:11px;color:var(--muted);margin-top:4px">An estimate before surcharge relief and special rates; confirm with your tax filer.</div></div>';
+        + '<div style="font-size:12px;color:var(--muted);margin-top:4px">An estimate before surcharge relief and special rates; confirm with your tax filer.</div></div>';
     }
     if (lv.id === "presumptive-professional" || lv.id === "employer-nps") {
       if (lv.id === "employer-nps") return "";
       var fee = window.gmTaxNew(gross * 0.5);
       return '<div class="road-col gm-lev-est" data-where="IN" style="margin-top:8px"><div style="font-size:12px;font-weight:800">The same ' + fmt(gross) + ' a year</div>'
         + '<div style="font-size:13px;margin-top:4px">As salary (new regime): <b>' + fmt(nw) + '</b> \u00b7 as consultancy fees, presumptive: <b>' + fmt(fee) + '</b></div>'
-        + '<div style="font-size:11px;color:var(--muted);margin-top:4px">Fees bring no employer PF, gratuity or group cover: budget for your own. An estimate; confirm with a chartered accountant.</div></div>';
+        + '<div style="font-size:12px;color:var(--muted);margin-top:4px">Fees bring no employer PF, gratuity or group cover: budget for your own. An estimate; confirm with a chartered accountant.</div></div>';
     }
     return "";
   }
@@ -18745,7 +18790,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     h += levTaxHTML(lv);
     if (lv.portal) h += '<div style="font-size:12px;margin-top:8px">Official site: ' + esc(lv.portal) + '</div>';
     h += '</details>';
-    h += '<div style="font-size:11px;color:var(--muted);margin-top:6px">Verified ' + esc(gmDayWords(lv.verified)) + ' \u00b7 ' + esc(lv.confidence || "") + '</div>';
+    h += '<div style="font-size:12px;color:var(--muted);margin-top:6px">Verified ' + esc(gmDayWords(lv.verified)) + ' \u00b7 ' + esc(lv.confidence || "") + '</div>';
     return h;
   }
   var LEV_CSS = ".gm-lev-step{display:flex;align-items:flex-start;gap:10px;width:100%;min-height:44px;padding:9px 6px;background:none!important;border:0!important;box-shadow:none!important;text-align:start;color:var(--text)!important;font:inherit;font-size:13px;line-height:1.45;cursor:pointer;border-radius:10px}"
@@ -18916,7 +18961,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + sg.map(function (x) {
         return '<div class="gm-sign" data-sign="' + esc(x.id) + '" style="padding:8px 0;border-bottom:1px solid var(--border)"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:140px">' + esc(x.t) + '</b>'
           + swBadge(x.st, x.v) + '</div>' + (x.st !== "good" ? '<div style="font-size:12.5px;margin-top:4px">' + esc(x.fix) + '</div>' : "")
-          + '<div style="font-size:11.5px;color:var(--muted);margin-top:2px">' + esc(x.why) + '</div></div>';
+          + '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + esc(x.why) + '</div></div>';
       }).join("") + '</div>';
   };
   window.gmSignSeen = function (v) { S_("gm_sign_seen", String(v || "")); goTab("risk"); };   // S_ lives in this closure, so the link calls this
@@ -19602,7 +19647,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
     h += m
       ? '<div style="font-size:15px;line-height:1.45">' + esc(m) + '</div><div style="margin-top:6px">' + edit + '</div>'
-      : '<div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Example mission</div>'
+      : '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Example mission</div>'
         + '<div style="font-size:15px;line-height:1.45">' + esc(EXAMPLE) + '</div><div style="margin-top:6px">' + edit + '</div>';
     return h + '</div>';
   };
@@ -19755,7 +19800,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     h += '<ol style="margin:8px 0 0;padding-left:20px;font-size:13px">' + (t.steps || []).map(function (s) { return '<li style="margin-bottom:4px">' + esc(s) + '</li>'; }).join("") + '</ol>';
     if (t.portal) h += '<div style="font-size:12px;margin-top:8px">Official site: ' + esc(t.portal) + '</div>';
     if (t.check) h += '<div class="info" style="font-size:12px;margin-top:6px">Check: ' + esc(t.check) + '</div>';
-    if (t.dateHint) h += '<div style="font-size:11px;color:var(--muted);margin-top:4px">The date to use: ' + esc(t.dateHint) + '</div>';
+    if (t.dateHint) h += '<div style="font-size:12px;color:var(--muted);margin-top:4px">The date to use: ' + esc(t.dateHint) + '</div>';
     return h;
   }
   function renewOpenCard(r) {
@@ -20560,7 +20605,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         try { var fb = window.gmFindFallback(); if (fb && fb.items && fb.items.length) shown = [fb]; } catch (e) {}
       }
       out.innerHTML = shown.length ? shown.map(function (g) {
-        return '<div style="font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:8px 0 5px">' + g.kind + '</div>'
+        return '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin:8px 0 5px">' + g.kind + '</div>'
           + g.items.map(function (it, i) { return row(it, shown.indexOf(g), i); }).join("");
       }).join("") : '<div style="font-size:12.5px;color:var(--muted);padding:4px 2px">' + (inp.value.trim().length < 2 ? "Two letters or more." : "Nothing found.") + '</div>';
     }
@@ -21300,7 +21345,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<small>' + k + ' of ' + n + (n === 1 ? ' result' : ' results') + ' on track</small></span><span class="gm-calm-bar" aria-hidden="true"><i style="width:' + Math.round(okrGrade(oi) * 100) + '%"></i></span></button>');
     });
     var left = Math.max(0, Math.ceil((q.end - now) / DAY) + 1);
-    return { hero: heroHTML(on, " of " + all, "Key results on track this quarter · " + left + (left === 1 ? " day left" : " days left")), rows: rows };
+    return { hero: !all ? heroHTML(left, left === 1 ? "day left" : "days left", "In this quarter. One small goal is enough to start.") : heroHTML(on, " of " + all, "Key results on track this quarter · " + left + (left === 1 ? " day left" : " days left")), rows: rows };
   }
   function goalsCalmHTML(h) {
     var inner = body(h); if (inner === null) return h;

@@ -336,7 +336,7 @@ main{max-width:1400px;margin:0 auto;padding:14px}a{color:var(--b)}h1{font-size:1
 .lamp.warn b{color:var(--r)}.lamp.caut b{color:var(--a)}.muted{color:var(--mut)}code{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px}
 .nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(76px,1fr);gap:4px;overflow-x:auto}
 .col h3{font-size:.72rem;margin:0 0 4px;color:var(--mut);text-align:center;min-height:2.6em}.cell{display:block;font-size:.66rem;padding:3px 2px;margin:0 0 3px;border-radius:3px;text-align:center;color:#fff;text-decoration:none;border:1px solid transparent}
-.cell.proven,.cell.met{background:#1f6f3b}.cell.partial,.cell.near{background:#7a5a12}.cell.far{background:#8e2a24}.cell.org{background:var(--u)}
+.cell.proven,.cell.met{background:#1f6f3b}.cell.partial,.cell.near{background:#654a0c}.cell.far{background:#8e2a24}.cell.org{background:var(--u)}
 .cell.na{background:var(--na);color:var(--mut)}.cell.crit{border-color:var(--ink)}.cell.should{opacity:.82}.cell.may{opacity:.6}
 .legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px}.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
 .two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))}
@@ -449,7 +449,7 @@ def heatmap(data: dict, cls: str, risks: list | None = None, sx: dict | None = N
         tds = []
         for li, ids in enumerate(row, 1):
             s = imp * li
-            col = "#8e2a24" if s >= 20 else "#7a3a12" if s >= 12 else "#7a5a12" if s >= 6 else "#1f6f3b"
+            col = "#8e2a24" if s >= 20 else "#7a3a12" if s >= 12 else "#654a0c" if s >= 6 else "#1f6f3b"
             tip = f"Likelihood {li} × impact {imp} = {s}: " + ", ".join(ids[:25]) + (" …" if len(ids) > 25 else "") if ids else ""
             tds.append(f"<td style='background:{col};color:#fff' title='{E(tip)}'>{len(ids) or ''}</td>")   # white on the heat colour, in both themes
         h.append(f"<tr><th>{imp}</th>{''.join(tds)}</tr>")
@@ -530,7 +530,7 @@ def page(data: dict, cls: str, sx: dict, dom: dict, risks: list | None = None, r
     misses = [] if cls == CEILING else dom.get(cls, []) if cls != top else []
     stamp = dt.datetime.now().strftime("%d %b %Y %H:%M")
     h = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>"
-         f"<title>Control navigator · {E(cls)}</title><style>{CSS}</style></head><body><main>"]
+         f"<title>Control navigator · {E(cls)}</title><meta name='description' content='Which security controls apply to {E(cls)}, what SecuRAX proves by itself and what the organisation still has to do.'><style>{CSS}</style></head><body><main>"]
     h.append(f"<div class='muted'>SecuRAX control navigator · {E(data['meta'].get('version') or data['meta']['source'])} · {'built in' if data['meta'].get('starter') else 'imported ' + E(data['meta']['imported'])} · "
              f"page {E(stamp)} · <a href='/portal/cockpit.html'>Cockpit</a> · <a href='/hub.html'>All apps</a></div>")
     h.append(f"<h1>{E(cls)}: {len(app)} controls apply, {len(must)} of them MUST</h1>")
@@ -571,7 +571,7 @@ def page(data: dict, cls: str, sx: dict, dom: dict, risks: list | None = None, r
             panels.append(detail(c, cls, sx, lv, st))
         cols.append(f"<div class='col'><h3>{E(name)}<br>{E(d)}</h3>{''.join(cells)}</div>")
     h.append("<div class='card'><h2>Navigator</h2><div class='legend muted'>"
-             "<span><i style='background:#1f6f3b'></i>proven by SecuRAX / at your target</span><span><i style='background:#7a5a12'></i>partly / 1 level short</span>"
+             "<span><i style='background:#1f6f3b'></i>proven by SecuRAX / at your target</span><span><i style='background:#654a0c'></i>partly / 1 level short</span>"
              "<span><i style='background:#8e2a24'></i>2+ levels short</span><span><i style='background:var(--u)'></i>the organisation's (people, process, contracts)</span>"
              "<span><i style='background:var(--na)'></i>not applicable</span><span><i style='background:var(--u);border:1px solid #fff'></i>white edge = Critical</span>"
              "<span>faded = SHOULD / MAY</span></div><p class='muted'>Each column is a domain; each box is one control, labelled with its ID. "

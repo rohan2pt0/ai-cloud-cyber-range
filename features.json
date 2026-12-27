@@ -921,6 +921,21 @@
    "shows": "./securax resilience, and a phone message when a new weak point appears"
   },
   {
+   "id": "heartbeat",
+   "group": "Keep it running",
+   "icon": "loop",
+   "name": "The heartbeat",
+   "added": "2026-12-27",
+   "what": "Every minute each part of the estate checks that the next one answers, the way your phone asks. A part that hangs is restarted; what that does not cure is told to you once, with the likely reason.",
+   "open": {
+    "cmd": "./securax heartbeat"
+   },
+   "command": "heartbeat",
+   "doc": "securax/142-THE-HEARTBEAT.md",
+   "outcome": "A cut connection is found and repaired before you meet it.",
+   "shows": "The health page (Connections between the parts) and ./securax heartbeat"
+  },
+  {
    "id": "autopilot",
    "group": "Keep it running",
    "icon": "loop",

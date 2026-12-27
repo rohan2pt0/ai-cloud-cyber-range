@@ -1,3 +1,5 @@
 # Changelog
 
---8<-- "CHANGELOG.md"
+The two newest releases. [Every earlier release](../../CHANGELOG.md) is in the full file.
+
+--8<-- "CHANGELOG.md:recent"
