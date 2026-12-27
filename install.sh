@@ -40,8 +40,9 @@ gh_(){ if [ -n "$GH_AS" ]; then sudo -u "$GH_AS" -H gh "$@"; else gh "$@"; fi; }
 public_signature(){  # $1 = SHA256SUMS
   local d b t ok=1; t="$(mktemp -d)"; b="$t/b.jsonl"          # the tool reads a bundle only under this ending
   d="$( (sha256sum "$1" 2>/dev/null || shasum -a 256 "$1") | cut -d' ' -f1)"
-  curl -fsSL --retry 3 "https://api.github.com/repos/$REPO/attestations/sha256:$d" 2>/dev/null \
-    | python3 -c 'import json,sys; [print(json.dumps(a["bundle"])) for a in json.load(sys.stdin)["attestations"] if a.get("bundle")]' > "$b" 2>/dev/null
+  # the release's own copy first: api.github.com answers only 60 questions an hour from one address, shared by everyone behind it
+  if [ -s "$1.sigstore.json" ]; then cp "$1.sigstore.json" "$b"; else curl -fsSL --retry 3 "https://api.github.com/repos/$REPO/attestations/sha256:$d" 2>/dev/null \
+    | python3 -c 'import json,sys; [print(json.dumps(a["bundle"])) for a in json.load(sys.stdin)["attestations"] if a.get("bundle")]' > "$b" 2>/dev/null; fi
   [ -s "$b" ] && gh attestation verify "$1" --repo "$REPO" --signer-workflow "$REPO/.github/workflows/release.yml" --bundle "$b" >/dev/null 2>&1 && ok=0
   rm -rf "$t"; return $ok
 }
@@ -67,6 +68,9 @@ newest_release(){    # sets WANT to the newest release tag, or leaves it empty
   [ -n "$WANT" ] || WANT="$(gh_ api "repos/$REPO/releases?per_page=1" --jq '.[0].tag_name' 2>/dev/null)" || WANT=""
   # no GitHub sign-in (a new server): the list of releases of a public repository is public too
   [ -n "$WANT" ] || WANT="$(curl -fsSL "https://api.github.com/repos/$REPO/releases?per_page=1" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["tag_name"])' 2>/dev/null)" || WANT=""
+  # and when that address has answered enough strangers this hour: the public news feed of the same releases. Only a name is read from
+  # it, and only a plain version name counts; what is downloaded under that name must still carry our signature.
+  [ -n "$WANT" ] || WANT="$(curl -fsSL --retry 3 "https://github.com/$REPO/releases.atom" 2>/dev/null | sed -n 's#.*/releases/tag/\(v[0-9][0-9A-Za-z.-]*\)".*#\1#p' | head -1)" || WANT=""
 }
 fetch_signed(){      # $1 = a release file: download it with SHA256SUMS into $_tmp; signature, then checksum
   local f
@@ -75,6 +79,7 @@ fetch_signed(){      # $1 = a release file: download it with SHA256SUMS into $_t
     curl -fsSL -o "$_tmp/$f" "https://github.com/$REPO/releases/download/$WANT/$f" \
       || die "Release $WANT: $f did not download, so nothing was run. Check the network and the tag, then run this again."
   done
+  curl -fsSL -o "$_tmp/SHA256SUMS.sigstore.json" "https://github.com/$REPO/releases/download/$WANT/SHA256SUMS.sigstore.json" 2>/dev/null || rm -f "$_tmp/SHA256SUMS.sigstore.json"   # releases after v0.4.0 carry it
   chmod 755 "$_tmp"; chmod 644 "$_tmp"/*     # public files that only we can change; another user may need to read them
   check_signature "$_tmp/SHA256SUMS"
   check_sum "$_tmp/$1"

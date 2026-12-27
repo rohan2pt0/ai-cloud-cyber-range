@@ -22,7 +22,7 @@ step() {                                      # step NAME COMMAND...: run it, ke
   state '"installing"'
 }
 HUB=https://hub.securax.localhost              # a new estate speaks HTTPS only; its own certificate authority is not known to root, so -k on this loopback check
-as_securax() { sudo -iu securax bash -lc "cd ~/securax && $1"; }
+as_securax() { timeout 1800 sudo -iu securax bash -lc "cd ~/securax && $1"; }
 wait_for() { local i; for i in $(seq 1 90); do curl -fsk -m 4 --resolve hub.securax.localhost:443:127.0.0.1 -o /dev/null "$1" && return 0; sleep 4; done; return 1; }
 checker() {                                   # GitHub's own tool, from its signed repository: it checks the release's signature (no sign-in needed)
   command -v gh >/dev/null && return 0
@@ -33,7 +33,10 @@ checker() {                                   # GitHub's own tool, from its sign
 }
 estate() {
   local f; f="$(mktemp /tmp/install.XXXXXX.sh)"
-  if [ -n "${SECURAX_INSTALLER:-}" ]; then cp "$SECURAX_INSTALLER" "$f"; else curl -fsSL --retry 5 "https://raw.githubusercontent.com/$SECURAX_REPO/main/install.sh" -o "$f"; fi && SECURAX_REPO="$SECURAX_REPO" bash "$f" --server; local rc=$?; rm -f "$f"; return $rc
+  if [ -n "${SECURAX_INSTALLER:-}" ]; then cp "$SECURAX_INSTALLER" "$f"; else curl -fsSL --retry 5 "https://raw.githubusercontent.com/$SECURAX_REPO/main/install.sh" -o "$f"; fi && {
+    local rc=1 i; for i in 0 120 300 900; do   # a busy hour at GitHub or a blip is waited out, not a dead server; no step can hang for ever
+      sleep "$i"; SECURAX_REPO="$SECURAX_REPO" timeout 3600 bash "$f" --server && rc=0 || rc=$?; [ $rc = 0 ] && break; echo "try again after a pause (it ended with $rc)"; done
+    rm -f "$f"; return $rc; }
 }
 network() {                                   # Tailscale from its own signed repository; the key is used once and never written down
   command -v tailscale >/dev/null || { local c; c="$(. /etc/os-release; echo "$VERSION_CODENAME")"
