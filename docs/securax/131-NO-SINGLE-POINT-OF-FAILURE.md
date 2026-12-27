@@ -58,7 +58,11 @@ Found by asking what really happened this week, not what was designed. Worst fir
 |---|---|---|---|
 | **Your main e-mail account and phone number** | Everything: GitHub, Microsoft, Cloudflare and the bank all reset through them | A second passkey or security key, printed recovery codes, a recovery contact | **Yes, the largest one. Only you can close it** |
 | **You** (ill, travelling, or worse) | Decisions, payments, renewals; your family cannot find the policies | The emergency page in the Life OS, given to one trusted person | **Yes, until it is filled in and handed over** |
-| **Your laptop** (down today) | The estate, and whatever is only in its `vault/` | The Life OS needs no laptop; a second node for the estate | **Yes** for the vault, until `./securax backup offsite` has run |
+| **What is only on your phone** | The Life OS, if the phone was never joined to your machine | Join it: All apps on your own machine, then Connect this device. Every device then holds the same data, and so do the server and its backups | **Yes, until the phone is joined once** (2026-12-28) |
+| **The server** | Chat, Theatre, sync between devices; the app itself keeps working on each device | An encrypted copy at a second provider, read back each time and restored as a test; parts that hang restart by themselves | **Yes:** one machine, and nobody outside notices when it is off (queue `outside-watchman`, `second-machine`) |
+| **The private network** (its company, or its app on a device) | New devices cannot join; devices already joined keep working | Your own front door (doc 140), proven on one machine | **Yes, until the front door is opened** with a name and your yes |
+| **One part using up all the memory** | Everything on that machine | Every service has a limit and comes back by itself (`test_room_for_everyone.py`) | No |
+| **Your laptop** | Heavy local models, and whatever is only in its `vault/` | The server carries the estate; the Life OS needs neither | **Yes** for the vault, until `./securax backup offsite` has run on it |
 | **Your phone** | The Life OS on it | An encrypted copy in your OneDrive, opened as a test every month; moving by a code | No, once Backups says "Healthy" |
 | **GitHub** (account locked, or down) | Code, builds, releases | `code-copy.yml`: every branch and tag, encrypted, on Cloudflare, restored as a test every day | No |
 | **Cloudflare** | The live app's address, the copy above, two keys | Installed apps work offline; GitHub holds the code; a page there says what is down | Partly: a new visitor waits |

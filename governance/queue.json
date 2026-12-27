@@ -7,7 +7,15 @@
       "added": "2026-12-28",
       "due": "2027-01-10",
       "state": "open",
-      "next": "Needs the owner's yes first (it opens a web port on the server). A second road beside the private network, never instead of it on day one: the server's own HTTPS address, a passkey as the only sign-in, nothing to install. Slices: 1. threat model and design; 2. the passkey door in front of the edge (everything refused until signed in; sessions short, revocable per device; rate limits); 3. the vault and SSH stay off it; 4. the app tries both roads and uses the one that answers; 5. a drill with the private network switched off. A self-hosted coordination server was considered: it removes the company, not the app on each device. The tunnel of doc 85 stays the fallback."
+      "next": "Built 2026-12-28 for one machine only (doc 140): 40 tests, a journey of virtual people, seven defences broken on purpose and all caught. Left, each needs the owner's yes: a name (domain) that does not point back to the owner, a certificate for it, one open port on the server; then a drill with the private network switched off, and the app trying both ways by itself."
+    },
+    {
+      "id": "second-machine",
+      "ask": "Owner 2026-12-28: find every single point of failure and fix the worst first; everything works at the bare minimum and at full load",
+      "added": "2026-12-28",
+      "due": "2027-01-17",
+      "state": "open",
+      "next": "The one server is the largest that is left. Today: an encrypted copy at a second provider, read back each time, and a restore test that passed on 2026-12-27. Next: time a full rebuild on an empty machine in the sandbox and publish the number; then the owner decides if a small second server (seed mode: sync, home screen, gateway) is worth its price. Seed mode and two-node sync are already proven by journeys."
     },
     {
       "id": "no-html-in-svg",
