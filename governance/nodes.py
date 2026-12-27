@@ -86,6 +86,20 @@ def finish_doors(run=subprocess.run) -> bool:
         return False
 
 
+def finish_theatre(run=subprocess.run) -> bool:
+    """The same for the Theatre (governance/media.py), so an update that brings it shows it to your devices by itself."""
+    exe = shutil.which("tailscale")
+    if not exe:
+        return False
+    try:
+        now = run([exe, "serve", "status"], capture_output=True, text=True, timeout=10).stdout
+        if not any(x in now for x in ("127.0.0.1:9443", "127.0.0.1:8088")) or "/watch " in now or "unnel on" in now:
+            return False
+        return run([exe, "serve", "--bg", "--set-path", "/watch", "http://127.0.0.1:8138/watch"], capture_output=True, text=True, timeout=20).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def machines(status: dict) -> list[dict]:
     """This machine and every other server on the same private network, as the machines page reads them. Names and addresses only."""
     own = str((status.get("Self") or {}).get("DNSName", "")).rstrip(".").lower()
@@ -128,6 +142,7 @@ def main(argv: list[str] | None = None, say=print, fetch=get) -> int:
         return 0 if all(last.get(u, {}).get("ok") for u, *_ in items) else 1
     if cmd == "list-machines":
         finish_doors()
+        finish_theatre()
         found = write_machines()
         say(f"Your devices can now find: {', '.join(m['name'] for m in found)}" if found else "This machine is not on a private network yet, so there is nothing to announce.")
         return 0

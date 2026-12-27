@@ -192,6 +192,7 @@ if [ "$SERVER" = 1 ]; then
   say "1/6 system packages and security updates"
   run apt-get update -qq
   run apt-get install -y -qq ca-certificates curl git python3 ufw unattended-upgrades openssh-client gnupg cron tzdata >/dev/null
+  run apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null || true      # the Theatre makes lighter copies of your films with it (doc 139); everything works without
   run dpkg-reconfigure -f noninteractive unattended-upgrades >/dev/null 2>&1 || true
   # Routines fire by this machine's clock, and a new server is on UTC: "Sunday 8pm" would come at 1:30 am in India. SECURAX_TZ changes it.
   _tz="${SECURAX_TZ:-Asia/Kolkata}"

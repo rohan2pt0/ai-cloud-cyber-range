@@ -1150,6 +1150,21 @@
    "doc": "specs/body-and-immersive-engine.md",
    "outcome": "You fall asleep, focus or settle down with one tap, without installing or paying for another app.",
    "shows": "the Life OS: Find, Rest and sounds; the calm guide; the focus timer"
+  },
+  {
+   "id": "theatre",
+   "group": "Your own tools",
+   "icon": "film",
+   "name": "The Theatre: your own films and music",
+   "added": "2026-12-27",
+   "what": "Your own streaming app on your own machine: films with subtitles, chapters and your place kept, and music without losses, on every device of yours. No account, no advert, nobody counting.",
+   "command": "media",
+   "doc": "securax/139-THE-THEATRE.md",
+   "outcome": "You watch and listen to what is yours, in full quality, on any of your devices, and it cannot be taken off a shelf by a company.",
+   "shows": "your own server's /watch/ page; the Command Center on a phone, once your machine is found",
+   "open": {
+    "cmd": "./securax media"
+   }
   }
  ]
 }

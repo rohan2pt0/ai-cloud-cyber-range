@@ -1,0 +1,1 @@
+**The Theatre: your own films and music, from your own machine.** A streaming app of your own at `/watch/`: subtitles, chapters, your place kept, the best quality your line can carry, lossless music that goes on with the screen off, and a download of the exact original (doc 139, `./securax media`)

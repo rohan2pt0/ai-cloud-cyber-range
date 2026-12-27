@@ -15,6 +15,7 @@
  "features": {
     "help-desk": "none: a public page for a person in trouble; it keeps nothing and has no state for a device to read",
     "payhub": "none: income, costs and due dates are private money data, and no paired device needs them",
+    "theatre": "none: what a person watches or hears is private, and no paired device needs it",
     "translation-engine": "none: it works on a file at the desk and has no state for a device to read"
   }
 }
