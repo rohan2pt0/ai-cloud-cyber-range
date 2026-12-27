@@ -1,0 +1,1 @@
+Watch the film now opens on one strike out of silence, holds its breath before the sunrise, and ends on one last chord (principle open-and-close-strong); the picture stays golden at full light, a phone held sideways is laid out properly, and the studio can make true 4K masters.

@@ -1,7 +1,8 @@
 /* SXFilm: the studio's picture engine. One world of light: the same few thousand points become a galaxy, a house, a gate, three rings
    and a sunrise, so a film is one moving thing and not a row of clips. No library and no network; plain WebGL, about 9 KB.
 
-     var film = SXFilm(canvas, { scenes: [{ shape: "galaxy", secs: 8.6, tint: [.1,.2,.5], glow: .4, turn: .1 }, ...], hits: [[time, strength], ...] });
+     var film = SXFilm(canvas, { scenes: [{ shape: "galaxy", secs: 8.6, tint: [.1,.2,.5], glow: .4, turn: .1 }, ...], hits: [[time, strength], ...],
+                                  dark: [[from, to, depth], ...] });
      film.draw(seconds)      the picture at that moment, a pure function of time: the page, a seek and the video export all agree
      film.ease()             a slow phone: a lighter picture from now on, the same film
      film.at(x, y, z)        where a point of the world is on the screen now, in CSS pixels
@@ -88,7 +89,7 @@
   function water(r) { var x = (r() - .5) * 4.6, z = 1.2 - r() * 4.4; return [Math.round(x * 16) / 16, -1, Math.round(z * 16) / 16, .34, .58, .95, .5, 6, r(), 0, 0]; }
 
   var VS = "attribute vec3 a,b,ca,cb;attribute vec4 ma,mb;attribute float e0,e1,e2;" +            // seed, size in a, size in b
-    "uniform float ta,tb,k,H,hit,flip,D;uniform vec2 asp,off,ra,rb;varying vec4 v;" +
+    "uniform float ta,tb,k,H,hit,flip,D,lum;uniform vec2 asp,off,ra,rb;varying vec4 v;" +
     "mat2 R(float q){float c=cos(q),s=sin(q);return mat2(c,-s,s,c);}" +
     "vec4 live(vec3 p,vec4 m,float t,vec2 rot,inout vec3 c){float al=1.,n=m.x;" +
     "if(n<.5){p+=.007*sin(vec3(1.3,1.1,.9)*t+m.y*40.);al=.75+.25*sin(t*1.7+m.y*60.);}" +
@@ -107,21 +108,21 @@
     "if(flip>.5)w.y=-2.04-w.y;float d=D-w.z;vec3 col=mix(A,B,z);float sz=mix(e.y,e.z,z),al=mix(p.w,q.w,z)+f*.25;" +
     "float blur=clamp(abs(d-D)*.55,0.,3.)+flip*1.2;float big=step(.9,fract(s*7.13));sz*=1.+4.2*big;al*=1.-.86*big;float px=sz*H*.0115/max(d,.2)*D*.42*(1.+blur*.9);" +
     "gl_Position=vec4(w.xy*asp/max(d,.05)+off,0.,1.);if(d<.15)gl_Position=vec4(9.);gl_PointSize=clamp(px,1.5,110.);" +
-    "v=vec4(col*(1.+hit*.55),al*.62/(1.+blur*blur*.8)*(flip>.5?.2*smoothstep(-2.2,-1.,w.y):1.)*smoothstep(.15,.7,d));}";
+    "v=vec4(col*(1.+hit*.55)*lum,al*.62/(1.+blur*blur*.8)*(flip>.5?.2*smoothstep(-2.2,-1.,w.y):1.)*smoothstep(.15,.7,d));}";
   var FS = "precision mediump float;varying vec4 v;void main(){vec2 p=gl_PointCoord*2.-1.;float d=dot(p,p);if(d>1.)discard;float g=exp(-d*5.)+.5*exp(-d*26.);gl_FragColor=vec4(v.rgb*v.a*g,1.);}";
   var BV = "attribute vec2 p;varying vec2 u;void main(){u=p;gl_Position=vec4(p,0.,1.);}";
-  var BF = "precision highp float;varying vec2 u;uniform vec3 tint;uniform float glow,t,ar,hz,hit;" +
+  var BF = "precision highp float;varying vec2 u;uniform vec3 tint;uniform float glow,t,ar,hx,hz,hit,lum;" +
     "float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}" +
-    "void main(){vec2 p=vec2(u.x*ar,u.y);float c=n(p*1.3+t*.03)*.55+n(p*2.7-t*.04)*.3+n(p*6.)*.15;float y=u.y-hz;" +
+    "void main(){vec2 p=vec2(u.x*ar,u.y);float c=n(p*1.3+t*.03)*.55+n(p*2.7-t*.04)*.3+n(p*6.)*.15;float y=u.y-hz;p.x-=hx*ar;" +
     "vec3 k=vec3(.012,.018,.04)+tint*(.10+.24*c*c)*(1.-.5*abs(u.y));k+=tint*glow*(exp(-y*y*26.)*.5*exp(-p.x*p.x*.7)+exp(-dot(vec2(p.x,y)*vec2(1.,1.3),vec2(p.x,y)*vec2(1.,1.3))*2.6)*(.8+hit*.25));" +
-    "k*=1.-.32*dot(u,u)*.6;k+=(h(gl_FragCoord.xy+fract(t))-.5)/200.;gl_FragColor=vec4(k,1.);}";
+    "k*=(1.-.32*dot(u,u)*.6)*lum;float m=max(k.r,max(k.g,k.b));if(m>.6)k*=(.6+.4*(1.-exp(-(m-.6)*1.6)))/m;k+=(h(gl_FragCoord.xy+fract(t))-.5)/200.;gl_FragColor=vec4(k,1.);}";
 
   function SXFilm(cv, o) {
     var gl = null; try { gl = cv.getContext("webgl", { alpha: false, antialias: false, powerPreference: "high-performance", preserveDrawingBuffer: !!o.keep }); } catch (e) {}
     if (!gl) return null;
     function prog(v, f) { var p = gl.createProgram(); [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(function (x) { var s = gl.createShader(x[0]); gl.shaderSource(s, x[1]); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)); gl.attachShader(p, s); }); gl.linkProgram(p); return p; }
     var P, B; try { P = prog(VS, FS); B = prog(BV, BF); } catch (e) { if (window.console) console.warn("SXFilm", e.message); return null; }
-    var S = o.scenes, N = o.points || (Math.min(innerWidth, innerHeight) < 700 ? 9000 : 15000), starts = [], T = 0, u = {}, loc = {};
+    var S = o.scenes, fit = window.SXFit ? SXFit() : { quality: Math.min(innerWidth, innerHeight) < 700 ? 2 : 3 }, N = o.points || [0, 6000, 9000, 15000][fit.quality], starts = [], T = 0, u = {}, loc = {};
     S.forEach(function (s) { starts.push(T); T += s.secs; });
     function U(p, n) { var k = (p === P ? "p" : "b") + n; return k in u ? u[k] : (u[k] = gl.getUniformLocation(p, n)); }
     var made = {}, seeds = new Float32Array(N), q = rnd(11), i; for (i = 0; i < N; i++) seeds[i] = q();
@@ -133,29 +134,33 @@
     var quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     function A(name, size, stride, off) { var l = name in loc ? loc[name] : (loc[name] = gl.getAttribLocation(P, name)); if (l < 0) return; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride * 4, off * 4); }
     var view = { D: 4, asp: [1, 1], off: [0, 0], w: 1, h: 1, rot: [0, 0] };
-    function lens() {
-      var w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight, dpr = eased ? 1 : o.dpr || Math.min(window.devicePixelRatio || 1, w < 700 ? 2 : 1.5), W = Math.round(w * dpr), H = Math.round(h * dpr);
+    // a wide short screen puts the picture beside the words, unless the scene is a centre piece (center: true), where the words sit below it
+    function place(s, w, h) { var side = h < 560 && w > h && !s.center, low = h < 560 && w > h, tall = w < h * .85, room = side ? w * .46 : w, high = side ? h * .86 : low ? h * .6 : h * (tall ? .54 : .58); return [Math.min(room / 2.5, high / 2.35), side ? -.48 : 0, side ? 0 : tall ? .3 : .28]; }
+    function lens(p, s, e) {
+      var w = cv.clientWidth || innerWidth, h = cv.clientHeight || innerHeight, dpr = eased ? 1 : o.dpr || Math.min(window.devicePixelRatio || 1, [0, 1.25, 2, 1.5][fit.quality]), W = Math.round(w * dpr), H = Math.round(h * dpr);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-      var side = h < 560 && w > h, tall = w < h, room = side ? w * .46 : w, high = side ? h * .86 : h * (tall ? .54 : .58), D = 4.2, f = Math.min(room / 2.5, high / 2.35) * D;   // the picture keeps inside its share of the screen
-      view = { D: D, asp: [2 * f / w, 2 * f / h], off: side ? [-.48, 0] : [0, tall ? .3 : .28], w: w, h: h, H: H };
+      var D = 4.2, A = place(p, w, h), Z = place(s, w, h), f = (A[0] + (Z[0] - A[0]) * e) * D;          // the picture keeps inside its share of the screen
+      view = { D: D, asp: [2 * f / w, 2 * f / h], off: [A[1] + (Z[1] - A[1]) * e, A[2] + (Z[2] - A[2]) * e], w: w, h: h, H: H };
     }
     var eased = false;
     function hitAt(t) { var v = 0, H = o.hits || []; for (var i = 0; i < H.length; i++) { var d = t - H[i][0]; if (d >= 0 && d < 2) v = Math.max(v, H[i][1] * Math.exp(-d * 3.4)); } return v; }
+    // the held breath: the light falls away just before the last arrival (scenes give dark: [[from, to, how deep], ...])
+    function lumAt(t) { var v = 1, H = o.dark || []; for (var i = 0; i < H.length; i++) { var a = H[i][0], b = H[i][1]; if (t > a - .25 && t < b) v = Math.min(v, 1 - H[i][2] * Math.min(1, (t - a + .25) / .25)); } return v; }
     function rot(s, t, n) { return [(s.turn || 0) * t + (s.sway || 0) * Math.sin(t * .5) + (s.yaw || 0), (s.tilt || 0) + .03 * Math.sin(t * .4)]; }
     function draw(t) {
-      lens(); var n = 0; while (n < S.length - 1 && t >= starts[n + 1]) n++;
-      var s = S[n], p = S[Math.max(0, n - 1)], lt = t - starts[n], pt = n ? t - starts[n - 1] : lt, k = n ? Math.min(1, lt / (s.morph || 1.9)) : 1, e = k * k * (3 - 2 * k), hit = o.still ? 0 : hitAt(t), i;
-      var ra = rot(p, pt), rb = rot(s, lt); view.rot = rb;
+      var n = 0; while (n < S.length - 1 && t >= starts[n + 1]) n++;
+      var s = S[n], p = S[Math.max(0, n - 1)], lt = t - starts[n], pt = n ? t - starts[n - 1] : lt, k = n ? Math.min(1, lt / (s.morph || 1.9)) : 1, e = k * k * (3 - 2 * k), hit = o.still ? 0 : hitAt(t), lum = o.still ? 1 : lumAt(t), i;
+      lens(p, s, e); var ra = rot(p, pt), rb = rot(s, lt); view.rot = rb;
       gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND); gl.useProgram(B); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
       for (i = 0; i < 16; i++) gl.disableVertexAttribArray(i);
       var bl = gl.getAttribLocation(B, "p"); gl.enableVertexAttribArray(bl); gl.vertexAttribPointer(bl, 2, gl.FLOAT, false, 0, 0);
-      var tint = mixc(p.tint, s.tint, e); gl.uniform3f(U(B, "tint"), tint[0], tint[1], tint[2]); gl.uniform1f(U(B, "glow"), p.glow + (s.glow - p.glow) * e); gl.uniform1f(U(B, "t"), t); gl.uniform1f(U(B, "ar"), view.w / view.h); gl.uniform1f(U(B, "hit"), hit);
-      gl.uniform1f(U(B, "hz"), view.off[1] + (s.sun || 0) * view.asp[1] / view.D); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(bl);
+      var tint = mixc(p.tint, s.tint, e); gl.uniform3f(U(B, "tint"), tint[0], tint[1], tint[2]); gl.uniform1f(U(B, "glow"), p.glow + (s.glow - p.glow) * e); gl.uniform1f(U(B, "t"), t); gl.uniform1f(U(B, "ar"), view.w / view.h); gl.uniform1f(U(B, "hit"), hit); gl.uniform1f(U(B, "lum"), lum);
+      gl.uniform1f(U(B, "hx"), view.off[0]); gl.uniform1f(U(B, "hz"), view.off[1] + (s.sun || 0) * view.asp[1] / view.D); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.disableVertexAttribArray(bl);
       gl.useProgram(P); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
       gl.bindBuffer(gl.ARRAY_BUFFER, data(Math.max(0, n - 1))); A("a", 3, 11, 0); A("ca", 3, 11, 3); A("ma", 4, 11, 6); A("e1", 1, 11, 10);
       gl.bindBuffer(gl.ARRAY_BUFFER, data(n)); A("b", 3, 11, 0); A("cb", 3, 11, 3); A("mb", 4, 11, 6); A("e2", 1, 11, 10);
       gl.bindBuffer(gl.ARRAY_BUFFER, sb); A("e0", 1, 1, 0);
-      var one = { ta: pt, tb: lt, k: k, H: view.asp[1] * view.h * (view.H / view.h) / 2, hit: hit, D: view.D }; for (i in one) gl.uniform1f(U(P, i), one[i]);
+      var one = { ta: pt, tb: lt, k: k, H: view.asp[1] * view.H / 2 * Math.min(1, Math.pow(15000 / N, .22)), hit: hit, lum: lum * Math.min(1, Math.pow(15000 / N, .6)), D: view.D }; for (i in one) gl.uniform1f(U(P, i), one[i]);
       gl.uniform2fv(U(P, "asp"), view.asp); gl.uniform2fv(U(P, "off"), view.off); gl.uniform2fv(U(P, "ra"), ra); gl.uniform2fv(U(P, "rb"), rb);
       gl.uniform1f(U(P, "flip"), 0); gl.drawArrays(gl.POINTS, 0, N);
       if (s.floor !== false && !eased) { gl.uniform1f(U(P, "flip"), 1); gl.drawArrays(gl.POINTS, 0, Math.round(N * .6)); }

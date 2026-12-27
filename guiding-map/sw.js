@@ -15,7 +15,7 @@ const SHELL = [
   "./light-512.png",
   "./light-badge.png",
   "./first-light.webp", "./first-night.webp", "./first-glow.webp", "./first-light-phone.mp4", "./first-light-lite.mp4", "./first-light.mp3",
-  "./story.html", "./studio/film.js", "./story/score.mp3", "./story/today.webp", "./story/goals.webp", "./story/rest.webp", "./moves/3d/view.js", "./moves/3d/athlete-squat.glb"   // the film plays with no signal
+  "./story.html", "./studio/fit.js", "./studio/film.js", "./story/score.mp3", "./story/score-phone.mp3", "./story/today.webp", "./story/goals.webp", "./story/rest.webp", "./moves/3d/view.js", "./moves/3d/athlete-squat.glb"   // the film plays with no signal
 ];
 
 // ---- Access-aware install: never let a redirect poison the precache ----
