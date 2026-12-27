@@ -1,16 +1,18 @@
 /* The Command Center door (doc 131): a page on the product site, so it needs no machine of yours. It keeps your list of machines on
-   this device, asks each one "are you up?", and opens the best one. Text is always set as text, never as markup. */
+   this device, asks each one "are you up?", and opens the best one. A machine that is up also names the others on its private network,
+   so a new one appears by itself. Other pages on this site (the Command Center) use the same finder: SXMachines.find().
+   Text is always set as text, never as markup. */
 (function () {
   "use strict";
-  var L = window.DoorLogic, KEY = "securax-door-v1", SEEN = "securax-door-seen-v1", EVERY_MS = 15000, TIMEOUT_MS = 4000;
-  var nodes = read(KEY, []), seen = read(SEEN, {}), state = {}, checkedAt = null, pending = null;
+  var L = window.DoorLogic, LIST = "securax-door-v1", SEEN = "securax-door-seen-v1", OFF = "securax-door-off-v1", EVERY_MS = 15000, TIMEOUT_MS = 4000;
+  var nodes = read(LIST, []), seen = read(SEEN, {}), state = {}, checkedAt = null, pending = null;
   nodes = L.sanitizeList(nodes);
 
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function read(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private window: the list lasts for this visit */ } }
-  function save() { write(KEY, nodes); }
+  function save() { write(LIST, nodes); }
   function when(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString([], { dateStyle: "medium", timeStyle: "short" }); }
 
   // The truth about a machine comes from the machine itself: it answers one path, readable from any site, with a fixed sentence. A dead
@@ -28,55 +30,95 @@
         return s;
       });
   }
+  // Ask a machine that is up which others it knows (governance/nodes.py writes the list; only a device on the private network may read it).
+  function askOthers(n) {
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, TIMEOUT_MS);
+    return fetch(n.url + "_machines.json", { cache: "no-store", credentials: "omit", mode: "cors", referrerPolicy: "no-referrer", signal: ctl.signal })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      .then(function (j) { clearTimeout(timer); return j && j.v === 1 ? j.machines : []; });
+  }
+  // Opened on the machine itself? Then it needs no introduction.
+  function addSelf() {
+    var me = L.cleanUrl(location.origin);
+    if (typeof fetch === "undefined" || !me || !(L.network(me) || /^(beta-)?hub\./i.test(location.hostname)) || nodes.some(function (n) { return n.url === me; }) || read(OFF, []).indexOf(me) >= 0) return Promise.resolve();
+    var n = L.validateNode({ name: location.hostname.split(".")[0], url: me });
+    return probe(n).then(function (s) { if (s.up) { nodes = L.sanitizeList(nodes.concat(n)); save(); } });
+  }
+  function find() {
+    return addSelf().then(function () { return Promise.all(nodes.map(probe)); }).then(function () {
+      var up = nodes.filter(function (n) { return state[n.url].up; }), known = nodes.length;
+      return Promise.all(up.map(askOthers)).then(function (lists) {
+        lists.forEach(function (l, i) { nodes = L.learn(nodes, up[i], l, read(OFF, [])); });
+        var fresh = nodes.slice(known);
+        if (fresh.length) save();
+        return Promise.all(fresh.map(probe));
+      });
+    }).then(function () {
+      checkedAt = new Date(); write(SEEN, seen);
+      return { nodes: nodes, state: state, best: L.pickBest(nodes, state).node };
+    });
+  }
+  window.SXMachines = { find: find, parts: L.parts };
+  if (!$("import")) return;                                    // another page is using the finder: the rest draws this page only
+
   function checkAll() {
-    if (!nodes.length) { render(); return Promise.resolve(); }
-    pending = Promise.all(nodes.map(probe)).then(function () { checkedAt = new Date(); write(SEEN, seen); render(); pending = null; });
+    pending = find().then(function () { render(); pending = null; });
     return pending;
   }
 
   function statusCard() {
     var box = $("status"); box.textContent = "";
+    box.hidden = !$("import").hidden;                          // one question at a time: a link's machines first
     if (!nodes.length) {
       box.appendChild(el("h2", null, "Add your first machine"));
-      box.appendChild(el("p", null, "Open the Command Center on your laptop or server, copy the address you used, and add it below. This page then watches it and opens whichever machine is up."));
-      var go = el("button", "btn", "Add a machine"); go.type = "button";
-      go.addEventListener("click", function () { $("machines").open = true; $("f-url").focus(); });
+      box.appendChild(el("p", null, "Open your server's setup link on this device once. From then on, every machine you add appears here by itself."));
+      var go = el("button", "btn quiet", "No link? Add a machine by hand"); go.type = "button";
+      go.addEventListener("click", function () { $("machines").open = true; $("byhand").open = true; $("f-url").focus(); });
       box.appendChild(go);
       return;
     }
     if (navigator.onLine === false) {
-      box.appendChild(el("div", "big", "This device is offline"));
+      box.appendChild(el("h2", null, "This device is offline"));
       box.appendChild(el("p", null, "Your machines cannot be reached from here right now. The Life OS and Vantage below still open from this device's own copy."));
       return;
     }
     if (!Object.keys(state).length) { box.appendChild(el("p", null, "Checking your machines…")); return; }
     var pick = L.pickBest(nodes, state), upCount = nodes.filter(function (n) { return state[n.url] && state[n.url].up; }).length;
     if (pick.node) {
-      var h = el("div", "big"); h.appendChild(el("span", "dot up")); h.appendChild(el("span", null, pick.node.name + " is up"));
+      var h = el("h2"); h.appendChild(el("span", "dot up")); h.appendChild(el("span", null, pick.node.name + " is up"));
       box.appendChild(h);
-      box.appendChild(el("p", null, upCount + " of " + nodes.length + " machine" + (nodes.length === 1 ? "" : "s") + " answering"
-        + (pick.tier === "standby" ? ". This is your standby: none of your primary machines is answering." : ", and this one answered fastest (" + state[pick.node.url].ms + " ms).")));
-      var open = el("a", "btn", "Open Command Center"); open.href = pick.node.url + "hub.html"; open.rel = "noopener";
+      box.appendChild(el("p", null, pick.tier === "standby" ? "Your standby is doing the work: no primary machine is answering."
+        : nodes.length === 1 ? "Everything on it is ready to open." : upCount + " of " + nodes.length + " machines are up. This one answers fastest."));
+      var open = el("a", "btn", "Open Command Center"); open.href = L.parts(pick.node).center; open.rel = "noopener";
       box.appendChild(open);
     } else {
-      var d = el("div", "big"); d.appendChild(el("span", "dot down")); d.appendChild(el("span", null, "No machine is answering"));
+      var d = el("h2"); d.appendChild(el("span", "dot down")); d.appendChild(el("span", null, "No machine is answering"));
       box.appendChild(d);
-      box.appendChild(el("p", null, "Nothing is lost. Try these in order:"));
-      var ol = el("ol");
-      ["Is this device on your private network (Tailscale)? A machine that is only reachable there looks down from outside it.",
-       "A machine behind a sign-in page (Cloudflare Access) looks down here, because this check sends no cookies. List its private-network address instead (./securax phones prints it).",
-       "On your laptop: ./securax up --safe. On the server: ./securax why says what stopped.",
-       "The Life OS and Vantage below work with every machine off."].forEach(function (t) { ol.appendChild(el("li", null, t)); });
-      box.appendChild(ol);
+      box.appendChild(el("p", null, "Nothing is lost. The usual reason: Tailscale is off on this device. Turn it on, then check again."));
       var again = el("button", "btn", "Check again"); again.type = "button"; again.addEventListener("click", checkAll);
       box.appendChild(again);
+      var more = el("details", "why"); more.appendChild(el("summary", null, "Still not answering?"));
+      var ol = el("ol");
+      ["A machine behind a sign-in page (Cloudflare Access) looks down here, because this check sends no cookies. Its private-network address works.",
+       "On your laptop: ./securax up --safe. On a server: ./securax why says what stopped."].forEach(function (t) { ol.appendChild(el("li", null, t)); });
+      more.appendChild(ol); box.appendChild(more);
     }
     if (checkedAt) box.appendChild(el("p", "mut", "Checked " + checkedAt.toLocaleTimeString([], { timeStyle: "short" })));
   }
 
+  // Chat and Health open straight from the machine that is up; with none up they wait, and say so.
+  function partsCard() {
+    var pick = L.pickBest(nodes, state).node, p = pick ? L.parts(pick) : {};
+    [["go-chat", p.chat], ["go-health", p.health]].forEach(function (x) {
+      var a = $(x[0]);
+      if (x[1]) { a.href = x[1]; a.removeAttribute("aria-disabled"); } else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
+      a.querySelector(".sx-val").textContent = x[1] ? "" : nodes.length ? (checkedAt ? "Waiting for a machine" : "Checking") : "Needs a machine";
+    });
+  }
+
   function listCard() {
     var ul = $("list"); ul.textContent = "";
-    $("count").textContent = nodes.length ? "(" + nodes.length + ")" : "";
+    $("count").textContent = nodes.length ? String(nodes.length) : "";
     nodes.forEach(function (n, i) {
       var s = state[n.url], li = el("li", "node");
       li.appendChild(el("span", "dot " + (s ? (s.up ? "up" : "down") : "checking")));
@@ -87,12 +129,13 @@
       [["primary", "Primary"], ["standby", "Standby"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; if (n.role === o[0]) op.selected = true; sel.appendChild(op); });
       sel.addEventListener("change", function () { nodes[i].role = sel.value === "standby" ? "standby" : "primary"; save(); render(); });
       var rm = el("button", "btn quiet", "Remove"); rm.type = "button"; rm.setAttribute("aria-label", "Remove " + n.name);
-      rm.addEventListener("click", function () { nodes.splice(i, 1); save(); render(); });
+      rm.addEventListener("click", function () { write(OFF, read(OFF, []).concat(n.url).slice(-32)); nodes.splice(i, 1); save(); render(); });   // removed stays removed
       ctl.appendChild(sel); ctl.appendChild(rm); li.appendChild(ctl); ul.appendChild(li);
     });
   }
 
-  function render() { statusCard(); listCard(); }
+  function welcome(list) { write(OFF, read(OFF, []).filter(function (u) { return !list.some(function (n) { return n.url === u; }); })); }   // added by hand or by link: wanted again
+  function render() { statusCard(); partsCard(); listCard(); }
 
   $("add").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -100,7 +143,7 @@
     if (!v) { msg.hidden = false; msg.textContent = "Use the https address where you open the Command Center on that machine. Plain http works only for this device."; return; }
     if (nodes.some(function (n) { return n.url === v.url; })) { msg.hidden = false; msg.textContent = "That machine is already in the list."; return; }
     if (nodes.length >= L.MAX_NODES) { msg.hidden = false; msg.textContent = "That is the most machines this page can hold (" + L.MAX_NODES + ")."; return; }
-    msg.hidden = true; nodes.push(v); save(); $("add").reset(); render(); checkAll();
+    msg.hidden = true; welcome([v]); nodes.push(v); save(); $("add").reset(); render(); checkAll();
   });
 
   $("share").addEventListener("click", function () {
@@ -115,10 +158,10 @@
   function clearHash() { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ } }
   if (incoming) {
     var ul = $("import-list");
-    incoming.forEach(function (n) { var li = el("li"); li.appendChild(el("strong", null, n.name + " ")); li.appendChild(el("code", null, n.url)); li.appendChild(el("span", "mut", " (" + n.role + ")")); ul.appendChild(li); });
+    incoming.forEach(function (n) { var li = el("li"); li.appendChild(el("strong", null, n.name + " ")); li.appendChild(el("code", null, n.url)); ul.appendChild(li); });
     $("import").hidden = false;
-    $("import-yes").addEventListener("click", function () { nodes = L.sanitizeList(nodes.concat(incoming)); save(); $("import").hidden = true; clearHash(); render(); checkAll(); });
-    $("import-no").addEventListener("click", function () { $("import").hidden = true; clearHash(); });
+    $("import-yes").addEventListener("click", function () { welcome(incoming); nodes = L.sanitizeList(nodes.concat(incoming)); save(); $("import").hidden = true; clearHash(); render(); checkAll(); });
+    $("import-no").addEventListener("click", function () { $("import").hidden = true; clearHash(); render(); });
   }
 
   render();

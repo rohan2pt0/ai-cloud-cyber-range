@@ -64,6 +64,10 @@
     {
      "id": "setup-link",
      "kind": "external"
+    },
+    {
+     "id": "machine-list",
+     "kind": "process"
     }
    ],
    "flows": [
@@ -84,6 +88,12 @@
      "to": "door-page",
      "data": "the page's own code",
      "crosses": "the static site host"
+    },
+    {
+     "from": "machine-list",
+     "to": "door-page",
+     "data": "GET /_machines.json: the names and addresses of the person's servers",
+     "crosses": "the internet between the page and a machine"
     }
    ],
    "threats": [
@@ -166,6 +176,33 @@
      "status": "mitigated",
      "mitigation": "text is only ever set as text, never as markup; no inline script is allowed by the policy; a test forbids innerHTML and its relatives",
      "evidence": "governance/tests/test_command_door.py"
+    },
+    {
+     "id": "cd-s3",
+     "stride": "S",
+     "element": "machine-list",
+     "threat": "A machine that has gone bad introduces an attacker's address, and the person opens a look-alike.",
+     "status": "mitigated",
+     "mitigation": "a machine may only introduce https names on its own private network; anything else is dropped, and a machine the person removed is never brought back",
+     "evidence": "governance/tests/test_machine_list.py"
+    },
+    {
+     "id": "cd-i3",
+     "stride": "I",
+     "element": "machine-list",
+     "threat": "Another website open on the person's phone, or a stranger, reads the names of their servers.",
+     "status": "mitigated",
+     "mitigation": "the list answers only a request Tailscale signed with a person's name, and only the product site's pages get cross-site permission to read it; it holds names and addresses, no key",
+     "evidence": "governance/tests/test_machine_list.py"
+    },
+    {
+     "id": "cd-d3",
+     "stride": "D",
+     "element": "machine-list",
+     "threat": "A network blip empties the list and servers vanish from the person's devices.",
+     "status": "mitigated",
+     "mitigation": "an empty answer never replaces the last good list, and the device never drops a machine by itself",
+     "evidence": "governance/tests/test_machine_list.py"
     }
    ]
   },

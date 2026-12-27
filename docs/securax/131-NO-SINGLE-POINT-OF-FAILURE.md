@@ -36,8 +36,10 @@ machine only when it says the exact sentence. It carries no cookie and no data, 
 **Set it up once** (about 5 minutes):
 
 1. On each machine, get the new status path in: `./securax update`, then `./securax down` and `./securax up`.
-2. Open the door, **Your machines → Add a machine**. For each, give the address where you open the Command Center on it.
-   Use the private-network address that `./securax phones` prints (it looks like `https://<machine>.<tailnet>.ts.net/`).
+2. Open your server's setup link once on a device and tap **Add**. That is the only step: from then on a machine that is up
+   names your other servers (`/_machines.json`, refreshed every 10 minutes), so a new one appears on the door by itself, and Chat
+   and Health switch themselves on. Only a person on your private network, on this site's own page, can read that list.
+   No link? **Add one by hand** still works: give the address where you open the Command Center on it.
 3. **Copy a setup link for another device** and open it there. It shows what it wants to add and waits for your yes. It carries
    addresses only, never keys.
 

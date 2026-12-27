@@ -2828,14 +2828,15 @@
       "ask": "One machine address is enough: nodes tell the door about each other, so a new machine appears without typing it",
       "added": "2026-11-08",
       "due": "2027-03-31",
-      "state": "open",
-      "next": "an authenticated peer list from the node (never public: it names your other machines); the door asks it only after you approve the first machine",
+      "state": "done",
+      "next": "built: governance/nodes.py list-machines, /_machines.json (a named person on the private network, the product site only), learned by command/door.js; Chat and Health on hub.html use the same finder",
       "rre": [
         3,
         3,
         3
       ],
-      "horizon": "2027-Q1"
+      "horizon": "2027-Q1",
+      "done": "2026-12-27"
     },
     {
       "id": "chat-history-shared",
@@ -5831,37 +5832,51 @@
       "state": "open",
       "next": "A two-minute practice scam call that ends in a score picture people share. A private first version works in English, Hindi and Marathi. Next: a native reader for Hindi and Marathi, the owner's yes, then a page on the website with no tracking. It goes live only when the owner says so"
     },
-  {
-   "id": "help-desk-reviews",
-   "ask": "Owner, 2026-12-27: public pages, such as account frozen, to send to someone already in trouble",
-   "added": "2026-12-27",
-   "due": "2027-01-10",
-   "state": "open",
-   "next": "Live: website/help/ (stolen, frozen). Next: a lawyer reads the letters, a native reader checks Hindi and Marathi; then set both in website/help/register.json. Then more languages through translate, and the next pages by need: a lost phone or SIM, a blackmail call, a wrong UPI transfer"
-  },
-  {
-   "id": "desks-and-delegation",
-   "ask": "Owner, 2026-12-27: one command centre for every admin dashboard, and every part ready to be handed to a hired team later",
-   "added": "2026-12-27",
-   "due": "2027-01-31",
-   "state": "open",
-   "next": "Slice 1: governance/desks.py and desks.json (a desk for each job: duties, what it may do alone, what needs a yes, handbook, measures; ./securax desks). Slice 2: the Command Center shows the desks and opens each one's dashboards; private links live only on the device or in vault/. Slice 3 (strong tier): sign-in and roles through one-door, so a person sees only their desk, every approval is audited, and one switch removes access the day they leave"
-  },
-  {
-   "id": "creative-studio",
-   "ask": "Owner, 2026-12-27: a creative studio engine of our own, built a little with every job, with no outside tool that can stop us",
-   "added": "2026-12-27",
-   "due": "2027-02-15",
-   "state": "open",
-   "next": "Done: picture, score and camera (governance/rails.json), used by the film under Help. Next slice: ./securax studio make SCENES.json: a small file of scenes (words, shape, colour, mood) gives the page, the score and the phone, wide and square videos; then subtitles in every language we hold; then one licensed open voice. First users: the launch clips of the marketing engine and the next product's film"
-  },
-  {
-   "id": "flight-test",
-   "ask": "Owner, 2026-12-27: test everything as a space agency would before a launch, in rounds, and close every single point of failure",
-   "added": "2026-12-27",
-   "due": "2027-01-20",
-   "state": "open",
-   "next": "Round 1 done 2026-12-27 on the live app: 13 faults put in (corrupted and wrong-typed storage, storage full and blocked, no signal, two windows, New Year, a leap day, clock changes, the date line), 13 survived; found and fixed the page that stayed on yesterday. Round 2: the rented server (crash drill, a full power-off, a restore of its backup onto an empty machine, the firewall seen from outside). Round 3: a full journey by an outside person on their own phone. Keep the faults as a script in guiding-map/tests so each release runs them"
-  }
- ]
+    {
+      "id": "help-desk-reviews",
+      "ask": "Owner, 2026-12-27: public pages, such as account frozen, to send to someone already in trouble",
+      "added": "2026-12-27",
+      "due": "2027-01-10",
+      "state": "open",
+      "next": "Live: website/help/ (stolen, frozen). Next: a lawyer reads the letters, a native reader checks Hindi and Marathi; then set both in website/help/register.json. Then more languages through translate, and the next pages by need: a lost phone or SIM, a blackmail call, a wrong UPI transfer"
+    },
+    {
+      "id": "desks-and-delegation",
+      "ask": "Owner, 2026-12-27: one command centre for every admin dashboard, and every part ready to be handed to a hired team later",
+      "added": "2026-12-27",
+      "due": "2027-01-31",
+      "state": "open",
+      "next": "Slice 1: governance/desks.py and desks.json (a desk for each job: duties, what it may do alone, what needs a yes, handbook, measures; ./securax desks). Slice 2: the Command Center shows the desks and opens each one's dashboards; private links live only on the device or in vault/. Slice 3 (strong tier): sign-in and roles through one-door, so a person sees only their desk, every approval is audited, and one switch removes access the day they leave"
+    },
+    {
+      "id": "creative-studio",
+      "ask": "Owner, 2026-12-27: a creative studio engine of our own, built a little with every job, with no outside tool that can stop us",
+      "added": "2026-12-27",
+      "due": "2027-02-15",
+      "state": "open",
+      "next": "Done: picture, score and camera (governance/rails.json), used by the film under Help. Next slice: ./securax studio make SCENES.json: a small file of scenes (words, shape, colour, mood) gives the page, the score and the phone, wide and square videos; then subtitles in every language we hold; then one licensed open voice. First users: the launch clips of the marketing engine and the next product's film"
+    },
+    {
+      "id": "flight-test",
+      "ask": "Owner, 2026-12-27: test everything as a space agency would before a launch, in rounds, and close every single point of failure",
+      "added": "2026-12-27",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "Round 1 done 2026-12-27 on the live app: 13 faults put in (corrupted and wrong-typed storage, storage full and blocked, no signal, two windows, New Year, a leap day, clock changes, the date line), 13 survived; found and fixed the page that stayed on yesterday. Round 2: the rented server (crash drill, a full power-off, a restore of its backup onto an empty machine, the firewall seen from outside). Round 3: a full journey by an outside person on their own phone. Keep the faults as a script in guiding-map/tests so each release runs them"
+    },
+    {
+      "id": "machines-travel-with-sync",
+      "ask": "Owner 2026-12-27: a machine is found with no human step at all. Today each device needs one tap on the setup link once; make the list travel with the Life OS's own end-to-end encrypted sync so a second device needs none, and let the Ask tab use the machine that is up",
+      "added": "2026-12-27",
+      "due": "2027-01-15",
+      "state": "open",
+      "next": "strong tier (sync): carry securax-door-v1 in the encrypted sync, then askGw() takes the best machine from SXMachines.find(); on an iPad the installed app keeps its own storage, so prove it there",
+      "rre": [
+        3,
+        4,
+        2
+      ],
+      "horizon": "2027-Q1"
+    }
+  ]
 }

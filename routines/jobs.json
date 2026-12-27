@@ -263,6 +263,18 @@
     "kind": "guard"
   },
   {
+    "id": "machine-list",
+    "cron": "*/10 * * * *",
+    "command": [
+      "./securax",
+      "nodes",
+      "list-machines"
+    ],
+    "description": "Every 10 minutes: this machine writes down which of your servers it can see on your private network, so a new server appears on your phone and iPad by itself, with nothing to type (doc 131). Names and addresses only.",
+    "enabled": true,
+    "kind": "guard"
+  },
+  {
     "id": "node-card",
     "cron": "*/10 * * * *",
     "command": [

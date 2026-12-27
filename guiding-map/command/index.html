@@ -21,46 +21,58 @@
   <header>
     <div class="sx-aura-h" aria-hidden="true"><i class="a-calm"></i><i class="a-attention"></i><i class="a-working"></i><i class="a-listen"></i><i class="a-answered"></i></div>
     <h1>Command Center</h1>
-    <p class="sub">Your front door. It finds a machine of yours that is up.</p>
+    <p class="sub">Your front door. It opens whichever machine of yours is up.</p>
   </header>
 
-  <section id="status" class="card" aria-live="polite"><p>Checking your machines…</p></section>
+  <section id="status" aria-live="polite"><p>Checking your machines…</p></section>
 
-  <section id="import" class="card" hidden>
-    <h2>Add these machines?</h2>
-    <p>This link wants to add the machines below to this device. Check each address is yours.</p>
+  <section id="import" hidden>
+    <h2>Add this to your device?</h2>
+    <p>Check the address is yours. You are asked only once.</p>
     <ul id="import-list" class="plain"></ul>
-    <div class="row"><button id="import-yes" class="btn" type="button">Add them</button><button id="import-no" class="btn quiet" type="button">Ignore</button></div>
+    <div class="row"><button id="import-yes" class="btn" type="button">Add</button><button id="import-no" class="btn quiet" type="button">Not now</button></div>
   </section>
 
-  <section class="card">
-    <h2>Always available</h2>
-    <p class="mut">These open from this device's own copy, with every machine off.</p>
-    <div class="row"><a class="btn quiet" href="../app/">Life OS</a><a class="btn quiet" href="../vantage/">Vantage</a><a class="btn quiet" href="../docs/">Documentation</a></div>
-  </section>
+  <h3 class="sx-head">On your machine</h3>
+  <nav class="sx-group" aria-label="On your machine">
+    <a class="sx-row" id="go-chat" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><div><b>Chat</b><span>Your own AI, behind its rails</span></div><span class="sx-val">Checking</span><svg class="sx-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    <a class="sx-row" id="go-health" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg><div><b>Health at a glance</b><span>What is at risk, what to do next</span></div><span class="sx-val">Checking</span><svg class="sx-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  </nav>
 
-  <details id="machines" class="card">
-    <summary>Your machines <span id="count" class="mut"></span></summary>
+  <h3 class="sx-head">Always here, even with every machine off</h3>
+  <nav class="sx-group" aria-label="Always here">
+    <a class="sx-row" href="../app/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><div><b>Life OS</b><span>Your goals, money, health and risks</span></div><span class="sx-val"></span><svg class="sx-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    <a class="sx-row" href="../vantage/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><div><b>Vantage</b><span>The leader’s view: see far, decide well</span></div><span class="sx-val"></span><svg class="sx-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    <a class="sx-row" href="../docs/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5zM19 4h-4a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4z"/></svg><div><b>Documentation</b><span>Every guide</span></div><span class="sx-val"></span><svg class="sx-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+  </nav>
+
+  <h3 class="sx-head">Settings</h3>
+  <div class="sx-group">
+  <details id="machines" class="sx-fold">
+    <summary class="sx-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h13v9H3zM1 17h13"/><path d="M17 9h5v11h-5zM19 18h1"/></svg><div><b>Your machines</b><span>They find their own way here</span></div><span id="count" class="sx-val"></span><svg class="sx-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+    <div class="in">
     <ul id="list" class="plain"></ul>
-    <form id="add" autocomplete="off">
-      <h2>Add a machine</h2>
+    <button id="share" class="btn quiet" type="button">Copy a link for another device</button>
+    <p class="mut">It holds the addresses only: no passwords, no keys.</p>
+    <input id="share-box" type="text" readonly hidden aria-label="Setup link">
+    </div>
+  </details>
+  <details id="byhand" class="sx-fold">
+    <summary class="sx-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><div><b>Add one by hand</b><span>Rarely needed</span></div><svg class="sx-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></summary>
+    <form id="add" class="in" autocomplete="off">
       <label>Name <input id="f-name" name="name" maxlength="40" placeholder="Server"></label>
       <label>Address where you open the Command Center on it
         <input id="f-url" name="url" type="url" inputmode="url" required placeholder="https://my-server.example.ts.net/"></label>
       <label>Role
         <select id="f-role" name="role">
-          <option value="primary">Primary: used whenever it is up (several primaries share the work)</option>
+          <option value="primary">Primary: used whenever it is up</option>
           <option value="standby">Standby: used only when no primary is up</option>
         </select></label>
       <p id="msg" class="warn" role="alert" hidden></p>
       <button class="btn" type="submit">Add machine</button>
     </form>
-    <div class="share">
-      <button id="share" class="btn quiet" type="button">Copy a setup link for another device</button>
-      <p class="mut">The link holds the addresses only: no passwords, no keys. Anyone you send it to can add them to their own copy.</p>
-      <input id="share-box" type="text" readonly hidden aria-label="Setup link">
-    </div>
   </details>
+  </div>
 
   <footer><p class="mut">Your list of machines stays on this device. Nothing here is sent to anyone but the machines you list.</p></footer>
 </main>

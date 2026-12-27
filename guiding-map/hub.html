@@ -54,6 +54,13 @@
   a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 24px 24px;text-decoration:none;color:inherit;box-shadow:var(--shadow);transition:border-color 200ms var(--ease),transform 150ms var(--ease)}
   a.card:active{transform:scale(.985)}
   a.card:hover{border-color:var(--leaf)} @media (prefers-reduced-motion:reduce){a.card{transition:none}}
+  /* phone mode: quiet grouped rows (the shared .sx-group look) instead of a tower of cards */
+  .grid.rows{display:block} .rows-g{background:var(--card);border-radius:24px;overflow:hidden;margin:0 0 16px}
+  .rows .card,.rows a.card{display:block;background:none;border:0;border-radius:0;box-shadow:none;padding:14px 48px 14px 56px;position:relative;corner-shape:round}
+  .rows .card+.card{border-top:1px solid var(--line)} .rows a.card:hover{background:var(--raise)} .rows a.card:active{transform:none}
+  .rows .ico{position:absolute;left:20px;top:16px;width:22px;height:22px;color:var(--mut)} .rows .card .t{font-size:16px} .rows .card .d{font-size:14px;margin-top:2px}
+  .rows .card .d b{display:block;font-weight:500}
+  .rows a.card::after{content:"";position:absolute;right:20px;top:50%;width:8px;height:8px;border:solid var(--mut);border-width:1.7px 1.7px 0 0;transform:translateY(-50%) rotate(45deg)}
   .card .t{font-weight:600;font-size:17px;display:flex;align-items:center;gap:8px} .card .d{color:var(--mut);font-size:15px;margin-top:8px}
   .dot{width:9px;height:9px;border-radius:50%;background:var(--mut);display:inline-block;flex:0 0 auto}
   .dot.up{background:var(--green)} .dot.down{background:var(--red)} .dot.off{background:var(--mut);opacity:.55}
@@ -329,8 +336,8 @@
     {t:"Your machines", i:"devices", d:"Open the Command Center on a machine of yours that is up", url:"../command/"}
   ];
   var PHONE_NEEDS = [
-    {t:"Chat", i:"chat", d:"Your own AI assistant, behind its rails"},
-    {t:"Health at a glance", i:"gauge", d:"One-page health: what is at risk, what to do next"}
+    {t:"Chat", i:"chat", part:"chat", d:"Your own AI assistant, behind its rails"},
+    {t:"Health at a glance", i:"gauge", part:"health", d:"One-page health: what is at risk, what to do next"}
   ];
   function phoneCard(tag, a, note){
     var el = document.createElement(tag);
@@ -341,22 +348,46 @@
   }
   function renderPhone(){
     var box = document.getElementById("apps");
-    if(box){ box.textContent = "";
-      PHONE_DOORS.forEach(function(a){ box.appendChild(phoneCard("a", a, "")); });
-      PHONE_NEEDS.forEach(function(a){ box.appendChild(phoneCard("div", a, "Needs your laptop or a VPS")); });
+    if(box){ box.textContent = ""; box.className = "grid rows";
+      var mine = document.createElement("div"); mine.id = "mine"; mine.className = "rows-g"; box.appendChild(mine); paintMine(null);
+      var open = document.createElement("div"); open.className = "rows-g"; box.appendChild(open);
+      PHONE_DOORS.forEach(function(a){ open.appendChild(phoneCard("a", a, "")); });
     }
     var ex = document.getElementById("extras"); if(ex) ex.textContent = "";
-    var needs = document.getElementById("needs"); if(needs) needs.textContent = "";
-    var tiles = document.getElementById("tiles"); if(tiles) tiles.textContent = "";
-    setText("postureText", "What opens without a laptop is here");
-    setText("postureSub", "Your Life OS, the security cockpit, the rules as code, the estate and architecture maps, the controls, the cyber range results, Vantage and the docs open now. Chat and the live health check need your laptop or a VPS.");
+    var needs = document.getElementById("needs"); if(needs){ needs.textContent = ""; needs.parentNode.hidden = true; }
+    var tiles = document.getElementById("tiles"); if(tiles){ tiles.textContent = ""; tiles.hidden = true; }
     setText("ver", "hosted");
     var lamp = document.getElementById("lamp"); if(lamp) lamp.className = "lamp green";
     var more = document.getElementById("more"); if(more && more.parentNode) more.parentNode.removeChild(more);   // no terminal command can run from a static host
   }
+  // Chat and Health switch themselves on when a machine of yours answers. The finder is the machines page's own (command/door.js): one
+  // list on this device, and a machine that is up names the others, so nothing is ever typed here.
+  var mineUp = false;
+  function phoneWords(){
+    setText("postureText", "What opens without a laptop is here");
+    setText("postureSub", "Chat and the live health check switch on by themselves when your laptop or server answers.");
+  }
+  function paintMine(r){
+    var box = document.getElementById("mine"), best = r && r.best; if(!box) return;
+    var p = best ? window.SXMachines.parts(best) : {}, wait = r && r.nodes.length ? "Your machine is not answering now" : "Needs your laptop or a VPS";
+    box.textContent = "";
+    PHONE_NEEDS.forEach(function(a){ var u = p[a.part]; box.appendChild(phoneCard(u ? "a" : "div", {t:a.t, i:a.i, d:a.d, url:u}, u ? "" : wait)); });
+    if(!best && r && !mineUp) return;
+    mineUp = !!best;
+    if(!best) phoneWords(); else { setText("postureText", best.name + " is up"); setText("postureSub", "Chat and the live health check open from it. Everything else opens from this device."); }
+  }
+  function findMine(){
+    if(document.hidden || !window.SXMachines) return;
+    window.SXMachines.find().then(paintMine).catch(function(){ /* the next look tries again */ });
+  }
+  function loadFinder(){
+    ["../command/door-logic.js", "../command/door.js"].forEach(function(src, i){
+      var s = document.createElement("script"); s.src = src; s.async = false; if(i) s.onload = findMine; document.head.appendChild(s); });
+    setInterval(findMine, 30000); document.addEventListener("visibilitychange", findMine); window.addEventListener("online", findMine);
+  }
   function enterPhone(){ if(PHONE) return; PHONE = true;
     if(cockpitLink) cockpitLink.href = "../portal/cockpit.html";   // hosted: the daily snapshot the site build publishes, not the node-only page
-    try{ renderPhone(); }catch(e){} }
+    try{ renderPhone(); loadFinder(); }catch(e){} }
   // green = running (confirmed) · amber = a core app still starting (first 3 min) · red = a core app not responding ·
   // grey filled = an optional add-on that isn't running (normal — e.g. lite mode) · grey ring = reachable but status
   // can't be verified from this address (open the https:// names for a live check). Re-checked every 5 s, so the page
