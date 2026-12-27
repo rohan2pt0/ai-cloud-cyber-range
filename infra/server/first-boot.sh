@@ -5,6 +5,7 @@
 #
 #   SECURAX_REPO     owner/repository to install from (needed)
 #   TS_AUTHKEY       a ONE-USE Tailscale key that expires within the hour; without it the server waits, unreachable, for you to join it
+#   SECURAX_INSTALLER  a local install.sh to use instead of the published one (the rehearsal tests the copy under review)
 #   SECURAX_NODE     the name of this machine on your private network (default securax-1)
 #
 # Safe to run again: each step looks first. It writes one plain status to /var/lib/securax/first-boot.json (no key is ever in it).
@@ -21,9 +22,16 @@ step() {                                      # step NAME COMMAND...: run it, ke
 }
 as_securax() { sudo -iu securax bash -lc "cd ~/securax && $1"; }
 wait_for() { local i; for i in $(seq 1 90); do curl -fsk -m 4 -o /dev/null "$1" && return 0; sleep 4; done; return 1; }
+checker() {                                   # GitHub's own tool, from its signed repository: it checks the release's signature (no sign-in needed)
+  command -v gh >/dev/null && return 0
+  apt-get update -qq && apt-get install -y -qq ca-certificates curl python3 && install -d -m 0755 /etc/apt/keyrings &&
+  curl -fsSL --retry 5 https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli.gpg && chmod a+r /etc/apt/keyrings/githubcli.gpg &&
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list &&
+  apt-get update -qq && apt-get install -y -qq gh
+}
 estate() {
   local f; f="$(mktemp /tmp/install.XXXXXX.sh)"
-  curl -fsSL --retry 5 "https://raw.githubusercontent.com/$SECURAX_REPO/main/install.sh" -o "$f" && SECURAX_REPO="$SECURAX_REPO" bash "$f" --server; local rc=$?; rm -f "$f"; return $rc
+  if [ -n "${SECURAX_INSTALLER:-}" ]; then cp "$SECURAX_INSTALLER" "$f"; else curl -fsSL --retry 5 "https://raw.githubusercontent.com/$SECURAX_REPO/main/install.sh" -o "$f"; fi && SECURAX_REPO="$SECURAX_REPO" bash "$f" --server; local rc=$?; rm -f "$f"; return $rc
 }
 network() {                                   # Tailscale from its own signed repository; the key is used once and never written down
   command -v tailscale >/dev/null || { local c; c="$(. /etc/os-release; echo "$VERSION_CODENAME")"
@@ -33,7 +41,8 @@ network() {                                   # Tailscale from its own signed re
   [ -n "${TS_AUTHKEY:-}" ] || { echo "no key given: installed, not joined"; return 0; }
   tailscale up --auth-key="$TS_AUTHKEY" --hostname="$NODE" --ssh && as_securax "./securax phones --apply"
 }
-step estate estate
+step checker checker
+[ $FAILED = 1 ] || step estate estate
 if [ $FAILED = 0 ]; then                      # nothing to wait for when the estate itself did not install: the log says why
   step gateway wait_for http://127.0.0.1:8080/healthz
   step home wait_for http://127.0.0.1:8088/

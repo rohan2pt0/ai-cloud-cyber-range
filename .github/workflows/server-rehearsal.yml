@@ -15,9 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
       - name: Room, as on a new server
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; df -h / | tail -1; free -m | sed -n 2p
+        run: sudo apt-get remove -y -qq gh >/dev/null; sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc; df -h / | tail -1; free -m | sed -n 2p
       - name: First boot, with nobody at the keyboard
-        run: sudo SECURAX_REPO="$GITHUB_REPOSITORY" bash infra/server/first-boot.sh
+        run: sudo SECURAX_REPO="$GITHUB_REPOSITORY" SECURAX_INSTALLER="$PWD/install.sh" bash infra/server/first-boot.sh
       - name: What the first boot said
         if: always()
         run: sudo grep -vE "Pull|Download|Extract|Waiting|Verifying|^\(Reading|^ *$" /var/lib/securax/first-boot.log | tail -n 120

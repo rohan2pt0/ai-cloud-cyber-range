@@ -35,11 +35,22 @@ DIR="${SECURAX_DIR:-$HOME/securax}"
 # run before that signature and the checksum pass. A signature file next to it is used instead of asking GitHub for one.
 GH_AS=""                              # set by --server under sudo: the person whose GitHub sign-in checks the release
 gh_(){ if [ -n "$GH_AS" ]; then sudo -u "$GH_AS" -H gh "$@"; else gh "$@"; fi; }
+# A new server has no GitHub sign-in. The signature of a public release is public, so it is fetched without one and checked by the
+# same tool against the same workflow: the proof is as strong, only the way to fetch it differs.
+public_signature(){  # $1 = SHA256SUMS
+  local d b t ok=1; t="$(mktemp -d)"; b="$t/b.jsonl"          # the tool reads a bundle only under this ending
+  d="$( (sha256sum "$1" 2>/dev/null || shasum -a 256 "$1") | cut -d' ' -f1)"
+  curl -fsSL --retry 3 "https://api.github.com/repos/$REPO/attestations/sha256:$d" 2>/dev/null \
+    | python3 -c 'import json,sys; [print(json.dumps(a["bundle"])) for a in json.load(sys.stdin)["attestations"] if a.get("bundle")]' > "$b" 2>/dev/null
+  [ -s "$b" ] && gh attestation verify "$1" --repo "$REPO" --signer-workflow "$REPO/.github/workflows/release.yml" --bundle "$b" >/dev/null 2>&1 && ok=0
+  rm -rf "$t"; return $ok
+}
 check_signature(){   # $1 = SHA256SUMS
   local b more=()
   command -v gh >/dev/null 2>&1 || die "GitHub CLI is not installed, so this download cannot be checked and nothing was run. Next step: install GitHub CLI 2.49 or newer (https://cli.github.com) and sign in with  gh auth login , then run this installer again."
   b="$(dirname "$1")/SHA256SUMS.sigstore.json"; [ -f "$b" ] && more+=(--bundle "$b")
   gh_ attestation verify "$1" --repo "$REPO" --signer-workflow "$REPO/.github/workflows/release.yml" ${more[@]+"${more[@]}"} >/dev/null 2>&1 \
+    || public_signature "$1" \
     || die "The release signature could not be checked, so nothing was run. Next step: install GitHub CLI 2.49 or newer (https://cli.github.com), run  gh auth login , then run this installer again."
   say "  ✔ signature: published by $REPO's release workflow"
 }
@@ -54,6 +65,8 @@ newest_release(){    # sets WANT to the newest release tag, or leaves it empty
   WANT="$(curl -fsSIL -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" 2>/dev/null | sed -n 's#.*/tag/##p' || true)"   # || true: a failed curl must reach the plain reason, not end the script here
   # /latest skips pre-releases (every 0.x): then ask for the newest release of any kind
   [ -n "$WANT" ] || WANT="$(gh_ api "repos/$REPO/releases?per_page=1" --jq '.[0].tag_name' 2>/dev/null)" || WANT=""
+  # no GitHub sign-in (a new server): the list of releases of a public repository is public too
+  [ -n "$WANT" ] || WANT="$(curl -fsSL "https://api.github.com/repos/$REPO/releases?per_page=1" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["tag_name"])' 2>/dev/null)" || WANT=""
 }
 fetch_signed(){      # $1 = a release file: download it with SHA256SUMS into $_tmp; signature, then checksum
   local f
