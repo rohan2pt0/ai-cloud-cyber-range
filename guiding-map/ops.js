@@ -767,6 +767,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   var lastPull = 0, syncRun = 0;
   function syncFailed(why) { S_("gm_sync_fails", G("gm_sync_fails", 0) + 1); S_("gm_sync_lastfail", why === 401 || why === 403 ? "rejected" : why ? "server" : "unreachable");
+    if (why === 401 && atDoor()) moveBar("You are signed out here. Your changes are kept on this device. <a href='/door/'>Sign in</a>");
     // Chrome and Edge ask once before a public page may talk to a machine on your own network. A "no" looks like a machine that is off: say which.
     if (!why && gmStatic() && navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: "local-network-access" }).then(function (p) {
       if (p.state !== "denied") return; S_("gm_sync_lastfail", "blocked");
@@ -967,9 +968,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // On your own machine's private address: the machine knows its owner by the name Tailscale puts on the request, and hands the pairing to the
   // owner only (governance/keys_door.py). The data can only go back to the machine this page came from. A machine nobody owns yet refuses:
   // opening a page must never make someone the owner.
+  // Behind the person's own front door (doc 140) the passkey sign-in has already said who it is, and the door hands over the same pairing.
+  function atDoor() { return /(^|; )sx_door=1(;|$)/.test(document.cookie); }
   window.gmHomePair = function () {
-    if (cfg() || location.protocol !== "https:" || !/\.ts\.net$/i.test(location.hostname) || typeof fetch === "undefined") return Promise.resolve(false);
-    return fetch("/keys", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-SecuRAX-Quiet": "1" }, body: '{"do":"pair"}' })
+    if (cfg() || location.protocol !== "https:" || !(atDoor() || /\.ts\.net$/i.test(location.hostname)) || typeof fetch === "undefined") return Promise.resolve(false);
+    return fetch(atDoor() ? "/door/pair" : "/keys", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-SecuRAX-Quiet": "1" }, body: '{"do":"pair"}' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (w) {
         if (!w || typeof w.key !== "string" || !w.key || cfg()) return false;

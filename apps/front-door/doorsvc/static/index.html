@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>SecuRAX</title>
+<link rel="stylesheet" href="/door/door.css">
+</head>
+<body>
+<main>
+  <h1 id="title">Welcome back</h1>
+  <p id="say">Open it the way you unlock this device: your face, your finger or its code.</p>
+  <button id="go" type="button" class="go">Sign in</button>
+  <p id="note" role="status" aria-live="polite"></p>
+  <section id="mine" hidden>
+    <h2>Devices that may open it</h2>
+    <ul id="devices"></ul>
+    <button id="add" type="button">Add another device</button>
+    <div id="link" hidden><label for="url">Open this on the new device. It works once, for ten minutes.</label><input id="url" readonly><button id="share" type="button">Send it to my device</button></div>
+    <details><summary>What happened lately</summary><ul id="events"></ul></details>
+    <button id="out" type="button">Sign out here</button>
+  </section>
+</main>
+<noscript><p>Turn on JavaScript to sign in.</p></noscript>
+<script src="/door/door.js"></script>
+</body>
+</html>
