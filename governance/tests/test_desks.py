@@ -165,3 +165,10 @@ def test_check_is_zero_when_whole_and_one_when_not(monkeypatch, capsys):
     assert desks.main(["check"]) == 0 and "ok: 8 desks" in capsys.readouterr().out
     monkeypatch.setattr(desks, "problems", lambda: ["a desk is broken"])
     assert desks.main(["check"]) == 1 and "bad: a desk is broken" in capsys.readouterr().out
+
+
+def test_nothing_goes_public_without_a_person():
+    """Owner's rule: no desk publishes, posts, sends or contacts anyone outside by itself."""
+    for d in desks.registry()["desks"]:
+        out = [a for a in d["alone"] if a.split("-")[0] in ("publish", "schedule", "send", "contact", "pay", "sign", "refund")]
+        assert not out, f"{d['id']}: {out}"
