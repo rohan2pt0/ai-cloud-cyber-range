@@ -155,9 +155,9 @@ This list is generated from [`features.json`](features.json); the Command Center
 - Ask connects by itself
 - A new tablet or phone gets your data with one tap
 - One part can no longer take the whole machine down
+- A version that will not start gives way to the last one that did
+- New versions can reach devices in turn
 - Your own front door (not open to the internet yet)
-- A fleet of virtual devices tests every change
-- A request can say where its AI may run
 
 **Release 0.5.0 - 2026-12-27:**
 

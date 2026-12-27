@@ -1,0 +1,6 @@
+{
+ "about": "How a new version reaches the people who use the published apps (doc 141). hours: 0 sends it to everyone at once (before launch); 24 spreads it over a day, one device in a hundred first, then faster and faster. hold: true stops it where it is; devices that have not taken it keep the version they have. off: outside services switched off everywhere at the next open (weather). Changing this file and publishing is the whole action; no device needs an update for it.",
+ "hours": 0,
+ "hold": false,
+ "off": []
+}

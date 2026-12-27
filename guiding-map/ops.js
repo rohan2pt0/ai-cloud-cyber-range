@@ -245,6 +245,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var gmBuild = (window.fetch && location.protocol.indexOf("http") === 0
     ? fetch("build.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
     : Promise.resolve(null)).catch(function () { return null; });
+  window.gmIsOff = function (what) { return _off.indexOf(what) >= 0; };   // an outside service the publisher switched off for everyone (governance/rollout.json)
+  var _off = []; gmBuild.then(function (b) { if (b && Array.isArray(b.off)) _off = b.off; });
   gmBuild.then(function (b) {
     var el = document.getElementById("app_ver");
     window.gmSecondHost = (b && typeof b.second_host === "string") ? b.second_host : "";   // the same apps on a second host (Menu)
@@ -275,8 +277,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // refresh happen by themselves, with no version to bump by hand.
     // A network that changes at that moment (Wi-Fi to mobile data) used to leave the app without its offline part until the next
     // open (found 2026-12-25): it is asked for again after 2, 4, 8 and 16 seconds, then at the next open.
+    function swSay(type) { return window.gmSwSay ? gmSwSay(type) : Promise.resolve(null); }
     var _swAsk = function (n) {
       gmBuild.then(function (b) {
+        return (typeof swSay === "function" ? swSay("gm-due") : Promise.resolve(null)).then(function (ok) { return ok === false ? "later" : b; });   // a new version reaches devices in turn (doc 141)
+      }).then(function (b) {
+        if (b === "later") return null;
         return navigator.serviceWorker.register("sw.js?b=" + encodeURIComponent((b && b.commit) || "dev"));
       }).then(function (reg) {
         if (reg) { try { reg.update(); } catch (e) {} }   // check for a newer SW now
@@ -2441,10 +2447,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmWindFetch = function (force) {
     var w = G(WIND_K, null); if (!w || !w.ok || !navigator.onLine || !window.fetch) return;
+    if (!force && w.wait > Date.now()) return;
     if (!force && w.at && Date.now() - w.at < 3600e3) return;   // hourly: the clouds change faster than the wind
     var go = function (lat, lon) {
+      if (window.gmIsOff && gmIsOff("weather")) return;
       fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=wind_speed_10m,wind_direction_10m,cloud_cover,weather_code,is_day", { credentials: "omit", referrerPolicy: "no-referrer" })
-        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        .then(function (r) {   // asked to slow down, or in trouble: a day or so of quiet, at a different moment on every device
+          if (r.status === 429 || r.status >= 500) { var q = G(WIND_K, {}) || {}; q.wait = Date.now() + (12 + Math.random() * 24) * 3600e3; S_(WIND_K, q); }
+          return r.ok ? r.json() : null; }).then(function (j) {
           var c = j && j.current; if (!c || !isFinite(+c.wind_speed_10m)) return;
           var v = G(WIND_K, {}) || {}; v.speed = Math.max(0, Math.min(150, +c.wind_speed_10m)); v.dir = ((+c.wind_direction_10m % 360) + 360) % 360;
           // the same reading carries the sky's weather (live sky, shared/sky.js): cloud cover, the WMO weather code, day or night

@@ -4330,7 +4330,7 @@
       "added": "2026-11-30",
       "due": "2027-01-31",
       "state": "open",
-      "next": "Before any store launch: list every hosted service (sync relay, push, sign-in, payments, AI gateway), its cost per 1,000 users, a load test to 1 million simulated users on the gitops/ platform, the multi-region failover drill, and the threat model; the evolution stage 'population' triggers at 100,000 installs."
+      "next": "Done 2026-12-28 (doc 141): updates in turn with a hold switch, the way back, small downloads, every outside service listed with its limit. Left for the owner before launch: hours to 24, a weather plan or off, a written agreement with the host before a million people a day, yes or no to a nameless opt-in 'it did not start' count, and the first twenty answers on the help pages."
     },
     {
       "id": "wearables-health",

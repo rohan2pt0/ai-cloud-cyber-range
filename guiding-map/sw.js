@@ -3,6 +3,7 @@
    `./securax up`), so a new build installs a new worker and drops the old cache by itself. Nothing to bump by hand. */
 const BUILD = new URL(self.location.href).searchParams.get("b") || "dev";
 const CACHE = "guiding-map-securax-" + BUILD;
+const MINE = "guiding-map-", BEFORE = "gm-before", NOTES = "gm-notes";   // a few small facts this device keeps between versions: its place in the queue, a version that would not start
 let signedOut = false;   // the Access session has run out: see the page-opening rule below
 const SHELL = [
   "./",
@@ -21,13 +22,76 @@ const SHELL = [
 // The app first: it is ready for no signal as soon as its own pages are here. The films and the music follow on their own, once the new
 // version is in charge (waiting for them kept a slow phone from being ready for over 90 seconds, sandbox 2026-12-27).
 const LATER = /\.(mp4|mp3|glb)$|\/(story|studio|moves)\b/;
-function store(c, files) {
-  return files.reduce((before, u) => before.then(() =>
+
+// ---- Ready for many people at once (doc 141) ----
+// A file that did not change is taken from the version already here (kept.json names each file's content): an update is then under a fifth of
+// what it was, on the person's data plan and on ours.
+const names = c => c.match("./kept.json").then(r => (r ? r.json() : {})).catch(() => ({}));
+async function carried(c, u, now) {
+  if (!now[u]) return false;
+  for (const k of (await caches.keys()).filter(k => k.indexOf(MINE) === 0 && k !== CACHE).reverse()) {   // the newest first
+    const old = await caches.open(k), had = (await names(old))[u] === now[u] && await old.match(u);
+    if (had) { await c.put(u, had); return true; }
+  }
+  return false;
+}
+// The version before this one stays, without its films, as the way back. One that would not start never takes the place of one that did.
+async function wayBack(k) {
+  if (!k || await note("bad").catch(() => null) === k.slice("guiding-map-securax-".length)) return;
+  const o = await caches.open(k); if (!(await o.match("./"))) return;
+  await caches.delete(BEFORE); const b = await caches.open(BEFORE);
+  for (const q of await o.keys()) if (!LATER.test(new URL(q.url).pathname)) await b.put(q, await o.match(q));
+}
+async function note(k, v) {
+  const c = await caches.open(NOTES), key = "./note-" + k;
+  if (v !== undefined) await c.put(key, new Response(JSON.stringify(v)));
+  const r = await c.match(key); return r ? r.json() : null;
+}
+// A new version goes to one device in a hundred, then to more and more, over the hours the publisher set (build.json, "rollout"). Each device
+// draws its own place, new for every version, and tells nobody. Held: whoever does not have it yet keeps what works.
+async function due(b, now) {
+  if (!b || !b.commit || b.commit === BUILD) return true;
+  if ((await note("bad")) === b.commit) return false;
+  const r = b.rollout || {};
+  if (r.hold) return false;
+  if (!(r.hours > 0) || !(r.at > 0)) return true;
+  const x = (now - r.at) / (r.hours * 36e5); if (x >= 1) return true;
+  let n = await note("place"); if (!n) n = await note("place", 1 + Math.floor(Math.random() * 4e9));
+  let h = 2166136261; for (const ch of n + b.commit) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  return h % 10000 < Math.max(100, 10000 * x * x);
+}
+function published() {   // the host's own clock: a phone with a wrong date still waits its turn
+  return fetch(new Request("./build.json", { cache: "no-store", credentials: "same-origin" })).then(async r => {
+    if (!r.ok || r.redirected) return { b: null, now: 0 };
+    return { b: await r.json(), now: Date.parse(r.headers.get("date") || "") || Date.now() };
+  }).catch(() => ({ b: null, now: 0 }));
+}
+self.addEventListener("message", e => {
+  const m = e.data || {}, port = e.ports && e.ports[0]; if (!port) return;
+  if (m.type === "gm-due") e.waitUntil(published().then(p => due(p.b, p.now)).catch(() => true).then(ok => port.postMessage(ok)));
+  // The page says this version did not start. If the one before it is still here, it opens instead, until a newer one is published.
+  if (m.type === "gm-bad-boot") e.waitUntil((async () => {
+    // the page can be newer than this worker (it came from the network a moment before its own worker): then the way back is this worker's own copy
+    const newer = typeof m.build === "string" && m.build && m.build !== BUILD, k = newer ? CACHE : BEFORE, bad = newer ? m.build : BUILD;
+    const ok = !!(await (await caches.open(k)).match("./")) && (await note("bad")) !== bad;
+    if (ok) await note("bad", bad);
+    port.postMessage(ok);
+  })().catch(() => port.postMessage(false)));
+});
+
+// Which version a page belongs to is written in the page itself, so nothing else has to be asked, or believed. Unstamped (a machine of one's own): ours.
+async function ours(res) {
+  if (!/html/.test(res.headers.get("content-type") || "")) return true;
+  const m = /name="securax-build" content="([^"]*)"/.exec((await res.clone().text()).slice(0, 4000)); return !m || m[1] === BUILD;
+}
+async function store(c, files) {
+  const now = await names(c);
+  return files.reduce((before, u) => before.then(() => carried(c, u, now).catch(() => false)).then(done => done ||
     fetch(new Request(u, { credentials: "same-origin", redirect: "follow" }))
       .then(res => {
         if (sameOriginMove(res)) return c.put(u, new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers }));   // a host's clean address (hub.html -> hub)
         if (!cacheable(res)) return;            // 302 to Access, opaque, or error
-        return c.put(u, res);
+        return ours(res).then(yes => yes ? c.put(u, res) : undefined);   // the host moved on while this version was coming in
       })
       .catch(() => {})                          // one bad asset must not fail install
   ), Promise.resolve());
@@ -46,7 +110,9 @@ self.addEventListener("install", e => {
     caches.open(CACHE).then(c =>
       // One file at a time, handed straight to the store: all at once, each with a second copy kept in memory, added about 40 MB to the page
       // a person was using whenever a new build arrived (measured 2026-12-27, after "Aw, Snap!" on a phone).
-      store(c, SHELL.filter(u => !LATER.test(u)))
+      fetch(new Request("./kept.json", { credentials: "same-origin", cache: "no-cache" })).then(r => cacheable(r) ? c.put("./kept.json", r) : null).catch(() => {})
+        .then(() => store(c, SHELL.filter(u => !LATER.test(u))))
+        .then(async () => { const now = await names(c); for (const u of SHELL.filter(u => LATER.test(u))) await carried(c, u, now); })   // the films already here come along; no network
         // the languages this device has read before come along to the new version, so it still opens in them with no signal
         .then(() => caches.keys()).then(ks => Promise.all(ks.filter(k => k.indexOf("guiding-map-") === 0 && k !== CACHE).map(k => caches.open(k).then(o => o.keys()))))
         .then(all => [...new Set(all.flat().map(q => q.url).filter(u => /\/i18n\/more\/[a-z]{2}\.json$/.test(u)))]
@@ -59,8 +125,8 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.indexOf("guiding-map-") === 0 && k !== CACHE)      // the store is shared: another app's offline copy is never ours to delete
-       .map(k => caches.delete(k))))
+      .then(keys => keys.filter(k => k.indexOf(MINE) === 0 && k !== CACHE))      // the store is shared: another app's offline copy is never ours to delete
+      .then(async old => { await wayBack(old[old.length - 1]).catch(() => {}); await Promise.all(old.map(k => caches.delete(k))); })
       .then(() => self.clients.claim())
   );
 });
@@ -137,7 +203,7 @@ self.addEventListener("fetch", e => {
 
   // The program of a published page is named after its content (tools/pwa_publish.py): the kept copy is always the right one, so it never waits
   // for a network. One that is neither kept nor on the host is an honest 404: the page then opens anew by itself.
-  if (/\/ops\.[0-9a-f]{12}\.js$/.test(url.pathname)) { e.respondWith(opening(url.href, null).catch(() => new Response("", { status: 504 }))); return; }
+  if (/\/ops\.[0-9a-f]{12}\.js$/.test(url.pathname)) { e.respondWith(caches.match(url.href).then(r => r || opening(url.href, null)).catch(() => new Response("", { status: 504 }))); return; }
 
   // The opening film, its pictures and its sound: from the device first, so the sunrise starts at once and never waits for a network. Each
   // build has its own cache, so a new film arrives with a new build.
@@ -151,7 +217,7 @@ self.addEventListener("fetch", e => {
 
   const net = () =>
     fetch(new Request(req, { credentials: "same-origin", redirect: "follow", cache: "no-cache" }))   // revalidate: skip the browser's heuristic freshness
-      .then(res => {
+      .then(async res => {
         if (isAccessRedirect(res)) {
           signedOut = true;
           // The Access session is gone. A service worker cannot complete an
@@ -163,10 +229,11 @@ self.addEventListener("fetch", e => {
             headers: { "Cache-Control": "no-store" }
           });
         }
+        const mine = !cacheable(res) && !res.redirected || await ours(res);   // a newer version's page is shown, but this version's store stays whole
         if (res.redirected) {
           // A page load must never be answered with a redirected response: the browser refuses it (ERR_FAILED on the phone,
           // 2026-12-09). Hand the browser a real redirect to where the page now lives; keep a clean copy if it is ours.
-          if (sameOriginMove(res)) {
+          if (sameOriginMove(res) && mine) {
             const copy = cleanCopy(res);
             caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
           }
@@ -174,22 +241,29 @@ self.addEventListener("fetch", e => {
         }
         if (cacheable(res) && req.cache !== "no-store") {   // a live check is never kept: copying each answer filled a phone's memory (2026-12-28)
           if (req.mode === "navigate") signedOut = false;
-          const copy = res.clone();
-          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+          const copy = mine && res.clone();
+          if (copy) caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(req).then(r => r || (req.mode === "navigate" ? caches.match("./") : Response.error())));   // the app answers for a page only: a check or a picture that failed must fail
+      .catch(async () => {   // this version's own copy first, never the one kept as the way back; the app answers for a page only: a check or a picture that failed must fail
+        const c = await caches.open(CACHE), r = await c.match(req) || (req.mode === "navigate" ? await c.match("./") : null);
+        return r || caches.match(req).then(r => r || (req.mode === "navigate" ? caches.match("./") : Response.error()));
+      });
   // Opening the app: the network has a quarter of a second to answer, then the copy on this device opens (the phone's icon screen
   // used to stay for as long as the network took, owner 2026-12-25). The answer still arrives and is kept for the next open; a new
   // build brings its own worker and cache. While the sign-in has run out, only the network may answer, so the sign-in page can show.
   if (req.mode === "navigate" && !signedOut) {
     e.respondWith((async () => {
-      const kept = await (await caches.open(CACHE)).match(req, { ignoreSearch: true });
-      const live = net();
-      if (!kept) return live;
+      let kept = await (await caches.open(CACHE)).match(req, { ignoreSearch: true });
+      if (!kept) return net();
+      const back = await note("bad").catch(() => null) === BUILD && await (await caches.open(BEFORE)).match(req, { ignoreSearch: true });
+      if (back) kept = back;
+      // Asked at once: the page, and whose turn it is.
+      const turn = published().then(p => back && (!p.b || p.b.commit === BUILD) ? false : due(p.b, p.now)).catch(() => true);
+      const live = net().then(async r => r.status === 401 || await turn ? r : kept.clone());
       e.waitUntil(live.catch(() => {}));
-      return Promise.race([live, new Promise(r => setTimeout(() => r(kept), 250))]);
+      return Promise.race([live, new Promise(r => setTimeout(() => r(kept.clone()), 250))]);
     })());
     return;
   }

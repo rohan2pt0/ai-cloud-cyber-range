@@ -478,6 +478,8 @@ return home>0&&home<700?setTimeout(out,home):out()}}setTimeout(w,60)})()})();</s
    Remember the first errors while the app starts, so the failsafe can say what broke and the person can copy it to us.
    Only the error message and where it happened are kept: never a value from the person's data. */
 window.gmBootErrors = [];
+/* One question to the offline worker, and its answer; null when there is no worker, or an older one that does not know the question. */
+window.gmSwSay = function (type) { var made = document.querySelector('meta[name="securax-build"]'); return new Promise(function (done) { try { var w = navigator.serviceWorker && navigator.serviceWorker.controller; if (!w) return done(null); var c = new MessageChannel(); c.port1.onmessage = function (e) { done(e.data); }; setTimeout(function () { done(null); }, 2500); w.postMessage({ type: type, build: made ? made.content : "" }, [c.port2]); } catch (e) { done(null); } }); };
 window.addEventListener("error", function (e) { try { if (window.gmBootErrors.length < 3) window.gmBootErrors.push(String((e && e.message) || "error").slice(0, 200) + " @" + ((e && e.lineno) || 0) + ":" + ((e && e.colno) || 0)); } catch (x) {} });
 (function(){var d=document.documentElement;d.classList.add("gm-boot");try{var lk=localStorage.getItem("gm_lock");if(lk&&lk.indexOf('"off":true')<0)d.classList.add("gm-locked");}catch(e){}setTimeout(function(){d.classList.remove("gm-boot");},4000);})();</script>
 <title>The Guiding Map</title>
@@ -9118,6 +9120,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var gmBuild = (window.fetch && location.protocol.indexOf("http") === 0
     ? fetch("build.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
     : Promise.resolve(null)).catch(function () { return null; });
+  window.gmIsOff = function (what) { return _off.indexOf(what) >= 0; };   // an outside service the publisher switched off for everyone (governance/rollout.json)
+  var _off = []; gmBuild.then(function (b) { if (b && Array.isArray(b.off)) _off = b.off; });
   gmBuild.then(function (b) {
     var el = document.getElementById("app_ver");
     window.gmSecondHost = (b && typeof b.second_host === "string") ? b.second_host : "";   // the same apps on a second host (Menu)
@@ -9148,8 +9152,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // refresh happen by themselves, with no version to bump by hand.
     // A network that changes at that moment (Wi-Fi to mobile data) used to leave the app without its offline part until the next
     // open (found 2026-12-25): it is asked for again after 2, 4, 8 and 16 seconds, then at the next open.
+    function swSay(type) { return window.gmSwSay ? gmSwSay(type) : Promise.resolve(null); }
     var _swAsk = function (n) {
       gmBuild.then(function (b) {
+        return (typeof swSay === "function" ? swSay("gm-due") : Promise.resolve(null)).then(function (ok) { return ok === false ? "later" : b; });   // a new version reaches devices in turn (doc 141)
+      }).then(function (b) {
+        if (b === "later") return null;
         return navigator.serviceWorker.register("sw.js?b=" + encodeURIComponent((b && b.commit) || "dev"));
       }).then(function (reg) {
         if (reg) { try { reg.update(); } catch (e) {} }   // check for a newer SW now
@@ -11314,10 +11322,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmWindFetch = function (force) {
     var w = G(WIND_K, null); if (!w || !w.ok || !navigator.onLine || !window.fetch) return;
+    if (!force && w.wait > Date.now()) return;
     if (!force && w.at && Date.now() - w.at < 3600e3) return;   // hourly: the clouds change faster than the wind
     var go = function (lat, lon) {
+      if (window.gmIsOff && gmIsOff("weather")) return;
       fetch("https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon + "&current=wind_speed_10m,wind_direction_10m,cloud_cover,weather_code,is_day", { credentials: "omit", referrerPolicy: "no-referrer" })
-        .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        .then(function (r) {   // asked to slow down, or in trouble: a day or so of quiet, at a different moment on every device
+          if (r.status === 429 || r.status >= 500) { var q = G(WIND_K, {}) || {}; q.wait = Date.now() + (12 + Math.random() * 24) * 3600e3; S_(WIND_K, q); }
+          return r.ok ? r.json() : null; }).then(function (j) {
           var c = j && j.current; if (!c || !isFinite(+c.wind_speed_10m)) return;
           var v = G(WIND_K, {}) || {}; v.speed = Math.max(0, Math.min(150, +c.wind_speed_10m)); v.dir = ((+c.wind_direction_10m % 360) + 360) % 360;
           // the same reading carries the sky's weather (live sky, shared/sky.js): cloud cover, the WMO weather code, day or night
@@ -33126,6 +33138,9 @@ window.addEventListener("load", function () { var look = function () {
     if (opsOk && navOk) { if (shown) shown.remove(); return; }
     setTimeout(look, 1000);
     if (shown) return;
+    /* A version that will not start gives way to the last one that did, by itself, once (doc 141). Only if that is not here, or fails too, is it said. */
+    if (!window.gmWentBack) { window.gmWentBack = 1; window.gmSwSay("gm-bad-boot").then(function (ok) { if (ok) location.reload(); else window.gmWentBack = 2; }); return; }
+    if (window.gmWentBack === 1) return;
     var errs = (window.gmBootErrors || []).slice(0, 3);
     var keys = []; try { for (var i = 0; i < localStorage.length && i < 200; i++) keys.push(localStorage.key(i)); } catch (e) {}
     var build = ""; try { build = (document.querySelector('script[src*="sw.js"]') || {}).src || ""; } catch (e) {}

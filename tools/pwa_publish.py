@@ -140,10 +140,29 @@ def split(out: pathlib.Path) -> str:
     return name
 
 
+def _rollout() -> dict:
+    """How this version reaches people (governance/rollout.json, doc 141), with the moment it was made."""
+    import subprocess
+    r = json.loads((ROOT / "governance" / "rollout.json").read_text("utf-8"))
+    try:
+        at = int(subprocess.run(["git", "log", "-1", "--format=%ct"], cwd=ROOT, capture_output=True, text=True, check=True).stdout) * 1000
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        at = 0                                               # no history here: nothing to spread over time
+    return {"rollout": {"hours": r["hours"], "hold": r["hold"], "at": at}, "off": r["off"]}
+
+
+def _name_contents(app: pathlib.Path) -> None:
+    """kept.json: each offline file and the name of its content, so a device fetches only what changed. Last: of the bytes people get."""
+    worker = (app / "sw.js").read_text("utf-8") if (app / "sw.js").is_file() else ""
+    files = re.findall(r'"(\./[^"]*)"', worker.split("const SHELL", 1)[-1].split("];", 1)[0])
+    names = {f: hashlib.sha256(p.read_bytes()).hexdigest()[:16] for f in files if (p := app / (f[2:] or "index.html")).is_file()}
+    (app / "kept.json").write_text(json.dumps(names, indent=0) + "\n", "utf-8")
+
+
 def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> dict:
     """Copy both apps under `out` and return {"app": [...missing], "vantage": [...missing], "build": {...}}.
     `protect` (what the command does) also minifies and marks the copies; `strict` fails instead of publishing them readable."""
-    info = dict(_buildinfo(), second_host=_second_host())
+    info = dict(_buildinfo(), second_host=_second_host(), **_rollout())
     result = {"app": _copy(GM, out / "app", LIFE_OS_FILES, LIFE_OS_DIRS),
               "vantage": _copy(GM / "vantage", out / "vantage", VANTAGE_FILES, []),
               "command": _copy(GM / "command", out / "command", COMMAND_FILES, []), "build": info}
@@ -181,7 +200,7 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
         p = out / page
         if p.is_file():
             # right after the character set, so it is there before the first script asks for it (it sat under the title, and every measuring tool met a blank opening)
-            html, n = re.subn(r'(<meta charset="[^"]+"\s*/?>)', lambda m: m.group(1) + "\n" + STATIC, p.read_text("utf-8"), count=1, flags=re.I)
+            html, n = re.subn(r'(<meta charset="[^"]+"\s*/?>)', lambda m: m.group(1) + "\n" + STATIC + f'<meta name="securax-build" content="{info["commit"]}">\n', p.read_text("utf-8"), count=1, flags=re.I)
             assert n == 1, f"{page} names no character set"
             p.write_text(html, "utf-8", newline="\n")
     if protect:   # before the policy: its hashes must be of the bytes the browser gets
@@ -191,6 +210,7 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
         result["protect"] = pwa_protect.protect(out, info, strict)
         result["program"] = split(out)
     result["csp"] = pages_csp.stamp_tree(out)   # Pages sends no headers: each page carries its own policy (tools/pages_csp.py)
+    _name_contents(out / "app")
     return result
 
 
