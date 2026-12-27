@@ -1780,6 +1780,12 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       [ -n "$(ev SECURAX_BACKUP_KEYFILE)" ] || C "  ⚠ Backups are not encrypted yet, so nothing will be copied. Once:  ./securax protect  (one guided step)"
       exit 0
     fi
+    # ./securax backup offsite-r2 setup|status|fetch DIR   the same encrypted copies at a second provider (governance/offsite_r2.py)
+    if [ "${2:-}" = offsite-r2 ]; then
+      python3 "$ROOT/governance/offsite_r2.py" "${@:3}" || exit $?
+      if [ "${3:-}" = setup ] && [ -z "$(ev SECURAX_OFFSITE_DIR)" ]; then mkdir -p "$HOME/.securax/offsite" && skv "$ROOT/local/compose/.env" SECURAX_OFFSITE_DIR "$HOME/.securax/offsite"; fi
+      exit 0
+    fi
     if [ "${2:-}" = offsite-dir ]; then [ -n "${3:-}" ] || { echo "usage: ./securax backup offsite-dir FOLDER"; exit 2; }
       skv "$ROOT/local/compose/.env" SECURAX_OFFSITE_DIR "$3" && mkdir -p "$3" && C "✔ Off-site folder: $3"; exit 0; fi
     if [ "${2:-}" = clear-alarm ]; then
@@ -1815,13 +1821,16 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     if [ "${2:-}" = drill ]; then
       # The newest CLEAN backup (never a -SUSPECT one): off-site first; with no off-site folder, the local one, said plainly.
       OFF="$(ev SECURAX_OFFSITE_DIR)"; WHERE="the off-site copy"
+      if [ -n "$OFF" ] && python3 "$ROOT/governance/offsite_r2.py" ready; then       # prove the provider's copy, not the one kept here
+        _RT="$(mktemp -d)"; python3 "$ROOT/governance/offsite_r2.py" fetch "$_RT" && { OFF="$_RT"; WHERE="the second provider"; } || { rm -rf "$_RT"; C "✗ DRILL FAILED: the second provider gave no copy back."; exit 1; }
+      fi
       NEW="$([ -n "$OFF" ] && python3 "$ROOT/governance/ransomguard.py" pick "$OFF" --encrypted 2>/dev/null || true)"
       if [ -z "$NEW" ]; then
         NEW="$(python3 "$ROOT/governance/ransomguard.py" pick "$(ev SECURAX_BACKUP_DIR "$ROOT/backups")" 2>/dev/null || true)"; WHERE="this machine (NOT off-site)"
         [ -n "$OFF" ] || C "No off-site folder yet, so this proves the copy on this machine only. A lost or encrypted laptop takes it too:  ./securax backup offsite"
       fi
       [ -n "$NEW" ] || { C "✗ DRILL FAILED: there is no clean backup to restore from. Take one:  ./securax backup"; exit 1; }
-      PTMP="$(mktemp -d)"; STG="$(mktemp -d)"; trap 'rm -rf "$PTMP" "$STG"; gpg_cleanup' EXIT
+      PTMP="$(mktemp -d)"; STG="$(mktemp -d)"; trap 'rm -rf "$PTMP" "$STG" "${_RT:-}"; gpg_cleanup' EXIT
       case "$NEW" in
         *.gpg) gpg_prepare && backup_key "$PTMP" open || exit 1
                gpg_run $GPGSYM --passphrase-file "$BKEY" -d "$NEW" 2>/dev/null | tar xzf - -C "$STG" 2>/dev/null || { C "✗ DRILL FAILED: $NEW does not decrypt and unpack with your key."; exit 1; } ;;
@@ -1851,7 +1860,9 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     ENCRYPT=0; { [ "$FORCE_PROMPT" = 1 ] || [ -n "$(ev SECURAX_BACKUP_KEYFILE)" ]; } && ENCRYPT=1
     if [ "$ENCRYPT" = 1 ]; then gpg_prepare && backup_key "$PTMP" new || { C "Not writing an UNENCRYPTED backup when encryption was asked for."; exit 1; }; PLAIN="$PTMP/plain.tar.gz"; vault_backup_key "$(ev SECURAX_BACKUP_KEYFILE | sed "s#^~#$HOME#")"; else PLAIN="$OUTF"; fi
     IMG="vulnbank/llm-gateway:dev"; docker image inspect "$IMG" >/dev/null 2>&1 || IMG="alpine"
-    VOLS="$(docker volume ls -q --filter label=com.docker.compose.project=vulnbank-range 2>/dev/null | grep -v '_ollama$' || true)"
+    # By label AND by name: a volume that a restore made on a new machine had no label (found 2026-12-27 on a real server), and every
+    # backup after it left the chats out while it said "saved & verified".
+    VOLS="$({ docker volume ls -q --filter label=com.docker.compose.project=vulnbank-range; docker volume ls -q --filter name=vulnbank-range_; } 2>/dev/null | grep -E '^[A-Za-z0-9]' | sort -u | grep -v '_ollama$' || true)"
     [ -n "$VOLS" ] || C "(no data volumes yet — backing up settings only)"
     : > "$STG/MANIFEST"; echo "securax $(cat "$ROOT/VERSION" 2>/dev/null) $(date -u +%FT%TZ)" >> "$STG/MANIFEST"
     for V in $VOLS; do
@@ -1936,6 +1947,11 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
         C "✔ Off-site audit anchor: $OFF/audit-anchors/$(date +%F).json (the gateway's seq, last hash and time only)"
       else C "⚠ Could not anchor the audit chain off-site (the backup is fine). Is the AI gateway running?"; fi
       if [ -n "$_AD" ]; then rm -rf "$_AD"; fi
+      # A second provider: a copy counts as off-site only when that provider has it, so a failed send leaves no file here that says otherwise.
+      if [ "$ENCRYPT" = 1 ] && python3 "$ROOT/governance/offsite_r2.py" ready; then
+        python3 "$ROOT/governance/offsite_r2.py" push "$OFF" || { rm -f "$OFF/$(basename "$OUTF")"
+          python3 "$ROOT/governance/notify.py" send "Last night's backup is safe on the machine but did not reach the second provider. It tries again with the next backup." --title "SecuRAX: off-site copy" >/dev/null 2>&1 || true; }
+      fi
     fi
     ;;
   restore)
@@ -2002,7 +2018,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       if [ -n "$_busy" ] && ! docker stop $_busy >/dev/null 2>&1; then
         C "A running part still holds $V and would not stop, so that volume was left as it is (the ones marked ✔ above are restored). Stop everything with  ./securax down  and run the same restore again."; exit 1
       fi
-      docker volume create "$V" >/dev/null
+      docker volume create --label com.docker.compose.project=vulnbank-range --label "com.docker.compose.volume=${V#vulnbank-range_}" "$V" >/dev/null
       docker run --rm --user 0 --entrypoint sh -v "$V":/v -v "$STG":/in "$IMG" -c "find /v -mindepth 1 -delete; tar xzf /in/vol-$V.tgz -C /v" \
         || { C "Restore of $V failed — run ./securax restore again (data volumes may be partly restored)."; exit 1; }
       case "$V" in *_openwebui)                        # its models come from the chat's own image, no download

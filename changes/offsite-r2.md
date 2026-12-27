@@ -1,0 +1,1 @@
+**A server's locked backups also live with a second provider.** Each copy is sent encrypted, read back and compared before it counts, and the quarterly drill opens the provider's own copy (`./securax backup offsite-r2`)

@@ -80,3 +80,22 @@ def test_the_app_is_compressed_and_private_answers_are_not():
     app = conf.split("    location / {")[1].split("}")[0]
     assert "gzip on;" in app and "gzip_http_version 1.0" in app and "gzip_proxied any" in app
     assert conf.count("gzip on;") == 1, "only the app's public files"
+
+
+def test_a_new_door_is_published_by_itself_and_only_where_the_app_already_is(monkeypatch):
+    import types
+    monkeypatch.setattr(nodes.shutil, "which", lambda n: "/usr/bin/tailscale")
+
+    def go(shown):
+        calls = []
+
+        def run(cmd, **k):
+            calls.append(cmd[1:])
+            return types.SimpleNamespace(stdout=shown, returncode=0)
+        return nodes.finish_doors(run), [c for c in calls if "--set-path" in c]
+    app = "https://m.example.ts.net (tailnet only)\n|-- / proxy https+insecure://127.0.0.1:9443\n"
+    done, made = go(app)
+    assert done and len(made) == 1 and "http://127.0.0.1:8137/keys" in made[0]
+    assert go(app + "|-- /keys proxy http://127.0.0.1:8137/keys\n") == (False, []), "already there"
+    assert go("No serve config\n") == (False, []), "a machine that shows nothing stays closed"
+    assert go(app.replace("tailnet only", "Funnel on")) == (False, []), "never on an address the internet can open"
