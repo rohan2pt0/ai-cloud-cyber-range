@@ -5897,14 +5897,15 @@
       "ask": "Owner 2026-12-27: the server's locked backups and vault copy must also live with a second provider",
       "added": "2026-12-27",
       "due": "2027-01-03",
-      "state": "open",
-      "next": "owner said yes to Cloudflare R2 (2026-12-27); the code and its tests are in. Left: the owner switches R2 on in the dashboard; then a bucket with a 30-day lock rule and a one-bucket key, first copy, a refused delete as proof, a restore on an empty machine, and threat or-d1 moves to mitigated",
+      "state": "done",
+      "next": "done 2026-12-27: Cloudflare R2, 30-day lock proven by a refused delete, full rebuild from the provider's copy alone in 103 s (doc 131); the quarterly drill opens the provider's copy",
       "rre": [
         5,
         4,
         4
       ],
-      "horizon": "2027-Q1"
+      "horizon": "2027-Q1",
+      "evidence": "governance/tests/test_offsite_r2.py, lifecycle/tests/test_backup_after_restore.py"
     },
     {
       "id": "vault-sends-keys-out",

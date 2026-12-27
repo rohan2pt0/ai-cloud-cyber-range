@@ -80,7 +80,7 @@ def call(method: str, path: str = "", query: str = "", body: bytes = b"") -> byt
         with urllib.request.build_opener(_NoRedirect).open(req, timeout=120) as r:
             data = r.read(MOST + 1)
     except urllib.error.HTTPError as e:
-        why = {401: "the key was refused", 403: "the key was refused, or the file is still locked", 404: "no such bucket or file"}.get(e.code, "the store said no")
+        why = {401: "the key was refused", 403: "the key was refused, or the file is still locked", 404: "no such bucket or file", 409: "that copy is locked and stays as it is"}.get(e.code, "the store said no")
         raise Problem(f"{why} (HTTP {e.code})") from None
     except (urllib.error.URLError, OSError) as e:
         raise Problem(f"the store did not answer ({type(e).__name__})") from None
