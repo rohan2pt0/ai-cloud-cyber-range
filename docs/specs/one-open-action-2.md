@@ -1,6 +1,6 @@
 # Spec: one-open-action-2
 
-Queue item `one-open-action-2` in `governance/queue.json` · due 2026-11-24 · added 2026-11-10.
+Queue item `one-open-action-2` in `governance/queue.json` · due 2026-12-05 · added 2026-11-10.
 
 **The ask, as the queue holds it:** Finish the one-open-action principle on the screens slice 1 left: the generated cockpit page (one Do next, the rest under Later; doc 37 and test_cockpit_priority.py still say three), the Life OS Goals and OKR tabs (one key result in focus), and the kit Goals module
 
@@ -14,7 +14,7 @@ The cockpit's ranked actions; for OKRs, each key result's pace (from, to, curren
 
 ## Screen (one action)
 
-Cockpit: one `Do next` and a folded `Later (n)`. OKRs: the key result furthest behind its pace, with one button, `Update it`.
+Cockpit: one `Do next` and a folded `Later (n)`. Life OS Goals/OKR: one `Do this next` card chosen by risk, with one primary action (`Update it` when the top risk is a key result behind or past its date), the rest under `More (n)`. Kit Goals: the key result furthest behind its pace, with one `Update it`, the rest under `Later (n)`.
 
 ## Test that proves it
 

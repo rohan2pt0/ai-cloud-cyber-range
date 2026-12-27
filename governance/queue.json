@@ -1358,8 +1358,9 @@
       "ask": "Finish the one-open-action principle on the screens slice 1 left: the generated cockpit page (one Do next, the rest under Later; doc 37 and test_cockpit_priority.py still say three), the Life OS Goals and OKR tabs (one key result in focus), and the kit Goals module",
       "added": "2026-11-10",
       "due": "2026-12-05",
-      "state": "open",
-      "next": "cockpit first: governance cockpit generator, change 'Do next' to one primary plus a folded Later (n), update doc 37 and its test; then OKRs: pick the key result furthest behind its pace as the one in focus",
+      "state": "done",
+      "done": "2026-12-27",
+      "next": "done: the cockpit shows one Do next with the rest under Later (n) (governance/cockpit.py, doc 37, test_cockpit_priority.py); the Life OS Goals/OKR tab puts one Do this next card in focus, chosen by risk, with one primary action (Update it when the top risk is a key result behind or past its date) and the rest under More (n) (ops.js, test318.js); the kit Goals module picks the key result furthest behind pace with one Update it and folds the rest under Later (n) (goals.js, test39.js)",
       "rre": [
         3,
         4,
