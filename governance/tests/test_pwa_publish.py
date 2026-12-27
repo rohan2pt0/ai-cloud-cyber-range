@@ -29,7 +29,7 @@ def test_both_apps_are_published_with_everything_they_need(tmp_path):
     assert (tmp_path / "app" / "hub.html").is_file() and (tmp_path / "app" / "hub.webmanifest").is_file()
     assert (tmp_path / "app" / "fonts").is_dir() and (tmp_path / "app" / "ocr").is_dir()
     # the Command Center door (doc 131): its own files, the Life OS's icons, and a build.json
-    for name in ("index.html", "door.css", "door-logic.js", "door.js", "manifest.json", "sw.js", "icon-192.png", "icon-512.png", "build.json"):
+    for name in ("index.html", "door.css", "guard.js", "door-logic.js", "door.js", "manifest.json", "sw.js", "icon-192.png", "icon-512.png", "build.json"):
         assert (tmp_path / "command" / name).is_file(), f"command/{name}"
 
 
