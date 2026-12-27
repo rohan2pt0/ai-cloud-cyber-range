@@ -577,7 +577,10 @@ async def inspect(body: dict, request: Request) -> dict:
         v = guardrails.inspect_input(text, MAX_CHARS)
     else:
         v = guardrails.inspect_output(text, ALLOWED_DOMAINS, CANARIES)
-    v.findings += await run_detectors(text, direction)
+    res = RES.decide("", v.findings, "", request.headers.get("x-data-class", ""), request.headers.get("x-ticket-where"))
+    if res.action == "blocked":
+        raise HTTPException(403, "Request refused: this data may not be processed where a detector runs. " + res.reason)
+    v.findings += await run_detectors(text, direction, allow=lambda n: RES.detector_allowed(res.cls, n, res.where))
     allowed = v.allowed and not any(f.severity in guardrails.BLOCKING and not f.rule.startswith("PII-")
                                     for f in v.findings)
     return {"allowed": allowed, "risk": v.risk, "text": v.text, "findings": _findings(v.findings)}
@@ -1005,7 +1008,8 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
         in_findings += v.findings
         inspected.append((holder, key, v))
     # 2) data residency: classify by what was found + who is asking, and decide where this may be processed BEFORE anything is sent on
-    res = RES.decide(payload.get("model") or "", in_findings, ident.data_class, request.headers.get("x-data-class", ""))
+    res = RES.decide(payload.get("model") or "", in_findings, ident.data_class, request.headers.get("x-data-class", ""),
+                     request.headers.get("x-ticket-where"))
     if RES.mode != "off":
         who["residency"] = res.audit()
     if res.action == "blocked":
@@ -1018,7 +1022,7 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
         payload["model"] = res.model
     # 3) model-based detectors, on the REDACTED text, and never a cloud detector for a class that may not leave
     for holder, key, v in inspected:
-        det = await run_detectors(v.text, "input", allow=lambda n: RES.detector_allowed(res.cls, n))
+        det = await run_detectors(v.text, "input", allow=lambda n: RES.detector_allowed(res.cls, n, res.where))
         v.findings += det
         in_findings += det
         holder[key] = v.text  # redacted / normalised text goes upstream
@@ -1105,7 +1109,7 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
         for choice in resp.get("choices", []):
             content = choice.get("message", {}).get("content") or ""
             v = guardrails.inspect_output(content, ALLOWED_DOMAINS, CANARIES)
-            v.findings += await run_detectors(content, "output", allow=lambda n: RES.detector_allowed(res.cls, n))
+            v.findings += await run_detectors(content, "output", allow=lambda n: RES.detector_allowed(res.cls, n, res.where))
             out_findings.extend(v.findings)
             # Fail-closed: withhold if the deterministic output rails flagged it OR a model detector
             # (Llama Guard / Model Armor / Bedrock) or a detector-outage raised a BLOCKING finding.
@@ -1180,7 +1184,7 @@ async def _chat(request: Request, authorization: str | None) -> JSONResponse:
         output rails. Any refusal is a failed step (the person then gets the draft), never a bypass."""
         prompt = msgs[-1]
         v = guardrails.inspect_input(prompt["content"], MAX_CHARS)        # the same cap: a very long draft gets draft-only
-        v.findings += await run_detectors(v.text, "input", allow=lambda n: RES.detector_allowed(res.cls, n))
+        v.findings += await run_detectors(v.text, "input", allow=lambda n: RES.detector_allowed(res.cls, n, res.where))
         in_findings.extend(v.findings)
         if MODE == "enforce" and any(f.severity in guardrails.BLOCKING and not f.rule.startswith("PII-") for f in v.findings):
             raise _StepFailed("input rails")

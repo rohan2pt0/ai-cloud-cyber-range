@@ -8,6 +8,7 @@ See [`docs/securax/21-VERSIONING-AND-RELEASES.md`](docs/securax/21-VERSIONING-AN
 for the versioning and release policy.
 
 ## [Unreleased]
+- AI gateway `X-Ticket-Where` header (`local`, `in`, `any`; unknown fails closed to `local`) narrows where a request may run, only ever narrowing its data class's zones and recorded in the residency audit; test_residency holds it.
 - Named desks for every job (owner 2026-12-27; queue desks-and-delegation, slice 1 of 3): `./securax desks` lists, shows, answers `can ID ACTION` and prints a handover with duties, limits, handbook and the first week for launch, press, content, legal, money, sales, support and product; the public `governance/desks.json` holds no person's name, and who holds a desk stays only in `vault/desks.json`. test_desks holds it.
 - Tool approvals are now a queue a person can answer from the Command Center or phone: one waiting call at a time, with `Approve once` and `Refuse`, behind one-door sign-in; `./securax refuse <id>` and refused/expired audits complete the loop, and doc 105 marks AI gap G3 closed (queue ai-gap-g3). test369 and test_approvals hold it.
 - Life OS `npm test` now runs every listed test file even after a failure: the India-clock tests no longer sit behind `&&`, where one red file hid them.
