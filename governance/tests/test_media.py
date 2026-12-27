@@ -131,6 +131,61 @@ def test_a_subtitle_file_carries_only_words():
     assert media.to_vtt(srt.encode()) == "WEBVTT\n\n00:00:01.500 --> 00:00:02.000\nxनमस्ते\n\n01:02:03.004 --> 01:02:04.000\na &lt; b\n"
 
 
+def test_a_picture_or_a_book_must_be_what_its_name_says(door, tmp_path):
+    lib, ask = door
+    for name, data in (("a.jpg", b"<script>"), ("a.png", b"\xff\xd8\xff"), ("a.pdf", b"<html>"), ("a.epub", b"%PDF-"), ("a.svg", b"<svg/>"), ("a.html", b"x"), ("a.heic", b"x")):
+        with pytest.raises(ValueError):
+            film(lib, tmp_path, name, data)
+    assert not lib.titles() and not list((lib.dir / "titles").iterdir()), "a refused file leaves nothing behind"
+    film(lib, tmp_path, "Sea.JPG", b"\xff\xd8\xff123")
+    i = film(lib, tmp_path, "Paper.pdf", b"%PDF-1.7")
+    assert sorted(t["kind"] for t in lib.titles()) == ["book", "photo"]
+    s, h, _ = ask("GET", f"/watch/media/{i}/original.pdf")
+    assert s == 200 and h["Content-Type"] == "application/pdf" and "script-src 'none'" in h["Content-Security-Policy"] and h["X-Content-Type-Options"] == "nosniff"
+
+
+def test_a_podcast_can_be_told_from_music_and_photos_share_an_album(door, tmp_path):
+    lib, ask = door
+    ask("GET", "/watch/api/library")
+    song, book = film(lib, tmp_path, "s.mp3"), film(lib, tmp_path, "b.m4b")
+    kinds = {t["id"]: t["kind"] for t in lib.titles()}
+    assert kinds == {song: "music", book: "spoken"}
+    assert ask("POST", "/watch/api/change", {"id": song, "kind": "spoken"}, WRITE)[0] == 200
+    assert ask("POST", "/watch/api/change", {"id": song, "kind": "film"}, WRITE)[0] == 200
+    assert {t["kind"] for t in lib.titles()} == {"spoken"}, "sound stays sound"
+    ph = [film(lib, tmp_path, f"{n}.png", b"\x89PNG\r\n\x1a\n") for n in "ab"]
+    assert ask("POST", "/watch/api/change", {"ids": ph, "album": "Sea"}, WRITE)[0] == 200
+    assert [t["album"] for t in lib.titles() if t["kind"] == "photo"] == ["Sea", "Sea"]
+    for bad in ({"ids": ph, "title": "x"}, {"ids": []}, {"ids": "ab"}, {"ids": ["../x"], "album": "y"}):
+        assert ask("POST", "/watch/api/change", bad, WRITE)[0] == 400
+    assert ask("POST", "/watch/api/change", {"ids": ph, "album": "x"}, {**WRITE, "Tailscale-User-Login": "guest@example.com"})[0] == 403
+
+
+def test_the_files_own_words_never_replace_a_persons():
+    j = {"format": {"tags": {"TITLE": "Real name", "Artist": "Somebody", "track": "3/12", "date": "2020-01-01"}}}
+    assert media.words_in(j, {"auto": True, "artist": "Mine"}) == {"title": "Real name", "track": 3, "year": "2020"}
+    assert "title" not in media.words_in(j, {"auto": False})
+    assert not media.finished(34200, 36000) and media.finished(35700, 36000), "a ten-hour book is not finished half an hour early"
+
+
+@pytest.mark.skipif(not media.shutil.which("ffmpeg"), reason="needs ffmpeg")
+def test_a_photos_screen_copy_is_smaller_and_carries_no_place(tmp_path, monkeypatch):
+    import subprocess
+    src = tmp_path / "p.jpg"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=3200x2400", "-frames:v", "1", str(src)], check=True)
+    raw = src.read_bytes()
+    src.write_bytes(raw[:2] + b"\xff\xfe\x00\x0eSECRETPLACE1" + raw[2:])
+    monkeypatch.setattr(media.QUICK, "submit", lambda f, *a: f(*a))
+    lib = media.Library(tmp_path / "m")
+    i = lib.take(src, "p.jpg", {})
+    d = lib.dir / "titles" / i
+    assert b"SECRETPLACE1" in (d / "original.jpg").read_bytes(), "the original is never changed"
+    for f in ("view.jpg", "small.jpg"):
+        assert b"SECRETPLACE1" not in (d / f).read_bytes()
+    t = lib.titles()[0]
+    assert (t["w"], t["h"]) == (3200, 2400) and t["files"]["small.jpg"] < t["files"]["view.jpg"] and not t["busy"]
+
+
 def test_the_player_needs_nothing_from_anywhere_else():
     page = "".join(p.read_text("utf-8") for p in (ROOT / "guiding-map" / "theatre").glob("*.*") if p.suffix in (".html", ".js", ".css"))
     assert "https://" not in page.replace("http://www.w3.org/2000/svg", "") and "innerHTML" not in page and "eval(" not in page
