@@ -71,6 +71,21 @@ def tailnet() -> dict:
     return {}
 
 
+def finish_doors(run=subprocess.run) -> bool:
+    """A machine that already shows the app to your devices also shows the vault door. An update that brings a new door publishes it by
+    itself (found 2026-12-27: the vault page was there and its door was not). Never opens anything on a machine that shows nothing."""
+    exe = shutil.which("tailscale")
+    if not exe:
+        return False
+    try:
+        now = run([exe, "serve", "status"], capture_output=True, text=True, timeout=10).stdout
+        if not any(x in now for x in ("127.0.0.1:9443", "127.0.0.1:8088")) or "/keys " in now or "unnel on" in now:
+            return False
+        return run([exe, "serve", "--bg", "--set-path", "/keys", "http://127.0.0.1:8137/keys"], capture_output=True, text=True, timeout=20).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def machines(status: dict) -> list[dict]:
     """This machine and every other server on the same private network, as the machines page reads them. Names and addresses only."""
     own = str((status.get("Self") or {}).get("DNSName", "")).rstrip(".").lower()
@@ -112,6 +127,7 @@ def main(argv: list[str] | None = None, say=print, fetch=get) -> int:
             say(f"  {state:<40} {url}{mode}" + (f"   (last {p['at']}, pulled {p['pulled']}, sent {p['pushed']})" if p.get("ok") else ""))
         return 0 if all(last.get(u, {}).get("ok") for u, *_ in items) else 1
     if cmd == "list-machines":
+        finish_doors()
         found = write_machines()
         say(f"Your devices can now find: {', '.join(m['name'] for m in found)}" if found else "This machine is not on a private network yet, so there is nothing to announce.")
         return 0
