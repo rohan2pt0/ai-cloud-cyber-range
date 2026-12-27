@@ -27,6 +27,9 @@ by itself when an update fails, and turns every mistake into a check, so it come
 | [Open it now](https://securax.pages.dev/app/): free, no account | [See how it works](https://securax.pages.dev/) |
 
 <p align="center">
+<img src="website/img/life-wide.webp" width="94%" alt="The Life OS on a wide screen: eight areas of life with their scores, today's focus and the week, over a sunset">
+</p>
+<p align="center">
 <img src="website/img/life-open.webp" width="30%" alt="The Life OS opening: the sun coming up over the earth">
 <img src="website/img/life-today.webp" width="30%" alt="Today: a thought, one next step and three small things">
 <img src="website/img/life-move.webp" width="30%" alt="A lifelike coach shows a squat and counts it">
