@@ -172,14 +172,14 @@ self.addEventListener("fetch", e => {
           }
           return Response.redirect(res.url, 302);
         }
-        if (cacheable(res)) {
+        if (cacheable(res) && req.cache !== "no-store") {   // a live check is never kept: copying each answer filled a phone's memory (2026-12-28)
           if (req.mode === "navigate") signedOut = false;
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
         }
         return res;
       })
-      .catch(() => caches.match(req).then(r => r || caches.match("./")));
+      .catch(() => caches.match(req).then(r => r || (req.mode === "navigate" ? caches.match("./") : Response.error())));   // the app answers for a page only: a check or a picture that failed must fail
   // Opening the app: the network has a quarter of a second to answer, then the copy on this device opens (the phone's icon screen
   // used to stay for as long as the network took, owner 2026-12-25). The answer still arrives and is kept for the next open; a new
   // build brings its own worker and cache. While the sign-in has run out, only the network may answer, so the sign-in page can show.

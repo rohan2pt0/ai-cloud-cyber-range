@@ -12,6 +12,7 @@ How a request is classified (the HIGHEST class wins; a caller can raise the clas
   1. the caller's own default class (an API key's or token's `data_class`)           - e.g. the regulatory-reporting service
   2. the `X-Data-Class` request header
   3. what the gateway FINDS in the text (Aadhaar, PAN, card numbers, ... -> class_by_finding)
+  4. the `X-Ticket-Where` request header (`local` | `in` | `any`; unknown = local; can only narrow the class's zones)
 Each model alias lives in a ZONE (`local` = this machine/LAN, `in` = in-country cloud, `global` = anywhere). A class lists the zones
 it may be processed in. A model with no zone is treated as `global` (fail-closed). Model-based DETECTORS are subject to the same
 rule: a cloud detector is not sent text its class may not leave for. Redaction does not downgrade a class (redaction can miss).
@@ -37,6 +38,23 @@ DEFAULT_POLICY: dict = {
     "reroute_to": ["bank-assistant-local"],
 }
 
+WHERE: dict = {"local": ["local"], "in": ["local", "in"]}       # a ticket's place narrows the class's zones; absent or "any" adds nothing
+
+
+def _where(where: str | None) -> str:
+    if where is None:
+        return "any"
+    w = where.strip().lower()
+    if w == "any":
+        return "any"
+    return w if w in WHERE else "local"
+
+
+def in_place(zone: str, where: str | None) -> bool:
+    """Is this zone inside the place the caller asked for? No place asked: yes."""
+    w = _where(where)
+    return w == "any" or zone in WHERE[w]
+
 
 @dataclass
 class Decision:
@@ -45,9 +63,11 @@ class Decision:
     requested: str = ""
     model: str = ""
     reason: str = ""
+    where: str = "any"
 
     def audit(self) -> dict:
-        return {"class": self.cls, "action": self.action, "requested_model": self.requested, "model": self.model, "reason": self.reason}
+        return {"class": self.cls, "action": self.action, "requested_model": self.requested, "model": self.model, "reason": self.reason,
+                "where": self.where}
 
 
 @dataclass
@@ -91,13 +111,17 @@ class Policy:
     def detector_zone(self, name: str) -> str:
         return self.data.get("detector_zones", {}).get(name, "global")
 
-    def detector_allowed(self, cls: str, name: str) -> bool:
+    def detector_allowed(self, cls: str, name: str, where: str | None = None) -> bool:
         """May a model-based detector named `name` be sent text of this class? (Always yes when residency is off.)"""
-        return self.mode == "off" or not cls or self.allowed(cls, self.detector_zone(name))
+        if self.mode == "off" or not cls:            # the estate asks for nothing, but the caller's own place still binds
+            return in_place(self.detector_zone(name), where)
+        return self.allowed(cls, self.detector_zone(name), where)
 
-    def allowed(self, cls: str, zone: str) -> bool:
+    def allowed(self, cls: str, zone: str, where: str | None = None) -> bool:
         zs = self.data["classes"][cls]["zones"]
-        return "*" in zs or zone in zs
+        if "*" not in zs and zone not in zs:
+            return False
+        return in_place(zone, where)
 
     def classify(self, findings, ident_class: str = "", header: str = "") -> str:
         order = self.data["order"]
@@ -113,26 +137,44 @@ class Policy:
                 got.append(c)
         return max(got, key=lambda c: rank.get(c, 0))
 
-    def decide(self, requested: str, findings, ident_class: str = "", header: str = "") -> Decision:
-        if self.mode == "off":
-            return Decision(model=requested, requested=requested)
-        cls = self.classify(findings, ident_class, header)
-        d = Decision(cls=cls, requested=requested, model=requested)
+    def _placed(self, requested: str, w: str) -> Decision:
+        """Residency is off, so no data class applies; but a request that says where it may run is never sent anywhere wider."""
+        d = Decision(model=requested, requested=requested, where=w)
         zone = self.model_zone(requested)
-        if self.allowed(cls, zone):
-            d.reason = f"{requested or 'default model'} is in zone '{zone}', allowed for class '{cls}'"
-            return d
-        if self.mode == "monitor":
-            d.action, d.reason = "would_" + self.action, f"VIOLATION (monitor mode): {requested!r} is in zone '{zone}', class '{cls}' may only use {self.data['classes'][cls]['zones']}"
+        if in_place(zone, w):
             return d
         if self.action == "reroute":
             for alt in self.data.get("reroute_to", []):
-                if self.allowed(cls, self.model_zone(alt)):
+                if in_place(self.model_zone(alt), w):
                     d.action, d.model = "rerouted", alt
-                    d.reason = f"class '{cls}' may not be processed in zone '{zone}'; sent to {alt} (zone '{self.model_zone(alt)}')"
+                    d.reason = f"the ticket's place is '{w}' and {requested or 'the default model'!r} is in zone '{zone}'; sent to {alt}"
                     return d
         d.action = "blocked"
-        d.reason = f"class '{cls}' may only be processed in {self.data['classes'][cls]['zones']}; {requested!r} is in zone '{zone}' and no allowed model is configured"
+        d.reason = f"the ticket's place is '{w}', {requested or 'the default model'!r} is in zone '{zone}', and no allowed model is configured"
+        return d
+
+    def decide(self, requested: str, findings, ident_class: str = "", header: str = "", where: str | None = None) -> Decision:
+        w = _where(where)
+        if self.mode == "off":
+            return self._placed(requested, w)
+        cls = self.classify(findings, ident_class, header)
+        d = Decision(cls=cls, requested=requested, model=requested, where=w)
+        zone = self.model_zone(requested)
+        place = f", ticket place '{w}'" if w != "any" else ""
+        if self.allowed(cls, zone, w):
+            d.reason = f"{requested or 'default model'} is in zone '{zone}', allowed for class '{cls}'"
+            return d
+        if self.mode == "monitor":
+            d.action, d.reason = "would_" + self.action, f"VIOLATION (monitor mode): {requested!r} is in zone '{zone}', class '{cls}' may only use {self.data['classes'][cls]['zones']}{place}"
+            return d
+        if self.action == "reroute":
+            for alt in self.data.get("reroute_to", []):
+                if self.allowed(cls, self.model_zone(alt), w):
+                    d.action, d.model = "rerouted", alt
+                    d.reason = f"class '{cls}' may not be processed in zone '{zone}'{place}; sent to {alt} (zone '{self.model_zone(alt)}')"
+                    return d
+        d.action = "blocked"
+        d.reason = f"class '{cls}' may only be processed in {self.data['classes'][cls]['zones']}{place}; {requested!r} is in zone '{zone}' and no allowed model is configured"
         return d
 
 

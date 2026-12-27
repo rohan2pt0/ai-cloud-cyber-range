@@ -2,6 +2,14 @@
   "about": "Deferred asks (governance/backlog.py, doc 103): anything the owner asked for that was not finished in the session that heard it, in our own words, with a due date and the next step. A session can end at any time; this file is in git, so the next session, the weekly backlog issue and ./securax backlog all see it. Close an item by setting state to done and naming where it was finished. Replanned 2026-11-24 (docs/specs/queue-plan-2026-11.md): rre is risk x reach / effort (1-5 each), gate pins a hard gate first, needs owner marks an ask only the owner can finish, and horizon (2027-Q1, 2027-Q2, later) replaces a day date, with due set to that period's last day. Never put personal data, employer or bank names, or pasted document text here: the repository is public.",
   "items": [
     {
+      "id": "own-front-door",
+      "ask": "Owner 2026-12-28: installing the private-network app on every device is a pain, and it is a single point of failure; something built in and sovereign, just in case",
+      "added": "2026-12-28",
+      "due": "2027-01-10",
+      "state": "open",
+      "next": "Needs the owner's yes first (it opens a web port on the server). A second road beside the private network, never instead of it on day one: the server's own HTTPS address, a passkey as the only sign-in, nothing to install. Slices: 1. threat model and design; 2. the passkey door in front of the edge (everything refused until signed in; sessions short, revocable per device; rate limits); 3. the vault and SSH stay off it; 4. the app tries both roads and uses the one that answers; 5. a drill with the private network switched off. A self-hosted coordination server was considered: it removes the company, not the app on each device. The tunnel of doc 85 stays the fallback."
+    },
+    {
       "id": "no-html-in-svg",
       "ask": "Owner 2026-12-07: permanent fix so iPad and iPhone faults are caught before he sees them (the flag drifted on iPad: WebKit bug 23113, foreignObject ignores the SVG scale)",
       "added": "2026-12-07",
@@ -1358,8 +1366,9 @@
       "ask": "Finish the one-open-action principle on the screens slice 1 left: the generated cockpit page (one Do next, the rest under Later; doc 37 and test_cockpit_priority.py still say three), the Life OS Goals and OKR tabs (one key result in focus), and the kit Goals module",
       "added": "2026-11-10",
       "due": "2026-12-05",
-      "state": "open",
-      "next": "cockpit first: governance cockpit generator, change 'Do next' to one primary plus a folded Later (n), update doc 37 and its test; then OKRs: pick the key result furthest behind its pace as the one in focus",
+      "state": "done",
+      "done": "2026-12-27",
+      "next": "done: the cockpit shows one Do next with the rest under Later (n) (governance/cockpit.py, doc 37, test_cockpit_priority.py); the Life OS Goals/OKR tab puts one Do this next card in focus, chosen by risk, with one primary action (Update it when the top risk is a key result behind or past its date) and the rest under More (n) (ops.js, test318.js); the kit Goals module picks the key result furthest behind pace with one Update it and folds the rest under Later (n) (goals.js, test39.js)",
       "rre": [
         3,
         4,
@@ -5257,9 +5266,10 @@
       "ask": "Owner 2026-12-22: adopt the best of Doot with the Life OS, built by the open models; Claude only reviews (no single point of failure)",
       "added": "2026-12-22",
       "due": "2026-12-27",
-      "state": "open",
+      "state": "done",
+      "done": "2026-12-27",
       "brief": "AI gateway: a request can say where its AI may run (an agent ticket's place: local, in, or any) and the gateway never runs it anywhere wider, so a person's ticket keeps their data on their laptop or in India (owner 2026-12-22; queue id ticket-locality, slice 1 of 2).\nTest first: add tests to apps/llm-gateway/tests/test_residency.py. They must fail now because Policy.decide ignores a ticket place. They pass when: decide(..., where=\"local\") only ever picks or keeps a model in zone local, and reroutes or blocks a global or in model by RESIDENCY_ACTION; where=\"in\" allows local and in only; where=\"any\" or absent changes nothing; an unknown where value is treated as local (fail closed); the place can only narrow the class's zones, never widen them; the Decision's audit() records the place.\nChange: apps/llm-gateway/app/residency.py (decide and allowed take an optional where; a WHERE map beside DEFAULT_POLICY); apps/llm-gateway/app/main.py (read an X-Ticket-Where header and pass it to RES.decide). Do not touch: identity.py, the Life OS, the policy file format.\nReuse: Policy.allowed, model_zone and the existing reroute/block path; copy how X-Data-Class is read.\nPaperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; none.\nOut of scope (a later slice): the Life OS ticket field that sets the header, a \"device only\" place (the gateway simply refuses it today).",
-      "next": "the dispatcher builds it with the open models once after_main is met; Claude reviews the PR",
+      "next": "done: residency.py takes a ticket's place and main.py reads X-Ticket-Where; the review made it bind when residency is off, and a scan is no longer refused for what it found",
       "spec": "docs/specs/doot-adoption.md",
       "gate": "security"
     },
@@ -5304,9 +5314,10 @@
       "ask": "Owner 2026-12-22: adopt the best of Doot with the Life OS, built by the open models; Claude only reviews (no single point of failure)",
       "added": "2026-12-22",
       "due": "2026-12-27",
-      "state": "open",
+      "state": "done",
+      "done": "2026-12-27",
       "brief": "Life OS: a ticket the person allows is signed by a key that never leaves their device, so a changed or forged ticket is refused (owner 2026-12-22; queue id ticket-rail, slice 1 of 3).\nTest first: add guiding-map/tests/test370.js (Node 20+ globalThis.crypto.subtle, jsdom set-up of test367.js). It must fail now because window.gmTicketKey does not exist. It passes when: gmTicketKey.ensure() makes one ECDSA P-256 key with extractable false and keeps it in IndexedDB (or memory when IndexedDB is missing), never in localStorage; gmTicket.digest(ticket) is SHA-256 hex of the same sorted-key JSON hash() uses (hash() is FNV, not safe to sign); gmTicketKey.sign(ticket) signs that JSON with ECDSA SHA-256 and gmTicketKey.verify(ticket, sig) is true; changing any ticket field, or a signature from another key, makes verify false; gmTicket.check returns deny for a ticket whose signature is missing or fails.\nChange: guiding-map/ops.js (gmTicket.digest; gmTicketKey next to gmTicket; check() calls verify); then node build.js. Do not touch: the card, the inbox, the gateway, sync.\nReuse: the JSON gmTicket.hash builds; crypto.subtle only, no library; fail closed when crypto.subtle is missing (deny, with the reason \"this browser cannot sign\").\nPaperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; add test370 to npm test in guiding-map/package.json.\nOut of scope (a later slice): the hash-chained ticket log and its daily anchor, passkey step-up for T3, the MCP gateway.",
-      "next": "the dispatcher builds it with the open models once after_main is met; Claude reviews the PR",
+      "next": "done: gmTicketKey signs with a key that never leaves the device; the review added gmTicket.decide, the one door that never allows an unsigned ticket",
       "spec": "docs/specs/doot-adoption.md",
       "after_main": [
         [
