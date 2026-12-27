@@ -41,7 +41,6 @@ Sorted by due date, soonest first.
 | [discovery-30-days](discovery-30-days.md) | 2026-11-21 | The owner learns from real buyers which segment pulls, before more is built. |
 | [review-risk-tiers](review-risk-tiers.md) | 2026-11-21 | Low-risk changes merge without waiting; risky ones always get the right number of human looks. |
 | [estate-autostart](estate-autostart.md) | 2026-11-21 | After a restart the estate is simply there; nobody has to start it. |
-| [one-open-action-2](one-open-action-2.md) | 2026-11-24 | On the cockpit, Goals and OKRs the person is never asked to choose what to do next: one item is in focus. |
 | [global-ready-rail](global-ready-rail.md) | 2026-11-24 | A person outside India sees no rule or currency that is not theirs; a person in India sees India's. |
 | [validation-rest](validation-rest.md) | 2026-11-25 | An impossible value (age 200, a minus salary, a deadline in 1970) can never be saved anywhere, so no screen ever shows nonsense. |
 | [360-audit-rounds](360-audit-rounds.md) | 2026-11-25 | Critical flaws are found by us, from every angle, before a person meets them. |
@@ -102,6 +101,7 @@ Sorted by due date, soonest first.
 | [threat-models-by-risk](threat-models-by-risk.md) | 2026-12-05 | The riskiest components have been thought through as an attacker would, with every threat answered. |
 | [cloud-docker-proof](cloud-docker-proof.md) | 2026-12-05 | A container change is proven in minutes, before the long sandbox. |
 | [auto-numbers](auto-numbers.md) | 2026-12-05 | Balances and holdings update by themselves; copying is only the fallback. |
+| [one-open-action-2](one-open-action-2.md) | 2026-12-05 | On the cockpit, Goals and OKRs the person is never asked to choose what to do next: one item is in focus. |
 | [income-needs](income-needs.md) | 2026-12-06 | The household sees, in one number, what it must earn each month to stay whole as prices rise, and which one expense to cut first. |
 | [para-systems](para-systems.md) | 2026-12-09 | The person finds anything in two taps, because everything lives under Projects, Areas, Resources or Archive. |
 | [csf-posture-view](csf-posture-view.md) | 2026-12-09 | A security lead shows the board one page: where each function stands against where it needs to be, with a few measures behind it. |

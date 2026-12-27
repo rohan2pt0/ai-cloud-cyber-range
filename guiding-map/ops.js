@@ -3224,7 +3224,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (v === null || typeof v !== "object") return v;
     if (Array.isArray(v)) return v.map(tktNorm);
     var o = {};
-    Object.keys(v).sort().forEach(function (k) { if (v[k] !== undefined) o[k] = tktNorm(v[k]); });
+    Object.keys(v).sort().forEach(function (k) {
+      if (v[k] !== undefined) Object.defineProperty(o, k, { value: tktNorm(v[k]), enumerable: true, writable: true, configurable: true });
+    });
     return o;
   }
   // A ticket is signed, not just hashed: HMAC-SHA256 under a key that stays on this device. An unkeyed hash can be
@@ -3299,9 +3301,88 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       return k;
     } catch (e) { return null; }
   }
+  function tktJson(t) { return JSON.stringify(tktNorm(tktBase(t))); }
   function tktSign(t) {                       // HMAC over every signed field, the usage counter included; null without a key
     var k = tktKey();
-    return k ? "tkt-" + tktHmac(k, JSON.stringify(tktNorm(tktBase(t)))) : null;
+    return k ? "tkt-" + tktHmac(k, tktJson(t)) : null;
+  }
+  function tktB64(buf) {
+    var u = new Uint8Array(buf), s = "";
+    for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  function tktUnb64(t) {
+    try {
+      if (typeof t !== "string" || !t || t.length > 4096) return null;
+      var s = atob(t), a = new Uint8Array(s.length);
+      for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+      return a;
+    } catch (e) { return null; }
+  }
+  function tktSubtle() {
+    var cr = (typeof window !== "undefined" && window.crypto) || (typeof crypto !== "undefined" ? crypto : null);
+    return cr && cr.subtle ? cr.subtle : null;
+  }
+  function tktNoSign() {
+    var r = "this browser cannot sign";
+    if (window.gmTicketKey) window.gmTicketKey.lastReason = r;
+    if (window.gmTicket) window.gmTicket.lastReason = r;
+    return r;
+  }
+  function tktIdbOpen() {
+    return new Promise(function (resolve) {
+      var idb = (typeof window !== "undefined") ? window.indexedDB : null;
+      if (!idb || typeof idb.open !== "function") { resolve(null); return; }
+      var req;
+      try { req = idb.open("securax_ticket_key", 1); } catch (e) { resolve(null); return; }
+      req.onupgradeneeded = function () {
+        try {
+          var db = req.result;
+          if (!db.objectStoreNames.contains("keys")) db.createObjectStore("keys", { keyPath: "id" });
+        } catch (e) {}
+      };
+      req.onsuccess = function () { resolve(req.result || null); };
+      req.onerror = function () { resolve(null); };
+      req.onblocked = function () { resolve(null); };
+    });
+  }
+  function tktIdbGet(db) {
+    return new Promise(function (resolve) {
+      if (!db) { resolve(null); return; }
+      try {
+        var tx = db.transaction("keys", "readonly");
+        var req = tx.objectStore("keys").get("device-key");
+        req.onsuccess = function () { resolve(req.result || null); };
+        req.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+  }
+  // Keep the pair, unless another open window kept one first: then use that one. One device, one key.
+  function tktIdbPut(db, pair) {
+    return new Promise(function (resolve) {
+      if (!db) { resolve(pair); return; }
+      try {
+        var tx = db.transaction("keys", "readwrite");
+        var keys = tx.objectStore("keys"), had = keys.get("device-key");
+        had.onsuccess = function () {
+          if (had.result && tktValidPair(had.result.pair)) { resolve(had.result.pair); return; }
+          try {
+            var req = keys.put({ id: "device-key", pair: pair });
+            req.onsuccess = function () { resolve(pair); };
+            req.onerror = function () { resolve(pair); };
+          } catch (e) { resolve(pair); }
+        };
+        had.onerror = function () { resolve(pair); };
+      } catch (e) { resolve(pair); }
+    });
+  }
+  var tktKeyPair = null, tktKeyPromise = null;
+  function tktValidPair(pair) {
+    return !!(pair && pair.privateKey && pair.publicKey &&
+      pair.privateKey.algorithm && pair.privateKey.algorithm.name === "ECDSA" &&
+      pair.privateKey.algorithm.namedCurve === "P-256" && pair.privateKey.extractable === false &&
+      pair.publicKey.algorithm && pair.publicKey.algorithm.name === "ECDSA" &&
+      pair.publicKey.algorithm.namedCurve === "P-256");
   }
   function tktTime(v) {
     if (v === null || v === undefined) return NaN;
@@ -3313,6 +3394,48 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function tktRevokedIds() {
     var a = G("gm_tickets", []);
     return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }) : [];
+  }
+  function tktDecision(ticket, action, now) {
+    if (tktRevokedIds().indexOf(ticket.hash) >= 0) return "deny";
+    var exp = tktTime(ticket.expiry), ts = now === undefined ? Date.now() : tktTime(now);
+    if (!isFinite(exp) || !isFinite(ts) || ts > exp) return "deny";
+    if (!action || typeof action !== "object" || Array.isArray(action)) return "deny";
+    var type = action.type;
+    if (typeof type !== "string" || !type || !Object.prototype.hasOwnProperty.call(TKT_FIELDS, type)) return "deny";
+    var tier = TKT_TIER[type];
+    if (tier === "T4") return "deny";
+    var allowed = TKT_FIELDS[type], keys = Object.keys(action);
+    for (var i = 0; i < keys.length; i++) if (allowed.indexOf(keys[i]) < 0) return "deny";
+    if (tier === "T0" || tier === "T1") return "allow";
+    if (tier === "T3") return "ask";
+    var sc = ticket.scopes && ticket.scopes.payments;
+    if (!sc || typeof sc !== "object" || Array.isArray(sc)) return "deny";
+    if (typeof action.payee !== "string" || !action.payee) return "deny";
+    var amount = action.amount_inr;
+    if (typeof amount !== "number" || !isFinite(amount) || amount < 0) return "deny";
+    var maxInr = sc.max_inr, maxCount = sc.max_count;
+    if (typeof maxInr !== "number" || !isFinite(maxInr) || typeof maxCount !== "number" || !isFinite(maxCount)) return "deny";
+    var usedCount = 0, usedAmount = 0;
+    if (ticket.used !== undefined) {
+      if (!ticket.used || typeof ticket.used !== "object" || Array.isArray(ticket.used)) return "deny";
+      if (ticket.used.count !== undefined) {
+        if (typeof ticket.used.count !== "number" || !isFinite(ticket.used.count) || ticket.used.count < 0) return "deny";
+        usedCount = ticket.used.count;
+      }
+      if (ticket.used.amount_inr !== undefined) {
+        if (typeof ticket.used.amount_inr !== "number" || !isFinite(ticket.used.amount_inr) || ticket.used.amount_inr < 0) return "deny";
+        usedAmount = ticket.used.amount_inr;
+      }
+    }
+    if (usedCount >= maxCount) return "deny";
+    if (amount > maxInr || usedAmount + amount > maxInr) return "deny";
+    if (amount > TKT_T2_MAX_INR) return "ask";
+    if (action.new_payee === true) return "ask";
+    var payees = null;
+    if (ticket.payees !== undefined) { if (!Array.isArray(ticket.payees)) return "deny"; payees = ticket.payees; }
+    else if (sc.payees !== undefined) { if (!Array.isArray(sc.payees)) return "deny"; payees = sc.payees; }
+    if (payees && payees.indexOf(action.payee) < 0) return "ask";
+    return "allow";
   }
   function tktBase(t) {
     var b = { purpose: String(t.purpose == null ? "" : t.purpose),
@@ -3343,6 +3466,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       ticket.id = ticket.hash;
       return ticket;
     },
+    digest: function (ticket) {                 // SHA-256 hex of the same canonical fields the legacy HMAC signs
+      if (!ticket || typeof ticket !== "object" || Array.isArray(ticket)) return "";
+      return tktHex(tktSha256(tktBytes(tktJson(ticket))));
+    },
     sign: function (ticket) {                   // re-sign after a change the code made itself (for example a used-counter update)
       var s = ticket && typeof ticket === "object" ? tktSign(ticket) : null;
       if (!s) return null;
@@ -3351,48 +3478,29 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     },
     check: function (ticket, action, now) {
       if (!ticket || typeof ticket !== "object" || Array.isArray(ticket) || typeof ticket.hash !== "string" || !ticket.hash) return "deny";
-      var sig = tktSign(ticket);
-      if (!sig || sig !== ticket.hash) return "deny";
-      if (tktRevokedIds().indexOf(ticket.hash) >= 0) return "deny";
-      var exp = tktTime(ticket.expiry), ts = now === undefined ? Date.now() : tktTime(now);
-      if (!isFinite(exp) || !isFinite(ts) || ts > exp) return "deny";
-      if (!action || typeof action !== "object" || Array.isArray(action)) return "deny";
-      var type = action.type;
-      if (typeof type !== "string" || !type || !Object.prototype.hasOwnProperty.call(TKT_FIELDS, type)) return "deny";
-      var tier = TKT_TIER[type];
-      if (tier === "T4") return "deny";
-      var allowed = TKT_FIELDS[type], keys = Object.keys(action);
-      for (var i = 0; i < keys.length; i++) if (allowed.indexOf(keys[i]) < 0) return "deny";
-      if (tier === "T0" || tier === "T1") return "allow";
-      if (tier === "T3") return "ask";
-      var sc = ticket.scopes && ticket.scopes.payments;
-      if (!sc || typeof sc !== "object" || Array.isArray(sc)) return "deny";
-      if (typeof action.payee !== "string" || !action.payee) return "deny";
-      var amount = action.amount_inr;
-      if (typeof amount !== "number" || !isFinite(amount) || amount < 0) return "deny";
-      var maxInr = sc.max_inr, maxCount = sc.max_count;
-      if (typeof maxInr !== "number" || !isFinite(maxInr) || typeof maxCount !== "number" || !isFinite(maxCount)) return "deny";
-      var usedCount = 0, usedAmount = 0;
-      if (ticket.used !== undefined) {
-        if (!ticket.used || typeof ticket.used !== "object" || Array.isArray(ticket.used)) return "deny";
-        if (ticket.used.count !== undefined) {
-          if (typeof ticket.used.count !== "number" || !isFinite(ticket.used.count) || ticket.used.count < 0) return "deny";
-          usedCount = ticket.used.count;
-        }
-        if (ticket.used.amount_inr !== undefined) {
-          if (typeof ticket.used.amount_inr !== "number" || !isFinite(ticket.used.amount_inr) || ticket.used.amount_inr < 0) return "deny";
-          usedAmount = ticket.used.amount_inr;
-        }
+      try { ticket = JSON.parse(JSON.stringify(ticket)); action = JSON.parse(JSON.stringify(action)); } catch (e) { return "deny"; }   // decide on what was verified: nothing can change it while the signature is checked
+      var hash = ticket.hash;
+      var signedForm = Object.prototype.hasOwnProperty.call(ticket, "sig") || hash.slice(0, 4) !== "tkt-";
+      if (signedForm) {
+        if (!tktSubtle()) { tktNoSign(); return Promise.resolve("deny"); }
+        if (typeof ticket.sig !== "string" || !ticket.sig) return Promise.resolve("deny");
+        try {
+          if (hash !== window.gmTicket.digest(ticket)) return Promise.resolve("deny");
+        } catch (e) { return Promise.resolve("deny"); }
+        return window.gmTicketKey.verify(ticket, ticket.sig).then(function (ok) {
+          if (!ok) return "deny";
+          try { return tktDecision(ticket, action, now); } catch (e) { return "deny"; }
+        }, function () { return "deny"; });
       }
-      if (usedCount >= maxCount) return "deny";
-      if (amount > maxInr || usedAmount + amount > maxInr) return "deny";
-      if (amount > TKT_T2_MAX_INR) return "ask";
-      if (action.new_payee === true) return "ask";
-      var payees = null;
-      if (ticket.payees !== undefined) { if (!Array.isArray(ticket.payees)) return "deny"; payees = ticket.payees; }
-      else if (sc.payees !== undefined) { if (!Array.isArray(sc.payees)) return "deny"; payees = sc.payees; }
-      if (payees && payees.indexOf(action.payee) < 0) return "ask";
-      return "allow";
+      var sig = tktSign(ticket);
+      if (!sig || sig !== hash) return "deny";
+      return tktDecision(ticket, action, now);
+    },
+    // The one door for code that acts on a ticket: always a promise, and only a ticket this device signed is ever allowed.
+    // check() also reads the older unsigned form, whose key sits in localStorage: good for a preview, never for an action.
+    decide: function (ticket, action, now) {
+      if (!ticket || typeof ticket !== "object" || typeof ticket.sig !== "string" || !ticket.sig) return Promise.resolve("deny");
+      return Promise.resolve(window.gmTicket.check(ticket, action, now)).catch(function () { return "deny"; });
     },
     isRevoked: function (ticket) { var id = tktId(ticket); return !!id && tktRevokedIds().indexOf(id) >= 0; },
     revoke: function (ticket) {
@@ -3403,6 +3511,70 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         try { localStorage.setItem("gm_tickets", JSON.stringify(a)); } catch (e) { return false; }
       }
       return tktRevokedIds().indexOf(id) >= 0;
+    }
+  };
+  window.gmTicketKey = {
+    lastReason: "",
+    ensure: function () {
+      if (!tktSubtle()) { tktNoSign(); return Promise.resolve(null); }
+      if (tktValidPair(tktKeyPair)) {
+        window.gmTicketKey.lastReason = "";
+        return Promise.resolve(tktKeyPair);
+      }
+      if (tktKeyPromise) return tktKeyPromise;
+      var subtle = tktSubtle();
+      tktKeyPromise = tktIdbOpen().then(function (db) {
+        return tktIdbGet(db).then(function (rec) {
+          if (rec && tktValidPair(rec.pair)) {
+            tktKeyPair = rec.pair;
+            return tktKeyPair;
+          }
+          return subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]).then(function (pair) {
+            return tktIdbPut(db, pair).then(function (kept) { tktKeyPair = kept; return kept; }, function () { tktKeyPair = pair; return pair; });
+          });
+        });
+      }).then(function (pair) {
+        tktKeyPromise = null;
+        if (tktValidPair(pair)) {
+          tktKeyPair = pair;
+          window.gmTicketKey.lastReason = "";
+          return pair;
+        }
+        tktKeyPair = null;
+        return null;
+      }).catch(function () { tktKeyPromise = null; return null; });
+      return tktKeyPromise;
+    },
+    sign: function (ticket) {
+      if (!tktSubtle()) { tktNoSign(); return Promise.resolve(null); }
+      if (!ticket || typeof ticket !== "object" || Array.isArray(ticket)) return Promise.resolve(null);
+      if (window.gmTicket.isRevoked(ticket)) return Promise.resolve(null);   // signing gives a new id, so a revoked ticket must not come back as a new one
+      var subtle = tktSubtle();
+      return window.gmTicketKey.ensure().then(function (pair) {
+        if (!pair) return null;
+        var said = tktJson(ticket);
+        return subtle.sign({ name: "ECDSA", hash: { name: "SHA-256" } }, pair.privateKey, tktBytes(said)).then(function (raw) {
+          if (tktJson(ticket) !== said) return null;   // it changed while it was being signed
+          var sig = tktB64(raw);
+          ticket.sig = sig;
+          ticket.hash = window.gmTicket.digest(ticket);
+          ticket.id = ticket.hash;
+          window.gmTicketKey.lastReason = "";
+          return sig;
+        });
+      }).catch(function () { return null; });
+    },
+    verify: function (ticket, sig) {
+      if (!tktSubtle()) { tktNoSign(); return Promise.resolve(false); }
+      if (!ticket || typeof ticket !== "object" || Array.isArray(ticket) || typeof sig !== "string" || !sig) return Promise.resolve(false);
+      var bytes = tktUnb64(sig);
+      if (!bytes || !bytes.length) return Promise.resolve(false);
+      var subtle = tktSubtle();
+      return window.gmTicketKey.ensure().then(function (pair) {
+        if (!pair) return false;
+        return subtle.verify({ name: "ECDSA", hash: { name: "SHA-256" } }, pair.publicKey, bytes, tktBytes(tktJson(ticket)))
+          .then(function (ok) { return !!ok; }, function () { return false; });
+      }).catch(function () { return false; });
     }
   };
   /* ── Something changed (principle every-issue-has-a-path, owner 2026-11-30): one tap lists the few things a life event

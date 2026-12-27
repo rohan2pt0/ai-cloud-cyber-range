@@ -177,3 +177,168 @@ def test_default_is_off_and_unchanged():
     import app.main as m
     assert m.RES.mode == "off"
     assert chat(TestClient(app), f"aadhaar {aadhaar()}", model="bank-assistant").json()["model"] == "bank-assistant"
+
+
+# --------------------------------------------------------------------------------------------------- ticket locality (X-Ticket-Where)
+def test_where_local_allows_only_the_local_zone():
+    p = pol()
+    assert p.allowed("public", "local", where="local")
+    assert not p.allowed("public", "in", where="local")
+    assert not p.allowed("public", "global", where="local")
+    d = p.decide("bank-assistant", [], where="local")
+    assert d.action == "rerouted" and d.model == "bank-assistant-local" and "ticket place 'local'" in d.reason
+    d = pol(reroute_to=[]).decide("bank-assistant", [], where="local")
+    assert d.action == "blocked" and "ticket place 'local'" in d.reason
+
+
+def test_where_in_allows_local_and_in_only():
+    p = pol(model_zones={**rs.DEFAULT_POLICY["model_zones"], "cloud-in": "in"})
+    assert p.allowed("public", "local", where="in")
+    assert p.allowed("public", "in", where="in")
+    assert not p.allowed("public", "global", where="in")
+    assert p.decide("cloud-in", [], where="in").action == "allow"
+    assert p.decide("bank-assistant", [], where="in").action == "rerouted"
+    assert p.decide("bank-assistant", [], where="in").model == "bank-assistant-local"
+
+
+def test_where_absent_or_any_changes_nothing():
+    p = pol()
+    assert p.allowed("public", "global")
+    assert p.allowed("public", "global", where=None)
+    assert p.allowed("public", "global", where="any")
+    for where in (None, "any"):
+        d = p.decide("bank-assistant", [], where=where)
+        assert d.action == "allow" and d.model == "bank-assistant"
+        d = p.decide("bank-assistant", [F("PII-AADHAAR")], where=where)
+        assert d.action == "rerouted" and d.model == "bank-assistant-local"
+
+
+def test_unknown_where_fails_closed_to_local():
+    p = pol()
+    assert not p.allowed("public", "in", where="mars")
+    assert not p.allowed("public", "in", where="")
+    assert p.decide("bank-assistant", [], where="mars").action == "rerouted"
+    assert p.decide("bank-assistant", [], where="mars").model == "bank-assistant-local"
+    assert p.decide("bank-assistant", [], where="").model == "bank-assistant-local"
+    assert pol(reroute_to=[]).decide("bank-assistant", [], where="mars").action == "blocked"
+    assert pol(reroute_to=[]).decide("bank-assistant", [], where="").action == "blocked"
+
+
+def test_where_narrows_class_zones_and_never_widens_them():
+    p = pol(model_zones={**rs.DEFAULT_POLICY["model_zones"], "cloud-in": "in"})
+    assert not p.allowed("regulatory", "in", where="in")
+    assert p.decide("cloud-in", [], ident_class="regulatory", where="in").action != "allow"
+    assert not p.allowed("confidential", "in", where="local")
+    assert not p.allowed("public", "in", where="local")
+    assert not p.allowed("public", "global", where="local")
+    assert p.allowed("public", "local", where="local")
+
+
+def test_reroute_respects_where():
+    zones = {**rs.DEFAULT_POLICY["model_zones"], "cloud-in": "in"}
+    d = pol(reroute_to=["cloud-in"], model_zones=zones).decide("bank-assistant", [], where="local")
+    assert d.action == "blocked"
+    d = pol(reroute_to=["bank-assistant-local"], model_zones=zones).decide("bank-assistant", [], where="local")
+    assert d.action == "rerouted" and d.model == "bank-assistant-local"
+
+
+def test_audit_records_the_normalized_where():
+    p = pol()
+    assert p.decide("bank-assistant", [], where="local").audit()["where"] == "local"
+    assert p.decide("bank-assistant", [], where="in").audit()["where"] == "in"
+    assert p.decide("bank-assistant", []).audit()["where"] == "any"
+    assert p.decide("bank-assistant", [], where="any").audit()["where"] == "any"
+    assert p.decide("bank-assistant", [], where="").audit()["where"] == "local"
+    assert p.decide("bank-assistant", [], where="mars").audit()["where"] == "local"
+
+
+def test_monitor_mode_with_where_reports_the_violation_but_changes_nothing():
+    d = pol("monitor").decide("bank-assistant", [], where="local")
+    assert d.action == "would_reroute" and d.model == "bank-assistant"
+    assert "VIOLATION" in d.reason and "ticket place 'local'" in d.reason and d.audit()["where"] == "local"
+
+
+def test_where_also_restricts_model_based_detectors():
+    p = pol(detector_zones={"llama-guard": "local", "in-guard": "in"})
+    assert p.detector_allowed("public", "llama-guard", where="local")
+    assert not p.detector_allowed("public", "model-armor", where="local")
+    assert p.detector_allowed("public", "in-guard", where="in")
+    assert not p.detector_allowed("public", "model-armor", where="in")
+
+
+def test_gateway_local_ticket_withholds_cloud_detectors(monkeypatch):
+    import app.main as m
+    seen = []
+
+    async def spy(text, direction, allow=None):
+        seen.append(allow and allow("model-armor"))
+        return []
+    monkeypatch.setattr(m, "run_detectors", spy)
+    monkeypatch.setattr(m, "RES", pol())
+    chat(TestClient(app), "what is the repo rate?", headers={"X-Ticket-Where": "local"})
+    assert seen and all(v is False for v in seen)
+
+
+def test_gateway_careful_steps_keep_the_local_ticket_place(monkeypatch):
+    import app.main as m
+    seen = []
+
+    async def spy(text, direction, allow=None):
+        seen.append(allow and allow("model-armor"))
+        return []
+    monkeypatch.setattr(m, "run_detectors", spy)
+    monkeypatch.setattr(m, "RES", pol())
+    chat(TestClient(app), "what is the repo rate?", headers={"X-Ticket-Where": "local", "X-SecuRAX-Careful": "1"})
+    assert seen and all(v is False for v in seen)
+
+
+def test_inspect_honours_ticket_where_for_detectors(monkeypatch):
+    import app.main as m
+    seen = []
+
+    async def spy(text, direction, allow=None):
+        seen.append(allow and allow("model-armor"))
+        return []
+    monkeypatch.setattr(m, "run_detectors", spy)
+    monkeypatch.setattr(m, "RES", pol())
+    r = TestClient(app).post("/v1/guardrails/inspect", json={"text": "ordinary prompt"}, headers={"X-Ticket-Where": "local"})
+    assert r.status_code == 200 and seen == [False]
+
+
+def test_inspect_with_local_ticket_and_block_policy_refuses(monkeypatch):
+    import app.main as m
+    monkeypatch.setattr(m, "RES", pol(action="block"))
+    r = TestClient(app).post("/v1/guardrails/inspect", json={"text": "ordinary prompt"}, headers={"X-Ticket-Where": "local"})
+    assert r.status_code == 403
+
+
+def test_gateway_local_ticket_reroutes_ordinary_prompts_and_audits_where(client, caplog):
+    caplog.set_level(logging.INFO, logger="audit")
+    r = chat(client, "what is the repo rate?", headers={"X-Ticket-Where": "local"})
+    assert r.status_code == 200 and r.json()["model"] == "bank-assistant-local"
+    last = [json.loads(x.message) for x in caplog.records if x.name == "audit"][-1]
+    assert last["residency"]["where"] == "local"
+
+
+@pytest.mark.parametrize("header", [None, "any"])
+def test_gateway_absent_or_any_where_leaves_ordinary_prompts_alone(client, header):
+    r = chat(client, "what is the repo rate?", headers={"X-Ticket-Where": header} if header else None)
+    assert r.status_code == 200 and r.json()["model"] == "bank-assistant"
+
+
+def test_gateway_unknown_where_fails_closed_to_local(client):
+    r = chat(client, "what is the repo rate?", headers={"X-Ticket-Where": "mars"})
+    assert r.status_code == 200 and r.json()["model"] == "bank-assistant-local"
+
+
+@pytest.mark.parametrize("header", ["", "   ", " Local "])
+def test_gateway_empty_or_spaced_where_fails_closed_to_local(client, header):
+    r = chat(client, "what is the repo rate?", headers={"X-Ticket-Where": header})
+    assert r.status_code == 200 and r.json()["model"] == "bank-assistant-local"
+
+
+def test_gateway_block_action_with_local_where_refuses_with_403(monkeypatch):
+    import app.main as m
+    monkeypatch.setattr(m, "RES", pol(action="block"))
+    r = chat(TestClient(app), "what is the repo rate?", headers={"X-Ticket-Where": "local"})
+    assert r.status_code == 403 and r.json()["error"]["type"] == "data_residency"

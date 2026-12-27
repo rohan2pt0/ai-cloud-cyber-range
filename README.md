@@ -147,6 +147,11 @@ This list is generated from [`features.json`](features.json); the Command Center
 <!-- readme:whats-new:start -->
 ## What's new
 
+**On main, in the next release:**
+
+- A request can say where its AI may run
+- Life OS tickets are signed by a key that never leaves the device
+
 **Release 0.5.0 - 2026-12-27:**
 
 - The estate repairs its own connections
