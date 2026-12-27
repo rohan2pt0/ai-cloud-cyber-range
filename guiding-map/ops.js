@@ -9562,7 +9562,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     { id: "yoganidra", k: ["yoga nidra", "body scan"], t: "Body scan / Yoga Nidra", d: "Lie down and move your attention slowly from toes to head, noticing each part without judging. Deep relaxation.", g: "breathing" },
     { id: "plank", k: ["plank", "band rows", "band press", "push-ups"], t: "The strength moves", d: "Bodyweight + resistance-band exercises. You have a loop band — no handle attachment needed.", g: "strength" },
     // finance
-    { id: "fire", k: ["fire number", "⁠fire⁠", "financial independence"], t: "FIRE / Financial Independence", d: "Having enough invested to live off it for the rest of your life, so work becomes optional. The Life OS works the amount out from your spending, rising prices and returns: see How we worked this out next to the figure." },
+    { id: "fire", caps: 1, k: ["fire number", "⁠fire⁠", "financial independence"], t: "FIRE / Financial Independence", d: "Having enough invested to live off it for the rest of your life, so work becomes optional. The Life OS works the amount out from your spending, rising prices and returns: see How we worked this out next to the figure." },
     { id: "swr", k: ["safe withdrawal", "swr", "3.5% swr"], t: "Safe Withdrawal Rate (SWR)", d: "The share of your corpus you can spend each year without running out — commonly ~3.5–4%." },
     { id: "ef", k: ["emergency fund"], t: "Emergency fund", d: "6 months of essential expenses kept in easy-access cash, so a shock doesn’t force you to sell investments." },
     { id: "term", k: ["term cover", "term insurance", "term ≥"], t: "Term insurance", d: "Pure life cover (no investment) — aim for 10–15× income. Pays your dependents if you die; cheap when young." },
@@ -9606,7 +9606,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     { id: "ppf", k: ["ppf", "public provident fund"], t: "PPF (Public Provident Fund)", d: "A safe, government-backed savings account in India with a fixed interest rate and tax benefits. Money stays locked for 15 years, so it suits long-term goals." },
     { id: "epf", k: ["epf", "pf", "employees' provident fund", "provident fund"], t: "EPF / PF (Employees' Provident Fund)", d: "A retirement savings scheme for salaried employees in India: a slice of each salary, plus an employer match, goes into your PF account. It grows until you retire or leave a job." },
     { id: "fd", k: ["fd", "fixed deposit", "sweep-in fd", "sweep in fd"], t: "FD (fixed deposit) and sweep-in FD", d: "An FD parks a lump sum with a bank for a set time at a fixed interest rate. A sweep-in FD automatically moves spare cash from your savings account into an FD, and back when you need it." },
-    { id: "pan", k: ["pan", "permanent account number"], t: "PAN (Permanent Account Number)", d: "A ten-character tax ID issued in India. Banks, brokers and employers use it to track your income and taxes." },
+    { id: "pan", caps: 1, k: ["pan", "permanent account number"], t: "PAN (Permanent Account Number)", d: "A ten-character tax ID issued in India. Banks, brokers and employers use it to track your income and taxes." },
     { id: "emi", k: ["emi", "emis", "equated monthly instalment"], t: "EMI (Equated Monthly Instalment)", d: "The fixed amount you repay each month on a loan. It covers both interest and a slice of the principal, so the loan ends on schedule." },
     { id: "ca", k: ["ca", "chartered accountant"], t: "CA (Chartered Accountant)", d: "An Indian professional qualified to audit accounts and advise on tax and finance. You hire one for filings, tax planning and clean books." },
     { id: "ctc", k: ["ctc", "cost to company"], t: "CTC (Cost to Company)", d: "The total an employer spends on you in a year, including salary, bonus, PF and benefits. Your take-home pay is lower than this number." },
@@ -9628,14 +9628,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     { id: "vo2max", k: ["vo2max", "vo2 max"], t: "VO2max", d: "The most oxygen your body can use during hard exercise. It is one of the strongest predictors of long life, and short hard intervals raise it." },
     { id: "json", k: ["json"], t: "JSON (a plain data file)", d: "A simple text format that stores data as labelled values, so a program can read and write it. Think of it as a spreadsheet saved as plain text." },
     { id: "url", k: ["url", "web address"], t: "URL (a web address)", d: "The address you type to open a page or service, like the link to your sync hub. Copy it exactly when you set something up." },
-    { id: "opt", k: ["opt", "optional goal"], t: "OPT (optional goal)", d: "A goal you may adopt if it fits your life, not one you must do. Skipping it costs you nothing today." },
+    { id: "opt", caps: 1, k: ["opt", "optional goal"], t: "OPT (optional goal)", d: "A goal you may adopt if it fits your life, not one you must do. Skipping it costs you nothing today." },
   ];
 
   function escRx(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, function (c) { return "\\" + c; }); }
   function ensureGloss() {
     if (GLOSSARY._terms) return;
     var all = [];
-    GLOSSARY.forEach(function (e, i) { e.k.forEach(function (t) { all.push({ t: t.replace(/⁠/g, ""), i: i }); }); });
+    GLOSSARY.forEach(function (e, i) { e.k.forEach(function (t) { all.push({ t: t.replace(/⁠/g, ""), i: i, caps: e.caps }); }); });
     all.sort(function (a, b) { return b.t.length - a.t.length; });   // longest first = greedy, correct
     GLOSSARY._terms = all;
   }
@@ -9646,6 +9646,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (SKIP.indexOf(" " + tag + " ") >= 0) return true;
       var cn = "" + (p.className || "");
       if (cn.indexOf("gm-term") >= 0 || cn.indexOf("gm-pop") >= 0 || cn.indexOf("gm-q") >= 0) return true;
+      if (cn.indexOf("gm-thought") >= 0) return true;   // a quotation is left whole ("fire" in it is a flame, not FIRE)
       if (cn.indexOf("hab-anchor") >= 0) return true;   // a habit's IF-THEN is everyday words ("the first sip" is tea, not a SIP)
       p = p.parentNode;
     }
@@ -9660,7 +9661,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var used = {}, page = String(root.textContent || "").toLowerCase();
     GLOSSARY._terms.forEach(function (term) {
       if (used[term.i] || page.indexOf(term.lo || (term.lo = term.t.toLowerCase())) < 0) return;
-      var rx = term.rx || (term.rx = new RegExp("\\b(" + escRx(term.t) + ")\\b", "i"));
+      var rx = term.rx || (term.rx = term.caps && !/\s/.test(term.t) ? new RegExp("\\b(" + escRx(term.t.toUpperCase()) + ")\\b") : new RegExp("\\b(" + escRx(term.t) + ")\\b", "i"));
       var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), node;
       while ((node = w.nextNode())) {
         if (used[term.i]) break;

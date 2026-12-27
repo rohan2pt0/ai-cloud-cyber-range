@@ -1,0 +1,26 @@
+/* The help pages: plain, large, readable in a panic. Light and dark by the device. No request leaves this site. */
+@font-face{font-family:Site;src:url(../sans.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f4f4f2);--soft:light-dark(#55585c,#b4b6b9);--red:light-dark(#d10028,#ff5a70);--fill:light-dark(#f1f1ef,#1b1b1c);--line:light-dark(#111,#f4f4f2);--thin:light-dark(#d5d5d2,#37383a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Site,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:20px max(5vw,16px) 64px}
+h1{font-size:clamp(34px,7vw,60px);line-height:1.04;font-weight:800;margin:22px 0 12px;text-wrap:balance;max-width:17ch}
+h2{font-size:clamp(23px,4vw,31px);line-height:1.15;font-weight:800;margin:52px 0 14px;padding-top:14px;border-top:5px solid var(--line)}
+h3{font-size:19px;margin:0 0 4px;line-height:1.25}p{margin:0 0 10px;max-width:66ch}.soft{color:var(--soft)}.lead{font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}button{min-height:48px;padding:10px 16px;border:2px solid var(--line);background:none;border-radius:4px;font-weight:700;cursor:pointer;text-align:start}
+button[aria-pressed=true],.pri{background:var(--ink);color:var(--bg)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.langs,.row{display:flex;flex-wrap:wrap;gap:8px}.langs button{min-height:44px;padding:6px 14px}
+.kinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:16px 0}.kinds small{display:block;font-weight:400;margin-top:3px;font-size:15px;line-height:1.4}
+.day{display:grid;grid-template-columns:clamp(84px,17vw,170px) minmax(0,1fr);gap:18px;padding:16px 0;border-top:1px solid var(--thin)}.day:first-child{border-top:0}
+.day b.n{font-size:clamp(46px,10vw,88px);line-height:.88;font-weight:800;color:var(--red);font-variant-numeric:tabular-nums}.day time{display:block;font-size:15px;font-weight:700;margin-top:8px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:14px 0}label{display:block;font-weight:700;font-size:15px}input,select{display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;border:2px solid var(--thin);border-radius:4px;background:var(--bg);font-weight:400;font-size:17px}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--fill);padding:18px;margin:12px 0;border-radius:4px;max-width:76ch}
+ul{margin:0 0 10px;padding-inline-start:1.15em;max-width:66ch}li{margin:5px 0}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 36px}
+.phones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}.phones a{background:var(--fill);padding:14px;border-radius:4px;text-decoration:none}.phones b{display:block;font-size:34px;line-height:1.1;font-weight:800}
+details{border-top:1px solid var(--thin);padding:10px 0}summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--red)}
+.warn{border:3px solid var(--red);border-radius:4px;padding:14px 16px;margin:16px 0;font-weight:600}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:24px 0}.doors a{display:block;border:3px solid var(--line);border-radius:4px;padding:22px;text-decoration:none;min-height:150px}.doors b{display:block;font-size:27px;line-height:1.15;margin-bottom:8px}.doors a:hover{background:var(--fill)}
+.back{display:inline-flex;align-items:center;min-height:48px;margin-top:36px;font-weight:700}
+.call{display:inline-flex;align-items:center;gap:12px;min-height:64px;padding:8px 26px;margin-top:8px;border-radius:4px;background:var(--red);color:light-dark(#fff,#111);font-size:38px;font-weight:800;text-decoration:none}
+@media print{.langs,.fields,#tabs,#copy,.back,.kinds{display:none}}
+.when{max-width:300px}#days{margin-top:10px}#to{margin:14px 0 0}

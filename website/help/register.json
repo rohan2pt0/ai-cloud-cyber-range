@@ -1,0 +1,34 @@
+{
+ "about": "Who answers for each help page, and when it was last checked against the official text. A page past its review date is shown as old, never quietly trusted. To add a page: a folder with index.html and page.js (data only), a line here, a rule in website/_headers, a line in sitemap.xml.",
+ "desk": "legal",
+ "pages": [
+  {
+   "id": "frozen",
+   "checked": "2026-12-27",
+   "review_by": "2027-06-27",
+   "read": [
+    "https://cdnbbsr.s3waas.gov.in/s3ec03936824c0191953647ec609b4f49b/uploads/2026/06/2026061955.pdf",
+    "https://www.rbi.org.in/commonman/Upload/English/FAQs/PDFs/RBIOS01072026.pdf"
+   ],
+   "lawyer": "not yet",
+   "native_reader": {
+    "hi": "not yet",
+    "mr": "not yet"
+   }
+  },
+  {
+   "id": "stolen",
+   "checked": "2026-12-27",
+   "review_by": "2027-06-27",
+   "read": [
+    "https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13543",
+    "https://cdnbbsr.s3waas.gov.in/s3ec03936824c0191953647ec609b4f49b/uploads/2026/06/2026061955.pdf"
+   ],
+   "lawyer": "not yet",
+   "native_reader": {
+    "hi": "not yet",
+    "mr": "not yet"
+   }
+  }
+ ]
+}
