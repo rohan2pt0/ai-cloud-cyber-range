@@ -20,8 +20,9 @@ step() {                                      # step NAME COMMAND...: run it, ke
   "$@" >> "$LOG" 2>&1 < /dev/null || { s=failed; FAILED=1; }
   STEPS="$STEPS${STEPS:+,}\"$n\":\"$s\""; echo "   $s" | tee -a "$LOG"
 }
+HUB=https://hub.securax.localhost              # a new estate speaks HTTPS only; its own certificate authority is not known to root, so -k on this loopback check
 as_securax() { sudo -iu securax bash -lc "cd ~/securax && $1"; }
-wait_for() { local i; for i in $(seq 1 90); do curl -fsk -m 4 -o /dev/null "$1" && return 0; sleep 4; done; return 1; }
+wait_for() { local i; for i in $(seq 1 90); do curl -fsk -m 4 --resolve hub.securax.localhost:443:127.0.0.1 -o /dev/null "$1" && return 0; sleep 4; done; return 1; }
 checker() {                                   # GitHub's own tool, from its signed repository: it checks the release's signature (no sign-in needed)
   command -v gh >/dev/null && return 0
   apt-get update -qq && apt-get install -y -qq ca-certificates curl python3 && install -d -m 0755 /etc/apt/keyrings &&
@@ -45,7 +46,7 @@ step checker checker
 [ $FAILED = 1 ] || step estate estate
 if [ $FAILED = 0 ]; then                      # nothing to wait for when the estate itself did not install: the log says why
   step gateway wait_for http://127.0.0.1:8080/healthz
-  step home wait_for http://127.0.0.1:8088/
+  step home wait_for "$HUB/"
   step backup as_securax "./securax protect --yes"
 fi
 step network network

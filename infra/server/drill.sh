@@ -5,7 +5,9 @@
 set -uo pipefail
 [ "$(id -u)" = 0 ] || { echo "run as root"; exit 2; }
 LIMIT="${DRILL_LIMIT:-180}"; BAD=0
-up() { curl -fsSk -m 4 -o /dev/null http://127.0.0.1:8080/readyz && curl -fsSk -m 4 -o /dev/null http://127.0.0.1:8088/ && curl -fsSk -m 4 -o /dev/null http://127.0.0.1:8088/sync/healthz; }
+get() { curl -fsk -m 4 --resolve hub.securax.localhost:443:127.0.0.1 -o /dev/null "$1"; }
+HUB=https://hub.securax.localhost
+up() { get http://127.0.0.1:8080/readyz && get "$HUB/" && get "$HUB/sync/healthz"; }
 heal() { local t0=$SECONDS; until up; do [ $((SECONDS - t0)) -lt "$LIMIT" ] || { echo "✘ $1: not back after ${LIMIT}s"; BAD=1; return; }; sleep 2; done; echo "✔ $1: back in $((SECONDS - t0))s"; }
 docker ps --format 'table {{.Label "com.docker.compose.service"}}\t{{.Status}}'
 heal "before the drill"
