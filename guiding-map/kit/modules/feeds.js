@@ -9,6 +9,7 @@
     if (!window.fetch || location.protocol.indexOf("http") !== 0) return;
     feeds().forEach(function (f) {
       if (!/^(\.\.\/|\/)?[a-z0-9_\-\/]+\.json$/i.test(f.url)) return;   // same address only
+      if (document.querySelector('meta[name="securax-host"][content="static"]')) return;   // the public site: only a machine of yours writes these
       fetch(f.url, { cache: "no-cache", credentials: "same-origin" })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) { if (j) { cache[f.id] = j; K.set("~feed." + f.id, j); K.render(); } })

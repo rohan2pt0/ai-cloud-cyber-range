@@ -153,9 +153,10 @@ class _Host(http.server.SimpleHTTPRequestHandler):
 
 
 def speed(site: pathlib.Path, rules: dict, runs: int) -> list[str]:
-    npx = shutil.which("npx")
-    if not npx:
-        return ["Lighthouse did not run: node is not installed"]
+    own = ROOT / "tools" / "lighthouse" / "node_modules" / ".bin" / "lighthouse"
+    tool = str(own) if own.is_file() else shutil.which("lighthouse")
+    if not tool:
+        return ["Lighthouse did not run: npm ci --ignore-scripts in tools/lighthouse first"]
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), lambda *a: _Host(*a, directory=str(site)))
     srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -164,9 +165,11 @@ def speed(site: pathlib.Path, rules: dict, runs: int) -> list[str]:
         for path, floor in rules["lighthouse"].items():
             seen: list[dict] = []
             for i in range(runs):
+                if seen and all(seen[0].get(k, 0) >= least for k, least in floor.items()):
+                    break                                  # good the first time: a second look is only for a page that fell short
                 res = pathlib.Path(tmp) / f"{i}.json"
                 res.unlink(missing_ok=True)
-                subprocess.run([npx, "--yes", f"lighthouse@{rules['lighthouse_version']}", f"http://127.0.0.1:{srv.server_port}{path}", "--quiet", "--output=json",
+                subprocess.run([tool, f"http://127.0.0.1:{srv.server_port}{path}", "--quiet", "--output=json",
                                 f"--output-path={res}", "--only-categories=performance,accessibility,best-practices,seo",
                                 "--chrome-flags=--headless=new --no-sandbox"], capture_output=True, timeout=180, check=False)
                 try:

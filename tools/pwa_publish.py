@@ -173,8 +173,8 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
         result["app"].append(f"map.html ({e})")
     icon = (GM / "icon-192.png").read_bytes()                # every page is asked for this name by some browser: one small file instead of an error
     (out / "favicon.ico").write_bytes(struct.pack("<HHHBBBBHHII", 0, 1, 1, 192, 192, 0, 0, 1, 32, len(icon), 22) + icon)
-    for page in ("index.html", "hub.html"):
-        p = out / "app" / page
+    for page in ("app/index.html", "app/hub.html", "vantage/index.html"):
+        p = out / page
         if p.is_file():
             p.write_text(p.read_text("utf-8").replace("</title>", "</title>\n" + STATIC, 1), "utf-8", newline="\n")
     if protect:   # before the policy: its hashes must be of the bytes the browser gets

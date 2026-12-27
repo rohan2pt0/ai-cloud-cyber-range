@@ -1,0 +1,6 @@
+{
+  "name": "securax-lighthouse",
+  "private": true,
+  "description": "Google Lighthouse, one pinned version, for tools/web_quality.py --speed.",
+  "dependencies": { "lighthouse": "13.9.1" }
+}

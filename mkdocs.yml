@@ -164,6 +164,7 @@ nav:
       - "Numbers that arrive by themselves: the automation plan": securax/137-AUTOMATION.md
       - "Architecture map: what SecuRAX is made of, where it runs, how data moves": securax/138-ARCHITECTURE-MAP.md
       - "The Theatre: your own films, music, photos and books": securax/139-THE-THEATRE.md
+      - "Ten out of ten: every page, every phone": securax/141-TEN-OUT-OF-TEN.md
       - "Breach runbook: who to tell, by when, and how to prove it": securax/139-BREACH-RUNBOOK.md
       - "The dispatcher: the right resource for each job, every hour": securax/140-DISPATCHER.md
       - "The body and immersive engines": specs/body-and-immersive-engine.md
