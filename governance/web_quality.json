@@ -1,5 +1,6 @@
 {
  "about": "The owner's rule ten-out-of-ten (2026-12-27): every public page is as good as the best, and stays so. tools/web_quality.py holds these on every build. Floors only go up and weights only go down.",
+ "main_drawn_by_the_program": ["app/index.html"],
  "blocking_kb": 60,
  "weight_kb": {
   "*": 60,

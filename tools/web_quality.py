@@ -102,7 +102,7 @@ def look(site: pathlib.Path, rules: dict) -> list[str]:
             canon.setdefault(p.canon, []).append(rel)
         if p.bare:
             out.append(f"{rel}: a picture with no words for a screen reader ({p.bare[0]})")
-        if not docs and not p.main:
+        if not docs and not p.main and str(rel) not in rules.get("main_drawn_by_the_program", ()):   # Lighthouse and test x3_15 hold it on the drawn page
             out.append(f"{rel}: has no main part to jump to")
         for s in p.blocking:
             target = (site / s.lstrip("/")) if s.startswith("/") else (f.parent / s)

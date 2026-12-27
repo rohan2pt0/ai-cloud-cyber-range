@@ -75,3 +75,9 @@ def test_the_app_comes_before_its_decoration():
     stand_in = ROOT / "docs" / re.search(r"\n  - (javascripts/mermaid-[\d.]+\.min\.js)", docs).group(1)   # what every page loads
     assert stand_in.stat().st_size < 4000 and "extra_javascript" in docs and ".full.js" not in docs.split("theme:")[0].split("\n  - ")[1].split("#")[0]
     assert stand_in.with_name(stand_in.name.replace(".min.js", ".full.js")).stat().st_size > 500_000, "the real program, fetched by the first diagram"
+
+
+def test_only_the_life_os_may_draw_its_main_part_later_and_lighthouse_still_checks_it():
+    r = json.loads((ROOT / "governance" / "web_quality.json").read_text("utf-8"))
+    assert r["main_drawn_by_the_program"] == ["app/index.html"] and r["lighthouse"]["/app/"]["accessibility"] == 100
+    assert 'main.setAttribute("role", "main")' in (ROOT / "guiding-map" / "ops.js").read_text("utf-8")
