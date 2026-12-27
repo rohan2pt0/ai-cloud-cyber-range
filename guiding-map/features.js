@@ -1191,6 +1191,22 @@ window.SECURAX_FEATURES = {
    "shows": "the Life OS: Find, Rest and sounds; the calm guide; the focus timer",
    "light": "amber",
    "guide": "https://securax.pages.dev/docs/specs/body-and-immersive-engine/"
+  },
+  {
+   "id": "theatre",
+   "group": "Your own tools",
+   "icon": "film",
+   "name": "The Theatre: your own films and music",
+   "what": "Your own streaming app on your own machine: films with subtitles, chapters and your place kept, and music without losses, on every device of yours. No account, no advert, nobody counting.",
+   "cmd": "./securax media",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-27",
+   "outcome": "You watch and listen to what is yours, in full quality, on any of your devices, and it cannot be taken off a shelf by a company.",
+   "shows": "your own server's /watch/ page; the Command Center on a phone, once your machine is found",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/139-THE-THEATRE/"
   }
  ]
 };

@@ -1,0 +1,18 @@
+// test_theatre (owner, 2026-12-27): the Theatre's decisions: which copy to play, what to show first, how the music goes on, what a subtitle says.
+const path = require("path"), L = require(path.join(__dirname, "../theatre/logic.js"));
+let P = 0, F = 0; const ok = (n, c, d) => { if (c) P++; else { F++; console.log("FAIL " + n + (d !== undefined ? " :: " + JSON.stringify(d) : "")); } };
+const film = { id: "a", title: "A", kind: "film", secs: 100, w: 3840, h: 2160, vcodec: "hevc", deep: true, original: "original.mp4", files: { "original.mp4": 275e6, "1080.mp4": 100e6, "720.mp4": 40e6 } };
+const V = L.versions(film), yes = () => true, no = (k) => !/hvc1/.test(k), pick = (can, speed, screen, saver) => { const v = L.choose(V, can, speed, screen, saver); return v && v.name; };
+ok("three copies, best first, each with the speed it needs", V.map((v) => v.name).join() === "4K original,1080p,720p" && V[0].need === 22e6, V);
+ok("a fast line and a sharp screen get the original", pick(yes, 60e6, 2160) === "4K original"); ok("a slower line gets 1080p, a slow one 720p", pick(yes, 12e6, 2160) === "1080p" && pick(yes, 2e6, 2160) === "720p");
+ok("a device that cannot decode the original is never given it", pick(no, 90e6, 2160) === "1080p"); ok("a small screen is not sent what it cannot show", pick(yes, 90e6, 900) === "1080p" && pick(yes, 90e6, 600) === "720p"); ok("less data means 720p", pick(yes, 90e6, 2160, true) === "720p");
+ok("nothing playable is said, not guessed", L.choose([V[0]], no, 0, 2160) === null); ok("a film that keeps stopping steps down once at a time", L.lower(V, yes, V[0]).name === "1080p" && L.lower(V, yes, V[2]) === null);
+const T = [film, { id: "b", title: "B", kind: "film", secs: 50, files: {}, row: "Family" }, { id: "s2", kind: "music", title: "Two", album: "X", track: 2, artist: "Me", added: 5, files: { "cover.jpg": 1 }, original: "o.flac" }, { id: "s1", kind: "music", title: "One", album: "X", track: 1, artist: "Me", added: 4, files: {} }];
+const R = L.rows(T, { at: { a: { t: 30, d: 100, w: 2 }, b: { t: 49, d: 50, w: 3, done: true } }, list: ["b", "gone"] });
+ok("what was begun comes first, what is finished does not come back", R[0].name === "Continue watching" && R[0].titles.length === 1 && R[0].titles[0].id === "a"); ok("then the list, the new, and the rows the owner named", R.map((r) => r.name).join() === "Continue watching,My list,New,Family" && R[1].titles.length === 1, R.map((r) => r.name));
+const A = L.albums(T); ok("an album is in its own order and has a cover", A.length === 1 && A[0].songs.map((s) => s.id).join() === "s1,s2" && /s2\/cover\.jpg/.test(A[0].art));
+const S = L.shuffle([1, 2, 3, 4, 5], 3); ok("shuffle plays every song once, the chosen one first", S[0] === 3 && S.slice().sort().join() === "1,2,3,4,5");
+const C = L.cues("WEBVTT\n\n00:00:01.500 --> 00:00:02.000\nनमस्ते\n\n00:01:02.000 --> 00:01:04.000\na &lt; b\n"); ok("a subtitle shows at its moment and only then", L.cueAt(C, 1.6) === "नमस्ते" && L.cueAt(C, 2) === "" && L.cueAt(C, 63) === "a < b");
+ok("subtitles follow the choice, then the device, and never force English", L.subFor(["en", "mr"], "", "mr-IN") === "mr" && L.subFor(["en", "mr"], "", "en-IN") === "" && L.subFor(["en", "mr"], "off", "mr-IN") === "" && L.subFor(["en", "mr"], "en", "mr-IN") === "en");
+ok("times and sizes in plain words", L.clock(3661) === "1:01:01" && L.clock(65) === "1:05" && L.long(172) === "2 min 52 s" && L.long(7300) === "2 h 1 min" && L.size(464675138) === "465 MB"); ok("search finds by any word", L.find(T, "me two").length === 1 && L.find(T, "").length === 0);
+console.log("test_theatre: " + P + " passed, " + F + " failed"); process.exit(F ? 1 : 0);

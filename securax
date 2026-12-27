@@ -239,6 +239,14 @@ keys_door(){ local pidf="$HOME/.securax/keys-door.pid"
   SECURAX_BACKUP_DIR="$(ev SECURAX_BACKUP_DIR "$ROOT/backups")" nohup python3 "$ROOT/governance/keys_door.py" serve </dev/null >/dev/null 2>&1 &
   echo $! > "$pidf"; }
 
+# media_door start|stop -> the Theatre: your own films and music for your own devices (governance/media.py). SECURAX_MEDIA=0: off.
+media_door(){ local pidf="$HOME/.securax/media.pid"
+  if [ "$1" = stop ]; then [ -f "$pidf" ] && { kill "$(cat "$pidf")" 2>/dev/null || true; }; rm -f "$pidf"; return 0; fi
+  [ "$(ev SECURAX_MEDIA 1)" != 0 ] && command -v python3 >/dev/null 2>&1 || return 0
+  media_door stop; mkdir -p "$HOME/.securax"
+  nohup nice -n 5 python3 "$ROOT/governance/media.py" serve </dev/null >/dev/null 2>&1 &
+  echo $! > "$pidf"; }
+
 # vault_backup_key KEYFILE -> the backup key goes into the vault too, so two emergency codes bring back the keys AND the backups on a new
 # machine. Without it a lost machine takes the only key of its own backups with it. Quiet, and never stops a backup.
 vault_backup_key(){ [ -s "${1:-}" ] || return 0; mkdir -p "$(ev SECURAX_BACKUP_DIR "$ROOT/backups")"
@@ -306,6 +314,7 @@ case "$cmd" in
     autosize
     keys_unlock
     keys_door start
+    [ "$(ev SECURAX_SEED 0)" = 1 ] || media_door start
     LITE=0; { [ "${2:-}" = "--lite" ] || [ "$(ev SECURAX_LITE)" = "1" ]; } && LITE=1
     SVCS=""; [ "$LITE" = 1 ] && SVCS="gateway litellm ollama open-webui guiding-map estate-sync" \
       && C "LITE mode: starting the core path only (Private Docs / n8n skipped to save RAM)."
@@ -1662,7 +1671,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     NAME="$("$TSX" status --json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))' 2>/dev/null || true)"
     [ -n "$NAME" ] && echo "  ✔ Tailscale is on: $NAME" || echo "  ⚠ Tailscale is installed but not signed in (open the Tailscale app and sign in)"
     if [ "${2:-}" = "--apply" ]; then
-      "$TSX" serve --bg "$APP_TO" && "$TSX" serve --bg --https=10000 "$CHAT_TO" && { "$TSX" serve --bg --set-path /keys http://127.0.0.1:8137/keys || true; } && echo "  ✔ published to your tailnet only (never 'funnel')"
+      "$TSX" serve --bg "$APP_TO" && "$TSX" serve --bg --https=10000 "$CHAT_TO" && { "$TSX" serve --bg --set-path /keys http://127.0.0.1:8137/keys || true; "$TSX" serve --bg --set-path /watch http://127.0.0.1:8138/watch || true; } && echo "  ✔ published to your tailnet only (never 'funnel')"
       python3 "$ROOT/governance/nodes.py" list-machines || true      # your devices find this machine by itself (doc 131)
     else
       C "Publish to your own devices (Windows PowerShell, or here with  ./securax phones --apply):"
@@ -2337,6 +2346,9 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     command -v python3 >/dev/null 2>&1 || { C "python3 is needed for the lifecycle commands."; exit 1; }
     exec python3 "$ROOT/lifecycle/lifecycle.py" "$@"
     ;;
+  media)
+    # The Theatre (doc 139): your own films and music. ./securax media | media add FILE [--title T] [--album A]
+    shift; python3 "$ROOT/governance/media.py" "$@" ;;
   keys)
     # Guided key setup: the three FREE providers, in the order that gives the fastest answers, then a LIVE TEST
     # that shows which provider actually answered and how long it took. Enter skips any step.
@@ -2585,7 +2597,7 @@ print(" ".join(p.get("env",[]))); print(p.get("get_key","")); print(p.get("note"
     ENVF="$ROOT/local/compose/.env"; _cur=" $(ev SECURAX_OPTIONAL) "; for _t in $_tok; do _cur="${_cur// $_t / }"; done
     skv "$ENVF" SECURAX_OPTIONAL "$(echo $_cur)"; C "Stopped: $_tok. Its data is kept. Start it again:  ./securax start ${2}"
     ;;
-  down)  keys_door stop; ( cd "$ROOT/local/compose" && docker compose --profile ai down ) ; C "stopped." ;;
+  down)  keys_door stop; media_door stop; ( cd "$ROOT/local/compose" && docker compose --profile ai down ) ; C "stopped." ;;
   studio)
     # ./securax studio [up|open|down|status] — VS Code + the Cline AI coding agent in your browser, on YOUR own models
     # through the gateway (doc 119). Build SecuRAX from a GUI, no Claude, no terminal. Opt-in add-on: NEVER part of `up`,
@@ -2714,6 +2726,7 @@ BUILD & KEEP IT HEALTHY
   insight        one durable idea a week, aimed at a goal you set (OKRs, then weakest Wheel): a curated on-device library, never a feed
   brief          a task brief any AI can act on: the likely files, the lessons that apply, what "done" means
   channel        stable (releases only, the version you rely on) or beta (every change); switching is safe and never goes back
+  media          the Theatre: your own films and music, streamed from your own machine (media add FILE; doc 139)
   nodes          run SecuRAX on several machines (laptop, VPS, Mac mini, cloud) with the same data; none is needed alone
   online         use SecuRAX from any device like a SaaS app: your own addresses behind Google sign-in (setup once)
   continuity     the crisis plan: each scenario's RTO/RPO target vs today, the steps (show ID), safe drills (drill ID), the code mirror (mirror setup: a free private GitLab copy)
