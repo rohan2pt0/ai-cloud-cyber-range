@@ -142,7 +142,7 @@ The queue holds a reminder (`gitlab-token-renewal`, due 2027-10-24) so the token
 
 ## The vault, and what happens when the machine is gone
 
-Every key and secret lives in one vault on your own server (`/vault/` there, or `./securax keys add NAME`). It is locked the way a cloud
+Every key and secret lives in one vault on your own server (the Vault row of the Command Center, or `./securax keys add NAME`). It is locked the way a cloud
 key service does it: one random data key locks the secrets, and that data key is locked once for each way in.
 
 | Way in | Where it is | If you lose it |

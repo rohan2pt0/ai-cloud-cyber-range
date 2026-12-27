@@ -3,6 +3,7 @@ only this server's own page, no saved secret in any answer, codes shown once, gu
 import http.client
 import json
 import pathlib
+import subprocess
 import sys
 import threading
 
@@ -83,9 +84,16 @@ def test_the_backup_key_is_neither_listed_nor_changed_from_the_page(ask):
 
 
 def test_the_page_keeps_nothing_and_talks_only_to_its_own_server():
-    v = ROOT / "guiding-map" / "vault"
-    js, html = (v / "vault.js").read_text("utf-8"), (v / "index.html").read_text("utf-8")
+    v = ROOT / "guiding-map" / "keysafe"
+    js, html = (v / "keysafe.js").read_text("utf-8"), (v / "index.html").read_text("utf-8")
     for bad in ("localStorage", "sessionStorage", "innerHTML", "console.", "indexedDB"):
         assert bad not in js
     assert "connect-src 'self';" in html and "default-src 'none'" in html
-    assert "vault" not in (ROOT / "tools" / "pwa_publish.py").read_text("utf-8").split("COMMAND_FILES")[1].split("\n")[0]
+    assert "keysafe" not in (ROOT / "tools" / "pwa_publish.py").read_text("utf-8").split("COMMAND_FILES")[1].split("\n")[0]
+
+
+def test_the_page_is_really_in_the_repository():
+    """It once was not: git ignores every folder called vault/, so the page existed on one disk only and every local test passed."""
+    files = [str(p.relative_to(ROOT)) for d in ("keysafe", "command") for p in (ROOT / "guiding-map" / d).iterdir()]
+    out = subprocess.run(["git", "check-ignore", "--no-index", *files], cwd=ROOT, capture_output=True, text=True)
+    assert len(files) > 8 and out.stdout == "", f"git ignores: {out.stdout}"

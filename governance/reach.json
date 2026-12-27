@@ -68,7 +68,7 @@
    "state": "done",
    "where": "app/map.html"
   },
-  {"id": "vault", "name": "Vault (keys and emergency codes)", "phone": "degraded", "form": "served by your own machine only, on purpose: secrets never touch the public site. With every machine off, the locked copy on your phone and two emergency codes bring it back on a new one", "state": "done", "where": "guiding-map/vault/index.html", "covers": ["hub:Vault"]},
+  {"id": "vault", "name": "Vault (keys and emergency codes)", "phone": "degraded", "form": "served by your own machine only, on purpose: secrets never touch the public site. With every machine off, the locked copy on your phone and two emergency codes bring it back on a new one", "state": "done", "where": "guiding-map/keysafe/index.html", "covers": ["hub:Vault"]},
   {
    "id": "cockpit",
    "name": "Cockpit (health)",

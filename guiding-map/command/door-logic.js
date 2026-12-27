@@ -67,7 +67,7 @@
   // Where the parts live on a machine: Chat has its own port on the private network, its own name everywhere else.
   function parts(n) {
     var u = new URL(n.url), hub = /^(beta-)?hub\.(.+)$/i.exec(u.hostname);
-    return { center: n.url + "hub.html", health: n.url + "portal/cockpit.html", vault: n.url + "vault/",
+    return { center: n.url + "hub.html", health: n.url + "portal/cockpit.html", vault: n.url + "keysafe/",
              chat: network(n.url) ? "https://" + u.hostname + ":10000/" : hub ? u.protocol + "//" + (hub[1] || "") + "chat." + hub[2] + "/" : "" };
   }
 

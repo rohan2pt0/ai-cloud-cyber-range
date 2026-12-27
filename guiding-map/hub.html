@@ -307,7 +307,7 @@
   render(CORE, "apps"); render(EXTRAS, "extras");
   // The health fold's cockpit link points at a node-only page: set it here so a static host never ships a dead href (linkcheck).
   var cockpitLink = document.getElementById("cockpitLink"); if(cockpitLink) cockpitLink.href = "portal/cockpit.html";
-  var vaultLink = document.getElementById("vaultLink"); if(vaultLink) vaultLink.href = "vault/";   // lives on your own machine only
+  var vaultLink = document.getElementById("vaultLink"); if(vaultLink) vaultLink.href = "keysafe/";   // lives on your own machine only
   function render(list, id){
     var box = document.getElementById(id);
     list.forEach(function(a){
