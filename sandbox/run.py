@@ -2514,7 +2514,7 @@ def j_front_door(sb: H.Sandbox, c: Checks):
     import door_people
     from playwright.sync_api import sync_playwright
     sb.down()
-    if not _start(sb, c, SECURAX_LITE="1", SYNC_TOKENS="door-sbx-token"):
+    if not _start(sb, c, SYNC_TOKENS="door-sbx-token"):
         return
     try:
         rc, out = sb.securax("door", "try", timeout=600)
