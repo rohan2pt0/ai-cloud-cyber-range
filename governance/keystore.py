@@ -6,6 +6,10 @@ model router reads its keys from its environment as before and no key is ever wr
 
     ./securax keys seal       move the keys from .env into the sealed file and blank them in .env (prints names, never values)
     ./securax keys status     sealed, locked, plain or none, and the names of the sealed keys
+    ./securax keys add NAME   keep any other secret in the same vault (typed hidden, or piped in); keys show NAME reads it back
+    ./securax keys breakglass make three emergency codes, any two of which open the vault if this machine is gone
+    ./securax keys breakglass-test   type two of them: proves they work, today, without changing anything
+    ./securax keys recover FILE      on a new machine: the copy of the vault and two codes bring every key back
 
     python3 governance/keystore.py migrate [--env-file F]   what `keys seal` runs
     python3 governance/keystore.py status  [--env-file F]
@@ -15,14 +19,19 @@ model router reads its keys from its environment as before and no key is ever wr
 
 Where: SECURAX_KEYSTORE (default ~/.securax/provider-keys.sealed) and SECURAX_KEYSTORE_KEYFILE (default
 ~/.securax/keys/provider-keys.key). Move the key file to a USB stick, like the backup key, and point the setting at it: a
-copied disk then shows no provider key at all. Lose the key file and the sealed keys are gone: put them in .env again and
-run `./securax keys seal` (the store is re-made under a new key only when you remove the old files yourself).
+copied disk then shows no provider key at all. Lose the key file, or the whole machine, and two of your three emergency codes
+open the vault on a new one. A locked copy of the vault sits beside the backups and goes wherever they go.
 
 Needs the `cryptography` package (already used by the gateway and estate-sync); without it, sealing refuses in plain words.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
+import datetime
+import getpass
+import hashlib
+import hmac
 import json
 import os
 import pathlib
@@ -33,12 +42,24 @@ import stat
 import sys
 import tempfile
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))      # it also runs as a script and is loaded by path
+import breakglass  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_ENV = ROOT / "local" / "compose" / ".env"
 AAD = b"securax-provider-keys-v1"
 _NAME = re.compile(r"^(?:[A-Z][A-Z0-9_]*_API_KEY|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY)$")
 # *_API_KEY names that are NOT provider keys: the gateway's own upstream key is the router master key, set elsewhere.
 _NOT_PROVIDER = {"UPSTREAM_API_KEY"}
+
+
+# The vault, version 2 (envelope encryption, as a cloud KMS does it). One random data key locks the secrets. That data key is itself
+# locked once per WAY IN: this machine's key file, and the emergency codes (breakglass.py). Losing one way in loses nothing, and adding a
+# secret needs only one of them. Only AES-256 and SHA-256 are used, no public-key step, so a future quantum computer gains nothing.
+WRAP_AAD, BG_INFO = b"securax-vault-wrap-v2:", b"securax-vault-breakglass-v2"
+_ANY = re.compile(r"[A-Z][A-Z0-9_]{2,63}")
+BACKUP_KEY = "SECURAX_BACKUP_KEY"             # the key of the encrypted backups lives in here too: two codes bring back everything
+TEST_DAYS = 90
 
 
 class Locked(Exception):
@@ -99,26 +120,224 @@ def _write_private(path: pathlib.Path, data: str) -> None:
         raise
 
 
-def seal(keys: dict[str, str]) -> None:
-    aes = _aesgcm()(_read_key(create=True))
+def _enc(key: bytes, data: bytes, aad: bytes) -> dict[str, str]:
     nonce = secrets.token_bytes(12)                          # fresh per write: never reuse a nonce under one key
-    ct = aes.encrypt(nonce, json.dumps(keys, sort_keys=True).encode(), AAD)
-    _write_private(store_path(), json.dumps({"v": 1, "alg": "AES-256-GCM", "nonce": nonce.hex(), "ct": ct.hex()}) + "\n")
+    return {"nonce": nonce.hex(), "ct": _aesgcm()(key).encrypt(nonce, data, aad).hex()}
 
 
-def unseal() -> dict[str, str]:
+def _dec(key: bytes, box: dict, aad: bytes) -> bytes:
+    return _aesgcm()(key).decrypt(bytes.fromhex(box["nonce"]), bytes.fromhex(box["ct"]), aad)
+
+
+def _bg_key(secret: bytes) -> bytes:
+    """The key made from the emergency secret (HKDF-SHA256; the secret is already 256 random bits, so no slow step is needed)."""
+    prk = hmac.new(b"\0" * 32, secret, hashlib.sha256).digest()
+    return hmac.new(prk, BG_INFO + b"\x01", hashlib.sha256).digest()
+
+
+def _doc() -> dict | None:
     sp = store_path()
     if not sp.exists():
-        return {}
-    key = _read_key()
+        return None
     try:
         doc = json.loads(sp.read_text())
-        out = json.loads(_aesgcm()(key).decrypt(bytes.fromhex(doc["nonce"]), bytes.fromhex(doc["ct"]), AAD))
+        return doc if isinstance(doc, dict) else {}
+    except ValueError:
+        return {}
+
+
+def _open(doc: dict, way: str, key: bytes) -> tuple[bytes, dict]:
+    """(data key, contents) through one way in. Any failure is one plain Locked."""
+    try:
+        if doc["v"] == 1:                                    # the first version: the key file locked the secrets directly
+            if way != "machine":
+                raise Locked("this vault has no emergency codes yet")
+            return b"", {"k": json.loads(_dec(key, doc, AAD)), "at": {}}
+        if way not in doc["ways"]:
+            raise Locked("this vault has no emergency codes yet")
+        dk = _dec(key, doc["ways"][way], WRAP_AAD + way.encode())
+        return dk, json.loads(_dec(dk, doc, AAD))
     except Locked:
         raise
     except Exception:
-        raise Locked(f"the sealed keys ({sp}) do not open with this key file: it is the wrong key, or the file was changed") from None
-    return {k: str(v) for k, v in out.items() if is_provider_key(k)}
+        what = "this key file: it is the wrong key" if way == "machine" else "these codes: they belong to another vault"
+        raise Locked(f"the sealed keys ({store_path()}) do not open with {what}, or the file was changed") from None
+
+
+def _write(dk: bytes, inner: dict, ways: dict) -> None:
+    doc = {"v": 2, "alg": "AES-256-GCM", "ways": ways, **_enc(dk, json.dumps(inner, sort_keys=True).encode(), AAD)}
+    _write_private(store_path(), json.dumps(doc) + "\n")
+    _copy_out()
+
+
+def _copy_path() -> pathlib.Path | None:
+    d = os.environ.get("SECURAX_BACKUP_DIR") or str(ROOT / "backups")
+    p = pathlib.Path(os.path.expanduser(d))
+    return p / "securax-vault.sealed" if p.is_dir() else None
+
+
+def _copy_out() -> None:
+    """A locked copy beside the backups, so it travels wherever they go. Best effort: a full or missing backup disk never blocks a save."""
+    try:
+        if dest := _copy_path():
+            _write_private(dest, store_path().read_text())
+    except OSError:
+        pass
+
+
+@contextlib.contextmanager
+def _one_writer():
+    """Two saves at once would drop one of the two secrets: the second waits."""
+    lk = store_path().with_name(".vault.lock")
+    lk.parent.mkdir(parents=True, exist_ok=True)
+    with open(lk, "w") as fh:
+        try:
+            import fcntl
+            fcntl.flock(fh, fcntl.LOCK_EX)
+        except ImportError:                                  # Windows: one person, one process
+            pass
+        yield
+
+
+def _load() -> tuple[bytes, dict, dict]:
+    """(data key, contents, ways in) for a write; a first-version vault is upgraded as it is written."""
+    doc = _doc()
+    key = _read_key(create=doc is None)
+    if doc is None:
+        dk, inner, ways = b"", {"k": {}, "at": {}}, {}
+    else:
+        dk, inner = _open(doc, "machine", key)
+        ways = dict(doc.get("ways", {}))
+    if not dk:
+        dk = secrets.token_bytes(32)
+        ways = {"machine": _enc(key, dk, WRAP_AAD + b"machine")}
+    return dk, inner, ways
+
+
+def _today() -> str:
+    return datetime.date.today().isoformat()
+
+
+def _update(change) -> None:
+    with _one_writer():
+        dk, inner, ways = _load()
+        before = dict(inner["k"])
+        change(inner["k"])
+        inner["at"] = {n: inner["at"].get(n, _today()) if before.get(n) == v else _today() for n, v in inner["k"].items()}
+        _write(dk, inner, ways)
+
+
+def _set_aside() -> None:
+    """A vault that does not open is kept under another name, with its copy: it may still open with the right key or the codes."""
+    tag = ".aside-" + datetime.datetime.now().strftime("%Y%m%d-%H%M%S-") + secrets.token_hex(2)
+    for f in (store_path(), _copy_path()):
+        if f and f.exists():
+            os.replace(f, f.with_name(f.name + tag))
+
+
+def seal(keys: dict[str, str]) -> None:
+    """Make these the provider keys. Every other secret in the vault stays. The callers open the vault first; when it does not
+    open and they still ask for a fresh start, the old one is set aside, never written over."""
+    if store_path().exists() and state_of_store() == "locked":
+        _read_key()                                          # a missing or unsafe key file is said first: that is not a broken vault
+        _set_aside()
+
+    def change(k: dict) -> None:
+        for n in [n for n in k if is_provider_key(n)]:
+            del k[n]
+        k.update(keys)
+    _update(change)
+
+
+def put(name: str, value: str) -> None:
+    if not _ANY.fullmatch(name):
+        raise ValueError("a name is capitals, digits and _ , for example GITHUB_TOKEN")
+    _update(lambda k: k.__setitem__(name, value))
+
+
+def drop(name: str) -> bool:
+    if name not in contents()["k"]:
+        return False
+    _update(lambda k: k.pop(name, None))
+    return True
+
+
+def contents() -> dict:
+    """{"k": every secret, "at": the day each was last changed}."""
+    doc = _doc()
+    return {"k": {}, "at": {}} if doc is None else _open(doc, "machine", _read_key())[1]
+
+
+def unseal() -> dict[str, str]:
+    return {k: str(v) for k, v in contents()["k"].items() if is_provider_key(k)}
+
+
+# ── Break glass ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+def _bg_path() -> pathlib.Path:
+    return store_path().with_name("breakglass.json")
+
+
+def breakglass_state(today: datetime.date | None = None) -> dict:
+    """none: this machine is the only way in. untested, due or ok. No secret is in it."""
+    doc = _doc() or {}
+    if "breakglass" not in doc.get("ways", {}):
+        return {"state": "none"}
+    try:
+        rec = json.loads(_bg_path().read_text())
+    except (OSError, ValueError):
+        rec = {}
+    if not rec.get("tested") or rec.get("way") != doc["ways"]["breakglass"]["nonce"]:
+        return {"state": "untested"}
+    age = ((today or datetime.date.today()) - datetime.date.fromisoformat(rec["tested"])).days
+    return {"state": "ok" if age <= TEST_DAYS else "due", "tested": rec["tested"]}
+
+
+def breakglass_make() -> list[str]:
+    """New emergency codes. They are returned once and kept nowhere; an older set stops working. The data key is changed too, so
+    an old copy of the vault opened with old codes teaches nothing about secrets saved from now on."""
+    with _one_writer():
+        _, inner, _ = _load()
+        dk, secret = secrets.token_bytes(32), secrets.token_bytes(32)
+        codes = breakglass.split(secret)
+        if breakglass.join([codes[0], codes[2]]) != secret:  # never hand out codes that do not work
+            raise Locked("the emergency codes did not check out; nothing was changed")
+        _write(dk, inner, {"machine": _enc(_read_key(), dk, WRAP_AAD + b"machine"),
+                           "breakglass": _enc(_bg_key(secret), dk, WRAP_AAD + b"breakglass")})
+    return codes
+
+
+def breakglass_test(codes: list[str]) -> int:
+    """Open the vault with two codes, change nothing, remember the day. Returns how many secrets they bring back."""
+    doc = _doc()
+    if doc is None:
+        raise Locked("there is no vault here yet")
+    n = len(_open(doc, "breakglass", _bg_key(breakglass.join(codes)))[1]["k"])
+    _write_private(_bg_path(), json.dumps({"tested": _today(), "way": doc["ways"]["breakglass"]["nonce"]}) + "\n")
+    return n
+
+
+def recover(copy: pathlib.Path, codes: list[str]) -> list[str]:
+    """A new machine: the copy of the vault and two codes. Makes this machine its own key file. Refuses to replace a vault that opens."""
+    if store_path().exists() and state_of_store() == "open":
+        raise Locked("this machine already has a vault that opens; nothing was changed")
+    try:
+        doc = json.loads(copy.read_text())
+    except (OSError, ValueError):
+        raise Locked(f"{copy} is not a copy of the vault") from None
+    dk, inner = _open(doc, "breakglass", _bg_key(breakglass.join(codes)))
+    if not key_path().exists():
+        _read_key(create=True)
+    with _one_writer():
+        _write(dk, inner, {**doc["ways"], "machine": _enc(_read_key(), dk, WRAP_AAD + b"machine")})
+    return sorted(inner["k"])
+
+
+def state_of_store() -> str:
+    try:
+        contents()
+        return "open"
+    except Locked:
+        return "locked"
 
 
 def _env_lines(env_file: pathlib.Path) -> list[str]:
@@ -199,6 +418,11 @@ def status(env_file: pathlib.Path) -> int:
             print(f"  Sealed store: locked ({e}).")
     if st == "plain":
         print("  In .env: " + ", ".join(sorted(_plain_keys(env_file))))
+    if store_path().exists():
+        print({"none": "  WARNING: this machine is the only way in. If it is lost, every key is lost. Make your emergency codes:  ./securax keys breakglass",
+               "untested": "  Emergency codes exist but were never tried. Prove them:  ./securax keys breakglass-test",
+               "due": "  Your emergency codes were last tried over 90 days ago:  ./securax keys breakglass-test",
+               "ok": "  Emergency codes: tried and working."}[breakglass_state()["state"]])
     return 0
 
 
@@ -213,11 +437,63 @@ def export_env() -> int:
     return 0
 
 
+def _ask(prompt: str) -> str:
+    """Hidden typing at a terminal, or one line piped in. Never from the command line, where other programs could read it."""
+    return (getpass.getpass(prompt) if sys.stdin.isatty() else sys.stdin.readline()).strip()
+
+
+def vault_cmd(a: argparse.Namespace) -> int:
+    try:
+        if a.cmd == "add":
+            put(a.name, _ask(f"Paste {a.name} (nothing shows), then Enter: ") or sys.exit("Nothing was typed, so nothing changed."))
+            print(f"Saved {a.name}.")
+        elif a.cmd == "add-file":                            # the backup key: read from its file, never typed
+            v = pathlib.Path(a.value).expanduser().read_text().strip()
+            if contents()["k"].get(a.name) != v:
+                put(a.name, v)
+        elif a.cmd == "show":
+            v = contents()["k"].get(a.name)
+            if v is None:
+                print(f"There is no {a.name} in the vault.", file=sys.stderr)
+                return 1
+            print(v)
+        elif a.cmd == "remove":
+            print(f"Removed {a.name}." if drop(a.name) else f"There is no {a.name} in the vault.")
+        elif a.cmd == "breakglass":
+            if breakglass_state()["state"] != "none" and _ask("You already have codes; new ones make them stop working. Type NEW to go on: ") != "NEW":
+                print("Nothing changed.")
+                return 0
+            print("\nThree emergency codes. ANY TWO open the vault if this machine is gone. They are shown once.\n")
+            for c, where in zip(breakglass_make(), ("your password manager", "paper, in a safe place at home", "someone you trust, or a bank locker")):
+                print(f"  {c}\n     keep it in: {where}\n")
+            print("Never keep two in the same place. Now prove they work:  ./securax keys breakglass-test")
+        elif a.cmd == "breakglass-test":
+            print(f"They work: these two codes bring back {breakglass_test([_ask('First code: '), _ask('Second code: ')])} secret(s).")
+        elif a.cmd == "recover":
+            names = recover(pathlib.Path(a.name).expanduser(), [_ask("First code: "), _ask("Second code: ")])
+            print(f"Every key is back ({len(names)}): {', '.join(names)}.")
+            if BACKUP_KEY in names:
+                print("Your backup key is among them. To open a backup:  ./securax keys show " + BACKUP_KEY + " > ~/securax-backup.key")
+    except (Locked, ValueError, OSError) as e:
+        print(f"Nothing was changed: {e}.", file=sys.stderr)
+        return 1
+    return 0
+
+
+VAULT = ("add", "add-file", "show", "remove", "breakglass", "breakglass-test", "recover")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["migrate", "status", "state", "export-env", "has-store"])
+    ap.add_argument("cmd", choices=["migrate", "status", "state", "export-env", "has-store", *VAULT])
+    ap.add_argument("name", nargs="?", default="")
+    ap.add_argument("value", nargs="?", default="")
     ap.add_argument("--env-file", default=str(DEFAULT_ENV))
     a = ap.parse_args(argv)
+    if a.cmd in VAULT:
+        if a.cmd in ("add", "add-file", "show", "remove", "recover") and not a.name:
+            ap.error("say which one, for example:  ./securax keys add GITHUB_TOKEN")
+        return vault_cmd(a)
     env = pathlib.Path(a.env_file)
     if a.cmd == "migrate":
         return migrate(env)

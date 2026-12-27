@@ -40,7 +40,8 @@ network() {                                   # Tailscale from its own signed re
     curl -fsSL --retry 5 "https://pkgs.tailscale.com/stable/ubuntu/$c.tailscale-keyring.list" -o /etc/apt/sources.list.d/tailscale.list &&
     apt-get update -qq && apt-get install -y -qq tailscale || return 1; }
   [ -n "${TS_AUTHKEY:-}" ] || { echo "no key given: installed, not joined"; return 0; }
-  tailscale up --auth-key="$TS_AUTHKEY" --hostname="$NODE" --ssh && as_securax "./securax phones --apply"
+  tailscale up --auth-key="$TS_AUTHKEY" --hostname="$NODE" --ssh && tailscale set --operator=securax &&      # without this the estate's own user may not publish the app to your devices
+    as_securax "./securax phones --apply"
 }
 step checker checker
 [ $FAILED = 1 ] || step estate estate
