@@ -1860,7 +1860,9 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     ENCRYPT=0; { [ "$FORCE_PROMPT" = 1 ] || [ -n "$(ev SECURAX_BACKUP_KEYFILE)" ]; } && ENCRYPT=1
     if [ "$ENCRYPT" = 1 ]; then gpg_prepare && backup_key "$PTMP" new || { C "Not writing an UNENCRYPTED backup when encryption was asked for."; exit 1; }; PLAIN="$PTMP/plain.tar.gz"; vault_backup_key "$(ev SECURAX_BACKUP_KEYFILE | sed "s#^~#$HOME#")"; else PLAIN="$OUTF"; fi
     IMG="vulnbank/llm-gateway:dev"; docker image inspect "$IMG" >/dev/null 2>&1 || IMG="alpine"
-    VOLS="$(docker volume ls -q --filter label=com.docker.compose.project=vulnbank-range 2>/dev/null | grep -v '_ollama$' || true)"
+    # By label AND by name: a volume that a restore made on a new machine had no label (found 2026-12-27 on a real server), and every
+    # backup after it left the chats out while it said "saved & verified".
+    VOLS="$({ docker volume ls -q --filter label=com.docker.compose.project=vulnbank-range; docker volume ls -q --filter name=vulnbank-range_; } 2>/dev/null | grep -E '^[A-Za-z0-9]' | sort -u | grep -v '_ollama$' || true)"
     [ -n "$VOLS" ] || C "(no data volumes yet — backing up settings only)"
     : > "$STG/MANIFEST"; echo "securax $(cat "$ROOT/VERSION" 2>/dev/null) $(date -u +%FT%TZ)" >> "$STG/MANIFEST"
     for V in $VOLS; do
@@ -2016,7 +2018,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       if [ -n "$_busy" ] && ! docker stop $_busy >/dev/null 2>&1; then
         C "A running part still holds $V and would not stop, so that volume was left as it is (the ones marked ✔ above are restored). Stop everything with  ./securax down  and run the same restore again."; exit 1
       fi
-      docker volume create "$V" >/dev/null
+      docker volume create --label com.docker.compose.project=vulnbank-range --label "com.docker.compose.volume=${V#vulnbank-range_}" "$V" >/dev/null
       docker run --rm --user 0 --entrypoint sh -v "$V":/v -v "$STG":/in "$IMG" -c "find /v -mindepth 1 -delete; tar xzf /in/vol-$V.tgz -C /v" \
         || { C "Restore of $V failed — run ./securax restore again (data volumes may be partly restored)."; exit 1; }
       case "$V" in *_openwebui)                        # its models come from the chat's own image, no download
