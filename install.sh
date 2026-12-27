@@ -245,6 +245,11 @@ if [ "$SERVER" = 1 ]; then
   if [ "$DRY" = 1 ]; then echo "  [would run] as securax: bash install.sh ${_args[*]:-}, then ./securax up, then ./securax online setup${VERIFIED_ARC:+ (release already verified: $VERIFIED_ARC)}${SIGNED:+ (release already verified: $SIGNED)}"; rm -f "$_me"; exit 0; fi
   [ -e /home/securax/securax ] || sudo -iu securax env SECURAX_REPO="$REPO" SECURAX_PARENT_VERIFIED="$([ -n "$SIGNED" ] && echo 1 || echo 0)" SECURAX_VERIFIED_ARCHIVE="$VERIFIED_ARC" bash "$_me" ${_args[@]+"${_args[@]}"}
   rm -f "$_me"
+  # This machine does nothing else, so SecuRAX may use what a laptop has to keep for its owner (./securax autosize; doc 86).
+  if [ -d /home/securax/securax/local/compose ]; then
+    _env="/home/securax/securax/local/compose/.env"; [ -f "$_env" ] || install -o securax -m 600 /home/securax/securax/local/compose/.env.example "$_env"
+    grep -q '^SECURAX_DEDICATED=' "$_env" || printf 'SECURAX_DEDICATED=1\n' >> "$_env"
+  fi
   # A small cloud server (under 2500 MB, e.g. the free tier) runs SEED mode: only the AI gateway, its router, the home
   # screen and estate-sync, so this node keeps the data synced with almost no RAM (doc 86). Written to .env so it stays.
   _mem_mb="$(( $(awk '/^MemTotal:/{print $2}' /proc/meminfo 2>/dev/null || echo 0) / 1024 ))"

@@ -128,6 +128,7 @@ EOF
   _lite=0; [ "$_mem" -lt 12000 ] && _lite=1
   if [ "$(ev LOCAL_MODEL_PIN 0)" != 1 ]; then
     if   [ "$_mem" -ge 20000 ]; then _lm="qwen2.5:7b"
+    elif [ "$_mem" -ge 7000 ] && [ "$(ev SECURAX_DEDICATED 0)" = 1 ]; then _lm="qwen2.5:3b"      # no desktop, no browser: measured on 2 CPUs, 8 GB (doc 86)
     elif [ "$_mem" -ge 7000 ];  then _lm="qwen2.5:1.5b"
     else                             _lm="qwen2.5:0.5b"; fi
     skv "$ROOT/local/compose/.env" LOCAL_MODEL "$_lm"
@@ -145,6 +146,8 @@ EOF2
   fi
   skv "$ROOT/local/compose/.env" OLLAMA_MEM "${_o}m"; skv "$ROOT/local/compose/.env" OLLAMA_CPUS "$_oc"
   [ "$(ev SECURAX_LITE_PIN 0)" = 1 ] || skv "$ROOT/local/compose/.env" SECURAX_LITE "$_lite"
+  # A machine that does nothing else keeps its model in memory: the first question after a pause is answered at once, not after 13 seconds.
+  if [ "$(ev SECURAX_DEDICATED 0)" = 1 ] && [ "$_mem" -ge 7000 ] && [ "$(ev OLLAMA_KEEP_ALIVE 30m)" = 30m ]; then skv "$ROOT/local/compose/.env" OLLAMA_KEEP_ALIVE "-1"; fi
   C "Sized to this machine: Docker sees ${_mem} MB / ${_cpu} CPUs → model $(ev LOCAL_MODEL), Ollama cap ${_o} MB$([ "$_lite" = 1 ] && echo ', lite mode')."
   [ "$_mem" -lt 6000 ] && echo "  (Low memory. Windows: raise it in %UserProfile%\\.wslconfig  memory=10GB  then  wsl --shutdown  — see WINDOWS-QUICKSTART.md)"
   return 0

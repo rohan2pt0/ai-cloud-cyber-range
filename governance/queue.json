@@ -5933,6 +5933,20 @@
         2
       ],
       "horizon": "2027-Q1"
+    },
+    {
+      "id": "compute-grid",
+      "ask": "Owner 2026-12-27: use old phones and laptops, the paid server and later AWS, Google Cloud and Azure as one balanced grid, like the power grid; every bit paid for is used; done gradually as maintenance, the paid server first",
+      "added": "2026-12-27",
+      "due": "2027-03-31",
+      "state": "open",
+      "next": "doc 86 section 5. Done: the server uses its memory. 1) 15 Jan: each machine reports free memory, processors, disk, power and trust in portal/machines.json. 2) 31 Jan: governance/grid.py decides in dry-run (pure code: privacy, then merit order, then reserve) and logs its reason. 3) 15 Feb: whole flexible jobs run on an old laptop, core parts fail over to it. 4) 28 Feb: a phone as watchman and third encrypted copy only. 5) 31 Mar: a cloud machine for one job, budget stop first, deleted when the queue is empty",
+      "rre": [
+        4,
+        4,
+        3
+      ],
+      "horizon": "2027-Q1"
     }
   ]
 }
