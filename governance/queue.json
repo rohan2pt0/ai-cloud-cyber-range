@@ -6071,6 +6071,30 @@
       "next": "Found 2026-12-28: one download that goes silent while the app is being kept for offline use held the whole thing back for ever. Now each may be silent for 15 seconds and is asked for again (sw.js, fetched); test_a_silent_download.py shows it in a real browser. If the journey still fails at first, the cause is another one."
     },
     {
+      "id": "figure-in-quicklook",
+      "ask": "The anatomical figure in Apple's own room viewer too: it still shows the figure from before",
+      "added": "2026-12-28",
+      "due": "2027-01-24",
+      "state": "open",
+      "next": "pack.py writes the live file; Apple's viewer needs USDZ with plain materials. Write one per move from person.glb (the natural person, not the bare muscles), under 1.6 MB each, list them under figures in governance/immersive.json, then retire athlete-*."
+    },
+    {
+      "id": "figure-clinician-review",
+      "ask": "A sports physician or physiotherapist must recognise and value the detail of the figure",
+      "added": "2026-12-28",
+      "due": "2027-01-31",
+      "state": "open",
+      "next": "The owner asks one physiotherapist to look for ten minutes and mark what is wrong: attachments, the shoulder blade in the push-up, the depth of the squat, the words on the cards. Until then he is called unreviewed (tools/anatomy/README.md). Known gaps: multifidus, internal oblique, transversus abdominis."
+    },
+    {
+      "id": "figure-hands-and-feet",
+      "ask": "The figure for every day: hands and feet that do not look like bones",
+      "added": "2026-12-28",
+      "due": "2027-01-24",
+      "state": "done",
+      "next": "Done 2026-12-28: everyone now sees an ordinary person (person.glb, MakeHuman, CC0) on the same skeleton and motion; the bare body is the muscle view, off until its notice is agreed to."
+    },
+    {
       "id": "egress-every-page",
       "ask": "Owner 2026-12-28: data leakage protection across SecuRAX, for a person others would like to read",
       "added": "2026-12-28",

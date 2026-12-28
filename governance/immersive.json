@@ -2,6 +2,44 @@
  "about": "The one list behind shared/body.js, shared/immersive.js and shared/things.js: what is built, which open standard each rail speaks, which open-source part to add when a measured condition calls for it (never before), and the source of every safety rule. Held by governance/tests/test_immersive_registry.py.",
  "checked": "2026-12-26",
  "not_a_medical_device": "General wellness guidance. It does not diagnose, treat, monitor or clear anyone. In India the intended use decides whether software is a medical device (Medical Devices Rules 2017; CDSCO guidance CDSCO/MD/GD/MDSW/01/2026, July 2026). Any medical claim needs clinical validation and that route first.",
+ "figures": [
+  {
+   "id": "anatomical-figure",
+   "files": [
+    "guiding-map/moves/3d/figure.glb"
+   ],
+   "what": "75 named muscles and the skeleton of the whole body, five moves in one file, for the live view and any other project",
+   "licence": "CC-BY-4.0",
+   "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International",
+   "from": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html",
+   "changed": "made lighter, hung on joints fitted to the bones, latissimus dorsi modelled by us, rectus abdominis parted from the external oblique; the head is MakeHuman's (CC0)",
+   "made_by": "tools/anatomy/build.sh",
+   "shown_as": "the credit is on every muscle's card in the workout",
+   "standard": [
+    "glTF 2.0",
+    "KHR_mesh_quantization",
+    "VRM 1.0 bone names"
+   ]
+  },
+  {
+   "id": "natural-person",
+   "files": [
+    "guiding-map/moves/3d/person.glb"
+   ],
+   "what": "the same body as an ordinary person, whom everyone sees by default; the muscles without skin are shown only after a notice",
+   "licence": "CC0-1.0",
+   "credit": "MakeHuman",
+   "from": "https://static.makehumancommunity.org/makehuman/faq/can_i_sell_models_created_with_makehuman.html",
+   "changed": "his arms let down, a T-shirt and shorts cut from his own surface, three skins blended into one, and each point told which muscles of the anatomical figure (CC BY 4.0) lie under it",
+   "made_by": "tools/anatomy/person.sh",
+   "standard": [
+    "glTF 2.0",
+    "KHR_mesh_quantization",
+    "EXT_texture_webp",
+    "VRM 1.0 bone names"
+   ]
+  }
+ ],
  "assets": [
   {
    "id": "athlete-squat",
