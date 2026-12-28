@@ -9170,11 +9170,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     plank: { w: 640, h: 400, n: 6, feel: "stomach and sides" }
   };
   window.gmMoves = MOVES;
+  // A muscle's action as a clinician writes it, said for everyone; his own wording stays one tap away. Longest first. Pure.
+  var PLAIN = [["flexes and adducts the arm across the body", "brings the arm forward and across the body"], ["flexes and adducts the arm", "brings the arm forward and in"], ["extends, adducts and turns the arm in", "pulls the arm down, back and inward"], ["adducts, extends and turns the arm in", "pulls the arm down, back and inward"],
+    ["adducts and turns the arm in", "pulls the arm in and turns it inward"], ["flexes the arm", "lifts the arm forward"], ["extends the arm", "pulls the arm back"], ["abducts the arm", "lifts the arm out to the side"], ["starts abduction", "starts lifting the arm out to the side"], ["bends, abducts and turns out the hip", "bends the hip and moves the leg out"],
+    ["bends and abducts the hip", "bends the hip and moves the leg out"], ["abducts the hip", "moves the leg out to the side"], ["adducts the hip", "pulls the thigh in"], ["extends the hip", "drives the thigh back"], ["its back part extends it from a deep squat", "its back part lifts you out of a deep squat"], ["tightens the tract", "tightens the band down the outer thigh"], ["extends the spine", "straightens the back"], ["extends the wrist", "bends the wrist back"],
+    ["holds the spine up and extends it", "holds the spine up and straightens it"], ["protracts it", "draws it forward"], ["the humeral head", "the ball of the shoulder"], ["the femoral head", "the ball of the hip"], ["scapula", "shoulder blade"], ["patella", "kneecap"], ["lumbar spine", "low back"], ["hyoid", "small bone in the throat"], ["abdominal wall", "stomach wall"], ["trunk", "body"]];
+  function plainly(s) { return PLAIN.reduce(function (t, p) { return t.split(p[0]).join(p[1]); }, s); }
   // One muscle in words: what it does first, how hard it works in this move where a study measured it, and a clinician's detail one tap away. Pure.
   window.gmMuscleHTML = function (m) {
     var a = m.effort && m.effort.at, how = !m.effort ? "It rests, or only steadies you, in this move." : a === undefined ? "It works in this move. No study we trust has put a number on it." : "It works at about " + (a >= 0.7 ? "three quarters" : a >= 0.6 ? "two thirds" : a >= 0.45 ? "half" : a >= 0.36 ? "two fifths" : "a third") + " of its full strength here.";
-    var row = function (k, v) { return v ? "<p><b>" + k + "</b> " + esc(v) + "</p>" : ""; }, does = String(m.action || "");
-    return "<b>" + esc(m.name) + "</b><p>" + esc(does.charAt(0).toUpperCase() + does.slice(1)) + ".</p><p>" + how + '</p><details><summary>For a physiotherapist</summary>' + row("From", m.origin) + row("To", m.insertion) + row("Nerve", m.nerve) + (m.effort && m.effort.from ? row("Measured in", m.effort.from) : "") + "<p>Anatomy: BodyParts3D, \u00a9 The Database Center for Life Science licensed under CC Attribution 4.0 International, adapted by us.</p></details>";
+    var row = function (k, v) { return v ? "<p><b>" + k + "</b> " + esc(v) + "</p>" : ""; }, exact = String(m.action || ""), does = plainly(exact);
+    return "<b>" + esc(m.name) + "</b><p>" + esc(does.charAt(0).toUpperCase() + does.slice(1)) + ".</p><p>" + how + '</p><details><summary>For a physiotherapist</summary>' + (exact !== does ? row("Action", exact) : "") + row("From", m.origin) + row("To", m.insertion) + row("Nerve", m.nerve) + (m.effort && m.effort.from ? row("Measured in", m.effort.from) : "") + "<p>Anatomy: BodyParts3D, \u00a9 The Database Center for Life Science licensed under CC Attribution 4.0 International, adapted by us.</p></details>";
   };
   // Where the body is at t seconds: 0 at the start pose, 1 at the end pose, and what the counter says. Pure.
   window.gmMoveAt = function (id, t) {
