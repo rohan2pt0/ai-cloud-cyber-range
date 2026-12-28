@@ -805,27 +805,167 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (run !== syncRun) return;
       if (r && r.status === 404) return gmPush("", run, again);      // the first run: nothing there yet
       if (!r || !r.ok) return syncFailed(r ? r.status || 500 : 0);   // never save over a copy we could not read
-      return r.json().then(function (body) {
-        if (run !== syncRun) return;
+      return r.json().then(sealedIn).then(function (body) {
+        if (run !== syncRun || !body) return;
         var took = false, first = !!G(JOIN, 0), theirs = (body && body.payload) || {}, when = (body && body.meta) || {};
         if (first) took = joinFirst(theirs, when);
-        mergeRemote(theirs, when, took);
+        mergeRemote(theirs, when, took); if (body.sealed) tieUp(theirs, when);
         if (first && !blankHere()) localStorage.removeItem(JOIN);
         if (took) setTimeout(function () { gmFreshPage(); }, 1500);   // drawn again from the start with the person's own life
-        gmPush(body && body.version, run, again);
+        gmPush(body && body.version, run, again, !!(body && body.sealedThere));
       });
     }).catch(function (e) { console.log("[sync]", e.message); });
   };
-  window.gmPush = function (seen, run, again) {
+  // Sealed sync (shared/sealsync.js, threat model `sealed-sync`): the machine keeps what it cannot read. A sealed copy is opened here; without the
+  // family code this device neither takes nor gives, and says so. Once sealed, a readable entry from the machine is not believed, except the
+  // bank messages it wrote itself.
+  function sealedIn(body) {
+    var there = !!(body && body.sealed), code = window.SXSealSync ? SXSealSync.code() : "";
+    if (!body) return body;
+    if (there && !code) { S_("gm_sync_lastfail", "sealed"); gmSealLook(); sealNeeds(); return null; }
+    if (!code) return body;
+    if (!there && SXSealSync.on()) {   // the machine says the seal is gone: believed only with the word another of the person's devices wrote
+      var t = +body.turn || 0;
+      return SXSealSync.note(t).then(function (word) {
+        if (t > SXSealSync.turn() && (body.payload || {}).gm_seal_note === word) { SXSealSync.off(t); localStorage.removeItem("gm_sync_seal"); gmToast("Sealed sync was turned off on another of your devices."); return body; }
+        S_("gm_sync_lastfail", "sealed"); sealGone(); return null;
+      });
+    }
+    return SXSealSync.open(code, body.payload, body.meta).then(function (o) {
+      var n = Object.keys(o.payload).length;
+      if (there && !n && o.bad) { S_("gm_sync_lastfail", "sealed"); sealNeeds("That code does not open your data. Check it on a device that syncs."); return null; }
+      if (o.bad) S_("gm_sync_anomaly", ymd() + ": " + o.bad + " sealed entries did not open and were left out");
+      Object.keys(o.plain).forEach(function (k) { if (k === "gm_sms_inbox" || !(SXSealSync.on() || G("gm_sync_wary", 0))) { o.payload[k] = o.plain[k]; o.meta[k] = (body.meta || {})[k]; } });
+      if (there) { SXSealSync.turn(+body.turn || 1); gmSealLook(); }
+      return { payload: o.payload, meta: o.meta, version: body.version, sealed: true, sealedThere: there };
+    });
+  }
+  // Two values with the very same time: the machine cannot tell which is which, so ours is stamped a moment later and goes up as the newer one.
+  function tieUp(theirs, when) {
+    var m = meta(), t = 0;
+    Object.keys(theirs).forEach(function (k) { if (m[k] && m[k] === when[k] && syncs(k) && localStorage.getItem(k) !== null && localStorage.getItem(k) !== String(theirs[k])) { m[k]++; t = 1; } });
+    if (t) S_("gm_meta", m);
+  }
+  function sealNeeds(why) {
+    moveBar((why ? esc(why) : "Your data is sealed. This device needs your family code once.") + ' <button type="button" class="btn-sm" style="min-height:44px" data-gm="gmFamilyAsk">Type the code</button>');
+    var wait = document.getElementById("gmMineSheet"); if (wait && window.gmFromLater) { gmFromLater(); if (arriving()) gmFamilyAsk(); }   // a new device, waiting for its data: this is what it waits for
+  }
+  function sealGone() {
+    moveBar('The copy on your machine is no longer sealed. Did you turn that off? <button type="button" class="btn-sm" style="min-height:44px" data-gm="gmSealFollow" data-arg="1">Yes, I did</button> <button type="button" class="btn-sm" style="min-height:44px" data-gm="gmSealFollow" data-arg="0">No, seal it again</button>');
+  }
+  window.gmSealFollow = function (yes) {
+    yes = String(yes) === "1";
+    var b = document.getElementById("gmMoveBar"); if (b) b.remove();
+    if (yes) SXSealSync.off(); else { S_("gm_sync_wary", 1); SXSealSync.keep(SXSealSync.saved(), false); }
+    gmSyncInit(true); renderAll();
+  };
+  // The way back (principle `way-back-first`): what the machine knows of it, kept for the Sync card. It holds the readable copy from before sealing until
+  // two ways back in were shown to work and 30 days have passed, and only then may a person ask for its erasure.
+  function sealCall(body, half) {
+    var c = cfg(); if (!c) return Promise.reject(new Error("no sync here"));
+    return fetch(String(c.url).replace(/\/+$/, "") + "/seal?user=" + encodeURIComponent(c.user) + (half ? "&half=1" : ""), body ? { method: "POST", headers: syncHeaders(c), body: JSON.stringify(body) } : { headers: syncHeaders(c) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.detail || "HTTP " + r.status); if (!half) sealSeen(j); return j; }); });
+  }
+  function sealSeen(j) { if (JSON.stringify(G("gm_sync_seal", null)) !== JSON.stringify(j)) { S_("gm_sync_seal", j); if (document.getElementById("gmSealWays")) renderAll(); } }
+  function hasWay(j, w) { return ((j && j.ways) || []).some(function (x) { return x.way.indexOf(w) === 0; }); }
+  window.gmSealLook = function () {
+    return sealCall().then(function (j) {
+      var mine = "device:" + String(devId).replace(/[^a-z0-9]/g, "").slice(0, 16);
+      if (!j.sealed || !SXSealSync.on()) return j;
+      if (G("gm_sync_readback", 0)) { localStorage.removeItem("gm_sync_readback"); return sealCall({ do: "way", way: "code", turn: j.turn }); }
+      if (!SXSealSync.first() && !hasWay(j, mine)) return sealCall({ do: "way", way: mine, turn: j.turn });   // this device opened the sealed copy: a second way in, shown to work
+      return j;
+    }).catch(function () { return null; });
+  };
+  function lastTwo(x) { return SXSealSync.norm(x).slice(-8); }
+  window.gmSealCheck = function (what) {   // read back from paper, or by the trusted person on the phone: a way in counts only once it was shown to work
+    var person = what === "person";
+    gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">' + (person ? "Check their piece" : "Check your saved code") + '</div><p style="font-size:16px;margin:0 0 12px">' + (person ? "Ask them to read you the last two groups of the piece you gave them." : "Look at where you saved it, not at this screen, and type the last two groups.") + '</p>'
+      + '<input id="gmBackIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="The last two groups" placeholder="XXXX-XXXX" style="font-size:16px"><p id="gmBackSay" role="status" style="font-size:16px;min-height:1.4em"></p><button class="btn btn-p" data-gm="gmSealChecked" data-arg="' + (person ? "person" : "code") + '">Check</button>');
+  };
+  window.gmSealChecked = function (what) {
+    var v = SXSealSync.norm((document.getElementById("gmBackIn") || {}).value), code = SXSealSync.saved(), say = document.getElementById("gmBackSay"), info = G("gm_sync_seal", {});
+    function wrong() { if (say) say.textContent = "That is not the same. Look again, or save it once more."; return false; }
+    return (what === "person" ? sealCall(null, 1).then(function (j) { return SXSealSync.pieceOf(code, j.machine_half); }) : Promise.resolve(code)).then(function (right) {
+      if (!v || v !== lastTwo(right)) return wrong();
+      return sealCall({ do: "way", way: what, turn: info.turn }).then(function () { gmClose(); gmToast("It works. That is a proven way back in."); renderAll(); return true; });
+    }).catch(function () { if (say) say.textContent = "Your machine did not answer. Try again when it is on."; return false; });
+  };
+  window.gmSealPerson = function () {   // the code in two halves: one for someone you trust, one for the machine. Neither says anything without the other
+    var two = SXSealSync.split(SXSealSync.saved()), info = G("gm_sync_seal", {});
+    return sealCall({ do: "half", half: two.machine, turn: info.turn }).then(function () {
+      gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">A piece for someone you trust</div><p style="font-size:16px;margin:0 0 12px">Give them this. Alone it opens nothing, and your machine alone cannot use it either. If you lose everything, their piece and your machine together open your data.</p>'
+        + '<div class="gm-lock-code" id="gmPiece">' + esc(two.person) + '</div><button class="btn btn-s" style="margin:12px 0" data-gm="gmPieceSend">Send it to them</button><button class="btn btn-p" data-gm="gmSealCheck" data-arg="person">They have it. Check it</button>');
+    }).catch(function () { gmToast("Your machine did not answer. Nothing changed."); });
+  };
+  window.gmPieceSend = function () {
+    var t = "Please keep this safe for me. It is one half of a spare key to my own data; alone it opens nothing. " + (document.getElementById("gmPiece") || {}).textContent;
+    if (navigator.share) navigator.share({ text: t }).catch(function () {}); else try { navigator.clipboard.writeText(t).then(function () { gmToast("Copied. Paste it in a message to them."); }); } catch (e) { gmToast("Read it to them from the screen."); }
+  };
+  window.gmSealErase = function () {
+    var info = G("gm_sync_seal", {}); if (!info.may_erase) return;
+    return gmTypedConfirm("ERASE", "Erase the readable copy from before sealing, and its older days? After this, only your devices, your family code or your trusted person can open what your machine keeps. This cannot be undone.", function () { gmExportNow(); }).then(function (ok) {
+      if (ok) return sealCall({ do: "erase", turn: info.turn }).then(function () { gmToast("Erased. Your machine holds nothing it can read."); renderAll(); }, function (e) { gmToast(String(e.message)); }); });
+  };
+  window.gmSealOff = function () {
+    gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">Turn sealing off?</div><p style="font-size:16px;margin:0 0 12px">Your machine will be able to read your data again, as before. Nothing is lost, and you can seal it again at any time.</p><button class="btn btn-p" data-gm="gmClose">Keep it sealed</button><button class="btn btn-s" style="margin-top:12px" data-gm="gmSealOffGo">Turn it off</button>');
+  };
+  window.gmSealOffGo = function () { gmClose(); gmSnap("before turning sealing off"); S_("gm_sync_unseal", 1); gmTouch("Sealed sync was turned off", "your estate"); gmSyncInit(true); };
+  window.gmSealUndoAsk = function () {
+    var b = (G("gm_sync_seal", {}) || {}).before; if (!b) return;
+    gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">Go back to before sealing</div><p style="font-size:16px;margin:0 0 12px">Your machine kept the copy from ' + esc(gmDayWords(new Date(b.at * 1000).toISOString().slice(0, 10))) + '. You get that back now, with no code. What you added later stays sealed and safe on your machine, for the day the code turns up.</p><button class="btn btn-p" data-gm="gmSealUndoGo">Bring it back</button><button class="btn btn-s" style="margin-top:12px" data-gm="gmFamilyAsk">I have the code after all</button>');
+  };
+  window.gmSealUndoGo = function () { return sealCall({ do: "undo", turn: (G("gm_sync_seal", {}) || {}).turn }).then(function () { gmClose(); var b = document.getElementById("gmMoveBar"); if (b) b.remove(); SXSealSync.off(); gmSyncInit(true); }, function (e) { gmToast(String(e.message)); }); };
+  window.gmPieceSet = function (piece) {
+    var say = document.getElementById("gmFamSay");
+    if (!SXSealSync.valid(piece)) { if (say) say.textContent = "A piece has seven groups of four letters or numbers."; return Promise.resolve(false); }
+    return sealCall(null, 1).then(function (j) { if (!SXSealSync.valid(j.machine_half)) { if (say) say.textContent = "Your machine holds no matching half."; return false; } return gmFamilySet(SXSealSync.join(piece, j.machine_half)); }).catch(function () { if (say) say.textContent = "Your machine did not answer. Try again when it is on."; return false; });
+  };
+  window.gmFamilyAsk = function () {
+    var info = G("gm_sync_seal", {}) || {};
+    gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">Your family code</div><p style="font-size:16px;margin:0 0 12px">It is in the Sync card of a device that already syncs, and wherever you wrote it down.</p>'
+      + '<input id="gmFamIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Family code" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" style="font-size:16px"><p id="gmFamSay" role="status" style="font-size:16px;min-height:1.4em"></p>'
+      + '<button class="btn btn-p" data-gm="gmFamilySet" data-gm-in="gmFamIn">Open my data</button>'
+      + (info.half || info.before ? '<details style="margin-top:12px"><summary>I do not have the code</summary>' + (info.half ? '<p style="font-size:16px;margin:8px 0">Ask your trusted person for their piece, and type it above instead.</p><button class="btn btn-s" data-gm="gmPieceSet" data-gm-in="gmFamIn">Open with their piece</button>' : '')
+        + (info.before ? '<button class="btn btn-s" style="margin-top:12px" data-gm="gmSealUndoAsk">Go back to before sealing</button>' : '') + '</details>' : ''));
+  };
+  window.gmFamilySet = function (code) {
+    var say = document.getElementById("gmFamSay");
+    if (!SXSealSync.valid(code)) { if (say) say.textContent = "A family code has seven groups of four letters or numbers."; return false; }
+    SXSealSync.keep(code, true); if (window.gmClose) gmClose(); var b = document.getElementById("gmMoveBar"); if (b) b.remove();
+    gmSyncInit(true); return true;
+  };
+  // Turning it on: the code is shown, saved and read back first. Nothing on the machine is destroyed: its readable copy is set aside (the way back).
+  window.gmSealSyncStart = function () {
+    if (!cfg() || !window.SXSealSync || !SXSealSync.ok()) { gmToast("This needs sync, and a page opened over https."); return; }
+    var code = SXSealSync.saved() || SXSealSync.make();
+    gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">Save this family code first</div><p style="font-size:16px;margin:0 0 12px">Your machine will keep your data without being able to read it. Each of your other devices needs this code once.</p><div class="gm-lock-code" id="gmFamCode">' + esc(code) + '</div>'
+      + '<button class="btn btn-s" style="margin:12px 0" data-gm="gmFamilyCopy">Copy it</button><label class="f-label" for="gmBackIn" style="font-size:16px;text-transform:none;letter-spacing:0">Now type its last two groups, from where you saved it</label>'
+      + '<input id="gmBackIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" style="font-size:16px"><p id="gmBackSay" role="status" style="font-size:16px;min-height:1.4em"></p>'
+      + '<button class="btn btn-p" data-gm="gmSealSyncGo" data-arg="' + esc(code) + '">Seal my sync</button><p style="font-size:16px;margin:12px 0 0">You can undo this. Your machine sets the old copy aside and erases nothing until you ask, after 30 days and two proven ways back in.</p>');
+  };
+  window.gmFamilyCopy = function () { var c = SXSealSync.saved() || (document.getElementById("gmFamCode") || {}).textContent; try { navigator.clipboard.writeText(c).then(function () { gmToast("Copied. Keep it in your password manager, or on paper."); }); } catch (e) { gmToast("Write it down from the screen."); } };
+  window.gmSealSyncGo = function (code) {
+    if (!SXSealSync.valid(code)) return;
+    var typed = document.getElementById("gmBackIn"), say = document.getElementById("gmBackSay");
+    if (!typed || SXSealSync.norm(typed.value) !== lastTwo(code)) { if (say) say.textContent = "Type the last two groups, eight letters and numbers, as you saved them."; if (typed) typed.focus(); return; }
+    if (window.gmClose) gmClose(); gmSnap("before sealing sync"); SXSealSync.keep(code, false); SXSealSync.first(1); S_("gm_sync_readback", 1); gmTouch("Sync is sealed", "your estate"); gmSyncInit(true); renderAll();
+  };
+  window.gmPush = function (seen, run, again, there) {
     var c = cfg(); if (!c || !c.url || !c.key) return;
+    // not sealed yet, and nothing was read: a first sealed copy takes the place of everything there, so it is never sent blind
+    if (run === undefined && window.SXSealSync && SXSealSync.code() && !SXSealSync.on()) { gmSyncInit(true); return; }
     var blob = {}, m = meta(), blank = blankHere();
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
       if (!gmStaysHere(k) && k.indexOf("gm_sync") !== 0 && k.indexOf("osk:") !== 0 && k.indexOf("gm_private_") !== 0 && !(blank && exampleOnly(k))) blob[k] = localStorage.getItem(k);   // gm_private_: on this device only (the letter to the family)   // kit apps push their own keys
     }
-    fetch(stateURL(c), { method: "PUT", headers: syncHeaders(c),
-        body: JSON.stringify({ payload: blob, meta: m, updated_at: new Date(nowSrv()).toISOString(), device: devId, seen: typeof seen === "string" ? seen : undefined }) })
+    var body = { payload: blob, meta: m, updated_at: new Date(nowSrv()).toISOString(), device: devId, seen: typeof seen === "string" ? seen : undefined }, code = window.SXSealSync ? SXSealSync.code() : "", opens = code && G("gm_sync_unseal", 0) ? SXSealSync.turn() + 1 : 0;
+    (opens ? SXSealSync.note(opens).then(function (word) { blob.gm_seal_note = word; m = Object.assign({}, m, { gm_seal_note: nowSrv() }); body.meta = m; body.first = true; body.turn = opens; return body; }) : code ? SXSealSync.seal(code, blob, m).then(function (s) { body.payload = s.payload; body.meta = s.meta; body.sealed = true; if (!there) body.first = true; return body; }) : Promise.resolve(body)).then(function (body) {
+      if (code && run !== undefined && run !== syncRun) return Promise.reject(new Error("a newer round has begun"));
+      return fetch(stateURL(c), { method: "PUT", headers: syncHeaders(c), body: JSON.stringify(body) }); })
       .then(function (r) {
+        if (r && r.status === 423 && !code) { S_("gm_sync_lastfail", "sealed"); sealNeeds(); return; }
         if (r && r.status === 409) {   // another device saved first: read, merge and save again
           if (run !== syncRun) return; again = again || 0; if (again < 4) return gmSyncInit(true, again + 1);
           clearTimeout(pushTimer); pushTimer = setTimeout(function () { gmSyncInit(true); }, 2000 + Math.random() * 4000); return;
@@ -834,7 +974,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         // (the normal case on a phone away from home — calm, not an alarm) from "the estate is
         // reachable but refused us" (a real token/permission problem worth your attention).
         if (!r || !r.ok) return syncFailed(r && r.status || 500);
-        S_("gm_sync_last", ymd() + " " + new Date().toTimeString().slice(0, 5));
+        S_("gm_sync_last", ymd() + " " + new Date().toTimeString().slice(0, 5)); 
+        if (opens) { SXSealSync.off(opens); localStorage.removeItem("gm_sync_unseal"); localStorage.removeItem("gm_sync_seal"); gmToast("Sealing is off. Your devices sync as before."); renderAll(); }
+        else if (code && !SXSealSync.on()) { SXSealSync.keep(code, true); localStorage.removeItem("gm_sync_wary"); gmSealLook(); gmToast("Sealed. Your machine cannot read what you sync from now on."); }
         gmPersonalFeedPublish(); if (!blankHere()) localStorage.removeItem(JOIN);
         S_("gm_sync_fails", 0); S_("gm_sync_lastfail", ""); gmTouch("Synced (a copy went to the laptop)", "your estate");
         // The estate keeps a snapshot of the merged state for every day (so nobody has to remember to export a backup).
@@ -843,7 +985,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           if (j && j.version && (run === undefined || run === syncRun)) baseSent(blob);
           if (j && j.snapshots) S_("gm_sync_snaps", { n: j.snapshots, latest: j.latest_snapshot }); }).catch(function () {});
       })
-      .catch(function () { syncFailed(0); });
+      .catch(function (e) { if (!/newer round/.test(e && e.message)) syncFailed(0); });
   };
   // Live push (WebSocket): the server only says "something changed"; we then pull through
   // the same per-key merge. If the socket cannot open or drops, the existing pull-on-open
@@ -910,7 +1052,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // runs gmSyncLinkImport, so nothing is typed. The link carries the device token in the #fragment, which no server ever receives.
   window.gmSyncLink = function () {
     var c = cfg(), o = {}, odk = G("gm_sync_odk", null), ms = G("gm_ms_cfg", null);
-    if (c && !c.access && c.url && c.key) { o.url = c.url; o.key = c.key; o.user = c.user || "me"; }
+    if (c && !c.access && c.url && c.key) { o.url = c.url; o.key = c.key; o.user = c.user || "me"; if (window.SXSealSync && SXSealSync.on()) o.fam = SXSealSync.code(); }
     // OneDrive: the data key itself, so the next device never asks for the passphrase; it only signs in to Microsoft (one door)
     if (G("gm_sync_od", null) && odk && odk.k && odk.salt) { o.od = { k: odk.k, salt: odk.salt }; if (ms && ms.id) o.ms = ms.id; }
     if (!o.url && !o.od) return "";
@@ -959,6 +1101,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (cfg() && !confirm("This device is already syncing to " + new URL(cfg().url).host + ". Replace it with " + host + "?")) return true;
       if (!cur || String(cur.url).replace(/\/+$/, "") !== o.url.replace(/\/+$/, "")) joinStart();
       S_("gm_sync_cfg", { url: o.url.replace(/\/+$/, ""), key: o.key, user: user });
+      if (typeof o.fam === "string" && window.SXSealSync && SXSealSync.valid(o.fam)) SXSealSync.keep(o.fam, true);
       if (Array.isArray(o.doors)) doorJoin(JSON.stringify(o.doors.slice(0, 8)));   // the person's machines come with it
       alert("Sync is on. Your data will follow you across devices.");
       setTimeout(function () { gmSyncInit(true); renderAll(); }, 50);
@@ -1096,7 +1239,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var c = cfg(); if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
     return fetch(snapBase() + "/" + day + "?user=" + encodeURIComponent(c.user), { headers: syncHeaders(c) })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (b) {
+      .then(sealedIn).then(function (b) {
+        if (!b) return;
         var keys = Object.keys(b.payload || {});
         if (!keys.length) return;
         return gmTypedConfirm("RESTORE", "Restore the estate's snapshot of " + esc(day) + "? This replaces " + keys.length + " item" + (keys.length === 1 ? "" : "s") + " on this device. You can undo this once from Ops.", function () { gmExportNow(); })
@@ -1120,6 +1264,19 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
 
   // Over HTTPS the sync address is this page's own origin (/sync is proxied by the Command Center's web server): sync.<domain>
   // is another origin, and the sync service allows no cross-site calls from the Life OS, so a phone given it never synced.
+  function sealSyncHTML() {
+    if (!window.SXSealSync || !SXSealSync.ok()) return "";
+    if (SXSealSync.on()) {
+      var j = G("gm_sync_seal", null) || {}, code = hasWay(j, "code"), dev = hasWay(j, "device"), who = hasWay(j, "person");
+      var row = function (ok, text, act, label) { return '<div style="display:flex;align-items:center;gap:10px;min-height:44px"><span aria-hidden="true">' + (ok ? "\u2713" : "\u25CB") + '</span><span style="flex:1;font-size:16px">' + text + (ok ? "" : " <span style=\"color:var(--muted)\">(not yet)</span>") + '</span>' + (act ? '<button class="btn-sm" style="min-height:44px" data-gm="' + act[0] + '"' + (act[1] ? ' data-arg="' + act[1] + '"' : '') + '>' + label + '</button>' : '') + '</div>'; };
+      return '<div class="info"><b>Sealed.</b> Your machine keeps your data but cannot read what you sync now.</div><div id="gmSealWays"><b style="font-size:16px">If you lose this device, you get back in with</b>'
+        + row(code, "Your saved code", ["gmSealCheck", "code"], "Check it") + row(dev, "Another of your devices") + row(who, "Someone you trust", j.half ? ["gmSealCheck", "person"] : ["gmSealPerson"], j.half ? "Check it" : "Choose")
+        + (j.before ? '<p style="font-size:16px;margin:8px 0">' + (j.may_erase ? "The old readable copy is still on your machine. You have two proven ways back in, so you may erase it." : "The old readable copy is still on your machine, so you can always go back. It can be erased " + (j.before.days_left ? "in " + j.before.days_left + (j.before.days_left === 1 ? " day" : " days") + ", " : "") + "once two of these are ticked.") + '</p>' : '') + '</div>'
+        + '<details style="margin:8px 0"><summary>Code, and turning it off</summary><div class="gm-lock-code" id="gmFamCode" style="margin:8px 0">' + esc(SXSealSync.saved()) + '</div><button class="btn btn-s" data-gm="gmFamilyCopy">Copy the code</button>' + (j.half ? '<button class="btn btn-s" style="margin-top:8px" data-gm="gmSealPerson">Give a new piece to someone</button>' : '')
+        + '<button class="btn btn-s" style="margin-top:8px" data-gm="gmSealOff">Turn sealing off\u2026</button>' + (j.may_erase ? '<button class="btn btn-s" style="margin-top:24px;color:var(--red)" data-gm="gmSealErase">Erase the old readable copy\u2026</button>' : '') + '</details>';
+    }
+    return '<div class="info">Your machine can read what you sync, and so could anyone who gets into it. Seal it, and only your own devices can.</div><button class="btn btn-s" data-gm="gmSealSyncStart">Seal my sync</button>';
+  }
   function syncHTML() {
     var c = cfg(), last = G("gm_sync_last", null);
     var h = '<div class="cat-t">\u{1F501} Cross-device sync <span class="pill pill-g">sovereign</span></div>';
@@ -1130,7 +1287,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + (c.access ? '<div class="info">Another device: open <b>' + esc(location.host) + '</b> there and sign in. It pairs itself.</div>'
           : '<button class="btn btn-p" data-sync-share data-gm="gmSyncShare">Add another device</button>'
             + '<div class="f-label" style="text-transform:none;letter-spacing:0;margin:6px 0 10px">Sends a link to your own phone, iPad or laptop (AirDrop, Nearby Share or a note to yourself). Opening it there turns sync on: nothing to type. It holds your sync key, so send it to no one else.</div>')
-        + '<button class="btn btn-s" data-gm="gmSyncOff">Turn sync off</button>';
+        + sealSyncHTML() + '<button class="btn btn-s" data-gm="gmSyncOff">Turn sync off</button>';
     } else if (estateUp) {
       // only where this page's own address answered as a SecuRAX estate (gmEstateProbe): the address is then real, never invented
       h += moveHTML() + '<div class="info">This page comes from <b>your own SecuRAX estate</b>, so your devices can also stay in step through it, not a cloud service. '
@@ -10379,7 +10536,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var fn = el.getAttribute("data-gm");
     if (!/^gm[A-Za-z0-9_]*$/.test(fn) || typeof window[fn] !== "function") return;
     if (el.tagName === "A") e.preventDefault();   // a link that runs an action never follows its "#" (2026-12-10)
-    var a = el.getAttribute("data-arg");
+    var a = el.getAttribute("data-arg"), box = el.getAttribute("data-gm-in"); if (box) a = (document.getElementById(box) || {}).value || "";   // what was typed in a field
     a === null ? window[fn]() : window[fn](a);
   });
   window.gmAskFb = function (r) {
@@ -11550,7 +11707,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmPersonalFeedPublish = function () { return feedNext(feedPublish); };
   function feedPublish() {
-    var c = feedCfg(), token = G(FEED_K, null); if (!c || !token) return Promise.resolve(false);
+    var c = feedCfg(), token = G(FEED_K, null); if (!c || !token) return Promise.resolve(false);   // sealed sync or not: a calendar app cannot open a sealed one, and the person asked for this link
     var plan = datedPlan(), ics = gmCalendarDatedICS();
     return fetch(feedURL(c), { method: "PUT", headers: syncHeaders(c), body: JSON.stringify({ token: token, ics: ics }) }).then(function (r) {
       if (!r.ok) return false;
@@ -21512,15 +21669,20 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (c) c.addEventListener("click", function () { if (typeof gmClose === "function") gmClose(); });
     if (b) b.addEventListener("click", function () {
       var v = String((document.getElementById("gmLegT") || {}).value || "").slice(0, 8000);
-      if (v.trim()) S("gm_private_legacy", { t: v, at: ymd() }); else { try { localStorage.removeItem("gm_private_legacy"); } catch (e) {} }
+      if (v.trim()) S("gm_private_legacy", { t: v, at: ymd() }); else letterAway();
       if (typeof gmClose === "function") gmClose(); if (typeof window.renderAll === "function") window.renderAll();
     });
   };
-  // Erasing the letter cannot be undone: away from the daily path, says what is lost, the safe step (a backup) first, a typed word.
+  // Erased, or saved empty by a slip: the letter waits 30 days on this phone and comes back with one tap (principle `way-back-first`).
+  var LETTER_BIN = "gm_private_legacy_bin", LETTER_DAYS = 30;
+  function letterAway() { var was = G("gm_private_legacy", null); try { if (was && was.t) S(LETTER_BIN, { t: was.t, at: was.at, gone: Date.now() }); localStorage.removeItem("gm_private_legacy"); } catch (e) {} }
+  function letterBin() { var b = G(LETTER_BIN, null); if (!b || !b.t) return null; if (Date.now() - (+b.gone || 0) > LETTER_DAYS * 864e5) { try { localStorage.removeItem(LETTER_BIN); } catch (e) {} return null; } return b; }
+  function letterBackHTML() { return letterBin() && !G("gm_private_legacy", null) ? '<div class="gm-fo-acts"><button type="button" class="gm-quiet" data-gm="gmLegacyLetterBack">Bring my letter back</button></div>' : ""; }
+  window.gmLegacyLetterBack = function () { var b = letterBin(); if (!b || G("gm_private_legacy", null)) return false; S("gm_private_legacy", { t: b.t, at: b.at }); localStorage.removeItem(LETTER_BIN); if (typeof window.renderAll === "function") window.renderAll(); return true; };
   window.gmLegacyLetterErase = function () {
     if (typeof window.gmTypedConfirm !== "function") return;
-    window.gmTypedConfirm("ERASE", "Erase your letter to the family from this phone? It cannot be brought back unless a backup holds it.", function () { if (typeof window.gmExportNow === "function") window.gmExportNow(); })
-      .then(function (ok) { if (!ok) return; try { localStorage.removeItem("gm_private_legacy"); } catch (e) {} if (typeof window.renderAll === "function") window.renderAll(); });
+    window.gmTypedConfirm("ERASE", "Erase your letter to the family from this phone? You can bring it back here for " + LETTER_DAYS + " days. After that it is gone, unless a backup holds it.", function () { if (typeof window.gmExportNow === "function") window.gmExportNow(); })
+      .then(function (ok) { if (!ok) return; letterAway(); if (typeof window.renderAll === "function") window.renderAll(); });
   };
 
   function src80() {   // the 80G line's source, from the one sources list (systems.json), with its checked date
@@ -21535,7 +21697,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div class="gm-fo-row"><span>Given this year</span><b>' + esc(full(5000)) + ' to a school library</b></div>'
         + '<div class="gm-fo-row"><span>Help given</span><b>4 hours at a food bank</b></div>'
         + '<div class="gm-fo-row"><span>Planet habits</span><b>2 of 3 kept this month</b></div></div>'
-        + '<button type="button" class="btn-sm" data-gm="gmLegacyCause">Name one cause you care about</button></div>';
+        + '<button type="button" class="btn-sm" data-gm="gmLegacyCause">Name one cause you care about</button>' + letterBackHTML() + '</div>';
       return h;
     }
     var next = !d.causes.length ? ["gmLegacyCause", "Name one cause you care about"] : !g.count ? ["gmLegacyGive", "Record a gift"] : ["gmLegacyHour", "I helped today (one hour)"];
@@ -21560,7 +21722,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }).join("") + '</div>'
       + '<div class="gm-fo-k">A letter to your family</div><div class="gm-fo-w">' + (X.letter ? "Written" + (X.letter.at ? " " + esc(when(dayOf(X.letter.at))) : "") + ", kept on this phone only." : "Not written yet. It stays on this phone, never synced.") + '</div>'
       + '<div class="gm-fo-acts"><button type="button" class="gm-quiet" data-gm="gmLegacyLetter">' + (X.letter ? "Read or change it" : "Write it") + '</button></div>'
-      + (X.letter ? '<details class="gm-fo-how gm-leg-danger"><summary>Erase the letter</summary><div class="gm-fo-w">This removes it from this phone for good.</div><button type="button" class="gm-quiet" data-gm="gmLegacyLetterErase">Erase\u2026</button></details>' : "")
+      + (X.letter ? '<details class="gm-fo-how gm-leg-danger"><summary>Erase the letter</summary><div class="gm-fo-w">You can bring it back here for 30 days. After that it is gone.</div><button type="button" class="gm-quiet" data-gm="gmLegacyLetterErase">Erase\u2026</button></details>' : letterBackHTML())
       + '</details>';
     return h + '</div>';
   };
