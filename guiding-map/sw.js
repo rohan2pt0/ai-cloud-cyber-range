@@ -84,14 +84,29 @@ async function ours(res) {
   if (!/html/.test(res.headers.get("content-type") || "")) return true;
   const m = /name="securax-build" content="([^"]*)"/.exec((await res.clone().text()).slice(0, 4000)); return !m || m[1] === BUILD;
 }
+// A download that goes silent (a phone that moves from Wi-Fi to mobile data) never ends by itself, and one of them kept the whole app from being
+// ready for no signal (2026-12-28). So each may be silent for 15 seconds at most, however long it takes in all, and is then asked for once more.
+function fetched(u, init, keep) {
+  if (typeof AbortController === "undefined") return fetch(new Request(u, init)).then(res => keep(res, copy => copy));   // an older browser: as it was
+  const once = () => {
+    const stop = new AbortController(); let t = 0;
+    const heard = () => { clearTimeout(t); t = setTimeout(() => stop.abort(), 15000); };
+    heard();
+    return fetch(new Request(u, init), { signal: stop.signal }).then(res => { heard(); return keep(res, copy => {
+      if (!copy.body || !copy.body.pipeThrough || typeof TransformStream === "undefined") return copy;
+      return new Response(copy.body.pipeThrough(new TransformStream({ transform(part, out) { heard(); out.enqueue(part); } })), { status: copy.status, statusText: copy.statusText, headers: copy.headers });
+    }); }).finally(() => clearTimeout(t));
+  };
+  return once().catch(once);
+}
 async function store(c, files) {
   const now = await names(c);
   return files.reduce((before, u) => before.then(() => carried(c, u, now).catch(() => false)).then(done => done ||
-    fetch(new Request(u, { credentials: "same-origin", redirect: "follow" }))
-      .then(res => {
-        if (sameOriginMove(res)) return c.put(u, new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers }));   // a host's clean address (hub.html -> hub)
+    fetched(u, { credentials: "same-origin", redirect: "follow" }, (res, watched) => {
+        if (sameOriginMove(res)) return c.put(u, watched(new Response(res.body, { status: res.status, statusText: res.statusText, headers: res.headers })));   // a host's clean address (hub.html -> hub)
         if (!cacheable(res)) return;            // 302 to Access, opaque, or error
-        return ours(res).then(yes => yes ? c.put(u, res) : undefined);   // the host moved on while this version was coming in
+        const w = watched(res);
+        return ours(w).then(yes => yes ? c.put(u, w) : undefined);   // the host moved on while this version was coming in
       })
       .catch(() => {})                          // one bad asset must not fail install
   ), Promise.resolve());
@@ -110,7 +125,7 @@ self.addEventListener("install", e => {
     caches.open(CACHE).then(c =>
       // One file at a time, handed straight to the store: all at once, each with a second copy kept in memory, added about 40 MB to the page
       // a person was using whenever a new build arrived (measured 2026-12-27, after "Aw, Snap!" on a phone).
-      fetch(new Request("./kept.json", { credentials: "same-origin", cache: "no-cache" })).then(r => cacheable(r) ? c.put("./kept.json", r) : null).catch(() => {})
+      fetched("./kept.json", { credentials: "same-origin", cache: "no-cache" }, (r, watched) => cacheable(r) ? c.put("./kept.json", watched(r)) : null).catch(() => {})
         .then(() => store(c, SHELL.filter(u => !LATER.test(u))))
         .then(async () => { const now = await names(c); for (const u of SHELL.filter(u => LATER.test(u))) await carried(c, u, now); })   // the films already here come along; no network
         // the languages this device has read before come along to the new version, so it still opens in them with no signal

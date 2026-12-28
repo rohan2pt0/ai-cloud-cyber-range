@@ -243,7 +243,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // reached this device is visible at once. Without the file the badge keeps the release number stamped by build.js.
   // Only when served (http/https): opened straight from the file, a fetch is a browser error, and there is no build to read.
   var gmBuild = (window.fetch && location.protocol.indexOf("http") === 0
-    ? fetch("build.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+    ? fetch("build.json", { cache: "no-store", signal: window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined }).then(function (r) { return r.ok ? r.json() : null; })
     : Promise.resolve(null)).catch(function () { return null; });
   window.gmIsOff = function (what) { return _off.indexOf(what) >= 0; };   // an outside service the publisher switched off for everyone (governance/rollout.json)
   var _off = []; gmBuild.then(function (b) { if (b && Array.isArray(b.off)) _off = b.off; });

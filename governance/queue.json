@@ -6065,8 +6065,9 @@
       "ask": "The phone_device journey fails on its first run and passes on the second: find out why, instead of running it again",
       "added": "2026-12-28",
       "due": "2027-01-10",
-      "state": "open",
-      "next": "The Pixel's service worker was not ready within 90 s on a slow runner (ready=False), the iPhone right after it was. Measure when the worker is registered and how long its install takes while the opening scene is drawn; a real slow phone may wait as long before it works offline. Fix the cause in the app; do not raise the test's wait."
+      "state": "done",
+      "done": "2026-12-28",
+      "next": "Found 2026-12-28: one download that goes silent while the app is being kept for offline use held the whole thing back for ever. Now each may be silent for 15 seconds and is asked for again (sw.js, fetched); test_a_silent_download.py shows it in a real browser. If the journey still fails at first, the cause is another one."
     }
   ]
 }

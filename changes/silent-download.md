@@ -1,0 +1,1 @@
+**Ready for no signal, even on a bad line:** one download that went silent, such as when a phone moves from Wi-Fi to mobile data, could keep the app from ever being ready to open offline. It is now given up after 15 quiet seconds and asked for again.
