@@ -13604,6 +13604,24 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmToggleAmbient = function () { S_("gm_ambient", G("gm_ambient", true) === false); premiumCSS(); gmMenu(); };
   window.gmToggleStill = function () { S_("gm_still", !G("gm_still", false)); premiumCSS(); gmMenu(); };
+  // Text size (owner 2026-12-05): set once, every screen follows. The words grow and the page lays itself out again; nothing scrolls sideways.
+  var TEXTS = [["Normal", 1], ["Large", 1.12], ["Larger", 1.25]];
+  function textAt() { var n = G("gm_text_size", 0); return n === 1 || n === 2 ? n : 0; }
+  function textShow() {
+    var n = textAt(), st = document.getElementById("gmTextCss");
+    if (n) document.documentElement.setAttribute("data-text", TEXTS[n][0].toLowerCase()); else document.documentElement.removeAttribute("data-text");
+    if (!st) { st = document.createElement("style"); st.id = "gmTextCss"; document.head.appendChild(st); }
+    st.textContent = n ? "#sections,.sx-sheet{zoom:" + TEXTS[n][1] + ";overflow-wrap:anywhere}#sections .section>*{max-width:100%;min-width:0}#sections :is(.gm-scale,[style*='flex']){flex-wrap:wrap;max-width:100%}" : "";
+  }
+  window.gmTextSize = function () { S_("gm_text_size", (textAt() + 1) % TEXTS.length); textShow(); gmMenu(); };
+  textShow();
+  // What a person may hold us to (owner 2026-11-30): five lines, each true today and held by a test, and the one tap that proves the last.
+  window.gmPromise = function () {
+    gmSheet('<div class="sx-sheet-t">Our promise to you</div><ul class="gm-promise" style="list-style:none;margin:0 0 16px;padding:0">'
+      + ["It works with no internet.", "It works if our website closes for good.", "Your data stays on your devices and your own machine.", "No account, no tracking, and nothing about you is sold.", "You can take everything away in one tap."].map(function (x) {
+        return '<li style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--sx-hair);font-size:17px;line-height:1.4"><span aria-hidden="true" style="color:var(--green)">\u2713</span><span>' + x + '</span></li>'; }).join("")
+      + '</ul><button type="button" class="sx-b-fill" style="width:100%;min-height:48px" onclick="gmClose();gmExportNow()">Export everything</button>', { label: "Our promise to you" });
+  };
   window.gmToggleSmart = function () { S_("gm_smart_off", !G("gm_smart_off", false)); gmMenu(); };
   // The rings explain themselves on a tap: what each one measures, where it stands, and the one place to go next.
   window.gmRingsInfo = function () {
@@ -15070,6 +15088,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + sw("Ambient light in dark", G("gm_ambient", true) !== false, "gmToggleAmbient()")
       + sw("Daily thought", thoughtOn(), "gmToggleThought()")
       + '</div></details>'
+      + row(SXI.gear, "Text size", TEXTS[textAt()][0], "gmTextSize()")
       + (cfg() ? row(SXI.apps, "Sync", window.SXSealSync && SXSealSync.on() ? "sealed" : "", "gmClose();gmSyncOpen()") : "")
       + (gmSyncLink() ? row(SXI.apps, "Add another device", "", "gmClose();gmSyncAddDevice()") : gmStatic() && !cfg() ? row(SXI.apps, "Connect this device", "", "gmClose();gmFromYes()") : "")
       + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmPushOn()") : "")
@@ -19568,6 +19587,15 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var t = Array.isArray(m.ticks[id]) ? m.ticks[id] : []; t[i] = !t[i]; m.ticks[id] = t; S_("gm_preflight", m); renderAll();
   };
   window.gmPfReset = function (id) { var m = pfState(); if (m.ticks) delete m.ticks[id]; S_("gm_preflight", m); renderAll(); };
+  // Before a device leaves for good (queue old-device-hygiene): the same ticks in a sheet of its own, opened from Find anything, so no screen grows.
+  window.gmOldDevice = function (i) {
+    var c = (window.GM_COUNCIL || {}).device; if (!c) return; pfStyle();
+    if (typeof i === "number") window.gmPfTick(c.id, i);
+    var t = (pfState().ticks || {})[c.id] || [];
+    gmSheet('<div class="sx-sheet-t">' + esc(c.moment) + '</div><p style="margin:0 0 8px;font-size:16px;line-height:1.5">In this order, before it leaves your hands.</p><ol style="list-style:none;margin:0;padding:0">'
+      + c.items.map(function (x, n) { return '<li><button type="button" class="gm-pf-row' + (t[n] ? " on" : "") + '" aria-pressed="' + !!t[n] + '" onclick="gmOldDevice(' + n + ')"><span class="gm-pf-chk" aria-hidden="true">' + (t[n] ? "\u2713" : "") + '</span><span class="gm-pf-t" style="font-size:16px;line-height:1.45">' + esc(x) + '</span></button></li>'; }).join("")
+      + '</ol>' + (t.some(Boolean) ? '<button type="button" class="gm-quiet" style="min-height:44px" onclick="gmPfReset(\'' + esc(c.id) + '\');gmOldDevice()">Start again (for the next one)</button>' : ""), { label: c.moment });
+  };
   window.gmPreflightHTML = function () {
     var list = pfList(); if (!list.length) return "";
     pfStyle();
@@ -21250,6 +21278,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Add or change your family", "Partner, children and their birth dates", "editProfile", "family member partner wife husband child kids son daughter onboard add profile");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list");
+      act("Our promise to you", "Five things you may hold us to", "gmPromise", "promise trust privacy sold tracking offline export everything");
+      act("Selling or giving away a device", "Six steps before it leaves your hands", "gmOldDevice", "sell sold old phone laptop tablet watch erase wipe repair give away");
       act("Review my week", "What worked, what slipped, one small change", "gmWeekOpen", "weekly review week reflect sunday summary retrospective");
       add(0, "Lock the app", "Keep SecuRAX behind your fingerprint or face", "ops", function () { if (typeof window.gmIsLocked === "function" && window.gmIsLocked() && typeof window.gmLockNow === "function") window.gmLockNow(); else if (typeof window.gmLockStart === "function") window.gmLockStart(); });
       add(0, "Theme dark or light", "Switch between the light and the dark look", "ops", function () { if (typeof window.toggleTheme === "function") window.toggleTheme(); });

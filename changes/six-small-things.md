@@ -1,0 +1,1 @@
+Text size in the Menu; a score nobody gave is a dash until one tap rates it; key results and commitments refuse a number or a day that cannot be right; Our promise to you, and six steps before a device is sold, both from Find anything.
