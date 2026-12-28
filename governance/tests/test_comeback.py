@@ -69,3 +69,33 @@ def test_a_restored_door_does_not_open_on_another_machine(tmp_path, monkeypatch)
     assert fd.own()["DOOR_PUBLIC_IP"]
     monkeypatch.setattr(fd, "public_ip", lambda: "192.0.2.8")
     assert "DOOR_PUBLIC_IP" not in fd.own()
+
+
+@pytest.mark.parametrize("gone", [True, False])
+def test_with_githubs_registry_silent_the_router_has_a_second_home_and_chat_rests(tmp_path, gone):
+    """The real shell function, with a stand-in docker: the same fingerprint from the second home, and back to the first by itself."""
+    (tmp_path / "local/compose").mkdir(parents=True)
+    (tmp_path / "local/compose/docker-compose.yml").write_text((ROOT / "local/compose/docker-compose.yml").read_text("utf-8"))
+    env, made = tmp_path / "local/compose/.env", tmp_path / "local/compose/router-second-home.generated.yml"
+    env.write_text("KEEP=me\nCOMPOSE_FILE=docker-compose.yml:tls.yml" + ("" if gone else ":router-second-home.generated.yml") + "\n")
+    if not gone:
+        made.write_text("old")
+    (tmp_path / "docker").write_text('#!/bin/sh\n[ "$1" = image ] && exit 1\ncase "$*" in *ghcr.io*) exit ' + ("1" if gone else "0") + " ;; esac\nexit 0\n")
+    (tmp_path / "docker").chmod(0o755)
+    cli = (ROOT / "securax").read_text("utf-8")
+    parts, lines = [], cli.splitlines()
+    for name in ("skv(){", "ev(){", "chat_rests(){", "router_home(){"):
+        i = next(n for n, x in enumerate(lines) if x.startswith(name))
+        j = i
+        while subprocess.run(["bash", "-n", "-c", "\n".join(lines[i:j + 1])], capture_output=True).returncode:
+            j += 1
+        parts.append("\n".join(lines[i:j + 1]))
+    p = subprocess.run(["bash", "-c", "C(){ echo \"$*\"; }\nROOT=" + str(tmp_path) + "\n" + "\n".join(parts) + '\nrouter_home; echo "chat=${CHAT_PROFILE:-ai}"'],
+                       env={"PATH": f"{tmp_path}:/usr/bin:/bin"}, capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    if gone:
+        pinned = next(x for x in (ROOT / "local/compose/docker-compose.yml").read_text("utf-8").splitlines() if "berriai/litellm" in x).split("@")[1].split()[0]
+        assert "docker.io/litellm/litellm:" in made.read_text() and made.read_text().strip().endswith("@" + pinned) and "chat=resting" in p.stdout
+        assert "KEEP=me" in env.read_text() and env.read_text().strip().endswith(":router-second-home.generated.yml")
+    else:
+        assert not made.exists() and env.read_text().strip() == "KEEP=me\nCOMPOSE_FILE=docker-compose.yml:tls.yml" and "chat=ai" in p.stdout
