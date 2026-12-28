@@ -2199,8 +2199,13 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     # The channel (doc 86, ./securax channel): beta follows main (every merged change); stable follows release tags only, so the
     # version you rely on changes only when a release is cut, and never moves backwards.
     CHAN="$(ev SECURAX_CHANNEL beta)"; STABLE_TO=""
+    # A night that could not fetch the code, or could not learn whether its tests passed, used to pass in silence, for ever. After two days
+    # of it the owner's phone is told, and once more when it works again. This only watches: it never changes what an update does.
+    watch_upd(){ [ "$AUTO" = 1 ] || return 0; local _m; _m="$(timeout 20 python3 "$ROOT/governance/mission.py" watch "$1-$2" 2>/dev/null || true)"; [ -n "$_m" ] || return 0
+      if timeout 60 "$0" notify send "$_m" --title "SecuRAX updates" >/dev/null 2>&1; then timeout 20 python3 "$ROOT/governance/mission.py" watch "$1-told" >/dev/null 2>&1 || true; fi; return 0; }
     if [ "$CHAN" = stable ]; then
-      timeout 30 git -C "$ROOT" fetch -q --tags origin 2>/dev/null || { C "update skipped: no network"; exit 0; }
+      timeout 30 git -C "$ROOT" fetch -q --tags origin 2>/dev/null || { watch_upd code fail; C "update skipped: the code could not be fetched"; exit 0; }
+      watch_upd code ok
       _tag="$(git -C "$ROOT" tag -l 'v*.*.*' --sort=-v:refname | head -1)"
       if [ -n "$_tag" ] && ! git -C "$ROOT" merge-base --is-ancestor "$_tag^{commit}" HEAD 2>/dev/null; then STABLE_TO="$_tag"; fi
       if [ -z "$STABLE_TO" ]; then [ "$AUTO" = 1 ] || C "Stable channel: no release newer than the version you run (${_tag:-none yet}). Nothing to do."; exit 0; fi
@@ -2211,7 +2216,8 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       fi
       [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no 2>/dev/null)" ] || { C "auto-update skipped: local changes in the code folder"; exit 0; }
       if [ "$CHAN" != stable ]; then
-        timeout 30 git -C "$ROOT" fetch -q origin main 2>/dev/null || { C "auto-update skipped: no network"; exit 0; }
+        timeout 30 git -C "$ROOT" fetch -q origin main 2>/dev/null || { watch_upd code fail; C "auto-update skipped: the code could not be fetched"; exit 0; }
+        watch_upd code ok
         [ "$(git -C "$ROOT" rev-list --count HEAD..origin/main 2>/dev/null || echo 0)" -gt 0 ] || exit 0
       fi
       tell(){ "$0" notify send "$1" --title "SecuRAX update" >/dev/null 2>&1 || true; }
@@ -2222,6 +2228,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
         tell "Tonight's update was held (Go/No-Go said NO-GO): $(printf '%s' "$POLL" | grep 'NO-GO ' | sed 's/^ *NO-GO *//' | head -2 | tr '\n' ';') Nothing changed."
         exit 0
       fi
+      case "$POLL" in *"GitHub could not be asked"*) watch_upd tests fail ;; *) watch_upd tests ok ;; esac
     else tell(){ :; }; fi
     C "Updating SecuRAX safely (backup → update → health check → automatic rollback if needed)…"
     # Legacy: older versions rewrote the tracked baseline on every `up`; restore it so the pull can't conflict.

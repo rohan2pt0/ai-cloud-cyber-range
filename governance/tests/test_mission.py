@@ -135,3 +135,31 @@ def test_the_command_center_line_says_go_or_why_not_and_what_needs_you():
     assert "NO-GO for the nightly update: backup, disk" in bad and "needs you: a key behaves unusually" in bad
     assert "the autopilot acts" in bad and "main build" not in bad          # the cockpit asks nothing over the network
     assert "https://" not in ok + bad and "<script" not in ok + bad
+
+
+def test_an_update_that_cannot_fetch_is_told_after_two_days_once_a_week_and_when_it_is_over(tmp_path, monkeypatch):
+    monkeypatch.setenv("SECURAX_HOME_DIR", str(tmp_path))
+    day, t = 86400, 1_800_000_000
+    assert mi.watch("code-fail", t) == "" and mi.watch("code-fail", t + day) == ""                     # one bad night is only a bad night
+    say = mi.watch("code-fail", t + 2 * day)
+    assert "2 days" in say and "still works" in say and "./securax update" in say
+    assert mi.watch("code-fail", t + 3 * day)                                                         # it did not reach the phone: tried again
+    mi.watch("code-told", t + 3 * day)
+    assert mi.watch("code-fail", t + 4 * day) == "" and mi.watch("code-fail", t + 11 * day)            # then once a week
+    assert "again" in mi.watch("code-ok", t + 12 * day)
+    mi.watch("code-told", t + 12 * day)
+    assert mi.watch("code-ok", t + 13 * day) == "" and mi.watch("code-fail", t + 14 * day) == ""       # over: it starts from nothing
+    assert mi.watch("tests-fail", t) == "" and "passed its tests" in mi.watch("tests-fail", t + 2 * day)   # each is counted on its own
+    (tmp_path / "update-watch.json").write_text("not json")
+    assert mi.watch("code-fail", t) == "" and mi.watch("nonsense") == "" and mi.watch("code-ok", t) == ""
+
+
+def test_the_nightly_update_watches_and_nothing_it_does_depends_on_it():
+    up = CLI[CLI.index("# --auto (the nightly routine)"):CLI.index("Updating SecuRAX safely (backup")]
+    assert up.count("watch_upd code fail") == 2 and up.count("watch_upd code ok") == 2 and "watch_upd tests fail" in up and "watch_upd tests ok" in up
+    fn = up[up.index("watch_upd(){"):up.index("return 0; }") + 11]
+    assert '[ "$AUTO" = 1 ] || return 0' in fn and "exit" not in fn and "timeout" in fn
+    import subprocess
+    # whatever goes wrong inside it (no python, no phone), the update goes on, under the CLI's own strict mode
+    out = subprocess.run(["bash", "-c", "set -euo pipefail; AUTO=1; ROOT=/nowhere; C(){ :; }; " + fn + "\nwatch_upd code fail; watch_upd tests ok; echo on"], capture_output=True, text=True, timeout=60)
+    assert out.stdout.strip() == "on", out.stderr
