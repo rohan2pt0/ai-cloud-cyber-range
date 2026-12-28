@@ -1,0 +1,1 @@
+**The front door gets and renews its own certificate.** `./securax door on` followed by your name starts it under that name, for this machine only; once its one port is opened it fetches its certificate by itself and renews it for ever, an update keeps it patched, and your phone is told if a renewal ever stops (doc 140).

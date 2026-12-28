@@ -38,6 +38,7 @@ volumes:
   n8n:          # n8n automation workflows & credentials
   estatesync:   # sovereign cross-device life-OS state (SQLite, your box only)
   frontdoor:    # the own front door: public halves of the owner's passkeys, who is signed in (hashes)
+  doorcertificate: # the door's own certificate and its key, renewed by the door itself; lost, it simply gets a new one
   passwords:    # the password manager (Vaultwarden): your vault, encrypted on your devices before it is stored
   gatewaystate: # the gateway's AI allowance ledger (tokens spent per caller today / this month)
 
@@ -482,8 +483,13 @@ services:
     environment:
       DOOR_HOST: ${DOOR_HOST:-door.invalid}
       NGINX_ENVSUBST_FILTER: "^DOOR_HOST$$"
+      DOOR_ACME: ${DOOR_ACME:-off}                 # on: it gets its own certificate and renews it, over this same port
+      DOOR_ACME_URL: ${DOOR_ACME_URL:-}            # empty: Let's Encrypt; a rehearsal names its own authority
+      DOOR_ACME_CA: ${DOOR_ACME_CA:-}
     volumes:
       - ./front-door.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./door-edge/40-own-certificate.sh:/docker-entrypoint.d/40-own-certificate.sh:ro
+      - doorcertificate:/var/lib/door-certificate
       - ${DOOR_TLS_DIR:-../../vault/door-tls}:/etc/door:ro
     ports:
       - "127.0.0.1:9445:9445"                      # this machine only, and no setting changes that: opening it is a change to this file

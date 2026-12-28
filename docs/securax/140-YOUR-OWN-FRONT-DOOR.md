@@ -1,7 +1,7 @@
 # 140 · Your own front door
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
-> **Status: 🟡 Partly built.** Built, and proven on the real server under its real name with a real certificate, reached privately. Not opened to the internet: that needs the owner's yes and a certificate that renews itself. [What the lights mean](../index.md#the-status-lights)
+> **Status: 🟡 Partly built.** Built, and proven on the real server under its real name with a real certificate, reached privately. Its certificate now arrives and renews by itself (rehearsed against Let's Encrypt's own test authority). Not opened to the internet: that needs the owner's yes. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
 **What it is for.** Today a phone reaches your machine through a private network, which needs an app on every device and one company's
@@ -34,10 +34,13 @@ To add another device, open the door's page on one you already use and tap **Add
 
 ## Opening it to the internet
 
-This is not switched on, and no command does it yet. It needs three things from you, decided on purpose:
+This is not switched on, and no command does it. It needs two things from you, decided on purpose:
 1. A name (a domain) that does not point back to you, if that matters to you.
-2. A certificate for that name.
-3. Your yes to open one port on the server.
+2. Your yes to open one port on the server.
+
+`./securax door on` followed by your name starts the door under that name, still for this machine only. Once its port is open it gets a
+certificate by itself, over that same port, and renews it for ever: no second port, no password for the domain on the server, no date to
+remember. If a renewal ever stops, your phone is told about a week before the certificate ends. `./securax door status` says how long is left.
 
 A passkey belongs to one exact name, so choose the name once: changing it means adding each device again.
 
@@ -50,4 +53,5 @@ the private network would keep working.
 - `apps/front-door/tests/test_front_door.py`: a made-up passkey with real cryptography, and every way round it.
 - `apps/front-door/tests/test_door_web_server.py`: the real web server, path by path.
 - The sandbox journey `front_door`: a virtual owner, a virtual tablet and a virtual stranger in real browsers, from the first link to a lost device.
+- `python3 sandbox/door_rehearsal.py`: the real web server gets and renews a certificate from Let's Encrypt's own test authority, in under a minute.
 - The threat model is `front-door` in `governance/threat-models.json`.

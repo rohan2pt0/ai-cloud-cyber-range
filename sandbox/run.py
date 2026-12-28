@@ -2525,6 +2525,7 @@ def j_studio(sb: H.Sandbox, c: Checks):
 @journey("front_door", "Your own front door (doc 140), the real containers and virtual people: a stranger sees only the door, an owner's phone and then a tablet are added with a passkey and fill themselves with the same data, nothing private opens, and a lost device is shut out at once")
 def j_front_door(sb: H.Sandbox, c: Checks):
     import door_people
+    import door_rehearsal
     from playwright.sync_api import sync_playwright
     sb.down()
     if not _start(sb, c, SYNC_TOKENS="door-sbx-token"):
@@ -2546,6 +2547,8 @@ def j_front_door(sb: H.Sandbox, c: Checks):
                 for ok, what, detail in door_people.walk(b, url, link, H.shot):
                     c.ok(ok, what, detail)
                 b.close()
+        for ok, what, detail in door_rehearsal.walk():
+            c.ok(ok, "rehearsal: " + what, detail)
     finally:
         sb.compose("--profile", "door", "rm", "-sf", "door-edge", "front-door")
 
