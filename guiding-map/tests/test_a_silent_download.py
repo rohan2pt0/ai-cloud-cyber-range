@@ -13,7 +13,12 @@ GM = pathlib.Path(__file__).resolve().parents[1]
 sync_api = pytest.importorskip("playwright.sync_api")
 
 
-@pytest.mark.parametrize(("silent", "half"), [("/hub.html", False), ("/hub.html", True), ("/build.json", False)])
+STUCK = b"""{ const put = Cache.prototype.put; let once = 0;
+Cache.prototype.put = function (u, r) { return String(u).endsWith("hub.html") && !once++ ? new Promise(() => {}) : put.call(this, u, r); }; }
+"""
+
+
+@pytest.mark.parametrize(("silent", "half"), [("/hub.html", False), ("/hub.html", True), ("/build.json", False), ("saving", False)])
 def test_the_app_is_ready_for_no_signal_all_the_same(silent, half):
     end, asked = threading.Event(), []
 
@@ -26,6 +31,15 @@ def test_the_app_is_ready_for_no_signal_all_the_same(silent, half):
 
         def do_GET(self):  # noqa: N802
             path = self.path.split("?")[0]
+            if silent == "saving" and path == "/sw.js":         # the file arrives, and saving it on the device never ends: the first time only
+                asked.append(path)
+                body = STUCK + (GM / "sw.js").read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/javascript")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if path == silent and not asked:
                 asked.append(path)
                 if half:                                    # it begins, and then nothing more comes

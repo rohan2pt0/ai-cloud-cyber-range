@@ -70,6 +70,7 @@ self.addEventListener("message", e => {
   const m = e.data || {}, port = e.ports && e.ports[0];
   if (m.type === "gm-sealed") e.waitUntil(note("sealed", !!m.on).catch(() => {}));   // what a notification may say on this device
   if (!port) return;
+  if (m.type === "gm-where") port.postMessage(at);
   if (m.type === "gm-due") e.waitUntil(published().then(p => due(p.b, p.now)).catch(() => true).then(ok => port.postMessage(ok)));
   // The page says this version did not start. If the one before it is still here, it opens instead, until a newer one is published.
   if (m.type === "gm-bad-boot") e.waitUntil((async () => {
@@ -88,18 +89,28 @@ async function ours(res) {
 }
 // A download that goes silent (a phone that moves from Wi-Fi to mobile data) never ends by itself, and one of them kept the whole app from being
 // ready for no signal (2026-12-28). So each may be silent for 15 seconds at most, however long it takes in all, and is then asked for once more.
+// Saving it can go silent too: then the wait ends as well, and the second try does not hand over a running stream but the whole file.
+let at = "start";   // what this worker is doing, for whoever asks why it is not ready (gm-where)
 function fetched(u, init, keep) {
   if (typeof AbortController === "undefined") return fetch(new Request(u, init)).then(res => keep(res, copy => copy));   // an older browser: as it was
-  const once = () => {
-    const stop = new AbortController(); let t = 0;
-    const heard = () => { clearTimeout(t); t = setTimeout(() => stop.abort(), 15000); };
-    heard();
-    return fetch(new Request(u, init), { signal: stop.signal }).then(res => { heard(); return keep(res, copy => {
-      if (!copy.body || !copy.body.pipeThrough || typeof TransformStream === "undefined") return copy;
-      return new Response(copy.body.pipeThrough(new TransformStream({ transform(part, out) { heard(); out.enqueue(part); } })), { status: copy.status, statusText: copy.statusText, headers: copy.headers });
-    }); }).finally(() => clearTimeout(t));
+  const once = whole => {
+    const stop = new AbortController(); let t = 0, quit; const silent = new Promise((_, no) => { quit = no; });
+    const heard = () => { clearTimeout(t); t = setTimeout(() => { stop.abort(); quit(new Error("silent")); }, 15000); };
+    heard(); at = (whole ? "again " : "") + u;
+    const job = fetch(new Request(u, init), { signal: stop.signal }).then(async res => {
+      heard();
+      if (whole && res.body && res.body.getReader) {
+        const parts = [], r = res.clone().body.getReader(); for (;;) { const x = await r.read(); if (x.done) break; heard(); parts.push(x.value); }
+        const all = new Blob(parts); at = "saving " + u; heard(); return keep(res, copy => new Response(all, { status: copy.status, statusText: copy.statusText, headers: copy.headers }));
+      }
+      return keep(res, copy => {
+        if (!copy.body || !copy.body.pipeThrough || typeof TransformStream === "undefined") return copy;
+        return new Response(copy.body.pipeThrough(new TransformStream({ transform(part, out) { heard(); out.enqueue(part); }, flush() { at = "saving " + u; } })), { status: copy.status, statusText: copy.statusText, headers: copy.headers });
+      });
+    });
+    return Promise.race([job, silent]).finally(() => clearTimeout(t));
   };
-  return once().catch(once);
+  return once(false).catch(() => once(true));
 }
 async function store(c, files) {
   const now = await names(c);
@@ -135,7 +146,7 @@ self.addEventListener("install", e => {
         .then(all => [...new Set(all.flat().map(q => q.url).filter(u => /\/i18n\/more\/[a-z]{2}\.json$/.test(u)))]
           .reduce((before, u) => before.then(() => fetch(u, { credentials: "same-origin" }).then(res => { if (cacheable(res)) return c.put(u, res); }).catch(() => {})), Promise.resolve()))
         .catch(() => {})
-    ).then(() => self.skipWaiting())
+    ).then(() => { at = "installed"; return self.skipWaiting(); })
   );
 });
 

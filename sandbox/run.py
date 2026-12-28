@@ -37,7 +37,8 @@ def _worker_state(page) -> str:
         return page.evaluate("""async () => { const r = await navigator.serviceWorker.getRegistration(), k = await caches.keys(), out = [];
           for (const n of k) out.push(n + ":" + (await (await caches.open(n)).keys()).map(q => new URL(q.url).pathname).join(","));
           const t = async u => { const a = performance.now(); try { const x = await fetch(u, {cache: "no-store", signal: AbortSignal.timeout(8000)}); return u + "=" + x.status + "/" + Math.round(performance.now() - a) + "ms"; } catch (e) { return u + "=" + e.name; } };
-          return JSON.stringify({ worker: r ? (r.installing ? "installing" : r.waiting ? "waiting" : r.active ? "active" : "none left") : "never registered", kept: out, asks: [await t("sw.js"), await t("build.json"), await t("kept.json")] }); }""")
+          const w = r && (r.installing || r.waiting || r.active), at = !w ? "" : await new Promise(y => { const c = new MessageChannel(); c.port1.onmessage = e => y(e.data); setTimeout(() => y("no answer"), 4000); w.postMessage({ type: "gm-where" }, [c.port2]); });
+          return JSON.stringify({ at, worker: r ? (r.installing ? "installing" : r.waiting ? "waiting" : r.active ? "active" : "none left") : "never registered", kept: out, asks: [await t("sw.js"), await t("build.json"), await t("kept.json")] }); }""")
     except Exception as e:  # noqa: BLE001 - a note about a failure, never one of its own
         return str(e)[:200]
 
