@@ -2,6 +2,48 @@
   "about": "Deferred asks (governance/backlog.py, doc 103): anything the owner asked for that was not finished in the session that heard it, in our own words, with a due date and the next step. A session can end at any time; this file is in git, so the next session, the weekly backlog issue and ./securax backlog all see it. Close an item by setting state to done and naming where it was finished. Replanned 2026-11-24 (docs/specs/queue-plan-2026-11.md): rre is risk x reach / effort (1-5 each), gate pins a hard gate first, needs owner marks an ask only the owner can finish, and horizon (2027-Q1, 2027-Q2, later) replaces a day date, with due set to that period's last day. Never put personal data, employer or bank names, or pasted document text here: the repository is public.",
   "items": [
     {
+      "id": "one-name",
+      "ask": "A first-time tester could not tell SecuRAX from Guiding Map: the address says one, the app and the film the other. Use one name",
+      "added": "2026-12-28",
+      "due": "2027-01-10",
+      "state": "open",
+      "next": "the owner chooses the name; then the app title, the manifest, the opening scene, the film's words and the site change together in one PR",
+      "rre": [
+        4,
+        5,
+        3
+      ],
+      "horizon": "2027-Q1"
+    },
+    {
+      "id": "each-member-own-app",
+      "ask": "First-time tester: add your family, and each member manages their own goals and money",
+      "added": "2026-12-28",
+      "due": "2027-02-15",
+      "state": "open",
+      "next": "strong tier: today one profile holds the family. A space for each person, private by default, with a shared part they choose; the sync service already keeps users apart; threat model first",
+      "rre": [
+        4,
+        4,
+        4
+      ],
+      "horizon": "2027-Q1"
+    },
+    {
+      "id": "first-steps-film",
+      "ask": "First-time tester: the film is lovely but shows nothing of how to begin",
+      "added": "2026-12-28",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "a silent 30 to 40 second clip: open, answer, add the family, first goal; offered on the first screen, never forced",
+      "rre": [
+        3,
+        5,
+        2
+      ],
+      "horizon": "2027-Q1"
+    },
+    {
       "id": "own-front-door",
       "ask": "Owner 2026-12-28: installing the private-network app on every device is a pain, and it is a single point of failure; something built in and sovereign, just in case",
       "added": "2026-12-28",

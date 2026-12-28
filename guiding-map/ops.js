@@ -13538,7 +13538,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var btn = function (c, f, t) { return '<button type="button" class="' + c + '" data-gm="' + f + '">' + t + '</button>'; }, p = function (t) { return '<div class="gm-mine-p">' + t + '</div>'; };
     var head = function (t) { return '<div class="gm-mine-card gm-mine-one"><div class="gm-mine-l gm-mine-h" tabindex="-1">' + t + '</div>'; }, foot = '<div class="gm-mine-foot">';
     if (v === "ask") return head("Do you already use SecuRAX on another device?")
-      + '<div class="gm-mine-btns yn">' + btn("", "gmFromYes", "Yes, bring it here") + btn("", "gmFromNo", "No, I\u2019m new") + '</div></div>';
+      + '<div class="gm-mine-btns yn">' + btn("", "gmFromYes", "Yes, bring it here") + btn("", "gmFromNo", "No, I\u2019m new") + '</div>'
+      + p("New here? SecuRAX helps you run your family\u2019s goals, money, health and safety from one place. What you type stays on this device until you choose to sync it, share it or ask an AI.") + '</div>';
+    if (v === "family") return head("Add your family") + p("Names and birth dates only. Then school, vaccines, schemes and important dates fit each person.")
+      + foot + btn("gm-mine-done", "gmFromFamily", "Add them now") + btn("gm-mine-skip", "gmFromLater", "Later") + '</div></div>';
     if (v === "ms") return head("One step left") + p("Sign in with the Microsoft account your other device uses. Your data then arrives by itself.")
       + foot + btn("gm-mine-done", "gmFromMs", "Sign in with Microsoft") + btn("gm-mine-skip", "gmFromLater", "Later") + '</div></div>';
     if (v === "wait") {
@@ -13571,6 +13574,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmFromYes = function () { _fromBox = false; _fromSay = ""; fromGo("paste"); };
   window.gmFromNo = function () { fromGo("no"); };
   window.gmFromBack = function () { if (G("gm_mine_done", false) || cfg()) return fromClose(); fromGo(""); };
+  window.gmFromFamily = function () {   // straight to the family part of the form, not its first of 25 questions
+    fromClose(); if (!window.editProfile) return; editProfile();
+    var el = mineFacts().partner === true && !(window.P || {}).pname ? document.getElementById("w_pname") : document.querySelector("#kidList + .btn-add");
+    if (el && window.gmOneShow) window.gmOneShow(el);
+  };
   window.gmFromLater = function () { fromClose(); };
   window.gmFromMs = function () { fromClose(); gmMsConnect(); };
   window.gmFromAgain = function () { fromWait(); gmSyncInit(true); };
@@ -13628,7 +13636,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     S_("gm_facts", f);
     var qi = MINE_QS.map(function (q) { return q[0]; }).indexOf(key);
     if (!G("gm_mine_done", false) && qi >= 0) {
-      if (qi === MINE_QS.length - 1) { window.gmMineFinish(); return; }
+      if (qi === MINE_QS.length - 1) {
+        window.gmMineFinish(); var P = window.P || {};   // every question answered, there is a family, and the profile holds none: the one next step
+        if (G("gm_mine_done", false) && ((f.kids === true && !(P.kids || []).length) || (f.partner === true && !P.pname))) { var gt = document.getElementById("gmToast"); if (gt) gt.parentNode.removeChild(gt); fromGo("family"); }   // the message would cover the button
+        return;
+      }
       _mineAt = qi + 2;
     }
     window.gmMineSheet();
@@ -20819,7 +20831,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     life: "life map profile purpose ikigai", breaks: "breaks rest travel holiday", career: "career work job business income",
     prop: "home house rent property real estate", ops: "settings export backup lock theme", map: "map overview dashboard",
     book: "playbook book", all: "pillars areas", score: "scorecard score", plan: "plan plans roadmap", growth: "growth net worth saving",
-    money: "budget spend income savings loan emi tax insurance", risk: "shield insurance protect emergency safety", okr: "goals objectives key results",
+    money: "budget spend income savings loan emi tax insurance assets liabilities net worth what i own owe", risk: "shield insurance protect emergency safety", okr: "goals objectives key results",
     wheel: "wheel balance areas", commit: "commit commitments promise", cal: "health doctor check-up calendar", kids: "children school kids", arch: "archive old past"
   };
   var FALLBACK_SCREENS = ["today", "money", "prop", "okr"];   // the four a newcomer is likeliest to need, when there is no use to learn from yet
@@ -20883,6 +20895,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Backup phrase", "The words that open your backups on a new phone", "gmBkShow", "password key code backup phrase recovery");
       act("Log a spend", "Amount, kind, done", "gmSpendQuick", "expense spent spending paid bought money cost record");
       act("Rest and sounds", "Rain, sea or a fan to sleep or focus, and a spoken body scan", "gmRest", "white noise sleep sound rain sea fan yoga nidra nsdr body scan relax calm anxiety grounding meditation neend");
+      act("Family checklist", "IDs, schemes, vaccines and pensions, for each person", "gmVitalOpen", "aadhaar pan senior citizen scheme pension jeevan pramaan life certificate vaccine vaccination polio baby child sukanya ssy ppf cibil credit score nominee doctor ca lawyer parents family member");
+      act("Add or change your family", "Partner, children and their birth dates", "editProfile", "family member partner wife husband child kids son daughter onboard add profile");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list");
       act("Review my week", "What worked, what slipped, one small change", "gmWeekOpen", "weekly review week reflect sunday summary retrospective");
@@ -22088,6 +22102,31 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       label: "Aadhaar: mobile linked, fingerprints locked",
       why: "A stolen Aadhaar fingerprint can empty a bank account through a cash point; locking it is free and you can unlock it for a minute when needed.",
       action: "Link the mobile at an Aadhaar centre, then lock fingerprints on myaadhaar.uidai.gov.in or the mAadhaar app." },
+    // The items below marked 2026-12-28 came from a first-time tester. A dated offer (till) leaves the list by itself when it ends.
+    { id: "aadhaar-mail", kind: "todo", risk: 84, effort: 1, src: "uidai-mail", till: "2026-12-31", who: function (m) { return m.age >= 18; },
+      label: "Aadhaar: add your e-mail, free until 31 December",
+      why: "Reports say it costs \u20b975 again from 1 January. With an e-mail on it, you hear when your Aadhaar is used.",
+      action: "In UIDAI\u2019s own Aadhaar app: update the e-mail. No visit needed." },
+    { id: "advisers", kind: "todo", risk: 50, effort: 2, reach: 2, src: "advisers", who: function (m) { return m.role === "me"; },
+      label: "Three people to call: a family doctor, a CA and a lawyer",
+      why: "On a bad day there is no time to choose one. Someone who already knows your family answers faster and better.",
+      action: "Choose one of each, meet them once, and save their numbers where your family can find them." },
+    { id: "credit", kind: "todo", yearly: true, risk: 48, effort: 1, src: "cibil", who: function (m) { return m.role === "me" || m.role === "partner"; },
+      label: "Credit report: read the free one, once a year",
+      why: "It shows a loan taken in your name by someone else, and mistakes that make your own loans dearer.",
+      action: "One full report a year is free from each credit bureau. For CIBIL, use the free option on cibil.com. Looking at your own report does not lower the score." },
+    { id: "vaccines", kind: "todo", yearly: true, risk: 78, effort: 1, src: "uip", who: function (m) { return m.role === "kid" && m.age < 17; },
+      label: "Vaccines up to date, polio included",
+      why: "A missed dose can usually be caught up. The national programme\u2019s vaccines are free at government centres.",
+      action: "Check the vaccine card with the child\u2019s doctor or at a health centre, and keep a photo of it." },
+    { id: "jeevan", kind: "option", yearly: true, risk: 90, effort: 1, src: "jeevan", who: function (m) { return m.age >= 60 && m.role !== "help"; },
+      label: "Life certificate (Jeevan Pramaan), if they draw a pension",
+      why: "Without it a government pension can pause until it is given.",
+      action: function (m) { return (m.age >= 80 ? "Every year from 1 October to 30 November." : "Every year in November (from 1 October at 80).") + " By face on a phone with the Jeevan Pramaan app, or at the bank. An EPFO pension counts 12 months from the last one."; } },
+    { id: "ppf-child", kind: "option", risk: 22, effort: 2, src: "ppf", who: function (m) { return m.role === "kid" && m.age < 18; },
+      label: "PPF in the child\u2019s name",
+      why: "A government savings account a parent can open for a son or a daughter; it runs 15 years. Your own and the child\u2019s share one yearly limit.",
+      action: "Open it at a post office or an authorised bank." },
     { id: "pan", kind: "todo", risk: 70, effort: 1, src: "pan-aadhaar", who: function (m) { return m.age >= 18; },
       label: "PAN linked to Aadhaar",
       why: "An unlinked PAN stops working: tax is then cut at a higher rate from interest, rent and pay, and refunds stop.",
@@ -22198,7 +22237,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var region = p.region === "global" ? "global" : "local";
     var ms = members(p, t), all = [];
     ms.forEach(function (m) {
-      m.items = region === "global" ? [] : ITEMS.filter(function (it) { return it.who(m, c); }).map(function (it) {
+      m.items = region === "global" ? [] : ITEMS.filter(function (it) { return it.who(m, c) && !(it.till && t > new Date(it.till + "T23:59:59")); }).map(function (it) {
         var score = Math.round(it.risk * (it.reach || 1) / it.effort);   // reach: how many people one done item protects
         var key = m.key + "|" + it.id, done = typeof st[key] === "string" && /^\d{4}-\d{2}-\d{2}$/.test(st[key]);
         if (it.yearly && done) done = (t - new Date(st[key])) < 365 * 864e5;   // the yearly search comes back after a year
@@ -23252,7 +23291,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     p.appendChild(row);
     if (!editing) {
       var n = document.createElement("div"); n.style.cssText = "font-size:14px;color:var(--muted)";
-      n.textContent = (i + 1) + " of " + all.length + ". Leave any blank."; p.appendChild(n);
+      n.textContent = (el.closest(".kid-row") ? "Child " + (+el.closest(".kid-row").id.slice(1) + 1) + ". " : "") + (i + 1) + " of " + all.length + ". Leave any blank."; p.appendChild(n);
     }
     only(keep);
     if (el.tagName === "INPUT") try { el.focus({ preventScroll: true }); } catch (e) {}
