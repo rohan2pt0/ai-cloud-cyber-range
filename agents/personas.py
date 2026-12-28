@@ -2,7 +2,7 @@
 """Agents army — a roster of specialist advisors, stealth until you summon one.
 
 Each agent is a role-specialised wrapper around the SAME anti-hallucination contract the
-Guiding Map's assistant uses (assistant/enhance.py), plus a hard rule that it gives a
+SecuRAX app's assistant uses (assistant/enhance.py), plus a hard rule that it gives a
 *first-draft* opinion to prepare you — never the final word. You take the first advice from
 the agent (fast, free, grounded in globally accepted standards), then a second and final
 advice from a real licensed professional. 80/20: the agent gets you 80% of the way for 0 cost.

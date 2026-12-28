@@ -5,7 +5,7 @@
 <!-- status:end -->
 
 Paste this whole file to a helper (DeepSeek, another model, a contractor). It is enough to propose changes that fit.
-**Do not paste:** `local/compose/.env`, backups, `vault/`, Guiding Map exports or anything personal. The repository
+**Do not paste:** `local/compose/.env`, backups, `vault/`, SecuRAX app exports or anything personal. The repository
 is public; this file contains no secrets.
 
 ## 1. What it is
@@ -14,7 +14,7 @@ A **sovereign, laptop-first AI and security estate**: one CLI (`./securax`, bash
 Built for people and firms who handle sensitive data, India first. It has three parts:
 1. a guarded AI gateway and model router;
 2. Chat, private document Q&A and automation;
-3. a personal "life OS" PWA (Guiding Map).
+3. a personal "life OS" PWA (SecuRAX app).
 
 It grows from one laptop to multi-tenant Kubernetes through dormant, code-defined lifecycle stages.
 
@@ -90,7 +90,7 @@ Open WebUI / PWA / OpenCode / scripts
 - daily-backup, code-mirror, continuity-drill, knowledge-inbox;
 - monthly-review, quarterly-checkin.
 
-## 6. Guiding Map (the life-OS PWA)
+## 6. SecuRAX app (the life-OS PWA)
 
 - **Build:** a single offline file. `guiding-map/ops.js` is inlined into `index.html` by `node guiding-map/build.js`; there is a service worker.
 - **Storage:** data lives in `localStorage` on the device and syncs through estate-sync.

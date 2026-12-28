@@ -35,7 +35,7 @@ and stay swappable. The one rule that keeps everything compatible:
 | Policy | **policy-as-code (OPA/Rego, Kyverno)** | one way to express/enforce rules everywhere |
 
 ## Layer-by-layer map (image → SecuRAX today → end-state)
-**1. Experience & Channels** — *today:* Guiding Map PWA (the cockpit), MCP clients, CLI, APIs. *end-state:* + voice/multimodal agents, partner APIs, batch/data consumers. *interface:* PWA/OpenAPI/MCP.
+**1. Experience & Channels** — *today:* SecuRAX app PWA (the cockpit), MCP clients, CLI, APIs. *end-state:* + voice/multimodal agents, partner APIs, batch/data consumers. *interface:* PWA/OpenAPI/MCP.
 
 **2. Edge, Connectivity & Traffic** — *today:* local nginx + the guardrail gateway; **Tailscale** (zero-trust mesh) as the private edge. *end-state:* DNS/CDN/WAF + API gateway, load balancers, rate limiting, 5G/MEC far/near edge for local inference. *interface:* HTTP + WireGuard; WAF/API-gateway OpenAPI.
 
@@ -74,7 +74,7 @@ and you plug into the end-state with no rework.
 | **Bulkheads** | per-service `mem_limit`/`cpus` in compose | pool/quota isolation so one tenant/workload can't starve others |
 | **Backpressure & rate limiting** | gateway `RATE_LIMIT_PER_MIN`; research agent step/page budgets | queue depth limits + load-shedding at the API gateway |
 | **Circuit breakers & retry budgets** | fail-closed on upstream error | breakers + jittered retries with a **retry budget** (no retry storms) |
-| **Graceful degradation** | Guiding Map works offline; "AI warming up" status; local-first fallback | cached/last-known-good responses; read-only mode under partial outage |
+| **Graceful degradation** | SecuRAX app works offline; "AI warming up" status; local-first fallback | cached/last-known-good responses; read-only mode under partial outage |
 | **Idempotency & quorum/fencing** | estate-sync per-key timestamp merge (safe re-push) | idempotency keys on writes; quorum + fencing tokens for leader actions |
 
 ### 7c. Trust, crypto & workload identity (PKI)

@@ -3,11 +3,11 @@
 
     ./securax lifeos import keep [FILE]   a Google Takeout export of Keep (the .zip, or its folder). No file: the newest
                                           takeout-*.zip in Downloads, Documents or Desktop (the Windows ones too)
-    ./securax lifeos status               how many imported notes are waiting for the Guiding Map to pick them up
+    ./securax lifeos status               how many imported notes are waiting for the SecuRAX app to pick them up
 
 Google Keep has no API for personal accounts, so the way out is Google Takeout (takeout.google.com > Keep > Export). Each unticked
 checklist line becomes an action to decide (its note's title becomes the area); each plain note becomes a note; ticked lines and
-notes in the bin are left out. The result goes to portal/inbox-import.json, which the Guiding Map merges into the Inbox the next time
+notes in the bin are left out. The result goes to portal/inbox-import.json, which the SecuRAX app merges into the Inbox the next time
 it opens (each note once, by id). That file stays on this machine (git-ignored). Standard library only.
 """
 from __future__ import annotations
@@ -85,7 +85,7 @@ def write(items: list[dict], out: pathlib.Path = OUT) -> tuple[int, int]:
     have = {x["id"] for x in old}
     new = [x for x in items if x["id"] not in have]
     out.parent.mkdir(parents=True, exist_ok=True)
-    whole.update({"about": "Notes waiting for the Guiding Map Inbox (./securax lifeos). Private: never committed.", "items": old + new})
+    whole.update({"about": "Notes waiting for the SecuRAX app Inbox (./securax lifeos). Private: never committed.", "items": old + new})
     out.write_text(json.dumps(whole, ensure_ascii=False, indent=1), "utf-8")        # other keys (such as "resolved") stay
     try:
         out.chmod(0o600)
@@ -116,14 +116,14 @@ def main(argv: list[str] | None = None) -> int:
         added, total = write(items)
         acts = sum(1 for x in items if x["kind"] == "action")
         print(f"✔ {len(items)} from Keep ({acts} unticked list lines as actions to decide, {len(items) - acts} notes); {added} new.")
-        print("  Open the Guiding Map: they appear in the Inbox, where each one gets a next step and a date (or stays a note).")
+        print("  Open the SecuRAX app: they appear in the Inbox, where each one gets a next step and a date (or stays a note).")
         return 0
     if argv[:1] == ["status"]:
         try:
             n = len(json.loads(OUT.read_text("utf-8")).get("items", []))
         except (OSError, ValueError):
             n = 0
-        print(f"{n} imported note(s) waiting in {OUT.relative_to(ROOT)} (the Guiding Map takes each one once).")
+        print(f"{n} imported note(s) waiting in {OUT.relative_to(ROOT)} (the SecuRAX app takes each one once).")
         return 0
     print(__doc__)
     return 2

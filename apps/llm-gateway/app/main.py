@@ -104,7 +104,7 @@ def _product_version() -> str:
 SECURAX_VERSION = _product_version()
 app = FastAPI(title="AI Guardrail Gateway", version="1.0.0")
 
-# Allow the local Guiding Map PWA (and other localhost pages) to call the gateway from the
+# Allow the local SecuRAX app PWA (and other localhost pages) to call the gateway from the
 # browser. Scoped to localhost/127.0.0.1 on any port only — never a public origin.
 if os.getenv("ALLOW_LOCAL_CORS", "1") == "1":
     import re as _re

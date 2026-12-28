@@ -31,7 +31,7 @@ window.SECURAX = {
     { id: "P3", name: "SENTINEL Command Center", theme: "The brain",
       desc: "Hybrid local+cloud LLM, data-tier router, automation, knowledge base.",
       seed: "apps/llm-gateway/ + Ollama + n8n + Obsidian (roadmap)", status: "built" },
-    { id: "P4", name: "Guiding Map / Life-OS", theme: "The human layer",
+    { id: "P4", name: "SecuRAX app / Life-OS", theme: "The human layer",
       desc: "Personal & family operating system, continuity, OPSEC, finance.",
       seed: "personal-rnd/ + Guiding-Map PWA", status: "built" },
     { id: "P5", name: "Governance, Risk & Compliance", theme: "The proof",

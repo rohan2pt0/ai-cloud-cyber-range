@@ -36,7 +36,7 @@ Everything after this point is optional depth.
 >
 > **One front door:** you no longer juggle `:3000`, `:3001`, `:5678`. The **Command Center**
 > (`http://localhost:8088/hub.html` — also reachable as `/hub`, opened for you) has a clickable
-> card for every app with a live up/down dot, and the Guiding Map's **◆ All Apps** header button
+> card for every app with a live up/down dot, and the SecuRAX app's **◆ All Apps** header button
 > links straight to it.
 
 ---
@@ -110,7 +110,7 @@ opens, and the **Ask** tab shows a live *"AI is ready / warming up / off"* statu
 ### What you now have
 | Service | URL | For |
 |---|---|---|
-| **Guiding Map (home)** | http://localhost:8088 | your daily cockpit / life-OS |
+| **SecuRAX app (home)** | http://localhost:8088 | your daily cockpit / life-OS |
 | Unified chat (guarded) | http://localhost:3000 | ChatGPT/Claude-style, local+cloud via the rails |
 | Private document chat (RAG) | http://localhost:3001 | chat with your PDFs/docs, never leaves the box |
 | Automation (n8n) | http://localhost:5678 | morning brief, triage, workflows |
@@ -124,7 +124,7 @@ opens, and the **Ask** tab shows a live *"AI is ready / warming up / off"* statu
 2. **On the phone/iPad (same Wi-Fi)** open `http://<your-laptop-IP>:8088`
    (find the IP: `hostname -I` on Linux/WSL, `ipconfig` on Windows).
 3. **Install it like an app:** browser menu → **Add to Home screen** (iPhone/iPad: Share → Add to Home Screen).
-4. **Sync all devices:** in the Guiding Map → **Ops → Cross-device sync**, paste the **same sync token**
+4. **Sync all devices:** in the SecuRAX app → **Ops → Cross-device sync**, paste the **same sync token**
    on every device (the one `./securax setup` generated, from `local/compose/.env` → `SYNC_TOKENS`).
    Your data stays on your own box — nothing goes to a third party.
 
@@ -137,7 +137,7 @@ opens, and the **Ask** tab shows a live *"AI is ready / warming up / off"* statu
 ## 5. Stop, update, back up
 - **Stop (free RAM):** Windows → `STOP-Windows.bat`; Mac/Linux → `./securax down`
 - **Update to the latest:** `git pull` then start again (Docker reuses what hasn't changed).
-- **Your data:** the Guiding Map stores everything in your browser (localStorage) on this device.
+- **Your data:** the SecuRAX app stores everything in your browser (localStorage) on this device.
   Make a backup any time from **Ops → System health → Export backup** (a dated JSON file). That
   export is your real version history and the safety net behind everything.
 - **Pin a known-good version:** `git checkout v0.1.0` (any release tag) to run that exact release.
@@ -148,7 +148,7 @@ opens, and the **Ask** tab shows a live *"AI is ready / warming up / off"* statu
 | Symptom | Fix |
 |---|---|
 | **`START-HERE-Windows.bat: command not found`** | You're in WSL/a Linux terminal. Use `./securax up` there (the `.bat` is only for double-clicking in Windows File Explorer). |
-| **Chat shows "Model not selected" / no models; or an app shows an OLD version after a `git pull`** | The containers weren't recreated — a pull only updates files, not running containers. Run `./securax down && ./securax up` (WSL/Mac/Linux). The Guiding Map tab then self-updates; if an app page is still stale, press **Ctrl+Shift+R** once. |
+| **Chat shows "Model not selected" / no models; or an app shows an OLD version after a `git pull`** | The containers weren't recreated — a pull only updates files, not running containers. Run `./securax down && ./securax up` (WSL/Mac/Linux). The SecuRAX app tab then self-updates; if an app page is still stale, press **Ctrl+Shift+R** once. |
 | **"model qwen2.5:1.5b not found" (Private Docs / local chat)** | The local model is still downloading (first run, ~1 GB). Wait for it, or add a free Gemini key (`./securax up` asks for one) so Chat works instantly while it finishes. |
 | `docker` / "cannot connect" errors | Docker isn't running. Docker Desktop: start it, wait for the green whale, retry. Docker Engine inside Ubuntu: `sudo service docker start`, retry. |
 | "port is already allocated" | Another app uses 8088/8080/3000/5678 — stop it, or change the port in `local/compose/docker-compose.yml`. |

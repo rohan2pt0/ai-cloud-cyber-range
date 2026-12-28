@@ -1,7 +1,7 @@
 # 140 · Your own front door
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
-> **Status: 🟡 Partly built.** Built and proven on one machine with virtual devices; not opened to the internet, which needs a name, a certificate and the owner's yes. [What the lights mean](../index.md#the-status-lights)
+> **Status: 🟡 Partly built.** Built, and proven on the real server under its real name with a real certificate, reached privately. Not opened to the internet: that needs the owner's yes and a certificate that renews itself. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
 **What it is for.** Today a phone reaches your machine through a private network, which needs an app on every device and one company's

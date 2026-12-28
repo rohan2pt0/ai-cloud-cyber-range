@@ -1,10 +1,10 @@
-# SecuRAX — The Guiding Map (the life-OS cockpit)
+# The SecuRAX app (the life-OS cockpit)
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
 > **Status: 🟢 Built.** The PWA is tested in a real browser (UI audit: contrast, errors, journeys). [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
-The Guiding Map is the one screen you use every day, and now the **cockpit for the whole
+The SecuRAX app is the one screen you use every day, and now the **cockpit for the whole
 estate**. It began as a standalone, battle-tested life-OS PWA (v13, 69/69 tests green) and has
 been folded into SecuRAX as the human-facing front door — kept local-first, sovereign, and
 offline, with its Cloudflare/Supabase deployment model replaced by estate-native equivalents.
@@ -96,7 +96,7 @@ backstop** — the dated backups are your real version history.
   jsdom suite in CI, served locally, neutral seed.
 - **Phase 2:** re-add the SecuRAX superpowers as cockpit tabs — **Ask** (local LLM via the
   guardrail gateway), **Intel** (Global Intelligence, doc 13), **Guard** (guardrail PII
-  redaction), **Launch** (estate). *(These were in the earlier lightweight Guiding Map and
+  redaction), **Launch** (estate). *(These were in the earlier lightweight SecuRAX app and
   rejoin here as first-class tabs.)*
 - **Phase 3 (done):** the sovereign `estate-sync` endpoint (SQLite, server-side merge,
   fail-closed Bearer auth) + Tailscale, host-agnostic.

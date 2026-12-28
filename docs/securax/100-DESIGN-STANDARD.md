@@ -60,7 +60,7 @@ These are sources of principles, not visual identities to copy. SecuRAX keeps it
 - **Where they come from:** cockpit vital signs that are red or urgent, a core app that stopped answering, the first repair, and the next setup step when nothing else is waiting.
 - **Each one carries** the action, the reason and the evidence, and copies its command in one press.
 
-**Open:** the three apps you came for (Guiding Map, Chat, Cockpit), with live status dots.
+**Open:** the three apps you came for (SecuRAX app, Chat, Cockpit), with live status dots.
 
 **Folded:**
 - System health, as one line: "4 fine · 5 to watch · 2 need you".

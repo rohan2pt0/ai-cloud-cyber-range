@@ -24,7 +24,7 @@
     "id": "backup-nudge",
     "cron": "0 20 * * 0",
     "command": ["./securax", "doctor"],
-    "description": "Sunday 8pm: weekly reminder to export a Guiding Map backup.",
+    "description": "Sunday 8pm: weekly reminder to export a SecuRAX app backup.",
     "enabled": false
   }
 ]

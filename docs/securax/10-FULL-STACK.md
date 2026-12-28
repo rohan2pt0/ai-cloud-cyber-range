@@ -66,7 +66,7 @@ That is the "resource-hungry but switch-off-able, always ready to scale" propert
 ## 5. What runs where (so nothing is a single point of failure)
 | Load | Where | Why |
 |---|---|---|
-| everyday (AI, Guiding Map, automation) | laptop, always-on, capped | low footprint, instant |
+| everyday (AI, SecuRAX app, automation) | laptop, always-on, capped | low footprint, instant |
 | full SOC (Wazuh/MISP/TheHive) | mini-PC/server or cloud VM, on-demand | heavy; run when investigating |
 | multi-tenant / clients | Kubernetes (k3s → EKS/GKE/AKS) | elastic, isolated per tenant |
 | sovereign private cloud | Proxmox → OpenStack | own the metal, own the data |

@@ -74,7 +74,7 @@
       "./securax",
       "doctor"
     ],
-    "description": "Sunday 8pm: weekly reminder to export a Guiding Map backup.",
+    "description": "Sunday 8pm: weekly reminder to export a SecuRAX app backup.",
     "enabled": false,
     "kind": "nudge"
   },
@@ -202,7 +202,7 @@
       "./securax",
       "notify",
       "send",
-      "15 minutes: update this month's KPIs in Guiding Map, check every KRI against its threshold, and turn any red into one To Do task.",
+      "15 minutes: update this month's KPIs in SecuRAX app, check every KRI against its threshold, and turn any red into one To Do task.",
       "--title",
       "Monthly review"
     ],
@@ -217,7 +217,7 @@
       "./securax",
       "notify",
       "send",
-      "Quarterly check-in (about 5 minutes of taps in Guiding Map): grade the quarter, score the wheel, pick up to 3 goals. Then revise the handbook version.",
+      "Quarterly check-in (about 5 minutes of taps in SecuRAX app): grade the quarter, score the wheel, pick up to 3 goals. Then revise the handbook version.",
       "--title",
       "Quarterly check-in"
     ],

@@ -48,7 +48,7 @@ adding safety. Those boxes stay 🔴 **on purpose**, marked *by design*, until a
 
 | Box | Light | Where in SecuRAX | Next step |
 |---|---|---|---|
-| Web (browser) | 🟢 | Guiding Map PWA, Command Center, Chat (Open WebUI) | – |
+| Web (browser) | 🟢 | SecuRAX app PWA, Command Center, Chat (Open WebUI) | – |
 | Mobile (iOS / Android) | 🟡 | The PWA installs on phones over Tailscale (doc 58); no native app | verify on a real phone; family Android app later |
 | Desktop | 🟢 | Browser + `./securax` CLI on Windows (WSL), macOS, Linux | – |
 | APIs & partner channels | 🟡 | OpenAI-compatible gateway API (`/v1`) | API keys per partner (`gateway-auth key add`) |
@@ -208,7 +208,7 @@ adding safety. Those boxes stay 🔴 **on purpose**, marked *by design*, until a
 | MLOps lifecycle (training, feature store) | 🟡 | Autobench measures models; no training | – |
 | Agentic AI controller | 🟡 | Advisors, autobuild; long-term memory via the Twin | – |
 | Feedback & ethical-AI loop | 🟡 | 👍 / 👎 is recorded; nothing learns from it yet | use it to choose the advisor prompts |
-| Business-value observability | 🟡 | Guiding Map KPIs | – |
+| Business-value observability | 🟡 | SecuRAX app KPIs | – |
 | Reinforcement-learning loop | 🔴 | – | – |
 | Distributed edge (5G, MEC, IoT) | 🔴 | – | by design: not needed |
 

@@ -10,7 +10,7 @@ adding its key, and it just shows up. No code, no hand-editing YAML.
 ## How it works (the architecture)
 
 ```
-Chat / Guiding Map / n8n
+Chat / SecuRAX app / n8n
         │  (OpenAI-compatible)
         ▼
    Security Gateway  ──►  LiteLLM router  ──►  OpenAI · Anthropic · DeepSeek · Mistral ·

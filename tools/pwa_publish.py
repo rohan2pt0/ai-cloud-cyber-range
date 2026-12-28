@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Publish the Life OS and Vantage PWAs as static files, so they have a home that is not one machine (doc 130).
 
-The Life OS (the Guiding Map) and Vantage (the CISO edition) are single-page, offline-first apps whose data lives on the device
+The Life OS (the SecuRAX app) and Vantage (the CISO edition) are single-page, offline-first apps whose data lives on the device
 (and in your own encrypted OneDrive copy, doc 72). They only ever needed somewhere to be LOADED from, and that was the laptop:
 when it died, the app stopped. This copies the committed builds into the static site, where GitHub Pages (or any static host:
 Cloudflare Pages, Netlify, S3) serves them with HTTPS, so they install on every device and update by themselves.

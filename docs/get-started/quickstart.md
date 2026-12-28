@@ -100,7 +100,7 @@ It checks what is in the way and prints the exact steps with your own address. S
 
 | When | Where | What |
 |---|---|---|
-| Morning, 2 min | Guiding Map → Today | check-in, the one open action |
+| Morning, 2 min | SecuRAX app → Today | check-in, the one open action |
 | Any question | Chat → Twin (Twin-private for anything personal) | ask |
 | An alert arrives | ntfy | only when something needs you |
 | Weekly | `./securax cockpit` | the three "Do now" items |

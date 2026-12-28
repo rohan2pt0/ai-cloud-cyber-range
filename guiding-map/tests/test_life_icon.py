@@ -8,7 +8,7 @@ MAN = json.loads((GM / "manifest.json").read_text())
 
 def test_every_icon_named_is_shipped_cached_and_published():
     names = {i["src"] for i in MAN["icons"]}
-    assert names == {"light-192.png", "light-512.png"} and MAN["short_name"] == "Guiding Map"
+    assert names == {"light-192.png", "light-512.png"} and MAN["short_name"] == "SecuRAX"
     sw, page = (GM / "sw.js").read_text(), (GM / "index.html").read_text()
     publish = (GM.parent / "tools" / "pwa_publish.py").read_text()
     for n in names | {"light-badge.png", "first-light.webp", "first-night.webp", "first-glow.webp", "first-light-phone.mp4", "first-light-lite.mp4", "first-light.mp3"}:

@@ -23,7 +23,7 @@ What it finds becomes one Inbox item each:
   - no nominee on a policy, an account or an investment: add one;
   - a file it could not read: a note that says why.
 
-It writes portal/inbox-import.json (the Guiding Map picks the items up; other sources' items stay), vault/life/docs-register.json
+It writes portal/inbox-import.json (the SecuRAX app picks the items up; other sources' items stay), vault/life/docs-register.json
 (one row per document) and vault/life/docs-alarms.ics (a calendar file, two reminders per date). Numbers are kept masked
 (XXXX1234), and names are never kept. All of it stays on this machine (git-ignored, readable by you only). Standard library only.
 """
@@ -531,7 +531,7 @@ def merge(items: list[dict], out: pathlib.Path) -> tuple[dict, list[str]]:
     resolved = [r for r in old.get("resolved", []) if isinstance(r, str) and r not in now_ids]
     resolved = list(dict.fromkeys(resolved + gone))[-RESOLVED_KEEP:]
     new = dict(old)
-    new.setdefault("about", "Notes waiting for the Guiding Map Inbox (./securax lifeos). Private: never committed.")
+    new.setdefault("about", "Notes waiting for the SecuRAX app Inbox (./securax lifeos). Private: never committed.")
     new["items"] = keep + items
     new["resolved"] = resolved
     return new, gone
@@ -735,7 +735,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if gone:
         print(f"{len(gone)} earlier item(s) are no longer found; the Life OS will tick them off.")
-    print("Open the Guiding Map: they are in the Inbox. Calendar reminders: " + _rel(LIFE / "docs-alarms.ics")
+    print("Open the SecuRAX app: they are in the Inbox. Calendar reminders: " + _rel(LIFE / "docs-alarms.ics")
           + " (open it with your calendar app).")
     return 0
 

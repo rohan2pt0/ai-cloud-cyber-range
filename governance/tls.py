@@ -53,7 +53,7 @@ PERMITTED_NETS = ["127.0.0.0/8", "::1/128", "100.64.0.0/10", "10.0.0.0/8", "172.
 DEFAULT_DOMAIN = "securax.localhost"
 # (label, name, upstream service, upstream port, plain port it replaces)  -  the edge configuration is generated from this one table
 ENDPOINTS = [
-    ("Command Center / Guiding Map", "hub", "guiding-map", 80, 8088),
+    ("Command Center / SecuRAX app", "hub", "guiding-map", 80, 8088),
     ("Chat", "chat", "open-webui", 8080, 3000),
     ("Private Docs", "docs", "anythingllm", 3001, 3001),
     ("Automation (n8n)", "flows", "n8n", 5678, 5678),
@@ -828,7 +828,7 @@ def cmd_on(extra: list[str], dom: str | None, new_ca: bool) -> int:
     print(f"✔ certificate ready ({res['cert'].get('days_left')} days left) for: {', '.join(res['names'])}")
     print(f"✔ HTTPS edge enabled; every service is reached by NAME on port 443 under {dom}")
     print("\n⚠ READ THIS FIRST - your browser keeps each address's data separately.")
-    print(f"  The Guiding Map / Life OS stores its data in the browser PER ADDRESS. https://hub.{dom} is a NEW address, so it starts empty")
+    print(f"  The SecuRAX app / Life OS stores its data in the browser PER ADDRESS. https://hub.{dom} is a NEW address, so it starts empty")
     print("  (your data is not lost: it stays under http://localhost:8088 and returns if you run './securax tls off').")
     print("  Before you switch: open the app on the OLD address > Ops > System health > Export backup. On the new address: import it,")
     print("  or turn cross-device sync on (it restores everything). Chat, documents and n8n live on the server and are unaffected; you sign in to Chat again.")

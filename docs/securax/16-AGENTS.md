@@ -32,12 +32,12 @@ from a licensed human.** 80/20: the agent gets you ~80% of the way at zero cost.
   your local model (Ollama)** — so summoning an advisor costs **no Claude credits**. Offline, it
   still builds the disciplined prompt deterministically.
 - **Least hallucination + never the final word.** Every agent inherits the same anti-fabrication
-  contract as the Guiding Map (answer first, never invent numbers/laws/prices, say "I'm not
+  contract as the SecuRAX app (answer first, never invent numbers/laws/prices, say "I'm not
   certain", flag what needs verifying) **plus** a hard rule: this is a *first-draft* opinion;
   for anything binding, confirm with the named professional.
 
 ## How to summon one
-**From the Guiding Map (easiest):** open the cockpit → **🤖 Ask** → tap an advisor chip
+**From the SecuRAX app (easiest):** open the cockpit → **🤖 Ask** → tap an advisor chip
 (General / Legal / Finance / CFO / CTO / CISO / Tax / Dietician / Coach / Chef / Events / Intel /
 Career) → ask. Answered by your local model; the Ask tab also bundles an on-device footprint
 check (Guard), the community-consensus tool (Intel) and estate launch links.

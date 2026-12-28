@@ -14,7 +14,7 @@ Plus the lifestyle "upgrade" true-cost: what a small recurring add-on really cos
 
 Inputs are YOUR numbers (kept local — JSON here, or your own .xlsx via load_xlsx). Pure standard
 library; Indian context (₹, inflation, pre/post-retirement returns). The finance/CFO advisors
-(agents/) can reason over this engine's output; the Guiding Map wealth engine mirrors its gates.
+(agents/) can reason over this engine's output; the SecuRAX app wealth engine mirrors its gates.
 """
 from __future__ import annotations
 

@@ -333,7 +333,7 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
   function icon(n){ return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+(ICONS[n]||ICONS.grid)+'</svg>'; }
   // Core = the apps you came here to use. They get a "starting…" phase (Chat takes ~a minute to boot).
   var CORE = [
-    {t:"Guiding Map", i:"compass", d:"Your daily cockpit / life-OS — works offline, no AI needed", url:web("hub",8088), core:true},
+    {t:"Life OS", i:"compass", d:"Your daily cockpit / life-OS — works offline, no AI needed", url:web("hub",8088), core:true},
     {t:"Chat", i:"chat", d:"Private ChatGPT-style assistant (guarded, local + cloud)", url:web("chat",3000), core:true},
     {t:"Health at a glance", i:"gauge", d:"One-page health: what is at risk, what to do next, trends", url:HOSTED ? "../portal/cockpit.html" : web("hub",8088)+"portal/cockpit.html", core:false}
   ];

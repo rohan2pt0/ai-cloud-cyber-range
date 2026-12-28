@@ -450,7 +450,7 @@ case "$cmd" in
       C "The router is still starting — the Command Center turns green when it is ready (./securax doctor checks it)."
     fi
     # Pull the model in the BACKGROUND so the home screen opens immediately — the
-    # Guiding Map's Ask tab shows a live "AI is ready / warming up" status, so the
+    # SecuRAX app's Ask tab shows a live "AI is ready / warming up" status, so the
     # one-time ~1 GB download never blocks you. (First run only.)
     # Pull the private local model in the BACKGROUND (sovereign fallback / RED-tier). With a free
     # Gemini key set, answers are already fast via the cloud, so this never blocks you.
@@ -499,7 +499,7 @@ case "$cmd" in
       "$0" up || { C "✗ Start-up failed (details above). Run  ./securax why  and paste the output."; exit 1; }
     fi
     gcurl -fsS -m 5 "$(gw_url)/healthz" >/dev/null 2>&1 && ok "AI gateway running (every AI call is guarded)" || fix "AI gateway not answering yet → wait a minute, then  ./securax go"
-    web_up hub 8088 && ok "Guiding Map app running" || fix "Guiding Map app not answering → ./securax why"
+    web_up hub 8088 && ok "SecuRAX app app running" || fix "SecuRAX app app not answering → ./securax why"
     # 3. Schedules (alerts, weekly backup, regulator watch). cron needs your Linux password once.
     if ! on cron; then off cron
     elif crontab -l 2>/dev/null | grep -F "securax routines run" | grep -qF "$ROOT" && pgrep -x cron >/dev/null 2>&1; then ok "Schedules running (backups, alerts, regulator watch)"
@@ -578,7 +578,7 @@ case "$cmd" in
     echo ""
     C "Direct links (also on the Command Center):"
     cat <<URLS
-  Guiding Map (home / life-OS)         : $(web_url hub 8088 /)
+  SecuRAX app (home / life-OS)         : $(web_url hub 8088 /)
   Unified chat (local+cloud, guarded)  : $(web_url chat 3000 /)
   Private document chat (Red-tier)     : $(web_url docs 3001 /)
   Automation (n8n + data-tier router)  : $(web_url flows 5678 /)
@@ -1150,7 +1150,7 @@ EOF2
     shift; exec python3 "$ROOT/lifecycle/impact.py" "$@"
     ;;
   lifefeed)
-    # What the estate already knows (cockpit reds, your certification, backup age) for the Guiding Map's Today screen, so you never type it.
+    # What the estate already knows (cockpit reds, your certification, backup age) for the SecuRAX app's Today screen, so you never type it.
     #   ./securax lifefeed [--print]      writes portal/estate-feed.json (also refreshed after every cockpit run, i.e. after ./securax up)
     shift; exec python3 "$ROOT/governance/lifefeed.py" "$@"
     ;;

@@ -1350,7 +1350,7 @@ def main(argv: list[str] | None = None) -> int:
                     subprocess.run([sys.executable, *argv_], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
                 except (OSError, subprocess.SubprocessError):
                     pass
-    try:                                                                      # the Guiding Map's "From your estate" lines follow every cockpit refresh
+    try:                                                                      # the SecuRAX app's "From your estate" lines follow every cockpit refresh
         _load("securax_lifefeed", "governance/lifefeed.py").write(out.parent / "estate-feed.json", cockpit=out.with_suffix(".json"))
     except Exception:  # noqa: BLE001 - the feed is a convenience; it must never fail the cockpit
         pass

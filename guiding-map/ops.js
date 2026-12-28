@@ -920,7 +920,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var link = window.gmSyncLink(); if (!link) return Promise.resolve(false);
     var done = function (how) { if (window.gmToast) gmToast(how); return true; };
     if (navigator.share) {
-      return navigator.share({ title: "Open my Guiding Map", text: "Open this on my own device to sync it. Not for anyone else.", url: link })
+      return navigator.share({ title: "Open my SecuRAX", text: "Open this on my own device to sync it. Not for anyone else.", url: link })
         .then(function () { return done("Sent. Open it on the other device: sync turns on there."); })
         .catch(function () { return false; });
     }
@@ -7914,7 +7914,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var B64 = /^[A-Za-z0-9+\/]+={0,2}$/;
     if (!env || typeof env !== "object" || Array.isArray(env) || env.kind !== MV_KIND || env.v !== 1
         || typeof env.salt !== "string" || env.salt.length > 40 || !B64.test(env.salt) || typeof env.iv !== "string" || env.iv.length > 40 || !B64.test(env.iv)
-        || typeof env.ct !== "string" || !B64.test(env.ct)) return Promise.reject(new Error("This is not a move file from Guiding Map. Nothing was changed."));
+        || typeof env.ct !== "string" || !B64.test(env.ct)) return Promise.reject(new Error("This is not a move file from SecuRAX. Nothing was changed."));
     if (!code) return Promise.reject(new Error("That code is not complete: it is four groups of four letters and digits."));
     return odDerive(code, unb64(env.salt)).then(function (key) { return odOpen(key, env); })
       .catch(function () { throw new Error("That code does not open this file. Use the code on the phone that made it."); })
@@ -7971,7 +7971,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       gmDlg('<div class="gm-mv" role="group" aria-label="Move to another phone or laptop">'
         + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Move to another phone or laptop</div>'
-        + '<div style="font-size:13px;line-height:1.5;margin-bottom:10px">Your life is sealed in one file. Send it to yourself, then on the new phone or laptop open Guiding Map, tap <b>Bring my life here</b> and scan or type this code.</div>'
+        + '<div style="font-size:13px;line-height:1.5;margin-bottom:10px">Your life is sealed in one file. Send it to yourself, then on the new phone or laptop open SecuRAX, tap <b>Bring my life here</b> and scan or type this code.</div>'
         + '<button class="btn btn-p" id="gmMvShare" style="width:100%;margin-bottom:10px" data-gm="gmMoveShare">Share the file</button>'
         + '<div class="gm-mv-qr" style="max-width:180px;margin:0 auto 6px">' + (window.SXQR ? SXQR.svg(MV_QR + c, "The one-time code for this move, as a QR code") : "") + '</div>'
         + '<div style="font-size:12px;color:var(--muted);text-align:center">No camera there? Type this instead:</div>'
@@ -7993,7 +7993,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   window.gmMoveShare = function () {
     if (!mvText) return Promise.resolve(false);
-    return shareFile(mvText, mvName, "My Guiding Map, for my new phone").then(function (how) {
+    return shareFile(mvText, mvName, "My SecuRAX, for my new phone").then(function (how) {
       gmToast(how === "shared" ? "Sent. Now scan the code from the new phone." : "Saved on this phone. Send it to the new one, then scan the code.");
       return how;
     });
@@ -8047,7 +8047,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var rd = new FileReader();
     rd.onload = function () {
       var text = String(rd.result);
-      if (!mvIsMove(text)) { gmToast("This is not a move file from Guiding Map. Nothing was changed."); return; }
+      if (!mvIsMove(text)) { gmToast("This is not a move file from SecuRAX. Nothing was changed."); return; }
       mvText = text;
       if (mvInvite) { if (ready) ready.textContent = "File ready. Opening it with the code this device made…"; gmMoveCode(mvInvite); return; }
       if (ready) ready.textContent = "File ready: " + (f.name || "the move file") + ". Now type its code.";
@@ -8060,7 +8060,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   // kept from the four-step move (test168): a move file opens the same dialog; a file that is not one opens nothing
   window.gmMoveAsk = function (text) {
-    if (!mvIsMove(text)) { gmToast("This is not a move file from Guiding Map. Nothing was changed."); return false; }
+    if (!mvIsMove(text)) { gmToast("This is not a move file from SecuRAX. Nothing was changed."); return false; }
     mvText = text;
     mvInDlg();
     return true;
@@ -8848,7 +8848,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "<li>Wills, deeds, originals: bank locker</li>"
       + "<li>Scans: DigiLocker + OneDrive</li>"
       + "<li>Policy numbers and contacts: the printed emergency binder at home</li></ul>"
-      + "<p><i>Generated " + ymd() + " from The Guiding Map. Regenerate after any big change.</i></p>");
+      + "<p><i>Generated " + ymd() + " from SecuRAX. Regenerate after any big change.</i></p>");
     var html = "<html><head><meta charset='utf-8'><title>Emergency \u2014 start here</title><style>body{font-family:Georgia,serif;max-width:640px;margin:40px auto;padding:0 20px;line-height:1.7;color:#1a2333}</style></head><body>" + rows.join("") + "</body></html>";
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
@@ -11872,7 +11872,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmRestIcs = function () {
     var d = new Date(); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));               // next Saturday
     var e = new Date(d), now = new Date(); e.setHours(17, 0, 0, 0);
-    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SecuRAX//Guiding Map rest//EN", "BEGIN:VEVENT", "UID:securax-gm-rest-" + ymd(d) + "@local",
+    var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SecuRAX//SecuRAX rest//EN", "BEGIN:VEVENT", "UID:securax-gm-rest-" + ymd(d) + "@local",
       "DTSTAMP:" + icsDate(now, now.getHours(), now.getMinutes()), "DTSTART:" + icsDate(d, 14, 0), "DTEND:" + icsDate(e, 17, 0),
       "SUMMARY:Rest (no laptop, no planning)", "DESCRIPTION:Booked by your Life OS because this week looked heavy.", "END:VEVENT", "END:VCALENDAR"].join("\r\n") + "\r\n";
     try {
@@ -13609,7 +13609,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           : '<button type="button" class="gm-mine-skip gm-mine-done2" data-gm="gmMineFinish">That\u2019s enough, open my day</button><button type="button" class="gm-mine-back" data-gm="gmMineBack">Back</button>') + '</div></div>';
     } else
     o.innerHTML = '<div class="gm-mine-card"><div class="gm-mine-k">Five taps</div><div class="gm-mine-h" tabindex="-1">Make it yours</div>'
-      + '<div class="gm-mine-p">Answer five things once. Guiding Map hides what does not apply and keeps the rest; change it any time in the Menu.</div>'
+      + '<div class="gm-mine-p">Answer five things once. SecuRAX hides what does not apply and keeps the rest; change it any time in the Menu.</div>'
       + mineQHTML("stage", "What describes you? Pick all that apply", false)
       + MINE_QS.map(function (q) { return mineQHTML(q[0], q[1], true); }).join("")
       + '<div class="gm-mine-foot"><button type="button" class="gm-mine-done" data-gm="gmMineFinish">That\u2019s me \u2014 make it fit</button>'
@@ -13661,7 +13661,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (!G("gm_mine_done", false) && _mineAt === 0 && MINE_QS.some(function (q) { return typeof mineFacts()[q[0]] !== "boolean"; })) { _mineAt = 1; window.gmMineSheet(); return; }
     S_("gm_mine_done", true); _mineAt = 0;
     var o2 = document.getElementById("gmMineSheet"); if (o2) o2.parentNode.removeChild(o2);
-    if (typeof gmToast === "function") gmToast("Your Guiding Map now fits you. Change it any time in the Menu.");
+    if (typeof gmToast === "function") gmToast("Your SecuRAX now fits you. Change it any time in the Menu.");
     if (typeof renderAll === "function") renderAll();
   };
   window.gmMineSkip = function () {
@@ -14800,7 +14800,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // itself, which still asks for the typed word there (test46).
       + '<div class="sx-head">Danger zone</div><div class="sx-rows sx-group">'
       + row('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>', "Erase this device", "", "gmClose();gmMenuDanger()", "sx-danger")
-      + '</div><div class="sx-foot">Guiding Map ' + esc(ver) + ' · your data stays on your devices</div>', { label: "Menu" });
+      + '</div><div class="sx-foot">SecuRAX ' + esc(ver) + ' · your data stays on your devices</div>', { label: "Menu" });
   };
 
 
@@ -18064,7 +18064,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     "Runway": "Buffer", "Runway: — (low). Open the tab that changes this.": "Buffer: — (low). Open the tab that changes this.",
     "is the only tab you need daily — three tiles and one open action.": "is the only tab you need daily: three small things and your next step.",
     "Prime Directive Waterfall": "Your money steps, in order", "Conscious Spending Plan": "Where your money goes", "Antifragile": "Bounces back stronger",
-    "Sovereignty Command Center": "My Guiding Map", "Sovereignty Command Center · Setup": "My Guiding Map · Set-up", "Build Your Life Operating System": "Set up your Guiding Map",
+    "Sovereignty Command Center": "My SecuRAX", "Sovereignty Command Center · Setup": "My SecuRAX · Set-up", "Build Your Life Operating System": "Set up your SecuRAX",
     "Playbook": "Stage plan", "Pillars": "All areas", "Scorecard": "Scores", "Money Map": "Money", "Shield": "Protection", "Risk Shield": "Protection",
     "Wheel": "Life balance", "Commit": "Promises", "Health Cal": "Check-ups", "OKRs": "Goals", "Growth": "Progress",
     "Highest-leverage next action: Investing Consistently": "Best next step: invest a little every month",
@@ -18535,7 +18535,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     } else { var f = facts(); f[id] = !!v; S1("gm_facts", f); }
     S1("gm_ask_day", day());
     var pr = gmAskProgress();
-    if (typeof gmToast === "function") gmToast("Saved. Your Guiding Map now knows " + pr.known + " of " + pr.total + " things about your life.");
+    if (typeof gmToast === "function") gmToast("Saved. Your SecuRAX now knows " + pr.known + " of " + pr.total + " things about your life.");
     if (typeof renderAll === "function") renderAll();
   };
   window.gmAskLater = function () { S1("gm_ask_day", day()); S1("gm_ask_more", false); if (typeof renderAll === "function") renderAll(); };
@@ -18644,7 +18644,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     document.documentElement.classList.toggle("gm-locked", locked);
     if (!locked) { if (seaHandle) { try { seaHandle.stop(); } catch (e) {} seaHandle = null; } if (el) { el.remove(); if (window.gmHaptic) gmHaptic("heart"); } idleArm(); return; }
     if (el) return;
-    el = document.createElement("div"); el.id = "gmLock"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Guiding Map is locked");
+    el = document.createElement("div"); el.id = "gmLock"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "SecuRAX is locked");
     el.innerHTML = '<div class="gm-lock-card sx-glass sx-lock-card">' + (window.SXSky ? SXSky.seal() : '') + '<h2 class="sx-lock-title">Locked</h2>'
       + '<p class="sx-lock-sub">' + (/Windows/.test(navigator.userAgent || "") ? 'Unlock with Windows Hello, your fingerprint or face.' : 'Unlock with your fingerprint or face.') + '</p>'
       + '<button type="button" class="gm-lock-go sx-lock-key" data-gm="gmUnlock">Unlock</button>'
@@ -18731,7 +18731,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   window.gmLockDisable = function () {
     var r = rec(); if (locked || !r) return Promise.resolve(false);
-    if (!confirm("Turn off the privacy lock? Anyone holding this device could then open your Guiding Map. Your recovery code stays the same if you turn it back on.")) return Promise.resolve(false);
+    if (!confirm("Turn off the privacy lock? Anyone holding this device could then open your SecuRAX. Your recovery code stays the same if you turn it back on.")) return Promise.resolve(false);
     return present(r, "turn the lock off").then(function (yes) {
       if (!yes) { done("Not turned off: it needs your fingerprint, face or recovery code."); return false; }
       return (vOpen() ? V.unseal() : Promise.resolve()).then(function () {
@@ -18811,7 +18811,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<span class="pill ' + (r ? "pill-g" : "pill-t") + '" style="margin-inline-start:auto">' + (r ? "On" : "Off") + '</span></div>'
       + sceneHTML();
     if (window._gmLockCode) {
-      return h + '<p style="font-size:13px;margin:8px 0">Your recovery code. If this device’s fingerprint or face ever changes, this code opens your Guiding Map. Keep it somewhere safe, away from this phone.</p>'
+      return h + '<p style="font-size:13px;margin:8px 0">Your recovery code. If this device’s fingerprint or face ever changes, this code opens your SecuRAX. Keep it somewhere safe, away from this phone.</p>'
         + '<div class="gm-lock-code">' + e(window._gmLockCode) + '</div><button class="btn-sm" style="background:var(--gold);color:#0d1f35;margin-top:8px" data-gm="gmLockSaved">I have saved it</button></div>';
     }
     if (r) {
@@ -18828,7 +18828,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (SUP === false) return h + '<p style="font-size:13px;margin:8px 0">This browser cannot use your fingerprint or face here. Your phone’s own screen lock protects the app; your backups are encrypted.</p></div>';
     if (stored()) return h + '<p style="font-size:13px;margin:8px 0">Off. Turn it back on with one touch of your fingerprint or face. Your recovery code stays the same one you saved.</p>'
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmLockStart">Turn the lock back on</button></div>';
-    return h + '<p style="font-size:13px;margin:8px 0">Open your Guiding Map with your fingerprint or face, like your bank app. No new password. It locks when you step away.</p>'
+    return h + '<p style="font-size:13px;margin:8px 0">Open your SecuRAX with your fingerprint or face, like your bank app. No new password. It locks when you step away.</p>'
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmLockStart">Turn on the lock</button></div>';
   };
   // Away too long: lock. Hidden: veil, so the app switcher and a glance show nothing.
@@ -18903,7 +18903,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<p class="gm-card-note">Only the name and the statement day. Never a card number, CVV or expiry date: no app needs them to help you here.</p>';
     // kaizen-1: before any card is known this is one line and one tap, not a form on the money page (pasted bank messages
     // add cards by themselves, so typing them is the rarer path)
-    if (!c.length) return h + '<details class="gm-card-more gm-card-add"><summary>Add your cards once <span style="font-weight:500;color:var(--muted)">\u00b7 Guiding Map then says which one to use, and when</span></summary>' + form + '</details></div>';
+    if (!c.length) return h + '<details class="gm-card-more gm-card-add"><summary>Add your cards once <span style="font-weight:500;color:var(--muted)">\u00b7 SecuRAX then says which one to use, and when</span></summary>' + form + '</details></div>';
     var best = gmCardBest(), picks = [];
     RULES.forEach(function (r) {
       var hit = c.filter(function (x) { return r.re.test(x.name); })[0];
@@ -19429,7 +19429,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmReaderHTML = function () {
     var a = assets(), rows = [["bank", "Bank"], ["epf", "EPF"], ["nps", "NPS"], ["mf", "Funds"], ["due", "Card bills due"]].filter(function (k) { return a[k[0]]; });
     return '<div class="kc gm-reader"><b>Numbers from your messages, not guesses</b>'
-      + '<p>Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to Guiding Map (Share, then Guiding Map), or paste it here. It is read on this phone and never leaves it.</p>'
+      + '<p>Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to SecuRAX (Share, then SecuRAX), or paste it here. It is read on this phone and never leaves it.</p>'
       + '<textarea id="gmReadIn" rows="2" placeholder="Paste a balance or bill message"></textarea>'
       + '<button type="button" class="btn-sm" onclick="gmReadOpen(document.getElementById(\'gmReadIn\').value)">Read it</button>'
       + (rows.length ? '<ul class="gm-assets">' + rows.map(function (k) { return '<li>' + k[1] + ': <b>' + inr(a[k[0]].v) + '</b> <small>updated ' + ago(a[k[0]].at) + '</small></li>'; }).join("") + '</ul>' : '')
@@ -20900,7 +20900,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list");
       act("Review my week", "What worked, what slipped, one small change", "gmWeekOpen", "weekly review week reflect sunday summary retrospective");
-      add(0, "Lock the app", "Keep Guiding Map behind your fingerprint or face", "ops", function () { if (typeof window.gmIsLocked === "function" && window.gmIsLocked() && typeof window.gmLockNow === "function") window.gmLockNow(); else if (typeof window.gmLockStart === "function") window.gmLockStart(); });
+      add(0, "Lock the app", "Keep SecuRAX behind your fingerprint or face", "ops", function () { if (typeof window.gmIsLocked === "function" && window.gmIsLocked() && typeof window.gmLockNow === "function") window.gmLockNow(); else if (typeof window.gmLockStart === "function") window.gmLockStart(); });
       add(0, "Theme dark or light", "Switch between the light and the dark look", "ops", function () { if (typeof window.toggleTheme === "function") window.toggleTheme(); });
     } catch (e) {}
     try {   // goals: the quarter's objectives and their key results (sovS)
@@ -23069,7 +23069,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var rest = tabs.filter(function (t) { return ids.indexOf(t[0]) < 0 && fits(t); });
     var open = rest.some(function (t) { return t[0] === cur; });
     var nm = document.getElementById("d_name"), ini = document.getElementById("d_init");
-    var brand = '<div class="sx-side-brand"><span class="sx-crest" aria-hidden="true">' + esc(ini ? ini.textContent : "") + '</span><span>' + esc(nm ? nm.textContent : "Guiding Map") + '</span></div>';
+    var brand = '<div class="sx-side-brand"><span class="sx-crest" aria-hidden="true">' + esc(ini ? ini.textContent : "") + '</span><span>' + esc(nm ? nm.textContent : "SecuRAX") + '</span></div>';
     return '<nav id="gmSide" class="sx-side" aria-label="Main">' + brand + MAIN.filter(function (m) { return m[0] === "home" || tabs.some(function (t) { return t[0] === m[0]; }); }).map(function (m) { return btn(m[0], m[1]); }).join("")
       + (rest.length ? '<details class="sx-side-more"' + (open ? " open" : "") + '><summary>All screens (' + rest.length + ')</summary>' + rest.map(function (t) { return btn(t[0], t[1]); }).join("") + '</details>' : "")
       + '</nav>';
@@ -23169,7 +23169,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   try { new MutationObserver(function () { var t = document.documentElement.getAttribute("data-theme"); if (t === lastTheme) return; lastTheme = t; if (document.body.classList.contains("gm-glass") && typeof window.renderAll === "function") window.renderAll(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] }); } catch (e) {}
   window.gmSideGo = function (id) {
     if (typeof window.gmNavGo === "function") window.gmNavGo(id); else if (typeof goTab === "function") goTab(id);
-    if (id === "home") { try { document.title = "Overview \u00b7 " + ((window.gmT || function (s) { return s; })("Guiding Map")); } catch (e) {} }
+    if (id === "home") { try { document.title = "Overview \u00b7 " + ((window.gmT || function (s) { return s; })("SecuRAX")); } catch (e) {} }
     var b = document.querySelector('#gmSide [aria-current="page"]'); if (b && b.focus) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
   };
   // Up and Down move through the sidebar, Home and End jump to its ends (a keyboard never has to Tab through every door)
@@ -23744,7 +23744,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return n;
   };
   window.gmFillLink = function () {
-    return "javascript:" + encodeURIComponent("(function(){var f=" + window.gmFormFill.toString() + ";navigator.clipboard.readText().then(function(t){var d;try{d=JSON.parse(t)}catch(e){}if(!d||d.kind!=='securax-answers'){alert('First tap Copy my answers for a form in Guiding Map.');return}var n=f(document,d);alert(n<0?'LinkedIn does not allow form fillers. Copy your answers by hand here.':n+' boxes filled, outlined in gold. Check each one. You press Submit.')},function(){alert('Allow this page to read what you copied, then try again.')})})()");
+    return "javascript:" + encodeURIComponent("(function(){var f=" + window.gmFormFill.toString() + ";navigator.clipboard.readText().then(function(t){var d;try{d=JSON.parse(t)}catch(e){}if(!d||d.kind!=='securax-answers'){alert('First tap Copy my answers for a form in SecuRAX.');return}var n=f(document,d);alert(n<0?'LinkedIn does not allow form fillers. Copy your answers by hand here.':n+' boxes filled, outlined in gold. Check each one. You press Submit.')},function(){alert('Allow this page to read what you copied, then try again.')})})()");
   };
 
   // ── The resume, written out: one column, real text, standard headings ──

@@ -1,4 +1,4 @@
-/* The Guiding Map — offline shell.
+/* SecuRAX — offline shell.
    The cache is named after the BUILD the page registered (sw.js?b=<commit>, from build.json, written by every
    `./securax up`), so a new build installs a new worker and drops the old cache by itself. Nothing to bump by hand. */
 const BUILD = new URL(self.location.href).searchParams.get("b") || "dev";
@@ -273,7 +273,7 @@ self.addEventListener("fetch", e => {
 
 // ---- Web Push (sent by a Web Push sender you run yourself; the estate's own nudges go through ntfy) ----
 self.addEventListener("push", e => {
-  let d = { title: "The Guiding Map", body: "Time for your check-in." };
+  let d = { title: "SecuRAX", body: "Time for your check-in." };
   try { if (e.data) d = Object.assign(d, e.data.json()); } catch (err) {}
   e.waitUntil(self.registration.showNotification(d.title, {
     body: d.body,

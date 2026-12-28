@@ -69,7 +69,7 @@ free compute:
 As SecuRAX matures, the cheap/free providers fuel the base while you build the sovereign core:
 - **Qdrant** (vector DB) + **local embeddings** + **Ollama** = a private RAG that answers from
   *your* documents, on *your* hardware, at zero marginal cost.
-- The agents (below) and the Guiding Map `Ask` increasingly run on this local RAG; frontier
+- The agents (below) and the SecuRAX app `Ask` increasingly run on this local RAG; frontier
   cloud models become the exception, called only when the local answer isn't good enough.
 
 > 80/20 restated: 80% of value comes from local + free tiers wired through one router; the last

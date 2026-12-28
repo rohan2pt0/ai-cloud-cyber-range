@@ -45,7 +45,7 @@ Method: re-read every request; for each ask who is affected (non-technical owner
 |---|---|---|---|
 | F1 | `./securax help` listed ~30 of ~65 commands (you asked for "the full list" earlier) | everyone | grouped, plain-English `help`; unknown commands point to it |
 | F2 | `update` had no backup, no health check, no way back (your earlier update failures) | the non-technical owner | safe update with rollback, proven by a real-container journey |
-| F3 | Turning sign-in on would have broken the browser clients (Guiding Map Ask, Command Center model list) | the browser/phone user | gateway-key field on the Ask page, clear 401 messages, hub handles 401 |
+| F3 | Turning sign-in on would have broken the browser clients (SecuRAX app Ask, Command Center model list) | the browser/phone user | gateway-key field on the Ask page, clear 401 messages, hub handles 401 |
 | F4 | No answer to "where do files go and how big will it get" | the owner | `storage` + forecast + doc 37; backups may go to another disk |
 | F5 | No single view; six commands to judge health | the owner, an auditor | the cockpit, linked from the Command Center |
 | F6 | New settings absent from `.env.example` | the operator | documented, one switch `regulated on` |

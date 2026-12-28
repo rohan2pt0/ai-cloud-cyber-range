@@ -4,7 +4,7 @@
 > **Status: 🟡 Partly built.** Sync, backups and the restore drill are built and tested; hosting the app on Cloudflare Pages needs your 15-minute setup (steps in this doc). [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
-**The problem:** the Life OS (Guiding Map PWA) synced between devices through the laptop's estate. When the laptop was off, or Docker was not running, the phone and the laptop drifted apart. That made the laptop a single point of failure.
+**The problem:** the Life OS (SecuRAX app PWA) synced between devices through the laptop's estate. When the laptop was off, or Docker was not running, the phone and the laptop drifted apart. That made the laptop a single point of failure.
 
 **The fix:** each device now syncs directly with your own OneDrive, over the internet, using the Microsoft 365 connection you already set up through your Azure app. No SecuRAX server needs to be running. Everything is end-to-end encrypted before it leaves the device, so Microsoft stores only ciphertext.
 

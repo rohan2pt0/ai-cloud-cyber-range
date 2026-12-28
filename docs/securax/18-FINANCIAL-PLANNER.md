@@ -1,7 +1,7 @@
 # SecuRAX — Future Financial Planner (sovereign, offline)
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
-> **Status: 🟢 Built.** Built into the Guiding Map and tested. [What the lights mean](../index.md#the-status-lights)
+> **Status: 🟢 Built.** Built into the SecuRAX app and tested. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
 A from-scratch, estate-native reimplementation of the "Future Financial Planner" spreadsheet

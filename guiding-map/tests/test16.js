@@ -18,7 +18,7 @@ setTimeout(()=>{
     const hrefs=cards.map(a=>a.getAttribute('href'));
     ok("five cards render", cards.length===5, hrefs.join(" "));
     ok("over HTTPS no card link carries a port number", hrefs.every(h=>h.startsWith("https://")&&!/:\d{2,5}\//.test(h)), hrefs.join(" "));
-    ok("Guiding Map and Cockpit are on the hub name", hrefs.includes("https://hub.securax.localhost/")&&hrefs.includes("https://hub.securax.localhost/portal/cockpit.html"), hrefs.join(" "));
+    ok("Life OS and Cockpit are on the hub name", hrefs.includes("https://hub.securax.localhost/")&&hrefs.includes("https://hub.securax.localhost/portal/cockpit.html"), hrefs.join(" "));
     const dot=t=>{const c=cards.find(a=>a.textContent.includes(t));return c.querySelector('.dot').className;};
     ok("a service that answers 502 is shown as NOT running (grey), not green", dot("Private Docs").includes("off"), dot("Private Docs"));
     ok("a service that answers is shown running", dot("Automation").includes("up")&&dot("Chat").includes("up"), dot("Automation")+" | "+dot("Chat"));
@@ -35,7 +35,7 @@ setTimeout(()=>{
       ok("plain-HTTP uses the same-origin /_up/ probe", p.calls.some(c=>c==="/_up/docs"), p.calls.join(" "));
       ok("plain-HTTP: a down service is shown NOT running (grey), never a false green", pdot("Private Docs").includes("off"), pdot("Private Docs"));
       ok("plain-HTTP: a running service is shown running (real status, not a guess)", pdot("Chat").includes("up"), pdot("Chat"));
-      ok("plain-HTTP: the hub's own dot is green (a same-origin response is readable)", pdot("Guiding Map").includes("up"), pdot("Guiding Map"));
+      ok("plain-HTTP: the hub's own dot is green (a same-origin response is readable)", pdot("Life OS").includes("up"), pdot("Life OS"));
       console.log("PASS",P,"  FAIL",F); if(F){console.log(e.join("\n"));process.exit(1);} process.exit(0);
     },400);
   },600);

@@ -30,7 +30,7 @@
     },
     {
       "id": "status-files-atomic",
-      "claim": "The cockpit page, its data and the Guiding Map feed are never half-written, even when several refreshes run at once.",
+      "claim": "The cockpit page, its data and the SecuRAX app feed are never half-written, even when several refreshes run at once.",
       "envelope": "One filesystem (rename is atomic within a directory). Proven with three writers and two readers for 1.5 s; the old plain write produced 2,266 broken reads under the same load.",
       "evidence": [
         "test:lifecycle/tests/test_cockpit.py::test_concurrent_writers_never_leave_a_mixed_file",

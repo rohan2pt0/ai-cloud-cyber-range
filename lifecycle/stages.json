@@ -15,7 +15,7 @@
       "phase": 0,
       "gait": "crawl",
       "nature": "Seed",
-      "what": "The laptop foundation: guardrail gateway, model router, local+cloud models, chat, Guiding Map, sync, automation.",
+      "what": "The laptop foundation: guardrail gateway, model router, local+cloud models, chat, SecuRAX app, sync, automation.",
       "where": "your laptop (Docker)",
       "needs": {
         "ram_gb": 6,

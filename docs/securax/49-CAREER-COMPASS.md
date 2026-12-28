@@ -4,7 +4,7 @@
 > **Status: 🟢 Built.** Built and covered by the UI audit. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
-Guiding Map → **💼 Career**. The Career screen starts from the person's own answers. It is for anyone, in any country: someone in daily work, a student, someone looking for work, a shop owner or a senior leader.
+SecuRAX app → **💼 Career**. The Career screen starts from the person's own answers. It is for anyone, in any country: someone in daily work, a student, someone looking for work, a shop owner or a senior leader.
 
 ## Three questions, one at a time, all optional
 

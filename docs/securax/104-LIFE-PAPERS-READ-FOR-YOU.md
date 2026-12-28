@@ -41,7 +41,7 @@ The Life OS Inbox shows **The vital few** first and folds the rest. When the wor
 next import ticks it off by itself, so the Inbox is the one place to see what is still open.
 
 **No file named?** The workbook import looks in `vault/life/`, Downloads, Documents and Desktop (the Windows ones on WSL too),
-and takes the newest Guiding Map and growth-tracker workbooks.
+and takes the newest SecuRAX app and growth-tracker workbooks.
 
 ## 3. What it looks for
 

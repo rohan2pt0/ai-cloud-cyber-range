@@ -1,4 +1,4 @@
-"""UI AUDIT — use the Guiding Map as a person would, in a real browser, with realistic data, and measure what they would hit.
+"""UI AUDIT — use the SecuRAX app as a person would, in a real browser, with realistic data, and measure what they would hit.
 
 Quick setup, 30 days of check-ins, the quarterly check-in (wheel taps, goals, progress taps), the calendar file, adding a child,
 integrations, an old Undo, pausing; then EVERY tab in dark and light mode: page errors, and WCAG AA contrast of every visible text.
