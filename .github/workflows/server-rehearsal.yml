@@ -36,3 +36,5 @@ jobs:
         run: sudo grep -vE "Pull|Download|Extract|Waiting|Verifying|^\(Reading|^ *$" /var/lib/securax/first-boot.log | tail -n 120
       - name: Break it on purpose
         run: sudo bash infra/server/drill.sh
+      - name: Lose the machine, and rebuild it with its data from the locked copy alone
+        run: sudo SECURAX_WIPE_OK=yes bash infra/server/rebuild-drill.sh

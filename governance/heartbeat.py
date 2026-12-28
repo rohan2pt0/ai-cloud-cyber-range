@@ -52,6 +52,7 @@ LINKS = [
     {"id": "network", "label": "Private network", "service": None, "needs": [], "loses": "this machine on your phone when you are out", "heal": None},
     {"id": "addresses", "label": "Private addresses of the doors", "service": None, "needs": ["network"], "loses": "the Theatre or the vault on your phone", "heal": "addresses"},
     {"id": "nodes", "label": "Your other machines", "service": None, "needs": ["network", "sync"], "loses": "a second copy of your data in step", "heal": None},
+    {"id": "watchman", "label": "Watchman outside", "service": None, "needs": ["network"], "loses": "the message that tells you this machine stopped", "heal": None},
 ]
 BY = {x["id"]: x for x in LINKS}
 DOORS = {"keys": ("keys-door.pid", "keys_door.py serve", "http://127.0.0.1:8137/keys/"), "theatre": ("media.pid", "media.py serve", "http://127.0.0.1:8138/watch/")}
@@ -150,6 +151,10 @@ def look(cs: dict) -> dict[str, tuple[str, str]]:
             need = [p for p, d in (("/keys ", "keys"), ("/watch ", "theatre")) if (home() / DOORS[d][0]).is_file()]
             gone = [p.strip() for p in need if p not in now]
             return ("cut", "missing: " + ", ".join(gone)) if gone else ("ok", "in place")
+        if i == "watchman":
+            import watchman
+            st, line = watchman.state()
+            return None if st == "off" else ("cut" if st == "cut" else "ok", line)
         if i == "nodes":
             import nodes
             if not nodes.peers():
@@ -255,10 +260,19 @@ def notify(msg: str) -> None:
     sh([sys.executable, str(ROOT / "governance" / "notify.py"), "send", msg, "--title", "SecuRAX heartbeat"], 60)
 
 
+def outside(seen: dict) -> None:
+    """Tell the watchman outside that this machine lives (governance/watchman.py). When the page or the sync that a person opens is not there, the
+    machine's own alert could not leave either: the watchman then hears "not well" and speaks for it."""
+    import watchman
+    watchman.beat(well=all(seen.get(i, ("cut",))[0] != "cut" for i in ("door", "sync")))
+
+
 def beat(now: float | None = None) -> dict:
     now = time.time() if now is None else now
     old, cs = load(), containers()
-    links, act, tell = decide(look(cs), old.get("links", {}), now, busy_now(), not (home() / "heartbeat.off").exists())
+    seen = look(cs)
+    outside(seen)
+    links, act, tell = decide(seen, old.get("links", {}), now, busy_now(), not (home() / "heartbeat.off").exists())
     log = old.get("log", [])
     for i in act:
         log.append({"at": int(now), "id": i, "did": BY[i]["heal"], "ok": heal(i, cs)})

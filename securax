@@ -1373,6 +1373,16 @@ EOF2
     #   ./securax heartbeat | beat | --json | on | off
     shift; exec python3 "$ROOT/governance/heartbeat.py" "$@"
     ;;
+  rebuild)
+    # A new machine takes the place of a lost one: the off-site copy, two emergency codes, and nothing else (doc 131).
+    #   ./securax rebuild [--from DIR] [--yes]
+    shift; exec python3 "$ROOT/governance/rebuild.py" "$@"
+    ;;
+  watchman)
+    # Something away from this machine that notices when it goes silent, and tells your phone (doc 142).
+    #   ./securax watchman | beat | test | setup | off
+    shift; exec python3 "$ROOT/governance/watchman.py" "$@"
+    ;;
   resilience)
     # Can the estate carry on with any machine off? Every combination of your machines, checked, with the fix for each
     # single point of failure (doc 91).   ./securax resilience | publish | card | --json | --notify-new
@@ -2779,6 +2789,8 @@ BUILD & KEEP IT HEALTHY
   chaos          chaos experiments: break one real thing, check the estate heals in time (plan only; --run breaks things)
   mission        mission control: the board, the Go/No-Go poll before an update, the flight rules, and the AI crew (RACI)
   heartbeat      every connection between the parts, checked every minute and repaired by itself; off | on
+  rebuild        a new machine takes the place of a lost one, with your data, from the off-site copy and two emergency codes
+  watchman       from outside: tells your phone when this machine goes silent; test | setup | off
   autopilot      what the estate learned from its own failures, which drills it ran by itself, what it foresees running out
   names          https://hub.securax.localhost style addresses instead of localhost:port, in one guided step
   passwords      the estate's password manager (start passwords, then status | lock | open)

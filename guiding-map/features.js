@@ -969,6 +969,38 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/securax/142-THE-HEARTBEAT/"
   },
   {
+   "id": "watchman",
+   "group": "Keep it running",
+   "icon": "loop",
+   "name": "The watchman outside",
+   "what": "A small program that lives away from your server hears from it every two minutes. After ten minutes of silence it sends your phone one message. It cannot read your data, change the message or reach your server.",
+   "cmd": "./securax watchman",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-28",
+   "outcome": "You hear that your server stopped within minutes, not when you next need it.",
+   "shows": "A message on your phone, and Watchman outside on the health page",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/securax/142-THE-HEARTBEAT/"
+  },
+  {
+   "id": "rebuild",
+   "group": "Keep it running",
+   "icon": "loop",
+   "name": "A lost machine comes back",
+   "what": "One command on a new machine brings your data back from the locked copy kept elsewhere, with two of your three emergency codes. A machine is wiped and rebuilt this way as a rehearsal, and timed.",
+   "cmd": "./securax rebuild",
+   "path": "",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-28",
+   "outcome": "Losing the server costs you minutes, not your data.",
+   "shows": "The command says each step and how long it took",
+   "light": "amber",
+   "guide": "https://securax.pages.dev/docs/securax/131-NO-SINGLE-POINT-OF-FAILURE/"
+  },
+  {
    "id": "autopilot",
    "group": "Keep it running",
    "icon": "loop",

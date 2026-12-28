@@ -59,7 +59,7 @@ Found by asking what really happened this week, not what was designed. Worst fir
 | **Your main e-mail account and phone number** | Everything: GitHub, Microsoft, Cloudflare and the bank all reset through them | A second passkey or security key, printed recovery codes, a recovery contact | **Yes, the largest one. Only you can close it** |
 | **You** (ill, travelling, or worse) | Decisions, payments, renewals; your family cannot find the policies | The emergency page in the Life OS, given to one trusted person | **Yes, until it is filled in and handed over** |
 | **What is only on your phone** | The Life OS, if the phone was never joined to your machine | Join it: All apps on your own machine, then Connect this device. Every device then holds the same data, and so do the server and its backups | **Yes, until the phone is joined once** (2026-12-28) |
-| **The server** | Chat, Theatre, sync between devices; the app itself keeps working on each device | An encrypted copy at a second provider, read back each time and restored as a test; parts that hang restart by themselves | **Yes:** one machine, and nobody outside notices when it is off (queue `outside-watchman`, `second-machine`) |
+| **The server** | Chat, Theatre, sync between devices; the app itself keeps working on each device | An encrypted copy at a second provider, read back each time and restored as a test; parts that hang restart by themselves; a watchman outside tells your phone after ten minutes of silence | **Yes:** one machine (queue `second-machine`) |
 | **The private network** (its company, or its app on a device) | New devices cannot join; devices already joined keep working | Your own front door (doc 140), proven on one machine | **Yes, until the front door is opened** with a name and your yes |
 | **One part using up all the memory** | Everything on that machine | Every service has a limit and comes back by itself (`test_room_for_everyone.py`) | No |
 | **Your laptop** | Heavy local models, and whatever is only in its `vault/` | The server carries the estate; the Life OS needs neither | **Yes** for the vault, until `./securax backup offsite` has run on it |
@@ -78,6 +78,11 @@ Found by asking what really happened this week, not what was designed. Worst fir
 2. **A Gemini key for the builders:** GitHub, Settings, Secrets and variables, Actions, new secret `GEMINI_API_KEY`. It is free, and it lets building go on without Claude.
 3. **The emergency page:** fill it in and give it to one person you trust.
 4. **When the laptop is back:** `./securax backup offsite`, once.
+
+**A lost machine comes back in one command.** On a new machine with SecuRAX installed: `./securax rebuild`. It asks for the off-site store's four
+lines and two of your three emergency codes, then fetches the newest locked copy, opens it, restores and waits until the page and the sync answer.
+Every change to the server part wipes a rehearsal machine and rebuilds it this way (`infra/server/rebuild-drill.sh`); more than ten minutes fails.
+It needs the three codes made once (`./securax keys breakglass`), kept in three places.
 
 **A server's backups live with a second provider too** (`governance/offsite_r2.py`, Cloudflare R2). Each backup is locked first, sent, read
 back and compared; the key that opens it never leaves. The store keeps every copy for 30 days whatever the server asks, so an intruder there

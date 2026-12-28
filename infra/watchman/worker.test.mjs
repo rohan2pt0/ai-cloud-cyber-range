@@ -1,0 +1,24 @@
+// node infra/watchman/worker.test.mjs : the watchman, tried without a network. Fake data only.
+import assert from "node:assert";
+import { beat, look, pushHost, clean } from "./worker.js";
+const mem = new Map(), KEY = "k".repeat(40), env = { WATCHMAN_KEY: KEY, STATE: { get: async k => mem.get(k) ?? null, put: async (k, v) => void mem.set(k, v), delete: async k => void mem.delete(k) } };
+const EP = "https://fcm.googleapis.com/fcm/send/fake", msg = (n = 1) => ({ endpoint: EP + n, body: btoa("sealed" + n), headers: { TTL: "86400", Authorization: "vapid fake", Cookie: "never" } });
+const posts = [], post = async (u, o) => { posts.push([u, o]); return { status: 201 }; }, dead = async () => { throw new Error("down"); };
+const say = (b, key = KEY, path = "/beat", method = "POST") => new Request("https://w.example" + path, { method, headers: { Authorization: "Bearer " + key }, body: method === "POST" ? (typeof b === "string" ? b : JSON.stringify(b)) : undefined });
+const M = 60e3; let t = 1e12;
+for (const r of [say({}, "wrong"), say({}, ""), say({}, KEY, "/"), say({}, KEY, "/beat", "GET")]) assert.equal((await beat(r, env, t, post)).status, 404);
+assert.equal((await beat(say({}), { ...env, WATCHMAN_KEY: "" }, t, post)).status, 404, "no key set: nobody comes in");
+assert.equal((await beat(say("x".repeat(70000)), env, t, post)).status, 413); assert.equal((await beat(say("nope"), env, t, post)).status, 400);
+assert.equal(await look(env, t, post), "fine", "never heard: nothing to say"); assert.equal(mem.size, 0);
+let j = await (await beat(say({ do: "beat", ok: true, down: [msg(), { ...msg(), endpoint: "https://evil.example/x" }] }), env, t, post)).json(); assert.equal(j.devices, 1, "only a browser's push service is kept");
+assert.equal(await look(env, t + 9 * M, post), "fine"); assert.equal(posts.length, 0);
+assert.equal(await look(env, t + 11 * M, dead), "nobody took it"); assert.equal(await look(env, t + 13 * M, post), "told now", "a failed post is tried again");
+assert.equal(posts.length, 1); assert.equal(posts[0][0], EP + 1); assert.equal(posts[0][1].headers.Cookie, undefined); assert.equal(posts[0][1].redirect, "manual"); assert.equal(new TextDecoder().decode(posts[0][1].body), "sealed1");
+assert.equal(await look(env, t + 15 * M, post), "told"); assert.equal(posts.length, 1, "told once");
+j = await (await beat(say({ do: "beat", ok: true, down: [msg(2)] }), env, t + 20 * M, post)).json(); assert.equal(j.was_silent, true); assert.equal(await look(env, t + 21 * M, post), "fine");
+await beat(say({ do: "beat", ok: false }), env, t + 28 * M, post); assert.equal(await look(env, t + 31 * M, post), "told now", "a machine that runs but serves nothing is silent too, with the last message it sealed"); assert.equal(posts.at(-1)[0], EP + 2);
+await beat(say({ do: "beat", ok: true }), env, t + 40 * M, post); assert.equal(JSON.parse(mem.get("beat")).down.length, 1, "could not seal: the last message stays"); await beat(say({ do: "beat", ok: true, down: [] }), env, t + 41 * M, post); assert.equal(JSON.parse(mem.get("beat")).down.length, 0);
+j = await (await beat(say({ do: "test", down: [msg(3)] }), env, t, post)).json(); assert.equal(j.told, 1); await beat(say({ do: "off" }), env, t, post); assert.equal(mem.size, 0); assert.equal(await look(env, t + 900 * M, post), "fine");
+for (const u of ["http://fcm.googleapis.com/x", "https://fcm.googleapis.com.evil.example/x", "https://a@fcm.googleapis.com/x", "https://push.apple.com.evil/x", "https://fcm.googleapis.com:8443/x", "nope"]) assert.equal(pushHost(u), false, u);
+assert.equal(pushHost("https://web.push.apple.com/x"), true); assert.equal(clean(Array(50).fill(msg())).length, 20); assert.equal(clean("x").length, 0);
+console.log("watchman: all fine");

@@ -936,6 +936,36 @@
    "shows": "The health page (Connections between the parts) and ./securax heartbeat"
   },
   {
+   "id": "watchman",
+   "group": "Keep it running",
+   "icon": "loop",
+   "name": "The watchman outside",
+   "added": "2026-12-28",
+   "what": "A small program that lives away from your server hears from it every two minutes. After ten minutes of silence it sends your phone one message. It cannot read your data, change the message or reach your server.",
+   "open": {
+    "cmd": "./securax watchman"
+   },
+   "command": "watchman",
+   "doc": "securax/142-THE-HEARTBEAT.md",
+   "outcome": "You hear that your server stopped within minutes, not when you next need it.",
+   "shows": "A message on your phone, and Watchman outside on the health page"
+  },
+  {
+   "id": "rebuild",
+   "group": "Keep it running",
+   "icon": "loop",
+   "name": "A lost machine comes back",
+   "added": "2026-12-28",
+   "what": "One command on a new machine brings your data back from the locked copy kept elsewhere, with two of your three emergency codes. A machine is wiped and rebuilt this way as a rehearsal, and timed.",
+   "open": {
+    "cmd": "./securax rebuild"
+   },
+   "command": "rebuild",
+   "doc": "securax/131-NO-SINGLE-POINT-OF-FAILURE.md",
+   "outcome": "Losing the server costs you minutes, not your data.",
+   "shows": "The command says each step and how long it took"
+  },
+  {
    "id": "autopilot",
    "group": "Keep it running",
    "icon": "loop",
@@ -1166,7 +1196,21 @@
    "outcome": "You fall asleep, focus or settle down with one tap, without installing or paying for another app.",
    "shows": "the Life OS: Find, Rest and sounds; the calm guide; the focus timer"
   },
-  {"id": "front-door", "group": "Your own tools", "icon": "key", "name": "Your own front door: one address, a passkey, nothing to install", "added": "2026-12-28", "what": "A second way into your own machine beside the private network: your own web address, opened with your face, finger or device code. A lost device is shut out with one tap. It runs on your machine only until you choose to open it.", "command": "door", "doc": "securax/140-YOUR-OWN-FRONT-DOOR.md", "outcome": "A new device opens your SecuRAX in one touch, and no single company's network stands between you and your data.", "shows": "the door's own page: your devices, what happened lately, and one button to add another", "open": {"cmd": "./securax door try"}},
+  {
+   "id": "front-door",
+   "group": "Your own tools",
+   "icon": "key",
+   "name": "Your own front door: one address, a passkey, nothing to install",
+   "added": "2026-12-28",
+   "what": "A second way into your own machine beside the private network: your own web address, opened with your face, finger or device code. A lost device is shut out with one tap. It runs on your machine only until you choose to open it.",
+   "command": "door",
+   "doc": "securax/140-YOUR-OWN-FRONT-DOOR.md",
+   "outcome": "A new device opens your SecuRAX in one touch, and no single company's network stands between you and your data.",
+   "shows": "the door's own page: your devices, what happened lately, and one button to add another",
+   "open": {
+    "cmd": "./securax door try"
+   }
+  },
   {
    "id": "theatre",
    "group": "Your own tools",

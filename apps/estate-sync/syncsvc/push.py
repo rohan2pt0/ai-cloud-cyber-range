@@ -6,6 +6,7 @@ subscription comes back here over the existing device-token sync. Messages are s
 (`python -m syncsvc.push send`), so there is no new network door and no new secret.
 
     python -m syncsvc.push send "text" [--title T] [--user U]   exit 0 sent to at least one device, 2 none subscribed, 1 failed
+    python -m syncsvc.push seal [--title T] [--user U]          the message on standard input, sealed for each device, printed and not sent
     python -m syncsvc.push count [--user U]                      how many devices would receive it
 
 The standards: RFC 8291 (message encryption, aes128gcm), RFC 8292 (VAPID, ES256), RFC 8030 (TTL, Urgency).
@@ -203,18 +204,37 @@ def _post(endpoint: str, body: bytes, headers: dict, timeout: int = 10) -> int:
         return e.code
 
 
+def _sealed(s: dict, payload: bytes) -> tuple[bytes, dict]:
+    return encrypt(payload, unb64u(s["p256dh"]), unb64u(s["auth"])), {
+        "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", "TTL": "86400", "Urgency": "normal", "Authorization": vapid_header(s["endpoint"])}
+
+
+def _payload(text: str, title: str) -> bytes:
+    return json.dumps({"title": str(title)[:80], "body": str(text)[:MAX_PAYLOAD]}, ensure_ascii=False).encode()[:MAX_PAYLOAD]
+
+
+def seal(text: str, title: str = "SecuRAX", user: str | None = None) -> list[dict]:
+    """The same message, sealed and signed (12 hours) for every device but not sent: the outside watchman keeps the newest one and posts it
+    only when this machine goes silent (governance/watchman.py). Neither it nor the push service can read it."""
+    out = []
+    for s in subscriptions(user):
+        if not endpoint_problem(s["endpoint"]):
+            body, headers = _sealed(s, _payload(text, title))
+            out.append({"endpoint": s["endpoint"], "headers": headers, "body": base64.b64encode(body).decode()})
+    return out
+
+
 def send(text: str, title: str = "SecuRAX", user: str | None = None, poster=_post) -> dict:
     """Send one message to every subscribed device (of one user, or all). A device the push service no longer knows
     (404 or 410) is removed: the person turned it off or uninstalled the app."""
-    payload = json.dumps({"title": str(title)[:80], "body": str(text)[:MAX_PAYLOAD]}, ensure_ascii=False).encode()[:MAX_PAYLOAD]
+    payload = _payload(text, title)
     out = {"sent": 0, "gone": 0, "failed": 0}
     for s in subscriptions(user):
         if endpoint_problem(s["endpoint"]):
             out["failed"] += 1
             continue
-        body = encrypt(payload, unb64u(s["p256dh"]), unb64u(s["auth"]))
-        code = poster(s["endpoint"], body, {"Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream",
-                                            "TTL": "86400", "Urgency": "normal", "Authorization": vapid_header(s["endpoint"])})
+        body, headers = _sealed(s, payload)
+        code = poster(s["endpoint"], body, headers)
         if 200 <= code < 300:
             out["sent"] += 1
         elif code in (404, 410):
@@ -232,11 +252,17 @@ def main(argv: list[str] | None = None) -> int:
     s1.add_argument("text", nargs="?", help="the message; read from standard input when left out")
     s1.add_argument("--title", default="SecuRAX")
     s1.add_argument("--user")
+    s3 = sp.add_parser("seal")
+    s3.add_argument("--title", default="SecuRAX")
+    s3.add_argument("--user")
     s2 = sp.add_parser("count")
     s2.add_argument("--user")
     a = ap.parse_args(argv)
     if a.cmd == "count":
         print(len(subscriptions(a.user)))
+        return 0
+    if a.cmd == "seal":
+        print(json.dumps(seal(sys.stdin.read().strip(), a.title, a.user)))
         return 0
     text = a.text if a.text is not None else sys.stdin.read()
     if not subscriptions(a.user):
