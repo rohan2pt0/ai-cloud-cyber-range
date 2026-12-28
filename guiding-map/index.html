@@ -469,7 +469,20 @@ var b=document.createElement("b");b.className="touch";b.style.left=e.clientX+"px
 var last=Date.now(),easy=0;(function w(){if(gone)return;var n=Date.now(),gap=n-last;last=n;
 if(risen&&document.body&&!R.classList.contains("gm-booting")&&(document.getElementById("gmNav")||document.querySelector("#gmLock,.gm-lock"))){easy=gap<110?easy+1:0;if(still||(easy>=2&&n-freeAt>300)||n-freeAt>2500){var home=zero?zero+HOME*1000-performance.now():0;   // the app arrives on the heartbeat, when it is ready in time
 return home>0&&home<700?setTimeout(out,home):out()}}setTimeout(w,60)})()})();</script>
-<script id="gmEgressJs">
+<!-- Boot veil (owner 2026-11-15: the app froze on the old legacy screen before the lock showed). Nothing of the page is shown
+     until the Life OS has drawn its own first screen; a locked app is locked from the very first frame. A 4-second release
+     means a script error can never leave a blank page. -->
+<style>html.gm-boot body>*:not(#gmLock),html.gm-locked body>*:not(#gmLock){visibility:hidden}html.gm-boot,html.gm-boot body,html.gm-locked,html.gm-locked body{background:#0b1628}</style>
+<script>
+/* Boot guard (owner 2026-12-10: on a phone the old desktop layout showed because the app stopped part-way while starting).
+   Remember the first errors while the app starts, so the failsafe can say what broke and the person can copy it to us.
+   Only the error message and where it happened are kept: never a value from the person's data. */
+window.gmBootErrors = [];
+window.addEventListener("error", function (e) { try { if (window.gmBootErrors.length < 3) window.gmBootErrors.push(String((e && e.message) || "error").slice(0, 200) + " @" + ((e && e.lineno) || 0) + ":" + ((e && e.colno) || 0)); } catch (x) {} });
+/* One question to the offline worker, and its answer; null when there is no worker, or an older one that does not know the question. */
+window.gmSwSay = function (type) { var made = document.querySelector('meta[name="securax-build"]'); return new Promise(function (done) { try { var w = navigator.serviceWorker && navigator.serviceWorker.controller; if (!w) return done(null); var c = new MessageChannel(); c.port1.onmessage = function (e) { done(e.data); }; setTimeout(function () { done(null); }, 2500); w.postMessage({ type: type, build: made ? made.content : "" }, [c.port2]); } catch (e) { done(null); } }); };
+(function(){var d=document.documentElement;d.classList.add("gm-boot");try{var lk=localStorage.getItem("gm_lock");if(lk&&lk.indexOf('"off":true')<0)d.classList.add("gm-locked");}catch(e){}setTimeout(function(){d.classList.remove("gm-boot");},4000);})();
+/* gm:egress */
 /* SXEgress: where this page may send anything at all (threat model `egress`, 2026-12-28). The published policy has to allow every address,
    because nobody knows beforehand where a person keeps their own machine. The device does know. So once there is a life here to protect, a
    second, narrower policy is laid over the first, and the browser itself refuses everything else: a stray or hostile script finds no way out.
@@ -525,20 +538,8 @@ return home>0&&home<700?setTimeout(out,home):out()}}setTimeout(w,60)})()})();</s
   window.SXEgress = { allowed: allowed, shut: shut, now: function () { return now; }, blank: blank };
   shut();
 })();
+/* gm:egress end */
 </script>
-<!-- Boot veil (owner 2026-11-15: the app froze on the old legacy screen before the lock showed). Nothing of the page is shown
-     until the Life OS has drawn its own first screen; a locked app is locked from the very first frame. A 4-second release
-     means a script error can never leave a blank page. -->
-<style>html.gm-boot body>*:not(#gmLock),html.gm-locked body>*:not(#gmLock){visibility:hidden}html.gm-boot,html.gm-boot body,html.gm-locked,html.gm-locked body{background:#0b1628}</style>
-<script>
-/* Boot guard (owner 2026-12-10: on a phone the old desktop layout showed because the app stopped part-way while starting).
-   Remember the first errors while the app starts, so the failsafe can say what broke and the person can copy it to us.
-   Only the error message and where it happened are kept: never a value from the person's data. */
-window.gmBootErrors = [];
-window.addEventListener("error", function (e) { try { if (window.gmBootErrors.length < 3) window.gmBootErrors.push(String((e && e.message) || "error").slice(0, 200) + " @" + ((e && e.lineno) || 0) + ":" + ((e && e.colno) || 0)); } catch (x) {} });
-/* One question to the offline worker, and its answer; null when there is no worker, or an older one that does not know the question. */
-window.gmSwSay = function (type) { var made = document.querySelector('meta[name="securax-build"]'); return new Promise(function (done) { try { var w = navigator.serviceWorker && navigator.serviceWorker.controller; if (!w) return done(null); var c = new MessageChannel(); c.port1.onmessage = function (e) { done(e.data); }; setTimeout(function () { done(null); }, 2500); w.postMessage({ type: type, build: made ? made.content : "" }, [c.port2]); } catch (e) { done(null); } }); };
-(function(){var d=document.documentElement;d.classList.add("gm-boot");try{var lk=localStorage.getItem("gm_lock");if(lk&&lk.indexOf('"off":true')<0)d.classList.add("gm-locked");}catch(e){}setTimeout(function(){d.classList.remove("gm-boot");},4000);})();</script>
 <title>SecuRAX</title>
 <meta name="description" content="Your goals, money, health and plans in one calm app that keeps everything on your own device. Works offline, with no account.">
 <meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
