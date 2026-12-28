@@ -1,5 +1,8 @@
 # The living figures (Life OS, strength guide)
 
+> Since 2026-12-28 the app shows the anatomical figure from `tools/anatomy/`. What is below still makes the file for Apple's room viewer
+> (`athlete-*.usdz`), until queue item `figure-in-quicklook`. `view3d.js` here is the live view of the new figure.
+
 A sculpted athlete does each exercise, and the muscles it should be felt in glow. The pictures are in `guiding-map/moves/`.
 
 - **The body** comes from MakeHuman's core model, which is public domain (CC0: https://static.makehumancommunity.org/about/license.html), made
