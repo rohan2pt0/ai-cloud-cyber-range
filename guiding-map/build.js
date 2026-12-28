@@ -17,14 +17,17 @@ if (!fs.existsSync(SEAL_FILE)) { console.error("The shared crypto helper (shared
 const GUARD_JS = fs.readFileSync(require("path").join(__dirname, "shared", "guard.js"), "utf8");
 fs.writeFileSync(require("path").join(__dirname, "command", "guard.js"), GUARD_JS);
 // First of all: somewhere to write, whatever the browser allows (shared/keep.js, SXKeep).
-const VAULT_JS = (fs.readFileSync(require("path").join(__dirname, "shared", "keep.js"), "utf8") + GUARD_JS + fs.readFileSync(SEAL_FILE, "utf8") + fs.readFileSync("vault.js", "utf8")
-  + fs.readFileSync(require("path").join(__dirname, "shared", "egress.js"), "utf8"))   // after the store: a sealed store tells it nothing until it is open
+const VAULT_JS = (fs.readFileSync(require("path").join(__dirname, "shared", "keep.js"), "utf8") + GUARD_JS + fs.readFileSync(SEAL_FILE, "utf8") + fs.readFileSync("vault.js", "utf8"))
 .replace(/<\/(script)/gi, "<\\/$1");
 const VAULT_RE = /<script id="gmVaultJs">[\s\S]*?<\/script>\n/;
 const html0 = fs.readFileSync("index.html", "utf8");
 const VAULT_TAG = '<script id="gmVaultJs">\n' + VAULT_JS + '</script>\n';
-const html = VAULT_RE.test(html0) ? html0.replace(VAULT_RE, () => VAULT_TAG) : html0.replace('<meta charset="UTF-8">\n', () => '<meta charset="UTF-8">\n' + VAULT_TAG);
-if (!html.includes('<script id="gmVaultJs">')) { console.error("Could not place the sealed store (vault.js) in the head — aborting."); process.exit(1); }
+// Where the page may send anything (shared/egress.js): straight after the opening picture, so the first paint does not wait for it, and before the app itself.
+const EGRESS_RE = /<script id="gmEgressJs">[\s\S]*?<\/script>\n/, EGRESS_TAG = '<script id="gmEgressJs">\n' + fs.readFileSync(require("path").join(__dirname, "shared", "egress.js"), "utf8").replace(/<\/(script)/gi, "<\\/$1") + '</script>\n';
+const html1 = VAULT_RE.test(html0) ? html0.replace(VAULT_RE, () => VAULT_TAG) : html0.replace('<meta charset="UTF-8">\n', () => '<meta charset="UTF-8">\n' + VAULT_TAG);
+const SCENE_END = html1.indexOf("</script>\n", html1.indexOf("<style>#gmOpen")) + 10;
+const html = EGRESS_RE.test(html1) ? html1.replace(EGRESS_RE, () => EGRESS_TAG) : html1.slice(0, SCENE_END) + EGRESS_TAG + html1.slice(SCENE_END);
+if (!html.includes('<script id="gmVaultJs">') || html.indexOf("<style>#gmOpen") < 0) { console.error("Could not place the sealed store (vault.js) in the head — aborting."); process.exit(1); }
 const ops = fs.readFileSync("ops.js", "utf8");
 
 const MARK = "<!-- ops.js INLINED below by build.js";
