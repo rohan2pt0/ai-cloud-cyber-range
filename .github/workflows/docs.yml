@@ -151,6 +151,18 @@ jobs:
           done
           echo "::error::The live app still shows ${live:-nothing}, not $want. The Cloudflare deploy did not go through; run this workflow again."
           exit 1
+  # What a person taps: every link of the live site is followed once a day (tools/hosted_links.py). A dead door turns this run red and holds
+  # nothing back.
+  doors:
+    if: github.event.schedule == '43 0 * * *'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: Every door of the live site opens
+        run: python3 tools/hosted_links.py https://securax.pages.dev/
   publish:
     if: needs.build.outputs.pages == 'yes'
     needs: build
