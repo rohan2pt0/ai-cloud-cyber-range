@@ -4612,7 +4612,7 @@
       "added": "2026-12-03",
       "due": "2026-12-20",
       "state": "open",
-      "next": "Strong tier: seal values on the device with the same per-key AES-GCM the OneDrive path uses (the machine then stores ciphertext only), threat model first; until then the docs say to choose an Indian region with disk encryption."
+      "next": "Next after `egress` (owner 2026-12-28, raised to first): seal every value and every key name on the device before it is sent, with a key the machine never sees; a one-time clean-up of the readable copies and snapshots; a code the person saves first; other devices take the key by one scan. Strong tier, threat model first."
     },
     {
       "id": "csp-lifeos-handlers",
@@ -6068,6 +6068,14 @@
       "state": "done",
       "done": "2026-12-28",
       "next": "Found 2026-12-28: one download that goes silent while the app is being kept for offline use held the whole thing back for ever. Now each may be silent for 15 seconds and is asked for again (sw.js, fetched); test_a_silent_download.py shows it in a real browser. If the journey still fails at first, the cause is another one."
+    },
+    {
+      "id": "egress-every-page",
+      "ask": "Owner 2026-12-28: data leakage protection across SecuRAX, for a person others would like to read",
+      "added": "2026-12-28",
+      "due": "2027-01-10",
+      "state": "open",
+      "next": "The app itself is done (threat model egress, sealed mode). The Command Center, Vantage and the other pages at the same address read the same storage: lay the same rule there (shared/egress.js), each with its own list. Then a fixed rule in the header when the app is served from the person's own machine, and the inline scripts named one by one instead of all allowed."
     }
   ]
 }

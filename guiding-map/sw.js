@@ -67,7 +67,9 @@ function published() {   // the host's own clock: a phone with a wrong date stil
   }).catch(() => ({ b: null, now: 0 }));
 }
 self.addEventListener("message", e => {
-  const m = e.data || {}, port = e.ports && e.ports[0]; if (!port) return;
+  const m = e.data || {}, port = e.ports && e.ports[0];
+  if (m.type === "gm-sealed") e.waitUntil(note("sealed", !!m.on).catch(() => {}));   // what a notification may say on this device
+  if (!port) return;
   if (m.type === "gm-due") e.waitUntil(published().then(p => due(p.b, p.now)).catch(() => true).then(ok => port.postMessage(ok)));
   // The page says this version did not start. If the one before it is still here, it opens instead, until a newer one is published.
   if (m.type === "gm-bad-boot") e.waitUntil((async () => {
@@ -290,14 +292,15 @@ self.addEventListener("fetch", e => {
 self.addEventListener("push", e => {
   let d = { title: "SecuRAX", body: "Time for your check-in." };
   try { if (e.data) d = Object.assign(d, e.data.json()); } catch (err) {}
-  e.waitUntil(self.registration.showNotification(d.title, {
-    body: d.body,
+  // Sealed mode: whoever sees the locked screen learns that something waits, and nothing else.
+  e.waitUntil(note("sealed").catch(() => false).then(sealed => self.registration.showNotification(sealed ? "SecuRAX" : d.title, {
+    body: sealed ? "Something needs you." : d.body,
     icon: "./light-192.png",
     badge: "./light-badge.png",
     tag: d.tag || "gm-nudge",
     renotify: false,
     data: { url: d.url || "./" }
-  }));
+  })));
 });
 
 self.addEventListener("notificationclick", e => {

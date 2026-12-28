@@ -682,7 +682,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // The app lock is tied to this device's own fingerprint chip, so it never leaves the device: a copy of it would lock a new
   // phone, or the laptop, behind a key that is not there (lost-phone drill, 2026-12-25). It is in no backup and no sync, and
   // one that arrives from an older copy is ignored, so nothing from outside can lock this device or take its lock off.
-  window.gmStaysHere = function (k) { return k === "gm_lock" || k === "securax-door-off-v1" || k === "securax-door-seen-v1" || k === "securax-last-health-v1" || k === "sx_water_2d" || k === "gm_thoughts"; };   // the lock, and this device's own drawing speed
+  window.gmStaysHere = function (k) { return k === "gm_lock" || k === "securax-door-off-v1" || k === "securax-door-seen-v1" || k === "securax-last-health-v1" || k === "sx_water_2d" || k === "gm_thoughts" || k === "gm_blocked_out"; };   // the lock, and this device's own drawing speed
   // The last copy both sides had, kept only for a record changed here since the last sync, so two devices' changes can be told apart (SXMerge).
   var BASE = "gm_sync_base", baseNow = null;
   function bases() { baseNow = G(BASE, {}); return baseNow; }   // read each time: a second tab writes it too
@@ -2454,7 +2454,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     SXSky.t = function (s) { return window.gmT ? gmT(s) : s; };
   }
   window.gmWindFetch = function (force) {
-    var w = G(WIND_K, null); if (!w || !w.ok || !navigator.onLine || !window.fetch) return;
+    var w = G(WIND_K, null); if (!w || !w.ok || !navigator.onLine || !window.fetch || G("gm_sealed", 0)) return;
     if (!force && w.wait > Date.now()) return;
     if (!force && w.at && Date.now() - w.at < 3600e3) return;   // hourly: the clouds change faster than the wind
     var go = function (lat, lon) {
@@ -10062,7 +10062,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   function askGw() { return G("gm_ask_gw", estateUrl("api", 8080)); }
   // Only needed when the estate turned authentication on (./securax gateway-auth enable): a gateway key, kept on THIS device only.
-  function askHdrs() { var k = G("gm_ask_key", ""); var h = { "Content-Type": "application/json" }; if (k) h.Authorization = "Bearer " + k; return h; }
+  // "Nothing leaves your machines" is kept by the gateway, not by a hope: a question marked `local` is refused by every cloud model (residency.py),
+  // and the local model is asked by name. Found 2026-12-28: the first model on the ladder was a cloud one.
+  function askSealed() { return !!G("gm_sealed", 0); }   // sealed mode: only the person's own model may answer
+  function askHdrs(stay) { var k = G("gm_ask_key", ""); var h = { "Content-Type": "application/json" }; if (stay) h["X-Ticket-Where"] = "local"; if (k) h.Authorization = "Bearer " + k; return h; }
   var ASK_RED = /aadhaar|\b[2-9]\d{3}\s?\d{4}\s?\d{4}\b|\b[A-Z]{5}\d{4}[A-Z]\b|customer|account\s*no|internal ip/i;
 
   function askHTML() {
@@ -10294,7 +10297,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var q = (document.getElementById("askQ").value || "").trim(); if (!q) return;
     var there = askOwn();
     if (there) { gmAskRemember(q); gmTouch("A question went to your own AI", askOwnName()); window.gmLeave(there + ":10000/?q=" + encodeURIComponent(q.slice(0, 4000))); return; }
-    var out = document.getElementById("askOut"); out.style.display = "block"; out.className = "info ask-md"; out.textContent = "Thinking… (your local model)";
+    var out = document.getElementById("askOut"); out.style.display = "block"; out.className = "info ask-md"; out.textContent = askSealed() ? "Thinking… (only your own AI, on your own machine)" : "Thinking… (the first AI you set up that answers; it may be in the cloud)";
     var askBtn = document.querySelector('[data-gm="gmAsk"]');
     if (askBtn && window.MutationObserver) {                      // busy until the answer (or a plain-words error) arrives
       askBtn.setAttribute("aria-busy", "true");
@@ -10309,7 +10312,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var seenLine = seen.length ? '<div class="info" style="margin-bottom:8px">You have asked something like this ' + (seen.length === 1 ? "once" : seen.length + " times") + ' before ('
       + seen.slice(-3).map(function (h) { return esc(new Date(h.t).toISOString().slice(0, 10)); }).join(", ") + '). Is this the same question, or has something changed?</div>' : "";
     gmTouch("A question went to AI", "your estate AI gateway");
-    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(), body: JSON.stringify({ model: "bank-assistant", messages: msgs }) }) : Promise.reject(new Error("no laptop")))
+    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(askSealed()), body: JSON.stringify({ model: askSealed() ? "bank-assistant-local" : "bank-assistant", messages: msgs }) }) : Promise.reject(new Error("no laptop")))
       .then(function (r) {
         if (r.ok) return r.json();
         return r.text().then(function (t) {
@@ -10425,7 +10428,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var due = dueRituals(), broken = brokenHabits().length;
     var h = '<div class="section active">';
     h += '<div class="cat-t">\u2699 Ops</div>';
-    h += (window.gmLockCardHTML ? gmLockCardHTML() : "");
+    h += (window.gmLockCardHTML ? gmLockCardHTML() : "") + (window.gmSealedCardHTML ? gmSealedCardHTML() : "");
     h += '<div class="info gm-ops-status">' + (due.length ? gmN(due.length, "ritual") + " due now (they also show on Today). " : "Nothing due today. ")
       + (broken ? gmN(broken, "habit") + " need a recovery rep." : "") + '</div>';
     h += '<div class="gm-ops-pills" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><button class="btn-sm gm-ops-pill" style="background:var(--cardAlt);color:var(--text);font-weight:700" data-gm="gmQuarter">Quarterly check-in</button>'
@@ -11096,8 +11099,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var out = G("gm_week_review", {}), plain = window.gmWeekPlain(ws);
     if (!askGw()) { out[weekKey()] = { at: Date.now(), text: plain, here: true }; S_("gm_week_review", out); renderAll(); return; }
     out[weekKey()] = { at: Date.now(), text: "Asking your estate AI…" }; S_("gm_week_review", out); gmTouch("Your week summary went to AI", "your estate AI gateway"); renderAll();
-    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(),
-      body: JSON.stringify({ model: "bank-assistant", messages: [{ role: "user", content: prompt }] }) }) : Promise.reject(new Error("no laptop")))
+    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(true),
+      body: JSON.stringify({ model: "bank-assistant-local", messages: [{ role: "user", content: prompt }] }) }) : Promise.reject(new Error("no laptop")))
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (j) { var t = (((j.choices || [])[0] || {}).message || {}).content || ""; out[weekKey()] = { at: Date.now(), text: t.trim() || "(empty answer)" }; })
       .catch(function (e) { out[weekKey()] = { at: Date.now(), text: plain, here: true, why: e.message }; })
@@ -18599,6 +18602,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function b64(buf) { var s = "", b = new Uint8Array(buf); for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
   function unb64(t) { t = String(t).replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; var s = atob(t), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
   function rnd(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+  function G(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (x) { return d; } }
+  function sealedPut(v) { localStorage.setItem("gm_sealed", JSON.stringify(v)); }
   function codeGen() { var A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = rnd(16), out = ""; for (var i = 0; i < 16; i++) { out += A[r[i] % A.length]; if (i % 4 === 3 && i < 15) out += "-"; } return out; }
   function norm(c) { return String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
   function hashCode(code, salt) {
@@ -18624,17 +18629,18 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // Open and untouched for the idle time: locked, not only on the way back from the background. One timer, armed only
   // while the lock is on and open; a touch or key moves the start, and one that comes too late (a slept device) locks.
   var lastTouch = Date.now(), idleTimer = 0;
+  function idleOf(r) { return Math.min(r.idle || 300, G("gm_sealed", 0) ? 60 : 1e9); }   // sealed mode: one minute
   function idleArm() {
     if (idleTimer) clearTimeout(idleTimer);
     idleTimer = 0;
     var r = rec(); if (!r || locked) return;
-    var left = lastTouch + (r.idle || 300) * 1000 - Date.now();
+    var left = lastTouch + idleOf(r) * 1000 - Date.now();
     if (left <= 0) { window.gmLockNow(); return; }
     idleTimer = setTimeout(idleArm, left);
   }
   function touched() {
     var r = locked ? null : rec();
-    if (r && idleTimer && Date.now() - lastTouch >= (r.idle || 300) * 1000) { idleArm(); return; }
+    if (r && idleTimer && Date.now() - lastTouch >= idleOf(r) * 1000) { idleArm(); return; }
     lastTouch = Date.now();
     if (r && !idleTimer) idleArm();
   }
@@ -18831,17 +18837,38 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return h + '<p style="font-size:13px;margin:8px 0">Open your SecuRAX with your fingerprint or face, like your bank app. No new password. It locks when you step away.</p>'
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmLockStart">Turn on the lock</button></div>';
   };
+  // Sealed mode (threat model `egress`): for a person others would like to read. No outside service at all, held by the browser itself
+  // (shared/egress.js); notifications that say nothing; locked after a minute. One switch, and it follows to every device.
+  function sealTell() {
+    try { if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: "gm-sealed", on: !!G("gm_sealed", 0) }); } catch (x) {}
+  }
+  window.gmSealedSet = function (on) {
+    if (!on && !confirm("Turn off sealed mode? Weather, job boards and OneDrive may then be used again if you switched them on.")) return false;
+    sealedPut(on ? 1 : 0);
+    sealTell(); if (window.gmTouch) gmTouch(on ? "Sealed mode is on" : "Sealed mode is off", "this device");
+    if (window.SXEgress && SXEgress.now()) setTimeout(function () { gmFreshPage(); }, 300); else if (window.renderAll) renderAll();   // the narrower rule is laid when the page opens
+    return true;
+  };
+  window.gmSealedCardHTML = function () {
+    var on = !!G("gm_sealed", 0), out = G("gm_blocked_out", []), n = 0; (Array.isArray(out) ? out : []).forEach(function (x) { n += +x.n || 0; });
+    return '<div class="road-col gm-sealed" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><b>Sealed mode</b><span class="pill ' + (on ? "pill-g" : "pill-t") + '" style="margin-inline-start:auto">' + (on ? "On" : "Off") + '</span></div>'
+      + '<p style="font-size:16px;margin:8px 0">' + (on ? "This app talks only to your own machines, and only your own AI answers. Notifications say nothing, and the lock closes after one minute." : "For the most private life. This app will talk only to your own machines: no weather, no job boards, no OneDrive, no cloud AI. Notifications will say nothing.") + '</p>'
+      + (on && !rec() ? '<p style="font-size:16px;margin:8px 0">Turn on the privacy lock above too, so your data is encrypted on this device.</p>' : '')
+      + (n ? '<details style="margin:8px 0"><summary>' + n + (n === 1 ? " try" : " tries") + ' to reach another address, stopped</summary><p style="font-size:16px;margin:8px 0">' + out.slice(-5).map(function (x) { return e(x.h); }).join(", ") + '</p></details>' : '')
+      + '<button class="btn-sm" onclick="gmSealedSet(' + (on ? "0" : "1") + ')">' + (on ? "Turn off\u2026" : "Turn on sealed mode") + '</button></div>';
+  };
+  setTimeout(sealTell, 4000);
   // Away too long: lock. Hidden: veil, so the app switcher and a glance show nothing.
   document.addEventListener("visibilitychange", function () {
-    var r = rec(); if (!r) return;
-    if (document.hidden) { hiddenAt = Date.now(); document.documentElement.classList.add("gm-veil"); return; }
+    var r = rec();
+    if (document.hidden) { hiddenAt = Date.now(); document.documentElement.classList.add("gm-veil"); return; }   // with or without the lock: the app switcher keeps a picture
     document.documentElement.classList.remove("gm-veil");
-    if (!locked && hiddenAt && Date.now() - hiddenAt > (r.idle || 300) * 1000) { locked = true; paint(); if (vOpen()) V.lock(); }
+    if (r && !locked && hiddenAt && Date.now() - hiddenAt > idleOf(r) * 1000) { locked = true; paint(); if (vOpen()) V.lock(); }
     hiddenAt = 0;
   });
   try {
     var st = document.createElement("style");
-    st.textContent = "html.gm-locked body > *:not(#gmLock){visibility:hidden}html.gm-veil body > *:not(#gmLock){filter:blur(18px)}"
+    st.textContent = "html.gm-locked body > *:not(#gmLock){visibility:hidden}html.gm-veil body > *:not(#gmLock){visibility:hidden!important}html.gm-veil body::before{content:'SecuRAX';position:fixed;inset:0;z-index:99998;display:grid;place-items:center;background:#07101f;color:#cfd8ea;font-size:22px}"
       + "#gmLock{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#1d3557 0%,#0e1f38 50%,#07101f 100%);color:#eef3f8}"
       + ".gm-lock-card{width:100%;max-width:360px;text-align:center;position:relative}"
       + "#gmLock{isolation:isolate;overflow:hidden}.gm-lock-card{z-index:1}"
@@ -21947,7 +21974,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (pills) { hap = pills.querySelector('[data-gm="gmToggleHaptics"]'); if (hap) { hap.parentNode.removeChild(hap); var w = document.createElement("div"); w.className = "gm-ops-pills"; w.appendChild(hap); hap = w; } }
     var grab = function (sels) { return sels.map(function (s) { var el = take(sec, s); return el ? el.outerHTML : ""; }).join(""); };
     var often = (pills ? pills.outerHTML : "") + grab([".gm-ops-rhythm", ".gm-ops-recover"]);
-    var you = grab([".gm-lock-set", ".gm-lang"]) + (hap ? hap.outerHTML : "") + grab([".gm-ops-device", ".gm-ops-look"]);
+    var you = grab([".gm-lock-set", ".gm-sealed", ".gm-lang"]) + (hap ? hap.outerHTML : "") + grab([".gm-ops-device", ".gm-ops-look"]);
     var wrong = grab([".gm-ops-health", ".gm-ops-conn", ".gm-ops-touch"]);
     var rare = grab([".gm-ops-adv", ".gm-ops-gloss"]) + sec.innerHTML.replace(/^\s+/, "");   // the danger zone, and anything new, rests here
     var hl = f.healthLow;
