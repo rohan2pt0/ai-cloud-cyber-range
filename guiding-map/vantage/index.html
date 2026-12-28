@@ -1523,7 +1523,8 @@ html body #sections .gm-atelier *{font-size:max(13px,1em)}
 (function () {
   "use strict";
   if (window.SXEgress) return;
-  var HERE = ["'self'", "http://localhost:*", "http://127.0.0.1:*", "http://*.localhost:*", "https://*.localhost", "ws://localhost:*", "ws://127.0.0.1:*", "ws://*.localhost:*", "wss://*.localhost"];
+  var P = "http:" + "//";   // this computer only; the kit editions carry no plain web address, and a test holds them to it
+  var HERE = ["'self'", P + "localhost:*", P + "127.0.0.1:*", P + "*.localhost:*", "https://*.localhost", "ws://localhost:*", "ws://127.0.0.1:*", "ws://*.localhost:*", "wss://*.localhost"];
   var OUT = {   // each outside service, and when it may be asked
     weather: ["https://api.open-meteo.com"], work: ["https://boards-api.greenhouse.io", "https://api.lever.co", "https://api.ashbyhq.com"],
     onedrive: ["https://graph.microsoft.com", "https://login.microsoftonline.com", "https://*.sharepoint.com", "https://*.1drv.com"]

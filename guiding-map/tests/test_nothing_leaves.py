@@ -88,9 +88,10 @@ def test_a_new_device_can_still_be_told_of_any_machine(world):
     assert out(person(world, {}), MINE)
 
 
-def test_a_question_to_your_own_ai_is_marked_never_to_leave():
+def test_a_sealed_question_and_the_week_review_are_marked_never_to_leave():
     ops = (GM / "ops.js").read_text("utf-8")
-    assert '"X-Ticket-Where": "local"' in ops and 'model: "bank-assistant"' not in ops
+    assert 'if (stay) h["X-Ticket-Where"] = "local"' in ops and "headers: askHdrs(askSealed())" in ops and "headers: askHdrs(true)" in ops
+    assert 'model: askSealed() ? "bank-assistant-local" : "bank-assistant"' in ops
     compose = (GM.parent / "local/compose/docker-compose.yml").read_text("utf-8")
     assert "RESIDENCY_MODE:-enforce" in compose, "personal numbers go to the local model unless someone decides otherwise"
 
