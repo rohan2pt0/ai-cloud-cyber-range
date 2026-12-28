@@ -8,7 +8,8 @@ const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 
     w.localStorage.setItem("gm_inbox", JSON.stringify([{ id: "fakeA", t: "Fake item" }])); w.localStorage.setItem("gm_life", "{}");
     w.localStorage.setItem("osk:vantage:profile", JSON.stringify({ name: "Fake" }));
     w.confirm = () => false; w.alert = () => {}; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline")); w.location.reload = () => { w.__reloaded = true; }; } });
-setTimeout(() => {
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+setTimeout(async () => {
   const w = dom.window, d = w.document, sec = () => d.getElementById("sections");
   w.goTab("ops");
   const row = sec().querySelector(".gm-bk-row");
@@ -32,7 +33,14 @@ setTimeout(() => {
   ok("lower-case 'erase' keeps it disabled", go.disabled);
   inp.value = "ERASE"; inp.dispatchEvent(new w.Event("input"));
   ok("ERASE enables it", !go.disabled);
-  go.click();
+  inp.value = "ERASE "; inp.dispatchEvent(new w.Event("input")); ok("a space the phone's keyboard adds does not stop it", !go.disabled);
+  const left = () => Object.keys(w.localStorage).filter(k => /^(gm_|sov)/.test(k)).length;
+  go.click(); await sleep(1500);
+  ok("nothing goes at once: it counts down, and Keep my data is the one filled button", left() > 0 && /Erasing in \d+ seconds/.test(d.getElementById("gmEraseCount").textContent) && d.getElementById("gmEraseKeep").classList.contains("btn-p"));
+  d.getElementById("gmEraseKeep").click(); await sleep(10500);
+  ok("Keep my data keeps it all", left() > 0 && !w.localStorage.getItem("sx_erase") && !!w.localStorage.getItem("gm_inbox"));
+  w.resetAll(); const i2 = d.getElementById("gmEraseIn"); i2.value = "ERASE"; i2.dispatchEvent(new w.Event("input")); d.getElementById("gmEraseGo").click(); await sleep(8500);
+  ok("still there after eight seconds", left() > 0); await sleep(2500);
   const keys = Object.keys(w.localStorage);
   ok("it erases every value of this app", !keys.some(k => /^(gm_|sov)/.test(k)), keys.join(","));
   ok("…and leaves other apps on this origin alone", w.localStorage.getItem("osk:vantage:profile") !== null);

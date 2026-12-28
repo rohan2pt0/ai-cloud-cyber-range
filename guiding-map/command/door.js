@@ -5,7 +5,7 @@
 (function () {
   "use strict";
   var L = window.DoorLogic, LIST = "securax-door-v1", SEEN = "securax-door-seen-v1", OFF = "securax-door-off-v1", LAST = "securax-last-health-v1", EVERY_MS = 15000, TIMEOUT_MS = 4000;
-  var nodes = read(LIST, []), seen = read(SEEN, {}), state = {}, checkedAt = null, pending = null;
+  var nodes = read(LIST, []), seen = read(SEEN, {}), state = {}, checkedAt = null, pending = null, door = false;   // door: the front door answered
   nodes = L.sanitizeList(nodes);
 
   function $(id) { return document.getElementById(id); }
@@ -107,14 +107,18 @@
         return Promise.all(fresh.map(probe));
       });
     }).then(sight).then(function () {
+      // No answer on the private network says little when there is a front door: the machine behind it is asked there (owner 2026-12-29).
+      var way = window.SXWay; door = false;
+      return L.pickBest(nodes, state).node || !nodes.length || !way || !way.front() ? null : way.doorUp().then(function (yes) { door = yes; });
+    }).then(function () {
       checkedAt = new Date(); write(SEEN, seen);
-      var best = L.pickBest(nodes, state).node, r = { nodes: nodes, state: state, best: best, likely: best || likely() };
+      var best = L.pickBest(nodes, state).node, r = { nodes: nodes, state: state, best: best || (door ? likely() : null), door: door, likely: best || likely() };
       // Remember the few lines of its health on this device: with every machine off, the health page still says what was true, and when.
       return best ? ask(best, "_health.json").then(function (j) { if (j && j.v === 1) { write(LAST, { name: best.name, h: j }); r.rests = Array.isArray(j.rests) ? j.rests : []; } return r; }) : r;
     });
   }
   // Where a machine's pages open from here: through the person's own front door when there is one, else on the private network (shared/way.js).
-  function parts(n) { return L.parts(n, window.SXWay ? window.SXWay.front() : "", window.SXWay && window.SXWay.atDoor()); }
+  function parts(n) { return L.parts(n, window.SXWay ? window.SXWay.front() : "", (state[n.url] || {}).up); }
   window.SXMachines = { find: find, parts: parts, last: function () { return L.cleanHealth(read(LAST, null)); } };
   if (!$("import")) return;                                    // another page is using the finder: the rest draws this page only
 
@@ -147,22 +151,24 @@
       return;
     }
     if (!Object.keys(state).length) { box.appendChild(el("p", null, "Checking your machines…")); return; }
-    var pick = L.pickBest(nodes, state), upCount = nodes.filter(function (n) { return state[n.url] && state[n.url].up; }).length;
+    var pick = L.pickBest(nodes, state); if (!pick.node && door) pick = { node: likely(), tier: "door" };
+    var upCount = nodes.filter(function (n) { return state[n.url] && state[n.url].up; }).length;
     if (pick.node) {
       var h = el("h2"); h.appendChild(el("span", "dot up")); h.appendChild(el("span", null, pick.node.name + " is up"));
       box.appendChild(h);
       box.appendChild(el("p", null, pick.tier === "standby" ? "Your standby is doing the work: no primary machine is answering."
+        : pick.tier === "door" ? "It opens through your front door. No Tailscale needed."
         : nodes.length === 1 ? "Everything on it is ready to open." : upCount + " of " + nodes.length + " machines are up. This one answers fastest."));
-      var open = el("a", "btn", "Open Command Center"); open.href = L.parts(pick.node).center; open.rel = "noopener";
+      var open = el("a", "btn", "Open Command Center"); open.href = parts(pick.node).center; open.rel = "noopener";
       box.appendChild(open);
     } else {
-      var n = likely(), d = el("h2"); d.appendChild(el("span", "dot " + (blocked ? "checking" : "down"))); d.appendChild(el("span", null, n.name + (blocked ? " is saved here" : " did not answer")));
+      var n = likely(), d = el("h2"); d.appendChild(el("span", "dot " + (blocked ? "checking" : "down"))); d.appendChild(el("span", null, n.name + (blocked ? " is saved here" : " is out of reach right now")));
       box.appendChild(d);
-      box.appendChild(el("p", null, blocked ? "Your browser does not let this page check it, so its state is not known here. Opening it works." : "Your list is safe. Open it anyway; if it does not load, turn Tailscale on."));
-      var visit = el("a", "btn", "Open " + n.name); visit.href = L.parts(n).center; visit.rel = "noopener"; box.appendChild(visit);   // the browser may block the check, never a visit
+      box.appendChild(el("p", null, blocked ? "Your browser does not let this page check it, so its state is not known here." : "Your list is safe. " + (window.SXWay && window.SXWay.front() ? "It may be starting again. This page keeps looking." : "It opens on your private network: switch on Tailscale on this device.")));
+      var visit = el("a", "btn", "Open " + n.name); visit.href = parts(n).center; visit.rel = "noopener"; box.appendChild(visit);   // the browser may block the check, never a visit
       var again = el("button", "btn quiet", "Check again"); again.type = "button"; again.addEventListener("click", checkAll);
       box.appendChild(again);
-      var more = el("details", "why"); more.appendChild(el("summary", null, blocked ? "See it live here" : "Still not answering?"));
+      var more = el("details", "why"); more.appendChild(el("summary", null, blocked ? "See it live here" : "What else can help"));
       var ol = el("ol");
       ["To see it live here, let this site reach your local network: the icon beside the address, Permissions, Local network, Allow. Your private network counts as one.",
        "A machine behind a sign-in page (Cloudflare Access) looks down here, because this check sends no cookies. Its private-network address works.",
@@ -174,11 +180,11 @@
 
   // Chat and Health open straight from the machine that is up; with none up they wait, and say so.
   function partsCard() {
-    var pick = L.pickBest(nodes, state).node, to = pick || likely(), p = to ? parts(to) : {};   // known but unchecked still opens
+    var to = L.pickBest(nodes, state).node || likely(), p = to ? parts(to) : {};   // known but unchecked still opens
     [["go-chat", p.chat], ["go-health", p.health], ["go-vault", p.vault], ["go-theatre", p.theatre]].forEach(function (x) {
       var a = $(x[0]);
       if (x[1]) { a.href = x[1]; a.removeAttribute("aria-disabled"); } else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
-      a.querySelector(".sx-val").textContent = x[1] ? "" : "Needs a machine";
+      a.querySelector(".sx-val").textContent = x[1] ? (x[0] === "go-vault" && !(state[to.url] || {}).up && Object.keys(state).length ? "Private network" : "") : "Needs a machine";
     });
   }
 
@@ -187,9 +193,9 @@
     $("count").textContent = nodes.length ? String(nodes.length) : "";
     nodes.forEach(function (n, i) {
       var s = state[n.url], li = el("li", "node");
-      li.appendChild(el("span", "dot " + (s ? (s.up ? "up" : "down") : "checking")));
+      li.appendChild(el("span", "dot " + (s ? (s.up || door && n === likely() ? "up" : "down") : "checking")));
       li.appendChild(el("strong", null, n.name));
-      li.appendChild(el("span", "state", s ? (s.up ? "up, " + s.ms + " ms" : (blocked ? "not checked from here" : "no answer") + (seen[n.url] ? " (last seen " + when(seen[n.url]) + ")" : "")) : "checking"));
+      li.appendChild(el("span", "state", s ? (s.up ? "up, " + s.ms + " ms" : door && n === likely() ? "up, through your front door" : (blocked ? "not checked from here" : "no answer") + (seen[n.url] ? " (last seen " + when(seen[n.url]) + ")" : "")) : "checking"));
       li.appendChild(el("span", "url", n.url));
       var ctl = el("div", "ctl"), sel = el("select"); sel.setAttribute("aria-label", "Role of " + n.name);
       [["primary", "Primary"], ["standby", "Standby"]].forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; if (n.role === o[0]) op.selected = true; sel.appendChild(op); });

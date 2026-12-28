@@ -823,8 +823,8 @@
       "ask": "Doc 139: CERT-In Directions (April 2022) ask ICT logs kept 180 days in India; the gateway audit file is optional (AUDIT_LOG_FILE) and has no retention floor",
       "added": "2026-12-03",
       "due": "2027-01-15",
-      "state": "open",
-      "next": "strong tier: set AUDIT_LOG_FILE on the state volume by default, a 180-day floor in storage --auto (never pruned younger), and a test; note the residency of the volume",
+      "state": "done",
+      "next": "Done 2026-12-29: the gateway packs old audit files away for 180 days on its own volume, with a ceiling that is never passed silently (test_audit_kept_180_days). Before: strong tier: set AUDIT_LOG_FILE on the state volume by default, a 180-day floor in storage --auto (never pruned younger), and a test; note the residency of the volume",
       "rre": [
         3,
         2,
@@ -4612,8 +4612,8 @@
       "ask": "Architecture review 2026-12-03 (doc 138 section 9): the gateway's residency mode is off by default, so prompts can reach cloud models outside India with only PII redaction in front",
       "added": "2026-12-03",
       "due": "2026-12-17",
-      "state": "open",
-      "next": "Strong tier (policy at the gateway): make monitor the default (decide and log, change nothing), show the count of would-be cross-border requests in the cockpit, and give the owner one switch to enforce; tests in apps/llm-gateway/tests."
+      "state": "done",
+      "next": "Done 2026-12-29: monitor is the default for a new estate (it writes down, it changes no answer); a setting already made stays. The one switch to enforce is ./securax residency enable. Before: Strong tier (policy at the gateway): make monitor the default (decide and log, change nothing), show the count of would-be cross-border requests in the cockpit, and give the owner one switch to enforce; tests in apps/llm-gateway/tests."
     },
     {
       "id": "estate-sync-at-rest",
@@ -6126,8 +6126,8 @@
       "ask": "Found 2026-12-28 while reading a red sandbox shard: a journey that fails for its own reason",
       "added": "2026-12-28",
       "due": "2027-01-17",
-      "state": "open",
-      "next": "incident_stale_llama_guard starts the containers before any ./securax up when it runs first in its shard, so Docker makes a folder where the router's settings file belongs and the router cannot start; the built-in retry usually hides it. Give the sandbox machine the baseline settings file from the start (setup only, no check changes)."
+      "state": "done",
+      "next": "Done 2026-12-29: the sandbox machine has the router's settings file before a journey starts the containers itself. Before: incident_stale_llama_guard starts the containers before any ./securax up when it runs first in its shard, so Docker makes a folder where the router's settings file belongs and the router cannot start; the built-in retry usually hides it. Give the sandbox machine the baseline settings file from the start (setup only, no check changes)."
     },
     {
       "id": "no-dead-ends-anywhere",

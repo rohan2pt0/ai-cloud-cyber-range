@@ -35,7 +35,7 @@ def test_only_the_owner_and_the_product_site_may_read_it():
 
 def test_the_hosted_page_loads_the_finder_and_the_live_page_loads_nothing(tmp_path):
     page, _d, _c = cockpit.build(static=True, now=1_800_000_000.0)
-    assert re.findall(r"<script src='([^']+)'", page) == ["../command/door-logic.js", "../command/door.js", "../command/health.js"]
+    assert re.findall(r"<script src='([^']+)'", page) == ["../command/way.js", "../command/door-logic.js", "../command/door.js", "../command/health.js"]
     assert "id='live' hidden" in page and "id='snapshot'" in page
     pub = (ROOT / "tools" / "pwa_publish.py").read_text("utf-8")
     assert '"health.js"' in pub, "the site must ship the file the page asks for"

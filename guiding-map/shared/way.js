@@ -1,7 +1,7 @@
 /* The way to a person's own pages from the device in their hand (owner 2026-12-29: "Theatre doesn't work without tailscale"). One file, in
    every page that links to a machine. A page of theirs may live behind their front door, on their private network, or both; which one opens
-   depends on this device, now. So no button ever leads to a browser's "This site can't be reached": it asks first, takes the other way by
-   itself where there is one, and else says in plain words what is missing and what to do. */
+   depends on this device, now. So no button ever leads to a browser's "This site can't be reached": it finds the way that answers by itself,
+   the front door first, and only with none says in plain words what to do. */
 (function () {
   "use strict";
   if (window.SXWay) return;
@@ -20,15 +20,22 @@
     if (/^\/watch(\/|$)/.test(x.pathname)) return f + "/theatre/" + x.hash;
     return x.pathname === "/" || /^\/((hub|index)\.html|portal\/.*)$/.test(x.pathname) ? f + x.pathname + x.hash : "";
   }
-  function up(u) {   // does it answer this device? Nothing is read: an answer of any kind is a yes
-    var o = url(u).origin;
-    if (answered[o] > Date.now() - 120000) return Promise.resolve(true);
-    if (typeof fetch !== "function") return Promise.resolve(true);
+  // Does it answer this device? Nothing is read: an answer of any kind is a yes. `wait` is how long to listen.
+  function hears(address, key, wait) {
+    if (answered[key] > Date.now() - 120000 || typeof fetch !== "function") return Promise.resolve(true);
     return new Promise(function (done) {
-      setTimeout(function () { done(false); }, WAIT);
-      try { fetch(o + "/_door.json?t=" + Date.now(), { mode: "no-cors", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" }).then(function () { answered[o] = Date.now(); done(true); }, function () { done(false); }); } catch (e) { done(false); }
+      setTimeout(function () { done(false); }, wait);
+      try { fetch(address + "?t=" + Date.now(), { mode: "no-cors", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" }).then(function () { answered[key] = Date.now(); done(true); }, function () { done(false); }); } catch (e) { done(false); }
     });
   }
+  // A newer browser asks the person before a page may look at a private network. While it asks, wait for them; after a "no", silence says nothing.
+  function mayLook() {
+    if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve("");
+    return Promise.all(["local-network", "local-network-access"].map(function (n) { return navigator.permissions.query({ name: n }).then(function (r) { return r.state; }, function () { return ""; }); }))
+      .then(function (a) { return a.indexOf("denied") >= 0 ? "denied" : a.indexOf("prompt") >= 0 ? "prompt" : ""; }, function () { return ""; });
+  }
+  function up(u, may) { var o = url(u).origin; return hears(o + "/_door.json", o, may === "prompt" ? 20000 : WAIT); }
+  function doorUp() { var f = front(); return f ? atDoor() ? Promise.resolve(true) : hears(f + "/door/", f, 6000) : Promise.resolve(false); }
   var box = null;
   function shut() { if (!box) return; var b = box; box = null; try { b.close(); } catch (e) { /* never opened */ } b.remove(); }
   function el(tag, text, css) { var e = document.createElement(tag); if (text) e.textContent = text; e.style.cssText = css || ""; return e; }
@@ -38,22 +45,29 @@
     var h = el("h2", title, "font-size:21px;line-height:1.3;margin:0 0 8px;color:inherit"); h.id = "sxWayT"; b.appendChild(h);
     b.appendChild(el("p", words, "margin:0 0 16px;color:inherit"));
     acts.concat([["Close", shut]]).forEach(function (a, i) {
-      var t = el("button", a[0], "display:block;width:100%;min-height:48px;margin:8px 0 0;border-radius:999px;font:600 16px/1.2 inherit;font-family:inherit;cursor:pointer;" + (i || acts.length < 1 ? "border:1px solid currentColor;background:none;color:inherit" : "border:0;background:#0b57d0;color:#fff"));
+      var t = el("button", a[0], "display:block;width:100%;min-height:48px;margin:8px 0 0;border-radius:999px;font:600 16px/1.2 inherit;font-family:inherit;cursor:pointer;" + (i || acts.length < 1 ? "border:1px solid currentColor;background:none;color:inherit" : "border:0;background:CanvasText;color:Canvas"));
       t.type = "button"; t.addEventListener("click", a[1]); b.appendChild(t); });
     b.addEventListener("click", function (e) { if (e.target === b) shut(); }); b.addEventListener("cancel", function (e) { e.preventDefault(); shut(); });
     document.body.appendChild(b); if (b.showModal) b.showModal(); else b.setAttribute("open", "");
   }
+  /* The front door comes first and nothing is asked (owner 2026-12-29: "I don't want any such embarrassing moments"). Only with the door silent
+     is the private network tried. Chat alone tries the private network first: the full Chat lives only there, and Ask answers at the door.
+     A visit happens only after something answered, so no tap ends on a dead page. The one exception says why: a browser told never to let
+     this page look cannot know, so the person who sees Tailscale on may say so. */
   function go(u, leave) {
     leave = leave || function (x) { location.href = x; };
-    if (!far(u)) return leave(u);
-    var slow = setTimeout(function () { sheet("Opening\u2026", "Finding your machine.", []); }, 500), alt = other(u), one = /^\/watch(\/|$)/.test(url(u).pathname) || url(u).port === "10000";
-    return up(u).then(function (yes) {
+    if (!far(u)) return Promise.resolve(leave(u));
+    var alt = other(u), chat = url(u).port === "10000", may = "", slow = setTimeout(function () { sheet("Opening\u2026", "Finding your machine.", []); }, 500);
+    function net() { return mayLook().then(function (m) { may = m; return m === "denied" ? false : up(u, chat && alt ? "" : m); }).then(function (yes) { return yes ? u : ""; }); }
+    function door() { return alt ? doorUp().then(function (yes) { return yes ? alt : ""; }) : Promise.resolve(""); }
+    var first = chat ? net : door, then = chat ? door : net;
+    return first().then(function (x) { return x || then(); }).then(function (x) {
       clearTimeout(slow); shut();
-      if (yes) return leave(u);
-      if (alt && one) return leave(alt);                     // the same thing by the other way: nothing to ask
-      var acts = [["Try again", function () { shut(); go(u, leave); }], ["Open it anyway", function () { shut(); leave(u); }]];
-      if (alt) acts.unshift(["Open through your front door", function () { shut(); leave(alt); }]);
-      sheet("Your machine did not answer", "This page opens on your private network only. Switch on Tailscale on this device, and check that the machine is on.", acts);
+      if (x) return leave(x);
+      var acts = [["Try again", function () { shut(); go(u, leave); }]], key = /^\/keysafe(\/|$)/.test(url(u).pathname);
+      if (may === "denied") acts.push(["Tailscale is on: open it", function () { shut(); leave(u); }]);
+      if (alt) return sheet("Your server is not answering", "Nothing is lost: everything on this device still opens. It may be starting again, or this device may be offline.", acts);
+      sheet(key ? "The vault opens on your private network" : "This opens on your private network", (key ? "Your keys are kept off the internet on purpose. " : "") + "Switch on Tailscale on this device, then try again.", acts);
     });
   }
   // Every link on the page goes the same way, whoever wrote it.
@@ -62,5 +76,5 @@
     if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || !far(a.href)) return;
     e.preventDefault(); go(a.href);
   });
-  window.SXWay = { front: front, atDoor: atDoor, other: other, far: far, go: go, shut: shut };
+  window.SXWay = { front: front, atDoor: atDoor, doorUp: doorUp, other: other, far: far, go: go, shut: shut };
 })();

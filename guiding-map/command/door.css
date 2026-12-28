@@ -22,6 +22,7 @@ p{margin:4px 0 16px}
 #status,#import{padding:8px 18px 12px}
 #status{min-height:189px}   /* the room its answer needs, so nothing below moves when it comes */
 #status p,#import p{max-width:60ch}
+#status>.btn{margin:4px 8px 8px 0}   /* two buttons never touch */
 .sx-head{font-size:14px;margin:20px 18px 8px}
 .sx-group{margin:0 0 6px}
 .sx-group .sx-row{padding:12px 18px;text-decoration:none}

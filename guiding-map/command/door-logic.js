@@ -65,11 +65,12 @@
     return sanitizeList(nodes.concat(sanitizeList(found).filter(function (n) { return n.url.indexOf("https:") === 0 && network(n.url) === net && !off[n.url]; })));
   }
   // Where the parts live on a machine: Chat has its own port on the private network, its own name everywhere else.
-  // `front`: the person's own front door (shared/way.js). The Theatre opens there with the private network off; at the door itself, health too.
-  function parts(n, front, here) {
+  // `front`: the person's own front door (shared/way.js). With one, everything but the vault opens there, so no tap needs the private network
+  // (owner 2026-12-29). `near`: the machine answered on the private network just now, so the full Chat, which lives only there, opens too.
+  function parts(n, front, near) {
     var u = new URL(n.url), hub = /^(beta-)?hub\.(.+)$/i.exec(u.hostname);
-    if (front && network(n.url)) return { center: here ? front + "/hub.html" : n.url + "hub.html", health: here ? front + "/portal/cockpit.html" : n.url + "portal/cockpit.html",
-      vault: n.url + "keysafe/", theatre: front + "/theatre/", chat: here ? front + "/index.html#ask" : "https://" + u.hostname + ":10000/" };
+    if (front && network(n.url)) return { center: front + "/hub.html", health: front + "/portal/cockpit.html", vault: n.url + "keysafe/", theatre: front + "/theatre/",
+      chat: near ? "https://" + u.hostname + ":10000/" : front + "/index.html#ask", ask: !near };
     return { center: n.url + "hub.html", health: n.url + "portal/cockpit.html", vault: n.url + "keysafe/", theatre: network(n.url) ? n.url + "watch/" : "",
              chat: network(n.url) ? "https://" + u.hostname + ":10000/" : hub ? u.protocol + "//" + (hub[1] || "") + "chat." + hub[2] + "/" : "" };
   }
