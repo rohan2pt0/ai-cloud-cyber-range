@@ -508,7 +508,10 @@
     var c = syncCfg(); if (K.locked || !c || !window.fetch) return Promise.resolve(false);
     var m = K.get("~meta", {}), payload = {}, meta = {};
     K.keys().forEach(function (k) { if (k.charAt(0) === "~") return; payload[PFX + k] = raw(k); meta[PFX + k] = m[k] || Date.now(); });
-    return fetch(stateURL(c), { method: "PUT", headers: hdrs(c), credentials: "same-origin", body: JSON.stringify({ payload: payload, meta: meta, updated_at: new Date().toISOString(), device: K.dev() }) })
+    // Sealed sync (shared/sealsync.js): once the Life OS on this device has sealed it, this app's entries go up sealed with the same family code.
+    var fam = window.SXSealSync && SXSealSync.on() ? SXSealSync.code() : "";
+    return (fam ? SXSealSync.seal(fam, payload, meta) : Promise.resolve({ payload: payload, meta: meta })).then(function (b) {
+      return fetch(stateURL(c), { method: "PUT", headers: hdrs(c), credentials: "same-origin", body: JSON.stringify({ payload: b.payload, meta: b.meta, sealed: fam ? true : undefined, updated_at: new Date().toISOString(), device: K.dev() }) }); })
       .then(function (r) { if (!r.ok) throw new Error("the estate said " + r.status); K.set("~synced", new Date().toISOString().slice(0, 16).replace("T", " ")); K.set("~syncFails", 0); return true; })
       .catch(function () { K.set("~syncFails", K.get("~syncFails", 0) + 1); return false; });
   };
@@ -516,6 +519,10 @@
     var c = syncCfg(); if (K.locked || !c || !window.fetch || (navigator.onLine === false)) return Promise.resolve(0);
     return fetch(stateURL(c), { headers: hdrs(c), credentials: "same-origin" })
       .then(function (r) { if (r.status === 404) return { payload: {}, meta: {} }; if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (b) {
+        if (!b || !b.sealed) return window.SXSealSync && SXSealSync.on() ? { payload: {}, meta: {} } : b;      // sealed here: a readable copy is not believed
+        if (!window.SXSealSync || !SXSealSync.on()) throw new Error("sealed: open the Life OS on this device and give it the family code");
+        return SXSealSync.open(SXSealSync.code(), b.payload, b.meta); })
       .then(function (b) { var n = K.merge((b && b.payload) || {}, (b && b.meta) || {}); if (n > 0) K.render(); return K.push().then(function () { return n; }); })
       .catch(function () { K.set("~syncFails", K.get("~syncFails", 0) + 1); return 0; });
   };

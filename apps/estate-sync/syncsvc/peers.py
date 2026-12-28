@@ -73,7 +73,7 @@ def http(method: str, url: str, token: str, body: dict | None = None, timeout: f
         return 0, None
 
 
-def sync_peer(peer: Peer, users: list[str], read, write, call=http) -> dict:
+def sync_peer(peer: Peer, users: list[str], read, write, call=http, keep=None) -> dict:
     """One round with one peer. read(user) -> {payload, meta} or None; write(user, payload, meta) merges into this node."""
     st, theirs = call("GET", f"{peer.url}/users", peer.token)
     if st != 200 or not isinstance(theirs, list):
@@ -85,25 +85,32 @@ def sync_peer(peer: Peer, users: list[str], read, write, call=http) -> dict:
             return {"ok": False, "error": f"HTTP {st} reading {user}", "pulled": pulled, "pushed": pushed}
         remote = remote if st == 200 and isinstance(remote, dict) else None
         mine = read(user)
-        if digest(mine) == digest(remote):
+        r_turn = int((remote or {}).get("turn") or bool((remote or {}).get("sealed")))
+        m_turn = int((mine or {}).get("turn") or bool((mine or {}).get("sealed")))
+        if keep and remote and mine and r_turn == m_turn and r_turn % 2:   # the half for a trusted person, and an erasure the person asked for there
+            keep(user, remote, mine)
+        if digest(mine) == digest(remote) and r_turn == m_turn:
             continue                                                     # already the same: nothing to do, no ping-pong
-        if remote and (remote.get("payload") or {}):
-            write(user, remote.get("payload") or {}, remote.get("meta") or {})
+        # Sealed on the devices, or opened again by them (main.merge_write): the machine that saw the later change of kind is right.
+        if remote and (remote.get("payload") or {}) and r_turn >= m_turn:
+            write(user, remote.get("payload") or {}, remote.get("meta") or {}, **({"sealed": bool(r_turn % 2), "turn": r_turn} if r_turn else {}))
             pulled += 1
             mine = read(user)
+            m_turn = int((mine or {}).get("turn") or bool((mine or {}).get("sealed")))
         if not peer.pull_only and mine and digest(mine) != digest(remote):
             st, _ = call("PUT", f"{peer.url}/state?user={urllib.request.quote(user)}", peer.token,
-                         {"payload": mine.get("payload", {}), "meta": mine.get("meta", {}), "device": "node:" + node_name()})
+                         {"payload": mine.get("payload", {}), "meta": mine.get("meta", {}), "device": "node:" + node_name(),
+                          **({"sealed": bool(m_turn % 2), "turn": m_turn} if m_turn else {})})
             if st != 200:
                 return {"ok": False, "error": f"HTTP {st} sending {user}", "pulled": pulled, "pushed": pushed}
             pushed += 1
     return {"ok": True, "error": "", "pulled": pulled, "pushed": pushed}
 
 
-def round_once(peers: list[Peer], users, read, write, call=http) -> list[dict]:
+def round_once(peers: list[Peer], users, read, write, call=http, keep=None) -> list[dict]:
     out = []
     for p in peers:
-        r = sync_peer(p, users(), read, write, call)
+        r = sync_peer(p, users(), read, write, call, keep)
         p.last = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **r}
         out.append({"peer": p.url, "pull_only": p.pull_only, **p.last})
     return out

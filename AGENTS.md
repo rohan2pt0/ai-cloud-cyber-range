@@ -197,6 +197,11 @@ The principles behind it:
   entry in `governance/frictions.json` until a zero-setup path replaces it. Count a newcomer's steps to the first win: one is the bar.
   **Secrets too:** the estate makes every token, key and credential itself, keeps it in one place, and hands it to a device by the
   pairing scan or the one-door sign-in. Never ask a person to copy, paste or retype a secret, and never the same one in two places.
+- **A way back before anything that cannot be undone (`way-back-first`, owner 2026-12-28):** before any decision or build that destroys, locks away or
+  replaces what a person cannot easily make again: prefer the change that can be undone; set the old thing aside, never erase it at once; two different
+  kinds of way back in, each **shown to work**, before the step is allowed; erase last, on request, after a wait, enforced by the machine that holds the
+  data; rehearse the worst case (every device gone, the code lost) in a test; say beforehand what stops. No way back possible: bring it to the owner,
+  do not build it. Every destructive command is listed in `governance/irreversible.json`; `governance/tests/test_way_back_first.py` fails an unlisted one.
 - **Small wins, shown:** progress you can see keeps people going.
 - **Least effort for the person:** the estate does the remembering, the checking and the reminding.
 - **Start as an amoeba, carry the DNA (`amoeba`):** ship the simplest living thing that helps today — one person, no
