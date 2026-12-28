@@ -1,5 +1,6 @@
-"""Sync the machine cannot read (threat model `sealed-sync`): the real sync service and real browsers with fake lives. The proof is the machine's
-own file on disk: after sealing, no word of the person's life is in it, in any table, in the log or in an older day."""
+"""Sync the machine cannot read, and the way back from it (threat model `sealed-sync`, principle `way-back-first`): the real sync service and
+real browsers with fake lives. Nothing written after sealing can be read on the machine's disk; what stood there before is kept until the
+person asks for its erasure with two proven ways back in, 30 days on; and a person who lost every device and the code gets their life back."""
 from __future__ import annotations
 
 import http.server
@@ -60,6 +61,9 @@ def world(tmp_path):
                 self.wfile.write(out)
 
         def do_PUT(self):  # noqa: N802
+            self._pass()
+
+        def do_POST(self):  # noqa: N802
             self._pass()
 
         def do_GET(self):  # noqa: N802
@@ -134,19 +138,37 @@ def sync(page):
     page.evaluate("() => { gmSyncInit(true); }")
 
 
-def test_after_sealing_the_machine_holds_nothing_it_can_read_and_every_device_still_does(world):
+def do_seal(page):
+    """As a person does it: the code is read back before anything is sealed."""
+    page.evaluate("() => gmSealSyncStart()")
+    code = page.inner_text("#gmFamCode")
+    page.get_by_role("button", name="Seal my sync").last.click()
+    assert "last two groups" in page.inner_text("#gmBackSay"), "not without the code read back"
+    page.fill("#gmBackIn", code[-9:].lower())
+    page.get_by_role("button", name="Seal my sync").last.click()
+    return code
+
+
+def ask(world, **body):
+    req = urllib.request.Request(f"http://127.0.0.1:{world[2]}/sync/seal?user=me", data=json.dumps(body).encode() if body else None,
+                                 headers={"Authorization": f"Bearer {TOK}", "Content-Type": "application/json"})
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=10) as r:
+        return json.loads(r.read())
+
+
+def ways(world):
+    return {w["way"].split(":")[0] for w in ask(world)["ways"]}
+
+
+def test_after_sealing_the_machine_reads_nothing_new_and_every_device_still_does(world):
     phone = device(world, ME | {"gm_fake_note": json.dumps(SECRET)})
     sync(phone)
     assert until(lambda: on_disk(world[3], SECRET)), "before sealing, the machine reads it: that is the danger"
-    phone.evaluate("() => gmSealSyncStart()")
-    code = phone.inner_text("#gmFamCode")
-    phone.get_by_text("I have saved it").click()
+    code = do_seal(phone)
     assert until(lambda: state(world)["sealed"])
-    assert until(lambda: not on_disk(world[3], SECRET)), "no table, no older day and no log still holds a readable word"
     st = state(world)
-    assert all(k.startswith("sx1.") for k in st["payload"]) and "gm_fake_note" not in json.dumps(st) and not on_disk(world[3], "gm_fake_note")
-    with sqlite3.connect(world[3]) as db:
-        assert all("sx1." in p for (p,) in db.execute("SELECT payload FROM snapshots"))
+    assert all(k.startswith("sx1.") for k in st["payload"]) and "gm_fake_note" not in json.dumps(st)
+    assert until(lambda: ways(world) == {"code"}) and ask(world)["before"]["days_left"] == 30 and on_disk(world[3], SECRET), "set aside, not destroyed"
     # another device: without the code it is told what to do, takes nothing and gives nothing
     pad = device(world, ME | {"gm_pad_note": json.dumps(LATER)})
     sync(pad)
@@ -160,6 +182,18 @@ def test_after_sealing_the_machine_holds_nothing_it_can_read_and_every_device_st
     assert until(lambda: reads(pad, "gm_fake_note") == json.dumps(SECRET))
     assert until(lambda: (sync(phone), time.sleep(1), reads(phone, "gm_pad_note") == json.dumps(LATER))[2])
     assert not on_disk(world[3], LATER) and not phone.errors and not pad.errors
+    assert until(lambda: ways(world) == {"code", "device"}), "the pad opened it: a second way in, shown to work"
+    # erased only when asked, with two ways and the days behind it; then no table, no older day and no log holds a readable word
+    phone.evaluate("() => gmSealErase()")
+    assert ask(world)["before"] and phone.locator("#gmTypeIn").count() == 0
+    with sqlite3.connect(world[3]) as db:
+        db.execute("UPDATE seal_before SET at = at - 31 * 86400")
+    phone.evaluate("() => gmSealLook()")
+    assert until(lambda: phone.evaluate("() => (JSON.parse(localStorage.getItem('gm_sync_seal')) || {}).may_erase"))
+    phone.evaluate("() => { gmSealErase(); }")
+    phone.fill("#gmTypeIn", "ERASE")
+    phone.click("#gmTypeGo")
+    assert until(lambda: ask(world)["before"] is None and not on_disk(world[3], SECRET) and not on_disk(world[3], "gm_fake_note"))
     # the link that adds the next device carries the code, and stays after the #
     assert "#sync=" in phone.evaluate("() => gmSyncLink()")
     third = device(world, {})
@@ -180,3 +214,77 @@ def test_two_devices_that_agree_send_the_same_thing_and_a_changed_entry_is_left_
               swapped: [Object.keys(swapped.payload).length, swapped.bad], older: older.bad, slipped: "gm_evil" in slipped.payload, names: Object.keys(x.payload).join()}; }""")
     assert out["same"] and out["back"] == {"a": "one", "b": "two"} and out["times"] == {"a": 5, "b": 6}
     assert out["other"] == [0, 2] and out["swapped"] == [0, 2] and out["older"] == 1 and not out["slipped"] and "a" not in out["names"].split(",")
+
+
+def test_every_device_and_the_code_lost_and_the_life_comes_back(world):
+    phone = device(world, ME | {"gm_fake_note": json.dumps(SECRET)})
+    sync(phone)
+    assert until(lambda: on_disk(world[3], SECRET))
+    do_seal(phone)
+    assert until(lambda: state(world)["sealed"])
+    phone.context.close()                                              # lost, and nobody wrote the code down
+    new = device(world, {})
+    sync(new)
+    assert until(lambda: new.evaluate("() => !!(JSON.parse(localStorage.getItem('gm_sync_seal') || '{}') || {}).before"))
+    new.evaluate("() => gmFamilyAsk()")
+    new.get_by_text("I do not have the code").click()
+    new.get_by_role("button", name="Go back to before sealing").click()
+    new.get_by_role("button", name="Bring it back").click()
+    assert until(lambda: reads(new, "gm_fake_note") == json.dumps(SECRET)) and not state(world)["sealed"] and not new.errors
+
+
+def test_a_trusted_person_and_the_machine_open_it_together_and_neither_alone(world):
+    phone = device(world, ME | {"gm_fake_note": json.dumps(SECRET)})
+    sync(phone)
+    assert until(lambda: on_disk(world[3], SECRET))
+    code = do_seal(phone)
+    assert until(lambda: ways(world) == {"code"})
+    phone.evaluate("() => gmSealPerson()")
+    piece = phone.inner_text("#gmPiece")
+    phone.get_by_role("button", name="They have it").click()
+    phone.fill("#gmBackIn", "AAAA-AAAA")
+    phone.get_by_role("button", name="Check", exact=True).click()
+    assert until(lambda: "not the same" in phone.inner_text("#gmBackSay")) and "person" not in ways(world)
+    phone.fill("#gmBackIn", piece[-9:])
+    phone.get_by_role("button", name="Check", exact=True).click()
+    assert until(lambda: "person" in ways(world))
+    half = phone.evaluate("() => fetch('/sync/seal?user=me&half=1', {headers: {Authorization: 'Bearer fake-device-token'}}).then(r => r.json()).then(j => j.machine_half)")
+    assert code not in (piece, half) and code.replace("-", "") != half and phone.evaluate("a => SXSealSync.join(a[0], a[1])", [piece, half]) == code
+    phone.context.close()
+    new = device(world, {})
+    sync(new)
+    assert until(lambda: new.evaluate("() => !!(JSON.parse(localStorage.getItem('gm_sync_seal') || '{}') || {}).half"))
+    new.evaluate("() => gmFamilyAsk()")
+    new.fill("#gmFamIn", piece)
+    new.get_by_text("I do not have the code").click()
+    new.get_by_role("button", name="Open with their piece").click()
+    assert until(lambda: reads(new, "gm_fake_note") == json.dumps(SECRET)) and state(world)["sealed"]
+
+
+def test_turned_off_on_one_device_the_others_follow_but_never_on_the_machines_word(world):
+    phone = device(world, ME | {"gm_fake_note": json.dumps(SECRET)})
+    sync(phone)
+    assert until(lambda: on_disk(world[3], SECRET))
+    code = do_seal(phone)
+    assert until(lambda: state(world)["sealed"])
+    pad = device(world, ME)
+    pad.evaluate("c => gmFamilySet(c)", code)
+    assert until(lambda: "device" in ways(world))
+    # the machine (or a thief in it) claims the seal is gone: the pad sends nothing readable and asks
+    ask(world, do="undo", turn=1)
+    pad.evaluate("t => localStorage.setItem('gm_pad_note', t)", json.dumps(LATER))
+    sync(pad)
+    pad.wait_for_selector("#gmMoveBar button")
+    assert "Did you turn that off" in pad.inner_text("#gmMoveBar") and not on_disk(world[3], LATER)
+    pad.get_by_role("button", name="No, seal it again").click()
+    assert until(lambda: state(world)["sealed"]) and not on_disk(world[3], LATER)
+    # the person turns it off themselves: the other device follows without a question, and both still sync
+    sync(phone)
+    assert until(lambda: phone.evaluate("() => SXSealSync.turn()") == 3)
+    phone.evaluate("() => gmSealOff()")
+    phone.get_by_role("button", name="Turn it off").click()
+    assert until(lambda: not state(world)["sealed"])
+    sync(pad)
+    assert until(lambda: not pad.evaluate("() => SXSealSync.on()")) and reads(pad, "gm_fake_note") == json.dumps(SECRET)
+    assert until(lambda: (sync(pad), time.sleep(1), "gm_fake_note" in state(world)["payload"])[2]) and not state(world)["sealed"]
+    assert not phone.errors and not pad.errors

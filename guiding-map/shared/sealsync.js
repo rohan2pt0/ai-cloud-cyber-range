@@ -9,6 +9,9 @@
   if (window.SXSealSync) return;
   var STORE = "gm_sync_family", ENC = new TextEncoder(), DEC = new TextDecoder(), kept = {}, SUB = window.crypto && crypto.subtle;
   var ABC = /^[A-HJ-NP-Z2-9]{28}$/;                                   // 28 symbols of 32: 140 bits, made on a device and never chosen by a person
+  var L = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  function add(a, b, way) { var o = ""; for (var i = 0; i < 28; i++) o += L[(L.indexOf(a[i]) + way * L.indexOf(b[i]) + 32) % 32]; return o; }
+  function dash(p) { return norm(p).replace(/(.{4})(?=.)/g, "$1-"); }
   function norm(p) { return String(p || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }
   function read() { try { var v = JSON.parse(localStorage.getItem(STORE)); return v && ABC.test(norm(v.p)) ? v : null; } catch (e) { return null; } }
   function url64(u) { return SXSeal.b64(u).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
@@ -51,8 +54,18 @@
   }
   window.SXSealSync = {
     ok: function () { return !!(SUB && window.SXSeal); }, store: STORE, norm: norm, valid: function (p) { return ABC.test(norm(p)); },
-    code: function () { var v = read(); return v ? v.p : ""; }, on: function () { var v = read(); return !!(v && v.on); },
-    keep: function (p, on) { localStorage.setItem(STORE, JSON.stringify({ p: norm(p).replace(/(.{4})(?=.)/g, "$1-"), on: on ? 1 : 0 })); },
+    // on: sealed. go: about to be, and not before the machine has said yes. Neither: turned off, and the code kept so that it still opens an older copy.
+    code: function () { var v = read(); return v && (v.on || v.go !== 0) ? v.p : ""; }, on: function () { var v = read(); return !!(v && v.on); }, saved: function () { var v = read(); return v ? v.p : ""; },
+    keep: function (p, on) { var v = read() || {}; localStorage.setItem(STORE, JSON.stringify({ p: dash(p), on: on ? 1 : 0, go: on ? 0 : 1, t: v.t || 0, mine: v.mine || 0 })); },
+    turn: function (t) { var v = read(); if (!v) return 0; if (t && t !== v.t) { v.t = t; localStorage.setItem(STORE, JSON.stringify(v)); } return v.t || 0; },
+    first: function (m) { var v = read(); if (v && m) { v.mine = 1; localStorage.setItem(STORE, JSON.stringify(v)); } return !!(v && v.mine); },   // this device did the sealing: it is no second way in
+    off: function (t) { var v = read(); if (v) { v.on = v.go = v.mine = 0; v.t = t || v.t; localStorage.setItem(STORE, JSON.stringify(v)); } },
+    // Turning it off on one device tells the others with a word only the family code can write: the machine cannot talk a device out of sealing.
+    note: function (t) { var v = read(); return v ? keys(v.p).then(function (k) { return mac(k, "off\u0000" + t); }).then(function (b) { return t + "|" + url64(b); }) : Promise.resolve(""); },
+    // A trusted person's piece: the code is the sum of two random halves. Either one alone says nothing at all about it.
+    split: function (code) { var a = SXSeal.phrase(28), n = norm(code); return { person: dash(a), machine: add(n, norm(a), -1) }; },
+    pieceOf: function (code, machine) { return ABC.test(norm(machine)) ? dash(add(norm(code), norm(machine), -1)) : ""; },
+    join: function (person, machine) { return dash(add(norm(person), norm(machine), 1)); },
     make: function () { return SXSeal.phrase(28); }, seal: seal, open: open
   };
 })();

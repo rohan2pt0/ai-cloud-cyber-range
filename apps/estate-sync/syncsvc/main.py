@@ -105,6 +105,11 @@ def _init_db() -> None:
         )
         if "sealed" not in {r[1] for r in conn.execute("PRAGMA table_info(state)")}:      # a store from before 2026-12-28
             conn.execute("ALTER TABLE state ADD COLUMN sealed INTEGER NOT NULL DEFAULT 0")
+        # Sealed sync can be undone (threat model `sealed-sync`): what stood there before each change of kind, the proven ways back in, and the
+        # half of the code that is worth nothing without the piece a trusted person holds.
+        conn.execute("CREATE TABLE IF NOT EXISTS seal_before (user_id TEXT NOT NULL, turn INTEGER NOT NULL, payload TEXT NOT NULL, meta TEXT NOT NULL,"
+                     " at REAL NOT NULL, PRIMARY KEY (user_id, turn))")
+        conn.execute("CREATE TABLE IF NOT EXISTS seal_ways (user_id TEXT NOT NULL, way TEXT NOT NULL, note TEXT NOT NULL, at REAL NOT NULL, PRIMARY KEY (user_id, way))")
         conn.execute(                      # the private calendar feeds: only the SHA-256 of each link's token is kept
             "CREATE TABLE IF NOT EXISTS calendar_feed (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, ics TEXT NOT NULL, updated REAL NOT NULL)"
         )
@@ -126,7 +131,14 @@ PEERS = peers.parse()
 def _read(user: str) -> dict | None:
     with closing(_db()) as conn:
         row = conn.execute("SELECT payload, meta, sealed FROM state WHERE user_id=?", (user,)).fetchone()
-    return {"payload": _json.loads(row[0]), "meta": _json.loads(row[1]), "sealed": bool(row[2])} if row else None
+    return {"payload": _json.loads(row[0]), "meta": _json.loads(row[1]), "sealed": bool(row[2] % 2), "turn": row[2], **_seal_extra(user)} if row else None
+
+
+def _seal_extra(user: str) -> dict:
+    """What a second machine must also know: the machine's half for a trusted person, and that the old readable copy was erased."""
+    with closing(_db()) as conn:
+        w = dict(conn.execute("SELECT way, note FROM seal_ways WHERE user_id=? AND way IN ('half','erased')", (user,)).fetchall())
+    return {"half": w.get("half", ""), "erased": "erased" in w}
 
 
 def _users() -> list[str]:
@@ -142,8 +154,14 @@ async def _peer_loop() -> None:
         def write(user, payload, meta, **seal):
             merge_write(user, payload, meta, None, **seal)
             changed.add(user)
+
+        def keep(user, theirs, mine):
+            if _HALF.fullmatch(str(theirs.get("half") or "")) and not mine.get("half"):
+                seal_keep(user, "half", theirs["half"])
+            if theirs.get("erased") is True and not mine.get("erased"):
+                erase_before(user)
         try:
-            await asyncio.to_thread(peers.round_once, PEERS, _users, _read, write)
+            await asyncio.to_thread(peers.round_once, PEERS, _users, _read, write, keep=keep)
         except Exception as exc:                  # noqa: BLE001 - a bug in one round must not end replication
             for p in PEERS:
                 p.last = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "ok": False, "error": repr(exc)[:200]}
@@ -165,7 +183,7 @@ APP_ORIGINS = [o.strip() for o in os.environ.get("SYNC_APP_ORIGINS", "capacitor:
 @app.middleware("http")
 async def app_origins(request: Request, call_next):
     origin = request.headers.get("origin", "")
-    allowed = origin in APP_ORIGINS and request.url.path.startswith(("/sync/state", "/sync/snapshots", "/sync/push/"))
+    allowed = origin in APP_ORIGINS and request.url.path.startswith(("/sync/state", "/sync/seal", "/sync/snapshots", "/sync/push/"))
     if request.method == "OPTIONS" and allowed:
         resp = Response(status_code=204)
     else:
@@ -393,7 +411,7 @@ def get_state(user: str = Query(..., min_length=1, max_length=256),
     if not row:
         raise HTTPException(404, "no state for this user yet")
     return JSONResponse({"payload": json.loads(row[0]), "meta": json.loads(row[1]), "updated_at": row[2],
-                         "version": _version(row[0], row[1]), "sealed": bool(row[3])})
+                         "version": _version(row[0], row[1]), "sealed": bool(row[3] % 2), "turn": row[3], **_seal_extra(user)})
 
 
 @app.put("/sync/state")
@@ -426,8 +444,11 @@ async def put_state(request: Request,
     sealed, before = body.get("sealed") is True, _read(user)
     if sealed and not all(_SEALED_KEY.fullmatch(k) and isinstance(v, str) and v.startswith("sx1:") for k, v in inc.items()):
         raise HTTPException(400, "a sealed copy holds sealed entries only")
+    turn = body.get("turn")
+    if turn is not None and (type(turn) is not int or not 0 <= turn < 10**6 or turn % 2 != int(sealed)):
+        raise HTTPException(400, "turn does not fit this copy")
     try:
-        merged, updated_at, snaps, version = await asyncio.to_thread(merge_write, user, inc, i_meta, body.get("updated_at"), seen, sealed, body.get("first") is True)
+        merged, updated_at, snaps, version = await asyncio.to_thread(merge_write, user, inc, i_meta, body.get("updated_at"), seen, sealed, body.get("first") is True, turn)
     except Moved:
         raise HTTPException(409, "another device saved since you read: read again, merge, then save")
     except Sealed as exc:
@@ -446,14 +467,16 @@ _SEALED_KEY = re.compile(r"sx1\.[A-Za-z0-9_-]{22}")
 
 
 def merge_write(user: str, inc: dict, i_meta: dict, updated_at: str | None, seen: str | None = None,
-                sealed: bool = False, first: bool = False) -> tuple[dict, str, tuple, str]:
+                sealed: bool = False, first: bool = False, turn: int | None = None) -> tuple[dict, str, tuple, str]:
     """Read, merge and write one user's state (and today's snapshot) atomically: safe with any number of workers or processes.
     With `seen` (the version the device read), a copy that moved on meanwhile raises Moved and nothing is written: "the newest wins" would
     drop one device's work without a word. Without it (an older app, a peer), the per-key merge applies as before.
 
     Sealed sync (threat model `sealed-sync`): the devices seal every value and every name with a key this machine never sees. The first sealed
-    copy (`first`) takes the place of the readable one, and every readable trace here goes with it: the older days and the calendar feeds.
-    From then on a readable copy is refused, so a device that missed the change cannot put the person's life back in plain sight."""
+    copy (`first`) takes the place of the readable one; from then on a readable copy is refused, so a device that missed the change cannot put
+    the person's life back in plain sight. NOTHING is destroyed here: what stood there is set aside, so the person can go back even with every
+    device and the code gone. Only erase_before() destroys it, and only once two ways back in are proven and the days have passed.
+    `sealed` in the table counts the changes of kind (0 readable, 1 sealed, 2 readable again ...): among machines the higher count wins."""
     import json
     with closing(_db()) as conn:
         # One write lock around read -> merge -> write. Without it, two workers (or containers) that read the same row each wrote back
@@ -465,25 +488,25 @@ def merge_write(user: str, inc: dict, i_meta: dict, updated_at: str | None, seen
         if seen is not None and seen != (_version(row[0], row[1]) if row else ""):
             conn.execute("ROLLBACK")
             raise Moved
-        was = bool(row and row[2])
-        if was != sealed and not (sealed and (first or not row)):
+        was_turn = row[2] if row else 0
+        was, later = bool(was_turn % 2), turn is not None and turn > was_turn
+        if was != sealed and not (first or later or not row):
             conn.execute("ROLLBACK")
             raise Sealed("this copy is sealed: give this device the family code" if was else "this copy is not sealed yet")
         stored = json.loads(row[0]) if row else {}
         s_meta = json.loads(row[1]) if row else {}
-        wipe = sealed and not was
-        if wipe:                                       # nothing readable stays but the bank messages a device has not fetched yet
+        now_turn = turn if later else was_turn + 1 if was != sealed else was_turn
+        if now_turn != was_turn:                       # another kind of copy: the old one is set aside whole; only the bank messages go along
+            _set_aside(conn, user, now_turn, row)
             stored = {k: v for k, v in stored.items() if k == INBOX_KEY}
             s_meta = {k: v for k, v in s_meta.items() if k == INBOX_KEY}
-            conn.execute("DELETE FROM snapshots WHERE user_id=?", (user,))
-            conn.execute("DELETE FROM calendar_feed WHERE user_id=?", (user,))
         merged, merged_meta = _merge(stored, s_meta, inc, i_meta)
         new = (json.dumps(merged), json.dumps(merged_meta))
         updated_at = updated_at or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         conn.execute(
             "INSERT INTO state(user_id, payload, meta, updated_at, sealed) VALUES(?,?,?,?,?) "
             "ON CONFLICT(user_id) DO UPDATE SET payload=excluded.payload, meta=excluded.meta, updated_at=excluded.updated_at, sealed=excluded.sealed",
-            (user, *new, updated_at, int(sealed)),
+            (user, *new, updated_at, now_turn),
         )
         day = time.strftime("%Y-%m-%d", time.gmtime())
         conn.execute(
@@ -495,14 +518,123 @@ def merge_write(user: str, inc: dict, i_meta: dict, updated_at: str | None, seen
         conn.execute("DELETE FROM snapshots WHERE user_id=? AND day < ?", (user, cutoff))
         snaps = conn.execute("SELECT COUNT(*), MAX(day) FROM snapshots WHERE user_id=?", (user,)).fetchone()
         conn.execute("COMMIT")
-        if wipe:                                       # and no readable page is left in the file or its log
-            try:
-                conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-                conn.execute("VACUUM")
-                conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
-            except sqlite3.OperationalError as exc:    # another reader is busy: the copy is sealed all the same; the next wipe or restart clears the rest
-                log.warning("sealed sync: the file was not compacted yet: %s", exc)
     return merged, updated_at, snaps, _version(*new)
+
+
+# ── Sealed sync, and the way back (threat model `sealed-sync`) ───────────────────────────────────────────────────────
+# Losing a code must not lose a life. So: a copy is set aside before every change of kind; it can be brought back by the person's own machine
+# with no code at all; and it is destroyed only on request, after SEAL_KEEP_DAYS, once SEAL_WAYS different ways back in were shown to work.
+SEAL_KEEP_DAYS, SEAL_WAYS, SEAL_ASIDE_MAX = 30, 2, 4
+_WAY = re.compile(r"code|person|device:[a-z0-9]{1,16}")
+_HALF = re.compile(r"[A-HJ-NP-Z2-9]{28}")
+
+
+def _set_aside(conn, user: str, turn: int, row) -> None:
+    if row and row[0] not in ("", "{}"):
+        conn.execute("INSERT OR REPLACE INTO seal_before VALUES (?,?,?,?,?)", (user, turn, row[0], row[1], time.time()))
+    conn.execute("DELETE FROM seal_ways WHERE user_id=?", (user,))          # a new kind of copy: every way in must be shown to work again
+    conn.execute("DELETE FROM seal_before WHERE user_id=? AND turn NOT IN (SELECT turn FROM seal_before WHERE user_id=? ORDER BY turn DESC LIMIT ?)",
+                 (user, user, SEAL_ASIDE_MAX))
+
+
+def seal_info(user: str) -> dict:
+    with closing(_db()) as conn:
+        row = conn.execute("SELECT sealed FROM state WHERE user_id=?", (user,)).fetchone()
+        ways = conn.execute("SELECT way, at FROM seal_ways WHERE user_id=? ORDER BY at", (user,)).fetchall()
+        old = conn.execute("SELECT at, payload FROM seal_before WHERE user_id=? AND turn%2=1 ORDER BY turn DESC LIMIT 1", (user,)).fetchone()
+    turn, names = (row[0] if row else 0), [w for w, _ in ways]
+    shown = [w for w in names if _WAY.fullmatch(w)]
+    kinds = {w.split(":")[0] for w in shown}
+    left = max(0, -int((time.time() - old[0]) // 86400 - SEAL_KEEP_DAYS)) if old else 0
+    return {"sealed": bool(turn % 2), "turn": turn, "ways": [{"way": w, "at": a} for w, a in ways if w in shown], "half": "half" in names,
+            "before": {"at": old[0], "items": len(_json.loads(old[1])), "days_left": left} if old else None,
+            "need": SEAL_WAYS, "may_erase": bool(turn % 2 and old and not left and len(kinds) >= SEAL_WAYS)}
+
+
+def erase_before(user: str) -> None:
+    """The one step that cannot be undone: the readable copy from before sealing and the readable older days are written over."""
+    with closing(_db()) as conn:
+        conn.isolation_level = None
+        conn.execute("PRAGMA secure_delete=ON")
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("DELETE FROM seal_before WHERE user_id=? AND turn%2=1", (user,))
+        for day, payload in conn.execute("SELECT day, payload FROM snapshots WHERE user_id=?", (user,)).fetchall():
+            if any(k != INBOX_KEY and not _SEALED_KEY.fullmatch(k) for k in _json.loads(payload)):
+                conn.execute("DELETE FROM snapshots WHERE user_id=? AND day=?", (user, day))
+        conn.execute("INSERT OR REPLACE INTO seal_ways VALUES (?,'erased','1',?)", (user, time.time()))
+        conn.execute("COMMIT")
+        try:                                           # and no readable page is left in the file or its log
+            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            conn.execute("VACUUM")
+            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        except sqlite3.OperationalError as exc:        # another reader is busy: the rows are written over all the same
+            log.warning("sealed sync: the file was not compacted yet: %s", exc)
+
+
+def seal_keep(user: str, way: str, note: str = "1") -> None:
+    with closing(_db()) as conn:
+        conn.execute("INSERT OR REPLACE INTO seal_ways VALUES (?,?,?,?)", (user, way, note, time.time()))
+        conn.commit()
+
+
+def seal_undo(user: str, turn: int) -> None:
+    """Back to the readable copy from before sealing, with no code. The sealed copy is set aside in its turn: nothing is lost by trying."""
+    with closing(_db()) as conn:
+        conn.isolation_level = None
+        conn.execute("BEGIN IMMEDIATE")
+        row = conn.execute("SELECT payload, meta, sealed FROM state WHERE user_id=?", (user,)).fetchone()
+        old = conn.execute("SELECT payload, meta FROM seal_before WHERE user_id=? AND turn=?", (user, turn)).fetchone()
+        if not row or row[2] != turn or not turn % 2 or not old:
+            conn.execute("ROLLBACK")
+            raise Sealed("there is no readable copy from before sealing to go back to")
+        _set_aside(conn, user, turn + 1, row)
+        conn.execute("UPDATE state SET payload=?, meta=?, updated_at=?, sealed=? WHERE user_id=?",
+                     (*old, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), turn + 1, user))
+        conn.execute("COMMIT")
+
+
+@app.get("/sync/seal")
+def get_seal(user: str = Query(..., min_length=1, max_length=256), half: bool = False, authorization: str | None = Header(default=None),
+             cf_access_jwt_assertion: str | None = Header(default=None)) -> JSONResponse:
+    _auth(authorization, cf_access_jwt_assertion, user)
+    return JSONResponse({**seal_info(user), **({"machine_half": _seal_extra(user)["half"]} if half else {})})
+
+
+@app.post("/sync/seal")
+async def post_seal(request: Request, user: str = Query(..., min_length=1, max_length=256), authorization: str | None = Header(default=None),
+                    cf_access_jwt_assertion: str | None = Header(default=None)) -> JSONResponse:
+    await asyncio.to_thread(_auth, authorization, cf_access_jwt_assertion, user)
+    raw = await request.body()
+    try:
+        body = _json.loads(raw) if len(raw) <= 4096 else None
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        raise HTTPException(400, "body must be a small JSON object")
+    do, info = body.get("do"), await asyncio.to_thread(seal_info, user)
+    if body.get("turn") != info["turn"] or not info["sealed"]:
+        raise HTTPException(409, "the copy has changed since: read again")
+    if do == "way" and _WAY.fullmatch(str(body.get("way"))):
+        if len(info["ways"]) < 20 or body["way"] in [w["way"] for w in info["ways"]]:
+            await asyncio.to_thread(seal_keep, user, body["way"])
+    elif do == "half" and _HALF.fullmatch(str(body.get("half"))):
+        with closing(_db()) as conn:                   # a new piece takes the place of the old one, which must be shown to work again
+            conn.execute("DELETE FROM seal_ways WHERE user_id=? AND way='person'", (user,))
+            conn.commit()
+        await asyncio.to_thread(seal_keep, user, "half", body["half"])
+    elif do == "undo":
+        try:
+            await asyncio.to_thread(seal_undo, user, info["turn"])
+        except Sealed as exc:
+            raise HTTPException(409, str(exc))
+        await _notify(user, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), None)
+    elif do == "erase":
+        if not info["may_erase"]:
+            raise HTTPException(423, f"kept for your safety: it takes {SEAL_WAYS} proven ways back in, and {SEAL_KEEP_DAYS} days")
+        await asyncio.to_thread(erase_before, user)
+    else:
+        raise HTTPException(400, "do is way, half, undo or erase")
+    return JSONResponse(await asyncio.to_thread(seal_info, user))
 
 
 

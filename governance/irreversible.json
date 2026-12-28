@@ -1,0 +1,76 @@
+{
+ "about": "Every step in SecuRAX that destroys something (principle way-back-first, owner 2026-12-28), with its way back and its proof. `marks` is how many destructive commands the check finds in that file: a new one fails until it is written down here. `holds`: life (a person's own data), work (an engineer's own lab or range) or scratch (made by the program a moment before and made again at will). A step on `life` needs a way back, a wait and a proof.",
+ "steps": [
+  {
+   "file": "apps/estate-sync/syncsvc/main.py",
+   "marks": 1,
+   "holds": "life",
+   "what": "Erases the readable copy from before sealing sync",
+   "way_back": "two proven ways in of different kinds (code read back, another device, a trusted person's piece); a backup is offered first",
+   "wait": "30 days, held by the server itself, and a typed word",
+   "proof": "guiding-map/tests/test_sealed_sync.py"
+  },
+  {
+   "file": "guiding-map/ops.js",
+   "marks": 2,
+   "holds": "life",
+   "what": "Erases that same copy from the app, and the letter to the family",
+   "way_back": "the server refuses until two ways are proven; the letter waits in a bin on the phone and comes back with one tap",
+   "wait": "30 days each",
+   "proof": "guiding-map/tests/test_letter_comes_back.py"
+  },
+  {
+   "file": "governance/media.py",
+   "marks": 1,
+   "holds": "life",
+   "what": "Empties the Theatre's bin",
+   "way_back": "a removed film waits in the bin and can be put back",
+   "wait": "30 days",
+   "proof": "governance/tests/test_media.py"
+  },
+  {
+   "file": "lifecycle/lifecycle.py",
+   "marks": 4,
+   "holds": "work",
+   "what": "Prunes a stage of the range, and its data",
+   "way_back": "the recipe stays; the stage is grown again",
+   "wait": "a typed phrase naming the stage",
+   "proof": ""
+  },
+  {
+   "file": "lifecycle/adrange.py",
+   "marks": 1,
+   "holds": "work",
+   "what": "Destroys a lab's machines",
+   "way_back": "the recipe stays in range.json",
+   "wait": "a typed phrase naming the lab",
+   "proof": ""
+  },
+  {
+   "file": "infra/server/rebuild-drill.sh",
+   "marks": 1,
+   "holds": "life",
+   "what": "Wipes a server to rehearse building it again",
+   "way_back": "the off-site backup, restored in the same drill",
+   "wait": "refuses unless SECURAX_WIPE_OK=yes, on a machine made for rehearsals, and stops before the wipe if the copy or the codes are missing",
+   "proof": "infra/server/rebuild-drill.sh"
+  },
+  {
+   "file": "exercise/engine.py",
+   "marks": 1,
+   "holds": "work",
+   "what": "Folds old score checks of an exercise into totals",
+   "way_back": "the totals are kept",
+   "wait": "",
+   "proof": ""
+  }
+ ],
+ "scratch": {
+  "exercise/lite.py": 1,
+  "governance/ransomguard.py": 1,
+  "governance/rebuild.py": 1,
+  "lifecycle/forge.py": 1,
+  "tools/mutate.py": 1,
+  "tools/pwa_publish.py": 3
+ }
+}
