@@ -32,8 +32,8 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="node not insta
 
 
 def test_tailscale_visit_links_to_the_same_name_and_hides_unpublished_services():
-    r = run("https:", "rc.tail678ad5.ts.net")
-    assert r["links"][:2] == ["https://rc.tail678ad5.ts.net/", "https://rc.tail678ad5.ts.net:10000/"]
+    r = run("https:", "rc.tail0000.ts.net")
+    assert r["links"][:2] == ["https://rc.tail0000.ts.net/", "https://rc.tail0000.ts.net:10000/"]
     assert not any("securax.localhost" in u or ":3001" in u or ":5678" in u for u in r["links"])
     assert "/healthz" in r["fetched"] and "/version" in r["fetched"]        # gateway rides the same origin
 

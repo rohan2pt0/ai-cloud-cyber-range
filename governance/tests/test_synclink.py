@@ -49,6 +49,6 @@ def test_token_survives_awkward_characters_and_unicode_user():
 
 
 def test_tailscale_name_gets_https_and_same_origin_sync():
-    link, where = sl.build({"SYNC_TOKENS": "t"}, host="rc.tail678ad5.ts.net")
-    assert link.startswith("https://rc.tail678ad5.ts.net/#sync=") and where == "https://rc.tail678ad5.ts.net/sync"
+    link, where = sl.build({"SYNC_TOKENS": "t"}, host="rc.tail0000.ts.net")
+    assert link.startswith("https://rc.tail0000.ts.net/#sync=") and where == "https://rc.tail0000.ts.net/sync"
     assert decode(link)["url"] == where and decode(link)["user"] == "me"
