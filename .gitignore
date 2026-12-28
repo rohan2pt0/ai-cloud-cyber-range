@@ -269,6 +269,7 @@ infra/terraform/lifecycle/*/tenants.auto.tfvars.json
 
 # generated snapshots (./securax cockpit)
 portal/cockpit.html
+portal/board.html
 portal/cockpit.json
 portal/estate-feed.json
 portal/setup.json
