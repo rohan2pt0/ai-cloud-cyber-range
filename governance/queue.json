@@ -6051,6 +6051,14 @@
         3
       ],
       "horizon": "2027-Q1"
+    },
+    {
+      "id": "touch-points-second",
+      "ask": "Owner 2026-12-28: find every touch point that looks unfinished, as the front door did, and bring it up to the same standard",
+      "added": "2026-12-28",
+      "due": "2027-01-17",
+      "state": "open",
+      "next": "Done 2026-12-28: the front door, the page shown when a service is off (on a phone too), the vault and the Theatre when they do not open, the 404 page, the rules page, the picture a shared link shows. Next, less often seen: one shared header for the ready reckoner, the control navigator and the assurance page; the first screen of Vantage. Left on purpose: the help pages (plain, for a person under stress and for print), the printed emergency sheet, and Chat's own sign-in (another project's page, whose licence protects its name)."
     }
   ]
 }

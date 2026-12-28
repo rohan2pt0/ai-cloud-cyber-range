@@ -10,7 +10,7 @@
     return fetch("/keys", body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), cache: "no-store" } : { cache: "no-store" })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error); return j; }); });
   }
-  function why(e) { return e instanceof TypeError || e instanceof SyntaxError ? "Your server did not answer. Is Tailscale on?" : e.message; }
+  function why(e) { return e instanceof TypeError || e instanceof SyntaxError ? "Your server did not answer. If you are away from it, check that Tailscale is on." : e.message; }
   function fail(e) { say(why(e), true); }
   var NICE = { OPENCODE_GO_API_KEY: "OpenCode Go", OPENROUTER_API_KEY: "OpenRouter", GEMINI_API_KEY: "Google AI Studio", DEEPSEEK_API_KEY: "DeepSeek" };
   function nice(n) {
@@ -46,8 +46,22 @@
     if (which) window.scrollTo(0, 0);
   }
   function load() {
-    return call().then(function (j) { V = j; show(""); draw(); })
-      .catch(function (e) { show(""); $("rest").hidden = true; $("status").textContent = ""; $("status").appendChild(el("h2", null, "The vault did not open")); $("status").appendChild(el("p", null, why(e))); });
+    return call().then(function (j) { V = j; if (night) { night.remove(); night = null; } show(""); draw(); })
+      .catch(shut);
+  }
+  // It did not open: the night scene (shared/scene.css), and a quiet try every ten seconds, so it opens by itself when the server is back.
+  var night = null;
+  function shut(e) {
+    show(""); $("rest").hidden = true; $("status").textContent = "";
+    if (!night) {
+      night = el("div", "sx-scene"); night.setAttribute("role", "status"); night.appendChild(el("h1", null, "The vault did not open")); night.appendChild(el("p"));
+      night.appendChild(el("p", null, "Nothing is lost. It opens by itself when your server answers."));
+      var d = el("div", "do"), b = el("button", "sx-go", "Try again"), a = el("a", null, "All apps"); b.type = "button"; a.href = "/hub.html";
+      b.addEventListener("click", function () { b.textContent = "Trying\u2026"; load().then(function () { b.textContent = "Try again"; }); });
+      d.appendChild(b); d.appendChild(a); night.appendChild(d); document.body.appendChild(night);
+    }
+    night.children[1].textContent = why(e);
+    setTimeout(function () { if (night && !document.hidden) load(); }, 10000);
   }
 
   var WHERE = ["Keep in your password manager", "Write on paper, kept at home", "Give to someone you trust, or a bank locker"];
