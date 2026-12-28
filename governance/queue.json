@@ -4611,8 +4611,9 @@
       "ask": "Architecture review 2026-12-03 (doc 138 section 9): estate sync keeps per-key values in SQLite on the machine without app-level encryption; on a VPS that depends on the provider's disk",
       "added": "2026-12-03",
       "due": "2026-12-20",
-      "state": "open",
-      "next": "Next after `egress` (owner 2026-12-28, raised to first): seal every value and every key name on the device before it is sent, with a key the machine never sees; a one-time clean-up of the readable copies and snapshots; a code the person saves first; other devices take the key by one scan. Strong tier, threat model first."
+      "state": "done",
+      "done": "2026-12-28",
+      "next": "Built 2026-12-28: shared/sealsync.js and the sealed side of estate-sync; the proof reads the machine's own file. The person turns it on in the Sync card. Later: sealed from the first pairing, once every device in use has the new app."
     },
     {
       "id": "csp-lifeos-handlers",

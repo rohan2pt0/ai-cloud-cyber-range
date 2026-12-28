@@ -840,6 +840,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   function sealNeeds(why) {
     moveBar((why ? esc(why) : "Your data is sealed. This device needs your family code once.") + ' <button type="button" class="btn-sm" style="min-height:44px" onclick="gmFamilyAsk()">Type the code</button>');
+    var wait = document.getElementById("gmMineSheet"); if (wait && window.gmFromLater) { gmFromLater(); if (arriving()) gmFamilyAsk(); }   // a new device, waiting for its data: this is what it waits for
   }
   window.gmFamilyAsk = function () {
     gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">Your family code</div><p style="font-size:16px;margin:0 0 12px">It is in the Sync card of a device that already syncs, and wherever you wrote it down.</p>'
@@ -867,6 +868,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   window.gmPush = function (seen, run, again, there) {
     var c = cfg(); if (!c || !c.url || !c.key) return;
+    // not sealed yet, and nothing was read: a first sealed copy takes the place of everything there, so it is never sent blind
+    if (run === undefined && window.SXSealSync && SXSealSync.code() && !SXSealSync.on()) { gmSyncInit(true); return; }
     var blob = {}, m = meta(), blank = blankHere();
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
