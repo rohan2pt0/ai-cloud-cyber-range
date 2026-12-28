@@ -428,7 +428,7 @@ case "$cmd" in
           if tls_on; then
             C "Fallback 3: HTTPS could not start — bringing the estate up in plain mode so you are not left with nothing (your HTTPS settings are kept; re-enable with  ./securax tls on )…"
             docker ps -aq --filter label=com.docker.compose.service=tls-edge | xargs -r docker rm -f >/dev/null 2>&1 || true
-            if ( cd "$ROOT/local/compose" && COMPOSE_FILE=docker-compose.yml docker compose --profile ai up -d $(less_chat "gateway litellm ollama open-webui guiding-map estate-sync") ) 2>&1 | tee -a "$UPLOG"; then
+            if ( cd "$ROOT/local/compose" && COMPOSE_FILE=docker-compose.yml docker compose --profile ai up -d gateway $(less_chat "litellm ollama open-webui guiding-map estate-sync") ) 2>&1 | tee -a "$UPLOG"; then
               C "✔ Running in plain mode on this computer. Re-enable HTTPS when ready:  ./securax tls on  (then  ./securax tls internal on )."   # addr-ok: plain-mode fallback, no address shown
             else
               C "Startup failed even in plain mode. The model router's log:"
