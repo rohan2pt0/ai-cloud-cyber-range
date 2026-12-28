@@ -9584,14 +9584,15 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmDoorJoin = doorJoin;
   // ONE merge rule for every transport (estate sync and OneDrive sync), so devices converge whichever path a change took.
-  function mergeRemote(remote, rmeta) {
+  function mergeRemote(remote, rmeta, blank) {
     var m = meta(), changed = false, touched = false, b = bases();
     // Integrity guard: a remote copy that is drastically smaller than local is
     // corruption or a wrong row, not a legitimate state. Refuse and flag.
     var localN = 0, remoteN = 0;
     for (var li = 0; li < localStorage.length; li++) if (localStorage.key(li).indexOf("osk:") !== 0) localN++;
     Object.keys(remote).forEach(function (rk) { if (rk.indexOf("osk:") !== 0) remoteN++; });
-    if (localN > 10 && remoteN < localN / 2) { S_("gm_sync_anomaly", ymd() + ": remote had " + remoteN + " keys vs " + localN + " local \u2014 merge refused"); return false; }
+    // A blank device joining for the first time has only the example to lose, so a short life is taken as it is (2026-12-28: it was refused).
+    if (!blank && localN > 10 && remoteN < localN / 2) { S_("gm_sync_anomaly", ymd() + ": remote had " + remoteN + " keys vs " + localN + " local \u2014 merge refused"); return false; }
     Object.keys(remote).forEach(function (k) {
       if (k.indexOf("gm_sync") === 0 || k.indexOf("gm_ms_tok") === 0) return;   // per-device settings never arrive from another device
       if (gmStaysHere(k)) return;
@@ -9630,6 +9631,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // never leaves it and gives way to a real profile, while anything a person made there is sent and kept. When both sides are real, both are
   // kept and the fuller one settles a disagreement.
   var JOIN = "gm_sync_joining";
+  function joinStart() { S_(JOIN, 1); localStorage.removeItem("gm_sync_last"); }
+  function arriving() { return !!(G(JOIN, 0) && !G("gm_sync_last", null)); }   // paired, and nothing has come or gone yet
   function syncs(k) { return !gmStaysHere(k) && !/^(gm_sync|osk:|gm_private_|gm_meta|gm_ms_|gm_undo|gm_bk_)/.test(k) && k !== "securax-door-v1"; }
   function blankHere() { return !window.P || !!window.P.example || localStorage.getItem("sovP") === null; }
   var EXAMPLE = { sovP: 1, gm_life: 1, gm_example_fields: 1 };
@@ -9681,7 +9684,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         if (run !== syncRun) return;
         var took = false, first = !!G(JOIN, 0), theirs = (body && body.payload) || {}, when = (body && body.meta) || {};
         if (first) took = joinFirst(theirs, when);
-        mergeRemote(theirs, when);
+        mergeRemote(theirs, when, took);
         if (first && !blankHere()) localStorage.removeItem(JOIN);
         if (took) setTimeout(function () { gmFreshPage(); }, 1500);   // drawn again from the start with the person's own life
         gmPush(body && body.version, run, again);
@@ -9802,10 +9805,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return Promise.resolve(false);
   };
   function b64urlJson(t) { t = String(t).replace(/-/g, "+").replace(/_/g, "/"); while (t.length % 4) t += "="; return JSON.parse(decodeURIComponent(escape(atob(t)))); }
-  window.gmSyncLinkImport = function () {
-    var h = String(location.hash || ""), m = /^#sync=([A-Za-z0-9_-]+)$/.exec(h);
+  // The same link can be pasted (an app on the home screen keeps its own storage, and a tapped link opens the browser instead): one reader, the same questions.
+  window.gmSyncLinkImport = function (pasted) {
+    var given = typeof pasted === "string", m = given ? /#sync=([A-Za-z0-9_-]{8,20000})(?![A-Za-z0-9_-])/.exec(pasted) : /^#sync=([A-Za-z0-9_-]+)$/.exec(String(location.hash || ""));
     if (!m) return false;
-    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    if (!given) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     try {
       var o = b64urlJson(m[1]);
       if (!o || typeof o !== "object") throw new Error("not a sync link");
@@ -9828,7 +9832,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (cur && String(cur.url).replace(/\/+$/, "") === o.url.replace(/\/+$/, "") && cur.key === o.key && cur.user === user) { setTimeout(function () { gmSyncInit(true); }, 50); return true; }
       if (!confirm("Turn on cross-device sync?\n\nYour data will be stored on:\n" + host + "\n\nOnly continue if this link came from your own SecuRAX estate.")) return true;
       if (cfg() && !confirm("This device is already syncing to " + new URL(cfg().url).host + ". Replace it with " + host + "?")) return true;
-      if (!cur || String(cur.url).replace(/\/+$/, "") !== o.url.replace(/\/+$/, "")) S_(JOIN, 1);
+      if (!cur || String(cur.url).replace(/\/+$/, "") !== o.url.replace(/\/+$/, "")) joinStart();
       S_("gm_sync_cfg", { url: o.url.replace(/\/+$/, ""), key: o.key, user: user });
       if (Array.isArray(o.doors)) doorJoin(JSON.stringify(o.doors.slice(0, 8)));   // the person's machines come with it
       alert("Sync is on. Your data will follow you across devices.");
@@ -9859,16 +9863,20 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // opening a page must never make someone the owner.
   // Behind the person's own front door (doc 140) the passkey sign-in has already said who it is, and the door hands over the same pairing.
   function atDoor() { return /(^|; )sx_door=1(;|$)/.test(document.cookie); }
+  var homeAsked = false;   // the first screen waits for this answer, so nobody is asked what their own machine can say
+  function homeMay() { return !cfg() && location.protocol === "https:" && (atDoor() || /\.ts\.net$/i.test(location.hostname)); }
   window.gmHomePair = function () {
-    if (cfg() || location.protocol !== "https:" || !(atDoor() || /\.ts\.net$/i.test(location.hostname)) || typeof fetch === "undefined") return Promise.resolve(false);
+    var done = function () { if (!homeAsked) { homeAsked = true; if (window.renderAll) renderAll(); } };
+    if (!homeMay() || typeof fetch === "undefined") { homeAsked = true; return Promise.resolve(false); }
+    setTimeout(done, 5000);
     return fetch(atDoor() ? "/door/pair" : "/keys", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-SecuRAX-Quiet": "1" }, body: '{"do":"pair"}' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (w) {
         if (!w || typeof w.key !== "string" || !w.key || cfg()) return false;
-        S_(JOIN, 1); S_("gm_sync_cfg", { url: location.origin + "/sync", key: w.key, user: String(w.user || "me").slice(0, 256) });
+        homeAsked = true; joinStart(); S_("gm_sync_cfg", { url: location.origin + "/sync", key: w.key, user: String(w.user || "me").slice(0, 256) });
         gmTouch("Joined your other devices", "your own machine"); gmSyncInit(true); if (window.renderAll) renderAll();
         return true;
-      }).catch(function () { return false; });
+      }).catch(function () { return false; }).then(function (ok) { done(); return ok; });
   };
   // The move to names (doc 99): `./securax names` gives the estate addresses like https://hub.securax.localhost and writes
   // estate-home.json with that address. Browsers keep data per address, so the old http://localhost:8088 still holds it. There
@@ -22365,7 +22373,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + ".gm-mine-btns button.on{border-color:transparent;background:var(--sx-sel-bg);color:var(--text);box-shadow:none}"
       + ".gm-mine-btns button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + ".gm-mine-q[hidden]{display:none}#gmMineSheet .gm-mine-skip,#gmMineSheet .gm-mine-back{box-shadow:none!important;border:0!important;background:none!important}.gm-mine-foot.two{flex-direction:row-reverse;justify-content:space-between;align-items:center;margin-top:12px}.gm-mine-one .gm-mine-skip{font-size:15px}.gm-mine-back{min-height:44px;min-width:44px;background:none;border:0;box-shadow:none;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:6px}"
-      + ".gm-mine-one .gm-mine-l{font-size:19px;line-height:1.3;margin-bottom:12px}.gm-mine-one .gm-mine-btns button{font-size:16px;min-height:54px}.gm-mine-one .gm-mine-hint,.gm-mine-one .gm-mine-p{font-size:14px}"
+      + ".gm-mine-one .gm-mine-l{font-size:19px;line-height:1.3;margin-bottom:12px}.gm-mine-one .gm-mine-btns button{font-size:16px;min-height:54px}.gm-mine-one .gm-mine-hint{font-size:14px}.gm-mine-one .gm-mine-p{font-size:16px;margin-top:10px}"
       + ".gm-mine-foot{display:flex;flex-direction:column;gap:4px;margin-top:18px}"
       + ".gm-mine-done{min-height:52px;border:0;border-radius:14px;background:var(--gold);color:#0d1f35;font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:12px}"
       + ".gm-mine-skip{min-height:44px;background:none;border:0;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}";
@@ -22391,6 +22399,64 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // so five answers are six taps with no scrolling. After the first question the rest can wait. Your life (the Menu) shows all five.
   var _mineAt = 0;
   window.gmMineBack = function () { _mineAt = Math.max(0, _mineAt - 1); window.gmMineSheet(); };
+  // Before the questions, one that can make them needless (owner 2026-12-28: a second device asked for a life it could have fetched). Only the
+  // public copy asks: a page served by the person's own machine pairs itself. "" not said, "ask", "paste", "wait", "ms", "no".
+  var _from = "", _fromBox = false, _fromSay = "", _fromLate = false, _fromTimer = null, _fromHash = /^#join$/.test(location.hash);
+  if (_fromHash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  function fromView() {
+    if (_from && _from !== "no") return _from;
+    return _from === "no" || G("gm_mine_done", false) || _mineAt || !gmStatic() || cfg() || G("gm_sync_od", null) ? "" : "ask";
+  }
+  function fromHTML(v) {
+    var btn = function (c, f, t) { return '<button type="button" class="' + c + '" data-gm="' + f + '">' + t + '</button>'; }, p = function (t) { return '<div class="gm-mine-p">' + t + '</div>'; };
+    var head = function (t) { return '<div class="gm-mine-card gm-mine-one"><div class="gm-mine-l gm-mine-h" tabindex="-1">' + t + '</div>'; }, foot = '<div class="gm-mine-foot">';
+    if (v === "ask") return head("Do you already use SecuRAX on another device?")
+      + '<div class="gm-mine-btns yn">' + btn("", "gmFromYes", "Yes, bring it here") + btn("", "gmFromNo", "No, I\u2019m new") + '</div></div>';
+    if (v === "ms") return head("One step left") + p("Sign in with the Microsoft account your other device uses. Your data then arrives by itself.")
+      + foot + btn("gm-mine-done", "gmFromMs", "Sign in with Microsoft") + btn("gm-mine-skip", "gmFromLater", "Later") + '</div></div>';
+    if (v === "wait") {
+      var c = cfg(), host = ""; try { host = new URL(c.url).hostname; } catch (e) {}
+      return head(_fromLate ? "Your machine did not answer" : "Bringing your data here") + '<div role="status">'
+        + p(_fromLate ? "This device is paired, but " + esc(host || "your machine") + " did not answer. If you reach it through Tailscale, turn Tailscale on here. Nothing is lost." : "From " + esc(host || "your own machine") + ". This takes a few seconds.") + '</div>'
+        + foot + (_fromLate ? btn("gm-mine-done", "gmFromAgain", "Try again") : "") + btn("gm-mine-skip", "gmFromLater", "Look around first") + '</div></div>';
+    }
+    return head("Bring your data here")
+      + p("<b>1.</b> On this device, open your server\u2019s page in the browser, then All apps, and tap <b>Copy for an installed app</b>.")
+      + p("No server? On your other device, open the Menu, tap <b>Add another device</b> and send the link to yourself. Copy it here.")
+      + p("<b>2.</b> Come back and tap Paste.")
+      + (_fromBox ? '<label class="gm-mine-p" style="display:block;margin-top:12px">Your link<input id="gmFromLink" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;padding:10px 12px;font-size:16px;border:1px solid var(--border);border-radius:14px;background:var(--cardAlt);color:var(--text)"></label>' : "")
+      + '<div role="alert" class="gm-mine-p">' + esc(_fromSay) + '</div>'
+      + foot + btn("gm-mine-done", "gmFromPaste", _fromBox ? "Bring my data here" : "Paste") + btn("gm-mine-skip", "gmFromBack", "Back") + '</div></div>';
+  }
+  function fromGo(v) { _from = v; window.gmMineSheet(); }
+  function fromClose() { clearInterval(_fromTimer); _from = ""; var o = document.getElementById("gmMineSheet"); if (o) o.parentNode.removeChild(o); }
+  function fromWait() {
+    clearInterval(_fromTimer); _fromLate = false; fromGo("wait");
+    var t = 0;
+    _fromTimer = setInterval(function () {
+      if (_from !== "wait" || !document.getElementById("gmMineSheet")) { clearInterval(_fromTimer); if (_from === "wait") _from = ""; return; }
+      if (!arriving()) {   // here (the page draws itself again) or the machine holds nothing yet: then the questions are the right ones
+        clearInterval(_fromTimer);
+        _fromTimer = setTimeout(function () { fromClose(); _mineTried = false; if (window.renderAll) renderAll(); }, G(JOIN, 0) ? 0 : 2500);
+      } else if (++t === 12) { _fromLate = true; window.gmMineSheet(); }
+    }, 1000);
+  }
+  window.gmFromYes = function () { _fromBox = false; _fromSay = ""; fromGo("paste"); };
+  window.gmFromNo = function () { fromGo("no"); };
+  window.gmFromBack = function () { if (G("gm_mine_done", false) || cfg()) return fromClose(); fromGo(""); };
+  window.gmFromLater = function () { fromClose(); };
+  window.gmFromMs = function () { fromClose(); gmMsConnect(); };
+  window.gmFromAgain = function () { fromWait(); gmSyncInit(true); };
+  window.gmFromPaste = function () {
+    var box = document.getElementById("gmFromLink"), clip = navigator.clipboard;
+    var take = function (t) {
+      if (!/#sync=/.test(t) || !gmSyncLinkImport(t)) { _fromBox = true; _fromSay = t ? "That is not a SecuRAX device link. Copy it again on the other page, then paste it here." : "Paste the link in the box."; fromGo("paste"); return; }
+      if (cfg()) fromWait(); else if (G("gm_sync_od", null)) fromGo("ms");   // a "no" leaves everything as it was
+    };
+    if (box) return take(String(box.value || "").trim());
+    if (!clip || !clip.readText) return take("");
+    return clip.readText().then(function (t) { take(String(t || "").trim()); }, function () { take(""); });
+  };
   window.gmMineSheet = function () {
     mineCss();
     var steps = !G("gm_mine_done", false), last = MINE_QS.length;
@@ -22398,7 +22464,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (old) { var oc = old.querySelector(".gm-mine-card"); keep = oc ? oc.scrollTop : 0; old.parentNode.removeChild(old); }
     var o = document.createElement("div");
     o.id = "gmMineSheet"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Make it yours");
-    if (steps) {
+    var from = fromView();
+    if (from) { o.setAttribute("aria-label", "Your other devices"); o.innerHTML = fromHTML(from); }
+    else if (steps) {
       o.innerHTML = '<div class="gm-mine-card gm-mine-one"><div class="gm-mine-k">Make it yours \u00b7 ' + (_mineAt + 1) + " of " + (last + 1) + '</div>'
         + [mineQHTML("stage", "What describes you? Pick all that apply", false)].concat(MINE_QS.map(function (q) { return mineQHTML(q[0], q[1], true); }))
           .map(function (h, i) { return i === _mineAt ? h.replace('class="gm-mine-l"', 'class="gm-mine-l gm-mine-h" tabindex="-1"') : h.replace('class="gm-mine-q"', 'class="gm-mine-q" hidden'); }).join("")
@@ -22414,7 +22482,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     document.body.appendChild(o);
     var card = o.querySelector(".gm-mine-card"); if (card && keep) card.scrollTop = keep;
     // first open only: focus the heading (a screen reader starts inside the sheet), never an answer, so nothing looks chosen
-    var hd = o.querySelector(".gm-mine-h"), at = steps ? String(_mineAt) : ""; o.setAttribute("data-at", at);
+    var hd = o.querySelector(".gm-mine-h"), at = from ? from + _fromLate : steps ? String(_mineAt) : ""; o.setAttribute("data-at", at);
     if (hd && (!old || old.getAttribute("data-at") !== at)) { try { hd.focus({ preventScroll: true }); } catch (e) {} }
   };
   window.gmMineChoose = function (key, val) {
@@ -22464,14 +22532,18 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   var _mineTried = false;
   function mineNeeded() {
-    if (_mineTried) return false;
+    if (_fromHash) return true;
+    if (_mineTried || (!homeAsked && homeMay())) return false;
     if (G("gm_mine_done", false)) return false;
     return !Object.prototype.hasOwnProperty.call(mineFacts(), "stage");
   }
   function mineMaybe() {
     if (!mineNeeded()) return;
     if (window.gmIsLocked && window.gmIsLocked()) return;   // after the lock, never under it
-    try { window.gmMineSheet(); _mineTried = true; } catch (e) {}
+    try {
+      _mineTried = true;
+      if (_fromHash) { _fromHash = false; window.gmFromYes(); } else if (arriving()) fromWait(); else window.gmMineSheet();
+    } catch (e) {}
   }
   var _mineRender = window.renderAll;
   if (typeof _mineRender === "function") window.renderAll = function () {
@@ -23574,6 +23646,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + sw("Ambient light in dark", G("gm_ambient", true) !== false, "gmToggleAmbient()")
       + sw("Daily thought", thoughtOn(), "gmToggleThought()")
       + '</div></details>'
+      + (gmSyncLink() ? row(SXI.apps, "Add another device", "", "gmClose();gmSyncAddDevice()") : gmStatic() && !cfg() ? row(SXI.apps, "Connect this device", "", "gmClose();gmFromYes()") : "")
       + (installed ? "" : row(SXI.install, "Install as an app", "", "gmClose();gmInstall()"))
       + (gmSecondOk() ? row(SXI.apps, "Second address", "", "location.href=window.gmSecondHost.replace(/\\/?$/,'/')+'app/'") : "")
       + '</div>'

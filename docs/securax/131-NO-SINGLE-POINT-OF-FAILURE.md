@@ -82,6 +82,7 @@ Found by asking what really happened this week, not what was designed. Worst fir
 **A lost machine comes back in one command.** On a new machine with SecuRAX installed: `./securax rebuild`. It asks for the off-site store's four
 lines and two of your three emergency codes, then fetches the newest locked copy, opens it, restores and waits until the page and the sync answer.
 Every change to the server part wipes a rehearsal machine and rebuilds it this way (`infra/server/rebuild-drill.sh`); more than ten minutes fails.
+The first time, on 2026-12-28, the machine was back with its data in 48 seconds, after an install of about seven minutes.
 It needs the three codes made once (`./securax keys breakglass`), kept in three places.
 
 **A server's backups live with a second provider too** (`governance/offsite_r2.py`, Cloudflare R2). Each backup is locked first, sent, read

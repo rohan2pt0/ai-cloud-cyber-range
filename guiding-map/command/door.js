@@ -128,7 +128,12 @@
       var was = had();
       box.appendChild(el("h2", null, was ? "This browser cleared your machines" : "Add your first machine"));
       if (was) box.appendChild(el("p", null, "It held " + was.n + (was.n === 1 ? " machine" : " machines") + ", saved " + when(was.at) + ". A cleaner app, \u201cclear data on exit\u201d or low space does this. Type \u201ccommand\u201d in the address bar: your history has a copy with the machines in it."));
-      box.appendChild(el("p", null, "Open your server's setup link on this device once. From then on, every machine you add appears here by itself."));
+      var synced = false; try { synced = !!localStorage.getItem("gm_sync_cfg"); } catch (e) { /* ignore */ }
+      box.appendChild(el("p", null, synced ? "Your data is connected; your machines arrive with it. If none appears, open your server's setup link here once."
+        : "This device isn't connected yet. If you use SecuRAX elsewhere, bring your data and machines here once. From then on, every machine you add appears here by itself."));
+      if (!synced && document.querySelector('meta[name="securax-host"][content="static"]')) {
+        var join = el("a", "btn", "Connect this device"); join.href = "../app/#join"; box.appendChild(join);
+      }
       var go = el("button", "btn quiet", "No link? Add a machine by hand"); go.type = "button";
       go.addEventListener("click", function () { $("machines").open = true; $("byhand").open = true; $("f-url").focus(); });
       box.appendChild(go);
