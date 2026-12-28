@@ -74,7 +74,7 @@ services:
       AUTH_MFA_ROLES: ${AUTH_MFA_ROLES:-admin,auditor}
       AUTH_MFA_ACR: ${AUTH_MFA_ACR:-}
       # Data residency (apps/llm-gateway/app/residency.py). Off by default; `./securax residency enable --jurisdiction IN` turns it on.
-      RESIDENCY_MODE: ${RESIDENCY_MODE:-enforce}
+      RESIDENCY_MODE: ${RESIDENCY_MODE:-off}
       RESIDENCY_ACTION: ${RESIDENCY_ACTION:-reroute}
       RESIDENCY_POLICY_B64: ${RESIDENCY_POLICY_B64:-}
       SYSTEM_PROMPT_CANARIES: ${SYSTEM_PROMPT_CANARY:-CANARY-7f3a9c}
