@@ -655,7 +655,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmNoRoom = gmNoRoom;
   // Once there is a life in it, ask the browser never to clear it by itself; and take the week's size reading.
   setTimeout(function () { try { if (window.SXKeep && !SXKeep.blocked && ((window.P && !P.example) || Object.keys((S && S.daily) || {}).length)) { SXKeep.protect(); SXKeep.view(); } } catch (e) {} }, 8000);
-  var pushTimer = null, odTimer = null;
+  var pushTimer = null, odTimer = null, rounds = [];
+  // Only the person's own data starts a round, never sync's own notes. And whatever goes wrong, never a storm: after eight rounds by themselves in
+  // a minute it waits a minute (owner 2026-12-29: "blinking automatically"; the phone saved every two seconds and drew itself again each time).
+  function syncRest() { var n = Date.now(); rounds = rounds.filter(function (x) { return n - x < 60000; }); return rounds.length >= 8 ? 60000 : 1200; }
   // Every save passes here. Hook the prototype, never localStorage.setItem itself: by the web standard that assignment only
   // stores a key named "setItem" in some browsers, so there sync would stop without a word (2026-12-24).
   try {
@@ -668,7 +671,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       _set(k, v);
       if (k.indexOf("gm_meta") !== 0 && k.indexOf("gm_sync") !== 0) { try { touch(k); } catch (e) {} }
       bustDerived();
-      if (cfg()) { clearTimeout(pushTimer); pushTimer = setTimeout(function () { gmSyncInit(true); }, 1200); }   // read, merge, then write: never over what another device wrote meanwhile
+      if (cfg() && (syncs(k) || k === "securax-door-v1")) { clearTimeout(pushTimer); pushTimer = setTimeout(function () { rounds.push(Date.now()); gmSyncInit(true); }, syncRest()); }   // read, merge, then write: never over what another device wrote meanwhile
       if (k.indexOf("gm_sync") !== 0 && k.indexOf("gm_meta") !== 0 && k.indexOf("gm_ms_") !== 0 && odOn()) { clearTimeout(odTimer); odTimer = setTimeout(gmOdSync, 4000); }
     };
     if (_store.getItem("setItem") !== null) _store.removeItem("setItem");   // the stray key the old way left behind
@@ -697,7 +700,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // The app lock is tied to this device's own fingerprint chip, so it never leaves the device: a copy of it would lock a new
   // phone, or the laptop, behind a key that is not there (lost-phone drill, 2026-12-25). It is in no backup and no sync, and
   // one that arrives from an older copy is ignored, so nothing from outside can lock this device or take its lock off.
-  window.gmStaysHere = function (k) { return k === "gm_lock" || k === "securax-door-off-v1" || k === "securax-door-seen-v1" || k === "securax-last-health-v1" || k === "sx_water_2d" || k === "gm_thoughts" || k === "gm_blocked_out"; };   // the lock, and this device's own drawing speed
+  window.gmStaysHere = function (k) { return /^sx[-_]/.test(k) || k === "gm_lock" || k === "securax-door-off-v1" || k === "securax-door-seen-v1" || k === "securax-last-health-v1" || k === "gm_thoughts" || k === "gm_blocked_out"; };   // the lock, and what a page notes about this device (sx-): its heartbeat went round and round and redrew the screen (owner 2026-12-29)
   // The last copy both sides had, kept only for a record changed here since the last sync, so two devices' changes can be told apart (SXMerge).
   var BASE = "gm_sync_base", baseNow = null;
   function bases() { baseNow = G(BASE, {}); return baseNow; }   // read each time: a second tab writes it too
@@ -10362,7 +10365,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (TS_ORIGIN && name === "chat") return "https://" + location.hostname + ":10000" + (path || "");
     return SECURE_ORIGIN ? "https://" + name + "." + ESTATE_DOM + (path || "") : "http://localhost:" + plain + (path || "");
   }
-  function askGw() { var u = G("gm_ask_gw", ""), here = estateUrl("api", 8080); return typeof u === "string" && u && !gmAtHomeOnly(u) ? u : here; }
+  function askGw() { var u = G("gm_ask_gw", ""), here = estateUrl("api", 8080); return !DOOR_ORIGIN && typeof u === "string" && u && !gmAtHomeOnly(u) ? u : here; }
   // Only needed when the estate turned authentication on (./securax gateway-auth enable): a gateway key, kept on THIS device only.
   // "Nothing leaves your machines" is kept by the gateway, not by a hope: a question marked `local` is refused by every cloud model (residency.py),
   // and the local model is asked by name. Found 2026-12-28: the first model on the ladder was a cloud one.
@@ -10407,7 +10410,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // On a phone with no laptop the set-up shrinks to one quiet line; the on-device tools above lead (owner 2026-12-02); the Connection fold below.
     h += '<div id="askOff" style="display:none;margin-top:12px">'
       + '<button type="button" class="gm-quiet" data-gm="gmAskShowConn">Have a SecuRAX laptop? Set up once</button>' + '</div>';
+    if (DOOR_ORIGIN) h = h.replace(/<button type="button" class="gm-quiet" data-gm="gmAskShowConn">[^<]*<\/button>/, '<div class="info">Your AI is resting. It wakes by itself.</div>');
     h += askHistHTML() + '</div></details>';
+    if (DOOR_ORIGIN) return h + '</div>';   // signed in at the front door: no address to type and no key to remember (owner 2026-12-29)
     h += '<details class="sx-fold gm-ask-more" id="askConn"><summary class="sx-row"><div><b>Connection (set once)</b></div><span class="sx-val">' + SXI.chev + '</span></summary><div class="gm-ask-in">';
     if (!HOSTED_ORIGIN && !DOOR_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary>⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
       + 'With the estate running on your laptop (double-click START-HERE): '

@@ -1,0 +1,1 @@
+**The screen no longer blinks** (owner 2026-12-29). A page's own heartbeat was synced as if it were your data, and each round of sync began the next: a save and a redraw every two seconds. Only your own edits start a sync now, and nothing can ever loop faster than once a minute. **Ask at your front door asks for no address and no key.**
