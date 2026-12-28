@@ -10,6 +10,9 @@ for the versioning and release policy.
 <!-- --8<-- [start:recent] -->
 ## [Unreleased]
 ### Fixed
+- **A second device asks for your data first, not your life story.** The first question is now "Do you already use SecuRAX on another device?". Yes, and one paste brings everything; the set-up questions come only after a no. On your own machine's page it waits for the machine's answer and asks nothing. If the machine does not answer, it says so and what to do.
+- **"This device isn't connected yet"** now stands on All apps and Your machines, with one button that connects it. The server's All apps page can copy the link for an app installed on the home screen.
+- **A new device takes in a short life too.** A person with little data yet was refused on a blank device.
 - **All apps no longer crashes a phone.** On your own machine the page read the whole Life OS again every five seconds and kept a copy each time. It now asks for one small answer, twice a minute, and only while you look at it.
 - **A machine you added never looks gone.** When the browser will not let a public page check it, the page says so, and Chat, Health, Vault and Theatre still open. If the browser clears the page, it says that too, and your history brings the list back with one tap.
 - **Ask connects by itself.** On a device that knows your machine there is nothing to type: your question opens in your own Chat. Typing an address is folded away.
