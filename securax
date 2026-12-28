@@ -272,6 +272,13 @@ backup_key(){ _kf="${3:-}"; [ -z "$_kf" ] && [ "${FORCE_PROMPT:-0}" != 1 ] && _k
   if [ "$2" = new ]; then printf 'Again: ' >&2; read -rs _p2 < /dev/tty; echo >&2; [ "$_p1" = "$_p2" ] || { C "The two passphrases differ — nothing written."; return 1; }; fi
   ( umask 077; printf '%s' "$_p1" > "$1/.pw" ); BKEY="$1/.pw"; return 0; }
 
+# The new parts are fetched and built while the old ones still serve, so an update stops the estate for seconds, not for a download (2026-12-28: a
+# 2 GB model engine was fetched with everything down). Only the parts that run now; a fetch that fails changes nothing, the start tries again.
+fetch_ahead(){ local s; s="$(cd "$ROOT/local/compose" && docker compose --profile ai ps --services --status running 2>/dev/null | tr '\n' ' ')"; [ -n "${s// /}" ] || return 0
+  C "  Fetching what is new while everything keeps running…"
+  ( cd "$ROOT/local/compose" && SECURAX_VERSION="$(cat "$ROOT/VERSION" 2>/dev/null || echo 0.0.0-dev)" && export SECURAX_VERSION &&
+    { timeout 3600 docker compose --profile ai pull --quiet --ignore-buildable $s; timeout 1800 docker compose --profile ai build --quiet $s; } ) >/dev/null 2>&1 || C "  (not everything could be fetched ahead; the start will try again)"; return 0; }
+
 cmd="${1:-up-status}"
 case "$cmd" in
   up|up-status)
@@ -2260,6 +2267,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       exit 1
     fi
     NEW="$(git -C "$ROOT" rev-parse HEAD)"
+    [ "$PREV" = "$NEW" ] || fetch_ahead
     "$0" down || true
     if SECURAX_NO_OPEN=1 "$0" up && gcurl -fsS -m 10 $(gw_url)/readyz >/dev/null 2>&1; then
       [ "$PREV" = "$NEW" ] && C "Already on the latest version — containers recreated." || C "✔ Updated to $(git -C "$ROOT" rev-parse --short HEAD) and the estate is READY."

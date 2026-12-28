@@ -16397,6 +16397,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     for (var i = 0; i < raw.length; i++) a[i] = raw.charCodeAt(i);
     return a;
   }
+  // Paired, able to, and not on yet. Until 2026-12-28 the button sat three folds deep, so a server had nobody to tell that something was wrong.
+  window.gmAlertsMay = function () { var sc = G("gm_sync_cfg", null); return !!(sc && sc.url && sc.key && !G("gm_push_on", false) && "serviceWorker" in navigator && "PushManager" in window); };
   window.gmPushOn = function (via) {
     var sc = G("gm_sync_cfg", null);
     if (via !== "worker" && sc && sc.url && sc.user) {   // the folded engineer path passes "worker"
@@ -16417,7 +16419,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
               method: "POST", headers: syncHeaders(sc), credentials: sc.access ? "include" : "omit",
               body: JSON.stringify({ subscription: sub.toJSON ? sub.toJSON() : sub, label: "phone" })
             }).then(function (r) { if (!r.ok) throw new Error("refused"); });
-          }).then(function () { S_("gm_push_on", true); S_("gm_push_via", "estate"); renderAll(); });
+          }).then(function () { S_("gm_push_on", true); S_("gm_push_via", "estate"); renderAll(); if (window.gmToast) gmToast("Alerts are on. Your server can now reach this device."); });
       }).catch(function () { alert("Alerts could not be turned on. Check that your estate is reachable and that notifications are allowed, then try again."); });
     }
     var w = (document.getElementById("pushUrl") || {}).value;
@@ -23647,6 +23649,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + sw("Daily thought", thoughtOn(), "gmToggleThought()")
       + '</div></details>'
       + (gmSyncLink() ? row(SXI.apps, "Add another device", "", "gmClose();gmSyncAddDevice()") : gmStatic() && !cfg() ? row(SXI.apps, "Connect this device", "", "gmClose();gmFromYes()") : "")
+      + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmPushOn()") : "")
       + (installed ? "" : row(SXI.install, "Install as an app", "", "gmClose();gmInstall()"))
       + (gmSecondOk() ? row(SXI.apps, "Second address", "", "location.href=window.gmSecondHost.replace(/\\/?$/,'/')+'app/'") : "")
       + '</div>'

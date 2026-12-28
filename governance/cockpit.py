@@ -857,10 +857,10 @@ CSS = """
 .annun{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:8px}.lamp{display:block;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--ink);text-decoration:none}
 .lamp b{display:block;font-size:1.5rem}.lamp.warn{border-color:var(--r)}.lamp.warn b{color:var(--r)}.lamp.caut{border-color:var(--a)}.lamp.caut b{color:var(--a)}
 .lamp.ok b{color:var(--g)}.lamp.nav{border-color:var(--acc)}.lamp.nav b{color:var(--acc)}details.plan>summary{cursor:pointer;font-size:1.05rem}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sx-sans,system-ui,-apple-system,Segoe UI,Roboto,sans-serif)}
 main{max-width:1180px;margin:0 auto;padding:16px}h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.1rem;margin:0 0 .5rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
-.head{border-left:8px solid var(--u)}.head.green{border-color:var(--g)}.head.amber{border-color:var(--a)}.head.red{border-color:var(--r)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;margin:16px 0}
+.head{border-left:4px solid var(--u)}.head h1{font-weight:400;font-size:1.75rem;line-height:1.15}.head.green{border-color:var(--g)}.head.amber{border-color:var(--a)}.head.red{border-color:var(--r)}
 .big{font-size:1.25rem;font-weight:650}.muted{color:var(--mut);font-size:.9rem}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
 .tile{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}.tile .v{font-size:1.15rem;font-weight:650}
 .dot{display:inline-block;min-width:4.2em;text-align:center;border-radius:99px;padding:1px 8px;font-size:.78rem;font-weight:700;color:var(--on)}
@@ -881,9 +881,9 @@ table.areas{width:100%;border-collapse:collapse;font-size:.88rem}table.areas th{
 .master{font-weight:800;letter-spacing:.06em;border-radius:8px;padding:6px 12px;color:var(--on);background:var(--u)}.master.red{background:var(--r)}.master.amber{background:var(--a)}.master.green{background:var(--g)}
 ol.do{margin:.6rem 0 0;padding-left:1.4rem}ol.do li{margin:.2rem 0}
 .inst{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0}
-.gauge{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink);text-decoration:none;min-height:84px}
+.gauge{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);color:var(--ink);text-decoration:none;min-height:84px}
 .gauge .lbl{font-size:.78rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.gauge b{font-size:1.05rem;line-height:1.25}
-.gauge .note{font-size:.8rem;color:var(--mut);overflow-wrap:anywhere}.gauge.red{border:2px solid var(--r)}.gauge.red b{color:var(--r)}.gauge.amber{border:2px solid var(--a)}.gauge.quiet b{color:var(--mut);font-weight:600}
+.gauge .note{font-size:.8rem;color:var(--mut);overflow-wrap:anywhere}.gauge.red{border-color:var(--r)}.gauge.red b{color:var(--r)}.gauge.amber{border-color:var(--a)}.gauge.quiet b{color:var(--mut);font-weight:600}
 .lit{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}.ann{border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:.85rem;background:var(--card)}
 .ann.warn{border-color:var(--r)}.ann.warn b{color:var(--r)}.ann.caut{border-color:var(--a)}.ann.caut b{color:var(--a)}
 @media (max-width:700px){table.areas{display:block;overflow-x:auto;max-width:100%}}details.panel>summary{font-size:1.02rem}details.panel[open]>summary{margin-bottom:.6rem}
@@ -892,18 +892,18 @@ ol.do{margin:.6rem 0 0;padding-left:1.4rem}ol.do li{margin:.2rem 0}
 # soft blue for chosen, tonal surfaces, one filled action), then the one shared look file (reuse-first) carries the craft.
 # The cockpit keeps only its own lamp colours (--u/--ring/--on) and maps the Life OS names the shared file reads (--gold/--text/--muted/--border).
 _SX_LIGHT = {"--u": "#5f6b78", "--ring": "#d0d6dd", "--on": "#fff",
-             "--bg": "#f0f2f5", "--card": "#ffffff", "--raise": "#f7f9fc", "--ink": "#111827", "--mut": "#4b5563",
-             "--line": "#e5e7eb", "--edge": "#d0d5dd", "--accent": "#1a56c4", "--action": "#8ab4f8",
+             "--bg": "#f6f3ee", "--card": "#fffdf9", "--raise": "#fffefb", "--ink": "#1b1a18", "--mut": "#5f5b54",
+             "--line": "#e3ddd2", "--edge": "#857e72", "--accent": "#1a56c4", "--action": "#8ab4f8",
              "--on-action": "#0d1f35", "--leaf": "#8ab4f8", "--red": "#991b1b", "--amber": "#92400e", "--green": "#1e7a52",
              "--gold": "#8ab4f8", "--goldL": "#d3e3fd", "--navy": "#0d1f35", "--text": "var(--ink)", "--muted": "var(--mut)",
-             "--border": "var(--line)", "--cardAlt": "#eef1f5", "--font-ui": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
+             "--border": "var(--line)", "--cardAlt": "#f0ece4", "--font-ui": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
              "--font-display": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"}
 _SX_DARK = {"--u": "#8794a3", "--ring": "#33414f", "--on": "#0f141a",
-            "--bg": "#0a0f1c", "--card": "#16203a", "--raise": "#1d2a44", "--ink": "#ece8dd", "--mut": "#93a1bd",
-            "--line": "rgba(138,180,248,.20)", "--edge": "#33414f", "--accent": "#8ab4f8", "--action": "#8ab4f8",
+            "--bg": "#18181b", "--card": "#222226", "--raise": "#2b2b30", "--ink": "#f3efe7", "--mut": "#aba69d",
+            "--line": "#38373d", "--edge": "#7d7972", "--accent": "#8ab4f8", "--action": "#8ab4f8",
             "--on-action": "#0d1f35", "--leaf": "#8ab4f8", "--red": "#f87171", "--amber": "#fbbf24", "--green": "#4ade80",
-            "--gold": "#8ab4f8", "--goldL": "#1d2a44", "--navy": "#0d1f35", "--text": "var(--ink)", "--muted": "var(--mut)",
-            "--border": "var(--line)", "--cardAlt": "#111a30", "--font-ui": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
+            "--gold": "#8ab4f8", "--goldL": "#2b2b30", "--navy": "#0d1f35", "--text": "var(--ink)", "--muted": "var(--mut)",
+            "--border": "var(--line)", "--cardAlt": "#1d1d21", "--font-ui": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",
             "--font-display": "system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"}
 CSS = _load("securax_design", "governance/design.py").css(_SX_LIGHT, _SX_DARK) \
     + (ROOT / "guiding-map" / "shared" / "lux.css").read_text("utf-8") + CSS
@@ -1098,7 +1098,8 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
              + (f"<a class='gauge {'red' if gov[1] == 1 else 'amber' if gov[1] < 3 else 'quiet'}' href='#govern'><span class='lbl'>Govern</span><b>{gov[1]}/5</b><span class='muted'>maturity</span></a>" if gov else "")
              + "</div>")
     if extra:
-        h.append("<div class='lit'>" + "".join(f"<span class='ann {k}'><b>{v}</b> {E(t)}</span>" for k, v, t in extra) + "</div>")
+        h.append(f"<details class='card panel'><summary><b>For whoever builds it</b> <span class='muted'>· {len(extra)} note{'s' if len(extra) != 1 else ''}</span></summary><div class='lit'>"
+                 + "".join(f"<span class='ann {k}'><b>{v}</b> {E(t)}</span>" for k, v, t in extra) + "</div></details>")
     abnormal = [m for m in ms if m["status"] in ("red", "amber")]
     nominal, unmeasured = [m for m in ms if m["status"] == "green"], [m for m in ms if m["status"] not in ("red", "amber", "green")]
     h.append(f"<details class='card panel' id='systems'><summary><b>Systems</b> <span class='muted'>· {len(reds)} to act on · {len(ambs)} to watch · "
@@ -1341,6 +1342,14 @@ def main(argv: list[str] | None = None) -> int:
         _load("securax_reckoner", "governance/reckoner.py").build(out.parent / "reckoner")
     except Exception as e:  # noqa: BLE001 - the cockpit must render even if a page cannot
         print(f"(ready reckoner not written: {e})", file=sys.stderr)
+    if out == OUT:                         # two doors led nowhere on a server, where nobody types the command that draws them (2026-12-28): a day old or missing, drawn again
+        for page_, argv_ in (("navigator.html", ["governance/controls.py", "navigator"]), ("estate-map.html", ["tools/estate_map.py"])):
+            f = out.parent / page_
+            if not f.exists() or time.time() - f.stat().st_mtime > 86400:
+                try:
+                    subprocess.run([sys.executable, *argv_], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+                except (OSError, subprocess.SubprocessError):
+                    pass
     try:                                                                      # the Guiding Map's "From your estate" lines follow every cockpit refresh
         _load("securax_lifefeed", "governance/lifefeed.py").write(out.parent / "estate-feed.json", cockpit=out.with_suffix(".json"))
     except Exception:  # noqa: BLE001 - the feed is a convenience; it must never fail the cockpit
