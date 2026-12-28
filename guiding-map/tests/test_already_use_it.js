@@ -28,6 +28,7 @@ async function open(o = {}) {
     const d = await open({ clip: "Here you are " + LINK });
     ok("the first question is about another device", /Do you already use SecuRAX on another device\?/.test(d.say()) && !/What describes you/.test(d.say()), d.say());
     ok("with two answers and nothing else", d.sheet().querySelectorAll("button:not([aria-label])").length === 2, d.say());
+    ok("a newcomer reads what it is, who it is for and where the data stays", /your family\u2019s goals, money, health and safety/.test(d.say()) && /stays on this device until you choose/.test(d.say()), d.say());
     await d.tap("Yes, bring it here"); ok("a yes says where the link comes from", /Copy for an installed app/.test(d.say()) && /Add another device/.test(d.say())); ok("no box until it is needed", !d.w.document.getElementById("gmFromLink"));
     await d.tap("Paste"); ok("one paste, one question that names the machine", d.seen.confirms.length === 1 && /server-1\.tail0000/.test(d.seen.confirms[0]), d.seen.confirms);
     ok("it says what is happening", /Bringing your data here/.test(d.say()), d.say()); await sleep(5200);
@@ -35,6 +36,9 @@ async function open(o = {}) {
     ok("nothing of the example was sent", d.seen.puts.every(p => !p.sovP || !JSON.parse(p.sovP).example));
   })(), (async () => {
     const d = await open(); await d.tap("No, I\u2019m new"); ok("a no goes to the questions", /What describes you/.test(d.say())); d.w.gmMineChoose("stage", "student"); await d.tap("Next"); ok("and they go on as before", /Do you have a partner/.test(d.say()));
+    ["partner", "kids", "home", "parents"].forEach(k => d.w.gmMineChoose(k, k === "kids" ? "yes" : "no")); await sleep(60); ok("a family that is not in the profile yet is the one next step", /Add your family/.test(d.say()) && d.get("gm_mine_done") === true, d.say());
+    ok("no message covers it", !d.w.document.getElementById("gmToast")); await d.tap("Later"); ok("and it can wait", !d.sheet());
+    d.w.gmFromFamily(); await sleep(60); const seen = [...d.w.document.querySelectorAll("#wiz .f-label")].filter(l => !l.closest(".gm-off")).map(l => l.textContent); ok("it opens at the child, not at the first question of the form", seen.length === 1 && /name/i.test(seen[0]) && !!d.w.document.querySelector(".kid-row:not(.gm-off)"), seen);
   })(), (async () => {
     const d = await open({ clip: null }); await d.tap("Yes, bring it here"); await d.tap("Paste"); const box = () => d.w.document.getElementById("gmFromLink");
     ok("a browser that refuses the paste gets a box", !!box() && box().type === "password" && /Your link/.test(box().closest("label").textContent)); ok("the box is not remembered", box().autocomplete === "off");

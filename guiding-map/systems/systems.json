@@ -744,6 +744,12 @@
    ],
    "sources": [
     "uidai-lock",
+    "uidai-mail",
+    "advisers",
+    "cibil",
+    "uip",
+    "jeevan",
+    "ppf",
     "pan-aadhaar",
     "abha",
     "digilocker",
@@ -982,6 +988,36 @@
   "gst": {
    "name": "GST portal, return due dates for your registration (gst.gov.in)",
    "checked": "2026-11-13"
+  },
+  "advisers": {
+   "name": "Our own advice, no outside rule: one doctor, one CA and one lawyer who know the family",
+   "checked": "2026-12-28",
+   "recheck": "yearly"
+  },
+  "uidai-mail": {
+   "name": "Adding or changing the e-mail on Aadhaar is free in the Aadhaar app until 31 December 2026 (UIDAI, as reported by The Week, 21 December 2026)",
+   "checked": "2026-12-28",
+   "recheck": "yearly"
+  },
+  "cibil": {
+   "name": "RBI rules: one free full credit report a year from each credit information company (rbi.org.in, cibil.com)",
+   "checked": "2026-12-28",
+   "recheck": "yearly"
+  },
+  "uip": {
+   "name": "Universal Immunization Programme (mohfw.gov.in): free vaccines for children, polio included; records on U-WIN",
+   "checked": "2026-12-28",
+   "recheck": "yearly"
+  },
+  "jeevan": {
+   "name": "Jeevan Pramaan (jeevanpramaan.gov.in): November, from 1 October at 80; an EPS-95 certificate holds 12 months from the day it is given",
+   "checked": "2026-12-28",
+   "recheck": "yearly"
+  },
+  "ppf": {
+   "name": "Public Provident Fund: a guardian may open one for a minor; one yearly limit across a parent's own and the minor's account",
+   "checked": "2026-12-28",
+   "recheck": "yearly"
   },
   "uidai-lock": {
    "name": "UIDAI: link a mobile at an Aadhaar centre; lock or unlock biometrics free on myaadhaar.uidai.gov.in or mAadhaar (uidai.gov.in FAQs)",
