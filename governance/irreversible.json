@@ -70,6 +70,7 @@
   "governance/ransomguard.py": 1,
   "governance/rebuild.py": 1,
   "lifecycle/forge.py": 1,
+  "tools/anatomy/still.py": 1,
   "tools/mutate.py": 1,
   "tools/pwa_publish.py": 3
  }
