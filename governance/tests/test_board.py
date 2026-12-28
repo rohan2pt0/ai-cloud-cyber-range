@@ -76,3 +76,7 @@ def test_the_page_adds_up_as_the_code_does(out):
     want = board.cci(marks)
     assert r["first"] == "Not started" and r["n"] == f"{want['score']:.1f} of 100" and want["rating"] in r["s"] and r["kept"] == "Example Finance"
     assert "vulnerabilities fixed in time" in r["s"]
+
+
+def test_it_never_makes_the_checkout_look_edited():
+    assert subprocess.run(["git", "check-ignore", "-q", "portal/board.html"], cwd=ROOT).returncode == 0
