@@ -21,7 +21,7 @@ own life: health, money, family, plans. It is not certified for official use, an
 | The danger | What stops it |
 |---|---|
 | A hostile script sends your data to a stranger | The browser refuses every address but your own machines and services you switched on. Sealed mode refuses those too |
-| A cloud AI reads your questions | The Ask tab asks only your own AI. In Chat, messages with identity numbers, cards, phones or e-mail addresses stay on your machine |
+| A cloud AI reads your questions | In sealed mode the Ask tab asks only your own AI, and your week review always does. Everywhere, messages with identity numbers, cards, phones or e-mail addresses stay on your machine |
 | Someone gets into your server, or its host looks | Sealed sync: names and values are encrypted on your devices, and the server never has the key |
 | Someone looks at your phone | The app covers itself in the app switcher. In sealed mode a notification says only that something waits |
 | Someone takes your phone | With the lock on, the data is encrypted on a device that supports it; the lock card says whether yours does |
@@ -49,6 +49,7 @@ You can turn sealing off on any device, at any time.
 - **The Command Center** and the plain pages at the same address do not have the narrower rule yet (queue `egress-every-page`).
 - **A phone that is already taken over** shows a thief what it shows you. Keep it updated, and use its strongest setting: Lockdown Mode on an
   iPhone, Advanced Protection on Android.
-- **Other questions in Chat** may go to the cloud model you chose. Choose the local one there for anything private.
+- **Other questions**, in Chat or in Ask without sealed mode, may go to a cloud model you set up. Seal the app, or choose the local model in
+  Chat, for anything private.
 
 The threat models are `egress` and `sealed-sync` in `governance/threat-models.json`; the proofs are `guiding-map/tests/test_nothing_leaves.py` and `guiding-map/tests/test_sealed_sync.py`.

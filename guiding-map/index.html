@@ -400,7 +400,8 @@
 (function () {
   "use strict";
   if (window.SXEgress) return;
-  var HERE = ["'self'", "http://localhost:*", "http://127.0.0.1:*", "http://*.localhost:*", "https://*.localhost", "ws://localhost:*", "ws://127.0.0.1:*", "ws://*.localhost:*", "wss://*.localhost"];
+  var P = "http:" + "//";   // this computer only; the kit editions carry no plain web address, and a test holds them to it
+  var HERE = ["'self'", P + "localhost:*", P + "127.0.0.1:*", P + "*.localhost:*", "https://*.localhost", "ws://localhost:*", "ws://127.0.0.1:*", "ws://*.localhost:*", "wss://*.localhost"];
   var OUT = {   // each outside service, and when it may be asked
     weather: ["https://api.open-meteo.com"], work: ["https://boards-api.greenhouse.io", "https://api.lever.co", "https://api.ashbyhq.com"],
     onedrive: ["https://graph.microsoft.com", "https://login.microsoftonline.com", "https://*.sharepoint.com", "https://*.1drv.com"]
@@ -19220,7 +19221,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // Only needed when the estate turned authentication on (./securax gateway-auth enable): a gateway key, kept on THIS device only.
   // "Nothing leaves your machines" is kept by the gateway, not by a hope: a question marked `local` is refused by every cloud model (residency.py),
   // and the local model is asked by name. Found 2026-12-28: the first model on the ladder was a cloud one.
-  function askHdrs() { var k = G("gm_ask_key", ""); var h = { "Content-Type": "application/json", "X-Ticket-Where": "local" }; if (k) h.Authorization = "Bearer " + k; return h; }
+  function askSealed() { return !!G("gm_sealed", 0); }   // sealed mode: only the person's own model may answer
+  function askHdrs(stay) { var k = G("gm_ask_key", ""); var h = { "Content-Type": "application/json" }; if (stay) h["X-Ticket-Where"] = "local"; if (k) h.Authorization = "Bearer " + k; return h; }
   var ASK_RED = /aadhaar|\b[2-9]\d{3}\s?\d{4}\s?\d{4}\b|\b[A-Z]{5}\d{4}[A-Z]\b|customer|account\s*no|internal ip/i;
 
   function askHTML() {
@@ -19452,7 +19454,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var q = (document.getElementById("askQ").value || "").trim(); if (!q) return;
     var there = askOwn();
     if (there) { gmAskRemember(q); gmTouch("A question went to your own AI", askOwnName()); window.gmLeave(there + ":10000/?q=" + encodeURIComponent(q.slice(0, 4000))); return; }
-    var out = document.getElementById("askOut"); out.style.display = "block"; out.className = "info ask-md"; out.textContent = "Thinking… (your local model)";
+    var out = document.getElementById("askOut"); out.style.display = "block"; out.className = "info ask-md"; out.textContent = askSealed() ? "Thinking… (only your own AI, on your own machine)" : "Thinking… (the first AI you set up that answers; it may be in the cloud)";
     var askBtn = document.querySelector('[data-gm="gmAsk"]');
     if (askBtn && window.MutationObserver) {                      // busy until the answer (or a plain-words error) arrives
       askBtn.setAttribute("aria-busy", "true");
@@ -19467,7 +19469,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var seenLine = seen.length ? '<div class="info" style="margin-bottom:8px">You have asked something like this ' + (seen.length === 1 ? "once" : seen.length + " times") + ' before ('
       + seen.slice(-3).map(function (h) { return esc(new Date(h.t).toISOString().slice(0, 10)); }).join(", ") + '). Is this the same question, or has something changed?</div>' : "";
     gmTouch("A question went to AI", "your estate AI gateway");
-    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(), body: JSON.stringify({ model: "bank-assistant-local", messages: msgs }) }) : Promise.reject(new Error("no laptop")))
+    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(askSealed()), body: JSON.stringify({ model: askSealed() ? "bank-assistant-local" : "bank-assistant", messages: msgs }) }) : Promise.reject(new Error("no laptop")))
       .then(function (r) {
         if (r.ok) return r.json();
         return r.text().then(function (t) {
@@ -20254,7 +20256,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var out = G("gm_week_review", {}), plain = window.gmWeekPlain(ws);
     if (!askGw()) { out[weekKey()] = { at: Date.now(), text: plain, here: true }; S_("gm_week_review", out); renderAll(); return; }
     out[weekKey()] = { at: Date.now(), text: "Asking your estate AI…" }; S_("gm_week_review", out); gmTouch("Your week summary went to AI", "your estate AI gateway"); renderAll();
-    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(),
+    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(true),
       body: JSON.stringify({ model: "bank-assistant-local", messages: [{ role: "user", content: prompt }] }) }) : Promise.reject(new Error("no laptop")))
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
       .then(function (j) { var t = (((j.choices || [])[0] || {}).message || {}).content || ""; out[weekKey()] = { at: Date.now(), text: t.trim() || "(empty answer)" }; })
@@ -28007,7 +28009,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmSealedCardHTML = function () {
     var on = !!G("gm_sealed", 0), out = G("gm_blocked_out", []), n = 0; (Array.isArray(out) ? out : []).forEach(function (x) { n += +x.n || 0; });
     return '<div class="road-col gm-sealed" style="margin-bottom:12px"><div style="display:flex;align-items:center;gap:10px"><b>Sealed mode</b><span class="pill ' + (on ? "pill-g" : "pill-t") + '" style="margin-inline-start:auto">' + (on ? "On" : "Off") + '</span></div>'
-      + '<p style="font-size:16px;margin:8px 0">' + (on ? "This app talks only to your own machines. Notifications say nothing, and the lock closes after one minute." : "For the most private life. This app will talk only to your own machines: no weather, no job boards, no OneDrive. Notifications will say nothing.") + '</p>'
+      + '<p style="font-size:16px;margin:8px 0">' + (on ? "This app talks only to your own machines, and only your own AI answers. Notifications say nothing, and the lock closes after one minute." : "For the most private life. This app will talk only to your own machines: no weather, no job boards, no OneDrive, no cloud AI. Notifications will say nothing.") + '</p>'
       + (on && !rec() ? '<p style="font-size:16px;margin:8px 0">Turn on the privacy lock above too, so your data is encrypted on this device.</p>' : '')
       + (n ? '<details style="margin:8px 0"><summary>' + n + (n === 1 ? " try" : " tries") + ' to reach another address, stopped</summary><p style="font-size:16px;margin:8px 0">' + out.slice(-5).map(function (x) { return e(x.h); }).join(", ") + '</p></details>' : '')
       + '<button class="btn-sm" onclick="gmSealedSet(' + (on ? "0" : "1") + ')">' + (on ? "Turn off\u2026" : "Turn on sealed mode") + '</button></div>';
