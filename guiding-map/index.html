@@ -28745,7 +28745,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmReaderHTML = function () {
     var a = assets(), rows = [["bank", "Bank"], ["epf", "EPF"], ["nps", "NPS"], ["mf", "Funds"], ["due", "Card bills due"]].filter(function (k) { return a[k[0]]; });
     return '<div class="kc gm-reader"><b>Numbers from your messages, not guesses</b>'
-      + '<p>Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to SecuRAX (Share, then SecuRAX), or paste it here. It is read on this phone and never leaves it.</p>'
+      + '<p>Share a job link and it goes to Find work. Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to SecuRAX (Share, then SecuRAX), or paste it here. It is read on this phone and never leaves it.</p>'
       + '<textarea id="gmReadIn" rows="2" placeholder="Paste a balance or bill message"></textarea>'
       + '<button type="button" class="btn-sm" onclick="gmReadOpen(document.getElementById(\'gmReadIn\').value)">Read it</button>'
       + (rows.length ? '<ul class="gm-assets">' + rows.map(function (k) { return '<li>' + k[1] + ': <b>' + inr(a[k[0]].v) + '</b> <small>updated ' + ago(a[k[0]].at) + '</small></li>'; }).join("") + '</ul>' : '')
@@ -28756,7 +28756,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (location.hash === "#shared" && window.caches) {
       caches.open("gm-share").then(function (c) {
         return c.match("./shared-text").then(function (r) { c.delete("./shared-text"); return r ? r.text() : ""; });
-      }).then(function (t) { try { history.replaceState(null, "", location.pathname); } catch (e) {} if (t) setTimeout(function () { gmReadOpen(t); }, 400); });
+      }).then(function (t) { try { history.replaceState(null, "", location.pathname); } catch (e) {} if (t) setTimeout(function () { var done = false; try { done = !!(window.gmSeekShare && window.gmSeekShare(t)); } catch (e) {} if (!done) gmReadOpen(t); }, 400); });
     }
   } catch (e) {}
   try {
@@ -33316,6 +33316,80 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var v = function (i) { var e = document.getElementById(i); return e ? e.value : ""; }, t = clip(v("gmWkT"), 140), o = clip(v("gmWkO"), 80), u = safeUrl(v("gmWkU")); if (!t || !o) { toast("Add the job title and the employer."); return; }
     var w = work(), id = "own:" + Date.now().toString(36); w.apps.push({ id: id, title: t, org: o, place: "", url: u, text: "", pay: "", stage: "saved", at: day() }); if (window.gmFold) window.gmFold.saved("work-own", "Added: " + t); save(w);
   };
+  // ── A job link shared from another app lands in the list (owner, 2026-12-28) ──
+  // Only a safe https link that looks like a job page is taken; the title and employer come from the shared words,
+  // then from the link. Every word stays text and is escaped when drawn. It waits at "To apply", never submitted or paid.
+  var JOB_HOST = /(^|\.)(linkedin\.com|indeed\.[a-z.]+|naukri\.com|glassdoor\.[a-z.]+|wellfound\.com|foundit\.in|shine\.com|timesjobs\.com|monster\.[a-z.]+|ziprecruiter\.com|simplyhired\.[a-z.]+|dice\.com|boards\.greenhouse\.io|job-boards\.greenhouse\.io|jobs\.lever\.co|jobs\.ashbyhq\.com|apply\.workable\.com|jobs\.smartrecruiters\.com|myworkdayjobs\.com|icims\.com|taleo\.net|successfactors\.com|ncs\.gov\.in|employmentnews\.gov\.in|usajobs\.gov|eures\.europa\.eu|mycareersfuture\.gov\.sg|careers\.un\.org)$/i;
+  var JOB_PATH = /\/(jobs?|careers?|vacanc(y|ies)|recruit(ment|ing)?|openings?|positions?|hiring|employment|apply|requisition|posting|job-details)(\/|$|[?#.-])/i;
+  var JOB_WORD = /\b(job|jobs|vacanc(y|ies)|hiring|recruit(ing|ment)?|career(s)?|opening(s)?|position(s)?|apply|application|employment)\b/i;
+  var JOB_SITE = /^(linkedin|indeed|naukri|glassdoor|foundit|shine|timesjobs|wellfound|monster|ziprecruiter|simplyhired|dice)(\.(com|in|org|net))?$/i;
+  var JOB_PLACE = /\b(india|remote|hybrid|on-site|mumbai|bengaluru|bangalore|pune|gurgaon|gurugram|hyderabad|delhi|noida|chennai|kolkata|ahmedabad|jaipur|london|dubai|singapore|new york|toronto|sydney|berlin|paris|texas|california)\b/i;
+  var JOB_META = /^(full|part)[- ]time$|^contract$|^internship$|^mid[- ]senior( level)?$|^entry level$|^associate level$|^(director|executive|management)$|^fresher$|^[\d\u20b9$]/i;
+  // a bank's or a lender's message also says "apply" and carries a link: money words keep it with the message reader
+  var JOB_NOT = /\u20b9|\b(rs\.?\s?\d|inr|a\/c|acct|account no|balance|bal|emi|loan|credit card|debit|credited|debited|kyc|insurance|otp|statement|due date)\b/i;
+  function jobPretty(s) { return String(s || "").replace(/[-_+]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
+  function jobSite(host) {
+    host = host.replace(/^(www|m|mobile)\./i, "");
+    if (/(^|\.)linkedin\.com$/.test(host)) return "LinkedIn";
+    if (/(^|\.)indeed\./.test(host)) return "Indeed";
+    if (/(^|\.)naukri\.com$/.test(host)) return "Naukri";
+    if (/(^|\.)glassdoor\./.test(host)) return "Glassdoor";
+    if (/(^|\.)wellfound\.com$/.test(host)) return "Wellfound";
+    if (/(^|\.)foundit\.in$/.test(host)) return "Foundit";
+    if (/(^|\.)usajobs\.gov$/.test(host)) return "USAJOBS";
+    return jobPretty(host.split(".")[0]);
+  }
+  function jobOrgFromUrl(host, segs) {
+    var m;
+    if (/^(boards|job-boards)\.greenhouse\.io$|^jobs\.lever\.co$|^jobs\.ashbyhq\.com$|^apply\.workable\.com$|^jobs\.smartrecruiters\.com$/i.test(host)) return { org: segs[0] || "", path: true };
+    if ((m = /^([\w-]+)\.(?:wd\d+\.)?myworkdayjobs\.com$/i.exec(host))) return { org: m[1], path: false };
+    if ((m = /^(?:jobs?|careers?)\.([\w-]+)\./i.exec(host))) return { org: m[1], path: false };
+    return { org: "", path: false };
+  }
+  function jobParts(text) {
+    var t = String(text == null ? "" : text).slice(0, 20000), m = t.match(/https:\/\/[^\s<>"']+/), u = m ? safeUrl(m[0].replace(/[)\]}.,;!?]+$/, "")) : "";
+    if (!u) return null;
+    var lines = t.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l && !/^https:\/\/\S+$/.test(l); }), rest = lines.join("\n"), x = new URL(u), host = x.hostname.replace(/^www\./i, "").toLowerCase(), path = x.pathname + x.search;
+    if (!(JOB_HOST.test(host) || /^(jobs?|careers?)\./i.test(host) || JOB_PATH.test(path) || (JOB_WORD.test(rest) && !JOB_NOT.test(rest)))) return null;
+    var segs = x.pathname.split("/").filter(Boolean).map(function (s) { try { return decodeURIComponent(s); } catch (e) { return s; } }).filter(function (s) { return !/^\d+$/.test(s) && !/^(jobs?|view|viewjob|job-details|careers?|apply|position|vacanc(y|ies)|posting|en|in|gb|us|about|company)$/i.test(s); });
+    var raw = (lines[0] || "").replace(/\s*[|\u2013\u2014-]\s*(linkedin|indeed(\.com)?|naukri(\.com)?|glassdoor(\.com)?|foundit(\.in)?|shine(\.com)?|timesjobs(\.com)?|wellfound(\.com)?|monster(\.com)?|ziprecruiter(\.com)?|simplyhired(\.com)?)\s*$/i, "").trim();
+    var title = "", org = "", mc = raw.match(/^(?:check out this job at|job at)\s+(.+?)\s*:\s*(.+)$/i), ma, mh, mi;
+    if (mc) { org = mc[1]; title = mc[2]; }
+    else if ((mh = raw.match(/^(.+?)\s+(?:is\s+)?hiring\s+(.+)$/i)) && mh[1].length < 80) { org = mh[1]; title = mh[2]; }
+    else if ((ma = raw.match(/^(.+?)\s+(?:at|@)\s+(.+)$/i)) && ma[2].length < 80 && !JOB_PLACE.test(ma[2])) { title = ma[1]; org = ma[2]; }
+    else {
+      var parts = raw.split(/\s+[|\u2022\u00b7]\s+|\s+[\u2013\u2014]\s+|\s+-\s+/).map(function (s) { return s.trim(); }).filter(function (s) { return s && !JOB_SITE.test(s); });
+      if (parts.length >= 2) { title = parts[0]; org = JOB_PLACE.test(parts[1]) && parts[2] ? parts[2] : (JOB_PLACE.test(parts[1]) ? "" : parts[1]); }
+      else title = parts[0] || "";
+    }
+    if ((mi = title.match(/^(.+?)\s+in\s+(.+)$/i)) && JOB_PLACE.test(mi[2])) title = mi[1];
+    if (!org) for (var i = 1; i < lines.length && i < 4; i++) {
+      var ln = lines[i], co = ln.match(/^(?:check out this job at|job at)\s+(.+?)\s*:\s*(.+)$/i);
+      if (co) { org = co[1]; if (!title) title = co[2]; break; }
+      if (/^(company|employer|organi[sz]ation)\s*:/i.test(ln)) { org = ln.replace(/^(company|employer|organi[sz]ation)\s*:\s*/i, ""); break; }
+      if (!/[\u00b7|]/.test(ln)) continue;
+      var seg = ln.split(/\s*[\u00b7|]\s*/)[0].trim();
+      if (seg && seg.length >= 2 && seg.length < 70 && seg.split(/\s+/).length <= 7 && seg.toLowerCase() !== title.toLowerCase() && !JOB_PLACE.test(seg) && !/[:;!?]$/.test(seg) && !JOB_META.test(seg)) { org = seg; break; }
+    }
+    var uo = jobOrgFromUrl(host, segs);
+    if (!org && uo.org) org = jobPretty(uo.org);
+    if (!org) org = jobSite(host);
+    if (!title) title = uo.path || !segs.length ? "Shared job" : jobPretty(segs[0].replace(/-(jobs?|vacancy|careers?)(-.*)?$/i, ""));
+    if (!title) title = "Shared job";
+    return { url: u, title: clip(title, 140), org: clip(org, 80), text: clip(rest, 2000) };
+  }
+  window.gmSeekShare = function (text) {
+    var j = jobParts(text); if (!j) return false;
+    var w = work(), same = w.apps.filter(function (a) { return a.url === j.url; })[0];
+    _open.apps = true;
+    if (same) { window.gmSeekTab(); toast("Already in your list: " + same.title); return true; }
+    if (w.apps.length >= 300) { window.gmSeekTab(); toast("Your list is full. Close some old ones first."); return true; }
+    var id = "own:" + Date.now().toString(36) + "s";
+    w.apps.push({ id: id, title: j.title, org: j.org, place: "", url: j.url, text: j.text, pay: "", stage: "saved", at: day() });
+    if (window.gmFold) window.gmFold.saved("work-own", "Added: " + j.title);
+    save(w); window.gmSeekTab(); toast("Added: " + j.title);
+    return true;
+  };
   window.gmSeekStage = function (id, s) { if (!stageName(s)) return; if (window.gmClose) gmClose(); setApp(id, function (a) { a.stage = s; a.at = day(); if (s === "applied") a.sent = day(); a.when = ""; delete a.nudged; }); if (["test", "interview", "hr", "offer"].indexOf(s) >= 0) window.gmSeekOpen(id); };
   window.gmSeekStageAt = function (x) { var i = String(x).lastIndexOf("|"); window.gmSeekStage(x.slice(0, i), x.slice(i + 1)); };
   window.gmSeekDates = function () {   // for the calendar: a day and whether it is over, nothing about the job
@@ -33398,17 +33472,18 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var w = work(), cache = G(JOBS_K, {}), jobs = { at: cache.at || "", list: Array.isArray(cache.list) ? cache.list : [] }, IN = local(), next = window.gmSeekNext(w, jobs)[0], pl = places(w);
     if (busy) next = { id: "busy", risk: 66, title: "Reading employers’ job lists…", why: "About ten seconds. You can leave this screen.", act: { label: "One moment", gm: "gmSeekFind" } };
     var live = w.apps.filter(function (a) { return a.stage !== "closed" && a.stage !== "joined"; }), rank = window.gmSeekRank(w, jobs.list), h = '<div class="section active gm-t2 gm-calm-tab gm-wk" data-calm="work"><div class="sec-t">Find work</div>';
-    if (!w.now) h += '<div class="gm-calm-next gm-t2-card"><div class="gm-t2-k">One question first</div><div class="gm-t2-t">Where are you now?</div><div class="gm-t2-why">The same offer is right for one person and wrong for another.</div><div class="gm-wk-row">' + window.GM_SEEK_NOW.map(function (n) { return '<button type="button" class="gm-chip-q" data-gm="gmSeekNow" data-arg="' + n[0] + '">' + esc(n[1]) + '</button>'; }).join("") + '</div></div>';
+    var appsFold = live.length ? fold("apps", "Your applications", live.length + " open", live.sort(function (a, b) { return ((window.gmSeekDue(b) || {}).risk || 0) - ((window.gmSeekDue(a) || {}).risk || 0); }).map(function (a) { return '<button type="button" class="gm-wk-app" data-gm="gmSeekOpen" data-arg="' + esc(a.id) + '"><b>' + esc(a.title) + '</b><span class="gm-wk-m">' + esc(a.org + " \u00b7 " + stageName(a.stage) + (a.when ? " \u00b7 " + a.when : "")) + '</span></button>'; }).join("")) : "";
+    if (!w.now) h += '<div class="gm-calm-next gm-t2-card"><div class="gm-t2-k">One question first</div><div class="gm-t2-t">Where are you now?</div><div class="gm-t2-why">The same offer is right for one person and wrong for another.</div><div class="gm-wk-row">' + window.GM_SEEK_NOW.map(function (n) { return '<button type="button" class="gm-chip-q" data-gm="gmSeekNow" data-arg="' + n[0] + '">' + esc(n[1]) + '</button>'; }).join("") + '</div></div>' + appsFold;
     else h += window.gmCalmNextHTML ? window.gmCalmNextHTML(next).replace(/Do this next \u00b7 the biggest risk first/, "Do this next") : "";
     if (!w.now) return h + '</div>';
-    if (live.length) h += fold("apps", "Your applications", live.length + " open", live.sort(function (a, b) { return ((window.gmSeekDue(b) || {}).risk || 0) - ((window.gmSeekDue(a) || {}).risk || 0); }).map(function (a) { return '<button type="button" class="gm-wk-app" data-gm="gmSeekOpen" data-arg="' + esc(a.id) + '"><b>' + esc(a.title) + '</b><span class="gm-wk-m">' + esc(a.org + " \u00b7 " + stageName(a.stage) + (a.when ? " \u00b7 " + a.when : "")) + '</span></button>'; }).join(""));
+    h += appsFold;
     h += fold("aim", "What you want", w.aim || "a few words", '<label class="gm-wk-l">Work you want (commas between choices)<input value="' + esc(w.aim || "") + '" placeholder="accounts manager, payroll lead" data-wkc="gmSeekSet" data-wka="aim"></label><label class="gm-wk-l">Where<input value="' + esc(w.place || "") + '" placeholder="' + (IN ? "Mumbai, Pune" : "London, Dubai") + '" data-wkc="gmSeekSet" data-wka="place"></label>'
       + (IN ? "" : '<label class="gm-wk-l">Country<input value="' + esc(w.country || "") + '" data-wkc="gmSeekSet" data-wka="country"></label>') + '<div class="gm-wk-row" role="group" aria-label="How far"><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach !== "world") + '" data-gm="gmSeekReach" data-arg="home">My country</button><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach === "world") + '" data-gm="gmSeekReach" data-arg="world">Anywhere in the world</button></div>');
     h += fold("cv", "Your resume", w.cv ? review(w).score + " of 100" : "add it once", (w.cv ? reviewHTML(w) : "")
       + (w.cv ? '<div class="gm-wk-row">' + B("gmCvPrint", null, "Save as PDF") + B("gmCvTexSave", null, "LaTeX file") + '</div>' : "")
       + (w.cv ? '<details><summary>Bring a newer one</summary>' : "") + '<label class="gm-wk-l">Paste all of its text' + '<textarea id="gmCvIn" rows="5" placeholder="Name, summary, experience, education, skills"></textarea></label><div class="gm-wk-row">' + B("gmCvPaste", null, "Read it", !w.cv) + '<label class="gm-quiet gm-wk-f">Choose the file (PDF or Word)<input type="file" accept=".pdf,.docx,.txt,.md" data-wkc="gmCvFile"></label></div>' + (w.cv ? '</details>' : "") + '<p class="gm-wk-m">One column, plain headings and real text: the shape employers’ software reads best. Only your own words are used.</p>');
     if (rank.length) h += fold("jobs", "Jobs that fit", rank.length + " found" + (jobs.at ? ", " + (ago(jobs.at) ? ago(jobs.at) === 1 ? "yesterday" : ago(jobs.at) + " days ago" : "today") : ""), rank.slice(0, 3).map(jobHTML).join("") + (rank.length > 3 ? '<details><summary>Later (' + (rank.length - 3) + ')</summary>' + rank.slice(3, 20).map(jobHTML).join("") + '</details>' : "") + '<div class="gm-wk-row">' + B("gmSeekFind", null, "Look again") + '</div><p class="gm-wk-m">From ' + (cache.boards || 0) + ' employers’ own lists, mostly technology and finance. For everyone else use the places below.</p>');
-    h += fold("else", IN ? "Government jobs and other portals" : "Official sites and other portals", "your search filled in", pl.gov.map(function (g) { return '<a class="gm-wk-app" href="' + esc(g[2]) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(g[0]) + '</b><span class="gm-wk-m">' + esc(g[1]) + '</span></a>'; }).join("") + '<div class="gm-wk-row">' + pl.por.map(function (g) { return '<a class="gm-quiet" href="' + esc(g[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(g[0]) + '</a>'; }).join("") + '</div>'
+    h += fold("else", IN ? "Government jobs and other portals" : "Official sites and other portals", "your search filled in", pl.gov.map(function (g) { return '<a class="gm-wk-app" href="' + esc(g[2]) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(g[0]) + '</b><span class="gm-wk-m">' + esc(g[1]) + '</span></a>'; }).join("") + '<div class="gm-wk-row">' + pl.por.map(function (g) { return '<a class="gm-quiet" href="' + esc(g[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(g[0]) + '</a>'; }).join("") + '</div><p class="gm-wk-m">On your phone, share a job link from any app and it lands in your list.</p>'
       + (window.gmFold ? window.gmFold.form : function (k, b) { return b; })("work-own", '<div><label class="gm-wk-l">Found one? The job title<input id="gmWkT"></label><label class="gm-wk-l">Employer<input id="gmWkO"></label><label class="gm-wk-l">Link, if there is one<input id="gmWkU" inputmode="url"></label>' + B("gmSeekOwn", null, "Add it to my list") + '</div>'));
     if (w.cv) h += fold("form", "Answers for any form", window.gmSeekPack(w).length + " ready", packHTML(w) + '<details><summary>Add what forms also ask</summary>' + MORE.filter(function (x) { return IN || !x[3]; }).map(function (x) { return '<label class="gm-wk-l">' + esc(x[1]) + '<input value="' + esc(w.more[x[0]] || "") + '" placeholder="' + esc(x[2]) + '" data-wkc="gmSeekMore" data-wka="' + x[0] + '"></label>'; }).join("") + '<p class="gm-wk-m">Never keep an Aadhaar, PAN, card or bank number here. Type those only on the official site.</p></details>'
       + filesHTML(w)
