@@ -19740,7 +19740,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmReaderHTML = function () {
     var a = assets(), rows = [["bank", "Bank"], ["epf", "EPF"], ["nps", "NPS"], ["mf", "Funds"], ["due", "Card bills due"]].filter(function (k) { return a[k[0]]; });
     return '<div class="kc gm-reader"><b>Numbers from your messages, not guesses</b>'
-      + '<p>Share a job link and it goes to Find work. Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to SecuRAX (Share, then SecuRAX), or paste it here. It is read on this phone and never leaves it.</p>'
+      + '<p style="max-width:64ch">Share a job link and it goes to Find work. Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to SecuRAX (Share, then SecuRAX), or paste it here. It is read on this phone and never leaves it.</p>'
       + '<textarea id="gmReadIn" rows="2" placeholder="Paste a balance or bill message"></textarea>'
       + '<button type="button" class="btn-sm" onclick="gmReadOpen(document.getElementById(\'gmReadIn\').value)">Read it</button>'
       + (rows.length ? '<ul class="gm-assets">' + rows.map(function (k) { return '<li>' + k[1] + ': <b>' + inr(a[k[0]].v) + '</b> <small>updated ' + ago(a[k[0]].at) + '</small></li>'; }).join("") + '</ul>' : '')

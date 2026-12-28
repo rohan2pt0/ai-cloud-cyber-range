@@ -153,6 +153,8 @@ if (SX_JS) {
   gov = fillBlock(gov, "<!-- sx-govern:start -->", "<!-- sx-govern:end -->", GOV_JS, "govern.html sx-govern");
   gov = fillBlock(gov, "<!-- sx-lux:start -->", "<!-- sx-lux:end -->", GUARD_JS + SX_JS, "govern.html sx-lux");
   fs.writeFileSync("govern.html", gov);
+  // Both pages read the same storage as the app, so the same rule says where they may send anything (queue egress-every-page), first in their head.
+  for (const page of ["hub.html", "govern.html"]) fs.writeFileSync(page, fillBlock(fs.readFileSync(page, "utf8"), "<!-- sx-egress:start -->", "<!-- sx-egress:end -->", "window.SX_OWN_ONLY = 1;\n" + EGRESS_JS, page + " sx-egress"));
   console.log("govern.html catalogue and shared look rebuilt.");
 }
 

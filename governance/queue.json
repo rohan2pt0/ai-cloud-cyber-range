@@ -6103,7 +6103,7 @@
       "added": "2026-12-28",
       "due": "2027-01-10",
       "state": "open",
-      "next": "The app itself is done (threat model egress, sealed mode). The Command Center, Vantage and the other pages at the same address read the same storage: lay the same rule there (shared/egress.js), each with its own list. Then a fixed rule in the header when the app is served from the person's own machine, and the inline scripts named one by one instead of all allowed."
+      "next": "The app itself is done (threat model egress, sealed mode). All apps, Govern and Vantage carry the same rule since 2026-12-28 (test_egress_pages); the machines page and the vault already had their own. Left: a fixed rule in the header when the app is served from the person's own machine, and the inline scripts named one by one instead of all allowed."
     },
     {
       "id": "sovereign-fewer-parts",
