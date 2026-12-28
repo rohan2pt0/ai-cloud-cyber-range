@@ -98,9 +98,11 @@
    "title": "Regulatory Data and IT & Cybersecurity Data made accessible to SEBI on request, including data held by external parties (in the agreement)",
    "applies": "all",
    "status": "partial",
-   "note": "The evidence pack and audit lines can be produced on demand; external-party clauses are contractual.",
+   "note": "The evidence pack, the audit lines and the board pack are produced on demand; external-party clauses are contractual.",
    "evidence": [
-    "cmd:evidence"
+    "cmd:evidence",
+    "journey:comply_evidence",
+    "test:governance/tests/test_board.py"
    ],
    "next": "Define the 'SEBI request' export (scope, format, 48 h target) as a documented command.",
    "priority": "medium"
@@ -143,10 +145,13 @@
     "mii",
     "qre"
    ],
-   "status": "gap",
-   "note": "CCI (Annexure-K, ~25 pages of indicators with weights) is not computed; the nearest thing is the CCSP and compliance coverage maps.",
-   "evidence": [],
-   "next": "Implement CCI scoring as a questionnaire-plus-evidence tool that reads the same evidence references as the compliance maps, with a dashboard export.",
+   "status": "partial",
+   "note": "The board pack works out the index from the organisation's own counts, with SEBI's 23 lines, weights and ratings, next to the review record a board signs. The counts are typed, not read from a log aggregator, and an outside assessor is the organisation's to appoint.",
+   "evidence": [
+    "cmd:board",
+    "test:governance/tests/test_board.py"
+   ],
+   "next": "Hold and record the first review with the board pack, then read the counts the estate can measure by itself.",
    "priority": "high"
   },
   {
@@ -174,13 +179,18 @@
     "qre",
     "mid"
    ],
-   "status": "partial",
-   "note": "Scenario-based testing exists for AI-channel attacks (purple loop) and infrastructure failures (game days); Annexure-E scenarios for exchanges are not modelled.",
+   "status": "supported",
+   "note": "Scenarios are run, not only written: ransomware on the live data, broken and frozen services, a provider that goes away, a lost node, attacks on the AI channel, and timed desk exercises for crises. Annexure-E scenarios for exchanges are the exchange's own.",
    "evidence": [
     "journey:purple_loop",
-    "journey:gameday"
+    "journey:gameday",
+    "journey:ransomware_recovery",
+    "journey:estate_chaos",
+    "journey:key_wiring_and_failover",
+    "journey:two_nodes",
+    "test:governance/tests/test_wargame.py"
    ],
-   "next": "Add ransomware-on-backups, credential-theft and third-party-outage scenarios.",
+   "next": "",
    "priority": "medium"
   },
   {
@@ -197,13 +207,15 @@
    "id": "GV.SC.S5",
    "title": "SBOM for existing and new critical software/SaaS; SBOM contents (licence, supplier, transitive dependencies, hashes...)",
    "applies": "all",
-   "status": "partial",
-   "note": "CI generates a CycloneDX SBOM for this repository's images and `vet` records licence, pins and tree hashes for third-party content; SBOMs of the entity's other vendors must be obtained from them.",
+   "status": "supported",
+   "note": "Every release carries a CycloneDX list of its parts, signed with it, and `vet` records licence, pins and hashes of what comes from others. The lists of the organisation's other suppliers must come from them.",
    "evidence": [
     "file:.github/workflows/devsecops.yml",
-    "journey:vet_gate"
+    "journey:vet_gate",
+    "test:lifecycle/tests/test_release_sbom.py",
+    "test:governance/tests/test_licences.py"
    ],
-   "next": "Publish the SBOM as a release asset and include it in the evidence pack.",
+   "next": "",
    "priority": "medium"
   },
   {
@@ -215,11 +227,12 @@
     "mid"
    ],
    "status": "partial",
-   "note": "Provider failover (local → Gemini → Groq → OpenRouter...) avoids a single AI-provider dependency; no register of concentration risk.",
+   "note": "Providers fail over by themselves, and a register names every single supplier, machine or account that a critical feature leans on, each with its second way or an accepted reason. Contracts and exit plans are the organisation's.",
    "evidence": [
-    "journey:key_wiring_and_failover"
+    "journey:key_wiring_and_failover",
+    "test:governance/tests/test_resilience.py"
    ],
-   "next": "Provider register with concentration flags and exit plans.",
+   "next": "An exit plan for each outside provider in the register.",
    "priority": "low"
   },
   {
@@ -227,24 +240,28 @@
    "title": "Critical systems identified, classified and approved by the Board; inventory of hardware, software, digital assets, APIs, cloud assets, data flows; updates within 3 working days; criticality assessment (threat modelling, VA)",
    "applies": "all",
    "status": "partial",
-   "note": "Estate components, endpoints and models are inventoried from the genome and registry; the entity's wider inventory, Board approval and the 3-day update discipline are not automated.",
+   "note": "Parts, endpoints, models and what each leans on are inventoried from the registry, and the critical ones are named with their checks; Board approval and the organisation's wider inventory are its own.",
    "evidence": [
     "cmd:stages",
-    "file:governance/model-registry.yaml"
+    "file:governance/model-registry.yaml",
+    "test:tools/tests/test_estate_map.py",
+    "test:governance/tests/test_jewels_continuity.py"
    ],
-   "next": "Emit a machine-readable inventory (components, images, ports, data flows) and diff it against the previous run to prove the 3-day rule.",
+   "next": "Compare today's inventory with yesterday's and say what appeared.",
    "priority": "medium"
   },
   {
    "id": "ID.AM (network diagram)",
    "title": "Up-to-date network architecture diagram (wired and wireless)",
    "applies": "all",
-   "status": "partial",
-   "note": "Architecture diagrams exist for the estate; not generated from live state.",
+   "status": "supported",
+   "note": "The estate map and the architecture map are drawn from the registry at every build, so they cannot go stale; a diagram that no longer matches is flagged, not shown as current.",
    "evidence": [
-    "file:docs/securax/02-ARCHITECTURE.md"
+    "file:docs/securax/02-ARCHITECTURE.md",
+    "test:tools/tests/test_estate_map.py",
+    "test:tools/tests/test_architecture_map.py"
    ],
-   "next": "Generate the diagram from the compose/Kubernetes definitions so it cannot go stale.",
+   "next": "",
    "priority": "low"
   },
   {
@@ -268,11 +285,13 @@
     "mid"
    ],
    "status": "partial",
-   "note": "AI-SPM and the registry assess the AI estate; no risk score and no post-quantum assessment.",
+   "note": "The AI estate is scanned, every key and certificate is listed with its exposure to quantum computers, and an organisation's risk register is read, scored and linked to controls. No single score over the whole estate yet.",
    "evidence": [
-    "file:redteam/aispm_scan.py"
+    "file:redteam/aispm_scan.py",
+    "test:governance/tests/test_crypto.py",
+    "test:governance/tests/test_risks.py"
    ],
-   "next": "Compute a transparent risk score from findings × asset criticality and list quantum-vulnerable algorithms in use.",
+   "next": "Compute a transparent risk score from findings × asset criticality.",
    "priority": "medium"
   },
   {
@@ -409,12 +428,14 @@
    "title": "Identify all log sources and collect them (system, application, network, database, security, audit); retention per law; monitor all logs",
    "applies": "all",
    "status": "partial",
-   "note": "Gateway decisions are logged and monitored; other organs are not uniformly collected. Retention is declared (≥180 days) but not enforced or tested.",
+   "note": "Gateway, sign-in and drill records are kept; the AI audit log is held 180 days, packed and chained so a change shows. Not every part's log is collected in one place.",
    "evidence": [
     "file:apps/llm-gateway/app/main.py",
-    "journey:purple_loop"
+    "journey:purple_loop",
+    "test:apps/llm-gateway/tests/test_audit_kept_180_days.py",
+    "test:apps/llm-gateway/tests/test_audit_chain.py"
    ],
-   "next": "Log inventory per organ, central collection, retention enforcement test.",
+   "next": "Log inventory per organ and central collection.",
    "priority": "medium"
   },
   {
@@ -598,11 +619,12 @@
    "title": "Data protection, backup and recovery; admin rights off by default on workstations; no sensitive data in client-side storage; renew certificates; control macros; data-migration policy",
    "applies": "all",
    "status": "partial",
-   "note": "Backup and restore are proven; endpoint admin rights, macros and certificate renewal are the entity's; backups are plain unless you enable AES-256 encryption (`./securax crypto keygen`).",
+   "note": "Backups are encrypted, a wrong key and a changed file are refused, and the restore is proven. Endpoint admin rights, macros and certificate renewal are the organisation's.",
    "evidence": [
-    "journey:backup_restore"
+    "journey:backup_restore",
+    "journey:backup_encrypted"
    ],
-   "next": "Encrypt and checksum backups.",
+   "next": "Say which data each app keeps on the device, and offer to hold none.",
    "priority": "high"
   },
   {
@@ -671,12 +693,15 @@
     "qre",
     "mid"
    ],
-   "status": "partial",
-   "note": "Pull requests, CI, a build contract and `diffcheck` give a controlled change trail for this estate; exception handling and agreements are the entity's.",
+   "status": "supported",
+   "note": "A change is proposed, checked, signed off by a named person, released through gates and can be undone; an exception needs a reason and an end date and expires by itself. Clauses in outside agreements are the organisation's.",
    "evidence": [
-    "journey:diffcheck_gate"
+    "journey:diffcheck_gate",
+    "test:governance/tests/test_findings.py",
+    "test:governance/tests/test_release_gates.py",
+    "journey:safe_update_rollback"
    ],
-   "next": "Release record with approver and impact note.",
+   "next": "",
    "priority": "low"
   },
   {
@@ -776,12 +801,15 @@
    "title": "Patch management: categorisation, test in identical non-production, replace EOL, virtual patching ≤6 months, High 1 week / Moderate 2 weeks / Low 1 month at both sites, quarterly compliance report to IT Committee",
    "applies": "all",
    "status": "partial",
-   "note": "Versions are pinned and scanned; the KEV report names exploited vulnerabilities; there is no patch-SLA clock or quarterly compliance report.",
+   "note": "Every finding gets a fix-by date from its severity, a known-exploited one is critical whatever the scanner said, overdue ones alert, and a report shows how many met it. The dates are ours (7, 30, 90 and 180 days), not yet SEBI's one week, two weeks and one month.",
    "evidence": [
     "cmd:kev",
-    "file:.github/workflows/devsecops.yml"
+    "file:.github/workflows/devsecops.yml",
+    "cmd:findings",
+    "test:governance/tests/test_findings.py",
+    "journey:safe_update_rollback"
    ],
-   "next": "Patch-age tracker with the 1-week/2-week/1-month limits and a quarterly report.",
+   "next": "A SEBI setting for the fix-by dates, and the quarterly report.",
    "priority": "high"
   },
   {
@@ -848,10 +876,13 @@
     "mii",
     "qre"
    ],
-   "status": "gap",
-   "note": "No hunting workflow; KEV/ATT&CK enrichment helps analysts but nothing runs hunts.",
-   "evidence": [],
-   "next": "Scheduled hunts that run Sigma rules over the stored logs and file SOC cases.",
+   "status": "partial",
+   "note": "Hunt packs for each crisis kind, an offline collector, scored triage and a hunt that every open crisis asks for. A quarterly hunt over stored logs is not scheduled.",
+   "evidence": [
+    "cmd:hunt",
+    "test:governance/tests/test_hunt.py"
+   ],
+   "next": "Schedule a hunt each quarter over the stored logs and keep its result.",
    "priority": "medium"
   },
   {
@@ -859,9 +890,10 @@
    "title": "CCMP aligned with CERT-In national CCMP, Board-approved; incident-response management plan, roles, SOPs; SEBI reporting SOP (Annexure-O)",
    "applies": "all",
    "status": "partial",
-   "note": "An incident runbook and SOC case classes exist; the CCMP, its approval and the Annexure-O classification handling are the entity's.",
+   "note": "A crisis plan with roles, ready documents, deadlines for each agency and a playbook for every kind of incident; its approval and the Annexure-O classification are the organisation's.",
    "evidence": [
-    "file:docs/securax/27-INCIDENT-RUNBOOK.md"
+    "file:docs/securax/27-INCIDENT-RUNBOOK.md",
+    "test:governance/tests/test_crisis.py"
    ],
    "next": "Map SOC severities to the Annexure-O categories.",
    "priority": "medium"
@@ -874,12 +906,16 @@
     "qre",
     "mid"
    ],
-   "status": "partial",
-   "note": "SOC rules and n8n workflow templates act as playbooks; people and training are the entity's.",
+   "status": "supported",
+   "note": "Step-by-step playbooks that tick through, timed desk exercises that score the answers, a practice range and a list of known failures with their fixes. Sending people to train is the organisation's.",
    "evidence": [
-    "file:ai-soc/soc/triage.py"
+    "file:ai-soc/soc/triage.py",
+    "cmd:playbook",
+    "test:governance/tests/test_playbook.py",
+    "test:governance/tests/test_wargame.py",
+    "journey:exercise_portal_ui"
    ],
-   "next": "Generate a playbook per SOC rule.",
+   "next": "",
    "priority": "low"
   },
   {
@@ -925,12 +961,14 @@
    "title": "Investigate alerts; collect and preserve incident data (logs, traffic, forensic images); analyse scope, cause and impact",
    "applies": "all",
    "status": "partial",
-   "note": "Gateway audit lines and SOC cases are preserved; forensic imaging, memory capture and chain-of-custody are not provided.",
+   "note": "Evidence is taken in with its hash, checked again before use and any change is caught; hunts collect from machines offline. Full disk images are not taken.",
    "evidence": [
     "file:ai-soc/soc/triage.py",
-    "journey:purple_loop"
+    "journey:purple_loop",
+    "test:governance/tests/test_respond.py",
+    "test:governance/tests/test_hunt.py"
    ],
-   "next": "Evidence-preservation step in `incident` (hash and seal the relevant logs).",
+   "next": "Seal the relevant gateway logs into the case with the same hashes.",
    "priority": "medium"
   },
   {
@@ -947,13 +985,16 @@
    "id": "RS.IM.S1-S2",
    "title": "Update contingency plan, COOP, training and incident plans from lessons learnt (half-yearly for MII/QRE); Board approval of changes",
    "applies": "all",
-   "status": "partial",
-   "note": "Game-day and purple-loop reports produce lessons; plan updates and approval are the entity's.",
+   "status": "supported",
+   "note": "Every failure leaves a review with actions, owners and dates that are chased until done, and a drill for next time; approval of plan changes is the organisation's.",
    "evidence": [
     "journey:gameday",
-    "journey:purple_loop"
+    "journey:purple_loop",
+    "cmd:postmortem",
+    "test:governance/tests/test_postmortem.py",
+    "test:governance/tests/test_autopilot.py"
    ],
-   "next": "Lessons-learnt register with owner and due date.",
+   "next": "",
    "priority": "low"
   },
   {
@@ -961,12 +1002,14 @@
    "title": "Scenario-based recovery plan; tests involving stakeholders; golden images of critical systems off-site (MII, QRE); spare hardware; protected images/backups; immutable or air-gapped backups; drills incl. ransomware with both PDC and DR hit",
    "applies": "all",
    "status": "partial",
-   "note": "Etcd snapshot/restore and stage rebuild from the genome are drilled (game days). No golden images off-site, no immutable/air-gapped backup, no ransomware-on-both-sites drill.",
+   "note": "A ransomware drill destroys the live data and proves the clean copy; locked copies leave for a second provider by themselves. The copy there can still be deleted with the key, so it is not immutable.",
    "evidence": [
     "journey:gameday",
-    "journey:backup_restore"
+    "journey:backup_restore",
+    "journey:ransomware_recovery",
+    "test:governance/tests/test_offsite_r2.py"
    ],
-   "next": "Immutable off-site copy (object lock / offline disk) + a ransomware game day that destroys the live and local-backup copies.",
+   "next": "Lock the off-site copies against deletion for a set time, and drill with both sites lost.",
    "priority": "high"
   },
   {
@@ -986,24 +1029,30 @@
    "id": "RC.RP.S3",
    "title": "Periodic drills to test response and recovery",
    "applies": "all",
-   "status": "partial",
-   "note": "Game days exist but are run on demand.",
+   "status": "supported",
+   "note": "A drill runs by itself on a schedule, each in its turn; its result and time are kept and a failure alerts.",
    "evidence": [
-    "journey:gameday"
+    "journey:gameday",
+    "test:governance/tests/test_autopilot.py",
+    "journey:estate_chaos"
    ],
-   "next": "Schedule via `rhythm`; record attendance and outcomes.",
+   "next": "",
    "priority": "medium"
   },
   {
    "id": "RC.RP.S4",
    "title": "Backup and recovery plan approved by IT Committee; data and server images backed up off-site; offline encrypted backups tested quarterly (MII, QRE)",
    "applies": "all",
-   "status": "partial",
-   "note": "`backup` writes owner-only archives that you copy off the machine yourself (3-2-1 is your step); no encryption, no offline copy, no quarterly test reminder.",
+   "status": "supported",
+   "note": "Backups are encrypted, checked for tampering, sent to a second provider by themselves, and restored in a scratch copy to prove them. Approval of the plan is the organisation's.",
    "evidence": [
-    "journey:backup_restore"
+    "journey:backup_restore",
+    "journey:backup_encrypted",
+    "journey:ransomware_recovery",
+    "test:governance/tests/test_offsite_r2.py",
+    "test:governance/tests/test_ransomguard.py"
    ],
-   "next": "Encrypted archives, automated off-site copy, quarterly restore test via `rhythm`.",
+   "next": "",
    "priority": "high"
   },
   {
@@ -1037,12 +1086,13 @@
     "mid"
    ],
    "status": "partial",
-   "note": "The purple loop and offline threat intelligence (ATT&CK, KEV) feed continuous improvement; fitness ratchets stop the attack surface (dependencies, `curl | sh`) growing; ML correlation is limited to the local triage model.",
+   "note": "Every part that crosses a trust boundary has a threat model with proof or a review date for each threat; attacks are replayed, and fitness checks stop the attack surface growing. No machine-learning correlation beyond the local triage model.",
    "evidence": [
     "cmd:fitness",
-    "journey:purple_loop"
+    "journey:purple_loop",
+    "test:governance/tests/test_threat_models.py"
    ],
-   "next": "Quarterly threat-model review driven by ATT&CK coverage gaps from the purple loop.",
+   "next": "Quarterly review of the threat models against the attacks seen.",
    "priority": "low"
   },
   {

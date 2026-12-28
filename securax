@@ -1483,6 +1483,10 @@ EOF2
     #   ./securax respond ioc import advisory.pdf --source ID --tlp amber | ioc list | ioc export --format csv|hosts|plain
     shift; exec python3 "$ROOT/governance/respond.py" "$@"
     ;;
+  board)
+    # The board pack: a summary, three risks, decisions, SEBI's capability index and the record of the review, on one page to print.   ./securax board
+    shift; exec python3 "$ROOT/governance/board.py" "$@"
+    ;;
   findings)
     # The findings register (doc 76): every scan and VAPT finding once, a fix-by date from its severity, time-boxed risk acceptance.
     #   ./securax findings [list|overdue|report] | import [FILE] | add "title" --severity S | accept ID --reason R --until DATE | fixed ID
@@ -2758,6 +2762,7 @@ THE 20% YOU USE 80% OF THE TIME
   up --safe      short of memory: start only the AI gateway and the Command Center (the next plain up starts everything)
   up --seed      a fallback node on a small server: only the AI gateway, its router, the home screen and estate-sync
   exercise       the CYBER RANGE: practise defending against a live red team; opens in your browser (doc 79)
+  board          the board pack: summary, risks, decisions and SEBI's capability index, to print and sign
   cockpit        one-page health view: risks, to-dos, trends         storage        how much space you use and when it runs out
   notify         alerts to your phone (ntfy) or team chat            shortcut       type `securax <command>` from any folder
   tls            encrypt every web connection (HTTPS everywhere)     sync-link      one-tap sync setup for a phone / second computer

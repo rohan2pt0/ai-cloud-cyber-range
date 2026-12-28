@@ -1127,6 +1127,7 @@ def render(c: Collector, maps: dict, hist: list[dict], ai: str, now: float, targ
             pass
     if ai:
         h.append(f"<details class='card panel'><summary><b>AI briefing</b> <span class='muted'>· a draft from your local model, from the numbers on this page; it changes nothing</span></summary><p>{E(ai).replace(chr(10), '<br>')}</p></details>")
+    h.append("<p><a class='board' href='board.html' style='display:inline-block;min-height:44px;line-height:44px;font-weight:700'>Take this to the board: a summary to print and sign</a></p>")
     h.append("<details class='card panel plan'><summary><b>Mission planning</b> <span class='muted'>· Eisenhower, 80/20, posture by area, AI risk, trends (open when you plan, not when you check)</span></summary>")
     h.append("<div class='card'><h2>Eisenhower: what to do, in what order</h2><div class='muted'>Urgent = a deadline or a measured problem. Important = it moves risk or compliance most.</div><div class='two'>"
              + quad("do", "Do now", "urgent + important", eis["do"]) + quad("schedule", "Schedule", "important, not urgent", eis["schedule"])
@@ -1333,6 +1334,10 @@ def main(argv: list[str] | None = None) -> int:
     out = pathlib.Path(a.out)
     atomic_write(out, page)
     atomic_write(out.with_suffix(".json"), json.dumps(data, indent=1))
+    try:                                   # the same readings, for the people who answer for them
+        _load("securax_board", "governance/board.py").write(out.parent / "board.html", data, a.static)
+    except Exception as e:  # noqa: BLE001 - the cockpit must render even if a page cannot
+        print(f"(board pack not written: {e})", file=sys.stderr)
     if a.static:                 # the hosted snapshot is only the page and its JSON; everything below reads this machine
         _report(out, data, a.quiet, a.json, a.open)
         return 0

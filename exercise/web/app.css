@@ -103,3 +103,13 @@ tr.ix-blocked-row td { color: var(--bad); } tr.ix-pause td { color: var(--warn);
 .ix-events { padding-left: 18px; } .ix-events li { margin: 4px 0; }
 .ix-ev-pause { color: var(--warn); } .ix-ev-finding { color: var(--bad); font-weight: 600; } .ix-ev-stop { color: var(--muted); }
 .pill.bad { border-color: var(--bad); color: var(--bad); text-transform: uppercase; font-weight: 700; }
+
+/* the front door: pick a part, no token */
+#roles[hidden], #login[hidden] { display: none; }
+#roles [data-role] { display: block; width: 100%; min-height: 64px; margin: 0 0 12px; padding: 14px 18px; text-align: start; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 16px; cursor: pointer; }
+#roles [data-role]:first-of-type { background: var(--text); color: var(--panel); border-color: var(--text); }
+#again { min-height: 48px; width: 100%; }
+@media (max-width: 700px) { nav button, .link { min-height: 44px; } }
+#roles [data-role] b { display: block; font-size: 1.1rem; }
+#roles [data-role] span { display: block; font-weight: 400; }
+#roles a { display: inline-block; padding: 12px 0; }

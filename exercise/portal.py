@@ -35,7 +35,12 @@ class Forbidden(Exception):
     pass
 
 
-def make_handler(game: engine.Game):
+ROLES = {"white", "red", "blue"}
+
+
+def make_handler(game: engine.Game, door: bool = False):
+    """`door`: reached only through the owner's own front door, over a file (governance/media.py), so the person is known already and picks a part
+    to play instead of pasting a token. The part travels in a header of our own, which no other site can send."""
     fails: dict[str, list[float]] = {}
     lock = threading.Lock()
 
@@ -57,6 +62,9 @@ def make_handler(game: engine.Game):
             self._send(code, json.dumps(obj, default=str).encode())
 
         def _who(self) -> dict | None:
+            if door:
+                role = self.headers.get("X-Range-Role", "")
+                return {"role": role, "team": game.teams[0] if role == "blue" else None} if role in ROLES else None
             ip = self.client_address[0]
             now = time.time()
             with lock:
@@ -99,10 +107,19 @@ def make_handler(game: engine.Game):
                 return self._send(200, (WEB / name).read_bytes(), ctype)
             if not u.path.startswith("/api/"):
                 return self._json(404, {"error": "not found"})
+            if u.path == "/api/door":                       # how to sign in here; nothing about the exercise
+                return self._json(200, {"door": door, **({"phase": game.phase()["name"]} if door else {})})
             self._api("GET", u.path, parse_qs(u.query))
 
         def do_POST(self):
+            nonlocal game
             u = urlparse(self.path)
+            if door and u.path == "/api/again" and self.headers.get("X-Range-Role") == "white":
+                try:                                           # the last one is over: a fresh practice exercise, and the old one stays on disk
+                    game = again()
+                    return self._json(200, {"ok": True})
+                except (OSError, ValueError, KeyError) as e:
+                    return self._json(400, {"error": str(e).strip("'\"")})
             self._api("POST", u.path, parse_qs(u.query))
 
         def _api(self, method: str, path: str, q: dict):
@@ -234,3 +251,20 @@ def serve(game: engine.Game, host: str = "127.0.0.1", port: int = 8097) -> Threa
     srv = ThreadingHTTPServer((host, port), make_handler(game))
     srv.daemon_threads = True
     return srv
+
+
+KEEP = 30                             # practice exercises kept on this machine
+
+
+def again() -> engine.Game:
+    from . import __main__ as cli
+    if len(list(cli.HOME.glob("*/game.db"))) >= KEEP:
+        raise ValueError(f"This machine holds {KEEP} exercises already. Remove an old one first.")
+    return engine.Game(cli.create(name=f"practice-{time.strftime('%H%M%S')}")[0])
+
+
+def door_game() -> engine.Game:
+    """The exercise the front door shows: the newest on this machine, else the built-in practice one, made on first use."""
+    from . import __main__ as cli
+    games = sorted((p.parent for p in cli.HOME.glob("*/game.db")), key=lambda d: (d / "game.db").stat().st_mtime) if cli.HOME.exists() else []
+    return engine.Game(games[-1] if games else cli.create(name="practice")[0])

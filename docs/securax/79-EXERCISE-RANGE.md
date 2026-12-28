@@ -14,6 +14,10 @@ It serves your own team's practice first. Running exercises for other teams come
 
 The design follows the screens and rules of commercial exercise platforms (an "integrated scoring and situational awareness" portal). It is built from scratch, with open-source parts, and holds no other exercise's content.
 
+## From your phone
+
+With your own front door open, tap **Cyber range** in All apps. Pick a part and start: no token, no address. Choosing **Defend** starts the clock and opens the mission board; when the exercise is over, one tap starts a new one. The live practice machines still need `./securax exercise lite up` on a machine with Docker.
+
 ## The easy way: one command
 
 ```bash

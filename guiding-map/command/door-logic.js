@@ -69,7 +69,7 @@
   // (owner 2026-12-29). `near`: the machine answered on the private network just now, so the full Chat, which lives only there, opens too.
   function parts(n, front, near) {
     var u = new URL(n.url), hub = /^(beta-)?hub\.(.+)$/i.exec(u.hostname);
-    if (front && network(n.url)) return { center: front + "/hub.html", health: front + "/portal/cockpit.html", vault: n.url + "keysafe/", theatre: front + "/theatre/",
+    if (front && network(n.url)) return { center: front + "/hub.html", health: front + "/portal/cockpit.html", vault: n.url + "keysafe/", theatre: front + "/theatre/", range: front + "/range/",
       chat: near ? "https://" + u.hostname + ":10000/" : front + "/index.html#ask", ask: !near };
     return { center: n.url + "hub.html", health: n.url + "portal/cockpit.html", vault: n.url + "keysafe/", theatre: network(n.url) ? n.url + "watch/" : "",
              chat: network(n.url) ? "https://" + u.hostname + ":10000/" : hub ? u.protocol + "//" + (hub[1] || "") + "chat." + hub[2] + "/" : "" };

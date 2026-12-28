@@ -492,7 +492,7 @@ window.SX_OWN_ONLY = 1;
   function moreDoors(){
     var box = document.getElementById("apps");
     function add(a){ box.appendChild(phoneCard("a", a, "")); }
-    Promise.all([[DOOR ? "theatre/api/library" : "watch/", {t:"Theatre", i:"film", d:"Your own films, music, photos and books", url:DOOR ? "/theatre/" : "/watch/"}], ["keys/", {t:"Vault", i:"lock", d:"Your keys, and the way back in", url:"keysafe/"}]].map(function(x){
+    Promise.all([[DOOR ? "theatre/api/library" : "watch/", {t:"Theatre", i:"film", d:"Your own films, music, photos and books", url:DOOR ? "/theatre/" : "/watch/"}], ["range/api/door", {t:"Cyber range", i:"target", d:"Defend a made-up company under attack, and see your score", url:"/range/"}], ["keys/", {t:"Vault", i:"lock", d:"Your keys, and the way back in", url:"keysafe/"}]].map(function(x){
       return fetch("/"+x[0], {cache:"no-store", credentials:"same-origin", headers:{"X-SecuRAX-Quiet":"1"}}).then(function(r){ return r.ok && r.status !== 204 ? x[1] : null; }).catch(function(){ return null; });
     })).then(function(l){
       l.forEach(function(a){ if(a) add(a); });
@@ -546,6 +546,7 @@ window.SX_OWN_ONLY = 1;
   var PHONE_DOORS = [
     {t:"Life OS", i:"compass", d:"Your goals, money, health and risks", url:"index.html"},
     {t:"Security cockpit", i:"gauge", more:1, d:"How well each area is protected, and what to do first", url:"../portal/cockpit.html"},
+    {t:"Board pack", i:"book", more:1, d:"A summary, three risks and the decisions, to print and sign", url:"../portal/board.html"},
     {t:"Rules as code", i:"book", more:1, d:"The principles and rules SecuRAX is held to", url:"../portal/index.html"},
     {t:"Estate map", i:"compass", more:1, d:"Every part, and what it leans on", url:"../portal/estate-map.html"},
     {t:"Architecture map", i:"compass", more:1, d:"Where each part runs and how data moves", url:"../docs/securax/138-ARCHITECTURE-MAP/"},
@@ -560,7 +561,8 @@ window.SX_OWN_ONLY = 1;
     {t:"Chat", i:"chat", part:"chat", d:"Your own AI assistant, behind its rails"},
     {t:"Health at a glance", i:"gauge", part:"health", d:"One-page health: what is at risk, what to do next"},
     {t:"Vault", i:"lock", part:"vault", own:true, d:"Your keys, and the way back in"},
-    {t:"Theatre", i:"film", part:"theatre", own:true, d:"Your own films, music, photos and books"}
+    {t:"Theatre", i:"film", part:"theatre", own:true, d:"Your own films, music, photos and books"},
+    {t:"Cyber range", i:"target", part:"range", own:true, d:"Defend a made-up company under attack, and see your score"}
   ];
   function phoneCard(tag, a, note){
     var el = document.createElement(tag);
@@ -600,7 +602,7 @@ window.SX_OWN_ONLY = 1;
     if(r){ var line = document.getElementById("connect"), here = !r.nodes.length; try{ here = here && !localStorage.getItem("gm_sync_cfg"); }catch(e){}
       line.hidden = !here; if(here){ document.getElementById("connectGo").href = "index.html#join"; setText("connectSay", "This device isn\u2019t connected yet. If you use SecuRAX elsewhere, bring your data and machines here."); } }
     box.textContent = "";
-    PHONE_NEEDS.forEach(function(a){ var u = p[a.part]; if(a.part === "chat" && (p.ask || best && r.rests && r.rests.indexOf("chat") >= 0)){ a = {t:"Ask", i:"chat", part:"chat", d:ASK_D}; u = "index.html#ask"; if(p.ask) u = p.chat; } if(!u && a.own && !(r && r.nodes.length)) return; box.appendChild(phoneCard(u ? "a" : "div", {t:a.t, i:a.i, d:a.d, url:u}, best && u ? "" : wait)); });
+    PHONE_NEEDS.forEach(function(a){ var u = p[a.part]; if(a.part === "chat" && (p.ask || best && r.rests && r.rests.indexOf("chat") >= 0)){ a = {t:"Ask", i:"chat", part:"chat", d:ASK_D}; u = "index.html#ask"; if(p.ask) u = p.chat; } if(!u && a.own && (a.part === "range" || !(r && r.nodes.length))) return; box.appendChild(phoneCard(u ? "a" : "div", {t:a.t, i:a.i, d:a.d, url:u}, best && u ? "" : wait)); });
     if(!best && r && !mineUp) return;
     mineUp = !!best;
     if(!best) phoneWords(); else { setText("postureText", best.name + " is up"); setText("postureSub", "Chat and the live health check open from it. Everything else opens from this device."); }

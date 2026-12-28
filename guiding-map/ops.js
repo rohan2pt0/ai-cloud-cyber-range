@@ -10867,7 +10867,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // Money, not Ask (owner 2026-12-25: usable every day): Ask answers only while the person's own laptop is on, so on a phone it was
     // one of five doors that led nowhere. It is under More, in search and in the wide sidebar, as before.
     ["money", navIco(GM_ICONS.money), "Money"]];
-  var _navMore = false;
+  var _navMore = false, _shWas = "";
   function phone() { try { return window.matchMedia("(max-width: 700px)").matches; } catch (e) { return false; } }
   // More for today starts closed on each app open, whatever was stored; it stays as the person left it within the visit.
   var _t2More = false, _t2Sec = "";
@@ -11033,7 +11033,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function navRender() {
     navCSS();
     var old = document.getElementById("gmNav"); if (old) old.parentNode.removeChild(old);
-    var oldS = document.getElementById("gmMoreSheet"); if (oldS) oldS.parentNode.removeChild(oldS);
+    var oldS = document.getElementById("gmMoreSheet");   // it stays until the new one is known: an open sheet is never pulled from under a finger
     var oldF = document.getElementById("gmNoteFab"); if (oldF) oldF.parentNode.removeChild(oldF);
     if (typeof TABS === "undefined") return;
     var main = NAV_MAIN.map(function (n) { return n[0]; }), inMore = main.indexOf(curTab) < 0;
@@ -11189,7 +11189,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       sh += '</div></details>' + tools + '</div></div>';
     }
     h += noteFabHTML();
-    document.body.insertAdjacentHTML("beforeend", sh + h);
+    // Open, and nothing on it changed: it is left alone. Changed: it takes the old one's place, at the same height, with the typed words kept.
+    // (owner 2026-12-29: "it automatically went upward and doesn't let me choose the options")
+    if (oldS && _navMore && oldS.classList.contains("on") && _shWas === sh) { document.body.insertAdjacentHTML("beforeend", h); return; }
+    var was = oldS && _navMore && oldS.classList.contains("on") ? oldS.querySelector(".sh") : null, at = was ? was.scrollTop : 0, typed = was ? (was.querySelector("#gmMoreFind") || {}).value : "";
+    var here = !!was && !!document.activeElement && document.activeElement.id === "gmMoreFind";
+    if (oldS) oldS.parentNode.removeChild(oldS);
+    _shWas = sh; document.body.insertAdjacentHTML("beforeend", sh + h);
+    if (was) {
+      var find = document.getElementById("gmMoreFind"); if (find && typed) { find.value = typed; window.gmMoreFind(typed); } if (find && here) find.focus();
+      var now2 = document.querySelector("#gmMoreSheet .sh"); if (now2) now2.scrollTop = at;
+    }
   }
   // The sticky header holds still while the page scrolls (owner 2026-12-10, smooth scroll). It used to shrink once the page
   // moved 40 px: that saved 8 px on a phone (65 to 57) and cost a full relayout and a redraw of the header's sky canvas on

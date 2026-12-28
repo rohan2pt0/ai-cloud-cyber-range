@@ -26,6 +26,12 @@ function open(at, seed) {
   const p1 = srv.puts; w.localStorage.setItem("gm_fake_note", "\"mine\""); await sleep(2500); ok("a real edit still goes up by itself", srv.puts > p1 && srv.payload.gm_fake_note === "\"mine\"", srv.puts - p1);
   // whatever loops one day, it is never a storm
   const g1 = srv.gets; for (let i = 0; i < 14; i++) { w.localStorage.setItem("gm_fake_loop", String(i)); await sleep(1300); } ok("something that will not settle is slowed to once a minute", srv.gets - g1 <= 9, srv.gets - g1);
+  // More, open and scrolled: whatever is drawn again, it stays where the finger is (owner 2026-12-29: "it automatically went upward")
+  w.gmNavMore(true); const sheet = () => w.document.querySelector("#gmMoreSheet .sh"), one = sheet(); one.scrollTop = 420; w.renderAll(); w.renderAll();
+  ok("More is not touched by a redraw that changes nothing on it", sheet() === one && one.scrollTop === 420 && w.document.querySelectorAll("#gmMoreSheet").length === 1 && w.document.querySelectorAll("#gmNav").length === 1);
+  const f = w.document.getElementById("gmMoreFind"); f.value = "guide"; w.localStorage.setItem("gm_simple", w.localStorage.getItem("gm_simple") === "false" ? "true" : "false"); w.renderAll();
+  ok("when it did change, it keeps its place and the typed words", sheet() !== one && sheet().scrollTop === 420 && w.document.getElementById("gmMoreFind").value === "guide" && w.document.querySelectorAll("#gmMoreSheet").length === 1);
+  w.gmNavMore(false); w.gmNavMore(true); ok("opened anew, it starts at the top", sheet().scrollTop === 0); w.gmNavMore(false);
   // at the front door there is nothing to connect
   w.goTab("ask"); const s = w.document.getElementById("sections"); ok("Ask at the front door asks for no address and no key", !!w.document.getElementById("askQ") && !w.document.getElementById("askKeyIn") && !w.document.getElementById("askGwIn") && !/Gateway|Set up once/.test(s.textContent));
   w.localStorage.setItem("gm_ask_gw", "\"https://old.example.net\""); ok("an address saved elsewhere changes nothing here", !/old\.example/.test(s.innerHTML));

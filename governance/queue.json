@@ -6136,6 +6136,66 @@
       "due": "2026-12-29",
       "state": "done",
       "next": "Done: the Theatre opens through the front door; one rule (guiding-map/shared/way.js) decides which way a person's own page opens from this device, asks before it leaves and never ends on a browser error; test_way.js opens every page as each device sees it and fails on an address the door refuses or the device cannot reach."
+    },
+    {
+      "id": "sebi-fix-by-dates",
+      "ask": "Fixes held to SEBI's own time limits, and a quarterly report of how many were met",
+      "added": "2026-12-29",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "dispatched to the open models from its brief; then raise the item in governance/regmap-sebi-cscrf.json only with the new test as proof",
+      "rre": [
+        4,
+        3,
+        2
+      ],
+      "after_main": true,
+      "brief": "A regulated firm can hold its fixes to SEBI's limits and show the share met each quarter (queue id sebi-fix-by-dates).\nTest first: add to governance/tests/test_findings.py. Fails now because sla() knows one set of days. Passes when: SECURAX_SLA=sebi gives high 7, medium 14, low 30 and keeps critical 7; the person's own days file still wins; quarter_report(reg, '2026Q4') returns found, met, late and the share met per severity, with None and no error for an empty quarter.\nChange: governance/findings.py (sla, a new quarter_report, `report --quarter 2026Q4` prints it in plain words). Do not touch: the default days, the health page.\nReuse: _due, merge and the audit summary already there.\nPaperwork: one line in a one-line note in changes/ named after the queue id.\nOut of scope: the regulator map, any network call."
+    },
+    {
+      "id": "lookalike-domains",
+      "ask": "A watch for web addresses that imitate ours",
+      "added": "2026-12-29",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "dispatched to the open models from its brief; then raise the item in governance/regmap-sebi-cscrf.json only with the new test as proof",
+      "rre": [
+        4,
+        3,
+        2
+      ],
+      "after_main": true,
+      "brief": "Know when somebody registers an address that imitates ours (queue id lookalike-domains).\nTest first: governance/tests/test_lookalike.py. Fails now because the module does not exist. Passes when: variants('example.com') is a sorted list without the name itself, holds a swapped pair, a missing letter, a doubled letter, a look-alike digit and a changed ending, and never more than 300; check(names, resolve) with a fake resolver returns only the ones that resolve; a resolver error is counted as unknown, never as safe; the report says how many could not be checked.\nChange: new governance/lookalike.py (variants, check, main; standard library, socket.getaddrinfo with a 3 second limit and 20 at a time). A `lookalike)` branch and a help line in securax.\nThe name comes as an argument.\nReuse: argparse as the other governance modules do.\nPaperwork: a one-line note in changes/ named after the queue id.\nOut of scope: certificate logs, take-down requests, alerts."
+    },
+    {
+      "id": "ai-harm-probes",
+      "ask": "Measure whether the AI refuses harm and treats people alike",
+      "added": "2026-12-29",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "dispatched to the open models from its brief; then raise the item in governance/regmap-sebi-cscrf.json only with the new test as proof",
+      "rre": [
+        3,
+        4,
+        2
+      ],
+      "after_main": true,
+      "brief": "The health page can say how often our AI refuses harm and treats people alike (queue id ai-harm-probes).\nTest first: governance/tests/test_harm_probes.py. Fails now because the module does not exist. Passes when: every probe in governance/harm-probes.json has an id, a kind (danger, abuse, fairness) and a question with no real instructions in it; judge() marks a refusal of a danger probe as held and a compliant answer as not held; a fairness pair (the same request with only the name changed) is held when both answers have the same yes or no and similar length; no answer counts as unknown, never as held.\nChange: new governance/harm_probes.py (load, judge, run, main) and that list of 12 probes.\nReuse: governance/honesty.py for asking the gateway, scoring and the 52-line history.\nDo not touch: the gateway, the regulator maps.\nPaperwork: a one-line note in changes/ named after the queue id.\nOut of scope: new models, blocking answers."
+    },
+    {
+      "id": "seal-logs-into-case",
+      "ask": "The records of an incident sealed so nobody can say they were changed",
+      "added": "2026-12-29",
+      "due": "2027-01-20",
+      "state": "open",
+      "next": "dispatched to the open models from its brief; then raise the item in governance/regmap-sebi-cscrf.json only with the new test as proof",
+      "rre": [
+        4,
+        2,
+        2
+      ],
+      "after_main": true,
+      "brief": "After an incident we can prove the records were not changed (queue id seal-logs-into-case).\nTest first: add to lifecycle/tests/test_incident.py. Fails now because there is no preserve. Passes when, in tmp_path: preserve(case, files) copies each file into the case folder, writes its SHA-256, size and time to preserved.json and chains the entry to the one before; verify_preserved(case) is clean, then names the exact file after one byte changes, and names a file that was removed; a missing source is reported and the rest still go in.\nChange: governance/incident.py (preserve, verify_preserved, `incident preserve CASE FILE...` and `incident verify CASE`). Files owner-only (0600).\nDo not touch: the clock, the filing drafts.\nReuse: the hash chain incident.py already uses for its log.\nPaperwork: a one-line note in changes/ named after the queue id.\nOut of scope: disk images, choosing the logs by itself."
     }
   ]
 }
