@@ -161,6 +161,21 @@ def _name_contents(app: pathlib.Path) -> None:
     (app / "kept.json").write_text(json.dumps(names, indent=0) + "\n", "utf-8")
 
 
+def _link_preview(out: pathlib.Path, host: str) -> None:
+    """What a chat shows when the app's link is sent to someone: a picture and one line, not a bare address (2026-12-28). A preview needs a
+    full web address, so it is written here, where the address is known; without one the page goes out as it was."""
+    page = out / "app" / "index.html"
+    if not host or not page.is_file():
+        return
+    image, text = host.rstrip("/") + "/shared/share.jpg", "Your goals, money, health and family in one calm app, kept on your own device."
+    tags = "".join(f'<meta property="og:{k}" content="{v}">' for k, v in (("title", "SecuRAX"), ("description", text), ("type", "website"), ("url", host.rstrip("/") + "/app/"),
+                                                                           ("image", image), ("image:width", "1200"), ("image:height", "630"))) + '<meta name="twitter:card" content="summary_large_image">'
+    page.write_text(page.read_text("utf-8").replace("</title>", "</title>\n" + tags, 1), "utf-8", newline="\n")
+    story = out / "app" / "story.html"
+    if story.is_file():
+        story.write_text(story.read_text("utf-8").replace('property="og:image" content="first-light.webp"', f'property="og:image" content="{image}"', 1), "utf-8", newline="\n")
+
+
 def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> dict:
     """Copy both apps under `out` and return {"app": [...missing], "vantage": [...missing], "build": {...}}.
     `protect` (what the command does) also minifies and marks the copies; `strict` fails instead of publishing them readable."""
@@ -205,6 +220,7 @@ def publish(out: pathlib.Path, protect: bool = False, strict: bool = False) -> d
             html, n = re.subn(r'(<meta charset="[^"]+"\s*/?>)', lambda m: m.group(1) + "\n" + STATIC + f'<meta name="securax-build" content="{info["commit"]}">\n', p.read_text("utf-8"), count=1, flags=re.I)
             assert n == 1, f"{page} names no character set"
             p.write_text(html, "utf-8", newline="\n")
+    _link_preview(out, info["second_host"])
     if protect:   # before the policy: its hashes must be of the bytes the browser gets
         page = out / "app" / "index.html"
         if page.is_file():                                # before the minifier, which writes the words in its own way

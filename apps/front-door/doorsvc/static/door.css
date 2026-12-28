@@ -1,14 +1,43 @@
-:root{--bg:#f6f5f2;--card:#fff;--ink:#1b1d22;--soft:#575c66;--line:#dcdad4;--go:#1c5fa8;--on:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#101318;--card:#191e26;--ink:#eef0f4;--soft:#aab1bd;--line:#2c333f;--go:#9cc4f2;--on:#0d1117}}
+/* The front door: the app's own opening. Night over the earth while it is shut; the sun comes up when it is you. Always a night scene, in both themes. */
+:root{--ink:#fff;--soft:#cfd8ea;--line:rgba(255,255,255,.16);--pane:rgba(9,14,28,.78);--go:#fff;--on:#0a1020;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;min-height:100dvh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
-main{width:min(100%,430px);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px}
-h1{font-size:28px;line-height:1.2;margin:0 0 8px}h2{font-size:18px;margin:28px 0 4px}
-p{margin:0 0 20px;color:var(--soft)}#note{margin:16px 0 0;min-height:1.5em}
-button{font:inherit;font-weight:600;min-height:48px;padding:10px 18px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;width:100%;margin-top:10px}
-button.go{background:var(--go);border-color:var(--go);color:var(--on);margin-top:0}button:disabled{opacity:.6;cursor:default}
-button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--go);outline-offset:3px}
-ul{list-style:none;margin:0;padding:0}li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}li span{flex:1 1 9em}
-li button{width:auto;margin:0;min-height:44px;flex:none;white-space:nowrap}li small{display:block;color:var(--soft);font-size:15px}#events li{font-size:16px;display:block}
-summary{min-height:44px;display:flex;align-items:center;margin-top:16px;cursor:pointer}input{width:100%;font:16px/1.4 ui-monospace,monospace;padding:12px;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
-label{display:block;margin-top:14px;color:var(--soft)}[hidden]{display:none!important}
+html{background:#03050b}
+body{margin:0;min-height:100dvh;color:var(--ink);font:17px/1.5 "Google Sans Flex","Google Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.sky{position:fixed;inset:0;z-index:-1;background:#03050b center/cover no-repeat}
+.night{background-image:url(/door/night-tall.webp)}
+.dawn{background-image:url(/door/dawn-tall.webp);opacity:0;transform:scale(1.04);transition:opacity 1.1s cubic-bezier(.3,.7,.2,1),transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.in .dawn{opacity:1;transform:none}
+main{min-height:100dvh;width:min(100%,460px);margin:0 auto;display:flex;flex-direction:column;padding:max(28px,calc(env(safe-area-inset-top) + 16px)) max(24px,env(safe-area-inset-right)) max(20px,calc(env(safe-area-inset-bottom) + 12px)) max(24px,env(safe-area-inset-left))}
+header{text-align:center;text-wrap:balance;padding-top:min(9dvh,88px)}
+.brand{display:inline-flex;align-items:center;gap:10px;margin:0 0 20px;color:var(--ink);font-weight:500;letter-spacing:.02em}.brand img{border-radius:8px}
+h1{font-size:clamp(38px,11vw,54px);font-weight:300;line-height:1.08;letter-spacing:-.015em;margin:0 0 12px}
+h2{font-size:15px;font-weight:600;margin:0 0 4px;color:var(--soft)}
+p{margin:0;color:var(--soft)}
+#act{margin-top:auto;padding-top:32px}
+#note{min-height:1.5em;margin:14px 0 0;text-align:center;color:#fff;text-shadow:0 1px 8px #03050b}
+.foot{text-align:center;text-wrap:balance;font-size:15px;margin-top:10px;text-shadow:0 1px 8px #03050b}
+button{font:inherit;font-weight:500;min-height:48px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:var(--ink);cursor:pointer;width:100%;-webkit-tap-highlight-color:transparent;transition:transform .18s,background-color .18s}
+button:active{transform:scale(.98)}button:disabled{cursor:default}
+svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.go,.row{display:flex;align-items:center;justify-content:center;gap:12px}
+.go{min-height:60px;font-size:19px;background:var(--go);border-color:var(--go);color:var(--on);box-shadow:0 10px 40px rgba(120,170,255,.28)}
+.go:disabled svg{animation:breathe 1.4s ease-in-out infinite}@keyframes breathe{50%{opacity:.3}}
+:focus-visible{outline:3px solid #9cc4f2;outline-offset:3px}
+/* signed in: the sun is up, and your devices lie on one sheet of glass */
+#mine{margin-top:8px;padding:20px;border-radius:28px;background:var(--pane);border:1px solid var(--line);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3)}
+ul{list-style:none;margin:0;padding:0}
+#devices li{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+#devices li span{flex:1;min-width:0;overflow-wrap:anywhere}li small{display:block;color:var(--soft);font-size:15px}
+#devices li button{width:auto;min-height:44px;padding:8px 14px;margin-right:-14px;flex:none;background:none;border-color:transparent;color:var(--soft)}
+#devices li button[data-sure]{margin-right:0;background:#ffd9d4;color:#5c0f0a}
+.row{margin-top:16px}.quiet{background:none;border-color:transparent;color:var(--soft);margin-top:4px}
+#link{text-align:center;padding-top:20px}#link button{margin-top:16px}#qr{width:min(100%,232px);margin:0 auto 14px;padding:12px;background:#fff;border-radius:20px}#qr svg{display:block;width:100%;height:auto;stroke:none}#qr:empty{display:none}
+summary{min-height:48px;display:flex;align-items:center;justify-content:center;margin-top:8px;cursor:pointer;color:var(--soft);list-style:none}summary::-webkit-details-marker{display:none}
+#events li{padding:10px 0;font-size:16px;border-bottom:1px solid var(--line)}
+[hidden]{display:none!important}
+.in .go svg,.rise #act{display:none}.in header{padding-top:min(3dvh,28px)}.in #act{margin-top:0;padding-top:24px}.in #note:empty{display:none}.in #mine{margin-top:24px}.in .foot{display:none}
+@media (min-aspect-ratio:1/1){.night{background-image:url(/door/night-wide.webp)}.dawn{background-image:url(/door/dawn-wide.webp)}header{padding-top:6dvh}#act{padding-top:24px}}
+@media (min-aspect-ratio:1/1) and (min-width:700px){#act{width:320px;margin-inline:auto}}
+@media (max-height:520px){.foot{display:none}header{padding-top:0}.brand{margin-bottom:6px}h1{font-size:34px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}.dawn{transform:none}}
+@media (prefers-reduced-transparency:reduce){#mine{background:#0b1122;-webkit-backdrop-filter:none;backdrop-filter:none}}

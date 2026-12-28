@@ -4,26 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03050b">
 <title>SecuRAX</title>
+<link rel="icon" href="/door/icon.png">
 <link rel="stylesheet" href="/door/door.css">
 </head>
 <body>
+<div class="sky night" aria-hidden="true"></div><div class="sky dawn" aria-hidden="true"></div>
 <main>
-  <h1 id="title">Welcome back</h1>
-  <p id="say">Open it the way you unlock this device: your face, your finger or its code.</p>
-  <button id="go" type="button" class="go">Sign in</button>
-  <p id="note" role="status" aria-live="polite"></p>
+  <header>
+    <p class="brand"><img src="/door/icon.png" alt="" width="28" height="28">SecuRAX</p>
+    <h1 id="title">Welcome back</h1>
+    <p id="say">Unlock it the way you unlock this device.</p>
+  </header>
+  <div id="act">
+    <button id="go" type="button" class="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 5.2A9 9 0 0 1 20.7 10M3.6 9.2A9 9 0 0 0 3 12.4v1.4M8 19.8a14 14 0 0 1-1-5.2v-2a5 5 0 0 1 9.9-1M17 14.6c0 1.6.2 3 .7 4.4M12 12.4v2c0 2.6.6 4.6 1.7 6.4"/></svg><span id="gow">Sign in</span></button>
+    <p id="note" role="status" aria-live="polite"></p>
+  </div>
   <section id="mine" hidden>
-    <h2>Devices that may open it</h2>
+    <h2>Your devices</h2>
     <ul id="devices"></ul>
-    <button id="add" type="button">Add another device</button>
-    <div id="link" hidden><label for="url">Open this on the new device. It works once, for ten minutes.</label><input id="url" readonly><button id="share" type="button">Send it to my device</button></div>
+    <button id="add" type="button" class="row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add another device</span></button>
+    <div id="link" hidden>
+      <div id="qr"></div>
+      <p>Point the new device's camera here. It works once, for ten minutes.</p>
+      <input id="url" type="hidden">
+      <button id="share" type="button">Send the link instead</button>
+    </div>
     <details><summary>What happened lately</summary><ul id="events"></ul></details>
-    <button id="out" type="button">Sign out here</button>
+    <button id="out" type="button" class="row quiet">Sign out here</button>
   </section>
+  <p class="foot" id="foot">Your own machine. No password. Nothing to install.</p>
 </main>
 <noscript><p>Turn on JavaScript to sign in.</p></noscript>
+<script src="/door/qr.js"></script>
 <script src="/door/door.js"></script>
 </body>
 </html>

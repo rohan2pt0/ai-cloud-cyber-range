@@ -398,14 +398,18 @@ def _feed_location(up: str, extra: str) -> str:
             "        proxy_pass $cf;\n    }\n")
 
 
-def _down_page(label: str, name: str) -> str:
+def _down_page(label: str, name: str, home: str = "https://hub.{dom}") -> str:
     """What a person sees when a service is not running: a sentence and the exact command, not a bare nginx 502."""
     cmd = f"./securax start {OPTIONAL[name][1]}" if name in OPTIONAL else "./securax up"
-    why = ("It is optional and is skipped on smaller machines (lite mode)." if name in OPTIONAL else "It is not responding (it may still be starting).")
-    body = (f"<!doctype html><meta charset=utf-8><title>{label} is not running</title>"
-            f"<body style=\"font:16px system-ui;max-width:40em;margin:4em auto;padding:0 1em\"><h1>{label} is not running</h1>"
-            f"<p>{why}</p><p>Start it, then reload this page:</p><pre>{cmd}</pre>"
-            f"<p><a href=\"https://hub.{{dom}}/hub.html\">Back to the Command Center</a></p>")
+    off = name in OPTIONAL
+    why = ("It is optional, and this machine keeps it off to stay light." if off else "It may still be starting. This page opens it by itself when it is ready.")
+    # the shared night scene (guiding-map/shared/scene.css) from the hub's own address; the colours here are what is left if even that is off.
+    # It stands inside single quotes in nginx, so it holds no single quote; the one dollar word it may hold is $host, which nginx fills in.
+    body = (f"<!doctype html><html lang=\"en\"><head><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1,viewport-fit=cover\"><title>{label} is not running</title>"
+            f"{'' if off else '<meta http-equiv=refresh content=10>'}<style>body{{background:#03050b radial-gradient(130vmax 130vmax at 50% calc(55vh + 130vmax),#0a1222 99%,#5b7be0 99.7%,#03050b 102%) fixed;color:#fff;font:17px system-ui}}a{{color:#fff}}</style>"
+            f"<link rel=stylesheet href=\"{home}/shared/scene.css\"></head><body><main class=\"sx-scene\"><h1>{label} is not running</h1><p>{why}</p>"
+            f"<div class=\"do\"><a class=\"sx-go\" href=\"\">Try again</a><a href=\"{home}/hub.html\">All apps</a>"
+            f"<details><summary>Start it yourself</summary><div>On the machine, run<code>{cmd}</code></div></details></div></main></body></html>")
     return body
 
 
@@ -421,13 +425,17 @@ def render_device_ports(internal: bool = False) -> str:
     hub_up, hub_extra = up["hub"] if not internal else ("", "")
     root = ("    root /usr/share/nginx/html;\n    index index.html;\n    location / { try_files $uri $uri/ /index.html; }\n"
             "    location /portal/ { alias /srv/portal/; index index.html; }\n" if internal
-            else f"    set $up {hub_up};\n{hub_extra}    location / {{ proxy_pass $up; }}\n")
+            else f"    set $up {hub_up};\n{hub_extra}    location / {{ error_page 502 503 504 /_down; proxy_pass $up; }}\n")
     same_origin = ""
     for path, name in (("/v1/", "api"), ("= /healthz", "api"), ("= /version", "api"), ("/sync", "sync")):
         u, extra = up[name]
         same_origin += f"    location {path} {{\n        set $so {u};\n{extra.replace('    ', '        ')}        proxy_pass $so;\n    }}\n"
     same_origin += _feed_location(*up["sync"])
     chat_up, chat_extra = up["chat"]
+    # a phone met the web server's own bare error page here (2026-12-28): only this port's own "no answer" gets the page, never a probe or an API
+    down = lambda label, name: ("    location = /_down { internal; default_type text/html; add_header Cache-Control \"no-store\" always; return 502 '"  # noqa: E731
+                                + _down_page(label, name, "https://$host") + "'; }\n")
+    asks = "error_page 502 503 504 /_down; "
     return f"""
 # Device port: the app for phones over Tailscale (tailscale serve -> https+insecure://127.0.0.1:{DEVICE_PORTS['hub']})
 server {{
@@ -435,7 +443,7 @@ server {{
     http2 on;
     server_name _;
     add_header Cache-Control "no-cache" always;
-{root}{same_origin}}}
+{root}{same_origin}{down('SecuRAX', 'hub')}}}
 
 # Device port: Chat for phones over Tailscale (tailscale serve --https=10000 -> https+insecure://127.0.0.1:{DEVICE_PORTS['chat']})
 server {{
@@ -443,8 +451,8 @@ server {{
     http2 on;
     server_name _;
     set $up {chat_up};
-{chat_extra}    location / {{ proxy_pass $up; }}
-}}
+{chat_extra}    location / {{ {asks}proxy_pass $up; }}
+{down('Chat', 'chat')}}}
 """
 
 

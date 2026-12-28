@@ -16,7 +16,7 @@ The private network stays. If one way is down, the other still works.
 2. `./securax door code` prints a link. Open it and tap **Add this device**. The link works once, for ten minutes.
 3. The app opens, already connected to your data.
 
-To add another device, open the door's page on one you already use and tap **Add another device**.
+To add another device, open the door's page on one you already use and tap **Add another device**. Point the new device's camera at the code, or send the link.
 
 | To do this | Run |
 |---|---|

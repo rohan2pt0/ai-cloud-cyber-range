@@ -4,6 +4,7 @@ import base64
 import hashlib
 import importlib
 import json
+import pathlib
 import struct
 
 import pytest
@@ -267,3 +268,20 @@ def test_the_owners_command_on_the_machine(door, capsys):
     assert enrol(door, new(door), Key(), code=code).status_code == 200
     assert admin.main(["devices"]) == 0 and "Fake phone" in capsys.readouterr().out
     assert admin.main(["remove", door.store.devices()[0]["id"]]) == 0 and door.store.devices() == []
+
+
+def test_the_doors_pictures_open_and_no_other_file_does(door):
+    c = new(door)
+    page = c.get("/door/").text
+    for name in ("night-tall.webp", "night-wide.webp", "dawn-tall.webp", "dawn-wide.webp", "icon.png"):
+        r = c.get("/door/" + name)
+        assert r.status_code == 200 and r.headers["content-type"].startswith("image/") and "max-age" in r.headers["cache-control"], name
+    assert c.get("/door/qr.js").headers["cache-control"] == "no-store" and 'src="/door/qr.js"' in page
+    for name in ("main.py", "store.py", "..%2fmain.py", "%2e%2e%2fstore.py", "index.html", "door.db", "night-tall.webp.bak"):
+        assert c.get("/door/" + name).status_code == 404, name
+    assert "style=" not in page and "<style" not in page                       # the page's own rule forbids styles written into it
+
+
+def test_the_scan_code_is_the_same_one_every_app_uses():
+    here = pathlib.Path(__file__).resolve()
+    assert (here.parents[1] / "doorsvc" / "static" / "qr.js").read_bytes() == (here.parents[3] / "guiding-map" / "shared" / "qr.js").read_bytes()

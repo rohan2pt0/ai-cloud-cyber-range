@@ -1,0 +1,1 @@
+**The front door looks like SecuRAX (doc 140):** night over the earth while it is shut, and the sun rises when it is you. One large button within a thumb's reach; a new device is added by pointing its camera at a code; the devices lie on one sheet of glass. Checked on six screen sizes. It still opens to nobody outside.

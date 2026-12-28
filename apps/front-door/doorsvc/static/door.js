@@ -35,27 +35,34 @@
     $("go").disabled = true; say("");
     var kind = enrol ? "enrol" : "signin";
     ask(kind + "/begin", enrol ? { code: enrol, name: deviceName() } : {}).then(function (o) { return enrol ? navigator.credentials.create(ready(o)) : navigator.credentials.get(ready(o)); })
-      .then(function (c) { return ask(kind + "/finish", answer(c)); }).then(function () { location.href = "/"; })
+      .then(function (c) { return ask(kind + "/finish", answer(c)); }).then(rise)
       .catch(function (e) { $("go").disabled = false; say(why(e)); if (e.code === 409 && enrol || e.name === "InvalidStateError") { enrol = ""; draw(); } });
   }
-  function draw() {
-    if (enrol) { $("title").textContent = "Add this device"; $("say").textContent = "It will open with your face, your finger or the device's code. No password, nothing to install."; $("go").textContent = "Add this device"; }
-    else { $("title").textContent = "Welcome back"; $("say").textContent = "Open it the way you unlock this device: your face, your finger or its code."; $("go").textContent = "Sign in"; }
+  function lit(on) { document.body.classList.toggle("in", on); }
+  function rise() {                                                        // the sun comes up while the app opens
+    lit(true); document.body.classList.add("rise"); $("title").textContent = "Good to see you"; $("say").textContent = "";
+    setTimeout(function () { location.href = "/"; }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900);
   }
+  function draw() {
+    if (enrol) { $("title").textContent = "Make this device yours"; $("say").textContent = "From now on, your face, your finger or this device's code opens it."; $("gow").textContent = "Add this device"; }
+    else { $("title").textContent = "Welcome back"; $("say").textContent = "Unlock it the way you unlock this device."; $("gow").textContent = "Sign in"; }
+  }
+  // drawn here, never by a web service; the style it carries for other pages is taken out, because this page allows none
+  function code(link) { try { $("qr").innerHTML = window.SXQR.svg(link, "A code that adds one new device").replace(/ style="[^"]*"/, ""); } catch (e) { $("qr").textContent = ""; } }
   function when(t) { return new Date(t * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }); }
-  function again(e) { if (e.code === 403 || e.code === 401) { inside = false; $("mine").hidden = true; draw(); say("Sign in once more, so we know it is you."); } else say(why(e)); }
+  function again(e) { if (e.code === 403 || e.code === 401) { inside = false; lit(false); $("mine").hidden = true; draw(); say("Sign in once more, so we know it is you."); } else say(why(e)); }
   function show(me) {
-    inside = true; $("title").textContent = "You are signed in"; $("say").textContent = "This is " + me.name + "."; $("go").textContent = "Open SecuRAX"; $("mine").hidden = false; $("devices").textContent = "";
+    inside = true; lit(true); $("title").textContent = "You are in"; $("say").textContent = "Everything is where you left it."; $("gow").textContent = "Open SecuRAX"; $("mine").hidden = false; $("devices").textContent = "";
     me.devices.forEach(function (d) {
       var li = document.createElement("li"), t = document.createElement("span"), s = document.createElement("small"), b = document.createElement("button");
-      t.textContent = d.name + (d.id === me.device ? " (this one)" : ""); s.textContent = "Last used " + when(d.used); t.appendChild(s); b.type = "button"; b.textContent = "Remove"; b.setAttribute("aria-label", "Remove " + d.name);
+      t.textContent = d.name; s.textContent = d.id === me.device ? "This device" : "Last used " + when(d.used); t.appendChild(s); b.type = "button"; b.textContent = "Remove"; b.setAttribute("aria-label", "Remove " + d.name);
       b.onclick = function () { if (b.dataset.sure) ask("remove", { id: d.id }).then(load).catch(again); else { b.dataset.sure = "1"; b.textContent = "Tap again to remove"; } }; li.appendChild(t); li.appendChild(b); $("devices").appendChild(li);
     });
     $("events").textContent = ""; me.events.forEach(function (e) { var li = document.createElement("li"); li.textContent = when(e.at) + ": " + e.what; $("events").appendChild(li); });
   }
-  function load() { return ask("me").then(show).catch(function () { inside = false; $("mine").hidden = true; draw(); }); }
+  function load() { return ask("me").then(show).catch(function () { inside = false; lit(false); $("mine").hidden = true; draw(); }); }
   $("go").onclick = go;
-  $("add").onclick = function () { ask("code", {}).then(function (j) { $("link").hidden = false; $("url").value = j.link; $("url").focus(); $("url").select(); }).catch(again); };
+  $("add").onclick = function () { ask("code", {}).then(function (j) { $("link").hidden = false; $("url").value = j.link; code(j.link); $("link").scrollIntoView({ block: "center" }); }).catch(again); };
   $("share").onclick = function () { var u = $("url").value; if (navigator.share) navigator.share({ url: u }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { say("Copied. Open it on the new device."); }); };
   $("out").onclick = function () { ask("signout", {}).then(function () { location.reload(); }).catch(again); };
   draw(); if (!enrol) load();

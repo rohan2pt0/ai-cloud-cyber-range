@@ -97,7 +97,8 @@ async def guard(request: Request, call_next):
             if not (request.headers.get("content-length") or "").isdigit() or int(request.headers["content-length"]) > MAX_BODY:
                 return JSONResponse({"error": "Too much was sent."}, 413)
     resp = await call_next(request)
-    resp.headers["Cache-Control"] = "no-store"
+    seen = resp.status_code == 200 and request.url.path.endswith((".webp", ".png"))       # a picture may be kept a day; nothing else ever is
+    resp.headers["Cache-Control"] = "public, max-age=86400" if seen else "no-store"
     resp.headers["X-Content-Type-Options"] = "nosniff"
     resp.headers["Referrer-Policy"] = "no-referrer"
     resp.headers["Content-Security-Policy"] = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; "
@@ -310,6 +311,16 @@ def script() -> FileResponse:
 @app.get("/door/door.css")
 def style() -> FileResponse:
     return FileResponse(STATIC / "door.css", media_type="text/css")
+
+
+PICTURES = {"night-tall.webp", "night-wide.webp", "dawn-tall.webp", "dawn-wide.webp", "icon.png", "qr.js"}      # these and no other file
+
+
+@app.get("/door/{name}")
+def picture(name: str) -> FileResponse:
+    if name not in PICTURES:
+        raise HTTPException(404, "Nothing here.")
+    return FileResponse(STATIC / name, media_type={"webp": "image/webp", "png": "image/png"}.get(name.rsplit(".", 1)[1], "text/javascript"))
 
 
 @app.exception_handler(HTTPException)

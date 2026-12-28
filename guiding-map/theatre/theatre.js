@@ -101,5 +101,10 @@
   addEventListener("dragover", function (e) { if (lib.owner) e.preventDefault(); }); addEventListener("drop", function (e) { if (!lib.owner) return; e.preventDefault(); many([].slice.call(e.dataTransfer.files)); });
   addEventListener("hashchange", function () { if (!TP.now) draw(); }); addEventListener("scroll", function () { document.body.classList.toggle("down", scrollY > 30); }, { passive: true });
   setInterval(function () { if (!document.hidden && !TP.now && !TH.now && sheet.hidden && lib.titles.some(function (t) { return t.busy || t.kind === "photo" && !t.files["small.jpg"] && lib.makes; })) load().then(draw).catch(function () {}); }, 15000);
-  load().then(draw).catch(function (e) { main.replaceChildren(h("section", { "class": "empty" }, [h("h1", {}, "Your theatre did not open."), h("p", {}, e.message && !/fetch|JSON/i.test(e.message) ? e.message : "Is Tailscale switched on, on this device?"), h("button", { type: "button", "class": "pill main", on: { click: function () { location.reload(); } } }, "Try again")])); });
+  // it did not open: the night scene (shared/scene.css), and a quiet try every ten seconds, so it opens by itself when the machine is back
+  function start() { return load().then(draw).catch(function (e) {
+    main.replaceChildren(h("section", { "class": "sx-scene" }, [h("h1", {}, "Your theatre did not open"), h("p", {}, e.message && !/fetch|JSON|load failed|network/i.test(e.message) ? e.message : "Your machine did not answer. If you are away from it, check that Tailscale is on."),
+      h("p", {}, "Your films are safe. It opens by itself when your machine answers."), h("div", { "class": "do" }, [h("button", { type: "button", "class": "sx-go", on: { click: start } }, "Try again"), h("a", { href: "/hub.html" }, "All apps")])]));
+    clearTimeout(again); again = setTimeout(function () { if (!document.hidden) start(); }, 10000); }); }
+  var again = 0; start(); document.addEventListener("visibilitychange", function () { if (!document.hidden && main.querySelector(".sx-scene")) start(); });
 })();
