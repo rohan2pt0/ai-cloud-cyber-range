@@ -17,11 +17,11 @@ It brings chat, a digital twin, a life cockpit, private documents and automation
 
 The latest additions, newest first (the Command Center marks each one New for 30 days):
 
+- **2026-12-28** · [The watchman outside](securax/142-THE-HEARTBEAT.md): You hear that your server stopped within minutes, not when you next need it. `./securax watchman`
+- **2026-12-28** · [A lost machine comes back](securax/131-NO-SINGLE-POINT-OF-FAILURE.md): Losing the server costs you minutes, not your data. `./securax rebuild`
 - **2026-12-28** · [Your own front door: one address, a passkey, nothing to install](securax/140-YOUR-OWN-FRONT-DOOR.md): A new device opens your SecuRAX in one touch, and no single company's network stands between you and your data. `./securax door try`
 - **2026-12-27** · [Help after a cyber fraud](securax/96-ONE-PLATFORM-MANY-PRODUCTS.md): A frightened person knows the next step in a minute, keeps every deadline, and pays nobody for a route that is free. `./securax site`
 - **2026-12-27** · [Payment hub](securax/96-ONE-PLATFORM-MANY-PRODUCTS.md): You know what you really earn from each sale, no bill or budget surprises you, and one paused payment account never stops all income unseen. `./securax pay`
-- **2026-12-27** · [Translation engine](securax/96-ONE-PLATFORM-MANY-PRODUCTS.md): A launch text is ready in many languages in minutes, and you can judge one you cannot read. `./securax translate languages`
-- **2026-12-27** · [The heartbeat](securax/142-THE-HEARTBEAT.md): A cut connection is found and repaired before you meet it. `./securax heartbeat`
 
 Each line names what it does, in plain words, and the one command that opens it. The light is the guide's status (what the lights mean is below).
 
@@ -91,6 +91,8 @@ Each line names what it does, in plain words, and the one command that opens it.
 | 🟡 [Many machines, one SecuRAX](securax/86-MANY-NODES-AND-THE-ROAD-TO-SCALE.md) | Run it on the laptop, a VPS, a Mac mini or any cloud at once: every machine holds the same data, and any one of them can stop. Each machine is an extra, never a dependency: with every other one off, this one carries on by itself (doc 90). | `./securax nodes` |
 | 🟡 [The estate finds its own weak points](securax/91-ANY-MACHINE-CAN-CARRY-THE-ESTATE.md) | Every combination of your machines being off is checked: what still works, what slows down, what stops, and the fix for each single point of failure. A new weak point is pushed to your phone. | `./securax resilience` |
 | 🟢 [The heartbeat](securax/142-THE-HEARTBEAT.md) | Every minute each part of the estate checks that the next one answers, the way your phone asks. A part that hangs is restarted; what that does not cure is told to you once, with the likely reason. | `./securax heartbeat` |
+| 🟢 [The watchman outside](securax/142-THE-HEARTBEAT.md) | A small program that lives away from your server hears from it every two minutes. After ten minutes of silence it sends your phone one message. It cannot read your data, change the message or reach your server. | `./securax watchman` |
+| 🟡 [A lost machine comes back](securax/131-NO-SINGLE-POINT-OF-FAILURE.md) | One command on a new machine brings your data back from the locked copy kept elsewhere, with two of your three emergency codes. A machine is wiped and rebuilt this way as a rehearsal, and timed. | `./securax rebuild` |
 | 🟡 [The autopilot](securax/92-THE-AUTOPILOT.md) | The estate learns from its own failures (a postmortem draft and an alert, escalated when one keeps coming back), drills itself every night where it most needs it, and warns days before disk space, backups or the AI allowance run out. | `./securax autopilot` |
 | 🟡 [Stable and beta versions](securax/86-MANY-NODES-AND-THE-ROAD-TO-SCALE.md) | Keep the version you rely on (stable) while a new one is tried (beta), on its own address; switching is safe and never goes back. | `./securax channel` |
 

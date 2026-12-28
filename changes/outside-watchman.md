@@ -1,0 +1,1 @@
+**The server is watched from outside, and a lost one comes back in one command.** A small program elsewhere tells your phone when the server is silent for ten minutes (`./securax watchman`). `./securax rebuild` brings a new machine up with your data from the off-site copy and two emergency codes, and a rehearsal wipes a machine to prove it.

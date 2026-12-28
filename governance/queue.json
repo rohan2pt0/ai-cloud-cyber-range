@@ -15,7 +15,7 @@
       "added": "2026-12-28",
       "due": "2027-01-17",
       "state": "open",
-      "next": "The one server is the largest that is left. Today: an encrypted copy at a second provider, read back each time, and a restore test that passed on 2026-12-27. Next: time a full rebuild on an empty machine in the sandbox and publish the number; then the owner decides if a small second server (seed mode: sync, home screen, gateway) is worth its price. Seed mode and two-node sync are already proven by journeys."
+      "next": "The one server is the largest that is left. Today: an encrypted copy at a second provider, read back each time, and a restore test that passed on 2026-12-27. A full rebuild with its data on a wiped machine is rehearsed and timed on every server change (rebuild-drill.sh). Next: the owner decides if a small second server (seed mode: sync, home screen, gateway) is worth its price. Seed mode and two-node sync are already proven by journeys."
     },
     {
       "id": "no-html-in-svg",
@@ -5902,7 +5902,7 @@
       "ask": "Owner 2026-12-27: something must notice and act when the server itself is down, with nobody looking",
       "added": "2026-12-27",
       "due": "2027-01-03",
-      "state": "open",
+      "state": "done",
       "next": "strong tier: a watcher that is not on the server (a scheduled job) asks the provider whether the machine runs, restarts it once, then tells the owner's phone; its key may only restart, never delete; threat model first",
       "rre": [
         5,
