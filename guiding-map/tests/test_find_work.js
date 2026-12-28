@@ -129,5 +129,17 @@ Tally, GST returns, Excel, SAP, Bank reconciliation, Payroll`;
   const app = { id: "own:z", title: "Accounts Manager", org: "<b>Z</b>", stage: "interview", text: "Payroll and Tally daily. Payroll audits. Forecasting. <img src=x onerror=pwned=1>" }, page = w.gmSeekSheet(app, { cv });
   ok(/data-have="true"><span>\u2713 payroll/.test(page) && /data-have="false"><span>\u25cb forecasting/.test(page), "it shows what they want, and which of it you have");
   ok(/4 days/.test(page) && /would you close that/.test(page) && !/<b>Z/.test(page) && !/<img/.test(page), "it uses your own results, names the gap, and stays escaped");
+  // a job link shared from another app lands in the list; other shared text still goes to the message reader
+  { const keep = w.localStorage.getItem("gm_seek");
+    w.localStorage.setItem("gm_seek", JSON.stringify({}));
+    ok(w.gmSeekShare("Accounts Manager at Example Foods Ltd\nhttps://www.linkedin.com/jobs/view/29") === true && work().apps.length === 1 && work().apps[0].title === "Accounts Manager" && work().apps[0].org === "Example Foods Ltd" && work().apps[0].url === "https://www.linkedin.com/jobs/view/29" && work().apps[0].stage === "saved", "a shared job link becomes an application to apply: " + JSON.stringify(work().apps[0]));
+    ok(w.gmSeekShare("<img src=x onerror=window.pwned=1> hiring Accounts Lead\nhttps://board.example.com/careers/accounts-lead") === true && work().apps.length === 2 && work().apps[1].title === "Accounts Lead" && !w.pwned && !q('#sections img[src="x"]'), "a shared title stays text");
+    ok(w.gmSeekShare("Another title\nhttps://www.linkedin.com/jobs/view/29") === true && work().apps.length === 2, "the same link is not added twice");
+    ok(w.gmSeekShare("Avl Bal Rs 1,23,456.78 on 14-11 https://bank.example.com/") === false && w.gmSeekShare("http://www.linkedin.com/jobs/view/30") === false && w.gmSeekShare("https://www.linkedin.com/jobs/view/31") === true && work().apps.length === 3 && work().apps[2].title === "Shared job" && work().apps[2].org === "LinkedIn", "only a safe job link goes to the list; other shared text stays with the message reader");
+    w.goTab("work"); ok(/Accounts Manager/.test(q("#sections").textContent) && /Your applications/.test(q("#sections").textContent), "the shared job is in the list on screen");
+    w.localStorage.setItem("gm_seek", JSON.stringify({ apps: work().apps })); w.goTab("work");
+    ok(/Where are you now/.test(q("#sections").textContent) && /Your applications/.test(q("#sections").textContent), "a shared job shows even before the person says where they are");
+    ok(/gmSeekShare\(t\)/.test(src) && src.indexOf("gmSeekShare(t)") < src.indexOf("gmReadOpen(t)", src.indexOf('location.hash === "#shared"')), "the share link asks Find work first, then the message reader");
+    if (keep === null) w.localStorage.removeItem("gm_seek"); else w.localStorage.setItem("gm_seek", keep); }
   console.log("test_find_work: " + pass + " passed, " + fail + " failed"); dom.window.close(); process.exit(fail ? 1 : 0);
 })().catch((e) => { console.log("FAIL " + e.stack); process.exit(1); });

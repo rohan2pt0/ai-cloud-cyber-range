@@ -21,6 +21,7 @@ for the versioning and release policy.
 - `./securax backup status` answers, instead of making a backup in a folder called status.
 - The setup link works when the page is already open, and the Life OS's film player loads again on your own machine.
 ### Added
+- **A job link shared from any app lands in Find work.** Share a job from LinkedIn or any job site and it waits as one To-apply card with the title, employer and link; other shared text still goes to the message reader.
 - **A version that will not start gives way to the last one that did**, by itself, and an update downloads only what changed (about 1 MB instead of 7).
 - **New versions can reach devices in turn**, one in a hundred first, with one switch to hold them (`governance/rollout.json`; off until launch).
 - **Your own front door (not open to the internet yet).** One web address of your own, opened with your face, finger or device code: nothing to install, no password, and no other company in the way. Try it on your machine: `./securax door try`.
