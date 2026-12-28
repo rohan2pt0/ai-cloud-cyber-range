@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import importlib.util
 import json
 import pathlib
 import re
@@ -64,7 +65,8 @@ def plan(root: pathlib.Path = ROOT) -> dict:
     text = (root / "CHANGELOG.md").read_text("utf-8")
     cur = (root / "VERSION").read_text("utf-8").strip()
     body = sections(text).get("Unreleased", "")
-    waiting = [p.read_text("utf-8").strip() for p in sorted((root / "changes").glob("*.md"))]     # notes not folded yet are part of the next release
+    folder = root / "changes"
+    waiting = [p.read_text("utf-8").strip() for p in sorted(folder.glob("*.md"))] if folder.is_dir() else []     # notes not folded yet are part of the next release
     body = "\n".join([f"- {w}" for w in waiting if w] + [body]).strip("\n")
     try:
         nxt, kind = bump(cur, body)
@@ -85,14 +87,26 @@ def recent(text: str, keep: int = 2) -> str:
     return text[:heads[keep]] + RECENT_END + text[heads[keep]:] if len(heads) > keep else text
 
 
+def _changelog_fold(root: pathlib.Path):
+    path = root / "tools" / "changelog_fold.py"
+    if not path.exists():
+        path = ROOT / "tools" / "changelog_fold.py"
+    spec = importlib.util.spec_from_file_location("securax_changelog_fold_release", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def cut(root: pathlib.Path = ROOT, date: str | None = None, refresh: bool = True) -> str:
     """Move [Unreleased] under the next version and bump VERSION. Returns the new version."""
+    changelog_fold = _changelog_fold(root)
+    problems = changelog_fold.fragment_problems(root)
+    if problems:
+        raise SystemExit(f"release: {problems[0]}")
     p = plan(root)
     if not p["next"]:
         raise SystemExit("release: nothing under [Unreleased], so there is nothing to release.")
     date = date or dt.date.today().isoformat()
-    sys.path.insert(0, str(ROOT / "tools"))
-    import changelog_fold
     changelog_fold.fold(root)
     cl = root / "CHANGELOG.md"
     text = cl.read_text("utf-8")

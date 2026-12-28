@@ -67,6 +67,11 @@ Every user-visible change is recorded in [`CHANGELOG.md`](../../CHANGELOG.md) un
 as part of its PR, in [Keep a Changelog](https://keepachangelog.com) format
 (Added / Changed / Deprecated / Removed / Fixed / Security).
 
+A user-visible change can add a one-line `changes/<branch>.md` fragment instead of editing `CHANGELOG.md`
+directly. At the release cut, `tools/changelog_fold.py` folds waiting fragments into the top of **[Unreleased]**
+in file-name order. Empty or multi-line fragments are refused. Fitness `changelog-fragments` reports how many
+fragments wait and fails invalid ones.
+
 ## Cutting a release
 
 **Small and often, cut by an agent.** Well-run open projects publish small releases every week or two, each with its own

@@ -710,8 +710,10 @@
       "ask": "Outcome (queue changelog-fragments, slice 1): parallel pull requests stop clashing on CHANGELOG.md; each change adds its own one-line file under changes/ and a tool folds them in",
       "added": "2026-11-24",
       "due": "2026-12-12",
-      "state": "open",
+      "state": "done",
       "next": "slice 1 done (tools/changelog_fold.py, lifecycle/tests/test_changelog_fragments.py, the AGENTS.md line): changes/<branch>.md folds into the top of [Unreleased] in file-name order, an empty or multi-line fragment is refused. Next, slice 2 runs the fold in the release cut and teaches fitness to count fragments",
+      "done": "2026-12-28",
+      "result": "The release cut folds waiting changelog fragments into CHANGELOG.md and refuses empty or multi-line ones; fitness `changelog-fragments` counts waiting fragments and fails invalid ones.",
       "rre": [
         2,
         3,

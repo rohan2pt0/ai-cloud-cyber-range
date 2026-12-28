@@ -67,6 +67,19 @@ def test_an_empty_fragment_is_refused(tmp_path):
     assert (r / "CHANGELOG.md").read_text() == before and (r / "changes" / "a.md").exists()
 
 
+def test_fragment_problems_accepts_one_line_and_flags_empty_and_multiline(tmp_path):
+    good_dir = tmp_path / "good"
+    good_dir.mkdir()
+    good = repo(good_dir, {"good.md": "one change\n"})
+    assert cf.fragment_problems(good) == []
+    bad = tmp_path / "bad"
+    bad.mkdir()
+    r = repo(bad, {"empty.md": " \n", "multi.md": "one line\ntwo lines\n"})
+    probs = cf.fragment_problems(r)
+    assert any("empty.md" in p and "empty" in p for p in probs)
+    assert any("multi.md" in p and "one line" in p for p in probs)
+
+
 def test_the_command_folds_and_reports_a_refusal(tmp_path, capsys):
     r = repo(tmp_path, {"a.md": "one change\n"})
     assert cf.main([str(r)]) == 0

@@ -265,7 +265,12 @@ def relevant_tests(path: str, root: pathlib.Path = ROOT) -> list[str]:
                 hits.append(str(t.relative_to(root)))
         except OSError:
             pass
-    return PYTEST + sorted(hits)[:6] if hits else PYTEST
+    # The module's own test file first: a change to fitness.py must run test_fitness.py, not the six files that merely
+    # mention "fitness" in a comment (they sort first alphabetically and crowd the real test out of the cap).
+    own = f"test_{stem}.py"
+    hits = sorted(hits)
+    hits.sort(key=lambda h: pathlib.Path(h).name != own)
+    return PYTEST + hits[:6] if hits else PYTEST
 
 
 # ───────────────────────────────────────── fail-to-pass ─────────────────────────────────────────

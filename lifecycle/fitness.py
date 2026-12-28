@@ -14,6 +14,7 @@ So each promise is a check with a budget (lifecycle/fitness.json) that fails the
   commands-documented   every `./securax <command>` appears in the docs (RATCHET: known gaps listed, new ones fail)
   config-clean          no brand value (brand.env) or hosting vendor is hardwired in code; both config files are valid
   release-gates         the launch gates (governance/release-gates.json) are probes that exist or dated attests; none fails unrecorded
+  changelog-fragments   every waiting changes/*.md note is one line, so the release cut never stalls; counts what waits
 
     ./securax fitness [--json]          ./securax fitness --update-baseline   (a deliberate, reviewed act)
 Standard library only (plus the gateway's own deps for the app-level checks).
@@ -806,6 +807,24 @@ def check_release_gates() -> dict:
             "note": "; ".join(probs)[:200] if probs else f"{len(rows)} launch gates, {len(rows) - left} pass, {left} recorded with a fix and a date"}
 
 
+def check_changelog_fragments(root: pathlib.Path = ROOT) -> dict:
+    """Every waiting changes/*.md fragment is one line, so the release cut never stalls; the count shows what waits."""
+    import importlib.util
+    root = pathlib.Path(root)
+    tool = root / "tools" / "changelog_fold.py"
+    if not tool.exists():
+        tool = ROOT / "tools" / "changelog_fold.py"
+    spec = importlib.util.spec_from_file_location("securax_changelog_fold_fitness", tool)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    folder = root / "changes"
+    files = sorted(folder.glob("*.md"), key=lambda p: p.name) if folder.is_dir() else []
+    problems = mod.fragment_problems(root)
+    note = (f"{len(files)} waiting fragment(s); " + "; ".join(problems))[:200] if problems else \
+           (f"{len(files)} waiting fragment(s), each one line" if files else "no waiting fragments")
+    return {"name": "changelog-fragments", "value": len(problems), "budget": 0, "unit": "problems", "ok": not problems, "note": note}
+
+
 def run_all(only_fast: bool = False) -> list[dict]:
     c, base = cfg()["budgets"], baseline()
     res = [check_rails_latency(c["rails_worst_case_ms"]), check_rails_memory(c["rails_import_rss_mb"]), check_runtime_deps(c["gateway_runtime_deps"])]
@@ -813,6 +832,7 @@ def run_all(only_fast: bool = False) -> list[dict]:
         res += check_gateway(c["gateway_cold_start_s"], c["gateway_rss_mb"])
         res += check_first_block(c["first_block_s"], c["block_latency_p95_ms"])
     res += [check_supply_chain(base), check_commands_documented(base), check_ccsp_map(), check_regulatory_maps(), check_impact_map(), check_claims(), check_config_clean(), check_readme_current(), check_private_names(), check_commands_in_help(), check_features_current(), check_continuity_declared(), check_spof_ratchet(c.get("spof_accepted_baseline", 1)), check_resilience_grounded(), check_outcomes_declared(), check_enterprise_declared(), check_evolution_declared(c.get("evolution_declared_baseline", 4)), check_signin_declared(c.get("separate_logins_baseline", 4)), check_reach_declared(c.get("reach_queued_baseline", 4)), check_owner_rules(), check_threat_modelled(c.get("threat_models_baseline", 2)), check_release_gates(), check_no_raw_addresses(), check_glass_and_clarity(c.get("glass_unfenced_baseline", 0))]
+    res.append(check_changelog_fragments())
     return res
 
 

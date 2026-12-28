@@ -168,6 +168,14 @@ def test_relevant_tests_finds_tests_by_module_name_and_skips_vendored_trees(repo
     assert fg.relevant_tests("unrelated_module.py", repo) == fg.PYTEST      # nothing mentions it: run everything rather than nothing
 
 
+def test_relevant_tests_prefers_the_modules_own_test_file(repo):
+    (repo / "calc2.py").write_text("def y():\n    return 2\n")
+    (repo / "tests" / "test_a_mention.py").write_text("import calc2\n")     # mentions the module, sorts first alphabetically
+    (repo / "tests" / "test_calc2.py").write_text("import calc2\n\ndef test_y():\n    assert calc2.y() == 2\n")
+    cmd = fg.relevant_tests("calc2.py", repo)
+    assert cmd[len(fg.PYTEST):][0] == "tests/test_calc2.py"
+
+
 def test_mutation_never_leaves_stale_bytecode_of_a_mutant_behind(repo):
     """A mutant and the original of the same size written in the same second share a .pyc stamp: the restored source would run the MUTANT's bytecode."""
     (repo / "tests" / "test_f.py").write_text("import calc\n\ndef test_f():\n    assert calc.f(5) is True and calc.f(4) is False\n")
