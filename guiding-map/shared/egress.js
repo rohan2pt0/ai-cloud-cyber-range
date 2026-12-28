@@ -19,7 +19,8 @@
   function blank() { return raw("sovP") === null && raw("gm_sync_cfg") === null; }   // a new device: nothing to protect yet, and it may still be told of any machine
   function allowed() {
     var w = get("gm_wind"), s = get("gm_sync_cfg") || {}, p = get("gm_push_cfg") || {}, doors = get("securax-door-v1"), list = HERE.slice();
-    [s.url, get("gm_ask_gw"), p.url].concat(Array.isArray(doors) ? doors.map(function (d) { return d && (d.url || d.u || d); }) : []).forEach(function (u) { if (u && typeof u === "string") list = list.concat(own(u)); });
+    var kits = []; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^osk:[^~]*~sync$/.test(k)) kits.push((get(k) || {}).url); } } catch (e) { /* none */ }   // a kit app (Vantage) with a pairing of its own
+    [s.url, get("gm_ask_gw"), p.url].concat(kits, Array.isArray(doors) ? doors.map(function (d) { return d && (d.url || d.u || d); }) : []).forEach(function (u) { if (u && typeof u === "string") list = list.concat(own(u)); });
     if (!get("gm_sealed")) {
       list = list.concat(OUT.work); if (w && w.ok) list = list.concat(OUT.weather);
       if (get("gm_ms_cfg") || get("gm_sync_od")) list = list.concat(OUT.onedrive);

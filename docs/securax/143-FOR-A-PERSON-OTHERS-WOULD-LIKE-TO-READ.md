@@ -26,7 +26,7 @@ own life: health, money, family, plans. It is not certified for official use, an
 ## What it does not do yet
 
 - **Your own server can read what you sync to it.** Sealing it so that the server cannot is the next step (queue `estate-sync-at-rest`).
-- **The other pages at the same address**, such as the Command Center, do not have the narrower rule yet (queue `egress-every-page`).
+- **The Command Center** and the plain pages at the same address do not have the narrower rule yet (queue `egress-every-page`).
 - **A phone that is already taken over** shows a thief what it shows you. Keep it updated, and use its strongest setting: Lockdown Mode on an
   iPhone, Advanced Protection on Android.
 - **Other questions in Chat** may go to the cloud model you chose. Choose the local one there for anything private.
