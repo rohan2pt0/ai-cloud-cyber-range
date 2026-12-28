@@ -74,8 +74,10 @@ def test_on_a_home_screen_it_opens_where_it_came_from(way):
 
 
 def test_the_way_in_is_a_file_nobody_else_can_walk_to(way, monkeypatch):
-    assert os.stat(way[1].sock.parent).st_mode & 0o777 == 0o711                # opened by name only, and it lives inside the private vault folder
-    assert media.SOCK.relative_to(ROOT).parts[0] == "vault"
+    assert os.stat(way[1].sock.parent).st_mode & 0o777 == 0o711                # opened by name only, and it lives in the owner's own folder
+    import front_door
+    assert media.SOCK.parent == front_door.THEATRE and pathlib.Path.home() in media.SOCK.parents
+    assert ROOT / "vault" not in media.SOCK.parents                            # a backup copies the vault whole, and cannot copy such a file
     compose = (ROOT / "local/compose/docker-compose.yml").read_text("utf-8")
     users = [x for x in re.findall(r"^\s+- (.*door-theatre.*)$", compose, re.M)]
     assert len(users) == 1 and "/run/theatre:ro" in users[0]                   # one container has it: the front door's web server

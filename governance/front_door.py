@@ -32,7 +32,7 @@ from governance import online, synclink  # noqa: E402
 
 COMPOSE = ROOT / "local" / "compose"
 TLS = ROOT / "vault" / "door-tls"
-THEATRE = ROOT / "vault" / "door-theatre"
+THEATRE = pathlib.Path.home() / ".securax" / "door-theatre"           # the same folder as governance/media.py (SOCK)
 PORT = "9445"
 ENVF = COMPOSE / ".env"
 SOON = 10           # days: a door that renews itself never gets this close, whatever the certificate's length (90, 64 or 45 days)
@@ -132,7 +132,7 @@ def certificate_check() -> str:
 
 def compose(*args: str, quiet: bool = False) -> int:
     try:
-        return subprocess.run(["docker", "compose", "--profile", "door", *args], cwd=COMPOSE, env={**os.environ, **(own() or TRY)},
+        return subprocess.run(["docker", "compose", "--profile", "door", *args], cwd=COMPOSE, env={**os.environ, **(own() or TRY), "DOOR_THEATRE_DIR": str(THEATRE)},
                               capture_output=quiet).returncode
     except FileNotFoundError:
         print("Docker is not on this machine, so the door cannot start here.")

@@ -41,7 +41,8 @@ import online  # noqa: E402
 PORT = 8138
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = ROOT / "guiding-map" / "theatre"
-SOCK = ROOT / "vault" / "door-theatre" / "door.sock"    # the front door's own way in: a file on this machine, never a port
+# The front door's own way in: a file on this machine, never a port. Outside the vault: a backup copies that folder whole, and cannot copy this.
+SOCK = pathlib.Path.home() / ".securax" / "door-theatre" / "door.sock"
 SPARE = 10 << 30                                       # never fill the disk the estate lives on
 PIECE = 16 << 20                                       # one part of an upload; a dropped line loses at most this much
 BIN_DAYS = 30
@@ -631,7 +632,7 @@ def door_server(handler, sock: pathlib.Path | None = None) -> DoorServer | None:
         sock.parent.chmod(0o711)
         sock.unlink(missing_ok=True)
         s = DoorServer(str(sock), handler)
-        sock.chmod(0o666)                               # the web server in its container is another user; no other person's account reaches into vault/
+        sock.chmod(0o666)                               # the web server in its container is another user; no other person's account reaches into this home
         return s
     except (OSError, AttributeError, TypeError):
         return None

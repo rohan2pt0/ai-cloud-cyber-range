@@ -491,7 +491,7 @@ services:
       - ./door-edge/40-own-certificate.sh:/docker-entrypoint.d/40-own-certificate.sh:ro
       - doorcertificate:/var/lib/door-certificate
       - ${DOOR_TLS_DIR:-../../vault/door-tls}:/etc/door:ro
-      - ${DOOR_THEATRE_DIR:-../../vault/door-theatre}:/run/theatre:ro     # one file: the way to the Theatre, for a device already let in
+      - ${DOOR_THEATRE_DIR:-${HOME:-/tmp}/.securax/door-theatre}:/run/theatre:ro     # one file: the way to the Theatre, for a device already let in
     ports:
       - "127.0.0.1:9445:9445"                      # this machine only, and no setting changes that: opening it is a change to this file
     depends_on: [front-door]
