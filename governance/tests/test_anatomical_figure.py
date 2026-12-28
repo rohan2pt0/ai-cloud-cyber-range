@@ -1,11 +1,10 @@
 """The anatomical figure (owner 2026-12-28: "a sports physician must recognise the detail"): checked on the shipped file itself, not on the code that made it.
 The numbers a clinician would check, the names of every muscle, the evidence behind every claim about effort, and the credit the licence asks for."""
 import json
+import math
 import re
 import struct
 from pathlib import Path
-
-import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 GLB = (ROOT / "guiding-map/moves/3d/figure.glb").read_bytes()
@@ -15,12 +14,12 @@ X = DOC["extras"]
 
 
 def read(i):
+    """One list of the file, as rows of numbers."""
     a = DOC["accessors"][i]
     v = DOC["bufferViews"][a["bufferView"]]
-    t, w = {5120: "i1", 5121: "u1", 5122: "<i2", 5125: "<u4", 5126: "<f4"}[a["componentType"]], {"SCALAR": 1, "VEC3": 3, "VEC4": 4, "MAT4": 16}[a["type"]]
-    step = v.get("byteStride", np.dtype(t).itemsize * w)
-    raw = np.frombuffer(BIN[v["byteOffset"] : v["byteOffset"] + v["byteLength"]], "u1").reshape(-1, step)[:, : np.dtype(t).itemsize * w]
-    return np.frombuffer(raw.tobytes(), t).reshape(a["count"], w)
+    row = struct.Struct("<" + str({"SCALAR": 1, "VEC3": 3, "VEC4": 4, "MAT4": 16}[a["type"]]) + {5120: "b", 5121: "B", 5122: "h", 5125: "I", 5126: "f"}[a["componentType"]])
+    step = v.get("byteStride", row.size)
+    return [row.unpack_from(BIN, v["byteOffset"] + k * step) for k in range(a["count"])]
 
 
 def test_one_file_all_moves_and_light_enough_for_a_phone():
@@ -40,7 +39,7 @@ def test_every_muscle_is_named_as_a_clinician_names_it():
     assert {"pec_clav", "pec_stern", "delt_ant", "delt_mid", "delt_post", "trap_up", "trap_mid", "trap_low", "triceps_long", "triceps_lat", "triceps_med", "biceps_long", "biceps_short",
             "vast_lat", "vast_med", "vast_int", "rectus_fem", "bf_long", "bf_short", "gastroc_med", "gastroc_lat", "supraspinatus", "infraspinatus", "teres_minor", "subscapularis"} <= set(m)
     pieces = read(DOC["meshes"][0]["primitives"][0]["attributes"]["_PIECE"])
-    drawn = set(pieces[pieces[:, 1] == 0][:, 0].tolist())
+    drawn = {p[0] for p in pieces if p[1] == 0}
     assert drawn == set(range(len(m))), "every muscle in the list is there to be touched"
 
 
@@ -62,7 +61,7 @@ def test_both_sides_are_true_mirrors_and_every_vertex_is_held():
     names = [n["name"] for n in DOC["nodes"]]
     assert all(sw[sw[i]] == i for i in range(len(sw))) and all(names[i].replace("right", "left") == names[j].replace("right", "left") for i, j in enumerate(sw))
     w = read(DOC["meshes"][0]["primitives"][0]["attributes"]["WEIGHTS_0"])
-    assert (w.astype(int).sum(1) == 255).all()
+    assert all(sum(x) == 255 for x in w)
 
 
 def test_no_move_jumps():
@@ -71,11 +70,11 @@ def test_no_move_jumps():
             if c["target"]["path"] != "rotation":
                 continue
             s = a["samplers"][c["sampler"]]
-            q = read(s["output"]).astype(float) / 32767
-            if len(q) > 1:
-                t = read(s["input"])[:, 0]
-                step = np.degrees(2 * np.arccos(np.clip(np.abs((q[1:] * q[:-1]).sum(1)), 0, 1))) / np.diff(t)
-                assert step.max() < 190, (a["name"], DOC["nodes"][c["target"]["node"]]["name"], step.max())
+            q, t = read(s["output"]), [x[0] for x in read(s["input"])]
+            for k in range(1, len(q)):
+                dot = min(1.0, abs(sum(m * n for m, n in zip(q[k], q[k - 1], strict=True))) / math.hypot(*q[k]) / math.hypot(*q[k - 1]))
+                speed = math.degrees(2 * math.acos(dot)) / (t[k] - t[k - 1])
+                assert speed < 190, (a["name"], DOC["nodes"][c["target"]["node"]]["name"], speed)
 
 
 def test_a_number_about_effort_always_has_its_study():
