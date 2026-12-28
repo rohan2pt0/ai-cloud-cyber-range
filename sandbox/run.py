@@ -1805,6 +1805,16 @@ def j_webui(sb: H.Sandbox, c: Checks):
             got = False
         H.shot(page, "open_webui_chat")
         c.ok(got, "typing in the browser and pressing Enter shows the answer", (page.inner_text("body") or "")[-300:])
+    # The Chat app may rest: Ask takes its place, and nothing that was in it is lost.
+    rc, out = sb.securax("stop", "chat", timeout=180)
+    st = H.sh(["curl", "-s", "-m", "10", "-o", "/dev/null", "-w", "%{http_code}", "http://localhost:8088/_up/chat"])[1].strip()
+    c.ok(rc == 0 and not sb.wait_http(f"{H.WEBUI}/health", 3) and st.endswith("410"), "`./securax stop chat`: Chat rests, and the Command Center is told so", f"{st} {tail(out, 300)}")
+    rc, out = sb.compose("--profile", "ai", "config", "--services")
+    c.ok(rc == 0 and "open-webui" not in out.split() and "gateway" in out.split(), "no start or update touches it while it rests", tail(out, 300))
+    rc, out = sb.securax("start", "chat", timeout=900)
+    back = rc == 0 and sb.wait_http(f"{H.WEBUI}/health", 420)
+    r = sb.http("POST", f"{H.WEBUI}/api/v1/auths/signin", {"email": "sbx@example.com", "password": "sbx-pass-123"})
+    c.ok(back and r.status == 200, "`./securax start chat`: it is back, with the same account in it", f"{r.status} {tail(out, 300)}")
 
 
 @journey("ccsp_evidence", "`./securax ccsp` and the audit pack: the CCSP-aligned map verifies (no stale reference, no unproven 'covered') and `./securax evidence` ships it, checksummed.")

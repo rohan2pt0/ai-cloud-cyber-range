@@ -952,7 +952,7 @@ def health_card(data: dict) -> dict:
     pick += [m for m in ms if m["id"] in ("connections", "backup", "gateway", "disk", "services") and m not in pick]
     n = len([m for m in ms if m["status"] == "red"])
     say = {"red": f"{n} thing{'s' if n != 1 else ''} to act on", "amber": "Healthy, a few things to schedule", "green": "All clear"}.get(data["overall"], "Starting up")
-    return {"v": 1, "at": int(time.time()), "overall": data["overall"], "say": say,
+    return {"v": 1, "at": int(time.time()), "overall": data["overall"], "say": say, **({"rests": ["chat"]} if read_env().get("CHAT_PROFILE") == "resting" else {}),
             "rows": [{"label": m["label"], "status": m["status"], "value": str(m["value"])[:80], "action": m["action"][:80]} for m in pick[:8]]}
 
 

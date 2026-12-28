@@ -55,6 +55,7 @@ services:
 
   open-webui-tls:
     <<: *sidecar
+    profiles: !override ["${CHAT_PROFILE:-ai}"]
     network_mode: "service:open-webui"
     depends_on: [open-webui]
     volumes:

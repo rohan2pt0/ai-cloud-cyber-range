@@ -259,7 +259,7 @@ services:
     # model (OLLAMA_MAX_LOADED_MODELS=1 keeps CPU laptops from swapping) and reload it on every document question.
     mem_limit: ${OPENWEBUI_MEM:-1536m}
     cpus: 1.0
-    profiles: ["ai"]
+    profiles: ["${CHAT_PROFILE:-ai}"]   # `./securax stop chat` lets it rest: no start or download then, its data kept
     restart: unless-stopped
     environment:
       # Gateway speaks the OpenAI API; it forwards to LiteLLM -> Ollama/cloud.

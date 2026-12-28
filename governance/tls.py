@@ -380,12 +380,20 @@ def _upstream(svc: str, port: int, internal: bool) -> tuple[str, str]:
     return f"http://{svc}:{port}", ""
 
 
+def chat_rests() -> bool:
+    """The separate Chat app rests on purpose (`./securax stop chat`): its addresses lead to Ask inside the app."""
+    return read_env().get("CHAT_PROFILE") == "resting"
+
+
 def _probes(internal: bool) -> str:
     """Same-origin status probes for the Command Center: /_up/<name> proxies to that service and returns ITS status (502 = not running).
     A browser's cross-origin no-cors fetch cannot read a status, so a stopped service used to be shown as running."""
     out = []
     for _label, name, svc, port, _plain in ENDPOINTS:
         if name == "hub":
+            continue
+        if name == "chat" and chat_rests():
+            out.append("    location = /_up/chat { return 410; }\n")
             continue
         up, extra = _upstream(svc, port, internal)
         out.append(f"    location = /_up/{name} {{\n        set $pu {up};\n{extra}        rewrite ^ / break;\n        proxy_pass $pu;\n    }}\n")
@@ -436,6 +444,7 @@ def render_device_ports(internal: bool = False) -> str:
     down = lambda label, name: ("    location = /_down { internal; default_type text/html; add_header Cache-Control \"no-store\" always; return 502 '"  # noqa: E731
                                 + _down_page(label, name, "https://$host") + "'; }\n")
     asks = "error_page 502 503 504 /_down; "
+    talk = "    location / { return 302 https://$host/#ask; }\n" if chat_rests() else f"    set $up {chat_up};\n{chat_extra}    location / {{ {asks}proxy_pass $up; }}\n{down('Chat', 'chat')}"
     return f"""
 # Device port: the app for phones over Tailscale (tailscale serve -> https+insecure://127.0.0.1:{DEVICE_PORTS['hub']})
 server {{
@@ -450,9 +459,7 @@ server {{
     listen {DEVICE_PORTS['chat']} ssl;
     http2 on;
     server_name _;
-    set $up {chat_up};
-{chat_extra}    location / {{ {asks}proxy_pass $up; }}
-{down('Chat', 'chat')}}}
+{talk}}}
 """
 
 
@@ -485,6 +492,9 @@ server {{
     location /portal/ {{ alias /srv/portal/; index index.html; }}
 }}
 """)
+            continue
+        if name == "chat" and chat_rests():
+            out.append(f"\n# Chat rests: Ask inside the app answers instead\nserver {{\n    listen 443 ssl;\n    http2 on;\n    server_name chat.{dom};\n    location / {{ return 302 https://hub.{dom}/#ask; }}\n}}\n")
             continue
         up, extra = _upstream(svc, port, internal)
         names = f"{name}.{dom}" + (" localhost 127.0.0.1" if (internal and svc == "gateway") else "")

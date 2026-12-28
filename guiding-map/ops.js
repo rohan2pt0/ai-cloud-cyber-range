@@ -9910,6 +9910,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       SXImmersive.askRoom().then(function () { if (o.isConnected) buttons(); });
       if (only) start(); else home(); o.focus();
     };
+    try { if (/^#ask$/.test(location.hash)) setTimeout(function () { history.replaceState(null, "", location.pathname + location.search); if (typeof goTab === "function") goTab("ask"); }, 60); } catch (e) {}      // where a resting Chat leads
     try { if (/^#workout\b/.test(location.hash)) setTimeout(function () { history.replaceState(null, "", location.pathname + location.search); gmCoach(); }, 900); } catch (e) {}
   })();
 

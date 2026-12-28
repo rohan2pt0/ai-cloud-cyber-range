@@ -371,6 +371,14 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
   }
   var cockpitLink = document.getElementById("cockpitLink"); if(cockpitLink) cockpitLink.href = "portal/cockpit.html";
   var vaultLink = document.getElementById("vaultLink"); if(vaultLink) vaultLink.href = "keysafe/";   // lives on your own machine only
+  // The separate Chat app rests on purpose (./securax stop chat): its tile becomes Ask, which lives in the app and does the same work.
+  var ASK_D = "Your own AI assistant, inside the app";
+  function rests(a){
+    var d = document.querySelector('.dot[data-url="'+a.url+'"]'), el = d && d.closest("a"); if(!el) return;
+    delete APPST[a.t]; a.t = "Ask"; a.d = ASK_D; a.url = web("hub",8088)+"#ask"; el.href = a.url;
+    el.innerHTML = '<div class="t"><span class="dot starting" data-url="'+a.url+'"></span>'+icon(a.i)+' '+a.t+'</div><div class="d">'+a.d+'</div>';
+    paint(a, true);                                         // the page that just answered is the one that holds Ask
+  }
   function render(list, id){
     var box = document.getElementById(id);
     if(TS && id === "apps")box.className = "grid rows rows-g";
@@ -445,7 +453,7 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
     if(r){ var line = document.getElementById("connect"), here = !r.nodes.length; try{ here = here && !localStorage.getItem("gm_sync_cfg"); }catch(e){}
       line.hidden = !here; if(here){ document.getElementById("connectGo").href = "index.html#join"; setText("connectSay", "This device isn\u2019t connected yet. If you use SecuRAX elsewhere, bring your data and machines here."); } }
     box.textContent = "";
-    PHONE_NEEDS.forEach(function(a){ var u = p[a.part]; if(!u && a.own && !(r && r.nodes.length)) return; box.appendChild(phoneCard(u ? "a" : "div", {t:a.t, i:a.i, d:a.d, url:u}, best && u ? "" : wait)); });
+    PHONE_NEEDS.forEach(function(a){ var u = p[a.part]; if(a.part === "chat" && best && r.rests && r.rests.indexOf("chat") >= 0){ a = {t:"Ask", i:"chat", part:"chat", d:ASK_D}; u = "index.html#ask"; } if(!u && a.own && !(r && r.nodes.length)) return; box.appendChild(phoneCard(u ? "a" : "div", {t:a.t, i:a.i, d:a.d, url:u}, best && u ? "" : wait)); });
     if(!best && r && !mineUp) return;
     mineUp = !!best;
     if(!best) phoneWords(); else { setText("postureText", best.name + " is up"); setText("postureSub", "Chat and the live health check open from it. Everything else opens from this device."); }
@@ -497,6 +505,7 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
         // means this address has no estate at all -- a static host -- so tell the truth instead of showing dead doors.
         fetch("/_up/"+PROBE[a.t],{cache:"no-store"}).then(function(r){
           if(r.status === 404){ enterPhone(); return; }
+          if(r.status === 410){ rests(a); return; }
           paint(a, r.status<500);
         }).catch(function(){paint(a,false);});
       } else if(sameOrigin(a.url)){

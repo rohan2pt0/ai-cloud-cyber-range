@@ -203,7 +203,8 @@
    "where": "queue in-browser-model-research",
    "covers": [
     "compose:open-webui",
-    "hub:Chat"
+    "hub:Chat",
+    "hub:Ask"
    ]
   },
   {
