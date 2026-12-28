@@ -33,6 +33,9 @@ for the versioning and release policy.
 ### Changed
 - Changelog fragments are folded during the release cut, and fitness `changelog-fragments` counts waiting fragments and fails invalid ones.
 
+### Changed
+- **The docs chrome wears the same type and colour tokens as the pages.** Navigation, search, tabs and footer take the shared sans, the site name takes the serif, cards and hero read the shared colour tokens in both themes, and the one primary action is a 44 px target. `governance/tests/test_docs_look.py` holds it.
+
 ## [0.5.0] - 2026-12-27
 ### Added
 - **The estate repairs its own connections.** Every minute each part checks the next the way your phone asks, and a part that hangs is restarted.

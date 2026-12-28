@@ -4631,8 +4631,9 @@
       "ask": "Owner 2026-12-03: bring the docs pages onto the apps' premium look: shared tokens and type, a calm home with one promise and one action, phone and dark mode",
       "added": "2026-12-03",
       "due": "2026-12-10",
-      "state": "open",
-      "next": "Slice 1 (docs home hero + tokens in docs/stylesheets/premium.css, test_docs_look.py) is with the open models via delegate_here.sh; review its autobuild/ branch, then slice 2 restyles page bodies"
+      "state": "done",
+      "done": "2026-12-28",
+      "next": "Done: the home opens on one hero of one promise, one sentence and one Get started action; every page body reads calmly on a phone in both themes; and the docs chrome, cards and hero take the shared type and colour tokens with a 44 px primary action. test_docs_look holds it."
     },
     {
       "id": "mark-diamond-everywhere",
