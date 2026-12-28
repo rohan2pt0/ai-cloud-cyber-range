@@ -1,0 +1,1 @@
+The Theatre opens through your own front door, with no private network needed, and no button of any page ends on "This site can't be reached": it asks first, takes the other way by itself, or says plainly what to do (guiding-map/shared/way.js, test_way).

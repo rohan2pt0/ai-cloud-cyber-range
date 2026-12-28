@@ -102,6 +102,7 @@ def walk(browser, url: str, first_link: str, shot=None) -> list[tuple[bool, str,
     until(lambda: owner.page.evaluate("() => !!window.gmSyncInit"), 45)
     say(owner.reads("gm_fake_door_back", "written on the tablet"), "and the other way round")
     say({pad.fetch(p) for p in ("/keys", "/vault/", "/studio/", "/_machines.json", "/watch/")} == {404}, "the vault, the keys, the code editor and the private lists never open here")
+    say(pad.fetch("/theatre/") in (200, 503) and stranger.fetch("/theatre/") == 401, "the Theatre answers a device let in, with no private network, and nobody else")
     owner.page.goto(url + "/door/")
     owner.page.wait_for_selector("#devices li")
     if shot:

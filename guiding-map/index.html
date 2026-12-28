@@ -539,6 +539,72 @@ window.gmSwSay = function (type) { var made = document.querySelector('meta[name=
   window.SXEgress = { allowed: allowed, shut: shut, now: function () { return now; }, blank: blank };
   shut();
 })();
+/* The way to a person's own pages from the device in their hand (owner 2026-12-29: "Theatre doesn't work without tailscale"). One file, in
+   every page that links to a machine. A page of theirs may live behind their front door, on their private network, or both; which one opens
+   depends on this device, now. So no button ever leads to a browser's "This site can't be reached": it asks first, takes the other way by
+   itself where there is one, and else says in plain words what is missing and what to do. */
+(function () {
+  "use strict";
+  if (window.SXWay) return;
+  var NET = /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net(:\d+)?$/i, PLAIN = /^https:\/\/([a-z0-9-]+\.)+[a-z]{2,63}$/i, WAIT = 2500, answered = {};
+  function told() {   // the front door's address: the app writes it down when it is opened there, and the person's sync carries it
+    try { var f = JSON.parse(localStorage.getItem("gm_front_door")); return typeof f === "string" && PLAIN.test(f) && !NET.test(f) ? f : ""; } catch (e) { return ""; }
+  }
+  function atDoor() { return location.protocol === "https:" && (/(^|; )sx_door=1(;|$)/.test(document.cookie) || told() === location.origin); }
+  function front() { return atDoor() ? location.origin : told(); }
+  function url(u) { try { return new URL(u, location.href); } catch (e) { return null; } }
+  function far(u) { var x = url(u); return !!x && NET.test(x.origin) && x.origin !== location.origin && !NET.test(location.origin.replace(/:\d+$/, "")); }
+  // The same page through the front door, or "" for what never opens there (the vault and the keys).
+  function other(u) {
+    var f = front(), x = url(u); if (!f || !x) return "";
+    if (x.port === "10000") return f + "/index.html#ask";
+    if (/^\/watch(\/|$)/.test(x.pathname)) return f + "/theatre/" + x.hash;
+    return x.pathname === "/" || /^\/((hub|index)\.html|portal\/.*)$/.test(x.pathname) ? f + x.pathname + x.hash : "";
+  }
+  function up(u) {   // does it answer this device? Nothing is read: an answer of any kind is a yes
+    var o = url(u).origin;
+    if (answered[o] > Date.now() - 120000) return Promise.resolve(true);
+    if (typeof fetch !== "function") return Promise.resolve(true);
+    return new Promise(function (done) {
+      setTimeout(function () { done(false); }, WAIT);
+      try { fetch(o + "/_door.json?t=" + Date.now(), { mode: "no-cors", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" }).then(function () { answered[o] = Date.now(); done(true); }, function () { done(false); }); } catch (e) { done(false); }
+    });
+  }
+  var box = null;
+  function shut() { if (!box) return; var b = box; box = null; try { b.close(); } catch (e) { /* never opened */ } b.remove(); }
+  function el(tag, text, css) { var e = document.createElement(tag); if (text) e.textContent = text; e.style.cssText = css || ""; return e; }
+  function sheet(title, words, acts) {
+    shut(); var b = box = el("dialog", "", "box-sizing:border-box;width:min(420px,calc(100vw - 32px));margin:auto;border:0;border-radius:24px;padding:24px;background:Canvas;color:CanvasText;color-scheme:light dark;font:17px/1.5 system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35)");
+    b.className = "sx-way"; b.setAttribute("aria-labelledby", "sxWayT");
+    var h = el("h2", title, "font-size:21px;line-height:1.3;margin:0 0 8px;color:inherit"); h.id = "sxWayT"; b.appendChild(h);
+    b.appendChild(el("p", words, "margin:0 0 16px;color:inherit"));
+    acts.concat([["Close", shut]]).forEach(function (a, i) {
+      var t = el("button", a[0], "display:block;width:100%;min-height:48px;margin:8px 0 0;border-radius:999px;font:600 16px/1.2 inherit;font-family:inherit;cursor:pointer;" + (i || acts.length < 1 ? "border:1px solid currentColor;background:none;color:inherit" : "border:0;background:#0b57d0;color:#fff"));
+      t.type = "button"; t.addEventListener("click", a[1]); b.appendChild(t); });
+    b.addEventListener("click", function (e) { if (e.target === b) shut(); }); b.addEventListener("cancel", function (e) { e.preventDefault(); shut(); });
+    document.body.appendChild(b); if (b.showModal) b.showModal(); else b.setAttribute("open", "");
+  }
+  function go(u, leave) {
+    leave = leave || function (x) { location.href = x; };
+    if (!far(u)) return leave(u);
+    var slow = setTimeout(function () { sheet("Opening\u2026", "Finding your machine.", []); }, 500), alt = other(u), one = /^\/watch(\/|$)/.test(url(u).pathname) || url(u).port === "10000";
+    return up(u).then(function (yes) {
+      clearTimeout(slow); shut();
+      if (yes) return leave(u);
+      if (alt && one) return leave(alt);                     // the same thing by the other way: nothing to ask
+      var acts = [["Try again", function () { shut(); go(u, leave); }], ["Open it anyway", function () { shut(); leave(u); }]];
+      if (alt) acts.unshift(["Open through your front door", function () { shut(); leave(alt); }]);
+      sheet("Your machine did not answer", "This page opens on your private network only. Switch on Tailscale on this device, and check that the machine is on.", acts);
+    });
+  }
+  // Every link on the page goes the same way, whoever wrote it.
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || !far(a.href)) return;
+    e.preventDefault(); go(a.href);
+  });
+  window.SXWay = { front: front, atDoor: atDoor, other: other, far: far, go: go, shut: shut };
+})();
 /* gm:egress end */
 </script>
 <title>SecuRAX</title>
@@ -8850,6 +8916,73 @@ function fres(c, i) { var m = Math.pow(1 - c, 5); return F0[i] + (1 - F0[i]) * m
       (window.gmAfterOpen || function (f) { f(); })(function () { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else setTimeout(go, 0); });   /* not while the opening film plays (index.html) */
     }
   } catch (e) {}
+})();
+
+/* The way to a person's own pages from the device in their hand (owner 2026-12-29: "Theatre doesn't work without tailscale"). One file, in
+   every page that links to a machine. A page of theirs may live behind their front door, on their private network, or both; which one opens
+   depends on this device, now. So no button ever leads to a browser's "This site can't be reached": it asks first, takes the other way by
+   itself where there is one, and else says in plain words what is missing and what to do. */
+(function () {
+  "use strict";
+  if (window.SXWay) return;
+  var NET = /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net(:\d+)?$/i, PLAIN = /^https:\/\/([a-z0-9-]+\.)+[a-z]{2,63}$/i, WAIT = 2500, answered = {};
+  function told() {   // the front door's address: the app writes it down when it is opened there, and the person's sync carries it
+    try { var f = JSON.parse(localStorage.getItem("gm_front_door")); return typeof f === "string" && PLAIN.test(f) && !NET.test(f) ? f : ""; } catch (e) { return ""; }
+  }
+  function atDoor() { return location.protocol === "https:" && (/(^|; )sx_door=1(;|$)/.test(document.cookie) || told() === location.origin); }
+  function front() { return atDoor() ? location.origin : told(); }
+  function url(u) { try { return new URL(u, location.href); } catch (e) { return null; } }
+  function far(u) { var x = url(u); return !!x && NET.test(x.origin) && x.origin !== location.origin && !NET.test(location.origin.replace(/:\d+$/, "")); }
+  // The same page through the front door, or "" for what never opens there (the vault and the keys).
+  function other(u) {
+    var f = front(), x = url(u); if (!f || !x) return "";
+    if (x.port === "10000") return f + "/index.html#ask";
+    if (/^\/watch(\/|$)/.test(x.pathname)) return f + "/theatre/" + x.hash;
+    return x.pathname === "/" || /^\/((hub|index)\.html|portal\/.*)$/.test(x.pathname) ? f + x.pathname + x.hash : "";
+  }
+  function up(u) {   // does it answer this device? Nothing is read: an answer of any kind is a yes
+    var o = url(u).origin;
+    if (answered[o] > Date.now() - 120000) return Promise.resolve(true);
+    if (typeof fetch !== "function") return Promise.resolve(true);
+    return new Promise(function (done) {
+      setTimeout(function () { done(false); }, WAIT);
+      try { fetch(o + "/_door.json?t=" + Date.now(), { mode: "no-cors", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" }).then(function () { answered[o] = Date.now(); done(true); }, function () { done(false); }); } catch (e) { done(false); }
+    });
+  }
+  var box = null;
+  function shut() { if (!box) return; var b = box; box = null; try { b.close(); } catch (e) { /* never opened */ } b.remove(); }
+  function el(tag, text, css) { var e = document.createElement(tag); if (text) e.textContent = text; e.style.cssText = css || ""; return e; }
+  function sheet(title, words, acts) {
+    shut(); var b = box = el("dialog", "", "box-sizing:border-box;width:min(420px,calc(100vw - 32px));margin:auto;border:0;border-radius:24px;padding:24px;background:Canvas;color:CanvasText;color-scheme:light dark;font:17px/1.5 system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35)");
+    b.className = "sx-way"; b.setAttribute("aria-labelledby", "sxWayT");
+    var h = el("h2", title, "font-size:21px;line-height:1.3;margin:0 0 8px;color:inherit"); h.id = "sxWayT"; b.appendChild(h);
+    b.appendChild(el("p", words, "margin:0 0 16px;color:inherit"));
+    acts.concat([["Close", shut]]).forEach(function (a, i) {
+      var t = el("button", a[0], "display:block;width:100%;min-height:48px;margin:8px 0 0;border-radius:999px;font:600 16px/1.2 inherit;font-family:inherit;cursor:pointer;" + (i || acts.length < 1 ? "border:1px solid currentColor;background:none;color:inherit" : "border:0;background:#0b57d0;color:#fff"));
+      t.type = "button"; t.addEventListener("click", a[1]); b.appendChild(t); });
+    b.addEventListener("click", function (e) { if (e.target === b) shut(); }); b.addEventListener("cancel", function (e) { e.preventDefault(); shut(); });
+    document.body.appendChild(b); if (b.showModal) b.showModal(); else b.setAttribute("open", "");
+  }
+  function go(u, leave) {
+    leave = leave || function (x) { location.href = x; };
+    if (!far(u)) return leave(u);
+    var slow = setTimeout(function () { sheet("Opening\u2026", "Finding your machine.", []); }, 500), alt = other(u), one = /^\/watch(\/|$)/.test(url(u).pathname) || url(u).port === "10000";
+    return up(u).then(function (yes) {
+      clearTimeout(slow); shut();
+      if (yes) return leave(u);
+      if (alt && one) return leave(alt);                     // the same thing by the other way: nothing to ask
+      var acts = [["Try again", function () { shut(); go(u, leave); }], ["Open it anyway", function () { shut(); leave(u); }]];
+      if (alt) acts.unshift(["Open through your front door", function () { shut(); leave(alt); }]);
+      sheet("Your machine did not answer", "This page opens on your private network only. Switch on Tailscale on this device, and check that the machine is on.", acts);
+    });
+  }
+  // Every link on the page goes the same way, whoever wrote it.
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || !far(a.href)) return;
+    e.preventDefault(); go(a.href);
+  });
+  window.SXWay = { front: front, atDoor: atDoor, other: other, far: far, go: go, shut: shut };
 })();
 
 /* SecuRAX shared world (reuse-first, immersive-real, natures-design; owner 2026-11-23). The real-world objects every app
@@ -19330,10 +19463,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // (/v1, /healthz) and Chat is on port 10000 of the same name.
   var TS_ORIGIN = typeof location !== "undefined" && /\.ts\.net$/i.test(location.hostname);
   // A hosted copy (e.g. the phone PWA on a static host) has no laptop services: never build a *.localhost link there.
-  var HOSTED_ORIGIN = typeof location !== "undefined" && SECURE_ORIGIN && !TS_ORIGIN && location.hostname.indexOf("hub.") !== 0 && !/\.localhost$/i.test(location.hostname);
+  // Opened through the person's own front door: the gateway rides this address too, and nothing else of the machine has one.
+  var DOOR_ORIGIN = typeof location !== "undefined" && SECURE_ORIGIN && !!window.SXWay && SXWay.atDoor();
+  var HOSTED_ORIGIN = typeof location !== "undefined" && SECURE_ORIGIN && !TS_ORIGIN && !DOOR_ORIGIN && location.hostname.indexOf("hub.") !== 0 && !/\.localhost$/i.test(location.hostname);
   function estateUrl(name, plain, path) {
-    if (HOSTED_ORIGIN) return "";
-    if (TS_ORIGIN && name === "api") return location.origin + (path || "");
+    if (HOSTED_ORIGIN || (DOOR_ORIGIN && name !== "api")) return "";
+    if ((TS_ORIGIN || DOOR_ORIGIN) && name === "api") return location.origin + (path || "");
     if (TS_ORIGIN && name === "chat") return "https://" + location.hostname + ":10000" + (path || "");
     return SECURE_ORIGIN ? "https://" + name + "." + ESTATE_DOM + (path || "") : "http://localhost:" + plain + (path || "");
   }
@@ -19384,7 +19519,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<button type="button" class="gm-quiet" data-gm="gmAskShowConn">Have a SecuRAX laptop? Set up once</button>' + '</div>';
     h += askHistHTML() + '</div></details>';
     h += '<details class="sx-fold gm-ask-more" id="askConn"><summary class="sx-row"><div><b>Connection (set once)</b></div><span class="sx-val">' + SXI.chev + '</span></summary><div class="gm-ask-in">';
-    if (!HOSTED_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary>⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
+    if (!HOSTED_ORIGIN && !DOOR_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary>⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
       + 'With the estate running on your laptop (double-click START-HERE): '
       + '<a href="' + estateUrl("chat", 3000) + '" target="_blank" rel="noopener">Unified chat</a> · '
       + '<a href="' + estateUrl("docs", 3001) + '" target="_blank" rel="noopener">Private docs (RAG)</a> · '
@@ -19506,7 +19641,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmMdLite = mdLite;
   window.gmAskKeySave = function () { S_("gm_ask_key", (document.getElementById("askKeyIn").value || "").trim()); renderAll(); };
-  window.gmLeave = function (url) { location.href = url; };
+  window.gmLeave = function (url) { if (window.SXWay) SXWay.go(url); else location.href = url; };
   // The machines this device knows (command/door.js keeps the list): a server, a laptop, any node. The first opens your AI; all of them show.
   function askOwn() { var m = HOSTED_ORIGIN && !askGw() ? window.gmMachine() : ""; return m && m !== location.origin ? m : ""; }
   function askOwnName() { var m = askOwn(); try { return m ? new URL(m).hostname.split(".")[0] : ""; } catch (e) { return ""; } }
@@ -24338,9 +24473,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // The Theatre on the person's own machine (doc 139): the machine this page came from, else the first one this device was told about
   // (the Command Center's list, same site). Opened straight away, never asked first: a browser may refuse the question, not the visit.
   window.gmTheatre = function () {
+    if (window.SXWay && SXWay.atDoor()) return "/theatre/";                  // through the person's own front door: no private network needed
     if (/^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i.test(location.hostname)) return "/watch/";
+    var f = window.SXWay ? SXWay.front() : ""; if (f) return f + "/theatre/";
     var m = gmMachine(); return m ? m + "/watch/" : "";
   };
+  // The front door's own address, written down when the app is opened there and carried by the person's sync, so an app installed earlier at another
+  // address opens the Theatre with the private network off (owner 2026-12-29: "Theatre doesn't work without tailscale").
+  if (window.SXWay && SXWay.atDoor() && !location.port && G("gm_front_door", "") !== location.origin) S_("gm_front_door", location.origin);
   window.gmMachine = function () {   // "https://name.network.ts.net", the machine this device knows; "" when none
     var own = /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i, list = [], i, u;
     if (own.test(location.hostname)) return location.origin;
@@ -28746,7 +28886,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmReaderHTML = function () {
     var a = assets(), rows = [["bank", "Bank"], ["epf", "EPF"], ["nps", "NPS"], ["mf", "Funds"], ["due", "Card bills due"]].filter(function (k) { return a[k[0]]; });
     return '<div class="kc gm-reader"><b>Numbers from your messages, not guesses</b>'
-      + '<p style="max-width:64ch">Share a job link and it goes to Find work. Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to SecuRAX (Share, then SecuRAX), or paste it here. It is read on this phone and never leaves it.</p>'
+      + '<p style="max-width:56ch">Share a job link and it goes to Find work. Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to SecuRAX (Share, then SecuRAX), or paste it here. It is read on this phone and never leaves it.</p>'
       + '<textarea id="gmReadIn" rows="2" placeholder="Paste a balance or bill message"></textarea>'
       + '<button type="button" class="btn-sm" onclick="gmReadOpen(document.getElementById(\'gmReadIn\').value)">Read it</button>'
       + (rows.length ? '<ul class="gm-assets">' + rows.map(function (k) { return '<li>' + k[1] + ': <b>' + inr(a[k[0]].v) + '</b> <small>updated ' + ago(a[k[0]].at) + '</small></li>'; }).join("") + '</ul>' : '')

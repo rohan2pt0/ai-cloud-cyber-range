@@ -10324,10 +10324,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // (/v1, /healthz) and Chat is on port 10000 of the same name.
   var TS_ORIGIN = typeof location !== "undefined" && /\.ts\.net$/i.test(location.hostname);
   // A hosted copy (e.g. the phone PWA on a static host) has no laptop services: never build a *.localhost link there.
-  var HOSTED_ORIGIN = typeof location !== "undefined" && SECURE_ORIGIN && !TS_ORIGIN && location.hostname.indexOf("hub.") !== 0 && !/\.localhost$/i.test(location.hostname);
+  // Opened through the person's own front door: the gateway rides this address too, and nothing else of the machine has one.
+  var DOOR_ORIGIN = typeof location !== "undefined" && SECURE_ORIGIN && !!window.SXWay && SXWay.atDoor();
+  var HOSTED_ORIGIN = typeof location !== "undefined" && SECURE_ORIGIN && !TS_ORIGIN && !DOOR_ORIGIN && location.hostname.indexOf("hub.") !== 0 && !/\.localhost$/i.test(location.hostname);
   function estateUrl(name, plain, path) {
-    if (HOSTED_ORIGIN) return "";
-    if (TS_ORIGIN && name === "api") return location.origin + (path || "");
+    if (HOSTED_ORIGIN || (DOOR_ORIGIN && name !== "api")) return "";
+    if ((TS_ORIGIN || DOOR_ORIGIN) && name === "api") return location.origin + (path || "");
     if (TS_ORIGIN && name === "chat") return "https://" + location.hostname + ":10000" + (path || "");
     return SECURE_ORIGIN ? "https://" + name + "." + ESTATE_DOM + (path || "") : "http://localhost:" + plain + (path || "");
   }
@@ -10378,7 +10380,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<button type="button" class="gm-quiet" data-gm="gmAskShowConn">Have a SecuRAX laptop? Set up once</button>' + '</div>';
     h += askHistHTML() + '</div></details>';
     h += '<details class="sx-fold gm-ask-more" id="askConn"><summary class="sx-row"><div><b>Connection (set once)</b></div><span class="sx-val">' + SXI.chev + '</span></summary><div class="gm-ask-in">';
-    if (!HOSTED_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary>⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
+    if (!HOSTED_ORIGIN && !DOOR_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary>⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
       + 'With the estate running on your laptop (double-click START-HERE): '
       + '<a href="' + estateUrl("chat", 3000) + '" target="_blank" rel="noopener">Unified chat</a> · '
       + '<a href="' + estateUrl("docs", 3001) + '" target="_blank" rel="noopener">Private docs (RAG)</a> · '
@@ -10500,7 +10502,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmMdLite = mdLite;
   window.gmAskKeySave = function () { S_("gm_ask_key", (document.getElementById("askKeyIn").value || "").trim()); renderAll(); };
-  window.gmLeave = function (url) { location.href = url; };
+  window.gmLeave = function (url) { if (window.SXWay) SXWay.go(url); else location.href = url; };
   // The machines this device knows (command/door.js keeps the list): a server, a laptop, any node. The first opens your AI; all of them show.
   function askOwn() { var m = HOSTED_ORIGIN && !askGw() ? window.gmMachine() : ""; return m && m !== location.origin ? m : ""; }
   function askOwnName() { var m = askOwn(); try { return m ? new URL(m).hostname.split(".")[0] : ""; } catch (e) { return ""; } }
@@ -15332,9 +15334,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // The Theatre on the person's own machine (doc 139): the machine this page came from, else the first one this device was told about
   // (the Command Center's list, same site). Opened straight away, never asked first: a browser may refuse the question, not the visit.
   window.gmTheatre = function () {
+    if (window.SXWay && SXWay.atDoor()) return "/theatre/";                  // through the person's own front door: no private network needed
     if (/^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i.test(location.hostname)) return "/watch/";
+    var f = window.SXWay ? SXWay.front() : ""; if (f) return f + "/theatre/";
     var m = gmMachine(); return m ? m + "/watch/" : "";
   };
+  // The front door's own address, written down when the app is opened there and carried by the person's sync, so an app installed earlier at another
+  // address opens the Theatre with the private network off (owner 2026-12-29: "Theatre doesn't work without tailscale").
+  if (window.SXWay && SXWay.atDoor() && !location.port && G("gm_front_door", "") !== location.origin) S_("gm_front_door", location.origin);
   window.gmMachine = function () {   // "https://name.network.ts.net", the machine this device knows; "" when none
     var own = /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i, list = [], i, u;
     if (own.test(location.hostname)) return location.origin;
@@ -19740,7 +19747,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmReaderHTML = function () {
     var a = assets(), rows = [["bank", "Bank"], ["epf", "EPF"], ["nps", "NPS"], ["mf", "Funds"], ["due", "Card bills due"]].filter(function (k) { return a[k[0]]; });
     return '<div class="kc gm-reader"><b>Numbers from your messages, not guesses</b>'
-      + '<p style="max-width:64ch">Share a job link and it goes to Find work. Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to SecuRAX (Share, then SecuRAX), or paste it here. It is read on this phone and never leaves it.</p>'
+      + '<p style="max-width:56ch">Share a job link and it goes to Find work. Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to SecuRAX (Share, then SecuRAX), or paste it here. It is read on this phone and never leaves it.</p>'
       + '<textarea id="gmReadIn" rows="2" placeholder="Paste a balance or bill message"></textarea>'
       + '<button type="button" class="btn-sm" onclick="gmReadOpen(document.getElementById(\'gmReadIn\').value)">Read it</button>'
       + (rows.length ? '<ul class="gm-assets">' + rows.map(function (k) { return '<li>' + k[1] + ': <b>' + inr(a[k[0]].v) + '</b> <small>updated ' + ago(a[k[0]].at) + '</small></li>'; }).join("") + '</ul>' : '')

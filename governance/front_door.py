@@ -32,6 +32,7 @@ from governance import online, synclink  # noqa: E402
 
 COMPOSE = ROOT / "local" / "compose"
 TLS = ROOT / "vault" / "door-tls"
+THEATRE = ROOT / "vault" / "door-theatre"
 PORT = "9445"
 ENVF = COMPOSE / ".env"
 SOON = 10           # days: a door that renews itself never gets this close, whatever the certificate's length (90, 64 or 45 days)
@@ -140,6 +141,8 @@ def compose(*args: str, quiet: bool = False) -> int:
 
 def start() -> int:
     """The web server is made new each time, so a changed setting or a newer version is always the one that runs."""
+    THEATRE.mkdir(parents=True, exist_ok=True)          # made here, else Docker makes it as root and the Theatre cannot put its file in it
+    THEATRE.chmod(0o711)
     return compose("up", "-d", "--build", "front-door") or compose("up", "-d", "--no-deps", "--force-recreate", "door-edge")
 
 

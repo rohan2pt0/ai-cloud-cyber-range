@@ -6120,6 +6120,14 @@
       "due": "2027-01-17",
       "state": "open",
       "next": "incident_stale_llama_guard starts the containers before any ./securax up when it runs first in its shard, so Docker makes a folder where the router's settings file belongs and the router cannot start; the built-in retry usually hides it. Give the sandbox machine the baseline settings file from the start (setup only, no check changes)."
+    },
+    {
+      "id": "no-dead-ends-anywhere",
+      "ask": "Owner 2026-12-29: the Theatre does not work without Tailscale; make changes across SecuRAX so this kind of issue never comes back",
+      "added": "2026-12-29",
+      "due": "2026-12-29",
+      "state": "done",
+      "next": "Done: the Theatre opens through the front door; one rule (guiding-map/shared/way.js) decides which way a person's own page opens from this device, asks before it leaves and never ends on a browser error; test_way.js opens every page as each device sees it and fails on an address the door refuses or the device cannot reach."
     }
   ]
 }

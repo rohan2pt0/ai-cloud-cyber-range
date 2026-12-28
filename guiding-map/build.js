@@ -24,7 +24,10 @@ const html0 = fs.readFileSync("index.html", "utf8");
 const VAULT_TAG = '<script id="gmVaultJs">\n' + VAULT_JS + '</script>\n';
 // Where the page may send anything (shared/egress.js): the last thing in the small script that follows the opening picture, so the first paint does not wait for it, and
 // before the app itself.
-const EG_A = "/* gm:egress */\n", EG_B = "/* gm:egress end */\n", EGRESS_JS = EG_A + fs.readFileSync(require("path").join(__dirname, "shared", "egress.js"), "utf8").replace(/<\/(script)/gi, "<\\/$1") + EG_B;
+// The way to the person's own pages (shared/way.js) travels in the same block, so no page can have links to a machine and not have it.
+const WAY_JS = fs.readFileSync(require("path").join(__dirname, "shared", "way.js"), "utf8");
+fs.writeFileSync(require("path").join(__dirname, "command", "way.js"), WAY_JS);
+const EG_A = "/* gm:egress */\n", EG_B = "/* gm:egress end */\n", EGRESS_JS = EG_A + fs.readFileSync(require("path").join(__dirname, "shared", "egress.js"), "utf8").replace(/<\/(script)/gi, "<\\/$1") + WAY_JS + EG_B;
 const html1 = VAULT_RE.test(html0) ? html0.replace(VAULT_RE, () => VAULT_TAG) : html0.replace('<meta charset="UTF-8">\n', () => '<meta charset="UTF-8">\n' + VAULT_TAG);
 const SCENE_1 = html1.indexOf("</script>", html1.indexOf("<style>#gmOpen")) + 9, SCENE_END = html1.indexOf("</script>", SCENE_1), EG_AT = html1.indexOf(EG_A);
 const html = EG_AT >= 0 ? html1.slice(0, EG_AT) + EGRESS_JS + html1.slice(html1.indexOf(EG_B, EG_AT) + EG_B.length) : html1.slice(0, SCENE_END) + "\n" + EGRESS_JS + html1.slice(SCENE_END);

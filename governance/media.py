@@ -6,7 +6,8 @@
                                         add a file that is already on this machine (from a phone or a laptop, use the page's Add button)
     ./securax media serve               what `./securax up` runs in the background
 
-Open it at https://YOUR-SERVER/watch/ on any device signed in to your private network. Nothing is fetched from anywhere else: no player library,
+Open it at https://YOUR-SERVER/watch/ on any device signed in to your private network, or at /theatre/ behind your own front door (doc 140), where
+the passkey says who is asking and every device let in is the owner's. Nothing is fetched from anywhere else: no player library,
 no service, no counting. This door listens on this machine only (127.0.0.1); Tailscale brings your devices to it and says who is asking. Anyone
 signed in to your private network may watch and has their own list and their own place in each film; only the owner (the first person to open
 it) may add, change or remove. A removed title waits 30 days in the bin. The original file is kept exactly as it came; a 1080p and a 720p
@@ -24,6 +25,7 @@ import os
 import pathlib
 import re
 import shutil
+import socketserver
 import subprocess
 import sys
 import tempfile
@@ -39,6 +41,7 @@ import online  # noqa: E402
 PORT = 8138
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGES = ROOT / "guiding-map" / "theatre"
+SOCK = ROOT / "vault" / "door-theatre" / "door.sock"    # the front door's own way in: a file on this machine, never a port
 SPARE = 10 << 30                                       # never fill the disk the estate lives on
 PIECE = 16 << 20                                       # one part of an upload; a dropped line loses at most this much
 BIN_DAYS = 30
@@ -160,6 +163,13 @@ class Library:
                 p.touch(mode=0o600)
                 p.write_text(login + "\n", "utf-8")
             return hmac.compare_digest(p.read_text("utf-8").strip().encode(), login.encode())
+
+    def owner_login(self) -> str:
+        """Who a device at the front door is: the owner, by the name they first came with, so their list and places are the same either way in."""
+        try:
+            return (self.dir / "owner").read_text("utf-8").strip() or "front-door"
+        except OSError:
+            return "front-door"
 
     def _me(self, login: str) -> pathlib.Path:
         return self.dir / "people" / (hashlib.sha256(login.strip().lower().encode()).hexdigest()[:24] + ".json")
@@ -427,6 +437,13 @@ def make_server(lib: Library, port: int = PORT, name=private_name) -> ThreadingH
 
         def _who(self) -> str:
             """The signed-in person, or "" (and a plain refusal is sent). Tailscale names the person; nothing else can reach this door."""
+            if getattr(self.server, "front_door", False):       # only the front door's web server can open that file, and only after a passkey
+                host = self.headers.get("Host", "").lower()
+                if self.command not in ("GET", "HEAD") and (not host or self.headers.get("Origin", "").lower() != f"https://{host}"):
+                    self.close_connection = True
+                    self._json(403, {"error": "That did not come from this page."})
+                    return ""
+                return lib.owner_login()
             host, own = self.headers.get("Host", "").lower(), name()
             login = self.headers.get("Tailscale-User-Login", "").strip()
             origin = self.headers.get("Origin", "")
@@ -515,6 +532,10 @@ def make_server(lib: Library, port: int = PORT, name=private_name) -> ThreadingH
                 return self._file(f, "private, max-age=86400", save)
             page = "index.html" if path == "/watch/" else path[7:] if path.startswith("/watch/") else ""
             if re.fullmatch(r"[a-z0-9-]+\.(html|js|css|svg|webmanifest|png|woff2)", page) and (PAGES / page).is_file():
+                if page.endswith(".webmanifest") and getattr(self.server, "front_door", False):     # added to a home screen, it opens where it came from
+                    b = (PAGES / page).read_bytes().replace(b'"/watch/"', b'"/theatre/"')
+                    self._head(200, TYPES[".webmanifest"], len(b))
+                    return self.wfile.write(b) if self.command != "HEAD" else None
                 return self._file(PAGES / page)
             self._json(404, {"error": "Not here."})
 
@@ -586,7 +607,34 @@ def make_server(lib: Library, port: int = PORT, name=private_name) -> ThreadingH
     class Server(ThreadingHTTPServer):
         daemon_threads = True
         request_queue_size = 64
-    return Server(("127.0.0.1", port), Door)
+    s = Server(("127.0.0.1", port), Door)
+    s.handler = Door
+    return s
+
+
+class DoorServer(socketserver.ThreadingMixIn, socketserver.UnixStreamServer if hasattr(socketserver, "UnixStreamServer") else object):
+    """The same Theatre for the front door, over a file instead of a port. The folder is the only thing the door's web server is given of this machine."""
+    daemon_threads = True
+    request_queue_size = 64
+    front_door = True
+
+    def get_request(self):
+        c, _ = super().get_request()
+        return c, ("front-door", 0)
+
+
+def door_server(handler, sock: pathlib.Path | None = None) -> DoorServer | None:
+    """None where such a file cannot be made (Windows, a very long path): the Theatre then opens over the private network only."""
+    sock = sock or SOCK
+    try:
+        sock.parent.mkdir(parents=True, exist_ok=True)
+        sock.parent.chmod(0o711)
+        sock.unlink(missing_ok=True)
+        s = DoorServer(str(sock), handler)
+        sock.chmod(0o666)                               # the web server in its container is another user; no other person's account reaches into vault/
+        return s
+    except (OSError, AttributeError, TypeError):
+        return None
 
 
 def main(argv: list[str]) -> int:
@@ -601,7 +649,10 @@ def main(argv: list[str]) -> int:
         lib.tidy()
         for t in lib.titles():                              # a restart in the middle of a copy: pick it up again
             (FILMS if t.get("kind") == "film" else QUICK).submit(lib.prepare, t["id"])
-        make_server(lib).serve_forever()
+        s = make_server(lib)
+        if d := door_server(s.handler):
+            threading.Thread(target=d.serve_forever, daemon=True).start()
+        s.serve_forever()
     if a.do == "add":
         f = pathlib.Path(a.file or "").expanduser()
         if not a.file or not f.is_file():

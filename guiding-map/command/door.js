@@ -113,7 +113,9 @@
       return best ? ask(best, "_health.json").then(function (j) { if (j && j.v === 1) { write(LAST, { name: best.name, h: j }); r.rests = Array.isArray(j.rests) ? j.rests : []; } return r; }) : r;
     });
   }
-  window.SXMachines = { find: find, parts: L.parts, last: function () { return L.cleanHealth(read(LAST, null)); } };
+  // Where a machine's pages open from here: through the person's own front door when there is one, else on the private network (shared/way.js).
+  function parts(n) { return L.parts(n, window.SXWay ? window.SXWay.front() : "", window.SXWay && window.SXWay.atDoor()); }
+  window.SXMachines = { find: find, parts: parts, last: function () { return L.cleanHealth(read(LAST, null)); } };
   if (!$("import")) return;                                    // another page is using the finder: the rest draws this page only
 
   function checkAll() {
@@ -172,7 +174,7 @@
 
   // Chat and Health open straight from the machine that is up; with none up they wait, and say so.
   function partsCard() {
-    var pick = L.pickBest(nodes, state).node, to = pick || likely(), p = to ? L.parts(to) : {};   // known but unchecked still opens
+    var pick = L.pickBest(nodes, state).node, to = pick || likely(), p = to ? parts(to) : {};   // known but unchecked still opens
     [["go-chat", p.chat], ["go-health", p.health], ["go-vault", p.vault], ["go-theatre", p.theatre]].forEach(function (x) {
       var a = $(x[0]);
       if (x[1]) { a.href = x[1]; a.removeAttribute("aria-disabled"); } else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); }
