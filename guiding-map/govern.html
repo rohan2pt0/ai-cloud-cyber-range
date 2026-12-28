@@ -5,6 +5,135 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SecuRAX — Govern</title>
 <meta name="description" content="Score how well your organisation governs its security, on your own device, and see the next step that helps most.">
+<!-- sx-egress:start -->
+<script>
+window.SX_OWN_ONLY = 1;
+/* gm:egress */
+/* SXEgress: where this page may send anything at all (threat model `egress`, 2026-12-28). The published policy has to allow every address,
+   because nobody knows beforehand where a person keeps their own machine. The device does know. So once there is a life here to protect, a
+   second, narrower policy is laid over the first, and the browser itself refuses everything else: a stray or hostile script finds no way out.
+   Allowed: the page's own address, this computer, the person's own machines, and only those outside services they switched on themselves.
+   Sealed mode (gm_sealed) allows no outside service at all. It cannot stop a person from opening a link, or a hostile phone from looking on. */
+(function () {
+  "use strict";
+  if (window.SXEgress) return;
+  var P = "http:" + "//";   // this computer only; the kit editions carry no plain web address, and a test holds them to it
+  var HERE = ["'self'", P + "localhost:*", P + "127.0.0.1:*", P + "*.localhost:*", "https://*.localhost", "ws://localhost:*", "ws://127.0.0.1:*", "ws://*.localhost:*", "wss://*.localhost"];
+  if (location.protocol === "http:" && location.hostname) HERE.push(P + location.hostname + ":*");      // the same machine's other doors, on a plain home address
+  var OUT = {   // each outside service, and when it may be asked
+    weather: ["https://api.open-meteo.com"], work: ["https://boards-api.greenhouse.io", "https://api.lever.co", "https://api.ashbyhq.com"],
+    onedrive: ["https://graph.microsoft.com", "https://login.microsoftonline.com", "https://*.sharepoint.com", "https://*.1drv.com"]
+  };
+  function raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function get(k) { try { return JSON.parse(raw(k)); } catch (e) { return null; } }
+  function own(u) {   // one address of the person's own, and its live line
+    try { var a = new URL(String(u)); return /^https?:$/.test(a.protocol) && !/['"\s;,*]/.test(a.host) ? [a.origin, (a.protocol === "https:" ? "wss://" : "ws://") + a.host] : []; } catch (e) { return []; }
+  }
+  function blank() { return raw("sovP") === null && raw("gm_sync_cfg") === null; }   // a new device: nothing to protect yet, and it may still be told of any machine
+  function allowed() {
+    var w = get("gm_wind"), s = get("gm_sync_cfg") || {}, p = get("gm_push_cfg") || {}, doors = get("securax-door-v1"), list = HERE.slice();
+    var kits = []; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (/^osk:[^~]*~sync$/.test(k)) kits.push((get(k) || {}).url); } } catch (e) { /* none */ }   // a kit app (Vantage) with a pairing of its own
+    [s.url, get("gm_ask_gw"), p.url].concat(kits, Array.isArray(doors) ? doors.map(function (d) { return d && (d.url || d.u || d); }) : []).forEach(function (u) { if (u && typeof u === "string") list = list.concat(own(u)); });
+    if (!get("gm_sealed") && !window.SX_OWN_ONLY) {      // a page that needs no outside service names none
+      list = list.concat(OUT.work); if (w && w.ok) list = list.concat(OUT.weather);
+      if (get("gm_ms_cfg") || get("gm_sync_od")) list = list.concat(OUT.onedrive);
+    }
+    return list.filter(function (x, i) { return list.indexOf(x) === i; });
+  }
+  var now = null;
+  function shut() {
+    if (now || blank() || !document.head) return !!now;
+    now = allowed();
+    var m = document.createElement("meta"); m.httpEquiv = "Content-Security-Policy"; m.id = "sxEgress"; m.content = "connect-src " + now.join(" "); document.head.appendChild(m);
+    // a direct line between browsers is not under that rule, and nothing here uses one
+    ["RTCPeerConnection", "webkitRTCPeerConnection", "RTCDataChannel"].forEach(function (k) { try { if (k in window) Object.defineProperty(window, k, { value: undefined, writable: false, configurable: false }); } catch (e) { /* the browser keeps it */ } });
+    return true;
+  }
+  function covers(list, u) { var o = own(u); return !!o.length && (list.indexOf(o[0]) >= 0 || list.indexOf(String(u).replace(/^(wss?:\/\/[^/]+).*/, "$1")) >= 0); }
+  // Refused. If the person has just switched that service on, or named a new machine of their own, the page opens anew with it; else it is written down.
+  document.addEventListener("securitypolicyviolation", function (e) {
+    if (!now || !/^connect-src/.test(e.effectiveDirective || e.violatedDirective || "")) return;
+    var u = String(e.blockedURI || "").replace(/^ws/, "http"), k = "sx-egress-" + u, may = allowed().some(function (x) { return now.indexOf(x) < 0 && covers([x.replace(/^ws/, "http")], u); });
+    try {
+      if (may && !sessionStorage.getItem(k)) { sessionStorage.setItem(k, "1"); setTimeout(function () { location.reload(); }, 400); return; }
+      if (may || covers(OUT.weather.concat(OUT.work, OUT.onedrive), u)) return;            // one of the app's own services, switched off: nothing to report
+      var h = new URL(u).host, l = get("gm_blocked_out") || [], last = l[l.length - 1];
+      if (last && last.h === h) { last.n++; last.at = Date.now(); } else l.push({ h: h, n: 1, at: Date.now() });
+      localStorage.setItem("gm_blocked_out", JSON.stringify(l.slice(-20)));
+    } catch (x) { /* no storage: it is refused all the same */ }
+  });
+  window.SXEgress = { allowed: allowed, shut: shut, now: function () { return now; }, blank: blank };
+  shut();
+})();
+/* The way to a person's own pages from the device in their hand (owner 2026-12-29: "Theatre doesn't work without tailscale"). One file, in
+   every page that links to a machine. A page of theirs may live behind their front door, on their private network, or both; which one opens
+   depends on this device, now. So no button ever leads to a browser's "This site can't be reached": it asks first, takes the other way by
+   itself where there is one, and else says in plain words what is missing and what to do. */
+(function () {
+  "use strict";
+  if (window.SXWay) return;
+  var NET = /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net(:\d+)?$/i, PLAIN = /^https:\/\/([a-z0-9-]+\.)+[a-z]{2,63}$/i, WAIT = 2500, answered = {};
+  function told() {   // the front door's address: the app writes it down when it is opened there, and the person's sync carries it
+    try { var f = JSON.parse(localStorage.getItem("gm_front_door")); return typeof f === "string" && PLAIN.test(f) && !NET.test(f) ? f : ""; } catch (e) { return ""; }
+  }
+  function atDoor() { return location.protocol === "https:" && (/(^|; )sx_door=1(;|$)/.test(document.cookie) || told() === location.origin); }
+  function front() { return atDoor() ? location.origin : told(); }
+  function url(u) { try { return new URL(u, location.href); } catch (e) { return null; } }
+  function far(u) { var x = url(u); return !!x && NET.test(x.origin) && x.origin !== location.origin && !NET.test(location.origin.replace(/:\d+$/, "")); }
+  // The same page through the front door, or "" for what never opens there (the vault and the keys).
+  function other(u) {
+    var f = front(), x = url(u); if (!f || !x) return "";
+    if (x.port === "10000") return f + "/index.html#ask";
+    if (/^\/watch(\/|$)/.test(x.pathname)) return f + "/theatre/" + x.hash;
+    return x.pathname === "/" || /^\/((hub|index)\.html|portal\/.*)$/.test(x.pathname) ? f + x.pathname + x.hash : "";
+  }
+  function up(u) {   // does it answer this device? Nothing is read: an answer of any kind is a yes
+    var o = url(u).origin;
+    if (answered[o] > Date.now() - 120000) return Promise.resolve(true);
+    if (typeof fetch !== "function") return Promise.resolve(true);
+    return new Promise(function (done) {
+      setTimeout(function () { done(false); }, WAIT);
+      try { fetch(o + "/_door.json?t=" + Date.now(), { mode: "no-cors", cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" }).then(function () { answered[o] = Date.now(); done(true); }, function () { done(false); }); } catch (e) { done(false); }
+    });
+  }
+  var box = null;
+  function shut() { if (!box) return; var b = box; box = null; try { b.close(); } catch (e) { /* never opened */ } b.remove(); }
+  function el(tag, text, css) { var e = document.createElement(tag); if (text) e.textContent = text; e.style.cssText = css || ""; return e; }
+  function sheet(title, words, acts) {
+    shut(); var b = box = el("dialog", "", "box-sizing:border-box;width:min(420px,calc(100vw - 32px));margin:auto;border:0;border-radius:24px;padding:24px;background:Canvas;color:CanvasText;color-scheme:light dark;font:17px/1.5 system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35)");
+    b.className = "sx-way"; b.setAttribute("aria-labelledby", "sxWayT");
+    var h = el("h2", title, "font-size:21px;line-height:1.3;margin:0 0 8px;color:inherit"); h.id = "sxWayT"; b.appendChild(h);
+    b.appendChild(el("p", words, "margin:0 0 16px;color:inherit"));
+    acts.concat([["Close", shut]]).forEach(function (a, i) {
+      var t = el("button", a[0], "display:block;width:100%;min-height:48px;margin:8px 0 0;border-radius:999px;font:600 16px/1.2 inherit;font-family:inherit;cursor:pointer;" + (i || acts.length < 1 ? "border:1px solid currentColor;background:none;color:inherit" : "border:0;background:#0b57d0;color:#fff"));
+      t.type = "button"; t.addEventListener("click", a[1]); b.appendChild(t); });
+    b.addEventListener("click", function (e) { if (e.target === b) shut(); }); b.addEventListener("cancel", function (e) { e.preventDefault(); shut(); });
+    document.body.appendChild(b); if (b.showModal) b.showModal(); else b.setAttribute("open", "");
+  }
+  function go(u, leave) {
+    leave = leave || function (x) { location.href = x; };
+    if (!far(u)) return leave(u);
+    var slow = setTimeout(function () { sheet("Opening\u2026", "Finding your machine.", []); }, 500), alt = other(u), one = /^\/watch(\/|$)/.test(url(u).pathname) || url(u).port === "10000";
+    return up(u).then(function (yes) {
+      clearTimeout(slow); shut();
+      if (yes) return leave(u);
+      if (alt && one) return leave(alt);                     // the same thing by the other way: nothing to ask
+      var acts = [["Try again", function () { shut(); go(u, leave); }], ["Open it anyway", function () { shut(); leave(u); }]];
+      if (alt) acts.unshift(["Open through your front door", function () { shut(); leave(alt); }]);
+      sheet("Your machine did not answer", "This page opens on your private network only. Switch on Tailscale on this device, and check that the machine is on.", acts);
+    });
+  }
+  // Every link on the page goes the same way, whoever wrote it.
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest && e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || !far(a.href)) return;
+    e.preventDefault(); go(a.href);
+  });
+  window.SXWay = { front: front, atDoor: atDoor, other: other, far: far, go: go, shut: shut };
+})();
+/* gm:egress end */
+</script>
+<!-- sx-egress:end -->
 <link rel="manifest" href="hub.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -286,6 +415,78 @@ window.GM_GOVERN = {"about":"The Govern catalog (doc 94): what an organisation n
   }
   document.getElementById("estSend").addEventListener("click", function(){ send(false); });
 
+  /* ── Back from the machine (threat model govern-on-device) ────────────────────────────────────────────────────────
+     On open, when paired, read the same sync key and merge what the machine marked into this phone: the later mark
+     wins, an exact tie keeps the machine's mark, and a mark with no time only fills a gap. Only catalogue ids, the
+     three states and a sane time are kept; the rest is dropped. Nothing is sent and no error is shown as a failure. */
+  var AHEAD_MS = 86400000;
+  function remoteMarks(raw){
+    if (typeof raw === "string") { try { raw = JSON.parse(raw); } catch(e){ return null; } }
+    if (!raw || raw.v !== 1 || !raw.marks || typeof raw.marks !== "object" || Array.isArray(raw.marks)) return null;
+    var ids = {}; CAPS.forEach(function(c){ ids[c.id] = 1; });
+    var now = Date.now(), out = {};
+    Object.keys(raw.marks).forEach(function(id){
+      var v = raw.marks[id], at = v && v.at, state = v && v.state;
+      if (!ids[id] || !v || typeof v !== "object" || (state !== "done" && state !== "partial" && state !== "none") ||
+          typeof at !== "number" || !isFinite(at) || at < 0 || Math.floor(at) !== at || at > now + AHEAD_MS) return;
+      out[id] = { state: state, at: at };
+    });
+    return out;
+  }
+  function mergeFromEstate(remote){
+    var at = loadAt(), changed = 0, touched = false, localAhead = false;
+    Object.keys(remote).forEach(function(id){
+      var rm = remote[id], isSet = Object.prototype.hasOwnProperty.call(marks, id), curAt = +at[id] || 0;
+      if (rm.at === 0) { if (isSet) return; }
+      else if (isSet && curAt > rm.at) {
+        if (marks[id] !== rm.state) localAhead = true;
+        return;
+      }
+      if (marks[id] !== rm.state || curAt !== rm.at) {
+        if (marks[id] !== rm.state) changed++;
+        marks[id] = rm.state; at[id] = rm.at; touched = true;
+      }
+    });
+    if (touched) {
+      save(marks);
+      try { localStorage.setItem(KEY_AT, JSON.stringify(at)); } catch(e){}
+    }
+    return { changed: changed, touched: touched, localAhead: localAhead };
+  }
+  function pullFromEstate(){
+    var c = syncCfg();
+    if (!c || !window.fetch) return Promise.resolve(false);
+    var url = String(c.url).replace(/\/+$/, "") + "/state?user=" + encodeURIComponent(c.user || "me");
+    var h = {}; if (!c.access) h.Authorization = "Bearer " + c.key;
+    return fetch(url, { method: "GET", headers: h, credentials: "same-origin" })
+      .then(function(r){
+        if (!r || !r.ok) {
+          if (r && (r.status === 401 || r.status === 403))
+            say('Your estate did not accept this phone. Pair it again in the <a href="index.html">Life OS</a>. Your marks are safe here.');
+          else if (!r || r.status !== 404)
+            say("Your machine did not answer just now. Your marks are safe on this phone.");
+          return false;
+        }
+        if (typeof r.json !== "function") return false;
+        return r.json().then(function(st){
+          var raw = st && st.payload && typeof st.payload === "object" ? st.payload[SYNC_KEY] : null;
+          var remote = raw == null ? null : remoteMarks(raw);
+          if (!remote) return false;
+          var m = mergeFromEstate(remote);
+          if (m.touched) { renderAreas(); renderOverall(); if (currentArea) renderCaps(); }
+          if (m.localAhead)
+            say((m.changed ? "Took " + m.changed + (m.changed === 1 ? " mark" : " marks") + " from your machine; " : "") +
+                "this phone has newer marks here. Send them to your machine so both match.");
+          else if (m.changed)
+            say("Took " + m.changed + (m.changed === 1 ? " mark" : " marks") + " from your machine. This phone and your machine now match.");
+          else
+            say("This phone and your machine match.");
+          return true;
+        });
+      })
+      .catch(function(){ say("Your machine did not answer just now. Your marks are safe on this phone."); return false; });
+  }
+
   document.getElementById("areas").addEventListener("click", function(e){
     var t = e.target.closest ? e.target.closest(".tile") : null;
     if(t && t.getAttribute("data-area")) openSheet(t.getAttribute("data-area"));
@@ -301,6 +502,7 @@ window.GM_GOVERN = {"about":"The Govern catalog (doc 94): what an organisation n
   renderOverall();
   renderAreas();
   renderEstate();
+  pullFromEstate();
 })();
 </script>
 </body>

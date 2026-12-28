@@ -59,6 +59,7 @@ server {
         proxy_pass $door/door/check;
         proxy_method GET;
         proxy_pass_request_body off;
+        client_max_body_size 0;                         # only the question is asked here; each place below keeps its own limit
         proxy_set_header Content-Length "";
         proxy_set_header Upgrade "";
         proxy_set_header Connection "";
@@ -79,7 +80,8 @@ server {
         proxy_pass $door;
     }
 
-    # Never through this door, signed in or not: the vault, the keys, the code editor, the Theatre and the private network's own lists.
+    # Never through this door, signed in or not: the vault, the keys, the code editor and the private network's own lists. The private network's
+    # address of the Theatre stays shut too: through this door it is /theatre/, below.
     location ^~ /keys          { return 404; }
     location ^~ /watch         { return 404; }
     location ^~ /films         { return 404; }
@@ -90,6 +92,24 @@ server {
     location ^~ /sync/calendar { return 404; }
     location = /studio/film.js { auth_request /door/check; error_page 401 = @signin; set $home http://guiding-map:80; proxy_pass $home; }
     location = /studio/fit.js  { auth_request /door/check; error_page 401 = @signin; set $home http://guiding-map:80; proxy_pass $home; }
+
+    # The Theatre, for a device this door let in (owner 2026-12-29): over a file on the machine, never a port, so nothing else there can be reached
+    # this way. A film is read in parts and an upload comes in parts of 16 MB.
+    location = /theatre { return 302 /theatre/; }
+    location ^~ /theatre/ {
+        auth_request /door/check;
+        error_page 401 = @signin;
+        error_page 502 504 = @theatre;
+        client_max_body_size 17m;
+        proxy_request_buffering off;                    # straight on: a big film is never written down twice
+        proxy_pass http://unix:/run/theatre/door.sock:/watch/;
+    }
+    location @theatre {
+        default_type "text/html; charset=utf-8";
+        add_header Cache-Control "no-store" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        return 503 '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Theatre</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;font:18px/1.5 system-ui;background:#07090e;color:#e8ecf4;padding:24px"><h1 style="font-size:24px">The Theatre is starting</h1><p>Your films are safe. Try again in a minute.</p><p><a style="color:#9ec5ff;display:inline-block;padding:12px" href="/theatre/">Try again</a> <a style="color:#9ec5ff;display:inline-block;padding:12px" href="/">Back to SecuRAX</a></p>';
+    }
 
     location / {
         auth_request /door/check;

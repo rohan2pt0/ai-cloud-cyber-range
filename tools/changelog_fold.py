@@ -20,23 +20,34 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEAD = re.compile(r"^## \[Unreleased\][ \t]*$", re.M)
 
 
+def fragment_problems(root: pathlib.Path = ROOT) -> list[str]:
+    """Problems with every waiting changes/*.md fragment (empty or longer than one line); empty when all are valid."""
+    root = pathlib.Path(root)
+    folder = root / "changes"
+    files = sorted(folder.glob("*.md"), key=lambda p: p.name) if folder.is_dir() else []
+    problems = []
+    for p in files:
+        text = p.read_text("utf-8").strip()
+        if not text:
+            problems.append(f"{p.relative_to(root)}: the changelog fragment is empty; "
+                            "name the file after your branch, write one line, no bullet.")
+        elif len(text.splitlines()) > 1:
+            problems.append(f"{p.relative_to(root)}: a changelog fragment must be one line; "
+                            "name the file after your branch, write one line, no bullet.")
+    return problems
+
+
 def fold(root: pathlib.Path = ROOT) -> int:
     """Fold changes/*.md into the top of [Unreleased] and return how many were folded."""
     root = pathlib.Path(root)
+    problems = fragment_problems(root)
+    if problems:
+        raise ValueError(problems[0])
     folder = root / "changes"
     files = sorted(folder.glob("*.md"), key=lambda p: p.name) if folder.is_dir() else []
     if not files:
         return 0
-    lines = []
-    for p in files:
-        text = p.read_text("utf-8").strip()
-        if not text:
-            raise ValueError(f"{p.relative_to(root)}: the changelog fragment is empty; "
-                             "name the file after your branch, write one line, no bullet.")
-        if len(text.splitlines()) > 1:
-            raise ValueError(f"{p.relative_to(root)}: a changelog fragment must be one line; "
-                             "name the file after your branch, write one line, no bullet.")
-        lines.append(text)
+    lines = [p.read_text("utf-8").strip() for p in files]
     cl = root / "CHANGELOG.md"
     changelog = cl.read_text("utf-8")
     m = HEAD.search(changelog)

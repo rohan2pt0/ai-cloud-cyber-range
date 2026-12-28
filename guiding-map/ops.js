@@ -607,6 +607,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   /* ── 8. Sync (per-key merge, dormant until configured) ──────────── */
   // Fixes the old whole-blob upsert, which let the last device to write
   // silently overwrite edits made on the other two.
+  // A saved address like https://api.securax.localhost means the machine itself. On a phone or a hosted copy it leads nowhere, so it is not used there
+  // (owner 2026-12-09, queue phone-doors); it stays saved, and works again on the machine.
+  function atHomeOnly(u) {
+    function home(h) { return h === "localhost" || h === "127.0.0.1" || /\.localhost$/i.test(h); }
+    try { return typeof location !== "undefined" && location.protocol === "https:" && !home(location.hostname) && home(new URL(u).hostname); } catch (e) { return false; }
+  }
+  window.gmAtHomeOnly = atHomeOnly;
   function cfg() {
     var c = G("gm_sync_cfg", null);
     // Devices paired over HTTPS before 2026-10-22 were given sync.<domain>, another origin the app may not call, so they never
@@ -615,6 +622,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         && c.url.replace(/\/+$/, "") === "https://sync." + location.hostname.slice(4) + "/sync") {
       c.url = location.origin + "/sync"; S_("gm_sync_cfg", c);
     }
+    if (c && c.url && atHomeOnly(c.url)) return null;                      // an address that exists on the laptop alone: here it is as good as none
     return c;
   }
   function meta() { return G("gm_meta", {}); }
@@ -3644,6 +3652,31 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var a = G("gm_tickets", []);
     return Array.isArray(a) ? a.filter(function (x) { return typeof x === "string"; }) : [];
   }
+  // A T3 step (a legal signature, an identity record change) needs the person present, confirmed by the passkey their
+  // device lock already uses. gmTicketStepUp stores a one-shot proof bound to the ticket and action's digests; check()
+  // lets a matching, fresh, unused proof allow exactly that action once. The proof lives in memory only (a reload clears
+  // it), it is never written to storage, and only a successful lock assertion can make one, so a rogue agent or an unlocked
+  // phone cannot pass a T3 step.
+  var tktStep = null, tktStepAttempt = 0;
+  function tktStepDigest(action) { return tktHex(tktSha256(tktBytes(JSON.stringify(tktNorm(action))))); }
+  function tktStepTake(ticket, action) {
+    var sh = tktStepDigest(action), ts = Date.now();  // the caller's `now` is for ticket expiry, never proof freshness
+    if (!window.gmLockOn || !window.gmLockOn()) {
+      tktStep = null;
+      window.gmTicket.lastReason = "turn on the lock first";
+      return "deny";
+    }
+    if (tktStep) {
+      if (tktStep.used) return "deny";                 // reused: one action, once
+      if (!isFinite(tktStep.at) || !isFinite(ts) || ts < tktStep.at || ts > tktStep.at + 120000) return "deny";  // 120 real seconds
+      if (tktStep.ticket !== ticket.hash || tktStep.sh !== sh) return "deny";  // one ticket, one action
+      tktStep.used = true;
+      window.gmTicket.lastReason = "";
+      return "allow";
+    }
+    window.gmTicket.lastReason = "step-up";
+    return "ask";
+  }
   function tktDecision(ticket, action, now) {
     if (tktRevokedIds().indexOf(ticket.hash) >= 0) return "deny";
     var exp = tktTime(ticket.expiry), ts = now === undefined ? Date.now() : tktTime(now);
@@ -3656,7 +3689,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var allowed = TKT_FIELDS[type], keys = Object.keys(action);
     for (var i = 0; i < keys.length; i++) if (allowed.indexOf(keys[i]) < 0) return "deny";
     if (tier === "T0" || tier === "T1") return "allow";
-    if (tier === "T3") return "ask";
+    if (tier === "T3") return tktStepTake(ticket, action);
     var sc = ticket.scopes && ticket.scopes.payments;
     if (!sc || typeof sc !== "object" || Array.isArray(sc)) return "deny";
     if (typeof action.payee !== "string" || !action.payee) return "deny";
@@ -3825,6 +3858,46 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           .then(function (ok) { return !!ok; }, function () { return false; });
       }).catch(function () { return false; });
     }
+  };
+  // A T3 step needs the person present. gmTicketStepUp asks the lock's passkey (the fingerprint or face the phone already
+  // uses) with userVerification required, over a fresh random challenge plus the SHA-256 of the action, and keeps a one-shot
+  // proof in memory for check(). Without a lock there is nothing to confirm against, so it denies and says to turn the lock
+  // on first.
+  window.gmTicketStepUp = function (ticket, action) {
+    window.gmTicket.lastReason = "";
+    window.gmTicketKey.lastReason = "";
+    var attempt = ++tktStepAttempt, started = Date.now();
+    tktStep = null;                               // a new attempt replaces any earlier, unused proof
+    if (!ticket || typeof ticket !== "object" || Array.isArray(ticket) || typeof ticket.hash !== "string" || !ticket.hash ||
+        !action || typeof action !== "object" || Array.isArray(action)) {
+      window.gmTicket.lastReason = "step-up";
+      return Promise.resolve("deny");
+    }
+    if (!window.gmLockOn || !window.gmLockOn() || typeof window.gmLockAssert !== "function") {
+      window.gmTicket.lastReason = "turn on the lock first";
+      return Promise.resolve("deny");
+    }
+    var ticketHash = ticket.hash, digest, assertion;
+    try {
+      digest = tktSha256(tktBytes(JSON.stringify(tktNorm(action))));  // fixed before the passkey prompt opens
+      assertion = window.gmLockAssert(digest);
+    } catch (e) {
+      window.gmTicket.lastReason = "step-up";
+      return Promise.resolve("deny");
+    }
+    return Promise.resolve(assertion).then(function () {
+      if (!window.gmLockOn || !window.gmLockOn()) {
+        window.gmTicket.lastReason = "turn on the lock first";
+        return "deny";
+      }
+      var now = Date.now();
+      if (attempt !== tktStepAttempt || now < started || now > started + 120000) {
+        window.gmTicket.lastReason = "step-up";
+        return "deny";                           // superseded, or the assertion came back too late
+      }
+      tktStep = { ticket: ticketHash, sh: tktHex(digest), at: started, used: false };
+      return "ok";
+    }, function () { window.gmTicket.lastReason = "step-up"; return "deny"; });
   };
   /* ── Something changed (principle every-issue-has-a-path, owner 2026-11-30): one tap lists the few things a life event
      touches across the app, worked out from the person's own profile, each with its one action. Pure: the same event and ctx
@@ -10215,14 +10288,15 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     + "you'd need — never guess. Never invent numbers, names, dates, citations, prices or links; "
     + "if a live figure is needed, say it must be verified from a primary source. Be concise and "
     + "plain. If the question is ambiguous, ask ONE clarifying question. Flag when a decision needs "
-    + "a professional (medical/legal/financial/tax).";
+    + "a professional (medical/legal/financial/tax). "
+    + "On money, insurance, tax, property and law you teach, you do not advise: explain the options and their trade-offs, name no specific security, fund, policy, insurer, lender or price to buy, and say what to ask a registered professional.";
   var ADVISORS = [
-    { k: "legal", n: "Legal", role: "legal advisor (India)", prof: "a licensed advocate" },
-    { k: "finance", n: "Finance", role: "personal-finance advisor", prof: "a SEBI-registered adviser" },
+    { k: "legal", n: "Legal", role: "legal guide (India)", prof: "a licensed advocate" },
+    { k: "finance", n: "Finance", role: "personal-finance guide", prof: "a SEBI-registered adviser" },
     { k: "cfo", n: "CFO", role: "chief financial officer", prof: "a qualified CA" },
     { k: "cto", n: "CTO", role: "chief technology officer", prof: "a senior architect" },
     { k: "ciso", n: "CISO", role: "chief information security officer", prof: "a security lead/auditor" },
-    { k: "tax", n: "Tax", role: "tax advisor (India)", prof: "a practising CA" },
+    { k: "tax", n: "Tax", role: "tax guide (India)", prof: "a practising CA" },
     { k: "dietician", n: "Dietician", role: "dietician", prof: "a registered dietician/doctor" },
     { k: "coach", n: "Coach", role: "fitness coach", prof: "a certified trainer/physio" },
     { k: "chef", n: "Chef", role: "chef", prof: "your own taste-test" },
@@ -10233,12 +10307,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     { k: "mind", n: "Mind", role: "mental-health first-aid guide (support, not therapy)", prof: "a licensed therapist; a crisis line if you are in danger" },
     { k: "relationship", n: "Relations", role: "relationship counsellor", prof: "a couples/family therapist" },
     { k: "parenting", n: "Parenting", role: "parenting coach", prof: "a paediatrician for health" },
-    { k: "insurance", n: "Insurance", role: "insurance advisor", prof: "a licensed IRDAI agent/broker" },
-    { k: "realestate", n: "Property", role: "real-estate advisor", prof: "a RERA agent + a property lawyer" },
-    { k: "estate", n: "Estate", role: "estate-planning advisor", prof: "a lawyer for the will/deeds" },
+    { k: "insurance", n: "Insurance", role: "insurance guide", prof: "a licensed IRDAI agent/broker" },
+    { k: "realestate", n: "Property", role: "real-estate guide", prof: "a RERA agent + a property lawyer" },
+    { k: "estate", n: "Estate", role: "estate-planning guide", prof: "a lawyer for the will/deeds" },
     { k: "negotiation", n: "Negotiate", role: "negotiation coach", prof: "your own pre-set red lines" },
     { k: "productivity", n: "Productivity", role: "productivity coach", prof: "your own review" },
-    { k: "eldercare", n: "Elder-care", role: "elder-care advisor", prof: "a geriatric doctor + a lawyer" },
+    { k: "eldercare", n: "Elder-care", role: "elder-care guide", prof: "a geriatric doctor + a lawyer" },
     { k: "learning", n: "Learning", role: "learning coach", prof: "your own practice" },
     { k: "travel", n: "Travel", role: "travel planner", prof: "official visa/embassy sources" },
     { k: "home", n: "Home", role: "home-maintenance advisor", prof: "a licensed electrician/plumber for hazards" }
@@ -10259,14 +10333,16 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // (/v1, /healthz) and Chat is on port 10000 of the same name.
   var TS_ORIGIN = typeof location !== "undefined" && /\.ts\.net$/i.test(location.hostname);
   // A hosted copy (e.g. the phone PWA on a static host) has no laptop services: never build a *.localhost link there.
-  var HOSTED_ORIGIN = typeof location !== "undefined" && SECURE_ORIGIN && !TS_ORIGIN && location.hostname.indexOf("hub.") !== 0 && !/\.localhost$/i.test(location.hostname);
+  // Opened through the person's own front door: the gateway rides this address too, and nothing else of the machine has one.
+  var DOOR_ORIGIN = typeof location !== "undefined" && SECURE_ORIGIN && !!window.SXWay && SXWay.atDoor();
+  var HOSTED_ORIGIN = typeof location !== "undefined" && SECURE_ORIGIN && !TS_ORIGIN && !DOOR_ORIGIN && location.hostname.indexOf("hub.") !== 0 && !/\.localhost$/i.test(location.hostname);
   function estateUrl(name, plain, path) {
-    if (HOSTED_ORIGIN) return "";
-    if (TS_ORIGIN && name === "api") return location.origin + (path || "");
+    if (HOSTED_ORIGIN || (DOOR_ORIGIN && name !== "api")) return "";
+    if ((TS_ORIGIN || DOOR_ORIGIN) && name === "api") return location.origin + (path || "");
     if (TS_ORIGIN && name === "chat") return "https://" + location.hostname + ":10000" + (path || "");
     return SECURE_ORIGIN ? "https://" + name + "." + ESTATE_DOM + (path || "") : "http://localhost:" + plain + (path || "");
   }
-  function askGw() { return G("gm_ask_gw", estateUrl("api", 8080)); }
+  function askGw() { var u = G("gm_ask_gw", ""), here = estateUrl("api", 8080); return typeof u === "string" && u && !gmAtHomeOnly(u) ? u : here; }
   // Only needed when the estate turned authentication on (./securax gateway-auth enable): a gateway key, kept on THIS device only.
   // "Nothing leaves your machines" is kept by the gateway, not by a hope: a question marked `local` is refused by every cloud model (residency.py),
   // and the local model is asked by name. Found 2026-12-28: the first model on the ladder was a cloud one.
@@ -10313,7 +10389,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<button type="button" class="gm-quiet" data-gm="gmAskShowConn">Have a SecuRAX laptop? Set up once</button>' + '</div>';
     h += askHistHTML() + '</div></details>';
     h += '<details class="sx-fold gm-ask-more" id="askConn"><summary class="sx-row"><div><b>Connection (set once)</b></div><span class="sx-val">' + SXI.chev + '</span></summary><div class="gm-ask-in">';
-    if (!HOSTED_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary>⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
+    if (!HOSTED_ORIGIN && !DOOR_ORIGIN) h += '<details class="road-col" style="margin-top:10px"><summary>⤢ Launch the estate</summary><div style="margin-top:8px" class="info">'
       + 'With the estate running on your laptop (double-click START-HERE): '
       + '<a href="' + estateUrl("chat", 3000) + '" target="_blank" rel="noopener">Unified chat</a> · '
       + '<a href="' + estateUrl("docs", 3001) + '" target="_blank" rel="noopener">Private docs (RAG)</a> · '
@@ -10435,7 +10511,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmMdLite = mdLite;
   window.gmAskKeySave = function () { S_("gm_ask_key", (document.getElementById("askKeyIn").value || "").trim()); renderAll(); };
-  window.gmLeave = function (url) { location.href = url; };
+  window.gmLeave = function (url) { if (window.SXWay) SXWay.go(url); else location.href = url; };
   // The machines this device knows (command/door.js keeps the list): a server, a laptop, any node. The first opens your AI; all of them show.
   function askOwn() { var m = HOSTED_ORIGIN && !askGw() ? window.gmMachine() : ""; return m && m !== location.origin ? m : ""; }
   function askOwnName() { var m = askOwn(); try { return m ? new URL(m).hostname.split(".")[0] : ""; } catch (e) { return ""; } }
@@ -15267,9 +15343,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // The Theatre on the person's own machine (doc 139): the machine this page came from, else the first one this device was told about
   // (the Command Center's list, same site). Opened straight away, never asked first: a browser may refuse the question, not the visit.
   window.gmTheatre = function () {
+    if (window.SXWay && SXWay.atDoor()) return "/theatre/";                  // through the person's own front door: no private network needed
     if (/^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i.test(location.hostname)) return "/watch/";
+    var f = window.SXWay ? SXWay.front() : ""; if (f) return f + "/theatre/";
     var m = gmMachine(); return m ? m + "/watch/" : "";
   };
+  // The front door's own address, written down when the app is opened there and carried by the person's sync, so an app installed earlier at another
+  // address opens the Theatre with the private network off (owner 2026-12-29: "Theatre doesn't work without tailscale").
+  if (window.SXWay && SXWay.atDoor() && !location.port && G("gm_front_door", "") !== location.origin) S_("gm_front_door", location.origin);
   window.gmMachine = function () {   // "https://name.network.ts.net", the machine this device knows; "" when none
     var own = /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i, list = [], i, u;
     if (own.test(location.hostname)) return location.origin;
@@ -18903,6 +18984,18 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var salt = prf === true ? (V && V.prfSalt()) : prf;
     if (salt) pk.extensions = { prf: { eval: { first: salt } } };
     return navigator.credentials.get({ publicKey: pk }).then(function (c) { if (!c) throw new Error("none"); return c; }); }
+  // A T3 step-up (a legal signature, an identity record change) needs the same proof of presence as unlocking: the lock's
+  // passkey, userVerification required. The challenge is a fresh random half plus the SHA-256 of the action, so the assertion
+  // is bound to this device, this moment and this one action; a signature over anything else cannot satisfy it.
+  window.gmLockAssert = function (actionDigest) {
+    var r = rec();
+    if (!r) return Promise.reject(new Error("no lock"));
+    var c = new Uint8Array(64);
+    c.set(rnd(32), 0);                                    // a fresh random challenge each time
+    c.set(new Uint8Array(actionDigest), 32);              // plus the SHA-256 of the action
+    var pk = { challenge: c, allowCredentials: [{ type: "public-key", id: unb64(r.id) }], userVerification: "required", timeout: 60000 };
+    return navigator.credentials.get({ publicKey: pk }).then(function (cr) { if (!cr) throw new Error("none"); return cr; });
+  };
   // The person is present: the device's fingerprint or face (a fresh random challenge each time), else the recovery code.
   // Turning the lock off and making a new code both need it, so a phone left unlocked cannot quietly drop the lock (lk-e2).
   function present(r, why) {
@@ -19663,7 +19756,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmReaderHTML = function () {
     var a = assets(), rows = [["bank", "Bank"], ["epf", "EPF"], ["nps", "NPS"], ["mf", "Funds"], ["due", "Card bills due"]].filter(function (k) { return a[k[0]]; });
     return '<div class="kc gm-reader"><b>Numbers from your messages, not guesses</b>'
-      + '<p>Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to SecuRAX (Share, then SecuRAX), or paste it here. It is read on this phone and never leaves it.</p>'
+      + '<p style="max-width:46ch">Share a job link and it goes to Find work. Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to SecuRAX (Share, then SecuRAX), or paste it here. It is read on this phone and never leaves it.</p>'
       + '<textarea id="gmReadIn" rows="2" placeholder="Paste a balance or bill message"></textarea>'
       + '<button type="button" class="btn-sm" onclick="gmReadOpen(document.getElementById(\'gmReadIn\').value)">Read it</button>'
       + (rows.length ? '<ul class="gm-assets">' + rows.map(function (k) { return '<li>' + k[1] + ': <b>' + inr(a[k[0]].v) + '</b> <small>updated ' + ago(a[k[0]].at) + '</small></li>'; }).join("") + '</ul>' : '')
@@ -19674,7 +19767,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (location.hash === "#shared" && window.caches) {
       caches.open("gm-share").then(function (c) {
         return c.match("./shared-text").then(function (r) { c.delete("./shared-text"); return r ? r.text() : ""; });
-      }).then(function (t) { try { history.replaceState(null, "", location.pathname); } catch (e) {} if (t) setTimeout(function () { gmReadOpen(t); }, 400); });
+      }).then(function (t) { try { history.replaceState(null, "", location.pathname); } catch (e) {} if (t) setTimeout(function () { var done = false; try { done = !!(window.gmSeekShare && window.gmSeekShare(t)); } catch (e) {} if (!done) gmReadOpen(t); }, 400); });
     }
   } catch (e) {}
   try {
@@ -19855,6 +19948,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmInboxDrain = function () {
     if (_draining) return 0;
     var box = G("gm_sms_inbox", []); if (!box.length) return 0;
+    if (G("gm_sms_off", 0)) { S_("gm_sms_inbox", []); return 0; }        // the person said stop: what still arrives is thrown away unread
     _draining = true;
     try {
       var done = G("gm_sms_done", 0), fresh = box.filter(function (x) { return x && typeof x.t === "string" && x.at > done; });
@@ -19916,14 +20010,36 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var on = window.gmMsMailOn && gmMsMailOn(), last = G("gm_mail_last", 0);
     return '<p class="gm-card-note gm-mail">' + (on
       ? 'Bank e-mails are read by themselves from your Outlook inbox' + (last ? ' (last ' + new Date(last).toLocaleDateString() + ')' : '') + '. <button type="button" class="gm-quiet" data-gm="gmMailTap">Read now</button>'
-      : '<button type="button" class="gm-quiet" data-gm="gmMailTap">Read my bank e-mails</button> from Outlook: read-only, on this device, bank senders only, never a one-time code.') + '</p>';
+      : '<button type="button" class="gm-quiet" data-gm="gmMailTap">Read my bank e-mails</button> from Outlook: read-only, on this device, bank senders only, never a one-time code.') + (G("gm_sms_off", 0) ? ' <button type="button" class="gm-quiet" data-gm="gmReadingStart">Read my bank SMS again</button>' : '') + '</p>';
   }
   window.gmMailLineHTML = mailLineHTML;
+  // While messages are read, every screen says so, with one tap to stop: a person whose phone or mailbox was set up by somebody else must be able to
+  // see it and end it (threats ib-i3 and bm-i3). It cannot be folded or hidden, and it is not there when nothing is read.
+  function reading() {
+    var out = [], at = G("gm_sms_done", 0);
+    if (window.gmMsMailOn && gmMsMailOn()) out.push("bank e-mails");
+    if (!G("gm_sms_off", 0) && typeof at === "number" && Date.now() - at < 45 * 864e5) out.push("bank SMS");
+    return out;
+  }
+  window.gmReadingStop = function () {
+    if (window.gmMsMailOn && gmMsMailOn()) S_("gm_ms_mail", false);
+    S_("gm_sms_off", Date.now()); S_("gm_sms_inbox", []); renderAll();
+    if (typeof gmToast === "function") gmToast("Stopped. No bank message is read any more. You can start again on the Money tab.");
+  };
+  window.gmReadingStart = function () { S_("gm_sms_off", 0); renderAll(); };
+  window.gmReadingSign = function () {
+    var home = document.getElementById("sections"), on = reading(), was = document.getElementById("gmReading");
+    if (!home || !on.length) { if (was) was.remove(); return; }
+    if (!was) { was = document.createElement("p"); was.id = "gmReading"; was.setAttribute("role", "note");
+      was.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;max-width:64ch;margin:24px auto;padding:0 16px;font-size:16px;line-height:1.5;text-align:center;color:var(--text)"; home.parentNode.insertBefore(was, home.nextSibling); }
+    var say = "Your " + on.join(" and ") + " are being read on this device.";
+    if (was.getAttribute("data-say") !== say) { was.setAttribute("data-say", say); was.innerHTML = "<span>" + esc(say) + '</span><button type="button" class="gm-quiet" style="min-height:44px" data-gm="gmReadingStop">Stop</button>'; }
+  };
   /* ── Start simple (owner, 2026-11-14): "literally confused where to start", "too heavy" ───────────────────────────────
      Until the person asks for everything: Today keeps the rings, the three for today and the one next step, and folds the
      rest under one line; a "Start here" card names the only two one-time things to do; the More menu shows three doors. */
   var _raS = window.renderAll;
-  window.renderAll = function () { var r = _raS.apply(this, arguments); try { simpleToday(); } catch (e) {} try { if (typeof curTab !== "undefined" && curTab !== "today") gmFoldFine(document.getElementById("sections")); } catch (e) {} try { if (!_draining && G("gm_sms_inbox", []).length && gmInboxDrain()) _raS.apply(this, arguments); } catch (e) {} return r; };
+  window.renderAll = function () { var r = _raS.apply(this, arguments); try { simpleToday(); } catch (e) {} try { gmReadingSign(); } catch (e) {} try { if (typeof curTab !== "undefined" && curTab !== "today") gmFoldFine(document.getElementById("sections")); } catch (e) {} try { if (!_draining && G("gm_sms_inbox", []).length && gmInboxDrain()) _raS.apply(this, arguments); } catch (e) {} return r; };
   function simpleToday() {
     if (G("gm_simple", true) === false || (typeof curTab !== "undefined" && curTab !== "today")) return;
     var s = document.querySelector("#sections .section.active"); if (!s || s.querySelector(".gm-simple-more")) return;
@@ -24234,6 +24350,80 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var v = function (i) { var e = document.getElementById(i); return e ? e.value : ""; }, t = clip(v("gmWkT"), 140), o = clip(v("gmWkO"), 80), u = safeUrl(v("gmWkU")); if (!t || !o) { toast("Add the job title and the employer."); return; }
     var w = work(), id = "own:" + Date.now().toString(36); w.apps.push({ id: id, title: t, org: o, place: "", url: u, text: "", pay: "", stage: "saved", at: day() }); if (window.gmFold) window.gmFold.saved("work-own", "Added: " + t); save(w);
   };
+  // ── A job link shared from another app lands in the list (owner, 2026-12-28) ──
+  // Only a safe https link that looks like a job page is taken; the title and employer come from the shared words,
+  // then from the link. Every word stays text and is escaped when drawn. It waits at "To apply", never submitted or paid.
+  var JOB_HOST = /(^|\.)(linkedin\.com|indeed\.[a-z.]+|naukri\.com|glassdoor\.[a-z.]+|wellfound\.com|foundit\.in|shine\.com|timesjobs\.com|monster\.[a-z.]+|ziprecruiter\.com|simplyhired\.[a-z.]+|dice\.com|boards\.greenhouse\.io|job-boards\.greenhouse\.io|jobs\.lever\.co|jobs\.ashbyhq\.com|apply\.workable\.com|jobs\.smartrecruiters\.com|myworkdayjobs\.com|icims\.com|taleo\.net|successfactors\.com|ncs\.gov\.in|employmentnews\.gov\.in|usajobs\.gov|eures\.europa\.eu|mycareersfuture\.gov\.sg|careers\.un\.org)$/i;
+  var JOB_PATH = /\/(jobs?|careers?|vacanc(y|ies)|recruit(ment|ing)?|openings?|positions?|hiring|employment|apply|requisition|posting|job-details)(\/|$|[?#.-])/i;
+  var JOB_WORD = /\b(job|jobs|vacanc(y|ies)|hiring|recruit(ing|ment)?|career(s)?|opening(s)?|position(s)?|apply|application|employment)\b/i;
+  var JOB_SITE = /^(linkedin|indeed|naukri|glassdoor|foundit|shine|timesjobs|wellfound|monster|ziprecruiter|simplyhired|dice)(\.(com|in|org|net))?$/i;
+  var JOB_PLACE = /\b(india|remote|hybrid|on-site|mumbai|bengaluru|bangalore|pune|gurgaon|gurugram|hyderabad|delhi|noida|chennai|kolkata|ahmedabad|jaipur|london|dubai|singapore|new york|toronto|sydney|berlin|paris|texas|california)\b/i;
+  var JOB_META = /^(full|part)[- ]time$|^contract$|^internship$|^mid[- ]senior( level)?$|^entry level$|^associate level$|^(director|executive|management)$|^fresher$|^[\d\u20b9$]/i;
+  // a bank's or a lender's message also says "apply" and carries a link: money words keep it with the message reader
+  var JOB_NOT = /\u20b9|\b(rs\.?\s?\d|inr|a\/c|acct|account no|balance|bal|emi|loan|credit card|debit|credited|debited|kyc|insurance|otp|statement|due date)\b/i;
+  function jobPretty(s) { return String(s || "").replace(/[-_+]+/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, function (c) { return c.toUpperCase(); }); }
+  function jobSite(host) {
+    host = host.replace(/^(www|m|mobile)\./i, "");
+    if (/(^|\.)linkedin\.com$/.test(host)) return "LinkedIn";
+    if (/(^|\.)indeed\./.test(host)) return "Indeed";
+    if (/(^|\.)naukri\.com$/.test(host)) return "Naukri";
+    if (/(^|\.)glassdoor\./.test(host)) return "Glassdoor";
+    if (/(^|\.)wellfound\.com$/.test(host)) return "Wellfound";
+    if (/(^|\.)foundit\.in$/.test(host)) return "Foundit";
+    if (/(^|\.)usajobs\.gov$/.test(host)) return "USAJOBS";
+    return jobPretty(host.split(".")[0]);
+  }
+  function jobOrgFromUrl(host, segs) {
+    var m;
+    if (/^(boards|job-boards)\.greenhouse\.io$|^jobs\.lever\.co$|^jobs\.ashbyhq\.com$|^apply\.workable\.com$|^jobs\.smartrecruiters\.com$/i.test(host)) return { org: segs[0] || "", path: true };
+    if ((m = /^([\w-]+)\.(?:wd\d+\.)?myworkdayjobs\.com$/i.exec(host))) return { org: m[1], path: false };
+    if ((m = /^(?:jobs?|careers?)\.([\w-]+)\./i.exec(host))) return { org: m[1], path: false };
+    return { org: "", path: false };
+  }
+  function jobParts(text) {
+    var t = String(text == null ? "" : text).slice(0, 20000), m = t.match(/https:\/\/[^\s<>"']+/), u = m ? safeUrl(m[0].replace(/[)\]}.,;!?]+$/, "")) : "";
+    if (!u) return null;
+    var lines = t.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(function (l) { return l && !/^https:\/\/\S+$/.test(l); }), rest = lines.join("\n"), x = new URL(u), host = x.hostname.replace(/^www\./i, "").toLowerCase(), path = x.pathname + x.search;
+    if (!(JOB_HOST.test(host) || /^(jobs?|careers?)\./i.test(host) || JOB_PATH.test(path) || (JOB_WORD.test(rest) && !JOB_NOT.test(rest)))) return null;
+    var segs = x.pathname.split("/").filter(Boolean).map(function (s) { try { return decodeURIComponent(s); } catch (e) { return s; } }).filter(function (s) { return !/^\d+$/.test(s) && !/^(jobs?|view|viewjob|job-details|careers?|apply|position|vacanc(y|ies)|posting|en|in|gb|us|about|company)$/i.test(s); });
+    var raw = (lines[0] || "").replace(/\s*[|\u2013\u2014-]\s*(linkedin|indeed(\.com)?|naukri(\.com)?|glassdoor(\.com)?|foundit(\.in)?|shine(\.com)?|timesjobs(\.com)?|wellfound(\.com)?|monster(\.com)?|ziprecruiter(\.com)?|simplyhired(\.com)?)\s*$/i, "").trim();
+    var title = "", org = "", mc = raw.match(/^(?:check out this job at|job at)\s+(.+?)\s*:\s*(.+)$/i), ma, mh, mi;
+    if (mc) { org = mc[1]; title = mc[2]; }
+    else if ((mh = raw.match(/^(.+?)\s+(?:is\s+)?hiring\s+(.+)$/i)) && mh[1].length < 80) { org = mh[1]; title = mh[2]; }
+    else if ((ma = raw.match(/^(.+?)\s+(?:at|@)\s+(.+)$/i)) && ma[2].length < 80 && !JOB_PLACE.test(ma[2])) { title = ma[1]; org = ma[2]; }
+    else {
+      var parts = raw.split(/\s+[|\u2022\u00b7]\s+|\s+[\u2013\u2014]\s+|\s+-\s+/).map(function (s) { return s.trim(); }).filter(function (s) { return s && !JOB_SITE.test(s); });
+      if (parts.length >= 2) { title = parts[0]; org = JOB_PLACE.test(parts[1]) && parts[2] ? parts[2] : (JOB_PLACE.test(parts[1]) ? "" : parts[1]); }
+      else title = parts[0] || "";
+    }
+    if ((mi = title.match(/^(.+?)\s+in\s+(.+)$/i)) && JOB_PLACE.test(mi[2])) title = mi[1];
+    if (!org) for (var i = 1; i < lines.length && i < 4; i++) {
+      var ln = lines[i], co = ln.match(/^(?:check out this job at|job at)\s+(.+?)\s*:\s*(.+)$/i);
+      if (co) { org = co[1]; if (!title) title = co[2]; break; }
+      if (/^(company|employer|organi[sz]ation)\s*:/i.test(ln)) { org = ln.replace(/^(company|employer|organi[sz]ation)\s*:\s*/i, ""); break; }
+      if (!/[\u00b7|]/.test(ln)) continue;
+      var seg = ln.split(/\s*[\u00b7|]\s*/)[0].trim();
+      if (seg && seg.length >= 2 && seg.length < 70 && seg.split(/\s+/).length <= 7 && seg.toLowerCase() !== title.toLowerCase() && !JOB_PLACE.test(seg) && !/[:;!?]$/.test(seg) && !JOB_META.test(seg)) { org = seg; break; }
+    }
+    var uo = jobOrgFromUrl(host, segs);
+    if (!org && uo.org) org = jobPretty(uo.org);
+    if (!org) org = jobSite(host);
+    if (!title) title = uo.path || !segs.length ? "Shared job" : jobPretty(segs[0].replace(/-(jobs?|vacancy|careers?)(-.*)?$/i, ""));
+    if (!title) title = "Shared job";
+    return { url: u, title: clip(title, 140), org: clip(org, 80), text: clip(rest, 2000) };
+  }
+  window.gmSeekShare = function (text) {
+    var j = jobParts(text); if (!j) return false;
+    var w = work(), same = w.apps.filter(function (a) { return a.url === j.url; })[0];
+    _open.apps = true;
+    if (same) { window.gmSeekTab(); toast("Already in your list: " + same.title); return true; }
+    if (w.apps.length >= 300) { window.gmSeekTab(); toast("Your list is full. Close some old ones first."); return true; }
+    var id = "own:" + Date.now().toString(36) + "s";
+    w.apps.push({ id: id, title: j.title, org: j.org, place: "", url: j.url, text: j.text, pay: "", stage: "saved", at: day() });
+    if (window.gmFold) window.gmFold.saved("work-own", "Added: " + j.title);
+    save(w); window.gmSeekTab(); toast("Added: " + j.title);
+    return true;
+  };
   window.gmSeekStage = function (id, s) { if (!stageName(s)) return; if (window.gmClose) gmClose(); setApp(id, function (a) { a.stage = s; a.at = day(); if (s === "applied") a.sent = day(); a.when = ""; delete a.nudged; }); if (["test", "interview", "hr", "offer"].indexOf(s) >= 0) window.gmSeekOpen(id); };
   window.gmSeekStageAt = function (x) { var i = String(x).lastIndexOf("|"); window.gmSeekStage(x.slice(0, i), x.slice(i + 1)); };
   window.gmSeekDates = function () {   // for the calendar: a day and whether it is over, nothing about the job
@@ -24316,17 +24506,18 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var w = work(), cache = G(JOBS_K, {}), jobs = { at: cache.at || "", list: Array.isArray(cache.list) ? cache.list : [] }, IN = local(), next = window.gmSeekNext(w, jobs)[0], pl = places(w);
     if (busy) next = { id: "busy", risk: 66, title: "Reading employers’ job lists…", why: "About ten seconds. You can leave this screen.", act: { label: "One moment", gm: "gmSeekFind" } };
     var live = w.apps.filter(function (a) { return a.stage !== "closed" && a.stage !== "joined"; }), rank = window.gmSeekRank(w, jobs.list), h = '<div class="section active gm-t2 gm-calm-tab gm-wk" data-calm="work"><div class="sec-t">Find work</div>';
-    if (!w.now) h += '<div class="gm-calm-next gm-t2-card"><div class="gm-t2-k">One question first</div><div class="gm-t2-t">Where are you now?</div><div class="gm-t2-why">The same offer is right for one person and wrong for another.</div><div class="gm-wk-row">' + window.GM_SEEK_NOW.map(function (n) { return '<button type="button" class="gm-chip-q" data-gm="gmSeekNow" data-arg="' + n[0] + '">' + esc(n[1]) + '</button>'; }).join("") + '</div></div>';
+    var appsFold = live.length ? fold("apps", "Your applications", live.length + " open", live.sort(function (a, b) { return ((window.gmSeekDue(b) || {}).risk || 0) - ((window.gmSeekDue(a) || {}).risk || 0); }).map(function (a) { return '<button type="button" class="gm-wk-app" data-gm="gmSeekOpen" data-arg="' + esc(a.id) + '"><b>' + esc(a.title) + '</b><span class="gm-wk-m">' + esc(a.org + " \u00b7 " + stageName(a.stage) + (a.when ? " \u00b7 " + a.when : "")) + '</span></button>'; }).join("")) : "";
+    if (!w.now) h += '<div class="gm-calm-next gm-t2-card"><div class="gm-t2-k">One question first</div><div class="gm-t2-t">Where are you now?</div><div class="gm-t2-why">The same offer is right for one person and wrong for another.</div><div class="gm-wk-row">' + window.GM_SEEK_NOW.map(function (n) { return '<button type="button" class="gm-chip-q" data-gm="gmSeekNow" data-arg="' + n[0] + '">' + esc(n[1]) + '</button>'; }).join("") + '</div></div>' + appsFold;
     else h += window.gmCalmNextHTML ? window.gmCalmNextHTML(next).replace(/Do this next \u00b7 the biggest risk first/, "Do this next") : "";
     if (!w.now) return h + '</div>';
-    if (live.length) h += fold("apps", "Your applications", live.length + " open", live.sort(function (a, b) { return ((window.gmSeekDue(b) || {}).risk || 0) - ((window.gmSeekDue(a) || {}).risk || 0); }).map(function (a) { return '<button type="button" class="gm-wk-app" data-gm="gmSeekOpen" data-arg="' + esc(a.id) + '"><b>' + esc(a.title) + '</b><span class="gm-wk-m">' + esc(a.org + " \u00b7 " + stageName(a.stage) + (a.when ? " \u00b7 " + a.when : "")) + '</span></button>'; }).join(""));
+    h += appsFold;
     h += fold("aim", "What you want", w.aim || "a few words", '<label class="gm-wk-l">Work you want (commas between choices)<input value="' + esc(w.aim || "") + '" placeholder="accounts manager, payroll lead" data-wkc="gmSeekSet" data-wka="aim"></label><label class="gm-wk-l">Where<input value="' + esc(w.place || "") + '" placeholder="' + (IN ? "Mumbai, Pune" : "London, Dubai") + '" data-wkc="gmSeekSet" data-wka="place"></label>'
       + (IN ? "" : '<label class="gm-wk-l">Country<input value="' + esc(w.country || "") + '" data-wkc="gmSeekSet" data-wka="country"></label>') + '<div class="gm-wk-row" role="group" aria-label="How far"><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach !== "world") + '" data-gm="gmSeekReach" data-arg="home">My country</button><button type="button" class="gm-chip-q" aria-pressed="' + (w.reach === "world") + '" data-gm="gmSeekReach" data-arg="world">Anywhere in the world</button></div>');
     h += fold("cv", "Your resume", w.cv ? review(w).score + " of 100" : "add it once", (w.cv ? reviewHTML(w) : "")
       + (w.cv ? '<div class="gm-wk-row">' + B("gmCvPrint", null, "Save as PDF") + B("gmCvTexSave", null, "LaTeX file") + '</div>' : "")
       + (w.cv ? '<details><summary>Bring a newer one</summary>' : "") + '<label class="gm-wk-l">Paste all of its text' + '<textarea id="gmCvIn" rows="5" placeholder="Name, summary, experience, education, skills"></textarea></label><div class="gm-wk-row">' + B("gmCvPaste", null, "Read it", !w.cv) + '<label class="gm-quiet gm-wk-f">Choose the file (PDF or Word)<input type="file" accept=".pdf,.docx,.txt,.md" data-wkc="gmCvFile"></label></div>' + (w.cv ? '</details>' : "") + '<p class="gm-wk-m">One column, plain headings and real text: the shape employers’ software reads best. Only your own words are used.</p>');
     if (rank.length) h += fold("jobs", "Jobs that fit", rank.length + " found" + (jobs.at ? ", " + (ago(jobs.at) ? ago(jobs.at) === 1 ? "yesterday" : ago(jobs.at) + " days ago" : "today") : ""), rank.slice(0, 3).map(jobHTML).join("") + (rank.length > 3 ? '<details><summary>Later (' + (rank.length - 3) + ')</summary>' + rank.slice(3, 20).map(jobHTML).join("") + '</details>' : "") + '<div class="gm-wk-row">' + B("gmSeekFind", null, "Look again") + '</div><p class="gm-wk-m">From ' + (cache.boards || 0) + ' employers’ own lists, mostly technology and finance. For everyone else use the places below.</p>');
-    h += fold("else", IN ? "Government jobs and other portals" : "Official sites and other portals", "your search filled in", pl.gov.map(function (g) { return '<a class="gm-wk-app" href="' + esc(g[2]) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(g[0]) + '</b><span class="gm-wk-m">' + esc(g[1]) + '</span></a>'; }).join("") + '<div class="gm-wk-row">' + pl.por.map(function (g) { return '<a class="gm-quiet" href="' + esc(g[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(g[0]) + '</a>'; }).join("") + '</div>'
+    h += fold("else", IN ? "Government jobs and other portals" : "Official sites and other portals", "your search filled in", pl.gov.map(function (g) { return '<a class="gm-wk-app" href="' + esc(g[2]) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(g[0]) + '</b><span class="gm-wk-m">' + esc(g[1]) + '</span></a>'; }).join("") + '<div class="gm-wk-row">' + pl.por.map(function (g) { return '<a class="gm-quiet" href="' + esc(g[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(g[0]) + '</a>'; }).join("") + '</div><p class="gm-wk-m">On your phone, share a job link from any app and it lands in your list.</p>'
       + (window.gmFold ? window.gmFold.form : function (k, b) { return b; })("work-own", '<div><label class="gm-wk-l">Found one? The job title<input id="gmWkT"></label><label class="gm-wk-l">Employer<input id="gmWkO"></label><label class="gm-wk-l">Link, if there is one<input id="gmWkU" inputmode="url"></label>' + B("gmSeekOwn", null, "Add it to my list") + '</div>'));
     if (w.cv) h += fold("form", "Answers for any form", window.gmSeekPack(w).length + " ready", packHTML(w) + '<details><summary>Add what forms also ask</summary>' + MORE.filter(function (x) { return IN || !x[3]; }).map(function (x) { return '<label class="gm-wk-l">' + esc(x[1]) + '<input value="' + esc(w.more[x[0]] || "") + '" placeholder="' + esc(x[2]) + '" data-wkc="gmSeekMore" data-wka="' + x[0] + '"></label>'; }).join("") + '<p class="gm-wk-m">Never keep an Aadhaar, PAN, card or bank number here. Type those only on the official site.</p></details>'
       + filesHTML(w)

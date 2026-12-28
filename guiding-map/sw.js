@@ -232,6 +232,9 @@ self.addEventListener("fetch", e => {
     return;
   }
 
+  // The Theatre's films, songs and answers go straight to the machine: a film kept here would fill the phone.
+  if (/^\/(watch|theatre)\/(media|api)\//.test(url.pathname)) return;
+
   // The program of a published page is named after its content (tools/pwa_publish.py): the kept copy is always the right one, so it never waits
   // for a network. One that is neither kept nor on the host is an honest 404: the page then opens anew by itself.
   if (/\/ops\.[0-9a-f]{12}\.js$/.test(url.pathname)) { e.respondWith(caches.match(url.href).then(r => r || opening(url.href, null)).catch(() => new Response("", { status: 504 }))); return; }

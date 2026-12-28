@@ -4,7 +4,7 @@ Thanks for taking the time to look — this project exists partly *to be pressur
 community*. Whether you break it, extend it, or just fix a typo, you're welcome here.
 
 > **TL;DR:** fork → branch → make the change → `python3 -m pytest -q` stays green → open a PR.
-> Everything is open-source, vendor-agnostic, and documented so you can learn by reading it.
+> Everything is source-available (see LICENSING.md), vendor-agnostic, and documented so you can learn by reading it.
 
 ## Ways to contribute (all valued)
 - 🐞 **Break it.** Find a prompt-injection, PII-leak, or guardrail bypass the test corpus misses.
@@ -26,6 +26,10 @@ community*. Whether you break it, extend it, or just fix a typo, you're welcome 
    PII. Run `gitleaks detect` before pushing if you're unsure.
 5. **Security/offensive content stays in the authorized-use lane** — defensive testing, CTFs,
    research, and your own systems only.
+
+6. **Say it is yours to give.** Every commit from outside ends with `Signed-off-by: Your Name <your@mail>`; `git commit -s` writes it. It means
+   you wrote the change or may pass it on, and that it comes under this project's licence (the Developer Certificate of Origin,
+   <https://developercertificate.org>). A check on the pull request reads it.
 
 ## Development setup
 ```bash

@@ -1,0 +1,26 @@
+name: sign-off
+# A change from anyone but the owner and the build bots says, on every commit, that it is theirs to give (the Developer Certificate of Origin,
+# https://developercertificate.org): a line "Signed-off-by: Name <mail>", which `git commit -s` writes. Code of unknown origin cannot be
+# published under our licence. Nothing of the change is run here: the words of its commits are read, and nothing else.
+on:
+  pull_request:
+
+permissions:
+  pull-requests: read
+  contents: read
+
+jobs:
+  sign-off:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    if: github.event.pull_request.user.login != github.repository_owner && github.event.pull_request.user.type != 'Bot'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: tools/sign_off.py
+          sparse-checkout-cone-mode: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PR/commits?per_page=100" | python3 tools/sign_off.py

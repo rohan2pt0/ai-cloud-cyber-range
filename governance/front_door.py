@@ -32,6 +32,7 @@ from governance import online, synclink  # noqa: E402
 
 COMPOSE = ROOT / "local" / "compose"
 TLS = ROOT / "vault" / "door-tls"
+THEATRE = pathlib.Path.home() / ".securax" / "door-theatre"           # the same folder as governance/media.py (SOCK)
 PORT = "9445"
 ENVF = COMPOSE / ".env"
 SOON = 10           # days: a door that renews itself never gets this close, whatever the certificate's length (90, 64 or 45 days)
@@ -131,7 +132,7 @@ def certificate_check() -> str:
 
 def compose(*args: str, quiet: bool = False) -> int:
     try:
-        return subprocess.run(["docker", "compose", "--profile", "door", *args], cwd=COMPOSE, env={**os.environ, **(own() or TRY)},
+        return subprocess.run(["docker", "compose", "--profile", "door", *args], cwd=COMPOSE, env={**os.environ, **(own() or TRY), "DOOR_THEATRE_DIR": str(THEATRE)},
                               capture_output=quiet).returncode
     except FileNotFoundError:
         print("Docker is not on this machine, so the door cannot start here.")
@@ -140,6 +141,8 @@ def compose(*args: str, quiet: bool = False) -> int:
 
 def start() -> int:
     """The web server is made new each time, so a changed setting or a newer version is always the one that runs."""
+    THEATRE.mkdir(parents=True, exist_ok=True)          # made here, else Docker makes it as root and the Theatre cannot put its file in it
+    THEATRE.chmod(0o711)
     return compose("up", "-d", "--build", "front-door") or compose("up", "-d", "--no-deps", "--force-recreate", "door-edge")
 
 

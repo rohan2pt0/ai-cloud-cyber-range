@@ -10,6 +10,7 @@ for the versioning and release policy.
 <!-- --8<-- [start:recent] -->
 ## [Unreleased]
 ### Fixed
+- **Govern marks now match on both your phone and your machine.** The machine sends its merged marks back through the pairing you already have, and your phone's Govern page takes them when it opens; the later mark wins and notes never leave the machine.
 - **A second device asks for your data first, not your life story.** The first question is now "Do you already use SecuRAX on another device?". Yes, and one paste brings everything; the set-up questions come only after a no. On your own machine's page it waits for the machine's answer and asks nothing. If the machine does not answer, it says so and what to do.
 - **"This device isn't connected yet"** now stands on All apps and Your machines, with one button that connects it. The server's All apps page can copy the link for an app installed on the home screen.
 - **A new device takes in a short life too.** A person with little data yet was refused on a blank device.
@@ -21,12 +22,19 @@ for the versioning and release policy.
 - `./securax backup status` answers, instead of making a backup in a folder called status.
 - The setup link works when the page is already open, and the Life OS's film player loads again on your own machine.
 ### Added
+- **A job link shared from any app lands in Find work.** Share a job from LinkedIn or any job site and it waits as one To-apply card with the title, employer and link; other shared text still goes to the message reader.
 - **A version that will not start gives way to the last one that did**, by itself, and an update downloads only what changed (about 1 MB instead of 7).
 - **New versions can reach devices in turn**, one in a hundred first, with one switch to hold them (`governance/rollout.json`; off until launch).
 - **Your own front door (not open to the internet yet).** One web address of your own, opened with your face, finger or device code: nothing to install, no password, and no other company in the way. Try it on your machine: `./securax door try`.
 - **A fleet of virtual devices tests every change:** one device or a full house at once, with the sync service killed in the middle of saves. Nothing it said it saved may be lost.
 - **A request can say where its AI may run.** The `X-Ticket-Where` header (`local`, `in` or `any`; anything unknown means `local`) keeps a person's ticket on their own machine or in India. It binds even when the estate has set no residency rules, and it can only narrow them.
 - **Life OS tickets are signed by a key that never leaves the device.** `gmTicket.decide` is the one door for acting on a ticket: it allows only what this device signed, and a revoked ticket cannot be signed back to life.
+- **A legal step needs you present.** A T3 action (a signature, an identity record change) asks your finger or face once, and that proof lets exactly that one action through within two minutes — never a second, never a different one, and never on a phone with no lock.
+### Changed
+- Changelog fragments are folded during the release cut, and fitness `changelog-fragments` counts waiting fragments and fails invalid ones.
+
+### Changed
+- **The docs chrome wears the same type and colour tokens as the pages.** Navigation, search, tabs and footer take the shared sans, the site name takes the serif, cards and hero read the shared colour tokens in both themes, and the one primary action is a 44 px target. `governance/tests/test_docs_look.py` holds it.
 
 ## [0.5.0] - 2026-12-27
 ### Added

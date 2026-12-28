@@ -64,6 +64,50 @@ def test_a_cut_moves_unreleased_under_the_new_version_and_keeps_the_rest(tmp_pat
     assert "Old thing" in rel.notes("0.2.0", r) and "First" not in rel.notes("0.2.0", r)
 
 
+def test_a_cut_folds_a_waiting_fragment_into_the_new_version(tmp_path):
+    r = repo(tmp_path, "\n")
+    d = r / "changes"
+    d.mkdir()
+    frag = d / "branch.md"
+    frag.write_text("A waiting fragment\n")
+    assert rel.cut(r, date="2026-10-22", refresh=False) == "0.3.0"
+    assert not frag.exists()
+    assert (r / "VERSION").read_text() == "0.3.0\n"
+    assert "A waiting fragment" in rel.notes("0.3.0", r)
+    assert rel.sections((r / "CHANGELOG.md").read_text())["Unreleased"] == ""
+    assert rel.plan(r)["next"] == ""
+
+
+@pytest.mark.parametrize("body, word", [(" \n", "empty"), ("one line\ntwo lines\n", "one line")])
+def test_a_cut_refuses_an_invalid_fragment_and_changes_nothing(tmp_path, body, word):
+    r = repo(tmp_path, "### Fixed\n- a fix\n")
+    d = r / "changes"
+    d.mkdir()
+    frag = d / "bad.md"
+    frag.write_text(body)
+    changelog_before = (r / "CHANGELOG.md").read_text()
+    version_before = (r / "VERSION").read_text()
+    with pytest.raises(SystemExit, match=rf"release:.*{word}"):
+        rel.cut(r, date="2026-10-22", refresh=False)
+    assert (r / "CHANGELOG.md").read_text() == changelog_before
+    assert (r / "VERSION").read_text() == version_before
+    assert frag.read_text() == body
+
+
+def test_plan_includes_waiting_fragment_wording_in_notes(tmp_path):
+    r = repo(tmp_path, "### Fixed\n- a fix\n")
+    d = r / "changes"
+    d.mkdir()
+    (d / "a.md").write_text("A waiting change\n")
+    assert "A waiting change" in rel.plan(r)["notes"]
+
+
+def test_plan_works_when_the_changes_directory_does_not_exist(tmp_path):
+    r = repo(tmp_path, "### Fixed\n- a fix\n")
+    assert not (r / "changes").exists()
+    assert rel.plan(r)["next"] == "0.2.1"
+
+
 def test_the_real_changelog_plans_cleanly():
     p = rel.plan()
     assert p["current"] == (ROOT / "VERSION").read_text().strip()

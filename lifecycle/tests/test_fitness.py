@@ -150,3 +150,59 @@ def test_claims_ledger_cannot_claim_without_proof():
     probs = " | ".join(ft.claims_problems(bad))
     for want in ("a: no envelope", "journey 'does_not_exist' does not exist", "has no test no_such_test", "c: no evidence", "not_claimed is empty"):
         assert want in probs, want
+
+
+def test_changelog_fragments_check_passes_valid_and_counts_waiting(tmp_path):
+    d = tmp_path / "changes"
+    d.mkdir()
+    (d / "a.md").write_text("A one-line note\n")
+    (d / "b.md").write_text("Another note\n")
+    r = ft.check_changelog_fragments(root=tmp_path)
+    assert r["ok"] and r["value"] == 0 and r["budget"] == 0 and r["unit"] == "problems"
+    assert r["name"] == "changelog-fragments"
+    assert "2" in r["note"] and "waiting" in r["note"].lower()
+
+
+def test_changelog_fragments_check_fails_on_invalid_fragments(tmp_path):
+    d = tmp_path / "changes"
+    d.mkdir()
+    (d / "ok.md").write_text("A one-line note\n")
+    (d / "empty.md").write_text(" \n")
+    (d / "multi.md").write_text("one line\ntwo lines\n")
+    r = ft.check_changelog_fragments(root=tmp_path)
+    assert not r["ok"] and r["value"] == 2
+    assert "3" in r["note"] and "waiting" in r["note"].lower()
+    assert "empty.md" in r["note"] and "multi.md" in r["note"]
+
+
+def test_changelog_fragments_check_uses_a_root_local_tool(tmp_path):
+    d = tmp_path / "changes"
+    d.mkdir()
+    (d / "ok.md").write_text("A one-line note\n")
+    t = tmp_path / "tools"
+    t.mkdir()
+    (t / "changelog_fold.py").write_text("def fragment_problems(root):\n    return ['custom problem']\n")
+    r = ft.check_changelog_fragments(root=tmp_path)
+    assert not r["ok"] and r["value"] == 1 and "custom problem" in r["note"]
+
+
+def test_changelog_fragments_check_keeps_the_note_short(tmp_path):
+    d = tmp_path / "changes"
+    d.mkdir()
+    (d / "ok.md").write_text("A one-line note\n")
+    t = tmp_path / "tools"
+    t.mkdir()
+    (t / "changelog_fold.py").write_text("def fragment_problems(root):\n    return ['x' * 300]\n")
+    r = ft.check_changelog_fragments(root=tmp_path)
+    assert len(r["note"]) == 200 and r["note"].startswith("1 waiting fragment(s); ")
+
+
+def test_changelog_fragments_check_passes_without_a_changes_directory(tmp_path):
+    r = ft.check_changelog_fragments(root=tmp_path)
+    assert r["ok"] and r["value"] == 0
+
+
+def test_changelog_fragments_check_on_real_tree():
+    r = ft.check_changelog_fragments(root=REPO)
+    assert r["name"] == "changelog-fragments"
+    assert r["ok"], r["note"]

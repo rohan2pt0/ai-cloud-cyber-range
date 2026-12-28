@@ -8,6 +8,8 @@
   --sx-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", Roboto, system-ui, sans-serif;
 }
 [data-md-color-scheme="default"] {
+  /* The shared colour tokens (governance/design.json "premium".tokens.light), copied by value. */
+  --sx-bg: #f6f3ee; --sx-card: #fffdf9; --sx-ink: #1b1a18; --sx-mut: #5f5b54; --sx-line: #e3ddd2; --sx-accent: #7a5a12;
   --md-primary-fg-color: #1b1a18; --md-primary-fg-color--light: #2a2825; --md-primary-fg-color--dark: #141416;
   --md-primary-bg-color: #f6f3ee; --md-primary-bg-color--light: rgba(246, 243, 238, .7);
   --md-accent-fg-color: #7a5a12; --md-accent-fg-color--transparent: rgba(122, 90, 18, .1);
@@ -15,11 +17,15 @@
   --md-default-fg-color--light: rgba(0, 0, 0, .66);   /* Material's .54 is 4.3:1 on the drawer grey; AA needs 4.5 */
 }
 [data-md-color-scheme="slate"] {
+  /* The shared colour tokens (governance/design.json "premium".tokens.dark), copied by value. */
+  --sx-bg: #18181b; --sx-card: #222226; --sx-ink: #f3efe7; --sx-mut: #aba69d; --sx-line: #38373d; --sx-accent: #e2c172;
   --md-primary-fg-color: #222226; --md-primary-fg-color--light: #2b2b30; --md-primary-fg-color--dark: #18181b;
   --md-primary-bg-color: #f3efe7;
   --md-accent-fg-color: #e2c172; --md-accent-fg-color--transparent: rgba(226, 193, 114, .1);
   --md-default-bg-color: #18181b; --md-default-fg-color: rgba(243, 239, 231, .87); --md-default-fg-color--light: rgba(243, 239, 231, .68); --md-typeset-a-color: #e2c172; --md-code-bg-color: #2b2b30;
 }
+.md-header, .md-nav, .md-tabs, .md-search, .md-footer { font-family: var(--sx-sans); }
+.md-header__title { font-family: var(--sx-serif); font-weight: 400; letter-spacing: -.01em; }
 .md-typeset { font-family: var(--sx-sans); font-size: 17px; line-height: 1.6; }
 /* The reading measure only where the screen is wider than it: on a phone Material's own side margins must stay, or its
    full-width code blocks (which pull out by those margins) push the page sideways. */
@@ -33,26 +39,27 @@
 .sx-docs-hero { padding: clamp(20px, 5vw, 40px); margin: 0 0 28px; border-radius: 20px; }
 .sx-docs-hero h1 { font-family: var(--sx-serif); font-weight: 400; letter-spacing: -.01em; line-height: 1.05; margin: 0 0 10px; }
 .sx-docs-hero p { font-family: var(--sx-sans); font-size: 17px; line-height: 1.5; max-width: 54ch; margin: 0 0 18px; }
-[data-md-color-scheme="default"] .sx-docs-hero { background: #fffdf9; border: 1px solid #e3ddd2; box-shadow: 0 1px 1px rgba(27, 26, 24, .04), 0 8px 24px rgba(27, 26, 24, .06); }
-[data-md-color-scheme="default"] .sx-docs-hero h1 { color: #1b1a18; }
-[data-md-color-scheme="default"] .sx-docs-hero p { color: #5f5b54; }
-[data-md-color-scheme="slate"] .sx-docs-hero { background: #222226; border: 1px solid #38373d; }
-[data-md-color-scheme="slate"] .sx-docs-hero h1 { color: #f3efe7; }
-[data-md-color-scheme="slate"] .sx-docs-hero p { color: #aba69d; }
+[data-md-color-scheme="default"] .sx-docs-hero { background: var(--sx-card); border: 1px solid var(--sx-line); box-shadow: 0 1px 1px rgba(27, 26, 24, .04), 0 8px 24px rgba(27, 26, 24, .06); }
+[data-md-color-scheme="default"] .sx-docs-hero h1 { color: var(--sx-ink); }
+[data-md-color-scheme="default"] .sx-docs-hero p { color: var(--sx-mut); }
+[data-md-color-scheme="slate"] .sx-docs-hero { background: var(--sx-card); border: 1px solid var(--sx-line); }
+[data-md-color-scheme="slate"] .sx-docs-hero h1 { color: var(--sx-ink); }
+[data-md-color-scheme="slate"] .sx-docs-hero p { color: var(--sx-mut); }
+.md-typeset .md-button { min-height: 44px; display: inline-flex; align-items: center; border-radius: 12px; }
 
 /* Calm cards: the start-here grid takes the design's card radius and a hairline, never a heavy box. */
-.md-typeset .grid.cards > ul > li { border-radius: 20px; box-shadow: none; }
-[data-md-color-scheme="default"] .md-typeset .grid.cards > ul > li { border-color: #e3ddd2; }
-[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li { border-color: #38373d; }
+.md-typeset .grid.cards > ul > li { border-radius: 20px; box-shadow: none; background: var(--sx-card); }
+[data-md-color-scheme="default"] .md-typeset .grid.cards > ul > li { border-color: var(--sx-line); }
+[data-md-color-scheme="slate"] .md-typeset .grid.cards > ul > li { border-color: var(--sx-line); }
 
 /* The page body reads calm and premium (docs-premium-look, slice 2): admonitions, tables and code take the shared card
    radius and a hairline instead of Material's box, in both themes. */
 [data-md-color-scheme="default"] .md-typeset .admonition,
 [data-md-color-scheme="default"] .md-typeset details,
-[data-md-color-scheme="default"] .md-typeset table:not([class]) { border: 1px solid #e3ddd2; border-radius: 20px; }
+[data-md-color-scheme="default"] .md-typeset table:not([class]) { border: 1px solid var(--sx-line); border-radius: 20px; }
 [data-md-color-scheme="slate"] .md-typeset .admonition,
 [data-md-color-scheme="slate"] .md-typeset details,
-[data-md-color-scheme="slate"] .md-typeset table:not([class]) { border: 1px solid #38373d; border-radius: 20px; }
+[data-md-color-scheme="slate"] .md-typeset table:not([class]) { border: 1px solid var(--sx-line); border-radius: 20px; }
 .md-typeset pre > code { border-radius: 20px; }
 
 /* The phone type scale: the promise and every h1 stay at or under 2rem on a small screen. */
@@ -65,4 +72,4 @@
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* the first button of a page is a button in the dark too (it had lost its ground, seen 2026-12-27) */
-[data-md-color-scheme="slate"] .md-typeset .md-button--primary { background: #f3efe7; border-color: #f3efe7; color: #1a1917; }
+[data-md-color-scheme="slate"] .md-typeset .md-button--primary { background: var(--sx-ink); border-color: var(--sx-ink); color: var(--sx-bg); }
