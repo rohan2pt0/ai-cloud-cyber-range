@@ -51,4 +51,6 @@ the MIT licence, with some parts in the public domain or CC0, the Splendid grand
 - **Licence:** https://creativecommons.org/licenses/by/4.0/ (the database's own page: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)
 - **What we changed:** made lighter, joined into named muscles, hung on joints fitted to the bones and set in motion; latissimus dorsi is modelled by us,
   and rectus abdominis is parted from the external oblique. His head is from MakeHuman (CC0).
+- **The person** (guiding-map/moves/3d/person.glb) is made with MakeHuman's body, skins, hair, eyes and shoes, all CC0; which muscle lies under each point of him comes
+  from the atlas above.
 - **Made by:** `tools/anatomy/`. The credit is also shown in the app, on every muscle's card.

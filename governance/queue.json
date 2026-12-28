@@ -6075,7 +6075,7 @@
       "added": "2026-12-28",
       "due": "2027-01-24",
       "state": "open",
-      "next": "pack.py writes the live file; Apple's viewer needs USDZ with plain materials. Write one per move from the same pieces (muscle, working muscle, tendon, bone, head), under 1.6 MB each, list them under figures in governance/immersive.json, then retire athlete-*."
+      "next": "pack.py writes the live file; Apple's viewer needs USDZ with plain materials. Write one per move from person.glb (the natural person, not the bare muscles), under 1.6 MB each, list them under figures in governance/immersive.json, then retire athlete-*."
     },
     {
       "id": "figure-clinician-review",
@@ -6090,8 +6090,8 @@
       "ask": "The figure for every day: hands and feet that do not look like bones",
       "added": "2026-12-28",
       "due": "2027-01-24",
-      "state": "open",
-      "next": "Offer a second dress: skin on the hands and feet like the head (MakeHuman, CC0), hung on the same finger joints, chosen by layer('skin'). The bare one stays for clinicians."
+      "state": "done",
+      "next": "Done 2026-12-28: everyone now sees an ordinary person (person.glb, MakeHuman, CC0) on the same skeleton and motion; the bare body is the muscle view, off until its notice is agreed to."
     }
   ]
 }

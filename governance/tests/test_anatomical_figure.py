@@ -96,6 +96,18 @@ def test_the_credit_travels_with_him():
     assert line.replace("©", "\\u00a9") in ops
 
 
+def test_the_person_has_the_same_skeleton_names_and_moves():
+    raw = (ROOT / "guiding-map/moves/3d/person.glb").read_bytes()
+    d = json.loads(raw[20 : 20 + struct.unpack("<I", raw[12:16])[0]])
+    assert len(raw) < 1_800_000, "everyone downloads him"
+    assert [n["name"] for n in d["nodes"]] == [n["name"] for n in DOC["nodes"]]
+    assert [(a["name"], d["accessors"][a["samplers"][0]["input"]]["max"]) for a in d["animations"]] == [(a["name"], DOC["accessors"][a["samplers"][0]["input"]]["max"]) for a in DOC["animations"]]
+    assert d["extras"]["effort"] == X["effort"] and d["extras"]["muscles"] == X["muscles"]
+    ops = (ROOT / "guiding-map/ops.js").read_text("utf-8")
+    assert "Shows the body without skin" in ops and "var pro = !!w.pro;" in ops, "the bare body stays behind its notice"
+
+
 def test_the_part_needs_nothing_of_the_app():
     js = (ROOT / "tools/anatomy/figure.js").read_text("utf-8")
+    assert set(re.findall(r'from "([^"]+)"', (ROOT / "tools/anatomy/person.js").read_text("utf-8"))) == {"three", "./figure.js"}
     assert set(re.findall(r'from "([^"]+)"', js)) == {"three"} and not re.search(r"\b(localStorage|document\.|fetch\()", js)

@@ -194,6 +194,9 @@ class Body:
             m = np.eye(4)
             m[:3, :3], m[:3, 3] = R, (o[b][:3, :3] @ s.J[piv] + o[b][:3, 3]) - R @ s.J[piv]
             o[h] = m
+        m, R = np.eye(4), slerp(o["ulna"][:3, :3], o["radius"][:3, :3], 0.5)       # the middle of the forearm turns half as far as the wrist
+        m[:3, :3], m[:3, 3] = R, s.at("ulna", s.J["ulna"]) - R @ s.J["ulna"]
+        o["foreHalf"] = m
         both = {}
         for k, m in o.items():
             if k in MID:

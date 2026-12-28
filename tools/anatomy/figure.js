@@ -51,22 +51,15 @@ function both(g, swap) {
   const all = new Uint32Array(t.length + more.length); all.set(t); all.set(more, t.length); o.setIndex(new BufferAttribute(all, 1)); return o;
 }
 
-export async function load(loader, url, look) {
-  const gltf = await loader.loadAsync(url), info = gltf.parser.json.extras, bones = {}; let src;
-  gltf.scene.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) src = o; });
-  const mat = new MeshStandardMaterial({ roughness: 0.52, metalness: 0 }), data = new Float32Array(N * 2 * 4), state = new DataTexture(data, N, 2, RGBAFormat, FloatType); state.minFilter = state.magFilter = NearestFilter;
-  const U = { uState: { value: state }, uSize: { value: info.size }, uSwell: { value: 1 }, uSkull: { value: 0 } }; for (const k in LOOK) U[k] = { value: new Vector3(...((look || {})[k] || LOOK[k])) };
-  mat.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace("#include <common>", VERT).replace("#include <begin_vertex>", VBODY);
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", FRAG).replace("#include <color_fragment>", FCOL).replace("#include <normal_fragment_maps>", FNORM).replace("#include <emissivemap_fragment>", FGLOW)
-      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = vKind > 1.5 ? .50 : vKind > .5 ? .62 : mix(.40, .56, smoothstep(.1, .7, vBelly)) + (grain - .5) * .12;");
-  };
-  const mesh = new SkinnedMesh(both(src.geometry, info.mirror), mat); mesh.name = "figure"; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
-  src.parent.add(mesh); mesh.bind(new Skeleton(src.skeleton.bones, src.skeleton.boneInverses), new Matrix4()); src.parent.remove(src); src.geometry.dispose();
+const DEEP = ["pec_stern", "pec_clav", "pec_abd", "delt_ant", "delt_mid", "delt_post", "lat", "trap_up", "trap_mid", "trap_low", "rectus_abd", "ext_oblique", "linea_alba", "glut_max", "itb", "tfl", "rectus_fem", "vast_lat", "vast_med", "sartorius", "gracilis",
+    "bf_long", "semiten", "gastroc_med", "gastroc_lat", "scm", "biceps_long", "biceps_short", "triceps_lat", "triceps_long", "brachioradialis", "wrist_ext", "finger_ext", "wrist_flex", "tib_ant", "toe_ext", "fibularis"];
+// The table the graphics card reads: for each muscle, how hard it works, whether it shows and whether it is the one under a finger
+export function table() { const t = new DataTexture(new Float32Array(N * 2 * 4), N, 2, RGBAFormat, FloatType); t.minFilter = t.magFilter = NearestFilter; return t; }
+// What both bodies do in the same way: the moves, the moment in them, the working muscles and the band. `more` adds what each does its own way
+export function drive({ gltf, info, bones, mesh, mat, state, U }, more) {
+  const data = state.image.data;
   const root = new Group(); root.add(gltf.scene); const mix = new AnimationMixer(root), clips = {}, M = info.muscles, row = Object.fromEntries(M.map((m, i) => [m.id, i])); let now = null, deep = "all", alone = null, work = {}, lit = null;
   gltf.animations.forEach(a => { clips[a.name] = a; });
-  const DEEP = ["pec_stern", "pec_clav", "pec_abd", "delt_ant", "delt_mid", "delt_post", "lat", "trap_up", "trap_mid", "trap_low", "rectus_abd", "ext_oblique", "linea_alba", "glut_max", "itb", "tfl", "rectus_fem", "vast_lat", "vast_med", "sartorius", "gracilis",
-    "bf_long", "semiten", "gastroc_med", "gastroc_lat", "scm", "biceps_long", "biceps_short", "triceps_lat", "triceps_long", "brachioradialis", "wrist_ext", "finger_ext", "wrist_flex", "tib_ant", "toe_ext", "fibularis"];
   function write() {
     for (let i = 0; i < N; i++) { const m = M[i], w = m && work[m.id], see = !m ? 1 : alone ? alone.has(m.id) : deep === "bone" ? 0 : deep === "deep" ? !DEEP.includes(m.id) : 1; data.set([w ? w.show : 0, see ? 1 : 0, lit && m && lit === m.id ? 1 : 0, 0], i * 4); data.set([0, i === 255 ? 1 : 1, 0, 0], (N + i) * 4); }
     state.needsUpdate = true;
@@ -86,11 +79,27 @@ export async function load(loader, url, look) {
     time(s) { mix.setTime(Math.max(0, Math.min(f.end, s))); band(); },
     // {muscle: {at: 0..1 measured share of its strongest effort} or {} when it works but no fitting study put a number on it}
     effort(map) { work = {}; for (const k in map || {}) if (k in row) { const a = map[k].at; work[k] = { ...map[k], show: a === undefined ? 0.22 : 0.18 + 0.82 * Math.min(1, a / 0.75) }; } write(); return f; },
-    swell(k) { U.uSwell.value = k; }, layer(k) { deep = k; U.uSkull.value = k === "bone" ? 1 : 0; alone = null; write(); return f; }, only(...ids) { alone = ids.length && ids[0] ? new Set(ids) : null; write(); return f; }, light(id) { lit = id || null; write(); return f; },
-    pick(ray) { const seen = data; const h = ray.intersectObject(mesh, false).find(x => { const i = mesh.geometry.attributes.aPiece.getX(x.face.a), k = mesh.geometry.attributes.aPiece.getY(x.face.a); return k || seen[i * 4 + 1] > .5; }); if (!h) return null; const p = mesh.geometry.attributes.aPiece, i = h.face.a; return p.getY(i) ? { kind: p.getY(i) === 2 ? "head" : "bone", point: h.point } : { kind: "muscle", ...M[p.getX(i)], effort: work[M[p.getX(i)].id], side: p.getZ(i) === 2 || (!p.getZ(i) && h.point.x > 0) ? "left" : "right", point: h.point }; },
-    // Where a muscle's belly is right now, for a label's line
-    where(id, side) { const a = mesh.geometry.attributes, i0 = row[id], v = new Vector3(), s = new Vector3(); let c = 0; for (let i = 0; i < a.aPiece.count; i += 3) if (a.aPiece.getX(i) === i0 && !a.aPiece.getY(i) && (side === "left") === (a.aPiece.getZ(i) === 2) && a.aFibre.getW(i) > .8) { mesh.getVertexPosition(i, v); s.add(v); c++; } return c ? s.divideScalar(c) : null; },
-    drop() { cords.forEach(c => c.geometry.dispose()); red.dispose(); mesh.geometry.dispose(); mat.dispose(); state.dispose(); mesh.skeleton.dispose(); }
+    swell(k) { U.uSwell.value = k; }, layer(k) { deep = k; if (U.uSkull) U.uSkull.value = k === "bone" ? 1 : 0; alone = null; write(); return f; }, only(...ids) { alone = ids.length && ids[0] ? new Set(ids) : null; write(); return f; }, light(id) { lit = id || null; write(); return f; },
+    drop() { cords.forEach(c => c.geometry.dispose()); red.dispose(); mesh.geometry.dispose(); if (mat.map) mat.map.dispose(); mat.dispose(); state.dispose(); mesh.skeleton.dispose(); }
   };
-  return f;
+  return Object.assign(f, more({ M, row, work: id => work[id], data }));
+}
+
+export async function load(loader, url, look) {
+  const gltf = await loader.loadAsync(url), info = gltf.parser.json.extras, bones = {}; let src;
+  gltf.scene.traverse(o => { if (o.isBone) bones[o.name] = o; if (o.isSkinnedMesh) src = o; });
+  const mat = new MeshStandardMaterial({ roughness: 0.52, metalness: 0 }), state = table();
+  const U = { uState: { value: state }, uSize: { value: info.size }, uSwell: { value: 1 }, uSkull: { value: 0 } }; for (const k in LOOK) U[k] = { value: new Vector3(...((look || {})[k] || LOOK[k])) };
+  mat.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace("#include <common>", VERT).replace("#include <begin_vertex>", VBODY);
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", FRAG).replace("#include <color_fragment>", FCOL).replace("#include <normal_fragment_maps>", FNORM).replace("#include <emissivemap_fragment>", FGLOW)
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = vKind > 1.5 ? .50 : vKind > .5 ? .62 : mix(.40, .56, smoothstep(.1, .7, vBelly)) + (grain - .5) * .12;");
+  };
+  const mesh = new SkinnedMesh(both(src.geometry, info.mirror), mat); mesh.name = "figure"; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
+  src.parent.add(mesh); mesh.bind(new Skeleton(src.skeleton.bones, src.skeleton.boneInverses), new Matrix4()); src.parent.remove(src); src.geometry.dispose();
+  return drive({ gltf, info, bones, mesh, mat, state, U }, ({ M, row, work, data }) => ({
+    pick(ray) { const seen = data; const h = ray.intersectObject(mesh, false).find(x => { const i = mesh.geometry.attributes.aPiece.getX(x.face.a), k = mesh.geometry.attributes.aPiece.getY(x.face.a); return k || seen[i * 4 + 1] > .5; }); if (!h) return null; const p = mesh.geometry.attributes.aPiece, i = h.face.a; return p.getY(i) ? { kind: p.getY(i) === 2 ? "head" : "bone", point: h.point } : { kind: "muscle", ...M[p.getX(i)], effort: work(M[p.getX(i)].id), side: p.getZ(i) === 2 || (!p.getZ(i) && h.point.x > 0) ? "left" : "right", point: h.point }; },
+    // Where a muscle's belly is right now, for a label's line
+    where(id, side) { const a = mesh.geometry.attributes, i0 = row[id], v = new Vector3(), s = new Vector3(); let c = 0; for (let i = 0; i < a.aPiece.count; i += 3) if (a.aPiece.getX(i) === i0 && !a.aPiece.getY(i) && (side === "left") === (a.aPiece.getZ(i) === 2) && a.aFibre.getW(i) > .8) { mesh.getVertexPosition(i, v); s.add(v); c++; } return c ? s.divideScalar(c) : null; }
+  }));
 }

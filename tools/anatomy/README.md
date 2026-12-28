@@ -1,4 +1,15 @@
-# The anatomical figure
+# The anatomical figure, and the person
+
+Two bodies on one skeleton with one set of moves:
+
+| Who sees it | File | Use |
+|---|---|---|
+| Everyone, by default | `person.glb` (1.7 MB) | `import { person } from "./person.js"`: skin, hair, eyes that blink, sports clothes; a working muscle glows softly under them |
+| Doctors, physiotherapists and sports professionals, who asked for it | `figure.glb` (4 MB) | `import { load } from "./figure.js"`: muscles, tendons and bones, without skin |
+
+Both answer to the same calls. **Never show the second one unasked:** say first that it shows the body without skin, as the Life OS does.
+
+## The anatomical figure
 
 A whole body of 75 named muscles on a real skeleton, in one file, for the Life OS and for any other project.
 
@@ -24,6 +35,9 @@ Pass `look` as the third argument of `load` for another brand's colours (`LOOK` 
 2. `python atlas.py FOLDER` writes the list of names.
 3. `PY=python bash build.sh FOLDER ../../guiding-map/moves/3d/athlete-squat.glb figure.glb`
 
+**Build the person again** (ten seconds more; needs the MPFB add-on for Blender and MakeHuman's CC0 system assets, both from https://static.makehumancommunity.org):
+`WORK=the folder build.sh worked in  bash person.sh ASSETS person.glb`. MPFB itself is GPL and stays in the workshop; only what it makes, which is CC0, is shipped.
+
 | File | What it holds |
 |---|---|
 | `table.py` | The clinical table: every muscle, its heads, origin, insertion, action, nerve |
@@ -32,6 +46,8 @@ Pass `look` as the third argument of `load` for another brand's colours (`LOOK` 
 | `rig.py`, `skin.py`, `shade.py` | Joints fitted to the bones, weights, fibre directions, tendon and belly, soft shadow |
 | `motion.py` | The five moves, solved from joints and balance |
 | `pack.py` | One glTF file, written byte by byte |
+| `person.py`, `natural.py`, `wear.py` | The person: his shape, his clothes and which muscles lie under his skin, his picture and file |
+| `person.js` | The person to use, with the same calls as the figure |
 | `figure.js`, `studio.js`, `still.py` | The part to use, the bench that takes pictures of him, and its command |
 
 ## What was measured, and what was not

@@ -20,6 +20,24 @@
     "KHR_mesh_quantization",
     "VRM 1.0 bone names"
    ]
+  },
+  {
+   "id": "natural-person",
+   "files": [
+    "guiding-map/moves/3d/person.glb"
+   ],
+   "what": "the same body as an ordinary person, whom everyone sees by default; the muscles without skin are shown only after a notice",
+   "licence": "CC0-1.0",
+   "credit": "MakeHuman",
+   "from": "https://static.makehumancommunity.org/makehuman/faq/can_i_sell_models_created_with_makehuman.html",
+   "changed": "his arms let down, a T-shirt and shorts cut from his own surface, three skins blended into one, and each point told which muscles of the anatomical figure (CC BY 4.0) lie under it",
+   "made_by": "tools/anatomy/person.sh",
+   "standard": [
+    "glTF 2.0",
+    "KHR_mesh_quantization",
+    "EXT_texture_webp",
+    "VRM 1.0 bone names"
+   ]
   }
  ],
  "assets": [
