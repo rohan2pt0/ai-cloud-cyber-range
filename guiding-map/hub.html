@@ -426,7 +426,7 @@ window.SX_OWN_ONLY = 1;
   // Opened over Tailscale (https://<laptop>.<tailnet>.ts.net, doc 58)? Then there are no per-service names: the app is this origin,
   // Chat is the same name on :10000, the gateway rides this origin (/v1, /healthz, /version), and Docs/Automation are not published.
   // Through the person's own front door (shared/way.js) it is the same, without Chat's own page: Ask, inside the app, answers there.
-  var DOOR = !!window.SXWay && SXWay.atDoor();
+  var DOOR = typeof SXWay !== "undefined" && SXWay.atDoor();
   var TS = DOOR || /\.ts\.net$/i.test(H);
   var SEC = location.protocol === "https:" && !TS;
   var HM = /^(beta-)?hub\.(.+)$/i.exec(H);                         // hub.<domain>, or beta-hub.<domain> for the beta address (doc 86)
