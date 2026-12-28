@@ -18,6 +18,7 @@ python3 tools/pwa_publish.py website                  # the Life OS and Vantage,
 python3 intel/threatwatch.py pack ${THREAT_FETCH:+--fetch} --state "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/threatwatch.json" --out website/app/intel.json || echo "threat pack skipped: the app still carries every drill"
 # The newest official notices for Beat the odds (JoSAA, NTA, UPSC, the medical cells); the app works without them.
 if [ -n "${THREAT_FETCH:-}" ]; then python3 intel/oddswatch.py --out website/app/odds.json || echo "official notices skipped: every plan still works"; fi
+python3 governance/comeback_file.py website/comeback.sh   # everything back on an empty server without GitHub (doc 131): one file, served from here too
 cp guiding-map/fonts/InstrumentSerif-Regular.woff2 website/serif.woff2   # the site's display serif, next to site.css (one copy in the repo)
 mkdir -p website/shared && cp guiding-map/shared/lux.css guiding-map/shared/sky.js website/shared/   # the shared look and night sky (reuse-first; one copy in the repo)
 cp guiding-map/shared/scene.css guiding-map/shared/night-*.webp guiding-map/shared/share.jpg website/shared/   # the night scene of the 404 page, and the picture a shared link shows

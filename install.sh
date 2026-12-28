@@ -121,6 +121,7 @@ while [ $# -gt 0 ]; do
     --stable) MODE=stable ;;
     --version) MODE=stable; WANT="${2:?--version needs a tag, e.g. v0.2.0}"; shift ;;
     --offline) MODE=offline; ARCHIVE="${2:?--offline needs the release .tar.gz}"; shift ;;
+    --from-copy) MODE=copy; ARCHIVE="${2:?--from-copy needs the code bundle your own backup key opened}"; shift ;;   # GitHub is gone (infra/server/comeback.sh)
     --dir) DIR="${2:?--dir needs a folder}"; shift ;;
     --restore) RESTORE="${2:?--restore needs a backup file (securax-YYYYMMDD-HHMMSS.tar.gz or .gpg)}"; shift ;;
     --keyfile) KEYFILE="${2:?--keyfile needs the key file of an encrypted backup}"; shift ;;
@@ -242,10 +243,11 @@ if [ "$SERVER" = 1 ]; then
   _me="$(mktemp /tmp/securax-install.XXXXXX.sh)"; cp "${SIGNED:-${BASH_SOURCE[0]:-$0}}" "$_me"; chmod 755 "$_me"
   _args=(); [ "$MODE" = stable ] && _args+=(--stable); [ -n "$WANT" ] && _args+=(--version "$WANT")
   if [ -n "$RESTORE" ]; then _r="/home/securax/$(basename "$RESTORE")"; run install -o securax -m 600 "$RESTORE" "$_r"; _args+=(--restore "$_r"); fi
+  if [ "$MODE" = copy ]; then _c="/home/securax/$(basename "$ARCHIVE")"; run install -o securax -m 600 "$ARCHIVE" "$_c"; _args+=(--from-copy "$_c"); fi
   if [ -n "$KEYFILE" ]; then _k="/home/securax/$(basename "$KEYFILE")"; run install -o securax -m 600 "$KEYFILE" "$_k"; _args+=(--keyfile "$_k"); fi
   if [ "$DRY" = 1 ]; then echo "  [would run] as securax: bash install.sh ${_args[*]:-}, then ./securax up, then ./securax online setup${VERIFIED_ARC:+ (release already verified: $VERIFIED_ARC)}${SIGNED:+ (release already verified: $SIGNED)}"; rm -f "$_me"; exit 0; fi
   [ -e /home/securax/securax ] || sudo -iu securax env SECURAX_REPO="$REPO" SECURAX_PARENT_VERIFIED="$([ -n "$SIGNED" ] && echo 1 || echo 0)" SECURAX_VERIFIED_ARCHIVE="$VERIFIED_ARC" bash "$_me" ${_args[@]+"${_args[@]}"}
-  rm -f "$_me"
+  rm -f "$_me" ${_c:+"$_c"}
   # This machine does nothing else, so SecuRAX may use what a laptop has to keep for its owner (./securax autosize; doc 86).
   if [ -d /home/securax/securax/local/compose ]; then
     _env="/home/securax/securax/local/compose/.env"; [ -f "$_env" ] || install -o securax -m 600 /home/securax/securax/local/compose/.env.example "$_env"
@@ -324,6 +326,9 @@ case "$MODE" in
     if [ "$(gzip -dc "$_file" | git get-tar-commit-id 2>/dev/null || true)" != "$(git -C "$DIR" rev-parse HEAD)" ]; then
       rm -rf "$DIR"; die "The tag $WANT is not the code the release signed, so it was removed. Do not use it; report it on the project's Security page."
     fi ;;
+  copy)
+    git clone --quiet --branch main "$ARCHIVE" "$DIR" || die "The copy of the code did not open: $ARCHIVE"
+    git -C "$DIR" remote set-url origin "https://github.com/$REPO.git" ;;      # updates come from there again once it answers
   offline)
     [ -f "$ARCHIVE" ] || die "Not found: $ARCHIVE"
     SUMS="$(dirname "$ARCHIVE")/SHA256SUMS"
@@ -337,7 +342,7 @@ esac
 chmod +x "$DIR/securax"
 INSTALLER="$DIR/install.sh"          # what runs as root below; a signed install keeps the verified copy for it
 if [ -n "$SIGNED" ]; then INSTALLER="$DIR/.git/signed-install.sh"; cp "$SIGNED" "$INSTALLER"; fi
-say "  ✔ code in $DIR ($( [ "$MODE" = rolling ] && echo "rolling: main" || echo "release ${WANT:-from archive}"))"
+say "  ✔ code in $DIR ($(case "$MODE" in rolling) echo "rolling: main" ;; copy) echo "your own copy" ;; *) echo "release ${WANT:-from archive}" ;; esac))"
 
 # 3) The shortcut, so `securax` works from any folder
 "$DIR/securax" shortcut >/dev/null 2>&1 && say "  ✔ shortcut: type  securax <command>  from any folder (open a new terminal first)" || true

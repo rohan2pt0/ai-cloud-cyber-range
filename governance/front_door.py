@@ -6,14 +6,17 @@
     ./securax door remove ID      take a device off; it is signed out at once
     ./securax door signout        sign every device out
     ./securax door on NAME        start it under your own name; it gets and renews its own certificate once its port is open
+    ./securax door open           open its one port to the internet (asks first; the name must already point here)
+    ./securax door close          close that port again; the door keeps answering this machine
     ./securax door off            stop it (your devices stay on the list)
     ./securax door status         is it running, who can reach it, and how long its certificate lasts
 
-It is off until you start it, and neither `try` nor `on` opens it to the internet: only this machine can reach it. Opening its port is
-taken on purpose, together, never by this command. The private network (doc 58) keeps working beside it.
+It is off until you start it, and neither `try` nor `on` opens it to the internet: only this machine can reach it. `open` does, after you
+type OPEN, and nothing else ever does. The private network (doc 58) keeps working beside it.
 """
 from __future__ import annotations
 
+import ipaddress
 import os
 import pathlib
 import re
@@ -52,7 +55,60 @@ def own() -> dict[str, str]:
     e = synclink.read_env(ENVF)
     if e.get("DOOR_ON") != "1" or not e.get("DOOR_HOST"):
         return {}
-    return {"DOOR_HOST": e["DOOR_HOST"], "DOOR_TEST_PORT": "", "DOOR_ACME": e.get("DOOR_ACME", "on"), "DOOR_TLS_DIR": e.get("DOOR_TLS_DIR") or str(TLS)}
+    out = {"DOOR_HOST": e["DOOR_HOST"], "DOOR_TEST_PORT": "", "DOOR_ACME": e.get("DOOR_ACME", "on"), "DOOR_TLS_DIR": e.get("DOOR_TLS_DIR") or str(TLS)}
+    if e.get("DOOR_PUBLIC_IP") and e["DOOR_PUBLIC_IP"] == public_ip():       # a restored copy on another machine never opens by itself
+        out |= {"DOOR_PUBLIC_IP": e["DOOR_PUBLIC_IP"], "COMPOSE_FILE": (e.get("COMPOSE_FILE") or "docker-compose.yml") + ":door-open.yml"}
+    return out
+
+
+def public_ip() -> str:
+    """This machine's own address on the internet, or nothing when it has none (behind a home router, say). It asks nobody: no packet is sent."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 9))
+            ip = s.getsockname()[0]
+    except OSError:
+        return ""
+    return ip if ipaddress.ip_address(ip).is_global else ""
+
+
+def points_to(name: str) -> set[str]:
+    try:
+        return {str(x[4][0]) for x in socket.getaddrinfo(name, 443, type=socket.SOCK_STREAM)}
+    except OSError:
+        return set()
+
+
+def open_port(ask=input, wait_s: float = 120) -> int:
+    name, ip = own().get("DOOR_HOST", ""), public_ip()
+    if not name:
+        print("Switch the door on under its own name first:  ./securax door on")
+        return 1
+    if not ip:
+        print("This machine has no address of its own on the internet, so there is no port to open here. The private network keeps working.")
+        return 1
+    if points_to(name) != {ip}:
+        print("The door's name does not point to this machine yet, so its certificate could not arrive. Point it here (one A record, nothing else), then run this again.")
+        return 1
+    print("This opens one port of this machine to everybody on the internet. Strangers see the sign-in page and nothing else.\nTo close it again:  ./securax door close")
+    if ask("Type OPEN to go on: ").strip() != "OPEN":
+        print("Nothing changed.")
+        return 0
+    online.env_set({"DOOR_PUBLIC_IP": ip}, ENVF)
+    if start():
+        online.env_set({"DOOR_PUBLIC_IP": ""}, ENVF)
+        start()
+        print("The port could not be opened, so it is closed as before. See why:  ./securax doctor")
+        return 1
+    end = time.monotonic() + wait_s
+    while time.monotonic() < end:
+        left = days_left(name)
+        if left is not None:
+            print(f"✔ The door is open, with its own certificate ({left} days, renewed by itself). Add a device:  ./securax door code")
+            return 0
+        time.sleep(2)
+    print("The port is open, but the certificate has not arrived yet. Nobody can sign in until it does; it keeps trying. Look again:  ./securax door status")
+    return 1
 
 
 def days_left(name: str, port: int = int(PORT), now: float | None = None) -> int | None:
@@ -117,9 +173,18 @@ def main(argv: list[str]) -> int:
             return 0
         print("The door is running, for this machine only. Add your first device with the link from:  ./securax door code")
         return 0
+    if what == "open":
+        return open_port(ask=(lambda q: "OPEN") if "--yes" in argv else input)
+    if what == "close":
+        online.env_set({"DOOR_PUBLIC_IP": ""}, ENVF)
+        if own() and start():
+            print("The door did not start again; it may still be open. Stop it completely:  ./securax door off")
+            return 1
+        print("The port is closed. Only this machine can reach the door.")
+        return 0
     if what == "off":
         if own():
-            online.env_set({"DOOR_ON": "0"}, ENVF)
+            online.env_set({"DOOR_ON": "0", "DOOR_PUBLIC_IP": ""}, ENVF)
         return compose("stop", "door-edge", "front-door")
     if what in ("code", "devices", "remove", "signout"):
         if compose("exec", "-T", "front-door", "python", "-m", "doorsvc.admin", *argv):
@@ -128,7 +193,7 @@ def main(argv: list[str]) -> int:
         return 0
     if what == "status":
         up = compose("exec", "-T", "front-door", "true", quiet=True) == 0
-        print("The door is running. Only this machine can reach it." if up else "The door is off. Nobody can reach it.  Try it:  ./securax door try")
+        print(("The door is open to the internet." if own().get("DOOR_PUBLIC_IP") else "The door is running. Only this machine can reach it.") if up else "The door is off. Nobody can reach it.  Try it:  ./securax door try")
         if up and own():
             left = days_left(own()["DOOR_HOST"])
             print("It has no certificate yet: it gets one by itself once its port is open." if left is None else f"Its certificate lasts {left} more days, and it renews by itself.")

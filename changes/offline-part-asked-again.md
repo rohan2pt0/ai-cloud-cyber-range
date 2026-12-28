@@ -1,0 +1,1 @@
+**Works without a signal from the first open.** Now and then a browser neither installed the app's offline part nor said why, and the app did not ask again until the next visit; it now asks again by itself and remembers the reason.

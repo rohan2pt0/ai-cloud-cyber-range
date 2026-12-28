@@ -49,7 +49,7 @@
       "added": "2026-12-28",
       "due": "2027-01-10",
       "state": "open",
-      "next": "Proven on the server 2026-12-28 under its real name with a real certificate, reached privately, no port opened, then switched off: a new device joined by passkey, a stranger and a used link got nothing, forbidden paths stayed closed, 3,000 rapid requests were slowed and the door still answered at once. The certificate that gets and renews itself is built and rehearsed (sandbox/door_rehearsal.py). Left: the owner's yes to open one port; then the port, a drill with the private network off, and the app trying both ways by itself."
+      "next": "Proven on the server 2026-12-28 under its real name with a real certificate, reached privately, no port opened, then switched off: a new device joined by passkey, a stranger and a used link got nothing, forbidden paths stayed closed, 3,000 rapid requests were slowed and the door still answered at once. The certificate that gets and renews itself is built and rehearsed (sandbox/door_rehearsal.py). `door open` and `door close` do the port (owner's yes 2026-12-28). Left: a drill with the private network off, and the app trying both ways by itself."
     },
     {
       "id": "second-machine",
@@ -6108,7 +6108,15 @@
       "added": "2026-12-28",
       "due": "2027-02-15",
       "state": "open",
-      "next": "Alerts are done (the app's own; no other app). In order: (1) own-front-door, so no private-network app is needed on a phone; (2) updates and a rebuild from our own sealed copy of the code; (3) DONE in code: ./securax stop chat lets the separate chat app rest and Ask takes its place (the server's held one empty conversation, so nothing had to move); left: make resting the default for a new estate once this has run for two weeks; (4) own sync first, OneDrive optional. Never rebuild: ciphers, the browser, the container engine, the models, the password vault."
+      "next": "Alerts are done (the app's own; no other app). In order: (1) own-front-door, so no private-network app is needed on a phone; (2) the server sends its own sealed copy of the code to the off-site store (built); an empty machine comes back from it with GitHub blocked (comeback.sh, rehearsed); left: nightly updates from it; (3) DONE in code: ./securax stop chat lets the separate chat app rest and Ask takes its place (the server's held one empty conversation, so nothing had to move); left: make resting the default for a new estate once this has run for two weeks; (4) own sync first, OneDrive optional. Never rebuild: ciphers, the browser, the container engine, the models, the password vault."
+    },
+    {
+      "id": "incident-journey-first-start",
+      "ask": "Found 2026-12-28 while reading a red sandbox shard: a journey that fails for its own reason",
+      "added": "2026-12-28",
+      "due": "2027-01-17",
+      "state": "open",
+      "next": "incident_stale_llama_guard starts the containers before any ./securax up when it runs first in its shard, so Docker makes a folder where the router's settings file belongs and the router cannot start; the built-in retry usually hides it. Give the sandbox machine the baseline settings file from the start (setup only, no check changes)."
     }
   ]
 }

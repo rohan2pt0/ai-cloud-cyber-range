@@ -5,6 +5,7 @@ provider account does not take them (doc 131).
     ./securax backup offsite-r2 setup          reads four lines: endpoint, bucket, key id, secret (never typed on the command line)
     ./securax backup offsite-r2 status         what is there, and how old the newest copy is
     ./securax backup offsite-r2 fetch DIR      bring the newest copies back (a new machine; the quarterly drill)
+    ./securax backup offsite-r2 code DIR       bring the newest sealed copy of SecuRAX's own code back, so a rebuild needs no GitHub
 
 Every ./securax backup sends its new file by itself. Only files that are already ENCRYPTED leave (…tar.gz.gpg and the locked vault), and
 the key that opens them is never sent. A copy counts only after it was read back and matched. The store's own lock rule keeps each copy
@@ -28,7 +29,7 @@ import online  # noqa: E402
 KEYS = ("OFFSITE_R2_ENDPOINT", "OFFSITE_R2_BUCKET", "OFFSITE_R2_KEY_ID", "OFFSITE_R2_SECRET")
 BACKUP = re.compile(r"^securax-\d{8}-\d{6}\.tar\.gz\.gpg$")          # never a plain file, never a -SUSPECT one
 VAULT = "securax-vault.sealed"
-STORED = re.compile(r"^(backups/securax-\d{8}-\d{6}\.tar\.gz\.gpg|vault/\d{8}-\d{6}-[0-9a-f]{12}\.sealed)$")
+STORED = re.compile(r"^(backups/securax-\d{8}-\d{6}\.tar\.gz\.gpg|vault/\d{8}-\d{6}-[0-9a-f]{12}\.sealed|code/\d{8}-\d{6}-[0-9a-f]{12}\.bundle\.gpg)$")
 MOST = 1 << 30                                                       # one file, 1 GB: a backup is under a megabyte
 
 
@@ -127,6 +128,46 @@ def push(folder: pathlib.Path) -> list[str]:
     return sent
 
 
+def code_due(head: str, now: datetime.datetime | None = None) -> bool:
+    """One sealed copy of the code a day at most, and only when the code changed since the newest one."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    c = [k for k, _ in stored() if k.startswith("code/")]
+    return bool(re.fullmatch(r"[0-9a-f]{12,64}", head)) and not (c and (c[-1].endswith(f"-{head[:12]}.bundle.gpg") or c[-1][5:13] == f"{now:%Y%m%d}"))
+
+
+def code_push(f: pathlib.Path, head: str, now: datetime.datetime | None = None) -> str:
+    """Send the sealed bundle, read it back, then drop copies older than the lock (31 days), never the newest three."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    data = f.read_bytes()
+    if data[:4] == b"# v2" or data[:4] == b"# v3" or not data:
+        raise Problem("the code copy is not sealed: not sent")
+    if len(data) > MOST:
+        raise Problem("the code copy is over 1 GB: not sent")
+    key = f"code/{now:%Y%m%d-%H%M%S}-{head[:12]}.bundle.gpg"
+    call("PUT", key, body=data)
+    if not hmac.compare_digest(hashlib.sha256(call("GET", key)).digest(), hashlib.sha256(data).digest()):
+        raise Problem("the code copy did not come back the same")
+    old = f"code/{now - datetime.timedelta(days=31):%Y%m%d}"
+    for k in [k for k, _ in stored() if k.startswith("code/")][:-3]:
+        if k[:13] < old:
+            try:
+                call("DELETE", k)
+            except Problem:
+                pass                                                  # still locked: the next night tries again
+    return key
+
+
+def code_fetch(folder: pathlib.Path) -> pathlib.Path | None:
+    c = [k for k, _ in stored() if k.startswith("code/")]
+    if not c:
+        return None
+    folder.mkdir(parents=True, exist_ok=True)
+    to = folder / c[-1].split("/")[1]
+    to.touch(mode=0o600)
+    to.write_bytes(call("GET", c[-1]))
+    return to
+
+
 def fetch(folder: pathlib.Path) -> list[pathlib.Path]:
     """The newest backup and the newest locked vault, back on this disk, readable by you only."""
     names, out = [k for k, _ in stored()], []
@@ -166,6 +207,14 @@ def main(argv: list[str]) -> int:
             got = fetch(pathlib.Path(argv[1]).expanduser())
             print("\n".join(f"✔ {f}" for f in got) or "Nothing is stored there yet.")
             return 0 if got else 1
+        elif cmd == "code" and len(argv) == 2:
+            f = code_fetch(pathlib.Path(argv[1]).expanduser())
+            print(f"✔ {f}" if f else "No copy of the code is stored there yet.")
+            return 0 if f else 1
+        elif cmd == "code-due" and len(argv) == 2:
+            return 0 if code_due(argv[1]) else 1
+        elif cmd == "code-push" and len(argv) == 3:
+            print(f"✔ SecuRAX's own code, sealed, is at the second provider too: {code_push(pathlib.Path(argv[1]), argv[2])}")
         elif cmd == "ready":
             return 0 if ready() else 1
         elif cmd == "status":
@@ -174,7 +223,7 @@ def main(argv: list[str]) -> int:
                 return 1
             s = [k for k, _ in stored()]
             b = [k for k in s if k.startswith("backups/")]
-            print(f"Backups there: {len(b)}, newest {b[-1].split('/')[1] if b else 'none yet'} · locked vault copies: {len(s) - len(b)}")
+            print(f"Backups there: {len(b)}, newest {b[-1].split('/')[1] if b else 'none yet'} · locked vault copies: {sum(k.startswith('vault/') for k in s)} · sealed code copies: {sum(k.startswith('code/') for k in s)}")
         else:
             print(__doc__)
             return 2

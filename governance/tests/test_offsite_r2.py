@@ -83,3 +83,23 @@ def test_the_backup_says_off_site_only_when_it_is():
     drill = cli[cli.index('if [ "${2:-}" = drill ]'):][:900]
     assert "offsite_r2.py\" fetch" in drill, "the drill proves the provider's copy"
     assert subprocess.run(["bash", "-n", str(ROOT / "securax")]).returncode == 0
+
+
+def test_the_code_goes_sealed_once_a_day_and_old_copies_leave(store, tmp_path, monkeypatch):
+    day = datetime.datetime(2027, 1, 1, 3, tzinfo=datetime.timezone.utc)
+    f, real = tmp_path / "code.gpg", o.call
+    monkeypatch.setattr(o, "call", lambda method, path="", query="", body=b"": store.pop(path) if method == "DELETE" else real(method, path, query, body))
+    f.write_bytes(b"# v2 git bundle\nreadable")
+    with pytest.raises(o.Problem, match="not sealed"):
+        o.code_push(f, "a" * 40, day)
+    assert not store and o.code_due("a" * 40, day) and not o.code_due("", day)
+    for n in range(40):
+        head, now = f"{n:040x}"[::-1], day + datetime.timedelta(days=n)
+        assert o.code_due(head, now)
+        f.write_bytes(b"sealed %d" % n)
+        o.code_push(f, head, now)
+        assert not o.code_due("b" * 40, now), "one a day is enough"
+        assert not o.code_due(head, now + datetime.timedelta(days=1)), "nothing changed"
+    assert len(store) == 32 and all(k.startswith("code/2027") for k in store)
+    assert o.code_fetch(tmp_path / "back").read_bytes() == b"sealed 39"
+    assert o.fetch(tmp_path / "b2") == []                                                     # the data and the code are fetched apart

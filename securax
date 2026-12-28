@@ -37,6 +37,20 @@ tls_on(){ case "$(sed -n 's/^COMPOSE_FILE=//p' "$ROOT/local/compose/.env" 2>/dev
 chat_rests(){ [ "$(ev CHAT_PROFILE ai)" = resting ]; }
 less_chat(){ local _x _o=""; for _x in $1; do case "$_x" in open-webui|open-webui-tls) chat_rests && continue ;; esac; _o="$_o $_x"; done; echo $_o; }
 chat_mark(){ if chat_rests; then : > "$ROOT/portal/chat-rests"; else rm -f "$ROOT/portal/chat-rests"; fi; }     # the web server reads it (guiding-map.conf)
+# The model router's image lives in GitHub's registry, and its makers publish the very same one on Docker Hub. When the first does not answer and the
+# image is not here yet, the second is used: the fingerprint (sha256) is the same, so it cannot be another program. Back to the first by itself.
+router_home(){ local _second="$ROOT/local/compose/router-second-home.generated.yml" i alt cf; cf="$(sed -n 's/^COMPOSE_FILE=//p' "$ROOT/local/compose/.env" 2>/dev/null | head -1)"
+  i="$(sed -n 's/^    image: \(ghcr.io\/berriai\/litellm:[^ ]*@sha256:[0-9a-f]*\).*/\1/p' "$ROOT/local/compose/docker-compose.yml" | head -1)"; [ -n "$i" ] || return 0
+  if docker image inspect "$i" >/dev/null 2>&1 || docker pull -q "$i" >/dev/null 2>&1; then
+    case "$cf" in *:router-second-home.generated.yml*) skv "$ROOT/local/compose/.env" COMPOSE_FILE "${cf//:router-second-home.generated.yml/}" ;; esac; rm -f "$_second"; return 0; fi
+  alt="docker.io/litellm/litellm:${i#*litellm:}"
+  docker image inspect "$alt" >/dev/null 2>&1 || docker pull -q "$alt" >/dev/null 2>&1 || return 0
+  # Chat lives only there: it rests for this start, so it cannot hold up everything else, and Ask answers in its place.
+  i="$(sed -n 's/^    image: \(ghcr.io\/open-webui\/[^ ]*\).*/\1/p' "$ROOT/local/compose/docker-compose.yml" | head -1)"
+  chat_rests || docker image inspect "$i" >/dev/null 2>&1 || { export CHAT_PROFILE=resting; C "The separate Chat app rests until GitHub's registry answers again: use Ask inside SecuRAX."; }
+  C "GitHub's registry does not answer, so the model router comes from its second home (the same image, by fingerprint)."
+  printf '# Written by ./securax up while GitHub does not answer; it removes this again by itself.\nservices:\n  litellm:\n    image: %s\n' "$alt" > "$_second"
+  case "$cf" in *router-second-home.generated.yml*) ;; *) skv "$ROOT/local/compose/.env" COMPOSE_FILE "${cf:-docker-compose.yml}:router-second-home.generated.yml" ;; esac; }
 has_sidecar(){ grep -q "^  $1-tls:" "$ROOT/local/compose/tls-internal.yml" 2>/dev/null; }
 internal_on(){ tls_on && [ "$(sed -n 's/^TLS_INTERNAL=//p' "$ROOT/local/compose/.env" 2>/dev/null | head -1)" = 1 ]; }
 tls_home(){ printf '%s' "${SECURAX_TLS_DIR:-$HOME/.securax/tls}"; }
@@ -385,6 +399,7 @@ case "$cmd" in
       read -r _nm; case "$_nm" in n|N|no) skv "$ENVF" NAMES_ASKED 1; C "  Kept localhost addresses. Switch any time:  ./securax names" ;;
         *) names_on || C "  Names could not start (see above); localhost addresses keep working. Try again:  ./securax names" ;; esac
     fi
+    router_home
     # For 30 days after the switch the old address answers on this machine only, so the Life OS can hand its data over.
     if tls_on && [[ "$(ev NAMES_MOVE_UNTIL)" > "$(date +%F)" ]]; then export COMPOSE_FILE="$(ev COMPOSE_FILE):tls-move.yml"; fi
     estate_home
@@ -1207,8 +1222,8 @@ EOF2
     ;;
   door)
     # The own front door: your estate at one web address of your own, opened with a passkey, nothing to install (doc 140). Off by default.
-    #   ./securax door try | on NAME | code | devices | remove ID | signout | off | status
-    case "${2:-}" in try|on|refresh) keys_unlock quiet ;; esac
+    #   ./securax door try | on NAME | open | close | code | devices | remove ID | signout | off | status
+    case "${2:-}" in try|on|refresh|open|close) keys_unlock quiet ;; esac
     shift; exec python3 "$ROOT/governance/front_door.py" "$@"
     ;;
   storage)
@@ -2012,6 +2027,17 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       if [ "$ENCRYPT" = 1 ] && python3 "$ROOT/governance/offsite_r2.py" ready; then
         python3 "$ROOT/governance/offsite_r2.py" push "$OFF" || { rm -f "$OFF/$(basename "$OUTF")"
           python3 "$ROOT/governance/notify.py" send "Last night's backup is safe on the machine but did not reach the second provider. It tries again with the next backup." --title "SecuRAX: off-site copy" >/dev/null 2>&1 || true; }
+        python3 "$ROOT/governance/comeback_file.py" "$OFF/comeback.sh" 2>/dev/null || true      # the file that opens all of this on an empty machine
+        # SecuRAX's own code too, sealed with the same key, once a day when it changed: a rebuild then needs no GitHub (doc 131). Never fails the backup.
+        _HD="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || true)"
+        if [ -n "$_HD" ] && [ "$(git -C "$ROOT" rev-parse --is-shallow-repository 2>/dev/null)" = false ] && python3 "$ROOT/governance/offsite_r2.py" code-due "$_HD" 2>/dev/null; then
+          _CB="$(mktemp -d)"
+          if git -C "$ROOT" bundle create "$_CB/code.bundle" --all >/dev/null 2>&1 && gpg_run $GPGSYM --passphrase-file "$BKEY" --symmetric -o "$_CB/code.gpg" "$_CB/code.bundle" >/dev/null 2>&1 \
+             && [ "$(gpg_run $GPGSYM --passphrase-file "$BKEY" -d "$_CB/code.gpg" 2>/dev/null | sha256sum)" = "$(sha256sum < "$_CB/code.bundle")" ]; then
+            python3 "$ROOT/governance/offsite_r2.py" code-push "$_CB/code.gpg" "$_HD" || true
+          else C "⚠ The sealed copy of the code could not be made (the backup is fine)."; fi
+          rm -rf "$_CB"
+        fi
       fi
     fi
     ;;
@@ -2736,7 +2762,7 @@ THE 20% YOU USE 80% OF THE TIME
   notify         alerts to your phone (ntfy) or team chat            shortcut       type `securax <command>` from any folder
   tls            encrypt every web connection (HTTPS everywhere)     sync-link      one-tap sync setup for a phone / second computer
   start / stop chat|docs|flows|passwords|all   the Chat app / Private Docs / Automation / the password manager (remembered across updates)
-  door           your own front door (doc 140): open SecuRAX with a passkey, nothing to install: door try | on NAME | code | devices | off
+  door           your own front door (doc 140): open SecuRAX with a passkey, nothing to install: door try | on NAME | open | close | code | devices | off
   studio         VS Code + the Cline AI agent in your browser, on your own models (doc 119): build SecuRAX with no Claude, no terminal
   capacity       what to switch on as more people join (1 to 100,000)
   protect        encrypt your backups (one guided step)              crypto         plain-English protection check (--full: the CBOM)

@@ -1,0 +1,6 @@
+# The own front door, opened to the internet on purpose (`./securax door open`, doc 140). Read only while the door is open: with this file left
+# out (`./securax door close`), the door answers this machine only. One port, one address, one container that knows no other site.
+services:
+  door-edge:
+    ports:
+      - "${DOOR_PUBLIC_IP:?run ./securax door open}:443:9445"

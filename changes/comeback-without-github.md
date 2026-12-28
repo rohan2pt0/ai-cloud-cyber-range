@@ -1,0 +1,1 @@
+**An empty server comes back without GitHub.** One file, `comeback.sh`, needs only your off-site store and two emergency codes: it opens your own sealed copy of the code, installs from it and restores your data; the model router's image has a second home too (doc 131).
