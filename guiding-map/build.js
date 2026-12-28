@@ -17,7 +17,9 @@ if (!fs.existsSync(SEAL_FILE)) { console.error("The shared crypto helper (shared
 const GUARD_JS = fs.readFileSync(require("path").join(__dirname, "shared", "guard.js"), "utf8");
 fs.writeFileSync(require("path").join(__dirname, "command", "guard.js"), GUARD_JS);
 // First of all: somewhere to write, whatever the browser allows (shared/keep.js, SXKeep).
-const VAULT_JS = (fs.readFileSync(require("path").join(__dirname, "shared", "keep.js"), "utf8") + GUARD_JS + fs.readFileSync(SEAL_FILE, "utf8") + fs.readFileSync("vault.js", "utf8")).replace(/<\/(script)/gi, "<\\/$1");
+const VAULT_JS = (fs.readFileSync(require("path").join(__dirname, "shared", "keep.js"), "utf8") + GUARD_JS + fs.readFileSync(SEAL_FILE, "utf8") + fs.readFileSync("vault.js", "utf8")
+  + fs.readFileSync(require("path").join(__dirname, "shared", "egress.js"), "utf8"))   // after the store: a sealed store tells it nothing until it is open
+.replace(/<\/(script)/gi, "<\\/$1");
 const VAULT_RE = /<script id="gmVaultJs">[\s\S]*?<\/script>\n/;
 const html0 = fs.readFileSync("index.html", "utf8");
 const VAULT_TAG = '<script id="gmVaultJs">\n' + VAULT_JS + '</script>\n';
