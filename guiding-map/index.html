@@ -10230,7 +10230,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   window.gmMoveInit = function () {
     if (gmMoveReceive()) return;
-    if (!/^https?:$/.test(location.protocol) || typeof fetch === "undefined" || gmStatic()) return;
+    // only the old address on the machine itself has anything to move: a phone at the front door was sent to an address that is not on it (owner 2026-12-29)
+    if (!gmMoveAllowedFrom(location.origin) || typeof fetch === "undefined" || gmStatic()) return;
     fetch("estate-home.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { if (j && j.home) gmMoveOffer(String(j.home)); }).catch(function () {});
   };

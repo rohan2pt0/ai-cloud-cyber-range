@@ -36,7 +36,9 @@
     var kind = enrol ? "enrol" : "signin";
     ask(kind + "/begin", enrol ? { code: enrol, name: deviceName() } : {}).then(function (o) { return enrol ? navigator.credentials.create(ready(o)) : navigator.credentials.get(ready(o)); })
       .then(function (c) { return ask(kind + "/finish", answer(c)); }).then(rise)
-      .catch(function (e) { $("go").disabled = false; say(why(e)); if (e.code === 409 && enrol || e.name === "InvalidStateError") { enrol = ""; draw(); } });
+      .catch(function (e) { $("go").disabled = false; say(why(e)); if (e.code === 409 && enrol || e.name === "InvalidStateError") { enrol = ""; draw(); }
+        // a link opened a second time, on the very device it added (owner 2026-12-29): the way in is one tap away, not another link
+        else if (e.code === 403 && enrol) { enrol = ""; draw(); say("That link was already used or is too old. If you added this device before, sign in here. If not, make a new link."); } });
   }
   function lit(on) { document.body.classList.toggle("in", on); }
   function rise() {                                                        // the sun comes up while the app opens
@@ -65,5 +67,7 @@
   $("add").onclick = function () { ask("code", {}).then(function (j) { $("link").hidden = false; $("url").value = j.link; code(j.link); $("link").scrollIntoView({ block: "center" }); }).catch(again); };
   $("share").onclick = function () { var u = $("url").value; if (navigator.share) navigator.share({ url: u }).catch(function () {}); else if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { say("Copied. Open it on the new device."); }); };
   $("out").onclick = function () { ask("signout", {}).then(function () { location.reload(); }).catch(again); };
-  draw(); if (!enrol) load();
+  draw();
+  if (!enrol) load();
+  else ask("me").then(function (me) { enrol = ""; show(me); $("title").textContent = "This device is already yours"; }).catch(function () {});      // no second passkey for one that is in
 })();
