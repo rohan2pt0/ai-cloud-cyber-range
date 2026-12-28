@@ -146,7 +146,11 @@ Both are built and sleep until you add their secrets; without them each run logs
 - **The site, a second time, with no secret:** the GitLab mirror builds it again on **GitLab Pages** (`.gitlab-ci.yml`, job `pages`: the same `bash website/build.sh`, the same files as GitHub Pages). Its address is `https://<namespace>.gitlab.io/<project>/`; put it in `brand.env` as `SECOND_HOST_URL`, and the Command Center door and the Life OS Menu offer it. **One owner step:** the GitLab project is private, so set Settings > General > Visibility > Pages to **Everyone**, or the second address asks for a GitLab login.
 - **Drill, GitHub unreachable:** open the second address; the installed apps keep working from their cache.
 - **The code** goes to Cloudflare, encrypted, once a day (`code-copy.yml`); nothing to set up. A server with an off-site store also sends its own sealed copy
-  each day the code changed, made with the backup key and without GitHub: `./securax backup offsite-r2 code DIR` brings the newest back. The older **GitLab** mirror (`.github/workflows/mirror.yml`) runs only by hand since its token expired on 2026-12-25: a second home that needs a person every year is not a second home. The laptop mirror (`./securax continuity mirror setup`, doc 84) is the fallback.
+  each day the code changed, made with the backup key and without GitHub: `./securax backup offsite-r2 code DIR` brings the newest back.
+- **An empty server comes back with GitHub gone.** Fetch one file from the website ({{SITE_URL}}comeback.sh; the backup folder holds a copy too) and run
+  `sudo bash comeback.sh`. It asks for the off-site store's four lines and two of your three emergency codes, opens your own sealed code, installs from it
+  and restores your data. The model router's image has a second home as well (the same fingerprint). Rehearsed on an erased machine with GitHub's names
+  leading nowhere (`infra/server/rebuild-drill.sh`). The older **GitLab** mirror (`.github/workflows/mirror.yml`) runs only by hand since its token expired on 2026-12-25: a second home that needs a person every year is not a second home. The laptop mirror (`./securax continuity mirror setup`, doc 84) is the fallback.
 
 Your four steps, about ten minutes:
 

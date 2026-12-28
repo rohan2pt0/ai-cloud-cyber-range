@@ -54,25 +54,30 @@ def fetch(ask) -> pathlib.Path:
     return d
 
 
-def unlock(vault: pathlib.Path, codes: list[str], key_file: pathlib.Path) -> int:
-    """The vault opens with the codes first; only then does it take the place of the one a new install made. The backup key goes to its file."""
+def open_key(vault: pathlib.Path, codes: list[str]) -> tuple[str, int]:
+    """The backup key inside a locked vault, and how many secrets it holds. Reads only: nothing on this machine changes."""
     import breakglass
     import keystore
     try:
-        doc = json.loads(vault.read_text("utf-8"))
-        inner = keystore._open(doc, "breakglass", keystore._bg_key(breakglass.join(codes)))[1]
+        inner = keystore._open(json.loads(vault.read_text("utf-8")), "breakglass", keystore._bg_key(breakglass.join(codes)))[1]
     except (keystore.Locked, ValueError, KeyError, OSError) as e:
         raise Stop(f"these two codes do not open the vault ({e})") from None
-    key = inner["k"].get(BACKUP_KEY)
-    if not key:
+    if not inner["k"].get(BACKUP_KEY):
         raise Stop("the vault opened, but the backup key is not in it")
+    return inner["k"][BACKUP_KEY], len(inner["k"])
+
+
+def unlock(vault: pathlib.Path, codes: list[str], key_file: pathlib.Path) -> int:
+    """The vault opens with the codes first; only then does it take the place of the one a new install made. The backup key goes to its file."""
+    import keystore
+    key, count = open_key(vault, codes)
     if keystore.store_path().exists():
         keystore._set_aside()                       # kept under another name, never deleted
     keystore.recover(vault, codes)
     if key_file.exists() and key_file.read_text().strip() != key:
         key_file.replace(key_file.with_name(key_file.name + time.strftime(".aside-%Y%m%d-%H%M%S")))
     keystore._write_private(key_file, key + "\n")
-    return len(inner["k"])
+    return count
 
 
 def answers(limit: float = WAIT_S) -> bool:
@@ -90,6 +95,14 @@ def main(argv: list[str] | None = None) -> int:
     a = list(sys.argv[1:] if argv is None else argv)
     yes, folder = "--yes" in a, None
     a = [x for x in a if x != "--yes"]
+    if len(a) == 3 and a[0] == "--key-only":             # for comeback.sh, before SecuRAX itself is on the machine
+        import keystore
+        try:
+            keystore._write_private(pathlib.Path(a[2]), open_key(pathlib.Path(a[1]), [keystore._ask("First emergency code: "), keystore._ask("Second emergency code: ")])[0] + "\n")
+            return 0
+        except Stop as e:
+            print(f"✗ {e}.", file=sys.stderr)
+            return 1
     if len(a) == 2 and a[0] == "--from":
         folder = pathlib.Path(a[1]).expanduser()
     elif a:

@@ -48,9 +48,9 @@
   },
   {
    "file": "infra/server/rebuild-drill.sh",
-   "marks": 1,
+   "marks": 2,
    "holds": "life",
-   "what": "Wipes a server to rehearse building it again",
+   "what": "Wipes a server, twice, to rehearse building it again: once its data, once everything on it",
    "way_back": "the off-site backup, restored in the same drill",
    "wait": "refuses unless SECURAX_WIPE_OK=yes, on a machine made for rehearsals, and stops before the wipe if the copy or the codes are missing",
    "proof": "infra/server/rebuild-drill.sh"

@@ -23,3 +23,17 @@ TOOK=$((SECONDS - t0))
 sync "$URL" | grep -q "$REC" || { echo "✘ the machine is back, but the record is not"; exit 1; }
 [ "$TOOK" -le "$LIMIT" ] || { echo "✘ it took ${TOOK}s, more than ${LIMIT}s"; exit 1; }
 echo "✔ rebuilt with its data in ${TOOK}s (limit ${LIMIT}s)"; [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "Rebuilt from an off-site copy, with its data, in **${TOOK} s**" >> "$GITHUB_STEP_SUMMARY"
+
+# The second worst day: GitHub is gone too. The user, the code and every image are erased, GitHub's names lead nowhere, and one file brings it all back.
+as 'git bundle create ~/c.bundle HEAD main 2>/dev/null || { git branch -f main HEAD; git bundle create ~/c.bundle main; }' >/dev/null 2>&1
+mv /home/securax/c.bundle "$AWAY/"; as 'cat securax-backup.key 2>/dev/null || cat ~/securax-backup.key' > "$AWAY/k"; mkdir -p -m 700 "$AWAY/g"
+GNUPGHOME="$AWAY/g" gpg --batch --quiet --pinentry-mode loopback --passphrase-file "$AWAY/k" --symmetric -o "$AWAY/20990101-000000-000000000000.bundle.gpg" "$AWAY/c.bundle" || { echo "✘ the code was not sealed"; exit 1; }
+python3 /home/securax/securax/governance/comeback_file.py "$AWAY/comeback.sh" && rm -rf "$AWAY/c.bundle" "$AWAY/k" "$AWAY/g"
+as "./securax down" >/dev/null 2>&1; docker ps -aq | xargs -r docker rm -f >/dev/null; docker volume ls -q | xargs -r docker volume rm >/dev/null; docker system prune -af >/dev/null
+crontab -u securax -r 2>/dev/null; pkill -u securax; sleep 2; userdel -r securax 2>/dev/null; rm -rf /home/securax
+cp /etc/hosts /etc/hosts.before; trap 'cp /etc/hosts.before /etc/hosts' EXIT
+for h in github.com api.github.com codeload.github.com raw.githubusercontent.com objects.githubusercontent.com release-assets.githubusercontent.com cli.github.com ghcr.io pkg-containers.githubusercontent.com; do echo "0.0.0.0 $h"; done >> /etc/hosts
+git config --system --unset-all "url.file:///srv/review.git.insteadOf" 2>/dev/null; curl -sm 5 https://github.com >/dev/null && { echo "✘ GitHub still answers: this would prove nothing"; exit 1; }
+t0=$SECONDS; sed -n '1p;3p' "$AWAY/codes" | bash "$AWAY/comeback.sh" --from "$AWAY" || { echo "✘ it did not come back without GitHub"; exit 1; }
+TOOK=$((SECONDS - t0)); sync "$URL" | grep -q "$REC" || { echo "✘ it is back without GitHub, but the record is not"; exit 1; }
+echo "✔ from an empty machine, with GitHub gone: back with its data in ${TOOK}s"; [ -z "${GITHUB_STEP_SUMMARY:-}" ] || echo "From an empty machine with GitHub gone, back with its data in **${TOOK} s**" >> "$GITHUB_STEP_SUMMARY"

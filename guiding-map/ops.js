@@ -277,6 +277,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // refresh happen by themselves, with no version to bump by hand.
     // A network that changes at that moment (Wi-Fi to mobile data) used to leave the app without its offline part until the next
     // open (found 2026-12-25): it is asked for again after 2, 4, 8 and 16 seconds, then at the next open.
+    function swWhy(say) { window.gmSwWhy = say; }                       // read by the phone rehearsal when this device is not ready for no signal
     function swSay(type) { return window.gmSwSay ? gmSwSay(type) : Promise.resolve(null); }
     var _swAsk = function (n) {
       gmBuild.then(function (b) {
@@ -285,10 +286,16 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         if (b === "later") return null;
         return navigator.serviceWorker.register("sw.js?b=" + encodeURIComponent((b && b.commit) || "dev"));
       }).then(function (reg) {
+        if (typeof swWhy === "function") swWhy("");
         if (reg) { try { reg.update(); } catch (e) {} }   // check for a newer SW now
-      }).catch(function () { if (n < 4) setTimeout(function () { _swAsk(n + 1); }, 2000 * Math.pow(2, n)); });
+      }).catch(function (e) { if (typeof swWhy === "function") swWhy("try " + (n + 1) + ": " + String(e && e.message || e).slice(0, 160)); if (n < 4) setTimeout(function () { _swAsk(n + 1); }, 2000 * Math.pow(2, n)); });
     };
     _swAsk(0);
+    // Seen 2026-12-28: a first open where the browser neither registered it nor refused, so nothing asked again. While this device has none at all,
+    // ask once more each minute, for an hour at most; the first one found ends it.
+    var _swLeft = 60, _swWatch = setInterval(function () {
+      navigator.serviceWorker.getRegistration().then(function (r) { if (r || !_swLeft--) clearInterval(_swWatch); else _swAsk(4); }).catch(function () {});
+    }, 60000);
   }
   var deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferredPrompt = e; });

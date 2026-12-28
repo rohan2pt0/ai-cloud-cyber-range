@@ -56,7 +56,7 @@ def own() -> dict[str, str]:
     if e.get("DOOR_ON") != "1" or not e.get("DOOR_HOST"):
         return {}
     out = {"DOOR_HOST": e["DOOR_HOST"], "DOOR_TEST_PORT": "", "DOOR_ACME": e.get("DOOR_ACME", "on"), "DOOR_TLS_DIR": e.get("DOOR_TLS_DIR") or str(TLS)}
-    if e.get("DOOR_PUBLIC_IP"):
+    if e.get("DOOR_PUBLIC_IP") and e["DOOR_PUBLIC_IP"] == public_ip():       # a restored copy on another machine never opens by itself
         out |= {"DOOR_PUBLIC_IP": e["DOOR_PUBLIC_IP"], "COMPOSE_FILE": (e.get("COMPOSE_FILE") or "docker-compose.yml") + ":door-open.yml"}
     return out
 
