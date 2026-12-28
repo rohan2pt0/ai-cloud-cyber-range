@@ -139,47 +139,103 @@ def merge_phone(m: dict, phone: dict) -> tuple[dict, list[str]]:
             continue
         if cur and not (pm["at"] > _ms(cur.get("at"))):
             continue
-        at = dt.datetime.fromtimestamp(pm["at"] / 1000, dt.timezone.utc).isoformat(timespec="seconds") if pm["at"] else \
+        at = dt.datetime.fromtimestamp(pm["at"] / 1000, dt.timezone.utc).isoformat(timespec="milliseconds") if pm["at"] else \
             dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         out[cid] = {"state": pm["state"], "note": (cur or {}).get("note", ""), "at": at, "from": "phone"}
         taken.append(cid)
     return out, taken
 
 
-def _life_state():
-    """This machine's copy of what the devices synced, through the one reader progress.py already uses (its own sync token)."""
+def machine_marks(m: dict) -> dict:
+    """The machine's marks in the same shape the phone sends (ids, states and whole ms times only; never notes)."""
+    ids = {c["id"] for c in catalog()["capabilities"]}
+    out = {}
+    for cid, v in sorted((m or {}).items()):
+        if cid not in ids or not isinstance(v, dict) or v.get("state") not in STATE_W:
+            continue
+        out[cid] = {"state": v["state"], "at": _ms(v.get("at"))}
+    return {"v": 1, "marks": out}
+
+
+def _progress():
     here = str(ROOT / "governance")
     if here not in sys.path:
         sys.path.insert(0, here)
     import progress
-    return progress.life_state()
+    return progress
 
 
-def pull(fetch=None, now_ms: int | None = None) -> dict:
-    """Take the phone's marks into vault/govern.json. Never fails the caller (the Command Center runs it on every render)."""
+def _life_state():
+    """This machine's copy of what the devices synced, through the one reader progress.py already uses (its own sync token)."""
+    return _progress().life_state()
+
+
+def _put_state(body: dict) -> int:
+    """Write the merged marks back for the phone, through the same sync service and device token as _life_state."""
+    return _progress().life_save(body.get("payload") or {}, body.get("meta") or {}, seen=body.get("seen"),
+                                 updated_at=body.get("updated_at"), device=body.get("device") or "govern")
+
+
+def _pull_log(taken: list[str], rejected: int) -> None:
+    p = vault() / "govern-pulls.jsonl"
     try:
-        st = (fetch or _life_state)()
-    except Exception:  # noqa: BLE001 - the estate being away is normal; Govern still shows the machine's own marks
-        st = None
-    if not isinstance(st, dict):
-        return {"reached": False, "taken": 0, "rejected": 0}
-    phone, rejected = phone_marks(st.get("payload"), now_ms)
-    merged, taken = merge_phone(marks(), phone)
-    if taken:
-        _save("govern.json", merged)
-        p = vault() / "govern-pulls.jsonl"
+        old = p.read_text("utf-8").splitlines()
+    except OSError:
+        old = []
+    line = json.dumps({"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "from": "phone",
+                       "taken": len(taken), "ids": taken, "rejected": rejected})
+    p.write_text("\n".join((old + [line])[-PULL_LOG_MAX:]) + "\n", "utf-8")
+    try:
+        p.chmod(0o600)
+    except OSError:
+        pass
+
+
+def _publish(put, st: dict, merged: dict, now_ms: int, phone: dict):
+    mm = machine_marks(merged)
+    if not mm["marks"] or phone == mm["marks"]:
+        return None
+    body = {"payload": {SYNC_KEY: json.dumps(mm, ensure_ascii=False, separators=(",", ":"))},
+            "meta": {SYNC_KEY: now_ms},
+            "updated_at": dt.datetime.fromtimestamp(now_ms / 1000, dt.timezone.utc).isoformat(timespec="seconds"),
+            "device": "govern"}
+    seen = st.get("version")
+    if isinstance(seen, str):
+        body["seen"] = seen
+    try:
+        return put(body)
+    except Exception:  # noqa: BLE001 - publishing back is a convenience; the local merge is already safe
+        return 0
+
+
+def pull(fetch=None, put=None, now_ms: int | None = None) -> dict:
+    """Merge the phone's marks into vault/govern.json and put the merged marks back on the same key so the phone can pull
+    them on open (the later mark wins; a tie keeps the machine's mark). Never fails the caller."""
+    fetch = fetch or _life_state
+    put = put or _put_state
+    now_ms = now_ms if now_ms is not None else int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
+    total_taken, rejected, published = 0, 0, False
+    for attempt in range(2):
         try:
-            old = p.read_text("utf-8").splitlines()
-        except OSError:
-            old = []
-        line = json.dumps({"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "from": "phone",
-                           "taken": len(taken), "ids": taken, "rejected": rejected})
-        p.write_text("\n".join((old + [line])[-PULL_LOG_MAX:]) + "\n", "utf-8")
-        try:
-            p.chmod(0o600)
-        except OSError:
-            pass
-    return {"reached": True, "taken": len(taken), "rejected": rejected}
+            st = fetch()
+        except Exception:  # noqa: BLE001 - the estate being away is normal; Govern still shows the machine's own marks
+            st = None
+        if not isinstance(st, dict):
+            return {"reached": False, "taken": total_taken, "rejected": rejected, "published": published}
+        phone, rejected = phone_marks(st.get("payload"), now_ms)
+        merged, taken = merge_phone(marks(), phone)
+        if taken:
+            _save("govern.json", merged)
+            _pull_log(taken, rejected)
+            total_taken += len(taken)
+        code = _publish(put, st, merged, now_ms, phone)
+        if code is None:
+            break
+        if code == 409 and attempt == 0 and isinstance(st.get("version"), str):
+            continue
+        published = code == 200 or code is True
+        break
+    return {"reached": True, "taken": total_taken, "rejected": rejected, "published": published}
 
 
 def state(cid: str, m: dict | None = None) -> str:

@@ -4716,7 +4716,7 @@
       "added": "2026-12-03",
       "due": "2026-12-12",
       "state": "open",
-      "next": "Slice 1 shipped (PR 531: govern.html, live tiles, marks on the device). Slice 2 built 2026-12-07 on branch claude/govern-phone-to-machine (threat model govern-on-device; phone sends its marks through the existing pairing, the machine merges them into vault/govern.json, later mark wins; test285, test_govern_pull.py): waiting for the owner to approve the threat model and phone screenshots, then PR and merge when green. Next: slice 3, the machine's marks back to the phone (pull on open) so both always match; then the finish checklist the same way; then list the other vault-only Command Center panels and give each a device-first page"
+      "next": "Slice 1 shipped (PR 531: govern.html, live tiles, marks on the device). Slice 2 shipped in slice 3's round (threat model govern-on-device; phone sends its marks through the existing pairing, the machine merges them into vault/govern.json, later mark wins; test285, test_govern_pull.py). Slice 3 built 2026-12-28: the machine publishes the merged marks back on the same sync key, and govern.html pulls them on open and merges with the same rule (test285, test_govern_pull.py). Next: the finish checklist the same way; then list the other vault-only Command Center panels and give each a device-first page"
     },
     {
       "id": "faded-text",
