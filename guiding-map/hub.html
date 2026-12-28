@@ -178,8 +178,8 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
 
   <div class="col">
   <h2>Open</h2>
+  <div id="connect" hidden style="margin:0 0 14px"><p id="connectSay" role="status" style="margin:0 0 10px;font-size:16px;line-height:1.5"></p><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn" id="connectGo" style="display:inline-flex;align-items:center;min-height:44px" rel="noopener">Connect this device</a><button type="button" class="btn" id="connectCopy" hidden style="display:none;min-height:44px;font:inherit;cursor:pointer">Copy for an installed app</button></div></div>
   <div class="grid" id="apps"></div>
-  <p id="connect" hidden style="margin:14px 0 0"><a class="btn" id="connectGo" style="display:inline-flex;align-items:center;min-height:44px" rel="noopener">Connect this device</a> <span class="d" id="connectSay"></span></p>
 
   <details class="fold" id="more">
     <summary>More (6)</summary>
@@ -416,6 +416,9 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
   function paintMine(r){
     var box = document.getElementById("mine"), best = r && r.best; if(!box) return;
     var told = best || (r && r.likely), p = told ? window.SXMachines.parts(told) : {}, wait = told ? "Not checked from here. Tap to open" : "Needs your laptop or a VPS";   // a visit works even where the browser blocks the check
+    // paired already, or a machine is known: nothing to say
+    if(r){ var line = document.getElementById("connect"), here = !r.nodes.length; try{ here = here && !localStorage.getItem("gm_sync_cfg"); }catch(e){}
+      line.hidden = !here; if(here){ document.getElementById("connectGo").href = "index.html#join"; setText("connectSay", "This device isn\u2019t connected yet. If you use SecuRAX elsewhere, bring your data and machines here."); } }
     box.textContent = "";
     PHONE_NEEDS.forEach(function(a){ var u = p[a.part]; if(!u && a.own && !(r && r.nodes.length)) return; box.appendChild(phoneCard(u ? "a" : "div", {t:a.t, i:a.i, d:a.d, url:u}, best && u ? "" : wait)); });
     if(!best && r && !mineUp) return;
@@ -516,14 +519,24 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
     document.getElementById("connectGo").href = site + "command/#n=" + btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     setText("connectSay", "Your Life OS here gets " + (m.length === 1 ? "this machine" : "your " + m.length + " machines") + " and the same data as your other devices.");
     // The machine gives its sync pairing to its owner alone (governance/keys_door.py). Refused, or no vault here: the link above still adds the machines.
-    document.getElementById("connectGo").onclick = function(ev){
-      ev.preventDefault(); var plain = this.href;
-      fetch("/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:'{"do":"pair"}'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(w){
-        if(!w || !w.key){ location.href = plain; return; }
+    var pairLink = function(){
+      return fetch("/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:'{"do":"pair"}'}).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(w){
+        if(!w || !w.key) return "";
         var o = {url: location.origin + "/sync", key: w.key, user: w.user, doors: m.map(function(x){ return {name: x.name, url: x.url, role: x.role}; })};
-        location.href = site + "app/#sync=" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        return site + "app/#sync=" + btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
       });
     };
+    document.getElementById("connectGo").onclick = function(ev){ ev.preventDefault(); var plain = this.href; pairLink().then(function(l){ location.href = l || plain; }); };
+    // An app installed on the home screen has storage of its own and a link opens the browser instead, so there the link is pasted. Safari allows a
+    // copy only inside the tap: it is given the promise, not the answer.
+    var cp = document.getElementById("connectCopy"), clip = navigator.clipboard;
+    if(clip && (clip.write || clip.writeText)){ cp.hidden = false; cp.style.display = ""; cp.onclick = function(){
+      var link = pairLink().then(function(l){ if(!l) throw new Error("refused"); return l; }), done;
+      if(window.ClipboardItem && clip.write) done = clip.write([new ClipboardItem({"text/plain": link.then(function(l){ return new Blob([l], {type:"text/plain"}); })})]);
+      else done = link.then(function(l){ return clip.writeText(l); });
+      done.then(function(){ setText("connectSay", "Copied. Open the installed app, answer \u201cYes, bring it here\u201d, then tap Paste. The link holds your sync key: send it to no one else."); },
+        function(){ link.then(function(){ setText("connectSay", "This browser did not allow the copy. Tap once more, and allow it if asked."); }, function(){ setText("connectSay", "This machine gives the link to its owner only. Sign in to it as the owner, then try again."); }); });
+    }; }
     document.getElementById("connect").hidden = false;
     if(location.hash === "#connect") document.getElementById("connect").scrollIntoView({block:"center"});
   });
