@@ -145,7 +145,8 @@ Both are built and sleep until you add their secrets; without them each run logs
 - **The site** also goes to **Cloudflare Pages** (project `securax`, made by the workflow on its first run) from the same built folder as GitHub Pages (`.github/workflows/docs.yml`).
 - **The site, a second time, with no secret:** the GitLab mirror builds it again on **GitLab Pages** (`.gitlab-ci.yml`, job `pages`: the same `bash website/build.sh`, the same files as GitHub Pages). Its address is `https://<namespace>.gitlab.io/<project>/`; put it in `brand.env` as `SECOND_HOST_URL`, and the Command Center door and the Life OS Menu offer it. **One owner step:** the GitLab project is private, so set Settings > General > Visibility > Pages to **Everyone**, or the second address asks for a GitLab login.
 - **Drill, GitHub unreachable:** open the second address; the installed apps keep working from their cache.
-- **The code** goes to Cloudflare, encrypted, once a day (`code-copy.yml`); nothing to set up. The older **GitLab** mirror (`.github/workflows/mirror.yml`) runs only by hand since its token expired on 2026-12-25: a second home that needs a person every year is not a second home. The laptop mirror (`./securax continuity mirror setup`, doc 84) is the fallback.
+- **The code** goes to Cloudflare, encrypted, once a day (`code-copy.yml`); nothing to set up. A server with an off-site store also sends its own sealed copy
+  each day the code changed, made with the backup key and without GitHub: `./securax backup offsite-r2 code DIR` brings the newest back. The older **GitLab** mirror (`.github/workflows/mirror.yml`) runs only by hand since its token expired on 2026-12-25: a second home that needs a person every year is not a second home. The laptop mirror (`./securax continuity mirror setup`, doc 84) is the fallback.
 
 Your four steps, about ten minutes:
 

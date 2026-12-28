@@ -1207,8 +1207,8 @@ EOF2
     ;;
   door)
     # The own front door: your estate at one web address of your own, opened with a passkey, nothing to install (doc 140). Off by default.
-    #   ./securax door try | on NAME | code | devices | remove ID | signout | off | status
-    case "${2:-}" in try|on|refresh) keys_unlock quiet ;; esac
+    #   ./securax door try | on NAME | open | close | code | devices | remove ID | signout | off | status
+    case "${2:-}" in try|on|refresh|open|close) keys_unlock quiet ;; esac
     shift; exec python3 "$ROOT/governance/front_door.py" "$@"
     ;;
   storage)
@@ -2012,6 +2012,16 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       if [ "$ENCRYPT" = 1 ] && python3 "$ROOT/governance/offsite_r2.py" ready; then
         python3 "$ROOT/governance/offsite_r2.py" push "$OFF" || { rm -f "$OFF/$(basename "$OUTF")"
           python3 "$ROOT/governance/notify.py" send "Last night's backup is safe on the machine but did not reach the second provider. It tries again with the next backup." --title "SecuRAX: off-site copy" >/dev/null 2>&1 || true; }
+        # SecuRAX's own code too, sealed with the same key, once a day when it changed: a rebuild then needs no GitHub (doc 131). Never fails the backup.
+        _HD="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || true)"
+        if [ -n "$_HD" ] && [ "$(git -C "$ROOT" rev-parse --is-shallow-repository 2>/dev/null)" = false ] && python3 "$ROOT/governance/offsite_r2.py" code-due "$_HD" 2>/dev/null; then
+          _CB="$(mktemp -d)"
+          if git -C "$ROOT" bundle create "$_CB/code.bundle" --all >/dev/null 2>&1 && gpg_run $GPGSYM --passphrase-file "$BKEY" --symmetric -o "$_CB/code.gpg" "$_CB/code.bundle" >/dev/null 2>&1 \
+             && [ "$(gpg_run $GPGSYM --passphrase-file "$BKEY" -d "$_CB/code.gpg" 2>/dev/null | sha256sum)" = "$(sha256sum < "$_CB/code.bundle")" ]; then
+            python3 "$ROOT/governance/offsite_r2.py" code-push "$_CB/code.gpg" "$_HD" || true
+          else C "⚠ The sealed copy of the code could not be made (the backup is fine)."; fi
+          rm -rf "$_CB"
+        fi
       fi
     fi
     ;;
@@ -2736,7 +2746,7 @@ THE 20% YOU USE 80% OF THE TIME
   notify         alerts to your phone (ntfy) or team chat            shortcut       type `securax <command>` from any folder
   tls            encrypt every web connection (HTTPS everywhere)     sync-link      one-tap sync setup for a phone / second computer
   start / stop chat|docs|flows|passwords|all   the Chat app / Private Docs / Automation / the password manager (remembered across updates)
-  door           your own front door (doc 140): open SecuRAX with a passkey, nothing to install: door try | on NAME | code | devices | off
+  door           your own front door (doc 140): open SecuRAX with a passkey, nothing to install: door try | on NAME | open | close | code | devices | off
   studio         VS Code + the Cline AI agent in your browser, on your own models (doc 119): build SecuRAX with no Claude, no terminal
   capacity       what to switch on as more people join (1 to 100,000)
   protect        encrypt your backups (one guided step)              crypto         plain-English protection check (--full: the CBOM)

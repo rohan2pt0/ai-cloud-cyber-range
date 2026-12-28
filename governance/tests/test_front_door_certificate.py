@@ -74,3 +74,30 @@ def test_a_renewal_that_stops_is_noticed(tmp_path, monkeypatch):
         monkeypatch.setattr(fd, "days_left", lambda *a, _l=left: _l)
         assert fd.certificate_check() == say
     assert "certificate" in mission.WORDS["door"][0] and "front_door.py\" check" in (ROOT / "securax").read_text("utf-8")
+
+
+def test_the_port_opens_only_on_purpose_and_closes_again(tmp_path, monkeypatch, capsys):
+    ran, ip = [], ".".join(["203", "0", "113", "7"])
+    monkeypatch.setattr(fd, "ENVF", tmp_path / ".env")
+    monkeypatch.setattr(fd, "start", lambda: ran.append(fd.own().get("DOOR_PUBLIC_IP", "")) or 0)
+    monkeypatch.setattr(fd, "public_ip", lambda: ip)
+    monkeypatch.setattr(fd, "days_left", lambda *a: 89)
+    assert fd.open_port(lambda q: "OPEN") == 1 and not ran                                   # the door is not on
+    (tmp_path / ".env").write_text("COMPOSE_FILE=docker-compose.yml:tls.yml\nDOOR_HOST=door.example.test\nDOOR_ON=1\n", "utf-8")
+    monkeypatch.setattr(fd, "points_to", lambda n: {ip, "203.0.113.8"})
+    assert fd.open_port(lambda q: "OPEN") == 1 and not ran                                   # the name leads elsewhere too
+    monkeypatch.setattr(fd, "points_to", lambda n: {ip})
+    assert fd.open_port(lambda q: "yes") == 0 and not ran and "DOOR_PUBLIC_IP" not in fd.own()
+    assert fd.open_port(lambda q: "OPEN") == 0 and ran == [ip]
+    assert fd.own()["COMPOSE_FILE"] == "docker-compose.yml:tls.yml:door-open.yml"            # and only now is that file read
+    assert fd.main(["close"]) == 0 and ran == [ip, ""] and "COMPOSE_FILE" not in fd.own()
+    monkeypatch.setattr(fd, "start", lambda: 1 if fd.own().get("DOOR_PUBLIC_IP") else 0)
+    assert fd.open_port(lambda q: "OPEN") == 1 and not fd.own().get("DOOR_PUBLIC_IP")        # a failed start leaves it closed
+    monkeypatch.setattr(fd, "public_ip", lambda: "")
+    assert fd.open_port(lambda q: "OPEN") == 1 and "no address" in capsys.readouterr().out
+
+
+def test_one_port_of_one_container_and_nothing_reads_it_by_itself():
+    text = (ROOT / "local/compose/door-open.yml").read_text("utf-8")
+    assert re.findall(r'^      - "(.*)"$', text, re.M) == ["${DOOR_PUBLIC_IP:?run ./securax door open}:443:9445"] and text.count("ports:") == 1
+    assert "door-open.yml" not in (ROOT / "securax").read_text("utf-8")

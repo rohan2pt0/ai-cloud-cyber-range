@@ -1,0 +1,1 @@
+**The front door can be opened, and the code has a copy of your own.** `./securax door open` opens the door's one port after you type OPEN, and `door close` closes it again (doc 140); the nightly backup also sends a sealed copy of SecuRAX's own code to your off-site store, so a rebuild need not depend on GitHub (doc 131).

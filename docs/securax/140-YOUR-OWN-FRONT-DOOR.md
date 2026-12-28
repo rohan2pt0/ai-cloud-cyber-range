@@ -34,11 +34,13 @@ To add another device, open the door's page on one you already use and tap **Add
 
 ## Opening it to the internet
 
-This is not switched on, and no command does it. It needs two things from you, decided on purpose:
+It is closed until you open it, on purpose. It needs two things from you:
 1. A name (a domain) that does not point back to you, if that matters to you.
 2. Your yes to open one port on the server.
 
-`./securax door on` followed by your name starts the door under that name, still for this machine only. Once its port is open it gets a
+`./securax door on` followed by your name starts the door under that name, still for this machine only. Point the name at the server (one A
+record), then `./securax door open` says what will change, asks you to type OPEN, and opens the one port. `./securax door close` closes it
+again. Once its port is open the door gets a
 certificate by itself, over that same port, and renews it for ever: no second port, no password for the domain on the server, no date to
 remember. If a renewal ever stops, your phone is told about a week before the certificate ends. `./securax door status` says how long is left.
 
