@@ -80,6 +80,6 @@ These expand the agent's reach/authority, so each is **off by default** and gate
   it — approval must come from a person, never a model that could self-approve.
 
 ## Still deliberately NOT built
-- **A PWA button.** The capability is CLI + MCP today; a guarded estate endpoint the Guiding Map
+- **A PWA button.** The capability is CLI + MCP today; a guarded estate endpoint the SecuRAX app
   can call is the natural next step.
 - **"Approve all" / standing write consent.** Every write is approved one at a time, on purpose.

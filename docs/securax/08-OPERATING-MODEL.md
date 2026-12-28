@@ -59,7 +59,7 @@ Every critical function has a fallback, so losing one component never stops the 
 | Collaboration | Mattermost | email / Matrix |
 | Secrets | OpenBao | SOPS + age files |
 | State | PostgreSQL | restic/Borg restore, WORM object copy |
-| Control | MCP / Guiding Map | plain scripts (`securax`, CLIs) |
+| Control | MCP / SecuRAX app | plain scripts (`securax`, CLIs) |
 | You | — | runbooks + the operating model so others can run it |
 
 ## 4. Health surveillance & alerting — global-standard thresholds
@@ -75,7 +75,7 @@ the widely-used SRE/industry defaults; alerts fire *before* pain:
 | Guardrail detector | — | unavailable | fail **closed** |
 
 ## 5. The review cadence — ITIL continual improvement + Kaizen
-A system that is not reviewed decays. The rhythm (also in the Guiding Map):
+A system that is not reviewed decays. The rhythm (also in the SecuRAX app):
 - **Daily (10 min):** shutdown ritual — what moved, what's next, one OPSEC gap closed.
 - **Weekly (Fri):** GTD review, error-budget check, one friction point fixed (Kaizen).
 - **Monthly:** posture scan, risk register, prune/patch, dependency health.
@@ -85,9 +85,9 @@ A system that is not reviewed decays. The rhythm (also in the Guiding Map):
 ## 6. Operating principles — embedded, not aspirational
 | Principle | Where it lives in the system |
 |---|---|
-| **Eisenhower matrix** | Guiding Map "Today" tags every task Q1–Q4; do Q1, delete Q4 |
+| **Eisenhower matrix** | SecuRAX app "Today" tags every task Q1–Q4; do Q1, delete Q4 |
 | **Deep Work (Cal Newport)** | protect 90-min focus blocks; agents handle shallow work so you don't |
-| **Atomic Habits (James Clear)** | Guiding Map habit streaks; 1% daily → 37× a year; make the good thing the default |
+| **Atomic Habits (James Clear)** | SecuRAX app habit streaks; 1% daily → 37× a year; make the good thing the default |
 | **Antifragility (Taleb)** | every incident becomes a rule/test; the system strengthens from stress; capped downside, open upside |
 | **Minimalism (Musk's "best part is no part")** | start simple; every component must earn its keep; delete ruthlessly |
 | **80/20 (Pareto)** | ship the vital 20%; agents remove the 80% noise; free core, paid scale |

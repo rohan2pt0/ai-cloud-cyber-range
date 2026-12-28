@@ -8,7 +8,7 @@ You asked three things: did live push (WebSockets) get built, where is Mattermos
 
 | Question | Answer |
 |---|---|
-| WebSockets for the Life OS PWA? | **Not before this change** (doc 38 listed it as skipped). Now built: `estate-sync` has `/sync/ws`; the Guiding Map listens and pulls the moment another device writes. If the socket is unavailable everything works as before (pull on open, push on edit). |
+| WebSockets for the Life OS PWA? | **Not before this change** (doc 38 listed it as skipped). Now built: `estate-sync` has `/sync/ws`; the SecuRAX app listens and pulls the moment another device writes. If the socket is unavailable everything works as before (pull on open, push on edit). |
 | Mattermost? | **Not integrated before.** Now a **dormant organ**: `./securax organ mattermost up` fetches the official Mattermost Docker setup at a pinned commit, generates the database password, binds to `127.0.0.1:8065`. Nothing runs until you ask. |
 | 5 … 100,000 people? | `./securax capacity --people N` prints the tier, who you need, what to switch on, and a list of **gaps — things not built**. Tiers 1–250 are well covered; above that this repository is a blueprint, and says so. |
 

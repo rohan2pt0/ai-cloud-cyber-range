@@ -6,7 +6,7 @@
       "ask": "A first-time tester could not tell SecuRAX from Guiding Map: the address says one, the app and the film the other. Use one name",
       "added": "2026-12-28",
       "due": "2027-01-10",
-      "state": "open",
+      "state": "done",
       "next": "the owner chooses the name; then the app title, the manifest, the opening scene, the film's words and the site change together in one PR",
       "rre": [
         4,

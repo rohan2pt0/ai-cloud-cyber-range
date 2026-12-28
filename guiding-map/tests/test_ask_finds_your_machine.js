@@ -22,7 +22,7 @@ const seen = (w, id) => { const e = w.document.getElementById(id); return !!e &&
   ok("with no machine it says how one arrives, and asks for no address", /No machine on this device yet/.test(none.document.getElementById("askMine").textContent) && seen(none, "askOff"));
   none.document.getElementById("askQ").value = "half typed"; none.localStorage.setItem(KEY, LIST); none.dispatchEvent(new none.StorageEvent("storage", { key: KEY })); await wait(200);
   ok("one that arrives meanwhile shows at once, and the typed words stay", /server-1/.test(none.document.getElementById("askMine").textContent) && none.document.getElementById("askQ").value === "half typed" && seen(none, "askBtn"));
-  ok("a name of 'My' never makes 'My's Guiding Map'", none.document.getElementById("d_name").textContent === "My Guiding Map", none.document.getElementById("d_name").textContent);
+  ok("a name of 'My' never makes 'My's SecuRAX'", none.document.getElementById("d_name").textContent === "My SecuRAX", none.document.getElementById("d_name").textContent);
 
   // the machine's own All apps page
   const L = require("../command/door-logic.js"), hub = (site, machines) => { const h = new JSDOM(fs.readFileSync(path.join(D, "hub.html"), "utf8"), { runScripts: "dangerously", pretendToBeVisual: true, url: "https://server-1.tail0000.ts.net/hub.html", beforeParse(x) {

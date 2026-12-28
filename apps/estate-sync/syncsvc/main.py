@@ -1,6 +1,6 @@
 """SecuRAX estate-sync — the sovereign replacement for the old cloud SaaS sync.
 
-Your life-OS state (the Guiding Map PWA's localStorage) lives on YOUR box, in a
+Your life-OS state (the SecuRAX app PWA's localStorage) lives on YOUR box, in a
 SQLite file on a Docker volume, reached privately over Tailscale. No third-party
 SaaS, no SDK, no CDN. The PWA talks to it with plain fetch (see guiding-map/ops.js):
 

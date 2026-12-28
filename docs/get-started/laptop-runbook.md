@@ -42,7 +42,7 @@ Optional, once: phone alerts with `./securax notify setup`, and Tailscale on Win
 
 ### Sync: why your data never needs typing in twice
 
-The Guiding Map app keeps your data in the browser, and **every address is a separate store**. `http://localhost:8088`,
+The SecuRAX app keeps your data in the browser, and **every address is a separate store**. `http://localhost:8088`,
 `https://<laptop>.ts.net` and the old `https://hub.securax.localhost` each start empty. Sync fixes that: your data lives
 on the laptop's sync service, and every device pulls it back by itself.
 

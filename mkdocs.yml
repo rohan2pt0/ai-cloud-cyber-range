@@ -210,8 +210,8 @@ nav:
       - Incident runbook: securax/27-INCIDENT-RUNBOOK.md
       - Versioning and releases: securax/21-VERSIONING-AND-RELEASES.md
   - Apps:
-      - Guiding Map: securax/14-GUIDING-MAP.md
-      - Guiding Map freeze-ready: securax/48-GUIDING-MAP-FREEZE-READY.md
+      - SecuRAX app: securax/14-GUIDING-MAP.md
+      - SecuRAX app freeze-ready: securax/48-GUIDING-MAP-FREEZE-READY.md
       - Financial planner: securax/18-FINANCIAL-PLANNER.md
       - Career compass: securax/49-CAREER-COMPASS.md
       - Cockpit, storage, patching: securax/37-COCKPIT-STORAGE-PATCHING.md

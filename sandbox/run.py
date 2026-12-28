@@ -70,7 +70,7 @@ def j_fresh_install(sb: H.Sandbox, c: Checks):
     c.ok(sb.env_path.exists(), ".env was created for the user from .env.example")
     # a first-run user also gets the tiny local model chosen by the sandbox (keeps CPU runs fast)
     c.ok(sb.wait_http(f"{H.GATEWAY}/healthz", 240), "gateway healthy", sb.logs("gateway"))
-    c.ok(sb.wait_http(f"{H.GUIDING_MAP}/", 60), "Guiding Map (nginx) serves /")
+    c.ok(sb.wait_http(f"{H.GUIDING_MAP}/", 60), "SecuRAX app (nginx) serves /")
     hub = sb.http("GET", f"{H.GUIDING_MAP}/hub.html")
     c.ok(hub.status == 200 and "Command Center" in hub.text, "Command Center page is served at /hub.html")
     for path in ("/hub", "/apps", "/portal/hub.html"):
@@ -1413,7 +1413,7 @@ def j_autobench(sb: H.Sandbox, c: Checks):
     c.ok(rc == 1 and "--yes" in out, "a large (possibly paid) run is refused until you say --yes", tail(out, 200))
 
 
-@journey("guiding_map_full_use", "The Guiding Map used as a person would, in a real browser, with realistic data: setup, 30 days of check-ins, the quarterly check-in, calendar file, a child, integrations, an old Undo, pausing; then every tab in dark and light mode with no page error and no text below WCAG AA contrast.")
+@journey("guiding_map_full_use", "The SecuRAX app used as a person would, in a real browser, with realistic data: setup, 30 days of check-ins, the quarterly check-in, calendar file, a child, integrations, an old Undo, pausing; then every tab in dark and light mode with no page error and no text below WCAG AA contrast.")
 def j_gm_full_use(sb: H.Sandbox, c: Checks):
     out = sb.clone.parent / "gm-ui-audit"
     shutil.rmtree(out, ignore_errors=True)
@@ -1684,7 +1684,7 @@ def _goto_once_more(page, url, **kw):
 def j_ui(sb: H.Sandbox, c: Checks):
     if not _start(sb, c, GEMINI_API_KEY=KEYS["GEMINI_API_KEY"]):
         return
-    c.ok(sb.wait_http(f"{H.GUIDING_MAP}/", 60), "Guiding Map is up")
+    c.ok(sb.wait_http(f"{H.GUIDING_MAP}/", 60), "SecuRAX app is up")
     with H.Browser() as b:
         page = b.page()
         errors = []
@@ -1695,7 +1695,7 @@ def j_ui(sb: H.Sandbox, c: Checks):
         page.wait_for_function("document.getElementById('app_ver').textContent.indexOf('·') > 0", timeout=15000)
         badge = (page.locator("#app_ver").text_content() or "").strip()
         c.ok(badge.startswith(f"v{sb.version}") and commit and commit in badge,
-             "Guiding Map badge shows the release AND the running build (it changes with every commit, nobody bumps it)", badge)
+             "SecuRAX app badge shows the release AND the running build (it changes with every commit, nobody bumps it)", badge)
         H.shot(page, "guiding_map")
         c.ok(page.locator("a.hdr-btn[href='hub.html']").count() == 1, "the '◆ All Apps' header link to the Command Center exists")
         page.goto(f"{H.GUIDING_MAP}/hub.html")
@@ -1706,7 +1706,7 @@ def j_ui(sb: H.Sandbox, c: Checks):
         page.wait_for_function("document.getElementById('models').textContent.includes('bank-assistant')", timeout=20000)
         c.ok(True, "Command Center lists the live models: " + (page.locator("#models").text_content() or "")[:80])
         c.ok(sb.wait_until(lambda: page.locator("#apps .dot.up").count() == 2, 240, 3),
-             "BOTH core dots (Guiding Map + Chat) turn green on their own as Chat finishes booting (live re-check, no refresh)",
+             "BOTH core dots (SecuRAX app + Chat) turn green on their own as Chat finishes booting (live re-check, no refresh)",
              page.locator("#apps").inner_html()[:300])
         c.ok(page.locator("#extras .dot.down").count() == 0, "optional add-ons that aren't running are grey, not alarming red")
         H.shot(page, "command_center")

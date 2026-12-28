@@ -36,7 +36,7 @@ down, link the proven tool, and move on.
 | **P1** | **AI Security Range** — *security **for** AI* | Guardrails, red-teaming, AI-SPM, governance for LLM/ML systems | `apps/`, `redteam/`, `governance/`, `local/`, `infra/` |
 | **P2** | **AI-SOC / SecOps** — *AI **for** security* | Detection, correlation, triage, threat-intel, incident response | `ai-soc/` (triage engine) → grows into Wazuh + MISP + TheHive |
 | **P3** | **SENTINEL Command Center** — *the brain* | Hybrid local+cloud LLM, data-tier router, automation, knowledge base | `apps/llm-gateway/` + roadmap (Ollama + n8n + Obsidian) |
-| **P4** | **Guiding Map / Life-OS** — *the human layer* | Personal & family operating system, continuity, OPSEC, finance | `personal-rnd/` + the Guiding Map PWA |
+| **P4** | **SecuRAX app / Life-OS** — *the human layer* | Personal & family operating system, continuity, OPSEC, finance | `personal-rnd/` + the SecuRAX app PWA |
 | **P5** | **Governance, Risk & Compliance (GRC)** — *the proof* | Control mapping, audit evidence, board narratives | `docs/compliance-matrix.md`, `redteam/aispm_scan.py`, this doc set |
 
 All five share **one spine**: common identity, common data-classification (Red/Yellow/Green),
@@ -83,9 +83,9 @@ makes it an *ecosystem* and not five disconnected projects.
 | Automation that works on day one (andon to your phone, weekly backup, review nudges) and the SuperApp plan: Twin, brain, Jarvis voice, family Android app, fly rails | [`52-AUTOMATION-PACK-AND-SUPERAPP-PLAN.md`](52-AUTOMATION-PACK-AND-SUPERAPP-PLAN.md) |
 | Your years of AI chats (Claude, ChatGPT, DeepSeek, Gemini exports) as one private library: `./securax knowledge import` | [`51-YOUR-AI-HISTORY.md`](51-YOUR-AI-HISTORY.md) |
 | Reasoning budget: meter thinking tokens, optional safe per-model cap (`<ID>_REASONING`); verdict on Hybrid Reasoning Agents | [`50-REASONING-BUDGET.md`](50-REASONING-BUDGET.md) |
-| Choose the next job without betting the house: floor, +30% target, FI need, offers through must-have gates, worst cases, ladder, dated plan (Guiding Map → Career) | [`49-CAREER-COMPASS.md`](49-CAREER-COMPASS.md) |
-| Guiding Map freeze-ready: quarterly check-in in taps, calendar rhythm (.ics), safer Undo and pause, kids plan, readable dark mode | [`48-GUIDING-MAP-FREEZE-READY.md`](48-GUIDING-MAP-FREEZE-READY.md) |
-| Use the Guiding Map with less input: Calm mode, one-minute check-in, insights written for you, estate feed (`lifefeed`) | [`47-CALM-MODE-LESS-INPUT-MORE-INSIGHT.md`](47-CALM-MODE-LESS-INPUT-MORE-INSIGHT.md) |
+| Choose the next job without betting the house: floor, +30% target, FI need, offers through must-have gates, worst cases, ladder, dated plan (SecuRAX app → Career) | [`49-CAREER-COMPASS.md`](49-CAREER-COMPASS.md) |
+| SecuRAX app freeze-ready: quarterly check-in in taps, calendar rhythm (.ics), safer Undo and pause, kids plan, readable dark mode | [`48-GUIDING-MAP-FREEZE-READY.md`](48-GUIDING-MAP-FREEZE-READY.md) |
+| Use the SecuRAX app with less input: Calm mode, one-minute check-in, insights written for you, estate feed (`lifefeed`) | [`47-CALM-MODE-LESS-INPUT-MORE-INSIGHT.md`](47-CALM-MODE-LESS-INPUT-MORE-INSIGHT.md) |
 | Plan the offensive + AI certification path to your hours and rupee budget (`certs`) | [`46-CERTIFICATION-PATH.md`](46-CERTIFICATION-PATH.md) |
 | Measure each build model on hidden-graded tasks before trusting it (`autobench`) | [`45-AUTOBENCH-MEASURE-YOUR-BUILD-MODELS.md`](45-AUTOBENCH-MEASURE-YOUR-BUILD-MODELS.md) |
 | Prove a change is really done (admission gate: fail-to-pass, mutation, complexity) and a sandbox that retries infrastructure-only failures | [`44-ADMISSION-GATE-AND-SELF-HEALING-SANDBOX.md`](44-ADMISSION-GATE-AND-SELF-HEALING-SANDBOX.md) |

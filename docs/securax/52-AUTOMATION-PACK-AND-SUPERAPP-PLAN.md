@@ -58,7 +58,7 @@ It is not auto-imported.
 | **4. The brain** (small monthly budget, no single point of failure) | Model `twin`: a strong open model, pay-per-use and opt-in, under the router's monthly cap (LiteLLM `max_budget`), then the free ladder, then local | **done** (doc 53; opt in with `./securax providers add openrouter_pro`) |
 | **5. Jarvis voice** | Voice calls in Chat (Open WebUI 0.12 lists realtime voice) with local speech-to-text where the machine allows | to verify on 0.12.2 |
 | **6. Regulator watch** | RBI/SEBI/CERT-In pages fetched by the read-only research agent, summarised, sent by the andon only when something is new | planned |
-| **7. Family Android app** | The Guiding Map wrapped as an installable Android app (works offline; syncs with your estate over Tailscale), built so a store release later is a packaging step, not a rewrite | planned |
+| **7. Family Android app** | The SecuRAX app wrapped as an installable Android app (works offline; syncs with your estate over Tailscale), built so a store release later is a packaging step, not a rewrite | planned |
 | **8. Fly rails** | A store-ready app: licensing, privacy policy, DPDP consent and deletion, crash-free metrics, payments. Today "fly" means the multi-tenant MSSP stage (doc 29), and its business layer is not built (doc 28) | rails only, when you decide to sell |
 
 ## 4. The brain: options with a small monthly budget (prices checked 15-Oct-2026; confirm before paying)

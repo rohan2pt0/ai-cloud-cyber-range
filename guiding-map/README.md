@@ -1,4 +1,4 @@
-# SecuRAX Guiding Map — the life-OS cockpit
+# SecuRAX app — the life-OS cockpit
 
 The one screen you actually use every day. A self-contained, installable, **offline-first**
 PWA that runs your whole personal operating system — and, inside SecuRAX, becomes the cockpit

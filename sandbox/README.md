@@ -23,7 +23,7 @@ Results: `sandbox/out/results.json`, screenshots in `sandbox/out/shots/` (open t
 | A fresh copy of your working tree (incl. uncommitted changes) with **no `.env`** | Cloud providers (Gemini, Groq, OpenRouter, OpenAI, DeepSeek…): answered by `fakes/fake_providers.py` at the **network level** so no keys/spend are needed, yet the **unmodified** LiteLLM config, real provider prefixes and real env wiring are exercised. Each answer says `answered-by:<provider>`; every request (incl. the credential and body) is recorded |
 | The real **`./securax`** CLI (`up`, `down`, `doctor`, `guard`, `providers add`, …) — run on a real pseudo-terminal when interactive | |
 | The real **`docker-compose.yml`** and real images: nginx, LiteLLM, **Ollama with a real model** (`qwen2.5:0.5b`), **Open WebUI**, and the gateway / estate-sync built from your Dockerfiles | |
-| A real **Chromium** driving the Guiding Map, Command Center and Open WebUI | |
+| A real **Chromium** driving the SecuRAX app, Command Center and Open WebUI | |
 
 The only additions are `docker-compose.override.yml` (auto-loaded by compose) and, behind a TLS-inspecting
 proxy only, a base image that trusts that CA. The product's own files are never patched.
@@ -54,5 +54,5 @@ proxy only, a base image that trusts that CA. The product's own files are never 
 ## The rule
 
 Anything that touches runtime behaviour (compose, `securax`, gateway, router config, UI served by nginx, the
-Guiding Map) is **not done** until `python3 sandbox/run.py` is green — and a bug found by a human gets a
+SecuRAX app) is **not done** until `python3 sandbox/run.py` is green — and a bug found by a human gets a
 **journey that reproduces it first**, then the fix. CI runs the same thing (`.github/workflows/e2e.yml`).

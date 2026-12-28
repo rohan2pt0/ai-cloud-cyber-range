@@ -1,4 +1,4 @@
-# 48 · The Guiding Map, freeze-ready: a quarterly system you will actually run
+# 48 · The SecuRAX app, freeze-ready: a quarterly system you will actually run
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
 > **Status: 🟢 Built.** UI audit with 30 days of realistic data. [What the lights mean](../index.md#the-status-lights)
@@ -37,7 +37,7 @@ Your data lives with that old copy. To move it:
 
 * `guiding-map/tests/test18.js`: 28 checks (the check-in flow, the 3-goal limit, progress taps, the calendar file format, the AAR ritual, the folded Ops, the Undo expiry, the pause question, kids add and tick, integration wording, runway).
 * `guiding-map/tests/ui_audit.py`, run by the sandbox journey **`guiding_map_full_use`**: a real browser does what a person does with realistic data, then visits every tab in dark and light mode. It passes only with 0 failed checks, 0 page errors and 0 text below contrast minimum. It found the stale Undo still offered in System health, the dark-mode navy-on-navy text and a light-mode gold-on-navy regression of my own; all fixed before shipping.
-* All earlier Guiding Map suites pass.
+* All earlier SecuRAX app suites pass.
 
 ## Not changed on purpose
 

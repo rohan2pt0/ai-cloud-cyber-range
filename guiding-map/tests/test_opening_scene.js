@@ -99,7 +99,7 @@ ok("it melts into the app in about a second, never a cut", /#gmOpen\.out\{[^}]*g
   const want = [SUN - PU - .3, SUN - PU, SUN - .3, SUN, SUN + PU - .3, SUN + PU, SUN + 2 * PU - .3, SUN + 2 * PU, SUN + 3 * PU - .3, SUN + 3 * PU];
   ok("hand, ear and eye share the same beats, and the app arrives on one", beats.length === 10 && want.every((x, i) => Math.abs(x - beats[i]) < .001) && Math.abs(js - SUN - 2 * PU) < .001, beats.join());
   const L = [...el(open({})).querySelectorAll(".word i")], a = L.map((x) => +x.style.getPropertyValue("--a"));
-  ok("the name opens from the middle, letter by letter, and lands on a beat", L.map((x) => x.textContent).join("") === "Guiding Map" && a[5] === 0 && a[0] === 1 && a[10] === 1 && /gmoLetter calc\(\.92s - var\(--a\)\*\.3s\)[^}]*calc\(1\.35s \+ var\(--a\)\*\.3s\)/.test(scene) && Math.abs(1.35 + .92 - SUN - PU) < .001); }
+  ok("the name opens from the middle, letter by letter, and lands on a beat", L.map((x) => x.textContent).join("") === "SecuRAX" && a[3] === 0 && a[0] === 1 && a[6] === 1 && /gmoLetter calc\(\.92s - var\(--a\)\*\.3s\)[^}]*calc\(1\.35s \+ var\(--a\)\*\.3s\)/.test(scene) && Math.abs(1.35 + .92 - SUN - PU) < .001); }
 ok("less motion: no film, the sun is simply up", !el(open({ calm: true })).querySelector("video") && /prefers-reduced-motion:reduce\)\{#gmOpen,#gmOpen \*\{animation:none!important[^}]*\}#gmOpen \.v>i,#gmOpen \.name\{opacity:1\}/.test(scene));
 ready(first);
 const w = open({ seen: "2026-12-25" }), tap = open({});

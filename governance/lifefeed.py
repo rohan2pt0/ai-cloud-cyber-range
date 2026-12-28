@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""LIFEFEED — what the estate already knows, handed to the Guiding Map so you never type it.
+"""LIFEFEED — what the estate already knows, handed to the SecuRAX app so you never type it.
 
-Writes portal/estate-feed.json (served same-origin at /portal/estate-feed.json next to the cockpit). The Guiding Map's Today screen
+Writes portal/estate-feed.json (served same-origin at /portal/estate-feed.json next to the cockpit). The SecuRAX app's Today screen
 shows up to four lines from its "items" under "From your estate", and up to four "wins" as the "had your back" card (the positive half:
 what the estate quietly did FOR you — a safe encrypted copy, a healthy estate, failures turned into fixes, new things to use). Sources, all read-only and local:
   * the cockpit snapshot (portal/cockpit.json): the most urgent red items, with the command that fixes each;
@@ -167,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.print:
         print(json.dumps(data, indent=1, ensure_ascii=False))
     else:
-        print(f"Estate feed written: {a.out} ({len(data['items'])} line(s) + {len(data.get('wins', []))} had-your-back win(s) for the Guiding Map's Today screen)")
+        print(f"Estate feed written: {a.out} ({len(data['items'])} line(s) + {len(data.get('wins', []))} had-your-back win(s) for the SecuRAX app's Today screen)")
     return 0
 
 

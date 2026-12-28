@@ -413,7 +413,7 @@ services:
     logging: *default-logging
 
   # ---- Sovereign cross-device sync (replaces the old cloud SaaS) ---------------
-  # The Guiding Map PWA pushes/pulls its state here over Tailscale. Data lives in a
+  # The SecuRAX app PWA pushes/pulls its state here over Tailscale. Data lives in a
   # SQLite file on the `estatesync` volume — your box only, no third party.
   # SECURE DEFAULT: bound to localhost. To let your phone/other laptop reach it,
   # set SYNC_BIND to this host's Tailscale IP (100.x.y.z) — NOT 0.0.0.0 unless you
@@ -491,7 +491,7 @@ services:
     networks: [door, edge]
     logging: *default-logging
 
-  # ---- Guiding Map PWA (your local-first life OS) — tiny, always-on, private ----
+  # ---- SecuRAX app PWA (your local-first life OS) — tiny, always-on, private ----
   guiding-map:
     image: nginx:1.31-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)

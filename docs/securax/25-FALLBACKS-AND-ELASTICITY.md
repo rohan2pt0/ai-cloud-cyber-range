@@ -24,7 +24,7 @@ Rows marked ✅ are exercised end-to-end by the sandbox (`python3 sandbox/run.py
 | Low disk (<8 GB free) | Warning before pulling images/models | 📄 |
 | Docker not running | Plain-English fix steps; the installer puts Docker Engine inside Ubuntu, so there is no Desktop integration to switch on | ⚠ (needs real Windows) |
 | Windows-drive slowness | Installer puts the repo on WSL's own disk; launcher prefers it | ⚠ |
-| Open WebUI / Command Center / Guiding Map down | Gateway API + `./securax say/ask` CLI still work; dots on the hub show state | ✅ `ui_guiding_map_and_hub` |
+| Open WebUI / Command Center / SecuRAX app down | Gateway API + `./securax say/ask` CLI still work; dots on the hub show state | ✅ `ui_guiding_map_and_hub` |
 
 | Stage above the seed is asleep / never grown | Nothing runs and nothing is billed; waking restores data (laptop: volumes + secrets in the backup; cloud: vault, data disk, tenant keys) | ✅ `lifecycle_sprout`, `prove.py` |
 | Cloud apply interrupted / bad plan | Cloud commands plan only without `--apply`; hibernate/wake is one boolean on the same code; seed bank is never destroyed by sleep | ✅ `lifecycle_cloud_is_safe` |

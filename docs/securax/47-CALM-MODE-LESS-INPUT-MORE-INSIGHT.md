@@ -1,7 +1,7 @@
-# 47 · Calm mode: less input, more insight (the Guiding Map, reviewed as a user)
+# 47 · Calm mode: less input, more insight (the SecuRAX app, reviewed as a user)
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
-> **Status: 🟢 Built.** Built into the Guiding Map and tested. [What the lights mean](../index.md#the-status-lights)
+> **Status: 🟢 Built.** Built into the SecuRAX app and tested. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
 The complaint was right: the app asked for too much and gave back too little time to act on what it said.
@@ -59,5 +59,5 @@ It runs automatically after every cockpit refresh, so after `./securax up`. It c
   energy is one tap; the quick setup writes both models, converts net worth to lakh, clears example markers and removes example people and loans; a skipped question changes nothing;
   the week summary comes from taps; Show everything and back; the AI review goes only to the estate gateway and never sends an ID number; an unreachable gateway is said plainly.
 * `governance/tests/test_lifefeed.py` (7): urgent first, no duplicates, nothing personal, atomic write, corrupt sources never crash it.
-* Every earlier Guiding Map suite still passes, including habit strength, which a first version of this change broke (the strength score only updated while its bars were drawn). The test caught it.
+* Every earlier SecuRAX app suite still passes, including habit strength, which a first version of this change broke (the strength score only updated while its bars were drawn). The test caught it.
 * **Not measured:** whether a month of daily use actually feels lighter. That is the README's own rule ("a month of daily use demonstrating the gap"). Use it for a month and tell me which tap you skip.
