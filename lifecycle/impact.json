@@ -125,7 +125,9 @@
     "apps/front-door/**",
     "governance/front_door.py",
     "local/compose/front-door.conf.template",
-    "sandbox/door_people.py"
+    "local/compose/door-edge/**",
+    "sandbox/door_people.py",
+    "sandbox/door_rehearsal.py"
    ],
    "guarded_by": [
     "front_door"

@@ -1201,7 +1201,8 @@ EOF2
     ;;
   door)
     # The own front door: your estate at one web address of your own, opened with a passkey, nothing to install (doc 140). Off by default.
-    #   ./securax door try | code | devices | remove ID | signout | off | status
+    #   ./securax door try | on NAME | code | devices | remove ID | signout | off | status
+    case "${2:-}" in try|on|refresh) keys_unlock quiet ;; esac
     shift; exec python3 "$ROOT/governance/front_door.py" "$@"
     ;;
   storage)
@@ -2203,6 +2204,8 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     # of it the owner's phone is told, and once more when it works again. This only watches: it never changes what an update does.
     watch_upd(){ [ "$AUTO" = 1 ] || return 0; local _m; _m="$(timeout 20 python3 "$ROOT/governance/mission.py" watch "$1-$2" 2>/dev/null || true)"; [ -n "$_m" ] || return 0
       if timeout 60 "$0" notify send "$_m" --title "SecuRAX updates" >/dev/null 2>&1; then timeout 20 python3 "$ROOT/governance/mission.py" watch "$1-told" >/dev/null 2>&1 || true; fi; return 0; }
+    # The own front door renews its certificate by itself (doc 140); if it ever stops, the phone hears about a week before the certificate ends.
+    if [ "$AUTO" = 1 ]; then _d="$(timeout 20 python3 "$ROOT/governance/front_door.py" check 2>/dev/null || true)"; [ -z "$_d" ] || watch_upd door "$_d"; fi
     if [ "$CHAN" = stable ]; then
       timeout 30 git -C "$ROOT" fetch -q --tags origin 2>/dev/null || { watch_upd code fail; C "update skipped: the code could not be fetched"; exit 0; }
       watch_upd code ok
@@ -2280,6 +2283,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     [ "$PREV" = "$NEW" ] || fetch_ahead
     "$0" down || true
     if SECURAX_NO_OPEN=1 "$0" up && gcurl -fsS -m 10 $(gw_url)/readyz >/dev/null 2>&1; then
+      "$0" door refresh >/dev/null 2>&1 || C "The front door did not come back. Start it:  ./securax door on"
       [ "$PREV" = "$NEW" ] && C "Already on the latest version — containers recreated." || C "✔ Updated to $(git -C "$ROOT" rev-parse --short HEAD) and the estate is READY."
       python3 "$ROOT/governance/recovery.py" --record update >/dev/null 2>&1 || true
       tell "Updated overnight to $(python3 "$ROOT/governance/buildinfo.py" 2>/dev/null) and running. Reload the app once."
@@ -2303,6 +2307,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       fi
       git -C "$ROOT" reset --hard "$PREV" >/dev/null 2>&1
       if SECURAX_NO_OPEN=1 "$0" up && gcurl -fsS -m 10 $(gw_url)/readyz >/dev/null 2>&1; then
+        "$0" door refresh >/dev/null 2>&1 || true
         C "✔ Rolled back: the previous version is running again. Please report the failed update (it was $(git -C "$ROOT" rev-parse --short "$NEW"))."
         tell "The overnight update to $(git -C "$ROOT" rev-parse --short "$NEW") did not start healthy, so the previous version is running again. Nothing is lost."
         [ "$AUTO" = 1 ] || "$0" open >/dev/null 2>&1 || true
@@ -2714,7 +2719,7 @@ THE 20% YOU USE 80% OF THE TIME
   notify         alerts to your phone (ntfy) or team chat            shortcut       type `securax <command>` from any folder
   tls            encrypt every web connection (HTTPS everywhere)     sync-link      one-tap sync setup for a phone / second computer
   start / stop docs|flows|passwords|all   Private Docs / Automation / the password manager (remembered across updates)
-  door           your own front door (doc 140): open SecuRAX with a passkey, nothing to install: door try | code | devices | off
+  door           your own front door (doc 140): open SecuRAX with a passkey, nothing to install: door try | on NAME | code | devices | off
   studio         VS Code + the Cline AI agent in your browser, on your own models (doc 119): build SecuRAX with no Claude, no terminal
   capacity       what to switch on as more people join (1 to 100,000)
   protect        encrypt your backups (one guided step)              crypto         plain-English protection check (--full: the CBOM)
