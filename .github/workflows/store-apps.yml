@@ -76,7 +76,7 @@ jobs:
           exit 1
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
-        with: { name: android-picture, path: "${{ runner.temp }}/android-*.png", retention-days: 14 }
+        with: { name: android-picture, path: "${{ runner.temp }}/android-*.png", retention-days: 7 }
 
   ios:
     if: github.event_name != 'pull_request' || github.event.repository.private != true   # a Mac minute costs ten Linux ones: monthly only when private
@@ -114,4 +114,4 @@ jobs:
           xcrun simctl spawn "$P" launchctl list | grep "$ID"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
-        with: { name: ios-picture, path: "${{ runner.temp }}/ios-*.png", retention-days: 14 }
+        with: { name: ios-picture, path: "${{ runner.temp }}/ios-*.png", retention-days: 7 }

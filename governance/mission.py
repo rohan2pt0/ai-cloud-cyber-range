@@ -137,6 +137,50 @@ def log_event(ev: dict, keep: int = 500) -> None:
         pass
 
 
+# ------------------------------------------------------------------------------------------------ a silence is noticed
+QUIET, AGAIN = 40 * 3600, 7 * 86400     # two nights in a row, with room for a night that ran late; then once a week while it lasts
+WORDS = {"code": ("Your estate has not been able to fetch its updates for {d} days. Everything still works, but fixes are not arriving. Next step: ./securax update shows the reason.",
+                  "Updates are arriving again. Nothing for you to do."),
+         "tests": ("For {d} days your estate could not check whether the newest version passed its tests, so it updates without knowing. Next step: ./securax mission poll shows the reason.",
+                   "Your estate can check the tests before an update again. Nothing for you to do.")}
+
+
+def watch(what: str, now: float | None = None) -> str:
+    """`code-fail`, `code-ok`, `code-told` (and `tests-…`): remember it, and return the message that is due, or nothing. It never raises
+    and decides nothing about the update itself."""
+    kind, _, how = what.partition("-")
+    if kind not in WORDS or how not in ("fail", "ok", "told"):
+        return ""
+    now, p = now or time.time(), home() / "update-watch.json"
+    try:
+        s = json.loads(p.read_text("utf-8"))
+        s = s if isinstance(s, dict) else {}
+    except (OSError, ValueError):
+        s = {}
+    k = s.get(kind) if isinstance(s.get(kind), dict) else {}
+    msg = ""
+    if how == "told":
+        k = {} if k.get("back") else {**k, "told": now}
+    elif how == "ok":
+        if k.get("told"):                                   # they were worried by us once, so they also hear that it is over
+            k, msg = {"told": k["told"], "back": True}, WORDS[kind][1]
+        else:
+            k = {}
+    else:
+        since = k.get("since") if not k.get("back") and isinstance(k.get("since"), (int, float)) and k["since"] <= now else now
+        k = {"since": since, **({"told": k["told"]} if k.get("told") and not k.get("back") else {})}
+        if now - since >= QUIET and now - k.get("told", 0) >= AGAIN:
+            msg = WORDS[kind][0].format(d=max(2, int((now - since) // 86400)))
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(".tmp")
+        tmp.write_text(json.dumps({**s, kind: k}), "utf-8")
+        os.replace(tmp, p)
+    except OSError:
+        pass
+    return msg
+
+
 # ------------------------------------------------------------------------------------------------------- flight rules
 def rules(state: dict | None = None) -> list[dict]:
     """Each flight rule with whether it fires now. A rule fires on the cockpit's vital signs or the backup console."""
@@ -335,11 +379,16 @@ def html_card(metrics: list[dict], b: dict | None = None) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="securax mission", description=__doc__.split("\n\n")[0])
-    ap.add_argument("what", nargs="?", default="board", choices=["board", "poll", "rules", "crew", "aar", "costs"])
+    ap.add_argument("what", nargs="?", default="board", choices=["board", "poll", "rules", "crew", "aar", "costs", "watch"])
     ap.add_argument("op", nargs="?", default="update")
     ap.add_argument("--act", action="store_true")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
+    if a.what == "watch":
+        msg = watch(a.op)
+        if msg:
+            print(msg)
+        return 0
     if a.what == "poll":
         res = poll(a.op)
         if a.json:
