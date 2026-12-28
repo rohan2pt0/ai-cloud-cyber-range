@@ -147,3 +147,8 @@ def test_it_is_off_and_private_by_default():
     assert 'profiles: ["door"]' in edge and 'profiles: ["door"]' in svc and "ports:" not in svc
     assert re.findall(r"ports:\n((?:\s+- .*\n)+)", edge) and [x.strip().split('"')[1] for x in edge.splitlines() if x.strip().startswith('- "')] == ["127.0.0.1:9445:9445"]
     assert "DOOR_HOST: ${DOOR_HOST:-}" in svc and "networks: [door]" in svc
+
+
+def test_a_redirect_names_no_port(site):
+    """Found on the opened door (2026-12-28): behind port 443 nginx named its own port, and the bare address led to a page nobody outside can reach."""
+    assert site("/", Sec_Fetch_Mode="navigate")[1]["Location"] == "/door/" and site("/door")[1]["Location"] == "/door/"

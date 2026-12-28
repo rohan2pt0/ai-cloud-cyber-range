@@ -23,6 +23,7 @@ server {
     server_name ${DOOR_HOST};
     ssl_certificate     /etc/door/door.crt;
     ssl_certificate_key /etc/door/door.key;
+    absolute_redirect off;                          # a redirect names no port: behind the opened port nginx would name its own, which nobody outside can reach
     access_log /dev/stdout door;
     resolver 127.0.0.11 valid=30s ipv6=off;
 
