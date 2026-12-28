@@ -87,13 +87,17 @@ def sync_peer(peer: Peer, users: list[str], read, write, call=http) -> dict:
         mine = read(user)
         if digest(mine) == digest(remote):
             continue                                                     # already the same: nothing to do, no ping-pong
-        if remote and (remote.get("payload") or {}):
-            write(user, remote.get("payload") or {}, remote.get("meta") or {})
+        # Sealed on the devices (main.merge_write): a sealed copy takes the place of a readable one on every node, and never the other way round.
+        s_mine, s_theirs = bool((mine or {}).get("sealed")), bool((remote or {}).get("sealed"))
+        if remote and (remote.get("payload") or {}) and not (s_mine and not s_theirs):
+            write(user, remote.get("payload") or {}, remote.get("meta") or {}, **({"sealed": True, "first": not s_mine} if s_theirs else {}))
             pulled += 1
             mine = read(user)
+            s_mine = bool((mine or {}).get("sealed"))
         if not peer.pull_only and mine and digest(mine) != digest(remote):
             st, _ = call("PUT", f"{peer.url}/state?user={urllib.request.quote(user)}", peer.token,
-                         {"payload": mine.get("payload", {}), "meta": mine.get("meta", {}), "device": "node:" + node_name()})
+                         {"payload": mine.get("payload", {}), "meta": mine.get("meta", {}), "device": "node:" + node_name(),
+                          **({"sealed": True, "first": not s_theirs} if s_mine else {})})
             if st != 200:
                 return {"ok": False, "error": f"HTTP {st} sending {user}", "pulled": pulled, "pushed": pushed}
             pushed += 1

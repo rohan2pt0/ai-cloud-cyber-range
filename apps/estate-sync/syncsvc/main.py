@@ -77,6 +77,7 @@ class _HideFeedToken(logging.Filter):
         return True
 
 
+log = logging.getLogger("estate-sync")
 logging.getLogger("uvicorn.access").addFilter(_HideFeedToken())
 
 
@@ -102,6 +103,8 @@ def _init_db() -> None:
             " user_id TEXT NOT NULL, day TEXT NOT NULL, payload TEXT NOT NULL, meta TEXT NOT NULL, taken_at TEXT,"
             " PRIMARY KEY (user_id, day))"
         )
+        if "sealed" not in {r[1] for r in conn.execute("PRAGMA table_info(state)")}:      # a store from before 2026-12-28
+            conn.execute("ALTER TABLE state ADD COLUMN sealed INTEGER NOT NULL DEFAULT 0")
         conn.execute(                      # the private calendar feeds: only the SHA-256 of each link's token is kept
             "CREATE TABLE IF NOT EXISTS calendar_feed (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, ics TEXT NOT NULL, updated REAL NOT NULL)"
         )
@@ -122,8 +125,8 @@ PEERS = peers.parse()
 
 def _read(user: str) -> dict | None:
     with closing(_db()) as conn:
-        row = conn.execute("SELECT payload, meta FROM state WHERE user_id=?", (user,)).fetchone()
-    return {"payload": _json.loads(row[0]), "meta": _json.loads(row[1])} if row else None
+        row = conn.execute("SELECT payload, meta, sealed FROM state WHERE user_id=?", (user,)).fetchone()
+    return {"payload": _json.loads(row[0]), "meta": _json.loads(row[1]), "sealed": bool(row[2])} if row else None
 
 
 def _users() -> list[str]:
@@ -136,8 +139,8 @@ async def _peer_loop() -> None:
     while True:
         changed: set[str] = set()
 
-        def write(user, payload, meta):
-            merge_write(user, payload, meta, None)
+        def write(user, payload, meta, **seal):
+            merge_write(user, payload, meta, None, **seal)
             changed.add(user)
         try:
             await asyncio.to_thread(peers.round_once, PEERS, _users, _read, write)
@@ -385,12 +388,12 @@ def get_state(user: str = Query(..., min_length=1, max_length=256),
     import json
     with closing(_db()) as conn:
         row = conn.execute(
-            "SELECT payload, meta, updated_at FROM state WHERE user_id=?", (user,)
+            "SELECT payload, meta, updated_at, sealed FROM state WHERE user_id=?", (user,)
         ).fetchone()
     if not row:
         raise HTTPException(404, "no state for this user yet")
     return JSONResponse({"payload": json.loads(row[0]), "meta": json.loads(row[1]), "updated_at": row[2],
-                         "version": _version(row[0], row[1])})
+                         "version": _version(row[0], row[1]), "sealed": bool(row[3])})
 
 
 @app.put("/sync/state")
@@ -420,38 +423,67 @@ async def put_state(request: Request,
     seen = body.get("seen")
     if seen is not None and not isinstance(seen, str):
         raise HTTPException(400, "seen must be the version you read")
+    sealed, before = body.get("sealed") is True, _read(user)
+    if sealed and not all(_SEALED_KEY.fullmatch(k) and isinstance(v, str) and v.startswith("sx1:") for k, v in inc.items()):
+        raise HTTPException(400, "a sealed copy holds sealed entries only")
     try:
-        merged, updated_at, snaps, version = merge_write(user, inc, i_meta, body.get("updated_at"), seen)
+        merged, updated_at, snaps, version = await asyncio.to_thread(merge_write, user, inc, i_meta, body.get("updated_at"), seen, sealed, body.get("first") is True)
     except Moved:
         raise HTTPException(409, "another device saved since you read: read again, merge, then save")
-    await _notify(user, updated_at, str(body.get("device") or "")[:64] or None)
+    except Sealed as exc:
+        raise HTTPException(423, str(exc))
+    if not before or before["payload"] != merged:                     # saving the same thing again is no news: two open devices would answer each other for ever
+        await _notify(user, updated_at, str(body.get("device") or "")[:64] or None)
     return JSONResponse({"ok": True, "keys": len(merged), "updated_at": updated_at, "snapshots": snaps[0], "latest_snapshot": snaps[1],
                          "version": version})
 
 
-def merge_write(user: str, inc: dict, i_meta: dict, updated_at: str | None, seen: str | None = None) -> tuple[dict, str, tuple, str]:
+class Sealed(Exception):
+    """The stored copy and the one that arrived are not of the same kind: one is sealed on the devices, the other is not."""
+
+
+_SEALED_KEY = re.compile(r"sx1\.[A-Za-z0-9_-]{22}")
+
+
+def merge_write(user: str, inc: dict, i_meta: dict, updated_at: str | None, seen: str | None = None,
+                sealed: bool = False, first: bool = False) -> tuple[dict, str, tuple, str]:
     """Read, merge and write one user's state (and today's snapshot) atomically: safe with any number of workers or processes.
     With `seen` (the version the device read), a copy that moved on meanwhile raises Moved and nothing is written: "the newest wins" would
-    drop one device's work without a word. Without it (an older app, a peer), the per-key merge applies as before."""
+    drop one device's work without a word. Without it (an older app, a peer), the per-key merge applies as before.
+
+    Sealed sync (threat model `sealed-sync`): the devices seal every value and every name with a key this machine never sees. The first sealed
+    copy (`first`) takes the place of the readable one, and every readable trace here goes with it: the older days and the calendar feeds.
+    From then on a readable copy is refused, so a device that missed the change cannot put the person's life back in plain sight."""
     import json
     with closing(_db()) as conn:
         # One write lock around read -> merge -> write. Without it, two workers (or containers) that read the same row each wrote back
         # their own merge and the later one erased the earlier one's keys (a lost update: 175 of 200 keys in the concurrency test).
         conn.isolation_level = None
+        conn.execute("PRAGMA secure_delete=ON")        # what is deleted is written over, not only forgotten
         conn.execute("BEGIN IMMEDIATE")
-        row = conn.execute("SELECT payload, meta FROM state WHERE user_id=?", (user,)).fetchone()
+        row = conn.execute("SELECT payload, meta, sealed FROM state WHERE user_id=?", (user,)).fetchone()
         if seen is not None and seen != (_version(row[0], row[1]) if row else ""):
             conn.execute("ROLLBACK")
             raise Moved
+        was = bool(row and row[2])
+        if was != sealed and not (sealed and (first or not row)):
+            conn.execute("ROLLBACK")
+            raise Sealed("this copy is sealed: give this device the family code" if was else "this copy is not sealed yet")
         stored = json.loads(row[0]) if row else {}
         s_meta = json.loads(row[1]) if row else {}
+        wipe = sealed and not was
+        if wipe:                                       # nothing readable stays but the bank messages a device has not fetched yet
+            stored = {k: v for k, v in stored.items() if k == INBOX_KEY}
+            s_meta = {k: v for k, v in s_meta.items() if k == INBOX_KEY}
+            conn.execute("DELETE FROM snapshots WHERE user_id=?", (user,))
+            conn.execute("DELETE FROM calendar_feed WHERE user_id=?", (user,))
         merged, merged_meta = _merge(stored, s_meta, inc, i_meta)
         new = (json.dumps(merged), json.dumps(merged_meta))
         updated_at = updated_at or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         conn.execute(
-            "INSERT INTO state(user_id, payload, meta, updated_at) VALUES(?,?,?,?) "
-            "ON CONFLICT(user_id) DO UPDATE SET payload=excluded.payload, meta=excluded.meta, updated_at=excluded.updated_at",
-            (user, *new, updated_at),
+            "INSERT INTO state(user_id, payload, meta, updated_at, sealed) VALUES(?,?,?,?,?) "
+            "ON CONFLICT(user_id) DO UPDATE SET payload=excluded.payload, meta=excluded.meta, updated_at=excluded.updated_at, sealed=excluded.sealed",
+            (user, *new, updated_at, int(sealed)),
         )
         day = time.strftime("%Y-%m-%d", time.gmtime())
         conn.execute(
@@ -463,6 +495,13 @@ def merge_write(user: str, inc: dict, i_meta: dict, updated_at: str | None, seen
         conn.execute("DELETE FROM snapshots WHERE user_id=? AND day < ?", (user, cutoff))
         snaps = conn.execute("SELECT COUNT(*), MAX(day) FROM snapshots WHERE user_id=?", (user,)).fetchone()
         conn.execute("COMMIT")
+        if wipe:                                       # and no readable page is left in the file or its log
+            try:
+                conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                conn.execute("VACUUM")
+                conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            except sqlite3.OperationalError as exc:    # another reader is busy: the copy is sealed all the same; the next wipe or restart clears the rest
+                log.warning("sealed sync: the file was not compacted yet: %s", exc)
     return merged, updated_at, snaps, _version(*new)
 
 

@@ -805,27 +805,79 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (run !== syncRun) return;
       if (r && r.status === 404) return gmPush("", run, again);      // the first run: nothing there yet
       if (!r || !r.ok) return syncFailed(r ? r.status || 500 : 0);   // never save over a copy we could not read
-      return r.json().then(function (body) {
-        if (run !== syncRun) return;
+      return r.json().then(sealedIn).then(function (body) {
+        if (run !== syncRun || !body) return;
         var took = false, first = !!G(JOIN, 0), theirs = (body && body.payload) || {}, when = (body && body.meta) || {};
         if (first) took = joinFirst(theirs, when);
-        mergeRemote(theirs, when, took);
+        mergeRemote(theirs, when, took); if (body.sealed) tieUp(theirs, when);
         if (first && !blankHere()) localStorage.removeItem(JOIN);
         if (took) setTimeout(function () { gmFreshPage(); }, 1500);   // drawn again from the start with the person's own life
-        gmPush(body && body.version, run, again);
+        gmPush(body && body.version, run, again, !!(body && body.sealedThere));
       });
     }).catch(function (e) { console.log("[sync]", e.message); });
   };
-  window.gmPush = function (seen, run, again) {
+  // Sealed sync (shared/sealsync.js, threat model `sealed-sync`): the machine keeps what it cannot read. A sealed copy is opened here; without the
+  // family code this device neither takes nor gives, and says so. Once sealed, a readable entry from the machine is not believed, except the
+  // bank messages it wrote itself.
+  function sealedIn(body) {
+    var there = !!(body && body.sealed), code = window.SXSealSync ? SXSealSync.code() : "";
+    if (!body) return body;
+    if (there && !code) { S_("gm_sync_lastfail", "sealed"); sealNeeds(); return null; }
+    if (!code) return body;
+    return SXSealSync.open(code, body.payload, body.meta).then(function (o) {
+      var n = Object.keys(o.payload).length;
+      if (there && !n && o.bad) { S_("gm_sync_lastfail", "sealed"); sealNeeds("That code does not open your data. Check it on a device that syncs."); return null; }
+      if (o.bad) S_("gm_sync_anomaly", ymd() + ": " + o.bad + " sealed entries did not open and were left out");
+      Object.keys(o.plain).forEach(function (k) { if (k === "gm_sms_inbox" || !SXSealSync.on()) { o.payload[k] = o.plain[k]; o.meta[k] = (body.meta || {})[k]; } });
+      return { payload: o.payload, meta: o.meta, version: body.version, sealed: true, sealedThere: there };
+    });
+  }
+  // Two values with the very same time: the machine cannot tell which is which, so ours is stamped a moment later and goes up as the newer one.
+  function tieUp(theirs, when) {
+    var m = meta(), t = 0;
+    Object.keys(theirs).forEach(function (k) { if (m[k] && m[k] === when[k] && syncs(k) && localStorage.getItem(k) !== null && localStorage.getItem(k) !== String(theirs[k])) { m[k]++; t = 1; } });
+    if (t) S_("gm_meta", m);
+  }
+  function sealNeeds(why) {
+    moveBar((why ? esc(why) : "Your data is sealed. This device needs your family code once.") + ' <button type="button" class="btn-sm" style="min-height:44px" onclick="gmFamilyAsk()">Type the code</button>');
+  }
+  window.gmFamilyAsk = function () {
+    gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">Your family code</div><p style="font-size:16px;margin:0 0 12px">It is in the Sync card of a device that already syncs, and wherever you wrote it down.</p>'
+      + '<input id="gmFamIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Family code" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" style="font-size:16px"><p id="gmFamSay" role="status" style="font-size:16px;min-height:1.4em"></p>'
+      + '<button class="btn btn-p" onclick="gmFamilySet(document.getElementById(\'gmFamIn\').value)">Open my data</button>');
+  };
+  window.gmFamilySet = function (code) {
+    var say = document.getElementById("gmFamSay");
+    if (!SXSealSync.valid(code)) { if (say) say.textContent = "A family code has seven groups of four letters or numbers."; return false; }
+    SXSealSync.keep(code, true); if (window.gmClose) gmClose(); var b = document.getElementById("gmMoveBar"); if (b) b.remove();
+    gmSyncInit(true); return true;
+  };
+  // Turning it on: the code is shown and saved first, then the machine's readable copy is replaced, and its older days with it.
+  window.gmSealSyncStart = function () {
+    if (!cfg() || !window.SXSealSync || !SXSealSync.ok()) { gmToast("This needs sync, and a page opened over https."); return; }
+    var code = SXSealSync.code() || SXSealSync.make();
+    gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">Save this family code first</div><p style="font-size:16px;margin:0 0 12px">Your machine will no longer be able to read your data. Each of your other devices needs this code once. '
+      + 'If you lose every device and this code, nobody can open the copy on your machine: not you, not us.</p><div class="gm-lock-code" id="gmFamCode">' + esc(code) + '</div>'
+      + '<button class="btn btn-s" style="margin:12px 0" onclick="gmFamilyCopy()">Copy it</button><button class="btn btn-p" onclick="gmSealSyncGo(\'' + esc(code) + '\')">I have saved it. Seal my sync</button>');
+  };
+  window.gmFamilyCopy = function () { var c = SXSealSync.code() || (document.getElementById("gmFamCode") || {}).textContent; try { navigator.clipboard.writeText(c).then(function () { gmToast("Copied. Keep it in your password manager, or on paper."); }); } catch (e) { gmToast("Write it down from the screen."); } };
+  window.gmSealSyncGo = function (code) {
+    if (!SXSealSync.valid(code)) return;
+    if (window.gmClose) gmClose(); gmSnap("before sealing sync"); SXSealSync.keep(code, false); gmTouch("Sync is sealed", "your estate"); gmSyncInit(true); renderAll();
+  };
+  window.gmPush = function (seen, run, again, there) {
     var c = cfg(); if (!c || !c.url || !c.key) return;
     var blob = {}, m = meta(), blank = blankHere();
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
       if (!gmStaysHere(k) && k.indexOf("gm_sync") !== 0 && k.indexOf("osk:") !== 0 && k.indexOf("gm_private_") !== 0 && !(blank && exampleOnly(k))) blob[k] = localStorage.getItem(k);   // gm_private_: on this device only (the letter to the family)   // kit apps push their own keys
     }
-    fetch(stateURL(c), { method: "PUT", headers: syncHeaders(c),
-        body: JSON.stringify({ payload: blob, meta: m, updated_at: new Date(nowSrv()).toISOString(), device: devId, seen: typeof seen === "string" ? seen : undefined }) })
+    var body = { payload: blob, meta: m, updated_at: new Date(nowSrv()).toISOString(), device: devId, seen: typeof seen === "string" ? seen : undefined }, code = window.SXSealSync ? SXSealSync.code() : "";
+    (code ? SXSealSync.seal(code, blob, m).then(function (s) { body.payload = s.payload; body.meta = s.meta; body.sealed = true; if (!there) body.first = true; return body; }) : Promise.resolve(body)).then(function (body) {
+      if (code && run !== undefined && run !== syncRun) return Promise.reject(new Error("a newer round has begun"));
+      return fetch(stateURL(c), { method: "PUT", headers: syncHeaders(c), body: JSON.stringify(body) }); })
       .then(function (r) {
+        if (r && r.status === 423 && !code) { S_("gm_sync_lastfail", "sealed"); sealNeeds(); return; }
         if (r && r.status === 409) {   // another device saved first: read, merge and save again
           if (run !== syncRun) return; again = again || 0; if (again < 4) return gmSyncInit(true, again + 1);
           clearTimeout(pushTimer); pushTimer = setTimeout(function () { gmSyncInit(true); }, 2000 + Math.random() * 4000); return;
@@ -834,7 +886,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         // (the normal case on a phone away from home — calm, not an alarm) from "the estate is
         // reachable but refused us" (a real token/permission problem worth your attention).
         if (!r || !r.ok) return syncFailed(r && r.status || 500);
-        S_("gm_sync_last", ymd() + " " + new Date().toTimeString().slice(0, 5));
+        S_("gm_sync_last", ymd() + " " + new Date().toTimeString().slice(0, 5)); if (code && !SXSealSync.on()) { SXSealSync.keep(code, true); gmToast("Sealed. Your machine can no longer read your data."); }
         gmPersonalFeedPublish(); if (!blankHere()) localStorage.removeItem(JOIN);
         S_("gm_sync_fails", 0); S_("gm_sync_lastfail", ""); gmTouch("Synced (a copy went to the laptop)", "your estate");
         // The estate keeps a snapshot of the merged state for every day (so nobody has to remember to export a backup).
@@ -843,7 +895,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           if (j && j.version && (run === undefined || run === syncRun)) baseSent(blob);
           if (j && j.snapshots) S_("gm_sync_snaps", { n: j.snapshots, latest: j.latest_snapshot }); }).catch(function () {});
       })
-      .catch(function () { syncFailed(0); });
+      .catch(function (e) { if (!/newer round/.test(e && e.message)) syncFailed(0); });
   };
   // Live push (WebSocket): the server only says "something changed"; we then pull through
   // the same per-key merge. If the socket cannot open or drops, the existing pull-on-open
@@ -910,7 +962,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // runs gmSyncLinkImport, so nothing is typed. The link carries the device token in the #fragment, which no server ever receives.
   window.gmSyncLink = function () {
     var c = cfg(), o = {}, odk = G("gm_sync_odk", null), ms = G("gm_ms_cfg", null);
-    if (c && !c.access && c.url && c.key) { o.url = c.url; o.key = c.key; o.user = c.user || "me"; }
+    if (c && !c.access && c.url && c.key) { o.url = c.url; o.key = c.key; o.user = c.user || "me"; if (window.SXSealSync && SXSealSync.on()) o.fam = SXSealSync.code(); }
     // OneDrive: the data key itself, so the next device never asks for the passphrase; it only signs in to Microsoft (one door)
     if (G("gm_sync_od", null) && odk && odk.k && odk.salt) { o.od = { k: odk.k, salt: odk.salt }; if (ms && ms.id) o.ms = ms.id; }
     if (!o.url && !o.od) return "";
@@ -959,6 +1011,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (cfg() && !confirm("This device is already syncing to " + new URL(cfg().url).host + ". Replace it with " + host + "?")) return true;
       if (!cur || String(cur.url).replace(/\/+$/, "") !== o.url.replace(/\/+$/, "")) joinStart();
       S_("gm_sync_cfg", { url: o.url.replace(/\/+$/, ""), key: o.key, user: user });
+      if (typeof o.fam === "string" && window.SXSealSync && SXSealSync.valid(o.fam)) SXSealSync.keep(o.fam, true);
       if (Array.isArray(o.doors)) doorJoin(JSON.stringify(o.doors.slice(0, 8)));   // the person's machines come with it
       alert("Sync is on. Your data will follow you across devices.");
       setTimeout(function () { gmSyncInit(true); renderAll(); }, 50);
@@ -1096,7 +1149,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var c = cfg(); if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
     return fetch(snapBase() + "/" + day + "?user=" + encodeURIComponent(c.user), { headers: syncHeaders(c) })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (b) {
+      .then(sealedIn).then(function (b) {
+        if (!b) return;
         var keys = Object.keys(b.payload || {});
         if (!keys.length) return;
         return gmTypedConfirm("RESTORE", "Restore the estate's snapshot of " + esc(day) + "? This replaces " + keys.length + " item" + (keys.length === 1 ? "" : "s") + " on this device. You can undo this once from Ops.", function () { gmExportNow(); })
@@ -1120,6 +1174,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
 
   // Over HTTPS the sync address is this page's own origin (/sync is proxied by the Command Center's web server): sync.<domain>
   // is another origin, and the sync service allows no cross-site calls from the Life OS, so a phone given it never synced.
+  function sealSyncHTML() {
+    if (!window.SXSealSync || !SXSealSync.ok()) return "";
+    if (SXSealSync.on()) return '<div class="info"><b>Sealed.</b> Your machine keeps your data but cannot read it.</div><details style="margin:8px 0"><summary>Show my family code</summary><div class="gm-lock-code" id="gmFamCode" style="margin:8px 0">' + esc(SXSealSync.code()) + '</div><button class="btn btn-s" onclick="gmFamilyCopy()">Copy it</button></details>';
+    return '<div class="info">Your machine can read what you sync, and so could anyone who gets into it. Seal it, and only your own devices can.</div><button class="btn btn-s" onclick="gmSealSyncStart()">Seal my sync</button>';
+  }
   function syncHTML() {
     var c = cfg(), last = G("gm_sync_last", null);
     var h = '<div class="cat-t">\u{1F501} Cross-device sync <span class="pill pill-g">sovereign</span></div>';
@@ -1130,7 +1189,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + (c.access ? '<div class="info">Another device: open <b>' + esc(location.host) + '</b> there and sign in. It pairs itself.</div>'
           : '<button class="btn btn-p" data-sync-share data-gm="gmSyncShare">Add another device</button>'
             + '<div class="f-label" style="text-transform:none;letter-spacing:0;margin:6px 0 10px">Sends a link to your own phone, iPad or laptop (AirDrop, Nearby Share or a note to yourself). Opening it there turns sync on: nothing to type. It holds your sync key, so send it to no one else.</div>')
-        + '<button class="btn btn-s" data-gm="gmSyncOff">Turn sync off</button>';
+        + sealSyncHTML() + '<button class="btn btn-s" data-gm="gmSyncOff">Turn sync off</button>';
     } else if (estateUp) {
       // only where this page's own address answered as a SecuRAX estate (gmEstateProbe): the address is then real, never invented
       h += moveHTML() + '<div class="info">This page comes from <b>your own SecuRAX estate</b>, so your devices can also stay in step through it, not a cloud service. '
@@ -11519,7 +11578,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmPersonalFeedPublish = function () { return feedNext(feedPublish); };
   function feedPublish() {
-    var c = feedCfg(), token = G(FEED_K, null); if (!c || !token) return Promise.resolve(false);
+    var c = feedCfg(), token = G(FEED_K, null); if (!c || !token || (window.SXSealSync && SXSealSync.code())) return Promise.resolve(false);   // sealed sync: a calendar file is a readable copy
     var plan = datedPlan(), ics = gmCalendarDatedICS();
     return fetch(feedURL(c), { method: "PUT", headers: syncHeaders(c), body: JSON.stringify({ token: token, ics: ics }) }).then(function (r) {
       if (!r.ok) return false;
