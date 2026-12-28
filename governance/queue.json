@@ -4723,8 +4723,8 @@
       "ask": "Owner 2026-12-03: Govern (and other light Command Center pages) cannot be opened from the hosted Life OS: they read the machine's private vault, so the hosted snapshot leaves them out",
       "added": "2026-12-03",
       "due": "2027-02-15",
-      "state": "open",
-      "next": "[Moved 2026-12-29: after the 28 January launch, not needed for daily use] Slice 1 shipped (PR 531: govern.html, live tiles, marks on the device). Slice 2 shipped in slice 3's round (threat model govern-on-device; phone sends its marks through the existing pairing, the machine merges them into vault/govern.json, later mark wins; test285, test_govern_pull.py). Slice 3 built 2026-12-28: the machine publishes the merged marks back on the same sync key, and govern.html pulls them on open and merges with the same rule (test285, test_govern_pull.py). Next: the finish checklist the same way; then list the other vault-only Command Center panels and give each a device-first page"
+      "state": "done",
+      "next": "Done 2026-12-29 in PR #898: marks travel both ways. The finish checklist the same way is left out on purpose until somebody asks. Before: [Moved 2026-12-29: after the 28 January launch, not needed for daily use] Slice 1 shipped (PR 531: govern.html, live tiles, marks on the device). Slice 2 shipped in slice 3's round (threat model govern-on-device; phone sends its marks through the existing pairing, the machine merges them into vault/govern.json, later mark wins; test285, test_govern_pull.py). Slice 3 built 2026-12-28: the machine publishes the merged marks back on the same sync key, and govern.html pulls them on open and merges with the same rule (test285, test_govern_pull.py). Next: the finish checklist the same way; then list the other vault-only Command Center panels and give each a device-first page"
     },
     {
       "id": "faded-text",
@@ -4834,8 +4834,8 @@
       "ask": "Owner 2026-12-09: doors and guides on the hosted site broke silently after the host move (a soft-404 host answers every bad link with 200). Catch it before the owner does",
       "added": "2026-12-09",
       "due": "2026-12-29",
-      "state": "open",
-      "next": "after each docs deploy, a headless check opens securax.pages.dev/app/hub.html on a phone viewport, follows every door and Guide link, and fails on a 404 or on a page whose title is the home page's where another was expected; reuse tools/linkcheck.py; wire into .github/workflows/docs.yml after the Second host deploy",
+      "state": "done",
+      "next": "Done 2026-12-29: tools/hosted_links.py follows every link of the live site once a day in docs.yml (built by an open model; its first real run raised 19 false alarms, fixed at review). Before: after each docs deploy, a headless check opens securax.pages.dev/app/hub.html on a phone viewport, follows every door and Guide link, and fails on a 404 or on a page whose title is the home page's where another was expected; reuse tools/linkcheck.py; wire into .github/workflows/docs.yml after the Second host deploy",
       "brief": "The hosted site: a door or guide link that leads nowhere is found by us within a day, not by the owner (owner 2026-12-09; queue id hosted-link-watch).\nTest first: lifecycle/tests/test_hosted_links.py. It must fail now because tools/hosted_links.py does not exist. It passes when, with a fake fetch passed in: links in a page's HTML are found (href only, same site only, each once); a 404 is reported; a page that answers 200 with the home page's title for another address (a soft 404) is reported; an outside link, a mailto and an anchor are skipped; the exit code is 1 when anything is reported and 0 when not.\nChange: tools/hosted_links.py (new, standard library: urllib, html.parser; function check(base, fetch) and a main that starts at /app/hub.html, /docs/ and /), lifecycle/tests/test_hosted_links.py, lifecycle/impact.json (list the new tool beside tools/linkcheck.py). Do not touch: .github/, tools/linkcheck.py.\nReuse: the parser class in tools/linkcheck.py by import if it fits.\nPaperwork: a one-line file in changes/ named after the queue id.\nOut of scope: the workflow that runs it daily (Claude adds it at review)."
     },
     {
@@ -5442,9 +5442,9 @@
       "ask": "Owner 2026-12-22: adopt the best of Doot with the Life OS, built by the open models; Claude only reviews (no single point of failure)",
       "added": "2026-12-22",
       "due": "2026-12-29",
-      "state": "open",
+      "state": "done",
       "brief": "Life OS tickets: a T3 action (a legal signature, an identity record change) is allowed only right after the person confirms it is them with the passkey their device lock already uses (fingerprint or face), so a rogue agent or an unlocked phone cannot pass a T3 step (owner 2026-12-22; queue id ticket-rail, slice 2 of 3).\nTest first: add guiding-map/tests/test375.js (jsdom, copy test370.js; stub navigator.credentials and PublicKeyCredential). It must fail now because check() has no step-up proof. It passes when: check() on a T3 action gives \"ask\" with reason step-up; gmTicketStepUp(ticket, action) asks the lock's passkey with userVerification \"required\" and a fresh random challenge plus the SHA-256 of the action, and its proof makes check() allow that one action, once, within 120 seconds; a reused, late or other-action proof gives deny; with no lock passkey it gives deny, reason \"turn on the lock first\"; T4 stays deny.\nChange: guiding-map/ops.js (the lock block near gmLockSupported: add gmLockAssert(challenge) using the stored credential; gmTicketStepUp beside gmTicketKey; check() reads the proof for T3); then node build.js. Do not touch: T0-T2 rules, unlock flows, the card, the log.\nReuse: the lock's rec(), rnd() and credentials.get call; gmTicket.digest.\nPaperwork: one CHANGELOG.md line under [Unreleased]; python3 tools/readme_sync.py; add test375 to npm test in guiding-map/package.json.\nOut of scope (a later slice): anchoring the log (OpenTimestamps), the MCP gateway.",
-      "next": "the dispatcher builds it with the open models once after_main is met; Claude reviews the PR",
+      "next": "Done 2026-12-29 in PR #898: a legal step asks for the passkey at that moment (gmTicketStepUp). Before: the dispatcher builds it with the open models once after_main is met; Claude reviews the PR",
       "spec": "docs/specs/doot-adoption.md",
       "after_main": [
         [
