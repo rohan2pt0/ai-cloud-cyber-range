@@ -60,6 +60,29 @@ def life_state(fetch=None) -> dict | None:
         return None
 
 
+def life_save(payload: dict, meta: dict, seen: str | None = None, updated_at: str | None = None,
+              device: str = "govern", timeout: float = 5) -> int:
+    """Save one update to this machine's sync state with its own device token. Returns the HTTP status (409 when the
+    copy moved since `seen`, 0 when there is no token or the estate is away) and never raises."""
+    tok = next((t.strip() for t in _env("SYNC_TOKENS").split(",") if t.strip()), "")
+    if not tok:
+        return 0
+    user = os.environ.get("PROGRESS_USER") or "me"
+    body = {"payload": payload, "meta": meta, "device": device,
+            "updated_at": updated_at or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+    if isinstance(seen, str):
+        body["seen"] = seen
+    req = urllib.request.Request(f"{HUB}/state?user={user}", data=json.dumps(body).encode(),
+                                 headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}, method="PUT")
+    try:
+        with addr.own_open(req, timeout=timeout) as r:                # noqa: S310 (this machine's own sync service)
+            return int(r.status)
+    except urllib.error.HTTPError as exc:
+        return int(exc.code)
+    except (OSError, ValueError):
+        return 0
+
+
 def _value(payload: dict, key: str):
     v = payload.get(key)
     if isinstance(v, str):

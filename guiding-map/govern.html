@@ -286,6 +286,78 @@ window.GM_GOVERN = {"about":"The Govern catalog (doc 94): what an organisation n
   }
   document.getElementById("estSend").addEventListener("click", function(){ send(false); });
 
+  /* ── Back from the machine (threat model govern-on-device) ────────────────────────────────────────────────────────
+     On open, when paired, read the same sync key and merge what the machine marked into this phone: the later mark
+     wins, an exact tie keeps the machine's mark, and a mark with no time only fills a gap. Only catalogue ids, the
+     three states and a sane time are kept; the rest is dropped. Nothing is sent and no error is shown as a failure. */
+  var AHEAD_MS = 86400000;
+  function remoteMarks(raw){
+    if (typeof raw === "string") { try { raw = JSON.parse(raw); } catch(e){ return null; } }
+    if (!raw || raw.v !== 1 || !raw.marks || typeof raw.marks !== "object" || Array.isArray(raw.marks)) return null;
+    var ids = {}; CAPS.forEach(function(c){ ids[c.id] = 1; });
+    var now = Date.now(), out = {};
+    Object.keys(raw.marks).forEach(function(id){
+      var v = raw.marks[id], at = v && v.at, state = v && v.state;
+      if (!ids[id] || !v || typeof v !== "object" || (state !== "done" && state !== "partial" && state !== "none") ||
+          typeof at !== "number" || !isFinite(at) || at < 0 || Math.floor(at) !== at || at > now + AHEAD_MS) return;
+      out[id] = { state: state, at: at };
+    });
+    return out;
+  }
+  function mergeFromEstate(remote){
+    var at = loadAt(), changed = 0, touched = false, localAhead = false;
+    Object.keys(remote).forEach(function(id){
+      var rm = remote[id], isSet = Object.prototype.hasOwnProperty.call(marks, id), curAt = +at[id] || 0;
+      if (rm.at === 0) { if (isSet) return; }
+      else if (isSet && curAt > rm.at) {
+        if (marks[id] !== rm.state) localAhead = true;
+        return;
+      }
+      if (marks[id] !== rm.state || curAt !== rm.at) {
+        if (marks[id] !== rm.state) changed++;
+        marks[id] = rm.state; at[id] = rm.at; touched = true;
+      }
+    });
+    if (touched) {
+      save(marks);
+      try { localStorage.setItem(KEY_AT, JSON.stringify(at)); } catch(e){}
+    }
+    return { changed: changed, touched: touched, localAhead: localAhead };
+  }
+  function pullFromEstate(){
+    var c = syncCfg();
+    if (!c || !window.fetch) return Promise.resolve(false);
+    var url = String(c.url).replace(/\/+$/, "") + "/state?user=" + encodeURIComponent(c.user || "me");
+    var h = {}; if (!c.access) h.Authorization = "Bearer " + c.key;
+    return fetch(url, { method: "GET", headers: h, credentials: "same-origin" })
+      .then(function(r){
+        if (!r || !r.ok) {
+          if (r && (r.status === 401 || r.status === 403))
+            say('Your estate did not accept this phone. Pair it again in the <a href="index.html">Life OS</a>. Your marks are safe here.');
+          else if (!r || r.status !== 404)
+            say("Your machine did not answer just now. Your marks are safe on this phone.");
+          return false;
+        }
+        if (typeof r.json !== "function") return false;
+        return r.json().then(function(st){
+          var raw = st && st.payload && typeof st.payload === "object" ? st.payload[SYNC_KEY] : null;
+          var remote = raw == null ? null : remoteMarks(raw);
+          if (!remote) return false;
+          var m = mergeFromEstate(remote);
+          if (m.touched) { renderAreas(); renderOverall(); if (currentArea) renderCaps(); }
+          if (m.localAhead)
+            say((m.changed ? "Took " + m.changed + (m.changed === 1 ? " mark" : " marks") + " from your machine; " : "") +
+                "this phone has newer marks here. Send them to your machine so both match.");
+          else if (m.changed)
+            say("Took " + m.changed + (m.changed === 1 ? " mark" : " marks") + " from your machine. This phone and your machine now match.");
+          else
+            say("This phone and your machine match.");
+          return true;
+        });
+      })
+      .catch(function(){ say("Your machine did not answer just now. Your marks are safe on this phone."); return false; });
+  }
+
   document.getElementById("areas").addEventListener("click", function(e){
     var t = e.target.closest ? e.target.closest(".tile") : null;
     if(t && t.getAttribute("data-area")) openSheet(t.getAttribute("data-area"));
@@ -301,6 +373,7 @@ window.GM_GOVERN = {"about":"The Govern catalog (doc 94): what an organisation n
   renderOverall();
   renderAreas();
   renderEstate();
+  pullFromEstate();
 })();
 </script>
 </body>

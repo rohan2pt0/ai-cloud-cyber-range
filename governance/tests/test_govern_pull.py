@@ -35,7 +35,7 @@ def payload(marks, raw=False):
 
 
 def iso(ms):
-    return dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).isoformat(timespec="seconds")
+    return dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).isoformat(timespec="milliseconds")
 
 
 # ---------------------------------------------------------------------------------------------- validation (gp-t1, gp-e1)
@@ -118,7 +118,7 @@ def test_merge_is_idempotent():
 def test_pull_merges_saves_and_logs_one_line(vault):
     out = gv.pull(fetch=lambda: {"payload": payload({A: {"state": "done", "at": NOW}, "nope": {"state": "done", "at": NOW}}), "meta": {}},
                   now_ms=NOW)
-    assert out == {"reached": True, "taken": 1, "rejected": 1}
+    assert out == {"reached": True, "taken": 1, "rejected": 1, "published": False}
     saved = json.loads((vault / "govern.json").read_text())
     assert saved[A]["state"] == "done" and saved[A]["from"] == "phone"
     log = (vault / "govern-pulls.jsonl").read_text().splitlines()
@@ -140,7 +140,7 @@ def test_pull_log_is_bounded(vault, monkeypatch):
 
 
 def test_pull_never_fails_its_caller_when_the_estate_is_away(vault):
-    assert gv.pull(fetch=lambda: None) == {"reached": False, "taken": 0, "rejected": 0}
+    assert gv.pull(fetch=lambda: None) == {"reached": False, "taken": 0, "rejected": 0, "published": False}
 
     def boom():
         raise OSError("down")
@@ -155,6 +155,73 @@ def test_mark_on_the_machine_now_keeps_the_time_of_day(vault):
 
 
 def test_the_cli_says_plainly_when_no_estate_answered(capsys, monkeypatch):
-    monkeypatch.setattr(gv, "pull", lambda fetch=None, now_ms=None: {"reached": False, "taken": 0, "rejected": 0})
+    monkeypatch.setattr(gv, "pull", lambda fetch=None, put=None, now_ms=None: {"reached": False, "taken": 0, "rejected": 0, "published": False})
     assert gv.main(["pull"]) == 0
     assert "could not reach" in capsys.readouterr().out.lower()
+
+
+# ------------------------------------------------------------------------------------ the machine's marks back to the phone
+def test_machine_marks_keep_only_ids_states_and_times():
+    m = {A: {"state": "done", "note": "private", "at": iso(NOW)},
+         B: {"state": "wrong", "at": iso(NOW)},
+         "nope": {"state": "done", "at": iso(NOW)}}
+    assert gv.machine_marks(m) == {"v": 1, "marks": {A: {"state": "done", "at": NOW}}}
+
+
+def test_pull_publishes_the_merged_marks_back_with_the_version_it_read(vault):
+    (vault / "govern.json").write_text(json.dumps({B: {"state": "done", "note": "private", "at": iso(NOW - 10)}}))
+    puts = []
+    st = {"payload": payload({A: {"state": "done", "at": NOW}}), "meta": {}, "version": "copy-1"}
+    out = gv.pull(fetch=lambda: st, put=lambda body: (puts.append(body), 200)[1], now_ms=NOW)
+    assert out["published"] is True and len(puts) == 1
+    body = puts[0]
+    assert body["seen"] == "copy-1" and body["meta"][gv.SYNC_KEY] == NOW
+    sent = json.loads(body["payload"][gv.SYNC_KEY])
+    assert set(sent["marks"]) == {A, B}
+    assert sent["marks"][A] == {"state": "done", "at": NOW}
+    assert sent["marks"][B] == {"state": "done", "at": NOW - 10}
+    assert "private" not in json.dumps(body)
+
+
+def test_pull_does_not_publish_when_the_estate_already_has_the_same_marks(vault):
+    (vault / "govern.json").write_text(json.dumps({B: {"state": "done", "at": iso(NOW)}}))
+    st = {"payload": payload({A: {"state": "done", "at": NOW - 5}, B: {"state": "done", "at": NOW}}), "meta": {}, "version": "copy-1"}
+    puts = []
+    out = gv.pull(fetch=lambda: st, put=lambda body: puts.append(body), now_ms=NOW)
+    assert out["published"] is False and puts == []
+
+
+def test_pull_with_nothing_marked_does_not_publish_an_empty_key(vault):
+    puts = []
+    out = gv.pull(fetch=lambda: {"payload": {}, "meta": {}, "version": ""},
+                  put=lambda body: (puts.append(body), 200)[1], now_ms=NOW)
+    assert out["published"] is False and puts == []
+
+
+def test_pull_reads_again_when_the_phone_saved_while_it_was_reading(vault):
+    (vault / "govern.json").write_text(json.dumps({B: {"state": "done", "at": iso(NOW)}}))
+    states = [{"payload": payload({A: {"state": "done", "at": NOW - 20}}), "meta": {}, "version": "copy-1"},
+              {"payload": payload({A: {"state": "done", "at": NOW - 20}, C: {"state": "partial", "at": NOW - 10}}), "meta": {}, "version": "copy-2"}]
+    puts, reads = [], []
+
+    def put(body):
+        puts.append(body)
+        return 409 if len(puts) == 1 else 200
+
+    def fetch():
+        reads.append(1)
+        return states[0] if len(reads) == 1 else states[1]
+
+    out = gv.pull(fetch=fetch, put=put, now_ms=NOW)
+    assert len(reads) == 2 and len(puts) == 2
+    assert puts[0]["seen"] == "copy-1" and puts[1]["seen"] == "copy-2"
+    sent = json.loads(puts[1]["payload"][gv.SYNC_KEY])
+    assert {A, B, C} <= set(sent["marks"]) and sent["marks"][C]["state"] == "partial"
+    assert out["published"] is True
+
+
+def test_pull_stays_quiet_when_the_estate_refuses_the_publish(vault):
+    (vault / "govern.json").write_text(json.dumps({B: {"state": "done", "at": iso(NOW)}}))
+    out = gv.pull(fetch=lambda: {"payload": {}, "meta": {}, "version": "copy-1"},
+                  put=lambda body: 0, now_ms=NOW)
+    assert out["published"] is False and out["reached"] is True
