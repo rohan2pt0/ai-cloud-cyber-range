@@ -28,6 +28,9 @@ for the versioning and release policy.
 - **A request can say where its AI may run.** The `X-Ticket-Where` header (`local`, `in` or `any`; anything unknown means `local`) keeps a person's ticket on their own machine or in India. It binds even when the estate has set no residency rules, and it can only narrow them.
 - **Life OS tickets are signed by a key that never leaves the device.** `gmTicket.decide` is the one door for acting on a ticket: it allows only what this device signed, and a revoked ticket cannot be signed back to life.
 
+### Changed
+- **The docs chrome wears the same type and colour tokens as the pages.** Navigation, search, tabs and footer take the shared sans, the site name takes the serif, cards and hero read the shared colour tokens in both themes, and the one primary action is a 44 px target. `governance/tests/test_docs_look.py` holds it.
+
 ## [0.5.0] - 2026-12-27
 ### Added
 - **The estate repairs its own connections.** Every minute each part checks the next the way your phone asks, and a part that hangs is restarted.

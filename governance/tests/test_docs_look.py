@@ -40,6 +40,21 @@ def test_the_hero_type_stays_calm_on_a_phone():
     assert float(rule.group(1)) <= 2.0, "h1 stays at or under 2rem on a phone"
 
 
+def test_the_shared_colour_tokens_and_the_chrome_carry_the_same_type():
+    for scheme in ("default", "slate"):
+        block = re.search(r'\[data-md-color-scheme="%s"\]\s*\{([^}]*)\}' % scheme, CSS)
+        assert block, f"{scheme} carries the shared colour tokens"
+        for token in ("--sx-bg", "--sx-card", "--sx-ink", "--sx-mut", "--sx-line", "--sx-accent"):
+            assert re.search(token + r"\s*:", block.group(1)), f"{scheme} defines {token}"
+        hero = re.search(r'\[data-md-color-scheme="%s"\]\s+\.sx-docs-hero\s*\{([^}]*)\}' % scheme, CSS)
+        assert hero and "var(--sx-card)" in hero.group(1) and "var(--sx-line)" in hero.group(1), \
+            f"the {scheme} hero uses the shared tokens"
+    assert re.search(r'\.md-header,\s*\.md-nav,\s*\.md-tabs,\s*\.md-search,\s*\.md-footer[^{]*\{[^}]*font-family\s*:\s*var\(--sx-sans\)', CSS), \
+        "the docs chrome takes the shared sans"
+    assert re.search(r'\.md-header__title\s*\{[^}]*font-family\s*:\s*var\(--sx-serif\)', CSS), "the docs name takes the serif"
+    assert re.search(r'\.md-typeset\s+\.md-button\s*\{[^}]*min-height\s*:\s*44px', CSS), "tap targets are 44px"
+
+
 def test_the_page_body_reads_calm_and_premium():
     body = re.search(r'\.md-typeset\s*\{([^}]*)\}', CSS)
     assert body, "the page body is styled"
