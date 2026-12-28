@@ -1,0 +1,1 @@
+**A calmer first visit through the front door.** A phone is no longer told to move to an address that exists only on the machine itself, and a device link opened a second time says "This device is already yours" and leads in (doc 140).
