@@ -58,3 +58,18 @@ def test_the_estate_names_the_product_site_and_no_wildcard():
     line = next(x for x in (root / "local/compose/docker-compose.yml").read_text().splitlines() if "SYNC_APP_ORIGINS:" in x)
     host = next(x.split("=", 1)[1].strip().strip('"') for x in (root / "brand.env").read_text().splitlines() if x.startswith("SECOND_HOST_URL="))
     assert "*" not in line and host.rstrip("/").split("/", 3)[2] in line
+
+
+def test_a_phone_on_the_public_app_can_allow_alerts_with_its_token(client, monkeypatch):
+    """2026-12-28: "Allow alerts" could never work from the public app, so no phone could be told that the server was in trouble."""
+    import syncsvc.main as m
+    site = "https://site.example.invalid"
+    monkeypatch.setattr(m, "APP_ORIGINS", [*m.APP_ORIGINS, site])
+    for path, method in (("/sync/push/key?user=me", "GET"), ("/sync/push/subscribe?user=me", "POST"), ("/sync/push/subscribe?user=me&endpoint=x", "DELETE")):
+        pre = client.options(path, headers={"Origin": site, "Access-Control-Request-Method": method})
+        assert pre.headers["access-control-allow-origin"] == site and method in pre.headers["access-control-allow-methods"]
+    key = client.get("/sync/push/key?user=me", headers={"Origin": site, "Authorization": f"Bearer {TOKEN}"})
+    assert key.status_code == 200 and key.headers["access-control-allow-origin"] == site
+    assert client.get("/sync/push/key?user=me", headers={"Origin": site}).status_code == 401
+    evil = client.get("/sync/push/key?user=me", headers={"Origin": "https://evil.example.invalid", "Authorization": f"Bearer {TOKEN}"})
+    assert "access-control-allow-origin" not in evil.headers
