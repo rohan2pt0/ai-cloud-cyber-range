@@ -847,13 +847,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (t) S_("gm_meta", m);
   }
   function sealNeeds(why) {
-    moveBar((why ? esc(why) : "Your data is sealed. This device needs your family code once.") + ' <button type="button" class="btn-sm" style="min-height:44px" onclick="gmFamilyAsk()">Type the code</button>');
+    moveBar((why ? esc(why) : "Your data is sealed. This device needs your family code once.") + ' <button type="button" class="btn-sm" style="min-height:44px" data-gm="gmFamilyAsk">Type the code</button>');
     var wait = document.getElementById("gmMineSheet"); if (wait && window.gmFromLater) { gmFromLater(); if (arriving()) gmFamilyAsk(); }   // a new device, waiting for its data: this is what it waits for
   }
   function sealGone() {
-    moveBar('The copy on your machine is no longer sealed. Did you turn that off? <button type="button" class="btn-sm" style="min-height:44px" onclick="gmSealFollow(1)">Yes, I did</button> <button type="button" class="btn-sm" style="min-height:44px" onclick="gmSealFollow(0)">No, seal it again</button>');
+    moveBar('The copy on your machine is no longer sealed. Did you turn that off? <button type="button" class="btn-sm" style="min-height:44px" data-gm="gmSealFollow" data-arg="1">Yes, I did</button> <button type="button" class="btn-sm" style="min-height:44px" data-gm="gmSealFollow" data-arg="0">No, seal it again</button>');
   }
   window.gmSealFollow = function (yes) {
+    yes = String(yes) === "1";
     var b = document.getElementById("gmMoveBar"); if (b) b.remove();
     if (yes) SXSealSync.off(); else { S_("gm_sync_wary", 1); SXSealSync.keep(SXSealSync.saved(), false); }
     gmSyncInit(true); renderAll();
@@ -880,7 +881,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmSealCheck = function (what) {   // read back from paper, or by the trusted person on the phone: a way in counts only once it was shown to work
     var person = what === "person";
     gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">' + (person ? "Check their piece" : "Check your saved code") + '</div><p style="font-size:16px;margin:0 0 12px">' + (person ? "Ask them to read you the last two groups of the piece you gave them." : "Look at where you saved it, not at this screen, and type the last two groups.") + '</p>'
-      + '<input id="gmBackIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="The last two groups" placeholder="XXXX-XXXX" style="font-size:16px"><p id="gmBackSay" role="status" style="font-size:16px;min-height:1.4em"></p><button class="btn btn-p" onclick="gmSealChecked(\'' + (person ? "person" : "code") + '\')">Check</button>');
+      + '<input id="gmBackIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="The last two groups" placeholder="XXXX-XXXX" style="font-size:16px"><p id="gmBackSay" role="status" style="font-size:16px;min-height:1.4em"></p><button class="btn btn-p" data-gm="gmSealChecked" data-arg="' + (person ? "person" : "code") + '">Check</button>');
   };
   window.gmSealChecked = function (what) {
     var v = SXSealSync.norm((document.getElementById("gmBackIn") || {}).value), code = SXSealSync.saved(), say = document.getElementById("gmBackSay"), info = G("gm_sync_seal", {});
@@ -894,7 +895,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var two = SXSealSync.split(SXSealSync.saved()), info = G("gm_sync_seal", {});
     return sealCall({ do: "half", half: two.machine, turn: info.turn }).then(function () {
       gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">A piece for someone you trust</div><p style="font-size:16px;margin:0 0 12px">Give them this. Alone it opens nothing, and your machine alone cannot use it either. If you lose everything, their piece and your machine together open your data.</p>'
-        + '<div class="gm-lock-code" id="gmPiece">' + esc(two.person) + '</div><button class="btn btn-s" style="margin:12px 0" onclick="gmPieceSend()">Send it to them</button><button class="btn btn-p" onclick="gmSealCheck(\'person\')">They have it. Check it</button>');
+        + '<div class="gm-lock-code" id="gmPiece">' + esc(two.person) + '</div><button class="btn btn-s" style="margin:12px 0" data-gm="gmPieceSend">Send it to them</button><button class="btn btn-p" data-gm="gmSealCheck" data-arg="person">They have it. Check it</button>');
     }).catch(function () { gmToast("Your machine did not answer. Nothing changed."); });
   };
   window.gmPieceSend = function () {
@@ -907,12 +908,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (ok) return sealCall({ do: "erase", turn: info.turn }).then(function () { gmToast("Erased. Your machine holds nothing it can read."); renderAll(); }, function (e) { gmToast(String(e.message)); }); });
   };
   window.gmSealOff = function () {
-    gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">Turn sealing off?</div><p style="font-size:16px;margin:0 0 12px">Your machine will be able to read your data again, as before. Nothing is lost, and you can seal it again at any time.</p><button class="btn btn-p" onclick="gmClose()">Keep it sealed</button><button class="btn btn-s" style="margin-top:12px" onclick="gmSealOffGo()">Turn it off</button>');
+    gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">Turn sealing off?</div><p style="font-size:16px;margin:0 0 12px">Your machine will be able to read your data again, as before. Nothing is lost, and you can seal it again at any time.</p><button class="btn btn-p" data-gm="gmClose">Keep it sealed</button><button class="btn btn-s" style="margin-top:12px" data-gm="gmSealOffGo">Turn it off</button>');
   };
   window.gmSealOffGo = function () { gmClose(); gmSnap("before turning sealing off"); S_("gm_sync_unseal", 1); gmTouch("Sealed sync was turned off", "your estate"); gmSyncInit(true); };
   window.gmSealUndoAsk = function () {
     var b = (G("gm_sync_seal", {}) || {}).before; if (!b) return;
-    gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">Go back to before sealing</div><p style="font-size:16px;margin:0 0 12px">Your machine kept the copy from ' + esc(gmDayWords(new Date(b.at * 1000).toISOString().slice(0, 10))) + '. You get that back now, with no code. What you added later stays sealed and safe on your machine, for the day the code turns up.</p><button class="btn btn-p" onclick="gmSealUndoGo()">Bring it back</button><button class="btn btn-s" style="margin-top:12px" onclick="gmFamilyAsk()">I have the code after all</button>');
+    gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">Go back to before sealing</div><p style="font-size:16px;margin:0 0 12px">Your machine kept the copy from ' + esc(gmDayWords(new Date(b.at * 1000).toISOString().slice(0, 10))) + '. You get that back now, with no code. What you added later stays sealed and safe on your machine, for the day the code turns up.</p><button class="btn btn-p" data-gm="gmSealUndoGo">Bring it back</button><button class="btn btn-s" style="margin-top:12px" data-gm="gmFamilyAsk">I have the code after all</button>');
   };
   window.gmSealUndoGo = function () { return sealCall({ do: "undo", turn: (G("gm_sync_seal", {}) || {}).turn }).then(function () { gmClose(); var b = document.getElementById("gmMoveBar"); if (b) b.remove(); SXSealSync.off(); gmSyncInit(true); }, function (e) { gmToast(String(e.message)); }); };
   window.gmPieceSet = function (piece) {
@@ -924,9 +925,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var info = G("gm_sync_seal", {}) || {};
     gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">Your family code</div><p style="font-size:16px;margin:0 0 12px">It is in the Sync card of a device that already syncs, and wherever you wrote it down.</p>'
       + '<input id="gmFamIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Family code" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" style="font-size:16px"><p id="gmFamSay" role="status" style="font-size:16px;min-height:1.4em"></p>'
-      + '<button class="btn btn-p" onclick="gmFamilySet(document.getElementById(\'gmFamIn\').value)">Open my data</button>'
-      + (info.half || info.before ? '<details style="margin-top:12px"><summary>I do not have the code</summary>' + (info.half ? '<p style="font-size:16px;margin:8px 0">Ask your trusted person for their piece, and type it above instead.</p><button class="btn btn-s" onclick="gmPieceSet(document.getElementById(\'gmFamIn\').value)">Open with their piece</button>' : '')
-        + (info.before ? '<button class="btn btn-s" style="margin-top:12px" onclick="gmSealUndoAsk()">Go back to before sealing</button>' : '') + '</details>' : ''));
+      + '<button class="btn btn-p" data-gm="gmFamilySet" data-gm-in="gmFamIn">Open my data</button>'
+      + (info.half || info.before ? '<details style="margin-top:12px"><summary>I do not have the code</summary>' + (info.half ? '<p style="font-size:16px;margin:8px 0">Ask your trusted person for their piece, and type it above instead.</p><button class="btn btn-s" data-gm="gmPieceSet" data-gm-in="gmFamIn">Open with their piece</button>' : '')
+        + (info.before ? '<button class="btn btn-s" style="margin-top:12px" data-gm="gmSealUndoAsk">Go back to before sealing</button>' : '') + '</details>' : ''));
   };
   window.gmFamilySet = function (code) {
     var say = document.getElementById("gmFamSay");
@@ -939,9 +940,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (!cfg() || !window.SXSealSync || !SXSealSync.ok()) { gmToast("This needs sync, and a page opened over https."); return; }
     var code = SXSealSync.saved() || SXSealSync.make();
     gmDlg('<div style="font-weight:700;font-size:18px;margin-bottom:8px">Save this family code first</div><p style="font-size:16px;margin:0 0 12px">Your machine will keep your data without being able to read it. Each of your other devices needs this code once.</p><div class="gm-lock-code" id="gmFamCode">' + esc(code) + '</div>'
-      + '<button class="btn btn-s" style="margin:12px 0" onclick="gmFamilyCopy()">Copy it</button><label class="f-label" for="gmBackIn" style="font-size:16px;text-transform:none;letter-spacing:0">Now type its last two groups, from where you saved it</label>'
+      + '<button class="btn btn-s" style="margin:12px 0" data-gm="gmFamilyCopy">Copy it</button><label class="f-label" for="gmBackIn" style="font-size:16px;text-transform:none;letter-spacing:0">Now type its last two groups, from where you saved it</label>'
       + '<input id="gmBackIn" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX" style="font-size:16px"><p id="gmBackSay" role="status" style="font-size:16px;min-height:1.4em"></p>'
-      + '<button class="btn btn-p" onclick="gmSealSyncGo(\'' + esc(code) + '\')">Seal my sync</button><p style="font-size:16px;margin:12px 0 0">You can undo this. Your machine sets the old copy aside and erases nothing until you ask, after 30 days and two proven ways back in.</p>');
+      + '<button class="btn btn-p" data-gm="gmSealSyncGo" data-arg="' + esc(code) + '">Seal my sync</button><p style="font-size:16px;margin:12px 0 0">You can undo this. Your machine sets the old copy aside and erases nothing until you ask, after 30 days and two proven ways back in.</p>');
   };
   window.gmFamilyCopy = function () { var c = SXSealSync.saved() || (document.getElementById("gmFamCode") || {}).textContent; try { navigator.clipboard.writeText(c).then(function () { gmToast("Copied. Keep it in your password manager, or on paper."); }); } catch (e) { gmToast("Write it down from the screen."); } };
   window.gmSealSyncGo = function (code) {
@@ -1267,14 +1268,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (!window.SXSealSync || !SXSealSync.ok()) return "";
     if (SXSealSync.on()) {
       var j = G("gm_sync_seal", null) || {}, code = hasWay(j, "code"), dev = hasWay(j, "device"), who = hasWay(j, "person");
-      var row = function (ok, text, act, label) { return '<div style="display:flex;align-items:center;gap:10px;min-height:44px"><span aria-hidden="true">' + (ok ? "\u2713" : "\u25CB") + '</span><span style="flex:1;font-size:16px">' + text + (ok ? "" : " <span style=\"color:var(--muted)\">(not yet)</span>") + '</span>' + (act ? '<button class="btn-sm" style="min-height:44px" onclick="' + act + '">' + label + '</button>' : '') + '</div>'; };
+      var row = function (ok, text, act, label) { return '<div style="display:flex;align-items:center;gap:10px;min-height:44px"><span aria-hidden="true">' + (ok ? "\u2713" : "\u25CB") + '</span><span style="flex:1;font-size:16px">' + text + (ok ? "" : " <span style=\"color:var(--muted)\">(not yet)</span>") + '</span>' + (act ? '<button class="btn-sm" style="min-height:44px" data-gm="' + act[0] + '"' + (act[1] ? ' data-arg="' + act[1] + '"' : '') + '>' + label + '</button>' : '') + '</div>'; };
       return '<div class="info"><b>Sealed.</b> Your machine keeps your data but cannot read what you sync now.</div><div id="gmSealWays"><b style="font-size:16px">If you lose this device, you get back in with</b>'
-        + row(code, "Your saved code", "gmSealCheck('code')", "Check it") + row(dev, "Another of your devices") + row(who, "Someone you trust", j.half ? "gmSealCheck('person')" : "gmSealPerson()", j.half ? "Check it" : "Choose")
+        + row(code, "Your saved code", ["gmSealCheck", "code"], "Check it") + row(dev, "Another of your devices") + row(who, "Someone you trust", j.half ? ["gmSealCheck", "person"] : ["gmSealPerson"], j.half ? "Check it" : "Choose")
         + (j.before ? '<p style="font-size:16px;margin:8px 0">' + (j.may_erase ? "The old readable copy is still on your machine. You have two proven ways back in, so you may erase it." : "The old readable copy is still on your machine, so you can always go back. It can be erased " + (j.before.days_left ? "in " + j.before.days_left + (j.before.days_left === 1 ? " day" : " days") + ", " : "") + "once two of these are ticked.") + '</p>' : '') + '</div>'
-        + '<details style="margin:8px 0"><summary>Code, and turning it off</summary><div class="gm-lock-code" id="gmFamCode" style="margin:8px 0">' + esc(SXSealSync.saved()) + '</div><button class="btn btn-s" onclick="gmFamilyCopy()">Copy the code</button>' + (j.half ? '<button class="btn btn-s" style="margin-top:8px" onclick="gmSealPerson()">Give a new piece to someone</button>' : '')
-        + '<button class="btn btn-s" style="margin-top:8px" onclick="gmSealOff()">Turn sealing off\u2026</button>' + (j.may_erase ? '<button class="btn btn-s" style="margin-top:24px;color:var(--red)" onclick="gmSealErase()">Erase the old readable copy\u2026</button>' : '') + '</details>';
+        + '<details style="margin:8px 0"><summary>Code, and turning it off</summary><div class="gm-lock-code" id="gmFamCode" style="margin:8px 0">' + esc(SXSealSync.saved()) + '</div><button class="btn btn-s" data-gm="gmFamilyCopy">Copy the code</button>' + (j.half ? '<button class="btn btn-s" style="margin-top:8px" data-gm="gmSealPerson">Give a new piece to someone</button>' : '')
+        + '<button class="btn btn-s" style="margin-top:8px" data-gm="gmSealOff">Turn sealing off\u2026</button>' + (j.may_erase ? '<button class="btn btn-s" style="margin-top:24px;color:var(--red)" data-gm="gmSealErase">Erase the old readable copy\u2026</button>' : '') + '</details>';
     }
-    return '<div class="info">Your machine can read what you sync, and so could anyone who gets into it. Seal it, and only your own devices can.</div><button class="btn btn-s" onclick="gmSealSyncStart()">Seal my sync</button>';
+    return '<div class="info">Your machine can read what you sync, and so could anyone who gets into it. Seal it, and only your own devices can.</div><button class="btn btn-s" data-gm="gmSealSyncStart">Seal my sync</button>';
   }
   function syncHTML() {
     var c = cfg(), last = G("gm_sync_last", null);
@@ -10505,7 +10506,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var fn = el.getAttribute("data-gm");
     if (!/^gm[A-Za-z0-9_]*$/.test(fn) || typeof window[fn] !== "function") return;
     if (el.tagName === "A") e.preventDefault();   // a link that runs an action never follows its "#" (2026-12-10)
-    var a = el.getAttribute("data-arg");
+    var a = el.getAttribute("data-arg"), box = el.getAttribute("data-gm-in"); if (box) a = (document.getElementById(box) || {}).value || "";   // what was typed in a field
     a === null ? window[fn]() : window[fn](a);
   });
   window.gmAskFb = function (r) {
