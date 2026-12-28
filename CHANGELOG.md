@@ -29,6 +29,7 @@ for the versioning and release policy.
 - **A fleet of virtual devices tests every change:** one device or a full house at once, with the sync service killed in the middle of saves. Nothing it said it saved may be lost.
 - **A request can say where its AI may run.** The `X-Ticket-Where` header (`local`, `in` or `any`; anything unknown means `local`) keeps a person's ticket on their own machine or in India. It binds even when the estate has set no residency rules, and it can only narrow them.
 - **Life OS tickets are signed by a key that never leaves the device.** `gmTicket.decide` is the one door for acting on a ticket: it allows only what this device signed, and a revoked ticket cannot be signed back to life.
+- **A legal step needs you present.** A T3 action (a signature, an identity record change) asks your finger or face once, and that proof lets exactly that one action through within two minutes — never a second, never a different one, and never on a phone with no lock.
 ### Changed
 - Changelog fragments are folded during the release cut, and fitness `changelog-fragments` counts waiting fragments and fails invalid ones.
 
