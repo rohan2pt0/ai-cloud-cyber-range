@@ -49,7 +49,7 @@
       "added": "2026-12-28",
       "due": "2027-01-10",
       "state": "open",
-      "next": "Built 2026-12-28 for one machine only (doc 140): 40 tests, a journey of virtual people, seven defences broken on purpose and all caught. Left, each needs the owner's yes: a name (domain) that does not point back to the owner, a certificate for it, one open port on the server; then a drill with the private network switched off, and the app trying both ways by itself."
+      "next": "Proven on the server 2026-12-28 under its real name with a real certificate, reached privately, no port opened, then switched off: a new device joined by passkey, a stranger and a used link got nothing, forbidden paths stayed closed, 3,000 rapid requests were slowed and the door still answered at once. Left: the owner's yes to open one port; then a certificate that renews itself, the port in the host's firewall, a drill with the private network off, and the app trying both ways by itself."
     },
     {
       "id": "second-machine",
