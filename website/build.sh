@@ -19,7 +19,8 @@ python3 intel/threatwatch.py pack ${THREAT_FETCH:+--fetch} --state "${RUNNER_TEM
 # The newest official notices for Beat the odds (JoSAA, NTA, UPSC, the medical cells); the app works without them.
 if [ -n "${THREAT_FETCH:-}" ]; then python3 intel/oddswatch.py --out website/app/odds.json || echo "official notices skipped: every plan still works"; fi
 cp guiding-map/fonts/InstrumentSerif-Regular.woff2 website/serif.woff2   # the site's display serif, next to site.css (one copy in the repo)
-mkdir -p website/shared && cp guiding-map/shared/lux.css guiding-map/shared/sky.js guiding-map/shared/scene.css guiding-map/shared/night-*.webp guiding-map/shared/share.jpg website/shared/   # the shared look and night sky (reuse-first; one copy in the repo)
+mkdir -p website/shared && cp guiding-map/shared/lux.css guiding-map/shared/sky.js website/shared/   # the shared look and night sky (reuse-first; one copy in the repo)
+cp guiding-map/shared/scene.css guiding-map/shared/night-*.webp guiding-map/shared/share.jpg website/shared/   # the night scene of the 404 page, and the picture a shared link shows
 cp guiding-map/fonts/Jost-Variable.woff2 website/sans.woff2   # the text face (SIL OFL 1.1, guiding-map/fonts/Jost-OFL.txt), the one the Life OS embeds
 # the lit materials and the world's objects the pages draw (seal and gold call, gold bars, water in glass, the sea), loaded by site.js only when seen
 cp guiding-map/shared/touch.js guiding-map/shared/materials.js guiding-map/shared/world.js guiding-map/shared/gold.js guiding-map/shared/water.js guiding-map/shared/sea.js website/shared/

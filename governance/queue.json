@@ -6059,6 +6059,14 @@
       "due": "2027-01-17",
       "state": "open",
       "next": "Done 2026-12-28: the front door, the page shown when a service is off (on a phone too), the vault and the Theatre when they do not open, the 404 page, the rules page, the picture a shared link shows. Next, less often seen: one shared header for the ready reckoner, the control navigator and the assurance page; the first screen of Vantage. Left on purpose: the help pages (plain, for a person under stress and for print), the printed emergency sheet, and Chat's own sign-in (another project's page, whose licence protects its name)."
+    },
+    {
+      "id": "phone-worker-slow",
+      "ask": "The phone_device journey fails on its first run and passes on the second: find out why, instead of running it again",
+      "added": "2026-12-28",
+      "due": "2027-01-10",
+      "state": "open",
+      "next": "The Pixel's service worker was not ready within 90 s on a slow runner (ready=False), the iPhone right after it was. Measure when the worker is registered and how long its install takes while the opening scene is drawn; a real slow phone may wait as long before it works offline. Fix the cause in the app; do not raise the test's wait."
     }
   ]
 }
