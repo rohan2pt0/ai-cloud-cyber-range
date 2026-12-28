@@ -1,0 +1,1 @@
+**The Command Center no longer assumes a laptop.** Opened from a phone or iPad, every door is a row that opens, Theatre and Vault included; no terminal command is offered; only what is urgent says it needs you. Controls and the estate map no longer lead to a not-found page on a server, and the health page wears the same look.

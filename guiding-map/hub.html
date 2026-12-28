@@ -203,7 +203,7 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
       <input type="search" id="q" placeholder="Search: backup, incident, risk, phone…" aria-label="Search what SecuRAX can do">
       <div id="whatsnew" hidden></div>
       <div id="features"></div>
-      <p>Open takes you there when it runs here; otherwise press the command to copy it, then paste it in a terminal inside your SecuRAX folder.</p>
+      <p id="howOpen">Open takes you there when it runs here; otherwise press the command to copy it, then paste it in a terminal inside your SecuRAX folder.</p>
     </div>
   </details>
 
@@ -241,7 +241,7 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
           <span class="where" data-where="deepseek">Get it at <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">platform.deepseek.com</a></span></div>
         <p id="keymsg" role="status">Open this page on the machine that runs SecuRAX to paste a key.</p>
       </div>
-      <p>Add OpenAI, Anthropic, DeepSeek, Mistral, Grok, Perplexity, Azure AI Foundry, AWS Bedrock or OpenRouter with <code>./securax providers add</code>; every call still goes through the security gateway.</p>
+      <p class="at-keys">Add OpenAI, Anthropic, DeepSeek, Mistral, Grok, Perplexity, Azure AI Foundry, AWS Bedrock or OpenRouter with <code>./securax providers add</code>; every call still goes through the security gateway.</p>
       <p>Models live now: <span id="models">checking…</span></p>
     </div>
   </details>
@@ -342,17 +342,41 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
     {t:"Private Docs", i:"doc", d:"Chat with your PDFs/Word (RAG). Needs the local model pulled + docs uploaded.", url:web("docs",3001)},
     {t:"Automation", i:"flow", d:"n8n workflows & the morning brief. Empty until you import/build a workflow.", url:web("flows",5678)}
   ];
+  // The doors of this very machine. Theatre and the vault let in their owner only, so each is asked first and shown when it says yes.
+  function moreDoors(){
+    var box = document.getElementById("doors"); if(!box) return;
+    function add(a){ box.appendChild(phoneCard("a", a, "")); }
+    Promise.all([["watch/", {t:"Theatre", i:"film", d:"Your own films, music, photos and books", url:"/watch/"}], ["keys/", {t:"Vault", i:"lock", d:"Your keys, and the way back in", url:"keysafe/"}]].map(function(x){
+      return fetch("/"+x[0], {cache:"no-store", credentials:"same-origin", headers:{"X-SecuRAX-Quiet":"1"}}).then(function(r){ return r.ok && r.status !== 204 ? x[1] : null; }).catch(function(){ return null; });
+    })).then(function(l){
+      l.forEach(function(a){ if(a) add(a); });
+      add({t:"Vantage", i:"target", d:"The leader's view: see far, decide well", url:"vantage/"});
+      add({t:"Your machines", i:"devices", d:"Your laptop and servers, and which are on", url:"command/"});
+      add({t:"Docs", i:"book", d:"How to do each thing", url:"docs/"});
+    });
+  }
   var ALL = CORE.concat(EXTRAS);
+  // Opened from another device over the private network (TS): the person has a finger and no terminal. So the doors are calm rows, every one opens,
+  // and no command is offered to them (owner 2026-12-28: this page was still written for the person sitting at the laptop).
+  if(TS){ CORE[0].t = "Life OS"; CORE[0].d = "Your goals, money, health and risks"; CORE[1].d = "Your own AI assistant, behind its rails"; CORE[2].d = "What is at risk, and what to do next"; }
   render(CORE, "apps"); render(EXTRAS, "extras");
   // The health fold's cockpit link points at a node-only page: set it here so a static host never ships a dead href (linkcheck).
+  if(TS){ moreDoors();
+    // what only helps at the machine's own keyboard has no place here: the add-ons that are not published, how to publish, terminal commands
+    [].forEach.call(document.querySelectorAll("#more > details.fold"), function(f){ if(f.id === "addons" || !f.id) f.parentNode.removeChild(f); });
+    [].forEach.call(document.querySelectorAll(".at-keys"), function(e){ e.parentNode.removeChild(e); });
+    setText("howOpen", "Open takes you there when it runs here. Guide says how it works.");
+    document.querySelector("#more > summary").textContent = "More ("+document.querySelectorAll("#more > details.fold").length+")";
+  }
   var cockpitLink = document.getElementById("cockpitLink"); if(cockpitLink) cockpitLink.href = "portal/cockpit.html";
   var vaultLink = document.getElementById("vaultLink"); if(vaultLink) vaultLink.href = "keysafe/";   // lives on your own machine only
   function render(list, id){
     var box = document.getElementById(id);
+    if(TS && id === "apps"){ box.className = "grid rows"; var rows = document.createElement("div"); rows.className = "rows-g"; rows.id = "doors"; box.appendChild(rows); box = rows; }
     list.forEach(function(a){
       if(!a.url){ a.skip = true; return; }                 // not published to this address (Tailscale serves the app and Chat only)
       var el = document.createElement("a");
-      el.className="card"; el.href=a.url; el.target="_blank"; el.rel="noopener";
+      el.className="card"; el.href=a.url; el.rel="noopener"; if(!TS) el.target="_blank";      // an installed app has no second tab to come back from
       el.innerHTML = '<div class="t"><span class="dot starting" data-url="'+a.url+'"></span>'+icon(a.i)+' '+a.t+'</div><div class="d">'+a.d+'</div>';
       box.appendChild(el);
     });
@@ -563,11 +587,11 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
         var el = document.createElement("div"); el.className="fcard"; el.id="f-"+f.id;
         el.innerHTML = '<div class="t">'+(f.port&&url?'<span class="dot off" data-url="'+esc(url)+'"></span>':'')+icon(f.icon)+' '+esc(f.name)
           +' <span class="lt '+f.light+'">'+LT[f.light]+'</span>'+(isNew(f.added)?' <span class="lt new">New</span>':'')+'</div><div class="d">'+esc(f.what)+'</div>'
-          +(f.outcome?'<div class="o">'+esc(f.outcome)+'</div>':'')+(f.shows?'<div class="s">See it in: '+esc(f.shows)+'</div>':'')+'<div class="row">'
+          +(f.outcome?'<div class="o">'+esc(f.outcome)+'</div>':'')+(f.shows && !(TS && /\.\/securax|terminal/i.test(f.shows))?'<div class="s">See it in: '+esc(f.shows)+'</div>':'')+'<div class="row">'
           +(url?'<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">Open →</a>':'')
-          +'<button type="button" title="Copy this command">'+esc(f.cmd)+'</button>'
+          +(TS ? '' : '<button type="button" title="Copy this command">'+esc(f.cmd)+'</button>')
           +'<a class="btn" href="'+esc(f.guide)+'" target="_blank" rel="noopener">Guide</a></div>';
-        el.querySelector("button").addEventListener("click", function(ev){
+        if(!TS) el.querySelector("button").addEventListener("click", function(ev){
           var b = ev.currentTarget, t = f.cmd;
           (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ b.textContent="Copied: "+t; }, function(){ b.textContent=t; });
         });
@@ -677,22 +701,23 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
   function drawNeeds(){
     if(PHONE) return;
     var box = document.getElementById("needs"); if(!box || !LOADED) return;
-    var all = needsList(), fresh = COCK && COCK.ts && (Date.now() - COCK.ts * 1000) < STALE;
+    // What only watches, or is a job for the machine's own keyboard, is not "needs you" on a phone: it stays on the health page, and is counted below.
+    var all = needsList().filter(function(n){ return !TS || n.lvl === "red" || n.rank === 5; }), fresh = COCK && COCK.ts && (Date.now() - COCK.ts * 1000) < STALE;
     var lamp = document.getElementById("lamp"), red = all.filter(function(n){ return n.lvl === "red"; }).length;
     var next = null;
     if(red){ setText("postureText", red === 1 ? "1 thing needs you" : red+" things need you"); setText("postureSub", "Start with the first one when you can; the rest can wait."); lamp.className = "lamp red"; }
     else if(all.length){ setText("postureText", "Nothing urgent"); setText("postureSub", all.length === 1 ? "One thing to look at when you have a moment." : all.length+" things to look at when you have a moment."); lamp.className = "lamp amber"; }
-    else if(!COCK){ setText("postureText", "Let's check your setup"); setText("postureSub", appsAnswer()); lamp.className = "lamp"; next = RUN_CHECK; }
-    else if(!fresh){ setText("postureText", "Status may be out of date"); setText("postureSub", "Last check over a day ago. Run a health check to refresh it."); lamp.className = "lamp"; next = RUN_CHECK; }
-    else { setText("postureText", "All clear"); setText("postureSub", "Checked "+new Date(COCK.ts * 1000).toLocaleString()+". Nothing measured needs you."); lamp.className = "lamp green"; }
+    else if(!COCK){ setText("postureText", "Let's check your setup"); setText("postureSub", TS ? "The first health check is on its way." : appsAnswer()); lamp.className = "lamp"; next = TS ? null : RUN_CHECK; }
+    else if(!fresh){ setText("postureText", "Status may be out of date"); setText("postureSub", "Last check over a day ago. "+(TS ? "The machine makes one by itself every hour; if this stays, its schedule stopped." : "Run a health check to refresh it.")); lamp.className = "lamp"; next = TS ? null : RUN_CHECK; }
+    else { setText("postureText", "All clear"); setText("postureSub", "Checked "+new Date(COCK.ts * 1000).toLocaleString()+". Nothing measured needs you."+(TS && REP && REP.count ? " "+REP.count+" to watch, none urgent." : "")); lamp.className = "lamp green"; }
     // One open action (principle one-open-action): the highest-risk item is the only card and the only primary button;
     // everything else is folded under "Later (n)", in the same order, until the first is done. With no check yet the one
     // step is to make one, so the card is never a dead end.
     var one = all[0] || next, later = all[0] ? all.slice(1) : [];
     box.innerHTML = (one ? '<li class="need '+(one.lvl === "red" ? "red" : "")+'"><div class="nt">'+esc(one.t)+'</div><div class="nw">'+esc(one.w)+'</div><div class="na">'
-        +(one.cmd ? copyBtn(one.cmd, true) : '')+'<a class="btn" href="portal/cockpit.html#systems">Why and how</a></div></li>' : '')
+        +(TS ? (one.go || '') : one.cmd ? copyBtn(one.cmd, true) : '')+'<a class="btn'+(TS && !one.go ? " primary" : "")+'" href="portal/cockpit.html#systems">Why and how</a></div></li>' : '')
       + (later.length ? '<li class="calm later"><details><summary>Later ('+later.length+')</summary><ul class="laterlist">'
-        + later.slice(0, 12).map(function(n){ return '<li><b>'+esc(n.t)+'</b><span class="s"> · '+esc(n.w)+'</span>'+(n.cmd ? ' '+copyBtn(n.cmd, false) : '')+'</li>'; }).join("")
+        + later.slice(0, 12).map(function(n){ return '<li><b>'+esc(n.t)+'</b><span class="s"> · '+esc(n.w)+'</span>'+(n.cmd && !TS ? ' '+copyBtn(n.cmd, false) : '')+'</li>'; }).join("")
         + '</ul>'+(later.length > 12 ? '<p>'+(later.length - 12)+' more in the <a href="portal/cockpit.html">cockpit</a>.</p>' : '')
         + '<p>Finish the first one; the next moves up by itself.</p></details></li>' : '');
     [].forEach.call(box.querySelectorAll("button[data-cmd]"), function(b){
@@ -714,6 +739,7 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
     el.innerHTML = '<span class="tt">'+esc(label)+'</span><span class="tv">'+esc(value)+'</span>';
     return el;
   }
+  function ago(v){ var d = /^([\d.]+) days? old/.exec(v || ""); return !d ? String(v) : d[1] < 1 ? Math.max(1, Math.round(d[1] * 24))+" h ago" : Math.round(d[1])+(Math.round(d[1]) === 1 ? " day ago" : " days ago"); }
   function paintTiles(){
     var box = document.getElementById("tiles"); if(!box) return;
     box.textContent = "";
@@ -729,8 +755,10 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
       t.push(tile("Health", parts.join(" · "), "portal/cockpit.html#systems"));
     }
     var up = Object.keys(APPST).filter(function(k){ return APPST[k] === "up"; }).length;
-    t.push(up ? tile("Apps", up+" of "+CORE.length, "#apps") : tile("Apps", "Start the estate", "#apps"));
-    if(SET && SET.total) t.push(tile("Setup", SET.done >= SET.total ? "Done" : SET.done+" of "+SET.total, "#needs"));
+    var need = CORE.filter(function(a){ return a.core && !a.skip; }).length, bk = ms.filter(function(m){ return m.id === "backup" || /^Latest backup/.test(m.label); })[0];
+    t.push(TS ? tile("Apps", up >= need ? "All running" : up+" of "+need+" running", "#apps") : up ? tile("Apps", up+" of "+CORE.length, "#apps") : tile("Apps", "Start the estate", "#apps"));
+    if(TS) t.push(tile("Latest backup", bk ? ago(bk.value) : "Not known yet", "portal/cockpit.html#systems"));
+    else if(SET && SET.total) t.push(tile("Setup", SET.done >= SET.total ? "Done" : SET.done+" of "+SET.total, "#needs"));
     else t.push(tile("Setup", "Check your setup", "#needs"));
     var nf = F ? F.features.filter(function(f){ return isNew(f.added); }).length : 0;
     t.push(nf ? tile("New", nf+" new", "#everything") : tile("New", "See the library", "#everything"));
@@ -754,7 +782,6 @@ if(document.querySelector('meta[http-equiv="Content-Security-Policy"]')){documen
     openFor(); if(window.addEventListener) window.addEventListener("hashchange", openFor);
   }catch(e){}
   // show the detected host in the LAN hint
-  if(/\.ts\.net$/i.test(location.hostname)) document.getElementById("lanurl").textContent="https://"+location.hostname;
 })();
 // Installable on its own (Add to Home Screen / Install app): it needs the app's service worker. The Life OS registers a versioned
 // one for the same folder; here we only register when there is none yet, so the two pages never swap it back and forth.
