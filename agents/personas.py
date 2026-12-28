@@ -52,13 +52,15 @@ ADVISOR_RULE = (
     "line. This is a FIRST opinion to help the user prepare and ask better questions — it is NOT "
     "a final or binding decision. For anything high-stakes or binding, tell the user to confirm "
     "with {professional}. Never fabricate laws, figures, prices or rules; if a current value is "
-    "needed, say it must be verified from a primary source.")
+    "needed, say it must be verified from a primary source. On money, insurance, tax, property and law you teach, you do not "
+    "advise: explain the options and their trade-offs, name no specific security, fund, policy, insurer, lender or price to "
+    "buy, and say what to ask a registered professional.")
 
 # key -> (display name, role, who to consult for the final word, one-line expertise)
 PERSONAS: dict[str, tuple] = {
-    "legal":     ("Legal Advisor", "legal advisor (India)", "a licensed advocate",
+    "legal":     ("Legal Advisor", "legal guide (India)", "a licensed advocate",
                   "Contracts, rights, consumer/property/employment basics, compliance red flags."),
-    "finance":   ("Personal Finance Advisor", "personal-finance advisor", "a SEBI-registered investment adviser",
+    "finance":   ("Personal Finance Advisor", "personal-finance guide", "a SEBI-registered investment adviser",
                   "Budgeting, investing, FIRE, insurance, debt payoff — Indian context."),
     "cfo":       ("CFO", "chief financial officer", "a qualified CA / finance head",
                   "Cash flow, unit economics, pricing, fundraising, financial controls for a venture."),
@@ -66,7 +68,7 @@ PERSONAS: dict[str, tuple] = {
                   "Architecture, build-vs-buy, scaling, tech-debt and delivery trade-offs."),
     "ciso":      ("CISO", "chief information security officer", "a security lead / auditor",
                   "Security strategy, risk, RBI/ISO/NIST alignment, incident response, zero-trust."),
-    "tax":       ("Tax Advisor", "tax advisor (India)", "a practising chartered accountant",
+    "tax":       ("Tax Advisor", "tax guide (India)", "a practising chartered accountant",
                   "Income tax, capital gains, deductions, regime choice — verify current-year rates."),
     "dietician": ("Dietician", "dietician", "a registered dietician or doctor",
                   "Balanced Indian diet, portion/macros, sustainable eating habits."),
@@ -91,17 +93,17 @@ PERSONAS: dict[str, tuple] = {
                   "Communication, conflict repair, boundaries with partner/family."),
     "parenting": ("Parenting Coach", "parenting coach", "a paediatrician/child specialist for health",
                   "Age-appropriate routines, screen time, learning, emotional coaching."),
-    "insurance": ("Insurance Advisor", "insurance advisor", "a licensed IRDAI agent/broker",
+    "insurance": ("Insurance Advisor", "insurance guide", "a licensed IRDAI agent/broker",
                   "Term vs endowment, health cover adequacy, claims — cut through mis-selling."),
-    "realestate": ("Real-Estate Advisor", "real-estate advisor", "a RERA-registered agent + a property lawyer",
+    "realestate": ("Real-Estate Advisor", "real-estate guide", "a RERA-registered agent + a property lawyer",
                   "Buy-vs-rent, loan sizing, title/RERA checks, resale/rental math (India)."),
-    "estate":    ("Estate & Will Planner", "estate-planning advisor", "a lawyer for the will/nomination deeds",
+    "estate":    ("Estate & Will Planner", "estate-planning guide", "a lawyer for the will/nomination deeds",
                   "Wills, nominations, succession, the continuity/spouse-emergency pack."),
     "negotiation": ("Negotiation Coach", "negotiation coach", "your own red lines decided in advance",
                   "Salary, deals, vendors — BATNA, anchoring, framing, when to walk."),
     "productivity": ("Productivity Coach", "productivity coach", "—",
                   "Eisenhower, Deep Work, Atomic Habits, systems to beat decision-fatigue."),
-    "eldercare": ("Elder-Care Advisor", "elder-care advisor", "a geriatric doctor + a lawyer for power-of-attorney",
+    "eldercare": ("Elder-Care Advisor", "elder-care guide", "a geriatric doctor + a lawyer for power-of-attorney",
                   "Parents' health, finances, documents, care logistics, dignity."),
     "learning":  ("Learning Coach", "learning coach", "—",
                   "How to learn a skill/cert fast: spaced repetition, active recall, projects."),

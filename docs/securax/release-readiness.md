@@ -6,7 +6,7 @@
 
 **The verdict on 15 November 2026: NO-GO for both.** Nothing found is a leaked secret or a live breach. What blocks is
 smaller and fixable: the hosted apps share a browser address with other projects, there is no privacy notice, no
-disclaimer, no line that says money guidance is education, and four parts that strangers will reach have no threat model.
+disclaimer, no line that says money guidance is education; the four parts that strangers will reach had no threat model until 29 December.
 
 This page is the audit. The live verdict is one command, worked out from the repository each time it runs:
 
@@ -77,7 +77,7 @@ State is as found on 15 November 2026. The command above is the truth after that
 | `dependencies-watched` | open, paid | GO | Python, JavaScript, containers and build steps are watched weekly. |
 | `download-verification-documented` | open, paid | GO | Doc 21 shows the checksum and the attestation check. |
 | `repository-hardened` | open | owner | Protect main, use a passkey or hardware key, make releases immutable, turn on private vulnerability reports, and name a second person who can act. Today one account is the only way a build reaches everyone. |
-| `contributions-signed-off` | open | NO-GO | Nothing checks that a stranger's contribution is theirs to give. Code of unknown origin cannot be sold, and cannot become MIT later. |
+| `contributions-signed-off` | open | GO | A change from anyone but the owner and the build bots needs the sign-off line on every commit, read by a check. |
 
 ### Threat models
 
@@ -85,8 +85,8 @@ State is as found on 15 November 2026. The command above is the truth after that
 |---|---|---|---|
 | `threat-models-hold` | open, paid | GO | Every model is complete. Two acceptances expire on 20 November (see section 1). |
 | `hosted-apps-own-origin` | open | NO-GO | The shared origin and the missing headers are accepted risks today. They must be closed, not re-dated, before strangers store data there. |
-| `launch-surfaces-modelled` | open | NO-GO | No model yet for the AI gateway, the sync hub, the installer and update channel, or the release pipeline with its build agent. |
-| `paid-surfaces-modelled` | paid | NO-GO | Payments and the paid entitlement need a model before any payment code is written. |
+| `launch-surfaces-modelled` | open | GO | The AI gateway, the sync hub, the installer and update channel, and the release pipeline each have a model. |
+| `paid-surfaces-modelled` | paid | GO | Payments and the licence are modelled before any code; every threat says what the build must do. |
 
 ### Data that leaves the device
 
@@ -114,7 +114,7 @@ State is as found on 15 November 2026. The command above is the truth after that
 | `no-live-prices` | open, paid | GO | No app reads a market price feed. |
 | `no-referral-income` | open, paid | GO | No link to a financial product carries a referral tag. |
 | `education-line-shown` | open, paid | NO-GO | Rules of thumb show beside the person's own numbers with no line that says what they are. |
-| `ai-personas-bounded` | open, paid | NO-GO | The Ask screen tells its AI to act as a "personal-finance advisor" and an "insurance advisor" and to give an opinion on the person's case. |
+| `ai-personas-bounded` | open, paid | GO | The money, insurance, tax, property and law voices teach as guides and may name no product. |
 | `securities-counsel-opinion` | paid | owner | Only counsel can clear paid planning (section 6). |
 
 ### Disclaimers and terms
@@ -131,7 +131,7 @@ State is as found on 15 November 2026. The command above is the truth after that
 | Gate | Blocks | State | What the audit found |
 |---|---|---|---|
 | `fake-copy-report-route` | open, paid | GO | Added in this audit: SECURITY.md now says where the real SecuRAX lives, how to check a copy, what we never ask for, and how to report a fake or misuse. |
-| `coercive-setup-modelled` | open | NO-GO | Reading bank messages and a mailbox is also what stalkerware does. Neither model considers a set-up on someone else. |
+| `coercive-setup-modelled` | open | GO | Both features that read messages consider a set-up on someone else; while one is on, every screen says so, with one tap to stop. |
 | `gateway-abuse-rails` | open, paid | GO | The AI gateway has a tested allowance per person, refuses foreign origins, and keeps a human in command. |
 
 ## 4. Data that leaves the device

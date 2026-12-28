@@ -9746,6 +9746,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   /* ── 8. Sync (per-key merge, dormant until configured) ──────────── */
   // Fixes the old whole-blob upsert, which let the last device to write
   // silently overwrite edits made on the other two.
+  // A saved address like https://api.securax.localhost means the machine itself. On a phone or a hosted copy it leads nowhere, so it is not used there
+  // (owner 2026-12-09, queue phone-doors); it stays saved, and works again on the machine.
+  function atHomeOnly(u) {
+    function home(h) { return h === "localhost" || h === "127.0.0.1" || /\.localhost$/i.test(h); }
+    try { return typeof location !== "undefined" && location.protocol === "https:" && !home(location.hostname) && home(new URL(u).hostname); } catch (e) { return false; }
+  }
+  window.gmAtHomeOnly = atHomeOnly;
   function cfg() {
     var c = G("gm_sync_cfg", null);
     // Devices paired over HTTPS before 2026-10-22 were given sync.<domain>, another origin the app may not call, so they never
@@ -9754,6 +9761,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         && c.url.replace(/\/+$/, "") === "https://sync." + location.hostname.slice(4) + "/sync") {
       c.url = location.origin + "/sync"; S_("gm_sync_cfg", c);
     }
+    if (c && c.url && atHomeOnly(c.url)) return null;                      // an address that exists on the laptop alone: here it is as good as none
     return c;
   }
   function meta() { return G("gm_meta", {}); }
@@ -19419,14 +19427,15 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     + "you'd need — never guess. Never invent numbers, names, dates, citations, prices or links; "
     + "if a live figure is needed, say it must be verified from a primary source. Be concise and "
     + "plain. If the question is ambiguous, ask ONE clarifying question. Flag when a decision needs "
-    + "a professional (medical/legal/financial/tax).";
+    + "a professional (medical/legal/financial/tax). "
+    + "On money, insurance, tax, property and law you teach, you do not advise: explain the options and their trade-offs, name no specific security, fund, policy, insurer, lender or price to buy, and say what to ask a registered professional.";
   var ADVISORS = [
-    { k: "legal", n: "Legal", role: "legal advisor (India)", prof: "a licensed advocate" },
-    { k: "finance", n: "Finance", role: "personal-finance advisor", prof: "a SEBI-registered adviser" },
+    { k: "legal", n: "Legal", role: "legal guide (India)", prof: "a licensed advocate" },
+    { k: "finance", n: "Finance", role: "personal-finance guide", prof: "a SEBI-registered adviser" },
     { k: "cfo", n: "CFO", role: "chief financial officer", prof: "a qualified CA" },
     { k: "cto", n: "CTO", role: "chief technology officer", prof: "a senior architect" },
     { k: "ciso", n: "CISO", role: "chief information security officer", prof: "a security lead/auditor" },
-    { k: "tax", n: "Tax", role: "tax advisor (India)", prof: "a practising CA" },
+    { k: "tax", n: "Tax", role: "tax guide (India)", prof: "a practising CA" },
     { k: "dietician", n: "Dietician", role: "dietician", prof: "a registered dietician/doctor" },
     { k: "coach", n: "Coach", role: "fitness coach", prof: "a certified trainer/physio" },
     { k: "chef", n: "Chef", role: "chef", prof: "your own taste-test" },
@@ -19437,12 +19446,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     { k: "mind", n: "Mind", role: "mental-health first-aid guide (support, not therapy)", prof: "a licensed therapist; a crisis line if you are in danger" },
     { k: "relationship", n: "Relations", role: "relationship counsellor", prof: "a couples/family therapist" },
     { k: "parenting", n: "Parenting", role: "parenting coach", prof: "a paediatrician for health" },
-    { k: "insurance", n: "Insurance", role: "insurance advisor", prof: "a licensed IRDAI agent/broker" },
-    { k: "realestate", n: "Property", role: "real-estate advisor", prof: "a RERA agent + a property lawyer" },
-    { k: "estate", n: "Estate", role: "estate-planning advisor", prof: "a lawyer for the will/deeds" },
+    { k: "insurance", n: "Insurance", role: "insurance guide", prof: "a licensed IRDAI agent/broker" },
+    { k: "realestate", n: "Property", role: "real-estate guide", prof: "a RERA agent + a property lawyer" },
+    { k: "estate", n: "Estate", role: "estate-planning guide", prof: "a lawyer for the will/deeds" },
     { k: "negotiation", n: "Negotiate", role: "negotiation coach", prof: "your own pre-set red lines" },
     { k: "productivity", n: "Productivity", role: "productivity coach", prof: "your own review" },
-    { k: "eldercare", n: "Elder-care", role: "elder-care advisor", prof: "a geriatric doctor + a lawyer" },
+    { k: "eldercare", n: "Elder-care", role: "elder-care guide", prof: "a geriatric doctor + a lawyer" },
     { k: "learning", n: "Learning", role: "learning coach", prof: "your own practice" },
     { k: "travel", n: "Travel", role: "travel planner", prof: "official visa/embassy sources" },
     { k: "home", n: "Home", role: "home-maintenance advisor", prof: "a licensed electrician/plumber for hazards" }
@@ -19472,7 +19481,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (TS_ORIGIN && name === "chat") return "https://" + location.hostname + ":10000" + (path || "");
     return SECURE_ORIGIN ? "https://" + name + "." + ESTATE_DOM + (path || "") : "http://localhost:" + plain + (path || "");
   }
-  function askGw() { return G("gm_ask_gw", estateUrl("api", 8080)); }
+  function askGw() { var u = G("gm_ask_gw", ""), here = estateUrl("api", 8080); return typeof u === "string" && u && !gmAtHomeOnly(u) ? u : here; }
   // Only needed when the estate turned authentication on (./securax gateway-auth enable): a gateway key, kept on THIS device only.
   // "Nothing leaves your machines" is kept by the gateway, not by a hope: a question marked `local` is refused by every cloud model (residency.py),
   // and the local model is asked by name. Found 2026-12-28: the first model on the ladder was a cloud one.
@@ -29078,6 +29087,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmInboxDrain = function () {
     if (_draining) return 0;
     var box = G("gm_sms_inbox", []); if (!box.length) return 0;
+    if (G("gm_sms_off", 0)) { S_("gm_sms_inbox", []); return 0; }        // the person said stop: what still arrives is thrown away unread
     _draining = true;
     try {
       var done = G("gm_sms_done", 0), fresh = box.filter(function (x) { return x && typeof x.t === "string" && x.at > done; });
@@ -29139,14 +29149,36 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var on = window.gmMsMailOn && gmMsMailOn(), last = G("gm_mail_last", 0);
     return '<p class="gm-card-note gm-mail">' + (on
       ? 'Bank e-mails are read by themselves from your Outlook inbox' + (last ? ' (last ' + new Date(last).toLocaleDateString() + ')' : '') + '. <button type="button" class="gm-quiet" data-gm="gmMailTap">Read now</button>'
-      : '<button type="button" class="gm-quiet" data-gm="gmMailTap">Read my bank e-mails</button> from Outlook: read-only, on this device, bank senders only, never a one-time code.') + '</p>';
+      : '<button type="button" class="gm-quiet" data-gm="gmMailTap">Read my bank e-mails</button> from Outlook: read-only, on this device, bank senders only, never a one-time code.') + (G("gm_sms_off", 0) ? ' <button type="button" class="gm-quiet" data-gm="gmReadingStart">Read my bank SMS again</button>' : '') + '</p>';
   }
   window.gmMailLineHTML = mailLineHTML;
+  // While messages are read, every screen says so, with one tap to stop: a person whose phone or mailbox was set up by somebody else must be able to
+  // see it and end it (threats ib-i3 and bm-i3). It cannot be folded or hidden, and it is not there when nothing is read.
+  function reading() {
+    var out = [], at = G("gm_sms_done", 0);
+    if (window.gmMsMailOn && gmMsMailOn()) out.push("bank e-mails");
+    if (!G("gm_sms_off", 0) && typeof at === "number" && Date.now() - at < 45 * 864e5) out.push("bank SMS");
+    return out;
+  }
+  window.gmReadingStop = function () {
+    if (window.gmMsMailOn && gmMsMailOn()) S_("gm_ms_mail", false);
+    S_("gm_sms_off", Date.now()); S_("gm_sms_inbox", []); renderAll();
+    if (typeof gmToast === "function") gmToast("Stopped. No bank message is read any more. You can start again on the Money tab.");
+  };
+  window.gmReadingStart = function () { S_("gm_sms_off", 0); renderAll(); };
+  window.gmReadingSign = function () {
+    var home = document.getElementById("sections"), on = reading(), was = document.getElementById("gmReading");
+    if (!home || !on.length) { if (was) was.remove(); return; }
+    if (!was) { was = document.createElement("p"); was.id = "gmReading"; was.setAttribute("role", "note");
+      was.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;max-width:64ch;margin:24px auto;padding:0 16px;font-size:16px;line-height:1.5;text-align:center;color:var(--text)"; home.parentNode.insertBefore(was, home.nextSibling); }
+    var say = "Your " + on.join(" and ") + " are being read on this device.";
+    if (was.getAttribute("data-say") !== say) { was.setAttribute("data-say", say); was.innerHTML = "<span>" + esc(say) + '</span><button type="button" class="gm-quiet" style="min-height:44px" data-gm="gmReadingStop">Stop</button>'; }
+  };
   /* ── Start simple (owner, 2026-11-14): "literally confused where to start", "too heavy" ───────────────────────────────
      Until the person asks for everything: Today keeps the rings, the three for today and the one next step, and folds the
      rest under one line; a "Start here" card names the only two one-time things to do; the More menu shows three doors. */
   var _raS = window.renderAll;
-  window.renderAll = function () { var r = _raS.apply(this, arguments); try { simpleToday(); } catch (e) {} try { if (typeof curTab !== "undefined" && curTab !== "today") gmFoldFine(document.getElementById("sections")); } catch (e) {} try { if (!_draining && G("gm_sms_inbox", []).length && gmInboxDrain()) _raS.apply(this, arguments); } catch (e) {} return r; };
+  window.renderAll = function () { var r = _raS.apply(this, arguments); try { simpleToday(); } catch (e) {} try { gmReadingSign(); } catch (e) {} try { if (typeof curTab !== "undefined" && curTab !== "today") gmFoldFine(document.getElementById("sections")); } catch (e) {} try { if (!_draining && G("gm_sms_inbox", []).length && gmInboxDrain()) _raS.apply(this, arguments); } catch (e) {} return r; };
   function simpleToday() {
     if (G("gm_simple", true) === false || (typeof curTab !== "undefined" && curTab !== "today")) return;
     var s = document.querySelector("#sections .section.active"); if (!s || s.querySelector(".gm-simple-more")) return;

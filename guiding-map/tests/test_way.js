@@ -53,6 +53,10 @@ const links = w => [...w.document.querySelectorAll("a[href]")].map(a => a.href).
     w.close();
   }
   const old = await page("index.html", OLD, { front: 1 }); ok("an app installed earlier opens it through the door", old.gmTheatre() === DOOR + "/theatre/", old.gmTheatre()); old.close();
+  // an address saved on the laptop, that came along to a phone
+  const body = read("ops.js"), fn = body.slice(body.indexOf("  function atHomeOnly(u) {"), body.indexOf("  window.gmAtHomeOnly"));
+  const only = at => new JSDOM("", { url: at, runScripts: "outside-only" }).window.eval("(function(){" + fn + "return atHomeOnly})()");
+  ok("a laptop's own address is not used anywhere else", only(OLD)("https://api.securax.localhost") && only(OLD)("http://localhost:8080") && !only(OLD)(NET) && !only("https://hub.securax.localhost/")("https://api.securax.localhost") && !only("http://localhost:8088/")("http://localhost:8080"));
   // and it stays so: every page that can name a machine carries the rule
   const has = ["index.html", "hub.html", "govern.html"].every(f => read(f).includes("window.SXWay = {")) && /src="way\.js"/.test(read("command/index.html")) && read("command/way.js") === read("shared/way.js");
   ok("every page that can name a machine carries it", has);

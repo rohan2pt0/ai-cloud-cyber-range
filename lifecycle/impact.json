@@ -219,6 +219,7 @@
     "tools/mutate.py",
     "tools/assurance_page.py",
     "tools/all_green.py",
+    "tools/sign_off.py",
     "tools/mutate.json",
     "tools/mutate-baseline.json",
     "tools/changelog_fold.py", "tools/code_copy.py", "tools/code_copy_key.py", "tools/retry_outage.py",

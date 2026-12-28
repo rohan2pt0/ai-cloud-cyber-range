@@ -1,0 +1,1 @@
+Five launch gates closed: threat models for the gateway, sync, installer, release pipeline and payments; every screen says when bank messages are being read, with one tap to stop; Ask teaches about money and law and names no product; outside changes need a sign-off.
