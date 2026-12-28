@@ -110,7 +110,7 @@
       checkedAt = new Date(); write(SEEN, seen);
       var best = L.pickBest(nodes, state).node, r = { nodes: nodes, state: state, best: best, likely: best || likely() };
       // Remember the few lines of its health on this device: with every machine off, the health page still says what was true, and when.
-      return best ? ask(best, "_health.json").then(function (j) { if (j && j.v === 1) write(LAST, { name: best.name, h: j }); return r; }) : r;
+      return best ? ask(best, "_health.json").then(function (j) { if (j && j.v === 1) { write(LAST, { name: best.name, h: j }); r.rests = Array.isArray(j.rests) ? j.rests : []; } return r; }) : r;
     });
   }
   window.SXMachines = { find: find, parts: L.parts, last: function () { return L.cleanHealth(read(LAST, null)); } };

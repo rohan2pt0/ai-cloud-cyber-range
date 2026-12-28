@@ -1,0 +1,1 @@
+**The separate Chat app can rest, and Ask takes its place.** `./securax stop chat` frees about 600 MB of memory: every Chat door then opens Ask inside the app, what was in Chat is kept, and `./securax start chat` brings it back.

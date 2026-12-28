@@ -7659,10 +7659,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-sync-add data-gm="gmSyncAddDevice">Add a device</button>'
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmOdSyncOff">Stop OneDrive sync on this device</button></div>';
       } else {
-        h += '<div class="info" style="margin-top:10px"><b>Sync my devices through OneDrive</b> (recommended): phone, laptop and tablet stay in step over the internet even when the laptop is OFF. '
+        // own sync first (queue sovereign-fewer-parts): with a machine of your own in step, OneDrive is a spare route under one line, never the advice
+        if (cfg()) h += '<details class="ms-own" id="odSpare" style="margin-top:10px"><summary>A spare route through OneDrive (optional)</summary><div class="info">Your devices already stay in step through your own machine. This is only for the days it is off.</div>';
+        h += '<div class="info" style="margin-top:10px"><b>Sync my devices through OneDrive</b>' + (cfg() ? "" : " (recommended)") + ': phone, laptop and tablet stay in step over the internet even when the laptop is OFF. '
           + 'Everything is encrypted on the device with your sync passphrase before it leaves; Microsoft stores only ciphertext. Use the SAME passphrase on every device.</div>'
           + '<label class="f-label">Sync passphrase (12+ characters)</label><input id="odPass" type="password" autocomplete="new-password" placeholder="the same on every device">'
-          + '<button class="btn btn-p" data-gm="gmOdSyncOn">Sync through OneDrive</button>';
+          + '<button class="btn ' + (cfg() ? "btn-s" : "btn-p") + '" data-gm="gmOdSyncOn">Sync through OneDrive</button>' + (cfg() ? "</details>" : "");
       }
     } else {
       var own = G("gm_ms_cfg", null), builtin = msBuiltin();
@@ -9910,6 +9912,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       SXImmersive.askRoom().then(function () { if (o.isConnected) buttons(); });
       if (only) start(); else home(); o.focus();
     };
+    try { if (/^#ask$/.test(location.hash)) setTimeout(function () { history.replaceState(null, "", location.pathname + location.search); if (typeof goTab === "function") goTab("ask"); }, 60); } catch (e) {}      // where a resting Chat leads
     try { if (/^#workout\b/.test(location.hash)) setTimeout(function () { history.replaceState(null, "", location.pathname + location.search); gmCoach(); }, 900); } catch (e) {}
   })();
 

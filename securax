@@ -32,6 +32,11 @@ tls_on(){ case "$(sed -n 's/^COMPOSE_FILE=//p' "$ROOT/local/compose/.env" 2>/dev
 # Internal TLS (./securax tls internal on): the gateway listens on loopback inside its container, so the CLI reaches it over HTTPS through the edge
 # (https://localhost) and verifies it against the estate's CA; Python tools get the combined trust file. Otherwise: the plain loopback port, as before.
 # has_sidecar SERVICE: does the internal-TLS overlay define SERVICE-tls? Naming one it does not makes compose do nothing at all.
+# The separate Chat app may rest (./securax stop chat): Ask inside SecuRAX answers instead, its data is kept, and nothing starts it by itself.
+# Its compose profile is the switch, so no start, update or download touches it while it rests.
+chat_rests(){ [ "$(ev CHAT_PROFILE ai)" = resting ]; }
+less_chat(){ local _x _o=""; for _x in $1; do case "$_x" in open-webui|open-webui-tls) chat_rests && continue ;; esac; _o="$_o $_x"; done; echo $_o; }
+chat_mark(){ if chat_rests; then : > "$ROOT/portal/chat-rests"; else rm -f "$ROOT/portal/chat-rests"; fi; }     # the web server reads it (guiding-map.conf)
 has_sidecar(){ grep -q "^  $1-tls:" "$ROOT/local/compose/tls-internal.yml" 2>/dev/null; }
 internal_on(){ tls_on && [ "$(sed -n 's/^TLS_INTERNAL=//p' "$ROOT/local/compose/.env" 2>/dev/null | head -1)" = 1 ]; }
 tls_home(){ printf '%s' "${SECURAX_TLS_DIR:-$HOME/.securax/tls}"; }
@@ -392,6 +397,7 @@ case "$cmd" in
       case "$OPT" in *" docs "*) SVCS="$SVCS anythingllm"; internal_on && SVCS="$SVCS anythingllm-tls" ;; esac
       case "$OPT" in *" flows "*) SVCS="$SVCS n8n"; internal_on && SVCS="$SVCS n8n-tls" ;; esac
     fi
+    chat_mark; SVCS="$(less_chat "$SVCS")"; CORE="$(less_chat "$CORE")"
     UPLOG="$(mktemp)"; trap 'rm -f "$UPLOG"' EXIT
     dc_up(){ keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d "$@" ) 2>&1 | tee -a "$UPLOG"; return "${PIPESTATUS[0]}"; }
     clash(){ grep -qiE "ports are not available|port is already allocated|address already in use" "$UPLOG"; }
@@ -422,7 +428,7 @@ case "$cmd" in
           if tls_on; then
             C "Fallback 3: HTTPS could not start — bringing the estate up in plain mode so you are not left with nothing (your HTTPS settings are kept; re-enable with  ./securax tls on )…"
             docker ps -aq --filter label=com.docker.compose.service=tls-edge | xargs -r docker rm -f >/dev/null 2>&1 || true
-            if ( cd "$ROOT/local/compose" && COMPOSE_FILE=docker-compose.yml docker compose --profile ai up -d gateway litellm ollama open-webui guiding-map estate-sync ) 2>&1 | tee -a "$UPLOG"; then
+            if ( cd "$ROOT/local/compose" && COMPOSE_FILE=docker-compose.yml docker compose --profile ai up -d gateway $(less_chat "litellm ollama open-webui guiding-map estate-sync") ) 2>&1 | tee -a "$UPLOG"; then
               C "✔ Running in plain mode on this computer. Re-enable HTTPS when ready:  ./securax tls on  (then  ./securax tls internal on )."   # addr-ok: plain-mode fallback, no address shown
             else
               C "Startup failed even in plain mode. The model router's log:"
@@ -2625,9 +2631,10 @@ print(" ".join(p.get("env",[]))); print(p.get("get_key","")); print(p.get("note"
   start)
     # Start an optional add-on that lite mode skipped (Private Docs, Automation). It needs the Chat estate to be up already.
     preflight || exit 1
+    if [ "${2:-}" = chat ]; then skv "$ROOT/local/compose/.env" CHAT_PROFILE ai; C "The Chat app is back, with everything that was in it. Starting it takes about a minute."; SECURAX_NO_OPEN=1 "$0" up; exit $?; fi
     case "${2:-}" in docs) _svc="anythingllm"; _need="about 2 GB" ;; flows|n8n) _svc="n8n"; _need="about 1 GB" ;;
       passwords) _svc="vaultwarden"; _need="about 50 MB" ;;
-      all) _svc="anythingllm n8n"; _need="about 3 GB" ;; *) C "usage: ./securax start docs | flows | passwords | all   (Private Docs = AnythingLLM; flows = n8n automation; passwords = Vaultwarden)"; exit 2 ;; esac
+      all) _svc="anythingllm n8n"; _need="about 3 GB" ;; *) C "usage: ./securax start chat | docs | flows | passwords | all   (Private Docs = AnythingLLM; flows = n8n automation; passwords = Vaultwarden)"; exit 2 ;; esac
     case "${2:-}" in docs) _tok="docs" ;; flows|n8n) _tok="flows" ;; passwords) _tok="passwords" ;; *) _tok="docs flows" ;; esac
     if [ "${2:-}" = passwords ]; then skv "$ROOT/local/compose/.env" PASSWORDS_URL "$(web_url pass 8222 "" | sed 's#/$##')"; fi
     _list="$_svc"; if tls_on; then python3 "$ROOT/governance/tls.py" render >/dev/null 2>&1 || true; internal_on && for _s in $_svc; do if has_sidecar "$_s"; then _list="$_list ${_s}-tls"; fi; done; fi
@@ -2647,9 +2654,19 @@ print(" ".join(p.get("env",[]))); print(p.get("get_key","")); print(p.get("note"
     ;;
   stop)
     # ./securax stop docs|flows|all — stop Private Docs / Automation and forget them (they stay off after the next `up`).
+    # ./securax stop chat — the separate Chat app rests: its tile opens Ask instead, its data is kept (./securax start chat brings it back).
+    if [ "${2:-}" = chat ]; then
+      preflight || exit 1
+      skv "$ROOT/local/compose/.env" CHAT_PROFILE resting; chat_mark
+      _list="open-webui"; internal_on && _list="open-webui-tls open-webui"
+      if ! ( cd "$ROOT/local/compose" && docker compose --profile ai rm -sf $_list ); then      # the container only; the volume with its data stays
+        skv "$ROOT/local/compose/.env" CHAT_PROFILE ai; chat_mark; C "Chat could not be stopped (Docker's own words are above), so nothing was changed."; exit 1; fi
+      if tls_on; then python3 "$ROOT/governance/tls.py" render >/dev/null 2>&1 && ( cd "$ROOT/local/compose" && docker compose --profile ai restart tls-edge >/dev/null 2>&1 ) || C "The addresses still name Chat until the next  ./securax up"; fi
+      C "Chat rests. Ask inside SecuRAX answers instead, and everything in Chat is kept. Bring it back:  ./securax start chat"; exit 0
+    fi
     case "${2:-}" in docs) _svc="anythingllm"; _tok="docs" ;; flows|n8n) _svc="n8n"; _tok="flows" ;; passwords) _svc="vaultwarden"; _tok="passwords" ;;
       all) _svc="anythingllm n8n"; _tok="docs flows" ;;
-      *) C "usage: ./securax stop docs | flows | passwords | all   (to stop everything: ./securax down)"; exit 2 ;; esac
+      *) C "usage: ./securax stop chat | docs | flows | passwords | all   (to stop everything: ./securax down)"; exit 2 ;; esac
     # The TLS sidecars exist only with internal TLS on. Naming one that no compose file defines makes compose stop NOTHING.
     _list="$_svc"; if internal_on; then for _s in $_svc; do if has_sidecar "$_s"; then _list="$_list ${_s}-tls"; fi; done; fi
     if ! ( cd "$ROOT/local/compose" && docker compose --profile ai stop $_list ); then
@@ -2718,7 +2735,7 @@ THE 20% YOU USE 80% OF THE TIME
   cockpit        one-page health view: risks, to-dos, trends         storage        how much space you use and when it runs out
   notify         alerts to your phone (ntfy) or team chat            shortcut       type `securax <command>` from any folder
   tls            encrypt every web connection (HTTPS everywhere)     sync-link      one-tap sync setup for a phone / second computer
-  start / stop docs|flows|passwords|all   Private Docs / Automation / the password manager (remembered across updates)
+  start / stop chat|docs|flows|passwords|all   the Chat app / Private Docs / Automation / the password manager (remembered across updates)
   door           your own front door (doc 140): open SecuRAX with a passkey, nothing to install: door try | on NAME | code | devices | off
   studio         VS Code + the Cline AI agent in your browser, on your own models (doc 119): build SecuRAX with no Claude, no terminal
   capacity       what to switch on as more people join (1 to 100,000)

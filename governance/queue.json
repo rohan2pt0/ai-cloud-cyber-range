@@ -6108,7 +6108,7 @@
       "added": "2026-12-28",
       "due": "2027-02-15",
       "state": "open",
-      "next": "Alerts are done (the app's own; no other app). In order: (1) own-front-door, so no private-network app is needed on a phone; (2) updates and a rebuild from our own sealed copy of the code; (3) Ask takes over from the separate chat app: list what people use there, move only that, then the chat rests, off by default, with its data kept; (4) own sync first, OneDrive optional. Never rebuild: ciphers, the browser, the container engine, the models, the password vault."
+      "next": "Alerts are done (the app's own; no other app). In order: (1) own-front-door, so no private-network app is needed on a phone; (2) updates and a rebuild from our own sealed copy of the code; (3) DONE in code: ./securax stop chat lets the separate chat app rest and Ask takes its place (the server's held one empty conversation, so nothing had to move); left: make resting the default for a new estate once this has run for two weeks; (4) own sync first, OneDrive optional. Never rebuild: ciphers, the browser, the container engine, the models, the password vault."
     }
   ]
 }

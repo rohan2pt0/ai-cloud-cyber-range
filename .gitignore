@@ -272,6 +272,7 @@ portal/cockpit.html
 portal/cockpit.json
 portal/estate-feed.json
 portal/setup.json
+portal/chat-rests
 portal/repairs.json
 portal/machines.json
 portal/health.json
