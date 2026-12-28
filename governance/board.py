@@ -150,6 +150,7 @@ def page(data: dict, maps: dict, static: bool = False) -> str:
     if not static and by.get("backup", {}).get("status") not in (None, "unknown"):
         nums += [(by["backup"]["value"].split(" (")[0], "newest backup"), (str(sum(m["status"] == "red" for m in data["metrics"])), "live checks to act on")]
     h = ["<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Board pack</title>"
+         "<meta name='description' content='A cyber risk summary a board can read in five minutes, decide on, sign and print.'>"
          "<meta name='color-scheme' content='light dark'><style>", LOOK, CSS, "</style></head><body><main class='sheet'>",
          "<p class='no-print'><a class='back' href='cockpit.html'>‹ Health at a glance</a></p><h1>Cyber risk: summary for the board</h1>",
          "<div class='two'><label>Organisation<input data-k='org' autocomplete='organization' placeholder='Name'></label><label>Period<input data-k='period' placeholder='Quarter or half year'></label></div><br>",

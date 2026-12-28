@@ -441,6 +441,11 @@ def make_server(lib: Library, port: int = PORT, name=private_name) -> ThreadingH
             if getattr(self.server, "front_door", False):       # only the front door's web server can open that file, and only after a passkey
                 host = self.headers.get("Host", "").lower()
                 if self.command not in ("GET", "HEAD") and (not host or self.headers.get("Origin", "").lower() != f"https://{host}"):
+                    try:                                     # hear a short request out: refused with its words still arriving, the answer would be lost
+                        self.connection.settimeout(5)
+                        self.rfile.read(min(64_000, max(0, int(self.headers.get("Content-Length", "0")))))
+                    except (OSError, ValueError):
+                        pass
                     self.close_connection = True
                     self._json(403, {"error": "That did not come from this page."})
                     return ""
