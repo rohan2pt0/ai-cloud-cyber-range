@@ -142,7 +142,9 @@ QUIET, AGAIN = 40 * 3600, 7 * 86400     # two nights in a row, with room for a n
 WORDS = {"code": ("Your estate has not been able to fetch its updates for {d} days. Everything still works, but fixes are not arriving. Next step: ./securax update shows the reason.",
                   "Updates are arriving again. Nothing for you to do."),
          "tests": ("For {d} days your estate could not check whether the newest version passed its tests, so it updates without knowing. Next step: ./securax mission poll shows the reason.",
-                   "Your estate can check the tests before an update again. Nothing for you to do.")}
+                   "Your estate can check the tests before an update again. Nothing for you to do."),
+         "edits": ("For {d} days your estate has not updated itself, because files in its code folder were changed there. Everything still works, but fixes are not arriving. Next step: ./securax update, which says what to do.",
+                   "Your estate updates itself again. Nothing for you to do.")}
 
 
 def watch(what: str, now: float | None = None) -> str:

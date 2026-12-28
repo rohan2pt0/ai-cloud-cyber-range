@@ -2214,7 +2214,9 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       if [ "$CHAN" != stable ]; then
         [ "$(git -C "$ROOT" rev-parse --abbrev-ref HEAD 2>/dev/null)" = main ] || { C "auto-update skipped: not on the main branch"; exit 0; }
       fi
-      [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no 2>/dev/null)" ] || { C "auto-update skipped: local changes in the code folder"; exit 0; }
+      # The daily drill writes its scorecard into a file that came with the code; that is not an edit by anyone (it held every update on the server until 2026-12-28)
+      [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no -- . ':!redteam/results.json' 2>/dev/null)" ] || { watch_upd edits fail; C "auto-update skipped: local changes in the code folder"; exit 0; }
+      watch_upd edits ok
       if [ "$CHAN" != stable ]; then
         timeout 30 git -C "$ROOT" fetch -q origin main 2>/dev/null || { watch_upd code fail; C "auto-update skipped: the code could not be fetched"; exit 0; }
         watch_upd code ok
@@ -2233,6 +2235,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     C "Updating SecuRAX safely (backup → update → health check → automatic rollback if needed)…"
     # Legacy: older versions rewrote the tracked baseline on every `up`; restore it so the pull can't conflict.
     git -C "$ROOT" diff --quiet -- local/compose/litellm-config.yaml 2>/dev/null || git -C "$ROOT" checkout -- local/compose/litellm-config.yaml
+    git -C "$ROOT" diff --quiet -- redteam/results.json 2>/dev/null || git -C "$ROOT" checkout -- redteam/results.json      # the next drill writes it anew
     PREV="$(git -C "$ROOT" rev-parse HEAD)"
     CLEAN=0; [ -z "$(git -C "$ROOT" status --porcelain --untracked-files=no 2>/dev/null)" ] && CLEAN=1
     SAFE=0
