@@ -18,7 +18,7 @@ Cache.prototype.put = function (u, r) { return String(u).endsWith("hub.html") &&
 """
 
 
-@pytest.mark.parametrize(("silent", "half"), [("/hub.html", False), ("/hub.html", True), ("/build.json", False), ("saving", False)])
+@pytest.mark.parametrize(("silent", "half"), [("/hub.html", False), ("/hub.html", True), ("/build.json", False), ("saving", False), ("saving all", False)])
 def test_the_app_is_ready_for_no_signal_all_the_same(silent, half):
     end, asked = threading.Event(), []
 
@@ -31,9 +31,9 @@ def test_the_app_is_ready_for_no_signal_all_the_same(silent, half):
 
         def do_GET(self):  # noqa: N802
             path = self.path.split("?")[0]
-            if silent == "saving" and path == "/sw.js":         # the file arrives, and saving it on the device never ends: the first time only
+            if silent.startswith("saving") and path == "/sw.js":         # the file arrives, and saving it on the device never ends: the first time only
                 asked.append(path)
-                body = STUCK + (GM / "sw.js").read_bytes()
+                body = (STUCK if silent == "saving" else STUCK.replace(b'String(u).endsWith("hub.html") && !once++', b'!/kept|note-/.test(String(u.url || u))')) + (GM / "sw.js").read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "text/javascript")
                 self.send_header("Content-Length", str(len(body)))
@@ -69,6 +69,9 @@ def test_the_app_is_ready_for_no_signal_all_the_same(silent, half):
             ready = page.evaluate("Promise.race([navigator.serviceWorker.ready.then(r => !!r.active), new Promise(res => setTimeout(() => res(false), 50000))])")
             assert asked, "the silent file was never asked for: this test proves nothing"
             assert ready
+            if silent == "saving all":                         # nothing can be saved at all: still in control, never waiting for ever
+                browser.close()
+                return
             saved = page.evaluate("caches.match('/hub.html').then(r => r ? r.text() : '')")
             assert "</html>" in saved, "the file that went silent is here, whole, after the second try"
             browser.close()

@@ -1,0 +1,1 @@
+**Sync is two taps away.** Menu, then Sync: it says whether your devices are in step, seals your sync and adds a device. Typing "sync" in Search finds it too; before, it was three folds deep and Search found nothing. And a phone opening the app for the very first time is ready for no signal within 40 seconds, whatever holds up a download.

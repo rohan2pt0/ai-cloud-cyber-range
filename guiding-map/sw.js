@@ -128,14 +128,17 @@ let rest = null;   // once in this worker's life; what is here already is not fe
 function keepRest() {
   return rest || (rest = caches.open(CACHE).then(c => c.keys().then(ks => {
     const have = new Set(ks.map(q => q.url));
-    return store(c, SHELL.filter(u => LATER.test(u) && !have.has(new URL(u, self.location.href).href)));
+    return store(c, SHELL.filter(u => !have.has(new URL(u, self.location.href).href)));   // the films, and whatever a first install did not wait for
   })).catch(() => { rest = null; }));
 }
 
 // ---- Access-aware install: never let a redirect poison the precache ----
+// The very first time, whatever may hold it up, the app is ready after 40 seconds with what it has; the rest follows (keepRest). An update takes
+// the time it needs, because until then the version before it, which is whole, stays in place.
+const first = work => typeof AbortController === "undefined" ? work : caches.keys().then(ks => ks.some(k => k.indexOf(MINE) === 0 && k !== CACHE) ? work : Promise.race([work, new Promise(ok => setTimeout(ok, 40000))]));
 self.addEventListener("install", e => {
   e.waitUntil(
-    caches.open(CACHE).then(c =>
+    first(caches.open(CACHE).then(c =>
       // One file at a time, handed straight to the store: all at once, each with a second copy kept in memory, added about 40 MB to the page
       // a person was using whenever a new build arrived (measured 2026-12-27, after "Aw, Snap!" on a phone).
       fetched("./kept.json", { credentials: "same-origin", cache: "no-cache" }, (r, watched) => cacheable(r) ? c.put("./kept.json", watched(r)) : null).catch(() => {})
@@ -146,7 +149,7 @@ self.addEventListener("install", e => {
         .then(all => [...new Set(all.flat().map(q => q.url).filter(u => /\/i18n\/more\/[a-z]{2}\.json$/.test(u)))]
           .reduce((before, u) => before.then(() => fetch(u, { credentials: "same-origin" }).then(res => { if (cacheable(res)) return c.put(u, res); }).catch(() => {})), Promise.resolve()))
         .catch(() => {})
-    ).then(() => { at = "installed"; return self.skipWaiting(); })
+    )).then(() => { at = "installed"; return self.skipWaiting(); })
   );
 });
 

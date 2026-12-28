@@ -1,0 +1,1 @@
+**The server updates itself again at night.** The daily security drill writes its scorecard into a file that came with the code, and the nightly update took that for someone's edit and quietly did nothing. The scorecard no longer counts as an edit. A real edit still holds the update, as before, and now your phone hears of it after two days.

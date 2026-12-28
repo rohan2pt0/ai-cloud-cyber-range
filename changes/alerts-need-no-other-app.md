@@ -1,0 +1,1 @@
+**Alerts need no other app, and the checklists now say so.** Your own estate sends them, sealed for each device. The set-up list and the ransomware rehearsal still asked for a second app and called alerts missing without it.

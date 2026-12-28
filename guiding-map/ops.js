@@ -1277,6 +1277,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
     return '<div class="info">Your machine can read what you sync, and so could anyone who gets into it. Seal it, and only your own devices can.</div><button class="btn btn-s" data-gm="gmSealSyncStart">Seal my sync</button>';
   }
+  // One place for it, two taps from anywhere (owner 2026-12-28: "where is sync option I could not see"): Menu, and Search
+  window.gmSyncOpen = function () {
+    var c = cfg(), last = G("gm_sync_last", null), h = '<div id="gmSyncDlg"><div style="font-weight:700;font-size:18px;margin-bottom:8px">Your devices and sync</div>';
+    if (c) h += '<p style="font-size:16px;margin:0 0 12px">Your devices stay in step through your own machine. ' + (last ? "Last sent " + esc(last) + "." : "Nothing sent yet.") + '</p>' + sealSyncHTML()
+      + (gmSyncLink() ? '<button class="btn btn-s" style="margin-top:12px" data-gm="gmSyncAddDevice">Add another device</button>' : '');
+    else h += '<p style="font-size:16px;margin:0 0 12px">This device is not in step with your others yet. Connect it first; sealing comes after.</p>' + (gmStatic() ? '<button class="btn btn-p" data-gm="gmFromYes">Connect this device</button>' : moveHTML());
+    gmDlg(h + '</div>');
+  };
   function syncHTML() {
     var c = cfg(), last = G("gm_sync_last", null);
     var h = '<div class="cat-t">\u{1F501} Cross-device sync <span class="pill pill-g">sovereign</span></div>';
@@ -14975,6 +14983,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + sw("Ambient light in dark", G("gm_ambient", true) !== false, "gmToggleAmbient()")
       + sw("Daily thought", thoughtOn(), "gmToggleThought()")
       + '</div></details>'
+      + (cfg() ? row(SXI.apps, "Sync", window.SXSealSync && SXSealSync.on() ? "sealed" : "", "gmClose();gmSyncOpen()") : "")
       + (gmSyncLink() ? row(SXI.apps, "Add another device", "", "gmClose();gmSyncAddDevice()") : gmStatic() && !cfg() ? row(SXI.apps, "Connect this device", "", "gmClose();gmFromYes()") : "")
       + (gmAlertsMay() ? row(SXI.report, "Allow alerts on this device", "", "gmClose();gmPushOn()") : "")
       + (installed ? "" : row(SXI.install, "Install as an app", "", "gmClose();gmInstall()"))
@@ -21104,6 +21113,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // The jobs people come for, by the words they would use (2026-12-25: "new phone" found nothing).
       var act = function (t, sub, fn, also) { add(0, t, sub, "today", function () { var f = window[fn]; if (typeof f === "function") f(); }, also); };
       act("Move to another phone", "Your whole life in one sealed file, opened by a code", "gmMoveOut", "new phone laptop tablet transfer change switch upgrade migrate shift copy data device ipad");
+      act("Sync and your devices", "Connect them, add one, or seal your sync", "gmSyncOpen", "sync seal sealed sealing encrypt connect pair phone ipad laptop tablet second device same everywhere cloud private");
       act("Bring my life here", "Open the file from your old phone", "gmMoveIn", "new phone receive import transfer move data device");
       act("Restore from a backup", "Pick a copy from your OneDrive", "gmMsRestore", "lost stolen broken phone recover recovery get back data restore onedrive deleted");
       act("Backup phrase", "The words that open your backups on a new phone", "gmBkShow", "password key code backup phrase recovery");

@@ -157,6 +157,7 @@ def test_an_update_that_cannot_fetch_is_told_after_two_days_once_a_week_and_when
 def test_the_nightly_update_watches_and_nothing_it_does_depends_on_it():
     up = CLI[CLI.index("# --auto (the nightly routine)"):CLI.index("Updating SecuRAX safely (backup")]
     assert up.count("watch_upd code fail") == 2 and up.count("watch_upd code ok") == 2 and "watch_upd tests fail" in up and "watch_upd tests ok" in up
+    assert "watch_upd edits fail" in up and "watch_upd edits ok" in up and "':!redteam/results.json'" in up, "the drill's own scorecard never holds an update"
     fn = up[up.index("watch_upd(){"):up.index("return 0; }") + 11]
     assert '[ "$AUTO" = 1 ] || return 0' in fn and "exit" not in fn and "timeout" in fn
     import subprocess
