@@ -1,0 +1,1 @@
+**The first minute asks what is on your mind** (owner 2026-12-29, after a friend: useful, only make it a little easier). The five questions about you are gone from the start: money, papers or family, two taps, one answer. **Just show me around** opens an example family, in memory only: your own life is not read, nothing is saved, nothing is sent.

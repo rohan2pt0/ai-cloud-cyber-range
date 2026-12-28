@@ -34,6 +34,9 @@
     try { Object.defineProperty(window, n, { configurable: true, value: Memory() }); } catch (e) {}
   });
 
+  // A copy in memory in place of the real store, asked for by the example life (shared/demo.js): what is on the device is not read and not touched.
+  K.memory = function () { ["localStorage", "sessionStorage"].forEach(function (n) { Object.defineProperty(window, n, { configurable: true, value: Memory() }); }); };
+
   K.isFull = function (e) { return !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22 || e.code === 1014); };
   // Try; if there is no room, let go of one spare thing at a time and try again. Throws only when nothing spare is left.
   K.put = function (set, remove, has, k, v) {
@@ -76,6 +79,55 @@
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tell); else tell();
   }
+})();
+/* The example life (owner 2026-12-29: "they just want to explore app with dummy data without adding any details"). Opened with ?demo. It lives
+   in memory only: the real life on this device is not read, nothing is saved, and nothing can leave or arrive, because every way out is shut
+   here, before anything else runs. A page on the person's own machine pairs itself, and a made-up family must never reach a real one.
+   Everybody and everything in it is invented. Held by tests/test_first_minute.js. */
+(function () {
+  "use strict";
+  var K = window.SXKeep;
+  if (!K || !K.memory || !/[?&]demo(=|&|$)/.test(location.search)) return;
+  K.memory(); K.demo = true;
+  var no = function () { return Promise.reject(new TypeError("This is the example life: nothing is sent.")); };
+  window.fetch = no; window.WebSocket = function () { throw new Error("example"); }; window.XMLHttpRequest = function () { throw new Error("example"); };
+  try { Object.defineProperty(navigator, "sendBeacon", { value: function () { return false; }, configurable: true }); } catch (e) { /* not there */ }
+
+  var DAY = 864e5, now = new Date(), two = function (n) { return (n < 10 ? "0" : "") + n; };
+  function day(n) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + n); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()); }
+  function born(years, plus) { var d = new Date(now.getFullYear() - years, now.getMonth(), now.getDate() + (plus || 40)); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()); }
+  var zone = ""; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { /* unknown */ }
+  var india = /^Asia\/(Kolkata|Calcutta)$/.test(zone), m = india ? 1 : 0.05;                // the same family anywhere, in money that reads right there
+  function r(x) { return Math.round(x * m); }
+  function put(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+  put("sovP", { name: "Maya", dob: born(36), country: india ? "India" : "", city: "", cur: india ? "INR" : "USD", gross: r(150000), net: r(120000), exp: r(85000), sav: r(260000), nw: r(2400000), rent1: 0, rent2: 0,
+    pname: "Arun", pdob: born(38, 90), psal: r(70000), parents: true, earners: 2,
+    mine: { epf: r(600000), nps: r(150000), ppf: r(250000), mf: r(500000), fd: r(100000), term: r(10000000), health: r(1000000) },
+    partner: { gross: r(85000), net: r(70000), epf: r(300000), nps: 0, ppf: r(100000), mf: r(250000), fd: r(150000), term: 0, health: r(500000) },
+    kids: [{ name: "Tara", dob: born(7, 12) }], loans: [{ type: "Home Loan", remaining: r(2800000), rate: 8.5, emi: r(27000), tenure: 180 }], ret: 60, tsav: 30,
+    dream: "A calm home, and work I am proud of", goal: "Six months of cover, and Tara's school paid for", example: false });
+  var daily = {}, i, t;
+  for (i = 1; i <= 24; i++) { t = ["sl", "ex", "rd"].filter(function (x, n) { return (i * 7 + n * 5) % 4; }); daily[day(-i)] = t; }
+  put("sovS", { checked: {}, vals: {}, valsAt: {}, archived: [], pts: 140, daily: daily, wheel: null, commits: [], pdMatch: false, wheelBase: null, theme: undefined,
+    okrs: [{ o: "Six months of cover if one income stops", at: +now - 40 * DAY, krs: [{ t: "Save every month on pay day", v: 0.5, at: +now - 40 * DAY }, { t: "Pause two things we do not use", v: 1, at: +now - 40 * DAY }] },
+      { o: "More evenings together", at: +now - 20 * DAY, krs: [{ t: "Phones away at dinner, five days a week", v: 0.4, at: +now - 20 * DAY }] }] });
+  put("gm_life", { age: "36", sage: "38", minc: String(r(190000)), inc: String(Math.round(r(190000) * 12 / 1e4) / 10), nw: String(Math.round(r(2400000) / 1e4) / 10), k1: "7", page: "66" });
+  put("gm_inbox", [{ id: "demo-1", t: "Renew Arun's passport", next: "Book the appointment", due: day(41), kind: "task", at: +now - 3 * DAY }, { id: "demo-2", t: "Car insurance renewal", next: "Compare two quotes", due: day(12), kind: "task", at: +now - 2 * DAY },
+    { id: "demo-3", t: "Tara's school fee, term 3", next: "Pay from the joint account", due: day(6), kind: "task", at: +now - DAY }]);
+  put("gm_facts", { stages: ["salaried"], stage: "salaried", salaried: true, business: false, partner: true, kids: true, home: true, parents: true });
+  ["gm_mine_done", "gm_quick_done"].forEach(function (k) { put(k, true); });
+
+  function bar() {
+    if (document.getElementById("sxDemo") || !document.body) return;
+    var b = document.createElement("div"), s = document.createElement("span"), a = document.createElement("button");
+    b.id = "sxDemo"; b.setAttribute("role", "region"); b.setAttribute("aria-label", "Example life");
+    b.style.cssText = "position:fixed;z-index:430;left:12px;bottom:calc(104px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;max-width:calc(100vw - 108px);padding:4px 4px 4px 16px;border-radius:999px;background:#1b1a18;color:#fff;font:600 15px/1.25 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)";
+    s.textContent = "Example. Nothing is saved"; a.type = "button"; a.textContent = "Start mine";
+    a.style.cssText = "min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#1b1a18;font:700 15px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap";
+    a.addEventListener("click", function () { location.replace(location.pathname); });
+    b.appendChild(s); b.appendChild(a); document.body.appendChild(b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bar); else bar();
 })();
 /* The guard (owner 2026-12-27: "Aw, Snap!" on All apps). When the browser itself kills a page, no code of ours can run: so each page says
    it is open while a person looks at it and says goodbye when it closes or is put away. A page that never said goodbye was killed. The next
@@ -23039,26 +23091,70 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return '<div class="gm-mine-q" data-mine="' + key + '"><div class="gm-mine-l">' + label + '</div>'
       + '<div class="gm-mine-btns' + (yn ? " yn" : "") + '">' + b + "</div>" + hint + "</div>";
   }
-  // The first start asks one thing at a time (owner 2026-12-25): a short sheet over the app itself, and a tap on Yes or No moves on,
-  // so five answers are six taps with no scrolling. After the first question the rest can wait. Your life (the Menu) shows all five.
-  var _mineAt = 0;
-  window.gmMineBack = function () { _mineAt = Math.max(0, _mineAt - 1); window.gmMineSheet(); };
-  // Before the questions, one that can make them needless (owner 2026-12-28: a second device asked for a life it could have fetched). Only the
-  // public copy asks: a page served by the person's own machine pairs itself. "" not said, "ask", "paste", "wait", "ms", "no".
+  /* The first minute (owner 2026-12-29, after a friend: useful, "fakta thodi easy pahije", only a little easier please). It asks what is on the
+     person's mind, not who they are, and gives one answer from two taps. Who they are is asked in Your life (the Menu), when they want a closer fit. */
+  var _mind = "", _mindGot = {};
+  var MIND_PAPERS = ["Passport", "Driving licence", "Vehicle insurance", "Health insurance", "Something else"];
+  var MIND_PAGE = ["Who to call first", "Names of the banks and policies, never a password", "Doctor, medicines and blood group", "Where the papers and keys are", "One person who can help with money"];
+  function mindMoney(n) { return (n < 1.5 ? (n < 0.5 ? "less than a month" : "about one month") : n > 36 ? "more than three years" : "about " + Math.round(n) + " months"); }
+  function mindTaps(k) {   // the ranges of the quick set-up, or a box where the money is not rupees
+    var q = QUICK.filter(function (x) { return x.k === k; })[0], inr = (gmDeviceCur() || "INR") === "INR";
+    return inr ? '<div class="gm-mine-btns">' + q.taps.map(function (t) { return '<button type="button" data-gm="gmMindGot" data-arg="' + k + ":" + t[1] + '">' + t[0] + '</button>'; }).join("") + '</div>'
+      : '<input id="gmMindNum" inputmode="decimal" aria-label="Amount" style="font-size:18px;width:100%;box-sizing:border-box;min-height:52px"><button type="button" class="gm-mine-done" style="width:100%;margin-top:10px" data-gm="gmMindNum" data-arg="' + k + '">Next</button>';
+  }
+  function mindHTML() {
+    var btn = function (c, f, t, a) { return '<button type="button" class="' + c + '" data-gm="' + f + '"' + (a ? ' data-arg="' + a + '"' : "") + '>' + t + '</button>'; };
+    var head = function (t) { return '<div class="gm-mine-card gm-mine-one"><div class="gm-mine-h" tabindex="-1">' + t + '</div>'; }, p = function (t) { return '<div class="gm-mine-p" style="font-size:16px">' + t + '</div>'; };
+    var back = '<div class="gm-mine-foot">' + btn("gm-mine-skip", "gmMind", "Back", "") + '</div></div>', open = function (more) { return '<div class="gm-mine-foot">' + (more || "") + btn(more ? "gm-mine-skip" : "gm-mine-done", "gmMindDone", "Open my day") + '</div></div>'; };
+    var v = _mind, g = _mindGot;
+    if (v === "money") return head("What does your home spend in a month?") + '<div class="gm-mine-q">' + mindTaps("exp") + '</div>' + back;
+    if (v === "money2") return head("What could you use tomorrow, from bank and savings?") + '<div class="gm-mine-q">' + mindTaps("sav") + '</div>' + back;
+    if (v === "moneyA") { var n = g.sav / g.exp;
+      return head("If your income stopped, your money would last " + mindMoney(n) + ".") + p(n >= 6 ? "That is strong: six months is a good aim. The next thing to look at is what your savings earn."
+        : "Six months is a good aim. The first step: move a small fixed amount to savings on the day you are paid.") + open(); }
+    if (v === "papers") return head("Which one worries you?") + '<div class="gm-mine-q"><div class="gm-mine-btns">' + MIND_PAPERS.map(function (x, i) { return btn("", "gmMindPaper", x, String(i)); }).join("") + '</div></div>' + back;
+    if (v === "papers2") return head(esc(MIND_PAPERS[g.paper] === "Something else" ? "When is it due?" : MIND_PAPERS[g.paper] + ": when does it run out?"))
+      + '<div class="gm-mine-q"><input type="date" id="gmMindDate" aria-label="Date" style="font-size:18px;width:100%;box-sizing:border-box;min-height:52px"></div><p class="gm-mine-hint" id="gmMindSaid" role="status"></p>'
+      + '<div class="gm-mine-foot">' + btn("gm-mine-done", "gmMindDate", "Remember this for me") + btn("gm-mine-skip", "gmMindDate", "I don\u2019t know the date", "none") + '</div></div>';
+    if (v === "papersA") { var days = g.date ? Math.round((new Date(g.date + "T12:00") - new Date(ymd() + "T12:00")) / 864e5) : null, name = MIND_PAPERS[g.paper] === "Something else" ? "It" : MIND_PAPERS[g.paper];
+      return head(days === null ? "It is on your list." : days < 0 ? name + " ran out " + Math.abs(days) + (days === -1 ? " day ago." : " days ago.") : days === 0 ? name + " runs out today." : days + (days === 1 ? " day left." : " days left."))
+        + p(days === null ? "The first step is to find the paper and add its date. It waits in Notes." : days < 0 ? "Start its renewal first. It is at the top of your list." : "Nothing more to remember: it is in your dates, and Today brings it up in time.") + open(); }
+    if (v === "safe") return head("If you could not speak for a week, would your family know what to do?") + '<div class="gm-mine-q"><div class="gm-mine-btns yn">' + btn("", "gmMind", "Yes", "safeY") + btn("", "gmMind", "Not really", "safeN") + '</div></div>' + back;
+    if (v === "safeY") return head("Good. Few families can say that.") + p("Then the next gap is usually income: would the money last if yours stopped?") + open(btn("gm-mine-done", "gmMind", "Find out in two taps", "money"));
+    if (v === "safeN") return head("One page fixes most of it.") + p("Write these five lines on paper and tell one person where it is:") + '<ol style="font-size:16px;line-height:1.6;margin:10px 0 0;padding-inline-start:1.4em">' + MIND_PAGE.map(function (x) { return "<li>" + x + "</li>"; }).join("") + '</ol>'
+      + open(btn("gm-mine-done", "gmMindPage", "Put it on my list"));
+    return head("What\u2019s on your mind today?") + p("SecuRAX looks after your family\u2019s money, papers, health and safety. Two taps give one useful answer, and it stays on this device until you choose to share it.")
+      + '<div class="gm-mine-q"><div class="gm-mine-btns">' + btn("", "gmMind", "Money worries", "money") + btn("", "gmMind", "Papers and dates I might miss", "papers") + btn("", "gmMind", "My family\u2019s safety", "safe") + btn("", "gmDemo", "Just show me around") + '</div></div>'
+      + '<div class="gm-mine-foot">' + (gmStatic() && !cfg() && !G("gm_sync_od", null) ? btn("gm-mine-skip", "gmFromYes", "I already use it on another device") : "") + btn("gm-mine-skip", "gmMindDone", "Skip, open the app") + '</div></div>';
+  }
+  function mindGo(v) { _mind = v; window.gmMineSheet(); }
+  function mindNote(t, next, due) { var l = G("gm_inbox", []); l = Array.isArray(l) ? l : []; l.unshift({ id: "mind-" + Date.now().toString(36), t: t, next: next, due: due || "", kind: "task", at: Date.now() }); S_("gm_inbox", l); }
+  window.gmMind = function (v) { mindGo(/^(money|papers|safe|safeY|safeN)$/.test(String(v || "")) ? v : ""); };
+  window.gmMindGot = function (a) {
+    var m = /^(exp|sav):(\d+(?:\.\d+)?)$/.exec(String(a)); if (!m || !(+m[2] > 0 || m[1] === "sav")) return; _mindGot[m[1]] = +m[2];
+    if (m[1] === "exp") return mindGo("money2"); if (!_mindGot.exp) return mindGo("money");
+    quickApply({ exp: _mindGot.exp, sav: _mindGot.sav }); mindGo("moneyA");
+  };
+  window.gmMindNum = function (k) { window.gmMindGot(k + ":" + num((document.getElementById("gmMindNum") || {}).value)); };
+  window.gmMindPaper = function (i) { if (!MIND_PAPERS[+i]) return; _mindGot.paper = +i; mindGo("papers2"); };
+  window.gmMindDate = function (none) {
+    var d = none === "none" ? "" : String((document.getElementById("gmMindDate") || {}).value || ""), n = MIND_PAPERS[_mindGot.paper] || "", say = document.getElementById("gmMindSaid");
+    if (none !== "none" && !/^\d{4}-\d{2}-\d{2}$/.test(d)) { if (say) say.textContent = "Pick the date, or tap I don\u2019t know the date."; return; }
+    _mindGot.date = d; n = n === "Something else" ? "A paper or date to remember" : "Renew: " + n; mindNote(n, d ? "Start the renewal" : "Find the paper and add its date", d); mindGo("papersA");
+  };
+  window.gmMindPage = function () { mindNote("One page for my family", MIND_PAGE.join("; "), ""); window.gmMindDone(); };
+  window.gmMindDone = function () { _mind = ""; window.gmMineSkip(); };
+  window.gmDemo = function () { location.href = location.pathname + "?demo"; };
+  // A second device fetches its life instead of answering (owner 2026-12-28); one quiet line on the first screen opens this. Only the
+  // public copy asks: a page served by the person's own machine pairs itself. "" nothing asked, "paste", "wait", "ms".
   var _from = "", _fromBox = false, _fromSay = "", _fromLate = false, _fromTimer = null, _fromHash = /^#join$/.test(location.hash);
   if (_fromHash) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   function fromView() {
-    if (_from && _from !== "no") return _from;
-    return _from === "no" || G("gm_mine_done", false) || _mineAt || !gmStatic() || cfg() || G("gm_sync_od", null) ? "" : "ask";
+    return _from;
   }
   function fromHTML(v) {
     var btn = function (c, f, t) { return '<button type="button" class="' + c + '" data-gm="' + f + '">' + t + '</button>'; }, p = function (t) { return '<div class="gm-mine-p">' + t + '</div>'; };
     var head = function (t) { return '<div class="gm-mine-card gm-mine-one"><div class="gm-mine-l gm-mine-h" tabindex="-1">' + t + '</div>'; }, foot = '<div class="gm-mine-foot">';
-    if (v === "ask") return head("Do you already use SecuRAX on another device?")
-      + '<div class="gm-mine-btns yn">' + btn("", "gmFromYes", "Yes, bring it here") + btn("", "gmFromNo", "No, I\u2019m new") + '</div>'
-      + p("New here? SecuRAX helps you run your family\u2019s goals, money, health and safety from one place. What you type stays on this device until you choose to sync it, share it or ask an AI.") + '</div>';
-    if (v === "family") return head("Add your family") + p("Names and birth dates only. Then school, vaccines, schemes and important dates fit each person.")
-      + foot + btn("gm-mine-done", "gmFromFamily", "Add them now") + btn("gm-mine-skip", "gmFromLater", "Later") + '</div></div>';
     if (v === "ms") return head("One step left") + p("Sign in with the Microsoft account your other device uses. Your data then arrives by itself.")
       + foot + btn("gm-mine-done", "gmFromMs", "Sign in with Microsoft") + btn("gm-mine-skip", "gmFromLater", "Later") + '</div></div>';
     if (v === "wait") {
@@ -23089,13 +23185,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }, 1000);
   }
   window.gmFromYes = function () { _fromBox = false; _fromSay = ""; fromGo("paste"); };
-  window.gmFromNo = function () { fromGo("no"); };
   window.gmFromBack = function () { if (G("gm_mine_done", false) || cfg()) return fromClose(); fromGo(""); };
-  window.gmFromFamily = function () {   // straight to the family part of the form, not its first of 25 questions
-    fromClose(); if (!window.editProfile) return; editProfile();
-    var el = mineFacts().partner === true && !(window.P || {}).pname ? document.getElementById("w_pname") : document.querySelector("#kidList + .btn-add");
-    if (el && window.gmOneShow) window.gmOneShow(el);
-  };
   window.gmFromLater = function () { fromClose(); };
   window.gmFromMs = function () { fromClose(); gmMsConnect(); };
   window.gmFromAgain = function () { fromWait(); gmSyncInit(true); };
@@ -23111,7 +23201,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   window.gmMineSheet = function () {
     mineCss();
-    var steps = !G("gm_mine_done", false), last = MINE_QS.length;
+    var steps = !G("gm_mine_done", false);   // the first minute; afterwards this is Your life, all five in view
     var old = document.getElementById("gmMineSheet"), keep = 0;   // a tap re-draws the sheet: keep the person where they were
     if (old) { var oc = old.querySelector(".gm-mine-card"); keep = oc ? oc.scrollTop : 0; old.parentNode.removeChild(old); }
     var o = document.createElement("div");
@@ -23119,11 +23209,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var from = fromView();
     if (from) { o.setAttribute("aria-label", "Your other devices"); o.innerHTML = fromHTML(from); }
     else if (steps) {
-      o.innerHTML = '<div class="gm-mine-card gm-mine-one"><div class="gm-mine-k">Make it yours \u00b7 ' + (_mineAt + 1) + " of " + (last + 1) + '</div>'
-        + [mineQHTML("stage", "What describes you? Pick all that apply", false)].concat(MINE_QS.map(function (q) { return mineQHTML(q[0], q[1], true); }))
-          .map(function (h, i) { return i === _mineAt ? h.replace('class="gm-mine-l"', 'class="gm-mine-l gm-mine-h" tabindex="-1"') : h.replace('class="gm-mine-q"', 'class="gm-mine-q" hidden'); }).join("")
-        + '<div class="gm-mine-foot' + (_mineAt ? " two" : "") + '">' + (_mineAt === 0 ? '<button type="button" class="gm-mine-done" data-gm="gmMineFinish">Next</button><button type="button" class="gm-mine-skip" data-gm="gmMineSkip">Show me everything</button>'
-          : '<button type="button" class="gm-mine-skip gm-mine-done2" data-gm="gmMineFinish">That\u2019s enough, open my day</button><button type="button" class="gm-mine-back" data-gm="gmMineBack">Back</button>') + '</div></div>';
+      o.setAttribute("aria-label", "What\u2019s on your mind today?"); o.innerHTML = mindHTML();
     } else
     o.innerHTML = '<div class="gm-mine-card"><div class="gm-mine-k">Five taps</div><div class="gm-mine-h" tabindex="-1">Make it yours</div>'
       + '<div class="gm-mine-p">Answer five things once. SecuRAX hides what does not apply and keeps the rest; change it any time in the Menu.</div>'
@@ -23134,7 +23220,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     document.body.appendChild(o);
     var card = o.querySelector(".gm-mine-card"); if (card && keep) card.scrollTop = keep;
     // first open only: focus the heading (a screen reader starts inside the sheet), never an answer, so nothing looks chosen
-    var hd = o.querySelector(".gm-mine-h"), at = from ? from + _fromLate : steps ? String(_mineAt) : ""; o.setAttribute("data-at", at);
+    var hd = o.querySelector(".gm-mine-h"), at = from ? from + _fromLate : steps ? "mind" + _mind : ""; o.setAttribute("data-at", at);
     if (hd && (!old || old.getAttribute("data-at") !== at)) { try { hd.focus({ preventScroll: true }); } catch (e) {} }
   };
   window.gmMineChoose = function (key, val) {
@@ -23151,15 +23237,6 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       f[key] = val === "yes";
     } else return;
     S_("gm_facts", f);
-    var qi = MINE_QS.map(function (q) { return q[0]; }).indexOf(key);
-    if (!G("gm_mine_done", false) && qi >= 0) {
-      if (qi === MINE_QS.length - 1) {
-        window.gmMineFinish(); var P = window.P || {};   // every question answered, there is a family, and the profile holds none: the one next step
-        if (G("gm_mine_done", false) && ((f.kids === true && !(P.kids || []).length) || (f.partner === true && !P.pname))) { var gt = document.getElementById("gmToast"); if (gt) gt.parentNode.removeChild(gt); fromGo("family"); }   // the message would cover the button
-        return;
-      }
-      _mineAt = qi + 2;
-    }
     window.gmMineSheet();
   };
   window.gmMineFinish = function () {
@@ -23175,8 +23252,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       return;
     }
-    if (!G("gm_mine_done", false) && _mineAt === 0 && MINE_QS.some(function (q) { return typeof mineFacts()[q[0]] !== "boolean"; })) { _mineAt = 1; window.gmMineSheet(); return; }
-    S_("gm_mine_done", true); _mineAt = 0;
+    S_("gm_mine_done", true);
     var o2 = document.getElementById("gmMineSheet"); if (o2) o2.parentNode.removeChild(o2);
     if (typeof gmToast === "function") gmToast("Your SecuRAX now fits you. Change it any time in the Menu.");
     if (typeof renderAll === "function") renderAll();
@@ -30490,6 +30566,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("Write a note", "Saved as you type", "gmNoteEditor", "new note write jot idea thought list");
       act("Our promise to you", "Five things you may hold us to", "gmPromise", "promise trust privacy sold tracking offline export everything");
+      act("See it with an example family", "A made-up life to explore. Yours is not touched", "gmDemo", "demo example sample dummy tour explore try");
       act("Erase this device", "Opens its guarded place in Settings. Nothing goes yet", "gmMenuDanger", "erase wipe delete remove all data reset");
       act("Selling or giving away a device", "Six steps before it leaves your hands", "gmOldDevice", "sell sold old phone laptop tablet watch erase wipe repair give away");
       act("Review my week", "What worked, what slipped, one small change", "gmWeekOpen", "weekly review week reflect sunday summary retrospective");

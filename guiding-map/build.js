@@ -17,7 +17,7 @@ if (!fs.existsSync(SEAL_FILE)) { console.error("The shared crypto helper (shared
 const GUARD_JS = fs.readFileSync(require("path").join(__dirname, "shared", "guard.js"), "utf8");
 fs.writeFileSync(require("path").join(__dirname, "command", "guard.js"), GUARD_JS);
 // First of all: somewhere to write, whatever the browser allows (shared/keep.js, SXKeep).
-const VAULT_JS = (fs.readFileSync(require("path").join(__dirname, "shared", "keep.js"), "utf8") + GUARD_JS + fs.readFileSync(SEAL_FILE, "utf8") + fs.readFileSync("vault.js", "utf8"))
+const VAULT_JS = (fs.readFileSync(require("path").join(__dirname, "shared", "keep.js"), "utf8") + fs.readFileSync(require("path").join(__dirname, "shared", "demo.js"), "utf8") + GUARD_JS + fs.readFileSync(SEAL_FILE, "utf8") + fs.readFileSync("vault.js", "utf8"))
 .replace(/<\/(script)/gi, "<\\/$1");
 const VAULT_RE = /<script id="gmVaultJs">[\s\S]*?<\/script>\n/;
 const html0 = fs.readFileSync("index.html", "utf8");
@@ -103,7 +103,7 @@ const SX_FONT = "/* Google Sans Flex, SIL Open Font License 1.1: guiding-map/fon
 const SX_JS = fs.existsSync(SX_FILE) ? "(function(){try{var s=document.createElement('style');s.id='sxLux';s.textContent=" + JSON.stringify(SX_FONT + fs.readFileSync(SX_FILE, "utf8")).replace(/<\/(style|script)/gi, "<\\/$1") + ";document.head.appendChild(s);}catch(e){}})();\n" : "";
 // The SecuRAX shared scripts (shared/*.js: the night sky, touch and light): the same engines every app builds in (reuse-first).
 const SHARED_DIR = require("path").join(__dirname, "shared");
-const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js") && !["seal.js", "keep.js", "egress.js"].includes(f)).sort()   // seal.js is already in the head
+const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js") && !["seal.js", "keep.js", "demo.js", "egress.js"].includes(f)).sort()   // seal.js is already in the head
   .map(f => fs.readFileSync(require("path").join(SHARED_DIR, f), "utf8").replace(/<\/(script)/gi, "<\\/$1")).join("\n") + "\n";
 const built = before + SX_JS + SKY_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + ops + "\n</script>\n" + tail;
 
