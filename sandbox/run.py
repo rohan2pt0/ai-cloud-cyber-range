@@ -31,6 +31,17 @@ import settle  # noqa: E402
 JOURNEYS: dict[str, tuple] = {}
 
 
+def _worker_state(page) -> str:
+    """Why a phone is not ready for no signal: where its worker stands and what it has kept. Said only when the check fails (2026-12-28)."""
+    try:
+        return page.evaluate("""async () => { const r = await navigator.serviceWorker.getRegistration(), k = await caches.keys(), out = [];
+          for (const n of k) out.push(n + ":" + (await (await caches.open(n)).keys()).map(q => new URL(q.url).pathname).join(","));
+          const t = async u => { const a = performance.now(); try { const x = await fetch(u, {cache: "no-store", signal: AbortSignal.timeout(8000)}); return u + "=" + x.status + "/" + Math.round(performance.now() - a) + "ms"; } catch (e) { return u + "=" + e.name; } };
+          return JSON.stringify({ worker: r ? (r.installing ? "installing" : r.waiting ? "waiting" : r.active ? "active" : "none left") : "never registered", kept: out, asks: [await t("sw.js"), await t("build.json"), await t("kept.json")] }); }""")
+    except Exception as e:  # noqa: BLE001 - a note about a failure, never one of its own
+        return str(e)[:200]
+
+
 def journey(name: str, doc: str, slow: bool = False):
     def deco(fn):
         JOURNEYS[name] = (fn, doc, slow)
@@ -1091,7 +1102,7 @@ def j_phone_device(sb: H.Sandbox, c: Checks):
                                       "new Promise(res => setTimeout(() => res(false), 90000))]) : false")   # a slow runner needed over 30 s once (2026-12-25); offline is still proved below
                 page.reload(wait_until="networkidle")
                 ctl = page.evaluate("!!(navigator.serviceWorker && navigator.serviceWorker.controller)")
-                c.ok(ready and ctl, f"{name}: a service worker is installed and in control (needed to install and to work offline)", f"ready={ready} controller={ctl}")
+                c.ok(ready and ctl, f"{name}: a service worker is installed and in control (needed to install and to work offline)", f"ready={ready} controller={ctl}" + ("" if ready and ctl else " " + _worker_state(page)))
                 ctx.set_offline(True)
                 try:
                     page.reload(wait_until="load")

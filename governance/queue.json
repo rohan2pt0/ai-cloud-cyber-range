@@ -4612,7 +4612,7 @@
       "added": "2026-12-03",
       "due": "2026-12-20",
       "state": "open",
-      "next": "Strong tier: seal values on the device with the same per-key AES-GCM the OneDrive path uses (the machine then stores ciphertext only), threat model first; until then the docs say to choose an Indian region with disk encryption."
+      "next": "Next after `egress` (owner 2026-12-28, raised to first): seal every value and every key name on the device before it is sent, with a key the machine never sees; a one-time clean-up of the readable copies and snapshots; a code the person saves first; other devices take the key by one scan. Strong tier, threat model first."
     },
     {
       "id": "csp-lifeos-handlers",
@@ -6092,6 +6092,14 @@
       "due": "2027-01-24",
       "state": "done",
       "next": "Done 2026-12-28: everyone now sees an ordinary person (person.glb, MakeHuman, CC0) on the same skeleton and motion; the bare body is the muscle view, off until its notice is agreed to."
+    },
+    {
+      "id": "egress-every-page",
+      "ask": "Owner 2026-12-28: data leakage protection across SecuRAX, for a person others would like to read",
+      "added": "2026-12-28",
+      "due": "2027-01-10",
+      "state": "open",
+      "next": "The app itself is done (threat model egress, sealed mode). The Command Center, Vantage and the other pages at the same address read the same storage: lay the same rule there (shared/egress.js), each with its own list. Then a fixed rule in the header when the app is served from the person's own machine, and the inline scripts named one by one instead of all allowed."
     }
   ]
 }
