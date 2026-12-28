@@ -27,6 +27,18 @@ MARKS = ROOT / "vault" / "finish.json"
 ENVF = ROOT / "local" / "compose" / ".env"
 
 
+def _own_alerts() -> bool:
+    """Has a device allowed the app's own alerts? They need nothing from anyone else (owner 2026-12-28: a sovereign app, no other tool to install)."""
+    try:
+        import importlib.util
+        sp = importlib.util.spec_from_file_location("securax_notify_own", pathlib.Path(__file__).resolve().parent / "notify.py")
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        return m.push_devices() > 0
+    except Exception:  # noqa: BLE001 - not known is not yet
+        return False
+
+
 def _brand() -> dict[str, str]:
     spec = importlib.util.spec_from_file_location("config", pathlib.Path(__file__).resolve().parent / "config.py")
     mod = importlib.util.module_from_spec(spec)
@@ -68,8 +80,8 @@ def items(b: dict[str, str] | None = None) -> list[dict]:
                    "Run  ./securax backup offsite  and pick your OneDrive folder from the list.",
                    "Nothing else: every backup is copied and checked, and  ./securax backup drill  runs each quarter."]},
         {"id": "phone-alerts", "title": "Phone alerts", "gives": "a nudge on your phone when something needs you",
-         "check": lambda: bool(env("SECURAX_NOTIFY_NTFY") or env("SECURAX_NOTIFY_WEBHOOK")),
-         "steps": ["Install the ntfy app on your phone.", "Run  ./securax notify setup  and follow the two prompts.",
+         "check": lambda: bool(env("SECURAX_NOTIFY_NTFY") or env("SECURAX_NOTIFY_WEBHOOK") or _own_alerts()),
+         "steps": ["On your phone, open the app, then Menu, then Allow alerts on this device. Nothing to install.",
                    "Run  ./securax notify test  : your phone should buzz."]},
         {"id": "risk-register", "title": "Import your risk register", "gives": "the navigator ranks the controls that treat your biggest open risks",
          "check": lambda: (ROOT / "vault" / "risks" / "register.json").exists(),

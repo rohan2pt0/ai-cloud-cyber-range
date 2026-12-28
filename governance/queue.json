@@ -6101,6 +6101,14 @@
       "due": "2027-01-10",
       "state": "open",
       "next": "The app itself is done (threat model egress, sealed mode). The Command Center, Vantage and the other pages at the same address read the same storage: lay the same rule there (shared/egress.js), each with its own list. Then a fixed rule in the header when the app is served from the person's own machine, and the inline scripts named one by one instead of all allowed."
+    },
+    {
+      "id": "sovereign-fewer-parts",
+      "ask": "Owner 2026-12-28: a sovereign superapp; no outside tool where our own can do it, by 80/20",
+      "added": "2026-12-28",
+      "due": "2027-02-15",
+      "state": "open",
+      "next": "Alerts are done (the app's own; no other app). In order: (1) own-front-door, so no private-network app is needed on a phone; (2) updates and a rebuild from our own sealed copy of the code; (3) Ask takes over from the separate chat app: list what people use there, move only that, then the chat rests, off by default, with its data kept; (4) own sync first, OneDrive optional. Never rebuild: ciphers, the browser, the container engine, the models, the password vault."
     }
   ]
 }

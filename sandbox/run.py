@@ -1101,9 +1101,10 @@ def j_phone_device(sb: H.Sandbox, c: Checks):
                      f"{name}: installable: the manifest has a start page, standalone display and both icon sizes", str(man)[:200])
                 ready = page.evaluate("navigator.serviceWorker ? Promise.race([navigator.serviceWorker.ready.then(r => !!r.active), "
                                       "new Promise(res => setTimeout(() => res(false), 90000))]) : false")   # a slow runner needed over 30 s once (2026-12-25); offline is still proved below
+                stood = "" if ready else _worker_state(page)              # before the reload: that starts a new worker, which hid the reason (2026-12-28)
                 page.reload(wait_until="networkidle")
                 ctl = page.evaluate("!!(navigator.serviceWorker && navigator.serviceWorker.controller)")
-                c.ok(ready and ctl, f"{name}: a service worker is installed and in control (needed to install and to work offline)", f"ready={ready} controller={ctl}" + ("" if ready and ctl else " " + _worker_state(page)))
+                c.ok(ready and ctl, f"{name}: a service worker is installed and in control (needed to install and to work offline)", f"ready={ready} controller={ctl}" + ("" if ready and ctl else f" before the reload: {stood} after it: " + _worker_state(page)))
                 ctx.set_offline(True)
                 try:
                     page.reload(wait_until="load")

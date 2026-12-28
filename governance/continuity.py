@@ -312,13 +312,25 @@ def _clean(folder: pathlib.Path | None, encrypted: bool = False) -> list[pathlib
     return sorted(fs, key=lambda f: f.stat().st_mtime, reverse=True)
 
 
+def _own_alerts() -> bool:
+    """Has a device allowed the app's own alerts? They need nothing from anyone else (owner 2026-12-28: a sovereign app, no other tool to install)."""
+    try:
+        import importlib.util
+        sp = importlib.util.spec_from_file_location("securax_notify_own", pathlib.Path(__file__).resolve().parent / "notify.py")
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        return m.push_devices() > 0
+    except Exception:  # noqa: BLE001 - not known is not yet
+        return False
+
+
 def tabletop_check(name: str, now: float | None = None) -> tuple[bool | None, str]:
     """What this machine can prove for one inject: True, False, or None (only you can answer)."""
     now = now or time.time()
     off = env("SECURAX_OFFSITE_DIR")
     offd = pathlib.Path(off).expanduser() if off else None
     if name == "alerts":
-        on = [k for k in ("SECURAX_NOTIFY_NTFY", "SECURAX_NOTIFY_WEBHOOK", "ALERT_WEBHOOK") if env(k)]
+        on = [k for k in ("SECURAX_NOTIFY_NTFY", "SECURAX_NOTIFY_WEBHOOK", "ALERT_WEBHOOK") if env(k)] + (["your devices, by the app's own alerts"] if _own_alerts() else [])
         return bool(on), ("alerts go to: " + ", ".join(on)) if on else "no alert channel is set"
     if name == "depth":
         cl = _clean(backup_dir())

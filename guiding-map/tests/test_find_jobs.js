@@ -16,10 +16,13 @@ const wait = (ms) => new Promise(r => setTimeout(r, ms));
   for (const [q, want] of [["new phone", "Move to another phone"], ["change my phone", "Move to another phone"], ["transfer data", "Move to another phone"], ["old phone", "Bring my life here"],
     ["lost my phone", "Restore from a backup"], ["restore", "Restore from a backup"], ["get my data back", "Restore from a backup"], ["backup", "Save a copy (backup)"], ["my backup", "Save a copy (backup)"],
     ["expense", "Log a spend"], ["add expense", "Log a spend"], ["note", "Notes"], ["write a note", "Write a note"], ["weekly review", "Review my week"], ["review", "Review my week"],
-    ["budget", "Money"], ["rent", "Property"], ["insurance", "Money"], ["loan emi", "Money"], ["lock", "Lock the app"], ["dark", "Theme dark or light"], ["settings", "Settings (Ops)"], ["inbox", "Notes"], ["okr", "Goals"], ["goals", "Goals"]])
+    ["budget", "Money"], ["rent", "Property"], ["insurance", "Money"], ["loan emi", "Money"], ["lock", "Lock the app"], ["dark", "Theme dark or light"], ["settings", "Settings (Ops)"], ["inbox", "Notes"], ["okr", "Goals"], ["goals", "Goals"],
+    ["sync", "Sync and your devices"], ["seal my sync", "Sync and your devices"], ["connect ipad", "Sync and your devices"]])
     ok(`"${q}" finds ${want}`, top(q).some(t => t.indexOf(want) >= 0), top(q).join(" | "));
   ok("nonsense still finds nothing", !w.gmFind("zzqx vvbn").length && !w.gmFind("my the").length);
   // each job really starts
+  w.gmSyncOpen(); ok("Sync opens, and says to connect first where it is off", /not in step/.test(d.getElementById("gmSyncDlg").textContent)); w.gmClose();
+  w.localStorage.setItem("gm_sync_cfg", JSON.stringify({ url: "https://example.test/sync", key: "k", user: "me" })); w.gmMenu(); ok("a device that syncs has Sync in its menu", [...d.querySelectorAll(".sx-row")].some(x => /^Sync/.test(x.textContent.trim()))); w.gmClose(); w.localStorage.removeItem("gm_sync_cfg");
   w.gmSpendQuick(); ok("Log a spend opens on the amount", !!d.getElementById("gmSpAmt")); w.gmNoteEditSave();
   // the review, with no laptop
   const H = w.eval("HABITS");

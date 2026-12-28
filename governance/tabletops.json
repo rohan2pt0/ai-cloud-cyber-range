@@ -9,8 +9,8 @@
       "injects": [
         {"at": "02:30", "phase": "detect", "event": "The nightly backup finds the vault unreadable and the canary file encrypted.",
          "ask": "Would this reach your phone before you open the laptop?", "check": "alerts",
-         "expect": "Yes: an alert on your phone (ntfy or a chat webhook) says RANSOMWARE SUSPECTED.",
-         "fix": "./securax notify  (set SECURAX_NOTIFY_NTFY, then ./securax notify test)"},
+         "expect": "Yes: an alert on your phone, from the app itself, says RANSOMWARE SUSPECTED.",
+         "fix": "On the phone: Menu, Allow alerts on this device. Then  ./securax notify test"},
         {"at": "02:30", "phase": "protect", "event": "That backup is written, but named -SUSPECT.",
          "ask": "Are your clean backups still there, a week and a month back, not just the last 7 nights?", "check": "depth",
          "expect": "Yes: retention keeps one a week for 4 weeks and one a month for 3 months, and a suspect run deletes nothing.",
