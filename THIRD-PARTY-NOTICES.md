@@ -43,3 +43,12 @@ Parts of SecuRAX made by someone else, with their licences. Each licence text tr
 Notes and mix are ours (`tools/first_light_score.py`, and `tools/story_score.py` for `guiding-map/story/score.mp3`). The recorded instruments are from the MuseScore_General SoundFont, © 2018-2021
 S. Christian Collins, an adaptation of FluidR3 Mono (© 2014-2017 Michael Cowgill) and Fluid (R3) GM (© 2000-2002, 2008 Frank Wen), under
 the MIT licence, with some parts in the public domain or CC0, the Splendid grand piano among them. The SoundFont itself is not shipped.
+
+## The anatomical figure (guiding-map/moves/3d/figure.glb, guiding-map/moves/*.webp)
+
+- **What:** the muscles, tendons and bones of the figure who shows the strength moves.
+- **Credit:** BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International
+- **Licence:** https://creativecommons.org/licenses/by/4.0/ (the database's own page: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)
+- **What we changed:** made lighter, joined into named muscles, hung on joints fitted to the bones and set in motion; latissimus dorsi is modelled by us,
+  and rectus abdominis is parted from the external oblique. His head is from MakeHuman (CC0).
+- **Made by:** `tools/anatomy/`. The credit is also shown in the app, on every muscle's card.
