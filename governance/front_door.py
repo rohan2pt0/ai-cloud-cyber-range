@@ -107,7 +107,7 @@ def open_port(ask=input, wait_s: float = 120) -> int:
             print(f"✔ The door is open, with its own certificate ({left} days, renewed by itself). Add a device:  ./securax door code")
             return 0
         time.sleep(2)
-    print("The port is open, but the certificate has not arrived yet. Nobody can sign in until it does; it keeps trying. Look again:  ./securax door status")
+    print("The port is open, but the certificate has not arrived yet. If your hosting company has its own firewall, let TCP 443 in there. Nobody can sign in until it arrives; it keeps trying. Look again:  ./securax door status")
     return 1
 
 

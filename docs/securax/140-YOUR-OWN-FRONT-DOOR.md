@@ -1,7 +1,7 @@
 # 140 · Your own front door
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
-> **Status: 🟡 Partly built.** Built, and proven on the real server under its real name with a real certificate, reached privately. Its certificate now arrives and renews by itself (rehearsed against Let's Encrypt's own test authority). Not opened to the internet: that needs the owner's yes. [What the lights mean](../index.md#the-status-lights)
+> **Status: 🟡 Partly built.** Built, and proven on the real server under its real name with a real certificate, reached privately. Its certificate now arrives and renews by itself (rehearsed against Let's Encrypt's own test authority). Open to the internet on the owner's server since 2026-12-28; amber until a drill with the private network off. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
 **What it is for.** Today a phone reaches your machine through a private network, which needs an app on every device and one company's
@@ -39,7 +39,8 @@ It is closed until you open it, on purpose. It needs two things from you:
 2. Your yes to open one port on the server.
 
 `./securax door on` followed by your name starts the door under that name, still for this machine only. Point the name at the server (one A
-record), then `./securax door open` says what will change, asks you to type OPEN, and opens the one port. `./securax door close` closes it
+record), then `./securax door open` says what will change, asks you to type OPEN, and opens the one port. If your hosting company has a firewall of its own in front
+of the server, let TCP 443 in there too: until then the certificate cannot arrive. `./securax door close` closes it
 again. Once its port is open the door gets a
 certificate by itself, over that same port, and renews it for ever: no second port, no password for the domain on the server, no date to
 remember. If a renewal ever stops, your phone is told about a week before the certificate ends. `./securax door status` says how long is left.
