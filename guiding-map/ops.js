@@ -8108,6 +8108,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmBkCopy = function () {
     var p = G(BK_PH, ""); try { navigator.clipboard.writeText(p).then(function () { gmToast("Copied. Paste it into your password manager."); }); } catch (e) { gmToast(p); }
   };
+  // My emergency page (ways.js, fetched when opened; threat model emergency-page): where each code is kept and when it was last tried, never the code itself.
+  window.gmWaysOpen = function () {
+    var go = function () { window.SXWays.open({ get: function () { return G("gm_private_ways", {}); }, put: function (v) { S_("gm_private_ways", v); }, dlg: gmDlg, toast: gmToast, today: ymd,
+      have: function () { return { backup: !!G(BK_PH, null), lock: !!(window.gmLockOn && gmLockOn()), sync: !!(window.SXSealSync && SXSealSync.on()), vault: !!G("gm_sync_cfg", null), door: !!(window.gmAtDoor && gmAtDoor()) }; },
+      check: function (what, v) { var n = function (x) { return String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }; return what === "lock" ? gmLockTry(v) : n(v) !== "" && n(v) === n(what === "sync" ? SXSealSync.saved() : G(BK_PH, "")); } }); };
+    if (window.SXWays) return go(); var s = document.createElement("script"); s.src = "ways.js"; s.onload = go; s.onerror = function () { s.remove(); gmToast("That part could not be fetched. Try again when you are connected"); }; document.head.appendChild(s);
+  };
   window.gmBkShow = function () {
     bkAdopt();
     var p = G(BK_PH, null);
@@ -8550,6 +8557,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmExportNow">Save encrypted backup</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmImportNow">Restore from file</button></div>'
       + '<details class="road-col gm-more-backup" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px">More backup options</summary>'
+      + bkOpt("gmWaysOpen()", "My emergency page", "Every code you must keep: where it is, and when you last tried it. It never holds a code.")
       + bkOpt("gmBkShow()", "Backup phrase", "Opens your encrypted backups on a new phone. Keep it in your password manager.")
       + bkOpt("gmExportCsv()", "Export for Excel (CSV)", "For a spreadsheet. Readable by anyone who gets the file.")
       + (fitsFact("spouse-emergency") ? bkOpt("gmEmergencyExport()", "Spouse emergency page", "One page for your spouse if something happens to you. Readable; keep it somewhere safe.") : "")
@@ -19585,6 +19593,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       opened(); return true;
     });
   };
+  window.gmLockTry = function (code) { var r = rec(); return r ? hashCode(code, unb64(r.salt)).then(function (h) { return h === r.hash; }) : Promise.resolve(false); };   // read back from its saved copy; opens nothing
   window.gmLockNow = function () { if (!rec()) return; locked = true; paint(); if (vOpen()) V.lock(); };
   function makeCred(psalt) {
     return navigator.credentials.create({ publicKey: { extensions: psalt ? { prf: { eval: { first: psalt } } } : undefined,
@@ -21944,6 +21953,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Sync and your devices", "Connect them, add one, or seal your sync", "gmSyncOpen", "sync seal sealed sealing encrypt connect pair phone ipad laptop tablet second device same everywhere cloud private");
       act("Bring my life here", "Open the file from your old phone", "gmMoveIn", "new phone receive import transfer move data device");
       act("Restore from a backup", "Pick a copy from your OneDrive", "gmMsRestore", "lost stolen broken phone recover recovery get back data restore onedrive deleted");
+      act("My emergency page", "Every code you must keep: where it is, and does it work", "gmWaysOpen", "emergency codes recovery backup lost phone stolen locked out key password safe locker print");
       act("Backup phrase", "The words that open your backups on a new phone", "gmBkShow", "password key code backup phrase recovery");
       act("Log a spend", "Amount, kind, done", "gmSpendQuick", "expense spent spending paid bought money cost record");
       act("Rest and sounds", "Rain, sea or a fan to sleep or focus, and a spoken body scan", "gmRest", "white noise sleep sound rain sea fan yoga nidra nsdr body scan relax calm anxiety grounding meditation neend");

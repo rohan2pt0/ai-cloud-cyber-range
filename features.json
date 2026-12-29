@@ -1258,6 +1258,22 @@
    "shows": "at your own front door: PDF tools, then More PDF tools"
   },
   {
+   "id": "emergency-page",
+   "group": "Your own tools",
+   "icon": "key",
+   "name": "My emergency page: every code you must keep, and does it work",
+   "added": "2026-12-29",
+   "what": "One page that knows which recovery codes exist, where you keep each, and when you last proved it by typing it back from your copy. It prints for your papers and never holds a code.",
+   "command": "lifeos",
+   "doc": "specs/phone-systems.md",
+   "open": {
+    "cmd": "./securax open",
+    "path": "/scan.html"
+   },
+   "outcome": "A lost phone is an inconvenience, not a locked-out life: every way back is known to work before you need it.",
+   "shows": "in the Life OS: Find, then My emergency page"
+  },
+  {
    "id": "share-safely",
    "group": "Your own tools",
    "icon": "key",

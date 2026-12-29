@@ -1305,6 +1305,22 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/securax/140-YOUR-OWN-FRONT-DOOR/"
   },
   {
+   "id": "emergency-page",
+   "group": "Your own tools",
+   "icon": "key",
+   "name": "My emergency page: every code you must keep, and does it work",
+   "what": "One page that knows which recovery codes exist, where you keep each, and when you last proved it by typing it back from your copy. It prints for your papers and never holds a code.",
+   "cmd": "./securax open",
+   "path": "/scan.html",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-29",
+   "outcome": "A lost phone is an inconvenience, not a locked-out life: every way back is known to work before you need it.",
+   "shows": "in the Life OS: Find, then My emergency page",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/specs/phone-systems/"
+  },
+  {
    "id": "share-safely",
    "group": "Your own tools",
    "icon": "key",
