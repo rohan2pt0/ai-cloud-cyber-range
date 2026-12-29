@@ -1,5 +1,5 @@
 // The atelier (owner 2026-12-29: "people from the designing or fashion industry would love it"). Pure: the colours, the cloths, the patterns, and the taste that puts them together.
-export const MODELS = { w: ["w8", "w7", "w1", "w4", "w9", "w2"], m: ["m9", "m10", "m6", "m3", "m2", "m7"] };
+export const MODELS = { w: ["w8", "w7", "w1", "w4"], m: ["m9", "m10", "m6", "m2"] };
 export const PIECE = { outer: "Outer", inner: "Inner", top: "Top", legs: "Legs", feet: "Shoes" };
 // cloth: how rough, how much soft sheen, how metallic, and its weave (0 none, 1 plain, 2 twill)
 export const CLOTHS = [["Wool", [0.9, 0.45, 0, 1]], ["Linen", [0.93, 0.12, 0, 1]], ["Silk", [0.34, 0.8, 0, 0]], ["Velvet", [0.96, 2, 0, 0]], ["Leather", [0.4, 0, 0, 0]], ["Denim", [0.88, 0.1, 0, 2]], ["Metal thread", [0.3, 0, 0.88, 0]]];

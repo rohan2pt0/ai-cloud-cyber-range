@@ -1322,6 +1322,22 @@
    "shows": "My SecuRAX: Find, then Your council, The hard talk, or You, at eighty"
   },
   {
+   "id": "the-atelier",
+   "group": "Your own tools",
+   "icon": "book",
+   "name": "The atelier: dress someone in your own colours and cloth",
+   "added": "2026-12-29",
+   "what": "A real-looking person walks into a lit studio, and what they wear changes under your finger: ten palettes from nature and craft or any colour, seven cloths from linen to metal thread, nine patterns, or a photograph of your own fabric. Surprise me puts a whole look together by a stylist's rules, they walk it for you to music made on the device, and the picture is kept with its colours by number. The photograph never leaves the device.",
+   "command": "lifeos",
+   "doc": "specs/presence.md",
+   "open": {
+    "cmd": "./securax open",
+    "path": "/presence.html#atelier"
+   },
+   "outcome": "A cloth or a colour is seen on a walking person before anything is cut or bought.",
+   "shows": "My SecuRAX: Find, then The atelier"
+  },
+  {
    "id": "living-globe",
    "group": "Your own tools",
    "icon": "book",

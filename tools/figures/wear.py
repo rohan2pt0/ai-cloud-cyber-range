@@ -74,6 +74,12 @@ def pieces(folder: pathlib.Path, name: str) -> tuple[str, dict]:
             skin |= m
     feet = used & ~skin & is_foot
     legs = used & ~skin & ~feet & is_leg
+    trunk = used & ~skin & ~feet & ~legs
+    main = np.median(np.concatenate([lum[..., None] / 255, chroma * 4], -1)[trunk], 0)
+    for i in range(1, count + 1):                                                            # a long cardigan's front hangs over the legs: what is made of the coat's cloth is the coat
+        m = (lab_ == i) & legs
+        if m.any() and np.mean(A["leg"][m]) < 0.86 and np.abs(np.median(np.concatenate([lum[..., None] / 255, chroma * 4], -1)[m], 0) - main).max() < 0.12:
+            legs = legs & ~m
     top = used & ~skin & ~feet & ~legs
     lab = np.concatenate([lum[..., None] / 255 * 1.4, (chroma - 1 / 3) * 5.5], -1)
     lab = np.stack([np.asarray(Image.fromarray(lab[..., i].astype(np.float32)).filter(ImageFilter.MedianFilter(7))) for i in range(4)], -1)

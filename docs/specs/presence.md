@@ -1,7 +1,7 @@
 # Presence: what it teaches, why in this order, and what it refuses to say
 
 <!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
-> **Status: 🟢 Built.** Slice 1 built: twelve skills in the order of evidence, twenty hard moments, a voice mirror and the lock (test_presence); Face the room (test_room, test_room_people); Your council, the hard talk and you at eighty with the machine's own voice (test_people, test_voice), tried with a real AI. Tried on recorded and made-up sound, not yet on people's own phones and rooms. [What the lights mean](../index.md#the-status-lights)
+> **Status: 🟢 Built.** Slice 1 built: twelve skills in the order of evidence, twenty hard moments, a voice mirror and the lock (test_presence); Face the room (test_room, test_room_people); Your council, the hard talk and you at eighty with the machine's own voice (test_people, test_voice), tried with a real AI; the atelier (test_atelier). Tried on recorded and made-up sound, not yet on people's own phones and rooms. [What the lights mean](../index.md#the-status-lights)
 <!-- status:end -->
 
 Owner, 2026-12-29: how a person looks, speaks, walks, dresses, eats, writes and answers decides much of a career, and the places that teach it are closed to most
@@ -84,3 +84,14 @@ Words of self-harm stop the scene and name real people to call. Without an AI th
 **The voice.** `apps/voice` is Kokoro-82M (Apache-2.0) on your own machine's processor: about 3.5 seconds of work for 9 seconds of speech on two cores (measured
 2026-12-29). It keeps nothing, has no way out to the internet, and answers its own pages only. `./securax voice on|off|status`; behind your own front door it starts by
 itself on a machine with 6 GB of memory or more.
+
+## The atelier
+
+A person walks into a studio and you dress them (`presence.html#atelier`; Find, then The atelier). Touch a piece, or choose it by name, and change its colour, its cloth
+or its pattern, or put a photograph of your own fabric on it. The photograph is read, shrunk and worn on the device; it is never sent or kept.
+
+- **What is real.** The folds are the real garment's; the cloth is an approximation by light: how rough, how much soft sheen, how metallic, and its weave. It shows a
+  colour and a pattern on a moving person. It does not show how a cloth falls, stretches or fits, and a screen's colour is not a dye lot.
+- **The taste.** Surprise me follows rules: one palette, at most one pattern, at most one shiny cloth, and pieces that meet are never the same depth.
+- **The pieces** are cut from each model's own pattern pieces by `tools/figures/wear.py`; eight of the models separate cleanly enough and only those are offered.
+- **The walk** has no recorded movement in it: the standing foot stays where it is and the body is carried over it, so nothing slides.

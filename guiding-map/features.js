@@ -1369,6 +1369,22 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/specs/presence/"
   },
   {
+   "id": "the-atelier",
+   "group": "Your own tools",
+   "icon": "book",
+   "name": "The atelier: dress someone in your own colours and cloth",
+   "what": "A real-looking person walks into a lit studio, and what they wear changes under your finger: ten palettes from nature and craft or any colour, seven cloths from linen to metal thread, nine patterns, or a photograph of your own fabric. Surprise me puts a whole look together by a stylist's rules, they walk it for you to music made on the device, and the picture is kept with its colours by number. The photograph never leaves the device.",
+   "cmd": "./securax open",
+   "path": "/presence.html#atelier",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-29",
+   "outcome": "A cloth or a colour is seen on a walking person before anything is cut or bought.",
+   "shows": "My SecuRAX: Find, then The atelier",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/specs/presence/"
+  },
+  {
    "id": "living-globe",
    "group": "Your own tools",
    "icon": "book",
