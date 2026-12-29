@@ -1,9 +1,9 @@
 # The voice of this machine: Kokoro-82M on its own processor. Non-root, writes nothing, and runs with no way out to the internet.
-FROM python:3.13-slim AS build
+FROM python:3.15-slim AS build
 COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
-FROM python:3.13-slim
+FROM python:3.15-slim
 LABEL org.opencontainers.image.source="https://github.com/rohan2pt0/ai-cloud-cyber-range" \
       org.opencontainers.image.description="SecuRAX voice (words in, speech and lip shapes out; keeps nothing)"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 LANG=C.UTF-8 VOICE_MODELS=/models HOME=/tmp
