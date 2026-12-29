@@ -7,7 +7,7 @@
 import { ACESFilmicToneMapping, Box3, CanvasTexture, DirectionalLight, Group, HemisphereLight, Mesh, MeshBasicMaterial, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Quaternion, Raycaster, RingGeometry, Scene, ShadowMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { load as figure } from "../anatomy/figure.js";
-import { person } from "../anatomy/person.js";
+import { person, today } from "../anatomy/person.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 const SIDE = new Vector3(1, 0, 0), KEEP = 3;
@@ -47,7 +47,7 @@ window.SXView3D = function (canvas, tier) {
       const loader = new GLTFLoader();
       // The published page's policy lets a picture made in memory be shown, not fetched, so any picture in a file is read as an ordinary one (2026-12-26).
       loader.register(p => { p.textureLoader = new TextureLoader(p.options.manager); return { name: "skin" }; });
-      return (kind === "person" ? person : figure)(loader, url.replace(/[^/]*$/, kind + ".glb"));
+      return (kind === "person" ? person : figure)(loader, url.replace(/[^/]*$/, kind + ".glb"), kind === "person" ? today() : undefined);
     })(); men[kind].catch(() => { men[kind] = null; });
     const f = await men[kind]; if (gone) { f.drop(); return null; } f.kind = kind;
     const was = now, m = { id, f, root: f.root, mix: f.mix, bones: f.bones, base: new Map(), end: 0 };

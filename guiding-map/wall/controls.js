@@ -3,12 +3,12 @@
 import { find, shard, within } from "./core.js";
 const el = (tag, cls, text, on) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (tag === "button") { e.type = "button"; e.onclick = on; } return e; };
 const got = {}, load = (u, how) => (got[u] = got[u] || fetch(u).then(r => { if (!r.ok) throw new Error(u); return r[how](); }).catch(e => { delete got[u]; throw e; }));
-export function controls(box, send, { wand = false } = {}) {
+export function controls(box, send, { wand = false, sound = null } = {}) {
   const hits = el("div", "hits"), wrap = el("div", "find"), i = el("input"), chips = el("div", "chips"); hits.hidden = true; i.type = "search"; i.placeholder = "Fly to a town or village"; i.setAttribute("aria-label", "Fly to a town or village"); i.autocomplete = "off"; i.enterKeyHint = "go"; let turn = 0;
   const pick = p => { hits.hidden = true; i.value = ""; i.blur(); send({ t: "go", lat: p.lat, lon: p.lon, n: p.n, in: within(p, navigator.language), tz: p.tz }); };
   const look = async () => { const q = i.value, me = ++turn; if (q.trim().length < 2) { hits.hidden = true; return []; } let l; try { const [t, n] = await Promise.all([load("places/" + shard(q) + ".txt", "text"), load("places/names.json", "json")]); l = find(t, n, q); } catch (e) { l = null; } if (me !== turn) return []; hits.hidden = false; hits.replaceChildren(...(l && l.length ? l.map(p => { const b = el("button", "", p.n, () => pick(p)); b.append(el("small", "", within(p, navigator.language))); return b; }) : [el("p", "", l ? "Not on the list, which holds places of a thousand people or more. Try the nearest town." : "The list of places did not arrive. Try again when you are connected.")])); return l || []; };
   i.oninput = look; i.onkeydown = async e => { if (e.key === "Enter") { e.preventDefault(); const l = await look(); if (l[0]) pick(l[0]); } }; wrap.append(i);
-  [["wander", "Wander"], ["station", "Space station"], ["quake", "Earthquakes"]].forEach(([v, t]) => chips.append(el("button", "chip", t, () => send({ t: "show", v })))); const parts = [hits, wrap, chips];
+  [["wander", "Wander"], ["station", "Space station"], ["quake", "Earthquakes"]].forEach(([v, t]) => chips.append(el("button", "chip", t, () => send({ t: "show", v })))); const s = el("button", "chip", "Sound", () => { if (wand) return send({ t: "show", v: "sound" }); s.setAttribute("aria-pressed", String(sound())); }); if (!wand) s.setAttribute("aria-pressed", "false"); if (wand || sound) chips.append(s); const parts = [hits, wrap, chips];
   if (wand) parts.unshift(pad(send), (() => { const z = el("div", "zoom"); z.append(el("button", "chip", "Farther", () => send({ t: "zoom", k: 2.4 })), el("button", "chip", "Nearer", () => send({ t: "zoom", k: 0.42 }))); return z; })());
   box.replaceChildren(...parts);
 }

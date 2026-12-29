@@ -45,8 +45,13 @@ phones and rooms are still to be tried.
 ## Face the room
 
 A hard meeting before the real one, open to everyone, lock or no lock (`presence.html#room`; Find, then Face the room). The first room is the board on the
-morning after a breach: three people of light, five questions, and two of them break in while you speak. After each answer: one thing to change, what a strong
+morning after a breach: three people, five questions, and two of them break in while you speak. After each answer: one thing to change, what a strong
 answer holds, and one good way to say it.
+
+Nobody faces the same room twice: a boardroom of eleven people or a design studio of ten (your choice, at the door), four rooms and four voices are drawn anew each time you walk in (`presence/cast.js`), and nobody from the meeting before
+comes back. The faces are Microsoft Rocketbox (MIT), the rooms are photographs from Poly Haven (CC0), and every line was spoken once by an open voice model
+(Kokoro, Apache-2.0) and shipped with its own lip track, so nothing is fetched from a voice service. Music written on the device (`wall/score.js`) opens the
+meeting, drops under a voice and is silent while you have the floor. One button ends all sound.
 
 Two more meetings are the cyber range's own crises, the ransom note and the missing money. They come from the range's one story file
 (`governance/wargames.json`, through `tools/stories_to_rooms.py`), and the range offers them when a crisis there is over.
