@@ -13189,6 +13189,19 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     transfer: "T3", delete: "T3", share: "T3", submit: "T3", sign: "T3", trade: "T3",
     will: "T4", property: "T4", nomination: "T4", vote: "T4"
   };
+  var TKT_PURPOSES = (function () {
+    var rows = [
+      ["money-plan", "Money plan"], ["bills", "Bills"], ["health-booking", "Health booking"], ["travel", "Travel"],
+      ["papers", "Papers"], ["learning", "Learning"], ["family", "Family"], ["other", "Something else"]
+    ];
+    return Object.freeze(rows.map(function (r) {
+      var o = { code: r[0] };
+      Object.defineProperty(o, "label", { enumerable: true, get: function () { return tkcT(r[1]); } });
+      return Object.freeze(o);
+    }));
+  })();
+  var TKT_PURPOSE_CODES = {};
+  TKT_PURPOSES.forEach(function (p) { TKT_PURPOSE_CODES[p.code] = true; });
   var TKT_FIELDS = {
     read: ["type", "target"], view: ["type", "target"], list: ["type", "target"], search: ["type", "query"],
     summarize: ["type", "target"], summary: ["type", "target"],
@@ -13409,7 +13422,16 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var tier = TKT_TIER[type];
     if (tier === "T4") return "deny";
     var allowed = TKT_FIELDS[type], keys = Object.keys(action);
-    for (var i = 0; i < keys.length; i++) if (allowed.indexOf(keys[i]) < 0) return "deny";
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (allowed.indexOf(k) < 0 && k !== "model" && k !== "purpose") return "deny";
+    }
+    if (action.purpose !== undefined && action.purpose !== ticket.purpose) return "deny";
+    if (Object.prototype.hasOwnProperty.call(ticket, "models")) {
+      if (!Array.isArray(ticket.models)) return "deny";
+      if (typeof action.model !== "string" || !action.model) return "deny";
+      if (ticket.models.length && ticket.models.indexOf(action.model) < 0) return "deny";
+    }
     if (tier === "T0" || tier === "T1") return "allow";
     if (tier === "T3") return tktStepTake(ticket, action);
     var sc = ticket.scopes && ticket.scopes.payments;
@@ -13445,6 +13467,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var b = { purpose: String(t.purpose == null ? "" : t.purpose),
       scopes: t.scopes && typeof t.scopes === "object" ? t.scopes : {},
       expiry: t.expiry == null ? "" : String(t.expiry) };
+    if (Object.prototype.hasOwnProperty.call(t, "models")) b.models = t.models;
     if (Object.prototype.hasOwnProperty.call(t, "payees")) b.payees = t.payees;
     if (Object.prototype.hasOwnProperty.call(t, "used")) b.used = t.used;      // signed too: a reset counter must not verify
     return b;
@@ -13452,6 +13475,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmTicket = {
     T2_MAX_INR: TKT_T2_MAX_INR,
     TIER: TKT_TIER,
+    PURPOSES: TKT_PURPOSES,
     tier: function (action) {
       var t = typeof action === "string" ? action : (action && action.type);
       return Object.prototype.hasOwnProperty.call(TKT_TIER, t) ? TKT_TIER[t] : "T4";
@@ -13460,8 +13484,21 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       input = input && typeof input === "object" ? input : {};
       var expMs = tktTime(input.expiry);
       var exp = isFinite(expMs) ? new Date(expMs).toISOString() : "";
+      var purpose = String(input.purpose == null ? "" : input.purpose);
+      if (/^[a-z][a-z0-9-]*$/.test(purpose) && !Object.prototype.hasOwnProperty.call(TKT_PURPOSE_CODES, purpose)) {
+        throw new Error("unknown ticket purpose: " + purpose);
+      }
+      var models;
+      if (input.models !== undefined) {
+        if (!Array.isArray(input.models)) throw new Error("ticket models must be a list");
+        models = input.models.map(function (m) {
+          if (typeof m !== "string" || !m || m.trim() !== m) throw new Error("ticket model must be a non-empty name");
+          return m;
+        });
+      }
       var scopes = input.scopes && typeof input.scopes === "object" ? tktNorm(input.scopes) : {};
-      var ticket = { purpose: String(input.purpose == null ? "" : input.purpose), scopes: scopes, expiry: exp };
+      var ticket = { purpose: purpose, scopes: scopes, expiry: exp };
+      if (models !== undefined) ticket.models = models;
       if (input.payees !== undefined) {
         ticket.payees = Array.isArray(input.payees) ? input.payees.filter(function (x) { return typeof x === "string"; }) : [];
       }
