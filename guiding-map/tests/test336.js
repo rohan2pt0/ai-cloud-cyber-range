@@ -55,7 +55,7 @@ setTimeout(() => {
   if (ki >= 0) {
     const k = KPIs[ki]; S.vals[k.id] = k.goal; S.checked = {}; S.checked["k:" + k.id] = [0];
     w.goTab("all");
-    const card = [...d.querySelectorAll(".kc")].filter(c => (c.getAttribute("onclick") || "") === "openK(" + ki + ")")[0];
+    const card = [...d.querySelectorAll(".kc")].filter(c => (c.getAttribute("data-onclick") || "") === "openK(" + ki + ")")[0];
     const fill = card && card.querySelector(".pfill");
     ok("the pillar at 100% renders a full bar", !!fill && fill.style.width === "100%", fill ? fill.style.width : "no bar");
     ok("its plan steps show as a separate small count", !!card && new RegExp("Plan steps: 1 of " + k.steps.length + " ticked").test(card.textContent), card && card.textContent);

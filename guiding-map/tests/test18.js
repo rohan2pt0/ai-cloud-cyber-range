@@ -68,7 +68,7 @@ setTimeout(()=>{
   ok("no children: add one right here", !!d.getElementById("gmKidN"));
   d.getElementById("gmKidN").value="Aarav"; d.getElementById("gmKidD").value="2021-06-14"; w.gmKidAdd();
   ok("the child's plan appears with this quarter's three actions and the education SIP", txt().includes("Aarav") && txt().includes("This quarter") && /Education fund: about .* a month/.test(txt()), txt().slice(0,300));
-  const tick=d.querySelector("[onclick^='gmKidTick']"); tick.click();
+  const tick=d.querySelector("[data-onclick^='gmKidTick']"); tick.click();
   ok("an action can be ticked", Object.keys(JSON.parse(w.localStorage.getItem("gm_kid_done"))).length===1);
   // integrations are honest
   w.goTab("growth");

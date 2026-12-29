@@ -43,7 +43,7 @@ setTimeout(() => {
     const head = card && card.querySelector(".sys-prog b"), ct = card ? card.textContent : "";
     ok("the biggest gap is the larger personal gap (yours)", !!head && /^Your life cover is/.test(head.textContent) && rupees(head.textContent) === YOU, head && head.textContent);
     ok("never the household's cover against one person's need", !/covered of/.test(ct) && !/4\.94|4,94,00,000/.test(ct), ct.slice(0, 200));
-    ok("one action, a data-gm button", card && card.querySelectorAll("button").length === 1 && card.querySelector("button").getAttribute("data-gm") === "gmNavGo" && !card.querySelector("[onclick]"));
+    ok("one action, a data-gm button", card && card.querySelectorAll("button").length === 1 && card.querySelector("button").getAttribute("data-gm") === "gmNavGo" && !card.querySelector("[data-onclick]"));
     // 2. a partner's policy counts for the partner
     const wb = dB.window, cb = mapCard(wb), wb2 = cb ? [...cb.querySelectorAll(".gm-pl-who")] : [];
     const L = wb.gmLifeCover(wb.P), me = L.find((x) => x.key === "me"), pt = L.find((x) => x.key === "partner");

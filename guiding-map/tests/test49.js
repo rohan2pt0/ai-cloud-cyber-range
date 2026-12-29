@@ -29,7 +29,7 @@ setTimeout(() => {
   ok("Commit: the deadline has an aria-label", dl && (dl.getAttribute("aria-label") || "").trim() === "Deadline", dl && dl.getAttribute("aria-label"));
   // Life Map: the monthly take-home field has its visible label as its name
   w.goTab("life");
-  const minc = [...sec().querySelectorAll("input")].filter(i => (i.getAttribute("onchange") || "").includes("gmLifeSet('minc'"));
+  const minc = [...sec().querySelectorAll("input")].filter(i => (i.getAttribute("data-onchange") || "").includes("gmLifeSet('minc'"));
   const mincLine = [...sec().querySelectorAll(".gm-fromp")].find(x => /Monthly take-home/.test(x.textContent));
   ok("Life Map: with a profile, the take-home is a line with an accessible change link (no unlabelled input)",
     minc.every(i => (i.getAttribute("aria-label") || "").trim()) && !!mincLine && /change/.test((mincLine.querySelector("a") || {}).textContent || ""),

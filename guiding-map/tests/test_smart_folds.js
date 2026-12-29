@@ -134,7 +134,7 @@ const finish = (A) => { for (let i = 0; i < 3; i++) if (tile(A, i).getAttribute(
     add = A.q("details.gm-kid-add");
     ok("saved: folded, saying who", !add.open && /Added: Fakekid/.test(add.querySelector("summary").textContent), add.querySelector("summary").textContent);
     ok("…and the child's plan is there", /Fakekid/.test(A.q(".kid-stage").textContent));
-    const ticks = () => A.d.querySelectorAll('#sections .kid-stage [onclick^="gmKidTick"]');
+    const ticks = () => A.d.querySelectorAll('#sections .kid-stage [data-onclick^="gmKidTick"]');
     for (let i = 0; i < 3; i++) A.click(ticks()[i]);
     const kf = () => A.q('.kid-stage details[data-fold^="kid:"]');
     ok("all three ticked: seen", !!kf() && kf().open);
@@ -145,7 +145,7 @@ const finish = (A) => { for (let i = 0; i < 3; i++) if (tile(A, i).getAttribute(
     // ── a finished layer on the Stack, and a new day ──
     A = await app(); A.go("stack");
     const L0 = () => [...A.d.querySelectorAll("#sections details.road-col")].find((x) => /L0 ·/.test(x.querySelector("summary").textContent));
-    const open0 = () => [...L0().querySelectorAll('[onclick^="gmStackTg"]')];
+    const open0 = () => [...L0().querySelectorAll('[data-onclick^="gmStackTg"]')];
     for (let i = 0; i < 40; i++) { const el = open0().find((x) => /\u2610/.test(x.textContent)); if (!el) break; A.click(el); }
     ok("the last tick of a layer: the layer stays to be seen", L0().open && /Done/.test(L0().querySelector("summary").textContent));
     ok("…then folds", await until(() => !L0().open));
@@ -159,12 +159,12 @@ const finish = (A) => { for (let i = 0; i < 3; i++) if (tile(A, i).getAttribute(
 
     // ── Commit: a contract signed ──
     A = await app(); A.go("commit");
-    A.click(A.q('[onclick="addCommit()"]'));
+    A.click(A.q('[data-onclick="addCommit()"]'));
     ok("an empty contract: the form stays", !!A.q("#c_goal") && !A.q("details.gm-fold-form"));
     A.type("c_goal", "Fake goal by March"); A.type("c_stake", "100");
     A.w.renderAll();
     ok("typed words survive a redraw on another screen too", A.d.getElementById("c_goal").value === "Fake goal by March" && A.d.getElementById("c_stake").value === "100");
-    A.click(A.q('[onclick="addCommit()"]'));
+    A.click(A.q('[data-onclick="addCommit()"]'));
     f = A.q("details.gm-fold-form");
     ok("signed: one line saying what", !!f && !f.open && /Signed: Fake goal by March/.test(f.querySelector("summary").textContent));
     ok("…the contract is listed and the fields are empty", /Fake goal by March/.test(A.q(".cmt-card").textContent) && A.d.getElementById("c_goal").value === "");
@@ -184,7 +184,7 @@ const finish = (A) => { for (let i = 0; i < 3; i++) if (tile(A, i).getAttribute(
     ok("the monthly review saved: one line", !!f && !f.open && /Saved: this month/.test(f.querySelector("summary").textContent));
     A = await app(); A.go("career");
     const plan = () => A.q(".gm-car-plan");
-    const todo = () => [...plan().querySelectorAll('[onclick^="gmCarDone"][aria-pressed="false"]')];
+    const todo = () => [...plan().querySelectorAll('[data-onclick^="gmCarDone"][aria-pressed="false"]')];
     for (let i = 0; i < 40 && todo().length; i++) A.click(todo()[0]);
     f = A.q('details[data-fold="car-plan"]');
     ok("the career plan all ticked: seen, then one line", !!f && f.open && await until(() => !A.q('details[data-fold="car-plan"]').open));

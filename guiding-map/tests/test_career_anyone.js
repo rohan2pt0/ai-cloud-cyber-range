@@ -57,7 +57,7 @@ setTimeout(() => {
       const lad = s.querySelector(".gm-car-ladder"), t = lad ? lad.textContent : "";
       ok(x.id + ": a path now, next step, after that", /Now/.test(t) && /Next step/.test(t) && /After that/.test(t) && !/Question \d of 3/.test(t), t.slice(0, 200));
       ok(x.id + ": in their own words", t.includes(x.now) && (x.next ? t.includes(x.next) : /Look around before choosing/.test(t)), t.slice(0, 200));
-      ok(x.id + ": three proofs for each step ahead", lad.querySelectorAll("[onclick^=\"gmCarGap\"]").length === 6);
+      ok(x.id + ": three proofs for each step ahead", lad.querySelectorAll("[data-onclick^=\"gmCarGap\"]").length === 6);
       ok(x.id + ": no pay band or age set for them", !/past this age|by \d\d\b|\d+-\d+ ?(L|k)\b/.test(t));
       PEOPLE.forEach((o, j) => { if (j !== i) ok(x.id + ": does not see " + o.id + "'s goal", !s.textContent.includes(o.now) && !(o.next && s.textContent.includes(o.next))); });
       const all = text(w);

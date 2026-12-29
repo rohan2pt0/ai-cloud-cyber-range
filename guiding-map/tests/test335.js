@@ -19,7 +19,7 @@ const shown = (el, root) => { for (let c = el, p = el.parentElement; p && p !== 
 const closedAround = (el, root) => { let n = 0; for (let c = el, p = el.parentElement; p && p !== root; c = p, p = p.parentElement) if (p.tagName === "DETAILS" && !p.open && !(c.tagName === "SUMMARY" && c.parentElement === p)) n++; return n; };
 const norm = (t) => String(t).replace(/[^A-Za-z0-9 ]/g, "").replace(/\s+/g, " ");   // the glossary marks a term with a "?"
 const acts = (el) => { const s = []; if (el.getAttribute("data-gm")) s.push(el.getAttribute("data-gm"));
-  ["onclick", "onchange", "oninput"].forEach(a => { const v = el.getAttribute(a); if (v) (v.match(/[A-Za-z_$][\w$]*(?=\s*\()/g) || []).forEach(x => s.push(x)); }); return s; };
+  ["data-onclick", "data-onchange", "data-oninput"].forEach(a => { const v = el.getAttribute(a); if (v) (v.match(/[A-Za-z_$][\w$]*(?=\s*\()/g) || []).forEach(x => s.push(x)); }); return s; };
 setTimeout(() => {
   const w = dom.window, d = w.document, sec = () => d.querySelector("#sections .section.active");
   w.goTab("stack");
@@ -60,7 +60,7 @@ setTimeout(() => {
   ok("no layer codes on the default view", !/\bL[0-4]\b/.test(leaf), leaf.slice(0, 200));
   // 5. nothing lost: every action from before is in the page, at most one closed fold deep (two taps)
   const reach = {};
-  [...s.querySelectorAll("[data-gm],[onclick],[onchange],[oninput]")].forEach(el => { if (closedAround(el, s) <= 1) acts(el).forEach(a => { reach[a] = 1; }); });
+  [...s.querySelectorAll("[data-gm],[data-onclick],[data-onchange],[data-oninput]")].forEach(el => { if (closedAround(el, s) <= 1) acts(el).forEach(a => { reach[a] = 1; }); });
   const missing = BEFORE.filter(x => !reach[x]);
   ok("every action from before is still reachable within two taps (" + BEFORE.length + ")", missing.length === 0, missing.join(" "));
   // 6. the primary ticks the step, and the next step takes the card

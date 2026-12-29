@@ -42,7 +42,7 @@ def _lifeos(pg, scheme: str) -> dict:
         pg.wait_for_timeout(300)
     r = {"theme": pg.evaluate("document.documentElement.getAttribute('data-theme')") == scheme,
          "today": pg.evaluate("(document.querySelector('#sections')||{innerText:''}).innerText.length > 50")}
-    pg.locator("[onclick=\"gmNavMore()\"]").first.click()   # a real tap on an inline handler: the path a policy would break
+    pg.locator("[data-gm=\"gmNavMore\"]").first.click()   # a real tap
     pg.wait_for_timeout(500)
     r["menu"] = pg.evaluate("(()=>{const s=document.getElementById('gmMoreSheet');return !!s&&s.getBoundingClientRect().height>0})()")
     pg.keyboard.press("Escape")
@@ -50,7 +50,7 @@ def _lifeos(pg, scheme: str) -> dict:
     pg.wait_for_timeout(500)
     try:
         with pg.expect_download(timeout=5000) as d:
-            pg.locator("button[onclick*='gmExportNow']:visible").first.click(timeout=5000)
+            pg.locator("[data-onclick*='gmExportNow']:visible").first.click(timeout=5000)
         r["backup"] = d.value.suggested_filename.endswith(".json")
     except Exception:   # noqa: BLE001  (a missing button or no download is the failure being reported)
         r["backup"] = False
@@ -76,7 +76,7 @@ def run(root: pathlib.Path) -> dict:
                           else (errs.append(m.text[:200]) if m.type == "error" and not any(n in m.text for n in NOISE) else None))
                     pg.goto(base + page)
                     pg.wait_for_timeout(2500)
-                    r = {"meta": pg.evaluate("document.querySelectorAll('meta[http-equiv=\"Content-Security-Policy\"]').length") == 1}
+                    r = {"meta": pg.evaluate("document.querySelectorAll('meta[http-equiv=\"Content-Security-Policy\"]').length") >= 1}   # a kit adds a second, stricter one itself
                     if page == "app/index.html":
                         r.update(_lifeos(pg, scheme))
                     r["violations"], r["errors"] = list(csp), list(errs)

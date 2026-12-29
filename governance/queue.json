@@ -4629,8 +4629,8 @@
       "ask": "Make the Life OS's script policy strict: move its inline event handlers (473 today, many built at run time) and the one new Function in the focus search to listeners, then drop 'unsafe-inline' and 'unsafe-eval' from its policy",
       "added": "2026-12-03",
       "due": "2026-12-24",
-      "state": "open",
-      "next": "Measured 2026-12-29: 325 inline handlers, 285 of one simple shape. Plan: a build step turns them into data attributes read by one listener with a fixed table of allowed actions, 40 by hand, then the strict policy. It touches 85 lines in 61 existing tests that name the old attributes, so it waits for the owner's yes",
+      "state": "done",
+      "next": "Done 2026-12-29: every inline handler is now data read by guiding-map/shared/do.js, new Function is gone, and build.js stamps a script policy of hashes only; tests/test_no_inline_code.js, tools/tests/test_pages_csp.py and tools/pages_csp_browser.py hold it",
       "gate": "security"
     },
     {

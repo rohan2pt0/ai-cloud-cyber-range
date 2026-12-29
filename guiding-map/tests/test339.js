@@ -22,8 +22,8 @@ const boot = (prof, life, exF) => new JSDOM(html, { runScripts: "dangerously", p
   } });
 const dFull = boot(full), dMove = boot(empty, { ef: "3", nw: "12", inc: "18", age: "36" }), dEmpty = boot(empty), dEx = boot(empty, { ef: "4" }, { ef: 1 });
 const G = (w, k) => JSON.parse(w.localStorage.getItem(k) || "null");
-const asks = (sec, k) => [...sec.querySelectorAll("input")].filter((i) => (i.getAttribute("onchange") || "").includes("gmLifeSet('" + k + "'"));
-const numIn = (sec, k) => [...sec.querySelectorAll("details.gm-nums input")].find((i) => (i.getAttribute("onchange") || "").includes("gmNumSet('" + k + "'"));
+const asks = (sec, k) => [...sec.querySelectorAll("input")].filter((i) => (i.getAttribute("data-onchange") || "").includes("gmLifeSet('" + k + "'"));
+const numIn = (sec, k) => [...sec.querySelectorAll("details.gm-nums input")].find((i) => (i.getAttribute("data-onchange") || "").includes("gmNumSet('" + k + "'"));
 const lineOf = (sec, re) => [...sec.querySelectorAll(".gm-life-in .gm-fromp")].find((x) => re.test(x.textContent));
 setTimeout(() => {
   try {
@@ -32,9 +32,9 @@ setTimeout(() => {
     let sec = d.getElementById("sections");
     ok("the Life map has My numbers and Your numbers", !!sec.querySelector("details.gm-nums") && !!sec.querySelector("details.gm-life-in"));
     ["inc", "nw", "ef"].forEach((k) => ok("Your numbers asks no input for " + k, asks(sec, k).length === 0, asks(sec, k).length));
-    ok("My numbers is the one form: net worth and the emergency fund each asked once", sec.querySelectorAll("details.gm-nums input[onchange*=\"gmNumSet('nw'\"]").length === 1
-      && sec.querySelectorAll("details.gm-nums input[onchange*=\"gmNumSet('sav'\"]").length === 1);
-    ok("…and take-home, the base of income, once", sec.querySelectorAll("input[onchange*=\"gmNumSet('net'\"]").length === 1);
+    ok("My numbers is the one form: net worth and the emergency fund each asked once", sec.querySelectorAll("details.gm-nums input[data-onchange*=\"gmNumSet('nw'\"]").length === 1
+      && sec.querySelectorAll("details.gm-nums input[data-onchange*=\"gmNumSet('sav'\"]").length === 1);
+    ok("…and take-home, the base of income, once", sec.querySelectorAll("input[data-onchange*=\"gmNumSet('net'\"]").length === 1);
     // 2. the other place shows the profile's values with how fresh they are and one change action
     const days = Math.floor((Date.now() - +new Date(at3)) / DAY), when = days < 1 ? "updated today" : "updated " + days + (days === 1 ? " day" : " days") + " ago";
     const nwL = lineOf(sec, /Net worth/), efL = lineOf(sec, /Emergency fund/), incL = lineOf(sec, /Household annual income/);
@@ -45,7 +45,7 @@ setTimeout(() => {
       ok(n + " says how fresh it is", !!l && l.textContent.indexOf(when) > -1, l && l.textContent);
       ok(n + " has one change action", !!l && l.querySelectorAll("a, button").length === 1 && /change/.test(l.querySelector("a, button").textContent));
     });
-    ok("the change actions use data-gm, no inline onclick", !!nwL && nwL.querySelector("[data-gm=gmOpenNums]") && !nwL.querySelector("[onclick]")
+    ok("the change actions use data-gm, no inline onclick", !!nwL && nwL.querySelector("[data-gm=gmOpenNums]") && !nwL.querySelector("[data-onclick]")
       && !!efL && efL.querySelector("[data-gm=gmOpenNums]"));
     // one tap opens the one form, wherever it is folded
     sec.querySelectorAll("details").forEach((x) => { x.open = false; });

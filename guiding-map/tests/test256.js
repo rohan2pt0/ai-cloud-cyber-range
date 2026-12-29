@@ -15,11 +15,11 @@ setTimeout(() => {
   w.goTab("today"); w.gmMenu();
   const overlay = d.querySelector("#gmOverlay"), txt = overlay ? overlay.textContent : "";
   ok("the Menu opens", !!overlay && /Menu/.test(txt));
-  const rows = overlay ? [...overlay.querySelectorAll("[onclick]")] : [];
+  const rows = overlay ? [...overlay.querySelectorAll("[data-onclick]")] : [];
   const map = rows.find(r => /How SecuRAX is built/.test(r.textContent));
   const report = rows.find(r => /Report a problem/.test(r.textContent));
   ok("the map row is in the Menu", !!map);
-  ok("it opens map.html", !!map && /map\.html/.test(map.getAttribute("onclick")), map && map.getAttribute("onclick"));
+  ok("it opens map.html", !!map && /map\.html/.test(map.getAttribute("data-onclick")), map && map.getAttribute("data-onclick"));
   ok("it sits above Report a problem", !!map && !!report && (map.compareDocumentPosition(report) & 4) !== 0);
   console.log("test256 architecture map link: " + P + " passed, " + F + " failed"); e.forEach(x => console.log("  " + x));
   w.close(); process.exit(F ? 1 : 0);

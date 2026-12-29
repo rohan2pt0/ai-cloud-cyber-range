@@ -55,7 +55,7 @@ setTimeout(()=>{
  ok("ticking it removes it from Due now", !w.gmCareerDue(7).some(p=>p.id==="offer-paper"));
  // gap check toggles
  w.goTab("career"); w.gmCarGap("p-employed-1");
- ok("a proof tick saves", JSON.parse(w.localStorage.getItem("gm_career")).gaps["p-employed-1"]===true && !!d.querySelector('#sections [onclick*="p-employed-1"][aria-pressed="true"]'));
+ ok("a proof tick saves", JSON.parse(w.localStorage.getItem("gm_career")).gaps["p-employed-1"]===true && !!d.querySelector('#sections [data-onclick*="p-employed-1"][aria-pressed="true"]'));
  // add and remove an offer (remove asks first)
  w.gmCarAdd(); const n=JSON.parse(w.localStorage.getItem("gm_career")).offers.length;
  w.gmCarDel(n-1);

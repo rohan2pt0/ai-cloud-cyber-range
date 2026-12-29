@@ -23,7 +23,7 @@ setTimeout(() => {
   w.localStorage.removeItem("gm_threat_drills");
   w.goTab("money"); w.renderAll();
   const card = d.querySelector(".gm-mh");
-  const btn = (id) => card && [...card.querySelectorAll("button")].find(b => (b.getAttribute("onclick") || "").indexOf("gmWaveDo('" + id + "')") >= 0);
+  const btn = (id) => card && [...card.querySelectorAll("button")].find(b => (b.getAttribute("data-onclick") || "").indexOf("gmWaveDo('" + id + "')") >= 0);
 
   // 1. the two life waves' steps are buttons
   ok("the card has a button for the scam drill", !!btn("scams"), card ? card.textContent.slice(0, 120) : "missing");

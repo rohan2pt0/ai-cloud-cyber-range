@@ -13,10 +13,8 @@ us put one. For each page this module:
 What a meta policy cannot do: frame-ancestors, report-uri and sandbox are ignored in meta, so clickjacking protection
 waits for own-origin hosting with real headers (queue own-origin-hosting).
 
-The Life OS (app/index.html) is the one page on an interim policy: it still has hundreds of inline event handlers built
-at run time with values filled in, and one `new Function`, so no list of hashes can cover them. Its script-src keeps
-'unsafe-inline' until the handlers move to listeners (queue csp-lifeos-handlers); everything else in its policy is the
-same as the strict pages, and the test holds the handler count so it only goes down. Standard library only.
+Every page is strict. The Life OS was the last one: until 2026-12-29 it had 325 inline handlers and kept 'unsafe-inline'; what its
+buttons do is now plain text read by one listener (guiding-map/shared/do.js). Standard library only.
 """
 from __future__ import annotations
 
@@ -43,17 +41,11 @@ CONNECT_HOSTS = {
 CONNECT_OWN = ["https:", "wss:", "http://localhost:*", "http://127.0.0.1:*", "http://*.localhost:*",
                "ws://localhost:*", "ws://127.0.0.1:*", "ws://*.localhost:*"]
 
-# Pages that run a compiled part from our own files (the scanner's page finder). This allows WebAssembly only, never eval of text.
-WASM = {"app/scan.html"}
+# Pages that run a compiled part from our own files (the scanner's page finder, the reader of papers). This allows WebAssembly only, never eval of text.
+WASM = {"app/scan.html", "app/index.html"}
 
-# Pages that may not yet use a strict script-src, why, and the inline-handler ceiling the test holds (only goes down).
-INTERIM = {
-    "app/index.html": {
-        "why": "hundreds of inline handlers built at run time, and one new Function in the focus search",
-        "queue": "csp-lifeos-handlers",
-        "max_handlers": 333,
-    },
-}
+# Pages that may not yet use a strict script-src, why, and the inline-handler ceiling. Empty since 2026-12-29, and it stays empty (the test holds it).
+INTERIM: dict[str, dict] = {}
 
 _BLOCKS = re.compile(r"<!--.*?-->|<(script|style)\b((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>(.*?)</\1\s*>", re.S | re.I)   # a quoted ">" stays in the tag
 _HEAD = re.compile(r"<head(?:\s[^>]*)?>", re.I)

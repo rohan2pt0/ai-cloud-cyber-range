@@ -1346,7 +1346,7 @@
     // one tap on the sky (not on a control) says what it is doing
     document.addEventListener("click", function (e) {
       var t = e.target, s = t && t.closest && t.closest("[data-sx-sky],.sx-live"); if (!s || !s.__sxLive) return;
-      var it = t.closest("a,button,input,select,textarea,label,summary,details,[onclick],[role=button],[tabindex]");
+      var it = t.closest("a,button,input,select,textarea,label,summary,details,[onclick],[data-onclick],[role=button],[tabindex]");
       if (it && it !== s && s.contains(it)) return;
       API.tell(s);
     });

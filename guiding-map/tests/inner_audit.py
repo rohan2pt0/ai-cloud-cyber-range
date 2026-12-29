@@ -44,7 +44,7 @@ CHECK = r"""() => {
 OPEN = """k => { const o = document.querySelector('#gmOverlay'); if (o) o.remove(); document.body.style.overflow = ''; goTab(k);
   for (let d = 0; d < 4; d++) document.querySelectorAll('#sections details:not([open])').forEach(x => x.open = true); scrollTo(0, 0); }"""
 BUTTONS = """skip => [...document.querySelectorAll('#sections button')].map(e => [(e.innerText || e.getAttribute('aria-label') || '').trim(),
-  (e.getAttribute('data-gm') || '') + '|' + (e.getAttribute('onclick') || '').replace(/[\\d'"].*/, '')]).filter(b => b[0] && b[1] !== '|' && !new RegExp(skip, 'i').test(b[0]))"""
+  (e.getAttribute('data-gm') || '') + '|' + (e.getAttribute('data-onclick') || '').replace(/[\\d'"].*/, '')]).filter(b => b[0] && b[1] !== '|' && !new RegExp(skip, 'i').test(b[0]))"""
 PRESS = """([t, sig]) => { const e = [...document.querySelectorAll('#sections button')].find(e => (e.innerText || e.getAttribute('aria-label') || '').trim() === t); if (e) e.click(); return !!e; }"""
 
 

@@ -14,18 +14,18 @@ setTimeout(() => {
     // ordering below is checked with everything shown.
     w.gmNavMore(true);
     const simple = doc.getElementById("gmMoreSheet");
-    const doors = [...simple.querySelectorAll(".sh button[role=menuitem]")].map((b) => (b.getAttribute("onclick") || "").replace(/.*'(\w+)'.*/, "$1"));
+    const doors = [...simple.querySelectorAll(".sh button[role=menuitem]")].map((b) => (b.getAttribute("data-onclick") || "").replace(/.*'(\w+)'.*/, "$1"));
     ok(doors.slice(0, 3).join() === "life,breaks,wheel" && /Show everything/.test(simple.textContent), "simple: the three doors, in risk order, then Show everything: " + doors.join());
     // Calm and real (owner, 2026-11-14): one more door each week used; after two weeks the Shield and Deadlines join.
     w.localStorage.removeItem("gm_first_open"); w.localStorage.setItem("gm_first_seen", JSON.stringify(Date.now() - 15 * 24 * 60 * 60 * 1000));   // an earlier build's stamp still counts
     w.gmSimple(true); w.gmNavMore(true);
     const grown = doc.getElementById("gmMoreSheet");
-    const grownDoors = [...grown.querySelectorAll(".sh button[role=menuitem]")].map((b) => (b.getAttribute("onclick") || "").replace(/.*'(\w+)'.*/, "$1"));
+    const grownDoors = [...grown.querySelectorAll(".sh button[role=menuitem]")].map((b) => (b.getAttribute("data-onclick") || "").replace(/.*'(\w+)'.*/, "$1"));
     ok(grownDoors.slice(0, 5).join() === "life,breaks,wheel,risk,deadlines" && /Show everything/.test(grown.textContent), "simple, after two weeks: the next doors appear: " + grownDoors.join());
     w.localStorage.removeItem("gm_first_seen"); w.localStorage.removeItem("gm_first_open");
     w.gmSimple(false); w.gmNavMore(true);
     const sheet = doc.getElementById("gmMoreSheet");
-    const idOf = (b) => ((b.getAttribute("onclick") || "").match(/gmNavGo\('([a-z]+)'\)/) || [])[1];
+    const idOf = (b) => ((b.getAttribute("data-onclick") || "").match(/gmNavGo\('([a-z]+)'\)/) || [])[1];
     const first = Array.from(sheet.querySelectorAll(".sh > button")).map(idOf);
     const want = ["risk", "deadlines", "systems", "life", "breaks", "wheel"].filter((id) => w.TABS.some((t) => t[0] === id));
     ok(JSON.stringify(first) === JSON.stringify(want), "the vital few come first, in risk order: " + first.join(","));

@@ -15,10 +15,10 @@ setTimeout(() => {
     const card = [...d.querySelectorAll("#sections details")].find(x => /A few questions, once/.test((x.querySelector("summary") || {}).textContent || ""));
     if (!card) return null;
     const n = +/\((\d+)\)/.exec(card.querySelector("summary").textContent)[1];
-    const visible = [...card.querySelectorAll('button[onclick^="gmSysFact("]')].filter(b => {
+    const visible = [...card.querySelectorAll('button[data-onclick^="gmSysFact("]')].filter(b => {
       for (let el = b.parentElement; el && el !== card; el = el.parentElement) if (el.tagName === "DETAILS" && !el.open) return false;
       return true; });
-    const ids = [...new Set(visible.map(b => /gmSysFact\('([^']+)'/.exec(b.getAttribute("onclick"))[1]))];
+    const ids = [...new Set(visible.map(b => /gmSysFact\('([^']+)'/.exec(b.getAttribute("data-onclick"))[1]))];
     const later = [...card.querySelectorAll("details")].filter(x => /^Later/.test(x.querySelector("summary").textContent));
     return { n, ids, later };
   };

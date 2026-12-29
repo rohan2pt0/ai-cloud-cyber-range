@@ -87,7 +87,7 @@ setTimeout(() => {
     ok("the profile's 9-year-old daughter gets Sukanya", w.gmVitalNow().items.some((x) => x.key === "kid:kid daughter|sukanya"));
     ok("the profile's son gets no Sukanya", !w.gmVitalNow().items.some((x) => x.key === "kid:kid son|sukanya"));
     ok("the rest folds under Later (n), closed", card && !!card.querySelector("details.gm-vital-later:not([open])") && /Later \(\d+\)/.test(card.querySelector("details.gm-vital-later summary").textContent));
-    ok("three Done buttons in view, no inline handler", card && card.querySelectorAll(":scope > .gm-vital-i [data-gm='gmVitalDone']").length === 3 && !card.querySelector("[onclick]"));
+    ok("three Done buttons in view, no inline handler", card && card.querySelectorAll(":scope > .gm-vital-i [data-gm='gmVitalDone']").length === 3 && !card.querySelector("[data-onclick]"));
     ok("the yearly check can go in the calendar", card && !!card.querySelector("[data-gm='gmCalendar'][data-arg='vital']"));
     ok("the calendar registry has the permanent id vital-ids", w.gmCalendarRegistry().some((x) => x.id === "vital-ids" && x.group === "vital"));
     // 5b. the compact card on the calm Life tab, in plain sight (owner 2026-12-16: "put the vital IDs card on the Life tab")
