@@ -16712,7 +16712,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var OCR_SURE = 75, OCR_WRONG = 65;
   window.gmOcr = function (b, tick) {
     var row = function (c) { return window.GM_TONGUES.filter(function (t) { return t[0] === c; })[0]; }, mine = window.gmTongues(G("gm_read_lang", "")), best = { confidence: -1, text: "" }, done = {};
-    var read = function (T, f) { if (done[f]) return Promise.resolve(best); done[f] = 1; return T.recognize(b, f === "eng" ? f : f + "+eng", { workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr", logger: function (m) { if (tick && m && m.status === "recognizing text") tick(m.progress || 0); } }).then(function (r) { var d = r && r.data || {}; if (d.confidence > best.confidence) best = d; return best; }); };
+    var read = function (T, f) { if (done[f]) return Promise.resolve(best); done[f] = 1; return T.recognize(b, f === "eng" ? f : f + "+eng", { workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr", logger: function (m) { if (tick && m && m.status === "recognizing text") tick(m.progress || 0); } }).then(function (r) { var d = r && r.data || {}; if (typeof d.confidence !== "number") d = { text: d.text, confidence: String(d.text || "").trim() ? 100 : 0 }; if (d.confidence > best.confidence) best = d; return best; }); };
     return loadTesseract().then(function (T) {
       var first = row(mine.filter(function (c) { return row(c)[3]; })[0] || "en")[2], rest = mine.map(function (c) { return row(c)[2]; }).filter(function (f, i, a) { return f !== first && f !== "eng" && a.indexOf(f) === i; }).slice(0, 2);
       return read(T, first).then(function step(d) {
