@@ -6,9 +6,11 @@ RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 FROM python:3.13-slim
 LABEL org.opencontainers.image.source="https://github.com/rohan2pt0/ai-cloud-cyber-range" \
       org.opencontainers.image.description="SecuRAX voice (words in, speech and lip shapes out; keeps nothing)"
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 VOICE_MODELS=/models HOME=/tmp
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 LANG=C.UTF-8 VOICE_MODELS=/models HOME=/tmp
 # espeak-ng says how a word sounds; it is a program of its own (GPL-3.0), called as one, never part of our code
 RUN apt-get update && apt-get install -y --no-install-recommends espeak-ng && rm -rf /var/lib/apt/lists/*
+# made first: a folder made by the copy itself would take the files' mode, and nobody could step into it
+RUN mkdir -p /models
 # The model (Apache-2.0), one exact version, each file checked against its fingerprint
 ADD --chmod=644 --checksum=sha256:8fbea51ea711f2af382e88c833d9e288c6dc82ce5e98421ea61c058ce21a34cb https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model.onnx /models/model.onnx
 ADD --chmod=644 --checksum=sha256:669fe0647f9dd04fcab92f1439a40eeb4c8b4ab1f82e4996fe3d918ce4a63b73 https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/bf_emma.bin /models/bf_emma.bin

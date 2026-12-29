@@ -1810,7 +1810,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   window.gmPresence = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} location.href = "presence.html"; };
   window.gmGlobe = function () { location.href = "wall/index.html"; };   // the public earth: nothing of the person is on it (threat model living-globe)
   // People who answer (presence/people.js). What they may know goes with the person for this one visit, in this tab, line by line, and each line can be switched off there
-  window.gmPeople = function (kind) {
+  window.gmMeetPeople = function (kind) {
     var f = [], n = {}, m = function (v) { return rupees(Math.round(v / 1000) * 1000); };
     try {
       if (kind === "council" && profOK() && window.gmMoneyView) {
@@ -1823,7 +1823,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     } catch (e) {}
     gmTouch("You sat down with " + ({ council: "your council", talk: "a hard talk", eighty: "yourself, at eighty" })[kind], "your own AI, if it is on"); location.href = "presence.html#" + kind;
   };
-  window.gmCouncil = function () { window.gmPeople("council"); }; window.gmHardTalk = function () { window.gmPeople("talk"); }; window.gmAtEighty = function () { window.gmPeople("eighty"); };
+  window.gmCouncil = function () { window.gmMeetPeople("council"); }; window.gmHardTalk = function () { window.gmMeetPeople("talk"); }; window.gmAtEighty = function () { window.gmMeetPeople("eighty"); };
   // What they left you with comes back once and opens as a note, to read and change. It waits until the app is unlocked
   if (/^#kept$/.test(location.hash)) (function put() {
     if (document.documentElement.classList.contains("gm-locked") || !window.gmNoteEditor || document.getElementById("gmLock")) return void setTimeout(put, 500);
