@@ -10956,7 +10956,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "html.gm-locked #gmNoteFab,body:has(#gmOverlay) #gmNoteFab,body:has(#gmMoreSheet.on) #gmNoteFab,body:has(#gmNoteEditor) #gmNoteFab{display:none!important}"
       + "#gmNoteEditor{position:fixed;inset:0;z-index:470;display:flex;flex-direction:column;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 8px) 16px calc(env(safe-area-inset-bottom) + 10px)}"
       + "#gmNoteEditor.gm-ne-kb{padding-bottom:8px}.gm-ne-page{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}.gm-ne-gap{flex:1}"
-      + ".gm-ne-ic,.gm-ne-tool.gm-ne-ic{flex:0 0 48px;width:48px;height:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:24px;background:var(--cardAlt);color:var(--text);cursor:pointer}.gm-ne-ic svg{width:22px;height:22px}.gm-ne-ic:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
+      + "#gmNoteMic[hidden]{display:none}.gm-ne-ic,.gm-ne-tool.gm-ne-ic{flex:0 0 48px;width:48px;height:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:24px;background:var(--cardAlt);color:var(--text);cursor:pointer}.gm-ne-ic svg{width:22px;height:22px}.gm-ne-ic:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + ".gm-ne-pop{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}.gm-ne-row{flex:1 1 45%;min-height:48px;border:0;border-radius:14px;background:var(--cardAlt);color:var(--text);font:inherit;font-size:16px;cursor:pointer}.gm-ne-del{color:var(--red)}.gm-ne-soft{background:none;color:var(--muted)}.gm-ne-say{flex:1 1 100%;margin:0 4px;font-size:16px;line-height:1.45}"
       + ".gm-ne-help{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:8px 0 0;scrollbar-width:none}.gm-ne-word{flex:0 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--cardAlt);color:var(--text);font:inherit;font-size:16px;cursor:pointer;white-space:nowrap}.gm-ne-slip{background:rgba(66,133,244,.16)}.gm-ne-slip s{color:var(--muted);margin-inline-end:4px}"
       + ".gm-ne-dot{width:48px;height:48px;border-radius:50%;border:1px solid var(--border);background:var(--card);cursor:pointer}.gm-ne-dot[aria-pressed=true]{outline:3px solid #4285f4;outline-offset:2px}"
@@ -15993,6 +15993,23 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     _wv = null; a.value = b.value = ""; wordsShow(); try { a.focus(); } catch (e) {}
   };
   window.gmWordDel = function (id) { var k = String(id).slice(2); if (id[0] === "s") { var s = shorts(); delete s[k]; S_("gm_short", s); } else S_(WR_W, mine().filter(function (x) { return x !== k; })); _wv = null; wordsShow(); };
+  /* Speak and it is typed (speak.js, fetched when tapped; threat model speak-and-type). Offered only where the person's own gateway has the model that hears,
+     and never in sealed mode, where nothing may leave their machines. */
+  var _hear = null;
+  function canHear() {
+    if (askSealed() || !askGw() || !(location.protocol === "https:" || /^(localhost|127\.)/.test(location.hostname))) return Promise.resolve(false);
+    return _hear || (_hear = fetch(askGw().replace(/\/$/, "") + "/v1/models", { headers: askHdrs(false) }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (j) { return (j.data || []).some(function (m) { return m.id === "hearing"; }); }, function () { _hear = null; return false; }));
+  }
+  window.gmNoteSpeak = function () {
+    var tools = document.querySelector("#gmNoteEditor .gm-ne-tools"), bd = document.getElementById("gmNoteBody"); if (!tools || !bd || askSealed()) return; if (_cl) { gmToast("Turn the list off to speak into the note"); return; } var at = [bd.selectionStart, bd.selectionEnd];
+    var go = function () {
+      if (!document.getElementById("sxSpeak")) try { bd.blur(); } catch (e) {}
+      window.SXSpeak.open({ at: tools, lang: function () { var l = G("gm_voice_lang", null); if (typeof l === "string") return l; l = window.gmLang ? gmLang() : "en"; return /^(mr|hi|en)$/.test(l) ? l : ""; }, setLang: function (l) { S_("gm_voice_lang", l); }, ok: function () { return !!G("gm_voice_ok", 0); }, say: function () { S_("gm_voice_ok", 1); },
+        send: function (b) { gmTouch("Your voice went to be written down", "your own gateway, then Google\u2019s model"); return fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(false), body: JSON.stringify(b) }); },
+        put: function (w) { var x = document.getElementById("gmNoteBody"); if (!x) return; var r = window.SXSpeak.into(x.value, at[0], at[1], w); x.value = r.text.slice(0, NOTE_MAX); x.setSelectionRange(r.at, r.at); x.dispatchEvent(new Event("input", { bubbles: true })); gmToast(/\[[A-Z_-]*(REDACTED|MASKED)[^\]]*\]/i.test(w) ? "Typed. A private number was left out: type it yourself" : "Typed. Read it once"); } });
+    };
+    if (window.SXSpeak) return go(); var s = document.createElement("script"); s.src = "speak.js"; s.onload = go; s.onerror = function () { s.remove(); gmToast("That part could not be fetched. Try again when you are connected"); }; document.head.appendChild(s);
+  };
   window.gmNotePut = function (i) {
     var h = _help[+i], bd = document.getElementById("gmNoteBody"); if (!h || !bd) return;
     if (h.log) { gmSnap("logged a spend"); var list = G("gm_spend", []); if (!Array.isArray(list)) list = []; list.unshift({ d: ymd(), a: h.log.a, cat: h.log.cat, m: h.log.m, from: "editor" }); S_("gm_spend", list.slice(0, 400)); _logged[h.key] = 1; _help = []; neHelp(); gmToast(rupees(h.log.a) + " logged to Money \u00b7 " + h.log.cat); return; } var p = bd.selectionStart, by = h.t.length - (h.b - h.a);
@@ -16141,6 +16158,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<textarea id="gmNoteBody" class="gm-ne-body" placeholder="Note" aria-label="Note body" spellcheck="true" autocapitalize="sentences" maxlength="' + NOTE_MAX + '"></textarea></div>'
       + '<div class="gm-ne-tools">'
       + '<button type="button" class="gm-ne-tool" data-gm="gmNoteChecklist" aria-label="Checklist">' + SXI.list + 'List</button>'
+      + '<button type="button" class="gm-ne-ic" id="gmNoteMic" hidden data-gm="gmNoteSpeak" aria-label="Speak, and it is typed" title="Speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3.500" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v2.800"/></svg></button>'
       + '<button type="button" class="gm-ne-ic" data-gm="gmNotePhoto" aria-label="Words from a picture or PDF" title="Words from a picture or PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M4 16l4.5-4.5 4 4 2.5-2.5 5 5"/><circle cx="15.5" cy="9.5" r="1.2"/></svg></button>'
       + '<button type="button" class="gm-ne-ic" data-gm="gmNoteColour" aria-label="Colour" title="Colour" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16c1.2 0 1.8-.8 1.8-1.7 0-1.3-1-1.5-1-2.5 0-.8.7-1.3 1.5-1.3H16a4 4 0 0 0 4-4c0-3.7-3.6-6.5-8-6.5z"/><circle cx="8.300" cy="10" r=".6"/><circle cx="12" cy="8" r=".6"/><circle cx="15.700" cy="10" r=".6"/></svg></button>'
       + '<button type="button" class="gm-ne-ic" data-gm="gmNoteMore" aria-label="More" title="More" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.500" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="12" cy="18.500" r="1.700"/></svg></button>'
@@ -16152,7 +16170,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     bd.value = body;
     bd.addEventListener("input", neGrow);
     var wt = null, look = function () { clearTimeout(wt); wt = setTimeout(neWhen, 350); }; bd.addEventListener("input", look); document.getElementById("gmNoteTitle").addEventListener("input", look); neWhen(); neTint(); window.gmFindLoad().then(neWhen);
-    _help = []; bd.addEventListener("input", neWords);
+    _help = []; bd.addEventListener("input", neWords); canHear().then(function (y) { var m = document.getElementById("gmNoteMic"); if (m) m.hidden = !y; });
     el.addEventListener("input", neLater); if (_neOff) _neOff(); _neOff = neFit(el);
     bd.addEventListener("beforeinput", function (e) {   // Enter in a list goes on with the list; Enter on an empty point ends it
       if (e.inputType !== "insertLineBreak" && e.inputType !== "insertParagraph") return; var p = bd.selectionStart, a = bd.value.lastIndexOf("\n", p - 1) + 1, m = /^(\s*)([-*\u2022]|(\d{1,3})[.)])\s(.*)$/.exec(bd.value.slice(a, p)); if (!m || bd.selectionEnd !== p) return;
