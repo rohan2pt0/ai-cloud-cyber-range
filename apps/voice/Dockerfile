@@ -18,7 +18,8 @@ ADD --chmod=644 --checksum=sha256:1d1f21dd8da39c30705cd4c75d039d265e9bc4a2a93ed0
 COPY --from=build /install /usr/local
 WORKDIR /app
 COPY voicesvc ./voicesvc
-RUN useradd --uid 10004 --no-create-home --shell /usr/sbin/nologin voice
+# not named "voice": Debian already has a group of that name
+RUN useradd --uid 10004 --no-create-home --shell /usr/sbin/nologin speaker
 USER 10004
 EXPOSE 8091
 HEALTHCHECK --interval=30s --timeout=3s CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8091/voice/healthz')"
