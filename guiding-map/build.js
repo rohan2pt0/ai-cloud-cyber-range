@@ -107,13 +107,14 @@ const SX_JS = fs.existsSync(SX_FILE) ? "(function(){try{var s=document.createEle
 const SHARED_DIR = require("path").join(__dirname, "shared");
 const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js") && !["seal.js", "keep.js", "demo.js", "egress.js"].includes(f)).sort()   // seal.js is already in the head
   .map(f => fs.readFileSync(require("path").join(SHARED_DIR, f), "utf8").replace(/<\/(script)/gi, "<\\/$1")).join("\n") + "\n";
+const DOOR_JS = ["door-logic.js", "door.js"].map(f => fs.readFileSync(require("path").join(__dirname, "command", f), "utf8").replace(/<\/(script)/gi, "<\\/$1")).join("\n") + "\n";
 // Find (owner 2026-12-29): the search engine and the date reader (vendor/, MIT) and what is on every screen (find-index.json, made by
 // tests/find_crawl.js) are a file of their own, find.js, fetched once the app has opened: the first download stays inside its budget.
 const V = f => fs.readFileSync(require("path").join(__dirname, "vendor", f), "utf8") + "\n", IDX = require("path").join(__dirname, "find-index.json");
 const FIND_FILE = V("minisearch.min.js") + V("chrono-en.min.js") + "window.GM_FIND_INDEX = " + (fs.existsSync(IDX) ? JSON.stringify(JSON.parse(fs.readFileSync(IDX, "utf8"))) : "{}") + ";\n";
 fs.writeFileSync(require("path").join(__dirname, "find.js"), FIND_FILE);
 const FIND_JS = "window.GM_FIND_SRC = \"find.js?h=" + require("crypto").createHash("sha256").update(FIND_FILE).digest("hex").slice(0, 12) + "\";\n";
-const built = before + SX_JS + SKY_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + FIND_JS + ops + "\n</script>\n" + tail;
+const built = before + SX_JS + SKY_JS + DOOR_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + FIND_JS + ops + "\n</script>\n" + tail;
 
 // Stamp the visible version badge from the repo's single source of truth (../VERSION) so the app can
 // never show a version the product doesn't have. (It once said "v13.0.2" — a hardcoded legacy string.)

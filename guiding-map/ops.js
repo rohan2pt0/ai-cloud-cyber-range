@@ -10395,6 +10395,19 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return SECURE_ORIGIN ? "https://" + name + "." + ESTATE_DOM + (path || "") : "http://localhost:" + plain + (path || "");
   }
   function askGw() { var u = G("gm_ask_gw", ""), here = estateUrl("api", 8080); return !DOOR_ORIGIN && typeof u === "string" && u && !gmAtHomeOnly(u) ? u : here; }
+  var askFound = null;
+  function askScan() {
+    if (!HOSTED_ORIGIN || !window.SXMachines) return Promise.resolve();
+    return window.SXMachines.find().then(function (r) {
+      askFound = r;
+      var b = document.getElementById("askMine"); if (b) b.innerHTML = askMineHTML();
+    }).catch(function () {});
+  }
+  function askBestMachine() {
+    var n = askFound && (askFound.best || askFound.likely), m = "";
+    if (n && n.url) { try { var u = new URL(n.url); if (u.protocol === "https:" && !u.port && /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i.test(u.hostname)) m = u.origin; } catch (e) { /* bad address */ } }
+    return m || window.gmMachine();
+  }
   // Only needed when the estate turned authentication on (./securax gateway-auth enable): a gateway key, kept on THIS device only.
   // "Nothing leaves your machines" is kept by the gateway, not by a hope: a question marked `local` is refused by every cloud model (residency.py),
   // and the local model is asked by name. Found 2026-12-28: the first model on the ladder was a cloud one.
@@ -10567,7 +10580,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmAskKeySave = function () { S_("gm_ask_key", (document.getElementById("askKeyIn").value || "").trim()); renderAll(); };
   window.gmLeave = function (url) { if (window.SXWay) SXWay.go(url); else location.href = url; };
   // The machines this device knows (command/door.js keeps the list): a server, a laptop, any node. The first opens your AI; all of them show.
-  function askOwn() { var m = HOSTED_ORIGIN && !askGw() ? window.gmMachine() : ""; return m && m !== location.origin ? m : ""; }
+  function askOwn() { var m = HOSTED_ORIGIN && !askGw() ? askBestMachine() : ""; return m && m !== location.origin ? m : ""; }
   function askOwnName() { var m = askOwn(); try { return m ? new URL(m).hostname.split(".")[0] : ""; } catch (e) { return ""; } }
   function askMineHTML() {
     var list = []; try { list = JSON.parse(localStorage.getItem("securax-door-v1")) || []; } catch (e) { /* none told */ }
@@ -10603,8 +10616,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmAskPing = function () {
     var el = document.getElementById("askStatus"); if (!el) return;
     var ctl = null, done = false;
-    try { ctl = new AbortController(); setTimeout(function () { if (!done && ctl) ctl.abort(); }, 4000); } catch (e) {}
-    (askGw() ? fetch(askGw().replace(/\/$/, "") + "/healthz", ctl ? { signal: ctl.signal } : {}) : Promise.reject(new Error("no laptop")))
+    askScan().then(function () {
+      try { ctl = new AbortController(); setTimeout(function () { if (!done && ctl) ctl.abort(); }, 4000); } catch (e) {}
+      return askGw() ? fetch(askGw().replace(/\/$/, "") + "/healthz", ctl ? { signal: ctl.signal } : {}) : Promise.reject(new Error("no laptop"));
+    })
       .then(function (r) {
         done = true;
         var up = !!(r && r.ok);
