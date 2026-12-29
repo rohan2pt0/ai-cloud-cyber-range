@@ -403,7 +403,7 @@
    "highlight": true,
    "icon": "clock",
    "outcome": "No regulator deadline is missed: every clock is counted for you.",
-   "shows": "./securax incident and a phone alert before each deadline"
+   "shows": "on the phone: Find, then Incident clock (it needs no signal); on the machine: ./securax incident, and a phone alert before each deadline"
   },
   {
    "id": "comply",

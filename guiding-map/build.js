@@ -125,6 +125,10 @@ if (!BADGE.test(built)) { console.error('Version badge (id="app_ver") not found 
 const out = built.replace(BADGE, (_m, open, close) => open + "v" + VERSION + close);   // fn replacer: $-safe
 
 fs.writeFileSync("index.html", out);
+{ // the incident clock's rules: the very files the machine uses (governance/regulators), in one, so the phone has them with no signal
+  const p = require("path"), d = p.join(__dirname, "../governance/regulators"), all = {};
+  if (fs.existsSync(d)) { for (const f of fs.readdirSync(d).filter(f => f.endsWith(".json") && !f.endsWith(".example.json")).sort()) { const r = JSON.parse(fs.readFileSync(p.join(d, f), "utf8")); all[r.id] = r; } fs.writeFileSync(p.join(__dirname, "clock", "rules.json"), JSON.stringify(all) + "\n"); }
+}
 // The subscribe feed (calendar.ics): the same writer and registry as the download, taken from ops.js, so the UIDs and
 // SEQUENCE numbers can never differ. A fixed DTSTAMP keeps the committed file unchanged until the registry changes.
 const icsFrom = ops.indexOf("  function icsDate("), icsTo = ops.indexOf("  // Subscribe once:");

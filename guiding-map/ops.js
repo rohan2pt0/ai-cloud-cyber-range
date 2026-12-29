@@ -21937,6 +21937,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Add or change your family", "Partner, children and their birth dates", "editProfile", "family member partner wife husband child kids son daughter onboard add profile");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("My words", "Your dictionary and short forms", "gmWordsOpen", "dictionary personal user custom words spelling names shortcut abbreviation text replacement autocorrect short form");
+      act("Incident clock", "A cyber incident at work: who must be told, and by when", "gmClockPage", "incident breach hacked ransomware cert-in rbi sebi irdai dpdp daksh regulator report deadline six hours notify attack");
       act("Scan papers", "The camera finds the page and makes a PDF", "gmScanPage", "scan scanner camera document photo page adobe camscanner lens receipt bill certificate pdf");
       if (gmAtDoor()) act("Share safely", "A paper by a link that ends, locked on this device", "gmShareSafe", "share send paper document link secure private aadhaar pan kyc copy watermark expire password encrypted");
       act("PDF tools", "Join, keep some pages, or sign, on this device", "gmDocs", "pdf join merge combine split pages extract sign signature document compress photo jpg convert papers");
@@ -25009,6 +25010,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmDocSend = function () { if (_doc) window.gmShareSafe(_doc.blob, _doc.name); };
   function pdfSay(html, more) { var o = document.getElementById("gmDocOut"); if (o) { o.innerHTML = '<p style="font-size:16px;line-height:1.5;margin:12px 0" role="status">' + html + '</p>' + (more ? '<div style="display:flex;gap:8px;flex-wrap:wrap">' + more + '</div>' : ""); try { o.scrollIntoView({ block: "nearest" }); } catch (e) {} } }
   function pdfWrong(e) { pdfSay({ locked: "That PDF has a password. Open it with the password, print it to a new PDF, then use that one.", big: "Those files are over 40 MB together. Do it in two parts.", absent: "The tool could not be fetched. Connect once and try again." }[e && e.message] || "That file could not be read here. Try another copy of it."); }
+  window.gmClockPage = function () { location.href = "clock.html"; };   // its own page too (clock/)
   window.gmScanPage = function () { location.href = "scan.html"; };   // its own page (scan/), so the app carries none of it
   window.gmDocs = function () {
     _doc = _sg = null; var pick = function (id, t, sub, acc, many) { return '<label class="sx-row" style="cursor:pointer;min-height:56px"><div><b>' + t + '</b><span>' + sub + '</span></div><input type="file" id="' + id + '" accept="' + acc + '"' + (many ? " multiple" : "") + ' style="position:absolute;width:1px;height:1px;opacity:0"></label>'; };

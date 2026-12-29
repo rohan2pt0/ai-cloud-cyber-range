@@ -979,7 +979,7 @@
       "id": "incident-clock-on-phone",
       "ask": "Owner 2026-12-03: in the worst hour the phone is what is at hand; the incident clock (doc 36, doc 139) runs only as a CLI",
       "due": "2026-12-31",
-      "next": "strong tier (regulator mapping, evidence): the Life OS or Vantage opens a case on the device from governance/regulators/*.json (frozen rule per case, as the CLI does), shows each deadline counting down, drafts each notice, records filed on time or late; unverified rules flagged; threat model first (case data is sensitive); export the case for ./securax incident import",
+      "next": "Built 2026-12-29: clock.html (guiding-map/clock), the same rules and record as the CLI, and ./securax incident import (test_incident_phone, threat model incident-phone). The brief was: strong tier (regulator mapping, evidence): the Life OS or Vantage opens a case on the device from governance/regulators/*.json (frozen rule per case, as the CLI does), shows each deadline counting down, drafts each notice, records filed on time or late; unverified rules flagged; threat model first (case data is sensitive); export the case for ./securax incident import",
       "rre": [
         3,
         2,
@@ -987,7 +987,7 @@
       ],
       "gate": "security",
       "added": "2026-12-03",
-      "state": "open"
+      "state": "done"
     },
     {
       "id": "range-in-codespaces",

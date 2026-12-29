@@ -420,7 +420,7 @@ window.SECURAX_FEATURES = {
    "service": false,
    "added": "2026-10-14",
    "outcome": "No regulator deadline is missed: every clock is counted for you.",
-   "shows": "./securax incident and a phone alert before each deadline",
+   "shows": "on the phone: Find, then Incident clock (it needs no signal); on the machine: ./securax incident, and a phone alert before each deadline",
    "light": "green",
    "guide": "https://securax.pages.dev/docs/securax/36-IDENTITY-INCIDENT-RESIDENCY/"
   },
