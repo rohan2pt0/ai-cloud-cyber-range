@@ -18,6 +18,7 @@ type OPEN, and nothing else ever does. The private network (doc 58) keeps workin
 from __future__ import annotations
 
 import ipaddress
+import json
 import os
 import pathlib
 import re
@@ -33,6 +34,7 @@ from governance import online, synclink  # noqa: E402
 
 COMPOSE = ROOT / "local" / "compose"
 TLS = ROOT / "vault" / "door-tls"
+ADDRESS = pathlib.Path(__file__).resolve().parents[1] / "portal" / "front-door.json"
 THEATRE = pathlib.Path.home() / ".securax" / "door-theatre"           # the same folder as governance/media.py (SOCK)
 PORT = "9445"
 ENVF = COMPOSE / ".env"
@@ -142,8 +144,21 @@ def compose(*args: str, quiet: bool = False) -> int:
         return 1
 
 
+def tell_devices() -> None:
+    """The door's address, for the person's own devices on the private network (local/compose/guiding-map.conf, /_frontdoor.json); none while it is shut."""
+    mine = own()
+    door = mine.get("DOOR_HOST", "") if mine.get("DOOR_PUBLIC_IP") else ""      # a door only this machine can reach helps no phone
+    if door:
+        ADDRESS.parent.mkdir(parents=True, exist_ok=True)
+        ADDRESS.write_text(json.dumps({"url": f"https://{door}"}), "utf-8")
+        ADDRESS.chmod(0o644)
+    elif ADDRESS.exists():
+        ADDRESS.write_text("{}", "utf-8")
+
+
 def start() -> int:
     """The web server is made new each time, so a changed setting or a newer version is always the one that runs."""
+    tell_devices()
     THEATRE.mkdir(parents=True, exist_ok=True)          # made here, else Docker makes it as root and the Theatre cannot put its file in it
     THEATRE.chmod(0o711)
     if own().get("DOOR_PDF_HOST") and compose("--profile", "pdf", "up", "-d", "--build", "pdf-suite"):
@@ -180,6 +195,9 @@ def pdf_tools(name: str) -> int:
 
 def main(argv: list[str]) -> int:
     what = argv[0] if argv else "status"
+    if what == "tell":                       # asked by `./securax up`, never by a person
+        tell_devices()
+        return 0
     if what == "check":
         print(certificate_check())
         return 0
@@ -222,6 +240,7 @@ def main(argv: list[str]) -> int:
     if what == "off":
         if own():
             online.env_set({"DOOR_ON": "0", "DOOR_PUBLIC_IP": ""}, ENVF)
+        tell_devices()
         return compose("stop", "door-edge", "front-door")
     if what in ("code", "devices", "remove", "signout"):
         if compose("exec", "-T", "front-door", "python", "-m", "doorsvc.admin", *argv):

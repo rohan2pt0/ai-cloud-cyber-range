@@ -354,6 +354,7 @@ case "$cmd" in
     keys_unlock
     keys_door start
     [ "$(ev SECURAX_SEED 0)" = 1 ] || media_door start
+    python3 "$ROOT/governance/front_door.py" tell >/dev/null 2>&1 || true   # your devices learn the door's address while the private network is on
     LITE=0; { [ "${2:-}" = "--lite" ] || [ "$(ev SECURAX_LITE)" = "1" ]; } && LITE=1
     SVCS=""; [ "$LITE" = 1 ] && SVCS="gateway litellm ollama open-webui guiding-map estate-sync" \
       && C "LITE mode: starting the core path only (Private Docs / n8n skipped to save RAM)."

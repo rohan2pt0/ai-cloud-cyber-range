@@ -218,7 +218,22 @@ async function opening(href, range) {
 // Pages that live on the private network only. When it is off they said nothing and the app opened in their place, an old copy without the person's own things
 // (owner 2026-12-29): now a calm page says which switch to turn on.
 const PRIVATE = /^\/(keysafe|keys|watch|films)(\/|$)/;
-const awayPage = () => new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your private network is off</title><body style="margin:0;min-height:100vh;box-sizing:border-box;display:grid;place-content:center;text-align:center;font:18px/1.5 system-ui,sans-serif;background:#07090e;color:#e8ecf4;padding:24px"><h1 style="font-size:26px;font-weight:500;margin:0 0 12px">Your private network is off</h1><p style="margin:0;max-width:34ch">This page opens only on it. Open Tailscale on this device and switch it on. Nothing of yours is lost.</p><p style="margin:24px 0 0"><a href="" style="display:inline-block;padding:14px 32px;border-radius:28px;background:#fff;color:#0c1220;font-weight:600;text-decoration:none">Try again</a></p>',
+// The Theatre has a second way in: the person's own front door, on any connection (owner 2026-12-29: "Without external tailscale app, theatre module was
+// not working, fix it once for all"). This device's own page reads where that is, asks whether it answers, and goes there; it is asked for once when unknown.
+const doorPage = () => new Response(String.raw`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Theatre</title><body style="margin:0;min-height:100vh;box-sizing:border-box;display:grid;place-content:center;text-align:center;font:18px/1.5 system-ui,sans-serif;background:#07090e;color:#e8ecf4;padding:24px"><h1 id="h" style="font-size:26px;font-weight:500;margin:0 0 12px">Opening the Theatre</h1><p id="p" style="margin:0 auto;max-width:34ch">By your own address, without the private network.</p>
+<form id="f" hidden style="margin:20px 0 0"><label for="a" style="display:block;font-size:16px;margin:0 0 8px">Your own web address, the one you sign in to</label><input id="a" type="text" inputmode="url" spellcheck="false" autocapitalize="off" autocomplete="url" style="box-sizing:border-box;width:min(340px,100%);min-height:52px;border-radius:14px;border:1px solid #7d8699;background:none;color:inherit;font:17px system-ui,sans-serif;padding:0 14px"><br><button style="margin:14px 0 0;min-height:52px;padding:0 32px;border:0;border-radius:28px;background:#fff;color:#0c1220;font:600 17px system-ui,sans-serif">Open it there</button></form>
+<p id="r" hidden style="margin:24px 0 0"><a href="" style="display:inline-block;padding:14px 32px;border-radius:28px;background:#fff;color:#0c1220;font-weight:600;text-decoration:none">Try again</a></p><script>(function(){
+var ok=/^https:\/\/([a-z0-9-]+\.)+[a-z]{2,63}$/,net=/\.ts\.net$/,$=function(i){return document.getElementById(i)},door="";
+function say(h,p){$("h").textContent=h;$("p").textContent=p}
+function ask(p){say("Open it at your own address",p);$("f").hidden=false;$("a").focus()}
+function go(){var t=setTimeout(function(){no()},8000),over=false;function no(){if(over)return;over=true;clearTimeout(t);say("Your server is not answering","Nothing is lost. It may be starting again, or this device may be offline.");$("r").hidden=false}
+fetch(door+"/door/?t="+Date.now(),{mode:"no-cors",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"}).then(function(){if(over)return;over=true;clearTimeout(t);location.replace(door+"/theatre/"+location.hash)},no)}
+$("f").onsubmit=function(e){e.preventDefault();var o="";try{o=new URL("https://"+$("a").value.trim().replace(/^https?:\/\//i,"")).origin}catch(x){}
+if(!ok.test(o)||net.test(o)){ask("That does not look like an address. Type it as you sign in, such as home.example.org.");return}door=o;try{localStorage.setItem("gm_front_door",JSON.stringify(o))}catch(x){}$("f").hidden=true;say("Opening the Theatre","By your own address.");go()};
+try{door=JSON.parse(localStorage.getItem("gm_front_door"))||""}catch(x){}
+if(typeof door==="string"&&ok.test(door)&&!net.test(door))go();else ask("The private network is off. Your own web address opens the Theatre on any connection. Type it once; this device remembers.")
+})()</script>`, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
+const awayPage = path => /^\/(watch|films)(\/|$)/.test(path) ? doorPage() : new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your private network is off</title><body style="margin:0;min-height:100vh;box-sizing:border-box;display:grid;place-content:center;text-align:center;font:18px/1.5 system-ui,sans-serif;background:#07090e;color:#e8ecf4;padding:24px"><h1 style="font-size:26px;font-weight:500;margin:0 0 12px">Your private network is off</h1><p style="margin:0;max-width:34ch">This page opens only on it. Open Tailscale on this device and switch it on. Nothing of yours is lost.</p><p style="margin:24px 0 0"><a href="" style="display:inline-block;padding:14px 32px;border-radius:28px;background:#fff;color:#0c1220;font-weight:600;text-decoration:none">Try again</a></p>',
   { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 
 self.addEventListener("fetch", e => {
@@ -313,7 +328,7 @@ self.addEventListener("fetch", e => {
         return res;
       })
       .catch(async () => {
-        if (req.mode === "navigate" && PRIVATE.test(url.pathname)) return awayPage();
+        if (req.mode === "navigate" && PRIVATE.test(url.pathname)) return awayPage(url.pathname);
         // This version's own copy first, never the one kept as the way back; the app answers for a page only: a check or a picture that failed must fail
         const c = await caches.open(CACHE), r = await c.match(req) || (req.mode === "navigate" ? await c.match("./") : null);
         return r || caches.match(req).then(r => r || (req.mode === "navigate" ? caches.match("./") : Response.error()));

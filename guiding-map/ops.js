@@ -15715,6 +15715,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // The front door's own address, written down when the app is opened there and carried by the person's sync, so an app installed earlier at another
   // address opens the Theatre with the private network off (owner 2026-12-29: "Theatre doesn't work without tailscale").
   if (window.SXWay && SXWay.atDoor() && !location.port && G("gm_front_door", "") !== location.origin) S_("gm_front_door", location.origin);
+  if (window.SXWay) setTimeout(SXWay.learnHere, 3000);   // opened on the private network: the machine says where its front door is
   window.gmMachine = function () {   // "https://name.network.ts.net", the machine this device knows; "" when none
     var own = /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i, list = [], i, u;
     if (own.test(location.hostname)) return location.origin;
@@ -15722,7 +15723,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     for (i = 0; Array.isArray(list) && i < list.length; i++) { try { u = new URL(list[i].url); if (u.protocol === "https:" && !u.port && own.test(u.hostname)) return u.origin; } catch (e) { /* not an address */ } }
     return "";
   };
-  window.gmGo = function (url) { _ovBack = true; ovClose(); location.href = url; };   // the watcher clears _ovBack once it has seen the close
+  window.gmGo = function (url) { _ovBack = true; ovClose(); if (window.SXWay && SXWay.away(url)) SXWay.go(url); else location.href = url; };   // the watcher clears _ovBack once it has seen the close
   function ovDress(o) {
     var box = o.firstElementChild; if (!box || box.querySelector(".gm-x")) return;
     var x = document.createElement("button");
