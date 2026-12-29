@@ -1,0 +1,201 @@
+6th of October City		EG	70	29.82	31.05	13
+‘Ibrī	'Ibri	OM	1270	23.23	56.52	152
+'s-Hertogenbosch		NL	1028	51.70	5.30	142
+‘Ajlūn	'Ajlun	JO	1453	32.33	35.75	110
+'Ākra		IQ	183	36.73	43.88	23
+‘Amrān	'Amran	YE	1642	15.66	43.94	77
+‘Alemaya	'Alemaya	ET	630	9.39	42.01	37
+'Ārdamatā		SD	1274	13.48	22.49	76
+‘Izbat ‘Alī as Sayyid	'Izbat 'Ali as Sayyid	EG	837	31.16	30.15	13
+'Alī Ābād-e Katūl		IR	1006	36.91	54.87	24
+‘Ayn al ‘Arab	'Ayn al 'Arab	SY	144	36.89	38.35	71
+‘Afrīn	`Afrin	SY	144	36.51	36.87	71
+‘Irbīn	`Irbin	SY	1532	33.54	36.37	71
+’Aïn Azel	'Ain Azel	DZ	988	35.82	5.51	60
+‘Izbat al Burj	`Izbat al Burj	EG	484	31.51	31.84	13
+’Aïn el Turk	'Ain el Turk	DZ	384	35.74	-0.77	60
+’Aïn Deheb	'Ain Deheb	DZ	1219	34.84	1.55	60
+ʻEwa Gentry-West Loch	'Ewa Gentry-West Loch	US	772	21.35	-158.03	214
+‘Afak	'Afak	IQ	834	32.06	45.25	23
+’Aïn Merane	'Ain Merane	DZ	1222	36.16	0.97	60
+’Aïn el Melh	'Ain el Melh	DZ	1404	34.84	4.16	60
+’Aïn el Bell	'Ain el Bell	DZ	951	34.34	3.22	60
+’Aïn Benian	'Ain Benian	DZ	125	36.80	2.92	60
+’Aïn Abid	'Ain Abid	DZ	644	36.23	6.94	60
+’Aïn el Hammam	'Ain el Hammam	DZ	1561	36.56	4.31	60
+‘Anah	'Anah	IQ	1069	34.37	41.98	23
+‘Āmūdā	'Amuda	SY	670	37.10	40.93	71
+‘Aţārūt	'Atarut	PS	1284	31.87	35.22	244
+‘Ara-‘Ar‘ara	`Ara-`Ar`ara	IL	899	32.50	35.09	135
+‘Alem T’ēna	'Alem T'ena	ET	630	8.30	38.95	37
+‘Alem Ketema	'Alem Ketema	ET	619	10.08	39.03	37
+‘Ālī Shahr	'Ali Shahr	IR	1262	28.93	51.07	24
+‘Aqrah	'Aqrah	IQ	183	36.76	43.89	23
+‘Izrā	`Izra	JO	2477	31.16	35.69	110
+‘Ewa Gentry	'Ewa Gentry	US	772	21.34	-158.03	214
+‘Ayn al Kurūm	'Ayn al Kurum	SY	623	35.35	36.26	71
+‘Ar‘ara BaNegev	'Ar'ara BaNegev	IL	1047	31.16	35.02	135
+ʻEwa Beach-Iroquois Point	'Ewa Beach-Iroquois Point	US	772	21.32	-157.99	214
+‘Inak	'Inak	SA	256	26.52	50.03	31
+‘Anat al Qadīmah	'Anat al Qadimah	IQ	1069	34.47	41.94	23
+‘Alī al Gharbī	'Ali al Gharbi	IQ	824	32.46	46.69	23
+'s-Gravenzande		NL	358	52.00	4.17	142
+‘Anbarābād	'Anbarabad	IR	514	28.48	57.85	24
+‘Abasān al Kabīrah	'Abasan al Kabirah	PS	692	31.32	34.34	206
+‘Eyn-e Do	'Eyn-e Do	IR	372	31.35	48.60	24
+‘Anjarah	`Anjarah	JO	1453	32.31	35.75	110
+’Aïn el Berd	'Ain el Berd	DZ	1114	35.36	-0.51	60
+‘Ewa Beach	'Ewa Beach	US	772	21.32	-158.01	214
+‘Uyūn al Jiwā’	'Uyun al Jiwa'	SA	409	26.50	43.63	31
+‘Ein Māhil	'Ein Mahil	IL	1747	32.72	35.35	135
+'Abās Ābād		IR	976	36.73	51.11	24
+‘Isfiyā	'Isfiya	IL	899	32.72	35.07	135
+’Aïn el Hadjar	'Ain el Hadjar	DZ	1359	34.76	0.15	60
+’Aïn Boucif	'Ain Boucif	DZ	1346	35.89	3.16	60
+‘Anātā	'Anata	PS	1284	31.81	35.26	244
+‘Attīl	'Attil	PS	1284	32.37	35.07	244
+‘Uqlat aş Şuqūr	'Uqlat as Suqur	SA	409	25.83	42.20	31
+‘Arrābah	'Arrabah	PS	1284	32.41	35.20	244
+‘Ayn Jannā	`Ayn Janna	JO	1453	32.33	35.76	110
+‘Aiea	'Aiea	US	772	21.38	-157.93	214
+‘Alāqahdārī Dīshū	'Alaqahdari Dishu	AF	2133	30.43	63.30	33
+‘Ilūṭ	'Ilut	IL	1747	32.72	35.26	135
+‘Āhuimanu	'Ahuimanu	US	772	21.44	-157.84	214
+‘Aynab	'Aynab	SY	623	35.43	36.24	71
+20-solagii Istiḳlolijati Toçikiston		TJ	1102	37.55	68.46	160
+1 Decembrie		RO	2342	44.29	26.06	81
+‘Azzūn	'Azzun	PS	1284	32.17	35.06	244
+‘Aqrabā	'Aqraba	PS	1284	32.12	35.35	244
+‘Omer	'Omer	IL	1047	31.26	34.85	135
+‘Aşīrah ash Shamālīyah	'Asirah ash Shamaliyah	PS	1284	32.25	35.27	244
+‘Ayy	`Ayy	JO	2477	31.13	35.64	110
+‘Anabtā	'Anabta	PS	1284	32.31	35.12	244
+28 May		AZ	1164	40.46	49.64	61
+‘Illār	'Illar	PS	1284	32.37	35.11	244
+'s-Gravenwezel		BE	555	51.26	4.56	131
+‘Ewa Villages	'Ewa Villages	US	772	21.34	-158.04	214
+‘Abasān al Jadīdah	'Abasan al Jadidah	PS	692	31.34	34.35	206
+‘Eilabun	'Eilabun	IL	1747	32.84	35.40	135
+‘Anbarān	'Anbaran	IR	691	38.49	48.43	24
+‘Abdolābād	'Abdolabad	IR	131	35.07	58.80	24
+‘Awartā	'Awarta	PS	1284	32.16	35.28	244
+‘Aiea Heights	'Aiea Heights	US	772	21.39	-157.92	214
+‘Aţāābād	'Ataabad	IR	1006	36.98	54.62	24
+‘As ‘Êla	'As 'Ela	DJ	2312	11.00	42.10	173
+‘Abbāsābād-e Sardār	'Abbasabad-e Sardar	IR	514	28.68	59.08	24
+‘Ajjah	'Ajjah	PS	1284	32.36	35.20	244
+‘Asgarān	'Asgaran	IR	202	32.87	50.85	24
+'s-Heerenberg		NL	1224	51.88	6.26	142
+28 de Noviembre		AR	1614	-51.58	-72.21	264
+‘Aqrabā	'Aqraba	SY	1600	33.11	36.01	71
+2da. Sección de Medio Monte		MX	495	14.88	-92.18	8
+‘Alāmardasht	'Alamardasht	IR	257	27.62	53.00	24
+‘Ein Naqūbā	'Ein Naquba	IL	326	31.79	35.12	135
+‘Ali ‘Addé	'Ali 'Adde	DJ	2046	11.13	42.89	173
+‘Immanu‘el	'Immanu'el	PS	1284	32.16	35.14	135
+‘Anīn	'Anin	PS	1284	32.50	35.17	244
+‘Uzayr	'Uzayr	IL	1747	32.79	35.32	135
+‘Alīābād	'Aliabad	IR	131	36.37	59.67	24
+‘Alīābād Gūneh	'Aliabad Guneh	IR	223	35.76	50.88	24
+‘Ibwayn	'Ibwayn	PS	1284	32.03	35.20	244
+‘Abdol Khān-e Pā'īn	'Abdol Khan-e Pa'in	IR	372	31.87	48.34	24
+‘Eşmatābād	'Esmatabad	IR	804	35.85	50.06	24
+‘Abbāsābād-e Farāmūshān	'Abbasabad-e Faramushan	IR	131	35.06	59.47	24
+‘Ayn Yabrūd	'Ayn Yabrud	PS	1284	31.95	35.25	244
+‘Ūrīf	'Urif	PS	1284	32.16	35.22	244
+23 August		RO	840	43.92	28.58	81
+‘Abr Bayt Sayf	'Abr Bayt Sayf	SY	623	35.38	36.32	71
+'t Zand		NL	412	52.84	4.76	142
+‘Abbāsā	'Abbasa	IR	976	36.55	51.99	24
+‘Azmūţ	'Azmut	PS	1284	32.22	35.31	244
+‘Alīābād	'Aliabad	IR	534	27.20	60.72	24
+2 Mai		RO	840	43.79	28.58	81
+‘Āmerī	'Ameri	IR	1262	28.51	51.10	24
+‘Eyn od Dīn	'Eyn od Din	IR	228	37.78	46.91	24
+‘Ele‘ele	'Ele'ele	US	772	21.91	-159.58	214
+‘Aşīrah al Qiblīyah	'Asirah al Qibliyah	PS	1284	32.18	35.22	244
+'s Gravenmoer		NL	1028	51.66	4.94	142
+‘Aynabūs	'Aynabus	PS	1284	32.15	35.25	244
+‘Ommān	'Omman	IR	557	35.33	49.11	24
+‘Ālewa Heights	'Alewa Heights	US	772	21.34	-157.85	214
+‘Ez Efrayim	'Ez Efrayim	PS	1284	32.12	35.05	135
+‘Aţārah	'Atarah	PS	1284	32.00	35.20	244
+‘Alavīyeh	'Alaviyeh	IR	257	28.58	53.77	24
+4 Arm (Kharwali)		IN	93	28.75	73.07	6
+‘Ein Qunīya	'Ein Quniya	IL	1747	33.24	35.73	135
+‘Ezzatābād	'Ezzatabad	IR	514	29.38	55.78	24
+‘Ābūd	'Abud	PS	1284	32.02	35.07	244
+100 Mile House		CA	452	51.65	-121.29	164
+‘Arrānah	'Arranah	PS	1284	32.50	35.32	244
+‘Ezzatābād	'Ezzatabad	IR	515	38.59	44.97	24
+‘Adi	'Adi	IL	1747	32.78	35.17	135
+‘Abbāsābād-e ‘Arab	'Abbasabad-e 'Arab	IR	131	36.67	57.49	24
+25 de Mayo		UY	317	-34.19	-56.34	112
+‘Anzah	'Anzah	PS	1284	32.36	35.22	244
+25 de Agosto		UY	317	-34.41	-56.40	112
+‘Alī Beyglū	'Ali Beyglu	IR	228	38.18	45.51	24
+‘Abbāsābād	'Abbasabad	IR	1370	33.12	47.36	24
+‘Aramsha	'Aramsha	IL	1747	33.09	35.23	135
+‘Azriqam	'Azriqam	IL	1047	31.75	34.70	135
+‘Az̄āb	'Azab	IR	515	38.46	44.96	24
+‘Ayn ‘Arīk	'Ayn 'Arik	PS	1284	31.91	35.14	244
+’Elb el Jmel	'Elb el Jmel	MR	2536	17.01	-13.97	116
+'Ohonua		TO	3349	-21.34	-174.96	310
+'s-Gravenvoeren		BE	555	50.76	5.76	131
+31 de Octubre		MX	382	27.30	-110.04	149
+‘Arab ar Rashāydah	'Arab ar Rashaydah	PS	1284	31.57	35.23	244
+‘Ein Rāfa	'Ein Rafa	IL	326	31.79	35.12	135
+‘En Boqeq	`En Boqeq	IL	1047	31.20	35.36	135
+7LC		IN	93	29.40	73.60	6
+`s-Graveland		NL	412	52.24	5.12	142
+‘Olesh	'Olesh	IL	938	32.33	34.99	135
+‘Almon	'Almon	PS	1284	31.83	35.30	135
+‘Alīābād	'Aliabad	IR	202	34.10	51.39	24
+‘Abdollāhābād	'Abdollahabad	IR	976	36.50	52.13	24
+1ra. Sección de Izapa		MX	495	14.92	-92.17	8
+‘Ōma‘o	'Oma'o	US	772	21.93	-159.49	214
+‘En Ayyala	'En Ayyala	IL	899	32.63	34.94	135
+‘Atsmon Segev	'Atsmon Segev	IL	1747	32.87	35.25	135
+‘Alī ‘Arab	'Ali 'Arab	IR	202	32.86	50.66	24
+‘Arugot	'Arugot	IL	1047	31.74	34.77	135
+‘Ajjūl	'Ajjul	PS	1284	32.02	35.18	244
+‘En Dor	'En Dor	IL	1747	32.66	35.42	135
+‘Alīābād-e Kenār Shahr	'Aliabad-e Kenar Shahr	IR	1006	36.90	54.52	24
+‘Ayn al Bayḑā	'Ayn al Bayda	PS	1284	32.38	35.51	244
+‘Ammūrīn	'Ammurin	SY	623	35.32	36.38	71
+‘En Ya‘aqov	'En Ya'aqov	IL	1747	33.01	35.23	135
+‘Alīābād-e Qeshlāq	'Aliabad-e Qeshlaq	IR	228	37.23	46.07	24
+10 de Abril		MX	455	16.83	-99.74	8
+108 Mile Ranch		CA	452	51.75	-121.37	164
+18 de Marzo		MX	179	18.97	-98.16	8
+‘Abd ol Mow’men	'Abd ol Mow'men	IR	557	35.43	48.35	24
+‘Alāqahdārī Shāh Jōy	'Alaqahdari Shah Joy	AF	2760	32.52	67.41	33
+‘Alāqahdārī Gēlān	'Alaqahdari Gelan	AF	1369	32.73	67.64	33
+‘Alāqahdārī Aṯghar	'Alaqahdari Atghar	AF	2760	31.74	67.36	33
+’Unābah	'Unabah	AF	1871	35.23	69.38	33
+‘Alāqahdārī-ye Almār	'Alaqahdari-ye Almar	AF	1755	35.85	64.53	33
+‘Alī Shēr ‘Alāqahdārī	'Ali Sher 'Alaqahdari	AF	1612	33.44	70.07	33
+‘Alī Khēl	'Ali Khel	AF	1567	33.94	69.72	33
+‘Alāqahdārī Yōsuf Khēl	'Alaqahdari Yosuf Khel	AF	2710	33.05	68.65	33
+‘Alāqahdārī Saṟōbī	'Alaqahdari Sarobi	AF	2710	32.79	69.09	33
+‘Alīābād	`Aliabad	AF	1277	36.52	68.90	33
+‘Ayn Tamr	'Ayn Tamr	IQ	265	32.57	43.49	23
+‘Aynkāwah	'Aynkawah	IQ	191	36.23	43.99	23
+‘Irjān	`Irjan	JO	1453	32.39	35.73	110
+‘Ayn al Bāshā	`Ayn al Basha	JO	1322	32.06	35.83	110
+‘Allān	`Allan	JO	1322	32.12	35.74	110
+‘Arīqah	`Ariqah	SY	1931	32.89	36.48	71
+‘Uqayribāt	`Uqayribat	SY	623	35.04	37.46	71
+‘Ayn ‘Īsá	`Ayn `Isa	SY	553	36.39	38.86	71
+‘Ayn at Tīnah	`Ayn at Tinah	SY	427	35.56	36.10	71
+‘Ayn Shiqāq	`Ayn Shiqaq	SY	427	35.39	36.03	71
+‘Ayn ash Sharqīyah	`Ayn ash Sharqiyah	SY	427	35.33	36.10	71
+‘Ayn al Fījah	`Ayn al Fijah	SY	1532	33.62	36.18	71
+‘Ayn al Bayḑā	`Ayn al Bayda	SY	427	35.66	35.89	71
+‘Awaj	`Awaj	SY	623	34.91	36.40	71
+‘Assāl al Ward	`Assal al Ward	SY	1532	33.86	36.41	71
+‘Arīshah	`Arishah	SY	670	36.23	40.77	71
+‘Ayn an Nasr	`Ayn an Nasr	SY	396	34.84	36.93	71
+‘Usaylān	`Usaylan	YE	2225	15.03	45.83	77
+‘Ubāl	`Ubal	YE	417	14.99	43.54	77
+‘Amd	`Amd	YE	504	15.30	47.98	77

@@ -1,0 +1,3570 @@
+Osaka		JP	106	34.69	135.50	12
+Ouagadougou		BF	120	12.37	-1.53	57
+Ordos		CN	84	39.61	109.78	0
+Omdurman		SD	151	15.64	32.48	76
+Onitsha		NG	200	6.15	6.79	3
+Omsk		RU	277	54.99	73.37	117
+Oslo		NO	296	59.91	10.75	127
+Ottawa		CA	102	45.41	-75.70	48
+Odesa		UA	344	46.49	30.74	46
+Oran		DZ	384	35.70	-0.64	60
+Ōta		JP	23	35.56	139.72	12
+Oyo		NG	82	7.85	3.93	3
+Osasco		BR	14	-23.53	-46.79	7
+Okayama		JP	421	34.65	133.93	12
+Oklahoma City		US	440	35.47	-97.52	53
+Osogbo		NG	468	7.77	4.56	3
+Orūmīyeh		IR	515	37.55	45.08	24
+Orenburg		RU	523	51.77	55.10	97
+Ogbia		NG	537	4.69	6.32	3
+Owerri		NG	543	5.48	7.03	3
+Oujda		MA	548	34.68	-1.91	40
+Okara		PK	11	30.81	73.45	5
+Omaha		US	598	41.26	-95.94	53
+Okene		NG	603	7.55	6.24	3
+Ōita		JP	606	33.23	131.60	12
+Ogbomoso		NG	82	8.13	4.24	3
+Oakland		US	78	37.80	-122.27	38
+Ojo de Agua		MX	188	19.68	-99.01	8
+Okazaki		JP	128	34.95	137.17	12
+Ondo		NG	418	7.09	4.84	3
+Olinda		BR	186	-8.01	-34.86	87
+Ōtsu		JP	788	35.00	135.87	12
+Obalende		NG	7	6.45	3.42	3
+Orlando		US	317	28.54	-81.38	16
+Oral		KZ	815	51.25	51.43	219
+Osh		KG	826	40.53	72.80	139
+Öskemen	OEskemen	KZ	830	49.97	82.61	75
+Orël		RU	863	52.97	36.08	9
+Ostrava		CZ	908	49.83	18.28	118
+Owo		NG	418	7.20	5.59	3
+Oaxaca		MX	978	17.06	-96.73	8
+Ota		NG	416	6.69	3.23	3
+Orsk		RU	523	51.23	58.49	97
+Osan		KR	262	37.15	127.07	11
+Ormoc		PH	968	11.01	124.61	44
+Oldham		GB	30	53.54	-2.12	15
+Ooty		IN	63	11.41	76.70	6
+Ordu		TR	1045	40.98	37.89	2
+Ōta		JP	741	36.30	139.37	12
+Olongapo		PH	599	14.83	120.28	44
+Oviedo		ES	935	43.36	-5.84	42
+Oberhausen		DE	312	51.48	6.86	41
+Oulu		FI	1095	65.01	25.47	165
+Oakville		CA	102	43.45	-79.68	48
+Oruro		BO	1117	-17.97	-67.09	72
+Ongole		IN	176	15.50	80.04	6
+Oxnard		US	78	34.20	-119.18	38
+Osmaniye		TR	1136	37.07	36.25	2
+Odawara		JP	80	35.26	139.16	12
+Overland Park		US	711	38.98	-94.67	53
+Oradea		RO	1204	47.05	21.92	81
+Odense		DK	1212	55.40	10.39	120
+Obuase		GH	117	6.20	-1.67	56
+Oceanside		US	78	33.20	-117.38	38
+Oshawa		CA	102	43.90	-78.85	48
+Ongata Rongai		KE	1240	-1.40	36.76	34
+Ontario		US	78	34.06	-117.65	38
+Oshodi		NG	7	6.56	3.34	3
+Ouargla		DZ	1251	31.95	5.33	60
+Olsztyn		PL	1252	53.78	20.49	84
+Oyama		JP	569	36.30	139.80	12
+Obihiro		JP	153	42.92	143.20	12
+Osnabrück	Osnabrueck	DE	572	52.27	8.05	41
+Ocumare del Tuy		VE	749	10.12	-66.78	45
+Oxford		GB	30	51.75	-1.26	15
+Ōgaki		JP	700	35.35	136.62	12
+Oldenburg		DE	572	53.14	8.21	41
+Orai		IN	101	25.99	79.45	6
+Örebro	OErebro	SE	1303	59.27	15.21	94
+Okinawa		JP	843	26.34	127.80	12
+Orange		US	78	33.79	-117.85	38
+Odintsovo		RU	1017	55.67	37.28	9
+Osorno		CL	1002	-40.57	-73.13	30
+Olathe		US	711	38.88	-94.82	53
+Ōme		JP	23	35.78	139.24	12
+Olmaliq		UZ	1182	40.84	69.60	74
+Okrika		NG	141	4.74	7.08	3
+Ōmuta		JP	192	33.03	130.45	12
+Onomichi		JP	271	34.42	133.20	12
+Ô Môn		VN	210	10.11	105.62	4
+Ōsaki		JP	293	38.59	140.97	12
+Opole		PL	1436	50.67	17.93	84
+Orléans		CA	102	45.46	-75.50	48
+Ottawa South		CA	102	45.39	-75.69	48
+Ouahigouya		BF	1396	13.58	-2.42	57
+Olanchito		HN	1461	15.48	-86.57	143
+Orizaba		MX	662	18.85	-97.10	8
+Ondjiva		AO	1472	-17.07	15.73	51
+Orekhovo-Zuyevo		RU	1017	55.81	38.99	9
+Offenbach		DE	462	50.10	8.77	41
+Orléans		FR	1364	47.90	1.90	69
+Okigwe		NG	543	5.83	7.35	3
+Otaru		JP	153	43.19	141.00	12
+Odessa		US	130	31.85	-102.37	53
+Offa		NG	297	8.15	4.72	3
+Ōshū		JP	883	39.14	141.17	12
+Orkney		ZA	738	-26.98	26.67	14
+Oktyabrsky		RU	289	54.48	53.47	97
+Obninsk		RU	794	55.11	36.61	9
+Ourense		ES	878	42.34	-7.86	42
+Oued Zem		MA	1104	32.86	-6.57	40
+Ourinhos		BR	14	-22.98	-49.87	7
+Ōnojō		JP	192	33.54	130.48	12
+Orsha		BY	757	54.51	30.40	82
+Orihuela		ES	376	38.08	-0.94	42
+Ocaña		CO	395	8.24	-73.36	21
+Olomouc		CZ	1592	49.60	17.25	118
+Oulad Teïma		MA	430	30.39	-9.21	40
+Ouislane		MA	276	33.91	-5.49	40
+Ōmura		JP	694	32.92	129.95	12
+Owendo		GA	367	0.29	9.50	144
+Olupona		NG	468	7.60	4.19	3
+Orem		US	1097	40.30	-111.69	156
+Ōbu		JP	128	35.02	136.95	12
+Ozamiz City		PH	413	8.15	123.84	44
+Olavarría		AR	506	-36.89	-60.32	47
+Ŏrang		KP	821	41.45	129.66	43
+Obruchevo		RU	19	55.66	37.52	9
+Ogden		US	1097	41.22	-111.97	156
+O'Fallon		US	608	38.81	-90.70	53
+Ogaminana		NG	603	7.59	6.22	3
+Ocotlán		MX	217	20.35	-102.77	8
+Owariasahi		JP	128	35.21	137.03	12
+Ochota		PL	177	52.22	20.99	84
+Ōmihachiman		JP	788	35.13	136.10	12
+Ozersk		RU	269	55.76	60.70	97
+Oke Mesi		NG	468	7.82	4.92	3
+Ouro Preto		BR	109	-20.39	-43.51	7
+Ouarzazate		MA	1586	30.92	-6.89	40
+Ovalle		CL	1279	-30.60	-71.20	30
+Oss		NL	1028	51.77	5.52	142
+Odendaalsrus		ZA	531	-27.87	26.69	14
+Oleksandriya		UA	1085	48.67	33.12	46
+Osijek		HR	1759	45.55	18.69	163
+Ode		NG	418	7.79	5.71	3
+Okegawa		JP	241	36.00	139.56	12
+Oriximiná		BR	213	-1.77	-55.87	211
+Ostrowiec Świętokrzyski		PL	1178	50.93	21.39	84
+Ozubulu		NG	200	5.96	6.85	3
+Oudtshoorn		ZA	60	-33.60	22.20	14
+Oyan		NG	468	8.05	4.77	3
+Ohafia-Ifigh		NG	280	5.61	7.81	3
+Oyem		GA	1790	1.60	11.58	144
+Ostrów Wielkopolski		PL	551	51.66	17.81	84
+Ōtawara		JP	569	36.87	140.03	12
+Oroquieta		PH	413	8.49	123.80	44
+Orita-Eruwa		NG	82	7.56	3.44	3
+Ōdate		JP	854	40.27	140.56	12
+Ostend		BE	555	51.22	2.93	131
+Obonoma		NG	141	4.71	6.79	3
+Ouricuri		BR	186	-7.88	-40.08	87
+Omīdīyeh		IR	372	30.76	49.70	24
+Oum el Bouaghi		DZ	1510	35.88	7.11	60
+Ödemiş	OEdemis	TR	99	38.23	27.97	2
+Oshkosh		US	526	44.02	-88.54	53
+Oued Lill		TN	1707	36.83	10.04	158
+Ouezzane		MA	304	34.80	-5.58	40
+Oas		PH	1191	13.26	123.50	44
+Ongjin		KP	1073	37.93	125.36	43
+Orion		PH	599	14.62	120.58	44
+Okha		IN	45	22.47	69.07	6
+Oroqen Zizhiqi		CN	84	50.57	123.72	0
+Olbia		IT	1333	40.92	9.50	62
+Obando		PH	599	14.71	120.94	44
+Ogōri		JP	192	33.39	130.55	12
+Offenburg		DE	489	48.47	7.94	41
+Oltinko‘l	Oltinko`l	UZ	808	43.07	58.90	178
+Owensboro		US	482	37.77	-87.11	53
+Orland Park		US	112	41.63	-87.85	53
+Oumé		CI	918	6.38	-5.42	25
+Ouled Djellal		DZ	1937	34.43	5.06	60
+Ocala		US	317	29.19	-82.14	16
+Omoa		HN	386	15.78	-88.04	143
+Orito		CO	1948	0.67	-76.87	21
+Oak Lawn		US	112	41.71	-87.76	53
+Okcheon		KR	362	36.30	127.57	11
+Oberá		AR	859	-27.49	-55.12	70
+Obra		IN	101	24.42	82.99	6
+Olympia		US	393	47.04	-122.90	38
+Oued Rhiou		DZ	1463	35.96	0.92	60
+Olímpia		BR	14	-20.74	-48.91	7
+Opava		CZ	908	49.94	17.90	118
+Odienné		CI	1986	9.51	-7.56	25
+Odivelas		PT	571	38.79	-9.18	190
+Okaya		JP	743	36.06	138.05	12
+Ottapalam		IN	363	10.77	76.38	6
+Ostrołęka	Ostroleka	PL	177	53.09	21.58	84
+Ōami		JP	322	35.52	140.32	12
+Oosterhout		NL	1028	51.65	4.86	142
+Óbidos		BR	213	-1.92	-55.52	211
+Oak Park		US	112	41.89	-87.78	53
+Ostuncalco		GT	1213	14.87	-91.62	133
+Orhangazi		TR	90	40.49	29.31	2
+Ozar		IN	13	20.09	73.93	6
+Oshnavīyeh		IR	515	37.04	45.10	24
+Ōi		JP	241	35.85	139.52	12
+Otradnyy		RU	279	53.38	51.35	119
+Östersund	OEstersund	SE	2054	63.18	14.64	94
+Ogawa		JP	128	34.97	136.97	12
+Ouangolodougou		CI	647	9.97	-5.15	25
+Osinniki		RU	529	53.60	87.33	182
+Omitama		JP	937	36.25	140.38	12
+Ōamishirasato		JP	322	35.51	140.35	12
+Ol Kalou		KE	1914	-0.27	36.38	34
+Ouidah		BJ	729	6.36	2.09	161
+Ono		JP	207	34.85	134.93	12
+Osório		BR	215	-29.89	-50.27	7
+Ouenza		DZ	1170	35.95	8.13	60
+Okhtyrka		UA	973	50.31	34.89	46
+Oberursel		DE	462	50.21	8.58	41
+Obala		CM	120	4.17	11.53	105
+Oro Valley		US	187	32.39	-110.97	88
+Obita		JP	694	32.82	129.88	12
+Orani		PH	599	14.80	120.54	44
+Oued Fodda		DZ	1222	36.19	1.53	60
+Oku		CM	675	6.25	10.43	105
+Oakland Park		US	317	26.17	-80.13	16
+Onoda		JP	952	34.00	131.18	12
+Otofuke		JP	153	42.99	143.20	12
+Ogi		JP	1038	33.28	130.20	12
+Olavanna		IN	363	11.22	75.83	6
+Ōkubo-naka		JP	106	34.40	135.34	12
+Ocoee		US	317	28.57	-81.54	16
+Otwock		PL	177	52.11	21.26	84
+Okino		JP	414	32.87	130.79	12
+Oshakati		NA	2146	-17.79	15.70	209
+Olival		PT	571	38.77	-9.25	190
+Oke Kan		MM	67	16.85	96.07	32
+Ohrid		MK	2156	41.12	20.80	195
+Orange		AU	51	-33.28	149.10	26
+Ocosingo		MX	495	16.91	-92.09	8
+Or Yehuda		IL	657	32.03	34.85	135
+Ormond Beach		US	317	29.29	-81.06	16
+Oranienburg		DE	1200	52.75	13.25	41
+Ouled Moussa		DZ	1963	36.68	3.37	60
+Ouesso		CG	2175	1.61	16.05	73
+Oliveira		BR	109	-20.70	-44.83	7
+Ōzu		JP	575	33.50	132.55	12
+Ofaqim		IL	1047	31.31	34.62	135
+Oakley		US	78	38.00	-121.71	38
+Óc Eo		VN	625	10.24	105.16	4
+Ōkawa		JP	192	33.21	130.38	12
+Ocozocoautla de Espinosa		MX	495	16.76	-93.37	115
+Othukkungal		IN	363	11.03	76.03	6
+Ōmagari		JP	854	39.45	140.48	12
+Ouro Branco		BR	109	-20.52	-43.69	7
+Oviedo		US	317	28.67	-81.21	16
+Orlândia		BR	14	-20.72	-47.89	7
+Oqtosh		UZ	502	39.92	65.93	178
+Ohangaron		UZ	1182	40.91	69.64	74
+Otan Ayegbaju		NG	468	7.95	4.79	3
+Olkusz		PL	379	50.28	19.57	84
+Ontinyent		ES	376	38.82	-0.61	42
+Ogoja		NG	547	6.66	8.80	3
+Odenton		US	509	39.08	-76.70	16
+Oeiras		BR	357	-7.03	-42.13	58
+Oleśnica		PL	442	51.21	17.39	84
+Odorheiu Secuiesc		RO	2231	46.30	25.30	81
+Osmancık	Osmancik	TR	941	40.98	34.80	2
+Ô Chợ Dừa		VN	34	21.02	105.82	4
+Oakville		US	608	38.47	-90.30	53
+Olive Branch		US	1315	34.96	-89.83	53
+Oregon City		US	460	45.36	-122.61	38
+Owando		CG	2252	-0.48	15.90	73
+Oleiros		ES	878	43.33	-8.32	42
+Ōfunato		JP	883	39.07	141.72	12
+Oxon Hill-Glassmanor		US	509	38.80	-76.97	16
+Oak Creek		US	526	42.89	-87.86	53
+Ōzu		JP	414	32.88	130.87	12
+Ouro Preto do Oeste		BR	538	-10.75	-62.22	183
+Oke Ila		NG	653	7.95	4.98	3
+Oeiras		PT	571	38.69	-9.31	190
+Ojiya		JP	387	37.30	138.80	12
+Okunoya		JP	937	36.28	140.42	12
+Ōizumi-gakuenchō		JP	23	35.77	139.59	12
+Owasso		US	440	36.27	-95.85	53
+Orange		US	905	40.77	-74.23	16
+Ostrogozhsk		RU	301	50.87	39.08	9
+Ōdachō-ōda		JP	1133	35.19	132.51	12
+Oświęcim		PL	379	50.03	19.21	84
+Oakton		US	636	38.88	-77.30	16
+Orangevale		US	78	38.68	-121.23	38
+Oswego		US	112	41.68	-88.35	53
+Ocotal		NI	2290	13.63	-86.47	134
+Olney		US	509	39.15	-77.07	16
+Oak Hill		US	636	38.93	-77.40	16
+Olivais		PT	571	38.77	-9.11	190
+Ono		JP	961	35.98	136.49	12
+Ostfildern		DE	489	48.73	9.25	41
+Ospino		VE	1186	9.30	-69.45	45
+Olot		ES	181	42.18	2.49	42
+Ostróda		PL	1252	53.70	19.96	84
+Otjiwarongo		NA	2301	-20.46	16.65	209
+Orodara		BF	346	10.98	-4.92	57
+Ourilândia do Norte		BR	213	-6.75	-51.08	96
+Oława	Olawa	PL	442	50.95	17.29	84
+Oeiras do Pará		BR	213	-2.00	-49.85	96
+Oyim		UZ	408	40.82	72.74	74
+Oildale		US	78	35.42	-119.02	38
+Ōiso		JP	80	35.32	139.32	12
+Örnsköldsvik	OErnskoeldsvik	SE	1951	63.29	18.72	94
+Ōharu		JP	128	35.17	136.82	12
+Otavalo		EC	1081	0.23	-78.26	49
+Oceanside		US	31	40.64	-73.64	16
+Ouro Fino		BR	109	-22.28	-46.37	7
+Of		TR	1012	40.94	40.26	2
+Oudenaarde		BE	555	50.85	3.61	131
+Oristano		IT	1333	39.90	8.59	62
+Obukhiv		UA	1120	50.12	30.63	46
+Oldenzaal		NL	1316	52.31	6.93	142
+Osterholz-Scharmbeck		DE	572	53.23	8.79	41
+Orosháza		HU	1923	46.57	20.67	83
+Osvaldo Cruz		BR	14	-21.80	-50.88	7
+Ołbin	Olbin	PL	442	51.12	17.05	84
+Orillia		CA	102	44.61	-79.42	48
+Ortaköy	Ortakoey	TR	820	38.74	34.04	2
+Omaezaki		JP	390	34.60	138.22	12
+Orangeville		CA	102	43.92	-80.10	48
+Owings Mills		US	509	39.42	-76.78	16
+Orange		FR	356	44.14	4.81	69
+Oadar Temsia		MA	430	30.37	-9.41	40
+Oued Sly		DZ	1222	36.10	1.20	60
+Oer-Erkenschwick		DE	312	51.64	7.26	41
+Okotoks		CA	243	50.73	-113.98	108
+Ōtake		JP	271	34.21	132.22	12
+Oyam		GA	2101	-0.20	10.68	144
+Oddanchathiram		IN	63	10.48	77.75	6
+Ózd		HU	1310	48.22	20.30	83
+Ozezebiri		NG	537	4.77	6.20	3
+Oranjestad		AW	38	12.52	-70.03	297
+Oak Park		US	467	42.46	-83.18	168
+Opelika		US	1100	32.65	-85.38	53
+Obama		JP	961	35.50	135.75	12
+Oak Ridge		US	435	36.01	-84.27	16
+Oelde		DE	312	51.83	8.15	41
+Olhão		PT	1812	37.03	-7.84	190
+Ouled Haddaj		DZ	1963	36.71	3.34	60
+O'Fallon		US	112	38.59	-89.91	53
+Oyabe		JP	685	36.67	136.85	12
+Ogawamachi		JP	241	36.05	139.27	12
+Orcutt		US	78	34.87	-120.44	38
+Oba		TR	238	36.55	32.06	2
+Osipovichi		BY	768	53.31	28.63	82
+Oliva		ES	376	38.92	-0.12	42
+Ochira		IN	363	9.13	76.51	6
+Ölgii	OElgii	MN	2370	48.97	89.96	296
+Olindina		BR	110	-11.37	-38.33	52
+Ōuda-yamaguchi		JP	747	34.46	135.95	12
+Oakdale		US	689	44.96	-92.96	53
+Oak Forest		US	112	41.60	-87.74	53
+Ojinaga		MX	209	29.57	-104.54	301
+Ōmiya		JP	937	36.55	140.42	12
+Ouled Slama Fouaga		DZ	810	36.55	3.11	60
+Ōmachi		JP	743	36.50	137.87	12
+Oiapoque		BR	573	3.84	-51.84	96
+Oued Zenati		DZ	1479	36.32	7.16	60
+Orlová		CZ	908	49.85	18.43	118
+Ouro Sogui		SN	2382	15.61	-13.32	54
+Overath		DE	312	50.93	7.28	41
+Ondangwa		NA	2146	-17.91	15.98	209
+Okahandja		NA	2301	-21.98	16.90	209
+Okuta		NG	297	9.22	3.20	3
+Okha		RU	1156	53.59	142.95	237
+Oulad Barhil		MA	430	30.64	-8.47	40
+Ocho Rios		JM	2398	18.41	-77.10	136
+Onyar		CN	74	43.85	81.78	36
+Oktyabr’sk	Oktyabr'sk	RU	279	53.17	48.70	119
+Ongallur-II		IN	363	10.79	76.22	6
+Ōno-hara		JP	271	34.28	132.27	12
+Ogwashi-Uku		NG	342	6.18	6.52	3
+Old Harbour		JM	1348	17.94	-77.11	136
+Ocoyoacac		MX	188	19.27	-99.46	8
+Oulad Ayad		MA	1104	32.20	-6.80	40
+Oisterwijk		NL	1028	51.58	5.19	142
+Or Akiva		IL	899	32.51	34.92	135
+Ozëry		RU	1017	54.86	38.55	9
+Omigawa		JP	322	35.85	140.62	12
+Owatonna		US	689	44.08	-93.23	53
+Oyonnax		FR	564	46.26	5.66	69
+Olpe		DE	312	51.03	7.85	41
+Oullins		FR	564	45.71	4.81	69
+Oltiariq		UZ	871	40.39	71.47	74
+Ōwa		JP	741	36.20	139.49	12
+Ossining		US	31	41.16	-73.86	16
+Ouled Mimoun		DZ	1235	34.90	-1.03	60
+Omutninsk		RU	580	58.67	52.19	191
+Orvault		FR	823	47.27	-1.62	69
+Obertshausen		DE	462	50.07	8.85	41
+Oga		JP	854	39.87	139.85	12
+Orhei		MD	2429	47.39	28.83	170
+Onda		ES	376	39.96	-0.26	42
+Orta di Atella		IT	343	40.96	14.27	62
+Oleshky		UA	1858	46.63	32.72	46
+Ottumwa		US	1105	41.02	-92.41	53
+Ōyanomachi-noboritate		JP	414	32.60	130.43	12
+Ostrov		RU	1113	57.34	28.35	9
+Ocara		BR	121	-4.49	-38.60	58
+Otara		NZ	201	-36.95	174.87	91
+Oliveira do Douro		PT	984	41.12	-8.58	190
+Osiedle Powstańców Śląskich		PL	442	51.09	17.02	84
+Ōguchi		JP	128	35.34	136.91	12
+Ob’	Ob'	RU	190	54.99	82.71	89
+Ostuni		IT	845	40.73	17.58	62
+Ometepec		MX	455	16.69	-98.40	8
+Okoa		CM	120	3.98	11.60	105
+Ormskirk		GB	30	53.57	-2.88	15
+Ongwediva		NA	2146	-17.77	15.77	209
+Olching		DE	211	48.20	11.33	41
+Ōtsuki		JP	1184	35.62	138.97	12
+Oadby		GB	30	52.61	-1.08	15
+Oupoyo		CI	721	5.56	-6.59	25
+Old Bridge		US	905	40.41	-74.37	16
+Old Shinyanga		TZ	637	-3.55	33.40	29
+Ouerdanine		TN	1627	35.69	10.68	158
+Olenegorsk		RU	796	68.14	33.25	9
+Orleans		BR	449	-28.36	-49.29	7
+Ōkawara		JP	293	38.05	140.73	12
+Oupeye		BE	1149	50.71	5.65	131
+Oud-Beijerland		NL	358	51.82	4.41	142
+Ogōri-shimogō		JP	952	34.10	131.40	12
+Oltu		TR	401	40.54	41.99	2
+Overijse		BE	555	50.77	4.53	131
+Ottaviano		IT	343	40.85	14.48	62
+Olesa de Montserrat		ES	181	41.54	1.89	42
+Osa		RU	321	57.28	55.46	97
+Od		IN	45	22.62	73.12	6
+Opit		UG	995	2.61	32.48	86
+Oxkutzkab		MX	270	20.31	-89.42	115
+Opladen		DE	312	51.07	7.00	41
+Otradnaya		RU	351	44.39	41.52	9
+Oued el Abtal		DZ	1545	35.46	0.69	60
+Ogre		LV	2476	56.82	24.61	155
+Öhringen		DE	489	49.20	9.51	41
+Onega		RU	774	63.91	38.10	9
+Oak Harbor		US	393	48.29	-122.64	38
+Oak Ridge		US	317	28.47	-81.42	16
+Ostrów Mazowiecka		PL	177	52.80	21.90	84
+Olteniţa		RO	2482	44.08	26.63	81
+Olivet		FR	1364	47.86	1.90	69
+Opoczno		PL	470	51.38	20.28	84
+Ozoir-la-Ferrière		FR	140	48.77	2.67	69
+Otamanivka		UA	708	48.35	39.65	46
+Ōkuchi-shinohara		JP	503	32.07	130.62	12
+Orobó		BR	186	-7.75	-35.60	87
+Oxford		US	1315	34.37	-89.52	53
+Oakdale		US	78	37.77	-120.85	38
+Oxford		US	340	39.51	-84.75	16
+Orahovac		XK	1623	42.40	20.65	111
+Ottosdal		ZA	738	-26.81	26.01	14
+Ortigueira		BR	155	-24.21	-50.95	7
+Ōizumimachi		JP	23	35.76	139.60	12
+Ossett		GB	30	53.68	-1.58	15
+Orbassano		IT	366	45.01	7.54	62
+Oliveira dos Brejinhos		BR	110	-12.32	-42.90	52
+Ogura		JP	741	36.46	139.00	12
+Ōyama		JP	390	34.60	138.22	12
+Otukpa		NG	722	7.10	7.66	3
+Oguta		NG	543	5.71	6.81	3
+Opfikon		CH	686	47.43	8.58	204
+Oostkamp		BE	555	51.15	3.23	131
+Otradnoye		RU	1656	59.78	30.82	9
+Orós		BR	121	-6.24	-38.91	58
+Okemos		US	467	42.72	-84.43	168
+Owen Sound		CA	102	44.57	-80.94	48
+Ōmamachō-ōmama		JP	741	36.43	139.28	12
+Oxford		US	1100	33.61	-85.83	53
+Oýrat		TM	1145	41.95	59.91	129
+Oegstgeest		NL	358	52.18	4.47	142
+Oued el Alleug		DZ	810	36.56	2.79	60
+Olho d'Água das Flores		BR	306	-9.54	-37.29	128
+Oghi		PK	61	34.50	73.01	5
+Omagh		GB	780	54.60	-7.30	15
+Oraiókastro		GR	841	40.73	22.92	162
+Obanazawa		JP	996	38.60	140.40	12
+Orăştie		RO	1825	45.83	23.20	81
+Oyo		CG	2252	-1.17	15.97	73
+Ozorków		PL	470	51.96	19.29	84
+Orly		FR	140	48.75	2.39	69
+Oberkirch		DE	489	48.53	8.08	41
+Oakleaf Plantation		US	317	30.17	-81.84	16
+Oroszlány		HU	1859	47.49	18.31	83
+Ōhara		JP	322	35.25	140.39	12
+Oregon		US	340	41.64	-83.49	16
+Ogembo		KE	1527	-0.80	34.73	34
+Oyugis		KE	2122	-0.51	34.73	34
+Onsŏng		KP	821	42.96	129.99	43
+Ortaca		TR	1632	36.84	28.76	2
+Obudu		NG	547	6.67	9.16	3
+Ostashkov		RU	676	57.15	33.11	9
+Orchards		US	393	45.67	-122.56	38
+Ochtrup		DE	312	52.21	7.19	41
+Olympic		HK	1896	22.32	114.16	22
+Orange		US	130	30.09	-93.74	53
+Orlovskiy		RU	286	46.87	42.05	9
+Orinda		US	78	37.88	-122.18	38
+Ourolândia		BR	110	-10.97	-41.08	52
+Ottobrunn bei München	Ottobrunn bei Muenchen	DE	211	48.06	11.66	41
+Old Jamestown		US	608	38.83	-90.29	53
+Ogoudou		CI	918	5.90	-5.16	25
+Ozark		US	608	37.02	-93.21	53
+Oulmes		MA	185	33.43	-6.00	40
+Otegen Batyra		KZ	2154	43.42	77.02	75
+Oschersleben		DE	1011	52.03	11.23	41
+Oswestry		GB	30	52.86	-3.05	15
+Oshima		JP	618	36.99	136.77	12
+Oyama		JP	390	35.36	139.00	12
+Onalaska		US	526	43.88	-91.24	53
+Oskū		IR	228	37.92	46.12	24
+Ovar		PT	1720	40.86	-8.63	190
+Orzesze		PL	892	50.16	18.78	84
+Olten		CH	2583	47.35	7.90	204
+Ottawa		US	112	41.35	-88.84	53
+Oskarshamn		SE	2209	57.26	16.45	94
+Ouardenine		TN	1627	35.71	10.67	158
+Oytograk		CN	74	36.83	81.93	36
+Ōgushi		JP	241	36.02	139.47	12
+Ojus		US	317	25.95	-80.15	16
+Oak Bay		CA	452	48.45	-123.30	164
+Ourém		BR	213	-1.55	-47.11	96
+Olho d’Água das Cunhãs	Olho d'Agua das Cunhas	BR	338	-4.14	-45.12	58
+Oborniki		PL	551	52.65	16.81	84
+Outat Oulad Al Haj		MA	276	33.34	-3.70	40
+Osuna		ES	438	37.24	-5.10	42
+Oria		ES	782	43.26	-2.02	42
+Orsay		FR	140	48.70	2.19	69
+Okpo		MM	67	16.97	96.09	32
+Oswego		US	31	43.46	-76.51	16
+Otahuhu		NZ	201	-36.94	174.84	91
+Oxon Hill		US	509	38.80	-76.99	16
+Ocean Springs		US	1315	30.41	-88.83	53
+Ovrīn		IR	41	35.55	51.13	24
+Obispos		VE	710	8.61	-70.10	45
+Oi Man Estate		HK	682	22.31	114.18	22
+Oerlinghausen		DE	312	51.95	8.66	41
+Otacílio Costa		BR	449	-27.48	-50.12	7
+Oberasbach		DE	211	49.42	10.96	41
+Onex		CH	1143	46.18	6.10	204
+Ouaké		BJ	1622	9.66	1.38	161
+Otrokovice		CZ	1788	49.21	17.54	118
+Okolona		US	482	38.14	-85.69	174
+Ouinhi		BJ	1497	7.08	2.48	161
+Ongallur-I		IN	363	10.80	76.22	6
+Octeville		FR	1198	49.63	-1.64	69
+Okromodou		CI	721	5.35	-5.68	25
+Owase		JP	860	34.07	136.20	12
+Obrenovac		RS	250	44.65	20.20	111
+Oshmyany		BY	751	54.42	25.94	82
+Ozumba de Alzate		MX	188	19.04	-98.80	8
+Orta Nova		IT	845	41.33	15.71	62
+Oak Grove		US	460	45.42	-122.64	38
+Osimo		IT	1655	43.49	13.48	62
+Opelousas		US	752	30.53	-92.08	53
+Opa-locka		US	317	25.90	-80.25	16
+Osny		FR	140	49.07	2.06	69
+Oconomowoc		US	526	43.11	-88.50	53
+Omalur		IN	63	11.74	78.05	6
+Oroville		US	78	39.51	-121.56	38
+Orestiáda		GR	1997	41.50	26.53	162
+Ocean Acres		US	905	39.74	-74.28	16
+Ora-dong		KR	596	33.48	126.51	11
+Osowa		PL	597	54.43	18.47	84
+Oschatz		DE	522	51.30	13.11	41
+Overland		US	608	38.70	-90.36	53
+Oyamazaki		JP	220	34.89	135.68	12
+Olecko		PL	1252	54.03	22.51	84
+Okrouyo		CI	721	5.76	-6.41	25
+Olsberg		DE	312	51.36	8.49	41
+Ōarai		JP	937	36.31	140.58	12
+Oderzo		IT	969	45.78	12.49	62
+Orient Heights		US	459	42.39	-71.00	16
+Ōgi		JP	23	35.77	139.77	12
+Orizona		BR	206	-17.03	-48.30	7
+Osmaneli		TR	1772	40.36	30.01	2
+Ouessé		BJ	2149	8.49	2.43	161
+Outreau		FR	1019	50.71	1.59	69
+Orimattila		FI	1470	60.80	25.73	165
+Odenthal		DE	312	51.03	7.12	41
+Ostrov		CZ	2112	50.31	12.94	118
+Old Swan		GB	30	53.41	-2.91	15
+Otsego		US	689	45.27	-93.59	53
+Oulad Tayeb		MA	276	33.95	-5.00	40
+Obock		DJ	2670	11.97	43.29	173
+Ochër		RU	321	57.88	54.72	97
+Ober-Ramstadt		DE	462	49.83	8.75	41
+Ou Bei Choan		KH	1596	13.77	102.74	90
+Ovruch		UA	962	51.33	28.80	46
+Ocna Mureş		RO	1881	46.38	23.85	81
+Orange Walk		BZ	2674	18.08	-88.56	274
+Oyten		DE	572	53.05	9.02	41
+Orpington		GB	30	51.37	0.10	15
+Ogawa		JP	569	36.75	140.13	12
+Oymak		CN	74	47.88	86.99	36
+Ottakkadai		IN	63	9.96	78.19	6
+Ōno		JP	883	40.29	141.63	12
+Ocotlán de Morelos		MX	978	16.79	-96.68	8
+Oteapan		MX	662	18.00	-94.67	8
+Ostroh		UA	1014	50.33	26.52	46
+Omegna		IT	366	45.88	8.41	62
+Ōshima		JP	952	33.94	132.19	12
+Obra		IN	182	24.89	84.37	6
+Oberndorf		DE	489	48.29	8.57	41
+Ozark		US	1100	31.46	-85.64	53
+Oria		IT	845	40.50	17.64	62
+Owosso		US	467	43.00	-84.18	168
+Otley		GB	30	53.91	-1.69	15
+Oliwa		PL	597	54.41	18.55	84
+Ouragahio		CI	918	6.31	-5.93	25
+Oncativo		AR	142	-31.91	-63.68	70
+Oulad Frej		MA	81	32.96	-8.23	40
+Orikhiv		UA	425	47.58	35.78	46
+Omu-Aran		NG	297	8.13	5.10	3
+Ostrzeszów		PL	551	51.43	17.93	84
+Obo		CF	2600	5.40	26.49	148
+Oton		PH	612	10.69	122.47	44
+Ouallam		NE	2177	14.32	2.09	107
+Ottweiler		DE	1205	49.40	7.16	41
+Ou Char		KH	1487	13.11	103.19	90
+Oldsmar		US	317	28.03	-82.67	16
+Ocean Grove		AU	52	-38.26	144.52	28
+Ông Yến		VN	1057	9.48	105.35	4
+Orunia-Św. Wojciech-Lipce		PL	597	54.31	18.64	84
+Olpād		IN	45	21.34	72.75	6
+Orumanayūr		IN	363	10.57	76.03	6
+Ōka		JP	860	34.50	136.55	12
+Oboyan’	Oboyan'	RU	642	51.21	36.28	9
+Oudorp		NL	412	52.63	4.77	142
+Orange		US	1338	41.28	-73.03	16
+O Carballiño		ES	878	42.43	-8.08	42
+Ozurgeti		GE	2706	41.92	42.01	106
+Ollioules		FR	356	43.14	5.85	69
+Ore		NG	418	6.75	4.88	3
+Ocaña		PH	328	10.07	123.62	44
+Odaipatti		IN	63	9.83	77.44	6
+Olean		US	31	42.08	-78.43	16
+Oneonta		US	31	42.45	-75.06	16
+Okulovka		RU	1071	58.41	33.29	9
+Oak Park		US	78	34.18	-118.76	38
+Ochakiv		UA	616	46.61	31.55	46
+Olivehurst		US	78	39.10	-121.55	38
+Orocó		BR	186	-8.62	-39.60	87
+Olinda Nova do Maranhão		BR	338	-3.00	-45.00	58
+Opochka		RU	1113	56.71	28.66	9
+Özdere	OEzdere	TR	99	38.02	27.13	2
+Ōsaki		JP	503	31.43	131.02	12
+Olympia Heights		US	317	25.73	-80.36	16
+O Barco de Valdeorras		ES	878	42.42	-6.99	42
+Orangeburg		US	1360	33.49	-80.86	16
+Oxted		GB	30	51.26	-0.01	15
+Ospitaletto		IT	233	45.55	10.08	62
+Ouargaye		BF	1609	11.50	0.06	57
+Oakwood		GB	30	52.94	-1.43	15
+Oatfield		US	460	45.41	-122.60	38
+Oudenbosch		NL	1028	51.59	4.53	142
+Odaiyakulam		IN	63	10.57	76.91	6
+Overpelt		BE	555	51.21	5.42	131
+Ongkharak		TH	2512	14.12	101.00	18
+Ortona		IT	1486	42.35	14.40	62
+Ovejas		CO	915	9.53	-75.23	21
+Ovidiu		RO	840	44.26	28.56	81
+Ol Kalau South Settlement		KE	1914	-0.27	36.34	34
+Olhos de Água		PT	1812	37.09	-8.19	190
+Olot Shahri		UZ	910	39.41	63.80	178
+Oakland		US	905	41.01	-74.26	16
+Oosterzele		BE	555	50.95	3.80	131
+Ogíjares		ES	438	37.12	-3.61	42
+Okuno		JP	946	34.12	134.49	12
+Osterley		GB	30	51.48	-0.35	15
+Ormara		PK	199	25.21	64.64	5
+Oamaru		NZ	1406	-45.10	170.97	91
+Okeho		NG	82	8.03	3.35	3
+Okondja		GA	1405	-0.65	13.68	144
+Onehunga		NZ	201	-36.92	174.78	91
+Oliva		AR	142	-32.04	-63.57	70
+Obubra		NG	547	6.08	8.33	3
+Ouattaradougou		CI	1015	6.59	-7.20	25
+Östringen		DE	489	49.22	8.71	41
+Oyskhara		RU	874	43.26	46.25	9
+Ourém		PT	2052	39.64	-8.59	190
+Ou Ruessei		KH	1876	12.50	106.04	90
+Oluta		MX	662	17.93	-94.90	8
+Oelsnitz		DE	522	50.41	12.17	41
+On Top of the World		US	317	29.12	-82.29	16
+Oxie		SE	753	55.54	13.10	94
+Oleggio		IT	366	45.60	8.64	62
+Ouzera		DZ	1346	36.25	2.85	60
+Orīkkai		IN	63	12.80	79.71	6
+Ordes		ES	878	43.08	-8.41	42
+Orewa		NZ	201	-36.58	174.68	91
+Oloron-Sainte-Marie		FR	954	43.19	-0.61	69
+Olmué		CL	803	-33.00	-71.19	30
+Obata		JP	741	36.23	138.92	12
+Okinawa Uno		BO	166	-17.22	-62.90	72
+Oberhaching		DE	211	48.02	11.60	41
+Özerli	OEzerli	TR	706	36.82	36.23	2
+Odder		DK	900	55.97	10.15	120
+Ottawa		US	711	38.62	-95.27	53
+Oud-Turnhout		BE	555	51.32	4.98	131
+Orşova		RO	1727	44.72	22.40	81
+Oraviţa		RO	1718	45.03	21.69	81
+Odlābāri		IN	64	26.84	88.63	6
+Onsala		SE	1811	57.43	12.03	94
+Overlea		US	509	39.36	-76.52	16
+Oelsnitz		DE	522	50.73	12.70	41
+Okmulgee		US	440	35.62	-95.96	53
+Olgiate Olona		IT	233	45.64	8.88	62
+Ottaikkālmantapam		IN	63	10.88	76.99	6
+Ottersberg		DE	572	53.11	9.15	41
+Obernai		FR	921	48.46	7.48	69
+Olfen		DE	312	51.71	7.38	41
+Oakley		ZA	739	-24.93	31.23	14
+Opwijk		BE	555	50.97	4.18	131
+Old Yundum		GM	724	13.36	-16.69	217
+Oxapampa		PE	1934	-10.58	-75.40	20
+Olivenza		ES	1326	38.68	-7.10	42
+Ougrée		BE	1149	50.60	5.54	131
+Obiaruku		NG	342	5.85	6.15	3
+Oqqo‘rg‘on	Oqqo'rg'on	UZ	1182	40.88	69.05	74
+Ojuelos de Jalisco		MX	217	21.86	-101.59	8
+Osterhofen		DE	211	48.70	13.02	41
+Orthez		FR	954	43.49	-0.77	69
+Oulad Embarek		MA	1104	32.27	-6.45	40
+Ommen		NL	1316	52.52	6.42	142
+Oualata		MR	1922	17.30	-7.02	116
+Oliveira de Azemeis		PT	1720	40.84	-8.48	190
+Ocean Pines		US	509	38.40	-75.16	16
+Oquirrh		US	1097	40.63	-112.03	156
+Olivença		BR	306	-9.52	-37.19	128
+Omoku		NG	141	5.34	6.66	3
+Odžak		BA	431	45.02	18.32	157
+Obiliq		XK	536	42.69	21.07	111
+Oskaloosa		US	1105	41.30	-92.64	53
+Ōtsuchi		JP	883	39.37	141.90	12
+Ovidiopol		UA	344	46.25	30.44	46
+Omaruru		NA	1779	-21.42	15.95	209
+Ouro Branco		BR	306	-9.17	-37.36	128
+Oğuzeli		TR	132	36.97	37.51	2
+Orchha		IN	147	25.35	78.64	6
+Oissel-sur-Seine		FR	1198	49.33	1.09	69
+Ochsenfurt		DE	211	49.66	10.06	41
+Oţelu Roşu		RO	1718	45.53	22.37	81
+Opera		IT	233	45.37	9.21	62
+Oued Amlil		MA	276	34.20	-4.28	40
+Ocean City		US	905	39.28	-74.57	16
+Ogose		JP	241	35.96	139.29	12
+Oxford		US	1338	41.43	-73.12	16
+Oak Hills		US	460	45.54	-122.84	38
+Otdam Souriya		KH	370	11.06	104.71	90
+Oberschleißheim	Oberschleissheim	DE	211	48.25	11.57	41
+Ostwald		FR	921	48.54	7.71	69
+Opi		NG	331	6.78	7.43	3
+Orange City		US	317	28.95	-81.30	16
+Ogano		JP	241	36.02	139.00	12
+Óbidos		PT	1432	39.36	-9.16	190
+Osio Sotto		IT	233	45.62	9.59	62
+Olbernhau		DE	522	50.66	13.34	41
+Olonne-sur-Mer		FR	823	46.54	-1.77	69
+Oxelösund	Oxeloesund	SE	1843	58.67	17.10	94
+Oosterbeek		NL	1224	51.99	5.85	142
+Oneida		US	31	43.09	-75.65	16
+Oporapa		CO	760	2.02	-76.00	21
+Oktyabr’skiy	Oktyabr'skiy	RU	1017	55.61	37.98	9
+Ontario		US	460	44.03	-116.96	230
+Obando		CO	122	4.57	-75.97	21
+Oakham		GB	30	52.67	-0.73	15
+Oñati	Onate	ES	782	43.03	-2.41	42
+Ogdensburg		US	31	44.69	-75.49	16
+Ō-zanuki		JP	741	36.20	139.52	12
+Onna		JP	843	26.50	127.85	12
+Oldbury		GB	30	52.50	-2.02	15
+Oshie		CM	675	6.13	9.87	105
+Ordubad		AZ	1604	38.91	46.02	61
+Offumpo		CI	1386	5.95	-4.46	25
+Olgiate Comasco		IT	233	45.78	8.97	62
+O Grove		ES	878	42.49	-8.87	42
+Ostrhauderfehn		DE	572	53.14	7.62	41
+Ouamélhoro		CI	647	10.33	-5.62	25
+Obuse		JP	743	36.70	138.31	12
+Ostbevern		DE	312	52.04	7.84	41
+Old Saybrook		US	1338	41.29	-72.38	16
+Ozherel’ye	Ozherel'ye	RU	1017	54.79	38.27	9
+Obukhovo		RU	1017	55.83	38.27	9
+Oignies		FR	1019	50.46	2.99	69
+Ottawa		CI	721	5.72	-6.27	25
+Oloitokitok		KE	1240	-2.93	37.51	34
+Oulad Yaïch		MA	1104	32.43	-6.32	40
+Oued Laou		MA	304	35.45	-5.10	40
+Oud-Heverlee		BE	555	50.84	4.66	131
+Oberderdingen		DE	489	49.07	8.80	41
+Oosteinde		NL	412	52.28	4.80	142
+Onokhoy		RU	755	51.93	108.06	175
+Oumache		DZ	1128	34.69	5.68	60
+Oirschot		NL	1028	51.51	5.31	142
+Oftringen		CH	2509	47.31	7.93	204
+Oost-Souburg		NL	2104	51.46	3.60	142
+Obuchi		JP	873	40.97	141.37	12
+Ōmiya		JP	569	36.73	139.87	12
+Otopeni		RO	2342	44.55	26.07	81
+Ouaouizeght		MA	1104	32.16	-6.35	40
+Ordynskoye		RU	190	54.36	81.89	89
+Ouroeste		BR	14	-20.00	-50.37	7
+Oak Grove		US	1360	33.98	-81.14	16
+Oodi		BW	1974	-24.57	26.03	228
+Orathanadu		IN	63	10.62	79.25	6
+Olesno		PL	1436	50.88	18.42	84
+Oberwil		CH	2564	47.51	7.56	204
+Oratorio		GT	2095	14.23	-90.18	133
+Oberzent		DE	462	49.57	8.97	41
+Oil City		US	196	41.43	-79.71	16
+Otuzco		PE	299	-7.90	-78.58	20
+Obernkirchen		DE	572	52.27	9.13	41
+Ouanaminthe		HT	2511	19.55	-71.72	114
+Oftersheim		DE	489	49.37	8.58	41
+Otumba de Gómez Farías		MX	188	19.70	-98.76	8
+Ottendorf-Okrilla		DE	522	51.18	13.83	41
+Ouani		KM	2401	-12.14	44.42	272
+Omkareshwar		IN	147	22.24	76.15	6
+Opopeo		MX	410	19.41	-101.61	8
+Oregon		US	526	42.93	-89.38	53
+Olevsk		UA	962	51.22	27.65	46
+Outjo		NA	2764	-20.11	16.15	209
+Olonets		RU	912	60.98	32.97	9
+Ounianga Kébir		TD	2621	19.05	20.49	103
+Orzinuovi		IT	233	45.40	9.92	62
+Ozimek		PL	1436	50.68	18.21	84
+Olagadam		IN	63	11.57	77.64	6
+Ócsa		HU	1800	47.30	19.23	83
+Oriental		MX	179	19.38	-97.62	8
+Ozerniy		RU	676	57.87	33.66	9
+Oldenburg in Holstein		DE	985	54.29	10.89	41
+Ormesson-sur-Marne		FR	140	48.79	2.54	69
+Ou Smach		KH	1958	14.42	103.70	90
+Oudewater		NL	735	52.02	4.87	142
+Oytal		KZ	758	42.91	73.27	75
+Olaya Herrera		CO	720	1.25	-77.49	21
+Olmos		PE	490	-5.98	-79.75	20
+Oldbawn		IE	313	53.28	-6.37	130
+Oostzaan		NL	412	52.44	4.88	142
+Otis		US	354	41.60	-86.91	53
+Oshino		JP	1184	35.46	138.86	12
+Old Man Bay		KY	38	19.34	-81.18	299
+Olaine		LV	2839	56.80	23.94	155
+Overbrook		CA	102	45.43	-75.65	48
+Ostercappeln		DE	572	52.35	8.23	41
+Orange Cove		US	78	36.62	-119.31	38
+Oituz		RO	1393	46.20	26.62	81
+Omutinskoye		RU	400	56.47	67.64	97
+Ottignies		BE	1149	50.67	4.57	131
+Oulunsalo		FI	1095	64.93	25.41	165
+Ondarroa		ES	782	43.32	-2.42	42
+Ovada		IT	366	44.64	8.64	62
+Oblivskaya		RU	286	48.54	42.50	9
+Oulad M'Rah		MA	81	32.91	-7.26	40
+Ottappārai		IN	63	11.18	77.58	6
+Orono		US	1847	44.88	-68.67	16
+Ono-niimachi		JP	761	37.29	140.63	12
+Opglabbeek		BE	555	51.04	5.58	131
+Oberhausen-Rheinhausen		DE	489	49.27	8.47	41
+Orneta		PL	1252	54.11	20.13	84
+Orchomenós		GR	1929	38.49	22.98	162
+Oprysheny		UA	957	48.05	26.03	46
+Orlu		NG	543	5.80	7.04	3
+Ocniţa		MD	2859	48.38	27.44	170
+Ōwani		JP	873	40.52	140.57	12
+Oberstdorf		DE	211	47.41	10.28	41
+Ông Do		VN	1057	8.82	105.01	4
+Oosterwolde		NL	1460	52.99	6.29	142
+Otllak		AL	1899	40.74	19.94	202
+Olds		CA	243	51.78	-114.10	108
+Urdorf	Ober Urdorf	CH	686	47.39	8.43	204
+Obukhivka		UA	324	48.55	34.85	46
+Ortenberg		DE	462	50.36	9.06	41
+Ogurugu		NG	603	6.79	6.95	3
+Oi Tung Estate		HK	2259	22.28	114.23	22
+Osternienburger Land		DE	1011	51.80	12.02	41
+Ōzato		JP	106	34.97	135.41	12
+Opuwo		NA	2764	-18.06	13.84	209
+Omurtag		BG	2272	43.10	26.42	121
+Ouistreham		FR	1198	49.28	-0.26	69
+Old Jeswang		GM	795	13.46	-16.66	217
+Oakwood		US	340	39.73	-84.17	16
+Oakville		US	1338	41.59	-73.09	16
+Oakbrook		US	482	39.00	-84.69	16
+Oras		PH	968	12.14	125.44	44
+Ottappatti		IN	63	9.90	78.09	6
+Oktyabr’skiy	Oktyabr'skiy	RU	774	61.09	43.17	9
+Ousseltia		TN	1383	35.85	9.59	158
+Olney		US	112	38.73	-88.09	53
+Odugattūr		IN	63	12.77	78.88	6
+Opalenica		PL	551	52.31	16.41	84
+Oktyabr’skiy	Oktyabr'skiy	RU	321	56.52	57.20	97
+Ōwarino		JP	387	37.01	138.65	12
+Ōtaki		JP	322	35.29	140.24	12
+Ouyabli		CI	1015	7.33	-7.21	25
+Orhaneli		TR	90	39.90	28.99	2
+Oranit		PS	1284	32.13	34.99	244
+Ochsenhausen		DE	489	48.07	9.95	41
+Ouaninou		CI	1563	8.24	-7.87	25
+Olmsted Falls		US	340	41.38	-81.91	16
+Oak Hills		US	78	34.38	-117.38	38
+Ouderkerk aan de Amstel		NL	412	52.30	4.91	142
+Obernburg am Main		DE	211	49.84	9.13	41
+Ōdai		JP	860	34.40	136.41	12
+Orivesi		FI	965	61.68	24.36	165
+Ou Svay		KH	1958	14.33	104.32	90
+Oropesa del Mar		ES	376	40.09	0.14	42
+Ozzano dell'Emilia		IT	713	44.44	11.48	62
+Olyokminsk		RU	1031	60.37	120.42	231
+Oromocto		CA	1675	45.84	-66.48	269
+Opole Lubelskie		PL	801	51.15	21.97	84
+Orosi		US	78	36.54	-119.29	38
+Olivares		ES	438	37.42	-6.16	42
+Osthofen		DE	1070	49.70	8.32	41
+Oudenburg		BE	555	51.18	3.00	131
+Oxford		US	341	36.31	-78.59	16
+Onnaing		FR	1019	50.39	3.60	69
+Orange Park		US	317	30.17	-81.71	16
+Orapa		BW	1109	-21.31	25.38	228
+Old Orchard Beach		US	1847	43.52	-70.38	16
+Otumoetai		NZ	1280	-37.67	176.14	91
+Omega Gardens		KY	38	19.29	-81.33	299
+Ochobo		NG	722	7.18	7.98	3
+Oostduinkerke		BE	555	51.12	2.68	131
+Orodo		NG	543	5.62	7.03	3
+Olho d'Água do Casado		BR	306	-9.50	-37.83	128
+Olamzé		CM	1584	2.22	11.08	105
+Oakengates		GB	30	52.70	-2.45	15
+Olvera		ES	438	36.93	-5.27	42
+Owode		NG	416	6.95	3.51	3
+Oranjemund		NA	2466	-28.55	16.43	209
+Orrville		US	340	40.84	-81.76	16
+Oualidia		MA	81	32.73	-9.03	40
+Ouellé		CI	920	7.30	-4.01	25
+Oktyabr’skiy	Oktyabr'skiy	RU	786	50.45	36.36	9
+Otterburn Park		CA	172	45.53	-73.22	48
+Oleksandrivka		UA	1085	48.97	32.24	46
+Őrbottyán		HU	1800	47.69	19.28	83
+Oborniki Śląskie		PL	442	51.30	16.91	84
+Oak Grove		US	689	45.34	-93.33	53
+Orizânia		BR	109	-20.51	-42.21	7
+Otaci		MD	2859	48.44	27.79	170
+Orlov		RU	580	58.54	48.89	191
+Oberkochen		DE	489	48.78	10.11	41
+Ocean Pointe		US	772	21.31	-158.04	214
+Ortuella		ES	782	43.31	-3.06	42
+Oberlin		US	340	41.29	-82.22	16
+Oroville East		US	78	39.51	-121.48	38
+Özalp	OEzalp	TR	559	38.65	43.99	2
+Olovyannaya		RU	777	50.95	115.58	215
+Ożarów Mazowiecki		PL	177	52.21	20.80	84
+Oradell		US	905	40.96	-74.04	16
+Orkanger		NO	1093	63.31	9.85	127
+Orbeasca de Sus		RO	2181	44.15	25.32	81
+Oak Hills Place		US	752	30.36	-91.09	53
+Oak Grove		US	1360	33.78	-80.97	16
+Oggiono		IT	233	45.79	9.35	62
+Oban		GB	481	56.42	-5.47	15
+Oak Hill		US	2067	37.97	-81.15	16
+Oakdale		US	31	42.25	-73.78	16
+Ottobeuren		DE	211	47.94	10.30	41
+Oak Brook		US	112	41.83	-87.93	53
+Old Forge		US	196	41.37	-75.73	16
+Oberstenfeld		DE	489	49.03	9.32	41
+Odobeşti		RO	1853	45.76	27.06	81
+Opicina		IT	1129	45.69	13.79	62
+Orono		US	689	44.97	-93.60	53
+Oyambarillo		EC	103	-0.20	-78.33	49
+Ŏdŏngk		KH	2502	11.82	104.74	90
+Osiek		PL	379	49.95	19.26	84
+Obersiggenthal		CH	2509	47.49	8.30	204
+Oak Grove		US	482	37.34	-86.75	53
+Oakdale		US	31	40.74	-73.14	16
+Oleksiyevo-Druzhkivka		UA	348	48.58	37.61	46
+Oak Grove		US	608	39.01	-94.13	53
+Okhansk		RU	321	57.71	55.39	97
+Old Harbour Bay		JM	1348	17.91	-77.10	136
+Outes		ES	878	42.85	-8.93	42
+Oostakker		BE	555	51.10	3.77	131
+Ordnance Factory Itarsi		IN	147	22.57	77.87	6
+Olivette		US	608	38.67	-90.38	53
+Oststeinbek		DE	985	53.54	10.17	41
+Obluch’ye	Obluch'ye	RU	1778	49.02	131.05	176
+Osinovo		RU	258	55.88	48.88	9
+Olombo		CG	1722	-1.27	15.90	73
+Othello		US	393	46.83	-119.18	38
+Olingan		PH	315	8.54	123.32	44
+Orichi		RU	580	58.40	49.06	191
+Oberwart		AT	2812	47.29	16.21	85
+Ouro Verde		BR	14	-21.49	-51.70	7
+Ozieri		IT	1333	40.59	9.00	62
+Ouriçangas		BR	110	-12.01	-38.63	52
+Oakdale		US	752	30.82	-92.66	53
+Orchies		FR	1019	50.47	3.23	69
+Otjimbingwe		NA	1779	-22.36	16.13	209
+Oberriet		CH	1758	47.32	9.57	204
+Okehampton		GB	30	50.74	-4.00	15
+Outabgarh		IN	18	28.80	76.96	6
+Outapi		NA	2922	-17.50	14.98	209
+Ojai		US	78	34.45	-119.24	38
+Old Town		US	1847	44.93	-68.65	16
+Ol’gino	Ol'gino	RU	1656	59.84	29.92	9
+Oleksandrivka		UA	344	46.33	30.64	46
+Olsztynek		PL	1252	53.58	20.28	84
+Oude Pekela		NL	1007	53.10	7.01	142
+Opatoro		HN	145	14.08	-87.90	143
+Osby		SE	753	56.38	13.99	94
+Oberentfelden		CH	2509	47.36	8.05	204
+Orland		US	78	39.75	-122.20	38
+Oress-Krobou		CI	1386	5.73	-4.39	25
+Olofström	Olofstroem	SE	1852	56.28	14.53	94
+Oak Island		US	341	33.92	-78.16	16
+Oostrozebeke		BE	555	50.92	3.34	131
+Oakland		US	435	35.23	-89.52	53
+Ortaköy	Ortakoey	TR	1328	37.22	40.78	2
+Onil		ES	376	38.63	-0.67	42
+Ostseebad Kühlungsborn	Ostseebad Kuehlungsborn	DE	1159	54.15	11.74	41
+Orting		US	393	47.10	-122.20	38
+Oak Grove		US	482	36.67	-87.44	53
+Ozora		JP	153	43.91	144.17	12
+Ormond-by-the-Sea		US	317	29.35	-81.07	16
+Ou Krasar		KH	2246	10.56	104.29	90
+Obigarm		TJ	2109	38.72	69.71	160
+Origgio		IT	233	45.60	9.02	62
+Odry		CZ	908	49.66	17.83	118
+Ogunimachi		JP	996	38.06	139.75	12
+Ogulin		HR	2163	45.27	15.23	163
+Orstad		NO	1320	58.79	5.70	127
+Oebisfelde		DE	1011	52.43	10.99	41
+Ober-Saulheim		DE	1070	49.86	8.14	41
+Ortenburg		DE	211	48.55	13.22	41
+Osakarovka		KZ	587	50.56	72.57	75
+Onekawa		NZ	1665	-39.51	176.89	91
+Oceano		US	78	35.10	-120.61	38
+Ouangani		YT	2943	-12.85	45.14	279
+Odessa		US	317	28.19	-82.59	16
+Oliena		IT	1333	40.28	9.40	62
+Orland Hills		US	112	41.59	-87.84	53
+Osceola		US	1137	35.71	-89.97	53
+Osterburg		DE	1011	52.79	11.75	41
+Ouvidor		BR	206	-18.23	-47.84	7
+Ömerli	OEmerli	TR	1328	37.40	40.95	2
+Oberstaufen		DE	211	47.56	10.02	41
+Old Windsor		GB	30	51.46	-0.59	15
+Oinām		IN	917	24.69	93.81	6
+Otford		GB	30	51.31	0.19	15
+Oederan		DE	522	50.86	13.17	41
+Olutanga		PH	315	7.31	122.85	44
+Oiã		PT	1720	40.54	-8.54	190
+Ōshima		JP	23	34.75	139.36	12
+Ouzhou chengshi		CN	4	22.56	113.96	0
+Othis		FR	140	49.07	2.68	69
+Ogunja		KE	2304	0.19	34.30	34
+Ocean City		US	509	38.34	-75.08	16
+Ouandérama-Dioulasso		CI	375	8.65	-4.40	25
+Obertraubling		DE	211	48.97	12.17	41
+Oostmalle		BE	555	51.30	4.73	131
+Ouro		BR	449	-27.34	-51.62	7
+Oak Hill Park		US	459	42.29	-71.19	16
+Oberkassel		DE	312	50.71	7.17	41
+Okahao		NA	2922	-17.89	15.07	209
+Otanche		CO	1241	5.66	-74.18	21
+Otse		BW	1974	-25.02	25.73	228
+Orange Lake		US	31	41.54	-74.10	16
+Old Jefferson		US	752	30.38	-91.02	53
+Olginate		IT	233	45.79	9.42	62
+Old Harlow		GB	30	51.78	0.13	15
+Otterndorf		DE	572	53.81	8.90	41
+Ołtaszyn	Oltaszyn	PL	442	51.06	17.03	84
+Ōishida		JP	996	38.60	140.37	12
+Oaxtepec		MX	797	18.91	-98.97	8
+Ojocaliente		MX	423	21.88	-102.68	8
+Ocaña		ES	1238	39.96	-3.50	42
+Oasis		US	78	33.47	-116.10	38
+Oulainen		FI	1095	64.27	24.80	165
+Ocotito		MX	455	17.25	-99.51	8
+Ortega		CO	554	3.93	-75.22	21
+Orzū’īyeh	Orzu'iyeh	IR	514	28.45	56.36	24
+Ostrach		DE	489	47.95	9.38	41
+Orchard Mesa		US	419	39.05	-108.53	156
+Oued el Alennda		DZ	1195	33.23	6.76	60
+Opatów		PL	1178	50.80	21.43	84
+Oberlungwitz		DE	522	50.78	12.71	41
+Oppenheim		DE	1070	49.85	8.36	41
+Ouro Verde do Oeste		BR	155	-24.77	-53.90	7
+Orong		PH	612	9.94	122.83	44
+Ogden		US	341	34.27	-77.82	16
+Osmania University		IN	42	17.41	78.53	6
+Orshanka		RU	943	56.92	47.90	9
+Oraşu Nou		RO	1526	47.83	23.28	81
+Oulad El Rhadabne		MA	81	33.18	-8.61	40
+Oyster Bay		US	31	40.87	-73.53	16
+Ono Salci		CI	1412	5.38	-3.57	25
+Oxchuc		MX	495	16.79	-92.34	8
+Oak Ridge		US	341	36.17	-79.99	16
+Ollon		CH	1382	46.30	6.99	204
+Opp		US	1100	31.28	-86.26	53
+Othaya		KE	1726	-0.55	36.93	34
+Odolena Voda		CZ	1818	50.23	14.41	118
+Oneonta		US	1100	33.95	-86.47	53
+Old Greenwich		US	1338	41.02	-73.56	16
+Oğuz		AZ	2977	41.07	47.47	61
+Otoka		BA	431	44.96	16.18	157
+Oberthal		DE	1205	49.51	7.08	41
+Onerahi		NZ	2031	-35.77	174.37	91
+Ocampo		MX	195	21.65	-101.48	8
+Oran		IN	101	25.37	80.74	6
+Olney		GB	30	52.15	-0.70	15
+Oyyl		KZ	584	49.07	54.66	192
+Omarska		BA	1082	44.89	16.90	157
+Oakmont		US	196	40.52	-79.84	16
+Ottersweier		DE	489	48.67	8.11	41
+Onagawa Chō		JP	293	38.45	141.45	12
+Oguzhan		TM	1259	37.32	61.09	129
+Obergünzburg		DE	211	47.85	10.42	41
+Ovriá		GR	1257	38.19	21.73	162
+Ovacık	Ovacik	TR	1688	39.35	39.21	2
+Outokumpu		FI	1736	62.73	29.02	165
+Oleksandrivsk		UA	708	48.59	39.19	46
+Olevano sul Tusciano		IT	343	40.66	15.02	62
+Odoyev		RU	601	53.94	36.69	9
+Oroso		ES	878	42.98	-8.43	42
+Osterburken		DE	489	49.43	9.42	41
+Ouellé		CI	1986	10.36	-6.81	25
+Oedelem		BE	555	51.17	3.34	131
+Obligado		PY	1766	-27.06	-55.63	98
+Ola		RU	1631	59.58	151.30	266
+Ørsta	Orsta	NO	2010	62.20	6.13	127
+Oyotún		PE	490	-6.84	-79.30	20
+Olocuilta		SV	145	13.57	-89.12	188
+Omuo-Ekiti		NG	653	7.76	5.72	3
+Olgiate Molgora		IT	233	45.73	9.40	62
+Ōmachi		JP	1038	33.22	130.12	12
+Oyón		PE	1202	-10.67	-76.77	20
+Olula del Río		ES	438	37.35	-2.30	42
+Oliveira do Bairro		PT	1720	40.51	-8.49	190
+Oliveira		PT	1175	41.48	-8.47	190
+Otis Orchards-East Farms		US	393	47.71	-117.08	38
+Otavi		NA	2301	-19.64	17.34	209
+Oestrich		DE	312	51.56	7.37	41
+Orange City		US	1105	43.01	-96.06	53
+Oranjeville		ZA	531	-26.99	28.21	14
+Oelwein		US	1105	42.67	-91.91	53
+Orotina		CR	2091	9.91	-84.52	218
+Orlovista		US	317	28.54	-81.46	16
+Ontario		US	340	40.76	-82.59	16
+Ōuchi		JP	293	37.88	140.82	12
+Oxford		US	459	42.12	-71.86	16
+Oberndorf bei Salzburg		AT	1298	47.94	12.95	85
+Osprey		US	317	27.20	-82.49	16
+Offenbach an der Queich		DE	1070	49.20	8.20	41
+Obdam		NL	412	52.68	4.91	142
+Otaki		NZ	732	-40.76	175.15	91
+Oriente		BR	14	-22.15	-50.09	7
+Okugano		JP	1133	34.42	131.83	12
+Odiongan		PH	1072	12.40	121.99	44
+Orta		TR	1644	40.62	33.11	2
+Otra Banda		DO	1462	18.65	-68.66	66
+Oktyabr’skiy	Oktyabr'skiy	RU	549	54.23	38.89	9
+Olho d'Água		BR	377	-7.23	-37.75	58
+Oktyabr’skiy	Oktyabr'skiy	RU	486	49.06	140.25	176
+O Rosal		ES	878	41.94	-8.84	42
+Odobéré		SN	2382	15.56	-13.10	54
+Oya		MY	699	2.87	111.88	193
+Odesskoye		RU	277	54.22	72.97	117
+Orindiúva		BR	14	-20.18	-49.35	7
+Old Tappan		US	905	41.01	-73.99	16
+Oropolí		HN	1036	13.82	-86.82	143
+Orzysz		PL	1252	53.81	21.95	84
+Omokoroa		NZ	1280	-37.65	176.03	91
+Orzu		TJ	1102	37.56	68.82	160
+Omiš		HR	1330	43.44	16.69	163
+Ordaklū		IR	228	38.43	45.81	24
+Ohain		BE	1149	50.70	4.47	131
+Ober-Mörlen		DE	462	50.37	8.69	41
+Olival Basto		PT	571	38.79	-9.17	190
+Olbersdorf		DE	522	50.87	14.77	41
+Oberweimar		DE	1089	50.97	11.35	41
+Osire		NA	2301	-21.07	17.37	209
+Ouddorp		NL	358	51.81	3.93	142
+Oedheim		DE	489	49.24	9.25	41
+Ozërnyy		RU	814	55.58	32.41	9
+Oberkotzau		DE	211	50.26	11.93	41
+Ōhira		JP	293	38.47	140.87	12
+Orerokpe		NG	342	5.64	5.89	3
+Orinoco A		ZA	739	-24.76	31.07	14
+Onda		IN	1578	15.56	74.06	6
+Oteha Valley		NZ	201	-36.72	174.72	91
+Orange Beach		US	1100	30.29	-87.57	53
+Obolo-Eke (1)		NG	331	6.88	7.63	3
+Ōyama-higashichō		JP	23	35.75	139.71	12
+Odemira		PT	2274	37.60	-8.64	190
+Orla		IN	236	23.72	85.49	6
+Orosei		IT	1333	40.38	9.69	62
+Oberengstringen		CH	686	47.41	8.47	204
+Ondara		ES	376	38.83	0.02	42
+Olinalá		MX	455	17.78	-98.74	8
+Orbetello		IT	748	42.44	11.22	62
+Ozerne		UA	962	50.18	28.73	46
+Ouréyo		CI	721	6.02	-6.60	25
+Offanengo		IT	233	45.38	9.74	62
+Ouro Verde de Minas		BR	109	-18.07	-41.27	7
+Ovelgönne		DE	572	53.34	8.42	41
+Oščadnica		SK	1719	49.44	18.88	199
+Ondangwa East		NA	2474	-17.93	16.02	209
+Oleksandrivka		UA	348	48.71	36.91	46
+Oleksandrivka		UA	348	47.92	37.58	46
+Oceanport		US	905	40.32	-74.02	16
+Oundle		GB	30	52.48	-0.47	15
+Ostroveni		RO	1035	43.80	23.90	81
+Oleiros		PT	2302	39.92	-7.91	190
+Olival		PT	984	41.05	-8.54	190
+Ossi		IT	1333	40.67	8.59	62
+Ozërsk		RU	609	54.41	22.01	194
+Opatija		HR	1549	45.34	14.31	163
+Ocean Shores		US	393	46.97	-124.16	38
+Ovari Paravarnattam		IN	63	8.28	77.89	6
+Oshamambe		JP	153	42.51	140.38	12
+Oye-Plage		FR	1019	50.98	2.04	69
+Oliva de la Frontera		ES	1326	38.28	-6.92	42
+Oreland		US	196	40.12	-75.18	16
+Obsharovka		RU	279	53.12	48.85	119
+Ōyama-kanaichō		JP	23	35.75	139.70	12
+Órgiva		ES	438	36.90	-3.42	42
+Ostiglia		IT	233	45.07	11.13	62
+Orcopampa		PE	275	-15.27	-72.34	20
+Onze-Lieve-Vrouw-Waver		BE	555	51.06	4.58	131
+Oberuzwil		CH	1758	47.43	9.13	204
+Odia		CI	647	9.37	-6.17	25
+Olevano Romano		IT	129	41.86	13.04	62
+Orahovica Donja		BA	431	44.65	18.37	157
+Offa		CI	1386	5.92	-4.35	25
+Olulung’a	Olulung'a	KE	1864	-1.00	35.66	34
+Okeechobee		US	317	27.24	-80.83	16
+Okakarara		NA	2301	-20.59	17.46	209
+Obong		PH	328	9.74	123.51	44
+Okhotsk		RU	486	59.36	143.21	176
+Oster		UA	903	50.95	30.88	46
+Osoyoos		CA	452	49.03	-119.47	164
+Olodio		CI	721	4.72	-7.47	25
+Ondéfidouo		CI	1004	9.04	-3.08	25
+Ocean City		US	317	30.44	-86.61	53
+Ostseebad Binz		DE	1159	54.40	13.61	41
+Old Bethpage		US	31	40.76	-73.45	16
+Ostricourt		FR	1019	50.45	3.03	69
+Oshtorīnān		IR	816	34.02	48.64	24
+Ostrov		RO	840	44.12	27.37	81
+Oakglen		ZA	1361	-31.05	24.43	14
+Okoneshnikovo		RU	277	54.84	75.08	117
+Ospedaletto Euganeo		IT	969	45.22	11.60	62
+Oodweyne		SO	1594	9.41	45.06	55
+Odijk		NL	735	52.05	5.24	142
+Ouellah		KM	1769	-11.39	43.33	272
+Ourouta		CI	674	7.14	-6.31	25
+Opheusden		NL	1224	51.93	5.63	142
+Ostrožac		BA	431	44.91	15.94	157
+Otyniia		UA	1022	48.74	24.86	46
+Orvieto		IT	1478	42.72	12.11	62
+Oberboihingen		DE	489	48.65	9.37	41
+Ouadda		CF	2093	8.08	22.40	148
+Orvad		IN	45	20.45	72.92	6
+Ōyauchi		JP	761	37.20	140.98	12
+Oerlenbach		DE	211	50.15	10.13	41
+Onguday		RU	1891	50.75	86.13	171
+Odagaon		IN	264	20.02	84.99	6
+Okola		CM	120	4.02	11.38	105
+Olhos d'Água		BR	109	-17.40	-43.57	7
+Oxford		US	196	39.79	-75.98	16
+Ozerne		UA	344	45.41	28.67	46
+Old Fig Garden		US	78	36.80	-119.81	38
+Otura		ES	438	37.09	-3.63	42
+Oberwaltersdorf		AT	2045	47.98	16.32	85
+Osica de Sus		RO	1889	44.25	24.32	81
+Orsa		SE	2159	61.12	14.62	94
+Ølstykke	Olstykke	DK	281	55.80	12.16	120
+Oberammergau		DE	211	47.60	11.07	41
+Oettingen in Bayern		DE	211	48.95	10.60	41
+Olías del Rey		ES	1238	39.94	-3.99	42
+Oostham		BE	555	51.10	5.18	131
+Oud Gastel		NL	1028	51.59	4.46	142
+Obrigheim		DE	489	49.35	9.09	41
+Ornontowice		PL	892	50.19	18.75	84
+Okny		UA	344	47.54	29.46	46
+Opishnya		UA	911	49.96	34.61	46
+Orda		RU	321	57.19	56.90	97
+Otterup		DK	1212	55.52	10.40	120
+Obolensk		RU	1017	54.98	37.22	9
+Ol’ginskaya	Ol'ginskaya	RU	286	47.19	39.95	9
+Ochamchire		GE	1863	42.71	41.47	106
+Oshakan		AM	2608	40.26	44.32	122
+Ödåkra	OEdakra	SE	753	56.10	12.75	94
+Otterberg		DE	1070	49.50	7.77	41
+Osterrönfeld		DE	985	54.29	9.70	41
+Odobeşti		RO	1845	44.62	25.57	81
+Oak Park		US	354	38.31	-85.70	174
+Ouolo		CI	647	9.55	-5.42	25
+Ochtendung		DE	1070	50.35	7.38	41
+Oleksandrivka		UA	616	47.69	31.28	46
+Orchard Homes		US	1505	46.86	-114.05	156
+Oleszyce		PL	1158	50.17	23.03	84
+Örkelljunga	OErkelljunga	SE	753	56.28	13.28	94
+Ochi		JP	809	33.53	133.25	12
+Otmuchów		PL	1436	50.47	17.17	84
+Odessa		US	608	39.00	-93.95	53
+Ouad Naga		MR	2388	17.97	-15.52	116
+Ōma		JP	873	41.53	140.91	12
+Oberthulba		DE	211	50.20	9.96	41
+Ocean Shores		AU	51	-28.51	153.54	26
+Oula		CN	71	34.08	101.72	0
+Ostrovskoye		RU	916	57.81	42.24	9
+Ōta		JP	883	39.43	140.75	12
+Orbe		CH	1382	46.73	6.53	204
+Olyphant		US	196	41.47	-75.60	16
+Oberding		DE	211	48.32	11.85	41
+Ocampo		MX	508	22.85	-99.34	123
+Oliver		CA	452	49.18	-119.55	164
+Orgeval		FR	140	48.92	1.98	69
+Opalikha		RU	1017	55.83	37.25	9
+Olenino		RU	676	56.21	33.49	9
+Obolon		UA	911	49.60	32.87	46
+Ould Yenjé		MR	2314	15.54	-11.71	116
+Ömerli	OEmerli	TR	1023	40.31	28.05	2
+Oakbank		CA	407	49.94	-96.84	154
+Oberviechtach		DE	211	49.46	12.42	41
+Open Door		AR	506	-34.49	-59.08	47
+Oryahovo		BG	2057	43.74	23.96	121
+Orford		CA	172	45.38	-72.20	48
+Outeiro de Rei		ES	878	43.10	-7.61	42
+Omuthiya		NA	2474	-18.36	16.58	209
+Ōyama-nishichō		JP	23	35.75	139.69	12
+Oranmore		IE	1678	53.27	-8.92	130
+Olympia Fields		US	112	41.51	-87.67	53
+Oparino		RU	580	59.85	48.29	191
+Oppenau		DE	489	48.47	8.16	41
+Oblesevo		MK	3065	41.88	22.33	195
+Osceola		US	1105	41.03	-93.77	53
+Overcombe		GB	30	50.64	-2.43	15
+Oliveirinha		PT	1720	40.61	-8.59	190
+Ocean Bluff-Brant Rock		US	459	42.10	-70.66	16
+Obié		CI	918	5.92	-5.22	25
+Odolanów		PL	551	51.57	17.67	84
+Octeville-sur-Mer		FR	1198	49.55	0.12	69
+Orange		US	636	38.25	-78.11	16
+Okinawa Número Uno		BO	166	-17.23	-62.82	72
+Oughtibridge		GB	30	53.44	-1.54	15
+Ouanadiékaha		CI	375	8.36	-5.17	25
+Osio Sopra		IT	233	45.63	9.58	62
+Oetwil	Oetwil am See	CH	686	47.27	8.72	204
+Oxshott		GB	30	51.33	-0.36	15
+Ovlaok		KH	197	11.57	104.75	90
+Oratórios		BR	109	-20.43	-42.81	7
+Otranto		IT	845	40.15	18.49	62
+Ouro Branco		BR	352	-6.70	-36.95	58
+Oelegem		BE	555	51.21	4.60	131
+Opotiki		NZ	1280	-38.01	177.29	91
+Ottery St Mary		GB	30	50.75	-3.27	15
+Ogrezeni		RO	1987	44.42	25.77	81
+Ollainville		FR	140	48.59	2.22	69
+Odda		NO	876	60.07	6.55	127
+Oslavany		CZ	698	49.12	16.34	118
+Osmeña		PH	1072	10.52	119.93	44
+Ojwāh		IN	18	28.57	76.91	6
+Örkény	OErkeny	HU	1800	47.13	19.43	83
+Omak		US	393	48.41	-119.53	38
+Old Kilpatrick		GB	481	55.92	-4.46	15
+Ocuituco		MX	797	18.88	-98.77	8
+Oak Park Heights		US	689	45.03	-92.79	53
+Oussouye		SN	1101	12.48	-16.55	54
+Ötisheim		DE	489	48.97	8.80	41
+Oltintopkan		TJ	925	40.65	69.60	160
+Obersontheim		DE	489	49.06	9.90	41
+Olst		NL	1316	52.34	6.11	142
+Onda Verde		BR	14	-20.61	-49.29	7
+Opovo		RS	1098	45.05	20.43	111
+Odoreu		RO	1526	47.80	23.00	81
+Obetz		US	340	39.88	-82.95	16
+Oberhausbergen		FR	921	48.61	7.69	69
+Oberaudorf		DE	211	47.65	12.17	41
+Opichén		MX	270	20.55	-89.86	115
+Ostrovnoy		RU	796	68.05	39.51	9
+Oniipa		NA	2474	-17.92	16.03	209
+Olszyna		PL	442	51.07	15.37	84
+Östhammar	OEsthammar	SE	1225	60.26	18.37	94
+Oakey		AU	104	-27.43	151.72	50
+Oleksandriyske		UA	1085	48.60	32.99	46
+Oliveira do Hospital		PT	1372	40.36	-7.86	190
+Oak Hill		US	435	36.09	-86.78	53
+Onga		HU	1310	48.12	20.92	83
+Oleshnyk		UA	1288	48.17	22.96	46
+Ożarów		PL	1178	50.89	21.67	84
+Oberhaid		DE	211	50.13	11.81	41
+Old Westbury		US	31	40.79	-73.60	16
+Odiong		PH	612	10.29	123.05	44
+Osypenko		UA	425	46.91	36.82	46
+Ocotepec		MX	495	17.23	-93.16	8
+Offenbeek		NL	1467	51.28	6.09	142
+Otatitlán		MX	662	18.18	-96.03	8
+Ossipee		US	1538	43.69	-71.12	16
+Offutt Air Force Base		US	598	41.12	-95.92	53
+Oostvoorne		NL	358	51.91	4.10	142
+Overmere		BE	555	51.05	3.95	131
+Ohn Hne Kone		MM	67	17.11	96.26	32
+Orël-Izumrud		RU	351	43.46	39.92	9
+Oensingen		CH	2583	47.29	7.72	204
+Otutara		PF	2350	-17.77	-149.41	298
+Orgao		IN	1578	15.51	73.96	6
+Outeiro		ES	878	43.14	-7.29	42
+Ōmu		JP	153	44.58	142.96	12
+Orlea		RO	1889	43.75	24.38	81
+Orio		ES	782	43.28	-2.13	42
+Ogallala		US	598	41.13	-101.72	156
+Orangeburg		US	31	41.05	-73.95	16
+Oy-Mittelberg		DE	211	47.63	10.43	41
+Osek		CZ	1648	50.62	13.69	118
+Olenivka		UA	348	47.83	37.66	46
+Overyata		RU	321	58.08	55.87	97
+Ozun		RO	2043	45.80	25.85	81
+Osnago		IT	233	45.68	9.39	62
+Oconto		US	526	44.89	-87.86	53
+Ogrodzieniec		PL	892	50.45	19.52	84
+Ornago		IT	233	45.60	9.42	62
+Overveen		NL	412	52.39	4.61	142
+Osa		RU	483	53.39	103.87	175
+Ootmarsum		NL	1316	52.41	6.90	142
+Ottawa Hills		US	340	41.66	-83.64	16
+Ol’ginskaya	Ol'ginskaya	RU	351	45.95	38.55	9
+Oukaïmedene		MA	318	31.21	-7.86	40
+Osage Beach		US	608	38.13	-92.65	53
+Obourg		BE	1149	50.47	4.01	131
+Oak Grove		US	435	36.41	-82.42	16
+Okauchee Lake		US	526	43.12	-88.44	53
+Ocós		GT	1630	14.51	-92.19	133
+Oberrieden		CH	686	47.27	8.58	204
+Oostburg		NL	2104	51.33	3.49	142
+Orangetree		US	317	26.29	-81.59	16
+Oraison		FR	356	43.92	5.92	69
+Ottawa		US	340	41.02	-84.05	16
+Öjersjö	OEjersjoe	SE	492	57.70	12.13	94
+Orgtrud		RU	762	56.18	40.61	9
+Ostrau		DE	522	51.21	12.88	41
+Ötigheim		DE	489	48.89	8.23	41
+Olho d'Água Grande		BR	306	-10.06	-36.82	128
+Otterfing		DE	211	47.91	11.68	41
+Orguz		BA	431	43.77	16.86	157
+Oranzherei		RU	552	45.85	47.57	187
+Old Bar		AU	51	-31.97	152.59	26
+Ouango		CF	1996	4.31	22.56	148
+Obara		JP	1133	35.08	132.58	12
+Orosi		CR	2195	9.80	-83.85	218
+Ocniţa		RO	1845	44.98	25.55	81
+Orgosolo		IT	1333	40.21	9.35	62
+Opoeteren		BE	555	51.07	5.66	131
+Ocauçu		BR	14	-22.44	-49.92	7
+Ofterdingen		DE	489	48.42	9.03	41
+Ol’ga	Ol'ga	RU	494	43.75	135.29	176
+Ohey		BE	1149	50.44	5.12	131
+Oinófyta		GR	1929	38.31	23.64	162
+Okurcalar		TR	238	36.65	31.70	2
+Oppdal		NO	1093	62.59	9.69	127
+Ortisei		IT	1476	46.58	11.67	62
+Oberteuringen		DE	489	47.72	9.47	41
+Osawatomie		US	711	38.50	-94.95	53
+Oppenweiler		DE	489	48.98	9.46	41
+Orizari		MK	610	41.92	22.45	195
+Oggiona con Santo Stefano		IT	233	45.70	8.82	62
+Oberpleis		DE	312	50.71	7.27	41
+Oespel		DE	312	51.49	7.38	41
+Odelzhausen		DE	211	48.31	11.20	41
+Ogies		ZA	739	-26.05	29.06	14
+Ophain-Bois-Seigneur-Isaac		BE	1149	50.67	4.35	131
+Ornans		FR	1289	47.11	6.14	69
+Ormýlia		GR	841	40.29	23.54	162
+Ozuluama de Mascareñas		MX	662	21.66	-97.85	8
+Ouatigbeu		CI	674	6.67	-6.90	25
+Owingen		DE	489	47.81	9.17	41
+Omsukchan		RU	1631	62.52	155.79	266
+Orcotuna		PE	631	-11.97	-75.31	20
+Odzun		AM	1739	41.05	44.61	122
+Ostseebad Zinnowitz		DE	1159	54.08	13.91	41
+Ormidhia		CY	1796	34.99	33.78	236
+Obroshyne		UA	320	49.78	23.87	46
+Ochten		NL	1224	51.91	5.57	142
+Ouâd Nâga		MR	2388	17.95	-15.70	116
+Oakwood		US	576	34.23	-83.88	16
+Oskarström	Oskarstroem	SE	1811	56.80	12.97	94
+Ozatlán		SV	2021	13.38	-88.50	188
+Offemont		FR	1289	47.66	6.88	69
+Obertrum am See		AT	1298	47.94	13.08	85
+Odiongan		PH	413	8.85	125.17	44
+Ocna Şugatag		RO	1544	47.78	23.93	81
+Oberalm		AT	1298	47.70	13.10	85
+Overboelare		BE	555	50.76	3.86	131
+Orbeni		RO	1393	46.28	27.02	81
+Ossona		IT	233	45.51	8.89	62
+Ober-Olm		DE	1070	49.94	8.19	41
+Orbaff		CI	1386	5.40	-4.41	25
+Ouréguékaha		CI	375	8.45	-5.19	25
+Osteria Grande		IT	713	44.43	11.52	62
+Oracabessa		JM	2913	18.40	-76.95	136
+Offingen		DE	211	48.48	10.36	41
+Otkaznoye		RU	656	44.33	43.86	9
+Otterbach		DE	1070	49.49	7.73	41
+Ol’khovatka	Ol'khovatka	RU	301	50.28	39.29	9
+Ocheretyne		UA	348	48.24	37.62	46
+Oak View		US	78	34.40	-119.30	38
+Ovan		GA	2434	0.31	12.18	144
+Ou Andoung		KH	2599	12.94	102.56	90
+Oudegem		BE	555	51.01	4.06	131
+Ostružnica		RS	250	44.73	20.32	111
+Ouro Verde de Goiás		BR	206	-16.22	-49.19	7
+Orlovo		RU	301	51.76	39.59	9
+Orţişoara		RO	991	45.96	21.20	81
+Olléo		CI	647	9.61	-5.79	25
+Onuma		JP	1184	35.52	138.85	12
+Obfelden		CH	686	47.26	8.42	204
+Ouderkerk aan den IJssel		NL	358	51.93	4.64	142
+Oravská Polhora		SK	1719	49.53	19.44	199
+Oropesa		PE	661	-13.59	-71.76	20
+Ocna Sibiului		RO	1398	45.88	24.05	81
+Orange		US	459	42.59	-72.31	16
+Onè		IT	969	45.78	11.87	62
+Oberrohrdorf		CH	2509	47.42	8.32	204
+Osiek nad Notecią		PL	551	53.12	17.29	84
+Orkoien		ES	1119	42.82	-1.70	42
+Oakhurst		US	905	40.27	-74.02	16
+Oaklyn		US	905	39.90	-75.08	16
+Otsego		US	467	42.46	-85.70	168
+Ostrytsya		UA	957	48.26	26.05	46
+Ondres		FR	954	43.56	-1.45	69
+Olivia		MU	2594	-20.29	57.73	246
+Ossendrecht		NL	1028	51.39	4.33	142
+Okoppe		JP	153	44.47	143.12	12
+Oiba		CO	510	6.26	-73.30	21
+Ocú		PA	2772	7.95	-80.78	207
+Obing		DE	211	48.00	12.41	41
+Olsene		BE	555	50.93	3.46	131
+Osielsko		PL	813	53.19	18.08	84
+Otobe		JP	153	41.97	140.14	12
+Oštra Luka		BA	1082	45.00	18.58	157
+Olho d'Água do Borges		BR	352	-5.96	-37.71	58
+Ourégbabré		CI	721	5.96	-6.55	25
+Olhopil		UA	799	48.18	29.49	46
+Occhieppo Inferiore		IT	366	45.55	8.02	62
+Oinacu		RO	1987	43.95	26.02	81
+Ouê‘a	Oue'a	DJ	480	11.50	42.86	173
+Old Basing		GB	30	51.27	-1.03	15
+Ösmo	OEsmo	SE	208	58.98	17.90	94
+Orte		IT	129	42.46	12.39	62
+Orašac		BA	431	44.63	16.07	157
+Onufriyivka		UA	1085	48.90	33.45	46
+Ovilla		US	130	32.53	-96.89	53
+Otočac		HR	2988	44.87	15.24	163
+Oudkarspel		NL	412	52.71	4.80	142
+Obernzell		DE	211	48.55	13.64	41
+Oţeleni		RO	733	47.08	27.03	81
+Offranville		FR	1198	49.87	1.05	69
+Osterwieck		DE	1011	51.97	10.71	41
+Olne		BE	1149	50.59	5.75	131
+Ortaköy	Ortakoey	TR	6	41.10	28.38	2
+Orzhiv		UA	1014	50.75	26.12	46
+Okonek		PL	551	53.54	16.85	84
+Olivarez		US	130	26.23	-97.99	53
+Opatówek		PL	551	51.74	18.22	84
+Ocampo		MX	410	19.58	-100.34	8
+Omealca		MX	662	18.75	-96.79	8
+Olmen		BE	555	51.14	5.15	131
+Oak Bluffs		US	459	41.46	-70.57	16
+Orazow		TM	1839	38.12	58.35	129
+Oraovica		MK	2427	41.63	22.51	195
+Oosthuizen		NL	412	52.57	5.00	142
+Oberschöna	Oberschoena	DE	522	50.90	13.25	41
+Öhningen		DE	489	47.66	8.89	41
+Olofstorp		SE	492	57.80	12.17	94
+Owego		US	31	42.10	-76.26	16
+Öcsöd		HU	1803	46.90	20.40	83
+Ośno Lubuskie		PL	1493	52.45	14.88	84
+Ostheim		DE	211	50.46	10.23	41
+Orbey		FR	921	48.13	7.16	69
+Ometepec		MX	179	18.85	-97.85	8
+Oslob		PH	328	9.52	123.43	44
+Ovsyanka		RU	294	55.96	92.57	126
+Ølgod	Olgod	DK	1212	55.81	8.63	120
+Oberrot		DE	489	49.01	9.67	41
+Okoč		SK	1897	47.89	17.81	199
+Oneida		US	435	36.50	-84.51	16
+Otrado-Kubanskoye		RU	351	45.24	40.84	9
+Odenville		US	1100	33.68	-86.40	53
+Oracle		US	187	32.61	-110.77	88
+Ostrovtsy		RU	1017	55.59	38.01	9
+Oakwood		US	340	41.37	-81.51	16
+Ocampo		MX	415	27.31	-102.40	123
+Otlukbeli		TR	1323	39.97	40.02	2
+Ober-Grafendorf		AT	2045	48.15	15.55	85
+Orrington		US	1847	44.73	-68.83	16
+Oleksandrivka		UA	344	46.61	30.86	46
+Osage		US	1105	43.28	-92.81	53
+O'Neill		US	598	42.46	-98.65	53
+Oglesby		US	112	41.30	-89.06	53
+Oítilon		GR	1994	36.71	22.39	162
+Olmedo		IT	1333	40.65	8.38	62
+Ölbronn-Dürrn	OElbronn-Duerrn	DE	489	48.97	8.75	41
+Overloon		NL	1028	51.57	5.95	142
+Oppido Lucano		IT	1918	40.76	15.99	62
+Owltān		IR	691	39.61	47.77	24
+Olshanske		UA	616	47.17	31.76	46
+Oboga		RO	1889	44.42	24.10	81
+Orašje		BA	431	45.03	18.69	157
+Orscholz		DE	1205	49.51	6.53	41
+Owschlag		DE	985	54.39	9.59	41
+Oirsbeek		NL	1467	50.95	5.91	142
+Oevel		BE	555	51.14	4.90	131
+Ozark		US	1137	35.49	-93.83	53
+Ovsyanka		RU	1061	53.58	126.90	231
+Optaşi		RO	1889	44.58	24.65	81
+Olivedos		BR	377	-6.99	-36.24	58
+Oregon		US	112	42.01	-89.33	53
+Oostnieuwkerke		BE	555	50.94	3.06	131
+Oberjettingen		DE	489	48.57	8.78	41
+Otok		HR	2376	45.15	18.88	163
+Olmedo		ES	867	41.29	-4.69	42
+Owen		DE	489	48.59	9.45	41
+Öckerö	OEckeroe	SE	492	57.71	11.66	94
+Ottopé		CI	1386	5.70	-4.32	25
+Oberglatt		CH	686	47.48	8.52	204
+Ozernyy		KZ	587	46.81	75.04	75
+Opgrimbie		BE	555	50.94	5.68	131
+Osii		UA	1288	48.36	23.11	46
+Old Mystic		US	1338	41.39	-71.96	16
+Omro		US	526	44.04	-88.74	53
+Olur		TR	401	40.82	42.13	2
+Omao-Kukuiula		US	772	21.90	-159.49	214
+Osobnica		PL	1158	49.71	21.40	84
+Oxford		US	467	42.82	-83.26	168
+Orsago		IT	969	45.93	12.43	62
+Oppido Mamertina		IT	1209	38.29	15.98	62
+Ojāksar		IR	976	36.69	52.61	24
+Orozbekovo		KG	2284	40.06	71.67	139
+Orsogna		IT	1486	42.22	14.28	62
+Oktyabr’skiy	Oktyabr'skiy	RU	316	48.66	43.80	132
+Orzhytsya		UA	911	49.79	32.70	46
+Offlaga		IT	233	45.39	10.12	62
+Orry-la-Ville		FR	1019	49.13	2.51	69
+Oak Valley		US	905	39.80	-75.16	16
+Oberaula		DE	462	50.85	9.47	41
+Ostrovu Mare		RO	1727	44.38	22.52	81
+Oranienbaum		DE	1011	51.80	12.41	41
+Ohioville		US	196	40.68	-80.49	16
+Orgovány		HU	1542	46.75	19.47	83
+Opol		PH	413	8.52	124.57	44
+Ojdula		RO	2043	45.98	26.25	81
+Ouassadougou		CI	920	7.70	-4.23	25
+Oravská Lesná		SK	1719	49.37	19.18	199
+Otatara		NZ	1946	-46.43	168.30	91
+Opdorp		BE	555	51.03	4.22	131
+Objat		FR	954	45.26	1.41	69
+Odos		FR	574	43.20	0.06	69
+Ottershaw		GB	30	51.36	-0.53	15
+Ozerna		UA	1059	49.63	25.33	46
+Oghlwapo		CI	1386	5.40	-3.74	25
+Ocumicho		MX	410	19.80	-102.22	8
+Odzi		ZW	1065	-18.96	32.41	92
+Olite-Erriberri		ES	1119	42.48	-1.65	42
+Ooigem		BE	555	50.89	3.34	131
+Osečina		RS	250	44.37	19.60	111
+Ouvéa		NC	2815	-20.65	166.54	265
+Ozolnieki		LV	3164	56.69	23.78	155
+Ostojićevo		RS	1098	45.89	20.17	111
+Overton		GB	30	51.24	-1.26	15
+Oglinzi		RO	1575	47.25	26.35	81
+Ombúes de Lavalle		UY	2320	-33.94	-57.81	112
+Ocilla		US	576	31.59	-83.25	16
+Orahovica		HR	2716	45.53	17.88	163
+Oyëk		RU	483	52.59	104.46	175
+Oakwood		US	576	33.55	-83.97	16
+Obodivka		UA	799	48.41	29.25	46
+Oreye		BE	1149	50.73	5.36	131
+Ortum		KE	1970	1.44	35.36	34
+Orleşti		RO	1628	44.80	24.22	81
+Okiot		PH	328	9.57	123.17	44
+Ohlstadt		DE	211	47.63	11.23	41
+Oion / Oyón		ES	782	42.51	-2.44	42
+Offenberg		DE	211	48.86	12.86	41
+Ostrožská Nová Ves		CZ	1788	49.00	17.44	118
+Opaheke		NZ	201	-37.08	174.97	91
+Oulad Saïd		DZ	2496	29.42	0.24	60
+Onzain		FR	1364	47.50	1.18	69
+Ol Donyo		KE	1210	-1.08	37.25	34
+Olteni		RO	2181	44.18	25.28	81
+Oak Point		US	130	33.19	-96.99	53
+Olvega		ES	867	41.78	-1.98	42
+Odiong		PH	1072	12.59	121.50	44
+Ocean Grove		US	905	40.21	-74.01	16
+Ossian		US	354	40.88	-85.17	141
+Ouédallah		CI	1563	8.18	-5.79	25
+Oschiri		IT	1333	40.72	9.10	62
+Ottensheim		AT	1103	48.33	14.17	85
+Oasis		MX	662	19.20	-96.22	8
+Ormeniş		RO	983	46.02	25.55	81
+Ōtera		JP	761	37.56	139.99	12
+Outwell		GB	30	52.61	0.23	15
+Ocopulco		MX	188	19.59	-98.90	8
+Ottenhofen		DE	489	48.74	8.13	41
+Olovo		BA	431	44.13	18.58	157
+Ortenberg		DE	489	48.45	7.97	41
+Oniceni		RO	1575	46.82	27.15	81
+Otterstadt		DE	1070	49.37	8.45	41
+Ocozotepec		MX	662	18.26	-94.91	8
+Otorohanga		NZ	1179	-38.18	175.20	91
+Orange		US	340	41.45	-81.48	16
+Oldebroek		NL	1224	52.45	5.90	142
+Oshikuku		NA	2922	-17.64	15.48	209
+Oichalía		GR	1341	39.61	21.98	162
+Orcines		FR	564	45.78	3.01	69
+Oroslavje		HR	3110	46.00	15.92	163
+Orte Scalo		IT	129	42.43	12.41	62
+Ohope Beach		NZ	1280	-37.98	177.08	91
+Okemah		US	440	35.43	-96.31	53
+Ordzhonikidzevskiy		RU	1466	43.84	41.90	9
+Orhon		MN	1694	49.83	106.14	146
+Oliver Springs		US	435	36.04	-84.34	16
+Orlovka		RU	656	44.69	44.17	9
+Oberon		AU	51	-33.70	149.86	26
+Oldmeldrum		GB	481	57.33	-2.32	15
+Oberkirch		CH	1714	47.16	8.12	204
+Ōnishi		JP	747	34.68	136.04	12
+Osias		PH	287	7.60	124.82	44
+Ozona		US	130	30.71	-101.20	53
+Oualaldé		SN	982	16.51	-14.20	54
+Oberperfuss		AT	1407	47.24	11.25	85
+Outer		BE	555	50.84	4.00	131
+Ormes		FR	1364	47.94	1.82	69
+Oskil		UA	229	49.18	37.42	46
+Otrada		RU	1156	44.07	145.86	266
+Oakridge		US	460	43.75	-122.46	38
+Olen		BE	555	51.14	4.86	131
+Oussougoula		CI	1563	8.03	-6.18	25
+Olemps		FR	574	44.35	2.55	69
+Orchard Park		US	31	42.77	-78.74	16
+Owak		PH	328	10.55	123.70	44
+Ora		IT	1476	46.35	11.30	62
+Orellana la Vieja		ES	1326	39.01	-5.53	42
+Orlat		RO	1398	45.75	23.97	81
+Ourizona		BR	155	-23.41	-52.20	7
+Ouaté		CI	1004	7.63	-3.37	25
+Oula Xiuma		CN	71	34.24	101.12	0
+Oșorhei		RO	1204	47.03	22.05	81
+Olney		US	130	33.37	-98.75	53
+Opočno		CZ	1643	50.27	16.11	118
+Obrovac		RS	1098	45.32	19.35	111
+Ohlsbach		DE	489	48.43	7.99	41
+Odiham		GB	30	51.25	-0.94	15
+Oxoboxo River		US	1338	41.44	-72.13	16
+Oak Ridge North		US	130	30.16	-95.44	53
+Oum Dreyga		EH	38	24.10	-13.30	238
+Oşeşti		RO	1835	46.77	27.47	81
+Ostra		RO	1691	47.40	25.77	81
+Orgères		FR	1051	48.00	-1.67	69
+Obreja		RO	1718	45.48	22.25	81
+Oujeft		MR	1833	19.96	-13.06	116
+Oberwesel		DE	1070	50.11	7.73	41
+Olym		RU	642	51.68	38.18	9
+Oberhoffen-sur-Moder		FR	921	48.78	7.86	69
+Oligbé		CI	918	5.56	-5.25	25
+Onkerzele		BE	555	50.78	3.91	131
+Oriolo Romano		IT	129	42.16	12.14	62
+Ophoven		BE	555	51.13	5.80	131
+Osinki		RU	279	52.84	49.51	119
+Ocoy		PH	328	11.17	123.79	44
+Onok		UA	1288	48.22	23.00	46
+Orsingen-Nenzingen		DE	489	47.84	8.96	41
+Ōgimi		JP	843	26.70	128.12	12
+Oikawa		JP	761	37.57	139.89	12
+Oxtotipac		MX	188	19.65	-98.79	8
+Ordino		AD	3194	42.56	1.53	313
+Oppach		DE	522	51.07	14.50	41
+Olyka		UA	1096	50.72	25.81	46
+Ornavasso		IT	366	45.97	8.42	62
+Oude Wetering		NL	358	52.21	4.64	142
+Orofino		US	1029	46.48	-116.26	38
+Orikhove		UA	800	45.13	33.63	185
+Odala		PH	1072	13.48	120.82	44
+Orlivka		UA	344	45.32	28.44	46
+Oketo		JP	153	43.68	143.59	12
+Olteneşti		RO	1835	46.58	27.90	81
+Ou Kanthor		KH	2502	12.70	104.84	90
+Ofra		PS	1284	31.96	35.26	135
+Ou Svay		KH	2424	13.88	106.00	90
+Ópályi		HU	1500	48.00	22.33	83
+Oufouédiékro		CI	2801	6.94	-5.12	25
+Oprişor		RO	1727	44.28	23.08	81
+Oltina		RO	840	44.17	27.67	81
+Oberriexingen		DE	489	48.93	9.03	41
+Ochkhamuri		GE	1030	41.86	41.83	106
+Onhaye		BE	1149	50.24	4.84	131
+Onokhino		RU	400	56.93	65.54	97
+Orchard City		US	419	38.83	-107.97	156
+Old Stores		KY	38	19.39	-81.39	299
+Opaka		BG	2272	43.45	26.17	121
+Orwigsburg		US	196	40.65	-76.10	16
+Oteşani		RO	1628	45.07	24.03	81
+Osielec		PL	379	49.68	19.78	84
+Obirachō		JP	153	44.02	141.67	12
+Oravské Veselé		SK	1719	49.47	19.38	199
+Oordegem		BE	555	50.96	3.90	131
+Ostritz		DE	522	51.01	14.93	41
+Oostendorp		NL	1224	52.45	5.85	142
+Oberndorf an der Melk		AT	2045	48.06	15.22	85
+Ostuacán		MX	495	17.41	-93.34	8
+Otéoa I		CI	918	6.26	-6.36	25
+Orlianske		UA	425	47.33	35.10	46
+Orgon		FR	356	43.79	5.04	69
+Obermichelbach		DE	211	49.53	10.91	41
+Oberelsbach		DE	211	50.44	10.12	41
+Onça de Pitangui		BR	109	-19.73	-44.81	7
+Opatovice nad Labem		CZ	1663	50.15	15.79	118
+Osobowice-Rędzin		PL	442	51.17	16.98	84
+Oostburg		US	526	43.62	-87.79	53
+Obertyn		UA	1022	48.70	25.17	46
+Osina		PL	712	53.60	15.01	84
+Odrzykoń		PL	1158	49.74	21.74	84
+Ogod		PH	1191	12.90	123.62	44
+Ostra		IT	1655	43.62	13.16	62
+Ornex		FR	564	46.27	6.10	69
+Ou Bak Roteh		KH	2305	11.15	103.98	90
+Orani		IT	1333	40.25	9.18	62
+Obrajuelo		MX	195	20.59	-100.56	8
+Okány		HU	1923	46.90	21.35	83
+Opende		NL	1007	53.17	6.20	142
+Ogasawara		JP	23	27.10	142.20	12
+Olhynka		UA	348	47.70	37.51	46
+Oberreichenbach		DE	489	48.73	8.67	41
+Ostoros		HU	1998	47.87	20.43	83
+Ouro Velho		BR	377	-7.62	-37.15	58
+Osmeña		PH	1191	12.73	123.33	44
+Osterville		US	459	41.63	-70.39	16
+Òdena		ES	181	41.60	1.65	42
+Olcea		RO	1204	46.68	21.98	81
+Oberried		DE	489	47.93	7.95	41
+Oberburg		CH	1469	47.04	7.63	204
+Ovacık	Ovacik	TR	99	38.29	26.32	2
+Onawa		US	1105	42.03	-96.10	53
+Ockelbo		SE	1767	60.89	16.72	94
+Odiong		PH	612	11.54	122.47	44
+Obermeilen		CH	686	47.27	8.66	204
+Okoudougou		CI	1563	8.33	-5.72	25
+Over		GB	30	52.32	0.02	15
+Oberdiessbach		CH	1469	46.84	7.62	204
+Orinoco C		ZA	739	-24.74	31.10	14
+Oyameles de Hidalgo		MX	179	19.70	-97.53	8
+Oarja Sat		RO	1367	44.76	24.97	81
+Oudon		FR	823	47.35	-1.29	69
+Osięciny		PL	813	52.63	18.72	84
+Osage City		US	711	38.63	-95.83	53
+Ocampo		PH	1191	13.56	123.38	44
+Ouanda Djallé		CF	2893	8.90	22.80	148
+Orocué		CO	1255	4.79	-71.34	21
+Oldendorf		DE	572	53.59	9.25	41
+Orbeasca de Jos		RO	2181	44.12	25.33	81
+Oconto Falls		US	526	44.87	-88.14	53
+Ojo de Agua de Palmillas		MX	383	22.62	-105.60	150
+Oropesa		ES	1238	39.92	-5.17	42
+Oakland		US	317	28.55	-81.63	16
+Oakhurst		US	78	37.33	-119.65	38
+Oreoí		GR	1929	38.95	23.09	162
+Ossa de Montiel		ES	1238	38.96	-2.75	42
+Oksbøl	Oksbol	DK	1212	55.63	8.29	120
+Orchidlands Estates		US	772	19.56	-155.02	214
+Ocean Grove		US	459	41.73	-71.21	16
+Ormesby St Margaret		GB	30	52.68	1.69	15
+Obrigheim		DE	1070	49.59	8.20	41
+Ostiano		IT	233	45.22	10.25	62
+Otok		HR	1330	43.69	16.73	163
+Ocotlán de Betancourt		MX	179	19.80	-97.54	8
+Over		GB	30	53.18	-2.55	15
+Orcet		FR	564	45.70	3.17	69
+Ocuapan		MX	767	17.85	-93.49	8
+Offida		IT	1655	42.93	13.70	62
+Ojojona		HN	364	13.93	-87.30	143
+Olenguruone		KE	518	-0.59	35.69	34
+Orativ		UA	799	49.19	29.53	46
+Oudomsouk		LA	1641	17.71	105.15	147
+Olofstorp		SE	492	58.25	14.00	94
+On Wo Yuen		HK	682	22.32	114.19	22
+One Kai Tak		HK	682	22.33	114.20	22
+Ome		IT	233	45.63	10.12	62
+Okrug Gornji		HR	1330	43.49	16.27	163
+Ospedaletti		IT	511	43.80	7.72	62
+Oberwolfach		DE	489	48.32	8.22	41
+Orgaz		ES	1238	39.65	-3.88	42
+Oak Trail Shores		US	130	32.49	-97.83	53
+Offenau		DE	489	49.25	9.16	41
+Ölüdeniz	OEluedeniz	TR	1632	36.57	29.14	2
+Osseo		US	689	45.12	-93.40	53
+Ospina		CO	720	1.06	-77.57	21
+Oberschneiding		DE	211	48.80	12.64	41
+Ostashëvo		RU	1017	55.86	35.86	9
+Osilo		IT	1333	40.74	8.67	62
+Ohanavan		AM	2608	40.35	44.39	122
+Omi		JP	743	36.45	138.05	12
+Osiao		PH	1191	13.09	123.98	44
+Ófehértó		HU	1500	47.93	22.05	83
+Orsières		CH	2275	46.03	7.14	204
+Öttevény		HU	1424	47.72	17.48	83
+Oosteeklo		BE	555	51.19	3.69	131
+Ongandjera		NA	2922	-17.88	15.07	209
+Oak Harbor		US	340	41.51	-83.15	16
+Orbec		FR	1198	49.02	0.42	69
+Oktisi		MK	2223	41.23	20.61	195
+Obernzenn		DE	211	49.45	10.47	41
+Obodroupa		CI	918	6.04	-5.80	25
+Ouzouer-sur-Loire		FR	1364	47.77	2.48	69
+Oviedo		DO	2797	17.80	-71.40	66
+Ottange		FR	921	49.44	6.02	69
+Oshikango		NA	2467	-17.40	15.89	209
+Ordona		IT	845	41.32	15.63	62
+Oppeano		IT	969	45.30	11.18	62
+Oghlū		IR	228	38.18	46.22	24
+Olivar		CL	1108	-34.21	-70.82	30
+Ograda		RO	2166	44.61	27.57	81
+Odensjö	Odensjoe	SE	1525	57.72	14.17	94
+Østbirk	Ostbirk	DK	900	55.96	9.76	120
+Okolona		US	1315	34.00	-88.76	53
+Olho d'Água do Piauí		BR	357	-5.84	-42.58	58
+Oacalco		MX	797	18.92	-99.03	8
+Odra		HR	451	45.73	15.99	163
+Owensville		US	608	38.35	-91.50	53
+Oßling	Ossling	DE	522	51.36	14.17	41
+Ochanado		PH	612	11.61	122.48	44
+Ozernovskiy		RU	1211	51.50	156.50	239
+Orikum		AL	1515	40.33	19.47	202
+Oakland		US	1847	44.54	-69.72	16
+Ortaca		TR	1328	37.47	41.56	2
+Orilske		UA	324	48.59	34.81	46
+Ojika		JP	694	33.18	129.07	12
+Osgoode		CA	102	45.15	-75.60	48
+Ostseebad Boltenhagen		DE	1159	53.99	11.20	41
+Okanogan		US	393	48.36	-119.58	38
+Ovča		RS	250	44.88	20.53	111
+Otegem		BE	555	50.81	3.42	131
+Osigo		IT	233	45.88	9.30	62
+Orotukan		RU	1631	62.26	151.67	266
+Oberhausen		DE	211	48.72	11.11	41
+Oberharmersbach		DE	489	48.37	8.13	41
+Ōshio		JP	761	37.67	139.98	12
+Olímpio Noronha		BR	109	-22.07	-45.26	7
+Ödeshög	OEdeshoeg	SE	1261	58.23	14.65	94
+Oro Verde		AR	997	-31.82	-60.52	70
+Oderberg		DE	1200	52.87	14.05	41
+Orange Bay		JM	2817	18.37	-78.31	136
+Opitter		BE	555	51.12	5.65	131
+Ostelsheim		DE	489	48.73	8.85	41
+Ortaköy	Ortakoey	TR	1632	37.18	28.42	2
+Őcsény		HU	2287	46.31	18.76	83
+Overton		US	130	32.27	-94.98	53
+Ouazomon		CI	647	9.41	-6.50	25
+Oliver		US	196	39.92	-79.72	16
+Osychky		UA	344	48.13	30.03	46
+Orsara di Puglia		IT	845	41.28	15.27	62
+Oropi		NZ	1280	-37.84	176.16	91
+Osie		PL	813	53.60	18.34	84
+Ouayéré		CI	1986	10.12	-6.92	25
+Óleo		BR	14	-22.94	-49.34	7
+Osceola		US	526	45.32	-92.70	53
+Ouroux-sur-Saône		FR	1289	46.72	4.95	69
+Özekli	OEzekli	TR	165	38.23	40.39	2
+Ortrand		DE	1200	51.38	13.76	41
+Ospel		NL	1467	51.30	5.78	142
+Ondjahio		CI	918	6.18	-6.23	25
+Öňaldy	OEnaldy	TM	1839	38.00	58.61	129
+Ohorn		DE	522	51.17	14.05	41
+Ouarébota		CI	674	6.93	-6.01	25
+Orp-le-Grand		BE	1149	50.70	4.99	131
+Ottrau		DE	462	50.81	9.39	41
+Oakley		GB	30	52.17	-0.53	15
+Osoppo		IT	1129	46.26	13.08	62
+Olimpo		PR	2507	18.00	-66.11	203
+Osiedle-Nowiny		PL	1178	50.82	20.54	84
+Otjinene		NA	2481	-21.14	18.78	209
+Orpund		CH	1469	47.14	7.31	204
+Orilla del Monte		MX	662	19.66	-97.29	8
+Odem		US	130	27.95	-97.58	53
+Oni		GE	3239	42.58	43.44	106
+Ouffet		BE	1149	50.44	5.47	131
+Osceola		US	354	41.67	-86.08	141
+Oldisleben		DE	1089	51.31	11.17	41
+Oscar Bressane		BR	14	-22.32	-50.28	7
+Ónod		HU	1310	48.00	20.92	83
+Ottenbach		DE	489	48.74	9.75	41
+Oshidomari		JP	153	45.24	141.21	12
+Oleksandrivka		UA	344	45.89	28.95	46
+Ocotepec		MX	179	19.81	-97.27	8
+Occhieppo Superiore		IT	366	45.56	8.01	62
+Offoriguié		CI	1386	5.88	-4.26	25
+Ołpiny	Olpiny	PL	379	49.81	21.20	84
+Ouahieré		CI	1563	8.97	-6.46	25
+Odicon		PH	1191	13.53	123.06	44
+Ogmore Vale		GB	744	51.60	-3.54	15
+Oldemarkt		NL	1316	52.82	5.97	142
+Olea		PH	1246	15.86	120.49	44
+Old Orchard		US	196	40.66	-75.26	16
+Ontur		ES	1238	38.62	-1.50	42
+Oakland City		US	354	38.34	-87.35	53
+Orăştioara de Sus		RO	1825	45.73	23.17	81
+Orikhivka		UA	344	45.81	28.90	46
+Oronogo		US	608	37.19	-94.47	53
+Obertaufkirchen		DE	211	48.26	12.28	41
+Oetz		AT	1407	47.20	10.90	85
+Ossora		RU	1211	59.25	163.07	239
+Omboué		GA	1268	-1.57	9.26	144
+Okushiri		JP	153	42.17	139.51	12
+Osdorf		DE	985	54.43	10.02	41
+Oulad Saïd		MA	81	32.97	-7.81	40
+Opmeer		NL	412	52.71	4.94	142
+Oberhausen		AT	2045	48.18	16.59	85
+Ogra		RO	1107	46.43	24.32	81
+Oria		ES	438	37.49	-2.29	42
+Oakley		GB	30	50.78	-1.97	15
+Oud-Vossemeer		NL	2104	51.57	4.20	142
+O.C.L. Industrial Township		IN	264	22.21	84.59	6
+Oleksandriya		UA	1014	50.73	26.35	46
+Orroli		IT	1333	39.69	9.25	62
+Oulenzoué		CI	1386	6.14	-4.27	25
+Osteel		DE	572	53.54	7.25	41
+Orshivtsi		UA	957	48.42	25.63	46
+Otterlo		NL	1224	52.10	5.77	142
+Oostrum		NL	1467	51.53	6.02	142
+Ovoshchi		RU	656	45.37	43.32	9
+Ořechov		CZ	698	49.11	16.52	118
+Ostrytsya		UA	957	48.28	26.05	46
+Orcq		BE	1149	50.60	3.35	131
+Ouyatouo		CI	1015	6.89	-8.13	25
+Orgerus		FR	140	48.84	1.70	69
+Ostūh		IR	582	34.33	49.24	24
+Oberndorf in Tirol		AT	1407	47.50	12.38	85
+Obergurig		DE	522	51.13	14.40	41
+Orzivecchi		IT	233	45.42	9.96	62
+Olivia		US	689	44.78	-94.99	53
+Oberndorf		DE	211	48.67	10.87	41
+Opuzen		HR	2391	43.02	17.57	163
+Osted		DK	2004	55.56	11.96	120
+Orune		IT	1333	40.41	9.37	62
+Ojén		ES	438	36.56	-4.86	42
+Orica		HN	364	14.70	-86.95	143
+Oarja		RO	1367	44.76	24.98	81
+Oosterhout		NL	1224	51.88	5.83	142
+Osteria Nuova		IT	713	44.58	11.24	62
+Oak Hills		US	196	40.82	-79.91	16
+Olsztyn		PL	892	50.75	19.27	84
+Österbybruk	OEsterbybruk	SE	1225	60.20	17.90	94
+Ojo de Agua		HN	1036	14.02	-86.35	143
+Ordoñez		AR	142	-32.84	-62.87	70
+Osburg		DE	1070	49.72	6.78	41
+Otlja		MK	2377	42.14	21.59	195
+Ostravice		CZ	908	49.54	18.39	118
+Oplinter		BE	555	50.83	4.99	131
+O Incio		ES	878	42.63	-7.35	42
+Ottenburg		BE	555	50.75	4.62	131
+Öpfingen		DE	489	48.29	9.80	41
+Oleshyn		UA	922	49.47	26.94	46
+Ottana		IT	1333	40.23	9.04	62
+Ooyerhoek		NL	1224	52.13	6.22	142
+Oaqui		PH	1246	16.86	120.41	44
+Oy		RU	1031	61.54	129.18	231
+Октябрьский	Oktjabr'skij	BY	1401	54.04	28.20	82
+Oberdorla		DE	1089	51.17	10.42	41
+Ockenheim		DE	1070	49.94	7.97	41
+Oshivelo		NA	2474	-18.62	17.17	209
+Ogdensburg		US	905	41.08	-74.59	16
+Oistins		BB	3257	13.07	-59.55	263
+Orvieto Scalo		IT	1478	42.72	12.13	62
+Odradokamyanka		UA	1858	46.79	33.30	46
+Otta		NO	2359	61.77	9.54	127
+Oakley		GB	481	56.08	-3.56	15
+Outlook		CA	950	51.49	-107.06	225
+Oleksandrivka		UA	1288	48.13	23.51	46
+Ocotitlán		MX	662	19.04	-96.91	8
+Oconahua		MX	217	20.74	-104.17	8
+Orsha		RU	676	56.91	36.23	9
+Oakwood		US	196	41.01	-80.38	16
+Othmarsingen		CH	2509	47.40	8.21	204
+Ossun		FR	574	43.18	-0.03	69
+Oyalı	Oyali	TR	1328	37.22	41.74	2
+Okanagan Falls		CA	452	49.35	-119.57	164
+Olenyok		RU	1031	68.50	112.45	231
+Olivella		ES	181	41.32	1.82	42
+Oueproye		CI	674	7.50	-5.85	25
+Ospedaletto		IT	969	45.66	12.08	62
+Ovakavağı	Ovakavagi	TR	226	37.71	32.93	2
+Opfenbach		DE	211	47.63	9.83	41
+Ópusztaszer		HU	1282	46.49	20.09	83
+Oulx		IT	366	45.04	6.83	62
+Odell		US	460	45.63	-121.54	38
+Orth an der Donau		AT	2045	48.15	16.70	85
+Okroq’ana	Okroq'ana	GE	239	41.69	44.77	106
+Oyster Bay Cove		US	31	40.87	-73.51	16
+Obercunnersdorf		DE	522	50.92	13.56	41
+Oberdorf		CH	2564	47.39	7.75	204
+Oissery		FR	140	49.07	2.82	69
+Ozūndarreh		IR	557	35.54	48.35	24
+Orchard Lake		US	467	42.58	-83.36	168
+Ormelle		IT	969	45.78	12.42	62
+Oarda		RO	1881	46.03	23.57	81
+Oxford		NZ	680	-43.30	172.18	91
+Obrzycko		PL	551	52.70	16.53	84
+Oreavu		RO	1570	45.37	27.02	81
+Orland		US	1847	44.57	-68.74	16
+Old Brookville		US	31	40.83	-73.60	16
+Ostrov		RO	1861	44.93	28.15	81
+Ostermiething		AT	1103	48.05	12.83	85
+Ostrów Lubelski		PL	801	51.49	22.85	84
+Oltrona di San Mamette		IT	233	45.76	8.98	62
+Ogtongon		PH	612	10.77	123.52	44
+Oxford		US	576	33.62	-83.87	16
+Oveselu		RO	1628	44.75	24.02	81
+Oriolo		IT	1209	40.05	16.45	62
+Odogui		CI	1386	5.63	-4.20	25
+Oberpframmern		DE	211	48.02	11.81	41
+Onokivtsi		UA	1288	48.66	22.34	46
+Obertrubach		DE	211	49.70	11.35	41
+Oakhurst		US	440	36.08	-96.06	53
+Ouro Verde		BR	449	-26.69	-52.31	7
+Oratia		NZ	201	-36.92	174.62	91
+Osternienburg		DE	1011	51.79	12.03	41
+Ormož		SI	3268	46.41	16.15	224
+Obbola		SE	1418	63.70	20.32	94
+Oberau		AT	1407	47.44	12.05	85
+Oetingen		BE	555	50.77	4.06	131
+Obudovac		BA	1082	44.95	18.60	157
+Ouroutara		CI	1004	7.84	-3.52	25
+Otepää	Otepaeae	EE	2773	58.06	26.50	208
+Orbost		AU	52	-37.70	148.46	28
+Oakbrook Terrace		US	112	41.85	-87.96	53
+Ontario		US	31	43.22	-77.28	16
+Orlovat		RS	1098	45.24	20.58	111
+Oliveri		IT	463	38.13	15.06	62
+Owings		US	509	38.72	-76.60	16
+Octaviano López		MX	209	27.00	-105.03	137
+Ősi		HU	1957	47.15	18.19	83
+Orotelli		IT	1333	40.31	9.12	62
+Ossun		US	752	30.28	-92.11	53
+Oravais		FI	1817	63.30	22.38	165
+Olton		US	130	34.18	-102.13	53
+Orsenigo		IT	233	45.78	9.18	62
+Osieczna		PL	551	51.90	16.68	84
+Oberpullendorf		AT	2812	47.50	16.50	85
+Ohuatipa		MX	972	20.89	-98.26	8
+Orleans		US	354	38.66	-86.45	141
+Ouégoa		NC	3064	-20.35	164.43	265
+Ommatlar		IR	557	35.44	48.97	24
+Oksovskiy		RU	774	62.61	39.90	9
+Otaki Beach		NZ	732	-40.75	175.12	91
+Okegem		BE	555	50.86	4.06	131
+Orcera		ES	438	38.32	-2.66	42
+Ol Joro Orok		KE	1914	-0.07	36.36	34
+Ongojou		YT	2820	-12.84	45.16	279
+Overtown		GB	481	55.76	-3.92	15
+Old Kilcullen		IE	313	53.11	-6.77	130
+Oussou		CI	674	6.97	-5.80	25
+Orlyne		UA	541	44.45	33.78	185
+Onverwacht		SR	3276	5.59	-55.19	234
+Oxtotitlán		MX	455	18.19	-99.93	8
+Ogden		US	711	39.11	-96.71	53
+Opio		FR	356	43.67	6.98	69
+Orba		ES	376	38.78	-0.06	42
+Ochotnica Górna		PL	379	49.51	20.24	84
+Ochotnica Dolna		PL	379	49.53	20.34	84
+Obukhovskoye		RU	214	56.83	62.61	97
+Oberhausen		DE	211	47.78	11.13	41
+Orliénas		FR	564	45.66	4.72	69
+Okhrimivka		UA	425	46.51	35.29	46
+Oshykhliby		UA	957	48.42	25.70	46
+Ooij		NL	1224	51.85	5.94	142
+Oentsjerk		NL	1460	53.25	5.90	142
+Oradour-sur-Glane		FR	954	45.93	1.03	69
+Ozhydiv		UA	320	49.96	24.81	46
+Ojo de Agua		MX	188	19.22	-99.77	8
+Oberleichtersbach		DE	211	50.28	9.80	41
+Obergösgen		CH	2583	47.37	7.95	204
+Orania		ZA	1361	-29.81	24.41	14
+Oakwood Hills		US	112	42.25	-88.24	53
+Orcenico Inferiore		IT	1129	45.95	12.76	62
+Orinoco B		ZA	739	-24.73	31.07	14
+Ord		US	598	41.60	-98.93	53
+Oosterland		NL	2104	51.65	4.04	142
+Ongoni		KM	2401	-12.17	44.51	272
+Oppuurs		BE	555	51.07	4.24	131
+Ottensoos		DE	211	49.51	11.34	41
+Oliveto Citra		IT	343	40.69	15.23	62
+Obergriesbach		DE	211	48.42	11.07	41
+Oberschaeffolsheim		FR	921	48.59	7.65	69
+Obrnice		CZ	1648	50.50	13.70	118
+Osebiți		RO	1393	46.54	26.84	81
+Oracon		PH	612	10.48	122.58	44
+Orlovskiy		RU	777	51.04	114.85	215
+Oakley		US	711	39.13	-100.86	53
+Orient Hills		ZA	26	-26.03	27.60	14
+Ouveillan		FR	574	43.29	2.97	69
+Ondoy		PH	612	11.82	122.13	44
+Ogden		US	1105	42.04	-94.03	53
+Ormiston		GB	481	55.91	-2.94	15
+Ottenbach		CH	686	47.28	8.40	204
+Old Saybrook Center		US	1338	41.29	-72.37	16
+Oud-Loosdrecht		NL	412	52.21	5.08	142
+Opperdoes		NL	412	52.76	5.08	142
+Ocean View		US	1808	38.55	-75.09	16
+Oberndorf in der Ebene		AT	2045	48.27	15.69	85
+Ököritófülpös		HU	1500	47.92	22.51	83
+Osiek		PL	1178	50.52	21.44	84
+Osten		DE	572	53.70	9.19	41
+Oliveira Fortes		BR	109	-21.34	-43.46	7
+Odolo		IT	233	45.65	10.38	62
+Örbyhus	OErbyhus	SE	1225	60.22	17.70	94
+Osumacinta		MX	495	16.94	-93.09	8
+Ofterschwang		DE	211	47.50	10.23	41
+Ottmarsheim		FR	921	47.79	7.51	69
+Oktyabr’skiy	Oktyabr'skiy	RU	762	56.22	42.04	9
+Ochaby		PL	892	49.84	18.77	84
+Orval		FR	1364	46.73	2.47	69
+Ocean Gate		US	905	39.93	-74.13	16
+Orlik		RU	755	52.52	99.83	175
+Okříšky		CZ	2042	49.25	15.77	118
+Oberdischingen		DE	489	48.30	9.83	41
+Otilpan		MX	662	19.56	-96.98	8
+Obzor		BG	1112	42.82	27.88	121
+Ollantaytambo		PE	661	-13.26	-72.26	20
+Otrębusy		PL	177	52.13	20.76	84
+Odrzywół	Odrzywol	PL	177	51.52	20.56	84
+Oeversee		DE	985	54.70	9.43	41
+Ortabağ		TR	1400	37.40	42.91	2
+Orio Litta		IT	233	45.16	9.55	62
+Ogurlu		TR	715	41.10	35.17	2
+Occhiobello		IT	969	44.92	11.58	62
+Onigo		IT	969	45.86	11.99	62
+Osloß	Osloss	DE	572	52.47	10.68	41
+Oerle		NL	1028	51.42	5.37	142
+Oriente 1ra. Sección		MX	767	18.34	-93.20	8
+Ostroróg		PL	551	52.63	16.45	84
+Opytne		UA	348	48.56	38.02	46
+Oimbra		ES	878	41.89	-7.47	42
+Oberhofen im Inntal		AT	1407	47.30	11.09	85
+Otluoğlu		TR	1174	40.82	31.13	2
+Ontígola		ES	1238	40.00	-3.57	42
+Oulad Amrane		MA	81	32.39	-8.52	40
+Oitti		FI	1831	60.78	25.03	165
+Ofrínion		GR	1997	40.80	23.91	162
+Otzing		DE	211	48.76	12.81	41
+Obhausen		DE	1011	51.39	11.65	41
+Ocuilan de Arteaga		MX	188	18.98	-99.42	8
+Olga		US	317	26.72	-81.71	16
+Orchard Hills		US	196	40.59	-79.53	16
+Oxford House		CA	407	54.95	-95.27	154
+Ostend		NZ	201	-36.80	175.04	91
+Ouéguié		CI	1386	5.82	-4.22	25
+Ølsted	Olsted	DK	281	55.92	12.07	120
+Olaria		BR	109	-21.86	-43.94	7
+Orzech		PL	892	50.43	18.92	84
+Œting	Oeting	FR	921	49.17	6.91	69
+Oţāqvar		IR	505	37.11	50.11	24
+Om Koi		TH	1440	17.80	98.36	18
+Onstwedde		NL	1007	53.03	7.04	142
+Ostrowy nad Okszą		PL	892	50.98	19.05	84
+Ologeni		RO	1214	44.73	25.95	81
+Oberurnen		CH	2751	47.11	9.06	204
+Ouhozi		KM	1769	-11.40	43.28	272
+Olešná		SK	1719	49.42	18.68	199
+Oxiacaque		MX	767	18.21	-92.95	115
+Oeselgem		BE	555	50.94	3.43	131
+Obora		PL	442	51.42	16.14	84
+Opechenskiy Posad		RU	1071	58.28	34.12	9
+Örencik	OErencik	TR	641	37.21	38.90	2
+Ottava		IT	1333	40.79	8.48	62
+Ouanani		KM	2620	-12.34	43.80	272
+Orgiano		IT	969	45.33	11.46	62
+Ochodnica		SK	1719	49.35	18.79	199
+Obispo Trejo		AR	142	-30.78	-63.41	70
+Omšenie		SK	1941	48.90	18.23	199
+Oymataş		TR	638	37.80	41.02	2
+Övertorneå	OEvertornea	SE	1745	66.39	23.65	94
+Olari		RO	1253	46.38	21.55	81
+Ocean Ridge		US	317	26.53	-80.05	16
+Okocim		PL	379	49.95	20.60	84
+Ostra Vetere		IT	1655	43.60	13.06	62
+Obbicht		NL	1467	51.03	5.78	142
+Oisquercq		BE	1149	50.67	4.22	131
+Oster		RU	814	54.02	32.80	9
+O Páramo		ES	878	42.95	-7.30	42
+Offstein		DE	1070	49.61	8.24	41
+Olintla		MX	179	20.10	-97.68	8
+Oliva de Mérida		ES	1326	38.79	-6.12	42
+Ouzini		KM	2401	-12.27	44.48	272
+Oxolotán		MX	767	17.38	-92.75	8
+Onderdijk		NL	412	52.74	5.14	142
+Ophasselt		BE	555	50.82	3.89	131
+Oberlunkhofen		CH	2509	47.31	8.39	204
+Omišalj		HR	1549	45.21	14.55	163
+Oakland		US	509	39.41	-79.41	16
+Oakboro		US	341	35.23	-80.33	16
+Oxenhope		GB	30	53.81	-1.95	15
+Olšany u Prostějova		CZ	1592	49.54	17.16	118
+Oudehaske		NL	1460	52.96	5.87	142
+Oerel		DE	572	53.48	9.06	41
+Oak Hill		US	317	28.86	-80.85	16
+Odoorn		NL	1829	52.85	6.85	142
+Oleksandrivka		UA	344	46.44	29.45	46
+Op-die-Berg		ZA	60	-33.02	19.31	14
+Ombésa		CM	120	4.60	11.25	105
+Ostellato		IT	713	44.75	11.94	62
+Oleggio Castello		IT	366	45.75	8.53	62
+Obernheim-Kirchenarnbach		DE	1070	49.35	7.58	41
+Oyster Pond		MF	38	18.06	-63.02	346
+Obernbreit		DE	211	49.66	10.16	41
+Oberegg		CH	3022	47.43	9.55	204
+Olintepec		MX	797	18.74	-98.99	8
+Orion		US	112	41.35	-90.38	53
+Oleksiivka		UA	229	49.40	36.29	46
+Onverwacht		ZA	26	-25.60	28.60	14
+Ortonville		US	689	45.30	-96.44	53
+Orléat		FR	564	45.86	3.42	69
+Oakdale		AU	51	-34.08	150.51	26
+Omelnyk		UA	911	49.21	33.55	46
+Otelfingen		CH	686	47.46	8.39	204
+Ospedaletto Lodigiano		IT	233	45.17	9.58	62
+Oberbuchsiten		CH	2583	47.31	7.77	204
+Olhalvo		PT	571	39.10	-9.07	190
+Ormalingen		CH	2564	47.47	7.87	204
+Orehovica		HR	2682	46.33	16.51	163
+Ørslev	Orslev	DK	2004	55.04	11.97	120
+Ostrów		PL	1158	49.97	22.79	84
+Oleśnica		PL	1178	50.45	21.06	84
+Ostrówek		PL	177	52.39	21.37	84
+Ol’ginka	Ol'ginka	RU	351	44.21	38.89	9
+Oak Cliff Place		US	130	29.93	-95.63	53
+Olaszliszka		HU	1310	48.25	21.43	83
+Ottersheim		DE	1070	49.19	8.23	41
+Olathe		US	419	38.60	-107.98	156
+Oakes		US	1492	46.14	-98.09	53
+Ojo de Agua del Refugio		MX	195	21.01	-100.32	8
+Orebić		HR	2391	42.98	17.19	163
+Olyshivka		UA	903	51.22	31.34	46
+Oneaga		RO	1653	47.58	26.73	81
+Oliana		ES	181	42.07	1.31	42
+Owens Cross Roads		US	1100	34.59	-86.46	53
+Origny-Sainte-Benoite		FR	1019	49.83	3.50	69
+Opeinde		NL	1460	53.13	6.06	142
+Oak Grove		US	636	38.98	-77.42	16
+Odernheim		DE	1070	49.77	7.70	41
+Obersiebenbrunn		AT	2045	48.27	16.71	85
+On		BE	1149	50.17	5.29	131
+Oswego		US	711	37.17	-95.11	53
+Ojo de Agua de Ballesteros		MX	195	20.23	-100.83	8
+Onalaska		US	130	30.81	-95.12	53
+Olm		LU	1751	49.66	6.00	271
+Oakfield		US	31	43.07	-78.27	16
+Oberlin		US	711	39.82	-100.53	53
+Olibribouo		CI	918	6.02	-5.87	25
+Ortucchio		IT	1486	41.96	13.65	62
+Orlyk		UA	911	48.86	34.23	46
+Orgelet		FR	1289	46.52	5.61	69
+Oberlin		US	752	30.62	-92.76	53
+Ostopovice		CZ	698	49.16	16.55	118
+Orleix		FR	574	43.28	0.12	69
+Ouassangalasso		CI	1986	10.17	-6.63	25
+Ørbæk	Orbaek	DK	1212	55.26	10.67	120
+Ocho de Enero		MX	415	27.00	-101.50	123
+Ozora		HU	2287	46.75	18.40	83
+Otzoloapan		MX	188	19.12	-100.30	8
+Osel’ki	Osel'ki	RU	1656	60.21	30.50	9
+Östra Ljungby	OEstra Ljungby	SE	753	56.20	13.09	94
+Oggau		AT	2812	47.83	16.67	85
+Oelixdorf		DE	985	53.93	9.56	41
+Ohmden		DE	489	48.65	9.53	41
+Olcuatitán		MX	767	18.19	-92.96	8
+Ormstown		CA	172	45.13	-74.00	48
+Ornbau		DE	211	49.18	10.66	41
+Obernberg am Inn		AT	1103	48.32	13.33	85
+Ostseebad Prerow		DE	1159	54.44	12.58	41
+Otatitlán		MX	662	20.64	-98.14	8
+Orechová Potôň		SK	1897	48.02	17.54	199
+Ognyovka		KZ	830	49.68	83.02	75
+Ørje	Orje	NO	1695	59.48	11.66	127
+Ottenhofen		DE	211	48.22	11.88	41
+Oberdachstetten		DE	211	49.42	10.43	41
+Oakura		NZ	1652	-39.12	173.95	91
+Osakis		US	689	45.87	-95.15	53
+Overasselt		NL	1224	51.76	5.79	142
+Oudega		NL	1460	53.13	6.00	142
+Oglanly		TM	1633	39.85	54.49	129
+Olazagutía		ES	1119	42.88	-2.20	42
+Oradour-sur-Vayres		FR	954	45.73	0.87	69
+Orchard Grass Hills		US	482	38.32	-85.52	16
+Omīdcheh		IR	691	38.29	48.14	24
+Oussivo		KM	1769	-11.59	43.27	272
+Olesno		PL	379	50.20	20.93	84
+Osseo		US	526	44.57	-91.23	53
+Oakham		US	459	42.35	-72.05	16
+Oberröblingen	Oberroeblingen	DE	1011	51.44	11.31	41
+Owczarnia		PL	177	52.11	20.70	84
+Ostrówek		PL	177	52.55	21.76	84
+Olza		PL	892	49.95	18.34	84
+Ocote Paulino		HN	1461	15.42	-87.60	143
+Östervåla	OEstervala	SE	1225	60.18	17.18	94
+Oleksiivka		UA	344	46.12	30.06	46
+Oğlaklı	Oglakli	TR	165	37.88	39.94	2
+Ostseebad Dierhagen		DE	1159	54.29	12.36	41
+Olopa		GT	1534	14.69	-89.35	133
+Ogliastro Cilento		IT	343	40.35	15.05	62
+Oosterhesselen		NL	1829	52.75	6.72	142
+Oekene		BE	555	50.92	3.16	131
+Oberstreu		DE	211	50.40	10.29	41
+Onceşti		RO	1393	46.47	27.25	81
+Ocna de Jos		RO	2231	46.53	25.13	81
+Obersüßbach	Obersussbach	DE	211	48.62	11.95	41
+Oltre Brenta		IT	969	45.41	12.00	62
+Orota		RU	500	42.66	46.54	9
+Oroville		US	393	48.94	-119.44	38
+Orentano		IT	748	43.78	10.66	62
+Obergum		NL	1007	53.33	6.52	142
+Osséja		FR	574	42.41	1.98	69
+Orchamps-Vennes		FR	1289	47.13	6.52	69
+Obaix		BE	1149	50.53	4.36	131
+Ohuapan		MX	662	19.25	-96.99	8
+Owls Head		US	1847	44.08	-69.06	16
+Orio al Serio		IT	233	45.67	9.69	62
+Oviedo		MX	662	22.05	-98.40	8
+Oak Grove		US	752	32.86	-91.39	53
+Orikhivka		UA	708	48.29	39.20	46
+Osann-Monzel		DE	1070	49.92	6.95	41
+Orocuina		HN	1756	13.48	-87.11	143
+Opbrakel		BE	555	50.79	3.75	131
+Oberweißbach	Oberweissbach	DE	1089	50.58	11.14	41
+Oymaağaç		TR	715	41.21	35.44	2
+Oberottmarshausen		DE	211	48.24	10.86	41
+Ojo de Agua		MX	972	19.98	-99.44	8
+Old Road Town		KN	3250	17.32	-62.80	328
+Osoi		RO	733	47.09	27.80	81
+Oncești		RO	1544	47.85	23.98	81
+Oak Hill		US	340	40.41	-82.24	16
+Orranteño		MX	209	28.18	-105.34	137
+Odranci		SI	3326	46.59	16.28	224
+Oyumsöğüt	Oyumsoeguet	TR	132	37.12	37.28	2
+Ous		RU	214	60.91	61.52	97
+Ouadane		MR	1833	20.93	-11.62	116
+Ouzouer-le-Marché		FR	1364	47.91	1.53	69
+Øystese	Oystese	NO	876	60.39	6.19	127
+Olonzac		FR	574	43.28	2.73	69
+Othée		BE	1149	50.72	5.47	131
+Oberbergkirchen		DE	211	48.30	12.38	41
+Orikhivka		UA	911	49.97	33.27	46
+Ovodda		IT	1333	40.10	9.16	62
+Oberhof		DE	1089	50.70	10.73	41
+Ørnes	Ornes	NO	2289	66.87	13.71	127
+Ottrott		FR	921	48.46	7.43	69
+Orleans		US	459	41.79	-69.99	16
+Ouarhama		CI	1563	7.83	-6.70	25
+Oloví		CZ	2112	50.25	12.56	118
+Ozouer-le-Voulgis		FR	140	48.66	2.77	69
+Özbek	OEzbek	TR	99	38.36	26.70	2
+Offenhausen		DE	211	49.45	11.41	41
+Ovid		US	467	43.01	-84.37	168
+Olešnice		CZ	698	49.56	16.42	118
+Osgood		US	354	39.13	-85.29	141
+Olivet		US	467	42.44	-84.92	168
+Orwell		US	340	41.54	-80.87	16
+Ouwegem		BE	555	50.91	3.60	131
+Ouroné		CI	1015	7.58	-7.43	25
+Obermeitingen		DE	211	48.15	10.81	41
+Oberrotweil		DE	489	48.09	7.64	41
+Osieczany		PL	379	49.84	19.98	84
+Olive Hill		US	482	38.30	-83.17	16
+Opprebais		BE	1149	50.68	4.80	131
+Oeyreluy		FR	954	43.67	-1.08	69
+Oosterblokker		NL	412	52.67	5.12	142
+Ogari		CI	647	9.54	-5.92	25
+Olūsjerd		IR	582	34.96	50.34	24
+Obermieming		AT	1407	47.31	10.97	85
+Oberhaslach		FR	921	48.55	7.33	69
+Oakley		US	1097	40.71	-111.30	156
+Öregrund	OEregrund	SE	1225	60.33	18.43	94
+Ottersum		NL	1467	51.70	5.98	142
+Öncül	OEncuel	TR	641	36.71	39.03	2
+Owingsville		US	482	38.14	-83.76	16
+Oakland		US	196	40.31	-78.89	16
+Oberstadion		DE	489	48.19	9.69	41
+Ocotlán de Venustiano Carranza		MX	179	18.79	-97.67	8
+Oranjewoud		NL	1460	52.95	5.95	142
+Ochoz u Brna		CZ	698	49.25	16.74	118
+Onset		US	459	41.74	-70.66	16
+Ocean Park		US	393	46.49	-124.05	38
+Ohrobec		CZ	1818	49.94	14.43	118
+Ojo Seco		MX	195	20.39	-100.80	8
+Ohakune		NZ	1646	-39.41	175.40	91
+Oakland		US	196	40.99	-80.37	16
+Obdach		AT	864	47.07	14.69	85
+Oberreute		DE	211	47.56	9.94	41
+Onzonilla		ES	867	42.52	-5.58	42
+Ourouta		CI	674	7.22	-6.18	25
+Oppin		DE	1011	51.55	12.03	41
+Oancea		RO	1092	45.92	28.10	81
+Orjonikidze		AZ	2666	39.64	47.71	61
+Oberndorf		DE	572	53.75	9.14	41
+Obernheim		DE	489	48.16	8.86	41
+Owghān		IR	228	37.91	47.50	24
+Ozvār		IR	202	32.52	51.92	24
+Otterwisch		DE	522	51.20	12.62	41
+Orzechówka		PL	1158	49.73	21.95	84
+Okhotnikovo		UA	800	45.24	33.59	185
+Owenton		US	482	38.54	-84.84	16
+Ochla		PL	1493	51.88	15.47	84
+Obermodern-Zutzendorf		FR	921	48.85	7.53	69
+Ollignies		BE	1149	50.69	3.86	131
+Oberlichtenau		DE	522	51.22	13.99	41
+Orduña de Abajo		MX	195	20.76	-100.78	8
+Oldersum		DE	572	53.33	7.34	41
+Orbetello Scalo		IT	748	42.45	11.25	62
+Ożarowice		PL	892	50.46	19.04	84
+Oakwood		US	112	40.12	-87.78	53
+Oudeschoot		NL	1460	52.93	5.96	142
+Ostryna		BY	751	53.73	24.53	82
+Oakington		GB	30	52.26	0.07	15
+Odaia Manolache		RO	1092	45.55	27.99	81
+Otice		CZ	908	49.92	17.87	118
+Ouélékéi		CI	1004	8.08	-2.75	25
+Outarville		FR	1364	48.21	2.02	69
+Obyce		SK	1674	48.43	18.46	199
+Ötztal-Bahnhof	OEtztal-Bahnhof	AT	1407	47.23	10.85	85
+Opatovce nad Nitrou		SK	1941	48.76	18.57	199
+Ouéleu		CI	1015	7.06	-8.08	25
+Ostenfeld		DE	985	54.46	9.23	41
+Oar		RO	1526	47.81	22.73	81
+Ørum	Orum	DK	900	56.48	9.63	120
+Oberbronn		FR	921	48.94	7.61	69
+Osburn		US	1029	47.51	-116.00	38
+Oakland		US	1105	41.31	-95.40	53
+Oberschefflenz		DE	489	49.42	9.28	41
+Offenheim		FR	921	48.63	7.62	69
+Oostkapelle		NL	2104	51.57	3.55	142
+Odranski Obrež		HR	451	45.72	15.93	163
+Over Holluf		DK	1212	55.36	10.47	120
+Ozgoleh		IR	485	34.83	45.84	24
+Ogawa		JP	747	34.40	135.97	12
+Ohsweken		CA	102	43.07	-80.12	48
+Oyster River		CA	452	49.87	-125.13	164
+Ostrów		PL	1158	50.10	21.59	84
+Oak Hill		US	340	38.89	-82.57	16
+Opunake		NZ	1652	-39.46	173.86	91
+Orfordville		US	526	42.63	-89.25	53
+Ochojno		PL	379	49.95	19.97	84
+Oymapınar	Oymapinar	TR	238	36.87	31.52	2
+Oriovac		HR	2121	45.17	17.76	163
+Ojitos		MX	1249	24.31	-103.34	8
+Obsteig		AT	1407	47.30	10.93	85
+Ostrožská Lhota		CZ	1788	48.98	17.47	118
+Olbendorf		AT	2812	47.18	16.20	85
+Oberschweinbach		DE	211	48.24	11.16	41
+Oberpremstätten	Oberpremstaetten	AT	864	46.97	15.40	85
+Ohuilapam		MX	662	18.40	-95.26	8
+Oakdale		US	196	40.40	-80.19	16
+Oakdale		US	196	40.99	-75.92	16
+Obejo		ES	438	38.13	-4.80	42
+Ormosbánya		HU	1310	48.35	20.65	83
+Ortonville		US	467	42.85	-83.44	168
+Okoličná na Ostrove		SK	1674	47.80	17.92	199
+Origny-en-Thiérache		FR	1019	49.89	4.02	69
+Obersöchering		DE	211	47.73	11.22	41
+Oytier-Saint-Oblas		FR	564	45.56	5.03	69
+Oña		ES	867	42.73	-3.41	42
+Orizaba		MX	570	23.96	-104.07	123
+Oeștii Pământeni		RO	1367	45.25	24.66	81
+Oronoco		US	689	44.17	-92.53	53
+Otter		DE	572	53.24	9.74	41
+Olenevka		UA	800	45.38	32.53	185
+Oberbipp		CH	1469	47.26	7.66	204
+Oldřišov		CZ	908	49.99	17.96	118
+Oakland		US	1105	42.58	-93.44	53
+Olszówka		PL	379	49.61	20.03	84
+Osek		CZ	1190	49.78	13.59	118
+Ostheim		FR	921	48.16	7.37	69
+Osica de Jos		RO	1889	44.24	24.28	81
+Osječenik		RS	250	43.15	19.86	111
+Oklalı	Oklali	TR	6	41.22	28.48	2
+Ora		IL	326	31.76	35.16	135
+Oblong		US	112	39.00	-87.91	53
+Ojakkala		FI	453	60.37	24.38	165
+Oberschwarzach		DE	211	49.86	10.41	41
+Ophemert		NL	1224	51.84	5.39	142
+Ocna de Sus		RO	2231	46.53	25.15	81
+Oriole Beach		US	317	30.37	-87.09	53
+Ourovéni		KM	1769	-11.91	43.50	272
+Olesko		UA	320	49.96	24.89	46
+Ouréitafla		CI	674	7.51	-5.83	25
+Osteria del Gatto		IT	1478	43.29	12.75	62
+Oktyabr'skoye		UA	800	45.36	36.37	185
+Ödsmål	OEdsmal	SE	492	58.10	11.85	94
+Orciano di Pesaro		IT	1655	43.69	12.97	62
+Otnice		CZ	698	49.09	16.81	118
+Oxford		US	31	42.44	-75.60	16
+Obrowo		PL	813	52.97	18.88	84
+Ojo de Agua de la Trinidad		MX	195	20.39	-100.63	8
+Olivet		US	905	39.55	-75.15	16
+Orba (Infiernito)		MX	383	25.69	-108.36	150
+Ospedalicchio		IT	1478	43.08	12.50	62
+Oudemirdum		NL	1460	52.85	5.54	142
+Osiek		PL	379	50.24	19.60	84
+Oleye		BE	1149	50.71	5.28	131
+Odon		US	354	38.84	-86.99	321
+Odrzechowa		PL	1158	49.54	21.98	84
+Oued el Himer		MA	548	34.45	-1.90	40
+Oyratlı	Oyratli	TR	881	37.63	37.84	2
+Okawville		US	112	38.43	-89.55	53
+Oriente 6ta. Sección (Los Mulatos)		MX	767	18.17	-93.24	8
+Obergäu	Obergaeu	AT	1298	47.59	13.18	85
+Oakhurst		AU	104	-25.51	152.64	50
+Ouaouakro		CI	920	6.52	-5.07	25
+Olesa de Bonesvalls		ES	181	41.35	1.85	42
+Odogué		CI	1386	5.65	-4.26	25
+Orangeville		US	1097	39.23	-111.05	156
+Onzaga		CO	510	6.34	-72.82	21
+Önnestad	OEnnestad	SE	753	56.06	14.02	94
+Odiliapeel		NL	1028	51.64	5.71	142
+Otis		US	459	42.19	-73.09	16
+Ouges		FR	1289	47.26	5.07	69
+Oarţa de Jos		RO	1544	47.46	23.13	81
+Oakport		US	689	46.93	-96.78	53
+Offagna		IT	1655	43.53	13.44	62
+Okondjatu		NA	2301	-20.98	18.22	209
+Olla		US	752	31.90	-92.24	53
+Oldcastle		IE	313	53.77	-7.16	130
+Ouandégué		CI	1986	9.14	-6.77	25
+Ocland		RO	2231	46.17	25.42	81
+Ordzhonikidze		RU	294	58.46	95.46	126
+Oakland		US	608	38.58	-90.39	53
+Őr		HU	1500	47.97	22.19	83
+Overberg		NL	735	52.04	5.49	142
+Oderen		FR	921	47.91	6.97	69
+Odensbacken		SE	1303	59.17	15.53	94
+Oriskany		US	31	43.16	-75.33	16
+Okrouhlice		CZ	2042	49.63	15.49	118
+Ojo de Agua de Solano		MX	422	21.99	-100.08	8
+Orle		PL	597	54.64	18.17	84
+Oak Leaf		US	130	32.52	-96.85	53
+Osborne		US	711	39.44	-98.70	53
+Ostroměř		CZ	1643	50.37	15.55	118
+Oucques		FR	1364	47.82	1.29	69
+Oravský Podzámok		SK	1719	49.26	19.36	199
+Opařany		CZ	1626	49.40	14.48	118
+Osterfeld		DE	1011	51.08	11.93	41
+Ötzingen		DE	1070	50.50	7.83	41
+Ohrady		SK	1897	47.98	17.70	199
+Osek nad Bečvou		CZ	1592	49.51	17.53	118
+Ollolai		IT	1333	40.17	9.18	62
+Oplotnica		SI	3363	46.39	15.45	224
+Osterspai		DE	1070	50.24	7.61	41
+Obrejița		RO	1853	45.50	27.09	81
+Oulad Aïssa		DZ	2496	29.42	-0.09	60
+Oneroa		NZ	201	-36.78	175.01	91
+Olivet		US	435	35.21	-88.20	53
+Opoj		SK	1897	48.30	17.64	199
+Ohlungen		FR	921	48.81	7.70	69
+Ounagha		MA	318	31.53	-9.55	40
+Ousse		FR	954	43.28	-0.27	69
+Ohlsdorf		AT	1103	47.96	13.79	85
+Oulaï-Taibli		CI	1015	6.36	-8.12	25
+Ons-en-Bray		FR	1019	49.42	1.92	69
+Ojos de Agua		HN	1883	14.71	-88.82	143
+Ocoxaltepec		MX	797	18.93	-98.75	8
+Oundjibipa		CI	918	6.33	-5.97	25
+Orce		ES	438	37.72	-2.48	42
+Ocolna		RO	1035	43.88	24.13	81
+Oleksandrivka		UA	616	46.84	32.76	46
+Oletta		FR	1990	42.63	9.35	69
+Oßmannstedt	Ossmannstedt	DE	1089	51.02	11.43	41
+Orud’yevo	Orud'yevo	RU	1017	56.43	37.53	9
+Orange Grove		US	130	27.96	-97.94	53
+Oropéndolas		HN	386	15.02	-87.93	143
+Örenkaya	OErenkaya	TR	989	38.37	30.16	2
+Olçulu		TR	1607	40.56	43.25	2
+Oermingen		FR	921	49.00	7.13	69
+Ocelota		MX	662	18.40	-95.28	8
+Oldehove		NL	1007	53.30	6.40	142
+Ourol		ES	878	42.87	-7.61	42
+Oisemont		FR	1019	49.96	1.77	69
+Okhotskoye		UA	800	45.49	34.86	185
+Ostanino		UA	800	45.33	35.91	185
+Orenhofen		DE	1070	49.90	6.65	41
+Oltza		ES	1119	42.85	-1.77	42
+Ozelonacaxtla		MX	179	20.05	-97.61	8
+Oppurg		DE	1089	50.71	11.65	41
+Ontonagon		US	467	46.87	-89.31	168
+Omemee		CA	102	44.30	-78.56	48
+Ochusjob		MX	495	16.22	-92.25	8
+Onarga		US	112	40.72	-88.01	53
+Ootischenia		CA	452	49.28	-117.64	164
+Okalongo		NA	2922	-17.44	15.33	209
+Oberhelfenschwil		CH	1758	47.36	9.11	204
+Oughterard		IE	1678	53.42	-9.33	130
+Oughterard		IE	313	53.28	-6.56	130
+Oberscheinfeld		DE	211	49.71	10.43	41
+Oppède le Vieux		FR	356	43.83	5.16	69
+Oquawka		US	112	40.93	-90.95	53
+Ormoy		FR	140	48.57	2.45	69
+Offenbach-Hundheim		DE	1070	49.62	7.55	41
+Okarche		US	440	35.73	-97.98	53
+Ouaouassi		CI	375	7.71	-5.55	25
+Ostrivne		UA	344	45.76	29.15	46
+Ortgraben		AT	864	47.45	16.05	85
+Ojo Caliente		MX	422	21.85	-100.75	8
+Oslip		AT	2812	47.83	16.62	85
+Orcheta		ES	376	38.56	-0.26	42
+Ostroszowice		PL	442	50.65	16.64	84
+Otaslavice		CZ	1592	49.39	17.07	118
+Örsundsbro	OErsundsbro	SE	1225	59.73	17.30	94
+Oceana		US	2067	37.69	-81.62	16
+Oko		CI	375	7.55	-4.96	25
+Oštarije		HR	2163	45.22	15.27	163
+Ospedaletto d'Alpinolo		IT	343	40.94	14.75	62
+Ostrowite		PL	813	53.07	19.29	84
+Ocean Drive-In		ZA	86	-29.59	31.15	14
+Ossago Lodigiano		IT	233	45.24	9.54	62
+Orgeo		BE	1149	49.83	5.31	131
+Oripää	Oripaeae	FI	1121	60.85	22.68	165
+Ottenstein		DE	572	51.95	9.41	41
+Okombahe		NA	1779	-21.36	15.38	209
+Oscano		IT	1478	43.16	12.34	62
+Oisy-le-Verger		FR	1019	50.25	3.12	69
+Oglala		US	1244	43.19	-102.74	156
+Ota		PT	571	39.11	-8.99	190
+Old River-Winfree		US	130	29.87	-94.83	53
+Ocnița		RO	1733	46.86	24.49	81
+Owensville		US	354	38.27	-87.69	53
+Oskava		CZ	1592	49.90	17.13	118
+Orlamünde	Orlamuende	DE	1089	50.77	11.52	41
+Oley		US	196	40.39	-75.79	16
+Obermaßfeld-Grimmenthal	Obermassfeld-Grimmenthal	DE	1089	50.53	10.44	41
+Ostseebad Göhren	Ostseebad Goehren	DE	1159	54.34	13.74	41
+Otatlán		MX	217	20.44	-102.80	8
+Opua		NZ	2031	-35.32	174.12	91
+Ozera		UA	911	48.99	33.95	46
+Oldenswort		DE	985	54.37	8.94	41
+Oran		US	608	37.09	-89.66	53
+Ouzouer-sur-Trézée		FR	1364	47.67	2.81	69
+Obenheim		FR	921	48.36	7.69	69
+Ormea		IT	366	44.15	7.91	62
+Oberotterbach		DE	1070	49.07	7.97	41
+Ogunquit		US	1847	43.25	-70.60	16
+Ostrowsko		PL	379	49.48	20.10	84
+Orhanlı	Orhanli	TR	99	38.17	26.95	2
+Okaba		ID	1507	-8.05	139.66	205
+Odaia Turcului		RO	1845	44.70	25.45	81
+Oberrüti		CH	2509	47.17	8.39	204
+Oberostendorf		DE	211	47.94	10.74	41
+Obermarchtal		DE	489	48.23	9.57	41
+Ocotepec		MX	179	19.56	-97.65	8
+Ocina de Sus		RO	1214	45.20	25.60	81
+Orsett		GB	30	51.51	0.37	15
+Odradivka		UA	1858	46.38	34.45	46
+Otterswiller		FR	921	48.73	7.38	69
+Olhivka		UA	1858	46.79	33.20	46
+Oxtotitlán		MX	455	17.67	-99.03	8
+Oporelu		RO	1889	44.60	24.42	81
+Osinja		BA	1082	44.85	17.87	157
+Ojo de Agua de Bucio		MX	410	19.78	-100.73	8
+Oxford		US	1847	44.13	-70.49	16
+Onancock		US	636	37.71	-75.75	16
+Ohinemutu		NZ	1280	-38.15	176.28	91
+Open Stage		MV	3221	5.11	73.07	261
+Ortueri		IT	1333	40.04	8.99	62
+Oka		CA	172	45.46	-74.09	48
+Otterbein		US	354	40.49	-87.10	141
+Ocotitlán		MX	455	16.94	-99.37	8
+Oederquart		DE	572	53.80	9.24	41
+Oursbelille		FR	574	43.29	0.04	69
+Ola		US	1137	35.03	-93.22	53
+Oberrieden		DE	211	48.09	10.43	41
+Obeliai		LT	1679	55.97	25.16	186
+Oriente 1ra. Sección (Santo Domingo)		MX	767	18.26	-93.20	8
+Old Leake		GB	30	53.03	0.10	15
+Olcott		US	31	43.34	-78.71	16
+Oostvleteren		BE	555	50.93	2.74	131
+Oulaï		CI	1015	7.21	-7.79	25
+Oupohio		CI	918	5.84	-5.98	25
+Ocaklı	Ocakli	TR	1273	37.93	28.28	2
+Ollastra		IT	1333	39.95	8.73	62
+Ouayéri-Djélisso		CI	647	9.41	-5.98	25
+Oakland		US	1360	33.99	-80.50	16
+Oirlo		NL	1467	51.51	6.04	142
+Omega		US	576	31.34	-83.59	16
+Örtülüce	OErtueluece	TR	1353	40.38	27.21	2
+Oberwiera		DE	522	50.89	12.54	41
+Orduña de Arriba		MX	195	20.77	-100.79	8
+Ojo de Agua		MX	188	19.97	-99.47	8
+Osjaków		PL	470	51.29	18.79	84
+Oriente 2da. Sección (Palma Huaca)		MX	767	18.33	-93.19	8
+Oroftiana		RO	1653	48.18	26.35	81
+Occimiano		IT	366	45.06	8.51	62
+Oxeloco		MX	972	20.92	-98.33	8
+Ostrov		SK	1897	48.63	17.77	199
+Ozzero		IT	233	45.37	8.92	62
+Occidente (San Francisco)		MX	767	18.33	-93.25	8
+Oulayably		CI	1015	7.28	-7.46	25
+Ojo de Agua		MX	422	22.44	-100.09	8
+Opatów		PL	892	50.96	18.82	84
+Okeene		US	440	36.12	-98.32	53
+Oliveira de Fátima		BR	855	-10.71	-48.91	220
+Oglethorpe		US	576	32.29	-84.06	16
+Oldendorf		DE	985	53.95	9.46	41
+Omvriakí		GR	1929	39.10	22.27	162
+Osteria Nuova		IT	129	42.04	12.31	62
+Orchowo		PL	551	52.51	18.02	84
+Olmito		US	130	26.02	-97.53	53
+Oneida		US	526	44.50	-88.18	53
+Oberneukirchen		AT	1103	48.46	14.22	85
+Once de Abril		MX	495	15.05	-92.14	8
+Olteanca		RO	2181	43.83	24.80	81
+Oriente 2da. Sección (San Cayetano)		MX	767	18.19	-93.23	8
+Oberreichenbach		DE	211	49.59	10.77	41
+Ocurio		MX	410	19.48	-100.42	8
+Oost-Vlieland		NL	1460	53.30	5.07	142
+Oakland		US	598	41.84	-96.47	53
+Oehling		AT	2045	48.10	14.80	85
+Ovenstädt	Ovenstaedt	DE	312	52.42	8.97	41
+Orsant’ia	Orsant'ia	GE	2172	42.47	41.67	106
+Orońsko		PL	177	51.31	20.99	84
+Otyń		PL	1493	51.85	15.71	84
+Ostrowy		PL	470	52.30	19.17	84
+Opatów		PL	551	51.21	18.15	84
+Oua		CI	1015	7.45	-8.17	25
+Osečná		CZ	1573	50.69	14.92	118
+Oron-la-Ville		CH	1382	46.57	6.83	204
+Owmāl		IR	976	36.62	53.28	24
+Oulaikpabli		CI	1015	6.58	-8.11	25
+Otetelișu		RO	1628	44.64	23.96	81
+Osivtsi		UA	1096	51.68	24.90	46
+Orodel		RO	1035	44.23	23.23	81
+Ortaffa		FR	574	42.58	2.93	69
+Oktyabr’skoye	Oktyabr'skoye	UA	800	45.66	33.95	185
+Oeynhausen		AT	2045	47.99	16.29	85
+Oldeberkoop		NL	1460	52.94	6.13	142
+Ore City		US	130	32.80	-94.72	53
+Olost		ES	181	41.99	2.09	42
+Olinda, CDP		US	772	20.82	-156.29	214
+Olsbrücken	Olsbruecken	DE	1070	49.54	7.66	41
+Ober-Flörsheim		DE	1070	49.68	8.16	41
+Ococh		MX	495	16.84	-92.48	8
+Ouyen		AU	52	-35.07	142.32	28
+Ojo de Agua		MX	194	20.35	-100.04	8
+Ochamps		BE	1149	49.92	5.28	131
+Obermoschel		DE	1070	49.73	7.77	41
+Oinville-sur-Montcient		FR	140	49.03	1.85	69
+Orvin		CH	1469	47.16	7.21	204
+Orashac		MK	38	42.06	21.80	195
+Oologah		US	440	36.45	-95.71	53
+Occidente 4ta. Sección		MX	767	18.30	-93.23	8
+Olmeto		FR	1990	41.72	8.92	69
+Oxcum		MX	270	20.95	-89.76	115
+Oosterholt		NL	1316	52.56	5.96	142
+Obecnice		CZ	1818	49.72	13.95	118
+Owston Ferry		GB	30	53.49	-0.78	15
+Oxford		CA	614	45.73	-63.87	196
+Oudeschild		NL	412	53.04	4.85	142
+Orbais		BE	1149	50.64	4.76	131
+Överum	OEverum	SE	2209	57.99	16.31	94
+Outrijve		BE	555	50.76	3.43	131
+Oberfell		DE	1070	50.26	7.44	41
+Ouyang		CN	66	26.42	109.22	0
+Orevița Mare		RO	1727	44.46	22.91	81
+Orford		US	1538	43.91	-72.14	16
+Oorbeek		BE	555	50.80	4.89	131
+Octeyuco Dos Mil		MX	188	19.96	-99.59	8
+Olho Marinho		PT	1432	39.33	-9.23	190
+Onslow		AU	123	-21.64	115.11	59
+Oberschützen	Oberschuetzen	AT	2812	47.35	16.21	85
+Oolitic		US	354	38.90	-86.53	141
+Ozeryanivka		UA	348	48.27	37.97	46
+Oberhergheim		FR	921	47.97	7.40	69
+Ornaisons		FR	574	43.18	2.84	69
+Ojos de Agua		HN	1437	14.60	-87.93	143
+Ohatchee		US	1100	33.78	-86.00	53
+Ognjaci		MK	38	41.92	21.58	195
+Ocampo		MX	972	20.01	-99.24	8
+Osteria		IT	1655	43.55	13.02	62
+Ouénéfla		CI	674	7.47	-6.25	25
+Oberpöring		DE	211	48.70	12.82	41
+Ouches		FR	564	46.02	3.99	69
+Orsan		FR	574	44.13	4.67	69
+Okučani		HR	2121	45.26	17.20	163
+Ohkay Owingeh		US	524	36.05	-106.07	156
+Oleksiyvka		UA	957	48.41	27.26	46
+Obid		SK	1674	47.78	18.65	199
+Oxford		US	354	40.52	-87.25	141
+Ouangui		CI	1004	7.38	-3.29	25
+Oberwölbling	Oberwoelbling	AT	2045	48.32	15.59	85
+Obršani		MK	3012	41.28	21.36	195
+Onga		GA	1405	-0.76	14.31	144
+Osoblaha		CZ	908	50.28	17.72	118
+Otates		MX	662	19.52	-96.72	8
+Opijnen		NL	1224	51.83	5.30	142
+Oyster Creek		US	130	29.00	-95.33	53
+Omoha		MX	495	14.84	-92.23	115
+Ozzano Taro		IT	713	44.71	10.14	62
+Ozzano Monferrato		IT	366	45.11	8.37	62
+Otomo		JP	741	36.08	138.77	12
+Olocau		ES	376	39.70	-0.53	42
+Ovayenice		TR	6	41.10	28.42	2
+Octavio Paz		MX	495	14.86	-92.26	8
+Ostrovskoye		UA	800	45.74	34.07	185
+Opvelp		BE	555	50.81	4.79	131
+Ormeignies		BE	1149	50.60	3.75	131
+Ojo de Agua		MX	495	16.16	-91.76	8
+Olszanica		PL	442	51.21	15.80	84
+Ozheve		UA	957	48.56	27.46	46
+Osiek		PL	442	51.37	16.23	84
+Ojite Rancho Nuevo		MX	662	20.97	-97.53	8
+Oostelbeers		NL	1028	51.47	5.27	142
+Ogden Dunes		US	354	41.62	-87.19	53
+Occidental		US	78	38.41	-122.95	38
+Ojo de Agua de Morán		MX	217	20.59	-102.53	8
+Okonsk		UA	1096	51.25	25.55	46
+Ogeu-les-Bains		FR	954	43.15	-0.50	69
+Ocotlamanic		MX	179	18.32	-97.10	8
+Ortiz		MX	382	28.29	-110.71	149
+Oropós		GR	450	38.30	23.76	162
+Ólynthos		GR	841	40.29	23.34	162
+Ognes		FR	1019	49.61	3.19	69
+Olšany		CZ	1592	49.97	16.86	118
+Ojo de Agua		MX	422	21.96	-99.11	8
+Olszana		PL	379	49.57	20.52	84
+Ozegna		IT	366	45.35	7.75	62
+Orlove		UA	425	47.07	35.58	46
+Osceola Mills		US	196	40.85	-78.27	16
+Oussou		CI	1386	6.26	-4.93	25
+Ocotequila		MX	455	17.45	-98.68	8
+Oğulbey		TR	83	39.69	32.83	2
+Opatov		CZ	1663	49.83	16.50	118
+Ockenfels		DE	1070	50.58	7.28	41
+Orla		PL	875	52.71	23.33	84
+Olszanica		PL	1158	49.48	22.44	84
+Okino-Klyuchi		RU	755	50.60	107.11	175
+Oberschrot		CH	2210	46.74	7.28	204
+Oranjestad		BQ	3394	17.48	-62.99	332
+Orešje		HR	2346	45.82	15.80	163
+Oisseau		FR	823	48.36	-0.67	69
+Offenhausen		AT	1103	48.15	13.83	85
+Ostrov u Macochy		CZ	698	49.38	16.76	118
+Ottobiano		IT	233	45.15	8.83	62
+Ojo de Agua de Mendoza		MX	195	20.17	-100.57	8
+Oxford		US	905	40.80	-74.99	16
+Orival		FR	1198	49.72	1.21	69
+Osterhausen		DE	1011	51.45	11.50	41
+Oía		GR	1968	36.46	25.38	162
+Ondřejov		CZ	1818	49.90	14.78	118
+Oskaloosa		US	711	39.22	-95.31	53
+Ouédjiré		CI	721	4.56	-7.32	25
+Olomučany		CZ	698	49.33	16.67	118
+Ornäs	Ornaes	SE	2159	60.51	15.54	94
+Ochiltree		GB	481	55.46	-4.37	15
+Odăile		RO	1570	45.38	26.55	81
+Odabaşı	Odabasi	TR	238	37.03	30.68	2
+Oliveira do Mondego		PT	1372	40.32	-8.22	190
+Omissy		FR	1019	49.88	3.31	69
+Ojo de Agua de Crucitas		MX	423	21.96	-101.95	8
+Özbek	OEzbek	TR	550	36.97	34.94	2
+Ocotillo		MX	455	17.04	-99.88	8
+Olgun		TR	165	38.09	39.85	2
+Oleksandrivka		UA	1858	46.12	33.48	46
+Örencik	OErencik	TR	83	39.78	32.83	2
+Obion		US	435	36.26	-89.19	53
+Oakland		US	440	34.10	-96.79	53
+Oakfield		US	526	43.69	-88.55	53
+Oberelbert		DE	1070	50.39	7.82	41
+Orgères-en-Beauce		FR	1364	48.15	1.68	69
+Ooy		NL	1224	51.92	6.06	142
+Oberzissen		DE	1070	50.45	7.20	41
+Overton		GB	30	54.02	-2.86	15
+Orissaare		EE	2740	58.56	23.08	208
+Oppenhuizen		NL	1460	53.01	5.69	142
+Ostrovu		RO	1214	45.20	25.90	81
+Osiek		PL	813	52.93	18.81	84
+Őrhalom		HU	2276	48.08	19.41	83
+Oberseifersdorf		DE	522	50.94	14.80	41
+Oxílithos		GR	1929	38.58	24.11	162
+Osík		CZ	1663	49.84	16.28	118
+Ourville-en-Caux		FR	1198	49.73	0.60	69
+Ocuiltzapoyo		MX	422	21.32	-98.73	8
+Oxbow		CA	950	49.23	-102.17	225
+Ojo de Rana		MX	410	20.05	-102.89	8
+Olenyne		UA	1096	51.54	25.31	46
+Ohrazenice		CZ	1573	50.60	15.13	118
+Otradnoe		GE	1863	43.27	40.28	106
+Ommelanderwijk		NL	1007	53.09	6.91	142
+Ostrężnica		PL	379	50.19	19.57	84
+Ozalj		HR	2163	45.61	15.48	163
+Oberpleichfeld		DE	211	49.88	10.09	41
+Oguédoumé		CI	1386	5.38	-3.78	25
+Obermehler		DE	1089	51.27	10.60	41
+Orgueil		FR	574	43.91	1.41	69
+Oleksandrivka		UA	425	46.54	35.49	46
+Olbramovice		CZ	698	48.98	16.40	118
+Obersinn		DE	211	50.21	9.62	41
+Orlea Nouă		RO	1889	43.76	24.36	81
+Orschwihr		FR	921	47.93	7.23	69
+Otisville		US	31	41.47	-74.54	16
+Ospedaletto		IT	713	43.98	12.57	62
+Ospedaletto		IT	969	45.50	10.84	62
+Obrajuelo		MX	195	20.11	-100.85	8
+Otter Lake		CA	172	45.85	-76.43	48
+Orchamps		FR	1289	47.15	5.66	69
+Omitlán de Juárez		MX	972	20.17	-98.65	8
+Ocotal Chico		MX	662	18.26	-94.86	8
+Olcnava		SK	1063	48.93	20.76	199
+Odin		US	112	38.62	-89.05	53
+Odeur		BE	1149	50.71	5.42	131
+Olloniego		ES	935	43.30	-5.82	42
+Otniel		PS	1284	31.44	35.03	135
+Överkalix	OEverkalix	SE	1745	66.33	22.84	94
+Orwell		GB	30	52.14	-0.01	15
+Ormanlı	Ormanli	TR	6	41.39	28.45	2
+Oulins		FR	1364	48.86	1.47	69
+Orsaria		IT	1129	46.04	13.38	62
+Ony-Tabré		CI	918	6.18	-5.96	25
+Oxinam		MX	495	16.86	-92.55	8
+Orășa		RO	1393	46.42	26.74	81
+Ordway		US	419	38.22	-103.76	156
+Old Erowal Bay		AU	51	-35.08	150.65	26
+Overstrand		GB	30	52.92	1.34	15
+Orășeni-Deal		RO	1653	47.68	26.68	81
+Otívar		ES	438	36.82	-3.68	42
+Orizabita		MX	972	20.58	-99.21	8
+Oğuz		TR	1328	37.18	40.95	2
+Ormankadı	Ormankadi	TR	90	40.15	28.45	2
+Ostapie		UA	911	49.55	33.76	46
+Oleksiivka		UA	1858	46.29	32.24	46
+Ol'yavidovo		RU	1017	56.50	37.75	9
+Oberlangkampfen		AT	1407	47.52	12.09	85
+Ornós		GR	1968	37.42	25.32	162
+Oyuklu		TR	165	38.32	40.78	2
+Occoquan		US	636	38.68	-77.26	16
+Overbrook		US	711	38.78	-95.56	53
+Oxford		US	711	37.27	-97.17	53
+Ortaköy	Ortakoey	TR	1400	37.33	43.28	2
+Obernfeld		DE	572	51.55	10.23	41
+Olteni		RO	2342	44.39	25.95	81
+Oniceni		RO	1691	47.32	26.46	81
+Onesse-Laharie		FR	954	44.06	-1.07	69
+Ondes		FR	574	43.78	1.31	69
+Orzignano		IT	748	43.77	10.42	62
+Oldendorf		DE	572	53.16	10.22	41
+Obodnica Donja		BA	431	44.61	18.64	157
+Ostaszewo		PL	597	54.21	18.95	84
+Olstorp		SE	1843	58.82	16.63	94
+Olstorp		SE	492	57.82	12.28	94
+Olveston		GB	30	51.58	-2.58	15
+Oilton		US	440	36.08	-96.58	53
+Orlovskoye		UA	800	45.81	33.97	185
+Ossé		FR	1051	48.06	-1.45	69
+Oltedal		NO	1320	58.83	6.04	127
+Ożarów		PL	470	51.14	18.51	84
+Ou Reang		KH	2912	12.33	107.17	90
+Osiek		PL	597	53.72	18.49	84
+Ólafsvík		IS	740	64.89	-23.71	254
+Ortelle		IT	845	40.03	18.39	62
+Otepa		PF	3392	-18.11	-140.91	298
+Oanțu		RO	1575	46.91	26.20	81
+Ouray		US	419	38.02	-107.67	156
+Oakley		GB	30	51.80	-1.07	15
+Oosteind		NL	1028	51.64	4.90	142
+Oriental de Zapata		MX	972	19.99	-99.03	8
+Ottnang am Hausruck		AT	1103	48.10	13.66	85
+Outrup		DK	1212	55.72	8.34	120
+Olari		RO	1889	44.31	24.21	81
+Ogretin		RO	1214	45.26	26.09	81
+Özbek	OEzbek	TR	1400	37.18	41.69	2
+Okçular		TR	1522	37.74	42.44	2
+Oleșești		RO	1853	45.85	27.10	81
+Orły	Orly	PL	1158	49.87	22.80	84
+Öblarn	OEblarn	AT	864	47.46	13.99	85
+Ono San Pietro		IT	233	46.02	10.33	62
+Ortovero		IT	511	44.05	8.10	62
+Oglianico		IT	366	45.34	7.69	62
+Ossuccio		IT	233	45.97	9.18	62
+Overton		GB	744	52.97	-2.93	15
+Otricoli		IT	1478	42.42	12.48	62
+Ollersdorf im Burgenland		AT	2812	47.18	16.17	85
+Oberdorf im Burgenland		AT	2812	47.22	16.22	85
+Osieck		PL	177	51.97	21.42	84
+Obervogau		AT	864	46.74	15.58	85
+Orocovis		PR	3414	18.23	-66.39	203
+Orsomarso		IT	1209	39.80	15.91	62
+Oratino		IT	2061	41.59	14.59	62
+Olaberria		ES	782	43.03	-2.20	42
+Obryte		PL	177	52.72	21.25	84
+Otoca		PE	1376	-14.49	-74.69	20
+Olmeneta		IT	233	45.24	10.02	62
+Oviglio		IT	366	44.86	8.49	62
+Ort im Innkreis		AT	1103	48.32	13.43	85
+Ortacesus		IT	1333	39.54	9.09	62
+Ohaba		RO	1881	46.07	23.78	81
+Osceola		US	608	38.05	-93.70	53
+Ovindoli		IT	1486	42.14	13.52	62
+Obanos		ES	1119	42.68	-1.78	42
+Österbymo	OEsterbymo	SE	1261	57.82	15.27	94
+Olzai		IT	1333	40.18	9.15	62
+Oberlienz		AT	1407	46.85	12.73	85
+Ølen	Olen	NO	1320	59.60	5.81	127
+Oksa		PL	1178	50.73	20.10	84
+Otero de Herreros		ES	867	40.82	-4.21	42
+Ocamonte		CO	510	6.34	-73.12	21
+Ondores		PE	631	-11.08	-76.15	20
+Ohanes		ES	438	37.04	-2.75	42
+Onano		IT	129	42.69	11.82	62
+Obsza		PL	801	50.32	22.96	84
+Osasio		IT	366	44.87	7.61	62
+Occagno		IT	233	45.93	9.10	62
+Ortignano Raggiolo		IT	748	43.68	11.75	62
+Osceola		US	598	41.18	-97.55	53
+Ovaro		IT	1129	46.48	12.87	62
+Ocros		PE	844	-10.40	-77.40	20
+Oggebbio		IT	366	45.99	8.65	62
+Ocoliş		RO	1881	46.48	23.47	81
+Oshkosh		US	598	41.40	-102.34	156
+Oberloisdorf		AT	2812	47.45	16.51	85
+Ocuviri		PE	1003	-15.11	-70.91	20
+Otelec		RO	991	45.61	20.85	81
+Oniferi		IT	1333	40.27	9.17	62
+Orco Feglino		IT	511	44.22	8.32	62
+Os de Balaguer		ES	181	41.87	0.72	42
+Orio Canavese		IT	366	45.33	7.86	62
+Obârșia de Câmp		RO	1727	44.17	22.98	81
+Obrovac		HR	1844	44.20	15.68	163
+Oinoússes		GR	2371	38.51	26.22	162
+Olari		RO	1214	44.78	26.22	81
+Olombrada		ES	867	41.41	-4.16	42
+Osini		IT	1333	39.82	9.50	62
+Oregon		US	608	39.99	-95.14	53
+Ottenschlag		AT	2045	48.42	15.22	85
+Ocobamba		PE	1795	-13.48	-73.56	20
+Osmate		IT	233	45.79	8.66	62
+Onore		IT	233	45.89	10.01	62
+Ojrzeń		PL	177	52.77	20.54	84
+Olevano di Lomellina		IT	233	45.21	8.72	62
+Orino		IT	233	45.88	8.72	62
+Ou Chum		KH	2565	13.80	106.99	90
+Onifai		IT	1333	40.41	9.65	62
+Oprisavci		HR	2121	45.15	18.22	163
+Oneta		IT	233	45.87	9.82	62
+Olaya		CO	146	6.63	-75.81	21
+Olcenengo		IT	366	45.36	8.31	62
+Otrić-Seoci		HR	2391	43.16	17.45	163
+Ospedaletto		IT	1476	46.04	11.55	62
+Osa de la Vega		ES	1238	39.66	-2.76	42
+Osiek Jasielski		PL	1158	49.64	21.49	84
+Orta San Giulio		IT	366	45.80	8.41	62
+Os		NO	2359	62.50	11.22	127
+Oberndorf bei Schwanenstadt		AT	1103	48.06	13.76	85
+Onida		US	1244	44.71	-100.06	53
+Otterburn		GB	30	55.23	-2.18	15
+Oberhaag		AT	864	46.69	15.33	85
+Oberwang		AT	1103	47.87	13.43	85
+Osasco		IT	366	44.85	7.34	62
+Obervellach		AT	1588	46.94	13.20	85
+Olius		ES	181	42.01	1.56	42
+Opinogóra Górna		PL	177	52.91	20.72	84
+Osiek Mały	Osiek Maly	PL	551	52.28	18.60	84
+Oyolo		PE	1376	-15.18	-73.19	20
+Orria		IT	343	40.30	15.17	62
+Oberzeiring		AT	864	47.25	14.48	85
+Ontiñena		ES	437	41.68	0.09	42
+Omia		PE	134	-6.47	-77.40	20
+Ojós		ES	613	38.15	-1.34	42
+Ottringham		GB	30	53.70	-0.08	15
+Ossimo Superiore		IT	233	45.95	10.23	62
+Ocros		PE	1376	-13.39	-73.92	20
+Oristà		ES	181	41.93	2.07	42
+Orihuela del Tremedal		ES	437	40.55	-1.65	42
+Ottati		IT	343	40.46	15.32	62
+Ostrowite		PL	551	52.38	18.04	84
+Oencia		ES	867	42.55	-6.97	42
+Oberaich		AT	864	47.40	15.22	85
+Orleton		GB	30	52.30	-2.75	15
+Ocaña		PE	1376	-14.40	-74.82	20
+Osteno		IT	233	46.01	9.08	62
+Oppeid		NO	2289	68.09	15.61	127
+Otterthal		AT	2045	47.62	15.93	85
+Oma		PA	3195	8.35	-81.80	207
+Ojos Negros		ES	437	40.74	-1.50	42
+Olanu		RO	1628	44.87	24.30	81
+Okunevka		UA	800	45.37	32.76	185
+Obrazów		PL	1178	50.69	21.65	84
+Øksfjord	Oksfjord	NO	2681	70.24	22.35	127
+Olivadi		IT	1209	38.73	16.42	62
+Olivares de Júcar		ES	1238	39.76	-2.36	42
+Otos		ES	376	38.85	-0.44	42
+Oltre Il Colle		IT	233	45.89	9.77	62
+Osteno-Claino		IT	233	46.00	9.09	62
+Olto		PE	134	-6.10	-77.96	20
+Oberweg		AT	864	47.15	14.63	85
+Oliete		ES	437	41.00	-0.67	42
+Oliveto Lucano		IT	1918	40.54	16.19	62
+Odobești		RO	1393	46.68	27.15	81
+Ortigosa del Monte		ES	867	40.84	-4.18	42
+Ofena		IT	1486	42.33	13.76	62
+Obertilliach		AT	1407	46.71	12.61	85
+Ottiglio		IT	366	45.05	8.34	62
+Oxamarca		PE	1144	-7.04	-78.07	20
+Olszanka		PL	1436	50.80	17.48	84
+Oberdorf am Hochegg		AT	864	46.98	15.72	85
+Olszówka		PL	551	52.19	18.86	84
+Omignano		IT	343	40.25	15.08	62
+Oberwölz Stadt	Oberwoelz Stadt	AT	864	47.20	14.28	85
+Ohaba Lungă		RO	991	45.91	21.99	81
+Oricola		IT	1486	42.05	13.04	62
+Orciano Pisano		IT	748	43.49	10.51	62
+Ottenthal		AT	2045	48.76	16.58	85
+Oquitoa		MX	382	30.74	-111.73	149
+Oklaj		HR	2331	43.96	16.08	163
+Opatowiec		PL	1178	50.24	20.72	84
+Orvinio		IT	129	42.13	12.94	62
+Onanì		IT	1333	40.49	9.44	62
+Olmo al Brembo		IT	233	45.97	9.65	62
+Ocón		ES	1220	42.30	-2.24	42
+Omacha		PE	661	-14.07	-71.74	20
+Olá		PA	2646	8.42	-80.65	207
+Obernberg am Brenner		AT	1407	47.02	11.42	85
+Olmillos de Castro		ES	867	41.73	-5.97	42
+Oepping		AT	1103	48.60	13.95	85
+Onavas		MX	382	28.46	-109.53	149
+Oberdrauburg		AT	1588	46.74	12.97	85
+Opodepe		MX	382	29.93	-110.63	149
+Olia Speciosa		IT	1333	39.28	9.53	62
+Ordis		ES	181	42.22	2.91	42
+Oicatá		CO	1241	5.60	-73.31	21
+Oseja de Sajambre		ES	867	43.14	-5.04	42
+Olivares de Duero		ES	867	41.64	-4.37	42
+Olderdalen		NO	2161	69.60	20.53	127
+Òrrius		ES	181	41.55	2.35	42
+Ollauri		ES	1220	42.54	-2.83	42
+Opi		IT	1486	41.78	13.83	62
+Ortezzano		IT	1655	43.03	13.61	62
+Olmos de Ojeda		ES	867	42.72	-4.42	42
+Osiglia		IT	511	44.28	8.20	62
+Oporów		PL	470	52.26	19.56	84
+Oberrettenbach		AT	864	47.15	15.80	85
+Ostrówek		PL	801	51.58	22.61	84
+Odalengo Piccolo		IT	366	45.07	8.21	62
+Orea		ES	1238	40.56	-1.73	42
+Oliva de Plasencia		ES	1326	40.11	-6.09	42
+Odón		ES	437	40.88	-1.57	42
+Ofu		AS	3425	-14.17	-169.68	330
+Omas		PE	1202	-12.52	-76.28	20
+Olba		ES	437	40.13	-0.62	42
+Olivetta San Michele		IT	511	43.88	7.52	62
+Ongoy		PE	1795	-13.40	-73.67	20
+Orsara Bormida		IT	366	44.69	8.56	62
+Otero		ES	1238	40.00	-4.52	42
+Onzo		IT	511	44.07	8.05	62
+Osidda		IT	1333	40.52	9.22	62
+Oldenico		IT	366	45.40	8.38	62
+Ossó de Sió		ES	181	41.75	1.16	42
+Otero de Bodas		ES	867	41.94	-6.15	42
+Ojacastro		ES	1220	42.35	-3.00	42
+Olmeda del Rey		ES	1238	39.80	-2.08	42
+Oppenberg		AT	864	47.48	14.27	85
+Olóriz		ES	1119	42.64	-1.61	42
+Ocoyo		PE	2056	-14.01	-75.02	20
+Ottone		IT	713	44.62	9.33	62
+Olmos de Esgueva		ES	867	41.69	-4.52	42
+Ornica		IT	233	45.99	9.58	62
+Ortona dei Marsi		IT	1486	42.00	13.73	62
+Orpí		ES	181	41.52	1.58	42
+Ospitale di Cadore		IT	969	46.33	12.32	62
+Ossana		IT	1476	46.31	10.74	62
+Ottenschlag im Mühlkreis	Ottenschlag im Muehlkreis	AT	1103	48.47	14.38	85
+Oltressenda Alta		IT	233	45.92	9.94	62
+Oberhofen am Irrsee		AT	1103	47.95	13.30	85
+Olmedillo de Roa		ES	867	41.78	-3.93	42
+Orrios		ES	437	40.59	-0.99	42
+Ocobamba		PE	661	-12.87	-72.45	20
+Orendain		ES	782	43.08	-2.11	42
+Ocoruro		PE	661	-15.05	-71.13	20
+Oberstorcha		AT	864	46.97	15.80	85
+Olula de Castro		ES	438	37.17	-2.47	42
+Olmedilla de Alarcón		ES	1238	39.62	-2.10	42
+Olmedo de Camaces		ES	867	40.88	-6.62	42
+Orera		ES	437	41.30	-1.48	42
+Olocau del Rey		ES	376	40.64	-0.34	42
+Olvés		ES	437	41.24	-1.65	42
+Oitz		ES	1119	43.12	-1.68	42
+Osterwitz		AT	864	46.86	15.09	85
+Osteria dei Cacciatori-Stella		IT	511	44.43	8.47	62
+Oria Arriba		PA	2878	7.51	-80.21	207
+Ossiach		AT	1588	46.67	13.98	85
+Olmeda de Cobeta		ES	1238	40.86	-2.18	42
+Oberkurzheim		AT	864	47.23	14.58	85
+Oncala		ES	867	41.97	-2.31	42
+Ortigosa de Pestaño		ES	867	41.09	-4.40	42
+Olleros		PE	134	-6.05	-77.65	20
+Orés		ES	437	42.28	-1.00	42
+Orbita		ES	867	41.00	-4.65	42
+Orero		IT	511	44.41	9.27	62
+Öğdem	OEgdem	TR	2408	40.92	41.64	2
+Olivola		IT	366	45.04	8.37	62
+Ortacalar		TR	2408	41.28	41.38	2
+Osilnica		SI	3571	45.53	14.70	224
+Orísoain		ES	1119	42.60	-1.60	42
+Osornillo		ES	867	42.37	-4.29	42
+Oyace		IT	2262	45.85	7.38	62
+Olmos de Peñafiel		ES	867	41.57	-4.04	42
+Ostana		IT	366	44.69	7.19	62
+Ochánduri		ES	1220	42.53	-3.00	42
+Oquillas		ES	867	41.83	-3.71	42
+Oprtalj		HR	2015	45.38	13.83	163
+Olivet		US	1244	43.24	-97.68	53
+Oco		ES	1119	42.64	-2.16	42
+Orle		HR	2346	45.68	16.23	163
+Obón		ES	437	40.90	-0.72	42
+Oğuzköy	Oguzkoey	TR	1323	39.52	38.84	2
+Ollomont		IT	2262	45.85	7.31	62
+Ojos-Albos		ES	867	40.71	-4.52	42
+Orbara		ES	1119	42.97	-1.24	42
+Oseja		ES	437	41.60	-1.70	42
+Oronz		ES	1119	42.87	-1.10	42
+Olejua		ES	1119	42.62	-2.14	42
+Odalengo Grande		IT	366	45.11	8.17	62
+Olmeda de la Cuesta		ES	1238	40.31	-2.48	42
+Olea de Boedo		ES	867	42.61	-4.45	42
+Olmillos de Muñó		ES	867	42.20	-3.94	42
+Orišje		HR	2163	45.40	15.29	163
+Orcajo		ES	437	41.11	-1.49	42
+Ocentejo		ES	1238	40.77	-2.40	42
+Olmedilla de Eliz		ES	1238	40.30	-2.42	42
+Oncino		IT	366	44.68	7.19	62
+Oliva Gessi		IT	233	45.01	9.17	62
+Olmo Gentile		IT	366	44.59	8.25	62
+Olonkinbyen		SJ	3581	70.92	-8.72	367
+Omanjska		BA	431	44.70	17.96	157
+Ōmnah		AF	2710	32.90	68.80	33
+Ōbêh		AF	516	34.37	63.18	33
+Ōkak		AF	1369	33.90	67.96	33
+Ostreni i Math		AL	2392	41.43	20.46	202
+Orosh		AL	2576	41.83	20.08	202
+Orenjë		AL	1585	41.28	20.21	202
+Odrie		AL	2458	40.13	20.17	202
+Otchindjau		AO	1472	-16.50	13.92	51
+Ombala yo Mungu		AO	1472	-17.08	15.13	51
+Oncócua		AO	1472	-16.66	13.42	51
+Olivos		AR	506	-34.51	-58.48	47
+Olta		AR	1220	-30.63	-66.27	240
+Opponitz		AT	2045	47.88	14.82	85
+Oštra Luka		BA	1082	44.86	16.66	157
+Osmaci		BA	1082	44.40	18.92	157
+Oursi		BF	1910	14.68	-0.46	57
+Ourgou-Manéga		BF	2257	12.78	-1.51	57
+Onça		BR	109	-19.73	-44.81	7
+Ostermundigen		CH	1469	46.96	7.49	204
+Orny		CH	1382	46.67	6.53	204
+Oberhof		CH	2509	47.45	8.00	204
+Oberkulm		CH	2509	47.30	8.12	204
+Oberhünigen	Oberhuenigen	CH	1469	46.88	7.66	204
+Osterode am Harz		DE	572	51.73	10.25	41
+Oyacachi		EC	2623	-0.21	-78.09	49
+Olmedo		EC	923	-3.93	-79.65	49
+Olmedo		EC	827	-1.40	-80.21	49
+Oia		ES	878	42.00	-8.87	42
+Oteiza		ES	1119	42.62	-1.95	42
+Ortigosa		ES	1220	42.18	-2.71	42
+Ormaiztegi	Ormaiztegui	ES	782	43.04	-2.26	42
+Orís		ES	181	42.06	2.22	42
+Orexa	Oreja	ES	782	43.09	-2.01	42
+Olvan		ES	181	42.07	1.90	42
+Otxandio		ES	782	43.03	-2.65	42
+Onoun		FM	2708	8.57	149.69	325
+Onou		FM	2708	8.80	150.29	325
+Oneop		FM	2708	5.51	153.71	325
+Orgreave		GB	30	53.38	-1.37	15
+Odell		GB	30	52.21	-0.59	15
+Ocle Pychard		GB	30	52.12	-2.60	15
+Oakmere		GB	30	53.22	-2.64	15
+Ovington		GB	30	54.53	-1.80	15
+Odumase Krobo		GH	1321	6.53	-0.82	56
+Olintepeque		GT	1213	14.89	-91.51	133
+Oransbari		ID	1408	-1.34	134.26	205
+Ondong Siau		ID	626	2.75	125.36	99
+Obano		ID	1358	-3.93	136.23	205
+Ogotua		ID	723	0.96	120.26	99
+Olafulihaa		ID	611	-10.63	123.23	99
+Oelamasi		ID	611	-10.06	123.88	99
+Oekabiti		ID	611	-10.22	123.83	99
+Onolimbu		ID	118	0.99	97.50	17
+Olehsari		ID	94	-8.22	114.32	17
+Onan Ganjang Satu		ID	118	2.16	98.63	17
+Oganlima		ID	295	-4.87	104.70	17
+Oebobo		ID	611	-10.17	123.60	99
+Oekamusa		ID	611	-9.87	124.31	99
+Oeekam		ID	611	-9.71	124.59	99
+Oinlasi		ID	611	-9.85	124.57	99
+Oksibil		ID	1857	-4.90	140.63	205
+Onimsari		ID	1408	-2.87	132.99	205
+Onchan		IM	3608	54.17	-4.45	304
+Ōuda		JP	747	34.47	135.93	12
+Oda		JP	1133	35.20	132.50	12
+Ōsaka-sayama		JP	106	34.50	135.55	12
+Ormosh		KG	2284	39.95	71.26	139
+Odongk		KH	2303	11.68	104.70	90
+Ou Chrov		KH	1596	13.64	102.58	90
+Ou Ya Dav		KH	2565	13.67	107.35	90
+Ocheon		KR	590	35.97	129.41	11
+Onam		KR	262	37.70	127.21	11
+Oeseo		KR	919	34.91	127.28	11
+Okgok		KR	919	34.99	127.70	11
+Ongnyong		KR	919	35.02	127.62	11
+Oktyabr’skoye	Oktyabr'skoye	KZ	1115	52.11	65.68	235
+Obaghan		KZ	1115	53.08	64.30	235
+Ourtzagh		MA	276	34.53	-4.97	40
+Oulad Daoud		MA	276	34.40	-4.69	40
+Ouijjane		MA	430	29.63	-9.54	40
+Ouaoula		MA	1104	31.87	-6.75	40
+Oygon		MN	2645	48.99	96.54	296
+Övögdiy		MN	2645	48.64	97.62	296
+Orgil		MN	2197	48.59	99.35	146
+Övt		MN	2360	46.82	102.25	146
+Ovoot		MN	2589	45.30	113.85	146
+Orhontuul		MN	2478	48.95	104.98	146
+Örgön		MN	2333	44.74	100.39	146
+Orgil		MN	2627	48.45	105.32	146
+Onon		MN	2479	48.62	110.60	146
+Ongon		MN	2360	46.98	103.78	146
+Ongi		MN	2360	46.47	102.28	146
+Ongi		MN	2757	45.45	103.90	146
+Öndörhoshuu	OEndoerhoshuu	MN	2124	48.00	113.93	146
+Öldziyt		MN	2506	48.53	101.37	146
+Öldziyt		MN	2547	44.68	109.02	146
+Ögöömör		MN	2431	43.78	104.48	146
+Otaéz		MX	570	24.70	-106.00	123
+Ozoro		NG	342	5.55	6.23	3
+Oye-Ekiti		NG	653	7.80	5.33	3
+Owu-Isin		NG	297	8.28	5.02	3
+Owa-Oyibu		NG	342	6.18	6.20	3
+Otuocha		NG	200	6.34	6.85	3
+Otun-Ekiti		NG	653	7.99	5.12	3
+Otu-Jeremi		NG	342	5.44	5.88	3
+Otor-Udu		NG	342	5.45	5.87	3
+Otu		NG	82	8.21	3.41	3
+Osu		NG	468	7.59	4.62	3
+Oron		NG	652	4.82	8.24	3
+Oporoma		NG	537	4.81	6.08	3
+Opobo		NG	141	4.51	7.54	3
+Onyedega		NG	603	6.88	6.68	3
+Oleh		NG	342	5.46	6.21	3
+Okpoga		NG	722	7.04	7.81	3
+Okwe		NG	543	5.78	7.22	3
+Okpoma		NG	547	6.60	8.64	3
+Okpo		NG	603	7.22	7.56	3
+Okoroete		NG	652	4.54	7.75	3
+Okopedi		NG	652	4.85	8.13	3
+Oko Ita		NG	652	5.19	7.90	3
+Oke-Oyi		NG	297	8.58	4.72	3
+Okehi		NG	141	5.14	7.14	3
+Oke-Agbe		NG	418	7.64	5.76	3
+Okada		NG	171	6.73	5.39	3
+Oka		NG	418	7.46	5.80	3
+Oju		NG	722	6.85	8.42	3
+Ojoto		NG	200	6.06	6.86	3
+Oji River		NG	331	6.26	7.27	3
+Oguma		NG	603	7.90	7.06	3
+Ogu		NG	141	4.72	7.20	3
+Ogidi		NG	200	6.15	6.86	3
+Ogbere		NG	416	6.74	4.16	3
+Ogbede		NG	331	6.67	7.37	3
+Odukpani		NG	547	5.13	8.34	3
+Odot		NG	652	4.83	8.04	3
+Odoro Ikpe		NG	652	5.36	7.75	3
+Odogbolu		NG	416	6.84	3.76	3
+Odo-Ere		NG	603	8.25	5.55	3
+Odeda		NG	416	7.23	3.52	3
+Ode-Ekiti		NG	653	7.65	5.55	3
+Obollo-Afor		NG	331	6.92	7.52	3
+Obi		NG	1441	8.37	8.77	3
+Obarike-Ito		NG	722	7.02	8.32	3
+Ode-Irele		NG	418	6.49	4.87	3
+Obagaji		NG	722	7.89	7.91	3
+Ojota		NG	7	6.58	3.39	3
+Obangede		NG	603	7.62	6.20	3
+Oghara		NG	342	5.94	5.67	3
+Onueke		NG	1399	6.16	8.04	3
+Okuku		NG	468	8.02	4.67	3
+Obiozara		NG	1399	6.05	7.77	3
+Onuebonyi Echara		NG	1399	6.10	8.15	3
+Oke-Ikpe		NG	280	4.91	7.32	3
+Osisioma		NG	280	5.16	7.32	3
+Omoba		NG	280	5.24	7.41	3
+Okpuala-Ngwa		NG	280	5.36	7.39	3
+Osøyro	Osoyro	NO	876	60.18	5.46	127
+Orellana		PE	734	-6.90	-75.17	20
+Olleros		PE	844	-9.67	-77.47	20
+Obas		PE	1163	-9.80	-76.67	20
+Orurillo		PE	1003	-14.73	-70.51	20
+Oropesa		PE	1795	-14.26	-72.56	20
+Omate		PE	1815	-16.68	-70.98	20
+Ollachea		PE	1003	-13.79	-70.47	20
+Ocucaje		PE	904	-14.35	-75.67	20
+Ocongate		PE	661	-13.63	-71.39	20
+Ocoña		PE	275	-16.43	-73.11	20
+Oronccoy		PE	1376	-13.38	-73.44	20
+Ourique		PT	2274	37.65	-8.23	190
+Oliveira de Frades		PT	1569	40.73	-8.17	190
+Obârşia-Cloşani		RO	1727	45.02	22.68	81
+Obârşia		RO	1889	43.88	24.33	81
+Onesti		RO	1393	46.25	26.75	81
+Odžaci		RS	1098	45.51	19.26	111
+Ozinki		RU	368	51.20	49.73	145
+Ol’khovka	Ol'khovka	RU	316	49.86	44.56	132
+Oktyabr’skoye	Oktyabr'skoye	RU	523	52.35	55.50	97
+Oktyabr’skiy	Oktyabr'skiy	RU	316	47.97	43.65	132
+Orekhovo-Borisovo Yuzhnoye		RU	19	55.63	37.73	9
+Ozërsk		RU	269	55.76	60.71	97
+Oktyabr’skoye	Oktyabr'skoye	RU	868	62.46	66.03	97
+Oktyabr’skoye	Oktyabr'skoye	RU	269	54.41	62.73	97
+Obikiik		TJ	1102	38.16	68.67	160
+Özpınar	OEzpinar	TR	1522	38.00	42.24	2
+Özonak	OEzonak	TR	1760	38.81	34.84	2
+Ovakışla	Ovakisla	TR	1783	38.82	42.32	2
+Ovakent		TR	99	38.11	28.02	2
+Ovacık	Ovacik	TR	641	37.51	38.78	2
+Ovabağ		TR	165	37.71	39.99	2
+Osmanpaşa		TR	1667	39.62	34.96	2
+Osmancalı	Osmancali	TR	1013	38.76	27.25	2
+Ortaköy	Ortakoey	TR	959	39.42	36.23	2
+Ortaklar		TR	1273	37.89	27.50	2
+Ortyakent Yahşi		TR	1632	37.05	27.35	2
+Örenşehir	OErensehir	TR	222	39.00	36.65	2
+Örencik	OErencik	TR	1199	39.26	29.54	2
+Ören	OEren	TR	1632	37.04	27.97	2
+Ömerköy	OEmerkoey	TR	1023	39.83	28.07	2
+Oğuz		TR	638	37.81	41.37	2
+Obruk		TR	226	38.18	33.18	2
+Özvatan	OEzvatan	TR	222	39.11	35.70	2
+Ovacık	Ovacik	TR	401	40.20	41.00	2
+Ovacuma		TR	1455	41.45	32.75	2
+Ovacık	Ovacik	TR	1455	41.08	32.92	2
+Ortaköy	Ortakoey	TR	2408	41.25	41.98	2
+Ortakent		TR	959	40.39	38.01	2
+Ortaköy	Ortakoey	TR	941	40.27	35.25	2
+Ormanlı	Ormanli	TR	1581	41.16	31.61	2
+Oğuzlar		TR	941	40.75	34.70	2
+Ondokuzmayıs	Ondokuzmayis	TR	715	41.50	36.07	2
+Ortaköy	Ortakoey	TR	893	40.97	30.68	2
+Ovacık	Ovacik	TR	550	36.17	33.56	2
+Osmangazi		TR	90	40.20	29.06	2
+Odunpazarı	Odunpazari	TR	337	39.77	30.54	2
+Ovadne		UA	1096	50.93	24.39	46
+Ostrozhets		UA	1014	50.67	25.54	46
+Orynyn		UA	922	48.76	26.40	46
+Olesha		UA	1022	48.83	25.14	46
+Oyam		UG	995	2.23	32.38	86
+Otuke		UG	995	2.50	33.50	86
+Oqmang‘it	Oqmang`it	UZ	808	42.60	59.53	178
+Oqtosh Shahri		UZ	502	39.93	65.93	178
+Oltinko‘l	Oltinko`l	UZ	408	40.80	72.17	74
+Oxunboboyev		UZ	408	40.72	72.64	74
+Oqoltin		UZ	408	40.75	71.70	74
+Ortiz		VE	1254	9.62	-67.29	45
+Onoto		VE	380	9.60	-65.19	45
+Ocumare de la Costa		VE	620	10.46	-67.77	45

@@ -1,0 +1,549 @@
+Xi’an	Xi'an	CN	12	34.26	108.93	0
+Xiamen		CN	65	24.48	118.08	0
+Xining		CN	119	36.63	101.76	0
+Xinyang		CN	44	32.12	114.07	0
+Xiangyang		CN	10	32.04	112.14	0
+Xuchang		CN	44	34.03	113.86	0
+Xuzhou		CN	28	34.20	117.28	0
+Xuhui		CN	0	31.20	121.45	0
+Xinxiang		CN	44	35.19	113.80	0
+Xianyang		CN	12	34.34	108.70	0
+Xinyi		CN	4	22.37	110.95	0
+Xiangtan		CN	91	27.85	112.90	0
+Xiaogan		CN	10	30.93	113.92	0
+Xinyu		CN	126	27.80	114.93	0
+Xingtai		CN	49	37.06	114.49	0
+Xuancheng		CN	25	30.95	118.76	0
+Xinmin		CN	29	41.99	122.83	0
+Xinzhou		CN	55	38.41	112.73	0
+Xianning		CN	10	29.84	114.32	0
+Xichang		CN	2	27.90	102.26	0
+Xochimilco		MX	15	19.25	-99.10	8
+Xalapa de Enríquez		MX	662	19.53	-96.92	8
+Xico		MX	188	19.28	-98.94	8
+Xuanhua		CN	49	40.61	115.06	0
+Xilinhot		CN	84	43.94	116.07	0
+Xingyi		CN	66	25.10	104.91	0
+Xinyi		CN	28	34.38	118.35	0
+Xiuying		CN	96	20.00	110.29	0
+Xinyuan		CN	74	43.43	83.25	0
+Xingning		CN	4	24.15	115.72	0
+Xuân Lộc		VN	251	10.93	107.23	4
+Xiulin		CN	10	29.72	112.40	0
+Xiantao		CN	10	30.37	113.44	0
+Xiangxiang		CN	91	27.73	112.53	0
+Xintai		CN	27	35.90	117.75	0
+Xilin Hot		CN	84	43.97	116.03	0
+Xizhi		TW	75	25.07	121.66	19
+Xindi		CN	10	29.82	113.47	0
+Xinqiao		CN	0	31.07	121.31	0
+Xai-Xai		MZ	1312	-25.05	33.64	113
+Xinji		CN	49	37.93	115.22	0
+Xiayang		CN	0	31.15	121.12	0
+Xiazhen		CN	27	34.80	117.11	0
+Xiangcheng		CN	48	25.47	100.56	0
+Xunchang		CN	2	28.45	104.71	0
+Xiva		UZ	1349	41.39	60.36	178
+Xigang		CN	40	38.55	106.35	0
+Xuyong		CN	2	28.17	105.43	0
+Xinghua		CN	28	32.94	119.83	0
+Xincheng		CN	74	41.71	82.93	0
+Xinzhai		CN	27	36.40	118.62	0
+Xixiang		CN	12	32.99	107.76	0
+Xinle		CN	49	38.35	114.69	0
+Xingcheng		CN	29	40.62	120.72	0
+Xinshi		CN	10	31.05	113.14	0
+Xishan		CN	91	27.67	113.50	0
+Xinxing		CN	71	34.78	105.32	0
+Xiaoshan		CN	16	30.17	120.26	0
+Xingguo		CN	71	34.86	105.67	0
+Ximeicun		CN	65	24.99	118.39	0
+Xingren		CN	66	25.43	105.23	0
+Xihe		CN	10	31.69	113.47	0
+Xiazhuang		CN	27	36.45	119.84	0
+Xujiang		CN	126	26.84	116.32	0
+Xiannü	Xiannue	CN	28	32.43	119.56	0
+Xucheng		CN	4	20.33	110.17	0
+Xindian		CN	27	36.80	118.29	0
+Xiugu		CN	126	27.91	116.78	0
+Xichang		CN	47	21.63	108.95	0
+Xigazê		CN	359	29.25	88.88	0
+Xiongzhou		CN	4	25.12	114.30	0
+Xinzhou		CN	10	30.87	114.80	0
+Xixiang		CN	4	22.59	113.89	0
+Xinying		TW	35	23.31	120.31	19
+Xianshuigu		CN	9	38.98	117.38	0
+Xinzhi		CN	55	36.50	111.70	0
+Xiuyan		CN	29	40.29	123.27	0
+Xinhe		CN	27	36.92	119.59	0
+Xininglu		CN	74	44.34	84.90	0
+Xuantan		CN	2	29.21	105.57	0
+Xiaoshi		CN	29	41.30	124.12	0
+Xunyang		CN	12	32.82	109.37	0
+Xo‘jayli Shahri	Xo'jayli Shahri	UZ	808	42.41	59.45	178
+Xaçmaz		AZ	1838	41.46	48.81	61
+Xinzhou		CN	96	19.71	109.31	0
+Xiaolingwei		CN	28	32.03	118.85	0
+Xiangcheng		CN	44	33.85	113.49	0
+Xiazhuang		CN	27	34.92	118.64	0
+Xiangzhou		CN	27	36.16	119.42	0
+Xinye		CN	44	32.53	112.37	0
+Xianju		CN	16	28.85	120.73	0
+Xifeng		CN	29	42.74	124.72	0
+Xiema		CN	1	29.77	106.37	0
+Xixiang		CN	44	35.16	112.86	0
+Xiaoweizhai		CN	66	26.19	107.51	0
+Xinglongshan		CN	50	43.96	125.47	0
+Xam Nua		LA	1959	20.42	104.05	147
+Xuzhuang		CN	28	34.30	117.46	0
+Xinqing		CN	22	48.29	129.52	0
+Xihu		TW	35	23.96	120.48	19
+Xiazhuang		CN	48	25.40	100.83	0
+Xingqiao		CN	16	30.40	120.25	0
+Xanxerê		BR	449	-26.88	-52.40	7
+Xinglou		CN	28	34.57	117.83	0
+Xebat		IQ	191	36.28	43.67	23
+Xinhe		CN	28	34.19	117.99	0
+Xianfeng		CN	1	29.21	106.30	0
+Xánthi		GR	1997	41.13	24.89	162
+Xinguara		BR	213	-7.10	-49.94	96
+Xique-Xique		BR	110	-10.82	-42.73	52
+Xindian		CN	28	34.14	118.34	0
+Xonobod		UZ	408	40.80	72.97	74
+Xinglong		CN	1	30.66	109.45	0
+Xunsi		CN	2	28.10	104.56	0
+Xili		CN	4	22.59	113.95	0
+Xicotepec de Juárez		MX	179	20.28	-97.96	8
+Xilinji		CN	22	52.99	123.24	0
+Xihu		CN	1	29.10	106.40	0
+Xinxing		CN	27	36.05	119.54	0
+Xiluo		TW	35	23.80	120.46	19
+Xianlong		CN	1	29.15	105.78	0
+Xalisco		MX	805	21.44	-104.90	150
+Xã Long Hải		VN	8	10.39	107.24	4
+Xangongo		AO	1472	-16.74	14.97	51
+Xinmiao		CN	1	29.66	107.05	0
+Xintian		CN	1	30.70	108.40	0
+Xiongjia		CN	1	30.90	108.43	0
+Xiasi		CN	2	32.29	105.51	0
+Xóm Mỹ Xuân		VN	8	10.62	107.07	4
+Xaxim		BR	449	-26.96	-52.53	7
+Xiagezhuang		CN	27	36.69	120.43	0
+Xingyi		CN	1	29.96	107.82	0
+Xingang		TW	35	23.56	120.35	19
+Xirivella		ES	376	39.47	-0.43	42
+Xihu		CN	27	35.45	119.24	0
+Xichuan		CN	71	35.03	106.06	0
+Xàtiva		ES	376	38.99	-0.52	42
+Xindian		CN	48	25.28	101.56	0
+Xizhou		TW	35	24.28	120.69	19
+Xinmin		CN	1	30.40	107.39	0
+Xinsheng		CN	1	30.84	107.72	0
+Xiaodu		CN	1	29.96	105.89	0
+Xiaomian		CN	1	30.12	106.53	0
+Xialu		CN	1	29.94	108.08	0
+Xenia		US	340	39.68	-83.93	16
+Xituo		CN	1	30.41	108.22	0
+Xiasi		CN	66	26.52	107.78	0
+Xuân Mai		VN	34	20.90	105.58	4
+Xianglong		CN	1	30.26	106.58	0
+Xiyu		CN	71	34.05	105.30	0
+Xingdaohu		CN	47	21.71	109.13	0
+Xingfeng		CN	71	34.86	105.84	0
+Xilembene		MZ	1312	-24.69	33.26	113
+Xinlin		CN	22	51.67	124.40	0
+Xiaying		CN	27	37.04	119.48	0
+Xiejiawan		CN	71	34.81	105.17	0
+Xinmin		CN	1	30.90	109.47	0
+Xanten		DE	312	51.66	6.45	41
+Xinshi		CN	1	29.96	107.10	0
+Xoxocotla		MX	797	18.69	-99.25	8
+Xinyingpan		CN	48	27.17	100.92	0
+Xonacatlán		MX	188	19.40	-99.53	8
+Xincheng		CN	71	34.67	103.59	0
+Xinglong		CN	1	29.17	107.01	0
+Xinglong		CN	1	29.89	106.71	0
+Xo‘jaobod	Xo'jaobod	UZ	408	40.67	72.56	74
+Xinglong		CN	71	34.04	105.34	0
+Xambabazar		CN	74	36.89	81.51	36
+Xitole		GW	2300	11.73	-14.82	198
+Xochitepec		MX	797	18.78	-99.23	8
+Xico		MX	662	19.42	-97.01	8
+Xintian		CN	1	29.20	108.27	0
+Xapuri		BR	679	-10.65	-68.50	201
+Xiaochuan		CN	71	33.68	105.56	0
+Xiaba		CN	1	29.12	106.51	0
+Xiulin		TW	35	24.12	121.63	19
+Xiangshui		CN	1	30.66	108.19	0
+Xigaoshan		CN	71	33.73	105.39	0
+Xangri-lá		BR	215	-29.80	-50.04	7
+Xiaojia		CN	1	30.29	106.47	0
+Xinhua		CN	48	24.75	98.48	0
+Xiaochangshan		CN	29	39.24	122.72	0
+Xinsheng		CN	1	29.96	105.75	0
+Xiping		CN	71	34.61	105.11	0
+Xalatlaco		MX	188	19.18	-99.41	8
+Xiabao		CN	1	31.57	109.52	0
+Xuelin		CN	48	23.02	99.56	0
+Xiuqi		CN	1	31.88	108.78	0
+Xinsheng		CN	1	29.10	106.63	0
+Xiannüshan	Xiannueshan	CN	1	29.42	107.76	0
+Xudat		AZ	1838	41.63	48.68	61
+Xujia		CN	1	31.64	109.67	0
+Xikhusese		ZA	739	-24.60	31.13	14
+Xihai		CN	119	36.88	100.96	0
+Xikou		CN	1	28.60	108.92	0
+Xihe		CN	1	29.57	105.92	0
+Xuddur		SO	2746	4.12	43.89	55
+Xhafzotaj		AL	1166	41.34	19.55	202
+Xicohtzinco		MX	1687	19.17	-98.23	8
+Xexéu		BR	186	-8.80	-35.63	87
+Xinglong		CN	1	29.26	109.04	0
+Xinavane		MZ	274	-25.16	32.80	113
+Xambioá		BR	855	-6.41	-48.54	220
+Xuân Trùng		VN	687	21.06	105.28	4
+Xumingsi		CN	1	30.16	107.58	0
+Xinzhai		CN	71	33.64	104.68	0
+Xiaohe		CN	1	28.66	108.64	0
+Xincheng		CN	71	34.86	106.22	0
+Xinghua		CN	71	34.08	104.58	0
+Xaloztoc		MX	1687	19.41	-98.05	8
+Xinzo de Limia		ES	878	42.06	-7.72	42
+Xuyên Mộc		VN	8	10.57	107.42	4
+Xã Bình Giả		VN	8	10.65	107.27	4
+Xicoténcatl		MX	508	23.00	-98.94	123
+Xiaoxi		CN	1	28.38	108.91	0
+Xiaozhou		CN	1	30.91	108.51	0
+Xaltepec		MX	179	18.88	-97.61	8
+Xiabaishi		CN	65	26.82	119.68	0
+Xindian		CN	65	24.61	118.24	0
+Xeldem		IN	1578	15.25	74.08	6
+Xuân Lộc		VN	949	18.42	105.76	18
+Xianyi		CN	1	31.69	108.65	0
+Xinwucun		CN	4	22.57	113.97	0
+Xiaoliang		CN	71	33.76	105.09	0
+Xocotla		MX	662	19.01	-97.10	8
+Xihai Town		CN	119	36.95	100.90	0
+Xinhua		CN	1	29.32	108.60	0
+Xaltianguis		MX	455	17.10	-99.71	8
+Xiaochang		CN	1	29.34	108.51	0
+Xixona		ES	376	38.54	-0.50	42
+Xinchengzi		CN	71	34.02	104.44	0
+Xiaolin		CN	1	29.79	105.85	0
+Xinxiang		CN	1	30.50	108.27	0
+Xiaonanhai		CN	1	29.66	108.76	0
+Xilitla		MX	422	21.39	-98.99	8
+Xylofágou		CY	1796	34.98	33.85	236
+Xuân Sơn		VN	1265	17.62	106.32	18
+Xambrê		BR	155	-23.74	-53.49	7
+Xiasha		CN	4	22.65	113.82	0
+Xã An Ngãi		VN	8	10.48	107.23	4
+Xikou		CN	1	30.61	108.34	0
+Xitangtuo		CN	9	39.32	117.49	0
+Xylókastro		GR	1994	38.08	22.63	162
+Xiditou		CN	9	39.25	117.35	0
+Xinzhuang		CN	9	39.02	117.34	0
+X-Cán		MX	270	20.86	-87.67	115
+Xóm Bến Củi		VN	1099	11.27	106.35	4
+Xochitlan Todos Santos		MX	179	18.70	-97.78	8
+Xiaodian		CN	9	39.25	117.23	0
+Xocotlán		MX	188	19.52	-98.85	8
+Xipo		CN	71	33.85	106.43	0
+Xiahu		CN	65	26.61	119.95	0
+Xibing		CN	65	26.98	119.72	0
+Xeraco		ES	376	39.03	-0.22	42
+Xochihuehuetlán		MX	455	17.91	-98.49	8
+Xalacapan de Lucke		MX	179	19.90	-97.59	8
+Xiwule		CN	74	36.98	81.36	36
+Xarrë		AL	1515	39.73	20.05	202
+Xalpatláhuac		MX	455	17.47	-98.61	8
+Xochistlahuaca		MX	455	16.79	-98.24	8
+Xujiaba		CN	66	27.88	108.11	0
+Xpujil		MX	1083	18.50	-89.40	115
+Xintian		CN	4	22.56	113.94	0
+Xıllı	Xilli	AZ	2579	39.43	49.10	61
+Xiaodongzhuang		CN	9	39.06	117.42	0
+Xuân Lạc		VN	392	19.00	105.28	4
+Xaltepuxtla		MX	179	20.18	-97.97	8
+Xagħra	Xaghra	MT	38	36.05	14.26	294
+Xinan		CN	65	26.72	119.86	0
+Xalpatláhuac		MX	455	17.02	-99.33	8
+Xavantina		BR	449	-27.07	-52.34	7
+Xocoyucan		MX	1687	19.31	-98.37	8
+Xochipala		MX	455	17.81	-99.64	8
+Xanthia		ZA	931	-24.83	31.15	14
+Xylotymbou		CY	1796	35.02	33.74	236
+Xiacang		CN	9	39.79	117.42	0
+Xixin		CN	1	29.92	108.40	0
+Xamït Erğalïyev awılı	Xamit Ergaliyev awili	KZ	884	47.35	51.20	221
+Xianlong		CN	71	33.81	106.24	0
+Xewkija		MT	38	36.03	14.26	294
+Xinle		CN	1	29.93	108.47	0
+Xin’an	Xin'an	CN	4	22.57	113.92	0
+Xocchel		MX	270	20.83	-89.18	115
+Xitlama		MX	179	18.30	-97.02	8
+Xiling		CN	65	26.81	119.05	0
+Xiyan		CN	91	26.62	110.47	0
+Xoloateno		MX	179	19.83	-97.37	8
+Xicang		CN	71	34.57	102.56	0
+Xianxi		CN	91	26.33	109.64	0
+Xindian		CN	65	26.12	119.30	0
+Xóm Mười Lăm		VN	392	19.22	105.66	18
+Xertigny		FR	921	48.04	6.41	69
+Xolotla		MX	179	20.26	-98.13	8
+Xiropótamos		GR	1997	41.19	24.10	162
+Xonocuautla		MX	179	19.79	-97.52	8
+Xochitlán		MX	797	18.88	-98.82	8
+Xaltepec		MX	179	20.16	-98.00	8
+Xochimilco		MX	179	18.84	-97.73	8
+Xikou Village		TW	65	24.44	118.24	19
+Xochiltepec		MX	495	15.13	-92.43	8
+Xhimójay		MX	188	19.91	-99.64	8
+Xocen		MX	270	20.60	-88.16	115
+Xinzhan		CN	66	28.39	106.86	0
+Xochinanacatlán		MX	179	20.19	-97.90	8
+Xoxocotla		MX	662	18.65	-97.15	8
+Xiasha		CN	4	22.53	114.02	0
+Xiniás		GR	1929	39.04	22.31	162
+Xalitzintla		MX	179	19.08	-98.52	8
+Xhixhata		MX	188	19.97	-99.55	8
+Xixi		CN	91	27.69	110.95	0
+Xiaoshajiang		CN	91	27.52	110.75	0
+Xinli		CN	9	39.08	117.34	0
+Xiancun		CN	65	26.94	119.36	0
+Xinghua		CN	71	33.86	106.36	0
+Xinkaikou		CN	9	39.68	117.19	0
+Xonalpu		MX	179	20.13	-97.61	8
+Xalatzala		MX	455	17.47	-98.57	8
+Xiquila		MX	972	21.08	-98.44	8
+Xul-Ha		MX	353	18.55	-88.46	140
+Xoteapan		MX	662	18.43	-95.27	8
+Xarardheere		SO	1911	4.65	47.86	55
+Xoxonacatla		MX	179	20.01	-97.94	8
+Xeresa		ES	376	39.02	-0.22	42
+Xochitlán		MX	972	20.30	-99.19	8
+Xopilapa		MX	662	18.50	-97.08	8
+Xgħajra	Xghajra	MT	38	35.89	14.55	294
+Xaya		MX	270	20.30	-89.19	115
+Xiangyun		CN	65	24.97	118.16	0
+Xaibe		BZ	2835	18.39	-88.43	274
+Xhendelesse		BE	1149	50.60	5.78	131
+Xiawuqi		CN	9	39.61	117.05	0
+Xumo		BW	1109	-21.17	24.58	228
+Xocotepéc		MX	179	19.37	-97.17	8
+Xhendremael		BE	1149	50.70	5.48	131
+Xbacab		MX	1083	18.94	-90.72	115
+Xhoris		BE	1149	50.45	5.60	131
+Xichú		MX	195	21.30	-100.06	8
+Xocoyolzintla		MX	455	17.71	-98.98	8
+Xochapa		MX	455	17.38	-98.45	8
+Xiliguantun		CN	27	37.08	115.94	0
+Xonrupt-Longemer		FR	921	48.08	6.93	69
+Xochiatipan		MX	972	20.84	-98.29	8
+Xiaohenglong		CN	91	27.61	110.52	0
+Xialiang		CN	2	32.08	106.77	0
+Xcanatún		MX	270	21.08	-89.63	115
+Xicoténcatl		MX	767	17.52	-92.70	115
+Xaagá		MX	978	16.90	-96.33	8
+Xochicuautla		MX	179	20.05	-97.89	8
+Xishan		CN	66	25.69	108.96	0
+Xylaganí		GR	1997	40.97	25.42	162
+Xanabá		MX	270	20.84	-89.01	115
+X-Hazil Sur		MX	353	19.39	-88.07	140
+Xochitlaxco (San Baltazar)		MX	179	19.94	-97.86	8
+Xohuayan		MX	270	20.19	-89.38	115
+Xilocuautla		MX	179	20.14	-98.02	8
+Xochiltepec		MX	179	18.65	-98.34	8
+Xochicalco (Cirenio Longares)		MX	797	18.79	-99.30	8
+Xochitepec		MX	455	17.18	-99.23	8
+Xalitla		MX	455	18.00	-99.54	8
+Xochitonalco		MX	978	18.09	-96.85	8
+X-pichil		MX	353	19.70	-88.38	140
+Xochimilco		MX	662	20.86	-98.07	8
+Xuchapa		MX	179	18.53	-98.46	8
+Xochicoatlán		MX	972	20.78	-98.68	8
+Xmabén		MX	1083	19.24	-89.31	115
+Xalatlaco		MX	662	19.05	-97.04	8
+Xalticpac		MX	179	19.84	-97.60	8
+Xiajiang		CN	66	25.76	108.69	0
+Xoxolpa		MX	972	20.88	-98.42	8
+Xolostitla de Morelos (Xolostitla)		MX	972	20.07	-98.64	8
+Xayacatlán de Bravo		MX	179	18.24	-97.98	8
+Xochitepec		MX	179	18.23	-98.88	8
+Xiloxochico de Rafael Ávila Camacho		MX	179	20.05	-97.49	8
+Xul		MX	270	20.10	-89.46	115
+Xococapa		MX	662	20.81	-98.35	8
+Xiantan		CN	2	28.82	106.19	0
+X Cabil		MX	353	20.17	-88.46	140
+Xiaolongmen		CN	91	27.80	110.16	0
+Xochiapulco		MX	179	19.82	-97.66	8
+Xianrenwan		CN	91	27.75	110.33	0
+Xacaxomulco		MX	179	19.19	-97.15	8
+Xoconoxtle el Grande		MX	195	20.94	-100.98	8
+Xoampolco		MX	662	19.76	-97.23	8
+Xiteje de Zapata		MX	972	20.10	-99.38	8
+Xicotlán		MX	179	18.06	-98.52	8
+Xaltocan		MX	1687	19.42	-98.21	8
+Xibër-Murrizë		AL	2392	41.45	20.03	202
+Xamavera		AO	2765	-17.90	20.44	51
+Xinge		AO	999	-9.78	19.14	51
+Xandel		AO	634	-9.39	17.19	51
+Xá Muteba		AO	999	-9.52	17.81	51
+Xassengue		AO	719	-10.46	18.53	51
+Xipundo		AO	2765	-16.67	22.22	51
+Xambioá		BR	213	-6.41	-48.53	220
+Xireg		CN	119	36.92	98.44	0
+Xinyuan		CN	119	37.30	99.00	0
+Xêgar		CN	359	28.63	87.08	0
+Xarsingma		CN	359	27.49	88.95	0
+Xangda		CN	119	32.21	96.48	0
+Xinhe		CN	74	41.55	82.61	36
+Xindu		CN	28	33.34	120.15	0
+Xianshui		CN	2	30.99	101.13	0
+Xiping		CN	48	25.60	103.80	0
+Xiushui		CN	55	38.10	113.39	0
+Xuyang		CN	2	29.46	104.42	0
+Xunyi Chengguanzhen		CN	12	35.12	108.31	0
+Xun Xian		CN	44	35.68	114.54	0
+Xi Xian		CN	44	32.35	114.74	0
+Xixia		CN	44	33.31	111.48	0
+Xiuwu		CN	44	35.23	113.44	0
+Xiushan		CN	48	24.11	102.76	0
+Xisa		CN	48	23.45	104.71	0
+Xiping		CN	44	33.38	114.01	0
+Xiongzhou		CN	49	38.99	116.10	0
+Xiongshan		CN	65	27.36	118.86	0
+Xinzhou		CN	47	24.87	105.35	0
+Xinzheng		CN	44	34.40	113.74	0
+Xinzheng		CN	2	31.27	106.29	0
+Xincheng		CN	4	22.70	112.22	0
+Xin Xian		CN	44	31.63	114.87	0
+Xinshiba		CN	2	28.97	102.77	0
+Xinshan		CN	126	25.14	115.39	0
+Xinmian		CN	2	29.24	102.37	0
+Xinling		CN	10	31.04	110.33	0
+Xinhuang		CN	91	27.37	109.13	0
+Xinhua		CN	48	26.89	102.93	0
+Xinhua		CN	48	23.64	105.65	0
+Xinhe		CN	49	37.52	115.24	0
+Xingyang		CN	44	34.79	113.39	0
+Xingguo		CN	10	29.92	115.30	0
+Xing’an	Xing'an	CN	47	25.61	110.67	0
+Xindu		CN	2	30.82	104.16	0
+Xindou		CN	2	31.40	100.68	0
+Xincheng		CN	55	35.30	111.66	0
+Xincheng		CN	2	28.02	102.84	0
+Xincheng		CN	47	24.09	108.65	0
+Xincai		CN	44	32.76	114.96	0
+Xin’anjiang	Xin'anjiang	CN	16	29.47	119.27	0
+Xin’an	Xin'an	CN	44	34.73	112.13	0
+Xin’an	Xin'an	CN	25	32.44	118.41	0
+Xinli		CN	84	39.84	108.73	0
+Xihuachi		CN	71	35.82	108.01	0
+Xiedian		CN	55	35.43	110.81	0
+Xidu		CN	91	26.96	112.37	0
+Xipu		CN	65	23.70	117.43	0
+Xiayi Chengguanzhen		CN	44	34.24	116.12	0
+Xiaoxita		CN	10	30.77	111.32	0
+Xiaoxi		CN	65	24.35	117.29	0
+Xiaojiang		CN	47	22.27	109.55	0
+Xiaodian		CN	55	37.74	112.56	0
+Xiangzhou		CN	47	23.98	109.70	0
+Xiangkou		CN	1	29.33	107.76	0
+Xianghu		CN	126	25.80	116.00	0
+Xianghe		CN	49	39.76	117.00	0
+Xiangdong		CN	126	27.65	113.72	0
+Xiajin		CN	27	36.96	116.00	0
+Xingye Xian		CN	47	22.74	109.88	0
+Xincheng		CN	55	35.88	111.44	0
+Xuanwei		CN	48	26.23	104.10	0
+Xinguan		CN	55	39.46	111.53	0
+Xinning		CN	71	35.50	107.92	0
+Xinmatou		CN	49	36.82	115.17	0
+Xiguan		CN	44	33.87	115.47	0
+Xiayang		CN	91	26.49	113.77	0
+Xincheng		CN	55	39.99	112.46	0
+Xiangfeng		CN	10	29.51	109.40	0
+Xichuan		CN	44	33.14	111.48	0
+Xiangcheng		CN	44	33.45	114.90	0
+Xiangshui		CN	40	35.48	106.33	0
+Xiaopu		CN	91	25.24	111.32	0
+Xintian		CN	55	35.61	111.36	0
+Xuanhan		CN	2	31.36	107.71	0
+Xinshui		CN	55	36.48	110.76	0
+Xinshancun		CN	1	29.49	106.48	0
+Xinxing		CN	29	39.87	124.12	0
+Xilin		CN	47	24.50	105.09	0
+Xinluoqu		CN	65	25.10	117.03	0
+Xunzhong		CN	65	25.49	118.24	0
+Xiaping		CN	126	26.73	114.27	0
+Xingsha		CN	91	28.24	113.09	0
+Xiping		CN	55	40.04	113.60	0
+Xinlin		CN	22	51.70	124.33	0
+Xinhui		CN	84	42.28	119.90	0
+Xinglong		CN	49	40.42	117.49	0
+Xinghe Chengguanzhen		CN	84	40.88	113.88	0
+Xin Bulag		CN	84	42.24	113.84	0
+Xilin		CN	22	47.48	129.30	0
+Xicheng		CN	49	40.11	114.16	0
+Xiahuayuan		CN	49	40.50	115.28	0
+Xunke		CN	22	49.56	128.47	0
+Xiqu		CN	2	26.61	101.60	0
+Xiling		CN	10	30.72	111.28	0
+Xinan		CN	4	23.15	112.89	0
+Xinfa		CN	2	28.83	104.32	0
+Xiwai		CN	2	31.22	107.48	0
+Xia’er	Xia'er	CN	2	29.01	101.51	0
+Xincheng		CN	12	34.26	108.95	0
+Xinchenglu		CN	0	31.39	121.26	0
+Xuejiawan		CN	84	39.87	111.22	0
+Xingong		CN	84	49.29	120.71	0
+Xinghua		CN	84	48.01	122.70	0
+Xarlung		CN	359	29.90	93.30	0
+Xoixar		CN	359	27.90	91.90	0
+Xiongzhou		CN	28	32.34	118.85	0
+Xiangcheng		CN	10	31.94	111.92	0
+Xingfeng		CN	3	39.73	116.34	0
+Xiyuzhuang		CN	9	39.17	117.16	0
+Xiaobailou		CN	9	39.12	117.21	0
+Xiangyang		CN	27	37.53	121.39	0
+Xiaoduchuan		CN	10	30.29	109.48	0
+Xuri		CN	22	47.73	128.90	0
+Xiangyang		CN	22	46.81	130.36	0
+Xing’an	Xing'an	CN	22	47.25	130.23	0
+Xiangyang		CN	22	47.34	130.29	0
+Xingshan		CN	22	47.36	130.30	0
+Xinxing		CN	22	45.81	130.92	0
+Xi’an	Xi'an	CN	22	44.58	129.61	0
+Xuri		CN	126	28.44	117.91	0
+Xinjia		CN	27	37.66	120.48	0
+Xihu		CN	71	36.07	103.78	0
+Xingpinglu		CN	71	36.73	104.81	0
+Xingfulu		CN	74	43.79	87.64	36
+Xixiangtang		CN	47	22.84	108.31	0
+Xingning		CN	47	22.88	108.42	0
+Xingbin		CN	47	23.71	109.18	0
+Xiangshan		CN	47	25.26	110.28	0
+Xiufeng		CN	47	25.28	110.26	0
+Xiangfang		CN	22	45.71	126.66	0
+Xiamengxiang		CN	2	31.61	103.21	0
+Xinhua		CN	49	38.30	116.87	0
+Xiangdu		CN	49	37.07	114.50	0
+Xindu		CN	49	37.08	114.47	0
+Xinhua		CN	49	38.07	114.46	0
+Xigong		CN	44	34.67	112.43	0
+Xinhua		CN	44	33.75	113.29	0
+Xove		ES	878	43.69	-7.51	42
+Xinos		GR	1994	37.06	22.01	162
+Xamtay		LA	1959	19.95	104.52	147
+Xaysetha		LA	3107	14.81	106.93	147
+Xochiapa		MX	662	17.66	-95.73	8
+Xindian		TW	75	24.96	121.54	19
+Xonqa		UZ	1349	41.48	60.78	178
+Xuân Trường		VN	643	20.29	106.33	18
+Xã Phúc Thọ		VN	970	11.81	108.13	4
+Xã Tân Hà		VN	970	11.73	108.20	4
+Xã Tân Văn		VN	970	11.78	108.22	4
+Xã Hoài Đức	Xa Hoai GJuc	VN	970	11.74	108.15	4
+Xã Tân Thanh		VN	970	11.75	108.07	4
+Xã Đạ K'Nàng	Xa GJa K'Nang	VN	970	11.89	108.13	4

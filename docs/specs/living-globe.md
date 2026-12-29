@@ -1,0 +1,36 @@
+# The living globe: what is real, and where it comes from
+
+<!-- status:start (from docs/status.yml; edit that file, then run docs/sync_status.py) -->
+> **Status: 🟡 Partly built.** Built and tried in a browser with a made-up phone (test_globe, test_wall); not yet on a real TV. [What the lights mean](../index.md#the-status-lights)
+<!-- status:end -->
+
+Owner, 2026-12-29: something for the family's TV that amazes everyone in the house, as true as NASA's own pictures.
+
+A TV opens the person's own address with `/tv`. It shows the earth and a code. A phone that scans the code becomes the wand: hold, and point. On a phone, a tablet
+or a computer the same globe is in the app (Find, then The living globe) and needs no wand.
+
+## What you see, and how true it is
+
+| What | From | How true |
+|---|---|---|
+| Day and night, dawn and dusk | worked out here from the date | the sun's place to about a hundredth of a degree |
+| Clouds | [NASA's daily picture](https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api) from the NOAA-20 satellite | real, of the day before; grey streaks are the sun's glint and the edges of the satellite's paths |
+| The whole earth, and its lights | NASA Earth Observatory's Blue Marble and night lights | real, a still picture of several years ago |
+| The ground, near | [Sentinel-2 cloudless 2016](https://s2maps.eu) by EOX, modified Copernicus data, CC BY 4.0 | ten metres to a dot, from 2016: a new road may be missing. Shown as by day, and the screen says so |
+| Hills | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | true heights, not exaggerated; the shading is drawn, from the north-west |
+| Earthquakes | [US Geological Survey](https://earthquake.usgs.gov/earthquakes/feed/) | 4.5 or more, the last day, asked every five minutes |
+| The space station | its published path from [wheretheiss.at](https://wheretheiss.at/), worked out here | checked against that service's own live place in a test run; a pass time can shift by a minute or more within days |
+| Places | [GeoNames](https://www.geonames.org/), CC BY 4.0 | 162,759 places of about a thousand people or more, searched on the device |
+
+**No border is drawn**, only coasts, so no border is ever wrong. A place whose country is disputed is named without one.
+
+## Why not Google Earth
+
+Google's own 3D earth needs an account with a card and a key in the page, and gives
+[1,000 free openings a month](https://developers.google.com/maps/billing-and-pricing/pricing). These sources need none of that. Newer pictures from the same makers
+(2018 on) may not be used in a business without a paid licence, so the 2016 ones are used.
+
+## What a stranger can do
+
+See the public earth, and nothing else. The TV's page is open because a TV cannot sign in. The first phone must be one the door already knows; then anyone in the
+room can scan the code. Only turns, zooms and places pass (threat model `living-globe`).

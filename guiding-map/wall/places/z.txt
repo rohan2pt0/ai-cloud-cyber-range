@@ -1,0 +1,2041 @@
+Zhengzhou		CN	44	34.76	113.65	0
+Zibo		CN	27	36.79	118.06	0
+Zaozhuang		CN	27	34.86	117.55	0
+Zhongshan		CN	4	22.52	113.38	0
+Zhuhai		CN	4	22.28	113.57	0
+Zunyi		CN	66	27.69	106.91	0
+Zhaoqing		CN	4	23.05	112.46	0
+Zapopan		MX	217	20.72	-103.39	8
+Zhangjiagang		CN	28	31.86	120.54	0
+Zhanjiang		CN	4	21.23	110.39	0
+Zigong		CN	2	29.34	104.78	0
+Zhongwei		CN	40	37.51	105.19	0
+Zhuzhou		CN	91	27.83	113.15	0
+Zoucheng		CN	27	35.40	116.97	0
+Zamboanga		PH	315	6.91	122.07	44
+Zhu Cheng City		CN	27	36.00	119.40	0
+Zaria		NG	163	11.11	7.72	3
+Zhenjiang		CN	28	32.21	119.46	0
+Ziyang		CN	2	30.12	104.65	0
+Zhoushan		CN	16	29.99	122.20	0
+Zarqa		JO	389	32.07	36.09	110
+Zhaotong		CN	48	27.32	103.72	0
+Zhuanghe		CN	29	39.70	122.99	0
+Zhumadian		CN	44	32.98	114.03	0
+Zaporizhzhya		UA	425	47.85	35.12	46
+Zanzibar		TZ	426	-6.16	39.20	29
+Zhangjiakou		CN	49	40.78	114.87	0
+Zaragoza		ES	437	41.66	-0.88	42
+Zagreb		HR	451	45.81	15.98	163
+Zhangzhou		CN	65	24.51	117.66	0
+Zahedan		IR	534	29.50	60.86	24
+Zhangye		CN	71	38.93	100.45	0
+Zhoukou		CN	44	33.61	114.65	0
+Zhucheng		CN	27	35.99	119.40	0
+Zaoyang		CN	10	32.13	112.75	0
+Zhangjiajie		CN	91	29.13	110.48	0
+Zhongxiang		CN	10	31.17	112.58	0
+Zagazig		EG	659	30.59	31.50	13
+Zürich	Zuerich	CH	686	47.37	8.55	204
+Zhijiang		CN	10	30.42	111.75	0
+Zanjan		IR	759	36.68	48.50	24
+Zinder		NE	832	13.81	8.99	107
+Zaxo		IQ	793	37.15	42.69	23
+Zeytinburnu		TR	6	40.99	28.90	2
+Zumpango		MX	188	19.80	-99.10	8
+Zhytomyr		UA	962	50.26	28.68	46
+Zelenograd		RU	19	55.98	37.18	9
+Ziguinchor		SN	1101	12.57	-16.27	54
+Zitong		CN	1	30.18	105.83	0
+Zhubei		TW	35	24.84	121.01	19
+Zliten		LY	764	32.47	14.57	109
+Zango		AO	105	-9.01	13.38	51
+Zhengding		CN	49	38.15	114.57	0
+Zabrze		PL	892	50.32	18.79	84
+Zlatoust		RU	269	55.17	59.65	97
+Zawiya		LY	1151	32.75	12.73	109
+Zamora de Hidalgo		MX	410	19.98	-102.29	8
+Zhenping		CN	44	33.03	112.23	0
+Zhenzhou		CN	28	32.28	119.17	0
+Zenica		BA	431	44.20	17.90	157
+Zhicheng		CN	10	30.30	111.50	0
+Zemun		RS	250	44.85	20.40	111
+Zhaodong		CN	22	46.05	125.96	0
+Zheleznodorozhnyy		RU	1017	55.74	38.02	9
+Zaanstad		NL	412	52.45	4.81	142
+Zama		JP	80	35.49	139.39	12
+Zhalantun		CN	84	48.01	122.74	0
+Zipaquirá		CO	458	5.02	-74.00	21
+Zwolle		NL	1316	52.51	6.09	142
+Zacatecas		MX	1249	22.77	-102.58	8
+Zhoucun		CN	27	36.82	117.82	0
+Zābol		IR	534	31.03	61.49	24
+Zhujing		CN	0	30.90	121.16	0
+Zhaoyuan		CN	27	37.36	120.41	0
+Zomba		MW	347	-15.39	35.32	125
+Zielona Góra		PL	1493	51.94	15.51	84
+Zoetermeer		NL	358	52.06	4.49	142
+Zhaozhou		CN	22	45.71	125.27	0
+Zefta		EG	507	30.71	31.24	13
+Zhuji		CN	16	29.72	120.24	0
+Zhonghe		CN	1	28.45	108.99	0
+Zhezqazghan		KZ	1560	47.79	67.71	75
+Zhanaozen		KZ	1339	43.34	52.86	249
+Zonguldak		TR	1581	41.45	31.79	2
+Zelenodolsk		RU	258	55.84	48.52	9
+Zárate		AR	506	-34.10	-59.02	47
+Zwickau		DE	522	50.73	12.49	41
+Zheleznogorsk		RU	642	52.34	35.36	9
+Zhukovsky		RU	1017	55.60	38.12	9
+Zhudong		TW	35	24.73	121.09	19
+Zerakpur		IN	11	30.66	76.82	6
+Zhongduo		CN	1	28.85	108.76	0
+Zheleznogorsk		RU	294	56.25	93.53	126
+Zhaoyuan		CN	22	45.52	125.08	0
+Zhongshu		CN	48	24.52	103.77	0
+Ziway		ET	630	7.93	38.72	37
+Zhoujiaba		CN	1	30.84	108.37	0
+Zhaogezhuang		CN	49	39.77	118.41	0
+Zhonggulou		CN	1	30.82	108.38	0
+Žilina		SK	1719	49.22	18.74	199
+Zrenjanin		RS	1098	45.38	20.38	111
+Zarzis		TN	1660	33.50	11.11	158
+Zhuangyuan		CN	27	37.31	120.83	0
+Zahlé		LB	1737	33.85	35.90	80
+Zahir Pir		PK	11	28.81	70.52	5
+Zhaodun		CN	28	34.30	117.86	0
+Zhlobin		BY	583	52.89	30.02	82
+Zhangzhai		CN	28	34.62	116.95	0
+Zhangzhuang		CN	28	34.52	117.01	0
+Zaraza		VE	1254	9.35	-65.32	45
+Zlín		CZ	1788	49.23	17.67	118
+Zhoucheng		CN	27	35.91	116.31	0
+Zaandam		NL	412	52.44	4.83	142
+Zelenogorsk		RU	294	56.11	94.59	126
+Zahirābād		IN	42	17.68	77.61	6
+Zográfos		GR	450	37.98	23.77	162
+Ziauddin Pur		IN	18	28.71	77.28	6
+Zhenlai		CN	50	45.85	123.20	0
+Zadar		HR	1844	44.12	15.23	163
+Zamość		PL	801	50.72	23.25	84
+Zhicheng		CN	16	31.01	119.91	0
+Zarechnyy		RU	560	53.20	45.19	9
+Zayed City		AE	168	23.65	53.71	39
+Zagné		CI	1015	6.21	-7.48	25
+Żory		PL	892	50.05	18.70	84
+Zhangjiachuan		CN	71	34.99	106.21	0
+Zarechnyy		RU	560	53.13	46.58	9
+Zhaobaoshan		CN	16	29.97	121.69	0
+Zhangji		CN	28	34.14	117.38	0
+Zalaegerszeg		HU	1902	46.84	16.84	83
+Zamora		ES	867	41.51	-5.74	42
+Zeist		NL	735	52.09	5.23	142
+Zacapa		GT	1917	14.97	-89.53	133
+Zushi		JP	80	35.29	139.58	12
+Zhujiajiao		CN	0	31.11	121.06	0
+Zvishavane		ZW	1649	-20.33	30.07	92
+Zarand		IR	514	30.81	56.56	24
+Žižkov		CZ	278	50.08	14.45	118
+Zhutuo		CN	1	29.02	105.85	0
+Zgierz		PL	470	51.86	19.41	84
+Zhongxing		CN	28	33.70	118.68	0
+Zhigulëvsk		RU	279	53.40	49.51	119
+Zhuzhai		CN	28	34.76	116.81	0
+Zibihu		CN	48	26.11	99.95	0
+Zvyahel		UA	962	50.59	27.61	46
+Zarrīn Shahr		IR	202	32.39	51.38	24
+Zile		TR	1422	40.30	35.89	2
+Zhuyi		CN	1	31.03	109.39	0
+Zouérat		MR	1978	22.74	-12.47	116
+Zhangfeng		CN	48	24.19	97.80	0
+Zhaozhuang		CN	28	34.74	116.46	0
+Zawiercie		PL	892	50.49	19.42	84
+Zaragoza		PH	599	15.45	120.80	44
+Zabīd		YE	417	14.20	43.32	77
+Zalău		RO	2012	47.20	23.05	81
+Zarinsk		RU	477	53.71	84.94	171
+Zhawa		CN	74	37.21	79.63	36
+Zizhuang		CN	28	34.36	117.49	0
+Zhongxin		CN	48	26.62	101.27	0
+Zepu		CN	74	38.19	77.27	36
+Zhefang		CN	48	24.27	98.28	0
+Żoliborz		PL	177	52.27	20.99	84
+Zhob		PK	199	31.34	69.45	5
+Zacapu		MX	410	19.82	-101.79	8
+Zhenxi		CN	1	29.90	107.46	0
+Zaranj		AF	2053	30.96	61.86	33
+Zaječar		RS	250	43.90	22.26	111
+Zongo		CD	1161	4.34	18.59	1
+Zaafarana		EG	595	29.11	32.66	13
+Zwijndrecht		NL	358	51.82	4.63	142
+Zouzhuang		CN	28	34.60	118.05	0
+Zduńska Wola		PL	470	51.60	18.94	84
+Zuénoula		CI	674	7.43	-6.05	25
+Zhushan		TW	35	23.76	120.68	19
+Zagora		MA	1586	30.33	-5.84	40
+Zhonghe		CN	1	31.18	108.13	0
+Zhigou		CN	27	35.92	119.22	0
+Zhitikara		KZ	1115	52.19	61.20	235
+Zhengji		CN	28	34.44	117.04	0
+Zavolzh’ye	Zavolzh'ye	RU	254	56.64	43.39	9
+Zhuhai		CN	1	29.37	105.88	0
+Zacatelco		MX	1687	19.22	-98.24	8
+Zhovti Vody		UA	324	48.35	33.50	46
+Zainsk		RU	258	55.32	52.07	9
+Zelenokumsk		RU	656	44.41	43.88	9
+Żyrardów		PL	177	52.05	20.45	84
+Zé Doca		BR	338	-3.27	-45.66	58
+Zugdidi		GE	2172	42.51	41.87	106
+Zhaojia		CN	1	31.08	108.41	0
+Zvolen		SK	1771	48.57	19.15	199
+Zacatecoluca		SV	145	13.51	-88.87	188
+Zhuyuan		CN	1	31.30	109.26	0
+Zaïo		MA	548	34.94	-2.73	40
+Żary		PL	1493	51.64	15.14	84
+Zwedru		LR	2211	6.07	-8.14	93
+Zhancheng		CN	28	34.18	117.76	0
+Zhonghe		CN	48	25.06	98.40	0
+Zira		IN	11	30.97	74.99	6
+Zeghanghane		MA	548	35.16	-3.00	40
+Zhiping		CN	1	29.26	106.36	0
+Zhetysay		KZ	1053	40.78	68.33	75
+Zutphen		NL	1224	52.14	6.20	142
+Zhutang		CN	48	22.72	99.81	0
+Ziyang Chengguanzhen		CN	12	32.52	108.53	0
+Zorgo		BF	2257	12.25	-0.62	57
+Znojmo		CZ	698	48.86	16.05	118
+Záběhlice		CZ	278	50.06	14.50	118
+Zweibrücken	Zweibruecken	DE	1070	49.25	7.37	41
+Zalinjay		SD	2265	12.91	23.47	76
+Zarzal		CO	122	4.40	-76.07	21
+Zhmerynka		UA	799	49.04	28.11	46
+Zharkent		KZ	1508	44.17	80.01	75
+Zhelou		CN	66	24.97	105.82	0
+Zaida		PK	61	34.06	72.47	5
+Zhuxi		CN	1	29.54	105.67	0
+Zuwarah		LY	1415	32.93	12.08	109
+Zacatlán		MX	179	19.94	-97.96	8
+Zhangatas		KZ	758	43.56	69.73	75
+Zaidpur		IN	101	26.83	81.33	6
+Zima		RU	483	53.92	102.04	175
+Ziniaré		BF	2257	12.58	-1.30	57
+Zgorzelec		PL	442	51.15	15.01	84
+Zintan		LY	2243	31.93	12.25	109
+Zhoujia		CN	1	30.42	107.54	0
+Zapotlanejo		MX	217	20.62	-103.07	8
+Zarqān		IR	257	29.77	52.72	24
+Zaqatala		AZ	2319	41.63	46.64	61
+Żywiec		PL	892	49.69	19.19	84
+Zamānia		IN	101	25.42	83.56	6
+Znamensk		RU	552	48.58	45.73	187
+Zhonghe		CN	96	19.74	109.34	0
+Zentsujichó		JP	681	34.23	133.78	12
+Zégoua		ML	775	10.49	-5.65	35
+Zapala		AR	1041	-38.90	-70.07	189
+Zhakou		CN	47	21.71	109.48	0
+Zhong’ao	Zhong'ao	CN	1	29.77	105.67	0
+Zarhalol		TJ	1102	37.46	68.17	160
+Zug		CH	2339	47.17	8.52	204
+Zahir Peer Mamay Wala		PK	11	29.18	71.35	5
+Zouan-Hounien		CI	1015	6.92	-8.21	25
+Zunheboto		IN	1394	25.97	94.52	6
+Zernograd		RU	286	46.85	40.31	9
+Zighout Youcef		DZ	644	36.53	6.71	60
+Zlatopil		UA	229	49.38	36.22	46
+Zhifeng		CN	1	29.65	105.78	0
+Zheleznogorsk-Ilimskiy		RU	483	56.58	104.13	175
+Zheshan		CN	27	36.15	118.95	0
+Zeitz		DE	1011	51.05	12.14	41
+Zaventem		BE	555	50.88	4.47	131
+Zanandore		BI	1873	-3.25	30.11	153
+Zolotonosha		UA	940	49.67	32.04	46
+Zhengxing		CN	1	29.46	106.13	0
+Zarechnyy		RU	214	56.81	61.33	97
+Zawyat ech Cheïkh		MA	1104	32.64	-5.92	40
+Zakopane		PL	379	49.30	19.95	84
+Zhongshan		CN	71	34.94	105.88	0
+Zomin Shaharchasi		UZ	1218	39.96	68.40	178
+Zaliohouan		CI	674	6.80	-6.24	25
+Zuitai		CN	71	33.33	105.60	0
+Zeya		RU	1061	53.74	127.26	231
+Zambezi		ZM	866	-13.54	23.10	65
+Zaltbommel		NL	1224	51.81	5.24	142
+Zhuyang		CN	1	29.06	105.94	0
+Zionsville		US	354	39.95	-86.26	141
+Zevenaar		NL	1224	51.93	6.07	142
+Zouma		CN	1	30.57	108.44	0
+Zawyat an Nwaçer		MA	81	33.38	-7.62	40
+Zirndorf		DE	211	49.44	10.95	41
+Żagań		PL	1493	51.62	15.31	84
+Zavodoukovsk		RU	400	56.50	66.55	97
+Zhongxing New Village		TW	35	23.96	120.69	19
+Zanesville		US	340	39.94	-82.01	16
+Zelino		MK	2415	41.98	21.06	195
+Zittau		DE	522	50.90	14.81	41
+Zou		CI	1015	6.98	-7.80	25
+Zhoubai		CN	1	29.53	108.82	0
+Zverevo		RU	286	48.03	40.12	9
+Zee Kone		MM	67	16.95	96.10	32
+Zărnești		RO	983	45.56	25.32	81
+Zafar		UZ	1182	40.98	68.90	74
+Zumpango del Río		MX	455	17.65	-99.53	8
+Zaraysk		RU	1017	54.76	38.88	9
+Zheleznovodsk		RU	656	44.14	43.00	9
+Zdolbuniv		UA	1014	50.52	26.25	46
+Zungeru		NG	668	9.81	6.15	3
+Zottegem		BE	555	50.87	3.81	131
+Zuru		NG	1547	11.44	5.23	3
+Zikhron Ya‘aqov	Zikhron Ya'aqov	IL	899	32.57	34.95	135
+Zion		US	112	42.45	-87.83	53
+Zaragoza		CO	146	7.49	-74.87	21
+Zaragoza		GT	1605	14.65	-90.89	133
+Zhuojiacun		MO	1528	22.16	113.56	166
+Zhanhe		CN	48	26.86	100.91	0
+Ząbki		PL	177	52.29	21.11	84
+Zwevegem		BE	555	50.81	3.34	131
+Zeribet el Oued		DZ	1128	34.68	6.51	60
+Zacualtipán		MX	972	20.65	-98.65	8
+Zafarwal		PK	11	32.34	74.90	5
+Zhuxi		CN	1	31.12	108.29	0
+Zambrów		PL	875	52.99	22.24	84
+Zapotiltic		MX	217	19.63	-103.42	8
+Zarautz		ES	782	43.28	-2.17	42
+Zolochiv		UA	320	49.81	24.90	46
+Zekeriya		TR	6	41.20	29.03	2
+Znamyanka		UA	1085	48.72	32.66	46
+Zhongchao		CN	66	26.14	109.22	0
+Zhouzhuang		CN	28	31.12	120.84	0
+Zedelgem		BE	555	51.14	3.14	131
+Zhouqu Chengguanzhen		CN	71	33.78	104.36	0
+Zalun		MM	1025	17.48	95.56	32
+Zemoura		DZ	1463	35.72	0.76	60
+Zabré		BF	1609	11.18	-0.63	57
+Zacatepec de Hidalgo		MX	797	18.65	-99.19	8
+Zabrat		AZ	127	40.48	49.94	61
+Zhangaqorghan		KZ	766	43.91	67.25	213
+Zerbst		DE	1011	51.97	12.09	41
+Zelenchukskaya		RU	1466	43.85	41.59	9
+Zemst		BE	555	50.98	4.46	131
+Zhuantang		CN	1	28.90	106.67	0
+Zaouiet Sousse		TN	1077	35.79	10.63	158
+Zaghouan		TN	2423	36.40	10.14	158
+Zhongshan		CN	1	28.86	106.34	0
+Zishui		CN	1	31.41	108.31	0
+Zhuoshui		CN	1	29.30	108.77	0
+Žďár nad Sázavou	Zgar nad Sazavou	CZ	2042	49.56	15.94	118
+Zele		BE	555	51.07	4.04	131
+Zülpich	Zuelpich	DE	312	50.69	6.65	41
+Zestaponi		GE	1395	42.11	43.03	106
+Zhosaly		KZ	766	45.49	64.08	213
+Zavety Il’icha	Zavety Il'icha	RU	1017	56.04	37.85	9
+Zonhoven		BE	555	50.99	5.37	131
+Zinjibār		YE	2548	13.13	45.38	77
+Zhukovka		RU	663	53.53	33.73	9
+Zinguédéssé		BF	120	12.25	-1.58	57
+Zhongzhai		CN	71	33.19	104.42	0
+Žabovřesky		CZ	698	49.21	16.57	118
+Zeerust		ZA	738	-25.54	26.08	14
+Zeewolde		NL	1229	52.33	5.54	142
+Zubia		ES	438	37.12	-3.58	42
+Žatec		CZ	1648	50.33	13.55	118
+Židenice		CZ	698	49.20	16.65	118
+Zhendong		CN	1	31.19	108.40	0
+Zaprešić		HR	2346	45.86	15.81	163
+Zastron		ZA	531	-30.30	27.08	14
+Zākīyah		SY	1532	33.33	36.16	71
+Złotów	Zlotow	PL	551	53.36	17.04	84
+Zwijndrecht		BE	555	51.22	4.33	131
+Zacoalco de Torres		MX	217	20.23	-103.57	8
+Zinvié		BJ	729	6.62	2.36	161
+Zhirnovsk		RU	316	50.98	44.78	132
+Zuhres		UA	348	48.01	38.27	46
+Zemio		CF	2600	5.03	25.14	148
+Zapolyarnyy		RU	796	69.43	30.81	9
+Zimovniki		RU	286	47.15	42.47	9
+Zwaag		NL	412	52.67	5.08	142
+Zaysan		KZ	830	47.47	84.87	75
+Zeralda		DZ	125	36.71	2.84	60
+Zielonka		PL	177	52.30	21.16	84
+Zaïbo		CI	674	6.99	-6.67	25
+Zolder		BE	555	51.02	5.31	131
+Zaslawye		BY	1401	54.01	27.27	82
+Zossen		DE	1200	52.22	13.45	41
+Zvečan		XK	1551	42.91	20.84	111
+Žiar nad Hronom		SK	1771	48.59	18.85	199
+Zuunmod		MN	2627	47.71	106.95	146
+Zarumilla		PE	1606	-3.50	-80.27	20
+Zé		BJ	729	6.78	2.30	161
+Zhouxi		CN	66	26.48	107.92	0
+Zeramedine		TN	1627	35.58	10.73	158
+Zhuzilin		CN	4	22.54	114.02	0
+Zaragoza		MX	179	19.77	-97.56	8
+Zhaoxing		CN	66	25.91	109.18	0
+Zhongling		CN	1	28.30	108.96	0
+Zvenyhorodka		UA	940	49.08	30.96	46
+Zachary		US	752	30.65	-91.16	53
+Zafra		ES	1326	38.43	-6.42	42
+Zvenigorod		RU	1017	55.73	36.86	9
+Zhushan		CN	1	30.73	108.27	0
+Zandvoort		NL	412	52.37	4.53	142
+Zumarraga		PH	968	11.64	124.84	44
+Zīr Āb		IR	976	36.18	52.97	24
+Zhongba		CN	71	34.04	105.03	0
+Zherdevka		RU	877	51.85	41.45	9
+Zola Predosa		IT	713	44.49	11.22	62
+Zinapécuaro de Figueroa		MX	410	19.86	-100.83	8
+Zéaglo		CI	1015	6.56	-7.82	25
+Žytkavičy		BY	583	52.22	27.86	82
+Zeulenroda-Triebes		DE	1089	50.65	11.98	41
+Żabbar		MT	38	35.88	14.54	294
+Zelenogradsk		RU	609	54.96	20.48	194
+Zinacatepec		MX	179	18.34	-97.25	8
+Złotoryja	Zlotoryja	PL	442	51.13	15.92	84
+Zengfu		CN	1	29.51	106.99	0
+Zhen’an	Zhen'an	CN	1	31.15	108.32	0
+Zoukougbeu		CI	674	6.76	-6.86	25
+Zamora		EC	2675	-4.06	-78.95	49
+Zigon		MM	1010	18.34	95.62	32
+Zimnicea		RO	2181	43.66	25.36	81
+Ząbkowice Śląskie		PL	442	50.59	16.81	84
+Zelenogorsk		RU	54	60.20	29.70	9
+Zubin Potok		XK	1551	42.91	20.69	111
+Zavodskoy		RU	494	43.46	132.28	176
+Zehdenick		DE	1200	52.98	13.33	41
+Zulte		BE	555	50.92	3.45	131
+Zephyrhills		US	317	28.23	-82.18	16
+Zhonggang		CN	1	31.52	108.87	0
+Żabianka-Wejhera-Jelitkowo-Tysiąclecia		PL	597	54.42	18.57	84
+Zemamra		MA	81	32.62	-8.70	40
+Zhabinka		BY	784	52.20	24.01	82
+Zavidovići		BA	431	44.45	18.15	157
+Zehak		IR	534	30.89	61.68	24
+Zhalagash		KZ	766	45.08	64.68	213
+Zalţan		LY	1415	32.95	11.87	109
+Zunil		GT	1213	14.78	-91.48	133
+Żnin		PL	813	52.85	17.72	84
+Zag		MA	1427	28.02	-9.29	40
+Ziro		IN	1925	27.59	93.84	6
+Zhovkva		UA	320	50.06	23.97	46
+Zegban		CI	721	5.16	-5.59	25
+Zhangzi		CN	29	39.03	122.73	0
+Zeulenroda		DE	1089	50.65	11.98	41
+Zbarazh		UA	1059	49.66	25.78	46
+Zarghūn Shahr		AF	2710	32.85	68.45	33
+Zmiyiv		UA	229	49.70	36.36	46
+Živinice		BA	431	44.45	18.65	157
+Zaozërsk		RU	796	69.40	32.45	9
+Zdzieszowice		PL	1436	50.42	18.12	84
+Zizur Mayor		ES	1119	42.79	-1.69	42
+Złocieniec	Zlocieniec	PL	712	53.53	16.01	84
+Znamenskoye		RU	277	57.13	73.83	117
+Zaouïa Aït Ishak		MA	1104	32.76	-5.73	40
+Zimapán		MX	972	20.74	-99.38	8
+Zhashkiv		UA	940	49.25	30.10	46
+Zavitinsk		RU	1061	50.11	129.44	231
+Zhangaarqa		KZ	1560	48.69	71.64	75
+Zábřeh		CZ	1592	49.88	16.87	118
+Zangguy		CN	74	37.28	78.77	36
+Zolote		UA	708	48.70	38.52	46
+Zhengyang		CN	1	29.46	108.79	0
+Zouan		CI	1015	6.55	-7.60	25
+Zlote Lany		PL	892	49.81	19.07	84
+Zavolzhsk		RU	696	57.48	42.14	9
+Zara		TR	959	39.90	37.76	2
+Zhisheng		CN	1	29.37	105.65	0
+Zagoréta		CI	674	6.68	-6.15	25
+Zouma		CN	1	29.42	108.46	0
+Zelenodolsk		UA	324	47.55	33.66	46
+Zaguiéta		CI	674	6.79	-6.06	25
+Ziama Mansouria		DZ	1411	36.67	5.48	60
+Zetland		AU	51	-33.91	151.21	26
+Zeven		DE	572	53.30	9.28	41
+Zaprudnya		RU	1017	56.57	37.43	9
+Zaruma		EC	889	-3.69	-79.61	49
+Zvenigovo		RU	943	55.97	48.02	9
+Zaspa-Rozstaje		PL	597	54.40	18.61	84
+Zaspa-Młyniec	Zaspa-Mlyniec	PL	597	54.39	18.60	84
+Zango		NG	444	13.05	8.49	3
+Zérégbo		CI	1015	7.07	-7.91	25
+Zala		AO	461	-7.84	14.06	51
+Zandhoven		BE	555	51.21	4.66	131
+Zhukov		RU	794	55.02	36.74	9
+Zorritos		PE	1606	-3.68	-80.68	20
+Zakamensk		RU	755	50.38	103.29	175
+Zajas		MK	2330	41.61	20.94	195
+Zella-Mehlis		DE	1089	50.66	10.66	41
+Zaranou		CI	1412	6.43	-3.36	25
+Zalanga		NG	432	10.61	10.18	3
+Zevio		IT	969	45.37	11.13	62
+Znamenka		RU	863	52.90	35.98	9
+Zuyevka		RU	580	58.40	51.13	191
+Zemetchino		RU	560	53.50	42.62	9
+Zelzate		BE	555	51.19	3.81	131
+Zhdanivka		UA	348	48.15	38.26	46
+Zhongmiao		CN	71	32.77	105.35	0
+Zriba-Village		TN	2423	36.34	10.25	158
+Zlaté Moravce		SK	1674	48.39	18.40	199
+Zhifang		CN	71	33.73	105.48	0
+Zaragoza		SV	1458	13.59	-89.29	188
+Zhetybay		KZ	1339	43.59	52.10	249
+Zschopau		DE	522	50.75	13.08	41
+Zārach		IR	604	31.99	54.23	24
+Zetel		DE	572	53.42	7.97	41
+Zündorf	Zuendorf	DE	312	50.87	7.05	41
+Zofingen		CH	2509	47.29	7.95	204
+Zhongfeng		CN	1	28.90	106.44	0
+Zonnebeke		BE	555	50.87	2.99	131
+Żejtun		MT	38	35.86	14.53	294
+Zwönitz	Zwoenitz	DE	522	50.63	12.81	41
+Zakynthos		GR	2191	37.78	20.90	162
+Zāwītah		IQ	793	36.91	43.14	23
+Zamiin Uud		MN	2547	43.72	111.91	146
+Zmeinogorsk		RU	477	51.16	82.19	171
+Zagarolo		IT	129	41.84	12.82	62
+Zymna Voda		UA	320	49.83	23.88	46
+Zhongtang		CN	1	29.61	108.83	0
+Zimatlán de Álvarez		MX	978	16.87	-96.78	8
+Zoualet		MA	276	33.94	-5.47	40
+Żurrieq		MT	38	35.83	14.48	294
+Zata		CI	2801	6.88	-5.40	25
+Zellik		BE	555	50.88	4.27	131
+Zhufo		CN	1	29.22	108.50	0
+Zardob		AZ	2809	40.22	47.71	61
+Zabaykal’sk	Zabaykal'sk	RU	777	49.65	117.33	215
+Zayukovo		RU	1018	43.62	43.33	9
+Zirefuxiati		CN	74	38.22	77.03	36
+Zierikzee		NL	2104	51.65	3.92	142
+Zaki Biam		NG	722	7.51	9.61	3
+Zaragoza		MX	415	28.49	-100.92	123
+Zoroyo		CI	721	5.90	-6.65	25
+Za Yat Kwin		MM	67	17.15	96.31	32
+Zindah Jān		AF	516	34.34	61.75	33
+Zéga		CI	674	6.50	-6.42	25
+Zhydachiv		UA	320	49.38	24.14	46
+Zaozyornyy		RU	294	55.96	94.71	126
+Zwiesel		DE	211	49.02	13.24	41
+Zadonsk		RU	577	52.39	38.93	9
+Zambakro		CI	2801	6.73	-5.41	25
+Zacatepec		MX	179	19.27	-97.53	8
+Zibashahr		IR	202	32.38	51.57	24
+Zubova Polyana		RU	833	54.08	42.84	9
+Zyrya		AZ	127	40.37	50.29	61
+Zeuthen		DE	1200	52.35	13.62	41
+Zillah		LY	2443	28.55	17.54	109
+Zoersel		BE	555	51.27	4.71	131
+Zalukokoazhe		RU	1018	43.90	43.21	9
+Zapadnaya Dvina		RU	676	56.26	32.07	9
+Zefyri		GR	450	38.07	23.72	162
+Zumarraga		ES	782	43.09	-2.31	42
+Zvëzdnyy		RU	321	57.73	56.31	97
+Zalari		RU	483	53.56	102.51	175
+Zlatni Pyasatsi		BG	835	43.28	28.04	121
+Zbraslav		CZ	278	49.98	14.39	118
+Zāhed Shahr		IR	257	28.75	53.80	24
+Zhongliao		TW	35	24.11	120.54	19
+Zoukouboué		CI	674	7.11	-6.78	25
+Znamenskoye		RU	874	43.68	45.13	9
+Zaragoza		MX	662	17.96	-94.64	8
+Zambrano		CO	323	9.75	-74.82	21
+Zymohirya		UA	708	48.59	38.94	46
+Zangué		CI	918	6.43	-5.36	25
+Zheshart		RU	1005	62.07	49.57	9
+Zinkiv		UA	911	50.21	34.36	46
+Zorleni		RO	1835	46.27	27.72	81
+Zav’yalovo	Zav'yalovo	RU	477	52.84	80.92	171
+Zierbena		ES	782	43.35	-3.08	42
+Zall-Herr		AL	683	41.39	19.83	202
+Zhangmianyi		CN	71	35.15	106.23	0
+Ziębice		PL	442	50.60	17.04	84
+Zuchwil		CH	2583	47.20	7.57	204
+Zacualpa		GT	1365	15.03	-90.88	133
+Zafferana Etnea		IT	463	37.68	15.10	62
+Zaadi		CI	918	6.33	-5.74	25
+Županja		HR	2376	45.08	18.70	163
+Zarzir		IL	1747	32.73	35.21	135
+Zavety Il’icha	Zavety Il'icha	RU	486	49.03	140.26	176
+Zollikofen		CH	1469	47.00	7.46	204
+Zeydābād		IR	514	29.60	55.54	24
+Zafarābād		IN	101	25.70	82.73	6
+Zlíčín		CZ	278	50.06	14.29	118
+Żuromin		PL	177	53.07	19.91	84
+Żychlin		PL	470	52.24	19.63	84
+Zalishchyky		UA	1059	48.64	25.73	46
+Zaoxia		CN	4	22.69	113.80	0
+Znamenka		RU	877	52.42	41.43	9
+Zwenkau		DE	522	51.22	12.33	41
+Zhezkent		KZ	880	50.93	81.36	75
+Zaandijk		NL	412	52.47	4.81	142
+Zizhao		CN	1	30.53	107.94	0
+Zumaia		ES	782	43.29	-2.25	42
+Ziplignan		CI	918	6.45	-5.84	25
+Zirara		MA	185	34.24	-5.74	40
+Zea		VE	870	8.38	-71.78	45
+Zaza del Medio		CU	1442	22.00	-79.37	68
+Zorneding		DE	211	48.08	11.82	41
+Zangīābād		IR	514	30.41	56.92	24
+Zohoa		CI	918	6.32	-6.16	25
+Žabalj		RS	1098	45.37	20.06	111
+Žepče		BA	431	44.43	18.04	157
+Zona Colonial		DO	137	18.47	-69.89	66
+Zawadzkie		PL	1436	50.61	18.48	84
+Zorzor		LR	2332	7.78	-9.43	93
+Zlatna		RO	1881	46.11	23.23	81
+Zacapoaxtla		MX	179	19.87	-97.59	8
+Zalla		ES	782	43.23	-3.13	42
+Zounké		BJ	956	6.62	2.53	161
+Zayam		AZ	2169	40.90	45.89	61
+Zirl		AT	1407	47.27	11.24	85
+Ẕīā’ābād	Zia'abad	IR	804	35.99	49.45	24
+Zhanpu		CN	1	29.84	107.64	0
+Zhanibek		KZ	815	49.42	46.85	219
+Zomergem		BE	555	51.12	3.56	131
+Zhatay		RU	1031	62.16	129.83	231
+Zhulyany		UA	98	50.39	30.44	46
+Zwanenburg		NL	412	52.38	4.75	142
+Zangbawa		CN	71	34.88	103.86	0
+Zwoleń		PL	177	51.36	21.59	84
+Zell		DE	489	48.69	8.06	41
+Zvornik		BA	1082	44.39	19.10	157
+Zelów		PL	470	51.46	19.22	84
+Zāzerān		IR	202	32.60	51.50	24
+Zékrézinssou		CI	920	7.07	-4.28	25
+Zalesovo		RU	477	53.99	84.74	171
+Zoutleeuw		BE	555	50.83	5.10	131
+Zastavna		UA	957	48.52	25.84	46
+Zaouiat Djedidi		TN	1556	36.64	10.57	158
+Zaterechnyy		RU	656	44.79	45.21	9
+Zavodske		UA	911	50.40	33.40	46
+Zayda		MA	1586	32.82	-4.96	40
+Zabré		CI	721	5.31	-6.28	25
+Zalaszentgrót		HU	1902	46.94	17.08	83
+Zargān-e Karāneh		IR	372	31.37	48.76	24
+Zolochiv		UA	229	50.27	35.98	46
+Zhongqiao		CN	1	29.33	107.30	0
+Zheleznodorozhnyy		RU	483	57.91	102.78	175
+Zhibek Zholy		KZ	1053	41.48	69.36	75
+Zagoryanskiy		RU	1017	55.93	37.96	9
+Zadawa		NG	432	11.45	10.37	3
+Zovuni		AM	2038	40.23	44.51	122
+Zangilan		AZ	2929	39.08	46.66	61
+Zell am See		AT	1298	47.32	12.80	85
+Zavidovo		RU	676	56.53	36.53	9
+Zubtsov		RU	676	56.18	34.59	9
+Zaragoza		PH	1246	16.39	119.94	44
+Zwijnaarde		BE	555	51.00	3.71	131
+Zimatepec		MX	1687	19.42	-98.16	8
+Zaṟah Sharan		AF	2710	33.15	68.79	33
+Zheleznodorozhnyy		RU	269	55.10	61.55	97
+Zarichne		UA	1014	51.81	26.13	46
+Zlatograd		BG	2337	41.38	25.10	121
+Zirc		HU	1957	47.26	17.87	83
+Zouhounou		CI	1412	6.61	-3.29	25
+Zwingenberg		DE	462	49.72	8.61	41
+Zanfouénou		CI	1412	6.71	-4.11	25
+Zanica		IT	233	45.64	9.69	62
+Zelenoborskiy		RU	796	66.84	32.36	9
+Zbąszyń		PL	551	52.25	15.93	84
+Zacamulpa		MX	188	19.36	-99.33	8
+Zorynsk		UA	708	48.41	38.62	46
+Zemer		IL	938	32.36	35.04	135
+Ziéagui		CI	721	5.56	-6.91	25
+Zuidhorn		NL	1007	53.25	6.40	142
+Zaojiacheng		CN	9	39.28	117.44	0
+Zarandona		ES	613	38.01	-1.11	42
+Zépréguhé		CI	674	6.91	-6.37	25
+Zutendaal		BE	555	50.93	5.58	131
+Zacapechpan		MX	179	19.05	-98.35	8
+Zuid-Scharwoude		NL	412	52.69	4.81	142
+Zaural’skiy	Zaural'skiy	RU	269	54.79	61.24	97
+Zholymbet		KZ	1325	51.74	71.71	75
+Zongolica		MX	662	18.67	-97.00	8
+Zaodrou		CI	1015	7.16	-7.18	25
+Zehkalūt		IR	514	27.79	58.59	24
+Zundert		NL	1028	51.47	4.66	142
+Zhumysker		KZ	38	49.33	49.40	219
+Zempoala		MX	972	19.92	-98.67	8
+Zikisso		CI	918	6.06	-5.70	25
+Zierenberg		DE	462	51.37	9.30	41
+Żarów		PL	442	50.94	16.49	84
+Zaouiet Kountech		TN	1627	35.63	10.77	158
+Zavetnoye		RU	286	47.12	43.89	9
+Zboriv		UA	1059	49.66	25.14	46
+Zermatt		CH	2275	46.02	7.75	204
+Zanè		IT	969	45.72	11.45	62
+Zhangwan		CN	65	26.71	119.59	0
+Zingem		BE	555	50.90	3.65	131
+Želiezovce		SK	1674	48.05	18.65	199
+Żmigród		PL	442	51.47	16.91	84
+Zmeyskaya		RU	856	43.34	44.16	9
+Zolakar		AM	2553	40.13	45.38	122
+Zougouzoa		CI	721	6.21	-6.59	25
+Zonlé I		CI	1015	7.36	-7.77	25
+Zichem		BE	555	51.00	4.98	131
+Żukowo		PL	597	54.34	18.36	84
+Zéribéri		CI	721	5.38	-5.44	25
+Zéalé		CI	1015	6.99	-8.16	25
+Zaokskiy		RU	601	54.73	37.40	9
+Zhabari i Ultë		XK	1551	42.87	20.84	111
+Železný Brod		CZ	1573	50.64	15.25	118
+Zagorje ob Savi		SI	2982	46.13	15.00	224
+Zusmarshausen		DE	211	48.40	10.60	41
+Zhagulu		CN	71	34.65	103.19	0
+Zellingen		DE	211	49.90	9.82	41
+Zhuyuan		CN	4	22.54	114.02	0
+Zahirogbeu		CI	674	6.76	-6.88	25
+Zuni Pueblo		US	524	35.07	-108.85	156
+Zhongshan		CN	4	22.55	113.92	0
+Zmiyëvka		RU	863	52.67	36.38	9
+Zyryanskoye		RU	517	56.83	86.63	180
+Zitlaltépec		MX	1687	19.20	-97.91	8
+Zvoriştea		RO	1691	47.83	26.28	81
+Zhympity		KZ	815	50.26	52.60	219
+Zuya		UA	800	45.05	34.32	185
+Zhongxing		CN	4	22.58	113.94	0
+Za‘tarah	Za'tarah	PS	1284	31.67	35.26	244
+Zell im Wiesental		DE	489	47.71	7.85	41
+Zawoja		PL	379	49.64	19.54	84
+Zel’va	Zel'va	BY	751	53.15	24.81	82
+Zarichne		UA	324	48.73	35.31	46
+Zamboanguita		PH	328	9.10	123.20	44
+Zarech’ye	Zarech'ye	RU	1017	55.69	37.39	9
+Zelo Buon Persico		IT	233	45.41	9.43	62
+Zuera		ES	437	41.87	-0.79	42
+Zăneşti		RO	1575	46.82	26.55	81
+Zhirnov		RU	286	48.17	41.13	9
+Zitlala		MX	455	17.69	-99.19	8
+Zimmern ob Rottweil		DE	489	48.17	8.59	41
+Zapatoca		CO	510	6.82	-73.27	21
+Zarasai		LT	2417	55.73	26.25	186
+Zavodskoy		KZ	1325	52.47	72.02	75
+Zāviyeh		IR	582	35.38	50.57	24
+Zeil		DE	211	50.01	10.59	41
+Zhongping		CN	1	28.42	109.13	0
+Zhangaqala		KZ	815	49.22	50.29	219
+Zschorlau		DE	522	50.57	12.65	41
+Zanaga		CG	2306	-2.85	13.83	73
+Zaguinasso		CI	647	10.05	-6.36	25
+Zāgh Marz		IR	976	36.80	53.30	24
+Zalegoshch’	Zalegoshch'	RU	863	52.90	36.89	9
+Zaouiet ed Debarh		DZ	2496	29.70	0.71	60
+Zacháro		GR	1257	37.48	21.65	162
+Zakuéoua		CI	721	6.25	-6.51	25
+Zuogaimanma		CN	71	35.00	103.05	0
+Zwevezele		BE	555	51.04	3.21	131
+Zsámbék		HU	1800	47.55	18.72	83
+Zilair		RU	289	52.23	57.44	97
+Zephyrhills West		US	317	28.23	-82.21	16
+Zuni		IT	343	41.22	14.13	62
+Zeitlarn		DE	211	49.08	12.11	41
+Zeithain		DE	522	51.33	13.34	41
+Zero Branco		IT	969	45.60	12.16	62
+Zollikon		CH	686	47.34	8.57	204
+Zuiderburen		NL	1460	53.17	5.84	142
+Zlatitsa		BG	2178	42.72	24.13	121
+Željezno Polje		BA	431	44.40	17.94	157
+Zarkesh		IR	131	36.41	59.50	24
+Zelenivka		UA	1858	46.72	32.66	46
+Žamberk		CZ	1663	50.09	16.47	118
+Zelhem		NL	1224	52.01	6.35	142
+Zákamenné		SK	1719	49.39	19.29	199
+Zhizdra		RU	794	53.75	34.74	9
+Žarnovica		SK	1771	48.48	18.72	199
+Zogno		IT	233	45.79	9.66	62
+Zadioa		CI	674	6.43	-6.40	25
+Zetea		RO	2231	46.38	25.37	81
+Zarrīn Rūd		IR	759	35.76	48.48	24
+Zarat		TN	1540	33.67	10.35	158
+Zhushan		CN	1	30.72	107.57	0
+Žebětín		CZ	698	49.21	16.49	118
+Zavoronezhskoye		RU	877	52.88	40.55	9
+Zhuyuan		CN	71	33.89	104.70	0
+Zraluo		CI	674	7.57	-5.89	25
+Zeeland		US	467	42.81	-86.02	168
+Zvëzdnyy Gorodok		RU	1017	55.88	38.11	9
+Zubří		CZ	1788	49.47	18.09	118
+Zoar		ZA	60	-33.50	21.44	14
+Zdvinsk		RU	190	54.70	78.67	89
+Zorya		UA	344	45.99	29.69	46
+Zakarékro		CI	721	5.11	-5.60	25
+Zaigrayevo		RU	755	51.83	108.26	175
+Zărneşti		RO	1570	45.30	26.87	81
+Zhongyi		CN	1	30.09	108.33	0
+Zagon		RO	2043	45.77	26.12	81
+Zaragoza de Guadalupe		MX	188	19.15	-99.65	8
+Zahia		CI	674	6.92	-6.58	25
+Zykovo		RU	294	55.96	93.16	126
+Zaouiet Medien		TN	1907	36.77	9.09	158
+Zimmerman		US	689	45.44	-93.59	53
+Zarnaq		IR	228	38.09	47.08	24
+Zvečka		RS	250	44.64	20.16	111
+Zephyrhills South		US	317	28.21	-82.19	16
+Zhigalovo		RU	483	54.81	105.16	175
+Zelarino		IT	969	45.52	12.21	62
+Zlynka		RU	663	52.43	31.74	9
+Zelenogorskiy		RU	529	55.03	87.00	182
+Zharrëz		AL	1894	40.71	19.65	202
+Zhelezinka		KZ	819	53.54	75.31	75
+Zi Byu Gon		MM	67	16.74	95.92	32
+Zogbodoua		CI	721	5.73	-6.31	25
+Zahesi		GE	2825	41.82	44.75	106
+Zons		DE	312	51.12	6.84	41
+Zemeş		RO	1393	46.58	26.42	81
+Żołynia	Zolynia	PL	1158	50.16	22.31	84
+Zakharivka		UA	344	47.33	29.75	46
+Zagórz		PL	1158	49.51	22.27	84
+Zapata		US	130	26.91	-99.27	53
+Zokoguhé-Didéguhé		CI	674	7.07	-6.46	25
+Zbąszynek		PL	1493	52.24	15.82	84
+Zaouiet Azmour		TN	1556	36.92	11.01	158
+Zebrzydowice		PL	892	49.88	18.61	84
+Znamyanka Druha		UA	1085	48.71	32.60	46
+Zapfendorf		DE	211	50.02	10.93	41
+Zhaksy		KZ	1325	51.91	67.32	75
+Zhdanovichy		BY	1401	53.94	27.43	82
+Zlynka		UA	1085	48.48	31.54	46
+Zuolan		CN	1	32.15	108.45	0
+Zebulon		US	341	35.82	-78.31	16
+Zapotlán de Juárez		MX	972	19.98	-98.86	8
+Zee Hpyu Kone		MM	779	25.99	95.70	32
+Žalec		SI	3067	46.25	15.16	224
+Zaymishche		RU	663	52.73	32.23	9
+Zakan-Yurt		RU	874	43.26	45.42	9
+Zalizne		UA	348	48.37	37.89	46
+Zruč nad Sázavou		CZ	1818	49.74	15.11	118
+Zborište		BA	431	45.15	16.02	157
+Zubutli-Miatli		RU	500	43.20	46.81	9
+Zébra		CI	674	6.92	-6.53	25
+Zacoalpan		MX	455	16.74	-98.29	8
+Zacualpan		MX	805	21.25	-105.17	150
+Zwartsluis		NL	1316	52.64	6.07	142
+Zolotukhino		RU	642	52.09	36.38	9
+Zhouxi		CN	1	31.82	108.48	0
+Zhurivka		UA	1120	50.50	31.78	46
+Zdovbytsia		UA	1014	50.50	26.25	46
+Zacatepec		MX	978	16.76	-97.99	8
+Zoumi		MA	304	34.80	-5.34	40
+Zharkovskiy		RU	676	55.85	32.27	9
+Zakogbeu		CI	674	6.78	-6.82	25
+Záhony		HU	1500	48.41	22.18	83
+Zimmi		SL	1037	7.31	-11.31	151
+Zator		PL	379	50.00	19.44	84
+Zeeland		NL	1028	51.70	5.68	142
+Ziduri		RO	1570	45.30	27.08	81
+Zasechnoye		RU	560	53.11	45.08	9
+Ziki		CI	918	5.76	-5.44	25
+Zaykovo		RU	214	57.56	62.76	97
+Zăbala		RO	2043	45.90	26.18	81
+Zuékokoré		CI	1412	6.57	-4.29	25
+Zuun		BE	555	50.79	4.28	131
+Żurawica		PL	1158	49.82	22.79	84
+Zabierzów		PL	379	50.11	19.80	84
+Zémongokaha		CI	647	9.65	-5.62	25
+Zavallya		UA	1085	48.22	30.02	46
+Zamaka		CI	1412	6.91	-3.42	25
+Znamensk		RU	609	54.61	21.23	194
+Zerarda		MA	276	33.97	-4.38	40
+Zakroguhé		CI	674	6.34	-6.47	25
+Zyukayka		RU	321	58.20	54.71	97
+Zmajevo		RS	1098	45.45	19.69	111
+Zasullia		UA	911	49.99	33.03	46
+Zāvosht		IR	228	37.37	46.08	24
+Zwötzen	Zwoetzen	DE	1089	50.85	12.09	41
+Zey		TR	881	37.79	38.24	2
+Zey		TR	881	37.81	38.25	2
+Zătreni		RO	1628	44.77	23.85	81
+Zuidoostbeemster		NL	412	52.52	4.95	142
+Zduny		PL	551	51.65	17.38	84
+Za Bougrine		MA	276	33.86	-4.49	40
+Zavetnyy		RU	351	44.93	41.14	9
+Zapolyarnyy		RU	1005	67.50	63.73	9
+Zehūkī		IR	769	27.08	57.06	24
+Zumpahuacán		MX	188	18.92	-99.57	8
+Zawīlah		LY	2341	26.16	15.13	109
+Zumikon		CH	686	47.33	8.62	204
+Zimandu Nou		RO	1253	46.28	21.40	81
+Zell		DE	1070	50.03	7.18	41
+Zhalghyztobe		KZ	830	49.21	81.22	75
+Zverinogolovskoye		RU	852	54.45	64.85	97
+Zăbrani		RO	1253	46.07	21.55	81
+Zevgolateió		GR	1994	37.93	22.80	162
+Żarki		PL	892	50.63	19.36	84
+Zozutla		MX	179	18.75	-97.65	8
+Zeltweg		AT	864	47.18	14.75	85
+Zabolottya		UA	1096	51.63	24.25	46
+Zaozerne		UA	800	45.16	33.28	185
+Zokolilié		CI	918	5.76	-5.64	25
+Zinzénou		CI	1412	6.88	-3.46	25
+Zasosna		RU	786	50.63	38.40	9
+Zalamea de la Serena		ES	1326	38.65	-5.66	42
+Zangīābād		IR	257	29.98	52.85	24
+Zongozotla		MX	179	19.98	-97.73	8
+Zolotarovo		UA	1288	48.18	23.50	46
+Zabrišće		BA	431	43.79	16.94	157
+Żabno		PL	379	50.13	20.89	84
+Zoola Danangoro		CI	674	7.18	-5.92	25
+Zoeterwoude-Dorp		NL	358	52.12	4.50	142
+Zuzwil		CH	1758	47.47	9.11	204
+Zăpodeni		RO	1835	46.75	27.65	81
+Zăvoi		RO	1718	45.52	22.42	81
+Zollikerberg		CH	686	47.35	8.60	204
+Zawidów		PL	892	51.03	15.06	84
+Zangīyān		IR	534	27.33	62.38	24
+Zaḩar		JO	519	32.57	35.78	110
+Zro		CI	1015	6.30	-7.51	25
+Zyogouiné		CI	1015	7.19	-7.64	25
+Znamyanka		UA	344	47.02	30.29	46
+Zerqan		AL	2392	41.50	20.36	202
+Zdiby		CZ	1818	50.17	14.45	118
+Żelechów		PL	177	51.81	21.90	84
+Zirgan		RU	289	53.22	55.92	97
+Zacisze-Zalesie-Szczytniki		PL	442	51.11	17.07	84
+Zumpahuacán		MX	188	18.84	-99.59	8
+Zörbig	Zoerbig	DE	1011	51.63	12.12	41
+Zdice		CZ	1818	49.91	13.98	118
+Zubra		UA	320	49.76	24.05	46
+Zhongwu		CN	4	22.63	113.84	0
+Zell am Main		DE	211	49.81	9.87	41
+Zolling		DE	211	48.45	11.77	41
+Zégréboué		CI	721	5.37	-5.92	25
+Zelenikovo		MK	3125	41.88	21.59	195
+Zamānābād		IR	41	35.55	51.52	24
+Zafreh		IR	202	32.50	51.50	24
+Zabolotiv		UA	1022	48.47	25.29	46
+Zaitseve		UA	348	48.39	38.03	46
+Zuid-Berghuizen		NL	1316	52.30	6.93	142
+Zorofla		CI	674	7.24	-6.26	25
+Żerniki		PL	442	51.12	16.92	84
+Zacate Colorado		MX	662	20.50	-97.53	8
+Zaffelare		BE	555	51.13	3.86	131
+Zhan’erxiang	Zhan'erxiang	CN	71	33.78	106.30	0
+Zélé		CI	1015	7.37	-7.58	25
+Zuogaiduoma		CN	71	35.06	103.13	0
+Zarichchia		UA	1288	48.28	22.99	46
+Zlaté Hory		CZ	1592	50.26	17.40	118
+Zavetnoye		RU	656	44.75	41.60	9
+Zortéa		BR	449	-27.45	-51.56	7
+Zhuxian		CN	1	31.28	110.07	0
+Zuidlaren		NL	1829	53.09	6.68	142
+Zwettl Stadt		AT	2045	48.61	15.17	85
+Zanzansso		CI	920	7.37	-3.88	25
+Zbýšov		CZ	698	49.16	16.35	118
+Zinacantán		MX	495	16.76	-92.72	8
+Zambrano		HN	364	14.27	-87.40	143
+Zeebrugge		BE	555	51.33	3.18	131
+Zhongliang		CN	1	31.59	109.34	0
+Zohor		SK	669	48.32	16.98	199
+Zaberfeld		DE	489	49.06	8.93	41
+Zarichchia		UA	1022	48.52	24.65	46
+Żarki		PL	379	50.08	19.35	84
+Zérédoukou		CI	918	5.93	-5.05	25
+Zóquite		MX	1249	22.79	-102.42	8
+Zhireken		RU	777	52.83	117.31	215
+Zahānah		TN	1385	37.04	10.04	158
+Zschadrass		DE	522	51.14	12.82	41
+Zanoufla		CI	674	6.80	-6.00	25
+Zhaishi Miaozu Dongzuxiang		CN	91	26.50	110.04	0
+Zīārān		IR	804	36.12	50.53	24
+Zawlnuam		IN	879	24.13	92.33	6
+Zagra		RO	1733	47.33	24.28	81
+Živinice		BA	1082	44.55	17.37	157
+Zelienople		US	196	40.79	-80.14	16
+Zibido San Giacomo		IT	233	45.36	9.11	62
+Zagyvarékas		HU	1803	47.27	20.13	83
+Zhayou		CN	71	34.99	102.78	0
+Zaplavnoye		RU	316	48.70	45.02	132
+Zugliano-Terenzano-Cargnacco		IT	1129	46.01	13.22	62
+Židlochovice		CZ	698	49.04	16.62	118
+Zolotkovo		RU	762	55.53	41.11	9
+Zahourayo		CI	721	5.47	-6.04	25
+Zougounéfla		CI	674	7.71	-5.93	25
+Zébénou		CI	1412	6.82	-3.57	25
+Zyryanka		RU	1031	65.74	150.89	266
+Zwätzen	Zwaetzen	DE	1089	50.96	11.62	41
+Zahna		DE	1011	51.91	12.79	41
+Zhaojia		CN	1	29.27	107.55	0
+Zeyābar		IR	505	37.43	49.25	24
+Zborov		SK	1702	49.37	21.31	199
+Zavet		BG	2366	43.76	26.68	121
+Žiri		SI	3153	46.04	14.11	224
+Zacango		MX	188	18.96	-99.70	8
+Zanzra		CI	674	7.48	-6.21	25
+Zarza de Alange		ES	1326	38.82	-6.22	42
+Zlaté Klasy		SK	1897	48.12	17.42	199
+Zepperen		BE	555	50.82	5.25	131
+Zhvyrka		UA	320	50.47	24.27	46
+Zarcero		CR	2091	10.18	-84.39	218
+Zornheim		DE	1070	49.89	8.22	41
+Zandak		RU	874	43.06	46.46	9
+Zahvizdia		UA	1022	48.92	24.66	46
+Zatyshshya		UA	344	47.33	29.88	46
+Zapotitlán de Vadillo		MX	217	19.55	-103.81	8
+Zalamea la Real		ES	438	37.68	-6.66	42
+Zouzoua		CI	674	6.56	-6.35	25
+Zogouiné		CI	1015	7.10	-7.98	25
+Zruč-Senec		CZ	1190	49.80	13.42	118
+Zacualpan de Amilpas		MX	797	18.78	-98.77	8
+Zaliznychne		UA	344	45.75	28.61	46
+Zandvoorde		BE	555	51.20	2.97	131
+Zăvoaia		RO	1308	44.95	27.48	81
+Zhovtantsi		UA	320	49.99	24.24	46
+Zesgehuchten		NL	1028	51.42	5.55	142
+Zégo		CI	918	6.14	-5.19	25
+Zapotitán de Hidalgo		MX	217	20.33	-103.48	8
+Złoczew	Zloczew	PL	470	51.42	18.60	84
+Zliv		CZ	1626	49.07	14.37	118
+Zérégouiné		CI	1015	7.56	-7.97	25
+Zabok		HR	3110	46.03	15.90	163
+Zams		AT	1407	47.16	10.59	85
+Żernica		PL	892	50.25	18.62	84
+Zotirpada		IN	13	18.59	73.10	6
+Zall-Bastar		AL	683	41.43	19.93	202
+Zagorochória		GR	1862	39.88	20.87	162
+Zschepplin		DE	522	51.50	12.60	41
+Zumbrota		US	689	44.29	-92.67	53
+Zéhiri		CI	918	6.02	-5.23	25
+Zriglo		CI	721	5.63	-7.37	25
+Zavodske		UA	1059	49.00	25.85	46
+Zakroczym		PL	177	52.43	20.61	84
+Zletovo		MK	2739	41.99	22.24	195
+Zámutov		SK	1702	48.90	21.56	199
+Zhiping		CN	1	31.80	108.81	0
+Zhamashi		CN	119	38.20	100.02	0
+Zachepylivka		UA	229	49.20	35.24	46
+Zabolotovka		RU	301	50.28	39.31	9
+Zhuravno		UA	320	49.26	24.28	46
+Zonal’noye	Zonal'noye	RU	477	52.67	84.94	171
+Zwierzyniec		PL	801	50.61	22.98	84
+Zarozhany		UA	957	48.42	26.30	46
+Zapotlán del Rey		MX	217	20.47	-102.93	8
+Žrnovnica		HR	1330	43.52	16.56	163
+Zuyivka		UA	348	48.06	38.25	46
+Zsombó		HU	1282	46.33	19.97	83
+Žiežmariai		LT	888	54.81	24.44	186
+Zhemtala		RU	1018	43.28	43.66	9
+Zblewo		PL	597	53.93	18.32	84
+Zirándaro de los Chávez		MX	455	18.48	-100.98	8
+Zarraga		PH	612	10.82	122.61	44
+Zichen-Zussen-Bolder		BE	555	50.79	5.62	131
+Zarrentin am Schaalsee		DE	1159	53.55	10.92	41
+Zhigansk		RU	1031	66.77	123.38	231
+Zamudio		ES	782	43.29	-2.87	42
+Zrnovci		MK	3177	41.86	22.44	195
+Zozocolco de Hidalgo		MX	662	20.14	-97.58	8
+Zicuirán		MX	410	18.88	-101.97	8
+Zugliano		IT	969	45.73	11.52	62
+Zapponeta		IT	845	41.46	15.96	62
+Zingst		DE	1159	54.44	12.69	41
+Zeleneč		CZ	1818	50.13	14.66	118
+Zalalövő		HU	1902	46.85	16.59	83
+Zhitnevo		RU	1017	55.34	37.91	9
+Zeytindağ		TR	99	38.97	27.07	2
+Zagórzyce		PL	1158	50.02	21.68	84
+Zamostea		RO	1691	47.87	26.20	81
+Zadiayo		CI	918	6.16	-6.25	25
+Zéo		CI	1015	7.12	-7.47	25
+Zaton		RU	477	53.29	83.81	171
+Zenzeli		RU	552	45.92	47.05	187
+Zudilovo		RU	477	53.49	83.89	171
+Zillah		US	393	46.40	-120.26	38
+Žirovnice		CZ	2042	49.25	15.19	118
+Żabnica		PL	892	49.58	19.16	84
+Zemlyansk		RU	301	51.90	38.73	9
+Zalakomár		HU	1902	46.54	17.18	83
+Zalesie Górne		PL	177	52.03	21.04	84
+Žacléř		CZ	1643	50.66	15.91	118
+Zélésso		CI	647	10.50	-6.50	25
+Zabrzeg		PL	892	49.92	18.94	84
+Zurumbeneo		MX	410	19.70	-101.01	8
+Zašová		CZ	1788	49.47	18.04	118
+Železniki		SI	3193	46.22	14.17	224
+Zarechnyy		RU	549	53.73	39.59	9
+Ždírec nad Doubravou		CZ	2042	49.70	15.81	118
+Žitište		RS	1098	45.48	20.55	111
+Zouata		CI	1015	7.47	-7.35	25
+Zaytā		PS	1284	32.39	35.05	244
+Ziemetshausen		DE	211	48.29	10.54	41
+Zabeltitz		DE	522	51.35	13.50	41
+Zhdankovskiy		RU	601	53.75	38.18	9
+Zhana-Omir		KZ	815	51.06	51.57	219
+Zelenets		RU	1005	61.88	50.75	9
+Zandanakaha		CI	647	10.05	-5.26	25
+Zaouia		DZ	1833	26.70	1.39	60
+Zahnitkiv		UA	344	48.05	28.89	46
+Zhuravka		UA	903	50.48	32.59	46
+Zizers		CH	2258	46.94	9.56	204
+Zapopan2		MX	217	20.72	-103.40	8
+Zaklików		PL	1158	50.76	22.10	84
+Zamora		HN	1531	15.63	-86.07	143
+Zhiletovo		RU	794	54.69	36.02	9
+Zubrzyca Górna		PL	379	49.56	19.65	84
+Zetten		NL	1224	51.93	5.71	142
+Zell unter Aichelberg		DE	489	48.65	9.57	41
+Zheleznodorozhnyy		RU	609	54.36	21.31	194
+Zaamslag		NL	2104	51.31	3.91	142
+Zagórów		PL	551	52.17	17.90	84
+Zacualpan		MX	188	18.72	-99.78	8
+Zozo Oliziriboué		CI	918	5.73	-5.68	25
+Zacazonapan		MX	188	19.07	-100.26	8
+Zagórze		PL	379	50.09	19.40	84
+Zarichne		UA	348	49.02	37.93	46
+Zistersdorf		AT	2045	48.54	16.76	85
+Zirahuén		MX	410	19.45	-101.73	8
+Zharyk		KZ	587	48.86	72.84	75
+Zschornewitz		DE	1011	51.72	12.40	41
+Zielonki		PL	379	50.12	19.92	84
+Zreče		SI	3206	46.38	15.38	224
+Závod		SK	669	48.54	17.03	199
+Zoandié		CI	1015	7.66	-7.32	25
+Zelem		BE	555	50.98	5.11	131
+Zákupy		CZ	1573	50.68	14.65	118
+Zemmer		DE	1070	49.90	6.70	41
+Zembrzyce		PL	379	49.78	19.60	84
+Zhavoronki		RU	1017	55.65	37.10	9
+Zakharovo		RU	549	54.37	39.28	9
+Ziesar		DE	1200	52.27	12.29	41
+Zoquitlán		MX	179	18.34	-97.02	8
+Zapotlán		MX	188	19.55	-98.90	8
+Zhuoyang		CN	65	26.63	119.02	0
+Zlatar		HR	3110	46.09	16.07	163
+Zellwood		US	317	28.73	-81.60	16
+Zantongouin		CI	1015	7.58	-7.79	25
+Zweisimmen		CH	1469	46.56	7.37	204
+Zahinos		ES	1326	38.33	-6.96	42
+Zacaola		MX	179	18.88	-97.85	8
+Ziasso		CI	647	10.00	-6.50	25
+Zergbeu		CI	721	5.90	-6.59	25
+Zīārat		IR	1262	29.28	51.07	24
+Złoty Stok	Zloty Stok	PL	442	50.44	16.88	84
+Zeytinliova		TR	1013	38.99	27.68	2
+Zákányszék		HU	1282	46.27	19.89	83
+Zunilito		GT	1748	14.61	-91.51	133
+Zuid-Beijerland		NL	358	51.75	4.37	142
+Zuienkerke		BE	555	51.27	3.16	131
+Zanjīreh-ye ‘Olyā	Zanjireh-ye 'Olya	IR	1370	33.81	46.57	24
+Zapoapan		MX	662	18.84	-96.99	8
+Žehra		SK	1063	48.98	20.79	199
+Zipári		GR	1968	36.88	27.21	162
+Zapotitlán		MX	179	18.33	-97.47	8
+Zacarias		BR	14	-21.05	-50.05	7
+Zīārat ‘Alī	Ziarat 'Ali	IR	769	27.74	57.23	24
+Zaïpobli		CI	1015	5.95	-7.47	25
+Zhelyabovka		UA	800	45.40	34.76	185
+Zhuravki		UA	800	45.13	35.22	185
+Zilzie		AU	104	-23.29	150.80	50
+Zona Urbana Ejido Isla Mujeres		MX	353	21.22	-86.85	140
+Zhukovka		RU	1017	56.48	37.52	9
+Zāwyat Umm ar Rakham		EG	1228	31.40	27.05	13
+Zhinvali		GE	2825	42.13	44.77	106
+Zopoco		MX	410	19.84	-102.08	8
+Zunzgen		CH	2564	47.45	7.81	204
+Zărand		RO	1253	46.40	21.65	81
+Zavar		SK	1897	48.35	17.67	199
+Zell		AT	1407	47.58	12.15	85
+Zérifla		CI	674	7.68	-5.99	25
+Zelënyy Bor		RU	294	53.62	91.62	126
+Zanaplidougou		CI	647	10.10	-5.18	25
+Ziriwa		CI	918	6.32	-6.18	25
+Zhilëvo		RU	1017	55.01	38.01	9
+Zephyrhills North		US	317	28.25	-82.17	16
+Zújar		ES	438	37.54	-2.84	42
+Zahattia		UA	1288	48.40	22.95	46
+Zarós		GR	1391	35.13	24.90	162
+Zipiajo		MX	410	19.79	-101.55	8
+Zwe Bar Kone Tan		MM	67	16.53	96.36	32
+Zeleneč		SK	1897	48.33	17.60	199
+Zoatecpan		MX	179	19.93	-97.62	8
+Ždánice		CZ	698	49.07	17.03	118
+Zarzecze		PL	1158	50.53	22.20	84
+Zonneu		CI	1015	7.17	-8.07	25
+Zolotoye Pole		UA	800	45.13	34.99	185
+Zaliztsi		UA	1059	49.80	25.38	46
+Zavāraq		IR	228	37.30	46.08	24
+Zalisne		UA	708	48.03	38.81	46
+Zillisheim		FR	921	47.70	7.30	69
+Zamostochye		BY	1401	53.82	27.87	82
+Zbiroh		CZ	1190	49.86	13.77	118
+Zastávka		CZ	698	49.19	16.36	118
+Zaborze		PL	379	50.02	19.24	84
+Zoupleu		CI	1015	7.66	-8.07	25
+Zacualpan		MX	455	17.09	-100.33	8
+Zhongdeng		CN	9	39.59	117.35	0
+Zrabisséifla		CI	674	7.47	-5.91	25
+Zarubino		RU	494	42.65	131.07	176
+Zona 179		IT	1918	41.00	15.62	62
+Zlataritsa		BG	1927	43.05	25.90	121
+Zonūz		IR	228	38.59	45.83	24
+Zmeyka		RU	656	44.14	43.12	9
+Zabłudów	Zabludow	PL	875	53.01	23.34	84
+Zhaogezhuang		CN	9	39.78	117.20	0
+Zarnaq		IR	228	37.98	46.43	24
+Zschortau		DE	522	51.48	12.36	41
+Złotniki Kujawskie	Zlotniki Kujawskie	PL	813	52.90	18.15	84
+Zaratán		ES	867	41.66	-4.78	42
+Zau de Câmpie		RO	1107	46.61	24.13	81
+Zougoussou		CI	674	6.92	-5.58	25
+Zitta		CI	674	6.75	-6.92	25
+Zsámbok		HU	1800	47.54	19.61	83
+Zlătunoaia		RO	1653	47.65	27.01	81
+Zagorá		GR	1341	39.45	23.10	162
+Zarrīnābād		IR	759	36.43	48.28	24
+Zobia		CI	674	6.69	-6.64	25
+Zolotyi Potik		UA	1059	48.91	25.34	46
+Zubrohlava		SK	1719	49.45	19.51	199
+Zegveld		NL	735	52.12	4.84	142
+Zeguetiela		CI	1986	9.81	-7.21	25
+Zbrosławice	Zbroslawice	PL	892	50.42	18.75	84
+Żarki-Letnisko		PL	892	50.62	19.28	84
+Zlatibor		RS	250	43.73	19.70	111
+Żelistrzewo		PL	597	54.68	18.42	84
+Zhiryatino		RU	663	53.23	33.73	9
+Zalom		UA	1288	48.25	23.32	46
+Zurndorf		AT	2812	47.98	17.00	85
+Zeltingen-Rachtig		DE	1070	49.95	7.02	41
+Żurowa		PL	379	49.83	21.17	84
+Zurgena		ES	438	37.34	-2.04	42
+Zynhary		TM	1042	38.11	64.75	129
+Zeddam		NL	1224	51.90	6.26	142
+Zhuqi		CN	65	26.15	119.10	0
+Zálesie		SK	669	48.17	17.27	199
+Zwaanshoek		NL	412	52.31	4.62	142
+Zoerle-Parwijs		BE	555	51.09	4.87	131
+Zeilarn		DE	211	48.30	12.84	41
+Zomba		HU	2287	46.41	18.57	83
+Zeiskam		DE	1070	49.23	8.25	41
+Zarichovo		UA	1288	48.77	22.52	46
+Zeveneken		BE	555	51.11	3.89	131
+Zemianska Olča		SK	1674	47.81	17.87	199
+Zīārat		IR	1006	36.71	54.48	24
+Zuidbroek		NL	1007	53.16	6.86	142
+Zelenoborsk		RU	868	61.47	64.04	97
+Zotoltitlán		MX	455	17.72	-99.29	8
+Zálesie		SK	1702	49.33	20.39	199
+Zhniatyno		UA	1288	48.35	22.59	46
+Zoppola		IT	1129	45.97	12.77	62
+Zavorychi		UA	1120	50.71	31.14	46
+Zalas		PL	379	50.08	19.62	84
+Zbehy		SK	1674	48.37	18.02	199
+Zlonice		CZ	1818	50.29	14.09	118
+Zougourouta		CI	674	6.65	-5.82	25
+Zabelê		BR	377	-8.08	-37.10	58
+Zeitlofs		DE	211	50.26	9.67	41
+Zorak		AM	2462	40.09	44.39	122
+Zavet-Leninskiy		UA	800	45.86	34.39	185
+Zarxoq		TJ	925	40.27	70.57	160
+Zala		CI	674	7.33	-6.69	25
+Zamárdi		HU	1879	46.88	17.95	83
+Zubovo		RU	846	60.32	36.97	9
+Zevenhoven		NL	358	52.18	4.78	142
+Zaniemyśl		PL	551	52.16	17.16	84
+Zougounou		CI	2801	6.87	-5.47	25
+Zhuangtou		CN	9	39.66	117.29	0
+Zámoly		HU	1583	47.32	18.41	83
+Zborov nad Bystricou		SK	1719	49.38	18.89	199
+Žlutice		CZ	2112	50.09	13.16	118
+Zafarraya		ES	438	36.98	-4.14	42
+Zachenberg		DE	211	48.97	13.00	41
+Zamou		CI	1004	8.56	-3.77	25
+Zagkliveri		GR	841	40.57	23.29	162
+Zwingen		CH	2564	47.44	7.53	204
+Zahibohio		CI	38	6.45	-5.95	25
+Zelenogradskiy		RU	1017	56.10	37.92	9
+Zielitz		DE	1011	52.29	11.68	41
+Zacatepec		MX	978	17.16	-95.91	8
+Zarren		BE	555	51.02	2.96	131
+Zwiefalten		DE	489	48.23	9.46	41
+Zalamea		MX	217	20.31	-102.51	8
+Žebrák		CZ	1818	49.88	13.90	118
+Zemné		SK	1674	47.98	17.99	199
+Žitoše		MK	2781	41.42	21.29	195
+Zhushi		CN	91	27.09	110.68	0
+Żerków		PL	551	52.07	17.56	84
+Zoagli		IT	511	44.34	9.27	62
+Zoupangbeu		CI	674	6.80	-6.77	25
+Zam		RO	1825	46.00	22.45	81
+Zagórnik		PL	379	49.84	19.38	84
+Zartonk		AM	2082	40.11	44.16	122
+Zoccorino-Vergo		IT	233	45.70	9.25	62
+Zalewo		PL	1252	53.85	19.61	84
+Zemen		BG	1708	42.48	22.75	121
+Zamostia		UA	957	48.35	25.42	46
+Zhuoluo		CN	71	34.73	103.34	0
+Żórawina		PL	442	50.98	17.04	84
+Zeda Sakara		GE	1395	42.14	43.07	106
+Zhadovka		RU	479	53.57	46.95	172
+Zaytā Jammā‘īn	Zayta Jamma'in	PS	1284	32.14	35.19	244
+Zérolé		CI	1015	7.74	-7.32	25
+Zandobbio		IT	233	45.69	9.86	62
+Zoba		CI	1015	7.29	-7.75	25
+Zuzenhausen		DE	489	49.30	8.82	41
+Zirahuato de los Bernal		MX	410	19.52	-100.41	8
+Zagyvaszántó		HU	1998	47.78	19.67	83
+Zubūbah		PS	1284	32.54	35.22	244
+Zillebeke		BE	555	50.83	2.92	131
+Zdounky		CZ	1788	49.23	17.32	118
+Zădăreni		RO	1253	46.13	21.22	81
+Zelyony Gorod		RU	254	56.18	44.07	9
+Zion		US	196	40.91	-77.68	16
+Zarechnoye		UA	800	44.85	34.26	185
+Zumbi		BR	43	-22.82	-43.18	7
+Zambujeira do Mar		PT	2274	37.53	-8.78	190
+Zhaoguli		CN	9	39.17	117.24	0
+Zuce		RS	250	44.70	20.56	111
+Zonno		GH	1711	10.78	-0.78	56
+Zhabagly		KZ	1053	42.44	70.48	75
+Zanasso		CI	647	10.60	-6.39	25
+Zelena		UA	957	48.36	26.73	46
+Zahuatlán de Morelos (San José)		MX	179	18.98	-97.87	8
+Zwolle		US	752	31.63	-93.64	53
+Zherebkove		UA	344	47.84	29.87	46
+Zvole		CZ	1818	49.93	14.42	118
+Żołędowo	Zoledowo	PL	813	53.22	18.06	84
+Zatoka		UA	344	46.07	30.46	46
+Zéménéfla		CI	674	6.64	-5.83	25
+Zizin		RO	983	45.64	25.78	81
+Znamenskoye		RU	863	53.28	35.68	9
+Zináparo		MX	410	20.17	-102.00	8
+Zūrābād		IR	131	36.74	57.34	24
+Zollino		IT	845	40.21	18.25	62
+Zell		CH	1714	47.14	7.92	204
+Zebrzydowice		PL	379	49.89	19.67	84
+Žabljak		ME	3295	43.15	19.12	229
+Zagorskie Dali		RU	1017	56.39	37.99	9
+Zeillern		AT	2045	48.13	14.81	85
+Zuberec		SK	1719	49.26	19.61	199
+Zomplou		CI	1015	6.62	-8.15	25
+Zîrnești		MD	2279	46.01	28.16	170
+Žandov		CZ	1573	50.71	14.40	118
+Zacualpan		MX	1291	19.36	-103.82	8
+Zaroko		CI	918	6.14	-5.30	25
+Zilupe		LV	2934	56.39	28.12	155
+Zelenyy Hay		UA	957	48.23	26.21	46
+Zbůch		CZ	1190	49.68	13.23	118
+Zonza		FR	1990	41.75	9.17	69
+Zoziv		UA	799	49.32	29.01	46
+Zangboplé		CI	647	9.32	-5.86	25
+Zelenogorskoye		UA	800	45.01	34.47	185
+Zandt		DE	211	49.15	12.73	41
+Zozocolco de Guerrero		MX	179	20.10	-97.57	8
+Zâmbreasca		RO	2181	44.32	24.98	81
+Zacapuato		MX	455	18.67	-100.61	8
+Želechovice nad Dřevnicí		CZ	1788	49.22	17.74	118
+Záhorská Ves		SK	669	48.38	16.85	199
+Zell im Fichtelgebirge		DE	211	50.14	11.82	41
+Zawātā		PS	1284	32.25	35.23	244
+Zawichost		PL	1178	50.81	21.85	84
+Zebil		RO	1861	44.95	28.77	81
+Zscherndorf		DE	1011	51.61	12.27	41
+Ziwayo		CI	721	5.70	-6.15	25
+Za		CI	674	6.72	-6.43	25
+Zalazzia		UA	1096	51.73	25.17	46
+Zbuczyn		PL	177	52.09	22.44	84
+Zaporozhye		KZ	1325	51.61	67.42	75
+Zacatla		MX	662	19.01	-97.14	8
+Znob Novhorodske		UA	973	52.26	33.60	46
+Zgornji Duplek		SI	3305	46.51	15.72	224
+Zoboua		CI	674	6.70	-6.56	25
+Ziquítaro		MX	410	20.06	-101.89	8
+Zarechnoye		UA	800	45.74	34.48	185
+Zrazkove		UA	708	48.56	39.22	46
+Ziziessou		CI	920	7.10	-5.08	25
+Zolfo Springs		US	317	27.49	-81.80	16
+Zhirovichi		BY	751	53.01	25.34	82
+Zhemchug		RU	755	51.69	102.46	175
+Župčany		SK	1702	49.01	21.16	199
+Zapson		UA	1288	48.28	22.47	46
+Zhovte		UA	324	48.50	33.54	46
+Zemplínska Teplica		SK	1063	48.65	21.57	199
+Zerkegem		BE	555	51.17	3.07	131
+Zolotnyky		UA	1059	49.29	25.38	46
+Zell am Ziller		AT	1407	47.23	11.88	85
+Zendeh Jān		IR	131	35.25	58.41	24
+Zorita		ES	1326	39.29	-5.70	42
+Zaisenhausen		DE	489	49.11	8.81	41
+Zacamulpa Tlalmimilolpan		MX	188	19.39	-99.45	8
+Zaidín		ES	437	41.60	0.26	42
+Zocca		IT	713	44.35	10.99	62
+Żebbuġ		MT	38	36.07	14.24	294
+Zhongxinqiao		CN	9	39.04	117.56	0
+Zaluzhzhia		UA	1288	48.36	22.85	46
+Zevergem		BE	555	50.98	3.69	131
+Zeigler		US	112	37.90	-89.05	53
+Zásmuky		CZ	1818	49.95	15.03	118
+Zézra		CI	674	7.69	-6.51	25
+Zandbergen		BE	555	50.80	3.97	131
+Zefreh		IR	202	32.90	52.29	24
+Zutkerque		FR	1019	50.85	2.07	69
+Zalakaros		HU	1902	46.57	17.12	83
+Zapotitlán		MX	179	20.00	-97.71	8
+Zarza de Granadilla		ES	1326	40.24	-6.05	42
+Zungri		IT	1209	38.66	15.98	62
+Zamora Pico de Oro		MX	495	16.33	-90.77	8
+Žihárec		SK	1674	48.07	17.89	199
+Zagnańsk		PL	1178	50.98	20.66	84
+Zoravan		AM	2038	40.36	44.52	122
+Zohouéleu		CI	1015	7.06	-8.17	25
+Zemianske Kostoľany		SK	1941	48.69	18.53	199
+Zoquiapan		MX	188	19.32	-98.85	8
+Zee Pin Wea		MM	67	17.08	96.22	32
+Zweiflingen		DE	489	49.26	9.52	41
+Zacapalco		MX	797	18.64	-98.96	8
+Zapotitlán Tablas		MX	455	17.42	-98.78	8
+Zemlianky		UA	348	48.13	37.91	46
+Zákopčie		SK	1719	49.41	18.73	199
+Zouzousso II		CI	1015	7.82	-7.65	25
+Zepponami		IT	129	42.53	12.05	62
+Znyats’ovo	Znyats'ovo	UA	1288	48.48	22.51	46
+Zabierzów Bocheński		PL	379	50.07	20.32	84
+Zarya		RU	477	52.60	85.18	171
+Ziondrou Zibo		CI	1015	7.17	-7.40	25
+Zinna		DE	522	51.57	12.95	41
+Zernien		DE	572	53.07	10.88	41
+Zubrzyca Dolna		PL	379	49.53	19.67	84
+Zanakaha		CI	647	9.64	-5.64	25
+Zorlesco		IT	233	45.20	9.62	62
+Zerf		DE	1070	49.60	6.68	41
+Zéménéfla		CI	674	6.54	-5.79	25
+Zöblitz	Zoeblitz	DE	522	50.66	13.23	41
+Zona Urbana Ejidal		MX	978	18.53	-96.59	8
+Žabčice		CZ	698	49.01	16.60	118
+Ziano di Fiemme		IT	1476	46.29	11.56	62
+Zuydcoote		FR	1019	51.06	2.49	69
+Zmijavci		HR	1330	43.41	17.21	163
+Zavydovo		UA	1288	48.39	22.90	46
+Zaratamo		ES	782	43.22	-2.87	42
+Zwölfaxing	Zwoelfaxing	AT	2045	48.11	16.46	85
+Ziltendorf		DE	1200	52.21	14.62	41
+Zavetnoye		UA	800	45.33	34.81	185
+Zagrodno		PL	442	51.19	15.87	84
+Zakrzewo		PL	551	53.41	17.15	84
+Zapotitlán		GT	1345	14.14	-89.83	133
+Zdíkov		CZ	1626	49.08	13.70	118
+Zagoué		CI	1015	7.48	-7.50	25
+Zol’noye	Zol'noye	RU	279	53.44	49.80	119
+Zarubino		RU	1071	58.73	33.48	9
+Zlechov		CZ	1788	49.07	17.38	118
+Zscherben		DE	1011	51.47	11.87	41
+Zlazne		UA	1014	50.93	26.22	46
+Zappendorf		DE	1011	51.51	11.80	41
+Zarzecze		PL	1158	49.99	22.54	84
+Zhiguli		RU	279	53.36	49.30	119
+Zaaydarivka		UA	708	49.56	39.10	46
+Ziersdorf		AT	2045	48.53	15.93	85
+Ziguédia		CI	674	6.76	-6.52	25
+Železná Ruda		CZ	1190	49.14	13.24	118
+Zarpen		DE	985	53.87	10.52	41
+Zilwaukee		US	467	43.48	-83.92	168
+Zangokro		CI	375	7.85	-5.57	25
+Zegge		NL	1028	51.56	4.52	142
+Zygós		GR	1997	41.01	24.38	162
+Želetava		CZ	2042	49.14	15.67	118
+Zahara		ES	438	36.84	-5.39	42
+Zambana		IT	1476	46.15	11.10	62
+Zeccone		IT	233	45.26	9.20	62
+Zaječí		CZ	698	48.87	16.77	118
+Zubrets		UA	1059	48.99	25.29	46
+Zemunik Donji		HR	1844	44.11	15.38	163
+Zigopa		CI	918	6.19	-5.77	25
+Zagarise		IT	1209	39.00	16.66	62
+Zédékan		CI	375	7.63	-5.57	25
+Zabrđe	Zabrge	BA	1082	44.71	18.99	157
+Zempoala		MX	179	20.09	-98.00	8
+Zaragoza		MX	1687	19.32	-98.26	8
+Zádveřice-Raková		CZ	1788	49.22	17.80	118
+Ziombli		CI	1015	6.55	-8.38	25
+Zgłobień	Zglobien	PL	1158	50.01	21.85	84
+Zépo		CI	1004	8.12	-3.21	25
+Zwota		DE	522	50.35	12.42	41
+Zongopleu		CI	1015	7.12	-8.28	25
+Zoukoubré		CI	918	6.32	-6.21	25
+Zminjak		RS	250	44.76	19.47	111
+Zäziwil		CH	1469	46.90	7.66	204
+Zakliczyn		PL	379	49.86	20.81	84
+Zhvanets		UA	922	48.55	26.49	46
+Zaliznyi Port		UA	1858	46.12	32.30	46
+Zacacoyuca		MX	455	18.25	-99.53	8
+Zībā Kenār		IR	505	37.43	49.87	24
+Zagoué-Guiané		CI	1015	7.87	-7.43	25
+Zothé		MX	972	20.37	-99.72	8
+Zar		AM	2038	40.26	44.73	122
+Zovreti		GE	1395	42.19	43.04	106
+Zănoaga		RO	1035	44.16	24.10	81
+Zell-Arzberg		AT	2045	47.95	14.79	85
+Zacualtipanito		MX	972	21.15	-98.80	8
+Zabelê		BR	352	-5.37	-35.74	58
+Żegocina		PL	379	49.81	20.42	84
+Zamch		PL	801	50.32	23.03	84
+Zębowice		PL	1436	50.76	18.34	84
+Zelenohirske		UA	344	47.88	30.10	46
+Zoquitlán		MX	455	17.34	-98.95	8
+Zenīvand		IR	976	36.80	53.32	24
+Zovaber		AM	2553	40.57	44.79	122
+Zarza la Mayor		ES	1326	39.88	-6.86	42
+Zipacón		CO	458	4.76	-74.38	21
+Zgornje Bitnje		SI	2215	46.22	14.34	224
+Zona Industriale		IT	1655	43.26	13.49	62
+Zapotitlán Lagunas		MX	978	17.76	-98.39	8
+Zhuravli		UA	800	45.25	33.64	185
+Zougban		CI	375	7.70	-4.75	25
+Zrub-Komarivskyy		UA	957	48.16	25.57	46
+Zébizékou		CI	918	6.35	-5.94	25
+Zerind		RO	1253	46.62	21.52	81
+Zelo Surrigone		IT	233	45.39	8.99	62
+Zavodouspenskoye		RU	214	56.86	65.02	97
+Zaječov		CZ	1818	49.77	13.84	118
+Zbuzany		CZ	1818	50.02	14.29	118
+Zborovice		CZ	1788	49.25	17.28	118
+Żerniki Wrocławskie	Zerniki Wroclawskie	PL	442	51.03	17.06	84
+Zan Hounien		CI	1015	7.12	-8.12	25
+Zyndan		KG	1690	42.64	78.87	139
+Zolé		CI	1015	7.20	-8.17	25
+Zaliznytsia		UA	1096	51.70	25.57	46
+Zlonín		CZ	1818	50.22	14.51	118
+Zurow		DE	1159	53.86	11.61	41
+Zegbao		CI	1986	9.43	-7.27	25
+Zashkiv		UA	320	49.95	23.99	46
+Zamachihue		MX	422	22.51	-99.66	8
+Žitenice		CZ	1648	50.56	14.16	118
+Žrnovo		HR	2391	42.95	17.11	163
+Zhenhaicun		CN	65	24.26	118.09	0
+Zarjān		IR	257	28.94	53.21	24
+Żyrzyn		PL	801	51.50	22.09	84
+Żyraków		PL	1158	50.09	21.40	84
+Zakrzówek		PL	801	50.95	22.38	84
+Zeytinbeli		TR	167	36.81	35.74	2
+Zarala		CI	1004	8.28	-2.53	25
+Zapolice		PL	470	51.54	18.88	84
+Zlatar bistrica		HR	3110	46.05	16.09	163
+Zlatníky-Hodkovice		CZ	1818	49.97	14.48	118
+Zekharya		IL	326	31.71	34.94	135
+Zoquiapa		MX	455	17.54	-99.28	8
+Zeyne		TR	550	36.44	33.53	2
+Zlătărei		RO	1628	44.63	24.26	81
+Zaritap		AM	2940	39.64	45.51	122
+Zaragoza		MX	978	16.67	-97.79	8
+Zakupne		UA	922	49.12	26.33	46
+Zaragoza (Puerto de Medina)		MX	410	19.87	-100.12	8
+Zeri		IT	748	44.35	9.76	62
+Zapoapan de Cabañas		MX	662	18.33	-95.10	8
+Zeiselmauer		AT	2045	48.33	16.18	85
+Zwaagdijk-Oost		NL	412	52.71	5.14	142
+Zbraslavice		CZ	1818	49.81	15.18	118
+Zoumènè		CI	647	9.45	-5.87	25
+Złota	Zlota	PL	379	49.88	20.69	84
+Ždiar		SK	1702	49.27	20.26	199
+Zhuravlyovka		UA	800	45.18	34.00	185
+Zacatonal de Juárez		MX	495	17.27	-92.80	8
+Zhongfang		CN	91	27.41	109.93	0
+Zangarro (Zangarro Nuevo)		MX	195	20.86	-101.27	8
+Zhuravlivka		UA	799	48.64	28.72	46
+Zona Tenda		CV	1614	15.14	-23.54	251
+Zé		CI	1015	7.39	-7.47	25
+Zengjia		CN	2	32.62	106.10	0
+Zadní Mostek		CZ	1643	50.50	15.70	118
+Ziesendorf		DE	1159	53.99	12.04	41
+Zeppelinheim		DE	462	50.04	8.61	41
+Žirany		SK	1674	48.38	18.18	199
+Zavodivka		UA	344	47.23	30.81	46
+Zoquitipán		MX	972	20.91	-98.43	8
+Zvanivka		UA	348	48.81	38.08	46
+Zaniza		MX	978	16.66	-97.34	8
+Zharikovo		RU	494	44.59	131.73	176
+Zdorivka		UA	1120	50.20	30.25	46
+Zeytinli		TR	167	36.99	35.13	2
+Zarechnyy		RU	696	57.47	42.28	9
+Zărneștii de Slănic		RO	1570	45.28	26.76	81
+Zédéguhé		CI	674	6.52	-6.78	25
+Zarzalejo		ES	88	40.55	-4.18	42
+Znamenka		BY	784	51.88	23.66	82
+Zou-Yahi		CI	1015	6.33	-8.24	25
+Zhankhoteko		RU	1018	43.56	43.21	9
+Zangohoba		CI	1986	9.30	-7.20	25
+Žiželice		CZ	1818	50.13	15.39	118
+Zégata		CI	674	6.98	-5.59	25
+Zabanandougou		CI	1563	8.27	-8.17	25
+Zacacuautla		MX	972	20.22	-98.23	8
+Zabłocie	Zablocie	PL	892	49.90	18.78	84
+Zamishevo		RU	663	52.54	32.01	9
+Zirimícuaro		MX	410	19.41	-101.96	8
+Zoutelande		NL	2104	51.50	3.48	142
+Zacatula		MX	455	18.01	-102.18	8
+Zhovte		UA	708	48.65	39.11	46
+Ždralovi		HR	2444	45.88	16.88	163
+Zāvīyeh-e Ḩasan Khān		IR	515	38.56	44.88	24
+Zozea		MX	972	20.43	-99.36	8
+Zhuzhoujiang Miaozuxiang		CN	91	26.68	110.07	0
+Žagarė		LT	1593	56.36	23.25	186
+Zhuravychi		UA	1096	50.98	25.72	46
+Zapote de Peralta		MX	195	20.45	-101.39	8
+Zuivtsi		UA	911	50.18	33.75	46
+Zézayo		CI	674	6.37	-6.24	25
+Zakīābād		IR	223	35.83	50.67	24
+Zumpango		MX	1687	19.56	-98.22	8
+Zopilotepe		HN	1374	14.60	-86.27	143
+Zwierzyń		PL	1493	52.83	15.57	84
+Zyuzel’skiy	Zyuzel'skiy	RU	214	56.49	60.13	97
+Zakoua		CI	674	6.80	-6.45	25
+Zhujiachang		CN	66	27.36	108.94	0
+Zdrapți		RO	1825	46.16	22.87	81
+Zhuravlykha		UA	1120	49.42	30.35	46
+Zusamaltheim		DE	211	48.53	10.64	41
+Zebegény		HU	1800	47.80	18.91	83
+Zbraslav		CZ	698	49.22	16.29	118
+Zaisho		JP	843	25.83	131.23	12
+Želešice		CZ	698	49.12	16.58	118
+Žemaičių Naumiestis		LT	1243	55.36	21.70	186
+Žujince		RS	250	42.32	21.70	111
+Ziévaso		CI	1986	9.42	-7.59	25
+Ziédougou		CI	647	9.25	-6.49	25
+Zamarski		PL	892	49.78	18.67	84
+Z̄avāt-e Sharq		IR	976	36.63	51.38	24
+Žihle		CZ	1190	50.04	13.38	118
+Živinice		BA	1082	44.96	17.94	157
+Zébénin		CI	1986	9.32	-7.32	25
+Züssow	Zuessow	DE	1159	53.98	13.55	41
+Žleby		CZ	1818	49.89	15.49	118
+Zapuyo		MX	422	21.35	-98.92	8
+Zahutyń		PL	1158	49.53	22.23	84
+Zgornje Pirniče		SI	3034	46.14	14.43	224
+Zaragoza la Montaña		MX	495	16.42	-92.21	8
+Zorești		RO	1570	45.18	26.70	81
+Zimbor		RO	2012	47.00	23.27	81
+Zadvorsko		HR	451	45.72	15.91	163
+Zimnicele		RO	2181	43.66	25.41	81
+Zaragoua		CI	674	6.79	-6.40	25
+Zoyatitla		MX	179	19.82	-97.82	8
+Żabia Wola		PL	177	52.03	20.69	84
+Zirekli		TR	1459	39.04	42.97	2
+Żelazków		PL	551	51.85	18.17	84
+Zabrod'		UA	1288	48.93	22.46	46
+Zabrid		UA	1288	48.29	23.57	46
+Zacamixtle		MX	662	21.25	-97.72	8
+Żurawiczki		PL	1158	50.01	22.50	84
+Zapotitlán Palmas		MX	978	17.89	-97.82	8
+Zhadove		UA	903	52.05	32.69	46
+Zermeghedo		IT	969	45.48	11.37	62
+Zuilichem		NL	1224	51.81	5.14	142
+Zevenbergschen Hoek		NL	1028	51.67	4.68	142
+Zangagleu		CI	1015	7.45	-8.30	25
+Zolotarivka		UA	348	48.00	38.19	46
+Zougoussi		CI	920	6.25	-5.03	25
+Zizicazapa		MX	455	17.52	-99.15	8
+Zocoteaca de León		MX	978	16.64	-98.00	8
+Zouar		TD	3121	20.46	16.53	103
+Zbytków		PL	892	49.92	18.73	84
+Zokoma		CI	1015	7.79	-7.86	25
+Zahidougba		CI	918	5.79	-5.76	25
+Zorge		DE	572	51.63	10.63	41
+Zegerscappel		FR	1019	50.88	2.40	69
+Zybiny		UA	800	45.24	34.65	185
+Zaakro		CI	920	6.60	-5.07	25
+Zoutkamp		NL	1007	53.34	6.30	142
+Zuoz		CH	2258	46.60	9.96	204
+Zanakaha		CI	375	8.70	-5.54	25
+Zgornja Polskava		SI	2930	46.43	15.61	224
+Zeynabī		IR	769	26.88	55.96	24
+Zonianá		GR	1391	35.30	24.83	162
+Zillingdorf		AT	2045	47.85	16.33	85
+Zell an der Pram		AT	1103	48.32	13.63	85
+Zhongshang Garden		CN	4	22.56	113.90	0
+Zakoa		CI	918	6.20	-6.24	25
+Zequentic		MX	495	16.72	-92.83	8
+Zahara de los Atunes		ES	438	36.14	-5.85	42
+Złota	Zlota	PL	1178	50.38	20.59	84
+Zarzecze		PL	379	50.37	19.70	84
+Zvëzdnyy		RU	483	56.75	106.48	175
+Zvenyhorod		UA	320	49.74	24.25	46
+Zaguédia		CI	674	6.68	-6.43	25
+Ziroudani		KM	2620	-12.33	43.78	272
+Zagăr		RO	1107	46.35	24.62	81
+Zokrodépié		CI	674	6.63	-6.45	25
+Zetan		IL	938	31.98	34.89	135
+Zarudchi		UA	1096	51.77	25.53	46
+Zmeu		RO	733	47.19	27.18	81
+Za Yat Kone		MM	67	16.65	96.02	32
+Zaherpur		BD	1060	24.68	91.18	10
+Zamarovce		SK	1941	48.91	18.05	199
+Žďár	Zgar	CZ	1818	50.54	15.08	118
+Zhongfang		CN	65	26.60	119.43	0
+Zenting		DE	211	48.79	13.26	41
+Zorlenţu Mare		RO	1718	45.45	21.96	81
+Zavetnoye		UA	800	45.12	36.40	185
+Zalesie		PL	1158	50.01	22.53	84
+Zangakatun		AM	2462	39.82	45.04	122
+Zagersdorf		AT	2812	47.76	16.51	85
+Zegata-Gouro		CI	674	6.79	-6.06	25
+Zátor		CZ	908	50.03	17.59	118
+Zdenci Brdovečki		HR	2346	45.87	15.75	163
+Zwochau		DE	522	51.46	12.27	41
+Zederhaus		AT	1298	47.16	13.51	85
+Zeanuri		ES	782	43.10	-2.75	42
+Zaragoza		MX	495	17.01	-91.64	8
+Zăuan		RO	2012	47.22	22.66	81
+Zaitseve		UA	348	48.53	38.07	46
+Zemo-Barghebi		GE	1863	42.57	41.65	106
+Zolonquiapa		MX	179	18.58	-98.53	8
+Zalissia		UA	1096	51.55	24.95	46
+Závišice		CZ	908	49.61	18.10	118
+Zebulon		US	576	33.10	-84.34	16
+Želiv		CZ	2042	49.53	15.22	118
+Zalha		RO	2012	47.18	23.53	81
+Zăval		RO	1035	43.85	23.84	81
+Zétrozon		CI	1015	7.05	-7.17	25
+Žlutava		CZ	1788	49.20	17.49	118
+Zabrušany		CZ	1648	50.60	13.79	118
+Zumpango		MX	455	17.93	-98.68	8
+Zotro Darra		CI	1015	6.93	-8.28	25
+Záryby		CZ	1818	50.22	14.63	118
+Zanikro		CI	375	7.82	-5.30	25
+Zellerndorf		AT	2045	48.70	15.96	85
+Zacatal		MX	978	16.94	-95.20	8
+Zuccoli		AU	1379	-12.51	131.01	250
+Zakrzów		PL	379	49.83	19.65	84
+Žulová		CZ	1592	50.31	17.10	118
+Zelenyi Hai		UA	616	46.94	32.24	46
+Zarrendorf		DE	1159	54.24	13.10	41
+Zamora		MX	662	18.58	-95.48	8
+Żabieniec		PL	177	52.06	21.05	84
+Zerfaliu		IT	1333	39.96	8.71	62
+Zapotán		MX	805	21.09	-104.86	150
+Zapote de Cestau		MX	195	20.48	-101.68	8
+Zihuateutla		MX	179	20.25	-97.89	8
+Zarzecze		PL	892	49.72	19.18	84
+Zétrud-Lumay		BE	1149	50.76	4.89	131
+Zoyatlán		MX	455	16.71	-98.73	8
+Zapotanito		MX	805	21.31	-104.61	150
+Zroninfla		CI	674	7.75	-7.00	25
+Zéguéré		CI	647	9.85	-6.01	25
+Zéréguhé		CI	674	6.43	-6.54	25
+Zhongzhai		CN	91	27.20	109.27	0
+Zelocotitlán		MX	455	17.45	-99.11	8
+Zapote de Palomas		MX	195	20.58	-101.11	8
+Zvenyhorodka		UA	1085	48.62	33.14	46
+Zarkī		IR	131	36.36	59.65	24
+Zemo Gulripshi		GE	1863	42.95	41.14	106
+Zhdeniyevo		UA	1288	48.77	22.97	46
+Zarszyn		PL	1158	49.58	22.01	84
+Zmiennica		PL	1158	49.68	21.97	84
+Zbójna		PL	875	53.24	21.79	84
+Złotniki	Zlotniki	PL	551	52.49	16.84	84
+Zarih		UA	911	49.81	32.66	46
+Zambla		ML	775	10.24	-6.99	25
+Zacate Colorado Segundo (Fraternidad)		MX	662	18.68	-95.97	8
+Zorkino		UA	800	45.55	34.71	185
+Zaliznychne		UA	425	47.65	36.17	46
+Zaitseve		UA	324	48.43	35.67	46
+Železnice		CZ	1643	50.47	15.38	118
+Zaafrane		TN	2283	33.44	8.92	158
+Zagra		ES	438	37.26	-4.17	42
+Zorile		RO	1987	44.38	25.81	81
+Zdziechowice Drugie		PL	1158	50.78	22.11	84
+Zadnistryanske		UA	1022	49.19	24.69	46
+Zavadka		UA	1288	48.79	23.13	46
+Zenson di Piave		IT	969	45.68	12.49	62
+Zotoluca		MX	972	19.61	-98.51	8
+Zigrigbi		CI	918	5.61	-5.42	25
+Zimmersheim		FR	921	47.72	7.39	69
+Zilacayotitlán		MX	455	17.30	-98.55	8
+Zuenda		CI	375	7.70	-5.59	25
+Zacualpa		MX	495	15.17	-92.63	8
+Zăvoiu		RO	1845	44.66	25.40	81
+Zöschen	Zoeschen	DE	1011	51.36	12.12	41
+Zoh-Laguna		MX	1083	18.59	-89.42	115
+Zaporizhzhya		UA	425	47.15	35.74	46
+Zacapala		MX	179	18.59	-98.07	8
+Zapote de Barajas		MX	195	20.38	-101.70	8
+Zoyotla		MX	179	19.93	-97.69	8
+Zūdān		IR	202	32.44	51.58	24
+Zalesye		UA	800	44.89	34.10	185
+Zykovo		RU	833	54.07	45.09	9
+Zhovnyne		UA	940	49.38	32.68	46
+Zapotillo de Mogotes		MX	195	20.38	-101.25	8
+Zubivka		UA	911	50.02	33.70	46
+Zagavia		RO	733	47.42	26.90	81
+Zédé-N'Drébo		CI	375	7.51	-5.51	25
+Zijtaart		NL	1028	51.59	5.54	142
+Zernez		CH	2258	46.70	10.09	204
+Žužemberk		SI	3398	45.83	14.93	224
+Zillingtal		AT	2812	47.81	16.41	85
+Zemo Eshera		GE	1863	43.07	40.88	106
+Zall-Dardhë		AL	2392	41.81	20.34	202
+Zamora		MX	382	29.26	-110.89	149
+Za Hung		VN	247	15.89	107.68	4
+Zetaquira		CO	1241	5.28	-73.17	21
+Žeravice		CZ	698	49.02	17.24	118
+Zapoapan de Amapan		MX	662	18.24	-95.18	8
+Zemplínska Široká		SK	1063	48.69	21.98	199
+Zhuguang		CN	4	22.57	113.96	0
+Zwentendorf		AT	2045	48.35	15.91	85
+Zvončín		SK	1897	48.40	17.51	199
+Záhorovice		CZ	1788	49.02	17.78	118
+Zvirove		UA	348	48.25	37.13	46
+Zeddiani		IT	1333	39.99	8.60	62
+Zéitouo		CI	1015	6.63	-8.36	25
+Zacamulpa		MX	972	20.01	-99.26	8
+Zurita		ES	1234	43.34	-4.00	42
+Zena		US	31	42.02	-74.08	16
+Zerzavatçı	Zerzavatci	TR	6	41.13	29.16	2
+Zhuky		UA	911	49.67	34.50	46
+Zodri		CI	1015	7.00	-7.76	25
+Zaton		HR	2391	42.69	18.04	163
+Zeme		IT	233	45.20	8.67	62
+Zernovoye		UA	800	45.32	34.48	185
+Zangberg		DE	211	48.27	12.42	41
+Zasip		SI	3049	46.39	14.11	224
+Zhaludok		BY	751	53.60	24.98	82
+Zaporizke		UA	324	47.65	33.81	46
+Zidurile		RO	1845	44.58	25.55	81
+Zarech’ye	Zarech'ye	RU	794	53.73	35.63	9
+Zoquiopan		MX	179	20.01	-97.60	8
+Ziertheim		DE	211	48.65	10.40	41
+Zaperedillia		UA	1288	48.48	23.51	46
+Zacalaca		MX	353	20.06	-88.60	140
+Zoelen		NL	1224	51.91	5.40	142
+Zabukovica		SI	3067	46.21	15.16	224
+Zarlardinge		BE	555	50.76	3.83	131
+Zelenikovo		MK	3125	41.87	21.60	195
+Zaborze		PL	892	49.87	18.80	84
+Zhdany		UA	911	50.20	33.21	46
+Zhar		UA	940	49.65	32.10	46
+Zánka		HU	1957	46.87	17.68	83
+Zaleszany		PL	1158	50.65	21.89	84
+Zimino		UA	800	45.51	33.51	185
+Zinasco Vecchio		IT	233	45.13	9.03	62
+Zhemchuzhina		UA	800	45.27	34.66	185
+Zatory		PL	177	52.60	21.18	84
+Zheleznodorozhnoye		UA	800	44.72	33.80	185
+Zawidz		PL	177	52.83	19.87	84
+Zabór		PL	1493	51.95	15.72	84
+Zernovoye		UA	800	45.29	33.86	185
+Zibello		IT	713	45.02	10.13	62
+Zwettl an der Rodl		AT	1103	48.47	14.27	85
+Żarnów		PL	470	51.25	20.17	84
+Zone		IT	233	45.76	10.12	62
+Zerbolò		IT	233	45.21	9.01	62
+Zgornja Hajdina		SI	3430	46.41	15.84	224
+Zorivka		UA	940	49.82	32.24	46
+Zbójno		PL	813	53.01	19.16	84
+Zuheros		ES	438	37.54	-4.32	42
+Žminj		HR	2015	45.14	13.91	163
+Zelene		UA	1022	48.05	24.75	46
+Żółkiewka	Zolkiewka	PL	801	50.91	22.83	84
+Zaccanopoli		IT	1209	38.67	15.93	62
+Zapatero		PE	2044	-6.53	-76.49	20
+Zungoli		IT	343	41.13	15.20	62
+Zdenci		HR	2716	45.59	17.95	163
+Ziarat		PK	199	30.38	67.73	5
+Zöbern	Zoebern	AT	2045	47.51	16.13	85
+Zumaglia		IT	366	45.59	8.09	62
+Zławieś Wielka	Zlawies Wielka	PL	813	53.10	18.33	84
+Zall-Reç		AL	2392	41.88	20.32	202
+Zontecomatlán de López y Fuentes		MX	662	20.76	-98.34	8
+Zell am Moos		AT	1103	47.90	13.32	85
+Zemlyanichnoye		UA	800	44.97	34.84	185
+Zagvozd		HR	1330	43.40	17.06	163
+Zacualpan		MX	662	20.43	-98.35	8
+Zakrzew		PL	801	50.89	22.59	84
+Zautla		MX	179	19.71	-97.67	8
+Zarza de Montánchez		ES	1326	39.26	-6.03	42
+Zibreira		PT	2052	39.48	-8.61	190
+Ziano Piacentino		IT	713	45.00	9.39	62
+Zotes del Páramo		ES	867	42.27	-5.74	42
+Zgornje Jezersko		SI	3468	46.39	14.51	224
+Zambrone		IT	1209	38.70	15.99	62
+Zarzuela del Pinar		ES	867	41.26	-4.18	42
+Zgornja Kungota		SI	3476	46.64	15.61	224
+Zrinski Topolovac		HR	2444	46.02	16.76	163
+Zarzuela del Monte		ES	867	40.81	-4.34	42
+Zettling		AT	864	46.95	15.43	85
+Zavattarello		IT	233	44.87	9.27	62
+Zadzim		PL	470	51.78	18.85	84
+Zgornje Gorje		SI	3480	46.38	14.07	224
+Żelechlinek		PL	470	51.71	20.03	84
+Zuglio		IT	1129	46.46	13.03	62
+Zarra		ES	376	39.09	-1.08	42
+Zerbo		IT	233	45.11	9.40	62
+Zimone		IT	366	45.45	8.04	62
+Załuski	Zaluski	PL	177	52.51	20.53	84
+Žetale		SI	3507	46.27	15.83	224
+Zellberg		AT	1407	47.23	11.85	85
+Zapotillo		PA	2116	8.01	-81.51	207
+Zambrana		ES	782	42.66	-2.88	42
+Zerlach		AT	864	46.95	15.65	85
+Zubiena		IT	366	45.49	8.00	62
+Zumpano		IT	1209	39.31	16.29	62
+Zakrzew		PL	177	51.44	21.00	84
+Zuclo		IT	1476	46.03	10.75	62
+Zubieta		ES	1119	43.12	-1.74	42
+Zadvarje		HR	1330	43.43	16.89	163
+Zelene		UA	800	44.60	34.01	185
+Zuccarello		IT	511	44.11	8.12	62
+Zazuar		ES	867	41.70	-3.55	42
+Zarza de Tajo		ES	1238	40.02	-3.13	42
+Zoppè di Cadore		IT	969	46.39	12.17	62
+Zagorska Sela		HR	3110	46.10	15.63	163
+Zarzuela		ES	1238	40.26	-2.11	42
+Zorita de la Frontera		ES	867	41.01	-5.20	42
+Zarratón		ES	1220	42.52	-2.88	42
+Zöblen	Zoeblen	AT	1407	47.51	10.48	85
+Zugarramurdi		ES	1119	43.27	-1.54	42
+Zell am Pettenfirst		AT	1103	48.08	13.60	85
+Zeutschach		AT	864	47.07	14.37	85
+Zucaina		ES	376	40.12	-0.42	42
+Zaorejas		ES	1238	40.76	-2.20	42
+Zúñiga		ES	1119	42.69	-2.30	42
+Zamayón		ES	867	41.15	-5.83	42
+Zelbio		IT	233	45.90	9.18	62
+Zafra de Záncara		ES	1238	39.89	-2.56	42
+Zvare		GE	1030	41.63	41.98	106
+Zeytinlik		TR	2408	41.12	41.86	2
+Zapardiel de la Cañada		ES	867	40.61	-5.34	42
+Zovencedo		IT	969	45.43	11.50	62
+Žakanje		HR	2163	45.61	15.34	163
+Zenevredo		IT	233	45.05	9.33	62
+Zamarra		ES	867	40.52	-6.45	42
+Zorita del Maestrazgo		ES	376	40.73	-0.17	42
+Zafrilla		ES	1238	40.20	-1.62	42
+Zael		ES	867	42.11	-3.83	42
+Zapardiel de la Ribera		ES	867	40.36	-5.33	42
+Zarapicos		ES	867	41.04	-5.85	42
+Zorita de los Canes		ES	1238	40.33	-2.89	42
+Zavrč		SI	3572	46.39	16.05	224
+Zolla		IT	1129	45.72	13.81	62
+Zuñeda		ES	867	42.61	-3.23	42
+Zerba		IT	713	44.67	9.29	62
+Zorraquín		ES	1220	42.33	-3.04	42
+Zarzuela de Jadraque		ES	1238	41.07	-3.04	42
+Zarzosa		ES	1220	42.18	-2.34	42
+Žumberak		HR	2346	45.77	15.41	163
+Zōr Kōṯ		AF	1612	33.54	69.73	33
+Zurmat		AF	1567	33.44	69.03	33
+Zaybāk		AF	2130	36.53	71.34	33
+Zīārat-e Shāh Maqşūd		AF	562	31.98	65.47	33
+Zamtō Kêlay		AF	562	32.37	66.18	33
+Zargarān		AF	68	34.79	69.06	33
+Zīṟūk ‘Alāqahdārī	Ziruk `Alaqahdari	AF	2710	33.16	69.31	33
+Zīrakī		AF	2130	37.59	70.56	33
+Zavalinë		AL	1585	40.98	20.28	202
+Zapod		AL	2242	42.05	20.55	202
+Zejmen		AL	2576	41.71	19.69	202
+Zenza do Itombe		AO	1278	-9.29	14.21	51
+Zone (Zona) E		AO	533	-12.57	13.41	51
+Zitenga		BF	2257	12.75	-1.31	57
+Zelenikovo		BG	817	42.40	25.08	121
+Zagnanado		BJ	1497	7.22	2.38	161
+Zongga		CN	359	29.00	85.25	0
+Zito		CN	359	30.74	95.84	0
+Zhowagoin		CN	359	28.66	97.45	0
+Zhedao		CN	48	24.82	98.28	0
+Zhamog		CN	359	29.87	95.76	0
+Zhadong		CN	359	29.65	84.17	0
+Zaindainxoi		CN	359	31.85	93.67	0
+Zhaosu		CN	74	43.15	81.12	0
+Zuitou		CN	12	34.06	107.31	0
+Zongyang		CN	25	30.70	117.20	0
+Ziketan		CN	119	35.59	99.99	0
+Zhuxi Chengguanzhen		CN	10	32.33	109.72	0
+Zhushan Chengguanzhen		CN	10	32.22	110.24	0
+Zhuozhou		CN	49	39.48	116.00	0
+Zhoukou		CN	2	31.03	106.40	0
+Zhongshu		CN	48	25.03	103.66	0
+Zhongshan		CN	47	24.53	111.30	0
+Zhongmou		CN	44	34.72	113.99	0
+Zhongba		CN	2	31.78	104.74	0
+Zhong’an	Zhong'an	CN	48	25.67	104.23	0
+Zhijin		CN	66	26.67	105.77	0
+Zhijiang		CN	91	27.46	109.66	0
+Zhifang		CN	10	30.35	114.32	0
+Zhenyuan Chengguanzhen		CN	71	35.68	107.20	0
+Zhengyang		CN	44	32.60	114.39	0
+Zhengkou		CN	49	37.35	115.96	0
+Zhecheng Chengguanzhen		CN	44	34.10	115.32	0
+Zhaxi		CN	48	27.85	104.97	0
+Zhaozhen		CN	2	30.86	104.44	0
+Zhaozhou		CN	49	37.75	114.77	0
+Zhaoren		CN	12	35.21	107.79	0
+Zhaoge		CN	44	35.61	114.19	0
+Zhangjiapan		CN	12	37.60	108.80	0
+Zhangguizhuang		CN	9	39.09	117.31	0
+Zhanggu		CN	2	30.87	101.89	0
+Zaoqiang		CN	49	37.51	115.73	0
+Zanhuang		CN	49	37.66	114.39	0
+Zagunao		CN	2	31.45	103.18	0
+Zhihe		CN	55	36.78	110.64	0
+Zhushan		CN	10	29.99	109.48	0
+Zhongcheng		CN	2	28.31	105.23	0
+Zhangwan		CN	10	32.08	112.17	0
+Zhangjiang		CN	91	28.91	111.48	0
+Zherong		CN	65	27.24	119.89	0
+Zhouning		CN	65	27.11	119.33	0
+Zhaoyu		CN	55	37.36	112.32	0
+Zhangping		CN	65	25.30	117.41	0
+Zhanghua		CN	91	29.53	112.55	0
+Ziyuan		CN	47	26.04	110.64	0
+Zhiqing Songduo		CN	119	33.43	101.43	0
+Zhongzhan		CN	44	35.24	113.16	0
+Zhongyuanlu		CN	44	35.78	115.07	0
+Zhize		CN	4	21.76	111.61	0
+Zunhua		CN	49	40.19	117.96	0
+Zhuozishan		CN	84	40.90	112.56	0
+Zhuolu		CN	49	40.38	115.21	0
+Zhangbei		CN	49	41.16	114.71	0
+Zhaoxian		CN	126	28.71	115.74	0
+Zhongshan Donglu		CN	12	34.38	107.15	0
+Zhengdonglu		CN	28	32.19	119.47	0
+Zhugang		CN	16	28.14	121.23	0
+Zhongshanlu		CN	1	29.36	105.90	0
+Zhonghualu		CN	71	35.61	104.60	0
+Zhangyelu		CN	71	36.06	103.82	0
+Zhongyuan		CN	44	34.75	113.60	0
+Zhongxinglu		CN	74	45.69	85.14	36
+Zhanhe		CN	44	33.72	113.30	0
+Zhaoling		CN	44	33.57	114.05	0
+Zapotal		CR	2114	10.00	-85.30	218
+Zuña		EC	2454	-2.19	-78.36	49
+Zumbahua		EC	1125	-0.96	-78.90	49
+Zambi		EC	923	-3.91	-79.54	49
+Zufre		ES	438	37.83	-6.33	42
+Zas		ES	878	43.10	-8.92	42
+Zaldibia	Zaldivia	ES	782	43.04	-2.15	42
+Zaldibar		ES	782	43.17	-2.53	42
+Ziordia		ES	1119	42.87	-2.23	42
+Zhansugurov		KZ	1508	45.40	79.50	75
+Zerenda		KZ	1325	52.91	69.16	75
+Zhana Kiima		KZ	1325	51.60	67.59	75
+Zghartā		LB	1044	34.40	35.89	80
+Zelmeņi		LV	2891	56.45	23.35	155
+Zinat		MA	304	35.43	-5.40	40
+Zerkten		MA	318	31.44	-7.39	40
+Zawit Al Bour		MA	430	30.67	-8.17	40
+Zurmi		NG	1054	12.78	6.78	3
+Zonkwa		NG	163	9.78	8.29	3
+Zing		NG	1499	8.99	11.75	3
+Zakirai		NG	58	12.10	8.89	3
+Zurite		PE	661	-13.45	-72.26	20
+Zepita		PE	1003	-16.50	-69.10	20
+Zalesie		PL	801	52.04	23.36	84
+Žitorađa	Zitoraga	RS	250	43.19	21.71	111
+Žagubica		RS	250	44.20	21.79	111
+Žabari		RS	250	44.36	21.21	111
+Zvezdara		RS	250	44.77	20.53	111
+Zvony		RU	1113	56.62	28.82	9
+Zav’yalovo	Zav'yalovo	RU	464	56.79	53.38	119
+Zainsk		RU	258	55.28	52.00	9
+Zafarobod		TJ	925	40.18	68.85	160
+Zeytinbağı	Zeytinbagi	TR	90	40.39	28.80	2
+Zinkiv		UA	922	49.09	27.08	46
+Zymne		UA	1096	50.80	24.33	46
+Zaturtsi		UA	1096	50.78	24.85	46
+Zabrody		UA	1096	51.67	24.60	46
+Zabolottsi		UA	320	50.03	24.97	46
+Zelenyi Pid		UA	1858	46.68	33.78	46
+Zoria		UA	1014	50.73	26.03	46
+Zatyshne		UA	324	48.21	34.25	46
+Zasluchne		UA	922	49.66	26.77	46
+Zombo		UG	995	2.51	30.91	86
+Ziyodin Shaharchasi		UZ	502	40.03	65.67	178
+Zarbdor Shaharchasi		UZ	1218	40.08	68.16	178
+Zafarobod Shaharchasi		UZ	1218	40.39	67.82	178
+Z̧almah al ‘Ulyā	Zalmah al `Ulya	YE	397	14.10	44.09	77
+Zarājah		YE	1287	14.87	44.38	77
+Z̧abah		YE	1287	14.49	44.13	77
+Zakhim		YE	2219	14.29	44.69	77

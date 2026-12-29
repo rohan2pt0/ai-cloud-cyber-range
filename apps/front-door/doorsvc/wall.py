@@ -1,0 +1,147 @@
+"""The living globe on a big screen, turned by a phone (owner 2026-12-29; threat model `living-globe`).
+
+A TV opens /tv, which needs no sign-in: it shows the public earth and a code to scan. The code holds a key the TV made, in the part of the link a browser
+never sends. Nothing moves until a phone THIS DOOR ALREADY KNOWS uses that key once; from then on, anyone in the room who scans the code can turn the globe.
+
+What travels is a short list of plain moves (turn, zoom, go to a place, show one of four things), checked here field by field. A screen can ask for nothing
+and is told nothing about the estate, so the worst a stranger can do is turn a picture of the earth. All of it lives in memory, small and short.
+"""
+from __future__ import annotations
+
+import asyncio
+import hmac
+import json
+import math
+import re
+import secrets
+from collections import OrderedDict, deque
+
+from fastapi import HTTPException, Request
+from fastapi.responses import StreamingResponse
+
+from .store import sha
+
+MAX_ROOMS, WAIT_S, IDLE_S, LONGEST_S, QUEUE, PER_S = 24, 900, 7200, 43200, 48, 40
+SHOWS = {"wander", "station", "quake", "home"}
+_KEY = re.compile(r"[A-Za-z0-9_-]{22,64}")
+GONE = "This code has ended. Look at the TV for a new one."
+
+
+def _num(v, most: float) -> float:
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+        raise HTTPException(400, "That is not a move.")
+    return round(max(-most, min(most, float(v))), 4)
+
+
+def move(m) -> dict:
+    """One move, rebuilt from known fields only: whatever else was sent stays here."""
+    t = m.get("t") if isinstance(m, dict) else None
+    if t == "turn":
+        return {"t": t, "x": _num(m.get("x"), 2), "y": _num(m.get("y"), 2)}
+    if t == "zoom":
+        return {"t": t, "k": max(0.2, _num(m.get("k"), 5))}
+    if t == "show" and m.get("v") in SHOWS:
+        return {"t": t, "v": m["v"]}
+    if t == "go":
+        def words(k: str, most: int) -> str:
+            v = m.get(k, "")
+            return "".join(c for c in v if c.isprintable())[:most].strip() if isinstance(v, str) else ""
+        return {"t": t, "lat": _num(m.get("lat"), 90), "lon": _num(m.get("lon"), 180), "n": words("n", 60), "in": words("in", 60), "tz": words("tz", 40)}
+    raise HTTPException(400, "That is not a move.")
+
+
+class Rooms:
+    def __init__(self, clock):
+        self.clock, self.rooms = clock, OrderedDict()
+
+    def tidy(self) -> None:
+        now = self.clock()
+        for i, r in list(self.rooms.items()):
+            if now - r["made"] > LONGEST_S or now - r["last"] > (IDLE_S if r["open"] else WAIT_S):
+                self.end(i)
+
+    def end(self, i: str) -> None:
+        r = self.rooms.pop(i, None)
+        if r:
+            r["over"] = True
+            r["bell"].set()
+
+    def new(self, key: str) -> dict:
+        self.tidy()
+        if len(self.rooms) >= MAX_ROOMS:                       # one nobody opened goes first; a globe in use is never pushed out by a stranger
+            idle = next((i for i, r in self.rooms.items() if not r["open"]), None)
+            if idle is None:
+                raise HTTPException(503, "Too many screens are open. Try again later.")
+            self.end(idle)
+        i, screen, now = secrets.token_urlsafe(12), secrets.token_urlsafe(24), self.clock()
+        self.rooms[i] = {"key": sha(key), "screen": sha(screen), "made": now, "last": now, "open": False, "over": False, "q": deque(maxlen=QUEUE), "bell": asyncio.Event(), "hear": 0, "said": deque(maxlen=PER_S)}
+        return {"id": i, "screen": screen}
+
+    def get(self, i: str, name: str, proof) -> dict:
+        self.tidy()
+        r = self.rooms.get(i)
+        if not r or not isinstance(proof, str) or not hmac.compare_digest(r[name], sha(proof)):
+            raise HTTPException(404, GONE)
+        return r
+
+    def say(self, r: dict, m: dict) -> None:
+        now = self.clock()
+        if len(r["said"]) == PER_S and now - r["said"][0] < 1:
+            raise HTTPException(429, "Slower, please.")
+        r["said"].append(now)
+        r["last"] = now
+        q = r["q"]
+        if m["t"] == "turn" and q and q[-1]["t"] == "turn":    # a slow screen gets the sum of the turns, never a queue of old ones
+            q[-1] = {"t": "turn", "x": q[-1]["x"] + m["x"], "y": q[-1]["y"] + m["y"]}
+        else:
+            q.append(m)
+        r["bell"].set()
+
+    async def hear(self, r: dict, request: Request, beat: float = 15):
+        r["hear"] += 1                                         # the newest listener wins: a TV that lost its line comes back at once
+        mine = r["hear"]
+        yield json.dumps({"t": "ready", "open": r["open"]}) + "\n"
+        while not r["over"] and r["hear"] == mine:
+            r["bell"].clear()
+            while r["q"]:
+                yield json.dumps(r["q"].popleft()) + "\n"
+            try:
+                await asyncio.wait_for(r["bell"].wait(), beat)
+            except asyncio.TimeoutError:
+                if await request.is_disconnected():
+                    return
+                if not r["open"] and self.clock() - r["made"] > WAIT_S:
+                    return
+                yield "\n"
+        yield json.dumps({"t": "over"}) + "\n"
+
+
+def put_on(app, rooms: Rooms, signed_in, body, tries) -> None:
+    @app.post("/wall/link/new")
+    async def new(request: Request):
+        tries(request)
+        key = (await body(request)).get("key")
+        if not isinstance(key, str) or not _KEY.fullmatch(key):
+            raise HTTPException(400, "The screen sent no key.")
+        return rooms.new(key)
+
+    @app.post("/wall/link/{i}/hear")
+    async def hear(i: str, request: Request):
+        r = rooms.get(i, "screen", (await body(request)).get("screen"))
+        return StreamingResponse(rooms.hear(r, request), media_type="application/x-ndjson")
+
+    @app.post("/wall/link/{i}/say")
+    async def say(i: str, request: Request):
+        doc = await body(request)
+        r = rooms.get(i, "key", doc.get("key"))
+        if not r["open"]:
+            try:
+                signed_in(request)
+            except HTTPException:
+                raise HTTPException(403, "The first phone must be one this door knows. Sign in here once, then scan the code again.") from None
+            r["open"] = True
+            r["q"].append({"t": "open"})
+            r["bell"].set()
+        if doc.get("m") is not None:
+            rooms.say(r, move(doc["m"]))
+        return {"ok": True}

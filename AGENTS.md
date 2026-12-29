@@ -159,6 +159,8 @@ The principles behind it:
   silence, builds by adding players and height, takes everything away for one held breath, lands in a brighter harmony with the picture on
   the same beat, and ends on one last word that rings into the dark. Borrow the mechanism of the great openings, never a melody. Daily
   screens stay calm. Say a video's true resolution when you hand it over. Held by `guiding-map/tests/test_story_film.js`.
+- **A striking part belongs to the studio (`living-parts`, owner 2026-12-29):** a scene or engine good enough to amaze joins the shelf `governance/studio-parts.json` in the same change:
+  one source, a plain interface, licence, threat model, who uses it and where it helps next. Look there before building anything that moves; never keep a copy. Held by `governance/tests/test_studio_parts.py`.
 - **Stunning on every screen, made for humans (`every-device`, owner 2026-11-14):** how it looks and feels is the most
   important feature, because the person is human. Every element must look stunning on every device people really hold
   (Android and iPhone, small and large; iPad upright and sideways; laptops and large monitors) and adapt to each display,

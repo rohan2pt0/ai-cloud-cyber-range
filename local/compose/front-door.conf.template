@@ -127,6 +127,33 @@ server {
 
     # Never through this door, signed in or not: the vault, the keys, the code editor and the private network's own lists. The private network's
     # address of the Theatre stays shut too: through this door it is /theatre/, below.
+    # The living globe (wall.py, threat model living-globe): a TV cannot sign in, so its page and the public earth's own files are open to anyone.
+    # Only these files, by name; nothing here knows the person. The link carries turns and places, and a phone this door knows must open it first.
+    location = /tv { return 302 /wall/?tv; }
+    location ^~ /wall/link/ {
+        client_max_body_size 1k;
+        error_page 500 502 504 =503 /kind/resting.html;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Connection "";
+        set $door http://front-door:8090;
+        proxy_pass $door;
+    }
+    location ^~ /wall/ {
+        location ~ ^/wall/(?:|index\.html|wand\.html|[a-z]+\.(?:js|css|webp|bin|txt)|places/[a-z0]\.txt|places/names\.json)$ {
+            limit_except GET { deny all; }
+            proxy_pass_request_body off;
+            proxy_set_header Content-Length "";
+            proxy_set_header Host $http_host;
+            proxy_set_header Connection "";
+            proxy_set_header Cookie "";
+            proxy_set_header Tailscale-User-Login "";
+            set $home http://guiding-map:80;
+            proxy_pass $home;
+        }
+        return 404;
+    }
+
     location ^~ /keys          { return 404; }
     location ^~ /watch         { return 404; }
     location ^~ /films         { return 404; }
