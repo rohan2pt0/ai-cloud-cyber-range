@@ -22,15 +22,9 @@ for the versioning and release policy.
 - `./securax backup status` answers, instead of making a backup in a folder called status.
 - The setup link works when the page is already open, and the Life OS's film player loads again on your own machine.
 ### Added
-<<<<<<< HEAD
-<<<<<<< HEAD
 - **The dispatcher stops before a paid builder plan is run past its monthly cap.** Each paid provider has a monthly dollar cap and an estimated cost per run in `governance/budget.json`; once this month's runs reach the cap, builds move to another provider.
-=======
 - **A ticket now says its purpose in plain words and which AI models may act under it.** `gmTicket.PURPOSES` lists the short purpose codes, an unknown one is refused, and an action from another model or purpose is denied.
->>>>>>> 9dacaf89a0195ccb949f09436d8883d62127fb1c
-=======
 - **Beat the odds now places a JEE rank on its own 2026 line.** One rank shows whether you are inside the IIT seats, the girls' list, the home-state NIT seats or past the seats counted, using only the JoSAA round 5 figures and no invented marks.
->>>>>>> bc6b35f75ad8620a38af1e690f34f0800e3b4948
 - **A job link shared from any app lands in Find work.** Share a job from LinkedIn or any job site and it waits as one To-apply card with the title, employer and link; other shared text still goes to the message reader.
 - **A version that will not start gives way to the last one that did**, by itself, and an update downloads only what changed (about 1 MB instead of 7).
 - **New versions can reach devices in turn**, one in a hundred first, with one switch to hold them (`governance/rollout.json`; off until launch).

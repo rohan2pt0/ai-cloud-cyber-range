@@ -420,7 +420,14 @@ class GitHub:
         return self.call("GET", path)
 
     def runs(self) -> list[dict]:
-        return self.get("actions/workflows/autobuild.yml/runs?per_page=100").get("workflow_runs", [])
+        """Newest first, back to the first of this month: the monthly money cap counts them all, not only the last hundred."""
+        month, out = f"{dt.datetime.now(dt.timezone.utc):%Y-%m}", []
+        for page in range(1, 11):
+            got = self.get(f"actions/workflows/autobuild.yml/runs?per_page=100&page={page}").get("workflow_runs", [])
+            out += got
+            if len(got) < 100 or str(got[-1].get("created_at", ""))[:7] < month:
+                break
+        return out
 
     def prs(self) -> list[dict]:
         return self.get("pulls?state=open&per_page=100")

@@ -246,3 +246,14 @@ def test_items_wait_until_what_they_build_on_is_on_main(tmp_path):
     assert not d.deps_met({"after_main": [["missing.js", "x"]]}, tmp_path)
     assert not d.deps_met({"after_main": [["a.js"]]}, tmp_path)          # malformed: waits
     assert d.deps_met({}, tmp_path)
+
+
+def test_the_monthly_cap_counts_every_run_of_the_month(monkeypatch):
+    """2026-12-29: 111 builds in a month, but only the last 100 were read, so the money cap counted too few."""
+    now = dt.datetime.now(dt.timezone.utc)
+    this, old = f"{now:%Y-%m-01}T00:00:00Z", "2020-01-31T00:00:00Z"
+    pages = {1: [{"created_at": this}] * 100, 2: [{"created_at": this}] * 11 + [{"created_at": old}] * 89, 3: [{"created_at": old}] * 100}
+    asked = []
+    gh = d.GitHub("fake/repo", "fake")
+    monkeypatch.setattr(gh, "get", lambda path: asked.append(path) or {"workflow_runs": pages[int(path.rsplit("page=", 1)[1])]})
+    assert sum(r["created_at"] == this for r in gh.runs()) == 111 and len(asked) == 2      # and it stops at last month
