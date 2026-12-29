@@ -10064,7 +10064,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // A blank device joining for the first time has only the example to lose, so a short life is taken as it is (2026-12-28: it was refused).
     if (!blank && localN > 10 && remoteN < localN / 2) { S_("gm_sync_anomaly", ymd() + ": remote had " + remoteN + " keys vs " + localN + " local \u2014 merge refused"); return false; }
     Object.keys(remote).forEach(function (k) {
-      if (k.indexOf("gm_sync") === 0 || k.indexOf("gm_ms_tok") === 0) return;   // per-device settings never arrive from another device
+      if (k.indexOf("gm_sync") === 0 || k.indexOf("gm_ms_tok") === 0 || k === "gm_ms_needs_signin" || k === "gm_ms_silent_at") return;   // per-device settings never arrive from another device
       if (gmStaysHere(k)) return;
       if (k.indexOf("gm_private_") === 0) return;   // nor does a private key (the letter to the family stays on its own device)
       if (k.indexOf("osk:") === 0) return;   // an OS kit app on this address (doc 95) syncs its own keys itself
@@ -16053,7 +16053,23 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "&response_mode=query&scope=" + encodeURIComponent(msScopes()) + (extra || "")
       + "&code_challenge=" + challenge + "&code_challenge_method=S256";
   };
+  // Microsoft sends a person back only to an address its app is registered for; at any other it stops on a page of its own, and every "Sign in" ends
+  // there (owner 2026-12-29: the calendar kept asking). It cannot be asked beforehand, so the app notices: gone out, never sent back. Kept on this device.
+  function msUnknown() { return +(G("sx-ms-lost", 0) || 0) > 0 && G("sx-ms-ok", false) !== true; }
+  function msOut() { S_("sx-ms-went", Date.now()); }
+  window.gmMsBack = function (answered) {
+    if (!G("sx-ms-went", 0)) return; localStorage.removeItem("sx-ms-went");
+    if (answered) { S_("sx-ms-ok", true); localStorage.removeItem("sx-ms-lost"); } else S_("sx-ms-lost", +(G("sx-ms-lost", 0) || 0) + 1);
+  };
+  window.gmMsAnyway = function () { gmClose(); localStorage.removeItem("sx-ms-lost"); window.gmMsConnect(); };
+  window.gmMsCopy = function () { try { navigator.clipboard.writeText(location.origin + location.pathname).then(function () { gmToast("Address copied."); }); } catch (e) {} };
+  if (typeof window.addEventListener === "function") window.addEventListener("pageshow", function (e) { if (e.persisted && G("sx-ms-went", 0)) { gmMsBack(false); if (window.renderAll) renderAll(); } });
   window.gmMsConnect = function (mail) {
+    if (msUnknown()) {
+      gmDlg('<div style="font-weight:800;font-size:18px;margin-bottom:6px">Microsoft did not send you back</div><p style="margin:0 0 12px">It may not know this address yet. Nothing here is lost, and everything else works without it. Whoever set up this app adds the address once, in Microsoft\u2019s app settings under Single-page application:</p>'
+        + '<p style="overflow-wrap:anywhere;font-weight:600;margin:0 0 14px">' + esc(location.origin + location.pathname) + '</p><button type="button" class="btn btn-p" data-gm="gmMsCopy">Copy the address</button> <button type="button" class="btn btn-s" data-gm="gmMsAnyway">Try signing in again</button>');
+      return;
+    }
     try { if (mail === true) sessionStorage.setItem("gm_ms_mail_ask", "1"); else sessionStorage.removeItem("gm_ms_mail_ask"); } catch (e) {}
     try { if (mail === "notes") sessionStorage.setItem("gm_ms_notes_ask", "1"); else sessionStorage.removeItem("gm_ms_notes_ask"); } catch (e) {}
     var id = (document.getElementById("msId") || {}).value;
@@ -16061,7 +16077,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var c = msCfg();
     if (!c || !c.id) { alert("This copy has no Microsoft app built in. Open Use a different Microsoft app and paste your app's ID."); return; }
     pkce().then(function (p) {
-      sessionStorage.setItem("gm_pkce", p.verifier);
+      sessionStorage.setItem("gm_pkce", p.verifier); msOut();
       location.href = gmMsAuthUrl(c.id, p.challenge, "");
     });
   };
@@ -16070,14 +16086,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // third-party cookies does not stop it (a hidden frame would fail). With a live Microsoft session the person sees a
   // brief flash and types nothing; only when Microsoft truly needs them does one calm Sign in line appear.
   window.gmMsSilent = function (force) {
-    var c = msCfg(), last = +G("gm_ms_silent_at", 0) || 0;
+    var c = msCfg(), last = +G("gm_ms_silent_at", 0) || 0; if (msUnknown()) return false;   // a quiet trip there would strand the person on Microsoft's page
     if (!c || !c.id || typeof location === "undefined" || !/^https?:$/.test(location.protocol)) return false;
     if (!force && (Date.now() - last < 6 * 3600e3 || G("gm_ms_needs_signin", false) === true)) return false;
     if (typeof document !== "undefined" && (document.visibilityState === "hidden" || (function () { try { return typeof isTyping === "function" && isTyping(); } catch (e) { return false; } })())) return false;
     if (typeof navigator !== "undefined" && navigator.webdriver) return false;
     S_("gm_ms_silent_at", Date.now());
     pkce().then(function (p) {
-      sessionStorage.setItem("gm_pkce", p.verifier); sessionStorage.setItem("gm_ms_silent", "1");
+      sessionStorage.setItem("gm_pkce", p.verifier); sessionStorage.setItem("gm_ms_silent", "1"); msOut();
       var hint = G("gm_ms_hint", "");
       location.href = gmMsAuthUrl(c.id, p.challenge, "&prompt=none" + (hint ? "&login_hint=" + encodeURIComponent(hint) : ""));
     }).catch(function () {});
@@ -16366,8 +16382,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   });
   function tdSigninHTML() {
     var t = msTok();
-    if (!t || !t.stale) return "";
-    return '<div class="info" style="margin-top:8px">Microsoft asks you to sign in again (it does this once a day)' + (tdQ().length ? '; ' + gmN(tdQ().length, "change") + ' wait here and go when you do' : '') + '. '
+    if (!t || !t.stale || msUnknown()) return "";
+    return '<div class="info" style="margin-top:8px">Microsoft asks you to sign in again. Choose Yes when it offers to keep you signed in, and it asks far less often' + (tdQ().length ? '; ' + gmN(tdQ().length, "change") + ' wait here and go when you do' : '') + '. '
       + '<button type="button" class="gm-link" data-td-signin="1">Sign in again</button></div>';
   }
 
@@ -26788,7 +26804,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // sign-in, no own app id, nothing cached) sees nothing; the app's built-in id alone is not a set-up.
   function t2CalOldHTML(c) {
     var t = msTok();
-    if (!c && !t && !(G("gm_ms_cfg", null) || {}).id) return "";
+    if ((!c && !t && !(G("gm_ms_cfg", null) || {}).id) || msUnknown()) return "";   // where signing in cannot work, no line that asks for it
     var good = !!(t && !t.stale);
     return '<div class="gm-t2-cal gm-t2-stale gm-t2-card"><span class="gm-t2-why">' + (c && c.at ? "Calendar last read " + esc(gmShortDay(c.at)) + "." : "Calendar not read yet.") + '</span>'
       + '<button type="button" class="btn-sm gm-t2-rb" ' + (good ? 'data-gm="gmMsPull">Refresh' : 'data-td-signin="1">Sign in again') + '</button></div>';
@@ -27590,9 +27606,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + (inRecovery() ? "" : driftHTML() + resHTML()) + oneActionHTML() + (inRecovery() ? "" : pinnedHTML()) + stillWorthLine());
     }
     if (curTab === "today" && !calmOn()) { var unsaved = gmUnsavedLine(); if (unsaved) box.insertAdjacentHTML("afterbegin", tdNote(4, unsaved)); }   // calm: a candidate for the next step
-    if (curTab === "today" && G("gm_ms_needs_signin", false) === true && gmMsCfg()) {
+    if (curTab === "today" && G("gm_ms_needs_signin", false) === true && gmMsCfg() && msTok() && !msUnknown()) {   // only where this device was signed in
       box.insertAdjacentHTML("afterbegin", tdNote(5, '<div class="gm-ms-again" style="border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
-        + '<div style="flex:1;font-size:13px;line-height:1.5">Microsoft asks you to sign in once more, so your devices stay in step.</div>'
+        + '<div style="flex:1;font-size:13px;line-height:1.5">Microsoft asks you to sign in once more. Choose Yes when it offers to keep you signed in, and it asks far less often.</div>'
         + '<button type="button" class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmMsConnect">Sign in</button></div>'));
     }
     if (curTab === "today") { var bkt = ""; try { bkt = gmBkTodayHTML(); } catch (e) {} if (bkt) box.insertAdjacentHTML("afterbegin", tdNote(5, bkt)); }
@@ -27827,6 +27843,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // A declined Mail.Read consent comes back with no code: forget the ask, so a refresh never requests a scope not granted.
     if (!qc) { try { sessionStorage.removeItem("gm_ms_mail_ask"); sessionStorage.removeItem("gm_ms_notes_ask"); } catch (e) {} }
     var qe = new URLSearchParams(location.search).get("error");
+    gmMsBack(!!(qc || qe));
     if (qe && sessionStorage.getItem("gm_ms_silent")) {
       sessionStorage.removeItem("gm_ms_silent"); S_("gm_ms_needs_signin", true);
       try { history.replaceState({}, "", location.pathname); } catch (e) {}
