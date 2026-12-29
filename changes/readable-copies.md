@@ -1,0 +1,1 @@
+**A copy anyone can read is written down.** Exporting to Excel or making the emergency page now shows in Who touched my data, and the Excel export says who can read it. Empty boxes in What to do first say what belongs in them.

@@ -250,6 +250,10 @@ keys_unlock(){ PROVIDER_KEYS_STATE=none; _kq="${1:-}"; local ENVF="${ENVF:-$ROOT
   esac
   export PROVIDER_KEYS_STATE; }
 
+# The list of models the router offers is written from the keys it can see, so the vault is always opened first: a list written with the vault shut
+# silently dropped the person's cloud models (2026-12-29). Every command that writes it goes through here (governance/tests/test_router_config_keys.py).
+router_config(){ keys_unlock quiet; python3 "$ROOT/local/compose/gen_litellm_config.py" --write --env-file "$ENVF"; }
+
 # keys_door start|stop -> the loopback door the Command Center posts an AI key to (governance/keys_door.py). SECURAX_KEYS_DOOR=0: off.
 keys_door(){ local pidf="$HOME/.securax/keys-door.pid"
   if [ "$1" = stop ]; then [ -f "$pidf" ] && { kill "$(cat "$pidf")" 2>/dev/null || true; }; rm -f "$pidf" "$HOME/.securax/keys-door.token"; return 0; fi
@@ -377,7 +381,7 @@ case "$cmd" in
       printf '%s\n' "$MOUT" | grep -E "gone|REJECTED" || true
     fi
     if command -v python3 >/dev/null 2>&1; then
-      GENERR="$(python3 "$ROOT/local/compose/gen_litellm_config.py" --write --env-file "$ENVF" 2>&1 >/dev/null)" || {
+      GENERR="$(router_config 2>&1 >/dev/null)" || {
         C "Could not generate the router config from your .env / plugin catalog:"; echo "  $GENERR"; }
       if [ -n "$(ev REMOTE_OLLAMA_BASE)" ] && [ "$(cat "$ROOT/local/compose/.home-state" 2>/dev/null)" = off ]; then
         C "Your model machine ($(ev REMOTE_OLLAMA_BASE)) is off or unreachable: this machine answers until it is back (checked every 5 minutes)."
@@ -1101,7 +1105,7 @@ EOF2
     skv "$ENVF" LOCAL_MODEL "$LM"; skv "$ENVF" OLLAMA_MEM "$OMEM"; skv "$ENVF" OLLAMA_CPUS "$OCPU"
     skv "$ENVF" SECURAX_LITE "$LITE"
     if [ -n "$CM" ]; then skv "$ENVF" ENABLE_LOCAL_CODER 1; skv "$ENVF" CODER_MODEL "$CM"; else skv "$ENVF" ENABLE_LOCAL_CODER ""; fi
-    python3 "$ROOT/local/compose/gen_litellm_config.py" --write --env-file "$ENVF" >/dev/null
+    router_config >/dev/null
     C "Profile: ${MEM_MB} MB RAM visible, ${CPUS} CPUs  →  tier '$TIER'"
     echo "  local chat model : $LM   (ollama capped at $OMEM, $OCPU cpus)"
     [ "$TIER" != large ] && echo "  speed tip        : CPU-only answers take 10-60s. For instant answers add free cloud keys:  ./securax keys"
@@ -2411,7 +2415,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
         [ "$QUIET" = 1 ] || C "Your model machine is $NOW ($HB)$( [ "$NOW" = off ] && echo ': this machine answers until it is back')."
         exit 0
       fi
-      python3 "$ROOT/local/compose/gen_litellm_config.py" --write --env-file "$ENVF" >/dev/null 2>&1 || true
+      router_config >/dev/null 2>&1 || true
       echo "$NOW" > "$HST"
       if gcurl -fsS -m 3 $(gw_url)/healthz >/dev/null 2>&1; then
         ( cd "$ROOT/local/compose" && docker compose --profile ai restart litellm >/dev/null 2>&1 || true ); ready_wait 120 >/dev/null 2>&1 || true
@@ -2426,7 +2430,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     if [ "${2:-}" = "--fix" ]; then
       OUTM="$(python3 "$ROOT/local/compose/model_discovery.py" --env-file "$ENVF" --write)"; echo "$OUTM"
       if printf '%s' "$OUTM" | grep -q "updated"; then
-        python3 "$ROOT/local/compose/gen_litellm_config.py" --write --env-file "$ENVF" >/dev/null
+        router_config >/dev/null
         if gcurl -fsS -m 3 $(gw_url)/healthz >/dev/null 2>&1; then
           ( cd "$ROOT/local/compose" && docker compose --profile ai restart litellm gateway >/dev/null 2>&1 || true ); ready_wait 150 || true
         fi
@@ -2459,10 +2463,12 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
       #   ./securax keys add NAME · show NAME · remove NAME     ./securax keys breakglass · breakglass-test · recover FILE
       add|show|remove|breakglass|breakglass-test|recover) SECURAX_BACKUP_DIR="$(ev SECURAX_BACKUP_DIR "$ROOT/backups")" python3 "$ROOT/governance/keystore.py" "$2" ${3:+"$3"} --env-file "$ENVF"; exit $? ;;
       apply)  # restart the router and gateway with the sealed keys: what the Command Center's door runs after a save
-        keys_unlock quiet; python3 "$ROOT/local/compose/gen_litellm_config.py" --write --env-file "$ENVF" >/dev/null || exit 1
-        ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 ) || exit 1
+        router_config >/dev/null || exit 1
+        for _n in 1 2 3; do ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 ) && break; [ "$_n" = 3 ] && exit 1; sleep 5; done
         docker compose --project-directory "$ROOT/local/compose" --profile ai restart litellm >/dev/null 2>&1; exit $? ;;
     esac
+    # With nobody at the keyboard (a check, a script), or a word it does not know, it only tells what is there and changes nothing
+    if [ -n "${2:-}" ] || ! ( : < /dev/tty ) 2>/dev/null; then python3 "$ROOT/governance/keystore.py" status --env-file "$ENVF"; exit $?; fi
     C "Free API keys — each takes ~1 minute. Press Enter at any key prompt to skip that one."
     echo "  Order matters: the router tries them top-down, then falls back to your private local model."
     for P in gemini groq openrouter; do
@@ -2472,7 +2478,7 @@ r=json.load(sys.stdin).get("refused",{}); print(f"✔ refused {r.get(\"tool\",\"
     done
     C "Verifying each key and model against the provider (retired model names are fixed automatically)…"
     python3 "$ROOT/local/compose/model_discovery.py" --env-file "$ENVF" --write || true
-    python3 "$ROOT/local/compose/gen_litellm_config.py" --write --env-file "$ENVF" >/dev/null
+    router_config >/dev/null
     if gcurl -fsS -m 3 $(gw_url)/healthz >/dev/null 2>&1; then
       C "Applying (reloading the router + gateway)…"
       keys_unlock quiet; ( cd "$ROOT/local/compose" && docker compose --profile ai up -d litellm gateway >/dev/null 2>&1 || true

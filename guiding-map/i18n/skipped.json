@@ -1,7 +1,68 @@
 {
- "mr": {},
- "hi": {},
- "gu": {},
+ "mr": {
+  "e.g.\nPassed CCSP! Pete Zerger videos + LEARNZAPP\nCCSP: Pete Zerger + LEARNZAPP, Sybex for depth": "it is too long for the screen",
+  "https://gm-push.yourname.workers.dev": "it is not written in the script of the language",
+  "Runway": "its meaning is still wrong: 'Runway' in this finance context means months of savings/cash runway, not an airport runway.",
+  "Runway: — (low). Open the tab that changes this.": "its meaning is still wrong: Same as s71: 'Runway' is transliterated as airport runway, not cash runway."
+ },
+ "hi": {
+  "OKRs": "it is not written in the script of the language",
+  "SIPs": "it is not written in the script of the language",
+  "e.g.\nPassed CCSP! Pete Zerger videos + LEARNZAPP\nCCSP: Pete Zerger + LEARNZAPP, Sybex for depth": "it is too long for the screen",
+  "https://gm-push.yourname.workers.dev": "it is not written in the script of the language",
+  "sip": "it is not written in the script of the language",
+  "vault/life/docs": "it is not written in the script of the language",
+  "VAULTWARDEN": "it is not written in the script of the language",
+  "PROTON PASS": "it is not written in the script of the language",
+  "(YYYY-MM-DD)": "it is not written in the script of the language",
+  "EMIs": "it is not written in the script of the language",
+  "· Monthly · 1st Sunday · 60 min": "a number, a symbol, {n} or {name} was lost or added",
+  "· Quarterly · 1st month · 120 min": "a number, a symbol, {n} or {name} was lost or added",
+  "Microsoft 365": "it is not written in the script of the language",
+  "NIST CSF 2.0": "it is not written in the script of the language",
+  "Health Connect / Google Fit / Fitbit": "it is not written in the script of the language",
+  "Goodreads / StoryGraph": "it is not written in the script of the language",
+  "{1} min each on Tue + Sat. {2}–{3} min easy walk → {4}–{5} min build to talk-test pace → {6}–{7} min cool down.": "a number, a symbol, {n} or {name} was lost or added",
+  "haveibeenpwned monitoring, bank + CIBIL alerts on, you would notice a compromise within days not months.": "its meaning is still wrong: compromise in the security sense is translated समझौता (agreement); wrong sense.",
+  "No date · a risk to close · from Today's steps": "its meaning is still wrong: “a risk to close” is rendered बंद करने का जोखिम, i.e. risk of closing; reverses intended sta",
+  "Forearms on the floor, elbows under your shoulders.": "its meaning is still wrong: forearms is translated कलाइयाँ (wrists); wrong body part.",
+  "Drop to your knees, or put your forearms on a low step.": "its meaning is still wrong: forearms is translated कलाइयाँ (wrists); wrong body part.",
+  "✓ If someone compromises your everyday email, your recovery paths still stand because they point at an address the attacker has never seen.": "its meaning is still wrong: compromises your email is translated समझौता कर ले (makes an agreement); wrong security sense"
+ },
+ "gu": {
+  "Government-issued copies of Aadhaar, PAN, marksheets and the driving licence, valid as originals, ready when a paper is lost.": "it must keep Aadhaar",
+  "Sign up on digilocker.gov.in or the DigiLocker app with Aadhaar.": "it must keep Aadhaar",
+  "Aadhaar: mobile linked, fingerprints locked": "it must keep Aadhaar",
+  "Today's real value / month": "the agreed word was not used: Today is આજે",
+  "Today's work and home": "the agreed word was not used: Today is આજે",
+  "(YYYY-MM-DD)": "it is not written in the script of the language",
+  "EMIs": "it is not written in the script of the language",
+  "· Monthly · 1st Sunday · 60 min": "a number, a symbol, {n} or {name} was lost or added",
+  "· Quarterly · 1st month · 120 min": "a number, a symbol, {n} or {name} was lost or added",
+  "None of these is needed to use the app. Sync copies your data to your own estate; Microsoft 365 shows today’s calendar on Today; reminders nudge your phone when something is due.": "the agreed word was not used: Today is આજે",
+  "Microsoft 365": "it is not written in the script of the language",
+  "Optional. Pulls today’s calendar and your open To Do tasks onto the Today tab, and writes dated backups to OneDrive by themselves, so the export ritual stops depending on you remembering it.": "the agreed word was not used: Today is આજે",
+  "NIST CSF 2.0": "it is not written in the script of the language",
+  "Health Connect / Google Fit / Fitbit": "it is not written in the script of the language",
+  "Goodreads / StoryGraph": "it is not written in the script of the language",
+  "SIPs": "it is not written in the script of the language",
+  "Set this quarter's goal card and objectives — the Wish/Outcome/Obstacle/Plan panel further down this tab": "the agreed word was not used: Plan is યોજના",
+  "SecuRAX": "it is not written in the script of the language",
+  "e.g.\nPassed CCSP! Pete Zerger videos + LEARNZAPP\nCCSP: Pete Zerger + LEARNZAPP, Sybex for depth": "it is too long for the screen",
+  "https://gm-push.yourname.workers.dev": "it is not written in the script of the language",
+  "sip": "it is not written in the script of the language",
+  "Today’s question": "the agreed word was not used: Today is આજે",
+  "No date · a risk to close · from Today's steps": "the agreed word was not used: Today is આજે",
+  "Urgent: it has a date within 7 days, or it is late; or it is a hard deadline (a renewal, tax, insurance or an ID) within 14 days; or it is one of Today's steps (the next step of your foundations, chosen by risk).": "the agreed word was not used: Today is આજે",
+  "VAULTWARDEN": "it is not written in the script of the language",
+  "PROTON PASS": "it is not written in the script of the language",
+  "Water before crops: a soil and water test (Soil Health Card), then drip irrigation with fertigation (the Israel model). Drip has a subsidy through MahaDBT, highest for small farmers and drought-prone districts; apply before buying anything.": "the agreed word was not used: Health is આરોગ્ય",
+  "Needs you most: Career": "its meaning is still wrong: Reverses the relation: translation says 'you need most: Career' instead of 'Career needs you",
+  "Emergency runway": "its meaning is still wrong: 'રનવે' means an airport runway; here 'runway' means months of emergency savings.",
+  "The old regime can still win with large deductions (home-loan interest, 80C, 80D, HRA). The wrong choice can cost tens of thousands a year.": "its meaning is still wrong: 'tens of thousands' is translated as 'હજારો' (thousands), understating the amount.",
+  "Same breakfast every weekday. Decide it once.": "its meaning is still wrong: 'every weekday' is translated as 'દર અઠવાડિયે' (every week).",
+  "Seven fixed dinners, one per weekday, repeating. Sunday is the only day you choose.": "its meaning is still wrong: 'one per weekday' is translated as 'દર અઠવાડિયે એક' (one per week)."
+ },
  "es": {
   "Cards out of the wallet if they revolve. Not cut up — just not carried.": "a number, a symbol, {n} or {name} was lost or added",
   "Derived — computed, not typed": "a number, a symbol, {n} or {name} was lost or added",
@@ -72,7 +133,13 @@
   "Source: Hindu Minority and Guardianship Act, {1}, section {2}, and the Indian Succession Act, {3}, section {4}: a parent can appoint a guardian for a minor by will. Checked {5}-{6}-{7}.": "its meaning is still wrong: Spanish \"un padre\" means \"a father\", not gender-neutral \"a parent\"; this can mislead about w",
   "You: need {1} ({2} years of pay) = {3} − cover {4} = {5}. A loan the partner pays sits on the partner's need; the rest on the first earner's.": "its meaning is still wrong: “el primer ingreso” means the first income, not the first earner’s need.",
   "Source: The term-cover need in this app: {1} years of each earner's own pay before tax, plus the loans on the first earner (planners say {2} to {3} years). No price is shown: compare quotes from a few insurers.": "its meaning is still wrong: “préstamos del primer ingreso” means loans of the first income, not loans on the first earne",
-  "Box breathing: inhale {1}s, hold {2}s, exhale {3}s, hold {4}s. Breathe with the sea above. {5}–{6} min.": "its meaning is still wrong: {'reason': '“Breathe with the sea above” means the sea-breathing exercise above; “el mar de "
+  "Box breathing: inhale {1}s, hold {2}s, exhale {3}s, hold {4}s. Breathe with the sea above. {5}–{6} min.": "its meaning is still wrong: {'reason': '“Breathe with the sea above” means the sea-breathing exercise above; “el mar de ",
+  "For the most private life. This app will talk only to your own machines: no weather, no job boards, no OneDrive, no cloud AI. Notifications will say nothing.": "it must keep AI",
+  "Three people to call: a family doctor, a CA and a lawyer": "its meaning is still wrong: “CA” is an English/Indian abbreviation for chartered accountant; Spanish speakers would not ",
+  "Source: Our own advice, no outside rule: one doctor, one CA and one lawyer who know the family, checked {1} Dec {2}": "its meaning is still wrong: “CA” is left untranslated and is not understood in Spanish as chartered accountant.",
+  "Source: Hindu Minority and Guardianship Act, {1}, section {2}, and the Indian Succession Act, {3}, section {4}: a parent can appoint a guardian for a minor by will. Checked {5} Dec {6}.": "its meaning is still wrong: 'un padre' means father, but English says 'a parent'; it restricts the fact to fathers.",
+  "My child, {1}": "its meaning is still wrong: Spanish “Mi hijo” means son, not the gender-neutral “my child”; it can misgender a daughter.",
+  "Written by YOUR own estate gateway (rails on); notes containing ID numbers are never sent.": "its meaning is still wrong: “rieles activados” is literal train-track Spanish for “rails on” and is unclear/incorrect in"
  },
  "zh": {
   "Cards out of the wallet if they revolve. Not cut up — just not carried.": "a number, a symbol, {n} or {name} was lost or added",
@@ -330,7 +397,26 @@
   "Mar {1}, {2} · Advance tax, last part": "a number, a symbol, {n} or {name} was lost or added",
   "Funds are {1}% of everything except homes, at or above the {2}% target for age {3}.": "its meaning is still wrong: Placeholders swapped: '{2}% target for age {3}' became '{2}-year-old age with {3}% target'.",
   "Family income under ₹8 lakh, no other category": "a number, a symbol, {n} or {name} was lost or added",
-  "Self: CBC, fasting lipids, HbA{1}c, TSH, Vit D + B{2}, LFT, KFT. ~{3}/person home visit (Thyrocare Aarogyam / Healthians). Track trends year over year.": "a number, a symbol, {n} or {name} was lost or added"
+  "Self: CBC, fasting lipids, HbA{1}c, TSH, Vit D + B{2}, LFT, KFT. ~{3}/person home visit (Thyrocare Aarogyam / Healthians). Track trends year over year.": "a number, a symbol, {n} or {name} was lost or added",
+  "{1} ways that fit you · verified {2} Nov {3}": "a number, a symbol, {n} or {name} was lost or added",
+  "Verified {1} Nov {2} · the Income-tax Act {3} applies from {4} April {5}: confirm the figures on incometax.gov.in each year": "a number, a symbol, {n} or {name} was lost or added",
+  "Verified {1} Nov {2} · your own data": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Indian Succession Act, {1} (wills), and the Registration Act, {2}, section {3}: registering a will is optional, and a registered will is harder to dispute. Checked {4} Dec {5}.": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Hindu Minority and Guardianship Act, {1}, section {2}, and the Indian Succession Act, {3}, section {4}: a parent can appoint a guardian for a minor by will. Checked {5} Dec {6}.": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Sukanya Samriddhi Account: opened by a parent for a girl under {1}, at a post office or an authorised bank, checked {2} Dec {3}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: NPS Trust, NPS Vatsalya (npstrust.org.in): any citizen under {1}, run by a guardian, from Rs {2} a year; FAQs updated June {3}, checked {4} Dec {5}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Senior Citizens' Savings Scheme: for people aged {1} and over, at a post office or an authorised bank, checked {2} Dec {3}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Ministry of Labour and Employment, e-Shram (eshram.gov.in): free registration for unorganised workers with Aadhaar, or through a Common Service Centre, checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Atal Pension Yojana: a fixed pension from {1} for people who join at {2} to {3}, through their bank, checked {4} Dec {5}": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: RBI UDGAM (udgam.rbi.org.in): search unclaimed deposits across banks; the claim is made with the bank. SEBI's MITRA on mfcentral.com: inactive and unclaimed mutual fund folios, checked {1} Dec {2}": "a number, a symbol, {n} or {name} was lost or added",
+  "You: Aadhaar: add your e-mail, free until {1} December": "a number, a symbol, {n} or {name} was lost or added",
+  "Reports say it costs {1} again from {2} January. With an e-mail on it, you hear when your Aadhaar is used.": "a number, a symbol, {n} or {name} was lost or added",
+  "Fri, {1} Mar to Sun, {2} Mar, no leave needed": "a number, a symbol, {n} or {name} was lost or added",
+  "Thu, {1} May – Sun, {2} May · {3} days together · leave: {4} each · Buddha Purnima": "a number, a symbol, {n} or {name} was lost or added",
+  "Your money step now: Step {1} — Take all your employer adds (EPF)": "a number, a symbol, {n} or {name} was lost or added",
+  "Source: Our own advice, no outside rule: one doctor, one CA and one lawyer who know the family, checked {1} Dec {2}": "it must keep CA",
+  "Source: Jeevan Pramaan (jeevanpramaan.gov.in): November, from {1} October at {2}; an EPS-{3} certificate holds {4} months from the day it is given, checked {5} Dec {6}": "a number, a symbol, {n} or {name} was lost or added",
+  "Opening sound: On": "its meaning is still wrong: “Opening sound” is translated as “打开声音”, which reads as the verb phrase “turn on sound” rath"
  },
  "de": {
   "Cards out of the wallet if they revolve. Not cut up — just not carried.": "a number, a symbol, {n} or {name} was lost or added",
@@ -472,7 +558,8 @@
   "The three daily floors. Each has a 2-minute floor — the smallest version that still counts as a win, so you never miss twice.": "its meaning is still wrong: “Stockwerke” translates floor as building storey; here floor means a minimum baseline, so th",
   "Total {1}–{2}k, once. Against {3}–{4}k a month for a gym you must travel to, it pays back inside a year — and the real return is that the commute excuse stops existing.": "its meaning is still wrong: “commute excuse” is rendered as “Ausrede mit dem Arbeitsweg” (work commute), while the conte",
   "Equity = funds and stocks + half of NPS. Debt = EPF + PPF + half of NPS + cash above your buffer. Homes and gold are left out.": "its meaning is still wrong: “Debt” is translated as “Schulden” (liabilities/debts), but here it means the debt/fixed-inc",
-  "Of spending set aside for a bad month · {1}": "its meaning is still wrong: “spending” is translated as “Sparen” (saving/savings), changing the meaning of what is set a"
+  "Of spending set aside for a bad month · {1}": "its meaning is still wrong: “spending” is translated as “Sparen” (saving/savings), changing the meaning of what is set a",
+  "A parent is ex-defence": "its meaning is still wrong: “Ex-Verteidigung” is not understood as a parent who is ex-defence/military; wrong sense."
  },
  "id": {
   "Five Forces + Ansoff": "it is still English",
@@ -587,7 +674,8 @@
   "{1} in savings and FDs ÷ {2} a month: spending with lasting EMIs.": "its meaning is still wrong: Untranslated acronym 'EMIs' is not understood by Brazilian Portuguese speakers.",
   "aim {1}+ months · {2} · savings and FDs {3} ÷ {4} a month": "its meaning is still wrong: Translates Indian FDs as 'CDBs', a Brazilian instrument, not fixed deposits.",
   "Floor = max({1}, people × {2}) in a metro (× {3} or {4} in smaller cities) = {5}; you have {6}; rounded up to {7} steps.": "its meaning is still wrong: Omits 'steps'; 'arredondado para {7}' means rounded to {7}, not rounded in steps of {7}.",
-  "Real rate = repo {1}% − CPI {2}% = −{3}%. Tilt = ({4} − real rate) × {5}, kept within ±{6} points = +{7}. Debt duration: short (under {8} years) or floating: inflation is above the policy rate.": "its meaning is still wrong: Replaces Indian 'repo' and 'CPI' with Brazilian 'Selic' and 'IPCA', changing the referenced "
+  "Real rate = repo {1}% − CPI {2}% = −{3}%. Tilt = ({4} − real rate) × {5}, kept within ±{6} points = +{7}. Debt duration: short (under {8} years) or floating: inflation is above the policy rate.": "its meaning is still wrong: Replaces Indian 'repo' and 'CPI' with Brazilian 'Selic' and 'IPCA', changing the referenced ",
+  "Reads employers’ public lists and matches them on this phone. Nothing about you is sent.": "its meaning is still wrong: “matches them” is translated as “compares them” (as compara), losing the matching sense and "
  },
  "ja": {
   "Cards out of the wallet if they revolve. Not cut up — just not carried.": "a number, a symbol, {n} or {name} was lost or added",
@@ -1010,7 +1098,17 @@
   "Credit cards verified at {1} this month": "its meaning is still wrong: English 'verified at {1}' describes a value/amount, but Japanese renders it as '{1}件' (numbe",
   "The {1} annual deduction bucket — PPF, ELSS, life premium, principal repayment, tuition fees.": "its meaning is still wrong: Japanese adds yen to the deduction amount; the Indian tax context and other strings use rupe",
   "IF I feel the month is tight THEN I transfer {1}k anyway on day {2}": "its meaning is still wrong: English '{1}k' means thousands, but Japanese '{1}円' drops the 'k' and uses yen instead of ru",
-  "not known yet: {1} a month is not tracked now · gate {2}% · every +{3}% pulls independence years closer": "its meaning is still wrong: Japanese adds yen to a monthly amount; the app context uses rupees."
+  "not known yet: {1} a month is not tracked now · gate {2}% · every +{3}% pulls independence years closer": "its meaning is still wrong: Japanese adds yen to a monthly amount; the app context uses rupees.",
+  "First of two questions": "a number, a symbol, {n} or {name} was lost or added",
+  "Two taps, then one clear plan.": "a number, a symbol, {n} or {name} was lost or added",
+  "Class 8 to 10": "a number, a symbol, {n} or {name} was lost or added",
+  "Class 11 or 12, or a repeat year": "a number, a symbol, {n} or {name} was lost or added",
+  "Any photo or PDF in; the right type, size and pixels out. Several photos become one PDF. It is done on this phone and not kept here. Some forms now take the photo live: follow the form.": "a number, a symbol, {n} or {name} was lost or added",
+  "My one-page cheat sheet": "a number, a symbol, {n} or {name} was lost or added",
+  "Your three proofs": "a number, a symbol, {n} or {name} was lost or added",
+  "Family income under ₹8 lakh, no other category": "a number, a symbol, {n} or {name} was lost or added",
+  "Self: CBC, fasting lipids, HbA{1}c, TSH, Vit D + B{2}, LFT, KFT. ~{3}/person home visit (Thyrocare Aarogyam / Healthians). Track trends year over year.": "a number, a symbol, {n} or {name} was lost or added",
+  "Government jobs and other portals": "its meaning is still wrong: English says government jobs, but Japanese says civil service exams (公務員試験), adding an exam "
  },
  "ru": {
   "Builder-fitted locks are the cheapest part of the flat. This is the highest-return security spend in the house.": "a number, a symbol, {n} or {name} was lost or added",
@@ -1147,7 +1245,12 @@
   "Under {1}k. Judged by expected loss avoided rather than by how it feels, this outperforms most insurance riders.": "its meaning is still wrong: “предотвращённым потерям” omits “expected” from “expected loss avoided,” changing the metric",
   "One e-insurance account for every policy, plus {1} covers from {2} a year: {3} still to set up in the family.": "its meaning is still wrong: \"на каждый полис\" implies one account per policy; intended one e-insurance account covering ",
   "Source: Indian Succession Act, {1} (wills), and the Registration Act, {2}, section {3}: registering a will is optional, and a registered will is harder to dispute. Checked {4}-{5}-{6}.": "its meaning is still wrong: \"section\" of an Act should be \"статья\", not \"раздел\" (division).",
-  "The new regime is the default and, by public reports, gives a rebate that makes total income up to {1} tax-free, with a {2} standard deduction for salaried people.": "its meaning is still wrong: \"rebate\" is a tax rebate/refund, not a deduction (\"вычет\"); it is conflated with the standar"
+  "The new regime is the default and, by public reports, gives a rebate that makes total income up to {1} tax-free, with a {2} standard deduction for salaried people.": "its meaning is still wrong: \"rebate\" is a tax rebate/refund, not a deduction (\"вычет\"); it is conflated with the standar",
+  "An example cost today of {1} (edit \"Degree you are planning for\" in Life Map), {2}% a year education inflation and {3}% a year from equity funds, both our assumptions. A plan, not a promise.": "a number, a symbol, {n} or {name} was lost or added",
+  "For your own lunch at work. Box an extra portion of whatever is already being cooked, rather than batch-cooking separately. {1}ml is a full adult portion; the {2}ml sets are snack-sized.": "a number, a symbol, {n} or {name} was lost or added",
+  "= Redundancy {1} ({2}%) + Optionality {3} ({4}%) + Recovery {5} ({6}%). Saving not known yet: Recovery is worked out from habits, people and mind alone until you say where the untracked money goes. Raise the lowest perspective above and the North Star follows.": "a number, a symbol, {n} or {name} was lost or added",
+  "Your week {1} h to Free / unplanned {2} h: {3} h": "its meaning is still wrong: Russian omits 'unplanned' and says only 'free time', changing the category meaning.",
+  "Where are you now?": "its meaning is still wrong: Russian 'Где вы сейчас?' means physical location, but the context asks about current employm"
  },
  "bn": {
   "Aadhaar and PAN for each family member": "it must keep PAN",
@@ -1366,7 +1469,8 @@
   "Mark Outreach 10-min done": "it is too long for the screen",
   "Mark Connect 30-min done": "it is too long for the screen",
   "Mark Give 5-min done": "it is too long for the screen",
-  "No loans above 10% — clear.": "its meaning is still wrong: “clear” here means free of such loans, but “വ്യക്തം” means evident/clear in the sense of obv"
+  "No loans above 10% — clear.": "its meaning is still wrong: “clear” here means free of such loans, but “വ്യക്തം” means evident/clear in the sense of obv",
+  "Source: Rebalancing practice, done at most twice a year; sell the units with the lowest tax and no exit load first.": "its meaning is still wrong: Malayalam says units without the lowest tax and exit load; it negates the 'lowest tax' condi"
  },
  "kn": {
   "Every term this app uses that is not plain English. If something here is still unclear, that is worth fixing — leaving the app to search is exactly the friction it exists to remove.": "its meaning is still wrong: Translation says every term is not plain English, reversing the intended restrictive clause ",
@@ -1428,7 +1532,8 @@
   "(YYYY-MM-DD)": "its meaning is still wrong: The date format placeholder “(YYYY-MM-DD)” is replaced by just “తేదీ” (date), losing the req",
   "Once a week, copy 3 numbers from your health app (active days, average sleep, last check-up). A web app cannot read your phone's health data itself.": "its meaning is still wrong: Telugu says the web app 'did not read' the health data (past tense), not that it 'cannot rea",
   "Use AI for screening, filings summaries, scenario stress-tests and your decision journal. Hard rules: human sign-off on every order": "its meaning is still wrong: 'దృశ్య ఒత్తిడి పరీక్షలు' reads as 'visual stress tests', not 'scenario stress-tests'.",
-  "Add spare money until you have six months of costs, then start investing.": "its meaning is still wrong: Telugu says to add spare money until six months' expenses 'come', not until you have saved s"
+  "Add spare money until you have six months of costs, then start investing.": "its meaning is still wrong: Telugu says to add spare money until six months' expenses 'come', not until you have saved s",
+  "The old regime can still win with large deductions (home-loan interest, 80C, 80D, HRA). The wrong choice can cost tens of thousands a year.": "its meaning is still wrong: “tens of thousands” is translated as “పదివేల” (ten thousand), understating the possible cost"
  },
  "pa": {
   "SIPs": "it is not written in the script of the language",
@@ -1453,6 +1558,7 @@
   "Every property’s sale deed and encumbrance certificate in hand": "its meaning is still wrong: “encumbrance certificate” is translated as “burden-free certificate,” which changes the mean",
   "NIST CSF 2.0": "it is not written in the script of the language",
   "EMIs": "it is not written in the script of the language",
-  "· Monthly · 1st Sunday · 60 min": "a number, a symbol, {n} or {name} was lost or added"
+  "· Monthly · 1st Sunday · 60 min": "a number, a symbol, {n} or {name} was lost or added",
+  "Assume compromise: email/phone/bank breached right now — what are your first 3 actions?": "its meaning is still wrong: \"compromise\" is translated as ਸਮਝੌਤਾ (settlement/agreement), not an account/security breach."
  }
 }

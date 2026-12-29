@@ -13,6 +13,8 @@
     "2": ["gocode", "openrouter", "gemini", "deepseek"]
   },
   "provider_daily_runs": {"gocode": 16, "openrouter": 6, "gemini": 8, "deepseek": 10},
+  "provider_monthly_usd": {"gemini": 20, "deepseek": 5, "openrouter": 10},
+  "cost_per_run_usd": {"gemini": 1.0, "deepseek": 0.1, "openrouter": 0.5},
   "rung0_jobs": [
     {"id": "features-sync", "run": ["python3", "tools/features_sync.py"]},
     {"id": "status-sync", "run": ["python3", "docs/sync_status.py"]},

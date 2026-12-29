@@ -21,7 +21,7 @@ function boot(simple) {
       w.localStorage.setItem("sovP", JSON.stringify({ name: "Test Person", dob: "1990-01-01", country: "IN" }));
       if (!simple) w.localStorage.setItem("gm_simple", "false"); } });
 }
-const idOf = (b) => ((b.getAttribute("onclick") || "").match(/gmNavGo\('([a-z]+)'\)/) || [])[1];
+const idOf = (b) => ((b.getAttribute("data-onclick") || "").match(/gmNavGo\('([a-z]+)'\)/) || [])[1];
 const closedFolds = (el, root) => { let n = 0; for (let p = el.parentElement; p && p !== root; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) n++; return n; };
 const full = boot(false), simple = boot(true);
 setTimeout(() => {

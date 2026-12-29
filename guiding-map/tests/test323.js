@@ -22,7 +22,7 @@ function boot(saved) {
       w.localStorage.setItem("sovP", JSON.stringify({ name: "Test Person", dob: "1990-01-01", country: "IN" }));
       if (saved) w.localStorage.setItem("gm_last_export", JSON.stringify(day(3))); } });
 }
-const acts = (root) => [...root.querySelectorAll("[onclick],[data-gm]")].map((e) => ({ e, a: (e.getAttribute("onclick") || "") + " " + (e.getAttribute("data-gm") || "") + " " + (e.getAttribute("data-arg") || "") }));
+const acts = (root) => [...root.querySelectorAll("[data-onclick],[data-gm]")].map((e) => ({ e, a: (e.getAttribute("data-onclick") || "") + " " + (e.getAttribute("data-gm") || "") + " " + (e.getAttribute("data-arg") || "") }));
 const closed = (el, root) => { let n = 0; for (let p = el.parentElement; p && p !== root; p = p.parentElement) if (p.tagName === "DETAILS" && !p.open) n++; return n; };
 const never = boot(false), recent = boot(true);
 setTimeout(() => {

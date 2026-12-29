@@ -74,16 +74,23 @@ def test_strict_pages_list_every_inline_script_and_nothing_unsafe(pages):
         assert not pages_csp.HANDLER.search(html), f"{rel}: an inline handler would be blocked; use addEventListener"
 
 
-def test_the_interim_page_is_named_and_only_gets_better(pages):
-    """The Life OS keeps 'unsafe-inline' only until its inline handlers move to listeners; their count only goes down."""
-    assert set(pages_csp.INTERIM) == {"app/index.html"}
-    for rel, why in pages_csp.INTERIM.items():
-        n = len(pages_csp.HANDLER.findall(pages[rel]))
-        assert n <= why["max_handlers"], f"{rel}: {n} inline handlers, the ceiling is {why['max_handlers']}"
-        d = _directives(CSP.search(pages[rel]).group(1))
-        assert not any(s.startswith("'sha256-") for s in d["script-src"]), "a hash would switch 'unsafe-inline' off"
-        assert d["default-src"] == ["'self'"] and d["img-src"] == ["'self'", "data:", "blob:"]
-        assert d["media-src"] == ["'self'", "blob:"]   # sound made on the device; never from another site
+def test_no_page_is_on_an_interim_policy(pages):
+    """The Life OS was the last page with inline handlers (325 until 2026-12-29); none may come back."""
+    assert pages_csp.INTERIM == {}
+    assert not pages_csp.HANDLER.search(pages["app/index.html"])
+    d = _directives(CSP.search(pages["app/index.html"]).group(1))
+    assert "'unsafe-inline'" not in d["script-src"] and "'unsafe-eval'" not in d["script-src"] and "'wasm-unsafe-eval'" in d["script-src"]
+    assert d["default-src"] == ["'self'"] and d["img-src"] == ["'self'", "data:", "blob:"]
+    assert d["media-src"] == ["'self'", "blob:"]   # sound made on the device; never from another site
+
+
+def test_the_page_itself_carries_the_rule_for_the_owners_server():
+    """guiding-map/index.html is served as it is on the owner's own machine: its own tag must list exactly its own scripts."""
+    html = (pathlib.Path(__file__).resolve().parents[2] / "guiding-map" / "index.html").read_text("utf-8")
+    d = _directives(CSP.search(html).group(1))
+    assert sorted(x for x in d["script-src"] if x.startswith("'sha256-")) == pages_csp.script_hashes(html)
+    assert set(d["script-src"]) - set(pages_csp.script_hashes(html)) == {"'self'", "'wasm-unsafe-eval'"}
+    assert html.count('http-equiv="Content-Security-Policy"') == 1 and html.index("Content-Security-Policy") < html.index("<script")
 
 
 def test_stamping_twice_gives_one_policy():
@@ -117,3 +124,12 @@ def test_only_the_scanner_may_run_a_compiled_part_and_never_eval():
     assert "'wasm-unsafe-eval'" in pages_csp.policy("app/scan.html", "<html></html>")
     assert "'unsafe-eval'" not in pages_csp.policy("app/scan.html", "<html></html>").replace("'wasm-unsafe-eval'", "")
     assert "wasm" not in pages_csp.policy("app/story.html", "<html></html>")
+
+
+def test_only_the_retry_of_a_missing_program_is_allowed_and_only_where_it_is():
+    """The published Life OS is split in two files; its one handler fetches the program again (found by Lighthouse on 2026-12-29)."""
+    page = '<html><head></head><script src="ops.0.js" onerror="gmOpsLost()"></script></html>'
+    script = pages_csp.policy("app/index.html", page).split("script-src ")[1].split(";")[0]
+    assert "'unsafe-hashes'" in script and pages_csp._sha("gmOpsLost()") in script and "'unsafe-inline'" not in script
+    assert "'unsafe-hashes'" not in pages_csp.policy("app/index.html", page.replace("gmOpsLost()", "alert(1)"))
+    assert "'unsafe-hashes'" not in pages_csp.policy("app/hub.html", page)

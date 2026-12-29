@@ -35,7 +35,7 @@ function make(full) {
       w.matchMedia = (q) => ({ matches: /max-width/.test(q), media: q, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} });
       seed(w, full); } });
 }
-const CTRL = "button,input,select,textarea,a[href],summary,[data-gm],[onclick]";
+const CTRL = "button,input,select,textarea,a[href],summary,[data-gm],[data-onclick]";
 function hidden(el, root) {
   for (let p = el; p && p !== root.parentElement; p = p.parentElement) {
     if (p.hidden || (p.style && p.style.display === "none")) return true;
@@ -81,16 +81,16 @@ setTimeout(() => {
     const todo = doc.getElementById("ibTodo");
     ok(todo && !todo.open && /1 late/.test(todo.querySelector("summary").textContent), "To do is folded, and its line says what is late");
     // reachability: every action from before is still here, behind at most one fold (two taps)
-    const all = [...s.querySelectorAll("[data-gm],[onclick],[onkeydown]")];
+    const all = [...s.querySelectorAll("[data-gm],[data-onclick],[data-onkeydown]")];
     const missing = BEFORE.filter((fn) => !all.some((e) => {
-      const a = (e.getAttribute("data-gm") || "") + " " + (e.getAttribute("onclick") || "") + " " + (e.getAttribute("onkeydown") || "");
+      const a = (e.getAttribute("data-gm") || "") + " " + (e.getAttribute("data-onclick") || "") + " " + (e.getAttribute("data-onkeydown") || "");
       return a.indexOf(fn) >= 0 && folds(e, s) <= 1;
     }) && fn !== "gmReviewFindings");
     ok(missing.length === 0, "every earlier action is within two taps (missing: " + missing.join(", ") + ")");
     ok(BEFORE_IDS.every((id) => !!doc.getElementById(id) && folds(doc.getElementById(id), s) <= 1), "the quick add with a type, Scan and its reading are one fold away");
     // a review, once opened, offers its findings button in view
     w.gmReviewOpen("sunday");
-    const rf = sec().querySelector('[onclick*="gmReviewFindings"]');
+    const rf = sec().querySelector('[data-onclick*="gmReviewFindings"]');
     ok(rf && !hidden(rf, sec()), "an open review shows Turn my findings into actions");
     ok(visibleControls(sec()).filter((e) => e.matches(".sx-b-fill, .btn.primary, .btn-p")).length >= 1, "an open review still has a primary");
     w.gmReviewOpen("");

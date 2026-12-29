@@ -78,6 +78,8 @@ These are sources of principles, not visual identities to copy. SecuRAX keeps it
 - a visible focus, and reduced motion;
 - 44 px targets, one open action (the rest under Later), and the folds closed by default.
 
+`python3 tools/command_shots.py` photographs every page of the Command Center, on a phone and a wide screen, light and dark, and fails a page that is over its calm budget (length, words, text under 12 px, controls under 44 px, sideways movement). Budgets only go down.
+
 The Command Center is also checked:
 - **`guiding-map/tests/test32.js`:**
   - unknown is never all clear, and red leads;

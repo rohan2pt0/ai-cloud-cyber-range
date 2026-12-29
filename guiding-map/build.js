@@ -7,6 +7,9 @@
 // `$`, which previously caused the ops block to be duplicated and leak as raw page text.
 // This version is $-safe and self-heals a previously corrupted index.html.
 const fs = require("fs");
+// Every built file is written beside its place and then moved in whole. A full disk once cut index.html short; the build then kept its own damaged ending
+// and the page lost its start-up safety net (2026-12-29).
+const put = (f, d) => { const t = f + ".part"; try { fs.writeFileSync(t, d); } catch (e) { try { fs.unlinkSync(t); } catch (x) { /* it was never made */ } throw e; } fs.renameSync(t, f); };
 process.chdir(__dirname);   // works from any folder, as the docs print it (the nightly translation failed two nights on this)
 // The sealed store (vault.js; threat model lifeos-vault) must be the page's FIRST script: the app reads its state when it
 // starts, so the storage layer is in place before any read. Re-running the build replaces the block, never stacks it.
@@ -15,7 +18,7 @@ const SEAL_FILE = require("path").join(__dirname, "shared", "seal.js");
 if (!fs.existsSync(SEAL_FILE)) { console.error("The shared crypto helper (shared/seal.js) is missing — aborting."); process.exit(1); }
 // The guard notices a page the browser killed (shared/guard.js, SXGuard): in the head here, and on hub, govern and the command door too.
 const GUARD_JS = fs.readFileSync(require("path").join(__dirname, "shared", "guard.js"), "utf8");
-fs.writeFileSync(require("path").join(__dirname, "command", "guard.js"), GUARD_JS);
+put(require("path").join(__dirname, "command", "guard.js"), GUARD_JS);
 // First of all: somewhere to write, whatever the browser allows (shared/keep.js, SXKeep).
 const VAULT_JS = (fs.readFileSync(require("path").join(__dirname, "shared", "keep.js"), "utf8") + GUARD_JS + fs.readFileSync(SEAL_FILE, "utf8") + fs.readFileSync("vault.js", "utf8"))
 .replace(/<\/(script)/gi, "<\\/$1");
@@ -26,10 +29,10 @@ const VAULT_TAG = '<script id="gmVaultJs">\n' + VAULT_JS + '</script>\n';
 // before the app itself.
 // The way to the person's own pages (shared/way.js) travels in the same block, so no page can have links to a machine and not have it.
 const WAY_JS = fs.readFileSync(require("path").join(__dirname, "shared", "way.js"), "utf8");
-fs.writeFileSync(require("path").join(__dirname, "command", "way.js"), WAY_JS);
+put(require("path").join(__dirname, "command", "way.js"), WAY_JS);
 const EG_A = "/* gm:egress */\n", EG_B = "/* gm:egress end */\n", EGRESS_JS = EG_A + fs.readFileSync(require("path").join(__dirname, "shared", "egress.js"), "utf8").replace(/<\/(script)/gi, "<\\/$1") + WAY_JS + EG_B;
 // The example life (shared/demo.js) goes with it in the Life OS alone; the other pages do not carry its weight.
-const EG_LIFE = EG_A + fs.readFileSync(require("path").join(__dirname, "shared", "demo.js"), "utf8").replace(/<\/(script)/gi, "<\\/$1") + EGRESS_JS.slice(EG_A.length);
+const EG_LIFE = EG_A + fs.readFileSync(require("path").join(__dirname, "shared", "demo.js"), "utf8").replace(/<\/(script)/gi, "<\\/$1") + EGRESS_JS.slice(EG_A.length, -EG_B.length) + fs.readFileSync(require("path").join(__dirname, "shared", "do.js"), "utf8") + EG_B;   // what a tap does, without inline code: heard before anything else is drawn
 const html1 = VAULT_RE.test(html0) ? html0.replace(VAULT_RE, () => VAULT_TAG) : html0.replace('<meta charset="UTF-8">\n', () => '<meta charset="UTF-8">\n' + VAULT_TAG);
 const SCENE_1 = html1.indexOf("</script>", html1.indexOf("<style>#gmOpen")) + 9, SCENE_END = html1.indexOf("</script>", SCENE_1), EG_AT = html1.indexOf(EG_A);
 const html = EG_AT >= 0 ? html1.slice(0, EG_AT) + EG_LIFE + html1.slice(html1.indexOf(EG_B, EG_AT) + EG_B.length) : html1.slice(0, SCENE_END) + "\n" + EG_LIFE + html1.slice(SCENE_END);
@@ -50,6 +53,7 @@ const failsafeAt = html.lastIndexOf(FAILSAFE);
 if (failsafeAt < 0 || failsafeAt < openAt) { console.error("Failsafe block not found — aborting."); process.exit(1); }
 
 const before = html.slice(0, openAt + OPEN.length);   // …marker + "<script>\n"
+if (!/<\/script>\s*<\/body>\s*<\/html>\s*$/.test(html)) { console.error("index.html ends too early (a write was cut short). Restore it from git, then build again. Nothing changed."); process.exit(1); }
 const tail = html.slice(failsafeAt);                  // "<script>\n/* Failsafe … </script>" + rest
 // Life OS languages: every guiding-map/i18n/lifeos.<lang>.json is inlined as window.GM_I18N, so they work offline and from file://.
 const I18N_DIR = require("path").join(__dirname, "i18n"), CATS = {};
@@ -105,14 +109,14 @@ const SX_FONT = "/* Google Sans Flex, SIL Open Font License 1.1: guiding-map/fon
 const SX_JS = fs.existsSync(SX_FILE) ? "(function(){try{var s=document.createElement('style');s.id='sxLux';s.textContent=" + JSON.stringify(SX_FONT + fs.readFileSync(SX_FILE, "utf8")).replace(/<\/(style|script)/gi, "<\\/$1") + ";document.head.appendChild(s);}catch(e){}})();\n" : "";
 // The SecuRAX shared scripts (shared/*.js: the night sky, touch and light): the same engines every app builds in (reuse-first).
 const SHARED_DIR = require("path").join(__dirname, "shared");
-const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js") && !["seal.js", "keep.js", "demo.js", "egress.js"].includes(f)).sort()   // seal.js is already in the head
+const SKY_JS = fs.readdirSync(SHARED_DIR).filter(f => f.endsWith(".js") && !["seal.js", "keep.js", "demo.js", "egress.js", "do.js"].includes(f)).sort()   // seal.js is already in the head
   .map(f => fs.readFileSync(require("path").join(SHARED_DIR, f), "utf8").replace(/<\/(script)/gi, "<\\/$1")).join("\n") + "\n";
 const DOOR_JS = ["door-logic.js", "door.js"].map(f => fs.readFileSync(require("path").join(__dirname, "command", f), "utf8").replace(/<\/(script)/gi, "<\\/$1")).join("\n") + "\n";
 // Find (owner 2026-12-29): the search engine and the date reader (vendor/, MIT) and what is on every screen (find-index.json, made by
 // tests/find_crawl.js) are a file of their own, find.js, fetched once the app has opened: the first download stays inside its budget.
 const V = f => fs.readFileSync(require("path").join(__dirname, "vendor", f), "utf8") + "\n", IDX = require("path").join(__dirname, "find-index.json");
 const FIND_FILE = V("minisearch.min.js") + V("chrono-en.min.js") + "window.GM_FIND_INDEX = " + (fs.existsSync(IDX) ? JSON.stringify(JSON.parse(fs.readFileSync(IDX, "utf8"))) : "{}") + ";\n";
-fs.writeFileSync(require("path").join(__dirname, "find.js"), FIND_FILE);
+put(require("path").join(__dirname, "find.js"), FIND_FILE);
 const FIND_JS = "window.GM_FIND_SRC = \"find.js?h=" + require("crypto").createHash("sha256").update(FIND_FILE).digest("hex").slice(0, 12) + "\";\n";
 const built = before + SX_JS + SKY_JS + DOOR_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + FIND_JS + ops + "\n</script>\n" + tail;
 
@@ -125,10 +129,15 @@ const BADGE = /(id="app_ver"[^>]*>)v[^<]*(<\/span>)/;
 if (!BADGE.test(built)) { console.error('Version badge (id="app_ver") not found in index.html — aborting.'); process.exit(1); }
 const out = built.replace(BADGE, (_m, open, close) => open + "v" + VERSION + close);   // fn replacer: $-safe
 
-fs.writeFileSync("index.html", out);
+// The page's own rule about code (2026-12-29): only the scripts built here, by their fingerprint, and files from this same address. Anything put into the page later does
+// not run. It sits in the page itself, so it holds on the owner's server and in the phone apps too; tools/pages_csp.py writes the fuller policy for the public copy.
+const RULE = /\n<meta http-equiv="Content-Security-Policy" content="[^"]*">/, bare = out.replace(RULE, "");
+const prints = [...bare.matchAll(/<!--[\s\S]*?-->|<(script|style)\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/\1\s*>/gi)].filter(m => (m[1] || "").toLowerCase() === "script" && !/\bsrc\s*=/i.test(m[2]) && !/\btype\s*=\s*["']?[^"'\s>]*json/i.test(m[2]))
+  .map(m => "'sha256-" + require("crypto").createHash("sha256").update(m[3]).digest("base64") + "'");
+put("index.html", bare.replace(/<meta charset="UTF-8">/, t => t + "\n<meta http-equiv=\"Content-Security-Policy\" content=\"script-src 'self' 'wasm-unsafe-eval' " + [...new Set(prints)].sort().join(" ") + "; worker-src 'self' blob:; object-src 'none'; base-uri 'self'\">"));
 { // the incident clock's rules: the very files the machine uses (governance/regulators), in one, so the phone has them with no signal
   const p = require("path"), d = p.join(__dirname, "../governance/regulators"), all = {};
-  if (fs.existsSync(d)) { for (const f of fs.readdirSync(d).filter(f => f.endsWith(".json") && !f.endsWith(".example.json")).sort()) { const r = JSON.parse(fs.readFileSync(p.join(d, f), "utf8")); all[r.id] = r; } fs.writeFileSync(p.join(__dirname, "clock", "rules.json"), JSON.stringify(all) + "\n"); }
+  if (fs.existsSync(d)) { for (const f of fs.readdirSync(d).filter(f => f.endsWith(".json") && !f.endsWith(".example.json")).sort()) { const r = JSON.parse(fs.readFileSync(p.join(d, f), "utf8")); all[r.id] = r; } put(p.join(__dirname, "clock", "rules.json"), JSON.stringify(all) + "\n"); }
 }
 // The subscribe feed (calendar.ics): the same writer and registry as the download, taken from ops.js, so the UIDs and
 // SEQUENCE numbers can never differ. A fixed DTSTAMP keeps the committed file unchanged until the registry changes.
@@ -136,7 +145,7 @@ const icsFrom = ops.indexOf("  function icsDate("), icsTo = ops.indexOf("  // Su
 if (icsFrom < 0 || icsTo < icsFrom) { console.error("Calendar writer not found in ops.js — aborting."); process.exit(1); }
 const feedWin = {};
 require("vm").runInNewContext(ops.slice(icsFrom, icsTo), { window: feedWin, location: { origin: "", protocol: "file:" }, G: () => null });
-fs.writeFileSync("calendar.ics", feedWin.gmCalendarICS("rhythm").replace(/DTSTAMP:\w+/g, "DTSTAMP:20260101T000000"));
+put("calendar.ics", feedWin.gmCalendarICS("rhythm").replace(/DTSTAMP:\w+/g, "DTSTAMP:20260101T000000"));
 console.log("index.html rebuilt with current ops.js (" + ops.length + " chars).");
 
 // The Command Center (hub.html) wears the same shared look: write the one SX_JS block between its
@@ -149,7 +158,7 @@ if (SX_JS) {
   const hs = hub.indexOf(HUB_START), he = hub.indexOf(HUB_END);
   if (hs < 0 || he < 0 || he < hs) { console.error("hub.html sx-lux markers not found — aborting, nothing changed."); process.exit(1); }
   const hubOut = hub.slice(0, hs + HUB_START.length) + "\n<script>\n" + SX_JS + GUARD_JS + "</script>\n" + hub.slice(he);   // a script, never bare text in the page
-  fs.writeFileSync("hub.html", hubOut);
+  put("hub.html", hubOut);
   console.log("hub.html shared look rebuilt (" + SX_JS.length + " chars).");
 }
 
@@ -168,9 +177,9 @@ if (SX_JS) {
   let gov = fs.readFileSync("govern.html", "utf8");
   gov = fillBlock(gov, "<!-- sx-govern:start -->", "<!-- sx-govern:end -->", GOV_JS, "govern.html sx-govern");
   gov = fillBlock(gov, "<!-- sx-lux:start -->", "<!-- sx-lux:end -->", GUARD_JS + SX_JS, "govern.html sx-lux");
-  fs.writeFileSync("govern.html", gov);
+  put("govern.html", gov);
   // Both pages read the same storage as the app, so the same rule says where they may send anything (queue egress-every-page), first in their head.
-  for (const page of ["hub.html", "govern.html"]) fs.writeFileSync(page, fillBlock(fs.readFileSync(page, "utf8"), "<!-- sx-egress:start -->", "<!-- sx-egress:end -->", "window.SX_OWN_ONLY = 1;\n" + EGRESS_JS, page + " sx-egress"));
+  for (const page of ["hub.html", "govern.html"]) put(page, fillBlock(fs.readFileSync(page, "utf8"), "<!-- sx-egress:start -->", "<!-- sx-egress:end -->", "window.SX_OWN_ONLY = 1;\n" + EGRESS_JS, page + " sx-egress"));
   console.log("govern.html catalogue and shared look rebuilt.");
 }
 
@@ -182,7 +191,7 @@ if (fs.existsSync(SX_FILE)) {
   // sans.woff2, and the face points at it (review fix: a data: font there would be silently refused).
   const fontB64 = (SX_FONT.match(/base64,([A-Za-z0-9+\/=]+)\)/) || [])[1];
   if (!fontB64) { console.error("the shared font face has no base64 woff2 in it — aborting the door build."); process.exit(1); }
-  fs.writeFileSync(require("path").join(__dirname, "command", "sans.woff2"), Buffer.from(fontB64, "base64"));
-  fs.writeFileSync(CMD_LUX, SX_FONT.replace(/url\(data:font\/woff2;base64,[A-Za-z0-9+\/=]+\)/, 'url("sans.woff2")') + fs.readFileSync(SX_FILE, "utf8"));
+  put(require("path").join(__dirname, "command", "sans.woff2"), Buffer.from(fontB64, "base64"));
+  put(CMD_LUX, SX_FONT.replace(/url\(data:font\/woff2;base64,[A-Za-z0-9+\/=]+\)/, 'url("sans.woff2")') + fs.readFileSync(SX_FILE, "utf8"));
   console.log("command/lux.css shared look rebuilt.");
 }

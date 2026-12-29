@@ -39,6 +39,10 @@ OR_MODELS = ["deepseek/deepseek-v4.1-flash", "google/gemma-4-31b-it:free"]
 GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai"
 GEMINI_PROVIDER = "gemini"
 GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.1-flash-lite"]
+# Strong-tier builds try Gemini 4 Neon first (owner 2026-12-22, ticket-builders slice 2): billing is on with a 20 USD monthly
+# cap and it runs on opencode's native google provider, whose tool calls carry the thought signature. GEMINI_STRONG_MODELS (comma
+# list) overrides it; an empty value turns it off so the strong ladder is the old one.
+GEMINI_STRONG_MODELS = ["gemini-4-neon"]
 # A fourth provider on its own account and budget (owner 2026-12-03: "I have DeepSeek api key now"): DeepSeek's own API,
 # OpenAI-compatible, pay as you go and among the cheapest. The key is DEEPSEEK_API_KEY, or in a cloud session the network
 # secret the proxy adds. Flash builds; Pro is the stronger fall-back. DEEPSEEK_MODELS (comma list) overrides.
@@ -86,6 +90,20 @@ def gemini_chain(env: dict | None = None) -> list[str]:
     return extra or list(GEMINI_MODELS)
 
 
+def gemini_strong_chain(env: dict | None = None) -> list[str]:
+    """Gemini's strong-tier models, newest first (GEMINI_STRONG_MODELS overrides; empty turns it off)."""
+    raw = (os.environ if env is None else env).get("GEMINI_STRONG_MODELS")
+    if raw is None:
+        return list(GEMINI_STRONG_MODELS)
+    return [m.strip() for m in raw.split(",") if m.strip()]
+
+
+def strong_gemini(name: str, env: dict | None = None) -> list[str]:
+    if name != "strong":
+        return []
+    return [f"{GEMINI_PROVIDER}/{m}" for m in gemini_strong_chain(env)]
+
+
 # Gemini stays OFF the build ladder (queue builder-gemini-signature, 2026-12-15): through the OpenAI-compatible endpoint every
 # tool call came back HTTP 400 "Function call is missing a thought signature", so a build that fell to Gemini made no change and
 # burned all its attempts. AUTOBUILD_ALLOW_GEMINI=1 brings it back once its tool calls carry the signature. Gemini elsewhere in the
@@ -111,22 +129,23 @@ def ladder(name: str, env: dict | None = None, catalog: pathlib.Path = CATALOG) 
     orr = [f"{OR_PROVIDER}/{m}" for m in or_chain(env)]
     gem = [f"{GEMINI_PROVIDER}/{m}" for m in gemini_chain(env)] if gemini_builds(env) else []
     ds = [f"{DS_PROVIDER}/{m}" for m in ds_chain(env)]
+    strong_gem = strong_gemini(name, env)
     if on_openrouter(env):
-        return orr + ds + gem + go
+        return strong_gem + orr + ds + gem + go
     if on_deepseek(env):
-        return ds + orr + gem + go           # the dispatcher chose DeepSeek: its own account, its own budget
+        return strong_gem + ds + orr + gem + go           # the dispatcher chose DeepSeek: its own account, its own budget
     if (os.environ if env is None else env).get("AUTOBUILD_PROVIDER", "").lower() == GEMINI_PROVIDER:
-        return gem + go + orr + ds           # the dispatcher chose Gemini: the others are out of allowance or at their cap
+        return strong_gem + gem + go + orr + ds           # the dispatcher chose Gemini: the others are out of allowance or at their cap
     paid = [m for m in orr if not m.endswith(":free")]
     free = [m for m in orr if m.endswith(":free")]
-    return go + paid + ds + gem + free    # a free model last: it is the slowest to answer and the first to be rate limited
+    return strong_gem + go + paid + ds + gem + free    # a free model last: it is the slowest to answer and the first to be rate limited
 
 
 def config(catalog: pathlib.Path = CATALOG) -> dict:
     models = {m: {"name": m, "limit": {"context": 128000, "output": 16384}} for m in chain("strong", catalog) + chain("builder", catalog)}
     pid = provider_id()
     or_models = {m: {"name": m, "limit": {"context": 128000, "output": 16384}} for m in or_chain()}
-    gem_models = {m: {"name": m, "limit": {"context": 128000, "output": 16384}} for m in gemini_chain()}
+    gem_models = {m: {"name": m, "limit": {"context": 128000, "output": 16384}} for m in gemini_chain() + gemini_strong_chain()}
     ds_models = {m: {"name": m, "limit": {"context": 128000, "output": 16384}} for m in ds_chain()}
     first = (or_chain() if pid == OR_PROVIDER else ds_chain() if pid == DS_PROVIDER else chain("builder", catalog))[0]
     return {
@@ -145,8 +164,8 @@ def config(catalog: pathlib.Path = CATALOG) -> dict:
                        "options": {"baseURL": GO_BASE, "apiKey": "{env:OPENCODE_GO_API_KEY}"}, "models": models},
             OR_PROVIDER: {"npm": "@ai-sdk/openai-compatible", "name": "OpenRouter",
                           "options": {"baseURL": OR_BASE, "apiKey": "{env:OPENROUTER_API_KEY}"}, "models": or_models},
-            GEMINI_PROVIDER: {"npm": "@ai-sdk/openai-compatible", "name": "Google AI Studio (Gemini)",
-                              "options": {"baseURL": GEMINI_BASE, "apiKey": "{env:GEMINI_API_KEY}"}, "models": gem_models},
+            GEMINI_PROVIDER: {"npm": "@ai-sdk/google", "name": "Google AI Studio (Gemini)",
+                              "options": {"apiKey": "{env:GEMINI_API_KEY}"}, "models": gem_models},
             DS_PROVIDER: {"npm": "@ai-sdk/openai-compatible", "name": "DeepSeek",
                           "options": {"baseURL": DS_BASE, "apiKey": "{env:DEEPSEEK_API_KEY}"}, "models": ds_models}},
     }

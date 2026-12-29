@@ -30,9 +30,21 @@ function runOne(dir, name) {
   return null;
 }
 
+// SX_PART=2/4 runs the second of four parts, so CI can run them side by side: one long line took 33 minutes, and 80 on a slow machine, where tests that
+// wait a moment for the page ran out of time (2026-12-29). Every test is in exactly one part; a part that is empty or misspelt is an error, never a green.
+function part(names, spec) {
+  if (!spec) return names;
+  const m = /^([1-9]\d?)\/([1-9]\d?)$/.exec(spec), i = m && +m[1], n = m && +m[2];
+  if (!m || i > n) throw new Error("SX_PART must look like 2/4, not \"" + spec + "\"");
+  const mine = names.filter((_, k) => k % n === i - 1);
+  if (!mine.length) throw new Error("part " + spec + " has no test in it");
+  return mine;
+}
+
 function main(argv) {
-  const names = argv.filter(Boolean);
+  let names = argv.filter(Boolean);
   if (!names.length) { console.error("run.js: name at least one test, e.g. node tests/run.js test test2"); return 2; }
+  try { names = part(names, process.env.SX_PART); } catch (e) { console.error("run.js: " + e.message); return 2; }
   const dir = __dirname, failures = [];
   for (const n of names) { const f = runOne(dir, n); if (f) failures.push(f); }
   if (failures.length) {
@@ -40,9 +52,9 @@ function main(argv) {
     failures.forEach(f => console.error("  " + f.name + ": " + f.why));
     return 1;
   }
-  console.log("Life OS suite: all " + names.length + " test files passed.");
+  console.log("Life OS suite: all " + names.length + " test files" + (process.env.SX_PART ? " of part " + process.env.SX_PART : "") + " passed.");
   return 0;
 }
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
-module.exports = { main, FAILED_COUNT };
+module.exports = { main, part, FAILED_COUNT };

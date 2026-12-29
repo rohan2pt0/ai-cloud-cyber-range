@@ -41,7 +41,7 @@ window.SXView3D = function (canvas, tier) {
 
   // One file holds him and all his moves, so a new move is ready at once. Two bodies on the same skeleton (tools/anatomy): the ordinary person, whom
   // everyone sees, and the muscles without skin, fetched only when someone has asked for the professional view
-  let who = "person"; const men = {};
+  let who = "person", suit = false; const men = {};
   async function fetchMove(id, url) {
     const kind = who; men[kind] = men[kind] || (() => {
       const loader = new GLTFLoader();
@@ -88,13 +88,14 @@ window.SXView3D = function (canvas, tier) {
     },
     show(m) { const same = now && now.id === m.id; if (now && now.f !== m.f) now.root.visible = false; now = m; m.f.move(m.id); m.root.visible = true; if (same) return; yaw = 0.75; up = 0.16; far = 1; },
     // "person" for everyone, "figure" for a professional who asked: the one on the stage stays until the other is ready
-    body(k) { if (k === who) return; who = k; all.clear(); },
+    // "suit": the same person, his muscles drawn on a training suit; nothing more is fetched, so it is there at once
+    body(k) { suit = k === "suit"; k = suit ? "person" : k; if (k === who) return; who = k; all.clear(); },
     draw(time, o) {
       const cw = canvas.clientWidth, ch = canvas.clientHeight; if (!now || (!rm && (!cw || !ch))) return false; o = o || {};
       if (!rm && (cw !== w || ch !== h)) { w = cw; h = ch; r.setPixelRatio(sharp); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
       // undo what the last frame added by hand: the mixer writes a bone only when its own value has changed
       now.base.forEach((v, b) => { b.quaternion.copy(v.q); b.position.copy(v.p); }); now.base.clear();
-      now.f.time(time); if (now.f.blink) now.f.blink(o.breath ? performance.now() / 1000 : 1);
+      now.f.time(time); if (now.f.suit) now.f.suit(suit); if (now.f.blink) now.f.blink(o.breath ? performance.now() / 1000 : 1);
       if (o.act || o.breath) { for (const n in now.bones) { const b = now.bones[n]; now.base.set(b, { q: b.quaternion.clone(), p: b.position.clone() }); } now.root.updateMatrixWorld(true); live(now, o); }
       if (rm) { rm.drawn = true; r.render(scene, cam); return true; }
       const v = Math.tan(Math.PI / 12), m = now.mid, y = yaw + (o.orbit || 0), d = (Math.max(now.size.y / 2 / v, now.wide / 2 / (v * cam.aspect)) * 1.19 + now.wide * 0.25) * far;
@@ -127,7 +128,7 @@ window.SXView3D = function (canvas, tier) {
     sharp(k) { if (k) { sharp = Math.max(1, k); w = 0; } return sharp; },
     // The muscle under a finger (0 to 1 across the picture and down it): its name, what it is fastened to, what it does and how hard it works now
     touch(x, y) { if (!now || rm) return null; ray.setFromCamera(new Vector2(x * 2 - 1, 1 - y * 2), cam); const h = now.f.pick(ray); now.f.light(h && h.kind === "muscle" ? h.id : null); return h; },
-    calm() { if (now) now.f.light(null); }, muscles: () => (now ? now.f.muscles : []), layer(k) { if (now) now.f.layer(k); },
+    calm() { if (now) now.f.light(null); }, muscles: () => (now ? now.f.muscles : []), layer(k) { if (now) now.f.layer(k); }, only(ids) { if (now) now.f.only(...(ids || [])); },
     end() { gone = true; for (const k in men) if (men[k]) men[k].then(f => f.drop(), () => {}); scene.traverse(o => { if (o.geometry) o.geometry.dispose(); const m = o.material; if (m) { if (m.map) m.map.dispose(); m.dispose(); } }); if (scene.environment) scene.environment.dispose(); key.dispose(); r.dispose(); r.forceContextLoss(); }
   };
 };

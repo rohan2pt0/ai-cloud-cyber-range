@@ -217,7 +217,7 @@ services:
     image: grafana/loki:3.7.11
     security_opt: ["no-new-privileges:true"]   # no privilege gain through setuid programs (doc 87)
     profiles: ["security"]
-    command: ["-config.file=/etc/loki/local-config.yaml"]
+    command: ["-config.file=/etc/loki/local-config.yaml", "-reporting.enabled=false"]   # it reports its use to its maker unless told not to
     volumes: ["loki:/loki"]
     networks: [edge]
     logging: *default-logging
@@ -231,6 +231,10 @@ services:
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set GRAFANA_PASSWORD in .env}
       GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"      # nothing is shared by default (queue defaults-no-sharing): no usage report to its maker,
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"      # no call home (./securax update brings new versions),
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"       # and no button that puts a dashboard on a public site
     ports: ["${BIND_HOST:-127.0.0.1}:3000:3000"]
     volumes: ["grafana:/var/lib/grafana"]
     networks: [edge]
@@ -245,7 +249,7 @@ services:
     # It scans, prints and EXITS. It used to stay up (sleep infinity) holding the Docker socket, and the socket gives full control of
     # the host even when mounted read-only (":ro" only stops file writes, not Docker API calls): a third-party image should hold that
     # for the seconds a scan takes, never for days (doc 87).
-    entrypoint: ["sh", "-c", "trivy image --scanners vuln,secret,misconfig --exit-code 0 vulnbank/llm-gateway:dev || true"]
+    entrypoint: ["sh", "-c", "trivy image --disable-telemetry --skip-version-check --scanners vuln,secret,misconfig --exit-code 0 vulnbank/llm-gateway:dev || true"]
     restart: "no"
     volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
     networks: [edge]
@@ -282,6 +286,8 @@ services:
       AIOHTTP_CLIENT_TIMEOUT: "600"          # CPU-only answers can take minutes; the default 300s cut them off
       # The built-in "Arena Model" picks a RANDOM model per message (could be a paid/unexpected one) — off.
       ENABLE_EVALUATION_ARENA_MODELS: "false"
+      ENABLE_COMMUNITY_SHARING: "false"             # no button that puts a chat on a public site (its own default is on)
+      ENABLE_VERSION_UPDATE_CHECK: "false"          # no call home: ./securax update brings new versions
       # ---- The Twin (doc 53). Set here, not in Admin screens: with persistent config off those are lost on restart.
       # One sign-in key kept in .env (`up` creates it). Without it Open WebUI makes a new one whenever the container is
       # recreated (every `./securax update`): you were signed out and tool tokens broke.
@@ -318,6 +324,7 @@ services:
       EMBEDDING_ENGINE: native      # local embeddings; no cloud call
       VECTOR_DB: lancedb            # bundled local vector DB
       STORAGE_DIR: /app/server/storage
+      DISABLE_TELEMETRY: "true"     # its usage report goes to its maker unless told not to
     ports: ["${BIND_HOST:-127.0.0.1}:3001:3001"]
     volumes: ["anythingllm:/app/server/storage"]
     networks: [edge, modelplane]
@@ -381,6 +388,8 @@ services:
       # n8n 2 blocks workflows from reading the environment by default. The shipped templates read GATEWAY_URL (the TLS
       # overlay points it at the gateway's HTTPS name), and nothing secret is in this container's environment: a test keeps it so.
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"             # its usage report goes to its maker unless told not to
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"   # and no call home
     ports: ["${BIND_HOST:-127.0.0.1}:5678:5678"]
     volumes: ["n8n:/home/node/.n8n"]
     networks: [edge, modelplane]

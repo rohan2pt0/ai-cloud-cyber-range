@@ -13,7 +13,7 @@ const dom = new JSDOM(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 
     w.confirm = () => false; w.alert = () => {}; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline")); } });
 setTimeout(() => {
   const w = dom.window, d = w.document;
-  const onchange = () => [...d.querySelectorAll("#sections input")].map(x => x.getAttribute("onchange") || "").join("\n");
+  const onchange = () => [...d.querySelectorAll("#sections input")].map(x => x.getAttribute("data-onchange") || "").join("\n");
   w.goTab("life");
   let s = onchange();
   ok("the Life Map asks no second time for household income", !s.includes("gmLifeSet('inc'"), s);
@@ -25,7 +25,7 @@ setTimeout(() => {
   const lines = (text.match(/from your profile/g) || []).length;
   ok("each profile fact is shown as a line, not an input (five on the Life Map)", lines >= 5, lines + " lines");
   const link = d.querySelector("#sections .gm-fromp a.gm-inl");
-  ok("the change link opens the one profile form", !!link && /editProfile\(\)/.test(link.getAttribute("onclick") || ""),
+  ok("the change link opens the one profile form", !!link && /editProfile\(\)/.test(link.getAttribute("data-onclick") || ""),
     link ? link.outerHTML : "no link");
 
   w.goTab("career");

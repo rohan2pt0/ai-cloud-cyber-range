@@ -18,7 +18,7 @@
     --text:#1b1a18; --muted:#5f5b54; --accent:#7a5a12; --accent-weak:#f3ead2;
     --red:#e5484d; --amber:#f5a623; --green:#30a46c; --amber-ink:#8a5200; --green-ink:#1c6e45;
     --radius:14px; --shadow:0 1px 3px rgba(20,30,50,.08),0 8px 24px rgba(20,30,50,.06);
-    --maxw:1100px; --gutter:16px;
+    --maxw:860px; --gutter:16px;
     --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   }
@@ -47,38 +47,36 @@
   .bar{display:flex;align-items:center;gap:14px;padding:12px var(--gutter);max-width:var(--maxw);margin:0 auto;flex-wrap:wrap}
   .brand{font-weight:800;letter-spacing:.3px;font-size:1.15rem;display:flex;align-items:center;gap:8px}
   .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-weak)}
-  nav.links{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
-  nav.links a{color:var(--muted);padding:6px 10px;border-radius:8px;font-size:.9rem;font-weight:600}
-  nav.links a:hover{color:var(--text);background:var(--surface-2);text-decoration:none}
   .toggle{cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);
           border-radius:8px;padding:6px 10px;font-size:.85rem;font-weight:600}
 
   /* ---- Hero ---- */
-  .hero{padding:48px 0 28px}
-  .hero h1{font-size:clamp(1.9rem,4.5vw,3rem);margin:.1em 0;line-height:1.1}
-  .hero .exp{color:var(--muted);font-weight:600;letter-spacing:.4px}
+  .hero{padding:28px 0 16px}
+  .hero h1{font-size:clamp(1.5rem,5vw,2rem);letter-spacing:-.01em;margin:.1em 0;line-height:1.1}
   .wait main{visibility:hidden}
   .hero .tag a{text-decoration:underline}
   .hero .tag{font-size:1.1rem;margin:.6em 0 1em;max-width:62ch}
-  .north{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--accent);
-         border-radius:var(--radius);padding:16px 18px;max-width:80ch;box-shadow:var(--shadow)}
-  .north b{color:var(--accent)}
 
   /* ---- Sections ---- */
-  section{padding:34px 0;border-top:1px solid var(--border)}
-  h2{font-size:1.5rem;margin:0 0 4px} .lead{color:var(--muted);margin:0 0 20px;max-width:70ch}
+  section{padding:0 0 20px}
+  .part{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:0 18px;margin:0 0 10px;min-width:0}.part[open]{padding-bottom:18px}
+  .part>summary{display:flex;align-items:center;gap:12px;min-height:60px;cursor:pointer;list-style:none}.part>summary::-webkit-details-marker{display:none}
+  .part>summary::after{content:"\25be";color:var(--muted)}.part[open]>summary::after{transform:rotate(180deg)}.part .n{margin-left:auto;color:var(--muted);font-size:.9rem;white-space:nowrap}
+  .part .card{background:var(--bg);box-shadow:none}.back{margin-left:auto;display:inline-flex;align-items:center;min-height:44px}.toggle{min-width:44px;min-height:44px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+  h2{font-size:1.05rem;margin:0} .lead{color:var(--muted);margin:0 0 20px;max-width:70ch}
   .grid{display:grid;gap:14px}
   .g-cards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
         padding:16px;box-shadow:var(--shadow)}
-  .card h3{margin:0 0 6px;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card h2,.card h3{margin:0 0 6px;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .card p{margin:.3em 0;color:var(--muted);font-size:.92rem}
-  .pill{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;
+  .pill{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:999px;
         background:var(--accent-weak);color:var(--accent);text-transform:uppercase;letter-spacing:.4px}
   .pill.built{background:#e6f6ee;color:#1a7f45} .pill.seed{background:#fff2d9;color:#9a6700}
   :root[data-theme="dark"] .pill.built,:root:not([data-theme="light"]) .pill.built{background:#143324;color:#58d08b}
   :root[data-theme="dark"] .pill.seed,:root:not([data-theme="light"]) .pill.seed{background:#36290f;color:#f3c164}
-  .seed{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+  .seed{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
 
   /* data tiers */
   .tiers{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
@@ -94,30 +92,30 @@
   .toolbar input,.toolbar select{font:inherit;padding:8px 10px;border-radius:9px;border:1px solid var(--border);
         background:var(--surface);color:var(--text);min-width:150px}
   table{width:100%;border-collapse:collapse;font-size:.9rem}
-  thead th{text-align:left;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;
+  thead th{text-align:left;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;
         padding:8px 10px;border-bottom:1px solid var(--border);position:sticky}
   tbody td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
   tbody tr:hover{background:var(--surface-2)}
   .grp{font-weight:800;color:var(--accent);padding-top:16px}
-  .ph{font-family:var(--mono);font-weight:700;font-size:.78rem;padding:1px 7px;border-radius:6px;background:var(--surface-2)}
+  .ph{font-family:var(--mono);font-weight:700;font-size:.8rem;padding:1px 7px;border-radius:6px;background:var(--surface-2)}
   .ph0{color:var(--green-ink)} .ph1{color:var(--amber-ink)} .ph2{color:var(--accent)}
   .alt{color:var(--muted);font-size:.84rem}
 
   /* roadmap */
   .road{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
   .road .card{border-top:3px solid var(--accent)}
-  .stage{font-family:var(--mono);font-size:.72rem;font-weight:700;color:var(--accent);letter-spacing:1px}
+  .stage{font-family:var(--mono);font-size:.8rem;font-weight:700;color:var(--accent);letter-spacing:1px}
   .road ul{margin:.5em 0 0;padding-left:18px} .road li{font-size:.86rem;color:var(--muted);margin:.2em 0}
   .trigger{margin-top:10px;font-size:.8rem;color:var(--text)} .trigger b{color:var(--amber-ink)}
-  .cost{float:right;font-size:.74rem;font-weight:700;color:var(--green-ink)}
+  .cost{float:right;font-size:.8rem;font-weight:700;color:var(--green-ink)}
 
   /* compliance */
   .comp{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
   .comp .card{padding:12px 14px} .comp h3{font-size:.92rem;margin-bottom:2px}
 
-  footer{padding:30px 0 50px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--border)}
+  footer{padding:30px 0 50px;color:var(--muted);font-size:.95rem;border-top:1px solid var(--border)}
   .docs a{display:inline-block;margin:4px 10px 4px 0;font-weight:600}
-  @media (max-width:560px){ nav.links{display:none} .cost{float:none;display:block} }
+  @media (max-width:560px){ .cost{float:none;display:block} }
 </style>
 <script>/* shown once it is put together, so nothing jumps; never hidden longer than a second and a half */
 document.documentElement.classList.add("wait");setTimeout(function(){document.documentElement.classList.remove("wait")},1500)</script>
@@ -126,52 +124,38 @@ document.documentElement.classList.add("wait");setTimeout(function(){document.do
 <header>
   <div class="bar">
     <div class="brand"><span class="dot"></span> SecuRAX</div>
-    <nav class="links" aria-label="Sections">
-      <a href="#pillars">Pillars</a>
-      <a href="#tiers">Data tiers</a>
-      <a href="#principles">Principles</a>
-      <a href="#catalog">Catalog</a>
-      <a href="#roadmap">Roadmap</a>
-      <a href="#compliance">Compliance</a>
-    </nav>
-    <button class="toggle" id="themeBtn" aria-label="Toggle colour theme">◐ Theme</button>
+    <a class="back" href="/hub.html">Command Center</a>
+    <button class="toggle" id="themeBtn" aria-label="Light, dark or automatic">◐</button>
   </div>
 </header>
 
 <main class="wrap">
-  <!-- HERO -->
+  <!-- One rule first: the one that decides what may leave the machine. Everything else waits under one line (one open action, 80/20). -->
   <div class="hero">
-    <div class="exp" id="exp"></div>
     <h1 id="name">SecuRAX: how it fits together</h1>
-    <p class="tag">Looking for the apps and every feature? Open the <a href="/hub.html">Command Center</a>.</p>
-    <p class="tag" id="tag"></p>
-    <div class="north"><b>North-star:</b> <span id="north"></span></div>
+    <p class="tag">One rule comes before all others: nothing moves until it is sorted into red, yellow or green.</p>
   </div>
+  <!-- DATA TIERS -->
+  <section id="tiers" class="lead-part" aria-label="What may leave your machine"><div class="tiers" id="tierGrid"></div></section>
 
   <!-- PILLARS -->
-  <section id="pillars">
-    <h2>The five pillars</h2>
+  <details class="part" id="pillars">
+    <summary><h2>What SecuRAX is made of</h2><span class="n" id="pillarN"></span></summary>
     <p class="lead">One estate, five faces, one shared spine. Each pillar is independently useful; <span class="pill built">built</span> already exists in the repo, <span class="pill seed">seed</span> has a working start plus a roadmap.</p>
+    <p class="lead" id="north"></p>
     <div class="grid g-cards" id="pillarGrid"></div>
-  </section>
-
-  <!-- DATA TIERS -->
-  <section id="tiers">
-    <h2>Data classification — the router's law</h2>
-    <p class="lead">Nothing moves until it is classified. This single control is enforced <em>before</em> any processing — the most important rule for protecting banking-grade data.</p>
-    <div class="tiers" id="tierGrid"></div>
-  </section>
+  </details>
 
   <!-- PRINCIPLES -->
-  <section id="principles">
-    <h2>Principles (the constitution)</h2>
+  <details class="part" id="principles">
+    <summary><h2>What settles a disagreement</h2><span class="n" id="prinN"></span></summary>
     <p class="lead">Every decision obeys these, in order — lower number wins a conflict. When unsure, check against them top-to-bottom; the first “no” tells you what to change.</p>
     <div class="prin" id="prinGrid"></div>
-  </section>
+  </details>
 
   <!-- CATALOG -->
-  <section id="catalog">
-    <h2>Capability catalog — never re-research</h2>
+  <details class="part" id="catalog">
+    <summary><h2>Which tool for which job</h2><span class="n" id="catN"></span></summary>
     <p class="lead">Find the capability, use the <b>Primary</b> tool. Alternatives exist only so you’re never locked in. <span class="ph ph0">phase 0</span> = free, laptop, now.</p>
     <div class="toolbar">
       <input id="search" type="search" placeholder="Filter capability / tool / standard…" aria-label="Filter catalog">
@@ -187,21 +171,21 @@ document.documentElement.classList.add("wait");setTimeout(function(){document.do
       <thead><tr><th>Capability</th><th>Primary</th><th>Alternatives</th><th>Phase</th><th>Satisfies</th></tr></thead>
       <tbody id="catBody"></tbody>
     </table>
-  </section>
+  </details>
 
   <!-- ROADMAP -->
-  <section id="roadmap">
-    <h2>Roadmap — crawl → walk → run → fly</h2>
+  <details class="part" id="roadmap">
+    <summary><h2>What comes next, and when</h2><span class="n" id="roadN"></span></summary>
     <p class="lead">Gradual, end-in-mind. Do not jump ahead of the <b>trigger</b>. Start cost is ₹0; you grow the same estate and never rebuild it.</p>
     <div class="road" id="roadGrid"></div>
-  </section>
+  </details>
 
   <!-- COMPLIANCE -->
-  <section id="compliance">
-    <h2>Compliance &amp; standards coverage</h2>
+  <details class="part" id="compliance">
+    <summary><h2>Rules it is mapped to</h2><span class="n" id="compN"></span></summary>
     <p class="lead">Mapped <em>before</em> building (compliance-by-design). Verify primary sources before client/production use.</p>
     <div class="comp" id="compGrid"></div>
-  </section>
+  </details>
 </main>
 
 <footer class="wrap">
@@ -238,9 +222,13 @@ document.documentElement.classList.add("wait");setTimeout(function(){document.do
   function el(tag,cls,html){var n=document.createElement(tag); if(cls)n.className=cls; if(html!=null)n.innerHTML=html; return n;}
   function esc(s){return String(s==null?"":s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
 
-  // Hero
-  if(S.meta){ $("exp").textContent=S.meta.expansion; $("name").textContent=S.meta.name+": how it fits together";
-    $("tag").textContent=S.meta.tagline; $("north").textContent=S.meta.northStar; }
+  if(S.meta){ $("name").textContent=S.meta.name+": how it fits together"; $("north").textContent=S.meta.northStar; }
+  function n(id,v,word){ $(id).textContent=v+" "+word; }
+  n("pillarN",(S.pillars||[]).length,"parts"); n("prinN",(S.principles||[]).length,"principles"); n("roadN",(S.roadmap||[]).length,"steps"); n("compN",(S.compliance||[]).length,"standards");
+  n("catN",(S.catalog||[]).reduce(function(a,g){return a+g.items.length;},0),"jobs");
+  // an old link to one part (#catalog) opens that part
+  function openPart(){ var d=location.hash && document.getElementById(location.hash.slice(1)); if(d && d.tagName==="DETAILS"){ d.open=true; d.scrollIntoView(); } }
+  window.addEventListener("hashchange",openPart); setTimeout(openPart,0);
 
   // Pillars
   (S.pillars||[]).forEach(function(p){
@@ -255,7 +243,7 @@ document.documentElement.classList.add("wait");setTimeout(function(){document.do
   // Data tiers
   (S.dataTiers||[]).forEach(function(t){
     var c=el("div","tier");
-    c.appendChild(el("h3",null,'<span class="dot" style="background:'+t.color+'"></span>'+esc(t.tier)+" — "+esc(t.label)));
+    c.appendChild(el("h2",null,'<span class="dot" style="background:'+t.color+'"></span>'+esc(t.tier)+" — "+esc(t.label)));
     c.appendChild(el("p",null,"<b>"+esc(t.rule)+"</b>"));
     c.appendChild(el("p","alt",esc(t.examples)));
     $("tierGrid").appendChild(c);

@@ -41,6 +41,7 @@ services:
       MM_SQLSETTINGS_DRIVERNAME: postgres
       MM_SQLSETTINGS_DATASOURCE: "postgres://mattermost:${MM_DB_PASSWORD:?set MM_DB_PASSWORD in .env}@mattermost-db:5432/mattermost?sslmode=disable"
       MM_SERVICESETTINGS_SITEURL: http://localhost:8065
+      MM_LOGSETTINGS_ENABLEDIAGNOSTICS: "false"    # its usage report goes to its maker unless told not to
     ports: ["127.0.0.1:8065:8065"]
     networks: [edge, data]
     depends_on: [mattermost-db]

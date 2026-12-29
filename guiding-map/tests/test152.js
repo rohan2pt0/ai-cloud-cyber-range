@@ -72,7 +72,7 @@ setTimeout(() => {
   ok("saving the profile form keeps gold and work kinds", (() => { w.editProfile(); w.buildDash(); const q = JSON.parse(ls.getItem("sovP")); return q.gold && q.gold.grams === 100 && q.work && q.work.kind === "contract"; })());
   // a typed 0 shows as 0, never the "e.g." hint again (owner 2026-11-20)
   w.gmPropSet(0, "loan", "0"); w.gmGoldSet("grams", "0"); w.goTab("prop"); w.renderAll();
-  const loanIn = [...d.querySelectorAll("input")].find(x => /gmPropSet\(0,'loan'/.test(x.getAttribute("onchange") || ""));
+  const loanIn = [...d.querySelectorAll("input")].find(x => /gmPropSet\(0,'loan'/.test(x.getAttribute("data-onchange") || ""));
   ok("a 0 typed in a property field stays visible as 0", !!loanIn && loanIn.value === "0", loanIn && loanIn.value);
   ok("a 0 typed for gold stays visible as 0", /value="0" placeholder="e\.g\. 50"/.test(w.gmNumbersCard()));
   // consequences you can see (immersive-real): a money change says what moved

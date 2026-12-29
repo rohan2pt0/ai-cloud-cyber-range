@@ -40,7 +40,7 @@ setTimeout(() => {
     w.gmNavGo("ops");
     pr = csfRow("PR");
     ok(/Started/.test(pr), "a manual CSF choice wins over Auto: " + pr.slice(0, 90));
-    const chip = Array.from(doc.querySelectorAll("#sections button")).filter((el) => /^Auto$/.test(el.textContent.trim()) && /gmCsfAuto/.test(el.getAttribute("onclick") || ""))[0];
+    const chip = Array.from(doc.querySelectorAll("#sections button")).filter((el) => /^Auto$/.test(el.textContent.trim()) && /gmCsfAuto/.test(el.getAttribute("data-onclick") || ""))[0];
     ok(!!chip, "the Auto chip is there to clear the manual choice");
     w.gmCsfAuto("PR");
     w.gmNavGo("ops");

@@ -2,7 +2,7 @@
 # but for where its parts come from: this machine, never a public code host (prepare.sh). Every tool runs in the browser; no paper reaches this container.
 FROM bentopdfteam/bentopdf-simple@sha256:f96da8c4a347880b891d66aa2ebfa6b63f76277dafcfcdfa40c8e6b92c59ef44 AS suite
 
-FROM node:22-alpine AS parts
+FROM node:26-alpine AS parts
 WORKDIR /w
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund

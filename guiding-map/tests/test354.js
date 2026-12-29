@@ -88,7 +88,7 @@ setTimeout(() => {
     ok("buttons on the whole overview stay within the wide budget", d.querySelectorAll("#sections .sx-ov button").length <= budget("overview_wide").buttons, d.querySelectorAll("#sections .sx-ov button").length);
     const prim = [...d.querySelectorAll("#sections .sx-ov .btn-p, #sections .sx-ov .btn.btn-p")];
     ok("one filled action, and it is Today's next step", prim.length === 1 && !!prim[0].closest(".sx-ov-focus") && O.next && prim[0].textContent === O.next.btn, prim.length);
-    ok("no inline handler on the overview or the sidebar", !d.querySelector("#sections .sx-ov [onclick], #gmSide [onclick]"));
+    ok("no inline handler on the overview or the sidebar", !d.querySelector("#sections .sx-ov [data-onclick], #gmSide [data-onclick]"));
     ok("the greeting sits on the sky, no photo", !!d.querySelector('.sx-ov-hero.sx-dusk[data-ov-sky="1"]') && !d.querySelector(".sx-ov img"));
     ok("the sky is the estate's own physical sky, drawn once (SXSky.vista)", typeof w.SXSky.vista === "function" && w.SXSky.vista(400, 200) === null, "jsdom has no canvas: the CSS dusk stays");
     ok("no mission written: none shown (never invented)", !d.querySelector(".sx-ov-quote"));

@@ -28,7 +28,7 @@ const dom = new JSDOM(html, { runScripts: "dangerously", pretendToBeVisual: true
 const shown = (el, root) => { for (let c = el, p = el.parentElement; p && p !== root.parentElement; c = p, p = p.parentElement) { if (p.tagName === "DETAILS" && !p.open && !(c.tagName === "SUMMARY" && c.parentElement === p)) return false; if (p.hidden || (p.style && p.style.display === "none")) return false; } return true; };
 const names = (root) => { const s = new Set();
   root.querySelectorAll("[data-gm]").forEach(el => s.add(el.getAttribute("data-gm")));
-  root.querySelectorAll("[onclick],[onchange],[oninput]").forEach(el => ["onclick", "onchange", "oninput"].forEach(a => { const v = el.getAttribute(a); if (v) (v.match(/[A-Za-z_$][\w$]*(?=\s*\()/g) || []).forEach(x => s.add(x)); }));
+  root.querySelectorAll("[data-onclick],[data-onchange],[data-oninput]").forEach(el => ["data-onclick", "data-onchange", "data-oninput"].forEach(a => { const v = el.getAttribute(a); if (v) (v.match(/[A-Za-z_$][\w$]*(?=\s*\()/g) || []).forEach(x => s.add(x)); }));
   return s; };
 setTimeout(() => {
   const w = dom.window, d = w.document, sec = () => d.querySelector("#sections .section.active");

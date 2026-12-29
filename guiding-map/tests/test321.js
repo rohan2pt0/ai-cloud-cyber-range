@@ -22,7 +22,7 @@ const d = new JSDOM(html, { runScripts: "dangerously", url: "https://hub.securax
     w.localStorage.setItem("gm_mine_done", "true");
     w.localStorage.setItem("sovP", JSON.stringify({ name: "Test Person", dob: "1990-01-01", country: "IN" }));
     w.localStorage.setItem("gm_ask_hist", JSON.stringify([{ t: Date.now() - 864e5, q: "Fake question about a fake loan" }])); } });
-const CTRL = "button,input,select,textarea,a[href],summary,[data-gm],[onclick]";
+const CTRL = "button,input,select,textarea,a[href],summary,[data-gm],[data-onclick]";
 function hidden(w, el, root) {
   for (let p = el; p && p !== root.parentElement; p = p.parentElement) {
     if (p.hidden || (p.style && p.style.display === "none") || w.getComputedStyle(p).display === "none") return true;
@@ -87,8 +87,8 @@ setTimeout(async () => {
     ok(longParas(w, s).length === 0, "with no laptop: no paragraph over " + BUD.paragraph_words + " words: " + longParas(w, s).join(" / "));
     ok(!hidden(w, doc.getElementById("askOff"), s), "with no laptop: the one quiet set-up line shows");
     // reachability: every earlier action, behind at most one fold (two taps)
-    const all = [...s.querySelectorAll("[data-gm],[onclick]")];
-    const missing = BEFORE.filter((fn) => !all.some((e) => (((e.getAttribute("data-gm") || "") + " " + (e.getAttribute("onclick") || "")).indexOf(fn) >= 0) && folds(e, s) <= 1));
+    const all = [...s.querySelectorAll("[data-gm],[data-onclick]")];
+    const missing = BEFORE.filter((fn) => !all.some((e) => (((e.getAttribute("data-gm") || "") + " " + (e.getAttribute("data-onclick") || "")).indexOf(fn) >= 0) && folds(e, s) <= 1));
     ok(missing.length === 0, "every earlier action is within two taps (missing: " + missing.join(", ") + ")");
     ok(BEFORE_IDS.every((id) => s.querySelectorAll("#" + id).length === 1), "every earlier element is still here once: " + BEFORE_IDS.filter((id) => s.querySelectorAll("#" + id).length !== 1).join(", "));
     ok(s.querySelectorAll('#askConn a[href^="https://"]').length === 4, "the four estate links are still inside Connection");

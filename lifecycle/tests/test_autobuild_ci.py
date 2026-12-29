@@ -33,8 +33,29 @@ def test_hard_work_uses_the_strong_chain_and_a_failed_model_hands_over(monkeypat
     monkeypatch.setattr(ci, "tier", lambda task: "strong")
     assert ci.agent({"AUTOBUILD_TASK": "fake: harden the sync merge", "AUTOBUILD_PROBE": "0"}, run=run) == 0
     models = [c[3] for c in calls if c[0] == "opencode"]
-    assert models[:2] == ["gocode/deepseek-v4-pro", "gocode/kimi-k3"]
+    assert models[:2] == ["gemini/gemini-4-neon", "gocode/deepseek-v4-pro"]
     assert calls[-1] == ["git", "add", "-A"]
+
+
+def test_strong_builds_try_gemini_4_neon_first_on_the_native_google_provider():
+    """Owner 2026-12-22 (ticket-builders, slice 2): strong builds try Gemini 4 Neon first, on opencode's native google provider;
+    the builder chain is untouched, and GEMINI_STRONG_MODELS overrides or switches it off."""
+    assert ci.GEMINI_STRONG_MODELS == ["gemini-4-neon"]
+    assert ci.gemini_strong_chain({}) == ["gemini-4-neon"]
+    assert ci.gemini_strong_chain({"GEMINI_STRONG_MODELS": "a, b"}) == ["a", "b"]
+    assert ci.ladder("strong", {})[0] == "gemini/gemini-4-neon"
+    for prov in ("", "openrouter", "deepseek", "gemini"):
+        assert ci.ladder("strong", {"AUTOBUILD_PROVIDER": prov})[0] == "gemini/gemini-4-neon"
+    assert ci.ladder("strong", {"GEMINI_STRONG_MODELS": "a, b"})[:3] == ["gemini/a", "gemini/b", "gocode/" + ci.chain("strong")[0]]
+    old = ci.ladder("strong", {"GEMINI_STRONG_MODELS": ""})
+    assert old[0] == "gocode/" + ci.chain("strong")[0] and not any("gemini-4-neon" in m for m in old)
+    builder = ci.ladder("builder", {})
+    assert builder[0].startswith("gocode/") and builder[-1].endswith(":free") and not any("gemini-4-neon" in m for m in builder)
+    assert ci.ladder("builder", {"GEMINI_STRONG_MODELS": "a, b"}) == builder
+    cfg = ci.config()
+    g = cfg["provider"]["gemini"]
+    assert g["npm"] == "@ai-sdk/google" and "baseURL" not in g["options"]
+    assert "gemini-4-neon" in g["models"] and "gemini-3.8-flash" in g["models"]
 
 
 def test_the_last_failure_rides_into_the_next_prompt(tmp_path):
@@ -389,8 +410,8 @@ def test_gemini_is_the_third_builder_account_and_its_quota_is_read_with_a_real_s
     assert ci.ladder("builder", {**on, "GEMINI_MODELS": "a, b"})[-3:-1] == ["gemini/a", "gemini/b"]
     cfg = ci.config()
     g = cfg["provider"]["gemini"]
-    assert "gemini" in cfg["enabled_providers"] and g["npm"] == "@ai-sdk/openai-compatible"
-    assert g["options"] == {"baseURL": "https://generativelanguage.googleapis.com/v1beta/openai", "apiKey": "{env:GEMINI_API_KEY}"}
+    assert "gemini" in cfg["enabled_providers"] and g["npm"] == "@ai-sdk/google"
+    assert g["options"] == {"apiKey": "{env:GEMINI_API_KEY}"}
     assert ci.out_of_allowance("You exceeded your current quota, please check your plan") and ci.out_of_allowance('{"status":"RESOURCE_EXHAUSTED"}')
     seen = []
     state = {"gem": '{"error":{"code":429,"message":"You exceeded your current quota","status":"RESOURCE_EXHAUSTED"}}'}
@@ -468,9 +489,10 @@ _SIG_400 = ('Error: AI_APICallError: 400 {"error":{"code":400,"message":"Functio
 
 def test_gemini_does_not_build_until_its_switch_is_on():
     for prov in ("", "gemini", "openrouter", "deepseek"):
-        for name in ("builder", "strong"):
-            lad = ci.ladder(name, {"AUTOBUILD_PROVIDER": prov})
-            assert lad and not [m for m in lad if m.startswith("gemini/")], (prov, name)
+        lad = ci.ladder("builder", {"AUTOBUILD_PROVIDER": prov})
+        assert lad and not [m for m in lad if m.startswith("gemini/")], prov
+        off = ci.ladder("strong", {"AUTOBUILD_PROVIDER": prov, "GEMINI_STRONG_MODELS": ""})
+        assert off and not [m for m in off if m.startswith("gemini/")], prov
     assert ci.ladder("builder", {})[-1].endswith(":free")                      # the free model stays the last rung
     on = ci.ladder("builder", {"AUTOBUILD_ALLOW_GEMINI": "1"})
     assert [m for m in on if m.startswith("gemini/")] == ["gemini/" + m for m in ci.GEMINI_MODELS]

@@ -28,6 +28,9 @@ window.gmWhy = function (e) {
 // "1 ritual", "2 rituals": never "ritual(s)". And "15 Nov 2026", never a computer date. For words a person reads.
 window.gmN = function (n, word) { return n + " " + (Number(n) === 1 ? word : /(?:s|x|ch|sh)$/.test(word) ? word + "es" : /[^aeiou]y$/.test(word) ? word.slice(0, -1) + "ies" : word + "s"); };
 window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? +m[3] + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m[2] - 1] + " " + m[1] : String(s || ""); };
+// One language map for listening and speaking, so both use the person's chosen language and nothing is hard-coded twice.
+var GM_SPEECH_CODES = { en: "en-IN", hi: "hi-IN", mr: "mr-IN", gu: "gu-IN" };
+function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (e) { return "en"; } }
 (function () {
   "use strict";
   var PAUSE = 1200, S = {}, timers = {}, drafts = {}, fingers = 0, shownTab = null, fresh = [];
@@ -150,7 +153,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     on("input", note); on("change", note);
     on("click", function (ev) {
       var t = ev.target; hold(t);
-      var b = t && t.closest && t.closest("button,[data-gm],[onclick],[role=button]"); if (b) handOver(b);
+      var b = t && t.closest && t.closest("button,[data-gm],[data-onclick],[role=button]"); if (b) handOver(b);
     });
     on("keydown", function (ev) {
       if (ev.key === "Enter" || ev.key === " ") hold(ev.target);
@@ -452,7 +455,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       due.forEach(function (r) {
         h += '<div class="gm-alert attention"><div class="t">' + esc(r.name) + '</div><div class="f" style="margin:0">' + esc(String(r.tag).charAt(0).toUpperCase() + String(r.tag).slice(1).toLowerCase()) + ' \u00b7 ' + r.mins + ' min</div>';
         if (r.id === "sunday") h += scqaHTML();
-        h += "<ul>" + r.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + '</ul><button class="btn-sm gm-secondary" data-haptic="success" style="margin-top:9px" onclick="gmRitualDone(\'' + r.id + '\')">Mark done</button></div>';
+        h += "<ul>" + r.steps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + '</ul><button class="btn-sm gm-secondary" data-haptic="success" style="margin-top:9px" data-onclick="gmRitualDone(\'' + r.id + '\')">Mark done</button></div>';
       });
     }
     return h;
@@ -462,7 +465,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function woopHTML() {
     var q = qKey(new Date()), wAll = G("gm_woop", {}), w = wAll[q] || { w: "", o: "", ob: "", p: "" };
     function f(lbl, key, ph, val) {
-      return '<label class="f-label">' + lbl + '</label><textarea rows="2" placeholder="' + ph + '" oninput="gmWoopSet(\'' + key + '\',this.value)">' + esc(val || "") + '</textarea>';
+      return '<label class="f-label">' + lbl + '</label><textarea rows="2" placeholder="' + ph + '" data-oninput="gmWoopSet(\'' + key + '\',this.value)">' + esc(val || "") + '</textarea>';
     }
     return '<div class="cat-t">\u{1F3AF} Quarterly goal card \u2014 ' + q + '</div>'
       + '<div class="info">Four boxes, once a quarter. Named WOOP by the psychologist who tested it (Gabriele Oettingen): Wish, Outcome, Obstacle, Plan. Wishing on its own actually lowers follow-through \u2014 it is naming the obstacle and pre-deciding the response that does the work.</div>'
@@ -599,14 +602,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // Four plain choices instead of a bare 0-5 slider (owner, 2026-11-12: a number with no meaning is not a decision).
       var LV = [[0, "Not yet"], [2, "Started"], [4, "Mostly"], [5, "Done and tested"]];
       var tag = auto && !isManual ? ' <span style="font-size:12px;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:1px 6px;margin-left:6px">Auto</span>'
-        : auto && isManual ? ' <button class="chip" style="font-size:12px;min-height:28px;padding:1px 8px;margin-left:6px" onclick="gmCsfAuto(\'' + c[0] + '\')">Auto</button>' : '';
+        : auto && isManual ? ' <button class="chip" style="font-size:12px;min-height:28px;padding:1px 8px;margin-left:6px" data-onclick="gmCsfAuto(\'' + c[0] + '\')">Auto</button>' : '';
       h += '<div class="road-col" style="margin-bottom:8px"><div class="road-h">' + c[1] + tag
         + ' <span style="float:right;font-weight:700;color:' + (v >= 4 ? "var(--green)" : v >= 2 ? "var(--amber,#b26a00)" : "var(--muted)") + '">'
         + (LV.filter(function (l) { return l[0] === v; })[0] || [0, v + "/5"])[1] + '</span></div>'
         + '<div class="road-i">' + c[2] + '</div>'
         + '<div class="chips" role="group" aria-label="' + c[1] + ': where you are" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">';
       LV.forEach(function (l) {
-        h += '<button class="chip' + (v === l[0] ? " on" : "") + '" aria-pressed="' + (v === l[0]) + '" style="min-height:40px" onclick="gmCsfSet(\'' + c[0] + '\',' + l[0] + ')">' + l[1] + '</button>';
+        h += '<button class="chip' + (v === l[0] ? " on" : "") + '" aria-pressed="' + (v === l[0]) + '" style="min-height:40px" data-onclick="gmCsfSet(\'' + c[0] + '\',' + l[0] + ')">' + l[1] + '</button>';
       });
       h += '</div></div>';
     });
@@ -1263,7 +1266,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       .then(function (list) {
         box.innerHTML = list.length ? list.map(function (x) {
           return '<div style="display:flex;gap:8px;align-items:center;margin:4px 0"><span style="flex:1">' + esc(x.day) + ' \u00b7 ' + x.keys + ' items</span>'
-            + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmSnapRestore(\'' + esc(x.day) + '\')">Restore</button></div>';
+            + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmSnapRestore(\'' + esc(x.day) + '\')">Restore</button></div>';
         }).join("") : "No snapshots yet: the first one is taken at your next change.";
       }).catch(function (e) { box.textContent = "Could not read the estate's snapshots (" + window.gmWhy(e) + "). Your data on this device is untouched."; });
   };
@@ -1367,12 +1370,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div style="display:flex;gap:6px;margin:8px 0">';
       [[2, "Fires reliably"], [1, "Cue is patchy"], [0, "Cue is gone"]].forEach(function (o) {
         h += '<button class="btn-sm" style="flex:1;background:' + (fires === o[0] ? col : "var(--cardAlt)")
-          + ';color:' + (fires === o[0] ? "#fff" : "var(--text)") + '" onclick="gmAnchorSet(\'' + hb.id + '\',\'fires\',' + o[0] + ')">' + o[1] + '</button>';
+          + ';color:' + (fires === o[0] ? "#fff" : "var(--text)") + '" data-onclick="gmAnchorSet(\'' + hb.id + '\',\'fires\',' + o[0] + ')">' + o[1] + '</button>';
       });
       h += '</div>';
       if (fires < 2) {
         h += '<label class="f-label">Rewrite the anchor \u2014 IF [a cue that actually happens] THEN [the behaviour]</label>'
-          + '<input value="' + esc(st.anchor || hb.anchor) + '" onchange="gmAnchorSet(\'' + hb.id + '\',\'anchor\',this.value)">';
+          + '<input value="' + esc(st.anchor || hb.anchor) + '" data-onchange="gmAnchorSet(\'' + hb.id + '\',\'anchor\',this.value)">';
       }
       h += '</div>';
     });
@@ -1421,7 +1424,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div class="info">The build checklist, not the daily one. Most of these are done once and never again \u2014 which is exactly why they slip.</div>'
       + '<div class="road-col">';
     DONE_LIST.forEach(function (x) {
-      h += '<div class="road-i" style="cursor:pointer;display:flex;gap:8px;align-items:flex-start" onclick="gmDoneTg(\'' + x[0] + '\')">'
+      h += '<div class="road-i" style="cursor:pointer;display:flex;gap:8px;align-items:flex-start" data-onclick="gmDoneTg(\'' + x[0] + '\')">'
         + '<span style="color:' + (d[x[0]] ? "var(--green)" : "var(--muted)") + ';font-weight:800">' + (d[x[0]] ? "\u2611" : "\u2610") + '</span>'
         + '<span style="' + (d[x[0]] ? "opacity:.55;text-decoration:line-through" : "") + '">' + esc(x[1]) + '</span></div>';
     });
@@ -1531,7 +1534,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var on = done.indexOf(d.id) >= 0;
       // a div with a button role, not a <button>: the floor text keeps its inline-help chips, which cannot nest in a button
       h += '<div role="button" tabindex="0" data-haptic="success" class="tile' + (on ? " on" : "") + '" aria-pressed="' + on + '"'
-        + (idx >= 0 ? ' onclick="tgHabit(' + idx + ')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();tgHabit(' + idx + ')}"' : "") + '>'
+        + (idx >= 0 ? ' data-onclick="tgHabit(' + idx + ')" data-onpress="tgHabit(' + idx + ')"' : "") + '>'
         + '<div class="chk" aria-hidden="true">' + (on ? "\u2713" : "") + '</div>'
         + '<div class="nm">' + d.label + '</div><div class="fl">' + esc(d.floor) + '</div></div>';
     });
@@ -1678,7 +1681,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function focusBtnHTML(task) {
     if (!focusShow() || focusRunning()) return "";
     if (focusCount() >= FOCUS_MAX) return '<button class="btn-sm" disabled aria-disabled="true" style="margin-top:10px;min-height:44px;background:var(--cardAlt);color:var(--muted)">Enough focus blocks today; work freely</button>';
-    return '<button class="btn-sm" data-haptic="success" style="margin-top:10px;min-height:44px;background:var(--cardAlt);color:var(--text)" data-focus-task="' + esc(task) + '" onclick="gmFocusStart(this.getAttribute(\'data-focus-task\'))">Focus 25 min on this</button>';
+    return '<button class="btn-sm" data-haptic="success" style="margin-top:10px;min-height:44px;background:var(--cardAlt);color:var(--text)" data-focus-task="' + esc(task) + '" data-onclick="gmFocusStart(this.getAttribute(\'data-focus-task\'))">Focus 25 min on this</button>';
   }
   function focusPaint() {
     var old = document.getElementById("gmFocusBar"); if (old) old.parentNode.removeChild(old);
@@ -1764,7 +1767,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     _focusDone = null; focusPaint();
     try {
       cands = focusCands();
-      for (var i = 0; i < cands.length; i++) if (focusUnesc(cands[i].text) === t) { (new Function(cands[i].act))(); break; }
+      for (var i = 0; i < cands.length; i++) if (focusUnesc(cands[i].text) === t) { SXDo.run(cands[i].act, null, null); break; }
       if (i >= cands.length) { var a = theOneAction(); if (a) gmStackTg(a.layer.id, a.idx); }
     } catch (e) {}
     try { renderAll(); } catch (e) {}
@@ -1778,7 +1781,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div style="font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step' + (a.vital ? ' \u00b7 \u2605 most important' : '') + '</div>'
       + '<div style="font-size:15px;font-weight:700;line-height:1.5;margin:8px 0 4px;color:var(--text)">' + esc(a.text) + '</div>'
       + '<div style="font-size:12px;color:var(--muted);line-height:1.6">One thing at a time: this matters most for you right now. The rest waits below until this is done.</div>'
-      + '<button class="btn btn-p" data-haptic="success" style="margin-top:10px" onclick="gmStackTg(\'' + a.layer.id + '\',' + a.idx + ')">Mark this done</button>'
+      + '<button class="btn btn-p" data-haptic="success" style="margin-top:10px" data-onclick="gmStackTg(\'' + a.layer.id + '\',' + a.idx + ')">Mark this done</button>'
       + focusBtnHTML(a.text) + '</div>';
   }
   // The few facts the calm Stack needs (gmStackNext), read the same way the Stack reads them. Pure: nothing is written.
@@ -1798,6 +1801,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmStackDone = function (arg) {
     var m = /^(L\d+):(\d+)$/.exec(String(arg || "")); if (m) window.gmStackTg(m[1], +m[2]);
   };
+  // Presence (presence.html, threat model presence) opens once nothing vital is missing in the two lowest layers. The list is the Stack's own vital few.
+  window.gmPresenceGate = function () {
+    var st = stackState(), left = [];
+    STACK.slice(0, 2).forEach(function (L) { L.items.forEach(function (t, i) { if (isVital(L.id, i) && !(st[L.id] || {})[i] && !autoTicked(L.id, i) && !stackSkip(t)) left.push(t); }); });
+    return { at: Date.now(), left: left };
+  };
+  window.gmPresence = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} location.href = "presence.html"; };
   function stackHTML() {
     var h = '<div class="section active">';
     var total = STACK.length ? Math.round(STACK.reduce(function (sum, L) { return sum + layerPct(L); }, 0) / STACK.length) : 0;
@@ -1832,7 +1842,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         var lf = stackFactFor(L.id, i), lk = lf ? gmLinks()[lf.id] : null;
         if (lk && typeof lk.done === "boolean") {
           var done = !!lk.done;
-          h += '<div class="road-i" style="cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:5px 0" onclick="gmStackTg(\'' + L.id + '\',' + i + ')">'
+          h += '<div class="road-i" style="cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:5px 0" data-onclick="gmStackTg(\'' + L.id + '\',' + i + ')">'
             + '<span style="color:' + (done ? "var(--green)" : "var(--muted)") + ';font-weight:800">' + (done ? "\u2611" : "\u2610") + '</span>'
             + '<span style="' + (done ? "opacity:.75" : "") + '">' + (isVital(L.id, i) ? '<span title="vital few" style="color:var(--gold)">\u2605 </span>' : "") + esc(it) + horizonTag(it)
             + (done ? '<br><span style="color:var(--muted);font-size:12px">\u2699 Ticked in ' + esc(lk.src || "Stack") + '</span>' : "")
@@ -1847,7 +1857,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
             + '<br><span style="color:var(--muted);font-size:12px">\u2699 ' + esc(auto) + '</span></span></div>';
           return;
         }
-        h += '<div class="road-i" style="cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:5px 0" onclick="gmStackTg(\'' + L.id + '\',' + i + ')">'
+        h += '<div class="road-i" style="cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:5px 0" data-onclick="gmStackTg(\'' + L.id + '\',' + i + ')">'
           + '<span style="color:' + (st[i] ? "var(--green)" : "var(--muted)") + ';font-weight:800">' + (st[i] ? "\u2611" : "\u2610") + '</span>'
           + '<span style="' + (st[i] ? "opacity:.5;text-decoration:line-through" : "") + '">' + (isVital(L.id, i) ? '<span title="vital few" style="color:var(--gold)">\u2605 </span>' : "") + esc(it) + horizonTag(it) + '</span></div>';
       });
@@ -1866,7 +1876,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function fromProfileLine(label, valueText, money, when) {
     return '<div class="f-label gm-fromp" style="margin:10px 0">' + label + ': <b style="color:var(--text)">' + valueText + '</b> <span style="text-transform:none;letter-spacing:0">'
       + (money ? 'from My numbers' + (when ? ', ' + when : '') + ' · <a href="#" class="gm-inl" data-gm="gmOpenNums">change</a>'
-        : 'from your profile' + (when ? ', ' + when : '') + ' · <a href="#" class="gm-inl" onclick="editProfile();return false">change</a>') + '</span></div>';
+        : 'from your profile' + (when ? ', ' + when : '') + ' · <a href="#" class="gm-inl" data-onclick="editProfile();return false">change</a>') + '</span></div>';
   }
   // A money fact the profile does not hold yet: said once, with one tap to the one form that asks it (never an input here).
   function notYetLine(label) {
@@ -1996,11 +2006,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         return;
       }
       h += '<label class="f-label">' + f[1] + ' (' + esc(P.cur || "INR") + ')</label><input inputmode="decimal" value="' + esc(P[f[0]] === undefined ? "" : P[f[0]])
-        + '" onchange="gmNumSet(\'' + f[0] + '\',this.value)">';
+        + '" data-onchange="gmNumSet(\'' + f[0] + '\',this.value)">';
     });
     var g = P.gold && typeof P.gold === "object" ? P.gold : {}, gd = g.at ? Math.floor((Date.now() - new Date(g.at)) / 864e5) : null;
-    h += '<label class="f-label">Gold jewellery you own (grams, 22K)</label><input inputmode="decimal" value="' + esc(keep0(g.grams)) + '" placeholder="e.g. 50" onchange="gmGoldSet(\'grams\',this.value)">'
-      + '<label class="f-label">22K gold rate per gram (' + (gd === null ? "not set" : gd < 1 ? "updated today" : "updated " + gd + (gd === 1 ? " day" : " days") + " ago") + ')</label><input inputmode="decimal" value="' + esc(keep0(g.rate)) + '" placeholder="e.g. 13000" onchange="gmGoldSet(\'rate\',this.value)">'
+    h += '<label class="f-label">Gold jewellery you own (grams, 22K)</label><input inputmode="decimal" value="' + esc(keep0(g.grams)) + '" placeholder="e.g. 50" data-onchange="gmGoldSet(\'grams\',this.value)">'
+      + '<label class="f-label">22K gold rate per gram (' + (gd === null ? "not set" : gd < 1 ? "updated today" : "updated " + gd + (gd === 1 ? " day" : " days") + " ago") + ')</label><input inputmode="decimal" value="' + esc(keep0(g.rate)) + '" placeholder="e.g. 13000" data-onchange="gmGoldSet(\'rate\',this.value)">'
       + '<div style="font-size:12px;color:var(--muted);margin-top:4px">Counted in net worth at what a jeweller would pay (less 10%), not in the money you invest.</div>';
     return h + '</details>';
   };
@@ -2256,7 +2266,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var w = scWork(), two = scEarners() === 2, nm = (typeof ownNames === "function") ? ownNames() : { me: "You", partner: "Partner" };
     var first = function (n) { return esc(String(n || "").trim().split(" ")[0] || n); };
     var wb = function (who, cur, set) { return Object.keys(WORK_KINDS).map(function (k) { var on = set && cur === k;
-      return '<button type="button" class="btn-sm" aria-pressed="' + on + '" style="margin:3px 4px 0 0;' + (on ? "background:var(--gold);color:#0d1f35" : "background:var(--cardAlt);color:var(--text)") + '" onclick="gmWorkSet(\'' + who + '\',\'' + k + '\')">' + WORK_KINDS[k] + '</button>'; }).join(""); };
+      return '<button type="button" class="btn-sm" aria-pressed="' + on + '" style="margin:3px 4px 0 0;' + (on ? "background:var(--gold);color:#0d1f35" : "background:var(--cardAlt);color:var(--text)") + '" data-onclick="gmWorkSet(\'' + who + '\',\'' + k + '\')">' + WORK_KINDS[k] + '</button>'; }).join(""); };
     var row = function (who, label, cur, set) { return '<div style="margin-top:6px"><span style="color:var(--muted)">' + label + '</span><div>' + wb(who, cur, set) + '</div></div>'; };
     var rows = row("me", first(nm.me) + "’s kind of work", w.me, w.meSet) + (two ? row("partner", first(nm.partner) + "’s kind of work", w.partner, w.partnerSet) : "");
     var done = w.meSet && (!two || w.partnerSet);
@@ -2362,7 +2372,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmWhatIfHTML = function () {
     if (!window.P || P.example || !gmWhatIf("raise10")) return "";
     return '<details class="road-col gm-wi" style="margin:10px 0"><summary style="cursor:pointer;font-weight:800;font-size:13.5px">What if…</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0">'
-      + WHATIF.filter(function (x) { return x[0] !== "rentgap6" || gmMoney().rentPlan > 0; }).map(function (x) { return '<button type="button" class="btn-sm gm-wi-chip" data-k="' + x[0] + '" aria-pressed="false" onclick="gmWhatIfShow(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join("")
+      + WHATIF.filter(function (x) { return x[0] !== "rentgap6" || gmMoney().rentPlan > 0; }).map(function (x) { return '<button type="button" class="btn-sm gm-wi-chip" data-k="' + x[0] + '" aria-pressed="false" data-onclick="gmWhatIfShow(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join("")
       + '</div><div id="gmWiOut" aria-live="polite"></div></details>';
   };
   // term cover one person needs: 10 years of their own take-home, plus the loans if they hold them (the first earner by default)
@@ -2428,7 +2438,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmDataChecksHTML = function () {
     var c = gmDataChecks(); if (!c.length) return "";
     var one = function (x) { return '<div style="font-size:13px;line-height:1.5">' + x.t + '</div><div style="margin-top:6px">' + x.b.map(function (b) {
-      return '<button type="button" class="btn-sm" style="margin:0 6px 4px 0" onclick="' + b[1] + '">' + b[0] + '</button>'; }).join("") + '</div>'; };
+      return '<button type="button" class="btn-sm" style="margin:0 6px 4px 0" data-onclick="' + b[1] + '">' + b[0] + '</button>'; }).join("") + '</div>'; };
     return '<div class="road-col gm-checks" style="margin:10px 0;border-inline-start:4px solid var(--amber)"><div style="font-weight:800;font-size:13.5px;margin-bottom:4px">Check this entry</div>' + one(c[0])
       + (c.length > 1 ? '<details style="margin-top:6px"><summary>Later (' + (c.length - 1) + ')</summary>' + c.slice(1).map(function (x) { return '<div style="padding:8px 0;border-top:1px solid var(--border)">' + one(x) + '</div>'; }).join("") + '</details>' : "") + '</div>';
   };
@@ -2514,17 +2524,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   })();
   function fxPeople() { var n = scNames(), f = function (x) { return String(x || "").trim().split(" ")[0] || x; }, o = [["me", f(n.me)]]; if (scEarners() === 2) o.push(["partner", f(n.partner)]); o.push(["joint", "Both of us"]); return o; }
   function fxRow(x) {
-    var sel = function (k, opts, cur) { return '<select aria-label="' + k + '" onchange="gmFixedSet(\'' + x.id + '\',\'' + k + '\',this.value)">'
+    var sel = function (k, opts, cur) { return '<select aria-label="' + k + '" data-onchange="gmFixedSet(\'' + x.id + '\',\'' + k + '\',this.value)">'
       + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select>"; };
     var who = x.who === "partner" && scEarners() !== 2 ? "joint" : x.who;
     var seg = function (k, label) { var on = (x.kind === "want" ? "want" : "need") === k;
-      return '<button type="button" aria-pressed="' + on + '" onclick="gmFixedSet(\'' + x.id + '\',\'kind\',\'' + k + '\')">' + label + '</button>'; };
+      return '<button type="button" aria-pressed="' + on + '" data-onclick="gmFixedSet(\'' + x.id + '\',\'kind\',\'' + k + '\')">' + label + '</button>'; };
     return '<div class="gm-fx"><div class="gm-fx-h"><span class="gm-fx-t">' + esc(x.name) + '</span><span class="gm-fx-m">' + (num(x.amt) ? rs(monthlyOf(x)) + "/month" : "add amount") + '</span></div>'
       + '<input inputmode="decimal" aria-label="Amount for ' + esc(x.name) + '" placeholder="₹ amount" value="' + (num(x.amt) ? esc(x.amt) : "")
-      + '" onchange="gmFixedSet(\'' + x.id + '\',\'amt\',this.value)">'
+      + '" data-onchange="gmFixedSet(\'' + x.id + '\',\'amt\',this.value)">'
       + sel("every", [["month", "a month"], ["quarter", "a quarter"], ["year", "a year"]], x.every) + sel("who", fxPeople(), who)
       + '<span class="gm-seg" role="group" aria-label="Must pay, or could pause">' + seg("need", "Must pay") + seg("want", "Could pause") + '</span>'
-      + '<button type="button" class="gm-fx-del" aria-label="Remove ' + esc(x.name) + '" onclick="gmFixedDel(\'' + x.id + '\')">Remove</button></div>';
+      + '<button type="button" class="gm-fx-del" aria-label="Remove ' + esc(x.name) + '" data-onclick="gmFixedDel(\'' + x.id + '\')">Remove</button></div>';
   }
   window.gmRentQ = function (ans, id) {
     S_("gm_rent_q", ans === "in" ? "in" : "pay");
@@ -2632,7 +2642,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + (a.went.length ? '<div style="font-size:12.5px;color:var(--muted);margin-top:6px">What went well</div><ul style="margin:2px 0 0;padding-inline-start:18px">' + a.went.map(li).join("") + '</ul>' : "")
       + (a.slipped.length ? '<div style="font-size:12.5px;color:var(--muted);margin-top:6px">Room to grow</div><ul style="margin:2px 0 0;padding-inline-start:18px">' + a.slipped.map(li).join("") + '</ul>' : "")
       + '<div style="font-size:12.5px;color:var(--muted);margin-top:8px">If you like, pick one change for this month:</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px">'
-      + a.choices.map(function (c, i) { return '<button type="button" class="btn-sm gm-aar-pick" onclick="gmMonthAARPick(' + i + ')">' + esc(c) + '</button>'; }).join("") + '</div>'
+      + a.choices.map(function (c, i) { return '<button type="button" class="btn-sm gm-aar-pick" data-onclick="gmMonthAARPick(' + i + ')">' + esc(c) + '</button>'; }).join("") + '</div>'
       + '<button type="button" class="btn-sm gm-aar-ok" style="margin-top:8px" data-gm="gmMonthAARSeen">Got it</button></div>';
   };
 
@@ -2684,7 +2694,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var weeks = u.weeks && typeof u.weeks === "object" ? u.weeks : {}, cur = weeks[usWeek()] || {}, nm = esc(String(P.pname || "your partner").split(" ")[0]);
     if (cur.close) return '<div class="road-col gm-us-today" style="display:flex;align-items:center;gap:12px;margin:10px 0">' + usStars(usAvg(weeks), 72, 44)
       + '<div style="font-size:13px"><b>You and ' + nm + '</b><br><span style="color:var(--muted)">' + (cur.close >= 5 ? "Close this week. The stars are near." : cur.close >= 3 ? "Steady this week." : "A quieter week. Twenty minutes, phones away, tonight?") + '</span></div></div>';
-    var b = function (v, word) { return '<button type="button" class="btn-sm" style="flex:1;min-height:48px;font-size:14px" onclick="gmUsSet(\'close\',' + v + ')">' + word + '</button>'; };
+    var b = function (v, word) { return '<button type="button" class="btn-sm" style="flex:1;min-height:48px;font-size:14px" data-onclick="gmUsSet(\'close\',' + v + ')">' + word + '</button>'; };
     return '<div class="road-col gm-us-today" style="margin:10px 0"><div style="display:flex;align-items:center;gap:12px">' + usStars(usAvg(weeks), 72, 44)
       + '<div style="font-size:13.5px"><b>You and ' + nm + ', this week</b><br><span style="color:var(--muted)">How close did you feel? One tap, private.</span></div></div>'
       + '<div style="display:flex;gap:8px;margin-top:10px">' + b(2, "Distant") + b(3, "Okay") + b(5, "Close") + '</div></div>';
@@ -2694,11 +2704,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var u = G(US_K, {}) || {};
     if (u.on === false) return '<div class="road-col gm-us" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">'
       + '<div><b>Us</b> <span style="color:var(--muted);font-size:12.5px">· a private weekly check-in for the two of you. Turned off.</span></div>'
-      + '<button type="button" class="btn-sm" onclick="gmUsOn(true)">Turn on</button></div>';
+      + '<button type="button" class="btn-sm" data-onclick="gmUsOn(true)">Turn on</button></div>';
     var weeks = u.weeks && typeof u.weeks === "object" ? u.weeks : {}, w = usWeek(), cur = weeks[w] || {}, ks = Object.keys(weeks).sort();
     var tap = function (k, label) {
       return '<div style="margin-top:8px"><div style="font-size:12.5px;color:var(--muted)">' + label + '</div><div role="group" aria-label="' + label + '" style="display:flex;gap:6px;margin-top:4px">'
-        + [1, 2, 3, 4, 5].map(function (n) { var on = cur[k] === n; return '<button type="button" class="btn-sm" aria-pressed="' + on + '" style="min-width:40px;' + (on ? "background:var(--gold);color:#0d1f35" : "") + '" onclick="gmUsSet(\'' + k + '\',' + n + ')">' + n + '</button>'; }).join("") + '</div></div>';
+        + [1, 2, 3, 4, 5].map(function (n) { var on = cur[k] === n; return '<button type="button" class="btn-sm" aria-pressed="' + on + '" style="min-width:40px;' + (on ? "background:var(--gold);color:#0d1f35" : "") + '" data-onclick="gmUsSet(\'' + k + '\',' + n + ')">' + n + '</button>'; }).join("") + '</div></div>';
     };
     var close = ks.slice(-6).map(function (k) { return weeks[k].close || 0; }).filter(Boolean), avg = close.length ? close.reduce(function (a, b) { return a + b; }, 0) / close.length : 3;
     var dip = ks.length >= 2 && ks.slice(-2).every(function (k) { return (weeks[k].close || 5) <= 2; });
@@ -2714,7 +2724,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px">Health basics</summary><div style="font-size:12.5px;line-height:1.55;margin-top:6px">'
       + 'A healthy sex life is part of physical and mental health, and it changes with stress, sleep, illness, medicines and age; all of these are normal to talk about with a doctor. '
       + 'Ask your doctor at the yearly check-up which sexual-health screenings suit your age. Talk openly with each other about wants and limits; consent is ongoing, for both of you.</div></details>'
-      + '<div style="margin-top:8px"><a href="#" class="gm-inl" onclick="gmUsOn(false);return false" style="font-size:12px">Turn Us off</a> <span style="font-size:12px;color:var(--muted)">(your check-ins stay on your own devices)</span></div></div>';
+      + '<div style="margin-top:8px"><a href="#" class="gm-inl" data-onclick="gmUsOn(false);return false" style="font-size:12px">Turn Us off</a> <span style="font-size:12px;color:var(--muted)">(your check-ins stay on your own devices)</span></div></div>';
   };
   /* Saving as tree rings (immersive-real, natures-design, owner 2026-11-23): a cross-section of a trunk, the way a forester reads
      a tree's good and lean years. One ring per month from the month-end check-ins (oldest at the heart); a ring's width is that
@@ -2763,7 +2773,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // A "Rent" bill next to rent coming in may be the same money counted twice: ask once, one tap (owner 2026-11-20)
       var rb = fixedList().filter(function (x) { return /^rent\b/i.test(String(x.name || "")) && num(x.amt) > 0; })[0], rq = G("gm_rent_q", "");
       if (rb && rentIn().gross > 0 && !rq) h += '<div class="gm-rentq" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--cardAlt);font-size:13px">Is <b>' + esc(rb.name) + ' ' + rs(monthlyOf(rb)) + '</b> rent you pay, or the rent your tenants pay you? Rent coming in is already counted as income.'
-        + '<div style="margin-top:6px"><button type="button" class="btn-sm" data-gm="gmRentQ" data-arg="pay">We pay it</button> <button type="button" class="btn-sm" onclick="gmRentQ(\'in\',\'' + rb.id + '\')">It comes in: remove the bill</button></div></div>';
+        + '<div style="margin-top:6px"><button type="button" class="btn-sm" data-gm="gmRentQ" data-arg="pay">We pay it</button> <button type="button" class="btn-sm" data-onclick="gmRentQ(\'in\',\'' + rb.id + '\')">It comes in: remove the bill</button></div></div>';
       if (r.est) h += '<div style="font-size:12.5px;color:var(--muted);margin-top:6px">After next month’s check-in you see your real spend. Until then the variable part is your profile’s spending less the fixed bills.</div>';
     }
     if (rw) {
@@ -2797,9 +2807,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div class="info" style="margin:6px 0">List each bill once. A yearly bill is spread over twelve months for you. Loan EMIs and your let-out homes’ maintenance are read from what you already told us.</div>';
     list.forEach(function (x) { h += fxRow(x); });
     fixedKnown().forEach(function (x) { h += '<div class="gm-rs-row"><span>' + esc(x.name) + ' <span style="color:var(--muted)">(already known)</span></span><span>' + rs(x.amt) + '</span></div>'; });
-    var sug = FIXED_SUG.map(function (x, i) { return have[x[0]] ? "" : '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmFixedAdd(' + i + ')">+ ' + esc(x[0]) + '</button>'; }).join("");
+    var sug = FIXED_SUG.map(function (x, i) { return have[x[0]] ? "" : '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmFixedAdd(' + i + ')">+ ' + esc(x[0]) + '</button>'; }).join("");
     h += (sug ? '<div style="font-size:12px;color:var(--muted);margin-top:8px">Tap to add, then type the amount</div><div class="gm-fx-sug">' + sug + '</div>' : '')
-      + '<div class="gm-ck"><label class="f-label">Something else<input id="gmFxOwn" type="text" placeholder="e.g. Gym"></label><button type="button" class="btn-sm" onclick="gmFixedAdd(-1)">Add</button></div>';
+      + '<div class="gm-ck"><label class="f-label">Something else<input id="gmFxOwn" type="text" placeholder="e.g. Gym"></label><button type="button" class="btn-sm" data-onclick="gmFixedAdd(-1)">Add</button></div>';
     if (ft.total > 0) h += '<div class="gm-rs-key" style="margin-top:8px"><span>' + esc(nm.me) + ' <b>' + rs(ft.me) + '</b></span>' + (two ? '<span>' + esc(nm.partner) + ' <b>' + rs(ft.partner) + '</b></span>' : '') + '<span>Joint <b>' + rs(ft.joint) + '</b></span></div>';
     h += '</details>';
     if (!gmRunway()) h += workHTML();   // no runway yet: the choice still has a home
@@ -2825,7 +2835,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // a birth date the profile does not have yet is added there, once, never typed here as an age
       if (["age", "sage", "k1"].indexOf(f[0]) >= 0 && profOK() && (l[f[0]] === undefined || l[f[0]] === "")) {
         h += '<div class="f-label gm-fromp" style="margin:10px 0">' + f[1].replace(/ \(.*$|'s age in years.*$/, "") + ': <span style="text-transform:none;letter-spacing:0">'
-          + (f[0] === "k1" ? "none in your profile" : "not in your profile yet") + ' · <a href="#" class="gm-inl" onclick="editProfile();return false">add</a></span></div>';
+          + (f[0] === "k1" ? "none in your profile" : "not in your profile yet") + ' · <a href="#" class="gm-inl" data-onclick="editProfile();return false">add</a></span></div>';
         return;
       }
       if (["age", "sage", "k1"].indexOf(f[0]) >= 0 && profOK() && l[f[0]] !== undefined && l[f[0]] !== "") {
@@ -2850,7 +2860,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       if (money3 && profOK()) { h += notYetLine(f[1].replace(/ \(.*$/, "")); return; }
       h += '<label class="f-label">' + f[1] + exampleBadge(f[0]) + '</label><input inputmode="decimal" value="' + esc(l[f[0]] === undefined ? "" : l[f[0]])
-        + '" placeholder="' + f[2] + '" onchange="gmLifeSet(\'' + f[0] + '\',this.value)">'
+        + '" placeholder="' + f[2] + '" data-onchange="gmLifeSet(\'' + f[0] + '\',this.value)">'
         + saneWarn(f[0], l[f[0]]);
     });
     return h + '</details>';
@@ -3015,7 +3025,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       h += '<details class="road-col" style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">' + g[0] + '</summary><div style="margin-top:6px">';
       g[1].forEach(function (it, i) {
         var on = (st[gi] || {})[i];
-        h += '<div class="road-i" style="cursor:pointer;display:flex;gap:8px;padding:4px 0" onclick="gmFrTg(' + gi + ',' + i + ')">'
+        h += '<div class="road-i" style="cursor:pointer;display:flex;gap:8px;padding:4px 0" data-onclick="gmFrTg(' + gi + ',' + i + ')">'
           + '<span style="color:' + (on ? "var(--green)" : "var(--muted)") + ';font-weight:800">' + (on ? "\u2611" : "\u2610") + '</span>'
           + '<span style="' + (on ? "opacity:.5;text-decoration:line-through" : "") + '">' + esc(it) + '</span></div>';
       });
@@ -3036,9 +3046,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + (c.who ? "" : tplBtn("gmTplCommit()", "Start from a worked example"))
       + '<div class="road-col">'
       + '<label class="f-label">Who gets your monthly one-liner?</label>'
-      + '<input value="' + esc(c.who || "") + '" placeholder="A name \u2014 not \u201csomeone\u201d" onchange="gmCommitSet(\'who\',this.value)">'
+      + '<input value="' + esc(c.who || "") + '" placeholder="A name \u2014 not \u201csomeone\u201d" data-onchange="gmCommitSet(\'who\',this.value)">'
       + '<label class="f-label">What happens if you miss two months running?</label>'
-      + '<input value="' + esc(c.stake || "") + '" placeholder="A small, real consequence" onchange="gmCommitSet(\'stake\',this.value)">'
+      + '<input value="' + esc(c.stake || "") + '" placeholder="A small, real consequence" data-onchange="gmCommitSet(\'stake\',this.value)">'
       + '<div class="road-i" style="margin-top:8px;font-style:italic;color:var(--muted)">Make the stake small and certain rather than large and theatrical. Large stakes get renegotiated; small ones get paid.</div>'
       + '</div>';   // the pause lives in one place: the fold called When it goes wrong
   }
@@ -3483,6 +3493,19 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     transfer: "T3", delete: "T3", share: "T3", submit: "T3", sign: "T3", trade: "T3",
     will: "T4", property: "T4", nomination: "T4", vote: "T4"
   };
+  var TKT_PURPOSES = (function () {
+    var rows = [
+      ["money-plan", "Money plan"], ["bills", "Bills"], ["health-booking", "Health booking"], ["travel", "Travel"],
+      ["papers", "Papers"], ["learning", "Learning"], ["family", "Family"], ["other", "Something else"]
+    ];
+    return Object.freeze(rows.map(function (r) {
+      var o = { code: r[0] };
+      Object.defineProperty(o, "label", { enumerable: true, get: function () { return tkcT(r[1]); } });
+      return Object.freeze(o);
+    }));
+  })();
+  var TKT_PURPOSE_CODES = {};
+  TKT_PURPOSES.forEach(function (p) { TKT_PURPOSE_CODES[p.code] = true; });
   var TKT_FIELDS = {
     read: ["type", "target"], view: ["type", "target"], list: ["type", "target"], search: ["type", "query"],
     summarize: ["type", "target"], summary: ["type", "target"],
@@ -3703,7 +3726,16 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var tier = TKT_TIER[type];
     if (tier === "T4") return "deny";
     var allowed = TKT_FIELDS[type], keys = Object.keys(action);
-    for (var i = 0; i < keys.length; i++) if (allowed.indexOf(keys[i]) < 0) return "deny";
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (allowed.indexOf(k) < 0 && k !== "model" && k !== "purpose") return "deny";
+    }
+    if (action.purpose !== undefined && action.purpose !== ticket.purpose) return "deny";
+    if (Object.prototype.hasOwnProperty.call(ticket, "models")) {
+      if (!Array.isArray(ticket.models)) return "deny";
+      if (typeof action.model !== "string" || !action.model) return "deny";
+      if (ticket.models.length && ticket.models.indexOf(action.model) < 0) return "deny";
+    }
     if (tier === "T0" || tier === "T1") return "allow";
     if (tier === "T3") return tktStepTake(ticket, action);
     var sc = ticket.scopes && ticket.scopes.payments;
@@ -3739,6 +3771,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var b = { purpose: String(t.purpose == null ? "" : t.purpose),
       scopes: t.scopes && typeof t.scopes === "object" ? t.scopes : {},
       expiry: t.expiry == null ? "" : String(t.expiry) };
+    if (Object.prototype.hasOwnProperty.call(t, "models")) b.models = t.models;
     if (Object.prototype.hasOwnProperty.call(t, "payees")) b.payees = t.payees;
     if (Object.prototype.hasOwnProperty.call(t, "used")) b.used = t.used;      // signed too: a reset counter must not verify
     return b;
@@ -3746,6 +3779,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmTicket = {
     T2_MAX_INR: TKT_T2_MAX_INR,
     TIER: TKT_TIER,
+    PURPOSES: TKT_PURPOSES,
     tier: function (action) {
       var t = typeof action === "string" ? action : (action && action.type);
       return Object.prototype.hasOwnProperty.call(TKT_TIER, t) ? TKT_TIER[t] : "T4";
@@ -3754,8 +3788,21 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       input = input && typeof input === "object" ? input : {};
       var expMs = tktTime(input.expiry);
       var exp = isFinite(expMs) ? new Date(expMs).toISOString() : "";
+      var purpose = String(input.purpose == null ? "" : input.purpose);
+      if (/^[a-z][a-z0-9-]*$/.test(purpose) && !Object.prototype.hasOwnProperty.call(TKT_PURPOSE_CODES, purpose)) {
+        throw new Error("unknown ticket purpose: " + purpose);
+      }
+      var models;
+      if (input.models !== undefined) {
+        if (!Array.isArray(input.models)) throw new Error("ticket models must be a list");
+        models = input.models.map(function (m) {
+          if (typeof m !== "string" || !m || m.trim() !== m) throw new Error("ticket model must be a non-empty name");
+          return m;
+        });
+      }
       var scopes = input.scopes && typeof input.scopes === "object" ? tktNorm(input.scopes) : {};
-      var ticket = { purpose: String(input.purpose == null ? "" : input.purpose), scopes: scopes, expiry: exp };
+      var ticket = { purpose: purpose, scopes: scopes, expiry: exp };
+      if (models !== undefined) ticket.models = models;
       if (input.payees !== undefined) {
         ticket.payees = Array.isArray(input.payees) ? input.payees.filter(function (x) { return typeof x === "string"; }) : [];
       }
@@ -3959,7 +4006,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return '<div style="display:flex;gap:8px;align-items:center;padding:5px 0">'
       + '<div style="flex:1"><div style="font-size:13px">' + esc(it.title) + '</div>'
       + '<div style="font-size:12px;color:var(--muted)">' + esc(it.why) + '</div></div>'
-      + '<button type="button" class="gm-quiet" style="min-height:44px;min-width:44px" onclick="goTab(\'' + esc(it.tab) + '\')">Open</button></div>';
+      + '<button type="button" class="gm-quiet" style="min-height:44px;min-width:44px" data-onclick="goTab(\'' + esc(it.tab) + '\')">Open</button></div>';
   }
   // Ask what changed first, then show only that event's list: one list in view, never all of them at once.
   window.gmLifeEventListHTML = function (id) {
@@ -3967,7 +4014,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (!id || !EVENTS[id]) {
       return '<div style="font-weight:700;font-size:12.5px;margin:4px 0">What changed?</div><div style="display:flex;flex-wrap:wrap;gap:6px">'
         + Object.keys(EVENTS).map(function (k) {
-          return '<button type="button" class="gm-quiet gm-lifeev-pick" style="min-height:44px" onclick="gmLifeEventPick(\'' + k + '\')">' + esc(EVENTS[k].label) + '</button>';
+          return '<button type="button" class="gm-quiet gm-lifeev-pick" style="min-height:44px" data-onclick="gmLifeEventPick(\'' + k + '\')">' + esc(EVENTS[k].label) + '</button>';
         }).join("") + '</div>';
     }
     var items = window.gmLifeEvent(id, lifeEventCtx());
@@ -4030,11 +4077,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div style="font-size:12px;color:var(--muted);margin-top:2px">' + esc(x.effort + " · " + x.time + " · risk " + x.risk + (x.reversible ? "" : " · hard to undo")) + '</div>'
       + (x.preNote ? '<div style="font-size:12px;color:var(--text);margin-top:2px">' + esc(x.preNote) + '</div>' : "");
     if (x.assumes && x.assumes.length) h += '<div style="font-size:12px;color:var(--muted);margin-top:2px">Assumes ' + x.assumes.map(function (a) {
-      return a[0] ? '<a href="#" class="gm-fix-ask" style="font-size:12px;color:var(--text);text-decoration:underline" onclick="' + (c.askFn ? c.askFn + '(\'' + a[0] + '\')' : 'gmRemAsk(' + c.pi + ',\'' + a[0] + '\')') + ';return false">' + esc(a[1]) + '</a>' : esc(a[1]);
+      return a[0] ? '<a href="#" class="gm-fix-ask" style="font-size:12px;color:var(--text);text-decoration:underline" data-onclick="' + (c.askFn ? c.askFn + '(\'' + a[0] + '\')' : 'gmRemAsk(' + c.pi + ',\'' + a[0] + '\')') + ';return false">' + esc(a[1]) + '</a>' : esc(a[1]);
     }).join(", ") + '. Tap to change.</div>';
-    if (x.doIt && x.doIt.kind === "copy") h += '<div style="margin-top:6px"><button type="button" class="btn-sm" onclick="gmLlCopy(\'' + tid + '\')">' + esc(x.doIt.label) + '</button></div>'
+    if (x.doIt && x.doIt.kind === "copy") h += '<div style="margin-top:6px"><button type="button" class="btn-sm" data-onclick="gmLlCopy(\'' + tid + '\')">' + esc(x.doIt.label) + '</button></div>'
       + '<details style="margin-top:4px"><summary style="font-size:12px;cursor:pointer">See the message</summary><textarea readonly id="' + tid + '" rows="5" aria-label="' + esc(x.doIt.label) + '" style="width:100%;font-size:12px">' + esc(x.doIt.text) + '</textarea></details>';
-    else if (x.doIt && x.doIt.kind === "call") h += '<div style="margin-top:6px"><button type="button" class="btn-sm" onclick="' + esc(x.doIt.js) + '">' + esc(x.doIt.label) + '</button></div>';
+    else if (x.doIt && x.doIt.kind === "call") h += '<div style="margin-top:6px"><button type="button" class="btn-sm" data-onclick="' + esc(x.doIt.js) + '">' + esc(x.doIt.label) + '</button></div>';
     h += '<details class="gm-fix-how" style="margin-top:4px"><summary style="font-size:12px;cursor:pointer;color:var(--muted)">How we worked this out</summary><div style="font-size:12px;line-height:1.5;color:var(--text)">'
       + esc(im.how || "") + (c.plain && im.metric && im.metricBefore !== im.metricAfter ? '<br>' + esc(im.metric + ": " + im.metricBefore + " → " + im.metricAfter) : "") + '<br>Source: ' + esc(String(x.source || "").replace(/\d{4}-\d{2}-\d{2}/g, gmDayWords)) + '</div></details>';
     return h + '</div>';
@@ -4063,8 +4110,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmRemRegime = function (v) { var f = G("gm_facts", {}) || {}; f.regime = v === "new" ? "new" : "old"; S_("gm_facts", f); renderAll(); };
   function remInputsHTML(p, i) {
     var f = G("gm_facts", {}) || {}, reg = f.regime === "new" || f.regime === "old" ? f.regime : "";
-    var fld = function (k, lab, ph) { return '<label class="f-label">' + lab + '</label><input inputmode="decimal" data-rk="' + k + '" value="' + esc(keep0(p[k])) + '" placeholder="' + ph + '" onchange="gmPropSet(' + i + ',\'' + k + '\',this.value)">'; };
-    var btn = function (on, js, txt) { return '<button type="button" class="btn-sm" aria-pressed="' + on + '" style="flex:1;background:' + (on ? "var(--gold);color:#0d1f35" : "var(--cardAlt);color:var(--text)") + '" onclick="' + js + '">' + txt + '</button>'; };
+    var fld = function (k, lab, ph) { return '<label class="f-label">' + lab + '</label><input inputmode="decimal" data-rk="' + k + '" value="' + esc(keep0(p[k])) + '" placeholder="' + ph + '" data-onchange="gmPropSet(' + i + ',\'' + k + '\',this.value)">'; };
+    var btn = function (on, js, txt) { return '<button type="button" class="btn-sm" aria-pressed="' + on + '" style="flex:1;background:' + (on ? "var(--gold);color:#0d1f35" : "var(--cardAlt);color:var(--text)") + '" data-onclick="' + js + '">' + txt + '</button>'; };
     return '<div class="gm-fix-in" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border)"><div style="font-size:12.5px;font-weight:800">For the fixes <span style="font-weight:500;color:var(--muted)">· each has a default</span></div>'
       + '<label class="f-label">The loan rate is</label><div data-rk="rateType">' + ownBtns(i, "rateType", p.rateType === "fixed" ? "fixed" : p.rateType === "floating" ? "floating" : "", [["floating", "Floating"], ["fixed", "Fixed"]]) + '</div>'
       + fld("fee", "Lender's fee for a rate cut (₹)", "10,000") + fld("escal", "Rent rise at renewal (%)", "5")
@@ -4536,25 +4583,25 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   function mhRowHTML(p, i, local) {
     var t = MH_TYPES[p.type], isLife = MH_SAVINGS[p.type] || p.type === "ulip", f = function (k, lab, ph, help) {
-      return '<label class="f-label">' + lab + '</label><input ' + (k === "start" ? 'type="date"' : 'inputmode="decimal"') + ' data-mk="p' + i + k + '" value="' + esc(keep0(p[k])) + '" placeholder="' + ph + '" onchange="gmMhSetP(' + i + ',\'' + k + '\',this.value)">' + (help ? '<div style="font-size:12px;color:var(--muted)">' + help + '</div>' : "");
+      return '<label class="f-label">' + lab + '</label><input ' + (k === "start" ? 'type="date"' : 'inputmode="decimal"') + ' data-mk="p' + i + k + '" value="' + esc(keep0(p[k])) + '" placeholder="' + ph + '" data-onchange="gmMhSetP(' + i + ',\'' + k + '\',this.value)">' + (help ? '<div style="font-size:12px;color:var(--muted)">' + help + '</div>' : "");
     };
-    var who = '<label class="f-label">Who it covers</label><select onchange="gmMhSetP(' + i + ',\'who\',this.value)">' + MH_WHO.map(function (w) { return '<option value="' + w[0] + '"' + ((p.who || "me") === w[0] ? " selected" : "") + '>' + w[1] + '</option>'; }).join("") + '</select>';
+    var who = '<label class="f-label">Who it covers</label><select data-onchange="gmMhSetP(' + i + ',\'who\',this.value)">' + MH_WHO.map(function (w) { return '<option value="' + w[0] + '"' + ((p.who || "me") === w[0] ? " selected" : "") + '>' + w[1] + '</option>'; }).join("") + '</select>';
     var h = '<details class="gm-mh-row" style="padding:6px 0;border-top:1px solid var(--border)"><summary style="cursor:pointer;font-size:12.5px"><b>' + (i + 1) + '. ' + esc(t[0]) + '</b> · ' + esc(mhShort(mhN(p.sa))) + ' · ' + esc(mhRs(mhN(p.prem))) + ' a year'
       + (p.ex ? ' <span class="pill pill-t">example</span>' : "") + (p.st === "applied" ? ' · applied' : "") + '</summary>'
       + who + f("sa", p.type === "health" || p.type === "topup" ? "Sum insured (₹)" : "Sum assured (₹)", "5,00,000") + f("prem", "Yearly premium (₹)", "24,000")
       + f("start", "Start date", "2019-04-01");
     if (MH_LIFE[p.type]) h += f("term", "Policy term (years)", "20") + (p.type === "term" ? "" : f("ppt", "Premium-paying term (years)", "same as the term"));
     if (isLife) h += f("sv", "Surrender value today (₹)", "ask the insurer", "Where to find this: the insurer's app or policy status, or the branch.") + f("pu", "Paid-up value (₹)", "ask the insurer") + f("mv", "Maturity value, if the bond shows one (₹)", "optional");
-    if (p.type === "term") h += '<label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:6px"><input type="checkbox" ' + (p.st === "applied" ? "" : "checked") + ' onchange="gmMhSetP(' + i + ',\'st\',this.checked?\'\':\'applied\')">Issued and in force</label>';
-    if (p.type === "health") h += '<label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:6px"><input type="checkbox" ' + (p.emp ? "checked" : "") + ' onchange="gmMhSetP(' + i + ',\'emp\',this.checked?1:\'\')">From my employer (it ends with the job)</label>';
-    return h + '<button type="button" class="btn-sm" style="margin-top:6px;background:var(--cardAlt);color:var(--text)" onclick="gmMhDel(\'policies\',' + i + ')">Remove</button></details>';
+    if (p.type === "term") h += '<label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:6px"><input type="checkbox" ' + (p.st === "applied" ? "" : "checked") + ' data-onchange="gmMhSetP(' + i + ',\'st\',this.checked?\'\':\'applied\')">Issued and in force</label>';
+    if (p.type === "health") h += '<label style="display:flex;gap:8px;align-items:center;font-size:12.5px;margin-top:6px"><input type="checkbox" ' + (p.emp ? "checked" : "") + ' data-onchange="gmMhSetP(' + i + ',\'emp\',this.checked?1:\'\')">From my employer (it ends with the job)</label>';
+    return h + '<button type="button" class="btn-sm" style="margin-top:6px;background:var(--cardAlt);color:var(--text)" data-onclick="gmMhDel(\'policies\',' + i + ')">Remove</button></details>';
   }
   function mhFundHTML(fd, i) {
-    var pb = function (v, lab) { return '<button type="button" class="btn-sm" aria-pressed="' + (fd.plan === v) + '" style="flex:1;background:' + (fd.plan === v ? "var(--gold);color:#0d1f35" : "var(--cardAlt);color:var(--text)") + '" onclick="gmMhSetF(' + i + ',\'plan\',\'' + v + '\')">' + lab + '</button>'; };
-    return '<div class="gm-mh-fund" style="padding:6px 0;border-top:1px solid var(--border)"><label class="f-label">Fund name</label><input value="' + esc(keep0(fd.name)) + '" onchange="gmMhSetF(' + i + ',\'name\',this.value)">'
-      + '<label class="f-label">Value today (₹)</label><input inputmode="decimal" value="' + esc(keep0(fd.value)) + '" onchange="gmMhSetF(' + i + ',\'value\',this.value)">'
+    var pb = function (v, lab) { return '<button type="button" class="btn-sm" aria-pressed="' + (fd.plan === v) + '" style="flex:1;background:' + (fd.plan === v ? "var(--gold);color:#0d1f35" : "var(--cardAlt);color:var(--text)") + '" data-onclick="gmMhSetF(' + i + ',\'plan\',\'' + v + '\')">' + lab + '</button>'; };
+    return '<div class="gm-mh-fund" style="padding:6px 0;border-top:1px solid var(--border)"><label class="f-label">Fund name</label><input value="' + esc(keep0(fd.name)) + '" data-onchange="gmMhSetF(' + i + ',\'name\',this.value)">'
+      + '<label class="f-label">Value today (₹)</label><input inputmode="decimal" value="' + esc(keep0(fd.value)) + '" data-onchange="gmMhSetF(' + i + ',\'value\',this.value)">'
       + '<div style="display:flex;gap:6px;margin-top:6px">' + pb("direct", "Direct") + pb("regular", "Regular") + '</div>'
-      + '<button type="button" class="btn-sm" style="margin-top:6px;background:var(--cardAlt);color:var(--text)" onclick="gmMhDel(\'funds\',' + i + ')">Remove</button></div>';
+      + '<button type="button" class="btn-sm" style="margin-top:6px;background:var(--cardAlt);color:var(--text)" data-onclick="gmMhDel(\'funds\',' + i + ')">Remove</button></div>';
   }
   function mhAllocHTML(c) {
     var al = gmMhAlloc(c), m = c.macro;
@@ -4571,10 +4618,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var own = k === "repo" ? m.repoOwn : m.cpiOwn, p = PUBLISHED[k] || {};
       var val = own ? mhState().macro[k] : p.value;
       var src = own ? "your figure" : mhPubSource(k);
-      var act = own ? '<a href="#" class="gm-inl" onclick="gmMhMacroSet(\'' + k + '\',\'\');return false">Use the published figure</a>'
-        : '<a href="#" class="gm-inl" onclick="gmMhAsk(\'' + k + '\');return false">change</a>';
+      var act = own ? '<a href="#" class="gm-inl" data-onclick="gmMhMacroSet(\'' + k + '\',\'\');return false">Use the published figure</a>'
+        : '<a href="#" class="gm-inl" data-onclick="gmMhAsk(\'' + k + '\');return false">change</a>';
       return '<label class="f-label">' + lab + '</label>'
-        + '<input inputmode="decimal" data-mk="' + k + '" value="' + esc(own ? keep0(mhState().macro[k]) : "") + '" placeholder="' + ph + (own ? "" : " (now " + p.value + ")") + '" onchange="gmMhMacroSet(\'' + k + '\',this.value)">'
+        + '<input inputmode="decimal" data-mk="' + k + '" value="' + esc(own ? keep0(mhState().macro[k]) : "") + '" placeholder="' + ph + (own ? "" : " (now " + p.value + ")") + '" data-onchange="gmMhMacroSet(\'' + k + '\',this.value)">'
         + '<div style="color:var(--muted);margin-top:2px">' + esc(val) + ' · ' + esc(src) + ' · ' + act + '</div>';
     };
     var at = mhState().macro.at, ago = at && llParse(at) ? Math.round((llDay(new Date()) - llParse(at)) / 86400000) : null;
@@ -4582,12 +4629,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div style="color:var(--muted)">' + (ago !== null ? "Updated " + ago + (ago === 1 ? " day" : " days") + " ago. " : "") + 'The latest published figures fill in by themselves (the RBI repo rate and MoSPI CPI inflation) and stay editable; your changes are kept on this device.</div>'
       + mf("repo", "Repo rate (%)", "the RBI's latest") + mf("cpi", "CPI inflation, year on year (%)", "the latest release")
       + (m.set ? '<div style="margin-top:4px">' + esc(m.how) + ' Debt duration: ' + esc(m.duration) + '.</div>' : "")
-      + '<label class="f-label">Your own equity target (%), if you prefer one</label><input inputmode="decimal" data-mk="target" value="' + esc(keep0(c.override)) + '" placeholder="worked out for you" onchange="gmMhAllocSet(this.value)">';
+      + '<label class="f-label">Your own equity target (%), if you prefer one</label><input inputmode="decimal" data-mk="target" value="' + esc(keep0(c.override)) + '" placeholder="worked out for you" data-onchange="gmMhAllocSet(this.value)">';
     return h + '</div></details>';
   }
   function mhBenchHTML(c) {
-    var s = mhState().bench, f = function (k, lab, ph) { return '<label class="f-label">' + lab + '</label><input inputmode="decimal" data-mk="' + k + '" value="' + esc(keep0(s[k])) + '" placeholder="' + ph + '" onchange="gmMhBench(\'' + k + '\',this.value)">'; };
-    var tb = function (v, lab) { var on = Math.round(c.tier) === v && c.benchSet.tier; return '<button type="button" class="btn-sm" aria-pressed="' + on + '" style="flex:1;background:' + (on ? "var(--gold);color:#0d1f35" : "var(--cardAlt);color:var(--text)") + '" onclick="gmMhBench(\'tier\',' + v + ')">' + lab + '</button>'; };
+    var s = mhState().bench, f = function (k, lab, ph) { return '<label class="f-label">' + lab + '</label><input inputmode="decimal" data-mk="' + k + '" value="' + esc(keep0(s[k])) + '" placeholder="' + ph + '" data-onchange="gmMhBench(\'' + k + '\',this.value)">'; };
+    var tb = function (v, lab) { var on = Math.round(c.tier) === v && c.benchSet.tier; return '<button type="button" class="btn-sm" aria-pressed="' + on + '" style="flex:1;background:' + (on ? "var(--gold);color:#0d1f35" : "var(--cardAlt);color:var(--text)") + '" data-onclick="gmMhBench(\'tier\',' + v + ')">' + lab + '</button>'; };
     return '<details class="gm-mh-bench" style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700">Assumptions · each has a default you can change</summary>'
       + (c.local ? '<label class="f-label">Your city</label><div data-mk="tier" style="display:flex;gap:6px">' + tb(1, "Metro") + tb(2, "Tier 2") + tb(3, "Smaller") + '</div>' : "")
       + f("irr", "Typical return inside an endowment or PLI policy (%)", "5 (planners see 4 to 6)") + f("infl", "Long-run inflation (%)", "6") + f("alt", "What freed money could earn (%)", "7")
@@ -4716,7 +4763,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div style="font-size:12px;line-height:1.5;margin-top:1px">' + esc(w.why) + '</div>'
         + (fx.length ? '<div style="font-size:12px;line-height:1.5;margin-top:1px">Next: ' + fx.join(" · ") + '</div>'
           : step ? '<div style="font-size:12px;line-height:1.5;margin-top:1px">Next: '
-            + (w.act ? '<button type="button" class="gm-fix" style="font:inherit;margin-top:4px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:9px;background:var(--cardAlt);color:var(--text);cursor:pointer;text-align:start" onclick="gmWaveDo(\'' + esc(w.id) + '\')">' + esc(step) + '</button>'
+            + (w.act ? '<button type="button" class="gm-fix" style="font:inherit;margin-top:4px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:9px;background:var(--cardAlt);color:var(--text);cursor:pointer;text-align:start" data-onclick="gmWaveDo(\'' + esc(w.id) + '\')">' + esc(step) + '</button>'
               : esc(step)) + '</div>' : "") + '</div>';
     });
     h += '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12px">Why these waves</summary>'
@@ -4744,7 +4791,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     h += '<details class="gm-mh-reg" style="margin-top:8px"' + (s.policies.length ? "" : " open") + '><summary style="cursor:pointer;font-size:12.5px;font-weight:700">Your policies (' + s.policies.length + ') and funds (' + s.funds.length + ')' + (s.policies.length ? " · change" : "") + '</summary>'
       + (s.policies.length ? "" : '<div style="font-size:12px;color:var(--muted);margin-top:4px">Add each life and health policy once: tap its kind, then correct the example numbers.</div>')
       + s.policies.map(function (p, i) { return mhRowHTML(p, i, c.local); }).join("")
-      + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + types.map(function (k) { return '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmMhAdd(\'' + k + '\')">+ ' + esc(MH_TYPES[k][0]) + '</button>'; }).join("") + '</div>'
+      + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + types.map(function (k) { return '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmMhAdd(\'' + k + '\')">+ ' + esc(MH_TYPES[k][0]) + '</button>'; }).join("") + '</div>'
       + (c.local ? '<div style="font-size:12.5px;font-weight:700;margin-top:10px">Mutual funds: direct or regular?</div>' + s.funds.map(mhFundHTML).join("")
         + '<button type="button" class="btn-sm" style="margin-top:6px;background:var(--cardAlt);color:var(--text)" data-gm="gmMhAddFund">+ A fund</button>' : "") + '</details>';
     h += mhBenchHTML(c)
@@ -4850,7 +4897,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var mo = "", dy = "";
     for (var m = 1; m <= 12; m++) mo += '<option value="' + m + '">' + new Date(2024, m - 1, 1).toLocaleDateString(undefined, { month: "short" }) + '</option>';
     for (var d = 1; d <= 31; d++) dy += '<option value="' + d + '">' + d + '</option>';
-    var list = gmPeople().map(function (x, i) { return '<span style="white-space:nowrap">' + esc(x.n) + ' <a href="#" class="gm-inl" aria-label="Remove ' + esc(x.n) + '" onclick="gmPeopleDel(' + i + ');return false">×</a></span>'; }).join(" · ");
+    var list = gmPeople().map(function (x, i) { return '<span style="white-space:nowrap">' + esc(x.n) + ' <a href="#" class="gm-inl" aria-label="Remove ' + esc(x.n) + '" data-onclick="gmPeopleDel(' + i + ');return false">×</a></span>'; }).join(" · ");
     return '<details class="gm-ppl"' + window.gmFold.attrs("people") + ' style="margin-top:6px"><summary class="gm-inl" style="cursor:pointer;font-size:12.5px">' + esc(window.gmFold.line("people") || "+ Someone who matters") + '</summary>'
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px"><input id="gmPplN" aria-label="Name" placeholder="Name" maxlength="40" style="flex:1 1 140px;min-width:0">'
       + '<select id="gmPplD" aria-label="Day">' + dy + '</select><select id="gmPplM" aria-label="Month">' + mo + '</select>'
@@ -4902,9 +4949,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var id = String(x.id || "");
       out.push({ d: new Date(x.at + 90 * 864e5), kind: "decision", t: "Did it work? " + esc(x.what), id: id,
         s: '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'
-          + '<button type="button" class="gm-quiet gm-decide-yes" style="min-height:44px" onclick="gmDecideAnswer(\'' + esc(id) + '\',\'yes\')">Yes</button>'
-          + '<button type="button" class="gm-quiet gm-decide-no" style="min-height:44px" onclick="gmDecideAnswer(\'' + esc(id) + '\',\'no\')">Not really</button>'
-          + '<button type="button" class="gm-quiet gm-decide-early" style="min-height:44px" onclick="gmDecideAnswer(\'' + esc(id) + '\',\'early\')">Too early</button></div>' });
+          + '<button type="button" class="gm-quiet gm-decide-yes" style="min-height:44px" data-onclick="gmDecideAnswer(\'' + esc(id) + '\',\'yes\')">Yes</button>'
+          + '<button type="button" class="gm-quiet gm-decide-no" style="min-height:44px" data-onclick="gmDecideAnswer(\'' + esc(id) + '\',\'no\')">Not really</button>'
+          + '<button type="button" class="gm-quiet gm-decide-early" style="min-height:44px" data-onclick="gmDecideAnswer(\'' + esc(id) + '\',\'early\')">Too early</button></div>' });
     });
     out.push({ d: new Date(t0.getFullYear(), t0.getMonth() + 1, 1), kind: "checkin", t: "Month-end money check-in", s: "One balance each. Two minutes." });
     return out.map(function (x) { x.days = days(x.d); return x; }).filter(function (x) { return x.days <= 45; })
@@ -4916,7 +4963,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // a slip is named once and kindly: "Still open", never a count of days late
     var when = function (n) { return n < 0 ? "Still open" : n === 0 ? "today" : n === 1 ? "tomorrow" : "in " + n + " days"; };
     var date = function (d) { return d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }); };
-    var done = function (x, cls, txt) { return '<button type="button" class="' + cls + '" onclick="gmLlDone(' + x.pi + ',\'' + x.act + '\',\'' + esc(x.key) + '\')">' + txt + '</button>'; };
+    var done = function (x, cls, txt) { return '<button type="button" class="' + cls + '" data-onclick="gmLlDone(' + x.pi + ',\'' + x.act + '\',\'' + esc(x.key) + '\')">' + txt + '</button>'; };
     var row = function (x, inView) {
       var st = x.days < 0 ? "watch" : x.days <= 3 ? "low" : x.days <= 14 ? "watch" : "good";
       var small = x.days < 0 ? "since " + date(x.d) : date(x.d), paper = x.id === "police" || x.id === "registration";
@@ -4955,7 +5002,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (du.how || du.template || du.checklist) {
       more = '<details style="margin-top:4px"><summary style="font-size:12px">How, and a ready message</summary><div style="font-size:12px;margin-top:4px">' + esc(du.how || "") + '</div>'
         + (du.template ? '<div style="font-size:12px;font-weight:800;margin-top:6px">' + esc(du.template.title) + '</div><textarea readonly id="' + tid + '" rows="4" style="width:100%;font-size:12px">' + esc(du.template.text) + '</textarea>'
-          + '<button type="button" class="btn-sm" style="margin-top:4px;background:var(--cardAlt);color:var(--text)" onclick="gmLlCopy(\'' + tid + '\')">Copy</button>' : "")
+          + '<button type="button" class="btn-sm" style="margin-top:4px;background:var(--cardAlt);color:var(--text)" data-onclick="gmLlCopy(\'' + tid + '\')">Copy</button>' : "")
         + (du.checklist ? '<div style="font-size:12px;margin-top:6px"><b>Checklist:</b> ' + esc(du.checklist).split(" | ").join(" · ") + '</div>' : "")
         + (du.portal ? '<div style="font-size:12px;margin-top:4px">Official site: ' + esc(du.portal) + '</div>' : "") + '</details>';
     }
@@ -4963,7 +5010,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;min-width:150px">' + esc(r.t) + '</b>'
       + '<span style="font-size:12px;color:var(--muted);white-space:nowrap">' + esc(llShow(r.d)) + '</span>'
       + (word ? llBadge(cls, word) : "") + '</div>'
-      + '<button type="button" class="btn-sm" style="margin-top:6px" onclick="gmLlDone(' + i + ',\'' + r.act + '\',\'' + esc(r.key || "") + '\')">' + esc(r.btn) + '</button>' + more + '</div>';
+      + '<button type="button" class="btn-sm" style="margin-top:6px" data-onclick="gmLlDone(' + i + ',\'' + r.act + '\',\'' + esc(r.key || "") + '\')">' + esc(r.btn) + '</button>' + more + '</div>';
   }
   /* ── Whose name is the property in (two-earners-2): owner, share, borrower; derived papers and rent split ── */
   function ownKind(p) { var o = p && p.owner; return o === "partner" || o === "joint" ? o : "me"; }
@@ -4992,7 +5039,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return '<div style="display:flex;gap:6px;margin-bottom:8px">' + opts.map(function (o) {
       var on = cur === o[0];
       return '<button type="button" class="btn-sm" aria-pressed="' + on + '" style="flex:1;background:' + (on ? "var(--gold);color:#0d1f35" : "var(--cardAlt);color:var(--text)")
-        + '" onclick="gmPropSet(' + i + ',\'' + key + '\',\'' + o[0] + '\')">' + esc(o[1]) + '</button>';
+        + '" data-onclick="gmPropSet(' + i + ',\'' + key + '\',\'' + o[0] + '\')">' + esc(o[1]) + '</button>';
     }).join("") + '</div>';
   }
   function ownerHTML(p, i) {
@@ -5001,7 +5048,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var h = '<label class="f-label">On whose name is it?</label>' + ownBtns(i, "owner", o, opts);
     if (o === "joint") {
       var s = ownMyShare(p);
-      h += '<label class="f-label">' + (nm.me === "You" ? "Your" : esc(nm.me) + "’s") + ' share (%)</label><input inputmode="decimal" value="' + s + '" onchange="gmPropSet(' + i + ',\'share\',this.value)">'
+      h += '<label class="f-label">' + (nm.me === "You" ? "Your" : esc(nm.me) + "’s") + ' share (%)</label><input inputmode="decimal" value="' + s + '" data-onchange="gmPropSet(' + i + ',\'share\',this.value)">'
         + '<div style="font-size:12px;color:var(--muted);margin:4px 0 8px">' + esc(nm.partner) + ': ' + (100 - s) + '%</div>';
     }
     if (num(p.loan) > 0) h += '<label class="f-label">Who pays the home loan?</label>' + ownBtns(i, "borrower", b, opts);
@@ -5044,7 +5091,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     h += '<details style="margin-top:8px"' + (filled ? "" : " open") + '><summary style="font-size:12.5px;font-weight:700">Tenant and dates</summary>';
     F.forEach(function (f) {
       var v = p[f[0]] === undefined ? (f[0] === "months" ? "11" : "") : p[f[0]];
-      h += '<label class="f-label">' + f[1] + '</label><input ' + (f[2] === "n" ? 'inputmode="decimal" ' : f[2] === "date" ? 'type="date" ' : "") + 'value="' + esc(v) + '" onchange="gmPropSet(' + i + ',\'' + f[0] + '\',this.value)">';
+      h += '<label class="f-label">' + f[1] + '</label><input ' + (f[2] === "n" ? 'inputmode="decimal" ' : f[2] === "date" ? 'type="date" ' : "") + 'value="' + esc(v) + '" data-onchange="gmPropSet(' + i + ',\'' + f[0] + '\',this.value)">';
     });
     return h + '</details></div>';
   }
@@ -5162,7 +5209,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + [["letout", "Let out to a tenant"], ["empty", "Ours, empty"], ["self", "We own it and live in it"], ["rented", "We rent it (not ours)"]].map(function (o) {
           var on = (p.use || "letout") === o[0];
           return '<button class="btn-sm" aria-pressed="' + on + '" style="flex:1;background:' + (on ? "var(--gold);color:#0d1f35" : "var(--cardAlt);color:var(--text)")
-            + '" onclick="gmPropSet(' + i + ',\'use\',\'' + o[0] + '\')">' + o[1] + '</button>';
+            + '" data-onclick="gmPropSet(' + i + ',\'use\',\'' + o[0] + '\')">' + o[1] + '</button>';
         }).join("") + '</div>';
       var F = [["n", "Name", "Rental flat A"], ["val", "Current market value (\u20b9 lakh)", "75"],
       ["rent", "Monthly rent received (\u20b9)", "18000"], ["loan", "Outstanding loan (\u20b9 lakh)", "32"],
@@ -5183,14 +5230,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           + (problem || "")
           + '</div>';
       };
-      var delBtn = '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:8px" onclick="gmPropDel(' + i + ')">Remove this property</button>';
+      var delBtn = '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:8px" data-onclick="gmPropDel(' + i + ')">Remove this property</button>';
       var openH = '<div class="gm-prop-home" data-pi="' + i + '" style="margin-bottom:14px">';
       var detH = '<details class="gm-prop-details" data-pi="' + i + '" style="margin-top:6px"><summary style="cursor:pointer;font-weight:800;font-size:13px">Details</summary><div style="margin-top:8px">';
       if (p.use === "rented") {
         homeHtml.push(openH + homeRow(gmTidyName(p.n) || "Property", '<span style="color:var(--muted);font-weight:600">we rent it</span>', "")
           + detH + useHtml
           + '<div class="info" style="margin:4px 0 8px">Not yours, so it is left out of net worth, rent coming in and loans. The rent you pay for it belongs in your fixed bills (Money tab), once.</div>'
-          + '<label class="f-label">Name</label><input value="' + esc(p.n || "") + '" onchange="gmPropSet(' + i + ',\'n\',this.value)">'
+          + '<label class="f-label">Name</label><input value="' + esc(p.n || "") + '" data-onchange="gmPropSet(' + i + ',\'n\',this.value)">'
           + delBtn + '</div></details></div>');
         return;
       }
@@ -5200,7 +5247,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if ((p.use || "letout") === "letout") body += papersCardHTML(p) + landlordHTML(p, i);
       F.forEach(function (f) {
         inputs += '<label class="f-label">' + f[1] + '</label><input ' + (f[0] === "n" ? "" : 'inputmode="decimal"')
-          + ' value="' + esc(keep0(p[f[0]])) + '" placeholder="e.g. ' + f[2] + '" onchange="gmPropSet(' + i + ',\'' + f[0] + '\',this.value)">';
+          + ' value="' + esc(keep0(p[f[0]])) + '" placeholder="e.g. ' + f[2] + '" data-onchange="gmPropSet(' + i + ',\'' + f[0] + '\',this.value)">';
       });
       if ((p.use || "letout") === "letout") inputs += remInputsHTML(p, i);
       var resStr = "\u2014", status = "", prState = "", seeHtml = "", tail = inputs, firstCard = "";
@@ -5924,7 +5971,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var a = ob[l.from][i], t = ib[l.to][i], x0 = colX[byId[l.from].col] + nodeW, x1 = colX[byId[l.to].col], mid = (x0 + x1) / 2;
       var cap = bandCap(l);
       out.push('<path class="gmflow-band" style="animation-delay:' + (i * 40) + 'ms" tabindex="0" role="button" aria-label="' + esc(cap) + '" data-cap="' + esc(cap) + '"'
-        + ' onclick="gmFlowPick(event)" onfocus="gmFlowFocus(event)" onkeydown="gmFlowPickKey(event)"'
+        + ' data-onclick="gmFlowPick(event)" data-onfocus="gmFlowFocus(event)" data-onkeydown="gmFlowPickKey(event)"'
         + ' d="M' + x0 + ',' + f(a[0]) + ' C' + mid + ',' + f(a[0]) + ' ' + mid + ',' + f(t[0]) + ' ' + x1 + ',' + f(t[0])
         + ' L' + x1 + ',' + f(Math.max(t[1], t[0] + 1)) + ' C' + mid + ',' + f(Math.max(t[1], t[0] + 1)) + ' ' + mid + ',' + f(Math.max(a[1], a[0] + 1)) + ' ' + x0 + ',' + f(Math.max(a[1], a[0] + 1))
         + ' Z" fill="url(#' + gid + '-' + i + ')" opacity="0.45"></path>');
@@ -5935,7 +5982,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var x = colX[n.col] + nodeW + 5, halo = ' paint-order="stroke" stroke="var(--card)" stroke-width="2" stroke-linejoin="round"';
       var cap = barCap(n);
       out.push('<rect class="gmflow-bar" tabindex="0" role="button" aria-label="' + esc(cap) + '" data-cap="' + esc(cap) + '"'
-        + ' onclick="gmFlowPick(event)" onfocus="gmFlowFocus(event)" onkeydown="gmFlowPickKey(event)"'
+        + ' data-onclick="gmFlowPick(event)" data-onfocus="gmFlowFocus(event)" data-onkeydown="gmFlowPickKey(event)"'
         + ' x="' + colX[n.col] + '" y="' + f(p.y) + '" width="' + nodeW + '" height="' + f(p.h) + '" rx="5" fill="' + color[n.id] + '"></rect>');
       out.push('<text x="' + x + '" y="' + f(p.mid - 2) + '" font-size="11" fill="var(--muted)" style="animation-delay:350ms"' + halo + '>' + esc(n.label) + '</text>');
       if (!n.hideValue) out.push('<text x="' + x + '" y="' + f(p.mid + 11) + '" font-size="13" font-weight="700" fill="var(--text)" style="animation-delay:700ms"' + halo + '>' + fmt(n.value)
@@ -6009,7 +6056,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<span>' + esc(b.name) + '</span>'
         + '<input type="number" inputmode="numeric" min="0" max="168" step="1" value="' + shown[b.key] + '"'
         + ' aria-label="' + esc(b.name) + ' hours a week" style="width:88px;min-height:44px;border:1px solid var(--border);border-radius:10px;padding:8px;background:var(--card);color:var(--text)"'
-        + ' onchange="gmWeekSet(\'' + b.key + '\',this.value)"></label>';
+        + ' data-onchange="gmWeekSet(\'' + b.key + '\',this.value)"></label>';
     }).join("");
     return '<div class="road-col gm-week" id="gmWeekCard" style="margin:6px 0 12px">'
       + '<div style="font-weight:800;font-size:15px;margin-bottom:6px">Where your week goes</div>'
@@ -6136,7 +6183,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       return '<div class="cat-t">\u{1F4B8} Where the money goes</div>'
         + '<div class="info">Add your take-home to see where it goes.</div>'
         + '<div class="road-col">'
-        + '<label class="f-label">Monthly take-home (₹)</label><input inputmode="decimal" aria-label="Monthly take-home (₹)" value="" onchange="gmLifeSet(\'minc\',this.value)">'
+        + '<label class="f-label">Monthly take-home (₹)</label><input inputmode="decimal" aria-label="Monthly take-home (₹)" value="" data-onchange="gmLifeSet(\'minc\',this.value)">'
         + '</div>';
     }
     var pc = function (v) { return Math.round(v / inc * 100); };
@@ -6182,12 +6229,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     };
     var dots = views.map(function (v) {
       var on = v[0] === cur;
-      return '<button type="button" class="gm-swipe-dot' + (on ? " is-on" : "") + '" data-view="' + v[0] + '" aria-label="' + v[1] + '" aria-pressed="' + (on ? "true" : "false") + '" onclick="gmFlowSet(\'' + v[0] + '\')">' + v[1] + '</button>';
+      return '<button type="button" class="gm-swipe-dot' + (on ? " is-on" : "") + '" data-view="' + v[0] + '" aria-label="' + v[1] + '" aria-pressed="' + (on ? "true" : "false") + '" data-onclick="gmFlowSet(\'' + v[0] + '\')">' + v[1] + '</button>';
     }).join("");
     var h = gmVitalsCardHTML(cur)
       + '<div class="cat-t">\u{1F4B8} Where the money goes</div>'
       + '<div class="road-col reveal" style="margin-top:8px"><div class="flowhead">Where every rupee that comes in goes' + fromP(incFromP) + '</div>'
-      + '<div class="gm-swipe" id="gmFlowTrack" data-view="' + cur + '" tabindex="0" aria-label="Swipe sideways to see each earner" onkeydown="gmFlowKey(event)">'
+      + '<div class="gm-swipe" id="gmFlowTrack" data-view="' + cur + '" tabindex="0" aria-label="Swipe sideways to see each earner" data-onkeydown="gmFlowKey(event)">'
       + views.map(panel).join("") + '</div>'
       + '<div class="gm-swipe-dots" role="group" aria-label="Choose whose money to show">' + dots + '</div>'
       + (fixedFromP || saveFromP ? '<div class="flowfrom" style="margin-top:6px">Living costs and left over start from your profile</div>' : "")
@@ -6213,7 +6260,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         return;
       }
       h += '<label class="f-label">' + f[1] + exampleBadge(f[0]) + '</label><input inputmode="decimal" aria-label="' + f[1] + '" value="' + esc(l[f[0]] || "")
-        + '" onchange="gmLifeSet(\'' + f[0] + '\',this.value)">' + saneWarn(f[0], l[f[0]]);
+        + '" data-onchange="gmLifeSet(\'' + f[0] + '\',this.value)">' + saneWarn(f[0], l[f[0]]);
     });
     // Bring the remembered panel into view once the card is on the page (the order itself never changes).
     if (cur !== "household" && window.setTimeout) window.setTimeout(function () { if (window.gmFlowSet) window.gmFlowSet(cur); }, 0);
@@ -6277,7 +6324,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       h += '<details class="road-col" style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:800;font-size:12.5px">' + g[0] + '</summary><div style="margin-top:8px">';
       g[1].forEach(function (it, i) {
         var on = (st[gi] || {})[i];
-        h += '<div style="padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="gmKitTg(' + gi + ',' + i + ')">'
+        h += '<div style="padding:7px 0;border-bottom:1px solid var(--border);cursor:pointer" data-onclick="gmKitTg(' + gi + ',' + i + ')">'
           + '<div style="display:flex;gap:8px;align-items:baseline">'
           + '<span style="color:' + (on ? "var(--green)" : "var(--muted)") + ';font-weight:800">' + (on ? "\u2611" : "\u2610") + '</span>'
           + '<span style="font-size:12.5px;font-weight:700;color:var(--text);' + (on ? "opacity:.5;text-decoration:line-through" : "") + '">' + esc(it[0]) + '</span>'
@@ -6364,7 +6411,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       var word = st ? STATE_WORD[st] + (st === "building" && v.togo ? ", " + v.togo : "") : (exampleNums && !empty && v.deps ? "example" : v.l === "Stack" && !v.pct && !exampleNums ? "start" : "");   // say why a tile has no colour
       h += '<div role="button" tabindex="0" aria-label="' + esc(v.l) + ': ' + esc(v.v) + (v.u && (!empty || v.uAlways) ? " " + esc(v.u) : "") + (word ? " (" + word + ")" : "") + '. Open the tab that changes this."'
-        + ' onclick="goTab(\'' + v.t + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goTab(\'' + v.t + '\');}"'
+        + ' data-onclick="goTab(\'' + v.t + '\')" data-onpress="goTab(\'' + v.t + '\')"'
         + (st ? (st === "building" ? "" : ' class="sx-state-' + st + '"') + ' data-state="' + st + '"' : "") + '>'
         + '<div class="gm-vv" style="font-size:15px;white-space:nowrap;font-weight:600;color:var(--text);line-height:1.15;font-variant-numeric:tabular-nums">' + v.v + '</div>'
         + '<div class="gm-vl" style="font-size:12px;color:var(--muted);font-weight:600;margin-top:3px;white-space:nowrap">' + v.l + '</div>'
@@ -6410,7 +6457,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     S_("gm_commit", { who: "Name the person here", stake: "\u20b91,000 to a cause I dislike, paid the same day" }); renderAll();
   };
   function tplBtn(fn, label) {
-    return '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);border:1px dashed var(--gold);margin-bottom:8px" onclick="' + fn + '">\u2728 ' + label + '</button>';
+    return '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);border:1px dashed var(--gold);margin-bottom:8px" data-onclick="' + fn + '">\u2728 ' + label + '</button>';
   }
 
   /* ── 26. THE VITAL FEW — 80/20 across the whole system ────────────
@@ -6582,7 +6629,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var why = stackContradiction(lid, i);
     if (!why) return false;
     gmDlg('<div style="font-size:16px;line-height:1.55;margin-bottom:14px">' + esc(why) + '</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--gold);color:#0d1f35;min-height:44px" onclick="gmClose();editProfile()">Correct my numbers</button>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--gold);color:#0d1f35;min-height:44px" data-onclick="gmClose();editProfile()">Correct my numbers</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);min-height:44px" data-gm="gmClose">Leave it unticked</button></div>');
     return true;
   };
@@ -6658,9 +6705,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + (x.u === "₹/mo" ? gmRsX(Number(x.v)) + "/mo" : x.u === "L" ? gmRsOr(x.v * 1e5, "₹" + x.v + "L") : x.v + " " + x.u)
         + '</div></div>'
         + '<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:2px">' + esc(x.src) + '</div>'
-        + (field && !cur ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;margin-top:6px" onclick="gmAdopt(\'' + field + '\',' + x.v + ')">Use this value</button>' : "")
+        + (field && !cur ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;margin-top:6px" data-onclick="gmAdopt(\'' + field + '\',' + x.v + ')">Use this value</button>' : "")
         + (mismatch ? '<div style="font-size:12px;color:var(--amber);margin-top:5px">You have ' + cur + ' entered manually. '
-          + '<span style="text-decoration:underline;cursor:pointer" onclick="gmAdopt(\'' + field + '\',' + x.v + ')">Replace with ' + x.v + '</span> — or leave it, if your figure includes things this calculation cannot see.</div>' : "")
+          + '<span style="text-decoration:underline;cursor:pointer" data-onclick="gmAdopt(\'' + field + '\',' + x.v + ')">Replace with ' + x.v + '</span> — or leave it, if your figure includes things this calculation cannot see.</div>' : "")
         + '</div>');
     }
     row("propEquity", "nw");
@@ -7199,7 +7246,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
      Microsoft gives a browser app a 24-hour sign-in that cannot be extended, and browsers do not run a closed web app on a
      schedule, so this never claims to run unattended: it runs whenever the app is used, and says plainly when it cannot. */
   var BK_RE = /^guiding-map-(\d{4}-\d{2}-\d{2})\.enc\.json$/, BK_PLAIN = /^(guiding-map-\d{4}-\d{2}-\d{2}|monthly-\d{4}-\d{2})\.json$/;
-  var BK_VOL = /^(gm_ms_|gm_access_|gm_sync|gm_undo|gm_bk_|gm_last_|gm_od|gm_friction_seen)/;   // housekeeping, not the person's data
+  var BK_VOL = /^(gm_ms_|gm_access_|gm_mic_try|gm_sync|gm_undo|gm_bk_|gm_last_|gm_od|gm_friction_seen)/;   // housekeeping, not the person's data
   var BK_GAP = 6 * 3600000, bkBusy = false;
   function bkWeek(d) { var t = new Date(d + "T00:00:00Z"), wd = (t.getUTCDay() + 6) % 7; return new Date(t.getTime() - wd * 864e5).toISOString().slice(0, 10); }
   window.gmBkLadder = function (names, wrote) {
@@ -7374,7 +7421,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function bkCol(tone) { return tone === true ? "var(--green)" : tone === false ? "var(--red)" : "var(--amber)"; }
   // Off is an invitation, never the screen's one primary (one-open-action, test47): with the app's own Microsoft id every
   // device can turn backups on, so the off state shows a quiet button; a state that needs the person keeps the gold one.
-  function bkBtn(v) { return '<button type="button" class="btn-sm" data-bk-act style="' + (v.s === "off" ? 'background:var(--cardAlt);color:var(--text)' : 'background:var(--gold);color:#0d1f35') + ';font-weight:800;min-height:44px" onclick="' + v.fn + '">' + v.btn + '</button>'; }
+  function bkBtn(v) { return '<button type="button" class="btn-sm" data-bk-act style="' + (v.s === "off" ? 'background:var(--cardAlt);color:var(--text)' : 'background:var(--gold);color:#0d1f35') + ';font-weight:800;min-height:44px" data-onclick="' + v.fn + '">' + v.btn + '</button>'; }
   function bkCardHTML() {
     var v = gmBkView();
     return '<div class="info" data-bk-card data-state="' + v.s + '" style="margin-bottom:10px">'
@@ -7426,7 +7473,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div style="font-size:13px;line-height:1.55;margin-bottom:10px">Pick a copy. You see what it changes before anything is replaced.</div>'
         + '<div data-bk-list style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto">'
         + fs.map(function (f, i) {
-          return '<button type="button" class="btn-sm" data-bk-pick="' + i + '" style="background:var(--cardAlt);color:var(--text);text-align:start;min-height:44px;display:flex;justify-content:space-between;gap:8px" onclick="gmBkPick(' + i + ')">'
+          return '<button type="button" class="btn-sm" data-bk-pick="' + i + '" style="background:var(--cardAlt);color:var(--text);text-align:start;min-height:44px;display:flex;justify-content:space-between;gap:8px" data-onclick="gmBkPick(' + i + ')">'
             + '<span>' + esc(bkNameDay(f.name)) + (i === 0 ? ' <span class="muted">(newest)</span>' : '') + '</span>'
             + '<span class="muted">' + Math.max(1, Math.round((f.size || 0) / 1024)) + ' KB</span></button>';
         }).join("") + '</div>');
@@ -7768,7 +7815,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         var odl = G("gm_sync_od_last", null), odf = G("gm_sync_od_fails", 0);
         h += '<div class="info" style="margin-top:10px"><b>\u2601\ufe0f Syncing through OneDrive</b> \u2014 your devices stay in step over the internet, laptop on or off. Encrypted on this device; Microsoft sees ciphertext only. '
           + (odl ? 'Last sync ' + esc(odl) + '.' : 'Not synced yet.') + (odf ? ' <b style="color:var(--red)">' + gmN(odf, "failed attempt") + ': ' + esc(G("gm_sync_od_err", "")) + '</b>' : '') + '</div>'
-          + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmOdSync().then(renderAll)">Sync now</button>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-onclick="gmOdSyncShow()">Sync now</button>'
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-sync-add data-gm="gmSyncAddDevice">Add a device</button>'
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmOdSyncOff">Stop OneDrive sync on this device</button></div>';
       } else {
@@ -8108,6 +8155,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmBkCopy = function () {
     var p = G(BK_PH, ""); try { navigator.clipboard.writeText(p).then(function () { gmToast("Copied. Paste it into your password manager."); }); } catch (e) { gmToast(p); }
   };
+  // My emergency page (ways.js, fetched when opened; threat model emergency-page): where each code is kept and when it was last tried, never the code itself.
+  window.gmWaysOpen = function () {
+    var go = function () { window.SXWays.open({ get: function () { return G("gm_private_ways", {}); }, put: function (v) { S_("gm_private_ways", v); }, dlg: gmDlg, toast: gmToast, today: ymd,
+      have: function () { return { backup: !!G(BK_PH, null), lock: !!(window.gmLockOn && gmLockOn()), sync: !!(window.SXSealSync && SXSealSync.on()), vault: !!G("gm_sync_cfg", null), door: !!(window.gmAtDoor && gmAtDoor()) }; },
+      check: function (what, v) { var n = function (x) { return String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); }; return what === "lock" ? gmLockTry(v) : n(v) !== "" && n(v) === n(what === "sync" ? SXSealSync.saved() : G(BK_PH, "")); } }); };
+    if (window.SXWays) return go(); var s = document.createElement("script"); s.src = "ways.js"; s.onload = go; s.onerror = function () { s.remove(); gmToast("That part could not be fetched. Try again when you are connected"); }; document.head.appendChild(s);
+  };
   window.gmBkShow = function () {
     bkAdopt();
     var p = G(BK_PH, null);
@@ -8313,7 +8367,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + (mvLinkable() ? '<button class="gm-quiet" id="gmMvInvite" style="margin-bottom:10px" data-gm="gmMoveInvite">No code yet? Let your phone\u2019s camera do it</button>' : '')
       + '<label class="f-label" for="gmMvCode">' + (cam ? 'Or type the four groups' : 'The four groups') + '</label>'
       + '<input id="gmMvCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" style="font-family:monospace">'
-      + '<div style="display:flex;gap:8px"><button class="btn ' + (cam ? 'btn-s' : 'btn-p') + '" onclick="gmMoveCode(document.getElementById(\'gmMvCode\').value)">Bring it here</button>'
+      + '<div style="display:flex;gap:8px"><button class="btn ' + (cam ? 'btn-s' : 'btn-p') + '" data-onclick="gmMoveCode(document.getElementById(\'gmMvCode\').value)">Bring it here</button>'
       + '<button class="btn btn-s" data-gm="gmMoveDone">Cancel</button></div>'
       + '<input type="file" id="gmMvFile" accept=".json,application/json" style="display:none"></div>');
     var pick = document.getElementById("gmMvPick"), finp = document.getElementById("gmMvFile"), drop = document.getElementById("gmMvDrop");
@@ -8433,16 +8487,16 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var od = G("gm_sync_od", null);
     if (od) {
       var odLast = G("gm_sync_od_last", null), odFails = G("gm_sync_od_fails", 0);
-      var odBtn = function (t, f) { return '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:6px" onclick="' + f + '">' + t + '</button>'; };
+      var odBtn = function (t, f) { return '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);margin-top:6px" data-onclick="' + f + '">' + t + '</button>'; };
       if (!msTok()) row(null, "OneDrive sync is paused on this device",
         "The Microsoft sign-in on this device has ended. Sign in again under Connections \u2192 Microsoft 365; your data here is safe and catches up by itself.");
       else if (odFails >= 3) row(null, "OneDrive sync is retrying",
         "The last " + odFails + " tries did not reach OneDrive (" + esc(G("gm_sync_od_err", "no connection")) + "). Changes stay on this device and go up on the next try.",
-        odBtn("Sync now", "gmOdSync().then(renderAll)"));
+        odBtn("Sync now", "gmOdSyncShow()"));
       else if (odLast) row(true, "Synced through OneDrive",
         "Last sync " + esc(odLast) + ". Encrypted on this device; your other devices stay in step.",
         odBtn("Add a device", "gmSyncAddDevice()"));
-      else row(null, "OneDrive sync is on, first sync pending", "It runs by itself in a moment.", odBtn("Sync now", "gmOdSync().then(renderAll)"));
+      else row(null, "OneDrive sync is on, first sync pending", "It runs by itself in a moment.", odBtn("Sync now", "gmOdSyncShow()"));
     }
     if (!c) {
       if (!od) row(null, "Sync is off on this device",
@@ -8550,6 +8604,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-gm="gmExportNow">Save encrypted backup</button>'
       + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmImportNow">Restore from file</button></div>'
       + '<details class="road-col gm-more-backup" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;font-size:12.5px">More backup options</summary>'
+      + bkOpt("gmWaysOpen()", "My emergency page", "Every code you must keep: where it is, and when you last tried it. It never holds a code.")
       + bkOpt("gmBkShow()", "Backup phrase", "Opens your encrypted backups on a new phone. Keep it in your password manager.")
       + bkOpt("gmExportCsv()", "Export for Excel (CSV)", "For a spreadsheet. Readable by anyone who gets the file.")
       + (fitsFact("spouse-emergency") ? bkOpt("gmEmergencyExport()", "Spouse emergency page", "One page for your spouse if something happens to you. Readable; keep it somewhere safe.") : "")
@@ -8558,7 +8613,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmDamagedSave = function () { var a = document.createElement("a"), u = URL.createObjectURL(new Blob([localStorage.getItem("gm_quarantine") || "{}"], { type: "application/json" })); a.href = u; a.download = "guiding-map-damaged-copy.json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); };
   function bkOpt(fn, label, why) {
-    return '<div style="padding:8px 0;border-bottom:1px solid var(--border)"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="' + fn + '">' + label + '</button>'
+    return '<div style="padding:8px 0;border-bottom:1px solid var(--border)"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="' + fn + '">' + label + '</button>'
       + '<div style="font-size:12px;color:var(--muted);margin-top:4px">' + why + '</div></div>';
   }
 
@@ -8905,7 +8960,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var f = gmFactsNeeded()[0], el = f && document.getElementById(f.field);
     if (!el) return;
     for (var a = el; a; a = a.parentElement) if (a.tagName === "DETAILS") a.open = true;
-    if (el.id === "loanList") el = el.querySelector("input, select") || el.parentElement.querySelector('button[onclick^="addLoan"]') || el;
+    if (el.id === "loanList") el = el.querySelector("input, select") || el.parentElement.querySelector('button[data-onclick^="addLoan"]') || el;
     if (window.gmOneShow) el = window.gmOneShow(el);    // one fact at a time: put that one question on screen
     if (el.scrollIntoView) el.scrollIntoView({ block: "center" });
     el.focus();
@@ -9088,8 +9143,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         return '<div style="background:var(--card);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:12px">'
           + '<div style="font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:800">\u21ba Lesson from ' + esc(gmShortDay(q[i].d)) + ' \u2014 still true?</div>'
           + '<div style="font-size:12.5px;line-height:1.6;margin:7px 0;color:var(--text)">\u201c' + esc(q[i].txt) + '\u201d</div>'
-          + '<div style="display:flex;gap:8px"><button class="btn-sm" style="flex:1;background:var(--gold);color:#0d1f35" onclick="gmResAns(' + i + ',true)">Still holds</button>'
-          + '<button class="btn-sm" style="flex:1;background:var(--cardAlt);color:var(--text)" onclick="gmResAns(' + i + ',false)">Needs revisiting</button></div></div>';
+          + '<div style="display:flex;gap:8px"><button class="btn-sm" style="flex:1;background:var(--gold);color:#0d1f35" data-onclick="gmResAns(' + i + ',true)">Still holds</button>'
+          + '<button class="btn-sm" style="flex:1;background:var(--cardAlt);color:var(--text)" data-onclick="gmResAns(' + i + ',false)">Needs revisiting</button></div></div>';
       }
     }
     return "";
@@ -9154,6 +9209,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     a.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
     a.download = "EMERGENCY-start-here-" + ymd() + ".html";
     a.click();
+    gmTouch("Readable copy saved (emergency page)", "your Downloads");
   };
 
   /* ── 43. Budget-2026 constants stamp (numbers, not section labels) ── */
@@ -9265,8 +9321,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     RAPID_D.forEach(function (x) {
       var v = r[x[0]] || {};
       h += '<div class="road-col" style="margin-bottom:7px"><div class="road-h">' + esc(x[1]) + '</div>'
-        + '<label class="f-label">Decides (one name only)</label><input value="' + esc(v.d || "") + '" placeholder="who has the final call" onchange="gmRapidSet(\'' + x[0] + '\',\'d\',this.value)">'
-        + '<label class="f-label">Recommends / consulted</label><input value="' + esc(v.r || "") + '" placeholder="who is asked first" onchange="gmRapidSet(\'' + x[0] + '\',\'r\',this.value)">'
+        + '<label class="f-label">Decides (one name only)</label><input value="' + esc(v.d || "") + '" placeholder="who has the final call" data-onchange="gmRapidSet(\'' + x[0] + '\',\'d\',this.value)">'
+        + '<label class="f-label">Recommends / consulted</label><input value="' + esc(v.r || "") + '" placeholder="who is asked first" data-onchange="gmRapidSet(\'' + x[0] + '\',\'r\',this.value)">'
         + '</div>';
     });
     return h;
@@ -9481,6 +9537,17 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var a = m.effort && m.effort.at, how = !m.effort ? "It rests, or only steadies you, in this move." : a === undefined ? "It works in this move. No study we trust has put a number on it." : "It works at about " + (a >= 0.7 ? "three quarters" : a >= 0.6 ? "two thirds" : a >= 0.45 ? "half" : a >= 0.36 ? "two fifths" : "a third") + " of its full strength here.";
     var row = function (k, v) { return v ? "<p><b>" + k + "</b> " + esc(v) + "</p>" : ""; }, exact = String(m.action || ""), does = plainly(exact);
     return "<b>" + esc(m.name) + "</b><p>" + esc(does.charAt(0).toUpperCase() + does.slice(1)) + ".</p><p>" + how + '</p><details><summary>For a physiotherapist</summary>' + (exact !== does ? row("Action", exact) : "") + row("From", m.origin) + row("To", m.insertion) + row("Nerve", m.nerve) + (m.effort && m.effort.from ? row("Measured in", m.effort.from) : "") + "<p>Anatomy: BodyParts3D, \u00a9 The Database Center for Life Science licensed under CC Attribution 4.0 International, adapted by us.</p></details>";
+  };
+  // For a clinician: which muscles a nerve, or one root of the spinal cord, supplies, read from the same table the card shows. Pure.
+  var NERVES = ["accessory", "ansa cervicalis", "axillary", "common fibular", "deep fibular", "dorsal rami", "dorsal scapular", "femoral", "inferior gluteal", "intercostal", "lateral pectoral", "long thoracic", "medial pectoral", "median", "musculocutaneous", "obturator", "plantar", "posterior interosseous", "radial", "sacral plexus", "subscapular", "superficial fibular", "superior gluteal", "suprascapular", "thoracodorsal", "tibial", "ulnar"], CORD = [["C", 8], ["T", 12], ["L", 5], ["S", 5]].reduce(function (a, x) { for (var i = 1; i <= x[1]; i++) a.push(x[0] + i); return a; }, []);
+  window.gmNerveOf = function (s) {
+    s = String(s || "").replace("medial and lateral pectoral", "medial pectoral and lateral pectoral"); var r = [], m, re = /([CTLS])(\d+)(?:-([CTLS])?(\d+))?/g;
+    while ((m = re.exec(s))) { var a = CORD.indexOf(m[1] + m[2]), b = m[4] ? CORD.indexOf((m[3] || m[1]) + m[4]) : a; if (a >= 0 && b >= a) CORD.slice(a, b + 1).forEach(function (x) { if (r.indexOf(x) < 0) r.push(x); }); }
+    return { nerves: NERVES.filter(function (n) { return new RegExp("(^|[^a-z])" + n + "([^a-z]|$)").test(s); }), roots: r };
+  };
+  window.gmNerveMap = function (M) {
+    var n = {}, r = {}; (M || []).forEach(function (m) { var x = gmNerveOf(m.nerve); x.nerves.forEach(function (k) { (n[k] = n[k] || []).push(m.id); }); x.roots.forEach(function (k) { (r[k] = r[k] || []).push(m.id); }); });
+    return { nerves: NERVES.filter(function (k) { return n[k]; }).map(function (k) { return { k: k, ids: n[k] }; }), roots: CORD.filter(function (k) { return r[k]; }).map(function (k) { return { k: k, ids: r[k] }; }) };
   };
   // Where the body is at t seconds: 0 at the start pose, 1 at the end pose, and what the counter says. Pure.
   window.gmMoveAt = function (id, t) {
@@ -9792,7 +9859,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       else { if (tier === "lite") { var d0 = dims(id, "std"); s.w = d0.w; s.h = d0.h; } plain(url(id, v, tier)); } return s;
     }
 
-    var IC = { cube: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5", x: "M6 6l12 12M18 6L6 18", pause: "M8 5v14M16 5v14", play: "M8 5l11 7-11 7z", next: "M6 5l9 7-9 7zM18 5v14", prev: "M18 5l-9 7 9 7zM6 5v14", turn: "M4 12a8 4 0 0 1 16 0M20 12a8 4 0 0 1-9 4M14 13l-3 3 3 3", voice: "M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6", tones: "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z", off: "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4" };
+    var IC = { suit: "M9 3.5c.6 1.8 5.4 1.8 6 0l5 2.5-2 5-2-.8V20.5H8V10.2l-2 .8-2-5z", cube: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5", x: "M6 6l12 12M18 6L6 18", pause: "M8 5v14M16 5v14", play: "M8 5l11 7-11 7z", next: "M6 5l9 7-9 7zM18 5v14", prev: "M18 5l-9 7 9 7zM6 5v14", turn: "M4 12a8 4 0 0 1 16 0M20 12a8 4 0 0 1-9 4M14 13l-3 3 3 3", voice: "M4 10v4h4l5 4V6L8 10zM16 9a4 4 0 0 1 0 6", tones: "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z", off: "M4 10v4h4l5 4V6L8 10zM17 10l4 4M21 10l-4 4" };
     function ic(k) { return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="' + (k === "play" || k === "next" || k === "prev" ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + IC[k] + '"/></svg>'; }
     var SND = { voice: "Voice", tones: "Tones", off: "Silent" }, KIND = { two: ["One move", "The smallest version. It counts."], one: ["One round", "All five moves"], full: ["Three rounds", "The whole workout"] };
     function css() {
@@ -9800,7 +9867,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       st.textContent = "#gmCoach{position:fixed;inset:0;z-index:9998;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);background:radial-gradient(90% 55% at 50% 34%,#4d5a73 0%,#262d3d 48%,#0f131c 100%);color:#fff;font-family:var(--font-ui,inherit);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));overflow:hidden;-webkit-user-select:none;user-select:none;overscroll-behavior:contain}"
         + "#gmCoach *{box-sizing:border-box}#gmCoach [hidden]{display:none!important}#gmCoach button{font:inherit;color:#fff;box-shadow:none;background:rgba(255,255,255,.13);border:0;border-radius:28px;min-height:52px;min-width:52px;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}#gmCoach button:active{background:rgba(255,255,255,.26)}#gmCoach button:focus-visible{outline:3px solid #fff;outline-offset:2px}"
         + "#gmCoach .co-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}#gmCoach .co-ttl{text-align:center;min-width:0}#gmCoach .co-ttl b{display:block;font-size:20px;font-weight:600;line-height:1.2}#gmCoach .co-ttl span{font-size:15px;color:rgba(255,255,255,.8)}#gmCoach .co-bars{grid-column:1/-1;display:flex;gap:4px;height:5px}#gmCoach .co-bars i{flex:1;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}#gmCoach .co-bars i::after{content:'';display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--p,0));background:#fff}[dir=rtl] #gmCoach .co-bars i::after{transform-origin:100% 50%}"
-        + "#gmCoach .co-st{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}#gmCoach canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}#gmCoach .co-say{position:relative}#gmCoach .co-mus{position:absolute;z-index:2;inset:0 0 108px;box-sizing:border-box;margin:0 auto;max-width:520px;overflow:auto;padding:14px 18px;border-radius:20px;background:#1b2130;color:#fff;text-align:start;font-size:16px;line-height:1.45;touch-action:pan-y}#gmCoach .co-mus>b{font-size:19px}#gmCoach .co-mus p{margin:4px 0 0}#gmCoach .co-mus summary{min-height:44px;display:flex;align-items:center;cursor:pointer}#gmCoach .co-turn,#gmCoach .co-more{position:absolute;z-index:1;top:12px;font-size:15px;padding:0 16px;min-height:48px}#gmCoach .co-turn{inset-inline-end:0}#gmCoach .co-more{inset-inline-start:0}#gmCoach .co-do{background:#fff;color:#141924;font-weight:600}#gmCoach canvas.co-live{position:absolute;inset:0 -14px;width:calc(100% + 28px);height:100%;max-width:none;max-height:none;touch-action:none}#gmCoach .co-place{position:absolute;z-index:1;top:68px;inset-inline-end:0;padding:0 16px;font-size:15px;min-height:48px}#gmCoach .co-note{position:absolute;z-index:1;bottom:0;left:8px;right:8px;margin:auto;width:fit-content;max-width:min(420px,calc(100% - 16px));background:rgba(15,19,28,.86);border-radius:18px;padding:12px 18px;font-size:16px;line-height:1.4;text-align:center}#gmCoach .co-load{position:absolute;max-width:260px;text-align:center;font-size:16px;color:rgba(255,255,255,.8)}"
+        + "#gmCoach .co-st{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab}#gmCoach canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block}#gmCoach .co-say{position:relative}#gmCoach .co-mus{position:absolute;z-index:2;inset:0 0 108px;box-sizing:border-box;margin:0 auto;max-width:520px;overflow:auto;padding:14px 18px;border-radius:20px;background:#1b2130;color:#fff;text-align:start;font-size:16px;line-height:1.45;touch-action:pan-y}#gmCoach .co-mus>b{font-size:19px}#gmCoach .co-mus p{margin:4px 0 0}#gmCoach .co-mus summary{min-height:44px;display:flex;align-items:center;cursor:pointer}#gmCoach .co-turn,#gmCoach .co-more{position:absolute;z-index:1;top:12px;font-size:15px;padding:0 16px;min-height:48px}#gmCoach .co-turn{inset-inline-end:0}#gmCoach .co-more{inset-inline-start:0}#gmCoach .co-do{background:#fff;color:#141924;font-weight:600}#gmCoach canvas.co-live{position:absolute;inset:0 -14px;width:calc(100% + 28px);height:100%;max-width:none;max-height:none;touch-action:none}#gmCoach .co-place{position:absolute;z-index:1;top:68px;inset-inline-end:0;padding:0 16px;font-size:15px;min-height:48px}#gmCoach .co-suit{position:absolute;z-index:1;top:124px;inset-inline-end:0;padding:0 16px;font-size:15px;min-height:48px}#gmCoach .co-place[hidden]+.co-suit{top:68px}#gmCoach .co-find{display:grid;gap:6px;margin-top:12px}#gmCoach .co-find select{min-height:48px;font-size:16px;width:100%;box-sizing:border-box;padding:0 12px;border-radius:14px;border:1px solid #5b6578;background:#141924;color:#fff}#gmCoach .co-note{position:absolute;z-index:1;bottom:0;left:8px;right:8px;margin:auto;width:fit-content;max-width:min(420px,calc(100% - 16px));background:rgba(15,19,28,.86);border-radius:18px;padding:12px 18px;font-size:16px;line-height:1.4;text-align:center}#gmCoach .co-load{position:absolute;max-width:260px;text-align:center;font-size:16px;color:rgba(255,255,255,.8)}"
         + "#gmCoach .co-say{text-align:center;min-height:216px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}#gmCoach .co-cue{font-size:clamp(26px,7.4vw,40px);font-weight:600;line-height:1.15}#gmCoach .co-big{font-size:clamp(68px,21vw,120px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}#gmCoach .co-big small{font-size:22px;font-weight:500;color:rgba(255,255,255,.8);margin-inline-start:8px}#gmCoach .co-tip{font-size:18px;line-height:1.35;color:rgba(255,255,255,.9);min-height:49px;display:flex;align-items:center}"
         + "#gmCoach .co-ph{width:min(260px,62vw);height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden;margin:6px 0}#gmCoach .co-ph i{display:block;height:100%;background:#ff9a4d;transform-origin:0 50%;transform:scaleX(0)}"
         + "#gmCoach .co-ctl{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:12px}#gmCoach .co-ctl button{min-width:60px;min-height:60px;border-radius:50%}#gmCoach .co-ctl .co-main{min-width:84px;min-height:84px;background:#fff;color:#141924}"
@@ -9811,7 +9878,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + "#gmCoach.co-room{background:none}#gmCoach.co-room canvas{visibility:hidden!important}#gmCoach.co-room .co-top,#gmCoach.co-room .co-say{background:rgba(15,19,28,.62);border-radius:24px;padding:8px 12px}#gmCoach.co-room .co-say{min-height:0}#gmCoach.co-room .co-big{font-size:56px}#gmCoach.co-room .co-tip{display:none}#gmCoach.co-room .co-st button:not(.co-do){background:rgba(15,19,28,.72)}#gmCoach.co-room .co-do,#gmCoach.co-room .co-turn{display:none}#gmCoach.co-room .co-place{top:12px}#gmCoach.co-room .co-note{background:rgba(15,19,28,.92)}"
         + "@media (orientation:landscape){#gmCoach canvas.co-live{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}"
         + "@media (orientation:portrait) and (max-width:600px){#gmCoach canvas.co-wide{transform:scale(1.16)}}"
-      + "@media (max-width:379px){#gmCoach .co-turn span,#gmCoach .co-place span{display:none}}"
+      + "@media (max-width:379px){#gmCoach .co-turn span,#gmCoach .co-place span,#gmCoach .co-suit span{display:none}}"
       + "@media (max-height:640px){#gmCoach .co-home .co-st{display:none}#gmCoach .co-say{min-height:0}#gmCoach .co-ctl .co-main{min-width:72px;min-height:72px}}"
       + "@media (min-width:700px) and (orientation:portrait){#gmCoach .co-cue{font-size:44px}#gmCoach .co-big{font-size:140px}#gmCoach .co-tip{font-size:22px}}"
       + "@media (orientation:landscape){#gmCoach{grid-template-columns:1.5fr 1fr;column-gap:24px}#gmCoach .co-top{grid-column:1/-1}#gmCoach .co-st{grid-row:2/4}#gmCoach .co-say{grid-row:2/4;justify-content:center}#gmCoach .co-cue{font-size:clamp(26px,3.4vw,52px)}#gmCoach .co-big{font-size:clamp(64px,10vw,160px)}#gmCoach .co-home{grid-column:1/-1}#gmCoach .co-home .co-st{grid-row:auto}}"
@@ -9834,8 +9901,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var o = document.createElement("div"); o.id = "gmCoach"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Workout"); o.tabIndex = -1; document.body.appendChild(o);
       var back = document.activeElement, P = null, t = 0, evi = 0, run = false, raf = 0, last = 0, view = "a", drag = null, turnAt = 0, lock = null, pushed = false, slow = 0, stage = document.createElement("canvas"), q = function (s) { return o.querySelector(s); }, seen = {}, cv = null, cx = null;
       stage.className = "co-live"; stage.hidden = true; stage.setAttribute("aria-hidden", "true");
+      var suit = !w.pro && !!w.suit, shows = "";   // his muscles drawn on a training suit: clothed and calm, for anyone
       var pro = !!w.pro;   // the professional view: muscles and bones without skin. Off until a person has read what it shows and said yes
-      function keep() { var tu = w.turned; w = G(KEY, {}); if (tu) w.turned = 1; w.pro = pro ? 1 : 0; w.kind = kind; w.snd = snd.mode; w.adj = adj; put(KEY, w); }
+      function keep() { var tu = w.turned; w = G(KEY, {}); if (tu) w.turned = 1; w.pro = pro ? 1 : 0; w.suit = suit ? 1 : 0; w.kind = kind; w.snd = snd.mode; w.adj = adj; put(KEY, w); }
       function awake(on) { try { if (!on) { if (lock) lock.release(); lock = null; } else if (navigator.wakeLock && !lock && !document.hidden) navigator.wakeLock.request("screen").then(function (l) { if (!run) { l.release(); return; } lock = l; l.addEventListener("release", function () { if (lock === l) lock = null; }); }, function () {}); } catch (e) {} }
       function opts() { return { ids: have.length ? SXBody.allowed(have, scr.avoid) : ORDER.filter(function (x) { return (scr.avoid || []).indexOf(x) < 0; }), kase: SXBody.pick(w.n, scr.gentle) }; }
       function planOf(k) { return gmCoachPlan(k, adj, day, opts()); }
@@ -9844,7 +9912,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         run = false; P = null;
         o.innerHTML = '<div class="co-top"><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button><div class="co-ttl"></div><span style="width:52px"></span></div><div class="co-home"><div class="co-st"><canvas aria-hidden="true"></canvas></div><h2>Follow along</h2><p>Stand your phone where you can hear it. The voice tells you what to do. Stop if something hurts. This is general guidance, not medical advice.' + (/iPhone/.test(navigator.userAgent) ? ' No sound? Turn off silent mode.' : '') + '</p>'
           + '<div class="co-pick" role="radiogroup" aria-label="How long">' + Object.keys(KIND).map(function (k) { return '<button type="button" role="radio" data-kind="' + k + '" aria-checked="' + (k === kind) + '"><span>' + KIND[k][0] + '<small>' + KIND[k][1] + '</small></span><span>' + mins(k) + ' min</span></button>'; }).join("") + '</div>'
-          + '<div class="co-seg" role="radiogroup" aria-label="Sound">' + Object.keys(SND).map(function (k) { return '<button type="button" role="radio" data-snd="' + k + '" aria-checked="' + (k === snd.mode) + '">' + ic(k) + SND[k] + '</button>'; }).join("") + '</div>' + (no3d ? "" : '<div class="co-seg co-two" role="radiogroup" aria-label="Who shows the moves">' + [["", "Person"], ["1", "Muscle view"]].map(function (x) { return '<button type="button" role="radio" data-fig="' + x[0] + '" aria-checked="' + (!!x[0] === pro) + '">' + x[1] + '</button>'; }).join("") + '</div>') + '<button type="button" class="co-go" data-co="start">Start</button></div>';
+          + '<div class="co-seg" role="radiogroup" aria-label="Sound">' + Object.keys(SND).map(function (k) { return '<button type="button" role="radio" data-snd="' + k + '" aria-checked="' + (k === snd.mode) + '">' + ic(k) + SND[k] + '</button>'; }).join("") + '</div>' + (no3d ? "" : '<div class="co-seg" role="radiogroup" aria-label="Who shows the moves">' + [["", "Person"], ["suit", "Muscles"], ["1", "Anatomy"]].map(function (x) { return '<button type="button" role="radio" data-fig="' + x[0] + '" aria-checked="' + (x[0] === fig()) + '">' + x[1] + '</button>'; }).join("") + '</div>') + '<button type="button" class="co-go" data-co="start">Start</button></div>';
         cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; cv.after(stage); use(planOf(kind).steps[1].id); bring(planOf(kind).steps[1].id, "squat"); loop();
       }
       // Before the first workout and every 90 days: five plain questions. The answers stay on this device (gm_private_), never synced.
@@ -9874,18 +9942,21 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         h.innerHTML = '<h2>Stop and sit down</h2><p>' + esc(SXBody.STOP.replace("Stop and sit down. ", "")) + '</p>' + call() + '<button type="button" data-co="skipmove">Only a muscle or joint: leave this move out</button><button type="button" data-co="close">End the workout</button>'; o.appendChild(h); var f = h.querySelector("a,button"); if (f) f.focus();
       }
       // Two bodies, one motion. Anyone sees a person; the body without skin is for those who work with bodies, and says so before it shows itself
+      function fig() { return pro ? "1" : suit ? "suit" : ""; }
+      function tell() { o.querySelectorAll("[data-fig]").forEach(function (x) { if (x.getAttribute("role") === "radio") x.setAttribute("aria-checked", String(x.getAttribute("data-fig") === fig())); }); var b = q(".co-suit"); if (b) { b.hidden = pro || !live; b.setAttribute("data-fig", suit ? "" : "suit"); b.innerHTML = ic("suit") + "<span>" + (suit ? "Clothes" : "Muscles") + "</span>"; b.setAttribute("aria-label", suit ? "Clothes: show him as before" : "Muscles: show them on a training suit"); } }
+      function wear(on) { suit = on; if (pro) return body(false); keep(); tell(); var m = q(".co-mus"); if (m) m.remove(); if (view3) { view3.body(on ? "suit" : "person"); view3.calm(); } if (P && !run) paint(); }
       function body(on) {
-        pro = on; layer = "all"; keep(); var n = q(".co-notice"), m = q(".co-mus"); if (n) n.remove(); if (m) m.remove(); o.querySelectorAll("[data-fig]").forEach(function (x) { x.setAttribute("aria-checked", String((x.getAttribute("data-fig") === "1") === on)); });
-        if (view3) { view3.body(on ? "figure" : "person"); view3.calm(); if (live) { var id = live.id; note("One moment\u2026"); getting = "body"; fetch3(id).then(function (m) { if (getting !== "body" || !m || !view3) return; getting = ""; view3.show(m); live = m; note(""); if (P && !run) paint(); }, function () { if (getting !== "body") return; getting = ""; note("It could not be fetched. Try again when you are online.", 5000); if (on) body(false); }); } } o.focus();
+        pro = on; layer = "all"; shows = ""; keep(); var n = q(".co-notice"), m = q(".co-mus"); if (n) n.remove(); if (m) m.remove(); tell();
+        if (view3) { view3.body(on ? "figure" : suit ? "suit" : "person"); view3.calm(); if (live) { var id = live.id; note("One moment\u2026"); getting = "body"; fetch3(id).then(function (m) { if (getting !== "body" || !m || !view3) return; getting = ""; view3.show(m); live = m; note(""); if (P && !run) paint(); }, function () { if (getting !== "body") return; getting = ""; note("It could not be fetched. Try again when you are online.", 5000); if (on) body(false); }); } } o.focus();
       }
       function notice() {
         if (run) go(false); var h = document.createElement("div"); h.className = "co-hurt co-notice"; h.setAttribute("role", "alertdialog"); h.setAttribute("aria-label", "Shows the body without skin");
-        h.innerHTML = '<h2>Shows the body without skin</h2><p>Muscles, tendons and bones, as in an anatomy book. Made for medical and sports professionals. Some people find it unsettling, and it is not for children.</p><button type="button" class="co-go" data-co="ordinary">Keep the person</button><button type="button" data-co="prof">Show the muscle view</button>'; o.appendChild(h); h.querySelector("button").focus();
+        h.innerHTML = '<h2>Shows the body without skin</h2><p>Muscles, tendons and bones, as in an anatomy book. Made for medical and sports professionals. Some people find it unsettling, and it is not for children. To see which muscles work, choose Muscles: the same person, in a training suit.</p><button type="button" class="co-go" data-co="ordinary">Keep the person</button><button type="button" data-co="prof">Show the anatomy</button>'; o.appendChild(h); h.querySelector("button").focus();
       }
       function start() {
         snd.wake(); snd.say(only ? MV[only].name + "." : "Get ready."); /* said inside the tap: an iPhone lets the voice speak later only then */ keep(); P = only ? gmCoachDemo(only) : planOf(kind); if (!P) return; began = Date.now(); gone = {}; t = 0; evi = 0; seen = {}; view = "a";
         o.innerHTML = '<div class="co-top"><button type="button" data-co="close" aria-label="Close">' + ic("x") + '</button><div class="co-ttl"><b></b><span></span></div><button type="button" data-co="snd"></button><div class="co-bars" aria-hidden="true">' + P.steps.filter(function (s) { return s.k === "work"; }).map(function () { return "<i></i>"; }).join("") + '</div></div>'
-          + '<div class="co-st"><canvas role="img"></canvas><span class="co-load" hidden>Getting the picture\u2026</span><button type="button" class="co-turn" data-co="turn">' + ic("turn") + '<span></span></button><button type="button" class="co-place" data-co="place" aria-label="Place him in my room" hidden>' + ic("cube") + '<span>In my room</span></button><span class="co-note" role="status" hidden></span>' + (only ? '<button type="button" class="co-more co-do" data-co="do">Do it with me</button>' : "") + '<button type="button" class="co-more" data-co="more" hidden>+15 s rest</button><button type="button" class="co-more" data-co="hurt" hidden>It hurts</button></div>'
+          + '<div class="co-st"><canvas role="img"></canvas><span class="co-load" hidden>Getting the picture\u2026</span><button type="button" class="co-turn" data-co="turn">' + ic("turn") + '<span></span></button><button type="button" class="co-place" data-co="place" aria-label="Place him in my room" hidden>' + ic("cube") + '<span>In my room</span></button><button type="button" class="co-suit" data-fig="suit" hidden></button><span class="co-note" role="status" hidden></span>' + (only ? '<button type="button" class="co-more co-do" data-co="do">Do it with me</button>' : "") + '<button type="button" class="co-more" data-co="more" hidden>+15 s rest</button><button type="button" class="co-more" data-co="hurt" hidden>It hurts</button></div>'
           + '<div class="co-say"><div class="co-cue"></div><div class="co-big"></div><div class="co-ph" aria-hidden="true"><i></i></div><div class="co-tip"></div><div class="co-ctl"><button type="button" data-co="prev" aria-label="Back to the start of this move">' + ic("prev") + '</button><button type="button" class="co-main" data-co="pause"></button><button type="button" data-co="next" aria-label="Skip to the next">' + ic("next") + '</button></div><div class="sr-only" role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div></div>';
         cv = q("canvas"); cx = cv.getContext ? cv.getContext("2d") : null; live = null; getting = ""; stage.hidden = true; cv.after(stage); sndBtn(); if (only) { t = P.steps[1].at + 0.01; while (evi < P.events.length && P.events[evi].t < t) evi++; } go(true); o.focus(); if (in3d) { in3d = false; room(); }
         // A remote, a mirror or a home hub may do these, and only these: starting and the safety ticks stay with the person (shared/things.js)
@@ -9922,18 +9993,18 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       // ── The athlete himself: a live 3D figure, worked out afresh for every frame the screen shows. The pictures stand in only where 3D cannot run ──
       var view3 = null, live = null, inRoom = null, putDown = false, no3d = driven || !SXImmersive.can3D(), getting = "", two = {}, spread = 0, held = 0, orbit = 0, hinted = false, layer = "all";
       function note(t, ms) { var n = q(".co-note"); if (n) { n.textContent = t || ""; n.hidden = !t; clearTimeout(note.off); if (ms) note.off = setTimeout(note, ms); } }
-      function buttons() { var A = P && gmCoachAt(P, t), b = q(".co-place"); if (b) { b.hidden = !(A && SXImmersive.canPlace(A.id)); b.querySelector("span").textContent = inRoom ? "Move him" : "In my room"; b.setAttribute("aria-label", inRoom ? "Put him somewhere else" : "Place him in my room"); } }
+      function buttons() { var A = P && gmCoachAt(P, t), b = q(".co-place"); if (b) { b.hidden = !(A && SXImmersive.canPlace(A.id)); b.querySelector("span").textContent = inRoom ? "Move him" : "In my room"; b.setAttribute("aria-label", inRoom ? "Put him somewhere else" : "Place him in my room"); } tell(); }
       function plain() { no3d = true; live = null; getting = ""; held = 0; if (view3) { try { view3.end(); } catch (e) {} } view3 = null; stage.hidden = true; if (cv) cv.style.visibility = ""; if (P) { seen.step = undefined; paint(); } }
       // Bring a move on to the stage; the next one is made ready while this one plays, so there is no wait between them
       function bring(id, next) {
         if (no3d || !cv) return; if (live && live.id === id) { if (next && next !== id) fetch3(next).catch(function () {}); return; } if (getting === id) return; getting = id; if (!live) stage.style.opacity = 0;
         fetch3(id).then(function (m) {
-          if (getting !== id || !view3 || !m || !o.isConnected) return; getting = ""; view3.show(m); live = m; orbit = 0; stage.hidden = false; cv.style.visibility = "hidden"; Object.keys(shots).forEach(free); var ld = q(".co-load"); if (ld) ld.hidden = true;
+          if (getting !== id || !view3 || !m || !o.isConnected) return; getting = ""; view3.show(m); live = m; tell(); orbit = 0; stage.hidden = false; cv.style.visibility = "hidden"; Object.keys(shots).forEach(free); var ld = q(".co-load"); if (ld) ld.hidden = true;
           if (figure(P ? gmCoachAt(P, t) : { id: id, u: 0, k: "home" }) && !still) { stage.style.transition = "none"; stage.style.opacity = 0; void stage.offsetWidth; stage.style.transition = "opacity .35s"; } stage.style.opacity = 1;
           if (P && !hinted && !w.turned) { hinted = true; note("Drag to turn him", 4500); } if (next && next !== id) fetch3(next).catch(function () {});
         }, function () { if (getting === id || !live) plain(); });
       }
-      function fetch3(id) { return SXImmersive.stage(stage, tier).then(function (v) { if (!v) throw new Error("no 3D"); if (no3d || !o.isConnected) { v.end(); throw new Error("closed"); } view3 = v; v.body(pro ? "figure" : "person"); return v.load(id, SXImmersive.MODELS[id] + ".glb"); }); }
+      function fetch3(id) { return SXImmersive.stage(stage, tier).then(function (v) { if (!v) throw new Error("no 3D"); if (no3d || !o.isConnected) { v.end(); throw new Error("closed"); } view3 = v; v.body(pro ? "figure" : suit ? "suit" : "person"); return v.load(id, SXImmersive.MODELS[id] + ".glb"); }); }
       function figure(A) {
         if (live && view3) {
           if (live.id !== A.id) return true;   // the move before stays in view until the next one is ready
@@ -10012,7 +10083,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       o.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return; var hv = b.getAttribute("data-have"), as = b.getAttribute("data-ask");
         if (hv || as) { var on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", on); if (hv) { have = have.filter(function (x) { return x !== hv; }); if (on) have.push(hv); today(); } else q('[data-co="asked"]').textContent = q('[data-ask][aria-checked="true"]') ? "Continue" : "None of these"; return; }
-        if (b.hasAttribute("data-fig")) { if (b.getAttribute("data-fig") === "1") { if (!pro) notice(); } else if (pro) body(false); return; } if (b.hasAttribute("data-layer")) { view3.layer(b.getAttribute("data-layer")); b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); layer = b.getAttribute("data-layer"); if (P) paint(); return; }
+        if (b.hasAttribute("data-fig")) { var fg = b.getAttribute("data-fig"); if (fg === "1") { if (!pro) notice(); } else wear(fg === "suit"); return; } if (b.hasAttribute("data-layer")) { view3.layer(b.getAttribute("data-layer")); b.parentNode.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); layer = b.getAttribute("data-layer"); shows = ""; var fs = q("[data-find]"); if (fs) fs.value = ""; if (P) paint(); return; }
         var a = b.getAttribute("data-co"), k = b.getAttribute("data-kind"), s = b.getAttribute("data-snd"), f = b.getAttribute("data-feel");
         if (k) { kind = k; keep(); o.querySelectorAll("[data-kind]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); use(planOf(kind).steps[1].id); bring(planOf(kind).steps[1].id); return; }
         if (s) { snd.mode = s; keep(); o.querySelectorAll("[data-snd]").forEach(function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); }); snd.wake(); if (s === "voice") snd.say("I will tell you what to do."); else if (s === "tones") snd.play("up", 1.2); return; }
@@ -10028,8 +10099,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         var box = q(".co-mus"), st = q(".co-say"), h = null, r; if (!live || !view3.touch || !st) return false; r = stage.getBoundingClientRect(); try { h = view3.touch((ev.clientX - r.left) / r.width, (ev.clientY - r.top) / r.height); } catch (e) { return false; }
         if (!h || h.kind !== "muscle" || (box && box.getAttribute("data-m") === h.id)) { if (box) box.remove(); view3.calm(); if (!run) paint(); return false; }
         if (run) go(false); if (!box) { box = document.createElement("div"); box.className = "co-mus"; box.setAttribute("role", "status"); st.appendChild(box); } box.setAttribute("data-m", h.id); box.innerHTML = window.gmMuscleHTML(h);
-        var dt = box.querySelector("details"); if (dt) dt.insertAdjacentHTML("beforeend", pro ? '<div class="co-seg" role="radiogroup" aria-label="How deep">' + [["all", "Surface"], ["deep", "Deep"], ["bone", "Bones"]].map(function (x) { return '<button type="button" role="radio" data-layer="' + x[0] + '" aria-checked="' + (x[0] === layer) + '">' + x[1] + '</button>'; }).join("") + '</div><button type="button" data-co="ordinary">Back to the person</button>' : '<button type="button" data-co="notice">Muscle view</button>'); paint(); return true;
+        var dt = box.querySelector("details"); if (dt) dt.insertAdjacentHTML("beforeend", pro ? '<div class="co-seg" role="radiogroup" aria-label="How deep">' + [["all", "Surface"], ["deep", "Deep"], ["bone", "Bones"]].map(function (x) { return '<button type="button" role="radio" data-layer="' + x[0] + '" aria-checked="' + (x[0] === layer) + '">' + x[1] + '</button>'; }).join("") + '</div><label class="co-find">Show the muscles of<select data-find><option value="">every nerve</option><option value="only"' + (shows === "only" ? " selected" : "") + '>this muscle alone</option>' + (function (N) { var g = function (t, l) { return '<optgroup label="' + t + '">' + l.map(function (x) { return '<option' + (shows === x.k ? " selected" : "") + ' value="' + esc(x.k) + '">' + esc(x.k) + " (" + x.ids.length + ")</option>"; }).join("") + "</optgroup>"; }; return g("Nerve", N.nerves) + g("Root", N.roots); })(gmNerveMap(view3.muscles())) + '</select></label><p>Nerve supply from standard textbooks; not yet reviewed by a clinician here.</p><button type="button" data-co="ordinary">Back to the person</button>' : '<button type="button" data-co="notice">Anatomy, for professionals</button>'); paint(); return true;
       }
+      o.addEventListener("change", function (e) {
+        if (!e.target.matches("[data-find]") || !live) return; shows = e.target.value; var box = q(".co-mus"), N = gmNerveMap(view3.muscles()), hit = N.nerves.concat(N.roots).filter(function (x) { return x.k === shows; })[0];
+        view3.only(shows === "only" && box ? [box.getAttribute("data-m")] : hit ? hit.ids : []); paint();
+      });
       o.addEventListener("pointerdown", function (e) { if (!P || !e.target.closest(".co-st") || e.target.closest("button,.co-mus")) return; two[e.pointerId] = [e.clientX, e.clientY]; if (Object.keys(two).length > 1) { drag = null; spread = 0; return; } var b = view === "b" ? 1 : 0; drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, from: b, at: b, id: e.pointerId }; try { e.target.setPointerCapture(e.pointerId); } catch (x) {} });
       o.addEventListener("pointermove", function (e) {
         if (!two[e.pointerId]) return; two[e.pointerId] = [e.clientX, e.clientY]; var ks = Object.keys(two);
@@ -10107,7 +10182,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div style="font-size:12.5px;line-height:1.75;margin-top:8px">'
       + '<div class="info" style="margin-bottom:8px">' + esc(g.what) + '</div>'
       + (g.viz || "")
-      + (g.id === "breathing" ? '<button type="button" class="btn btn-p" style="margin:8px 0" onclick="gmBreathe()">Start breathing</button> <button type="button" class="btn" style="margin:8px 0" data-gm="gmRest">Rest and sounds</button>' : "")
+      + (g.id === "breathing" ? '<button type="button" class="btn btn-p" style="margin:8px 0" data-onclick="gmBreathe()">Start breathing</button> <button type="button" class="btn" style="margin:8px 0" data-gm="gmRest">Rest and sounds</button>' : "")
       + (g.id === "strength" ? '<button type="button" class="btn btn-p" style="margin:8px 0" data-gm="gmCoach">Start workout</button>' : "");
     function stepHTML(s, fig) {
       var m = /^([^—:]{2,60}?)\s*(?:—|:)\s+(.+)$/.exec(s);
@@ -10123,7 +10198,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div class="gs-list gs-cards">' + g.ex.map(function (x) {
           return '<div class="gs gs-card">'
             + '<div class="gs-fig"><div class="gm-stage" data-mv="' + esc(x.fig) + '">' + gmFigure(x.fig) + '</div>'
-            + (gmWatchAllowed() && TEMPO[x.fig] ? '<button type="button" class="gm-watch" aria-haspopup="dialog" data-fig="' + esc(x.fig) + '" onclick="gmWatch(this)">\u25b6 Watch</button>' : '') + (SXImmersive.MODELS[x.fig] ? '<button type="button" class="gm-room" data-gm="gmInYourRoom" data-arg="' + esc(x.fig) + '">In your room</button>' : '') + '</div>'
+            + (gmWatchAllowed() && TEMPO[x.fig] ? '<button type="button" class="gm-watch" aria-haspopup="dialog" data-fig="' + esc(x.fig) + '" data-onclick="gmWatch(this)">\u25b6 Watch</button>' : '') + (SXImmersive.MODELS[x.fig] ? '<button type="button" class="gm-room" data-gm="gmInYourRoom" data-arg="' + esc(x.fig) + '">In your room</button>' : '') + '</div>'
             + '<div class="gs-body gs-v">'
             + '<div class="gs-head"><span class="gs-num">' + x.n + '</span><span class="gs-name">' + esc(x.name) + '</span>'
             + '<span class="gs-dose">' + esc(x.dose) + '</span></div>'
@@ -10144,7 +10219,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function guidesHTML() {
     var h = '<div class="section active">';
     h += heroHTML(GUIDES.length, "how-tos", "Plain steps for every instruction in the map", "");
-    h += '<input placeholder="Search: breathing, password…" aria-label="Search guides" oninput="gmGuideFilter(this.value)" '
+    h += '<input placeholder="Search: breathing, password…" aria-label="Search guides" data-oninput="gmGuideFilter(this.value)" '
       + 'style="width:100%;min-height:44px;margin:0 0 10px;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--ink)">';
     h += '<div class="cat-t">Guides — how to actually do it</div>';
     h += howHTML('Every instruction in the map, explained in plain steps with a visual where it helps — so you act now instead of researching. No internet needed.');
@@ -10285,7 +10360,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         var span = document.createElement("span");
         span.className = "gm-term"; span.setAttribute("tabindex", "0"); span.setAttribute("role", "button");
         span.setAttribute("title", "What is this? Tap for a plain explanation");
-        span.setAttribute("onclick", "event.stopPropagation();gmHelp(" + term.i + ",this)");
+        span.setAttribute("data-onclick", "event.stopPropagation();gmHelp(" + term.i + ",this)");
         span.textContent = mid.nodeValue;
         var q = document.createElement("sup"); q.className = "gm-q"; q.textContent = "?";
         span.appendChild(q);
@@ -10303,7 +10378,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var e = GLOSSARY[i]; if (!e) return;
     var pop = document.createElement("div"); pop.className = "gm-pop";
     var h = "<b>" + esc(e.t) + "</b><br>" + esc(e.d);
-    if (e.g) h += '<br><button class="btn btn-s" style="margin-top:6px" onclick="gmFullGuide(\'' + e.g + "',this)\">Show full how-to →</button>";
+    if (e.g) h += '<br><button class="btn btn-s" style="margin-top:6px" data-onclick="gmFullGuide(\'' + e.g + "',this)\">Show full how-to →</button>";
     pop.innerHTML = h;
     el.parentNode.insertBefore(pop, el.nextSibling);
   };
@@ -10419,7 +10494,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var h = '<div class="section active gm-ask">';
     h += '<div class="cat-t">Ask</div>';
     h += '<div class="info" id="askPromise">Your own AI answers; nothing leaves your machines.</div>';
-    h += '<textarea id="askQ" oninput="gmAskPick(this.value)" onkeydown="if((event.ctrlKey||event.metaKey)&&event.key===\'Enter\'){event.preventDefault();gmAsk();}" placeholder="Ask anything about your money, plans or safety" aria-label="Your question" class="gm-ask-q"></textarea>';
+    h += '<textarea id="askQ" data-oninput="gmAskPick(this.value)" data-onkeydown="gmAskKey(event)" placeholder="Ask anything about your money, plans or safety" aria-label="Your question" class="gm-ask-q"></textarea>';
     h += '<div class="gm-ask-row"><div id="askWhoLine">Answering as <b id="askWho">' + esc(askName(askAgent)) + '</b> · <button class="gm-link" style="min-height:44px;padding:0 4px" data-gm="gmAskChange">change</button></div>'
       + '<button id="askBtn" class="sx-b-fill" data-gm="gmAsk">Send</button></div>';
     h += askStartersHTML();
@@ -10531,7 +10606,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var rest = all.filter(function (a) { return ASK_TOP.indexOf(a.k) < 0; });
     var pick = function (a) {
       var cl = askAgent === a.k ? "gm-ask-pick on" : "gm-ask-pick";
-      return '<button type="button" class="' + cl + '" data-k="' + a.k + '" aria-pressed="' + (askAgent === a.k) + '" style="display:block;width:100%;text-align:left;min-height:44px;margin:2px 0;padding:0 12px;border:0;border-radius:12px;background:' + (askAgent === a.k ? 'var(--sx-sel-bg)' : 'transparent') + ';color:' + (askAgent === a.k ? 'var(--text)' : 'inherit') + ';font:inherit;font-size:14px;cursor:pointer" onclick="gmAskSet(\'' + a.k + '\');gmClose()">' + esc(a.n) + '</button>';
+      return '<button type="button" class="' + cl + '" data-k="' + a.k + '" aria-pressed="' + (askAgent === a.k) + '" style="display:block;width:100%;text-align:left;min-height:44px;margin:2px 0;padding:0 12px;border:0;border-radius:12px;background:' + (askAgent === a.k ? 'var(--sx-sel-bg)' : 'transparent') + ';color:' + (askAgent === a.k ? 'var(--text)' : 'inherit') + ';font:inherit;font-size:14px;cursor:pointer" data-onclick="gmAskSet(\'' + a.k + '\');gmClose()">' + esc(a.n) + '</button>';
     };
     h += top.map(pick).join("");
     // A folded advisor that is already chosen opens the fold, so the choice is always in sight.
@@ -10761,7 +10836,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function atelierHTML() {
     var cur = gmMat(), h = '<div class="gm-atelier"><div class="gm-at-h">Atelier <span>the material your estate is finished in</span></div><div class="gm-at-row" role="radiogroup" aria-label="Material">';
     MATERIALS.forEach(function (m) {
-      h += '<button class="gm-at' + (m[0] === cur ? " on" : "") + '" role="radio" aria-checked="' + (m[0] === cur) + '" onclick="gmSetMat(\'' + m[0] + '\')"><span class="sw sw-' + m[0] + '" aria-hidden="true"></span>' + m[1] + '</button>';
+      h += '<button class="gm-at' + (m[0] === cur ? " on" : "") + '" role="radio" aria-checked="' + (m[0] === cur) + '" data-onclick="gmSetMat(\'' + m[0] + '\')"><span class="sw sw-' + m[0] + '" aria-hidden="true"></span>' + m[1] + '</button>';
     });
     return h + '</div></div>';
   }
@@ -10822,7 +10897,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-gm="gmExportNow">Save an encrypted backup first</button>'
       // A guarded switch (owner, 2026-11-13, after fighter-jet switch guards and Lamborghini's red flip cover): the cover lifts
       // first, then the switch shows; the typed confirmation still follows. Impossible to press by accident.
-      + '<div class="gm-guard"><button type="button" class="gm-guard-cover" aria-expanded="false" onclick="gmGuardLift(this)">'
+      + '<div class="gm-guard"><button type="button" class="gm-guard-cover" aria-expanded="false" data-onclick="gmGuardLift(this)">'
       + '<span class="gm-guard-hinge" aria-hidden="true"></span>Lift the cover to erase</button>'
       + '<button class="btn-sm gm-erase" style="background:transparent;color:var(--red);border:1px solid var(--red)" data-gm="gmEraseAsk" hidden>Erase all data on this device</button></div></div>', false)
       .replace('<details class="road-col"', '<details class="road-col gm-danger"');
@@ -10989,7 +11064,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "#gmNoteFab{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;right:16px;bottom:calc(112px + env(safe-area-inset-bottom));border-radius:16px!important;box-sizing:border-box;border:1px solid rgba(255,255,255,.22)!important;background:linear-gradient(135deg,rgba(66,133,244,.30),rgba(155,114,203,.26),rgba(217,101,112,.22))!important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);color:#fff!important;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.22)!important;font-size:0!important;transition:transform .25s cubic-bezier(.2,0,0,1),opacity .2s ease;animation:sx-hue 22s ease-in-out infinite alternate}"
       + "#gmNoteFab svg{width:24px;height:24px}"
       + "#gmNoteFab:active{transform:scale(.94)}"
-      + "#sections .afp[onclick]{min-height:44px;align-items:center}"   // the Map's rows are tapped, so they are a finger tall
+      + "#sections .afp[data-onclick]{min-height:44px;align-items:center}"   // the Map's rows are tapped, so they are a finger tall
       + "mark.gm-hot{background:transparent;color:inherit;font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}"
       + ".gm-found{outline:3px solid #4285f4!important;outline-offset:4px;border-radius:8px}"
       + "#gmNoteFab.gm-fab-under{visibility:hidden}"
@@ -11002,6 +11077,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "#gmNoteEditor.gm-ne-kb{padding-bottom:8px}.gm-ne-page{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}.gm-ne-gap{flex:1}"
       + "#gmNoteMic[hidden]{display:none}.gm-ne-ic,.gm-ne-tool.gm-ne-ic{flex:0 0 48px;width:48px;height:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:24px;background:var(--cardAlt);color:var(--text);cursor:pointer}.gm-ne-ic svg{width:22px;height:22px}.gm-ne-ic:focus-visible{outline:2px solid var(--gold);outline-offset:2px}"
       + ".gm-ne-pop{flex:0 0 auto;display:flex;flex-wrap:wrap;gap:8px;padding:10px 0}.gm-ne-row{flex:1 1 45%;min-height:48px;border:0;border-radius:14px;background:var(--cardAlt);color:var(--text);font:inherit;font-size:16px;cursor:pointer}.gm-ne-del{color:var(--red)}.gm-ne-soft{background:none;color:var(--muted)}.gm-ne-say{flex:1 1 100%;margin:0 4px;font-size:16px;line-height:1.45}"
+      + ".gm-ocr-ask{position:fixed;inset:0;z-index:100000;display:grid;place-items:end center;background:rgba(0,0,0,.5);padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom))}.gm-ocr-ask>div{width:min(560px,100%);max-height:80vh;overflow:auto;background:var(--card);color:var(--text);border-radius:24px;padding:20px}.gm-ocr-ask p{margin:0 0 14px;font-size:18px}.gm-ocr-l{display:flex;flex-wrap:wrap;gap:8px}.gm-ocr-ask button{min-height:48px;padding:0 16px;border:0;border-radius:24px;background:var(--cardAlt);color:var(--text);font:inherit;font-size:16px;cursor:pointer}.gm-ocr-ask .gm-ocr-no{margin-top:12px;background:none;color:var(--muted)}"
       + ".gm-ne-help{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:8px 0 0;scrollbar-width:none}.gm-ne-word{flex:0 0 auto;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--cardAlt);color:var(--text);font:inherit;font-size:16px;cursor:pointer;white-space:nowrap}.gm-ne-slip{background:rgba(66,133,244,.16)}.gm-ne-slip s{color:var(--muted);margin-inline-end:4px}"
       + ".gm-ne-dot{width:48px;height:48px;border-radius:50%;border:1px solid var(--border);background:var(--card);cursor:pointer}.gm-ne-dot[aria-pressed=true]{outline:3px solid #4285f4;outline-offset:2px}"
       + "html body .gm-nc1{--nc:#e8a33d}html body .gm-nc2{--nc:#e5647a}html body .gm-nc3{--nc:#4a90e2}html body .gm-nc4{--nc:#2fa37c}html body .gm-nc5{--nc:#9268d6}#gmNoteEditor:is(.gm-nc1,.gm-nc2,.gm-nc3,.gm-nc4,.gm-nc5){background:color-mix(in srgb,var(--nc) 11%,var(--bg))}html body :is(.gm-ne-dot,.gm-nb-card):is(.gm-nc1,.gm-nc2,.gm-nc3,.gm-nc4,.gm-nc5){background:color-mix(in srgb,var(--nc) 16%,var(--card))!important}"
@@ -11093,13 +11169,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var main = NAV_MAIN.map(function (n) { return n[0]; }), inMore = main.indexOf(curTab) < 0;
     var h = '<nav id="gmNav" class="sx-lens" aria-label="Main">';
     NAV_MAIN.forEach(function (n) {
-      h += '<button class="' + (curTab === n[0] && !_navMore ? "on" : "") + '" onclick="gmNavGo(\'' + n[0] + '\')"' + (curTab === n[0] ? ' aria-current="page"' : "") + '><b aria-hidden="true">' + n[1] + '</b>' + n[2] + '</button>';
+      h += '<button class="' + (curTab === n[0] && !_navMore ? "on" : "") + '" data-onclick="gmNavGo(\'' + n[0] + '\')"' + (curTab === n[0] ? ' aria-current="page"' : "") + '><b aria-hidden="true">' + n[1] + '</b>' + n[2] + '</button>';
     });
     h += '<button class="' + (_navMore || inMore ? "on" : "") + '" data-gm="gmNavMore" aria-expanded="' + _navMore + '"><b aria-hidden="true">' + navIco('<path d="M4 7h16M4 12h16M4 17h16"/>') + '</b>More</button></nav>';
-    var sh = '<div id="gmMoreSheet" class="' + (_navMore ? "on" : "") + '" role="dialog" aria-modal="true" aria-label="More" onclick="if(event.target===this)gmNavMore(false)"><div class="sh sx-lens" role="menu">';
+    var sh = '<div id="gmMoreSheet" class="' + (_navMore ? "on" : "") + '" role="dialog" aria-modal="true" aria-label="More" data-onself="gmNavMore(false)"><div class="sh sx-lens" role="menu">';
     // Search first (owner 2026-12-10, "do the More sheet the same way"): any screen or action by name, from the one Find
     // engine (gmFind), so nothing here keeps its own index. While a search is typed the doors step aside for the answers.
-    sh += '<div class="gm-more-search"><input id="gmMoreFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search screens and actions" aria-label="Search screens and actions" oninput="gmMoreFind(this.value)"></div><div id="gmMoreHits" hidden></div>';
+    sh += '<div class="gm-more-search"><input id="gmMoreFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search screens and actions" aria-label="Search screens and actions" data-oninput="gmMoreFind(this.value)"></div><div id="gmMoreHits" hidden></div>';
     // The vital few first, ordered by risk (Shield, then what is due, then what runs your life); everything else folded.
     // Start simple (owner, 2026-11-14: "terrified to start", "too heavy"): three doors until the person asks for everything.
     var SIMPLE = G("gm_simple", true) !== false;
@@ -11140,7 +11216,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
     function tile(t, isNew) {
       var ic = window.gmIcon(t[0], 20), why = wakeNote(t[0]);
-      return '<button role="menuitem" data-tab="' + t[0] + '" class="' + (curTab === t[0] ? "on" : "") + '" onclick="gmNavGo(\'' + t[0] + '\')">'
+      return '<button role="menuitem" data-tab="' + t[0] + '" class="' + (curTab === t[0] ? "on" : "") + '" data-onclick="gmNavGo(\'' + t[0] + '\')">'
         + (ic ? '<span class="gi" aria-hidden="true">' + ic + '</span>' : '') + t[1] + (isNew ? '<span class="gm-new">new</span>' : '')
         + (why ? '<span class="gm-new">' + why + '</span>' : '') + '</button>';
     }
@@ -11171,7 +11247,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var rest = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && mine.indexOf(t[0]) < 0 && fits(t) && !isOff(t); });
     var gone = TABS.filter(function (t) { return main.indexOf(t[0]) < 0 && fits(t) && isOff(t); });
     // the way back from "everything" is the first thing here, not the last of nineteen doors (2026-12-26: the owner was in it, overwhelmed, without knowing)
-    if (G("gm_simple", true) === false) sh += '<div class="gm-back-simple" style="grid-column:1/-1"><button role="menuitem" class="gm-show-all" style="width:100%" onclick="gmSimple(true)">Back to simple</button></div>';
+    if (G("gm_simple", true) === false) sh += '<div class="gm-back-simple" style="grid-column:1/-1"><button role="menuitem" class="gm-show-all" style="width:100%" data-onclick="gmSimple(true)">Back to simple</button></div>';
     sh += '<div class="gm-more-h">For you</div>';
     mine.forEach(function (id) {
       TABS.forEach(function (t) {
@@ -11184,7 +11260,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + (personal ? '<button type="button" class="gm-arr" aria-pressed="' + _lmArrange + '" data-gm="gmArrange">' + (_lmArrange ? "Tap a screen to pin or hide it \u00b7 Done" : "Pin or hide") + '</button>' : "");
     function keep() { if (personal) S_("gm_more_order", { w: lmWeek(), s: lmSig(), f: mine, o: (G("gm_more_order", {}) || {}).o || [] }); }
     if (SIMPLE) {
-      sh += '<button role="menuitem" class="gm-show-all" onclick="gmSimple(false)">Show everything (' + rest.length + ' more)</button>' + tools + '</div></div>';
+      sh += '<button role="menuitem" class="gm-show-all" data-onclick="gmSimple(false)">Show everything (' + rest.length + ' more)</button>' + tools + '</div></div>';
       keep();
     } else {
       var restOpen = G("gm_more_all", true) !== false || rest.some(function (t) { return t[0] === curTab; });   // open: one tap each (2026-12-10)
@@ -11222,7 +11298,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (personal) S_("gm_more_order", { w: wk, s: lmSig(), f: mine, o: known ? known : active.map(function (t) { return t[0]; }) });
       else if (!known) S_("gm_more_order", { w: wk, o: active.map(function (t) { return t[0]; }) });
       resting.sort(function (a, b) { var ua = useOf(a), ub = useOf(b); return ua.l < ub.l ? 1 : ua.l > ub.l ? -1 : 0; });
-      sh += '<details class="gm-more-all"' + (restOpen ? ' open data-drawn="1"' : "") + ' ontoggle="gmMoreAll(this.open,this)"><summary>Everything else (' + rest.length + ')</summary>';
+      sh += '<details class="gm-more-all"' + (restOpen ? ' open data-drawn="1"' : "") + ' data-ontoggle="gmMoreAll(this.open,this)"><summary>Everything else (' + rest.length + ')</summary>';
       // Grouped by life area, each under a short plain heading; inside a group the doors keep their order of use.
       var grouped = {};
       MORE_GROUPS.forEach(function (g) {
@@ -11401,7 +11477,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       h += '<div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800;margin-bottom:7px">Also today (tap)</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
       rest.forEach(function (r) {
         var on = done.indexOf(r[0].id) >= 0;
-        h += '<button class="gm-tap gm-also' + (on ? " on" : "") + '" aria-pressed="' + on + '" onclick="tgHabit(' + r[1] + ')"><span class="gm-also-t" aria-hidden="true">' + (on ? "\u2713" : "") + '</span>' + esc(r[0].icon + " " + r[0].name) + '</button>';
+        h += '<button class="gm-tap gm-also' + (on ? " on" : "") + '" aria-pressed="' + on + '" data-onclick="tgHabit(' + r[1] + ')"><span class="gm-also-t" aria-hidden="true">' + (on ? "\u2713" : "") + '</span>' + esc(r[0].icon + " " + r[0].name) + '</button>';
       });
       h += '</div>';
     }
@@ -11430,8 +11506,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     due.forEach(function (r) {
       var open = _calmOpen === r.id;
       h += '<div style="display:flex;align-items:center;gap:8px;margin:7px 0"><div style="flex:1;font-size:12.5px;color:var(--text)">⏱ <b>' + esc(r.name) + '</b> <span style="color:var(--muted)">· ' + r.mins + ' min</span></div>'
-        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmCalmOpen(\'' + r.id + '\')">' + (open ? "Hide" : "Open") + '</button>'
-        + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmRitualDone(\'' + r.id + '\')">Done</button></div>';
+        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmCalmOpen(\'' + r.id + '\')">' + (open ? "Hide" : "Open") + '</button>'
+        + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-onclick="gmRitualDone(\'' + r.id + '\')">Done</button></div>';
       if (open) {
         h += '<div style="font-size:12px;line-height:1.7;margin:0 0 8px 4px;color:var(--text)">' + (r.id === "sunday" ? scqaHTML() : "");
         r.steps.forEach(function (s) { h += '<span style="color:var(--green)">▸</span> ' + esc(s) + "<br>"; });
@@ -11536,10 +11612,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var more = dueNowHTML() + (inRecovery() ? "" : driftHTML() + resHTML()) + msTodayHTML() + insightHTML() + estateHTML();
     var open = G("gm_more_today", false) === true;
     return '<div class="section active">' + greetHTML() + gmThoughtHTML() + gmNextFactHTML() + (phone() ? vitalsHTML() : "") + interruptHTML() + undoBar() + (window.gmStillWorthLine ? gmStillWorthLine() : "") + checkinHTML() + setupStripHTML() + (window.gmAwayHTML ? gmAwayHTML() : "") + (window.gmMonthAARHTML ? gmMonthAARHTML() : "") + todayFocusHTML() + (window.gmAskOneHTML ? gmAskOneHTML() : "") + (window.gmComingUpHTML ? gmComingUpHTML() : "") + (window.gmUsTodayHTML ? gmUsTodayHTML() : "") + winsHTML() + (window.gmWhatIfHTML ? gmWhatIfHTML() : "")
-      + (more.replace(/<[^>]*>/g, "").trim() ? '<details class="road-col gm-more-today"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)">'
+      + (more.replace(/<[^>]*>/g, "").trim() ? '<details class="road-col gm-more-today"' + (open ? " open" : "") + ' data-ontoggle="gmMoreToday(this.open)">'
         + '<summary style="cursor:pointer;font-weight:800;font-size:13px">More today <span style="font-weight:500;color:var(--muted);font-size:12px">\u00b7 what is due, your week, calendar, estate</span></summary>'
         + '<div style="margin-top:10px">' + more + '</div></details>' : "")
-      + '<div style="text-align:center;margin:6px 0 4px"><span style="font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline" onclick="gmCalm(false)">Show everything (all tabs, all cards)</span></div></div>';
+      + '<div style="text-align:center;margin:6px 0 4px"><span style="font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline" data-onclick="gmCalm(false)">Show everything (all tabs, all cards)</span></div></div>';
   }
   /* ── Unsaved days, said honestly on Today (queue experience-v3, fix 1): the age of the last backup belongs on the
      screen a person opens every day, not only inside Ops. Real data only: example numbers are nobody's to lose. Amber,
@@ -11567,7 +11643,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function tdExampleLine() {
     return '<div id="gmExBan" style="background:var(--amberBg);border:1px solid var(--amber);border-radius:10px;padding:10px 12px;margin-bottom:10px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap">'
       + '<div style="flex:1 1 200px;font-size:13px;color:var(--text);line-height:1.5"><b>Example numbers for now.</b> Enter yours in two minutes.</div>'
-      + '<button type="button" class="btn-sm" style="background:var(--navy);color:var(--gold);font-weight:800;white-space:nowrap" onclick="editProfile()">Enter my details</button></div>';
+      + '<button type="button" class="btn-sm" style="background:var(--navy);color:var(--gold);font-weight:800;white-space:nowrap" data-onclick="editProfile()">Enter my details</button></div>';
   }
   function tdFold(box) {
     var d3 = box.querySelector(".gm-d3"); if (!d3) return;
@@ -11628,7 +11704,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     else if (!document.getElementById("gmCalmBack") && document.getElementById("dash")) {
       var b = document.createElement("div"); b.id = "gmCalmBack";
       b.style.cssText = "text-align:center;margin:8px 0;font-size:12px";
-      b.innerHTML = '<span style="color:var(--muted);cursor:pointer;text-decoration:underline" onclick="gmCalm(true)">Back to Calm mode (one screen)</span>';
+      b.innerHTML = '<span style="color:var(--muted);cursor:pointer;text-decoration:underline" data-onclick="gmCalm(true)">Back to Calm mode (one screen)</span>';
       var sec = document.getElementById("sections"); if (sec) sec.parentNode.insertBefore(b, sec);
     }
     if (on) { var bk = document.getElementById("gmCalmBack"); if (bk) bk.remove(); }
@@ -11751,7 +11827,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:8px">Quarter saved</div><div style="font-size:12.5px;line-height:1.6;color:var(--text)">'
           + (picks.length ? gmN(picks.length, "goal") + " set. Update progress once a month with one tap per result (Today \u2192 Due now, or the OKRs tab)." : "Wheel saved; your goals stay as they were.")
           + '<br><br>Make it a system: put the whole rhythm in your calendar once (quarterly, monthly, weekly).</div>'
-          + '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn-sm" style="flex:1;background:var(--gold);color:#0d1f35;font-weight:800;padding:10px" onclick="gmCalendar();gmClose()">Add to my calendar</button>'
+          + '<div style="display:flex;gap:8px;margin-top:12px"><button class="btn-sm" style="flex:1;background:var(--gold);color:#0d1f35;font-weight:800;padding:10px" data-onclick="gmCalendar();gmClose()">Add to my calendar</button>'
           + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--muted);padding:10px" data-gm="gmClose">Close</button></div>');
       });
     }
@@ -11766,9 +11842,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div style="font-weight:800;font-size:13.5px;color:var(--text)">' + (due ? "\u23f1 Quarterly check-in is due" : "\u2713 Quarterly check-in done for " + qKeyNow()) + '</div>'
       + (due ? '<div style="font-size:12px;color:var(--muted);line-height:1.55;margin:5px 0 9px">About 5 minutes, all taps: grade last quarter, rate the 8 areas of life, pick up to 3 goals from your lowest scores.</div>' : '<div style="height:8px"></div>')
       + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + (due ? '<button class="btn-sm" style="background:var(--gold);color:#0d1f35;font-weight:800" data-gm="gmQuarter">Start</button>' : '')
-      + (n && tab === "okr" ? '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmQuarter({gradeOnly:true})">Update progress (taps)</button>' : '')
-      + (due ? '' : '<a href="#" class="gm-inl" style="font-size:12.5px" onclick="gmQuarter();return false">Redo</a>')
-      + '<a href="#" class="gm-inl" style="font-size:14px;color:var(--text);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px" onclick="gmCalendar(\'rhythm\');return false">Add to calendar</a></div></div>';
+      + (n && tab === "okr" ? '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmQuarter({gradeOnly:true})">Update progress (taps)</button>' : '')
+      + (due ? '' : '<a href="#" class="gm-inl" style="font-size:12.5px" data-onclick="gmQuarter();return false">Redo</a>')
+      + '<a href="#" class="gm-inl" style="font-size:14px;color:var(--text);text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px" data-onclick="gmCalendar(\'rhythm\');return false">Add to calendar</a></div></div>';
   }
 
   /* -- 2. The rhythm in your calendar: one .ics, recurring, with what to do written in each event -- */
@@ -11996,16 +12072,16 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var h = '<div class="info gm-bip">'
       + '<div style="font-weight:800;font-size:13px">Build in public \u00b7 this week\'s episode</div>'
       + '<label class="f-label" for="gmBipTopic">This week\'s topic</label>'
-      + '<input id="gmBipTopic" type="text" value="' + esc(w.topic || bipDefaultTopic()) + '" placeholder="What I built or learned this week" onchange="gmBipTopic(this.value)">'
+      + '<input id="gmBipTopic" type="text" value="' + esc(w.topic || bipDefaultTopic()) + '" placeholder="What I built or learned this week" data-onchange="gmBipTopic(this.value)">'
       + '<div style="margin-top:6px">';
     BIP_STEPS.forEach(function (s, i) {
       h += '<label style="display:flex;gap:8px;align-items:center;padding:5px 0;cursor:pointer">'
-        + '<input type="checkbox" data-bip="' + i + '"' + (w.steps[i] ? ' checked' : '') + ' onchange="gmBipStep(' + i + ',this.checked)">'
+        + '<input type="checkbox" data-bip="' + i + '"' + (w.steps[i] ? ' checked' : '') + ' data-onchange="gmBipStep(' + i + ',this.checked)">'
         + '<span>' + esc(s) + '</span></label>';
     });
     return h + '</div>'
       + '<label class="f-label" for="gmBipLink">Episode link</label>'
-      + '<input id="gmBipLink" type="text" value="' + esc(w.link) + '" placeholder="Paste the link once it is posted" onchange="gmBipLink(this.value)"> '
+      + '<input id="gmBipLink" type="text" value="' + esc(w.link) + '" placeholder="Paste the link once it is posted" data-onchange="gmBipLink(this.value)"> '
       + '<div style="margin-top:8px;font-weight:700">' + n + ' episode' + (n === 1 ? "" : "s") + ' published</div> '
       + '<div style="margin-top:8px"><button class="btn-sm" type="button" data-gm="gmCalendar" data-arg="bip">Add to calendar</button></div>'
       + '</div>';
@@ -12165,10 +12241,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div style="font-size:12px;letter-spacing:.4px;color:var(--muted);margin-top:2px">' + esc(dlSource(e)) + '</div>';
     if (move && late) {
       h += '<div style="font-size:12px;color:var(--amber);margin-top:5px">Late. Pick a new date or let it go.</div>'
-        + '<input type="date" value="' + esc(e.date) + '" aria-label="Move ' + esc(e.name) + '" onchange="gmDeadlineMove(\'' + e.uid + '\',this.value)" style="margin-top:5px;max-width:170px">';
+        + '<input type="date" value="' + esc(e.date) + '" aria-label="Move ' + esc(e.name) + '" data-onchange="gmDeadlineMove(\'' + e.uid + '\',this.value)" style="margin-top:5px;max-width:170px">';
     }
     h += '</div>';
-    if (act) h += '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);white-space:nowrap" onclick="' + act + '">Done</button>';
+    if (act) h += '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text);white-space:nowrap" data-onclick="' + act + '">Done</button>';
     return h + '</div>';
   }
   function deadlinesHTML() {
@@ -12341,8 +12417,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var r = inRecovery();
     if (r) return '<div class="info" style="border:1.5px solid var(--amber)">Recovery mode is <b>on</b> until ' + esc(r.until.slice(0, 10)) + '. <button class="btn-sm" style="background:var(--gold);color:#0d1f35;margin-left:6px" data-gm="gmRecoveryOff">End it now</button></div>';
     return '<div class="info">A bad week (illness, a crisis at work)? Pause the rituals instead of abandoning the app. Only the daily three stay.</div>'
-      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmRecoveryAsk(7)">Pause 7 days\u2026</button>'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmRecoveryAsk(14)">Pause 14 days\u2026</button></div>' + satOpsHTML();
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmRecoveryAsk(7)">Pause 7 days\u2026</button>'
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmRecoveryAsk(14)">Pause 14 days\u2026</button></div>' + satOpsHTML();
   }
 
   /* -- 6. Kids: add a child right here (name + date of birth); the plan appears at once -- */
@@ -12371,6 +12447,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     [17, ["One career-exposure day (shadow someone, visit a workplace)", "Show them the family budget once and answer every question", "Annual health check, including how they are really doing"]],
     [99, ["Plan how the education fund will be drawn down", "Teach them to run this dashboard for themselves", "Agree how you will support them for the next two years"]]
   ];
+  window.gmKidTickKey = function (enc) { var k; try { k = decodeURIComponent(enc); } catch (e) { return; } window.gmKidTick(k); };
+  window.gmJudgeOpen = function (on) { window._gmJudge = !!on; };
+  window.gmOdSyncShow = function () { window.gmOdSync().then(renderAll); };
+  window.gmAskKey = function (e) { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); window.gmAsk(); } };
   window.gmKidTick = function (key) { var d = G("gm_kid_done", {}); if (d[key]) delete d[key]; else d[key] = ymd(); S_("gm_kid_done", d); renderAll(); };
   function kidFund(ka) {
     if (ka >= 18) return "";
@@ -12492,7 +12572,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var three = "", all = list.every(function (t, i) { return !!done[k.name + "|" + q + "|" + i]; });
     list.forEach(function (t, i) {
       var key = k.name + "|" + q + "|" + i, on = !!done[key];
-      three += '<div role="button" tabindex="0" onclick="gmKidTick(decodeURIComponent(\'' + encodeURIComponent(key).replace(/'/g, "%27") + '\'))" style="display:flex;gap:9px;align-items:flex-start;cursor:pointer;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5">'
+      three += '<div role="button" tabindex="0" data-onclick="gmKidTickKey(\'' + encodeURIComponent(key).replace(/'/g, "%27") + '\')" style="display:flex;gap:9px;align-items:flex-start;cursor:pointer;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5">'
         + '<span class="gm-tap gm-chk' + (on ? " on" : "") + '" style="min-width:26px;min-height:26px;border-radius:8px;font-size:12px">' + (on ? "✓" : "") + '</span><span' + (on ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(t) + '</span></div>';
     });
     return h + window.gmFold.done("kid:" + k.name + ":" + q, all, "This quarter: all done", three) + kidFund(ka) + '</div>';
@@ -12906,7 +12986,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   /* ---- view ---- */
   function fld(label, path, val, unit, help) {
     return '<label style="display:block;margin:6px 0;font-size:12px;color:var(--text)">' + esc(label) + (unit ? ' <span style="color:var(--muted)">(' + unit + ')</span>' : '')
-      + '<input inputmode="decimal" value="' + esc(val === undefined ? "" : val) + '" onchange="gmCarSet(\'' + path + '\',this.value)" style="display:block;width:100%;margin-top:3px;padding:8px;border-radius:9px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);font-size:13px">'
+      + '<input inputmode="decimal" value="' + esc(val === undefined ? "" : val) + '" data-onchange="gmCarSet(\'' + path + '\',this.value)" style="display:block;width:100%;margin-top:3px;padding:8px;border-radius:9px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);font-size:13px">'
       + (help ? '<span style="font-size:12px;color:var(--muted)">' + help + '</span>' : '') + '</label>';
   }
   function box(inner, accent, cls) { return '<div' + (cls ? ' class="' + cls + '"' : '') + ' style="background:var(--card);border:1px solid ' + (accent || "var(--border)") + ';border-radius:14px;padding:12px;margin:10px 0">' + inner + '</div>'; }
@@ -12917,8 +12997,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function offerHTML(o, i, c) {
     var p = offerPay(o, c), v = carVerdict(o, c), cw = curWealth(c);
     var IN = carIN(), vt = v.st === "reject" ? ["Reject", "var(--red)", "fails: " + v.fail.join("; ")] : v.st === "unknown" ? ["Not decidable yet", "var(--amber)", "find out: " + v.unk.join("; ")] : ["Passes every must-have", "var(--green)", "good-to-have score " + v.score + "/100"];
-    var h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><input value="' + esc(o.name || "") + '" onchange="gmCarOffer(' + i + ',\'name\',this.value)" style="flex:1;font-weight:800;font-size:14px;padding:6px;border-radius:8px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text)">'
-      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmCarDel(' + i + ')" aria-label="Remove">✕</button></div>'
+    var h = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><input value="' + esc(o.name || "") + '" data-onchange="gmCarOffer(' + i + ',\'name\',this.value)" style="flex:1;font-weight:800;font-size:14px;padding:6px;border-radius:8px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text)">'
+      + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmCarDel(' + i + ')" aria-label="Remove">✕</button></div>'
       + '<div style="margin:8px 0;padding:8px;border-radius:10px;border:1px solid ' + vt[1] + '"><b style="color:' + vt[1] + '">' + vt[0] + '</b><div style="font-size:12px;color:var(--text);margin-top:2px">' + esc(vt[2]) + '</div></div>';
     var inMoney = IN ? "rupees" : "your money";
     if (p.ctc) {
@@ -12942,31 +13022,31 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
           + offFld(i, "Extra living costs there each month (schools, travel, help)", "lliving", o.lliving, "") + offFld(i, "Allowances paid each month (tickets, transport)", "lallow", o.lallow, "")
         : IN ? offFld(i, "Annual CTC", "ctc", o.ctc, gmCurSign()) + offFld(i, "Variable share of CTC", "varPct", o.varPct, "%") + offFld(i, "Basic as share of fixed (drives PF, gratuity)", "basicPct", o.basicPct || 40, "%")
           : offFld(i, "What would reach you each month, after tax", "take", o.take || "", gmCurSign()) + offFld(i, "What this job would cost you each month (travel, rent, care)", "lliving", o.lliving, gmCurSign()))
-      + '<label style="display:block;font-size:12px;margin:6px 0;color:var(--text)">Where this could lead<input value="' + esc(o.nextRole || "") + '" onchange="gmCarOffer(' + i + ',\'nextRole\',this.value)" style="display:block;width:100%;margin-top:3px;padding:8px;border-radius:9px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text)"></label>'
+      + '<label style="display:block;font-size:12px;margin:6px 0;color:var(--text)">Where this could lead<input value="' + esc(o.nextRole || "") + '" data-onchange="gmCarOffer(' + i + ',\'nextRole\',this.value)" style="display:block;width:100%;margin-top:3px;padding:8px;border-radius:9px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text)"></label>'
       + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">'
       + (IN ? tog(i, "mode", o.mode === "fee", "Paid as a professional fee", "fee", "salary") + tog(i, "p44", o.p44, "44ADA (only after a CA confirms)") : "") + tog(i, "contract", o.contract, "Contract role")
       + (IN ? tog(i, "pf", o.pf, "PF inside CTC") + tog(i, "grat", o.grat, "Gratuity inside CTC") : "") + tog(i, "health", o.health, "Health cover included") + '</div></details>';
     h += '<div style="margin-top:8px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Must-haves (tap to set)</div>';
     gates().forEach(function (g) {
       var s = gateState(o, c, g[0]), t = CAR_ST[s], auto = g[2] === "auto";
-      h += '<div ' + (auto ? '' : 'role="button" tabindex="0" onclick="gmCarGate(' + i + ',\'' + g[0] + '\')" ') + 'style="display:flex;gap:9px;align-items:center;margin:5px 0;font-size:12.5px;color:var(--text);' + (auto ? '' : 'cursor:pointer') + '">'
+      h += '<div ' + (auto ? '' : 'role="button" tabindex="0" data-onclick="gmCarGate(' + i + ',\'' + g[0] + '\')" ') + 'style="display:flex;gap:9px;align-items:center;margin:5px 0;font-size:12.5px;color:var(--text);' + (auto ? '' : 'cursor:pointer') + '">'
         + '<span class="gm-gate" style="color:' + t[1] + '">' + t[0] + '</span><span>' + esc(g[1]) + (auto ? ' <span style="color:var(--muted)">· auto</span>' : '') + '</span></div>';
     });
     h += '<div style="margin-top:8px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);font-weight:800">Good-to-haves (1 poor … 5 great)</div>';
     goods().forEach(function (g) {
       var cur = (o.scores || {})[g[0]] || 0, b = "";
-      for (var n = 1; n <= 5; n++) b += '<span class="ws-tap gm-key' + (cur === n ? " on" : "") + '" role="button" tabindex="0" aria-pressed="' + (cur === n) + '" onclick="gmCarScore(' + i + ',\'' + g[0] + '\',' + n + ')">' + n + '</span>';
+      for (var n = 1; n <= 5; n++) b += '<span class="ws-tap gm-key' + (cur === n ? " on" : "") + '" role="button" tabindex="0" aria-pressed="' + (cur === n) + '" data-onclick="gmCarScore(' + i + ',\'' + g[0] + '\',' + n + ')">' + n + '</span>';
       h += '<div style="margin:6px 0;font-size:12.5px;color:var(--text)">' + esc(g[1]) + ' <span style="color:var(--muted)">×' + g[2] + '</span><div class="ws-taps gm-scale">' + b + '</div></div>';
     });
     return box(h, vt[1]);
   }
   function offFld(i, label, k, v, unit) {
     return '<label style="display:block;margin:6px 0;font-size:12px;color:var(--text)">' + esc(label) + (unit ? ' <span style="color:var(--muted)">(' + unit + ')</span>' : '') + '<input inputmode="decimal" value="' + esc(v === undefined ? "" : v)
-      + '" onchange="gmCarOffer(' + i + ',\'' + k + '\',+this.value||0)" style="display:block;width:100%;margin-top:3px;padding:8px;border-radius:9px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);font-size:13px"></label>';
+      + '" data-onchange="gmCarOffer(' + i + ',\'' + k + '\',+this.value||0)" style="display:block;width:100%;margin-top:3px;padding:8px;border-radius:9px;border:1px solid var(--border);background:var(--cardAlt);color:var(--text);font-size:13px"></label>';
   }
   function tog(i, k, on, label, yes, no) {
     var val = yes ? (on ? "'" + no + "'" : "'" + yes + "'") : (on ? "false" : "true");
-    return '<span role="button" tabindex="0" class="gm-tap' + (on ? " on" : "") + '" style="min-height:32px;padding:0 10px;font-size:12px;font-weight:700" onclick="gmCarOffer(' + i + ',\'' + k + '\',' + val + ')">' + (on ? "✓ " : "") + esc(label) + '</span>';
+    return '<span role="button" tabindex="0" class="gm-tap' + (on ? " on" : "") + '" style="min-height:32px;padding:0 10px;font-size:12px;font-weight:700" data-onclick="gmCarOffer(' + i + ',\'' + k + '\',' + val + ')">' + (on ? "✓ " : "") + esc(label) + '</span>';
   }
 
 
@@ -13070,7 +13150,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function packItemHTML(x, open) {
     var it = x.it, t = packTicks(it), steps = it.steps.map(function (s, i) {
       return '<div class="gs" style="display:flex;gap:10px;align-items:flex-start;margin:6px 0">'
-        + '<button type="button" class="hab-chk" aria-pressed="' + (t[i] ? "true" : "false") + '" aria-label="' + esc(s) + '" onclick="gmPackTick(\'' + it.id + '\',' + i + ')">' + (t[i] ? "✓" : "") + '</button>'
+        + '<button type="button" class="hab-chk" aria-pressed="' + (t[i] ? "true" : "false") + '" aria-label="' + esc(s) + '" data-onclick="gmPackTick(\'' + it.id + '\',' + i + ')">' + (t[i] ? "✓" : "") + '</button>'
         + '<div class="gs-v" style="' + (t[i] ? "opacity:.6;text-decoration:line-through" : "") + '">' + esc(s) + '</div></div>';
     }).join("");
     var dueTxt = it.due ? new Date(it.due + "T00:00:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "";
@@ -13118,7 +13198,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   function proofRow(c, p) {
     var on = !!c.gaps[p[0]];
-    return '<div role="button" tabindex="0" aria-pressed="' + on + '" onclick="gmCarGap(\'' + p[0] + '\')" style="display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer;font-size:13.5px;color:var(--text);line-height:1.4"><span class="gm-tap gm-chk' + (on ? " on" : "") + '" style="flex:none;min-width:26px;min-height:26px;border-radius:8px;font-size:12px">' + (on ? "✓" : "") + '</span><span>' + esc(p[1]) + '</span></div>';
+    return '<div role="button" tabindex="0" aria-pressed="' + on + '" data-onclick="gmCarGap(\'' + p[0] + '\')" style="display:flex;gap:9px;align-items:center;min-height:44px;cursor:pointer;font-size:13.5px;color:var(--text);line-height:1.4"><span class="gm-tap gm-chk' + (on ? " on" : "") + '" style="flex:none;min-width:26px;min-height:26px;border-radius:8px;font-size:12px">' + (on ? "✓" : "") + '</span><span>' + esc(p[1]) + '</span></div>';
   }
   function stepBox(label, title, body) {
     return '<div style="margin:8px 0;padding:8px 10px;border-radius:10px;background:var(--cardAlt)"><div style="font-size:12px;color:var(--muted)">' + label + '</div>'
@@ -13144,8 +13224,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div style="font-size:12px;color:var(--muted);margin-top:4px">Ready when:</div>' + path[1].proof.map(function (p) { return proofRow(c, p); }).join(""))
       + stepBox(path[2].step, path[2].title, '<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12.5px;color:var(--muted)">Ready when…</summary>' + path[2].proof.map(function (p) { return proofRow(c, p); }).join("") + '</details>');
     if (w.at >= 3) h += '<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:12.5px;color:var(--muted)">Your own target and date (optional)</summary>'
-      + '<label style="font-size:12px;color:var(--text)">Target, in your words<input maxlength="120" value="' + esc(w.aim) + '" onchange="gmCarAim(\'aim\',this.value)" style="' + CAR_IN_STYLE + '"></label>'
-      + '<label style="font-size:12px;color:var(--text)">By when<input type="date" value="' + esc(w.by) + '" onchange="gmCarAim(\'by\',this.value)" style="' + CAR_IN_STYLE + '"></label></details>'
+      + '<label style="font-size:12px;color:var(--text)">Target, in your words<input maxlength="120" value="' + esc(w.aim) + '" data-onchange="gmCarAim(\'aim\',this.value)" style="' + CAR_IN_STYLE + '"></label>'
+      + '<label style="font-size:12px;color:var(--text)">By when<input type="date" value="' + esc(w.by) + '" data-onchange="gmCarAim(\'by\',this.value)" style="' + CAR_IN_STYLE + '"></label></details>'
       + quietBtn("gmCarAgain", "Change my answers");
     return h;
   }
@@ -13267,7 +13347,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var steps = planItems(c), rows = "";
     steps.forEach(function (p) {
       var over = p.due && !p.done && p.due < today;
-      rows += '<div style="display:flex;gap:9px;align-items:flex-start;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5"><button type="button" class="gm-tap gm-chk' + (p.done ? " on" : "") + '" aria-pressed="' + (p.done ? "true" : "false") + '" aria-label="' + esc((p.done ? "Mark not done: " : "Mark done: ") + p.t) + '" style="min-width:26px;min-height:26px;border-radius:8px;font-size:12px;padding:0" onclick="gmCarDone(\'' + p.id + '\')">' + (p.done ? "✓" : "") + '</button>'
+      rows += '<div style="display:flex;gap:9px;align-items:flex-start;margin:6px 0;font-size:12.5px;color:var(--text);line-height:1.5"><button type="button" class="gm-tap gm-chk' + (p.done ? " on" : "") + '" aria-pressed="' + (p.done ? "true" : "false") + '" aria-label="' + esc((p.done ? "Mark not done: " : "Mark done: ") + p.t) + '" style="min-width:26px;min-height:26px;border-radius:8px;font-size:12px;padding:0" data-onclick="gmCarDone(\'' + p.id + '\')">' + (p.done ? "✓" : "") + '</button>'
         + '<span' + (p.done ? ' style="text-decoration:line-through;opacity:.7"' : '') + '>' + esc(p.t) + (p.due ? ' <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late, " : "by ") + gmShortDay(p.due) + '</span>' : '') + '</span></div>';
     });
     pl += window.gmFold.done("car-plan", steps.length > 0 && steps.every(function (p) { return p.done; }), "The plan for a move: done", rows);
@@ -13292,8 +13372,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return due.map(function (p) {
       var over = p.due < new Date();
       return '<div style="display:flex;align-items:center;gap:8px;margin:7px 0"><div style="flex:1;font-size:12.5px;color:var(--text)">\u{1F4BC} <b>' + esc(p.t) + '</b> <span style="color:' + (over ? "var(--amber)" : "var(--muted)") + '">· ' + (over ? "late " : "by ") + gmShortDay(p.due) + '</span></div>'
-        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="goTab(\'career\')">Open</button>'
-        + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" onclick="gmCarDone(\'' + p.id + '\')">Done</button></div>';
+        + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="goTab(\'career\')">Open</button>'
+        + '<button class="btn-sm" style="background:var(--gold);color:#0d1f35" data-onclick="gmCarDone(\'' + p.id + '\')">Done</button></div>';
     }).join("");
   }
 
@@ -13814,7 +13894,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     gmSheet('<div class="sx-sheet-t">Our promise to you</div><ul class="gm-promise" style="list-style:none;margin:0 0 16px;padding:0">'
       + ["It works with no internet.", "It works if our website closes for good.", "Your data stays on your devices and your own machine.", "No account, no tracking, and nothing about you is sold.", "You can take everything away in one tap."].map(function (x) {
         return '<li style="display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--sx-hair);font-size:17px;line-height:1.4"><span aria-hidden="true" style="color:var(--green)">\u2713</span><span>' + x + '</span></li>'; }).join("")
-      + '</ul><button type="button" class="sx-b-fill" style="width:100%;min-height:48px" onclick="gmClose();gmExportNow()">Export everything</button>', { label: "Our promise to you" });
+      + '</ul><button type="button" class="sx-b-fill" style="width:100%;min-height:48px" data-onclick="gmClose();gmExportNow()">Export everything</button>', { label: "Our promise to you" });
   };
   window.gmToggleSmart = function () { S_("gm_smart_off", !G("gm_smart_off", false)); gmMenu(); };
   // The rings explain themselves on a tap: what each one measures, where it stands, and the one place to go next.
@@ -13828,7 +13908,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var low = d.slice().sort(function (a, b) { return a.p - b.p; })[0];
     var h = '<div class="gm-rings-info" role="region" aria-label="What the rings mean">' + d.map(function (r) {
       var m = meaning[r.n] || [r.n, "", "today"];
-      return '<button type="button" class="gm-ri-row' + (low && r.n === low.n && r.p < 100 ? " gm-ri-next" : "") + '" onclick="goTab(\'' + m[2] + '\')">'
+      return '<button type="button" class="gm-ri-row' + (low && r.n === low.n && r.p < 100 ? " gm-ri-next" : "") + '" data-onclick="goTab(\'' + m[2] + '\')">'
         + '<i class="gm-ri-dot gm-ri-' + esc(r.k) + '" aria-hidden="true"></i><span><b>' + esc(m[0]) + ' · ' + (r.p >= 100 ? "closed" : r.p + "%") + '</b><small>' + esc(m[1]) + '</small></span>'
         + (low && r.n === low.n && r.p < 100 ? '<em>Next</em>' : '') + '</button>';
     }).join("") + '</div>';
@@ -13883,7 +13963,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }
     var rd = JSON.stringify([{ n: "Today", p: Math.round(n / 3 * 100), k: "sunrise" }, { n: "Stack", p: stp, k: "emerald" }, { n: "Shield", p: shp, k: "peacock" }]);
     return welcomeBackHTML() + '<div class="gm-greet" data-sx-sky data-sx-cap=".08"><svg class="gm-ring gm-rings" width="68" height="68" viewBox="0 0 68 68" role="button" tabindex="0" data-rings=\'' + rd + '\''
-      + ' data-gm="gmRingsInfo" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();gmRingsInfo()}" aria-label="'
+      + ' data-gm="gmRingsInfo" data-onpress="gmRingsInfo()" aria-label="'
       + n + ' of 3 done today; Stack ' + stp + '%; Shield ' + shp + '%. Show what the rings mean">'
       // The fallback drawing wears the same natural palettes as the lit rings (shared/rings.js): sunrise, emerald, peacock.
       + '<defs><linearGradient id="gmRgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2475a"/><stop offset=".5" stop-color="#f59e3b"/><stop offset="1" stop-color="#fbc94a"/></linearGradient>'
@@ -14005,7 +14085,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   function mineBtn(key, val, label, on) {
     return '<button type="button" data-v="' + val + '" aria-pressed="' + (on ? "true" : "false") + '"'
-      + (on ? ' class="on"' : "") + ' onclick="gmMineChoose(\'' + key + '\',\'' + val + '\')">' + label + "</button>";
+      + (on ? ' class="on"' : "") + ' data-onclick="gmMineChoose(\'' + key + '\',\'' + val + '\')">' + label + "</button>";
   }
   function mineQHTML(key, label, yn) {
     var f = mineFacts(), b = "", hint = "";
@@ -15267,10 +15347,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // Calm (owner 2026-12-10, "do the header and menu the same way"): every row is a line icon and a plain title, one tap;
     // a short value (when a copy was saved) sits on the right; no explanations in the sheet.
     function row(icon, title, val, act, cls) {
-      return '<button type="button" class="sx-row' + (cls ? " " + cls : "") + '" onclick="' + act + '">' + icon + '<div><b>' + title + '</b></div>' + (val ? '<span class="sx-val">' + val + '</span>' : "") + go + '</button>';
+      return '<button type="button" class="sx-row' + (cls ? " " + cls : "") + '" data-onclick="' + act + '">' + icon + '<div><b>' + title + '</b></div>' + (val ? '<span class="sx-val">' + val + '</span>' : "") + go + '</button>';
     }
     function sw(title, on, act) {
-      return '<button type="button" class="sx-row" role="switch" aria-checked="' + on + '" onclick="' + act + '"><div><b>' + title + '</b></div><span class="sx-val">' + (on ? "On" : "Off") + '</span></button>';
+      return '<button type="button" class="sx-row" role="switch" aria-checked="' + on + '" data-onclick="' + act + '"><div><b>' + title + '</b></div><span class="sx-val">' + (on ? "On" : "Off") + '</span></button>';
     }
     // Placed by how often it is needed (owner 2026-12-02: "we don't save a copy every day"): the backup takes a tile only
     // when one is due (never saved, or the last one is 30 days old), and otherwise sits in a quiet row that says when.
@@ -15282,9 +15362,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     // each under a quiet heading, rows split by a hairline, a chevron where a row leads somewhere.
     gmSheet('<div class="sx-sheet-t">Menu</div>'
       + '<div class="sx-tiles">'
-      + (bkDue ? '<button type="button" class="sx-tile sx-tile-due" onclick="gmClose();gmExportNow()">' + SXI.save + 'Back up<small>' + bkAge + '</small></button>'
-               : '<button type="button" class="sx-tile" onclick="gmClose();gmFindOpen()">' + SXI.find + 'Find<small>anything</small></button>')
-      + '<button type="button" class="sx-tile" onclick="gmClose();toggleTheme()">' + SXI.theme + (dark ? "Light" : "Dark") + '<small>theme</small></button>'
+      + (bkDue ? '<button type="button" class="sx-tile sx-tile-due" data-onclick="gmClose();gmExportNow()">' + SXI.save + 'Back up<small>' + bkAge + '</small></button>'
+               : '<button type="button" class="sx-tile" data-onclick="gmClose();gmFindOpen()">' + SXI.find + 'Find<small>anything</small></button>')
+      + '<button type="button" class="sx-tile" data-onclick="gmClose();toggleTheme()">' + SXI.theme + (dark ? "Light" : "Dark") + '<small>theme</small></button>'
       + '<button type="button" class="sx-tile" data-gm="gmGo" data-arg="hub.html">' + SXI.apps + 'All apps<small>SecuRAX</small></button>'
       + '</div>'
       // You: what is used most, first
@@ -15468,7 +15548,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     a.download = "life-os-daily-" + ymd() + ".csv";
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    gmToast("Saved: one row per day for the last year.");
+    gmTouch("Readable copy saved (Excel)", "your Downloads");
+    gmToast("Saved: one row per day for the last year. Anyone who gets the file can read it.");
   };
 
   /* ── 9b. Inbox: every note becomes a decision, every finding an action ─────────
@@ -15480,7 +15561,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function ibSave(a) { S_("gm_inbox", a); }
   function ibDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return ymd(d); }
   function ibId() { return "ib" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-  // An id goes into onclick="…('ID')" and id="…" attributes, where escaping HTML is not enough: keep only safe characters, so an imported
+  // An id goes into data-onclick="…('ID')" and id="…" attributes, where escaping HTML is not enough: keep only safe characters, so an imported
   // or synced item with a crafted id can never run code (doc 87).
   function ibSafe(id) { return String(id == null ? "" : id).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80); }
   window.gmInboxAdd = function (text, kind, extra) {
@@ -15506,6 +15587,54 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (typeof gmToast === "function") gmToast("Captured. Decide it below when you are ready.");
       renderAll();
     }
+  };
+  // Voice capture (queue voice-first): one tap on the mic drops one spoken line into the Inbox as text to decide, never acted on.
+  // It stays on the device where the browser can; where it cannot, one plain line comes before the browser's speech service is
+  // used, and that choice is remembered in gm_mic_ok. Typing is untouched, and no API means no mic button at all.
+  var _micAsk = false;
+  function ibMicWord(s) { try { return window.gmT ? window.gmT(s) : s; } catch (e) { return s; } }
+  var _micOn = null, _micFar = false, _micDied = null;
+  function ibMicSay(s) { var n = document.getElementById("ibMicNote"); if (n) n.textContent = s ? ibMicWord(s) : ""; }
+  function ibMicLit(on) { var b = document.querySelector(".ibcap .gm-mic"); if (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("title", ibMicWord(on ? "Listening. Tap to stop" : "Speak")); } }
+  var MIC_FAR = "Voice goes to your browser's speech service. Tap the mic again to allow it.";
+  // Listening on the device itself: only where it is known to be built in. In a browser made from Chrome's parts without that service, touching it (or asking whether it is there)
+  // ends the whole page (seen 2026-12-29); so there, and on a device where a page once ended this way (gm_mic_try left behind), the browser's own service is offered instead.
+  function ibMicNear(rec) {
+    if (!("processLocally" in rec)) return false;
+    var u = navigator.userAgentData, b = u && u.brands; if (u && !(b || []).some(function (x) { return x.brand === "Google Chrome"; })) return false;
+    if (_micDied === null) _micDied = G("gm_mic_try", false) === true;   // read once each time the app opens: a mark from now is only this try
+    return !_micDied;
+  }
+  function ibMicStart(rec, code, local) {
+    if (!local && G("gm_mic_ok", false) !== true) {
+      if (!_micAsk) { _micAsk = true; ibMicSay(MIC_FAR); return; }
+      S_("gm_mic_ok", true);
+    }
+    _micAsk = false; rec.lang = code; rec.interimResults = false; if (local) rec.processLocally = true;
+    var heard = false, why = "";
+    rec.onresult = function (ev) {
+      var res = ev && ev.results && (ev.results[ev.resultIndex == null ? 0 : ev.resultIndex] || ev.results[0]); if (!res || res.isFinal === false) return;
+      var txt = String((res[0] && res[0].transcript) || "").trim(); if (!txt) return;
+      heard = true; var k = document.getElementById("ibKind");
+      window.gmInboxAdd(txt, k ? k.value : "action", { from: "voice" });
+    };
+    rec.onerror = function (ev) {
+      var c = (ev && ev.error) || "";
+      if (local && (c === "language-not-supported" || c === "service-not-allowed")) { _micFar = true; if (G("gm_mic_ok", false) !== true) _micAsk = true; why = G("gm_mic_ok", false) === true ? "This device cannot listen in this language by itself. Tap the mic again." : MIC_FAR; return; }
+      why = c === "not-allowed" || c === "service-not-allowed" ? "The microphone is blocked for this page. Allow it in the browser's settings, or type instead."
+        : c === "language-not-supported" ? "This browser cannot listen in this language yet. Type instead."
+        : c === "network" ? "The browser's speech service did not answer. Try again, or type instead." : c === "aborted" ? "" : "Nothing was heard. Tap the mic and try again.";
+    };
+    rec.onend = function () { _micOn = null; ibMicLit(false); ibMicSay(heard ? "" : why); };
+    if (local) { S_("gm_mic_try", true); setTimeout(function () { S_("gm_mic_try", false); }, 1500); }   // still here after a moment: it is safe on this device
+    try { rec.start(); } catch (e) { ibMicSay("The microphone did not start. Type instead."); return; }
+    _micOn = rec; ibMicLit(true); ibMicSay("");
+  }
+  window.gmInboxMic = function () {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec; if (!SR) return;
+    if (_micOn) { try { _micOn.stop(); } catch (e) { /* it had already ended */ } return; }
+    try { rec = new SR(); } catch (e) { ibMicSay("The microphone did not start. Type instead."); return; }
+    ibMicStart(rec, GM_SPEECH_CODES[gmVoiceLang()] || "en-IN", !_micFar && ibMicNear(rec));
   };
   /* ── The shared bottom sheet (owner 2026-12-01). gmSheet(inner, {label}) opens it as #gmOverlay, so everything that
      already knows the dialog (gmClose, the + hiding itself, Escape) knows the sheet. It rises from the bottom, has a handle
@@ -16048,7 +16177,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var tools = document.querySelector("#gmNoteEditor .gm-ne-tools"), bd = document.getElementById("gmNoteBody"); if (!tools || !bd || askSealed()) return; if (_cl) { gmToast("Turn the list off to speak into the note"); return; } var at = [bd.selectionStart, bd.selectionEnd];
     var go = function () {
       if (!document.getElementById("sxSpeak")) try { bd.blur(); } catch (e) {}
-      window.SXSpeak.open({ at: tools, lang: function () { var l = G("gm_voice_lang", null); if (typeof l === "string") return l; l = window.gmLang ? gmLang() : "en"; return /^(mr|hi|en)$/.test(l) ? l : ""; }, setLang: function (l) { S_("gm_voice_lang", l); }, ok: function () { return !!G("gm_voice_ok", 0); }, say: function () { S_("gm_voice_ok", 1); },
+      window.SXSpeak.open({ at: tools, langs: function () { return window.GM_TONGUES; }, mine: function () { return window.gmTongues(G("gm_voice_lang", "")).concat("en").filter(function (c, i, a) { return a.indexOf(c) === i; }).slice(0, 4); }, lang: function () { var l = G("gm_voice_lang", null); return typeof l === "string" ? l : window.gmTongues("")[0] || ""; }, setLang: function (l) { S_("gm_voice_lang", l); }, ok: function () { return !!G("gm_voice_ok", 0); }, say: function () { S_("gm_voice_ok", 1); },
         send: function (b) { gmTouch("Your voice went to be written down", "your own gateway, then Google\u2019s model"); return fetch(askGw().replace(/\/$/, "") + "/v1/chat/completions", { method: "POST", headers: askHdrs(false), body: JSON.stringify(b) }); },
         put: function (w) { var x = document.getElementById("gmNoteBody"); if (!x) return; var r = window.SXSpeak.into(x.value, at[0], at[1], w); x.value = r.text.slice(0, NOTE_MAX); x.setSelectionRange(r.at, r.at); x.dispatchEvent(new Event("input", { bubbles: true })); gmToast(/\[[A-Z_-]*(REDACTED|MASKED)[^\]]*\]/i.test(w) ? "Typed. A private number was left out: type it yourself" : "Typed. Read it once"); } });
     };
@@ -16068,11 +16197,15 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     window.gmProof(bd.value).then(function (out) { if (first) S_(WR_K, true); _chk = out; neCheckShow(); }, function () { neSay("The checker could not be fetched. Connect once and try again; your note is safe."); });
   };
   function neSay(t) { var p = document.querySelector("#gmNotePop[data-p=gmNoteCheck]"); if (p) p.innerHTML = '<p class="gm-ne-say" role="status">' + esc(t) + '</p>'; }
+  function slipHTML(text, list, fn) {
+    var x = list[0]; return '<p class="gm-ne-say"><b>' + esc(text.slice(x.a, x.b)) + '</b><br>' + esc(String(x.say).replace(/`/g, "\u201d").replace(/\u201d([^\u201d]*)\u201d/g, "\u201c$1\u201d")) + '</p>' + x.fix.map(function (f, i) { return '<button type="button" class="gm-ne-row" data-gm="' + fn + '" data-arg="' + i + '">' + (f ? esc(f) : "Remove it") + '</button>'; }).join("")
+      + '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="' + fn + '" data-arg="keep">Keep mine</button>' + (list.length > 1 ? '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="' + fn + '" data-arg="all">Put all ' + list.length + ' right</button>' : "");
+  }
+  function keepWord(w) { var l = G(WR_W, []); l = Array.isArray(l) ? l : []; if (l.indexOf(w.toLowerCase()) < 0) S_(WR_W, l.concat(w.toLowerCase()).slice(-500)); }
   function neCheckShow() {
     var p = document.querySelector("#gmNotePop[data-p=gmNoteCheck]"), bd = document.getElementById("gmNoteBody"), x = _chk[0]; if (!p || !bd) return;
     if (!x) return void (p.innerHTML = '<p class="gm-ne-say" role="status">Nothing to put right. It reads spelling and common grammar, and can miss things.</p><button type="button" class="gm-ne-row" data-gm="gmWriteLive">' + (G(WR_K, false) ? "Stop checking as I type" : "Check as I type") + '</button>');
-    p.innerHTML = '<p class="gm-ne-say"><b>' + esc(bd.value.slice(x.a, x.b)) + '</b><br>' + esc(String(x.say).replace(/`/g, "\u201d").replace(/\u201d([^\u201d]*)\u201d/g, "\u201c$1\u201d")) + '</p>' + x.fix.map(function (f, i) { return '<button type="button" class="gm-ne-row" data-gm="gmNoteFix" data-arg="' + i + '">' + (f ? esc(f) : "Remove it") + '</button>'; }).join("")
-      + '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmNoteFix" data-arg="keep">Keep mine</button>' + (_chk.length > 1 ? '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmNoteFix" data-arg="all">Put all ' + _chk.length + ' right</button>' : "");
+    p.innerHTML = slipHTML(bd.value, _chk, "gmNoteFix");
     try { bd.setSelectionRange(x.a, x.b); } catch (e) {}
   }
   window.gmWriteLive = function () { S_(WR_K, !G(WR_K, false)); neCheckShow(); };
@@ -16080,11 +16213,42 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var _fixWas = null;
   window.gmNoteFix = function (how) {
     var bd = document.getElementById("gmNoteBody"), x = _chk[0]; if (!bd || !x) return;
-    if (how === "keep") { var w = bd.value.slice(x.a, x.b); if (/spell/i.test(x.kind)) { var l = G(WR_W, []); l = Array.isArray(l) ? l : []; if (l.indexOf(w.toLowerCase()) < 0) S_(WR_W, l.concat(w.toLowerCase()).slice(-500)); _chk = _chk.filter(function (y) { return bd.value.slice(y.a, y.b).toLowerCase() !== w.toLowerCase(); }); } else _chk.shift(); return neCheckShow(); }
+    if (how === "keep") { var w = bd.value.slice(x.a, x.b); if (/spell/i.test(x.kind)) { keepWord(w); _chk = _chk.filter(function (y) { return bd.value.slice(y.a, y.b).toLowerCase() !== w.toLowerCase(); }); } else _chk.shift(); return neCheckShow(); }
     if (how === "all") { _fixWas = bd.value; _chk.slice().reverse().forEach(function (y) { bd.setRangeText(y.fix[0], y.a, y.b, "preserve"); }); _chk = []; neGrow(); neNow(); neCheckShow(); document.getElementById("gmNotePop").insertAdjacentHTML("beforeend", '<button type="button" class="gm-ne-row" data-gm="gmNoteUnfix">Put it back as I wrote it</button>'); return; }
     var f = x.fix[+how], by = f.length - (x.b - x.a); bd.setRangeText(f, x.a, x.b, "end"); _chk.shift(); _chk.forEach(function (y) { y.a += by; y.b += by; }); neGrow(); neNow(); neCheckShow();
   };
   window.gmNoteUnfix = function () { var bd = document.getElementById("gmNoteBody"); if (bd && _fixWas !== null) { bd.value = _fixWas; _fixWas = null; neGrow(); neNow(); window.gmNoteCheck(); } };
+  /* The same help in the other boxes where a person writes for someone to read (owner 2026-12-29, queue writing-help-everywhere): the letter to the family, a line of the
+     resume, a review. Nothing is there until a few words are written; then one quiet button under the box. Ask is left out on purpose: a question needs no spelling. */
+  var WR_BOX = /^(gmLegT|gmCvFx-.+|aar[1-4]|rv_.+)$/, _bx = null, _bxChk = [], _bxWas = null;
+  function bxSay(h) { var p = document.getElementById("gmBoxHelp"); if (p) p.innerHTML = h; }
+  function bxLine(t) { return '<p class="gm-ne-say" role="status">' + esc(t) + '</p>'; }
+  function bxOffer(el) {
+    var p = document.getElementById("gmBoxHelp"), on = el && el.isConnected && !el.readOnly && WR_BOX.test(el.id) && el.value.trim().split(/\s+/).length > 3; if (p && (!on || _bx !== el)) { p.remove(); p = null; } if (!on) { _bx = null; return; }
+    if (p && !_bxChk.length && p.querySelector('[data-gm="gmBoxCheck"]')) return;
+    _bx = el; _bxChk = []; _bxWas = null; if (!p) { p = document.createElement("div"); p.id = "gmBoxHelp"; p.className = "gm-ne-pop"; p.setAttribute("role", "group"); p.setAttribute("aria-label", "Check my writing"); (el.closest("label") || el).insertAdjacentElement("afterend", p); }
+    bxSay('<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmBoxCheck">Check my writing</button>');
+  }
+  function bxShow() {
+    if (!_bx || !_bx.isConnected) return; if (_bxChk.length) return bxSay(slipHTML(_bx.value, _bxChk, "gmBoxFix"));
+    bxSay(bxLine("Nothing more to put right. It reads spelling and common grammar, and can miss things.") + (_bxWas !== null ? '<button type="button" class="gm-ne-row gm-ne-soft" data-gm="gmBoxUnfix">Put it back as I wrote it</button>' : ""));
+  }
+  function bxTell() { _bxOwn = true; try { _bx.dispatchEvent(new Event("input", { bubbles: true })); } finally { _bxOwn = false; } }
+  var _bxOwn = false;
+  document.addEventListener("input", function (e) { if (!_bxOwn && e.target && e.target.tagName === "TEXTAREA" && WR_BOX.test(e.target.id)) bxOffer(e.target); });
+  document.addEventListener("focusin", function (e) { if (e.target && e.target.tagName === "TEXTAREA" && WR_BOX.test(e.target.id) && e.target !== _bx) bxOffer(e.target); });
+  window.gmBoxCheck = function () {
+    var el = _bx; if (!el || !el.isConnected) return; var first = !G(WR_K, false), text = el.value; bxSay(bxLine(first ? "Fetching the checker once, about 8 MB. After that it works with no signal\u2026" : "Reading\u2026"));
+    window.gmProof(text).then(function (out) { if (first) S_(WR_K, true); if (_bx !== el || el.value !== text) return bxOffer(_bx); _bxChk = out; bxShow(); }, function () { bxSay(bxLine("The checker could not be fetched. Connect once and try again; your words are safe.")); });
+  };
+  window.gmBoxFix = function (how) {
+    var el = _bx, x = _bxChk[0]; if (!el || !el.isConnected || !x) return; if (_bxWas === null) _bxWas = el.value;
+    if (how === "keep") { var w = el.value.slice(x.a, x.b); if (/spell/i.test(x.kind)) { keepWord(w); _bxChk = _bxChk.filter(function (y) { return el.value.slice(y.a, y.b).toLowerCase() !== w.toLowerCase(); }); } else _bxChk.shift(); if (_bxWas === el.value) _bxWas = null; return bxShow(); }
+    if (how === "all") { _bxChk.slice().reverse().forEach(function (y) { el.setRangeText(y.fix[0], y.a, y.b, "preserve"); }); _bxChk = []; }
+    else { var f = x.fix[+how], by = f.length - (x.b - x.a); el.setRangeText(f, x.a, x.b, "end"); _bxChk.shift(); _bxChk.forEach(function (y) { y.a += by; y.b += by; }); }
+    bxTell(); bxShow();
+  };
+  window.gmBoxUnfix = function () { if (!_bx || _bxWas === null) return; _bx.value = _bxWas; _bxWas = null; bxTell(); bxOffer(_bx); };
   function neLater() { clearTimeout(_neT); _neT = setTimeout(neNow, 700); }
   function neNow() { clearTimeout(_neT); _neT = null; if (neEl()) neSave(); }
   document.addEventListener("visibilitychange", function () { if (document.hidden) neNow(); });
@@ -16244,9 +16408,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   function clRow(i, k) {
     return '<div class="gm-cl-row' + (i.d ? " gm-cl-done" : "") + '" data-k="' + k + '">'
-      + '<button type="button" class="gm-cl-box" role="checkbox" aria-checked="' + (i.d ? "true" : "false") + '" aria-label="Done" onclick="gmClTick(' + k + ')"></button>'
+      + '<button type="button" class="gm-cl-box" role="checkbox" aria-checked="' + (i.d ? "true" : "false") + '" aria-label="Done" data-onclick="gmClTick(' + k + ')"></button>'
       + '<input class="gm-cl-t" type="text" aria-label="List item" placeholder="List item" autocomplete="off" data-k="' + k + '">'
-      + '<button type="button" class="gm-cl-del" aria-label="Remove item" onclick="gmClDel(' + k + ')">'
+      + '<button type="button" class="gm-cl-del" aria-label="Remove item" data-onclick="gmClDel(' + k + ')">'
       + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>';
   }
   function clRender(focusK, atEnd) {
@@ -16447,8 +16611,30 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     [/\b(lottery|jackpot|prize|you\s+(have\s+)?won|reward|cashback|refund\s+of|lucky\s+draw)\b/i, "promises a prize, refund or reward"],
     [/\b(collect\s+request|requests?\s+(you\s+)?(₹|rs\.?|inr|money|payment)|request\s+money|pay\s+to\s+receive)\b/i, "a request for money sent TO you — approving it pays them, it does not pay you"]
   ];
+  // The words the same checks must know in the app's languages, each led by the English word they look for, which is added at the end of what is checked. The person's own
+  // words are never changed. A word that also lives inside others is held to its own edges by W().
+  var W = function (w) { return "(?:^|[^\\p{L}\\p{M}])(?:" + w + ")(?![\\p{L}\\p{M}])"; };
+  var IN_WORDS = [
+    ["bill", "(?:^|[^\\p{L}\\p{M}])बिल(?!कु|्)|देयक|वीजबिल|पाणीपट्टी|घरपट्टी|" + W("বিল|বিলের|બિલ|બિલની|ਬਿੱਲ|بل|ବିଲ|ବିଲ୍") + "|மின்சார கட்டண|மின் கட்டண|(?:^|[^\\p{L}\\p{M}])பில்|బిల్లు|ಬಿಲ್|ബിൽ|ബില്ല|rechnung|factura|facture|fatura|tagihan|сч[её]т[а-я]* за |請求書|账单|帳單"],
+    ["policy", "विमा|बीमा|বীমা|বিমা|વીમા|વીમો|காப்பீ|బీమా|భీమా|ವಿಮೆ|ಇನ್ಶೂರೆನ್ಸ್|ഇൻഷുറൻസ്|ਬੀਮਾ|بیمہ|ବୀମା|versicherung|p[óo]liza|assurance (?:auto|vie|habitation|maladie|sant[ée])|ap[óo]lice|asuransi|страхов|保険|保险"],
+    ["aadhaar", "आधार\\s*(?:कार्ड|क्रमांक|संख्या|नंबर)|আধার\\s*(?:কার্ড|নম্বর)|આધાર\\s*(?:કાર્ડ|નંબર)|ஆதார்|ఆధార్|ಆಧಾರ್|ആധാർ|ਆਧਾਰ\\s*(?:ਕਾਰਡ|ਨੰਬਰ)|آدھار|ଆଧାର\\s*(?:କାର୍ଡ|ନମ୍ବର)"],
+    ["otp", "ओटीपी|ওটিপি|ઓટીપી|ஓடிபி|ஓ\\.டி\\.பி|ఓటీపీ|ఓటిపి|ಒಟಿಪಿ|ഒടിപി|ഒ\\.ടി\\.പി|ਓਟੀਪੀ|ਓ\\.ਟੀ\\.ਪੀ|او\\s?ٹی\\s?پی|ଓଟିପି|\\btan-?code|c[óo]digo (?:de verificaci[óo]n|de verifica[çc][ãa]o|sms)|code de v[ée]rification|kode (?:otp|verifikasi)|код (?:из|подтверждения)|認証コード|認証番号|ワンタイムパスワード|验证码|動態密碼"],
+    ["kyc update", "(?:केवायसी|केवाईसी|কেওয়াইসি|কেওয়াইসি|કેવાયસી|கேஒய்சி|కేవైసీ|ಕೆವೈಸಿ|കെവൈസി|ਕੇਵਾਈਸੀ|کے\\s?وائی\\s?سی|କେୱାଇସି|\\bkyc\\b).{0,40}(?:अपडेट|अद्ययावत|बंद|बाकी|আপডেট|বন্ধ|અપડેટ|બંધ|புதுப்பி|அப்டேட்|అప్డేట్|అప్‌డేట్|ನವೀಕರಿಸ|ಅಪ್ಡೇಟ್|ಅಪ್‌ಡೇಟ್|അപ്ഡേറ്റ്|പുതുക്ക|ਅੱਪਡੇਟ|ਅਪਡੇਟ|ਬੰਦ|اپ\\s?ڈیٹ|بند|ଅପଡେଟ|ବନ୍ଦ)"],
+    ["account block", "(?:खात[ाेी्]|अकाउंट|सिम|कार्ड|অ্যাকাউন্ট|একাউন্ট|সিম|કાર્ડ|ખાત[ુાે]|એકાઉન્ટ|સિમ|கணக்கு|సిమ్|ఖాతా|అకౌంట్|ಖಾತೆ|ಸಿಮ್|അക്കൗണ്ട|സിം|ਖਾਤ[ਾੇ]|ਅਕਾਊਂਟ|ਸਿਮ|اکاؤنٹ|کھات|سم کارڈ|ଆକାଉଣ୍ଟ|ଖାତା|konto|karte|cuenta|tarjeta|compte|\\bcarte\\b|\\bconta\\b|cart[ãa]o|rekening|akun|сч[её]т|карт|口座|アカウント|カード|账户|账号|帳戶|银行卡)[^.!?।॥۔。]{0,40}(?:बंद|ब्लॉक|गोठव|फ्रीज|বন্ধ|ব্লক|બંધ|બ્લોક|முடக்க|தடை|பிளாக்|நிறுத்த|బ్లాక్|నిలిపి|మూసి|ಬ್ಲಾಕ್|ನಿರ್ಬಂಧ|ಸ್ಥಗಿತ|ബ്ലോക്ക്|മരവിപ്പി|തടയ|ਬੰਦ|ਬਲਾਕ|بند|بلاک|ବନ୍ଦ|ବ୍ଲକ|gesperrt|bloquead|bloqu[ée]|suspendid|suspendu|suspens|diblokir|blokir|заблокир|停止|凍結|冻结|锁定)"],
+    ["urgent", "तात्काळ|ताबडतोब|तुरंत|फौरन|लगेच|জরুরি|এখনই|তাড়াতাড়ি|তাড়াতাড়ি|તાત્કાલિક|તરત|உடனடி|உடனே|వెంటనే|తక్షణ|ತಕ್ಷಣ|ಕೂಡಲೇ|ഉടൻ|അടിയന്തര|ਤੁਰੰਤ|ਫੌਰਨ|فوری|فوراً|ତୁରନ୍ତ|dringend|sofort|urgente|imm[ée]diatement|inmediatamente|imediatamente|segera|срочно|немедленно|至急|今すぐ|立即|马上|馬上"],
+    ["lottery", "लॉटरी|बक्षीस|इनाम|লটারি|পুরস্কার|લોટરી|ઇનામ|ઈનામ|லாட்டரி|பரிசு|లాటరీ|బహుమతి|ಲಾಟರಿ|ಬಹುಮಾನ|ലോട്ടറി|സമ്മാനം|ਲਾਟਰੀ|ਇਨਾਮ|لاٹری|انعام|ଲଟେରୀ|ପୁରସ୍କାର|lotterie|loter[íi]a|loterie|gewonnen|undian|лотере|выиграли|当選|中奖|中獎"],
+    ["pay to receive", "(?:पैसे|रक्कम|राशि).{0,20}(?:मिळवण्यासाठी|पाने के लिए|प्राप्त करने के लिए)"]
+  ].map(function (w) { return [w[0], new RegExp(w[1].normalize("NFC").replace(/[\u200c\u200d]/g, ""), "iu")]; });
+  var IN_ZERO = [0x660, 0x6f0, 0x966, 0x9e6, 0xa66, 0xae6, 0xb66, 0xbe6, 0xc66, 0xce6, 0xd66, 0xff10];   // where each script's 0 to 9 begin
+  function inWords(text) {
+    text = String(text || ""); if (!/[^\u0000-\u007f]/.test(text) && !/konto|cuenta|compte|conta|rekening|akun|factura|facture|fatura|rechnung|tagihan|c[o\u00f3]digo|kode |sofort|dringend|urgente|segera/i.test(text)) return text;
+    var t = chillu(text.normalize("NFC")).replace(/[\u200c\u200d]/g, "").replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\u0a66-\u0a6f\u0ae6-\u0aef\u0b66-\u0b6f\u0be6-\u0bef\u0c66-\u0c6f\u0ce6-\u0cef\u0d66-\u0d6f\uff10-\uff19]/g, function (c) { var n = c.charCodeAt(0), z = IN_ZERO.filter(function (x) { return n >= x && n < x + 10; })[0]; return n - z; })
+      .replace(/(^|[^\p{L}\p{M}])(?:रु|रू|रुपये|रुपए|रुपयांची|টাকা|রু|રૂ|રુ|રૂપિયા|ரூ|ரூபாய்|రూ|రూపాయలు|ರೂ|ರೂಪಾಯಿ|രൂ|രൂപ|ਰੁ|ਰੁਪਏ|روپے|ଟଙ୍କା)\s*[.:]?\s*(?=\d)/gu, "$1 Rs ").replace(/(\d[\d,]*(?:\.\d\d?)?)\s*(?:রুপি|টাকা|રૂપિયા|ரூபாய்|రూపాయలు|ರೂಪಾಯಿ|രൂപ|ਰੁਪਏ|रुपये|रुपए|روپے|ଟଙ୍କା)/g, "Rs $1 ")
+      .replace(/(20\d\d)\s*[\/.\-年]\s*(\d{1,2})\s*[\/.\-月]\s*(\d{1,2})\s*日?/g, " $3/$2/$1 ");
+    return t + IN_WORDS.filter(function (w) { return w[1].test(t); }).map(function (w) { return " . " + w[0]; }).join("");
+  }
   window.gmRiskScan = function (text) {
-    text = String(text || ""); var reasons = [], score = 0, strong = false;
+    text = inWords(text); var reasons = [], score = 0, strong = false;
     RISK_MARKERS.forEach(function (r, i) { if (r[0].test(text)) { reasons.push(r[1]); score += 1; if (i < 2) strong = true; } });
     var m = lensModel(), toks = lensTokens(text), risky = 0, safe = 0;                 // what you have taught it, on this device
     toks.forEach(function (w) { risky += (m.risk.risky[w] || 0); safe += (m.risk.safe[w] || 0); });
@@ -16474,7 +16660,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return { type: "note", kind: "action", area: "" };
   };
   window.gmLensRead = function (text) {
-    text = String(text || "").trim();
+    text = inWords(String(text || "").trim());
     if (!text) return null;
     var hit = null, hs = 0;                                            // a registered future sense wins if it is sure
     LENSES.forEach(function (l) { var s = 0; try { s = +l.test(text) || 0; } catch (e) { s = 0; } if (s > hs) { hs = s; hit = l; } });
@@ -16568,6 +16754,42 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       document.head.appendChild(s);
     });
     return _ocrLoading;
+  }
+  // The languages the app can hear and read, by their own names (owner 2026-12-29: "Don't confine yourself just with marathi"). Third: the reader's file; Marathi's reads
+  // printed Hindi better than Hindi's own did. Fourth: written in Latin letters.
+  window.GM_TONGUES = [["en", "English", "eng", 1], ["hi", "हिन्दी", "mar"], ["mr", "मराठी", "mar"], ["gu", "ગુજરાતી", "guj"], ["bn", "বাংলা", "ben"], ["ta", "தமிழ்", "tam"], ["te", "తెలుగు", "tel"], ["kn", "ಕನ್ನಡ", "kan"], ["ml", "മലയാളം", "mal"], ["pa", "ਪੰਜਾਬੀ", "pan"], ["ur", "اردو", "urd"], ["or", "ଓଡ଼ିଆ", "ori"],
+    ["de", "Deutsch", "deu", 1], ["es", "Español", "spa", 1], ["fr", "Français", "fra", 1], ["pt", "Português", "por", 1], ["id", "Bahasa Indonesia", "ind", 1], ["ru", "Русский", "rus"], ["ja", "日本語", "jpn"], ["zh", "中文", "chi_sim"]];
+  // The person's own languages, likeliest first: the last one chosen for this, the app's, the device's, and Hindi in India.
+  window.gmTongues = function (last) {
+    var ok = function (c) { return window.GM_TONGUES.some(function (t) { return t[0] === c; }); }, l = [last, window.gmLang && window.gmLang()].concat(navigator.languages || [navigator.language], sysLocal() ? ["hi", "en"] : ["en"]);
+    return l.map(function (c) { return String(c || "").slice(0, 2).toLowerCase(); }).filter(function (c, i, a) { return ok(c) && a.indexOf(c) === i; });
+  };
+  // Read a picture's words here, on the device. A reading in the wrong letters always knows it (measured 2026-12-29 in 18 languages on made-up pages: 22 to 61 sure in the wrong
+  // letters, 88 to 96 in the right ones), so the person's own languages are tried first, and only when none fits is one question asked. Each language's file, 1 to 4 MB, is fetched the first time.
+  var OCR_SURE = 75, OCR_WRONG = 65;
+  window.gmOcr = function (b, tick) {
+    var row = function (c) { return window.GM_TONGUES.filter(function (t) { return t[0] === c; })[0]; }, mine = window.gmTongues(G("gm_read_lang", "")), best = { confidence: -1, text: "" }, done = {};
+    var read = function (T, f) { if (done[f]) return Promise.resolve(best); done[f] = 1; return T.recognize(b, f === "eng" ? f : f + "+eng", { workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr", logger: function (m) { if (tick && m && m.status === "recognizing text") tick(m.progress || 0); } }).then(function (r) { var d = r && r.data || {}; if (typeof d.confidence !== "number") d = { text: d.text, confidence: String(d.text || "").trim() ? 100 : 0 }; if (d.confidence > best.confidence) best = d; return best; }); };
+    return loadTesseract().then(function (T) {
+      var first = row(mine.filter(function (c) { return row(c)[3]; })[0] || "en")[2], rest = mine.map(function (c) { return row(c)[2]; }).filter(function (f, i, a) { return f !== first && f !== "eng" && a.indexOf(f) === i; }).slice(0, 2);
+      return read(T, first).then(function step(d) {
+        if (d.confidence >= OCR_SURE) return d; var f = rest.shift(); if (f) return read(T, f).then(step, function () { return step(best); });
+        if (d.confidence >= OCR_WRONG || !String(d.text || "").trim()) return d;
+        return ocrAsk(d).then(function (c) { if (!c) return best; S_("gm_read_lang", c); var x = row(c)[2]; if (done[x]) return best; best = { confidence: -1, text: "" }; return read(T, x).then(function (y) { if (y.confidence < 60) gmToast("That was hard to read. Check every word."); return y; }, function () { gmToast("That language could not be fetched. Connect once and try again."); return { text: "" }; }); });
+      });
+    }).then(function (d) { return ocrTidy(d.text); });
+  };
+  // What the reader writes its own way, put the way people type it: no space between Chinese or Japanese letters, today's Malayalam end letters, a plain Marathi half k.
+  function chillu(t) { return t.replace(/([\u0d23\u0d28\u0d30\u0d32\u0d33])\u0d4d\u200d/g, function (m, c) { return { "\u0d23": "\u0d7a", "\u0d28": "\u0d7b", "\u0d30": "\u0d7c", "\u0d32": "\u0d7d", "\u0d33": "\u0d7e" }[c]; }); }
+  function ocrTidy(t) { t = chillu(String(t || "").replace(/\u0915\u094d\u200d/g, "\u0915\u094d")); return t.replace(/([\u3000-\u30ff\u3400-\u9fff\uff00-\uffef])[ \t]+(?=[\u3000-\u30ff\u3400-\u9fff\uff00-\uffef])/g, "$1"); }
+  // The one question, asked only when no language of the person's fits. "It is only unclear" keeps what was read.
+  function ocrAsk() {
+    return new Promise(function (yes) {
+      var old = document.getElementById("gmOcrAsk"); if (old) old.remove(); var o = document.createElement("div"), at = document.activeElement; o.id = "gmOcrAsk"; o.className = "gm-ocr-ask"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "Which language is this paper in?");
+      o.innerHTML = '<div><p><b>Which language is this paper in?</b></p><div class="gm-ocr-l">' + window.GM_TONGUES.map(function (t) { return '<button type="button" lang="' + t[0] + '" data-l="' + t[0] + '">' + t[1] + '</button>'; }).join("") + '</div><button type="button" class="gm-ocr-no" data-l="">It is only unclear</button></div>';
+      var end = function (c) { document.removeEventListener("keydown", key, true); o.remove(); try { at && at.focus(); } catch (e) {} yes(c); }, key = function (e) { if (e.key === "Escape") { e.stopPropagation(); end(""); } };
+      o.addEventListener("click", function (e) { var k = e.target.closest("[data-l]"); if (k) end(k.getAttribute("data-l")); else if (e.target === o) end(""); }); document.addEventListener("keydown", key, true); document.body.appendChild(o); o.querySelector("button").focus();
+    });
   }
   /* ── One screenshot fills the money numbers (owner 2026-12-26: "many apps in my mobile like indmoney ... see if we can do some tricks to
      do it automatically"). The person takes a screenshot of any money app's net-worth screen and picks it here. It is read on this
@@ -16688,7 +16910,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   // A picture, screenshot or PDF shared from any app (as Mind Space keeps a screenshot): its words are read here and offered with the date they name.
   window.gmReadFile = function (b) {
-    return /^text\//.test(b.type) ? b.text() : /pdf/.test(b.type) ? b.arrayBuffer().then(window.gmPdfText) : loadTesseract().then(function (T) { return T.recognize(b, "eng", { workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr" }); }).then(function (r) { return r && r.data && r.data.text; });
+    return /^text\//.test(b.type) ? b.text() : /pdf/.test(b.type) ? b.arrayBuffer().then(window.gmPdfText) : window.gmOcr(b);
   };
   window.gmSharedFile = function (b) {
     if (!/pdf|^text\/|^image\//.test(b.type)) return;
@@ -16705,13 +16927,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var btn = document.getElementById("ibScan"), label = btn && btn.textContent;
     if (btn) { btn.disabled = true; btn.textContent = "📷 Reading…"; }
     function done() { if (btn) { btn.disabled = false; btn.textContent = label; } input.value = ""; }
-    loadTesseract().then(function (T) {
-      return T.recognize(f, "eng", {
-        workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr",
-        logger: function (m) { if (btn && m && m.status === "recognizing text") btn.textContent = "📷 Reading… " + Math.round((m.progress || 0) * 100) + "%"; }
-      });
-    }).then(function (r) {
-      gmScanFill(r && r.data && r.data.text);
+    window.gmOcr(f, function (n) { if (btn) btn.textContent = "📷 Reading… " + Math.round(n * 100) + "%"; }).then(function (t) {
+      gmScanFill(t);
       done();
     }).catch(function () {
       done();
@@ -16800,7 +17017,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return '<div class="ibrow' + (late ? " late" : "") + '"><div class="ibt"><b>' + esc(x.next || x.t) + '</b>'
       + (x.next && x.next !== x.t ? '<div class="ibsub">' + esc(x.t) + '</div>' : "")
       + '<div class="ibsub">' + esc(IB_KINDS[x.kind] || "Action") + (x.area ? " · " + esc(x.area) : "") + (x.due ? " · due " + esc(x.due) + (late ? " (late)" : "") : "") + '</div></div>'
-      + '<button class="btn" onclick="gmInboxDone(\'' + ibSafe(x.id) + '\')">Done</button>'
+      + '<button class="btn" data-onclick="gmInboxDone(\'' + ibSafe(x.id) + '\')">Done</button>'
       + '<button class="btn" data-gm="gmInboxSnooze" data-arg="' + ibSafe(x.id) + '">Later</button>'
       + (x.sending ? '<span class="ibsub">Sending to To Do\u2026</span>' : (typeof gmMsSignedIn === "function" && gmMsSignedIn() && x.kind !== "note" ? '<button type="button" class="btn" data-td-send="' + ibSafe(x.id) + '">Send to To Do</button>' : ''))
       + '</div>';
@@ -16991,14 +17208,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var ropen = G("gm_review_open", ""), r = RITUALS.filter(function (x) { return x.id === ropen; })[0];
     var h = '<div class="section active gm-notes"><h2>Notes</h2>'
       + tkcPendingHTML()
-      + '<div class="gm-nb-top"><input id="ibFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search notes" aria-label="Search notes" oninput="gmNoteFind(this.value)">'
+      + '<div class="gm-nb-top"><input id="ibFind" type="search" enterkeyhint="search" autocomplete="off" placeholder="Search notes" aria-label="Search notes" data-oninput="gmNoteFind(this.value)">'
       + '<button type="button" class="' + (r ? "btn" : "sx-b-fill") + '" data-gm="gmNoteEditor">New note</button></div>'
       + '<div id="ibFindOut" class="sx-group" hidden></div><div id="ibMain">';
     // Pinned first, then the most recent: two cards; the rest, and Make it an action, one tap away.
     if (notes.length) {
       h += '<div class="sx-group gm-nb-cards">' + notes.slice(0, 2).map(nbCard).join("") + '</div>';
       // All of them, as cards side by side; the fold stays the way it was left. Making one an action is in the note, under More.
-      h += nbFold("ibAllNotes", "All notes", String(notes.length), '<div class="gm-nb-grid">' + notes.map(nbCard).join("") + '</div>', (G("gm_notes_open", false) ? " open" : "") + ' ontoggle="gmNotesOpen(this.open)"');
+      h += nbFold("ibAllNotes", "All notes", String(notes.length), '<div class="gm-nb-grid">' + notes.map(nbCard).join("") + '</div>', (G("gm_notes_open", false) ? " open" : "") + ' data-ontoggle="gmNotesOpen(this.open)"');
     } else if (!decide.length && !actions.length) {
       // An empty Notes invites one first step: tap an example and the editor opens with it as the title.
       h += '<div class="gm-nb-empty"><b>Your first note takes one tap.</b><div class="gm-nb-ex">' + NB_EXAMPLES.map(function (t) {
@@ -17013,11 +17230,11 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         // one-open-action: decide one at a time; the rest wait, folded, under Later (n)
         var decRow = function (x, first) {
           return '<div class="ibrow"><div class="ibt"><b>' + esc(x.t) + '</b><div class="ibsub">' + esc(IB_KINDS[x.kind] || "") + (x.from && x.from !== "capture" ? " · from " + esc(x.from) : "") + '</div>'
-            + '<div class="ibdec"><button class="btn' + (first ? " primary" : "") + '" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">✓ Add to my list</button>'
+            + '<div class="ibdec"><button class="btn' + (first ? " primary" : "") + '" data-onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">✓ Add to my list</button>'
             + '<button class="btn" data-gm="gmInboxSnooze" data-arg="' + ibSafe(x.id) + '">Later</button>'
-            + '<button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'note\')">Keep as a note</button>'
-            + '<button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'delete\')">Delete</button></div>'
-            + '<details class="ibnotes"><summary>Set a step &amp; date yourself</summary><div class="ibdec"><input id="ibNext_' + ibSafe(x.id) + '" placeholder="The next physical step" aria-label="Next step"><input type="date" id="ibDue_' + ibSafe(x.id) + '" value="' + ibDays(7) + '" aria-label="Due"><button class="btn" onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Save</button></div></details></div></div>';
+            + '<button class="btn" data-onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'note\')">Keep as a note</button>'
+            + '<button class="btn" data-onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'delete\')">Delete</button></div>'
+            + '<details class="ibnotes"><summary>Set a step &amp; date yourself</summary><div class="ibdec"><input id="ibNext_' + ibSafe(x.id) + '" placeholder="The next physical step" aria-label="Next step"><input type="date" id="ibDue_' + ibSafe(x.id) + '" value="' + ibDays(7) + '" aria-label="Due"><button class="btn" data-onclick="gmInboxDecide(\'' + ibSafe(x.id) + '\',\'action\')">Save</button></div></details></div></div>';
         };
         t += decRow(decide[0], true)
           + (decide.length > 1 ? '<details class="ibnotes"><summary>Later (' + (decide.length - 1) + '): still to decide</summary>' + decide.slice(1).map(function (x) { return decRow(x, false); }).join("") + '</details>' : "");
@@ -17036,10 +17253,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       h += nbFold("ibTodo", "To do", val, t);
     }
     // More: quick add with a type, scan, papers and what was let go, folded to one line.
-    var m = '<div class="ibcap"><input id="ibText" placeholder="One line is enough." onkeydown="if(event.key===\'Enter\')gmInboxCapture()" aria-label="Capture">'
+    var m = '<div class="ibcap"><input id="ibText" placeholder="One line is enough." data-onenter="gmInboxCapture()" aria-label="Capture">'
       + '<select id="ibKind" aria-label="Kind">' + Object.keys(IB_KINDS).map(function (k) { return '<option value="' + k + '">' + IB_KINDS[k] + '</option>'; }).join("") + '</select>'
       + '<button class="btn" data-gm="gmInboxCapture">Add</button>'
+      + ((window.SpeechRecognition || window.webkitSpeechRecognition) ? '<button type="button" class="btn gm-mic" data-gm="gmInboxMic" aria-pressed="false" aria-label="' + esc(ibMicWord("Speak")) + '" title="' + esc(ibMicWord("Speak")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg></button>' : '')
       + '<button class="btn" id="ibScan" data-gm="gmScan" title="Photograph a document; the text is read on this device and dropped into the box above">Scan a document</button></div>'
+      + '<div id="ibMicNote" class="ibsub" role="status" aria-live="polite"></div>'
       + '<div id="ibRead" class="ibread" aria-live="polite"></div>';
     // A laptop job, folded to one line so the phone Notes stays a place to drop things (owner, 2026-11-13).
     m += '<details class="ibnotes ib-fold"><summary>Papers to bring in, later on a laptop</summary>' + papersHTML() + '</details>';
@@ -17056,7 +17275,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (r) {
       h += '<div class="ibreview"><b>' + esc(r.name) + '</b>' + r.steps.map(function (st, i) {
         return '<label class="ibstep"><span>' + (i + 1) + '. ' + esc(st) + '</span><textarea id="rv_' + r.id + '_' + i + '" rows="2" placeholder="What did you find? (empty if nothing)"></textarea></label>';
-      }).join("") + '<button class="btn primary" onclick="gmReviewFindings(\'' + r.id + '\')">Turn my findings into actions</button> <button class="btn" data-gm="gmReviewOpen" data-arg="">Close</button></div>';
+      }).join("") + '<button class="btn primary" data-onclick="gmReviewFindings(\'' + r.id + '\')">Turn my findings into actions</button> <button class="btn" data-gm="gmReviewOpen" data-arg="">Close</button></div>';
     }
     return h + '</div>';
   }
@@ -17121,8 +17340,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var rows = w.map(function (x) {
       return '<div class="ibrow"><div class="ibt"><b>' + esc(x.next || x.t) + '</b>'
         + '<div class="ibsub">' + esc(IB_KINDS[x.kind] || "Note") + ' \u00b7 waited over 3 weeks</div></div>'
-        + '<button class="btn" style="min-height:44px" onclick="gmStillWorthKeep(\'' + ibSafe(x.id) + '\')">Keep</button>'
-        + '<button class="btn" style="min-height:44px" onclick="gmStillWorthDrop(\'' + ibSafe(x.id) + '\')">Let go</button></div>';
+        + '<button class="btn" style="min-height:44px" data-onclick="gmStillWorthKeep(\'' + ibSafe(x.id) + '\')">Keep</button>'
+        + '<button class="btn" style="min-height:44px" data-onclick="gmStillWorthDrop(\'' + ibSafe(x.id) + '\')">Let go</button></div>';
     }).join("");
     gmDlg('<div style="font-weight:800;font-size:15px;margin-bottom:6px">Keep or let go</div>'
       + '<div style="font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:10px">These have waited over three weeks. Keeping one asks again in three weeks; letting it go keeps it restorable for 30 days.</div>'
@@ -17161,6 +17380,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var css = ".ibcap{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.ibcap input{flex:1 1 220px;min-width:0}.ibrow{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;border-top:1px solid var(--line,#2a3446);padding:8px 0}"
       + ".ibrow.late b{color:var(--red,#e5534b)}.ibt{flex:1;min-width:0;overflow-wrap:anywhere}.ibsub{font-size:12.5px;color:var(--muted)}.ibdec{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ibdec input{flex:1 1 160px;min-width:0}"
       + ".ibrow>button,.ibdec button,.ibcap button,.ibrev button{width:auto;flex:0 0 auto;margin:0;padding:8px 12px}.ibcap select{width:auto;flex:0 0 auto}"
+      + ".ibcap .gm-mic{min-height:44px;width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}.ibcap .gm-mic svg{width:20px;height:20px}.ibcap .gm-mic[aria-pressed=\"true\"]{background:var(--blue-soft,rgba(80,140,220,.18));box-shadow:0 0 0 2px var(--blue)}\n"
       + ".ibrev{display:flex;gap:6px;flex-wrap:wrap}.ibreview{margin-top:10px}.ibstep{display:block;margin:8px 0}.ibstep span{display:block;font-size:13.5px;margin-bottom:4px}.ibstep textarea{width:100%;box-sizing:border-box}"
       + ".ibread{margin:-2px 0 8px}.ibread-line{font-size:13px;color:var(--muted);margin:2px 0 6px}"
       + ".ibread-risk{border-left:4px solid var(--red,#e5534b);background:rgba(229,83,75,.12);color:var(--text);border-radius:6px;padding:8px 10px;font-size:13.5px}"
@@ -17235,7 +17455,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + rest.slice(0, 12).map(function (x) {
         return '<div style="display:flex;align-items:center;gap:8px;margin:8px 0"><div style="flex:1;font-size:12.5px;color:var(--text)">' + x.text
           + '<div style="font-size:12px;color:var(--muted)">' + x.why + '</div></div>'
-          + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="' + x.act + '">' + x.btn + '</button></div>';
+          + '<button class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="' + x.act + '">' + x.btn + '</button></div>';
       }).join("") + '</details>';
   }
   function todayFocusHTML() {
@@ -17246,7 +17466,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<div style="font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:var(--gold);font-weight:800">Your next step · the biggest risk first</div>'
         + '<div style="font-size:15px;font-weight:700;line-height:1.5;margin:8px 0 4px;color:var(--text)">' + one.text + '</div>'
         + '<div style="font-size:12px;color:var(--muted);line-height:1.6">' + one.why + ' Everything else waits below, folded.</div>'
-        + '<button class="btn btn-p" data-haptic="success" style="margin-top:10px" onclick="' + one.act + '">' + one.btn + '</button>'
+        + '<button class="btn btn-p" data-haptic="success" style="margin-top:10px" data-onclick="' + one.act + '">' + one.btn + '</button>'
         + focusBtnHTML(focusUnesc(one.text)) + '</div>';
     return h + laterHTML(c.slice(1));
   }
@@ -17412,7 +17632,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   }
   window.gmUnsavedDays = t2UnsavedDays;   // the calm Money tab reads the same days (one reading, not a copy)
   function t2Act(x, cls) {
-    return '<button type="button" class="' + cls + '"' + (x.gm ? ' data-gm="' + x.gm + '"' + (x.arg ? ' data-arg="' + esc(x.arg) + '"' : "") : ' onclick="' + x.act + '"') + '>' + esc(x.btn) + '</button>';
+    return '<button type="button" class="' + cls + '"' + (x.gm ? ' data-gm="' + x.gm + '"' + (x.arg ? ' data-arg="' + esc(x.arg) + '"' : "") : ' data-onclick="' + x.act + '"') + '>' + esc(x.btn) + '</button>';
   }
   function t2HowHTML(list) {
     if (!list || !list.length) return "";
@@ -17475,7 +17695,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var also = '<div class="gm-t2-k">Also today, if there is time</div>';
       rows.forEach(function (r) {
         var on = done.indexOf(r.id) >= 0;
-        also += '<div class="gm-t2-hab' + (on ? " on" : "") + '"><button type="button" class="gm-t2-chk" aria-pressed="' + on + '" aria-label="' + esc(r.name) + '" onclick="' + r.tap + '">' + (on ? "✓" : "") + '</button>'
+        also += '<div class="gm-t2-hab' + (on ? " on" : "") + '"><button type="button" class="gm-t2-chk" aria-pressed="' + on + '" aria-label="' + esc(r.name) + '" data-onclick="' + r.tap + '">' + (on ? "✓" : "") + '</button>'
           + '<div class="gm-t2-hn"><div>' + esc(r.name) + '</div><div class="gm-t2-why">' + esc(String(r.min || "").replace(/^2-min floor:\s*/i, "Smallest version: ")) + '</div></div></div>';
       });
       h += window.gmFold.done("also", rows.every(function (r) { return done.indexOf(r.id) >= 0; }), "Also today: done", also);
@@ -17571,7 +17791,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       r.hidden.forEach(function (k) { off.push(by[k]); });
       if (off.length) more.push('<details class="gm-t2-m gm-t2-off"><summary>Hidden (' + off.length + ')</summary>' + off.join("") + '</details>');
     }
-    var moreHTML = '<details class="gm-simple-more gm-more-today gm-t2-more"' + (open ? " open" : "") + ' ontoggle="gmMoreToday(this.open)"><summary>More for today (' + more.length + ')</summary>' + more.join("") + '</details>';
+    var moreHTML = '<details class="gm-simple-more gm-more-today gm-t2-more"' + (open ? " open" : "") + ' data-ontoggle="gmMoreToday(this.open)"><summary>More for today (' + more.length + ')</summary>' + more.join("") + '</details>';
     var day = gmThoughtHTML() + t2NumbersHTML() + t2NextHTML() + t2HabitsHTML() + _t2After + setupStripHTML() + wheelPulseLine() + cal + winsHTML();
     if (lmMood() === "heavy" && lmGoals().length) {
       var urgent = t2Cands().filter(function (x) { return /^(ib|cu)-/.test(String(x.id)); })[0];
@@ -17865,7 +18085,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (ys.length) line += " \u00b7 Using your office's list for " + ys.join(", ");
     return '<div style="display:flex;align-items:center;gap:8px;margin:6px 0">'
       + '<div style="flex:1;font-size:12.5px;color:var(--text)">' + esc(line) + '</div>'
-      + '<button class="gm-quiet" onclick="gmWorkEdit(\'' + who + '\',' + i + ')" aria-label="Edit these dates">Edit</button></div>';
+      + '<button class="gm-quiet" data-onclick="gmWorkEdit(\'' + who + '\',' + i + ')" aria-label="Edit these dates">Edit</button></div>';
   }
   function gmWorkPeriodForm(who, i, p) {
     var sfx = i ? "_" + i : "", rh = gmHolidayMap("in-central-rh");
@@ -17904,7 +18124,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         var open = gmWorkEditing && gmWorkEditing.who === who && gmWorkEditing.i === i;
         return gmWorkPeriodLine(who, i, p) + '<div style="display:' + (open ? "block" : "none") + '">' + gmWorkPeriodForm(who, i, p) + '</div>';
       }).join("")
-      + '<button class="btn" style="margin-top:6px" onclick="gmWorkAdd(\'' + who + '\')">My job changes on a date</button></div>';
+      + '<button class="btn" style="margin-top:6px" data-onclick="gmWorkAdd(\'' + who + '\')">My job changes on a date</button></div>';
   }
   window.gmWorkEdit = function (who, i) { gmWorkEditing = { who: who, i: i }; renderAll(); };
   window.gmWorkAdd = function (who) {
@@ -18117,7 +18337,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     (s.once || []).forEach(function (it, i) {
       if (!sysItemVisible(it)) { if (it.where && !sysLocal()) indiaOnly = true; return; }
       var id = s.id + "|o|" + i, done = sysDoneId(id);
-      h += '<div class="road-i" style="cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:5px 0" onclick="gmSysTick(\'' + esc(id) + '\')">'
+      h += '<div class="road-i" style="cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:5px 0" data-onclick="gmSysTick(\'' + esc(id) + '\')">'
         + '<span style="color:' + (done ? "var(--green)" : "var(--muted)") + ';font-weight:800">' + (done ? "\u2611" : "\u2610") + '</span>'
         + '<span style="' + (done ? "opacity:.5;text-decoration:line-through" : "") + '">' + esc(it.t)
         + (it.who ? ' <span style="color:var(--muted)">Ask: ' + esc(it.who) + '</span>' : "") + '</span></div>';
@@ -18133,7 +18353,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       h += sysListBlock("Make it earn", s.ladder) + sysListBlock("If the land is acquired", s.acquisition) + sysListBlock("Buying land later", s.buy);
     }
     if (indiaOnly) h += '<div class="info" style="margin-top:8px">Some steps are for India only</div>';
-    if (s.uses) h += '<div style="margin-top:8px"><button class="btn-sm" onclick="goTab(\'' + esc(s.uses) + '\')">Open ' + esc(sysTabLabel(s.uses)) + '</button></div>';
+    if (s.uses) h += '<div style="margin-top:8px"><button class="btn-sm" data-onclick="goTab(\'' + esc(s.uses) + '\')">Open ' + esc(sysTabLabel(s.uses)) + '</button></div>';
     h += sysSourcesHTML(s) + '</div></details>';
     return h;
   }
@@ -18146,7 +18366,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     (p.phases || []).forEach(function (ph, i) {
       var on = ticks.indexOf(i) >= 0;
       h += '<li class="' + (on ? "is-done" : "") + '">'
-        + '<button type="button" class="gm-proj-tick" aria-label="Step ' + (i + 1) + (on ? ', done' : ', not done') + '" data-haptic="success" onclick="gmProjTg(\'' + esc(p.id) + '\',' + i + ')">' + (on ? "\u2611" : "\u2610") + '</button>'
+        + '<button type="button" class="gm-proj-tick" aria-label="Step ' + (i + 1) + (on ? ', done' : ', not done') + '" data-haptic="success" data-onclick="gmProjTg(\'' + esc(p.id) + '\',' + i + ')">' + (on ? "\u2611" : "\u2610") + '</button>'
         + '<span>' + (i === first ? '<b>Next:</b> ' : "") + esc(ph.t) + '</span></li>';
     });
     h += '</ol></details>';
@@ -18156,8 +18376,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var fmap = G("gm_facts", {}) || {}, ans = Object.prototype.hasOwnProperty.call(fmap, f.id), on = ans ? !!fmap[f.id] : false;
     return '<div class="road-i" style="padding:6px 0"><div style="margin-bottom:4px">' + esc(f.q) + '</div>'
       + '<div style="display:flex;gap:8px">'
-      + '<button class="btn-sm" style="min-height:44px;' + (ans && on ? "background:var(--gold);color:#0d1f35" : "") + '" aria-pressed="' + (ans && on) + '" onclick="gmSysFact(\'' + esc(f.id) + '\',true)">Yes</button>'
-      + '<button class="btn-sm" style="min-height:44px;' + (ans && !on ? "background:var(--gold);color:#0d1f35" : "") + '" aria-pressed="' + (ans && !on) + '" onclick="gmSysFact(\'' + esc(f.id) + '\',false)">No</button>'
+      + '<button class="btn-sm" style="min-height:44px;' + (ans && on ? "background:var(--gold);color:#0d1f35" : "") + '" aria-pressed="' + (ans && on) + '" data-onclick="gmSysFact(\'' + esc(f.id) + '\',true)">Yes</button>'
+      + '<button class="btn-sm" style="min-height:44px;' + (ans && !on ? "background:var(--gold);color:#0d1f35" : "") + '" aria-pressed="' + (ans && !on) + '" data-onclick="gmSysFact(\'' + esc(f.id) + '\',false)">No</button>'
       + '</div></div>';
   }
   function sysRegionHTML() {
@@ -18195,7 +18415,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (nx) {
       h += '<div style="font-size:13px;margin:4px 0">' + esc(nx.it.t) + '</div>'
         + (nx.it.who ? '<div style="font-size:12px;color:var(--muted)">Ask: ' + esc(nx.it.who) + '</div>' : "")
-        + '<div style="margin-top:8px"><button class="btn btn-p" data-haptic="success" onclick="gmSysDone(\'' + esc(nx.id) + '\')">Done</button></div>';
+        + '<div style="margin-top:8px"><button class="btn btn-p" data-haptic="success" data-onclick="gmSysDone(\'' + esc(nx.id) + '\')">Done</button></div>';
     } else h += '<div class="info">Nothing due right now.</div>';
     h += '</div>';
     var order = [], known = {};
@@ -18233,7 +18453,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       }
       if (!row) return;
       list.forEach(function (s) {
-        row.insertAdjacentHTML("beforeend", '<div style="padding:6px 0"><a href="#" style="color:var(--gold);font-weight:700;font-size:12px" onclick="gmSysOpen(\'' + esc(s.id) + '\');return false">' + esc(s.title) + '</a></div>');
+        row.insertAdjacentHTML("beforeend", '<div style="padding:6px 0"><a href="#" style="color:var(--gold);font-weight:700;font-size:12px" data-onclick="gmSysOpen(\'' + esc(s.id) + '\');return false">' + esc(s.title) + '</a></div>');
       });
     });
   }
@@ -19063,7 +19283,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var chip = function (k) {
       // The chosen language is a soft blue tint, not a dark fill; every chip is a thin 1px edge, 44px tall (owner 2026-12-01).
       var chipBg = k === lang ? "rgba(138,180,248,.18)" : "transparent";
-      return '<button class="btn-sm" lang="' + k + '" aria-pressed="' + (k === lang) + '" style="background:' + chipBg + ';color:var(--text);border:1px solid var(--border);min-height:44px" onclick="gmSetLang(\'' + k + '\')">' + L[k].name + '</button>';
+      return '<button class="btn-sm" lang="' + k + '" aria-pressed="' + (k === lang) + '" style="background:' + chipBg + ';color:var(--text);border:1px solid var(--border);min-height:44px" data-onclick="gmSetLang(\'' + k + '\')">' + L[k].name + '</button>';
     };
     var near = Object.keys(L).filter(function (k) { return MORE.indexOf(k) < 0 || k === lang; }), far = MORE.filter(function (k) { return k !== lang; });
     h += near.map(chip).join("") + '</div>';
@@ -19084,8 +19304,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   var KEY = "gm_threat_pack", DONE = "gm_threat_drills", FRESH_DAYS = 90;
   try {
     var st = document.createElement("style");
-    st.textContent = ".gm-th-drill{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;padding:8px 0;border-top:1px solid var(--border)}"
-      + ".gm-th-drill input{margin-top:3px;flex:none}.gm-th-news{font-size:12.5px;margin:4px 0;line-height:1.4}.gm-th-news a{color:var(--text);text-decoration:underline;text-decoration-color:var(--gold,#c9a24a);text-underline-offset:3px}"
+    st.textContent = ".gm-th-drill{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.45;padding:8px 0;border-top:1px solid var(--border)}"
+      + ".gm-th-drill input{margin-top:3px;flex:none}.gm-th-news{font-size:15px;margin:4px 0;line-height:1.4}.gm-th-news a{color:var(--text);text-decoration:underline;text-decoration-color:var(--gold,#c9a24a);text-underline-offset:3px}"
       + ".gm-th-top{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 6px 18px rgba(0,0,0,.08)}"
       + ".gm-th-row{padding:8px 0;border-top:1px solid var(--border)}#sections .gm-th-row>summary{cursor:pointer;display:grid;grid-template-columns:1fr 20px;gap:2px 12px;align-items:center;font-size:16px;line-height:1.35;font-weight:600}.gm-th-row>summary>*{grid-column:1}.gm-th-row>summary::after{grid-column:2;grid-row:1/3;margin:0!important}.gm-th-n{font-size:14px;font-weight:400;color:var(--muted)}";
     document.head.appendChild(st);
@@ -19130,7 +19350,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return p.drills.map(function (x, i) {
       var k = p.id + ":" + i, on = fresh(d[k]);
       return '<label class="gm-th-drill"><input type="checkbox" data-th="' + e(p.id) + '" data-i="' + i + '"' + (on ? " checked" : "")
-        + ' onchange="gmThreatTick(this.getAttribute(\'data-th\'),+this.getAttribute(\'data-i\'),this.checked)"><span><b>Try:</b> ' + e(x["try"])
+        + ' data-onchange="gmThreatTick(this.getAttribute(\'data-th\'),+this.getAttribute(\'data-i\'),this.checked)"><span><b>Try:</b> ' + e(x["try"])
         + '<br><span class="muted"><b>Passes if:</b> ' + e(x.pass) + "</span></span></label>";
     }).join("");
   }
@@ -19147,9 +19367,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + (pk.generated ? ' <span class="muted">Updated ' + e(niceDay(pk.generated)) + ".</span>" : ' <span class="muted">Offline: the drills are here; headlines arrive when the app is opened online.</span>') + "</div>";
     if (top) {
       h += '<div class="card gm-th-top"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><b>' + e(top.name) + "</b>" + heatTag(top, pk.days) + "</div>"
-        + '<p style="font-size:13px;margin:6px 0">' + e(top.story) + "</p>"
+        + '<p style="margin:6px 0">' + e(top.story) + "</p>"
         + (top.news.length ? top.news.slice(0, 2).map(newsHTML).join("") : "")
-        + '<details style="margin:6px 0"><summary style="cursor:pointer;font-size:12.5px">Signs to watch for</summary><ul style="margin:4px 0 0;padding-inline-start:18px;font-size:12.5px">'
+        + '<details style="margin:6px 0"><summary style="cursor:pointer;font-size:12.5px">Signs to watch for</summary><ul style="margin:4px 0 0;padding-inline-start:18px">'
         + top.signs.map(function (s) { return "<li>" + e(s) + "</li>"; }).join("") + "</ul></details>"
         + drillsHTML(top, d) + "</div>";
     } else {
@@ -19160,7 +19380,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       h += '<details class="gm-later"><summary style="cursor:pointer;font-weight:800;font-size:13px">Later (' + rest.length + ")</summary>"
         + rest.map(function (p) {
           return '<details class="gm-th-row"><summary>' + "<span>" + (rehearsed(p, d) ? "✔ " : "") + e(p.name) + "</span>" + heatTag(p, pk.days) + "</summary>"
-            + '<p style="font-size:12.5px;margin:6px 0">' + e(p.story) + "</p>" + p.news.slice(0, 2).map(newsHTML).join("") + drillsHTML(p, d) + "</details>";
+            + '<p style="margin:6px 0">' + e(p.story) + "</p>" + p.news.slice(0, 2).map(newsHTML).join("") + drillsHTML(p, d) + "</details>";
         }).join("") + "</details>";
     }
     return h;
@@ -19214,8 +19434,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + "html[data-theme=dark] body .ws-taps{background:linear-gradient(180deg,#0b1222,#121b31);box-shadow:inset 0 2px 7px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.05)}"
       + "html[data-theme=dark] body .ws-tap{color:#ece8dd;border-color:rgba(138,180,248,.28);background:linear-gradient(180deg,#2a3858 0%,#1c2742 60%,#151e35 100%);box-shadow:0 3px 0 #070c18,0 5px 9px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}"
       + "html[data-theme=dark] body .ws-tap.on{color:#f4fffa;background-color:#0b5e48;background-image:linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.08) 46%,rgba(255,255,255,0) 50%),linear-gradient(160deg,#25a27c 0%,#0b5e48 58%,#053226 100%)}"
-      + "html body .ws-row a[onclick^='gmSysOpen']{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;text-decoration:none;color:var(--text);background:rgba(255,255,255,.55);border:1px solid rgba(138,180,248,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.06)}"
-      + "html body .ws-row a[onclick^='gmSysOpen']::before{content:'\\2192';color:#0b57d0}html[data-theme=dark] body .ws-row a[onclick^='gmSysOpen']{background:rgba(255,255,255,.06)}"
+      + "html body .ws-row a[data-onclick^='gmSysOpen']{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:700;text-decoration:none;color:var(--text);background:rgba(255,255,255,.55);border:1px solid rgba(138,180,248,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.06)}"
+      + "html body .ws-row a[data-onclick^='gmSysOpen']::before{content:'\\2192';color:#0b57d0}html[data-theme=dark] body .ws-row a[data-onclick^='gmSysOpen']{background:rgba(255,255,255,.06)}"
       // Tick boxes (owner, 2026-11-13: "cheap, untidy"): a small round check inside a full 44 px tap area, gold coin when done.
       + "html body .gm-tap.gm-chk{position:relative;flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:-10px 0 -10px -10px;border:0;background:transparent;background-image:none;box-shadow:none;color:transparent;font-size:0}"
       + "html body .gm-tap.gm-chk::before{content:'';position:absolute;inset:10px;border-radius:50%;border:1.8px solid rgba(150,118,48,.65);background:linear-gradient(180deg,#fffdf8,#efe7d6);box-shadow:inset 0 1px 2px rgba(60,45,20,.18)}"
@@ -19363,8 +19583,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
 // A small speaker on each screen's top card reads its opening with the phone's own voice (offline, nothing leaves the
 // device). It shows only when the phone has a voice for the chosen language, so Gujarati is never read in an English accent.
 (function () {
-  var CODES = { en: "en-IN", hi: "hi-IN", mr: "mr-IN", gu: "gu-IN" }, WORD = { en: "Listen", hi: "\u0938\u0941\u0928\u0947\u0902", mr: "\u0910\u0915\u093e", gu: "\u0ab8\u0abe\u0a82\u0aad\u0ab3\u0acb" };
-  function lang() { try { return window.gmLang ? gmLang() : "en"; } catch (e) { return "en"; } }
+  var CODES = GM_SPEECH_CODES, WORD = { en: "Listen", hi: "\u0938\u0941\u0928\u0947\u0902", mr: "\u0910\u0915\u093e", gu: "\u0ab8\u0abe\u0a82\u0aad\u0ab3\u0acb" };
+  function lang() { return gmVoiceLang(); }
   function voiceFor(l) {
     try {
       if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return null;
@@ -19455,8 +19675,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<button type="button" class="gm-quiet" data-gm="gmAskMore">One more?</button></div>';
     }
     var q = id === "cash" ? CASH.q : factQ(id), btns;
-    if (id === "cash") btns = CASH.taps.map(function (t) { return '<button type="button" class="gm-qtap" onclick="gmAskAnswer(\'cash\',' + t[1] + ')">' + e(t[0]) + '</button>'; }).join("");
-    else btns = '<div class="gm-ask-yn"><button type="button" class="gm-qtap" onclick="gmAskAnswer(\'' + id + '\',1)">Yes</button><button type="button" class="gm-qtap" onclick="gmAskAnswer(\'' + id + '\',0)">No</button></div>';
+    if (id === "cash") btns = CASH.taps.map(function (t) { return '<button type="button" class="gm-qtap" data-onclick="gmAskAnswer(\'cash\',' + t[1] + ')">' + e(t[0]) + '</button>'; }).join("");
+    else btns = '<div class="gm-ask-yn"><button type="button" class="gm-qtap" data-onclick="gmAskAnswer(\'' + id + '\',1)">Yes</button><button type="button" class="gm-qtap" data-onclick="gmAskAnswer(\'' + id + '\',0)">No</button></div>';
     return '<div class="gm-ask"><div class="gm-ask-k">One question · makes this app fit you · ' + pr.known + ' of ' + pr.total + ' known</div>'
       + '<div class="gm-ask-q">' + e(q) + '</div><div class="gm-qtaps">' + btns + '</div>'
       + '<button type="button" class="gm-quiet" data-gm="gmAskLater">Not now</button></div>';
@@ -19556,7 +19776,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<p class="sx-lock-sub">' + (/Windows/.test(navigator.userAgent || "") ? 'Unlock with Windows Hello, your fingerprint or face.' : 'Unlock with your fingerprint or face.') + '</p>'
       + '<button type="button" class="gm-lock-go sx-lock-key" data-gm="gmUnlock">Unlock</button>'
       + '<details class="gm-lock-rec"><summary class="sx-lock-alt">Use your recovery code</summary><input id="gmLockCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="Recovery code">'
-      + '<button type="button" onclick="gmUnlockCode(document.getElementById(\'gmLockCode\').value)">Unlock with code</button></details>'
+      + '<button type="button" data-onclick="gmUnlockCode(document.getElementById(\'gmLockCode\').value)">Unlock with code</button></details>'
       + '<div class="gm-lock-msg" aria-live="polite"></div></div>';
     document.body.appendChild(el);
     // The chosen scene: the shared sea, or the shared sky as before. Either ends when the lock is removed; the sea also stops
@@ -19585,6 +19805,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       opened(); return true;
     });
   };
+  window.gmLockTry = function (code) { var r = rec(); return r ? hashCode(code, unb64(r.salt)).then(function (h) { return h === r.hash; }) : Promise.resolve(false); };   // read back from its saved copy; opens nothing
   window.gmLockNow = function () { if (!rec()) return; locked = true; paint(); if (vOpen()) V.lock(); };
   function makeCred(psalt) {
     return navigator.credentials.create({ publicKey: { extensions: psalt ? { prf: { eval: { first: psalt } } } : undefined,
@@ -19700,7 +19921,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<button class="gm-quiet gm-vault-undo" data-gm="gmVaultUndo">Stop sealing…</button>';
     return '<div class="gm-vault-off" style="margin-top:8px"><p style="font-size:13px;margin:0 0 6px">Your data on this device is not sealed yet: the phone’s own encryption protects it. Seal it so a copy of this device’s storage shows nothing.</p>'
       + '<label class="f-label" for="gmVaultCode">Your recovery code</label><input id="gmVaultCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">'
-      + '<button class="btn-sm" onclick="gmVaultSeal(document.getElementById(\'gmVaultCode\').value)">Seal my data</button></div>';
+      + '<button class="btn-sm" data-onclick="gmVaultSeal(document.getElementById(\'gmVaultCode\').value)">Seal my data</button></div>';
   }
   // Seal what is stored now: the code must match; the fingerprint or face adds its PRF key where the device gives one, and a
   // device without it is told that opening will need the code.
@@ -19739,7 +19960,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<p style="font-size:13px;margin:8px 0">Opens with this device’s fingerprint, face or Windows Hello. Locks when you are away for '
         + (idle >= 3600 ? "an hour" : Math.round(idle / 60) + " minutes") + '; the app switcher shows nothing.</p>'
         + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-sm" data-gm="gmLockNow">Lock now</button>'
-        + [[60, "1 min"], [300, "5 min"], [900, "15 min"]].map(function (o) { return '<button class="btn-sm" aria-pressed="' + (idle === o[0]) + '" style="' + (idle === o[0] ? "background:var(--gold);color:#0d1f35" : "") + '" onclick="gmLockIdle(' + o[0] + ')">' + o[1] + '</button>'; }).join("")
+        + [[60, "1 min"], [300, "5 min"], [900, "15 min"]].map(function (o) { return '<button class="btn-sm" aria-pressed="' + (idle === o[0]) + '" style="' + (idle === o[0] ? "background:var(--gold);color:#0d1f35" : "") + '" data-onclick="gmLockIdle(' + o[0] + ')">' + o[1] + '</button>'; }).join("")
         + '<button class="gm-quiet" data-gm="gmLockDisable">Turn off…</button></div>'
         + '<button class="gm-quiet gm-lock-new" data-gm="gmLockNewAsk">Make a new recovery code…</button>'
         + vaultHTML() + '</div>';
@@ -19768,7 +19989,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<p style="font-size:16px;margin:8px 0">' + (on ? "This app talks only to your own machines, and only your own AI answers. Notifications say nothing, and the lock closes after one minute." : "For the most private life. This app will talk only to your own machines: no weather, no job boards, no OneDrive, no cloud AI. Notifications will say nothing.") + '</p>'
       + (on && !rec() ? '<p style="font-size:16px;margin:8px 0">Turn on the privacy lock above too, so your data is encrypted on this device.</p>' : '')
       + (n ? '<details style="margin:8px 0"><summary>' + n + (n === 1 ? " try" : " tries") + ' to reach another address, stopped</summary><p style="font-size:16px;margin:8px 0">' + out.slice(-5).map(function (x) { return e(x.h); }).join(", ") + '</p></details>' : '')
-      + '<button class="btn-sm" onclick="gmSealedSet(' + (on ? "0" : "1") + ')">' + (on ? "Turn off\u2026" : "Turn on sealed mode") + '</button></div>';
+      + '<button class="btn-sm" data-onclick="gmSealedSet(' + (on ? "0" : "1") + ')">' + (on ? "Turn off\u2026" : "Turn on sealed mode") + '</button></div>';
   };
   setTimeout(sealTell, 4000);
   // Away too long: lock. Hidden: veil, so the app switcher and a glance show nothing.
@@ -19857,7 +20078,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<li>Set autopay for the <b>total</b> due on every card. Card interest of 36 to 45% a year wipes out every reward.</li>'
       + '<li>Keep each card under 30% of its limit.</li><li>Keep your oldest card open; one small spend every few months keeps it alive.</li></ol></details>'
       + '<details class="gm-card-more"><summary>Your cards (' + c.length + ') · add or change</summary><ul class="gm-card-list">'
-      + c.map(function (x) { return '<li>' + esc(x.name) + ' · statement on the ' + x.stmt + '<button type="button" class="gm-quiet" onclick="gmCardsDel(\'' + esc(x.id) + '\')">Remove</button></li>'; }).join("")
+      + c.map(function (x) { return '<li>' + esc(x.name) + ' · statement on the ' + x.stmt + '<button type="button" class="gm-quiet" data-onclick="gmCardsDel(\'' + esc(x.id) + '\')">Remove</button></li>'; }).join("")
       + '</ul>' + form + '</details></div>';
     return h;
   };
@@ -20013,13 +20234,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (qk === "electricity" || qk === "page") {
       var iid = qk === "page" ? "gmLevPage" : "gmLevElec";
       h += '<div style="display:flex;gap:8px;margin-top:6px;align-items:center"><input id="' + iid + '" inputmode="decimal" style="flex:1" aria-label="' + esc(q.q) + '">'
-        + '<button type="button" class="btn-sm" onclick="gmLevFact(\'' + qk + '\',document.getElementById(\'' + iid + '\').value)">Save</button></div>';
+        + '<button type="button" class="btn-sm" data-onclick="gmLevFact(\'' + qk + '\',document.getElementById(\'' + iid + '\').value)">Save</button></div>';
     } else if (qk === "state") {
-      h += '<div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="btn-sm" onclick="gmLevFact(\'state\',\'MH\')">Maharashtra</button>'
-        + '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmLevFact(\'state\',\'other\')">Another state</button></div>';
+      h += '<div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button type="button" class="btn-sm" data-onclick="gmLevFact(\'state\',\'MH\')">Maharashtra</button>'
+        + '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmLevFact(\'state\',\'other\')">Another state</button></div>';
     } else {
-      h += '<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn-sm" onclick="gmLevFact(\'' + qk + '\',true)">Yes</button>'
-        + '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" onclick="gmLevFact(\'' + qk + '\',false)">No</button></div>';
+      h += '<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn-sm" data-onclick="gmLevFact(\'' + qk + '\',true)">Yes</button>'
+        + '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-onclick="gmLevFact(\'' + qk + '\',false)">No</button></div>';
     }
     return h + '</div>';
   }
@@ -20035,7 +20256,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       var od = window.gmTaxOld(Math.max(0, gross - 50000 - ded)), diff = Math.abs(nw - od);
       return '<div class="road-col gm-lev-est" data-where="IN" style="margin-top:8px"><div style="font-size:12px;font-weight:800">Your numbers (a yearly gross of ' + fmt(gross) + ')</div>'
         + '<label class="f-label" style="margin-top:6px">Old-regime deductions you can really claim a year (80C, 80D, home-loan interest, HRA), \u20b9</label>'
-        + '<input inputmode="decimal" value="' + esc(ded || "") + '" onchange="gmLevTaxDed(this.value)" aria-label="Old-regime deductions a year">'
+        + '<input inputmode="decimal" value="' + esc(ded || "") + '" data-onchange="gmLevTaxDed(this.value)" aria-label="Old-regime deductions a year">'
         + '<div style="font-size:13px;margin-top:6px">New regime: <b>' + fmt(nw) + '</b> \u00b7 old regime: <b>' + fmt(od) + '</b></div>'
         + '<div style="font-size:13px;margin-top:2px">' + (diff < 1000 ? "About the same either way." : (nw <= od ? "The new regime saves " : "The old regime saves ") + "<b>" + fmt(diff) + "</b> a year.") + '</div>'
         + '<div style="font-size:12px;color:var(--muted);margin-top:4px">An estimate before surcharge relief and special rates; confirm with your tax filer.</div></div>';
@@ -20067,14 +20288,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     (lv.steps || []).forEach(function (s, i) {
       var on = !!steps[i];
       // one tappable row per step: a small round check and the step beside it (the row is the 44 px target)
-      h += '<li style="list-style:none;margin:0 0 4px -22px"><button type="button" class="gm-lev-step' + (on ? " on" : "") + '" data-lev-step="' + esc(lv.id) + '|' + i + '" aria-pressed="' + (on ? "true" : "false") + '" onclick="gmLevStep(\'' + esc(lv.id) + '\',' + i + ')">'
+      h += '<li style="list-style:none;margin:0 0 4px -22px"><button type="button" class="gm-lev-step' + (on ? " on" : "") + '" data-lev-step="' + esc(lv.id) + '|' + i + '" aria-pressed="' + (on ? "true" : "false") + '" data-onclick="gmLevStep(\'' + esc(lv.id) + '\',' + i + ')">'
         + '<span class="gm-lev-chk" aria-hidden="true">' + (on ? "\u2713" : "") + '</span><span class="gm-lev-t">' + (i + 1) + '. ' + esc(levMoney(s)) + '</span></button></li>';
     });
     h += '</ol>';
     if (lv.template && lv.template.text) {
       h += '<div style="font-size:12px;font-weight:800;margin-top:8px">' + esc(levMoney(lv.template.title || "Template")) + '</div>'
         + '<textarea readonly id="gmLevTpl-' + esc(lv.id) + '" rows="4" style="width:100%;font-size:12px;margin-top:4px">' + esc(levMoney(lv.template.text)) + '</textarea>'
-        + '<button type="button" class="btn-sm" style="margin-top:6px;background:var(--cardAlt);color:var(--text)" onclick="gmLevCopy(\'' + esc(lv.id) + '\')">Copy</button>';
+        + '<button type="button" class="btn-sm" style="margin-top:6px;background:var(--cardAlt);color:var(--text)" data-onclick="gmLevCopy(\'' + esc(lv.id) + '\')">Copy</button>';
     }
     h += levTaxHTML(lv);
     if (lv.portal) h += '<div style="font-size:12px;margin-top:8px">Official site: ' + esc(lv.portal) + '</div>';
@@ -20093,8 +20314,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return levStyle() + '<div class="road-col gm-lever gm-lever-open" data-lever="' + esc(lv.id) + '">'
       + '<div style="font-weight:800;font-size:14px">' + esc(levMoney(lv.title)) + '</div>' + levMain(lv)
       + '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
-      + '<button type="button" class="btn-sm" data-lev-done="' + esc(lv.id) + '" onclick="gmLevState(\'' + esc(lv.id) + '\',\'done\')">Done</button>'
-      + '<button type="button" class="gm-quiet" onclick="gmLevState(\'' + esc(lv.id) + '\',\'no\')">Not for me</button></div></div>';
+      + '<button type="button" class="btn-sm" data-lev-done="' + esc(lv.id) + '" data-onclick="gmLevState(\'' + esc(lv.id) + '\',\'done\')">Done</button>'
+      + '<button type="button" class="gm-quiet" data-onclick="gmLevState(\'' + esc(lv.id) + '\',\'no\')">Not for me</button></div></div>';
   }
   function levLaterCard(lv) {
     return '<details class="road-col gm-lever" data-lever="' + esc(lv.id) + '" style="margin-bottom:10px">'
@@ -20155,14 +20376,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + '<ol style="margin:8px 0 0;padding-left:20px;font-size:13px">' + (it.fix || []).map(function (x) { return '<li style="margin-bottom:4px">' + esc(x) + '</li>'; }).join("") + '</ol>'
         + '<div style="font-size:12px;color:var(--muted);margin-top:4px">about ' + esc(it.effortMin) + ' minutes · confirm with: ' + esc(it.confirm || "") + '</div>';
       if (it.template) h += '<div style="font-size:12px;font-weight:800;margin-top:8px">' + esc(it.template.title) + '</div><textarea readonly id="gmSpofTpl" rows="5" style="width:100%;font-size:12px">' + esc(it.template.text.split(" | ").join("\n")) + '</textarea>'
-        + '<button type="button" class="btn-sm" style="margin-top:4px;background:var(--cardAlt);color:var(--text)" onclick="(window.gmLlCopy||function(){})(\'gmSpofTpl\')">Copy</button>';
-      h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn-sm" onclick="gmSpofSet(\'' + esc(it.id) + '\',\'done\')">Closed</button>'
-        + '<button type="button" class="gm-quiet" onclick="gmSpofSet(\'' + esc(it.id) + '\',\'no\')">Not for us</button></div></div>';
+        + '<button type="button" class="btn-sm" style="margin-top:4px;background:var(--cardAlt);color:var(--text)" data-onclick="gmLlCopy(\'gmSpofTpl\')">Copy</button>';
+      h += '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn-sm" data-onclick="gmSpofSet(\'' + esc(it.id) + '\',\'done\')">Closed</button>'
+        + '<button type="button" class="gm-quiet" data-onclick="gmSpofSet(\'' + esc(it.id) + '\',\'no\')">Not for us</button></div></div>';
       if (open.length > 1) h += '<details style="margin-top:8px"><summary>Later (' + (open.length - 1) + ')</summary><ul style="margin:6px 0 0;padding-left:20px;font-size:12.5px">'
         + open.slice(1).map(function (x) { return '<li>' + esc(x.title) + '</li>'; }).join("") + '</ul></details>';
     }
     if (closed) h += '<details style="margin-top:6px"><summary>Closed (' + closed + ')</summary>' + items.filter(function (x) { return st[x.id]; }).map(function (x) {
-      return '<div style="display:flex;gap:8px;align-items:center;font-size:12.5px;padding:4px 0"><span style="flex:1">' + esc(x.title) + '</span><button type="button" class="gm-quiet" onclick="gmSpofSet(\'' + esc(x.id) + '\',\'\')">Reopen</button></div>';
+      return '<div style="display:flex;gap:8px;align-items:center;font-size:12.5px;padding:4px 0"><span style="flex:1">' + esc(x.title) + '</span><button type="button" class="gm-quiet" data-onclick="gmSpofSet(\'' + esc(x.id) + '\',\'\')">Reopen</button></div>';
     }).join("") + '</details>';
     return h + '</div>';
   };
@@ -20188,7 +20409,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var t = (pfState().ticks || {})[c.id] || [];
     gmSheet('<div class="sx-sheet-t">' + esc(c.moment) + '</div><p style="margin:0 0 8px;font-size:16px;line-height:1.5">In this order, before it leaves your hands.</p><ol style="list-style:none;margin:0;padding:0">'
       + c.items.map(function (x, n) { return '<li><button type="button" class="gm-pf-row' + (t[n] ? " on" : "") + '" aria-pressed="' + !!t[n] + '" data-gm="gmOldDevice" data-arg="' + n + '"><span class="gm-pf-chk" aria-hidden="true">' + (t[n] ? "\u2713" : "") + '</span><span class="gm-pf-t" style="font-size:16px;line-height:1.45">' + esc(x) + '</span></button></li>'; }).join("")
-      + '</ol>' + (t.some(Boolean) ? '<button type="button" class="gm-quiet" style="min-height:44px" onclick="gmPfReset(\'' + esc(c.id) + '\');gmOldDevice()">Start again (for the next one)</button>' : ""), { label: c.moment });
+      + '</ol>' + (t.some(Boolean) ? '<button type="button" class="gm-quiet" style="min-height:44px" data-onclick="gmPfReset(\'' + esc(c.id) + '\');gmOldDevice()">Start again (for the next one)</button>' : ""), { label: c.moment });
   };
   window.gmPreflightHTML = function () {
     var list = pfList(); if (!list.length) return "";
@@ -20197,7 +20418,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var h = '<div class="cat-t">Before a big moment</div><div class="road-col gm-pf" style="margin-bottom:12px">'
       + '<div style="font-size:12.5px;color:var(--muted)">A pilot’s habit: a short checklist before anything you cannot easily undo.</div>'
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">' + list.map(function (c) {
-        return '<button type="button" class="chip' + (open && open.id === c.id ? " on" : "") + '" aria-pressed="' + (open && open.id === c.id ? "true" : "false") + '" onclick="gmPfOpen(\'' + esc(c.id) + '\')">' + esc(c.moment) + '</button>';
+        return '<button type="button" class="chip' + (open && open.id === c.id ? " on" : "") + '" aria-pressed="' + (open && open.id === c.id ? "true" : "false") + '" data-onclick="gmPfOpen(\'' + esc(c.id) + '\')">' + esc(c.moment) + '</button>';
       }).join("") + '</div>';
     if (open) {
       var t = ((m.ticks || {})[open.id]) || [], n = open.items.filter(function (x, i) { return !!t[i]; }).length, all = n === open.items.length;
@@ -20208,9 +20429,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         + (cls === "sx-state-good" ? ';background-image:radial-gradient(90% 60% at 30% 0%,rgba(255,255,255,.12),rgba(255,255,255,0) 60%),linear-gradient(160deg,#2fae7a 0%,#13704f 55%,#0a4732 100%)' : "") + '">' + n + ' of ' + open.items.length + ' checked</span></div>'
         + '<ol style="list-style:none;margin:6px 0 0;padding:0">' + open.items.map(function (x, i) {
           var on = !!t[i];
-          return '<li><button type="button" class="gm-pf-row' + (on ? " on" : "") + '" aria-pressed="' + (on ? "true" : "false") + '" onclick="gmPfTick(\'' + esc(open.id) + '\',' + i + ')"><span class="gm-pf-chk" aria-hidden="true">' + (on ? "✓" : "") + '</span><span class="gm-pf-t">' + esc(x) + '</span></button></li>';
+          return '<li><button type="button" class="gm-pf-row' + (on ? " on" : "") + '" aria-pressed="' + (on ? "true" : "false") + '" data-onclick="gmPfTick(\'' + esc(open.id) + '\',' + i + ')"><span class="gm-pf-chk" aria-hidden="true">' + (on ? "✓" : "") + '</span><span class="gm-pf-t">' + esc(x) + '</span></button></li>';
         }).join("") + '</ol>'
-        + (n ? '<button type="button" class="gm-quiet" onclick="gmPfReset(\'' + esc(open.id) + '\')">Start again (for the next time)</button>' : "") + '</div>';
+        + (n ? '<button type="button" class="gm-quiet" data-onclick="gmPfReset(\'' + esc(open.id) + '\')">Start again (for the next time)</button>' : "") + '</div>';
     }
     return h + '</div>';
   };
@@ -20314,14 +20535,14 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   window.gmNeedsHTML = function () {
     var r = window.gmNeedsCalc(), h = '<div class="cat-t">What we must earn</div><div class="road-col gm-needs" style="margin-bottom:12px">';
-    if (!r) return h + '<div style="font-size:13px">Add your monthly spending in your profile to see what you must earn. <a href="#" class="gm-inl" onclick="editProfile();return false">Open the profile</a></div></div>';
+    if (!r) return h + '<div style="font-size:13px">Add your monthly spending in your profile to see what you must earn. <a href="#" class="gm-inl" data-onclick="editProfile();return false">Open the profile</a></div></div>';
     var cls = r.cur >= r.now ? "sx-state-good" : r.cur >= r.now * 0.9 ? "sx-state-watch" : "sx-state-low";
     var word = r.cur >= r.now ? "on track" : r.cur >= r.now * 0.9 ? "close: short by " + needRs(r.now - r.cur) : "short by " + needRs(r.now - r.cur);
     h += '<div style="font-size:13.5px">You need <b>' + needRs(r.now) + '</b> a month take-home to cover essentials, EMIs and a ' + r.rate + '% saving.</div>'
       + '<div style="font-size:13.5px;margin-top:6px">You bring in ' + needRs(r.cur) + (window.gmMoney && gmMoney() && gmMoney().rentPlan ? ' (both pays + rent)' : '') + ': <span class="' + cls + '" style="font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap;color:' + (cls === "sx-state-watch" ? "#2a1703" : "#fff")
       + (cls === "sx-state-good" ? ';background-image:radial-gradient(90% 60% at 30% 0%,rgba(255,255,255,.12),rgba(255,255,255,0) 60%),linear-gradient(160deg,#2fae7a 0%,#13704f 55%,#0a4732 100%)' : "") + '">' + esc(word) + '</span></div>'
       + '<div style="font-size:13px;margin-top:6px">In 3 years ' + needRs(r.y3) + ' · 5 years ' + needRs(r.y5) + ' · 10 years ' + needRs(r.y10) + ', at ' + r.infl + '% inflation.</div>'
-      + '<label class="f-label" style="margin-top:8px">Inflation you expect, % a year</label><input inputmode="decimal" value="' + esc(r.infl) + '" onchange="gmNeedsInfl(this.value)" aria-label="Inflation you expect, percent a year">';
+      + '<label class="f-label" style="margin-top:8px">Inflation you expect, % a year</label><input inputmode="decimal" value="' + esc(r.infl) + '" data-onchange="gmNeedsInfl(this.value)" aria-label="Inflation you expect, percent a year">';
     if (r.split) {
       h += '<div style="font-size:13px;margin-top:10px">Fixed ' + needRs(r.split.fixed) + ' · Variable ' + needRs(r.split.variable) + ' a month (from your bank messages)</div>';
       if (r.split.top.length) h += '<div style="font-size:12.5px;font-weight:800;margin-top:6px">The three biggest variable costs, and one cut each</div><ol style="margin:4px 0 0;padding-left:20px;font-size:12.5px">'
@@ -20371,7 +20592,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var r = gmReadMessage(text), body = '<div style="font-weight:800;font-size:15px;margin-bottom:6px">From your message</div>';
     if (DIGITS.test(String(text || "").replace(/(?:₹|rs\.?|inr)\s*[\d,]+(?:\.\d+)?/gi, ""))) body += '<p class="gm-card-note">This message holds a long number (an account or card number). Nothing but the amount below is kept.</p>';
     if (r.amount == null) body += '<p>No balance or amount found. Share a balance or bill message from your bank, EPFO, NPS or fund registrar.</p>';
-    else body += '<p>' + esc(r.label) + ': <b>' + inr(r.amount) + '</b></p><button type="button" class="btn-sm" onclick="gmAssetSave(\'' + r.kind + '\',' + r.amount + ')">Save it</button> ';
+    else body += '<p>' + esc(r.label) + ': <b>' + inr(r.amount) + '</b></p><button type="button" class="btn-sm" data-onclick="gmAssetSave(\'' + r.kind + '\',' + r.amount + ')">Save it</button> ';
     body += '<button type="button" class="btn-sm" data-gm="gmClose">Not now</button>';
     gmDlg(body);
   };
@@ -20380,7 +20601,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return '<div class="kc gm-reader"><b>Numbers from your messages, not guesses</b>'
       + '<p style="max-width:46ch">Share a job link and it goes to Find work. Share an EPFO balance SMS, a bank balance SMS, a card bill or a fund statement’s total to SecuRAX (Share, then SecuRAX), or paste it here. It is read on this phone and never leaves it.</p>'
       + '<textarea id="gmReadIn" rows="2" placeholder="Paste a balance or bill message"></textarea>'
-      + '<button type="button" class="btn-sm" onclick="gmReadOpen(document.getElementById(\'gmReadIn\').value)">Read it</button>'
+      + '<button type="button" class="btn-sm" data-onclick="gmReadOpen(document.getElementById(\'gmReadIn\').value)">Read it</button>'
       + (rows.length ? '<ul class="gm-assets">' + rows.map(function (k) { return '<li>' + k[1] + ': <b>' + inr(a[k[0]].v) + '</b> <small>updated ' + ago(a[k[0]].at) + '</small></li>'; }).join("") + '</ul>' : '')
       + '<p class="gm-card-note">EPF by SMS: send EPFOHO, your UAN and ENG to EPFO\u2019s SMS number (on the EPFO member portal) from your registered mobile, then share the reply here.</p></div>';
   };
@@ -20516,7 +20737,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (sample) h += '<p class="gm-card-note">Sample messages for a case study: nothing here is saved.</p>';
     if (ins.actions.length) h += '<p class="gm-card-now"><b>The one change worth most:</b> ' + esc(ins.actions[0].t) + '</p>';
     if (ins.actions.length > 1) h += '<details class="gm-card-more"><summary>Later (' + (ins.actions.length - 1) + ')</summary><ol>' + ins.actions.slice(1).map(function (a) { return '<li>' + esc(a.t) + '</li>'; }).join("") + '</ol></details>';
-    h += sample ? '<button type="button" class="btn-sm" onclick="renderAll()">Close the sample</button>' : '<details class="gm-card-more"><summary>Add more messages</summary><textarea id="gmSpendIn" rows="3" placeholder="Paste many messages at once"></textarea><button type="button" class="btn-sm" data-gm="gmSpendIn">Read them</button></details>';
+    h += sample ? '<button type="button" class="btn-sm" data-onclick="renderAll()">Close the sample</button>' : '<details class="gm-card-more"><summary>Add more messages</summary><textarea id="gmSpendIn" rows="3" placeholder="Paste many messages at once"></textarea><button type="button" class="btn-sm" data-gm="gmSpendIn">Read them</button></details>';
     return h + '</details></div>';
   };
   window.gmSpendIn = function () {
@@ -20719,7 +20940,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       if (!good.length) return;
       good.forEach(function (el) { el.classList.add("gm-fine-hidden"); });
       var line = document.createElement("div"); line.className = "gm-fine-line";
-      line.innerHTML = '<button type="button" class="gm-quiet" style="min-height:44px" onclick="gmFineShow(this)">'
+      line.innerHTML = '<button type="button" class="gm-quiet" style="min-height:44px" data-onclick="gmFineShow(this)">'
         + good.length + (good.length === 1 ? " thing is fine (show)" : " things are fine (show)") + "</button>";
       card.appendChild(line);
     });
@@ -20799,7 +21020,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     a.forEach(function (c) {
       if (!c || typeof c !== "object" || typeof c.text !== "string" || !c.text.trim() || typeof c.date !== "string") return;
       var conf = +c.conf; if (CALL_CONFS.indexOf(conf) < 0) return;
-      // A stored id goes into onclick='...', and a synced or restored file can plant one: word characters only.
+      // A stored id goes into data-onclick='...', and a synced or restored file can plant one: word characters only.
       out.push({ id: (typeof c.id === "string" && /^[\w-]{1,40}$/.test(c.id)) ? c.id : "c" + out.length, text: c.text, conf: conf, date: c.date,
         outcome: c.outcome === "yes" || c.outcome === "no" ? c.outcome : null, ts: +c.ts || 0 });
     });
@@ -20860,8 +21081,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + '<div style="font-size:14px;color:var(--muted);margin-top:2px">' + esc(c.conf) + '% confident \u00b7 by ' + esc(c.date)
       + (judged ? " \u00b7 " + (c.outcome === "yes" ? "it happened" : "it did not") : due ? " \u00b7 did it happen?" : "") + '</div>';
     if (due) h += '<div style="display:flex;gap:8px;margin-top:8px">'
-      + '<button type="button" class="btn-sm" data-call-yes="' + esc(c.id) + '" onclick="gmCallSet(\'' + esc(c.id) + '\',\'yes\')">Yes</button>'
-      + '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-call-no="' + esc(c.id) + '" onclick="gmCallSet(\'' + esc(c.id) + '\',\'no\')">No</button></div>';
+      + '<button type="button" class="btn-sm" data-call-yes="' + esc(c.id) + '" data-onclick="gmCallSet(\'' + esc(c.id) + '\',\'yes\')">Yes</button>'
+      + '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-call-no="' + esc(c.id) + '" data-onclick="gmCallSet(\'' + esc(c.id) + '\',\'no\')">No</button></div>';
     return h + '</div>';
   }
   function callScoreHTML(a) {
@@ -20894,7 +21115,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var form = '<label class="f-label" for="gmCallText">I expect\u2026</label>'
       + '<input id="gmCallText" maxlength="200" placeholder="a pay rise" aria-label="What you expect">'
       + '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap" role="group" aria-label="How confident">'
-      + CALL_CONFS.map(function (v) { return '<button type="button" class="btn-sm gm-call-chip' + (v === 70 ? " on" : "") + '" data-call-conf="' + v + '" aria-pressed="' + (v === 70 ? "true" : "false") + '" onclick="gmCallConf(this)">' + v + '% sure</button>'; }).join("")
+      + CALL_CONFS.map(function (v) { return '<button type="button" class="btn-sm gm-call-chip' + (v === 70 ? " on" : "") + '" data-call-conf="' + v + '" aria-pressed="' + (v === 70 ? "true" : "false") + '" data-onclick="gmCallConf(this)">' + v + '% sure</button>'; }).join("")
       + '</div><input type="hidden" id="gmCallConf" value="70">'
       + '<label class="f-label" style="margin-top:8px" for="gmCallDate">Judge it by</label>'
       + '<input type="date" id="gmCallDate" value="' + callYmd(def) + '" aria-label="Judge it by">'
@@ -20913,7 +21134,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   if (typeof renderPlan === "function") { var _rmCalls = renderPlan; renderPlan = function (E) {
     var h = _rmCalls(E), due = callsLoad().some(function (c) { return !c.outcome && callDue(c); });
     if (!due) return h.replace("<!--gm-calls-->", function () {
-      return '<details class="gm-plan-fold gm-judge"' + (window._gmJudge ? " open" : "") + ' ontoggle="window._gmJudge=this.open"><summary>Test your judgement</summary>' + gmCallsHTML() + '</details>';
+      return '<details class="gm-plan-fold gm-judge"' + (window._gmJudge ? " open" : "") + ' data-ontoggle="gmJudgeOpen(this.open)"><summary>Test your judgement</summary>' + gmCallsHTML() + '</details>';
     });
     h = h.replace("<!--gm-calls-->", "");
     var k = h.indexOf('<div class="cat-t"');
@@ -20931,9 +21152,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         if (due && d3) d3.insertAdjacentHTML("beforebegin", '<div class="road-col gm-call-today" style="margin-bottom:10px;font-size:13px">'
           + '<b>' + esc(due.text) + '</b> <span style="color:var(--muted)">\u00b7 ' + esc(due.conf) + '% confident \u00b7 did it happen?</span>'
           + ' <span style="display:inline-flex;gap:6px;margin-inline-start:6px">'
-          + '<button type="button" class="btn-sm" data-call-yes="' + esc(due.id) + '" onclick="gmCallSet(\'' + esc(due.id) + '\',\'yes\')">Yes</button>'
-          + '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-call-no="' + esc(due.id) + '" onclick="gmCallSet(\'' + esc(due.id) + '\',\'no\')">No</button></span>'
-          + ' <a href="#" class="gm-inl" style="margin-inline-start:6px" onclick="goTab(\'plan\');return false">All calls</a></div>');
+          + '<button type="button" class="btn-sm" data-call-yes="' + esc(due.id) + '" data-onclick="gmCallSet(\'' + esc(due.id) + '\',\'yes\')">Yes</button>'
+          + '<button type="button" class="btn-sm" style="background:var(--cardAlt);color:var(--text)" data-call-no="' + esc(due.id) + '" data-onclick="gmCallSet(\'' + esc(due.id) + '\',\'no\')">No</button></span>'
+          + ' <a href="#" class="gm-inl" style="margin-inline-start:6px" data-onclick="goTab(\'plan\');return false">All calls</a></div>');
       }
     } catch (e) {}
     return out;
@@ -20958,7 +21179,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     editing = false; renderAll();
   };
   window.gmMissionHTML = function () {
-    var m = mission(), edit = '<a href="#" class="gm-inl" onclick="gmMissionEdit();return false">Edit</a>';
+    var m = mission(), edit = '<a href="#" class="gm-inl" data-onclick="gmMissionEdit();return false">Edit</a>';
     var h = '<div class="road-col gm-mission" role="region" aria-label="Your mission">';
     if (editing) {
       h += '<label class="f-label" for="gmMissionText">Your mission, in one line (at most 140 characters)</label>'
@@ -21050,7 +21271,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       h += '<details class="road-col gm-goal-parked" style="margin-top:8px"><summary style="cursor:pointer;font-size:12.5px;font-weight:700">Parked (' + parked.length + ')</summary>'
         + '<div style="margin-top:6px">' + parked.map(function (oi) {
           return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><span>' + esc(S.okrs[oi].o) + '</span>'
-            + '<button type="button" class="btn-sm gm-goal-back" data-goal-back="' + oi + '" style="min-height:44px;padding:8px 14px" onclick="gmGoalUnpark(' + oi + ')">Bring back</button></div>';
+            + '<button type="button" class="btn-sm gm-goal-back" data-goal-back="' + oi + '" style="min-height:44px;padding:8px 14px" data-onclick="gmGoalUnpark(' + oi + ')">Bring back</button></div>';
         }).join("") + '</div></details>';
     }
     return h;
@@ -21128,12 +21349,12 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   function renewOpenCard(r) {
     return '<div class="road-col gm-renew-open" data-renew-open="' + esc(r.uid) + '" style="margin-bottom:12px">' + renewMain(r)
       + '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">'
-      + '<button type="button" class="btn-sm" data-renew-done="' + esc(r.uid) + '" onclick="gmRenewed(\'' + esc(r.uid) + '\')">Renewed</button></div></div>';
+      + '<button type="button" class="btn-sm" data-renew-done="' + esc(r.uid) + '" data-onclick="gmRenewed(\'' + esc(r.uid) + '\')">Renewed</button></div></div>';
   }
   function renewLaterCard(r) {
     return '<details class="road-col gm-renew-item" style="margin-bottom:8px"><summary style="cursor:pointer;font-weight:800;font-size:13px">' + esc(renewName(r))
       + ' <span style="font-weight:500;color:var(--muted)">\u00b7 due ' + esc(renewDay(r.date)) + '</span></summary><div style="margin-top:8px">' + renewMain(r)
-      + '<div style="margin-top:10px"><button type="button" class="btn-sm" data-renew-done="' + esc(r.uid) + '" onclick="gmRenewed(\'' + esc(r.uid) + '\')">Renewed</button></div></div></details>';
+      + '<div style="margin-top:10px"><button type="button" class="btn-sm" data-renew-done="' + esc(r.uid) + '" data-onclick="gmRenewed(\'' + esc(r.uid) + '\')">Renewed</button></div></div></details>';
   }
   function renewFormHTML(openNow) {
     var opts = '<option value="">Pick one: a licence or certificate, a policy, a paper</option>' + renewData().renewals.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.title) + '</option>'; }).join("");
@@ -21944,6 +22165,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Sync and your devices", "Connect them, add one, or seal your sync", "gmSyncOpen", "sync seal sealed sealing encrypt connect pair phone ipad laptop tablet second device same everywhere cloud private");
       act("Bring my life here", "Open the file from your old phone", "gmMoveIn", "new phone receive import transfer move data device");
       act("Restore from a backup", "Pick a copy from your OneDrive", "gmMsRestore", "lost stolen broken phone recover recovery get back data restore onedrive deleted");
+      act("My emergency page", "Every code you must keep: where it is, and does it work", "gmWaysOpen", "emergency codes recovery backup lost phone stolen locked out key password safe locker print");
       act("Backup phrase", "The words that open your backups on a new phone", "gmBkShow", "password key code backup phrase recovery");
       act("Log a spend", "Amount, kind, done", "gmSpendQuick", "expense spent spending paid bought money cost record");
       act("Rest and sounds", "Rain, sea or a fan to sleep or focus, and a spoken body scan", "gmRest", "white noise sleep sound rain sea fan yoga nidra nsdr body scan relax calm anxiety grounding meditation neend");
@@ -21952,6 +22174,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       act("Add or change your family", "Partner, children and their birth dates", "editProfile", "family member partner wife husband child kids son daughter onboard add profile");
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("My words", "Your dictionary and short forms", "gmWordsOpen", "dictionary personal user custom words spelling names shortcut abbreviation text replacement autocorrect short form");
+      act("Presence", "How you look, speak, write and carry yourself: two minutes a day", "gmPresence", "personality development grooming etiquette manners speaking voice posture walk communication presentation interview skin glow face dress clothes confidence table dining diplomatic listening soft skills");
       act("Incident clock", "A cyber incident at work: who must be told, and by when", "gmClockPage", "incident breach hacked ransomware cert-in rbi sebi irdai dpdp daksh regulator report deadline six hours notify attack");
       act("Scan papers", "The camera finds the page and makes a PDF", "gmScanPage", "scan scanner camera document photo page adobe camscanner lens receipt bill certificate pdf");
       if (gmAtDoor()) act("Share safely", "A paper by a link that ends, locked on this device", "gmShareSafe", "share send paper document link secure private aadhaar pan kyc copy watermark expire password encrypted");
@@ -22716,7 +22939,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   // head ({t, line}) names a group by how often it is used (the calm Ops tab): its own title and one status line, in place of "More (n)".
   window.gmCalmFoldHTML = function (tab, parts, inner, head) {
-    return '<details class="' + (head ? "gm-calm-grp" : "road-col") + ' gm-calm-more" data-tab="' + esc(tab) + '"' + (_open[tab] ? " open" : "") + ' ontoggle="gmCalmToggle(\'' + esc(tab) + '\',this.open)">'
+    return '<details class="' + (head ? "gm-calm-grp" : "road-col") + ' gm-calm-more" data-tab="' + esc(tab) + '"' + (_open[tab] ? " open" : "") + ' data-ontoggle="gmCalmToggle(\'' + esc(tab) + '\',this.open)">'
       + '<summary>' + (head ? esc(head.t) + ' <span class="gm-calm-sum">· ' + esc(head.line) + '</span>' : 'More (' + parts.length + ') <span class="gm-calm-sum">· ' + esc(parts.join(", ")) + '</span>') + '</summary>'
       + '<div class="gm-calm-in">' + inner + '</div></details>';
   };
@@ -23545,10 +23768,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // ── the engine ──
   var MX_URGENT = 7, MX_HARD = 14;
   var MX_Q = [
-    { k: "do", name: "Do now", line: "urgent and important" },
-    { k: "plan", name: "Schedule", line: "important, not urgent" },
-    { k: "ask", name: "Delegate", line: "urgent, not important" },
-    { k: "drop", name: "Drop or defer", line: "neither" }
+    { k: "do", name: "Do now", line: "urgent and important", none: "Nothing is urgent and important today." },
+    { k: "plan", name: "Schedule", line: "important, not urgent", none: "Nothing waits for a date. What you schedule shows here." },
+    { k: "ask", name: "Delegate", line: "urgent, not important", none: "Nothing is with someone else. What you hand over shows here." },
+    { k: "drop", name: "Drop or defer", line: "neither", none: "Nothing to let go of. That is a good sign." }
   ];
   var MX_RULES = [
     "Urgent: it has a date within " + MX_URGENT + " days, or it is late; or it is a hard deadline (a renewal, tax, insurance or an ID) within " + MX_HARD + " days; or it is one of Today's steps (the next step of your foundations, chosen by risk).",
@@ -23583,7 +23806,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     Q.do.sort(byRisk); Q.plan.sort(byRisk); Q.ask.sort(byDate);
     Q.drop.sort(function (a, b) { return a.n - b.n; });
     return { today: t0, total: total, resting: resting, top: Q.do[0] || null, rules: MX_RULES.slice(),
-      quads: MX_Q.map(function (q) { return { key: q.k, name: q.name, line: q.line, count: Q[q.k].length, items: Q[q.k] }; }) };
+      quads: MX_Q.map(function (q) { return { key: q.k, name: q.name, line: q.line, none: q.none, count: Q[q.k].length, items: Q[q.k] }; }) };
   };
 
   // ── the steps the app already holds (read only; nothing is asked) ──
@@ -23798,7 +24021,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     }).join("") + '</div>';
     var items = cur ? cur.items : [], shown = items.slice(0, 3), rest = items.slice(3);
     h += '<div class="gm-mx-list" role="list" aria-label="' + esc(cur ? cur.name : "") + '">'
-      + (shown.length ? shown.map(function (x, i) { return rowHTML(x, i === 0); }).join("") : '<div class="gm-mx-w">Nothing here. ' + (pick === "do" ? "Nothing is urgent and important today." : "") + '</div>') + '</div>';
+      + (shown.length ? shown.map(function (x, i) { return rowHTML(x, i === 0); }).join("") : '<div class="gm-mx-w">' + esc(cur ? cur.none : "") + '</div>') + '</div>';
     if (rest.length) h += '<details class="gm-mx-later"><summary>Later (' + rest.length + ')</summary><div role="list">' + rest.map(function (x) { return rowHTML(x, false); }).join("") + '</div></details>';
     if (!opts.wide) h += '<div class="gm-t2-acts"><button type="button" class="gm-quiet gm-mx-b" data-gm="gmMxView" data-arg="do">See all four boxes</button></div>';
     h += '<details class="gm-t2-how gm-mx-how"><summary>How we worked this out</summary><p>Each open step is sorted by two questions: is it urgent, and is it important? This is the Eisenhower matrix.</p><ul>'
@@ -23945,7 +24168,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     M.quads.forEach(function (q) {
       var items = q.key === "do" ? q.items.slice(M.top ? 1 : 0) : q.items, shown = q.key === "do" ? items : items.slice(0, 5), rest = q.key === "do" ? [] : items.slice(5);
       h += '<section class="gm-mx-sec" data-q="' + q.key + '" aria-label="' + esc(q.name) + '"><h3 class="gm-mx-sec-h">' + esc(q.name) + ' <span class="gm-mx-w">· ' + q.count + (q.count === 1 ? " step" : " steps") + ', ' + esc(q.line) + '</span></h3>'
-        + '<div role="list">' + (shown.length ? shown.map(function (x) { return rowHTML(x, false); }).join("") : '<p class="gm-mx-w">' + (q.key === "do" && M.top ? "Nothing else is urgent and important." : "Nothing here.") + '</p>') + '</div>'
+        + '<div role="list">' + (shown.length ? shown.map(function (x) { return rowHTML(x, false); }).join("") : '<p class="gm-mx-w">' + (q.key === "do" && M.top ? "Nothing else is urgent and important." : esc(q.none)) + '</p>') + '</div>'
         + (rest.length ? '<details class="gm-mx-later"><summary>Later (' + rest.length + ')</summary><div role="list">' + rest.map(function (x) { return rowHTML(x, false); }).join("") + '</div></details>' : "")
         + '</section>';
     });
@@ -25402,6 +25625,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
      rules give to people it is true for. A false certificate loses the seat and can be a crime: the screen says so.
    - Next year moves. Every figure is dated, and the answer is a range, never a promise.
    Stored in gm_odds. Held by tests/test_best_odds.js. */
+/* sx-part:odds gmOddsHTML */
 (function () {
   "use strict";
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -25479,6 +25703,13 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   // ── The plan: one route and one net for each person. Facts are dated; each has its source. ──
   // facts of 2026: IIT and NIT ranks counted from JoSAA's round 5 list (B.Tech seats, gender-neutral unless said)
   window.GM_IIT = { year: 2026, src: "https://josaa.nic.in", seats: 18160, sat: 179694, open: [15934, 18637], girls: 29824, vnit: { home: 53933, other: 45437 } };
+  // Where an engineering rank stands on those figures. Pure: rank and true claims in, one honest band out.
+  window.gmOddsJee = function (f) {
+    var D = window.GM_IIT, is = f && f.is || {}, rank = Math.round(num(f && f.rank));
+    var st = !rank ? "" : rank <= D.open[0] ? "in" : rank <= D.open[1] ? "edge" : is.girl && rank <= D.girls ? "girl" : is.home && rank <= D.vnit.home ? "home" : rank <= D.vnit.other ? "nit" : "out";
+    var top = Math.max(D.open[1], D.vnit.other, is.girl ? D.girls : 0, is.home ? D.vnit.home : 0);
+    return { rank: rank, need: D.open[1], top: top, st: st };
+  };
   var WHO = [["school", "Class 8 to 10"], ["plus", "Class 11 or 12, or a repeat year"], ["grad", "In college, or just finished"], ["work", "Working"]];
   var PULL = [["build", "Maths, machines, computers"], ["heal", "Biology and healing people"], ["serve", "Serving the public"], ["earn", "Earning soon"], ["unsure", "Not sure yet"]];
   var PLANS = {
@@ -25563,10 +25794,10 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   window.gmOddsSet = function (k, v) {
     var s = state(); if (k === "score") { var n = num(v); s.marks = n > 0 && n <= 720 ? n : 0; s.rank = n > 720 ? Math.min(2500000, n) : 0; }
     else if (k === "mocks") s.mocks = String(v).split(/[^\d]+/).map(Number).filter(function (x) { return x > 0 && x <= 720; }).slice(-30);
-    else if (k === "weeks") s.weeks = Math.min(150, num(v)); else if (k === "age") s.age = Math.min(25, num(v)); else if (k === "budget") s.budget = Math.min(1e6, num(v)); else return; save(s);
+    else if (k === "weeks") s.weeks = Math.min(150, num(v)); else if (k === "age") s.age = Math.min(25, num(v)); else if (k === "budget") s.budget = Math.min(1e6, num(v)); else if (k === "jeerank") s.jeerank = num(v) > 0 ? Math.min(2500000, Math.round(num(v))) : 0; else return; save(s);
   };
   document.addEventListener("change", function (e) { var k = e.target && e.target.getAttribute && e.target.getAttribute("data-odds"); if (k) window.gmOddsSet(k, e.target.value); });
-  var FACTS = [["girl", "The candidate is a girl"], ["ews", "Family income under \u20b98 lakh, no other category"], ["d1", "A parent is ex-defence"], ["d2", "A parent is serving in defence"], ["hilly", "A parent\u2019s home village is on the hilly list"], ["mkb", "From a listed village on the Karnataka border"]];
+  var FACTS = [["girl", "The candidate is a girl"], ["home", "Home state is Maharashtra"], ["ews", "Family income under \u20b98 lakh, no other category"], ["d1", "A parent is ex-defence"], ["d2", "A parent is serving in defence"], ["hilly", "A parent\u2019s home village is on the hilly list"], ["mkb", "From a listed village on the Karnataka border"]];
 
   // ── The screen ──
   var chip = function (gm, arg, label, on) { return '<button type="button" class="gm-chip-q" aria-pressed="' + !!on + '" data-gm="' + gm + '" data-arg="' + esc(arg) + '">' + esc(label) + '</button>'; };
@@ -25587,7 +25818,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       out: ["Not this year\u2019s MBBS on these figures", "About " + Math.max(1, gap) + " marks short. Decide between one well-planned repeat year and a health course you would be glad to do."] }[r.st];
     h += card(r.st ? "Where you stand in Maharashtra, on 2026 figures" : "Your marks against Maharashtra, 2026", say[0], say[1], scale(r) + '<label class="gm-wk-l">NEET marks, or your all-India rank<input inputmode="numeric" data-odds="score" value="' + esc(s.marks || s.rank || "") + '" placeholder="for example 505"></label>');
     h += '<div class="gm-wk-l">Category on the certificate</div><div class="gm-wk-row" role="group" aria-label="Category">' + CATS.map(function (c) { return chip("gmOddsCat", c[0], c[1], (s.cat || "OPEN") === c[0]); }).join("") + '</div>';
-    h += '<div class="gm-wk-l">True for us</div><div class="gm-wk-row" role="group" aria-label="True for us">' + FACTS.filter(function (x) { return x[0] !== "ews" || (s.cat || "OPEN") === "OPEN"; }).map(function (x) { return chip("gmOddsIs", x[0], x[1], s.is[x[0]]); }).join("") + '</div>';
+    h += '<div class="gm-wk-l">True for us</div><div class="gm-wk-row" role="group" aria-label="True for us">' + FACTS.filter(function (x) { return x[0] !== "home" && (x[0] !== "ews" || (s.cat || "OPEN") === "OPEN"); }).map(function (x) { return chip("gmOddsIs", x[0], x[1], s.is[x[0]]); }).join("") + '</div>';
     if (r.routes.length) h += '<h4>Your extra routes, the strongest first</h4>' + r.routes.map(function (x) { return '<div class="gm-od-r"><b>' + esc(x.t) + '</b><span class="gm-od-g">worth about ' + x.gain + (x.gain === 1 ? " mark" : " marks") + '</span><p>' + esc(x.why) + '</p><p class="gm-wk-m">Papers: ' + esc(x.papers) + ' In 2026: ' + x.seats + ' seats, last rank ' + n0(x.last) + '. <a href="' + esc(x.src) + '" target="_blank" rel="noopener noreferrer">Official page</a></p></div>'; }).join("");
     else if (s.is.hilly || s.is.mkb) h += '<p class="gm-wk-m">What you ticked did not close later than your own category in 2026, so it adds a second chance but no marks. Still claim it.</p>';
     h += '<p class="gm-wk-warn"><b>Use only what is true.</b> These are rights the rules give to the people they are meant for. A false domicile, caste or income paper loses the seat, even years later, and can be a crime.</p>';
@@ -25597,6 +25828,25 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       + (T ? '<div class="gm-wk-st" data-st="' + (T.lo >= r.needTop ? "yes" : T.hi < r.needTop ? "no" : "ask") + '"><b>' + (T.lo >= r.needTop ? "On course" : T.hi < r.needTop ? "Not yet: change something now" : "It could go either way") + '</b><br>You are near ' + T.now + ', moving ' + (T.pace >= 0 ? "up " : "down ") + Math.abs(T.pace) + ' a test. At half that pace you reach ' + T.lo + ' to ' + T.hi + '. You need about ' + r.needTop + '.</div>' : '<p class="gm-wk-m">Four scores or more draw the line.</p>') + '<p class="gm-wk-m">The cheapest marks are the ones you lose twice. After each mock, list every wrong answer by chapter and redo the top three chapters before the next one.</p>');
     h += fold("Which classes to join", "how to choose, without the hoardings", '<ol class="gm-wk-ul"><li>Try free first: NCERT for Biology, and the government\u2019s <a href="https://sathee.prutor.ai" target="_blank" rel="noopener noreferrer">SATHEE</a> lessons and tests from IIT Kanpur.</li><li>Join a class only for the subject where your mocks lose the most.</li><li>Ask for the middle score of last year\u2019s whole batch, not the toppers on the poster.</li><li>Sit in on three classes with the teacher you will really have.</li><li>Get the refund rule in writing. The central guidelines of 2024 ask for a part refund on leaving, no rank promises, and no enrolment under 16.</li></ol><p class="gm-wk-m">We name no coaching brand: we found no honest, checked results to compare them by.</p>');
     return h + '<p class="gm-wk-m">Counted on this device from the State CET Cell\u2019s 2026 allotment lists. Marks beside ranks are estimates. Next year will differ: use this to plan, and the new brochure to decide. <a href="' + esc(D.src) + '" target="_blank" rel="noopener noreferrer">Official lists</a></p>';
+  }
+  function jeeScale(r) {
+    var hi = 60000, at = function (x) { return Math.max(0, Math.min(100, x / hi * 100)).toFixed(1); }, a = at(r.need), b = at(r.top);
+    return '<div class="gm-od-sc" role="img" aria-label="' + esc("Your IIT seats closed at about rank " + n0(r.need) + ", and at about " + n0(r.top) + " with the NIT seats we counted" + (r.rank ? ". You are at rank " + n0(r.rank) : "") + ".") + '"><div class="gm-od-b"><i style="inset-inline-start:0%;width:' + a + '%" data-k="in"></i><i style="inset-inline-start:' + a + '%;width:' + (b - a).toFixed(1) + '%" data-k="mid"></i>' + (r.rank ? '<b style="inset-inline-start:' + at(r.rank) + '%"></b>' : "") + '</div><div class="gm-od-l"><span>rank 1</span><span>' + (r.rank ? "you: rank " + n0(r.rank) : "all-India rank") + '</span><span>' + n0(hi) + '</span></div></div>';
+  }
+  function jeeHTML(s) {
+    var D = window.GM_IIT, r = window.gmOddsJee({ rank: s.jeerank, is: s.is }), gap = r.st === "out" ? Math.max(1, r.rank - r.top) : 0, h = "";
+    var say = { "": ["Add a JEE rank to see where you stand", "In 2026 the last IIT B.Tech seat on the general list went at rank " + n0(D.open[1]) + ", and at " + n0(D.girls) + " for girls."],
+      in: ["Inside the IIT seats from round 1", "Your rank is inside last year\u2019s first list (" + n0(D.open[0]) + "). List the branches you truly want and stay for every round."],
+      edge: ["Inside the IIT seats after round 5", "The last IIT seat moved from rank " + n0(D.open[0]) + " to " + n0(D.open[1]) + " by round 5. Stay registered to the last round."],
+      girl: ["Inside the girls\u2019 IIT list", "The girls\u2019 list went to rank " + n0(D.girls) + ", beyond the general list\u2019s " + n0(D.open[1]) + "."],
+      home: ["Inside the home-state NIT seats we counted", "At NIT Nagpur the last open seat went at rank " + n0(D.vnit.home) + " for Maharashtra and " + n0(D.vnit.other) + " for other states. State seats are separate."],
+      nit: ["Inside the NIT seats we counted", "At NIT Nagpur the last open seat went at rank " + n0(D.vnit.other) + " for other states and " + n0(D.vnit.home) + " for Maharashtra. State seats are separate."],
+      out: ["Past the IIT and NIT seats we counted", "About " + n0(gap) + " ranks past the last seat we counted. Put the state exam first; the same preparation still serves it."] }[r.st];
+    h += card(r.st ? "Where you stand in engineering, on 2026 figures" : "Your JEE rank against 2026", say[0], say[1], jeeScale(r) + '<label class="gm-wk-l">JEE rank (all-India)<input inputmode="numeric" data-odds="jeerank" value="' + esc(s.jeerank || "") + '" placeholder="for example 18500"></label>');
+    h += '<p class="gm-wk-m">In 2026, the last general IIT seat went at rank ' + n0(D.open[1]) + ' (' + n0(D.open[0]) + ' in round 1), the girls\u2019 IIT list at ' + n0(D.girls) + ', and at NIT Nagpur ' + n0(D.vnit.home) + ' for Maharashtra and ' + n0(D.vnit.other) + ' for other states.</p>';
+    h += '<div class="gm-wk-l">True for us</div><div class="gm-wk-row" role="group" aria-label="True for us">' + FACTS.filter(function (x) { return x[0] === "girl" || x[0] === "home"; }).map(function (x) { return chip("gmOddsIs", x[0], x[1], s.is[x[0]]); }).join("") + '</div>';
+    h += fold("What works for everyone", "the same preparation, more than one door", '<ol class="gm-wk-ul"><li><b>Register for JEE Main, JEE Advanced and the state exam.</b> One preparation serves all three.</li><li><b>Stay for every round.</b> In 2026 the last IIT seat moved from rank ' + n0(D.open[0]) + ' to ' + n0(D.open[1]) + ' by round 5.</li><li><b>Get papers before the result.</b> Category, income and home-state certificates take weeks. A missing paper can cost the seat.</li></ol>');
+    return h + '<p class="gm-wk-m">Counted on this device from JoSAA\u2019s 2026 round 5 list (B.Tech seats, gender-neutral unless said). Ranks only: the list gives ranks, not marks. Next year will differ: use this to plan, and the new list to decide. <a href="' + esc(D.src) + '" target="_blank" rel="noopener noreferrer">Official list</a></p>';
   }
   function sportHTML(s) {
     var kids = (window.P && !window.P.example && Array.isArray(window.P.kids) ? window.P.kids : []).map(function (k) { return ageOf(k.dob); }).filter(function (a) { return a !== null && a < 18; }).sort(function (a, b) { return a - b; });
@@ -25618,6 +25868,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     if (news.length) h += '<h4>New on the official pages</h4>' + news.map(function (n) { return '<div class="gm-od-r"><a href="' + esc(n.link) + '" target="_blank" rel="noopener noreferrer">' + esc(n.title) + '</a><p class="gm-wk-m">' + esc(n.from) + '</p></div>'; }).join("");
     h += '<h4>The smart moves most people miss</h4><ol class="gm-wk-ul">' + p.edge.map(function (e) { return "<li>" + esc(e) + "</li>"; }).join("") + '</ol>';
     if (r.id === "med") h += seatHTML(s);
+    if (r.id === "eng") h += jeeHTML(s);
     h += fold("If it goes badly, or very well", "decided while calm", '<p><b>The early sign:</b> ' + esc(p.worst[0]) + '</p><p><b>What to do that day:</b> ' + esc(p.worst[1]) + '</p><p><b>If it goes better than planned:</b> ' + esc(p.best) + '</p>' + (["med", "eng", "civ"].indexOf(r.id) >= 0 ? '<p class="gm-wk-m">If the pressure ever feels like too much, call Tele-MANAS on 14416, free, day and night.</p>' : ""));
     h += fold("Why this and not the others", "the short answer", '<p>' + esc(whyNot(s, r.id)) + '</p>') + fold("Where the facts come from", "official pages", p.src.map(function (x) { return '<p><a href="' + esc(x[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(x[0]) + '</a></p>'; }).join("") + '<p class="gm-wk-m">Figures are for 2024 to 2026 and will move. Read the new notice before you act. Nobody can promise a seat or a post; this only puts your effort where it counts most. ' + (new Date().toISOString().slice(0, 10) > p.review ? '<b>These figures are due for a fresh look: check the official page first.</b>' : 'We look at this plan again by ' + esc(p.review) + '.') + '</p>');
     return h;
@@ -25640,4 +25891,5 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     document.head.appendChild(st);
   } catch (e) {}
 })();
+/* sx-part:end */
 if (window.gmFold) window.gmFold.wrap();   // smart folds: the outermost part of every redraw in this file

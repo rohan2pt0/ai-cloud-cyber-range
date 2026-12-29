@@ -84,7 +84,7 @@ State is as found on 15 November 2026. The command above is the truth after that
 | Gate | Blocks | State | What the audit found |
 |---|---|---|---|
 | `threat-models-hold` | open, paid | GO | Every model is complete. Two acceptances expire on 20 November (see section 1). |
-| `hosted-apps-own-origin` | open | NO-GO | The shared origin and the missing headers are accepted risks today. They must be closed, not re-dated, before strangers store data there. |
+| `hosted-apps-own-origin` | open | GO | Closed 2026-12-29: own origin, headers the host really sends, and a script policy that refuses any code the app did not ship. |
 | `launch-surfaces-modelled` | open | GO | The AI gateway, the sync hub, the installer and update channel, and the release pipeline each have a model. |
 | `paid-surfaces-modelled` | paid | GO | Payments and the licence are modelled before any code; every threat says what the build must do. |
 
@@ -250,7 +250,7 @@ accountant and counsel.
 |---|---|---|---|
 | Fake copies: a look-alike site or app collects people's money facts | New users | Signed releases; the report route | `fake-copy-report-route`, `trademark-cleared` |
 | One bad change reaches everyone at once: a stolen owner account, a hijacked build step, a hostile pull request | Every user | Checks on every change; a build agent only the owner can start | `repository-hardened`, `actions-pinned-by-commit`, `contributions-signed-off` |
-| Another page on the shared address reads stored data | Hosted users | Nothing; it is an accepted risk | `hosted-apps-own-origin` |
+| Another page on the shared address reads stored data | Hosted users | Own origin, real headers and a strict script policy | `hosted-apps-own-origin` |
 | A partner, parent or employer sets message-reading up on someone else | The person watched | It needs that person's own sign-in | `coercive-setup-modelled` |
 | "SecuRAX told me to invest": screens quoted as advice, or sold as advice by others | Users; the owner | No product is named | section 6 gates |
 | The free AI door is drained or steered into harm | The owner's bill; others | Allowance, origin check, kill switch | `gateway-abuse-rails`, `paid-surfaces-modelled` |

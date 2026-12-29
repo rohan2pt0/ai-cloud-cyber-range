@@ -1,0 +1,1 @@
+**The Life OS refuses code that is not its own.** Text that sneaks into a page (from a mail, a file or a web page) can no longer run as code: every button now names an action the app already has, and the browser itself blocks any other script. Nothing looks or works differently.

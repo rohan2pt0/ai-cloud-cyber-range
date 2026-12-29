@@ -16,7 +16,7 @@ setTimeout(() => {
   // 1. the bottom nav says Notes, and the tab id is unchanged
   const nav = doc.getElementById("gmNav");
   ok(nav && /Notes/.test(nav.textContent) && !/Inbox/.test(nav.textContent), "the bottom nav calls the tab Notes");
-  ok(!!nav.querySelector("button[onclick*=\"'inbox'\"]"), "the tab id stays inbox");
+  ok(!!nav.querySelector("button[data-onclick*=\"'inbox'\"]"), "the tab id stays inbox");
   // 2. the + is on every tab (Today and Money)
   w.gmNavGo("today");
   ok(!!doc.getElementById("gmNoteFab"), "the + is on Today");

@@ -18,6 +18,7 @@ permissions:
   contents: read
   issues: write
   pull-requests: read
+  actions: read
 
 jobs:
   issue:
@@ -25,6 +26,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with: { fetch-depth: 0 }   # the delivery numbers read the last four weeks of history
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with: { python-version: "3.12" }
       - name: "Build the backlog"
@@ -33,6 +35,17 @@ jobs:
         run: |
           python3 governance/backlog.py --markdown > body.md
           cat body.md >> "$GITHUB_STEP_SUMMARY"
+      # How often we ship, how often a change needs a fix, how long it takes, how fast a break is mended: from the pull requests' own times
+      - name: "How we deliver"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for p in 1 2 3 4; do gh api "repos/$GITHUB_REPOSITORY/pulls?state=closed&sort=updated&direction=desc&per_page=100&page=$p" \
+            --jq '.[] | select(.merged_at) | {created_at, merged_at, title}'; done | python3 -c 'import json,sys; json.dump([json.loads(x) for x in sys.stdin], open("pulls.json","w"))'
+          for p in 1 2 3 4 5 6 7 8 9 10; do gh api "repos/$GITHUB_REPOSITORY/actions/runs?branch=main&event=push&per_page=100&page=$p" \
+            --jq '.workflow_runs[] | {name, conclusion, created_at, head_sha}'; done | python3 -c 'import json,sys; json.dump([json.loads(x) for x in sys.stdin], open("runs.json","w"))'
+          printf '\n## How we deliver\n\n' >> body.md
+          python3 governance/delivery.py --pulls pulls.json --runs runs.json | sed 's/^/- /' >> body.md
       - name: "Restore the builder money history"
         uses: actions/cache@v6
         with:

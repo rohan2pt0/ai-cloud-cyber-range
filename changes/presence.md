@@ -1,0 +1,1 @@
+Presence: how you look, speak, write and carry yourself, one skill at a time, two minutes a day, with each study named and a voice mirror that never keeps your voice. It opens once nothing vital is missing in your foundations, or for a big day that is near.

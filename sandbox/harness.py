@@ -23,6 +23,7 @@ import re
 import select
 import shutil
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -390,6 +391,9 @@ class Browser:
 
     def __enter__(self):
         from playwright.sync_api import sync_playwright
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools"))
+        import pw_wait
+        pw_wait.use()   # waits without eval: the pages keep their strict script policy
         self._pw = sync_playwright().start()
         kw = {"headless": True, "args": ["--no-sandbox", *self._args]}
         if self._env is not None:

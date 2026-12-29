@@ -63,6 +63,15 @@ Parts of SecuRAX made by someone else, with their licences. Each licence text tr
 - **Upstream:** https://github.com/tesseract-ocr/tessdata (packaged at https://github.com/naptha/tesseract.js-data)
 - **Where it is used:** the Life OS text reader (`guiding-map/ocr/`), entirely on the device.
 
+## Tessdata files for the other languages
+
+- **What:** the trained language data that reads a printed paper in each of the app's languages; one file is fetched only when a paper needs it.
+- **Files:** `guiding-map/ocr/mar.traineddata.gz` (Marathi, also used for Hindi), `guiding-map/ocr/guj.traineddata.gz` (Gujarati), `guiding-map/ocr/ben.traineddata.gz` (Bengali), `guiding-map/ocr/tam.traineddata.gz` (Tamil), `guiding-map/ocr/tel.traineddata.gz` (Telugu), `guiding-map/ocr/kan.traineddata.gz` (Kannada), `guiding-map/ocr/mal.traineddata.gz` (Malayalam), `guiding-map/ocr/pan.traineddata.gz` (Punjabi), `guiding-map/ocr/urd.traineddata.gz` (Urdu), `guiding-map/ocr/ori.traineddata.gz` (Odia), `guiding-map/ocr/deu.traineddata.gz` (German), `guiding-map/ocr/spa.traineddata.gz` (Spanish), `guiding-map/ocr/fra.traineddata.gz` (French), `guiding-map/ocr/por.traineddata.gz` (Portuguese), `guiding-map/ocr/ind.traineddata.gz` (Indonesian), `guiding-map/ocr/rus.traineddata.gz` (Russian), `guiding-map/ocr/jpn.traineddata.gz` (Japanese), `guiding-map/ocr/chi_sim.traineddata.gz` (Chinese)
+- **Name and version:** traineddata for Tesseract, from the tessdata projects (npm `@tesseract.js-data/<language>` 1.0.0; the 4.0.0 set for Marathi, the smaller 4.0.0 best_int set for the rest)
+- **Licence:** Apache License 2.0 — the full text is in `guiding-map/ocr/LICENSE-APACHE-2.0.txt`
+- **Upstream:** https://github.com/tesseract-ocr/tessdata_best (packaged at https://github.com/naptha/tesseract.js-data)
+- **Where it is used:** the Life OS text reader (`guiding-map/ocr/`), entirely on the device.
+
 ## Typefaces: Jost and Instrument Serif
 
 - **What:** the two typefaces the Life OS is set in.

@@ -101,7 +101,7 @@ setTimeout(() => {
   inp3.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   ok("Escape closes the dialog", !d.getElementById("gmOverlay"));
   // one line in the header, beside All Apps, quiet and finger-sized
-  const btn = d.querySelector("#dash header .hdr-btn[onclick='gmFindOpen()']");
+  const btn = d.querySelector("#dash header .hdr-btn[data-onclick='gmFindOpen()']");
   ok("a quiet Find button sits in the header", !!btn && /Find/.test(btn.textContent) && btn.previousElementSibling && /All Apps/.test(btn.previousElementSibling.textContent), btn ? btn.textContent : "missing");
   ok("the Find button is not gold (quiet)", !/var\(--gold\)/.test(btn.getAttribute("style") || ""));
 

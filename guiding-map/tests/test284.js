@@ -18,7 +18,7 @@ setTimeout(() => {
   const S = w.eval("S"), KPIs = w.eval("KPIs"), isArchived = w.eval("isArchived"), checkedArr = w.eval("checkedArr");
   const started = k => !!(k.auto || S.vals[k.id] !== undefined || checkedArr("k", k.id).length);
   const untouched = () => KPIs.map((k, i) => [k, i]).filter(([k]) => !isArchived("k", k.id) && !started(k));
-  const cardFor = i => Array.from(d.querySelectorAll(".kc")).filter(c => c.getAttribute("onclick") === "openK(" + i + ")")[0];
+  const cardFor = i => Array.from(d.querySelectorAll(".kc")).filter(c => c.getAttribute("data-onclick") === "openK(" + i + ")")[0];
   const inClosedFold = c => { const det = c && c.closest("details"); return !!det && !det.open; };
   const visibleText = () => { const c = d.body.cloneNode(true); c.querySelectorAll("script,style").forEach(x => x.remove()); return c.textContent; };
   const inviteLines = () => (visibleText().match(/Start with one:/g) || []).length;

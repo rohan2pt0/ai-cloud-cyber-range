@@ -11,7 +11,7 @@ const boot = (store) => new JSDOM(html, { runScripts: "dangerously", pretendToBe
   beforeParse(w) { if (store) Object.keys(store).forEach((k) => w.localStorage.setItem(k, store[k]));
     w.confirm = () => false; w.alert = () => {}; w.scrollTo = () => {}; w.fetch = () => Promise.reject(new Error("offline")); } }).window;
 const day = (ago) => { const d = new Date(); d.setDate(d.getDate() - ago); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
-const idOf = (b) => ((b.getAttribute("onclick") || "").match(/gmNavGo\('([^']+)'\)/) || [])[1];
+const idOf = (b) => ((b.getAttribute("data-onclick") || "").match(/gmNavGo\('([^']+)'\)/) || [])[1];
 const doors = (w) => {
   w.gmNavMore(true);
   const sh = w.document.getElementById("gmMoreSheet");

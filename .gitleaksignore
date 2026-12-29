@@ -1,2 +1,16 @@
 # False positive: JDBC URL host:port (no credential) in the sprout compose file.
 294518cb2a53bacc4e22cfd9a0ad9b81fc9a9b60:local/compose/stage-sprout.yml:generic-api-key:39
+# Read one by one on 2026-12-29 after a scan of the whole history. The name of a browser storage slot ("KEY = ..."), not a key:
+ab59339448342b89f741e82b39c423e21f921741:guiding-map/tests/test_door_keeps.js:generic-api-key:21
+ab59339448342b89f741e82b39c423e21f921741:guiding-map/tests/test_door_keeps.js:generic-api-key:26
+7866ff922f499eb8e53b582ebc1c1e02289fdc98:guiding-map/ops.js:generic-api-key:694
+7866ff922f499eb8e53b582ebc1c1e02289fdc98:guiding-map/index.html:generic-api-key:9555
+7866ff922f499eb8e53b582ebc1c1e02289fdc98:guiding-map/tests/test_machines_travel.js:generic-api-key:8
+9504be18661cd3d0903bc54db972f2d8d4e05dbb:guiding-map/command/door.js:generic-api-key:7
+7298371bb4465a4faa83d2db9116eb8c848d71c1:guiding-map/command/door.js:generic-api-key:5
+00f6f0413a13141cb5fe2b6057e0cf9241e458aa:guiding-map/command/door.js:generic-api-key:5
+# The same JDBC host and port as above, no credential:
+d29a694e5ef36fb8c75bc2de147e126a2b0b2c67:local/compose/stage-sprout.yml:generic-api-key:39
+# Made-up keys that the attack tests feed to our own filter (the alphabet in order):
+ccc92b0f9a950b55cf4a6b2ee061ca43331fd21d:redteam/run_attacks.py:aws-access-token:52
+5290547cc8bcadfb4cdc7fcbea6c49e8adc9340c:apps/llm-gateway/tests/test_guardrails.py:aws-access-token:62

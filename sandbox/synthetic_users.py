@@ -30,7 +30,7 @@ STOP = set("a an the and or on in at to of for with by from as is are was were b
            "my your his her our their i you he she we they me us them do does did done can could should would will "
            "shall may might must".split())
 SELECTOR = ("button, [role=button], [role=menuitem], [role=tab], [role=link], a[href], "
-            "input, select, textarea, summary, [onclick]")
+            "input, select, textarea, summary, [onclick], [data-onclick]")
 META_JS = """(els) => {
   const roleOf = (e, tag) => {
     const r = e.getAttribute('role');
@@ -47,7 +47,7 @@ META_JS = """(els) => {
       if (['text', 'date', 'search', 'email', 'tel', 'url', 'password'].indexOf(t) >= 0) return 'textbox';
       return 'button';
     }
-    return e.getAttribute('onclick') ? 'button' : 'generic';
+    return (e.getAttribute("onclick") || e.getAttribute("data-onclick")) ? 'button' : 'generic';
   };
   const nameOf = (e, tag) => {
     const al = e.getAttribute('aria-label');

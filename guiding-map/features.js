@@ -1305,6 +1305,38 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/securax/140-YOUR-OWN-FRONT-DOOR/"
   },
   {
+   "id": "emergency-page",
+   "group": "Your own tools",
+   "icon": "key",
+   "name": "My emergency page: every code you must keep, and does it work",
+   "what": "One page that knows which recovery codes exist, where you keep each, and when you last proved it by typing it back from your copy. It prints for your papers and never holds a code.",
+   "cmd": "./securax open",
+   "path": "/",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-29",
+   "outcome": "A lost phone is an inconvenience, not a locked-out life: every way back is known to work before you need it.",
+   "shows": "in the Life OS: Find, then My emergency page",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/specs/phone-systems/"
+  },
+  {
+   "id": "presence",
+   "group": "Your own tools",
+   "icon": "book",
+   "name": "Presence: how you look, speak, write and carry yourself",
+   "what": "What officers and leaders are taught and most people never are: care, clothes, the first minute, voice, listening, diplomatic replies, posture, letters, speaking to a room and table manners. One skill at a time, two minutes a day, in the order of evidence, with each study named. It opens once nothing vital is missing in your foundations, or for a big day that is near.",
+   "cmd": "./securax open",
+   "path": "/presence.html",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-29",
+   "outcome": "You walk into an interview, a meeting or a dinner prepared, whatever school you went to.",
+   "shows": "My SecuRAX: Find, then Presence",
+   "light": "green",
+   "guide": "https://securax.pages.dev/docs/specs/presence/"
+  },
+  {
    "id": "share-safely",
    "group": "Your own tools",
    "icon": "key",

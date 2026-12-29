@@ -133,7 +133,7 @@
     <ul>
       <li><b><!-- fact:attacks -->11 of 11<!-- /fact --></b><span>attacks in our red-team suite blocked (OWASP LLM Top 10)</span></li>
       <li><b>&lt;&#8202;<!-- fact:refuse_ms -->50<!-- /fact --> ms</b><span>to refuse an attack, 95 times in 100; a slower build fails</span></li>
-      <li><b><!-- fact:tests -->2500+<!-- /fact --></b><span>automated tests run on every change</span></li>
+      <li><b><!-- fact:tests -->2550+<!-- /fact --></b><span>automated tests run on every change</span></li>
       <li><b><!-- fact:frameworks -->9<!-- /fact --></b><span>regulations and frameworks mapped to evidence, RBI and SEBI CSCRF among them</span></li>
     </ul>
     <p class="note">Counted from the code on every release. Mappings with evidence, not certifications: <a href="docs/securax/55-ENGINEERING-STANDARD/">what we do not claim</a>.</p>
@@ -224,13 +224,13 @@
 
 <section class="all" id="all">
 <details class="everything" id="everything">
-<summary><span>See every capability (<!-- fact:features -->82<!-- /fact -->)</span></summary>
+<summary><span>See every capability (<!-- fact:features -->84<!-- /fact -->)</span></summary>
 <!-- features:start -->
 <section class="alt" id="estate">
   <div class="wrap center">
     <span class="kicker">The whole estate</span>
     <h2>More than a gateway.</h2>
-    <p class="sub">The gateway is one of <!-- fact:features -->82<!-- /fact --> things SecuRAX does. These are the ones people use most.</p>
+    <p class="sub">The gateway is one of <!-- fact:features -->84<!-- /fact --> things SecuRAX does. These are the ones people use most.</p>
   </div>
   <div class="wrap grid3">
     <div class="card"><h3>The one next step</h3><p>Lost or unsure? One command reads where you are and tells you the single next thing to do, in plain words — no list, no jargon.</p><span class="light l-a">Partly built</span></div>
@@ -241,7 +241,7 @@
     <div class="card"><h3>AI security gateway</h3><p>Every AI call is checked: personal data masked, prompt injection blocked, data kept in India when it must be, and every call logged.</p><span class="light l-g">Built and proven</span></div>
   </div>
   <details class="more">
-    <summary>All 82 things SecuRAX does</summary>
+    <summary>All 84 things SecuRAX does</summary>
     <div class="wrap grid3">
     <div class="card"><h3>Human-in-command tool approvals</h3><p>When an AI agent asks to take a consequential action — move money, send a wire, email out — the gateway does not just block it: it holds the exact call for a human. `./securax approvals` or the Command Center lists what is waiting, one call at a time, with `Approve once` and `Refuse`; `./securax approve &lt;id&gt;` grants a single-use, ten-minute approval scoped to that exact tool and arguments, and only then does the agent&#x27;s next identical call go through. `./securax refuse &lt;id&gt;` or `Refuse` removes the call so it can never run. A different argument, a second attempt, or an expired grant is blocked again, and three blocked calls in a row stop the agent and ask for a person. Grants, refusals and expiries are written to the tamper-evident audit chain. The dangerous tools (shell, delete, drop) stay denied outright.</p><span class="light l-g">Built and proven</span></div>
     <div class="card"><h3>Incident playbooks</h3><p>Run an incident-response playbook as a live, ticked checklist. Pick a scenario (ransomware, data exfiltration, an exploited zero-day), start a run, and work the ordered steps through the NIST phases — triage, contain, eradicate, recover, report, learn — each step pointing at the estate&#x27;s own command that does the work (the forensic kit, the regulator clock, the fix-by register, restore). It records who did what and when, will not let you close while a critical step is open, and ends by writing a blameless postmortem seeded with the run&#x27;s timeline. A starting library for a BFSI SOC; add your own scenarios as data.</p><span class="light l-g">Built and proven</span></div>
@@ -318,6 +318,8 @@
     <div class="card"><h3>The Theatre: your own films, music, photos and books</h3><p>Your own streaming app on your own machine: films with subtitles, chapters and your place kept, music without losses, photos full screen, and podcasts, audiobooks and books on a shelf, on every device of yours. No account, no advert, nobody counting.</p><span class="light l-g">Built and proven</span></div>
     <div class="card"><h3>Scan papers: the camera finds the page and makes a clean PDF</h3><p>Point the camera at a page: it finds the edges, waits for a still hand, straightens the page, clears the shadows and goes on to the next. One PDF, to the size a form asks for. Nothing leaves the device.</p><span class="light l-g">Built and proven</span></div>
     <div class="card"><h3>More PDF tools: Word, compress, reading scans, on your own machine</h3><p>Over a hundred PDF tools at an address of your own: Word to PDF and back, make smaller to a set size, read a scan in English, Hindi and Marathi, repair, page numbers. Each one runs in your browser; no paper is sent, not even to your own machine.</p><span class="light l-a">Partly built</span></div>
+    <div class="card"><h3>My emergency page: every code you must keep, and does it work</h3><p>One page that knows which recovery codes exist, where you keep each, and when you last proved it by typing it back from your copy. It prints for your papers and never holds a code.</p><span class="light l-g">Built and proven</span></div>
+    <div class="card"><h3>Presence: how you look, speak, write and carry yourself</h3><p>What officers and leaders are taught and most people never are: care, clothes, the first minute, voice, listening, diplomatic replies, posture, letters, speaking to a room and table manners. One skill at a time, two minutes a day, in the order of evidence, with each study named. It opens once nothing vital is missing in your foundations, or for a big day that is near.</p><span class="light l-g">Built and proven</span></div>
     <div class="card"><h3>Share safely: a paper by a link that ends</h3><p>Write across the copy who it is for, lock it on your device, and send a link that ends by date or by number of openings, with a code if you like. You see when it was opened and can take it back. Your own machine keeps only a locked file it cannot open.</p><span class="light l-a">Partly built</span></div>
     </div>
   </details>
