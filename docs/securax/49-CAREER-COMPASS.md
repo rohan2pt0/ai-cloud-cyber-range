@@ -71,6 +71,8 @@ Every route also says, while the person is calm, the early sign that it is going
 
 **The daily word.** The site's daily build reads the notice pages of JoSAA, NTA, UPSC and the medical admission cells (`intel/oddswatch.py`) and the app shows at most two new notices for the person's own goal. A notice is a link; it never changes a plan or a number by itself. DigiLocker is not needed: when the partner route opens (queue `dpi-partner-route`), certificates can fill the "True for us" answers.
 
+**A JEE rank.** The JoSAA round 5 figures of 2026 place a rank on one line: inside the IIT seats from round 1 or round 5, on the girls' list, inside the home-state NIT seats, inside the other NIT seats, or past the seats counted, when the state exam comes first. It asks only a rank and claims that are true (girl, Maharashtra home) and invents no marks, because the official list gives ranks only.
+
 **A medical seat in Maharashtra.** The closing ranks are counted from the State CET Cell's own 2026 allotment lists for government-run colleges (rounds 1 and 3) and private ones (to stray round 2). The app places a score or rank on them, then shows only the extra claims the family says are true (EWS, defence, hilly area, Karnataka border), each with its papers and what it was worth. In 2026, for an Open candidate:
 
 | Claim | Last rank after round 3 | Worth about |
