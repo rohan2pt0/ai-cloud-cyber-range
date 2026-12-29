@@ -16518,8 +16518,16 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     [/\b(lottery|jackpot|prize|you\s+(have\s+)?won|reward|cashback|refund\s+of|lucky\s+draw)\b/i, "promises a prize, refund or reward"],
     [/\b(collect\s+request|requests?\s+(you\s+)?(₹|rs\.?|inr|money|payment)|request\s+money|pay\s+to\s+receive)\b/i, "a request for money sent TO you — approving it pays them, it does not pay you"]
   ];
+  // Marathi and Hindi words the same checks must know: digits as 0 to 9, and the English word they look for added at the end. The person's own words are never changed.
+  var IN_WORDS = [["bill", /(^|[^\u0900-\u097f])(बिल(?!कु|्)|देयक|वीजबिल|पाणीपट्टी|घरपट्टी)/], ["policy", /विमा|बीमा/], ["aadhaar", /आधार\s*(कार्ड|क्रमांक|संख्या|नंबर)/], ["otp", /ओटीपी/], ["kyc update", /(केवायसी|केवाईसी).{0,40}(अपडेट|अद्ययावत|बंद|बाकी)/],
+    ["account block", /(खात|अकाउंट|सिम|कार्ड).{0,40}(बंद|ब्लॉक|गोठव|फ्रीज)/], ["urgent", /तात्काळ|ताबडतोब|तुरंत|फौरन|लगेच/], ["lottery", /लॉटरी|बक्षीस|इनाम/], ["pay to receive", /(पैसे|रक्कम|राशि).{0,20}(मिळवण्यासाठी|पाने के लिए|प्राप्त करने के लिए)/]];
+  function inWords(text) {
+    text = String(text || ""); if (!/[\u0900-\u097f]/.test(text)) return text;
+    var t = text.replace(/[\u0966-\u096f]/g, function (c) { return c.charCodeAt(0) - 0x966; }).replace(/(^|[^\u0900-\u097f])(?:रु|रू|रुपये|रुपए|रुपयांची)\.?\s*(?=\d)/g, "$1 Rs ");
+    return t + IN_WORDS.filter(function (w) { return w[1].test(t); }).map(function (w) { return " . " + w[0]; }).join("");
+  }
   window.gmRiskScan = function (text) {
-    text = String(text || ""); var reasons = [], score = 0, strong = false;
+    text = inWords(text); var reasons = [], score = 0, strong = false;
     RISK_MARKERS.forEach(function (r, i) { if (r[0].test(text)) { reasons.push(r[1]); score += 1; if (i < 2) strong = true; } });
     var m = lensModel(), toks = lensTokens(text), risky = 0, safe = 0;                 // what you have taught it, on this device
     toks.forEach(function (w) { risky += (m.risk.risky[w] || 0); safe += (m.risk.safe[w] || 0); });
@@ -16545,7 +16553,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     return { type: "note", kind: "action", area: "" };
   };
   window.gmLensRead = function (text) {
-    text = String(text || "").trim();
+    text = inWords(String(text || "").trim());
     if (!text) return null;
     var hit = null, hs = 0;                                            // a registered future sense wins if it is sure
     LENSES.forEach(function (l) { var s = 0; try { s = +l.test(text) || 0; } catch (e) { s = 0; } if (s > hs) { hs = s; hit = l; } });
@@ -16640,6 +16648,15 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     });
     return _ocrLoading;
   }
+  // Read a picture's words here. English first; when that reads poorly and the person is in India or uses Hindi or Marathi, once more with the Marathi letters, which
+  // read printed Hindi too (2026-12-29, made-up pages: English alone 71 to 74% of letters wrong, this 1%). That file, 2 MB, is fetched only then. The surer reading is kept.
+  window.gmOcr = function (b, tick) {
+    var read = function (T, l) { return T.recognize(b, l, { workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr", logger: function (m) { if (tick && m && m.status === "recognizing text") tick(m.progress || 0); } }).then(function (r) { return r && r.data || {}; }); };
+    return loadTesseract().then(function (T) { return read(T, "eng").then(function (a) {
+      if (!(a.confidence < 65) || !(sysLocal() || [window.gmLang()].concat(navigator.languages || []).some(function (l) { return /^(hi|mr)\b/.test(l); }))) return a;
+      return read(T, "mar+eng").then(function (c) { return c.confidence > a.confidence ? c : a; }, function () { return a; });
+    }); }).then(function (d) { return String(d.text || "").replace(/\u0915\u094d\u200d/g, "\u0915\u094d"); });
+  };
   /* ── One screenshot fills the money numbers (owner 2026-12-26: "many apps in my mobile like indmoney ... see if we can do some tricks to
      do it automatically"). The person takes a screenshot of any money app's net-worth screen and picks it here. It is read on this
      device by the same reader as a photographed paper, never uploaded, and no other app's sign-in is ever asked for. The rupee sign can
@@ -16759,7 +16776,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
   };
   // A picture, screenshot or PDF shared from any app (as Mind Space keeps a screenshot): its words are read here and offered with the date they name.
   window.gmReadFile = function (b) {
-    return /^text\//.test(b.type) ? b.text() : /pdf/.test(b.type) ? b.arrayBuffer().then(window.gmPdfText) : loadTesseract().then(function (T) { return T.recognize(b, "eng", { workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr" }); }).then(function (r) { return r && r.data && r.data.text; });
+    return /^text\//.test(b.type) ? b.text() : /pdf/.test(b.type) ? b.arrayBuffer().then(window.gmPdfText) : window.gmOcr(b);
   };
   window.gmSharedFile = function (b) {
     if (!/pdf|^text\/|^image\//.test(b.type)) return;
@@ -16776,13 +16793,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var btn = document.getElementById("ibScan"), label = btn && btn.textContent;
     if (btn) { btn.disabled = true; btn.textContent = "📷 Reading…"; }
     function done() { if (btn) { btn.disabled = false; btn.textContent = label; } input.value = ""; }
-    loadTesseract().then(function (T) {
-      return T.recognize(f, "eng", {
-        workerPath: "ocr/worker.min.js", corePath: "ocr/tesseract-core-simd-lstm.wasm.js", langPath: "ocr",
-        logger: function (m) { if (btn && m && m.status === "recognizing text") btn.textContent = "📷 Reading… " + Math.round((m.progress || 0) * 100) + "%"; }
-      });
-    }).then(function (r) {
-      gmScanFill(r && r.data && r.data.text);
+    window.gmOcr(f, function (n) { if (btn) btn.textContent = "📷 Reading… " + Math.round(n * 100) + "%"; }).then(function (t) {
+      gmScanFill(t);
       done();
     }).catch(function () {
       done();

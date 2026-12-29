@@ -1,0 +1,1 @@
+**A printed Marathi or Hindi paper is read on your device.** Photograph a bill or a letter: the words, the amount and the last date are found as they are in English, with no language to choose. Messages in Marathi or Hindi that push you for an OTP or say your account will be blocked now get the same scam warning.

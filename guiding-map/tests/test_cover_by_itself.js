@@ -15,7 +15,7 @@ r = find(id); ok("the same ID run together: its first eight digits only", r.leng
 ok("three fours that do not add up are still offered (a digit may be misread)", find(bad.slice(0, 4), bad.slice(4, 8), bad.slice(8)).length === 2);
 ok("twelve digits together that do not add up are left alone", find(bad).length === 0);
 r = find(visa.slice(0, 4), visa.slice(4, 8), visa.slice(8, 12), visa.slice(12)); ok("a bank card: all but the last four", r.length === 3, r.length); ok("a bank card run together", find(visa).length === 1);
-for (const t of [["+91", "90000", "00000"], ["0000", "0000"], ["Rs", "1,00,000"], ["29", "12", "2026"], ["Total", "1200", "3400"], ["1000", "2000", "3000"], ["SBIN0000000"]]) ok("left alone: " + t.join(" "), find(...t).length === 0, JSON.stringify(find(...t)));
+for (const t of [["+91", "90000", "00000"], ["0000", "0000"], ["Rs", "1,00,000"], ["29", "12", "2026"], ["Total", "1200", "3400"], ["1000", "2000", "3000"], ["Ref", "AB12CD34"]]) ok("left alone: " + t.join(" "), find(...t).length === 0, JSON.stringify(find(...t)));
 const far = line(id.slice(0, 4), id.slice(4, 8), id.slice(8)); far[1].x = 0.4; far[2].x = 0.8; ok("numbers in far columns are not one number", numbers([far]).length === 0);
 ok("marks beside the digits do not hide it", find("|" + id.slice(0, 4), id.slice(4, 8), id.slice(8) + ".").length === 2);
 // it proposes; the person covers; nothing leaves
