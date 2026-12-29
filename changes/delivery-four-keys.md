@@ -1,0 +1,1 @@
+**Progress now says how long a change takes and how fast a break is mended.** `governance/delivery.py` reads each merge's author and commit dates from git alone, so `./securax progress` gains lead time (the median hours from a change being written to landing) and time to restore (the median hours from a merge to the next fix of the same scope).
