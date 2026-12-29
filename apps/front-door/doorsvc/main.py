@@ -8,6 +8,7 @@ nginx asks `/door/check` about EVERY request before it passes one on; only a sig
 - There is no password, no e-mail and no "forgot": the way back in is the same command, over the private network or SSH.
 - The passkey must prove the person (face, finger or device code), not only the device. The checks are Yubico's fido2 library's, not ours.
 - A signed-in cookie is random, kept here only as a hash, cannot be read by a page, and ends after 12 idle hours, a week, or a removal.
+- A TV may show the public earth and a code; a phone this door knows opens it, and only plain moves pass (wall.py).
 - A paper shared by a link is locked on the device first and ends by itself (send.py).
 - A request that changes something, or opens a live line, must come from this address's own pages.
 
@@ -35,6 +36,8 @@ from fido2.webauthn import AttestedCredentialData, PublicKeyCredentialRpEntity, 
 
 from .send import MAX_FILE, Sends, put_on
 from .store import LONGEST_S, MAX_DEVICES, Store, sha
+from .wall import Rooms
+from .wall import put_on as put_wall_on
 
 STATIC = pathlib.Path(__file__).with_name("static")
 _HOST = re.compile(r"(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*")
@@ -165,6 +168,8 @@ def let_in(device: str) -> Response:
 
 sends = Sends(os.path.join(os.path.dirname(store.path) or ".", "sends"), lambda: store.clock())
 put_on(app, sends, STATIC, signed_in, tries, body)
+rooms = Rooms(time.monotonic)
+put_wall_on(app, rooms, signed_in, body, tries)
 
 
 def tidy(name) -> str:

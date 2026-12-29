@@ -1353,6 +1353,22 @@ window.SECURAX_FEATURES = {
    "guide": "https://securax.pages.dev/docs/specs/presence/"
   },
   {
+   "id": "living-globe",
+   "group": "Your own tools",
+   "icon": "book",
+   "name": "The living globe: the earth this minute, on your TV",
+   "what": "The real earth as it is now: day and night, yesterday's clouds from NASA, the lights of 64,000 towns, today's earthquakes and the space station where it truly is. Fly to any of 162,000 towns and villages, down to the hills and fields, and learn when the station next crosses that sky. On a TV, scan the code and your phone becomes the wand.",
+   "cmd": "./securax open",
+   "path": "/wall/index.html",
+   "port": 0,
+   "service": false,
+   "added": "2026-12-29",
+   "outcome": "The family looks at the world together, and grandma's village is one word away.",
+   "shows": "My SecuRAX: Find, then The living globe; on a TV, your own address with /tv",
+   "light": "amber",
+   "guide": "https://securax.pages.dev/docs/specs/living-globe/"
+  },
+  {
    "id": "share-safely",
    "group": "Your own tools",
    "icon": "key",

@@ -1,0 +1,23 @@
+// What a hand can ask of the globe: a place, one of four things to see, nearer or farther, and (on the wand) pointing. The same controls on the wand and on a tablet
+// that shows the globe itself. send(move) is the only way out; places are looked up on this device, so a name that is typed is told to nobody; the pictures of the ground there are then fetched by the screen.
+import { find, shard, within } from "./core.js";
+const el = (tag, cls, text, on) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (tag === "button") { e.type = "button"; e.onclick = on; } return e; };
+const got = {}, load = (u, how) => (got[u] = got[u] || fetch(u).then(r => { if (!r.ok) throw new Error(u); return r[how](); }).catch(e => { delete got[u]; throw e; }));
+export function controls(box, send, { wand = false } = {}) {
+  const hits = el("div", "hits"), wrap = el("div", "find"), i = el("input"), chips = el("div", "chips"); hits.hidden = true; i.type = "search"; i.placeholder = "Fly to a town or village"; i.setAttribute("aria-label", "Fly to a town or village"); i.autocomplete = "off"; i.enterKeyHint = "go"; let turn = 0;
+  const pick = p => { hits.hidden = true; i.value = ""; i.blur(); send({ t: "go", lat: p.lat, lon: p.lon, n: p.n, in: within(p, navigator.language), tz: p.tz }); };
+  const look = async () => { const q = i.value, me = ++turn; if (q.trim().length < 2) { hits.hidden = true; return []; } let l; try { const [t, n] = await Promise.all([load("places/" + shard(q) + ".txt", "text"), load("places/names.json", "json")]); l = find(t, n, q); } catch (e) { l = null; } if (me !== turn) return []; hits.hidden = false; hits.replaceChildren(...(l && l.length ? l.map(p => { const b = el("button", "", p.n, () => pick(p)); b.append(el("small", "", within(p, navigator.language))); return b; }) : [el("p", "", l ? "Not on the list, which holds places of a thousand people or more. Try the nearest town." : "The list of places did not arrive. Try again when you are connected.")])); return l || []; };
+  i.oninput = look; i.onkeydown = async e => { if (e.key === "Enter") { e.preventDefault(); const l = await look(); if (l[0]) pick(l[0]); } }; wrap.append(i);
+  [["wander", "Wander"], ["station", "Space station"], ["quake", "Earthquakes"]].forEach(([v, t]) => chips.append(el("button", "chip", t, () => send({ t: "show", v })))); const parts = [hits, wrap, chips];
+  if (wand) parts.unshift(pad(send), (() => { const z = el("div", "zoom"); z.append(el("button", "chip", "Farther", () => send({ t: "zoom", k: 2.4 })), el("button", "chip", "Nearer", () => send({ t: "zoom", k: 0.42 }))); return z; })());
+  box.replaceChildren(...parts);
+}
+// The wand itself: hold, and point. The phone's own turning moves the globe; without that sense, or if it is not allowed, a finger on the pad does the same. Two fingers: nearer, farther
+function pad(send) {
+  const p = el("button", "pad"), t = el("b", "", "Hold, and point at the TV"), s = el("span", "", "Turn your wrist, or drag. Two fingers: nearer"), fingers = new Map(); p.append(t, s); let last = null, x = 0, y = 0, gap = 0;
+  const flush = () => { if (!x && !y) return; send({ t: "turn", x: Math.max(-2, Math.min(2, x)), y: Math.max(-2, Math.min(2, y)) }); x = y = 0; };
+  addEventListener("deviceorientation", e => { if (e.alpha === null) return; const now = [e.alpha, e.beta]; if (fingers.size === 1 && last) { let a = now[0] - last[0]; if (a > 180) a -= 360; if (a < -180) a += 360; const b = now[1] - last[1]; if (Math.abs(a) < 25 && Math.abs(b) < 25) { x -= a * 0.022; y -= b * 0.022; } } last = now; });
+  p.onpointerdown = async e => { p.setPointerCapture(e.pointerId); fingers.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; p.classList.add("on"); if (navigator.vibrate) navigator.vibrate(12); const D = window.DeviceOrientationEvent; if (D && D.requestPermission && !pad.asked) { pad.asked = true; try { await D.requestPermission(); } catch (q) {} } };
+  p.onpointermove = e => { const o = fingers.get(e.pointerId); if (!o) return; const n = [e.clientX, e.clientY]; fingers.set(e.pointerId, n); if (fingers.size === 2) { const [a, b] = [...fingers.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap && Math.abs(g - gap) > 14) { send({ t: "zoom", k: Math.max(0.5, Math.min(2, gap / g)) }); gap = g; } else if (!gap) gap = g; } else { x += (n[0] - o[0]) * 0.007; y += (n[1] - o[1]) * 0.007; } };
+  const up = e => { fingers.delete(e.pointerId); gap = 0; if (!fingers.size) p.classList.remove("on"); }; p.onpointerup = up; p.onpointercancel = up; p.oncontextmenu = e => e.preventDefault(); setInterval(flush, 90); return p;
+}

@@ -470,7 +470,9 @@ function onward() {
   const run = (story) => async () => { S.token = "white"; try { await api("/api/again", { story }); const o = await api("/api/overview"); if (o.phase.minute === null) await api("/api/start", {}); } finally { S.token = "blue"; } S.me = await api("/api/me"); await render(); window.scrollTo(0, 0); };
   const box = el("div", {}, big("Play again", run(undefined)));
   fetch(BASE + "api/pace").then((r) => r.json()).then((p) => { const n = (p.stories || []).find((x) => x.next); if (!n) return;
-    box.replaceChildren(...(n.id === p.story ? [big("Play again", run(p.story))] : [big("Next: " + n.name, run(n.id)), big("Play again", run(p.story), "secondary")])); }).catch(() => {});
+    box.replaceChildren(...(n.id === p.story ? [big("Play again", run(p.story))] : [big("Next: " + n.name, run(n.id)), big("Play again", run(p.story), "secondary")]));
+    // A crisis can be answered aloud too, to three people who ask: the rehearsal room of the app on this same address (never at a bare machine port)
+    if (S.door && BASE !== "/" && ["ransomware", "payment-fraud"].includes(p.story)) box.append(el("p", { class: "muted" }, "Now say it to their faces: the same crisis, asked aloud by three people."), big("Face them aloud", () => { location.href = "/presence.html#room=" + p.story; }, "secondary")); }).catch(() => {});
   return [box];
 }
 function end(s) {

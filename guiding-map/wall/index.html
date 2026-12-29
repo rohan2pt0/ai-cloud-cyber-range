@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self' https://earthquake.usgs.gov https://api.wheretheiss.at https://wvs.earthdata.nasa.gov https://tiles.maps.eox.at https://s3.amazonaws.com/elevation-tiles-prod/; form-action 'none'; base-uri 'none'">
+<title>The living globe</title><meta name="description" content="The earth as it is this minute: day and night, the lights of its towns, today's earthquakes and the space station.">
+<meta name="theme-color" content="#03060c"><meta name="referrer" content="no-referrer"><link rel="icon" href="../light-192.png"><link rel="stylesheet" href="wall.css"></head>
+<body><canvas id="c" aria-hidden="true"></canvas><div id="names" aria-hidden="true"></div>
+<a class="ic" id="x" href="../" aria-label="Close" hidden>✕</a>
+<main><div id="say" role="status" aria-live="polite"><p id="k">One moment</p><h1 id="h">The earth is turning into view</h1><p id="s"></p></div></main>
+<div id="card" hidden><div id="qr"></div><p id="ct"></p></div>
+<div id="hand" hidden></div><p id="src"></p>
+<script src="qr.js"></script><script type="module" src="wall.js"></script></body></html>

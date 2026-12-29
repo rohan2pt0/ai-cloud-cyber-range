@@ -1,0 +1,5173 @@
+Vadodara		IN	45	22.30	73.21	6
+Vienna		AT	180	48.21	16.37	85
+Valencia		VE	189	10.16	-68.00	45
+Virār		IN	13	19.46	72.81	6
+Varanasi		IN	101	25.32	83.01	6
+Vijayawada		IN	176	16.51	80.65	6
+Visakhapatnam		IN	176	17.68	83.20	6
+Voronezh		RU	301	51.67	39.19	9
+Volgograd		RU	316	48.71	44.50	132
+Victoria		HK	330	22.29	114.14	22
+Viana		AO	105	-8.91	13.37	51
+Vientiane		LA	373	17.97	102.60	147
+Valencia		ES	376	39.47	-0.38	42
+Vinh		VN	392	18.67	105.69	18
+Valenzuela		PH	92	14.70	120.97	44
+Vancouver		CA	452	49.25	-123.12	164
+Villa Nueva		GT	319	14.53	-90.59	133
+Vladivostok		RU	494	43.11	131.87	176
+Vilnius		LT	545	54.69	25.28	186
+Van		TR	559	38.49	43.38	2
+Victoria de Durango		MX	570	24.02	-104.66	123
+Valledupar		CO	593	10.47	-73.25	21
+Vellore		IN	63	12.92	79.13	6
+Vereeniging		ZA	26	-26.67	27.93	14
+Vũng Tàu		VN	8	10.35	107.08	4
+Virginia Beach		US	636	36.85	-75.98	16
+Veracruz		MX	662	19.18	-96.14	8
+Việt Trì		VN	687	21.32	105.40	18
+Vitória da Conquista		BR	110	-14.87	-40.84	52
+Vila Velha		BR	566	-20.33	-40.29	7
+Viciebsk		BY	757	55.19	30.20	82
+Vladimir		RU	762	56.14	40.40	9
+Villahermosa		MX	767	17.99	-92.94	115
+Vinnytsya		UA	799	49.23	28.47	46
+Viña del Mar		CL	803	-33.02	-71.55	30
+Vijayapura		IN	33	16.82	75.72	6
+Volzhsky		RU	316	48.79	44.78	132
+Vaughan		CA	102	43.84	-79.50	48
+Villavicencio		CO	828	4.13	-73.63	21
+Varna		BG	835	43.22	27.91	121
+Vitória		BR	566	-20.32	-40.34	7
+Vologda		RU	846	59.22	39.88	9
+Vladikavkaz		RU	856	43.04	44.67	9
+Valladolid		ES	867	41.66	-4.72	42
+Várzea Grande		BR	487	-15.65	-56.13	177
+Vigo		ES	878	42.23	-8.72	42
+Victoria		CA	452	48.44	-123.35	164
+Valparaíso		CL	803	-33.04	-71.63	30
+Villa Nicolás Romero		MX	188	19.63	-99.32	8
+Volta Redonda		BR	43	-22.52	-44.10	7
+Verona		IT	969	45.44	10.99	62
+Vila Flor		AO	105	-8.98	13.31	51
+Vantaa		FI	453	60.29	25.04	165
+Vanderbijlpark		ZA	26	-26.71	27.84	14
+Valera		VE	1009	9.32	-70.60	45
+Viamão		BR	215	-30.08	-51.02	7
+Vizianagaram		IN	176	18.12	83.41	6
+Varāmīn		IR	41	35.32	51.65	24
+Valencia		PH	413	7.91	125.09	44
+Velikiy Novgorod		RU	1071	58.52	31.27	9
+Valparaíso de Goiás		BR	206	-16.07	-47.98	7
+Việt Yên		VN	640	21.27	106.13	4
+Vancouver		US	393	45.64	-122.66	38
+Vĩnh Châu		VN	210	9.32	105.98	4
+Verāval		IN	45	20.91	70.37	6
+Volgodonsk		RU	286	47.51	42.15	9
+Vapi		IN	45	20.37	72.90	6
+Vidisha		IN	147	23.53	77.81	6
+Villa Canales		GT	319	14.48	-90.53	133
+Viranşehir		TR	641	37.22	39.76	2
+Valle de La Pascua		VE	1254	9.22	-66.01	45
+Vryheid		ZA	86	-27.77	30.79	14
+Valencia		US	78	34.44	-118.61	38
+Villeray–Saint-Michel–Parc-Extension	Villeray-Saint-Michel-Parc-Extension	CA	172	45.56	-73.61	48
+Valsād		IN	45	20.61	72.93	6
+Vespasiano		BR	109	-19.69	-43.92	7
+Vĩnh Long		VN	1285	10.25	105.97	4
+Varginha		BR	109	-21.55	-45.43	7
+Vitória de Santo Antão		BR	186	-8.12	-35.29	87
+Votorantim		BR	14	-23.55	-47.44	7
+Valdivia		CL	1402	-39.81	-73.25	30
+Valinhos		BR	14	-22.97	-47.00	7
+Villa Mercedes		CL	1068	-37.40	-71.98	30
+Villeurbanne		FR	564	45.77	4.88	69
+Visalia		US	78	36.33	-119.29	38
+Västerås	Vaesteras	SE	1435	59.62	16.55	94
+Virginia		ZA	531	-28.10	26.87	14
+Victorville		US	78	34.54	-117.29	38
+Vallejo		US	78	38.10	-122.26	38
+Vejalpur		IN	45	22.69	73.56	6
+Vĩnh Yên		VN	687	21.31	105.60	18
+Várzea Paulista		BR	14	-23.21	-46.83	7
+Vacoas		MU	1514	-20.30	57.48	246
+Vlorë		AL	1515	40.47	19.48	202
+Vihari		PK	11	30.04	72.36	5
+Vicenza		IT	969	45.55	11.55	62
+Vilhena		BR	538	-12.74	-60.15	183
+Ville-Marie		CA	172	45.50	-73.57	48
+Viseu		PT	1569	40.66	-7.91	190
+Velikiye Luki		RU	1113	56.34	30.54	9
+Venlo		NL	1467	51.37	6.17	142
+Vista		US	78	33.20	-117.24	38
+Votuporanga		BR	14	-20.42	-49.97	7
+Vasco da Gama		IN	1578	15.40	73.82	6
+Villa de Cura		VE	620	10.04	-67.49	45
+Votkinsk		RU	464	57.05	53.99	119
+Vĩnh Thạnh		VN	210	10.22	105.40	4
+Valença		BR	110	-13.37	-39.07	52
+Villupuram		IN	63	11.94	79.49	6
+Villa Alemana		CL	803	-33.05	-71.37	30
+Vacaville		US	78	38.36	-121.99	38
+Villa Mercedes		AR	1250	-33.68	-65.46	243
+Ventura		US	78	34.28	-119.29	38
+Vaniyambadi		IN	63	12.68	78.62	6
+Vostochnoe Degunino		RU	19	55.88	37.56	9
+Villa María		AR	142	-32.41	-63.24	70
+Valparai		IN	63	10.33	76.95	6
+Val Dor		MY	1055	5.25	100.49	101
+Velbert		DE	312	51.34	7.04	41
+Velampālaiyam		IN	63	11.14	77.31	6
+Vavoua		CI	674	7.38	-6.48	25
+Vĩnh Tuy		VN	34	21.00	105.88	18
+Victorias		PH	612	10.90	123.07	44
+Viacha		BO	145	-16.65	-68.30	72
+Volos		GR	1341	39.37	22.95	162
+Versailles		FR	140	48.80	2.13	69
+Vwawa		TZ	1087	-9.11	32.93	29
+Vīrappanchathiram		IN	63	11.35	77.71	6
+Villingen-Schwenningen		DE	489	48.06	8.49	41
+Vijalpor		IN	45	20.92	72.91	6
+Vitry-sur-Seine		FR	140	48.79	2.40	69
+Varese		IT	233	45.82	8.83	62
+Vorkuta		RU	1005	67.51	64.07	9
+Vyborg		RU	1656	60.71	28.75	9
+Valvedditturai		LK	1217	9.82	80.17	167
+Vanadzor		AM	1739	40.81	44.50	122
+Voskresensk		RU	1017	55.31	38.69	9
+Valença		BR	43	-22.25	-43.70	7
+Visnagar		IN	45	23.70	72.55	6
+Vinhedo		BR	14	-23.03	-46.98	7
+Viçosa		BR	109	-20.75	-42.88	7
+Viersen		DE	312	51.25	6.39	41
+Virac		PH	1191	13.58	124.24	44
+Valdemoro		ES	88	40.19	-3.68	42
+Vélez-Málaga		ES	438	36.78	-4.10	42
+Vlaardingen		NL	358	51.91	4.34	142
+Virudhachalam		IN	63	11.51	79.33	6
+Viana		BR	566	-20.39	-40.50	7
+Virudunagar		IN	63	9.59	77.96	6
+Venado Tuerto		AR	332	-33.75	-61.97	70
+Växjö	Vaexjoe	SE	1804	56.88	14.81	94
+Vila Nova de Gaia		PT	984	41.12	-8.61	190
+Vol’sk	Vol'sk	RU	368	52.04	47.38	145
+Vikindu		TZ	953	-7.01	39.30	29
+Vaasa		FI	1817	63.10	21.62	165
+Villa Carlos Paz		AR	142	-31.42	-64.49	70
+Venâncio Aires		BR	215	-29.61	-52.19	7
+Valle de Santiago		MX	195	20.39	-101.19	8
+Victoria		US	130	28.81	-97.00	53
+Viladecans		ES	181	41.31	2.01	42
+Vilanova i la Geltrú		ES	181	41.22	1.73	42
+Villasis		PH	1246	15.90	120.59	44
+Villa del Rosario		CO	395	7.83	-72.47	21
+Vīrarāghavapuram		IN	63	13.07	80.11	6
+Vacaria		BR	215	-28.51	-50.93	7
+Villa Elisa		PY	1050	-25.37	-57.59	98
+Valence		FR	564	44.93	4.91	69
+Vaslui		RO	1835	46.63	27.73	81
+Vinukonda		IN	176	16.05	79.74	6
+Villeneuve-d'Ascq		FR	1019	50.62	3.17	69
+Viareggio		IT	748	43.87	10.25	62
+Vyksa		RU	254	55.32	42.17	9
+Vriddhāchalam		IN	63	11.52	79.32	6
+Viçosa do Ceará		BR	121	-3.56	-41.09	58
+Výronas		GR	450	37.96	23.75	162
+Veenendaal		NL	735	52.03	5.56	142
+Valjevo		RS	250	44.28	19.90	111
+Villa Poeta José Gálvez Barrenechea		PE	1202	-12.21	-76.91	20
+Vineland		US	905	39.49	-75.03	16
+Vejle		DK	1212	55.71	9.54	120
+Vrindāvan		IN	101	27.58	77.70	6
+Vavuniya		LK	1217	8.75	80.50	167
+Villa Vicente Guerrero		MX	1687	19.12	-98.17	8
+Vinhomes Ocean Park		VN	34	20.99	105.95	18
+Veliko Tŭrnovo		BG	1927	43.08	25.63	121
+Verkhnyaya Pyshma		RU	214	56.97	60.58	97
+Villach		AT	1588	46.61	13.86	85
+Vinto		BO	371	-17.39	-66.32	72
+Viseu		BR	213	-1.20	-46.14	96
+Volzhsk		RU	943	55.87	48.36	9
+Vigevano		IT	233	45.31	8.85	62
+Veles		MK	1947	41.72	21.77	195
+Vénissieux		FR	564	45.70	4.89	69
+Villa Hayes		PY	1956	-25.09	-57.53	98
+Vargem Grande		BR	338	-3.54	-43.92	58
+Veszprém		HU	1957	47.09	17.91	83
+Vranje		RS	250	42.55	21.90	111
+Vryburg		ZA	738	-26.96	24.73	14
+Viramgām		IN	45	23.13	72.05	6
+Valdosta		US	576	30.83	-83.28	16
+Vyaz’ma	Vyaz'ma	RU	814	55.21	34.30	9
+Videira		BR	449	-27.01	-51.15	7
+Villa Bruzual		VE	1186	9.33	-69.12	45
+Viljoenskroon		ZA	531	-27.21	26.95	14
+Vannes		FR	1051	47.66	-2.76	69
+Vyshniy Volochëk		RU	676	57.59	34.57	9
+Voi		KE	2006	-3.40	38.56	34
+Vikārābād		IN	42	17.34	77.90	6
+Velletri		IT	129	41.69	12.78	62
+Verviers		BE	1149	50.59	5.86	131
+Venkatagiri		IN	176	13.96	79.58	6
+Victoria		PH	1072	13.18	121.28	44
+Vidnoye		RU	1017	55.55	37.71	9
+Viana		BR	338	-3.22	-45.00	58
+Venice		IT	969	45.44	12.33	62
+Vazhakkala		IN	363	10.01	76.33	6
+Vittoria		IT	463	36.95	14.53	62
+Vigia		BR	213	-0.86	-48.14	96
+Vila-real		ES	376	39.94	-0.10	42
+Vargem Grande Paulista		BR	14	-23.60	-47.03	7
+Vīrapāndi		IN	63	11.06	77.35	6
+Vatutino		RU	19	55.88	37.69	9
+Vinhomes Smart City		VN	34	21.00	105.74	4
+Vinhomes Times City		VN	34	20.99	105.87	18
+Vratsa		BG	2057	43.21	23.56	121
+Villarrica		CL	1024	-39.29	-72.23	30
+Verkhnyaya Salda		RU	214	58.05	60.55	97
+Valladolid		MX	270	20.69	-88.20	115
+Viedma		AR	1616	-40.82	-63.00	189
+Valle Hermoso		MX	508	25.67	-97.81	123
+Verrettes		HT	948	19.05	-72.47	114
+Vengara		IN	363	11.05	75.98	6
+Vigan		PH	1246	17.57	120.39	44
+Vite		IN	13	17.27	74.54	6
+Vsevolozhsk		RU	1656	60.02	30.67	9
+Villejuif		FR	140	48.79	2.36	69
+Vagharshapat		AM	2082	40.17	44.29	122
+Vikramasingapuram		IN	63	8.71	77.39	6
+Vattiyūrkāvu		IN	363	8.52	76.99	6
+Viterbo		IT	129	42.42	12.11	62
+Vitina		XK	2020	42.32	21.36	111
+Vredenburg		ZA	60	-32.91	17.99	14
+Vincennes		FR	140	48.85	2.44	69
+Vercelli		IT	366	45.32	8.42	62
+Vahdat		TJ	2109	38.56	69.01	160
+Volkhov		RU	1656	59.92	32.34	9
+Vélingara		SN	1568	13.15	-14.12	54
+Vlissingen		NL	2104	51.44	3.57	142
+Vinzons		PH	1191	14.17	122.91	44
+Vallenar		CL	1425	-28.58	-70.76	30
+Valenciennes		FR	1019	50.36	3.53	69
+Vishāram		IN	63	12.92	79.28	6
+Véroia		GR	841	40.52	22.20	162
+Villa Constitución		AR	332	-33.23	-60.33	70
+Varangaon		IN	13	21.02	75.91	6
+Vera Cruz		BR	110	-12.96	-38.61	52
+Villa Ángela		AR	882	-27.58	-60.71	70
+Villa de Mayo		AR	506	-34.50	-58.68	47
+Volksrust		ZA	739	-27.37	29.88	14
+Varkala		IN	363	8.73	76.72	6
+Vilankulo		MZ	1444	-22.00	35.32	113
+Vyshneve		UA	1120	50.39	30.37	46
+Virei		AO	979	-15.73	12.95	51
+Varash		UA	1014	51.34	25.86	46
+Vasto		IT	1486	42.11	14.71	62
+Vaijāpur		IN	13	19.93	74.73	6
+Viborg		DK	900	56.45	9.40	120
+Villarrica		PY	2173	-25.75	-56.44	98
+Valentín Alsina		AR	506	-34.67	-58.41	47
+Vaukavysk		BY	751	53.16	24.45	82
+Val-des-Arbres		CA	172	45.60	-73.68	48
+Völklingen	Voelklingen	DE	1205	49.25	6.86	41
+Várzea Alegre		BR	121	-6.79	-39.30	58
+Vangaindrano		MG	2174	-23.35	47.60	104
+Vellakkovil		IN	63	10.95	77.71	6
+Vargem Grande do Sul		BR	14	-21.83	-46.89	7
+Vernon		CA	452	50.27	-119.27	164
+Villa Altagracia		DO	1313	18.67	-70.17	66
+Vadavalli		IN	63	11.02	76.90	6
+Vic		ES	181	41.93	2.25	42
+Villamontes		BO	1294	-21.26	-63.47	72
+Vyāra		IN	45	21.11	73.39	6
+Vyatskiye Polyany		RU	580	56.23	51.06	191
+Vādāsinor		IN	45	22.96	73.34	6
+Vyazniki		RU	762	56.24	42.15	9
+Visconde do Rio Branco		BR	109	-21.01	-42.84	7
+Vichuga		RU	696	57.21	41.93	9
+Venray		NL	1467	51.52	5.97	142
+Vetapālem		IN	176	15.79	80.31	6
+Vitrolles		FR	356	43.46	5.25	69
+Voghera		IT	233	44.99	9.01	62
+Vilafranca del Penedès		ES	181	41.35	1.70	42
+Ventanas		EC	1106	-1.44	-79.46	49
+Voorburg		NL	358	52.07	4.36	142
+Valley Stream		US	31	40.66	-73.71	16
+Volodymyr-Volynskyi		UA	1096	50.85	24.32	46
+Vavatenina		MG	2120	-17.47	49.20	104
+Vakfıkebir	Vakfikebir	TR	1012	41.05	39.28	2
+Vilagarcía de Arousa		ES	878	42.60	-8.76	42
+Vaulx-en-Velin		FR	564	45.79	4.93	69
+Villaflores		MX	495	16.23	-93.27	8
+Vettūr		IN	363	8.72	76.73	6
+Villepinte		FR	140	48.96	2.53	69
+Vasylkiv		UA	1120	50.18	30.31	46
+Villeta		PY	1050	-25.51	-57.57	98
+Vilvoorde		BE	555	50.93	4.43	131
+Vazhayur		IN	363	11.22	75.90	6
+Vršovice		CZ	278	50.07	14.46	118
+Vuyyūru		IN	176	16.36	80.84	6
+Vršac		RS	1098	45.12	21.30	111
+Vilappil		IN	363	8.52	77.04	6
+Varaždin		HR	2240	46.30	16.34	163
+Viana do Castelo		PT	2128	41.69	-8.83	190
+Venganoor		IN	363	8.40	77.00	6
+Vassouras		BR	43	-22.40	-43.66	7
+Valuyki		RU	786	50.20	38.12	9
+Voerde		DE	312	51.60	6.69	41
+Valrico		US	317	27.94	-82.24	16
+Villamaría		CO	654	5.05	-75.51	21
+Villena		ES	376	38.64	-0.87	42
+Victoria Falls		ZW	2194	-17.93	25.83	92
+Vijāpur		IN	45	23.56	72.75	6
+Vijayapura		IN	33	13.30	77.80	6
+Vidin		BG	2271	43.99	22.88	121
+Villiappally		IN	363	11.62	75.63	6
+Victoriaville		CA	172	46.05	-71.97	48
+Villianur		IN	457	11.91	79.76	6
+Vedaraniyam		IN	63	10.37	79.85	6
+Varberg		SE	1811	57.11	12.25	94
+Victoria		HN	1461	14.94	-87.39	143
+Vestavia Hills		US	1100	33.45	-86.79	53
+Vapi INA		IN	45	20.36	72.93	6
+Villajoyosa		ES	376	38.51	-0.23	42
+Várzea da Palma		BR	109	-17.60	-44.73	7
+Vemalwāda		IN	42	18.47	78.87	6
+Vác		HU	1800	47.78	19.14	83
+Venaria Reale		IT	366	45.13	7.63	62
+Vagholi		IN	13	18.58	73.98	6
+Voznesensk		UA	616	47.56	31.34	46
+Vaḩīdīyeh		IR	41	35.71	51.47	24
+Vaḩīdīyeh		IR	41	35.61	51.03	24
+Verkhniy Ufaley		RU	269	56.05	60.23	97
+Villa Bisonó		DO	272	19.56	-70.88	66
+Vyshhorod		UA	1120	50.58	30.49	46
+Villefranche-sur-Saône		FR	564	45.99	4.72	69
+Vitória do Mearim		BR	338	-3.46	-44.87	58
+Ventspils		LV	2313	57.39	21.56	155
+Víctor Rosales		MX	1249	22.95	-102.70	8
+Vengola Kizhakkumbāgam		IN	363	10.06	76.48	6
+Velikiy Ustyug		RU	846	60.76	46.31	9
+Valparaiso		US	354	41.47	-87.06	53
+Viernheim		DE	462	49.54	8.58	41
+Vallabh Vidyanagar		IN	45	22.53	72.90	6
+Vinces		EC	1106	-1.56	-79.75	49
+Victoria		CL	1024	-38.23	-72.33	30
+Villa de San Antonio		HN	1437	14.33	-87.61	143
+Vienne		FR	564	45.53	4.87	69
+Villaguay		AR	997	-31.87	-59.03	70
+Vallentuna		SE	208	59.53	18.08	94
+Vandœuvre-lès-Nancy	Vandoeuvre-les-Nancy	FR	921	48.66	6.17	69
+Vilavoorkkal		IN	363	8.48	77.02	6
+Viby		DK	900	56.12	10.15	120
+Villanueva		CO	1255	5.28	-71.97	21
+Villanueva		HN	386	15.31	-87.99	143
+Vandavāsi		IN	63	12.50	79.61	6
+Vitorino Freire		BR	338	-4.29	-45.25	58
+Villa Regina		AR	1616	-39.10	-67.08	189
+Valdepeñas		ES	1238	38.76	-3.38	42
+Viry-Châtillon		FR	140	48.67	2.39	69
+Valkenswaard		NL	1028	51.35	5.46	142
+Verbania		IT	366	45.92	8.55	62
+Victoria-Fraserview		CA	452	49.22	-123.07	164
+Vilāngudi		IN	63	9.95	78.09	6
+Villeneuve-Saint-Georges		FR	140	48.73	2.45	69
+Vrilissia		GR	450	38.03	23.83	162
+Vadanappally		IN	363	10.47	76.08	6
+Vushtrri		XK	1551	42.82	20.97	111
+Vera Cruz		BR	110	-12.63	-41.03	52
+Villenave-d'Ornon		FR	954	44.78	-0.57	69
+Voluntari		RO	2342	44.49	26.17	81
+Villazón		BO	1368	-22.09	-65.59	72
+Villiers-sur-Marne		FR	140	48.83	2.55	69
+Vernier		CH	1143	46.22	6.08	204
+Velika Gorica		HR	2346	45.71	16.08	163
+Vila Galvão		BR	14	-23.47	-46.58	7
+Vierzon		FR	1364	47.22	2.07	69
+Villa General San Martín		AR	684	-31.44	-68.52	252
+Vechta		DE	572	52.73	8.29	41
+Vertientes		CU	781	21.26	-78.15	68
+Vyanda		BI	2357	-4.10	29.61	153
+Vadakku Valliyūr		IN	63	8.38	77.61	6
+Vega Baja		PR	2363	18.44	-66.39	203
+Vijayapuram		IN	363	9.59	76.56	6
+Vihti		FI	453	60.42	24.32	165
+Valente		BR	110	-11.41	-39.46	52
+Vaihingen an der Enz		DE	489	48.94	8.96	41
+Vandiyūr		IN	63	9.91	78.16	6
+Voúla		GR	450	37.84	23.78	162
+Vinaròs		ES	376	40.47	0.48	42
+Veendam		NL	1007	53.11	6.88	142
+Vinkovci		HR	2376	45.29	18.80	163
+Vestal		US	31	42.09	-76.05	16
+Villa Dolores		AR	142	-31.95	-65.19	70
+Villemomble		FR	140	48.88	2.50	69
+Vadnagar		IN	45	23.79	72.64	6
+Vicuña		CL	1279	-30.04	-70.71	30
+Vila do Conde		PT	984	41.35	-8.75	190
+Villaviciosa de Odón		ES	88	40.36	-3.90	42
+Vallauris		FR	356	43.58	7.05	69
+Vicência		BR	186	-7.66	-35.33	87
+Vettanād		IN	363	8.61	76.94	6
+Viñales		CU	1192	22.62	-83.71	68
+Villagrán		MX	195	20.51	-101.00	8
+Villiers-le-Bel		FR	140	49.01	2.40	69
+Vichy		FR	564	46.13	3.43	69
+Vohipaho		MG	2174	-23.55	47.50	104
+Verden		DE	572	52.92	9.24	41
+Vepagunta		IN	176	17.78	83.22	6
+Vadipatti		IN	63	10.08	77.96	6
+Varappuzha		IN	363	10.08	76.27	6
+Vera Cruz		BR	215	-29.72	-52.50	7
+Vigneux-sur-Seine		FR	140	48.70	2.41	69
+Villarrobledo		ES	1238	39.27	-2.60	42
+Veranópolis		BR	215	-28.94	-51.55	7
+Ventersdorp		ZA	738	-26.31	26.82	14
+Vernon Hills		US	112	42.22	-87.98	53
+Vanves		FR	140	48.82	2.29	69
+Vernon		FR	1198	49.09	1.46	69
+Vileyka		BY	1401	54.49	26.91	82
+Villa Nueva		AR	142	-32.43	-63.25	70
+Vrbas		RS	1098	45.57	19.64	111
+Villeneuve-sur-Lot		FR	954	44.41	0.70	69
+Vaudreuil-Dorion		CA	172	45.40	-74.03	48
+Villanueva de la Serena		ES	1326	38.98	-5.80	42
+Valente Diaz		MX	662	19.16	-96.22	8
+Viswanatham		IN	63	9.43	77.80	6
+Valle de Bravo		MX	188	19.19	-100.13	8
+Val-d'Or		CA	172	48.10	-77.80	48
+Veghel		NL	1028	51.62	5.55	142
+Vynohradiv		UA	1288	48.14	23.04	46
+Vohibinany		MG	787	-17.35	49.03	104
+Varel		DE	572	53.40	8.14	41
+Vilyuchinsk		RU	1211	52.93	158.41	239
+Vezirköprü	Vezirkoeprue	TR	715	41.14	35.45	2
+Victoria		AR	997	-32.62	-60.15	70
+Vayalār		IN	363	9.71	76.34	6
+Valls		ES	181	41.29	1.25	42
+Villaricca		IT	343	40.92	14.19	62
+Vught		NL	1028	51.65	5.29	142
+Velur		IN	63	11.11	78.00	6
+Vang Vieng		LA	2426	18.92	102.45	147
+Volokolamsk		RU	1017	56.03	35.97	9
+Vsetín		CZ	1788	49.34	18.00	118
+Vellalūr		IN	63	10.98	77.03	6
+Vineyard		US	78	38.46	-121.35	38
+Vittorio Veneto		IT	969	45.98	12.30	62
+Vincentown		US	905	39.93	-74.75	16
+Vale of Leven		GB	481	55.97	-4.58	15
+Vị Thanh		VN	210	9.78	105.47	4
+Victoria		PH	339	14.23	121.33	44
+Viçosa		BR	306	-9.37	-36.24	128
+Velenje		SI	2447	46.36	15.11	224
+Valparaíso		BR	14	-21.23	-50.87	7
+Vilankurichi		IN	63	11.07	77.02	6
+Ventimiglia		IT	511	43.79	7.61	62
+Verl		DE	312	51.88	8.52	41
+Villeparisis		FR	140	48.94	2.61	69
+Vīrakeralam		IN	63	11.01	76.91	6
+Veinticinco de Mayo		AR	506	-35.43	-60.17	47
+Vypīn		IN	363	9.97	76.25	6
+Visby		SE	2459	57.64	18.30	94
+Vengattūr		IN	63	13.10	79.93	6
+Villa Gesell		AR	506	-37.26	-56.97	47
+Vaikam		IN	363	9.75	76.40	6
+Vicksburg		US	1315	32.35	-90.88	53
+Vel’sk	Vel'sk	RU	774	61.07	42.10	9
+Vänersborg	Vaenersborg	SE	492	58.38	12.32	94
+Vero Beach South		US	317	27.62	-80.41	16
+Van Buren		US	1137	35.44	-94.35	53
+Voinjama		LR	2332	8.42	-9.75	93
+Vadakkanandal		IN	63	11.78	78.84	6
+Vattalkundu		IN	63	10.16	77.76	6
+Vertou		FR	823	47.17	-1.47	69
+Volla		IT	343	40.87	14.34	62
+Victoria		SC	2472	-4.62	55.46	309
+Vícar		ES	438	36.83	-2.64	42
+Valinda		US	78	34.05	-117.94	38
+Vellūr		IN	363	8.63	76.83	6
+Valmiera		LV	2475	57.54	25.43	155
+Valley Station		US	482	38.11	-85.87	174
+Vimercate		IT	233	45.62	9.37	62
+Valašské Meziříčí		CZ	1788	49.47	17.97	118
+Valdagno		IT	969	45.64	11.30	62
+Vikhorevka		RU	483	56.12	101.18	175
+Vilcún		CL	1024	-38.67	-72.23	30
+Voorschoten		NL	358	52.13	4.45	142
+Vereshchagino		RU	321	58.08	54.66	97
+Vreden		DE	312	52.04	6.83	41
+Vignola		IT	713	44.48	11.01	62
+Valadares		PT	984	41.09	-8.63	190
+Vukovar		HR	2376	45.35	19.00	163
+Venice		US	317	27.10	-82.45	16
+Voiron		FR	564	45.36	5.59	69
+Vilnohirsk		UA	324	48.48	34.02	46
+Villeneuve-la-Garenne		FR	140	48.94	2.31	69
+Volendam		NL	412	52.49	5.07	142
+Villa Park		US	112	41.89	-87.99	53
+Vertentes		BR	186	-7.90	-35.99	87
+Várzea Alegre		BR	121	-5.35	-40.38	58
+Verdun		FR	921	49.16	5.38	69
+Vredendal		ZA	60	-31.67	18.50	14
+Vélizy-Villacoublay		FR	140	48.78	2.19	69
+Vāsudevanallūr		IN	63	9.24	77.41	6
+Valongo		PT	984	41.19	-8.50	190
+Veresegyház		HU	1800	47.65	19.30	83
+Várpalota		HU	1957	47.20	18.14	83
+Vecsés		HU	1800	47.41	19.29	83
+Verena		ZA	26	-25.48	29.03	14
+Vilar		PT	1720	40.63	-8.63	190
+Vrede		ZA	531	-27.43	29.17	14
+Västervik	Vaestervik	SE	2209	57.76	16.64	94
+Volnovakha		UA	348	47.60	37.49	46
+Vaterstetten		DE	211	48.11	11.77	41
+Vakarai		LK	256	8.13	81.43	167
+Versmold		DE	312	52.04	8.15	41
+Varennes		CA	172	45.68	-73.43	48
+Valença do Piauí		BR	357	-6.41	-41.75	58
+Vinnamāla		IN	176	13.91	79.91	6
+Vila-seca		ES	181	41.11	1.15	42
+Valkeakoski		FI	965	61.26	24.03	165
+Vadakarai Kīl Pidāgai		IN	63	9.04	77.27	6
+Virú		PE	299	-8.42	-78.75	20
+Vilassar de Mar		ES	181	41.51	2.39	42
+Villiers		ZA	531	-27.03	28.60	14
+Vrakuňa		SK	669	48.14	17.21	199
+Vauréal		FR	140	49.03	2.03	69
+Villeta		CO	458	5.01	-74.47	21
+Vyškov		CZ	698	49.28	17.00	118
+Vadāli		IN	45	23.94	73.04	6
+Vranov nad Topľou		SK	1702	48.89	21.68	199
+Vadakakarai		IN	363	10.17	76.20	6
+Vogan		TG	138	6.33	1.53	67
+Viratnagar		IN	93	27.44	76.18	6
+Vasind		IN	13	19.41	73.26	6
+Villa de San Diego de Ubaté		CO	458	5.31	-73.82	21
+Velingrad		BG	1977	42.03	23.99	121
+Vlotho		DE	312	52.17	8.86	41
+Viadana		IT	233	44.94	10.52	62
+Varadero		CU	1342	23.16	-81.24	68
+Vnukovo		RU	19	55.61	37.30	9
+Vrangel’	Vrangel'	RU	494	42.73	133.08	176
+Vinhomes Royal City		VN	34	21.00	105.82	4
+Vazante		BR	109	-17.99	-46.91	7
+Vondrozo		MG	2174	-22.82	47.28	104
+Vianen		NL	735	51.99	5.09	142
+Vesoul		FR	1289	47.63	6.14	69
+Vevey		CH	1382	46.46	6.84	204
+Vila Rica		BR	487	-10.01	-51.12	177
+Vera		AR	332	-29.46	-60.21	70
+Vulcan		RO	1825	45.38	23.27	81
+Villefontaine		FR	564	45.61	5.15	69
+Verukulambu		IN	63	8.30	77.29	6
+Vaalwater		ZA	931	-24.30	28.11	14
+Vadakku Viravanallur		IN	63	8.70	77.52	6
+Varkaus		FI	1454	62.32	27.87	165
+Vargem Alta		BR	566	-20.67	-41.01	7
+Vaalbank		ZA	739	-25.15	28.86	14
+Vīsāvadar		IN	45	21.34	70.75	6
+Vélez		CO	510	6.01	-73.67	21
+Velika Kladuša		BA	431	45.18	15.81	157
+Vakkam		IN	363	8.68	76.77	6
+Vibo Valentia		IT	1209	38.68	16.10	62
+Vendôme		FR	1364	47.79	1.07	69
+Villa Ocampo		AR	332	-28.49	-59.35	70
+Villa Paula de Sarmiento		AR	684	-31.49	-68.54	252
+Värnamo	Vaernamo	SE	1525	57.19	14.04	94
+Vynnyky		UA	320	49.82	24.14	46
+Villabate		IT	463	38.08	13.44	62
+Vorgashor		RU	1005	67.58	63.79	9
+Vilar de Andorinho		PT	984	41.11	-8.59	190
+Valencia		EC	1106	-0.95	-79.36	49
+Varzelândia		BR	109	-15.70	-44.03	7
+Villa Rica		CO	838	2.51	-76.85	21
+Vyselki		RU	351	45.58	39.66	9
+Varnāmkhvāst		IR	202	32.36	51.38	24
+Villanueva		CO	1189	10.61	-72.98	21
+Varto		TR	1706	39.17	41.45	2
+Vence		FR	356	43.72	7.11	69
+Valabhīpur		IN	45	21.89	71.88	6
+Vellmar		DE	462	51.36	9.48	41
+Vanino		RU	486	49.10	140.25	176
+Valday		RU	1071	57.98	33.25	9
+Volochysk		UA	922	49.54	26.21	46
+Vāzhakulam		IN	363	10.09	76.42	6
+Vila Franca de Xira		PT	571	38.96	-8.99	190
+Vengikkal		IN	63	12.26	79.07	6
+Villa del Prado 2da Sección		MX	159	32.42	-116.97	79
+Vinica		MK	2588	41.88	22.51	195
+Villa Yapacaní		BO	166	-17.40	-63.83	72
+Vettaikkaranpudur		IN	63	10.56	76.91	6
+Veruela		PH	851	8.07	125.96	44
+Varjota		BR	121	-4.19	-40.48	58
+Visaginas		LT	2417	55.60	26.44	186
+Vadamadurai		IN	63	10.44	78.10	6
+Vincennes		US	354	38.68	-87.53	53
+Visoko		BA	431	43.99	18.18	157
+Vadlapūdi		IN	176	14.31	79.80	6
+Vordingborg		DK	2004	55.01	11.91	120
+V.S.K.Valasai (Dindigul-Dist.)		IN	63	10.32	78.15	6
+Vobkent Shahri		UZ	910	40.00	64.50	178
+Vrouo		CI	674	7.70	-6.55	25
+Volgorechensk		RU	916	57.44	41.16	9
+Velp		NL	1224	51.99	5.97	142
+Vittal		IN	33	12.76	75.10	6
+Villeneuve-le-Roi		FR	140	48.74	2.40	69
+Vazhapadi		IN	63	11.66	78.40	6
+Vredefort		ZA	531	-27.01	27.36	14
+Villa del Rosario		AR	142	-31.55	-63.54	70
+Villa Sarmiento		AR	506	-34.63	-58.57	47
+Vysočany		CZ	278	50.11	14.52	118
+Vovchansk		UA	229	50.29	36.94	46
+Valley East		CA	102	46.64	-81.00	48
+Viradouro		BR	14	-20.87	-48.30	7
+Viljandi		EE	2615	58.36	25.59	208
+Vila Bela da Santíssima Trindade		BR	487	-15.01	-59.95	177
+Valenza		IT	366	45.01	8.64	62
+Vitré		FR	1051	48.12	-1.21	69
+Venturosa		BR	186	-8.57	-36.87	87
+Vitry-le-François		FR	921	48.72	4.58	69
+Virajpet		IN	33	12.20	75.81	6
+Veracruz		PA	1750	8.89	-79.62	207
+Vimodrone		IT	233	45.51	9.29	62
+Visé		BE	1149	50.74	5.70	131
+Villaquilambre		ES	867	42.65	-5.56	42
+Varam		IN	363	11.90	75.41	6
+Vila Real		PT	2609	41.30	-7.74	190
+Vanier		CA	102	45.44	-75.66	48
+Valvachatottam		IN	63	8.28	77.26	6
+Vandalūr		IN	63	12.89	80.08	6
+Villanueva de la Cañada		ES	88	40.45	-4.00	42
+Vasil’yevo	Vasil'yevo	RU	258	55.83	48.72	9
+Verneuil-sur-Seine		FR	140	48.97	1.96	69
+Verrières-le-Buisson		FR	140	48.75	2.27	69
+Vathirairuppu		IN	63	9.64	77.64	6
+Vatomandry		MG	787	-19.33	48.98	104
+Vallam		IN	63	10.72	79.06	6
+Vāda		IN	13	19.65	73.15	6
+Valavanur		IN	63	11.92	79.58	6
+Vári		GR	450	37.83	23.80	162
+Vilshofen		DE	211	48.63	13.19	41
+Vīrnūr		IN	63	11.84	77.85	6
+Vammala		FI	965	61.33	22.90	165
+Vāghodia		IN	45	22.31	73.40	6
+Venezuela		CU	1362	21.74	-78.79	68
+Vienna		US	636	38.90	-77.27	16
+Vallensbæk	Vallensbaek	DK	281	55.62	12.39	120
+Vostryakovo		RU	1017	55.40	37.81	9
+Vero Beach		US	317	27.64	-80.40	16
+Viveiro		ES	878	43.66	-7.59	42
+Vechelde		DE	572	52.26	10.36	41
+Viroflay		FR	140	48.80	2.16	69
+Valenzano		IT	845	41.04	16.88	62
+Vialonga		PT	571	38.87	-9.08	190
+Vāniyamkulam		IN	363	10.78	76.33	6
+Vatra Dornei		RO	1691	47.35	25.37	81
+Viewpark		GB	481	55.83	-4.06	15
+Venilale		TL	2654	-8.64	126.38	248
+Vellakkinar		IN	63	11.07	76.96	6
+Vicente Guerrero		MX	570	23.73	-103.98	123
+Vaso		IN	45	22.66	72.76	6
+Västra Frölunda	Vaestra Froelunda	SE	492	57.65	11.93	94
+Vincent		US	78	34.50	-118.12	38
+Vincent		US	78	34.10	-117.92	38
+Villers-lès-Nancy		FR	921	48.67	6.15	69
+Villafranca di Verona		IT	969	45.35	10.84	62
+Vijayapuri North		IN	42	16.59	79.32	6
+Vadakkēkkād		IN	363	10.66	76.00	6
+Vermoim		PT	984	41.24	-8.61	190
+Venëv		RU	601	54.35	38.26	9
+Vadakāncheri		IN	363	10.66	76.25	6
+Vidyavihar		IN	93	28.37	75.58	6
+Vohipeno		MG	2099	-22.35	47.83	104
+Vitória do Xingu		BR	213	-2.88	-52.01	211
+Venceremos		MX	194	20.55	-100.40	8
+Vettavalam		IN	63	12.11	79.25	6
+Väståboland	Vaestaboland	FI	1121	60.30	22.30	165
+Venustiano Carranza		MX	495	16.34	-92.56	8
+Verkhnodniprovsk		UA	324	48.66	34.33	46
+Velserbroek		NL	412	52.43	4.66	142
+Vişeu de Sus		RO	1544	47.71	24.43	81
+Velsen-Noord		NL	412	52.47	4.65	142
+Veys		IR	372	31.49	48.88	24
+Villukuri		IN	63	8.22	77.37	6
+Villa Independencia		MX	662	20.06	-97.05	8
+Vilattikulam		IN	63	9.13	78.17	6
+Vyazemskiy		RU	486	47.53	134.76	176
+Voznesenivka		UA	708	48.08	39.79	46
+Vakhsh		TJ	1102	37.71	68.83	160
+Virum		DK	281	55.79	12.45	120
+Villa Hidalgo		MX	217	21.68	-102.59	8
+Villanova		IT	129	41.96	12.76	62
+Vidigal		BR	43	-22.99	-43.24	7
+Vandalia		US	340	39.89	-84.20	16
+Villanueva del Pardillo		ES	88	40.49	-3.96	42
+Vilnyansk		UA	425	47.95	35.44	46
+Vagator		IN	1578	15.60	73.74	6
+Valle de Guanape		VE	380	9.91	-65.67	45
+Vecindario		ES	731	27.85	-15.44	210
+Villa Rica		US	576	33.73	-84.92	16
+Vilar do Paraíso		PT	984	41.09	-8.62	190
+Villa Alegre		CL	1160	-35.67	-71.74	30
+Varnsdorf		CZ	1648	50.91	14.62	118
+Vire		FR	1198	48.84	-0.89	69
+Valle Vista		US	78	33.75	-116.89	38
+Vennandur		IN	63	11.52	78.09	6
+Vanthli		IN	45	21.48	70.33	6
+Veal Sbov		KH	197	11.54	104.98	90
+Valbom		PT	984	41.13	-8.56	190
+Villaviciosa		ES	935	43.48	-5.44	42
+Varenikovskaya		RU	351	45.12	37.64	9
+Volpiano		IT	366	45.20	7.78	62
+Villeneuve-Loubet		FR	356	43.66	7.12	69
+Valayam		IN	363	11.73	75.65	6
+Vilavūr		IN	63	8.27	77.31	6
+Villa de El Carmen Tequexquitla		MX	1687	19.32	-97.65	8
+Vilalba		ES	878	43.30	-7.68	42
+Valenza		PT	2128	42.02	-8.63	190
+Vuhledar		UA	348	47.78	37.25	46
+Valentim Gentil		BR	14	-20.42	-50.09	7
+Vicovu de Sus		RO	1691	47.93	25.68	81
+Vānsada		IN	45	20.76	73.36	6
+Vallirana		ES	181	41.39	1.93	42
+Varde		DK	1212	55.62	8.48	120
+Villefranche-de-Rouergue		FR	574	44.35	2.04	69
+Vera		ES	438	37.24	-1.86	42
+Vianópolis		BR	206	-16.74	-48.52	7
+Veglie		IT	845	40.33	17.96	62
+Villa de Zaachila		MX	978	16.95	-96.75	8
+Villa del Campo		MX	159	32.51	-116.74	79
+Verkhnedneprovskiy		RU	814	54.98	33.35	9
+Velykodolynske		UA	344	46.35	30.58	46
+Val-de-Reuil		FR	1198	49.27	1.21	69
+Verín		ES	878	41.94	-7.44	42
+Várzea da Roça		BR	110	-11.61	-40.14	52
+Vigonza		IT	969	45.43	11.97	62
+Vicente Guerrero		MX	978	16.93	-96.70	8
+Villa Juárez		MX	382	27.13	-109.84	149
+Villa San Giovanni		IT	1209	38.22	15.64	62
+Vila Valério		BR	566	-19.00	-40.39	7
+Vuktyl		RU	1005	63.85	57.31	9
+Vengavasal		IN	63	12.90	80.17	6
+Verona		US	905	40.83	-74.24	16
+Valdés		ES	438	36.76	-4.24	42
+Victoria Park		HK	2259	22.28	114.19	22
+Ventersburg		ZA	531	-28.09	27.14	14
+Voisins-le-Bretonneux		FR	140	48.76	2.05	69
+Virovitica		HR	2716	45.83	17.39	163
+Village of Campton Hills		US	112	41.94	-88.40	53
+Villeneuve-lès-Avignon		FR	574	43.97	4.79	69
+Vetlanda		SE	1525	57.43	15.08	94
+Villasanta		IT	233	45.61	9.31	62
+Villa Unión		MX	383	23.19	-106.22	150
+Vera		BR	487	-12.31	-55.32	177
+Várzea Nova		BR	110	-11.26	-40.95	52
+Verwood		GB	30	50.88	-1.87	15
+Villafranca de los Barros		ES	1326	38.56	-6.34	42
+Vadnais Heights		US	689	45.06	-93.07	53
+Vetluzhskiy		RU	916	58.39	45.47	9
+Vöhringen		DE	211	48.28	10.08	41
+Vadugappatti		IN	63	10.10	77.57	6
+Velddrif		ZA	60	-32.79	18.18	14
+Værløse	Vaerlose	DK	281	55.78	12.37	120
+Vila Militar		BR	43	-22.86	-43.40	7
+Veillyāchi		IN	63	8.15	77.34	6
+Velen		DE	312	51.89	6.99	41
+Vikāsnagar		IN	563	30.47	77.77	6
+Veintidós de Febrero		MX	188	19.61	-99.35	8
+Valmontone		IT	129	41.77	12.92	62
+Vejer de la Frontera		ES	438	36.25	-5.97	42
+Vallachira		IN	363	10.44	76.23	6
+Valfin-lès-Saint-Claude		FR	1289	46.44	5.86	69
+Vychegodskiy		RU	774	61.25	46.90	9
+Valparaíso		MX	1249	22.77	-103.57	8
+Vice		PE	478	-5.42	-80.78	20
+Vysoké Mýto		CZ	1663	49.95	16.16	118
+Vasyurinskaya		RU	351	45.12	39.42	9
+Vico Equense		IT	343	40.66	14.43	62
+Vennesla		NO	1504	58.27	7.97	127
+Villanueva		CO	323	10.44	-75.27	21
+Valverde del Camino		ES	438	37.58	-6.75	42
+Villacidro		IT	1333	39.46	8.74	62
+Varedo		IT	233	45.60	9.16	62
+Vaassen		NL	1224	52.29	5.97	142
+Varzaneh		IR	202	33.54	50.50	24
+Valtierrilla		MX	195	20.53	-101.13	8
+Vāghāpur		IN	13	20.40	78.11	6
+Vardenis		AM	2553	40.18	45.73	122
+Vilanova del Camí		ES	181	41.57	1.64	42
+Valbonne		FR	356	43.63	7.00	69
+Vangani		IN	13	19.09	73.30	6
+Vavol		IN	45	23.23	72.62	6
+Valentigney		FR	1289	47.46	6.83	69
+Viotá		CO	458	4.44	-74.52	21
+Vasylivka		UA	425	47.44	35.28	46
+Vaires-sur-Marne		FR	140	48.88	2.64	69
+Verona		US	526	42.99	-89.53	53
+Villamartín		ES	438	36.86	-5.64	42
+Vengurla		IN	13	15.86	73.63	6
+Vedasandūr		IN	63	10.53	77.95	6
+Vaddu		IN	33	15.19	76.63	6
+Viterbo		CO	654	5.06	-75.87	21
+Volokonovka		RU	786	50.49	37.86	9
+Vaskelovo		RU	1656	60.40	30.35	9
+Vasilevo		MK	2755	41.47	22.65	195
+Villa Tulumaya		AR	1495	-32.72	-68.60	255
+Võru		EE	2756	57.83	27.02	208
+Vorsma		RU	254	55.99	43.27	9
+Verkhniy Tagil		RU	214	57.37	59.95	97
+Vinchia		IN	45	22.21	71.38	6
+Villa Santiago Cuautlalpan		MX	188	19.43	-98.90	8
+Vaou		CI	674	7.44	-6.99	25
+Vriezenveen		NL	1316	52.41	6.62	142
+Villanueva		MX	1249	22.35	-102.88	8
+Varsak		TR	238	36.99	30.72	2
+Villa Lázaro Cárdenas		MX	179	20.46	-97.70	8
+Vipingo		KE	1483	-3.81	39.81	34
+Volosovo		RU	1656	59.45	29.49	9
+Vedi		AM	2462	39.91	44.72	122
+Vălenii de Munte		RO	1214	45.18	26.03	81
+Vega Alta		PR	2763	18.41	-66.33	203
+Vāv		IN	45	24.36	71.51	6
+Villa Berthet		AR	882	-27.29	-60.42	70
+Vrchlabí		CZ	1643	50.63	15.61	118
+Vasylkivka		UA	324	48.21	36.02	46
+Villetaneuse		FR	140	48.96	2.34	69
+Vikravāndi		IN	63	12.04	79.55	6
+Villa Adriana		IT	129	41.95	12.77	62
+Vom		NG	303	9.73	8.79	3
+Villiersdorp		ZA	60	-33.99	19.29	14
+Veurne		BE	555	51.07	2.67	131
+Valenton		FR	140	48.75	2.46	69
+Videle		RO	2181	44.28	25.52	81
+Virgem da Lapa		BR	109	-16.80	-42.34	7
+Valga		EE	2773	57.78	26.05	208
+Vernouillet		FR	1364	48.72	1.37	69
+Vaux-le-Pénil		FR	140	48.53	2.69	69
+Valangaiman		IN	63	10.89	79.39	6
+Vadakkumbāgam		IN	363	10.14	76.42	6
+Velké Meziříčí		CZ	2042	49.36	16.01	118
+Vedappatti		IN	63	11.00	76.90	6
+Villa Vásquez		DO	2625	19.74	-71.45	66
+Veeraganur		IN	63	11.48	78.74	6
+Valmadrera-Caserta		IT	233	45.85	9.36	62
+Verde Village		US	187	34.71	-112.01	88
+Veluthūr		IN	363	10.54	76.22	6
+Velloorkunnam		IN	363	10.00	76.55	6
+View Royal		CA	452	48.46	-123.45	164
+Vadapādam		IN	363	10.27	76.27	6
+Villas		US	317	26.55	-81.87	16
+Vila Real de Santo António		PT	1812	37.20	-7.42	190
+Velilla de San Antonio		ES	88	40.37	-3.48	42
+Valley Falls		US	1183	41.91	-71.39	16
+Varazze		IT	511	44.36	8.60	62
+Valdivia		CO	146	7.29	-75.39	21
+Velten		DE	1200	52.69	13.18	41
+Versoix		CH	1143	46.28	6.16	204
+Vicente Guerrero		MX	159	30.73	-115.99	79
+Valdez		EC	1090	1.25	-78.98	49
+Ville-d'Avray		FR	140	48.82	2.19	69
+Vienenburg		DE	572	51.95	10.56	41
+Vilsbiburg		DE	211	48.45	12.36	41
+Vale do Anari		BR	538	-9.86	-62.18	183
+Vartej		IN	45	21.74	72.07	6
+Venkidanga		IN	363	10.52	76.09	6
+Vlašim		CZ	1818	49.71	14.90	118
+Venosa		IT	1918	40.96	15.81	62
+Venadillo		CO	554	4.72	-74.93	21
+Villacarrillo		ES	438	38.12	-3.08	42
+Vitória do Jari		BR	573	-0.81	-52.45	96
+Virton		BE	1149	49.57	5.53	131
+Vendas Novas		PT	2002	38.68	-8.46	190
+Villa Cuauhtémoc		MX	188	19.42	-99.56	8
+Vetralla		IT	129	42.32	12.07	62
+Vieste		IT	845	41.88	16.17	62
+Vaḩdattīyeh		IR	1262	29.48	51.23	24
+Vinzili		RU	400	56.96	65.77	97
+Volchikha		RU	477	52.02	80.36	171
+Vanimo		PG	2791	-2.68	141.30	223
+Vinohrady		CZ	698	49.21	16.66	118
+Vernal		US	1097	40.46	-109.53	156
+Villarrubia de los Ojos		ES	1238	39.22	-3.61	42
+Villa Media Agua		AR	684	-31.98	-68.42	252
+Velankanni		IN	63	10.68	79.83	6
+Vyritsa		RU	1656	59.41	30.35	9
+Vytegra		RU	846	61.01	36.45	9
+Village Park		US	772	21.40	-158.03	214
+Vokovice		CZ	278	50.10	14.34	118
+Villas de la Hacienda [Fraccionamiento]		MX	217	20.53	-103.38	8
+Vicente Noble		DO	1749	18.38	-71.18	66
+Valdemorillo		ES	88	40.50	-4.07	42
+Varsoli		IN	13	18.67	72.87	6
+Vize		TR	1639	41.58	27.77	2
+Vermilion-on-the-Lake		US	340	41.43	-82.32	16
+Vysokyi		UA	229	49.89	36.12	46
+Vassala		MR	1922	15.56	-5.52	116
+Vorotynsk		RU	794	54.43	36.05	9
+Verkhnyaya Sinyachikha		RU	214	57.98	61.67	97
+Vidor		US	130	30.13	-94.02	53
+Virālimalai		IN	63	10.60	78.55	6
+Volodarsk		RU	254	56.23	43.18	9
+Vīraganūr		IN	63	11.48	78.74	6
+Vubatalai		IN	63	11.36	76.76	6
+Valavilcheleri		IN	363	11.95	75.40	6
+Villa Corzo		MX	495	16.18	-93.27	8
+Vale da Amoreira		PT	2489	39.07	-7.70	190
+Vurnary		RU	589	55.49	46.96	9
+Villa de San Francisco		HN	364	14.17	-86.97	143
+Volda		NO	2010	62.15	6.07	127
+Visselhövede	Visselhoevede	DE	572	52.99	9.58	41
+Vauvert		FR	574	43.69	4.28	69
+Van Wert		US	340	40.87	-84.58	16
+Vieux-Condé		FR	1019	50.46	3.57	69
+Vysokovsk		RU	1017	56.32	36.55	9
+Viera East		US	317	28.26	-80.71	16
+Vulcăneşti		MD	2470	45.68	28.41	170
+Villa Unión		MX	570	23.98	-104.04	123
+Vista Hermosa de Negrete		MX	410	20.27	-102.47	8
+Van Ness		US	434	38.94	-77.06	16
+Vermillion		US	1244	42.78	-96.93	53
+Vera Cruz		BR	352	-6.04	-35.43	58
+Vilanova de Arousa		ES	878	42.56	-8.83	42
+Villa Carcina		IT	233	45.63	10.20	62
+Vidalia		US	576	32.22	-82.41	16
+Valencia		CO	591	8.26	-76.15	21
+Villacañas		ES	1238	39.62	-3.34	42
+Vashon		US	393	47.45	-122.46	38
+Verkhnyaya Tura		RU	214	58.36	59.81	97
+Veselí nad Moravou		CZ	698	48.95	17.38	118
+Vernon		US	130	34.16	-99.27	53
+Vienna		US	2067	39.33	-81.55	16
+Varre-Sai		BR	43	-20.93	-41.87	7
+Veľký Krtíš		SK	1771	48.21	19.35	199
+Vargem		BR	14	-22.89	-46.41	7
+Ventnor City		US	905	39.34	-74.48	16
+Varennes-Vauzelles		FR	1289	47.02	3.14	69
+Vladimirescu		RO	1253	46.17	21.40	81
+Vermilion		US	340	41.42	-82.36	16
+Vadakkumkara		IN	363	10.30	76.22	6
+Volchansk		RU	214	59.94	60.08	97
+Villa de Reyes		MX	422	21.80	-100.93	8
+Valky		UA	229	49.84	35.61	46
+Valea Călugărească		RO	1214	44.97	26.15	81
+Vila Nova dos Martírios		BR	338	-5.18	-48.14	58
+Vakhrushi		RU	580	58.68	50.03	191
+Vosselaar		BE	555	51.31	4.89	131
+Virginópolis		BR	109	-18.82	-42.70	7
+Vayilathūr		IN	363	10.64	76.02	6
+Volcán		PA	1703	8.78	-82.64	207
+Venecia		CO	146	5.96	-75.74	21
+Veitshöchheim		DE	211	49.83	9.88	41
+Verkhneural’sk	Verkhneural'sk	RU	269	53.88	59.22	97
+Verkhivtseve		UA	324	48.48	34.24	46
+Victoria		RO	983	45.73	24.70	81
+Valea lui Mihai		RO	1204	47.52	22.15	81
+Virpur		IN	45	23.19	73.48	6
+Veternik		RS	1098	45.25	19.76	111
+Veinticinco de Mayo		AR	1574	-37.77	-67.71	189
+Voreppe		FR	564	45.29	5.63	69
+Valréas		FR	356	44.38	4.99	69
+Vail		US	187	32.05	-110.71	88
+Vrnjačka Banja		RS	250	43.63	20.90	111
+Vallehermoso		PH	328	10.33	123.33	44
+Villa González		DO	272	19.54	-70.79	66
+Vera Cruz		BR	14	-22.22	-49.82	7
+Vinovo		IT	366	44.95	7.63	62
+Vårby		SE	208	59.27	17.88	94
+Valaiyāmpattu		IN	63	12.69	78.63	6
+Villers-Cotterêts		FR	1019	49.25	3.09	69
+Villanueva de Córdoba		ES	438	38.32	-4.63	42
+Villa Literno		IT	343	41.01	14.08	62
+Villars-sur-Glâne		CH	2210	46.79	7.12	204
+vadlamuru		IN	176	17.10	82.17	6
+Venda do Pinheiro		PT	571	38.92	-9.23	190
+Villebon-sur-Yvette		FR	140	48.71	2.24	69
+Valle del Guamuez		CO	1948	0.45	-76.92	21
+Valle Dorado Inn		MX	217	20.52	-103.36	8
+Vernouillet		FR	140	48.97	1.98	69
+Vilyuysk		RU	1031	63.75	121.63	231
+Villa Zaragoza		MX	422	22.04	-100.73	8
+Varzedo		BR	110	-12.97	-39.39	52
+Villa Hidalgo		MX	805	21.74	-105.23	150
+Varna		RU	269	53.38	60.97	97
+Vale do Sol		BR	215	-29.61	-52.68	7
+Villepreux		FR	140	48.83	2.00	69
+Vetschau		DE	1200	51.79	14.08	41
+Volozhin		BY	1401	54.09	26.53	82
+Vahrenheide		DE	572	52.42	9.75	41
+Veyrier		CH	1143	46.17	6.18	204
+Villerupt		FR	921	49.47	5.93	69
+Vinings		US	576	33.86	-84.46	16
+Vargashi		RU	852	55.36	65.85	97
+Vesele		UA	425	47.01	34.92	46
+Voorthuizen		NL	1224	52.19	5.61	142
+Vitorino		BR	155	-26.27	-52.78	7
+Ventania		BR	155	-24.25	-50.24	7
+Vila Eduardo Mondlane		MZ	1312	-22.08	31.68	113
+Vitali		PH	315	7.37	122.29	44
+Velyki Luchky		UA	1288	48.42	22.57	46
+Vale Parish		GG	38	49.49	-2.52	319
+Visrampuree		IN	310	20.08	81.77	6
+Vegachí		CO	146	6.76	-74.79	21
+Velyka Dymerka		UA	1120	50.59	30.90	46
+Vinogradovo		RU	1017	55.95	37.54	9
+Vedia		AR	506	-34.50	-61.54	47
+Villers-la-Ville		BE	1149	50.58	4.53	131
+Volkach		DE	211	49.86	10.23	41
+Vatakemuri		IN	363	10.42	76.15	6
+Vasiliká		GR	841	40.48	23.14	162
+Venkatachalapuram		IN	63	9.37	77.91	6
+Val-des-Monts		CA	172	45.65	-75.67	48
+Vedène		FR	356	43.98	4.90	69
+Vaittilingapuram		IN	63	9.48	77.61	6
+Voitsberg		AT	864	47.04	15.15	85
+Villa Guerrero		MX	188	18.96	-99.64	8
+Volodarskiy		RU	552	46.40	48.54	187
+Vatutinki		RU	19	55.50	37.33	9
+Vụ Bản		VN	687	20.46	105.44	18
+Vila Nova de Famalicão		PT	1175	41.41	-8.52	190
+Villas		US	905	39.03	-74.94	16
+Valley		US	1100	32.82	-85.18	174
+Veldhuizen		NL	735	52.08	5.01	142
+Vilkaviskis		LT	2269	54.65	23.03	186
+Veliki Preslav		BG	1794	43.17	26.82	121
+Viktring		AT	1588	46.59	14.27	85
+Verkhniye Achaluki		RU	1267	43.35	44.70	9
+Venafro		IT	2061	41.48	14.05	62
+Verkhneyarkeyevo		RU	289	55.45	54.31	97
+Valencia West		US	187	32.13	-111.11	88
+Villa Elisa		AR	997	-32.16	-58.40	70
+Vegarai		IN	63	11.09	77.97	6
+Villa Cañás		AR	332	-34.00	-61.61	70
+Volodymyrets		UA	1014	51.42	26.14	46
+Vásárosnamény		HU	1500	48.13	22.31	83
+Vëshenskaya		RU	286	49.63	41.73	9
+Valley Center		US	78	33.22	-117.03	38
+Villeneuve-Tolosane		FR	574	43.52	1.34	69
+Valadares		PT	984	41.15	-7.98	190
+Velykyy Bychkiv		UA	1288	47.97	24.01	46
+Villa Zempoala		MX	662	19.44	-96.41	8
+Villa Jaragua		DO	2578	18.49	-71.48	66
+Vadakkankulam		IN	63	8.26	77.61	6
+Vālavandānkottai		IN	63	10.76	78.84	6
+Verdejante		BR	186	-7.93	-38.97	87
+Visbek		DE	572	52.84	8.31	41
+Versailles		US	482	38.05	-84.73	16
+Vettweiß	Vettweiss	DE	312	50.73	6.60	41
+Vavdi Bujarg		IN	45	22.78	73.64	6
+Valley Cottage		US	31	41.12	-73.96	16
+Vrčin		RS	250	44.67	20.59	111
+Vinhais		PT	2260	41.84	-7.01	190
+Vadu Paşii		RO	1570	45.17	26.90	81
+Vareli		IN	45	21.18	72.95	6
+Vilār		IN	63	10.73	79.16	6
+Verano Brianza		IT	233	45.69	9.22	62
+Venturina		IT	748	43.03	10.60	62
+Vicuña Mackenna		AR	142	-33.92	-64.39	70
+Velyka Znamianka		UA	425	47.45	34.35	46
+Villecresnes		FR	140	48.72	2.54	69
+Vallendar		DE	1070	50.40	7.62	41
+Vinsady		RU	656	44.08	42.97	9
+Viale		AR	997	-31.87	-60.01	70
+Villablino		ES	867	42.94	-6.32	42
+Vila Pavão		BR	566	-18.61	-40.61	7
+Virgínia		BR	109	-22.33	-45.09	7
+Vượng Lộc		VN	949	18.48	105.73	18
+Vicam		MX	382	27.64	-110.29	149
+Villalba		IT	129	41.95	12.73	62
+Vesëlyy		RU	286	47.09	40.74	9
+Vignate		IT	233	45.50	9.38	62
+Villa Avila Camacho		MX	179	20.39	-97.88	8
+Villa del Carbón		MX	188	19.73	-99.46	8
+Vicentinópolis		BR	206	-17.73	-49.80	7
+Verkhniy Baskunchak		RU	552	48.23	46.72	187
+Valu lui Traian		RO	840	44.17	28.47	81
+Villanueva del Arzobispo		ES	438	38.17	-3.01	42
+Villars		FR	564	45.47	4.36	69
+Vaucresson		FR	140	48.84	2.16	69
+Vaafla		CI	674	7.42	-6.65	25
+Victoria		US	689	44.86	-93.66	53
+Vista Alegre		PA	1750	8.93	-79.70	207
+Viechtach		DE	211	49.08	12.89	41
+Vrapčište		MK	2610	41.83	20.89	195
+Velesta		MK	2223	41.24	20.64	195
+Valeggio sul Mincio		IT	969	45.35	10.74	62
+Valsequillo de Gran Canaria		ES	731	27.99	-15.50	210
+Varjão		BR	136	-15.71	-47.88	7
+Verneşti		RO	1570	45.22	26.73	81
+Virginia		US	689	47.52	-92.54	53
+Vyetka		BY	583	52.55	31.18	82
+Valpoi		IN	1578	15.53	74.14	6
+Veľké Kapušany		SK	1063	48.55	22.08	199
+Vejen		DK	1212	55.48	9.14	120
+Verkhotur’ye	Verkhotur'ye	RU	214	58.86	60.81	97
+Vroomshoop		NL	1316	52.46	6.57	142
+Vetluga		RU	254	57.86	45.78	9
+Velabisht		AL	1899	40.70	19.93	202
+Vráble		SK	1674	48.24	18.31	199
+Vallegrande		BO	166	-18.49	-64.11	72
+Vrhnika		SI	2897	45.96	14.29	224
+Velyka Berezovytsya		UA	1059	49.50	25.61	46
+Vanmēnād		IN	363	10.56	76.06	6
+Victor Raul		PE	299	-8.40	-78.82	20
+Vavarai		IN	63	8.29	77.16	6
+Villeneuve-lès-Maguelone		FR	574	43.53	3.86	69
+Vallālappatti		IN	63	10.06	78.29	6
+Vidra		RO	2342	44.26	26.17	81
+Vila Viçosa		PT	2002	38.78	-7.42	190
+Verdal		NO	1093	63.79	11.48	127
+Veľký Meder		SK	1897	47.86	17.77	199
+Vigonovo-Fontanafredda		IT	1129	45.99	12.55	62
+Verkhniy Mamon		RU	301	50.16	40.39	9
+Vilavancode		IN	63	8.31	77.20	6
+Vert-Saint-Denis		FR	140	48.57	2.62	69
+Vân Tùng		VN	677	22.43	106.00	18
+Varadarājampettai		IN	63	11.36	79.42	6
+Victoria West		ZA	1361	-31.40	23.11	14
+Vaiano		IT	748	43.97	11.12	62
+Vyshkovo		UA	1288	48.05	23.42	46
+Vinton		US	636	37.28	-79.90	16
+Vera Cruz do Oeste		BR	155	-25.06	-53.88	7
+Villanova		US	196	40.04	-75.35	16
+Ves’yegonsk	Ves'yegonsk	RU	676	58.67	37.26	9
+Veauche		FR	564	45.56	4.29	69
+Vicente Guerrero		MX	767	18.39	-92.90	115
+Vogošća		BA	431	43.90	18.34	157
+Velāppākkam		IN	63	12.85	79.30	6
+Vellookkara		IN	363	10.32	76.22	6
+Vittuone		IT	233	45.49	8.95	62
+Velizh		RU	814	55.60	31.20	9
+Vitez		BA	431	44.15	17.79	157
+Villafranca Tirrena		IT	463	38.24	15.44	62
+Vern-sur-Seiche		FR	1051	48.05	-1.60	69
+Vista Alegre do Alto		BR	14	-21.17	-48.63	7
+Várzea do Poço		BR	110	-11.53	-40.32	52
+Verkhov’ye	Verkhov'ye	RU	863	52.81	37.24	9
+Vehicle Factory Area Jabalpur		IN	147	23.23	79.98	6
+Villalbilla		ES	88	40.43	-3.30	42
+Velyka Lepetykha		UA	1858	47.17	33.93	46
+Vijaypur		IN	227	32.57	75.02	6
+Vimperk		CZ	1626	49.06	13.78	118
+Vimmerby		SE	2209	57.67	15.86	94
+Vysokaya Gora		RU	258	55.91	49.31	9
+Vorona Teodoru		RO	1653	47.55	26.60	81
+Vado Ligure		IT	511	44.27	8.43	62
+Viertola		FI	453	60.30	25.02	165
+Vaitele		WS	38	-13.83	-171.81	289
+Velaux		FR	356	43.53	5.26	69
+Vizille		FR	564	45.08	5.77	69
+Vradiyivka		UA	616	47.86	30.59	46
+Veppathur		IN	63	11.02	79.44	6
+Visp		CH	2275	46.29	7.88	204
+Verê		BR	155	-25.88	-52.91	7
+Vidauban		FR	356	43.43	6.43	69
+Venelles		FR	356	43.60	5.48	69
+Vaprio d'Adda		IT	233	45.58	9.52	62
+Vigliano Biellese		IT	366	45.56	8.11	62
+Velimeşe		TR	1138	41.25	27.88	2
+Varėna		LT	2062	54.22	24.58	186
+Vorchdorf		AT	1103	48.00	13.92	85
+Vniissok		RU	1017	55.66	37.21	9
+Valognes		FR	1198	49.51	-1.47	69
+Verkhnyaya Khava		RU	301	51.84	39.94	9
+Volya		RU	301	51.77	39.54	9
+Vyyezdnoye		RU	254	55.38	43.79	9
+Vasilaţi		RO	2482	44.29	26.45	81
+Village Green-Green Ridge		US	196	39.86	-75.43	16
+Vkhodnoy		RU	277	54.95	73.17	117
+Văcăreşti		RO	1845	44.85	25.48	81
+Villa Sandino		NI	2051	12.05	-84.99	134
+Vilāchcheri		IN	63	9.89	78.06	6
+Vardenik		AM	2553	40.14	45.43	122
+Vieux-Habitants		GP	2003	16.06	-61.77	280
+Velykyy Bereznyy		UA	1288	48.89	22.46	46
+Vylkove		UA	344	45.40	29.59	46
+Virinchīpuram		IN	63	12.92	79.02	6
+Varva		UA	903	50.50	32.72	46
+Vega de San Mateo		ES	731	28.01	-15.53	210
+Vaithīsvarankoil		IN	63	11.20	79.71	6
+Vypasne		UA	344	46.19	30.26	46
+Verdelândia		BR	109	-15.59	-43.60	7
+Valle de Banderas		MX	805	20.81	-105.25	314
+Vösendorf	Voesendorf	AT	2045	48.12	16.34	85
+Virudampattu		IN	63	12.96	79.14	6
+Velykyi Dalnyk		UA	344	46.47	30.56	46
+Vega de Alatorre		MX	662	20.03	-96.65	8
+Vale de Cambra		PT	1720	40.85	-8.39	190
+Verdellino		IT	233	45.60	9.61	62
+Vostochnyy		RU	580	58.79	52.25	191
+Vellavādanparappu		IN	63	11.19	77.84	6
+Villa de San Nicolás Coatepec de las Bateas		MX	188	19.14	-99.43	8
+Villa Corona		MX	217	20.42	-103.66	8
+Vlasivka		UA	1085	49.12	33.28	46
+Villa de Arista		MX	422	22.64	-100.85	8
+Vertente do Lério		BR	186	-7.77	-35.85	87
+Vohenstrauß	Vohenstrauss	DE	211	49.62	12.34	41
+Villa Luvianos		MX	188	18.92	-100.30	8
+Villa La Angostura		AR	1041	-40.76	-71.65	189
+Vanrhynsdorp		ZA	60	-31.61	18.74	14
+Varshets		BG	1505	43.19	23.29	121
+Vālāntaravai		IN	63	9.34	78.89	6
+Vésztő		HU	1923	46.92	21.27	83
+Vallet		FR	823	47.16	-1.27	69
+Villa Guardia		IT	233	45.78	9.02	62
+Vottem		BE	1149	50.67	5.58	131
+Vojens		DK	1212	55.25	9.31	120
+Vratimov		CZ	908	49.77	18.31	118
+Villa Hills		US	482	39.06	-84.59	16
+Vodňany		CZ	1626	49.15	14.18	118
+Valguarnera Caropepe		IT	463	37.50	14.39	62
+Villa Rica		PE	1934	-10.74	-75.27	20
+Vengambūr		IN	63	11.11	77.88	6
+Villongo		IT	233	45.67	9.93	62
+Venkatāpuram		IN	63	12.53	78.20	6
+Vedano al Lambro		IT	233	45.61	9.27	62
+Vrútky		SK	1719	49.11	18.92	199
+Vidra		RO	1853	45.92	26.90	81
+Villanueva		PH	413	8.59	124.78	44
+Villa del Río		ES	438	37.98	-4.29	42
+Verdello		IT	233	45.60	9.63	62
+Villard-Bonnot		FR	564	45.23	5.88	69
+Völs	Voels	AT	1407	47.25	11.33	85
+Volodarka		UA	1120	49.53	29.91	46
+Valencina de la Concepción		ES	438	37.42	-6.07	42
+Vadghar		IN	13	18.98	73.10	6
+Villmar		DE	462	50.39	8.19	41
+Vembadithalam		IN	63	11.57	78.01	6
+Vadu Moldovei		RO	1691	47.38	26.37	81
+Vaqueros		AR	565	-24.70	-65.41	189
+Vila Nova da Barquinha		PT	2052	39.46	-8.44	190
+Vapnyarka		UA	799	48.53	28.75	46
+Vila Nova de Foz Côa		PT	2190	41.08	-7.14	190
+Vedrin		BE	1149	50.50	4.88	131
+Villa de Soto		AR	142	-30.86	-64.98	70
+Vuhlehirsk		UA	348	48.31	38.27	46
+Vielsalm		BE	1149	50.28	5.92	131
+Villarejo de Salvanés		ES	88	40.17	-3.27	42
+Villa de Etla		MX	978	17.21	-96.80	8
+Vico del Gargano		IT	845	41.90	15.96	62
+Veydelevka		RU	786	50.15	38.45	9
+Vladimirskaya		RU	351	44.55	40.79	9
+Vânători-Neamţ		RO	1575	47.20	26.32	81
+Ville Platte		US	752	30.69	-92.27	53
+Vanzago		IT	233	45.53	8.99	62
+Villa del Prado		ES	88	40.28	-4.31	42
+Villemoisson-sur-Orge		FR	140	48.67	2.34	69
+Verneuil-sur-Avre		FR	1198	48.74	0.93	69
+Vijayapuri		IN	63	11.25	77.50	6
+Valley Center		US	711	37.83	-97.37	53
+Villa Comaltitlán		MX	495	15.21	-92.58	115
+Vareš		BA	431	44.16	18.33	157
+Vicente Camalote		MX	978	18.51	-96.53	8
+Valbo		SE	1767	60.65	17.03	94
+Vanavasi		IN	63	11.75	77.88	6
+Viraganūr		IN	63	9.90	78.16	6
+Vandalia		US	112	38.96	-89.09	53
+Villa del Totoral		AR	142	-30.82	-63.72	70
+Vokhtoga		RU	846	58.81	41.06	9
+Villefranche-sur-Mer		FR	356	43.70	7.31	69
+Venice Gardens		US	317	27.07	-82.41	16
+Village Saint George		US	752	30.36	-91.07	53
+Vozdvizhenka		RU	494	43.89	131.95	176
+Vohburg an der Donau		DE	211	48.77	11.62	41
+Villanueva de Castellón		ES	376	39.08	-0.51	42
+Vereşti		RO	1691	47.60	26.43	81
+Val-des-Sources		CA	172	45.77	-71.93	48
+Veshkayma		RU	479	54.05	47.12	172
+Vărbilău		RO	1214	45.18	25.95	81
+Vengerovo		RU	190	55.68	76.75	89
+Villa Juárez		MX	570	25.49	-103.59	123
+Vidyayevo		RU	796	69.32	32.80	9
+Volzhskiy		RU	279	53.43	50.12	119
+Ville-la-Grand		FR	564	46.20	6.25	69
+Villagarzón		CO	1948	1.04	-76.63	21
+Voznesenskaya		RU	351	44.55	41.03	9
+Válega		PT	1720	40.84	-8.58	190
+Vishnyeva		BY	751	54.71	26.52	82
+Volovăţ		RO	1691	47.82	25.90	81
+Valdragone		SM	2953	43.94	12.46	334
+Villa Castelli		IT	845	40.58	17.47	62
+Veľký Šariš		SK	1702	49.04	21.20	199
+Valley Park		US	608	38.55	-90.49	53
+Voznesenskaya		RU	1267	43.54	44.75	9
+Vaals		NL	1467	50.77	6.02	142
+Varjão de Minas		BR	109	-18.38	-46.03	7
+Vilino		UA	800	44.85	33.67	185
+Volkmarsen		DE	462	51.41	9.12	41
+Vikulovo		RU	400	56.82	70.61	97
+Vineuil		FR	1364	47.58	1.38	69
+Vleuten		NL	735	52.11	5.02	142
+Vif		FR	564	45.06	5.67	69
+Venkatapura		IN	33	14.03	74.53	6
+Vlăhiţa		RO	2231	46.34	25.53	81
+Vigasio		IT	969	45.32	10.94	62
+Villa Alberto Andrés Alvarado Arámburo		MX	993	27.64	-113.38	150
+Vallo della Lucania		IT	343	40.23	15.27	62
+Verkhniye Kigi		RU	289	55.41	58.60	97
+Viagrande		IT	463	37.61	15.10	62
+Viola		US	31	41.14	-74.08	16
+Villanueva		MX	179	19.06	-97.72	8
+Volterra		IT	748	43.40	10.86	62
+Vrnograč		BA	431	45.16	15.95	157
+Vysokiy		RU	796	68.14	33.42	9
+Vorzel		UA	1120	50.54	30.15	46
+Villa Borjas		AR	684	-31.81	-68.33	252
+Valdoviño		ES	878	43.60	-8.13	42
+Valderice		IT	463	38.04	12.62	62
+Vorst		BE	555	51.08	5.02	131
+Vedano Olona		IT	233	45.78	8.89	62
+Varamballi		IN	33	13.36	74.76	6
+Vorozhba		UA	973	51.17	34.23	46
+Vilholi		IN	13	19.92	73.72	6
+Valletta		MT	38	35.90	14.51	294
+Vizinga		RU	1005	61.07	50.08	9
+Velyki Komiaty		UA	1288	48.24	22.98	46
+Verkhnedvinsk		BY	757	55.78	27.94	82
+Vinnytski Khutory		UA	799	49.21	28.55	46
+Villa Azueta		MX	662	18.07	-95.71	8
+Vânju-Mare		RO	1727	44.43	22.87	81
+Vilamarxant		ES	376	39.57	-0.62	42
+Văleni		RO	1835	46.59	28.06	81
+Verolanuova		IT	233	45.33	10.08	62
+Vendin-le-Vieil		FR	1019	50.47	2.87	69
+Veparāla		IN	176	14.86	78.35	6
+Verbilki		RU	1017	56.53	37.60	9
+Villaverde del Río		ES	438	37.59	-5.87	42
+Vozhega		RU	846	60.47	40.22	9
+Vad		RU	254	55.53	44.21	9
+Vilshany		UA	229	50.05	35.88	46
+Valley City		US	1492	46.92	-98.00	53
+Velyka Oleksandrivka		UA	1858	47.32	33.29	46
+Viera West		US	317	28.25	-80.73	16
+Villadossola		IT	366	46.07	8.27	62
+Verna		IN	1578	15.35	73.92	6
+Velez Rubio		ES	438	37.65	-2.08	42
+Vacha		RU	254	55.80	42.77	9
+Veleslavín		CZ	278	50.09	14.36	118
+Vişina		RO	1845	44.58	25.33	81
+Villasor		IT	1333	39.38	8.94	62
+Victoria		MT	38	36.04	14.24	294
+Vodice		HR	2331	43.76	15.78	163
+Vanganūr		IN	63	13.18	79.46	6
+Vinča		RS	250	44.76	20.62	111
+Villa Madero		MX	410	19.39	-101.28	8
+Vol’no-Nadezhdinskoye	Vol'no-Nadezhdinskoye	RU	494	43.37	132.00	176
+Villa Verucchio		IT	713	44.01	12.44	62
+Varoška Rijeka		BA	431	45.09	16.02	157
+Vasilikón		GR	1929	38.43	23.67	162
+Victorica		AR	1574	-36.22	-65.44	189
+Vilseck		DE	211	49.61	11.80	41
+Voronizh		UA	973	51.78	33.46	46
+Vitulazio		IT	343	41.16	14.21	62
+Villa García		MX	1249	22.16	-101.95	8
+Veselí nad Lužnicí		CZ	1626	49.18	14.70	118
+Villa Mariano Matamoros		MX	1687	19.33	-98.38	8
+Vysokiy Mys		RU	868	61.23	72.14	97
+Verkhniye Sergi		RU	214	56.65	59.56	97
+Voronovytsya		UA	799	49.11	28.69	46
+Vaux-sous-Chèvremont		BE	1149	50.60	5.63	131
+Villemandeur		FR	1364	47.99	2.72	69
+Vandenberg Village		US	78	34.71	-120.47	38
+Vellinge		SE	753	55.47	13.02	94
+Velden		DE	211	48.37	12.26	41
+Vale do Paraíso		BR	538	-10.45	-62.13	183
+Vida Mejor I		MX	495	14.87	-92.31	8
+Vershino-Darasunskiy		RU	777	52.37	115.53	215
+Verkhneye Kazanishche		RU	500	42.74	47.14	9
+Vărăşti		RO	1987	44.24	26.25	81
+Villa di Serio		IT	233	45.72	9.74	62
+Volkovo		MK	610	42.04	21.35	195
+Vahdat		TJ	2109	39.22	71.19	160
+Venegono Superiore		IT	233	45.75	8.90	62
+Verkhniye Tatyshly		RU	289	56.29	55.86	97
+Verkhnevilyuysk		RU	1031	63.45	120.31	231
+Vicentina		BR	345	-22.41	-54.44	138
+Villa Santa Rosa		AR	684	-31.74	-68.31	252
+Valpovo		HR	1759	45.66	18.42	163
+Vecchiano-Nodica		IT	748	43.78	10.38	62
+Valdobbiadene		IT	969	45.90	11.98	62
+Vodnyy		RU	1005	63.50	53.41	9
+Viziru		RO	1308	45.02	27.70	81
+Valley Falls		US	1360	35.02	-81.97	16
+Vöhl		DE	462	51.21	8.95	41
+Velyki Mosty		UA	320	50.24	24.14	46
+Vinga		RO	1253	46.02	21.20	81
+Vigodarzere		IT	969	45.46	11.89	62
+Vaddeswaram		IN	176	16.45	80.61	6
+Vörå	Voera	FI	1817	63.14	22.25	165
+Valea Stanciului		RO	1035	43.98	23.87	81
+Venustiano Carranza		MX	179	20.51	-97.67	8
+Voznesenskoye		RU	254	54.89	42.76	9
+Vill'Albese		IT	233	45.80	9.19	62
+Végueta		PE	1202	-11.02	-77.64	20
+Villers-Saint-Paul		FR	1019	49.29	2.49	69
+Villa d'Almè		IT	233	45.75	9.62	62
+Vaison-la-Romaine		FR	356	44.24	5.07	69
+Vítkov		CZ	908	49.77	17.75	118
+Velyka Bilozerka		UA	425	47.28	34.68	46
+Veitsbronn		DE	211	49.51	10.89	41
+Villaseta		IT	463	37.30	13.56	62
+Vidal Ramos		BR	449	-27.39	-49.36	7
+Vuokatti		FI	2234	64.14	28.28	165
+Villa González Ortega		MX	1249	22.51	-101.91	8
+Vellanikkara		IN	363	10.55	76.26	6
+Virrat		FI	965	62.25	23.78	165
+Voineşti		RO	733	47.07	27.42	81
+Voineşti		RO	1845	45.07	25.25	81
+Villatora		IT	969	45.39	11.97	62
+Vorotynets		RU	254	56.06	45.87	9
+Village of Oak Creek (Big Park)		US	187	34.78	-111.76	88
+Vartholomió		GR	1257	37.86	21.21	162
+Villa Cortese		IT	233	45.57	8.89	62
+Valga		ES	878	42.70	-8.64	42
+Vito		PH	612	10.90	123.52	44
+Valencia de Alcántara		ES	1326	39.41	-7.24	42
+Vinkivtsi		UA	922	49.03	27.23	46
+Veggia-Villalunga		IT	713	44.56	10.76	62
+Vityazevo		RU	351	45.00	37.28	9
+Villa El Salvador		AR	684	-31.45	-68.40	252
+Varphalia		IN	13	21.83	74.22	6
+Višegrad		BA	1082	43.78	19.29	157
+Valparaíso		CO	1256	1.19	-75.71	21
+Vila Cova		PT	984	41.32	-8.16	190
+Vijayanagar		IN	45	24.00	73.29	6
+Vellānūr		IN	63	13.16	80.11	6
+Viqueque		TL	3004	-8.86	126.36	248
+Vahibé		YT	1984	-12.79	45.18	279
+Venegono Inferiore		IT	233	45.74	8.90	62
+Villers-le-Bouillet		BE	1149	50.58	5.26	131
+Vale Real		BR	215	-29.40	-51.25	7
+Variaş		RO	991	46.02	20.95	81
+Volodymyrivka		UA	348	47.73	37.39	46
+Villa de María		AR	142	-29.91	-63.72	70
+Voskresenskoye		RU	254	56.84	45.43	9
+Valerik		RU	874	43.18	45.41	9
+Vallecrosia		IT	511	43.79	7.64	62
+Villa Minetti		AR	332	-28.62	-61.63	70
+Vīrapāndiyanpattanam		IN	63	8.52	78.12	6
+Vila Nova da Telha		PT	984	41.26	-8.67	190
+Vereda		BR	110	-17.22	-40.09	52
+Vohimanitra		MG	2099	-21.70	47.70	104
+Vila da Lixa		PT	984	41.32	-8.15	190
+Vĩnh Tường		VN	687	21.22	105.51	18
+Vrutok		MK	2030	41.77	20.84	195
+Vama		RO	1691	47.57	25.68	81
+Vétraz-Monthoux		FR	564	46.17	6.26	69
+Vikramgad		IN	13	19.80	73.09	6
+Villalonga		AR	506	-39.92	-62.62	47
+Venterstad		ZA	300	-30.78	25.80	14
+Ventnor		GB	30	50.59	-1.21	15
+Villa Alta		MX	1687	19.29	-98.40	8
+Vālāshāhr		IR	257	29.29	51.94	24
+Vizzini		IT	463	37.16	14.76	62
+Vaileka		FJ	724	-17.38	178.15	267
+Villa Park		US	78	33.81	-117.81	38
+Vicovu de Jos		RO	1691	47.90	25.73	81
+Vaitoare		PF	3010	-16.68	-151.46	298
+Vidigueira		PT	2274	38.21	-7.80	190
+Vaujours		FR	140	48.93	2.57	69
+Venta de Baños		ES	867	41.92	-4.49	42
+Villa General Belgrano		AR	142	-31.98	-64.56	70
+Vancleave		US	1315	30.54	-88.69	53
+Villapinzón		CO	458	5.22	-73.59	21
+Višnjevac		HR	1759	45.57	18.61	163
+Vasyshcheve		UA	229	49.83	36.33	46
+Veragua Arriba		DO	1903	19.58	-70.33	66
+Viriat		FR	564	46.25	5.22	69
+Vila Nova da Telha		PT	984	41.07	-8.64	190
+Vendargues		FR	574	43.66	3.97	69
+Vi		SE	1951	62.43	17.42	94
+Villa Ojo de Agua		AR	987	-29.50	-63.69	70
+Verkhovyna		UA	1022	48.16	24.83	46
+Villa di Briano		IT	343	41.00	14.16	62
+Villabona		ES	782	43.19	-2.05	42
+Vila Propício		BR	206	-15.46	-48.89	7
+Vergiate		IT	233	45.72	8.70	62
+Valea Moldovei		RO	1691	47.47	26.02	81
+Villa de Acambay de Ruíz Castañeda		MX	188	19.96	-99.84	8
+Vieira de Leiria		PT	1432	39.87	-8.93	190
+Volney		US	31	43.34	-76.36	16
+Vishnëvogorsk		RU	269	55.99	60.66	97
+Vitinia		IT	129	41.79	12.41	62
+Viitasaari		FI	1335	63.07	25.87	165
+Viişoara		RO	894	46.55	23.92	81
+Vedea		RO	1987	43.78	25.78	81
+Veselynove		UA	616	47.36	31.23	46
+Vargem Alegre		BR	109	-19.61	-42.30	7
+Veigné		FR	1364	47.29	0.74	69
+Velikovechnoye		RU	351	44.93	39.75	9
+Vine Grove		US	482	37.81	-85.98	16
+Villa de Cos		MX	1249	23.29	-102.35	8
+Valle de Lincoln		MX	284	25.79	-100.48	123
+Vendenheim		FR	921	48.67	7.71	69
+Veerle		BE	555	51.07	4.99	131
+Venado		MX	422	22.93	-101.10	8
+Vittel		FR	921	48.20	5.95	69
+Villa Emilio Carranza		MX	662	19.97	-96.61	8
+Vila do Bispo		PT	1812	37.08	-8.91	190
+Vegreville		CA	243	53.50	-112.05	108
+Villa Riva		DO	1457	19.18	-69.91	66
+Vogtsburg		DE	489	48.10	7.64	41
+Vodiane		UA	425	47.49	34.50	46
+Villa San Agustín		AR	684	-30.63	-67.47	252
+Vadstena		SE	1261	58.45	14.89	94
+Vorst		DE	312	51.21	6.58	41
+Volvera		IT	366	44.95	7.51	62
+Vyalikaya Byerastavitsa		BY	751	53.20	24.02	82
+Vinita		US	440	36.64	-95.15	53
+Vrbové		SK	1897	48.62	17.72	199
+Vostochnyy		RU	214	58.80	61.81	97
+Villeneuve-sur-Yonne		FR	1289	48.08	3.30	69
+Verkh-Tula		RU	190	54.88	82.78	89
+Vigía del Fuerte		CO	146	6.59	-76.90	21
+Veľká Lomnica		SK	1702	49.11	20.36	199
+Viken		SE	753	56.15	12.57	94
+Velyka Dobron		UA	1288	48.42	22.39	46
+Villa Progreso		MX	194	20.64	-99.84	8
+Vicopisano		IT	748	43.69	10.58	62
+Vatukoula		FJ	724	-17.50	177.85	267
+Villemur-sur-Tarn		FR	574	43.87	1.50	69
+Voss		NO	876	60.63	6.41	127
+Vavozh		RU	464	56.78	51.93	119
+Vilela		PT	2609	41.23	-7.60	190
+Vernio		IT	748	44.05	11.15	62
+Velden		NL	1467	51.41	6.17	142
+Venginissery		IN	363	10.47	76.20	6
+Voronovo		BY	751	54.15	25.31	82
+Valathoor		IN	63	12.89	78.85	6
+Vânători		RO	1853	45.73	27.25	81
+Valle Aurina - Ahrntal		IT	1476	47.00	11.98	62
+Vol’ginskiy	Vol'ginskiy	RU	762	55.95	39.24	9
+Vulcan		RO	983	45.63	25.42	81
+Villmergen		CH	2509	47.35	8.25	204
+Velyka Bahachka		UA	911	49.80	33.72	46
+Valle Hermoso		AR	142	-31.11	-64.48	70
+Velká Bíteš		CZ	2042	49.29	16.23	118
+Vellakkalpatty		IN	63	11.70	78.10	6
+VA Boston Healthcare System, Brockton Campus		US	459	42.37	-71.06	16
+Viiala		FI	965	61.21	23.77	165
+Villanueva del Ariscal		ES	438	37.40	-6.14	42
+Veinticinco de Mayo		AR	859	-27.38	-54.75	70
+Velyki Kopani		UA	1858	46.49	32.97	46
+Vail		US	419	39.64	-106.37	156
+Vayk		AM	2940	39.69	45.47	122
+Vámospércs		HU	1140	47.53	21.90	83
+Varsseveld		NL	1224	51.94	6.46	142
+Vladimiro-Aleksandrovskoye		RU	494	42.89	133.08	176
+Varca		IN	1578	15.23	73.94	6
+Villamuriel de Cerrato		ES	867	41.95	-4.52	42
+Vilne		UA	324	47.64	34.82	46
+Viscount Alexander Park		CA	102	45.45	-75.63	48
+Varallo		IT	366	45.81	8.26	62
+Villa de Arriaga		MX	422	21.91	-101.38	8
+Vilppula		FI	965	62.02	24.50	165
+Villas de Alcalá		MX	284	25.92	-100.19	123
+Verkhniy Rohachyk		UA	1858	47.25	34.34	46
+Vobarno		IT	233	45.64	10.50	62
+Voat Angk Khang Tboung		KH	2480	10.72	104.53	90
+Vielha		ES	181	42.70	0.80	42
+Vårgårda		SE	492	58.04	12.81	94
+Villa Hernandarias		AR	997	-31.23	-59.98	70
+Vic-en-Bigorre		FR	574	43.39	0.05	69
+Velburg		DE	211	49.23	11.67	41
+Vitor Meireles		BR	449	-26.88	-49.83	7
+Vipiteno		IT	1476	46.89	11.43	62
+Villa Unión		MX	415	28.22	-100.73	123
+Varazqān		IR	228	38.68	46.11	24
+Veldhoven		NL	1028	51.42	5.40	142
+Vetluzhskiy		RU	254	57.17	45.12	9
+Vānāpādi		IN	63	12.96	79.33	6
+Valentín Gómez Farías		MX	209	29.36	-107.74	137
+Vestby		NO	1657	59.61	10.75	127
+Vashkivtsi		UA	957	48.38	25.52	46
+Voat Angk Khang Cheung		KH	2480	10.74	104.52	90
+Valoua		CI	918	5.93	-6.10	25
+Vanzaghello		IT	233	45.58	8.78	62
+Velyka Mykhaylivka		UA	344	47.08	29.85	46
+Vidago		PT	2609	41.64	-7.57	190
+Vydrino		RU	755	51.46	104.64	175
+Vazzola		IT	969	45.84	12.41	62
+Vado Centro		IT	511	44.27	8.43	62
+Verkhnye Vodyane		UA	1288	48.00	23.96	46
+Vrontádos		GR	2371	38.41	26.13	162
+Vintar		PH	1246	18.23	120.65	44
+Velyka Pysarivka		UA	973	50.42	35.48	46
+Velyka Novosilka		UA	348	47.84	36.84	46
+Várzea		BR	352	-6.35	-35.38	58
+Veseloyarsk		RU	477	51.29	81.11	171
+Viby		DK	2004	55.55	12.02	120
+Verkh-Chebula		RU	529	56.03	87.62	182
+Villa El Carmen		NI	325	11.98	-86.51	134
+Vallejuelo		DO	1789	18.65	-71.33	66
+Ventosa		PT	571	39.13	-9.08	190
+Vurpăr		RO	1881	46.00	23.47	81
+Villanueva del Río y Minas		ES	438	37.66	-5.71	42
+Val-David		CA	172	46.03	-74.22	48
+Valchedram		BG	1505	43.69	23.45	121
+Viherlaakso		FI	453	60.23	24.74	165
+Vişeu de Jos		RO	1544	47.73	24.37	81
+Vaartbroek		NL	1028	51.48	5.50	142
+Verkhovazh’ye	Verkhovazh'ye	RU	846	60.75	42.05	9
+Villas de Irapuato		MX	195	20.69	-101.41	8
+Vaduz		LI	3047	47.14	9.52	350
+Veldegem		BE	555	51.10	3.16	131
+Veredinha		BR	109	-17.40	-42.74	7
+Villafranca de los Caballeros		ES	1238	39.43	-3.36	42
+Vila Nova de Paiva		PT	1569	40.85	-7.73	190
+Vetovo		BG	1473	43.70	26.27	121
+Verkh-Neyvinskiy		RU	214	57.27	60.14	97
+Villa Huidobro		AR	142	-34.84	-64.59	70
+Vinton		US	1105	42.17	-92.02	53
+Villa Union		MX	415	28.22	-100.72	123
+Volovets		UA	1288	48.71	23.19	46
+Vaggeryd		SE	1525	57.50	14.15	94
+Vladimirovac		RS	1098	45.03	20.87	111
+Villa de Leyva		CO	1241	5.63	-73.52	21
+Vigneux-de-Bretagne		FR	823	47.33	-1.74	69
+Veľké Úľany		SK	1897	48.17	17.58	199
+Veneux-les-Sablons		FR	140	48.38	2.79	69
+Villabé		FR	140	48.59	2.45	69
+Villadose		IT	969	45.07	11.90	62
+Vygonichi		RU	663	53.10	34.07	9
+Valongo		PT	1720	40.62	-8.45	190
+Varsenare		BE	555	51.19	3.14	131
+Venustiano Carranza		MX	495	16.19	-91.93	8
+Valdahon		FR	1289	47.15	6.35	69
+Villa Pigna		IT	1655	42.83	13.63	62
+Villennes-sur-Seine		FR	140	48.94	1.99	69
+Vellarivalli		IN	63	11.27	77.46	6
+Vedra		ES	878	42.78	-8.48	42
+Villanueva del Trabuco		ES	438	37.03	-4.34	42
+Villanuova sul Clisi		IT	233	45.60	10.45	62
+Vorontsovka		RU	301	50.61	40.35	9
+Vosketap		AM	2462	39.88	44.65	122
+Valdoie		FR	1289	47.67	6.84	69
+Villa Raspa		IT	1486	42.46	14.18	62
+Várzea Branca		BR	357	-9.24	-42.96	58
+Valence		FR	574	44.11	0.89	69
+Vithal Udyognagar INA		IN	45	22.53	72.93	6
+Vila Franca do Campo		PT	2541	37.72	-25.43	315
+Vandergrift		US	196	40.60	-79.56	16
+Vathí		GR	1929	38.40	23.60	162
+Valencia		PH	328	10.14	123.61	44
+Valparaiso		US	317	30.51	-86.50	53
+Viişoara		RO	1575	46.93	26.23	81
+Valdetorres de Jarama		ES	88	40.69	-3.51	42
+Villa Berna		AR	142	-31.91	-64.73	70
+Valverde		ES	731	27.81	-17.92	210
+Vila Meã		PT	984	41.25	-8.18	190
+Vincendo		RE	1307	-21.37	55.67	247
+Vol’nyy Aul	Vol'nyy Aul	RU	1018	43.48	43.63	9
+Vardane		RU	351	43.73	39.55	9
+Vila Praia de Âncora		PT	2128	41.81	-8.85	190
+Vale		GE	2612	41.62	42.88	106
+Vargön		SE	492	58.36	12.39	94
+Vorë		AL	683	41.39	19.66	202
+Violet		US	752	29.90	-89.90	53
+Velagići		BA	431	44.56	16.73	157
+Vânătorii Mici		RO	1987	44.49	25.56	81
+Vlădeni		RO	1653	47.72	26.52	81
+Viarmes		FR	140	49.13	2.37	69
+Vyshneye Dolgoye		RU	863	52.06	37.41	9
+Vagay		RU	400	57.93	69.01	97
+Vouziers		FR	921	49.40	4.70	69
+Vamdrup		DK	1212	55.43	9.28	120
+Vysokaye		BY	784	52.37	23.37	82
+Verzuolo		IT	366	44.59	7.48	62
+Vadi		IN	63	9.47	77.88	6
+Vilches		ES	438	38.21	-3.51	42
+Vaitape		PF	3069	-16.51	-151.75	298
+Vërtop		AL	1899	40.63	20.05	202
+Voznesenka		UA	425	46.87	35.46	46
+Vereya		RU	1017	55.34	36.17	9
+Valverde		IT	463	37.58	15.12	62
+Vias		FR	574	43.31	3.42	69
+Vorden		NL	1224	52.10	6.31	142
+Vermelho Novo		BR	109	-20.04	-42.27	7
+Villanueva de la Torre		ES	1238	40.58	-3.30	42
+Vakhtan		RU	254	57.97	46.69	9
+Villa Juárez		MX	423	22.09	-102.07	8
+Vieirópolis		BR	377	-6.54	-38.28	58
+Valašské Klobouky		CZ	1788	49.14	18.01	118
+Vasoldsberg		AT	864	47.02	15.56	85
+Veberöd	Veberoed	SE	753	55.63	13.48	94
+Vaxholm		SE	208	59.40	18.35	94
+Vrachnaíika		GR	1257	38.11	21.48	162
+Velence		HU	1583	47.24	18.65	83
+Vodskov		DK	1356	57.11	10.02	120
+Velykyi Burluk		UA	229	50.06	37.38	46
+Vilafant		ES	181	42.25	2.94	42
+Vār		IR	515	38.53	44.81	24
+Voskhod		UA	800	45.51	34.39	185
+Ventabren		FR	356	43.54	5.30	69
+Villa Aglipay		PH	599	15.47	120.45	44
+Verkhoshizhem’ye	Verkhoshizhem'ye	RU	580	58.01	49.11	191
+Veneta		US	460	44.05	-123.35	38
+Vimy		FR	1019	50.37	2.81	69
+Viadutos		BR	215	-27.57	-52.02	7
+Votice		CZ	1818	49.64	14.64	118
+Vi		SE	1951	62.30	17.17	94
+Villages of Oriole		US	317	26.46	-80.15	16
+Vidigulfo		IT	233	45.29	9.23	62
+Valverde de la Virgen		ES	867	42.57	-5.68	42
+Vamo		US	317	27.22	-82.50	16
+Victoria		CO	654	5.32	-74.91	21
+Vichte		BE	555	50.84	3.40	131
+Vandercook Lake		US	467	42.19	-84.39	168
+Vinderei		RO	1835	46.15	27.80	81
+Vertova		IT	233	45.81	9.85	62
+Vadinsk		RU	560	53.69	43.06	9
+Villa Cura Brochero		AR	142	-31.71	-65.02	70
+Vónitsa		GR	1257	38.92	20.89	162
+Voskevaz		AM	2608	40.28	44.30	122
+Veltem-Beisem		BE	555	50.91	4.62	131
+Vergato		IT	713	44.28	11.11	62
+Voskresenske		UA	616	47.01	32.15	46
+Vitry-en-Artois		FR	1019	50.33	2.98	69
+Vlasikha		RU	477	53.30	83.57	171
+Völkermarkt	Voelkermarkt	AT	1588	46.66	14.63	85
+Villa Giardino		AR	142	-31.05	-64.50	70
+Vāyqān		IR	228	38.13	45.71	24
+Voorhout		NL	358	52.22	4.48	142
+Vicente Dutra		BR	215	-27.16	-53.41	7
+Vokhma		RU	916	58.93	46.76	9
+Vadsø	Vadso	NO	2681	70.07	29.75	127
+Vatra Moldoviţei		RO	1691	47.65	25.57	81
+Valle de Ángeles		HN	364	14.16	-87.04	143
+Vestmannaeyjar		IS	1584	63.44	-20.27	254
+Vähäkyrö	Vaehaekyroe	FI	1817	63.06	22.11	165
+Vargem Grande do Rio Pardo		BR	109	-15.40	-42.31	7
+Villastellone		IT	366	44.92	7.74	62
+Vrbno pod Pradědem		CZ	908	50.12	17.38	118
+Varāvī		IR	257	27.47	53.05	24
+Vechigen		CH	1469	46.95	7.56	204
+Villa Hidalgo		MX	1249	22.35	-101.71	8
+Valka		LV	3084	57.78	26.01	155
+Vasvár		HU	1741	47.05	16.80	83
+Valaliky		SK	1063	48.64	21.30	199
+Vaux-sur-Seine		FR	140	49.01	1.97	69
+Verkhneye Dubrovo		RU	214	56.76	61.05	97
+Vilshanka		UA	1085	48.23	30.87	46
+Vic-le-Comte		FR	564	45.64	3.25	69
+Villars-les-Dombes		FR	564	46.00	5.03	69
+Vaux-sur-Sûre		BE	1149	49.91	5.58	131
+Vamberk		CZ	1643	50.12	16.29	118
+Villa Magna		MX	410	19.68	-101.33	8
+Vargem Bonita		BR	449	-27.01	-51.74	7
+Vieux Fort		LC	3086	13.72	-60.95	306
+Valpaços		PT	2609	41.61	-7.31	190
+Vânători		RO	1727	44.24	22.93	81
+Vermelles		FR	1019	50.49	2.75	69
+Villalba		PR	3088	18.13	-66.49	203
+Virgolândia		BR	109	-18.48	-42.31	7
+Vrbovec		HR	2346	45.88	16.42	163
+Vesilahti		FI	965	61.32	23.62	165
+Visciano		IT	343	40.92	14.58	62
+Valley Waters		CA	1675	45.67	-65.84	269
+Vingåker		SE	1843	59.04	15.87	94
+Valério		BR	855	-11.63	-48.23	220
+Velykyi Rakovets		UA	1288	48.27	23.15	46
+Vativellupalli		IN	42	16.25	78.80	6
+Villamayor		ES	867	41.00	-5.70	42
+Vājārgāh		IR	505	37.04	50.41	24
+Vágia		GR	1929	38.32	23.18	162
+Vogt		DE	489	47.77	9.77	41
+Varallo Pombia		IT	366	45.67	8.63	62
+Villa d'Adda		IT	233	45.71	9.46	62
+Vagos		PT	1720	40.56	-8.68	190
+Velykyi Liubin		UA	320	49.72	23.73	46
+Vievis		LT	545	54.77	24.81	186
+Victor Harbor		AU	219	-35.55	138.62	100
+Vergel		ES	376	38.85	0.01	42
+Vizovice		CZ	1788	49.22	17.85	118
+Várzea Grande		BR	357	-6.54	-42.25	58
+Voila		RO	983	45.82	24.84	81
+Vendryně		CZ	908	49.67	18.71	118
+Vlasenica		BA	1082	44.18	18.94	157
+Velpke		DE	572	52.41	10.94	41
+Village of ALAMRAH		YE	334	13.74	43.73	77
+Verin Getashen		AM	2553	40.13	45.25	122
+Vlădeni		RO	733	47.42	27.33	81
+Valle de Guadalupe		MX	217	21.01	-102.62	8
+Vracov		CZ	698	48.98	17.21	118
+Volta Mantovana		IT	233	45.32	10.66	62
+Vorniceni		RO	1653	47.98	26.67	81
+Villa Licenciado Jesús Terán (Calvillito)		MX	423	21.83	-102.19	8
+Vạn Thạnh		VN	513	12.67	109.40	4
+Vila do Maio		CV	3096	15.14	-23.21	251
+Villa Emiliano Zapata		MX	662	19.36	-96.66	8
+Villanova		IT	969	45.49	11.97	62
+Valdese		US	341	35.74	-81.56	16
+Volvic		FR	564	45.87	3.04	69
+Vardanjān		IR	1428	32.47	50.77	24
+Vliedberg		NL	1028	51.69	5.19	142
+Volta Grande		BR	109	-21.77	-42.54	7
+Vaugneray		FR	564	45.74	4.66	69
+Vilonia		US	1137	35.08	-92.21	53
+Viitivka		UA	799	48.42	29.54	46
+Ven		NL	1028	51.64	5.55	142
+Vegadeo		ES	935	43.47	-7.05	42
+Villers-le-Lac		FR	1289	47.06	6.67	69
+Vynohradove		UA	1858	46.37	32.94	46
+Villanueva de Algaidas		ES	438	37.18	-4.45	42
+Vershina Tei		RU	1203	53.27	89.56	126
+Vezin-le-Coquet		FR	1051	48.12	-1.76	69
+Vila Maria		BR	215	-28.53	-52.15	7
+Valle Martella		IT	129	41.88	12.75	62
+Vizcachane		PE	275	-15.81	-71.20	20
+Venkatraipur		IN	264	19.26	84.89	6
+Villerest		FR	564	46.00	4.03	69
+Vila Nova de Milfontes		PT	2274	37.72	-8.78	190
+Vouneuil-sous-Biard		FR	954	46.57	0.27	69
+Villaverla		IT	969	45.65	11.49	62
+Verkhniy Lomov		RU	560	53.47	43.55	9
+Vila Verde		PT	1175	41.65	-8.44	190
+Vijfhuizen		NL	412	52.35	4.68	142
+Vitina		BA	431	43.24	17.48	157
+Vännäs	Vaennaes	SE	1418	63.91	19.76	94
+Vredenburg		NL	1224	51.95	5.90	142
+Vivegnis		BE	1149	50.69	5.65	131
+Vetiş		RO	1526	47.80	22.77	81
+Viroqua		US	526	43.56	-90.89	53
+Vailate		IT	233	45.46	9.60	62
+Verdigris		US	440	36.23	-95.69	53
+Villeneuve		CH	1382	46.40	6.93	204
+Villa Rosa		IT	1486	42.85	13.92	62
+Vandalia		US	608	39.31	-91.49	53
+Vanderhoof		CA	452	54.02	-124.02	164
+Vojka		RS	1098	44.94	20.15	111
+Villas de la Loma		MX	410	19.69	-101.30	8
+Vouliagméni		GR	450	37.81	23.78	162
+Valdepeñas de Jaén		ES	438	37.59	-3.81	42
+Vignanello		IT	129	42.38	12.28	62
+Vieques		PR	3106	18.42	-65.83	203
+Varangéville		FR	921	48.64	6.32	69
+Veľké Zálužie		SK	1674	48.31	17.94	199
+Varennes-sur-Allier		FR	564	46.31	3.40	69
+Veduggio Con Colzano		IT	233	45.73	9.27	62
+Vyshestebliyevskaya		RU	351	45.20	37.02	9
+Vadu Crişului		RO	1204	46.98	22.52	81
+Veinte de Noviembre		MX	495	14.98	-92.26	8
+Victoria		RO	733	47.28	27.58	81
+Videbæk	Videbaek	DK	900	56.09	8.63	120
+Vila Chã		PT	1720	40.87	-8.47	190
+Venhuizen		NL	412	52.66	5.20	142
+Venustiano Carranza		MX	415	25.35	-102.96	123
+Villard-de-Lans		FR	564	45.07	5.56	69
+Voykovo		UA	800	45.38	36.44	185
+Vistahermosa		CO	828	3.12	-73.75	21
+Vadul lui Vodă		MD	474	47.09	29.08	170
+Valderrama		PH	612	11.41	122.08	44
+Vovale		IN	13	18.98	73.06	6
+Vestone		IT	233	45.71	10.40	62
+Verkhniy Uslon		RU	258	55.77	48.98	9
+Vellberg		DE	489	49.08	9.88	41
+Verneuil-en-Halatte		FR	1019	49.28	2.52	69
+Vallée-des-Rivières		CA	1675	47.22	-67.96	269
+Villa Jiménez		MX	410	19.92	-101.75	8
+Vedea		RO	1367	44.78	24.62	81
+Vaţa de Jos		RO	1825	46.18	22.60	81
+Verona		US	636	38.20	-79.01	16
+Vöcklabruck	Voecklabruck	AT	1103	48.00	13.66	85
+Vernaison		FR	564	45.65	4.81	69
+Vierkirchen		DE	211	48.37	11.47	41
+Vila Boa		BR	206	-15.04	-47.06	7
+Vorokhta		UA	1022	48.29	24.56	46
+Vassalboro		US	1847	44.46	-69.68	16
+Vizantea-Mânăstirească		RO	1853	45.98	26.78	81
+Villa de Don Fadrique		ES	1238	39.62	-3.22	42
+Vaideeni		RO	1628	45.17	23.93	81
+Ventsy		RU	351	45.38	40.84	9
+Valle de Ignacio Allende		MX	209	26.94	-105.39	137
+Valencia de Don Juan		ES	867	42.29	-5.52	42
+Vöhringen		DE	489	48.33	8.66	41
+Vilarinho		PT	984	41.36	-8.33	190
+Vădeni		RO	1308	45.37	27.93	81
+Vodstroy		RU	316	48.84	44.56	132
+Vöhrenbach		DE	489	48.05	8.30	41
+Villarosa		IT	463	37.59	14.17	62
+Volo		US	112	42.33	-88.17	53
+Vouéboufla		CI	674	7.62	-5.95	25
+Veenhusen		DE	572	53.29	7.49	41
+Villahermosa		CO	554	5.03	-75.12	21
+Vuvulane		SZ	2884	-26.07	31.88	257
+Vakhrushevo		RU	269	55.23	61.72	97
+Vétroz		CH	2275	46.22	7.28	204
+Vighignolo		IT	233	45.50	9.04	62
+Vânători		RO	1092	45.53	28.02	81
+Verőce		HU	1800	47.82	19.03	83
+Vihiers		FR	823	47.15	-0.53	69
+Valleseco		ES	731	28.04	-15.58	210
+Vidalia		US	752	31.57	-91.43	53
+Villanova Mondovì		IT	366	44.35	7.77	62
+Vrasene		BE	555	51.22	4.19	131
+Viga		PH	1191	13.87	124.31	44
+Volovo		RU	601	53.56	38.00	9
+Voinka		UA	800	45.87	33.99	185
+Vermilion		CA	243	53.35	-110.86	108
+Volkmarode		DE	572	52.29	10.60	41
+Villares de la Reina		ES	867	41.01	-5.65	42
+Valras-Plage		FR	574	43.25	3.29	69
+Verkhnyaya Balkariya		RU	1018	43.13	43.46	9
+Vineland		CA	102	43.15	-79.39	48
+Vijes		CO	122	3.70	-76.44	21
+Vizela		PT	984	41.38	-8.25	190
+Vara		SE	492	58.26	12.95	94
+Velyki Sorochyntsi		UA	911	50.02	33.94	46
+Villa Basilio Nievas		AR	684	-31.55	-68.73	252
+Viejo Daan Banua		PH	612	10.90	123.06	44
+Volovo		RU	577	52.03	37.88	9
+Vysokopillya		UA	1858	47.49	33.53	46
+Verchères		CA	172	45.78	-73.35	48
+Villas de la Laguna		MX	188	19.84	-99.09	8
+Velešín		CZ	1626	48.83	14.46	118
+Verin Artashat		AM	2462	40.00	44.58	122
+Velikent		RU	500	42.19	48.06	9
+Vila Frescainha		PT	1175	41.54	-8.64	190
+Volchanets		RU	494	42.91	132.76	176
+Vyhoda		UA	344	46.62	30.40	46
+Valle de Juárez		MX	217	19.93	-102.94	8
+Villa General Guemes		AR	1074	-24.76	-59.49	70
+Vago		IT	969	45.42	11.13	62
+Varniţa		MD	2879	46.87	29.47	170
+Voronkiv		UA	1120	50.22	30.90	46
+Villalonga		ES	376	38.89	-0.21	42
+Villers-Bretonneux		FR	1019	49.87	2.52	69
+Vinslöv	Vinsloev	SE	753	56.10	13.92	94
+Villa Paranacito		AR	997	-33.71	-58.66	70
+Vapaala		FI	453	60.26	24.83	165
+Villachuato		MX	410	20.15	-101.63	8
+Volders		AT	1407	47.28	11.57	85
+Vyzhnytsya		UA	957	48.24	25.18	46
+Villeneuve-de-la-Raho		FR	574	42.64	2.92	69
+Valea Nucarilor		RO	1861	45.03	28.93	81
+Vaghashen		AM	2553	40.14	45.33	122
+Vimoutiers		FR	1198	48.93	0.20	69
+Valea Mare		RO	1889	44.47	24.43	81
+Villiers-sur-Orge		FR	140	48.66	2.30	69
+Villamalea		ES	1238	39.37	-1.58	42
+Vergèze		FR	574	43.74	4.22	69
+Venansault		FR	823	46.69	-1.51	69
+Vollenhove		NL	1316	52.68	5.95	142
+Villa Madero		MX	1083	19.53	-90.70	115
+Victoria de Cortazar		MX	195	20.33	-101.03	8
+Village Shires		US	196	40.20	-74.97	16
+Viator		ES	438	36.89	-2.43	42
+Victoria		RO	1308	44.82	27.62	81
+Vedelago		IT	969	45.69	12.02	62
+Villar Perosa		IT	366	44.92	7.25	62
+Vallda		SE	1811	57.48	12.00	94
+Villedieu-les-Poêles		FR	1198	48.83	-1.22	69
+Vysokogornyy		RU	486	50.10	139.12	176
+Valkenburg		NL	358	52.18	4.43	142
+Vynohradivka		UA	344	45.68	28.58	46
+Veľká Ida		SK	1063	48.60	21.17	199
+Valea Ursului		RO	1575	46.82	27.08	81
+Vries		NL	1829	53.07	6.58	142
+Vigarano Mainarda		IT	713	44.84	11.49	62
+Vigone		IT	366	44.84	7.50	62
+Vidoši		BA	431	43.77	17.03	157
+Vila Nova De Cacela		PT	1812	37.17	-7.53	190
+Vasylivka		UA	344	45.64	28.83	46
+Vereya		RU	1017	55.61	38.04	9
+Vertemate Con Minoprio		IT	233	45.73	9.07	62
+Voyskovitsy		RU	1656	59.53	29.94	9
+Vvedenskoye		RU	852	55.47	65.08	97
+Viişoara		RO	1835	46.38	27.88	81
+Village Green		US	31	43.13	-76.31	16
+Volpago del Montello		IT	969	45.78	12.12	62
+Villa Isabela		DO	1344	19.82	-71.06	66
+Villenoy		FR	140	48.94	2.86	69
+Velsen-Zuid		NL	412	52.46	4.65	142
+Vasanello		IT	129	42.42	12.35	62
+Valverde de Leganés		ES	1326	38.67	-6.98	42
+Větřní		CZ	1626	48.77	14.29	118
+Valdez		US	886	61.13	-146.35	222
+Villa Guerrero		MX	217	21.98	-103.60	8
+Vila Nova do Sul		BR	215	-30.34	-53.88	7
+Velké Bílovice		CZ	698	48.85	16.89	118
+Vagney		FR	921	48.01	6.72	69
+Veldwezelt		BE	555	50.87	5.63	131
+Vacha		DE	1089	50.83	10.02	41
+Varín		SK	1719	49.20	18.87	199
+Vietri sul Mare		IT	343	40.67	14.73	62
+Vertiyivka		UA	903	51.17	31.86	46
+Valley Grande		US	1100	32.51	-86.99	53
+Villa Rosario		PA	1750	8.78	-79.87	207
+Vitim		RU	1031	59.44	112.57	231
+Vorukh		TJ	925	39.85	70.58	160
+Vicksville		KY	38	19.38	-81.42	299
+Villa Victoria		MX	188	19.44	-100.00	8
+Verbky		UA	324	48.59	35.90	46
+Vinay		FR	564	45.21	5.41	69
+Violetbank D		ZA	739	-24.74	31.02	14
+Virmond		BR	155	-25.38	-52.20	7
+Vysoké Tatry		SK	1702	49.14	20.24	199
+Vergara		UY	2407	-32.94	-53.94	112
+Villanueva de Gállego		ES	437	41.77	-0.82	42
+VII Dwór		PL	597	54.39	18.57	84
+Villamediana de Iregua		ES	1220	42.43	-2.42	42
+Varbitsa		BG	1794	42.99	26.67	121
+Villafranca de Córdoba		ES	438	37.96	-4.55	42
+Vic-Fezensac		FR	574	43.76	0.30	69
+Villanova d'Asti		IT	366	44.94	7.94	62
+Vaiano Cremasco		IT	233	45.37	9.59	62
+Valandovo		MK	3139	41.32	22.56	195
+Verkhnyaya Toyma		RU	774	62.24	45.00	9
+Voineşti		RO	1835	46.57	27.42	81
+Veikkari		FI	453	60.61	24.81	165
+Vossem		BE	555	50.84	4.56	131
+Villamanrique de la Condesa		ES	438	37.24	-6.31	42
+Vals-les-Bains		FR	564	44.67	4.37	69
+Vienna		US	576	32.09	-83.80	16
+Vaja		HU	1500	48.01	22.17	83
+Vildbjerg		DK	900	56.20	8.77	120
+Vela Luka		HR	2391	42.96	16.72	163
+Valencia		PH	968	11.11	124.57	44
+Vultureşti		RO	1691	47.52	26.45	81
+Vendychany		UA	799	48.62	27.79	46
+Veľké Leváre		SK	669	48.50	17.00	199
+Vistas del Maguey [Fraccionamiento]		MX	217	20.53	-102.52	8
+Villareal		PH	968	11.57	124.93	44
+Voljevac		BA	431	43.88	17.66	157
+Valcanneto		IT	129	41.95	12.16	62
+Verson		FR	1198	49.15	-0.46	69
+Vine Hill		US	78	38.01	-122.10	38
+Vals-près-le-Puy		FR	564	45.03	3.88	69
+Viken		SE	1418	64.73	20.92	94
+Vescovato		IT	233	45.17	10.16	62
+Viuz-en-Sallaz		FR	564	46.15	6.41	69
+Valladolid		HN	2218	14.15	-88.73	143
+Valledolmo		IT	463	37.75	13.83	62
+Vicchio		IT	748	43.93	11.46	62
+Venersborg		US	393	45.77	-122.42	38
+Veľké Rovné		SK	1719	49.29	18.58	199
+Vaux-sur-Mer		FR	954	45.64	-1.06	69
+Villaputzu		IT	1333	39.44	9.58	62
+Velká Bystřice		CZ	1592	49.59	17.37	118
+Villa de la Paz		MX	422	23.68	-100.71	8
+Villafranca del Bierzo		ES	867	42.61	-6.81	42
+Voyvozh		RU	1005	62.89	54.96	9
+Varjão		BR	206	-17.05	-49.63	7
+Violaines		FR	1019	50.54	2.79	69
+Vădăstriţa		RO	1889	43.85	24.33	81
+Valledoria		IT	1333	40.93	8.82	62
+Villanueva		CO	510	6.67	-73.17	21
+Vrdnik		RS	1098	45.12	19.79	111
+Vânători		RO	1107	46.23	24.93	81
+Villefranche-de-Lauragais		FR	574	43.40	1.72	69
+Viskafors		SE	492	57.63	12.85	94
+Verenchanka		UA	957	48.55	25.74	46
+Vieiras		BR	109	-20.87	-42.24	7
+Vichadero		UY	1685	-31.78	-54.69	112
+Valchidol		BG	835	43.40	27.55	121
+Valīābād		IR	41	35.57	51.34	24
+Volary		CZ	1626	48.91	13.89	118
+Vermezzo		IT	233	45.40	8.98	62
+Várda		GR	1257	38.03	21.37	162
+Viereth-Trunstadt		DE	211	49.92	10.78	41
+Vratnica		MK	2938	42.14	21.12	195
+Verkhnya Syrovatka		UA	973	50.83	34.96	46
+Vashkivtsi		UA	957	48.41	27.13	46
+Villanueva de Alcardete		ES	1238	39.67	-3.01	42
+Vyshchetarasivka		UA	324	47.57	34.88	46
+Vila Flores		BR	215	-28.86	-51.53	7
+Vâlcele		RO	2043	45.85	25.68	81
+Vrigne-aux-Bois		FR	921	49.74	4.86	69
+Vista Serrana		BR	377	-6.74	-37.57	58
+Vargeão		BR	449	-26.86	-52.16	7
+Vădastra		RO	1889	43.87	24.37	81
+Valparaíso		CO	146	5.62	-75.62	21
+Villar del Arzobispo		ES	376	39.73	-0.82	42
+Vivian		US	752	32.87	-93.99	53
+Vorselaar		BE	555	51.20	4.77	131
+Verpelét		HU	1998	47.85	20.23	83
+Vlamertinge		BE	555	50.85	2.82	131
+Vicovaro		IT	129	42.02	12.90	62
+Viviers		FR	564	44.48	4.69	69
+Villa URBI del Rey		MX	188	19.84	-99.26	8
+Vaskút		HU	1542	46.11	18.99	83
+Viesca		MX	415	25.34	-102.81	123
+Verkhnyachka		UA	940	48.83	30.04	46
+Veyre-Monton		FR	564	45.67	3.17	69
+Villeneuve-lès-Béziers		FR	574	43.31	3.28	69
+Villa General Mitre		AR	987	-29.14	-62.65	70
+Vrakháti		GR	1994	37.96	22.81	162
+Viškovo		HR	1549	45.38	14.38	163
+Verkhnyaya Tishanka		RU	301	51.32	40.53	9
+Velké Přílepy		CZ	1818	50.16	14.31	118
+Verlaine		BE	1149	50.61	5.32	131
+Vipereşti		RO	1570	45.23	26.47	81
+Valcheta		AR	1616	-40.68	-66.16	189
+Villa d'Agri		IT	1918	40.35	15.83	62
+Verneuil-sur-Vienne		FR	954	45.85	1.13	69
+Vilya		RU	254	55.25	42.21	9
+Valaská		SK	1771	48.81	19.57	199
+Villanueva del Fresno		ES	1326	38.38	-7.17	42
+Vama		RO	1526	47.83	23.40	81
+Vilhelmina		SE	1418	64.62	16.66	94
+Villa Don Bosco		AR	684	-31.55	-68.34	252
+Vlokhoven		NL	1028	51.47	5.48	142
+Valtice		CZ	698	48.74	16.75	118
+Volkel		NL	1028	51.64	5.65	142
+Verkhnie Synevydne		UA	320	49.10	23.59	46
+Valley Springs		US	78	38.19	-120.83	38
+Velika Obarska		BA	1082	44.80	19.16	157
+Veyar		IR	759	36.35	48.84	24
+Valīābād		IR	976	36.78	50.94	24
+Villers-Semeuse		FR	921	49.74	4.75	69
+Versalles		CO	122	4.57	-76.20	21
+Voldöpp	Voldoepp	AT	1407	47.44	11.88	85
+Vukovije Donje		BA	431	44.46	18.75	157
+Vigonovo		IT	969	45.39	12.01	62
+Villa Atuel		AR	1495	-34.83	-67.92	255
+Vieillevigne		FR	823	46.97	-1.43	69
+Val della Torre		IT	366	45.16	7.45	62
+Vila Velha de Ródão		PT	2302	39.66	-7.68	190
+Velaine		BE	1149	50.48	4.61	131
+Vettelschoß	Vettelschoss	DE	1070	50.62	7.35	41
+Vidor		IT	969	45.87	12.05	62
+Vallelunga Pratameno		IT	463	37.68	13.83	62
+Verbivka		UA	229	49.49	36.83	46
+Voskresenka		UA	425	47.47	36.36	46
+Volodarskogo		RU	1017	55.50	37.94	9
+Varennes-sur-Seine		FR	140	48.37	2.93	69
+Vista Hermosa		MX	217	19.69	-103.34	8
+Verolavecchia		IT	233	45.33	10.05	62
+Villa del Rosario		AR	997	-30.80	-57.91	70
+Vomp		AT	1407	47.33	11.68	85
+Villa Juárez		MX	422	22.33	-100.27	8
+Valencia		PH	328	9.77	123.37	44
+Volga		RU	491	57.95	38.39	9
+Vada		IT	748	43.35	10.46	62
+Vép		HU	1741	47.23	16.72	83
+Velyka Kopanya		UA	1288	48.19	23.13	46
+Varades		FR	823	47.38	-1.03	69
+Villafranca Padovana		IT	969	45.49	11.79	62
+Vila de Rei		PT	2302	39.68	-8.15	190
+Vetrişoaia		RO	1835	46.43	28.21	81
+Vostok		RU	494	46.45	135.83	176
+Velventós		GR	2233	40.26	22.08	162
+Venarey-les-Laumes		FR	1289	47.54	4.46	69
+Voróklini		CY	1796	34.98	33.66	236
+Villeneuve		FR	356	44.94	6.57	69
+Verguleasa		RO	1889	44.65	24.32	81
+Vonkoro		CI	1004	9.17	-2.74	25
+Villaescusa		ES	1234	42.96	-4.17	42
+Valley Green		US	196	40.16	-76.79	16
+Villasana de Mena		ES	867	43.10	-3.28	42
+Visthá		MX	194	20.45	-99.98	8
+Verberie		FR	1019	49.31	2.73	69
+Vir		SI	2727	46.15	14.61	224
+Veríssimo		BR	109	-19.66	-48.31	7
+Vucht		BE	555	50.98	5.71	131
+Velké Opatovice		CZ	698	49.61	16.68	118
+Villa Santiago		MX	797	18.98	-99.19	8
+Virden		US	112	39.50	-89.77	53
+Villalba del Alcor		ES	438	37.40	-6.47	42
+Valea Crişului		RO	2043	45.92	25.77	81
+Valkenburg		NL	1467	50.87	5.83	142
+Vagnhärad	Vagnhaerad	SE	1843	58.95	17.49	94
+Velika Mlaka		HR	2346	45.74	16.03	163
+Velyki Birky		UA	1059	49.52	25.75	46
+Vatra		MD	474	47.07	28.74	170
+Victor Verster		ZA	60	-33.84	19.00	14
+Valthermond		NL	1829	52.88	6.96	142
+Vlăsineşti		RO	1653	47.93	26.88	81
+Vlezenbeek		BE	555	50.81	4.23	131
+Verbivka		UA	229	49.42	35.53	46
+Vineyards		US	317	26.22	-81.73	16
+Vilkhivtsi		UA	1288	48.11	23.75	46
+Villanueva de la Reina		ES	438	38.00	-3.92	42
+Vrahovice		CZ	1592	49.49	17.15	118
+Vails Gate		US	31	41.45	-74.06	16
+Vintilă Vodă		RO	1570	45.47	26.72	81
+Viry		FR	564	46.11	6.04	69
+Velzeke-Ruddershove		BE	555	50.88	3.78	131
+Vivier-au-Court		FR	921	49.73	4.83	69
+Villanueva del Rosario		ES	438	37.00	-4.37	42
+Veternigo		IT	969	45.52	12.06	62
+Vinton		US	752	30.19	-93.58	53
+Vieremä	Vieremae	FI	1454	63.75	27.02	165
+Villavieja		ES	376	39.85	-0.18	42
+Voujeaucourt		FR	1289	47.48	6.77	69
+Vulturu		RO	1853	45.62	27.42	81
+Velykoploske		UA	344	47.01	29.67	46
+Van Alstyne		US	130	33.42	-96.58	53
+Vuwani		ZA	931	-23.14	30.42	14
+Vallada		ES	376	38.90	-0.69	42
+Vandenberg Space Force Base		US	78	34.75	-120.52	38
+Valyanivske		UA	708	48.07	39.55	46
+Vaulnaveys-le-Haut		FR	564	45.13	5.82	69
+Vladyslavivka		UA	800	45.17	35.37	185
+Venetico Marina		IT	463	38.22	15.37	62
+Villaines-la-Juhel		FR	823	48.34	-0.28	69
+Văleni		RO	1889	44.23	24.78	81
+Varhaug		NO	1320	58.62	5.66	127
+Valmont		FR	921	49.08	6.70	69
+Vişina		RO	1889	43.87	24.45	81
+Vordorf		DE	572	52.37	10.52	41
+Villeneuve		FR	356	43.89	5.86	69
+Vynohradivka		UA	344	45.83	29.38	46
+Veshchevo		RU	1656	60.73	29.18	9
+Villaviciosa de Córdoba		ES	438	38.08	-5.02	42
+Venus		US	130	32.43	-97.10	53
+Vouvry		CH	2275	46.34	6.89	204
+Vainī		TO	2486	-21.19	-175.18	310
+Villa Aldama		MX	662	19.65	-97.22	8
+Velykyi Kliuchiv		UA	1022	48.46	24.94	46
+Villarejo de Órbigo		ES	867	42.45	-5.90	42
+Varnavino		RU	254	57.40	45.09	9
+Vinon-sur-Verdon		FR	356	43.72	5.81	69
+Vostan		AM	2462	39.97	44.56	122
+Vihanti		FI	1095	64.48	24.99	165
+Venta		LT	1593	56.19	22.70	186
+Verdun-sur-Garonne		FR	574	43.85	1.23	69
+Village-Neuf		FR	921	47.61	7.57	69
+Vigliano-Bettolino		IT	233	45.43	9.34	62
+Villaba		PH	968	11.21	124.39	44
+Vissenbjerg		DK	1212	55.38	10.14	120
+Varlamovo		RU	279	53.19	48.42	119
+Vitória das Missões		BR	215	-28.35	-54.50	7
+Vestec		CZ	1818	49.98	14.50	118
+Vinogradnyy		RU	351	45.06	37.32	9
+Villafranca Piemonte		IT	366	44.79	7.51	62
+Vârfurile		RO	1253	46.32	22.52	81
+Valley of Peace		BZ	2515	17.33	-88.83	274
+Völksen	Voelksen	DE	572	52.21	9.63	41
+Voroshnëvo		RU	642	51.65	36.05	9
+Vikersund		NO	1558	59.97	9.99	127
+Valcău de Jos		RO	2012	47.13	22.74	81
+Veynes		FR	356	44.53	5.82	69
+Vicksburg		US	467	42.12	-85.53	168
+Véretz		FR	1364	47.36	0.81	69
+Villingendorf		DE	489	48.20	8.58	41
+Veilsdorf		DE	1089	50.41	10.81	41
+Voskehat		AM	2082	40.14	44.33	122
+Village Sodesucre		CI	647	9.61	-5.28	25
+Villa Bartolomea		IT	969	45.15	11.35	62
+Vindinge		DK	2004	55.62	12.14	120
+Valdisotto		IT	233	46.43	10.36	62
+Vilkhivtsi-Lazy		UA	1288	48.13	23.69	46
+Vităneşti		RO	2181	44.00	25.42	81
+Valea Dragului		RO	1987	44.21	26.30	81
+Velký Týnec		CZ	1592	49.55	17.33	118
+Voskresenskoye		RU	368	51.82	46.94	145
+Vyshnivets		UA	1059	49.90	25.74	46
+Vozuća		BA	38	44.36	18.35	157
+Vollersode		DE	572	53.33	8.91	41
+Vouvray		FR	1364	47.41	0.80	69
+Vârtoapele de Jos		RO	2181	44.18	25.20	81
+Vurghun		AZ	2759	41.10	45.47	61
+Vicente Guerrero		MX	1083	19.58	-89.60	115
+Vineyard		US	1097	40.30	-111.75	156
+Vado		US	524	32.11	-106.66	156
+Vlčany		SK	1674	48.03	17.95	199
+Vangaži		LV	3013	57.09	24.54	155
+Vera Mendes		BR	357	-7.60	-41.48	58
+Verquin		FR	1019	50.50	2.64	69
+Viile Satu Mare		RO	1526	47.67	22.95	81
+Vila Flor		BR	352	-6.31	-35.08	58
+Vila dos Remédios		BR	186	-3.84	-32.41	360
+Valea Mare		RO	1628	44.67	24.00	81
+Valhalla		US	31	41.07	-73.78	16
+Voitinel		RO	1691	47.88	25.76	81
+Vani		GE	1395	42.08	42.51	106
+Vincentia		AU	51	-35.07	150.67	26
+Vale Verde		BR	215	-29.78	-52.18	7
+Vyartsilya		RU	912	62.18	30.69	9
+Vasilyevichy		BY	583	52.25	29.83	82
+Vylok		UA	1288	48.11	22.84	46
+Volturara Irpina		IT	343	40.88	14.92	62
+Vodnjan		HR	2015	44.96	13.85	163
+Villelaure		FR	356	43.71	5.43	69
+Verkhniy Kurkuzhin		RU	1018	43.70	43.27	9
+Vezirhan		TR	1772	40.24	30.02	2
+Villamassargia		IT	1333	39.27	8.64	62
+Vizzolo Predabissi		IT	233	45.36	9.35	62
+Virden		CA	407	49.85	-100.93	154
+Vieux-Thann		FR	921	47.80	7.12	69
+Văgiuleşti		RO	1781	44.72	23.08	81
+Virklund		DK	900	56.13	9.56	120
+Villa Tapia		DO	2117	19.30	-70.42	66
+Vințu de Jos		RO	1881	45.99	23.49	81
+Valado de Frades		PT	1432	39.58	-9.02	190
+Vandoies - Vintl		IT	1476	46.82	11.72	62
+Vedea		RO	2181	44.09	25.07	81
+Vicarello		IT	748	43.61	10.47	62
+Vinderup		DK	900	56.48	8.78	120
+Valgreghentino		IT	233	45.78	9.41	62
+Valea Mare-Podgoria		RO	1367	44.89	24.91	81
+Vallorbe		CH	1382	46.71	6.38	204
+Vélo		GR	1994	37.98	22.76	162
+Villamar		MX	410	20.02	-102.60	8
+Vestbjerg		DK	1356	57.13	9.96	120
+Viggiù		IT	233	45.87	8.91	62
+Vallese		IT	969	45.33	11.09	62
+Villa de Almoloya de Juárez		MX	188	19.37	-99.76	8
+Vysokoye		RU	351	43.46	39.97	9
+Vanavara		RU	294	60.35	102.28	126
+Vaarala		FI	453	60.26	25.09	165
+Valea Danului		RO	1367	45.18	24.65	81
+Valleggia		IT	511	44.28	8.43	62
+Villarrica		CO	554	3.94	-74.60	21
+Velvary		CZ	1818	50.28	14.24	118
+Velké Pavlovice		CZ	698	48.90	16.82	118
+Vysotskoye		RU	656	45.02	42.91	9
+Villafrati		IT	463	37.91	13.48	62
+Veľký Biel		SK	669	48.21	17.36	199
+Villarta de San Juan		ES	1238	39.24	-3.42	42
+Vreed-en-Hoop		GY	2903	6.81	-58.19	232
+Villafranca in Lunigiana		IT	748	44.30	9.95	62
+Volano		IT	1476	45.92	11.06	62
+Vlimmeren		BE	555	51.30	4.78	131
+Vista Hermosa		PA	2646	8.53	-80.37	207
+Verona		US	1315	34.19	-88.72	53
+Vivonne		FR	954	46.43	0.26	69
+Vilkhovets		UA	940	49.04	30.89	46
+Vechec		SK	1702	48.87	21.63	199
+Vogtareuth		DE	211	47.95	12.18	41
+Vir		HR	1844	44.30	15.09	163
+Velestíno		GR	1341	39.38	22.75	162
+Vranić		RS	250	44.60	20.33	111
+Voves		FR	1364	48.27	1.63	69
+Volyně		CZ	1626	49.17	13.89	118
+Voerendaal		NL	1467	50.88	5.93	142
+Voloka		UA	957	48.20	25.94	46
+Velleron		FR	356	43.96	5.03	69
+Villers-Bocage		FR	1198	49.08	-0.65	69
+Văleni		RO	1835	46.75	27.76	81
+Valea Voievozilor		RO	1845	44.94	25.49	81
+Vīznah		IR	505	38.26	48.88	24
+Vrâncioaia		RO	1853	45.85	26.73	81
+Villarpando		DO	1928	18.66	-71.04	66
+Venha-Ver		BR	352	-6.33	-38.48	58
+Villaconejos		ES	88	40.10	-3.48	42
+Villasmundo		IT	463	37.25	15.09	62
+Vĩnh Lộc		VN	949	18.45	105.72	18
+Varpaisjärvi	Varpaisjaervi	FI	1454	63.36	27.76	165
+Vark’etili	Vark'etili	GE	239	41.70	44.88	106
+Veigy		FR	564	46.27	6.26	69
+Vrap		AL	683	41.15	19.79	202
+Valdezorras		ES	438	37.43	-5.93	42
+Villa Juárez		MX	805	21.69	-105.39	150
+Voznesenskiy		RU	483	54.90	99.10	175
+Vodélobly		CI	1015	6.16	-7.49	25
+Virginia Water		GB	30	51.40	-0.57	15
+Villasimius		IT	1333	39.14	9.52	62
+Vary		UA	1288	48.12	22.71	46
+Vyshenky		UA	1120	50.30	30.72	46
+Veen		NL	1028	51.78	5.11	142
+Varjavī		IR	228	37.33	46.24	24
+Vouillé		FR	954	46.64	0.17	69
+Vysoká nad Kysucou		SK	1719	49.38	18.54	199
+Vazīrābād		IR	257	29.54	52.62	24
+Volkhovskiy		RU	1071	58.58	31.32	9
+Veľký Kýr		SK	1674	48.18	18.16	199
+Vulcana Băi		RO	1845	45.08	25.38	81
+Valley		DE	211	47.89	11.78	41
+Vairano-Patenora		IT	343	41.34	14.13	62
+Vlădeni		RO	1845	44.88	25.77	81
+Vitigudino		ES	867	41.01	-6.43	42
+Veräjämäki	Veraejaemaeki	FI	453	60.23	24.97	165
+Vlčnov		CZ	1788	49.01	17.58	118
+Vilshana		UA	940	49.22	31.22	46
+Vrdy		CZ	1818	49.92	15.47	118
+Višňové		SK	1719	49.16	18.78	199
+Vadul lui Isac		MD	2279	45.76	28.17	170
+Viso del Marqués		ES	1238	38.52	-3.56	42
+Villa Trinidad		AR	332	-30.22	-61.88	70
+Villemoustaussou		FR	574	43.25	2.36	69
+Verbicaro		IT	1209	39.76	15.91	62
+Virgil		CA	102	43.22	-79.13	48
+Vila Nova do Piauí		BR	357	-7.14	-40.94	58
+Vayres		FR	954	44.90	-0.32	69
+Vouillé		FR	954	46.31	-0.37	69
+Villanterio		IT	233	45.22	9.36	62
+Veteli		FI	2070	63.48	23.78	165
+Vazhiny		RU	1656	60.96	34.02	9
+Vista Santa Rosa		US	78	33.63	-116.22	38
+Viligili		MV	3207	0.76	73.43	261
+Vale de Santarém		PT	2052	39.19	-8.73	190
+Vaniébotifla		CI	674	7.35	-6.02	25
+Vepryk		UA	911	50.37	34.18	46
+Vnorovy		CZ	698	48.93	17.35	118
+Valle de Vaquerías		MX	284	25.63	-100.15	123
+Vale de São Domingos		BR	487	-15.30	-59.07	177
+Vourles		FR	564	45.66	4.77	69
+Vik		NO	876	61.06	6.58	127
+Valençay		FR	1364	47.16	1.57	69
+Villarrubia		ES	438	37.85	-4.90	42
+Varilhes		FR	574	43.05	1.63	69
+Viguzzolo		IT	366	44.91	8.92	62
+Volx		FR	356	43.88	5.84	69
+Vantaanlaakso		FI	453	60.29	24.88	165
+Valmojado		ES	1238	40.20	-4.09	42
+Victoria		HN	1461	15.50	-87.83	143
+Vakhrushev		RU	1156	48.99	142.86	237
+Venette		FR	1019	49.42	2.80	69
+Vyshkov		RU	663	52.48	31.69	9
+Victor Vlad Delamarina		RO	991	45.64	21.89	81
+Veniano		IT	233	45.72	8.99	62
+Villa Emiliano Zapata		MX	217	20.17	-102.99	8
+Velké Losiny		CZ	1592	50.03	17.04	118
+Vista Alegre Norte		AR	1041	-38.73	-68.17	189
+Vallgorguina		ES	181	41.65	2.51	42
+Villarrubia de Santiago		ES	1238	39.99	-3.37	42
+Vålberg		SE	1909	59.39	13.19	94
+Vandans		AT	2013	47.10	9.87	85
+Veľké Kostoľany		SK	1897	48.51	17.72	199
+Vervins		FR	1019	49.84	3.91	69
+Villa Constitución		UY	1521	-31.07	-57.85	112
+Veverská Bítýška		CZ	698	49.28	16.44	118
+Valentine		US	598	42.87	-100.55	53
+Valea Seacă		RO	1393	46.24	27.05	81
+Vrakúň		SK	1897	47.94	17.60	199
+Vinchina		AR	1220	-28.76	-68.21	240
+Voorheesville		US	31	42.65	-73.93	16
+Ville-Marie		CA	172	47.33	-79.43	48
+Villa del Dique		AR	142	-32.18	-64.46	70
+Vallehermosa		ES	731	28.18	-17.27	210
+Vandœuvres	Vandoeuvres	CH	1143	46.22	6.20	204
+Venetian Village		US	112	42.40	-88.05	53
+Vřesina		CZ	908	49.82	18.13	118
+Verfeil		FR	574	43.66	1.66	69
+Vilamoura		PT	1812	37.09	-8.12	190
+Vişani		RO	1308	45.15	27.28	81
+Verkhnotoretske		UA	348	48.22	37.87	46
+Valley View		US	196	39.95	-76.70	16
+Viničné		SK	669	48.27	17.30	199
+Vernole		IT	845	40.29	18.30	62
+Virje		HR	2494	46.07	16.99	163
+Valentano		IT	129	42.56	11.83	62
+Villa Ygatimí		PY	2738	-24.12	-55.64	98
+Vataša		MK	2205	41.42	22.02	195
+Villamayor de Gállego		ES	437	41.69	-0.77	42
+Villa Hidalgo		MX	422	22.45	-100.68	8
+Valencianita		MX	195	20.75	-101.30	8
+Vercurago		IT	233	45.81	9.42	62
+Vighizzolo		IT	233	45.44	10.36	62
+Virolahti		FI	1740	60.52	27.68	165
+Volodymyrivka		UA	616	47.52	32.93	46
+Vácrátót		HU	1800	47.71	19.23	83
+Vultureşti		RO	1889	44.73	24.32	81
+Villa Mugueta		AR	332	-33.31	-61.06	70
+Villamar		IT	1333	39.62	8.96	62
+Vardadzor		AM	2553	40.19	45.19	122
+Vörstetten		DE	489	48.07	7.85	41
+Violí Charáki		GR	1391	35.36	24.44	162
+Voldijn		NL	1028	51.40	5.47	142
+Velyka Dolyna		UA	324	47.53	33.72	46
+Vista Gaúcha		BR	215	-27.29	-53.70	7
+Vétouo		CI	1015	6.96	-8.12	25
+Victor Graeff		BR	215	-28.56	-52.75	7
+Villafranca		ES	1119	42.28	-1.75	42
+Volkertshausen		DE	489	47.82	8.87	41
+Vostok		RU	1156	48.98	142.92	237
+Velká nad Veličkou		CZ	698	48.88	17.52	118
+Valea Iaşului		RO	1367	45.18	24.72	81
+Vargas		PH	599	15.59	120.49	44
+Vormedal		NO	1320	59.36	5.32	127
+Val-Morin		CA	172	46.00	-74.18	48
+Vila Chã de Ourique		PT	2052	39.17	-8.77	190
+Vejprty		CZ	1648	50.49	13.03	118
+Villamayor de Santiago		ES	1238	39.73	-2.92	42
+Velyki Berehy		UA	1288	48.23	22.75	46
+Vejbystrand		SE	753	56.32	12.77	94
+Virginal-Samme		BE	1149	50.64	4.21	131
+Vic-la-Gardiole		FR	574	43.49	3.80	69
+Villarosa		PH	929	15.55	120.75	44
+Victor		US	31	42.98	-77.41	16
+Valea Argovei		RO	2482	44.35	26.78	81
+Velké Hamry		CZ	1573	50.71	15.32	118
+Villevêque		FR	823	47.56	-0.42	69
+Velika Moštanica		RS	250	44.66	20.35	111
+Vānān		IR	1428	32.35	50.63	24
+Vértesszőlős		HU	1859	47.62	18.38	83
+Villa Díaz Ordaz		MX	978	17.00	-96.43	8
+Vernou-la-Celle-sur-Seine		FR	140	48.39	2.85	69
+Vanashen		AM	2462	39.90	44.69	122
+Villány		HU	1347	45.87	18.45	83
+Villavieja		CO	760	3.22	-75.22	21
+Vanegas		MX	422	23.88	-100.95	8
+Vedavågen		NO	1320	59.29	5.22	127
+Vedmezhe		UA	708	48.12	39.59	46
+Volketswil / Volketswil (Dorf)		CH	686	47.39	8.69	204
+Veţel		RO	1825	45.90	22.82	81
+Vaşcău		RO	1204	46.47	22.47	81
+Victoria		PH	968	12.45	124.31	44
+Vista Alegre		PH	612	10.00	122.77	44
+Vibraye		FR	823	48.06	0.74	69
+Vrané nad Vltavou		CZ	1818	49.94	14.38	118
+Viimsi		EE	716	59.51	24.85	208
+Vendeuvre-sur-Barse		FR	921	48.24	4.47	69
+Villa del Carmen		UY	2186	-33.24	-56.01	112
+Valdelacalzada		ES	1326	38.89	-6.70	42
+Viļāni		LV	3227	56.55	26.92	155
+Villenauxe-la-Grande		FR	921	48.58	3.55	69
+Villeneuve-de-Berg		FR	564	44.56	4.50	69
+Verderio Inferiore		IT	233	45.67	9.43	62
+Villelongue-de-la-Salanque		FR	574	42.73	2.98	69
+Vaiusu		WS	2180	-13.83	-171.79	289
+Valdemarsvik		SE	1261	58.20	16.60	94
+Van		US	130	32.52	-95.64	53
+Villeneuve-la-Guyard		FR	1289	48.34	3.06	69
+Villa Atamisqui		AR	987	-28.50	-63.82	70
+Vinstra		NO	2359	61.59	9.75	127
+Vitomireşti		RO	1889	44.87	24.40	81
+Villano Beach		US	317	29.94	-81.30	16
+Varch’a	Varch'a	GE	1863	42.84	41.14	106
+Voznesen’ye	Voznesen'ye	RU	1656	61.01	35.48	9
+Vonnas		FR	564	46.22	4.99	69
+Vanūsh		IR	976	36.56	51.86	24
+Vulpeni		RO	1889	44.47	23.92	81
+Várzea		BR	377	-6.77	-36.99	58
+Vlădești		RO	1367	45.15	24.92	81
+Vrå		DK	1356	57.35	9.94	120
+Volgo-Kaspiyskiy		RU	552	46.20	47.92	187
+Vista Alegre		BR	215	-27.37	-53.49	7
+Vanchikivtsi		UA	957	48.22	26.45	46
+Vonihove		UA	1288	48.07	23.52	46
+Ventiseri		FR	1990	41.94	9.33	69
+Vlijtingen		BE	555	50.83	5.58	131
+Virginia		IE	2483	53.83	-7.08	130
+Vega de Espinareda		ES	867	42.73	-6.65	42
+Vairão		PT	984	41.33	-8.67	190
+Versailles		US	340	40.22	-84.48	16
+Vanj		TJ	2340	38.37	71.45	160
+Villa Ridge		US	608	38.47	-90.89	53
+Vieux-Charmont		FR	1289	47.52	6.84	69
+Venerque		FR	574	43.43	1.44	69
+Vergennes		US	2153	44.17	-73.25	16
+Vyšší Brod		CZ	1626	48.62	14.31	118
+Vvedenka		UA	229	49.82	36.50	46
+Vargem		BR	449	-27.49	-50.98	7
+Vejprnice		CZ	1190	49.73	13.28	118
+Villers-sur-Mer		FR	1198	49.32	0.00	69
+Vassar		US	467	43.37	-83.58	168
+Vertus		FR	921	48.91	4.00	69
+Voinyliv		UA	1022	49.13	24.49	46
+Vélez de Benaudalla		ES	438	36.83	-3.52	42
+Vester Hassing		DK	1356	57.07	10.13	120
+Vimpeli		FI	1848	63.16	23.82	165
+Villanueva de la Fuente		ES	1238	38.69	-2.70	42
+Villa Nicolás Bravo		MX	455	18.21	-100.55	8
+Vremde		BE	555	51.18	4.52	131
+Vrtojba		SI	3146	45.91	13.63	224
+Villiers-Saint-Fréderic		FR	140	48.82	1.88	69
+Vlad Ţepeş		RO	2482	44.35	27.08	81
+Verkhniy Avzyan		RU	289	53.53	57.54	97
+Velm		BE	555	50.78	5.13	131
+Verkh-Suyetka		RU	477	53.30	80.05	171
+Villagrande Strisaili		IT	1333	39.96	9.51	62
+Vendeuvre-du-Poitou		FR	954	46.74	0.31	69
+Vinalesa		ES	376	39.53	-0.37	42
+Vendin-lès-Béthune		FR	1019	50.54	2.60	69
+Verolengo		IT	366	45.19	7.97	62
+Volcano		US	772	19.44	-155.23	214
+Virginia		HN	2218	14.02	-88.57	143
+Verkh-Usugli		RU	777	52.70	115.17	215
+Vrachnaíika		GR	1257	38.16	21.67	162
+Vaala		FI	2234	64.57	26.83	165
+Victoria		MX	195	21.21	-100.22	8
+Vila Cova		PT	1175	41.55	-8.72	190
+Valverde del Fresno		ES	1326	40.22	-6.88	42
+Vicari		IT	463	37.82	13.57	62
+Vert-le-Petit		FR	140	48.55	2.37	69
+Vuolijoki		FI	2234	64.19	27.00	165
+Verkeerdevlei		ZA	531	-28.83	26.78	14
+Vescovato		FR	1990	42.49	9.44	69
+Veľká Mača		SK	1897	48.24	17.69	199
+Villefranche-sur-Cher		FR	1364	47.30	1.77	69
+Valperga		IT	366	45.37	7.66	62
+Vernou-sur-Brenne		FR	1364	47.42	0.85	69
+Venticano		IT	343	41.05	14.91	62
+Valkó		HU	1800	47.56	19.51	83
+Verderio Superiore		IT	233	45.67	9.44	62
+Vändra	Vaendra	EE	2188	58.65	25.04	208
+Villa de las Rosas		AR	142	-31.95	-65.05	70
+Valea Mare		RO	1845	44.78	25.23	81
+Vallerano		IT	129	42.38	12.26	62
+Vizal Santo Niño		PH	599	15.03	120.91	44
+Villa Valeria		AR	142	-34.34	-64.92	70
+Valle de San José		CO	510	6.45	-73.14	21
+Vilafranca de Bonany		ES	650	39.57	3.09	42
+Viehhausen		AT	1298	47.78	12.98	85
+Vargas		MX	662	19.23	-96.32	8
+Vília		GR	450	38.17	23.34	162
+Vouani		KM	2401	-12.24	44.37	272
+Viñas del Sol		MX	159	32.63	-115.55	79
+Villa Hidalgo		MX	495	16.30	-93.15	8
+Vorona		RO	1653	47.58	26.63	81
+Vila Assis		BR	352	-5.24	-35.59	58
+Villars-sur-Ollon		CH	1382	46.30	7.06	204
+Val Thorens		FR	564	45.30	6.58	69
+Vostochny		RU	656	44.31	44.20	9
+Villeveyrac		FR	574	43.50	3.61	69
+Villasequilla de Yepes		ES	1238	39.88	-3.73	42
+Vidardo		IT	233	45.26	9.40	62
+Všetaty		CZ	1818	50.28	14.59	118
+Villa Grove		US	112	39.86	-88.16	53
+Villa de Ramos		MX	422	22.83	-101.91	8
+Velyka Vyska		UA	1085	48.56	31.85	46
+Vittoriosa		MT	38	35.89	14.52	294
+Verres		IT	2262	45.67	7.69	62
+Virginia Gardens		US	317	25.81	-80.30	16
+Vigo		PH	1072	13.83	120.18	44
+Vulcana-Pandele		RO	1845	45.02	25.39	81
+Valensole		FR	356	43.84	5.98	69
+Viscri		RO	983	46.06	25.09	81
+Velikooktyabr’skiy	Velikooktyabr'skiy	RU	676	57.43	33.82	9
+Vårsta		SE	208	59.17	17.80	94
+Val Verde		US	78	34.45	-118.66	38
+Valmorea		IT	233	45.82	8.93	62
+Vaimoso		WS	2180	-13.84	-171.78	289
+Vranovice		CZ	698	48.97	16.61	118
+Vovkovyntsi		UA	922	49.21	27.66	46
+Valea Roșie		RO	2482	44.18	26.63	81
+Valcourt		CA	172	45.50	-72.32	48
+Valbrona		IT	233	45.88	9.30	62
+Vũ Quang		VN	949	18.38	105.51	18
+Villa Chalcatongo de Hidalgo		MX	978	17.03	-97.57	8
+Villa Morelos		MX	410	20.00	-101.41	8
+Vilgertshofen		DE	211	47.95	10.92	41
+Verona		US	196	40.51	-79.84	16
+Vinerea		RO	1881	45.89	23.35	81
+Versailles		US	608	38.43	-92.84	53
+Vatne		NO	2010	62.56	6.62	127
+Valtierra		ES	1119	42.20	-1.63	42
+Volgelsheim		FR	921	48.01	7.55	69
+Văleni-Dâmbovița		RO	1845	45.17	25.18	81
+Velada		ES	1238	39.98	-4.98	42
+Vevčani		MK	3243	41.24	20.59	195
+Valencia		PH	328	9.61	124.21	44
+Velden am Wörther See	Velden am Woerther See	AT	1588	46.61	14.04	85
+Villahermosa		PH	1191	13.05	123.71	44
+Verlinghem		FR	1019	50.68	3.00	69
+Verkhnechusovskiye Gorodki		RU	321	58.17	57.11	97
+Velardeña		MX	570	25.06	-103.74	123
+Vaivre-et-Montoille		FR	1289	47.63	6.10	69
+Vairao		PF	2350	-17.78	-149.28	298
+Villahermosa		ES	1238	38.75	-2.87	42
+Valleiry		FR	564	46.11	5.97	69
+Veroli		IT	129	41.69	13.42	62
+Villa Pedergnano		IT	233	45.59	9.99	62
+Varano Borghi		IT	233	45.77	8.70	62
+Vlădeşti		RO	1628	45.12	24.30	81
+Villamor		PH	287	6.70	124.52	44
+Vilsheim		DE	211	48.45	12.11	41
+Vlachiótis		GR	1994	36.86	22.71	162
+Vitry-sur-Orne		FR	921	49.27	6.11	69
+Vindeln		SE	1418	64.20	19.72	94
+Violetville		US	509	39.27	-76.67	16
+Voiteg		RO	991	45.47	21.24	81
+Vaulx-Milieu		FR	564	45.61	5.18	69
+Villedieu-sur-Indre		FR	1364	46.85	1.54	69
+Vistino		RU	1656	59.78	28.48	9
+Vertaizon		FR	564	45.77	3.29	69
+Viggiano		IT	1918	40.34	15.90	62
+Vutcani		RO	1835	46.47	27.97	81
+Venusberg		DE	522	50.70	13.02	41
+Val Verde Park		US	130	29.37	-100.83	53
+Velyka Burimka		UA	940	49.61	32.64	46
+Vólakas		GR	1997	41.32	24.00	162
+Villa de Guadalupe		MX	570	25.51	-103.49	123
+Vişineşti		RO	1845	45.10	25.55	81
+Velká Chuchle		CZ	278	50.01	14.39	118
+Vezzano sul Crostolo		IT	713	44.60	10.54	62
+Vallà		IT	969	45.71	11.93	62
+Villahermosa Yaluma		MX	495	16.33	-92.08	8
+Villanova Monteleone		IT	1333	40.50	8.47	62
+Vasil’yevskiy Mokh	Vasil'yevskiy Mokh	RU	676	57.01	35.92	9
+Valley		GB	744	53.28	-4.57	15
+Valleroy		FR	921	49.21	5.94	69
+Villatobas		ES	1238	39.90	-3.32	42
+Varago		IT	969	45.74	12.31	62
+Valea Seacă		RO	1393	46.46	26.88	81
+Vindeby		DK	1212	55.04	10.61	120
+Vallecorsa		IT	129	41.44	13.41	62
+Velo d'Astico		IT	969	45.79	11.37	62
+Vál		HU	1583	47.36	18.68	83
+Valdilecha		ES	88	40.30	-3.30	42
+Vipperød	Vipperod	DK	2004	55.67	11.74	120
+Vezin		BE	1149	50.50	5.01	131
+Velké Karlovice		CZ	1788	49.36	18.28	118
+Villebarou		FR	1364	47.62	1.32	69
+Vinkeveen		NL	735	52.22	4.93	142
+Vyshneve		UA	324	48.44	33.91	46
+Văcăreni		RO	1861	45.32	28.20	81
+Voznesenske		UA	940	49.76	32.16	46
+Vallon-Pont-d'Arc		FR	564	44.41	4.39	69
+Vadu Izei		RO	1544	47.89	23.93	81
+Valea Mărului		RO	1092	45.84	27.69	81
+Vikingstad		SE	1261	58.38	15.43	94
+Veringenstadt		DE	489	48.19	9.21	41
+Villeneuve-Saint-Germain		FR	1019	49.38	3.36	69
+Verkhnosadove		UA	541	44.69	33.70	185
+Vasse		AU	123	-33.69	115.27	59
+Vizal San Pablo		PH	599	15.06	120.90	44
+Vurpăr		RO	1398	45.90	24.35	81
+Villa del Conte		IT	969	45.58	11.86	62
+Vultureşti		RO	1835	46.82	27.53	81
+Velyki Krynky		UA	911	49.46	33.49	46
+Vanttila		FI	453	60.19	24.62	165
+Voltana		IT	713	44.54	11.94	62
+Vârciorog		RO	1204	46.97	22.30	81
+Vyderta		UA	1096	51.73	25.02	46
+Veltrusy		CZ	1818	50.27	14.33	118
+Vaucouleurs		FR	921	48.60	5.67	69
+Voineasa		RO	1889	44.28	24.13	81
+Viesville		BE	1149	50.49	4.41	131
+Varzi		IT	233	44.82	9.20	62
+Veyrier-du-Lac		FR	564	45.88	6.18	69
+Villar Dora		IT	366	45.11	7.38	62
+Villa Florida		PY	2635	-26.41	-57.12	98
+Villeneuve-de-Marsan		FR	954	43.89	-0.31	69
+Vydrychka		UA	1288	48.05	24.31	46
+Vita-Lytovska		UA	98	50.33	30.55	46
+Vögelsen	Voegelsen	DE	572	53.27	10.35	41
+Varisto		FI	453	60.27	24.82	165
+Viişoara		RO	1653	48.17	26.73	81
+Vázquez		PR	2986	18.07	-66.24	203
+Villa Nueva		HN	364	14.03	-87.14	143
+Vojnik		SI	3256	46.29	15.30	224
+Victoria		NZ	1280	-38.14	176.25	91
+Villafranca d'Asti		IT	366	44.92	8.03	62
+Vilkija		LT	888	55.05	23.59	186
+Vendays-Montalivet		FR	954	45.36	-1.06	69
+Vougoué		CI	1015	7.41	-7.48	25
+Villablanca		ES	438	37.30	-7.34	42
+Vintrosa		SE	1303	59.25	14.95	94
+Vyhoda		UA	1022	48.93	23.91	46
+Villar del Rey		ES	1326	39.13	-6.85	42
+Villanova		IT	713	44.50	11.43	62
+Volot		RU	1071	57.93	30.70	9
+Velké Poříčí		CZ	1643	50.46	16.19	118
+Vulaines-sur-Seine		FR	140	48.43	2.76	69
+Vitănești		RO	1889	44.53	24.70	81
+Voh		NC	3064	-20.97	164.70	265
+Villaspeciosa		IT	1333	39.31	8.93	62
+Valea Mare		RO	1628	44.94	24.24	81
+Vergara		CO	458	5.12	-74.35	21
+Vehmaa		FI	1121	60.68	21.67	165
+Villers-Outréaux		FR	1019	50.04	3.30	69
+Veddige		SE	1811	57.27	12.33	94
+Villaz		FR	564	45.95	6.19	69
+Verkhni Vorota		UA	1288	48.75	23.14	46
+Victoria		GD	3261	12.19	-61.71	341
+Villa Isla		PH	599	15.77	120.87	44
+Vieux-Berquin		FR	1019	50.69	2.64	69
+Valea Chioarului		RO	1544	47.43	23.48	81
+Városföld	Varosfoeld	HU	1542	46.82	19.76	83
+Včelná		CZ	1626	48.92	14.45	118
+Văculeşti		RO	1653	47.88	26.42	81
+Viişoara		RO	2181	43.78	25.17	81
+Viriato		PH	968	12.29	124.35	44
+Valašská Bystřice		CZ	1788	49.42	18.11	118
+Verapaz		MX	495	15.71	-92.06	8
+Villedieu-la-Blouère		FR	823	47.15	-1.06	69
+Valencia del Ventoso		ES	1326	38.27	-6.47	42
+Vizarrón de Montes		MX	194	20.83	-99.72	8
+Valencin		FR	564	45.61	5.03	69
+Vlădeni		RO	2166	44.62	27.88	81
+Vlădeşti		RO	1092	45.85	28.08	81
+Villafranca del Cid		ES	376	40.43	-0.26	42
+Verishen		AM	2309	39.53	46.32	122
+Vignacourt		FR	1019	50.01	2.20	69
+Varapodio		IT	1209	38.32	15.98	62
+Valle de Zaragoza		MX	209	27.45	-105.81	137
+Velim		CZ	1818	50.06	15.11	118
+Valea Vinului		RO	1526	47.72	23.18	81
+Vessem		NL	1028	51.42	5.29	142
+Valle San Francisco		NI	325	12.52	-86.29	134
+Velikodvorskiy		RU	762	55.25	40.67	9
+Vöcklamarkt	Voecklamarkt	AT	1103	48.00	13.48	85
+Velká Polom		CZ	908	49.86	18.09	118
+Vysoká pri Morave		SK	669	48.33	16.91	199
+Vela		RO	1035	44.28	23.42	81
+Viernau		DE	1089	50.66	10.56	41
+Verdun		MU	2633	-20.23	57.55	246
+Valdeolmos		ES	88	40.64	-3.45	42
+Veinte de Noviembre		MX	495	16.62	-92.08	8
+Vácszentlászló		HU	1800	47.57	19.54	83
+Valea Rece		RO	2231	46.62	25.96	81
+Vianden		LU	3265	49.94	6.21	271
+Vinnitsy		RU	1656	60.63	34.77	9
+Výčapy-Opatovce		SK	1674	48.41	18.08	199
+Villa de García Márquez		MX	217	20.43	-102.50	8
+Valtournenche		IT	2262	45.88	7.62	62
+Vlădila		RO	1889	44.00	24.40	81
+Vnanje Gorice		SI	3179	46.01	14.42	224
+Vilablareix		ES	181	41.96	2.77	42
+Villa		IT	233	46.20	10.13	62
+Villa Raverio		IT	233	45.69	9.26	62
+Velyki Mezhyrichi		UA	1014	50.65	26.87	46
+Vakulenchuk		UA	962	49.94	28.30	46
+Valencia		US	524	34.80	-106.70	156
+Vysunsk		UA	616	47.26	32.82	46
+Valle di Maddaloni		IT	343	41.08	14.42	62
+Vieselbach		DE	1089	51.00	11.15	41
+Vadu Părului		RO	1214	44.93	26.21	81
+Verton		FR	1019	50.40	1.65	69
+Vlădaia		RO	1727	44.35	23.03	81
+Vârlezi		RO	1092	45.90	27.85	81
+Vozsiyatske		UA	616	47.66	32.11	46
+Vincey		FR	921	48.34	6.33	69
+Vémars		FR	140	49.07	2.57	69
+Vauhallan		FR	140	48.73	2.20	69
+Veenoord		NL	1829	52.71	6.85	142
+Villanova d'Albenga		IT	511	44.05	8.14	62
+Vultureni		RO	1393	46.37	27.28	81
+Vișina Nouă		RO	1889	43.87	24.42	81
+Val-de-Meuse		FR	921	48.00	5.50	69
+Villanueva de la Jara		ES	1238	39.43	-1.93	42
+Villa Bustos		AR	1220	-29.29	-67.02	240
+Velká Hleďsebe	Velka Hlegsebe	CZ	2112	49.96	12.67	118
+Vernet		FR	574	43.43	1.42	69
+Vogelenzang		NL	412	52.32	4.58	142
+Vlierzele		BE	555	50.93	3.90	131
+Vargem Bonita		BR	109	-20.33	-46.37	7
+Vacenovice		CZ	698	48.95	17.17	118
+Väike-Maarja	Vaeike-Maarja	EE	2687	59.13	26.25	208
+Vintileasca		RO	1853	45.61	26.71	81
+Varzob		TJ	2109	38.77	68.82	160
+Vinassan		FR	574	43.20	3.07	69
+Valerianovsk		RU	214	58.76	59.56	97
+Velyki Korovyntsi		UA	962	49.98	28.30	46
+Villa Manzano		AR	1616	-38.68	-68.22	189
+Velký Osek		CZ	1818	50.10	15.19	118
+Villa Musone		IT	1655	43.45	13.60	62
+Villa Santina		IT	1129	46.41	12.92	62
+Vynohradne		UA	344	45.81	28.99	46
+Vreren		BE	555	50.75	5.50	131
+Vernonia		US	460	45.86	-123.19	38
+Villarrasa		ES	438	37.39	-6.61	42
+Valtimo		FI	1736	63.67	28.80	165
+Verniolle		FR	574	43.08	1.65	69
+Vecrīga		LV	411	56.95	24.10	155
+Vita		IT	463	37.87	12.83	62
+Vinařice		CZ	1818	50.18	14.09	118
+Vailly-sur-Aisne		FR	1019	49.41	3.52	69
+Vrgorac		HR	1330	43.21	17.37	163
+Vailhauquès		FR	574	43.67	3.72	69
+Vicoforte		IT	366	44.36	7.86	62
+Villarbasse		IT	366	45.05	7.47	62
+Veggiano		IT	969	45.45	11.71	62
+Václavovice		CZ	908	49.76	18.37	118
+Viljakkala		FI	965	61.71	23.27	165
+Villadecanes		ES	867	42.58	-6.76	42
+Veliko Polje		HR	451	45.74	16.02	163
+Vendat		FR	564	46.16	3.35	69
+Vincent		US	1100	33.38	-86.41	53
+Vad		RO	894	47.20	23.75	81
+Valley		US	598	41.31	-96.35	53
+Valle Hermoso		PH	328	9.79	124.24	44
+Vârfu Câmpului		RO	1653	47.85	26.33	81
+Vineyard Haven		US	459	41.45	-70.60	16
+Vlissegem		BE	555	51.26	3.06	131
+Victory Lakes		US	905	39.63	-74.97	16
+Viforâta		RO	1845	44.96	25.46	81
+Valea Cireșului		RO	2181	44.17	25.56	81
+Vyshniaky		UA	911	49.76	33.31	46
+Villefranque		FR	954	43.44	-1.45	69
+Vecumnieki		LV	2837	56.61	24.52	155
+Vyazovaya		RU	269	54.91	58.36	97
+Vyaliki Trastsyanets		BY	1401	53.85	27.71	82
+Versailles		US	354	39.07	-85.25	141
+Vătava		RO	1107	46.97	24.77	81
+Voyutychi		UA	320	49.56	23.09	46
+Villeneuve		FR	574	44.44	2.03	69
+Valle di Casies - Gsies		IT	1476	46.77	12.18	62
+Vaksince		MK	2377	42.21	21.66	195
+Veedersburg		US	354	40.11	-87.26	141
+Vista Center		US	905	40.16	-74.32	16
+Vigrestad		NO	1320	58.57	5.68	127
+Van Stadensrus		ZA	531	-29.99	27.02	14
+Vestnes		NO	2010	62.63	7.09	127
+Veinticinco de Mayo		AR	1495	-34.58	-68.54	255
+Villa Potenza		IT	1655	43.32	13.43	62
+Vârfuri		RO	1845	45.10	25.52	81
+Vărădia de Mureş		RO	1253	46.02	22.15	81
+Villa Ascasubi		AR	142	-32.16	-63.89	70
+Vila Lângaro		BR	215	-28.11	-52.14	7
+Valle Mosso		IT	366	45.63	8.15	62
+Valea Lupului		RO	733	47.18	27.50	81
+Valderrobres		ES	437	40.87	0.15	42
+Vilufushi		MV	3280	2.50	73.31	261
+Villapiana Lido		IT	1209	39.81	16.49	62
+Volkovo		RU	1061	50.25	127.78	231
+Veleň		CZ	1818	50.17	14.55	118
+Vern-d'Anjou		FR	823	47.60	-0.83	69
+Valley Hill		US	341	35.30	-82.48	16
+Villanova		IT	713	44.45	12.05	62
+Vasylivka		UA	344	46.61	30.31	46
+Valle Lomellina		IT	233	45.15	8.67	62
+Varnville		US	1360	32.85	-81.08	16
+Vilar de Figos		PT	1175	41.48	-8.65	190
+Varennes-le-Grand		FR	1289	46.72	4.87	69
+Vikýřovice		CZ	1592	49.98	17.01	118
+Vertrijk		BE	555	50.83	4.83	131
+Vivy		FR	823	47.33	-0.06	69
+Velyka Uholka		UA	1288	48.20	23.66	46
+Villalón de Campos		ES	867	42.10	-5.03	42
+Villa San Giuseppe		IT	1655	42.87	13.74	62
+Vieux-Genappe		BE	1149	50.61	4.44	131
+Villa Lagarina		IT	1476	45.92	11.03	62
+Villanueva de la Vera		ES	1326	40.13	-5.46	42
+Vyshneve		UA	344	45.48	29.05	46
+Vélez-Blanco		ES	438	37.69	-2.10	42
+Vlad Țepeș		RO	1987	44.13	26.13	81
+Vansbro		SE	2159	60.51	14.22	94
+Ventimiglia di Sicilia		IT	463	37.92	13.57	62
+Villa Burruyacú		AR	539	-26.50	-64.74	184
+Villar Focchiardo		IT	366	45.11	7.24	62
+Valderas		ES	867	42.08	-5.44	42
+Varois-et-Chaignot		FR	1289	47.35	5.13	69
+Vireux-Wallerand		FR	921	50.08	4.73	69
+Vergína		GR	841	40.49	22.32	162
+Vojvoda Stepa		RS	1098	45.69	20.66	111
+Veriatsia		UA	1288	48.17	23.16	46
+Višnjićevo		RS	1098	44.97	19.29	111
+Viga		PH	968	12.52	125.05	44
+Victoria		SV	2531	13.95	-88.63	188
+Villers-sous-Saint-Leu		FR	1019	49.21	2.39	69
+Varennes-Jarcy		FR	140	48.68	2.56	69
+Velgast		DE	1159	54.27	12.81	41
+Vanse		NO	1504	58.10	6.69	127
+Verendin		RO	1718	45.08	22.24	81
+Vert-le-Grand		FR	140	48.57	2.36	69
+Verrebroek		BE	555	51.26	4.19	131
+Valley View		US	340	41.39	-81.60	16
+Vespolate		IT	366	45.35	8.67	62
+Veřovice		CZ	908	49.54	18.11	118
+Valadeces		MX	508	26.23	-98.68	123
+Vicente Guerrero		MX	495	16.68	-93.26	8
+Verkhniy Landekh		RU	696	56.84	42.60	9
+Vanini		BR	215	-28.48	-51.84	7
+Vernantes		FR	823	47.39	0.05	69
+Vathýlakkos		GR	841	40.77	22.71	162
+Vado		IT	713	44.32	11.26	62
+Verbier		CH	2275	46.10	7.23	204
+Vallecitos de Zaragoza		MX	455	17.92	-101.32	8
+Vale de Figueira		PT	2052	39.31	-8.63	190
+Verkh-Katunskoye		RU	477	52.45	85.43	171
+Voronky		UA	911	50.21	33.03	46
+Verblyany		UA	320	50.05	23.42	46
+Vicente Guerrero		MX	495	16.44	-92.71	8
+Valea Ciorii		RO	2166	44.72	27.57	81
+Vysoký Újezd		CZ	1818	49.99	14.21	118
+Vieil-Aklodj		CI	1386	5.42	-4.35	25
+Versonnex		FR	564	45.93	5.93	69
+Voskresenskoye		RU	289	53.12	56.15	97
+Varreddes		FR	140	49.00	2.93	69
+Valle Huejúcar (Fraccionamiento Popular) [Fraccionamiento]		MX	423	21.83	-102.75	8
+Voivozi		RO	1204	47.22	22.39	81
+Valea Viilor		RO	1398	46.08	24.28	81
+Veromies		FI	453	60.30	24.96	165
+Villa Ceccolini		IT	1655	43.86	12.84	62
+Vasad		HU	1800	47.32	19.40	83
+Vigarano Pieve		IT	713	44.86	11.51	62
+Vzmorye		RU	609	54.70	20.24	194
+Vallecillo		HN	364	14.52	-87.40	143
+Valdengo		IT	366	45.57	8.14	62
+Viganò		IT	233	45.72	9.32	62
+Vulturești		RO	1367	45.07	25.08	81
+Valea Râmnicului		RO	1570	45.36	27.04	81
+Vitorchiano		IT	129	42.47	12.17	62
+Vypolzovo		RU	676	57.88	33.70	9
+Vol’noye	Vol'noye	UA	800	45.57	34.30	185
+Vilaflor		ES	731	28.16	-16.64	210
+Villaggio del Pino-Le Ginestre		IT	463	37.58	15.00	62
+Velas		PT	2541	38.68	-28.21	315
+Vignole Borbera		IT	366	44.71	8.89	62
+Velký Šenov		CZ	1648	50.99	14.37	118
+Vadum		DK	1356	57.12	9.86	120
+Vărgata		RO	1107	46.57	24.80	81
+Varetz		FR	954	45.19	1.45	69
+Verkhnyaya Inta		RU	1005	65.98	60.31	9
+Vereya		RU	1017	55.77	39.10	9
+Vinton		US	130	31.95	-106.60	156
+Viry-Noureuil		FR	1019	49.63	3.24	69
+Voinivka		UA	1085	48.71	33.06	46
+Vouneuil-sur-Vienne		FR	954	46.72	0.54	69
+Volochayevka Vtoraya		RU	1778	48.57	134.58	176
+Vatan		FR	1364	47.07	1.81	69
+Vitulano		IT	343	41.17	14.65	62
+Velykomykhaylivka		UA	324	47.97	36.47	46
+Vollezele		BE	555	50.76	4.02	131
+Vliermaal		BE	555	50.84	5.43	131
+Victor		US	1029	43.60	-111.11	230
+Vista Alegre Sur		AR	1041	-38.77	-68.14	189
+Vigolzone		IT	713	44.91	9.67	62
+Velké Březno		CZ	1648	50.66	14.14	118
+Viöl		DE	985	54.57	9.18	41
+Văleni		MD	2279	45.63	28.18	170
+Villas Fundadores [Fraccionamiento]		MX	194	20.38	-99.91	8
+Vlagtwedde		NL	1007	53.03	7.11	142
+Varennes-sur-Loire		FR	823	47.24	0.05	69
+Varybóbi		GR	450	38.13	23.79	162
+Vioño		ES	1234	43.36	-3.97	42
+Velykyi Khutir		UA	940	49.86	32.10	46
+Valergues		FR	574	43.67	4.06	69
+Vallée-Jonction		CA	172	46.37	-70.92	48
+Villa Independencia		AR	684	-31.62	-68.31	252
+Viekšniai		LT	2317	56.24	22.52	186
+Van Buren		US	1847	47.16	-67.94	16
+Vic-sur-Cère		FR	564	44.98	2.63	69
+Villa d'Ogna		IT	233	45.90	9.93	62
+Vysokinichi		RU	794	54.91	36.93	9
+Voivodeni		RO	1107	46.70	24.63	81
+Vrata		RO	1727	44.19	22.85	81
+Van Horn		US	130	31.04	-104.83	53
+Velké Popovice		CZ	1818	49.92	14.64	118
+Villa Domínguez		AR	997	-31.99	-58.96	70
+Venoy		FR	1289	47.81	3.64	69
+Villa Rumipal		AR	142	-32.19	-64.48	70
+Villa Ciambra		IT	463	38.06	13.32	62
+Villa de Santiago Chazumba		MX	978	18.19	-97.68	8
+Vulcan		CA	243	50.40	-113.25	108
+Vahto		FI	1121	60.60	22.30	165
+Vignoux-sur-Barangeon		FR	1364	47.20	2.17	69
+Venice		US	112	38.67	-90.17	53
+Verin Dvin		AM	2462	40.02	44.59	122
+Vyšehrad		CZ	278	50.07	14.42	118
+Varvarivka		UA	911	49.54	35.20	46
+Valdefresno		ES	867	42.59	-5.49	42
+Valatie		US	31	42.41	-73.67	16
+Valldemossa		ES	650	39.71	2.62	42
+Villadiego		ES	867	42.52	-4.01	42
+Valea Mare Pravăț		RO	1367	45.29	25.09	81
+Várzea		PT	1175	41.52	-8.58	190
+Vonyarcvashegy		HU	1902	46.76	17.31	83
+Vorokomle		UA	1096	51.71	25.07	46
+Villamanta		ES	88	40.30	-4.11	42
+Valenzatico		IT	748	43.87	10.96	62
+Viloco		BO	145	-16.95	-67.55	72
+Veyrac		FR	954	45.90	1.11	69
+Vroutek		CZ	1648	50.18	13.38	118
+Valea Largă		RO	1107	46.62	24.08	81
+Voinești		RO	1367	45.30	25.07	81
+Vernon		US	1100	33.76	-88.11	53
+Vânjuleţ		RO	1727	44.44	22.79	81
+Velyka Byihan		UA	1288	48.25	22.58	46
+Viane		BE	555	50.74	3.92	131
+Verd		SI	2897	45.96	14.31	224
+Vehmersalmi		FI	1454	62.76	28.03	165
+Verkhnetulomskiy		RU	796	68.61	31.80	9
+Ville-sur-Haine		BE	1149	50.48	4.06	131
+Vathý		GR	2371	37.75	26.98	162
+Vajszló		HU	1347	45.86	17.98	83
+Velden		DE	211	49.61	11.51	41
+Vâlcelele		RO	1570	45.34	27.35	81
+Velké Němčice		CZ	698	48.99	16.67	118
+Velyka Krucha		UA	911	50.19	32.56	46
+Vinita Park		US	608	38.69	-90.34	53
+Vallfogona de Balaguer		ES	181	41.75	0.81	42
+Valūjā		IR	976	36.78	53.18	24
+Vodytsia		UA	1288	48.07	23.95	46
+Vuren		NL	1224	51.83	5.05	142
+Vârghiş		RO	2043	46.13	25.53	81
+Vardø	Vardo	NO	2681	70.37	31.11	127
+Vysotsk		RU	1656	60.63	28.57	9
+Valdeganga		ES	1238	39.14	-1.68	42
+Vietri di Potenza		IT	1918	40.60	15.51	62
+Volga		US	1244	44.32	-96.93	53
+Valya Kuzmyna		UA	957	48.18	26.02	46
+Valleyview		CA	243	55.07	-117.29	108
+Vao		NC	1629	-22.67	167.50	265
+Villers-l'Évêque		BE	1149	50.70	5.44	131
+Venecia		MX	570	25.78	-103.35	123
+Vlodrop		NL	1467	51.13	6.08	142
+Vernoux-en-Vivarais		FR	564	44.90	4.65	69
+Valea Lungă Alba Romania		RO	1881	46.13	24.05	81
+Vladimirci		RS	250	44.61	19.79	111
+Vilkhivka		UA	1288	48.27	23.07	46
+Vermiglio		IT	1476	46.30	10.69	62
+Vejano		IT	129	42.22	12.09	62
+Vácduka		HU	1800	47.75	19.21	83
+Vallefiorita		IT	1209	38.78	16.46	62
+Varna		IT	1476	46.74	11.64	62
+Velké Hoštice		CZ	908	49.94	17.97	118
+Verny		FR	921	49.01	6.20	69
+Vámosgyörk	Vamosgyoerk	HU	1998	47.68	19.93	83
+Villa Sola de Vega		MX	978	16.52	-96.98	8
+Ventoso		IT	713	44.59	10.69	62
+Villa Hidalgo Yalálag		MX	978	17.19	-96.18	8
+Van Vleck		US	130	29.02	-95.89	53
+Veľký Lapáš		SK	1674	48.29	18.18	199
+Varzo		IT	366	46.21	8.25	62
+Vuadens		CH	2210	46.62	7.02	204
+Villar del Olmo		ES	88	40.33	-3.23	42
+Vireux-Molhain		FR	921	50.08	4.72	69
+Vale		US	460	43.98	-117.24	230
+Voskehask		AM	1518	40.76	43.77	122
+Villandro - Villanders		IT	1476	46.63	11.54	62
+Vanadjou		KM	1769	-11.61	43.28	272
+Vesanto		FI	1454	62.93	26.42	165
+Vinça		FR	574	42.64	2.53	69
+Vetly		UA	1096	51.89	25.13	46
+Villa Iris		AR	506	-38.17	-63.24	47
+Vic-sur-Aisne		FR	1019	49.41	3.11	69
+Velyka Palad		UA	1288	48.00	22.88	46
+Viçosa		BR	352	-5.99	-37.94	58
+Voltlage		DE	572	52.43	7.75	41
+Villair-Amerique		IT	2262	45.75	7.39	62
+Vitry-aux-Loges		FR	1364	47.93	2.27	69
+Vespasiano Corrêa		BR	215	-29.07	-51.86	7
+Vârtop		RO	1035	44.21	23.35	81
+Vârteju		RO	2342	44.36	25.99	81
+Villers-Écalles		FR	1198	49.54	0.92	69
+Vasīān		IR	816	33.49	48.05	24
+Vydrany		SK	1897	48.02	17.59	199
+Vledder		NL	1829	52.86	6.21	142
+Velm		AT	2045	48.03	16.43	85
+Vislanda		SE	1804	56.78	14.45	94
+Velyka Pavlivka		UA	911	50.24	34.27	46
+Veazie		US	1847	44.84	-68.71	16
+Vâlcele		RO	1570	45.09	26.63	81
+Village of the Branch		US	31	40.86	-73.19	16
+Vorra		DE	211	49.56	11.49	41
+Verzino		IT	1209	39.31	16.86	62
+Vyshovatyi		UA	1288	48.10	23.77	46
+Valvasone		IT	1129	45.99	12.87	62
+Vişniovca		MD	3028	46.33	28.45	170
+Veselyy Kut		UA	344	46.05	29.29	46
+Vilaión		ES	935	43.45	-6.71	42
+Vitória Brasil		BR	14	-20.20	-50.48	7
+Viana de Cega		ES	867	41.53	-4.75	42
+Vagen		DE	211	47.87	11.88	41
+Varnell		US	576	34.90	-84.97	16
+Viečiūnai		LT	2062	54.05	24.05	186
+Vyrishalne		UA	911	50.19	33.45	46
+Vittsjö	Vittsjoe	SE	753	56.34	13.66	94
+Veksø	Vekso	DK	281	55.75	12.24	120
+Valea Seacă		RO	733	47.29	26.67	81
+Verona Walk		US	317	26.08	-81.68	16
+Vernosc-lès-Annonay		FR	564	45.22	4.71	69
+Vigolo Vattaro		IT	1476	46.01	11.20	62
+Val-Meer		BE	555	50.79	5.60	131
+Volmerange-les-Mines		FR	921	49.44	6.08	69
+Vergongheon		FR	564	45.37	3.32	69
+Vamos Tamaulipas		MX	508	25.99	-98.22	179
+Vishnyakovskiye Dachi		RU	1017	55.76	38.13	9
+Voulx		FR	140	48.28	2.97	69
+Varnávas		GR	450	38.22	23.92	162
+Vipava		SI	3308	45.85	13.96	224
+Velbivno		UA	1014	50.36	26.57	46
+Vachendorf		DE	211	47.84	12.61	41
+Virserum		SE	2209	57.32	15.58	94
+Villeneuve-le-Comte		FR	140	48.81	2.83	69
+Valle Santa		IT	129	41.95	12.32	62
+Vrontoú		GR	841	40.19	22.43	162
+Villevaudé		FR	140	48.92	2.65	69
+Vallata		IT	343	41.04	15.25	62
+Váchartyán		HU	1800	47.72	19.26	83
+Valleymount		IE	313	53.10	-6.55	130
+Villa San Pietro		IT	1333	39.04	9.00	62
+Verkhozim		RU	560	52.71	45.42	9
+Verrières		FR	921	48.23	4.15	69
+Vallon-en-Sully		FR	564	46.54	2.61	69
+Valea Vișeului		RO	1544	47.91	24.16	81
+Vishennoye		UA	800	45.15	34.60	185
+Voiceşti		RO	1628	44.60	24.28	81
+Verkhni Stanivtsi		UA	957	48.29	25.59	46
+Vladimirskoye		RU	254	56.82	45.12	9
+Villaturiel		ES	867	42.52	-5.49	42
+Villié-Morgon		FR	564	46.16	4.68	69
+Vysotsk		UA	1014	51.72	26.66	46
+Vendres		FR	574	43.27	3.22	69
+Visano		IT	233	45.32	10.37	62
+Vampula		FI	1698	61.02	22.70	165
+Villejust		FR	140	48.68	2.24	69
+Vladychna		UA	957	48.43	26.34	46
+Vicques		CH	2743	47.35	7.41	204
+Völkenrode	Voelkenrode	DE	572	52.30	10.44	41
+Vockerode		DE	1011	51.85	12.35	41
+Voiehoshcha		UA	1096	51.66	25.09	46
+Viviers-lès-Montagnes		FR	574	43.55	2.18	69
+Vynohradne		UA	348	47.09	37.69	46
+Vassy		FR	1198	48.85	-0.67	69
+Viile		RO	1092	45.81	27.95	81
+Vrbátky		CZ	1592	49.51	17.20	118
+Verplanck		US	31	41.25	-73.96	16
+Visan		FR	356	44.31	4.95	69
+Vaas		FR	823	47.67	0.31	69
+Vodyanske		UA	348	48.41	37.11	46
+Véron		FR	1289	48.13	3.31	69
+Vinningen		DE	1070	49.16	7.55	41
+Visegrád		HU	1800	47.79	18.97	83
+Van Wyksvlei		ZA	1361	-30.35	21.82	14
+Veljusa		MK	2294	41.48	22.57	195
+Vionnaz		CH	2275	46.31	6.90	204
+Varāyneh		IR	557	34.08	48.41	24
+Veyno		BY	768	53.83	30.38	82
+Villanova Monferrato		IT	366	45.18	8.48	62
+Vajont		IT	1129	46.15	12.70	62
+Veștem		RO	1398	45.72	24.24	81
+Vernon Center		US	905	41.19	-74.50	16
+Villacarriedo		ES	1234	43.23	-3.81	42
+Vynohradar		UA	344	46.68	30.34	46
+Vibble		SE	2459	57.60	18.26	94
+Veresayevo		UA	800	45.31	33.50	185
+Vinchiaturo		IT	2061	41.49	14.59	62
+Vermeş		RO	1718	45.52	21.66	81
+Véguien		CI	1015	7.14	-8.01	25
+Velasca		IT	233	45.63	9.36	62
+Villaurbana		IT	1333	39.89	8.78	62
+Visim		RU	214	57.65	59.50	97
+Veliko Središte		RS	1098	45.18	21.40	111
+Vers-Pont-du-Gard		FR	574	43.97	4.53	69
+Villanueva de Tapia		ES	438	37.18	-4.33	42
+Voineasa		RO	1628	45.42	23.95	81
+Voykovo		UA	800	45.51	33.87	185
+Velykyi Buialyk		UA	344	46.94	30.65	46
+Villalba de los Barros		ES	1326	38.61	-6.51	42
+Viva México		MX	495	14.91	-92.33	115
+Vix		FR	823	46.36	-0.86	69
+Villalba		IT	463	37.65	13.84	62
+Villa de las Flores		MX	662	20.58	-97.43	8
+Vieira do Minho		PT	1175	41.63	-8.14	190
+Villé		FR	921	48.34	7.30	69
+Villas del Campo		MX	188	19.18	-99.61	8
+Vilne		UA	344	45.98	29.05	46
+Všenory		CZ	1818	49.93	14.30	118
+Varin		KH	1380	13.87	103.83	90
+Valdestillas		ES	867	41.48	-4.77	42
+Valley View		US	196	40.65	-76.54	16
+Ventaquemada		CO	1241	5.37	-73.52	21
+Vezins		FR	823	47.12	-0.71	69
+Valea Teilor		RO	1861	45.11	28.49	81
+Vevay		US	354	38.75	-85.07	374
+Villamorelos		MX	495	16.48	-93.93	8
+Victoria		US	636	36.99	-78.23	16
+Vladimirovka		GE	1863	42.89	41.23	106
+Valbandon		HR	2015	44.92	13.81	163
+Vare Chiquichuca		MX	188	19.36	-100.20	8
+Vesele		UA	800	44.86	34.88	185
+Vřesina		CZ	908	49.95	18.19	118
+Village-Sodefel		CI	647	9.62	-5.32	25
+Villiers-sur-Morin		FR	140	48.86	2.88	69
+Villa Talea de Castro		MX	978	17.36	-96.25	8
+Vlachovo Březí		CZ	1626	49.08	13.96	118
+Villaralbo		ES	867	41.49	-5.68	42
+Veľké Janíkovce		SK	1674	48.28	18.14	199
+Void-Vacon		FR	921	48.68	5.62	69
+Villanueva del Duque		ES	438	38.38	-5.00	42
+Vourey		FR	564	45.32	5.52	69
+Valdaora di Mezzo		IT	1476	46.76	12.03	62
+Vanak		IR	202	31.53	51.33	24
+Vérines		FR	954	46.19	-0.97	69
+Vassilies		GR	1391	35.27	25.14	162
+Vordemwald		CH	2509	47.28	7.90	204
+Varaždin Breg		HR	2240	46.23	16.38	163
+Voderady		SK	1897	48.28	17.56	199
+Villafamés		ES	376	40.12	-0.05	42
+Valburg		NL	1224	51.91	5.79	142
+Villesse		IT	1129	45.87	13.44	62
+Valle Vista		US	187	35.41	-113.86	88
+Victoria		CA	1537	47.77	-53.23	258
+Vlădeni-Deal		RO	1653	47.52	26.87	81
+Vilcha		UA	229	50.25	36.94	46
+Violès		FR	356	44.16	4.95	69
+Vicofertile		IT	713	44.79	10.26	62
+Vanambouani		KM	1769	-11.61	43.25	272
+Veisiejai		LT	2062	54.10	23.70	186
+Villa Guerrero		MX	194	20.70	-99.76	8
+Velika		HR	2629	45.45	17.66	163
+Vellezzo Bellini		IT	233	45.27	9.10	62
+Vilna Tereshkivka		UA	911	49.18	33.40	46
+Valea Leurzii		RO	1845	45.16	25.49	81
+Vienna		US	112	37.42	-88.90	53
+Volturino		IT	845	41.48	15.12	62
+Vinosady		SK	669	48.31	17.29	199
+Vienne-en-Val		FR	1364	47.80	2.13	69
+Veere		NL	2104	51.55	3.67	142
+Villeblevin		FR	1289	48.32	3.08	69
+Viişoara		RO	1107	46.28	24.60	81
+Volkenschwand		DE	211	48.60	11.88	41
+Vars		FR	954	45.76	0.12	69
+Vođinci	Voginci	HR	2376	45.28	18.61	163
+Vershino-Shakhtaminskiy		RU	777	51.30	117.89	215
+Val-d'Isère		FR	564	45.45	6.97	69
+Vorstenbosch		NL	1028	51.65	5.55	142
+Vynohradivka		UA	344	46.08	29.12	46
+Vernon Valley		US	905	41.24	-74.49	16
+Vieux Badien		CI	1386	5.37	-4.62	25
+Vreeland		NL	735	52.23	5.03	142
+Vitrival		BE	1149	50.39	4.66	131
+Vista Hermosa		MX	978	17.80	-97.76	8
+Völpke		DE	1011	52.14	11.10	41
+Viviers-du-Lac		FR	564	45.65	5.90	69
+Villa Poma		IT	233	45.00	11.11	62
+Vima Mică		RO	1544	47.40	23.72	81
+Villacastín		ES	867	40.78	-4.41	42
+Vézénobres		FR	574	44.05	4.14	69
+Varakļāni		LV	3331	56.61	26.75	155
+Villa Montemorelos		MX	570	23.99	-104.48	123
+Valle Verde		MX	410	19.47	-100.36	8
+Vasiutyntsi		UA	940	49.45	32.46	46
+Vasles		FR	954	46.58	-0.03	69
+Vidče		CZ	1788	49.44	18.09	118
+Vergt		FR	954	45.03	0.72	69
+Velké Heraltice		CZ	908	49.97	17.73	118
+Vrsi		HR	1844	44.26	15.23	163
+Venegazzù		IT	969	45.78	12.09	62
+Vernayaz		CH	2275	46.14	7.04	204
+Volonne		FR	356	44.11	6.01	69
+Villalpando		ES	867	41.87	-5.41	42
+Vimines		FR	564	45.55	5.87	69
+Verkhni Petrivtsi		UA	957	48.07	25.70	46
+Velyka Hlusha		UA	1096	51.82	25.05	46
+Vergnasco		IT	366	45.49	8.09	62
+Vinné		SK	1063	48.81	21.97	199
+Vafs		IR	582	34.85	49.38	24
+Varaždinske Toplice		HR	2240	46.21	16.42	163
+Villanova del Ghebbo Canton		IT	969	45.06	11.64	62
+Villaseca de la Sagra		ES	1238	39.96	-3.88	42
+Villersexel		FR	1289	47.55	6.43	69
+Villemoirieu		FR	564	45.72	5.23	69
+Vic-sur-Seille		FR	921	48.78	6.53	69
+Velyka Andrusivka		UA	1085	49.06	32.95	46
+Viamonte		AR	142	-33.75	-63.10	70
+Vestenbergsgreuth		DE	211	49.69	10.65	41
+Vacon		FR	921	48.67	5.60	69
+Vallermosa		IT	1333	39.36	8.80	62
+Veľké Blahovo		SK	1897	48.00	17.58	199
+Vikno		UA	957	48.57	25.97	46
+Viñuela		ES	438	36.86	-4.14	42
+Velilla del Río Carrión		ES	867	42.83	-4.85	42
+Valencia de Cerro Gordo		MX	195	20.60	-101.08	8
+Vista Alegre do Prata		BR	215	-28.81	-51.79	7
+Villata		IT	366	45.39	8.43	62
+Veyras		FR	564	44.74	4.56	69
+Vodice		SI	3333	46.19	14.49	224
+Vang		NO	2359	61.13	8.57	127
+Vladychen		UA	344	45.56	28.61	46
+Vianí		CO	458	4.87	-74.56	21
+Villemeux-sur-Eure		FR	1364	48.67	1.46	69
+Villa Concepción del Tío		AR	142	-31.32	-62.81	70
+Velika Ivanča		RS	250	44.43	20.58	111
+Velika Greda		RS	1098	45.24	21.03	111
+Vroenhoven		BE	555	50.83	5.64	131
+Valla		SE	2054	63.55	13.80	94
+Vita-Poshtova		UA	1120	50.32	30.38	46
+Velars-sur-Ouche		FR	1289	47.32	4.91	69
+Vrbanja		HR	2376	44.98	18.93	163
+Verbiţa		RO	1035	44.30	23.17	81
+Viviez		FR	574	44.56	2.22	69
+Vis		HR	1330	43.06	16.18	163
+Volochayevskoye		RU	609	54.70	20.22	194
+Vännäsby	Vaennaesby	SE	1418	63.92	19.82	94
+Villa Mercedes		AR	684	-30.11	-68.70	252
+Vilaça		PT	1175	41.52	-8.48	190
+Vuzenica		SI	3335	46.60	15.16	224
+Vrees		DE	572	52.89	7.77	41
+Venta de Bravo		MX	410	19.86	-100.17	8
+Velyatyno		UA	1288	48.11	23.32	46
+Viișoara		RO	840	44.08	28.19	81
+Vougy		FR	564	46.10	4.12	69
+Voloder		HR	2381	45.55	16.68	163
+Vergigny		FR	1289	47.97	3.72	69
+Valdefuentes		ES	1326	39.27	-6.12	42
+Vicente Guerrero		MX	767	17.51	-92.92	8
+Vicente Guerrero		MX	972	20.17	-99.06	8
+Villa Urquiza		AR	997	-31.65	-60.38	70
+Valera Fratta		IT	233	45.26	9.34	62
+Voloshka		RU	774	61.33	40.09	9
+Vaudry		FR	1198	48.84	-0.85	69
+Virazeil		FR	954	44.51	0.22	69
+Voglans		FR	564	45.62	5.89	69
+Villeneuve-de-Rivière		FR	574	43.12	0.67	69
+Valframbert		FR	1198	48.46	0.11	69
+Vultureni		RO	894	46.97	23.57	81
+Villaguattera		IT	969	45.44	11.82	62
+Varna		RS	250	44.68	19.65	111
+Venise-en-Québec		CA	172	45.08	-73.13	48
+Vilminore di Scalve		IT	233	46.00	10.09	62
+Vadu Sorești		RO	1570	45.31	26.88	81
+Vidzy		BY	757	55.40	26.63	82
+Vilasantar		ES	878	43.07	-8.12	42
+Vineuil-Saint-Firmin		FR	1019	49.20	2.50	69
+Vitrianka		UA	957	48.54	27.25	46
+Villar de Rena		ES	1326	39.08	-5.81	42
+Vyshevychi		UA	962	50.63	29.40	46
+Všestary		CZ	1643	50.26	15.76	118
+Vrsar		HR	2015	45.15	13.61	163
+Vauchrétien		FR	823	47.33	-0.48	69
+Valfabbrica		IT	1478	43.16	12.60	62
+Vaglio Basilicata		IT	1918	40.67	15.91	62
+Verkhnia Krynytsia		UA	425	47.48	35.28	46
+Vlachovice		CZ	1788	49.12	17.94	118
+Victory Gardens		US	905	40.88	-74.54	16
+Venezzano		IT	713	44.68	11.33	62
+Valea Seacă		RO	1575	47.14	26.30	81
+Villar-Saint-Pancrace		FR	356	44.87	6.63	69
+Venta Grande		MX	179	20.12	-98.10	8
+Villa Mantero		AR	997	-32.40	-58.75	70
+Vrbov		SK	1702	49.09	20.43	199
+Veľký Cetín		SK	1674	48.22	18.19	199
+Vadu Moţilor		RO	1881	46.40	22.97	81
+Vorey		FR	564	45.19	3.91	69
+Villanova		IT	1655	43.74	12.94	62
+Via Lippia		IT	1478	43.09	12.48	62
+Valyava		UA	957	48.43	25.84	46
+Vinci		IT	748	43.78	10.92	62
+Villa Hermosa (Las Pozas)		MX	455	17.63	-101.47	8
+Vils		AT	1407	47.55	10.63	85
+Villegailhenc		FR	574	43.27	2.35	69
+Voorhees		US	905	40.48	-74.49	16
+Virginia		US	112	39.95	-90.21	53
+Văleni		RO	1544	47.79	24.02	81
+Vance		US	1100	33.17	-87.23	53
+Valea Măcrișului		RO	2166	44.74	26.83	81
+Volstroff		FR	921	49.31	6.26	69
+Valle Luz		MX	455	18.13	-100.34	8
+Verkhnia Bilka		UA	320	49.82	24.30	46
+Vârtoapele de Sus		RO	2181	44.19	25.20	81
+Villamanrique		ES	1238	38.55	-3.00	42
+Vœuil-et-Giget	Voeuil-et-Giget	FR	954	45.58	0.15	69
+Voorst		NL	1224	52.17	6.14	142
+Venustiano Carranza		MX	1291	19.01	-104.11	8
+Vila Punaú		BR	352	-5.36	-35.42	58
+Viimsi		EE	716	59.50	24.86	208
+Vybor		RU	1113	57.23	29.17	9
+Varser		AM	2553	40.56	44.91	122
+Vítězná		CZ	1643	50.49	15.80	118
+Valfenera		IT	366	44.90	7.96	62
+Vieux-Boucau-les-Bains		FR	954	43.79	-1.40	69
+Vitznau		CH	1714	47.01	8.48	204
+Valea Grecului		RO	1835	46.72	28.10	81
+Versailles		US	196	40.32	-79.83	16
+Vathý		GR	450	37.76	23.48	162
+Velaine-en-Haye		FR	921	48.70	6.03	69
+Vynohradne		UA	800	44.48	34.12	185
+Venta del Moro		ES	376	39.48	-1.35	42
+Vernet-les-Bains		FR	574	42.55	2.39	69
+Varsány		HU	2276	48.04	19.49	83
+Villanova		IT	1486	42.38	14.12	62
+Vărşag		RO	2231	46.52	25.35	81
+Vonore		US	435	35.59	-84.24	16
+Velykotsk		UA	708	49.35	40.03	46
+Villa de los Niños		MX	217	20.41	-103.54	8
+Velika Sočanica		BA	1082	44.88	17.92	157
+Vågåmo		NO	2359	61.88	9.10	127
+Valle de San Juan		CO	554	4.20	-75.12	21
+Vicente Guerrero		MX	179	20.12	-97.65	8
+Valla		SE	1843	59.02	16.38	94
+Velyka Rublivka		UA	911	49.90	34.80	46
+Viddalba		IT	1333	40.91	8.89	62
+Vărădia		RO	1718	45.08	21.55	81
+Vânătorii Mari		RO	1987	44.49	25.55	81
+Villapiana		IT	1209	39.85	16.46	62
+Vred		FR	1019	50.39	3.23	69
+Valle de los Girasoles [Fraccionamiento]		MX	217	20.43	-103.20	8
+Verrua Savoia		IT	366	45.16	8.09	62
+Villaggio del Sole		IT	233	45.61	9.11	62
+Valdice		CZ	1643	50.46	15.38	118
+Villa San Justo		AR	997	-32.45	-58.44	70
+Villnachern		CH	2509	47.47	8.16	204
+Varzy		FR	1289	47.36	3.39	69
+Viesīte		LV	2520	56.35	25.56	155
+Valle de la Serena		ES	1326	38.71	-5.80	42
+Vámosmikola		HU	1800	47.98	18.78	83
+Vedeno		RU	874	42.97	46.10	9
+Verin Karmiraghbyur		AM	2557	40.88	45.44	122
+Vaadhoo		MV	2985	0.23	73.27	261
+Vigeland		NO	1504	58.08	7.30	127
+Venizel		FR	1019	49.37	3.39	69
+Vimeiro		PT	571	39.18	-9.32	190
+Veľké Ludince		SK	1674	47.96	18.51	199
+Výborná		SK	1702	49.23	20.40	199
+Vana-Antsla		EE	2756	57.87	26.53	208
+Villa Reducción		AR	142	-33.20	-63.86	70
+Vendeville		FR	1019	50.58	3.08	69
+Vrbice		CZ	908	49.88	18.32	118
+Vlycháda		GR	450	38.03	23.44	162
+Valganna		IT	233	45.90	8.82	62
+Vrigstad		SE	1525	57.35	14.47	94
+Velyka Chernihivka		UA	708	48.96	39.42	46
+Valdice		CZ	1573	50.58	15.41	118
+Vignolo		IT	366	44.36	7.47	62
+Villers-Bocage		FR	1019	50.00	2.32	69
+Valea Strâmbă		RO	2231	46.69	25.60	81
+Vartykivtsi		UA	957	48.43	26.79	46
+Villanova		IT	233	45.64	9.39	62
+Vilce		LV	3164	56.42	23.55	155
+Verona		US	482	38.82	-84.66	16
+Vigneulles-lès-Hattonchâtel		FR	921	48.98	5.70	69
+Villa Fontana		IT	713	44.49	11.61	62
+Valea lui Ion		RO	1393	46.70	26.62	81
+Voyevodske		UA	616	48.07	31.23	46
+Varbo		CI	1004	9.44	-2.83	25
+Valdepolo		ES	867	42.58	-5.23	42
+Venets		BG	1794	43.55	26.93	121
+Villanueva de San Juan		ES	438	37.05	-5.18	42
+Vaie		IT	366	45.10	7.29	62
+Villiers-en-Lieu		FR	921	48.67	4.90	69
+Vista Hermosa (Cuasinada)		MX	194	20.37	-100.01	8
+Vilkhivchyk		UA	1288	48.13	23.74	46
+Vanceburg		US	482	38.60	-83.32	16
+Villa Gregorio García		MX	570	25.75	-103.35	123
+Vignale Riotorto		IT	748	42.98	10.68	62
+Velyka Kardashynka		UA	1858	46.51	32.66	46
+Viver		ES	376	39.92	-0.60	42
+Visperterminen		CH	2275	46.26	7.90	204
+Vignole-Olmi		IT	748	43.87	10.99	62
+Verkhnia Vyznytsia		UA	1288	48.54	22.75	46
+Vorsha		RU	762	56.05	40.08	9
+Vaitogi		AS	2911	-14.35	-170.74	330
+Vall'Alta		IT	233	45.76	9.83	62
+Vinkt		BE	555	51.01	3.48	131
+Vierset-Barse		BE	1149	50.48	5.30	131
+Vogogna		IT	366	46.01	8.29	62
+Vâlcelele		RO	2482	44.39	27.15	81
+Veckenstedt		DE	1011	51.90	10.73	41
+Vulcana de Sus		RO	1845	45.10	25.36	81
+Valle del Río		MX	455	16.98	-99.94	8
+Villers-le-Temple		BE	1149	50.51	5.37	131
+Viva Cárdenas		MX	495	16.84	-93.19	8
+Valea Lungă Ogrea		RO	1845	45.06	25.59	81
+Vestric-et-Candiac		FR	574	43.74	4.26	69
+Văratec		RO	1691	47.64	26.40	81
+Velemín		CZ	1648	50.54	13.98	118
+Vosselare		BE	555	51.03	3.56	131
+Villimpenta		IT	233	45.14	11.03	62
+Velyki Lazy		UA	1288	48.56	22.39	46
+Velykyy Kuchuriv		UA	957	48.19	25.90	46
+Veinte de Noviembre		MX	415	25.71	-103.33	123
+Velda Village		US	608	38.69	-90.29	53
+Villa d'Asolo		IT	969	45.77	11.90	62
+Vyšné Ružbachy		SK	1702	49.30	20.57	199
+Vila		AD	2788	42.53	1.57	313
+Vex		CH	2275	46.21	7.40	204
+Veinge		SE	1811	56.55	13.07	94
+Vinalmont		BE	1149	50.56	5.23	131
+Villanovafranca		IT	1333	39.64	9.00	62
+Velký Újezd		CZ	1592	49.58	17.48	118
+Vallmoll		ES	181	41.24	1.25	42
+Vidim		RU	483	56.41	103.11	175
+Vyshneve		UA	344	45.81	29.77	46
+Verdi		US	469	39.52	-119.99	38
+Vissenaken		BE	555	50.84	4.90	131
+Velika Kopanica		HR	2121	45.16	18.39	163
+Valladolid		MX	423	22.02	-102.31	8
+Veitongo		TO	2486	-21.18	-175.21	310
+Vattholma		SE	1225	60.02	17.73	94
+Varano De' Melegari		IT	713	44.69	10.01	62
+Vezza d'Alba		IT	366	44.76	8.01	62
+Villebernier		FR	823	47.25	-0.03	69
+Vărbila		RO	1214	45.05	26.20	81
+Voulangis		FR	140	48.85	2.90	69
+Vounoplagiá		GR	1862	39.69	20.79	162
+Villa Rotaria		MX	455	17.19	-100.67	8
+Verea		ES	878	42.11	-8.00	42
+Vierumäki	Vierumaeki	FI	453	60.36	25.04	165
+Valle di Vado		IT	511	44.26	8.41	62
+Veintiuno de Agosto		MX	662	19.73	-97.27	8
+Vrbovce		SK	1941	48.80	17.47	199
+Valsinni		IT	1918	40.17	16.44	62
+Veurey-Voroize		FR	564	45.27	5.61	69
+Veselynivka		UA	1120	50.24	31.27	46
+Villaralto		ES	438	38.45	-4.98	42
+Villotta		IT	1129	45.86	12.75	62
+Velyki Kanivtsi		UA	940	49.60	32.35	46
+Vrpolje		HR	2121	45.21	18.41	163
+Vian		US	440	35.50	-94.97	53
+Valle di Cadore		IT	969	46.42	12.33	62
+Valmadonna		IT	366	44.97	8.61	62
+Voronivka		UA	616	47.66	31.41	46
+Vallarsa		IT	1476	45.78	11.12	62
+Vesnyane		UA	616	46.98	31.89	46
+Vezzano Ligure		IT	511	44.14	9.89	62
+Villoría		ES	867	40.99	-5.37	42
+Villabassa		IT	1476	46.74	12.17	62
+Veselovka		UA	800	45.38	33.21	185
+Vasilikí		GR	1341	39.64	21.70	162
+Verkhoyansk		RU	1031	67.55	133.39	176
+Vynohradivka		UA	616	47.19	32.27	46
+Valenzuela		ES	438	37.78	-4.22	42
+Veronella		IT	969	45.32	11.33	62
+Ventas con Peña Aguilera		ES	1238	39.61	-4.23	42
+Voutezac		FR	954	45.29	1.44	69
+Villafranca Sicula		IT	463	37.59	13.29	62
+Vicente Guerrero		MX	495	16.66	-93.58	8
+Ver-sur-Mer		FR	1198	49.33	-0.53	69
+Velāyat Rūd		IR	223	36.08	51.38	24
+Villigen		CH	2509	47.53	8.21	204
+Viničné Šumice		CZ	698	49.21	16.83	118
+Velbivka		UA	911	50.35	34.03	46
+Victoria		RO	1653	47.61	27.17	81
+Vallières		FR	564	45.90	5.94	69
+Villers-sur-Coudun		FR	1019	49.48	2.80	69
+Vennecy		FR	1364	47.95	2.05	69
+Viereck		DE	1159	53.55	14.04	41
+Veltheim		CH	2509	47.44	8.15	204
+Villers-la-Montagne		FR	921	49.47	5.83	69
+Vacov		CZ	1626	49.14	13.73	118
+Valverde de Júcar		ES	1238	39.72	-2.22	42
+Vézelise		FR	921	48.49	6.09	69
+Villarotta		IT	713	44.93	10.74	62
+Villa Hidalgo		MX	382	30.16	-109.32	149
+Vasylivka		UA	957	48.53	27.47	46
+Villapinta		IT	233	46.18	9.68	62
+Villa Estense		IT	969	45.17	11.67	62
+Vălişoara		RO	1825	46.05	22.82	81
+Vetrino		BG	835	43.32	27.43	121
+Varrel		DE	572	52.62	8.73	41
+Vesela Tarasivka		UA	708	48.51	39.08	46
+Vesela Tarasivka		UA	708	48.53	39.09	46
+Violay		FR	564	45.85	4.36	69
+Villanubla		ES	867	41.70	-4.84	42
+Vilkhovatyi		UA	1288	48.01	24.17	46
+Villafalletto		IT	366	44.55	7.54	62
+Veľké Dvorníky		SK	1897	48.00	17.66	199
+Vysoké nad Jizerou		CZ	1573	50.69	15.40	118
+Voloske		UA	324	48.31	35.14	46
+Verkhnii Koropets		UA	1288	48.43	22.79	46
+Valady		FR	574	44.46	2.43	69
+Vezon		BE	1149	50.57	3.50	131
+Villa Hermosa		MX	455	16.94	-99.33	8
+Vlajkovac		RS	1098	45.07	21.20	111
+Viesly		FR	1019	50.15	3.46	69
+Villa Insurgentes (El Calabazal)		MX	1249	23.74	-103.84	8
+Vilaxoán		ES	878	42.58	-8.79	42
+Viriville		FR	564	45.32	5.20	69
+Valff		FR	921	48.42	7.52	69
+Vištuk		SK	669	48.33	17.40	199
+Velyka Mechetnya		UA	616	48.09	30.59	46
+Veinte de Noviembre		MX	662	18.86	-96.95	8
+Virey-le-Grand		FR	1289	46.83	4.87	69
+Vesseaux		FR	564	44.65	4.44	69
+Verdikoússa		GR	1341	39.78	21.98	162
+Vignacastrisi		IT	845	40.02	18.41	62
+Vorderthiersee		AT	1407	47.58	12.10	85
+Villers-Perwin		BE	1149	50.53	4.48	131
+Valloire		FR	564	45.17	6.43	69
+Vovchyk		UA	911	50.08	33.19	46
+Vyshneve		UA	911	50.00	32.63	46
+Vorau		AT	864	47.41	15.89	85
+Vanhakartano		FI	453	60.26	24.74	165
+Višňová		CZ	1573	50.97	15.02	118
+Villagonzalo		ES	1326	38.86	-6.20	42
+Valī‘aşr	Vali'asr	IR	257	29.26	52.67	24
+Viişoara		RO	1204	47.38	22.45	81
+Vaulx-lez-Tournai		BE	1149	50.59	3.43	131
+Villiers-en-Plaine		FR	954	46.41	-0.54	69
+Villagrán		MX	508	24.47	-99.49	123
+Vladimirovka		RU	1061	50.30	127.63	231
+Voorde		BE	555	50.82	3.95	131
+Vigardolo		IT	969	45.61	11.59	62
+Vălenii de Mureș		RO	1107	46.89	24.80	81
+Venta de Ocotillos		MX	188	19.47	-99.96	8
+Valea Cânepii		RO	1308	45.08	27.80	81
+Vovchanski Khutori		UA	229	50.30	37.03	46
+Varalé		CI	1004	9.66	-3.28	25
+Voskevan		AM	2557	41.12	45.06	122
+Vadue		IT	1209	39.28	16.23	62
+Valla Beach		AU	51	-30.59	153.01	26
+Vank		AZ	2898	40.05	46.54	61
+Valea Seacă		RO	1526	48.08	23.16	81
+Venzone		IT	1129	46.33	13.14	62
+Vágur		FO	3366	61.47	-6.81	327
+Vay		FR	823	47.55	-1.70	69
+Viiratsi		EE	2615	58.36	25.64	208
+Villanova		IT	713	44.69	10.92	62
+Vasilyevka		UA	800	45.14	34.72	185
+Valašská Polanka		CZ	1788	49.26	18.00	118
+Virojoki		FI	1740	60.58	27.70	165
+Valea Arini		RO	1575	47.13	26.29	81
+Villa Madero		MX	455	18.41	-100.45	8
+Vovchynets		UA	957	48.46	26.92	46
+Vue		FR	823	47.20	-1.88	69
+Vozdvyzhivka		UA	425	47.75	36.08	46
+Velehrad		CZ	1788	49.11	17.39	118
+Vliermaalroot		BE	555	50.87	5.43	131
+Vercel-Villedieu-le-Camp		FR	1289	47.18	6.40	69
+Vernègues		FR	356	43.69	5.17	69
+Villefranche-d'Allier		FR	564	46.40	2.86	69
+Villaggio Residenziale		IT	233	45.53	9.47	62
+Västra Hagen	Vaestra Hagen	SE	1811	57.42	11.94	94
+Vlkanová		SK	1771	48.67	19.15	199
+Vaale		DE	985	54.00	9.38	41
+Vigy		FR	921	49.20	6.30	69
+Vicente Guerrero		MX	382	27.54	-109.98	149
+Velký Beranov		CZ	2042	49.41	15.67	118
+Vester-Skerninge		DK	1212	55.07	10.46	120
+Viechtwang		AT	1103	47.92	13.96	85
+Vigatto		IT	713	44.72	10.33	62
+Venecia		CO	458	4.09	-74.48	21
+Volkstedt		DE	1011	51.56	11.56	41
+Věrovany		CZ	1592	49.46	17.29	118
+Villereversure		FR	564	46.19	5.38	69
+Vādān		IR	41	35.60	52.15	24
+Voetin		RO	1853	45.44	27.15	81
+Vinco		US	196	40.41	-78.86	16
+Villevieille		FR	574	43.79	4.10	69
+Vallabrègues		FR	574	43.85	4.63	69
+Verrua Po		IT	233	45.11	9.18	62
+Vânători		RO	733	47.23	27.53	81
+Valea Borcutului		RO	1733	47.37	24.65	81
+Vignot		FR	921	48.77	5.61	69
+Vānlūjeq		IR	228	38.45	45.53	24
+Veltruby		CZ	1818	50.07	15.18	118
+Valdetorres		ES	1326	38.92	-6.07	42
+Villedômer		FR	1364	47.55	0.89	69
+Villa		IT	233	45.72	10.28	62
+Venustiano Carranza		MX	495	16.90	-93.00	8
+Velturno		IT	1476	46.67	11.60	62
+Vallonga		IT	969	45.27	12.08	62
+Vò		IT	969	45.33	11.64	62
+Vitis		AT	2045	48.76	15.18	85
+Vardaman		US	1315	33.88	-89.18	53
+Vezza d'Oglio		IT	233	46.24	10.40	62
+Valence-d'Albigeois		FR	574	44.02	2.40	69
+Vilkhuvatka		UA	229	50.19	37.52	46
+Ville-sous-la-Ferté		FR	921	48.12	4.79	69
+Væggerløse	Vaeggerlose	DK	2004	54.71	11.93	120
+Velyka Buda		UA	957	48.15	26.10	46
+Vladimirovo		MK	2709	41.71	22.79	195
+Vijlen		NL	1467	50.79	5.97	142
+Viersel		BE	555	51.19	4.65	131
+Valmondois		FR	140	49.10	2.19	69
+Villa Caldari		IT	1486	42.30	14.36	62
+Vărăști		RO	2482	44.21	26.97	81
+Valle San Bartolomeo		IT	366	44.95	8.64	62
+Vilovatovo		RU	943	56.17	46.60	9
+Villeréal		FR	954	44.64	0.74	69
+Vernoil-le-Fourrier		FR	823	47.39	0.08	69
+Villers-Pol		FR	1019	50.28	3.61	69
+Vinalhaven		US	1847	44.05	-68.83	16
+Villers-Poterie		BE	1149	50.35	4.55	131
+Villenbach		DE	211	48.51	10.61	41
+Võhma		EE	2615	58.63	25.55	208
+Vianne		FR	954	44.20	0.32	69
+Vălcani		RO	991	46.00	20.40	81
+Villa Hidalgo (El Cubo)		MX	455	18.16	-100.31	8
+Vega del Sol		MX	978	17.81	-96.22	8
+Velykokomarivka		UA	344	47.09	29.65	46
+Valros		FR	574	43.42	3.37	69
+Valea Părului		RO	1570	45.36	26.78	81
+Valea Arinilor		RO	1393	46.50	26.51	81
+Vadu Roșca		RO	1853	45.64	27.46	81
+Vorbasse		DK	1212	55.63	9.08	120
+Vicomoscano		IT	233	44.97	10.45	62
+Vatutine		UA	229	49.78	35.97	46
+Villiers-le-Morhier		FR	1364	48.62	1.56	69
+Villa Vicentina		IT	1129	45.81	13.39	62
+Valstrona		IT	366	45.91	8.34	62
+Vayrac		FR	574	44.95	1.70	69
+Verhulivka		UA	708	48.40	38.49	46
+Vári		GR	1968	37.40	24.95	162
+Vilallonga dels Monts		FR	574	42.53	2.90	69
+Vraneštica		MK	2330	41.44	21.03	195
+Velká Dobrá		CZ	1818	50.11	14.07	118
+Vidovci		HR	2629	45.33	17.71	163
+Villette-de-Vienne		FR	564	45.59	4.92	69
+Valmeyer		US	112	38.31	-90.28	53
+Villa Escolar		AR	1074	-26.62	-58.67	70
+Vladimirovka		UA	800	45.15	33.58	185
+Volduchy		CZ	1190	49.78	13.62	118
+Vestmanna		FO	2728	62.15	-7.17	327
+Velva		US	1492	48.06	-100.93	53
+Venustiano Carranza		MX	570	24.47	-104.63	123
+Valea Merilor		RO	1889	44.47	24.66	81
+Vaulnaveys-le-Bas		FR	564	45.10	5.83	69
+Vegas de la Soledad y Soledad Dos		MX	662	20.94	-97.83	8
+Vestiaria		PT	1432	39.55	-9.00	190
+Vrubivskyi		UA	708	48.44	39.11	46
+Vermenton		FR	1289	47.66	3.74	69
+Vrbovsko		HR	1549	45.37	15.08	163
+Valduggia		IT	366	45.73	8.33	62
+Villamañán		ES	867	42.32	-5.58	42
+Valdecaballeros		ES	1326	39.24	-5.19	42
+Vinneuf		FR	1289	48.35	3.14	69
+Villa San Giovanni in Tuscia		IT	129	42.28	12.05	62
+Vienna Bend		US	752	31.73	-93.04	53
+Villaudric		FR	574	43.83	1.43	69
+Vouzon		FR	1364	47.65	2.06	69
+Verkhnii Bystryi		UA	1288	48.63	23.52	46
+Valdottavo		IT	748	43.94	10.48	62
+Vynohrad		UA	940	49.24	30.55	46
+Verseg		HU	1800	47.72	19.55	83
+Verbove		UA	425	47.43	35.99	46
+Vuhliar		UA	348	48.02	38.06	46
+Vilkhivka		UA	229	49.99	36.51	46
+Voisenon		FR	140	48.57	2.66	69
+Verșeni		RO	733	47.11	26.64	81
+Vezzano		IT	1476	46.08	11.00	62
+Vanand		AM	2082	40.10	43.82	122
+Veselé		SK	1897	48.55	17.73	199
+Vicente Herrera		MX	662	20.58	-97.35	8
+Volargne		IT	969	45.54	10.82	62
+Villa Santa Maria		IT	1486	41.95	14.35	62
+Vasyliv		UA	957	48.61	25.84	46
+Veneza		CV	2991	15.19	-23.60	251
+Venasca		IT	366	44.56	7.40	62
+Victoria		US	711	38.85	-99.15	53
+Vladislav		CZ	2042	49.21	15.99	118
+Velyka Luka		UA	1059	49.45	25.59	46
+Vishow		BY	768	53.98	29.99	82
+Vemb		DK	900	56.34	8.34	120
+Varengeville-sur-Mer		FR	1198	49.90	0.99	69
+Vilenka		RU	549	54.27	38.92	9
+Vigeois		FR	954	45.38	1.52	69
+Vauxhall		CA	243	50.07	-112.12	108
+Varrains		FR	823	47.22	-0.06	69
+Vasylivka		UA	344	45.52	29.16	46
+Vrănești		RO	1367	44.85	25.01	81
+Velká Losenice		CZ	2042	49.58	15.84	118
+Villiers-sur-Loir		FR	1364	47.81	1.00	69
+Vierpolders		NL	358	51.88	4.18	142
+Vrani		RO	1718	45.04	21.49	81
+Villepinte		FR	574	43.28	2.09	69
+Villa Unión		MX	662	18.85	-96.98	8
+Velyka Balka		UA	344	46.56	30.61	46
+Vetas		CO	510	7.31	-72.87	21
+Velešovice		CZ	698	49.18	16.85	118
+Vistarino		IT	233	45.21	9.31	62
+Viuz-la-Chiésaz		FR	564	45.81	6.07	69
+Villers-en-Cauchies		FR	1019	50.23	3.40	69
+Verdun-sur-le-Doubs		FR	1289	46.90	5.02	69
+Valliquerville		FR	1198	49.61	0.69	69
+Villa		IT	366	44.75	7.90	62
+Voievodeasa		RO	1691	47.80	25.75	81
+Vicq		FR	1019	50.41	3.60	69
+Vesela Dolyna		UA	344	46.23	29.32	46
+Völkershausen	Voelkershausen	DE	1089	50.80	10.05	41
+Villa Minozzo		IT	713	44.36	10.47	62
+Verbovets		UA	1288	48.17	22.90	46
+Vladslo		BE	555	51.05	2.92	131
+Verkhniy Yasenov		UA	1022	48.16	24.95	46
+Varen		CH	2275	46.32	7.61	204
+Vicente Guerrero		MX	662	17.50	-94.72	8
+Virós		GR	2191	39.58	19.88	162
+Vermilion Bay		CA	102	49.86	-93.39	154
+Valle de Santa Ana		ES	1326	38.37	-6.79	42
+Verkhniy Bekhtemir		RU	477	52.77	85.91	171
+Vāleshābād		IR	1006	36.86	54.63	24
+Villa Sara		UY	2407	-33.25	-54.42	112
+Vila Seca		PT	1175	41.50	-8.69	190
+Vesela Hora		UA	708	48.71	39.26	46
+Valence-sur-Baïse		FR	574	43.88	0.38	69
+Viișoara		RO	1845	44.88	25.43	81
+Veselyi Podil		UA	911	49.60	33.26	46
+Villisca		US	1105	40.93	-94.98	53
+Venturada		ES	88	40.80	-3.62	42
+Veliko Trgovišće		HR	3110	46.00	15.85	163
+Villa Cuauhtémoc		MX	179	19.78	-98.10	8
+Vikarbyn		SE	2159	60.92	15.02	94
+Vanáton		GR	2191	37.79	20.85	162
+Vojkovice		CZ	698	49.05	16.61	118
+Vidnava		CZ	1592	50.37	17.19	118
+Vignoc		FR	1051	48.25	-1.78	69
+Virgen		AT	1407	47.00	12.46	85
+Vyshniv		UA	1096	51.20	24.03	46
+Vynohradne		UA	344	47.22	31.10	46
+Valgatara		IT	969	45.53	10.91	62
+Villeneuve-sur-Bellot		FR	140	48.86	3.34	69
+Vinderhoute		BE	555	51.09	3.64	131
+Vápenná		CZ	1592	50.28	17.10	118
+Vion		FR	823	47.82	-0.24	69
+Villecroze		FR	356	43.58	6.28	69
+Vânători		RO	1253	46.62	21.67	81
+Villa Las Pirquitas		AR	1295	-28.28	-65.73	245
+Velké Albrechtice		CZ	908	49.75	18.04	118
+Vance		BE	1149	49.67	5.67	131
+Valley Mills		US	130	31.66	-97.47	53
+Villabrágima		ES	867	41.82	-5.12	42
+Voșlăbeni		RO	2231	46.65	25.63	81
+Vyzyrka		UA	344	46.69	31.00	46
+Von Ormy		US	130	29.29	-98.64	53
+Villegouge		FR	954	44.97	-0.31	69
+Vinež		HR	2015	45.10	14.11	163
+Vernashen		AM	2940	39.79	45.36	122
+Valle de Riscó		PA	2596	9.23	-82.43	207
+Viișoara		RO	1393	46.28	26.66	81
+Villafranca		IT	511	44.03	8.11	62
+Verrone		IT	366	45.51	8.12	62
+Verges		ES	181	42.06	3.05	42
+Vélines		FR	954	44.86	0.11	69
+Villada		ES	867	42.25	-4.97	42
+Vatouo		CI	1015	7.08	-8.11	25
+Vânători		RO	733	47.36	26.76	81
+Velikopetrovka		RU	269	53.25	60.49	97
+Vieille-Église		FR	1019	50.93	2.08	69
+Valsad INA		IN	45	20.62	72.97	6
+Vila Verde dos Francos		PT	571	39.15	-9.12	190
+Valea Șoșii		RO	1393	46.46	26.55	81
+Villa Tulumba		AR	142	-30.40	-64.12	70
+Vitteaux		FR	1289	47.40	4.54	69
+Vacquiers		FR	574	43.78	1.48	69
+Vendrennes		FR	823	46.83	-1.12	69
+Voskehat		AM	2608	40.28	44.28	122
+Villeneuve-d'Olmes		FR	574	42.91	1.82	69
+Við Sjógv	Vid Sjogv	FO	3339	62.12	-6.75	327
+Voghiera		IT	713	44.76	11.75	62
+Verkhniye Kayrakty		KZ	587	48.68	73.28	75
+Villardompardo		ES	438	37.84	-4.00	42
+Vieille-Brioude		FR	564	45.26	3.40	69
+Viadana		IT	233	45.37	10.34	62
+Valley Falls		US	711	39.34	-95.46	53
+Vernon		US	31	43.08	-75.54	16
+Vierlanden		ZA	60	-33.81	18.66	14
+Vertheuil		FR	954	45.25	-0.83	69
+Valea Mare		RO	2043	45.76	26.01	81
+Vratišinec		HR	2682	46.48	16.46	163
+Vidais		PT	1432	39.37	-9.05	190
+Villiers-le-Bâcle		FR	140	48.73	2.12	69
+Villeneuve-la-Rivière		FR	574	42.69	2.80	69
+Villalpardo		ES	1238	39.47	-1.63	42
+Vähäheikkilä	Vaehaeheikkilae	FI	1121	60.43	22.26	165
+Villa Morelos		MX	993	24.93	-111.63	150
+Vogau		AT	864	46.73	15.61	85
+Vapleu		CI	1015	6.83	-8.27	25
+Ventoquipa		MX	972	20.03	-98.34	8
+Vineuil		FR	1364	46.90	1.64	69
+Vallio Terme		IT	233	45.61	10.40	62
+Velaines		BE	1149	50.67	3.49	131
+Val di Cava		IT	748	43.64	10.65	62
+Vander		US	341	35.03	-78.79	16
+Vénéjan		FR	574	44.20	4.66	69
+Våler		NO	2359	60.67	11.83	127
+Vailoatai		AS	2911	-14.35	-170.78	330
+Vyshchyi Bulatets		UA	911	50.03	32.90	46
+Villa Elisa		DO	2625	19.69	-71.27	66
+Valli		IT	969	45.22	12.19	62
+Van Meter		US	1105	41.53	-93.95	53
+Vaugrigneuse		FR	140	48.60	2.12	69
+Villasabariego		ES	867	42.53	-5.41	42
+Viļaka		LV	3021	57.18	27.67	155
+Vardanashen		AM	2082	40.05	44.19	122
+Višňové		CZ	698	48.98	16.15	118
+Viborillas		MX	194	20.61	-100.19	8
+Vitove		UA	940	49.11	32.75	46
+Vizslás		HU	2276	48.05	19.82	83
+Velykyi Trostianets		UA	911	49.50	34.54	46
+Velika Ostrna		HR	2346	45.79	16.28	163
+Vacqueyras		FR	356	44.14	4.98	69
+Valdemārpils		LV	2882	57.37	22.59	155
+Vandiver		US	1100	33.47	-86.51	53
+Vyshnivchyk		UA	1059	49.23	25.37	46
+Verchnia Rozhanka		UA	320	48.78	23.52	46
+Vaulx-Vraucourt		FR	1019	50.15	2.91	69
+Vareiá		GR	2371	39.08	26.58	162
+Vintířov		CZ	2112	50.23	12.72	118
+Vecoux		FR	921	47.98	6.64	69
+Villeneuve-les-Sablons		FR	1019	49.24	2.08	69
+Valea Izvoarelor		RO	1107	46.44	24.38	81
+Villamanín		ES	867	42.94	-5.66	42
+Villiers-Saint-Georges		FR	140	48.65	3.41	69
+Vădurele		RO	1575	46.73	26.57	81
+Villanova Tulo		IT	1333	39.78	9.21	62
+Verkhorechye		UA	800	44.70	33.99	185
+Velké Svatoňovice		CZ	1643	50.53	16.03	118
+Villagordo del Júcar		ES	1238	39.30	-2.07	42
+Varmahang		IR	776	34.80	46.89	24
+Valle de Vázquez		MX	797	18.53	-99.07	8
+Viile Tecii		RO	1733	46.93	24.48	81
+Vilshany		UA	1288	48.34	23.61	46
+Vasselay		FR	1364	47.16	2.39	69
+Velyki Budyshcha		UA	911	49.86	34.58	46
+Villa Soriano		UY	2142	-33.40	-58.32	112
+Valverde de Mérida		ES	1326	38.91	-6.22	42
+Virtasalmi		FI	2026	62.13	27.46	165
+Vestbygd		NO	1504	58.10	6.59	127
+Valea Popii		RO	1367	45.09	25.02	81
+Villeneuve-la-Comptal		FR	574	43.29	1.92	69
+Vilanova de Bellpuig		ES	181	41.61	0.96	42
+Vaiges		FR	823	48.04	-0.48	69
+Valle de Juárez		MX	284	25.64	-100.16	123
+Valea Dulce		RO	1214	45.11	26.21	81
+Villandry		FR	1364	47.34	0.51	69
+Villevocance		FR	564	45.22	4.59	69
+Vaudelnay		FR	823	47.14	-0.20	69
+Viano		IT	713	44.55	10.62	62
+Villa di Chiavenna		IT	233	46.33	9.48	62
+Vicq-sur-Breuilh		FR	954	45.65	1.38	69
+Vampolieri l		IT	463	37.57	15.15	62
+Vlierden		NL	1028	51.45	5.76	142
+Verkhnyaya Sysert’	Verkhnyaya Sysert'	RU	214	56.44	60.76	97
+Vozokany		SK	1674	48.57	17.99	199
+Vukatanë		AL	1615	42.03	19.55	202
+Vielmur-sur-Agout		FR	574	43.62	2.10	69
+Vârciorova		RO	1718	45.33	22.35	81
+Villagonzalo-Pedernales		ES	867	42.30	-3.74	42
+Viverone		IT	366	45.43	8.05	62
+Velyki Budyshcha		UA	911	50.46	34.15	46
+Voznesenske		UA	616	47.62	31.53	46
+Villafufre		ES	1234	43.27	-3.89	42
+Villasalto		IT	1333	39.49	9.39	62
+Villamagna		IT	1486	42.33	14.24	62
+Viking		CA	243	53.10	-111.78	108
+Ville-sous-Anjou		FR	564	45.37	4.85	69
+Vigny		FR	140	49.08	1.93	69
+Vazzano		IT	1209	38.63	16.25	62
+Vaux-en-Bugey		FR	564	45.93	5.35	69
+Vicente Guerrero (San Javier)		MX	972	19.95	-98.90	8
+Vamvakoú		GR	1341	39.34	22.42	162
+Vaccheria		IT	366	44.73	8.04	62
+Vrbovec		CZ	698	48.80	16.10	118
+Villanueva de Duero		ES	867	41.52	-4.87	42
+Ver-sur-Launette		FR	1019	49.10	2.68	69
+Verzenay		FR	921	49.16	4.15	69
+Valteró		GR	841	41.18	23.32	162
+Vanyarc		HU	2276	47.83	19.45	83
+Villanova del Battista		IT	343	41.12	15.16	62
+Villassio		IT	233	45.86	9.84	62
+Verkhniy Fiagdon		RU	856	42.83	44.31	9
+Valle de Ángeles		HN	1437	14.50	-87.64	143
+Vigliatore 2		IT	463	38.12	15.13	62
+Vulcăneasa		RO	1853	45.77	26.91	81
+Valderrueda		ES	867	42.82	-4.95	42
+Villes-sur-Auzon		FR	356	44.06	5.23	69
+Veymandoo		MV	3280	2.19	73.10	261
+Vydropuzhsk		RU	676	57.36	34.84	9
+Vojnić		HR	2163	45.32	15.70	163
+Virle Piemonte		IT	366	44.86	7.57	62
+Villefranche-d'Albigeois		FR	574	43.90	2.33	69
+Vallejo (Porvenir Vallejo)		MX	383	25.88	-109.07	150
+Venustiano Carranza (Peña Blanca)		MX	662	17.64	-94.75	8
+Veinte de Noviembre (Santa Lucía)		MX	415	25.79	-103.15	123
+Vâlcele		RO	1889	44.28	24.54	81
+Vermand		FR	1019	49.88	3.15	69
+Vernante		IT	366	44.24	7.53	62
+Valthe		NL	1829	52.85	6.89	142
+Valdeflores		MX	978	16.77	-96.82	8
+Villaz-Saint-Pierre		CH	2210	46.72	6.96	204
+Vetagrande		MX	1249	22.83	-102.56	8
+Valleraugue		FR	574	44.08	3.64	69
+Varnița		RO	1214	44.81	25.95	81
+Venarotta		IT	1655	42.88	13.49	62
+Vellereille-les-Brayeux		BE	1149	50.38	4.15	131
+Villa Lempa		IT	1486	42.79	13.64	62
+Valdevimbre		ES	867	42.42	-5.62	42
+Villa Hidalgo		MX	495	15.11	-92.37	8
+Vilovo		RS	1098	45.25	20.16	111
+Vergano-Villa		IT	233	45.79	9.37	62
+Verceia		IT	233	46.20	9.45	62
+Valeryanivka		UA	348	47.64	37.38	46
+Vielle-Saint-Girons		FR	954	43.95	-1.30	69
+Vorobyovo		UA	800	45.33	33.25	185
+Voroux-lez-Liers		BE	1149	50.69	5.55	131
+Villey-Saint-Étienne		FR	921	48.73	5.98	69
+Vālia		IN	45	21.57	73.16	6
+Verneřice		CZ	1648	50.66	14.30	118
+Vorwerk		DE	572	53.19	9.15	41
+Villeneuve-lès-Bouloc		FR	574	43.77	1.43	69
+Vidalengo		IT	233	45.52	9.64	62
+Vraná		GR	450	38.12	23.95	162
+Vahagni		AM	1739	40.91	44.61	122
+Vitigliano		IT	845	40.04	18.41	62
+Villaganzerla		IT	969	45.44	11.62	62
+Vigonzone		IT	233	45.27	9.31	62
+Villanueva de Valdegovía		ES	782	42.85	-3.10	42
+Volodymyrivka		UA	1085	48.29	33.44	46
+Vimory		FR	1364	47.95	2.69	69
+Van Lear		US	482	37.77	-82.76	16
+Villarino de los Aires		ES	867	41.27	-6.47	42
+Villebois		FR	564	45.85	5.43	69
+Vășad		RO	1204	47.52	22.26	81
+Villefagnan		FR	954	46.01	0.08	69
+Vrbice		CZ	698	48.92	16.90	118
+Vert-en-Drouais		FR	1364	48.76	1.29	69
+Villa Ocampo		MX	570	26.44	-105.51	123
+Vernioz		FR	564	45.43	4.88	69
+Veliko Trojstvo		HR	2444	45.94	16.93	163
+Verin Ptghni		AM	2038	40.24	44.57	122
+Veľké Orvište		SK	1897	48.62	17.79	199
+Vladyslavivka		UA	800	45.47	34.59	185
+Vairé		FR	823	46.60	-1.76	69
+Vorţa		RO	1825	46.02	22.68	81
+Vinsobres		FR	564	44.33	5.06	69
+Verzy		FR	921	49.15	4.16	69
+Văleni-Podgoria		RO	1367	44.86	24.99	81
+Villachiara		IT	233	45.35	9.93	62
+Viennay		FR	954	46.69	-0.24	69
+Vaquerías		MX	217	21.77	-101.65	8
+Valje		SE	753	56.06	14.54	94
+Vlăsceni		RO	1845	44.59	25.60	81
+Villanueva del Campo		ES	867	41.98	-5.41	42
+Villa Roulet		AR	859	-26.44	-54.64	70
+Vranjic		HR	1330	43.53	16.47	163
+Vardablur		AM	1739	40.97	44.51	122
+Vendegies-sur-Écaillon		FR	1019	50.26	3.51	69
+Veracruz		MX	495	16.40	-92.00	8
+Vâlcelele de Sus		RO	1889	44.28	24.56	81
+Velyki Heyivtsi		UA	1288	48.51	22.33	46
+Vega Alta		CU	992	22.55	-79.82	68
+Všemina		CZ	1788	49.28	17.88	118
+Vădurele		RO	1575	46.93	26.25	81
+Vysha		RU	833	53.85	42.38	9
+Vougy		FR	564	46.07	6.47	69
+Vilajuïga		ES	181	42.33	3.09	42
+Verdú		ES	181	41.61	1.14	42
+Vische		IT	366	45.34	7.94	62
+Vas’kovo	Vas'kovo	RU	774	64.41	40.46	9
+Volxheim		DE	1070	49.82	7.93	41
+Valea Părului		RO	2181	43.92	25.47	81
+Velda Village Hills		US	608	38.69	-90.29	53
+Veliki Grđevac	Veliki Grgevac	HR	2444	45.75	17.05	163
+Valemount		CA	452	52.83	-119.25	164
+Vlkoš		CZ	698	48.99	17.16	118
+Vorbach		DE	211	49.82	11.74	41
+Villenouvelle		FR	574	43.44	1.66	69
+Villa San Filippo		IT	1655	43.26	13.59	62
+Venhorst		NL	1028	51.61	5.74	142
+Vacchereccia		IT	748	43.56	11.50	62
+Vinnytske		UA	800	44.98	33.74	185
+Veseuș		RO	1881	46.27	24.14	81
+Velyka Bakta		UA	1288	48.16	22.66	46
+Veracruz		HN	1883	14.92	-88.78	143
+Veltheim		DE	572	52.22	10.68	41
+Virieu-le-Grand		FR	564	45.85	5.65	69
+Villebret		FR	564	46.27	2.64	69
+Vaida-Cămăraș		RO	894	46.83	23.95	81
+Voznesenka Persha		UA	344	46.13	29.48	46
+Vynohradne		UA	800	45.29	35.84	185
+Villavieja de Yeltes		ES	867	40.88	-6.47	42
+Villaggio Montegrappa		IT	969	45.55	11.61	62
+Villa Carmen		PA	1750	8.80	-79.87	207
+Viktoriia		UA	911	50.24	32.28	46
+Villabruna-Umin		IT	969	46.06	11.93	62
+Vierșani		RO	1781	44.88	23.53	81
+Veliki Gaj		RS	1098	45.29	21.17	111
+Vasil’sursk	Vasil'sursk	RU	254	56.13	46.02	9
+Verbivka		UA	1022	48.90	24.26	46
+Vigo di Fassa		IT	1476	46.42	11.67	62
+Villadangos del Páramo		ES	867	42.52	-5.77	42
+Villetelle		FR	574	43.73	4.14	69
+Venasque		FR	356	44.00	5.15	69
+Vinninga		SE	492	58.45	13.27	94
+Volodymyrivka		UA	425	46.66	35.16	46
+Vinni		EE	2687	59.30	26.43	208
+Varvásaina		GR	1257	37.67	21.50	162
+Vytylivka		UA	957	48.40	25.80	46
+Vurste		BE	555	50.94	3.68	131
+Vimbodí		ES	181	41.40	1.05	42
+Villargondran		FR	564	45.26	6.38	69
+Vaccarizzo Albanese		IT	1209	39.59	16.43	62
+Valea Cucului		RO	1214	45.07	26.23	81
+Vorontsovka		RU	351	46.65	38.08	9
+Vysoke		UA	1858	46.92	33.10	46
+Voinykha		UA	911	49.96	33.07	46
+Vilémov		CZ	2042	49.82	15.54	118
+Vogar		IS	2551	63.98	-22.38	254
+Verșești		RO	1393	46.45	26.70	81
+Vaux-et-Borset		BE	1149	50.61	5.23	131
+Villar de Olalla		ES	1238	40.01	-2.20	42
+Viile		RO	840	44.16	27.76	81
+Virieu		FR	564	45.48	5.48	69
+Volpedo		IT	366	44.89	8.99	62
+Villatuerta		ES	1119	42.66	-1.99	42
+Veruno		IT	366	45.69	8.53	62
+Villeneuve		FR	564	46.02	4.84	69
+Vintileanca		RO	1570	44.98	26.58	81
+Vinuesa		ES	867	41.91	-2.76	42
+Veinte de Noviembre		MX	767	17.85	-92.59	8
+Velázquez		UY	2394	-34.04	-54.28	112
+Viciomaggio		IT	748	43.43	11.77	62
+Vieille-Toulouse		FR	574	43.52	1.44	69
+Vokhaïkó		GR	1994	37.95	22.79	162
+Villa Tejúpam de la Unión		MX	978	17.66	-97.47	8
+Villaquejida		ES	867	42.15	-5.60	42
+Villammare		IT	343	40.08	15.59	62
+Vista Hermosa		MX	662	17.92	-95.06	8
+Vieru		RO	1987	43.89	25.81	81
+Velykosillya		UA	957	48.16	26.30	46
+Vendœuvres	Vendoeuvres	FR	1364	46.80	1.35	69
+Valea Bolvașnița		RO	1718	44.95	22.39	81
+Všeruby		CZ	1190	49.84	13.23	118
+Vikeså		NO	1320	58.64	6.09	127
+Vaida		EE	716	59.29	24.98	208
+Vlăduleni		RO	1781	44.89	23.24	81
+Varzeqān		IR	228	37.67	47.40	24
+Vado de San Pedro		MX	805	21.95	-105.18	150
+Vvedenka		UA	344	46.17	29.53	46
+Vilémov		CZ	2042	49.54	15.38	118
+Vega del Rosario		MX	495	15.52	-92.31	8
+Varbó		HU	1310	48.16	20.62	83
+Villagarcía de la Torre		ES	1326	38.30	-6.08	42
+Villa Victoria		MX	410	18.76	-103.37	8
+Viișoara		RO	1853	46.05	27.10	81
+Valea Mare		RO	1781	45.11	23.08	81
+Valea Ierii		RO	894	46.65	23.35	81
+Verscio		CH	1892	46.18	8.73	204
+Velaines		FR	921	48.70	5.30	69
+Vintere		RO	1204	46.77	22.15	81
+Vilémov		CZ	1648	50.99	14.34	118
+Villemolaque		FR	574	42.59	2.84	69
+Vaumoise		FR	1019	49.24	2.98	69
+Veprinac		HR	1549	45.34	14.28	163
+Vizurești		RO	1845	44.64	25.81	81
+Vălenii Șomcutei		RO	1544	47.47	23.45	81
+Vorderthal		CH	2659	47.12	8.90	204
+Vals Platz		CH	2258	46.62	9.18	204
+Viladrau		ES	181	41.85	2.39	42
+Varennes-Saint-Sauveur		FR	1289	46.48	5.24	69
+Villanova		IT	1129	46.13	12.97	62
+Vigano San Martino		IT	233	45.73	9.90	62
+Velyki Prokhody		UA	229	50.20	36.33	46
+Villanova Canavese		IT	366	45.24	7.55	62
+Vyzhenka		UA	957	48.21	25.18	46
+Vineland		US	689	46.16	-93.76	53
+Villanova		IT	713	45.03	10.00	62
+Vyshnivka		UA	800	45.96	33.95	185
+Villa Santa Lucia		IT	129	41.51	13.77	62
+Villarramiel		ES	867	42.04	-4.91	42
+Voltago Agordino		IT	969	46.27	12.01	62
+Vilcabamba		PE	1795	-14.08	-72.63	20
+Vilavila		PE	1003	-15.19	-70.66	20
+Viljevo		HR	1759	45.75	18.06	163
+Villoruela		ES	867	41.01	-5.39	42
+Valle Agricola		IT	343	41.42	14.26	62
+Villa de Guadalupe		MX	422	23.37	-100.76	8
+Valstagna		IT	969	45.85	11.67	62
+Vinica		HR	2240	46.34	16.15	163
+Val Masino		IT	233	46.22	9.64	62
+Villamontán de la Valduerna		ES	867	42.31	-6.00	42
+Villanueva de Perales		ES	88	40.35	-4.10	42
+Voćin		HR	2716	45.62	17.55	163
+Villalvernia		IT	366	44.81	8.86	62
+Văliug		RO	1718	45.23	22.03	81
+Vega de Pas		ES	1234	43.16	-3.78	42
+Verucchio		IT	713	43.98	12.42	62
+Villarquemado		ES	437	40.52	-1.26	42
+Villagarcía del Llano		ES	1238	39.32	-1.83	42
+Villavallelonga		IT	1486	41.87	13.62	62
+Vadu Săpat		RO	1214	45.04	26.39	81
+Villazala		ES	867	42.36	-5.86	42
+Valli del Pasubio		IT	969	45.74	11.26	62
+Vordernberg		AT	864	47.49	14.99	85
+Viškovci		HR	1759	45.34	18.46	163
+Vladislavci		HR	1759	45.46	18.57	163
+Vignone		IT	366	45.96	8.56	62
+Villaviciosa		PH	929	17.44	120.63	44
+Villaperuccio		IT	1333	39.11	8.67	62
+Villa Latina		IT	129	41.62	13.84	62
+Venaus		IT	366	45.16	7.01	62
+Vibonati		IT	343	40.10	15.58	62
+Veržej		SI	3421	46.58	16.16	224
+Vaprio D'Agogna		IT	366	45.60	8.55	62
+Vega		US	130	35.24	-102.43	53
+Vauda Canavese Superiore		IT	366	45.28	7.62	62
+Vittorito		IT	1486	42.13	13.82	62
+Vrbnik		HR	1549	45.08	14.67	163
+Vilamalla		ES	181	42.22	2.97	42
+Vaglia		IT	748	43.91	11.28	62
+Veladero		PA	1703	8.23	-81.65	207
+Vynohradove		UA	800	45.39	33.65	185
+Verano - Voeran		IT	1476	46.60	11.23	62
+Villabuena del Puente		ES	867	41.38	-5.41	42
+Velika Polana		SI	3428	46.57	16.35	224
+Vattaro		IT	1476	45.99	11.22	62
+Villalbilla de Burgos		ES	867	42.35	-3.78	42
+Villamejil		ES	867	42.56	-6.03	42
+Vrginmost		HR	2381	45.35	15.87	163
+Vitanje		SI	3429	46.38	15.30	224
+Virginia City		US	469	39.31	-119.65	38
+Veţca		RO	1107	46.35	24.78	81
+Vega de Infanzones		ES	867	42.48	-5.53	42
+Villares de Órbigo		ES	867	42.47	-5.91	42
+Vilabertran		ES	181	42.28	2.98	42
+Valdemanco		ES	88	40.87	-3.66	42
+Van Buren		US	608	37.00	-91.01	53
+Villa-Agnedo		IT	1476	46.05	11.53	62
+Villarta		ES	1238	39.45	-1.65	42
+Velika Pisanica		HR	2444	45.80	17.07	163
+Vatican City		VA	38	41.90	12.45	383
+Villanueva de los Castillejos		ES	438	37.50	-7.29	42
+Vallelado		ES	867	41.40	-4.43	42
+Visone		IT	366	44.66	8.50	62
+Văleni		RO	1575	47.03	26.69	81
+Valgioie		IT	366	45.06	7.35	62
+Vescovado		IT	748	43.17	11.39	62
+Villanueva de Bogas		ES	1238	39.72	-3.66	42
+Viadanica		IT	233	45.68	9.96	62
+Villareggia		IT	366	45.31	7.98	62
+Vama Buzăului		RO	983	45.60	25.99	81
+Villar Pellice		IT	366	44.81	7.16	62
+Vico nel Lazio		IT	129	41.78	13.34	62
+Valencia del Mombuey		ES	1326	38.24	-7.12	42
+Vransko		SI	3437	46.24	14.95	224
+Vega de Valcarce		ES	867	42.66	-6.94	42
+Villaumbrales		ES	867	42.09	-4.61	42
+Visso		IT	1655	42.93	13.08	62
+Villar del Buey		ES	867	41.33	-6.19	42
+Valdeavero		ES	88	40.63	-3.33	42
+Vicolungo		IT	366	45.48	8.46	62
+Valenzuela de Calatrava		ES	1238	38.85	-3.77	42
+Verla		IT	1476	46.16	11.15	62
+Västanfjärd	Vaestanfjaerd	FI	1121	60.05	22.68	165
+Vandoies di Sotto		IT	1476	46.82	11.72	62
+Villagómez		CO	458	5.27	-74.20	21
+Vallebona		IT	511	43.81	7.67	62
+Víznar		ES	438	37.23	-3.55	42
+Valdemaqueda		ES	88	40.51	-4.30	42
+Valdeobispo		ES	1326	40.08	-6.25	42
+Villandro		IT	1476	46.63	11.54	62
+Vilademuls		ES	181	42.14	2.89	42
+Vilabella		ES	181	41.25	1.33	42
+Villa		IT	233	46.33	9.48	62
+Villapalacios		ES	1238	38.58	-2.63	42
+Valverde de Llerena		ES	1326	38.22	-5.82	42
+Vidovec		HR	2240	46.28	16.24	163
+Valva		IT	343	40.74	15.27	62
+Vailoa		WS	3389	-13.76	-172.31	289
+Viștea de Jos		RO	983	45.80	24.72	81
+Visco		IT	1129	45.89	13.35	62
+Vuka		HR	1759	45.43	18.50	163
+Varenna		IT	233	46.01	9.28	62
+Vichten		LU	3385	49.80	6.00	271
+Villanueva de las Torres		ES	438	37.56	-3.09	42
+Velo		IT	969	45.79	11.37	62
+Vallo Torinese		IT	366	45.22	7.50	62
+Villar del Pedroso		ES	1326	39.71	-5.20	42
+Válor		ES	438	37.00	-3.08	42
+Villa-Borgo		IT	366	44.70	7.93	62
+Vilviestre del Pinar		ES	867	41.95	-3.08	42
+Vulturu		RO	840	44.65	28.27	81
+Vrýses		GR	1391	35.38	24.20	162
+Villarejo de Fuentes		ES	1238	39.79	-2.70	42
+Vischongo		PE	1376	-13.59	-74.00	20
+Villalobón		ES	867	42.03	-4.50	42
+Villagrande		IT	1486	42.30	13.30	62
+Villamaina		IT	343	40.97	15.09	62
+Valdealgorfa		ES	437	40.99	-0.03	42
+Vilque		PE	1003	-15.77	-70.26	20
+Villamuelas		ES	1238	39.82	-3.73	42
+Velike Lašče		SI	3445	45.83	14.64	224
+Villamarzana		IT	969	45.01	11.69	62
+Villamiel de Toledo		ES	1238	39.96	-4.13	42
+Valdeverdeja		ES	1238	39.80	-5.25	42
+Villargordo del Cabriel		ES	376	39.53	-1.43	42
+Vrlika		HR	1330	43.91	16.40	163
+Vercana		IT	233	46.16	9.34	62
+Valmacca		IT	366	45.10	8.58	62
+Villanova d'Ardenghi		IT	233	45.17	9.04	62
+Valtopina		IT	1478	43.06	12.75	62
+Vachi		RU	500	42.07	47.21	9
+Varisella		IT	366	45.21	7.48	62
+Valencia de las Torres		ES	1326	38.41	-6.00	42
+Varmo		IT	1129	45.89	12.99	62
+Valverde de la Vera		ES	1326	40.12	-5.50	42
+Villagatón		ES	867	42.63	-6.16	42
+Velika Ludina		HR	2381	45.61	16.59	163
+Vestenanova		IT	969	45.57	11.23	62
+Villafranca de Ebro		ES	437	41.57	-0.65	42
+Vezzi Portio		IT	511	44.23	8.37	62
+Vetto		IT	713	44.48	10.34	62
+Ventalló		ES	181	42.15	3.03	42
+Valoria la Buena		ES	867	41.80	-4.53	42
+Villanovaforru		IT	1333	39.63	8.87	62
+Villaluenga de la Vega		ES	867	42.52	-4.76	42
+Vinchos		PE	1376	-13.24	-74.35	20
+Villamanrique de Tajo		ES	88	40.07	-3.24	42
+Višnjan - Visignano		HR	2015	45.28	13.72	163
+Veliki Bukovec		HR	2240	46.29	16.71	163
+Veglio		IT	366	45.64	8.11	62
+Ventas de Huelma		ES	438	37.07	-3.82	42
+Villalba de la Sierra		ES	1238	40.23	-2.09	42
+Val de San Lorenzo		ES	867	42.42	-6.12	42
+Villalba del Rey		ES	1238	40.35	-2.64	42
+Villazanzo de Valderaduey		ES	867	42.54	-4.96	42
+Villetta Barrea		IT	1486	41.78	13.94	62
+Vallesaccarda		IT	343	41.06	15.25	62
+Villaobispo de Otero		ES	867	42.50	-6.06	42
+Vescovana		IT	969	45.13	11.71	62
+Vignale Monferrato		IT	366	45.01	8.40	62
+Vivaro		IT	1129	46.08	12.78	62
+Villares del Saz		ES	1238	39.84	-2.50	42
+Valdaracete		ES	88	40.21	-3.19	42
+Vodo		IT	969	46.42	12.25	62
+Vara de Rey		ES	1238	39.43	-2.29	42
+Villafáfila		ES	867	41.85	-5.62	42
+Vezdemarbán		ES	867	41.65	-5.37	42
+Villa Pesqueira		MX	382	29.12	-109.97	149
+Vighizzolo d'Este		IT	969	45.18	11.62	62
+Villamayor de Calatrava		ES	1238	38.79	-4.14	42
+Viehhofen		AT	1298	47.37	12.73	85
+Villa del Campo		ES	1326	40.14	-6.43	42
+Villa Hidalgo		MX	570	26.25	-104.91	123
+Villarroya de la Sierra		ES	437	41.46	-1.78	42
+Villalcampo		ES	867	41.52	-6.05	42
+Villamiel		ES	1326	40.19	-6.78	42
+Vilminore		IT	233	46.00	10.10	62
+Villaharta		ES	438	38.13	-4.90	42
+Villaromagnano		IT	366	44.85	8.89	62
+Villalba de Duero		ES	867	41.68	-3.74	42
+Villaverde de Medina		ES	867	41.31	-5.03	42
+Vienna		US	608	38.19	-91.95	53
+Vecpiebalga		LV	2683	57.06	25.82	155
+Villefranche		IT	2262	45.74	7.42	62
+Voulgaréli		GR	1862	39.37	21.18	162
+Videm		SI	3464	45.85	14.69	224
+Villaminaya		ES	1238	39.71	-3.87	42
+Valverde del Majano		ES	867	40.96	-4.23	42
+Vigo di Ton		IT	1476	46.27	11.09	62
+Villalago		IT	1486	41.94	13.84	62
+Vinaixa		ES	181	41.43	0.98	42
+Voltaggio		IT	366	44.62	8.84	62
+Valdeaveruelo		ES	1238	40.63	-3.31	42
+Villamantilla		ES	88	40.34	-4.13	42
+Valderrey		ES	867	42.39	-6.02	42
+Valfloriana		IT	1476	46.25	11.34	62
+Vilaplana		ES	181	41.23	1.03	42
+Villarrín de Campos		ES	867	41.80	-5.64	42
+Villanueva de la Sierra		ES	1326	40.20	-6.41	42
+Villamor de los Escuderos		ES	867	41.25	-5.57	42
+Villanueva de las Manzanas		ES	867	42.47	-5.48	42
+Vallada Agordina		IT	969	46.36	11.93	62
+Villanova Solaro		IT	366	44.73	7.57	62
+Valdelosa		ES	867	41.17	-5.78	42
+Valzemola		IT	511	44.36	8.17	62
+Valea Sării		RO	1853	45.88	26.80	81
+Villa		IT	1476	46.78	11.69	62
+Viracachá		CO	1241	5.44	-73.30	21
+Vicalvi		IT	129	41.68	13.71	62
+Volongo		IT	233	45.21	10.30	62
+Villanueva de Sigena		ES	437	41.72	-0.01	42
+Vestignè		IT	366	45.39	7.95	62
+Villalba de los Alcores		ES	867	41.86	-4.86	42
+Ventotene		IT	129	40.79	13.43	62
+Vilvestre		ES	867	41.11	-6.73	42
+Vals		AT	1407	47.05	11.53	85
+Varese Ligure		IT	511	44.38	9.59	62
+Vignola		IT	233	46.09	9.27	62
+Villafrechós		ES	867	41.89	-5.22	42
+Villardeciervos		ES	867	41.94	-6.29	42
+Vernasca		IT	713	44.80	9.83	62
+Villarejo-Periesteban		ES	1238	39.87	-2.44	42
+Vilque Chico		PE	1003	-15.21	-69.69	20
+Villagrande		IT	713	43.84	12.36	62
+Vernazza		IT	511	44.14	9.68	62
+Villastar		ES	437	40.28	-1.15	42
+Vitis		PE	1202	-12.22	-75.81	20
+Valdelacasa de Tajo		ES	1326	39.73	-5.28	42
+Valdieri		IT	366	44.28	7.40	62
+Villalfonsina		IT	1486	42.16	14.57	62
+Valbuena de Duero		ES	867	41.64	-4.29	42
+Venialbo		ES	867	41.39	-5.54	42
+Villaluenga del Rosario		ES	438	36.70	-5.39	42
+Villanuova		IT	233	45.44	9.87	62
+Varsi		IT	713	44.66	9.85	62
+Villasbuenas de Gata		ES	1326	40.18	-6.63	42
+Villar San Costanzo		IT	366	44.48	7.38	62
+Vastogirardi		IT	2061	41.77	14.26	62
+Vas		IT	969	45.94	11.94	62
+Villaconejos de Trabaque		ES	1238	40.40	-2.32	42
+Velika Trnovitica		HR	2444	45.68	16.95	163
+Villabáñez		ES	867	41.63	-4.52	42
+Viggianello		IT	1918	39.97	16.09	62
+Vigolo		IT	233	45.72	10.03	62
+Villar de Cañas		ES	1238	39.78	-2.56	42
+Villamayor de Campos		ES	867	41.90	-5.36	42
+Vegaquemada		ES	867	42.82	-5.33	42
+Villa Basilica		IT	748	43.93	10.65	62
+Villarejo del Valle		ES	867	40.29	-5.00	42
+Viù		IT	366	45.24	7.37	62
+Viarigi		IT	366	44.98	8.36	62
+Viveros		ES	1238	38.77	-2.57	42
+Voloiac		RO	1727	44.62	23.10	81
+Videm pri Ptuju		SI	3488	46.37	15.91	224
+Voltago		IT	969	46.27	12.01	62
+Villalmanzo		ES	867	42.05	-3.74	42
+Veun Sai		KH	2565	13.98	106.81	90
+Villanova del Sillaro		IT	233	45.24	9.48	62
+Villademor de la Vega		ES	867	42.27	-5.57	42
+Valea Salciei		RO	1570	45.50	26.82	81
+Vega de Tera		ES	867	42.00	-6.12	42
+Vallelonga		IT	1209	38.65	16.30	62
+Visoko		HR	2240	46.09	16.32	163
+Villa Santo Stefano		IT	129	41.52	13.31	62
+Vinebre		ES	181	41.18	0.59	42
+Valero		ES	867	40.54	-5.94	42
+Valle de Matamoros		ES	1326	38.38	-6.80	42
+Vistrorio		IT	366	45.44	7.77	62
+Viktorsberg		AT	2013	47.30	9.67	85
+Villalar de los Comuneros		ES	867	41.55	-5.14	42
+Villoldo		ES	867	42.25	-4.60	42
+Villahermosa del Río		ES	376	40.20	-0.42	42
+Valdepiélago		ES	867	42.87	-5.40	42
+Vendone		IT	511	44.08	8.07	62
+Vico Canavese		IT	366	45.49	7.78	62
+Volturara Appula		IT	845	41.50	15.05	62
+Vera de Moncayo		ES	437	41.82	-1.69	42
+Villanueva de las Cruces		ES	438	37.63	-7.02	42
+Vistabella del Maestrazgo		ES	376	40.30	-0.29	42
+Viguera		ES	1220	42.31	-2.53	42
+Vervò		IT	1476	46.31	11.12	62
+Villaseco de los Reyes		ES	867	41.16	-6.18	42
+Värska	Vaerska	EE	2756	57.96	27.64	208
+Villanueva de San Carlos		ES	1238	38.62	-3.91	42
+Villariezo		ES	867	42.27	-3.73	42
+Villagarcía de Campos		ES	867	41.78	-5.19	42
+Valjunquera		ES	437	40.95	0.03	42
+Valdepiélagos		ES	88	40.76	-3.46	42
+Villaverde y Pasaconsol		ES	1238	39.77	-2.27	42
+Vadocondes		ES	867	41.64	-3.57	42
+Vårdö	Vardoe	AX	3458	60.25	20.38	331
+Villanueva de Oscos		ES	935	43.31	-6.99	42
+Villanúa		ES	437	42.68	-0.54	42
+Villa Lourdes		PA	2878	7.81	-80.47	207
+Vallemaio		IT	129	41.37	13.81	62
+Villaverde de Guadalimar		ES	1238	38.46	-2.52	42
+Villaviudas		ES	867	41.96	-4.34	42
+Vernate		IT	233	45.32	9.06	62
+Vinadio		IT	366	44.31	7.18	62
+Villota del Páramo		ES	867	42.55	-4.85	42
+Valle Salimbene		IT	233	45.17	9.23	62
+Villoslada de Cameros		ES	1220	42.11	-2.67	42
+Valdecarros		ES	867	40.77	-5.42	42
+Villa Rendena		IT	1476	46.06	10.71	62
+Villafranca de Duero		ES	867	41.43	-5.30	42
+Verduno		IT	366	44.67	7.93	62
+Villaflores		ES	867	41.08	-5.23	42
+Viloria		ES	867	41.45	-4.38	42
+Villalengua		ES	437	41.44	-1.84	42
+Vilcanchos		PE	1376	-13.61	-74.53	20
+Viento Frío		PA	1742	9.58	-79.41	207
+Villa Mainero		MX	508	24.56	-99.62	123
+Valpelline		IT	2262	45.82	7.33	62
+Vik		NO	2289	65.31	12.17	127
+Valdefuentes del Páramo		ES	867	42.32	-5.83	42
+Vinchio		IT	366	44.81	8.32	62
+Villabrázaro		ES	867	42.05	-5.73	42
+Valgrana		IT	366	44.41	7.38	62
+Villanova Marchesana		IT	969	44.99	11.97	62
+Villeneuve		IT	2262	45.70	7.21	62
+Villa Sant'Angelo		IT	1486	42.27	13.54	62
+Villalazán		ES	867	41.49	-5.59	42
+Villafranca del Campo		ES	437	40.70	-1.35	42
+Verano		IT	1476	46.60	11.23	62
+Villa Sant'Antonio		IT	1333	39.86	8.90	62
+Villel		ES	437	40.23	-1.19	42
+Vassena		IT	233	45.93	9.28	62
+Voiteștii din Vale		RO	1781	45.09	23.42	81
+Vrbje		HR	2121	45.19	17.42	163
+Villamandos		ES	867	42.18	-5.59	42
+Valdina		IT	463	38.19	15.37	62
+Villanázar		ES	867	41.97	-5.78	42
+Villar del Humo		ES	1238	39.87	-1.63	42
+Vallerotonda		IT	129	41.55	13.91	62
+Villaescusa		ES	867	41.21	-5.46	42
+Vadillo de la Guareña		ES	867	41.28	-5.35	42
+Villar de Ciervo		ES	867	40.74	-6.74	42
+Villamesías		ES	1326	39.25	-5.87	42
+Viticuso		IT	129	41.52	13.97	62
+Valea Lungă-Cricov		RO	1845	45.07	25.59	81
+Veitsch		AT	864	47.58	15.49	85
+Vall de Ebo		ES	376	38.81	-0.16	42
+Valverde de Alcalá		ES	88	40.42	-3.30	42
+Veddasca		IT	233	46.07	8.80	62
+Valgoglio		IT	233	45.97	9.91	62
+Valdeltormo		ES	437	40.99	0.08	42
+Vilanova de Sau		ES	181	41.95	2.38	42
+Verretto		IT	233	45.04	9.11	62
+Villahoz		ES	867	42.08	-3.91	42
+Valcabado		ES	867	41.55	-5.75	42
+Vegacervera		ES	867	42.89	-5.54	42
+Villa Verde		IT	1333	39.80	8.82	62
+Vitomarci		SI	3523	46.53	15.94	224
+Vilanant		ES	181	42.25	2.89	42
+Valseca		ES	867	41.00	-4.18	42
+Vacri		IT	1486	42.30	14.23	62
+Valverde de Burguillos		ES	1326	38.33	-6.54	42
+Villanova Truschedu		IT	1333	39.99	8.75	62
+Vidracco		IT	366	45.43	7.76	62
+Villar de Peralonso		ES	867	41.03	-6.22	42
+Valdelacasa		ES	867	40.51	-5.76	42
+Valdastillas		ES	1326	40.13	-5.88	42
+Villangómez		ES	867	42.18	-3.77	42
+Villamoronta		ES	867	42.40	-4.70	42
+Eskuernaga / Villabuena de Álava	Villabuena de Alava	ES	782	42.55	-2.67	42
+Villanueva de Azoague		ES	867	41.98	-5.66	42
+Viandar de la Vera		ES	1326	40.12	-5.54	42
+Vallepietra		IT	129	41.93	13.23	62
+Vecinos		ES	867	40.78	-5.88	42
+Villa del Bosco		IT	366	45.62	8.28	62
+Villa d'Oneta		IT	233	45.87	9.82	62
+Vilamacolum		ES	181	42.20	3.06	42
+Valdefuentes de Sangusín		ES	867	40.47	-5.83	42
+Villanueva de Alcorón		ES	1238	40.68	-2.25	42
+Veganzones		ES	867	41.19	-3.99	42
+Villarboit		IT	366	45.44	8.34	62
+Villavicencio de los Caballeros		ES	867	42.06	-5.24	42
+Valverdón		ES	867	41.05	-5.77	42
+Vilca		PE	2056	-12.48	-75.18	20
+Villalba de la Lampreana		ES	867	41.74	-5.64	42
+Vista Alegre		PE	134	-6.15	-77.30	20
+Valle		NO	1504	59.21	7.54	127
+Villalobos		ES	867	41.95	-5.48	42
+Vigo di Cadore		IT	969	46.50	12.47	62
+Valvestino		IT	233	45.76	10.60	62
+Vega de Tirados		ES	867	41.03	-5.89	42
+Villanueva de Gumiel		ES	867	41.74	-3.63	42
+Villasrubias		ES	867	40.34	-6.64	42
+Villa-Nabian		IT	2262	45.69	7.70	62
+Villa		IT	366	44.72	7.94	62
+Valle dell'Angelo		IT	343	40.34	15.37	62
+Vorderhornbach		AT	1407	47.37	10.54	85
+Velayos		ES	867	40.84	-4.62	42
+Venetico Superiore		IT	463	38.19	15.38	62
+Villar de Domingo García		ES	1238	40.24	-2.29	42
+Vione		IT	233	46.25	10.45	62
+Villasbuenas		ES	867	41.06	-6.60	42
+Villar de la Yegua		ES	867	40.73	-6.70	42
+Villadepera		ES	867	41.55	-6.13	42
+Vižinada		HR	2015	45.33	13.76	163
+Valdeolivas		ES	1238	40.51	-2.45	42
+Vlaka		HR	2391	43.00	17.52	163
+Vesime		IT	366	44.64	8.23	62
+Vottignasco		IT	366	44.56	7.58	62
+Viñac		PE	1202	-12.93	-75.78	20
+Villavaliente		ES	1238	39.13	-1.46	42
+Villette		IT	366	46.13	8.53	62
+Valle del Rosario		MX	209	27.32	-106.30	137
+Villaveza del Agua		ES	867	41.92	-5.68	42
+Vall de Almonacid		ES	376	39.90	-0.45	42
+Velilla de Ebro		ES	437	41.37	-0.43	42
+Villar de Torre		ES	1220	42.37	-2.86	42
+Vegas de Matute		ES	867	40.79	-4.28	42
+Villarrubio		ES	1238	39.95	-2.89	42
+Villaherreros		ES	867	42.39	-4.46	42
+Valle Castellana		IT	1486	42.74	13.50	62
+Villalube		ES	867	41.61	-5.55	42
+Vallanzengo		IT	366	45.60	8.15	62
+Vingt Cinq		MU	3539	-10.39	56.62	246
+Villafruela		ES	867	41.92	-3.91	42
+Villatoro		ES	867	40.56	-5.11	42
+Velefique		ES	438	37.19	-2.40	42
+Velo Veronese		IT	969	45.61	11.10	62
+Villanueva de los Caballeros		ES	867	41.76	-5.25	42
+Valdemaluque		ES	867	41.67	-3.05	42
+Villarrabé		ES	867	42.42	-4.78	42
+Villar de Plasencia		ES	1326	40.14	-6.03	42
+Vanzone		IT	366	45.98	8.11	62
+Valdemorales		ES	1326	39.21	-6.07	42
+Vallinfreda		IT	129	42.08	13.00	62
+Villasandino		ES	867	42.37	-4.11	42
+Villa San Secondo		IT	366	45.01	8.13	62
+Villagonzalo de Tormes		ES	867	40.89	-5.50	42
+Villalba de Guardo		ES	867	42.72	-4.82	42
+Villa Celiera		IT	1486	42.38	13.86	62
+Vigliano d'Asti		IT	366	44.83	8.23	62
+Vinzaglio		IT	366	45.32	8.52	62
+Veliköy	Velikoey	TR	2408	41.32	42.43	2
+Villamediana		ES	867	42.05	-4.36	42
+Vestreno		IT	233	46.08	9.32	62
+Videmala		ES	867	41.61	-6.04	42
+Vessalico		IT	511	44.05	7.96	62
+Viale		IT	366	45.00	8.05	62
+Villar del Cobo		ES	437	40.39	-1.67	42
+Vialfrè		IT	366	45.38	7.82	62
+Valentino		IT	366	45.16	8.09	62
+Vivaro Romano		IT	129	42.10	13.01	62
+Villanueva del Conde		ES	867	40.51	-6.01	42
+Valdeavellano de Tera		ES	867	41.94	-2.58	42
+Villel de Mesa		ES	1238	41.13	-1.99	42
+Villaturde		ES	867	42.38	-4.67	42
+Valbona		ES	437	40.23	-0.81	42
+Verghereto		IT	713	43.79	12.01	62
+Villafeliche		ES	437	41.20	-1.51	42
+Valdenebro de los Valles		ES	867	41.86	-4.97	42
+Villasarracino		ES	867	42.41	-4.50	42
+Villamayor de los Montes		ES	867	42.11	-3.77	42
+Vrhovine		HR	2988	44.85	15.42	163
+Villar de la Encina		ES	1238	39.64	-2.52	42
+Velkua		FI	1121	60.47	21.67	165
+Villamol		ES	867	42.43	-5.05	42
+Veleso		IT	233	45.91	9.18	62
+Vasia		IT	511	43.93	7.95	62
+Vertavillo		ES	867	41.83	-4.33	42
+Valda		IT	1476	46.21	11.26	62
+Villarmayor		ES	867	41.02	-5.97	42
+Villarluengo		ES	437	40.65	-0.53	42
+Villardefrades		ES	867	41.72	-5.26	42
+Villavaquerín		ES	867	41.66	-4.46	42
+Valdesamario		ES	867	42.72	-5.95	42
+Villalcázar de Sirga		ES	867	42.32	-4.54	42
+Valverde-Enrique		ES	867	42.30	-5.30	42
+Valdehúncar		ES	1326	39.84	-5.52	42
+Valnegra		IT	233	45.95	9.69	62
+Valdecañas de Tajo		ES	1326	39.76	-5.62	42
+Valdunquillo		ES	867	42.04	-5.31	42
+Villaverde de Guareña		ES	867	41.06	-5.52	42
+Villaseco de los Gamitos		ES	867	41.04	-6.11	42
+Virginia City		US	1505	45.29	-111.95	156
+Villatoya		ES	1238	39.33	-1.30	42
+Villavieja del Lozoya		ES	88	41.00	-3.67	42
+Villavendimio		ES	867	41.58	-5.34	42
+Villarreal de Huerva		ES	437	41.19	-1.29	42
+Villa General Roca		AR	1250	-32.67	-66.45	243
+Vallerriquito		PA	2878	7.62	-80.32	207
+Valdescorriel		ES	867	42.02	-5.51	42
+Viola		IT	366	44.29	7.96	62
+Valeggio		IT	233	45.15	8.86	62
+Vallanca		ES	376	40.07	-1.33	42
+Vedeseta		IT	233	45.89	9.54	62
+Valsalabroso		ES	867	41.11	-6.50	42
+Velascálvaro		ES	867	41.23	-4.97	42
+Villadeati		IT	366	45.07	8.17	62
+Villarroya de los Pinares		ES	437	40.53	-0.67	42
+Valdepeñas de la Sierra		ES	1238	40.91	-3.38	42
+Visiedo		ES	437	40.69	-1.10	42
+Villar de Gallimazo		ES	867	40.95	-5.29	42
+Vilopriu		ES	181	42.10	3.00	42
+Villalba de los Llanos		ES	867	40.80	-5.98	42
+Valdorros		ES	867	42.17	-3.71	42
+Val Rezzo		IT	233	46.07	9.11	62
+Villamartín de Don Sancho		ES	867	42.57	-5.06	42
+Valsavarenche		IT	2262	45.59	7.21	62
+Villarta-Quintana		ES	1220	42.43	-3.05	42
+Valdezate		ES	867	41.60	-3.93	42
+Valle Rico		PA	2878	7.62	-80.35	207
+Voltido		IT	233	45.11	10.33	62
+Villar del Río		ES	867	42.08	-2.35	42
+Villaquirán de los Infantes		ES	867	42.23	-4.01	42
+Villán de Tordesillas		ES	867	41.59	-4.92	42
+Villalba de Rioja		ES	1220	42.61	-2.89	42
+Valderrodrigo		ES	867	41.07	-6.51	42
+Villamoratiel de las Matas		ES	867	42.40	-5.30	42
+Villafranca de la Sierra		ES	867	40.50	-5.23	42
+Vilamaniscle		ES	181	42.38	3.07	42
+Vilariño		ES	878	42.17	-7.18	42
+Valdemoro-Sierra		ES	1238	40.10	-1.77	42
+Villanueva de Campeán		ES	867	41.35	-5.77	42
+Vilanova de Prades		ES	181	41.35	0.96	42
+Valpalmas		ES	437	42.16	-0.85	42
+Valloriate		IT	366	44.34	7.37	62
+Villanueva del Campillo		ES	867	40.58	-5.18	42
+Vidrà		ES	181	42.12	2.31	42
+Villanueva del Aceral		ES	867	41.04	-4.85	42
+Vellisca		ES	1238	40.13	-2.81	42
+Villares de Yeltes		ES	867	40.87	-6.41	42
+Villanueva de las Peras		ES	867	41.93	-5.98	42
+Vallesa de la Guareña		ES	867	41.14	-5.33	42
+Villaverde del Monte		ES	867	42.16	-3.81	42
+Vega de Valdetronco		ES	867	41.59	-5.11	42
+Villa Santa Lucia degli Abruzzi		IT	1486	42.33	13.78	62
+Villardiegua de la Ribera		ES	867	41.54	-6.18	42
+Verrayes		IT	2262	45.76	7.53	62
+Valtiendas		ES	867	41.48	-3.92	42
+Valgañón		ES	1220	42.32	-3.07	42
+Villaferrueña		ES	867	42.10	-5.86	42
+Villalbarba		ES	867	41.60	-5.21	42
+Villaga		IT	969	45.40	11.53	62
+Vaglio Serra		IT	366	44.80	8.34	62
+Vega de Villalobos		ES	867	41.97	-5.46	42
+Valdenebro		ES	867	41.57	-2.96	42
+Valdelinares		ES	437	40.39	-0.61	42
+Vicoli		IT	1486	42.34	13.90	62
+Vegalatrave		ES	867	41.70	-6.11	42
+Villodrigo		ES	867	42.14	-4.10	42
+Vobbia		IT	511	44.60	9.04	62
+Villar de los Navarros		ES	437	41.16	-1.04	42
+Villafuerte		ES	867	41.73	-4.32	42
+Vallecillo		ES	867	42.36	-5.21	42
+Villamayor de Monjardín		ES	1119	42.63	-2.11	42
+Valle de Tabladillo		ES	867	41.36	-3.84	42
+Villaflor		ES	867	40.76	-4.87	42
+Villanueva de Gómez		ES	867	40.88	-4.72	42
+Villabraz		ES	867	42.25	-5.45	42
+Villa del Rey		ES	1326	39.66	-6.82	42
+Velliza		ES	867	41.58	-4.95	42
+Villa Collemandina		IT	748	44.16	10.40	62
+Villeguillo		ES	867	41.25	-4.58	42
+Villameriel		ES	867	42.53	-4.48	42
+Ventosa		ES	1220	42.40	-2.63	42
+Vadillo		ES	867	41.79	-3.01	42
+Vega de Ruiponce		ES	867	42.19	-5.11	42
+Vendrogno		IT	233	46.03	9.33	62
+Villalba de Perejil		ES	437	41.33	-1.55	42
+Velilla		ES	867	41.56	-5.00	42
+Vučilčevo		HR	2346	45.96	15.72	163
+Villaveza de Valverde		ES	867	41.95	-5.85	42
+Villamartín de Campos		ES	867	42.02	-4.66	42
+Villaescusa de Roa		ES	867	41.73	-4.02	42
+Ventosa de la Cuesta		ES	867	41.41	-4.83	42
+Valleve		IT	233	46.03	9.74	62
+Ventosa del Río Almar		ES	867	40.93	-5.35	42
+Vacone		IT	129	42.38	12.65	62
+Villarmentero de Esgueva		ES	867	41.69	-4.55	42
+Vega de Santa María		ES	867	40.84	-4.64	42
+Villanueva de San Mancio		ES	867	41.93	-5.01	42
+Valverdejo		ES	1238	39.62	-2.02	42
+Villanueva de Argaño		ES	867	42.38	-3.93	42
+Valdeande		ES	867	41.83	-3.53	42
+Velamazán		ES	867	41.45	-2.70	42
+Villar del Pozo		ES	1238	38.85	-3.96	42
+Villardondiego		ES	867	41.58	-5.38	42
+Villalbilla de Gumiel		ES	867	41.81	-3.63	42
+Valverde de Campos		ES	867	41.84	-5.04	42
+Vadillo de la Sierra		ES	867	40.61	-5.13	42
+Vendresha e Vogël		AL	1899	40.51	20.13	202
+Viñuelas		ES	1238	40.79	-3.34	42
+Villahán		ES	867	42.05	-4.13	42
+Valtorres		ES	437	41.30	-1.74	42
+Valtorta		IT	233	45.98	9.53	62
+Villaciervos		ES	867	41.76	-2.63	42
+Villa Faraldi		IT	511	43.97	8.09	62
+Villalgordo del Marquesado		ES	1238	39.68	-2.51	42
+Villar de Samaniego		ES	867	41.12	-6.43	42
+Vallclara		ES	181	41.38	0.98	42
+Villaco		ES	867	41.74	-4.27	42
+Villegas		ES	867	42.47	-4.02	42
+Valle de Cerrato		ES	867	41.88	-4.36	42
+Villalonso		ES	867	41.60	-5.30	42
+Velilla de Jiloca		ES	437	41.28	-1.60	42
+Valderrodilla		ES	867	41.56	-2.81	42
+Viniegra de Abajo		ES	1220	42.15	-2.89	42
+Valdearcos de la Vega		ES	867	41.64	-4.05	42
+Varco Sabino		IT	129	42.24	13.02	62
+Viguí		PA	2116	8.34	-81.50	207
+Villasexmir		ES	867	41.64	-5.06	42
+Villanuño de Valdavia		ES	867	42.51	-4.52	42
+Valdehijaderos		ES	867	40.42	-5.85	42
+Villahermosa del Campo		ES	437	41.11	-1.25	42
+Valdelageve		ES	867	40.37	-5.99	42
+Villamalur		ES	376	39.97	-0.40	42
+Villovieco		ES	867	42.29	-4.48	42
+Villanueva del Rebollar		ES	867	42.24	-4.74	42
+Villaverde-Mogina		ES	867	42.16	-4.05	42
+Villanueva de Cameros		ES	1220	42.17	-2.65	42
+Valdeavellano		ES	1238	40.67	-2.97	42
+Valluércanes		ES	867	42.57	-3.12	42
+Viganella		IT	366	46.05	8.19	62
+Vaiatu		EE	2687	59.36	26.00	208
+Villar del Salz		ES	437	40.68	-1.50	42
+Villacid de Campos		ES	867	42.08	-5.12	42
+Valverde de los Arroyos		ES	1238	41.13	-3.23	42
+Valmadrid		ES	437	41.44	-0.88	42
+Valdunciel		ES	867	41.09	-5.67	42
+Villafrades de Campos		ES	867	42.08	-4.97	42
+Valle San Nicolao		IT	366	45.61	8.14	62
+Villárdiga		ES	867	41.82	-5.46	42
+Vidayanes		ES	867	41.91	-5.57	42
+Valles de Palenzuela		ES	867	42.12	-4.08	42
+Vervio		IT	233	46.25	10.24	62
+Vita		ES	867	40.81	-5.01	42
+Valdemora		ES	867	42.20	-5.43	42
+Valdemeca		ES	1238	40.22	-1.74	42
+Vallés		ES	376	38.99	-0.56	42
+Villadoz		ES	437	41.16	-1.29	42
+Villasayas		ES	867	41.35	-2.61	42
+Villar de Fallaves		ES	867	41.93	-5.34	42
+Vierlas		ES	437	41.93	-1.68	42
+Valfermoso de Tajuña		ES	1238	40.62	-2.95	42
+Villasila de Valdavia		ES	867	42.53	-4.56	42
+Villamayor de Treviño		ES	867	42.46	-4.12	42
+Villalobar de Rioja		ES	1220	42.49	-2.96	42
+Valdefinjas		ES	867	41.45	-5.45	42
+Valdearenas		ES	1238	40.81	-2.99	42
+Valdecasa		ES	867	40.66	-5.01	42
+Valfarta		ES	437	41.56	-0.13	42
+Villagómez la Nueva		ES	867	42.16	-5.14	42
+Villagalijo		ES	867	42.35	-3.19	42
+Villacarralón		ES	867	42.19	-5.04	42
+Vivel del Río Martín		ES	437	40.87	-0.94	42
+Villalcón		ES	867	42.29	-4.86	42
+Villaconancio		ES	867	41.87	-4.22	42
+Vallibona		ES	376	40.60	0.05	42
+Valdeolmillos		ES	867	42.04	-4.40	42
+Villamuriel de Campos		ES	867	41.95	-5.21	42
+Val de San Martín		ES	437	41.06	-1.45	42
+Villarroya del Campo		ES	437	41.14	-1.32	42
+Villaprovedo		ES	867	42.52	-4.40	42
+Volpara		IT	233	44.95	9.30	62
+Viñegra de Moraña		ES	867	40.85	-4.92	42
+Villavellid		ES	867	41.69	-5.28	42
+Villanova Biellese		IT	366	45.48	8.19	62
+Villavelayo		ES	1220	42.13	-2.99	42
+Villanueva de Jiloca		ES	437	41.08	-1.39	42
+Valdemorillo de la Sierra		ES	1238	40.03	-1.78	42
+Villa de Ves		ES	1238	39.20	-1.23	42
+Villaverde de Rioja		ES	1220	42.32	-2.81	42
+Valdelcubo		ES	1238	41.23	-2.68	42
+Villazopeque		ES	867	42.20	-4.02	42
+Villaseca de Uceda		ES	1238	40.82	-3.35	42
+Villarejo de Montalbán		ES	1238	39.77	-4.57	42
+Ventrosa		ES	1220	42.16	-2.85	42
+Villalaco		ES	867	42.16	-4.26	42
+Volpeglino		IT	366	44.89	8.96	62
+Viana de Duero		ES	867	41.53	-2.46	42
+Villa Biscossi		IT	233	45.09	8.79	62
+Villar de Corneja		ES	867	40.47	-5.43	42
+Villacidaler		ES	867	42.22	-4.98	42
+Villaeles de Valdavia		ES	867	42.57	-4.58	42
+Villoruebo		ES	867	42.17	-3.44	42
+Valleruela de Sepúlveda		ES	867	41.19	-3.77	42
+Vallejera de Riofrío		ES	867	40.41	-5.72	42
+Veliko Selce		HR	1549	45.43	14.91	163
+Villanueva de Viver		ES	376	40.05	-0.65	42
+Villaldemiro		ES	867	42.25	-3.99	42
+Valbuena de Pisuerga		ES	867	42.15	-4.24	42
+Valle e Castello		IT	1655	43.04	13.09	62
+Villaescusa la Sombría		ES	867	42.42	-3.42	42
+Valsalobre		ES	1238	40.62	-2.09	42
+Valleruela de Pedraza		ES	867	41.18	-3.81	42
+Vidra		RO	1881	46.37	22.89	81
+Valverde de Valdelacasa		ES	867	40.48	-5.78	42
+Valdeprados		ES	867	40.82	-4.26	42
+Villatuelda		ES	867	41.81	-3.88	42
+Valdegrudas		ES	1238	40.71	-3.01	42
+Viloria de Rioja		ES	867	42.43	-3.10	42
+Villamuera de la Cueza		ES	867	42.26	-4.69	42
+Vallarta de Bureba		ES	867	42.59	-3.20	42
+Valderrábano		ES	867	42.61	-4.66	42
+Velinga		PE	275	-15.27	-73.02	20
+Villaverde de Montejo		ES	867	41.52	-3.65	42
+Villaseca de Henares		ES	1238	40.96	-2.80	42
+Villanueva de Teba		ES	867	42.65	-3.16	42
+Villageriz		ES	867	42.12	-5.96	42
+Velezzo Lomellina		IT	233	45.16	8.74	62
+Vizcaínos		ES	867	42.10	-3.27	42
+Villar del Ala		ES	867	41.92	-2.57	42
+Villaquirán de la Puebla		ES	867	42.28	-4.10	42
+Villores		ES	376	40.67	-0.20	42
+Vocca		IT	366	45.83	8.20	62
+Villarmuerto		ES	867	41.06	-6.36	42
+Villares de Jadraque		ES	1238	41.10	-3.03	42
+Villanueva del Rebollar de la Sierra		ES	437	40.89	-1.01	42
+Villalán de Campos		ES	867	42.01	-5.24	42
+Villar del Infantado		ES	1238	40.46	-2.48	42
+Villabaruz de Campos		ES	867	42.01	-5.00	42
+Valdehorna		ES	437	41.07	-1.42	42
+Valdeconcha		ES	1238	40.46	-2.88	42
+Valgrisenche		IT	2262	45.63	7.06	62
+Villanueva de Argecilla		ES	1238	40.90	-2.91	42
+Valdecuenca		ES	437	40.30	-1.41	42
+Valdemierque		ES	867	40.82	-5.58	42
+Villamiroglio		IT	366	45.13	8.17	62
+Valderrebollo		ES	1238	40.81	-2.73	42
+Viniegra de Arriba		ES	1220	42.10	-2.83	42
+Villanueva de la Condesa		ES	867	42.15	-5.10	42
+Villalba de la Loma		ES	867	42.17	-5.19	42
+Valhermoso de la Fuente		ES	1238	39.57	-2.02	42
+Vozmediano		ES	867	41.84	-1.86	42
+Vadena		IT	1476	46.41	11.30	62
+Valhermoso		ES	1238	40.79	-1.96	42
+Viana de Jadraque		ES	1238	41.03	-2.77	42
+Valprato Soana		IT	366	45.52	7.55	62
+Vallecupa		IT	1486	42.25	13.57	62
+Villarejo		ES	1220	42.37	-2.89	42
+Velilla de los Ajos		ES	867	41.49	-2.26	42
+Villaseca de Arciel		ES	867	41.62	-2.16	42
+Villamiel de la Sierra		ES	867	42.19	-3.42	42
+Vizmanos		ES	867	42.02	-2.41	42
+Villar del Campo		ES	867	41.79	-2.15	42
+Villodre		ES	867	42.21	-4.24	42
+Villarejo de la Peñuela		ES	1238	40.09	-2.41	42
+Vistabella		ES	437	41.22	-1.15	42
+Valmala		ES	867	42.31	-3.25	42
+Vindel		ES	1238	40.59	-2.38	42
+Vileña		ES	867	42.62	-3.32	42
+Valtajeros		ES	867	41.94	-2.22	42
+Valdevacas de Montejo		ES	867	41.52	-3.64	42
+Valdarachas		ES	1238	40.52	-3.13	42
+Ville Sur Sarre		IT	2262	45.73	7.26	62
+Valacloche		ES	437	40.19	-1.09	42
+Veliki Prokop		HR	2444	45.63	16.84	163
+Villanueva de Carazo		ES	867	41.98	-3.32	42
+Villamedianilla		ES	867	42.16	-4.15	42
+Valdesotos		ES	1238	40.96	-3.33	42
+Vizzola Ticino		IT	233	45.63	8.70	62
+Villanueva de Gormaz		ES	867	41.47	-3.06	42
+Veguillas de la Sierra		ES	437	40.15	-1.40	42
+Villaespasa		ES	867	42.10	-3.40	42
+Valdeprado		ES	867	41.94	-2.11	42
+Valtablado del Río		ES	1238	40.71	-2.40	42
+Vignola		IT	1476	46.04	11.28	62
+Villa Fornace		IT	233	44.97	9.25	62
+Villasdardo		ES	867	41.00	-6.16	42
+Villarmentero de Campos		ES	867	42.30	-4.50	42
+Valdelagua del Cerro		ES	867	41.89	-2.12	42
+Valmala		IT	366	44.54	7.35	62
+Valdemadera		ES	1220	41.98	-2.07	42
+Villarroya		ES	1220	42.13	-2.07	42
+Vreshtas		AL	1942	40.80	20.78	202
+Voskopojë		AL	1942	40.63	20.59	202
+Voskop		AL	1942	40.61	20.69	202
+Vithkuq		AL	1942	40.52	20.58	202
+Vithkuq		AL	2458	40.20	20.26	202
+Vergo		AL	1515	40.01	20.01	202
+Velçan		AL	1942	40.95	20.46	202
+Vranisht		AL	1515	40.21	19.69	202
+Velipojë		AL	1615	41.88	19.41	202
+Vaqarr		AL	683	41.30	19.74	202
+Valbonë		AL	2242	42.45	19.89	202
+Vau i Dejës		AL	1615	42.01	19.62	202
+Vllahinë		AL	1515	40.46	19.64	202
+Vista Alegre		AO	825	-7.61	15.76	51
+Viti Vivali		AO	497	-14.44	14.04	51
+Viangombe		AO	533	-13.03	14.13	51
+Vissati		AO	990	-14.21	16.74	51
+Verónica		AR	506	-35.39	-57.34	47
+Villa Unión		AR	987	-29.41	-62.79	70
+Villa Unión		AR	1220	-29.32	-68.23	240
+Villa Krause		AR	684	-31.57	-68.53	252
+Villa Castelli		AR	1220	-29.01	-68.22	240
+Villa Aberastain		AR	684	-31.66	-68.58	252
+Valle Grande		AR	971	-23.48	-64.95	226
+Villa Serrano		BO	1064	-19.12	-64.32	72
+Villa Charcas		BO	1064	-20.72	-64.88	72
+Venda Nova do Imigrante		BR	566	-20.33	-41.13	7
+Vila Santa Maria		BR	134	-2.38	-56.99	64
+Vitória do Jari		BR	573	-0.93	-52.42	96
+Vera		BR	487	-12.29	-55.30	177
+Veyras		CH	2275	46.30	7.54	204
+Vuarrens		CH	1382	46.69	6.65	204
+Vuisternens-devant-Romont		CH	2210	46.65	6.93	204
+Valeyres-sous-Montagny		CH	1382	46.80	6.61	204
+Vallenar		CL	1425	-28.52	-70.26	30
+Villa Rica		CO	838	3.17	-76.46	21
+Villa Caro		CO	395	7.91	-72.97	21
+Villanueva		CO	1255	4.61	-72.93	21
+Valdivia		CO	146	7.16	-75.44	21
+Villa La Mata		DO	2164	19.02	-70.27	66
+Vilcabamba		EC	923	-4.26	-79.22	49
+Viche		EC	1090	0.66	-79.54	49
+Veintiocho de Mayo		EC	2675	-3.64	-78.93	49
+Valladolid		EC	2675	-4.55	-79.13	49
+Villa La Unión		EC	958	-1.70	-78.77	49
+Valle de La Virgen		EC	108	-1.74	-80.20	49
+Valle Hermoso		EC	627	-0.09	-79.28	49
+Vacas Galindo		EC	1081	0.30	-78.57	49
+Valdez		EC	1090	0.98	-78.89	49
+Ventura		EC	2237	-2.25	-79.12	49
+Villarta de los Montes		ES	1326	39.21	-4.79	42
+Villanueva de Mesía		ES	438	37.21	-4.01	42
+Villanueva de la Concepción		ES	438	36.93	-4.53	42
+Valle de Abdalagís		ES	438	36.93	-4.68	42
+Valderrubio		ES	438	37.23	-3.82	42
+Valdemanco del Esteras		ES	1238	38.94	-4.83	42
+Valdelarco		ES	438	37.95	-6.68	42
+Viñas		ES	867	41.77	-6.47	42
+Vimianzo		ES	878	43.11	-9.03	42
+Vilobí d'Onyar		ES	181	41.88	2.75	42
+Vilobí del Penedès		ES	181	41.38	1.65	42
+Villaselán		ES	867	42.56	-5.05	42
+Vilalba dels Arcs		ES	181	41.12	0.42	42
+Ordizia	Villafranca de Ordizia	ES	782	43.05	-2.18	42
+Vila-sacra		ES	181	42.27	3.02	42
+Vilanova d'Escornalbou		ES	181	41.12	0.93	42
+Viladasens		ES	181	42.08	2.93	42
+Viladecavalls		ES	181	41.55	1.95	42
+Vilada		ES	181	42.14	1.93	42
+Vidreres		ES	181	41.78	2.78	42
+Viana		ES	1119	42.52	-2.37	42
+Vallromanes		ES	181	41.53	2.30	42
+Vallfogona de Riucorb		ES	181	41.56	1.24	42
+Vallcebre		ES	181	42.20	1.82	42
+Vallbona de les Monges		ES	181	41.53	1.09	42
+Vall de Gallinera		ES	376	38.82	-0.24	42
+Vega del Codorno		ES	1238	40.42	-1.91	42
+Villanova		ES	437	42.55	0.46	42
+Vilarnaz		ES	878	42.40	-7.86	42
+Vinkkilä	Vinkkilae	FI	1121	60.68	21.72	165
+Viðareiði	Vidareidi	FO	3062	62.36	-6.53	327
+Vico		IT	1129	46.42	12.58	62
+Via Monti Lessini		IT	969	45.43	11.04	62
+Veal Veaeng		KH	2011	12.30	103.10	90
+Varin		KH	1380	13.79	103.76	90
+Vozvyshenka		KZ	1146	54.44	70.94	75
+Viangxai		LA	1959	20.41	104.22	147
+Viengxay		LA	1959	20.34	104.34	147
+Viengthong		LA	1959	20.33	103.41	147
+Vaiņode		LV	2909	56.42	21.85	155
+Veinte de Noviembre		MX	495	16.54	-92.90	115
+Vandeikya		NG	722	6.78	9.07	3
+Villanueva		NI	1446	12.96	-86.82	134
+Vuonnabahta		NO	2681	70.17	28.56	127
+Vikøyri	Vikoyri	NO	876	61.09	6.58	127
+Vevelstad		NO	2289	65.70	12.44	127
+Vik		NO	1558	60.08	10.28	127
+Valderøy	Valderoy	NO	2010	62.50	6.13	127
+Vågaholmen		NO	2289	66.71	13.29	127
+Valle de Las Minas		PA	1703	8.66	-82.22	207
+Vítor		PE	275	-16.47	-71.94	20
+Vitarte		PE	1202	-12.03	-76.93	20
+Viraco		PE	275	-15.66	-72.53	20
+Viques		PE	631	-12.16	-75.23	20
+Vilcabamba		PE	1934	-10.48	-76.45	20
+Ventanilla		PE	263	-11.88	-77.12	20
+Velille		PE	661	-14.51	-71.89	20
+Vicco		PE	1934	-10.84	-76.24	20
+Venecia		PE	1144	-7.25	-78.04	20
+Viracochan		PE	1376	-12.59	-74.33	20
+Virginniyoc		PE	661	-15.01	-71.64	20
+Villa Kintiarina		PE	661	-12.92	-73.53	20
+Villa Virgen		PE	661	-13.00	-73.51	20
+Villa Alto Camilaca		PE	897	-17.24	-70.39	20
+Villa Verde		PH	1258	16.60	121.19	44
+Victoria		PH	599	15.58	120.68	44
+Valladolid		PH	612	10.46	122.82	44
+Valencia		PH	328	9.28	123.25	44
+Vila Flor		PT	2260	41.31	-7.15	190
+Vila Baleira		PT	1559	33.06	-16.33	260
+Viana do Alentejo		PT	2002	38.33	-8.00	190
+Vouzela		PT	1569	40.72	-8.11	190
+Vizela		PT	1175	41.39	-8.26	190
+Vimioso		PT	2260	41.58	-6.53	190
+Vila Pouca de Aguiar		PT	2609	41.50	-7.64	190
+Vila Nova de Cerveira		PT	2128	41.94	-8.74	190
+Valença		PT	2128	42.03	-8.65	190
+Vila		PT	2128	42.03	-8.16	190
+Villa Choferes del Chaco Sub-urbano		PY	2546	-22.47	-60.05	98
+Vârvoru de Jos		RO	1035	44.24	23.61	81
+Vârteşcoiu		RO	1853	45.73	27.08	81
+Vârşolţ		RO	2012	47.20	22.93	81
+Vâlcăneşti		RO	1214	45.12	25.93	81
+Vranjska Banja		RS	250	42.55	21.99	111
+Vračar		RS	250	44.79	20.47	111
+Vlasotince		RS	250	42.97	22.13	111
+Vladičin Han		RS	250	42.71	22.06	111
+Veliko Gradište		RS	250	44.76	21.52	111
+Velika Plana		RS	250	44.33	21.08	111
+Varvarin		RS	250	43.72	21.36	111
+Voždovac		RS	250	44.78	20.48	111
+Vyl’gort	Vyl'gort	RU	1005	61.62	50.76	9
+Vorobyovka		RU	301	50.65	40.95	9
+Vlasikha		RU	1017	55.68	37.20	9
+Vel’ye	Vel'ye	RU	1113	56.97	28.58	9
+Varygino		RU	1113	56.76	28.53	9
+Vargashi		RU	852	55.38	65.81	97
+Verkh-Usugli		RU	777	52.69	115.19	215
+Vishnëvka		RU	529	54.41	86.40	182
+Voskhod		RU	1017	55.97	36.46	9
+Viitivtsi		UA	799	49.62	27.89	46
+Vysoke		UA	903	51.33	32.56	46
+Vysoke		UA	962	50.41	28.81	46
+Vytvytsia		UA	1022	48.99	23.85	46
+Vyry		UA	1014	51.24	26.94	46
+Verkhnia		UA	1022	49.10	24.31	46
+Verba		UA	1014	50.28	25.60	46
+Velytsk		UA	1096	51.12	25.20	46
+Velymche		UA	1096	51.58	24.74	46
+Velyki Hai		UA	1059	49.52	25.65	46
+Velyki Dederkaly		UA	1059	50.03	26.12	46
+Vasylkivtsi		UA	1059	49.09	26.08	46
+Varkovychi		UA	1014	50.48	25.97	46
+Vakulove		UA	324	47.90	33.93	46
+Vilshanka		UA	962	50.02	28.14	46
+Vilshana		UA	973	50.82	34.02	46
+Velyka Severynka		UA	1085	48.61	32.23	46
+Vodil		UZ	871	40.17	71.73	74
+Veguitas		VE	710	8.82	-70.00	45
+Vũng Liêm		VN	1285	10.10	106.19	4
+Võ Xu		VN	970	11.19	107.56	4
+Vĩnh Thuận		VN	625	9.51	105.26	4
+Vĩnh Thạnh		VN	567	14.11	108.78	4
+Vĩnh Lộc		VN	365	20.05	105.62	18
+Vĩnh Bình		VN	936	10.34	106.58	4
+Văn Quan		VN	1150	21.87	106.54	18
+Vạn Giã		VN	513	12.69	109.22	4
+Vân Đình	Van GJinh	VN	34	20.74	105.77	18
+Văn Điển	Van GJien	VN	34	20.95	105.84	18
+Vân Canh		VN	567	13.62	109.00	4
+Vạn Hà		VN	365	19.89	105.68	18
+Vĩnh Trụ		VN	643	20.56	106.03	18
+Vũ Thư		VN	1490	20.44	106.29	18
+Văn Giang		VN	1490	20.94	105.93	18
+Vương		VN	1490	20.70	106.12	18
+Vĩnh An		VN	251	11.09	107.04	4
+Vĩnh Hưng		VN	1099	10.89	105.78	4

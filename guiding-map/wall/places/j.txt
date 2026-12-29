@@ -1,0 +1,2345 @@
+Johannesburg		ZA	26	-26.20	28.04	14
+Jakarta		ID	32	-6.21	106.85	17
+Jinan		CN	27	36.67	117.00	0
+Jeddah		SA	62	21.49	39.19	31
+Jaipur		IN	93	26.92	75.79	6
+Jieyang		CN	4	23.54	116.37	0
+Jilin		CN	50	43.85	126.56	0
+Jiading		CN	0	31.39	121.24	0
+Jiangmen		CN	4	22.58	113.08	0
+Jiangyin		CN	28	31.91	120.26	0
+Jinzhou		CN	29	41.11	121.14	0
+Jinhua		CN	16	29.11	119.64	0
+Jinjiang		CN	65	24.82	118.57	0
+Jamshedpur		IN	236	22.80	86.19	6
+Jepara		ID	178	-6.59	110.67	17
+Jining		CN	27	35.41	116.58	0
+Jinzhong		CN	55	37.68	112.75	0
+Jiaxing		CN	16	30.75	120.75	0
+Jiujiang		CN	126	29.70	116.00	0
+Jabalpur		IN	147	23.17	79.95	6
+Jodhpur		IN	93	26.27	73.01	6
+Jingzhou		CN	10	30.35	112.19	0
+Jos		NG	303	9.93	8.89	3
+Jacksonville		US	317	30.33	-81.66	16
+Jerusalem		IL	326	31.77	35.22	135
+Jalandhar		IN	11	31.33	75.58	6
+Jiaozuo		CN	44	35.24	113.24	0
+Johor Bahru		MY	361	1.47	103.76	101
+Jinshan		CN	0	30.84	121.29	0
+João Pessoa		BR	377	-7.12	-34.86	58
+Joinville		BR	449	-26.30	-48.85	7
+Jaboatão dos Guararapes		BR	186	-8.11	-35.01	87
+Jeonju		KR	471	35.82	127.15	11
+Jambi City		ID	475	-1.60	103.62	17
+Jingmen		CN	10	31.03	112.20	0
+Jiaozhou		CN	27	36.28	120.00	0
+Jhang Sadr		PK	11	31.27	72.32	5
+Jamnagar		IN	45	22.47	70.07	6
+Jammu		IN	227	32.74	74.86	6
+Jiamusi		CN	22	46.80	130.31	0
+Juiz de Fora		BR	109	-21.76	-43.35	7
+Jebel Ali		AE	79	25.00	55.11	39
+Ji’an	Ji'an	CN	126	27.12	114.98	0
+Jalalpur Pirwala		PK	11	29.51	71.22	5
+Jianshui		CN	48	24.28	101.22	0
+Jeju City		KR	596	33.51	126.52	11
+Jijiga		ET	600	9.35	42.80	37
+Jincheng		CN	55	35.50	112.83	0
+Jingdezhen		CN	126	29.29	117.21	0
+Jardim Presidente Dutra		BR	14	-23.43	-46.43	7
+Jalgaon		IN	13	21.00	75.57	6
+Juba		SS	639	4.85	31.58	197
+Jundiaí		BR	14	-23.19	-46.88	7
+Jiuquan		CN	71	39.74	98.52	0
+Jhānsi		IN	101	25.46	78.58	6
+Jayapura		ID	690	-2.53	140.72	205
+Jixi		CN	22	45.29	130.96	0
+Jizhou		CN	49	37.55	115.57	0
+Jūnāgadh		IN	45	21.52	70.46	6
+Juazeiro do Norte		BR	121	-7.21	-39.32	58
+Jember		ID	94	-8.17	113.70	17
+Jālna		IN	13	19.84	75.89	6
+Jalālābād		AF	933	34.43	70.45	33
+Jersey City		US	905	40.73	-74.08	16
+Jurong Town		SG	38	1.33	103.72	27
+Jining		CN	84	41.03	113.11	0
+Juazeiro		BR	110	-9.41	-40.50	52
+Jurong West		SG	38	1.35	103.72	27
+Jacareí		BR	14	-23.31	-45.97	7
+Jimma		ET	630	7.67	36.83	37
+Jimeta		NG	624	9.28	12.46	3
+Juliaca		PE	1003	-15.50	-70.13	20
+Jessore		BD	212	23.17	89.21	10
+Jiyuan		CN	44	35.09	112.59	0
+Jiayuguan		CN	71	39.81	98.29	0
+José C. Paz		AR	506	-34.52	-58.77	47
+Jinchang		CN	71	38.50	102.19	0
+Jingling		CN	10	30.65	113.10	0
+Jiexiu		CN	55	37.02	111.91	0
+Jacobabad		PK	17	28.28	68.44	5
+Jinzhou		CN	29	39.10	121.72	0
+Jiutepec		MX	797	18.88	-99.18	8
+Jerez de la Frontera		ES	438	36.69	-6.14	42
+Jaraguá do Sul		BR	449	-26.49	-49.07	7
+Jijiang		CN	1	29.29	106.25	0
+Janakpur		NP	942	26.73	85.93	102
+Jhelum		PK	11	32.93	73.73	5
+Jinshanlu		CN	74	47.85	88.13	0
+Jōetsu		JP	387	37.15	138.24	12
+Jing’an	Jing'an	CN	4	22.21	113.29	0
+Jizzax		UZ	1218	40.13	67.83	178
+Jiutai		CN	50	44.15	125.83	0
+Jaunpur		IN	101	25.75	82.69	6
+Jaffna		LK	1217	9.67	80.01	167
+Jabālyā		PS	692	31.53	34.48	206
+Jamālpur		BD	1060	24.92	89.95	10
+Jīnd		IN	230	29.32	76.32	6
+Jomvu		KE	266	-3.99	39.61	34
+Jāmuria		IN	64	23.70	87.08	6
+Jalapa		GT	1292	14.64	-89.99	133
+Jaigaon		IN	64	26.85	89.38	6
+Juja		KE	592	-1.10	37.01	34
+Jampur		PK	11	29.64	70.60	5
+Janzūr		LY	1311	32.82	13.02	109
+Jackson		US	1315	32.30	-90.18	53
+Jaranwala		PK	11	31.33	73.42	5
+Jyväskylä	Jyvaeskylae	FI	1335	62.24	25.72	165
+Joliet		US	112	41.53	-88.08	53
+Jalalpur Jattan		PK	11	32.64	74.21	5
+Jutiapa		GT	1345	14.28	-89.89	133
+Jieshou		CN	25	33.26	115.36	0
+Jahrom		IR	257	28.50	53.56	24
+Ji Paraná		BR	538	-10.89	-61.95	183
+Jeongeup		KR	471	35.60	126.92	11
+Jacmel		HT	1388	18.24	-72.54	114
+Jieshi		CN	4	22.81	115.83	0
+Jiagedaqi		CN	84	50.42	124.12	0
+Jiawang		CN	28	34.43	117.44	0
+Jaú		BR	14	-22.30	-48.56	7
+Jijel		DZ	1411	36.82	5.76	60
+Jīroft		IR	514	28.68	57.74	24
+Jiazi		CN	4	22.88	116.07	0
+Jequié		BR	110	-13.86	-40.09	52
+Jiangyou		CN	2	31.77	104.72	0
+Jinfeng		CN	126	28.24	116.60	0
+Jorhat		IN	329	26.76	94.20	6
+Jingzhi		CN	27	36.31	119.39	0
+Jombang		ID	94	-7.55	112.23	17
+Jagdalpur		IN	310	19.08	82.02	6
+Jagādhri		IN	230	30.17	77.30	6
+Jiupu		CN	29	41.07	122.95	0
+Jiaohe		CN	50	43.72	127.33	0
+Jhunjhunūn		IN	93	28.13	75.40	6
+Jetpur		IN	45	21.75	70.62	6
+Jandira		BR	14	-23.53	-46.90	7
+Jalingo		NG	1499	8.89	11.36	3
+Jaén		ES	438	37.77	-3.79	42
+Jauharabad		PK	11	32.29	72.28	5
+Jönköping	Joenkoeping	SE	1525	57.78	14.16	94
+Jianchang		CN	126	27.56	116.64	0
+Jalpāiguri		IN	64	26.52	88.73	6
+Jalai Nur		CN	84	49.45	117.70	0
+Jataí		BR	206	-17.88	-51.72	7
+Jamālpur		IN	182	25.31	86.49	6
+Jizan		SA	1048	16.89	42.55	31
+Jena		DE	1089	50.93	11.59	41
+Jishu		CN	50	44.32	126.80	0
+Jagtiāl		IN	42	18.79	78.92	6
+Jahānābād		IN	182	25.21	84.99	6
+Jishou		CN	91	28.32	109.73	0
+Japeri		BR	43	-22.64	-43.65	7
+Jolo		PH	249	6.05	121.00	44
+Juan Díaz		PA	695	9.04	-79.44	207
+Jaramānā		SY	1532	33.49	36.35	71
+Jharsuguda		IN	264	21.86	84.01	6
+Jiudian		CN	27	36.99	120.20	0
+Jérémie		HT	1603	18.65	-74.12	114
+Jinniu		CN	48	25.80	100.57	0
+Jaworzno		PL	892	50.21	19.27	84
+Jounieh		LB	1420	33.98	35.62	80
+Japekrom		GH	1613	7.58	-2.79	56
+Jastrzębie Zdrój		PL	892	49.96	18.57	84
+Jinsha		CN	28	32.09	121.07	0
+Jiayue		CN	27	36.02	119.18	0
+Jinja		UG	1535	0.44	33.20	86
+Jirapa		GH	1636	10.54	-2.70	56
+Jhumri Telaiya		IN	236	24.43	85.53	6
+Junín		AR	506	-34.59	-60.95	47
+Jamūī		IN	182	24.93	86.23	6
+Jharia		IN	236	23.74	86.41	6
+Jiangshan		CN	27	36.68	120.53	0
+Jeypore		IN	264	18.86	82.57	6
+Jinxiang		CN	16	27.43	120.61	0
+João Monlevade		BR	109	-19.81	-43.17	7
+Johns Creek		US	576	34.03	-84.20	16
+Jinshi		CN	91	29.60	111.87	0
+Jacobina		BR	110	-11.18	-40.51	52
+Jangipur		IN	64	24.47	88.08	6
+Junlian		CN	2	28.17	104.51	0
+Jāmirdia		BD	1060	24.29	90.40	10
+Joensuu		FI	1736	62.60	29.76	165
+Jardim Botânico		BR	136	-15.87	-47.81	7
+Jaboticabal		BR	14	-21.25	-48.32	7
+Jishui		CN	44	33.73	115.40	0
+Jelenia Góra		PL	442	50.90	15.73	84
+Juhaynah		EG	947	26.67	31.50	13
+Jaora		IN	147	23.64	75.13	6
+Jōyō		JP	220	34.84	135.81	12
+Jonesboro		US	1137	35.84	-90.70	53
+Jega		NG	1547	12.22	4.38	3
+Juegang		CN	28	32.32	121.19	0
+Joypur Hāt		BD	403	25.10	89.03	10
+Jatibarang		ID	113	-6.47	108.32	17
+Jurong East		SG	38	1.33	103.74	27
+Jiangzhuang		CN	27	36.49	119.79	0
+Jimo		CN	27	36.39	120.46	0
+Janaúba		BR	109	-15.80	-43.31	7
+Jiangyan		CN	28	32.51	120.14	0
+Jiehu		CN	27	35.54	118.45	0
+Jamkhandi		IN	33	16.50	75.29	6
+Jinjiang		CN	96	19.74	110.01	0
+Jiang’an	Jiang'an	CN	2	28.73	105.07	0
+Ji’an	Ji'an	CN	50	41.13	126.19	0
+Jaisalmer		IN	93	26.92	70.90	6
+Jacksonville		US	341	34.75	-77.43	16
+Jackson		US	435	35.61	-88.81	53
+Jhālāwār		IN	93	24.60	76.16	6
+Jidd Ḩafş		BH	1340	26.22	50.55	241
+Jesus Maria		PE	1202	-12.07	-77.04	20
+Johnson City		US	435	36.31	-82.35	16
+Johor Jaya		MY	361	1.54	103.81	101
+Jablah		SY	427	35.36	35.93	71
+Jietou		CN	48	25.43	98.65	0
+Jagraon		IN	11	30.79	75.47	6
+Januária		BR	109	-15.48	-44.37	7
+Janesville		US	526	42.68	-89.02	53
+Jatani		IN	264	20.16	85.71	6
+Jelutong		MY	1055	5.39	100.32	101
+Jitra		MY	544	6.27	100.42	101
+Jinggou		CN	27	36.28	119.55	0
+Jupiter		US	317	26.93	-80.09	16
+Jianguang		CN	126	28.19	115.78	0
+Jōsō		JP	937	36.04	139.96	12
+Jiangbei		CN	1	29.73	106.64	0
+Juan-les-Pins		FR	356	43.57	7.11	69
+Jiangkou		CN	65	25.49	119.20	0
+Jacundá		BR	213	-4.45	-49.12	96
+Jaitpur		IN	230	28.51	77.33	6
+Jian’ou	Jian'ou	CN	65	27.04	118.32	0
+Jixian		CN	22	46.73	131.13	0
+Jose Rizal		PH	1072	8.88	117.50	44
+Juruti		BR	213	-2.15	-56.09	211
+Jaguariúna		BR	14	-22.71	-46.99	7
+Jidong		CN	22	45.26	131.12	0
+Juye		CN	27	35.39	116.07	0
+Jatiwangi		ID	113	-6.73	108.26	17
+Jing'an		CN	28	34.50	116.92	0
+Jhārgrām		IN	64	22.45	86.99	6
+Jahāngīrābād		IN	101	28.41	78.11	6
+Jahangira		PK	61	33.96	72.22	5
+Jinji		CN	47	23.23	110.83	0
+Jamrud		PK	61	34.00	71.38	5
+Jālaun		IN	101	26.15	79.34	6
+Jinotega		NI	1982	13.09	-86.00	134
+Jackson		US	905	39.78	-74.86	16
+Jelgava		LV	1983	56.65	23.71	155
+Jaguaquara		BR	110	-13.53	-39.97	52
+Jinka		ET	1131	5.65	36.65	37
+Jagüey Grande	Jagueey Grande	CU	1342	22.53	-81.13	68
+Javānrūd		IR	485	34.81	46.49	24
+Jalor		IN	93	25.35	72.62	6
+Jacona de Plancarte		MX	410	19.96	-102.31	8
+Jardines de la Silla		MX	284	25.63	-100.19	123
+Jinding		CN	48	26.44	99.44	0
+Jaggaiahpet		IN	176	16.89	80.10	6
+Jinhua		CN	48	26.54	99.92	0
+Jaén		PE	1144	-5.71	-78.81	20
+Jette		BE	314	50.87	4.33	131
+Jangaon		IN	42	17.73	79.15	6
+Jitai		CN	27	36.76	118.74	0
+Jūrmala		LV	2019	56.97	23.77	155
+Joplin		US	608	37.08	-94.51	53
+Jendouba		TN	2028	36.50	8.78	158
+Jesús Menéndez		CU	1132	21.16	-76.48	68
+Jaru		BR	538	-10.44	-62.47	183
+Jahanian		PK	11	30.04	71.82	5
+Jihlava		CZ	2042	49.40	15.59	118
+Jatiroto		ID	178	-7.88	111.12	17
+Juigalpa		NI	2051	12.11	-85.37	134
+Jobabo		CU	1132	20.91	-77.28	68
+Jinjiang		CN	126	28.40	116.90	0
+Jiawang Zhen		CN	28	34.42	117.47	0
+Jales		BR	14	-20.27	-50.55	7
+Jaisingpur		IN	13	16.78	74.55	6
+Jasdan		IN	45	22.04	71.21	6
+Jhajjar		IN	230	28.61	76.66	6
+Jielong		CN	1	29.25	106.78	0
+Jalandhar Cantonment		IN	11	31.29	75.62	6
+Jieshi		CN	1	29.39	106.61	0
+Jerada		MA	548	34.31	-2.16	40
+Jodhpur		IN	45	21.90	70.03	6
+Jovellanos		CU	1342	22.80	-81.19	68
+Jatoi Shimali		PK	11	29.52	70.84	5
+Jawhar		SO	2097	2.78	45.50	55
+Jeffersonville		US	354	38.28	-85.74	174
+Järvenpää	Jaervenpaeae	FI	453	60.47	25.09	165
+João Pinheiro		BR	109	-17.74	-46.17	7
+Jāmner		IN	13	20.81	75.78	6
+Joda		IN	264	22.02	85.42	6
+Jablonec nad Nisou		CZ	1573	50.72	15.17	118
+Jacobo Hunter		PE	275	-16.44	-71.55	20
+Jammalamadugu		IN	176	14.85	78.38	6
+Joal		SN	842	14.17	-16.85	54
+Jardinópolis		BR	14	-21.02	-47.76	7
+Jaraguá		BR	206	-15.76	-49.33	7
+Jedeïda		TN	1707	36.83	9.92	158
+Jamundí		CO	122	3.26	-76.54	21
+Jawaharnagar		IN	42	17.51	78.57	6
+Jiushan		CN	27	36.20	118.47	0
+Jintūr		IN	13	19.61	76.69	6
+Jilib		SO	2137	0.49	42.79	55
+Jingguan		CN	1	29.90	106.56	0
+Juexi		CN	2	28.92	104.26	0
+Jambusar		IN	45	22.05	72.80	6
+Jerez de García Salinas		MX	1249	22.65	-102.99	8
+Jesús María		MX	423	21.96	-102.34	8
+Jiangping		CN	47	21.60	108.15	0
+Jefferson City		US	608	38.58	-92.17	53
+Jamjamāl		IQ	355	35.53	44.83	23
+Jaspur		IN	563	29.28	78.83	6
+Jamaame		SO	1033	0.07	42.74	55
+Juventino Rosas		MX	195	20.64	-101.00	8
+Joint Base Pearl Harbor Hickam		US	772	21.35	-157.95	214
+Jājpur		IN	264	20.85	86.34	6
+Jora		IN	147	26.34	77.81	6
+Jangseong		KR	919	35.30	126.78	11
+Jhingergācha		BD	212	23.11	89.09	10
+Jordan		HK	1896	22.31	114.17	22
+Jaggayyapeta		IN	176	16.89	80.10	6
+Jiguaní		CU	1177	20.37	-76.43	68
+Juína		BR	487	-11.42	-58.75	177
+Jalārpet		IN	63	12.57	78.57	6
+Jhajha		IN	182	24.77	86.38	6
+Jacarezinho		BR	155	-23.16	-49.97	7
+Juwana		ID	178	-6.71	111.15	17
+Jaen		PH	599	15.33	120.92	44
+Jalālābād		IN	11	30.61	74.26	6
+José de Freitas		BR	357	-4.76	-42.58	58
+Jisr ash Shughūr		SY	1431	35.81	36.32	71
+Jogbani		IN	182	26.40	87.27	6
+Jinzhongzi		CN	27	36.33	119.26	0
+Jalesar		IN	101	27.47	78.30	6
+Jiachuan		CN	2	32.21	106.21	0
+Jasło	Jaslo	PL	1158	49.75	21.47	84
+Jinshan		CN	71	34.81	105.43	0
+Juanjuí		PE	2044	-7.18	-76.73	20
+Jaíba		BR	109	-15.34	-43.67	7
+Jeremoabo		BR	110	-10.08	-38.35	52
+Jarinu		BR	14	-23.10	-46.73	7
+Jekulo		ID	178	-6.81	110.93	17
+Jincheng		TW	65	24.43	118.32	19
+Jhālrapātan		IN	93	24.54	76.17	6
+Joué-lès-Tours		FR	1364	47.35	0.67	69
+Jaito		IN	11	30.45	74.89	6
+Jelilyüzi	Jelilyuezi	CN	74	43.97	81.54	36
+Jungpyong		KR	362	36.78	127.58	11
+Jacaltenango		GT	1728	15.67	-91.71	133
+Jesi		IT	1655	43.52	13.24	62
+José Bonifácio		BR	14	-21.05	-49.69	7
+Jawi		MY	1055	5.22	100.49	101
+Juan José Castelli		AR	882	-25.95	-60.62	70
+Jesús María		AR	142	-30.98	-64.09	70
+Jalilabad		AZ	2238	39.21	48.49	61
+Jipijapa		EC	827	-1.35	-80.58	49
+Jhābua		IN	147	22.77	74.59	6
+Jagodina		RS	250	43.98	21.26	111
+Jarosław	Jaroslaw	PL	1158	50.02	22.68	84
+Juara		BR	487	-11.26	-57.52	177
+Jalālābād		IN	101	27.73	79.66	6
+Jaguariaíva		BR	155	-24.24	-49.71	7
+Jalajala		PH	339	14.35	121.32	44
+Jāmadoba		IN	236	23.72	86.40	6
+Joliette		CA	172	46.02	-73.42	48
+Janīn		PS	1284	32.46	35.30	244
+Jangheung		KR	919	34.68	126.91	11
+Jāmkhed		IN	13	18.74	75.31	6
+Jayamkondacholapuram		IN	63	11.21	79.36	6
+Jülich	Juelich	DE	312	50.92	6.36	41
+Jaguarari		BR	110	-10.26	-40.20	52
+Jaguaribe		BR	121	-5.89	-38.62	58
+Juticalpa		HN	1374	14.66	-86.22	143
+Jagatsinghapur		IN	264	20.26	86.17	6
+Jerantut		MY	540	3.94	102.36	101
+Jetafe		PH	328	10.15	124.15	44
+João Câmara		BR	352	-5.54	-35.82	58
+Jackson		US	467	42.25	-84.40	168
+Jukui		CN	1	30.64	107.60	0
+Jūybār		IR	976	36.64	52.91	24
+Jānjgīr		IN	310	22.01	82.58	6
+Jáltipan de Morelos		MX	662	17.97	-94.71	8
+Jiulongshan		CN	1	31.19	108.25	0
+Jagna		PH	328	9.65	124.37	44
+Jeffreys Bay		ZA	300	-34.05	24.92	14
+Jūjūvādi		IN	63	12.77	77.79	6
+Jagdīspur		IN	182	25.47	84.42	6
+Jaten		ID	178	-7.58	110.90	17
+Jayrūd		SY	1532	33.81	36.74	71
+Ja Ela		LK	465	7.07	79.89	167
+Jora Khurd		IN	147	26.49	77.98	6
+Jiangzhuang		CN	28	34.49	117.40	0
+Jāridih		IN	236	23.77	85.94	6
+Jaguaruana		BR	121	-4.83	-37.78	58
+Juneau		US	886	58.30	-134.42	295
+Jiuxian		CN	1	29.86	106.20	0
+Jam		IR	1262	27.83	52.33	24
+Jalālpur		IN	101	26.31	82.74	6
+Jhanjhārpur		IN	182	26.26	86.28	6
+Jinan-gun		KR	471	35.79	127.43	11
+Jagdīshpur		IN	101	26.75	80.55	6
+Jubayt		SD	595	18.95	36.83	76
+Jinhu		TW	65	24.44	118.42	19
+Juatuba		BR	109	-19.95	-44.34	7
+Jāsim		SY	1600	32.99	36.06	71
+Joaçaba		BR	449	-27.18	-51.50	7
+Jamestown		US	31	42.10	-79.24	16
+Jarabacoa		DO	1577	19.12	-70.64	66
+Jingui		CN	40	38.50	106.42	0
+Jinotepe		NI	2267	11.85	-86.20	134
+Jarrow		GB	30	54.98	-1.48	15
+Jāmtāra		IN	236	23.96	86.80	6
+Jewar		IN	101	28.12	77.56	6
+Johnston		US	1183	41.82	-71.51	16
+Jandiāla Gurū		IN	11	31.56	75.03	6
+Jahanian Shah		PK	11	31.81	72.28	5
+Jaguaré		BR	566	-18.91	-40.08	7
+Jalpatagua		GT	1345	14.14	-90.01	133
+Jhālod		IN	45	23.10	74.16	6
+Jacksonville		US	1137	34.87	-92.11	53
+Jowai		IN	1355	25.44	92.19	6
+Jammu Cantonment		IN	227	32.70	74.86	6
+Jashpur Nagar		IN	310	22.89	84.14	6
+Jalgaon Jamod		IN	13	21.05	76.53	6
+Juan Griego		VE	1094	11.08	-63.97	45
+Jhadeshwar		IN	45	21.71	73.03	6
+Jogonalan		ID	178	-7.70	110.54	17
+Javea		ES	376	38.78	0.17	42
+Jinqiao		CN	0	31.27	121.59	0
+Jhawarian		PK	11	32.36	72.62	5
+Jaciara		BR	487	-15.97	-54.97	177
+Jaswantnagar		IN	101	26.88	78.90	6
+João Alfredo		BR	186	-7.86	-35.59	87
+Jilādiguda		IN	42	17.33	78.53	6
+Jászberény		HU	1803	47.50	19.92	83
+Jardim		BR	121	-7.58	-39.28	58
+Juquitiba		BR	14	-23.93	-47.07	7
+Jiasi		CN	1	29.12	106.45	0
+Jāfarābād		IN	45	20.87	71.37	6
+Jiangxi		CN	71	34.00	105.20	0
+Jarash		JO	2390	32.28	35.90	110
+Jaglot			967	35.69	74.62	5
+Jeffersontown		US	482	38.19	-85.56	174
+Jaguarão		BR	215	-32.57	-53.38	7
+Jonava		LT	888	55.08	24.28	186
+Junnar		IN	13	19.21	73.88	6
+Jaynagar Majilpur		IN	64	22.18	88.42	6
+Jamjodhpur		IN	45	21.90	70.04	6
+Jāmul		IN	310	21.25	81.40	6
+Jaleshwar		IN	264	21.80	87.22	6
+Jais		IN	101	26.26	81.55	6
+Jevargi		IN	33	17.01	76.77	6
+Jumilla		ES	613	38.48	-1.32	42
+Jandiāla		IN	11	31.16	75.62	6
+Jarocin		PL	551	51.97	17.50	84
+Jacutinga		BR	109	-22.29	-46.61	7
+Jiwani		PK	199	25.05	61.75	5
+Jalālābad		IN	101	29.62	77.44	6
+Jarābulus		SY	144	36.82	38.01	71
+Jardín América		AR	859	-27.04	-55.23	70
+Jucás		BR	121	-6.53	-39.53	58
+Jenjarum		MY	374	2.87	101.49	101
+João Dourado		BR	110	-11.34	-41.66	52
+João Lisboa		BR	338	-5.45	-47.40	58
+Junction City		US	711	39.03	-96.83	53
+Jiahanbage		CN	74	37.20	79.71	36
+Jumet		BE	1149	50.44	4.44	131
+Jalostotitlán		MX	217	21.17	-102.46	8
+Jiagao		CN	1	30.89	109.18	0
+Junqueiro		BR	306	-9.93	-36.48	128
+Jiquilpan de Juárez		MX	410	19.99	-102.72	8
+Jakobsberg		SE	208	59.42	17.84	94
+Jacareacanga		BR	213	-6.22	-57.75	211
+Jalapa		NI	2290	13.92	-86.12	134
+Jequitinhonha		BR	109	-16.43	-41.00	7
+Jalolquduq		UZ	408	40.69	72.61	74
+Jardim		BR	345	-21.48	-56.14	138
+Jawor		PL	442	51.05	16.19	84
+Jiuhe		CN	48	26.76	99.99	0
+Jaleshwar		NP	942	26.65	85.80	102
+Juan José Ríos		MX	383	25.76	-108.82	150
+Jhīnjhak		IN	101	26.56	79.73	6
+Jiaoshi		CN	1	29.72	107.60	0
+Judibana		VE	1000	11.76	-70.18	45
+Jesús del Monte		MX	188	19.38	-99.29	8
+Jurm		AF	2130	36.86	70.83	33
+Jacksonville Beach		US	317	30.29	-81.39	16
+Jharoda Mazra Burāri		IN	18	28.73	77.21	6
+Jaitāran		IN	93	26.20	73.94	6
+Jāmai		IN	147	22.20	78.59	6
+Jüchen		DE	312	51.10	6.50	41
+Jafaro		MG	1824	-24.92	45.52	104
+Jurupa Valley		US	78	33.99	-117.52	38
+Jainagar		IN	182	26.59	86.14	6
+Jirapur		IN	147	24.02	76.38	6
+Jinlong		CN	1	29.51	106.06	0
+Jiangnan		CN	1	29.79	107.04	0
+Juma Shahri		UZ	502	39.72	66.66	178
+Jebba		NG	297	9.12	4.82	3
+Judian		CN	48	27.31	99.65	0
+Jose Pañganiban		PH	1191	14.29	122.69	44
+Jimaguayú		CU	781	21.24	-77.83	68
+Jandaia do Sul		BR	155	-23.60	-51.64	7
+Jauja		PE	631	-11.78	-75.50	20
+Jēkabpils		LV	2520	56.50	25.86	155
+Ji’an	Ji'an	CN	1	29.16	105.75	0
+Johnston		US	1105	41.67	-93.70	53
+Jiangkou		CN	1	29.24	107.88	0
+Jenks		US	440	36.02	-95.97	53
+Jining		IN	1925	28.22	94.85	6
+Jenzan		KR	590	36.24	128.30	11
+Jumunjin		KR	806	37.89	128.83	11
+Jahāzpur		IN	93	25.62	75.28	6
+Jaral del Progreso		MX	195	20.37	-101.06	8
+Junqueirópolis		BR	14	-21.51	-51.43	7
+Jarājūs		EG	622	25.87	32.76	13
+Jaboticatubas		BR	109	-19.51	-43.74	7
+Jaguaruna		BR	449	-28.62	-49.03	7
+Jindřichův Hradec		CZ	1626	49.14	15.00	118
+Jhālu		IN	101	29.34	78.23	6
+Judeida Makr		IL	1747	32.93	35.16	135
+Jaruco		CU	1827	23.04	-82.01	68
+Jijoca de Jericoacoara		BR	121	-2.90	-40.45	58
+Judita		JO	519	32.41	35.71	110
+Johnstown		US	196	40.33	-78.92	16
+Jericho		PS	1284	31.87	35.45	244
+Jhinjhāna		IN	101	29.52	77.22	6
+Jakobstad		FI	1817	63.67	22.70	165
+Jambes		BE	1149	50.46	4.87	131
+Jūnāgarh		IN	310	19.86	82.93	6
+Jatibonico		CU	1442	21.94	-79.17	68
+Jājarm		IR	1180	36.95	56.38	24
+Jharoda Kalān		IN	18	28.65	76.95	6
+Jānsath		IN	101	29.33	77.85	6
+Jhol		PK	17	25.96	68.89	5
+Jalochi		IN	13	18.16	74.61	6
+Jämsä	Jaemsae	FI	1335	61.86	25.19	165
+Jiangluo		CN	71	33.90	105.82	0
+Joaquín V. González		AR	565	-25.11	-64.13	189
+Jaicós		BR	357	-7.36	-41.14	58
+Jacksonville		US	112	39.73	-90.23	53
+Jalladiampet		IN	63	12.92	80.21	6
+José Cardel		MX	662	19.37	-96.37	8
+Jouy-le-Moutier		FR	140	49.01	2.04	69
+Jiaogong		CN	71	33.57	104.65	0
+Jirkov		CZ	1648	50.50	13.45	118
+Jasmine Estates		US	317	28.29	-82.69	16
+Jaguaripe		BR	110	-13.11	-38.90	52
+Japaratuba		BR	448	-10.59	-36.94	128
+Jiaping		CN	1	28.99	106.35	0
+Jessore Cantonment		BD	212	23.18	89.18	10
+Jojutla		MX	797	18.61	-99.18	8
+Jocotepec		MX	217	20.29	-103.43	8
+Juan de Acosta		CO	268	10.83	-75.03	21
+Jwaneng		BW	2575	-24.60	24.73	228
+Juan Aldama		MX	209	28.84	-105.91	137
+Jadugora		IN	236	22.65	86.36	6
+Jorat		AZ	664	40.57	49.71	61
+Janūb as Surrah		KW	1672	29.27	47.98	169
+Jogipet		IN	42	17.84	78.07	6
+Jussara		BR	206	-15.87	-50.87	7
+Jiuchao		CN	66	26.09	108.77	0
+Júlio de Castilhos		BR	215	-29.23	-53.68	7
+Jalālī		IN	101	27.87	78.25	6
+Jand		PK	11	33.43	72.02	5
+Joinville-le-Pont		FR	140	48.83	2.47	69
+Jianlong		CN	1	29.36	106.19	0
+Jaguaretama		BR	121	-5.61	-38.77	58
+Jālq		IR	534	27.60	62.71	24
+Jhalidā		IN	64	23.37	85.98	6
+Jadcherla		IN	42	16.77	78.14	6
+Jocotenango		GT	2106	14.58	-90.74	133
+Józefów		PL	177	52.14	21.24	84
+Jobabo		CU	829	20.97	-76.30	68
+Jucurutu		BR	352	-6.03	-37.02	58
+Jagiroad		IN	329	26.12	92.20	6
+Jiuchi		CN	1	30.80	108.37	0
+Jona		CH	1758	47.23	8.84	204
+Jiayi		CN	74	36.85	81.64	36
+Jarwal		IN	101	27.16	81.54	6
+Jatāra		IN	147	25.01	79.05	6
+Joaquim Gomes		BR	306	-9.13	-35.75	128
+Jianshan		CN	1	31.43	108.90	0
+Jalalpore		IN	45	20.95	72.90	6
+Jagalūr		IN	33	14.52	76.34	6
+Jamay		MX	217	20.29	-102.71	8
+Jirāba		BD	20	23.91	90.32	10
+Juquiá		BR	14	-24.32	-47.63	7
+Jāwad		IN	147	24.60	74.86	6
+Jenipapo dos Vieiras		BR	338	-5.37	-45.64	58
+Jigani		IN	33	12.79	77.64	6
+Jattial		PK	11	33.88	72.44	5
+Janeng		BW	1974	-25.42	25.55	228
+Jędrzejów		PL	1178	50.64	20.30	84
+Jask		IR	769	25.65	57.78	24
+Jhūsi		IN	101	25.44	81.91	6
+Jenison		US	467	42.91	-85.79	168
+Jāmbai		IN	63	11.47	77.64	6
+Jiangjia		CN	1	29.39	106.82	0
+Jasaan		PH	413	8.65	124.76	44
+Jutou		CN	71	34.82	105.03	0
+Jussara		BR	110	-11.04	-41.97	52
+Jasidih		IN	236	24.51	86.65	6
+Jataúba		BR	186	-7.99	-36.50	87
+Johi		PK	17	26.69	67.61	5
+Jifeng		CN	71	33.66	105.66	0
+Jalakandapuram		IN	63	11.70	77.87	6
+Jacupiranga		BR	14	-24.69	-48.00	7
+Jičín		CZ	1643	50.44	15.35	118
+Juchitepec de Mariano Rivapalacio		MX	188	19.10	-98.88	8
+Janakkala		FI	1831	60.90	24.60	165
+Johnstone		GB	481	55.83	-4.52	15
+Jisr ez Zarqā		IL	899	32.54	34.91	135
+Jalda		IN	264	22.19	84.84	6
+Jodiya Bandar		IN	45	22.72	70.28	6
+Jalpa de Méndez		MX	767	18.18	-93.06	8
+Jasper		US	354	38.39	-86.93	321
+Juan Aldama		MX	1249	24.29	-103.39	8
+Jamestown		US	1492	46.91	-98.71	53
+Julianadorp		NL	412	52.89	4.74	142
+Jelcz Laskowice		PL	442	51.02	17.32	84
+Julau		MY	699	2.02	111.92	193
+Jupi		BR	186	-8.71	-36.41	87
+Junín		PE	631	-11.16	-75.99	20
+Jugiāl		IN	11	32.37	75.68	6
+Juruá		BR	134	-3.48	-66.07	64
+Jebel		TM	1633	39.63	54.24	129
+Jabal os Saraj		AF	1524	35.12	69.24	33
+Jamaica		CU	1827	22.98	-82.17	68
+Joselândia		BR	338	-4.99	-44.70	58
+Johnstown		US	419	40.34	-104.91	156
+Jacksonville		US	130	31.96	-95.27	53
+Jackson		US	608	37.38	-89.67	53
+Jacaraci		BR	110	-14.85	-42.43	52
+Jennings		US	608	38.72	-90.26	53
+Johnson City		US	31	42.12	-75.96	16
+Jetalsar		IN	45	21.71	70.58	6
+Juan Rodríguez Clara		MX	662	17.99	-95.40	8
+Jejūri		IN	13	18.28	74.16	6
+Jatobá		BR	186	-9.18	-38.27	87
+Jardine's Lookout		HK	1260	22.27	114.19	22
+Jacaraú		BR	377	-6.61	-35.29	58
+Jūnqān		IR	1428	32.15	50.69	24
+Jomboy Shahri		UZ	502	39.70	67.09	178
+Jibia		NG	444	13.09	7.23	3
+Jāndli		IN	230	30.36	76.80	6
+Jacqueville		CI	1386	5.21	-4.41	25
+Jinqiao		CN	1	29.05	106.89	0
+Jalpa		MX	1249	21.63	-102.98	8
+Jawf al Maqbābah		YE	2548	13.84	45.83	77
+Jefferson Valley-Yorktown		US	31	41.32	-73.80	16
+Jaleshwar		BD	20	23.85	90.27	10
+João Neiva		BR	566	-19.76	-40.39	7
+Jasper		US	1100	33.83	-87.28	53
+Jardim de Piranhas		BR	352	-6.38	-37.35	58
+Jever		DE	572	53.57	7.90	41
+Joaíma		BR	109	-16.65	-41.03	7
+Joaquim Pires		BR	357	-3.51	-42.20	58
+Joshīmath		IN	563	30.56	79.56	6
+Jindaoxia		CN	1	30.01	106.65	0
+Jaguapitã		BR	155	-23.11	-51.53	7
+Jiujing		CN	48	22.45	99.98	0
+Julfa		AZ	1604	38.95	45.63	61
+Jindayris		SY	144	36.39	36.69	71
+Jurema		BR	186	-8.72	-36.14	87
+Jiquiriça		BR	110	-13.26	-39.57	52
+Jahānābād		IN	101	28.63	79.72	6
+Jıbek joly	Jibek joly	KZ	2154	43.37	76.62	75
+Jannat Shahr		IR	257	28.65	54.68	24
+Jericho		US	31	40.79	-73.54	16
+Jertih		MY	665	5.73	102.49	101
+Jabbeke		BE	555	51.18	3.09	131
+Jan Kempdorp		ZA	738	-27.92	24.83	14
+Jorf		MA	1586	31.49	-4.41	40
+Japoatã		BR	448	-10.35	-36.80	128
+Joaquim Nabuco		BR	186	-8.62	-35.53	87
+Jālū		LY	1410	29.03	21.55	109
+Jaca		ES	437	42.57	-0.55	42
+Jinfeng		CN	1	31.19	108.56	0
+Jalacingo		MX	662	19.80	-97.31	8
+Juriquilla		MX	194	20.71	-100.46	8
+Jüterbog	Jueterbog	DE	1200	52.00	13.08	41
+Jesenice		SI	2725	46.43	14.06	224
+Jinji		CN	71	34.65	105.90	0
+Joyabaj		GT	1365	14.99	-90.80	133
+Joure		NL	1460	52.97	5.80	142
+Jhinkpani		IN	236	22.42	85.75	6
+Jinjang		MY	221	3.21	101.66	101
+Justice		US	112	41.74	-87.84	53
+Janiuay		PH	612	10.95	122.51	44
+Juan L. Lacaze		UY	2320	-34.42	-57.45	112
+Joanópolis		BR	14	-22.93	-46.28	7
+Juvignac		FR	574	43.61	3.81	69
+Juan Morales		MX	797	18.81	-98.92	8
+Joppatowne		US	509	39.41	-76.36	16
+Jādū		LY	2243	31.96	12.03	109
+Jaroměř		CZ	1643	50.36	15.92	118
+Jequeri		BR	109	-20.46	-42.67	7
+Jabicunda		GW	38	12.32	-14.55	198
+Juvisy-sur-Orge		FR	140	48.68	2.38	69
+Jessheim		NO	1657	60.14	11.18	127
+Jem’at Oulad ’Abbou	Jem'at Oulad 'Abbou	MA	81	33.11	-7.93	40
+Jamaat Shaim		MA	318	32.35	-8.84	40
+Juru		MY	1055	5.31	100.44	101
+Jacksonville		US	1100	33.81	-85.76	53
+Jódar		ES	438	37.84	-3.35	42
+Johnsonville		NZ	732	-41.22	174.80	91
+Jiangchi		CN	1	29.91	108.03	0
+Jatt		IL	899	32.40	35.04	135
+Jawhār		IN	13	19.91	73.23	6
+Jucati		BR	186	-8.71	-36.49	87
+Jilava		RO	2342	44.33	26.08	81
+Jork		DE	572	53.53	9.68	41
+Joaquim Távora		BR	155	-23.50	-49.93	7
+Jamba		AO	2765	-17.50	22.67	51
+Jataizinho		BR	155	-23.25	-50.98	7
+Jobat		IN	147	22.42	74.57	6
+Jodoigne		BE	1149	50.72	4.87	131
+Jilotepec de Molina Enríquez		MX	188	19.95	-99.53	8
+Janów Lubelski		PL	801	50.71	22.41	84
+José María Morelos		MX	353	19.75	-88.71	140
+Jensen Beach		US	317	27.25	-80.23	16
+Jainpur		IN	101	26.15	83.34	6
+Jardim do Seridó		BR	352	-6.58	-36.77	58
+Jindai		CN	1	30.60	107.70	0
+Juscimeira		BR	487	-16.05	-54.88	177
+Jesús Gómez Portugal (Margaritas)		MX	423	22.00	-102.29	8
+Jerônimo Monteiro		BR	566	-20.79	-41.40	7
+Joigny		FR	1289	47.98	3.40	69
+Jīran		IN	147	24.31	74.89	6
+Jaguaribara		BR	121	-5.46	-38.46	58
+Jefferson Hills		US	196	40.29	-79.93	16
+Jobner		IN	93	26.97	75.39	6
+Jemeppe-sur-Meuse		BE	1149	50.62	5.50	131
+Johin		CI	721	5.80	-6.78	25
+Jardim Alegre		BR	155	-24.18	-51.69	7
+Jefferson		US	752	29.97	-90.15	53
+Jerome		US	1029	42.72	-114.52	230
+Jibou		RO	2012	47.26	23.26	81
+Junín		CO	554	4.78	-75.02	21
+Joniškis		LT	1593	56.24	23.62	186
+Jaltenco		MX	188	19.75	-99.09	8
+Juruaia		BR	109	-21.25	-46.58	7
+Jessen		DE	1011	51.79	12.96	41
+Joint Base Lewis McChord		US	393	47.11	-122.58	38
+Jacinto		BR	109	-16.14	-40.29	7
+Jinshan		CN	1	29.67	105.88	0
+Jalpan de Serra		MX	194	21.22	-99.47	8
+Jandiala Sher Khan		PK	11	31.82	73.92	5
+Jeumont		FR	1019	50.30	4.10	69
+Jijia		CN	1	29.63	105.53	0
+Jyllinge		DK	2004	55.75	12.10	120
+Jimbolia		RO	991	45.79	20.72	81
+Jobstown		IE	313	53.28	-6.41	130
+Jemappes		BE	1149	50.45	3.89	131
+Jitaúna		BR	110	-14.01	-39.90	52
+Jāli		IN	33	13.99	74.53	6
+Juripiranga		BR	377	-7.37	-35.24	58
+Jordbro		SE	208	59.15	18.12	94
+Jahri		AZ	1604	39.35	45.42	61
+Jona Pur		IN	18	28.47	77.15	6
+Jāwā		JO	248	31.85	35.94	110
+Jesenice		CZ	1818	49.97	14.51	118
+Jacinto Machado		BR	449	-29.00	-49.76	7
+Jānpur		IN	182	25.30	84.88	6
+Jinshan		CN	1	28.93	107.10	0
+Jupille-sur-Meuse		BE	1149	50.65	5.63	131
+Joutseno		FI	1791	61.12	28.51	165
+Jucuapa		SV	2021	13.52	-88.38	188
+Junín de los Andes		AR	1041	-39.95	-71.08	189
+Jiachuan		CN	71	34.70	105.93	0
+Jaguari		BR	215	-29.50	-54.69	7
+Jitwārpur Nizāmat		IN	182	25.85	85.80	6
+Jackson		US	1868	43.48	-110.76	156
+Jacobsdal		ZA	531	-29.13	24.77	14
+Jianping		CN	1	31.04	109.92	0
+Junín		AR	1495	-33.15	-68.49	255
+Jaltenango de la Paz		MX	495	15.87	-92.72	8
+Jeseník		CZ	1592	50.23	17.20	118
+Jordânia		BR	109	-15.90	-40.18	7
+Jarville-la-Malgrange		FR	921	48.67	6.20	69
+Jaqueira		BR	186	-8.73	-35.79	87
+Jerez de los Caballeros		ES	1326	38.32	-6.77	42
+Jefferson		US	576	34.12	-83.57	16
+Jurbarkas		LT	2516	55.08	22.76	186
+Jennings		US	752	30.22	-92.66	53
+Juruena		BR	487	-10.32	-58.36	177
+Jaljūlya		IL	938	32.15	34.96	135
+Jõhvi		EE	1988	59.36	27.42	208
+Jamgah		PK	11	33.90	72.29	5
+Jahāngīrpur		IN	101	28.18	77.71	6
+Jagnair		IN	101	26.86	77.60	6
+Jiangzi		CN	359	28.92	89.60	0
+Jadder Cemetery		YE	156	15.47	44.18	77
+Jamisa		GM	724	13.42	-16.72	217
+Jialing		CN	71	33.70	106.20	0
+Juayúa		SV	1926	13.84	-89.75	188
+Jiquipilas		MX	495	16.67	-93.65	8
+Jasrāna		IN	101	27.24	78.65	6
+Jāmsing		BD	20	23.86	90.26	10
+Jerissa		TN	2001	35.85	8.63	158
+Jászapáti		HU	1803	47.52	20.15	83
+Jhundpura		IN	147	26.35	77.50	6
+Jajce		BA	431	44.34	17.27	157
+Jánoshalma		HU	1542	46.30	19.33	83
+Jalalaqsi		SO	1975	3.38	45.60	55
+Jaitwāri		IN	147	24.72	80.86	6
+Justo Daract		AR	1250	-33.86	-65.18	243
+Jocón		HN	1461	15.28	-86.97	143
+Jucuruçu		BR	110	-16.84	-40.16	52
+Jaclupan		PH	328	10.30	123.82	44
+Jesup		US	576	31.61	-81.89	16
+Jequiá da Praia		BR	306	-10.01	-36.03	128
+Jabrayil		AZ	2842	39.40	47.03	61
+Jeyranbatan		AZ	1164	40.54	49.66	61
+Jurbise		BE	1149	50.53	3.91	131
+Jorge Jiménez Cantú		MX	188	19.31	-98.85	8
+Jalqani		SD	994	12.45	34.22	76
+Japaratinga		BR	306	-9.09	-35.26	128
+Juana Díaz		PR	2852	18.05	-66.51	203
+Jiraūn Kasba		IN	147	25.12	78.66	6
+Jat Min Chuen		HK	588	22.38	114.19	22
+Japurá		BR	134	-1.83	-66.60	64
+Ja‘farīyeh	Ja'fariyeh	IR	349	34.77	50.52	24
+Jagodno		PL	442	51.05	17.06	84
+Jeannette		US	196	40.33	-79.62	16
+Jallaram		IN	42	18.72	79.57	6
+Joondalup		AU	123	-31.74	115.77	59
+Joka		IN	64	22.45	88.30	6
+Jandaíra		BR	110	-11.56	-37.78	52
+Jaborandi		BR	110	-13.62	-44.47	52
+Joghtāy		IR	131	36.64	57.07	24
+Jitwārpur Chauth		IN	182	25.85	85.81	6
+Juru		BR	377	-7.54	-37.82	58
+Jūraqān		IR	557	34.88	48.55	24
+Jordão		BR	679	-9.43	-71.88	201
+Japan		ID	94	-7.50	112.42	17
+Janikowo		PL	813	52.75	18.11	84
+Jati		PK	17	24.35	68.27	5
+Japurá		BR	155	-23.47	-52.55	7
+Juanacatlán		MX	217	20.51	-103.17	8
+Jiquilisco		SV	2021	13.32	-88.58	188
+Junín		EC	827	-0.93	-80.21	49
+Jiajinlong		CN	4	22.55	113.91	0
+Jumla		NP	1306	29.27	82.18	102
+Jorethang		IN	1589	27.11	88.32	6
+Jinxi		CN	1	29.39	108.69	0
+Juncos		PR	2880	18.23	-65.92	203
+Jhagra Pt.III		IN	329	26.04	89.96	6
+Jeffries Point		US	459	42.37	-71.03	16
+Julfa		IR	228	38.94	45.63	24
+Jalukie		IN	1394	25.65	93.66	6
+Jarny		FR	921	49.16	5.88	69
+Jalasjärvi	Jalasjaervi	FI	1848	62.49	22.76	165
+Joiţa		RO	1987	44.49	25.85	81
+Jesús Gómez Portugal		MX	423	22.00	-102.29	8
+Juli		PE	1003	-16.22	-69.45	20
+Jilotzingo		MX	188	19.87	-99.06	8
+Jefferson City		US	435	36.12	-83.49	16
+Jilong		CN	1	29.72	108.01	0
+Jerseyville		US	112	39.12	-90.33	53
+Jastrowie		PL	551	53.42	16.82	84
+Jetpur		IN	45	22.34	73.84	6
+Jaithari		IN	147	23.04	81.80	6
+Jaba‘	Jaba'	PS	1284	32.32	35.22	244
+Jocotán		GT	1534	14.82	-89.39	133
+Jaithāri		IN	147	23.21	78.61	6
+Jouy-en-Josas		FR	140	48.76	2.17	69
+Jiangkou		CN	71	34.06	105.10	0
+Juprelle		BE	1149	50.71	5.53	131
+Jacarandas		MX	662	19.50	-96.85	8
+Johnstown		US	31	43.01	-74.37	16
+Jesuítas		BR	155	-24.39	-53.39	7
+Jiahe		CN	71	34.09	104.38	0
+Jordan		PH	612	10.66	122.60	44
+Jesús María		MX	217	20.61	-102.22	8
+Jalapilla		MX	662	18.83	-97.09	8
+Jasai		IN	13	18.93	73.02	6
+Jaisinghnagar		IN	147	23.69	81.39	6
+Japorã		BR	345	-23.89	-54.40	138
+Jena		IN	236	23.68	86.02	6
+Japonvar		BR	109	-15.99	-44.27	7
+Jonacatepec de Leandro Valle		MX	797	18.68	-98.80	8
+Jaffrabad		IN	63	12.69	78.61	6
+Jászárokszállás		HU	1803	47.64	19.98	83
+Jauru		BR	487	-15.34	-58.87	177
+Jūyom		IR	257	28.25	53.98	24
+Jasrāsar		IN	93	27.71	73.81	6
+Jhulasan		IN	45	23.33	72.47	6
+Jaijepur		IN	310	21.83	82.82	6
+Jefferson		US	526	43.01	-88.81	53
+Jaro		PH	968	11.18	124.78	44
+Jersey Village		US	130	29.89	-95.56	53
+Judenburg		AT	864	47.17	14.67	85
+Joane		PT	1175	41.44	-8.41	190
+Jati		BR	121	-7.69	-39.01	58
+Jaçanã		BR	352	-6.43	-36.20	58
+Juarez Távora		BR	377	-7.17	-35.58	58
+Jhakal Mandi		IN	230	29.81	75.82	6
+Juranda		BR	155	-24.42	-52.84	7
+Jericó		CO	146	5.79	-75.79	21
+Jerécuaro		MX	195	20.15	-100.51	8
+Jardín		CO	146	5.60	-75.82	21
+Jalhay		BE	1149	50.56	5.97	131
+Jhagrakhand		IN	310	23.19	82.20	6
+Jenbach		AT	1407	47.39	11.77	85
+Jamwa Rāmgarh		IN	93	27.02	76.01	6
+Jieshoucun		TW	65	26.15	119.95	19
+Jasper		US	130	30.92	-94.00	53
+Jaci		BR	14	-20.88	-49.57	7
+Jangalpur		IN	236	23.83	86.58	6
+Jalālgarh		IN	182	25.96	87.53	6
+Jinonice		CZ	278	50.05	14.38	118
+Johannesvorstadt		DE	1089	50.99	11.03	41
+Jericó		BR	377	-6.55	-37.81	58
+Jacuí		BR	109	-21.02	-46.74	7
+Jājang		IN	264	21.94	85.44	6
+Joubertina		ZA	300	-33.83	23.86	14
+Jatobá		BR	338	-5.82	-44.22	58
+Jangada		BR	487	-15.24	-56.49	177
+Jämsänkoski	Jaemsaenkoski	FI	1335	61.92	25.17	165
+Jelīn		IR	1006	36.85	54.54	24
+Joshua Tree		US	78	34.13	-116.31	38
+Jākhal		IN	230	29.80	75.82	6
+Justiniano Posse		AR	142	-32.88	-62.68	70
+Jussiape		BR	110	-13.52	-41.59	52
+Jamunāmukh		IN	329	26.10	92.74	6
+Jiribam		IN	917	24.80	93.12	6
+Jumelles		FR	823	47.44	-0.10	69
+Jennings Lodge		US	460	45.39	-122.61	38
+Jegunovce		MK	2938	42.07	21.12	195
+Jagannāthpur		IN	236	22.22	85.64	6
+Juárez		MX	495	17.61	-93.19	115
+Jar		NO	1657	59.92	10.62	127
+Jarovnice		SK	1702	49.06	21.06	199
+Jørpeland	Jorpeland	NO	1320	59.02	6.04	127
+Jarhi		IN	310	23.36	83.04	6
+Ja‘farābād	Ja'farabad	IR	691	39.43	48.09	24
+Jemna		TN	2283	33.58	9.01	158
+Jarod		IN	45	22.44	73.33	6
+Jardim		BR	121	-3.46	-39.06	58
+Jóia		BR	215	-28.65	-54.12	7
+Joviânia		BR	206	-17.81	-49.61	7
+Jepelacio		PE	2044	-6.12	-76.95	20
+Jaraguari		BR	345	-20.14	-54.40	138
+Jessup		US	509	39.15	-76.78	16
+Jagatballabhpur		IN	64	22.68	88.11	6
+Jiangtai		CN	71	34.09	104.41	0
+Jindong		CN	1	29.20	108.85	0
+Jovim		PT	984	41.11	-8.52	190
+Jesteburg		DE	572	53.31	9.95	41
+Jœuf	Joeuf	FR	921	49.23	6.02	69
+Jurançon		FR	954	43.29	-0.39	69
+Jolalpan		MX	179	18.32	-98.84	8
+Juigné		FR	823	47.72	-0.39	69
+Jowzdān		IR	202	32.56	51.37	24
+Jinjing		CN	65	24.57	118.60	0
+Jesús de Otoro		HN	2505	14.49	-87.98	143
+Jrvezh		AM	2038	40.19	44.62	122
+Jockgrim		DE	1070	49.09	8.27	41
+Jiazhou		CN	4	22.57	113.90	0
+Jikamshi		NG	444	12.17	7.77	3
+Jenāḩ		IR	769	27.02	54.28	24
+Jonuta		MX	767	18.09	-92.14	8
+Jām Sāhib		PK	17	26.30	68.63	5
+Jettingen-Scheppach		DE	211	48.39	10.44	41
+Jagersfontein		ZA	531	-29.76	25.43	14
+Jackson		US	526	43.32	-88.17	53
+Jabera		IN	147	23.56	79.68	6
+Junco do Seridó		BR	377	-7.00	-36.71	58
+Jimbaran		ID	736	-7.95	110.77	17
+Jardas al ‘Abīd	Jardas al 'Abid	LY	1682	32.30	20.99	109
+Juti		BR	345	-22.86	-54.60	138
+Jesús María Garza		MX	495	16.40	-93.29	8
+Jaworze		PL	892	49.79	18.95	84
+Jansenville		ZA	300	-32.94	24.67	14
+Jussara		BR	155	-23.62	-52.47	7
+Jimena de la Frontera		ES	438	36.44	-5.45	42
+Jaraíz de la Vera		ES	1326	40.06	-5.75	42
+Jimenez		PH	413	8.34	123.84	44
+Jiegan		CN	71	33.29	105.10	0
+Jāfarpur Kalān		IN	18	28.59	76.92	6
+Joaquín Suárez		UY	1820	-34.74	-56.03	112
+Jimaní		DO	2721	18.49	-71.85	66
+Jandaíra		BR	352	-5.36	-36.13	58
+Jabłonna	Jablonna	PL	177	52.38	20.92	84
+Jindabyne		AU	51	-36.42	148.62	26
+Jokela		FI	453	60.55	24.96	165
+Johnson Lane		US	469	39.05	-119.72	38
+Jequitaí		BR	109	-17.24	-44.45	7
+Jalah		IN	329	26.24	91.72	6
+Jūlis		IL	1747	32.94	35.18	135
+Jaltepec		MX	972	20.12	-98.42	8
+Jām		IN	42	19.19	78.28	6
+Jambeiro		BR	14	-23.25	-45.69	7
+Jõgeva		EE	2983	58.75	26.39	208
+Jokiniemi		FI	453	60.57	26.46	165
+Jambanjali		GM	724	13.28	-16.73	217
+Jainur		IN	42	19.37	78.91	6
+Jūjīl		IR	202	32.57	51.49	24
+Johnsburg		US	112	42.38	-88.24	53
+Jima Abajo		DO	1577	19.13	-70.38	66
+Jánossomorja		HU	1424	47.79	17.14	83
+Jagadāpatnam		IN	63	9.97	79.19	6
+Jandaia		BR	206	-17.05	-50.15	7
+Jakar		BT	2996	27.55	90.75	262
+Jackson		US	340	39.05	-82.64	16
+Jaborandi		BR	14	-20.69	-48.41	7
+Justicia		ZA	931	-24.88	31.41	14
+Juá dos Vieiras		BR	121	-3.53	-41.30	58
+Jászladány		HU	1803	47.37	20.17	83
+Jablanica		BA	431	43.66	17.76	157
+Jaltocán		MX	972	21.13	-98.54	8
+Jeceaba		BR	109	-20.53	-43.99	7
+Javier Rojo Gómez		MX	972	20.07	-98.42	8
+Jamul		US	78	32.72	-116.88	38
+Jammā‘īn	Jamma'in	PS	1284	32.13	35.20	244
+Jemeppe-sur-Sambre		BE	1149	50.47	4.67	131
+Jayanca		PE	490	-6.39	-79.82	20
+Jahnsdorf		DE	522	50.75	12.85	41
+Jenipapo de Minas		BR	109	-17.08	-42.26	7
+Jaunay-Clan		FR	954	46.69	0.37	69
+Juan Díaz Covarrubias		MX	662	18.16	-95.19	8
+Jordan		US	689	44.67	-93.63	53
+Joshua		US	130	32.46	-97.39	53
+Jhompra		IN	264	21.83	85.57	6
+Järna	Jaerna	SE	208	59.09	17.57	94
+Juchipila		MX	1249	21.41	-103.12	8
+Jamesburg		US	905	40.35	-74.44	16
+Jūjō-nakahara		JP	23	35.77	139.72	12
+James Island		US	1360	32.72	-79.96	16
+José Boiteux		BR	449	-26.96	-49.63	7
+Jarikaba		SR	3008	5.81	-55.33	234
+Jade		DE	572	53.33	8.20	41
+Janzé		FR	1051	47.96	-1.50	69
+James City		US	341	35.09	-77.03	16
+Jussari		BR	110	-15.19	-39.50	52
+Jilma		TN	2089	35.27	9.42	158
+Jetibá		BR	566	-20.02	-40.68	7
+Jequitibá		BR	109	-19.24	-44.03	7
+Janiópolis		BR	155	-24.14	-52.78	7
+Jutaí		BR	134	-5.18	-68.90	64
+Junction City		US	460	44.22	-123.21	38
+Jassans-Riottier		FR	564	45.98	4.76	69
+Jalgaon		IN	13	17.74	73.19	6
+José da Penha		BR	352	-6.32	-38.28	58
+Juvenília		BR	109	-14.26	-44.16	52
+Jilemnice		CZ	1573	50.61	15.51	118
+Jijila		RO	1861	45.30	28.15	81
+Jarjapupeta		IN	176	18.18	83.44	6
+Jamestown		US	1183	41.50	-71.37	16
+Jonage		FR	564	45.80	5.05	69
+Jászkisér		HU	1803	47.45	20.22	83
+Jhagarwas		IN	93	26.91	74.31	6
+Joseni		RO	2231	46.70	25.50	81
+Jaumave		MX	508	23.41	-99.38	123
+Jedlicze		PL	1158	49.72	21.65	84
+Juva		FI	2026	61.90	27.85	165
+Jakomäki	Jakomaeki	FI	453	60.26	25.08	165
+James Calata		ZA	300	-31.12	26.81	14
+Jala		MX	805	21.10	-104.44	150
+Johanngeorgenstadt		DE	522	50.43	12.71	41
+Jan-Phyl Village		US	317	28.02	-81.77	16
+Janja		BA	1082	44.67	19.25	157
+Juan de Herrera		DO	1789	18.87	-71.24	66
+Jianjiang		CN	65	26.55	119.75	0
+Jeanerette		US	752	29.91	-91.66	53
+Jāydasht		IR	257	28.80	52.63	24
+Juankoski		FI	1454	63.06	28.33	165
+Jordanstown		GB	780	54.68	-5.90	15
+Jindong		CN	71	33.91	106.31	0
+Jua		IN	1578	15.53	73.95	6
+Jilikŭl		TJ	1102	37.49	68.53	160
+Jacuípe		BR	306	-8.84	-35.46	128
+Jaboti		BR	155	-23.74	-50.08	7
+Jean-Rabel		HT	857	19.85	-73.19	114
+Joca Marques		BR	357	-3.50	-42.43	58
+Júlio Borges		BR	357	-10.33	-44.24	58
+Jebilat		KE	2441	-0.69	35.07	34
+Jawāla Mukhi		IN	1236	31.87	76.32	6
+Jannat Makān		IR	372	32.18	48.82	24
+Julayjilah		SA	256	25.50	49.60	31
+Jeżowe		PL	1158	50.37	22.13	84
+Jannātah		PS	1284	31.67	35.22	244
+Jainagar		IN	236	23.66	85.32	6
+Jöhlingen	Joehlingen	DE	489	49.03	8.57	41
+Jogindarnagar		IN	1236	31.99	76.79	6
+Jastrebarsko		HR	2346	45.67	15.65	163
+Jílové		CZ	1648	50.76	14.10	118
+Jebel		RO	991	45.56	21.21	81
+Janopol		PH	339	14.09	121.09	44
+Jelah		BA	431	44.65	17.96	157
+Jonesborough		US	435	36.29	-82.47	16
+Jabā		SY	2241	33.16	35.93	71
+Jakiri		CM	675	6.10	10.65	105
+Jílové u Prahy		CZ	1818	49.90	14.49	118
+Jaworzyna Śląska		PL	442	50.91	16.43	84
+Jicaltepec Autopan		MX	188	19.37	-99.64	8
+Jones		PH	1258	16.56	121.70	44
+Jablunkov		CZ	908	49.58	18.76	118
+Juazeiro do Piauí		BR	357	-5.17	-41.71	58
+Jordanów		PL	379	49.65	19.83	84
+Jacaré dos Homens		BR	306	-9.64	-37.20	128
+Janagdong		PH	339	13.90	121.51	44
+Jām Khāneh		IR	976	36.59	53.26	24
+Jestetten		DE	489	47.65	8.57	41
+Jiangpan		CN	71	33.78	104.36	0
+Junco do Maranhão		BR	338	-1.88	-46.07	58
+Jesuânia		BR	109	-22.00	-45.29	7
+Jargalant		MN	2370	46.93	91.09	296
+Jurilovca		RO	1861	44.77	28.87	81
+José Pedro Varela		UY	2206	-33.45	-54.54	112
+Japi		BR	352	-6.46	-35.95	58
+Jordan Springs		AU	51	-33.72	150.73	26
+Jacou		FR	574	43.66	3.91	69
+Jaswantpura		IN	93	24.80	72.46	6
+Janowiec Wielkopolski		PL	813	52.76	17.49	84
+Joshipur		IN	264	21.96	86.08	6
+Jaramataia		BR	306	-9.66	-37.00	128
+Jungapeo de Juárez		MX	410	19.46	-100.49	8
+Jedlina-Zdrój		PL	442	50.72	16.35	84
+Jääli	Jaeaeli	FI	1095	65.09	25.69	165
+Jouars-Pontchartrain		FR	140	48.79	1.90	69
+Josenii Bârgăului		RO	1733	47.22	24.68	81
+Jiuxiangling		CN	4	22.59	113.95	0
+Jaltepec		MX	188	19.73	-98.63	8
+Jankomir		HR	451	45.79	15.90	163
+Jinnīyah		SY	553	36.32	38.91	71
+Jalapa		MX	767	17.72	-92.81	8
+Jāvarsīān		IR	582	34.25	49.33	24
+Jāverseyān		IR	582	34.26	49.32	24
+Jay		US	1847	44.50	-70.22	16
+Jackson		US	576	33.29	-83.97	16
+Jadowniki		PL	379	49.96	20.64	84
+Japira		BR	155	-23.81	-50.14	7
+Jackson		US	1100	31.51	-87.89	53
+Jiana Veche		RO	1727	44.39	22.67	81
+Johnstown		US	340	40.15	-82.69	16
+Jerago Con Orago		IT	233	45.70	8.80	62
+Jasienica		PL	892	49.81	18.92	84
+Jaibón		DO	2071	19.61	-71.15	66
+Jaren		NO	2359	60.39	10.56	127
+Javādīyeh		IR	41	35.21	51.67	24
+Junee		AU	51	-34.87	147.58	26
+Jokioinen		FI	1831	60.80	23.48	165
+Jalupa		MX	767	18.14	-93.05	115
+Jahnatal		DE	522	51.20	13.16	41
+Jabłonka	Jablonka	PL	379	49.48	19.69	84
+Jegălia		RO	2482	44.30	27.63	81
+Janduís		BR	352	-6.02	-37.41	58
+Jonesboro		US	576	33.52	-84.35	16
+Juntas		CR	2114	10.28	-84.96	218
+Jabłoń Dąbrowa	Jablon Dabrowa	PL	875	52.91	22.70	84
+Järvenperä	Jaervenperae	FI	453	60.24	24.71	165
+Jakovo		RS	250	44.75	20.26	111
+Jākhri		IN	1236	31.49	77.70	6
+Jicang		CN	71	34.72	102.83	0
+Jackson		US	78	38.35	-120.77	38
+Jantetelco		MX	797	18.72	-98.78	8
+Jangīyeh		IR	372	31.24	48.62	24
+Jim Thorpe		US	196	40.88	-75.73	16
+Jonesboro		US	752	32.24	-92.72	53
+James Craik		AR	142	-32.16	-63.47	70
+Jhinghipahari		IN	236	23.81	86.30	6
+Janjanbureh		GM	2846	13.54	-14.76	217
+Joroinen		FI	1454	62.18	27.83	165
+Jonzac		FR	954	45.45	-0.43	69
+Japaraíba		BR	109	-20.14	-45.50	7
+Jerumenha		BR	357	-7.09	-43.51	58
+Jessup		US	196	41.47	-75.56	16
+Jatobá do Piauí		BR	357	-4.77	-41.82	58
+Jarnac		FR	954	45.68	-0.17	69
+Józefosław	Jozefoslaw	PL	177	52.10	21.05	84
+Jonai Bazar		IN	329	27.83	95.22	6
+Jurva		FI	1848	62.68	21.98	165
+Joinville		FR	921	48.44	5.14	69
+Jenkintown		US	196	40.10	-75.13	16
+Jarplund-Weding		DE	985	54.74	9.42	41
+Jorada		IN	264	20.92	85.12	6
+Jitotol		MX	495	17.07	-92.86	8
+Jurema		BR	357	-9.22	-43.13	58
+Jacksboro		US	130	33.22	-98.16	53
+Jerez		GT	1345	14.09	-89.75	133
+Jacala		MX	972	21.01	-99.19	8
+Jianshan		CN	71	33.03	104.86	0
+Jefferson		US	576	33.45	-83.31	16
+Jasień		PL	1493	51.75	15.01	84
+Jundrov		CZ	698	49.21	16.55	118
+João Ramalho		BR	14	-22.25	-50.77	7
+Jezerski		BA	431	44.98	16.09	157
+Jatun Orcochiri		PE	275	-15.75	-71.35	20
+Jedelienne		TN	1689	35.59	9.06	158
+Jhāb		IN	93	25.02	71.83	6
+Joanésia		BR	109	-19.17	-42.68	7
+Jicaltepec Cuexcontitlán		MX	188	19.37	-99.63	8
+Jimbaran		ID	178	-7.16	110.47	17
+Jemnice		CZ	2042	49.02	15.57	118
+Jaborá		BR	449	-27.18	-51.73	7
+Jevnaker		NO	1657	60.24	10.39	127
+Jack's Point		NZ	1406	-45.07	168.75	91
+Jocoro		SV	2649	13.62	-88.02	188
+Jampruca		BR	109	-18.46	-41.80	7
+Jersey Shore		US	196	41.20	-77.26	16
+Jourdanton		US	130	28.92	-98.55	53
+Jaena		PH	612	11.42	122.40	44
+José Raydan		BR	109	-18.22	-42.50	7
+Jayune		PE	275	-15.56	-71.30	20
+Júlio Mesquita		BR	14	-22.01	-49.79	7
+Jargeau		FR	1364	47.86	2.13	69
+Jiawa Airikecun		CN	74	38.17	85.51	36
+Jyderup		DK	2004	55.84	11.55	120
+Jyderup		DK	2004	55.66	11.42	120
+Jalcocotán		MX	805	21.48	-105.10	150
+Jefferson		US	1105	42.02	-94.38	53
+Jonquières		FR	356	44.12	4.90	69
+Jongīyeh		IR	372	31.26	48.62	24
+Jesús del Monte		MX	410	19.65	-101.15	8
+Jardim do Mulato		BR	357	-6.10	-42.63	58
+Jundiá		BR	306	-8.93	-35.57	128
+Jasper		US	317	30.52	-82.95	16
+Jiquilillo		NI	1446	12.75	-87.45	134
+Joka		IN	64	22.49	87.97	6
+Jægerspris	Jaegerspris	DK	281	55.85	11.99	120
+Jagstfeld		DE	489	49.24	9.20	41
+Juuka		FI	1736	63.23	29.25	165
+Jielong		CN	1	29.60	107.89	0
+Jebha		MA	304	35.21	-4.67	40
+Jodłowa	Jodlowa	PL	1158	49.87	21.28	84
+Jeleśnia		PL	892	49.64	19.33	84
+Jermuk		AM	2940	39.84	45.67	122
+June Park		US	317	28.07	-80.68	16
+Jariştea		RO	1853	45.78	27.07	81
+Jaroměřice nad Rokytnou		CZ	2042	49.09	15.89	118
+Jacó		CR	2254	9.61	-84.63	218
+Jiabong		PH	968	11.76	124.95	44
+Juban		PH	1191	12.85	123.99	44
+Joutsa		FI	1335	61.73	26.12	165
+Jovita		AR	142	-34.52	-63.94	70
+Jalālābād		IR	202	32.61	51.32	24
+Jelling		DK	1212	55.76	9.43	120
+Joquicingo de León Guzmán		MX	188	19.05	-99.53	8
+Jegenstorf		CH	1469	47.05	7.51	204
+Jesús Carranza		MX	662	17.44	-95.03	8
+Jorochito		BO	166	-18.06	-63.43	72
+Jina		RO	1398	45.78	23.68	81
+Jelka		SK	1897	48.15	17.51	199
+José Gonçalves de Minas		BR	109	-16.91	-42.60	7
+Jazīreh-ye Shīf		IR	1262	29.07	50.88	24
+Jauriān		IN	227	32.83	74.58	6
+Jasper		CA	243	52.88	-118.08	108
+Jovellar		PH	1191	13.07	123.60	44
+Jamapa		MX	662	19.04	-96.24	8
+Jiříkov		CZ	1648	51.00	14.57	118
+Jastarnia		PL	597	54.70	18.68	84
+Jomulco		MX	805	21.10	-104.43	150
+Johannesberg		DE	211	50.03	9.14	41
+Jasper Park Lodge		CA	243	52.89	-118.06	108
+Jarrie		FR	564	45.12	5.76	69
+Jankowice Rybnickie		PL	892	50.04	18.55	84
+Jilotepec		MX	662	19.61	-96.95	8
+Jeriquara		BR	14	-20.31	-47.59	7
+Jacob-Bellecombette		FR	564	45.56	5.91	69
+Jedburgh		GB	481	55.48	-2.55	15
+Jumiltepec		MX	797	18.91	-98.78	8
+Joaquim Felício		BR	109	-17.76	-44.17	7
+Jodhan		IN	11	30.80	75.76	6
+Jinhe		CN	91	27.72	109.60	0
+Jackson		US	752	30.84	-91.22	53
+Japan		ID	178	-6.67	110.92	17
+Jaboticaba		BR	215	-27.63	-53.28	7
+Jugno		PH	328	9.47	123.20	44
+Jászalsószentgyörgy		HU	1803	47.37	20.10	83
+Juramento		BR	109	-16.85	-43.59	7
+Jasper		US	576	34.47	-84.43	16
+Juillan		FR	574	43.20	0.02	69
+Jejkowice		PL	892	50.11	18.47	84
+Jilavele		RO	2166	44.77	26.53	81
+Jouarre		FR	140	48.93	3.13	69
+Jundiá		BR	352	-6.27	-35.33	58
+Jamestown		US	341	35.99	-79.94	16
+Jemgum		DE	572	53.27	7.39	41
+Jüri	Jueri	EE	716	59.36	24.90	208
+Jasov		SK	1063	48.68	20.98	199
+Jrashen		AM	1739	40.79	44.19	122
+Jablonné v Podještědí		CZ	1573	50.77	14.76	118
+Jiming		CN	1	31.71	108.60	0
+Jugów		PL	442	50.63	16.52	84
+Jedlnia-Letnisko		PL	177	51.43	21.34	84
+Jaquirana		BR	215	-28.88	-50.36	7
+Jeßnitz	Jessnitz	DE	1011	51.68	12.30	41
+Juelsminde		DK	900	55.71	10.02	120
+Janahyr		TM	1633	38.97	56.23	129
+Jomala		AX	2984	60.15	19.95	331
+Jabłonowo Pomorskie	Jablonowo Pomorskie	PL	813	53.39	19.16	84
+Jābūz		IR	131	35.23	58.08	24
+Johnson		US	1137	36.13	-94.17	53
+Josenópolis		BR	109	-16.55	-42.52	7
+Jaša Tomić		RS	1098	45.45	20.86	111
+Josipovac		HR	1759	45.58	18.58	163
+Jayobamba		PE	661	-14.09	-71.34	20
+Jayubó		PH	612	11.05	122.38	44
+Jayuya		PR	3154	18.22	-66.59	203
+Jateí		BR	345	-22.48	-54.30	138
+Jutiquile		HN	1374	14.72	-86.08	143
+Jaloxtoc		MX	797	18.72	-98.90	8
+Juziers		FR	140	48.99	1.85	69
+Jardines de San Sebastián		MX	217	20.52	-103.42	8
+Juan Aldama		MX	767	17.61	-93.03	8
+Jouques		FR	356	43.64	5.64	69
+Jersey Farm		GB	30	51.77	-0.30	15
+Jemielnica		PL	1436	50.55	18.38	84
+Johnston City		US	112	37.82	-88.93	53
+Juan Bautista Alberdi		AR	506	-34.44	-61.81	47
+Jobos		PR	2507	17.96	-66.17	203
+Juno Beach		US	317	26.88	-80.05	16
+Juchitlán		MX	217	20.08	-104.10	8
+Joachimsthal		DE	1200	52.98	13.74	41
+Jewett City		US	1338	41.61	-71.98	16
+Justin		US	130	33.08	-97.30	53
+Jhahura		IN	182	26.05	86.67	6
+Jamestown		US	78	37.95	-120.42	38
+Janfida		AM	2082	40.04	44.03	122
+Javalera		PH	339	14.26	120.92	44
+Jaunmārupe		LV	2568	56.87	23.94	155
+Jawaharnagar		IN	45	22.36	73.13	6
+Jargalant		MN	1601	49.06	104.40	146
+Jena		US	752	31.68	-92.13	53
+Jandelsbrunn		DE	211	48.73	13.70	41
+Jaú do Tocantins		BR	855	-12.65	-48.59	220
+Jirlău		RO	1308	45.17	27.17	81
+Jacksonwald		US	196	40.32	-75.85	16
+Jamilena		ES	438	37.75	-3.91	42
+Jeziorany		PL	1252	53.98	20.75	84
+Jari		BR	215	-29.29	-54.22	7
+Juchitán		MX	455	16.63	-98.64	8
+Jacutinga		BR	215	-27.73	-52.53	7
+Jundiaí do Sul		BR	155	-23.44	-50.25	7
+Jevenstedt		DE	985	54.23	9.66	41
+Jasper		US	435	35.07	-85.63	53
+Jamu Mare		RO	991	45.25	21.42	81
+Jirny		CZ	1818	50.12	14.70	118
+Jagüey de Téllez (Estación Téllez)	Jagueey de Tellez (Estacion Tellez)	MX	972	19.98	-98.79	8
+Jefferson		US	460	44.72	-123.01	38
+Jabonga		PH	851	9.34	125.52	44
+Jīsh		IL	1747	33.02	35.45	135
+Jarmen		DE	1159	53.92	13.34	41
+Jackson		US	689	43.62	-94.99	53
+Javalí Nuevo		ES	613	37.99	-1.22	42
+Japitan		PH	328	10.13	123.50	44
+Jonschwil		CH	1758	47.42	9.09	204
+Jubbega		NL	1460	53.00	6.12	142
+Jaba‘	Jaba'	PS	1284	31.86	35.26	244
+Jimalalud		PH	328	9.98	123.20	44
+Jayyūs		PS	1284	32.20	35.03	244
+Jesewitz		DE	522	51.42	12.56	41
+Jelšava		SK	1771	48.63	20.24	199
+Jaluco		MX	217	19.23	-104.68	8
+Josefina		PH	315	8.20	123.53	44
+Jicolapa		MX	179	19.97	-97.97	8
+Jarovce		SK	669	48.06	17.11	199
+Juárez Coronaco		MX	179	19.36	-98.53	8
+Jojoima		SL	256	7.88	-10.79	151
+Jallais		FR	823	47.20	-0.87	69
+Jūqīn		IR	759	36.37	48.32	24
+Joshil		MX	495	17.25	-92.36	8
+Jaworzynka		PL	892	49.54	18.87	84
+Jarandilla de la Vera		ES	1326	40.13	-5.66	42
+Jiufen		TW	75	25.11	121.84	19
+Jaguaraçu		BR	109	-19.65	-42.75	7
+Jászjákóhalma		HU	1803	47.52	19.99	83
+Jar		IN	101	27.74	80.60	6
+Jablonné nad Orlicí		CZ	1663	50.03	16.60	118
+Jrarat		AM	2082	40.07	44.27	122
+Jumirim		BR	14	-23.09	-47.78	7
+Jocoqui		MX	195	20.58	-100.70	8
+Juneda		ES	181	41.55	0.82	42
+Jefferson		US	340	41.74	-80.77	16
+Jaquimeyes		DO	1749	18.31	-71.16	66
+Jvara		GE	1434	41.53	44.35	106
+Juanacatlán		MX	217	20.03	-103.69	8
+Jahedpur		BD	1026	24.83	91.65	10
+Julita		PH	968	10.97	124.96	44
+Jesús María		MX	194	20.62	-100.26	8
+João Costa		BR	357	-8.49	-42.42	58
+José María Morelos		MX	217	19.68	-105.18	8
+Jalcomulco		MX	662	19.33	-96.76	8
+Jinping		CN	1	31.21	109.94	0
+Jones		US	440	35.57	-97.29	53
+Jedovnice		CZ	698	49.34	16.76	118
+Jiangbian		CN	4	22.78	113.81	0
+Jasień		PL	379	49.97	20.57	84
+Jonquières-Saint-Vincent		FR	574	43.83	4.56	69
+Jaupaci		BR	206	-16.18	-50.95	7
+Jetzendorf		DE	211	48.43	11.42	41
+Jarrettsville		US	509	39.60	-76.48	16
+Johnson Creek		US	526	43.08	-88.77	53
+Javier Rojo Gómez		MX	353	18.27	-88.68	140
+Juan Aldama (El Tigre)		MX	383	24.94	-107.82	150
+Jacksonville		US	460	42.31	-122.97	38
+Jardínes del Grijalva		MX	495	16.73	-93.03	8
+Järveküla	Jaervekuela	EE	716	59.38	24.81	208
+Juḩr ad Dīk		PS	692	31.46	34.44	206
+Jerzu		IT	1333	39.79	9.52	62
+Jankowice		PL	892	50.00	18.99	84
+Jevíčko		CZ	1663	49.63	16.71	118
+Jawornik		PL	379	49.86	19.89	84
+Jesús Nazareno		MX	179	18.88	-97.62	8
+Johnsonburg		US	196	40.89	-78.88	16
+Jarácuaro		MX	410	19.56	-101.68	8
+Jutiapa		HN	1075	15.77	-86.52	143
+Jalaud		PH	612	10.84	122.64	44
+Jokkmokk		SE	1745	66.61	19.82	94
+Juan Martín		MX	195	20.47	-100.75	8
+Jalpa de los Baños		MX	188	19.68	-99.87	8
+Juan Marcos (San José Buenavista)		MX	662	19.73	-97.20	8
+Jacinto Aráuz		AR	1574	-38.09	-63.43	189
+Justvik		NO	1504	58.20	8.03	127
+Juchique de Ferrer		MX	662	19.84	-96.69	8
+Jaffrey		US	1538	42.81	-72.02	16
+Josselin		FR	1051	47.96	-2.55	69
+Jánosháza		HU	1741	47.12	17.17	83
+Jamabalod		PH	612	10.88	122.62	44
+Janos		MX	209	30.89	-108.19	95
+Japitan		PH	612	10.77	123.54	44
+Judenbach		DE	1089	50.40	11.22	41
+Jánoshida		HU	1803	47.38	20.07	83
+Jarreng		GM	2846	13.62	-15.18	217
+Juneau		US	526	43.41	-88.71	53
+Jalón		ES	376	38.74	-0.01	42
+Jibao-an		PH	612	10.78	122.50	44
+Jesup		US	1105	42.48	-92.06	53
+Jesberg		DE	462	51.00	9.15	41
+Janów Podlaski		PL	801	52.19	23.21	84
+Jászszentandrás		HU	1803	47.58	20.18	83
+Jesús María		MX	805	22.25	-104.52	150
+Jakabszállás		HU	1542	46.76	19.61	83
+Jämjö	Jaemjoe	SE	1852	56.19	15.84	94
+Joachín		MX	662	18.64	-96.24	8
+Jemison		US	1100	32.96	-86.75	53
+Jászszentlászló		HU	1542	46.57	19.76	83
+José María Morelos		MX	495	16.04	-91.83	8
+Joroan		PH	1191	13.49	123.62	44
+Johannedal		SE	1951	62.43	17.37	94
+Jübek	Juebek	DE	985	54.56	9.40	41
+Jacaleapa		HN	1036	14.02	-86.67	143
+Jakovlje		HR	2346	45.94	15.86	163
+Jupiá		BR	449	-26.40	-52.73	7
+José María Pino Suárez (Nuevo Nahuapa)		MX	217	19.95	-105.33	8
+Jim Brown		ZA	739	-24.98	31.09	14
+Javorník		CZ	1592	50.39	17.00	118
+Jesús		PY	1766	-27.06	-55.74	98
+Jince		CZ	1818	49.79	13.98	118
+Juszczyn		PL	379	49.69	19.69	84
+Jonka		IN	64	22.69	87.99	6
+Jingfeng		CN	65	24.97	118.96	0
+Jābān		IR	41	35.65	52.25	24
+Jaleaca de Catalán		MX	455	17.45	-99.86	8
+Jay		US	440	36.42	-94.80	53
+Jefferson		US	1847	44.21	-69.45	16
+Jalpilla		MX	422	21.40	-98.87	8
+Jarales		US	524	34.61	-106.76	156
+Jowlarestān		IR	202	32.58	51.55	24
+Johanniskirchen		DE	211	48.53	12.95	41
+Jagstzell		DE	489	49.03	10.10	41
+Jibert		RO	983	46.00	25.07	81
+Jutogh		IN	1236	31.10	77.12	6
+Jericó		MX	495	16.29	-92.97	115
+Jászkarajenő		HU	1800	47.05	20.07	83
+Jaguimitan		PH	612	11.14	122.72	44
+Janitzio		MX	410	19.57	-101.65	8
+Jaslovské Bohunice		SK	1897	48.48	17.65	199
+Juan E. García		MX	570	25.49	-103.69	123
+Janovice nad Úhlavou		CZ	1190	49.35	13.22	118
+Junction		US	130	30.49	-99.77	53
+Jorobas		MX	188	19.82	-99.25	8
+Jardim de Angicos		BR	352	-5.65	-35.97	58
+Jengen		DE	211	48.00	10.73	41
+Jalbūn		PS	1284	32.46	35.42	244
+Józefów		PL	801	50.48	23.05	84
+Jogīghopa		IN	329	26.23	90.57	6
+Jöhstadt	Joehstadt	DE	522	50.51	13.09	41
+Juigné sur Loire		FR	823	47.41	-0.48	69
+Jamestown West		US	31	42.09	-79.28	16
+Julián Grajales		MX	495	16.49	-92.97	8
+Jabalquinto		ES	438	38.02	-3.73	42
+Jā’īnak	Ja'inak	IR	1262	28.79	51.07	24
+Javānmardī		IR	1428	31.46	51.15	24
+Jennersdorf		AT	2812	46.94	16.14	85
+Jinling		CN	1	29.99	108.50	0
+Johnsonburg		US	196	41.49	-78.68	16
+Jard-sur-Mer		FR	823	46.42	-1.58	69
+Jericó		HN	1531	15.95	-85.97	143
+Junglinster		LU	3054	49.71	6.25	271
+Jāyezān		IR	372	30.88	49.85	24
+Jovellar		PH	164	7.06	126.46	44
+Jackson		US	482	37.83	-84.87	16
+Jadranska Lešnica		RS	250	44.59	19.35	111
+Juradó		CO	1426	7.10	-77.76	21
+Jinočany		CZ	1818	50.03	14.27	118
+Jenāqerd		IR	691	38.30	48.12	24
+Johnston		US	1360	33.83	-81.80	16
+Jaunciems		LV	411	57.04	24.17	155
+José María Morelos		MX	978	16.20	-97.93	8
+Jesús María		MX	383	25.09	-107.45	150
+Jubasan		PH	968	12.48	124.29	44
+Jantianon		PH	328	9.44	123.17	44
+Jīrandeh		IR	505	36.70	49.79	24
+Julbach		DE	211	48.25	12.96	41
+Ják		HU	1741	47.14	16.58	83
+Juarina		BR	855	-8.12	-49.06	220
+Jaltomate		MX	423	22.02	-102.15	8
+Jarkovac		RS	1098	45.27	20.76	111
+Jerichow		DE	1011	52.50	12.03	41
+Junction City		US	482	37.59	-84.79	16
+Javier		PH	851	8.49	126.08	44
+Joaquim Egídio		BR	14	-22.89	-46.94	7
+Jellico		US	435	36.59	-84.13	16
+Jowkār		IR	557	34.43	48.69	24
+Juan Gil Preciado		MX	217	20.37	-103.73	8
+Jonesville		US	341	36.24	-80.84	16
+Janesville		US	689	44.12	-93.71	53
+Jaux		FR	1019	49.39	2.78	69
+Jáchymov		CZ	2112	50.36	12.93	118
+Jīt		PS	1284	32.21	35.17	244
+Jalaud		PH	612	10.89	122.75	44
+Jerzmanowice		PL	379	50.21	19.75	84
+Jászdózsa		HU	1803	47.57	20.02	83
+Jagodje		SI	2789	45.53	13.65	224
+Jānqūr		IR	228	38.15	46.90	24
+Jonesville		US	467	41.98	-84.66	168
+Jamao al Norte		DO	1903	19.64	-70.45	66
+Jablonica		SK	1897	48.61	17.42	199
+Jedwabne		PL	875	53.29	22.30	84
+José Batlle y Ordóñez		UY	2206	-33.47	-55.15	112
+Jerzmanowo-Jarnołtów-Strachowice-Osiniec	Jerzmanowo-Jarnoltow-Strachowice-Osiniec	PL	442	51.12	16.86	84
+Jal		US	524	32.11	-103.19	156
+Juilly		FR	140	49.01	2.71	69
+Jampang		PH	328	9.91	123.60	44
+Jalipa		MX	1291	19.12	-104.27	8
+Jindera		AU	51	-35.95	146.89	26
+Jabugo		ES	438	37.92	-6.73	42
+Junia		BD	20	24.11	90.57	10
+Jonesville		US	752	31.63	-91.82	53
+Jumprava		LV	2476	56.68	24.97	155
+Jasonville		US	354	39.16	-87.20	141
+Jamindan		PH	612	11.40	122.50	44
+Jagupit		PH	851	9.24	125.56	44
+Jackson		US	482	37.55	-83.38	16
+Jơ Ngây		VN	247	15.93	107.77	4
+Jouy-sur-Morin		FR	140	48.80	3.27	69
+Jesúpolis		BR	206	-15.95	-49.37	7
+José Enrique Rodó		UY	2142	-33.70	-57.53	112
+Jelenec		SK	1674	48.38	18.22	199
+Jefferson		US	509	39.36	-77.53	16
+Jeti		IN	101	26.34	80.87	6
+Jarigue		PH	612	11.87	121.44	44
+Jenkins		US	482	37.17	-82.63	16
+Jasienica Rosielna		PL	1158	49.75	21.94	84
+Janowice Wielkie		PL	442	50.88	15.92	84
+José María Morelos y Pavón		MX	382	28.10	-110.69	149
+Jālgaon		BD	307	25.79	88.47	10
+Jermyn		US	196	41.53	-75.55	16
+Jarak		RS	1098	44.92	19.75	111
+José María Pino Suárez		MX	495	16.51	-93.74	8
+Jinşāfūţ		PS	1284	32.18	35.13	244
+Jatznick		DE	1159	53.58	13.94	41
+João Dias		BR	352	-6.27	-37.80	58
+Jones Creek		US	130	28.97	-95.46	53
+Jalpilla		MX	195	20.73	-100.72	8
+Јурумлери	Jurumleri	MK	610	41.97	21.56	195
+Janovice		CZ	908	49.62	18.41	118
+Jemelle		BE	1149	50.16	5.27	131
+Judson		US	1360	34.83	-82.43	16
+Jistebnice		CZ	1626	49.49	14.53	118
+Jefferson		US	130	32.76	-94.35	53
+Jarok		SK	1674	48.28	17.96	199
+Jabłonna	Jablonna	PL	801	51.09	22.59	84
+Jacuizinho		BR	215	-29.03	-53.06	7
+Jiuwei		CN	4	22.65	113.86	0
+Jūsheqān-e Estark		IR	202	34.05	51.22	24
+Jonestown		US	130	30.50	-97.92	53
+Jänschwalde		DE	1200	51.86	14.50	41
+Judsonia		US	1137	35.27	-91.64	53
+Jamestown		US	340	39.66	-83.73	16
+Jujutla		SV	2288	13.79	-89.86	188
+Jardin		FR	564	45.50	4.91	69
+Jiangwakou		CN	9	39.52	117.70	0
+Jarmina		HR	2376	45.32	18.73	163
+Juan Cousté		AR	506	-38.89	-63.14	47
+José María Pino Suárez		MX	570	23.88	-104.49	123
+Junjongan		BN	1877	4.81	114.85	275
+Jablůnka		CZ	1788	49.38	17.95	118
+Jasienica		PL	177	52.41	21.41	84
+Janamuato		MX	410	20.10	-101.58	8
+Juodupė		LT	1679	56.09	25.61	186
+Jesús María		MX	422	23.15	-102.19	8
+Jesenice		HR	1330	43.46	16.60	163
+Jambaló		CO	838	2.78	-76.32	21
+Jonstorp		SE	753	56.23	12.67	94
+Jean Lafitte		US	752	29.74	-90.13	53
+Jablonec nad Jizerou		CZ	1573	50.70	15.43	118
+Jalqamūs		PS	1284	32.42	35.36	244
+Janville-sur-Juine		FR	140	48.51	2.27	69
+Jacobsdorf		DE	1200	52.33	14.35	41
+Johnson City		US	130	30.28	-98.41	53
+Jonestown		US	196	40.41	-76.48	16
+Julián Blanco (Dos Caminos)		MX	455	17.22	-99.52	8
+Jacksboro		US	435	36.33	-84.18	16
+Jelenča		RS	250	44.73	19.73	111
+Jamestown		US	435	36.43	-84.93	53
+Jorăşti		RO	1092	45.98	27.87	81
+Johnston		GB	744	51.76	-5.00	15
+Jevremovac		RS	250	44.72	19.66	111
+Jaunjelgava		LV	2972	56.61	25.08	155
+Jiquipilco		MX	188	19.56	-99.61	8
+Juan Díaz		PA	2646	8.46	-80.29	207
+Jonchery-sur-Vesle		FR	921	49.29	3.81	69
+Jalisco		MX	495	16.43	-91.97	8
+Jutrosin		PL	551	51.65	17.17	84
+Jászfelsőszentgyörgy	Jaszfelsoszentgyoergy	HU	1803	47.51	19.78	83
+Jīān		IR	257	30.02	52.28	24
+Jiménez		MX	767	18.16	-92.93	8
+Jeseník nad Odrou		CZ	908	49.61	17.91	118
+Jaala		FI	1740	61.05	26.48	165
+Jägervorstadt	Jaegervorstadt	DE	1200	52.41	13.05	41
+Jembke		DE	572	52.50	10.76	41
+Jouy		FR	1364	48.51	1.55	69
+Jujurieux		FR	564	46.04	5.41	69
+Jakubov		SK	669	48.42	16.93	199
+Jacobus		US	196	39.88	-76.71	16
+Ježdovec		HR	451	45.77	15.85	163
+Jardines del Edén		MX	217	20.53	-103.36	8
+Jauca		PR	2945	17.97	-66.37	203
+Jiamaying		CN	27	37.21	115.95	0
+Jussey		FR	1289	47.83	5.90	69
+Jussac		FR	564	44.99	2.42	69
+Jauche		BE	1149	50.68	4.96	131
+Jenštejn		CZ	1818	50.15	14.61	118
+Jodłówka	Jodlowka	PL	1158	49.89	22.47	84
+Jesús María		MX	188	19.42	-100.00	8
+Jazan		IR	1264	36.21	54.39	24
+Järbo	Jaerbo	SE	1767	60.72	16.60	94
+Jobbágyi		HU	2276	47.83	19.68	83
+Jersbek		DE	985	53.74	10.22	41
+Jamestown		US	482	36.98	-85.06	53
+Jednorożec		PL	177	53.14	21.05	84
+Jeżów Sudecki		PL	442	50.94	15.74	84
+Jünkerath	Juenkerath	DE	1070	50.34	6.58	41
+Julimes		MX	209	28.42	-105.43	137
+Juan N. Méndez		MX	179	18.54	-97.77	8
+Jakhaly		GM	2846	13.55	-14.97	217
+Jopala		MX	179	20.16	-97.69	8
+Jiquilpan		MX	217	19.78	-103.78	8
+Jemez Pueblo		US	524	35.61	-106.73	156
+Ja‘farābād-e Akhavān	Ja'farabad-e Akhavan	IR	41	35.37	51.64	24
+Jimbaran		ID	443	-8.79	115.16	99
+Jardinópolis		BR	449	-26.72	-52.86	7
+Jurien Bay		AU	123	-30.31	115.04	59
+Jonstorp		SE	492	58.00	12.72	94
+Jaltepec de Candoyoc		MX	978	17.35	-95.41	8
+Jonesboro		US	112	37.45	-89.27	53
+Józefów		PL	177	52.19	20.70	84
+Jackson		US	1360	33.33	-81.79	16
+Janville		FR	1364	48.20	1.88	69
+Jelsa		HR	1330	43.16	16.69	163
+Jonadi		IT	1209	38.63	16.06	62
+Jeżewo		PL	813	53.51	18.49	84
+Juist		DE	572	53.68	7.00	41
+José María Morelos (La Yegüería)	Jose Maria Morelos (La Yegueeria)	MX	410	19.86	-100.88	8
+Jüngersdorf	Juengersdorf	DE	312	50.81	6.37	41
+Jumièges		FR	1198	49.43	0.82	69
+Johnsonville		US	435	36.06	-87.95	53
+Jānān Lū		IR	228	39.12	46.88	24
+José María Morelos y Pavón		MX	1249	23.86	-103.14	8
+Juan Jacobo Torres [Bodega de Totontepec]		MX	662	18.34	-95.26	8
+Jofrito		MX	194	20.86	-100.42	8
+Jrarbi		AM	2082	40.09	44.24	122
+Jicomé		DO	2071	19.65	-70.95	66
+Järna	Jaerna	SE	2159	60.53	14.37	94
+Jacarilla		ES	376	38.06	-0.87	42
+José Guadalupe Aguilera (Santa Lucía)		MX	570	24.45	-104.71	123
+Jrashen		AM	2462	40.05	44.51	122
+Jitia		RO	1853	45.58	26.72	81
+Jamesport		US	31	40.95	-72.58	16
+Jalubí		CZ	1788	49.12	17.43	118
+Janowice		PL	892	49.88	19.09	84
+Janków Przygodzki		PL	551	51.60	17.79	84
+Jeffersonville		US	482	37.97	-83.84	16
+Joaquín Miguel Gutiérrez		MX	495	15.81	-91.95	8
+Jitoucun		CN	65	26.48	119.61	0
+Jedlińsk		PL	177	51.51	21.12	84
+Jaroszowiec		PL	379	50.34	19.60	84
+Jaroszowice		PL	379	49.86	19.52	84
+Jois		AT	2812	47.96	16.80	85
+Juszczyna		PL	892	49.63	19.22	84
+Jifnā		PS	1284	31.96	35.21	244
+Jonesboro		US	354	40.48	-85.63	141
+Jonen		CH	2509	47.30	8.39	204
+Javené		FR	1051	48.32	-1.22	69
+John Day		US	460	44.42	-118.95	38
+Judendorf		AT	864	47.12	15.35	85
+Jugenheim		DE	1070	49.89	8.08	41
+Jammālah		PS	1284	31.97	35.09	244
+Joaquín Miguel Gutiérrez		MX	495	16.37	-93.37	8
+Jiménez del Teul		MX	1249	23.25	-103.80	8
+Járdánháza		HU	1310	48.15	20.25	83
+Jämijärvi	Jaemijaervi	FI	1698	61.82	22.70	165
+Juupajoki		FI	965	61.80	24.37	165
+Jalapa		MX	455	16.71	-99.06	8
+Jerome		US	112	39.77	-89.68	53
+Jursla		SE	1261	58.65	16.16	94
+Jucuarán		SV	2021	13.25	-88.25	188
+Jocolí		AR	1495	-32.58	-68.67	255
+Jubbal		IN	1236	31.11	77.65	6
+Jesenice		CZ	1818	50.10	13.47	118
+Jinshiqiao		CN	91	27.58	110.94	0
+Juancho		DO	2797	17.86	-71.29	66
+Joaquín Miguel Gutiérrez (Margaritas)		MX	495	15.55	-93.09	8
+Jämshög	Jaemshoeg	SE	1852	56.23	14.52	94
+Jamestown		AU	219	-33.21	138.61	100
+Jhingra		IN	64	22.70	88.11	6
+Jefferson		US	341	36.42	-81.47	16
+Jouy-aux-Arches		FR	921	49.06	6.08	69
+Jereh		IR	257	29.25	51.98	24
+Jiménez		MX	570	25.83	-103.36	123
+Jakšić		HR	2629	45.36	17.76	163
+Jüchsen	Juechsen	DE	1089	50.48	10.50	41
+Jolanda di Savoia		IT	713	44.88	11.98	62
+Joyeuse		FR	564	44.48	4.24	69
+Jastrzębia		PL	379	49.80	20.88	84
+Järvsö	Jaervsoe	SE	1767	61.72	16.17	94
+Jolotichán		MX	455	16.75	-98.73	8
+Juan Santiago		DO	2761	18.70	-71.59	66
+Jarebice		RS	250	44.54	19.42	111
+Jurské		SK	1702	49.20	20.53	199
+Jochberg		AT	1407	47.38	12.42	85
+Jeuk		BE	555	50.73	5.21	131
+Jérica		ES	376	39.92	-0.57	42
+Jabiru		AU	1379	-12.67	132.84	250
+Jaresqān		IR	257	29.51	52.55	24
+Järpen	Jaerpen	SE	2054	63.35	13.47	94
+Joanna		US	1360	34.41	-81.81	16
+Juan López Abajo		DO	1903	19.43	-70.50	66
+Janov nad Nisou		CZ	1573	50.77	15.17	118
+Javalí Viejo		ES	613	37.99	-1.20	42
+Jouy-le-Châtel		FR	140	48.67	3.13	69
+Jamioulx		BE	1149	50.35	4.41	131
+Jilotlán de los Dolores		MX	217	19.37	-103.02	8
+Jullouville		FR	1198	48.78	-1.56	69
+Jouet-sur-l'Aubois		FR	1364	47.05	2.99	69
+Jiangshi		CN	91	27.12	109.74	0
+Jindřichov		CZ	908	50.25	17.52	118
+Johnsonville		US	1360	33.82	-79.45	16
+Julian		US	78	33.08	-116.60	38
+Jäppilä	Jaeppilae	FI	2026	62.38	27.43	165
+Jagsthausen		DE	489	49.31	9.47	41
+Jonkowo		PL	1252	53.83	20.31	84
+Jabłonna Lacka	Jablonna Lacka	PL	177	52.48	22.44	84
+Jasienica		PL	379	49.82	19.84	84
+Junín		CO	458	4.79	-73.66	21
+Jimena		ES	438	37.84	-3.48	42
+Juan Pujol		AR	785	-30.42	-57.86	70
+Jamoigne		BE	1149	49.69	5.41	131
+Jesenwang		DE	211	48.17	11.13	41
+Jolimont		AU	52	-37.82	144.98	28
+Joka		IN	264	22.08	86.47	6
+Jūben		IR	505	36.87	49.48	24
+Jūrat ash Sham‘ah	Jurat ash Sham'ah	PS	1284	31.65	35.17	244
+Joba Arriba		DO	1903	19.57	-70.27	66
+Järvakandi	Jaervakandi	EE	3051	58.78	24.83	208
+Jadval-e Torkī		IR	257	29.27	51.91	24
+Jungingen		DE	489	48.33	9.04	41
+Jarzé		FR	823	47.56	-0.23	69
+Jaqué		PA	3254	7.52	-78.16	207
+Jörlanda	Joerlanda	SE	492	57.99	11.83	94
+Jonesport		US	1847	44.53	-67.60	16
+Jistebník		CZ	908	49.75	18.13	118
+Javron-les-Chapelles		FR	823	48.42	-0.34	69
+Jermenovci		RS	1098	45.19	21.05	111
+José de San Martín		AR	1371	-44.05	-70.47	245
+Jackson Center		US	340	40.44	-84.04	16
+Júpare		MX	382	26.80	-109.70	149
+Johnson		US	2153	44.64	-72.68	16
+Jiangkouxu		CN	91	27.69	109.74	0
+Juan de la Granja		MX	179	19.22	-97.81	8
+Jucutácato		MX	410	19.38	-102.08	8
+Javier Rojo Gómez		MX	383	25.49	-108.38	150
+Juan del Grijalva		MX	495	16.73	-92.98	8
+Jilotzingo		MX	179	20.03	-97.90	8
+Juncal		PT	1432	39.60	-8.90	190
+Jongny		CH	1382	46.48	6.84	204
+Jugon-les-Lacs		FR	1051	48.42	-2.33	69
+Janesville		US	78	40.30	-120.52	38
+Juvigné		FR	823	48.23	-1.04	69
+Jehay		BE	1149	50.57	5.32	131
+Jouy-le-Potier		FR	1364	47.75	1.81	69
+Jagual		PR	2856	18.16	-66.00	203
+Jodłówka	Jodlowka	PL	379	49.99	20.55	84
+Jeżów		PL	470	51.81	19.97	84
+Jicayán de Tovar		MX	455	17.13	-98.24	8
+Jaraczewo		PL	551	51.97	17.30	84
+José F. Gutiérrez		MX	662	18.02	-94.61	8
+Justo Sierra		MX	495	16.54	-92.06	8
+Joseph City		US	187	34.96	-110.33	88
+Jraifia		EH	38	24.91	-14.82	238
+Jūrīsh		PS	1284	32.10	35.32	244
+Jesús Carranza (Rancho de Jesús)		MX	188	18.95	-99.63	8
+Jack		US	1100	31.57	-86.00	53
+Jirov		RO	1727	44.67	23.09	81
+Jirnsum		NL	1460	53.08	5.79	142
+Joncherey		FR	1289	47.53	7.00	69
+Jasseron		FR	564	46.21	5.33	69
+José Guadalupe Rodríguez		MX	570	24.32	-104.08	123
+Janošik		RS	1098	45.17	21.01	111
+Juan Adrián		DO	1782	18.76	-70.34	66
+Jadraque		ES	1238	40.92	-2.92	42
+Jícaro Galán		HN	2493	13.53	-87.44	143
+Jáuregui		MX	195	20.59	-100.72	8
+José María Morelos		MX	179	19.14	-97.47	8
+Jalāyer		IR	582	34.01	49.14	24
+Jokiniemi		FI	453	60.30	25.06	165
+Jussy		CH	1143	46.24	6.27	204
+Jeneč		CZ	1818	50.09	14.21	118
+Jablonové		SK	669	48.35	17.10	199
+Jahādābād		IR	202	32.87	51.37	24
+Jugur		RO	1367	45.19	25.08	81
+Jumilhac-le-Grand		FR	954	45.49	1.06	69
+Jardim Olinda		BR	155	-22.55	-52.04	7
+Jugureanu		RO	1308	44.94	27.28	81
+Jordan		US	31	43.07	-76.47	16
+José María Morelos		MX	570	25.01	-105.21	123
+Jericho		US	2153	44.50	-73.00	16
+Johnson		US	711	37.57	-101.75	53
+Jaula de Abajo		MX	1249	22.03	-101.59	8
+Jonquerettes		FR	356	43.95	4.93	69
+Justice		US	440	36.29	-95.57	53
+Jaripeo		MX	410	19.68	-101.08	8
+Julián Villagrán		MX	972	20.40	-99.10	8
+Jorăști		RO	1853	45.71	27.26	81
+Jerte		ES	1326	40.22	-5.75	42
+Jelsi		IT	2061	41.52	14.80	62
+Jichişu de Jos		RO	894	47.12	23.80	81
+Juanicó		UY	1820	-34.59	-56.25	112
+Joljá		MX	495	17.20	-92.50	8
+Jolochero 2da. Sección		MX	767	18.12	-92.80	8
+Jablanovec		HR	2346	45.88	15.85	163
+Jussy		FR	1019	49.72	3.23	69
+Jasionów		PL	1158	49.66	21.98	84
+Jarocin		PL	1158	50.56	22.32	84
+Jieni		RO	1889	43.95	24.59	81
+Jastrząb		PL	892	50.67	19.18	84
+Julián Grajales		MX	495	16.43	-93.71	8
+Jankovec		MK	2637	41.11	21.01	195
+Jerxheim		DE	572	52.08	10.90	41
+Janowice		PL	379	49.89	20.86	84
+Jaroslavice		CZ	698	48.76	16.23	118
+Jonzieux		FR	564	45.31	4.36	69
+José Refugio Salcido		MX	570	23.96	-104.52	123
+José María Morelos (San José)		MX	972	19.68	-98.58	8
+Jazovo		RS	1098	45.90	20.22	111
+Jalkovec		HR	2240	46.28	16.32	163
+Jitzámuri		MX	383	26.22	-109.26	150
+Janneyrias		FR	564	45.75	5.11	69
+Jenoi		GM	2676	13.48	-15.57	217
+Jabłoń	Jablon	PL	801	51.73	23.09	84
+Jougne		FR	1289	46.76	6.39	69
+Jiquinlaca		HN	2505	14.01	-88.35	143
+Janambo		MX	410	20.21	-101.53	8
+Jayena		ES	438	36.95	-3.82	42
+Jakdān		IR	769	26.43	57.75	24
+Julesburg		US	419	40.99	-102.26	156
+Jons		FR	564	45.81	5.08	69
+Juigné-sur-Sarthe		FR	823	47.86	-0.29	69
+Jesús del Monte		MX	195	20.91	-101.74	8
+Juncalito Abajo		DO	272	19.22	-70.82	66
+Jalpa		MX	972	21.11	-98.71	8
+Joševa		RS	250	44.59	19.41	111
+Jāteh		IR	372	32.37	48.35	24
+Jonacapa		MX	972	20.44	-99.53	8
+José María Morelos		MX	1687	19.32	-97.98	8
+José María Morelos (Santa Mónica)		MX	1249	23.61	-103.11	8
+Joldești		RO	1653	47.56	26.58	81
+Jürgenshagen	Juergenshagen	DE	1159	53.95	11.90	41
+Jesús Huitznahuac		MX	1687	19.34	-98.13	8
+Jonestown		US	1315	34.32	-90.46	53
+Jördenstorf	Joerdenstorf	DE	1159	53.88	12.62	41
+Jeinsen		DE	572	52.22	9.79	41
+Jimramov		CZ	2042	49.64	16.23	118
+Joconal		HN	2081	15.36	-88.63	143
+Jāsk-e Kohneh		IR	769	25.74	57.77	24
+Jenesano		CO	1241	5.39	-73.36	21
+Jabor		MH	3377	5.92	169.64	305
+Jawornik		PL	1158	49.85	21.89	84
+Jadów		PL	177	52.48	21.63	84
+Jebel Tiskaouine		MA	1586	31.03	-5.12	40
+Jamaica		MX	195	21.14	-100.73	8
+Jecopaco		MX	382	27.20	-109.77	149
+Jackpot		US	469	41.98	-114.67	38
+Jävenitz	Jaevenitz	DE	1011	52.52	11.50	41
+Jeffersonville		US	340	39.65	-83.56	16
+Jewett		US	130	31.36	-96.14	53
+Jandrain-Jandrenouille		BE	1149	50.67	4.98	131
+Jewell		US	1105	42.31	-93.64	53
+Jenlain		FR	1019	50.31	3.63	69
+José María Morelos		MX	1249	23.32	-103.01	8
+Jaroměřice		CZ	1663	49.63	16.75	118
+Jarrell		US	130	30.82	-97.60	53
+Jeanménil		FR	921	48.34	6.69	69
+Janela		CV	3357	17.12	-24.99	251
+Jevišovice		CZ	698	48.99	15.99	118
+Jiménez		MX	415	29.07	-100.68	123
+Jahādābād		IR	257	28.87	52.48	24
+Jerusalem		NZ	1646	-39.55	175.07	91
+Juncal		PR	2779	18.31	-66.92	203
+Jutiapa		HN	1036	13.98	-86.40	143
+Jaboncillo		MX	415	25.75	-103.27	123
+Jagüey Blanco	Jagueey Blanco	MX	972	20.28	-99.15	8
+Jacks Hill		AG	2024	17.11	-61.86	282
+Jicarero		MX	797	18.61	-99.22	8
+Jerusalén		MX	495	17.37	-92.06	8
+Jvari		GE	2172	42.72	42.05	106
+Jinzhu		CN	1	29.96	108.46	0
+Jezero		BA	1082	44.86	17.39	157
+Jetūţ		IR	1262	29.36	51.15	24
+José María Morelos y Pavón		MX	495	17.24	-92.70	8
+Jamaica		MX	410	19.86	-101.13	8
+Josephine		US	130	33.06	-96.31	53
+Joslin		AU	219	-34.90	138.63	100
+Jenaz		CH	2258	46.93	9.71	204
+Juillac		FR	954	45.32	1.32	69
+Jolivue		US	636	38.11	-79.07	16
+Jabenița		RO	1107	46.78	24.80	81
+Jedwabno		PL	1252	53.53	20.73	84
+Jaujac		FR	564	44.64	4.26	69
+Jupânești		RO	1367	45.07	24.85	81
+Jamník		SK	1063	48.94	20.66	199
+Jawornik Polski		PL	1158	49.89	22.29	84
+José Esteban Coronado		MX	209	26.74	-105.16	137
+Jiangfang		CN	91	26.50	110.35	0
+Jiquilpan (Estación Bonanza)		MX	495	15.34	-92.75	8
+Jodłówka-Wałki	Jodlowka-Walki	PL	379	50.05	21.13	84
+Jaltiche de Arriba		MX	423	21.78	-102.79	8
+Jagiełła	Jagiella	PL	1158	50.09	22.57	84
+Jidvei		RO	1881	46.22	24.10	81
+Jehnice		CZ	698	49.27	16.60	118
+Joux-la-Ville		FR	1289	47.62	3.86	69
+Jitonhueca		MX	382	27.06	-109.61	149
+Jomanichim		MX	495	16.90	-92.47	8
+Joltai		MD	2470	46.18	28.87	170
+Jasieniec		PL	177	51.82	20.94	84
+Jamalteca		HN	1437	14.70	-87.58	143
+Jose Narciso Rovirosa		MX	353	18.11	-88.73	140
+Jajinci		RS	250	44.74	20.49	111
+Jolsibaquil		MX	495	17.26	-92.48	8
+Jakimovo		MK	2588	41.90	22.51	195
+Jauja		MX	570	25.93	-103.37	123
+J. Jesús González Ortega (San Mateo)		MX	1249	22.89	-103.49	8
+Jabłonka	Jablonka	PL	1158	49.69	22.12	84
+Jenin		PL	1493	52.70	15.10	84
+José María Morelos		MX	1687	19.47	-98.16	8
+Julatten		AU	104	-16.61	145.34	50
+Jameln		DE	572	53.04	11.08	41
+Joudreville		FR	921	49.29	5.78	69
+Jefferson Heights		US	31	42.23	-73.88	16
+Juan Sarabia		MX	353	18.50	-88.48	140
+Jindřichov		CZ	1592	50.10	16.99	118
+Januszkowice		PL	1436	50.39	18.14	84
+Job		IN	310	21.00	80.53	6
+Jühnde	Juehnde	DE	572	51.47	9.80	41
+Jalapita		MX	767	18.42	-92.99	8
+Jonotla		MX	179	20.03	-97.58	8
+Jans		FR	823	47.62	-1.61	69
+Judgeford		NZ	732	-41.12	174.93	91
+Jrahovit		AM	2462	40.05	44.48	122
+Jadranovo		HR	1549	45.23	14.62	163
+Jabłonica Polska	Jablonica Polska	PL	1158	49.70	21.90	84
+José María Pino Suárez		MX	972	20.25	-99.42	8
+Juvigny-sous-Andaine		FR	1198	48.55	-0.51	69
+Jefferson		US	1538	44.42	-71.47	16
+Jastrzębia Góra		PL	597	54.83	18.31	84
+Jarošov nad Nežárkou		CZ	1626	49.19	15.07	118
+Jérez del Marquesado		ES	438	37.18	-3.16	42
+Jebsheim		FR	921	48.12	7.48	69
+Jegun		FR	574	43.76	0.46	69
+Joseph		US	460	45.35	-117.23	38
+Jablonec		SK	669	48.33	17.45	199
+Joconoxtle (La Tuna)		MX	217	20.45	-102.68	8
+Job		FR	564	45.62	3.75	69
+Jakartovice		CZ	908	49.92	17.68	118
+Jaunaglona		LV	2845	56.16	27.01	155
+Järva-Jaani	Jaerva-Jaani	EE	2917	59.04	25.89	208
+Jeffersonville		US	576	32.69	-83.35	16
+Jamaica Beach		US	130	29.19	-94.98	53
+Jidoștița		RO	1727	44.72	22.59	81
+Juan A. Pradere		AR	506	-39.60	-62.65	47
+Janov		CZ	1663	49.84	16.39	118
+Jarillas		MX	423	22.30	-102.06	8
+Jerrishoe		DE	985	54.66	9.37	41
+Jifarong		GM	2676	13.30	-15.87	217
+Jarvis		CA	102	42.89	-80.11	48
+Jesús Tepactepec		MX	1687	19.23	-98.31	8
+Jahānābād		IR	804	35.77	50.12	24
+Jieznas		LT	888	54.60	24.18	186
+Jrarat		AM	1518	40.74	44.03	122
+Jaunpils		LV	2648	56.73	23.01	155
+Józefów nad Wisłą	Jozefow nad Wisla	PL	801	51.04	21.83	84
+Jausiers		FR	356	44.42	6.73	69
+Jaltocan		MX	179	20.62	-97.82	8
+Jibjāt		OM	1272	17.25	54.50	152
+Josefův Důl		CZ	1573	50.78	15.23	118
+Jali		GM	2676	13.35	-15.97	217
+Jelisavac		HR	1759	45.53	18.16	163
+Johnstonville		US	78	40.38	-120.59	38
+Jerilderie		AU	51	-35.36	145.73	26
+José Colomo		MX	767	17.95	-92.47	8
+Jalmolonga (La Hacienda)		MX	188	18.92	-99.49	8
+Juan Escutia (Borbollón)		MX	805	21.17	-104.87	150
+Jerome		US	196	40.21	-78.98	16
+Josipdol		HR	2163	45.19	15.29	163
+Jastrzębia		PL	177	51.50	21.24	84
+Jamaica		US	2153	43.10	-72.78	16
+Jedlová		CZ	1663	49.66	16.31	118
+Jalžabet		HR	2240	46.26	16.48	163
+Johnstown		IE	313	53.24	-6.62	130
+Joltealal		MX	495	17.08	-92.62	8
+Jadowniki Mokre		PL	379	50.17	20.73	84
+Jandowae		AU	104	-26.78	151.11	50
+Joppolo Giancaxio		IT	463	37.39	13.56	62
+Jabłonna	Jablonna	PL	551	52.21	16.21	84
+Janowiec		PL	801	51.32	21.89	84
+Jordanów Śląski		PL	442	50.86	16.87	84
+Jagodnjak		HR	1759	45.70	18.58	163
+Jalance		ES	376	39.20	-1.07	42
+Jonesville		US	636	36.69	-83.11	16
+Jerzens		AT	1407	47.15	10.75	85
+Jastrząb		PL	177	51.25	20.95	84
+Juárez		MX	415	27.61	-100.73	123
+Jarczów		PL	801	50.42	23.59	84
+Jericó		CO	1241	6.15	-72.57	21
+Jarafuel		ES	376	39.14	-1.07	42
+Jetmore		US	711	38.08	-99.89	53
+Julcan		PE	631	-11.76	-75.44	20
+Jiana		RO	1727	44.40	22.71	81
+Jesús María		CO	510	5.88	-73.78	21
+Julcamarca		PE	2056	-13.01	-74.44	20
+Jeziorzany		PL	801	51.60	22.28	84
+Joppolo		IT	1209	38.58	15.90	62
+Jabing		AT	2812	47.24	16.28	85
+Jugureni		RO	1214	45.10	26.45	81
+Jubrique		ES	438	36.56	-5.22	42
+Javān Qal‘eh	Javan Qal'eh	IR	228	37.50	45.97	24
+Jastków		PL	801	51.30	22.44	84
+Jerusalén		CO	458	4.56	-74.70	21
+Jedenspeigen		AT	2045	48.50	16.87	85
+Jorba		ES	181	41.60	1.55	42
+Jamestown		SH	3402	-15.92	-5.72	353
+João Teves		CV	3459	15.07	-23.59	251
+Jaraicejo		ES	1326	39.67	-5.81	42
+Jovencan		IT	2262	45.71	7.27	62
+Jezero		BA	1082	44.35	17.17	157
+Judaberg		NO	1320	59.17	5.88	127
+Jeziora Wielkie		PL	813	52.53	18.27	84
+Jarque		ES	437	41.56	-1.68	42
+Jakubów		PL	177	52.22	21.68	84
+Jacurso		IT	1209	38.85	16.38	62
+Jasenovac		HR	2381	45.27	16.91	163
+Jorquera		ES	1238	39.17	-1.52	42
+Jayton		US	130	33.25	-100.57	53
+Jackson		US	341	36.39	-77.42	16
+Jaśliska		PL	1158	49.44	21.81	84
+Jacas Grande		PE	1163	-9.54	-76.74	20
+Jasper		US	1137	36.01	-93.19	53
+Jimera de Líbar		ES	438	36.65	-5.27	42
+Java		GE	2160	42.39	43.92	106
+Jivia		PE	1163	-10.02	-76.68	20
+Joarilla de las Matas		ES	867	42.29	-5.18	42
+Jordan		US	1505	47.32	-106.91	156
+Jelenje		HR	1549	45.39	14.45	163
+Jurovski Dol		SI	3508	46.61	15.78	224
+Juršinci		SI	3512	46.49	15.97	224
+Jaidhof		AT	2045	48.53	15.48	85
+Jenne		IT	129	41.89	13.17	62
+Jafre		ES	181	42.07	3.01	42
+Jilili		PE	478	-4.58	-79.80	20
+Jagerberg		AT	864	46.85	15.74	85
+Jaulín		ES	437	41.45	-0.99	42
+Jaraba		ES	437	41.19	-1.88	42
+Jungholz		AT	1407	47.57	10.45	85
+Jircan		PE	1163	-9.25	-76.72	20
+Juarros de Voltoya		ES	867	41.03	-4.52	42
+Joniec		PL	177	52.60	20.58	84
+Jakubowice Murowane		PL	801	51.27	22.63	84
+Jucul		PE	1202	-10.95	-76.75	20
+Japons		AT	2045	48.79	15.57	85
+Jambrina		ES	867	41.39	-5.66	42
+Júzcar		ES	438	36.62	-5.17	42
+Juviles		ES	438	36.95	-3.23	42
+Juzbado		ES	867	41.08	-5.86	42
+Janjina		HR	2391	42.93	17.43	163
+Junction		US	1097	38.24	-112.22	156
+Jesenice		HR	1844	44.23	15.58	163
+Justel		ES	867	42.15	-6.30	42
+Johnsbach		AT	864	47.53	14.58	85
+Jasa		ES	437	42.69	-0.67	42
+Jordán		CO	510	6.73	-73.10	21
+Jabat		MH	3568	7.75	168.98	322
+Jarque de la Val		ES	437	40.70	-0.80	42
+Janjaillo		PE	631	-11.76	-75.61	20
+Jirueque		ES	1238	40.96	-2.90	42
+Junciana		ES	867	40.41	-5.56	42
+Jabaloyas		ES	437	40.24	-1.41	42
+Jatiel		ES	437	41.22	-0.38	42
+Javier		ES	1119	42.59	-1.21	42
+Jaramillo de la Fuente		ES	867	42.11	-3.31	42
+Jalón de Cameros		ES	1220	42.22	-2.49	42
+Jorcas		ES	437	40.54	-0.75	42
+Josa		ES	437	40.96	-0.77	42
+Jaramillo Quemado		ES	867	42.09	-3.36	42
+Junik		XK	1623	42.48	20.28	111
+Jawand		AF	2347	35.06	64.15	33
+Jānī Khēl		AF	2710	32.76	68.40	33
+Jalrēz		AF	2939	34.47	68.65	33
+Jau		AO	497	-15.22	13.51	51
+Jamba Mineira		AO	497	-14.69	16.03	51
+Jamba Cueio		AO	38	-15.42	17.98	51
+Jacobina do Piauí		BR	357	-7.94	-41.21	58
+Jutaí		BR	134	-2.75	-66.77	64
+Jordão		BR	679	-9.19	-71.95	201
+Juruena		BR	487	-10.33	-58.50	177
+Jiajuedibu		CN	359	30.93	88.63	0
+Jomda		CN	359	31.50	98.21	0
+Jinta		CN	71	39.98	98.87	0
+Jiding		CN	359	29.37	88.25	0
+Jimsar		CN	74	44.00	89.19	36
+Jiahe Chengguanzhen		CN	91	25.56	112.36	0
+Jiangpu		CN	28	32.06	118.62	0
+Jicheng		CN	55	37.06	112.96	0
+Junyang		CN	126	28.41	115.38	0
+Jiulong		CN	2	30.54	106.45	0
+Jingxi		CN	47	23.14	106.41	0
+Jinxi		CN	25	30.43	116.29	0
+Jianning		CN	65	26.83	116.84	0
+Jiyuanlu		CN	44	34.81	113.29	0
+Jishan		CN	25	30.92	118.33	0
+Jiannan		CN	2	31.34	104.20	0
+Junxi		CN	65	25.70	117.85	0
+Julu		CN	49	37.22	115.03	0
+Juanshui		CN	10	29.30	113.89	0
+Juancheng		CN	27	35.56	115.50	0
+Jize		CN	49	36.92	114.87	0
+Jiyang		CN	27	36.98	117.17	0
+Jichang		CN	55	36.10	110.67	0
+Jiuchenggong		CN	12	34.68	107.79	0
+Jifeng		CN	55	35.61	110.96	0
+Jinyuan		CN	55	37.73	112.47	0
+Jinxiu		CN	47	24.13	110.18	0
+Jinzhou		CN	49	38.03	115.04	0
+Jinshi		CN	91	26.42	110.80	0
+Jinshan		CN	48	25.12	102.10	0
+Jinping		CN	71	35.31	107.03	0
+Jinping		CN	48	24.43	100.82	0
+Jinping		CN	48	24.03	104.23	0
+Jinhe		CN	48	22.77	103.25	0
+Jingyang		CN	12	32.52	107.88	0
+Jingyang		CN	25	30.29	118.54	0
+Jingzhou		CN	49	37.69	116.25	0
+Jingchuan		CN	25	30.69	118.40	0
+Jingping		CN	55	39.52	112.28	0
+Jingning Chengguanzhen		CN	71	35.52	105.72	0
+Jingjiang		CN	28	32.01	120.26	0
+Jinghai		CN	9	38.93	116.93	0
+Jinggan		CN	12	34.53	108.83	0
+Jingchuan Chengguanzhen		CN	71	35.33	107.36	0
+Jin’e	Jin'e	CN	2	29.34	105.28	0
+Jinchuan		CN	2	31.48	102.06	0
+Jinchuan		CN	126	27.76	115.39	0
+Jincheng		CN	2	31.00	105.88	0
+Jincheng		CN	2	28.27	103.57	0
+Jincheng		CN	48	25.50	102.40	0
+Jinbi		CN	48	25.71	101.34	0
+Jin’an	Jin'an	CN	2	32.64	103.60	0
+Jiekou		CN	4	23.55	113.58	0
+Jiaxiang		CN	27	35.41	116.35	0
+Jiaxian		CN	44	33.97	113.21	0
+Jiaocheng		CN	4	24.66	116.17	0
+Jiaokui		CN	48	27.59	104.00	0
+Jiancheng		CN	2	30.39	104.55	0
+Jianjun		CN	12	34.69	108.14	0
+Jiangna		CN	48	23.61	104.37	0
+Jiangkou		CN	2	31.57	107.10	0
+Jiangkou		CN	4	23.44	111.50	0
+Jiang’an Qu	Jiang'an Qu	CN	10	30.61	114.31	0
+Jiading		CN	126	25.39	114.92	0
+Jiangle		CN	65	26.74	117.46	0
+Jinchang		CN	55	38.50	112.92	0
+Jinshan		CN	84	41.92	118.67	0
+Jingyu		CN	50	42.39	126.81	0
+Jingpeng		CN	84	43.25	117.52	0
+Jinshan		CN	84	41.03	110.05	0
+Jiantang		CN	48	27.82	99.77	0
+Jianghai		CN	4	22.58	113.12	0
+Jincheng		CN	28	31.74	119.57	0
+Jinjiazhuang		CN	25	31.72	118.49	0
+Jinghu		CN	25	31.35	118.37	0
+Jinling		CN	12	34.37	107.15	0
+Jishi		CN	119	35.85	102.48	0
+Julun		CN	55	37.91	112.56	0
+Jizhou		CN	126	27.14	115.00	0
+Jiefanglu		CN	25	31.71	118.51	0
+Jingshan		CN	3	39.93	116.40	0
+Jinrongjie		CN	3	39.91	116.36	0
+Jimai		CN	119	33.75	99.65	0
+Jianhua		CN	22	47.36	123.96	0
+Jiao		CN	22	46.81	130.32	0
+Jiguan		CN	22	45.30	130.97	0
+Jiayin		CN	22	48.89	130.39	0
+Jibenggang		CN	359	29.66	91.13	0
+Jiangzhou		CN	47	22.41	107.34	0
+Jiangnan		CN	47	22.78	108.27	0
+Jianshan		CN	22	46.65	131.15	0
+Jiuzhou		CN	49	38.21	117.03	0
+Jiangyuan		CN	50	42.06	126.59	0
+Jingxiu		CN	49	38.88	115.45	0
+Jianxi		CN	44	34.66	112.39	0
+Jing		CN	74	44.60	82.89	36
+Jiefang		CN	44	35.24	113.22	0
+Julcuy		EC	827	-1.48	-80.63	49
+Juan Benigno Vela		EC	727	-1.30	-78.69	49
+Joséguango Bajo		EC	1125	-0.82	-78.60	49
+Jesús María		EC	108	-2.57	-79.55	49
+Jama		EC	827	-0.20	-80.26	49
+Jambelí		EC	2449	0.08	-77.08	49
+Jun		ES	438	37.22	-3.59	42
+Juià		ES	181	42.02	2.92	42
+Juncosa		ES	181	41.37	0.78	42
+Jarilla		ES	1326	40.17	-6.00	42
+Jete		ES	438	36.80	-3.67	42
+Järvelä	Jaervelae	FI	1470	60.87	25.28	165
+Jeffreyston		GB	744	51.73	-4.77	15
+Jacobstow		GB	30	50.73	-4.55	15
+Jorong		ID	456	-3.99	114.95	99
+Jojogan		ID	94	-6.97	111.79	17
+Jepon		ID	178	-6.97	111.48	17
+Jepara		ID	295	-5.17	105.70	17
+Jenggawah		ID	94	-8.27	113.65	17
+Jeneponto		ID	218	-5.68	119.75	99
+Jelbuk		ID	94	-8.08	113.76	17
+Jebus		ID	1058	-1.74	105.46	17
+Jatiroto		ID	94	-8.12	113.36	17
+Jatirogo		ID	94	-6.89	111.66	17
+Jatinagara		ID	113	-7.17	108.40	17
+Japah		ID	178	-6.94	111.29	17
+Jangkat		ID	475	-2.51	102.05	17
+Jampang Tengah		ID	113	-7.06	106.80	17
+Jampang Kulon		ID	113	-7.26	106.63	17
+Jambula		ID	1111	0.76	127.32	205
+Jalang		ID	218	-4.04	120.32	99
+Jakenan		ID	178	-6.76	111.16	17
+Jailolo		ID	1111	1.07	127.47	205
+Jabung		ID	295	-5.46	105.67	17
+Jangkar		ID	94	-7.73	114.21	17
+Jambi Baru		ID	944	2.78	97.89	17
+Janapria		ID	646	-8.70	116.40	99
+Jabajero		ID	443	-8.73	115.18	99
+Jayapura		ID	113	-7.35	108.03	17
+Jamanis		ID	113	-7.19	108.18	17
+Jetis		ID	94	-6.91	111.63	17
+Jamong		ID	94	-6.80	111.86	17
+Jagongjeget		ID	944	4.39	96.79	17
+Jumpangdua		ID	944	5.20	96.78	17
+Juli		ID	944	5.11	96.71	17
+Jenamas		ID	836	-2.45	114.91	99
+Juai		ID	456	-2.30	115.56	99
+Jembrana Subdistrict		ID	443	-8.31	114.58	99
+Jagiro		ID	1408	-1.82	133.05	205
+Jurby		IM	3613	54.36	-4.52	304
+Jaoli		IN	13	17.95	73.62	6
+Juraynah		JO	1709	31.76	35.79	110
+Jeongok		KR	262	38.03	127.07	11
+Jinjam		KR	225	36.30	127.32	11
+Jido		KR	919	35.06	126.21	11
+Jangan		KR	87	35.31	129.24	11
+Jangpyeong		KR	454	36.34	126.89	11
+Jangheung		KR	262	37.72	126.94	11
+Jinjeop		KR	262	37.73	127.19	11
+Joseong		KR	919	34.81	127.25	11
+Jinwol		KR	919	34.98	127.76	11
+Jeongnyang		KR	311	35.08	127.78	11
+Jinsang		KR	919	35.02	127.72	11
+Juam		KR	919	35.08	127.23	11
+Joubb Jannîne		LB	1737	33.63	35.78	80
+Jezzine		LB	1269	33.54	35.58	80
+Jdaidet el Matn		LB	1420	33.89	35.57	80
+Jargalant		MN	2343	49.31	95.45	296
+Jargalant		MN	2333	47.15	99.63	146
+Jargalant		MN	2607	45.71	97.18	296
+Javhlant		MN	2627	48.80	105.92	146
+Javarthushuu		MN	2124	49.15	112.73	146
+Jargalant		MN	2478	50.07	105.88	146
+Jargalant		MN	2197	49.30	100.26	146
+Jargalant		MN	2627	48.52	105.87	146
+Jargalant		MN	2506	47.79	101.97	146
+Jargalant		MN	2506	47.53	100.22	146
+Javhlant		MN	2479	47.78	112.12	146
+Jargalant		MN	1601	49.13	104.41	146
+Juárez Hidalgo		MX	972	20.79	-98.83	8
+Juamave		MX	508	23.41	-99.38	123
+Jobele		NG	82	7.76	3.92	3
+Jama’are	Jama'are	NG	432	11.67	9.93	3
+Jakusko		NG	1448	12.37	10.77	3
+Jajimaji		NG	1448	12.90	10.81	3
+Jahun		NG	1152	12.08	9.63	3
+Jada		NG	624	8.76	12.16	3
+Jondal		NO	876	60.28	6.25	127
+Juay		PA	1703	8.29	-81.95	207
+Jaramillo Arriba		PA	1703	8.79	-82.42	207
+Jingurudo		PA	2848	7.88	-78.08	207
+Juan Guerra		PE	2044	-6.58	-76.33	20
+Jimbe		PE	844	-9.01	-78.14	20
+Jesús		PE	1144	-7.25	-78.38	20
+Jeberos		PE	734	-5.28	-76.28	20
+Jangas		PE	844	-9.40	-77.58	20
+Jamalca		PE	134	-5.87	-78.26	20
+Jarpa		PE	631	-12.13	-75.44	20
+Jaquí		PE	275	-15.48	-74.44	20
+José Leonardo Ortiz		PE	490	-6.74	-79.85	20
+Jardin		PE	1376	-13.16	-74.21	20
+Jamshoro		PK	17	25.44	68.28	5
+Jhang City		PK	11	31.31	72.33	5
+Janów		PL	875	53.47	23.23	84
+Jemielno		PL	442	51.52	16.54	84
+Jupâneşti		RO	1781	44.90	23.53	81
+Junaynat Raslān		SY	628	34.93	36.12	71
+Jubb Ramlah		SY	623	35.21	36.43	71
+Jubb al Jarrāḩ		SY	396	34.83	37.32	71
+Jawbat Burghāl		SY	427	35.49	36.17	71
+Jondor Shaharchasi		UZ	910	39.74	64.18	178
+Jacura		VE	1000	11.07	-68.86	45
+Judaydah		YE	2630	15.08	45.30	77
+Juban		YE	2693	14.01	44.87	77
+Jiḩānah		YE	1822	15.23	44.48	77
+Jiblah		YE	397	13.92	44.15	77
+Ja‘ār	Ja`ar	YE	2548	13.22	45.31	77
+Jawl al Majma‘	Jawl al Majma'	YE	2225	14.93	47.03	77
+Jayshān		YE	2548	14.25	46.18	77
+Jozini		ZA	86	-27.43	32.07	14
+Jane Furse		ZA	931	-24.76	29.87	14

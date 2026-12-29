@@ -1,0 +1,3701 @@
+Wuhan		CN	10	30.58	114.27	0
+Weifang		CN	27	36.71	119.10	0
+Wuzhong		CN	40	37.99	106.20	0
+Wuxi		CN	28	31.57	120.29	0
+Wenzhou		CN	16	28.00	120.67	0
+Warsaw		PL	177	52.23	21.01	84
+Wuhu		CN	25	31.35	118.43	0
+Wanzhou		CN	1	30.76	108.40	0
+Weinan		CN	12	34.50	109.51	0
+Wuwei		CN	71	37.93	102.63	0
+Warri		NG	342	5.52	5.75	3
+Wuchuan		CN	4	21.46	110.77	0
+Wanxian		CN	1	30.82	108.37	0
+Weihai		CN	27	37.51	122.11	0
+Wuzhou		CN	47	23.48	111.29	0
+Winnipeg		CA	407	49.88	-97.15	154
+Warangal		IN	42	18.00	79.58	6
+Washington		US	434	38.90	-77.04	16
+Wrocław	Wroclaw	PL	442	51.10	17.03	84
+Wenchang		CN	96	19.55	110.80	0
+Wanning		CN	96	18.80	110.38	0
+Wafangdian		CN	29	39.62	122.01	0
+Warder		ET	600	6.97	45.34	37
+Wenshan City		CN	48	23.36	104.25	0
+Welkom		ZA	531	-27.98	26.74	14
+Wong Tai Sin		HK	667	22.35	114.18	22
+Wichita		US	711	37.69	-97.34	53
+Windhoek		NA	728	-22.56	17.08	209
+Wellington		NZ	732	-41.29	174.78	91
+Wuppertal		DE	312	51.26	7.15	41
+Wakayama		JP	737	34.23	135.17	12
+Wŏnju		KR	806	37.35	127.95	11
+Wad Medani		SD	807	14.40	33.52	76
+Wŏnsan		KP	818	39.15	127.44	43
+Winejok		SS	869	9.01	27.57	197
+Wiesbaden		DE	462	50.09	8.24	41
+Wollongong		AU	51	-34.42	150.89	26
+Wolverhampton		GB	30	52.59	-2.12	15
+Woodlands		SG	38	1.44	103.79	27
+Winston-Salem		US	341	36.10	-80.24	16
+Windsor		CA	102	42.30	-83.02	48
+Wuxue		CN	10	29.85	115.55	0
+Wuhai		CN	84	39.68	106.82	0
+Wangsa Maju		MY	221	3.20	101.74	101
+Worcester		US	459	42.26	-71.80	16
+Wādī as Sīr		JO	248	31.95	35.82	110
+Wigan		GB	30	53.54	-2.64	15
+Warrington		GB	30	53.39	-2.58	15
+Walsall		GB	30	52.59	-1.98	15
+Watthana		TH	57	13.73	100.59	18
+Wan Chai		HK	1260	22.28	114.17	22
+Westonaria		ZA	26	-26.32	27.65	14
+Wujiaqu		CN	74	44.16	87.52	36
+Wazirabad		PK	11	32.44	74.12	5
+Watampone		ID	218	-4.54	120.33	99
+Wola		PL	177	52.23	20.96	84
+Weru		ID	113	-6.71	108.50	17
+Wūdān		CN	84	42.93	119.02	0
+Whitby		CA	102	43.88	-78.93	48
+Wuyishan		CN	65	27.76	118.03	0
+West Valley City		US	1097	40.69	-112.00	156
+Warren		US	467	42.49	-83.01	168
+Würzburg	Wuerzburg	DE	211	49.79	9.95	41
+Wugang		CN	91	26.73	110.63	0
+Waco		US	130	31.55	-97.15	53
+Worcester		ZA	60	-33.65	19.45	14
+Wałbrzych	Walbrzych	PL	442	50.77	16.28	84
+Wau		SS	1439	7.70	27.99	197
+Watford		GB	30	51.66	-0.40	15
+Willemstad		CW	38	12.12	-68.89	253
+Wolfsburg		DE	572	52.42	10.78	41
+Wuda		CN	84	39.50	106.71	0
+West Palm Beach		US	317	26.72	-80.05	16
+Włocławek	Wloclawek	PL	813	52.65	19.07	84
+Wushan		CN	1	31.08	109.88	0
+Westminster		US	419	39.84	-105.04	156
+Wilmington		US	341	34.24	-77.95	16
+Wang Thonglang		TH	57	13.79	100.61	18
+Worthing		GB	30	50.82	-0.38	15
+Wardha		IN	13	20.74	78.60	6
+Wansheng		CN	1	28.96	106.93	0
+Wayaobu		CN	12	37.14	109.66	0
+Wuzhishan		CN	96	18.78	109.50	0
+West Jordan		US	1097	40.61	-111.94	156
+Winterthur		CH	686	47.51	8.72	204
+Wakefield		GB	30	53.68	-1.50	15
+Walthamstow		GB	30	51.59	-0.02	15
+Waterbury		US	1338	41.56	-73.05	16
+Warīsān		AE	79	25.17	55.41	39
+West Covina		US	78	34.07	-117.94	38
+Waterloo		CA	102	43.47	-80.52	48
+Wichita Falls		US	130	33.91	-98.49	53
+Weldiya		ET	619	11.83	39.59	37
+Woking		GB	30	51.32	-0.56	15
+West Bromwich		GB	30	52.52	-1.99	15
+Worcester		GB	30	52.19	-2.22	15
+Wangkui		CN	22	46.83	126.48	0
+Wabu		KR	262	37.59	127.22	11
+Wuchang		CN	22	44.93	127.16	0
+West Albany		US	31	42.68	-73.78	16
+Wonosobo		ID	178	-7.36	109.90	17
+Wukari		NG	1499	7.87	9.78	3
+Westminster		US	78	33.76	-118.01	38
+Witten		DE	312	51.44	7.35	41
+Wajir		KE	1651	1.75	40.06	34
+Wembley		GB	30	51.55	-0.30	15
+Wangqing		CN	50	43.31	129.76	0
+Waukegan		US	112	42.36	-87.84	53
+Wakiso		UG	184	0.40	32.46	86
+Wonosari		ID	736	-7.97	110.60	17
+Whittier		US	78	33.98	-118.03	38
+Wilhelmshaven		DE	572	53.55	8.10	41
+Wanju		KR	471	35.85	127.15	11
+Wako		JP	241	35.79	139.62	12
+Wensu		CN	74	41.28	80.24	36
+Weston-super-Mare		GB	30	51.35	-2.98	15
+Westland		US	467	42.32	-83.40	168
+Warwick		US	1183	41.70	-71.42	16
+Worms		DE	1070	49.63	8.36	41
+Willowdale		CA	102	43.77	-79.40	48
+Wuyang		CN	25	31.99	116.25	0
+Waliso		ET	630	8.53	37.97	37
+Wāshīm		IN	13	20.11	77.13	6
+Wulong		CN	1	29.32	107.76	0
+Wa		GH	1636	10.06	-2.50	56
+Welk’īt’ē	Welk'it'e	ET	1187	8.28	37.78	37
+Wawer		PL	177	52.20	21.18	84
+Waterford		US	467	42.69	-83.41	168
+Warabi		JP	241	35.82	139.69	12
+Wyoming		US	467	42.91	-85.71	168
+Wattenscheid		DE	312	51.48	7.14	41
+Walvis Bay		NA	1779	-22.96	14.51	209
+Warner Robins		US	576	32.62	-83.63	16
+Wusu		CN	74	44.43	84.68	36
+Waukesha		US	526	43.01	-88.23	53
+West Gulfport		US	1315	30.40	-89.09	53
+Winneba		GH	1109	5.35	-0.62	56
+Wilmington		US	1808	39.75	-75.55	16
+Weston		US	317	26.10	-80.40	16
+Walnut Creek		US	78	37.91	-122.06	38
+Wushan		CN	71	34.72	104.89	0
+Waterloo		US	1105	42.49	-92.34	53
+Wenjiang		CN	2	28.39	104.56	0
+Woodbury		US	689	44.92	-92.96	53
+Waldorf		US	509	38.62	-76.94	16
+Wenling		CN	16	28.38	121.38	0
+Wanggou		CN	28	34.67	116.49	0
+Washington		GB	30	54.90	-1.52	15
+Wacheng Neighborhood		CN	44	33.78	114.52	0
+Wuxi		CN	91	26.58	111.86	0
+Wamena		ID	1857	-4.10	138.95	205
+Wrexham		GB	744	53.05	-2.99	15
+Wadgaon Kolhati		IN	13	19.84	75.24	6
+Wufeng		TW	35	24.06	120.70	19
+West Lynchburg		US	636	37.40	-79.18	16
+Weimar		DE	1089	50.98	11.33	41
+West Bloomfield Township		US	467	42.57	-83.38	168
+Waterlooville		GB	30	50.88	-1.03	15
+West Des Moines		US	1105	41.58	-93.71	53
+Wik’ro	Wik'ro	ET	629	13.80	39.60	37
+Waltham		US	459	42.38	-71.24	16
+West Hartford		US	1338	41.76	-72.74	16
+Wellington		US	317	26.66	-80.24	16
+West Coon Rapids		US	689	45.16	-93.35	53
+Wesel		DE	312	51.67	6.62	41
+Widnes		GB	30	53.36	-2.73	15
+Wanparti		IN	42	16.37	78.07	6
+West Allis		US	526	43.02	-88.01	53
+Wujing		CN	27	36.45	118.40	0
+Wucheng		CN	25	29.60	118.17	0
+Waterford		IE	1066	52.26	-7.11	130
+Wuzhen		CN	16	30.75	120.49	0
+Wenshang		CN	27	35.73	116.50	0
+Wendo		ET	672	6.60	38.42	37
+Wanchaq		PE	661	-13.52	-71.97	20
+Wani		IN	13	20.06	78.95	6
+Wallasey		GB	30	53.42	-3.06	15
+Woodland		US	78	38.68	-121.77	38
+White Plains		US	31	41.03	-73.76	16
+Weleri		ID	178	-6.97	110.07	17
+Wayne		US	905	40.93	-74.28	16
+Wenxing		CN	91	28.68	112.88	0
+Weining		CN	66	26.85	104.23	0
+Woluwe-Saint-Lambert		BE	314	50.84	4.43	131
+Wellingborough		GB	30	52.30	-0.69	15
+Wellington		ZA	60	-33.64	19.01	14
+Wedi		ID	178	-7.74	110.58	17
+Waterloo		SL	385	8.34	-13.07	151
+West Haven		US	1338	41.27	-72.95	16
+Wolfenbüttel	Wolfenbuettel	DE	572	52.16	10.54	41
+Wangji		CN	28	33.98	117.75	0
+Weymouth		US	459	42.22	-70.94	16
+Wāri		IN	13	21.15	79.01	6
+Wokha		IN	1394	26.10	94.26	6
+Wheaton		US	112	41.87	-88.11	53
+Watsonville		US	78	36.91	-121.76	38
+Weymouth		GB	30	50.61	-2.46	15
+West New York		US	905	40.79	-74.01	16
+Waiblingen		DE	489	48.83	9.32	41
+West Sacramento		US	78	38.58	-121.53	38
+Wulingyuan		CN	91	29.35	110.54	0
+Wetzlar		DE	462	50.56	8.50	41
+Welland		CA	102	42.98	-79.25	48
+Willich		DE	312	51.26	6.55	41
+Weimiao		CN	28	34.58	117.07	0
+Wanguru		KE	2025	-0.68	37.36	34
+Welwyn Garden City		GB	30	51.80	-0.21	15
+Whangarei		NZ	2031	-35.73	174.32	91
+Wiener Neustadt		AT	2045	47.80	16.23	85
+Whitchurch-Stouffville		CA	102	44.00	-79.32	48
+Wilson		US	341	35.72	-77.92	16
+Willenhall		GB	30	52.59	-2.06	15
+Wodzisław Śląski	Wodzislaw Slaski	PL	892	50.00	18.47	84
+Wolmaransstad		ZA	738	-27.20	25.98	14
+Whanganui		NZ	1646	-39.93	175.05	91
+Weert		NL	1467	51.25	5.71	142
+Woerden		NL	735	52.09	4.88	142
+Wheaton		US	509	39.04	-77.06	16
+Wakasugi		JP	192	33.61	130.53	12
+West Orange		US	905	40.80	-74.24	16
+Weiji		CN	28	34.03	117.95	0
+Wangfen		CN	27	36.55	118.38	0
+Warud		IN	13	21.47	78.27	6
+Wānkāner		IN	45	22.61	70.94	6
+Werota		ET	619	11.92	37.70	37
+Wauwatosa		US	526	43.05	-88.01	53
+Walajapet		IN	63	12.93	79.37	6
+Watsa		CD	975	3.04	29.54	63
+Wejherowo		PL	597	54.61	18.24	84
+Wylie		US	130	33.02	-96.54	53
+Warora		IN	13	20.23	79.00	6
+Winchester		GB	30	51.07	-1.32	15
+Wankyi		GH	1613	7.74	-2.10	56
+Waalwijk		NL	1028	51.68	5.07	142
+West Lafayette		US	354	40.43	-86.91	141
+West Vancouver		CA	452	49.33	-123.16	164
+Wismar		DE	1159	53.89	11.46	41
+Worksop		GB	30	53.30	-1.12	15
+West Seneca		US	31	42.85	-78.80	16
+Willesden		GB	30	51.53	-0.23	15
+Wesley Chapel		US	317	28.24	-82.33	16
+Weinheim		DE	489	49.55	8.67	41
+West Babylon		US	31	40.72	-73.35	16
+Warin Chamrap		TH	1465	15.19	104.86	18
+Wattrelos		FR	1019	50.70	3.22	69
+Wallsend		GB	30	54.99	-1.53	15
+Wakema		MM	1025	16.60	95.18	32
+Webuye		KE	1834	0.60	34.77	34
+Wesselsbron		ZA	531	-27.85	26.37	14
+Weiden		DE	211	49.68	12.16	41
+Wum		CM	675	6.38	10.07	105
+Wangyuan		CN	40	38.38	106.27	0
+Wuduan		CN	28	34.57	117.10	0
+Westfield		US	459	42.13	-72.75	16
+Woonsocket		US	1183	42.00	-71.51	16
+Wilrijk		BE	555	51.17	4.40	131
+Welisara		LK	465	7.03	79.90	167
+Wunstorf		DE	572	52.42	9.44	41
+Wokingham		GB	30	51.41	-0.84	15
+Washuk		PK	199	27.73	64.81	5
+Welling		GB	30	51.46	0.11	15
+Wilkes-Barre		US	196	41.25	-75.88	16
+Woodstock		CA	102	43.13	-80.75	48
+Winter Garden		US	317	28.57	-81.59	16
+Warren		US	340	41.24	-80.82	16
+Woburn		US	459	42.48	-71.15	16
+Weslaco		US	130	26.16	-97.99	53
+Wiradesa		ID	178	-6.89	109.62	17
+Wenquan		CN	1	31.36	108.52	0
+Wichian Buri		TH	2035	15.66	101.11	18
+Whampoa		HK	682	22.31	114.19	22
+Wausau		US	526	44.96	-89.63	53
+Wodonga		AU	52	-36.12	146.89	28
+Warendorf		DE	312	51.95	7.99	41
+Wichit		TH	1730	7.89	98.39	18
+Whitney		US	469	36.10	-115.04	38
+Wonopringgo		ID	178	-6.98	109.62	17
+Westerville		US	340	40.13	-82.93	16
+Waipahu		US	772	21.39	-158.01	214
+Wake Forest		US	341	35.98	-78.51	16
+Weixinghu		CN	1	29.24	105.88	0
+Wheeling		US	112	42.14	-87.93	53
+Whitley Bay		GB	30	55.04	-1.45	15
+Wādi		IN	33	17.05	76.99	6
+Weißenfels	Weissenfels	DE	1011	51.20	11.97	41
+Woodlawn		US	509	39.32	-76.73	16
+Winter Haven		US	317	28.02	-81.73	16
+Wānādongri		IN	13	21.09	78.97	6
+Warwick		GB	30	52.28	-1.58	15
+Wigston Magna		GB	30	52.58	-1.09	15
+Wayao		CN	28	34.38	118.23	0
+Würselen	Wuerselen	DE	312	50.82	6.13	41
+Wermelskirchen		DE	312	51.14	7.22	41
+Westfield		US	354	40.04	-86.13	141
+Wołomin	Wolomin	PL	177	52.34	21.24	84
+Washinomiya		JP	241	36.10	139.66	12
+West Bridgford		GB	30	52.93	-1.13	15
+Włochy	Wlochy	PL	177	52.18	20.95	84
+Weituo		CN	1	30.04	106.15	0
+Wai		IN	13	17.95	73.89	6
+West Torrington		US	1338	41.82	-73.14	16
+Willowbrook		US	78	33.92	-118.26	38
+Wete		TZ	2248	-5.06	39.73	29
+Waingapu		ID	611	-9.66	120.26	99
+Wildwood		US	608	38.58	-90.66	53
+Waregem		BE	555	50.89	3.43	131
+Wesseling		DE	312	50.83	6.97	41
+Wildomar		US	78	33.60	-117.28	38
+Walkden		GB	30	53.52	-2.40	15
+Wentzville		US	608	38.81	-90.85	53
+Wangon		ID	178	-7.52	109.05	17
+Wageningen		NL	1224	51.97	5.67	142
+Wāris Alīganj		IN	182	25.02	85.64	6
+Wedel		DE	985	53.58	9.70	41
+Winter Springs		US	317	28.70	-81.31	16
+West Little River		US	317	25.86	-80.24	16
+Wujia		CN	1	29.63	105.39	0
+Wuying		CN	71	35.01	105.90	0
+Wavre		BE	1149	50.72	4.60	131
+West Lake Sammamish		US	393	47.58	-122.10	38
+Wushan		CN	27	36.25	118.84	0
+Wakkanai		JP	153	45.41	141.67	12
+Wembesi		ZA	86	-29.05	29.78	14
+Whittlesea		ZA	300	-32.18	26.82	14
+Wenatchee		US	393	47.42	-120.31	38
+West Fargo		US	1492	46.87	-96.90	53
+Wednesfield		GB	30	52.60	-2.09	15
+Watari		JP	293	38.03	140.85	12
+Waxahachie		US	130	32.39	-96.85	53
+Woodridge		US	112	41.75	-88.05	53
+Warrnambool		AU	52	-38.38	142.49	28
+Wuhe		CN	48	24.86	98.67	0
+Windsor		US	419	40.48	-104.90	156
+Wijchen		NL	1224	51.81	5.72	142
+Winsen		DE	572	53.36	10.21	41
+Wundwin		MM	267	21.09	96.03	32
+Wisbech		GB	30	52.67	0.16	15
+Westlake		US	340	41.46	-81.92	16
+Wenquan		CN	84	47.18	119.95	0
+Walla Walla		US	393	46.06	-118.34	38
+Weil am Rhein		DE	489	47.59	7.62	41
+Whitstable		GB	30	51.36	1.03	15
+Wernigerode		DE	1011	51.84	10.78	41
+Werl		DE	312	51.55	7.91	41
+Watertown		US	459	42.37	-71.18	16
+Westmont		US	78	33.94	-118.30	38
+West Bend		US	526	43.43	-88.18	53
+Willingboro		US	905	40.03	-74.87	16
+Windsor		GB	30	51.48	-0.60	15
+Wudalike		CN	74	38.36	77.13	36
+Welench’ītī	Welench'iti	ET	630	8.67	39.43	37
+Wenxian Chengguanzhen		CN	71	32.95	104.68	0
+Wenfeng		CN	1	31.40	109.23	0
+Wheat Ridge		US	419	39.77	-105.08	156
+Wobulenzi		UG	184	0.73	32.51	86
+Wevelgem		BE	555	50.80	3.17	131
+Wanghong		CN	40	38.21	106.22	0
+Wayne		US	196	40.04	-75.39	16
+Werne		DE	312	51.66	7.63	41
+Wattala		LK	465	6.99	79.89	167
+Westfield		US	905	40.66	-74.35	16
+West Roxbury		US	459	42.28	-71.15	16
+Winsford		GB	30	53.19	-2.52	15
+Walnut		US	78	34.02	-117.87	38
+Waltrop		DE	312	51.62	7.40	41
+West Warwick		US	1183	41.70	-71.52	16
+Wishaw		GB	481	55.77	-3.92	15
+Whampoa Garden		HK	682	22.31	114.19	22
+Wittenberg		DE	1011	51.87	12.65	41
+Winter Park		US	317	28.60	-81.34	16
+Woodstock		US	576	34.10	-84.52	16
+Winnenden		DE	489	48.88	9.40	41
+Westchester		US	317	25.75	-80.33	16
+Wangaratta		AU	52	-36.36	146.32	28
+Waterloo		BE	1149	50.71	4.40	131
+Waegwan		KR	590	35.99	128.40	11
+Walwadi		IN	13	20.92	74.76	6
+Winterswijk		NL	1224	51.97	6.72	142
+West Falls Church		US	636	38.86	-77.19	16
+Wutan		CN	1	29.26	106.06	0
+Williamsport		US	196	41.24	-77.00	16
+Wonji		ET	630	8.45	39.22	37
+Wongsorejo		ID	94	-7.99	114.40	17
+Wetter		DE	312	51.39	7.39	41
+Witney		GB	30	51.78	-1.49	15
+Wadayama		JP	207	35.32	134.87	12
+Wangu		CN	1	29.68	105.94	0
+West Kelowna		CA	452	49.86	-119.58	164
+Windsor		US	1338	41.85	-72.64	16
+Weatherford		US	130	32.76	-97.80	53
+West Elkridge		US	509	39.21	-76.73	16
+Września		PL	551	52.33	17.57	84
+Warstein		DE	312	51.44	8.35	41
+Wood Green		GB	30	51.60	-0.12	15
+West Islip		US	31	40.71	-73.31	16
+Wacha		ET	1851	7.15	35.82	37
+Whitehorse		CA	2373	60.72	-135.05	300
+Wegberg		DE	312	51.14	6.28	41
+Wellesley		US	459	42.30	-71.29	16
+Winchester		US	469	36.13	-115.12	38
+West Springfield		US	459	42.11	-72.62	16
+Watamu		KE	1483	-3.35	40.02	34
+Welingara		GM	724	13.40	-16.67	217
+Wiesloch		DE	489	49.30	8.70	41
+West Scarborough		US	1847	43.57	-70.39	16
+Wheeling		US	2067	40.06	-80.72	16
+Wickford		GB	30	51.61	0.52	15
+Wārāseonī		IN	147	21.76	80.04	6
+Windsor		US	78	38.55	-122.82	38
+West Chicago		US	112	41.88	-88.20	53
+Wilmette		US	112	42.07	-87.72	53
+Winchester		US	636	39.19	-78.16	16
+Wamba		NG	1441	8.94	8.60	3
+Winona		US	689	44.05	-91.64	53
+Wangen		DE	489	47.69	9.83	41
+Williston		US	1492	48.15	-103.62	53
+West Milford		US	905	41.13	-74.37	16
+Weidian		CN	71	35.10	105.57	0
+Watertown		US	31	43.97	-75.91	16
+Wooster		US	340	40.81	-81.94	16
+Wethersfield		US	1338	41.71	-72.65	16
+West Linn		US	460	45.37	-122.61	38
+Weiterstadt		DE	462	49.90	8.59	41
+Waka		ET	1851	7.07	37.17	37
+Wyszków		PL	177	52.59	21.46	84
+Westport		US	1338	41.14	-73.36	16
+Wiehl		DE	312	50.95	7.55	41
+Wasco		US	78	35.59	-119.34	38
+Wah Fu		HK	1047	22.25	114.14	22
+Westhoughton		GB	30	53.55	-2.52	15
+Wanaraja		ID	113	-7.17	107.98	17
+Weinstadt-Endersbach		DE	489	48.81	9.36	41
+Welahan		ID	178	-6.80	110.72	17
+Wałcz	Walcz	PL	712	53.28	16.47	84
+Wuma		CN	1	30.85	109.38	0
+Wexford		US	196	40.63	-80.06	16
+Wilmslow		GB	30	53.33	-2.23	15
+Wadgaon		IN	13	16.84	74.31	6
+Wągrowiec		PL	551	52.81	17.20	84
+White River		ZA	739	-25.33	31.01	14
+West Whittier-Los Nietos		US	78	33.98	-118.07	38
+Worabe		ET	1187	7.85	38.19	37
+Witham		GB	30	51.80	0.64	15
+Wassenaar		NL	358	52.15	4.40	142
+Wierden		NL	1316	52.36	6.59	142
+Waddinxveen		NL	358	52.05	4.65	142
+Wolfen		DE	1011	51.66	12.27	41
+White Bear Lake		US	689	45.08	-93.01	53
+Woodstock		US	112	42.31	-88.45	53
+Woodburn		US	460	45.14	-122.86	38
+Watermael-Boitsfort		BE	314	50.80	4.41	131
+Wyandotte		US	467	42.21	-83.15	168
+Wendou Borou		GN	1337	11.43	-13.88	78
+West Memphis		US	1137	35.15	-90.18	53
+Westmont		US	112	41.80	-87.98	53
+Wakefield		US	459	42.51	-71.07	16
+Whitehall Township		US	196	40.67	-75.50	16
+Wertheim		DE	489	49.76	9.51	41
+Wetzikon		CH	686	47.33	8.80	204
+Waldkraiburg		DE	211	48.21	12.40	41
+Walker		US	467	43.00	-85.77	168
+Wuling		CN	1	30.51	108.26	0
+Wajima		JP	618	37.40	136.90	12
+Williamnagar		IN	1355	25.50	90.62	6
+Watauga		US	130	32.86	-97.25	53
+Wenceslau Guimarães		BR	110	-13.69	-39.48	52
+Walsrode		DE	572	52.86	9.59	41
+Waterdown		CA	102	43.33	-79.88	48
+Warburg		DE	312	51.49	9.15	41
+Washington		US	1097	37.13	-113.51	156
+Wangwu		CN	96	19.66	109.29	0
+Wofo		CN	1	29.91	105.79	0
+Wallenhorst		DE	572	52.35	8.02	41
+Waal		ET	600	6.89	46.22	37
+Wil		CH	1758	47.46	9.05	204
+Waverly		US	467	42.74	-84.62	168
+Watertown		US	526	43.19	-88.73	53
+Weingarten		DE	489	47.81	9.64	41
+Wipperfürth	Wipperfuerth	DE	312	51.12	7.40	41
+White Rock		CA	452	49.02	-122.80	164
+Wondelgem		BE	555	51.09	3.71	131
+Whitefield		GB	30	53.55	-2.30	15
+Wu Kai Sha		HK	588	22.43	114.24	22
+Wangpu		CN	71	35.06	105.44	0
+Weilheim		DE	211	47.84	11.15	41
+Wegeda		ET	619	11.22	38.36	37
+Webster Groves		US	608	38.59	-90.36	53
+Waw		MM	1010	17.48	96.68	32
+Wright		US	317	30.46	-86.64	53
+Windham		US	1338	41.70	-72.16	16
+Wudil		NG	58	11.81	8.84	3
+Whitehaven		GB	30	54.55	-3.58	15
+Wetteren		BE	555	51.01	3.88	131
+Waltham Abbey		GB	30	51.69	-0.00	15
+Walton-on-Thames		GB	30	51.39	-0.41	15
+Wellington		GB	30	52.70	-2.52	15
+Willebroek		BE	555	51.06	4.36	131
+Woodford Green		GB	30	51.61	0.02	15
+Wenago		ET	1131	6.32	38.27	37
+Wilsonville		US	460	45.30	-122.77	38
+West Odessa		US	130	31.84	-102.50	53
+West Puente Valley		US	78	34.05	-117.97	38
+Willoughby		US	340	41.64	-81.41	16
+Westerlo		BE	555	51.09	4.92	131
+Wasco		US	112	41.94	-88.40	53
+Waisai		ID	1084	-0.24	130.51	205
+West Springfield		US	636	38.77	-77.22	16
+Wahiawā-Whitmore		US	772	21.51	-158.03	214
+Waldshut-Tiengen		DE	489	47.62	8.22	41
+Werder		DE	1200	52.38	12.93	41
+Wilmington		US	459	42.55	-71.17	16
+Wanshun		CN	1	30.04	106.97	0
+Weligama		LK	1037	5.98	80.43	167
+Wangyin		CN	71	34.83	105.76	0
+Watertown		US	1244	44.90	-97.12	53
+Warnes		BO	166	-17.52	-63.17	72
+Wanlaweyn		SO	1043	2.62	44.89	55
+Wekiwa Springs		US	317	28.70	-81.43	16
+West and East Lealman		US	317	27.82	-82.69	16
+Westerstede		DE	572	53.26	7.93	41
+Wāliṅ		NP	498	27.98	83.76	102
+Wadsworth		US	340	41.03	-81.73	16
+Westchase		US	317	28.06	-82.61	16
+West Carson		US	78	33.82	-118.29	38
+Wieluń		PL	470	51.22	18.57	84
+Westford		US	459	42.58	-71.44	16
+Wexford		IE	313	52.33	-6.46	130
+Wilnsdorf		DE	312	50.82	8.10	41
+Waynesboro		US	636	38.07	-78.89	16
+Waren		DE	1159	53.52	12.68	41
+Winchester		US	459	42.45	-71.14	16
+Wittmund		DE	572	53.58	7.78	41
+West Pensacola		US	317	30.43	-87.28	53
+Workington		GB	30	54.64	-3.54	15
+West Lake Stevens		US	393	47.99	-122.10	38
+Whyalla		AU	219	-33.03	137.56	100
+Wallington		GB	30	51.36	-0.15	15
+Woodlawn		US	636	38.73	-77.12	16
+Wanqiao Zhen		CN	48	25.79	100.12	0
+Watté		CI	721	4.94	-6.78	25
+Wülfrath	Wuelfrath	DE	312	51.28	7.04	41
+West Melbourne		US	317	28.07	-80.65	16
+Wasaga Beach		CA	102	44.52	-80.02	48
+Wuqiao		CN	1	30.78	108.46	0
+Winter Gardens		US	78	32.83	-116.93	38
+Wade Hampton		US	1360	34.90	-82.33	16
+Were Īlu		ET	619	10.59	39.44	37
+Wenheng		CN	65	25.67	116.75	0
+Werdau		DE	522	50.74	12.38	41
+Wutongshu		CN	40	38.18	106.28	0
+Westmount		CA	172	45.48	-73.60	48
+Wainuiomata		NZ	732	-41.27	174.95	91
+Werdohl		DE	312	51.26	7.77	41
+Wednesbury		GB	30	52.55	-2.02	15
+Wellington		IN	63	11.37	76.78	6
+Waluj Buzurg		IN	13	19.80	75.23	6
+Waghäusel		DE	489	49.25	8.51	41
+Wittenberge		DE	1200	53.00	11.75	41
+Waldkirch		DE	489	48.10	7.96	41
+West Mifflin		US	196	40.36	-79.87	16
+Wachtberg		DE	312	50.63	7.10	41
+Wesoła	Wesola	PL	177	52.25	21.22	84
+Warrensburg		US	608	38.76	-93.74	53
+Wandlitz		DE	1200	52.74	13.46	41
+Waikīkī		US	772	21.29	-157.84	214
+Wujian		CN	1	29.18	105.83	0
+Warragul		AU	52	-38.16	145.93	28
+West Chester		US	196	39.96	-75.61	16
+Wushan		CN	1	30.94	107.95	0
+Wote		KE	2524	-1.78	37.63	34
+Willmar		US	689	45.12	-95.04	53
+West Saint Paul		US	689	44.92	-93.10	53
+Waldbröl	Waldbroel	DE	312	50.88	7.62	41
+Wisch		NL	1224	51.93	6.42	142
+Weybridge		GB	30	51.37	-0.46	15
+Weirton Heights		US	2067	40.41	-80.54	16
+Waina		CN	71	33.21	105.05	0
+Wenceslau Braz		BR	155	-23.87	-49.80	7
+Weir		IN	93	27.02	77.18	6
+Wazīrganj		IN	101	28.21	79.06	6
+Weil der Stadt		DE	489	48.75	8.87	41
+Wasquehal		FR	1019	50.67	3.13	69
+Waterford		US	1338	41.34	-72.14	16
+Woodbridge		US	905	40.56	-74.28	16
+Wadowice		PL	379	49.88	19.49	84
+Weirton		US	2067	40.42	-80.59	16
+White Oak		US	340	39.21	-84.60	16
+Wiset Chaichan		TH	2567	14.60	100.34	18
+Waukee		US	1105	41.61	-93.89	53
+Wantagh		US	31	40.68	-73.51	16
+West Hempstead		US	31	40.70	-73.65	16
+Warah		PK	17	27.45	67.80	5
+Whitehall		US	340	39.97	-82.89	16
+Wieliczka		PL	379	49.99	20.06	84
+Westminster		US	509	39.58	-77.00	16
+Weiwu'eryuqiwen		CN	74	43.76	81.86	36
+Whakatane		NZ	1280	-37.96	176.99	91
+West Molesey		GB	30	51.40	-0.38	15
+Winschoten		NL	1007	53.14	7.03	142
+Wadgassen		DE	1205	49.27	6.78	41
+Winchester		US	482	37.99	-84.18	16
+Wushipai		CN	4	22.52	113.91	0
+Weißenburg in Bayern	Weissenburg in Bayern	DE	211	49.03	10.97	41
+Wenquan		CN	71	34.65	105.05	0
+Wewak		PG	2585	-3.55	143.63	223
+Wallingford Center		US	1338	41.45	-72.82	16
+Wettingen		CH	2509	47.47	8.33	204
+Wildeshausen		DE	572	52.89	8.43	41
+Wels		AT	1103	48.17	14.03	85
+Wilton		US	1338	41.20	-73.44	16
+Westbrook		US	1847	43.68	-70.37	16
+Warrenton		ZA	1361	-28.11	24.85	14
+Westerly		US	1183	41.38	-71.83	16
+Wangyao		CN	71	34.88	105.54	0
+Wisconsin Rapids		US	526	44.38	-89.82	53
+Wittlich		DE	1070	49.99	6.89	41
+Wao		PH	249	7.68	124.67	44
+Wahiawā		US	772	21.50	-158.02	214
+Weesp		NL	412	52.31	5.04	142
+Willimantic		US	1338	41.71	-72.21	16
+Wallingford		US	1338	41.46	-72.82	16
+Wakimachi		JP	946	34.07	134.15	12
+Winthrop		US	459	42.38	-70.98	16
+Ware		GB	30	51.81	-0.03	15
+Wo Che		HK	588	22.39	114.19	22
+Walcourt		BE	1149	50.25	4.44	131
+Warminster		GB	30	51.20	-2.18	15
+Wijk bij Duurstede		NL	735	51.97	5.34	142
+Walton-on-the-Naze		GB	30	51.85	1.27	15
+White Oak		US	509	39.04	-76.99	16
+Wamba		CD	975	2.15	27.99	63
+Wittstock		DE	1200	53.16	12.48	41
+Wilton		US	31	43.18	-73.74	16
+Wervik		BE	555	50.78	3.04	131
+Wörth am Rhein	Woerth am Rhein	DE	1070	49.05	8.26	41
+Wolfratshausen		DE	211	47.91	11.42	41
+Wudong		CN	1	30.21	107.34	0
+Wanshui		CN	66	26.74	107.99	0
+Wyckoff		US	905	41.01	-74.17	16
+Woodmere		US	31	40.63	-73.71	16
+Wenjī		ET	630	8.45	39.28	37
+Wayne		US	467	42.28	-83.39	168
+White Settlement		US	130	32.76	-97.46	53
+Wakaf Baharu		MY	520	6.12	102.20	101
+Westbury		GB	30	51.26	-2.19	15
+Wath upon Dearne		GB	30	53.50	-1.35	15
+Wang Tau Hom		HK	682	22.34	114.19	22
+Winburg		ZA	531	-28.52	27.01	14
+Wang Tau Hom Estate		HK	667	22.34	114.19	22
+Wādī 'Utbah		LY	2341	26.10	13.56	109
+Westchester		US	112	41.85	-87.88	53
+Washington		US	112	40.70	-89.41	53
+Wassenberg		DE	312	51.10	6.15	41
+Wolcott		US	1338	41.60	-72.99	16
+Whickham		GB	30	54.95	-1.68	15
+Wadern		DE	1205	49.54	6.89	41
+Wendelstein		DE	211	49.35	11.15	41
+Wu'erqi		CN	74	37.32	79.56	36
+Weilerswist		DE	312	50.75	6.85	41
+Wong Chuk Hang		HK	1047	22.24	114.17	22
+Wang Nam Yen		TH	2368	13.50	102.18	18
+Waterville		US	1847	44.55	-69.63	16
+Wolf Trap		US	636	38.94	-77.29	16
+West Columbia		US	1360	33.99	-81.07	16
+Witzenhausen		DE	462	51.34	9.86	41
+Worcester Park		GB	30	51.38	-0.24	15
+Wardenburg		DE	572	53.06	8.20	41
+Walnut Park		US	78	33.97	-118.23	38
+Wang Noi		TH	2032	14.23	100.72	18
+Wakuya		JP	293	38.54	141.13	12
+Warichaphum		TH	1753	17.29	103.64	18
+Wittenheim		FR	921	47.81	7.33	69
+Wang Saphung		TH	2261	17.30	101.77	18
+Wilkinsburg		US	196	40.44	-79.88	16
+Wendlingen am Neckar		DE	489	48.67	9.38	41
+Willow Grove		US	196	40.14	-75.12	16
+Wadi Halfa		SD	1967	21.80	31.37	76
+Weener		DE	572	53.17	7.35	41
+Williamstown		US	905	39.69	-75.00	16
+Wimborne Minster		GB	30	50.78	-1.98	15
+West Ham		GB	30	51.53	0.02	15
+Wujia		CN	47	21.77	109.03	0
+Wombwell		GB	30	53.52	-1.40	15
+Winnie Mandela		ZA	531	-28.70	26.46	14
+Wangjia		CN	1	29.77	106.70	0
+Winder		US	576	33.99	-83.72	16
+Warwick		AU	104	-28.22	152.03	50
+Westbury		US	31	40.76	-73.59	16
+West Bay		KY	2673	19.38	-81.39	299
+Wailuku		US	772	20.89	-156.51	214
+Warren Township		US	905	40.61	-74.52	16
+Washougal		US	393	45.58	-122.35	38
+Wurzen		DE	522	51.37	12.74	41
+Wickede		DE	312	51.53	7.62	41
+Wanmu		CN	1	28.63	108.50	0
+West Ealing		GB	30	51.51	-0.32	15
+Wilmington Island		US	576	32.00	-80.97	16
+West Park		US	317	25.98	-80.20	16
+Weston		US	526	44.89	-89.55	53
+Williamsburg		US	636	37.27	-76.71	16
+Wallan		AU	52	-37.42	144.98	28
+Weißwasser	Weisswasser	DE	522	51.50	14.64	41
+Wuustwezel		BE	555	51.39	4.60	131
+Władysławowo	Wladyslawowo	PL	597	54.79	18.40	84
+Wangoi		IN	917	24.67	93.90	6
+Welby		US	419	39.84	-104.96	156
+Walldorf		DE	489	49.31	8.64	41
+Wiefelstede		DE	572	53.26	8.12	41
+Wattignies		FR	1019	50.59	3.04	69
+West Norriton		US	196	40.13	-75.38	16
+Whitewater		US	526	42.83	-88.73	53
+Weilong		CN	1	29.62	106.01	0
+Wālājābād		IN	63	12.79	79.82	6
+Wujiahe		CN	71	34.67	105.24	0
+Wau		PG	1752	-7.34	146.72	223
+Winterberg		DE	312	51.19	8.53	41
+Wadgaon		IN	13	18.74	73.64	6
+West Nipissing		CA	102	46.37	-79.92	48
+Wolseley		ZA	60	-33.41	19.20	14
+Warrington		US	317	30.38	-87.27	53
+Wendong		CN	48	23.17	99.90	0
+Worthington		US	340	40.09	-83.02	16
+Whitman		US	459	42.08	-70.94	16
+Warsaw		US	354	41.24	-85.85	141
+Wschowa		PL	1493	51.81	16.32	84
+Wemmel		BE	555	50.91	4.31	131
+Wörgl	Woergl	AT	1407	47.49	12.06	85
+West Drayton		GB	30	51.50	-0.47	15
+Woodcrest		US	78	33.88	-117.36	38
+West Wodonga		AU	52	-36.12	146.85	28
+West Wickham		GB	30	51.37	-0.02	15
+Wake		JP	421	34.81	134.14	12
+Williams Lake		CA	452	52.14	-122.14	164
+Wykagyl		US	31	40.94	-73.80	16
+Wennigsen		DE	572	52.27	9.57	41
+Whitefish Bay		US	526	43.11	-87.90	53
+Weehawken		US	905	40.77	-74.02	16
+Waycross		US	576	31.21	-82.36	16
+Washington		US	608	38.56	-91.01	53
+Wilanów		PL	177	52.16	21.09	84
+Westwood		US	459	42.21	-71.22	16
+Washington Court House		US	340	39.54	-83.44	16
+Wādī Mūsá		JO	2040	30.32	35.48	110
+Whitchurch		GB	744	51.51	-3.22	15
+Willowick		US	340	41.63	-81.47	16
+Wood Dale		US	112	41.96	-87.98	53
+Wąbrzeźno		PL	813	53.28	18.95	84
+Wezep		NL	1224	52.46	6.00	142
+Wohlen		CH	2509	47.35	8.28	204
+Walébo		CI	721	5.58	-6.83	25
+Weno		FM	2708	7.45	151.84	325
+West Derby		GB	30	53.43	-2.91	15
+Whitehall		US	196	40.36	-79.99	16
+Wauconda		US	112	42.26	-88.14	53
+Weilburg		DE	462	50.48	8.26	41
+Wilsdruff		DE	522	51.05	13.54	41
+Wixom		US	467	42.52	-83.54	168
+West Richland		US	393	46.30	-119.36	38
+Waremme		BE	1149	50.70	5.26	131
+Waimalu		US	772	21.39	-157.94	214
+Woippy		FR	921	49.15	6.15	69
+Wolsztyn		PL	551	52.12	16.12	84
+Whiston		GB	30	53.42	-2.79	15
+Wanseko		UG	1080	2.18	31.38	86
+West Freehold		US	905	40.24	-74.30	16
+Waikanae		NZ	732	-40.88	175.07	91
+Wetherby		GB	30	53.93	-1.39	15
+Warrensville Heights		US	340	41.44	-81.54	16
+Wombourne		GB	30	52.53	-2.18	15
+Washington		US	196	40.17	-80.25	16
+Waxhaw		US	341	34.92	-80.74	16
+White Center		US	393	47.52	-122.35	38
+Weißenhorn	Weissenhorn	DE	211	48.31	10.16	41
+Western Springs		US	112	41.81	-87.90	53
+Waeng		TH	2199	16.30	103.98	18
+Warrenville		US	112	41.82	-88.17	53
+Waunakee		US	526	43.19	-89.46	53
+Wah Kwai		HK	1047	22.25	114.14	22
+West Carrollton City		US	340	39.67	-84.25	16
+Wädenswil	Waedenswil	CH	686	47.23	8.67	204
+Wolfhagen		DE	462	51.33	9.17	41
+Wezembeek-Oppem		BE	555	50.84	4.49	131
+Whitby		GB	30	54.49	-0.61	15
+Wanaka		NZ	1406	-44.70	169.15	91
+Waianae		US	772	21.44	-158.19	214
+Wormer		NL	412	52.49	4.81	142
+Wiesmoor		DE	572	53.42	7.74	41
+Wayland		US	459	42.36	-71.36	16
+Warden		ZA	531	-27.85	28.97	14
+Włodawa	Wlodawa	PL	801	51.55	23.55	84
+Wantage		GB	30	51.59	-1.43	15
+Wettbergen		DE	572	52.33	9.69	41
+Windham		US	1538	42.80	-71.30	16
+Wolvega		NL	1460	52.88	6.00	142
+Worthington		US	689	43.62	-95.60	53
+Wurno		NG	302	13.29	5.42	3
+Wu King		HK	579	22.38	113.97	22
+Worthi		IN	13	21.24	79.64	6
+Wehr		DE	489	47.63	7.90	41
+Wadi al-Joz		PS	1284	31.79	35.24	244
+Woodward		US	440	36.43	-99.39	53
+Wanderley		BR	110	-12.12	-43.89	52
+West Monroe		US	752	32.52	-92.15	53
+Wicklow		IE	313	52.98	-6.05	130
+Wawarsing		US	31	41.76	-74.36	16
+Woolton		GB	30	53.37	-2.87	15
+Wanze		BE	1149	50.54	5.21	131
+Wingene		BE	555	51.06	3.27	131
+Weigelstown		US	196	39.98	-76.82	16
+Winsen		DE	572	52.68	9.91	41
+Whittlesey		GB	30	52.56	-0.13	15
+West End		BS	2737	26.69	-78.98	233
+Wolgast		DE	1159	54.05	13.77	41
+Winkler		CA	407	49.18	-97.94	154
+West Valley		US	393	46.59	-120.61	38
+Winter Hill		US	459	42.40	-71.10	16
+Wülflingen (Kreis 6)	Wuelflingen (Kreis 6)	CH	686	47.51	8.68	204
+Wetaskiwin		CA	243	52.97	-113.37	108
+Woodridge		AU	104	-27.63	153.10	50
+Wickliffe		US	340	41.61	-81.45	16
+Woodhaven		US	467	42.14	-83.24	168
+Wernau		DE	489	48.69	9.42	41
+Woodland Park		US	905	40.89	-74.19	16
+Węgrów		PL	177	52.40	22.02	84
+Wickede		DE	312	51.50	7.87	41
+Wundanyi		KE	2006	-3.40	38.36	34
+Westerland		DE	985	54.91	8.30	41
+Windsor Locks		US	1338	41.93	-72.63	16
+Winnetka		US	112	42.11	-87.74	53
+Wächtersbach	Waechtersbach	DE	462	50.26	9.30	41
+Wilmington		US	340	39.45	-83.83	16
+Wolin		PL	712	53.84	14.61	84
+Wenhua		CN	1	30.81	107.77	0
+Wittingen		DE	572	52.73	10.74	41
+Wanghe		CN	71	34.90	105.95	0
+Wilton Manors		US	317	26.16	-80.14	16
+Wasserburg am Inn		DE	211	48.05	12.22	41
+West Plains		US	608	36.73	-91.85	53
+Wołów	Wolow	PL	442	51.34	16.64	84
+Wigram		NZ	680	-43.55	172.55	91
+Winfield		US	711	37.24	-97.00	53
+Weatherford		US	440	35.53	-98.71	53
+Wells Branch		US	130	30.45	-97.68	53
+Walldürn		DE	489	49.58	9.37	41
+Westhill		GB	481	57.15	-2.28	15
+Wentorf bei Hamburg		DE	985	53.49	10.25	41
+Woodmere		US	752	29.86	-90.08	53
+Washington		US	354	38.66	-87.17	321
+Wanchao		CN	66	26.60	107.85	0
+Wanfeng		CN	4	22.72	113.83	0
+Waconia		US	689	44.85	-93.79	53
+Wagar		SD	701	16.15	36.20	76
+Wangqi		CN	71	34.68	103.85	0
+Wiang Sa		TH	1409	8.64	99.37	18
+West Haven		US	1097	41.20	-112.05	156
+Wommelgem		BE	555	51.20	4.52	131
+Węgorzewo		PL	1252	54.22	21.74	84
+Weinsberg		DE	489	49.15	9.29	41
+Wilkau-Haßlau	Wilkau-Hasslau	DE	522	50.68	12.51	41
+Wanaque		US	905	41.04	-74.29	16
+Westwood Lake		US	317	25.73	-80.37	16
+Woodinville		US	393	47.75	-122.16	38
+Wanderlândia		BR	855	-6.85	-47.96	220
+Wasmes		BE	1149	50.41	3.85	131
+Wald-Michelbach		DE	462	49.57	8.83	41
+Wanchao		CN	1	30.19	108.15	0
+Wallington		US	905	40.85	-74.11	16
+Wallisellen		CH	686	47.41	8.60	204
+West Henrietta		US	31	43.04	-77.66	16
+Weston		US	459	42.37	-71.30	16
+Waipio		US	772	21.42	-158.00	214
+Wyandanch		US	31	40.75	-73.36	16
+Wallingford		GB	30	51.60	-1.12	15
+Werther		DE	312	52.08	8.42	41
+Wanstead		GB	30	51.58	0.02	15
+Whitburn		GB	481	55.87	-3.68	15
+Wronki		PL	551	52.71	16.38	84
+Wepener		ZA	531	-29.73	27.04	14
+Waltershausen		DE	1089	50.90	10.56	41
+Webster		US	459	42.05	-71.88	16
+Westerkappeln		DE	312	52.32	7.88	41
+Wisła	Wisla	PL	892	49.66	18.86	84
+Waupun		US	526	43.63	-88.73	53
+Welzheim		DE	489	48.88	9.63	41
+Woudenberg		NL	735	52.08	5.42	142
+Walker Mill		US	509	38.88	-76.89	16
+West Sedona		US	187	34.87	-111.81	88
+Woods Cross		US	1097	40.87	-111.89	156
+Warren		US	1183	41.73	-71.28	16
+Wrentham		US	459	42.07	-71.33	16
+Westwood		US	905	40.99	-74.03	16
+White House		US	435	36.47	-86.65	53
+Werkendam		NL	1028	51.81	4.89	142
+Woodbridge		GB	30	52.09	1.32	15
+Wimbledon Park		GB	30	51.43	-0.20	15
+Wuku		CN	71	33.03	105.01	0
+Webb City		US	608	37.15	-94.46	53
+Wells		GB	30	51.21	-2.65	15
+Webster		US	130	29.54	-95.12	53
+Wakasu		JP	414	32.60	130.64	12
+Wardāmah		LY	1423	32.80	21.79	109
+Worb		CH	1469	46.93	7.56	204
+Warka		PL	177	51.78	21.19	84
+Wichelen		BE	555	51.01	3.98	131
+West Point		US	1315	33.61	-88.65	53
+Wolnzach		DE	211	48.60	11.63	41
+Waku Kungo		AO	1123	-11.36	15.12	51
+Warman		CA	950	52.32	-106.57	225
+Wietmarschen		DE	572	52.52	7.13	41
+Woodbury		US	31	41.36	-74.11	16
+Weixin		CN	1	30.05	105.89	0
+Weyburn		CA	950	49.67	-103.85	225
+Wolmirstedt		DE	1011	52.25	11.63	41
+Waynesboro		US	196	39.76	-77.58	16
+Winchester Center		US	1338	41.90	-73.13	16
+Wuping		CN	1	29.80	108.09	0
+Worth		US	112	41.69	-87.80	53
+Whitehall Estates		KY	38	19.31	-81.38	299
+Waldkirchen		DE	211	48.73	13.60	41
+Włoszczowa	Wloszczowa	PL	1178	50.85	19.97	84
+Wanling		CN	1	29.49	105.65	0
+Winton		US	78	37.39	-120.61	38
+Winzerla		DE	1089	50.89	11.58	41
+West Perrine		US	317	25.61	-80.36	16
+Weddington		US	341	35.02	-80.76	16
+Wyomissing		US	196	40.33	-75.97	16
+Waasmunster		BE	555	51.11	4.09	131
+Weinböhla		DE	522	51.17	13.57	41
+Warr Acres		US	440	35.52	-97.62	53
+West Haverstraw		US	31	41.21	-73.99	16
+Wabash		US	354	40.80	-85.82	141
+Wé		NC	2815	-20.92	167.26	265
+Wad Rāwah		SD	807	15.16	33.14	76
+West Point		US	1097	41.12	-112.08	156
+Wallaceburg		CA	102	42.59	-82.39	48
+Wangchang		CN	1	30.32	108.18	0
+Wunsiedel		DE	211	50.04	12.00	41
+Wood River		US	112	38.86	-90.10	53
+Waterloo		US	112	38.34	-90.15	53
+Wittelsheim		FR	921	47.81	7.24	69
+Wangba		CN	71	33.74	105.01	0
+Watervliet		US	31	42.73	-73.70	16
+Wawa		NG	668	9.90	4.41	3
+Wapi Pathum		TH	2027	15.85	103.38	18
+Wildberg		DE	489	48.62	8.75	41
+Wells Beach Station		US	1847	43.32	-70.59	16
+Waddān		LY	2443	29.16	16.14	109
+Wendeburg		DE	572	52.33	10.39	41
+Whitchurch		GB	30	52.97	-2.68	15
+Weeze		DE	312	51.63	6.20	41
+Waldwick		US	905	41.01	-74.12	16
+Waverly		US	1105	42.73	-92.48	53
+Werneck		DE	211	49.98	10.10	41
+Weil im Schönbuch		DE	489	48.62	9.06	41
+Woodbury		US	905	39.84	-75.15	16
+Waggaman		US	752	29.92	-90.21	53
+Wielki Kack		PL	597	54.47	18.49	84
+Waltham Cross		GB	30	51.69	-0.04	15
+Wellawaya		LK	2090	6.74	81.10	167
+Wagini		NG	444	12.69	7.20	3
+Wadhraf		TN	1540	33.98	9.97	158
+Watton		GB	30	52.57	0.83	15
+Warrenton		US	636	38.71	-77.80	16
+Waiuku		NZ	201	-37.25	174.73	91
+Woodley Park		US	434	38.93	-77.06	16
+Wilsele		BE	555	50.89	4.70	131
+Wapakoneta		US	340	40.57	-84.19	16
+Waynesville		US	341	35.49	-82.99	16
+Weiz		AT	864	47.22	15.62	85
+Walnut Grove		US	393	45.67	-122.60	38
+Washington		US	341	35.55	-77.05	16
+Wyndham		US	636	37.70	-77.61	16
+Westergate		GB	30	50.84	-0.67	15
+Wājegaon		IN	13	19.14	77.35	6
+Warsop		GB	30	53.21	-1.15	15
+Woodbury		US	1338	41.54	-73.21	16
+Wagana		CI	918	5.58	-5.37	25
+Wallerfangen		DE	1205	49.33	6.71	41
+War Net Kone		MM	67	17.13	96.27	32
+Winfield		US	112	41.86	-88.16	53
+Wanouchi		JP	700	35.29	136.64	12
+Westview		US	317	25.88	-80.24	16
+Wiener Neudorf		AT	2045	48.08	16.31	85
+Weilheim an der Teck		DE	489	48.62	9.54	41
+Wölfersheim		DE	462	50.40	8.82	41
+Winslow		US	187	35.02	-110.70	88
+Wivenhoe		GB	30	51.86	0.96	15
+Weingarten		DE	489	49.05	8.53	41
+Wahlstedt		DE	985	53.95	10.21	41
+Wan Tsui Estate		HK	2259	22.26	114.24	22
+White Marsh		US	509	39.38	-76.43	16
+Wagner		BR	110	-12.29	-41.17	52
+White Horse		US	905	40.19	-74.70	16
+Woodlyn		US	196	39.87	-75.34	16
+Winterville		US	341	35.53	-77.40	16
+Wasilków		PL	875	53.20	23.21	84
+Worpswede		DE	572	53.22	8.93	41
+Weinfelden		CH	2411	47.57	9.10	204
+Walni		IN	13	21.32	79.09	6
+Wehrheim		DE	462	50.30	8.57	41
+Willoughby Hills		US	340	41.60	-81.42	16
+Woodbridge		US	1338	41.35	-73.01	16
+West Newton		US	459	42.35	-71.23	16
+Warren		US	196	41.84	-79.15	16
+Wah Kwai Estate		HK	1047	22.25	114.14	22
+Waldfeucht		DE	312	51.07	5.99	41
+Woodfield		US	1360	34.06	-80.93	16
+Wasilla		US	886	61.58	-149.44	222
+Wad az Zāki		SD	789	14.46	32.21	76
+Werlte		DE	572	52.85	7.67	41
+Waseca		US	689	44.08	-93.51	53
+Wasa		JP	737	33.90	135.21	12
+Waimea		US	772	20.02	-155.67	214
+Wysokie Mazowieckie		PL	875	52.92	22.52	84
+Warnsveld		NL	1224	52.14	6.23	142
+Willowmore		ZA	300	-33.29	23.49	14
+Wuyo		NG	290	10.39	11.70	3
+Wohlen		CH	1469	46.97	7.36	204
+Washington Terrace		US	1097	41.17	-111.98	156
+Wolbrom		PL	379	50.38	19.76	84
+Willstätt	Willstaett	DE	489	48.54	7.89	41
+Winston		US	317	28.03	-82.01	16
+Waltenhofen		DE	211	47.67	10.31	41
+Wolfurt		AT	2013	47.47	9.75	85
+Welkenraedt		BE	1149	50.66	5.97	131
+Waldheim		DE	522	51.07	13.02	41
+Wideopen		GB	30	55.05	-1.62	15
+Wertingen		DE	211	48.56	10.68	41
+Wangdue Phodrang		BT	2874	27.49	89.90	262
+Wijnegem		BE	555	51.23	4.52	131
+Wojkowice		PL	892	50.37	19.04	84
+Woodbury		US	31	40.83	-73.47	16
+Wang Sai Phun		TH	2251	16.39	100.54	18
+Wetter		DE	462	50.90	8.72	41
+Waihee-Waiehu		US	772	20.93	-156.50	214
+White Meadow Lake		US	905	40.92	-74.51	16
+Wielsbeke		BE	555	50.90	3.37	131
+Waterford		US	78	37.64	-120.76	38
+Whippany		US	905	40.82	-74.42	16
+Willebadessen		DE	312	51.63	9.04	41
+Wingles		FR	1019	50.49	2.85	69
+Waldenbuch		DE	489	48.64	9.13	41
+Wissembourg		FR	921	49.04	7.95	69
+Woodway		US	130	31.51	-97.21	53
+Whitecourt		CA	243	54.15	-115.69	108
+Woodmoor		US	419	39.10	-104.85	156
+West Athens		US	78	33.92	-118.30	38
+Wharton		US	130	29.31	-96.10	53
+Whistler		CA	452	50.12	-122.95	164
+Wagoner		US	440	35.96	-95.37	53
+Weilmünster	Weilmuenster	DE	462	50.43	8.38	41
+Wambrechies		FR	1019	50.68	3.05	69
+Wieruszów		PL	470	51.29	18.16	84
+Westwood		US	467	42.30	-85.63	168
+Warwick Parish		BM	2887	32.27	-64.81	336
+Willowbrook		US	112	41.77	-87.94	53
+Weare		US	1538	43.09	-71.73	16
+Wissen		DE	1070	50.78	7.73	41
+Wittenbach		CH	1758	47.46	9.39	204
+Westwego		US	752	29.91	-90.14	53
+Winchester		US	435	35.19	-86.11	53
+Weida		DE	1089	50.77	12.06	41
+Wola		PL	892	50.02	19.12	84
+Westlake Village		US	78	34.15	-118.81	38
+Wangmo		CN	71	33.85	105.68	0
+Wakefield-Peacedale		US	1183	41.45	-71.50	16
+Woodburn		US	636	38.85	-77.24	16
+Water Eaton		GB	30	51.99	-0.72	15
+Wyoming		US	340	39.23	-84.47	16
+Wufu		CN	1	29.12	109.12	0
+Wonséaly		CI	721	6.17	-7.04	25
+Wesley Chapel		US	341	35.01	-80.67	16
+Wugui		CN	1	29.82	105.76	0
+Wail		IN	227	34.27	74.80	6
+Williston		US	2153	44.44	-73.07	16
+Wood-Ridge		US	905	40.85	-74.09	16
+Wietze		DE	572	52.65	9.85	41
+Wriezen		DE	1200	52.72	14.13	41
+Wakkerstroom		ZA	739	-27.35	30.14	14
+Wattens		AT	1407	47.29	11.59	85
+Wynne		US	1137	35.22	-90.79	53
+Whitehouse		US	130	32.23	-95.23	53
+Weenen		ZA	86	-28.85	30.08	14
+Westmalle		BE	555	51.30	4.69	131
+Wasagu		NG	1547	11.38	5.80	3
+Wytheville		US	636	36.95	-81.08	16
+Warrenton		US	608	38.81	-91.14	53
+Wenzenbach		DE	211	49.08	12.20	41
+Wattwil		CH	1758	47.30	9.09	204
+West Busselton		AU	123	-33.66	115.32	59
+West Livingston		US	130	30.70	-95.00	53
+West Frankfort		US	112	37.90	-88.93	53
+Wāngjing		IN	917	24.59	94.06	6
+West Gate		US	636	38.78	-77.50	16
+Wolvertem		BE	555	50.95	4.31	131
+West Cambridge/Harvard Square		US	459	42.37	-71.12	16
+Wuli		CN	1	29.36	108.88	0
+West Haven-Sylvan		US	460	45.52	-122.77	38
+Woodside		GB	30	51.69	-0.40	15
+Wattegama		LK	2090	6.80	81.48	167
+Wetumpka		US	1100	32.54	-86.21	53
+West Long Branch		US	905	40.29	-74.02	16
+Wellington		US	711	37.27	-97.37	53
+Walkerville		ZA	26	-26.42	27.95	14
+West Gate		US	317	26.70	-80.10	16
+White City		US	460	42.44	-122.83	38
+Warlingham		GB	30	51.31	-0.06	15
+Waller		US	393	47.20	-122.37	38
+Wahpeton		US	1492	46.27	-96.61	53
+Wettringen		DE	312	52.21	7.32	41
+Wilmington Manor		US	1808	39.69	-75.58	16
+Winnemucca		US	469	40.97	-117.74	38
+Wintzenheim		FR	921	48.07	7.29	69
+Winterbach		DE	489	48.80	9.48	41
+Witkowo		PL	551	52.44	17.77	84
+Wachtendonk		DE	312	51.41	6.34	41
+Walferdange		LU	1751	49.66	6.13	271
+Waoundé		SN	2382	15.26	-12.87	54
+Webster City		US	1105	42.47	-93.82	53
+Wyoming		US	689	45.34	-93.00	53
+Wellington		US	419	40.70	-105.01	156
+West Thurrock		GB	30	51.48	0.28	15
+Winslow		US	1847	44.55	-69.62	16
+Waldeck		DE	462	51.21	9.06	41
+Wilson		US	196	40.68	-75.24	16
+Willisau		CH	1714	47.12	7.99	204
+White Oak		US	196	40.34	-79.81	16
+Wavrin		FR	1019	50.57	2.94	69
+Werneuchen		DE	1200	52.63	13.73	41
+Windermere		GB	30	54.38	-2.91	15
+Waarschoot		BE	555	51.15	3.60	131
+Wangba		CN	71	33.34	105.69	0
+Waitara		NZ	1652	-39.00	174.24	91
+Wustermark		DE	1200	52.55	12.94	41
+Wading River		US	31	40.95	-72.84	16
+Wada		JP	322	35.04	140.02	12
+Wali Djantang		MR	1966	15.33	-12.87	116
+Weissach		DE	489	48.85	8.93	41
+Winsted		US	1338	41.92	-73.06	16
+Wabern		DE	462	51.10	9.35	41
+Wendover		GB	30	51.76	-0.74	15
+Wahn-Heide		DE	312	50.86	7.11	41
+West Kirby		GB	30	53.37	-3.18	15
+West Helena		US	1137	34.55	-90.64	53
+Warrenpoint		GB	780	54.10	-6.26	15
+Wörrstadt		DE	1070	49.85	8.12	41
+Wimereux		FR	1019	50.77	1.61	69
+Woodlake		US	78	36.41	-119.10	38
+Williamsburg		US	317	28.41	-81.44	16
+Weißenthurm	Weissenthurm	DE	1070	50.42	7.45	41
+Wāghoda		IN	13	21.37	78.93	6
+Wañgan		PH	164	7.16	125.45	44
+West Boylston		US	459	42.37	-71.79	16
+Watton		GB	30	53.93	-0.45	15
+Welverdiend		ZA	931	-24.58	31.33	14
+Wareham		GB	30	50.69	-2.11	15
+Woltersdorf		DE	1200	52.46	13.75	41
+Willow Street		US	196	39.98	-76.28	16
+Weikersheim		DE	489	49.48	9.90	41
+Wilson		US	196	40.31	-79.89	16
+Waterboro		US	1847	43.54	-70.72	16
+Waite Park		US	689	45.56	-94.22	53
+Waldsassen		DE	211	50.00	12.30	41
+Waziers		FR	1019	50.39	3.11	69
+Washington		US	1105	41.30	-91.69	53
+West Dundee		US	112	42.10	-88.28	53
+Waldmünchen		DE	211	49.38	12.71	41
+Wilderness		ZA	60	-33.99	22.58	14
+Williston Park		US	31	40.76	-73.64	16
+Woodlake		US	636	37.42	-77.68	16
+Waldstetten		DE	489	48.77	9.82	41
+Wauseon		US	340	41.55	-84.14	16
+Westmere		US	31	42.69	-73.87	16
+Westphalia		US	509	38.82	-76.83	16
+Wardle		GB	30	53.65	-2.13	15
+Wanfercée-Baulet		BE	1149	50.47	4.59	131
+Winterton		ZA	86	-28.81	29.54	14
+Woodland Park		US	419	38.99	-105.06	156
+Wora		CI	647	10.08	-6.33	25
+Winooski		US	2153	44.49	-73.19	16
+Wellinghofen		DE	312	51.47	7.49	41
+Wick		GB	481	58.44	-3.09	15
+West Vero Corridor		US	317	27.64	-80.49	16
+Wagenfeld		DE	572	52.55	8.59	41
+Walled Lake		US	467	42.54	-83.48	168
+Whitefish		US	1505	48.41	-114.34	156
+West Glens Falls		US	31	43.30	-73.68	16
+West Mersea		GB	30	51.78	0.92	15
+Wanéwa		CI	918	5.82	-6.11	25
+Wehl		NL	1224	51.96	6.21	142
+Winters		US	78	38.52	-121.97	38
+Westminster		US	459	42.55	-71.91	16
+Withamsville		US	340	39.06	-84.29	16
+Watargām		IN	227	34.32	74.37	6
+Westerfilde		DE	312	51.54	7.37	41
+Warkworth		NZ	201	-36.40	174.67	91
+Wiwilí		NI	2290	13.63	-85.83	134
+Wadomari		JP	503	27.38	128.65	12
+Wenfu		CN	1	29.28	107.95	0
+Wachtebeke		BE	555	51.17	3.87	131
+Wollerau		CH	2659	47.19	8.72	204
+West Coast Village		SG	38	1.32	103.75	27
+Wangzang		CN	71	33.95	103.60	0
+Walden		US	31	41.56	-74.19	16
+Warwick		US	31	41.26	-74.36	16
+Witnica		PL	1493	52.67	14.90	84
+Walkinstown		IE	313	53.33	-6.34	130
+Winthrop Harbor		US	112	42.48	-87.82	53
+Wickenburg		US	187	33.97	-112.73	88
+Wellen		BE	555	50.84	5.34	131
+Whitemarsh Island		US	576	32.03	-81.02	16
+Wollmatingen		DE	489	47.69	9.15	41
+Wüstenrot		DE	489	49.08	9.46	41
+Welshpool		GB	744	52.66	-3.15	15
+West Point		US	31	41.39	-73.96	16
+West Bridgewater		US	459	42.02	-71.01	16
+Wuma		CN	71	33.06	105.44	0
+Willow Oak		US	317	27.92	-82.02	16
+Winterlingen		DE	489	48.18	9.12	41
+Waghāi		IN	45	20.77	73.50	6
+Watford City		US	1492	47.80	-103.28	53
+Wedgefield		US	317	28.49	-81.08	16
+Whitinsville		US	459	42.11	-71.67	16
+Wallersdorf		DE	211	48.74	12.75	41
+Warmbad		NA	2466	-28.45	18.74	209
+Windisch		CH	2509	47.48	8.22	204
+West View		US	196	40.52	-80.03	16
+West St. Paul		CA	407	50.01	-97.14	154
+Wutöschingen	Wutoeschingen	DE	489	47.66	8.37	41
+Woodridge		US	434	38.93	-76.97	16
+Welcome		US	1360	34.83	-82.44	16
+Waajid		SO	2746	3.81	43.25	55
+Waimes		BE	1149	50.41	6.11	131
+Wollochet		US	393	47.27	-122.58	38
+Whampoa Estate		HK	682	22.31	114.19	22
+Willington		GB	30	54.72	-1.70	15
+Wusterhausen		DE	1200	52.89	12.46	41
+Wilhelmsburg		AT	2045	48.11	15.61	85
+Wharton		US	905	40.89	-74.58	16
+Wadebridge		GB	30	50.52	-4.84	15
+Westgate on Sea		GB	30	51.38	1.34	15
+Wildwood		US	317	28.87	-82.04	16
+Wépion		BE	1149	50.42	4.86	131
+Waltham		GB	30	53.52	-0.10	15
+Whetstone		GB	30	52.57	-1.18	15
+West Fens		US	459	42.34	-71.10	16
+Weiler-Simmerberg		DE	211	47.58	9.91	41
+Waslala		NI	2296	13.34	-85.37	134
+Washington		US	905	40.76	-74.98	16
+Wilkowice		PL	892	49.76	19.09	84
+Warmenhuizen		NL	412	52.72	4.74	142
+Wroughton		GB	30	51.52	-1.80	15
+Washingborough		GB	30	53.22	-0.47	15
+Waalre		NL	1028	51.39	5.44	142
+Witley		GB	30	51.15	-0.65	15
+Wheelersburg		US	340	38.73	-82.86	16
+Wathlingen		DE	572	52.54	10.15	41
+Wingerworth		GB	30	53.20	-1.43	15
+Whitmore Lake		US	467	42.44	-83.75	168
+Waspán		NI	2296	14.74	-83.97	134
+Wixhausen		DE	462	49.93	8.65	41
+West Somerville/Davis Square		US	459	42.40	-71.12	16
+Wiernsheim		DE	489	48.88	8.85	41
+Waveland		US	1315	30.29	-89.38	53
+Wimauma		US	317	27.71	-82.30	16
+Wulingshan		CN	1	29.53	107.56	0
+Wongé		CI	1563	8.33	-6.57	25
+Woodfin		US	341	35.63	-82.58	16
+Wervershoof		NL	412	52.73	5.16	142
+White Oak		US	130	32.53	-94.86	53
+Walnut Hills		US	340	39.13	-84.48	16
+Woodlawn		US	509	38.95	-76.89	16
+Walker		US	752	30.49	-90.86	53
+Weiskirchen		DE	1205	49.55	6.82	41
+Wognum		NL	412	52.68	5.02	142
+West Hallam		GB	30	52.97	-1.36	15
+Willis		US	130	30.42	-95.48	53
+Waranyéné		CI	647	9.42	-5.67	25
+Wieringerwerf		NL	412	52.85	5.03	142
+Wilthen		DE	522	51.10	14.39	41
+Waging am See		DE	211	47.93	12.73	41
+Wendell		US	341	35.78	-78.37	16
+Wainwright		CA	243	52.83	-110.85	108
+Wittichenau		DE	522	51.38	14.24	41
+Wauchope		AU	51	-31.46	152.73	26
+Wilmore		US	482	37.86	-84.66	16
+Wassertrüdingen		DE	211	49.04	10.60	41
+Windsbach		DE	211	49.25	10.83	41
+Whitianga		NZ	1179	-36.83	175.70	91
+Wołczyn	Wolczyn	PL	1436	51.02	18.05	84
+Westport		IE	1678	53.80	-9.52	130
+Wulai		TW	75	24.86	121.55	19
+Waltherson		US	509	39.35	-76.56	16
+Ware		US	459	42.26	-72.24	16
+Withernsea		GB	30	53.73	0.03	15
+Wardhāmna		IN	13	21.13	78.95	6
+West Greenwich		US	1183	41.64	-71.66	16
+Wataradougou		CI	647	8.67	-5.82	25
+Weisendorf		DE	211	49.62	10.83	41
+Wolfschlugen		DE	489	48.65	9.28	41
+Wangguan		CN	71	33.46	105.36	0
+Weaverham		GB	30	53.26	-2.57	15
+Wandre		BE	1149	50.67	5.66	131
+Wermsdorf		DE	522	51.28	12.95	41
+Willows		US	78	39.52	-122.19	38
+Wieleń		PL	551	52.89	16.17	84
+Willard		US	340	41.05	-82.73	16
+Wādrupnagar		IN	310	23.77	83.21	6
+Waki		JP	952	34.20	132.22	12
+West Concord		US	459	42.46	-71.40	16
+Waupaca		US	526	44.36	-89.09	53
+Whitestown		US	354	40.00	-86.35	141
+West Yarmouth		US	459	41.65	-70.24	16
+Wellesbourne Mountford		GB	30	52.19	-1.61	15
+Wolfach		DE	489	48.29	8.22	41
+Wulong		CN	1	31.65	109.43	0
+Walkersville		US	509	39.49	-77.35	16
+Walhain-Saint-Paul		BE	1149	50.63	4.70	131
+West Miami		US	317	25.76	-80.30	16
+Wales		GB	30	53.34	-1.28	15
+Więcbork		PL	813	53.35	17.49	84
+Wailea		US	772	20.69	-156.44	214
+Wesley Hills		US	31	41.16	-74.07	16
+Walpole		US	459	42.14	-71.25	16
+Woodcliff Lake		US	905	41.02	-74.07	16
+Watchung		US	905	40.64	-74.45	16
+West Hattiesburg		US	1315	31.32	-89.38	53
+Waxxari		CN	74	38.69	87.37	36
+Westhausen		DE	489	48.88	10.18	41
+Wescosville		US	196	40.57	-75.55	16
+Wem		GB	30	52.86	-2.72	15
+Westerburg		DE	1070	50.56	7.97	41
+Wellesbourne		GB	30	52.20	-1.59	15
+Waldbrunn		DE	462	50.52	8.11	41
+Wasselonne		FR	921	48.64	7.45	69
+Woodland		US	393	45.90	-122.74	38
+Wigton		GB	30	54.82	-3.16	15
+Wernberg-Köblitz		DE	211	49.54	12.16	41
+Wynyard		AU	980	-40.99	145.73	227
+Wegscheid		DE	211	48.60	13.79	41
+Wittorf		DE	985	54.06	9.97	41
+Warren		US	1137	33.61	-92.06	53
+Wangyao		CN	4	22.91	115.70	0
+Whitworth		GB	30	53.66	-2.18	15
+Waterbeach		GB	30	52.27	0.19	15
+Windcrest		US	130	29.52	-98.38	53
+Washingtonville		US	31	41.43	-74.17	16
+Waldems		DE	462	50.25	8.33	41
+Waibstadt		DE	489	49.30	8.92	41
+White Rock		US	524	35.83	-106.20	156
+Wehrda		DE	462	50.84	8.76	41
+Wilnis		NL	735	52.20	4.90	142
+Woodend		AU	52	-37.35	144.53	28
+Waynesboro		US	576	33.09	-82.02	16
+Walluf		DE	462	50.04	8.16	41
+Willow Springs		US	112	41.74	-87.86	53
+Wilmington		US	112	41.31	-88.15	53
+West Modesto		US	78	37.62	-121.04	38
+Waqqāş		JO	519	32.54	35.61	110
+Willingen		DE	462	51.29	8.61	41
+Wailea-Makena		US	772	20.66	-156.43	214
+Wemding		DE	211	48.87	10.72	41
+West Rancho Dominguez		US	78	33.89	-118.27	38
+Westville		US	354	41.54	-86.90	53
+Windischeschenbach		DE	211	49.80	12.16	41
+Wuping		CN	71	33.63	104.34	0
+Wijhe		NL	1316	52.39	6.13	142
+Westervoort		NL	1224	51.96	5.97	142
+Wotton-under-Edge		GB	30	51.63	-2.35	15
+Wuwu		CN	4	22.55	113.96	0
+Waseda-tsurumakichō		JP	23	35.71	139.72	12
+West Hills		US	31	40.82	-73.43	16
+Whiteville		US	341	34.34	-78.70	16
+Woods Creek		US	393	47.88	-121.90	38
+Wadesboro		US	341	34.97	-80.08	16
+West Samoset		US	317	27.47	-82.56	16
+Weldon Spring		US	608	38.71	-90.69	53
+Wheatley		GB	30	51.75	-1.14	15
+Wayne		US	598	42.23	-97.02	53
+Woodside		US	78	37.43	-122.25	38
+Woodstock		CA	1675	46.16	-67.58	269
+Wappingers Falls		US	31	41.60	-73.91	16
+Waikowhai		NZ	2853	-43.45	169.88	91
+Wallers		FR	1019	50.37	3.39	69
+Webster		US	31	43.21	-77.43	16
+Wenshui		CN	66	28.45	106.53	0
+Waipi‘o Acres	Waipi'o Acres	US	772	21.46	-158.01	214
+Wutong		CN	1	30.89	108.06	0
+Wilsden		GB	30	53.82	-1.86	15
+West Loch Estates		US	772	21.37	-158.02	214
+Westende		BE	555	51.16	2.77	131
+West Side Highway		US	393	46.18	-122.92	38
+Waterville		US	340	41.50	-83.72	16
+West Bountiful		US	1097	40.89	-111.90	156
+Williamston		US	341	35.85	-77.06	16
+Wangjia		CN	1	30.35	108.31	0
+Wyndmoor		US	196	40.08	-75.19	16
+Würenlos		CH	2509	47.44	8.36	204
+Woolgoolga		AU	51	-30.11	153.20	26
+Wellston		US	340	39.12	-82.53	16
+West Kingsdown		GB	30	51.34	0.26	15
+Wake Village		US	130	33.43	-94.11	53
+Waakirchen		DE	211	47.77	11.67	41
+Willard		US	608	37.31	-93.43	53
+Waimanalo		US	772	21.35	-157.72	214
+Williamson		US	187	34.69	-112.54	88
+Wincanton		GB	30	51.06	-2.41	15
+Woodend		NZ	680	-43.32	172.67	91
+Waldmohr		DE	1070	49.38	7.33	41
+West Clandon		GB	30	51.26	-0.50	15
+Westhill		GB	481	57.47	-4.15	15
+Windsor		CA	172	45.57	-72.00	48
+White City		US	1097	40.57	-111.86	156
+Winfield		US	354	41.41	-87.28	53
+Wanzleben		DE	1011	52.06	11.44	41
+Winston		US	460	43.12	-123.41	38
+Willingshausen		DE	462	50.85	9.20	41
+Waldsee		DE	1070	49.40	8.44	41
+Wiesenburg		DE	1200	52.11	12.46	41
+Witu		KE	2418	-2.39	40.44	34
+Waynesville		US	608	37.83	-92.20	53
+Worland		US	1868	44.02	-107.96	156
+Worbis		DE	1089	51.42	10.36	41
+Waldon		US	78	37.93	-122.06	38
+Wilton		US	78	38.41	-121.27	38
+Waterford		US	526	42.76	-88.21	53
+Whitburn		GB	30	54.95	-1.37	15
+Wind Lake		US	526	42.83	-88.16	53
+Watertown Square		US	459	42.37	-71.18	16
+Wingham		AU	51	-31.87	152.37	26
+Weiser		US	1029	44.25	-116.97	230
+Wölfnitz	Woelfnitz	AT	1588	46.67	14.26	85
+Williamsburg		US	482	36.74	-84.16	16
+Warrenton		US	460	46.17	-123.92	38
+Walheim - Hahn		DE	312	50.71	6.18	41
+Walterboro		US	1360	32.91	-80.67	16
+Wyrzysk		PL	551	53.15	17.27	84
+West Clarkston-Highland		US	393	46.40	-117.06	38
+Williamsville		US	31	42.96	-78.74	16
+Woodstock		US	636	38.88	-78.51	16
+Westerrönfeld		DE	985	54.28	9.65	41
+Wormhout		FR	1019	50.88	2.47	69
+Wirges		DE	1070	50.47	7.80	41
+Wanzu		CN	1	29.21	108.21	0
+Williams		US	78	39.15	-122.15	38
+Wailua Homesteads		US	772	22.07	-159.38	214
+Weitramsdorf		DE	211	50.26	10.88	41
+White Hall		US	1137	34.27	-92.09	53
+Winterset		US	1105	41.33	-94.01	53
+Weßling	Wessling	DE	211	48.07	11.25	41
+Wildwood		US	905	38.99	-74.81	16
+Weitnau		DE	211	47.64	10.13	41
+Whaley Bridge		GB	30	53.33	-1.98	15
+White Hill		BB	3050	13.21	-59.58	263
+Wingate		GB	30	54.73	-1.38	15
+Westzaan		NL	412	52.46	4.77	142
+Wadersloh		DE	312	51.73	8.25	41
+Wheatley Heights		US	31	40.76	-73.37	16
+Westhofen		DE	312	51.42	7.53	41
+Waspik		NL	1028	51.69	4.94	142
+Waldfischbach-Burgalben		DE	1070	49.28	7.67	41
+Wilhermsdorf		DE	211	49.48	10.72	41
+Waldbüttelbrunn		DE	211	49.79	9.85	41
+Wannweil		DE	489	48.52	9.15	41
+Wahneta		US	317	27.95	-81.73	16
+Wenden		DE	312	50.97	7.87	41
+Woburn Sands		GB	30	52.02	-0.65	15
+Watseka		US	112	40.78	-87.74	53
+Wapato		US	393	46.45	-120.42	38
+Wiggensbach		DE	211	47.75	10.23	41
+Warm Mineral Springs		US	317	27.06	-82.26	16
+West Byfleet		GB	30	51.34	-0.51	15
+Wittenburg		DE	1159	53.51	11.08	41
+Wirksworth		GB	30	53.08	-1.57	15
+Waterloo		US	31	42.90	-76.86	16
+Welver		DE	312	51.62	7.97	41
+Waldkappel		DE	462	51.14	9.88	41
+West Salem		US	526	43.90	-91.08	53
+West Sayville		US	31	40.73	-73.10	16
+Wieprz		PL	379	49.89	19.36	84
+WÖS	WOES	AT	1103	48.17	14.04	85
+Walenstadt		CH	1758	47.12	9.31	204
+Weisi Science & Technology Garden		CN	4	22.68	113.78	0
+Wörth am Main		DE	211	49.80	9.15	41
+Waynesboro		US	1315	31.67	-88.65	53
+Walkertown		US	341	36.18	-80.15	16
+West Elmira		US	31	42.08	-76.85	16
+Westvale		US	31	43.04	-76.22	16
+Worrigee		AU	51	-34.90	150.63	26
+Winona Lake		US	354	41.23	-85.82	141
+Wieselburg		AT	2045	48.13	15.13	85
+Wairoa		NZ	1665	-39.04	177.42	91
+Westmont		US	196	40.32	-78.95	16
+Wauchula		US	317	27.55	-81.81	16
+Wesendorf		DE	572	52.59	10.54	41
+Waha		BE	1149	50.21	5.34	131
+Willow Park		US	130	32.76	-97.65	53
+Winhöring		DE	211	48.27	12.65	41
+Wilhelmsdorf		DE	489	47.87	9.43	41
+Wackersdorf		DE	211	49.32	12.18	41
+West Kempsey		AU	51	-31.06	152.83	26
+Winterton		GB	30	53.65	-0.60	15
+Wrightsboro		US	341	34.29	-77.92	16
+Windsor Heights		US	1105	41.60	-93.71	53
+Westkapelle		BE	555	51.32	3.30	131
+Wawa		PH	1072	13.46	120.74	44
+Whiting		US	354	41.68	-87.49	53
+Willits		US	78	39.41	-123.36	38
+Weelde		BE	555	51.41	4.99	131
+Wellington		US	340	41.17	-82.22	16
+Winnweiler		DE	1070	49.57	7.85	41
+Weismain		DE	211	50.09	11.24	41
+Writtle		GB	30	51.73	0.43	15
+Wimille		FR	1019	50.76	1.63	69
+Wiltz		LU	3072	49.97	5.93	271
+Waikoloa		US	772	19.94	-155.79	214
+Wonthaggi		AU	52	-38.61	145.59	28
+West Pittston		US	196	41.33	-75.79	16
+White Rock		AU	104	-16.97	145.76	50
+Warthausen		DE	489	48.13	9.80	41
+Winchester		US	354	40.17	-84.98	141
+Warwick		CA	172	45.95	-71.98	48
+Wissous		FR	140	48.73	2.32	69
+Weinbach		DE	462	50.44	8.29	41
+Winnsboro		US	752	32.16	-91.72	53
+West Kilbride		GB	481	55.69	-4.86	15
+Wiesentheid		DE	211	49.79	10.35	41
+Whalley		GB	30	53.82	-2.41	15
+Wellsville		US	31	42.88	-74.27	16
+Westwood		US	482	38.48	-82.67	16
+Whitfield		US	196	40.34	-76.01	16
+Walkerton		CA	102	44.13	-81.15	48
+Welle		BE	555	50.90	4.06	131
+Wāzin		LY	2369	31.94	10.67	109
+West Milton		US	340	39.96	-84.33	16
+Winksele		BE	555	50.90	4.65	131
+Wakefield		US	1538	43.57	-71.03	16
+Ward		US	1137	35.03	-91.95	53
+Wright		PH	968	11.77	125.02	44
+Walagan		CN	22	52.58	124.57	0
+Wadi Ratnagiri		IN	13	16.80	74.18	6
+Wangen		CH	2583	47.34	7.87	204
+Workum		NL	1460	52.98	5.45	142
+Westlock		CA	243	54.15	-113.87	108
+Wachenheim		DE	1070	49.44	8.18	41
+Woudrichem		NL	1028	51.81	5.00	142
+Walnut Ridge		US	1137	36.07	-90.96	53
+Witry-lès-Reims		FR	921	49.29	4.12	69
+Whiskey Creek		US	317	26.57	-81.89	16
+West Bay Shore		US	31	40.71	-73.28	16
+Waldershof		DE	211	49.98	12.06	41
+Wet Kaik		MM	67	16.37	96.23	32
+Wamego		US	711	39.20	-96.31	53
+Waihi		NZ	1179	-37.38	175.83	91
+Westlake		US	752	30.24	-93.25	53
+Whitney Pier		CA	614	46.16	-60.19	259
+Wayzata		US	689	44.97	-93.51	53
+Westerbork		NL	1829	52.85	6.61	142
+Wouw		NL	1028	51.52	4.39	142
+Westport		NZ	2853	-41.75	171.60	91
+Waldenburg		DE	522	50.88	12.60	41
+Wörthsee	Woerthsee	DE	211	48.07	11.20	41
+Wamba		KE	2326	0.98	37.32	34
+Winfield		US	1100	33.93	-87.82	53
+West York		US	196	39.95	-76.75	16
+Winnfield		US	752	31.93	-92.64	53
+Wörth		DE	211	48.25	11.90	41
+Wolkersdorf im Weinviertel		AT	2045	48.38	16.52	85
+Wādī as Salqā		PS	692	31.39	34.36	206
+Wachau		DE	522	51.16	13.91	41
+Wiggins		US	1315	30.86	-89.14	53
+Windom		US	689	43.87	-95.12	53
+Wartenberg		DE	211	48.41	11.99	41
+Winscombe		GB	30	51.32	-2.83	15
+Winchcombe		GB	30	51.95	-1.96	15
+Wellsville		US	31	42.12	-77.95	16
+Wanamassa		US	905	40.23	-74.03	16
+Wrightwood		US	78	34.36	-117.63	38
+Wörth an der Donau		DE	211	49.00	12.41	41
+Whiteville		US	435	35.33	-89.15	53
+Wenham		US	459	42.60	-70.89	16
+Wöllstein		DE	1070	49.82	7.97	41
+Wahoo		US	598	41.21	-96.62	53
+West Hazleton		US	196	40.96	-76.00	16
+Whitmore Village		US	772	21.51	-158.02	214
+Wożniki		PL	892	50.59	19.06	84
+Waimānalo Beach		US	772	21.33	-157.70	214
+Weilerbach		DE	1070	49.48	7.63	41
+Westerhaar-Vriezenveensewijk		NL	1316	52.46	6.62	142
+Wootton		GB	30	51.17	1.18	15
+Whitehouse		US	340	41.52	-83.80	16
+Wilster		DE	985	53.92	9.37	41
+Wittgensdorf		DE	522	50.88	12.87	41
+Winona		US	1315	33.48	-89.73	53
+Westville		US	905	40.84	-74.30	16
+Wezemaal		BE	555	50.95	4.76	131
+Windhagen		DE	1070	50.64	7.35	41
+Wyk auf Föhr	Wyk auf Foehr	DE	985	54.69	8.57	41
+West Peoria		US	112	40.69	-89.63	53
+Wawa		PH	339	13.74	121.05	44
+Waterloo		CA	172	45.35	-72.52	48
+Winslow		GB	30	51.94	-0.88	15
+Wooburn Green		GB	30	51.59	-0.68	15
+Wanfried		DE	462	51.18	10.17	41
+Weir Views		AU	52	-37.73	144.58	28
+West Ocean City		US	509	38.33	-75.11	16
+Wutamu		CN	74	39.02	88.13	36
+Wolkenstein		DE	522	50.66	13.07	41
+Wervicq-Sud		FR	1019	50.77	3.04	69
+Wootton		GB	30	52.10	-0.53	15
+Woodhall Spa		GB	30	53.15	-0.21	15
+Walkertown		US	341	35.29	-78.81	16
+Wheathampstead		GB	30	51.81	-0.29	15
+Williamstown		US	459	42.71	-73.20	16
+Whiteland		US	354	39.55	-86.08	141
+Wolverine Lake		US	467	42.56	-83.49	168
+Wehou		CI	1412	5.52	-3.45	25
+West Wendover		US	469	40.74	-114.07	38
+Watertown		US	689	44.96	-93.85	53
+Whithorn		JM	2636	18.26	-78.03	136
+West Jefferson		US	340	39.94	-83.27	16
+Wienhausen		DE	572	52.58	10.19	41
+Warmond		NL	358	52.20	4.50	142
+Waverly		US	340	39.13	-82.99	16
+Whangamata		NZ	1179	-37.20	175.87	91
+Walding		AT	1103	48.35	14.16	85
+Waverly		US	31	42.01	-76.53	16
+Wairoa		NZ	1665	-39.03	177.37	91
+Witmarsum		BR	449	-26.93	-49.80	7
+Walhalla		US	1360	34.76	-83.06	16
+Wolfforth		US	130	33.51	-102.01	53
+Welzow		DE	1200	51.58	14.17	41
+Wimblington		GB	30	52.51	0.08	15
+Węgierska Górka		PL	892	49.61	19.12	84
+Wootton		GB	30	50.73	-1.24	15
+West Laurel		US	509	39.10	-76.90	16
+West End		GB	30	50.93	-1.33	15
+Westville		US	905	39.87	-75.13	16
+Westover		US	2067	39.63	-79.97	16
+West Newbury		US	459	42.80	-70.99	16
+Winchendon		US	459	42.69	-72.04	16
+West Milwaukee		US	526	43.01	-87.97	53
+Wargrave		GB	30	51.50	-0.87	15
+Willsbach		DE	489	49.14	9.36	41
+Wolfville		CA	614	45.08	-64.37	196
+Windlesham		GB	30	51.37	-0.65	15
+West Bradenton		US	317	27.50	-82.61	16
+West Reading		US	196	40.33	-75.95	16
+Westway		US	130	31.96	-106.58	156
+Wauna		US	393	47.38	-122.64	38
+Wadena		US	689	46.44	-95.14	53
+Wayland		US	467	42.67	-85.64	168
+Welcome		US	341	35.90	-80.26	16
+Woldegk		DE	1159	53.46	13.58	41
+Woodruff		US	1360	34.74	-82.04	16
+Wolpertswende		DE	489	47.89	9.61	41
+Williamston		US	1360	34.62	-82.48	16
+Warminster Heights		US	196	40.19	-75.08	16
+Wilhelmsthal		DE	211	50.31	11.37	41
+Wietzendorf		DE	572	52.92	9.98	41
+Wolf Lake		US	467	43.25	-86.11	168
+Whiteriver		US	187	33.84	-109.96	88
+Wooburn		GB	30	51.58	-0.69	15
+Waverly		US	435	36.08	-87.79	53
+West Bay		GB	30	50.71	-2.76	15
+Weston		US	2067	39.04	-80.47	16
+Waddington		GB	30	53.17	-0.53	15
+Wellington		AU	51	-32.56	148.95	26
+Wildenfels		DE	522	50.67	12.61	41
+Woodson Terrace		US	608	38.73	-90.36	53
+Wall Ferraz		BR	357	-7.23	-41.91	58
+Waidhofen an der Thaya		AT	2045	48.82	15.28	85
+Waldaschaff		DE	211	49.98	9.30	41
+Woodbridge		US	636	38.66	-77.25	16
+Wängi		CH	2411	47.50	8.95	204
+Wadhurst		GB	30	51.06	0.34	15
+Wolhusen		CH	1714	47.06	8.07	204
+Wenden		DE	572	52.32	10.51	41
+Waynesburg		US	196	39.90	-80.18	16
+Westborough		US	459	42.27	-71.62	16
+Weiherhammer		DE	211	49.63	12.07	41
+Wolfisheim		FR	921	48.59	7.67	69
+Westport		US	341	35.50	-80.98	16
+Wonder Lake		US	112	42.39	-88.35	53
+Wood Village		US	460	45.53	-122.42	38
+Willingham		GB	30	52.31	0.06	15
+Wenduine		BE	555	51.30	3.08	131
+Windsor Park		NZ	201	-36.74	174.74	354
+Wapenveld		NL	1224	52.43	6.07	142
+Washington Park		US	112	38.64	-90.09	53
+Woodbridge		US	78	38.15	-121.30	38
+Wielopole Skrzyńskie		PL	1158	49.95	21.61	84
+Washington		US	576	33.74	-82.74	16
+Walthourville		US	576	31.77	-81.63	16
+Windber		US	196	40.24	-78.84	16
+Winkelhaid		DE	211	49.39	11.30	41
+War Ba Lauk Thauk		MM	67	16.52	96.17	32
+Witaszyce		PL	551	51.94	17.56	84
+Winzer		DE	211	48.72	13.08	41
+Wallace		US	341	34.74	-78.00	16
+Wabag		PG	3128	-5.49	143.72	223
+Wierzbica		PL	177	51.25	21.08	84
+Warren		US	1847	44.12	-69.24	16
+Williamstown		US	482	38.64	-84.56	16
+Woodmore		US	509	38.92	-76.80	16
+Weaverville		US	341	35.70	-82.56	16
+West Columbia		US	130	29.14	-95.65	53
+Wangqinzhuang		CN	9	39.23	117.09	0
+Wojcieszów		PL	442	50.95	15.92	84
+Wilmer		US	130	32.59	-96.69	53
+Wäschenbeuren		DE	489	48.76	9.69	41
+Water Ground		KY	38	19.38	-81.40	299
+Wiesau		DE	211	49.91	12.19	41
+Wilbraham		US	459	42.12	-72.43	16
+Whitesboro		US	130	33.66	-96.91	53
+Walton		US	482	38.88	-84.61	16
+Wasserburg		DE	211	47.57	9.63	41
+Wechelderzande		BE	555	51.26	4.79	131
+Wals		AT	1298	47.78	12.97	85
+Williamston		US	467	42.69	-84.28	168
+Windsor		CA	614	44.98	-64.13	196
+Wurzbach		DE	1089	50.46	11.54	41
+Weggis		CH	1714	47.03	8.43	204
+Waialua		US	772	21.58	-158.13	214
+Wingate		US	341	34.98	-80.45	16
+Woodbourne		US	196	40.19	-74.89	16
+Wolfskehlen		DE	462	49.85	8.50	41
+Welden		DE	211	48.46	10.66	41
+Whitwell		GB	30	53.28	-1.22	15
+Wichtrach		CH	1469	46.85	7.58	204
+West Pleasant View		US	419	39.73	-105.18	156
+Wahrenholz		DE	572	52.62	10.60	41
+Warboys		GB	30	52.40	-0.08	15
+Wurmlingen		DE	489	48.00	8.78	41
+Wiesa		DE	522	50.61	13.01	41
+Wanmao		CN	71	34.80	103.20	0
+Wubao		CN	65	24.60	118.55	0
+Wintersville		US	340	40.38	-80.70	16
+Wola Żarczycka		PL	1158	50.29	22.25	84
+Wickham Bishops		GB	30	51.78	0.67	15
+Westbrook		AU	104	-27.62	151.87	50
+Whangaparaoa		NZ	201	-36.63	174.77	91
+Windsor		US	341	36.00	-76.95	16
+Wössingen	Woessingen	DE	489	49.01	8.61	41
+Wasungen		DE	1089	50.66	10.37	41
+Westendorf		AT	1407	47.43	12.21	85
+Waialua		US	772	21.10	-156.76	214
+Wangge’ertang	Wangge'ertang	CN	71	35.24	102.83	0
+Woumpou		MR	2314	15.13	-12.73	116
+Würenlingen		CH	2509	47.53	8.26	204
+Wadestown		NZ	732	-41.27	174.77	91
+Wadsworth		US	112	42.43	-87.92	53
+Waverly		US	598	40.92	-96.53	53
+West Pasco		US	393	46.25	-119.18	38
+Waukon		US	1105	43.27	-91.48	53
+Wehingen		DE	489	48.15	8.79	41
+West Point		US	576	32.88	-85.18	16
+West Liberty		US	1105	41.57	-91.26	53
+Wheatland		US	78	39.01	-121.42	38
+Weißensee	Weissensee	DE	1089	51.20	11.07	41
+White City		US	317	27.37	-80.33	16
+Wurmannsquick		DE	211	48.35	12.79	41
+Whitehead		GB	780	54.75	-5.71	15
+Wajiki		JP	809	33.52	133.81	12
+Whitesboro		US	31	43.12	-75.29	16
+Wima		SL	256	8.30	-11.20	151
+Waldalgesheim		DE	1070	49.95	7.83	41
+Weil		DE	211	48.12	10.92	41
+Wolfenkop		ZA	739	-25.52	28.99	14
+West Menlo Park		US	78	37.43	-122.20	38
+Wheatland		US	1868	42.05	-104.95	156
+Wauthier-Braine		BE	1149	50.68	4.30	131
+Waimate		NZ	680	-44.73	171.05	91
+Wellsville		US	1097	41.64	-111.93	156
+Wyhl		DE	489	48.17	7.65	41
+Waidhofen an der Ybbs		AT	2045	47.96	14.77	85
+Wrightsville		US	576	32.73	-82.72	16
+Wallhausen		DE	489	49.21	10.06	41
+Westville		CA	614	45.57	-62.72	196
+Wing Cheong Estate		HK	658	22.33	114.16	22
+Weischlitz		DE	522	50.45	12.07	41
+Wespelaar		BE	555	50.96	4.64	131
+Wingst		DE	572	53.74	9.08	41
+Winkel		NL	412	52.75	4.90	142
+Walsbets		BE	555	50.74	5.08	131
+West End		CA	452	49.20	-122.93	164
+Warngau		DE	211	47.83	11.72	41
+Weaverville		US	78	40.73	-122.94	38
+Wiesenfelden		DE	211	49.04	12.54	41
+Wiekevorst		BE	555	51.11	4.79	131
+Werbach		DE	489	49.67	9.64	41
+Watchet		GB	30	51.18	-3.33	15
+Wilton		GB	30	51.08	-1.86	15
+Watertown		US	1338	41.61	-73.12	16
+Windsor		US	526	43.22	-89.34	53
+Werchter		BE	555	50.97	4.70	131
+Wassamu		JP	153	44.02	142.42	12
+Warmsen		DE	572	52.46	8.85	41
+Willcox		US	187	32.25	-109.83	88
+Wills Point		US	130	32.71	-96.01	53
+Wizernes		FR	1019	50.71	2.24	69
+Wieprz		PL	892	49.65	19.18	84
+West DeLand		US	317	29.02	-81.33	16
+Wilkesboro		US	341	36.15	-81.16	16
+Wallaroo		AU	219	-33.94	137.63	100
+Wasserlosen		DE	211	50.09	10.03	41
+Woodstown		US	905	39.65	-75.33	16
+Woodstock		GB	30	51.85	-1.35	15
+Willingham		GB	30	53.35	-0.68	15
+Wojnicz		PL	379	49.96	20.84	84
+West Monroe		US	467	41.91	-83.43	168
+Waddi		DJ	2670	12.35	42.93	173
+Warang		SN	842	14.37	-16.94	54
+Wördern	Woerdern	AT	2045	48.33	16.21	85
+Wollaston		GB	30	52.26	-0.67	15
+Wasserbillig		LU	3054	49.72	6.50	271
+Wallerstein		DE	211	48.89	10.48	41
+Washington		US	1338	41.63	-73.31	16
+Warin		DE	1159	53.80	11.71	41
+West End-Cobb Town		US	1100	33.65	-85.87	53
+Wackersberg		DE	211	47.73	11.55	41
+West Orange		US	130	30.08	-93.76	53
+Windach		DE	211	48.07	11.03	41
+Waiʻalae Nui-Country Club	Wai'alae Nui-Country Club	US	772	21.27	-157.78	214
+Wright City		US	608	38.83	-91.02	53
+Wewoka		US	440	35.16	-96.49	53
+Water Orton		GB	30	52.52	-1.74	15
+Woustviller		FR	921	49.08	7.00	69
+Waldron		US	1137	34.90	-94.09	53
+Wolfegg		DE	489	47.82	9.79	41
+West Nyack		US	31	41.10	-73.97	16
+Wilhelmsfeld		DE	489	49.47	8.75	41
+Wassy		FR	921	48.50	4.95	69
+Warburton		ZA	739	-26.23	30.48	14
+Wellsville		US	340	40.60	-80.65	16
+Wierzawice		PL	1158	50.24	22.45	84
+West Wyomissing		US	196	40.32	-75.99	16
+White Bluff		US	435	36.11	-87.22	53
+Warta		PL	470	51.71	18.62	84
+Wegnez		BE	1149	50.58	5.82	131
+Wignehies		FR	1019	50.02	4.01	69
+Water Valley		US	1315	34.15	-89.63	53
+Warsaw		US	31	42.74	-78.13	16
+Wieliszew		PL	177	52.45	20.97	84
+West Point		US	598	41.84	-96.71	53
+Williston		ZA	1361	-31.34	20.92	14
+Willand		GB	30	50.88	-3.37	15
+Wildflecken		DE	211	50.38	9.91	41
+Winnsboro		US	1360	34.38	-81.09	16
+Wesenberg		DE	1159	53.28	12.97	41
+Waterloo		US	526	43.18	-88.99	53
+Winnsboro		US	130	32.96	-95.29	53
+West Point		US	636	37.53	-76.80	16
+Weidhausen bei Coburg		DE	211	50.20	11.14	41
+West Liberty		US	482	37.92	-83.26	16
+Wrightstown		US	526	44.33	-88.16	53
+West Lake Hills		US	130	30.30	-97.80	53
+Whyteleafe		GB	30	51.31	-0.08	15
+Wyry		PL	892	50.13	18.90	84
+Westerham		GB	30	51.27	0.07	15
+Westheim		DE	211	48.39	10.82	41
+Willaston		AU	219	-34.59	138.74	100
+Woodlawn		US	340	39.25	-84.47	16
+Wellsboro		US	196	41.75	-77.30	16
+Weidling		AT	2045	48.29	16.31	85
+West Wyalong		AU	51	-33.92	147.20	26
+Wynantskill		US	31	42.70	-73.64	16
+Walchwil		CH	2339	47.10	8.52	204
+Westhofen		DE	1070	49.70	8.25	41
+Wasmuel		BE	1149	50.44	3.85	131
+Waggum		DE	572	52.33	10.56	41
+Wünschendorf	Wuenschendorf	DE	1089	50.80	12.10	41
+Williamsfield		JM	2094	18.07	-77.47	136
+Wyspa Sobieszewska		PL	597	54.33	18.89	84
+Welwyn		GB	30	51.83	-0.21	15
+Winnie		US	130	29.82	-94.38	53
+Windermere		US	317	28.50	-81.53	16
+Wellesley		CA	102	43.48	-80.76	48
+Welverdiend		ZA	26	-26.39	27.28	14
+Wasserburg		DE	211	48.44	10.27	41
+West Point		US	576	32.79	-83.81	16
+Whitehouse		JM	2636	18.09	-77.97	136
+Welsh		US	752	30.24	-92.82	53
+Wesleyville		US	196	42.14	-80.02	16
+Weyarn		DE	211	47.86	11.80	41
+West Bergholt		GB	30	51.91	0.85	15
+Wheeland		TC	38	21.81	-72.28	308
+Wangen		DE	489	48.73	9.61	41
+Wakasa		JP	1185	35.33	134.40	12
+Walkerston		AU	104	-21.16	149.06	50
+Warrior		US	1100	33.81	-86.81	53
+Wanakah		US	31	42.75	-78.90	16
+Williamsburg		US	1105	41.66	-92.01	53
+Weilheim		DE	489	47.67	8.23	41
+Wusterwitz		DE	1200	52.37	12.38	41
+Wildwood Crest		US	905	38.97	-74.83	16
+West Union		US	340	38.79	-83.55	16
+Westcourt		AU	104	-26.80	150.15	50
+Wahin		CI	1386	5.80	-4.29	25
+Warsaw		US	341	35.00	-78.09	16
+Waischenfeld		DE	211	49.85	11.35	41
+Wakken		BE	555	50.93	3.40	131
+Włoszakowice	Wloszakowice	PL	551	51.93	16.36	84
+Wiesenbach		DE	489	49.36	8.80	41
+West Portsmouth		US	340	38.76	-83.03	16
+Whispering Pines		US	341	35.26	-79.37	16
+Wesselburen		DE	985	54.21	8.92	41
+Wernshausen		DE	1089	50.72	10.35	41
+Wamuran		AU	104	-27.04	152.87	50
+Waldkirch		CH	1758	47.47	9.29	204
+Waterford		CA	102	42.93	-80.28	48
+Wegeleben		DE	1011	51.88	11.17	41
+Waldenburg		DE	489	49.18	9.64	41
+Weyer		AT	1103	47.86	14.66	85
+Wildwood Lake		US	435	35.09	-84.85	16
+Weichs		DE	211	48.38	11.42	41
+Williams		US	187	35.25	-112.19	88
+Wise		US	636	36.98	-82.58	16
+Wellendingen		DE	489	48.15	8.70	41
+Wischhafen		DE	572	53.78	9.32	41
+Weißenbrunn	Weissenbrunn	DE	211	50.20	11.35	41
+Walbridge		US	340	41.59	-83.49	16
+Westville		US	112	40.04	-87.64	53
+Warrensburg		US	31	43.50	-73.78	16
+Wallenfels		DE	211	50.27	11.47	41
+Wuyucun		CN	65	24.34	118.14	0
+West Calder		GB	481	55.85	-3.57	15
+White City		CA	950	50.43	-104.37	225
+Westfália		BR	215	-29.43	-51.77	7
+Weyersheim		FR	921	48.72	7.80	69
+Weaver		US	1100	33.75	-85.81	53
+Westfield		US	31	42.32	-79.58	16
+Wilder		US	482	39.06	-84.49	16
+Wustrow		DE	572	52.92	11.13	41
+Wilton		AU	51	-34.24	150.70	26
+Westhampton		US	31	40.82	-72.67	16
+Wormleysburg		US	196	40.26	-76.91	16
+Wallburg		US	341	36.01	-80.14	16
+Weißenberg	Weissenberg	DE	522	51.20	14.66	41
+Wald		CH	686	47.28	8.91	204
+Walheim		DE	489	49.01	9.15	41
+Wienersdorf		AT	2045	48.01	16.29	85
+West Burlington		US	1105	40.83	-91.16	53
+Wyncote		US	196	40.09	-75.15	16
+Wyoming		US	196	41.31	-75.84	16
+Wijchmaal		BE	555	51.14	5.41	131
+Warneton		BE	1149	50.75	2.95	131
+Womon		CI	647	10.13	-6.37	25
+Werbkowice		PL	801	50.75	23.76	84
+Williston		US	1360	33.40	-81.42	16
+Willowvale		ZA	300	-32.27	28.51	14
+Whitford		NZ	201	-36.93	174.97	91
+Winnebago		US	112	42.27	-89.24	53
+Woodbury Heights		US	905	39.82	-75.16	16
+Węgorzyno		PL	712	53.54	15.56	84
+Watonga		US	440	35.84	-98.41	53
+Williamson		US	2067	37.67	-82.28	16
+Westmount		CA	614	46.14	-60.22	259
+Watten		FR	1019	50.84	2.21	69
+Welham Green		GB	30	51.73	-0.22	15
+Wierzchosławice	Wierzchoslawice	PL	379	50.02	20.86	84
+Wawrzeńczyce		PL	379	50.11	20.32	84
+Warm Springs		US	1505	46.18	-112.78	156
+Waynesville		US	340	39.53	-84.09	16
+Wrestedt		DE	572	52.90	10.57	41
+Węgliniec		PL	442	51.29	15.23	84
+Wildervank		NL	1007	53.08	6.86	142
+Wallace Bay		MY	585	4.26	117.67	193
+Wintersdorf		DE	1089	51.05	12.35	41
+Woodville		US	317	30.31	-84.25	16
+Wood-Lynne		US	905	39.92	-75.10	16
+Werndorf		AT	864	46.92	15.49	85
+Wilberforce		AU	51	-33.56	150.84	26
+Williamstown		US	2067	39.40	-81.45	16
+Waikapū		US	772	20.86	-156.51	214
+Wales		ZA	739	-24.70	30.98	14
+Warm Springs		US	460	44.76	-121.27	38
+Wielbark		PL	1252	53.40	20.95	84
+Wellin		BE	1149	50.08	5.11	131
+Wageningen		SR	2735	5.76	-56.67	234
+Wellton		US	187	32.67	-114.15	88
+Wingham		CA	102	43.89	-81.31	48
+Wittenförden	Wittenfoerden	DE	1159	53.63	11.33	41
+Waigolshausen		DE	211	49.96	10.12	41
+Walton		US	31	42.17	-75.13	16
+West Wellow		GB	30	50.97	-1.58	15
+Woolwich		US	1847	43.92	-69.80	16
+Waldburg		DE	489	47.75	9.72	41
+Wankendorf		DE	985	54.11	10.21	41
+Wazu		MM	67	16.79	96.19	32
+Wolframs-Eschenbach		DE	211	49.23	10.73	41
+Waubach		NL	1467	50.92	6.05	142
+Wines		PH	164	7.19	125.39	44
+Wawa		CA	102	47.99	-84.77	48
+Winifreda		AR	1574	-36.23	-64.23	189
+Wurmberg		DE	489	48.87	8.82	41
+Walsenburg		US	419	37.62	-104.78	156
+Wareham Center		US	459	41.77	-70.73	16
+Westerheim		DE	489	48.52	9.62	41
+Wolfdale		US	196	40.19	-80.29	16
+Wiers		BE	1149	50.51	3.53	131
+Warga		CI	647	10.40	-5.58	25
+Wattenbek		DE	985	54.16	10.05	41
+West		US	130	31.80	-97.09	53
+Whitfield		US	317	27.41	-82.57	16
+Wehringen		DE	211	48.25	10.80	41
+Wawa		PH	339	14.30	121.46	44
+Watkinsville		US	576	33.86	-83.41	16
+West Grove		US	196	39.82	-75.83	16
+Womelsdorf		US	196	40.36	-76.18	16
+Waroona		AU	123	-32.84	115.92	59
+Weerde		BE	555	50.97	4.47	131
+Waringstown		GB	780	54.43	-6.30	15
+Willems		FR	1019	50.63	3.24	69
+Wemeldinge		NL	2104	51.52	4.00	142
+Wolf Point		US	1505	48.09	-105.64	156
+Wagnitz		AT	864	46.98	15.47	85
+Wolfeboro		US	1538	43.58	-71.21	16
+Walworth		US	526	42.53	-88.60	53
+Wöllersdorf	Woellersdorf	AT	2045	47.87	16.17	85
+Weipa		AU	104	-12.62	141.88	50
+Weihenzell		DE	211	49.35	10.62	41
+Watertown		US	317	30.19	-82.61	16
+Waldhausen im Strudengau		AT	1103	48.27	14.95	85
+Winner		US	1244	43.38	-99.86	53
+Willaston		GB	30	53.30	-3.00	15
+Wilamowice		PL	892	49.92	19.15	84
+Windsor		US	608	38.53	-93.52	53
+Wilton		US	1105	41.59	-91.02	53
+Waimate North		NZ	2031	-35.32	173.88	91
+Wellfleet		US	459	41.94	-70.03	16
+West Hammond		US	524	36.68	-108.05	156
+Wąsosz		PL	442	51.56	16.69	84
+Wattenwil		CH	1469	46.77	7.51	204
+Wald		DE	211	49.15	12.35	41
+Wyszogród		PL	177	52.39	20.19	84
+Weatogue		US	1338	41.84	-72.83	16
+Woodcote		GB	30	52.73	-2.33	15
+Wollongbar		AU	51	-28.82	153.40	26
+Wentworth		US	341	36.40	-79.77	16
+Wakefield		JM	2918	18.41	-77.72	136
+Walim		PL	442	50.70	16.44	84
+Woodbury		US	435	35.83	-86.07	53
+Wiesen		AT	2812	47.74	16.34	85
+Wola Filipowska		PL	379	50.13	19.58	84
+Waudrez		BE	1149	50.41	4.15	131
+Wertach		DE	211	47.60	10.41	41
+Wąchock		PL	1178	51.07	21.01	84
+Williston		US	317	29.39	-82.45	16
+Wendell		US	1029	42.78	-114.70	230
+West Brattleboro		US	2153	42.86	-72.60	16
+Wahagnies		FR	1019	50.49	3.03	69
+Warden		US	393	46.97	-119.04	38
+Wysoka		PL	551	53.18	17.08	84
+Wébaso		CI	1563	8.25	-7.16	25
+Wallerstädten	Wallerstaedten	DE	462	49.90	8.45	41
+Wool		GB	30	50.68	-2.22	15
+Wellborn		US	317	30.23	-82.82	16
+Weigelsdorf		AT	2045	47.95	16.40	85
+Weisenbach		DE	489	48.73	8.35	41
+Wręczyca Wielka		PL	892	50.85	18.92	84
+Weiler		DE	1070	49.96	7.86	41
+Window Rock		US	187	35.68	-109.05	156
+Whitehall		US	467	43.41	-86.35	168
+West Melton		NZ	680	-43.52	172.37	91
+Wald		DE	489	47.93	9.17	41
+Weedon Bec		GB	30	52.23	-1.08	15
+Wimsheim		DE	489	48.85	8.83	41
+Wisconsin Dells		US	526	43.63	-89.77	53
+Wellsburg		US	2067	40.27	-80.61	16
+West Wyoming		US	196	41.32	-75.85	16
+Wailupe		US	772	21.28	-157.76	214
+Waikerie		AU	219	-34.18	139.99	100
+Wind Gap		US	196	40.85	-75.29	16
+West Longview		US	393	46.17	-123.00	38
+Williamsville		CA	102	44.24	-76.50	48
+Waarland		NL	412	52.73	4.83	142
+Wein Nawng		MM	1188	21.84	98.59	32
+Williamstown		AU	219	-34.67	138.89	100
+Wilburton		US	440	34.92	-95.31	53
+Wakefield		NZ	2545	-41.40	173.05	91
+Windsor		US	636	36.81	-76.74	16
+Waihi Beach		NZ	1280	-37.40	175.93	91
+Wimberley		US	130	30.00	-98.10	53
+Walton Park		US	31	41.31	-74.23	16
+Wieren		DE	572	52.89	10.66	41
+Wambeek		BE	555	50.85	4.16	131
+West Ishpeming		US	467	46.48	-87.70	168
+Wieze		BE	555	50.98	4.08	131
+West Sand Lake		US	31	42.64	-73.61	16
+Wangbuzhuang		CN	9	39.68	117.43	0
+Weedpatch		US	78	35.24	-118.92	38
+Weißensberg	Weissensberg	DE	211	47.58	9.73	41
+Weyhausen		DE	572	52.46	10.72	41
+Wackernheim		DE	1070	49.97	8.12	41
+Winthrop		US	1847	44.31	-69.98	16
+Williton		GB	30	51.16	-3.32	15
+Weldon		US	78	35.67	-118.29	38
+Westmorland Heights		CA	1675	45.29	-66.04	269
+Windang		AU	51	-34.53	150.87	26
+Wegdraai		ZA	1361	-28.84	21.87	14
+Whetstone		US	187	31.69	-110.35	88
+Weitbruch		FR	921	48.75	7.78	69
+Woodhaven Court		CA	1675	46.12	-64.87	269
+West Bishop		US	78	37.36	-118.46	38
+Welschbillig		DE	1070	49.85	6.57	41
+Wyomissing Hills		US	196	40.34	-75.98	16
+Wildon		AT	864	46.89	15.52	85
+Williams Bay		US	526	42.58	-88.54	53
+Wriedel		DE	572	53.03	10.30	41
+Wickham		AU	123	-20.67	117.14	59
+Wolbórz		PL	470	51.50	19.83	84
+Wuyang		CN	91	26.74	110.33	0
+Wallaceville		NZ	732	-41.13	175.05	91
+Wing		GB	30	51.90	-0.72	15
+Wawaylan Calocan		PH	249	7.99	124.30	44
+Weston Lakes		US	130	29.68	-95.94	53
+Wolfern		AT	1103	48.08	14.37	85
+Waldbrunn		DE	211	49.76	9.80	41
+Whitehall		US	31	43.56	-73.40	16
+Wemyss Bay		GB	481	55.88	-4.89	15
+Weerberg		AT	1407	47.30	11.67	85
+Wales		US	526	43.00	-88.38	53
+Westrich		DE	312	51.52	7.35	41
+Wolston		GB	30	52.38	-1.40	15
+Wrightsville Beach		US	341	34.21	-77.80	16
+Winters		US	130	31.96	-99.96	53
+Wiesent		DE	211	49.02	12.38	41
+Weiden am See		AT	2812	47.93	16.87	85
+Weed		US	78	41.42	-122.39	38
+Whiteman Air Force Base		US	608	38.73	-93.56	53
+Whitebridge		AU	51	-32.97	151.72	26
+Williamsburg		US	340	39.05	-84.05	16
+Watenbüttel	Watenbuettel	DE	572	52.31	10.47	41
+Wayne Heights		US	196	39.74	-77.55	16
+West Newton		US	196	40.21	-79.77	16
+West Fork		US	1137	35.92	-94.19	53
+Waverley		CA	614	44.78	-63.60	196
+Walsdorf		DE	211	49.87	10.78	41
+Willaston		GB	30	53.07	-2.48	15
+Wekerom		NL	1224	52.11	5.71	142
+Wernersville		US	196	40.33	-76.08	16
+Wardin		BE	1149	49.99	5.79	131
+Walcha		AU	51	-30.98	151.59	26
+Winchester		US	78	33.71	-117.08	38
+Westcott		GB	30	51.22	-0.37	15
+Wellford		US	1360	34.95	-82.11	16
+West-Terschelling		NL	1460	53.36	5.21	142
+Waller		US	130	30.06	-95.93	53
+Westridge		CA	452	49.28	-122.95	164
+Wola Batorska		PL	379	50.05	20.27	84
+Westkapelle		NL	2104	51.53	3.44	142
+Waikiwi		NZ	1946	-46.38	168.33	91
+West Tisbury		US	459	41.38	-70.67	16
+Woodside		AU	219	-34.95	138.88	100
+Wrist		DE	985	53.93	9.75	41
+Wyldwood		US	130	30.13	-97.47	53
+Wolsingham		GB	30	54.73	-1.88	15
+Walters		US	440	34.36	-98.31	53
+Wildpoldsried		DE	211	47.77	10.40	41
+Winchburgh		GB	481	55.96	-3.46	15
+Well		NL	1467	51.55	6.09	142
+Williamson		US	31	43.22	-77.19	16
+Wilkołaz	Wilkolaz	PL	801	51.01	22.35	84
+Wilkinson Heights		US	1360	33.49	-80.83	16
+West Belmar		US	905	40.17	-74.04	16
+Walkenried		DE	572	51.58	10.62	41
+Weistrach		AT	2045	48.05	14.58	85
+Westminster		US	1360	34.66	-83.10	16
+Webbekom		BE	555	50.97	5.04	131
+Woodbine		US	905	39.24	-74.82	16
+Weihmichl		DE	211	48.60	12.05	41
+Woodville		US	130	30.78	-94.42	53
+Whittingham		US	905	40.33	-74.45	16
+Weyers Cave		US	636	38.29	-78.91	16
+Weiding		DE	211	49.26	12.76	41
+Wasseiges		BE	1149	50.62	5.01	131
+Williamsburg		US	459	42.39	-72.73	16
+Weatherly		US	196	40.94	-75.83	16
+Winningen		DE	1070	50.32	7.52	41
+Wadgaon Tejan		IN	13	20.05	76.51	6
+Wild Peach Village		US	130	29.08	-95.63	53
+Weitefeld		DE	1070	50.73	7.93	41
+Wabasha		US	689	44.38	-92.03	53
+Wiyumiririe		KE	1793	-0.08	36.58	34
+Wydminy		PL	1252	53.98	22.03	84
+West Simsbury		US	1338	41.87	-72.86	16
+Winneconne		US	526	44.11	-88.71	53
+Weferlingen		DE	1011	52.31	11.06	41
+Wayne		US	112	41.95	-88.24	53
+Wagna		AT	864	46.77	15.56	85
+White Sulphur Springs		US	2067	37.80	-80.30	16
+Warm Beach		US	393	48.17	-122.36	38
+Whitley		GB	30	51.40	-2.16	15
+Winwick		GB	30	53.43	-2.60	15
+Wangels		DE	985	54.27	10.76	41
+Windy Hills		US	482	38.27	-85.63	174
+Woodside		US	196	40.23	-74.86	16
+Westmeerbeek		BE	555	51.06	4.84	131
+Wanna		DE	572	53.74	8.81	41
+Wadi Maliz		TN	2028	36.47	8.55	158
+Westbrook Center		US	1338	41.28	-72.44	16
+Wheeler Army Airfield		US	772	21.48	-158.03	214
+White Hall		US	112	39.44	-90.40	53
+West Union		US	1105	42.96	-91.81	53
+Wolfhausen		CH	686	47.26	8.80	204
+Winamac		US	354	41.05	-86.60	365
+Wörth an der Isar		DE	211	48.62	12.34	41
+Wysoka		PL	1158	50.04	22.26	84
+Wateringbury		GB	30	51.26	0.42	15
+Wichlinghofen		DE	312	51.45	7.49	41
+Wommels		NL	1460	53.11	5.59	142
+Winchester		CA	102	45.08	-75.35	48
+Walnut Hill		US	435	36.57	-82.26	16
+Waynesboro		US	435	35.32	-87.76	53
+Witchford		GB	30	52.39	0.21	15
+Waverly		US	509	39.33	-76.61	16
+Wrangell		US	886	56.47	-132.38	335
+Watchtower		US	31	41.64	-74.26	16
+Warmensteinach		DE	211	49.99	11.78	41
+Wray		US	419	40.08	-102.22	156
+Warracknabeal		AU	52	-36.25	142.39	28
+Whitefield		US	1847	44.17	-69.63	16
+Wittislingen		DE	211	48.62	10.42	41
+Wieringerwaard		NL	412	52.84	4.87	142
+Waiatarua		NZ	201	-36.93	174.58	91
+Wenceslau Braz		BR	109	-22.53	-45.36	7
+Winfield		US	2067	38.53	-81.89	16
+Westerholt		DE	572	53.59	7.46	41
+Windischgarsten		AT	1103	47.72	14.33	85
+Wyoming		CA	102	42.95	-82.12	48
+Wittering		GB	30	52.61	-0.44	15
+Woodsfield		US	340	39.76	-81.12	16
+Woodlawn		US	636	36.72	-80.82	16
+White Salmon		US	393	45.73	-121.49	38
+Weilbach		DE	211	49.67	9.22	41
+Wanroij		NL	1028	51.66	5.82	142
+Waksmund		PL	379	49.48	20.08	84
+Wiązów		PL	442	50.81	17.20	84
+Witton Gilbert		GB	30	54.81	-1.64	15
+Watton at Stone		GB	30	51.86	-0.11	15
+West Branch		US	1105	41.67	-91.35	53
+Waldböckelheim		DE	1070	49.82	7.72	41
+Wa Thin Kha		MM	67	16.50	95.90	32
+War Yon Sun		MM	67	17.08	96.34	32
+Wolfersdorf		DE	211	48.48	11.71	41
+Wellston		US	608	38.67	-90.30	53
+Worofla		CI	1563	8.27	-6.91	25
+Watsontown		US	196	41.08	-76.86	16
+West Rainton		GB	30	54.82	-1.50	15
+Woodside East		US	1808	39.07	-75.54	16
+Wartmannsroth		DE	211	50.17	9.78	41
+West Sharyland		US	130	26.27	-98.34	53
+Wilderswil		CH	1469	46.66	7.86	204
+Warton		GB	30	54.15	-2.76	15
+Wola Radziszowska		PL	379	49.91	19.79	84
+West Warrenton		US	576	33.41	-82.68	16
+Winsted		US	689	44.96	-94.05	53
+Westmoreland		US	435	36.56	-86.25	53
+Windsor		US	1847	44.31	-69.58	16
+Wrightsville		US	196	40.03	-76.53	16
+Wallkill		US	31	41.61	-74.18	16
+West Lafayette		US	340	40.28	-81.75	16
+White River Junction		US	2153	43.65	-72.32	16
+White River Junction VA Medical Center		US	2153	42.83	-72.57	16
+Wang		DE	211	48.50	11.94	41
+Wilson-Conococheague		US	509	39.65	-77.83	16
+Walldorf		DE	1089	50.62	10.38	41
+Wilsons Mills		US	341	35.58	-78.36	16
+Weidenbach		DE	211	49.20	10.64	41
+Weiler		AT	2013	47.30	9.65	85
+Williston Highlands		US	317	29.34	-82.54	16
+Wiedemar		DE	522	51.47	12.20	41
+West Hill		US	340	41.23	-80.52	16
+Wilberforce		US	340	39.72	-83.88	16
+Wanderup		DE	985	54.68	9.33	41
+Western Areas		ZA	26	-26.35	27.70	14
+Willunga		AU	219	-35.27	138.55	100
+Wanborough		GB	30	51.54	-1.70	15
+Westmorland		US	78	33.04	-115.62	38
+West Malling		GB	30	51.29	0.41	15
+Wasserliesch		DE	1070	49.71	6.54	41
+Westrozebeke		BE	555	50.93	3.01	131
+Walkerton		US	354	41.47	-86.48	141
+Westby		US	526	43.66	-90.85	53
+Wrightsville		US	1137	34.60	-92.22	53
+Wiehe		DE	1089	51.27	11.41	41
+Wèoulo		CI	721	4.67	-7.08	25
+Windischleuba		DE	1089	51.02	12.47	41
+Wenonah		US	905	39.79	-75.15	16
+Wailua		US	772	22.05	-159.34	214
+Woodlands		ZA	300	-34.00	24.17	14
+Wohltorf		DE	985	53.52	10.29	41
+Waterloo		US	354	41.43	-85.02	141
+Wees		DE	985	54.81	9.52	41
+Wells		US	689	43.75	-93.73	53
+Wolfsbach		AT	2045	48.08	14.67	85
+Weissach		AT	1407	47.57	12.16	85
+Walton Hills		US	340	41.37	-81.56	16
+Weichering		DE	211	48.72	11.32	41
+Walbrook		US	509	39.31	-76.67	16
+White Pine		US	435	36.11	-83.29	16
+West Dennis		US	459	41.66	-70.17	16
+Wimmis		CH	1469	46.68	7.64	204
+Weddingstedt		DE	985	54.23	9.09	41
+Wairau Valley		NZ	2353	-41.57	173.53	91
+Wechselburg		DE	522	51.00	12.78	41
+Wana		PK	61	32.30	69.57	5
+Wynnewood		US	440	34.64	-97.16	53
+West Terre Haute		US	354	39.47	-87.45	141
+Wada		JP	743	36.61	137.99	12
+Weiwangzhuang		CN	9	39.02	117.44	0
+Wea Gyi		MM	67	16.64	96.46	32
+Wiedlisbach		CH	1469	47.25	7.65	204
+Wysoka Głogowska	Wysoka Glogowska	PL	1158	50.16	22.02	84
+Waterloo		US	354	39.56	-86.20	141
+Wietzen		DE	572	52.71	9.08	41
+Wachenroth		DE	211	49.75	10.71	41
+Whitesboro		US	905	39.04	-74.86	16
+Windham		US	340	41.24	-81.05	16
+White Mountain Lake		US	187	34.35	-110.00	88
+Whitesboro-Burleigh		US	905	39.04	-74.87	16
+Wendake		CA	172	46.86	-71.36	48
+Wofford Heights		US	78	35.71	-118.46	38
+Wallsee		AT	2045	48.17	14.72	85
+Wiesensteig		DE	489	48.56	9.63	41
+Wysoka Strzyżowska		PL	1158	49.83	21.74	84
+Wilton		US	1847	44.59	-70.23	16
+West Forest Park		US	509	39.32	-76.69	16
+Wilchingen		CH	2229	47.67	8.47	204
+Willmering		DE	211	49.25	12.67	41
+Winton		NZ	1946	-46.15	168.33	91
+Waltenschwil		CH	2509	47.33	8.30	204
+Wasbek		DE	985	54.07	9.90	41
+Windsor		US	341	35.55	-77.36	16
+Wewelsburg		DE	312	51.61	8.65	41
+Wamunyu		KE	1210	-1.41	37.56	34
+Wallhausen		DE	1011	51.46	11.21	41
+Waldthurn		DE	211	49.67	12.33	41
+Wefensleben		DE	1011	52.18	11.16	41
+Watlington		GB	30	51.64	-1.00	15
+Wilburgstetten		DE	211	49.02	10.40	41
+Wittedrif		ZA	60	-34.00	23.33	14
+Wiveliscombe		GB	30	51.04	-3.31	15
+Wilstead		GB	30	52.08	-0.45	15
+Waskom		US	130	32.48	-94.06	53
+Ware Shoals		US	1360	34.40	-82.25	16
+Wenns		AT	1407	47.17	10.73	85
+Wellington		US	130	34.86	-100.21	53
+Westerhausen		DE	1011	51.81	11.06	41
+Winterbourne		GB	30	51.45	-1.35	15
+Westerstetten		DE	489	48.52	9.95	41
+Wells-next-the-Sea		GB	30	52.95	0.85	15
+Williamsport		US	509	39.60	-77.82	16
+Weimar		US	130	29.70	-96.78	53
+Wickham Market		GB	30	52.15	1.36	15
+Wilmerding		US	196	40.39	-79.81	16
+Wailua		US	772	20.85	-156.14	214
+Wijk aan Zee		NL	412	52.49	4.59	142
+Weitersburg		DE	1070	50.42	7.60	41
+Waidhofen		DE	211	48.58	11.34	41
+Waal		DE	211	48.00	10.78	41
+Willow Springs		US	608	36.99	-91.97	53
+Werda		BW	2777	-25.27	23.28	228
+Westoning		GB	30	51.98	-0.50	15
+Wabana		CA	1537	47.63	-52.95	258
+Wihéries		BE	1149	50.39	3.75	131
+Weibersbrunn		DE	211	49.93	9.37	41
+Whitesboro		US	1100	34.16	-86.07	53
+Witkowice		PL	379	49.91	19.28	84
+Wautoma		US	526	44.07	-89.29	53
+Warmeriville		FR	921	49.35	4.22	69
+Waldport		US	460	44.43	-124.07	38
+Wisches		FR	921	48.51	7.27	69
+Wulften		DE	572	51.66	10.17	41
+Wintelre		NL	1028	51.44	5.34	142
+Westworth		US	130	32.76	-97.41	53
+Waidhaus		DE	211	49.64	12.50	41
+Walzenhausen		CH	2662	47.45	9.60	204
+Witpoort		ZA	738	-27.17	26.13	14
+Weston Turville		GB	30	51.79	-0.76	15
+Woolavington		GB	30	51.16	-2.94	15
+Weisweil		DE	489	48.20	7.68	41
+Walgett		AU	51	-30.02	148.12	26
+Westdorpe		NL	2104	51.23	3.83	142
+Wellsford		NZ	201	-36.28	174.52	91
+White Island Shores		US	459	41.80	-70.63	16
+Willamina		US	460	45.08	-123.49	38
+Weweantic		US	459	41.74	-70.73	16
+Waardamme		BE	555	51.11	3.22	131
+Willow		US	886	61.75	-150.04	222
+Whitney		US	130	31.95	-97.32	53
+Wola Krzysztoporska		PL	470	51.34	19.58	84
+Walce		PL	1436	50.37	18.00	84
+Warsaw		US	608	38.24	-93.38	53
+Westeregeln		DE	1011	51.96	11.39	41
+Witvlei		NA	2481	-22.41	18.49	209
+Wynigen		CH	1469	47.11	7.67	204
+Waidring		AT	1407	47.58	12.57	85
+Whitehouse Station		US	905	40.62	-74.77	16
+Woodstock		US	31	42.04	-74.12	16
+Walderbach		DE	211	49.18	12.38	41
+Whittington		GB	30	52.67	-1.76	15
+Woodville		US	340	41.45	-83.37	16
+Weißbach	Weissbach	DE	489	49.30	9.60	41
+Wolfenschiessen		CH	2899	46.90	8.39	204
+Wolfwil		CH	2583	47.27	7.80	204
+Westerheim		DE	211	48.02	10.30	41
+Wessobrunn		DE	211	47.87	11.02	41
+Willowbrook		US	112	41.46	-87.54	53
+Waverly		US	636	37.04	-77.10	16
+Wee Waa		AU	51	-30.23	149.44	26
+Wortegem		BE	555	50.85	3.51	131
+Wiesiesdraai		ZA	60	-33.89	19.08	14
+Walincourt-Selvigny		FR	1019	50.07	3.33	69
+Winter Beach		US	317	27.72	-80.42	16
+West Branch		US	467	44.28	-84.24	168
+Windsor		US	2153	43.48	-72.38	16
+Wijnjewoude		NL	1460	53.06	6.20	142
+West Carthage		US	31	43.97	-75.62	16
+West Wareham		US	459	41.79	-70.76	16
+Wilcza		PL	892	50.19	18.60	84
+Walden		US	435	35.16	-85.30	16
+Walnutport		US	196	40.75	-75.60	16
+Wolfstein		DE	1070	49.58	7.60	41
+Wickham		GB	30	50.90	-1.19	15
+Washburn		US	526	46.67	-90.89	53
+Wrens		US	576	33.21	-82.39	16
+Wessem		NL	1467	51.16	5.88	142
+Woodland Beach		US	467	41.94	-83.31	168
+Wesoła	Wesola	PL	1158	49.80	22.10	84
+Wettin		DE	1011	51.59	11.81	41
+Warlubie		PL	813	53.59	18.63	84
+Worben		CH	1469	47.10	7.30	204
+Wapello		US	1105	41.18	-91.19	53
+Wigoltingen		CH	2411	47.60	9.03	204
+Wolpertshausen		DE	489	49.17	9.84	41
+Waterford		US	31	42.79	-73.68	16
+Wadley		US	576	32.87	-82.40	16
+West Rutland		US	2153	43.59	-73.05	16
+Wremen		DE	572	53.65	8.52	41
+Westport		US	393	46.89	-124.10	38
+Weidenthal		DE	1070	49.42	8.00	41
+Wangen		CH	686	47.41	8.65	204
+Waldrach		DE	1070	49.75	6.75	41
+Wallern an der Trattnach		AT	1103	48.23	13.95	85
+Wanduruppa		LK	1037	6.11	81.02	167
+Whitesburg		US	482	37.12	-82.83	16
+Wirsberg		DE	211	50.11	11.61	41
+Wakefield		CA	172	45.67	-75.83	48
+Walsden		GB	30	53.69	-2.10	15
+Wohyń		PL	801	51.76	22.79	84
+Wilków		PL	442	51.09	15.93	84
+Wierzchlas		PL	470	51.20	18.67	84
+Wilczyce		PL	442	51.13	17.15	84
+Waffenbrunn		DE	211	49.27	12.67	41
+Wiarton		CA	102	44.74	-81.14	48
+Wewahitchka		US	317	30.11	-85.20	53
+Walhur		IN	13	20.06	76.48	6
+Werkhoven		NL	735	52.02	5.24	142
+Wick		GB	30	51.45	-2.42	15
+Walem		BE	555	51.07	4.46	131
+Waurika		US	440	34.17	-98.00	53
+Weilersbach		DE	211	49.75	11.12	41
+Wheldrake		GB	30	53.90	-0.96	15
+Wooler		GB	30	55.55	-2.01	15
+Wahlbach		DE	312	50.76	8.06	41
+Wilsonville		US	1100	33.23	-86.48	53
+West Hamburg		US	196	40.55	-76.00	16
+Wijtschate		BE	555	50.79	2.88	131
+Windischholzhausen		DE	1089	50.95	11.09	41
+Westkerke		BE	555	51.16	3.01	131
+Weisslingen		CH	686	47.43	8.77	204
+Welch		US	2067	37.43	-81.58	16
+Widdern		DE	489	49.32	9.42	41
+Wheaton Aston		GB	30	52.71	-2.22	15
+Wabush		CA	1537	52.90	-66.87	340
+Wondai		AU	104	-26.32	151.87	50
+Walpertskirchen		DE	211	48.26	11.98	41
+Wijlre		NL	1467	50.83	5.90	142
+Wartberg		AT	864	47.53	15.48	85
+Wickham		GB	30	51.44	-1.43	15
+Warson Woods		US	608	38.61	-90.38	53
+Wesley		ZA	300	-33.32	27.34	14
+Waldbreitbach		DE	1070	50.55	7.42	41
+Wonfurt		DE	211	50.02	10.47	41
+Windesheim		DE	1070	49.90	7.82	41
+Warffum		NL	1007	53.39	6.56	142
+Wasbüttel		DE	572	52.41	10.59	41
+West Glendive		US	1505	47.11	-104.75	156
+Wangen an der Aare		CH	1469	47.23	7.65	204
+Waay Hoek		ZA	86	-28.53	30.10	14
+Wallerawang		AU	51	-33.41	150.06	26
+West End		US	31	42.47	-75.09	16
+West Hurley		US	31	42.00	-74.10	16
+Westbury		AU	980	-41.53	146.84	227
+Wesley		DM	2580	15.57	-61.32	318
+Washington		GB	30	50.90	-0.41	15
+Wittisheim		FR	921	48.26	7.59	69
+Wroxall		GB	30	52.34	-1.67	15
+Wadeye		AU	1379	-14.24	129.52	250
+Wrotham		GB	30	51.31	0.31	15
+Wulkaprodersdorf		AT	2812	47.80	16.50	85
+Waanrode		BE	555	50.92	5.00	131
+West Homestead		US	196	40.39	-79.91	16
+Wrington		GB	30	51.36	-2.76	15
+Wye		GB	30	51.18	0.94	15
+Werthenstein		CH	1714	47.06	8.10	204
+Wesson		US	1315	31.70	-90.40	53
+Winchelsea		AU	52	-38.24	143.98	28
+Wanssum		NL	1467	51.54	6.08	142
+Wagenberg		NL	1028	51.66	4.75	142
+Welsleben		DE	1011	52.00	11.64	41
+Walschleben		DE	1089	51.07	10.93	41
+Warhem		FR	1019	50.98	2.49	69
+Wiśniowa		PL	379	49.79	20.12	84
+Waipawa		NZ	732	-41.41	175.52	91
+Winnsboro Mills		US	1360	34.36	-81.09	16
+Weinsheim		DE	1070	49.83	7.77	41
+Werben		DE	1200	51.82	14.18	41
+Windygates		GB	481	56.20	-3.05	15
+Wleń		PL	442	51.02	15.67	84
+Walpole Island		CA	102	42.62	-82.51	168
+Wülknitz		DE	522	51.37	13.40	41
+Wilber		US	598	40.48	-96.96	53
+Wilberfoss		GB	30	53.95	-0.89	15
+Weyauwega		US	526	44.32	-88.93	53
+Watrous		CA	950	51.67	-105.47	225
+Wrząsowice		PL	379	49.96	19.95	84
+Wansleben		DE	1011	51.46	11.75	41
+Wright		US	1868	43.75	-105.49	156
+Westmoreland		US	1538	42.96	-72.44	16
+Wieszowa		PL	892	50.38	18.76	84
+Watkins Glen		US	31	42.38	-76.87	16
+Waimea		US	772	21.96	-159.67	214
+Wabasso Beach		US	317	27.76	-80.40	16
+Wolfertschwenden		DE	211	47.89	10.27	41
+Waterville		US	689	44.22	-93.57	53
+Weatherby Lake		US	608	39.24	-94.70	53
+Williamsport		US	354	40.29	-87.29	141
+Wacken		DE	985	54.02	9.38	41
+Waskaganish		CA	172	51.48	-78.75	48
+Weeting		GB	30	52.46	0.61	15
+Woerth		FR	921	48.94	7.74	69
+Warton		GB	30	53.75	-2.89	15
+Wortel		BE	555	51.40	4.79	131
+Waitakere		NZ	201	-36.85	174.54	91
+Westbrook		ZA	86	-29.59	31.17	14
+Weer		AT	1407	47.30	11.64	85
+Wallertheim		DE	1070	49.84	8.05	41
+Wiśniowa		PL	1158	49.87	21.66	84
+Westendorf		DE	211	47.93	10.72	41
+White Castle		US	752	30.17	-91.15	53
+Withcott		AU	104	-27.55	152.02	50
+Waterbury		US	2153	44.34	-72.76	16
+Wright-Patterson AFB		US	340	39.81	-84.06	16
+Wembury		GB	30	50.32	-4.08	15
+Wellsville		US	711	38.72	-95.08	53
+Walkringen		CH	1469	46.95	7.62	204
+Wolfsgraben		AT	2045	48.16	16.12	85
+Wakarusa		US	354	41.54	-86.02	141
+Wayland		US	31	42.57	-77.59	16
+Woringen		DE	211	47.92	10.20	41
+Warrenton		US	576	33.41	-82.66	16
+Wielowieś		PL	892	50.51	18.62	84
+WaKeeney		US	711	39.03	-99.88	53
+Witmarsum		NL	1460	53.10	5.47	142
+Whakarongo		NZ	1646	-40.33	175.67	91
+Westernport		US	509	39.49	-79.04	16
+Waarloos		BE	555	51.11	4.45	131
+Webster		US	1244	45.33	-97.52	53
+Wólka Niedźwiedzka		PL	1158	50.24	22.19	84
+Wińsko		PL	442	51.47	16.61	84
+Warroad		US	689	48.91	-95.31	53
+Waddesdon		GB	30	51.85	-0.92	15
+Wommersom		BE	555	50.81	5.02	131
+Wierde		BE	1149	50.43	4.95	131
+West-Souburg		NL	2104	51.46	3.59	142
+West Paris		US	1847	44.32	-70.57	16
+Warren		US	460	45.82	-122.85	38
+Willard		US	1097	41.41	-112.04	156
+Wetschen		DE	572	52.61	8.45	41
+Wallace		US	317	30.68	-87.18	53
+Woodlawn Beach		US	317	30.39	-86.99	53
+Wyreema		AU	104	-27.66	151.86	50
+Walberton		GB	30	50.84	-0.62	15
+West Liberty		US	340	40.25	-83.76	16
+Werda		DE	522	50.44	12.30	41
+West Arlington		US	509	39.34	-76.69	16
+Wormley		GB	30	51.14	-0.65	15
+Wavrechain-sous-Denain		FR	1019	50.33	3.41	69
+Walkington		GB	30	53.82	-0.49	15
+Wragby		GB	30	53.28	-0.30	15
+Wales		US	459	42.07	-72.22	16
+Wildenhain		DE	522	51.31	13.48	41
+Walhorn		BE	1149	50.67	6.05	131
+Weedsport		US	31	43.05	-76.56	16
+Westmaas		NL	358	51.79	4.47	142
+Warsage		BE	1149	50.74	5.77	131
+Wölpinghausen		DE	572	52.42	9.23	41
+Warfield		CA	452	49.10	-117.75	164
+Weiningen		CH	686	47.42	8.44	204
+Wroxall		GB	30	50.62	-1.22	15
+Woolpit		GB	30	52.22	0.89	15
+Westons Mills		US	31	42.06	-78.38	16
+Woodsetts		GB	30	53.35	-1.17	15
+Wainfleet All Saints		GB	30	53.11	0.24	15
+Witzmannsberg		DE	211	48.62	13.49	41
+Waardenburg		NL	1224	51.83	5.26	142
+Woodville		US	78	36.09	-119.20	38
+West Falmouth		US	459	41.60	-70.63	16
+Wielichowo		PL	551	52.12	16.35	84
+Wa Gauk Taw		MM	67	16.43	95.95	32
+Winchester		US	1538	42.77	-72.38	16
+Wynyard		CA	950	51.77	-104.18	225
+Wistedt		DE	572	53.27	9.68	41
+West Walton		GB	30	52.70	0.17	15
+Wijdewormer		NL	412	52.50	4.89	142
+Wilson		US	440	34.16	-97.43	53
+Wickerham Manor-Fisher		US	196	40.18	-79.91	16
+Whiting		US	526	44.49	-89.56	53
+Whitwell		US	435	35.20	-85.52	53
+Wakefield		US	467	46.48	-89.94	339
+Weston		US	608	39.41	-94.90	53
+Waldstatt		CH	2662	47.36	9.28	204
+Westhampton Beach		US	31	40.80	-72.61	16
+Westheim		DE	1070	49.25	8.32	41
+Waikawa		NZ	2353	-41.27	174.05	91
+Westwood		US	711	39.04	-94.62	53
+Wilstedt		DE	572	53.19	9.10	41
+West Haddon		GB	30	52.34	-1.08	15
+Wickwar		GB	30	51.59	-2.40	15
+Wainui		NZ	2212	-38.69	178.07	91
+West Lawn		US	196	40.33	-75.99	16
+Witów		PL	379	49.32	19.83	84
+Watou		BE	555	50.86	2.62	131
+Wiesenthau		DE	211	49.71	11.14	41
+Watervliet		BE	555	51.27	3.63	131
+Wakefield		US	509	39.31	-76.70	16
+Wind Point		US	526	42.78	-87.77	53
+Willow Creek		US	78	40.94	-123.63	38
+Westergellersen		DE	572	53.23	10.25	41
+Wimpassing an der Leitha		AT	2812	47.92	16.43	85
+Windhag		AT	2045	47.98	14.80	85
+Wiązownica		PL	1158	50.08	22.71	84
+Wapno		PL	551	52.91	17.48	84
+Wagenborgen		NL	1007	53.26	6.93	142
+Warsaw		US	482	38.78	-84.90	16
+Watervliet		US	467	42.19	-86.26	168
+Wongaling Beach		AU	104	-17.91	146.10	50
+Wilder		US	2153	43.67	-72.31	16
+Washington Heights		US	31	41.47	-74.42	16
+Wettolsheim		FR	921	48.06	7.30	69
+Westonzoyland		GB	30	51.11	-2.93	15
+Wiesing		AT	1407	47.40	11.80	85
+Webster		US	1538	43.33	-71.72	16
+Wörlitz	Woerlitz	DE	1011	51.84	12.42	41
+Woodville		NZ	1646	-40.34	175.87	91
+Wandersleben		DE	1089	50.90	10.85	41
+Werfen		AT	1298	47.48	13.19	85
+Waterval		ZA	86	-27.78	30.27	14
+Washington Park		US	317	26.13	-80.18	16
+Walla Walla East		US	393	46.05	-118.30	38
+Walscheid		FR	921	48.65	7.15	69
+Woolde		NL	1316	52.27	6.76	142
+Waterflow		US	524	36.76	-108.48	156
+Willemeau		BE	1149	50.57	3.35	131
+Whaplode		GB	30	52.80	-0.04	15
+Wattwiller		FR	921	47.84	7.18	69
+Wölfis	Woelfis	DE	1089	50.81	10.78	41
+Wauwil		CH	1714	47.18	8.02	204
+Wheeler		US	130	35.45	-100.27	53
+Wijshagen		BE	555	51.10	5.56	131
+White Sands		US	524	32.38	-106.48	156
+West Horndon		GB	30	51.57	0.34	15
+Westhoffen		FR	921	48.60	7.44	69
+Westwood		US	78	40.31	-121.01	38
+Würgendorf	Wuergendorf	DE	312	50.76	8.13	41
+Wolcott		US	31	43.22	-76.81	16
+West Unity		US	340	41.59	-84.43	16
+Worthington		US	482	38.32	-85.56	174
+Wanchese		US	341	35.84	-75.64	16
+Witless Bay		CA	1537	47.28	-52.83	258
+Wola Uhruska		PL	801	51.32	23.63	84
+Weston		US	340	41.34	-83.80	16
+Walcott		US	1105	41.58	-90.77	53
+Wayèri		CI	647	9.41	-5.96	25
+Westerhoven		NL	1028	51.33	5.40	142
+Watts Mills		US	1360	34.52	-81.99	16
+Whitewright		US	130	33.51	-96.39	53
+Wattenheim		DE	1070	49.52	8.06	41
+Wallern im Burgenland		AT	2812	47.73	16.94	85
+Wedgewood		US	1360	33.88	-80.51	16
+Władysławów	Wladyslawow	PL	551	52.10	18.48	84
+Weissport East		US	196	40.84	-75.69	16
+Warner		US	440	35.49	-95.31	53
+Wilder		US	1029	43.68	-116.91	230
+Wippra		DE	1011	51.57	11.27	41
+Wellington		US	1097	39.54	-110.74	156
+Wantouqiao		CN	91	26.84	110.62	0
+West Eyreton		NZ	680	-43.35	172.38	91
+Wood Street Village		GB	30	51.25	-0.64	15
+Walnut Grove		US	1315	32.59	-89.46	53
+Wallhausen		DE	1070	49.88	7.77	41
+Wedgefield		US	1360	33.89	-80.52	16
+Wilson		US	440	35.51	-96.03	53
+Woodburn		US	354	41.13	-84.85	141
+Wynau		CH	1469	47.26	7.82	204
+Wilsum		DE	572	52.54	6.85	41
+Wetheral		GB	30	54.88	-2.83	15
+Woodbury		GB	30	50.68	-3.40	15
+Weitenhagen		DE	1159	54.05	13.41	41
+Wimpassing im Schwarzatale		AT	2045	47.70	16.03	85
+Windsor Forest		GY	2903	6.85	-58.24	232
+Wola Dębińska		PL	379	49.98	20.69	84
+Wojsławice	Wojslawice	PL	801	50.92	23.55	84
+Wąsosz		PL	875	53.52	22.32	84
+Whately		US	459	42.44	-72.63	16
+Wamésyokaha		CI	647	8.83	-5.76	25
+Wendisch Evern		DE	572	53.22	10.47	41
+Wolphaartsdijk		NL	2104	51.53	3.82	142
+Wabasca-Desmarais		CA	243	55.97	-113.85	108
+Warialda		AU	51	-29.54	150.58	26
+Willanzheim		DE	211	49.68	10.23	41
+West Liberty		US	2067	40.17	-80.59	16
+Wilkowice		PL	551	51.89	16.53	84
+Wagner		US	1244	43.08	-98.29	53
+Wain		DE	489	48.19	10.02	41
+Weldon		US	341	36.43	-77.60	16
+Weibern		DE	1070	50.41	7.15	41
+Wasbank		ZA	86	-28.31	30.11	14
+Wulfsen		DE	572	53.30	10.14	41
+Westensee		DE	985	54.27	9.90	41
+Wy Yung		AU	52	-37.80	147.58	28
+Wulkenzin		DE	1159	53.54	13.17	41
+Waldprechting		AT	1298	47.90	13.12	85
+Worthington		US	482	38.55	-82.72	16
+West Tawakoni		US	130	32.89	-96.03	53
+Waretown		US	905	39.79	-74.20	16
+Whitehall		US	526	44.37	-91.32	53
+Welschingen		DE	489	47.82	8.76	41
+Westville		US	440	35.99	-94.57	53
+Woincourt		FR	1019	50.07	1.54	69
+West Wenatchee		US	393	47.44	-120.35	38
+Wingen-sur-Moder		FR	921	48.92	7.38	69
+Warren		US	689	48.20	-96.77	53
+Warga		NL	1460	53.15	5.84	142
+Wisznice		PL	801	51.79	23.21	84
+Water Mill		US	31	40.92	-72.34	16
+Winterhausen		DE	211	49.71	10.02	41
+Warken		LU	2942	49.86	6.08	271
+Warsaw		US	112	40.36	-91.43	53
+Waterville		US	31	42.93	-75.38	16
+Wenceslao Escalante		AR	142	-33.17	-62.77	70
+Wiesmath		AT	2045	47.62	16.28	85
+Weitra		AT	2045	48.70	14.88	85
+Watson Lake		CA	2373	60.06	-128.71	300
+Woodstock		US	1100	33.21	-87.15	53
+Wardsville		US	608	38.49	-92.17	53
+Wolmirsleben		DE	1011	51.95	11.48	41
+Walnut Grove		US	78	38.24	-121.51	38
+Walkern		GB	30	51.92	-0.13	15
+Wierzchowo		PL	712	53.46	16.10	84
+Werftpfuhl		DE	1200	52.66	13.79	41
+Winchester		US	608	38.59	-90.53	53
+Wattisham		GB	30	52.13	0.94	15
+Warren Park		US	354	39.78	-86.05	141
+Wewelsfleth		DE	985	53.85	9.41	41
+Waterford		US	196	41.94	-79.98	16
+Watford		CA	102	42.95	-81.88	48
+Whittlesford		GB	30	52.11	0.15	15
+Wierzchucino		PL	597	54.79	18.00	84
+Weingarten		DE	1070	49.26	8.29	41
+Werris Creek		AU	51	-31.35	150.65	26
+West Linton		GB	481	55.75	-3.36	15
+Woodcreek		US	130	30.03	-98.11	53
+Wijdenes		NL	412	52.63	5.16	142
+Western Lake		US	130	32.62	-97.81	53
+Wagenhausen		CH	2411	47.66	8.85	204
+Wilderness Rim		US	393	47.45	-121.77	38
+Waharoa		NZ	1179	-37.77	175.77	91
+Wiemersdorf		DE	985	53.96	9.90	41
+Watertown		US	435	36.10	-86.13	53
+Wembley		CA	243	55.15	-119.14	108
+Wolfau		AT	2812	47.25	16.10	85
+Winklarn		AT	2045	48.09	14.85	85
+Whitland		GB	744	51.82	-4.62	15
+White Pigeon		US	467	41.80	-85.64	168
+Winfield		US	905	40.64	-74.29	16
+Węgrzce Wielkie		PL	379	50.01	20.11	84
+Winchester		US	112	39.63	-90.46	53
+Weiteveen		NL	1829	52.67	6.99	142
+Wasserleben		DE	1011	51.92	10.76	41
+West Barnstable		US	459	41.71	-70.37	16
+Wolfsegg		DE	211	49.11	11.98	41
+Wolfheze		NL	1224	52.00	5.79	142
+Woodmont		US	1338	41.23	-72.99	16
+Woodward		US	1105	41.86	-93.92	53
+Woldingham		GB	30	51.29	-0.03	15
+Wieda		DE	572	51.63	10.59	41
+Wólka Podleśna		PL	1158	50.12	22.11	84
+Wólka Pełkińska	Wolka Pelkinska	PL	1158	50.10	22.62	84
+Wysoka		PL	379	49.91	19.60	84
+Wed Alnkil		SA	409	25.43	42.83	31
+Wincheringen		DE	1070	49.61	6.43	41
+Williamsville		US	112	39.95	-89.55	53
+Worthington Hills		US	482	38.31	-85.53	174
+Weißenborn-Lüderode	Weissenborn-Luederode	DE	1089	51.53	10.42	41
+Warsaw		US	636	37.96	-76.76	16
+Waterman		US	112	41.77	-88.77	53
+Westhampton		US	459	42.30	-72.77	16
+Włosienica	Wlosienica	PL	379	50.02	19.32	84
+Westendorf		DE	211	48.57	10.84	41
+West Salem		US	340	40.97	-82.11	16
+Wentworth		AU	51	-34.11	141.91	26
+Woodsboro		US	130	28.24	-97.32	53
+Woodland Hills		US	1097	40.02	-111.65	156
+Wilson		US	1868	43.50	-110.88	156
+Wendéné		CI	375	8.57	-4.09	25
+Weißkeißel	Weisskeissel	DE	522	51.49	14.72	41
+Whittington		GB	30	52.87	-3.00	15
+Wawina		HN	2726	15.42	-84.43	143
+Windsor		US	196	39.92	-76.58	16
+West Ferriday		US	752	31.64	-91.57	53
+Waniasso		CI	647	10.45	-6.46	25
+Wellingara Ba		GM	2676	13.42	-15.40	217
+Wasségbono		CI	375	8.50	-4.50	25
+Waswanipi		CA	172	49.73	-76.17	48
+Winklarn		DE	211	49.43	12.48	41
+Westover		US	1100	33.35	-86.54	53
+Weston Mills		US	31	42.08	-78.37	16
+Wülfershausen	Wuelfershausen	DE	211	50.33	10.34	41
+Wrawby		GB	30	53.57	-0.46	15
+Wonck		BE	1149	50.77	5.64	131
+Wendisch Rietz		DE	1200	52.22	14.01	41
+Wyoming		US	1808	39.12	-75.56	16
+Waabs		DE	985	54.53	9.99	41
+Whitmire		US	1360	34.50	-81.61	16
+Woodford		GB	30	52.38	-0.58	15
+Waterford		US	196	40.25	-79.17	16
+Walford		US	1105	41.88	-91.83	53
+Warchin		BE	1149	50.61	3.42	131
+Weyerbusch		DE	1070	50.72	7.55	41
+Wagrain		AT	1103	48.01	13.67	85
+Woodgate		AU	104	-25.11	152.56	50
+Wendelsheim		DE	1070	49.77	8.00	41
+Wólka Tanewska		PL	1158	50.50	22.26	84
+Warcq		FR	921	49.78	4.68	69
+Witzhave		DE	985	53.57	10.34	41
+Wallgau		DE	211	47.52	11.28	41
+Wiesthal		DE	211	50.03	9.43	41
+Wackerow		DE	1159	53.68	12.98	41
+Wört		DE	489	49.03	10.27	41
+West Stockbridge		US	459	42.35	-73.37	16
+Wacousta		US	467	42.83	-84.70	168
+West Baraboo		US	526	43.47	-89.77	53
+Weißandt-Gölzau	Weissandt-Goelzau	DE	1011	51.67	12.07	41
+Winfield		US	608	39.00	-90.74	53
+Wagin		AU	123	-33.31	117.34	59
+Weiltingen		DE	211	49.04	10.45	41
+Wellman		US	1105	41.46	-91.84	53
+Waake		DE	572	51.56	10.06	41
+Worthington		US	354	39.13	-86.98	141
+Wielka Wieś		PL	1178	51.07	20.97	84
+Wittnau		DE	489	47.95	7.82	41
+Westport		US	354	39.18	-85.57	141
+Woodbine		US	1105	41.74	-95.70	53
+Wiskitki		PL	177	52.09	20.39	84
+Wechingen		DE	211	48.89	10.61	41
+Wolfe City		US	130	33.37	-96.07	53
+Wilderen		BE	555	50.82	5.14	131
+Western Paradise		BZ	1867	17.47	-88.30	274
+Woudsend		NL	1460	52.94	5.63	142
+Wymore		US	598	40.12	-96.66	53
+Webb		US	1100	31.26	-85.27	53
+West Brookfield		US	459	42.24	-72.14	16
+Wylam		GB	30	54.98	-1.82	15
+Wimmelburg		DE	1011	51.52	11.51	41
+Westlaren		NL	1829	53.08	6.66	142
+Welberg		NL	1028	51.58	4.33	142
+Waipu		NZ	2031	-35.98	174.45	91
+West Chatham		US	459	41.68	-69.99	16
+Wedmore		GB	30	51.23	-2.81	15
+Wartberg an der Krems		AT	1103	47.99	14.12	85
+Warren		US	459	42.21	-72.19	16
+Wakefield		US	598	42.27	-96.87	53
+Weesen		CH	1758	47.13	9.10	204
+Weselberg		DE	1070	49.34	7.61	41
+Walnut Cove		US	341	36.30	-80.14	16
+Wādī Raḩḩāl		PS	1284	31.67	35.17	244
+Wola Rębkowska		PL	177	51.90	21.56	84
+Wierzchosławice	Wierzchoslawice	PL	813	52.87	18.36	84
+Wendover		US	1097	40.74	-114.04	156
+Wesseln		DE	985	54.21	9.08	41
+Washington		US	1847	44.27	-69.37	16
+Waverly		US	689	45.07	-93.97	53
+Wodoro		CI	647	9.63	-5.76	25
+West Lamington		AU	123	-30.75	121.45	59
+Willacoochee		US	576	31.34	-83.05	16
+Wittmar		DE	572	52.13	10.64	41
+Weng		DE	211	48.66	12.37	41
+Wingrave		GB	30	51.86	-0.74	15
+Wallerfing		DE	211	48.68	12.88	41
+Wila		CH	686	47.42	8.85	204
+Wittorf		DE	572	53.33	10.38	41
+Wittorf		DE	572	53.01	9.52	41
+Wahlen		CH	2564	47.40	7.52	204
+White Cloud		US	467	43.55	-85.77	168
+Weitendorf		AT	864	46.90	15.47	85
+Wiesenau		DE	1200	52.23	14.59	41
+Weißdorf	Weissdorf	DE	211	50.18	11.85	41
+Wayne		US	2067	38.22	-82.44	16
+West Conshohocken		US	196	40.07	-75.32	16
+Wassu		GM	2846	13.69	-14.88	217
+Walnut Grove		US	576	33.74	-83.85	16
+Winnebago		US	689	43.77	-94.17	53
+Wiedergeltingen		DE	211	48.04	10.67	41
+Woodbranch		US	130	30.18	-95.19	53
+Waizenkirchen		AT	1103	48.33	13.86	85
+Wodecq		BE	1149	50.72	3.75	131
+Warren		US	112	42.50	-89.99	53
+Wyoming		US	112	41.06	-89.77	53
+Williamstown		US	196	40.58	-76.62	16
+Winden am See		AT	2812	47.95	16.76	85
+Wrea Green		GB	30	53.78	-2.92	15
+Wusterhusen		DE	1159	54.11	13.62	41
+Weijpoort		NL	358	52.08	4.80	142
+Wood River		US	598	40.82	-98.60	53
+Wychbold		GB	30	52.29	-2.12	15
+Winsum		NL	1007	53.33	6.52	142
+Wijnandsrade		NL	1467	50.91	5.88	142
+Wijbosch		NL	1028	51.62	5.47	142
+Waukomis		US	440	36.28	-97.90	53
+Woodway		US	393	47.80	-122.38	38
+Westlake		CA	243	55.22	-118.80	108
+Winthrop		US	689	44.54	-94.37	53
+Winchelsea Beach		GB	30	50.92	0.72	15
+Wheaton		US	689	45.80	-96.50	53
+Wallington		AU	52	-38.23	144.51	28
+Wittenhagen		DE	1159	54.18	13.07	41
+Wildenberg		DE	211	48.73	11.90	41
+Woodstock		US	1847	44.37	-70.61	16
+Wurmsham		DE	211	48.35	12.33	41
+Walnut		US	112	41.56	-89.59	53
+Wiltingen		DE	1070	49.66	6.59	41
+Warren		AU	51	-31.70	147.83	26
+West Marion		US	341	35.66	-82.03	16
+Woodacre		US	78	38.01	-122.65	38
+Warkworth		GB	30	55.35	-1.62	15
+Watergrasshill		IE	1066	52.01	-8.34	130
+Wallmerod		DE	1070	50.48	7.95	41
+Wiang Nuea		TH	2868	19.38	98.45	18
+West Alexandria		US	340	39.74	-84.53	16
+Woensdrecht		NL	1028	51.43	4.30	142
+Winterport		US	1847	44.64	-68.85	16
+Woodville		US	526	44.95	-92.29	53
+West Yellowstone		US	1505	44.66	-111.10	156
+West Lorne		CA	102	42.60	-81.60	48
+Wathena		US	711	39.76	-94.95	53
+Wolf Creek		US	1097	41.33	-111.83	156
+Wöhrden		DE	985	54.17	8.99	41
+Wołowice	Wolowice	PL	379	49.99	19.73	84
+Westwoud		NL	412	52.69	5.13	142
+Waarder		NL	358	52.06	4.82	142
+Waikouaiti		NZ	1406	-45.59	170.65	91
+Wandong		AU	52	-37.37	145.03	28
+Wellen		DE	1011	52.15	11.44	41
+Waterview Heights		AU	51	-29.70	152.84	26
+Westeneng		NL	1224	52.13	5.72	142
+Waimauku		NZ	201	-36.75	174.50	91
+Winlock		US	393	46.49	-122.94	38
+Woxall		US	196	40.31	-75.45	16
+Waldsieversdorf		DE	1200	52.54	14.07	41
+Wustrow		DE	1159	53.48	13.16	41
+Weißenborn	Weissenborn	DE	1089	50.92	11.88	41
+Wielka Wieś		PL	379	49.94	20.82	84
+Winona		US	608	37.01	-91.32	53
+Washburn		US	1492	47.29	-101.03	53
+West Jefferson		US	341	36.40	-81.49	16
+West Swanzey		US	1538	42.87	-72.32	16
+Wundowie		AU	123	-31.76	116.38	59
+Wadena		CA	950	51.95	-103.80	225
+Winkleigh		GB	30	50.86	-3.94	15
+Woesten		BE	555	50.90	2.79	131
+Wingham		GB	30	51.27	1.21	15
+Wendover		CA	102	45.57	-75.13	48
+Wetherington		US	340	39.36	-84.38	16
+Wilkie		CA	950	52.42	-108.70	225
+Waldo		US	1137	33.35	-93.30	53
+Wola Jachowa		PL	1178	50.85	20.86	84
+Wizna		PL	875	53.20	22.38	84
+Wymiarki		PL	1493	51.51	15.08	84
+Widuchowa		PL	712	53.13	14.39	84
+Widawa		PL	470	51.44	18.94	84
+Waganiec		PL	813	52.80	18.88	84
+Walchum		DE	572	52.93	7.28	41
+Wihr-au-Val		FR	921	48.05	7.20	69
+Wymeswold		GB	30	52.81	-1.11	15
+Westerlee		NL	1007	53.15	6.99	142
+Wallis		US	130	29.63	-96.07	53
+West Leechburg		US	196	40.62	-79.61	16
+Woodbury Center		US	1338	41.54	-73.20	16
+Westerhorn		DE	985	53.86	9.68	41
+Wolferode		DE	1011	51.51	11.51	41
+Weigendorf		DE	211	49.50	11.57	41
+Winzendorf		AT	2045	47.81	16.11	85
+Westport		US	509	39.26	-76.64	16
+Woodbine		US	576	30.96	-81.72	16
+Woumen		BE	555	51.00	2.87	131
+Waldneukirchen		AT	1103	48.00	14.26	85
+West Fairview		US	196	40.28	-76.92	16
+Waymart		US	196	41.58	-75.41	16
+Wallenpaupack Lake Estates		US	196	41.40	-75.27	16
+Wartberg ob der Aist		AT	1103	48.35	14.51	85
+West Horsley		GB	30	51.26	-0.46	15
+Weber City		US	636	37.76	-78.28	16
+Wolfsthal		AT	2045	48.13	17.00	85
+Wittelshofen		DE	211	49.06	10.48	41
+Webberville		US	467	42.67	-84.17	168
+Willikies		AG	3037	17.09	-61.71	282
+Wilhelmsdorf		DE	211	49.56	10.74	41
+Wiek		DE	1159	54.62	13.29	41
+West Buechel		US	482	38.20	-85.66	174
+Waverly		US	112	39.59	-89.95	53
+Walls		US	1315	34.96	-90.15	53
+Westouter		BE	555	50.80	2.75	131
+Westlake		US	130	32.99	-97.20	53
+Waldstetten		DE	211	48.35	10.29	41
+West Hills		US	196	40.82	-79.54	16
+Welden		BE	555	50.88	3.65	131
+Wenzendorf		DE	572	53.35	9.77	41
+Willerwald		FR	921	49.02	7.04	69
+Weber City		US	636	36.62	-82.56	16
+Wallmenroth		DE	1070	50.80	7.83	41
+Wangenbourg-Engenthal		FR	921	48.63	7.30	69
+West Blocton		US	1100	33.12	-87.12	53
+Woodland Heights		US	196	41.41	-79.71	16
+Wells		US	469	41.11	-114.96	38
+Waterfoot		GB	481	55.77	-4.28	15
+West Crossett		US	1137	33.14	-91.99	53
+Whitaker		US	196	40.40	-79.89	16
+Wouldham		GB	30	51.35	0.46	15
+Wijer		BE	555	50.90	5.22	131
+Wyssachen		CH	1469	47.08	7.83	204
+Welle		DE	572	53.24	9.80	41
+West Easton		US	196	40.68	-75.24	16
+Weidenstetten		DE	489	48.55	10.00	41
+Włodowice	Wlodowice	PL	892	50.56	19.45	84
+West Canton		US	341	35.54	-82.86	16
+Wysoka		PL	892	50.43	19.35	84
+Wildsteig		DE	211	47.70	10.94	41
+Wetumka		US	440	35.24	-96.24	53
+Waltwilder		BE	555	50.87	5.54	131
+Wingerode		DE	1089	51.39	10.24	41
+Winenne		BE	1149	50.10	4.89	131
+Wollbach		DE	211	50.37	10.23	41
+Waldighofen		FR	921	47.55	7.32	69
+Worosantyakaha		CI	647	9.71	-5.09	25
+Wolfhurst		US	340	40.07	-80.78	16
+Winton		AU	104	-22.38	143.04	50
+Wemmershoek		ZA	60	-33.87	19.04	14
+Waldheim		CA	950	52.62	-106.65	225
+Wildwood		US	130	30.52	-94.44	53
+Weston		US	905	40.52	-74.58	16
+Wandaguhé		CI	674	6.82	-6.43	25
+Warrenville		US	1360	33.55	-81.80	16
+Waldoboro		US	1847	44.10	-69.38	16
+Wilson		US	31	43.31	-78.83	16
+Weissenbach am Lech		AT	1407	47.44	10.64	85
+Warluis		FR	1019	49.39	2.14	69
+Westfield		US	526	43.88	-89.49	53
+Wah		CI	46	5.22	-4.23	25
+Wellerlooi		NL	1467	51.53	6.14	142
+Wainaku		US	772	19.74	-155.09	214
+Warragamba		AU	51	-33.89	150.60	26
+Warren		US	354	40.68	-85.43	141
+Watering Place		KY	38	19.74	-79.78	299
+Williamsburg		US	196	40.46	-78.20	16
+Wildhaus		CH	1758	47.21	9.35	204
+Wonsees		DE	211	49.98	11.30	41
+Weißkirchen in Steiermark	Weisskirchen in Steiermark	AT	864	47.15	14.74	85
+Wikon		CH	1714	47.26	7.97	204
+Wilmot		US	1538	43.45	-71.91	16
+Wulfen		DE	1011	51.82	11.93	41
+Westheim		DE	211	49.00	10.67	41
+Woźniki		PL	379	49.94	19.49	84
+Woodstock		US	1538	43.98	-71.69	16
+West Mayfield		US	196	40.78	-80.34	16
+Waldkirchen		DE	522	50.60	12.38	41
+Wihogne		BE	1149	50.73	5.50	131
+Weiten		DE	1205	49.53	6.54	41
+Wauregan		US	1338	41.74	-71.91	16
+Westhaven-Moonstone		US	78	41.04	-124.10	38
+Wierzbna		PL	1158	50.03	22.60	84
+Weißenbach bei Liezen	Weissenbach bei Liezen	AT	864	47.57	14.20	85
+Ways		BE	1149	50.61	4.46	131
+Whitecraig		GB	481	55.92	-3.04	15
+Washdyke		NZ	680	-44.35	171.23	91
+Wilczyn		PL	551	52.49	18.16	84
+Wijewo		PL	551	51.92	16.19	84
+Wawrów		PL	1493	52.75	15.30	84
+Windsor Junction		CA	614	44.79	-63.64	196
+Wilczogóra		PL	551	52.47	18.17	84
+Westbroek		NL	735	52.15	5.12	142
+Woodsboro		US	509	39.53	-77.31	16
+Warnham		GB	30	51.09	-0.35	15
+Waitsburg		US	393	46.27	-118.15	38
+Waret-la-Chaussée		BE	1149	50.54	4.92	131
+Weston		NZ	1406	-45.08	170.92	91
+Wimsbach		AT	1103	48.07	13.90	85
+West Mountain		US	1097	40.06	-111.79	156
+Waldkirchen		DE	522	50.77	13.11	41
+Wisner		US	598	41.99	-96.91	53
+Washington Mills		US	31	43.05	-75.27	16
+Welschenrohr		CH	2583	47.28	7.53	204
+Wiednitz		DE	522	51.39	14.03	41
+Wola Zabierzowska		PL	379	50.07	20.33	84
+West Kennebunk		US	1847	43.41	-70.58	16
+Wogninkro		CI	1412	5.36	-3.45	25
+Washington		US	2067	39.23	-81.67	16
+Wassenach		DE	1070	50.43	7.28	41
+Whimple		GB	30	50.77	-3.36	15
+Wurtsboro		US	31	41.58	-74.49	16
+Winterville		US	576	33.97	-83.28	16
+Waterville		US	393	47.65	-120.07	38
+Waitoa		NZ	1179	-37.62	175.63	91
+Whitley City		US	482	36.72	-84.47	16
+Wangenies		BE	1149	50.48	4.52	131
+Winford		GB	30	51.38	-2.66	15
+Wilgartswiesen		DE	1070	49.21	7.87	41
+Warrensburg		US	112	39.93	-89.06	53
+Wilton		US	1538	42.84	-71.74	16
+Westwood		GB	30	51.33	-2.28	15
+Witanowice		PL	379	49.92	19.53	84
+Windsor		US	112	39.44	-88.59	53
+Williamstown		US	2153	44.12	-72.54	16
+Wélélokaha		CI	647	8.84	-5.79	25
+Weisel		DE	1070	50.12	7.80	41
+Walbourg		FR	921	48.89	7.79	69
+West Coker		GB	30	50.92	-2.69	15
+Wiederstedt		DE	1011	51.67	11.53	41
+Witheridge		GB	30	50.92	-3.70	15
+West Park		US	78	36.71	-119.85	38
+Wayne		US	1847	44.35	-70.07	16
+Wandignies-Hamage		FR	1019	50.40	3.31	69
+Wenvoe		GB	744	51.45	-3.26	15
+Whitegate		IE	1066	51.83	-8.23	130
+Witterda		DE	1089	51.04	10.89	41
+Wādī Fūkīn		PS	1284	31.71	35.10	244
+Wehr		DE	1070	50.42	7.22	41
+Wellsville		US	608	39.07	-91.57	53
+Westvleteren		BE	555	50.93	2.72	131
+Wagenhoff		DE	572	52.55	10.52	41
+Westquarter		GB	481	55.99	-3.74	15
+Weeki Wachee Gardens		US	317	28.53	-82.63	16
+Wetterzeube		DE	1011	51.00	12.02	41
+Wamac		US	112	38.51	-89.14	53
+Winfield		US	1105	41.12	-91.44	53
+Whitefield		US	1538	44.37	-71.61	16
+Whitehills		GB	481	57.68	-2.58	15
+Wiesen		DE	211	50.12	9.37	41
+Wendtorf		DE	985	54.41	10.29	41
+Wallhausen		DE	489	47.75	9.13	41
+Wadworth		GB	30	53.47	-1.14	15
+Wadgaon Sarhad		IN	13	19.90	76.48	6
+Wilfleinsdorf		AT	2045	48.02	16.72	85
+Wildemann		DE	572	51.83	10.28	41
+Weikendorf		AT	2045	48.34	16.77	85
+Winnezeele		FR	1019	50.84	2.55	69
+Westfield Center		US	340	41.03	-81.93	16
+West Kittanning		US	196	40.81	-79.53	16
+Waiern		AT	1588	46.73	14.08	85
+Wakala		CI	1004	8.11	-3.14	25
+Whiteparish		GB	30	51.01	-1.65	15
+Waikuku Beach		NZ	680	-43.28	172.72	91
+Witonia		PL	470	52.15	19.30	84
+Waxweiler		DE	1070	50.09	6.36	41
+Wattsville		US	636	37.93	-75.50	16
+Washburn		US	112	40.92	-89.29	53
+Wielka Wieś		PL	379	50.16	19.84	84
+Wipfeld		DE	211	49.92	10.17	41
+Woodsville		US	1538	44.15	-72.04	16
+Welcome Beach		CA	452	49.48	-123.89	164
+Warcoing		BE	1149	50.70	3.35	131
+Wester-Ohrstedt		DE	985	54.51	9.19	41
+Wallwitz		DE	1011	51.58	11.93	41
+Weichstetten		AT	1103	48.12	14.32	85
+Wanzele		BE	555	50.97	3.96	131
+Wernersberg		DE	1070	49.19	7.93	41
+Walkertshofen		DE	211	48.23	10.59	41
+Wingersheim		FR	921	48.72	7.63	69
+Wola Sernicka		PL	801	51.45	22.68	84
+Wilfersdorf		AT	2045	48.58	16.63	85
+Wardow		DE	1159	53.93	12.41	41
+Wimmenau		FR	921	48.91	7.42	69
+Wolferstadt		DE	211	48.90	10.78	41
+Windhausen		DE	572	51.79	10.21	41
+Worcester		US	31	42.59	-74.75	16
+Wandoan		AU	104	-26.12	149.96	50
+Wolsdorf		DE	572	52.19	10.94	41
+Weerestein		NL	358	52.30	4.59	142
+Werpeloh		DE	572	52.87	7.51	41
+Weikersdorf am Steinfelde		AT	2045	47.81	16.14	85
+Windeby		DE	985	54.46	9.78	41
+Weisen		DE	1200	53.03	11.79	41
+Weobley		GB	30	52.16	-2.88	15
+Wojcieszków		PL	801	51.77	22.32	84
+Wodzisław	Wodzislaw	PL	1178	50.52	20.19	84
+Węglówka		PL	379	49.73	20.09	84
+Wadowice Górne		PL	1158	50.26	21.30	84
+Winów		PL	1436	50.64	17.91	84
+Walichnowy		PL	470	51.30	18.38	84
+Wardrecques		FR	1019	50.71	2.34	69
+Wildwood		US	435	35.80	-83.87	16
+Westbury		CA	172	45.51	-71.66	48
+Widensolen		FR	921	48.06	7.48	69
+Wiscasset		US	1847	44.00	-69.67	16
+White Haven		US	196	41.06	-75.77	16
+Wirdum		DE	572	53.48	7.21	41
+Wirdum		NL	1460	53.15	5.80	142
+Whitehall		US	1505	45.87	-112.10	156
+Wolken		DE	1070	50.33	7.47	41
+Wilmcote		GB	30	52.22	-1.77	15
+Wivelsfield Green		GB	30	50.96	-0.07	15
+Wattle Ponds		AU	51	-32.52	151.19	26
+Wendorf		DE	1159	54.26	13.08	41
+Weddersleben		DE	1011	51.77	11.09	41
+Walserberg		AT	1298	47.77	12.96	85
+Washington		US	711	39.82	-97.05	53
+Woodworth		US	752	31.15	-92.50	53
+Weisskirchen an der Traun		AT	1103	48.16	14.12	85
+Waldenburg		CH	2564	47.38	7.75	204
+West Bunghmun		IN	879	23.18	92.49	6
+Wielgie		PL	813	52.74	19.26	84
+Wanamingo		US	689	44.30	-92.79	53
+Wegenstetten		CH	2509	47.50	7.93	204
+Weißenohe	Weissenohe	DE	211	49.63	11.25	41
+Winsum		NL	1460	53.15	5.63	142
+Waarde		NL	2104	51.42	4.07	142
+Wargnies-le-Grand		FR	1019	50.31	3.66	69
+Woodchurch		GB	30	51.08	0.77	15
+Wade		US	1315	30.64	-88.57	53
+White Plains		US	341	36.45	-80.63	16
+Warnow		DE	1159	53.79	11.88	41
+Wurruk		AU	52	-38.12	147.03	28
+Williams		US	460	42.22	-123.27	38
+Wombolo		CI	647	9.37	-5.97	25
+Wister		US	440	34.97	-94.72	53
+Weppersdorf		AT	2812	47.58	16.43	85
+Whitbourne		CA	1537	47.42	-53.53	258
+Woodford Hill		DM	2580	15.58	-61.33	318
+Wittnau		CH	2509	47.48	7.98	204
+Weste		DE	572	53.06	10.70	41
+Wattmannshagen		DE	1159	53.78	12.41	41
+Willow Valley		US	187	34.91	-114.61	88
+Wiedensahl		DE	572	52.38	9.12	41
+Wolkrange		BE	1149	49.63	5.80	131
+Woubrugge		NL	358	52.17	4.64	142
+Wink		US	130	31.75	-103.16	53
+Weedon Centre		CA	172	45.71	-71.46	48
+Windberg		DE	211	48.94	12.75	41
+Weeping Water		US	598	40.87	-96.14	53
+Würflach	Wuerflach	AT	2045	47.78	16.05	85
+Waret-l'Évêque		BE	1149	50.56	5.07	131
+Większyce		PL	1436	50.34	18.10	84
+Wahgunyah		AU	52	-36.01	146.40	26
+Winden		DE	1070	49.10	8.12	41
+Walserfeld		AT	1298	47.79	12.98	85
+Wissant		FR	1019	50.89	1.66	69
+Westfield		US	196	41.92	-77.54	16
+Williamsport		US	340	39.59	-83.12	16
+Wohnbach		DE	462	50.43	8.83	41
+Wierzbno		PL	442	50.94	17.18	84
+Watson		US	752	30.58	-90.95	53
+Weinsheim		DE	1070	50.23	6.47	41
+Waterloo		US	598	41.29	-96.29	53
+Welford		GB	30	52.42	-1.06	15
+Wurtland		US	482	38.55	-82.78	16
+Webula		MM	2428	23.02	93.92	32
+Wąwolnica		PL	801	51.29	22.15	84
+White Plains		US	341	35.23	-81.40	16
+Wassigny		FR	1019	50.01	3.60	69
+Wissenkerke		NL	2104	51.59	3.75	142
+Weymontachie		CA	172	47.90	-73.78	48
+Windelsbach		DE	211	49.40	10.30	41
+Windemere		US	130	30.46	-97.66	53
+Winchester		US	340	38.94	-83.65	16
+Washington		US	2153	44.11	-72.43	16
+Woltersdorf		DE	572	52.95	11.22	41
+Wakeman		US	340	41.25	-82.40	16
+Wernhout		NL	1028	51.45	4.64	142
+Wingatui		NZ	1406	-45.88	170.38	91
+Waldo		US	317	29.79	-82.17	16
+Wiesviller		FR	921	49.08	7.16	69
+Waddington		GB	30	53.89	-2.41	15
+Worden		US	112	38.93	-89.84	53
+Wortham		US	130	31.79	-96.46	53
+Wahlitz		DE	1011	52.10	11.78	41
+Wavreille		BE	1149	50.12	5.25	131
+Wiley Ford		US	2067	39.61	-78.78	16
+Weddelbrook		DE	985	53.90	9.83	41
+Wildermieming		AT	1407	47.32	11.02	85
+Wanatah		US	354	41.43	-86.90	53
+Walton		US	354	40.66	-86.24	141
+Wittenberg		US	526	44.83	-89.17	53
+Wald		DE	211	47.97	10.30	41
+Wavignies		FR	1019	49.55	2.36	69
+Walchen		AT	1298	47.29	12.69	85
+West Cape May		US	905	38.94	-74.94	16
+Wolcottville		US	354	41.53	-85.37	141
+Weißig	Weissig	DE	522	51.29	13.44	41
+Wilburton		GB	30	52.35	0.18	15
+Wolfgantzen		FR	921	48.03	7.50	69
+Wayne City		US	112	38.35	-88.59	53
+Węgry		PL	1436	50.74	18.02	84
+Webster Springs		US	2067	38.48	-80.41	16
+Wailly		FR	1019	50.52	2.07	69
+Wallendorf		DE	1011	51.36	12.08	41
+Wendell		US	459	42.55	-72.40	16
+Watterson Park		US	482	38.19	-85.68	174
+Wilga		PL	177	51.85	21.38	84
+Woodville		US	1315	31.10	-91.30	53
+Walchsee		AT	1407	47.65	12.32	85
+Wolfsegg am Hausruck		AT	1103	48.11	13.67	85
+Woburn		GB	30	51.99	-0.62	15
+Walker		US	689	47.10	-94.59	53
+Weissenbach an der Triesting		AT	2045	47.98	16.04	85
+Wojciechów		PL	801	51.24	22.25	84
+Wessington Springs		US	1244	44.08	-98.57	53
+Wölflinswil	Woelflinswil	CH	2509	47.46	8.00	204
+White Sulphur Springs		US	1505	46.55	-110.90	156
+Wartburg		US	435	36.10	-84.60	16
+Wilków		PL	1436	51.10	17.66	84
+Wala		NC	3064	-19.71	163.65	265
+Weißenkirchen in der Wachau	Weissenkirchen in der Wachau	AT	2045	48.40	15.47	85
+Wotje		MH	3424	9.45	170.24	305
+Wielkie Oczy		PL	1158	50.02	23.16	84
+Woodstock		US	2153	43.62	-72.52	16
+Wiśniew		PL	177	52.07	22.29	84
+Warrenton		US	341	36.40	-78.16	16
+Wyśmierzyce		PL	177	51.62	20.81	84
+Weston		GB	30	53.07	-2.40	15
+West Union		US	2067	39.30	-80.78	16
+Wilczyce		PL	1178	50.75	21.66	84
+Wiesfleck		AT	2812	47.38	16.15	85
+Wullersdorf		AT	2045	48.63	16.10	85
+Wolfsberg		AT	1588	46.84	14.84	85
+Walpersbach		AT	2045	47.72	16.23	85
+Wörschach	Woerschach	AT	864	47.55	14.15	85
+Wedowee		US	1100	33.31	-85.48	53
+Wundschuh		AT	864	46.93	15.45	85
+Wąpielsk		PL	813	53.14	19.28	84
+Weyregg		AT	1103	47.90	13.57	85
+Wattenberg		AT	1407	47.28	11.60	85
+Würmla	Wuermla	AT	2045	48.25	15.86	85
+Wormeldange		LU	3054	49.61	6.41	271
+Weinburg		AT	2045	48.11	15.53	85
+Weibern		AT	1103	48.18	13.70	85
+Westmoreland		US	711	39.39	-96.41	53
+Wetwang		GB	30	54.02	-0.58	15
+Wallace		US	1029	47.47	-115.93	38
+Wigmore		GB	30	52.31	-2.86	15
+Waldzell		AT	1103	48.14	13.43	85
+Willington		GB	30	52.13	-0.37	15
+Winton		US	341	36.40	-76.93	16
+Weng im Innkreis		AT	1103	48.24	13.18	85
+Wolanów		PL	177	51.38	20.98	84
+Wojaszówka		PL	1158	49.78	21.67	84
+Wick		GB	744	51.44	-3.55	15
+Winklern		AT	1588	46.87	12.87	85
+Warnice		PL	712	53.25	14.99	84
+Werfenweng		AT	1298	47.46	13.26	85
+Weiswampach		LU	3351	50.14	6.08	271
+Wartkowice		PL	470	51.98	19.00	84
+Wieniawa		PL	177	51.36	20.79	84
+Wickliffe		US	482	36.96	-89.09	53
+Willendorf am Steinfelde		AT	2045	47.79	16.06	85
+Wiślica		PL	1178	50.35	20.67	84
+Windhaag bei Perg		AT	1103	48.29	14.68	85
+Wibaux		US	1505	46.99	-104.19	156
+Woonsocket		US	1244	44.05	-98.28	53
+Wietrzychowice		PL	379	50.19	20.77	84
+Westbury		GB	30	52.68	-2.95	15
+Weitersfeld		AT	2045	48.78	15.81	85
+Wodynie		PL	177	52.04	21.96	84
+Worton		GB	30	51.32	-2.04	15
+Wängle	Waengle	AT	1407	47.49	10.69	85
+Wolfsberg im Schwarzautal		AT	864	46.84	15.66	85
+Wolfpassing		AT	2045	48.08	15.06	85
+Wernberg		AT	1588	46.62	13.93	85
+Wysokie		PL	801	50.91	22.67	84
+Warth		AT	2045	47.65	16.12	85
+Wernstein am Inn		AT	1103	48.51	13.46	85
+Wettmannstätten	Wettmannstaetten	AT	864	46.83	15.39	85
+Walden		US	419	40.73	-106.28	156
+Wang		AT	2045	48.05	15.03	85
+Westcliffe		US	419	38.13	-105.47	156
+White River		US	1244	43.57	-100.75	53
+Winnica		PL	177	52.64	20.94	84
+Worlaby		GB	30	53.61	-0.47	15
+Wampsville		US	31	43.08	-75.71	16
+Wartmannstetten		AT	2045	47.69	16.08	85
+Wörterberg	Woerterberg	AT	2812	47.22	16.10	85
+Wellow		GB	30	51.32	-2.37	15
+Windhaag bei Freistadt		AT	1103	48.59	14.56	85
+Weitensfeld		AT	1588	46.85	14.19	85
+Wald am Schoberpaß	Wald am Schoberpass	AT	864	47.45	14.68	85
+Weiler-la-Tour		LU	1751	49.54	6.20	271
+Waldkirchen an der Thaya		AT	2045	48.93	15.35	85
+Wootton		GB	30	53.63	-0.35	15
+Wiśniewo		PL	177	53.06	20.35	84
+Wansford		GB	30	52.58	-0.42	15
+Waśniów		PL	1178	50.90	21.22	84
+Wielka Nieszawka		PL	813	53.00	18.51	84
+Wildalpen		AT	864	47.65	14.98	85
+Wendling		AT	1103	48.23	13.67	85
+Waldbredimus		LU	3048	49.56	6.29	271
+Waldbillig		LU	3074	49.80	6.28	271
+Weiten		AT	2045	48.29	15.27	85
+Waldenstein		AT	2045	48.73	15.01	85
+Waidmannsfeld		AT	2045	47.87	15.98	85
+Wierzbinek		PL	551	52.44	18.51	84
+Wald im Pinzgau		AT	1298	47.25	12.23	85
+Wagrain		AT	1298	47.34	13.30	85
+Wamba		ES	867	41.68	-4.92	42
+Waldegg		AT	2045	47.87	16.05	85
+Woolley		GB	30	53.61	-1.51	15
+Weitersfelden		AT	1103	48.48	14.73	85
+Wies		AT	864	46.72	15.27	85
+Wörth an der Lafnitz	Woerth an der Lafnitz	AT	864	47.21	16.08	85
+Wierzbno		PL	177	52.31	21.86	84
+Wentworth		GB	30	53.48	-1.42	15
+White Waltham		GB	30	51.49	-0.77	15
+Weingraben		AT	2812	47.51	16.36	85
+Wróblew		PL	470	51.61	18.61	84
+Wold Newton		GB	30	54.14	-0.40	15
+Wieczfnia Kościelna		PL	177	53.20	20.48	84
+West Ilsley		GB	30	51.54	-1.32	15
+Weinburg am Saßbach	Weinburg am Sassbach	AT	864	46.75	15.72	85
+Wojciechowice		PL	1178	50.84	21.59	84
+Windigsteig		AT	2045	48.77	15.28	85
+Winklern bei Oberwölz	Winklern bei Oberwoelz	AT	864	47.20	14.23	85
+Woodborough		GB	30	51.34	-1.84	15
+Whittingham		GB	30	55.40	-1.89	15
+Wilwerwiltz		LU	3072	49.99	6.00	271
+Wodzierady		PL	470	51.72	19.15	84
+Weinzierl am Walde		AT	2045	48.43	15.43	85
+Wahl		LU	3385	49.84	5.91	271
+Wincrange		LU	3351	50.05	5.92	271
+Wilków		PL	801	51.26	21.88	84
+Waldhausen		AT	2045	48.52	15.26	85
+Weilbach		AT	1103	48.28	13.37	85
+Winnett		US	1505	47.00	-108.35	156
+Warth		AT	2013	47.25	10.18	85
+Waldkirchen am Wesen		AT	1103	48.44	13.82	85
+Wippenham		AT	1103	48.22	13.38	85
+Wotho		MH	3560	10.17	166.01	305
+Wernersdorf		AT	864	46.72	15.21	85
+Waitangi		NZ	3562	-43.95	-176.56	354
+Walthall		US	1315	33.61	-89.28	53
+Washington		US	636	38.71	-78.16	16
+Winseler		LU	3072	49.97	5.89	271
+Warm Springs		US	636	38.05	-79.79	16
+West Island		CC	38	-12.16	96.82	388
+Weichselbaum		AT	2812	46.94	16.19	85
+Weiden bei Rechnitz		AT	2812	47.30	16.35	85
+Wudmath		AT	1588	46.60	13.98	85
+Weißenkirchen im Attergau	Weissenkirchen im Attergau	AT	1103	47.95	13.42	85
+Wagnergraben		AT	1298	48.02	13.02	85
+Wulêswālī Bihsūd		AF	2939	34.34	67.91	33
+Wāshēr		AF	2133	32.25	63.86	33
+Wulêswālī Sayyid Karam		AF	1567	33.69	69.37	33
+Wuluswālī ‘Alīngār	Wuluswali 'Alingar	AF	2618	34.84	70.36	33
+Wuṯahpūr		AF	2069	34.92	71.10	33
+West End Village		AI	3582	18.17	-63.15	370
+Wildschönau	Wildschoenau	AT	1407	47.41	12.04	85
+Wasserburg		AT	1103	48.27	14.56	85
+Welchman Hall		BB	3591	13.19	-59.58	263
+Wettswil		CH	686	47.34	8.48	204
+Walliswil bei Niederbipp		CH	1469	47.24	7.69	204
+Wuqia		CN	74	39.72	75.26	36
+Wangda		CN	359	29.67	97.84	0
+Wushi		CN	74	41.21	79.23	36
+Wenchang		CN	2	31.64	105.16	0
+Wufeng		CN	48	27.43	104.87	0
+Weifen		CN	55	38.48	111.17	0
+Wuyun		CN	16	28.65	120.07	0
+Wuyuan		CN	16	30.52	120.95	0
+Wuyuan		CN	126	29.25	117.85	0
+Wuyi		CN	49	37.80	115.89	0
+Wuyang		CN	44	33.44	113.61	0
+Wujin		CN	2	30.41	103.81	0
+Wuxuan		CN	47	23.60	109.66	0
+Wuqi		CN	12	36.93	108.17	0
+Wuming		CN	47	23.16	108.27	0
+Wujiashan		CN	10	30.62	114.13	0
+Wuji		CN	49	38.18	114.97	0
+Wuhe Chengguanzhen		CN	25	33.14	117.87	0
+Wugang		CN	44	33.30	113.52	0
+Wufeng		CN	10	30.20	110.69	0
+Wucheng		CN	25	31.28	117.90	0
+Wu’an	Wu'an	CN	49	36.70	114.19	0
+Wenquan		CN	44	34.94	113.07	0
+Wenquan		CN	10	30.85	115.70	0
+Wenping		CN	48	27.19	103.53	0
+Wenlin		CN	2	30.00	104.14	0
+Wenfeng		CN	126	27.20	115.12	0
+Wen’an	Wen'an	CN	49	38.87	116.46	0
+Weizhou		CN	2	31.49	103.58	0
+Weiyuan		CN	119	36.85	101.99	0
+Weiyuan		CN	48	23.47	100.68	0
+Wei Xian		CN	49	36.36	114.93	0
+Weitang		CN	16	30.85	120.91	0
+Weishui		CN	49	38.03	114.14	0
+Weishi		CN	44	34.41	114.18	0
+Weishan		CN	48	25.23	100.31	0
+Wanzhi		CN	25	31.15	118.57	0
+Wanshan		CN	66	27.52	109.21	0
+Wangdu		CN	49	38.70	115.15	0
+Wuxue Shi		CN	10	29.92	115.41	0
+Wuping		CN	65	25.10	116.10	0
+Wenlan		CN	48	23.36	103.44	0
+Wenquan		CN	47	22.33	110.26	0
+Wuling		CN	55	39.47	114.15	0
+Weihui		CN	44	35.41	114.06	0
+Wuqiang		CN	49	38.03	115.96	0
+Wucheng		CN	27	37.21	116.09	0
+Wulan		CN	71	36.57	104.68	0
+Wenbi		CN	55	39.39	111.19	0
+Wu’an	Wu'an	CN	65	24.60	117.75	0
+Wumahe		CN	22	47.72	128.79	0
+Wudalianchi		CN	22	48.51	126.20	0
+Weichang		CN	49	41.95	117.76	0
+Weicheng		CN	12	34.33	108.72	0
+Weiyang		CN	12	34.30	108.94	0
+Wuhu		CN	25	31.15	118.56	0
+Wenhe		CN	28	32.40	119.43	0
+Wulaocun		CN	28	32.03	118.80	0
+Wanghailou		CN	9	39.16	117.20	0
+Wuma		CN	16	28.02	120.67	0
+Wenhua		CN	27	37.39	121.59	0
+Wangyue		CN	91	28.24	112.92	0
+Wuzhi		CN	47	24.32	111.23	0
+Wanxiu		CN	47	23.48	111.31	0
+Wusitang Boyi		CN	74	39.47	75.98	36
+Wenfeng		CN	44	36.09	114.36	0
+Wulipai		CN	91	29.37	113.12	0
+Weibin		CN	44	35.30	113.85	0
+Weidong		CN	44	33.74	113.33	0
+Wolong		CN	44	33.01	112.51	0
+Wancheng		CN	44	33.00	112.55	0
+Weidu		CN	44	34.04	113.82	0
+Wilfrido Loor Moreira		EC	827	-0.35	-79.66	49
+Wortley		GB	30	53.48	-1.53	15
+Woolwich		GB	30	51.49	0.06	15
+Woodley		GB	30	51.45	-0.88	15
+Woodford		GB	30	51.12	-1.83	15
+Wold Newton		GB	30	53.45	-0.13	15
+Withington		GB	30	52.72	-2.60	15
+Withington		GB	30	52.10	-2.63	15
+Wiston		GB	744	51.83	-4.87	15
+Winterbourne Stoke		GB	30	51.17	-1.90	15
+Winston		GB	30	54.55	-1.79	15
+Winnersh		GB	30	51.43	-0.88	15
+Wingfield		GB	30	51.31	-2.26	15
+Wing		GB	30	52.62	-0.68	15
+Wilsford		GB	30	51.30	-1.85	15
+Willerby		GB	30	53.76	-0.44	15
+Wilden		GB	30	52.18	-0.40	15
+Wigginton		GB	30	54.02	-1.08	15
+Whitton		GB	30	53.70	-0.63	15
+Whitton		GB	744	52.30	-3.07	15
+Whitford		GB	744	53.28	-3.28	15
+Whitchurch		GB	30	51.85	-2.65	15
+Whitchurch		GB	30	51.41	-2.56	15
+Whiston		GB	30	53.41	-1.32	15
+Weston Underwood		GB	30	52.15	-0.74	15
+Werrington		GB	30	50.67	-4.37	15
+Wendron		GB	30	50.13	-5.25	15
+Welton		GB	30	53.73	-0.55	15
+Wellington		GB	30	52.13	-2.74	15
+Welford		GB	30	51.46	-1.41	15
+Waverton		GB	30	53.17	-2.80	15
+Wavendon		GB	30	52.03	-0.67	15
+Warrington		GB	30	52.18	-0.69	15
+Warfield		GB	30	51.44	-0.73	15
+Warden		GB	30	54.98	-2.13	15
+Wandsworth		GB	30	51.46	-0.21	15
+Walworth		GB	30	54.57	-1.65	15
+Wall		GB	30	55.00	-2.13	15
+Walford		GB	30	51.88	-2.60	15
+Wacton		GB	30	52.22	-2.57	15
+Walton		GB	30	53.93	-1.33	15
+Winterbourne		GB	30	51.52	-2.50	15
+Walton		GB	30	53.65	-1.47	15
+Wassa-Akropong		GH	724	5.79	-2.08	56
+Wuluhan		ID	94	-8.34	113.55	17
+Wotu		ID	218	-2.59	120.80	99
+Wori		ID	626	1.60	124.85	99
+Wonorejo		ID	218	-2.49	120.81	99
+Wonogiri		ID	178	-7.81	110.92	17
+Wolowaru		ID	611	-8.78	121.89	99
+Wlingi		ID	94	-8.08	112.33	17
+Witihama		ID	611	-8.30	123.26	99
+Werinama		ID	783	-3.50	130.11	205
+Windesi		ID	1408	-2.43	134.22	205
+Wedarijaksa		ID	178	-6.68	111.07	17
+Weda		ID	1111	0.33	127.87	205
+Wates		ID	736	-7.86	110.16	17
+Watansoppeng		ID	218	-4.35	119.88	99
+Waru		ID	94	-6.94	113.55	17
+Waren		ID	690	-2.26	136.33	205
+Wardo		ID	690	-1.06	135.84	205
+Wanurian		ID	1084	-1.25	131.57	205
+Wanci		ID	771	-5.33	123.54	99
+Wanareja		ID	178	-7.33	108.69	17
+Wajak		ID	94	-8.10	112.73	17
+Waiwerang		ID	611	-8.39	123.16	99
+Waigete		ID	611	-8.61	122.42	99
+Waipukang		ID	611	-8.32	123.46	99
+Waimangura		ID	611	-9.51	119.24	99
+Waikabubak		ID	611	-9.65	119.39	99
+Waigama		ID	1084	-1.84	129.83	205
+Wahai		ID	783	-2.80	129.54	205
+Walenrang		ID	218	-2.84	120.12	99
+Waris		ID	690	-3.12	140.88	205
+Watulumbung		ID	178	-7.01	111.51	17
+Wonotirto		ID	94	-8.22	112.15	17
+Wolowona		ID	611	-8.83	121.68	99
+Welamosa		ID	611	-8.61	121.72	99
+Werang		ID	611	-8.65	120.01	99
+Waelengga		ID	611	-8.83	120.81	99
+Waipare		ID	611	-8.64	122.28	99
+Warungbanten		ID	158	-6.83	106.33	17
+Wates		ID	94	-8.25	112.38	17
+Woja		ID	646	-8.64	118.35	99
+Wairiang		ID	611	-8.19	123.82	99
+Watugolok		ID	611	-8.44	123.47	99
+Waiwadan		ID	611	-8.28	123.09	99
+Waiklibang		ID	611	-8.17	122.90	99
+Waghete		ID	1358	-4.04	136.27	205
+Warmare		ID	1408	-1.11	133.94	205
+Wurigelebur		ID	1857	-3.76	138.81	205
+Wasior		ID	1408	-2.64	134.49	205
+Waru		ID	360	-1.39	116.61	99
+Woha		ID	646	-8.62	118.65	99
+Waipia		ID	783	-3.19	128.90	205
+Wiralaga Mulya		ID	295	-3.84	105.49	17
+Weriagar		ID	1408	-2.27	132.89	205
+Wolgot		KR	262	37.72	126.55	11
+Werekela		ML	1124	14.33	-5.95	35
+Wushishi		NG	668	9.73	6.07	3
+Wase		NG	303	9.09	9.96	3
+Wannune		NG	722	7.56	8.89	3
+Wamako		NG	302	13.03	5.10	3
+Wara		NG	1547	10.23	4.62	3
+Warji		NG	432	11.18	9.75	3
+Wiwilí de Jinotega		NI	1982	13.61	-85.82	134
+Wyszki		PL	875	52.84	22.98	84
+Wādī Rāzān		SA	1048	17.47	42.84	31
+Wasā‘	Wasa'	SA	1048	17.48	42.90	31
+Wādī al ‘Uyūn	Wadi al `Uyun	SY	623	35.00	36.19	71
+Wiang Pa Pao		TH	1734	19.35	99.51	18
+Wiang Haeng		TH	1440	19.56	98.64	18
+Wiang Chai		TH	1734	19.88	99.93	18
+Wat Phleng		TH	1484	13.45	99.89	18
+Wang Wiset		TH	1849	7.74	99.40	18
+Wang Nuea		TH	1302	19.15	99.62	18
+Wang Chin		TH	2207	17.88	99.61	18
+Wang Chao		TH	2129	16.67	99.27	18
+Waeng		TH	2087	5.93	101.88	18
+Wihan Daeng		TH	1837	14.34	100.99	18
+Wiang Sa		TH	2435	18.60	100.74	18
+Watthana Nakhon		TH	2368	13.74	102.32	18
+Wat Sing		TH	2669	15.26	100.04	18
+Wat Bot		TH	1898	16.98	100.33	18
+Wan Yai		TH	2179	16.72	104.74	18
+Wanon Niwat		TH	1753	17.63	103.75	18
+Wang Thong		TH	1898	16.82	100.43	18
+Wang Sam Mo		TH	1416	16.95	103.44	18
+Wang Hin		TH	2126	14.95	104.23	18
+Wang Chan		TH	1554	12.94	101.52	18
+Waeng Yai		TH	1520	15.96	102.55	18
+Waeng Noi		TH	1520	15.80	102.42	18
+Wang Pong		TH	2035	16.34	100.79	18
+Wang Muang		TH	1837	14.84	101.13	18
+Wiang Chiang Rung		TH	1734	20.01	100.06	18
+Wiang Kaen		TH	1734	20.11	100.51	18
+Wiang Nong Long		TH	2147	18.42	98.75	18
+Wachira Barami		TH	2251	16.52	100.14	18
+Wang Nam Khiao		TH	1445	14.42	101.86	18
+Wang Sombun		TH	2368	13.36	102.19	18
+Wang Yang		TH	2277	17.06	104.45	18
+Wiang Kao		TH	1520	16.68	102.29	18
+West Caldwell		US	905	40.85	-74.30	16
+Washington Street Courthouse Annex		US	1100	34.80	-86.97	53
+Waḑarah		YE	2141	15.71	43.48	77
+Washḩah		YE	2141	16.31	43.41	77
+Wa‘lān	Wa`lan	YE	1822	15.07	44.28	77
+Wartburg		ZA	86	-29.43	30.58	14
+Westville		ZA	300	-33.83	25.49	14

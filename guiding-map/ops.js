@@ -1808,6 +1808,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return { at: Date.now(), left: left };
   };
   window.gmPresence = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} location.href = "presence.html"; };
+  window.gmGlobe = function () { location.href = "wall/index.html"; };   // the public earth: nothing of the person is on it (threat model living-globe)
   window.gmFaceRoom = function () { try { localStorage.setItem("sx-presence-gate", JSON.stringify(window.gmPresenceGate())); } catch (e) {} location.href = "presence.html#room"; };   // no lock on this one: a hard meeting does not wait
   function stackHTML() {
     var h = '<div class="section active">';
@@ -22298,6 +22299,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       act("Follow a workout", "A guided strength workout, from two minutes", "gmCoach", "exercise move gym fitness train training strength push-ups squats plank band vyayam");
       act("My words", "Your dictionary and short forms", "gmWordsOpen", "dictionary personal user custom words spelling names shortcut abbreviation text replacement autocorrect short form");
       act("Presence", "How you look, speak, write and carry yourself: two minutes a day", "gmPresence", "personality development grooming etiquette manners speaking voice posture walk communication presentation interview skin glow face dress clothes confidence table dining diplomatic listening soft skills");
+      act("The living globe", "The earth as it is this minute, on this screen or your TV", "gmGlobe", "earth globe world map satellite space station iss earthquake tv television samsung wand village fly google earth nasa clouds night lights 3d");
       act("Face the room", "A hard meeting before the real one: three people of light ask, you answer aloud", "gmFaceRoom", "board meeting breach interview practice rehearse rehearsal public speaking fear presentation panel questions ciso crisis hologram vr ar xr 3d immersive");
       act("Incident clock", "A cyber incident at work: who must be told, and by when", "gmClockPage", "incident breach hacked ransomware cert-in rbi sebi irdai dpdp daksh regulator report deadline six hours notify attack");
       act("Scan papers", "The camera finds the page and makes a PDF", "gmScanPage", "scan scanner camera document photo page adobe camscanner lens receipt bill certificate pdf");

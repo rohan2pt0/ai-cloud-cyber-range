@@ -1,5 +1,5 @@
 {
- "about": "The SecuRAX design standard as data (doc 100): the premium language every page shares (since the owner's yes, 2026-11-10) and the rules a test checks. Change a value here; governance/design.py carries it to every generated page, and governance/tests/test_design_standard.py fails until hand-written pages agree.",
+ "about": "The SecuRAX design standard as data (doc 100): the premium language every page shares (since the owner's yes, 2026-11-10) and the rules a test checks. Change a value here; governance/design.py carries it to every generated page, and governance/tests/test_design_standard.py fails until hand-written pages agree. Living parts (scenes and engines to use again) stand in governance/studio-parts.json.",
  "premium": {
   "about": "The premium language (design-premium-language, 2026-11-09): obsidian and ivory, one gold accent used like leaf, a display serif with a calm sans. Every page uses it: generated pages through design.css() or design.premium_css(), hand-written pages by carrying the same values. Each colour pair is AA in both themes (test_design_standard.py measures them).",
   "tokens": {

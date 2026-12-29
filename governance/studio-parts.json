@@ -1,0 +1,128 @@
+{
+ "about": "The design studio's shelf of living parts (principle living-parts, owner 2026-12-29): scenes and engines good enough to be used again. Before you build something that moves, sounds or stands in a room, look here first. One source each; a page brings its own words and never keeps a copy. governance/tests/test_studio_parts.py fails a 3D program that is not on this shelf, a part whose interface is gone, and a next use without a queue item.",
+ "parts": [
+  {
+   "id": "earth",
+   "name": "The living earth",
+   "gives": "day and night, real clouds, town lights, rings for events, the space station, a flight to any place",
+   "source": [
+    "tools/globe/globe.js",
+    "tools/globe/ground.js",
+    "guiding-map/wall/core.js"
+   ],
+   "file": "guiding-map/wall/globe.js",
+   "use": "const g = await open(canvas, {base: 'wall/', pictures, heights}) (without the last two it is the whole earth only); g.go(lat, lon); g.quakes([{lat, lon, mag}]); each frame g.draw(ms)",
+   "needs": [
+    "export async function open",
+    "go(lat, lon",
+    "quakes(list)",
+    "draw(ms)"
+   ],
+   "used_by": [
+    "guiding-map/wall/wall.js"
+   ],
+   "next": [
+    "Where your machines stand, on the Command Center",
+    "A dispersed crisis in the cyber range: which site is hit"
+   ],
+   "queue": "parts-second-use",
+   "licence": "MIT (three.js, satellite.js) and our own; the pictures' makers are named on the screen",
+   "threat_model": "living-globe"
+  },
+  {
+   "id": "people-of-light",
+   "name": "People of light round a table",
+   "gives": "three people who look, speak, nod, break in; on a screen or at your own table",
+   "source": [
+    "tools/figures/room3d.js"
+   ],
+   "file": "guiding-map/moves/3d/room.js",
+   "use": "const r = SXRoom(canvas, tier); await r.load('moves/3d/person.glb'); r.talk(i); r.listen(true); r.level(v); each frame r.draw(seconds)",
+   "needs": [
+    "window.SXRoom",
+    "talk(i)",
+    "listen(on)",
+    "level(x)",
+    "draw(t)"
+   ],
+   "used_by": [
+    "guiding-map/presence/room.js"
+   ],
+   "next": [
+    "A job interview from the person's own resume"
+   ],
+   "queue": "face-the-room-next",
+   "licence": "MIT (three.js); the body is CC0 (MakeHuman)",
+   "threat_model": "presence"
+  },
+  {
+   "id": "athlete",
+   "name": "The athlete",
+   "gives": "a natural person who moves, with true muscles, on a screen or in your room",
+   "source": [
+    "tools/figures/view3d.js"
+   ],
+   "file": "guiding-map/moves/3d/view.js",
+   "use": "const s = await SXImmersive.stage(canvas, tier)",
+   "needs": [
+    "window.SXView3D"
+   ],
+   "used_by": [
+    "guiding-map/shared/immersive.js"
+   ],
+   "next": [
+    "The same body on a headset"
+   ],
+   "queue": "xr-workout-scene",
+   "licence": "MIT (three.js); figures as listed in governance/immersive.json",
+   "threat_model": null
+  },
+  {
+   "id": "wand",
+   "name": "A phone as the wand for a big screen",
+   "gives": "a code on the screen, a known phone opens it, anyone in the room then steers with plain moves",
+   "source": [
+    "apps/front-door/doorsvc/wall.py",
+    "guiding-map/wall/controls.js",
+    "guiding-map/wall/wand.js"
+   ],
+   "file": "apps/front-door/doorsvc/wall.py",
+   "use": "POST /wall/link/new, /hear and /say; a new move is added to move() in wall.py, with its limits, and to the threat model first",
+   "needs": [
+    "def move(",
+    "class Rooms",
+    "def put_on("
+   ],
+   "used_by": [
+    "guiding-map/wall/wall.js"
+   ],
+   "next": [
+    "Pause and skip in the Theatre on the TV"
+   ],
+   "queue": "parts-second-use",
+   "licence": "our own",
+   "threat_model": "living-globe"
+  },
+  {
+   "id": "world",
+   "name": "Things from nature",
+   "gives": "the moon, gold bars, water in glass, tree rings, the cloth flag, each with one meaning",
+   "source": [
+    "guiding-map/shared/world.js"
+   ],
+   "file": "guiding-map/shared/world.js",
+   "use": "SXWorld, one per card, for the meaning in its CATALOG only",
+   "needs": [
+    "SXWorld",
+    "CATALOG"
+   ],
+   "used_by": [
+    "guiding-map/ops.js"
+   ],
+   "next": [],
+   "queue": null,
+   "licence": "our own",
+   "threat_model": null
+  }
+ ]
+}

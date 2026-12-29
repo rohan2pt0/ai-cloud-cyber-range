@@ -1,0 +1,5397 @@
+Delhi		IN	18	28.65	77.23	6
+Dhaka		BD	20	23.71	90.41	10
+Dongguan		CN	4	23.02	113.75	0
+Dalian		CN	29	38.91	121.60	0
+Dar es Salaam		TZ	53	-6.82	39.27	29
+Dubai		AE	79	25.08	55.31	39
+Durban		ZA	86	-29.86	31.03	14
+Datong		CN	55	40.09	113.29	0
+Dakar		SN	114	14.69	-17.44	54
+Daegu		KR	124	35.87	128.60	11
+Depok		ID	113	-6.40	106.82	17
+Davao		PH	164	7.07	125.61	44
+Diyarbakır	Diyarbakir	TR	165	37.91	40.22	2
+Daqing		CN	22	46.58	125.00	0
+Dazhou		CN	2	31.21	107.46	0
+Damascus		SY	198	33.51	36.29	71
+Daejeon		KR	225	36.35	127.38	11
+Douala		CM	237	4.05	9.70	105
+Dallas		US	130	32.78	-96.81	53
+Da Nang		VN	247	16.07	108.22	4
+Dammam		SA	256	26.43	50.10	31
+Dombivali		IN	13	19.22	73.08	6
+Dhanbad		IN	236	23.80	86.43	6
+Dublin		IE	313	53.33	-6.25	130
+Dongying		CN	27	37.46	118.49	0
+Dnipro		UA	324	48.47	35.04	46
+Donetsk		UA	348	48.02	37.80	46
+Daye		CN	10	30.08	114.95	0
+Duque de Caxias		BR	43	-22.79	-43.31	7
+Dandong		CN	29	40.13	124.39	0
+Dodoma		TZ	402	-6.17	35.74	29
+Dera Ismail Khan		PK	61	31.83	70.90	5
+Deyang		CN	2	31.13	104.38	0
+Denver		US	419	39.74	-104.98	156
+Dezhou		CN	27	37.45	116.37	0
+Dushanbe		TJ	441	38.54	68.78	160
+Denpasar		ID	443	-8.65	115.22	99
+Dongcun		CN	27	36.78	121.16	0
+Detroit		US	467	42.33	-83.05	168
+Djibouti		DJ	480	11.59	43.15	173
+Düsseldorf	Duesseldorf	DE	312	51.22	6.78	41
+Dortmund		DE	312	51.51	7.47	41
+Dongsheng		CN	84	39.82	109.98	0
+Dresden		DE	522	51.05	13.74	41
+Dehradun		IN	563	30.32	78.03	6
+Daxing’anling	Daxing'anling	CN	22	52.33	124.71	0
+Durgapur		IN	64	23.52	87.31	6
+Duisburg		DE	312	51.43	6.77	41
+Dera Ghazi Khan		PK	11	30.05	70.64	5
+Dĩ An		VN	8	10.91	106.77	4
+Dasmariñas		PH	339	14.33	120.94	44
+Davangere		IN	33	14.47	75.93	6
+Daloa		CI	674	6.88	-6.45	25
+Dingxi		CN	71	35.57	104.62	0
+Diadema		BR	14	-23.69	-46.62	7
+Delmas		HT	261	18.54	-72.30	114
+Dhule		IN	13	20.90	74.78	6
+Dachang		CN	0	31.31	121.42	0
+Dumai		ID	246	1.67	101.44	17
+Doha		QA	790	25.29	51.53	216
+Dire Dawa		ET	791	9.59	41.87	37
+Dihok		IQ	793	36.87	42.99	23
+Damanhur		EG	837	31.03	30.47	13
+Denizli		TR	849	37.77	29.09	2
+Damietta		EG	858	31.42	31.81	13
+Darbhanga		IN	182	26.15	85.90	6
+Dindigul		IN	63	10.37	77.98	6
+Dewas		IN	147	22.97	76.06	6
+Dengzhou		CN	44	32.68	112.09	0
+Deir ez-Zor		SY	934	35.34	40.14	71
+Derby		GB	30	52.92	-1.48	15
+Dessie		ET	619	11.13	39.63	37
+Durg		IN	310	21.19	81.28	6
+Djelfa		DZ	951	34.67	3.26	60
+Donghai		CN	4	22.95	115.64	0
+Dezful		IR	372	32.38	48.41	24
+Dourados		BR	345	-22.22	-54.81	138
+Dongtai		CN	28	32.85	120.31	0
+Ðà Lạt	Da Lat	VN	970	11.95	108.44	4
+Durham		US	341	35.99	-78.90	16
+Dali		CN	48	25.58	100.21	0
+Digri		PK	17	25.16	69.11	5
+Danlí		HN	1036	14.03	-86.58	143
+Dzerzhinsk		RU	254	56.24	43.46	9
+Divinópolis		BR	109	-20.14	-44.89	7
+Dehiwala-Mount Lavinia		LK	465	6.84	79.87	167
+Des Moines		US	1105	41.60	-93.61	53
+Daliang		CN	4	22.84	113.25	0
+Dosquebradas		CO	617	4.84	-75.67	21
+Dinajpur		BD	307	25.63	88.64	10
+Dhangaḍhi̇̄		NP	1127	28.70	80.59	102
+Deoghar		IN	236	24.49	86.70	6
+Debrecen		HU	1140	47.53	21.62	83
+Daşoguz		TM	1145	41.84	59.97	129
+Dadu		PK	17	26.73	67.78	5
+Dajal		PK	11	29.56	70.38	5
+Dudley		GB	30	52.50	-2.08	15
+Duyun		CN	66	26.27	107.52	0
+Durrës		AL	1166	41.32	19.45	202
+Dhirkot			420	34.04	73.58	5
+Düzce	Duezce	TR	1174	40.84	31.16	2
+Danshui		TW	75	25.17	121.44	19
+Dixinn		GN	157	9.55	-13.67	78
+Dunhuang		CN	71	40.17	94.68	0
+Dinapur Nizamat		IN	182	25.64	85.05	6
+Dubréka		GN	1172	9.79	-13.52	78
+Dessalines		HT	948	19.26	-72.52	114
+Dundo		AO	999	-7.37	20.82	51
+Daule		EC	108	-1.86	-79.98	49
+Dharān		NP	1008	26.81	87.28	102
+Dongling		CN	29	41.81	123.58	0
+Dagupan		PH	1246	16.04	120.33	44
+Deoli		IN	18	28.50	77.23	6
+Darmstadt		DE	462	49.87	8.65	41
+Dar Bouazza		MA	81	33.52	-7.82	40
+Ðông Hà	Dong Ha	VN	1265	16.82	107.10	18
+Delegación Cuajimalpa de Morelos		MX	15	19.37	-99.29	8
+Dhamār		YE	1287	14.54	44.41	77
+Dijon		FR	1289	47.31	5.01	69
+Dīla		ET	1131	6.42	38.32	37
+Diourbel		SN	288	14.65	-16.24	54
+Dalūpura		IN	18	28.61	77.32	6
+Dinapore		IN	182	25.64	85.05	6
+Dingzhou		CN	49	38.51	114.99	0
+Dili		TL	1329	-8.56	125.57	248
+Disūq		EG	1169	31.13	30.65	13
+Dunhua		CN	50	43.37	128.23	0
+Dundee		GB	481	56.47	-2.97	15
+Debre Birhan		ET	619	9.68	39.53	37
+Dibrugarh		IN	329	27.48	94.91	6
+Debre Mark’os	Debre Mark'os	ET	619	10.35	37.73	37
+Darwin		AU	1379	-12.46	130.84	250
+Damoh		IN	147	23.83	79.44	6
+Dabou		CI	1386	5.33	-4.38	25
+Doilungdêqên		CN	359	29.66	90.99	0
+Dawei		MM	1237	14.08	98.19	32
+Divo		CI	918	5.84	-5.36	25
+Dimāpur		IN	1394	25.91	93.72	6
+Dayton		US	340	39.76	-84.19	16
+Dhaulpur		IN	93	26.69	77.88	6
+Dunedin		NZ	1406	-45.87	170.50	91
+Dimitrovgrad		RU	479	54.21	49.62	172
+Dawukou		CN	40	39.04	106.40	0
+Denton		US	130	33.21	-97.13	53
+Dongyang		CN	16	29.27	120.23	0
+Din Daeng		TH	57	13.79	100.57	18
+Dongxing		CN	47	21.55	107.97	0
+Deoria		IN	101	26.50	83.78	6
+Daur		PK	17	26.46	68.32	5
+Daska		PK	11	32.32	74.35	5
+Danshui		CN	4	22.80	114.47	0
+Derince		TR	906	40.76	29.81	2
+Debre Tabor		ET	619	11.85	38.02	37
+Dokri		PK	17	27.37	68.10	5
+Dārjiling		IN	64	27.03	88.27	6
+Dos Hermanas		ES	438	37.28	-5.92	42
+Dam Dam		IN	64	22.63	88.42	6
+Dharmavaram		IN	176	14.41	77.72	6
+Dorūd		IR	816	33.49	49.06	24
+Dolisie		CG	1474	-4.20	12.67	73
+Daitō		JP	106	34.71	135.62	12
+Dordrecht		NL	358	51.81	4.67	142
+Dohad		IN	45	22.83	74.26	6
+Duekoué		CI	1015	6.74	-7.35	25
+Dąbrowa Górnicza		PL	892	50.33	19.20	84
+Dinaig		PH	249	7.17	124.21	44
+Dasha		CN	4	23.11	113.44	0
+Digos		PH	164	6.75	125.36	44
+Downey		US	78	33.94	-118.13	38
+Doncaster		GB	30	53.52	-1.13	15
+Dumaguete		PH	328	9.31	123.31	44
+Dūmā		SY	1532	33.57	36.40	71
+Deesa		IN	45	24.26	72.18	6
+Delhi Cantonment		IN	18	28.60	77.13	6
+Datun		CN	28	34.81	116.90	0
+Didao		CN	22	45.35	130.84	0
+Dehui		CN	50	44.54	125.69	0
+Dagenham		GB	30	51.55	0.17	15
+Douliu		TW	35	23.71	120.54	19
+Dusit		TH	57	13.78	100.52	18
+Dera Murad Jamali		PK	199	28.55	68.22	5
+Daly City		US	78	37.71	-122.46	38
+Dakhla		EH	38	23.68	-15.96	238
+Drammen		NO	1558	59.74	10.20	127
+Derbent		RU	500	42.07	48.29	9
+Daxing		CN	3	39.74	116.33	0
+Depok		ID	736	-7.76	110.43	17
+Davenport		US	1105	41.52	-90.58	53
+Darnah		LY	1576	32.77	22.64	109
+Dayrūţ		EG	556	27.56	30.81	13
+Dhamtari		IN	310	20.71	81.55	6
+Delta		CA	452	49.09	-123.05	164
+Dartmouth		CA	614	44.67	-63.58	196
+Daoukro		CI	920	7.06	-3.96	25
+Donghae City		KR	806	37.54	129.11	11
+Dikirnis		EG	484	31.09	31.59	13
+Davie		US	317	26.06	-80.23	16
+Datia		IN	147	25.67	78.46	6
+Dipalpur		PK	11	30.67	73.65	5
+Dschang		CM	740	5.44	10.05	105
+Dhahran		SA	256	26.29	50.11	31
+Dukuhturi		ID	178	-6.90	109.08	17
+Dar‘ā	Dar'a	SY	1600	32.62	36.10	71
+Dorchester		US	459	42.30	-71.07	16
+Deventer		NL	1316	52.26	6.16	142
+Dijkot		PK	11	31.22	73.00	5
+Dogonbadan		IR	1608	30.36	50.80	24
+Ducheng		CN	4	23.24	111.53	0
+Dearborn		US	467	42.32	-83.18	168
+Daanbantayan		PH	328	11.25	124.01	44
+Delft		NL	358	52.01	4.36	142
+Djougou		BJ	1622	9.71	1.67	161
+Dunhou		CN	126	27.05	114.90	0
+Daxi		TW	35	24.88	121.29	19
+Dhār		IN	147	22.59	75.30	6
+Daotian		CN	27	36.83	118.90	0
+Dipolog		PH	315	8.57	123.33	44
+Düren	Dueren	DE	312	50.80	6.49	41
+Dalai		CN	50	45.50	124.30	0
+Doddaballapura		IN	33	13.29	77.54	6
+Darlington		GB	30	54.52	-1.55	15
+Delmas		ZA	739	-26.15	28.68	14
+Duitama		CO	1241	5.82	-73.03	21
+Danjiangkou		CN	10	32.54	111.51	0
+Daisen		JP	854	39.44	140.49	12
+Duobao		CN	10	30.67	112.69	0
+Daharki		PK	17	28.05	69.70	5
+Dinga		PK	11	32.64	73.72	5
+Deltona		US	317	28.90	-81.26	16
+Deoband		IN	101	29.70	77.68	6
+Dapitan		PH	315	8.66	123.42	44
+Deqing		CN	16	30.54	119.96	0
+Dunkirk		FR	1019	51.03	2.38	69
+Duluth		US	689	46.78	-92.11	53
+Dausa		IN	93	26.89	76.34	6
+Dengzhou		CN	27	37.81	120.76	0
+Damansara Damai		MY	374	3.20	101.59	101
+Dien Bien Phu		VN	1686	21.39	103.02	18
+Danbury		US	1338	41.39	-73.45	16
+Dacheng		CN	96	19.51	109.39	0
+Dhoraji		IN	45	21.73	70.45	6
+Dundee		ZA	86	-28.17	30.23	14
+Dazhong		CN	28	33.20	120.46	0
+Dongxia		CN	27	36.75	118.58	0
+Degan		CN	1	29.28	106.23	0
+Darhan		MN	1694	49.49	105.92	146
+Derry		GB	780	55.00	-7.31	15
+David		PA	1703	8.43	-82.43	207
+Dali Old Town		CN	48	25.69	100.16	0
+Douar Hicher		TN	1707	36.83	10.09	158
+Dondo		MZ	436	-19.61	34.74	113
+Donghe		CN	2	32.23	106.30	0
+Doğubayazıt	Dogubayazit	TR	1459	39.55	44.08	2
+Diyarb Najm		EG	659	30.75	31.44	13
+Dholka		IN	45	22.73	72.44	6
+Dashiqiao		CN	29	40.64	122.50	0
+Dushan		CN	66	25.83	107.53	0
+Dorsten		DE	312	51.66	6.97	41
+Drobeta-Turnu Severin		RO	1727	44.63	22.65	81
+Deerfield Beach		US	317	26.32	-80.10	16
+Dosso		NE	1729	13.05	3.19	107
+Deurne		BE	555	51.22	4.47	131
+Danané		CI	1015	7.26	-8.15	25
+Denov		UZ	1208	38.27	67.90	178
+Daura		NG	1448	11.55	11.41	3
+Daet		PH	1191	14.11	122.96	44
+Daugavpils		LV	1738	55.88	26.53	155
+Donggongon		MY	585	5.91	116.10	193
+Damiao		CN	28	34.26	117.36	0
+Dhuliān		IN	64	24.68	87.95	6
+Dangkao		KH	197	11.51	104.89	90
+Delmenhorst		DE	572	53.05	8.63	41
+Doral		US	317	25.82	-80.36	16
+Dhrāngadhra		IN	45	22.99	71.47	6
+Dawbon		MM	1025	16.52	95.60	32
+Drohobych		UA	320	49.35	23.51	46
+Detmold		DE	312	51.94	8.87	41
+Don Carlos		PH	413	7.68	125.00	44
+Decatur		US	112	39.84	-88.95	53
+Dazaifu		JP	192	33.51	130.52	12
+Dongdu		CN	27	35.85	117.70	0
+Dongkan		CN	28	34.00	119.83	0
+Daytona Beach		US	317	29.21	-81.02	16
+Dharapuram		IN	63	10.74	77.53	6
+Dārayyā		SY	1532	33.46	36.23	71
+Delgado		SV	558	13.72	-89.17	188
+Dias d'Ávila		BR	110	-12.61	-38.30	52
+Don Torcuato		AR	506	-34.49	-58.63	47
+Doba		TD	1807	8.66	16.85	103
+Dialakorodji		ML	1417	12.70	-7.96	35
+Dādri		IN	101	28.55	77.55	6
+Danao		PH	328	10.52	124.03	44
+Dārāb		IR	257	28.75	54.54	24
+Dimbokro		CI	920	6.65	-4.71	25
+Duyên Hải		VN	1285	9.63	106.49	4
+Dougnane		SN	842	14.96	-16.87	54
+Dobrich		BG	1821	43.56	27.83	121
+Darya Khan		PK	11	31.78	71.10	5
+Dharmapuri		IN	63	12.13	78.16	6
+Dothan		US	1100	31.22	-85.39	53
+Dolgoprudnyy		RU	1017	55.95	37.50	9
+Dongfeng		CN	50	42.67	125.53	0
+Deva		RO	1825	45.88	22.90	81
+Dessau		DE	1011	51.84	12.25	41
+Dāmghān		IR	1264	36.17	54.34	24
+Davis		US	78	38.54	-121.74	38
+Dhenkānāl		IN	264	20.66	85.60	6
+Dolores Hidalgo		MX	195	21.16	-100.93	8
+Dinslaken		DE	312	51.56	6.74	41
+Duoba		CN	119	36.66	101.53	0
+Dambulla		LK	890	7.86	80.65	167
+Dinalupihan		PH	599	14.88	120.45	44
+Daxu		CN	28	34.28	117.55	0
+Delray Beach		US	317	26.46	-80.07	16
+Dale City		US	636	38.64	-77.31	16
+Duramē		ET	1187	7.23	37.88	37
+Dashitou		CN	50	43.31	128.51	0
+Dār Kulayb		BH	1513	26.07	50.50	241
+Dancheng		CN	44	33.64	115.18	0
+Dishnā		EG	622	26.12	32.47	13
+Dondo		AO	1278	-9.68	14.43	51
+Dondo		AO	1278	-9.05	15.32	51
+Dengbu		CN	126	28.21	116.82	0
+Dédougou		BF	1886	12.46	-3.46	57
+Dundalk		US	509	39.25	-76.52	16
+Dormagen		DE	312	51.10	6.83	41
+Dhubri		IN	329	26.02	89.99	6
+Dovzhansk		UA	708	48.08	39.65	46
+Drancy		FR	140	48.93	2.45	69
+Dêqên		CN	359	29.96	90.72	0
+Dom Eliseu		BR	213	-4.29	-47.51	96
+Dabwāli		IN	230	29.95	74.74	6
+Diphu		IN	329	25.84	93.43	6
+Darāw		EG	693	24.41	32.92	13
+Dmitrov		RU	1017	56.34	37.52	9
+Djibo		BF	1910	14.10	-1.63	57
+Dongning		CN	22	44.08	131.12	0
+Dashi		CN	1	30.09	106.22	0
+Dabra		IN	147	25.89	78.33	6
+Dembī Dolo		ET	630	8.53	34.80	37
+Dar Naim		MR	1912	18.11	-15.93	116
+Datong		CN	25	32.62	117.06	0
+Dewsbury		GB	30	53.69	-1.63	15
+Dayr Mawās		EG	902	27.64	30.85	13
+Dubna		RU	1017	56.74	37.19	9
+Dingjia		CN	1	29.41	106.14	0
+District of Taher		DZ	1411	36.77	5.90	60
+Douane		TN	1556	36.45	10.76	158
+Dazeshan		CN	27	36.99	119.92	0
+Dại Mỗ		VN	34	20.99	105.77	18
+Date		JP	761	37.82	140.50	12
+Den Helder		NL	412	52.96	4.76	142
+Dayr al Balaḩ		PS	692	31.42	34.35	206
+Drummondville		CA	172	45.88	-72.48	48
+Dhone		IN	176	15.40	77.87	6
+Dilling		SD	1669	12.05	29.65	76
+Dubuque		US	1105	42.50	-90.66	53
+Des Plaines		US	112	42.03	-87.88	53
+Dingtao		CN	27	35.07	115.57	0
+Dongxi		CN	1	28.76	106.66	0
+Dapaong		TG	1945	10.86	0.21	67
+Dublin		US	78	37.70	-121.94	38
+Dehdasht		IR	1608	30.79	50.57	24
+Diamond Bar		US	78	34.03	-117.81	38
+Daokou		CN	44	35.57	114.52	0
+Dörtyol	Doertyol	TR	706	36.84	36.23	2
+Dabhoi		IN	45	22.18	73.43	6
+Dongola		SD	1967	19.18	30.48	76
+Dearborn Heights		US	467	42.34	-83.27	168
+Dương Nội		VN	34	20.98	105.75	18
+Dangila		ET	619	11.27	36.83	37
+Dalianwan		CN	29	39.03	121.69	0
+Dibaya-Lubwe		CD	578	-4.16	19.86	1
+Decatur		US	1100	34.61	-86.98	53
+Dorbod		CN	22	46.86	124.44	0
+Djemmal		TN	1627	35.62	10.76	158
+Dhūri		IN	11	30.37	75.87	6
+Drean		DZ	1854	36.68	7.75	60
+Dunfermline		GB	481	56.07	-3.46	15
+Dompu		ID	646	-8.54	118.46	99
+Derbendîxan		IQ	355	35.11	45.69	23
+Dumyāţ al Jadīdah		EG	858	31.43	31.68	13
+Deglur		IN	13	18.55	77.58	6
+Durbanville		ZA	60	-33.83	18.65	14
+Dullewala		PK	11	31.83	71.44	5
+Diffa		NE	1995	13.32	12.61	107
+Deolāli		IN	13	19.94	73.83	6
+Domodedovo		RU	1017	55.44	37.75	9
+Dīdwāna		IN	93	27.40	74.58	6
+Dumraon		IN	182	25.55	84.15	6
+Delmiro Gouveia		BR	306	-9.39	-38.00	128
+Delano		US	78	35.77	-119.25	38
+Dianbu		CN	27	36.70	120.35	0
+Dabhel		IN	1599	20.41	72.88	6
+Daxing		CN	48	27.26	100.86	0
+Downtown DC		US	434	38.89	-77.02	16
+DeSoto		US	130	32.59	-96.86	53
+Daudnagar		IN	182	25.03	84.40	6
+Dandeli		IN	33	15.27	74.62	6
+Dornbirn		AT	2013	47.41	9.74	85
+Dapeng		CN	28	34.28	117.08	0
+Dobo		ID	783	-5.76	134.23	205
+Dunstable		GB	30	51.89	-0.52	15
+Dashahe		CN	28	34.54	116.62	0
+Duzhou		CN	1	29.88	107.08	0
+Devakottai		IN	63	9.95	78.82	6
+Dianzi		CN	27	36.90	119.87	0
+Dartford		GB	30	51.45	0.21	15
+Datong		CN	1	28.60	106.67	0
+Donetsk		RU	286	48.34	39.95	9
+Deçan		XK	1623	42.54	20.29	111
+Dāhānu		IN	13	19.97	72.71	6
+Déressia		TD	1705	9.76	16.27	103
+Dunaújváros		HU	1583	46.96	18.94	83
+Dogondoutchi		NE	1729	13.64	4.03	107
+Dhāmpur		IN	101	29.31	78.51	6
+Doetinchem		NL	1224	51.97	6.29	142
+Downers Grove		US	112	41.81	-88.01	53
+Daund		IN	13	18.47	74.58	6
+Dongcheng		CN	96	19.71	109.46	0
+Dyāne		IN	13	20.57	74.53	6
+Dehu Road		IN	13	18.68	73.73	6
+Dollard-Des Ormeaux		CA	172	45.49	-73.82	48
+Dunwoody		US	576	33.95	-84.33	16
+Da’an	Da'an	CN	1	29.38	106.01	0
+Dome		GH	154	5.65	-0.24	56
+Doropo		CI	1004	9.81	-3.35	25
+Dalu		CN	1	29.73	106.22	0
+Damxung		CN	359	30.48	91.11	0
+Durham		GB	30	54.78	-1.58	15
+Diamniadio		SN	114	14.72	-17.18	54
+Donggang		TW	35	22.47	120.45	19
+Dūngarpur		IN	93	23.84	73.71	6
+Diamantina		BR	109	-18.25	-43.60	7
+Dumka		IN	236	24.27	87.25	6
+Damoujia		CN	27	36.54	119.81	0
+Dülmen	Duelmen	DE	312	51.83	7.28	41
+Dębica		PL	1158	50.05	21.41	84
+Diaoyucheng		CN	1	30.00	106.27	0
+Degeh Bur		ET	600	8.22	43.56	37
+Dzerzhinsky		RU	1017	55.63	37.86	9
+Debark’	Debark'	ET	619	13.16	37.90	37
+Draper		US	1097	40.52	-111.86	156
+Dondaicha		IN	13	21.32	74.57	6
+Douai		FR	1019	50.37	3.08	69
+Dori		BF	1910	14.03	-0.03	57
+Dumfries		GB	481	55.07	-3.61	15
+Děčín		CZ	1648	50.78	14.21	118
+Douéra		DZ	125	36.67	2.94	60
+Dehlorān		IR	1370	32.69	47.27	24
+Damaturu		NG	1448	11.75	11.96	3
+Dracena		BR	14	-21.48	-51.53	7
+Dendermonde		BE	555	51.03	4.10	131
+Dohār		BD	20	23.59	90.14	10
+Dara		SN	1523	15.35	-15.48	54
+Dangjiang		CN	47	21.65	109.12	0
+Drachten		NL	1460	53.11	6.10	142
+Dhanpuri		IN	147	23.19	81.56	6
+Dublin		US	340	40.10	-83.11	16
+Devinuwara		LK	1037	5.93	80.59	167
+Diobahika		TZ	839	-3.34	31.52	29
+Dīg		IN	93	27.47	77.33	6
+Dededo Village		GU	2123	13.52	144.84	286
+Dois Vizinhos		BR	155	-25.73	-53.06	7
+Dráma		GR	1997	41.15	24.15	162
+Damyang		KR	919	35.32	126.98	11
+Dahuangshan		CN	28	34.29	117.34	0
+Digras		IN	13	20.10	77.72	6
+Dowleswaram		IN	176	16.95	81.78	6
+Dêrelûk Devera Nihêliya		IQ	793	37.06	43.65	23
+Danville		US	78	37.82	-122.00	38
+Dalli Rājhara		IN	310	20.59	81.08	6
+Daman		IN	1599	20.41	72.83	6
+Drogheda		IE	313	53.72	-6.35	130
+Dubbo		AU	51	-32.24	148.60	26
+Diégonéfla		CI	918	6.29	-5.57	25
+DeKalb		US	112	41.93	-88.75	53
+Dodola		ET	630	6.98	39.18	37
+Dundalk		IE	313	54.00	-6.42	130
+Diglipur		IN	1529	13.27	93.00	6
+Dunkwa		GH	1109	5.96	-1.78	56
+Dahegām		IN	45	23.17	72.82	6
+Daizhuang		CN	28	34.51	117.85	0
+Dīnhāta		IN	64	26.14	89.46	6
+Dunakeszi		HU	1800	47.64	19.14	83
+Durian Tunggal		MY	512	2.31	102.28	101
+Dar Chabanne		TN	1556	36.47	10.75	158
+Danville		US	636	36.59	-79.40	16
+Dhāka		IN	182	26.67	85.17	6
+Desio		IT	233	45.62	9.20	62
+Diamond Harbour		IN	64	22.19	88.19	6
+Denia		ES	376	38.84	0.11	42
+Dzhankoy		UA	800	45.71	34.39	185
+Diwek		ID	94	-7.58	112.23	17
+Dover		GB	30	51.13	1.31	15
+Dreieich		DE	462	50.02	8.70	41
+Dasht-e Qal‘ah	Dasht-e Qal'ah	AF	1880	37.15	69.44	33
+Dunyapur		PK	11	29.80	71.74	5
+Djugu		CD	705	1.92	30.50	63
+Dolo		ET	629	13.50	39.64	37
+Dogbo		BJ	2168	6.80	1.78	161
+Draa el Mizan		DZ	1561	36.54	3.83	60
+Dhupgāri		IN	64	26.59	89.01	6
+Dzerzhinskiy		RU	1017	55.63	37.84	9
+Dungu		CD	1828	-3.62	18.85	1
+Dharmanagar		IN	704	24.37	92.17	6
+Djenné		ML	1196	13.91	-4.55	35
+Durazno		UY	2186	-33.38	-56.52	112
+Dohazāri		BD	76	22.16	92.07	10
+Dongyang		CN	1	29.83	106.45	0
+Daxing		CN	1	29.56	106.16	0
+Dumila		TZ	615	-6.38	37.34	29
+Duncanville		US	130	32.65	-96.91	53
+Dachau		DE	211	48.26	11.43	41
+Djapadji		CI	721	5.29	-6.82	25
+Duaca		VE	259	10.29	-69.16	45
+Dakoro		NE	754	14.51	6.76	107
+Despatch		ZA	300	-33.80	25.46	14
+Dimona		IL	1047	31.07	35.03	135
+Dilbeek		BE	555	50.85	4.26	131
+Dover		US	1808	39.16	-75.52	16
+Doctor Juan Eulogio Estigarribia		PY	1985	-25.37	-55.70	98
+Dwārka		IN	45	22.24	68.97	6
+Draguignan		FR	356	43.54	6.46	69
+Daik-u		MM	1010	17.80	96.67	32
+Dalnegorsk		RU	494	44.56	135.62	176
+Dej		RO	894	47.15	23.87	81
+Dimitrovgrad		BG	1875	42.05	25.60	121
+Dār as Salām		EG	947	26.28	32.06	13
+Dhī as Sufāl		YE	397	13.83	44.11	77
+Delaware		US	340	40.30	-83.07	16
+Dukuria		BD	20	23.71	90.37	10
+Dibai		IN	101	28.21	78.26	6
+Damaia		PT	571	38.75	-9.21	190
+Dorcheh Pīāz		IR	202	32.62	51.56	24
+Dongargarh		IN	310	21.19	80.75	6
+Domaa-Ahenkro		GH	1613	7.27	-2.87	56
+Del Pilar		PH	599	15.04	120.70	44
+Dar el Beïda		DZ	125	36.71	3.21	60
+Dubno		UA	1014	50.41	25.76	46
+Don Benito		ES	1326	38.96	-5.86	42
+Douentza		ML	1196	15.01	-2.95	35
+Dom Pedrito		BR	215	-30.98	-54.67	7
+Dunhao		CN	1	31.33	108.36	0
+Debila		DZ	1195	33.52	6.95	60
+Dargaz		IR	131	37.44	59.11	24
+Dadamtu		CN	74	43.98	81.31	36
+Dashtobod		UZ	1218	40.13	68.49	74
+Daryāpur		IN	13	20.92	77.33	6
+Datteln		DE	312	51.66	7.35	41
+Dachang		CN	1	31.27	109.80	0
+Dunedin		US	317	28.02	-82.77	16
+Del Rio		US	130	29.36	-100.90	53
+Dubti		ET	2047	11.73	41.08	37
+Dhabad		SO	1482	6.43	46.46	55
+Dương Minh Châu		VN	1099	11.38	106.23	4
+Develi		TR	222	38.39	35.49	2
+Dieppe		FR	1198	49.92	1.08	69
+Det Udom		TH	1465	14.91	105.08	18
+Dúbravka		SK	669	48.19	17.04	199
+Domingos Martins		BR	566	-20.36	-40.66	7
+Dwarsloop		ZA	931	-24.79	31.10	14
+Dharangaon		IN	13	21.01	75.27	6
+Dinar		TR	989	38.06	30.17	2
+Dubrājpur		IN	64	23.79	87.38	6
+Diriamba		NI	2267	11.86	-86.24	134
+Denai Alam		MY	374	3.16	101.52	101
+Dragash		XK	1245	42.03	20.65	111
+Djamaa		DZ	2201	33.53	5.99	60
+Date		JP	153	42.47	140.87	12
+Dedza		MW	184	-14.38	34.33	125
+Dungun		MY	665	4.78	103.42	101
+Dupnitsa		BG	2098	42.26	23.12	121
+Dinskaya		RU	351	45.22	39.23	9
+Derry Village		US	1538	42.89	-71.31	16
+Douz		TN	2283	33.47	9.02	158
+Dana Point		US	78	33.47	-117.70	38
+Dzierżoniów		PL	442	50.73	16.65	84
+Dīvāndarreh		IR	776	35.91	47.02	24
+Dipayal		NP	1127	29.26	80.94	102
+Dakota Ridge		US	419	39.62	-105.14	156
+Dalton		US	576	34.77	-84.97	16
+Deer Park		US	130	29.71	-95.12	53
+Dharmābād		IN	13	18.89	77.85	6
+Dowlatābād		IR	202	32.80	51.70	24
+Dianra		CI	1563	8.94	-6.25	25
+Delījān		IR	582	33.99	50.68	24
+Darsi		IN	176	15.77	79.68	6
+Dupax Del Norte		PH	1258	16.31	121.11	44
+Dobryanka		RU	321	58.46	56.41	97
+Dietzenbach		DE	462	50.01	8.78	41
+Didy		MG	1916	-18.12	48.53	104
+Douglasville		US	576	33.75	-84.75	16
+Dikhil		DJ	2312	11.10	42.37	173
+Dighwāra		IN	182	25.74	85.01	6
+Darwen		GB	30	53.70	-2.46	15
+Dhandhuka		IN	45	22.38	71.99	6
+Desnogorsk		RU	814	54.15	33.28	9
+Danderyd		SE	208	59.40	18.02	94
+Drozhzhino		RU	1017	55.52	37.59	9
+Dagzê		CN	359	29.67	91.35	0
+De Aar		ZA	1361	-30.65	24.01	14
+Demnate		MA	1104	31.73	-7.01	40
+Dajin		CN	1	31.51	108.45	0
+Danville		US	112	40.12	-87.63	53
+Dhāmnod		IN	147	22.21	75.47	6
+Deeside		GB	744	53.20	-3.04	15
+Danai		MM	1640	26.36	96.72	32
+Djidiouia		DZ	1463	35.93	0.83	60
+Donskoy		RU	601	53.97	38.33	9
+Dasheng		CN	27	36.32	118.86	0
+Descalvado		BR	14	-21.90	-47.62	7
+Dursh Khela		PK	61	35.00	72.45	5
+Dade		CN	1	31.21	108.34	0
+Dania Beach		US	317	26.05	-80.14	16
+Diré		ML	1692	16.26	-3.40	35
+Dún Laoghaire		IE	313	53.29	-6.14	130
+Des Moines		US	393	47.40	-122.32	38
+Daocheng		CN	28	29.04	100.30	0
+Dyurtyuli		RU	289	55.49	54.86	97
+Deggendorf		DE	211	48.84	12.96	41
+Dreux		FR	1364	48.74	1.37	69
+Dayē		ET	630	9.88	38.27	37
+Deolali		IN	13	19.47	74.62	6
+Deal		GB	30	51.22	1.40	15
+Dzodze		GH	1413	6.24	1.00	56
+Dover		US	1538	43.20	-70.87	16
+Deūlgaon Rāja		IN	13	20.02	76.04	6
+Dharmadam		IN	363	11.78	75.46	6
+Dorohoi		RO	1653	47.95	26.40	81
+Dharamsala		IN	1236	32.22	76.32	6
+Dahmani		TN	2001	35.94	8.83	158
+Dois Irmãos		BR	215	-29.58	-51.09	7
+Dēra		ET	630	8.40	38.85	37
+Diéma		ML	1168	14.54	-9.19	35
+Dulce Nombre de Culmí		HN	1374	15.10	-85.53	143
+Dolores		AR	506	-36.32	-57.68	47
+Dhāruhera		IN	230	28.21	76.80	6
+Dalung		ID	443	-8.63	115.17	99
+DeLand		US	317	29.03	-81.30	16
+Divnogorsk		RU	294	55.96	92.38	126
+Dibba Al-Fujairah		AE	1488	25.59	56.26	39
+Delbrück	Delbrueck	DE	312	51.77	8.56	41
+Deinze		BE	555	50.98	3.53	131
+Dembech’a	Dembech'a	ET	619	10.55	37.48	37
+Devarkonda		IN	42	16.69	78.92	6
+Dachang Shandao		CN	29	39.28	122.60	0
+Dzyarzhynsk		BY	1401	53.68	27.13	82
+Dhanera		IN	45	24.51	72.02	6
+Dassa-Zoumè		BJ	2149	7.75	2.18	161
+Dabola		GN	1511	10.74	-11.11	78
+Dā‘il	Da'il	SY	1600	32.75	36.13	71
+Draa Ben Khedda		DZ	1561	36.73	3.96	60
+Dhāri		IN	45	21.33	71.03	6
+Didcot		GB	30	51.61	-1.24	15
+Draveil		FR	140	48.68	2.41	69
+Duluth		US	576	34.00	-84.14	16
+Damāvand		IR	41	35.72	52.07	24
+Dongwenquan		CN	1	29.46	106.86	0
+Dikwa		NG	290	12.04	13.92	3
+Devadurga		IN	33	16.42	76.94	6
+Dayr Ḩāfir		SY	144	36.16	37.71	71
+Dracut		US	459	42.67	-71.30	16
+Desāīganj		IN	13	20.62	79.96	6
+Dinapur Cantonment		IN	182	25.64	85.02	6
+Delfzijl		NL	1007	53.33	6.92	142
+Duliajan		IN	329	27.36	95.32	6
+Duliajan Oil Town		IN	329	27.36	95.31	6
+Desert Hot Springs		US	78	33.96	-116.50	38
+Dabat		ET	619	12.98	37.77	37
+Dalnerechensk		RU	494	45.93	133.74	176
+Dhanaura		IN	101	28.96	78.26	6
+Durango		ES	782	43.17	-2.63	42
+Dobropillya		UA	348	48.47	37.09	46
+Driefontein		ZA	739	-26.97	30.44	14
+Daventry		GB	30	52.26	-1.16	15
+Dabajuro		VE	1000	11.02	-70.68	45
+Dronten		NL	1229	52.52	5.72	142
+Devanahalli		IN	33	13.25	77.71	6
+Drexel Hill		US	196	39.95	-75.29	16
+Dịch Vọng		VN	34	21.03	105.80	18
+Deli Tua		ID	118	3.51	98.68	17
+Dāsna		IN	101	28.68	77.52	6
+Dodge City		US	711	37.75	-100.02	53
+Dagestanskiye Ogni		RU	500	42.12	48.19	9
+Drexel Heights		US	187	32.14	-111.03	88
+Dogomet		GN	1511	10.59	-11.18	78
+Deer Park		US	31	40.76	-73.33	16
+Dorstfeld		DE	312	51.50	7.41	41
+Dashi		CN	71	34.90	105.19	0
+Denton		GB	30	53.46	-2.12	15
+Dieppe		CA	1675	46.08	-64.69	269
+Demak		ID	178	-6.89	110.64	17
+Doboj		BA	1082	44.73	18.09	157
+Dedovsk		RU	1017	55.87	37.12	9
+Dhamas		SO	1787	3.15	41.34	55
+Dubrovnik		HR	2391	42.64	18.11	163
+Deder		ET	630	9.31	41.44	37
+Dix Hills		US	31	40.80	-73.34	16
+Douglas		IE	1066	51.87	-8.44	130
+Dushi		CN	1	29.15	106.53	0
+Driyorejo		ID	94	-7.37	112.62	17
+Dar Chioukh		DZ	951	34.90	3.49	60
+Dalfsen		NL	1316	52.51	6.26	142
+Diourou		ML	1124	13.69	-5.83	35
+Dhrol		IN	45	22.57	70.42	6
+Danvers		US	459	42.58	-70.93	16
+Dafengdong		CN	66	26.71	107.81	0
+Dougabougou		ML	1124	13.82	-6.12	35
+Dibba Al-Hisn		AE	1488	25.62	56.27	39
+Daud Khel		PK	11	32.88	71.57	5
+Dellys		DZ	1963	36.92	3.91	60
+Durleşti		MD	474	47.02	28.76	170
+Dar el Haj Taïeb		TN	909	34.78	10.74	158
+Douglas		IM	2405	54.15	-4.48	304
+Diawala		CI	647	10.11	-5.47	25
+Diaoubé		SN	1568	12.92	-14.17	54
+Devonport		AU	980	-41.18	146.35	227
+Dimbaza		ZA	300	-32.83	27.22	14
+Ḑamad		SA	1048	17.10	42.78	31
+Dardoq		UZ	408	40.82	72.83	74
+Didim		TR	1273	37.38	27.26	2
+Dano		BF	2119	11.15	-3.06	57
+Delitzsch		DE	522	51.53	12.34	41
+Dunga Bunga		PK	11	29.75	73.24	5
+Dole		FR	1289	47.09	5.49	69
+Dārwha		IN	13	20.31	77.77	6
+Didouche Mourad		DZ	644	36.45	6.64	60
+Diébougou		BF	2119	10.96	-3.25	57
+Dākor		IN	45	22.75	73.15	6
+Deori Khās		IN	147	23.39	79.02	6
+Duiven		NL	1224	51.95	6.01	142
+Dongen		NL	1028	51.63	4.94	142
+Dorāha		IN	11	30.80	76.02	6
+Diego Martin		TT	2419	10.72	-61.57	273
+Dolynska		UA	1085	48.12	32.78	46
+Dimtu		ET	1131	6.93	38.13	37
+Daura		NG	444	13.03	8.32	3
+Douar Dahmani		TN	1385	37.10	9.81	158
+Donghol-Sigon		GN	1550	11.80	-12.22	78
+Dasūya		IN	11	31.82	75.65	6
+Dombe Grande		AO	533	-12.95	13.10	51
+Daliyat al Karmel		IL	899	32.69	35.05	135
+Dyat’kovo	Dyat'kovo	RU	663	53.60	34.34	9
+Darreh Shahr		IR	1370	33.14	47.38	24
+Devarshola		IN	63	11.54	76.44	6
+Daphne		US	1100	30.60	-87.90	53
+Dalandzadgad		MN	2431	43.57	104.42	146
+Dedham		US	459	42.24	-71.17	16
+De Pere		US	526	44.45	-88.06	53
+Décines-Charpieu		FR	564	45.77	4.96	69
+Damua		IN	147	22.19	78.47	6
+Duiwelskloof		ZA	931	-23.69	30.14	14
+Dātāganj		IN	101	28.03	79.41	6
+Devrek		TR	1581	41.22	31.96	2
+Dois Córregos		BR	14	-22.37	-48.38	7
+Delanggu		ID	178	-7.62	110.68	17
+Diemen		NL	412	52.34	4.96	142
+Denkanikota		IN	63	12.53	77.79	6
+Debaltseve		UA	348	48.34	38.40	46
+Dharampur		IN	45	20.54	73.17	6
+Ditzingen		DE	489	48.83	9.07	41
+Diu		IN	1599	20.71	70.98	6
+Dīnānagar		IN	11	32.14	75.47	6
+Davlekanovo		RU	289	54.22	55.03	97
+Dalsingh Sarai		IN	182	25.67	85.84	6
+Droitwich		GB	30	52.27	-2.15	15
+Dok Kham Tai		TH	2453	19.16	99.99	18
+Döbeln	Doebeln	DE	522	51.12	13.11	41
+Djidja		BJ	1497	7.34	1.93	161
+Dunaharaszti		HU	1800	47.35	19.10	83
+Dickinson		US	1492	46.88	-102.79	156
+Dinuba		US	78	36.54	-119.39	38
+Dokolo		UG	995	1.90	33.18	86
+Droylsden		GB	30	53.48	-2.15	15
+Dalyoni Bolo		TJ	925	39.75	69.00	160
+Dudinka		RU	294	69.41	86.18	126
+Daruba		ID	1111	2.05	128.29	205
+Damongo		GH	2413	9.08	-1.82	56
+Dioïla		ML	1417	12.49	-6.80	35
+Derby		US	711	37.55	-97.27	53
+Douako		GN	1079	9.73	-10.18	78
+Dejvice		CZ	278	50.10	14.39	118
+Deneysville		ZA	531	-26.89	28.10	14
+Damnoen Saduak		TH	1484	13.52	99.95	18
+Dubăsari		MD	1300	47.27	29.17	170
+Divichibazar		AZ	2461	41.20	48.99	61
+Duncan		US	440	34.50	-97.96	53
+Dolton		US	112	41.64	-87.61	53
+Denison		US	130	33.76	-96.54	53
+Dampit		ID	94	-8.21	112.75	17
+Dom Pedro		BR	338	-5.04	-44.44	58
+Dillenburg		DE	462	50.74	8.29	41
+Dooru Verinag		IN	227	33.56	75.23	6
+Dixiana		US	1100	33.74	-86.65	53
+Dhamanagar		IN	264	20.92	86.45	6
+Dhafní		GR	450	37.95	23.73	162
+Dankov		RU	577	53.25	39.14	9
+Duderstadt		DE	572	51.51	10.26	41
+Dar		KH	2348	11.79	106.09	90
+Dalmine		IT	233	45.65	9.61	62
+Dokuchayevsk		UA	348	47.75	37.68	46
+Danghara		TJ	1102	38.10	69.34	160
+Droichead Nua		IE	313	53.18	-6.80	130
+Dugda		IN	236	23.75	86.17	6
+Dunajská Streda		SK	1897	47.99	17.61	199
+Dabeiba		CO	146	7.00	-76.27	21
+Desenzano del Garda		IT	233	45.47	10.54	62
+Diest		BE	555	50.99	5.05	131
+Dawan		CN	1	30.02	106.82	0
+Diamantino		BR	487	-14.41	-56.45	177
+Dambai		GH	2484	8.07	0.18	56
+Dianópolis		BR	855	-11.63	-46.82	220
+Deogarh		IN	264	21.54	84.73	6
+Dax		FR	954	43.71	-1.05	69
+Demba		CD	252	-5.50	22.27	63
+Darien		US	112	41.75	-87.97	53
+Dasnapur		IN	42	19.65	78.51	6
+Duncan		CA	452	48.78	-123.70	164
+De Meern		NL	735	52.08	5.04	142
+Dhankutā		NP	1008	26.98	87.33	102
+Deoli		IN	93	25.76	75.38	6
+Dutsen Wai		NG	163	10.85	8.20	3
+Dagbao I		CI	721	5.56	-6.02	25
+Dongta		CN	40	38.08	106.34	0
+Del City		US	440	35.44	-97.44	53
+Derry		US	1538	42.88	-71.33	16
+Digih Habar Es		ET	600	6.44	45.98	37
+Duba		SA	445	27.35	35.69	31
+Duarte		US	78	34.14	-117.98	38
+Decatur		US	576	33.77	-84.30	16
+Dubnica nad Váhom		SK	1941	48.96	18.17	199
+Dasheng		CN	1	29.89	106.90	0
+Dayang		CN	71	34.99	106.07	0
+Damboya		ET	1187	7.35	37.95	37
+Dashu		CN	1	31.21	109.32	0
+Dattāpur		IN	13	20.78	78.14	6
+Dagana		SN	982	16.48	-15.60	54
+Digboi		IN	329	27.39	95.62	6
+Dum Duma		IN	329	27.57	95.56	6
+Doda		IN	227	33.15	75.55	6
+Diễn Thành		VN	392	18.98	105.60	18
+Donaueschingen		DE	489	47.96	8.50	41
+Dhekiajuli		IN	329	26.70	92.48	6
+Damboa		NG	290	11.16	12.76	3
+Deuil-la-Barre		FR	140	48.98	2.33	69
+Dillingen		DE	1205	49.36	6.73	41
+Denain		FR	1019	50.33	3.39	69
+Demirci		TR	1013	39.05	28.66	2
+Darton		GB	30	53.59	-1.53	15
+Dagadji		CI	721	5.13	-6.81	25
+Dindori		IN	147	22.94	81.08	6
+Dibate		ET	1819	10.65	36.22	37
+Dupax del Sur		PH	1258	16.28	121.09	44
+Dippa Kunda		GM	795	13.44	-16.69	217
+Dukinfield		GB	30	53.47	-2.09	15
+Dalat		MY	699	2.67	112.08	193
+Działdowo	Dzialdowo	PL	1252	53.24	20.17	84
+Dronfield		GB	30	53.30	-1.48	15
+Dhulagari		IN	64	22.58	88.17	6
+Dammarie-les-Lys		FR	140	48.52	2.65	69
+Devgadh Bāriya		IN	45	22.71	73.91	6
+Dinguiraye		GN	1511	11.29	-10.71	78
+Dugulubgey		RU	1018	43.66	43.54	9
+Dailekh		NP	1306	28.84	81.71	102
+Dietikon		CH	686	47.40	8.40	204
+Dūrā		PS	1284	31.51	35.03	244
+Douar Toulal		MA	276	33.88	-5.60	40
+Dhing		IN	329	26.47	92.47	6
+Dargeçit		TR	1328	37.55	41.72	2
+Dombóvár		HU	2287	46.38	18.14	83
+Darien		US	1338	41.08	-73.47	16
+Divino		BR	109	-20.61	-42.15	7
+Drăgăşani		RO	1628	44.65	24.27	81
+Dhāriwāl		IN	11	31.96	75.32	6
+Dayal Pur		IN	18	28.72	77.27	6
+Daguan		CN	1	29.25	106.98	0
+Dhārūr		IN	13	18.82	76.11	6
+Dolyna		UA	1022	48.97	23.97	46
+Darende		TR	406	38.55	37.51	2
+Dalap-Uliga-Dorrit		MH	2416	7.09	171.38	305
+Danao		PH	328	9.55	123.76	44
+Deán Funes		AR	142	-30.42	-64.35	70
+Dhaurahra		IN	101	28.00	81.09	6
+Dārān		IR	202	32.99	50.41	24
+Dergaon		IN	329	26.70	93.97	6
+Desa Petaling		MY	221	3.08	101.71	101
+Dagomys		RU	351	43.67	39.67	9
+Diinsoor		SO	1421	2.41	42.98	55
+DeBary		US	317	28.88	-81.31	16
+Dumbarton		GB	481	55.94	-4.57	15
+Dhanaula		IN	11	30.28	75.57	6
+Dhoro Naro		PK	17	25.50	69.57	5
+Dickinson		US	130	29.46	-95.05	53
+Dübendorf		CH	686	47.40	8.62	204
+Dareda		TZ	1840	-4.22	35.55	29
+Dhaunkal		PK	11	32.41	74.14	5
+Dinnington		GB	30	53.37	-1.20	15
+Doka		SD	750	13.52	35.77	76
+Deoraniān		IN	101	28.63	79.48	6
+Diamond Head / Kapahulu / Saint Louis Heights		US	772	21.28	-157.81	214
+Dekoa		CF	2323	6.32	19.08	148
+Diamante		AR	997	-32.07	-60.64	70
+Dingshi		CN	1	28.78	108.55	0
+Djakotomé		BJ	2168	6.90	1.72	161
+Daro		MY	699	2.52	111.43	193
+Dixon		US	78	38.45	-121.82	38
+Dumbéa		NC	1629	-22.16	166.46	265
+Discovery Bay		HK	1512	22.30	114.02	22
+Dalaman		TR	1632	36.77	28.80	2
+Doukouya		CI	918	6.43	-5.56	25
+Dayal			420	33.31	73.70	5
+Deoli		IN	13	20.65	78.48	6
+Devadanapatti		IN	63	10.15	77.64	6
+Dizangué		CM	237	3.77	9.98	105
+Degema Hulk		NG	141	4.76	6.75	3
+Dharmkot		IN	11	30.95	75.23	6
+Deerfield		US	112	42.17	-87.84	53
+Digne-les-Bains		FR	356	44.09	6.23	69
+Dorval		CA	172	45.45	-73.75	48
+Den’enchōfu	Den'enchofu	JP	23	35.60	139.67	12
+Diyadin		TR	1459	39.54	43.67	2
+Dīzīcheh		IR	202	32.39	51.51	24
+Dongobesh		TZ	1840	-4.07	35.38	29
+Dashun		CN	1	29.57	107.05	0
+Dzüünharaa		MN	2478	48.85	106.46	146
+Dingolfing		DE	211	48.64	12.49	41
+Dillingen an der Donau		DE	211	48.58	10.50	41
+Dongjia		CN	1	30.22	107.71	0
+Dourbali		TD	2560	11.81	15.87	103
+Durgāpur		IN	13	20.01	79.30	6
+Driebergen-Rijsenburg		NL	735	52.05	5.28	142
+Douar Tindja		TN	1385	37.17	9.75	158
+Daimiel		ES	1238	39.07	-3.61	42
+Driekoppies		ZA	739	-25.70	31.56	14
+Deshnoke		IN	93	27.80	73.34	6
+Darazo		NG	432	11.00	10.41	3
+Donauwörth	Donauwoerth	DE	211	48.72	10.78	41
+Dover		US	905	40.88	-74.56	16
+Dabakala		CI	375	8.36	-4.43	25
+Drunen		NL	1028	51.69	5.13	142
+Danzi		CN	1	30.86	108.01	0
+Dārchulā		NP	1127	29.83	80.55	102
+Do’stlik Shahri	Do'stlik Shahri	UZ	1218	40.53	68.03	178
+Daboh		IN	147	26.00	78.88	6
+Dianshui		CN	1	29.28	108.09	0
+Dera Bugti		PK	199	29.04	69.16	5
+Dikodougou		CI	647	9.07	-5.77	25
+Debar		MK	2593	41.52	20.52	195
+Dudelange		LU	2228	49.48	6.09	271
+Durango		US	419	37.28	-107.88	156
+Dumont		US	905	40.94	-74.00	16
+Dalserf		GB	481	55.73	-3.92	15
+Dongchuan		CN	119	37.37	101.84	0
+Delta del Tigre		UY	2250	-34.76	-56.36	112
+Dumjor		IN	64	22.62	88.25	6
+Dehāqān		IR	202	31.94	51.65	24
+Dobrush		BY	583	52.41	31.31	82
+Del Remedio		PH	339	14.09	121.31	44
+Dormentes		BR	186	-8.45	-40.77	87
+Dabas		HU	1800	47.19	19.31	83
+Didam		NL	1224	51.94	6.13	142
+Domodossola		IT	366	46.12	8.29	62
+Dastgerd		IR	202	32.80	51.66	24
+Dęblin		PL	801	51.56	21.85	84
+Dāmnagar		IN	45	21.69	71.52	6
+Dorking		GB	30	51.23	-0.33	15
+Don Antonio		MX	972	19.87	-98.93	8
+Dniprorudne		UA	425	47.39	35.00	46
+Diepenbeek		BE	555	50.91	5.42	131
+Deba		NG	527	10.21	11.39	3
+Dolný Kubín		SK	1719	49.21	19.30	199
+Devgarh		IN	93	25.53	73.91	6
+Dunbage		CN	74	38.86	77.50	36
+Dursunbey		TR	1023	39.59	28.63	2
+Denizciler		TR	706	36.64	36.21	2
+Dharmapuram		IN	63	8.12	77.39	6
+Depālpur		IN	147	22.85	75.54	6
+Delcevo		MK	2614	41.97	22.77	195
+Deux-Montagnes		CA	172	45.53	-73.90	48
+Ducos		MQ	1654	14.58	-60.97	268
+Detroit-Shoreway		US	340	41.48	-81.73	16
+Discovery Park		HK	831	22.38	114.11	22
+Durant		US	440	33.99	-96.37	53
+Dadhar		PK	199	29.47	67.65	5
+Deori		IN	310	22.10	82.27	6
+Dolores		UY	2142	-33.53	-58.22	112
+Devínska Nová Ves		SK	669	48.21	16.98	199
+Derhachi		UA	229	50.11	36.12	46
+Dutse		NG	1152	11.76	9.34	3
+Den Chai		TH	2207	17.98	100.05	18
+Duayaw-Nkwanta		GH	2239	7.17	-2.10	56
+Denderleeuw		BE	555	50.89	4.08	131
+Dukku		NG	527	10.82	10.77	3
+Dzuunmod		MN	2627	47.71	106.95	146
+Dirba		IN	11	30.07	76.00	6
+Dukli		IN	704	23.80	91.30	6
+Dalain Hob		CN	84	41.97	101.06	0
+Dorchester		GB	30	50.72	-2.43	15
+Dour		BE	1149	50.40	3.78	131
+Destelbergen		BE	555	51.06	3.80	131
+Devizes		GB	30	51.35	-1.99	15
+Dongjiang		CN	71	33.38	104.95	0
+Danilov		RU	491	58.19	40.17	9
+Druzhba		UZ	1349	41.22	61.31	178
+Diepholz		DE	572	52.61	8.37	41
+Dyersburg		US	435	36.03	-89.39	53
+Defiance		US	340	41.28	-84.36	16
+Dera Māndi		IN	18	28.44	77.18	6
+Danville		US	482	37.65	-84.77	16
+Domont		FR	140	49.03	2.33	69
+Denville		US	905	40.89	-74.48	16
+Diourouzon		CI	1015	6.89	-7.52	25
+Douglas		US	187	31.34	-109.55	88
+Douarnenez		FR	1051	48.10	-4.33	69
+Donna		US	130	26.17	-98.05	53
+Desa Parkcity		MY	221	3.19	101.63	101
+Dajabón		DO	2641	19.55	-71.71	66
+Dharampuri		IN	147	22.15	75.34	6
+Demerval Lobão		BR	357	-5.36	-42.68	58
+Damiao		CN	1	29.64	106.07	0
+Dhulikhel		NP	224	27.62	85.54	102
+Dublin		US	576	32.54	-82.90	16
+Dazhuang		CN	71	34.96	105.34	0
+Driouch		MA	548	34.98	-3.38	40
+Drochia		MD	2651	48.04	27.81	170
+Dyer		US	354	41.49	-87.52	53
+Damme		DE	572	52.52	8.20	41
+Duffel		BE	555	51.10	4.51	131
+Dianga		CN	71	34.06	103.21	0
+Dashan		CN	48	23.00	100.11	0
+Dilijan		AM	2557	40.74	44.86	122
+Domchānch		IN	236	24.47	85.69	6
+Daggakraal		ZA	739	-27.13	29.98	14
+Dera Colliery Township		IN	264	20.95	85.17	6
+Dumra		IN	182	26.57	85.52	6
+Darien		CO	122	3.93	-76.48	21
+Dhārni		IN	147	21.55	76.89	6
+Daigo		JP	937	36.77	140.35	12
+Dāpoli		IN	13	17.76	73.19	6
+Dunayivtsi		UA	922	48.89	26.85	46
+Divnoye		RU	656	45.91	43.35	9
+Dureji		PK	199	25.88	67.30	5
+Dhanot		PK	11	29.58	71.75	5
+Dignago		CI	918	6.29	-6.28	25
+Désarmes		HT	948	18.99	-72.39	114
+Danta		IN	93	27.30	75.19	6
+Dan Khun Thot		TH	1445	15.21	101.77	18
+Diadi		PH	1258	16.73	121.36	44
+Diksmuide		BE	555	51.03	2.86	131
+Diapaga		BF	1784	12.07	1.79	57
+Dom Feliciano		BR	215	-30.70	-52.11	7
+Donskoye		RU	656	45.45	41.97	9
+Daxie		CN	1	30.07	108.11	0
+Dänew	Daenew	TM	1042	39.26	63.18	129
+Donghui		CN	48	22.44	99.80	0
+Djambala		CG	1722	-2.54	14.75	73
+Dickson		US	435	36.08	-87.39	53
+Dornakal		IN	42	17.44	80.15	6
+Davorlim		IN	1578	15.27	73.99	6
+Dzaoudzi		YT	2605	-12.78	45.26	279
+Dārāsuram		IN	63	10.95	79.36	6
+Dixon		US	112	41.84	-89.48	53
+Dvůr Králové nad Labem		CZ	1643	50.43	15.81	118
+Degtyarsk		RU	214	56.70	60.09	97
+Dalkola		IN	64	25.88	87.84	6
+Dallas		US	460	44.92	-123.32	38
+Drensteinfurt		DE	312	51.80	7.74	41
+Damascus		US	509	39.29	-77.20	16
+Diéhiba		CI	1015	6.90	-7.41	25
+Dure		CN	74	46.51	88.53	36
+Dubovka		RU	316	49.06	44.83	132
+Daru		PG	465	-9.08	143.21	223
+Dieburg		DE	462	49.90	8.85	41
+Depew		US	31	42.90	-78.69	16
+Dologon		PH	413	7.84	125.04	44
+Domalanoan		PH	1246	16.00	120.21	44
+Doma		NG	1441	8.39	8.36	3
+Duxbury		US	459	42.04	-70.67	16
+Dysselsdorp		ZA	60	-33.58	22.44	14
+Dionísio Cerqueira		BR	449	-26.25	-53.64	7
+Dumas		US	130	35.87	-101.97	53
+Duuban		ET	600	6.68	46.07	37
+Dương Đông	Duong GJong	VN	625	10.22	103.96	4
+Dursley		GB	30	51.68	-2.35	15
+Dongshi		TW	35	23.46	120.15	19
+Duping		CN	1	30.93	110.10	0
+Darfo Boario Terme		IT	233	45.89	10.19	62
+Diyodar		IN	45	24.11	71.77	6
+Daira Din Panah		PK	11	30.57	70.94	5
+Diancun		CN	71	33.77	105.82	0
+Dieren		NL	1224	52.05	6.10	142
+Dakpadou		CI	721	5.26	-6.07	25
+Demirci		TR	90	39.80	29.02	2
+Dzhalil’	Dzhalil'	RU	258	55.02	52.74	9
+Doğanşehir		TR	406	38.09	37.87	2
+Donghe		CN	48	22.92	100.07	0
+Dokpodon		CI	1386	5.19	-5.45	25
+Dongargaon		IN	310	20.97	80.85	6
+Doembang Nangbuat		TH	2005	14.83	100.10	18
+Drogichin		BY	784	52.19	25.16	82
+Dalbandin		PK	199	28.89	64.41	5
+Deorī		IN	13	21.07	80.37	6
+Daulatpur		PK	17	26.50	67.97	5
+Druid Hills		US	576	33.78	-84.34	16
+Deolimet		IN	13	21.16	78.97	6
+Dos de Mayo		AR	859	-27.02	-54.68	70
+Dalmatovo		RU	852	56.26	62.93	97
+Dargahān		IR	769	26.96	56.06	24
+Deming		US	524	32.27	-107.76	156
+Dandu		CN	1	29.84	107.15	0
+Dariya		IN	327	30.70	76.82	6
+Desamparados		CR	2091	9.95	-84.51	218
+Dhasa		IN	45	21.80	71.52	6
+Demre		TR	238	36.24	29.98	2
+Davinópolis		BR	338	-5.53	-47.39	58
+Dewā		IN	101	27.04	81.17	6
+Dharamjaigarh		IN	310	22.46	83.21	6
+Didsbury		GB	30	53.42	-2.23	15
+Dărmăneşti		RO	1393	46.37	26.48	81
+Dalipuga		PH	413	8.32	124.25	44
+Donmatías		CO	146	6.49	-75.39	21
+Dikili		TR	99	39.07	26.89	2
+Dunda		TZ	546	-8.12	34.25	29
+Dapchi		NG	1448	12.50	11.50	3
+Dentsville		US	1360	34.06	-80.96	16
+Dianra-Village		CI	1563	8.76	-6.24	25
+Duvernay-Est		CA	172	45.65	-73.61	48
+Dundonald		GB	780	54.59	-5.80	15
+Dapéoua		CI	721	6.14	-6.88	25
+Diego de Almagro		CL	1425	-26.39	-70.05	30
+Dalican		PH	249	6.97	124.40	44
+Daireaux		AR	506	-36.60	-61.75	47
+Damodarpur		IN	182	26.14	85.35	6
+Damasak		NG	290	13.11	12.51	3
+Derzhavinsk		KZ	1325	51.10	66.32	75
+Drapetsóna		GR	450	37.95	23.62	162
+Dabīrān		IR	257	28.41	54.19	24
+Dębno		PL	712	52.74	14.70	84
+Darganata		TM	1042	40.48	62.16	129
+Detva		SK	1771	48.56	19.42	199
+Deodápolis		BR	345	-22.28	-54.16	138
+Dostluk		TM	1042	37.75	65.34	129
+Dison		BE	1149	50.61	5.85	131
+Dăbuleni		RO	1035	43.80	24.08	81
+Dantewāra		IN	310	18.89	81.35	6
+Donskoy		RU	286	47.41	40.26	9
+Destin		US	317	30.39	-86.50	53
+Denzlingen		DE	489	48.07	7.88	41
+Dhakuākhanā		IN	329	27.20	94.46	6
+Dorfen		DE	211	48.27	12.16	41
+Dundigal		IN	42	17.61	78.41	6
+Duvergé		DO	2721	18.38	-71.52	66
+Daporijo		IN	1925	27.99	94.23	6
+Dunmore		US	196	41.42	-75.63	16
+Dindima		NG	432	10.23	10.15	3
+Discovery Bay		US	78	37.91	-121.60	38
+Dungas		NE	832	13.06	9.34	107
+Darłowo	Darlowo	PL	712	54.42	16.41	84
+Daxi		CN	1	29.09	109.15	0
+Dutywa		ZA	300	-32.10	28.30	14
+Dingle		GB	30	53.38	-2.96	15
+Diangobo		CI	1386	6.15	-3.64	25
+Domžale		SI	2727	46.14	14.59	224
+Digapahandi		IN	264	19.37	84.57	6
+Dafrahinou Darinsala		CI	721	6.43	-7.09	25
+Divriği		TR	959	39.37	38.11	2
+Doboka		IN	329	26.12	92.86	6
+Dorado		PR	2729	18.46	-66.27	203
+Dedemsvaart		NL	1316	52.60	6.46	142
+Driffield		GB	30	54.01	-0.44	15
+Dalcahue		CL	1002	-42.38	-73.65	30
+Dhemāji		IN	329	27.48	94.58	6
+Dadra		IN	1599	20.33	72.97	6
+Dankaur		IN	101	28.35	77.56	6
+Dicle		TR	165	38.37	40.06	2
+Drongen		BE	555	51.05	3.66	131
+Daulatpur		IN	11	32.27	75.63	6
+Drug Mulla		IN	227	34.49	74.29	6
+Dolbeau-Mistassini		CA	172	48.88	-72.23	48
+Dover		US	340	40.52	-81.47	16
+Dardenne Prairie		US	608	38.77	-90.73	53
+Dinant		BE	1149	50.26	4.91	131
+Dallas		US	576	33.92	-84.84	16
+Devendranagar		IN	147	24.62	80.38	6
+Douping		CN	71	33.52	105.46	0
+Dalby		AU	104	-27.18	151.26	50
+Dūdhi		IN	101	24.21	83.24	6
+Delareyville		ZA	738	-26.69	25.46	14
+Dudhani		IN	13	17.36	76.37	6
+Digboi Oil Town		IN	329	27.39	95.62	6
+Dalkeith		GB	481	55.89	-3.07	15
+Derby		US	1338	41.32	-73.09	16
+Diping		CN	66	25.76	109.24	0
+Devrukh		IN	13	17.07	73.62	6
+Dostpur		IN	101	26.27	82.47	6
+Delémont		CH	2743	47.36	7.34	204
+De Doorns		ZA	60	-33.48	19.67	14
+Dokkum		NL	1460	53.32	6.00	142
+Dorog		HU	1859	47.72	18.74	83
+Dueville		IT	969	45.64	11.55	62
+Dores do Indaiá		BR	109	-19.46	-45.60	7
+Dinklage		DE	572	52.66	8.13	41
+Deir el Asad		IL	1747	32.94	35.26	135
+Dommasandra		IN	33	12.88	77.75	6
+Dutsin-Ma		NG	444	12.45	7.50	3
+Dennery		LC	2744	13.91	-60.89	306
+Dakingari		NG	1547	11.65	4.06	3
+Dar Ould Zidouh		MA	1104	32.31	-6.90	40
+Damé		CI	1412	7.07	-3.15	25
+Demmin		DE	1159	53.91	13.03	41
+Darling		ZA	60	-33.38	18.38	14
+Dunetha		IN	1599	20.43	72.85	6
+Don Sak		TH	1409	9.32	99.69	18
+Derinkuyu		TR	1760	38.38	34.73	2
+Dragør	Dragor	DK	281	55.59	12.67	120
+Dange		NG	302	12.85	5.35	3
+Drochtersen		DE	572	53.71	9.38	41
+Dar el Barka		MR	2536	16.68	-14.70	116
+Dáli		CY	1147	35.02	33.42	236
+Duartina		BR	14	-22.41	-49.40	7
+Dawson Creek		CA	452	55.76	-120.24	311
+Dagua		CO	122	3.66	-76.69	21
+Drolshagen		DE	312	51.02	7.77	41
+Dorogobuzh		RU	814	54.92	33.30	9
+Dordrecht		ZA	300	-31.37	27.05	14
+Deori		IN	310	21.45	82.62	6
+Delice		TR	1193	39.95	34.03	2
+Domoni		KM	2401	-12.26	44.53	272
+Dinkelsbühl	Dinkelsbuehl	DE	211	49.07	10.32	41
+Dinan		FR	1051	48.46	-2.05	69
+Davidson		US	341	35.50	-80.84	16
+Dazhou		CN	1	30.88	108.50	0
+Dundrum		IE	313	53.29	-6.26	130
+Dunkirk		US	31	42.48	-79.33	16
+Drăgăneşti-Olt		RO	1889	44.17	24.53	81
+Druskininkai		LT	2062	54.02	23.99	186
+Douagué		CI	1015	7.48	-7.13	25
+Damba		AO	825	-6.68	15.13	51
+Dayapar		IN	45	23.63	68.90	6
+Digora		RU	856	43.16	44.16	9
+Dinard		FR	1051	48.63	-2.06	69
+Dolinsk		RU	1156	47.33	142.80	237
+Dungannon		GB	780	54.50	-6.77	15
+Distracción		CO	1189	10.90	-72.89	21
+Dongmazar		CN	74	43.83	81.85	36
+Dranesville		US	636	39.00	-77.35	16
+Delvāda		IN	45	20.78	71.05	6
+Darabani		RO	1653	48.18	26.58	81
+Drouin		AU	52	-38.14	145.86	28
+Dom Basílio		BR	110	-13.76	-41.77	52
+Diavatá		GR	841	40.69	22.86	162
+Dehrūd		IR	131	36.35	59.66	24
+Dubinino		RU	294	55.62	89.09	126
+De Lier		NL	358	51.98	4.25	142
+Daultala		PK	11	33.19	73.14	5
+Diósd		HU	1800	47.41	18.95	83
+De Haan		BE	555	51.27	3.03	131
+Deltebre		ES	181	40.72	0.71	42
+Dejen		ET	619	10.17	38.13	37
+Douglas		US	576	31.51	-82.85	16
+Dzitbalché		MX	1083	20.32	-90.06	115
+Durmersheim		DE	489	48.93	8.27	41
+Durağan		TR	2270	41.42	35.05	2
+Dossenheim		DE	489	49.45	8.67	41
+Devipattinam		IN	63	9.48	78.90	6
+Diplo		PK	17	24.47	69.58	5
+Dharmaram		IN	42	18.30	79.49	6
+Destrehan		US	752	29.94	-90.35	53
+Dolneni		MK	2781	41.42	21.45	195
+Dadaab		KE	1271	0.05	40.31	34
+Danguira		CI	1386	5.67	-3.77	25
+Doesburg		NL	1224	52.01	6.14	142
+Devon		ZA	26	-26.36	28.78	14
+Dhuwaran		IN	45	22.24	72.76	6
+Dumarkunda		IN	236	23.71	86.79	6
+Dalmau		IN	101	26.06	81.03	6
+D'Iberville		US	1315	30.43	-88.89	53
+Drezna		RU	1017	55.74	38.85	9
+Dewetsdorp		ZA	531	-29.58	26.67	14
+Dariāwad		IN	93	24.10	74.44	6
+Drøbak	Drobak	NO	1657	59.66	10.63	127
+Duas Barras		BR	43	-22.05	-42.52	7
+Dawlish		GB	30	50.58	-3.47	15
+Diofior		SN	2198	14.19	-16.66	54
+Deerlijk		BE	555	50.85	3.35	131
+Dąbrowa Tarnowska		PL	379	50.17	20.99	84
+Dassel		DE	572	51.80	9.69	41
+Drawsko Pomorskie		PL	712	53.53	15.81	84
+Diwākari		IN	93	27.56	76.66	6
+Dohrighāt		IN	101	26.27	83.51	6
+Deshun		CN	66	26.18	109.32	0
+Dudley		US	459	42.05	-71.93	16
+Divinolândia		BR	14	-21.66	-46.74	7
+Dobbs Ferry		US	31	41.01	-73.87	16
+Dois Irmãos do Buriti		BR	345	-20.68	-55.30	138
+Dugo Selo		HR	2346	45.81	16.24	163
+Dekina		NG	603	7.69	7.04	3
+Donzdorf		DE	489	48.69	9.81	41
+Diabo		CI	375	7.79	-5.17	25
+Diamond Springs		US	78	38.69	-120.81	38
+Del Monte		PH	339	14.64	121.02	44
+Dolhasca		RO	1691	47.43	26.60	81
+Damilag		PH	413	8.35	124.81	44
+Doctor Phillips		US	317	28.45	-81.49	16
+Domažlice		CZ	1190	49.44	12.93	118
+Dippoldiswalde		DE	522	50.90	13.67	41
+Dek’emhāre	Dek'emhare	ER	2253	15.07	39.05	181
+Damascus		US	460	45.42	-122.46	38
+Damme		BE	555	51.25	3.28	131
+Daurāla		IN	101	29.11	77.70	6
+Diliskelesi		TR	906	40.78	29.53	2
+Davos		CH	2258	46.80	9.84	204
+Doraville		US	576	33.90	-84.28	16
+DeRidder		US	752	30.85	-93.29	53
+Dahiri		CI	721	5.26	-5.53	25
+Downham Market		GB	30	52.61	0.38	15
+Daromehar		PK	17	24.79	68.18	5
+Dever Inder Bug		IN	227	34.46	74.45	6
+Diez		DE	1070	50.37	8.01	41
+Dário Meira		BR	110	-14.44	-39.91	52
+Diarabana		CI	1563	8.19	-6.61	25
+Dispur		IN	329	26.14	91.80	6
+Dofteana		RO	1393	46.32	26.52	81
+Daguan		CN	1	30.55	107.81	0
+Deir Ḥannā		IL	1747	32.86	35.36	135
+Delhi		US	78	37.43	-120.78	38
+Degollado		MX	217	20.47	-102.15	8
+Dao		PH	612	11.39	122.69	44
+Diss		GB	30	52.38	1.11	15
+Dugny		FR	140	48.95	2.42	69
+Desborough		GB	30	52.44	-0.82	15
+Darby		US	196	39.92	-75.26	16
+Darb-e Behesht		IR	514	29.24	57.33	24
+Donnybrook		IE	313	53.31	-6.22	130
+Dhāna		IN	147	23.75	78.86	6
+Dongshan		CN	71	33.76	104.43	0
+Davydovo		RU	1017	55.61	38.86	9
+Dračevo		MK	610	41.94	21.52	195
+Dolores		GT	2335	16.51	-89.42	133
+Dashkasan		AZ	2810	40.52	46.08	61
+Debre Werk’	Debre Werk'	ET	619	10.67	38.17	37
+Déville-lès-Rouen		FR	1198	49.47	1.05	69
+Drezdenko		PL	1493	52.84	15.83	84
+Debschwitz		DE	1089	50.86	12.07	41
+Dobre Miasto		PL	1252	53.99	20.40	84
+Diédrou		CI	1015	6.99	-7.78	25
+Downpatrick		GB	780	54.33	-5.72	15
+Dent		US	340	39.19	-84.65	16
+Delta		BR	109	-19.98	-47.77	7
+Deleni		RO	733	47.47	26.88	81
+Daheli		IN	45	20.27	72.88	6
+Dnestrovsc		MD	1300	46.62	29.91	170
+Dona Inês		BR	377	-6.60	-35.63	58
+Dabo		ID	1052	-0.49	104.56	17
+Dannhauser		ZA	86	-28.02	30.06	14
+Denkendorf		DE	489	48.70	9.32	41
+Devsar		IN	45	20.79	72.98	6
+Durham		US	1538	43.13	-70.93	16
+Doorn		NL	735	52.03	5.35	142
+Douchy-les-Mines		FR	1019	50.30	3.39	69
+Dibobli		CI	1015	6.74	-7.02	25
+Doctor Arroyo		MX	284	23.67	-100.18	123
+Dvubratskiy		RU	351	45.24	39.80	9
+Dunbar		GB	481	56.00	-2.51	15
+Didiévi		CI	920	7.13	-4.90	25
+Dourdan		FR	140	48.53	2.01	69
+Durbuy		BE	1149	50.35	5.46	131
+Diphupar 'A'		IN	1394	25.86	93.77	6
+Dimaruguri		IN	329	26.35	92.71	6
+Duque Bacelar		BR	338	-4.16	-42.94	58
+Divisópolis		BR	109	-15.73	-41.00	7
+Dongou		CG	2066	2.05	18.05	73
+Doberlug-Kirchhain		DE	1200	51.63	13.56	41
+Dulag		PH	968	10.95	125.03	44
+Dolna Banjica		MK	2030	41.79	20.91	195
+Dembeni		YT	2820	-12.84	45.18	279
+Denham Springs		US	752	30.49	-90.96	53
+Daniëlskuil		ZA	1361	-28.19	23.54	14
+Datça		TR	1632	36.74	27.68	2
+Diriomo		NI	1658	11.88	-86.05	134
+Darnall		ZA	86	-29.27	31.36	14
+Datta		CI	918	5.94	-5.32	25
+Dobrinka		RU	577	52.17	40.47	9
+Dießen am Ammersee	Diessen am Ammersee	DE	211	47.95	11.10	41
+Dayou		CN	1	28.99	107.33	0
+Dārīūn		IR	257	29.56	52.93	24
+De Pinte		BE	555	50.99	3.65	131
+Deodora		IN	147	22.61	80.36	6
+Dores de Campos		BR	109	-21.11	-44.02	7
+Diedorf		DE	211	48.35	10.78	41
+Del Aire		US	78	33.92	-118.37	38
+Dhekelia		GB	38	34.98	33.73	236
+Daulatābād		IN	13	19.94	75.22	6
+Dancu		MD	2628	46.76	28.21	170
+Dalakovo		RU	1267	43.24	44.59	9
+Driftwood Village		KY	38	19.35	-81.25	299
+Dhamda		IN	310	21.45	81.32	6
+Dubove		UA	1288	48.17	23.89	46
+Diafla		CI	674	7.42	-6.87	25
+Dangriga		BZ	2827	16.97	-88.23	274
+Dalaba		GN	1732	10.69	-12.25	78
+Dois Riachos		BR	306	-9.39	-37.10	128
+Deanwood		US	434	38.90	-76.93	16
+Dancalan		PH	612	9.98	122.74	44
+Doğanhisar		TR	226	38.15	31.68	2
+Dalgety Bay		GB	481	56.03	-3.35	15
+Dhanegaon		IN	13	19.13	77.34	6
+Digah		AZ	1164	40.49	49.87	61
+Devikāpuram		IN	63	12.50	79.25	6
+De Panne		BE	555	51.10	2.59	131
+Dubliany		UA	320	49.90	24.09	46
+Dajia		CN	66	26.37	108.85	0
+Derventa		BA	1082	44.98	17.91	157
+Derazhnya		UA	922	49.27	27.43	46
+Danja		NG	444	11.38	7.56	3
+Dunn		US	341	35.31	-78.61	16
+Dörverden		DE	572	52.85	9.24	41
+Dahira		CI	674	6.54	-6.32	25
+Deohra		IN	147	23.14	81.60	6
+Devāpur		IN	42	19.04	79.35	6
+Damusi		CN	74	37.76	76.61	36
+Darzāb		AF	1972	35.98	65.38	33
+Dong Khilek		TH	1375	14.08	101.43	18
+Danville		US	354	39.76	-86.53	141
+Debīpur		IN	64	24.25	88.62	6
+Dno		RU	1113	57.83	29.97	9
+Dedovichi		RU	1113	57.55	29.95	9
+Dabao		CN	71	33.47	105.58	0
+Daqiao		CN	71	33.75	105.28	0
+Dazuocun		CN	65	24.89	118.97	0
+Dergachi		RU	368	51.23	48.77	145
+Dombarovskiy		RU	523	50.76	59.54	97
+Dossor		KZ	884	47.53	52.97	221
+Dananyu		CN	71	33.43	105.76	0
+Diassa		CI	674	6.42	-6.70	25
+Davutlar		TR	1273	37.73	27.29	2
+Dumar Kachhar		IN	147	23.17	82.11	6
+Dumont		BR	14	-21.24	-47.97	7
+Decatur		US	354	40.83	-84.93	141
+Dhahabān		SA	1048	18.10	41.62	31
+Donduşeni		MD	2851	48.24	27.61	170
+Dashi		CN	1	30.20	107.54	0
+Dānesfahān		IR	804	35.81	49.74	24
+Deganwy		GB	744	53.30	-3.83	15
+Dalumangcob		PH	249	7.22	124.30	44
+Djigbagui		CI	721	5.61	-6.87	25
+Debre Sīna		ET	619	9.85	39.76	37
+Deutsch-Wagram		AT	2045	48.30	16.57	85
+DuPont		US	393	47.10	-122.63	38
+Dubrovytsya		UA	1014	51.57	26.56	46
+Dōngxī Zhèn		CN	1	30.27	108.07	0
+Dorchester		CA	102	42.98	-81.07	48
+Dunblane		GB	481	56.19	-3.96	15
+Dolores		PH	968	12.04	125.48	44
+Dola		IN	147	23.22	82.13	6
+Dettingen an der Erms		DE	489	48.53	9.34	41
+Dos Hermanas		PH	612	10.74	123.04	44
+Dissen		DE	572	52.12	8.20	41
+Dombasle-sur-Meurthe		FR	921	48.62	6.36	69
+Dāsiripuram		IN	63	13.12	80.03	6
+Derecske		HU	1140	47.35	21.57	83
+Dayr al Ghuşūn		PS	1284	32.35	35.08	244
+Dodong-ri		KR	590	37.50	130.90	11
+Didoko		CI	918	6.02	-5.31	25
+Douradina		BR	155	-23.38	-53.29	7
+Dom Inocêncio		BR	357	-9.01	-41.97	58
+Dābhol		IN	13	17.59	73.18	6
+Damrei Phong		KH	1876	12.17	106.08	90
+Denekamp		NL	1316	52.38	7.01	142
+Damara		CF	778	4.96	18.70	148
+Donkamokam		IN	329	25.93	92.71	6
+Dunaföldvár		HU	2287	46.81	18.93	83
+Díon		GR	841	40.17	22.48	162
+Darnétal		FR	1198	49.45	1.15	69
+Dunavarsány		HU	1800	47.28	19.07	83
+Durga Nagar Part-V		IN	329	24.88	92.88	6
+Dediāpāda		IN	45	21.63	73.59	6
+Domérat		FR	564	46.36	2.53	69
+Detroit Lakes		US	689	46.82	-95.85	53
+Dhuusamarreeb		SO	1482	5.54	46.39	55
+Dielheim		DE	489	49.28	8.74	41
+Delligsen		DE	572	51.94	9.80	41
+Dialakoro		CI	1563	8.19	-5.84	25
+Druzhny		BY	1401	53.62	27.90	82
+Darya Khan Marri		PK	17	26.68	68.29	5
+Dayton		US	469	39.24	-119.59	38
+Dumangas		PH	612	10.82	122.71	44
+Dubovka		RU	601	53.95	38.06	9
+De Bilt		NL	735	52.11	5.18	142
+Dandi		IN	13	19.80	72.77	6
+Digoin		FR	1289	46.48	3.98	69
+Dambatta		NG	58	12.44	8.52	3
+DeForest		US	526	43.25	-89.34	53
+Dalmuir		GB	481	55.91	-4.43	15
+Deputado Irapuan Pinheiro		BR	121	-5.92	-39.27	58
+Doaba		PK	61	33.42	70.74	5
+Donets		UA	229	49.51	36.57	46
+Damonojodi		IN	264	18.76	82.92	6
+Djursholm		SE	208	59.40	18.06	94
+Dobříš		CZ	1818	49.78	14.17	118
+Dapa		PH	851	9.76	126.05	44
+Dunn Loring		US	636	38.89	-77.22	16
+Dévaványa		HU	1923	47.03	20.97	83
+Delta		US	419	38.74	-108.07	156
+Damulog		PH	413	7.48	124.94	44
+Dake-onsen		JP	761	37.61	140.36	12
+Dolianova		IT	1333	39.38	9.18	62
+Dhanwār		IN	236	24.41	85.98	6
+Dharmaragar		IN	704	24.35	92.13	6
+Dobrada		BR	14	-21.52	-48.39	7
+Duchcov		CZ	1648	50.60	13.75	118
+Dörentrup		DE	312	52.04	9.00	41
+Dŭstí		TJ	1102	37.35	68.66	160
+Dragalina		RO	2482	44.43	27.32	81
+Desaguadero		BO	145	-16.57	-69.03	72
+Déols		FR	1364	46.83	1.70	69
+Dardilly		FR	564	45.81	4.75	69
+Dehri		IN	147	22.67	75.52	6
+Doumbiadougou		CI	1015	6.60	-7.32	25
+Des Peres		US	608	38.60	-90.43	53
+Dubai Motor City		AE	79	25.05	55.24	39
+Dammartin-en-Goële		FR	140	49.05	2.68	69
+Dachne		UA	344	46.58	30.55	46
+Dobele		LV	2891	56.62	23.28	155
+Descanso		BR	449	-26.83	-53.50	7
+Daun		DE	1070	50.20	6.83	41
+Diby		CI	1412	5.66	-2.98	25
+Demidov		RU	814	55.27	31.52	9
+Denbigh		GB	744	53.18	-3.42	15
+Dahi		IN	147	22.11	74.59	6
+Dornstadt		DE	489	48.47	9.94	41
+Dimako		CM	1387	4.38	13.57	105
+Dereli		TR	1451	40.74	38.44	2
+Dormont		US	196	40.40	-80.03	16
+Dārapur		IN	227	34.51	74.41	6
+Dauphin		CA	407	51.15	-100.05	154
+Deutschlandsberg		AT	864	46.82	15.21	85
+Dhilwan		IN	11	31.51	75.35	6
+Drumheller		CA	243	51.46	-112.71	108
+Dubrovka		RU	663	53.69	33.51	9
+Dannenberg		DE	572	53.10	11.09	41
+Delogožda		MK	2223	41.26	20.72	195
+Dolo		IT	969	45.43	12.08	62
+Duşak		TM	1839	37.20	60.02	129
+Dahedian		CN	71	33.65	106.05	0
+Dahali		IN	329	26.10	91.50	6
+Dingshan		CN	66	28.71	106.59	0
+Delfinópolis		BR	109	-20.34	-46.85	7
+Delavan		US	526	42.63	-88.64	53
+Dalhart		US	130	36.06	-102.51	53
+Duférébo		CI	1412	7.09	-3.45	25
+Dēsamangalam		IN	363	10.75	76.23	6
+Dryanovo		BG	2076	42.98	25.48	121
+Dahe		CN	1	31.50	109.62	0
+Dommaranandyāla		IN	176	14.86	78.36	6
+Didymóteicho		GR	1997	41.35	26.49	162
+Denison		US	1105	42.02	-95.36	53
+Dalingxia		CN	4	22.54	114.00	0
+Dabbūrīya		IL	1747	32.69	35.37	135
+Deogiri		IN	13	20.32	77.80	6
+Doylestown		US	196	40.31	-75.13	16
+Dottignies		BE	1149	50.73	3.30	131
+Djiguenni		MR	1922	15.73	-8.67	116
+Dīzaj Dīz		IR	515	38.46	45.02	24
+Darley		AU	52	-37.66	144.44	28
+Delyatyn		UA	1022	48.52	24.63	46
+Dehaq		IR	202	33.10	50.96	24
+Dasht-e Archī		AF	1277	37.13	69.17	33
+Discovery Bay		JM	2398	18.46	-77.40	136
+Dougodou		CI	918	5.30	-5.35	25
+Doiwāla		IN	563	30.18	78.12	6
+Darfield		GB	30	53.53	-1.38	15
+Dongdai		CN	65	26.24	119.62	0
+Dinxperlo		NL	1224	51.86	6.49	142
+Druento		IT	366	45.13	7.58	62
+Dornstetten		DE	489	48.47	8.50	41
+Dhola		IN	45	21.88	71.77	6
+Dryden		CA	102	49.78	-92.75	154
+Delmar		US	31	42.62	-73.83	16
+Dragomireşti		RO	1845	44.92	25.33	81
+Dioundiou		NE	1729	12.62	3.54	107
+Dhannābah		PS	1284	32.31	35.04	244
+Datu Piang		PH	249	7.03	124.50	44
+Devnya		BG	835	43.22	27.57	121
+Dumbrăveni		RO	1398	46.23	24.57	81
+Džepčište		MK	1893	42.03	21.00	195
+Dunoon		GB	481	55.95	-4.93	15
+Dubí		CZ	1648	50.69	13.79	118
+Djalabango		GM	724	13.28	-16.68	217
+Dalaguete		PH	328	9.76	123.53	44
+Degache		TN	2224	33.98	8.21	158
+Dulayti		CN	74	47.77	87.08	36
+Diamondhead		US	1315	30.39	-89.36	53
+Dumbrăveni		RO	1691	47.65	26.42	81
+Dourado		BR	14	-22.10	-48.32	7
+Dharapur		IN	329	26.15	91.64	6
+Darque		PT	2128	41.68	-8.80	190
+Düzköy	Duezkoey	TR	1012	40.87	39.42	2
+Doué-la-Fontaine		FR	823	47.19	-0.28	69
+Djélisso		CI	647	10.19	-5.39	25
+Dylym		RU	500	43.07	46.63	9
+Desterro		BR	377	-7.29	-37.09	58
+Doctor Alberto Oviedo Mota		MX	159	32.23	-115.17	79
+Dowa		MW	184	-13.65	33.94	125
+Dietmannsried		DE	211	47.81	10.29	41
+Dahbed		UZ	502	39.76	66.92	178
+Dondi		IN	310	20.49	81.09	6
+Diapé		CI	1386	6.01	-3.93	25
+Dubovskoye		RU	286	47.41	42.77	9
+Duku		NG	668	11.24	4.91	3
+DAMAC Hills		AE	79	25.03	55.25	39
+Dahab		EG	2208	28.48	34.50	13
+Davidsonville		US	509	38.92	-76.63	16
+Dexter		US	608	36.80	-89.96	53
+Donji Vakuf		BA	431	44.14	17.40	157
+Dunajská Lužná		SK	669	48.08	17.26	199
+Delfim Moreira		BR	109	-22.51	-45.28	7
+Dekan		IN	147	24.71	75.10	6
+Downingtown		US	196	40.01	-75.70	16
+Déma		CI	674	7.31	-6.48	25
+Dărmăneşti		RO	1845	44.92	25.78	81
+Derbent		TR	226	38.01	32.02	2
+Dom Aquino		BR	487	-15.81	-54.92	177
+Dania		CI	674	7.15	-6.84	25
+Debak		MY	699	1.57	111.42	193
+Dan Gora		NG	58	11.53	8.15	3
+Decorah		US	1105	43.30	-91.79	53
+Ditang		CN	1	29.61	108.22	0
+Dehari		IN	45	20.15	72.74	6
+Dédifla		CI	674	7.29	-6.59	25
+Dumbarton		US	636	37.60	-77.49	16
+Denny		GB	481	56.02	-3.91	15
+Dairy Farm		SG	38	1.37	103.77	27
+Dabra		IN	310	21.78	83.08	6
+Drosiá		GR	450	38.12	23.86	162
+Dalton in Furness		GB	30	54.16	-3.18	15
+Durandé		BR	109	-20.20	-41.80	7
+Dorridge		GB	30	52.37	-1.75	15
+Deniliquin		AU	51	-35.53	144.95	26
+Donaldsonville		US	752	30.10	-90.99	53
+Duminichi		RU	794	53.93	35.11	9
+Don Wun		MM	649	17.14	97.27	32
+Dzerzhinskoye		RU	294	56.83	95.23	126
+Dubrovka		RU	1656	59.84	30.93	9
+Dāndedih		IN	236	24.16	86.33	6
+Darasun		RU	777	51.66	113.97	215
+Dinas Powys		GB	744	51.43	-3.21	15
+Darakokaha		CI	375	8.29	-5.16	25
+Dalavaipatti		IN	63	11.66	78.08	6
+Diok’nisi	Diok'nisi	GE	1030	41.63	42.39	106
+Dock Junction		US	576	31.20	-81.52	16
+Dar Ouled Khalifa		TN	1689	35.35	8.62	158
+Derby		US	419	39.84	-104.92	156
+Duvall		US	393	47.74	-121.99	38
+Dengkil		MY	374	2.86	101.68	101
+Dykanka		UA	911	49.83	34.52	46
+Dunbar		US	2067	38.36	-81.74	16
+Desterro de Entre Rios		BR	109	-20.66	-44.33	7
+Doha		IN	230	27.68	76.94	6
+Detmerode		DE	572	52.39	10.74	41
+Dolores		PH	339	14.02	121.41	44
+Dinghaicun		CN	65	26.28	119.79	0
+Dittelbrunn		DE	211	50.07	10.22	41
+Daulatpur		IN	64	25.33	88.33	6
+Dalhousie		IN	1236	32.55	75.95	6
+DuBois		US	196	41.12	-78.76	16
+Dyatlovo		BY	751	53.46	25.41	82
+Dobanovci		RS	250	44.83	20.22	111
+Djowol		MR	1966	16.06	-13.37	116
+Dayton		US	130	30.05	-94.89	53
+Dan Sadau		NG	1054	11.30	6.50	3
+Dahay		PH	287	6.39	124.71	44
+Djebibina		TN	2423	36.12	10.10	158
+Daryānah		LY	405	32.35	20.31	109
+Dungarvan		IE	1066	52.09	-7.63	130
+Diawara		SN	2382	15.02	-12.54	54
+Doñihue		CL	1108	-34.23	-70.96	30
+Dala		AO	719	-11.03	20.20	51
+Dala		AO	765	-13.78	16.72	51
+Deh Qā’ed	Deh Qa'ed	IR	1262	29.30	51.19	24
+Dinan Bashnoian Wala		PK	11	29.77	73.27	5
+Dighomi		GE	239	41.77	44.73	106
+Derā Nānak		IN	11	32.04	75.03	6
+Doctor Juan León Mallorquín		PY	865	-25.43	-55.25	98
+Dagotière		MU	2633	-20.24	57.56	246
+Draâ Esmar		DZ	1346	36.27	2.72	60
+Donabate		IE	313	53.49	-6.15	130
+Daruvar		HR	2444	45.59	17.23	163
+Dallgow-Döberitz	Dallgow-Doeberitz	DE	1200	52.54	13.06	41
+Dunellen		US	905	40.59	-74.47	16
+Dass		NG	432	10.00	9.52	3
+Dulao		PH	612	10.54	122.94	44
+Devin		BG	2337	41.74	24.40	121
+Dzidzantun		MX	270	21.25	-89.04	115
+Dusheti		GE	2825	42.09	44.70	106
+Dayton		US	435	35.49	-85.01	16
+Donaghadee		GB	780	54.64	-5.54	15
+Doljeşti		RO	1575	47.03	26.98	81
+Devils Lake		US	1492	48.11	-98.87	53
+Dhārchula		IN	563	29.85	80.52	6
+Devonshire Parish		BM	2935	32.31	-64.76	336
+Delson		CA	172	45.37	-73.55	48
+Daxi		CN	1	31.00	109.64	0
+Dilek		TR	406	38.44	38.25	2
+Dingalan		PH	599	15.39	121.39	44
+Desūla		IN	93	27.53	76.68	6
+Djebel Abiod		TN	1907	36.98	9.08	158
+Divinópolis do Tocantins		BR	855	-9.80	-49.21	220
+Diekirch		LU	2942	49.87	6.15	271
+Divion		FR	1019	50.47	2.51	69
+Dry Run		US	340	39.10	-84.33	16
+Dunboyne		IE	313	53.42	-6.47	130
+Decazeville		FR	574	44.56	2.25	69
+Dih		IN	101	26.14	81.41	6
+Darovskoy		RU	580	58.77	47.96	191
+Douar el Caïd el Gueddari		MA	185	34.42	-6.09	40
+Danbao		CN	71	32.86	104.77	0
+Divičani		BA	431	44.37	17.33	157
+Dokuchayevske		UA	229	49.89	36.45	46
+Dukhān		QA	2196	25.42	50.78	216
+Daganzo de Arriba		ES	88	40.54	-3.45	42
+Dornapal		IN	310	18.16	81.51	6
+Dannstadt-Schauernheim		DE	1070	49.44	8.31	41
+Donnacona		CA	172	46.68	-71.72	48
+Dodóni		GR	1862	39.54	20.77	162
+Dolzhanskaya		RU	351	46.63	37.80	9
+Degerfors		SE	1303	59.24	14.43	94
+Djebeniana		TN	909	35.03	10.91	158
+Delafield		US	526	43.06	-88.40	53
+Dhanāid		BD	20	23.95	90.31	10
+Dolni Chiflik		BG	835	42.99	27.72	121
+Decimomannu		IT	1333	39.31	8.97	62
+Douglas		US	459	42.05	-71.74	16
+Dačice		CZ	1626	49.08	15.44	118
+Düdingen		CH	2210	46.85	7.19	204
+Dadiya		NG	527	9.62	11.44	3
+Demopolis		US	1100	32.52	-87.84	53
+Dolores		ES	376	38.14	-0.77	42
+Dăneţi		RO	1035	43.98	24.05	81
+Dumbrava Roşie		RO	1575	46.88	26.43	81
+Doké		CI	1015	6.59	-8.11	25
+Diamarakro		CI	1412	6.24	-3.32	25
+Dobruška		CZ	1643	50.29	16.16	118
+Diangbanasso		CI	647	9.08	-4.64	25
+Doxey		MX	972	20.09	-99.24	8
+Dolores		NI	2267	11.86	-86.22	134
+Dayton		US	905	40.37	-74.51	16
+Dinahican		PH	339	14.72	121.72	44
+Dirceu Arcoverde		BR	357	-9.34	-42.43	58
+Doutor Severiano		BR	352	-6.09	-38.37	58
+Duntocher		GB	481	55.92	-4.42	15
+Delphos		US	340	40.84	-84.34	16
+Dalton		US	459	42.47	-73.17	16
+Dairo		CI	918	5.66	-5.47	25
+Dixcove		GH	724	4.80	-1.95	56
+Dogana		SM	2862	43.98	12.49	334
+Dāringbārhi		IN	264	19.91	84.12	6
+Damrei Choan Khla		KH	2502	12.69	104.90	90
+Dolgoderevenskoye		RU	269	55.35	61.34	97
+Dianoufla		CI	674	6.80	-6.01	25
+Dunay		RU	494	42.88	132.34	176
+Doverlândia		BR	206	-16.72	-52.32	7
+Dade City		US	317	28.36	-82.20	16
+Derne		DE	312	51.57	7.52	41
+Dubrowna		BY	757	54.57	30.69	82
+Diekholzen		DE	572	52.10	9.92	41
+Delden		NL	1316	52.26	6.71	142
+Dragodana		RO	1845	44.73	25.35	81
+Dúrcal		ES	438	36.99	-3.57	42
+Daspalla		IN	264	20.34	84.85	6
+Desna		UA	903	50.93	30.77	46
+Dancu		RO	733	47.15	27.67	81
+Diacohou-Sud		CI	674	6.79	-5.87	25
+Dettelbach		DE	211	49.80	10.17	41
+Dores do Rio Preto		BR	566	-20.69	-41.85	7
+Domène		FR	564	45.20	5.83	69
+Dernekpazarı	Dernekpazari	TR	1012	40.80	40.24	2
+Dhromolaxia		CY	1796	34.88	33.59	236
+Dingras		PH	1246	18.10	120.70	44
+Dionísio		BR	109	-19.84	-42.78	7
+Dobroslav		UA	344	46.82	30.95	46
+Dehua		CN	66	26.47	108.74	0
+Dong’an	Dong'an	CN	1	31.78	109.09	0
+Domat		CH	2258	46.83	9.45	204
+Denise		BR	487	-14.74	-57.05	177
+Digal		PH	249	6.75	124.80	44
+Dor Mărunt		RO	2482	44.45	26.92	81
+Darnestown		US	509	39.10	-77.29	16
+Dulovo		BG	2358	43.82	27.15	121
+Doftana		RO	1214	45.15	25.80	81
+Divonne-les-Bains		FR	564	46.36	6.13	69
+Dovol’noye	Dovol'noye	RU	190	54.49	79.67	89
+Dumra		IN	236	23.80	86.21	6
+Donges		FR	823	47.32	-2.08	69
+Dinkelscherben		DE	211	48.35	10.59	41
+Dampremy		BE	1149	50.42	4.43	131
+Divjakë		AL	1894	41.00	19.53	202
+Delbarān		IR	776	35.25	47.99	24
+De Queen		US	1137	34.04	-94.34	53
+Demirtaş		TR	90	40.27	29.10	2
+Dabolim		IN	1578	15.40	73.86	6
+Dmitriyevka		RU	877	52.88	40.79	9
+Dayr Dibwān		PS	1284	31.91	35.27	244
+Dillon		US	1360	34.42	-79.37	16
+Durach		DE	211	47.69	10.34	41
+Danbury		GB	30	51.72	0.58	15
+Donimalai Township		IN	33	15.06	76.59	6
+Daraga		PH	1191	13.15	123.71	44
+Dolores		HN	1883	14.87	-88.82	143
+Deomali		IN	1925	27.19	95.47	6
+Domobly		CI	1015	6.53	-7.57	25
+Devrekani		TR	1452	41.60	33.84	2
+Dagumba-an		PH	413	8.15	124.59	44
+Dietenheim		DE	489	48.21	10.07	41
+Dalkey		IE	313	53.28	-6.10	130
+Dūst Moḩammad Khān		IR	534	31.14	61.79	24
+Dondukovskaya		RU	1363	44.88	40.36	9
+Deizisau		DE	489	48.71	9.39	41
+Decize		FR	1289	46.83	3.46	69
+Dokshytsy		BY	757	54.89	27.77	82
+Djidoubaye		CI	1015	6.09	-7.49	25
+Diangobo		CI	1412	6.57	-3.34	25
+Dobroeşti		RO	2342	44.45	26.18	81
+Dahili		CI	721	5.50	-6.78	25
+Domna		RU	777	51.89	113.15	215
+Downside		GB	30	51.31	-0.41	15
+Deh Pahn		IR	485	34.35	47.14	24
+Devon		CA	243	53.37	-113.74	108
+Dovhe		UA	1288	48.37	23.28	46
+Dumingag		PH	315	8.17	123.35	44
+Dankama		NG	444	13.30	7.79	3
+Douglas		US	1868	42.76	-105.38	156
+Diosig		RO	1204	47.30	22.00	81
+Dealesville		ZA	531	-28.67	25.77	14
+Decatur		US	130	33.23	-97.59	53
+Divinolândia de Minas		BR	109	-18.80	-42.61	7
+Dhorīmanna		IN	93	25.20	71.44	6
+Dorgali		IT	1333	40.29	9.59	62
+De Soto		US	608	38.14	-90.56	53
+Dhali		IN	63	10.51	77.19	6
+Dromore		GB	780	54.41	-6.15	15
+Den Burg		NL	412	53.05	4.80	142
+Diéouzon		CI	1015	7.16	-7.32	25
+Dedenëvo		RU	1017	56.24	37.52	9
+Dazkırı	Dazkiri	TR	989	37.92	29.86	2
+Dornach		CH	2583	47.48	7.62	204
+Dālakī		IR	1262	29.43	51.29	24
+Daroot-Korgon		KG	826	39.55	72.21	139
+Debeljača		RS	1098	45.07	20.60	111
+Dari		IN	236	23.72	85.38	6
+Dāvūdābād		IR	41	35.40	51.56	24
+Dois Irmãos do Tocantins		BR	855	-9.26	-49.06	220
+Dahlonega		US	576	34.53	-83.98	16
+Dalhem		BE	1149	50.71	5.73	131
+Diveyevo		RU	254	55.04	43.25	9
+Duki		PK	199	30.15	68.57	5
+Dul’durga	Dul'durga	RU	777	50.67	113.59	215
+Damnak Khchas		KH	1380	13.50	103.41	90
+Dobrotvir		UA	320	50.21	24.38	46
+Dedebit		ET	629	14.07	37.76	37
+Deokar		IN	310	21.57	81.32	6
+Drabiv		UA	940	49.96	32.15	46
+Dukhnah		SA	409	25.36	43.62	31
+Dhānal		IN	13	21.15	79.54	6
+Drebkau		DE	1200	51.65	14.22	41
+Doğanyol		TR	406	38.31	39.03	2
+Doutor Camargo		BR	155	-23.56	-52.22	7
+Divisa Alegre		BR	109	-15.72	-41.34	7
+Dom Expedito Lopes		BR	357	-6.96	-41.64	58
+Daryāpur Kalān		IN	18	28.81	77.01	6
+Dzhalka		RU	874	43.32	45.99	9
+Dalby		SE	753	55.67	13.35	94
+Dumari urf Damodarpur Shahjahan		IN	182	26.10	85.36	6
+Diamante		BR	377	-7.43	-38.26	58
+Doullens		FR	1019	50.16	2.34	69
+Dighton		US	459	41.81	-71.12	16
+Diaguily		MR	2314	14.85	-12.39	116
+Dengi		NG	303	9.37	9.96	3
+Drayo		CI	918	6.26	-6.04	25
+Dungamal		IN	264	19.68	85.18	6
+Druten		NL	1224	51.89	5.61	142
+Duarte		MX	195	21.09	-101.52	8
+Dullstroom		ZA	739	-25.42	30.11	14
+Deta		RO	991	45.39	21.22	81
+Danville		US	1100	34.41	-87.09	53
+Dunlap		US	354	41.64	-85.92	141
+Derýneia		CY	2150	35.06	33.96	288
+Diogountourou		MR	2314	14.77	-12.25	116
+Dayr Yūsuf		JO	519	32.49	35.80	110
+Działoszyn	Dzialoszyn	PL	470	51.12	18.87	84
+Darregueira		AR	506	-37.69	-63.16	47
+Dayr al ‘Aşāfīr	Dayr al 'Asafir	SY	1532	33.47	36.42	71
+Donsol		PH	1191	12.91	123.59	44
+Delle		FR	1289	47.51	7.00	69
+Dubňany		CZ	698	48.92	17.09	118
+Domusnovas		IT	1333	39.32	8.65	62
+Dingle		PH	612	11.00	122.67	44
+Dobczyce		PL	379	49.88	20.09	84
+Dmitriyev		RU	642	52.13	35.08	9
+Delvinë		AL	1515	39.95	20.10	202
+Dietfurt		DE	211	49.04	11.59	41
+Digvijaygram		IN	45	22.43	69.83	6
+Dornhan		DE	489	48.35	8.51	41
+Darlington		US	1360	34.30	-79.88	16
+Dietlikon / Dietlikon (Dorf)		CH	686	47.42	8.62	204
+Dem’yanovo	Dem'yanovo	RU	580	60.35	47.08	191
+Dayr Sāmit		PS	1284	31.52	34.97	244
+District Heights		US	509	38.86	-76.89	16
+Dohna		DE	522	50.96	13.86	41
+Délegyháza		HU	1800	47.24	19.09	83
+Dehu		IN	13	18.72	73.77	6
+Deißlingen	Deisslingen	DE	489	48.11	8.61	41
+Dötlingen		DE	572	52.94	8.38	41
+Denmead		GB	30	50.90	-1.07	15
+Dungarpur		IN	45	21.29	71.76	6
+Dongyuan		CN	65	24.92	118.75	0
+Dilsen		BE	555	51.04	5.72	131
+Drayton Valley		CA	243	53.22	-114.99	108
+Dona Euzébia		BR	109	-21.32	-42.81	7
+Derendingen		CH	2583	47.20	7.59	204
+Dossobuono		IT	969	45.39	10.91	62
+Dianambroufla		CI	674	6.66	-5.62	25
+Dzumogne		YT	2914	-12.72	45.12	279
+De Soto		US	711	38.98	-94.97	53
+Dabo		SN	1568	12.88	-14.48	54
+Dynów		PL	1158	49.82	22.23	84
+Darcinópolis		BR	855	-6.71	-47.75	220
+Daraj		LY	2369	30.17	10.46	109
+Daundi Lohara		IN	310	20.79	81.06	6
+Dąbrowa Białostocka	Dabrowa Bialostocka	PL	875	53.65	23.35	84
+Doornkop		ZA	739	-25.61	29.43	14
+Dame-Marie		HT	1603	18.56	-74.42	114
+Dunningen		DE	489	48.21	8.51	41
+Dassun		PH	1258	17.75	121.71	44
+Dierdorf		DE	1070	50.55	7.65	41
+Duvenstedt		DE	152	53.71	10.10	41
+Dubna		RU	601	54.15	36.96	9
+Diasson		CI	1386	5.97	-3.73	25
+Dabai		NG	1547	11.48	5.21	3
+Denderhoutem		BE	555	50.87	4.02	131
+Düğrek	Duegrek	TR	1632	37.21	28.41	2
+Domanivka		UA	616	47.63	30.99	46
+Diboké		CI	1015	6.44	-8.11	25
+Dünyamalılar	Dunyamalilar	AZ	2666	39.77	47.76	61
+Dulce Grande		MX	422	23.00	-102.17	8
+Dyougoublé		CI	647	9.53	-5.93	25
+Dhin		IN	11	31.27	75.61	6
+Daru		SL	256	7.99	-10.84	151
+Daxi		CN	1	28.80	109.17	0
+Dhodra Mohār		IN	147	22.27	77.89	6
+Danilovka		RU	316	50.36	44.11	132
+Dighāwāni		IN	147	22.21	78.81	6
+Du Quoin		US	112	38.01	-89.24	53
+Deïr el Ahmar		LB	2048	34.13	36.13	80
+Dukhovnitskoye		RU	368	52.48	48.21	145
+Dappar		IN	11	30.52	76.82	6
+Douglas		CA	1675	45.99	-66.77	269
+Dongditou		CN	9	39.27	117.37	0
+Dahme		DE	1200	51.87	13.43	41
+Diouloulou		SN	1101	13.05	-16.60	54
+Dunnville		CA	102	42.90	-79.62	48
+Dives-sur-Mer		FR	1198	49.28	-0.10	69
+Durena		IN	310	22.38	82.59	6
+Divnomorskoye		RU	351	44.50	38.13	9
+Dickson City		US	196	41.47	-75.61	16
+Dzilam González		MX	270	21.28	-88.93	115
+Delano		US	689	45.04	-93.79	53
+Drăgăneşti		RO	1092	45.78	27.47	81
+Dodworth		GB	30	53.54	-1.53	15
+Domingo Arenas		MX	179	19.14	-98.46	8
+Dömsöd	Doemsoed	HU	1800	47.09	19.01	83
+Ditrău		RO	2231	46.82	25.52	81
+Dāsināyakkanpatti		IN	63	11.61	78.14	6
+Divisa Nova		BR	109	-21.51	-46.20	7
+Dowagiac		US	467	41.98	-86.11	168
+Danyi-Apéyémé		TG	1722	7.20	0.70	67
+Davydovka		RU	301	51.16	39.43	9
+Disina		NG	432	11.48	9.92	3
+Dabizhuang		CN	9	39.19	117.26	0
+Dărmăneşti		RO	1691	47.73	26.15	81
+Dakoutun		CN	9	39.58	117.23	0
+Duonfla		CI	2801	6.84	-5.50	25
+Debësy		RU	464	57.65	53.81	119
+DeFuniak Springs		US	317	30.72	-86.12	53
+Dīshmūk		IR	1608	31.30	50.40	24
+Dosson		IT	969	45.64	12.25	62
+Dobřany		CZ	1190	49.65	13.29	118
+Doun Yay		KH	2480	10.78	104.44	90
+Digaru Gaon		IN	329	26.16	91.99	6
+Dourges		FR	1019	50.44	2.99	69
+Duba-Yurt		RU	874	43.04	45.73	9
+Dudeştii Vechi		RO	991	46.05	20.48	81
+Divenié		CG	1474	-2.68	12.09	73
+Didizo		CI	918	5.65	-5.46	25
+Dowzeyn		IR	1006	37.13	55.58	24
+Dankalwa		NG	1448	11.74	12.19	3
+Dachuan		CN	71	33.72	104.44	0
+Dudenhofen		DE	1070	49.32	8.39	41
+Dietenhofen		DE	211	49.40	10.69	41
+Doutor Ulysses		BR	155	-24.57	-49.42	7
+Djidjikro		CI	1386	5.31	-4.88	25
+Douba		CN	71	33.26	105.47	0
+Demyansk		RU	1071	57.64	32.47	9
+Deer Park		US	340	39.21	-84.39	16
+Damwâld		NL	1460	53.29	6.00	142
+Douglass Hills		US	482	38.24	-85.55	174
+Duivendrecht		NL	412	52.33	4.94	142
+Drajna de Jos		RO	1214	45.22	26.05	81
+Davyd-Haradok		BY	784	52.06	27.22	82
+Dhar Souk		MA	276	34.65	-4.28	40
+Dārkhovīn		IR	372	30.74	48.42	24
+Diónysos		GR	450	38.10	23.88	162
+Dībāj		IR	1264	36.43	54.22	24
+Despeñaderos		AR	142	-31.81	-64.29	70
+Dromore		GB	780	54.51	-7.46	15
+Dannevirke		NZ	1646	-40.21	176.10	91
+Dunholme		GB	30	53.30	-0.47	15
+Dymer		UA	1120	50.79	30.30	46
+Deggingen		DE	489	48.60	9.72	41
+Dimawso		MM	2619	19.55	97.16	32
+Dartmouth		GB	30	50.35	-3.58	15
+Dresher		US	196	40.14	-75.17	16
+Diakoptó		GR	1257	38.20	22.20	162
+Dolgorukovo		RU	577	52.32	38.35	9
+Devoto		AR	142	-31.40	-62.31	70
+Dainville		FR	1019	50.28	2.73	69
+Doumé		CM	1387	4.23	13.45	105
+Douradina		BR	345	-22.04	-54.61	138
+Dūsi		IN	63	12.78	79.68	6
+Dubki		RU	500	43.02	46.84	9
+Dobrovelychkivka		UA	1085	48.39	31.18	46
+Dobreşti		RO	1204	46.85	22.30	81
+Dettingen unter Teck		DE	489	48.62	9.45	41
+Donja Mahala		BA	431	45.04	18.67	157
+Dalry		GB	481	55.71	-4.72	15
+Dniprovske		UA	324	48.59	34.41	46
+Deuchendorf		AT	864	47.47	15.32	85
+Dobroye		RU	577	52.86	39.81	9
+Dwāraka Tirumala		IN	176	16.95	81.26	6
+Duquesne		US	196	40.38	-79.86	16
+Dairago		IT	233	45.57	8.86	62
+Dzierzgoń		PL	597	53.92	19.35	84
+Durham		US	78	39.65	-121.80	38
+Douékpé		CI	1015	7.14	-7.33	25
+Dayr Abū Ḑa‘īf	Dayr Abu Da'if	PS	1284	32.46	35.36	244
+Dibao		CN	1	30.66	108.90	0
+Dina Huapi		AR	1616	-41.07	-71.16	189
+Dāvūdābād		IR	582	34.29	49.86	24
+Dehdez		IR	372	31.71	50.29	24
+Dokmoka		IN	329	26.21	93.05	6
+Dalavaypuram		IN	63	9.39	77.50	6
+Demikhovo		RU	1017	55.80	38.88	9
+Dworp		BE	555	50.73	4.30	131
+Datas		BR	109	-18.45	-43.66	7
+Dedoplistsqaro		GE	2549	41.47	46.10	106
+Dronero		IT	366	44.46	7.36	62
+Dechy		FR	1019	50.35	3.12	69
+Dobrota		ME	3031	42.45	18.77	229
+Dayton		US	482	39.11	-84.47	16
+Domnești		RO	2342	44.40	25.92	81
+Debdou		MA	548	33.98	-3.04	40
+Dumpay		PH	1246	15.88	120.39	44
+Diepoldsau		CH	1758	47.39	9.66	204
+Dallar		AZ	2169	40.86	46.03	61
+Doornsteeg		NL	1224	52.23	5.45	142
+Diboll		US	130	31.19	-94.78	53
+Dashtika		BD	403	24.90	89.34	10
+Dol-de-Bretagne		FR	1051	48.55	-1.75	69
+Djibrosso		CI	1563	8.77	-7.00	25
+Dundori		KE	518	-0.25	36.24	34
+Dettenhausen		DE	489	48.61	9.10	41
+Dāvrapāda		IN	13	18.80	73.08	6
+Duga Resa		HR	2163	45.45	15.50	163
+Donske		UA	348	47.51	37.54	46
+Dingwall		GB	481	57.60	-4.43	15
+Dowsett Highlands		US	772	21.34	-157.83	214
+Dolní Lutyně		CZ	908	49.90	18.43	118
+Delhi		CA	102	42.85	-80.50	48
+Domampot		PH	1246	16.00	120.65	44
+Dulangan		PH	612	11.46	122.96	44
+Dorongan Punta		PH	1246	15.81	120.32	44
+Donji Miholjac		HR	1759	45.76	18.17	163
+Dacula		US	576	33.99	-83.90	16
+Desaguadero		PE	1003	-16.57	-69.04	20
+Dasing		DE	211	48.38	11.05	41
+Deer Lake		CA	1537	49.17	-57.43	258
+Dzhubga		RU	351	44.32	38.71	9
+Desūr		IN	63	12.44	79.48	6
+Dainé II		CI	1015	7.43	-7.61	25
+Dalimammadli		AZ	2864	40.69	46.57	61
+Drăguşeni		RO	1092	45.97	27.75	81
+Differdange		LU	2228	49.52	5.89	271
+Dompierre-sur-Mer		FR	954	46.19	-1.06	69
+Dembankané		SN	2382	15.09	-12.70	54
+Daouo		CI	674	7.40	-6.62	25
+Dharampur		IN	182	25.88	85.77	6
+Donsohouo		CI	918	6.45	-5.70	25
+Dusslingen		DE	489	48.45	9.06	41
+Digheli		IN	329	26.44	91.46	6
+Dosrius		ES	181	41.58	2.42	42
+Delong		CN	1	28.91	107.26	0
+Dalgopol		BG	835	43.05	27.35	121
+Dārāb Kolā		IR	976	36.56	53.25	24
+Dolni Dabnik		BG	1650	43.40	24.43	121
+Delhi Hills		US	340	39.09	-84.61	16
+Deba		ES	782	43.30	-2.35	42
+Dietramszell		DE	211	47.85	11.60	41
+Debrzno		PL	597	53.54	17.24	84
+Dāmalerimuttūr		IN	63	12.54	78.57	6
+Dove Valley		US	419	39.58	-104.84	156
+De Witt		US	1105	41.82	-90.54	53
+Desselgem		BE	555	50.89	3.36	131
+Dom Silvério		BR	109	-20.16	-42.97	7
+Dingden		DE	312	51.77	6.61	41
+De Westereen		NL	1460	53.26	6.04	142
+Dumfries		US	636	38.57	-77.33	16
+Deh-e Moḩsen		IR	816	33.43	48.33	24
+Domeikava		LT	888	54.97	23.92	186
+Driedorf		DE	462	50.63	8.18	41
+Dahlen		DE	522	51.36	13.00	41
+Danilovgrad		ME	3046	42.55	19.15	229
+Dōjō		JP	241	35.86	139.61	12
+Douvrin		FR	1019	50.51	2.83	69
+Daday		TR	1452	41.48	33.47	2
+Dawangtai		CN	9	39.28	117.49	0
+Davydiv		UA	320	49.75	24.14	46
+Dorgeli		RU	500	42.67	47.29	9
+Dado		PH	249	7.05	124.46	44
+Douvres-la-Délivrande		FR	1198	49.29	-0.38	69
+Decima		IT	713	44.71	11.23	62
+Delta		MX	159	32.35	-115.20	79
+Dmitrovsk		RU	863	52.51	35.15	9
+Dargaville		NZ	2031	-35.93	173.88	91
+Diguvametta		IN	176	15.40	78.83	6
+Djékanou		CI	920	6.48	-5.12	25
+Dangyang		CN	1	31.41	109.98	0
+Drăgăneşti		RO	1214	44.82	26.30	81
+Duncans		JM	2918	18.47	-77.54	136
+Dornheim		DE	462	49.88	8.48	41
+Dursunlu		TR	706	36.17	36.16	2
+Dastnā’	Dastna'	IR	1428	32.06	50.77	24
+Dobšiná		SK	1063	48.82	20.37	199
+Diamante do Norte		BR	155	-22.66	-52.86	7
+Daleville		US	1100	31.31	-85.71	53
+Devecser		HU	1957	47.10	17.44	83
+Doctor Mora		MX	195	21.14	-100.32	8
+Diano Marina		IT	511	43.91	8.08	62
+Doğankent		TR	167	36.84	35.34	2
+Drăguţeşti		RO	1781	44.97	23.23	81
+Doschatoye		RU	254	55.39	42.10	9
+Dos Palos		US	78	36.99	-120.63	38
+Deleşti		RO	1835	46.70	27.55	81
+Dvurechensk		RU	214	56.60	61.10	97
+Daghāgheleh		IR	372	31.39	48.69	24
+Damêrdjôg		DJ	480	11.49	43.19	173
+Dayu		CN	71	33.83	104.04	0
+Dridu		RO	2166	44.70	26.45	81
+Desvres		FR	1019	50.67	1.83	69
+Dunlap		US	435	35.37	-85.39	53
+Dinteloord		NL	1028	51.63	4.37	142
+Dersca		RO	1653	47.98	26.20	81
+Dioulabougou-Boléko		CI	918	5.35	-5.17	25
+Dobroteşti		RO	2181	44.28	24.88	81
+Dayton		US	689	45.24	-93.51	53
+Doffing		US	130	26.27	-98.39	53
+Dairy Flat		NZ	201	-36.67	174.65	91
+Divino de São Lourenço		BR	566	-20.62	-41.68	7
+Dudpatil I		IN	329	24.91	92.79	6
+Deschutes River Woods		US	460	43.99	-121.36	38
+Djidji		CI	918	6.15	-5.69	25
+Dollymount		IE	313	53.36	-6.18	130
+Dananon		CI	674	7.61	-6.36	25
+Dar Ali Ben Hassene		TN	1627	35.50	10.70	158
+Dhatau		IN	13	18.43	73.15	6
+Demarest		US	905	40.96	-73.96	16
+Donoratico		IT	748	43.17	10.57	62
+Dungarpur		IN	45	21.45	70.49	6
+Dollyar-Dzhagir		AZ	2169	40.88	46.04	61
+Duda		RO	1835	46.75	28.04	81
+Derebucak		TR	226	37.39	31.51	2
+Dores de Guanhães		BR	109	-19.06	-42.93	7
+Dondon		HT	1396	19.53	-72.24	114
+Doksy		CZ	1573	50.56	14.66	118
+Dhrosiá		GR	1929	38.48	23.55	162
+Doña Mencía		ES	438	37.55	-4.36	42
+Dvory nad Žitavou		SK	1674	47.99	18.27	199
+Domaniç		TR	1199	39.80	29.61	2
+Dellwood		US	608	38.75	-90.29	53
+Daigyōji		JP	192	33.60	130.85	12
+Dadhapatna		IN	264	20.41	85.83	6
+Draai		NL	412	52.66	4.87	142
+Diegem		BE	555	50.90	4.43	131
+Donington le Heath		GB	30	52.71	-1.38	15
+Draa Klalouche		DZ	887	35.79	5.98	60
+Dib Dibba		OM	2598	26.20	56.26	152
+Dubrovitsy		RU	1017	55.44	37.49	9
+Dhobley		SO	1033	0.41	41.01	55
+Dalyan		TR	1632	36.83	28.64	2
+Dahoua		CI	1015	6.68	-7.35	25
+Dahn		DE	1070	49.15	7.78	41
+Dolna Banya		BG	2178	42.31	23.76	121
+Dores do Turvo		BR	109	-20.98	-43.19	7
+Damião		BR	377	-6.60	-35.94	58
+Dunsborough		AU	123	-33.61	115.10	59
+Desa		RO	1035	43.87	23.03	81
+Djiroutou		CI	721	5.37	-7.28	25
+Drusenheim		FR	921	48.76	7.95	69
+Davison		US	467	43.03	-83.52	168
+Devasthanam		IN	63	12.67	78.58	6
+Doptāla		IN	13	19.80	79.34	6
+Deale		US	509	38.78	-76.56	16
+Döwletli	Doewletli	TM	1042	38.01	65.57	129
+Dzan		MX	270	20.39	-89.47	115
+Desloge		US	608	37.87	-90.53	53
+Doğansu		TR	1459	39.13	42.73	2
+Dörpen		DE	572	52.96	7.32	41
+Duryea		US	196	41.34	-75.74	16
+Djebilet Rosfa		DZ	1219	34.86	0.83	60
+Dowlatābād-e Esfandaqeh		IR	514	28.72	57.14	24
+Descoberto		BR	109	-21.46	-42.97	7
+Die		FR	564	44.75	5.37	69
+Damara Patpara		IN	329	25.94	90.79	6
+Denisovka		KZ	1115	52.45	61.75	235
+Datchet		GB	30	51.48	-0.58	15
+Dzhida		RU	755	50.68	106.18	175
+Dīzaj		IR	515	37.21	44.93	24
+Dalwangan		PH	413	8.20	125.04	44
+Derio		ES	782	43.31	-2.88	42
+Dom Cavati		BR	109	-19.37	-42.11	7
+Daobli		CI	1015	5.88	-7.48	25
+Dbarwa		ER	2253	15.10	38.83	181
+Dom Joaquim		BR	109	-18.97	-43.26	7
+Duszniki-Zdrój		PL	442	50.40	16.39	84
+Dhīnde		IN	227	32.63	74.78	6
+Dingelstädt	Dingelstaedt	DE	1089	51.32	10.32	41
+Dragomireşti		RO	1835	46.63	27.35	81
+Dancagan		PH	413	7.61	125.00	44
+Denver City		US	130	32.96	-102.83	53
+Dulceşti		RO	1575	46.97	26.77	81
+Daligépalenyoa		CI	918	5.83	-5.94	25
+Dowrāhak		IR	1262	27.95	51.96	24
+Dieulouard		FR	921	48.84	6.07	69
+Dariāpur		IN	182	25.39	85.96	6
+Dendron		ZA	931	-23.37	29.32	14
+Drogenbos		BE	555	50.79	4.31	131
+Detchino		RU	794	54.81	36.31	9
+Dürrröhrsdorf	Duerrroehrsdorf	DE	522	51.03	14.00	41
+Dos Ríos		MX	662	18.95	-97.03	8
+Dubrave Gornje		BA	431	44.47	18.73	157
+Demba Kunda		GM	2684	13.25	-14.27	217
+Dera Gopipur		IN	1236	31.88	76.22	6
+Domselaar		AR	506	-35.07	-58.29	47
+Djohong		CM	1021	6.83	14.70	105
+Daogao		CN	71	34.50	103.12	0
+Dibombari		CM	237	4.18	9.66	105
+Diorholé		CI	1563	7.80	-6.37	25
+Daulatpur		IN	1236	31.79	75.99	6
+Dolní Břežany		CZ	1818	49.96	14.46	118
+Dmytrivka		UA	344	45.97	28.99	46
+Doctor Juan Manuel Frutos		PY	1985	-25.38	-55.83	98
+Dornum		DE	572	53.65	7.43	41
+Dacono		US	419	40.08	-104.94	156
+Dzoragyugh		AM	2553	40.17	45.19	122
+Duokro		CI	2801	6.66	-5.23	25
+Dunguan		PH	287	6.95	124.86	44
+Dāmaneh		IR	202	33.02	50.49	24
+Dundonald		ZA	739	-26.25	30.82	14
+Désertines		FR	564	46.35	2.62	69
+Daneş		RO	1107	46.22	24.70	81
+Dogozo		CI	918	5.69	-5.05	25
+Drăgăneşti-Vlaşca		RO	2181	44.10	25.60	81
+Deyskoye		RU	1018	43.48	44.16	9
+Darátsos		GR	1391	35.50	23.97	162
+Dumeşti		RO	733	47.18	27.35	81
+Djébonoua		CI	375	7.52	-5.07	25
+Doiceşti		RO	1845	44.98	25.40	81
+Dianzi		CN	71	34.63	103.66	0
+Dhekorgorha		IN	329	26.79	94.17	6
+Devine		US	130	29.14	-98.91	53
+Donzère		FR	564	44.44	4.71	69
+Dalarik		AM	2082	40.23	43.87	122
+Danville		US	196	40.96	-76.61	16
+Duffield		GB	30	52.99	-1.49	15
+Deňizhan		TM	1259	37.24	61.25	129
+Dagba		CI	647	9.25	-5.96	25
+Deauville		FR	1198	49.36	0.07	69
+Dielsdorf		CH	686	47.48	8.46	204
+Déraouan		CI	674	6.89	-6.42	25
+Ðurđevo	Durdevo	RS	1098	45.33	20.07	111
+Donora		US	196	40.17	-79.86	16
+Dardanelle		US	1137	35.22	-93.16	53
+DeWitt		US	467	42.84	-84.57	168
+Dodgeville		US	526	42.96	-90.13	53
+Dorna Cândrenilor		RO	1691	47.35	25.25	81
+Dachswald		DE	489	48.75	9.12	41
+Dersingham		GB	30	52.85	0.50	15
+Dinganen		PH	249	7.33	124.38	44
+Dallas		US	341	35.32	-81.18	16
+Djiro-Gnépahio		CI	721	4.85	-6.63	25
+Doberschütz		DE	522	51.50	12.75	41
+Danguwapasi		IN	236	22.17	85.59	6
+Dulles Town Center		US	636	39.03	-77.42	16
+Damagaram Takèr		NE	832	14.14	9.48	107
+Dachnoye		RU	856	43.08	44.74	9
+Dány		HU	1800	47.52	19.54	83
+Digbam		CI	674	6.41	-6.24	25
+Dansuli		PH	287	6.64	124.58	44
+Diamante d’Oeste	Diamante d'Oeste	BR	155	-24.94	-54.10	7
+Dischingen		DE	489	48.70	10.37	41
+Dansville		US	31	42.56	-77.70	16
+Da		CI	1015	6.97	-7.55	25
+Dolinka		KZ	587	49.68	72.68	75
+Dobromyl		UA	320	49.57	22.79	46
+Danville		US	1538	42.91	-71.12	16
+Diébly		CI	1015	7.10	-7.22	25
+Dve Mogili		BG	1473	43.59	25.87	121
+Dehkūyeh		IR	257	27.85	54.42	24
+Dolores		PH	599	15.09	120.53	44
+Dumlupınar	Dumlupinar	TR	83	40.12	32.94	2
+Del Monte Forest		US	78	36.59	-121.95	38
+Dětmarovice		CZ	908	49.89	18.46	118
+Deh Cheshmeh		IR	1428	32.23	50.55	24
+Drap		FR	356	43.76	7.32	69
+Dirksland		NL	358	51.75	4.10	142
+Dobrzeń Wielki		PL	1436	50.77	17.85	84
+Daaden		DE	1070	50.73	7.97	41
+Dougbafra		CI	918	6.35	-5.40	25
+Dashtī		IR	769	27.18	53.00	24
+Dukhovshchina		RU	814	55.19	32.41	9
+Diamankani		CI	647	10.56	-6.53	25
+Dal’neye Konstantinovo	Dal'neye Konstantinovo	RU	254	55.81	44.09	9
+Dumitra		RO	1733	47.22	24.48	81
+Dorno		IT	233	45.15	8.95	62
+Donnington		GB	30	51.95	-1.72	15
+Deysbrook		GB	30	53.43	-2.88	15
+Doukouyo		CI	918	5.84	-5.97	25
+Doutor Maurício Cardoso		BR	215	-27.51	-54.36	7
+Doboz		HU	1923	46.73	21.25	83
+Drumcondra		IE	313	53.37	-6.25	130
+Dodewaard		NL	1224	51.91	5.66	142
+Dăneşti		RO	2231	46.52	25.75	81
+Do Kūhak		IR	257	29.79	52.42	24
+Demir Kapija		MK	3098	41.41	22.24	195
+Derga		MY	544	6.12	100.39	101
+Dongnigu		CN	9	39.02	117.44	0
+Delvār		IR	1262	28.76	51.07	24
+Dumbrăviţa		RO	983	45.77	25.43	81
+Delwāra		IN	93	24.78	73.75	6
+Dransfeld		DE	572	51.50	9.76	41
+Den Dolder		NL	735	52.14	5.24	142
+Dumbrăviţa		RO	1544	47.60	23.65	81
+Debelets		BG	1927	43.03	25.62	121
+Digbeuguhé		CI	674	6.32	-6.73	25
+Dom Macedo Costa		BR	110	-12.90	-39.19	52
+Dorneyville		US	196	40.58	-75.52	16
+Denair		US	78	37.53	-120.80	38
+Dibulla		CO	1189	11.27	-73.31	21
+Domfront		FR	1198	48.59	-0.65	69
+Diakhao		SN	2198	14.46	-16.29	54
+Dreslincourt		FR	1019	49.53	2.93	69
+Domangbeu		CI	674	6.98	-7.02	25
+Dumbrava		RO	1214	44.88	26.18	81
+Devitsa		RU	301	51.64	38.96	9
+Daytona Beach Shores		US	317	29.18	-80.98	16
+Dagami		PH	968	11.06	124.90	44
+Dunvant		GB	744	51.63	-4.03	15
+Dutch Harbor		US	886	53.89	-166.54	222
+Dorneşti		RO	1691	47.87	26.00	81
+Doorwerth		NL	1224	51.98	5.80	142
+Dilworth		US	689	46.88	-96.70	53
+Diattakounda		SN	2325	12.57	-15.68	54
+Dawson		US	576	31.77	-84.45	16
+Del Mar		US	78	32.96	-117.27	38
+Digkilaan		PH	287	8.25	124.32	44
+Denton		US	509	38.88	-75.83	16
+Divina Pastora		BR	448	-10.69	-37.15	128
+Dobbaspet		IN	33	13.23	77.24	6
+Dianzi		CN	71	33.22	105.50	0
+Dragomireşti-Vale		RO	2342	44.48	25.93	81
+Diatokro		CI	1412	5.40	-3.34	25
+Dumas		US	1137	33.89	-91.49	53
+David Canabarro		BR	215	-28.39	-51.85	7
+Dueré		BR	855	-11.34	-49.27	220
+Deerfield		US	1538	44.23	-71.62	16
+Dolní Benešov		CZ	908	49.92	18.11	118
+Dorokhovo		RU	1017	55.55	36.37	9
+Donskoye		RU	877	52.77	41.48	9
+Deep River		CA	102	46.10	-77.50	48
+Dehiba		TN	1846	32.01	10.70	158
+Deining		DE	211	49.23	11.54	41
+Deste		AZ	1604	38.88	45.91	61
+Deh Now		IR	131	35.25	58.30	24
+Douvaine		FR	564	46.31	6.30	69
+Dombrád		HU	1500	48.23	21.93	83
+Del Carmen, Surigao del Norte		PH	851	9.87	125.97	44
+Dimataling		PH	315	7.53	123.37	44
+De Rust		ZA	60	-33.49	22.54	14
+Deda		RO	1107	46.93	24.90	81
+Drahovo		UA	1288	48.24	23.55	46
+Dalbeattie		GB	481	54.93	-3.82	15
+Doufla		CI	674	7.46	-6.74	25
+Dos Ríos		MX	188	19.37	-99.34	8
+Duclair		FR	1198	49.48	0.88	69
+Ducats		ZA	300	-32.93	27.90	14
+De Rijp		NL	412	52.56	4.85	142
+Domaszék		HU	1282	46.25	20.01	83
+Döhlau		DE	211	50.28	11.95	41
+Divinésia		BR	109	-20.99	-43.00	7
+Dilley		US	130	28.67	-99.17	53
+Dona Emma		BR	449	-26.99	-49.72	7
+Dahlem		DE	312	50.39	6.55	41
+Duleek		IE	313	53.66	-6.42	130
+Decs		HU	2287	46.28	18.76	83
+Dillon		US	1505	45.22	-112.64	156
+Dāqdāqābād		IR	557	35.18	48.79	24
+Demecser		HU	1500	48.12	21.93	83
+Dyersville		US	1105	42.48	-91.12	53
+Dhāki		IN	11	32.26	75.63	6
+Dunavecse		HU	1542	46.91	18.97	83
+Dowlatābād		IR	514	28.60	57.81	24
+Dimmitt		US	130	34.55	-102.31	53
+Dadéguhé		CI	674	6.52	-6.75	25
+Delia		IT	463	37.36	13.93	62
+Divino das Laranjeiras		BR	109	-18.78	-41.48	7
+Dakouépleu		CI	1015	7.19	-7.57	25
+Dnipryany		UA	1858	46.75	33.27	46
+Dieviessou		CI	375	7.57	-5.62	25
+Débélé		CI	647	10.61	-6.60	25
+Deruta		IT	1478	42.98	12.42	62
+Dīzajābād		IR	759	36.63	48.59	24
+Derby		ZA	738	-25.91	27.04	14
+Dayr Jarīr		PS	1284	31.97	35.29	244
+Dumbrăveni		RO	1853	45.53	27.12	81
+Darda		HR	1759	45.63	18.70	163
+Dovbysh		UA	962	50.37	27.99	46
+Daitari		IN	264	21.10	85.75	6
+Danara		IN	264	20.95	85.10	6
+Durneşti		RO	1653	47.77	27.10	81
+Dieuze		FR	921	48.81	6.72	69
+Daryān		IR	228	38.22	45.63	24
+Didsbury		CA	243	51.67	-114.14	108
+Deh-e Nowmīlās-e Soflá		IR	1428	31.48	50.80	24
+Dakshinpāra		BD	76	20.76	92.33	10
+Dobri Dol		MK	2610	41.87	20.89	195
+Dobrun’	Dobrun'	RU	663	53.19	34.24	9
+Daresbury		GB	30	53.34	-2.63	15
+Drysdale		AU	52	-38.17	144.57	28
+Derby		AU	123	-17.30	123.63	59
+Douasso		CI	647	10.09	-6.66	25
+Dagneux		FR	564	45.85	5.08	69
+Doveyreh		IR	1262	29.07	51.07	24
+Dundee		US	317	28.02	-81.62	16
+Dzhiginka		RU	351	45.13	37.34	9
+Domingos Mourão		BR	357	-4.25	-41.27	58
+Defengwei		CN	4	22.74	113.77	0
+Delzhyler		UA	344	45.84	29.49	46
+Del Gallego		PH	1191	13.92	122.60	44
+Dmytrivka		UA	1085	48.79	32.72	46
+Dexter		US	467	42.34	-83.89	168
+Dwight		US	112	41.09	-88.43	53
+Dumbría		ES	878	43.01	-9.11	42
+Del Pilar		PH	164	7.56	125.83	44
+Dudeşti		RO	1308	44.89	27.43	81
+Dīzaj Ḩoseyn Beyg		IR	228	38.47	45.62	24
+Druzhba		RU	1017	55.89	37.74	9
+Dauriya		RU	777	49.93	116.85	215
+Del Carmen		PH	599	15.01	120.53	44
+Dare		TL	1329	-8.59	125.57	248
+Deszk		HU	1282	46.22	20.24	83
+Davan		PH	164	6.91	126.15	44
+Djédana		CI	647	9.21	-4.88	25
+Dysart		AU	104	-22.59	148.35	50
+Dolynske		UA	344	47.53	29.93	46
+Dunshaughlin		IE	313	53.51	-6.54	130
+Dotou		CI	721	4.83	-6.93	25
+Dalías		ES	438	36.82	-2.87	42
+Dilan		PH	1246	16.09	120.52	44
+Débo I		CI	674	6.67	-6.78	25
+Diaz		PH	1246	15.85	120.83	44
+Dallastown		US	196	39.90	-76.64	16
+Dashtak		IR	1428	32.16	50.45	24
+Dobrodzień		PL	1436	50.73	18.45	84
+Dugcal		PH	1191	13.62	123.16	44
+Dandougou		CI	1563	8.38	-5.90	25
+Dongxi		CN	2	32.07	106.25	0
+Dongling		CN	65	24.98	118.90	0
+Daqiao		CN	65	26.61	118.91	0
+Dolores		HN	2655	14.53	-89.12	143
+Dulangan		PH	1072	13.31	121.11	44
+Dundee		US	467	41.96	-83.66	168
+Dickens Heath		GB	30	52.39	-1.84	15
+Dobrinje		BA	431	44.05	18.12	157
+Danielson		US	1338	41.80	-71.89	16
+Daulatdihi		BD	212	23.23	89.17	10
+Dabégo		CI	721	5.00	-5.97	25
+Dolo		PH	164	6.81	125.19	44
+Dumalinao		PH	315	7.82	123.37	44
+Daako		CI	918	6.08	-5.18	25
+Darlawn		IN	879	24.01	92.92	6
+Drzewica		PL	470	51.45	20.48	84
+Dietingen		DE	489	48.20	8.65	41
+Darenzhuang		CN	9	39.04	117.25	0
+Deer Park		US	393	47.95	-117.48	38
+Dar Kebdani		MA	548	35.12	-3.33	40
+Dezhkord		IR	257	30.72	51.96	24
+Dupo		US	112	38.52	-90.21	53
+Dusty Place		KY	38	19.38	-81.40	299
+Drežnica		BA	431	43.53	17.28	157
+Diriá		NI	1658	11.88	-86.06	134
+Dalupaon		PH	1191	13.55	122.95	44
+Deux-Acren		BE	1149	50.73	3.85	131
+Delfino Victoria (Santa Fe)		MX	662	19.21	-96.27	8
+Dewey-Humboldt		US	187	34.53	-112.24	88
+Dasol		PH	1246	15.99	119.88	44
+Dosanjh Kalān		IN	11	31.17	75.84	6
+Durbach		DE	489	48.49	8.02	41
+Dăneşti		RO	1781	44.97	23.33	81
+Denver		US	196	40.23	-76.14	16
+Dniprovka		UA	425	47.43	34.62	46
+Descartes		FR	1364	46.97	0.70	69
+De Goorn		NL	412	52.63	4.95	142
+Dubravica		BA	431	44.44	18.12	157
+Dowlatābād		IR	228	38.45	45.83	24
+Denderwindeke		BE	555	50.80	4.03	131
+Delnice		HR	1549	45.40	14.80	163
+Darvel		GB	481	55.61	-4.28	15
+Donskoye		RU	577	52.62	38.97	9
+Deskáti		GR	2233	39.92	21.81	162
+Dashiv		UA	799	49.00	29.44	46
+Datu Paglas		PH	249	6.77	124.85	44
+Dealu		RO	2231	46.40	25.30	81
+Damnak Sokram		KH	2480	10.74	104.45	90
+Duruca		TR	1328	37.09	41.31	2
+Deephaven		US	689	44.93	-93.52	53
+Decimoputzu		IT	1333	39.34	8.91	62
+Dun-sur-Auron		FR	1364	46.88	2.57	69
+Dițești		RO	1214	44.98	25.73	81
+Dodianyoa		CI	918	6.03	-5.97	25
+Desert Edge		US	78	33.92	-116.44	38
+Dobřichovice		CZ	1818	49.93	14.27	118
+Dobrosloveni		RO	1889	44.18	24.37	81
+Deanshanger		GB	30	52.05	-0.89	15
+Dăneasa		RO	1889	44.15	24.57	81
+Dragoman		BG	2178	42.92	22.93	121
+DeMotte		US	354	41.20	-87.20	53
+Dubrave Donje		BA	431	44.48	18.70	157
+Dorp Antriol		BQ	2808	12.17	-68.27	332
+Dobra		RO	1845	44.78	25.72	81
+Degersheim		CH	1758	47.37	9.20	204
+De Klinge		BE	555	51.26	4.09	131
+Dmitriyevka		RU	289	54.75	55.33	97
+Dadizele		BE	555	50.85	3.09	131
+Deshaies		GP	2003	16.31	-61.79	280
+Diliman Primero		PH	599	15.02	120.95	44
+Drinovci		BA	431	43.35	17.33	157
+Daguma		PH	287	6.60	124.57	44
+Donja Međiđa	Donja Medida	BA	431	44.80	18.40	157
+Doğanşar		TR	959	40.21	37.53	2
+Deidesheim		DE	1070	49.41	8.18	41
+Damianópolis		BR	206	-14.56	-46.18	7
+De Kwakel		NL	412	52.24	4.79	142
+Dronninglund		DK	1356	57.16	10.29	120
+Dorogino		RU	190	54.36	83.32	89
+Deer Park		US	112	42.16	-88.08	53
+Djiminikoffikro		CI	1412	5.29	-3.45	25
+Duo'er		CN	71	33.80	103.89	0
+Dirāng		IN	1925	27.33	92.27	6
+Donaustauf		DE	211	49.03	12.20	41
+Daraitan		PH	339	14.60	121.43	44
+Drvar		BA	431	44.37	16.38	157
+Dayr Istiyā		PS	1284	32.13	35.14	244
+Dimandougou		CI	1004	8.01	-3.77	25
+Deutsch Evern		DE	572	53.20	10.43	41
+Diabugu		GM	2684	13.38	-14.40	217
+Doğankent		TR	1451	40.81	38.92	2
+Deh-e Sorkh		IR	202	32.41	51.66	24
+Diai		CI	1015	6.52	-8.34	25
+Dingli		MT	38	35.86	14.38	294
+Duvan		RU	289	55.69	57.90	97
+Diempleu		CI	1015	7.68	-8.07	25
+Dell Rapids		US	1244	43.83	-96.71	53
+Dueñas		PH	612	11.07	122.62	44
+Dover		US	317	27.99	-82.22	16
+Dom Bosco		BR	109	-16.65	-46.27	7
+De Noord		NL	412	52.71	4.85	142
+Dunapataj		HU	1542	46.64	19.00	83
+Diespeck		DE	211	49.60	10.63	41
+Druzhnaya Gorka		RU	1656	59.28	30.13	9
+Dărmăneşti		RO	1367	45.02	24.90	81
+Dunean		US	1360	34.82	-82.42	16
+Dacudao		PH	164	7.22	125.47	44
+Digha		IN	64	21.63	87.52	6
+Dauchingen		DE	489	48.09	8.55	41
+Dumbrăveşti		RO	1214	45.08	26.00	81
+Dublin		US	130	32.09	-98.34	53
+Deliceto		IT	845	41.22	15.38	62
+Dalirig		PH	413	8.38	124.90	44
+Drymós		GR	841	40.78	22.96	162
+Dovera		IT	233	45.36	9.54	62
+Dorum		DE	572	53.69	8.57	41
+Douar Sidi Bouafif		MA	304	35.17	-3.87	40
+Deh Shādābād-e Bālā		IR	41	35.61	51.13	24
+Desoto Lakes		US	317	27.37	-82.49	16
+Dobreni		RO	1575	46.98	26.42	81
+Dreghorn		GB	481	55.61	-4.62	15
+Doutor Pedrinho		BR	449	-26.71	-49.48	7
+Drobysheve		UA	348	49.04	37.73	46
+Damai		CN	71	35.20	102.66	0
+Druzhkivka		UA	348	48.62	37.53	46
+Dannemora		US	31	44.72	-73.72	16
+Dūzdūzān		IR	228	37.95	47.12	24
+Dengjia		CN	1	30.84	110.05	0
+Dak Cheung		LA	2539	15.47	107.27	147
+Dumeşti		RO	1835	46.85	27.28	81
+Drage		DE	572	53.41	10.26	41
+Druzhba		RU	500	42.24	48.00	9
+Drăcşani		RO	2181	44.22	24.98	81
+De-Kastri		RU	486	51.47	140.77	176
+Dumanjog		PH	328	10.06	123.44	44
+Daridougou		CI	1004	8.17	-3.63	25
+Dalsjöfors	Dalsjoefors	SE	492	57.72	13.08	94
+Dianalund		DK	2004	55.53	11.49	120
+Dona Eugénia		ST	2007	0.14	6.61	281
+Douaville		CI	918	6.12	-5.30	25
+Danylivka		UA	1120	50.25	30.22	46
+Digbapia I		CI	674	6.84	-6.60	25
+Dixmoor		US	112	41.63	-87.66	53
+Dorsalanam		PH	413	8.31	124.59	44
+Dörtdivan	Doertdivan	TR	1201	40.72	32.06	2
+Daulatpur		IN	1236	32.06	76.26	6
+Dulce Nombre		HN	1883	14.85	-88.83	143
+Dumarais		PH	599	15.43	120.69	44
+Dobrljin		BA	1082	45.15	16.48	157
+Dezghingea		MD	2470	46.42	28.62	170
+Donk		NL	1028	51.54	5.63	142
+Dompierre-sur-Besbre		FR	564	46.52	3.68	69
+Dargun		DE	1159	53.90	12.85	41
+Djagnadou		CI	721	5.50	-6.03	25
+Diléya		CI	674	6.74	-6.95	25
+Dayr Ballūţ		PS	1284	32.07	35.02	244
+Dublje		RS	250	44.80	19.51	111
+Darlington		AU	123	-31.92	116.08	59
+Diogo de Vasconcelos		BR	109	-20.49	-43.20	7
+Diénédian		CI	1563	8.08	-6.12	25
+Dākātia		BD	212	23.20	89.20	10
+Dehesa		MX	662	17.94	-95.00	8
+Davenport		US	317	28.16	-81.60	16
+Del Pilar		PH	599	15.70	121.09	44
+Duliby		UA	320	49.23	23.82	46
+Devesel		RO	1727	44.47	22.67	81
+Danjoutin		FR	1289	47.62	6.86	69
+Dreumel		NL	1224	51.85	5.43	142
+Duyure		HN	1756	13.63	-86.82	143
+Donetskyi		UA	708	48.70	38.68	46
+Dicabisagan		PH	1258	17.08	122.42	44
+Dättwil	Daettwil	CH	2509	47.46	8.28	204
+Djimprédouo		CI	1004	8.57	-3.03	25
+Dewey		US	440	36.80	-95.94	53
+Dicomano		IT	748	43.89	11.52	62
+Dudu		CN	1	29.63	108.11	0
+Donja Dubica		BA	431	45.08	18.41	157
+Deputatsky		RU	1031	69.31	139.98	176
+Dondar Quşçu		AZ	2665	40.95	45.62	61
+Delta		US	1097	39.35	-112.58	156
+Desná		CZ	1573	50.76	15.30	118
+Dolna Mitropolia		BG	1650	43.47	24.53	121
+Dorp Nikiboko		BQ	2808	12.14	-68.26	332
+Dayr Abū Mash‘al	Dayr Abu Mash'al	PS	1284	32.00	35.07	244
+Dillonvale		US	340	39.22	-84.40	16
+Duisburg		BE	555	50.82	4.56	131
+Dunham		CA	172	45.13	-72.80	48
+Durania		CO	395	7.71	-72.66	21
+Dehram		IR	257	28.49	52.30	24
+Donville-les-Bains		FR	1198	48.85	-1.58	69
+Dahlenburg		DE	572	53.19	10.74	41
+Davila		PH	1246	18.47	120.58	44
+Doña Remedios Trinidad		PH	599	15.00	121.08	44
+Digdig		PH	599	15.95	120.98	44
+Dobra		RO	1825	45.92	22.57	81
+Den Dungen		NL	1028	51.66	5.37	142
+Dover Base Housing		US	1808	39.12	-75.48	16
+Demirtaş		TR	238	36.43	32.19	2
+Dompierre-sur-Yon		FR	823	46.74	-1.39	69
+Dmitriyevskoye		RU	656	45.81	41.90	9
+Delianuova		IT	1209	38.24	15.92	62
+Dogliani		IT	366	44.53	7.95	62
+Dorobanţu		RO	2482	44.22	26.95	81
+Dinaodi		CI	1004	8.13	-3.23	25
+Dorolţ		RO	1526	47.85	22.82	81
+Durtal		FR	823	47.67	-0.23	69
+Dobrun		RO	1889	44.27	24.22	81
+Dondi		CI	918	6.31	-5.67	25
+Dubino		IT	233	46.17	9.43	62
+Dmitriyevskaya		RU	351	45.66	40.77	9
+Day Valley		US	78	37.04	-121.86	38
+Daya		CN	1	29.03	107.89	0
+Dongo		IT	233	46.13	9.28	62
+Dipperz		DE	462	50.54	9.80	41
+Dänischenhagen	Daenischenhagen	DE	985	54.43	10.13	41
+Dingleydale A		ZA	739	-24.70	31.12	14
+Dunlewy		IE	2483	55.02	-8.10	130
+Dilove		UA	1288	47.94	24.17	46
+Dompleu		CI	1015	7.35	-7.54	25
+Doyong		PH	1246	15.97	120.35	44
+Daguit		PH	1191	14.19	122.73	44
+Dubki		RU	491	57.53	39.74	9
+Dolní Chabry		CZ	278	50.15	14.45	118
+Darfield		NZ	680	-43.48	172.12	91
+Dolores Hidalgo		MX	188	19.66	-99.93	8
+Dangé-Saint-Romain		FR	954	46.93	0.60	69
+Dunavtsi		BG	2271	43.92	22.82	121
+Danao		PH	328	9.63	124.20	44
+Dayāl Bāgh		IN	101	27.22	78.01	6
+Dioşti		RO	1035	44.12	24.18	81
+Donghu		CN	65	26.23	119.51	0
+Dronryp		NL	1460	53.20	5.65	142
+Dewelē		ET	600	11.03	42.63	37
+Djékouamékro		CI	918	5.92	-5.08	25
+Data Kakus		MY	699	2.65	113.62	193
+Didi Lilo		GE	1434	41.74	44.96	106
+Dungiven		GB	780	54.93	-6.92	15
+Davydivka		UA	957	48.14	25.55	46
+Dobrošte		MK	1893	42.10	21.08	195
+Dugi Rat		HR	1330	43.45	16.64	163
+Durand		US	467	42.91	-83.98	168
+Diplahan		PH	315	7.72	123.02	44
+Damatulan		PH	249	7.04	124.48	44
+Dyshne-Vedeno		RU	874	42.96	46.12	9
+Dzhebel		BG	2131	41.50	25.30	121
+Dana		US	341	35.33	-82.38	16
+Duas Estradas		BR	377	-6.69	-35.42	58
+Dhesiān Kāhna		IN	11	31.15	75.69	6
+Duncan		US	1360	34.94	-82.15	16
+Denmark		US	1360	33.32	-81.14	16
+Dézra		CI	674	7.54	-6.36	25
+Dragsfjärd	Dragsfjaerd	FI	1121	60.07	22.48	165
+Dedinka pri Dunaji		SK	669	48.18	17.35	199
+Dauin		PH	328	9.19	123.27	44
+Deveselu		RO	1889	44.07	24.38	81
+Dagmersellen		CH	1714	47.21	7.99	204
+Dalen		NL	1829	52.70	6.76	142
+De Witt		US	1137	34.29	-91.34	53
+Dvorichna		UA	229	49.85	37.68	46
+Dravograd		SI	3171	46.59	15.02	224
+Dusnok		HU	1542	46.39	18.96	83
+Dion-le-Mont		BE	1149	50.70	4.67	131
+Dobreni		RO	2181	44.42	25.12	81
+Didia		CI	918	6.44	-5.85	25
+Dumbrava		MD	2562	47.04	28.74	170
+Dehū		IR	769	27.12	56.93	24
+Dobrá		CZ	908	49.67	18.41	118
+Dymchurch		GB	30	51.03	0.99	15
+Dello		IT	233	45.42	10.08	62
+División del Norte		MX	1083	18.53	-90.77	115
+Drékuha		CI	674	6.46	-6.74	25
+Dermbach		DE	1089	50.71	10.12	41
+Dobrzyca		PL	551	51.87	17.60	84
+Delebio		IT	233	46.14	9.46	62
+Dobrianka		UA	903	52.06	31.18	46
+Dugopolje		HR	1330	43.58	16.60	163
+Dassow		DE	1159	53.91	10.98	41
+Démouville		FR	1198	49.18	-0.27	69
+Dneprovskaya		RU	351	45.62	38.81	9
+Doddington		GB	30	52.50	0.06	15
+Dunabogdány		HU	1800	47.79	19.04	83
+Damabalas		PH	249	7.02	124.51	44
+Dzemul		MX	270	21.21	-89.31	115
+Dayr Mākir		SY	1532	33.23	36.03	71
+Dalhousie		CA	1675	48.06	-66.37	269
+Dębnica Kaszubska		PL	597	54.38	17.16	84
+Do Boneh		IR	514	28.57	57.79	24
+Dieulefit		FR	564	44.53	5.06	69
+Dârlos		RO	1398	46.18	24.40	81
+Donskoye		RU	609	54.94	19.97	194
+Delanco		US	905	40.05	-74.95	16
+Dranda		GE	1863	42.87	41.15	106
+Damu		CN	1	29.62	107.66	0
+Dundee		US	460	45.28	-123.01	38
+Dian-ay		PH	612	10.83	123.55	44
+Dynivtsy		UA	957	48.32	26.29	46
+Deer Park		US	112	41.30	-89.04	53
+Dumarao		PH	612	11.27	122.69	44
+Dimaluna		PH	413	8.12	123.80	44
+Domneşti		RO	1367	45.20	24.83	81
+Damrei Slab		KH	2502	12.90	104.69	90
+Dungon		PH	612	11.72	122.32	44
+Desford		GB	30	52.63	-1.29	15
+Dobiegniew		PL	1493	52.97	15.75	84
+Dumlupınar	Dumlupinar	TR	1199	38.85	29.98	2
+Dormans		FR	921	49.07	3.64	69
+Dāra		IN	227	34.18	74.91	6
+Danipleu		CI	1015	7.50	-8.41	25
+Donnalucata		IT	463	36.76	14.64	62
+Diamante do Sul		BR	155	-25.04	-52.68	7
+Drongan		GB	481	55.43	-4.46	15
+Dmytrivka		UA	348	47.94	38.94	46
+Dommitzsch		DE	522	51.64	12.88	41
+Dennis Port		US	459	41.66	-70.13	16
+Domagnano		SM	3182	43.95	12.47	334
+DeQuincy		US	752	30.45	-93.43	53
+Disley		GB	30	53.36	-2.04	15
+Delhi		US	31	42.28	-74.92	16
+Del Campillo		AR	142	-34.38	-64.50	70
+Druzhba		RU	1466	44.20	42.02	9
+Denta		RO	991	45.35	21.25	81
+Dadeville		US	1100	32.83	-85.76	53
+Drugovo		MK	2330	41.48	20.93	195
+Douandrou		CI	1015	6.53	-7.92	25
+Dassendorf		DE	985	53.50	10.36	41
+Daleu		CI	1015	7.51	-8.11	25
+Drocourt		FR	1019	50.39	2.92	69
+Daduwāl		IN	11	31.21	75.67	6
+De la Paz		PH	328	9.70	123.86	44
+Dmytrivka		UA	344	45.64	29.37	46
+Dhasa		IN	64	22.64	88.09	6
+Dalangin		PH	315	7.85	122.58	44
+Dīzaj Khalīl		IR	228	38.15	45.73	24
+Dieskau		DE	1011	51.44	12.04	41
+Dietersburg		DE	211	48.49	12.92	41
+Donakakaha		CI	647	9.63	-5.47	25
+Demitz-Thumitz		DE	522	51.14	14.25	41
+Derval		FR	823	47.67	-1.67	69
+Debe		TT	2758	10.21	-61.45	273
+Dottikon		CH	2509	47.38	8.24	204
+Dhāliwāl		IN	11	31.17	75.60	6
+Delta		US	340	41.57	-84.01	16
+Duingen		DE	572	52.00	9.70	41
+Dragomireşti		RO	1544	47.67	24.29	81
+Dolus-d'Oléron		FR	954	45.92	-1.27	69
+Dade City North		US	317	28.38	-82.19	16
+Dowlatābād		IR	514	28.32	56.64	24
+Dubovyy Umyot		RU	279	52.98	50.29	119
+Diamante		IT	1209	39.68	15.82	62
+Domaradz		PL	1158	49.79	21.95	84
+Dobra		PL	379	49.72	20.25	84
+Dmanisi		GE	1434	41.33	44.20	106
+Dois Lajeados		BR	215	-28.98	-51.84	7
+Dabong		MY	520	5.38	102.01	101
+Duran		PH	612	11.26	122.59	44
+Dom Viçoso		BR	109	-22.25	-45.16	7
+Diahouin		CI	1015	6.84	-7.41	25
+Dângeni		RO	1653	47.85	26.97	81
+Daia		RO	1987	44.00	25.98	81
+Drovyanaya		RU	777	51.58	113.04	215
+Dorf Mecklenburg		DE	1159	53.84	11.46	41
+Dămuc		RO	1575	46.80	25.90	81
+Dudarkiv		UA	1120	50.45	30.95	46
+Doppl		AT	1103	48.25	14.25	85
+Dirmstein		DE	1070	49.56	8.24	41
+Dos Arroyos		AR	859	-27.70	-55.25	70
+Dona Francisca		BR	215	-29.62	-53.36	7
+Double Oak		US	130	33.07	-97.11	53
+Dolní Bojanovice		CZ	698	48.86	17.03	118
+Doussard		FR	564	45.78	6.23	69
+Dariba		IN	93	24.95	74.13	6
+Doylestown		US	340	40.97	-81.70	16
+Drakino		RU	301	51.14	39.40	9
+Daram		PH	968	11.63	124.79	44
+Dueñas		ES	867	41.88	-4.55	42
+Diana Malari		SN	2325	12.85	-15.25	54
+Dalzell		US	1360	34.02	-80.43	16
+Daia Română		RO	1881	46.02	23.67	81
+Dalia		CI	674	6.29	-6.52	25
+Dorndorf		DE	1089	50.83	10.09	41
+Denby Dale		GB	30	53.57	-1.66	15
+Démèt		SN	982	16.56	-14.28	54
+Demette		SN	982	16.57	-14.28	54
+Dapdapan		PH	612	11.49	122.63	44
+Dhihdhoo		MV	3198	6.89	73.11	261
+Dumalag		PH	612	11.31	122.62	44
+Dalvey		JM	2857	17.91	-76.25	136
+Dallıca	Dallica	TR	1273	37.91	28.28	2
+Débrimou		CI	1386	5.37	-4.39	25
+Darova Nouă		RO	991	45.63	21.77	81
+Dolná Súča		SK	1941	48.96	18.03	199
+Dédégbeu		CI	674	6.71	-6.77	25
+Damigny		FR	1198	48.45	0.07	69
+Dimasalang		PH	1191	12.19	123.86	44
+Dunières		FR	564	45.22	4.34	69
+Dampmart		FR	140	48.89	2.74	69
+Dhuleta		IN	11	31.12	75.83	6
+Dodan		PH	1258	17.64	121.79	44
+Durlangen		DE	489	48.86	9.80	41
+Downtown		IO	38	-7.26	72.38	361
+Desterro do Melo		BR	109	-21.15	-43.52	7
+Dagshai		IN	1236	30.88	77.05	6
+Dete		ZW	2194	-18.62	26.87	92
+Dârvari		RO	1727	44.20	23.05	81
+Daverio		IT	233	45.78	8.77	62
+Dunnington		GB	30	53.95	-0.25	15
+Değirmendüzü	Degirmenduezue	TR	1459	39.21	42.96	2
+Dhráfi		GR	450	38.02	23.91	162
+Dobroye		UA	800	44.87	34.23	185
+Dărăşti-Ilfov		RO	2342	44.31	26.02	81
+Dealu Morii		RO	1393	46.32	27.23	81
+Dresano		IT	233	45.37	9.36	62
+Deer Lodge		US	1505	46.40	-112.73	156
+Derna		RO	1204	47.20	22.30	81
+Dobrogea		MD	474	46.88	28.99	170
+Doctor Domingo Chanona		MX	495	16.35	-93.42	8
+Dolany		CZ	1592	49.65	17.32	118
+Dongu		MX	188	19.84	-99.59	8
+Deyhūk		IR	1162	33.29	57.52	24
+Dastjerd		IR	557	35.01	48.53	24
+Dobrovice		CZ	1818	50.37	14.96	118
+Dehkadeh		IR	372	31.46	48.46	24
+Dzoraghbyur		AM	2038	40.20	44.63	122
+Dagatan		PH	339	14.00	121.38	44
+Damolog		PH	328	10.77	124.01	44
+Dezak		IR	1428	32.08	50.96	24
+Driel		NL	1224	51.96	5.81	142
+Drobin		PL	177	52.74	19.99	84
+Durham		US	1338	41.48	-72.68	16
+Daleszyce		PL	1178	50.80	20.81	84
+Druzhba		KZ	1508	45.25	82.48	75
+Dolavón		AR	1371	-43.31	-65.71	245
+Dapawan		PH	1072	12.41	122.03	44
+Douleu		CI	1015	7.18	-7.80	25
+Dīzaj-e ‘Olyā	Dizaj-e 'Olya	IR	228	38.40	45.78	24
+Diaraoula		CI	1015	5.77	-7.39	25
+Dokka		NO	2359	60.84	10.07	127
+Dandridge		US	435	36.02	-83.41	16
+Délobly		CI	1015	6.88	-7.42	25
+Dar Haj Ahmed Ben Ameur		TN	1383	35.67	9.97	158
+Dansweiler		DE	312	50.96	6.77	41
+Dirkiesdorp		ZA	739	-27.17	30.40	14
+Dzegvi		GE	2825	41.85	44.60	106
+Donvagne		CI	1004	8.20	-3.24	25
+Do Borjī		IR	257	28.31	55.19	24
+Dawara		CI	1563	8.28	-6.07	25
+Dziwnów		PL	712	54.03	14.77	84
+Družstevná pri Hornáde		SK	1063	48.79	21.24	199
+Drybin		BY	768	54.12	31.09	82
+Delhi		US	752	32.46	-91.49	53
+Damparis		FR	1289	47.08	5.41	69
+Dresden		US	435	36.29	-88.71	53
+Dobârceni		RO	1653	47.82	27.07	81
+Druzhinino		RU	214	56.79	59.51	97
+Döbernitz	Doebernitz	DE	522	51.51	12.35	41
+Drémil-Lafage		FR	574	43.60	1.60	69
+Dvin		AM	2462	40.02	44.58	122
+Dégelis		CA	172	47.55	-68.64	48
+Dos Hermanas		AR	859	-26.29	-53.76	70
+Détroya		CI	674	6.68	-6.83	25
+Drumright		US	440	35.99	-96.60	53
+Donnemarie-Dontilly		FR	140	48.48	3.13	69
+Dzitás		MX	270	20.84	-88.53	115
+Dunstable		US	459	42.68	-71.48	16
+Dalj		HR	1759	45.48	18.99	163
+Dabo		FR	921	48.65	7.24	69
+Deckenpfronn		DE	489	48.65	8.82	41
+Drăgăneşti		RO	1204	46.62	22.38	81
+Dongbo		CI	1386	5.41	-4.83	25
+Dziuche		MX	353	19.90	-88.81	140
+Daguikoi		CI	1386	6.28	-3.98	25
+Dérayo		CI	674	6.45	-6.39	25
+Dolní Němčí		CZ	1788	48.97	17.59	118
+Damelevières		FR	921	48.56	6.38	69
+Dūrā al Qar‘	Dura al Qar'	PS	1284	31.96	35.23	244
+Delphi		US	354	40.59	-86.68	141
+Damal		TR	2468	41.34	42.84	2
+DeCordova		US	130	32.43	-97.70	53
+Don Pedro		PH	1246	15.89	120.43	44
+Dopiewo		PL	551	52.36	16.68	84
+Dvinskoy		RU	774	62.15	45.12	9
+Duacı	Duaci	TR	238	36.97	30.65	2
+David City		US	598	41.25	-97.13	53
+Dienfé		CI	1563	7.94	-6.97	25
+Due Carrare		IT	969	45.29	11.82	62
+Diósjenő		HU	2276	47.94	19.04	83
+Darakert		AM	2462	40.11	44.41	122
+Dolheşti		RO	733	46.87	27.90	81
+Dowlatābād-e Anşārī		IR	514	28.93	58.46	24
+Dorūdgāh		IR	1262	29.33	51.11	24
+Dumbrava		RO	991	45.82	22.12	81
+Davideşti		RO	1367	45.02	25.03	81
+Diessen		NL	1028	51.48	5.17	142
+Davézieux		FR	564	45.26	4.71	69
+Dastgerd-e Emāmzādeh		IR	1428	32.10	50.99	24
+Doima		CO	554	4.43	-74.98	21
+Dilermano de Aguiar		BR	215	-29.71	-54.21	7
+Dissay		FR	954	46.70	0.43	69
+Donington		GB	30	52.90	-0.21	15
+Dundalk		CA	102	44.17	-80.39	48
+Deh Mīr		IR	534	27.19	60.42	24
+Dospat		BG	2337	41.64	24.16	121
+Deloraine		AU	980	-41.52	146.66	227
+Dobreşti		RO	1035	43.97	23.95	81
+Dampol		PH	599	14.90	120.82	44
+Davis		US	440	34.50	-97.12	53
+Dertsen		UA	1288	48.34	22.68	46
+Diakhāli		BD	20	23.94	90.32	10
+Dăeşti		RO	1628	44.97	24.11	81
+Deutschkreutz		AT	2812	47.60	16.63	85
+Dallas		US	196	41.34	-75.96	16
+Durusu		TR	6	41.30	28.68	2
+Dry Ridge		US	340	39.26	-84.62	16
+Daylesford		AU	52	-37.34	144.14	28
+Dugadda		IN	563	29.81	78.61	6
+Dalar		AM	2462	39.98	44.53	122
+Digbohouo		CI	918	6.48	-5.70	25
+Dūdej		IR	257	29.74	52.69	24
+Douongopleu		CI	1015	7.64	-8.03	25
+Danderhall		GB	481	55.91	-3.11	15
+Doolittle		US	130	26.35	-98.12	53
+Diamalabo		CI	2801	6.92	-5.34	25
+Drăguşeni		RO	1653	48.02	26.82	81
+Doljo		PH	328	9.59	123.73	44
+Dănciuleşti		RO	1781	44.73	23.75	81
+Drniš		HR	2331	43.86	16.16	163
+Derrubadas		BR	215	-27.26	-53.86	7
+Dengjiapu		CN	91	26.90	110.92	0
+Dębe Wielkie		PL	177	52.20	21.44	84
+Dordives		FR	1364	48.14	2.77	69
+Dragosloveni		RO	1853	46.00	26.67	81
+Dak Por		KH	2303	11.45	104.19	90
+Doos		PH	968	10.47	124.73	44
+Dettwiller		FR	921	48.75	7.47	69
+Dulce		US	524	36.93	-107.00	156
+Dagohoy		PH	328	9.90	124.28	44
+Dollar		GB	481	56.16	-3.67	15
+Doische		BE	1149	50.13	4.74	131
+Dahārpāra		BD	212	23.24	89.18	10
+Dawson Springs		US	482	37.17	-87.69	53
+Downton		GB	30	50.99	-1.75	15
+Drum Point		US	509	38.33	-76.43	16
+Doba		RO	1526	47.73	22.72	81
+Dyéliso		CI	1563	8.79	-6.50	25
+Do Asb		IR	759	36.71	48.57	24
+Dubreuil		MU	2633	-20.30	57.60	246
+Damolândia		BR	206	-16.25	-49.37	7
+Ditroudra Béoué		CI	1015	6.36	-7.53	25
+Dulian		PH	315	7.12	122.18	44
+Dermott		US	1137	33.53	-91.44	53
+Daykitin		PH	1072	13.27	121.91	44
+Derenburg		DE	1011	51.87	10.91	41
+Denholme		GB	30	53.80	-1.90	15
+Dobrianske		UA	1288	48.07	23.71	46
+Dupont		US	196	41.33	-75.75	16
+Déinneu		CI	1015	6.98	-8.28	25
+Donceel		BE	1149	50.65	5.32	131
+Dürnau	Duernau	AT	1103	48.00	13.64	85
+Diogo		CI	647	9.43	-6.68	25
+Dolyns’ke	Dolyns'ke	UA	344	45.47	28.33	46
+Dealu Aluniș		RO	1628	44.98	23.87	81
+Deje		SE	1909	59.60	13.47	94
+Dreierwalde		DE	312	52.33	7.50	41
+Deh Şaḩrā		IR	1428	31.51	51.11	24
+Dodge Center		US	689	44.03	-92.85	53
+Dolgellau		GB	744	52.74	-3.89	15
+Detern		DE	572	53.21	7.66	41
+Dublin		US	636	37.11	-80.69	16
+Drăgoteşti		RO	1781	44.80	23.17	81
+Darapidap		PH	1246	17.20	120.42	44
+Dzerzhinskoye		KZ	1508	45.82	81.08	75
+Dervio		IT	233	46.08	9.31	62
+Dayr Sharaf		PS	1284	32.25	35.19	244
+Duns		GB	481	55.78	-2.35	15
+Djimon		CI	918	5.82	-5.60	25
+Dipolo		PH	315	7.78	123.12	44
+Daji		KM	2401	-12.33	44.49	272
+Ddmashen		AM	2553	40.57	44.82	122
+Donalsonville		US	576	31.04	-84.88	16
+Dürrwangen		DE	211	49.11	10.38	41
+Dundonald		GB	481	55.58	-4.59	15
+Durham		US	31	42.40	-74.17	16
+Dummerstorf		DE	1159	54.01	12.23	41
+Danlugan		PH	315	7.89	123.37	44
+Drăguşeni		RO	1691	47.28	26.48	81
+Dulangan		PH	1072	13.47	120.98	44
+Dumlan		PH	164	7.43	125.88	44
+Dembéni		KM	1769	-11.87	43.40	272
+Donnybrook		AU	123	-33.57	115.82	59
+Dahlgren		US	636	38.33	-77.05	16
+Dobrá Voda u Českých Budějovic		CZ	1626	48.97	14.53	118
+Devola		US	340	39.47	-81.48	16
+Dabori		CI	918	5.84	-5.44	25
+Delavan Lake		US	526	42.58	-88.63	53
+Dorosaki		JP	743	36.77	137.90	12
+Dixon Lane-Meadow Creek		US	78	37.39	-118.42	38
+Diomandougou		CI	1563	8.84	-6.86	25
+Dumbrăviţa		RO	991	45.80	21.24	81
+Dobrovăţ		RO	733	46.95	27.70	81
+Dalorong		PH	413	7.59	125.13	44
+Dennison		US	340	40.39	-81.33	16
+Delmont		US	196	40.41	-79.57	16
+Daeum Doung		KH	2480	10.70	104.65	90
+Dingouin		CI	1015	7.66	-7.61	25
+Donhio		CI	918	5.89	-5.92	25
+Dunkirk		US	354	40.76	-86.39	141
+Drenovac		RS	250	44.87	19.71	111
+Dos Torres		ES	438	38.45	-4.90	42
+Dachne		UA	800	44.88	34.98	185
+Deleni		RO	1835	46.55	27.75	81
+Dunaszentgyörgy		HU	2287	46.53	18.82	83
+Długołęka	Dlugoleka	PL	442	51.18	17.19	84
+Day Heights		US	340	39.17	-84.23	16
+Dagatan		PH	339	13.74	121.20	44
+Donegal		IE	2483	54.65	-8.11	130
+De Leon Springs		US	317	29.12	-81.35	16
+Denmark		AU	123	-34.96	117.35	59
+Dormelletto		IT	366	45.74	8.57	62
+Doudeville		FR	1198	49.72	0.78	69
+Dürmentingen		DE	489	48.12	9.53	41
+Debant		AT	1407	46.83	12.82	85
+Dentergem		BE	555	50.96	3.42	131
+Dabao’anzhen	Dabao'anzhen	CN	9	39.90	117.48	0
+Dinagat		PH	851	9.96	125.59	44
+Długie	Dlugie	PL	1158	49.58	22.04	84
+Darlington		AU	51	-33.89	151.20	26
+Dobromir		RO	840	44.02	27.78	81
+Dyserth		GB	744	53.30	-3.41	15
+Dascălu		RO	2342	44.60	26.23	81
+Derry		US	196	40.33	-79.30	16
+Dumabato		PH	1258	16.32	121.70	44
+Del Rosario		PH	1191	13.31	123.31	44
+Djahio		CI	721	4.87	-6.76	25
+Datagon		PH	328	9.45	123.09	44
+Dong’erying	Dong'erying	CN	9	39.96	117.28	0
+Dolomieu		FR	564	45.61	5.49	69
+Dèmba		CI	1004	7.20	-3.11	25
+Dunipace		GB	481	56.03	-3.91	15
+Dalupirip		PH	929	16.33	120.72	44
+Deseşti		RO	1544	47.77	23.85	81
+Dayton		US	460	45.22	-123.08	38
+Drebach		DE	522	50.68	13.02	41
+Dulig		PH	1246	16.00	120.17	44
+Dimayon		PH	413	8.07	124.15	44
+Dillsburg		US	196	40.11	-77.03	16
+Dehang		CN	91	28.31	109.80	0
+Diembisédougou		CI	375	7.93	-4.27	25
+Dánszentmiklós		HU	1800	47.21	19.55	83
+Dom Pedro de Alcântara		BR	215	-29.37	-49.85	7
+Daleville		US	636	37.41	-79.91	16
+Dziergowice		PL	1436	50.24	18.29	84
+Doong		PH	328	11.08	123.64	44
+Dessel		BE	555	51.24	5.11	131
+Dolní Dobrouč		CZ	1663	49.99	16.50	118
+Dauis		PH	328	9.63	123.87	44
+Dorndorf-Steudnitz		DE	1089	51.01	11.68	41
+Dormansland		GB	30	51.16	0.01	15
+Domegge di Cadore		IT	969	46.46	12.41	62
+Draganići		HR	2163	45.60	15.60	163
+Dakota Dunes		US	1244	42.49	-96.49	53
+Dernbach		DE	1070	50.46	7.79	41
+Doulayéko		CI	721	4.81	-6.43	25
+Dro		IT	1476	45.96	10.91	62
+Dropleu		CI	1015	7.24	-8.00	25
+Débango		CI	1004	8.31	-2.60	25
+Denkingen		DE	489	48.11	8.74	41
+Donji Seget		HR	1330	43.52	16.23	163
+Drăgoteşti		RO	1035	44.25	24.10	81
+Dirinon		FR	1051	48.40	-4.27	69
+Dussen		NL	1028	51.73	4.96	142
+Dover-Foxcroft		US	1847	45.18	-69.23	16
+Duttlenheim		FR	921	48.53	7.57	69
+Dayton		US	393	46.32	-117.97	38
+Dawsonville		US	576	34.42	-84.12	16
+Dasyu Nārāyanpur		BD	20	24.13	90.54	10
+Dömitz	Doemitz	DE	1159	53.14	11.25	41
+Delaware		CA	102	42.92	-81.42	48
+Drăgeşti		RO	1204	46.88	22.13	81
+Dadeng		CN	65	24.54	118.33	0
+Dentlein am Forst		DE	211	49.15	10.42	41
+Dunkirk Town Center		US	509	38.72	-76.66	16
+Dihinébo		CI	1004	7.35	-3.36	25
+Dohiriguékaha		CI	647	9.46	-5.40	25
+Del Pilar		PH	851	9.15	125.58	44
+Dunkirk		US	509	38.72	-76.66	16
+Dezesseis de Novembro		BR	215	-28.23	-55.05	7
+Divalá		PA	1703	8.41	-82.71	207
+Dăeni		RO	1861	44.83	28.12	81
+Dogtown		US	78	38.21	-121.09	38
+Des Allemands		US	752	29.82	-90.48	53
+Day Da Naw		MM	67	16.47	96.05	32
+Dehalak’ Kebīr	Dehalak' Kebir	ER	2464	15.68	40.02	181
+Dittewal		PK	11	32.60	73.99	5
+Duczki		PL	177	52.36	21.29	84
+Dobre		PL	813	52.68	18.58	84
+Damasławek	Damaslawek	PL	551	52.84	17.50	84
+Deerfield		US	526	43.05	-89.08	53
+De Wijk		NL	1829	52.67	6.29	142
+Deleni		RO	840	44.10	28.02	81
+Denan		CI	1015	6.54	-8.28	25
+Diamond		US	112	41.29	-88.25	53
+Dadressio		CI	1412	5.50	-2.83	25
+Durant		US	1315	33.08	-89.85	53
+Dalaoig		PH	1258	17.95	121.71	44
+Dukay		PH	287	6.67	124.56	44
+Deep River Center		US	1338	41.38	-72.44	16
+Dripping Springs		US	130	30.19	-98.09	53
+Dualla		CI	1563	8.12	-6.54	25
+Dieblich		DE	1070	50.31	7.47	41
+Darenth		GB	30	51.42	0.26	15
+Deepcut		GB	30	51.31	-0.71	15
+Dragoslavele		RO	1367	45.35	25.17	81
+Demydivka		UA	1014	50.43	25.34	46
+Dörzbach		DE	489	49.38	9.71	41
+Denklingen		DE	211	47.92	10.85	41
+Dahlewitz		DE	1200	52.32	13.44	41
+Desulo		IT	1333	40.01	9.23	62
+Deurle		BE	555	51.00	3.61	131
+Detiña (San Antonio Detiña)		MX	188	19.97	-99.88	8
+Decollatura		IT	1209	39.05	16.36	62
+Daingerfield		US	130	33.03	-94.72	53
+Dédjan		CI	1015	6.38	-8.21	25
+Dwārāhāt		IN	563	29.78	79.43	6
+Dărăști-Vlașca		RO	1987	44.29	26.01	81
+Dongchongcun		CN	65	26.54	119.83	0
+Dahiépa-Kéhi		CI	918	6.21	-5.85	25
+Dudzele		BE	555	51.27	3.23	131
+Dujuuma		SO	2137	1.25	42.57	55
+Dingtoucun		CN	65	26.84	119.66	0
+Dwingeloo		NL	1829	52.83	6.37	142
+Dolná Krupá		SK	1897	48.48	17.55	199
+Deifontes		ES	438	37.33	-3.60	42
+Dūst-e Īrān		IR	257	29.79	51.78	24
+Decherd		US	435	35.21	-86.08	53
+Drawno		PL	712	53.22	15.76	84
+Dăneşti		RO	1835	46.85	27.67	81
+Dulovo		UA	1288	48.14	23.59	46
+Danguineu		CI	1015	7.29	-8.20	25
+Diémoz		FR	564	45.59	5.09	69
+Dragomireşti		RO	1575	47.02	26.53	81
+Dumalaguing		PH	413	8.35	125.06	44
+Dunayivtsi		UA	922	49.02	26.84	46
+Drangouiné		CI	1015	7.45	-7.80	25
+Dolno Palčište		MK	2672	41.97	20.93	195
+Donji Milanovac		RS	250	44.47	22.15	111
+Dārgān		IR	202	32.44	51.56	24
+Dunchurch		GB	30	52.34	-1.29	15
+Darlington		US	526	42.68	-90.12	53
+Dillingham		US	886	59.04	-158.46	222
+Drnovice		CZ	698	49.28	16.95	118
+Dolní Kounice		CZ	698	49.07	16.46	118
+Dietersdorf		AT	864	47.21	14.66	85
+Doruchów		PL	551	51.42	18.08	84
+Deutschfeistritz		AT	864	47.20	15.34	85
+Dortan		FR	564	46.32	5.66	69
+Dodurga		TR	1772	39.80	29.92	2
+Don Juan		DO	2519	18.83	-69.95	66
+Dayapan		PH	339	13.94	120.92	44
+Dalton Gardens		US	1029	47.73	-116.77	38
+Doubs		FR	1289	46.93	6.35	69
+Dibuluan		PH	1258	16.52	121.76	44
+Dougounoukouadiokro		CI	2801	6.83	-5.35	25
+Derwood		US	509	39.12	-77.16	16
+Dombegyház		HU	1923	46.33	21.13	83
+Damasco		MX	495	17.16	-91.60	8
+Diakovce		SK	1674	48.13	17.84	199
+Dolores		PH	929	17.65	120.71	44
+Dobroszyce		PL	442	51.27	17.34	84
+Douapleu		CI	1015	7.49	-8.06	25
+Dilisk’a	Dilisk'a	GE	2612	41.43	43.46	106
+Dzilam de Bravo		MX	270	21.39	-88.89	115
+Delphi		GR	1929	38.48	22.49	162
+Dobbiaco		IT	1476	46.73	12.22	62
+Dalworthington Gardens		US	130	32.70	-97.16	53
+Dicamay		PH	1258	16.76	122.00	44
+Donchery		FR	921	49.70	4.87	69
+Douatouo		CI	1015	7.16	-8.26	25
+Diamantina		PH	1258	16.92	121.63	44
+Dashava		UA	320	49.26	24.02	46
+Dashentang		CN	9	39.22	117.95	0
+Donaji		MX	978	17.23	-95.05	8
+Drăgoeşti		RO	1628	44.82	24.30	81
+Dao		PH	968	12.10	125.44	44
+Dobrzany		PL	712	53.36	15.43	84
+Desert View Highlands		US	78	34.59	-118.15	38
+Drachselsried		DE	211	49.11	13.01	41
+Dég		HU	1583	46.87	18.45	83
+Domdidier		CH	2210	46.87	7.01	204
+Diatar		SN	982	16.63	-14.92	54
+Danville		US	1137	35.05	-93.39	53
+Dolné Vestenice		SK	1941	48.70	18.40	199
+Decindeni		RO	1845	44.91	25.33	81
+Dzibalchén		MX	1083	19.46	-89.73	115
+Dunkirk		US	354	40.38	-85.21	141
+Dīkshitpur		IN	101	25.16	82.97	6
+Dogern		DE	489	47.61	8.17	41
+Daragutan		PH	1258	17.00	122.03	44
+Dobra		PL	712	53.59	15.31	84
+Daliao		PH	287	5.86	124.95	44
+Dousman		US	526	43.01	-88.47	53
+Dollbergen		DE	572	52.41	10.18	41
+Dragones		AR	565	-23.25	-63.34	189
+Darreh Bīd		IR	202	33.08	50.45	24
+Dadus		PH	249	7.06	124.32	44
+Drachyntsi		UA	957	48.32	25.70	46
+Drabeši		LV	2683	57.24	25.28	155
+Dualing		PH	287	7.15	124.57	44
+Didablé		CI	920	6.43	-4.82	25
+Darlingerode		DE	1011	51.85	10.73	41
+Ðurđenovac	Durgenovac	HR	1759	45.54	18.05	163
+Dzoncauich		MX	270	21.13	-88.89	115
+Diélé		CI	647	10.19	-5.70	25
+Denver		US	341	35.53	-81.03	16
+Damayan		PH	612	11.49	122.55	44
+Dehrn		DE	462	50.42	8.10	41
+Dagupan		PH	1258	17.70	121.50	44
+Dorifla		CI	674	7.53	-5.89	25
+Dikkelvenne		BE	555	50.92	3.70	131
+Daliciasao		PH	612	9.99	122.76	44
+Dobârlău		RO	2043	45.73	25.88	81
+Dayanggezhuang		CN	9	39.82	117.42	0
+Dīnārābād		IR	557	34.96	48.46	24
+Dashinchilling		MN	2617	47.85	104.05	146
+Dywity		PL	1252	53.84	20.48	84
+Diga gaw		SO	1911	5.70	48.47	55
+Dougoutiguidougou		CI	1004	7.98	-3.40	25
+Dawa-Dawa		PH	315	7.47	122.84	44
+Datangzhuang		CN	9	39.40	117.43	0
+Dorlisheim		FR	921	48.52	7.49	69
+Drăgugești		RO	1393	46.37	26.77	81
+Demir Hisar		MK	3258	41.22	21.20	195
+Dragoș Vodă		RO	2482	44.43	27.15	81
+Dolzago		IT	233	45.77	9.34	62
+Dadunqiu		CN	9	39.41	117.03	0
+Donzenac		FR	954	45.23	1.52	69
+Dolní Bousov		CZ	1818	50.44	15.13	118
+Dyer		US	435	36.07	-88.99	53
+Dybbøl	Dybbol	DK	1212	54.91	9.74	120
+Ducey		FR	1198	48.62	-1.29	69
+Damortis		PH	1246	16.24	120.41	44
+Dobdoban		PH	1072	12.57	122.11	44
+Davis Junction		US	112	42.10	-89.09	53
+Damawato		PH	287	6.70	124.78	44
+Dobrzyń nad Wisłą	Dobrzyn nad Wisla	PL	813	52.64	19.32	84
+Dodici Morelli		IT	713	44.79	11.29	62
+Djénzoukro		CI	920	7.13	-4.57	25
+Dolores		PH	968	11.06	124.61	44
+Dudeștii Noi		RO	991	45.84	21.10	81
+Dobreni		RO	1987	44.25	26.21	81
+Dover		US	459	42.25	-71.28	16
+Dumbrăvița		RO	733	47.25	26.84	81
+Douanzra		CI	674	7.40	-6.22	25
+Deinste		DE	572	53.53	9.44	41
+Dubky		UA	800	44.94	34.02	185
+Dolní Černilov		CZ	1643	50.26	15.96	118
+Digor		TR	1607	40.37	43.41	2
+Dyapléan		CI	1015	7.14	-7.39	25
+Datianzhuang		CN	9	39.27	117.75	0
+Dobel		DE	489	48.80	8.50	41
+Deltana		US	886	63.87	-145.22	222
+Drongouiné		CI	1015	7.20	-8.09	25
+Deh Kheyr		IR	41	35.53	51.47	24
+Ducherow		DE	1159	53.76	13.78	41
+Domantove		UA	940	49.67	31.91	46
+Desert Hills		US	187	34.55	-114.37	88
+Daga		BT	3262	27.08	89.88	262
+Dida		CI	920	6.90	-4.47	25
+Daimús		ES	376	38.97	-0.15	42
+Dettingen		DE	489	48.26	9.72	41
+Dávod		HU	1542	45.99	18.92	83
+Danndorf		DE	572	52.42	10.91	41
+Dumaguil		PH	287	6.62	124.65	44
+Doumbaro		CI	918	5.76	-5.42	25
+Drăgăneşti de Vede		RO	2181	44.13	25.05	81
+Dapitan		PH	328	10.26	123.95	44
+Deschambault-Grondines		CA	172	46.65	-71.93	48
+Dorp Soto		CW	38	12.28	-69.11	253
+Dobšice		CZ	698	48.85	16.08	118
+Dosbarrios		ES	1238	39.88	-3.48	42
+Dapdap		PH	968	12.06	125.49	44
+Doctor Rodulfo Figueroa (Tierra Blanca)		MX	495	15.85	-92.06	8
+Domony		HU	1800	47.66	19.43	83
+Del Monte		PH	315	7.73	123.01	44
+Disraeli		CA	172	45.90	-71.35	48
+Diénédoufla		CI	674	6.65	-5.81	25
+Douédy		CI	1015	7.36	-7.31	25
+Dio		CI	1015	7.78	-7.58	25
+Debenham		GB	30	52.22	1.18	15
+Dihi		NP	498	27.88	83.93	102
+Dragomirești-Deal		RO	2342	44.46	25.94	81
+Dolcinópolis		BR	14	-20.12	-50.51	7
+Dry Ridge		US	482	38.68	-84.59	16
+Déba		CI	1004	8.35	-3.16	25
+Dayr al Ḩaţab		PS	1284	32.22	35.32	244
+Disentis		CH	2258	46.70	8.85	204
+Denmark		US	526	44.35	-87.83	53
+Dengyuantai		CN	91	26.69	110.54	0
+Dohma		DE	522	50.92	13.93	41
+Daroca		ES	437	41.11	-1.41	42
+Delsbo		SE	1767	61.80	16.56	94
+Dzonot Carretero		MX	270	21.40	-87.88	115
+Deurne		BE	555	51.04	5.10	131
+Döge		HU	1500	48.26	22.06	83
+Deutzen		DE	522	51.11	12.43	41
+Diever		NL	1829	52.85	6.32	142
+Dangdangla		PH	929	17.60	120.63	44
+Donnery		FR	1364	47.91	2.10	69
+Dittelsheim-Heßloch	Dittelsheim-Hessloch	DE	1070	49.74	8.24	41
+Devetak		BA	431	44.55	18.46	157
+Dublin		US	196	40.37	-75.20	16
+Diezué		CI	1004	7.98	-3.88	25
+Dangcalan		PH	1191	12.92	123.58	44
+Drietoma		SK	1941	48.89	17.95	199
+Dexter		US	1847	45.02	-69.29	16
+Dolní Počernice		CZ	278	50.09	14.57	118
+Dūmā		PS	1284	32.06	35.37	244
+Damville		FR	1198	48.87	1.07	69
+Dubrynychi		UA	1288	48.80	22.49	46
+Déragon		CI	674	7.54	-6.51	25
+Dunaszekcső		HU	1347	46.09	18.76	83
+Daoungbeu		CI	674	6.77	-6.85	25
+De Leon		US	130	32.11	-98.54	53
+Dirlewang		DE	211	48.00	10.50	41
+Deenwood		US	576	31.23	-82.38	16
+Den Oever		NL	412	52.93	5.03	142
+Dugongan		PH	1191	14.10	122.91	44
+Denderbelle		BE	555	51.00	4.09	131
+Dougba		CI	647	10.27	-6.41	25
+Dala		CN	71	33.88	103.33	0
+Drumettaz		FR	564	45.66	5.92	69
+Daliang		CN	9	39.54	117.09	0
+Dubai		IN	101	27.08	82.93	6
+Dietersheim		DE	211	49.56	10.54	41
+Dsegh		AM	1739	40.96	44.65	122
+Deitingen		CH	2583	47.22	7.62	204
+Dochia		RO	1575	46.91	26.57	81
+Dayboro		AU	104	-27.20	152.82	50
+Doğankavak		TR	638	37.96	41.23	2
+Dolgeville		US	31	43.10	-74.77	16
+Darb-e Gonbad		IR	816	33.69	47.15	24
+Damian Carmona		MX	422	22.10	-99.29	8
+Doroslovo		RS	1098	45.61	19.19	111
+Devaprayāg		IN	563	30.15	78.60	6
+Dyéifla		CI	674	7.72	-6.00	25
+Djurås		SE	2159	60.56	15.13	94
+Durtol		FR	564	45.80	3.05	69
+Dapdap		PH	1191	12.22	123.77	44
+Dalipey		PH	929	16.80	120.72	44
+Dukla		PL	1158	49.56	21.68	84
+Doslidne		UA	324	48.39	35.03	46
+Deuerling		DE	211	49.04	11.91	41
+Devín		SK	669	48.17	16.98	199
+Didakouadiokro		CI	920	6.40	-4.82	25
+Dakougoume		CI	1015	7.10	-7.98	25
+Diékadiokro		CI	1412	6.50	-4.41	25
+Dastak		IR	505	37.39	50.14	24
+Donja Stubica		HR	3110	45.98	15.97	163
+Dobroteasa		RO	1889	44.78	24.38	81
+Daso		CI	1563	7.98	-6.89	25
+Döbrököz		HU	2287	46.42	18.24	83
+De la Paz		PH	612	11.06	122.78	44
+Drabove-Bariatynske		UA	940	49.94	32.29	46
+Dýšina		CZ	1190	49.78	13.49	118
+Dióni		GR	450	38.02	23.93	162
+Donnas		IT	2262	45.60	7.77	62
+Dautillos		MX	383	24.72	-107.98	150
+Dashtavan		AM	2462	40.10	44.39	122
+Dragoni		IT	343	41.28	14.30	62
+Dodeni		RO	1575	46.93	26.09	81
+Dayr as Sūdān		PS	1284	32.03	35.15	244
+Drásov		CZ	698	49.33	16.48	118
+Dobruševo		MK	3103	41.17	21.48	195
+Dürnau		DE	489	48.64	9.64	41
+Doğanlı	Doganli	TR	1174	40.80	31.24	2
+Dudchany		UA	1858	47.19	33.76	46
+Duszniki		PL	551	52.45	16.41	84
+Dmitrovskiy Pogost		RU	1017	55.31	39.83	9
+Duxford		GB	30	52.09	0.16	15
+Dingelsdorf		DE	489	47.74	9.16	41
+Dettingen		DE	489	47.73	9.12	41
+Donji Andrijevci		HR	2121	45.19	18.30	163
+Djoyézi		KM	2620	-12.31	43.77	272
+Dryden		US	31	42.49	-76.30	16
+Doctor González		MX	284	25.86	-99.94	123
+Drogomyśl		PL	892	49.87	18.76	84
+Dois Irmãos das Missões		BR	215	-27.66	-53.53	7
+Doué		CI	1015	7.81	-7.65	25
+Dolores Jaltenango		MX	495	15.90	-92.78	8
+Dagup		PH	1246	16.64	120.45	44
+Dambach-la-Ville		FR	921	48.32	7.43	69
+Detroit Beach		US	467	41.93	-83.33	168
+Dubliany		UA	320	49.50	23.40	46
+Disod		PH	315	8.26	123.02	44
+Da-an Sur		PH	612	11.26	122.42	44
+Doroshivka		UA	616	47.48	31.46	46
+Dannemarie		FR	921	47.63	7.12	69
+Dyviziya		UA	344	45.94	29.97	46
+Despotovo		RS	1098	45.46	19.53	111
+Darliston		JM	2636	18.24	-77.98	136
+Drexel		US	340	39.75	-84.29	16
+Doornenburg		NL	1224	51.89	6.00	142
+Dicayong		PH	315	8.22	123.03	44
+Drohiczyn		PL	875	52.40	22.66	84
+Daikan’yamachō	Daikan'yamacho	JP	23	35.65	139.71	12
+Deiningen		DE	211	48.87	10.57	41
+Divisoria		PH	1258	17.52	121.77	44
+Dniprovka		UA	800	45.71	34.36	185
+Dražice		HR	1549	45.39	14.47	163
+Diorama		BR	206	-16.23	-51.26	7
+Diang		CM	237	4.25	10.02	105
+Dzhebariki-Khaya		RU	1031	62.21	135.85	176
+Delen		UA	344	45.92	29.20	46
+Douélé		CI	1015	7.21	-7.58	25
+Dingle		IE	1066	52.14	-10.27	130
+Demorest		US	576	34.57	-83.55	16
+Dios Padre		MX	972	20.46	-99.20	8
+Dahopa		CI	918	6.16	-5.85	25
+Dozón		ES	878	42.58	-8.02	42
+Dayr Ibzī‘	Dayr Ibzi'	PS	1284	31.92	35.12	244
+Dajiedhi		MX	972	20.31	-98.94	8
+Delgado de Arriba		MX	195	20.72	-100.90	8
+Dukwe		BW	2754	-20.58	26.42	228
+Dolan Springs		US	187	35.59	-114.27	88
+Dolice		PL	712	53.19	15.20	84
+Diemtigen		CH	1469	46.65	7.56	204
+Davor		HR	2121	45.12	17.52	163
+Djéka		CI	721	5.24	-7.33	25
+Dolheștii-Mari		RO	1691	47.45	26.51	81
+Dunāi		IN	101	27.89	77.95	6
+Dundowran Beach		AU	104	-25.27	152.76	50
+Długosiodło	Dlugosiodlo	PL	177	52.76	21.59	84
+Daguioman		PH	929	17.45	120.92	44
+Doboua		CI	674	6.86	-6.53	25
+Dadonville		FR	1364	48.16	2.27	69
+Dyida		UA	1288	48.22	22.57	46
+Divín		SK	1771	48.45	19.54	199
+Darībekeh		IR	515	36.73	45.18	24
+Dobrica		RS	1098	45.21	20.85	111
+Dąbie		PL	551	52.09	18.82	84
+Delingsdorf		DE	985	53.71	10.25	41
+Digby		CA	614	44.62	-65.76	196
+Dazhaicun		CN	47	25.81	110.15	0
+Dzahadjou		KM	1769	-11.85	43.35	272
+Dellok		MM	2049	16.04	97.92	32
+Dandot RS		PK	11	32.64	72.97	5
+Dębowiec		PL	1158	49.68	21.46	84
+Drotyntsi		UA	1288	48.11	22.99	46
+Dranoc		XK	1623	42.52	20.29	111
+Donske		UA	800	45.05	34.21	185
+Deering		US	1538	43.07	-71.84	16
+Déki-Kouadiokro		CI	920	7.17	-4.13	25
+Doxhicho		MX	188	19.90	-99.56	8
+Darpas		AM	1739	40.84	44.42	122
+Dragomir		RO	1393	46.41	26.63	81
+Doniphan		US	608	36.62	-90.82	53
+Dover		US	196	40.00	-76.85	16
+Danyang		CN	65	26.35	119.48	0
+Davisboro		US	576	32.98	-82.61	16
+Dodokoi		CI	1386	6.21	-4.01	25
+Dognecea		RO	1718	45.27	21.76	81
+Dienheim		DE	1070	49.84	8.35	41
+Doclin		RO	1718	45.30	21.65	81
+Dungog		AU	51	-32.40	151.75	26
+Donaghcloney		GB	780	54.42	-6.26	15
+Doctor Cecilio Báez		PY	1985	-25.07	-56.24	98
+Diaradougou		CI	375	8.05	-4.51	25
+Dílesi		GR	1929	38.34	23.67	162
+Dingbé		CI	920	7.07	-3.96	25
+Dlouhá Loučka		CZ	1592	49.82	17.19	118
+Dinéault		FR	1051	48.22	-4.17	69
+Diamond		VC	2439	13.14	-61.17	307
+Dubai		IN	101	26.31	80.75	6
+Doğanköy	Dogankoey	TR	1522	37.76	42.79	2
+Doğanca		TR	1522	37.80	42.33	2
+Dobrnja		BA	431	44.58	18.58	157
+Dormitz		DE	211	49.60	11.12	41
+Drubiaglio-Grangia		IT	366	45.10	7.42	62
+Dashtchī		IR	202	32.56	51.49	24
+Dorst		NL	1028	51.59	4.86	142
+Dolní Újezd		CZ	1663	49.83	16.25	118
+Drăganu-Olteni		RO	1367	44.93	24.72	81
+Dora		US	1100	33.73	-87.09	53
+Domoszló		HU	1998	47.83	20.12	83
+Dominion		CA	614	46.22	-60.02	259
+Desert Springs		AU	1379	-23.72	133.89	250
+Deer Isle		US	1847	44.22	-68.68	16
+Dumfries A		ZA	739	-24.77	31.32	14
+Da Yei Lu		MM	67	16.44	96.19	32
+Dapo-Iboké		CI	721	4.73	-7.39	25
+Dolní Poustevna		CZ	1648	50.98	14.29	118
+Donnersdorf		DE	211	49.97	10.42	41
+Durham		US	460	45.40	-122.75	38
+Dobryatino		RU	762	55.51	41.32	9
+Dīvān		IR	769	26.58	54.58	24
+Doe Valley		US	482	37.96	-86.12	16
+Dienguesso		CI	375	8.52	-4.67	25
+Dehnow		IR	1262	27.45	52.74	24
+Diétiguisso		CI	1563	8.38	-5.77	25
+Dolní Bečva		CZ	1788	49.45	18.19	118
+Dalmeny		AU	51	-36.17	150.13	26
+Dayr Qiddīs		PS	1284	31.95	35.04	244
+Dubrovka		RU	580	59.23	51.16	191
+Diakohou		CI	375	7.64	-5.54	25
+Déahouépleu		CI	1015	7.22	-8.22	25
+Diloboua		CI	674	6.53	-6.32	25
+Dorfprozelten		DE	211	49.78	9.38	41
+Dolný Štál		SK	1897	47.93	17.72	199
+Derșida		RO	2012	47.39	22.80	81
+Dos Montes		MX	767	17.99	-92.83	115
+Didiassa		CI	920	7.08	-4.36	25
+Drenovicë		AL	1899	40.79	19.77	202
+Droyßig	Droyssig	DE	1011	51.04	12.03	41
+Dernau		DE	1070	50.53	7.05	41
+Druzhba		UA	1059	49.37	25.64	46
+Dakota City		US	598	42.42	-96.42	53
+Dousséba		CI	918	6.11	-5.68	25
+Domancy		FR	564	45.91	6.65	69
+Darband		IR	816	33.44	49.32	24
+Davinópolis		BR	206	-18.15	-47.56	7
+Diepenheim		NL	1316	52.20	6.56	142
+Dolní Roveň		CZ	1663	50.03	15.97	118
+Ditchingham		GB	30	52.47	1.44	15
+Delph		GB	30	53.57	-2.02	15
+Deseronto		CA	102	44.20	-77.05	48
+Dervíziana		GR	1862	39.40	20.78	162
+Daoulas		FR	1051	48.36	-4.26	69
+Dămieneşti		RO	1393	46.73	26.98	81
+Dolina		IT	1129	45.60	13.86	62
+Dobieszowice		PL	892	50.40	19.01	84
+Deleni		RO	1393	46.35	26.78	81
+Dazhongzhuang		CN	9	39.68	117.56	0
+Doutor Ricardo		BR	215	-29.09	-51.99	7
+Draginje		RS	250	44.53	19.76	111
+Donisthorpe		GB	30	52.72	-1.54	15
+Dobrooleksandrivka		UA	344	46.34	30.49	46
+Dranytsya		UA	957	48.23	26.53	46
+Drăghiceni		RO	1889	44.13	24.25	81
+Dobronín		CZ	2042	49.48	15.65	118
+Daniels		US	2067	37.74	-81.12	16
+Daragboué		CI	1563	9.08	-6.31	25
+Dalovice		CZ	2112	50.25	12.90	118
+Deil		NL	1224	51.88	5.24	142
+Dalangbo		CI	647	9.07	-5.61	25
+Dorp Rincon		BQ	2808	12.24	-68.33	332
+Détikaha		CI	647	9.93	-5.17	25
+Demirözü	Demiroezue	TR	2078	40.16	39.89	2
+Dorra		DJ	2555	12.15	42.48	173
+Duchesne		US	1097	40.16	-110.40	156
+Doğrular		TR	132	36.96	37.76	2
+Drury		NZ	201	-37.10	174.95	91
+Dârza		RO	1845	44.60	25.95	81
+Delcambre		US	752	29.95	-91.99	53
+Drexel		US	341	35.76	-81.60	16
+Damprichard		FR	1289	47.24	6.88	69
+Daouakro		CI	920	7.04	-4.41	25
+Dunakiliti		HU	1424	47.97	17.29	83
+Dumbrava de Sus		RO	1727	44.52	23.12	81
+Doblas		AR	1574	-37.15	-64.01	189
+Domio		IT	1129	45.61	13.83	62
+Dayr al ‘Asal al Fawqā	Dayr al 'Asal al Fawqa	PS	1284	31.47	34.94	244
+Dohňany		SK	1941	49.15	18.29	199
+Darien		US	576	31.37	-81.43	16
+Dizy		FR	921	49.07	3.97	69
+Donnerskirchen		AT	2812	47.89	16.65	85
+Dérac		HT	2511	19.65	-71.81	114
+Dymka		UA	957	48.09	25.97	46
+Dommartin-lès-Remiremont		FR	921	48.00	6.64	69
+Danylovo		UA	1288	48.15	23.46	46
+Dalton		US	340	40.80	-81.70	16
+Dalarö	Dalaroe	SE	208	59.13	18.41	94
+Dāman Jān		IR	228	37.81	47.39	24
+Durand		US	526	44.63	-91.97	53
+Ditfurt		DE	1011	51.83	11.20	41
+Deh-e Namak		IR	582	34.24	49.87	24
+Dos Arroyos		MX	455	17.02	-99.65	8
+Dennington		AU	52	-38.36	142.43	28
+Didenheim		FR	921	47.72	7.30	69
+Dorobanți		RO	1253	46.35	21.24	81
+Dowsk		BY	583	53.16	30.46	82
+Devens		US	459	42.54	-71.61	16
+Dório		GR	1994	37.29	21.86	162
+Depue		US	112	41.32	-89.31	53
+Dionkro		CI	920	7.79	-3.99	25
+Dichiseni		RO	2482	44.23	27.53	81
+Denver		US	1105	42.67	-92.34	53
+Dadiassé		CI	1004	7.81	-2.95	25
+Den Ham		NL	1316	52.47	6.50	142
+Douradoquara		BR	109	-18.43	-47.61	7
+Dangoukro		CI	920	7.54	-4.29	25
+Dalama		TR	1273	37.79	28.07	2
+Dioulatiédougou		CI	1986	8.97	-7.23	25
+Dumeni		RO	1653	48.01	26.54	81
+Darvoy		FR	1364	47.86	2.10	69
+Dăbâca		RO	894	46.98	23.67	81
+Drummond		ZA	86	-29.76	30.69	14
+Dunleer		IE	313	53.84	-6.40	130
+Dobreşti		RO	1367	44.97	25.13	81
+Delgoshā		IR	1370	33.41	46.59	24
+Diangobo		CI	1412	6.52	-4.54	25
+Degbézéré		CI	674	6.99	-5.66	25
+Desantne		UA	344	45.57	29.54	46
+Durant		US	1105	41.60	-90.91	53
+Denman		AU	51	-32.39	150.69	26
+Dachsbach		DE	211	49.64	10.71	41
+Draxini		RO	1653	47.65	26.82	81
+Drahanovice		CZ	1592	49.58	17.08	118
+Déwaké		CI	721	4.80	-7.46	25
+Dunmore East		IE	1066	52.15	-7.00	130
+Dom Shahr		IR	769	27.27	57.01	24
+Dayton		US	1847	43.55	-70.58	16
+Denigomodu		NR	3306	-0.53	166.91	366
+Duboka		RS	250	44.52	21.76	111
+Dumfries B		ZA	739	-24.77	31.30	14
+Dorfchemnitz		DE	522	50.66	12.84	41
+Decatur		US	526	42.63	-89.41	53
+Dzununcán		MX	270	20.87	-89.65	115
+Dhërmi		AL	1515	40.15	19.64	202
+Dearham		GB	30	54.71	-3.44	15
+Dašice		CZ	1663	50.03	15.91	118
+Decatur		US	1315	32.44	-89.11	53
+Domagné		FR	1051	48.07	-1.39	69
+Donk		BE	555	50.94	5.14	131
+Dallas Center		US	1105	41.68	-93.96	53
+Doudleby nad Orlicí		CZ	1643	50.11	16.26	118
+Daunt Gyi		MM	67	17.00	95.88	32
+Dalton		ZA	86	-29.34	30.63	14
+Dittenheim		DE	211	49.06	10.79	41
+Dębowiec		PL	892	49.81	18.72	84
+Dotternhausen		DE	489	48.23	8.79	41
+Deshler		US	340	41.21	-83.90	16
+Didayaokro		CI	920	6.41	-4.82	25
+Douniani		KM	1769	-11.42	43.29	272
+Dunnellon		US	317	29.05	-82.46	16
+Danbury		US	130	29.23	-95.34	53
+Deftinge		BE	555	50.79	3.84	131
+Druelle		FR	574	44.36	2.51	69
+Dragonea		IT	343	40.68	14.71	62
+Duson		US	752	30.24	-92.19	53
+Drew		US	1315	33.81	-90.53	53
+Diemeringen		FR	921	48.94	7.19	69
+Dagda		LV	2965	56.10	27.54	155
+Decatur		US	1137	36.34	-94.46	53
+Dowlatābād		IR	202	32.92	50.76	24
+Durazzano		IT	343	41.06	14.45	62
+Dorobanţu		RO	1861	44.95	28.27	81
+Dorobratovo		UA	1288	48.35	22.90	46
+Decatur		US	467	42.11	-85.97	168
+Davle		CZ	1818	49.89	14.40	118
+Dassoungboho		CI	647	9.39	-5.79	25
+Dayrestān		IR	769	26.75	55.93	24
+Deville		US	752	31.36	-92.17	53
+Dravosburg		US	196	40.35	-79.89	16
+Dyotrou		CI	1015	7.28	-7.49	25
+Dziemiany		PL	597	54.01	17.77	84
+Danville		CA	172	45.78	-72.02	48
+Diapleu		CI	1015	7.21	-7.62	25
+Darreh Shūr		IR	257	28.30	54.38	24
+Doune		GB	481	56.19	-4.05	15
+Dabudasht		IR	976	36.48	52.45	24
+Drain		FR	823	47.34	-1.21	69
+Densuş		RO	1825	45.58	22.80	81
+Dziani		KM	2401	-12.18	44.48	272
+Dubá		CZ	1573	50.54	14.54	118
+Dasbiyo		DJ	2046	11.25	42.80	173
+Deldoul		DZ	2496	28.77	0.05	60
+Desfína		GR	1929	38.42	22.53	162
+Dchira		EH	38	27.03	-13.05	238
+Damp		DE	985	54.58	10.02	41
+Donethat		LA	1865	20.26	100.16	147
+Delaware City		US	1808	39.58	-75.59	16
+Dallenwil		CH	2899	46.92	8.39	204
+Dürnkrut	Duernkrut	AT	2045	48.47	16.85	85
+Donorì		IT	1333	39.43	9.13	62
+Dobrin		RO	2012	47.28	23.13	81
+Duquesne		US	608	37.08	-94.46	53
+Deusen		DE	312	51.54	7.43	41
+Donji Vinjani		HR	1330	43.45	17.24	163
+Draperstown		GB	780	54.80	-6.77	15
+Djamandioké		CI	721	4.43	-7.47	25
+Delmar		US	1808	38.46	-75.58	16
+Drissasso		CI	1563	8.00	-6.80	25
+Dolní Sloupnice		CZ	1663	49.93	16.29	118
+Deylamān		IR	505	36.89	49.91	24
+Dedebağı	Dedebagi	TR	849	37.30	29.45	2
+Dollern		DE	572	53.54	9.55	41
+Dobre		UA	616	47.31	32.45	46
+Dunmore Town		BS	3316	25.50	-76.64	233
+Déoulé		CI	1015	7.50	-7.51	25
+Dieci		RO	1253	46.32	22.25	81
+Dwikozy		PL	1178	50.74	21.79	84
+Dundong		CN	66	26.01	109.14	0
+Djétéoa		CI	918	6.19	-6.27	25
+Dengantzha		MX	972	20.27	-99.12	8
+Diamond Harbour		NZ	680	-43.63	172.73	91
+Deh Pīsh-e Soflá		IR	514	28.56	57.76	24
+Dunlap		US	340	39.29	-84.62	16
+Diggle		GB	30	53.57	-2.00	15
+Dolní Dunajovice		CZ	698	48.85	16.59	118
+Djélébélé		CI	647	9.57	-4.98	25
+Drakenburg		DE	572	52.69	9.21	41
+Denton		GM	2846	13.50	-14.93	217
+Dvorovi		BA	1082	44.81	19.26	157
+Dürrlauingen		DE	211	48.47	10.43	41
+Dechtice		SK	1897	48.55	17.60	199
+Dresden		US	340	40.12	-82.01	16
+Duquesnes-Crémone		CI	1386	6.18	-3.91	25
+Darala		CI	375	8.44	-4.36	25
+Diebling		FR	921	49.11	6.94	69
+Dostoyevka		RU	494	44.33	133.48	176
+Dadadakallahalli		IN	33	12.38	76.48	6
+Donji Dobrić		RS	250	44.61	19.33	111
+Dicle		TR	1400	37.29	42.07	2
+Douglass		US	711	37.52	-97.01	53
+Dürbheim		DE	489	48.06	8.79	41
+Drogeham		NL	1460	53.20	6.11	142
+Dirkshorn		NL	412	52.75	4.78	142
+Dozulé		FR	1198	49.23	-0.04	69
+Driggs		US	1029	43.72	-111.11	230
+Dommartin-lès-Toul		FR	921	48.67	5.91	69
+Del Rey Oaks		US	78	36.59	-121.83	38
+Donzy		FR	1289	47.37	3.13	69
+Dänikon	Daenikon	CH	686	47.45	8.41	204
+Dunswell		GB	30	53.80	-0.37	15
+Dundaga		LV	2882	57.50	22.35	155
+Driemond		NL	412	52.31	5.02	142
+Dibrivsk		UA	1014	51.69	26.15	46
+Držovice		CZ	1592	49.49	17.13	118
+Drnholec		CZ	698	48.86	16.49	118
+Deilingen		DE	489	48.17	8.79	41
+Dorowa Mining Lease		ZW	1065	-19.07	31.75	92
+Dorobanțu		RO	840	44.41	28.33	81
+Dimboola		AU	52	-36.46	142.03	28
+Dusyno		UA	1288	48.51	23.10	46
+Davenport		US	393	47.65	-118.15	38
+Dârvari		RO	2342	44.42	25.88	81
+Dos de Abril		MX	383	25.91	-108.94	150
+Dosolo		IT	233	44.95	10.64	62
+Daphu		BT	2383	26.97	89.38	262
+Diotouo		CI	1015	7.19	-8.13	25
+Dracea		RO	2181	43.85	25.05	81
+Dundee		US	31	42.52	-76.98	16
+Dalawaré		CI	1004	8.16	-3.83	25
+Dhokímion		GR	1257	38.61	21.38	162
+Dombühl		DE	211	49.25	10.29	41
+Dufftown		GB	481	57.45	-3.13	15
+Dombresson		CH	2216	47.07	6.96	204
+Dílar		ES	438	37.07	-3.60	42
+Donja Dubrava		HR	2682	46.31	16.81	163
+Denton		US	341	35.63	-80.12	16
+De Kalb		US	130	33.51	-94.62	53
+Dunmanway		IE	1066	51.72	-9.12	130
+Deest		NL	1224	51.89	5.67	142
+Dyffryn Ardudwy		GB	744	52.78	-4.06	15
+Dolega District		PA	1703	8.57	-82.41	207
+Dagbaboua		CI	674	6.74	-6.47	25
+Dunăreni		RO	840	44.20	27.79	81
+Drybrook		GB	30	51.86	-2.52	15
+Delabole		GB	30	50.62	-4.73	15
+Dereseki		TR	6	41.15	29.13	2
+Dolores Cuadrilla de Enmedio		MX	194	20.35	-100.08	8
+Djegbé		CI	647	9.21	-6.39	25
+Dankunku		GM	2846	13.57	-15.32	217
+Dornach		DE	211	48.15	11.68	41
+Drawsko		PL	551	52.85	16.03	84
+Des Arc		US	1137	34.98	-91.50	53
+Del Rey		US	78	36.66	-119.59	38
+Dékokaha		CI	647	9.65	-5.18	25
+Doğanyurt		TR	1452	42.00	33.46	2
+Diegten		CH	2564	47.41	7.81	204
+Delavan		US	112	40.37	-89.55	53
+Digila		CI	1563	7.83	-6.50	25
+Domalain		FR	1051	48.00	-1.24	69
+Dobre		PL	177	52.32	21.68	84
+Desert Aire		US	393	46.68	-119.92	38
+Dô		CI	1563	8.19	-7.27	25
+Datouzon		CI	1015	7.28	-7.36	25
+Dulovce		SK	1674	47.87	18.27	199
+Doveridge		GB	30	52.91	-1.82	15
+Dolembreux		BE	1149	50.54	5.63	131
+Dirce Reis		BR	14	-20.47	-50.61	7
+Dobrușa		RO	1628	44.63	24.21	81
+Dykivka		UA	1085	48.78	32.85	46
+Dongzhaogezhuang		CN	9	39.95	117.37	0
+Dhanda		IN	11	31.12	75.75	6
+Darien		US	526	42.60	-88.71	53
+Delvináki		GR	1862	39.93	20.46	162
+Ducklington		GB	30	51.77	-1.48	15
+Dastjerd		IR	228	37.76	45.90	24
+Daleville		US	354	40.12	-85.56	141
+Duggendorf		DE	211	49.12	11.92	41
+Dumbrăvița		RO	1653	48.02	26.43	81
+Del Norte		US	419	37.68	-106.35	156
+Donja Lomnica		HR	2346	45.71	16.02	163
+Dorūneh		IR	131	35.18	57.41	24
+Drăgoiești		RO	1691	47.55	26.08	81
+Derrinturn		IE	313	53.34	-6.94	130
+Dzityá		MX	270	21.05	-89.68	115
+Demnya		UA	320	49.57	23.95	46
+Dębno		PL	379	49.97	20.72	84
+Dracșani		RO	1653	47.63	26.93	81
+Dordunju Zobujug		AZ	2422	39.57	47.40	61
+Dydnia		PL	1158	49.69	22.17	84
+Długomiłowice	Dlugomilowice	PL	1436	50.28	18.15	84
+Darłówko	Darlowko	PL	712	54.44	16.38	84
+Deposit		US	31	42.06	-75.42	16
+Deheshk		IR	1162	33.91	58.84	24
+Déhouépleu		CI	1015	7.10	-8.11	25
+Dachwig		DE	1089	51.08	10.85	41
+Diou		FR	564	46.53	3.74	69
+Deddington		GB	30	51.98	-1.32	15
+Dolev		IL	38	31.93	35.13	135
+Dmytrivka		UA	911	49.11	33.61	46
+Dayton		US	636	38.41	-78.94	16
+Dehlaq		IR	557	34.30	48.44	24
+Dekani		SI	2410	45.55	13.81	224
+Dangīzak		IR	223	35.93	50.64	24
+Dunsmuir		US	78	41.21	-122.27	38
+Dattenberg		DE	1070	50.55	7.29	41
+Dayton		US	354	40.37	-86.77	141
+Denguin		FR	954	43.36	-0.51	69
+Duppigheim		FR	921	48.53	7.59	69
+De Soto		US	112	37.82	-89.23	53
+Decatur		US	435	35.51	-84.79	16
+Düzova	Duezova	TR	1400	37.35	42.09	2
+Dobson		US	341	36.40	-80.72	16
+Dodești		RO	1835	46.35	27.89	81
+Dublin		US	1538	42.91	-72.06	16
+Drulingen		FR	921	48.87	7.19	69
+Deensen		DE	572	51.86	9.59	41
+Dealu Mare		RO	1845	45.16	25.45	81
+Dobcross		GB	30	53.56	-2.01	15
+Dob		SI	2727	46.15	14.63	224
+Douglas		GB	481	55.55	-3.85	15
+Duće		HR	1330	43.44	16.67	163
+Drieslinter		BE	555	50.85	5.05	131
+Drübeck	Druebeck	DE	1011	51.86	10.72	41
+Domarin		FR	564	45.59	5.25	69
+Dolceacqua		IT	511	43.85	7.62	62
+Dyaondi		CI	1015	7.18	-7.36	25
+Doornspijk		NL	1224	52.42	5.82	142
+Doboko		CI	721	5.70	-6.23	25
+Digbeugnoa		CI	918	6.14	-6.06	25
+Diano Castello		IT	511	43.92	8.07	62
+Derrybeg		IE	2483	55.08	-8.29	130
+Dogneville		FR	921	48.22	6.46	69
+Demigny		FR	1289	46.93	4.83	69
+Dolinnoye		UA	800	44.75	33.78	185
+Dygowo		PL	712	54.13	15.72	84
+Dexheim		DE	1070	49.85	8.32	41
+Dagbaplé		CI	647	9.57	-5.82	25
+Dolní Beřkovice		CZ	1818	50.39	14.45	118
+Dragu		RO	2012	47.02	23.40	81
+Dale		US	354	40.02	-86.40	141
+Dale		US	354	38.17	-86.99	53
+Diendana-Sokoura		CI	375	8.15	-4.38	25
+Doroshivtsi		UA	957	48.59	25.89	46
+Deisenhausen		DE	211	48.26	10.33	41
+Domokós		GR	1929	39.13	22.30	162
+Dennyloanhead		GB	481	56.00	-3.91	15
+Duque		PR	3080	18.24	-65.74	203
+Dashkawka		BY	768	53.74	30.26	82
+Dobrynivtsi		UA	957	48.48	26.02	46
+Dranske		DE	1159	54.63	13.23	41
+Dolsk		PL	551	51.98	17.06	84
+Do Shakhkharāţ		IR	202	33.15	50.45	24
+Dang		VN	247	15.83	107.58	4
+Dampierre-les-Bois		FR	1289	47.51	6.91	69
+Dakshin Māgura		BD	212	23.78	89.01	10
+Dolla		CI	1563	7.95	-7.57	25
+Douzy		FR	921	49.67	5.04	69
+Doghs		AM	2082	40.22	44.27	122
+Dedelstorf		DE	572	52.70	10.50	41
+Danby		GB	30	54.47	-0.91	15
+Devon		US	196	40.05	-75.43	16
+Daisendorf		DE	489	47.71	9.27	41
+Dalrymple		GB	481	55.40	-4.59	15
+Dieciocho de Marzo		MX	410	19.23	-102.71	8
+Doringbaai		ZA	60	-31.82	18.24	14
+Donovan Estates		US	187	32.71	-114.68	88
+Doneztebe-Santesteban		ES	1119	43.13	-1.67	42
+Digosville		FR	1198	49.63	-1.53	69
+Dalmeny		CA	950	52.34	-106.77	225
+Dauendorf		FR	921	48.83	7.66	69
+Dave		BE	1149	50.41	4.89	131
+Depressa		IT	845	39.96	18.36	62
+Dobreţu		RO	1889	44.50	23.95	81
+Druja		BY	757	55.79	27.45	82
+Dzisna		BY	757	55.57	28.21	82
+Darro		ES	438	37.35	-3.29	42
+Diez de Octubre		MX	570	24.73	-104.64	123
+Dębno		PL	1158	50.20	22.52	84
+Dmosin		PL	470	51.92	19.76	84
+Deansboro		US	31	43.00	-75.43	16
+Dixon		US	608	37.99	-92.09	53
+Darreh Bīd		IR	202	32.97	50.74	24
+Dreuil-lès-Amiens		FR	1019	49.91	2.23	69
+Deûlémont		FR	1019	50.73	2.95	69
+Dailpāra		BD	76	20.81	92.31	10
+Dvortsy		RU	794	54.62	36.00	9
+Dołhobyczów	Dolhobyczow	PL	801	50.59	24.04	84
+Dorotea		SE	1418	64.26	16.41	94
+Dol pri Hrastniku		SI	3025	46.14	15.11	224
+Dersum		DE	572	52.96	7.27	41
+Daya Nueva		ES	376	38.11	-0.76	42
+Dikkebus		BE	555	50.82	2.83	131
+Dorobanți		RO	1653	47.88	26.65	81
+Devecey		FR	1289	47.32	6.02	69
+Dravískos		GR	841	40.92	23.87	162
+Daguao		PR	3080	18.23	-65.68	203
+Deliktaş		TR	99	38.99	26.93	2
+Duncannon		US	196	40.40	-77.02	16
+Dub nad Moravou		CZ	1592	49.48	17.28	118
+Dambořice		CZ	698	49.04	16.92	118
+Driebruggen		NL	358	52.04	4.80	142
+Dezna		RO	1253	46.40	22.25	81
+Dinnington		GB	30	55.05	-1.68	15
+Destedt		DE	572	52.24	10.71	41
+Dundas		US	689	44.43	-93.20	53
+Deyvillers		FR	921	48.20	6.52	69
+Dyakobou		CI	1563	8.22	-5.81	25
+Domessin		FR	564	45.55	5.70	69
+Dunaalmás		HU	1859	47.73	18.32	83
+Dragodănești		RO	1845	45.06	25.24	81
+Darboğaz		TR	1638	37.47	34.56	2
+Dedham		US	1847	44.69	-68.66	16
+Devon		CA	1675	45.96	-66.62	269
+Doingt		FR	1019	49.92	2.97	69
+Dunasziget		HU	1424	47.94	17.35	83
+Ditchling		GB	30	50.92	-0.12	15
+Dedeköy	Dedekoey	TR	1516	40.75	35.04	2
+Dohouba		CI	1015	6.80	-8.32	25
+Dolní Bukovsko		CZ	1626	49.17	14.58	118
+Dietach		AT	1103	48.09	14.42	85
+Dellfeld		DE	1070	49.23	7.47	41
+Derāzān		IR	976	36.43	52.34	24
+Dyégon		CI	647	9.06	-5.70	25
+Dewart		US	196	41.11	-76.88	16
+Dachsen		CH	686	47.67	8.62	204
+Dindéresso		CI	647	10.03	-6.60	25
+Donald		AU	52	-36.37	142.98	28
+Doomadgee		AU	104	-17.94	138.83	50
+Drangstedt		DE	572	53.61	8.76	41
+Denée		FR	823	47.38	-0.61	69
+Dowling		CA	102	46.59	-81.34	48
+Dziekanów Leśny		PL	177	52.35	20.85	84
+Dulac		US	752	29.39	-90.71	53
+Darmstadt		US	354	38.10	-87.58	53
+Dimovo		BG	2271	43.74	22.73	121
+Doresópolis		BR	109	-20.29	-45.90	7
+Dennheritz		DE	522	50.81	12.47	41
+Dronningmølle	Dronningmolle	DK	281	56.09	12.39	120
+Duizel		NL	1028	51.37	5.30	142
+Dover		US	435	36.49	-87.84	53
+Domašinec		HR	2682	46.43	16.60	163
+Dulyapino		RU	696	57.26	40.81	9
+Donja Bistra		HR	2346	45.91	15.85	163
+Dūlāb		IR	769	26.68	55.46	24
+Drefféac		FR	823	47.48	-2.06	69
+Dingé		FR	1051	48.36	-1.72	69
+Daix		FR	1289	47.35	5.00	69
+Djinbala		CI	647	9.50	-4.97	25
+Dobra		PL	551	51.92	18.62	84
+Dieue-sur-Meuse		FR	921	49.07	5.42	69
+Dâlga-Gară		RO	2482	44.43	27.05	81
+Donji Stupnik		HR	2346	45.74	15.86	163
+Domaşnea		RO	1718	45.08	22.32	81
+Donsö	Donsoe	SE	492	57.60	11.80	94
+Dragomer		SI	3328	46.02	14.38	224
+Domaša		SK	1674	48.01	18.66	199
+Dyénéné		CI	1563	8.59	-6.22	25
+Distington		GB	30	54.60	-3.54	15
+Dawson		US	689	44.93	-96.05	53
+Dingleydale B		ZA	739	-24.68	31.14	14
+Djurö	Djuroe	SE	208	59.33	18.71	94
+Dannemarie-sur-Crête		FR	1289	47.20	5.87	69
+Dolné Orešany		SK	1897	48.44	17.43	199
+Dongtazhuang		CN	9	39.89	117.34	0
+Dabaozi		CN	91	26.70	109.45	0
+Dassel		US	689	45.08	-94.31	53
+Dover		US	2153	42.94	-72.80	16
+Distroff		FR	921	49.33	6.27	69
+Dosso		IT	713	44.77	11.34	62
+Domburg		NL	2104	51.56	3.50	142
+Dolhești		RO	1575	47.21	26.07	81
+Darney		FR	921	48.09	6.05	69
+Dolno Srpci		MK	3103	41.17	21.36	195
+Dammarie		FR	1364	48.34	1.49	69
+Denham		GB	30	51.57	-0.50	15
+Dornoch		GB	481	57.88	-4.03	15
+Déxtho de Victoria		MX	972	20.33	-99.02	8
+Dâmbu		RO	1214	45.05	25.89	81
+Davel		ZA	739	-26.44	29.67	14
+Dakoulitrohoin		CI	918	5.97	-5.60	25
+Dřevohostice		CZ	1592	49.43	17.59	118
+Dinsheim-sur-Bruche		FR	921	48.54	7.43	69
+Doubo		CI	918	6.03	-5.34	25
+Dibbesdorf		DE	572	52.30	10.60	41
+Dahlenwarsleben		DE	1011	52.20	11.54	41
+Derramaderos		MX	422	22.57	-100.93	8
+Dedrad		RO	1107	46.83	24.66	81
+Descanso		US	78	32.85	-116.62	38
+Debert		CA	614	45.43	-63.47	196
+Doumorossi		CI	1004	7.59	-3.50	25
+Daszewice		PL	551	52.30	16.96	84
+Drajna Nouă		RO	2482	44.42	27.38	81
+Depoe Bay		US	460	44.81	-124.06	38
+Diula		UA	1288	48.03	23.08	46
+Dingbi		CI	1004	8.10	-3.04	25
+Dümmer	Duemmer	DE	1159	53.58	11.20	41
+Dabel		DE	1159	53.66	11.90	41
+Dantogo		CI	1563	7.81	-6.22	25
+Dobwalls		GB	30	50.46	-4.52	15
+Derinsu		TR	1328	37.46	40.08	2
+Dunlap		US	112	40.86	-89.68	53
+Dunnigan		US	78	38.89	-121.97	38
+Damgan		FR	1051	47.52	-2.58	69
+Darova		RO	991	45.64	21.77	81
+Déamangbeupleu		CI	1015	7.28	-8.15	25
+Dianfla		CI	674	7.13	-5.86	25
+Déhouninké		CI	721	4.75	-7.39	25
+Dolná Streda		SK	1897	48.27	17.75	199
+Dasle		FR	1289	47.48	6.90	69
+Doboșeni		RO	2043	46.12	25.59	81
+Durand		US	112	42.44	-89.33	53
+Donji Kraljevec		HR	2682	46.37	16.65	163
+Divignano		IT	366	45.66	8.60	62
+Dals Långed		SE	492	58.93	12.31	94
+Dubrovino		RU	190	55.47	83.29	89
+Daux		FR	574	43.70	1.27	69
+Dar Chaoui		MA	304	35.54	-5.72	40
+Déblablé		CI	721	4.85	-7.48	25
+Dongjituo		CN	9	39.42	117.57	0
+Dil Sher Brohi		PK	17	28.05	68.07	5
+Dzikowiec		PL	1158	50.27	21.84	84
+Dąbrówno		PL	1252	53.43	20.04	84
+Dąbrowa Chełmińska	Dabrowa Chelminska	PL	813	53.18	18.31	84
+Drenovci		HR	2376	44.92	18.91	163
+Dover		US	1137	35.40	-93.11	53
+Drnovice		CZ	698	49.47	16.54	118
+Djanhankro		CI	920	7.41	-4.75	25
+Dasht		IR	1180	37.31	56.01	24
+Dūnchāl		IR	976	36.68	52.86	24
+Dřiteň		CZ	1626	49.14	14.35	118
+Dobrotești		RO	1035	43.96	24.12	81
+Dmytrivka		UA	940	49.67	31.85	46
+Dongara		AU	123	-29.24	114.93	59
+Dongshan Dongzuxiang		CN	91	26.59	109.90	0
+Dalmellington		GB	481	55.32	-4.40	15
+Dolmativka		UA	1858	46.21	32.47	46
+Digba		CI	674	6.76	-6.41	25
+Dirac		FR	954	45.60	0.25	69
+Damery		FR	921	49.07	3.88	69
+Dunaegyháza		HU	1542	46.84	18.95	83
+Dzibikak		MX	270	20.90	-89.79	115
+Doanca		RO	1889	43.85	24.65	81
+Demiryol		TR	638	37.92	41.15	2
+Dokanou		CI	1004	7.58	-3.31	25
+Daumeray		FR	823	47.70	-0.36	69
+Damazan		FR	954	44.29	0.28	69
+Dimoulé		CI	721	4.76	-6.72	25
+Duruelo de la Sierra		ES	867	41.95	-2.93	42
+Dhuy		BE	1149	50.56	4.86	131
+Döllnitz	Doellnitz	DE	1011	51.41	12.03	41
+Domaso		IT	233	46.15	9.33	62
+Dojč		SK	1897	48.68	17.25	199
+Dolynyany		UA	957	48.41	26.43	46
+Dźwierzuty		PL	1252	53.70	20.96	84
+Deiniolen		GB	744	53.15	-4.13	15
+Dietachdorf		AT	1103	48.08	14.43	85
+Distré		FR	823	47.22	-0.11	69
+Darrington		US	393	48.26	-121.60	38
+Dawson City		CA	2373	64.06	-139.43	377
+Dihintédouo		CI	1004	8.76	-3.04	25
+Dobrić		RS	250	44.70	19.58	111
+Duisans		FR	1019	50.31	2.69	69
+Dibri-Assirikro		CI	375	7.59	-5.17	25
+Dramanekro		CI	1412	6.71	-3.62	25
+Değirmendere		TR	238	36.58	32.07	2
+Duino		IT	1129	45.77	13.60	62
+Dudince		SK	1771	48.17	18.89	199
+Dyingélé		CI	1986	9.54	-7.14	25
+Dorgoş		RO	1253	46.05	21.83	81
+Dengbé		CI	1386	5.71	-4.29	25
+Divišov		CZ	1818	49.79	14.88	118
+Dramalj		HR	1549	45.19	14.67	163
+Dalheim		LU	3048	49.54	6.26	271
+Dyémédougou		CI	1563	8.55	-6.13	25
+Darkovice		CZ	908	49.94	18.22	118
+Düngenheim	Duengenheim	DE	1070	50.26	7.17	41
+Dargnies		FR	1019	50.04	1.53	69
+Dunkeswell		GB	30	50.86	-3.22	15
+Dănceu		RO	1727	44.36	22.72	81
+Dunnstown		US	196	41.15	-77.42	16
+Dettum		DE	572	52.17	10.67	41
+Dalvík		IS	2563	65.97	-18.53	254
+Deaj		RO	1107	46.35	24.40	81
+Divača		SI	3362	45.68	13.97	224
+Diarratiédougou		CI	647	10.01	-5.25	25
+Dreis		DE	1070	49.94	6.82	41
+Denicé		FR	564	46.00	4.65	69
+De Knipe		NL	1460	52.97	5.97	142
+Dysart		US	1105	42.17	-92.31	53
+Dausenau		DE	1070	50.33	7.77	41
+Diesseits		AT	1103	48.29	13.44	85
+Dobřív		CZ	1190	49.72	13.69	118
+Dodougnoa		CI	918	6.02	-5.80	25
+Didderse		DE	572	52.38	10.40	41
+Dūzeh		IR	257	28.70	52.96	24
+Douglas Park		AU	51	-34.18	150.71	26
+Dug		IN	11	31.79	74.57	6
+Dalmacio Vélez		AR	142	-32.61	-63.58	70
+Dobadougou		CI	1563	8.07	-6.16	25
+Douéné		CI	1015	7.54	-7.32	25
+Dobřejovice		CZ	1818	49.98	14.58	118
+Dobien		DE	1011	51.91	12.61	41
+Dachstein		FR	921	48.56	7.53	69
+Dobre		UA	1096	51.69	24.78	46
+Dunes City		US	460	43.88	-124.12	38
+Dolní Rychnov		CZ	2112	50.16	12.65	118
+Demirciler		TR	238	36.79	31.51	2
+Dzhambul		KZ	587	47.21	71.39	75
+Dzięgielów		PL	892	49.72	18.70	84
+Dyoronakaha		CI	647	9.36	-5.14	25
+Darjazīn		IR	557	35.36	49.08	24
+Dunkeld		GB	481	56.57	-3.59	15
+Dobra		RO	1526	47.49	22.83	81
+Dardagny		CH	1143	46.20	5.99	204
+Dobroměřice		CZ	1648	50.37	13.79	118
+Diseröd	Diseroed	SE	492	57.93	12.03	94
+Degeberga		SE	753	55.83	14.08	94
+Dohoupleu		CI	1015	6.65	-8.35	25
+Drégelypalánk		HU	2276	48.05	19.05	83
+Dooms		US	636	38.11	-78.86	16
+Diamba		CI	1004	7.81	-3.31	25
+Dolní Čermná		CZ	1663	49.98	16.56	118
+Denhy		UA	940	49.60	32.16	46
+Dāfchāh		IR	505	37.36	49.70	24
+Dover Plains		US	31	41.74	-73.58	16
+Dehshīr		IR	604	31.46	53.75	24
+Doctor Samuel León Brindis		MX	495	17.44	-91.93	8
+Dzików Stary		PL	1158	50.25	22.93	84
+Dillsboro		US	354	39.02	-85.06	16
+Dalou		CI	1412	6.75	-3.79	25
+Dugny-sur-Meuse		FR	921	49.11	5.39	69
+Daveluyville		CA	172	46.20	-72.13	48
+Desovo		MK	2781	41.46	21.49	195
+Drepcăuţi		MD	2830	48.27	26.73	170
+Dulcești		RO	840	43.91	28.55	81
+Dos Ceibas		MX	767	18.04	-93.04	8
+Deh Ḩasan		IR	41	35.52	51.11	24
+Dolheștii Mici		RO	1691	47.44	26.55	81
+Dorodioro		CI	1004	7.90	-3.72	25
+Dolní Lhota		CZ	908	49.84	18.09	118
+Dumbrava		RO	1393	46.31	26.89	81
+Dos Ríos		MX	662	19.48	-96.80	8
+Düzce	Duezce	TR	99	38.24	26.82	2
+Dikodougou		CI	1563	8.50	-5.87	25
+Dobarce		MK	2415	41.96	21.09	195
+Duenweg		US	608	37.08	-94.41	53
+Dyantégéla		CI	1986	9.93	-7.82	25
+Dolishniy Shepit		UA	957	48.00	25.28	46
+Daba Kunda		GM	2684	13.32	-14.30	217
+Dese		IT	969	45.53	12.30	62
+Demen		DE	1159	53.63	11.77	41
+Dukora		BY	1401	53.68	27.94	82
+De Kieviet		NL	358	52.12	4.36	142
+Dąbrowice		PL	470	52.31	19.08	84
+Desna		UA	799	49.28	28.54	46
+Daverdisse		BE	1149	50.02	5.12	131
+Diané		CI	1015	7.56	-7.44	25
+Dlouhá Třebová		CZ	1663	49.94	16.42	118
+Dyadkovychi		UA	1014	50.61	26.05	46
+Dopleu		CI	1015	6.82	-8.31	25
+Drănic		RO	1035	44.06	23.85	81
+Dabaizhuang		CN	9	39.44	117.38	0
+Drelsdorf		DE	985	54.61	9.04	41
+Dalachów		PL	1436	51.08	18.58	84
+Dobrița		RO	1781	45.14	23.17	81
+Doubravice nad Svitavou		CZ	698	49.44	16.63	118
+Dignac		FR	954	45.56	0.28	69
+Dhuizon		FR	1364	47.59	1.66	69
+Diavatós		GR	841	40.55	22.27	162
+Dollon		FR	823	48.04	0.59	69
+Dejtár		HU	2276	48.04	19.16	83
+Dromiskin		IE	313	53.93	-6.40	130
+Daixi		CN	65	26.81	119.11	0
+Dihtiari		UA	903	50.58	32.77	46
+Dike		US	1105	42.46	-92.63	53
+Dourgne		FR	574	43.49	2.14	69
+Donji Proložac		HR	1330	43.47	17.16	163
+Djagoboua		CI	918	5.97	-5.73	25
+Dannes		FR	1019	50.59	1.61	69
+Dâmbovicioara		RO	1845	44.68	25.55	81
+Danby		US	2153	43.35	-73.00	16
+Döbriach	Doebriach	AT	1588	46.78	13.66	85
+Dalston		GB	30	54.84	-2.98	15
+Douglas		US	467	42.64	-86.20	168
+Dushnik		AL	1899	40.73	19.95	202
+Darya Boyi		CN	74	38.38	82.00	36
+Darkton		SZ	1754	-26.23	31.03	257
+Daugai		LT	2062	54.37	24.33	186
+Deskle		SI	3371	46.05	13.61	224
+Dolní Studénky		CZ	1592	49.94	16.97	118
+Dolno Količani		MK	2587	41.89	21.49	195
+Donigala Fenugheddu		IT	1333	39.94	8.57	62
+Dorobanțu		RO	2482	44.35	26.39	81
+Duhanas		AL	1899	40.72	19.99	202
+Drépanon		GR	1994	37.54	22.89	162
+Dasà		IT	1209	38.57	16.20	62
+Dexter		US	524	33.20	-104.37	156
+Deh Now		IR	257	27.60	53.05	24
+Degaña		ES	935	42.94	-6.57	42
+Del Rio		US	78	37.74	-121.01	38
+Drăghinești		RO	2181	44.43	25.43	81
+Dağlıca	Daglica	TR	1400	37.43	42.78	2
+Dury		FR	1019	49.85	2.27	69
+Dornava		SI	3372	46.44	15.95	224
+Deer Park		US	78	38.53	-122.47	38
+Drassburg		AT	2812	47.75	16.49	85
+Dobbertin		DE	1159	53.62	12.07	41
+Doruklu		TR	1400	37.34	42.38	2
+De Graff		US	340	40.31	-83.92	16
+Diéta		CI	1015	7.28	-8.33	25
+Dobersdorf		DE	985	54.32	10.28	41
+Deadwood		US	1244	44.38	-103.73	156
+Dingolshausen		DE	211	49.91	10.39	41
+Dry		FR	1364	47.80	1.71	69
+Dracy-le-Fort		FR	1289	46.80	4.76	69
+Dorfhain		DE	522	50.93	13.57	41
+Daoulébo		CI	920	7.20	-4.01	25
+Dahuangpu		CN	9	39.44	117.28	0
+Dikbıyık	Dikbiyik	TR	715	41.22	36.62	2
+Dzendzelivka		UA	940	48.96	30.25	46
+Daoro		CI	721	5.19	-6.82	25
+Dickson		US	440	34.19	-96.98	53
+Dipignano		IT	1209	39.24	16.25	62
+Deja		RO	2012	47.36	23.18	81
+Dreetz		DE	1200	52.80	12.46	41
+Dauphin Island		US	1100	30.26	-88.11	53
+Dunedoo		AU	51	-32.02	149.39	26
+Dérigoué		CI	918	5.92	-5.90	25
+Dünsen	Duensen	DE	572	52.93	8.64	41
+Dang Phlet		KH	2445	13.90	105.46	90
+Djégnéné		CI	647	9.18	-4.48	25
+Dzitnup		MX	270	20.65	-88.24	115
+Diaz		US	1137	35.64	-91.27	53
+Doncourt-lès-Conflans		FR	921	49.14	5.93	69
+Domecko		PL	1436	50.62	17.86	84
+Döllstädt		DE	1089	51.08	10.82	41
+Dietwiller		FR	921	47.69	7.40	69
+Diékabo		CI	1412	6.51	-4.52	25
+Drachtstercompagnie		NL	1460	53.13	6.14	142
+Dimondale		US	467	42.65	-84.65	168
+División del Norte		MX	410	19.08	-102.61	8
+Dębów		PL	1158	50.04	22.44	84
+Daşüz	Dasuez	AZ	3325	41.10	47.08	61
+Dorumali		TR	641	36.80	38.85	2
+Dalnyk		UA	344	46.23	30.53	46
+Damnica		PL	597	54.50	17.27	84
+Dyarala		CI	1563	8.47	-6.10	25
+Dara		RO	1526	47.82	22.75	81
+Dover Beaches North		US	905	39.99	-74.06	16
+Due West		US	1360	34.33	-82.39	16
+Denjhi		MX	188	19.92	-99.54	8
+Doctor Montes de Oca		MX	662	20.93	-97.56	8
+Deuben		DE	1011	51.11	12.07	41
+Dolno Orizari		MK	1823	41.05	21.38	195
+Doloplazy		CZ	1592	49.57	17.41	118
+Dolní Dvořiště		CZ	1626	48.66	14.45	118
+Dédestapolcsány		HU	1310	48.18	20.48	83
+Dyéou		CI	1015	7.12	-7.43	25
+Diérissonkaha		CI	647	9.47	-5.54	25
+Drăgușeni		RO	1526	47.91	23.08	81
+Dolní Cerekev		CZ	2042	49.34	15.46	118
+Dubrava		HR	2346	45.84	16.54	163
+Dubivtsi		UA	957	48.35	25.71	46
+Dallet		FR	564	45.77	3.24	69
+Dâmbău		RO	1107	46.32	24.23	81
+Dovhopillya		UA	957	48.07	24.98	46
+Dorf		CH	686	47.24	8.74	204
+Deheshk		IR	131	36.50	59.48	24
+Dzula		MX	353	19.60	-88.42	140
+Davydiv Brid		UA	1858	47.24	33.19	46
+Dornes		FR	1289	46.72	3.35	69
+Dommelen		NL	1028	51.35	5.43	142
+Dubynove		UA	344	48.13	30.29	46
+Dollar Point		US	78	39.19	-120.10	38
+Dolné Kočkovce		SK	1941	49.09	18.33	199
+Dürrhennersdorf	Duerrhennersdorf	DE	522	51.05	14.60	41
+Dobrushino		UA	800	45.37	33.37	185
+Dvorce		CZ	908	49.83	17.55	118
+Doña Ana		US	524	32.39	-106.81	156
+Dzithankov		AM	1518	40.51	43.82	122
+Datchworth		GB	30	51.85	-0.16	15
+Duin en Bosch		NL	412	52.56	4.65	142
+Driehuis		NL	412	52.45	4.64	142
+Dobroń		PL	470	51.64	19.25	84
+Duck Hill		US	1315	33.63	-89.71	53
+Dölbau	Doelbau	DE	1011	51.47	12.06	41
+Davydovske		UA	348	47.66	37.17	46
+Dover Beaches South		US	905	39.96	-74.07	16
+Dalton		US	196	41.53	-75.74	16
+Dnistrivka		UA	957	48.54	26.93	46
+Dryden		US	636	36.78	-82.94	16
+Duboistown		US	196	41.22	-77.04	16
+Dubová		SK	669	48.37	17.34	199
+Dakota		US	526	43.99	-89.36	53
+Dolní Žandov		CZ	2112	50.02	12.55	118
+Duncansville		US	196	40.42	-78.43	16
+Dyakivtsi		UA	957	48.10	26.25	46
+Dallesport		US	393	45.62	-121.18	38
+Dugenta		IT	343	41.13	14.45	62
+Dâmbroca		RO	1570	45.12	26.96	81
+Dömös	Doemoes	HU	1859	47.76	18.91	83
+Dys		PL	801	51.32	22.59	84
+Dobrzyniewo Duże		PL	875	53.20	23.01	84
+Drzycim		PL	813	53.51	18.31	84
+Dolní Podluží		CZ	1648	50.88	14.60	118
+Diabugu Basilla		GM	2684	13.33	-13.95	217
+Drijat		IL	1047	31.30	35.08	135
+Diale		CI	674	7.05	-5.62	25
+Donji Vidovec		HR	2682	46.33	16.79	163
+Dvira		IL	1047	31.41	34.83	135
+Dimaro		IT	1476	46.33	10.87	62
+Duras		FR	954	44.68	0.18	69
+Deutsch Kaltenbrunn		AT	2812	47.09	16.11	85
+Domsühl	Domsuehl	DE	1159	53.49	11.77	41
+Dorna-Arini		RO	1691	47.34	25.41	81
+Dukat		RU	1631	62.57	155.35	266
+Dale		NO	876	60.59	5.82	127
+Dmytrivka		UA	616	46.63	31.74	46
+Dey-Oboguié		CI	1386	6.00	-4.25	25
+Domersleben		DE	1011	52.09	11.44	41
+Dampierre-sur-Salon		FR	1289	47.56	5.68	69
+Dampierre		FR	1289	47.15	5.74	69
+Dānyāl Peyghambar		IR	976	36.68	51.19	24
+Drajna de Sus		RO	1214	45.26	26.07	81
+Doyet		FR	564	46.34	2.80	69
+Drăguș		RO	983	45.76	24.78	81
+Dzorakap		AM	1518	40.57	43.88	122
+Dürrenäsch		CH	2509	47.32	8.16	204
+Doberschau		DE	522	51.15	14.40	41
+Dorp Tera Kora		BQ	2808	12.14	-68.26	332
+Dovadola		IT	713	44.12	11.89	62
+Denno		IT	1476	46.27	11.05	62
+Dale		NO	876	61.36	5.40	127
+Dumeny		UA	957	48.22	26.50	46
+Dokuchayeve		UA	1085	47.83	32.63	46
+Demonte		IT	366	44.32	7.30	62
+Drăghici		RO	1367	45.13	25.05	81
+Dilkon		US	187	35.39	-110.32	156
+Diesen		FR	921	49.18	6.68	69
+Darrington		GB	30	53.68	-1.27	15
+Donaciano Ojeda		MX	410	19.49	-100.28	8
+Dobrépa		CI	918	6.21	-5.88	25
+Déagbangompleu		CI	1015	7.00	-8.13	25
+Donnici Inferiore		IT	1209	39.25	16.29	62
+Drăgăneasa		RO	1214	45.10	25.68	81
+Deep Cove		CA	452	48.68	-123.47	164
+Dubaso		CI	674	7.60	-6.30	25
+Dieciséis de Septiembre		MX	495	16.30	-93.17	8
+Dobrotinet		RO	1889	44.48	24.35	81
+Dolné Obdokovce		SK	1674	48.31	18.21	199
+Dziadowa Kłoda	Dziadowa Kloda	PL	442	51.24	17.71	84
+Dzhayrakh		RU	1267	42.82	44.68	9
+Drabynivka		UA	911	49.27	34.60	46
+Dale		US	196	40.31	-78.90	16
+Dampierre-en-Burly		FR	1364	47.76	2.52	69
+Doria		IT	1209	39.73	16.36	62
+Dampier		AU	123	-20.66	116.71	59
+Delgado de Abajo		MX	195	20.72	-100.89	8
+Dealu		RO	1987	44.40	25.65	81
+Darong		CN	66	25.79	108.86	0
+Diebach		DE	211	49.31	10.19	41
+Deville		FR	921	49.88	4.71	69
+Discovery Harbor		US	772	19.04	-155.63	214
+Domnești-Târg		RO	1853	46.02	27.18	81
+Diangokro		CI	920	6.76	-4.58	25
+Dasi		CN	9	39.02	117.24	0
+Drikouaïfla		CI	674	7.43	-6.01	25
+Denman Island Trust Area		CA	452	49.55	-124.80	164
+Dobrodol		HR	451	45.86	16.10	163
+Dumbrava		RO	733	47.08	27.55	81
+Davidson		CA	950	51.27	-105.98	225
+Don		FR	1019	50.55	2.92	69
+Dungloe		IE	2483	54.95	-8.36	130
+Denyshi		UA	962	50.21	28.40	46
+Dombås		NO	2359	62.08	9.13	127
+Damachava		BY	784	51.74	23.60	82
+Dziećmorowice		PL	442	50.77	16.35	84
+Dimăcheni		RO	1653	47.91	26.55	81
+Daýna		TM	1633	38.19	57.01	129
+Dunlop		GB	481	55.71	-4.54	15
+Dak Dam		KH	2912	12.42	107.31	90
+Dârjiu		RO	2231	46.20	25.20	81
+Darlington Point		AU	51	-34.57	146.00	26
+Droue-sur-Drouette		FR	1364	48.60	1.70	69
+Diablo		US	78	37.83	-121.96	38
+Donji Žabar		BA	1082	44.94	18.65	157
+Deatsville		US	1100	32.61	-86.40	53
+Drain		US	460	43.66	-123.32	38
+Dimitrov		AM	2462	40.01	44.49	122
+Doksy		CZ	1818	50.12	14.05	118
+Dranovățu		RO	1889	44.44	24.28	81
+Divernon		US	112	39.57	-89.66	53
+Diamond Ridge		US	886	59.68	-151.56	222
+Dommershausen		DE	1070	50.15	7.40	41
+Dolna		MD	2562	47.12	28.27	170
+Donja Trnova		BA	1082	44.66	19.10	157
+Djihimbo		CI	721	4.65	-7.22	25
+Djougbosso		CI	1386	6.06	-3.82	25
+Doulourovogo		CI	647	9.65	-5.48	25
+Doagh		GB	780	54.75	-6.08	15
+Dorrigo		AU	51	-30.34	152.71	26
+Dubiecko		PL	1158	49.83	22.39	84
+Duba		UA	1022	48.85	24.16	46
+Demirli		TR	1328	37.40	39.97	2
+De Lisle		US	1315	30.38	-89.26	53
+Dossenheim-sur-Zinsel		FR	921	48.81	7.40	69
+Dampierre-en-Yvelines		FR	140	48.70	1.98	69
+Dolní Životice		CZ	908	49.90	17.78	118
+Droué		FR	1364	48.04	1.08	69
+Dowdej		IR	257	29.54	52.98	24
+Diso		IT	845	40.01	18.39	62
+Dyamonso		CI	1563	8.30	-6.93	25
+Dozza		IT	713	44.36	11.64	62
+Damariscotta		US	1847	44.03	-69.52	16
+Dubné		CZ	1626	48.98	14.36	118
+Drăgoeşti-Snagov		RO	2166	44.57	26.53	81
+Danbury		US	1538	43.53	-71.86	16
+Domart-en-Ponthieu		FR	1019	50.07	2.13	69
+Donkerbroek		NL	1460	53.02	6.24	142
+Doenrade		NL	1467	50.97	5.91	142
+Dezmir		RO	894	46.76	23.72	81
+Désaignes		FR	564	44.99	4.52	69
+Dotegiare		MX	188	19.71	-100.04	8
+Dolní Újezd		CZ	1592	49.55	17.54	118
+Domvraína		GR	1929	38.25	22.98	162
+Değirmenaltı	Degirmenalti	TR	1783	38.43	42.18	2
+Danvers		US	112	40.53	-89.18	53
+Dantongouiné		CI	1015	7.66	-8.10	25
+Dangrézo		CI	1563	8.05	-7.09	25
+Dingsheim		FR	921	48.63	7.67	69
+Darnieulles		FR	921	48.20	6.35	69
+Darbnik		AM	2462	40.11	44.38	122
+Dersekow		DE	1159	54.05	13.29	41
+Dumbrava		RO	1575	47.22	26.46	81
+Dego		IT	511	44.44	8.31	62
+Dubrivka		UA	1288	48.30	23.09	46
+Drumnadrochit		GB	481	57.33	-4.48	15
+Danki		RU	1017	54.92	37.57	9
+Davidsville		US	196	40.23	-78.94	16
+Diangokokokro		CI	920	6.95	-4.70	25
+Dioșod		RO	2012	47.29	23.02	81
+Dohren		DE	572	52.65	7.58	41
+Deh-e Torkaman		IR	41	35.68	51.61	24
+Deutsch Schützen-Eisenberg	Deutsch Schuetzen-Eisenberg	AT	2812	47.17	16.45	85
+Dutlwe		BW	1666	-23.98	23.90	228
+Dimata		CI	674	7.53	-6.36	25
+Drăgăești Ungureni		RO	1845	44.95	25.31	81
+Doubrava		CZ	908	49.86	18.48	118
+Dun-le-Palestel		FR	954	46.31	1.67	69
+Damag		PH	929	17.01	121.31	44
+Death Valley		US	78	36.24	-116.81	38
+Deleni		RO	1107	46.26	24.34	81
+Doxtejé Centro		MX	188	19.97	-99.95	8
+Doxteje Centro		MX	188	19.98	-99.95	8
+Diolala		CI	1986	10.20	-7.34	25
+Dane		US	526	43.25	-89.50	53
+Dalheim		DE	312	51.15	6.18	41
+Donzella		IT	969	44.93	12.33	62
+Deltaville		US	636	37.55	-76.34	16
+Douéleu		CI	1015	6.96	-8.31	25
+Dahme		DE	985	54.22	11.08	41
+Dubrava		HR	2331	43.73	15.95	163
+Darband		TJ	2109	38.87	69.97	160
+Deuna		DE	1089	51.35	10.47	41
+De Parral		MX	195	20.46	-101.01	8
+Dove Holes		GB	30	53.30	-1.89	15
+Domrūstān		IR	816	33.47	47.22	24
+Dikson		RU	294	73.51	80.53	126
+Dřísy		CZ	1818	50.26	14.64	118
+Dolní Loućky		CZ	698	49.36	16.36	118
+Dunum		DE	572	53.60	7.65	41
+Dieciocho de Marzo		MX	217	21.48	-101.80	8
+Dereyanı	Dereyani	TR	1328	37.42	40.86	2
+Dobric		RO	1733	47.25	24.13	81
+Domgermain		FR	921	48.64	5.83	69
+Daoura		EH	38	27.46	-12.99	238
+Dollar Corner		US	393	45.78	-122.60	38
+Dalboșeț		RO	1718	44.86	21.96	81
+Davydivtsi		UA	957	48.49	25.71	46
+Dixmont		US	1847	44.68	-69.16	16
+Dobrik		UA	1288	48.01	23.90	46
+Dobrivliany		UA	320	49.44	23.57	46
+Danzourou		CI	647	10.43	-6.35	25
+Dios Padre		MX	188	19.61	-100.06	8
+Desert Shores		US	78	33.40	-116.04	38
+Diges		FR	1289	47.73	3.40	69
+Durnal		BE	1149	50.34	4.99	131
+Donguikro		CI	920	7.53	-4.00	25
+Dormettingen		DE	489	48.24	8.77	41
+Dąbrowa		PL	813	52.75	17.94	84
+Domaszowice		PL	1436	51.04	17.89	84
+Deszczno		PL	1493	52.67	15.32	84
+Dąbrowa		PL	1436	50.68	17.75	84
+Drauț		RO	1253	46.26	21.81	81
+Dzerzhinsk		RU	483	52.28	104.39	175
+Dajianchang		CN	9	39.48	117.08	0
+Düzyurt	Duezyurt	TR	401	39.67	41.38	2
+Dickleburgh		GB	30	52.40	1.18	15
+Dobra		RO	1881	45.77	23.64	81
+Dubovany		SK	1897	48.53	17.73	199
+Dellwood		US	689	45.09	-92.97	53
+Decebal		RO	1526	47.77	22.76	81
+Dierks		US	1137	34.12	-94.02	53
+Dunloy		GB	780	55.01	-6.41	15
+Dos Bocas		MX	662	18.41	-95.71	8
+Dessenheim		FR	921	47.98	7.49	69
+Dundrum		GB	780	54.26	-5.84	15
+Dehmollā		IR	1264	36.27	54.76	24
+Domamyslice		CZ	1592	49.47	17.07	118
+De Soto		US	1105	41.53	-94.01	53
+Dunmore		CA	243	49.97	-110.60	108
+Dabachang		CN	66	27.74	108.34	0
+Derschen		DE	1070	50.72	7.98	41
+Dād		IN	93	23.37	73.89	6
+Dexter		US	31	44.01	-76.04	16
+Duttenberg		DE	489	49.25	9.19	41
+Dobropillia		UA	348	48.42	37.05	46
+Dubicko		CZ	1592	49.83	16.96	118
+Dieterskirchen		DE	211	49.42	12.42	41
+Dolores Hidalgo		MX	179	18.76	-97.86	8
+Dollar Bay		US	467	47.12	-88.51	168
+Dubai		IN	101	27.08	81.75	6
+Don Samuel		MX	1083	18.36	-90.86	115
+Ðurići	Durici	RS	250	43.85	19.41	111
+Darlington		AU	219	-35.03	138.56	100
+Dikouéhipalényoa		CI	918	6.05	-5.87	25
+Dedulești		RO	1570	45.47	26.97	81
+Dixfield		US	1847	44.53	-70.46	16
+Dannewerk		DE	985	54.49	9.51	41
+Duomo		IT	233	45.53	10.02	62
+Dabouzra		CI	674	6.94	-5.99	25
+Dodson Branch		US	435	36.31	-85.53	53
+Dubova		RO	1727	44.62	22.27	81
+De Smet		US	1244	44.39	-97.55	53
+Doľany		SK	669	48.42	17.38	199
+Dousoulékana		CI	375	8.91	-5.14	25
+Dourougbé		CI	1563	8.44	-6.97	25
+Dudu		RO	2181	43.98	24.68	81
+Deloraine		CA	407	49.19	-100.49	154
+Digoualé		CI	1015	7.72	-7.52	25
+Doğancı	Doganci	TR	1201	40.77	32.06	2
+Dihi Kanejpur		BD	212	23.22	89.20	10
+Domănești		RO	1526	47.71	22.59	81
+Dudeldorf		DE	1070	49.97	6.64	41
+Dedulești		RO	1308	45.15	27.39	81
+Dāvān		IR	505	37.94	48.89	24
+Dézidougou		CI	920	7.73	-4.27	25
+Durrenbach		FR	921	48.90	7.77	69
+Dobropillia		UA	1858	46.23	32.58	46
+Dékréta		CI	375	7.53	-5.57	25
+Dyenfé		CI	1563	7.79	-6.48	25
+Dachsenhausen		DE	1070	50.25	7.73	41
+Dar Salam		KM	2401	-12.25	44.39	272
+Dăscălești		RO	1570	45.41	27.25	81
+Dompierre-sur-Veyle		FR	564	46.07	5.20	69
+Delevan		US	31	42.49	-78.48	16
+Daniel		US	1097	40.47	-111.41	156
+Dida-N'Glossou		CI	920	6.44	-4.75	25
+Draycott		GB	30	51.26	-2.75	15
+Dikmen		TR	238	36.91	31.00	2
+De Kalb		US	1315	32.77	-88.65	53
+Double Springs		US	1100	34.15	-87.40	53
+Dolynivka		UA	1085	48.38	29.92	46
+Darwin		AR	1616	-39.20	-65.74	189
+Dulverton		GB	30	51.04	-3.55	15
+De Land Southwest		US	317	29.01	-81.31	16
+Dépa		CI	674	6.45	-6.55	25
+Doulaincourt-Saucourt		FR	921	48.32	5.20	69
+Drentwede		DE	572	52.74	8.57	41
+Da La Ban		MM	67	16.94	96.36	32
+Doesburg		NL	1224	52.07	5.62	142
+Dregun		PK	61	34.60	73.59	5
+Dubova (Driloni)		XK	2065	42.71	20.37	111
+Dang Sarak		IR	976	36.79	53.25	24
+Doştat		RO	1881	45.97	23.85	81
+Dägeling		DE	985	53.88	9.53	41
+Douchy		FR	1364	47.94	3.05	69
+Dépingo		CI	1004	8.55	-3.57	25
+Dobratice		CZ	908	49.66	18.49	118
+Dídyma		GR	1994	37.46	23.17	162
+Dumbrăvița		RO	1691	47.40	26.35	81
+Desteldonk		BE	555	51.12	3.79	131
+Dom-le-Mesnil		FR	921	49.69	4.80	69
+Daru Rilwan		GM	2310	13.55	-15.98	217
+Dudașu		RO	1727	44.65	22.70	81
+Dalnic		RO	2043	45.92	25.99	81
+Demirdöven	Demirdoeven	TR	401	40.04	41.74	2
+Dorfgastein		AT	1298	47.24	13.10	85
+Dettighofen		DE	489	47.62	8.49	41
+Dreikirchen		DE	1070	50.43	7.95	41
+Dziewin		PL	379	50.08	20.45	84
+Denmark		US	1847	43.97	-70.80	16
+Dölsach	Doelsach	AT	1407	46.83	12.85	85
+Dekar		BW	2571	-21.53	21.93	228
+Docelles		FR	921	48.14	6.61	69
+Doctor Belisario Domínguez (La Barra)		MX	495	15.89	-93.70	8
+Dâmbovicioara		RO	1367	45.45	25.23	81
+Dubienka		PL	801	51.05	23.89	84
+Deshovki		RU	794	54.00	35.79	9
+Dealu Frumos		RO	1845	45.19	25.41	81
+Don Diego		MX	195	20.70	-100.90	8
+De Koog		NL	412	53.10	4.76	142
+Działoszyce	Dzialoszyce	PL	1178	50.37	20.35	84
+Duagbo		CI	918	6.46	-5.72	25
+Dickeyville		US	526	42.63	-90.59	53
+Dafna		IL	1747	33.23	35.64	135
+Dumitrești		RO	1889	44.68	24.32	81
+Dürrenroth		CH	1469	47.09	7.79	204
+Duhnen		DE	572	53.88	8.64	41
+Daingean		IE	313	53.30	-7.29	130
+Datta Khel		PK	61	32.91	69.74	5
+Doren		AT	2013	47.49	9.88	85
+Dollerup		DE	985	54.78	9.68	41
+Dimbulah		AU	104	-17.15	145.11	50
+Desbiens		CA	172	48.42	-71.95	48
+Doha		IN	101	25.48	80.48	6
+Dejești		RO	1889	44.83	24.36	81
+Dürnten		CH	686	47.28	8.84	204
+Dietzhausen		DE	1089	50.60	10.59	41
+Domicella		IT	343	40.88	14.59	62
+Dergneau		BE	1149	50.71	3.58	131
+Drembo		CI	375	7.72	-5.39	25
+Donje Ladanje		HR	2240	46.30	16.17	163
+Doonheide		NL	1028	51.57	5.69	142
+Doue		FR	140	48.87	3.16	69
+Demydove		UA	344	47.26	30.67	46
+Dreisen		DE	1070	49.60	8.01	41
+Dondoni		CI	920	7.66	-4.21	25
+Delisle		CA	950	51.92	-107.14	225
+Dehlor		IR	485	34.41	47.89	24
+Derramadero Segundo (Infiernillo)		MX	195	21.10	-100.51	8
+Dovzhok		UA	957	48.34	26.33	46
+Deweyville		US	130	30.30	-93.74	53
+Doïráni		GR	841	41.18	22.76	162
+Dadiékro		CI	920	7.68	-4.35	25
+Dobrotu		RO	1367	45.21	24.66	81
+Dingtuna		SE	1435	59.57	16.39	94
+Denman Island		CA	452	49.53	-124.82	164
+Domanín		CZ	698	49.00	17.28	118
+Doxteje Barrio Primero		MX	188	19.96	-99.96	8
+Deinum		NL	1460	53.19	5.72	142
+Dobridor		RO	1035	44.12	23.17	81
+Dahnejerd		IR	557	34.97	48.50	24
+Desana		IT	366	45.27	8.36	62
+Dumbrava		RO	1526	47.84	23.08	81
+Donduran		TR	1273	37.83	28.24	2
+Dioman		CI	1563	8.13	-7.55	25
+Djédjédigbeupa		CI	918	6.21	-5.87	25
+Dunbar		US	196	39.98	-79.61	16
+Danville		US	340	40.45	-82.26	16
+Dămăcușeni		RO	1544	47.46	23.91	81
+Davoli		IT	1209	38.65	16.49	62
+Dantzibojay		MX	972	20.44	-99.59	8
+Douagéré		CI	1015	7.69	-7.32	25
+Domus de Maria		IT	1333	38.94	8.86	62
+Dingy-Saint-Clair		FR	564	45.91	6.23	69
+Dedham		GB	30	51.96	0.99	15
+Doctor Miguel Silva (San Guillermo)		MX	410	19.97	-101.17	8
+Domme		FR	954	44.80	1.21	69
+Diangoménou		CI	920	6.75	-5.03	25
+Dernbach		DE	1070	50.55	7.60	41
+Dolná Breznica		SK	1941	49.08	18.26	199
+Demirköprü	Demirkoeprue	TR	706	36.25	36.35	2
+Don Francisco		MX	195	20.90	-100.92	8
+Dasht		AM	2082	40.23	44.30	122
+Dad		HU	1859	47.52	18.23	83
+Dalheim		DE	1070	49.83	8.30	41
+Deri		GB	744	51.71	-3.26	15
+Derma		US	1315	33.86	-89.28	53
+Dyobala		CI	1563	7.81	-6.41	25
+Dahaneh Sar-e Shījān		IR	505	37.43	49.58	24
+Dastgerd-e Mehr Āvarān		IR	202	32.41	51.58	24
+Demacușa		RO	1691	47.70	25.50	81
+Despard		US	2067	39.29	-80.31	16
+Djoutou		CI	721	4.42	-7.51	25
+Dar Es		CI	1563	7.98	-6.90	25
+Dūsh		IR	228	37.39	46.14	24
+Domaszowice		PL	1178	50.87	20.68	84
+Dykhtynets		UA	957	48.06	25.04	46
+Dörrenbach		DE	1070	49.09	7.96	41
+Domnița		RO	733	47.02	27.34	81
+Dovercourt		GB	30	51.94	1.28	15
+Darlaston		GB	30	52.57	-2.03	15
+Donald		US	460	45.22	-122.84	38
+Droß	Dross	AT	2045	48.46	15.58	85
+Dłutów	Dlutow	PL	470	51.56	19.39	84
+Donja Motičina		HR	1759	45.49	18.02	163
+Ðelekovec	Delekovec	HR	2494	46.25	16.87	163
+Dighton		US	711	38.48	-100.47	53
+Dalaas		AT	2013	47.12	9.99	85
+Dobrovnik		SI	3409	46.65	16.35	224
+Donja Voća		HR	2240	46.30	16.11	163
+Dobra		PL	712	53.49	14.39	84
+Dmitrovka		UA	800	45.48	35.06	185
+Dzwola		PL	801	50.70	22.57	84
+Drăgoești		RO	2166	44.57	26.54	81
+Dobrova		SI	3417	46.05	14.39	224
+Dăești		RO	1628	45.20	24.39	81
+Doğanpınar	Doganpinar	TR	132	36.84	37.62	2
+Domaniewice		PL	470	52.01	19.80	84
+Drelów		PL	801	51.91	22.87	84
+Dixon		US	482	37.52	-87.69	53
+Doberdò del Lago		IT	1129	45.84	13.54	62
+Dumenza		IT	233	46.02	8.79	62
+Dolenjske Toplice		SI	3423	45.76	15.06	224
+Dąbrowa Zielona		PL	892	50.84	19.56	84
+Doğantepe		TR	1516	40.60	35.60	2
+Decaturville		US	435	35.58	-88.12	53
+Drösing	Droesing	AT	2045	48.54	16.90	85
+Drăgușeni		RO	733	46.90	27.51	81
+Donja Pušća		HR	2346	45.92	15.78	163
+Deleitosa		ES	1326	39.64	-5.65	42
+Doñinos de Salamanca		ES	867	40.96	-5.74	42
+Dosimo		IT	233	45.18	10.10	62
+Divisaderos		MX	382	29.61	-109.47	149
+Dakota City		US	1105	42.72	-94.20	53
+Diezma		ES	438	37.32	-3.33	42
+Dvor		HR	2381	45.07	16.38	163
+Dippach		LU	3061	49.59	5.98	271
+Drnje		HR	2494	46.21	16.92	163
+Ðulovac	Dulovac	HR	2444	45.67	17.43	163
+Dinami		IT	1209	38.53	16.14	62
+Ðurmanec	Durmanec	HR	3110	46.20	15.84	163
+Drăcșenei		RO	2181	44.23	24.99	81
+Dalekoye		UA	800	45.66	33.08	185
+Dignano		IT	1129	46.08	12.94	62
+Drofino		UA	800	45.29	34.62	185
+Dienersdorf		AT	864	47.24	15.90	85
+Densbüren	Densbueren	CH	2509	47.45	8.05	204
+Dumitrești		RO	1853	45.55	26.93	81
+Dębowa Łąka	Debowa Laka	PL	813	53.26	19.10	84
+Dimitsána		GR	1994	37.60	22.04	162
+Dekanovec		HR	2682	46.45	16.58	163
+Destriana		ES	867	42.33	-6.10	42
+Dienten am Hochkönig	Dienten am Hochkoenig	AT	1298	47.38	13.00	85
+Diano d'Alba		IT	366	44.65	8.03	62
+Dicastillo		ES	1119	42.60	-2.03	42
+Drăgănești		RO	1575	47.31	26.41	81
+Deiva Marina		IT	511	44.22	9.52	62
+Dobersberg		AT	2045	48.92	15.32	85
+Dove Creek		US	419	37.77	-108.91	156
+Dinton		GB	30	51.08	-1.98	15
+Dolynske		UA	425	47.79	34.94	46
+Dicmo Kraj		HR	1330	43.64	16.58	163
+Dumitrița		RO	1733	47.07	24.63	81
+Dellach im Drautal		AT	1588	46.74	13.08	85
+Donji Lapac		HR	2988	44.55	15.96	163
+Daiano		IT	1476	46.30	11.45	62
+Dualchi		IT	1333	40.23	8.90	62
+Dzierzgowo		PL	177	53.15	20.66	84
+Deià		ES	650	39.75	2.65	42
+Dechantskirchen		AT	864	47.42	16.02	85
+Diculești		RO	1628	44.59	23.99	81
+Deutsch Jahrndorf		AT	2812	48.01	17.11	85
+Dolcedo		IT	511	43.91	7.95	62
+Don Álvaro		ES	1326	38.85	-6.27	42
+Dežanovac		HR	2444	45.57	17.09	163
+Dubois		US	1029	44.18	-112.23	230
+Dumbrăveni		RO	840	43.93	27.98	81
+Daszyna		PL	470	52.16	19.18	84
+Dieppe Bay Town		KN	3375	17.41	-62.81	328
+Domanico		IT	1209	39.22	16.21	62
+Danielsville		US	576	34.12	-83.22	16
+Dellach		AT	1588	46.66	13.08	85
+Daone		IT	1476	45.95	10.62	62
+Drasenhofen		AT	2045	48.75	16.65	85
+Domeño		ES	376	39.66	-0.67	42
+Druogno		IT	366	46.13	8.43	62
+Dehesas de Guadix		ES	438	37.59	-3.10	42
+Davulga		TR	989	38.98	31.37	2
+Diano San Pietro		IT	511	43.93	8.07	62
+Dobrna		SI	3470	46.34	15.23	224
+Dominowo		PL	551	52.29	17.36	84
+Donji Muć		HR	1330	43.69	16.46	163
+Dąbrówka		PL	177	52.48	21.30	84
+Dalen		NO	2037	59.44	8.00	127
+Didești		RO	2181	44.22	24.88	81
+Drużbice		PL	470	51.46	19.39	84
+Dupree		US	1244	45.05	-101.60	156
+Dorohusk		PL	801	51.15	23.80	84
+Darnius		ES	181	42.37	2.83	42
+Dosso-Ville		IT	233	45.75	10.27	62
+Dossena		IT	233	45.88	9.70	62
+Dolcè		IT	969	45.60	10.85	62
+Domingo Pérez		ES	1238	39.98	-4.51	42
+Damlacık	Damlacik	TR	881	37.91	38.65	2
+Danta		IT	969	46.57	12.52	62
+Dębowa Kłoda	Debowa Kloda	PL	801	51.59	23.01	84
+Dipilto		NI	2290	13.72	-86.51	134
+Drenje		HR	1759	45.38	18.28	163
+Dragalić		HR	2121	45.24	17.29	163
+Desselbrunn		AT	1103	48.02	13.77	85
+Dzierzążnia		PL	177	52.63	20.23	84
+Dos Aguas		ES	376	39.28	-0.80	42
+Dovre		NO	2359	61.99	9.26	127
+Drânceni		RO	1835	46.80	28.13	81
+Düns	Duens	AT	2013	47.22	9.72	85
+Dusino		IT	366	44.93	7.97	62
+Dologani		GE	1030	41.55	41.78	106
+Dorzano		IT	366	45.43	8.10	62
+Dąbie		PL	1493	52.01	15.15	84
+Dambel		IT	1476	46.40	11.09	62
+Dazio		IT	233	46.16	9.60	62
+Dalików		PL	470	51.88	19.12	84
+Drena		IT	1476	45.97	10.95	62
+Dorstone		GB	30	52.07	-3.00	15
+Därligen		CH	1469	46.66	7.81	204
+Donato		IT	366	45.53	7.91	62
+Diex		AT	1588	46.74	14.62	85
+Dogliola		IT	1486	41.94	14.64	62
+Dizzasco-Biazzeno		IT	233	45.94	9.10	62
+Drizzona		IT	233	45.14	10.35	62
+Dietersdorf am Gnasbach		AT	864	46.81	15.81	85
+Driebes		ES	1238	40.24	-3.04	42
+Draž		HR	1759	45.84	18.79	163
+Deutsch Goritz		AT	864	46.75	15.83	85
+Deutsch Griffen		AT	1588	46.86	14.08	85
+Deza		ES	867	41.46	-2.02	42
+Dorfbeuern		AT	1298	48.02	13.02	85
+Dobrovo		SI	3521	46.00	13.53	224
+Damüls	Damuels	AT	2013	47.28	9.89	85
+Desinić		HR	3110	46.15	15.67	163
+Dorio		IT	233	46.10	9.32	62
+Domanice		PL	177	52.04	22.18	84
+Dorsino		IT	1476	46.07	10.90	62
+Dürnstein	Duernstein	AT	2045	48.40	15.52	85
+Daya Vieja		ES	376	38.10	-0.74	42
+Dúdar		ES	438	37.19	-3.48	42
+Donnersbach		AT	864	47.46	14.13	85
+Descargamaría		ES	1326	40.30	-6.49	42
+Dandalo		GE	1030	41.64	42.10	106
+Duronia		IT	2061	41.66	14.46	62
+Downieville		US	78	39.56	-120.83	38
+Demirkent		TR	2408	40.89	41.74	2
+Dosso del Liro		IT	233	46.16	9.27	62
+Dundry		GB	30	51.40	-2.64	15
+Dickens		US	130	33.62	-100.84	53
+Darıkent	Darikent	TR	1688	38.96	39.81	2
+Duraznopampa		PE	134	-6.59	-77.81	20
+Don		IT	1476	46.39	11.14	62
+Dol pri Ljubljani		SI	3542	46.09	14.60	224
+Dilektepe		TR	1522	38.08	41.83	2
+Diano Arentino		IT	511	43.95	8.04	62
+Dürnstein in der Steiermark	Duernstein in der Steiermark	AT	864	46.99	14.39	85
+Don		IT	969	46.22	11.96	62
+Davagna		IT	511	44.47	9.09	62
+Drapia		IT	1209	38.67	15.91	62
+Dehesa de Montejo		ES	867	42.82	-4.51	42
+Donji Kukuruzari		HR	2381	45.27	16.48	163
+Danbury		US	341	36.41	-80.21	16
+Durón		ES	1238	40.63	-2.73	42
+Dios le Guarde		ES	867	40.64	-6.32	42
+Destrnik		SI	3559	46.49	15.88	224
+Duno		IT	233	45.91	8.74	62
+Duruelo		ES	867	41.24	-3.65	42
+Donjimeno		ES	867	40.96	-4.85	42
+Desojo		ES	1119	42.59	-2.27	42
+Doppl		AT	1103	48.28	14.57	85
+Doues		IT	2262	45.82	7.31	62
+Dobje pri Planini		SI	3567	46.14	15.39	224
+Dubravica		HR	2346	45.96	15.73	163
+Derovere		IT	233	45.11	10.25	62
+Dogna		IT	1129	46.45	13.32	62
+Doñinos de Ledesma		ES	867	41.01	-6.03	42
+Donhierro		ES	867	41.12	-4.70	42
+Dombay		TR	989	38.15	30.21	2
+Dobrinj		HR	1549	45.13	14.60	163
+Dünserberg	Duenserberg	AT	2013	47.23	9.72	85
+Duncan Town		BS	3573	22.19	-75.73	233
+Donvidas		ES	867	41.09	-4.81	42
+Dernice		IT	366	44.77	9.05	62
+Dolegna del Collio		IT	1129	46.03	13.48	62
+Daguas		PE	134	-6.23	-77.74	20
+Domingo García		ES	867	41.12	-4.38	42
+Dehesa de Romanos		ES	867	42.64	-4.44	42
+Denice		IT	366	44.60	8.33	62
+Draschen		AT	1588	46.77	14.07	85
+Dubac-Varsan		HR	2988	44.62	14.82	163
+Doluš		HR	1549	45.50	14.91	163
+Domaljevac		BA	431	45.06	18.59	157
+Deh Khwāhān		AF	2130	37.89	70.22	33
+Dōshī		AF	1546	35.61	68.68	33
+Dowlatyār		AF	2657	34.55	65.79	33
+Dowlat Shāh		AF	2618	34.95	70.07	33
+Dowlatābād		AF	561	36.99	66.82	33
+Dowlatābād		AF	1755	36.43	64.92	33
+Dū Qal‘ah	Du Qal'ah	AF	2140	32.14	61.45	33
+Dūāb		AF	2086	35.56	67.82	33
+Dê Nārkhēl Kêlay		AF	562	32.43	65.63	33
+Dehī		AF	2086	35.96	67.28	33
+Deh-e Şalāḩ		AF	1546	35.69	69.32	33
+Deh-e Now		AF	68	34.75	69.05	33
+Dehdādī		AF	561	36.66	66.99	33
+Dwah Manḏay		AF	1612	33.28	69.59	33
+Dasht-e Qal‘ah	Dasht-e Qal'ah	AF	2140	33.03	63.84	33
+Darqad		AF	1880	37.38	69.45	33
+Darāyim		AF	2130	36.87	70.38	33
+Dāngām		AF	2069	34.99	71.42	33
+Ḏanḏar		AF	1524	34.79	69.48	33
+Dowr-e Rabāţ		AF	1277	36.69	68.79	33
+Dahan-e Jarf		AF	1524	34.93	68.46	33
+Dū Laīnah		AF	2657	34.16	64.79	33
+Dhivër		AL	1515	39.84	20.17	202
+Drenovë		AL	1942	40.58	20.79	202
+Dishnicë		AL	1942	40.65	20.81	202
+Derjan		AL	2392	41.67	20.06	202
+Dardhas		AL	1942	40.85	20.66	202
+Drenovë		AL	1894	40.60	19.70	202
+Dërmënas		AL	1894	40.75	19.49	202
+Dajt		AL	683	41.39	19.92	202
+Dajç		AL	1615	41.99	19.41	202
+Dajç		AL	2576	41.92	19.60	202
+Dushk		AL	1894	40.73	19.76	202
+Dirico		AO	2765	-17.98	20.78	51
+Dombo wa Zanga		AO	634	-8.56	15.89	51
+Dinge		AO	535	-5.00	12.33	51
+Dimuca		AO	825	-7.89	15.51	51
+Demba Chio		AO	461	-9.85	14.04	51
+Dange ya Menha		AO	1278	-9.53	14.65	51
+Dambi		AO	825	-7.77	15.17	51
+Dumbi		AO	1123	-11.69	14.85	51
+Dumba Cambango		AO	634	-10.35	17.43	51
+Dongo		AO	497	-14.60	15.72	51
+Dinde		AO	497	-14.27	13.69	51
+Dando		AO	765	-11.24	17.42	51
+Dala Cachibo		AO	1123	-10.47	14.65	51
+Dorfstetten		AT	2045	48.33	14.98	85
+Drinić		BA	1082	44.51	16.47	157
+Donji Dubovik		BA	1082	44.89	16.33	157
+Dobratići		BA	431	44.38	17.41	157
+Déou		BF	1910	14.60	-0.72	57
+Dapélogo		BF	2257	12.67	-1.54	57
+Divinópolis de Goiás		BR	206	-13.29	-46.40	7
+Damião		BR	377	-6.63	-35.90	58
+Dom Eliseu		BR	213	-4.30	-47.55	96
+Diessenhofen		CH	2411	47.69	8.75	204
+Donat		CH	2258	46.63	9.43	204
+Dianyang		CN	48	24.70	99.16	0
+Domartang		CN	359	30.94	94.69	0
+Delingha		CN	119	37.38	97.37	0
+Dedang		CN	48	24.01	99.24	0
+Dartang		CN	359	31.93	94.00	0
+Dangchengwan		CN	71	39.50	95.04	0
+Dabancheng		CN	74	43.36	88.30	36
+Dazhu		CN	2	30.74	107.21	0
+Danzhu		CN	55	36.12	112.86	0
+Dexing		CN	126	28.95	117.57	0
+Daxin		CN	47	22.83	107.20	0
+Dongsheng		CN	2	30.57	103.92	0
+Dingchang		CN	55	36.76	112.69	0
+De’an	De'an	CN	126	29.33	115.76	0
+Dadukou		CN	2	26.55	101.71	0
+Duji		CN	25	34.00	116.83	0
+Daxing		CN	48	22.97	102.41	0
+Donglai		CN	27	37.65	120.52	0
+Dahuaishu		CN	55	36.27	111.68	0
+Dawu Chengguanzhen		CN	10	31.61	114.12	0
+Duru		CN	66	28.53	107.89	0
+Doucun		CN	12	34.75	109.18	0
+Duchang		CN	126	29.27	116.18	0
+Douhudi		CN	10	30.06	112.22	0
+Donglan		CN	47	24.51	107.37	0
+Dongshan		CN	28	31.96	118.83	0
+Dongshan		CN	126	25.79	114.54	0
+Dongping		CN	27	35.94	116.44	0
+Dongping		CN	91	28.38	111.21	0
+Dongming Chengguanzhen		CN	27	35.29	115.09	0
+Dongkou		CN	91	27.05	110.54	0
+Donghuang		CN	66	28.33	106.22	0
+Donghua		CN	71	35.22	106.65	0
+Dongguang		CN	49	37.89	116.54	0
+Dongguan		CN	55	39.02	111.13	0
+Dongcun		CN	55	38.29	111.70	0
+Dongchuan		CN	48	25.48	101.28	0
+Dingxing		CN	49	39.26	115.79	0
+Dingcheng		CN	25	32.52	117.66	0
+Dingbian		CN	12	37.59	107.59	0
+Dingcheng		CN	96	19.68	110.36	0
+Dianbu		CN	25	31.87	117.46	0
+Dezhou		CN	2	27.41	102.18	0
+Decheng		CN	4	23.14	111.78	0
+Debao		CN	47	23.32	106.61	0
+Dazhe		CN	4	24.58	115.89	0
+Daying		CN	44	34.72	111.10	0
+Dawu		CN	119	34.47	100.23	0
+Daojiang		CN	91	25.50	111.55	0
+Dangcheng		CN	25	34.43	116.38	0
+Danfeng		CN	48	24.83	104.01	0
+Danxi		CN	16	29.47	121.87	0
+Daming		CN	49	36.29	115.14	0
+Dali		CN	12	34.80	109.94	0
+Dajie		CN	48	24.30	102.75	0
+Daiyue		CN	55	39.52	112.82	0
+Daishan		CN	16	30.25	122.20	0
+Dahua		CN	47	23.74	107.99	0
+Dazhasi		CN	2	33.58	102.96	0
+Dachang		CN	49	39.89	116.98	0
+Du’an	Du'an	CN	47	23.93	108.10	0
+Dianjun		CN	10	30.70	111.26	0
+Dongcheng		CN	4	21.88	112.01	0
+Duohu		CN	16	29.09	119.69	0
+Daihai		CN	84	40.52	112.49	0
+Duolun		CN	84	42.19	116.49	0
+Dawa		CN	29	40.99	122.07	0
+Datong		CN	22	46.04	124.81	0
+Daqin Tal		CN	84	42.89	120.67	0
+Dailing		CN	22	47.02	129.02	0
+Daban		CN	84	43.53	118.67	0
+Dingcheng		CN	91	29.02	111.68	0
+Dongzhen		CN	4	22.38	110.94	0
+Dachuan		CN	2	31.20	107.51	0
+Dingqing		CN	359	31.41	95.58	0
+Dabagou		CN	84	46.07	121.92	0
+Dongqu		CN	55	37.92	112.20	0
+Dongjie		CN	65	26.09	119.29	0
+Dayu		CN	3	39.94	116.10	0
+Dongcheng		CN	16	28.89	120.04	0
+Dongcheng		CN	16	28.65	121.27	0
+Dawangzhuang		CN	9	39.13	117.22	0
+Dayingmen		CN	9	39.11	117.21	0
+Dongfeng		CN	22	46.82	130.39	0
+Dongshan		CN	22	47.34	130.31	0
+Dong’an	Dong'an	CN	22	44.58	129.62	0
+Dongtundu		CN	91	28.18	113.03	0
+Damatou		CN	91	28.60	112.32	0
+Dongdajie		CN	71	37.93	102.63	0
+Dongping		CN	27	36.50	118.00	0
+Dizhuang		CN	44	33.56	114.07	0
+Decheng		CN	27	37.46	116.30	0
+Diecai		CN	47	25.32	110.30	0
+Dongchang		CN	50	41.70	125.92	0
+Daoli		CN	22	45.76	126.60	0
+Daowai		CN	22	45.79	126.64	0
+Dazhou District		CN	2	31.21	107.47	0
+Dongji		CN	50	42.90	125.13	0
+Dongliao		CN	50	42.92	124.99	0
+Dolores		CO	554	3.54	-74.90	21
+Dulce Nombre de Jesus		CR	802	10.15	-83.98	218
+Djanet		DZ	3598	24.56	9.48	60
+Doctor Miguel Egas Cabezas		EC	1081	0.25	-78.24	49
+Diez de Agosto		EC	2430	-1.46	-77.91	49
+Déleg		EC	2237	-2.77	-78.92	49
+Daule		EC	1090	0.41	-80.01	49
+Domingo Pérez		ES	438	37.50	-3.51	42
+Dehesas Viejas		ES	438	37.47	-3.55	42
+Duesaigües	Duesaiguees	ES	181	41.15	0.93	42
+Das		ES	181	42.36	1.87	42
+Daroca de Rioja		ES	1220	42.37	-2.58	42
+Durrington		GB	30	51.20	-1.77	15
+Durnford		GB	30	51.13	-1.82	15
+Duloe		GB	30	50.38	-4.48	15
+Drighlington		GB	30	53.76	-1.66	15
+Downton		GB	30	52.37	-2.83	15
+Donnington		GB	30	52.00	-2.42	15
+Doddington		GB	30	55.59	-2.00	15
+Dinmore		GB	30	52.15	-2.75	15
+Derwen		GB	744	53.03	-3.40	15
+Denton		GB	30	54.57	-1.67	15
+Deighton		GB	30	53.90	-1.05	15
+Dale		GB	744	51.71	-5.17	15
+Doko		GN	1079	11.78	-8.97	78
+Dialakoro		GN	1079	11.44	-8.89	78
+Diomabana		GN	1079	11.26	-9.13	78
+Dístomo		GR	1929	38.43	22.67	162
+Dolok Sanggul		ID	118	2.26	98.75	17
+Daik Lingga		ID	1052	-0.21	104.62	17
+Dungkek		ID	94	-6.98	114.09	17
+Duri		ID	246	1.28	101.19	17
+Durenan		ID	94	-8.12	111.80	17
+Dumoga		ID	626	0.61	124.08	99
+Dulanpokpok		ID	1408	-2.93	132.27	205
+Dukuhseti		ID	178	-6.47	111.04	17
+Donomulyo		ID	94	-8.29	112.43	17
+Dongko		ID	94	-8.19	111.57	17
+Donggala		ID	723	-0.67	119.74	99
+Dofa		ID	1111	-1.80	125.36	205
+Dayeuhluhur		ID	178	-7.26	108.61	17
+Dasuk		ID	94	-6.90	113.81	17
+Darma		ID	113	-7.00	108.40	17
+Dalududalu		ID	246	1.08	100.24	17
+Dabra		ID	690	-3.25	138.59	205
+Dlemmer		ID	94	-7.15	112.86	17
+Depapre		ID	690	-2.49	140.37	205
+Demta		ID	690	-2.36	140.15	205
+Drien Rampak		ID	944	4.31	95.96	17
+Darungan Lor		ID	94	-8.04	113.23	17
+Duda		ID	443	-8.44	115.49	99
+Durenan		ID	94	-8.24	113.65	17
+Donggo		ID	646	-8.42	118.60	99
+Detung		ID	611	-8.66	122.22	99
+Dajan Tangluk		ID	443	-8.65	115.24	99
+Detusoko		ID	611	-8.72	121.76	99
+Dawang		ID	94	-8.04	111.41	17
+Dibee		ID	94	-7.00	112.39	17
+Data Dian		ID	977	2.02	115.26	99
+Danauparis		ID	944	2.41	98.09	17
+Danaupanggang		ID	456	-2.41	115.04	99
+Doom		ID	1084	-0.89	131.24	205
+Dufa-Dufa		ID	1111	-0.46	127.15	205
+Dumai Kota		ID	246	1.68	101.44	17
+Dasarahalli		IN	33	13.10	77.83	6
+Defence Colony		IN	18	28.57	77.23	6
+Dāqūq		IQ	308	35.14	44.45	23
+Dukan		IQ	355	35.93	44.96	23
+Dibis		IQ	308	35.67	44.07	23
+Derkar		IQ	793	37.20	42.82	23
+Dare Tû		IQ	191	36.13	44.05	23
+Dowlatābād		IR	131	35.28	59.52	24
+Dehgolān		IR	776	35.28	47.42	24
+Dāvarzan		IR	131	36.35	56.88	24
+Darfo		IT	233	45.88	10.18	62
+Dimaro-Folgarida		IT	1476	46.33	10.87	62
+Dhībān		JO	1709	31.50	35.78	110
+Dayr ‘Allā	Dayr `Alla	JO	1322	32.20	35.62	110
+Dayr Abū Sa‘īd	Dayr Abu Sa`id	JO	519	32.50	35.69	110
+Dayr al Kahf		JO	1684	32.28	36.84	110
+Damnak Chang’aeur	Damnak Chang'aeur	KH	2246	10.53	104.37	90
+Dangkao		KH	197	11.56	104.86	90
+Dongnae		KR	87	35.20	129.08	11
+Dongbok		KR	919	35.07	127.13	11
+Dongi		KR	362	36.28	127.62	11
+Daehap		KR	311	35.61	128.47	11
+Dongnae		KR	806	37.85	127.76	11
+Dongmyeon		KR	806	38.20	128.04	11
+Dopo		KR	919	34.85	126.64	11
+Deokjin		KR	919	34.82	126.70	11
+Dongmyeon		KR	919	35.03	127.04	11
+Daesan		KR	471	35.34	126.60	11
+Daema		KR	919	35.30	126.58	11
+Donggye		KR	471	35.44	127.24	11
+Derdara		MA	304	35.11	-5.29	40
+Doumba		ML	1417	13.10	-7.61	35
+Dzüyl		MN	2607	46.31	93.90	296
+Dzuunmod		MN	2645	48.22	97.37	296
+Dzüünhövöö		MN	2343	50.61	92.40	296
+Dzür	Dzuer	MN	2645	49.66	95.79	296
+Dzöölön		MN	2197	51.11	99.67	146
+Dzel		MN	2343	49.91	93.79	296
+Dzalaa		MN	2333	44.53	99.27	146
+Dzag		MN	2333	46.94	99.17	146
+Dzadgay		MN	2333	46.21	99.60	146
+Duut		MN	2352	47.52	91.63	296
+Delgermörön		MN	2333	46.41	98.29	146
+Darvi		MN	2607	46.45	94.12	296
+Darvi		MN	2352	46.94	93.62	296
+Dzüünkharaa		MN	2478	48.63	106.73	146
+Dzüünbulag	Dzueuenbulag	MN	2124	46.95	115.29	146
+Dzüünbulag	Dzueuenbulag	MN	2589	46.38	112.18	146
+Dzogsool		MN	2627	46.80	107.15	146
+Dzelter		MN	2478	50.32	105.05	146
+Dzegstey		MN	2506	47.67	102.55	146
+Dzaanhoshuu		MN	2506	47.49	100.88	146
+Dund-Urt		MN	2627	48.04	105.92	146
+Dundbürd		MN	2479	47.95	111.50	146
+Doloon		MN	2431	44.42	105.32	146
+Delgerhaan		MN	2478	50.09	106.19	146
+Dashbalbar		MN	2124	49.55	114.40	146
+Darhan		MN	2617	48.25	103.88	146
+Darhan		MN	2479	46.62	109.42	146
+Dalay		MN	2431	43.47	103.51	146
+Dutsi		NG	444	12.83	8.14	3
+Donga		NG	1499	7.72	10.05	3
+Dikenafai		NG	543	5.77	7.15	3
+Demsa		NG	624	9.46	12.15	3
+Degema		NG	141	4.75	6.77	3
+Dawakin Tofa		NG	58	12.10	8.33	3
+Dawakin Kudu		NG	58	11.84	8.60	3
+Dan Musa		NG	444	12.26	7.33	3
+Dandume		NG	444	11.46	7.13	3
+Dambam		NG	432	11.68	10.71	3
+Damagum		NG	1448	11.68	11.34	3
+Deukhurī		NP	1167	27.83	82.73	102
+Dos Ríos		PA	1703	8.53	-82.38	207
+Dos Pueblos		PE	478	-5.45	-80.77	20
+Deustua		PE	1003	-15.64	-70.35	20
+Dumaran		PH	1072	10.53	119.77	44
+Dumalneg		PH	1246	18.53	120.81	44
+Duero		PH	328	9.71	124.41	44
+Ditsaan		PH	249	7.98	124.35	44
+Dinalongan		PH	599	16.14	121.96	44
+Dimiao		PH	328	9.61	124.16	44
+Diffun		PH	1258	16.59	121.51	44
+Danglas		PH	929	17.70	120.66	44
+Danao		PH	328	9.95	124.22	44
+Dera Allahyar		PK	199	28.37	68.35	5
+Daggar		PK	61	34.51	72.48	5
+Dambudas			967	35.60	75.22	5
+Dasu		PK	61	35.29	73.29	5
+Dzierzkowice		PL	801	50.96	22.07	84
+Dziadkowice		PL	875	52.56	22.92	84
+Dagâţa		RO	733	46.93	27.18	81
+Doljevac		RS	250	43.20	21.83	111
+Dimitrovgrad		RS	250	43.01	22.78	111
+Despotovac		RS	250	44.09	21.45	111
+Dubrovka		RU	1113	56.39	28.64	9
+Dubënki		RU	833	54.45	46.31	9
+Dolgoye		RU	863	52.06	37.52	9
+Duwayr Raslān		SY	628	34.95	36.18	71
+Dhībbīn		SY	1931	32.44	36.56	71
+Dhībān		SY	934	35.01	40.51	71
+Dayr ‘Aţīyah	Dayr `Atiyah	SY	1532	34.10	36.77	71
+Dārat ‘Izzah	Darat `Izzah	SY	144	36.28	36.85	71
+Darkūsh		SY	1431	35.99	36.39	71
+Doi Tao		TH	1440	17.95	98.68	18
+Dan Chang		TH	2005	14.84	99.70	18
+Don Tum		TH	1496	13.96	100.08	18
+Doi Lo		TH	1440	18.46	98.78	18
+Dan Makham Tia		TH	1731	13.85	99.41	18
+Don Tan		TH	2179	16.32	104.92	18
+Dong Luang		TH	2179	16.82	104.54	18
+Don Chedi		TH	2005	14.63	100.02	18
+Dan Sai		TH	2261	17.28	101.15	18
+Don Phut		TH	1837	14.59	100.63	18
+Don Mueang		TH	57	13.91	100.59	18
+Doem Bang Nang Buat		TH	2005	14.85	100.10	18
+Don Chan		TH	1979	16.46	103.70	18
+Don Mot Daeng		TH	1465	15.38	105.03	18
+Dong Charoen		TH	2251	16.02	100.66	18
+Doi Luang		TH	1734	20.12	100.10	18
+Demirci		TR	641	37.41	39.77	2
+Düziçi	Duezici	TR	1136	37.24	36.45	2
+Dutluca		TR	1323	39.14	38.61	2
+Durak		TR	1023	39.71	28.27	2
+Döşemealtı	Doesemealti	TR	238	37.02	30.60	2
+Dorutay		TR	559	38.80	44.07	2
+Doğanbeyli		TR	1323	39.70	39.03	2
+Doğanbey		TR	226	37.80	31.89	2
+Direkli		TR	959	39.71	36.65	2
+Dinek		TR	226	37.32	32.62	2
+Devecikonağı	Devecikonagi	TR	90	39.91	28.56	2
+Derik		TR	1328	37.36	40.26	2
+Dere		TR	1688	38.98	39.30	2
+Deliktaş		TR	959	39.34	37.20	2
+Deliçay		TR	559	39.08	43.49	2
+Değirmendere		TR	99	38.11	27.14	2
+Danişment		TR	1023	39.87	27.63	2
+Dallıbahçe	Dallibahce	TR	1688	39.13	39.88	2
+Dağyolu		TR	1688	39.54	39.91	2
+Dağlıca	Daglica	TR	1746	37.37	44.09	2
+Dağkızılca	Dagkizilca	TR	99	38.31	27.39	2
+Dağ		TR	238	37.19	30.50	2
+Dağbaşı	Dagbasi	TR	641	37.90	39.33	2
+Dağardı	Dagardi	TR	1199	39.43	29.00	2
+Dadaşköy	Dadaskoey	TR	401	39.94	41.25	2
+Düvertepe	Duevertepe	TR	1023	39.24	28.44	2
+Danişment		TR	959	39.17	38.20	2
+Dikmen		TR	2270	41.65	35.27	2
+Dokurcun		TR	893	40.57	30.87	2
+Dumlu		TR	401	40.06	41.36	2
+Dökmetepe	Doekmetepe	TR	1422	40.31	36.29	2
+Doğanyurt		TR	1422	40.69	36.72	2
+Doğançay		TR	893	40.63	30.34	2
+Dodurga		TR	941	40.85	34.81	2
+Destek		TR	1516	40.85	36.18	2
+Derepazarı	Derepazari	TR	1485	41.02	40.42	2
+Dereköy	Derekoey	TR	1639	41.93	27.37	2
+Derecik		TR	1012	40.95	39.59	2
+Değirmendere		TR	906	40.72	29.78	2
+Darıca	Darica	TR	906	40.78	29.39	2
+Darıca	Darica	TR	1023	40.02	27.86	2
+Dambaslar		TR	1138	41.22	27.25	2
+Dağbaşı	Dagbasi	TR	1012	40.73	39.91	2
+Doğruyol		TR	2468	41.06	43.33	2
+Dzvyniach		UA	1022	48.74	24.42	46
+Dzhuryn		UA	799	48.68	28.28	46
+Dzhulynka		UA	799	48.44	29.75	46
+Dubrivka		UA	962	50.34	27.41	46
+Duboviazivka		UA	973	51.14	33.37	46
+Dubivtsi		UA	1022	49.08	24.78	46
+Dubove		UA	1096	51.26	24.68	46
+Dubovyky		UA	324	48.24	36.22	46
+Dubechne		UA	1096	51.56	24.38	46
+Dorosyni		UA	1096	50.95	25.01	46
+Dobrosyn		UA	320	50.13	23.84	46
+Dmytrushky		UA	940	48.80	30.29	46
+Dmytrivka		UA	903	50.94	32.95	46
+Devladove		UA	324	48.10	33.75	46
+Divychky		UA	1120	50.08	31.28	46
+Derazhne		UA	1014	50.86	26.05	46
+Darivka		UA	1858	46.75	32.79	46
+Dmytrivka		UA	1120	50.46	30.17	46
+Dinwiddie		US	636	37.08	-77.59	16
+Dang‘ara	Dang`ara	UZ	871	40.58	70.91	74
+Dolores		VE	710	8.29	-69.57	45
+Delicias		VE	885	7.57	-72.45	45
+Duy Xuyên		VN	247	15.83	108.26	4
+Di Linh		VN	970	11.58	108.08	4
+Diên Khánh		VN	513	12.25	109.09	4
+Diêm Điền	Diem GJien	VN	1490	20.56	106.57	18
+Dầu Tiếng		VN	8	11.27	106.36	4
+Daḩasuways		YE	2799	15.72	50.73	77
+Ḑawrān		YE	2693	13.77	44.44	77
+Dhī Jalāl		YE	2693	13.62	44.71	77
+Dhubāb		YE	334	12.94	43.41	77
+Dhī Nā‘im	Dhi Na`im	YE	2219	14.11	45.45	77
+Dhaybīn		YE	1642	15.98	44.13	77
+Ḑawrān ad Daydah		YE	1287	14.74	44.21	77
+Dār an Nāşir		YE	334	13.56	44.02	77
+Douglas		ZA	1361	-29.06	23.77	14

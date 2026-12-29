@@ -1,0 +1,1644 @@
+Yantai		CN	27	37.48	121.44	0
+Yangzhou		CN	28	32.40	119.44	0
+Yangon		MM	67	16.81	96.16	32
+Yokohama		JP	80	35.43	139.65	12
+Yinchuan		CN	40	38.47	106.27	0
+Yunfu		CN	4	22.93	112.04	0
+Yancheng		CN	28	33.36	120.16	0
+Yekaterinburg		RU	214	56.86	60.62	97
+Yiwu		CN	16	29.32	120.08	0
+Yichang		CN	10	30.71	111.28	0
+Yaoundé		CM	120	3.87	11.52	105
+Yangjiang		CN	4	21.86	111.96	0
+Yixing		CN	28	31.36	119.82	0
+Yangpu		CN	0	31.26	121.52	0
+Yerevan		AM	283	40.18	44.51	122
+Yulin		CN	47	22.63	110.15	0
+Yichun		CN	126	27.83	114.40	0
+Yongzhou		CN	91	26.42	111.61	0
+Yishui		CN	27	35.78	118.63	0
+Yueyang		CN	91	29.37	113.09	0
+Yibin		CN	2	28.76	104.64	0
+Yangquan		CN	55	37.86	113.56	0
+Yuncheng		CN	55	35.02	110.99	0
+Ya'an		CN	2	29.99	103.00	0
+Yaroslavl		RU	491	57.63	39.87	9
+Yingkou		CN	29	40.66	122.23	0
+Yuanping		CN	55	38.72	112.76	0
+Yazd		IR	604	31.90	54.37	24
+Yan’an	Yan'an	CN	12	36.60	109.49	0
+Yola		NG	624	9.21	12.48	3
+Yongji		CN	55	34.87	110.44	0
+Yokosuka		JP	80	35.28	139.67	12
+Yogyakarta		ID	736	-7.80	110.36	17
+Yanzhou		CN	27	35.55	116.83	0
+Yenagoa		NG	537	4.93	6.27	3
+Yangsan		KR	311	35.34	129.03	11
+Yunlong		CN	28	34.25	117.25	0
+Yanji		CN	50	42.89	129.50	0
+Yokkaichi		JP	860	34.97	136.62	12
+Yangshuo		CN	47	24.78	110.49	0
+Yamoussoukro		CI	920	6.82	-5.28	25
+Yao		JP	106	34.62	135.60	12
+Yeosu		KR	919	34.76	127.66	11
+Yoshkar-Ola		RU	943	56.64	47.89	9
+Yei		SS	639	4.09	30.68	197
+Yamagata		JP	996	38.23	140.37	12
+Yamato		JP	80	35.47	139.45	12
+Yakutsk		RU	1031	62.03	129.72	231
+Yongkang		TW	35	23.02	120.26	19
+Yishun New Town		SG	38	1.43	103.83	27
+Yintai		CN	12	35.12	109.10	0
+Yamuna Nagar		IN	230	30.13	77.28	6
+Yingtan		CN	126	28.23	117.00	0
+Yunjinghong		CN	48	22.01	100.80	0
+Yanghang		CN	0	31.37	121.44	0
+Yonkers		US	31	40.93	-73.90	16
+Yanbu		SA	245	24.09	38.06	31
+Yuen Long San Hui		HK	898	22.43	114.03	22
+Yuen Long		HK	898	22.45	114.03	22
+Yachiyo		JP	322	35.74	140.12	12
+Yuzhno-Sakhalinsk		RU	1156	46.95	142.74	237
+Yamaguchi		JP	952	34.18	131.47	12
+Yongchuan		CN	1	29.35	105.89	0
+Yawnghwe		MM	1188	20.66	96.93	32
+Yangcheng		CN	1	30.00	106.26	0
+Yangju		KR	262	37.83	127.06	11
+Yuen Long Kau Hui		HK	898	22.45	114.03	22
+Yopal		CO	1255	5.34	-72.39	21
+York		GB	30	53.96	-1.08	15
+Yizhou		CN	47	24.50	108.67	0
+Yichun		CN	22	47.72	128.88	0
+Yangchun		CN	4	22.17	111.78	0
+Yonago		JP	1185	35.43	133.33	12
+Yima		CN	44	34.74	111.88	0
+Yong’an	Yong'an	CN	1	31.02	109.46	0
+Yushu		CN	119	33.00	97.01	0
+Yaizu		JP	390	34.87	138.32	12
+Yuepu		CN	0	31.43	121.42	0
+Yavatmāl		IN	13	20.39	78.13	6
+Yevlakh		AZ	1438	40.62	47.15	61
+Yushu		CN	50	44.83	126.54	0
+Yuanlin		TW	35	23.96	120.58	19
+Yelahanka		IN	33	13.10	77.60	6
+Yakeshi		CN	84	49.28	120.73	0
+Yelets		RU	577	52.61	38.51	9
+Yuyao		CN	16	30.05	121.15	0
+Yaritagua		VE	1122	10.08	-69.12	45
+Youkaichi		JP	788	35.12	136.20	12
+Yeoju		KR	262	37.30	127.63	11
+Yenangyaung		MM	1443	20.47	94.87	32
+Yên Vinh		VN	392	18.67	105.67	18
+Yevpatoriya		UA	800	45.20	33.37	185
+Yautepec		MX	797	18.88	-99.07	8
+Yidu		CN	27	36.77	118.42	0
+Yezhou		CN	10	30.60	109.72	0
+Yuxi		CN	48	24.36	102.54	0
+Yono		JP	241	35.88	139.63	12
+Yên Bái		VN	1414	21.72	104.91	18
+Yanjia		CN	1	29.83	107.00	0
+Yeyuan		CN	27	36.42	118.50	0
+Yasuj		IR	1608	30.67	51.59	24
+Yuma		US	187	32.73	-114.62	88
+Yotsukaidō		JP	322	35.65	140.17	12
+Yonezawa		JP	996	37.91	140.12	12
+Yilan		TW	35	24.76	121.75	19
+Yakima		US	393	46.60	-120.51	38
+Yunnanyi		CN	48	25.42	100.69	0
+Yala		TH	1625	6.54	101.28	18
+Yashio		JP	241	35.82	139.84	12
+Yingqiu		CN	27	36.53	118.99	0
+Yatou		CN	27	37.16	122.44	0
+Yulinshi		CN	12	38.29	109.74	0
+Yoff		SN	114	14.75	-17.49	54
+Yuzhou		CN	44	34.15	113.47	0
+Yingge		TW	75	24.96	121.35	19
+Yozgat		TR	1667	39.82	34.80	2
+Yeysk		RU	351	46.69	38.28	9
+Yokote		JP	854	39.32	140.55	12
+Yegor’yevsk	Yegor'yevsk	RU	1017	55.38	39.04	9
+Yeongju		KR	590	36.82	128.63	11
+Yurga		RU	529	55.72	84.89	182
+Yinma		CN	27	36.66	119.46	0
+Yangp'yŏng		KR	262	37.49	127.49	11
+Yamatokōriyama		JP	747	34.61	135.77	12
+Yacuiba		BO	1294	-22.02	-63.68	72
+Yirga ‘Alem	Yirga 'Alem	ET	672	6.75	38.42	37
+Yan Nawa		TH	57	13.70	100.54	18
+Yudong		CN	1	29.39	106.52	0
+Yessentuki		RU	656	44.05	42.86	9
+Yingjiang		CN	48	24.71	97.94	0
+Yanta		CN	27	36.24	115.67	0
+Yishan		CN	27	36.22	118.70	0
+Youhao		CN	22	47.85	128.84	0
+Yên Hòa		VN	34	21.02	105.79	18
+Yalta		UA	800	44.50	34.17	185
+Yenakiyeve		UA	348	48.24	38.20	46
+Yaxing		CN	96	19.45	109.26	0
+Yuktae-dong		KP	528	40.02	128.16	43
+Yangliuqing		CN	9	39.14	117.00	0
+Yurihonjō		JP	854	39.39	140.06	12
+Yinzhu		CN	27	35.88	119.98	0
+Yanggu		CN	27	36.11	115.78	0
+Yadgir		IN	33	16.77	77.14	6
+Yuanshang		CN	27	36.77	120.35	0
+Yunyang		CN	44	33.45	112.71	0
+Youssoufia		MA	318	32.25	-8.53	40
+Yoshikawa		JP	241	35.89	139.84	12
+Yelabuga		RU	258	55.76	52.04	9
+Yüksekova	Yueksekova	TR	1746	37.57	44.29	2
+Yawata		JP	220	34.87	135.70	12
+Yumbo		CO	122	3.58	-76.49	21
+Yukuhashi		JP	192	33.73	130.98	12
+Yalova		TR	1802	40.66	29.28	2
+Yilan		CN	22	46.32	129.56	0
+Yongfeng		CN	91	27.45	112.17	0
+Yokota		JP	23	35.75	139.38	12
+Yachimata		JP	322	35.65	140.32	12
+Yunmen		CN	1	30.08	106.32	0
+Yorba Linda		US	78	33.89	-117.81	38
+Yanghe		CN	40	38.28	106.25	0
+Yan Besar		MY	544	5.80	100.37	101
+Yuba City		US	78	39.14	-121.62	38
+Yaoji		CN	28	34.07	117.82	0
+Yebaishou		CN	29	41.40	119.64	0
+Yendi		GH	621	9.44	-0.01	56
+Youngstown		US	340	41.10	-80.65	16
+Yanagawa		JP	192	33.17	130.40	12
+Yunmeng Chengguanzhen		CN	10	31.06	113.77	0
+Yangzhou		CN	12	33.22	107.54	0
+Yangcun		CN	9	39.36	117.06	0
+Yambol		BG	1885	42.48	26.50	121
+Youxi		CN	1	29.21	106.14	0
+Yucheng		CN	27	34.93	116.47	0
+Yangambi		CD	193	0.77	24.44	63
+Yingshang Chengguanzhen		CN	25	32.63	116.27	0
+Yamato-Takada		JP	747	34.52	135.75	12
+Yangiyŭl		UZ	1182	41.11	69.05	74
+Yongning		CN	47	22.76	108.48	0
+Yicheng		CN	10	31.70	112.26	0
+Yanliang		CN	12	34.66	109.23	0
+Yazman		PK	11	29.12	71.74	5
+Yaowan		CN	28	34.18	118.07	0
+Yame		JP	192	33.23	130.65	12
+Yuxia		CN	12	34.06	108.63	0
+Yongbei		CN	48	26.65	100.78	0
+Yamethin		MM	267	20.43	96.14	32
+Yigou		CN	44	35.81	114.32	0
+Yagoua		CM	848	10.34	15.23	105
+Yavné		IL	938	31.88	34.74	135
+Yantongshan		CN	50	43.29	126.01	0
+Yingli		CN	27	37.06	118.81	0
+Yashan		CN	47	22.20	109.94	0
+Yanam		IN	176	16.73	82.21	6
+Yongqing		CN	71	34.75	106.13	0
+Yutan		CN	91	28.26	112.56	0
+Yecheon		KR	590	36.66	128.46	11
+Yunjin		CN	2	29.08	105.64	0
+Yongjian		CN	48	25.43	100.21	0
+Yangtun		CN	28	34.88	116.88	0
+Yucaipa		US	78	34.03	-117.04	38
+Yousuo		CN	48	26.03	100.07	0
+Yokkaichi		JP	606	33.54	131.33	12
+Yartsevo		RU	814	55.06	32.70	9
+Yunshan		CN	27	36.82	120.23	0
+Yeonggwang		KR	919	35.28	126.51	11
+Yeongam		KR	919	34.80	126.70	11
+Yerba Buena		AR	539	-26.81	-65.30	184
+Yasu		JP	788	35.10	136.02	12
+Yūki		JP	937	36.30	139.88	12
+Yanghe		CN	27	36.14	119.91	0
+Yeovil		GB	30	50.94	-2.63	15
+Yongxin		CN	1	28.97	106.53	0
+Yeola		IN	13	20.04	74.49	6
+Yên Nghĩa		VN	34	20.95	105.73	18
+Yamaga		JP	414	33.02	130.69	12
+Yuexi		CN	1	30.91	108.16	0
+Yumbe		UG	995	3.47	31.25	86
+Yŏch’im-dong	Yoch'im-dong	KP	1116	40.36	126.66	43
+Yuqunweng		CN	74	43.87	81.62	36
+Yefremov		RU	601	53.14	38.12	9
+Yanguan		CN	71	34.26	105.46	0
+Youting		CN	1	29.43	105.74	0
+Yuzawa		JP	854	39.17	140.50	12
+Yangiyer		UZ	1647	40.27	68.82	74
+York		US	196	39.96	-76.73	16
+Yellandu		IN	42	17.59	80.32	6
+Yeongdong		KR	362	36.17	127.78	11
+Yatomi		JP	128	35.11	136.73	12
+Yaguajay		CU	1442	22.33	-79.24	68
+Yinggen		CN	96	19.04	109.84	0
+Yurimaguas		PE	734	-5.90	-76.12	20
+Yaţţā		PS	1284	31.45	35.09	244
+Yomitan		JP	843	26.40	127.75	12
+Yelizovo		RU	1211	53.19	158.38	239
+Yirga Ch’efē	Yirga Ch'efe	ET	1131	6.17	38.20	37
+Yabrūd		SY	1532	33.97	36.66	71
+Yambio		SS	2182	4.57	28.39	197
+Yuntai		CN	1	30.14	107.20	0
+Yagry		RU	774	64.59	39.81	9
+Yesan		KR	454	36.68	126.84	11
+Yuzhnoural’sk	Yuzhnoural'sk	RU	269	54.45	61.26	97
+Yalvaç		TR	1242	38.30	31.18	2
+Yew Tee		SG	38	1.40	103.75	27
+Yasugichō		JP	1133	35.42	133.24	12
+Yoshinogawa		JP	946	34.04	134.29	12
+Yako		BF	1396	12.96	-2.26	57
+Yŏnsa-ŭp		KP	821	41.91	129.01	43
+Yolöten	Yoloeten	TM	1259	37.30	62.36	129
+Yasynuvata		UA	348	48.13	37.86	46
+Yingpan		CN	48	26.45	99.15	0
+Yihe		CN	1	29.74	107.22	0
+Yeadon		GB	30	53.86	-1.69	15
+Yuanyang		CN	1	29.67	106.56	0
+Yāval		IN	13	21.17	75.70	6
+Yylanly		TM	1145	41.83	59.65	129
+Yabēlo		ET	630	4.88	38.08	37
+Yaita		JP	569	36.80	139.93	12
+Yamarugley		ET	600	6.81	46.08	37
+Yalutorovsk		RU	400	56.65	66.30	97
+Yongjing		TW	35	23.92	120.55	19
+Yerköy	Yerkoey	TR	1667	39.64	34.47	2
+Yakami		JP	946	34.14	134.50	12
+Yecla		ES	613	38.61	-1.11	42
+Yizhuang		CN	28	34.16	117.59	0
+Yepocapa		GT	1605	14.50	-90.95	133
+Yau Tong		HK	1992	22.30	114.24	22
+Yeonil		KR	590	36.00	129.32	11
+Ye		MM	649	15.25	97.86	32
+Yanamalakuduru		IN	176	16.49	80.67	6
+Yawa		CN	74	37.41	79.51	36
+Ylöjärvi	Yloejaervi	FI	965	61.56	23.60	165
+Yamanashi		JP	1184	35.67	138.70	12
+Yablonovskiy		RU	1363	44.99	38.94	9
+Yarīm		YE	397	14.30	44.38	77
+Yokadouma		CM	1387	3.52	15.05	105
+Yorii		JP	241	36.12	139.19	12
+Yufu		JP	606	33.20	131.38	12
+Yōkaichiba		JP	322	35.70	140.55	12
+Yongxing		CN	1	28.99	106.18	0
+Yubileyny		RU	1017	55.93	37.83	9
+Yanai		JP	952	33.97	132.12	12
+Yamashita		JP	809	33.57	133.70	12
+Yeşilli		TR	1328	37.34	40.82	2
+Yamoto		JP	293	38.43	141.21	12
+Yawatahama		JP	575	33.46	132.43	12
+Yanqi		CN	74	42.06	86.57	36
+Youri Kourtéré		NE	2177	13.33	2.25	107
+Yby Yaú		PY	2077	-22.97	-56.54	98
+Yengisar		CN	74	38.93	76.17	36
+Yaring		TH	2138	6.87	101.37	18
+Yurigaoka		JP	192	33.85	130.63	12
+Yushan		CN	1	29.53	108.43	0
+Yaese		JP	843	26.13	127.74	12
+Yugorsk		RU	868	61.31	63.33	97
+Yany Kapu		UA	800	45.96	33.79	185
+Yujia		CN	1	30.81	107.95	0
+Yanwo		CN	1	30.33	106.07	0
+Yegyi		GH	1693	8.23	-0.65	56
+Yverdon-les-Bains		CH	1382	46.78	6.64	204
+Yebao		CN	71	34.94	105.65	0
+Ypenburg		NL	358	52.04	4.37	142
+Yishikuli		CN	74	38.49	77.20	36
+Yemanzhelinsk		RU	269	54.75	61.32	97
+Yantai		CN	1	30.15	107.32	0
+Yunlong		CN	1	30.52	107.64	0
+Yau Ma Tei		HK	1896	22.31	114.17	22
+Yamaguma		JP	192	33.42	130.61	12
+Yehud-Monosson		IL	657	32.03	34.88	135
+Yara		CU	1177	20.27	-76.95	68
+Yerres		FR	140	48.72	2.49	69
+Yakuplu		TR	6	40.99	28.68	2
+Yoshioka		JP	293	38.44	140.88	12
+Yenişehir		TR	90	40.26	29.65	2
+Yangiqo‘rg‘on	Yangiqo`rg`on	UZ	424	41.19	71.72	74
+Yio Chu Kang		SG	38	1.39	103.85	27
+Yahaba		JP	883	39.61	141.15	12
+Yitang		CN	28	34.26	117.89	0
+Yinqiao Zhen		CN	48	25.75	100.12	0
+Yanaul		RU	289	56.27	54.93	97
+Yaguachi Nuevo		EC	108	-2.10	-79.69	49
+Yunji		CN	1	29.92	107.34	0
+Yamagata		JP	700	35.48	136.77	12
+Yong Peng		MY	361	2.01	103.07	101
+Yigai'erqi		CN	74	38.34	77.47	36
+Yong’an	Yong'an	CN	1	30.35	107.51	0
+Yuanyang		CN	71	34.79	104.78	0
+Yalgo		BF	1468	12.93	-0.85	57
+Yihe		CN	1	31.16	108.08	0
+Yabayo		CI	721	5.94	-6.60	25
+Yukon		US	440	35.51	-97.76	53
+Yanzibu		CN	28	34.51	117.70	0
+Yoshii		JP	741	36.25	138.98	12
+Yehud Monosson		IL	938	32.03	34.89	135
+Yoshida-kasugachō		JP	387	37.68	138.88	12
+Yushkovo		RU	1017	55.56	36.97	9
+Yarmouth		US	459	41.71	-70.23	16
+Yuriria		MX	195	20.21	-101.13	8
+Yamazakichō-nakabirose		JP	207	35.00	134.55	12
+Yahyalı	Yahyali	TR	222	38.10	35.36	2
+Yŏnmu		KR	454	36.13	127.10	11
+Yoqne‘am ‘Illit	Yoqne'am 'Illit	IL	1747	32.65	35.09	135
+Yaypan		UZ	871	40.38	70.82	74
+Yangiobod		UZ	1182	41.12	70.09	74
+Yengitam		CN	74	43.75	81.66	36
+Yanjing		CN	1	29.94	106.35	0
+Yedashe		MM	1010	19.16	96.35	32
+Yanfolila		ML	775	11.18	-8.15	35
+Yanacancha		PE	1934	-10.67	-76.26	20
+Yanggu		KR	806	38.11	127.99	11
+Yūsuf aṣ-Ṣiddīq		EG	568	29.39	30.56	13
+Yên Phụ		VN	34	21.03	105.83	18
+Yufengshan		CN	1	29.72	106.72	0
+Yauri		PE	661	-14.79	-71.41	20
+Yurécuaro		MX	410	20.34	-102.28	8
+Yate		GB	30	51.54	-2.42	15
+Yershov		RU	368	51.36	48.27	145
+Ying’awati	Ying'awati	CN	74	37.30	79.83	36
+Yugawara		JP	80	35.15	139.07	12
+Yesagyo		MM	1443	21.63	95.25	32
+Yanacancha		PE	1163	-10.24	-76.65	20
+Yakınca	Yakinca	TR	406	38.31	38.24	2
+Yafran		LY	2243	32.06	12.53	109
+Yŏnan-ŭp		KP	1073	37.91	126.16	43
+Yuli		CN	74	41.34	86.26	36
+Yongle		CN	1	31.01	109.50	0
+Yongjia		CN	1	29.57	106.00	0
+Yarumal		CO	146	6.96	-75.42	21
+Yatsuomachi-higashikumisaka		JP	685	36.57	137.13	12
+Yabu		JP	207	35.40	134.77	12
+Yongxing		CN	71	34.21	105.33	0
+Yokoshiba		JP	322	35.65	140.48	12
+Yŏnggwang-ŭp		KP	528	40.02	127.45	43
+Yaloké		CF	778	5.32	17.10	148
+Yasothon		TH	2504	15.79	104.15	18
+Yamaranguila		HN	2505	14.28	-88.24	143
+Yucca Valley		US	78	34.11	-116.43	38
+Yashiro		JP	207	34.92	134.97	12
+Yarovoye		RU	477	52.93	78.58	171
+Yachiyo		JP	937	36.18	139.89	12
+Yongning		CN	48	27.83	100.67	0
+Yanagawamachi-saiwaichō		JP	761	37.85	140.60	12
+Yigo Village		GU	2527	13.54	144.89	286
+Ye-u		MM	779	22.77	95.43	32
+Yellāpur		IN	33	14.96	74.71	6
+Yende Millimou		GN	1511	8.89	-10.17	78
+Yellowknife		CA	2532	62.45	-114.37	108
+Yateley		GB	30	51.34	-0.83	15
+Yauco		PR	2535	18.03	-66.85	203
+Yotsutsuji		JP	220	35.53	135.10	12
+Yessentukskaya		RU	656	44.03	42.87	9
+Ypsilanti		US	467	42.24	-83.61	168
+Yeniseysk		RU	294	58.45	92.17	126
+Yur’yev-Pol’skiy	Yur'yev-Pol'skiy	RU	762	56.50	39.68	9
+Yisilamu'awati		CN	74	37.58	80.18	36
+Yorito		HN	1461	15.07	-87.28	143
+Yomra		TR	1012	40.95	39.86	2
+Yamata		JP	241	36.08	139.37	12
+Yonabaru		JP	843	26.20	127.75	12
+Yajiang		CN	1	29.45	107.37	0
+Yaransk		RU	580	57.30	47.87	191
+Yuzhnyy		RU	477	53.25	83.69	171
+Yelizavetinskaya		RU	351	45.05	38.79	9
+Yarm		GB	30	54.50	-1.36	15
+Yatağan		TR	1632	37.34	28.14	2
+Yahotyn		UA	1120	50.28	31.76	46
+Yoichi		JP	153	43.20	140.77	12
+Yāfā		IL	1747	32.69	35.28	135
+Ystad		SE	753	55.43	13.82	94
+Yinping		CN	1	30.54	107.58	0
+Yorkville		US	112	41.64	-88.45	53
+Yongping		CN	71	34.29	105.27	0
+Yono		JP	106	34.92	135.50	12
+Yasnogorsk		RU	601	54.48	37.70	9
+Yegorlykskaya		RU	286	46.57	40.66	9
+Youchou		CN	1	28.96	109.14	0
+Yae		JP	271	34.68	132.53	12
+Yumurtalık	Yumurtalik	TR	167	36.77	35.79	2
+Yachi		JP	996	38.42	140.31	12
+Yongcheng		CN	1	29.02	106.82	0
+Yangjiaying		CN	55	39.48	111.69	0
+Yondó		CO	146	7.01	-73.91	21
+Yovon		TJ	1102	38.31	69.04	160
+Yorosso		ML	775	12.36	-4.78	35
+Yasnyy		RU	523	51.04	59.87	97
+Yabuki		JP	761	37.20	140.32	12
+Yirkā		IL	1747	32.95	35.21	135
+Yangirabot		UZ	1352	40.03	65.96	178
+Yecapixtla		MX	797	18.88	-98.86	8
+Young		UY	2402	-32.70	-57.63	112
+Yajalón		MX	495	17.17	-92.33	8
+Yanqul		OM	1270	23.59	56.54	152
+Yujing		TW	35	23.12	120.46	19
+Yuxi		CN	1	30.32	105.78	0
+Yemva		RU	1005	62.59	50.86	9
+Yabase		JP	1185	35.50	133.68	12
+Yorkton		CA	950	51.22	-102.47	225
+Yaiza		ES	731	28.96	-13.77	210
+Yeung Uk Tsuen		HK	831	22.45	114.02	22
+Yunshan		CN	71	34.76	105.79	0
+Yeang		KH	1380	13.55	103.61	90
+Yeni Suraxanı	Yeni Suraxani	AZ	127	40.43	50.04	61
+Yulong		CN	1	29.55	105.81	0
+Yakumo		JP	153	42.25	140.27	12
+Yoro		HN	1461	15.14	-87.13	143
+Yerkhera		IN	13	21.22	79.19	6
+Yamjāl		IN	42	17.27	78.58	6
+Yumare		VE	1122	10.60	-68.67	45
+Yutz		FR	921	49.36	6.19	69
+Yùmén		CN	71	40.29	97.05	0
+Yulong		CN	71	33.51	105.18	0
+Ylivieska		FI	1095	64.08	24.55	165
+Yeşilova		TR	167	38.16	36.26	2
+Yadagirigutta		IN	42	17.59	78.94	6
+Yongxi		CN	1	29.74	105.98	0
+Yashkino		RU	529	55.87	85.43	182
+Yamada		JP	883	39.47	141.95	12
+Yelan’	Yelan'	RU	316	50.95	43.74	132
+Yiu Tung Estate		HK	2259	22.28	114.22	22
+Yu Chui		HK	588	22.38	114.21	22
+Yellāreddi		IN	42	18.19	78.02	6
+Yakassé-Attobrou		CI	1386	6.18	-3.65	25
+Yelbarga		IN	33	15.62	76.01	6
+Yinxingshu		CN	71	33.80	106.04	0
+Yuzha		RU	696	56.58	42.01	9
+Yangjiao		CN	1	29.40	107.61	0
+Yankton		US	1244	42.87	-97.40	53
+Yên Viên		VN	34	21.08	105.92	18
+Yashikira		NG	297	9.77	3.40	3
+Yeşilhisar		TR	222	38.35	35.09	2
+Yongrong		CN	1	29.34	105.66	0
+Yura		JP	1185	35.48	133.75	12
+Yupan		CN	71	34.92	104.92	0
+Yereymentau		KZ	1325	51.62	73.10	75
+Yangi Marg‘ilon	Yangi Marg`ilon	UZ	871	40.43	71.72	74
+Yau Yat Chuen		HK	658	22.33	114.17	22
+Yunak		TR	226	38.81	31.73	2
+Yakage		JP	421	34.63	133.59	12
+Yan’anxiang	Yan'anxiang	CN	71	34.46	104.92	0
+Yeşilyurt		TR	406	38.30	38.25	2
+Yamanobe		JP	996	38.29	140.27	12
+Yongcong		CN	66	26.04	109.13	0
+Yahualica de González Gallo		MX	217	21.18	-102.89	8
+Yuza		JP	996	39.02	139.93	12
+Yaguaraparo		VE	697	10.57	-62.83	45
+Yaoudé		CI	1015	6.56	-7.45	25
+Yiju		CN	1	28.88	108.59	0
+Yamada		JP	414	32.70	130.96	12
+Ya‘bad	Ya'bad	PS	1284	32.45	35.17	244
+Yıldızlı	Yildizli	TR	1012	41.00	39.61	2
+Yzeure		FR	564	46.57	3.35	69
+Yuryuzan’	Yuryuzan'	RU	269	54.86	58.42	97
+Yanghe		CN	71	34.52	105.01	0
+Yang Talat		TH	1979	16.40	103.37	18
+Yengema		SL	256	8.71	-11.17	151
+Yeghvard		AM	2038	40.32	44.48	122
+Yaya		RU	529	56.20	86.43	182
+Yelwa		NG	303	8.83	9.63	3
+Yundum		GM	724	13.35	-16.67	217
+Yanxi		CN	1	30.30	108.13	0
+York Beach		US	1847	43.17	-70.61	16
+Yamabuki		JP	743	35.58	137.90	12
+Yavoriv		UA	320	49.94	23.38	46
+Yakassémé		CI	1386	5.81	-3.95	25
+Yakhroma		RU	1017	56.30	37.46	9
+Yongsan-dong		KR	21	37.54	126.98	11
+Yuet Wu		HK	579	22.38	113.97	22
+Yuelai		CN	1	30.21	108.27	0
+Yagoori		SO	1919	8.75	46.96	55
+Yocón		HN	1374	15.02	-86.70	143
+Yamakiya		JP	761	37.61	140.66	12
+Yāripur		IN	227	33.72	75.02	6
+Yol Cantonment		IN	1236	32.18	76.38	6
+Yemetsk		RU	774	63.47	41.78	9
+Yeroẖam		IL	1047	30.99	34.93	135
+Youngsville		US	752	30.10	-91.99	53
+Yuasa		JP	737	34.04	135.18	12
+Yunguyo		PE	1003	-16.25	-69.08	20
+Yajiang		CN	1	28.46	109.18	0
+Yelur		IN	33	15.78	74.52	6
+Yirol		SS	2322	6.55	30.50	197
+Yamasá		DO	2519	18.77	-70.03	66
+Yangba		CN	71	33.01	105.77	0
+Yercaud		IN	63	11.78	78.21	6
+Yeadon		US	196	39.94	-75.26	16
+Yulee		US	317	30.63	-81.61	16
+Yur’yevets	Yur'yevets	RU	696	57.31	43.10	9
+Yingye'er		CN	74	37.37	79.78	36
+Yenifakılı	Yenifakili	TR	1667	39.21	35.00	2
+Yol		IN	1236	32.16	76.20	6
+Yazoo City		US	1315	32.86	-90.41	53
+Yvetot		FR	1198	49.62	0.76	69
+Yorktown		US	354	40.17	-85.49	141
+Yalıkavak	Yalikavak	TR	1632	37.11	27.30	2
+Yungay		CL	1327	-37.12	-72.02	30
+Yumbel		CL	1068	-37.10	-72.56	30
+Yangī Qal‘ah	Yangi Qal'ah	AF	1880	37.47	69.61	33
+Yakymivka		UA	425	46.70	35.16	46
+Yaotsu		JP	700	35.47	137.15	12
+Yuntai		CN	71	33.45	105.67	0
+Yampil		UA	799	48.24	28.28	46
+Yacopí		CO	458	5.46	-74.34	21
+Yemel’yanovo	Yemel'yanovo	RU	294	56.17	92.67	126
+Yadrin		RU	589	55.94	46.21	9
+Yuzhno-Sukhokumsk		RU	500	44.66	45.65	9
+Yuelai		CN	1	29.73	106.54	0
+Yayva		RU	321	59.33	57.26	97
+Yenugonda		IN	42	16.76	78.04	6
+Yuchi		CN	1	30.27	108.22	0
+Yingwusitang		CN	74	38.31	77.23	36
+Yacuanquer		CO	720	1.12	-77.40	21
+Yandong		CN	66	26.10	108.97	0
+Ýagtyýol		TM	38	37.80	62.02	129
+Yenumalapalle		IN	176	14.14	77.82	6
+Yāmchī		IR	228	38.52	45.64	24
+Yongping		CN	1	30.15	107.43	0
+Yacheng		CN	71	34.32	105.14	0
+Ying'airike		CN	74	37.25	79.90	36
+Yatton		GB	30	51.39	-2.82	15
+Ystalyfera		GB	744	51.77	-3.78	15
+Yak'airike		CN	74	38.20	76.97	36
+Yekaterinoslavka		RU	1061	50.37	129.11	231
+Young		AU	51	-34.31	148.30	26
+Yermolino		RU	794	55.19	36.60	9
+Yangri		CN	10	31.74	110.81	0
+Yeliguan		CN	71	34.96	103.66	0
+Yangliujie		CN	66	26.37	107.50	0
+Yel’nya	Yel'nya	RU	814	54.58	33.18	9
+Yangshi		CN	1	30.81	109.05	0
+Yaroslavskiy		RU	494	44.19	132.23	176
+Yunoo		JP	961	35.79	136.20	12
+Yamuna Vihar		IN	18	28.70	77.27	6
+Yaou		CI	1412	5.80	-3.14	25
+Yongning		CN	71	33.84	106.19	0
+Yantzaza		EC	2675	-3.83	-78.76	49
+Yakassé-Feyassé		CI	1412	6.96	-3.41	25
+Yanshan		CN	1	30.55	108.31	0
+Yuanmen		CN	71	34.80	105.89	0
+Yanhanshan		CN	4	22.54	113.98	0
+Yamakita		JP	80	35.36	139.08	12
+Yuehai Residential		CN	4	22.51	113.93	0
+Ypacarai		PY	1050	-25.41	-57.29	98
+Yuanjue		CN	1	29.56	105.32	0
+Yŏngbyŏn		KP	891	39.81	125.80	43
+Yairipok		IN	917	24.68	94.05	6
+Yuli		NG	432	9.70	10.27	3
+Yŏmju		KP	891	39.89	124.60	43
+Yershovo		RU	1017	55.77	36.86	9
+Yarula		HN	145	14.12	-88.08	143
+Yaxley		GB	30	52.52	-0.26	15
+Yacoéoua		CI	721	5.98	-6.49	25
+Yauya		PE	844	-8.99	-77.29	20
+Yengibag		CN	74	36.97	81.68	36
+Yamada		JP	192	33.66	130.49	12
+Yermakovskoye		RU	294	53.28	92.40	126
+Yelandūr		IN	33	12.05	77.03	6
+Yasnogorsk		RU	777	50.87	115.70	215
+Yavornytske		UA	324	48.40	35.28	46
+Yoshino-chō		JP	747	34.40	135.86	12
+Yuehai		CN	4	22.55	113.95	0
+Yutsa		RU	656	43.96	43.01	9
+Yanwan		CN	1	31.20	109.53	0
+Yomou		GN	1056	7.57	-9.26	78
+Ýaňgala		TM	1839	38.12	57.95	129
+Yelanskiy		RU	214	56.84	62.50	97
+Yel’sk	Yel'sk	BY	583	51.81	29.15	82
+Yasinya		UA	1288	48.27	24.36	46
+Ye Su		MM	67	17.06	96.13	32
+Yapleu		CI	1015	7.09	-7.71	25
+Yaycı	Yayci	AZ	1604	38.94	45.73	61
+Yuhuang		CN	71	33.29	105.22	0
+Yongning		CN	65	24.68	118.69	0
+Yelm		US	393	46.94	-122.61	38
+Yeed		SO	2746	4.55	43.03	55
+Yerbabuena		MX	195	20.96	-101.27	8
+Yotoco		CO	122	3.86	-76.38	21
+Yanjia		CN	71	34.92	106.37	0
+Yayladağı	Yayladagi	TR	706	35.90	36.06	2
+Yagunovskiy		RU	529	55.28	85.98	182
+Ýaşlyk		TM	1839	37.78	58.89	129
+Yavuzeli		TR	132	37.32	37.57	2
+Yvoir		BE	1149	50.33	4.88	131
+Yūzaki		JP	747	34.59	135.78	12
+Yaremche		UA	1022	48.45	24.55	46
+Yarega		RU	1005	63.44	53.58	9
+Yasnohirka		UA	348	48.77	37.55	46
+York		US	1360	34.99	-81.24	16
+Yue Wan Estate		HK	2259	22.27	114.24	22
+Yenotayevka		RU	552	47.24	47.03	187
+Youghal		IE	1066	51.95	-7.85	130
+Youkounkoun		GN	1337	12.53	-13.12	78
+Yukhnov		RU	794	54.74	35.23	9
+Yuzawa		JP	387	36.94	138.81	12
+Yachigoya		JP	761	37.88	140.91	12
+Yurgamysh		RU	852	55.37	64.46	97
+York		US	598	40.87	-97.59	53
+Yangyong		CN	71	34.65	103.47	0
+Yeang Dangkum		KH	1596	13.75	102.76	90
+Yerrabalem		IN	176	13.70	80.02	6
+Yasnaya		RU	777	50.83	115.80	215
+Yavas		RU	833	54.42	42.85	9
+Yugo-Kamskiy		RU	321	57.70	55.59	97
+Yuzhno-Kurilsk		RU	1156	44.03	145.86	237
+Yandev		NG	722	7.36	9.04	3
+Yuto		AR	971	-23.64	-64.47	226
+Yahiko		JP	387	37.70	138.83	12
+Yallahs		JM	2857	17.87	-76.56	136
+Yongdong		CN	1	28.61	109.12	0
+Yao		TD	2217	12.85	17.56	103
+Yarrawonga		AU	52	-36.02	146.00	26
+Yardımlı	Yardimli	AZ	2923	38.91	48.24	61
+Yreka		US	78	41.74	-122.63	38
+Yabassi		CM	237	4.46	9.97	105
+Yorkshire		US	636	38.79	-77.45	16
+Yechagām		IN	227	33.99	74.75	6
+Yedy-Kuyu		UA	800	45.30	35.78	185
+Yarmolyntsi		UA	922	49.19	26.83	46
+Ýpsonas		CY	1314	34.69	32.96	236
+Yuvacık	Yuvacik	TR	906	40.69	29.97	2
+Yandong		CN	1	29.29	108.24	0
+Yūbari		JP	153	43.04	141.96	12
+Yeghegnadzor		AM	2940	39.76	45.33	122
+Yssingeaux		FR	564	45.14	4.12	69
+Yashkul’	Yashkul'	RU	1552	46.17	45.34	9
+Yampil’	Yampil'	UA	973	51.95	33.79	46
+Yardville		US	905	40.18	-74.66	16
+Yaguarón		PY	2823	-25.56	-57.29	98
+Yar		RU	464	58.25	52.11	119
+Yamrat		NG	432	10.11	9.83	3
+Yeppoon		AU	104	-23.13	150.74	50
+Ytyk-Kyuyël’	Ytyk-Kyuyel'	RU	1031	62.36	133.56	231
+Yuzaixue		CN	4	22.50	113.87	0
+Yabucoa		PR	2955	18.05	-65.88	203
+Yarkovo		RU	400	57.40	67.07	97
+Yamba		AU	51	-29.44	153.36	26
+Yehualtepec		MX	179	18.80	-97.66	8
+Yajiwa		NG	290	11.39	12.72	3
+Yoshitomi		JP	192	33.60	131.18	12
+Yeşilyurt		TR	1422	40.33	36.35	2
+Yeniçağa		TR	1201	40.77	32.03	2
+Yusufeli		TR	2408	40.82	41.54	2
+Yarmouth		CA	614	43.83	-66.12	196
+Yeşilova		TR	1617	37.51	29.75	2
+Yanuah Jat		IL	1747	32.98	35.24	135
+Yacimientos Río Turbio		AR	1614	-51.54	-72.34	264
+Ylä-Malmi	Ylae-Malmi	FI	453	60.25	25.01	165
+Yanuh-Jat		IL	1747	32.99	35.25	135
+Youngtown		US	187	33.59	-112.30	88
+Ýaşyldepe		TM	1839	37.80	58.84	129
+Yzgant		TM	1839	38.18	58.11	129
+Yerseke		NL	2104	51.49	4.05	142
+Yingkiong		IN	1925	28.61	95.05	6
+Yorketown		US	905	40.31	-74.34	16
+Yokoboué		CI	918	5.27	-5.11	25
+Yenipazar		TR	1273	37.82	28.20	2
+Yona Village		GU	2981	13.41	144.78	286
+Yass		AU	51	-34.84	148.91	26
+Yekaterinovka		RU	368	52.05	44.35	145
+Yıldızeli	Yildizeli	TR	959	39.87	36.60	2
+Yapraklı	Yaprakli	TR	1644	40.76	33.78	2
+Ytterby		AX	2984	60.17	20.02	331
+Yermolayevo		RU	289	52.70	55.82	97
+Yala		CI	674	7.38	-6.83	25
+Yudi		CN	1	29.00	108.92	0
+Yingwusitangcun		CN	74	38.18	85.42	36
+Yalga		RU	833	54.13	45.13	9
+Yalıntaş	Yalintas	TR	90	40.02	28.40	2
+Yetkul’	Yetkul'	RU	269	54.82	61.58	97
+Yemilchyne		UA	962	50.87	27.80	46
+Yërzovka		RU	316	48.94	44.65	132
+Yalıhüyük	Yalihueyuek	TR	226	37.30	32.09	2
+Yangsha		CN	71	34.83	103.67	0
+Yolombó		CO	146	6.60	-75.01	21
+Yoakum		US	130	29.29	-97.15	53
+Yushu		CN	71	33.96	106.01	0
+Yakoruda		BG	1836	42.03	23.68	121
+Yoshino		JP	809	33.32	133.13	12
+Yung Shue Wan		HK	1512	22.23	114.11	22
+Yougu			967	35.18	76.16	5
+Yorodougou		CI	1015	7.78	-7.88	25
+Yanahuanca		PE	1934	-10.52	-76.50	20
+Yizhivtsi		UA	957	48.03	25.65	46
+Yaphank		US	31	40.84	-72.92	16
+Yazykovo		RU	289	55.22	56.14	97
+Yanda Bayo		NG	432	11.51	10.75	3
+Yurty		RU	483	56.05	97.63	175
+Yarmouth		US	1847	43.80	-70.19	16
+Yorobodi		CI	1004	8.12	-3.68	25
+Yrozon		CI	1015	6.84	-7.22	25
+Yomala		AX	2984	60.17	19.93	331
+Yaguará		CO	760	2.66	-75.52	21
+Yuni		PH	339	13.41	122.48	44
+Yura		PE	275	-16.25	-71.68	20
+Yayas de Viajama		DO	1928	18.61	-70.93	66
+Yuguan		CN	71	33.64	106.17	0
+Yuncos		ES	1238	40.09	-3.87	42
+Yaguate		DO	1313	18.34	-70.18	66
+Yanga		MX	662	18.83	-96.80	8
+Yelovo		RU	321	57.05	54.92	97
+Yantarnyy		RU	609	54.87	19.94	194
+Yaobou		CI	1386	5.71	-4.41	25
+Yalta		UA	348	46.96	37.27	46
+Ylästö	Ylaestoe	FI	453	60.28	24.91	165
+Yapton		GB	30	50.82	-0.61	15
+Yaroslavskaya		RU	351	44.61	40.46	9
+Yanhe		CN	1	32.06	108.40	0
+Yuni		JP	153	43.01	141.78	12
+Yerofey Pavlovich		RU	1061	53.96	121.96	231
+Yolbaşı	Yolbasi	TR	1328	37.39	41.32	2
+Yumaguzino		RU	289	52.90	56.39	97
+Yeranos		AM	2553	40.20	45.19	122
+Yulin		CN	1	31.68	109.49	0
+Yarmouth Port		US	459	41.70	-70.25	16
+Yūsefābād		IR	41	35.58	51.05	24
+Yelan’-Koleno	Yelan'-Koleno	RU	301	51.15	41.23	9
+Yoko		CM	120	5.53	12.32	105
+Yungay		PE	844	-9.14	-77.74	20
+Yagoshima		JP	761	37.27	139.89	12
+Yopohua		CI	918	6.40	-5.83	25
+Yenişarbademli		TR	1242	37.71	31.39	2
+Yamanaka		JP	1184	35.42	138.84	12
+Yue On Court		HK	1047	22.24	114.16	22
+Yazıhan	Yazihan	TR	406	38.59	38.17	2
+Yarkovo		RU	190	54.81	82.60	89
+Yakakent		TR	715	41.63	35.53	2
+Yasnaya Polyana		RU	656	44.02	42.75	9
+Yuquanying		CN	40	38.14	105.98	0
+Ye Mun		MM	67	17.14	96.28	32
+Yu'hu Bay		CN	4	22.57	113.85	0
+Yengī Emām		IR	223	35.94	50.72	24
+Yakovlevka		RU	494	44.43	133.48	176
+Yadamah		SA	581	18.53	44.20	31
+Yingdu		CN	65	24.97	118.24	0
+Yosemite Lakes		US	78	37.19	-119.77	38
+Yavlenka		KZ	1146	54.35	68.46	75
+Yumbing		PH	413	9.24	124.66	44
+Yehiapur		IN	182	26.15	85.40	6
+Yazykovo		RU	479	54.29	47.39	172
+Yarkoye Pole		UA	800	45.21	35.20	185
+Yenidoğan		TR	1273	37.72	27.39	2
+Yūsefābād-e Qavām		IR	41	35.68	50.90	24
+Yar-Sale		RU	1541	66.87	70.84	97
+Yasenskaya		RU	351	46.36	38.27	9
+Yelanets		UA	616	47.70	31.85	46
+Yokose		JP	946	33.93	134.48	12
+Yavne’el	Yavne'el	IL	1747	32.71	35.50	135
+Yarqā		JO	1322	31.98	35.70	110
+Yuty		PY	2451	-26.61	-56.25	98
+Yepes		ES	1238	39.90	-3.63	42
+Yashalta		RU	1552	46.34	42.27	9
+Yiwa		CN	71	34.14	103.17	0
+Yahşeli		TR	99	38.62	27.11	2
+Youndouo		CI	1004	8.83	-2.96	25
+Yrghyz		KZ	584	48.62	61.26	192
+Yuezhao		CN	71	33.14	105.16	0
+Yorii		JP	946	33.97	134.35	12
+Ybycuí		PY	2823	-26.02	-57.02	98
+Yurginskoye		RU	400	56.82	67.39	97
+Yadio		CI	1386	6.07	-4.07	25
+Yermish’	Yermish'	RU	549	54.77	42.27	9
+Yuhe		CN	71	33.00	105.49	0
+Yuzhnyy		RU	351	45.00	40.47	9
+Yasségouiné		CI	1015	7.53	-8.01	25
+Yaonahuac		MX	179	19.87	-97.47	8
+Yenibağarası	Yenibagarasi	TR	99	38.66	26.84	2
+Yūtenji		JP	23	35.64	139.69	12
+Yanino-1		RU	1656	59.95	30.56	9
+Youorédoula		CI	674	7.32	-6.71	25
+Ybbs an der Donau		AT	2045	48.17	15.08	85
+Yéleu		CI	1015	6.97	-8.05	25
+Yokohama		JP	873	41.08	141.25	12
+Yelagiri		IN	63	12.58	78.64	6
+Yffiniac		FR	1051	48.48	-2.68	69
+Yulei		CN	71	32.84	105.01	0
+Yeniköy	Yenikoey	TR	90	40.54	29.35	2
+Yad Binyamin		IL	938	31.80	34.82	135
+Yakovlevskoye		RU	1017	55.44	37.95	9
+Youngstown		US	317	30.36	-85.44	53
+Yérébaye		CI	1004	8.35	-2.81	25
+Yukamenskoye		RU	464	57.89	52.24	119
+Yermekeyevo		RU	289	54.07	53.67	97
+Yauhquemehcan		MX	1687	19.41	-98.18	8
+Yurino		RU	943	56.29	46.30	9
+Yushala		RU	214	57.08	64.26	97
+Yinglin		CN	65	24.63	118.58	0
+Yasky		UA	344	46.51	30.08	46
+Yemanzhelinka		RU	269	54.80	61.30	97
+Yelan’-Kolenovskiy	Yelan'-Kolenovskiy	RU	301	51.16	41.15	9
+Yolmeh Sālīān		IR	1006	37.18	54.73	24
+Yesāqī		IR	1006	36.83	54.24	24
+Yanase		JP	414	32.22	130.79	12
+Yurla		RU	321	59.32	54.32	97
+Yalkhoy-Mokhk		RU	874	43.11	46.19	9
+Yağlıdere	Yaglidere	TR	2200	40.54	39.53	2
+Yunomae		JP	414	32.28	130.98	12
+Yelantsy		RU	483	52.80	106.41	175
+Yago		MX	805	21.84	-105.06	150
+Yaresky		UA	911	49.84	33.91	46
+Yembayevo		RU	400	57.15	65.77	97
+Yarensk		RU	774	62.17	49.10	9
+Yayladere		TR	1430	39.23	40.07	2
+Yagodnoye		RU	1631	62.53	149.63	266
+Yeşilyurt		TR	132	36.89	36.56	2
+Yanaoca		PE	661	-14.22	-71.43	20
+Yalí		CO	146	6.67	-74.83	21
+Yerky		UA	940	48.99	31.00	46
+Yeşilovacık	Yesilovacik	TR	550	36.19	33.66	2
+Youhoulil		CI	1386	5.42	-4.49	25
+Yên Lộc		VN	949	18.46	105.71	4
+Yertsevo		RU	774	60.80	40.09	9
+Yellow Springs		US	340	39.81	-83.89	16
+Yeşilalan		TR	1328	37.46	40.79	2
+Yalābād		IR	582	34.95	50.31	24
+Yogonon		CI	674	7.67	-6.43	25
+Yenifoça		TR	99	38.73	26.83	2
+Yaffo-Abongoua		CI	920	6.59	-4.03	25
+Yangezhuang		CN	9	40.00	117.69	0
+Yoshib		MX	495	16.85	-92.45	8
+Yenice		TR	90	39.76	28.91	2
+Yelat’ma	Yelat'ma	RU	549	54.97	41.75	9
+Ylitornio		FI	1860	66.31	23.68	165
+Yangdian		CN	71	33.93	106.43	0
+Yavaros		MX	382	26.71	-109.52	149
+Yangon Rubber Chan		MM	67	16.68	95.94	32
+Yokoréa II		CI	674	6.70	-6.65	25
+Yenice		TR	90	40.09	29.42	2
+Yakoucun		CN	65	24.67	118.64	0
+Yeşilyuva		TR	849	37.57	29.43	2
+Yangzhong		CN	65	26.71	119.37	0
+Yelverton		GB	30	50.49	-4.08	15
+Yefimovskiy		RU	1656	59.50	34.67	9
+Yasynivka		UA	348	48.13	37.94	46
+Yuma		US	419	40.12	-102.73	156
+Yonibana		SL	1217	8.44	-12.24	151
+Yeste		ES	1238	38.37	-2.32	42
+Yeban Norte		PH	1258	17.02	121.94	44
+Yekaterinovka		RU	494	42.92	133.05	176
+Yenişakran		TR	99	38.89	27.07	2
+Yālqūz Āghāj		IR	228	38.48	45.65	24
+Yurovka		RU	351	45.11	37.42	9
+Ynysybwl		GB	744	51.64	-3.36	15
+Yāsūkand		IR	776	36.28	47.75	24
+Yézimala		CI	1004	8.21	-2.95	25
+Ytrac		FR	564	44.91	2.36	69
+Yandyki		RU	552	45.77	47.13	187
+Yuzhna Lomuvatka		UA	708	48.44	38.53	46
+Yuxarı Salahlı	Yuxari Salahli	AZ	2523	41.24	45.27	61
+Yārāda		IN	176	17.66	83.27	6
+Ylikiiminki		FI	1095	65.08	26.25	165
+Yaksatovo		RU	552	46.24	48.02	187
+Yguazú		PY	865	-25.46	-55.00	98
+Yantikovo		RU	589	55.82	47.91	9
+Yarrow		CA	452	49.08	-122.05	164
+Yuzhnyy		RU	351	44.72	39.88	9
+Yelizavetinskoye		RU	656	45.01	43.35	9
+Yusuhara		JP	809	33.38	132.92	12
+Yanaizu		JP	761	37.52	139.72	12
+Yunquera		ES	438	36.73	-4.92	42
+Yunwu		CN	1	30.60	109.13	0
+Yeniköy	Yenikoey	TR	638	37.88	41.05	2
+Yépleu		CI	1015	7.72	-7.82	25
+Yam		RU	1017	55.49	37.74	9
+Yextla		MX	455	17.60	-99.93	8
+Yershichi		RU	814	53.67	32.75	9
+Yamae		JP	414	32.25	130.77	12
+Yablanitsa		BG	2380	43.03	24.10	121
+Yala		KE	2304	0.09	34.54	34
+Yae Kyaw		MM	67	16.78	96.01	32
+Yamnytsia		UA	1022	48.99	24.71	46
+Yoloxóchitl		MX	455	16.82	-98.69	8
+Yantian		CN	65	26.85	119.86	0
+Yerbas Buenas		CL	1160	-35.75	-71.59	30
+Yokuts Valley		US	78	36.74	-119.25	38
+Yoboki		DJ	2312	11.51	42.11	173
+Yelkhovka		RU	279	53.87	50.28	119
+Yae Kyaw		MM	67	16.70	96.34	32
+Yuzhnyy		RU	609	54.55	20.60	194
+Yerington		US	469	38.99	-119.16	38
+Yarumela		HN	145	14.34	-87.65	143
+Yecuatla		MX	662	19.87	-96.78	8
+Yelizavetino		RU	1656	59.49	29.78	9
+Yae Kyaw Su		MM	67	16.68	96.04	32
+York Harbor		US	1847	43.14	-70.65	16
+Yupiltepeque		GT	1345	14.20	-89.79	133
+Yue Fai Court		HK	1047	22.25	114.16	22
+Yountville		US	78	38.40	-122.36	38
+Yobouessou		CI	920	6.93	-4.05	25
+Yaxcabá		MX	270	20.55	-88.83	115
+Yubilyeyny		BY	1401	53.82	27.52	82
+Yanis’yarvi	Yanis'yarvi	RU	912	61.89	30.95	9
+Yuganets		RU	254	56.25	43.23	9
+Yeles		ES	1238	40.12	-3.80	42
+Youngwood		US	196	40.24	-79.58	16
+Yadkinville		US	341	36.13	-80.66	16
+Yécora		MX	382	28.37	-108.93	149
+Yoya		CI	1015	6.58	-8.04	25
+Yangjiapo		CN	9	39.29	117.89	0
+Yatmā		PS	1284	32.11	35.27	244
+Yurivka		UA	708	48.50	38.98	46
+Yurkivka		UA	940	49.01	31.09	46
+Ylihärmä	Ylihaermae	FI	1848	63.15	22.78	165
+Yaxkukul		MX	270	21.06	-89.42	115
+Yook		PH	1072	13.23	121.96	44
+Yenne		FR	564	45.70	5.76	69
+Yalkoba		MX	270	20.79	-88.04	115
+Yakapınar	Yakapinar	TR	167	36.97	35.62	2
+Yomidji		CI	1386	5.54	-4.53	25
+Yezupil		UA	1022	49.04	24.78	46
+Yakamia		AU	123	-35.00	117.88	59
+Yeniugou		CN	119	38.43	99.52	0
+Yomogita		JP	873	40.98	140.65	12
+Yakassé		CI	1004	7.78	-3.51	25
+Yeşildere		TR	132	36.98	37.50	2
+Yaxe		MX	978	16.73	-96.47	8
+Yue Kwong Chuen		HK	1047	22.25	114.16	22
+Yakimovo		BG	1505	43.63	23.35	121
+Yushan		CN	65	26.91	118.57	0
+Yorkville		US	31	43.11	-75.27	16
+Yakovlevo		RU	786	50.85	36.45	9
+Ytre Arna		NO	876	60.46	5.43	127
+Yasuda		JP	809	33.44	133.99	12
+Yarma		TR	226	37.81	32.88	2
+Yalizava		BY	768	53.40	29.00	82
+Yolağzı	Yolagzi	TR	638	37.52	41.35	2
+Ywar Thit Ka Lay		MM	67	16.60	96.41	32
+Yaniklar		TR	1632	36.71	29.05	2
+Yae Twin Kone		MM	67	16.82	95.96	32
+Yarnton		GB	30	51.80	-1.31	15
+Yanghou		CN	65	26.64	118.51	0
+Yumani		BO	145	-16.04	-69.15	72
+Yaouda		CI	918	6.49	-5.55	25
+Yolotepec		MX	972	20.39	-99.08	8
+Yalıköy	Yalikoey	TR	1273	37.42	27.22	2
+Yabārak		IR	41	35.62	50.99	24
+Yangon Pauk		MM	67	16.71	96.05	32
+York		AU	123	-31.89	116.77	59
+Yagunovo		RU	529	55.25	86.01	182
+Yuncler		ES	1238	40.04	-3.90	42
+Yaokimkroum		CI	1004	7.60	-3.00	25
+Yakushyntsi		UA	799	49.26	28.36	46
+Yapak		PH	612	11.95	121.93	44
+Yardley		US	196	40.25	-74.85	16
+Yazdekān		IR	515	38.41	44.80	24
+Yunquera de Henares		ES	1238	40.75	-3.16	42
+Yug		RU	321	57.73	56.17	97
+Yanglong		CN	119	38.81	98.43	0
+Yvonand		CH	1382	46.80	6.74	204
+York		US	1100	32.49	-88.30	53
+Yanıqlı	Yaniqli	AZ	2665	40.84	45.68	61
+Yazdel		IR	202	34.09	51.36	24
+Yantal’	Yantal'	RU	483	56.85	105.25	175
+Yeghegnut		AM	2082	40.09	44.17	122
+Yubo		PH	612	10.39	123.07	44
+Yelshanka		RU	368	51.81	46.40	145
+Yuscarán		HN	1036	13.94	-86.85	143
+Yantarne		UA	800	45.43	34.22	185
+Yaogotouo		CI	1015	6.85	-8.28	25
+Yvrac		FR	954	44.88	-0.46	69
+Yelyzavetivka		UA	324	48.62	34.65	46
+Yiğitçavuş		TR	165	37.94	40.30	2
+Youwasso		CI	721	4.70	-6.97	25
+Yepifan’	Yepifan'	RU	601	53.83	38.55	9
+Yonango		CI	1004	7.44	-3.06	25
+Yampil’	Yampil'	UA	348	48.94	37.96	46
+Yuhexin		CN	4	22.57	113.88	0
+Yanantifla		CI	674	6.59	-6.04	25
+Y Felinheli		GB	744	53.19	-4.20	15
+Yuzhnyy-Kospashskiy		RU	321	58.97	57.76	97
+Yoho		CI	674	6.92	-5.58	25
+Yotholin		MX	270	20.33	-89.45	115
+Yenikent		TR	1199	38.87	29.29	2
+Yalagüina		NI	2533	13.48	-86.49	134
+Yordaneshty		UA	957	48.10	25.81	46
+Ysselsteyn		NL	1467	51.49	5.90	142
+Yélé		CI	647	9.96	-6.22	25
+Yaldhurst		NZ	680	-43.52	172.52	91
+Yulara		AU	1379	-25.24	130.99	250
+Yapo-Gare		CI	1386	5.80	-4.14	25
+Yaokro		CI	1004	7.30	-3.22	25
+Yli-Ii		FI	1095	65.37	25.85	165
+Youampleu		CI	1015	6.80	-8.28	25
+Yāşīd		PS	1284	32.30	35.28	244
+Yerville		FR	1198	49.67	0.90	69
+Yasna Polyana		UA	348	48.74	37.53	46
+Yuryivka		UA	324	48.74	36.02	46
+Yān Cheshmeh		IR	1428	32.67	50.73	24
+Ypäjä	Ypaejae	FI	1831	60.80	23.28	165
+Yaqqir		PS	1284	32.15	35.12	135
+Yılanlı	Yilanli	TR	1459	39.53	44.00	2
+Yadibikro		CI	920	7.10	-5.36	25
+Yläne	Ylaene	FI	1121	60.88	22.42	165
+Yorktown		US	130	28.98	-97.50	53
+Yeşiltepe		TR	550	36.84	34.89	2
+Yapeyú		AR	785	-29.47	-56.82	70
+Yengījeh		IR	228	37.76	46.01	24
+Yenicekent		TR	849	38.04	28.94	2
+Yatayti Calle		AR	785	-29.03	-58.91	70
+Yoleu		CI	1015	7.20	-8.18	25
+Yel’digino	Yel'digino	RU	1017	56.12	37.82	9
+Yhú		PY	1985	-25.06	-55.92	98
+Yarram		AU	52	-38.56	146.68	28
+Yablochnyy		RU	1156	47.15	142.06	237
+Yayladüzü	Yayladuezue	TR	1459	39.82	42.30	2
+Yabluniv		UA	1022	48.40	24.94	46
+Yudomari		JP	503	30.23	130.48	12
+Yuyama		JP	414	32.33	131.05	12
+Yanoshi		UA	1288	48.25	22.63	46
+Yaylacık	Yaylacik	TR	90	40.17	28.90	2
+Yerbogachen		RU	483	61.28	108.02	175
+Yücekapı	Yuecekapi	TR	1459	39.75	42.74	2
+Yalakdere		TR	906	40.61	29.56	2
+Yemişli		TR	1400	37.37	43.08	2
+Yimnón		GR	1929	38.44	23.88	162
+Yeniköy	Yenikoey	TR	1273	37.70	27.52	2
+Yanceyville		US	341	36.40	-79.34	16
+Yabian		CN	4	22.74	113.81	0
+Yeyskoye Ukrepleniye		RU	351	46.71	38.61	9
+Yablunytsia		UA	1022	48.31	24.48	46
+Yátova		ES	376	39.38	-0.80	42
+Ydes		FR	564	45.35	2.44	69
+Yabrasso		CI	1004	7.44	-3.47	25
+Youkou		CI	721	5.27	-7.31	25
+Yelten		TR	238	37.22	30.22	2
+Yüzbaşılar	Yuezbasilar	TR	1582	40.00	44.05	2
+Youngstown		US	31	43.25	-79.05	16
+Yasenove Druhe		UA	344	47.90	30.01	46
+Yangjinzhuang		CN	9	39.88	117.40	0
+Yorklyn		US	196	39.99	-76.65	16
+Yale		US	467	43.13	-82.80	168
+Yukhari Dashkasan		AZ	2810	40.49	46.07	61
+Ýdra		GR	450	37.35	23.47	162
+Yafi-Kouamékro		CI	920	7.05	-4.30	25
+Yashanal		MX	495	16.83	-92.45	8
+Yo Creek		BZ	2674	18.09	-88.65	274
+Yampil		UA	922	49.96	26.24	46
+Yaté-Barrage		NC	1629	-22.15	166.88	265
+Yomian Kouadiokro		CI	375	7.83	-5.17	25
+Yamkino		RU	1017	55.92	38.40	9
+Yasha		MX	495	16.39	-92.07	8
+Yanguileu		CI	1015	7.68	-8.11	25
+Yurkivtsi		UA	957	48.50	25.93	46
+Yékolo		CI	375	8.18	-4.91	25
+Yobain		MX	270	21.23	-89.11	115
+Yaokro		CI	920	7.75	-3.99	25
+Yayvantepe		TR	1328	37.30	41.52	2
+Yaplassou		CI	375	7.48	-5.27	25
+Yarkoye		UA	800	45.69	34.26	185
+Yazıkent	Yazikent	TR	1273	37.69	28.39	2
+Yakovlevo		RU	1656	60.29	29.49	9
+Yea		AU	52	-37.21	145.43	28
+Yorktown Heights		US	31	41.27	-73.78	16
+Yuala		CI	674	7.57	-6.52	25
+Yèvres		FR	1364	48.21	1.19	69
+Yaffo-Attié		CI	1386	6.54	-3.93	25
+Yedisu		TR	1430	39.43	40.53	2
+Yashchykove		UA	708	48.40	38.74	46
+Yeraskhahun		AM	2082	40.07	44.22	122
+Yackandandah		AU	52	-36.31	146.84	28
+Ytteresse		FI	1817	63.62	22.99	165
+Yavrudoğan		TR	238	36.88	31.31	2
+Yvré-le-Pôlin		FR	823	47.82	0.15	69
+Yobouéagui		CI	721	5.30	-6.65	25
+Yunakivka		UA	973	51.12	35.04	46
+Yevsuh		UA	708	49.21	39.31	46
+Yaylakonak		TR	881	37.82	38.08	2
+Youngsville		US	196	40.78	-75.48	16
+Yesud HaMa‘ala	Yesud HaMa'ala	IL	1747	33.06	35.61	135
+Yaffo-Agni		CI	920	6.55	-3.94	25
+Yustis		MX	195	20.58	-100.86	8
+Yaviza		PA	3254	8.16	-77.69	207
+Yūzbāsh Kandī		IR	228	37.10	46.11	24
+Yango		CI	1004	7.71	-2.99	25
+Yacolt		US	393	45.87	-122.41	38
+Yonakuni		JP	843	24.47	123.00	12
+Yves-Gomezée		BE	1149	50.24	4.49	131
+Yealmpton		GB	30	50.35	-4.00	15
+Yunusoğlu		TR	167	36.82	35.28	2
+Youngsville		US	196	41.85	-79.32	16
+Yae Twin Kone		MM	67	17.12	95.91	32
+Yaltem		MX	495	16.84	-92.79	8
+Yubileynyy		RU	321	58.78	57.78	97
+Yosypivka		UA	1085	48.36	30.21	46
+Yoxall		GB	30	52.77	-1.79	15
+Yiẕhar		PS	1284	32.17	35.24	135
+Ya		CI	920	7.17	-4.37	25
+Yaxhachen		MX	270	20.05	-89.57	115
+Yukarıgöçmez	Yukarigoecmez	TR	1459	39.30	42.91	2
+Yuxarı Aran	Yuxari Aran	AZ	2666	39.73	47.66	61
+Ychoux		FR	954	44.33	-0.96	69
+Yambirno		RU	549	54.12	42.09	9
+Yarragon		AU	52	-38.21	146.06	28
+Ywar Thit Gyi		MM	67	16.62	96.42	32
+Yertarskiy		RU	214	56.79	64.30	97
+Yarışlı	Yarisli	TR	989	38.55	30.65	2
+Yeniçağlar		TR	638	38.15	41.24	2
+Yāsūf		PS	1284	32.11	35.24	244
+Yelizavetinka		RU	523	51.77	59.74	97
+Yanmen		CN	91	27.86	109.74	0
+Ybbsitz		AT	2045	47.95	14.89	85
+Yaylı	Yayli	TR	1328	37.20	40.75	2
+Yaoshi		CN	91	26.29	110.79	0
+Yekeh Tūt		IR	976	36.83	53.30	24
+Yeghegnavan		AM	2462	39.84	44.62	122
+Yzernay		FR	823	47.02	-0.70	69
+Yıprak	Yiprak	TR	989	38.33	30.46	2
+Yuvileyne		UA	1858	46.49	33.22	46
+Yzeures-sur-Creuse		FR	1364	46.79	0.87	69
+Ywar Tan Shey		MM	67	16.64	96.08	32
+Yapokpa		CI	1386	5.81	-4.14	25
+Yasuoka		JP	743	35.38	137.85	12
+Yekimovichi		RU	814	54.11	33.30	9
+Young America (historical)		US	689	44.78	-93.91	53
+Yeşilyayla		TR	238	37.25	30.23	2
+Yeşilhisar		TR	989	38.67	29.94	2
+Yeşilköy	Yesilkoey	TR	167	36.67	35.49	2
+Yagur		IL	899	32.74	35.08	135
+Yanışlı	Yanisli	TR	550	36.16	33.50	2
+Yallourn North		AU	52	-38.16	146.36	28
+Yüreğil	Yueregil	TR	989	39.02	31.03	2
+Yenda		AU	51	-34.25	146.20	26
+Yérétiélé		CI	1563	9.12	-6.36	25
+Yalıköy	Yalikoey	TR	6	41.48	28.30	2
+Yaprakbaşı	Yaprakbasi	TR	165	37.65	40.55	2
+Yae Hpyu Twin		MM	67	16.62	96.09	32
+Yalankoz		TR	132	37.22	37.41	2
+Youguzhuang		CN	9	39.91	117.25	0
+Yaurel		PR	2925	18.03	-66.06	203
+Yuvaca		TR	1273	37.65	27.25	2
+Yakpabo-Sakassou		CI	920	6.93	-4.89	25
+Ýasga		TM	1633	39.71	55.56	129
+Yūsef Reẕā		IR	41	35.36	51.69	24
+Yablunivka		UA	1288	48.01	23.51	46
+Yaguacire		HN	364	14.02	-87.22	143
+Yūnakī		IR	1428	31.26	51.23	24
+Yaka		TR	1242	38.10	31.04	2
+Yuguzhuang		CN	9	39.64	117.36	0
+Yéalé		CI	1015	7.53	-8.42	25
+Yemtsa		RU	774	63.07	40.33	9
+Yerri		ES	1119	42.70	-1.94	42
+Yalçınkaya	Yalcinkaya	TR	1459	39.18	42.85	2
+Yosypivka		UA	344	46.41	30.44	46
+Ye Chaung		MM	67	16.71	96.15	32
+Yomya		CI	1004	7.82	-2.93	25
+Ylämaa	Ylaemaa	FI	1791	60.80	28.00	165
+Yağca		TR	238	37.06	30.56	2
+Yığınlı	Yiginli	TR	132	37.22	37.24	2
+Yoqneam		IL	1747	32.65	35.11	135
+Yahualica		MX	972	20.95	-98.38	8
+Yodolo		CI	647	8.90	-4.24	25
+Yataity del Norte		PY	2780	-24.85	-56.36	98
+Yavkyne		UA	616	47.27	32.61	46
+Yosphí		MX	194	20.17	-99.95	8
+Yenibaşlar		TR	1430	39.00	40.69	2
+Yapokoi		CI	1386	5.81	-3.68	25
+Yébouéblessou		CI	920	7.46	-4.78	25
+Yaroslavka		UA	344	46.08	29.87	46
+Yébleron		FR	1198	49.63	0.54	69
+Yemelyanovka		UA	800	45.53	34.90	185
+Yatunpu		CN	91	26.16	109.63	0
+Yerazgavors		AM	1518	40.70	43.78	122
+Yalding		GB	30	51.22	0.43	15
+Yzerfontein		ZA	60	-33.34	18.16	14
+Yamatohama		JP	503	28.36	129.39	12
+Yalaha		US	317	28.74	-81.81	16
+Yauyupe		HN	1036	13.74	-87.06	143
+Yetla		MX	455	16.99	-100.00	8
+Yungaburra		AU	104	-17.27	145.58	50
+Yaoshi		CN	91	27.64	109.53	0
+Yuva		TR	820	38.24	34.15	2
+Yakhnyky		UA	911	50.42	33.25	46
+Yif‘at	Yif'at	IL	1747	32.68	35.22	135
+Yermolino		RU	1017	56.15	37.49	9
+Yoboué-N'Zué		CI	375	7.59	-5.48	25
+Yates Center		US	711	37.88	-95.73	53
+Yakasinek		TR	989	38.55	31.17	2
+Yakovlivka		UA	348	48.71	38.15	46
+Yukarıçamurlu	Yukaricamurlu	TR	1582	39.95	44.40	2
+Young Harris		US	576	34.93	-83.85	16
+Yabligué		CI	1015	7.03	-7.41	25
+Yolmeh Khandān		IR	1006	37.02	54.50	24
+Youbou		CA	452	48.87	-124.20	164
+Yushkozero		RU	912	64.75	32.11	9
+Yenipazar		TR	1772	40.18	30.52	2
+Yonghe		CN	9	39.08	117.48	0
+Yibeljoj		MX	495	16.96	-92.50	8
+Ýuwangala		TM	1633	38.45	56.50	129
+Yogana		MX	978	16.46	-96.79	8
+Yaylalı	Yaylali	TR	238	36.51	32.11	2
+Yeşilöz	Yesiloez	TR	238	36.39	32.21	2
+Yukarı Taşyalak	Yukari Tasyalak	TR	641	36.96	40.13	2
+Yên Thượng		VN	392	18.88	105.28	4
+Yetla de Juárez		MX	978	17.67	-97.99	8
+Yangor		NR	3246	-0.54	166.91	366
+Yinnon		IL	1047	31.74	34.78	135
+Yana		MM	779	25.62	95.44	32
+Yépleu		CI	1015	7.24	-8.27	25
+Yelpin		AM	2940	39.81	45.11	122
+Yad Rambam		IL	938	31.90	34.90	135
+Ya‘qūb Lengeh	Ya'qub Lengeh	IR	976	36.84	53.35	24
+Yastrubynove		UA	616	47.51	31.39	46
+Yamachiche		CA	172	46.28	-72.83	48
+Yağınözü	Yaginoezue	TR	715	41.17	35.40	2
+Yoogali		AU	51	-34.30	146.08	26
+Yomakrou		CI	1004	7.52	-3.52	25
+Yarove		UA	344	46.04	29.10	46
+Ygos-Saint-Saturnin		FR	954	43.98	-0.74	69
+Yarivka		UA	957	48.36	26.53	46
+Yale		US	440	36.11	-96.70	53
+Yégolé		CI	1015	7.75	-7.71	25
+Youngsville		US	341	36.02	-78.47	16
+Yeboué		CI	375	7.51	-4.95	25
+Yutan		US	598	41.24	-96.40	53
+Yelyzavethradka		UA	1085	48.80	32.40	46
+Yakassé-Akidom		CI	1004	7.80	-2.88	25
+Yëlkino		RU	214	58.69	59.83	97
+Yahilnytsia		UA	1059	48.94	25.75	46
+Yuzvyn		UA	799	49.20	28.22	46
+Yavuzlu		TR	1533	36.70	37.27	2
+Yrougouin		CI	1015	7.64	-7.61	25
+Yaropolets		RU	1017	56.13	35.83	9
+Yarẖiv		IL	938	32.15	34.97	135
+Yorkshire		US	31	42.53	-78.47	16
+Yuvallim		IL	1747	32.88	35.27	135
+Yıllarca	Yillarca	TR	165	37.74	40.14	2
+Yevhenivka		UA	616	47.09	32.90	46
+Yetlancingo		MX	455	17.72	-99.12	8
+Yellville		US	1137	36.23	-92.68	53
+Yengī Kand-e Seyyedlar		IR	759	36.45	48.26	24
+Yedrovo		RU	1071	57.91	33.62	9
+Yoman Kouahipla		CI	1563	7.92	-5.78	25
+Yainville		FR	1198	49.45	0.83	69
+Ysper		AT	2045	48.29	15.06	85
+Yaxcopoil		MX	270	20.75	-89.72	115
+Yutanduchi de Guerrero		MX	978	17.04	-97.30	8
+Yoténéré		CI	1004	9.55	-3.33	25
+Yerrinbool		AU	51	-34.37	150.54	26
+Yangtou		CN	66	27.69	109.41	0
+Yashresh		IL	938	31.92	34.85	135
+Yves		FR	954	46.02	-1.05	69
+Yuzhynets		UA	957	48.54	25.66	46
+Youyupu		CN	66	27.55	109.14	0
+Yvignac-la-Tour		FR	1051	48.35	-2.18	69
+Yazır	Yazir	TR	238	36.48	29.97	2
+Yeşilköy	Yesilkoey	TR	1242	37.99	31.00	2
+Yerbabuena		MX	422	21.69	-100.77	8
+Yecapixteca		MX	797	18.88	-98.90	8
+Yetminster		GB	30	50.90	-2.58	15
+Yaruchel		HN	2655	14.53	-88.82	143
+Yeniköy	Yenikoey	TR	1400	37.27	42.42	2
+Yaren		NR	3393	-0.55	166.93	366
+Yedogon		RU	483	54.25	100.24	175
+Yenipınar	Yenipinar	TR	638	37.84	41.30	2
+Yabli-Guinglo		CI	1015	7.03	-7.45	25
+Yaégo		CI	1004	8.36	-2.96	25
+Yamhill		US	460	45.34	-123.19	38
+Yeniçiftlik		TR	1353	40.30	27.18	2
+Yeşilbağ		TR	165	37.71	40.01	2
+Yarrow Point		US	393	47.65	-122.22	38
+Yarımca	Yarimca	TR	645	38.66	39.76	2
+Yağcılar	Yagcilar	TR	1013	38.67	27.29	2
+Yahşiler		TR	849	37.64	28.88	2
+Yanishpole		RU	912	62.11	34.27	9
+Yukarıkaşıkara	Yukarikasikara	TR	1242	38.35	30.87	2
+Yukarı Küpkıran	Yukari Kuepkiran	TR	1459	39.71	43.26	2
+Yengī Kand		IR	228	37.29	46.15	24
+Ymare		FR	1198	49.35	1.18	69
+Yoncalla		US	460	43.60	-123.28	38
+Yeagertown		US	196	40.64	-77.58	16
+Yédandiékaha		CI	375	9.33	-4.94	25
+Yarraman		AU	104	-26.84	151.98	50
+Yopi		MX	179	19.83	-97.38	8
+Yorkville		US	340	40.15	-80.71	16
+Yport		FR	1198	49.74	0.32	69
+Youx		FR	564	46.14	2.80	69
+Yakacık	Yakacik	TR	1516	40.90	35.43	2
+Yosemite Valley		US	78	37.74	-119.58	38
+Yallingup		AU	123	-33.65	115.04	59
+Yamaçoba		TR	132	37.17	37.09	2
+Yéouli		CI	721	4.52	-7.56	25
+Youlgreave		GB	30	53.17	-1.69	15
+Yoe Gwa		MM	67	16.96	95.96	32
+Yılmazköy	Yilmazkoey	TR	1273	37.86	27.89	2
+Yoe		US	196	39.91	-76.64	16
+Yinliu		CN	9	39.98	117.40	0
+Yamango		PE	478	-5.18	-79.75	20
+Yarkoye Pole		UA	800	45.61	34.32	185
+Yarusyacán		PE	1934	-10.49	-76.20	20
+Yarmouth		GB	30	50.71	-1.50	15
+Yermakovo		UA	800	45.85	34.49	185
+Yanas		PE	1163	-9.71	-76.75	20
+Yauli		PE	631	-11.71	-75.47	20
+Yauyucán		PE	1144	-6.68	-78.82	20
+Yeşildere		TR	1231	37.16	33.51	2
+Yuyapichis		PE	1163	-9.63	-74.97	20
+Yasnopolyanskoye		UA	800	45.94	34.35	185
+Yupán		PE	844	-8.61	-77.97	20
+Yambrasbamba		PE	134	-5.74	-77.92	20
+Yanaca		PE	1795	-14.23	-73.16	20
+Yungar		PE	844	-9.38	-77.59	20
+Yanacancha		PE	631	-12.20	-75.39	20
+Yarpuzlu		TR	881	38.05	38.52	2
+Yangas		PE	1202	-11.70	-76.85	20
+Yanama		PE	844	-9.02	-77.47	20
+Yanaquihua		PE	275	-15.78	-72.88	20
+Yebra		ES	1238	40.36	-2.97	42
+Yaurisque		PE	661	-13.66	-71.92	20
+Yalnızçam	Yalnizcam	TR	2468	41.06	42.50	2
+Yecla de Yeltes		ES	867	40.96	-6.49	42
+Yarabamba		PE	275	-16.55	-71.48	20
+Yamaç		TR	1430	38.78	40.44	2
+Yanac		PE	844	-8.62	-77.86	20
+Yesa		ES	1119	42.62	-1.20	42
+Yebes		ES	1238	40.53	-3.11	42
+Yenimehmetli		TR	83	39.42	32.17	2
+Yanguas de Eresma		ES	867	41.07	-4.24	42
+Yaroslavichi		RU	1656	60.49	34.51	9
+Yorktown		US	636	37.24	-76.51	16
+Yape		PA	2848	8.10	-77.60	207
+Yebra de Basa		ES	437	42.49	-0.28	42
+Yanguas		ES	867	42.10	-2.34	42
+Yélamos de Arriba		ES	1238	40.64	-2.84	42
+Yiğitler		TR	1353	39.87	26.61	2
+Yélamos de Abajo		ES	1238	40.63	-2.86	42
+Yenice		TR	1353	39.93	27.26	2
+Yarhisar		TR	1772	40.22	29.87	2
+Yésero		ES	437	42.62	-0.25	42
+Yelo		ES	867	41.22	-2.52	42
+Yémeda		ES	1238	39.77	-1.72	42
+Yaḩyá Khēl		AF	2710	32.94	68.65	33
+Yamparáez		BO	1064	-19.19	-65.12	72
+Yuepuhu		CN	74	39.24	76.77	36
+Yanduo		CN	359	30.66	97.57	0
+Youdian		CN	48	24.83	99.59	0
+Yumen		CN	71	40.28	97.20	0
+Yuanquan		CN	71	40.50	95.80	0
+Yining		CN	74	43.98	81.52	0
+Yushan		CN	25	31.67	118.48	0
+Yongtai		CN	65	25.87	118.93	0
+Yuzhong Chengguanzhen		CN	71	35.84	104.11	0
+Yuyue		CN	10	30.02	113.96	0
+Yuzhou		CN	49	39.83	114.58	0
+Yuxi		CN	66	28.89	107.59	0
+Yutian		CN	49	39.88	117.75	0
+Yuping		CN	48	22.98	103.71	0
+Yunxian Chengguanzhen		CN	10	32.83	110.81	0
+Yunxixian Chengguanzhen		CN	10	32.98	110.42	0
+Yunxi		CN	2	31.23	105.39	0
+Yunxi		CN	91	29.47	113.25	0
+Yunling		CN	65	23.95	117.34	0
+Yunhe		CN	48	26.56	100.18	0
+Yuncheng		CN	27	35.60	115.93	0
+Yujin		CN	2	29.21	103.95	0
+Yueyang		CN	55	36.29	111.91	0
+Yuecheng		CN	2	28.64	102.51	0
+Yucheng		CN	27	36.93	116.66	0
+Yuanshan		CN	4	24.37	114.49	0
+Yuanmou		CN	48	25.71	101.87	0
+Yuanling		CN	91	28.45	110.40	0
+Yuanjiazhuang		CN	12	33.52	107.98	0
+Yuanba		CN	2	32.33	105.96	0
+Youxian Chengguanzhen		CN	91	26.99	113.36	0
+Youxi		CN	65	26.17	118.18	0
+Yongxing Chengguanzhen		CN	91	26.12	113.13	0
+Yongqing		CN	49	39.31	116.49	0
+Yongning		CN	126	28.52	114.37	0
+Yongfu		CN	47	24.99	109.99	0
+Yongding		CN	48	26.04	101.69	0
+Yongding		CN	48	25.20	102.46	0
+Yongdeng Chengguanzhen		CN	71	36.73	103.26	0
+Yongchun		CN	65	25.32	118.29	0
+Yongchang Chengguanzhen		CN	71	38.27	102.02	0
+Yong’an	Yong'an	CN	65	25.96	117.36	0
+Yi Xian		CN	49	39.35	115.50	0
+Yizhang Chengguanzhen		CN	91	25.38	112.98	0
+Yiyang		CN	44	34.52	112.19	0
+Yitiaoshan		CN	71	37.15	104.06	0
+Yisuhe		CN	91	27.77	112.93	0
+Yishi		CN	55	35.16	110.75	0
+Yishan		CN	28	34.30	119.25	0
+Yisa		CN	48	23.33	102.45	0
+Yinying		CN	55	37.94	113.56	0
+Yining		CN	126	29.03	114.54	0
+Yingxian		CN	55	39.56	113.19	0
+Yingcheng		CN	4	24.17	113.41	0
+Yijing		CN	55	37.84	113.60	0
+Yiyang		CN	126	28.39	117.44	0
+Yichuan		CN	44	34.42	112.43	0
+Ye Xian		CN	44	33.62	113.36	0
+Yaozhou		CN	12	34.91	108.97	0
+Yaohua		CN	28	32.12	118.87	0
+Yaodu		CN	25	30.10	117.02	0
+Yaocheng		CN	49	37.33	114.70	0
+Yantan		CN	2	29.27	104.87	0
+Yansi		CN	25	29.82	118.34	0
+Yanshan		CN	49	38.06	117.22	0
+Yanling		CN	44	34.10	114.19	0
+Yanling		CN	2	29.53	104.66	0
+Yankou		CN	2	30.35	106.29	0
+Yanjing		CN	2	27.43	101.51	0
+Yanjin		CN	44	35.15	114.19	0
+Yanjin		CN	48	28.11	104.23	0
+Yangxin		CN	27	37.64	117.58	0
+Yuanyang		CN	44	35.06	113.94	0
+Yangling		CN	12	34.27	108.08	0
+Yangcheng		CN	55	35.49	112.40	0
+Yancheng		CN	44	33.60	114.01	0
+Yacha		CN	96	19.23	109.45	0
+Yaofeng		CN	55	35.14	111.21	0
+Yancheng		CN	55	38.92	111.87	0
+Yuhai		CN	40	36.98	105.91	0
+Yilong		CN	48	23.69	102.49	0
+Yongle		CN	2	33.26	104.23	0
+Yangjiaping		CN	1	29.51	106.50	0
+Yancheng		CN	2	29.65	104.07	0
+Yongshan		CN	48	28.24	103.63	0
+Yancheng		CN	2	29.74	103.57	0
+Yong’an	Yong'an	CN	55	39.70	113.69	0
+Yunzhong		CN	55	39.83	113.10	0
+Yanshi		CN	44	34.72	112.78	0
+Yixing		CN	55	37.34	113.54	0
+Yutai		CN	27	35.00	116.65	0
+Yong’an	Yong'an	CN	55	36.66	111.57	0
+Yiyang		CN	91	26.39	112.38	0
+Yangying		CN	27	35.82	115.95	0
+Yanta		CN	12	34.21	108.95	0
+Yunxing		CN	55	40.00	112.70	0
+Youyi		CN	22	46.76	131.80	0
+Yitong		CN	50	43.34	125.30	0
+Yingshouyingzi		CN	49	40.55	117.65	0
+Yi’an	Yi'an	CN	22	47.89	125.30	0
+Yanshou		CN	22	45.44	128.30	0
+Yanqing		CN	3	40.46	115.97	0
+Yuquan		CN	55	40.44	113.97	0
+Yunji		CN	91	26.69	112.67	0
+Yushan		CN	28	31.68	120.80	0
+Yongyang		CN	28	31.66	119.03	0
+Yongchang		CN	2	31.67	104.44	0
+Yijiang		CN	25	31.32	118.36	0
+Yelin		CN	96	18.51	110.03	0
+Yuanzhou		CN	126	27.80	114.38	0
+Yuanhe		CN	28	31.40	120.61	0
+Yunyang		CN	28	32.00	119.56	0
+Youganning		CN	119	34.74	101.61	0
+Yangming		CN	22	44.59	129.63	0
+Yanqiao		CN	28	31.69	120.28	0
+Yinla		CN	359	29.58	94.48	0
+Yulong		CN	28	33.38	120.13	0
+Yangzi Jianglu		CN	74	43.77	87.59	36
+Yanji		CN	44	33.97	116.45	0
+Yanping		CN	65	26.64	118.17	0
+Yulin		CN	47	22.66	110.18	0
+Yufeng		CN	47	24.32	109.46	0
+Yinhai		CN	47	21.45	109.14	0
+Youjiang		CN	47	23.90	106.62	0
+Yanshan		CN	47	25.10	110.28	0
+Yunhe		CN	49	38.31	116.83	0
+Yiwu		CN	74	43.25	94.69	36
+Yuhua		CN	49	38.01	114.53	0
+Yizhou		CN	74	42.82	93.52	36
+Yingbazha		CN	74	41.16	80.26	36
+Yindu		CN	44	36.11	114.30	0
+Yeken		CN	74	38.39	77.23	36
+Yueyang		CN	91	29.37	113.12	0
+Yuanhui		CN	44	33.57	114.03	0
+Yicheng		CN	44	32.99	114.02	0
+Yuwangtai		CN	44	34.77	114.34	0
+Yuto		CO	1426	5.53	-76.64	21
+Yaruquíes		EC	958	-1.69	-78.68	49
+Yaruquí		EC	103	-0.17	-78.32	49
+Yanayacu		EC	727	-1.43	-78.66	49
+Yamana		EC	923	-4.00	-79.70	49
+Yerbero		EC	1090	0.59	-79.48	49
+Ystrad Mynach		GB	744	51.64	-3.24	15
+Ystradgynlais		GB	744	51.77	-3.77	15
+Yazor		GB	30	52.12	-2.87	15
+Yatton		GB	30	51.97	-2.53	15
+Yosowilangun		ID	94	-8.24	113.31	17
+Yatsushiro		JP	414	32.56	130.65	12
+Yamagata		JP	700	35.58	136.76	12
+Yasugi		JP	1133	35.34	133.18	12
+Yuseong		KR	225	36.35	127.34	11
+Yonghwa		KR	362	36.02	127.77	11
+Yeongdeok		KR	590	36.41	129.37	11
+Yongan		KR	471	36.12	126.95	11
+Yeoncheon		KR	262	38.10	127.08	11
+Yongsan		KR	362	36.26	127.83	11
+Yangsa		KR	95	37.80	126.41	11
+Yuchi		KR	919	34.80	126.84	11
+Yureo		KR	919	34.87	127.19	11
+Yeomsan		KR	919	35.22	126.37	11
+Yeosu		KR	919	34.72	127.75	11
+Yul’yevka	Yul'yevka	KZ	1115	52.12	64.28	235
+Youwarou		ML	1196	15.37	-4.26	35
+Yélimané		ML	1168	15.12	-10.58	35
+Yelwa		NG	1547	10.84	4.74	3
+Yabo		NG	302	12.72	5.01	3
+Yana		NG	432	11.41	10.01	3
+Ydstebøhamn	Ydstebohamn	NO	1320	59.06	5.40	127
+Yuracmarca		PE	844	-8.74	-77.90	20
+Yuracyacu		PE	2044	-5.93	-77.23	20
+Yorongos		PE	2044	-6.14	-77.14	20
+Yaután		PE	844	-9.51	-78.00	20
+Yarumayo		PE	1163	-10.00	-76.47	20
+Yantaló		PE	2044	-5.97	-77.02	20
+Yacus		PE	1163	-9.98	-76.51	20
+Yunga		PE	1815	-16.20	-70.68	20
+Yucay		PE	661	-13.32	-72.08	20
+Yauyos		PE	1202	-12.46	-75.92	20
+Yauli		PE	631	-11.67	-76.09	20
+Yauca		PE	275	-15.66	-74.53	20
+Yanque		PE	275	-15.65	-71.66	20
+Yanahuaya		PE	1003	-14.26	-69.17	20
+Yanahuara		PE	275	-16.39	-71.54	20
+Yanac		PE	904	-13.21	-75.78	20
+Yanahuanca		PE	1934	-10.49	-76.52	20
+Yauyos		PE	631	-11.78	-75.50	20
+Yauli		PE	2056	-12.77	-74.85	20
+Yus’va	Yus'va	RU	321	58.97	54.96	97
+Yur’ya	Yur'ya	RU	580	59.04	49.28	191
+Yel’niki	Yel'niki	RU	833	54.62	43.88	9
+Yazykovo		RU	289	54.69	55.01	97
+Yakshur-Bod’ya	Yakshur-Bod'ya	RU	464	57.18	53.16	119
+Yel’tsovka	Yel'tsovka	RU	477	53.25	86.26	171
+Yan Ta Khao		TH	1849	7.39	99.67	18
+Yang Si Surat		TH	2027	15.68	103.10	18
+Yi-ngo		TH	2087	6.40	101.71	18
+Yang Chum Noi		TH	2126	15.26	104.40	18
+Yarang		TH	2138	6.76	101.29	18
+Yaha		TH	1625	6.48	101.13	18
+Yücebağ	Yuecebag	TR	638	38.39	41.27	2
+Yoncalı	Yoncali	TR	406	39.01	38.25	2
+Yolboyu		TR	165	37.90	40.00	2
+Yiğityolu		TR	706	36.00	36.26	2
+Yeşilyurt		TR	1013	38.34	28.66	2
+Yeşilyurt		TR	1632	37.19	28.28	2
+Yeşilyazı	Yesilyazi	TR	1688	39.33	39.08	2
+Yeşilova		TR	820	38.41	33.84	2
+Yerkesik		TR	1632	37.14	28.28	2
+Yenipazar		TR	1667	39.46	35.08	2
+Yeniköy	Yenikoey	TR	1023	39.78	28.00	2
+Yenicekale		TR	730	37.60	36.63	2
+Yeniceoba		TR	226	38.87	32.79	2
+Yenice		TR	1273	37.83	28.57	2
+Yenice		TR	550	36.98	35.05	2
+Yenibaşak		TR	1430	38.80	40.99	2
+Yeditepe		TR	706	35.97	36.01	2
+Yazyurdu		TR	959	38.80	36.93	2
+Yaylak		TR	641	37.38	38.34	2
+Yayla		TR	1430	38.63	40.53	2
+Yaygın	Yaygin	TR	1706	38.90	41.31	2
+Yavu		TR	959	39.79	36.21	2
+Yarpuz		TR	1136	37.05	36.43	2
+Yardımcı	Yardimci	TR	641	37.02	39.01	2
+Yarbasan		TR	1013	38.99	28.81	2
+Yanarsu		TR	1522	38.04	41.55	2
+Yalınca	Yalinca	TR	559	37.86	43.52	2
+Yalangöz	Yalangoez	TR	706	36.58	36.51	2
+Yahşihan		TR	1193	39.85	33.45	2
+Yağcılar	Yagcilar	TR	1023	39.42	28.38	2
+Yeşilüzümlü	Yesiluezuemlue	TR	1632	36.73	29.23	2
+Yenice		TR	83	39.28	32.68	2
+Yuntdağ		TR	99	38.93	27.21	2
+Yenisu		TR	1430	38.75	40.88	2
+Yoğun		TR	165	38.10	39.51	2
+Yüreğir	Yueregir	TR	167	36.97	35.36	2
+Yeşilyurt		TR	1422	40.01	36.22	2
+Yürük	Yueruek	TR	1138	40.94	27.07	2
+Yoğuntaş		TR	1639	41.83	27.07	2
+Yığılca	Yigilca	TR	1174	40.96	31.44	2
+Yeşilvadi		TR	6	41.12	29.48	2
+Yeşilce		TR	1045	40.54	37.80	2
+Yenice		TR	1455	41.20	32.33	2
+Yavuzkemal		TR	1451	40.69	38.34	2
+Yağmurdere		TR	2200	40.57	39.86	2
+Yağlıdere	Yaglidere	TR	1451	40.86	38.62	2
+Yenikonak		TR	2270	41.87	34.60	2
+Yıldırım	Yildirim	TR	90	40.19	29.11	2
+Yenişehir		TR	165	37.94	40.14	2
+Yakutiye		TR	401	39.90	41.27	2
+Yats’kivka	Yats'kivka	UA	348	49.18	37.52	46
+Yaryshiv		UA	799	48.51	27.63	46
+Yarun		UA	962	50.55	27.46	46
+Yaroslavychi		UA	1014	50.64	25.43	46
+Yablunivka		UA	903	50.46	32.18	46
+Yangi Mirishkor		UZ	914	38.85	65.28	178
+Yakkabog‘ Shahri	Yakkabog` Shahri	UZ	914	38.98	66.69	178
+Yangi-Nishon Shahri		UZ	914	38.65	65.69	178
+Yozyovon		UZ	871	40.66	71.74	74
+Yangibozor		UZ	1349	41.71	60.53	178
+Yangibozor Qishlog’i	Yangibozor Qishlog'i	UZ	910	40.04	64.39	178
+Yangiariq		UZ	1349	41.37	60.60	178
+Yaracal		VE	1000	10.97	-68.55	45
+Yên Thành		VN	392	19.00	105.47	18
+Yên Ninh		VN	643	20.18	106.06	18
+Yến Lạc		VN	677	22.24	106.18	18
+Yên Lạc		VN	687	21.24	105.57	18
+Yên Châu		VN	1318	21.05	104.30	18
+Yên Lập		VN	687	21.35	105.06	18
+Yên Phú		VN	1489	22.73	105.37	18
+Yên Bình		VN	1489	22.41	104.58	18
+Yên Cát		VN	365	19.66	105.43	18
+Yên Thịnh		VN	643	20.16	106.01	18
+Yên Định	Yen GJinh	VN	643	20.20	106.30	18
+Yên Mỹ		VN	1490	20.89	106.04	18
+Yufrus		YE	334	13.46	43.95	77

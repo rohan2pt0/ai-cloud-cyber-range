@@ -1,0 +1,1 @@
+**Face the cyber range's crises aloud.** The ransom note and the missing money are now meetings too: the police, the press and the regulator ask, you answer, and after each one you see what happens to people who forget. The range offers it when you finish a crisis; in the app: Find, then Face the room.
