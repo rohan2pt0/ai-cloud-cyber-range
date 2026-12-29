@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-OFk4rN3aJKyDYn0RgT1wBWqw3WO+dEkHPHLIfiEUYLY=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-o5cbOvH0jyuwk5nHWqOuyftcfzPRe2Lwf+wlnfZHKtw=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-LM/8qEMdGstpp/a5gw3ihZ4wmW587INCp5wIkOPYFJw=' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-OFk4rN3aJKyDYn0RgT1wBWqw3WO+dEkHPHLIfiEUYLY=' 'sha256-ksRjrgS0uzJf0NdIgm0wIXi8gt3qlXQjoUbgisfIPws=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -27675,7 +27675,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + "#sections .gm-t2 .gm-t2-acts > .btn-p{flex:1 1 auto;width:auto}#sections .gm-t2 .gm-t2-acts > .gm-t2-focus{margin:0;flex:0 1 auto}#sections .gm-t2 .gm-t2-acts > .gm-t2-focus[open]{flex-basis:100%}"
       // A phone's first screen holds the whole day: the greeting in one breath, the one step, the daily three (owner 2026-12-25).
       // The smallest phones: the greeting keeps to one line each, so the next step is never half under the bottom bar (iPhone SE, 2026-12-29)
-      + "@media (max-width:380px) and (max-height:620px){html body #sections .gm-t2 .gm-greet:not(:has(>.gm-say)){padding-inline:14px 10px!important;gap:10px}}"
+      + "@media (max-width:380px) and (max-height:620px){html body #sections .gm-t2 .gm-greet{padding-inline:14px 10px!important;gap:10px}#sections .gm-t2 .gm-greet:has(>.gm-say) .gm-season{padding-inline-end:46px}}"
       + "@media (max-width:700px){#sections .gm-t2 .gm-greet{margin:0 0 6px;padding-block:10px!important}#sections .gm-t2 .gm-greet h2{font-size:22px!important;line-height:1.25}#sections .gm-t2 .gm-greet p{margin-top:2px}#sections .gm-t2 .gm-greet-s{display:none}#sections .gm-t2 .gm-greet svg.gm-rings{width:68px;height:68px}"
       + "#sections .gm-t2 .gm-t2-card{padding:12px 16px}#sections .gm-t2 .gm-t2-acts{margin-top:8px}#sections .gm-t2 .gm-d3{padding:12px 14px;margin-bottom:12px}#sections .gm-t2 .gm-d3 .row{margin-top:8px;gap:6px!important}#sections .gm-t2 .gm-d3 .tile{padding:7px 14px!important;min-height:56px}#sections .gm-t2 .gm-d3 .fl{margin-top:0;line-height:1.35}#sections .gm-t2 .gm-d3 .foot{margin-top:8px}}"
       + "@media (max-width:700px){#sections .gm-t2 .gm-t2-why,#sections .gm-t2 .gm-t2-rec{font-size:15px}#sections .gm-t2 .gm-t2-row{font-size:16px}}";
