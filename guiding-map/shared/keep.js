@@ -32,7 +32,7 @@
   // A copy in memory in place of the real store, asked for by the example life (shared/demo.js): what is on the device is not read and not touched.
   K.memory = function () { ["localStorage", "sessionStorage"].forEach(function (n) { Object.defineProperty(window, n, { configurable: true, value: Memory() }); }); };
 
-  if (/[?&]demo(=|&|$)/.test(location.search)) { K.memory(); K.demo = true; }
+  if (typeof location !== "undefined" && /[?&]demo(=|&|$)/.test(location.search)) { K.memory(); K.demo = true; }
 
   K.isFull = function (e) { return !!e && (e.name === "QuotaExceededError" || e.name === "NS_ERROR_DOM_QUOTA_REACHED" || e.code === 22 || e.code === 1014); };
   // Try; if there is no room, let go of one spare thing at a time and try again. Throws only when nothing spare is left.

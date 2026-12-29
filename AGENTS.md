@@ -331,6 +331,7 @@ written down, are then lost. So:
 1. **Push each round** before any long wait (a CI run, an agent): a cloud container is reclaimed when the session ends.
 2. **Write down every ask you have not finished** in `governance/queue.json`, in our own words, with a due date and the next
    step, in the same commit as the work you did finish. Close an item (`"state": "done"`) where it was finished.
+   Before a session ends or changes subject, run `python3 tools/asks_check.py`: every ask is done, or has a queue item with a date.
 3. **Bring back agents' work** before you stop: an agent's scratch copy (`.claude/worktrees/`) lives only in this session.
 4. `./securax backlog` lists what is not finished from every source; the daily `backlog` workflow keeps it in one GitHub
    issue, so the next session (or the owner, on a phone) starts from it rather than from memory.
