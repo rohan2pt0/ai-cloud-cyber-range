@@ -15715,6 +15715,7 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
   // The front door's own address, written down when the app is opened there and carried by the person's sync, so an app installed earlier at another
   // address opens the Theatre with the private network off (owner 2026-12-29: "Theatre doesn't work without tailscale").
   if (window.SXWay && SXWay.atDoor() && !location.port && G("gm_front_door", "") !== location.origin) S_("gm_front_door", location.origin);
+  if (window.SXWay) setTimeout(SXWay.learnHere, 3000);   // opened on the private network: the machine says where its front door is
   window.gmMachine = function () {   // "https://name.network.ts.net", the machine this device knows; "" when none
     var own = /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/i, list = [], i, u;
     if (own.test(location.hostname)) return location.origin;
@@ -15723,6 +15724,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
     return "";
   };
   window.gmGo = function (url) { _ovBack = true; ovClose(); location.href = url; };   // the watcher clears _ovBack once it has seen the close
+  // A page of the private network is asked first, and with that network off it opens by the front door (shared/way.js).
+  var _leave = window.gmGo; window.gmGo = function (url) { if (window.SXWay && SXWay.away(url)) SXWay.go(url, _leave); else _leave(url); };
   function ovDress(o) {
     var box = o.firstElementChild; if (!box || box.querySelector(".gm-x")) return;
     var x = document.createElement("button");
@@ -17854,6 +17857,8 @@ function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (
       + "#sections .gm-t2 .gm-t2-habits > .gm-t2-done[data-win]{background:none;border:0;padding:0}"   // just finished: looks exactly as before
       + "#sections .gm-t2 .gm-t2-acts > .btn-p{flex:1 1 auto;width:auto}#sections .gm-t2 .gm-t2-acts > .gm-t2-focus{margin:0;flex:0 1 auto}#sections .gm-t2 .gm-t2-acts > .gm-t2-focus[open]{flex-basis:100%}"
       // A phone's first screen holds the whole day: the greeting in one breath, the one step, the daily three (owner 2026-12-25).
+      // The smallest phones: the greeting keeps to one line each, so the next step is never half under the bottom bar (iPhone SE, 2026-12-29)
+      + "@media (max-width:380px) and (max-height:620px){html body #sections .gm-t2 .gm-greet{padding-inline:14px 10px!important;gap:10px}#sections .gm-t2 .gm-greet:has(>.gm-say) .gm-season{padding-inline-end:46px}}"
       + "@media (max-width:700px){#sections .gm-t2 .gm-greet{margin:0 0 6px;padding-block:10px!important}#sections .gm-t2 .gm-greet h2{font-size:22px!important;line-height:1.25}#sections .gm-t2 .gm-greet p{margin-top:2px}#sections .gm-t2 .gm-greet-s{display:none}#sections .gm-t2 .gm-greet svg.gm-rings{width:68px;height:68px}"
       + "#sections .gm-t2 .gm-t2-card{padding:12px 16px}#sections .gm-t2 .gm-t2-acts{margin-top:8px}#sections .gm-t2 .gm-d3{padding:12px 14px;margin-bottom:12px}#sections .gm-t2 .gm-d3 .row{margin-top:8px;gap:6px!important}#sections .gm-t2 .gm-d3 .tile{padding:7px 14px!important;min-height:56px}#sections .gm-t2 .gm-d3 .fl{margin-top:0;line-height:1.35}#sections .gm-t2 .gm-d3 .foot{margin-top:8px}}"
       + "@media (max-width:700px){#sections .gm-t2 .gm-t2-why,#sections .gm-t2 .gm-t2-rec{font-size:15px}#sections .gm-t2 .gm-t2-row{font-size:16px}}";

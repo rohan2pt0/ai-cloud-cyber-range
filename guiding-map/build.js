@@ -118,6 +118,8 @@ const V = f => fs.readFileSync(require("path").join(__dirname, "vendor", f), "ut
 const FIND_FILE = V("minisearch.min.js") + V("chrono-en.min.js") + "window.GM_FIND_INDEX = " + (fs.existsSync(IDX) ? JSON.stringify(JSON.parse(fs.readFileSync(IDX, "utf8"))) : "{}") + ";\n";
 put(require("path").join(__dirname, "find.js"), FIND_FILE);
 const FIND_JS = "window.GM_FIND_SRC = \"find.js?h=" + require("crypto").createHash("sha256").update(FIND_FILE).digest("hex").slice(0, 12) + "\";\n";
+// The list of apps is opened on a phone far from the machine: the same look, without the notes to its makers (about 8 KB less on the way).
+const SX_LEAN = SX_JS.replace(/\/\*(?! Google Sans)(?:(?!\*\/)[\s\S])*\*\/(?:\\n)?/g, "");
 const built = before + SX_JS + SKY_JS + DOOR_JS + I18N_JS + MS_JS + SYS_JS + LEV_JS + LL_JS + CO_JS + RENEW_JS + THOUGHT_JS + INTEL_JS + FIND_JS + ops + "\n</script>\n" + tail;
 
 // Stamp the visible version badge from the repo's single source of truth (../VERSION) so the app can
@@ -157,9 +159,9 @@ if (SX_JS) {
   const hub = fs.readFileSync("hub.html", "utf8");
   const hs = hub.indexOf(HUB_START), he = hub.indexOf(HUB_END);
   if (hs < 0 || he < 0 || he < hs) { console.error("hub.html sx-lux markers not found — aborting, nothing changed."); process.exit(1); }
-  const hubOut = hub.slice(0, hs + HUB_START.length) + "\n<script>\n" + SX_JS + GUARD_JS + "</script>\n" + hub.slice(he);   // a script, never bare text in the page
+  const hubOut = hub.slice(0, hs + HUB_START.length) + "\n<script>\n" + SX_LEAN + GUARD_JS + "</script>\n" + hub.slice(he);   // a script, never bare text in the page
   put("hub.html", hubOut);
-  console.log("hub.html shared look rebuilt (" + SX_JS.length + " chars).");
+  console.log("hub.html shared look rebuilt (" + SX_LEAN.length + " chars).");
 }
 
 // The Govern page (govern.html) wears the same shared look and carries the Govern catalogue inline, so it works

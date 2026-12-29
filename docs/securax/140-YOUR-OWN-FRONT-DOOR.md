@@ -30,6 +30,8 @@ To add another device, open the door's page on one you already use and tap **Add
 - **A stranger** sees the sign-in page and nothing else.
 - **You, signed in,** get the Life OS, your sync and the AI gateway.
 - **Never through this door,** signed in or not: the vault, the AI keys, the code editor and the lists of your machines. Those stay on the private network.
+- **No Tailscale needed, from any copy of the app.** An app or a Theatre icon saved from the private network finds this door by itself when that network is off: the machine tells
+  each of your devices the address while it is reachable, and a device that never heard it asks you for it once. The vault and the keys stay on the private network on purpose.
 - **The Theatre opens here too,** at `/theatre/`, for a device you let in. It comes over a file on the machine, not a port, so nothing else can be
   reached that way. Your list and your place in each film are the same by either way in.
 - **No dead ends.** A page of yours that lives on the private network only is asked first: if it does not answer, the app takes the front door by

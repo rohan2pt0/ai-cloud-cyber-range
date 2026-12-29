@@ -1,0 +1,1 @@
+**The Theatre opens without Tailscale from every copy of the app.** An app or icon saved from the private network goes to your own web address by itself, and asks for that address once if it never learned it.
