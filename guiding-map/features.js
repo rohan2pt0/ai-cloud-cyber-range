@@ -1311,7 +1311,7 @@ window.SECURAX_FEATURES = {
    "name": "My emergency page: every code you must keep, and does it work",
    "what": "One page that knows which recovery codes exist, where you keep each, and when you last proved it by typing it back from your copy. It prints for your papers and never holds a code.",
    "cmd": "./securax open",
-   "path": "/scan.html",
+   "path": "/",
    "port": 0,
    "service": false,
    "added": "2026-12-29",

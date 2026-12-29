@@ -1268,7 +1268,7 @@
    "doc": "specs/phone-systems.md",
    "open": {
     "cmd": "./securax open",
-    "path": "/scan.html"
+    "path": "/"
    },
    "outcome": "A lost phone is an inconvenience, not a locked-out life: every way back is known to work before you need it.",
    "shows": "in the Life OS: Find, then My emergency page"
