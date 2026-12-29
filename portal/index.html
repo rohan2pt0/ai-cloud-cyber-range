@@ -69,7 +69,7 @@
   .g-cards{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
         padding:16px;box-shadow:var(--shadow)}
-  .card h3{margin:0 0 6px;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .card h2,.card h3{margin:0 0 6px;font-size:1.05rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .card p{margin:.3em 0;color:var(--muted);font-size:.92rem}
   .pill{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:999px;
         background:var(--accent-weak);color:var(--accent);text-transform:uppercase;letter-spacing:.4px}
@@ -243,7 +243,7 @@ document.documentElement.classList.add("wait");setTimeout(function(){document.do
   // Data tiers
   (S.dataTiers||[]).forEach(function(t){
     var c=el("div","tier");
-    c.appendChild(el("h3",null,'<span class="dot" style="background:'+t.color+'"></span>'+esc(t.tier)+" — "+esc(t.label)));
+    c.appendChild(el("h2",null,'<span class="dot" style="background:'+t.color+'"></span>'+esc(t.tier)+" — "+esc(t.label)));
     c.appendChild(el("p",null,"<b>"+esc(t.rule)+"</b>"));
     c.appendChild(el("p","alt",esc(t.examples)));
     $("tierGrid").appendChild(c);
