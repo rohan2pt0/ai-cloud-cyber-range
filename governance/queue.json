@@ -3074,13 +3074,13 @@
       "added": "2026-11-08",
       "due": "2026-12-29",
       "state": "open",
-      "next": "slice 1 done 2026-11-08 by the open models: governance/delivery.py and a progress line (ships a week, share needing a fix, from git; first reading 12.5 a week, 10%). Slice 2: lead time and time to restore from a cached GitHub Actions snapshot, offline-first, with their trend",
+      "next": "First build (2026-12-29) refused in review: git's own dates are equal on every squash merge here, so the lead time read 0 hours for ever, a false green. Rebuild from the pull requests' own times, from the corrected brief",
       "rre": [
         3,
         3,
         2
       ],
-      "brief": "Progress says how long a change takes and how fast a break is mended, not only how often we ship (queue id delivery-four-keys, slice 2).\nTest first: add tests to governance/tests/test_delivery.py (create it if missing). They must fail now because compute() returns no lead time and no restore time. They pass when, in a small git repository made in tmp_path: lead_time_hours is the median hours from a merged change's author date to its commit date on main over 28 days; restore_hours is the median hours from a merge to the next merge whose subject starts with Fix or Revert and names the same scope word before the colon, or None with no such pair; both are None with no history, never an error.\nChange: governance/delivery.py (_log, compute, main prints both in plain words, or \"not enough history yet\"). Do not touch: governance/progress.py, any network call.\nReuse: _log and the time window already there.\nPaperwork: a one-line file in changes/ named after the queue id.\nOut of scope: GitHub Actions data, trends."
+      "brief": "Progress says how long a change takes and how fast a break is mended (queue id delivery-four-keys).\nTest first: add to governance/tests/test_delivery.py: with a file of three pull requests (created_at, merged_at, title) the lead time is the median of merged_at minus created_at in hours; a title starting with Fix or Revert counts as a mend and its own open-to-merge time is the time to restore; with no file, both read \"not enough history yet\" and never 0. It fails now because governance/delivery.py knows neither.\nFiles: governance/delivery.py (compute, main), governance/tests/test_delivery.py. Do not touch governance/progress.py or any workflow.\nBuild: compute(cwd, now, pulls=None) takes a list of those rows; main reads an optional path after --pulls as JSON. Keep the 28-day window. Never use git author and commit dates for lead time: GitHub makes them equal on a squash merge, so they always give 0.\nReuse: DAYS, DAY and FIX_RE in governance/delivery.py; statistics.median.\nPaperwork: one line in changes/delivery-four-keys.md.\nOut of scope: fetching the pull requests; any network call."
     },
     {
       "id": "routine-repo-attach",
