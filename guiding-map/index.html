@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-0dpK6aWg+dAAvLdPfu0X6J+nxB6OpdSaEBggzESsAqk=' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-OFk4rN3aJKyDYn0RgT1wBWqw3WO+dEkHPHLIfiEUYLY=' 'sha256-lD+qbMNzbJACM2TXOrk6M/LHZmYJQmuJ5Gs15kaDqrI=' 'sha256-me70NTsLHHCvxMqEuGa0Lwz+L+mTmy3QpGMqtRKct6s=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval' 'sha256-0dpK6aWg+dAAvLdPfu0X6J+nxB6OpdSaEBggzESsAqk=' 'sha256-AbfQqAs63b6NON8qz6AaHlz4Ja6WpOxrb+6xUNTA5Gk=' 'sha256-MWvWQ9InRoHuD+7sKWRLXuNKdzQGCqq1xYbFLrhcCko=' 'sha256-OFk4rN3aJKyDYn0RgT1wBWqw3WO+dEkHPHLIfiEUYLY=' 'sha256-sIlcfpVrsvLyLkHX0mHX1jRhMhqZ2+9R4tOoMXqxaW8=' 'sha256-uXpjq3BVEFIGf+nUMAO/bO4bshtBKTeEDFCYQbp/vTw=' 'sha256-vhq28uP3oJJ4IEr3AGo/tMAf0AATKqrL3iCqqj6OKPc=' 'sha256-wzGbi+WGBiOpniJzRT4mnRXwdqNgCzFCiPqRI3ItneA=' 'sha256-y421cjz8UilXGD2rqt8UkbGUSkpzNOMMwYvb1trhCUw='; worker-src 'self' blob:; object-src 'none'; base-uri 'self'">
 <script id="gmVaultJs">
 /* SecuRAX storage guard (the amoeba principle, owner 2026-12-26: "bare minimum, vital functionality must work despite the issues").
    Runs before anything else in the page, because everything else assumes there is somewhere to write.
@@ -471,6 +471,22 @@ return home>0&&home<700?setTimeout(out,home):out()}}setTimeout(w,60)})()})();</s
    Only the error message and where it happened are kept: never a value from the person's data. */
 window.gmBootErrors = [];
 window.addEventListener("error", function (e) { try { if (window.gmBootErrors.length < 3) window.gmBootErrors.push(String((e && e.message) || "error").slice(0, 200) + " @" + ((e && e.lineno) || 0) + ":" + ((e && e.colno) || 0)); } catch (x) {} });
+/* Half a page (found 2026-12-29): a phone that changes network (Wi-Fi to mobile data) while this page arrives keeps the half it has, and the
+   browser waits for the rest for ever: the app looks open and most of it is missing. The very end of the page sets gmWhole. Until then this looks
+   every 3 seconds; when nothing more has come for 15, or the page ended early, it opens the page anew: three times, then once a minute. */
+(function () {
+  var last = "", quiet = 0, timer = setInterval(function () {
+    var tries; try { tries = +sessionStorage.getItem("gm_half") || 0; if (window.gmWhole) sessionStorage.removeItem("gm_half"); } catch (e) { tries = -1; }
+    if (window.gmWhole || tries < 0) { clearInterval(timer); return; }            // whole; or nowhere to count, so never a page that opens for ever
+    var arriving = document.readyState === "loading", s = document.scripts, x = s[s.length - 1], text = x && x.lastChild;
+    var now = s.length + " " + document.getElementsByTagName("*").length + " " + (text ? x.childNodes.length + " " + text.length : 0);
+    if (navigator.onLine === false || (arriving && (now !== last || (x && x.src)))) { last = now; quiet = 0; return; }   // still coming, or no signal: wait
+    if (++quiet < (arriving ? (tries < 3 ? 5 : 20) : (tries < 3 ? 1 : 20))) return;
+    clearInterval(timer);
+    try { sessionStorage.setItem("gm_half", tries + 1); } catch (e) { return; }
+    location.reload();
+  }, 3000);
+})();
 /* One question to the offline worker, and its answer; null when there is no worker, or an older one that does not know the question. */
 window.gmSwSay = function (type) { var made = document.querySelector('meta[name="securax-build"]'); return new Promise(function (done) { try { var w = navigator.serviceWorker && navigator.serviceWorker.controller; if (!w) return done(null); var c = new MessageChannel(); c.port1.onmessage = function (e) { done(e.data); }; setTimeout(function () { done(null); }, 2500); w.postMessage({ type: type, build: made ? made.content : "" }, [c.port2]); } catch (e) { done(null); } }); };
 (function(){var d=document.documentElement;d.classList.add("gm-boot");try{var lk=localStorage.getItem("gm_lock");if(lk&&lk.indexOf('"off":true')<0)d.classList.add("gm-locked");}catch(e){}setTimeout(function(){d.classList.remove("gm-boot");},4000);})();
@@ -35690,6 +35706,7 @@ window.addEventListener("load", function () { var look = function () {
     };
   } catch (e) {}
 }; setTimeout(look, (window.gmBootErrors || []).length ? 500 : 1500); });
+window.gmWhole = 1;   // the whole page is here: the watch for half a page (top) rests
 </script>
 </body>
 </html>
