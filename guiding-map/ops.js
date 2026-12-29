@@ -300,7 +300,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
         return navigator.serviceWorker.register("sw.js?b=" + encodeURIComponent((b && b.commit) || "dev"));
       }).then(function (reg) {
         if (typeof swWhy === "function") swWhy("");
-        if (reg) { try { reg.update(); } catch (e) {} }   // check for a newer SW now
+        if (reg) { try { var up = reg.update(); if (up && up.catch) up.catch(function () {}); } catch (e) {} }   // check for a newer SW now
       }).catch(function (e) { if (typeof swWhy === "function") swWhy("try " + (n + 1) + ": " + String(e && e.message || e).slice(0, 160)); if (n < 4) setTimeout(function () { _swAsk(n + 1); }, 2000 * Math.pow(2, n)); });
     };
     _swAsk(0);
