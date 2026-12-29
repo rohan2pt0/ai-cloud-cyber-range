@@ -321,7 +321,9 @@ h1 small{display:block;font-size:13px;font-weight:450;color:var(--mut);letter-sp
  stage.addEventListener("wheel",function(ev){ev.preventDefault();var s=size(),f=Math.exp(-ev.deltaY*(ev.ctrlKey?0.01:0.0016));zoomAt(ev.clientX-s.l,ev.clientY-s.t,f,false);},{passive:false});
 
  // ---- Pointers: one finger on a dot drags it (its links follow), on empty space pans; two fingers pinch. ----
+ /* The first tap of a double tap already sets the map gliding, so the dot has left the finger by the second: two quick taps in one place are the same dot. */
  var ptrs=new Map(),mode=null,p0=null,moved=false,hit=null,pin=null,vel={x:0,y:0},lastT=0,lastTap={t:0,id:null};
+ function again(p){return lastTap.id&&lastTap.id!=="_bg"&&now()-lastTap.t<320&&Math.hypot(p.x-lastTap.x,p.y-lastTap.y)<28?byId[lastTap.id]:null;}
  function local(ev){var s=size();return {x:ev.clientX-s.l,y:ev.clientY-s.t};}
  function near(sp){var best=null,bd=1e18,tol=Math.max(14,22/1);G.nodes.forEach(function(n){var sx=n.x*V.k+V.x,sy=n.y*V.k+V.y,dx=sx-sp.x,dy=sy-sp.y,d=dx*dx+dy*dy,rr=Math.max(n.r*V.k,0)+tol;if(d<rr*rr&&d<bd){bd=d;best=n;}});return best;}
  function pinchStart(){var a=[].concat(Array.from(ptrs.values()));var m={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1;pin={m:m,d:d,V:{k:V.k,x:V.x,y:V.y}};}
@@ -330,7 +332,7 @@ h1 small{display:block;font-size:13px;font-weight:450;color:var(--mut);letter-sp
    var id=ev.pointerId==null?1:ev.pointerId,p=local(ev);ptrs.set(id,p);stop();
    if(stage.setPointerCapture&&ev.pointerId!=null)try{stage.setPointerCapture(ev.pointerId)}catch(e){}
    if(ptrs.size===2){if(hit)hit._g.classList.remove("press");if(dragN){dragN.fixed=false;dragN=null;}mode="pinch";moved=true;pinchStart();}
-   else if(ptrs.size===1){p0=p;moved=false;lastT=now();vel={x:0,y:0};hit=near(p);mode=hit?"node":"pan";if(hit)hit._g.classList.add("press");}
+   else if(ptrs.size===1){p0=p;moved=false;lastT=now();vel={x:0,y:0};hit=again(p)||near(p);mode=hit?"node":"pan";if(hit)hit._g.classList.add("press");}
    ev.preventDefault&&ev.preventDefault();
  });
  stage.addEventListener("pointermove",function(ev){
@@ -348,8 +350,8 @@ h1 small{display:block;font-size:13px;font-weight:450;color:var(--mut);letter-sp
    if(mode==="pinch"){if(ptrs.size===1){var r=Array.from(ptrs.values())[0];p0=r;mode="pan";moved=true;vel={x:0,y:0};lastT=now();}else if(!ptrs.size)mode=null;return;}
    if(ptrs.size)return;
    if(dragN){dragN.fixed=false;dragN=null;reheat();if(!sel)clearFocus();else focus(sel);}
-   else if(!moved&&mode==="node"&&hit){var t=now();if(lastTap.id===hit.id&&t-lastTap.t<320){lastTap={t:0,id:null};select(hit.id,true);}else{lastTap={t:t,id:hit.id};select(hit.id);}}
-   else if(!moved&&mode==="pan"){var t2=now();if(lastTap.id==="_bg"&&t2-lastTap.t<320){lastTap={t:0,id:null};zoomAt(p.x,p.y,2);}else{lastTap={t:t2,id:"_bg"};if(sel)close();}}
+   else if(!moved&&mode==="node"&&hit){var t=now();if(lastTap.id===hit.id&&t-lastTap.t<320){lastTap={t:0,id:null};select(hit.id,true);}else{select(hit.id);lastTap={t:now(),id:hit.id,x:p.x,y:p.y};}}
+   else if(!moved&&mode==="pan"){var t2=now();if(lastTap.id==="_bg"&&t2-lastTap.t<320){lastTap={t:0,id:null};zoomAt(p.x,p.y,2);}else{if(sel)close();lastTap={t:now(),id:"_bg"};}}
    else if(moved&&mode==="pan"&&!calm&&now()-lastT<80){glide();}
    mode=null;hit=null;p0=null;
  }

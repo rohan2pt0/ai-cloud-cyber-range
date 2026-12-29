@@ -11,6 +11,11 @@ import sys
 
 from playwright.sync_api import Error, sync_playwright
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools"))
+import pw_wait  # noqa: E402
+
+pw_wait.use()   # waits without eval: the page keeps its strict script policy
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
 _pre = sorted(pathlib.Path("/opt/pw-browsers").glob("chromium-*/chrome-linux*/chrome")) if pathlib.Path("/opt/pw-browsers").is_dir() else []
@@ -44,7 +49,7 @@ CHECK = r"""() => {
 OPEN = """k => { const o = document.querySelector('#gmOverlay'); if (o) o.remove(); document.body.style.overflow = ''; goTab(k);
   for (let d = 0; d < 4; d++) document.querySelectorAll('#sections details:not([open])').forEach(x => x.open = true); scrollTo(0, 0); }"""
 BUTTONS = """skip => [...document.querySelectorAll('#sections button')].map(e => [(e.innerText || e.getAttribute('aria-label') || '').trim(),
-  (e.getAttribute('data-gm') || '') + '|' + (e.getAttribute('onclick') || '').replace(/[\\d'"].*/, '')]).filter(b => b[0] && b[1] !== '|' && !new RegExp(skip, 'i').test(b[0]))"""
+  (e.getAttribute('data-gm') || '') + '|' + (e.getAttribute('data-onclick') || '').replace(/[\\d'"].*/, '')]).filter(b => b[0] && b[1] !== '|' && !new RegExp(skip, 'i').test(b[0]))"""
 PRESS = """([t, sig]) => { const e = [...document.querySelectorAll('#sections button')].find(e => (e.innerText || e.getAttribute('aria-label') || '').trim() === t); if (e) e.click(); return !!e; }"""
 
 

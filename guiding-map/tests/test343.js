@@ -46,7 +46,7 @@ setTimeout(() => {
     ok("the FI in-hand counts the EMI (spending ₹1,53,391 + SIP − ₹90,000)", sipV > 0 && nt.includes(inr(153391 + sipV - 90000)), nt.slice(0, 300));
     // 2. no EMI input on Career; the EMI is a line read from the loans
     const inp = d.querySelector(".gm-car-in"), inputs = [...inp.querySelectorAll("input")];
-    ok("no EMI input on Career", !inputs.some((i) => /house\.emi/.test(i.getAttribute("onchange") || "")) && ![...inp.querySelectorAll("label")].some((l) => /EMI/.test(l.textContent) && l.querySelector("input")));
+    ok("no EMI input on Career", !inputs.some((i) => /house\.emi/.test(i.getAttribute("data-onchange") || "")) && ![...inp.querySelectorAll("label")].some((l) => /EMI/.test(l.textContent) && l.querySelector("input")));
     ok("the EMI shows once, from the loans", (inp.textContent.match(/EMIs, from your loans: ₹43,391/g) || []).length === 1, inp.textContent.slice(0, 400));
     ok("no source line in ops.js asks for house.emi", !/\["EMIs", "house\.emi"/.test(fs.readFileSync(path.join(__dirname, "..", "ops.js"), "utf8")));
     // 3. an old Career EMI moves once into a profile with no EMI

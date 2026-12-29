@@ -52,8 +52,8 @@ const BEFORE = ["data-gm:gmAskLater", "data-gm:gmCalmInsights", "data-gm:gmFactL
   "fn:gmSignSeen", "fn:gmStackTg", "fn:gmWhatIfShow", "fn:goTab", "fn:tgHabit", "fn:wheelPulse"];
 function actions(d) {
   const acts = new Set();
-  d.querySelectorAll("#sections [onclick], #sections [data-gm], #insights [onclick], #insights [data-gm]").forEach((c) => {
-    const g = c.getAttribute("data-gm"), oc = c.getAttribute("onclick");
+  d.querySelectorAll("#sections [data-onclick], #sections [data-gm], #insights [data-onclick], #insights [data-gm]").forEach((c) => {
+    const g = c.getAttribute("data-gm"), oc = c.getAttribute("data-onclick");
     // a button moved from an inline handler to the shared listener still reaches the same function (the inline-handler
     // ratchet, 2026-12-10): data-gm="gmSignSeen" is fn:gmSignSeen, and the two string-safe wrappers name what they call
     const VIA = { gmCalmOff: "gmCalm", gmEnergyTap: "gmEnergy" };

@@ -1,0 +1,1 @@
+**An honest measure of how we deliver.** The daily note on GitHub now says how often we ship, how many merges turned a check red, how long a change takes and how fast it is green again, from the checks themselves.

@@ -36,7 +36,7 @@ setTimeout(() => {
   ok(fs.readFileSync(path.join(__dirname, "..", "ops.js"), "utf8").includes(String.raw`.replace(/;/g, "\\;")`), "the text escape writes a backslash before ';'");
   ok(/UNTIL=/.test(fs.readFileSync(path.join(__dirname, "..", "ops.js"), "utf8")) && /STATUS:" \+ \(e\.retired \? "CANCELLED"/.test(fs.readFileSync(path.join(__dirname, "..", "ops.js"), "utf8")), "a retired item exports UNTIL and CANCELLED");
   w.goTab("cal");
-  ok(!!w.document.querySelector("[onclick=\"gmCalendar('family')\"]"), "the family calendar has its own Add to calendar button");
+  ok(!!w.document.querySelector("[data-onclick=\"gmCalendar('family')\"]"), "the family calendar has its own Add to calendar button");
   ok(!/NOW\./.test(w.document.getElementById("sections").textContent), "no shouted command on the family calendar");
   console.log("test38 calendar contract: " + pass + " passed, " + fail + " failed");
   process.exit(fail ? 1 : 0);

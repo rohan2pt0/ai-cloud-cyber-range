@@ -18,7 +18,7 @@ setTimeout(() => {
   const w = dom.window, d = w.document;
   const overlay = () => d.getElementById("gmOverlay");
   const chips = () => overlay() ? Array.from(overlay().querySelectorAll("button[data-kr]")) : [];
-  const addBtn = () => d.querySelector('button[onclick="addKR(0)"]');
+  const addBtn = () => d.querySelector('button[data-onclick="addKR(0)"]');
   const now = new Date();
   const qEnd = new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3 + 3, 0);
 

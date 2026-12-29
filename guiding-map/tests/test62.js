@@ -20,8 +20,8 @@ setTimeout(() => {
   ok("routine: the progress line starts at 0 of 7, 0 of 100", /^0 of 7 done today, 0 of 100 minutes$/.test(progress(s).trim()), progress(s));
 
   const btn = doneButtons(s)[0];
-  const id = (btn.getAttribute("onclick") || "").match(/gmRoutineTick\('([^']+)'\)/);
-  ok("routine: the Done button ticks one named block", !!id, btn.getAttribute("onclick"));
+  const id = (btn.getAttribute("data-onclick") || "").match(/gmRoutineTick\('([^']+)'\)/);
+  ok("routine: the Done button ticks one named block", !!id, btn.getAttribute("data-onclick"));
   btn.click();
 
   s = sec();
@@ -34,7 +34,7 @@ setTimeout(() => {
 
   if (today.indexOf("move") < 0) {
     let row = s.querySelector('[data-routine="move"]');
-    if (!row) row = [...s.querySelectorAll("button")].find((b) => /gmRoutineTick\('move'\)/.test(b.getAttribute("onclick") || ""));
+    if (!row) row = [...s.querySelectorAll("button")].find((b) => /gmRoutineTick\('move'\)/.test(b.getAttribute("data-onclick") || ""));
     ok("routine: move has a one-tap tick", !!row);
     if (row) row.click();
     s = sec();

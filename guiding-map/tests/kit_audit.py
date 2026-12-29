@@ -14,6 +14,11 @@ import threading
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools"))
+import pw_wait  # noqa: E402
+
+pw_wait.use()   # waits without eval: the page keeps its strict script policy
+
 GM = pathlib.Path(__file__).resolve().parent.parent
 _s = importlib.util.spec_from_file_location("gm_audit", GM / "tests" / "ui_audit.py")   # the same contrast measure as the Life OS audit
 _gm = importlib.util.module_from_spec(_s)

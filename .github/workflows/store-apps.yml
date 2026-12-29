@@ -33,6 +33,10 @@ jobs:
           p = sys.argv[1]
           t = open(p, encoding="utf-8").read()
           s = "<script>[[35,()=>{gmMineSkip()}],[37,()=>gmFindOpen()],[65,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));gmNavMore(true)}],[95,()=>{gmNavMore(false);gmCoachShow('squat')}]].forEach(x=>setTimeout(x[1],x[0]*1000));setInterval(()=>{document.title='SCREEN '+document.body.innerText.replace(/\\s+/g,' ').slice(-1500)},10000)</script>"
+          # the page allows only its own scripts, so this one is added to its list by its fingerprint: the rule itself stays on, and is tested here too
+          import base64, hashlib
+          h = base64.b64encode(hashlib.sha256(s[len("<script>"):-len("</script>")].encode()).digest()).decode()
+          assert "script-src 'self'" in t[:20000]; t = t.replace("script-src 'self'", "script-src 'self' 'sha256-" + h + "'", 1)
           a, end, z = t.rpartition("</body>")   # the last one only: the app's own code holds the same words inside a text
           open(p, "w", encoding="utf-8").write(a + s + end + z)
           PY
@@ -95,6 +99,10 @@ jobs:
           p = sys.argv[1]
           t = open(p, encoding="utf-8").read()
           s = "<script>[[35,()=>{gmMineSkip()}],[37,()=>gmFindOpen()],[65,()=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));gmNavMore(true)}],[95,()=>{gmNavMore(false);gmCoachShow('squat')}]].forEach(x=>setTimeout(x[1],x[0]*1000))</script>"
+          # the page allows only its own scripts, so this one is added to its list by its fingerprint: the rule itself stays on, and is tested here too
+          import base64, hashlib
+          h = base64.b64encode(hashlib.sha256(s[len("<script>"):-len("</script>")].encode()).digest()).decode()
+          assert "script-src 'self'" in t[:20000]; t = t.replace("script-src 'self'", "script-src 'self' 'sha256-" + h + "'", 1)
           a, end, z = t.rpartition("</body>")   # the last one only: the app's own code holds the same words inside a text
           open(p, "w", encoding="utf-8").write(a + s + end + z)
           PY

@@ -39,8 +39,8 @@ setTimeout(() => {
   try { tabs = w.eval("TABS.map(function (x) { return x[0]; })"); } catch (er) {}
   // The bottom bar and the More sheet name the same top-level tabs; add any they list that TABS did not.
   try { w.gmNavMore(true); } catch (er) {}
-  d.querySelectorAll("#gmMoreSheet [data-tab], #tabBar [onclick]").forEach((el) => {
-    const m = /goTab\(['"]([^'"]+)['"]\)/.exec(el.getAttribute("onclick") || "");
+  d.querySelectorAll("#gmMoreSheet [data-tab], #tabBar [data-onclick]").forEach((el) => {
+    const m = /goTab\(['"]([^'"]+)['"]\)/.exec(el.getAttribute("data-onclick") || "");
     const id = el.getAttribute("data-tab") || (m && m[1]);
     if (id && tabs.indexOf(id) < 0) tabs.push(id);
   });

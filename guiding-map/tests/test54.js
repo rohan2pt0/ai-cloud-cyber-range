@@ -35,7 +35,7 @@ setTimeout(() => {
   ok("areas with no data show no measured chip", !/Love \d+(\.\d+)?\/10/.test(sec().textContent) && !/Fun \d+(\.\d+)?\/10/.test(sec().textContent), sec().textContent.slice(0, 300));
   // Use the measured scores fills ONLY the unscored areas
   const m = w.eval("wheelMeasured('money')");
-  const useBtn = [...sec().querySelectorAll("button")].find(b => (b.getAttribute("onclick") || "").indexOf("whlMeasured") >= 0);
+  const useBtn = [...sec().querySelectorAll("button")].find(b => (b.getAttribute("data-onclick") || "").indexOf("whlMeasured") >= 0);
   ok("the Use the measured scores button is there", !!useBtn);
   useBtn.click();
   ok("Use the measured scores fills an unscored area with its measured value", w.S.wheel.money === w.eval("wheelMeasured('money')"), JSON.stringify(w.S.wheel));

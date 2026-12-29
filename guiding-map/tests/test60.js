@@ -57,7 +57,7 @@ setTimeout(() => {
   const kids = sec().querySelector(".section.active");
   ok("Kids: no children shows zero", kids.querySelector(".gm-hero-n").textContent === "0");
   const add = [...kids.querySelectorAll(".gm-hero button")];
-  ok("Kids: one button opens the profile to add a child", add.length === 1 && /editProfile/.test(add[0].getAttribute("onclick")), add.map(b => b.getAttribute("onclick")).join("|"));
+  ok("Kids: one button opens the profile to add a child", add.length === 1 && /editProfile/.test(add[0].getAttribute("data-onclick")), add.map(b => b.getAttribute("data-onclick")).join("|"));
 
   console.log("test60 calm heroes on playbook, okrs, commit, cal, kids and archive: " + P + " passed, " + F + " failed"); if (F) { e.forEach(x => console.log("  " + x)); process.exit(1); } process.exit(0);
 }, 1500);

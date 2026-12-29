@@ -14,6 +14,11 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools"))
+import pw_wait  # noqa: E402
+
+pw_wait.use()   # waits without eval: the page keeps its strict script policy
+
 _pre = sorted(pathlib.Path("/opt/pw-browsers").glob("chromium-*/chrome-linux*/chrome")) if pathlib.Path("/opt/pw-browsers").is_dir() else []
 exe = str(_pre[0]) if _pre else None          # CI: playwright's own chromium
 GM = pathlib.Path(__file__).resolve().parent.parent

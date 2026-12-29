@@ -38,7 +38,7 @@ setTimeout(async () => {
       ok(state + ": the status line comes before the primary in the page", before(w, st, prim[0]));
       ok(state + ": the status says the laptop and what still works, in plain words",
         /laptop/i.test(st.textContent) && /work/i.test(st.textContent) && !JARGON.test(st.textContent), st && st.textContent.trim());
-      ok(state + ": the status holds no control of its own", st.querySelectorAll("button,a,input,[onclick],[data-gm]").length === 0);
+      ok(state + ": the status holds no control of its own", st.querySelectorAll("button,a,input,[data-onclick],[data-gm]").length === 0);
       // every control shown acts: each data-gm names a real function, and Keep says something even when the box is empty
       const dead = [...s.querySelectorAll("[data-gm]")].filter((b) => !hidden(w, b, s) && typeof w[b.getAttribute("data-gm")] !== "function");
       ok(state + ": every shown button has an action", dead.length === 0, dead.map((b) => b.getAttribute("data-gm")).join(","));

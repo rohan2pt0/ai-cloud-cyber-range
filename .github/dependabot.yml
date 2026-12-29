@@ -29,6 +29,8 @@ updates:
   - package-ecosystem: "npm"      # the parts of the PDF tools; a version its pages do not name stops the build, so an update waits for the program's own
     directory: "/apps/pdf-suite"
     schedule: { interval: "monthly" }
+    ignore:                         # its pages ask for one exact version by name: this moves with the program's own release, never alone (#914 stopped the build)
+      - dependency-name: "@embedpdf/pdfium"
     labels: ["dependencies", "javascript"]
     commit-message: { prefix: "deps" }
   - package-ecosystem: "npm"      # Google Lighthouse, for tools/web_quality.py

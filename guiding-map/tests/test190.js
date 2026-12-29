@@ -58,7 +58,7 @@ setTimeout(() => {
   const inputs = [...sec.querySelectorAll("input")];
   ok("no input is shown until Details is tapped", inputs.length > 0 && inputs.every(hidden), inputs.length);
   ok("tapping Details shows that home's use choice, papers and numbers, and its Remove",
-    !!details[0] && (details[0].open = true, !!details[0].querySelector("button[aria-pressed]") && !!details[0].querySelector(".gm-papers") && !!details[0].querySelector(".gm-prop-nums") && !!details[0].querySelector('button[onclick^="gmPropDel"]')));
+    !!details[0] && (details[0].open = true, !!details[0].querySelector("button[aria-pressed]") && !!details[0].querySelector(".gm-papers") && !!details[0].querySelector(".gm-prop-nums") && !!details[0].querySelector('button[data-onclick^="gmPropDel"]')));
   if (details[0]) details[0].open = false;
 
   // 4. every reading block (the question, the correction, the annual rent discipline) folds under one closed "Learn (3)"

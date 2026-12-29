@@ -11,6 +11,11 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools"))
+import pw_wait  # noqa: E402
+
+pw_wait.use()   # waits without eval: the page keeps its strict script policy
+
 EXE = next((str(x) for x in [pathlib.Path("/opt/pw-browsers/chromium")] if x.is_file()), None)   # a cloud session's own browser; CI uses playwright's
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]

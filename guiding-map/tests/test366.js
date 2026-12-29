@@ -102,7 +102,7 @@ setTimeout(() => {
     home();
     const bad = [...d.querySelectorAll("#sections .sx-ov [data-gm]")].filter((el) => typeof w[el.getAttribute("data-gm")] !== "function").map((el) => el.getAttribute("data-gm"));
     ok("every data-gm on the overview names a real action", !bad.length, bad.join());
-    const roles = [...d.querySelectorAll("#sections .sx-ov [role=button]")].filter((el) => !el.hasAttribute("data-gm") && !el.onclick);
+    const roles = [...d.querySelectorAll("#sections .sx-ov [role=button]")].filter((el) => !el.hasAttribute("data-gm") && !el.hasAttribute("data-onclick"));
     const cards = [...d.querySelectorAll("#sections .sx-ov section.sx-ov-card")].filter((c) => !c.classList.contains("sx-ov-cap"));
     ok("every card except quick capture opens its place and takes the keyboard's focus", cards.every((c) => c.hasAttribute("data-ov-go") && c.getAttribute("tabindex") === "0"), cards.filter((c) => !c.hasAttribute("data-ov-go")).map((c) => c.className).join());
     ok("no role=button without an action", !roles.length, roles.map((x) => x.className).join());

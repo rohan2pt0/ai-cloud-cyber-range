@@ -56,7 +56,7 @@ setTimeout(()=>{
  // investment SIP), removed by the human-first review, so the floor is two and the false hit must stay gone.
  ok("inline '?' help chips appear on Today", chips.length>=2, String(chips.length));
  ok("…and none is a false hit on an everyday word", ![...chips].some(c=>/^sip\b/i.test(c.textContent)));
- if(chips.length){ const idx=+chips[0].getAttribute('onclick').match(/gmHelp\((\d+)/)[1]; w.gmHelp(idx,chips[0]);
+ if(chips.length){ const idx=+chips[0].getAttribute('data-onclick').match(/gmHelp\((\d+)/)[1]; w.gmHelp(idx,chips[0]);
    ok("tapping a term opens its plain explanation inline", !!d.querySelector('.gm-pop')); }
 
  // Ask tab: local AI + advisor army + guard/intel/launch, in the cockpit
