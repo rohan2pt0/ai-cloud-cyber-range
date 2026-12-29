@@ -28,6 +28,9 @@ window.gmWhy = function (e) {
 // "1 ritual", "2 rituals": never "ritual(s)". And "15 Nov 2026", never a computer date. For words a person reads.
 window.gmN = function (n, word) { return n + " " + (Number(n) === 1 ? word : /(?:s|x|ch|sh)$/.test(word) ? word + "es" : /[^aeiou]y$/.test(word) ? word.slice(0, -1) + "ies" : word + "s"); };
 window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || "")); return m ? +m[3] + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m[2] - 1] + " " + m[1] : String(s || ""); };
+// One language map for listening and speaking, so both use the person's chosen language and nothing is hard-coded twice.
+var GM_SPEECH_CODES = { en: "en-IN", hi: "hi-IN", mr: "mr-IN", gu: "gu-IN" };
+function gmVoiceLang() { try { return window.gmLang ? gmLang() : "en"; } catch (e) { return "en"; } }
 (function () {
   "use strict";
   var PAUSE = 1200, S = {}, timers = {}, drafts = {}, fingers = 0, shownTab = null, fresh = [];
@@ -15583,6 +15586,46 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
       renderAll();
     }
   };
+  // Voice capture (queue voice-first): one tap on the mic drops one spoken line into the Inbox as text to decide, never acted on.
+  // It stays on the device where the browser can; where it cannot, one plain line comes before the browser's speech service is
+  // used, and that choice is remembered in gm_mic_ok. Typing is untouched, and no API means no mic button at all.
+  var _micAsk = false;
+  function ibMicWord(s) { try { return window.gmT ? window.gmT(s) : s; } catch (e) { return s; } }
+  var _micOn = null;
+  function ibMicSay(s) { var n = document.getElementById("ibMicNote"); if (n) n.textContent = s ? ibMicWord(s) : ""; }
+  function ibMicLit(on) { var b = document.querySelector(".ibcap .gm-mic"); if (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); b.setAttribute("title", ibMicWord(on ? "Listening. Tap to stop" : "Speak")); } }
+  function ibMicStart(rec, code, local) {
+    if (!local && G("gm_mic_ok", false) !== true) {
+      if (!_micAsk) { _micAsk = true; ibMicSay("Voice goes to your browser's speech service. Tap the mic again to allow it."); return; }
+      S_("gm_mic_ok", true);
+    }
+    _micAsk = false; rec.lang = code; rec.interimResults = false; if (local) rec.processLocally = true;
+    var heard = false, why = "";
+    rec.onresult = function (ev) {
+      var res = ev && ev.results && (ev.results[ev.resultIndex == null ? 0 : ev.resultIndex] || ev.results[0]); if (!res || res.isFinal === false) return;
+      var txt = String((res[0] && res[0].transcript) || "").trim(); if (!txt) return;
+      heard = true; var k = document.getElementById("ibKind");
+      window.gmInboxAdd(txt, k ? k.value : "action", { from: "voice" });
+    };
+    rec.onerror = function (ev) {
+      var c = (ev && ev.error) || "";
+      why = c === "not-allowed" || c === "service-not-allowed" ? "The microphone is blocked for this page. Allow it in the browser's settings, or type instead."
+        : c === "language-not-supported" ? "This browser cannot listen in this language yet. Type instead."
+        : c === "network" ? "The browser's speech service did not answer. Try again, or type instead." : c === "aborted" ? "" : "Nothing was heard. Tap the mic and try again.";
+    };
+    rec.onend = function () { _micOn = null; ibMicLit(false); ibMicSay(heard ? "" : why); };
+    try { rec.start(); } catch (e) { ibMicSay("The microphone did not start. Type instead."); return; }
+    _micOn = rec; ibMicLit(true); ibMicSay("");
+  }
+  window.gmInboxMic = function () {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec; if (!SR) return;
+    if (_micOn) { try { _micOn.stop(); } catch (e) { /* it had already ended */ } return; }
+    try { rec = new SR(); } catch (e) { ibMicSay("The microphone did not start. Type instead."); return; }
+    var code = GM_SPEECH_CODES[gmVoiceLang()] || "en-IN", local = "processLocally" in rec;
+    if (!local || typeof SR.available !== "function") { ibMicStart(rec, code, local); return; }
+    // The browser may know how to listen on the device and still lack this language there: ask it, and only then say where the voice goes.
+    SR.available({ langs: [code], processLocally: true }).then(function (a) { return a === "available"; }, function () { return false; }).then(function (yes) { ibMicStart(rec, code, yes); });
+  };
   /* ── The shared bottom sheet (owner 2026-12-01). gmSheet(inner, {label}) opens it as #gmOverlay, so everything that
      already knows the dialog (gmClose, the + hiding itself, Escape) knows the sheet. It rises from the bottom, has a handle
      you pull down to close (or tap), closes on the scrim, on Escape and on Back, and gives the first box or button focus. */
@@ -17203,7 +17246,9 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var m = '<div class="ibcap"><input id="ibText" placeholder="One line is enough." data-onenter="gmInboxCapture()" aria-label="Capture">'
       + '<select id="ibKind" aria-label="Kind">' + Object.keys(IB_KINDS).map(function (k) { return '<option value="' + k + '">' + IB_KINDS[k] + '</option>'; }).join("") + '</select>'
       + '<button class="btn" data-gm="gmInboxCapture">Add</button>'
+      + ((window.SpeechRecognition || window.webkitSpeechRecognition) ? '<button type="button" class="btn gm-mic" data-gm="gmInboxMic" aria-pressed="false" aria-label="' + esc(ibMicWord("Speak")) + '" title="' + esc(ibMicWord("Speak")) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg></button>' : '')
       + '<button class="btn" id="ibScan" data-gm="gmScan" title="Photograph a document; the text is read on this device and dropped into the box above">Scan a document</button></div>'
+      + '<div id="ibMicNote" class="ibsub" role="status" aria-live="polite"></div>'
       + '<div id="ibRead" class="ibread" aria-live="polite"></div>';
     // A laptop job, folded to one line so the phone Notes stays a place to drop things (owner, 2026-11-13).
     m += '<details class="ibnotes ib-fold"><summary>Papers to bring in, later on a laptop</summary>' + papersHTML() + '</details>';
@@ -17325,6 +17370,7 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
     var css = ".ibcap{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.ibcap input{flex:1 1 220px;min-width:0}.ibrow{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;border-top:1px solid var(--line,#2a3446);padding:8px 0}"
       + ".ibrow.late b{color:var(--red,#e5534b)}.ibt{flex:1;min-width:0;overflow-wrap:anywhere}.ibsub{font-size:12.5px;color:var(--muted)}.ibdec{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.ibdec input{flex:1 1 160px;min-width:0}"
       + ".ibrow>button,.ibdec button,.ibcap button,.ibrev button{width:auto;flex:0 0 auto;margin:0;padding:8px 12px}.ibcap select{width:auto;flex:0 0 auto}"
+      + ".ibcap .gm-mic{min-height:44px;width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}.ibcap .gm-mic svg{width:20px;height:20px}.ibcap .gm-mic[aria-pressed=\"true\"]{background:var(--blue-soft,rgba(80,140,220,.18));box-shadow:0 0 0 2px var(--blue)}\n"
       + ".ibrev{display:flex;gap:6px;flex-wrap:wrap}.ibreview{margin-top:10px}.ibstep{display:block;margin:8px 0}.ibstep span{display:block;font-size:13.5px;margin-bottom:4px}.ibstep textarea{width:100%;box-sizing:border-box}"
       + ".ibread{margin:-2px 0 8px}.ibread-line{font-size:13px;color:var(--muted);margin:2px 0 6px}"
       + ".ibread-risk{border-left:4px solid var(--red,#e5534b);background:rgba(229,83,75,.12);color:var(--text);border-radius:6px;padding:8px 10px;font-size:13.5px}"
@@ -19527,8 +19573,8 @@ window.gmDayWords = function (s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
 // A small speaker on each screen's top card reads its opening with the phone's own voice (offline, nothing leaves the
 // device). It shows only when the phone has a voice for the chosen language, so Gujarati is never read in an English accent.
 (function () {
-  var CODES = { en: "en-IN", hi: "hi-IN", mr: "mr-IN", gu: "gu-IN" }, WORD = { en: "Listen", hi: "\u0938\u0941\u0928\u0947\u0902", mr: "\u0910\u0915\u093e", gu: "\u0ab8\u0abe\u0a82\u0aad\u0ab3\u0acb" };
-  function lang() { try { return window.gmLang ? gmLang() : "en"; } catch (e) { return "en"; } }
+  var CODES = GM_SPEECH_CODES, WORD = { en: "Listen", hi: "\u0938\u0941\u0928\u0947\u0902", mr: "\u0910\u0915\u093e", gu: "\u0ab8\u0abe\u0a82\u0aad\u0ab3\u0acb" };
+  function lang() { return gmVoiceLang(); }
   function voiceFor(l) {
     try {
       if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return null;
