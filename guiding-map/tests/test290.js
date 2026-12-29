@@ -86,6 +86,10 @@ setTimeout(async () => {
     for (let i = 0; i < 2; i++) { fire(w, stage, "pointerdown", s2.x, s2.y, { pointerId: 11 + i, pointerType: "touch" }); fire(w, stage, "pointerup", s2.x, s2.y, { pointerId: 11 + i, pointerType: "touch" }); await tick(40); }
     await tick(500);
     ok("a double tap on a node zooms to it", M.view().k > kf * 1.5, M.view().k + " vs " + kf);
+    // A person's second tap comes a fifth of a second later, when the map has glided and the dot is no longer under the finger (2026-12-29).
+    M.close && M.close(); M.fit(false); await tick(400); const far = M.nodes().map(m => ({ m, q: M.toScreen(m.x, m.y) })).filter(o => o.q.x > 10 && o.q.x < 380 && o.q.y > 10 && o.q.y < 640).sort((a, b) => Math.hypot(b.q.x - 195, b.q.y - 320) - Math.hypot(a.q.x - 195, a.q.y - 320))[0], kg = M.view().k;
+    for (let i = 0; i < 2; i++) { fire(w, stage, "pointerdown", far.q.x, far.q.y, { pointerId: 13 + i, pointerType: "touch" }); fire(w, stage, "pointerup", far.q.x, far.q.y, { pointerId: 13 + i, pointerType: "touch" }); if (!i) { const u = Date.now(); while (Date.now() - u < 5); await tick(180); } }
+    await tick(500); ok("a double tap at a person's own pace zooms to the dot, wherever the map has glided", M.view().k > kg * 1.7, M.view().k + " vs " + kg);
     // 7. Two fingers pinch.
     M.fit(false); const kp = M.view().k;
     fire(w, stage, "pointerdown", 100, 200, { pointerId: 21, pointerType: "touch" });
