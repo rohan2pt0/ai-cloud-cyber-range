@@ -24,6 +24,18 @@ or a computer the same globe is in the app (Find, then The living globe) and nee
 
 **No border is drawn**, only coasts, so no border is ever wrong. A place whose country is disputed is named without one.
 
+## The day in a minute
+
+One tap on the wand, or on the globe in the app, and one of the twenty-one people stands before the earth and tells the day aloud while the globe flies to each thing: the
+date and the hour, a town where the sun is coming up (or, when none is, going down) at that minute, a city in deep night, the last day's largest earthquake, the
+space station, the moon, and one line to take along. It is another person each time, with music that makes room for the voice.
+
+- **Only what is true and public.** The TV works the lines out itself from the clock, the sun and the public lists. A fact it does not have is left out.
+- **Nothing of yours is said in the room.** The phone that asked shows one button, Your own day, on this phone only.
+- **The voice is your own machine's** (`apps/voice`). The door lets a screen use it only after a phone it knows opened that screen, twenty lines in ten minutes.
+- **A slow screen** keeps the globe and the voice and lets the person go; with no voice the words are shown long enough to read. The words are always on the screen.
+- It speaks English for now. A TV's browser may want one press of OK before it plays any sound; the screen says so.
+
 ## Why not Google Earth
 
 Google's own 3D earth needs an account with a card and a key in the page, and gives
@@ -33,4 +45,4 @@ Google's own 3D earth needs an account with a card and a key in the page, and gi
 ## What a stranger can do
 
 See the public earth, and nothing else. The TV's page is open because a TV cannot sign in. The first phone must be one the door already knows; then anyone in the
-room can scan the code. Only turns, zooms and places pass (threat model `living-globe`).
+room can scan the code. Only turns, zooms, places and the names of five things to see pass (threat model `living-globe`).

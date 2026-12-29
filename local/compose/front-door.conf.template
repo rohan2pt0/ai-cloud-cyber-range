@@ -139,6 +139,43 @@ server {
         set $door http://front-door:8090;
         proxy_pass $door;
     }
+    # The one who tells the day on the big screen (morning.js): their picture, and this machine's own voice. The files are the program's own, by name, and are
+    # told nothing of who asks. The voice answers a screen only after a phone this door knows opened it, for a few lines at a time (wall.py, speak).
+    location = /wall/may-speak { return 404; }
+    location = /wall/may {
+        internal;
+        set $door http://front-door:8090;
+        proxy_pass $door/wall/may-speak;
+        proxy_method GET;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Connection "";
+    }
+    location = /wall/voice {
+        limit_except POST { deny all; }
+        auth_request /wall/may;
+        client_max_body_size 2k;
+        proxy_read_timeout 45s;
+        proxy_set_header Host $http_host;
+        proxy_set_header Connection "";
+        proxy_set_header Cookie "";
+        proxy_set_header Tailscale-User-Login "";
+        proxy_set_header X-Room "";
+        proxy_set_header X-Screen "";
+        set $home http://guiding-map:80;
+        proxy_pass $home/voice/say;
+    }
+    location ~ "^/(?:moves/3d/room\.js|presence/cast\.js|moves/people/(?:[wm][0-9]{1,2}(?:-(?:body|head|hair)(?:-n)?)?\.(?:glb|webp)|loft\.hdr))$" {
+        limit_except GET { deny all; }
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Host $http_host;
+        proxy_set_header Connection "";
+        proxy_set_header Cookie "";
+        proxy_set_header Tailscale-User-Login "";
+        set $home http://guiding-map:80;
+        proxy_pass $home;
+    }
     location ^~ /wall/ {
         location ~ ^/wall/(?:|index\.html|wand\.html|[a-z]+\.(?:js|css|webp|bin|txt)|places/[a-z0]\.txt|places/names\.json)$ {
             limit_except GET { deny all; }

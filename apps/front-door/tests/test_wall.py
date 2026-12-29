@@ -2,7 +2,7 @@
 import json
 
 import pytest
-from doorsvc.wall import MAX_ROOMS, PER_S, QUEUE, Rooms, move
+from doorsvc.wall import MAX_ROOMS, PER_S, QUEUE, SPOKEN, SPOKEN_ALL, SPOKEN_S, Rooms, move
 from fastapi import HTTPException
 
 from .test_front_door import JSONH, Key, door, enrol, new  # noqa: F401  (`door` is a fixture)
@@ -97,3 +97,27 @@ def test_the_screen_hears_each_move_once(door):  # noqa: F811
         got.append(json.loads(await anext(h)))
         return got
     assert asyncio.run(go()) == [{"t": "ready", "open": False}, {"t": "zoom", "k": 0.5}, {"t": "over"}]
+
+
+def test_a_screen_may_speak_only_after_a_known_phone_and_never_without_end(door):  # noqa: F811
+    screen, owner = new(door), new(door)
+    assert enrol(door, owner, Key()).status_code == 200
+    room = tv(screen)
+
+    def may(i=room["id"], s=room["screen"]):
+        return screen.get("/wall/may-speak", headers={"X-Room": i, "X-Screen": s}).status_code
+    assert may() == 403                                                       # a code nobody opened
+    assert say(owner, room["id"], {"t": "show", "v": "morning"}).status_code == 200
+    assert may() == 200 and may(s=KEY) == 403 and may(i="x" * 16) == 403       # the code on the screen is not enough: only the screen itself
+    assert screen.get("/wall/may-speak").status_code == 403
+
+
+def test_the_voice_is_shared_in_small_portions():
+    now = [0.0]
+    r = Rooms(lambda: now[0])
+    all_ = [r.get(d["id"], "screen", d["screen"]) for d in (r.new(KEY) for _ in range(SPOKEN_ALL // SPOKEN + 1))]
+    for x in all_:
+        x["open"] = True
+    assert [sum(r.speak(x) for _ in range(SPOKEN + 5)) for x in all_] == [SPOKEN] * (SPOKEN_ALL // SPOKEN) + [0]
+    now[0] += SPOKEN_S + 1
+    assert r.speak(all_[-1]) and r.speak(all_[0])

@@ -3,7 +3,7 @@
 A TV opens /tv, which needs no sign-in: it shows the public earth and a code to scan. The code holds a key the TV made, in the part of the link a browser
 never sends. Nothing moves until a phone THIS DOOR ALREADY KNOWS uses that key once; from then on, anyone in the room who scans the code can turn the globe.
 
-What travels is a short list of plain moves (turn, zoom, go to a place, show one of four things), checked here field by field. A screen can ask for nothing
+What travels is a short list of plain moves (turn, zoom, go to a place, show one of five things), checked here field by field. A screen can ask for nothing
 and is told nothing about the estate, so the worst a stranger can do is turn a picture of the earth. All of it lives in memory, small and short.
 """
 from __future__ import annotations
@@ -22,7 +22,8 @@ from fastapi.responses import StreamingResponse
 from .store import sha
 
 MAX_ROOMS, WAIT_S, IDLE_S, LONGEST_S, QUEUE, PER_S = 24, 900, 7200, 43200, 48, 40
-SHOWS = {"wander", "station", "quake", "home", "sound"}
+SPOKEN, SPOKEN_ALL, SPOKEN_S = 20, 60, 600                  # lines one screen, and all screens, may ask this machine's voice for in ten minutes
+SHOWS = {"morning", "wander", "station", "quake", "home", "sound"}
 _KEY = re.compile(r"[A-Za-z0-9_-]{22,64}")
 GONE = "This code has ended. Look at the TV for a new one."
 
@@ -52,7 +53,7 @@ def move(m) -> dict:
 
 class Rooms:
     def __init__(self, clock):
-        self.clock, self.rooms = clock, OrderedDict()
+        self.clock, self.rooms, self.spoken = clock, OrderedDict(), deque(maxlen=SPOKEN_ALL)
 
     def tidy(self) -> None:
         now = self.clock()
@@ -74,7 +75,7 @@ class Rooms:
                 raise HTTPException(503, "Too many screens are open. Try again later.")
             self.end(idle)
         i, screen, now = secrets.token_urlsafe(12), secrets.token_urlsafe(24), self.clock()
-        self.rooms[i] = {"key": sha(key), "screen": sha(screen), "made": now, "last": now, "open": False, "over": False, "q": deque(maxlen=QUEUE), "bell": asyncio.Event(), "hear": 0, "said": deque(maxlen=PER_S)}
+        self.rooms[i] = {"key": sha(key), "screen": sha(screen), "made": now, "last": now, "open": False, "over": False, "q": deque(maxlen=QUEUE), "bell": asyncio.Event(), "hear": 0, "said": deque(maxlen=PER_S), "spoken": deque(maxlen=SPOKEN)}
         return {"id": i, "screen": screen}
 
     def get(self, i: str, name: str, proof) -> dict:
@@ -96,6 +97,15 @@ class Rooms:
         else:
             q.append(m)
         r["bell"].set()
+
+    def speak(self, r: dict) -> bool:
+        """May this screen have one more line said? Only once a phone the door knows opened it, and never without an end."""
+        now = self.clock()
+        if not r["open"] or any(len(q) == q.maxlen and now - q[0] < SPOKEN_S for q in (r["spoken"], self.spoken)):
+            return False
+        r["spoken"].append(now)
+        self.spoken.append(now)
+        return True
 
     async def hear(self, r: dict, request: Request, beat: float = 15):
         r["hear"] += 1                                         # the newest listener wins: a TV that lost its line comes back at once
@@ -129,6 +139,16 @@ def put_on(app, rooms: Rooms, signed_in, body, tries) -> None:
     async def hear(i: str, request: Request):
         r = rooms.get(i, "screen", (await body(request)).get("screen"))
         return StreamingResponse(rooms.hear(r, request), media_type="application/x-ndjson")
+
+    @app.get("/wall/may-speak")                                # the door's web server asks this before it lets a screen reach the voice; nobody outside can
+    async def may(request: Request):
+        try:
+            r = rooms.get(request.headers.get("x-room", ""), "screen", request.headers.get("x-screen", ""))
+        except HTTPException:
+            raise HTTPException(403, GONE) from None
+        if not rooms.speak(r):
+            raise HTTPException(403, "Not now.")
+        return {"ok": True}
 
     @app.post("/wall/link/{i}/say")
     async def say(i: str, request: Request):
