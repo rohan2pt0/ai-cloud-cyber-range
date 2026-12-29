@@ -28,6 +28,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import harness as H  # noqa: E402
 import settle  # noqa: E402
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools"))
+import pw_wait  # noqa: E402
+
 JOURNEYS: dict[str, tuple] = {}
 
 
@@ -1093,6 +1096,14 @@ def j_phone_device(sb: H.Sandbox, c: Checks):
                 # not read as a product failure. A page that never shows its section still fails the same check below,
                 # whose detail names the page it was on and the first errors seen (queue phone-device-settle).
                 shown, why = settle.wait_for_app(page, errors, notes)
+                # The runner's network changes while its containers start, which can cut the page off half-way (the cause of "worker: never registered",
+                # reproduced 2026-12-29). The page then opens itself anew; every check below reads the whole page.
+                try:
+                    pw_wait.wait(page, "() => !!window.gmWhole", timeout=60000)
+                    whole = True
+                except Exception:  # noqa: BLE001 - said as a check, never a crash
+                    whole = False
+                c.ok(whole, f"{name}: the whole page arrives, also when the network changes on the way", page.url)
                 c.ok(shown, f"{name}: the Life OS opens over HTTPS by name, with no page error", why)
                 fits = page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
                 c.ok(fits, f"{name}: the page fits the screen (no sideways scrolling)",
